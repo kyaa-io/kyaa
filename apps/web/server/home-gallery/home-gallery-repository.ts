@@ -135,9 +135,12 @@ export class HomeGalleryRepository {
       items.push(...await this.withoutUnverified(await this.playableShorts(page.items)));
       if (!page.hasMore) break;
     }
-    const likes = await this.readLikeCounts(items.map(item => item.videoId));
     const catalogItems = items.map(item => item.platform === "youtube" ? item : { ...item, sourceNoticeSlug: snsIngestSlug(item.platform, item.videoId) });
-    return { items: await this.withAvatars(locale, catalogItems), likes };
+    const [itemsWithAvatars, likes] = await Promise.all([
+      this.withAvatars(locale, catalogItems),
+      this.readLikeCounts(items.map(item => item.videoId)),
+    ]);
+    return { items: itemsWithAvatars, likes };
   }
 
   async listShorts(locale: "ko" | "en", input: { limit: number }): Promise<readonly HomeShort[]> {
