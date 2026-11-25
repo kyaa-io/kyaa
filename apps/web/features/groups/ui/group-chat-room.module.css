@@ -58,3 +58,19 @@
 .byline { align-items: center; }
 .byline .profile { padding: 0; min-width: 44px; min-height: 44px; }
 .profile > span, .identity { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 0; }
+
+.room [role=log] { gap: 0; }
+.entry { gap: var(--space-3); }
+.entry + .entry { margin-block-start: var(--space-3); }
+.entry[data-grouped] { margin-block-start: var(--space-1); }
+.message > div { gap: var(--space-1); }
+.message .bubble p { padding: var(--space-2) var(--space-3); }
+.message .byline { padding-inline-start: calc(var(--space-10) + var(--space-3)); }
+.byline .avatar { position: absolute; inset-inline-start: 0; top: 0; }
+.byline .profile { min-height: 0; }
+.byline .profile::before { content: ""; position: absolute; inset-inline-start: 0; top: 0; width: 44px; height: 44px; }
+.scrollDay { position: absolute; z-index: 1; top: var(--space-2); left: 50%; transform: translateX(-50%); padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--color-surface); box-shadow: var(--shadow-overlay); pointer-events: none; }
+@media (pointer: coarse) {
+  .more:not(:focus-visible, [aria-expanded=true]) { position: absolute; opacity: 0; pointer-events: none; }
+}
+.byline .profile { position: static; }
