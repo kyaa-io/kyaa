@@ -80,3 +80,23 @@ it("keeps the 광고 가로 배너 tall enough to read the product: 390 358×160
   const { container } = render(<ThinBanner banner={banner({ category: "ad", placement: "home_below_board" })} locale="ko" size="below-ranking-ad" />);
   expect(container.querySelector("[data-banner-size=below-ranking-ad]")).not.toBeNull();
 });
+
+it("keeps the 광고 가로 배너 on the page grid and gathers the copy and the product in the middle on PC, filling the sides from the artwork's left edge", () => {
+  const css = readFileSync(resolve(__dirname, "home-thin-banner.module.css"), "utf8");
+  // Outer width stays the grid's (no max width), the group is centered inside, and the copy sits left of a fixed-width, uncropped picture.
+  expect(css).toMatch(/@media \(min-width: 48rem\) \{\s*\.stripAd \.link \{[^}]*justify-content: center;[^}]*column-gap: var\(--space-16\);/);
+  expect(css).not.toMatch(/\.stripAd \.link \{[^}]*max-inline-size/);
+  expect(css).toMatch(/\.stripAd \.link picture \{[^}]*position: static;[^}]*inline-size: 22\.5rem; block-size: 12rem;/);
+  // The sides continue the artwork's left-edge column (border-image fill), so no seam shows against the picture.
+  expect(css).toMatch(/\.adFill \{[^}]*border-image: var\(--ad-fill\) 0 99\.9% 0 0 fill/);
+  // An explicit width keeps the 160px minimum height from widening the card past a 320px screen through the 716/320 ratio.
+  expect(css).toMatch(/\.stripAd \.link \{[^}]*min-height: 160px; inline-size: 100%;/);
+});
+
+it("passes the desktop artwork to the edge fill of the 광고 가로 배너 only", () => {
+  const ad = render(<ThinBanner banner={banner({ category: "ad", placement: "home_below_board" })} locale="ko" size="below-ranking-ad" />);
+  const fill = ad.container.querySelector("[aria-hidden=true]") as HTMLElement | null;
+  expect(fill?.style.getPropertyValue("--ad-fill")).toContain("/a.webp");
+  const thin = render(<ThinBanner banner={banner({})} locale="ko" />);
+  expect(thin.container.querySelector("[style*=ad-fill]")).toBeNull();
+});
