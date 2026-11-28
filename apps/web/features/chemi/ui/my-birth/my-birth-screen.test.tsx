@@ -83,7 +83,7 @@ describe("MY 내 생일 정보", () => {
   it("keeps both columns when the read fails: the failure line with one retry, the other cards and the fixed used-by tiles", () => {
     resource.state = { status: "error", kind: "network" };
     const { unmount } = draw();
-    expect(screen.getAllByText("불러오지 못했습니다.")).toHaveLength(3);
+    expect(screen.getAllByText("불러오지 못했어요.")).toHaveLength(3);
     expect(screen.getAllByRole("button", { name: "다시 시도" })).toHaveLength(1);
     for (const name of ["내 정보", "궁합 상대", "동의", "쓰는 곳"]) expect(screen.getByRole("heading", { name })).toBeTruthy();
     expect(screen.getByRole("link", { name: /오늘의 운세/ }).getAttribute("href")).toBe("/chemi/fortune?locale=ko");
@@ -116,11 +116,11 @@ describe("MY 내 생일 정보", () => {
     fireEvent.click(screen.getByRole("button", { name: "고치기" }));
     fireEvent.click(screen.getByRole("button", { name: "음력 윤달" }));
     fireEvent.click(screen.getByRole("button", { name: "저장" }));
-    expect(await screen.findByText("유효하지 않은 날짜입니다.")).toBeTruthy();
+    expect(await screen.findByText("없는 날짜예요.")).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("dialog")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "음력" }));
-    expect(screen.queryByText("유효하지 않은 날짜입니다.")).toBeNull();
+    expect(screen.queryByText("없는 날짜예요.")).toBeNull();
     vi.unstubAllGlobals();
   });
 });

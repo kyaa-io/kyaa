@@ -37,10 +37,10 @@ import { parseNewFortune, todayKst, type FortuneReading as Reading } from "./rea
 import {
   band,
   dayHeadline,
-  localizedDayPillar,
   kstDate,
   kstDayStart,
   kstWeekday,
+  localizedDayPillar,
   periodHours,
   periodLine,
   stageLine,
@@ -478,8 +478,10 @@ export function FortuneResult({
               <div key={key}>
                 {bar(label, result.periods[key])}
                 <FanText as="p" role="meta">
-                  {korean ? periodHours[key] : ({ morning: "05:00–11:00", afternoon: "11:00–17:00", night: "17:00–23:00" })[key]} ·{" "}
-                  {korean ? periodLine(key, band(result.periods[key]), character) : uiText(periodKey(key, result.periods[key]))}
+                  {uiText("periodAt", {
+                    hours: korean ? periodHours[key] : ({ morning: "05:00–11:00", afternoon: "11:00–17:00", night: "17:00–23:00" })[key],
+                    line: korean ? periodLine(key, band(result.periods[key]), character) : uiText(periodKey(key, result.periods[key])),
+                  })}
                 </FanText>
               </div>
             ))}
@@ -496,7 +498,7 @@ export function FortuneResult({
                   </FanText>
                   <dd>
                     <FanText as="strong" role="item">
-                      {korean && `${result.evidence.stage} · `}{stage[0]}
+                      {stage[0]}
                     </FanText>
                     <FanText as="p" role="meta">
                       {korean ? stageLine(result.evidence.stage, character) : stage[1]}
@@ -511,7 +513,7 @@ export function FortuneResult({
                   </FanText>
                   <dd>
                     <FanText as="strong" role="item">
-                      {korean && `${result.evidence.spirit.replace(/살$/, "")} · `}{spirit[0]}
+                      {spirit[0]}
                     </FanText>
                     <FanText as="p" role="meta">
                       {korean ? spiritLine(result.evidence.spirit, character) : spirit[1]}

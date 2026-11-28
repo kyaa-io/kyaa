@@ -22,7 +22,7 @@ const copy = {
     play: "{content} 하기",
     login: "로그인하고 키우기",
     sample: "예시 화면",
-    error: "미니 최애를 불러오지 못했습니다.",
+    error: "미니 최애를 불러오지 못했어요.",
     retry: "다시 시도",
     close: "닫기",
     lineBaby: "여기가 내 방이야? 오늘부터 연습할게.",

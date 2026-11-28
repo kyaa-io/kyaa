@@ -186,7 +186,7 @@ it("tells an expired login apart from a service refusal", async () => {
   vi.stubGlobal("fetch", request(401, "UNAUTHORIZED"));
   const first = render(<FortuneFlow locale="ko" />);
   fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
-  expect(await screen.findByText("로그인이 만료되었습니다.")).toBeVisible();
+  expect(await screen.findByText("로그인이 만료됐어요.")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "로그인" }));
   expect(login).toHaveBeenCalled();
   first.unmount();
@@ -194,7 +194,7 @@ it("tells an expired login apart from a service refusal", async () => {
   vi.stubGlobal("fetch", request(503, "CHEMI_UNAVAILABLE"));
   render(<FortuneFlow locale="ko" />);
   fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
-  expect(await screen.findByText("운세를 불러오지 못했습니다.")).toBeVisible();
+  expect(await screen.findByText("운세를 불러오지 못했어요.")).toBeVisible();
   expect(screen.getByRole("button", { name: "다시 시도" })).toBeVisible();
 });
 
@@ -228,15 +228,15 @@ it("does not ask a closed account to log in again", async () => {
   vi.stubGlobal("fetch", failWith(403, "CHEMI_ACCOUNT_CLOSED"));
   render(<FortuneFlow locale="ko" />);
   fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
-  expect(await screen.findByText("운세를 불러오지 못했습니다.")).toBeVisible();
-  expect(screen.queryByText("로그인이 만료되었습니다.")).toBeNull();
+  expect(await screen.findByText("운세를 불러오지 못했어요.")).toBeVisible();
+  expect(screen.queryByText("로그인이 만료됐어요.")).toBeNull();
 });
 
 it("still treats a forbidden login token as an expired login", async () => {
   vi.stubGlobal("fetch", failWith(403, "VERIFIED_EMAIL_REQUIRED"));
   render(<FortuneFlow locale="ko" />);
   fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
-  expect(await screen.findByText("로그인이 만료되었습니다.")).toBeVisible();
+  expect(await screen.findByText("로그인이 만료됐어요.")).toBeVisible();
 });
 
 it("shows a failure instead of crashing when a new reading has no lucky data", async () => {
@@ -250,7 +250,7 @@ it("shows a failure instead of crashing when a new reading has no lucky data", a
   );
   render(<FortuneFlow locale="ko" />);
   fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
-  expect(await screen.findByText("운세를 불러오지 못했습니다.")).toBeVisible();
+  expect(await screen.findByText("운세를 불러오지 못했어요.")).toBeVisible();
   expect(screen.getByRole("button", { name: "다시 시도" })).toBeVisible();
 });
 
@@ -276,7 +276,7 @@ it("rejects a new reading whose display or detail field has the wrong type", asy
     );
     const { unmount } = render(<FortuneFlow locale="ko" />);
     fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
-    expect(await screen.findByText("운세를 불러오지 못했습니다.")).toBeVisible();
+    expect(await screen.findByText("운세를 불러오지 못했어요.")).toBeVisible();
     unmount();
     window.history.replaceState(null, "", "/chemi/fortune");
   }
@@ -294,7 +294,7 @@ it("rejects a reading whose headline or reward fields are not text and numbers",
     );
     const { unmount } = render(<FortuneFlow locale="ko" />);
     fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
-    expect(await screen.findByText("운세를 불러오지 못했습니다.")).toBeVisible();
+    expect(await screen.findByText("운세를 불러오지 못했어요.")).toBeVisible();
     unmount();
     window.history.replaceState(null, "", "/chemi/fortune");
   }
@@ -338,7 +338,7 @@ it("rejects a new reading that has no saved date", async () => {
   );
   render(<FortuneFlow locale="ko" />);
   fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
-  expect(await screen.findByText("운세를 불러오지 못했습니다.")).toBeVisible();
+  expect(await screen.findByText("운세를 불러오지 못했어요.")).toBeVisible();
 });
 
 it("resumes the calculation when the member goes back and then forward during it", async () => {

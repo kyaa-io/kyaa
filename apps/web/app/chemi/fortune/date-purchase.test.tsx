@@ -106,7 +106,7 @@ it("takes the date as eight digits with a wheel, never the browser date input", 
   expect(input).toHaveValue("2027.05.1");
   expect(screen.getByRole("button", { name: "가격 확인" })).toBeDisabled();
   fireEvent.change(input, { target: { value: "20270231" } });
-  expect(screen.getByText("유효하지 않은 날짜입니다.")).toBeVisible();
+  expect(screen.getByText("없는 날짜예요.")).toBeVisible();
   expect(screen.getByRole("button", { name: "가격 확인" })).toBeDisabled();
   fireEvent.change(input, { target: { value: "20270515" } });
   fireEvent.click(screen.getByRole("button", { name: "가격 확인" }));
