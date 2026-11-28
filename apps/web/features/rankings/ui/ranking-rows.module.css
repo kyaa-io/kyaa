@@ -95,3 +95,5 @@
 
 /* 휘장이 있으면 1위 강조 링 대신 휘장을 보인다(행의 강조 면은 그대로다). */
 .item .avatar[data-first]:has([data-emblem]) { outline: 0; }
+/* 압축 랭킹 행은 순위·사진·이름의 시작선이 고정이라 휘장 좌우 자리를 두지 않는다. */
+.item .avatar > [data-emblem] { margin-inline: 0; }

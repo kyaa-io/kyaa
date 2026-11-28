@@ -104,3 +104,5 @@
 .reactionLike.reactionLike[aria-pressed="true"] svg { color: var(--color-accent); fill: var(--color-accent); }
 .reactionDislike.reactionDislike[aria-pressed="true"] { border-color: var(--color-ink); background: var(--color-soft); color: var(--color-ink); }
 .reactionDislike.reactionDislike[aria-pressed="true"] svg { fill: var(--color-ink); }
+/* 댓글 사진은 글 왼쪽 고정 자리에 놓여 휘장 좌우 자리를 두지 않는다. */
+.commentList > li .commentMeta > [data-member-avatar] { margin-inline: 0; }

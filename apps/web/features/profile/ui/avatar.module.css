@@ -54,6 +54,12 @@
   object-fit: cover;
 }
 
+/* 고리는 사진 밖으로 13.5% 나온다. 좌우에 그만큼 자리를 두어 고리 바깥선이 원래 정렬선에 서고 이름과의 간격도 그대로다. */
+.member[data-member-avatar],
+.avatar[data-emblem] {
+  margin-inline: calc(var(--avatar-size) * var(--avatar-emblem-ring));
+}
+
 /* 캔버스 한 변 = 사진 지름 × 0.84 ÷ 0.5469 = 1.536. */
 .frame {
   display: block;
@@ -77,9 +83,10 @@
   pointer-events: none;
 }
 
+/* 흰 점 + 어두운 테두리는 두 개가 안경처럼 읽혔다. 꽉 찬 점이라야 개수로 읽힌다. */
 .pips circle {
-  fill: var(--color-surface);
-  stroke: var(--color-ink);
+  fill: var(--color-ink);
+  stroke: var(--color-surface);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }

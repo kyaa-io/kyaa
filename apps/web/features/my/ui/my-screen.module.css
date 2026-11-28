@@ -386,7 +386,7 @@
 .pencilMy{gap:var(--space-5)}
 .pencilProfile{gap:12px}
 .pencilProfile>a,.pencilProfile>a>*{width:48px!important;height:48px!important}
-.pencilProfile>a>[data-emblem]{width:38px!important;height:38px!important}
+.pencilProfile>a>[data-emblem]{width:38px!important;height:38px!important;margin-inline:0}
 .guestAvatar,.guestAvatar>*{width:48px!important;height:48px!important}
 .guestProfile{flex-wrap:wrap;row-gap:var(--space-1)}
 .guestProfile>nav{width:100%;justify-content:flex-end}
