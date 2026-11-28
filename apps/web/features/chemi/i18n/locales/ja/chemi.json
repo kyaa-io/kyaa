@@ -17,6 +17,11 @@
   },
   "christmas": {"grades": ["推しとクリスマス", "友達とクリスマス", "五分五分", "期待できそう", "恋の予感大"], "lines": ["じゃあ私と過ごそう！", "友達とにぎやかに過ごそう。", "チャンスの日に予定を入れてみて。", "まずは自分から連絡してみて。", "今年はひとりの暇なんてなさそう。"], "dates": "恋が実りやすい日は{dates}です", "birth": "生年月日を入力", "intro": "{dates}の恋愛運を点数でお届けします", "holiday": "12月24〜25日", "score": "恋愛スコアは{score}%です", "scoreRank": "恋愛スコアは{score}%で上位{n}%です", "saju": "{date}の四柱推命の恋愛点数は{score}点です", "star": "{date}の星占いの恋愛運は星5つ中{count}つです", "luck": "ラッキーカラーは{color}、方角は{direction}、時間は{hours}です", "luckNoHour": "ラッキーカラーと方角：{color}、{direction}"},
   "home": {
+    "overviewNoBirth": "生年月日がまだ保存されていません",
+    "overviewAgreement": "良い結果の占い {count}/3",
+    "overviewPositive": "{items}に良い流れが見えます。",
+    "overviewQuiet": "今日は慣れたことからゆっくり始めましょう。",
+    "overview": "今日の運勢まとめ",
     "christmas": "今年のクリスマスは恋人と？",
     "mileageGuideTitle": "マイルの使い方",
     "datePricing": "別の日の運勢は{mileage10}で開けます。活動で獲得したマイルから使われ、一度開いた占いは再度見られます。ゲーム回数は韓国時間の午前0時にリセットされます。",

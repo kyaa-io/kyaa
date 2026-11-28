@@ -17,6 +17,11 @@
   },
   "christmas": {"grades": ["Natal bareng idola", "Natal bareng teman", "Masih imbang", "Peluang besar", "Asmara menanti"], "lines": ["Rayakan bersamaku!", "Rayakan bersama teman-temanmu.", "Buat janji di hari keberuntunganmu.", "Coba kirim pesan duluan.", "Natal ini kamu punya teman spesial."], "dates": "Hari terbaikmu untuk asmara: {dates}", "birth": "Masukkan tanggal lahir", "intro": "Lihat skor peruntungan cintamu pada {dates}", "holiday": "24–25 Desember", "score": "Skor asmaramu {score}%", "scoreRank": "Skor asmaramu {score}%, masuk {n}% teratas", "saju": "Skor cinta Empat Pilar pada {date}: {score}", "star": "Peruntungan cinta zodiak pada {date}: {count} dari 5 bintang", "luck": "Warna hoki: {color}. Arah hoki: {direction}. Jam hoki: {hours}.", "luckNoHour": "Warna dan arah hoki: {color}, {direction}"},
   "home": {
+    "overviewNoBirth": "Belum ada tanggal lahir tersimpan",
+    "overviewAgreement": "Ramalan yang baik: {count}/3",
+    "overviewPositive": "Ada tanda baik dalam {items}.",
+    "overviewQuiet": "Hari ini mulailah perlahan dengan hal yang sudah biasa.",
+    "overview": "Rangkuman ramalan hari ini",
     "christmas": "Ada teman kencan Natal ini?",
     "mileageGuideTitle": "Cara menggunakan mil",
     "datePricing": "Buka ramalan tanggal lain dengan {mileage10}. Mil dari aktivitas digunakan terlebih dahulu. Ramalan yang sudah dibuka bisa dilihat kembali. Batas permainan diatur ulang pada tengah malam waktu Korea.",

@@ -17,6 +17,11 @@
   },
   "christmas": {"grades": ["Giáng sinh cùng thần tượng", "Giáng sinh cùng bạn bè", "Năm mươi năm mươi", "Nhiều triển vọng", "Tình yêu đang đến"], "lines": ["Đón lễ cùng mình nhé!", "Rủ bạn bè cùng đón lễ nhé.", "Hẹn gặp vào một ngày may mắn nhé.", "Thử nhắn tin trước xem sao.", "Giáng sinh này bạn sẽ có người bên cạnh."], "dates": "Ngày dễ có người yêu nhất: {dates}", "birth": "Nhập ngày sinh", "intro": "Chấm điểm vận tình yêu của bạn ngày {dates}", "holiday": "24–25/12", "score": "Điểm hẹn hò của bạn là {score}%", "scoreRank": "Điểm hẹn hò của bạn là {score}%, thuộc top {n}%", "saju": "Điểm tình yêu theo tứ trụ ngày {date}: {score}", "star": "Vận tình yêu theo cung hoàng đạo ngày {date}: {count}/5 sao", "luck": "Màu may mắn: {color}. Hướng may mắn: {direction}. Giờ may mắn: {hours}.", "luckNoHour": "Màu và hướng may mắn: {color}, {direction}"},
   "home": {
+    "overviewNoBirth": "Chưa lưu ngày sinh",
+    "overviewAgreement": "Quẻ cho kết quả tốt: {count}/3",
+    "overviewPositive": "Có tín hiệu tốt từ {items}.",
+    "overviewQuiet": "Hôm nay hãy bắt đầu từ việc quen thuộc và cứ thong thả nhé.",
+    "overview": "Tổng hợp vận may hôm nay",
     "christmas": "Giáng sinh này có hẹn không?",
     "mileageGuideTitle": "Cách dùng dặm",
     "datePricing": "Mở vận may của ngày khác với {mileage10}. Dặm kiếm được từ hoạt động sẽ được dùng trước. Bạn có thể xem lại nội dung đã mở. Lượt chơi được đặt lại lúc nửa đêm theo giờ Hàn Quốc.",

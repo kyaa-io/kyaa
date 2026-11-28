@@ -17,6 +17,11 @@
   },
   "christmas": {"grades": ["Navidad fan", "Con amigos", "Mitad y mitad", "Hay posibilidades", "Romance a la vista"], "lines": ["¡Pásala conmigo!", "Celebra con tus amigos.", "Haz planes para uno de tus días de suerte.", "Manda el primer mensaje.", "Esta Navidad tendrás compañía."], "dates": "Tus mejores días para el amor: {dates}", "birth": "Introduce tu fecha de nacimiento", "intro": "Puntuamos tu suerte en el amor del {dates}", "holiday": "24 y 25 de diciembre", "score": "Tu puntuación de romance es {score}%", "scoreRank": "Tu puntuación de romance es {score}%, en el top {n}%", "saju": "Amor según tus cuatro pilares el {date}: {score} puntos", "star": "Amor en tu horóscopo el {date}: {count} de 5 estrellas", "luck": "Color de la suerte: {color}. Dirección: {direction}. Hora: {hours}.", "luckNoHour": "Color y dirección de la suerte: {color}, {direction}"},
   "home": {
+    "overviewNoBirth": "Aún no has guardado tu cumpleaños",
+    "overviewAgreement": "Lecturas favorables: {count}/3",
+    "overviewPositive": "Hay buenas señales en {items}.",
+    "overviewQuiet": "Hoy empieza con calma por algo conocido.",
+    "overview": "Resumen de tu fortuna de hoy",
     "christmas": "¿Una cita esta Navidad?",
     "mileageGuideTitle": "Cómo usar tus millas",
     "datePricing": "Consulta la fortuna de otra fecha por {mileage10}. Primero se usan las millas que ganas en actividades. Puedes volver a ver las lecturas desbloqueadas. Las partidas se renuevan a medianoche en Corea.",

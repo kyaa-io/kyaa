@@ -17,6 +17,11 @@
   },
   "christmas": {"grades": ["Fan Christmas", "Friends Christmas", "Fifty-fifty", "Looking good", "Love is in the air"], "lines": ["Spend it with me!", "Celebrate with your friends.", "Make plans for one of your lucky days.", "Send that first message.", "You’ll have company this Christmas."], "dates": "Your best days for romance: {dates}", "birth": "Enter your birthday", "intro": "Get a score for your love luck on {dates}", "holiday": "Dec 24–25", "score": "Your romance score is {score}%", "scoreRank": "Your romance score is {score}%, in the top {n}%", "saju": "Four Pillars love score on {date}: {score}", "star": "Horoscope love rating on {date}: {count} of 5 stars", "luck": "Lucky color: {color}. Lucky direction: {direction}. Lucky time: {hours}.", "luckNoHour": "Lucky color and direction: {color}, {direction}"},
   "home": {
+    "overviewNoBirth": "No birthday saved yet",
+    "overviewAgreement": "Positive readings: {count}/3",
+    "overviewPositive": "Things look promising in {items}.",
+    "overviewQuiet": "Start slowly with something familiar today.",
+    "overview": "Daily fortune roundup",
     "christmas": "A date this Christmas?",
     "mileageGuideTitle": "How to use miles",
     "datePricing": "Open a fortune for another date for {mileage10}. Miles earned through activities are used first. You can revisit unlocked readings. Game limits reset at midnight in Korea.",

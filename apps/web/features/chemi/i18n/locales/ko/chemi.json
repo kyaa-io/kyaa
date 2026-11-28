@@ -17,6 +17,11 @@
   },
   "christmas": {"grades": ["덕크", "친구크", "반반", "탈출 유력", "솔크 탈출 확정"], "lines": ["그럼 나랑 보내자.", "올해는 친구들이랑 제일 시끄러운 크리스마스야.", "12월 확률 높은 날에 약속 잡아 봐.", "먼저 한 번만 연락해 봐.", "이번 크리스마스엔 혼자일 틈이 없어."], "dates": "솔크 탈출 확률 높은 날은 {dates}이에요", "birth": "생일 입력", "intro": "{dates} 연애운을 점수로 알려 드려요", "holiday": "12월 24~25일", "score": "솔크 탈출 지수 {score}%예요", "scoreRank": "솔크 탈출 지수 {score}%로 상위 {n}%예요", "saju": "{date} 사주 애정 점수는 {score}점이에요", "star": "{date} 별자리 애정운은 별 5개 중 {count}개예요", "luck": "행운의 색은 {color}, 행운의 방향은 {direction}, 행운 시간은 {hours}예요", "luckNoHour": "행운의 색과 방향은 {color}, {direction}"},
   "home": {
+    "overviewNoBirth": "저장한 생일이 없어요",
+    "overviewAgreement": "좋게 나온 점술 {count}/3",
+    "overviewPositive": "{items}에서 좋은 흐름이 보여요.",
+    "overviewQuiet": "오늘은 익숙한 일부터 천천히 해봐요.",
+    "overview": "오늘 운세 몰아보기",
     "christmas": "올해는 솔크 탈출 가능?",
     "mileageGuideTitle": "마일리지 쓰는 법",
     "datePricing": "오늘의 운세에서 다른 날짜를 고르면 {mileage10}로 열 수 있어요. 활동으로 받은 마일리지부터 쓰고 이미 연 운세는 다시 볼 수 있어요. 게임 횟수는 한국 시간 자정에 새로 생겨요.",

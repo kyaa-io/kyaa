@@ -17,6 +17,11 @@
   },
   "christmas": {"grades": ["和偶像過節", "和朋友過節", "一半一半", "很有希望", "脫單在望"], "lines": ["那就和我一起過吧！", "約朋友一起熱鬧過節吧。", "挑個幸運日約見面吧。", "試著主動傳則訊息吧。", "這個聖誕你可沒空獨處啦。"], "dates": "最有機會脫單的日子是{dates}", "birth": "輸入生日", "intro": "用分數告訴你{dates}的戀愛運", "holiday": "12月24–25日", "score": "你的脫單指數是{score}%", "scoreRank": "你的脫單指數是{score}%，排在前{n}%", "saju": "{date}的八字戀愛分數是{score}分", "star": "{date}的星座愛情運是5顆星中的{count}顆", "luck": "幸運色是{color}，幸運方位是{direction}，幸運時間是{hours}", "luckNoHour": "幸運色和方位：{color}、{direction}"},
   "home": {
+    "overviewNoBirth": "尚未儲存生日",
+    "overviewAgreement": "結果好的占卜 {count}/3",
+    "overviewPositive": "{items}顯示出不錯的勢頭。",
+    "overviewQuiet": "今天先從熟悉的事慢慢做起吧。",
+    "overview": "今日運勢總覽",
     "christmas": "今年聖誕能脫單嗎？",
     "mileageGuideTitle": "如何使用里程",
     "datePricing": "花{mileage10}即可查看其他日期的運勢。優先使用活動賺取的里程，已解鎖的運勢可再次查看。遊戲次數於韓國時間零點重設。",
