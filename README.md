@@ -1,180 +1,254 @@
 <p align="center">
-  <a href="https://kyaa.io/?locale=en">
-    <img src="apps/web/public/images/guest-home/kyaa-wordmark.svg" width="240" alt="kyaa">
+  <a href="https://kyaa.io/?locale=en&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-logo">
+    <img src="apps/web/public/images/guest-home/kyaa-wordmark.svg" width="220" alt="Kyaa">
   </a>
 </p>
 
-<h1 align="center">Kyaa. Every Fan Moment Counts.</h1>
+<h3 align="center">From Followers to Fandom. From Fan Engagement to Assets.</h3>
 
 <p align="center">
-  kyaa is a fan-commerce platform that connects verified fandom, LIVE participation,
-  portable credentials, and real benefits in one consumer journey.
+  Kyaa is a global fandom platform designed for creators with large followings who struggle to identify their true fans, empowering them to build and grow loyal fan communities through GIWA-powered Proof of Fandom while transforming fan engagement into lasting assets.
 </p>
 
 <p align="center">
-  <a href="https://kyaa.io/?locale=en"><img alt="Live product" src="https://img.shields.io/badge/Live_Product-kyaa.io-7B5CFF?style=flat-square"></a>
-  <a href="https://github.com/kyaa-io/kyaa-docs"><img alt="Developer docs" src="https://img.shields.io/badge/Developer_Docs-GitBook-FF5CDA?style=flat-square"></a>
-  <a href="https://docs.giwa.io/giwa-chain/en/"><img alt="GIWA Sepolia" src="https://img.shields.io/badge/GIWA_Sepolia-91342-17191C?style=flat-square"></a>
-  <a href="https://github.com/kyaa-io/kyaa/actions/workflows/dependency-audit.yml"><img alt="Dependency audit" src="https://github.com/kyaa-io/kyaa/actions/workflows/dependency-audit.yml/badge.svg"></a>
+  <a href="https://kyaa.io/?locale=en&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-hero"><b>Live product: kyaa.io</b></a>
+  &nbsp;·&nbsp; <a href="#demo">Demo</a>
+  &nbsp;·&nbsp; <a href="#on-chain-giwa-sepolia">Contracts on GIWA</a>
+  &nbsp;·&nbsp; <a href="README.ko.md">한국어</a>
 </p>
 
-## What kyaa does
+<p align="center">
+  <a href="https://docs.giwa.io/giwa-chain/en"><img alt="GIWA Sepolia, chain ID 91342" src="https://img.shields.io/badge/GIWA_Sepolia-91342-17191C?style=flat-square"></a>
+  <a href="#on-chain-giwa-sepolia"><img alt="Contracts verified on the GIWA explorer" src="https://img.shields.io/badge/Contracts-Verified-1F8A4C?style=flat-square"></a>
+  <a href="https://github.com/kyaa-io/kyaa/actions/workflows/dependency-audit.yml"><img alt="Dependency audit status" src="https://github.com/kyaa-io/kyaa/actions/workflows/dependency-audit.yml/badge.svg?branch=main"></a>
+</p>
 
-Fan activity is valuable, but it is usually fragmented across content, community, LIVE, and commerce platforms. kyaa turns verified participation into a persistent fan record:
+## Overview
 
-1. **Discover** a favorite creator and an upcoming LIVE.
-2. **Sign in** with Google while an embedded EVM wallet is provisioned in the background.
-3. **Verify** fandom through a creator-specific quiz.
-4. **Collect** a soulbound Fan Passport and participation Stamps.
-5. **Grow** Fan Score through reservations, attendance, and surveys.
-6. **Unlock** benefits based on verified activity—not follower count.
+Kyaa is a global fandom platform that records at least 12 fan activity types on GIWA and verifies true fans through NFT passports and stamps.
 
-The previews below show the earlier ByUs release; the current product is available at [kyaa.io](https://kyaa.io/?locale=en).
+It serves creators and emerging artists seeking to identify loyal fans and monetize their fanbase, with fan access via social login and embedded wallets.
 
-| Discover and participate | Verify and unlock |
+Kyaa turns fan engagement into assets and rewards, enabling communities and revenue through memberships, commerce, creator IP content, fan events and brand partnerships, driving real-world GIWA adoption.
+
+> **Vision: Democratization of Fandom Business.** We want these opportunities to be accessible to independent creators and emerging artists worldwide.
+
+## Demo
+
+All screens below are the production service, captured on kyaa.io on Nov 29, 2026 (KST) without signing in.
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://kyaa.io/elina?locale=en&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-demo"><img src=".github/assets/demo-fan-page.png" width="300" alt="Elina's creator fan page with fan verification, check-in stamps and Passport"></a><br>
+      <b>Creator fan page</b><br>Verify as a fan, check in, post and collect stamps
+    </td>
+    <td width="50%" align="center">
+      <a href="https://kyaa.io/guide/jjinfan?locale=en&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-demo"><img src=".github/assets/demo-true-fan.png" width="300" alt="Guide to becoming a true fan with a nine-slot mission book"></a><br>
+      <b>True fan mission book</b><br>Pass the fan quiz, then fill the 9-slot mission book for the true fan stamp
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://kyaa.io/passports?locale=en&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-demo"><img src=".github/assets/demo-passport.png" width="300" alt="Fan Passport screen showing 807 passports issued"></a><br>
+      <b>Fan Passport</b><br>807 passports issued at the time of capture
+    </td>
+    <td width="50%" align="center">
+      <a href="https://kyaa.io/chemi/tarot?locale=en&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-demo"><img src=".github/assets/demo-chemi-tarot.gif" width="300" alt="Animated daily tarot reading with Elina in the Chemi tab"></a><br>
+      <b>Chemi tab (beta)</b><br>Daily tarot using creator IP with consent
+    </td>
+  </tr>
+</table>
+
+## Traction
+
+As of **Nov 28, 2026 (KST)**.
+
+| Metric | Value |
+| --- | ---: |
+| Registered users | 3,298 |
+| Users with English set as their language | 80% |
+| Weekly active wallets | 1,524 (1.6× the previous week) |
+| Monthly active wallets | 2,445 |
+| GIWA records | 15,546 |
+| Fan Passport NFTs | 807 |
+| Onboarded creators | 15 |
+
+## What makes Kyaa different
+
+| Strength | What it means |
 | --- | --- |
-| <img src=".github/assets/discover.png" alt="ByUs creator and LIVE discovery screen"> | <img src=".github/assets/verify.png" alt="ByUs fan verification screen"> |
-| <img src=".github/assets/participate.png" alt="ByUs LIVE participation screen"> | <img src=".github/assets/benefit.png" alt="ByUs benefits screen"> |
+| **Proof of Fandom** | True fans are identified by what they actually do, plus an NFT passport, not by follower counts or token holdings. |
+| **On-chain Fan Data** | At least 12 types of fan activity are recorded on GIWA as verifiable fan data. |
+| **Fandom as an Asset** | Ongoing activity connects to points, fan tiers and benefits. |
+| **Creator IP Monetization** | Creator IP content is live in beta in the Chemi tab. Paid content, memberships and commerce are on the [roadmap](#roadmap). |
+| **Creator Growth** | A path from a creator's first true fans to an independent fan community. The 100 True Fans Challenge is [planned](#roadmap). |
 
-## Product architecture
-
-kyaa is database-first. Supabase remains the operational source of truth for identity, activity, score, eligibility, claims, and mint state. GIWA provides the public ownership and verification layer for issued credentials.
+## How Proof of Fandom works
 
 ```mermaid
-flowchart LR
-    Fan["Fan"] --> Web["Next.js product<br/>and server-side BFF"]
-    Fan --> Privy["Privy<br/>Google sign-in + embedded wallet"]
-    Privy --> Web
-    Web --> DB["Supabase<br/>identity, activity, score,<br/>benefits, credentials, queues"]
-    DB --> Worker["One-shot workers"]
-    Worker --> IPFS["IPFS metadata"]
-    Worker --> GIWA["GIWA Sepolia<br/>Passport + Stamp"]
-    GIWA --> DB
+flowchart TB
+    A["Fan activity<br/>quiz · check-in · LIVE<br/>mission · comment · invite"] --> B["Kyaa server<br/>checks the activity"]
+    B --> C[("Database<br/>activity · points · fan tier")]
+    C --> D["Worker"]
+    D --> E["ActionHub on GIWA<br/>EAS attestation"]
+    E --> F["Fan Passport (ERC-721)<br/>Stamp (ERC-1155)<br/>soulbound"]
 ```
 
-### Technology
+1. Fans sign in with Google, Apple or email. An embedded wallet is created for them, so they don't need a separate wallet app.
+2. A fan passes a creator's fan quiz and receives a **Fan Passport** for that creator.
+3. The server checks each activity and saves it to the database first. A worker then records it on GIWA through **ActionHub**. ActionHub writes an [EAS](https://docs.attest.org/) attestation and mints a Passport or Stamp if the activity qualifies for one.
+4. Passports and Stamps are **soulbound**: they cannot be sold or transferred to another wallet.
 
-| Layer | Implementation |
+<p align="center">
+  <img src=".github/assets/credentials.png" width="820" alt="Artwork of the Fan Passport and five activity stamps">
+</p>
+
+### Recorded activity types
+
+| ActionHub code | Activity |
+| ---: | --- |
+| 1 | Fan verification (quiz passed; Passport and stamp issued) |
+| 2 | LIVE reservation |
+| 3 | LIVE attendance |
+| 4 | Mission completion |
+| 5 | Survey submission |
+| 6 | First reaction to a creator |
+| 7 | Welcome mission |
+| 8 | First comment for a creator |
+| 9 | Invite completion |
+| 10 | Daily check-in |
+| 12 | Community stamps: **share** and **first clip** (two activity types) |
+
+Code 11 (collectible claim) is defined in the protocol but has no production issuance contract yet. The definitions live in [`public-config.ts`](apps/web/server/onchain/public-config.ts).
+
+## On-chain: GIWA Sepolia
+
+Chain ID **91342** · [Explorer](https://sepolia-explorer.giwa.io). Source code for each contract below is verified on the explorer (checked Nov 29, 2026).
+
+- **ActionHub** (ERC-1967 proxy): records fan activity<br>[`0xbd9991a26d0a0bf744ecdb8ad4f59f60a9132956`](https://sepolia-explorer.giwa.io/address/0xbd9991a26d0a0bf744ecdb8ad4f59f60a9132956)
+- ActionHub implementation (`KyaaCommunityActionHub`): the logic behind the proxy<br>[`0x49a404904c350E60dC0ad09832D3408Bb719F188`](https://sepolia-explorer.giwa.io/address/0x49a404904c350E60dC0ad09832D3408Bb719F188)
+- **Kyaa Fan Passport** (ERC-721): fan verification NFT<br>[`0xb6c5f48d770a732deb374226eda1e5be209b7ed4`](https://sepolia-explorer.giwa.io/address/0xb6c5f48d770a732deb374226eda1e5be209b7ed4)
+- **Kyaa Stamp** (ERC-1155): activity stamps<br>[`0x527a70c0f7cf129650dc282b709327c5958a4ccf`](https://sepolia-explorer.giwa.io/address/0x527a70c0f7cf129650dc282b709327c5958a4ccf)
+
+How they connect:
+
+- ActionHub holds the minter role on both the Passport and Stamp contracts. Their admin is a timelock with a 48-hour minimum delay.
+- Attestations use the GIWA [EAS predeploy](https://sepolia-explorer.giwa.io/address/0x4200000000000000000000000000000000000021).
+- Passports and stamps issued earlier under the ByUs name keep their original contracts, names and addresses. The full list is in [`public-config.ts`](apps/web/server/onchain/public-config.ts).
+
+**What goes on-chain:** the fan's wallet address, activity type, creator and campaign identifiers (public page names are registered on-chain), day, an evidence hash and the issued credential references.
+**What stays off-chain:** profiles, posts, quiz answers, points and benefit delivery. The worker refuses to generate NFT metadata that contains fields such as email, nickname, real name, phone number or wallet address.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    Fan["Fan (web browser)"] --> Edge["Amazon CloudFront + WAF"]
+    Edge --> Web["Next.js app and server API<br/>Amazon ECS on Fargate"]
+    Fan -. "social login<br/>embedded wallet" .-> Privy["Privy"]
+    Web -. "verifies sessions" .-> Privy
+    Web --> REST["PostgREST"]
+    REST --> DB[("Amazon RDS<br/>PostgreSQL")]
+    Web --> S3[("Amazon S3<br/>media")]
+    Workers["Workers on AWS Lambda"] <--> REST
+    Workers --> IPFS["IPFS metadata"]
+    Workers <--> GIWA["GIWA Sepolia<br/>ActionHub · Passport · Stamp"]
+```
+
+The database is the source of truth for activity, points and eligibility. GIWA is the public ownership and verification layer. Mint jobs are leased and retried safely: the worker saves the signed transaction before broadcasting it, so a retry re-sends the same transaction instead of minting twice ([worker notes](apps/worker/README.md)).
+
+## Tech stack
+
+| Layer | Technology |
 | --- | --- |
-| Product | Next.js 16, React 19, TypeScript |
-| Identity and wallet | Privy embedded EVM wallet |
-| Data and queues | Supabase Postgres, RLS, RPCs, Edge Functions |
-| Chain integration | Viem, GIWA Sepolia |
-| Credentials | Soulbound ERC-721 Passport and ERC-1155 Stamp |
-| Metadata | IPFS |
-| Workers | One-shot TypeScript workers on AWS Lambda |
-| Contracts | Solidity 0.8.28, Foundry, OpenZeppelin Contracts |
-
-## Fan Passport and Live Stamps
-
-### Fan Passport
-
-Each Passport belongs to one fan in one creator context. It brings together:
-
-- verified fan identity;
-- Fan Score and level progress;
-- Knowledge, Reservation, Attendance, and Survey Stamps;
-- recent participation;
-- available benefits;
-- GIWA token and transaction proof after minting.
-
-### Live Stamps
-
-| Activity | Credential | Fan Score |
-| --- | --- | ---: |
-| Pass fan verification | Knowledge Stamp | `+1` |
-| Reserve a LIVE | Reservation Stamp | `+1` |
-| Enter the LIVE Fan Code | Attendance Stamp | `+3` |
-| Complete the post-LIVE survey | Survey Stamp | `+2` |
-
-Both credential contracts are non-transferable. A fan can prove the record, but cannot sell or transfer it to another wallet.
-
-## Verified on GIWA Sepolia
-
-| Credential | Contract | Standard |
-| --- | --- | --- |
-| Fan Passport | [`0x17f9…ca20`](https://sepolia-explorer.giwa.io/address/0x17f9FB7658A326DD88dB523739c227faf50Fca20) | Soulbound ERC-721 |
-| Live Stamp | [`0x1AdC…2285`](https://sepolia-explorer.giwa.io/address/0x1AdCdE3473c4e884E60205b397ecE744D8892285) | Soulbound ERC-1155 |
-
-- [Successful Passport mint](https://sepolia-explorer.giwa.io/tx/0x7574bdeb18ca5ecfcffcbc581cad353e9bfdff69d7f3c792d3add471f54c504e)
-- [Successful Stamp mint](https://sepolia-explorer.giwa.io/tx/0x4c3bcf6e47388b30c289bf83c468f67fb2047799b47e31b5181e83c44c5ef627)
-- [Standalone contract repository](https://github.com/kyaa-io/kyaa-contracts)
-
-> The current deployment is on GIWA Sepolia testnet. kyaa does not put private fan profiles, quiz answers, activity logs, CRM data, or benefit fulfillment data on-chain. Existing ByUs contracts and issued credentials retain their original names and addresses.
+| Web | Next.js 16, React 19, TypeScript |
+| Login and wallet | Privy (social login, embedded EVM wallet) |
+| Chain | GIWA Sepolia, viem, Ethereum Attestation Service |
+| Contracts | Solidity 0.8.28, Foundry, OpenZeppelin |
+| Data | PostgreSQL (Amazon RDS), PostgREST, SQL migrations |
+| Infrastructure | AWS: ECS Fargate, CloudFront, WAF, S3, Lambda, CloudFormation |
+| NFT metadata | IPFS |
 
 ## Repository map
 
-```text
-apps/web              Production fan product, BFF, and operations UI
-apps/worker           Passport/Stamp minting and notification workers
-contracts             Soulbound credential contracts and Foundry tests
-supabase/migrations   Product domain, queues, owner projections, and invariants
-supabase/functions    Protected scheduler and queue-maintenance functions
-infrastructure/aws    Worker runtime infrastructure
-scripts               Build, security, media, deployment, and verification tools
-```
+| Path | Contents |
+| --- | --- |
+| `apps/web` | Product web app and server API |
+| `apps/worker` | On-chain records, credential minting and notification workers |
+| `apps/stage-console` | Presentation console for offline events |
+| `contracts` | Solidity contracts and Foundry tests |
+| `supabase/migrations` | PostgreSQL schema, functions and permissions |
+| `infrastructure/aws` | AWS CloudFormation templates and deployment notes |
+| `scripts` | Build, verification and deployment tools |
+| `release-notes` | User-facing change notes |
 
-`apps/web` is the production application.
+The `supabase/` folder name dates from the project's first database host. Production now runs on Amazon RDS.
 
-## Quick start
+## Getting started
 
-### Requirements
-
-- Node.js `24.13.1`
-- npm `11.18.0`
-- Maintainer-approved development values for Privy, Supabase, and GIWA
+You can run the contract tests and the worker checks **without any secrets**. Requirements: Node.js `24.13.1` (see `.nvmrc`), npm 11 and [Foundry](https://www.getfoundry.sh/introduction/installation).
 
 ```bash
-git clone https://github.com/kyaa-io/kyaa.git
+git clone --depth 1 https://github.com/kyaa-io/kyaa.git
 cd kyaa
+
+# Smart contracts
+(cd contracts && forge test)
+
+# Workers and web type check
 npm ci
-
-cp apps/web/.env.example apps/web/.env.local
-# Fill apps/web/.env.local with authorized development values.
-
-npm run dev --workspace @byus/web
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-### Quality checks
-
-```bash
-npm run test:web
-npm run typecheck
-npm run lint:web
-npm run build
-
-npm test --workspace @byus/worker
 npm run typecheck --workspace @byus/worker
+npm test --workspace @byus/worker
 npm run build --workspace @byus/worker
-
-cd contracts
-forge test
+npm run typecheck
 ```
 
-The full environment model, worker lifecycle, and verification commands are documented in the [kyaa Developer Documentation](https://github.com/kyaa-io/kyaa-docs).
+Three GIWA fork tests are skipped by default because they need extra configuration.
 
-## Security and privacy
+Running the full web app also needs your own Privy app and database. Start from [`apps/web/.env.example`](apps/web/.env.example), save your values to `apps/web/.env.local` (ignored by Git), then run `npm run dev --workspace @byus/web`. Internal package names still use the earlier `@byus` scope.
 
-- Protected product requests are verified by the server-side BFF.
-- Browser roles do not receive direct access to private operational tables.
-- Passport and Stamp metadata excludes email, nickname, real name, phone number, wallet recipient, and internal entity identifiers.
-- Business state is committed before asynchronous minting.
-- Mint jobs are leased, idempotent, and reconciled against receipts and contract events.
-- Relayer, Supabase service-role, and IPFS credentials belong only in server or worker environments.
+## Security
 
-Please read [SECURITY.md](SECURITY.md) before reporting a vulnerability.
+- Protected requests are verified again on the server; the browser has no direct access to private tables.
+- Passports and Stamps are soulbound.
+- NFT metadata is checked for personal-data fields before it is published.
+- Relayer, database service and IPFS credentials stay in server and worker environments.
+- GitHub secret scanning, push protection and private vulnerability reporting are enabled on this repository.
+- **The smart contracts have not been audited yet. A CertiK AI security audit is planned for Phase 4.**
 
-## Documentation
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
-- [Pitch deck (PDF)](https://docs.google.com/presentation/d/10a9xoaRKJhAXzbBOguwKFM-wmOPlmRg9gy_EFRr0rss/export/pdf)
-- [Developer documentation source](https://github.com/kyaa-io/kyaa-docs)
-- [Product journey](https://github.com/kyaa-io/kyaa-docs/blob/main/getting-started/product-journey.md)
-- [Architecture overview](https://github.com/kyaa-io/kyaa-docs/blob/main/architecture/overview.md)
-- [GIWA network and contracts](https://github.com/kyaa-io/kyaa-docs/blob/main/giwa/network-and-contracts.md)
-- [kyaa Contracts](https://github.com/kyaa-io/kyaa-contracts)
+## Roadmap
+
+**Shipped:** ActionHub, Fan Passport and Stamp deployed on GIWA Sepolia (September 2026, first record on Sep 13) · Chemi tab beta (Nov 23, 2026).
+
+The items below are **planned** and have not been released.
+
+| When | Plan |
+| --- | --- |
+| December 2026 | Paid creator IP content in the Chemi tab, lucky draw |
+| Phase 4 | CertiK AI security audit |
+| Q1 2027 | First 100 True Fans Challenge, original YouTube content, mileage top-ups, rewarded ads |
+| Q2 2027 | Fan membership, digital cards, fan meeting tickets, a US fan meeting |
+| Q3 2027 | Brand and local government campaigns, wider reach through offline events |
+
+## Team
+
+**Team Kyaa (SallyLab Inc.)**
+
+| Name | Focus |
+| --- | --- |
+| Jaeyoung Kim | Business development and offline mass adoption; Korean content production and large-scale events |
+| Boseok Kim | Product and technology |
+| Jongho Kim | Platform operations and IP strategy |
+
+| Collaborators and advisor | Role |
+| --- | --- |
+| Jisoon Lim, former HYBE tech lead | Research on AI-powered creator IP content |
+| Pyeongan Jeon, film director who studied at Columbia University | Creative content collaboration |
+| Hyukjun Kwon, former CEO of NHN Entertainment | Technical advisor on scalability, reliability and security |
 
 ## License
 
-The application source is publicly viewable for evaluation and collaboration. Copyright © 2026 SallyLab Inc. All rights reserved. See [LICENSE](LICENSE).
+The source is publicly viewable for evaluation and collaboration. Copyright © 2026 SallyLab Inc. All rights reserved. See [LICENSE](LICENSE).

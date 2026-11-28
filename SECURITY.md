@@ -1,6 +1,6 @@
 # Security Policy
 
-Security and fan privacy are part of the ByUs product boundary. Please report potential vulnerabilities privately and allow the maintainers time to investigate before any public disclosure.
+Security and fan privacy are part of the Kyaa product boundary. Please report potential vulnerabilities privately and allow the maintainers time to investigate before any public disclosure.
 
 ## Supported version
 
@@ -8,7 +8,7 @@ Security fixes are applied to the current `main` branch and the production versi
 
 ## Report a vulnerability
 
-Use the repository's [private vulnerability reporting form](https://github.com/ByUs-FanPassport/ByUs/security/advisories/new).
+Use the repository's [private vulnerability reporting form](https://github.com/kyaa-io/kyaa/security/advisories/new).
 
 Do not open a public issue for a suspected vulnerability. Include:
 
@@ -33,10 +33,10 @@ The maintainers will:
 ## Security boundaries
 
 - Browser sessions are authenticated with Privy and verified again by the server-side BFF.
-- Private Supabase tables and owner-scoped projections are accessed server-side.
+- Private database tables and owner-scoped projections are accessed server-side.
 - Passport and Stamp metadata deliberately excludes fan PII.
-- Relayer, Supabase service-role, and IPFS credentials are restricted to server or worker environments.
+- Relayer, database service, and IPFS credentials are restricted to server or worker environments.
 - Credential minting is database-first, asynchronous, leased, and idempotent.
 - Both credential contracts are soulbound and use separate mint, pause, and delayed admin controls.
 
-For the public architecture and privacy model, see the [ByUs Developer Documentation](https://github.com/ByUs-FanPassport/ByUs---GitBook).
+For the public architecture and privacy model, see the [README](README.md#architecture).
