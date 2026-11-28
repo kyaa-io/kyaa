@@ -62,7 +62,7 @@ export async function renderResultImage(title: string, detail: string, art?: str
 
   write(title, "bold 70px system-ui", 92, 2);
   top += 24;
-  write(detail, "44px system-ui", 60, Math.min(7, Math.floor((1710 - top) / 60)));
+  write(detail, "44px system-ui", 60, Math.floor((1710 - top) / 60));
   const logo = new Image();
   logo.src = "/images/guest-home/kyaa-wordmark.svg";
   await logo.decode();
