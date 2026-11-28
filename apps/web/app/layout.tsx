@@ -16,6 +16,7 @@ import { DocumentLocale } from "../components/document-locale";
 import { FanNavigationProgress } from "@/components/fan-ui/fan-navigation-progress";
 import { AuthRoot } from "@/features/auth/client/auth-root";
 import { GoodsMenuProvider } from "@/features/groups/goods-menu";
+import { AdRewardReleaseProvider } from "@/features/home/ui/ad-reward-release";
 import { publicRuntimeConfig } from "../server/config/public-runtime-config";
 import { isAwsHosting } from "../server/config/hosting";
 import { EarlyRaffleLandingTracker } from "../features/analytics/client/early-raffle-landing";
@@ -102,6 +103,7 @@ export default async function RootLayout({
         <ChemiReleaseProvider enabled={process.env.CHEMI_TAB === "true"}>
         <MileageDisplayProvider value={process.env.BYUS_DATA_ENVIRONMENT === "development"}>
         <GoodsMenuProvider enabled={process.env.KYAA_GOODS_MENU === "true"}>
+        <AdRewardReleaseProvider enabled={process.env.KYAA_AD_CLICK_REWARD_ENABLED === "true"}>
         <AccountSwitchReleaseProvider enabled={accountSwitchEnabled({ APP_ENV: process.env.APP_ENV, NODE_ENV: process.env.NODE_ENV })}>
         <LuckyDrawPreviewProvider preview={luckyDrawEntryPreview(process.env)}>
         <Suspense fallback={null}><EarlyRaffleLandingTracker /></Suspense>
@@ -128,6 +130,7 @@ export default async function RootLayout({
         </AdsenseUnitsProvider>
         </LuckyDrawPreviewProvider>
         </AccountSwitchReleaseProvider>
+        </AdRewardReleaseProvider>
         </GoodsMenuProvider>
         </MileageDisplayProvider>
         </ChemiReleaseProvider>
