@@ -59,6 +59,10 @@ create index event_reminder_sends_user on public.event_reminder_sends(user_id, c
 create index event_reminder_sends_provider on public.event_reminder_sends(provider_message_id)
   where provider_message_id is not null;
 
+-- The stop rules look every send up in the SES events on each claim.
+create index email_delivery_events_provider_message on public.email_delivery_events(provider_message_id)
+  where provider_message_id is not null;
+
 alter table public.event_reminder_campaigns enable row level security;
 alter table public.event_reminder_sends enable row level security;
 revoke all on public.event_reminder_campaigns, public.event_reminder_sends from public, anon, authenticated, service_role;

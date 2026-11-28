@@ -104,6 +104,7 @@ drop function public.event_reminder_open(text,uuid,timestamptz,timestamptz);
 drop function public.set_event_reminder_time_zone(uuid,text);
 drop table public.event_reminder_sends;
 drop table public.event_reminder_campaigns;
+drop index public.email_delivery_events_provider_message;
 alter table public.notification_preferences drop column reminder_time_zone;
 
 notify pgrst, 'reload schema';
