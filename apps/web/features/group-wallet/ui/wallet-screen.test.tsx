@@ -26,6 +26,16 @@ it('asks for the first stamp instead of a zero-day streak',async()=>{
  render(<WalletScreen locale='ko' attendance/>);await screen.findByRole('button',{name:'오늘 출석하고 마일리지 받기'});
  expect(screen.getByRole('heading',{name:'오늘 첫 스탬프를 찍어요'})).toBeInTheDocument();expect(screen.queryByText(/0일 연속/)).toBeNull();
 });
+it('says to pick the streak back up when the streak is 0 but this month already has stamps',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async(url:string)=>Response.json(url.endsWith('/history')?{entries:[]}:{...wallet,attendance:{...wallet.attendance,streak:0,nextBonusIn:7,days:[{date:'2026-11-01',points:10}]}})));
+ render(<WalletScreen locale='ko' attendance/>);await screen.findByRole('button',{name:'오늘 출석하고 마일리지 받기'});
+ expect(screen.getByRole('heading',{name:'오늘부터 다시 이어가요'})).toBeInTheDocument();expect(screen.queryByRole('heading',{name:'오늘 첫 스탬프를 찍어요'})).toBeNull();
+});
+it('shows tomorrow\'s amount after the check-in, the bonus on the sixth stamp\'s next day',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async(url:string)=>Response.json(url.endsWith('/history')?{entries:[]}:{...wallet,attendance:{...wallet.attendance,checkedIn:true,streak:6,nextBonusIn:7,days:[{date:'2026-11-02',points:10}]}})));
+ render(<WalletScreen locale='ko' attendance/>);await screen.findByText('오늘 출석 완료');
+ expect(document.querySelector('[data-attendance-tomorrow="7"]')).toHaveTextContent('+30');
+});
 it('shows the seventh-day reward',async()=>{
  vi.stubGlobal('fetch',vi.fn(async(url:string)=>Response.json(url.endsWith('/history')?{entries:[]}:wallet)));
  render(<WalletScreen locale='ko' attendance/>);await screen.findByRole('button',{name:'오늘 출석하고 마일리지 받기'});

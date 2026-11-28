@@ -318,7 +318,7 @@ function RaffleNextStepsBlock() {
   const share = useRaffleShare();
   const text = raffleInviteText[r.locale];
   const dday = raffleCountdown(r.closesAt - r.now).day;
-  return <RaffleNextSteps locale={r.locale} passport={r.passport} attendedToday={(r.attendedToday ?? 0) > 0} friends={r.friends} streak={r.streak} nextDayAt={r.nextDayAt} closesAt={r.closesAt} dday={dday}
+  return <RaffleNextSteps locale={r.locale} passport={r.passport} attendedToday={(r.attendedToday ?? 0) > 0} friends={r.friends} streak={r.streak} nextDayAt={r.nextDayAt} daysSinceEntry={r.daysSinceEntry} closesAt={r.closesAt} dday={dday}
     hrefs={{ pick: passportHref(r.locale), attend: communityHref(r.locale) }}
     onStep={step => sendGa4Event('raffle_next_step', { step })}
     invite={{

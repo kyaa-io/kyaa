@@ -7,6 +7,7 @@ import { FanHeading } from '@/components/fan-ui/fan-heading';
 import { FanIcon } from '@/components/fan-ui/fan-icon';
 import { FanSurface } from '@/components/fan-ui/fan-surface';
 import type { AppLocale } from '@/i18n/locales';
+import { attendanceRecoverLabel } from '@/features/group-wallet/ui/attendance-copy';
 import { raffleNextStepsText } from '@/i18n/catalogs/raffle-next-steps';
 import styles from './raffle.module.css';
 
@@ -15,7 +16,7 @@ export type RaffleNextStep = 'pick' | 'attend' | 'invite';
 type Props = {
   locale: AppLocale;
   /** 서버가 센 값: Fan Passport를 받았는지 · 오늘 출석했는지 · 초대로 응모한 친구 수 · 이어서 출석한 날 수 · 다음 날이 열리는 시각(밀리초) */
-  passport: boolean; attendedToday: boolean; friends?: number; streak?: number; nextDayAt?: number;
+  passport: boolean; attendedToday: boolean; friends?: number; streak?: number; nextDayAt?: number; daysSinceEntry?: number;
   /** 마감 시각과 `D-17` 같은 남은 날 표시(없으면 줄에서 뺀다) */
   closesAt: number; dday?: string;
   hrefs: { pick: string; attend: string };
@@ -37,7 +38,7 @@ export function raffleOpensAt(locale: AppLocale, time: number) {
  * 끝낸 단계는 체크, 아직인 첫 단계의 버튼만 primary(화면의 다음 한 가지 행동). 아래에는 '내일 다시 오면'을 숫자로(연속 출석·열리는 시각·D-day).
  * 출석은 최애의 Fan Passport가 있어야 해서 최애 고르기가 먼저다.
  */
-export function RaffleNextSteps({ locale, passport, attendedToday, friends, streak, nextDayAt, closesAt, dday, hrefs, invite, onStep, children }: Props) {
+export function RaffleNextSteps({ locale, passport, attendedToday, friends, streak, nextDayAt, daysSinceEntry, closesAt, dday, hrefs, invite, onStep, children }: Props) {
   const t = (key: Parameters<typeof raffleNextStepsText>[1], values?: Record<string, string | number>) => raffleNextStepsText(locale, key, values);
   const invited = (friends ?? 0) > 0;
   const rows = [
@@ -50,6 +51,8 @@ export function RaffleNextSteps({ locale, passport, attendedToday, friends, stre
   const variant = (step: RaffleNextStep) => (step === first ? 'primary' : 'neutral') as 'primary' | 'neutral';
   // 마지막 날에는 '내일'이 없다
   const tomorrow = nextDayAt !== undefined && nextDayAt <= closesAt;
+  // 응모한 지 하루 넘게 지났는데 연속이 0이고 오늘도 아직이면 하루 놓친 사람: 끊겼다는 말 대신 오늘부터 다시 이어간다고 말한다
+  const missed = !attendedToday && !streak && (daysSinceEntry ?? 0) > 0;
   return <FanSurface as="div" className={styles.next} data-raffle-next>
     <div className={styles.nextHead}>
       <FanHeading as="h3"><FanDisplay role="heading">{t('title')}</FanDisplay></FanHeading>
@@ -75,7 +78,7 @@ export function RaffleNextSteps({ locale, passport, attendedToday, friends, stre
     {tomorrow && <div className={styles.tomorrow} data-raffle-tomorrow>
       <FanDisplay role="strong" as="p">{t('tomorrow')}</FanDisplay>
       <p className={styles.tomorrowFacts}>
-        {streak ? <FanDisplay role="caption" data-raffle-streak={streak}>{t('streak', { n: streak })}</FanDisplay> : null}
+        {streak ? <FanDisplay role="caption" data-raffle-streak={streak}>{t('streak', { n: streak })}</FanDisplay> : missed ? <FanDisplay role="caption" data-raffle-recover>{attendanceRecoverLabel(locale)}</FanDisplay> : null}
         <FanDisplay role="caption" data-raffle-opens>{t('opens', { time: raffleOpensAt(locale, nextDayAt) })}</FanDisplay>
         {dday ? <FanDisplay role="caption" data-raffle-dday>{dday}</FanDisplay> : null}
       </p>

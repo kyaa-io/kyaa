@@ -5,6 +5,7 @@ import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__community-stamps__ui__daily-checkin";
 import { additionalLocales, translate } from "@/i18n/messages";
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
+import { attendanceRecoverLabel } from "@/features/group-wallet/ui/attendance-copy";
 
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
 import { Check, RotateCcw } from "lucide-react";
@@ -84,6 +85,12 @@ function actionError(error: unknown, locale: Locale) {
   return copy[locale].failed;
 }
 
+/** 날짜(YYYY-MM-DD)의 전날. 시간대 계산 없이 달력 날짜만 센다. */
+function previousDate(date: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(Date.UTC(year!, month! - 1, day! - 1)).toISOString().slice(0, 10);
+}
+
 function nextKstMidnight(today: string) {
   const [year, month, day] = today.split("-").map(Number);
   return Date.UTC(year!, month! - 1, day! + 1) - 9 * 60 * 60 * 1000;
@@ -151,6 +158,8 @@ function OwnerDailyCheckin({
   }, [creator, data]);
   const checkedDatesKey = checkedDates.join(",");
   const checkedToday = data ? checkedDates.includes(data.today) : false;
+  // 지난 출석은 있는데 어제도 오늘도 찍지 않았다면 오늘부터 다시 이어가는 사람이다(처음 온 사람은 기록이 없다).
+  const missed = data !== null && checkedDates.length > 0 && !checkedToday && !checkedDates.includes(previousDate(data.today));
   const monthCount = checkedDates.filter((date) => date.startsWith(`${month}-`)).length;
 
   useEffect(() => {
@@ -194,7 +203,7 @@ function OwnerDailyCheckin({
 
   return <section className={styles.panel} id="daily-checkin" aria-labelledby="daily-checkin-title">
     <div className={styles.copy}>
-      <h3 id="daily-checkin-title">{t.title}</h3>
+      <h3 id="daily-checkin-title">{missed ? attendanceRecoverLabel(locale) : t.title}</h3>
       {resource.state.status === "loading"
         ? <><FanSkeleton width="60%" height={18} /><FanSkeletonStatus locale={locale} label={t.loading} /></>
         : resource.state.status === "error"

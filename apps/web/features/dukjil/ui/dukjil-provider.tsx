@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useGroupRequest, useGroupResource, type GroupRequestError } from "@/features/groups/ui/use-group-resource";
 import type { AppLocale } from "@/i18n/locales";
 import type { AttendanceResult } from "@/features/passport/domain/dukjil-types";
+import { rememberAttended } from "./attendance-memory";
 import { activeToday, catalogIsActive, parseDukjilCatalog, parseDukjilToday, type DukjilCatalogView, type DukjilTodayView } from "../domain/dukjil-ui";
 
 export type DukjilAttendanceState = { attendedToday: boolean; streak: number; nextBonusIn: number | null; result?: AttendanceResult };
@@ -20,6 +21,8 @@ export type DukjilState = {
   attendance: DukjilAttendanceState | undefined;
   /** False until the `today` read (or a claim result) says whether attendance is done; callers must not draw "not done" before then. */
   attendanceKnown: boolean;
+  /** 로그인한 계정의 식별 키(이 기기의 출석 기록을 계정별로 나누는 데 쓴다). */
+  ownerKey: string;
   setAttendance(next: DukjilAttendanceState): void;
   refresh(): void;
 };
@@ -102,11 +105,14 @@ function DukjilProviderRoot({ slug, locale, hasPassport, accountToday = false, c
   const active = activeToday(today.data);
   const fromServer = active?.attendance ?? undefined;
   const attendance = local ?? fromServer;
+  const attendedKnown = attendance?.attendedToday === true && Boolean(slug);
+  const attendedOn = today.data?.kstDate ?? receiptDate;
+  useEffect(() => { if (attendedKnown && slug && attendedOn) rememberAttended(ownerKey, slug, attendedOn); }, [attendedKnown, attendedOn, ownerKey, slug]);
   const status: DukjilStatus = !settled || !ready ? "loading" : !catalogOn || today.data?.policyActive === false ? "off" : "on";
   const value = useMemo<DukjilState>(() => ({
     slug, locale, authenticated, status, hasPassport: hasPassport ?? active?.hasPassport ?? undefined, catalog, today: today.data,
-    todayFailure: today.failure, attendance, attendanceKnown: local !== undefined || today.data !== undefined, setAttendance, refresh,
-  }), [slug, locale, authenticated, status, hasPassport, active, catalog, today.data, today.failure, attendance, local, refresh, setAttendance]);
+    todayFailure: today.failure, attendance, attendanceKnown: local !== undefined || today.data !== undefined, ownerKey, setAttendance, refresh,
+  }), [slug, locale, authenticated, status, hasPassport, active, catalog, today.data, today.failure, attendance, local, ownerKey, refresh, setAttendance]);
   return <DukjilContext.Provider value={value}>{children}</DukjilContext.Provider>;
 }
 
