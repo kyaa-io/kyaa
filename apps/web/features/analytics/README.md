@@ -81,3 +81,12 @@
 - 측정된 회원만 센다. 브라우저 저장소 제한, 차단 도구, 이벤트 API의 rate/오류 시 204 drop 때문에 누락될 수 있으며, 태그 없음은 유입이 없다는 뜻이 아니라 측정되지 않았다는 뜻이다. 좋아요 성공은 측정 실패와 무관하게 진행된다.
 
 beepio·chillsa 광고의 외부 클릭은 같은 이벤트에 등록된 광고 UUID(adId)와 광고주 코드(advertiser)를 함께 기록한다. 일반 링크는 기존 네 속성을 유지한다. ad_impression은 광고가 보이는 탭에서 면적의 절반 이상이 연속 1초 동안 보일 때 탭 세션별로 한 번 기록한다. 두 광고 속성은 UTM에 넣지 않는다. /admin/traffic의 광고 성과와 CSV는 한국 시간 기준으로 선택한 달을 집계한다.
+
+## 알림 메일 (`event_reminder`, 2026-11-28)
+
+동의한 회원에게 가는 알림 메일의 버튼 주소는 `/s/raffle?utm_source=email&utm_medium=reminder&utm_campaign=<캠페인 키>&utm_content=cta&locale=<언어>`이고, 캠페인 키는 `event_reminder_campaigns.key`와 같다(래플: `raffle-1125-d1`). 꼬리말 `kyaa 바로가기`는 `utm_content=footer`다.
+
+- 자체 기록: 별도 이벤트 없이 기존 유입 기록(`acquisition.session_landing`·`acquisition.identified_handoff`)의 UTM으로 클릭을 센다. 발송·실패는 `event_reminder_sends`, 전달·반송·신고는 `email_delivery_events`다. 열람은 재지 않는다(SES 열람 추적 꺼짐).
+- GA4: 주소의 쿼리는 계속 보내지 않는다. `domain/ga4.ts`의 `REMINDER_CAMPAIGNS`에 있는 알림 메일 링크만 GA4의 `campaign_source`·`campaign_medium`·`campaign_name` 고정값으로 넘긴다(동의한 방문자만). 새 캠페인은 이 목록에 키를 더한다. 발송 자체는 GA4로 보내지 않는다.
+- 조회: `select public.event_reminder_report('raffle-1125-d1')` (service_role, 숫자만). 대상 수·언어별 대상·발송·전달·반송·신고·클릭 회원·발송 뒤 24시간 안 출석과 방문, 그리고 전날(한국 날짜) 가입자에게 간 수와 그중 방문 수를 돌려준다. 마지막 값은 24시간 기준이라 사이트의 달력일 D1과 정의가 다르다.
+

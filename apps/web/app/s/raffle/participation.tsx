@@ -11,7 +11,7 @@ import { FanIcon } from '@/components/fan-ui/fan-icon';
 import { FanDisplay } from '@/components/fan-ui/fan-display';
 import { growthSignupCopy } from '@/i18n/growth-signup';
 import type { AppLocale } from '@/i18n/locales';
-import { marketingConsentCopy } from '@/features/notification/marketing-consent-copy';
+import { marketingConsentCopy, marketingConsentPatch } from '@/features/notification/marketing-consent-copy';
 import { signupRaffleText } from '@/i18n/catalogs/signup-raffle';
 import { raffleInviteText, raffleLongformText, raffleOddsText, type SignupRaffleLongformKey } from '@/i18n/catalogs/signup-raffle-longform';
 import { raffleInviteCode, raffleShareHref } from '@/features/benefit/domain/signup-event';
@@ -68,7 +68,7 @@ function RaffleEmailConsent({ locale }: { locale: AppLocale }) {
       method: value === undefined ? 'GET' : 'PATCH',
       cache: 'no-store',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: value === undefined ? undefined : JSON.stringify({ marketingNotifications: value }),
+      body: value === undefined ? undefined : JSON.stringify(marketingConsentPatch(value)),
     });
     if (!response.ok) throw new Error('preferences');
     const body = await response.json();

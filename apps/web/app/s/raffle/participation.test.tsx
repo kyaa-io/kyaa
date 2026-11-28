@@ -86,7 +86,8 @@ it('shows my chances and invited friends only from the server, and shares my own
   fireEvent.click(consent);
   await settle();
   expect(consent.checked).toBe(true);
-  expect(calls.at(-1)?.body).toBe(JSON.stringify({ marketingNotifications: true }));
+  // 켤 때는 다음 날 아침 알림 메일을 보낼 브라우저 시간대를 함께 보낸다
+  expect(calls.at(-1)?.body).toBe(JSON.stringify({ marketingNotifications: true, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }));
   fireEvent.click(consent);
   await settle();
   expect(calls.at(-1)?.body).toBe(JSON.stringify({ marketingNotifications: false }));
