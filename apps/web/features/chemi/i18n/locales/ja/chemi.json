@@ -580,6 +580,7 @@
     "amuletAlt": "{name}の応援のお守り、{date}",
     "saveCard": "カードを保存",
     "cardSaved": "カードを保存しました",
+    "saveResultImage": "画像を保存",
     "cardSaveFailed": "カードを保存できませんでした。もう一度お試しください。",
     "todayFortune": "今日の運勢",
     "cardDate": "日付",

@@ -588,6 +588,7 @@
     "amuletAlt": "{name}의 응원 부적, {date}",
     "saveCard": "카드 저장",
     "cardSaved": "카드를 저장했어요",
+    "saveResultImage": "이미지 저장",
     "cardSaveFailed": "카드를 저장하지 못했어요. 다시 시도해 주세요.",
     "todayFortune": "오늘의 운세",
     "cardDate": "날짜",

@@ -580,6 +580,7 @@
     "amuletAlt": "Amuleto de apoio de {name}, {date}",
     "saveCard": "Salvar cartão",
     "cardSaved": "Cartão salvo",
+    "saveResultImage": "Salvar imagem",
     "cardSaveFailed": "Não foi possível salvar o cartão. Tente de novo.",
     "todayFortune": "Sorte de hoje",
     "cardDate": "Data",

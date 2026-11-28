@@ -580,6 +580,7 @@
     "amuletAlt": "Jimat penyemangat {name}, {date}",
     "saveCard": "Simpan kartu",
     "cardSaved": "Kartu tersimpan",
+    "saveResultImage": "Simpan gambar",
     "cardSaveFailed": "Kartu gagal disimpan. Coba lagi.",
     "todayFortune": "Ramalan hari ini",
     "cardDate": "Tanggal",

@@ -580,6 +580,7 @@
     "amuletAlt": "Porte-bonheur de soutien de {name}, {date}",
     "saveCard": "Enregistrer la carte",
     "cardSaved": "Carte enregistrée",
+    "saveResultImage": "Enregistrer l’image",
     "cardSaveFailed": "Impossible d'enregistrer la carte. Réessaie.",
     "todayFortune": "Horoscope du jour",
     "cardDate": "Date",

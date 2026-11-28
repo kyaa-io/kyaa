@@ -588,6 +588,7 @@
     "amuletAlt": "{name}'s cheer charm, {date}",
     "saveCard": "Save card",
     "cardSaved": "Card saved",
+    "saveResultImage": "Save image",
     "cardSaveFailed": "Couldn't save the card. Please try again.",
     "todayFortune": "Today's fortune",
     "cardDate": "Date",

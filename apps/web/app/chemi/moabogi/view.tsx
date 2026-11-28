@@ -1,3 +1,5 @@
+import { SaveResultImage } from "@/features/chemi/ui/result/save-result-image";
+import { ReadingCopyProvider } from "@/features/chemi/i18n/reading-ui";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanNumber } from "@/components/fan-ui/fan-number";
@@ -34,12 +36,19 @@ export function OverviewView({data, copy, locale, character, retry, login}: {
     ["star", copy.home.zodiac, ui.overallStars.replace("{count}", String(r.star.stars.overall))],
     ["tarot", copy.home.tarot, [data.cardName, r.tarot.reversed ? ui.reversed : ui.upright].join(" · ")],
   ] as const;
+  const grade = [ui.gradeRest, ui.gradeCare, ui.gradeEven, ui.gradeGood, ui.gradePeak][(r.grade.min - 50) / 10];
+  const agreement = `${ui.overall} · ${r.agreement}/3`;
   return <div className={styles.layout}><div className={styles.main}><header className={styles.head}>
     <FanText role="meta">{data.day}</FanText><div className={styles.headScore}><FanNumber value={r.score} locale={locale} size="xl" />
-    <FanHeading>{[ui.gradeRest,ui.gradeCare,ui.gradeEven,ui.gradeGood,ui.gradePeak][(r.grade.min-50)/10]}</FanHeading></div>
-    <FanText role="body">{ui.overall} · {r.agreement}/3</FanText><FortuneHero character={character} /></header>
+    <FanHeading>{grade}</FanHeading></div>
+    <FanText role="body">{agreement}</FanText><FortuneHero character={character} /></header>
     <section className={`${styles.section} ${styles.scorePanel}`}>{details.map(([path,label,value]) => <div className={styles.nextRow} key={path}>
-      <FanAction variant="text" href={`/chemi/${path}?${query}`}>{label} · {value}</FanAction></div>)}</section></div>
+      <FanAction variant="text" href={`/chemi/${path}?${query}`}>{label} · {value}</FanAction></div>)}</section>
+    <ReadingCopyProvider value={copy}>
+      <SaveResultImage title={`${r.score} · ${grade}`}
+        detail={[agreement, ...details.map(([, label, value]) => `${label} · ${value}`)].join("\n")} />
+    </ReadingCopyProvider>
+    </div>
     <aside className={styles.side}><section className={`${styles.section} ${styles.fieldsSec}`}><FanHeading>{ui.todayFlow}</FanHeading>
     {(["love","money","work","people"] as const).map(key => <div key={key} className={styles.barRow}><FanText role="body">{ui[`star_${key}`]}</FanText><FanNumber locale={locale} value={r.fields[key]} /><span className={styles.bar}><i style={{width:`${r.fields[key]}%`}} /></span></div>)}
     <FanText role="meta">{ui.luckyColor.replace("{color}",r.fortune.luck.color)} {r.fortune.luck.luckyHour && ` · ${String(r.fortune.luck.luckyHour.start).padStart(2,"0")}:00–${String(r.fortune.luck.luckyHour.end).padStart(2,"0")}:00`}</FanText></section></aside></div>;

@@ -580,6 +580,7 @@
     "amuletAlt": "{name}的應援護身符，{date}",
     "saveCard": "儲存卡片",
     "cardSaved": "卡片已儲存",
+    "saveResultImage": "儲存圖片",
     "cardSaveFailed": "卡片儲存失敗，請再試一次。",
     "todayFortune": "今日運勢",
     "cardDate": "日期",

@@ -580,6 +580,7 @@
     "amuletAlt": "เครื่องรางให้กำลังใจของ {name}, {date}",
     "saveCard": "บันทึกการ์ด",
     "cardSaved": "บันทึกการ์ดแล้ว",
+    "saveResultImage": "บันทึกรูปภาพ",
     "cardSaveFailed": "บันทึกการ์ดไม่สำเร็จ ลองอีกครั้งนะ",
     "todayFortune": "ดวงวันนี้",
     "cardDate": "วันที่",

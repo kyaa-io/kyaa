@@ -580,6 +580,7 @@
     "amuletAlt": "Bùa tiếp sức của {name}, {date}",
     "saveCard": "Lưu thẻ",
     "cardSaved": "Đã lưu thẻ",
+    "saveResultImage": "Lưu hình ảnh",
     "cardSaveFailed": "Không lưu được thẻ. Hãy thử lại.",
     "todayFortune": "Vận hôm nay",
     "cardDate": "Ngày",

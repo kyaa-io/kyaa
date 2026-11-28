@@ -588,6 +588,7 @@
     "amuletAlt": "{name}-ийн урамшууллын сахиус, {date}",
     "saveCard": "Карт хадгалах",
     "cardSaved": "Картыг хадгаллаа",
+    "saveResultImage": "Зураг хадгалах",
     "cardSaveFailed": "Картыг хадгалж чадсангүй. Дахин оролдоно уу.",
     "todayFortune": "Өнөөдрийн зурхай",
     "cardDate": "Огноо",

@@ -580,6 +580,7 @@
     "amuletAlt": "Amuleto de ánimo de {name}, {date}",
     "saveCard": "Guardar tarjeta",
     "cardSaved": "Tarjeta guardada",
+    "saveResultImage": "Guardar imagen",
     "cardSaveFailed": "No se pudo guardar la tarjeta. Inténtalo de nuevo.",
     "todayFortune": "Suerte de hoy",
     "cardDate": "Fecha",
