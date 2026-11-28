@@ -20,10 +20,12 @@ const benchmarks: Record<string, () => Promise<{ default: unknown }>> = {
   "m-samsung.json": () => import("detect-gpu/dist/benchmarks/m-samsung.json"),
 };
 
-/** True when the 3D machine may run: WebGL 2 exists (dev notes 5) and the GPU is above detect-gpu tier 0 (dev notes 4). */
+/** True when the 3D machine may run: hardware WebGL 2 exists (dev notes 5) and the GPU is above detect-gpu tier 0 (dev notes 4).
+ * Software rendering (SwiftShader, llvmpipe) is refused: building the scene there blocked the page for 13–17s per task, so
+ * reads that had already answered passed their 20s deadline and showed as failed (DEV 굿즈 11/29). */
 export async function canRunCapsuleMachine() {
   let gl: WebGL2RenderingContext | null = null;
-  try { gl = document.createElement("canvas").getContext("webgl2"); } catch { gl = null; }
+  try { gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); } catch { gl = null; }
   if (!gl) return false;
   try {
     const result = await getGPUTier({
