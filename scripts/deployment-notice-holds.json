@@ -240,9 +240,14 @@
   ],
   "ad-reward": [
     "release-notes/2026-11-28-ad-reward-label.json",
-    "release-notes/2026-11-28-ad-reward-short.json"
+    "release-notes/2026-11-28-ad-reward-short.json",
+    "release-notes/2026-11-26-ad-click-reward.json",
+    "release-notes/2026-11-28-ad-reward-switch.json"
   ],
   "event-reminder-mail": [
     "release-notes/2026-11-28-raffle-reminder-mail.json"
+  ],
+  "prod-hotfix-announced": [
+    "release-notes/2026-11-28-raffle-enter-main.json"
   ]
 }
