@@ -1,5 +1,6 @@
 "use client";
 
+import { useOwnEmblem } from "@/features/selected-bias/ui/own-emblem";
 import { untypedRouter } from "@/lib/navigation/untyped";
 import { FanSkeletonPage } from "@/components/fan-ui/fan-skeleton";
 import { useGroupsRelease } from "@/features/groups/ui/groups-release";
@@ -408,6 +409,7 @@ export function SettingsScreen({ locale, initialSection = null }: { locale: Loca
   const keyboardInputRef = useRef(false);
   const settingsReturnTo = `/settings?locale=${locale}${section ? `&section=${section}` : ""}`;
   const avatarResource = useAvatar();
+  const emblem = useOwnEmblem(locale);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const logoutPending = useRef(false);
@@ -1067,7 +1069,7 @@ export function SettingsScreen({ locale, initialSection = null }: { locale: Loca
 
   if (groupsEnabled && !section) {
     const avatar = avatarResource.state.status === "ready"
-      ? <Avatar avatar={avatarResource.state.avatar} imageUrl={avatarResource.state.imageUrl} label="" size={48} />
+      ? <Avatar avatar={avatarResource.state.avatar} imageUrl={avatarResource.state.imageUrl} label="" size={48} {...emblem} />
       : <AvatarPlaceholder size={48} />;
     return <FanAppFrame locale={locale} groupsEnabled mainId="settings-content">
       <GroupSettingsMenu locale={locale} onSelect={openSection} accountAction={

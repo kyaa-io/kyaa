@@ -1,4 +1,5 @@
 "use client";
+import { MemberEmblem } from "@/features/profile/ui/avatar";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import type { AppLocale } from "@/i18n/locales";
 import { FanAction } from "@/components/fan-ui/fan-action";
@@ -196,7 +197,7 @@ export function GroupChatRoom({ pageId, locale, onOnlineCount }: { pageId: strin
       {items?.map((item, index) => {
         const identity = <>
           <span className={styles.avatar} data-online={item.online || undefined}>
-              <GroupImage locale={locale} src={item.avatarUrl ?? "/images/avatars/star-pink.webp"} alt="" className={roomStyles.roomMessageAvatar} width={40} height={40} />
+              <MemberEmblem size={40} artist={item.artist} member={{ kind: "profile", id: item.profileId }}><GroupImage locale={locale} src={item.avatarUrl ?? "/images/avatars/star-pink.webp"} alt="" className={roomStyles.roomMessageAvatar} width={40} height={40} /></MemberEmblem>
               {item.online && <span className={styles.onlineDot} role="img" aria-label={c.online} />}
             </span>
           <FanText as="strong" role="label">{item.nickname}</FanText>

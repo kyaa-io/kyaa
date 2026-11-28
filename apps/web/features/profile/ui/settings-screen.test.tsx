@@ -26,6 +26,8 @@ vi.mock("@/features/auth/client/auth-fallback", () => ({
   usePrivy: () => ({ ready: true, authenticated: authState.authenticated, user: authState.user, getAccessToken, logout }),
 }));
 vi.mock("@/components/byus-session-provider", () => ({ useByUsSession: () => sessionState }));
+// The own-photo emblem reads /api/me/summary with the member token; this screen's token tests count only its own calls.
+vi.mock("@/features/selected-bias/ui/own-emblem", () => ({ useOwnEmblem: () => ({}), ownEmblem: () => ({}) }));
 vi.mock("next/navigation", () => ({
   useRouter: () => router,
   usePathname: () => "/settings",

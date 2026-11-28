@@ -96,7 +96,7 @@
 @media(hover:hover) { .translationButton:hover { color:var(--color-translation-link); text-decoration:underline; text-underline-offset:3px; } }
 
 .postHeader { display:grid; grid-template-columns:32px minmax(0,1fr) auto; align-items:start; gap:12px; }
-.postHeader > img { margin-top:6px; }
+.postHeader > :is(img, [data-member-avatar]) { margin-top:6px; }
 .postIdentity { display:flex; flex-wrap:wrap; align-items:center; align-content:center; gap:4px 8px; min-width:0; min-height:44px; }
 .postIdentity strong { min-width:0; overflow-wrap:anywhere; }
 .postIdentity > span { max-width:100%; box-sizing:border-box; }

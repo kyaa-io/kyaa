@@ -1,5 +1,6 @@
 "use client";
 
+import { useOwnEmblem } from "@/features/selected-bias/ui/own-emblem";
 import { MyOperatorLinks } from "@/components/operator/operator-entry-links";
 import { useGoodsMenu } from "@/features/groups/goods-menu";
 import { TierGuideInfo } from "@/features/rewards/ui/tier-guide-info";
@@ -257,6 +258,7 @@ function OwnerScopedDashboard({ summary, fallback, locale, avatarResource, refre
 }
 
 function Dashboard({ summary, locale, avatarResource, refreshSummary, selectedSlug, onSelectSlug, ownerKey }: { ownerKey: string; summary: MySummary; locale: FanLocale; avatarResource: ReturnType<typeof useAvatar>; refreshSummary: () => void; selectedSlug: string | null; onSelectSlug: (slug: string) => void }) {
+  const emblem = useOwnEmblem(locale);
   const groupsEnabled=useGroupsRelease();
   const goodsMenu = useGoodsMenu();
   const chemiOn = useChemiRelease();
@@ -321,7 +323,7 @@ function Dashboard({ summary, locale, avatarResource, refreshSummary, selectedSl
     return <DukjilProvider locale={locale} accountToday={goodsMenu}><div className={styles.pencilMy}>
       <div className={styles.pencilSummary}>
         <header className={styles.pencilProfile}>
-          <Link href={`/settings?locale=${locale}&section=profile` as Route} aria-label={t.avatarSettings}>{avatarResource.state.status === "ready" ? <Avatar avatar={avatarResource.state.avatar} imageUrl={avatarResource.state.imageUrl} label={t.avatarSettings} size={56}/> : <AvatarPlaceholder size={56}/>}</Link>
+          <Link href={`/settings?locale=${locale}&section=profile` as Route} aria-label={t.avatarSettings}>{avatarResource.state.status === "ready" ? <Avatar avatar={avatarResource.state.avatar} imageUrl={avatarResource.state.imageUrl} label={t.avatarSettings} size={56} {...emblem}/> : <AvatarPlaceholder size={56}/>}</Link>
           <div className={`${styles.pencilProfileCopy} ${styles.pencilName}`}><FanHeading as="h1">{identity}</FanHeading></div>
           <ProfileNav locale={locale} label={t.settings} giftUnread={summary.gifts?.unreadCount ?? 0} />
         </header>
@@ -344,7 +346,7 @@ function Dashboard({ summary, locale, avatarResource, refreshSummary, selectedSl
     <header className={styles.profileHeader}>
       <Link className={styles.avatarLink} href={`/settings?locale=${locale}&section=profile` as Route} aria-label={t.avatarSettings}>
         {avatarResource.state.status === "ready"
-          ? <Avatar avatar={avatarResource.state.avatar} imageUrl={avatarResource.state.imageUrl} label={t.avatarSettings} size={64}/>
+          ? <Avatar avatar={avatarResource.state.avatar} imageUrl={avatarResource.state.imageUrl} label={t.avatarSettings} size={64} {...emblem}/>
           : <AvatarPlaceholder size={64}/>}
         <span className={styles.avatarEdit} aria-hidden="true"><Pencil/></span>
       </Link>

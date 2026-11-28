@@ -1,4 +1,6 @@
 "use client";
+import { MemberAvatar } from "@/features/profile/ui/avatar";
+import { publicAuthorTierSchema } from "@/features/rewards/domain/public-author-tier";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -80,12 +82,12 @@ export function DuoFanRail({ locale, bias, guest }: Props) {
   const fanBody = guest ? <DuoGuestPrompt locale={locale} /> : !slug ? <FanState inline kind="empty" title={dukjilText(locale, "luckyNoFavorite")} />
     : page.error || fans.error ? <FanState inline compact kind="error" title={c.error} actions={<FanAction variant="text" onClick={() => { page.retry(); fans.retry(); }}>{c.retry}</FanAction>} />
     : page.loading || fans.loading || !fans.data ? <FanSkeletonRows rows={5} />
-    : <ul className={styles.fans}>{Array.from({ length:5 }, (_, i) => { const fan = fans.data?.items[i]; return <li data-row key={i} className={styles.fanRow} data-duo-fan-row>{fan ? <><span>{i+1}</span><img src={fan.avatarUrl ?? fallbackAvatar} alt="" width={40} height={40} /><strong>{fan.nickname}</strong><span className={styles.hearts}><Heart size={16} strokeWidth={1.5} aria-hidden="true" />{fan.hearts.toLocaleString(locale)}</span></> : i === 0 ? <span className={styles.emptyRow}>{c.empty}</span> : <span className={styles.placeholder} aria-hidden="true" />}</li>; })}</ul>;
+    : <ul className={styles.fans}>{Array.from({ length:5 }, (_, i) => { const fan = fans.data?.items[i]; return <li data-row key={i} className={styles.fanRow} data-duo-fan-row>{fan ? <><span>{i+1}</span><MemberAvatar src={fan.avatarUrl ?? fallbackAvatar} size={40} tier={publicAuthorTierSchema.safeParse(fan.tier).data} /><strong>{fan.nickname}</strong><span className={styles.hearts}><Heart size={16} strokeWidth={1.5} aria-hidden="true" />{fan.hearts.toLocaleString(locale)}</span></> : i === 0 ? <span className={styles.emptyRow}>{c.empty}</span> : <span className={styles.placeholder} aria-hidden="true" />}</li>; })}</ul>;
   const rankBody = guest ? <DuoGuestPrompt locale={locale} /> : !slug ? <FanState inline kind="empty" title={dukjilText(locale, "luckyNoFavorite")} />
     : ranking.error ? <FanState inline compact kind="error" title={c.error} actions={<FanAction variant="text" onClick={ranking.retry}>{c.retry}</FanAction>} />
     : ranking.loading || !ranking.data ? <FanSkeletonRows rows={5} />
     : !ranking.data.available ? <FanState inline kind="empty" title={c.threshold} />
-    : <ul className={styles.fans}>{Array.from({ length:5 }, (_, i) => { const fan = ranking.data?.rows[i]; return <li data-row key={i} className={styles.fanRow}>{fan ? <><span>{fan.rank}</span><img src={fan.avatarUrl ?? fallbackAvatar} alt="" width={40} height={40} /><strong>{fan.nickname}</strong><span aria-label={c.points}>{fan.points.toLocaleString(locale)}P</span></> : <span className={styles.placeholder} aria-hidden="true" />}</li>; })}</ul>;
+    : <ul className={styles.fans}>{Array.from({ length:5 }, (_, i) => { const fan = ranking.data?.rows[i]; return <li data-row key={i} className={styles.fanRow}>{fan ? <><span>{fan.rank}</span><MemberAvatar src={fan.avatarUrl ?? fallbackAvatar} size={40} tier={publicAuthorTierSchema.safeParse(fan.tier).data} /><strong>{fan.nickname}</strong><span aria-label={c.points}>{fan.points.toLocaleString(locale)}P</span></> : <span className={styles.placeholder} aria-hidden="true" />}</li>; })}</ul>;
   return <section className={styles.rail} id="stan-cheer" aria-label={dukjilText(locale, "stanFlowCheer")} data-duo-rail data-guest={guest || undefined}>
     <FanTabs panels className={styles.tabs} label={c.title} current={tab} items={[
       { key:"fans", label:rankingsText(locale, "rkJjinfanShort"), onSelect:()=>setTab("fans"), panel:<div className={styles.railBody}>{fanBody}</div> },

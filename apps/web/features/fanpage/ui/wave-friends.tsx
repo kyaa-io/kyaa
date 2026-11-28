@@ -1,4 +1,6 @@
 "use client";
+import { MemberAvatar } from "@/features/profile/ui/avatar";
+import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
 import { TranslatedText } from "@/features/content-safety/ui/use-automatic-translation";
 import { useEffect, useId, useRef, useState } from "react";
 import { z } from "zod";
@@ -60,11 +62,11 @@ function Friends({ locale }: { locale: AppLocale }) {
     {mutation.error && <p role="alert" className={styles.problem}>{copy.error}</p>}
     {resource.state.status === "loading" ? <p role="status" className={styles.muted}>{copy.loading}</p> : resource.state.status === "error" ? <div role="alert" className={styles.state}><p>{copy.error}</p><FanAction onClick={resource.retry}>{copy.retry}</FanAction></div> : <>
       <div className={styles.listHeading}><h3>{copy.friendCount.replace("{count}", new Intl.NumberFormat(locale).format(accepted.length))}</h3></div>
-      {accepted.length ? <ul className={styles.list}>{accepted.map(friend => <li key={friend.id}><img src={friend.avatarUrl} width={48} height={48} alt="" /><strong>{friend.nickname}</strong><FanAction leadingIcon={<MessageCircle size={18} />} ariaLabel={`${friend.nickname} · ${copy.dm}`} onClick={() => setPanel({ kind: "dm", friend })}>{copy.dm}</FanAction></li>)}</ul> : <div className={styles.empty}>
+      {accepted.length ? <ul className={styles.list}>{accepted.map(friend => <li key={friend.id}><MemberAvatar src={friend.avatarUrl} size={48} member={{ kind: "profile", id: friend.profileId, slug: WAVE_FANPAGE_SLUG }} /><strong>{friend.nickname}</strong><FanAction leadingIcon={<MessageCircle size={18} />} ariaLabel={`${friend.nickname} · ${copy.dm}`} onClick={() => setPanel({ kind: "dm", friend })}>{copy.dm}</FanAction></li>)}</ul> : <div className={styles.empty}>
         <div className={styles.emptyArt} aria-hidden="true"><UsersRound size={64} strokeWidth={1.25} /><span><ScanLine size={24} /></span></div>
         <h3>{copy.emptyTitle}</h3><p>{copy.emptyDescription}</p>
       </div>}
-      {([incoming, outgoing] as const).map((list, index) => list.length > 0 && <section key={index} className={styles.requests} aria-label={index ? copy.outgoing : copy.incoming}><h3>{index ? copy.outgoing : copy.incoming} <span>{list.length}</span></h3><ul className={styles.list}>{list.map(friend => <li key={friend.id}><img src={friend.avatarUrl} width={40} height={40} alt="" /><strong>{friend.nickname}</strong><div className={styles.rowActions}>{!index && <FanAction disabled={mutation.busy} onClick={() => void act(`${base}/${friend.id}`, "PATCH", { action: "accept" })}>{copy.accept}</FanAction>}<FanAction variant="text" disabled={mutation.busy} onClick={() => void act(`${base}/${friend.id}`, "PATCH", { action: index ? "cancel" : "reject" })}>{index ? copy.cancel : copy.reject}</FanAction></div></li>)}</ul></section>)}
+      {([incoming, outgoing] as const).map((list, index) => list.length > 0 && <section key={index} className={styles.requests} aria-label={index ? copy.outgoing : copy.incoming}><h3>{index ? copy.outgoing : copy.incoming} <span>{list.length}</span></h3><ul className={styles.list}>{list.map(friend => <li key={friend.id}><MemberAvatar src={friend.avatarUrl} size={40} member={{ kind: "profile", id: friend.profileId, slug: WAVE_FANPAGE_SLUG }} /><strong>{friend.nickname}</strong><div className={styles.rowActions}>{!index && <FanAction disabled={mutation.busy} onClick={() => void act(`${base}/${friend.id}`, "PATCH", { action: "accept" })}>{copy.accept}</FanAction>}<FanAction variant="text" disabled={mutation.busy} onClick={() => void act(`${base}/${friend.id}`, "PATCH", { action: index ? "cancel" : "reject" })}>{index ? copy.cancel : copy.reject}</FanAction></div></li>)}</ul></section>)}
     </>}
     <MemberDirectory locale={locale} friends={friends} friendsStatus={resource.state.status} busy={mutation.busy} act={act} onChat={friend => setPanel({ kind: "dm", friend })} />
     {panel && <AccessibleOverlay open onClose={close} labelledBy={heading} backdropClassName={styles.backdrop} contentClassName={styles.dialog} contentAs="section" variant="dialog" busy={mutation.busy || messageBusy}>
@@ -94,7 +96,7 @@ function MemberDirectory({ locale, friends, friendsStatus, busy, act, onChat }: 
       : <ul className={styles.list}>{resource.state.data.members.map(member => {
         const friend = friends.find(friend => friend.profileId === member.profileId);
         const disabled = busy || friendsStatus !== "ready";
-        return <li key={member.profileId}><img src={member.avatarUrl} width={48} height={48} alt="" /><strong>{member.nickname}</strong><div className={styles.memberAction}>
+        return <li key={member.profileId}><MemberAvatar src={member.avatarUrl} size={48} member={{ kind: "profile", id: member.profileId, slug: WAVE_FANPAGE_SLUG }} /><strong>{member.nickname}</strong><div className={styles.memberAction}>
           {friendsStatus !== "ready" ? <FanAction disabled>{copy.requestFriend}</FanAction>
             : friend?.status === "outgoing" ? <span role="status" className={styles.meta}>{copy.pending}</span>
             : friend?.status === "friends" ? <FanAction disabled={disabled} ariaLabel={`${member.nickname} · ${copy.dm}`} leadingIcon={<MessageCircle size={18} />} onClick={() => onChat(friend)}>{copy.dm}</FanAction>
@@ -133,7 +135,7 @@ function ScannedProfile({ locale, token, act, busy, error, onBack }: { locale: A
   if (resource.state.status === "loading") return <p role="status">{copy.loading}</p>;
   if (resource.state.status === "error") return <div className={styles.state} role="alert"><p>{copy.invalidQr}</p><FanAction onClick={resource.retry}>{copy.retry}</FanAction><FanAction variant="text" onClick={onBack}>{copy.back}</FanAction></div>;
   const { profile, relationship, isSelf } = resource.state.data;
-  return <div className={styles.profile}><img src={profile.avatarUrl} alt="" width={80} height={80} /><h3>{profile.nickname}</h3>
+  return <div className={styles.profile}><MemberAvatar src={profile.avatarUrl} size={80} member={{ kind: "profile", id: profile.id, slug: WAVE_FANPAGE_SLUG }} /><h3>{profile.nickname}</h3>
     {error && <p role="alert">{copy.error}</p>}
     {isSelf ? <p>{copy.selfQr}</p> : sent || relationship.status === "outgoing" ? <p role="status">{copy.requested}</p> : relationship.status === "friends" ? <p role="status">{copy.alreadyFriends}</p>
       : relationship.status === "incoming" ? <FanAction variant="primary" disabled={busy} onClick={async () => { if (await act(`${base}/${relationship.friendshipId}`, "PATCH", { action: "accept" })) resource.retry(); }}>{copy.accept}</FanAction>

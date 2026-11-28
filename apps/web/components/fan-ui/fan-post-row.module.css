@@ -110,3 +110,6 @@
   .row[data-density="board"][data-columns="compact"] .time { width: 48px; }
   .row[data-density="board"][data-columns="compact"] .number { width: 56px; }
 }
+
+/* 휘장 테두리는 48×36 사진 칸 밖으로 겹친다. */
+.thumb[data-thumb="avatar"]:has([data-emblem]) { overflow: visible; }

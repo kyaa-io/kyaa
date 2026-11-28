@@ -1,4 +1,6 @@
 "use client";
+import { MemberAvatar } from "@/features/profile/ui/avatar";
+import { publicAuthorTierSchema } from "@/features/rewards/domain/public-author-tier";
 import { formatMileage } from "@/i18n/format-mileage";
 import { useMileageDisplay } from "@/i18n/mileage-display";
 import { RewardIcon } from "@/components/fan-ui/reward-icon";
@@ -166,7 +168,7 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
   return <AccessibleOverlay open onClose={onClose} labelledBy={title} backdropClassName={styles.backdrop} contentClassName={`${styles.panel}${person.ref?.kind === "home_ranking" ? ` ${styles.rankingPanel}` : ""}`} contentAs="section" initialFocusRef={closeRef}>
     <div className={styles.handle} aria-hidden="true"/>
     <header className={styles.header}>
-      {avatarUrl ? <img src={avatarUrl} alt="" width={72} height={72} className={styles.avatar}/> : <span className={styles.avatar}><UserRound size={36} aria-hidden="true"/></span>}
+      {avatarUrl ? <MemberAvatar src={avatarUrl} size={72} className={styles.avatar} tier={publicAuthorTierSchema.safeParse(closed ? null : person.tier ?? shown?.card?.stats?.tier).data} member={!closed && person.profileId ? { kind: "profile", id: person.profileId } : undefined}/> : <span className={styles.avatar}><UserRound size={36} aria-hidden="true"/></span>}
       <div className={styles.identity}>
         <div className={styles.nameLine}>
           <h2 id={title}>{nickname || <FanSkeleton width={96} height={24}/>}</h2>

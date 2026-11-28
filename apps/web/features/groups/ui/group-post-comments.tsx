@@ -1,4 +1,5 @@
 "use client";
+import { MemberAvatar } from "@/features/profile/ui/avatar";
 import type { ReactNode } from "react";
 import commentStyles from "@/features/fan-posts/ui/post-comments.module.css";
 import { OwnedCommentActions } from "@/features/fan-posts/ui/owned-comment-actions";
@@ -111,7 +112,7 @@ export function GroupPostComments({ pageId, postId, locale, commentCount, canWri
     {r.error ? <SourceStatePanel fill sourceId="CqipF" title={locale === "ko" ? "댓글을 불러오지 못했어요" : t.error} description={t.error} role="alert" actions={[{ label: t.retry, onClick: r.retry, variant: "primary" }]} />
       : r.loading && !comments.length ? <FanSkeletonRows rows={2} variant="member" />
       : ordered.length > 0 && <ul className={detailStyles.commentList}>{ordered.map(comment => {
-          const header = (action: ReactNode) => <div className={commentStyles.header}><div className={detailStyles.commentMeta}><img src={comment.avatarUrl ?? "/images/avatars/star-pink.webp"} alt="" width={32} height={32} data-artist-avatar={comment.artist || undefined} /><strong>{comment.nickname}</strong>{comment.artist ? <GroupArtistMark locale={locale} /> : comment.operator ? <GroupOperatorMark locale={locale} /> : null}<RelativeTime value={comment.createdAt} locale={locale} absolute={(value, language) => new Date(value).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })} />{comment.editedAt && <EditedMark locale={locale} />}</div><div className={commentStyles.headerAction}>{action}</div></div>;
+          const header = (action: ReactNode) => <div className={commentStyles.header}><div className={detailStyles.commentMeta}><MemberAvatar src={comment.avatarUrl ?? "/images/avatars/star-pink.webp"} size={32} data-artist-avatar={comment.artist || undefined} member={comment.anonymous || comment.operator ? undefined : { kind: "group_comment", id: comment.id }} /><strong>{comment.nickname}</strong>{comment.artist ? <GroupArtistMark locale={locale} /> : comment.operator ? <GroupOperatorMark locale={locale} /> : null}<RelativeTime value={comment.createdAt} locale={locale} absolute={(value, language) => new Date(value).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })} />{comment.editedAt && <EditedMark locale={locale} />}</div><div className={commentStyles.headerAction}>{action}</div></div>;
           const body = <p>{comment.body}</p>;
           return <li key={comment.id} id={`comment-${comment.id}`} data-reply={comment.parentId ? "" : undefined}>
           {comment.isOwner ? <OwnedCommentActions renderHeader={header} url={`${base}/${comment.id}`} body={comment.body} locale={locale} refresh={refresh} maxLength={2000}>{body}</OwnedCommentActions> : <>{header(r.authenticated && <FanAction variant="text" onClick={() => setReporting({ id: comment.id, reason: "" })}>{b.report}</FanAction>)}{body}</>}

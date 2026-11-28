@@ -1,4 +1,6 @@
 "use client";
+import { MemberAvatar } from "@/features/profile/ui/avatar";
+import type { MemberTierRef } from "@/features/profile/domain/member-tier";
 import type { PublicAuthorTier } from "@/features/rewards/domain/public-author-tier";
 import { AuthorTierBadge } from "@/features/rewards/ui/author-tier-badge";
 import { visiblePostViews } from "@/components/fan-ui/post-view-count";
@@ -39,6 +41,8 @@ export type FanPostRowProps = Readonly<{
   source?: Readonly<{ label: string; href: string }>;
   author?: ReactNode;
   authorTier?: PublicAuthorTier;
+  /** 응답에 작성자 등급이 없는 글(응원·모임 글·인기 글)의 휘장 조회 대상. 익명 글에는 넘기지 않는다. */
+  authorMember?: MemberTierRef;
   /** 인증 아티스트가 쓴 글이면 작성자 이름 옆에 태그를 둔다. */
   authorArtist?: boolean;
   time?: string | Date;
@@ -63,7 +67,7 @@ export function FanPostCounts({ locale, comments, likes }: { locale: AppLocale; 
 
 const KYAA_LOGO = "/kyaa-app-icon-192.png";
 /** 게시판 목록 한 줄. 댓글·좋아요 수는 제목 옆(0이면 뺌, 공지 행도 같음). 값이 없는 열은 빼고 `—`를 쓰지 않는다. 왼쪽 칸은 첨부 사진 → 공지면 kyaa 로고 → 글쓴이 프로필 사진 → 페이지 이미지 → 글 아이콘 순이다. */
-export function FanPostRow({ href, locale, title, thumbnail, avatar, avatarArtist = false, pageImage, notice = false, commentCount, source, author, authorTier, authorArtist = false, time, edited = false, views, likes, reactedBy, density = "board", columns = "default" }: FanPostRowProps) {
+export function FanPostRow({ href, locale, title, thumbnail, avatar, avatarArtist = false, pageImage, notice = false, commentCount, source, author, authorTier, authorMember, authorArtist = false, time, edited = false, views, likes, reactedBy, density = "board", columns = "default" }: FanPostRowProps) {
   const [broken, setBroken] = useState(false);
   const count = (value: number) => value.toLocaleString(locale);
   const timeLabel = time === undefined ? "" : fanPostTimeLabel(time);
@@ -73,7 +77,7 @@ export function FanPostRow({ href, locale, title, thumbnail, avatar, avatarArtis
     <span className={styles.thumb} data-thumb={photo ? "photo" : notice ? "logo" : avatar ? "avatar" : pageImage ? "page" : "icon"}>{photo
       ? <img src={thumbnail!} alt="" width={56} height={42} loading="lazy" decoding="async" onError={() => setBroken(true)} />
       : notice ? <img className={styles.logo} src={KYAA_LOGO} alt="" width={32} height={32} loading="lazy" decoding="async" />
-      : avatar ? <img className={styles.avatar} data-artist-avatar={avatarArtist || undefined} src={avatar} alt="" width={32} height={32} loading="lazy" decoding="async" />
+      : avatar ? <MemberAvatar className={styles.avatar} data-artist-avatar={avatarArtist || undefined} src={avatar} size={32} loading="lazy" decoding="async" tier={authorTier} member={authorMember} />
       : pageImage ?? <FileText size={16} aria-hidden="true" />}</span>
     <div className={styles.head}>
       {notice && <FanTag tone="notice">{fanUiText(locale, "noticeTag")}</FanTag>}

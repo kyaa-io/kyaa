@@ -407,7 +407,7 @@ export function FanRows({ locale, ranking, metric, show, fill, scope, guest = fa
           label={`${row.nickname}, ${rankingsText(locale, guest ? "rkLoginProfile" : "rkViewProfile")}`}
           href={loginHref}
           onOpen={!guest && ref ? () => setPerson({ ref, nickname: row.nickname, avatarUrl: null, tier: row.tier }) : undefined}>
-          <span className={styles.avatar} data-first={(accentFirst && i === 0) || undefined}><Avatar avatar={fanAvatar(row.characterId)} imageUrl={null} label="" size={28} /></span>
+          <span className={styles.avatar} data-first={(accentFirst && i === 0) || undefined}><Avatar tier={row.tier} avatar={fanAvatar(row.characterId)} imageUrl={null} label="" size={28} /></span>
           <span className={styles.body}>
             <span className={styles.nameLine}><span className={styles.name} title={row.nickname}>{row.nickname}</span></span>
           </span>

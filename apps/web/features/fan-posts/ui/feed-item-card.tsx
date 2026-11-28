@@ -1,4 +1,5 @@
 "use client";
+import { MemberAvatar } from "@/features/profile/ui/avatar";
 import { EarnBadgeCorner } from "@/features/dukjil/ui/earn-badge";
 import { AbsoluteTime, RelativeTime } from "@/components/relative-time";
 import { useEffect, useId, useRef, useState } from "react";
@@ -92,7 +93,7 @@ function CheerCard({ item, slug, locale, returnTo, onChanged }: Omit<Props, "ite
     if (await mutation.request(`/api/cheers/${item.id}`, "DELETE")) { setConfirming(false); notifyFanActivityUpdated(session.ownerId ?? auth.user?.id); onChanged(); }
   }
   return <article id={`cheer-${item.id}`} className={feedStyles.card} data-cheer-id={item.id}>
-    <header className={`${styles.meta} ${styles.postHeader}`}><img src={item.avatarUrl} alt="" width={32} height={32} /><div className={styles.postIdentity}><strong>{item.nickname}</strong></div>
+    <header className={`${styles.meta} ${styles.postHeader}`}><MemberAvatar src={item.avatarUrl} size={32} member={item.artist ? undefined : { kind: "cheer", id: item.id }} /><div className={styles.postIdentity}><strong>{item.nickname}</strong></div>
       {item.isOwner ? <Menu.Root disabled={mutation.busy}><Menu.Trigger ref={trigger} className={styles.moreTrigger} aria-label={copy.more}><Ellipsis size={20} aria-hidden="true" /></Menu.Trigger>
         <Menu.Portal><Menu.Positioner className={styles.menuPositioner} sideOffset={4} align="end"><Menu.Popup className={styles.menuPopup}><Menu.Item className={`${styles.menuItem} ${styles.menuItemDanger}`} onClick={() => { if (trigger.current) rememberOverlayTrigger(trigger.current); setConfirming(true); }}>{copy.delete}</Menu.Item></Menu.Popup></Menu.Positioner></Menu.Portal>
       </Menu.Root> : <ContentActions targetType="cheer" targetId={item.id} locale={locale} onChanged={onChanged} />}

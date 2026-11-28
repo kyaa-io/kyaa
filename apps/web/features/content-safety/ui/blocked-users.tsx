@@ -1,4 +1,5 @@
 "use client";
+import { MemberAvatar } from "@/features/profile/ui/avatar";
 import { useState } from "react";
 import { z } from "zod";
 import { useGroupRequest, useGroupResource } from "@/features/groups/ui/use-group-resource";
@@ -23,7 +24,7 @@ export function BlockedUsers({ locale, showHeading = true }: { locale: AppLocale
   const items = resource.data?.profiles.filter(user => !removed.includes(user.profileId));
   return <section className={styles.section} aria-label={copy.block}>{showHeading ? <h2>{copy.block}</h2> : null}
     {items ? items.length ? <ul className={`${styles.list} ${styles.blockedList}`}>{items.map(user => { const name = user.closed ? reachText(locale, "closedAccount") : user.nickname ?? reachText(locale, "closedAccount"); return <li key={user.profileId} className={`${styles.card} ${styles.row} ${styles.blockedRow}`}>
-      <span className={`${styles.meta} ${styles.blockedMeta}`}><img src={user.avatarUrl ?? "/images/avatars/star-pink.webp"} alt="" width={40} height={40} /><strong>{name}</strong></span>
+      <span className={`${styles.meta} ${styles.blockedMeta}`}><MemberAvatar src={user.avatarUrl ?? "/images/avatars/star-pink.webp"} size={40} member={user.closed ? undefined : { kind: "profile", id: user.profileId }} /><strong>{name}</strong></span>
       <FanAction variant="secondary" size="sm" type="button" disabled={busy !== null} ariaLabel={`${copy.unblock}: ${name}`} onClick={() => void remove(user.profileId)}>{copy.unblock}</FanAction>
     </li>; })}</ul> : <p className={styles.empty}>{copy.noBlocks}</p> : <p role="status">{resource.error ? copy.failed : copy.loading}{resource.error && <button className={styles.button} onClick={resource.retry}>{copy.retry}</button>}</p>}
     {failed && <p className={styles.error} role="alert">{copy.failed}</p>}

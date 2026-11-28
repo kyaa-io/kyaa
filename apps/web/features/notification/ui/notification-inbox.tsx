@@ -1,4 +1,5 @@
 "use client";
+import { MemberAvatar } from "@/features/profile/ui/avatar";
 import { useMileageDisplay } from "@/i18n/mileage-display";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
@@ -117,7 +118,7 @@ function ChipRow({ children, label }: { children: ReactNode; label: string }) {
 const entryKey = (entry: InboxEntry) => entry.type === "item" ? entry.item.id : `bundle-${entry.items[0].id}`;
 
 function Leading({ item }: { item: NotificationItem }) {
-  if (item.actor?.avatarUrl) return <img className={styles.avatar} src={item.actor.avatarUrl} alt="" width={32} height={32} loading="lazy" />;
+  if (item.actor?.avatarUrl) return <MemberAvatar className={styles.avatar} src={item.actor.avatarUrl} size={32} loading="lazy" member={item.actor.profileId ? { kind: "profile", id: item.actor.profileId } : undefined} />;
   return <span className={styles.kindIcon} data-chip={notificationChip(item.kind)}><FanIcon icon={item.kind === "content_reply" || item.kind === "artist_comment" || item.kind === "fan_dm_message" ? MessageCircle : chipIcon[notificationChip(item.kind)]} size={20} /></span>;
 }
 

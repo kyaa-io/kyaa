@@ -1,4 +1,6 @@
 "use client";
+import { MemberAvatar } from "@/features/profile/ui/avatar";
+import { publicAuthorTierSchema } from "@/features/rewards/domain/public-author-tier";
 import { useEffect, useId, useRef, useState } from "react";
 import { z } from "zod";
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
@@ -80,7 +82,7 @@ export function WaveMediaCard({ album, locale, onSelect, onProfile, onChanged }:
   </article>;
 }
 function Author({ album, locale, onProfile }: { album: WaveAlbum; locale: AppLocale; onProfile: (author: Profile) => void }) {
-  const identity = <><img src={album.author.avatarUrl} alt="" width={36} height={36} /><strong>{album.author.nickname}</strong></>;
+  const identity = <><MemberAvatar src={album.author.avatarUrl} size={36} tier={publicAuthorTierSchema.safeParse(album.author.fanTier).data} /><strong>{album.author.nickname}</strong></>;
   return <header className={styles.author}>{album.author.profileId ? <button type="button" className={styles.authorButton} aria-label={`${album.author.nickname} · ${waveMediaCopy(locale).profile}`} onClick={() => onProfile(album.author)}>{identity}</button> : identity}<time dateTime={album.createdAt}>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "Asia/Seoul" }).format(new Date(album.createdAt))}</time></header>;
 }
 export function WaveMediaComposer({ locale, onSaved, onBusyChange }: { locale: AppLocale; onSaved: () => void; onBusyChange?: (busy: boolean) => void }) {
