@@ -1,6 +1,7 @@
 "use client";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
+import type { CSSProperties } from "react";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { recordLinkClick } from "@/features/analytics/client/record-link-click";
 import { FanTag } from "@/components/fan-ui/fan-tag";
@@ -39,6 +40,7 @@ export function ThinBanner({ banner, locale, sponsored = false, size = "thin" }:
       <FanText as="strong" role="item">{banner.title}</FanText>
       <FanText role="meta">{pdAction?.label ?? banner.ctaLabel}</FanText>
     </span>
+    {size === "below-ranking-ad" && <span className={styles.adFill} style={{ "--ad-fill": `url(${JSON.stringify(banner.desktopImage.url)})` } as CSSProperties} aria-hidden="true" />}
     {picture}
   </> : <>{picture}{mark}</>;
   const sizeClass = { thin: "", mid: styles.stripMid, side: styles.stripSide, "below-ranking-ad": styles.stripAd, "sidebar-ad": styles.sidebarAd }[size];

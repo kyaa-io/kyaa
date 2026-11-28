@@ -17,7 +17,7 @@
 
 /* Full-width artwork behind the managed campaign copy. 광고 가로 배너 최소 높이(제보 195096): 390 358×160, 768+ 최소 192 — 상품 그림이 읽히게 한다. 그림은 오른쪽 기준 cover라 높이만큼 상품이 커진다. */
 .stripAd { margin-top: var(--space-4); }
-.stripAd .link { aspect-ratio: 716 / 320; min-height: 160px; display: grid; align-items: center; isolation: isolate; background: var(--color-surface); }
+.stripAd .link { aspect-ratio: 716 / 320; min-height: 160px; inline-size: 100%; display: grid; align-items: center; isolation: isolate; background: var(--color-surface); }
 .stripAd picture { position: absolute; inset: 0; z-index: -1; }
 .stripAd .link picture img { object-position: right center; }
 .adCopy {
@@ -39,8 +39,14 @@
   overflow: hidden;
 }
 .adLabels { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
+/* PC 가로 배너 구성(제보 11/29, R2): 칸의 바깥 폭은 위아래 구역과 같은 격자(왼쪽·오른쪽 선 일치)를 그대로 쓴다. 안쪽에서는 글 묶음과 광고 그림(상품)을 한 덩어리로 가운데 모으고(글 끝~상품 시작 약 80~160px),
+   남는 양옆은 광고 그림의 왼쪽 가장자리 한 줄을 가로로 이어 채워 이음새 없이 배경이 이어지게 한다. 그림은 자르거나 늘리지 않는다(높이 192에 맞춘 비율 그대로, 오른쪽 기준). */
+.adFill { display: none; }
 @media (min-width: 48rem) {
-  .stripAd .link { aspect-ratio: auto; min-height: 192px; }
+  .stripAd .link { aspect-ratio: auto; min-height: 192px; box-sizing: border-box; padding-inline: var(--space-4); justify-content: center; grid-auto-flow: column; grid-auto-columns: auto; column-gap: var(--space-16); }
+  .stripAd .link picture { position: static; z-index: auto; grid-column: 2; inline-size: 22.5rem; block-size: 12rem; }
+  .stripAd .adCopy { grid-column: 1; inline-size: auto; max-inline-size: 20rem; padding-inline: 0; }
+  .adFill { display: block; position: absolute; inset: 0; z-index: -1; border-image: var(--ad-fill) 0 99.9% 0 0 fill / 0 / 0 stretch; }
   .adCopy > strong { -webkit-line-clamp: 1; }
 }
 
