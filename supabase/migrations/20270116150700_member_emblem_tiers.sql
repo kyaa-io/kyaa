@@ -33,12 +33,8 @@ language sql stable security definer set search_path = '' as $$
     where r.kind = 'profile'
     union all
     select r.kind, r.id, r.slug, p.app_user_id, p.celebrity_id, true
-    from refs r join public.fan_posts p on p.id = r.id
+    from refs r join public.fan_posts p on p.id = r.id and p.deleted_at is null and p.hidden_at is null
     where r.kind = 'post'
-    union all
-    select r.kind, r.id, r.slug, c.app_user_id, p.celebrity_id, true
-    from refs r join public.fan_post_comments c on c.id = r.id join public.fan_posts p on p.id = c.post_id
-    where r.kind = 'comment'
     union all
     select r.kind, r.id, r.slug, m.app_user_id, m.celebrity_id, true
     from refs r join public.fan_lounge_messages m on m.id = r.id and m.removed_at is null
@@ -63,7 +59,7 @@ language sql stable security definer set search_path = '' as $$
     select r.kind, r.id, r.slug, c.author_id, g.celebrity_id, g.celebrity_id is not null
     from refs r
     join public.group_comments c on c.id = r.id and c.removed_at is null and c.anonymous is not true
-    join public.group_posts p on p.id = c.post_id and p.anonymous is not true
+    join public.group_posts p on p.id = c.post_id and p.removed_at is null and p.anonymous is not true
     join public.group_pages g on g.id = p.page_id and g.anonymous is not true
     where r.kind = 'group_comment'
   ), resolved as (
@@ -95,7 +91,7 @@ begin
   end if;
   foreach source_table in array array[
     'public.app_users'::regclass, 'public.celebrities'::regclass, 'public.fan_passports'::regclass,
-    'public.fan_profile_public_fields'::regclass, 'public.fan_posts'::regclass, 'public.fan_post_comments'::regclass,
+    'public.fan_profile_public_fields'::regclass, 'public.fan_posts'::regclass,
     'public.fan_lounge_messages'::regclass, 'public.celebrity_notices'::regclass,
     'public.celebrity_notice_comments'::regclass, 'public.home_notice_comments'::regclass,
     'public.group_pages'::regclass, 'public.group_posts'::regclass, 'public.group_comments'::regclass
