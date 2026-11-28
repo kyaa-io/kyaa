@@ -50,8 +50,8 @@ All screens below are the production service, captured on kyaa.io on Nov 29, 202
   </tr>
   <tr>
     <td width="50%" align="center">
-      <a href="https://kyaa.io/passports?locale=en&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-demo"><img src=".github/assets/demo-passport.png" width="300" alt="Fan Passport screen showing 807 passports issued"></a><br>
-      <b>Fan Passport</b><br>807 passports issued at the time of capture
+      <a href="https://kyaa.io/passports?locale=en&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-demo"><img src=".github/assets/demo-passport.png" width="300" alt="Fan Passport screen before sign-in"></a><br>
+      <b>Fan Passport</b><br>Passports, Fan Score and stamps, unlocked by signing in
     </td>
     <td width="50%" align="center">
       <a href="https://kyaa.io/chemi/tarot?locale=en&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-demo"><img src=".github/assets/demo-chemi-tarot.gif" width="300" alt="Animated daily tarot reading with Elina in the Chemi tab"></a><br>

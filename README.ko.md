@@ -50,8 +50,8 @@ Kyaa는 출석·응원·미션·LIVE 참여 등 12가지 덕질 활동을 GIWA�
   </tr>
   <tr>
     <td width="50%" align="center">
-      <a href="https://kyaa.io/passports?locale=ko&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-ko-demo"><img src=".github/assets/demo-passport.png" width="300" alt="발급된 패스포트 807개가 표시된 팬 패스포트 화면"></a><br>
-      <b>팬 패스포트</b><br>캡처 시점에 807개 발급
+      <a href="https://kyaa.io/passports?locale=ko&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-ko-demo"><img src=".github/assets/demo-passport.png" width="300" alt="로그인 전의 팬 패스포트 화면"></a><br>
+      <b>팬 패스포트</b><br>로그인하면 패스포트, 팬 점수, 스탬프를 볼 수 있습니다
     </td>
     <td width="50%" align="center">
       <a href="https://kyaa.io/chemi/tarot?locale=ko&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-ko-demo"><img src=".github/assets/demo-chemi-tarot.gif" width="300" alt="케미 탭에서 엘리나의 오늘의 타로를 뽑는 움직이는 화면"></a><br>
