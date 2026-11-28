@@ -213,7 +213,6 @@ export function PartnerSlot({ locale }: { locale: AppLocale }) {
     <div className={styles.partner}>
       <img src="/images/past-events/ad-slot.webp" alt="" width={640} height={640} loading="lazy" />
       <div className={styles.partnerCopy}>
-        <FanText as="strong" role="item">{pastEventsText(locale, "adSlot")}</FanText>
         <FanAction variant="secondary" href={partnerHref(locale)}>{pastEventsText(locale, "inquire")}</FanAction>
       </div>
     </div>
