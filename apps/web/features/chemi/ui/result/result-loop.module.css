@@ -6,6 +6,12 @@
   min-width: 0;
   gap: var(--space-6);
 }
+/* 1024 이상의 두 열 결과는 오른쪽 열이 본문을 따라 내려온다(sticky). 목록은 본문 열에 두어 그 열과 겹치지 않는다. */
+@media (min-width: 64rem) {
+  .loop {
+    grid-column: 1;
+  }
+}
 .section {
   display: grid;
   min-width: 0;
