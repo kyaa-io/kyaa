@@ -596,22 +596,43 @@ test('weekly rankings can be switched off in production runtime configuration', 
   assert.throws(() => validateConfig(production, template), /CHEMI_WEEKLY_RANKINGS/);
 });
 
-test('revamp preview switches turn on only in the dev web task; staging and production get no key', async () => {
+test('revamp switches default on in dev and prod web tasks and are omitted in staging', async () => {
   const template = await loadTemplate('environment');
   const keys = ['KYAA_GOODS_MENU', 'DONATION_VOTE_ENABLED'];
   const webEnv = (source) => Object.fromEntries(renderTemplate(source, template).Resources.TaskDefinition.Properties.ContainerDefinitions[0].Environment.map(({ Name, Value }) => [Name, Value]));
-  const dev = webEnv(config());
-  for (const key of keys) assert.equal(dev[key], 'true');
-  for (const environment of ['staging', 'prod']) {
+  for (const environment of ['dev', 'staging', 'prod']) {
     const env = webEnv(config('environment', environment));
-    for (const key of keys) assert.equal(env[key], undefined);
+    for (const key of keys) assert.equal(env[key], environment === 'staging' ? undefined : 'true');
   }
+  const prod = config('environment', 'prod');
+  const explicit = config('environment', 'prod');
+  for (const key of keys) explicit.runtimeEnvironment[key] = 'false';
+  const { KYAA_GOODS_MENU, DONATION_VOTE_ENABLED, ...otherProdEnv } = webEnv(prod);
+  const { KYAA_GOODS_MENU: goodsOff, DONATION_VOTE_ENABLED: voteOff, ...otherExplicitEnv } = webEnv(explicit);
+  assert.equal(goodsOff, 'false');
+  assert.equal(voteOff, 'false');
+  assert.deepEqual(otherProdEnv, otherExplicitEnv);
   for (const key of keys) {
     const off = config(); off.runtimeEnvironment[key] = 'false';
     assert.equal(webEnv(off)[key], 'false');
     const invalid = config(); invalid.runtimeEnvironment[key] = 'yes';
     assert.throws(() => validateConfig(invalid, template), new RegExp(`${key} must be true or false`));
   }
+});
+
+test('the ad click reward switch is on by default only in dev; staging and production stay off until set', async () => {
+  const template = await loadTemplate('environment');
+  const key = 'KYAA_AD_CLICK_REWARD_ENABLED';
+  const webValue = (source) => renderTemplate(source, template).Resources.TaskDefinition.Properties.ContainerDefinitions[0].Environment.find(({ Name }) => Name === key)?.Value;
+  assert.equal(webValue(config()), 'true');
+  for (const environment of ['staging', 'prod']) assert.equal(webValue(config('environment', environment)), undefined);
+  // Production wave 4 turns it on with the explicit key; dev can be turned off the same way.
+  for (const [environment, value] of [['prod', 'true'], ['dev', 'false']]) {
+    const explicit = config('environment', environment); explicit.runtimeEnvironment[key] = value;
+    assert.equal(webValue(explicit), value);
+  }
+  const invalid = config(); invalid.runtimeEnvironment[key] = 'yes';
+  assert.throws(() => validateConfig(invalid, template), new RegExp(`${key} must be true or false`));
 });
 
 test('DEV certification secrets are injected once in dev and excluded from other environments', async () => {

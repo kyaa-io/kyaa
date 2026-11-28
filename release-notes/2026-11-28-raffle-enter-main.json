@@ -1,0 +1,5 @@
+{
+  "changes": ["운영에 11월 28일 밤 긴급 수정으로 먼저 반영한 래플 무료 응모 버튼 고침을 확인용 서버에도 맞췄어요.", "예시 데이터로 만든 확인용 화면입니다."],
+  "path": "/s/raffle",
+  "images": ["release-notes/images/2026-11-28-raffle-enter-main.png"]
+}
