@@ -95,16 +95,16 @@ describe("장면 배경음", () => {
     localStorage.setItem("chemi.scene.sound", "on");
     scene();
     await flush();
-    vi.spyOn(HTMLMediaElement.prototype, "paused", "get").mockReturnValue(false);
-    const broken = vi.spyOn(HTMLMediaElement.prototype, "error", "get").mockReturnValue({ code: 4 } as MediaError);
     const song = vi.mocked(HTMLMediaElement.prototype.play).mock.contexts[0] as HTMLAudioElement;
+    let broken = true;
+    // 못 받은 뒤의 실제 브라우저처럼 오류가 있는데 paused 는 false 로 둔다(jsdom 에는 error 속성이 없어 이 객체에 직접 정의한다).
+    Object.defineProperty(song, "error", { configurable: true, get: () => (broken ? { code: 4 } : null) });
+    let paused = false;
+    Object.defineProperty(song, "paused", { configurable: true, get: () => paused });
     act(() => { song.dispatchEvent(new Event("error")); });
     expect(button().getAttribute("aria-pressed")).toBe("false");
     expect(button().textContent).toBe("눌러서 소리 켜기");
-    vi.mocked(HTMLMediaElement.prototype.load).mockImplementation(() => {
-      broken.mockReturnValue(null);
-      vi.spyOn(HTMLMediaElement.prototype, "paused", "get").mockReturnValue(true);
-    });
+    vi.mocked(HTMLMediaElement.prototype.load).mockImplementation(() => { broken = false; paused = true; });
     fireEvent.click(screen.getByText("장면"));
     await flush();
     expect(HTMLMediaElement.prototype.load).toHaveBeenCalled();
