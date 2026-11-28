@@ -369,6 +369,8 @@
 .pencilMy a:focus-visible,.pencilMy button:focus-visible{outline:3px solid var(--color-ink);outline-offset:3px}
 .pencilProfile{display:flex;align-items:center;gap:16px}
 .pencilProfile>a{flex:none;width:56px;height:56px}
+/* 휘장 고리는 사진의 1.27배라, 사진을 줄여 원래 아바타 칸(본문 왼쪽 끝선) 안에 둔다. */
+.pencilProfile>a:has([data-emblem]){display:grid;place-items:center}
 .pencilProfileCopy{flex:1;min-width:0;display:grid;gap:4px}
 .pencilProfileCopy h1{overflow-wrap:anywhere}
 .pencilName{display:flex;align-items:center;gap:var(--space-2)}
@@ -384,6 +386,7 @@
 .pencilMy{gap:var(--space-5)}
 .pencilProfile{gap:12px}
 .pencilProfile>a,.pencilProfile>a>*{width:48px!important;height:48px!important}
+.pencilProfile>a>[data-emblem]{width:38px!important;height:38px!important}
 .guestAvatar,.guestAvatar>*{width:48px!important;height:48px!important}
 .guestProfile{flex-wrap:wrap;row-gap:var(--space-1)}
 .guestProfile>nav{width:100%;justify-content:flex-end}

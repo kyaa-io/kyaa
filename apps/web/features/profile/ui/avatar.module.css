@@ -56,6 +56,7 @@
 
 /* 캔버스 한 변 = 사진 지름 × 0.84 ÷ 0.5469 = 1.536. */
 .frame {
+  display: block;
   position: absolute;
   top: -26.8%;
   right: -26.8%;
@@ -65,7 +66,8 @@
   pointer-events: none;
 }
 
-.pips {
+/* 부모의 `svg` 크기 규칙보다 앞선다. */
+.pips.pips {
   position: absolute;
   top: 0;
   left: 0;

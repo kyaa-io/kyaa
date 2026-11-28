@@ -323,7 +323,7 @@ function Dashboard({ summary, locale, avatarResource, refreshSummary, selectedSl
     return <DukjilProvider locale={locale} accountToday={goodsMenu}><div className={styles.pencilMy}>
       <div className={styles.pencilSummary}>
         <header className={styles.pencilProfile}>
-          <Link href={`/settings?locale=${locale}&section=profile` as Route} aria-label={t.avatarSettings}>{avatarResource.state.status === "ready" ? <Avatar avatar={avatarResource.state.avatar} imageUrl={avatarResource.state.imageUrl} label={t.avatarSettings} size={56} {...emblem}/> : <AvatarPlaceholder size={56}/>}</Link>
+          <Link href={`/settings?locale=${locale}&section=profile` as Route} aria-label={t.avatarSettings}>{avatarResource.state.status === "ready" ? <Avatar avatar={avatarResource.state.avatar} imageUrl={avatarResource.state.imageUrl} label={t.avatarSettings} size={emblem.tier?44:56} {...emblem}/> : <AvatarPlaceholder size={56}/>}</Link>
           <div className={`${styles.pencilProfileCopy} ${styles.pencilName}`}><FanHeading as="h1">{identity}</FanHeading></div>
           <ProfileNav locale={locale} label={t.settings} giftUnread={summary.gifts?.unreadCount ?? 0} />
         </header>

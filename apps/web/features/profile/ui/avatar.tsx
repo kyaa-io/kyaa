@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type ImgHTMLAttributes, type ReactNode } from "react";
+import { createElement, useState, type CSSProperties, type ImgHTMLAttributes, type ReactNode } from "react";
 import type { PublicAuthorTier } from "@/features/rewards/domain/public-author-tier";
 import type { FanStageKey } from "@/features/rewards/domain/fan-stage";
 import { avatarAssetPath, type Avatar as AvatarModel } from "../domain/avatar";
@@ -29,12 +29,16 @@ function useEmblem({ tier, stageKey, member }: MemberEmblemProps): (Emblem & { s
 
 /** 휘장 그림의 구멍(캔버스의 54.7%)을 사진의 84%에 맞춘다. 점은 아래쪽 고리 가운데 선(사진 지름의 52.75%)을 따라 놓는다. */
 const PIP_RADIUS = 52.75;
+// 부모 화면의 `.행 span { … }` 규칙이 휘장 틀·테두리를 늘리지 않도록 span 이 아닌 요소를 쓴다(친구 행에서 사진이 130px 로 늘었다).
+const BOX_TAG = "kyaa-emblem";
+const FRAME_TAG = "kyaa-emblem-frame";
 
 function EmblemFrame({ emblem, size }: { emblem: Emblem & { src: string }; size: number }) {
   const dot = Math.min(7, Math.max(3, size * 0.11)) / size * 100;
-  const step = dot * 1.1 / PIP_RADIUS;
+  // 붙으면 두 점이 ∞ 로 읽힌다. 점 지름의 절반을 띄운다.
+  const step = dot * 1.5 / PIP_RADIUS;
   return <>
-    <span className={styles.frame} style={{ "--emblem-art": `url(${emblem.src})` } as CSSProperties} data-emblem-frame="" aria-hidden="true" />
+    {createElement(FRAME_TAG, { className: styles.frame, style: { "--emblem-art": `url(${emblem.src})` } as CSSProperties, "data-emblem-frame": "", "aria-hidden": "true" })}
     {emblem.pips > 0 && <svg className={styles.pips} viewBox="0 0 100 100" aria-hidden="true">
       {Array.from({ length: emblem.pips }, (_, index) => {
         const angle = Math.PI / 2 + (index - (emblem.pips - 1) / 2) * step;
@@ -50,17 +54,12 @@ function EmblemFrame({ emblem, size }: { emblem: Emblem & { src: string }; size:
 export function MemberEmblem({ children, size, artist = false, className, tier, stageKey, member }: MemberEmblemProps & { children: ReactNode; size: number; artist?: boolean; className?: string }) {
   const emblem = useEmblem(artist ? {} : { tier, stageKey, member });
   if (!emblem) return <>{children}</>;
-  return (
-    <span
-      className={`${styles.member}${className ? ` ${className}` : ""}`}
-      style={{ "--avatar-size": `${size}px` } as CSSProperties}
-      data-member-avatar=""
-      data-emblem={emblem.tier}
-    >
-      {children}
-      <EmblemFrame emblem={emblem} size={size} />
-    </span>
-  );
+  return createElement(BOX_TAG, {
+    className: `${styles.member}${className ? ` ${className}` : ""}`,
+    style: { "--avatar-size": `${size}px` } as CSSProperties,
+    "data-member-avatar": "",
+    "data-emblem": emblem.tier,
+  }, children, <EmblemFrame emblem={emblem} size={size} />);
 }
 
 /** 서버가 준 프로필 사진 주소를 그리는 공통 부품. `className` 은 휘장이 있으면 틀에, 없으면 `<img>` 에 붙는다. */
