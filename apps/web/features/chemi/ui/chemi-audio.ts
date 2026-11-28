@@ -72,7 +72,8 @@ export function useLoopMusic(src: string, wanted: boolean, volume = 1) {
       return;
     }
     start();
-    const retry = onGesture(() => { if (song.current?.paused) start(); });
+    // 파일을 못 받은 audio 는 paused 가 false 로 남을 수 있어 오류도 함께 본다.
+    const retry = onGesture(() => { if (song.current?.paused || song.current?.error) start(); });
     const visibility = () => (document.hidden ? stop() : start());
     document.addEventListener("visibilitychange", visibility);
     return () => {

@@ -6,7 +6,8 @@ button.silent.silent {
   justify-content: center;
   gap: var(--space-1);
   width: auto;
-  min-width: var(--min-target);
+  /* 좁은 머리줄에서도 가장 긴 낱말보다 좁아지지 않아 글자가 낱자로 쪼개지지 않는다. */
+  min-width: min-content;
   max-width: calc(var(--space-16) * 2 + var(--space-6));
   height: auto;
   min-height: var(--min-target);
@@ -20,8 +21,6 @@ button.silent.silent {
   flex: none;
 }
 .tap {
-  min-width: 0;
   text-align: start;
   word-break: keep-all;
-  overflow-wrap: anywhere;
 }

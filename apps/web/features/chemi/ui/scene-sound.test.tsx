@@ -91,6 +91,26 @@ describe("장면 배경음", () => {
     expect(plays).toEqual([SCENE_MUSIC.fortune, SCENE_MUSIC.fortune]);
   });
 
+  it("곡을 못 받으면 켜짐으로 보이지 않고, paused 가 false 로 남아도 다음 터치에서 다시 받는다", async () => {
+    localStorage.setItem("chemi.scene.sound", "on");
+    scene();
+    await flush();
+    vi.spyOn(HTMLMediaElement.prototype, "paused", "get").mockReturnValue(false);
+    const broken = vi.spyOn(HTMLMediaElement.prototype, "error", "get").mockReturnValue({ code: 4 } as MediaError);
+    const song = vi.mocked(HTMLMediaElement.prototype.play).mock.contexts[0] as HTMLAudioElement;
+    act(() => { song.dispatchEvent(new Event("error")); });
+    expect(button().getAttribute("aria-pressed")).toBe("false");
+    expect(button().textContent).toBe("눌러서 소리 켜기");
+    vi.mocked(HTMLMediaElement.prototype.load).mockImplementation(() => {
+      broken.mockReturnValue(null);
+      vi.spyOn(HTMLMediaElement.prototype, "paused", "get").mockReturnValue(true);
+    });
+    fireEvent.click(screen.getByText("장면"));
+    await flush();
+    expect(HTMLMediaElement.prototype.load).toHaveBeenCalled();
+    expect(button().getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("장면을 떠나면 곡이 멈춘다", async () => {
     localStorage.setItem("chemi.scene.sound", "on");
     const view = scene();

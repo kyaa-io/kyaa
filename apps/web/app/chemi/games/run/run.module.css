@@ -9,6 +9,7 @@
 .nav {
   display: grid;
   grid-template-columns: minmax(var(--min-target), 1fr) auto minmax(var(--min-target), 1fr);
+  column-gap: var(--space-2);
   align-items: center;
   height: var(--space-12);
   padding-inline: var(--space-1);
@@ -16,7 +17,7 @@
   --fan-h1-size: var(--fan-item-title-size);
 }
 .nav > :first-child { justify-self: start; }
-.nav > :last-child { justify-self: end; }
+.nav > :last-child { max-width: 100%; justify-self: end; }
 .prop {
   display: inline-block;
   flex: none;
