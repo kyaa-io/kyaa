@@ -27,7 +27,7 @@ it('keeps all supported language labels complete',()=>{for(const locale of APP_L
 it('preserves creator URLs and encodes filtered discovery requests',()=>{expect(groupHref({...page,kind:'fan',celebrityId:page.id,slug:'nchive'},'ko')).toBe('/nchive?locale=ko');expect(groupApiQuery({search:'런 & 뮤직',mine:'joined'})).toContain('search=%EB%9F%B0+%26+%EB%AE%A4%EC%A7%81');expect(groupListSchema.safeParse({items:[{...page,memberCount:-1}],nextCursor:null}).success).toBe(false);});
 it('does not call a submission created before the session changed',async()=>{let resolve:(value:string)=>void=()=>{};auth.getAccessToken.mockImplementationOnce(()=>new Promise<string>(r=>{resolve=r;}));const fetchMock=vi.fn();vi.stubGlobal('fetch',fetchMock);const hook=renderHook(()=>useGroupRequest());let pending:Promise<unknown>=Promise.resolve();act(()=>{pending=hook.result.current.request('/api/groups/applications',{method:'POST'});});await waitFor(()=>expect(auth.getAccessToken).toHaveBeenCalled());session.ownerId='owner-b';session.generation++;hook.rerender();resolve('token-b');await expect(pending).rejects.toMatchObject({code:'SESSION_CHANGED'});expect(fetchMock).not.toHaveBeenCalled();});
 it('retains the structured server rejection',async()=>{vi.stubGlobal('fetch',vi.fn(async()=>Response.json({error:{code:'INSUFFICIENT_BALANCE'}},{status:409})));const hook=renderHook(()=>useGroupRequest());await expect(hook.result.current.request('/api/me/wallet/exchange',{method:'POST'})).rejects.toBeInstanceOf(GroupRequestError);await expect(hook.result.current.request('/api/me/wallet/exchange',{method:'POST'})).rejects.toMatchObject({status:409,code:'INSUFFICIENT_BALANCE'});});
-it('shows request received rather than implying the page already exists',async()=>{const requests:Record<string,unknown>[]=[];vi.stubGlobal('fetch',vi.fn(async(_url:string,input:RequestInit)=>{requests.push(JSON.parse(input.body as string));return Response.json({id:page.id,status:'submitted',pageId:null});}));render(<GroupApplication locale='ko'/>);fireEvent.change(screen.getByLabelText('페이지 이름'),{target:{value:'한강 러닝'}});fireEvent.change(screen.getByLabelText('페이지 소개'),{target:{value:'함께 달려요'}});fireEvent.click(screen.getByRole('button',{name:'페이지 개설 신청'}));expect(await screen.findByRole('heading',{name:'신청 접수'})).toBeInTheDocument();expect(requests[0]).toMatchObject({kind:'hobby',name:'한강 러닝'});expect(requests[0].requestId).toEqual(expect.any(String));expect(screen.queryByText('가입하기')).not.toBeInTheDocument();});
+it('shows request received rather than implying the page already exists',async()=>{const requests:Record<string,unknown>[]=[];vi.stubGlobal('fetch',vi.fn(async(_url:string,input:RequestInit)=>{requests.push(JSON.parse(input.body as string));return Response.json({id:page.id,status:'submitted',pageId:null});}));render(<GroupApplication locale='ko'/>);fireEvent.change(screen.getByLabelText('페이지 이름'),{target:{value:'한강 러닝'}});fireEvent.change(screen.getByLabelText('페이지 소개'),{target:{value:'함께 달려요'}});fireEvent.click(screen.getByRole('button',{name:'페이지 개설 신청'}));expect(await screen.findByRole('heading',{name:'신청 접수'})).toBeInTheDocument();expect(requests[0]).toMatchObject({kind:'brand',name:'한강 러닝'});expect(requests[0].requestId).toEqual(expect.any(String));expect(screen.queryByText('가입하기')).not.toBeInTheDocument();});
 it('loads actual discovery cards and performs a submitted search',async()=>{const urls:string[]=[];vi.stubGlobal('fetch',vi.fn(async(url:string)=>{urls.push(url);return Response.json({items:[page],nextCursor:null});}));render(<GroupDirectory locale='ko'/>);await waitFor(()=>expect(screen.getAllByText('한강 러닝').length).toBeGreaterThan(0));fireEvent.change(screen.getByRole('textbox',{name:'페이지 이름이나 관심사 검색'}),{target:{value:'사진'}});fireEvent.click(screen.getByRole('button',{name:'검색'}));await waitFor(()=>expect(urls.some(url=>url.includes('search=%EC%82%AC%EC%A7%84'))).toBe(true));expect(new URLSearchParams(window.location.search).get('search')).toBe('사진');});
 
 it('shows NEW only on new creator cards without an active challenge',async()=>{
@@ -127,15 +127,15 @@ it('hides an empty application history without hiding a fetch error',async()=>{
  expect(screen.getByRole('button',{name:'다시 시도'})).toBeVisible();
 });
 
-it('keeps hobby and brand application choices separate from the artist application entry',()=>{
+it('sends a brand request from the general application and a fan request from the artist entry, with no page type choice',()=>{
  vi.stubGlobal('fetch',vi.fn(async()=>Response.json({items:[],nextCursor:null})));
  const view=render(<GroupApplication locale='ko'/>);
- expect(screen.getByRole('radio',{name:'취미'})).toBeChecked();
- expect(screen.getByRole('radio',{name:'브랜드'})).toBeVisible();
+ expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+ expect(view.container.querySelector('input[name=kind]')).toHaveValue('brand');
+ expect(screen.queryByText('취미')).not.toBeInTheDocument();
+ view.unmount();const fan=render(<GroupApplication locale='ko' initialKind='fan'/>);
  expect(screen.queryByRole('radio',{name:'팬'})).not.toBeInTheDocument();
- view.unmount();render(<GroupApplication locale='ko' initialKind='fan'/>);
- expect(screen.getByRole('radio',{name:'팬'})).toBeChecked();
- expect(screen.queryByRole('radio',{name:'취미'})).not.toBeInTheDocument();
+ expect(fan.container.querySelector('input[name=kind]')).toHaveValue('fan');
 });
 
 it('does not expose a locked room preview or request its messages',async()=>{

@@ -3,7 +3,6 @@ export const fanUiSource = {
   back: { ko: "뒤로", en: "Back" },
   kindFan: { ko: "팬페이지", en: "Fan page" },
   kindGroup: { ko: "모임", en: "Group" },
-  kindHobby: { ko: "취미", en: "Hobby" },
   kindBrand: { ko: "브랜드", en: "Brand" },
   starVerify: { ko: "팬 인증", en: "Verify" },
   starVerified: { ko: "팬 인증 완료", en: "Verified" },

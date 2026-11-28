@@ -142,6 +142,7 @@ const copy = {
   }))
 } as const;
 
+const stampCreatorImages = (creators: MySummary["creators"]) => Object.fromEntries(creators.map(({ celebrity }) => [celebrity.slug, { src: celebrity.image, photos: celebrity.photos, position: celebrity.imagePosition }]));
 const parseSummaryResponse = (body: unknown) => mySummarySchema.parse((body as { summary: unknown }).summary);
 
 export const rewardStatusCopy: Record<MyReward["status"], Record<AppLocale, string>> = {
@@ -205,7 +206,7 @@ function MyDashboardSkeleton({ locale }: { locale: FanLocale }) {
       </header>
       <MyStats locale={locale}/>
       <div className={styles.homeRow}>
-        <MyPassportCardSkeleton title={t.myPassport} />
+        <MyPassportCardSkeleton title={t.myPassport} locale={locale} />
       </div>
     </div>
     <MyShortcuts locale={locale} items={myShortcutItems(locale, hrefWithLocale(locale))}/>
@@ -335,7 +336,7 @@ function Dashboard({ summary, locale, avatarResource, refreshSummary, selectedSl
         </div>
       </div>
       <MyEventsSection locale={locale}/>
-      <CommunityStampCollection locale={locale} resource={communityStamps} creatorNames={Object.fromEntries(summary.creators.map((creator) => [creator.celebrity.slug, creator.celebrity.name]))}/>
+      <CommunityStampCollection locale={locale} resource={communityStamps} creatorNames={Object.fromEntries(summary.creators.map((creator) => [creator.celebrity.slug, creator.celebrity.name]))} creatorImages={stampCreatorImages(summary.creators)}/>
       <MyShortcuts locale={locale} items={withBirthShortcut(myShortcutItems(locale, hrefWithLocale(locale)), locale, chemiOn)} end={<MyLogout locale={locale} shortcut/>}/>
     </div></DukjilProvider>;
   }
@@ -404,7 +405,7 @@ function Dashboard({ summary, locale, avatarResource, refreshSummary, selectedSl
       </nav>
     </section>
 
-    <CommunityStampCollection locale={locale} resource={communityStamps} creatorNames={Object.fromEntries((summary?.creators ?? []).map((creator) => [creator.celebrity.slug, creator.celebrity.name]))}/>
+    <CommunityStampCollection locale={locale} resource={communityStamps} creatorNames={Object.fromEntries((summary?.creators ?? []).map((creator) => [creator.celebrity.slug, creator.celebrity.name]))} creatorImages={stampCreatorImages(summary?.creators ?? [])}/>
 
     {hasLive || hasCollection ? <div className={styles.lowerGrid} data-single-section={!hasLive || !hasCollection}>
       {hasLive ? <ReservedLiveSection events={reservedLives} history={summary.live.history} locale={locale} onStartReached={refreshSummary}/> : null}

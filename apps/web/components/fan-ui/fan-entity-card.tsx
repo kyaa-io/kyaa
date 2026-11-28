@@ -17,7 +17,8 @@ import { fanUiText, type FanUiCopyKey } from "./fan-ui-copy";
 import styles from "./fan-entity-card.module.css";
 
 export type FanPageKind = "fan" | "group" | "hobby" | "brand";
-const KIND_LABEL: Record<FanPageKind, FanUiCopyKey> = { fan: "kindFan", group: "kindGroup", hobby: "kindHobby", brand: "kindBrand" };
+// `hobby`는 DB 값이다(방장 링크로 여는 모임 포함). 취미 분야를 없애서(사용자 11/28) 화면에서는 `모임`으로 부른다.
+const KIND_LABEL: Record<FanPageKind, FanUiCopyKey> = { fan: "kindFan", group: "kindGroup", hobby: "kindGroup", brand: "kindBrand" };
 export const fanPageKindLabel = (locale: AppLocale, kind: FanPageKind) => fanUiText(locale, KIND_LABEL[kind]);
 export const fanPageKindTone = (kind: FanPageKind) => (kind === "fan" ? "fan" : "neutral") as "fan" | "neutral";
 

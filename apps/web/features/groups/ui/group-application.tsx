@@ -5,7 +5,7 @@ import { FanAction, fanActionClassName } from "@/components/fan-ui/fan-action";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { applicationReceiptSchema } from "../domain/contracts";
 import { useGroupRequest } from "./use-group-resource";
-import { groupsCopy,pageTypeLabel } from "./copy";
+import { groupsCopy } from "./copy";
 import { GroupShell } from "./group-shell";
 import { GroupImageField,imageAssetInput } from "./group-image-field";
 import { GroupApplicationHistory } from "./group-application-history";
@@ -21,12 +21,10 @@ import {groupApplyText} from "./group-apply-copy";
 import dialogStyles from "./group-application-dialog.module.css";
 import leaderStyles from "./group-leader-open.module.css";
 const optionalSettings:Record<AppLocale,string>={ko:'추가 설정 (선택)',get mn() { return this.en; }, en:'Additional settings (optional)',ja:'追加設定（任意）','zh-Hans':'其他设置（可选）','zh-Hant':'其他設定（選填）',es:'Opciones adicionales (opcional)',id:'Pengaturan tambahan (opsional)',vi:'Cài đặt bổ sung (không bắt buộc)',th:'การตั้งค่าเพิ่มเติม (ไม่บังคับ)',pt:'Configurações adicionais (opcional)',fr:'Options supplémentaires (facultatif)',ru:'Дополнительные настройки (необязательно)'};
-export function GroupApplication({locale,initialKind="hobby",initialName="",modal,notice}:{locale:AppLocale;initialKind?:"fan"|"hobby"|"brand";initialName?:string;modal?:{onClose:()=>void};notice?:string}) {
+export function GroupApplication({locale,initialKind="brand",initialName="",modal,notice}:{locale:AppLocale;initialKind?:"fan"|"brand";initialName?:string;modal?:{onClose:()=>void};notice?:string}) {
   const t=groupsCopy(locale),c=applicationCopy(locale),auth=useGroupRequest(),operation=useRef<{body:string;id:string}|null>(null),formRef=useRef<HTMLFormElement>(null);
-  const kinds:readonly ("fan"|"hobby"|"brand")[]=initialKind==="fan"?["fan"]:["hobby","brand"];
   const formId=useId(),inFlight=useRef(false);
   const [dirty,setDirty]=useState(false),[discard,setDiscard]=useState(false);
-  const [kind,setKind]=useState(initialKind);
   const [imageReady,setImageReady]=useState(true);
   const [pending,setPending]=useState(false),[error,setError]=useState(false),[received,setReceived]=useState<string|null>(null);
   const experience=useOperatingExperience({locale,disabled:pending});
@@ -58,14 +56,14 @@ export function GroupApplication({locale,initialKind="hobby",initialName="",moda
     catch { setError(true); } finally { inFlight.current=false;setPending(false); }
   }
   const nameLabel=t.name;
-  const nameField=kind==='fan'?<CelebrityNameField locale={locale} label={nameLabel} initialValue={initialName} disabled={pending}/>:<label className={styles.field}>{nameLabel}<input className={styles.input} name="name" required maxLength={100} disabled={pending} defaultValue={initialName}/></label>;
+  const nameField=initialKind==='fan'?<CelebrityNameField locale={locale} label={nameLabel} initialValue={initialName} disabled={pending}/>:<label className={styles.field}>{nameLabel}<input className={styles.input} name="name" required maxLength={100} disabled={pending} defaultValue={initialName}/></label>;
   const receipt=<SourceStatePanel sourceId='D9f8Z' title={groupApplyText(locale,initialKind==='fan'?'receivedFanTitle':'receivedPageTitle')} description={groupApplyText(locale,'receivedNote')} role='status' actions={[{label:groupApplyText(locale,'viewMine'),href:`/pages/groups/apply?view=mine&locale=${locale}`,variant:'primary'},{label:t.explore,...(modal?{onClick:modal.onClose}:{href:`/pages/groups?locale=${locale}`}),variant:'neutral'}]}/>;
   const application=<section className={`${styles.applicationPanel} ${modal?dialogStyles.panel:""}`}><header>{!modal&&<h1>{complete?t.received:t.apply}</h1>}{notice&&<div role="alert"><FanText role="meta" as="p" className={leaderStyles.notice}>{notice}</FanText></div>}</header>{complete?receipt:!auth.authenticated?<div className={styles.status}><FanAction href={`/login?returnTo=${encodeURIComponent(`/pages/groups/apply?locale=${locale}&kind=${initialKind}`)}`}>{t.login}</FanAction></div>:<form id={formId} onChange={()=>setDirty(true)} ref={formRef} key={auth.ownerKey} className={styles.form} onSubmit={submit}>
-    {modal&&initialKind==='fan'?<input type='hidden' name='kind' value='fan'/>:<div className={dialogStyles.kind}><div className={styles.applicationTypes} role='group' aria-label={pageTypeLabel[locale]}><strong>{pageTypeLabel[locale]}</strong>{kinds.map(k=><label key={k} className={styles.chip}><input type='radio' className={styles.fileInput} name='kind' value={k} checked={kind===k} onChange={()=>setKind(k)} disabled={pending}/>{t[k]}</label>)}</div></div>}
-    {modal||kind==='fan'?nameField:<div className={styles.applicationIdentity}><div className={`${styles.field} ${styles.applicationPhoto}`}><span>{c.photo}</span><GroupImageField locale={locale} disabled={pending} onReadyChange={setImageReady}/></div><div className={styles.field}>{nameField}</div></div>}
+    <input type='hidden' name='kind' value={initialKind}/>
+    {modal||initialKind==='fan'?nameField:<div className={styles.applicationIdentity}><div className={`${styles.field} ${styles.applicationPhoto}`}><span>{c.photo}</span><GroupImageField locale={locale} disabled={pending} onReadyChange={setImageReady}/></div><div className={styles.field}>{nameField}</div></div>}
     <label className={styles.field}>{t.description}<textarea className={styles.textarea} name="description" required maxLength={1000} disabled={pending}/></label>
     {experience.node}
-    {kind==='fan'?null:modal?<details className={dialogStyles.optional}><summary>{optionalSettings[locale]}</summary><div className={dialogStyles.optionalBody}><GroupImageField locale={locale} disabled={pending} onReadyChange={setImageReady}/><span className={styles.meta}>{c.photo}</span><label className={styles.field}>{t.question}<input className={styles.input} name="question" maxLength={300} disabled={pending}/></label></div></details>:<label className={styles.field}>{t.question}<input className={styles.input} name="question" maxLength={300} disabled={pending}/></label>}
+    {initialKind==='fan'?null:modal?<details className={dialogStyles.optional}><summary>{optionalSettings[locale]}</summary><div className={dialogStyles.optionalBody}><GroupImageField locale={locale} disabled={pending} onReadyChange={setImageReady}/><span className={styles.meta}>{c.photo}</span><label className={styles.field}>{t.question}<input className={styles.input} name="question" maxLength={300} disabled={pending}/></label></div></details>:<label className={styles.field}>{t.question}<input className={styles.input} name="question" maxLength={300} disabled={pending}/></label>}
     {error&&<SourceStatePanel sourceId='HtWDL' title={locale==='ko'?'모임 개설 신청을 보내지 못했어요':t.error} description={t.error} role='alert' actions={[{label:t.retry,onClick:()=>formRef.current?.requestSubmit(),disabled:pending||!imageReady,variant:'primary'}]}/>}{!modal&&<footer className={styles.applicationFooter}><p>{groupApplyText(locale,'receivedNote')}</p><div className={styles.actions}><FanAction href={`/pages/groups?locale=${locale}`}>{t.cancel}</FanAction><FanAction type="submit" variant="primary" disabled={pending||!imageReady||experience.blocked}>{pending?t.loading:t.apply}</FanAction></div></footer>}
   </form>}</section>;
   if(modal)return <TaskPanel title={complete?t.received:initialKind==="fan"?groupApplyText(locale,'fanPageApply'):t.apply} width={800} mode="fullscreen" className={dialogStyles.dialog} closeLabel={t.cancel} onClose={close} confirmation={discard?sourceDiscardConfirmation({locale,pending:busy,onContinue:()=>setDiscard(false),onDiscard:modal.onClose}):undefined} actions={!complete?<TaskActions><FanAction disabled={busy} onClick={close}>{t.cancel}</FanAction>{auth.authenticated&&<button type="submit" form={formId} className={fanActionClassName('primary')} disabled={busy||!imageReady||experience.blocked}>{busy?t.loading:initialKind==="fan"?groupApplyText(locale,'fanPageApply'):t.apply}</button>}</TaskActions>:undefined}>

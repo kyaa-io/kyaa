@@ -48,10 +48,15 @@ it('keeps the previous cards busy at 0.6 while another filter loads, with no ske
 it('keeps search, sort and every filter in two rows: the roles sit in one menu chip at the end of the filter row',()=>{
  const {container}=render(<GroupDirectory locale='ko'/>);
  const bar=container.querySelector('[aria-label="페이지 둘러보기"]:not(section)')!;
- expect([...bar.querySelectorAll('button')].map(button=>button.textContent)).toEqual(['전체','팬페이지','취미','브랜드','활동 분야']);
- expect(within(bar as HTMLElement).getByRole('group',{name:'모임'})).toBeInTheDocument();
+ expect([...bar.querySelectorAll('button')].map(button=>button.textContent)).toEqual(['전체','팬페이지','브랜드','활동 분야']);
 });
-it('filters by role from the all tab through the role menu, and disables it for hobby and brand',async()=>{
+it('reads an old hobby filter link as the all tab',()=>{
+ history.replaceState(null,'','/pages/groups?type=hobby');render(<GroupDirectory locale='ko'/>);
+ expect(screen.getByRole('button',{name:'전체'})).toHaveAttribute('aria-pressed','true');
+ expect(state.urls.some(url=>url.includes('type=hobby'))).toBe(false);
+ expect(screen.getByRole('button',{name:'활동 분야: 전체'})).toBeEnabled();
+});
+it('filters by role from the all tab through the role menu, and disables it for brand',async()=>{
  render(<GroupDirectory locale='ko'/>);
  fireEvent.click(screen.getByRole('button',{name:'활동 분야: 전체'}));
  fireEvent.click(await screen.findByRole('menuitemradio',{name:'아이돌'}));
@@ -67,7 +72,7 @@ it('uses the common card with a kind tag and two lines',()=>{
  const {container}=render(<GroupDirectory locale='ko'/>);
  const cards=container.querySelectorAll('[data-directory-list] [data-fan-entity]');
  expect(cards).toHaveLength(3);
- expect(cards[0]).toHaveTextContent('Page 1');expect(cards[0]).toHaveTextContent('취미');expect(cards[0]).not.toHaveTextContent('팬 1');
+ expect(cards[0]).toHaveTextContent('Page 1');expect(cards[0]).toHaveTextContent('모임');expect(cards[0]).not.toHaveTextContent('취미');expect(cards[0]).not.toHaveTextContent('팬 1');
  expect(cards[0]).not.toHaveTextContent('모임 ·');expect(cards[0]).not.toHaveTextContent('소개');
 });
 it('offers the fan page application for an empty result, with no favorite request',()=>{
@@ -84,16 +89,16 @@ it('offers two illustrated application banners with their existing destinations'
  const area=container.getElementsByClassName(creationStyles.creation)[0] as HTMLElement;
  const rows=within(area).getAllByRole('link');
  expect(rows.map(row=>row.querySelector('img')?.getAttribute('src'))).toEqual(['/images/groups/create-fan.webp','/images/groups/create-hobby.webp']);
- expect(within(area).getByRole('link',{name:'팬페이지 개설 신청'})).toBe(rows[0]);expect(within(area).getByRole('link',{name:'취미·브랜드 페이지 개설 신청'})).toBe(rows[1]);
+ expect(within(area).getByRole('link',{name:'팬페이지 개설 신청'})).toBe(rows[0]);expect(within(area).getByRole('link',{name:'브랜드 페이지 개설 신청'})).toBe(rows[1]);
  expect(rows[0]).toHaveAttribute('href','/pages/groups/apply?locale=ko&kind=fan');
- expect(rows[1]).toHaveAttribute('href','/pages/groups/apply?locale=ko');
+ expect(rows[1]).toHaveAttribute('href','/pages/groups/apply?locale=ko&kind=brand');
  expect(area.textContent).toContain('팬페이지 개설 신청');
  expect(area.textContent).not.toContain('신청해요');
  expect(within(area).queryByRole('heading')).toBeNull();
  expect(screen.queryByRole('button',{name:/^자세히/})).toBeNull();
  expect(screen.queryByText(/만들고 싶나요/)).toBeNull();
  fireEvent.click(rows[1]);
- expect(state.dialog.at(-1)).toMatchObject({initialKind:'hobby'});
+ expect(state.dialog.at(-1)).toMatchObject({initialKind:'brand'});
 });
 it('keeps the guest side area and its login paths',()=>{
  state.authenticated=false;render(<GroupDirectory locale='ko'/>);
