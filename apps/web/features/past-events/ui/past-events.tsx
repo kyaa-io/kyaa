@@ -84,9 +84,10 @@ function otherCards(locale: AppLocale, data: PastEventsResponse): CardView[] {
   });
 }
 
-/** 1만 이상은 `16` + `K`. */
-function numberParts(value: number) {
-  return value >= 10_000 ? { value: Math.round(value / 100) / 10, unit: "K" } : { value };
+/** 단위는 숫자에 붙인다(`58명`). 1만 이상은 `16K`. */
+function numberParts(value: number, after: string) {
+  const compact = value >= 10_000;
+  return { value: compact ? Math.round(value / 100) / 10 : value, unit: `${compact ? "K" : ""}${after}` || undefined };
 }
 
 /** 가장 큰 수 하나(24/800)와 나머지 수(13)를 그린다. */
@@ -97,8 +98,7 @@ function Metrics({ locale, metrics }: { locale: AppLocale; metrics: readonly Pas
   return <span className={styles.metrics}>
     <span className={styles.primary} data-event-metric={first.kind}>
       {before.trim() ? <FanText role="label">{before.trim()}</FanText> : null}
-      <FanNumber size="lg" locale={locale} {...numberParts(first.value)} />
-      {after.trim() ? <FanText role="label">{after.trim()}</FanText> : null}
+      <FanNumber size="lg" locale={locale} {...numberParts(first.value, after.trim())} />
     </span>
     {rest.length ? <FanText role="meta" as="span">{rest.map(metric => pastEventMetricText(locale, metric.kind, metric.value)).join(" · ")}</FanText> : null}
   </span>;

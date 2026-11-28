@@ -117,6 +117,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | 완료 체크 | `--color-success` | #17613f |
 | 기능색(사용자 승인) | `--color-reaction-comment`(댓글·▼), `--color-rank-up/-down`, `--color-heart`, `--color-translation-link`, `--color-brand-link`, `--color-artist-reaction(-ink)`(게시판 행 크리에이터 반응 별 한 곳 전용, 사용자 승인 11/13) | 강조색이 아니다. 지정된 자리만 |
 | 화면 전용 | `--color-shortform-*`, `--color-home-caption`, `--color-home-hero-shade`, `--color-first-steps-shade`(첫 걸음 배너 390 글자 받침, accent-ink 30% + hero-shade), `--color-campaign-art` | 그 화면만 |
+| 지난 이벤트 그림 카드 (`features/past-events/domain.ts` `tone`, 대표 11/28 195108) | 행사마다 옅은 배경 1색 + 같은 계열 글 판 1색 | 그 일러스트 카드 안에서만(그림의 색 면). 버튼·글자·다른 화면에는 쓰지 않고, 글자는 `--color-ink` |
 | 비활성 | `--fan-disabled-opacity` .4 | 면·글자색은 그대로 두고 불투명도만 |
 | 등급 배지 그림(`FanTierBadge`, `public/images/passport/tiers/medal-v2/*.svg`, 대표 11/23) | 배지 그림 안에서만. 왼쪽 위 27% 밝은 광택 띠, 35% 주조색. 브론즈 원 #FF963B, 실버 팔각 #B6DAFA, 골드 톱니 원 #FFCD00, 플래티넘 방패 #64E4C9, 다이아 마름모 #91CEFF. 64단위 기준 외곽선 2, 별 선 1.65. 정적 표시. 같은 등급 안 단계는 별 아래 점 1~4개 |
 
@@ -220,6 +221,9 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | `EventDayEyebrow` | 이벤트 배너 머리말 | 오늘 하루 이벤트·자정까지 남은 시간 | 12px 태그와 메타데이터 |
 | 홈 나영석 PD 숏츠 | 공식 숏츠 썸네일 | 모바일·데스크톱 모두 사진을 배너 전체에 채우고 공지 제목과 해당 언어의 ‘영상 보고 댓글 남기기’ 버튼을 겹친다. 버튼은 공지 게시판의 나영석 PD 영상 글로 연결한다. |
 | 홈 배너 이미지 배지 | 집계 중인 홈 캠페인 | 이미지 상단 모서리에 현지화된 상태 표시(모바일 왼쪽, 태블릿 이상 오른쪽) | 흰 알약·강조 잉크의 글자와 상태 점. 슬라이드 번호와 같은 글자 크기·안쪽 여백·모서리 간격. 11/19 추가 요청에 따라 이미지에 겹쳐 표시 |
+
+| 지난 이벤트 카드 (`PastEventsGrid`·`HomePastEvents`, `features/past-events`, 대표 11/28 195108) | 지난 행사 목록. 굿즈 탭과 전체 이벤트는 390 2열·768+ 3열 격자, 홈은 가로 줄(390 200·768+ 240). 굿즈 메뉴 스위치 뒤에만 | 행사 일러스트(kyaa 캐릭터 3D 누끼)가 글 판 위로 40 걸치고, 글 판은 이름 16/700 → 날짜 13 → 대표 수(`FanNumber lg` 24/800 + 라벨 13/700) → 나머지 수·경품 13, 오른쪽 아래 흰 원 40 화살표. 카드 전체가 링크. **그림 배경색·글 판 색은 그 카드 안에서만** 쓰는 행사별 옅은 색(`domain.ts` `tone`), 글자는 모두 `--color-ink`. 등장 200ms·90ms 시차, 움직임 줄이기에서는 즉시. 참여 수는 서버가 센 값, 0이면 뺀다. 공개 게시물 수치는 구역 아래에 확인일을 적는다 | 일반 UI 상자 목록, 어림하거나 부풀린 수 |
+| 브랜드 숏츠·광고 자리 (`BrandShorts`·`PartnerSlot`, `features/past-events`) | 크리에이터 콜라보·브랜드 라이브·인스타 홍보물과 비워 둔 광고 자리(굿즈 탭) | 4:5 그림(반경 12) 가로 줄 390 168·768+ 216, 게시물이 #광고를 밝히면 '광고' 태그. 줄 끝에 광고 자리 카드 하나, 아래에 연분홍 가로 광고 자리 하나(버튼은 secondary) | 공개 게시물이 아닌 소재, primary 버튼 |
 
 ### 7-1. 어느 것을 쓸까
 1. 답을 받아야 넘어가면 `FanDialog`, 390에서 긴 선택이면 `FanSheet`.

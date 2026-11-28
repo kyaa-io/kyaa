@@ -6,6 +6,7 @@ import { brandVideoTitle, pastEventDetail, pastEventMetricText, pastEventTitle, 
 import { APP_LOCALES } from "@/i18n/locales";
 import { readPastDrawArchive } from "@/server/raffle/past-draw-archive";
 import { readPastEvents } from "./read-past-events";
+import sqlOutput from "./fixtures/read_public_past_event_stats.sql-output.json";
 
 const source = vi.hoisted(() => ({ stats: null as unknown, error: null as unknown, published: [] as string[] }));
 vi.mock("server-only", () => ({}));
@@ -55,6 +56,14 @@ it("does not repeat draws the event cards already cover", async () => {
   const result = await readPastEvents("ko", new Date());
   expect(result.others.map(item => item.key)).toEqual(["campaign-other"]);
   expect(result.others[0]).not.toHaveProperty("sourceKind");
+});
+
+it("accepts the answer the database function really returns", async () => {
+  // 임시 PostgreSQL(DEV 형태 비슈퍼 소유자 + FORCE RLS)에서 받은 실제 출력.
+  source.stats = sqlOutput;
+  const result = await readPastEvents("ko", new Date());
+  expect(pastEventsResponseSchema.parse(result)).toEqual(result);
+  expect(result.events.find(event => event.key === "elina-banksy")?.count).toEqual({ kind: "entrants", value: 3 });
 });
 
 it("fails instead of showing guessed numbers when the counts cannot be read", async () => {
