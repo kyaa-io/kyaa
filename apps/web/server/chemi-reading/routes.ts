@@ -2,8 +2,9 @@ import { overviewSummary } from "@/server/chemi-engine/moabogi/summary";
 import { parseAppLocale } from "@/i18n/locales";
 import { tarotCardContent } from "@/server/chemi-tarot/cards";
 import { dailyOverview } from "@/server/chemi-engine/moabogi";
-import { chemiPreview } from "@/features/chemi/domain/availability";
-import { chemiTopupEnabled } from "@/features/chemi/domain/availability";
+import { christmasAvailable } from "@/features/chemi/domain/christmas-season";
+import { computeChristmasReading } from "@/server/chemi-engine/christmas";
+import { chemiPreview, chemiTopupEnabled } from "@/features/chemi/domain/availability";
 import { dayCardKind } from "@/app/chemi/fortune/deep/copy";
 import { isFortuneResult } from "@/app/chemi/fortune/reading";
 import { shareSummary } from "./share-summary";
@@ -220,7 +221,7 @@ const statuses: Record<string, number> = {
   CHEMI_UNAVAILABLE: 503,
 };
 type Operation =
-  "overview" | "fortuneDeep" | "tarotSpread" | "pointDate" | "datePrice" | "visit" | "createReading" | "list" | "detail" | "share" | "card" | "done";
+  "overview" | "christmas" | "fortuneDeep" | "tarotSpread" | "pointDate" | "datePrice" | "visit" | "createReading" | "list" | "detail" | "share" | "card" | "done";
 export async function rewardRoute(
   op: Operation,
   request: Request,
@@ -228,6 +229,7 @@ export async function rewardRoute(
 ) {
   const closed = chemiClosedResponse();
   if (closed) return closed;
+  if (op === "christmas" && !christmasAvailable(chemiPreview())) return new Response(null, { status: 404 });
   const headers = { "cache-control": "private, no-store" };
   try {
     const auth = request.headers.get("authorization");
@@ -286,6 +288,16 @@ export async function rewardRoute(
         const basis = items.length ? home.overviewPositive.replace("{items}", new Intl.ListFormat(locale).format(items)) : home.overviewQuiet;
         const summary = await overviewSummary(input.character, locale, basis);
         return { state: "result", day: context.day, overview, summary, cardName: [card.name, keyword].join(" · ") };
+      }
+      if (op === "christmas") {
+        const profile = z.object({ birth: birth.nullable() }).parse(await deps.rpc("chemi_read_profile", { p_user }));
+        if (!profile.birth) return { birthRequired: true };
+        const chart = { ...calculateSaju(birthInput(profile.birth)), gender: profile.birth.gender ?? undefined };
+        const result = computeChristmasReading(chart, natalChart(profile.birth), new Date());
+        if (result.locked) return result;
+        const { character } = z.object({ character: z.enum(["changha", "elina", "yuna"]) }).parse(body);
+        await deps.rpc("chemi_christmas_affinity", { p_user, p_character: character });
+        return result;
       }
       if (op === "pointDate") {
         const input = z.object({ character, day: z.iso.date(), confirm: z.boolean() }).parse(body);

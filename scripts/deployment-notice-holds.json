@@ -183,7 +183,11 @@
     "release-notes/2026-11-28-chemi-game-limits.json",
     "release-notes/2026-11-28-mobile-common.json",
     "release-notes/2026-11-28-chemi-fortune-picker.json",
-    "release-notes/2026-11-28-chemi-carousel-hover-video.json"
+    "release-notes/2026-11-28-chemi-carousel-hover-video.json",
+    "release-notes/2026-11-28-chemi-rank-card-gap.json",
+    "release-notes/2026-11-28-chemi-persona-rules.json",
+    "release-notes/2026-11-28-persistent-fan-layout.json",
+    "release-notes/2026-11-28-chemi-christmas.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
@@ -236,6 +240,7 @@
     "release-notes/2026-11-27-operator-my-link.json"
   ],
   "ad-reward": [
-    "release-notes/2026-11-28-ad-reward-label.json"
+    "release-notes/2026-11-28-ad-reward-label.json",
+    "release-notes/2026-11-28-ad-reward-short.json"
   ]
 }
