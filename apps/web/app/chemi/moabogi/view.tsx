@@ -1,3 +1,6 @@
+import { reasonView } from "../star/copy";
+import { parseAppLocale } from "@/i18n/locales";
+import { luckValue } from "../fortune/deep/copy";
 import { SaveResultImage } from "@/features/chemi/ui/result/save-result-image";
 import { ReadingCopyProvider } from "@/features/chemi/i18n/reading-ui";
 import { FanAction } from "@/components/fan-ui/fan-action";
@@ -12,7 +15,7 @@ import { FortuneHero } from "../fortune/hero";
 import styles from "../fortune/result.module.css";
 
 export type OverviewState = { state: "birth" | "error" | "locked" | "draw" | "auth" | "loading" } |
-  { state: "result"; day: string; overview: ReturnType<typeof dailyOverview>; cardName: string };
+  { state: "result"; day: string; overview: ReturnType<typeof dailyOverview>; summary: string; cardName: string };
 export function OverviewView({data, copy, locale, character, retry, login}: {
   data: OverviewState; copy: typeof catalog; locale: string; character: string; retry: () => void; login: () => void;
 }) {
@@ -30,10 +33,12 @@ export function OverviewView({data, copy, locale, character, retry, login}: {
     return <FanState kind="error" title={ui.loadFailure} actions={<FanAction onClick={retry}>{ui.retry}</FanAction>} />;
   }
   const {overview: r} = data;
+  const reason = r.star.reasons[0];
+  const starBasis = reason && reasonView(reason, () => null, data.day, undefined, parseAppLocale(locale));
   const details = [
     ["fortune", copy.home.fortune, r.fortune.score],
     ["saju", copy.home.saju, [r.fortune.evidence.dayPillar, r.fortune.evidence.tenGod].join(" · ")],
-    ["star", copy.home.zodiac, ui.overallStars.replace("{count}", String(r.star.stars.overall))],
+    ["star", copy.home.zodiac, [ui.overallStars.replace("{count}", String(r.star.stars.overall)), starBasis?.title, starBasis?.aspect].filter(Boolean).join(" · ")],
     ["tarot", copy.home.tarot, [data.cardName, r.tarot.reversed ? ui.reversed : ui.upright].join(" · ")],
   ] as const;
   const grade = [ui.gradeRest, ui.gradeCare, ui.gradeEven, ui.gradeGood, ui.gradePeak][(r.grade.min - 50) / 10];
@@ -41,15 +46,15 @@ export function OverviewView({data, copy, locale, character, retry, login}: {
   return <div className={styles.layout}><div className={styles.main}><header className={styles.head}>
     <FanText role="meta">{data.day}</FanText><div className={styles.headScore}><FanNumber value={r.score} locale={locale} size="xl" />
     <FanHeading>{grade}</FanHeading></div>
-    <FanText role="body">{agreement}</FanText><FortuneHero character={character} /></header>
+    <FanText role="body">{agreement}</FanText><FanText role="body">{data.summary}</FanText><FortuneHero character={character} /></header>
     <section className={`${styles.section} ${styles.scorePanel}`}>{details.map(([path,label,value]) => <div className={styles.nextRow} key={path}>
       <FanAction variant="text" href={`/chemi/${path}?${query}`}>{label} · {value}</FanAction></div>)}
     <ReadingCopyProvider value={copy}>
       <SaveResultImage title={`${r.score} · ${grade}`}
-        detail={[agreement, ...details.map(([, label, value]) => `${label} · ${value}`)].join("\n")} />
+        detail={[agreement, data.summary, ...details.map(([, label, value]) => `${label} · ${value}`)].join("\n")} />
     </ReadingCopyProvider>
     </section></div>
     <aside className={styles.side}><section className={`${styles.section} ${styles.fieldsSec}`}><FanHeading>{ui.todayFlow}</FanHeading>
     {(["love","money","work","people"] as const).map(key => <div key={key} className={styles.barRow}><FanText role="body">{ui[`star_${key}`]}</FanText><FanNumber locale={locale} value={r.fields[key]} /><span className={styles.bar}><i style={{width:`${r.fields[key]}%`}} /></span></div>)}
-    <FanText role="meta">{ui.luckyColor.replace("{color}",r.fortune.luck.color)} {r.fortune.luck.luckyHour && ` · ${String(r.fortune.luck.luckyHour.start).padStart(2,"0")}:00–${String(r.fortune.luck.luckyHour.end).padStart(2,"0")}:00`}</FanText></section></aside></div>;
+    <FanText role="meta">{ui.luckyColor.replace("{color}",luckValue(r.fortune.luck.color, parseAppLocale(locale)))} {r.fortune.luck.luckyHour && ` · ${String(r.fortune.luck.luckyHour.start).padStart(2,"0")}:00–${String(r.fortune.luck.luckyHour.end).padStart(2,"0")}:00`}</FanText></section></aside></div>;
 }

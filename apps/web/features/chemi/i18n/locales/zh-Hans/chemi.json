@@ -16,6 +16,8 @@
     "gameMinutes": "{count}分钟后重新开放免费局"
   },
   "home": {
+    "overviewPositive": "{items}显示出不错的势头。",
+    "overviewQuiet": "今天先从熟悉的事慢慢做起吧。",
     "overview": "今日运势总览",
     "mileageGuideTitle": "如何使用里程",
     "datePricing": "花{mileage10}即可查看其他日期的运势。优先使用活动赚取的里程，已解锁的运势可再次查看。游戏次数在韩国时间零点重置。",

@@ -16,6 +16,8 @@
     "gameMinutes": "Main gratis dibuka lagi dalam {count} menit"
   },
   "home": {
+    "overviewPositive": "Ada tanda baik dalam {items}.",
+    "overviewQuiet": "Hari ini mulailah perlahan dengan hal yang sudah biasa.",
     "overview": "Rangkuman ramalan hari ini",
     "mileageGuideTitle": "Cara menggunakan mil",
     "datePricing": "Buka ramalan tanggal lain dengan {mileage10}. Mil dari aktivitas digunakan terlebih dahulu. Ramalan yang sudah dibuka bisa dilihat kembali. Batas permainan diatur ulang pada tengah malam waktu Korea.",

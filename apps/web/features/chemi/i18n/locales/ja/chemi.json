@@ -16,6 +16,8 @@
     "gameMinutes": "{count}分後に無料プレイが再開します"
   },
   "home": {
+    "overviewPositive": "{items}に良い流れが見えます。",
+    "overviewQuiet": "今日は慣れたことからゆっくり始めましょう。",
     "overview": "今日の運勢まとめ",
     "mileageGuideTitle": "マイルの使い方",
     "datePricing": "別の日の運勢は{mileage10}で開けます。活動で獲得したマイルから使われ、一度開いた占いは再度見られます。ゲーム回数は韓国時間の午前0時にリセットされます。",

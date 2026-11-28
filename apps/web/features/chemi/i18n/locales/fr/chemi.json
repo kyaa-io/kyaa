@@ -16,6 +16,8 @@
     "gameMinutes": "Les parties gratuites reviennent dans {count} min"
   },
   "home": {
+    "overviewPositive": "Les signes sont favorables pour {items}.",
+    "overviewQuiet": "Commencez tranquillement par une activité familière.",
     "overview": "Votre horoscope du jour en bref",
     "mileageGuideTitle": "Utiliser ses miles",
     "datePricing": "Consulte ton horoscope pour une autre date pour {mileage10}. Les miles gagnés en participant sont utilisés en premier. Tu peux relire un horoscope débloqué. Le compteur de parties est remis à zéro à minuit en Corée.",

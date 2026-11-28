@@ -16,6 +16,8 @@
     "gameMinutes": "{count}분 뒤 무료 판이 다시 열려요"
   },
   "home": {
+    "overviewPositive": "{items}에서 좋은 흐름이 보여요.",
+    "overviewQuiet": "오늘은 익숙한 일부터 천천히 해봐요.",
     "overview": "오늘 운세 몰아보기",
     "mileageGuideTitle": "마일리지 쓰는 법",
     "datePricing": "오늘의 운세에서 다른 날짜를 고르면 {mileage10}로 열 수 있어요. 활동으로 받은 마일리지부터 쓰고 이미 연 운세는 다시 볼 수 있어요. 게임 횟수는 한국 시간 자정에 새로 생겨요.",

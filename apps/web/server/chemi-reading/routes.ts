@@ -1,3 +1,5 @@
+import { overviewSummary } from "@/server/chemi-engine/moabogi/summary";
+import { parseAppLocale } from "@/i18n/locales";
 import { tarotCardContent } from "@/server/chemi-tarot/cards";
 import { dailyOverview } from "@/server/chemi-engine/moabogi";
 import { chemiPreview } from "@/features/chemi/domain/availability";
@@ -278,7 +280,12 @@ export async function rewardRoute(
         const overview = dailyOverview(fortune, scoreDay(natalChart(b), context.day), context.saved.result.cards[0]!);
         const card = tarotCardContent(overview.tarot.card, params.get("locale") ?? "ko")!;
         const keyword = (overview.tarot.reversed ? card.down : card.up).split(" · ")[0];
-        return { state: "result", day: context.day, overview, cardName: [card.name, keyword].join(" · ") };
+        const locale = parseAppLocale(params.get("locale"));
+        const { home } = (await import(`@/features/chemi/i18n/locales/${locale}/chemi.json`)).default;
+        const items = [home.fortune, home.zodiac, home.tarot].filter((_, i) => overview.signals[i]);
+        const basis = items.length ? home.overviewPositive.replace("{items}", new Intl.ListFormat(locale).format(items)) : home.overviewQuiet;
+        const summary = await overviewSummary(input.character, locale, basis);
+        return { state: "result", day: context.day, overview, summary, cardName: [card.name, keyword].join(" · ") };
       }
       if (op === "pointDate") {
         const input = z.object({ character, day: z.iso.date(), confirm: z.boolean() }).parse(body);

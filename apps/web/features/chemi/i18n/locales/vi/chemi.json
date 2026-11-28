@@ -16,6 +16,8 @@
     "gameMinutes": "Lượt chơi miễn phí mở lại sau {count} phút"
   },
   "home": {
+    "overviewPositive": "Có tín hiệu tốt từ {items}.",
+    "overviewQuiet": "Hôm nay hãy bắt đầu từ việc quen thuộc và cứ thong thả nhé.",
     "overview": "Tổng hợp vận may hôm nay",
     "mileageGuideTitle": "Cách dùng dặm",
     "datePricing": "Mở vận may của ngày khác với {mileage10}. Dặm kiếm được từ hoạt động sẽ được dùng trước. Bạn có thể xem lại nội dung đã mở. Lượt chơi được đặt lại lúc nửa đêm theo giờ Hàn Quốc.",

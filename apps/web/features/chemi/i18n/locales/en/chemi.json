@@ -16,6 +16,8 @@
     "gameMinutes": "Free plays reopen in {count} min"
   },
   "home": {
+    "overviewPositive": "Things look promising in {items}.",
+    "overviewQuiet": "Start slowly with something familiar today.",
     "overview": "Daily fortune roundup",
     "mileageGuideTitle": "How to use miles",
     "datePricing": "Open a fortune for another date for {mileage10}. Miles earned through activities are used first. You can revisit unlocked readings. Game limits reset at midnight in Korea.",
