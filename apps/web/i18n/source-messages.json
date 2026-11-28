@@ -3137,18 +3137,6 @@
     "source": "components/login-page",
     "id": "components/login-page:inline.m019bdaaf5210"
   },
-  "mc426e8d8a8f2": {
-    "en": "We couldn't complete sign-in. Check your Google or Apple account, then try again.",
-    "ko": "로그인을 완료하지 못했어요. Google 또는 Apple 계정을 확인한 뒤 다시 시도해 주세요.",
-    "source": "components/login-page",
-    "id": "components/login-page:inline.mb5697904186e"
-  },
-  "m2c842480d657": {
-    "en": "We couldn't complete sign-in. Check your Google account, then try again.",
-    "ko": "로그인을 완료하지 못했어요. Google 계정을 확인한 뒤 다시 시도해 주세요.",
-    "source": "components/login-page",
-    "id": "components/login-page:inline.ma9eb2874609c"
-  },
   "m78f7fe6d9b7c": {
     "en": "opens in a new window",
     "ko": "새 창",
@@ -17494,5 +17482,17 @@
     "ko": "X 계정에는 이메일이 없어요. 이메일로 받은 코드를 넣으면 이 X 계정으로 가입을 마칠 수 있어요.",
     "source": "components/login-page",
     "id": "components/login-page:inline.mxEmailRequired"
+  },
+  "mxEmailStepTitle": {
+    "en": "Confirm your email.",
+    "ko": "이메일을 확인해 주세요.",
+    "source": "components/login-page",
+    "id": "components/login-page:inline.mxEmailStepTitle"
+  },
+  "mkyaaEmailCodeMail": {
+    "en": "We email a 6-digit code from privy.io. If you don't see it, check your spam folder.",
+    "ko": "6자리 코드를 privy.io 메일로 보내 드려요. 안 보이면 스팸함을 확인해 주세요.",
+    "source": "components/privy-provider",
+    "id": "components/privy-provider:inline.mkyaaEmailCodeMail"
   }
 }

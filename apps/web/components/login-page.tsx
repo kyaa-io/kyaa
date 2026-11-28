@@ -66,6 +66,8 @@ type LoginPageProps = {
 
 const LOGIN_READINESS_TIMEOUT = "LOGIN_READINESS_TIMEOUT";
 const SDK_OPERATION_TIMEOUT_MS = 30_000;
+// Sign-ins that leave this page for the provider and come back with privy_oauth_* parameters.
+const REDIRECT_PROVIDERS: ReadonlyArray<string> = ["google", "apple", "twitter"];
 // A stalled sign-in SDK shows the retry state instead of a button that stays on "Preparing sign-in".
 const LOGIN_READY_TIMEOUT_MS = 8_000;
 const subscribeToBrowserPolicy = () => () => {};
@@ -247,9 +249,8 @@ export function LoginPage({
     return handed.href;
   }, [authIntent, entity, intent, locale, returnTo]);
   const oauthReturnPending = privy !== null && ["privy_oauth_code", "privy_oauth_state", "privy_oauth_provider"].some((key) => searchParams.has(key));
-  const privyLoginErrorMessage = appleLoginEnabled
-    ? locale === "ko" ? "로그인을 완료하지 못했어요. Google 또는 Apple 계정을 확인한 뒤 다시 시도해 주세요." : translate(locale, localizedMessages.mc426e8d8a8f2, "We couldn't complete sign-in. Check your Google or Apple account, then try again.")
-    : locale === "ko" ? "로그인을 완료하지 못했어요. Google 계정을 확인한 뒤 다시 시도해 주세요." : translate(locale, localizedMessages.m2c842480d657, "We couldn't complete sign-in. Check your Google account, then try again.");
+  // One message for every Privy way in: naming Google or Apple was wrong after an email or X sign-in.
+  const privyLoginErrorMessage = blockedSignInMessage(locale, "callback_failed")!;
 
   const startOAuthLogin = useCallback((provider: "google" | "apple" | "kakao" | "twitter") => {
     if (provider === "google") {
@@ -313,9 +314,37 @@ export function LoginPage({
       const measurement = loginMeasurementRef.current ?? signupFunnelTracker.pendingLogin();
       if (measurement?.trigger === "provider" && !measurement.failed && !measurement.succeeded) signupFunnelTracker.result(measurement, "failed", "oauth", reason);
       setOauthStarting(false);
-      setError(privyLoginErrorMessage);
+      // The fan closed the window or said no: the sign-in buttons are enough, nothing failed.
+      setError(reason === "cancelled" ? null : privyLoginErrorMessage);
     },
   }), [privy, privyLoginErrorMessage, synchronizeSession]);
+
+  // A redirect sign-in that comes back without its result (back button, a closed provider page) ends here, so it is not
+  // left without an end record.
+  const endAbandonedRedirect = useCallback(() => {
+    const pending = signupFunnelTracker.pendingLogin();
+    if (pending?.trigger === "provider" && !pending.failed && REDIRECT_PROVIDERS.includes(pending.provider)) {
+      signupFunnelTracker.result(pending, "failed", "oauth", "cancelled");
+    }
+  }, []);
+  const openedWithOAuthReturnRef = useRef(oauthReturnPending);
+  const redirectReturnCheckedRef = useRef(false);
+  useEffect(() => {
+    if (!privy || !ready || redirectReturnCheckedRef.current) return;
+    redirectReturnCheckedRef.current = true;
+    if (!authenticated && !openedWithOAuthReturnRef.current && oauthGuard.getSnapshot() === "idle") endAbandonedRedirect();
+  }, [authenticated, endAbandonedRedirect, oauthGuard, privy, ready]);
+  useEffect(() => {
+    if (!privy) return;
+    // The browser's back button can restore this page as it was when it left: busy buttons and all.
+    const restored = (event: PageTransitionEvent) => {
+      if (!event.persisted || oauthGuard.getSnapshot() !== "idle") return;
+      setOauthStarting(false);
+      endAbandonedRedirect();
+    };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, [endAbandonedRedirect, oauthGuard, privy]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -390,7 +419,9 @@ export function LoginPage({
 
   const retrySessionSynchronization = useCallback(() => {
     setError(null);
-    loginMeasurementRef.current = signupFunnelTracker.beginLogin(loginMeasurementRef.current?.provider ?? "unknown", "retry", toContentLocale(locale));
+    // After a redirect only the stored attempt still knows which way in this was (an X sign-in adding its email retries here).
+    const retriedProvider = loginMeasurementRef.current?.provider ?? signupFunnelTracker.pendingLogin()?.provider ?? "unknown";
+    loginMeasurementRef.current = signupFunnelTracker.beginLogin(retriedProvider, "retry", toContentLocale(locale));
     if (byUsSession.ownerId === null) {
       attemptedTransitionRef.current = null;
       navigatedTransitionRef.current = null;
@@ -567,8 +598,10 @@ export function LoginPage({
         tabIndex={sessionStateError ? -1 : undefined}
       >
         <FanState
-          kind={sessionStateError ? "error" : "loading"}
-          title={sessionCopy.title}
+          kind={xAccountNeedsEmail ? "info" : sessionStateError ? "error" : "loading"}
+          title={xAccountNeedsEmail
+            ? locale === "ko" ? "이메일을 확인해 주세요." : translate(locale, localizedMessages.mxEmailStepTitle, "Confirm your email.")
+            : sessionCopy.title}
           description={xAccountNeedsEmail
             ? locale === "ko" ? "X 계정에는 이메일이 없어요. 이메일로 받은 코드를 넣으면 이 X 계정으로 가입을 마칠 수 있어요." : translate(locale, localizedMessages.mxEmailRequired, "Your X account has no email. Enter the code we email you to finish joining with this X account.")
             : sessionStateError === APPLE_REAUTHENTICATION_REQUIRED && reauthenticationProviders.length === 0

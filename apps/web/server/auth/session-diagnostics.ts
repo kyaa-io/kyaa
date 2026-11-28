@@ -120,13 +120,13 @@ export function createSessionTimingDiagnostics(options: {
   };
 
   const wrapResolver = (resolver: PrivySessionResolver): PrivySessionResolver => ({
-    async resolve(accessToken, chainId) {
+    async resolve(accessToken, chainId, options) {
       if (!sealed) {
         stage = "privy_resolver";
         stageStartedAt = now();
       }
       try {
-        const result = await resolver.resolve(accessToken, chainId);
+        const result = await (options ? resolver.resolve(accessToken, chainId, options) : resolver.resolve(accessToken, chainId));
         if (!sealed) privyMs = boundedMs(now() - stageStartedAt);
         return result;
       } catch (error) {
