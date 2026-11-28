@@ -160,6 +160,17 @@ it("after the claim the next cell is marked and tomorrow's catalog amount is sho
   const days = screen.getAllByRole("listitem");
   expect(days[6]).toHaveAttribute("data-state", "tomorrow");
   expect(document.querySelector("[data-attendance-tomorrow='7']")).toHaveTextContent("+12");
+  // 내일 줄이 보너스 금액을 말하므로 표의 보너스 줄은 겹쳐 쓰지 않는다.
+  expect(screen.queryByText("7일째 보너스")).toBeNull();
+  expect(screen.getByText("매일 출석").parentElement).toHaveTextContent("+2");
+});
+it("on an ordinary tomorrow the daily row gives way to the tomorrow row and the bonus row stays", async () => {
+  h.today = today({ attendedToday: true, streak: 1, nextBonusIn: 6 });
+  ui(true);
+  await screen.findByRole("status");
+  expect(document.querySelector("[data-attendance-tomorrow='2']")).toHaveTextContent("+2");
+  expect(screen.queryByText("매일 출석")).toBeNull();
+  expect(screen.getByText("7일째 보너스").parentElement).toHaveTextContent("+12");
 });
 it("remembers the attendance on this device once the server says it is done", async () => {
   h.today = today({ attendedToday: true, streak: 3, nextBonusIn: 4 });

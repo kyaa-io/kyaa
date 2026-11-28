@@ -50,6 +50,8 @@ export function CreatorAttendanceDialog({ open, onClose, reviewHref, pageName }:
   const streak = attendance?.streak ?? 0;
   const week = attendanceWeek({ streak, checkedIn, nextBonusIn: attendance?.nextBonusIn ?? null, numbers });
   const bonusToday = week.bonusToday;
+  // 내일 줄이 보이면 같은 금액을 말하는 표의 줄(평일=매일 출석, 보너스 날=보너스)은 겹쳐 쓰지 않는다. undefined 는 내일 줄이 없는 상태다.
+  const tomorrowBonus = week.tomorrow?.points === undefined ? undefined : week.tomorrow.bonus;
   const noPassport = hasPassport === false || failure === "passport";
   const returnTo = `/${slug}?locale=${locale}`;
   const close = locale === "ko" ? "닫기" : translate(locale, closeMessages.m05a1db569ca0, "Close");
@@ -94,8 +96,8 @@ export function CreatorAttendanceDialog({ open, onClose, reviewHref, pageName }:
           <AttendanceWeekCard locale={locale} heading={heading} stamped={pressed || checkedIn} filled={week.filled} cells={week.cells} tomorrow={week.tomorrow}>
             {points !== undefined && (
               <dl className={styles.checkinRewards}>
-                <div><dt>{dukjilText(locale, "checkinRewardDaily")}</dt><dd><EarnBadge variant="inline" locale={locale} points={points} slot /></dd></div>
-                {numbers.every !== undefined && Boolean(bonus) && <div><dt>{dukjilText(locale, "checkinRewardBonus", [numbers.every])}</dt><dd><EarnBadge variant="inline" locale={locale} points={checkinDayPoints(numbers, numbers.every)} slot /></dd></div>}
+                {tomorrowBonus !== false && <div><dt>{dukjilText(locale, "checkinRewardDaily")}</dt><dd><EarnBadge variant="inline" locale={locale} points={points} slot /></dd></div>}
+                {numbers.every !== undefined && Boolean(bonus) && tomorrowBonus !== true && <div><dt>{dukjilText(locale, "checkinRewardBonus", [numbers.every])}</dt><dd><EarnBadge variant="inline" locale={locale} points={checkinDayPoints(numbers, numbers.every)} slot /></dd></div>}
               </dl>
             )}
           </AttendanceWeekCard>
