@@ -45,6 +45,7 @@ import { signupFunnelTracker, type LoginMeasurementAttempt } from "../features/a
 import { customSocialContinue } from "@/i18n/catalogs/components__custom-social-auth";
 import { isIosInstagram, isXBrowser, landingHandoff, planGoogleLogin, requiresGoogleBrowserHandoff } from "./login-browser-policy";
 import { withStoredEventSourceReturn } from "../features/analytics/client/use-event-source-tag";
+import { withCarriedTouch } from "../features/analytics/client/carry-touch";
 import styles from "./login-page.module.css";
 import { emailLoginCopy } from "@/i18n/catalogs/components__email-login";
 import { EmailLoginForm } from "./email-login-form";
@@ -244,7 +245,7 @@ export function LoginPage({
       const value = tagged.searchParams.get(key);
       if (value) handed.searchParams.set(key, value);
     }
-    return handed.href;
+    return withCarriedTouch(handed.href);
   }, [authIntent, entity, intent, locale, returnTo]);
   const oauthReturnPending = privy !== null && ["privy_oauth_code", "privy_oauth_state", "privy_oauth_provider"].some((key) => searchParams.has(key));
   const privyLoginErrorMessage = appleLoginEnabled

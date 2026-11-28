@@ -5,7 +5,7 @@ import { createPrivyNodeSessionResolver } from "../../../../server/auth/privy-no
 import { syncAuthenticatedSession } from "../../../../server/auth/session-sync";
 import { createSupabaseSessionSyncRepository } from "../../../../server/auth/supabase-session-sync-repository";
 import { loadServerEnv } from "../../../../server/config/env";
-import { FIRST_TOUCH_COOKIE, LAST_TOUCH_COOKIE, cookieValue, decodeTouch } from "../../../../features/analytics/domain/first-touch";
+import { signupTouches } from "../../../../features/analytics/domain/signup-first-touch";
 import { AppleReauthenticationRequiredError } from "../../../../server/auth/apple-notifications/apple-lifecycle";
 import {
   createSessionTimingDiagnostics,
@@ -41,11 +41,8 @@ export async function POST(request: Request): Promise<Response> {
       })),
       repository: diagnostics.wrapRepository(createSupabaseSessionSyncRepository({
         url: env.SUPABASE_URL, serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
-        // First-visit cookies from the proxy; the database keeps them only for an account created in the last hour.
-        touches: {
-          first: decodeTouch(cookieValue(request.headers.get("cookie"), FIRST_TOUCH_COOKIE)),
-          last: decodeTouch(cookieValue(request.headers.get("cookie"), LAST_TOUCH_COOKIE)),
-        },
+        // First-visit cookies from the proxy, or what this request shows; the database keeps them only for a new account.
+        touches: signupTouches(request.headers, new Date()),
       })),
     }), SESSION_REQUEST_TIMEOUT_MS);
     const { appUserId, ...profile } = synchronized;

@@ -10,7 +10,7 @@ const ga4 = vi.hoisted(() => vi.fn());
 vi.mock("@/features/analytics/client/product-event-client", () => ({ recordProductEventV1: recorded }));
 vi.mock("@/features/analytics/client/ga4-client", () => ({ sendGa4Event: ga4 }));
 
-import { LandingBrowserDialog } from "./landing-browser-dialog";
+import { LandingBrowserDialog, markCarriedTouch } from "./landing-browser-dialog";
 
 const iosX = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83 Twitter for iPhone";
 const androidX = "Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0.6723.102 Mobile Safari/537.36 TwitterAndroid";
@@ -50,6 +50,28 @@ describe("in-app browser strip", () => {
     expect(steps()).toEqual(["x:overlay", "x:attempt"]);
     // The raffle has its own copy-link row, so the strip does not repeat it.
     expect(screen.queryByRole("button", { name: "Copy address" })).toBeNull();
+  });
+
+  it("puts the first visit on the address and hand-off in an app's browser, so the app menu keeps it too", () => {
+    document.cookie = "kyaa_carry=abc.1790000000; path=/";
+    try {
+      open("/s/raffle?ref=AB12", iosX);
+      expect(new URL(window.location.href).searchParams.get("kyaa_t")).toBeNull(); // location is stubbed
+      expect(markCarriedTouch("https://kyaa.io/chemi/tarot?locale=ko", true)).toBe("https://kyaa.io/chemi/tarot?locale=ko&kyaa_t=abc.1790000000");
+      fireEvent.click(screen.getByRole("button", { name: "Open in Safari" }));
+      expect(String(assign.mock.calls[0]![0])).toContain("kyaa_t=abc.1790000000");
+    } finally { document.cookie = "kyaa_carry=; max-age=0; path=/"; }
+  });
+
+  it("takes the carried value off the address in the browser it arrives in, and never marks private or sign-in return pages", () => {
+    document.cookie = "kyaa_carry=abc.1790000000; path=/";
+    try {
+      for (const path of ["/my/invitations", "/login?privy_oauth_code=c", "/auth?code=1&state=2", "/elina#top"]) {
+        expect(markCarriedTouch(`https://kyaa.io${path}`, true)).toBeNull();
+      }
+    } finally { document.cookie = "kyaa_carry=; max-age=0; path=/"; }
+    expect(markCarriedTouch("https://kyaa.io/s/raffle?utm_source=x&kyaa_t=abc.1", false)).toBe("https://kyaa.io/s/raffle?utm_source=x");
+    expect(markCarriedTouch("https://kyaa.io/s/raffle", true)).toBeNull();
   });
 
   it("shows the app-menu steps when the app keeps the page after the tap", () => {

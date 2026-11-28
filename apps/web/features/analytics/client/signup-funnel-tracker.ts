@@ -62,7 +62,8 @@ export function createSignupFunnelTracker(environment: TrackerEnvironment) {
       channel: prior?.channel ?? touch?.channel ?? classifyAcquisitionChannel({
         searchParams: url.searchParams, referrer: location.referrer, siteOrigin: url.origin,
       }),
-      landing: prior?.landing ?? touch?.landing ?? acquisitionLanding(url.pathname) ?? "unknown",
+      // The sign-up events' allow list has no "other": an unlisted entry page stays "unknown" there.
+      landing: prior?.landing ?? (touch?.landing === "other" ? undefined : touch?.landing) ?? acquisitionLanding(url.pathname) ?? "unknown",
       guide: guide ?? prior?.guide ?? "none",
       ...browserContext(environment.userAgent()), locale,
     });
