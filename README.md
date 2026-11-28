@@ -41,17 +41,17 @@ All screens below are the production service, captured on kyaa.io on Nov 29, 202
   <tr>
     <td width="50%" align="center">
       <a href="https://kyaa.io/elina?locale=en&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-demo"><img src=".github/assets/demo-fan-page.png" width="300" alt="Elina's creator fan page with fan verification, check-in stamps and Passport"></a><br>
-      <b>Creator fan page</b><br>Verify as a fan, check in, post and collect stamps
+      <b>Creator fan page</b><br>Verify your fan status, check in, post and collect stamps
     </td>
     <td width="50%" align="center">
       <a href="https://kyaa.io/guide/jjinfan?locale=en&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-demo"><img src=".github/assets/demo-true-fan.png" width="300" alt="Guide to becoming a true fan with a nine-slot mission book"></a><br>
-      <b>True fan mission book</b><br>Pass the fan quiz, then fill the 9-slot mission book for the true fan stamp
+      <b>True fan mission book</b><br>Pass the fan quiz, then fill all 9 slots in the mission book to earn the true fan stamp
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
       <a href="https://kyaa.io/passports?locale=en&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-demo"><img src=".github/assets/demo-passport.png" width="300" alt="Fan Passport screen before sign-in"></a><br>
-      <b>Fan Passport</b><br>Passports, Fan Score and stamps, unlocked by signing in
+      <b>Fan Passport</b><br>Sign in to see your Passports, Fan Score and stamps
     </td>
     <td width="50%" align="center">
       <a href="https://kyaa.io/chemi/tarot?locale=en&utm_source=github&utm_medium=referral&utm_campaign=giwa-gasok&utm_content=readme-demo"><img src=".github/assets/demo-chemi-tarot.gif" width="300" alt="Animated daily tarot reading with Elina in the Chemi tab"></a><br>
@@ -78,10 +78,10 @@ As of **Nov 28, 2026 (KST)**.
 
 | Strength | What it means |
 | --- | --- |
-| **Proof of Fandom** | True fans are identified by what they actually do, plus an NFT passport, not by follower counts or token holdings. |
+| **Proof of Fandom** | True fans are identified by their actual fan activity and an NFT passport, not by follower counts or token holdings. |
 | **On-chain Fan Data** | At least 12 types of fan activity are recorded on GIWA as verifiable fan data. |
 | **Fandom as an Asset** | Ongoing activity connects to points, fan tiers and benefits. |
-| **Creator IP Monetization** | Creator IP content is live in beta in the Chemi tab. Paid content, memberships and commerce are on the [roadmap](#roadmap). |
+| **Creator IP Monetization** | Creator IP content is available in the Chemi tab as a beta feature. Paid content, memberships and commerce are on the [roadmap](#roadmap). |
 | **Creator Growth** | A path from a creator's first true fans to an independent fan community. The 100 True Fans Challenge is [planned](#roadmap). |
 
 ## How Proof of Fandom works
@@ -133,9 +133,9 @@ Chain ID **91342** · [Explorer](https://sepolia-explorer.giwa.io). Source code 
 
 How they connect:
 
-- ActionHub holds the minter role on both the Passport and Stamp contracts. Their admin is a timelock with a 48-hour minimum delay.
+- ActionHub holds the minter role on both the Passport and Stamp contracts. Both contracts are administered by a timelock with a 48-hour minimum delay.
 - Attestations use the GIWA [EAS predeploy](https://sepolia-explorer.giwa.io/address/0x4200000000000000000000000000000000000021).
-- Passports and stamps issued earlier under the ByUs name keep their original contracts, names and addresses. The full list is in [`public-config.ts`](apps/web/server/onchain/public-config.ts).
+- Passports and stamps previously issued under the ByUs name retain their original contracts, names and addresses. The full list is in [`public-config.ts`](apps/web/server/onchain/public-config.ts).
 
 **What goes on-chain:** the fan's wallet address, activity type, creator and campaign identifiers (public page names are registered on-chain), day, an evidence hash and the issued credential references.
 **What stays off-chain:** profiles, posts, quiz answers, points and benefit delivery. The worker refuses to generate NFT metadata that contains fields such as email, nickname, real name, phone number or wallet address.
@@ -156,7 +156,7 @@ flowchart TB
     Workers <--> GIWA["GIWA Sepolia<br/>ActionHub · Passport · Stamp"]
 ```
 
-The database is the source of truth for activity, points and eligibility. GIWA is the public ownership and verification layer. Mint jobs are leased and retried safely: the worker saves the signed transaction before broadcasting it, so a retry re-sends the same transaction instead of minting twice ([worker notes](apps/worker/README.md)).
+The database is the source of truth for activity, points and eligibility. GIWA is the public ownership and verification layer. Mint jobs are leased and retried safely: the worker saves the signed transaction before broadcasting it, so a retry resends the same transaction instead of minting twice ([worker notes](apps/worker/README.md)).
 
 ## Tech stack
 
@@ -183,7 +183,7 @@ The database is the source of truth for activity, points and eligibility. GIWA i
 | `scripts` | Build, verification and deployment tools |
 | `release-notes` | User-facing change notes |
 
-The `supabase/` folder name dates from the project's first database host. Production now runs on Amazon RDS.
+The `supabase/` folder name dates from the project's first database host. The production database now runs on Amazon RDS.
 
 ## Getting started
 
@@ -212,7 +212,7 @@ Running the full web app also needs your own Privy app and database. Start from 
 
 - Protected requests are verified again on the server; the browser has no direct access to private tables.
 - Passports and Stamps are soulbound.
-- NFT metadata is checked for personal-data fields before it is published.
+- NFT metadata is checked for personal data fields before publication.
 - Relayer, database service and IPFS credentials stay in server and worker environments.
 - GitHub secret scanning, push protection and private vulnerability reporting are enabled on this repository.
 - **The smart contracts have not been audited yet. A CertiK AI security audit is planned for Phase 4.**
@@ -251,4 +251,4 @@ The items below are **planned** and have not been released.
 
 ## License
 
-The source is publicly viewable for evaluation and collaboration. Copyright © 2026 SallyLab Inc. All rights reserved. See [LICENSE](LICENSE).
+The source code is publicly viewable for evaluation and collaboration. Copyright © 2026 SallyLab Inc. All rights reserved. See [LICENSE](LICENSE).

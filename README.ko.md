@@ -81,8 +81,8 @@ Kyaa는 출석·응원·미션·LIVE 참여 등 12가지 덕질 활동을 GIWA�
 | **찐팬 인증** | 팔로워 수나 토큰 보유량이 아닌 실제 덕질 활동과 패스포트 NFT로 찐팬을 식별합니다. |
 | **온체인 팬 활동 데이터** | 최소 12가지 덕질 활동을 GIWA에 기록해 검증할 수 있는 팬 데이터를 쌓습니다. |
 | **덕질의 자산화** | 팬의 지속적인 활동을 포인트·팬 등급·혜택으로 연결합니다. |
-| **크리에이터 IP 기반 수익화** | 크리에이터 IP 콘텐츠를 케미 탭에서 베타로 운영합니다. 유료 콘텐츠·멤버십·커머스는 [로드맵](#로드맵)에 있습니다. |
-| **크리에이터 성장 지원** | 첫 찐팬 확보부터 독립적인 팬 커뮤니티까지 지원합니다. ‘찐팬 100명 모으기 챌린지’는 [계획](#로드맵)입니다. |
+| **크리에이터 IP 기반 수익화** | 크리에이터 IP 콘텐츠는 케미 탭에서 베타로 운영 중입니다. 유료 콘텐츠·멤버십·커머스는 [로드맵](#로드맵)에 포함돼 있습니다. |
+| **크리에이터 성장 지원** | 첫 찐팬 확보부터 독립적인 팬 커뮤니티까지 지원합니다. ‘찐팬 100명 모으기 챌린지’는 진행할 [계획](#로드맵)입니다. |
 
 ## 찐팬 인증이 작동하는 방식
 
@@ -120,7 +120,7 @@ flowchart TB
 | 10 | 일일 출석 |
 | 12 | 커뮤니티 스탬프: **공유**, **첫 클립**(활동 2가지) |
 
-11번(Collectible 수령)은 프로토콜에 정의돼 있지만 운영 발급 컨트랙트가 아직 없습니다. 정의는 [`public-config.ts`](apps/web/server/onchain/public-config.ts)에 있습니다.
+11번(Collectible 수령)은 프로토콜에 정의돼 있지만, 운영 환경에 발급용 컨트랙트는 아직 없습니다. 정의는 [`public-config.ts`](apps/web/server/onchain/public-config.ts)에 있습니다.
 
 ## 온체인: GIWA Sepolia
 
@@ -133,9 +133,9 @@ flowchart TB
 
 연결 구조:
 
-- Passport와 Stamp의 발급 권한은 ActionHub에 있고, 두 컨트랙트의 관리자는 최소 지연 48시간의 타임록입니다.
+- Passport와 Stamp 컨트랙트의 발급 권한은 ActionHub에 있습니다. 두 컨트랙트의 관리자 권한은 최소 지연 시간이 48시간인 타임록에 있습니다.
 - 증명에는 GIWA에 기본 배포된 [EAS](https://sepolia-explorer.giwa.io/address/0x4200000000000000000000000000000000000021)를 씁니다.
-- 이전 ByUs 이름으로 발급한 패스포트와 스탬프는 기존 컨트랙트·이름·주소를 그대로 유지합니다. 전체 목록은 [`public-config.ts`](apps/web/server/onchain/public-config.ts)에 있습니다.
+- 이전에 ByUs라는 이름으로 발급한 패스포트와 스탬프는 기존 컨트랙트·이름·주소를 그대로 유지합니다. 전체 목록은 [`public-config.ts`](apps/web/server/onchain/public-config.ts)에 있습니다.
 
 **온체인에 올리는 것:** 팬 지갑 주소, 활동 종류, 크리에이터·캠페인 식별값(공개 페이지 이름은 온체인에 등록), 날짜, 증빙 해시, 발급 NFT 정보.
 **온체인에 올리지 않는 것:** 프로필, 게시글, 퀴즈 답안, 포인트, 혜택 전달 정보. 워커는 이메일·닉네임·실명·전화번호·지갑 주소 같은 항목이 든 NFT 메타데이터를 만들지 않습니다.
@@ -156,7 +156,7 @@ flowchart TB
     Workers <--> GIWA["GIWA Sepolia<br/>ActionHub · Passport · Stamp"]
 ```
 
-활동·포인트·자격의 기준 원본은 데이터베이스이고, GIWA는 소유와 검증을 공개적으로 확인하는 층입니다. 발급 작업은 잠금을 잡고 안전하게 재시도합니다. 워커는 서명한 트랜잭션을 저장한 뒤 전송하므로, 다시 시도해도 같은 트랜잭션을 보낼 뿐 두 번 발급하지 않습니다([워커 문서](apps/worker/README.md)).
+활동·포인트·자격 판단의 기준은 데이터베이스이며, GIWA는 소유권과 검증을 위한 공개 계층입니다. 발급 작업은 잠금(lease)을 사용해 안전하게 재시도합니다. 워커는 서명한 트랜잭션을 전송하기 전에 저장하므로, 재시도할 때도 같은 트랜잭션을 다시 전송해 중복 발급을 방지합니다([워커 문서](apps/worker/README.md)).
 
 ## 기술 구성
 
@@ -177,17 +177,17 @@ flowchart TB
 | `apps/web` | 서비스 웹 앱과 서버 API |
 | `apps/worker` | 온체인 기록, NFT 발급, 알림 워커 |
 | `apps/stage-console` | 오프라인 행사 발표 콘솔 |
-| `contracts` | Solidity 컨트랙트와 Foundry 시험 |
+| `contracts` | Solidity 컨트랙트와 Foundry 테스트 |
 | `supabase/migrations` | PostgreSQL 스키마·함수·권한 |
 | `infrastructure/aws` | AWS CloudFormation 템플릿과 배포 문서 |
 | `scripts` | 빌드·검증·배포 도구 |
 | `release-notes` | 사용자용 변경 안내 |
 
-`supabase/` 폴더 이름은 첫 데이터베이스 환경에서 왔습니다. 운영 서비스는 지금 Amazon RDS를 씁니다.
+`supabase/` 폴더 이름은 프로젝트 초기 데이터베이스 호스팅 환경에서 유래했습니다. 현재 운영 데이터베이스는 Amazon RDS를 사용합니다.
 
 ## 직접 실행해 보기
 
-컨트랙트 시험과 워커 검사는 **비밀값 없이** 실행할 수 있습니다. 필요한 것은 Node.js `24.13.1`(`.nvmrc`), npm 11, [Foundry](https://www.getfoundry.sh/introduction/installation)입니다.
+컨트랙트 테스트와 워커 검사는 **비밀값 없이** 실행할 수 있습니다. 필요한 것은 Node.js `24.13.1`(`.nvmrc`), npm 11, [Foundry](https://www.getfoundry.sh/introduction/installation)입니다.
 
 ```bash
 git clone --depth 1 https://github.com/kyaa-io/kyaa.git
@@ -204,7 +204,7 @@ npm run build --workspace @byus/worker
 npm run typecheck
 ```
 
-GIWA 포크 시험 3개는 추가 설정이 필요해 기본 실행에서 건너뜁니다.
+GIWA 포크 테스트 3개는 추가 설정이 필요해 기본적으로 실행하지 않습니다.
 
 웹 앱 전체를 실행하려면 직접 만든 Privy 앱과 데이터베이스도 필요합니다. [`apps/web/.env.example`](apps/web/.env.example)을 바탕으로 값을 `apps/web/.env.local`(Git 제외)에 저장한 뒤 `npm run dev --workspace @byus/web`을 실행합니다. 내부 패키지 이름은 이전의 `@byus`를 그대로 씁니다.
 
@@ -212,8 +212,8 @@ GIWA 포크 시험 3개는 추가 설정이 필요해 기본 실행에서 건너
 
 - 보호된 요청은 서버에서 다시 검증하며, 브라우저는 비공개 테이블에 직접 접근할 수 없습니다.
 - 패스포트와 스탬프는 양도할 수 없습니다.
-- NFT 메타데이터는 공개하기 전에 개인정보 항목을 검사합니다.
-- 릴레이어, 데이터베이스 서비스, IPFS 자격 증명은 서버와 워커 환경에만 둡니다.
+- NFT 메타데이터를 공개하기 전에 개인정보 항목이 포함돼 있는지 검사합니다.
+- 릴레이어, 데이터베이스 서비스, IPFS 인증 정보는 서버와 워커 환경에만 둡니다.
 - 이 저장소는 GitHub 비밀 키 탐지, 업로드 차단, 비공개 취약점 신고를 켜 두었습니다.
 - **스마트 컨트랙트는 아직 보안 감사를 받지 않았습니다. Phase 4에서 CertiK AI 보안 감사를 진행할 계획입니다.**
 
@@ -251,4 +251,4 @@ GIWA 포크 시험 3개는 추가 설정이 필요해 기본 실행에서 건너
 
 ## 라이선스
 
-이 소스는 평가와 협업을 위해 공개합니다. Copyright © 2026 SallyLab Inc. All rights reserved. [LICENSE](LICENSE)를 확인해 주세요.
+소스 코드는 평가와 협업을 위해 공개합니다. Copyright © 2026 SallyLab Inc. All rights reserved. [LICENSE](LICENSE)를 확인해 주세요.
