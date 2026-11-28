@@ -610,7 +610,7 @@ export function StarFlow({
             )}
             {talk === 1 && stars && derived && reading && (
               <div className={styles.signCard}>
-                <FanText role="meta">{new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", weekday: "long", timeZone: "UTC" }).format(new Date(reading.kstDate))} · {text("skyToday")}</FanText>
+                <FanText role="meta">{text("skyToday", { date: new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", weekday: "long", timeZone: "UTC" }).format(new Date(reading.kstDate)) })}</FanText>
                 <div className={styles.signLine}>
                   <FanHeading as="h2">{derived.sunName}</FanHeading>
                   <StarRating
@@ -653,7 +653,7 @@ export function StarFlow({
                       <FanText role="meta">{reason.when}</FanText>
                     </div>
                     <FanText as="p" role="meta">
-                      {reason.shortText} · {text(`star_${reason.domain}`)}
+                      {text(`star_${reason.domain}`)}: {reason.shortText}
                     </FanText>
                   </li>
                 ))}

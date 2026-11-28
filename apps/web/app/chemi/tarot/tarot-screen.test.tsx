@@ -291,7 +291,7 @@ it("asks to sign in again when the session has expired instead of a retry loop",
   auth.authenticated = true;
   listStatus = 401;
   open();
-  expect(await screen.findByText("로그인이 만료되었습니다.")).toBeVisible();
+  expect(await screen.findByText("로그인이 만료됐어요.")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "로그인" }));
   expect(login).toHaveBeenCalledOnce();
   expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull();

@@ -108,7 +108,7 @@ it("draws the wheel with all twelve signs and ten planets, and the chart section
   expect(wheel.querySelectorAll("text")).toHaveLength(12);
   expect(wheel.querySelectorAll("circle[r='5'], circle[r='3.5']")).toHaveLength(10);
   expect(screen.getByRole("heading", { name: "행성 10개" })).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "원소 · 양식" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "타고난 성향" })).toBeTruthy();
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("황소의 고집, 게의 다정함");
 });
 
@@ -122,7 +122,7 @@ it("says whether the birth time was used, on the result and on the chart", () =>
   expect(screen.queryByText("태어난 시간 없이 본 운세")).toBeNull();
   result.unmount();
   render(<StarChart locale="ko" reading={exact} character="changha" onBack={() => {}} />);
-  expect(screen.getByText("열대 황도 기준 · 태어난 시각 반영")).toBeTruthy();
+  expect(screen.getByText("태어난 시간까지 넣어 계산했어요")).toBeTruthy();
 });
 
 it.each(["en", "ja", "zh-Hans", "zh-Hant", "es", "fr", "id", "mn", "pt", "ru", "th", "vi"] as const)(
