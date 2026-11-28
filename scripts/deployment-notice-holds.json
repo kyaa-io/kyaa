@@ -241,5 +241,8 @@
   "ad-reward": [
     "release-notes/2026-11-28-ad-reward-label.json",
     "release-notes/2026-11-28-ad-reward-short.json"
+  ],
+  "prod-hotfix-announced": [
+    "release-notes/2026-11-28-raffle-enter-main.json"
   ]
 }
