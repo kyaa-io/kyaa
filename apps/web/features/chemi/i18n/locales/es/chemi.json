@@ -17,6 +17,8 @@
   },
   "christmas": {"grades": ["Navidad fan", "Con amigos", "Mitad y mitad", "Hay posibilidades", "Romance a la vista"], "lines": ["¡Pásala conmigo!", "Celebra con tus amigos.", "Haz planes para uno de tus días de suerte.", "Manda el primer mensaje.", "Esta Navidad tendrás compañía."], "dates": "Mejores días para el amor", "rank": "Top {n}%", "birth": "Introduce tu fecha de nacimiento"},
   "home": {
+    "overviewNoBirth": "Aún no has guardado tu cumpleaños",
+    "overviewAgreement": "Lecturas favorables: {count}/3",
     "overviewPositive": "Hay buenas señales en {items}.",
     "overviewQuiet": "Hoy empieza con calma por algo conocido.",
     "overview": "Resumen de tu fortuna de hoy",

@@ -17,6 +17,8 @@
   },
   "christmas": {"grades": ["Noël de fan", "Entre amis", "Une chance sur deux", "Bien parti", "Romance en vue"], "lines": ["Passe Noël avec moi !", "Fais la fête entre amis.", "Prévois un rendez-vous un de tes jours de chance.", "Envoie le premier message.", "Tu auras de la compagnie à Noël."], "dates": "Jours propices aux rencontres", "rank": "Top {n} %", "birth": "Saisis ta date de naissance"},
   "home": {
+    "overviewNoBirth": "Aucune date de naissance enregistrée",
+    "overviewAgreement": "Lectures favorables : {count}/3",
     "overviewPositive": "Les signes sont favorables pour {items}.",
     "overviewQuiet": "Commencez tranquillement par une activité familière.",
     "overview": "Votre horoscope du jour en bref",

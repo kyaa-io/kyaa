@@ -17,6 +17,8 @@
   },
   "christmas": {"grades": ["Fan Christmas", "Friends Christmas", "Fifty-fifty", "Looking good", "Love is in the air"], "lines": ["Spend it with me!", "Celebrate with your friends.", "Make plans for one of your lucky days.", "Send that first message.", "You’ll have company this Christmas."], "dates": "Best dates for romance", "rank": "Top {n}%", "birth": "Enter your birthday"},
   "home": {
+    "overviewNoBirth": "No birthday saved yet",
+    "overviewAgreement": "Positive readings: {count}/3",
     "overviewPositive": "Things look promising in {items}.",
     "overviewQuiet": "Start slowly with something familiar today.",
     "overview": "Daily fortune roundup",

@@ -13,7 +13,7 @@ export function needsCreatorChoice(character: string | undefined, restoring: boo
 }
 
 export function ReadingCreatorPicker({ content, locale, onChoose }: {
-  content: "fortune" | "saju" | "star" | "tarot" | "tarot/spread";
+  content: "fortune" | "saju" | "star" | "tarot" | "tarot/spread" | "moabogi";
   locale: AppLocale;
   onChoose?: (creator: (typeof creators)[number]) => void;
 }) {

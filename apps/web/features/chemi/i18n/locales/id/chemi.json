@@ -17,6 +17,8 @@
   },
   "christmas": {"grades": ["Natal bareng idola", "Natal bareng teman", "Masih imbang", "Peluang besar", "Asmara menanti"], "lines": ["Rayakan bersamaku!", "Rayakan bersama teman-temanmu.", "Buat janji di hari keberuntunganmu.", "Coba kirim pesan duluan.", "Natal ini kamu punya teman spesial."], "dates": "Hari terbaik untuk kencan", "rank": "{n}% teratas", "birth": "Masukkan tanggal lahir"},
   "home": {
+    "overviewNoBirth": "Belum ada tanggal lahir tersimpan",
+    "overviewAgreement": "Ramalan yang baik: {count}/3",
     "overviewPositive": "Ada tanda baik dalam {items}.",
     "overviewQuiet": "Hari ini mulailah perlahan dengan hal yang sudah biasa.",
     "overview": "Rangkuman ramalan hari ini",

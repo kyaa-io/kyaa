@@ -27,7 +27,7 @@ export const lifeStages = ["장생", "목욕", "관대", "건록", "제왕", "�
 export const spiritStars = ["겁살", "재살", "천살", "지살", "년살", "월살", "망신살", "장성살", "반안살", "역마살", "육해살", "화개살"] as const;
 /** 달이 시작하는 절기 12개(인월부터). */
 export const monthTerms = ["입춘", "경칩", "청명", "입하", "망종", "소서", "입추", "백로", "한로", "입동", "대설", "소한"] as const;
-const relationKinds = ["천간합", "천간충", "방합", "삼합", "반합", "육합", "충", "형", "자형", "합", "무난"] as const;
+export const relationKinds = ["천간합", "천간충", "방합", "삼합", "반합", "육합", "충", "형", "자형", "합", "무난"] as const;
 export type RelationWord = ChartRelationKind | "합" | "무난";
 
 type Words = {

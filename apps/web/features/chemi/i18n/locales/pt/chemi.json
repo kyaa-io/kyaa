@@ -17,6 +17,8 @@
   },
   "christmas": {"grades": ["Natal de fã", "Natal com amigos", "Meio a meio", "Boas chances", "Romance à vista"], "lines": ["Passe o Natal comigo!", "Comemore com seus amigos.", "Marque algo para um dos seus dias de sorte.", "Mande a primeira mensagem.", "Você terá companhia neste Natal."], "dates": "Melhores dias para um encontro", "rank": "Top {n}%", "birth": "Informe sua data de nascimento"},
   "home": {
+    "overviewNoBirth": "Você ainda não salvou seu aniversário",
+    "overviewAgreement": "Leituras favoráveis: {count}/3",
     "overviewPositive": "Há bons sinais em {items}.",
     "overviewQuiet": "Hoje, comece com calma por algo familiar.",
     "overview": "Resumo da sorte de hoje",

@@ -17,6 +17,8 @@
   },
   "christmas": {"grades": ["和偶像過節", "和朋友過節", "一半一半", "很有希望", "脫單在望"], "lines": ["那就和我一起過吧！", "約朋友一起熱鬧過節吧。", "挑個幸運日約見面吧。", "試著主動傳則訊息吧。", "這個聖誕你可沒空獨處啦。"], "dates": "最有機會脫單的日子", "rank": "前{n}%", "birth": "輸入生日"},
   "home": {
+    "overviewNoBirth": "尚未儲存生日",
+    "overviewAgreement": "結果好的占卜 {count}/3",
     "overviewPositive": "{items}顯示出不錯的勢頭。",
     "overviewQuiet": "今天先從熟悉的事慢慢做起吧。",
     "overview": "今日運勢總覽",

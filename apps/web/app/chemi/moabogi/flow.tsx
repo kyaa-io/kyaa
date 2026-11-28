@@ -4,6 +4,10 @@ import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import type catalog from "@/features/chemi/i18n/locales/ko/chemi.json";
 import { CardRail } from "../tarot/card-rail";
 import { ReadingCopyProvider } from "@/features/chemi/i18n/reading-ui";
+import { FanText } from "@/components/fan-ui/fan-text";
+import { isTarotCharacter, tarotCharacter, tarotLines, tarotScene } from "@/features/chemi/tarot/script";
+import { landscapeSrcSet } from "@/features/chemi/ui/scene-art";
+import tarot from "../tarot/tarot.module.css";
 import { OverviewView, type OverviewState } from "./view";
 
 export function OverviewFlow(props: {copy: typeof catalog; locale: string; character: string}) {
@@ -39,9 +43,29 @@ export function OverviewFlow(props: {copy: typeof catalog; locale: string; chara
       await load();
     } catch { setData({state:"error"}); }
   }
-  if (data.state === "draw") return <ReadingCopyProvider value={props.copy}>
-    <CardRail onPick={pick} reduced={window.matchMedia("(prefers-reduced-motion: reduce)").matches}
-      randomLabel={props.copy.readingUi.randomCard} controlsHost={controls} /><div ref={setControls} />
-  </ReadingCopyProvider>;
+  if (data.state === "draw") {
+    // 뽑기는 타로 화면의 장면 틀(촛불 방·탁자·대화 판)을 그대로 쓴다. 카드 크기와 덱 띠가 그 틀 안에서 정해진다.
+    const character = isTarotCharacter(props.character) ? props.character : "changha";
+    const person = tarotCharacter(character, props.locale);
+    return <ReadingCopyProvider value={props.copy}>
+      <div className={tarot.root}><section className={tarot.stage}>
+        <div className={tarot.scene}><picture>
+          <source media="(min-width: 48rem)" srcSet={landscapeSrcSet(tarotScene(character, true))} />
+          <img src={tarotScene(character, false)} alt={props.copy.readingUi.candleRoom.replace("{name}", person.name)} />
+        </picture></div>
+        <div className={tarot.table} data-pick="">
+          <CardRail onPick={pick} reduced={window.matchMedia("(prefers-reduced-motion: reduce)").matches}
+            randomLabel={props.copy.readingUi.randomCard} controlsHost={controls} />
+        </div>
+        <div className={tarot.panel}>
+          <div ref={setControls} />
+          <section className={tarot.dialog} aria-live="polite">
+            <div className={tarot.speaker}><FanText as="p" role="item">{person.name}</FanText></div>
+            <FanText as="p" role="body">{tarotLines(character, props.locale).pick}</FanText>
+          </section>
+        </div>
+      </section></div>
+    </ReadingCopyProvider>;
+  }
   return <OverviewView {...props} data={data} login={login} retry={() => void load()} />;
 }
