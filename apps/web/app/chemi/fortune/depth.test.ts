@@ -46,13 +46,13 @@ describe("운세 근거와 분야별 풀이", () => {
           }
         }
   });
-  it("분야 풀이는 십신 열 개 × 분야 여섯 개 모두 2~4문장이고 날짜·금액을 만들지 않는다", () => {
+  it("분야 풀이는 십신 열 개 × 분야 여섯 개 모두 3~6문장(점수 구간·오늘 기운·구체적인 한 문장)이고 날짜·금액을 만들지 않는다", () => {
     for (const tenGod of tenGods)
       for (const field of ["fandom", "people", "work", "rest", "love", "money"] as const)
         for (const [score, rank, shown] of [[92, "highest", true], [55, "lowest", true], [70, null, false]] as const) {
           const detail = fortuneFieldDetail(field, score, { ...evidence, tenGod }, rank, shown);
-          expect(count(detail.text)).toBeGreaterThanOrEqual(2);
-          expect(count(detail.text)).toBeLessThanOrEqual(4);
+          expect(count(detail.text)).toBeGreaterThanOrEqual(3);
+          expect(count(detail.text)).toBeLessThanOrEqual(6);
           expect(detail.text).not.toMatch(/[0-9]+월|[0-9]+일|[0-9,]+원/);
           expect(detail.basis).toMatch(/ 자리/);
           expect(detail.basis).not.toContain(`${score}점`);

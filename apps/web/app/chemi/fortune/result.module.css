@@ -97,6 +97,9 @@
 .starsSec {
   order: 7;
 }
+.luckSec {
+  order: 7;
+}
 .whyPanel {
   order: 8;
 }
@@ -170,12 +173,6 @@
 }
 .fieldRow[aria-expanded="true"] .fieldChevron {
   transform: rotate(180deg);
-}
-.fieldNote {
-  grid-column: 1 / -1;
-  color: var(--color-muted);
-  word-break: keep-all;
-  text-wrap: pretty;
 }
 .fieldMore {
   display: grid;
