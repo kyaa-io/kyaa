@@ -200,7 +200,9 @@ begin
       -- Without delivery reports the two rules above cannot see anything.
       when h.settled > 0 and h.settled_reported * 2 < h.settled then 'delivery_feedback_missing'
     end;
-    if v_reason is null and k.state = 'test' and h.attempted > 0 and p_now >= h.last_claimed_at + k.watch then
+    -- Every test send must be a full watch window old, so the report rule above has judged all of them.
+    if v_reason is null and k.state = 'test' and h.attempted > 0 and p_now >= h.last_claimed_at + k.watch
+      and h.settled = h.sent then
       if h.sent = 0 then
         v_reason := 'send_failures';
       else

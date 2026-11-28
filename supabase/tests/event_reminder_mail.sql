@@ -127,6 +127,12 @@ begin
   update public.event_reminder_campaigns set state = 'test', stop_reason = null, test_size = 20 where key = campaign;
   job := pg_temp.send_one(t0 + interval '2 days');
   assert job ? 'id';
+  -- SES accepts a few seconds after the claim: two hours after the claim that send is not yet two hours old, so
+  -- its missing report cannot be judged and the campaign must not widen.
+  update public.event_reminder_sends set sent_at = t0 + interval '2 days 3 seconds' where id = (job->>'id')::uuid;
+  assert public.claim_event_reminder_mail(t0 + interval '2 days 2 hours') is null;
+  assert (select state from public.event_reminder_campaigns where key = campaign) = 'test',
+    'a test send younger than the watch window cannot release the campaign';
   assert public.claim_event_reminder_mail(t0 + interval '2 days 2 hours 1 minute')->>'reason' = 'delivery_feedback_missing';
 
   -- An attempt that never finished is not sent again; a refused send is recorded as failed.
