@@ -241,5 +241,8 @@
   "ad-reward": [
     "release-notes/2026-11-28-ad-reward-label.json",
     "release-notes/2026-11-28-ad-reward-short.json"
+  ],
+  "profile-emblem-dev": [
+    "release-notes/2026-11-29-profile-emblem.json"
   ]
 }
