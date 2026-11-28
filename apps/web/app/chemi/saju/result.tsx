@@ -619,7 +619,7 @@ export function SajuResult({
               {!pair.result.charts &&
                 compat.notes.map((note) => (
                   <FanText as="p" role="meta" className={styles.pairNote} key={note.label}>
-                    {note.label} · {note.text}
+                    {note.label}: {note.text}
                   </FanText>
                 ))}
             </div>
@@ -680,14 +680,14 @@ export function SajuResult({
               {uiText("deeper")}</FanText>
             {(
               [
-                [uiText("year"), `${pillarHanja(seasonAt(at).yearPillar)} · ${uiText("free")}`, "year"],
-                [uiText("month"), `${pillarHanja(monthSpanAt(at).pillar)} · ${uiText("free")}`, "month"],
+                [uiText("year"), "year"],
+                [uiText("month"), "month"],
               ] as const
-            ).map(([label, tag, target]) => (
+            ).map(([label, target]) => (
               <FanAction variant="text" key={label} className={styles.nextItem} onClick={() => onGo(target)}>
                 <span className={styles.nextRow}>
                   <FanText role="item">{label}</FanText>
-                  <FanText role="meta">{tag}</FanText>
+                  <FanText role="meta">{uiText("free")}</FanText>
                   <FanIcon icon={ChevronRight} />
                 </span>
               </FanAction>

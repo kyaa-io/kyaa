@@ -12,7 +12,8 @@ import { BirthDateField } from "@/features/chemi/ui/frame/birth-fields";
 import { DateShortage } from "./date-shortage";
 import { parseNewFortune, todayKst, type FortuneReading } from "./reading";
 import { flowNotes } from "./result-copy";
-import { luckValue } from "./deep/copy";
+import { gradeKey, luckValue } from "./deep/copy";
+import { calendarLabel } from "@/features/chemi/i18n/calendar-label";
 import type { AppLocale } from "@/i18n/locales";
 import styles from "./result.module.css";
 
@@ -132,7 +133,10 @@ export function DatePurchase({
           <FanAction onClick={() => setRevisit(false)}><ReadingText id="readDateAgain" /></FanAction>
         ) : <div aria-live="polite">
           <FanText role="item">
-            {saved.kstDate.replaceAll("-", ".")} · {saved.result.grade.name}
+            {uiText("dateGrade", {
+              date: calendarLabel(locale, saved.kstDate, { month: "long", day: "numeric" }),
+              grade: locale === "ko" ? saved.result.grade.name : uiText(gradeKey(saved.result.score)),
+            })}
           </FanText>
           <p>{flowNotes[saved.result.grade.name]}</p>
           <p>{uiText("fortuneScore", { score: saved.result.score })}</p>

@@ -431,7 +431,7 @@ export function RelationBlock({ chart }: { chart: Chart }) {
         <FanHeading><ReadingText id="relationTitle" /></FanHeading>
         <FanText role="meta">
           {rows.length ? [...new Set(rows.map((row) => row.kindName))]
-            .map((kind) => `${kind} ${rows.filter((row) => row.kindName === kind).length}`).join(" · ") : tx ? tx.f("noRelations") : "합 · 충 · 형 없음"}
+            .map((kind) => `${kind} ${rows.filter((row) => row.kindName === kind).length}`).join(" · ") : tx ? tx.f("noRelations") : "서로 돕거나 부딪히는 글자가 없어요"}
         </FanText>
       </summary>
       <FanText role="meta">{scopeLabel(chart, tx)}</FanText>

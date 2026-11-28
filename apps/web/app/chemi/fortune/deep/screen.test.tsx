@@ -107,9 +107,9 @@ it("draws seven days, links only today and tomorrow, and keeps paid dates out be
   // 눈여겨볼 날: 가장 높은 날 · 그다음 · 가장 낮은 날
   const notable = [...view.container.querySelectorAll("ol")].at(-1)!.querySelectorAll(":scope > li");
   expect([...notable].map((row) => row.textContent)).toEqual([
-    expect.stringContaining("96 · 계 타는 날"),
-    expect.stringContaining("88 · 좋은 날"),
-    expect.stringContaining("57 · 쉬어 가는 날"),
+    expect.stringContaining("96점, 계 타는 날"),
+    expect.stringContaining("88점, 좋은 날"),
+    expect.stringContaining("57점, 쉬어 가는 날"),
   ]);
   expect(screen.queryByText("DEV 시험")).toBeNull();
   expect(screen.queryByLabelText("운세를 볼 날짜")).toBeNull();
@@ -140,7 +140,7 @@ it("asks a guest to sign in instead of loading", async () => {
 it("offers login, not retry, when the session has expired (DF-STATE-008)", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code: "UNAUTHORIZED" } }, { status: 401 })));
   render(<FortuneDeep view="tomorrow" character="changha" locale="ko" paidPreview={false} />);
-  expect(await screen.findByText("로그인이 만료되었습니다.")).toBeVisible();
+  expect(await screen.findByText("로그인이 만료됐어요.")).toBeVisible();
   expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "로그인" }));
   expect(login).toHaveBeenCalled();
@@ -154,7 +154,7 @@ it("shows the amulet on a rest day, the keepsake on a great day and nothing in b
   // 화면의 카드는 저장되는 그림 그대로다.
   const card = await screen.findByRole("img", { name: /kyaa 도사의 응원 부적.*천천히 가도 괜찮소/ });
   expect(card).toHaveAttribute("src", "blob:card");
-  expect(screen.getAllByText("56 · 쉬어 가는 날").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("56점, 쉬어 가는 날").length).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole("button", { name: "카드 저장" }));
   await waitFor(() => expect(image.download).toHaveBeenCalled());
   expect(image.render).toHaveBeenCalledWith(expect.objectContaining({ kind: "amulet", character: "dosa", score: 56 }));

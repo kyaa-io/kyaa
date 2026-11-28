@@ -78,7 +78,7 @@ it("shows a signed-out visitor the room without values", () => {
 it("offers a retry when loading fails", async () => {
   stubGrowth(respond({}, false));
   show();
-  expect(await screen.findByText(/불러오지 못했습니다/)).toBeTruthy();
+  expect(await screen.findByText(/불러오지 못했어요/)).toBeTruthy();
   expect(screen.getByRole("button", { name: "다시 시도" })).toBeTruthy();
 });
 

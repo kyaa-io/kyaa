@@ -168,7 +168,7 @@ it("keeps the result address and offers a retry when loading it fails for a mome
     return fail ? Response.json({ error: { code: "CHEMI_UNAVAILABLE" } }, { status: 503 }) : undefined;
   });
   render(<StarFlow locale="ko" restoring />);
-  expect(await screen.findByText("결과를 불러오지 못했습니다")).toBeTruthy();
+  expect(await screen.findByText("결과를 불러오지 못했어요")).toBeTruthy();
   expect(window.location.search).toContain("step=result");
   expect(window.location.search).toContain("r=saved");
   expect(toast).not.toHaveBeenCalled();
