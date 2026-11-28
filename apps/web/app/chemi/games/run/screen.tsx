@@ -7,7 +7,8 @@ import { FanDialog } from "@/components/fan-ui/fan-dialog";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { FanIconButton } from "@/components/fan-ui/fan-icon-button";
-import { ChevronLeft, Volume2, VolumeX } from "@/components/fan-ui/fan-icons";
+import { ChevronLeft } from "@/components/fan-ui/fan-icons";
+import { ChemiSoundButton } from "@/features/chemi/ui/chemi-sound-button";
 import { ExtraPlayDialog } from "@/features/chemi/ui/extra-play-dialog";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
@@ -22,6 +23,7 @@ import type { Challenge, Character, Lobby, Rank, Result, Stage } from "./shared"
 /** A lobby that has not answered by then shows the error line and its retry instead of waiting with no numbers. */
 const LOBBY_TIMEOUT_MS = 20_000;
 import { createSound } from "./sound";
+import { useSoundBlocked } from "./use-sound-blocked";
 import { Track, type RunStats, type Submission, type Ticket } from "./track";
 import styles from "./run.module.css";
 import { useChemiFeatures } from "@/features/chemi/domain/features";
@@ -62,6 +64,7 @@ function Session({ locale, share, auth }: { locale: AppLocale; share: string | n
   const { reminders } = useChemiFeatures();
   const [pauseRequest, setPauseRequest] = useState(0);
   const sound = useMemo(createSound, []);
+  const soundBlocked = useSoundBlocked(sound, soundOn);
   const pendingStart = useRef<{
     key: string;
     character: Character;
@@ -262,7 +265,7 @@ function Session({ locale, share, auth }: { locale: AppLocale; share: string | n
   </div>;
 
   if (stage === "run" && ticket) return <main data-chemi-run="" className={styles.shell} lang={locale} data-stage="run">
-    <Track character={character} key={ticket.playId} ticket={ticket} copy={copy} locale={locale} name={names[character]} sound={sound} soundOn={soundOn}
+    <Track character={character} key={ticket.playId} ticket={ticket} copy={copy} locale={locale} name={names[character]} sound={sound} soundOn={soundOn} soundBlocked={soundBlocked}
       onToggleSound={toggleSound} pauseRequest={pauseRequest} rerun={rerun} onFinish={(body, played) => void finish(body, played)} />
   </main>;
 
@@ -270,7 +273,7 @@ function Session({ locale, share, auth }: { locale: AppLocale; share: string | n
     <header className={styles.nav}>
       <FanIconButton aria-label={copy.back} onClick={back}><FanIcon icon={ChevronLeft} /></FanIconButton>
       <FanHeading as="h1">{copy.title}</FanHeading>
-      <FanIconButton aria-label={copy.sound} aria-pressed={soundOn} onClick={toggleSound}><FanIcon icon={soundOn ? Volume2 : VolumeX} /></FanIconButton>
+      <ChemiSoundButton locale={locale} label={copy.sound} enabled={soundOn} blocked={soundBlocked} onToggle={toggleSound} onRetry={sound.unlock} />
     </header>
     {stage === "select" && <SelectStage character={character} pickDisabled={!auth.ready || busy || Boolean(pendingStart.current)} onPick={(who) => { sound.unlock(); setCharacter(who); }} copy={copy} locale={locale} names={names} rows={rows} loaded={loaded} loading={!loaded && !failed} footer={footer}
       challenge={challenge} waiting={waiting} spent={spent} startLabel={startLabel} startDisabled={!auth.ready || busy || (auth.authenticated && !lobby)}

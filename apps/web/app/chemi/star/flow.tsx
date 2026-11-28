@@ -540,7 +540,7 @@ export function StarFlow({
             onClick={() => window.history.back()}
           />
         )}
-        <SceneSound locale={locale} reveal={talk === 1 && expression !== null} />
+        <SceneSound content="star" locale={locale} reveal={talk === 1 && expression !== null} />
         {step === "enter" ? (
           <>
             <div className={styles.pick} role="group" aria-label={text("favorite")}>

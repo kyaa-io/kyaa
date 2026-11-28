@@ -933,7 +933,7 @@ function AskConversation({ locale, content, character, readingId, at, result }: 
         <FanIconButton aria-label={text("back")} className={styles.round} onClick={askBack}>
           <FanIcon icon={ChevronLeft} />
         </FanIconButton>
-        <SceneSound className={styles.round} locale={locale} reveal={revealAnswer} />
+        <SceneSound content={where} className={styles.round} locale={locale} reveal={revealAnswer} />
         {days > 1 && !crisis ? (
           <span className={`${styles.count} ${styles.days}`} aria-label={`${creatorName(character, locale)} ${text("askDays", { count: days })}`}>
             <FanIcon icon={Heart} size={16} />

@@ -913,7 +913,7 @@ export function SajuFlow({
             onClick={() => (phase === "error" && step === "result" ? setPhase("idle") : window.history.back())}
           />
         )}
-        <SceneSound locale={locale} reveal={talk === 1 && expression !== null} />
+        <SceneSound content="saju" locale={locale} reveal={talk === 1 && expression !== null} />
         {step === "enter" ? (
           <>
             <div className={styles.pick} role="group" aria-label={text("favorite")}>

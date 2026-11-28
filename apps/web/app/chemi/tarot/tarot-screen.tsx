@@ -365,7 +365,8 @@ export function TarotScreen({
         <FanIconButton aria-label={uiText("back")} className={styles.back} onClick={back}>
           <FanIcon icon={ChevronLeft} size={16} />
         </FanIconButton>
-        <SceneSound card locale={locale} reveal={step === "flip" && !!shown} />
+        {/* 흰 결과 화면에는 곡도 소리 버튼도 없다(다른 운세 결과와 같다). */}
+        {result ? null : <SceneSound content="tarot" locale={locale} reveal={step === "flip" && !!shown} />}
         {step === "enter" ? (
           <Pickband locale={locale} character={character} onSelect={selectCharacter} />
         ) : (

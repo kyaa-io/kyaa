@@ -6,7 +6,8 @@ import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { FanIconButton } from "@/components/fan-ui/fan-icon-button";
-import { ArrowDown, ArrowUp, Pause, Volume2, VolumeX } from "@/components/fan-ui/fan-icons";
+import { ArrowDown, ArrowUp, Pause } from "@/components/fan-ui/fan-icons";
+import { ChemiSoundButton } from "@/features/chemi/ui/chemi-sound-button";
 import { FanPixelText, fanPixelTextClassName } from "@/components/fan-ui/fan-pixel-text";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { FPS } from "@/features/chemi/games/engine";
@@ -64,8 +65,8 @@ export function Legend({ copy, layout }: { copy: RunCopy; layout: "veil" | "list
   </dl>;
 }
 
-export function Track({ character, ticket, copy, locale, name, sound, soundOn, onToggleSound, pauseRequest, onFinish, rerun = false }: {
-  character: import("./shared").Character; ticket: Ticket; rerun?: boolean; copy: RunCopy; locale: string; name: string; sound: RunSound; soundOn: boolean;
+export function Track({ character, ticket, copy, locale, name, sound, soundOn, soundBlocked = false, onToggleSound, pauseRequest, onFinish, rerun = false }: {
+  character: import("./shared").Character; ticket: Ticket; rerun?: boolean; copy: RunCopy; locale: string; name: string; sound: RunSound; soundOn: boolean; soundBlocked?: boolean;
   onToggleSound: () => void; pauseRequest: number; onFinish: (body: Submission, stats: RunStats) => void;
 }) {
   // "Run again" from the result goes straight to running; the ready veil is for the first run of a visit.
@@ -302,7 +303,7 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, o
     <header className={styles.playTop}>
       <FanIconButton aria-label={copy.pause} aria-keyshortcuts={RUN_PAUSE_SHORTCUT} disabled={stage !== "play"} onClick={() => go("paused")}><FanIcon icon={Pause} /></FanIconButton>
       <FanText role="label">{name} · {copy.map}</FanText>
-      <FanIconButton aria-label={copy.sound} aria-pressed={soundOn} onClick={onToggleSound}><FanIcon icon={soundOn ? Volume2 : VolumeX} /></FanIconButton>
+      <ChemiSoundButton locale={locale} label={copy.sound} enabled={soundOn} blocked={soundBlocked} onToggle={onToggleSound} onRetry={sound.unlock} />
     </header>
     <div className={styles.hud}>
       <div className={styles.hudScore}>

@@ -1,0 +1,27 @@
+/* 막힌 상태에서만 아이콘 버튼이 글자를 품은 알약이 된다. 화면별 원형 버튼 모양보다 앞선다. */
+button.silent.silent {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: auto;
+  min-width: var(--min-target);
+  max-width: calc(var(--space-16) * 2 + var(--space-6));
+  height: auto;
+  min-height: var(--min-target);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-control-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.silent svg {
+  flex: none;
+}
+.tap {
+  min-width: 0;
+  text-align: start;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
