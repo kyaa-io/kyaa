@@ -89,6 +89,9 @@ it("keeps the 광고 가로 배너 on the page grid and gathers the copy and the
   expect(css).toMatch(/\.stripAd \.link picture \{[^}]*position: static;[^}]*inline-size: 22\.5rem; block-size: 12rem;/);
   // The sides continue the artwork's left-edge column (border-image fill), so no seam shows against the picture.
   expect(css).toMatch(/\.adFill \{[^}]*border-image: var\(--ad-fill\) 0 99\.9% 0 0 fill/);
+  // R3: the picture's left and right ends dissolve into that fill (mask), so the artwork's cut-off right edge leaves no vertical seam; the artwork itself is not cropped or covered.
+  expect(css).toMatch(/--ad-edge-fade: linear-gradient\(to right, transparent 0, var\(--color-ink\) 2\.5rem, var\(--color-ink\) calc\(100% - 2\.5rem\), transparent 100%\)/);
+  expect(css).toMatch(/\.stripAd \.link picture \{[^}]*mask-image: var\(--ad-edge-fade\)/);
   // An explicit width keeps the 160px minimum height from widening the card past a 320px screen through the 716/320 ratio.
   expect(css).toMatch(/\.stripAd \.link \{[^}]*min-height: 160px; inline-size: 100%;/);
 });
