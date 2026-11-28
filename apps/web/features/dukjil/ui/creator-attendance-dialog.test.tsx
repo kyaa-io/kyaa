@@ -168,6 +168,8 @@ it("on an ordinary tomorrow the daily row gives way to the tomorrow row and the 
   h.today = today({ attendedToday: true, streak: 1, nextBonusIn: 6 });
   ui(true);
   await screen.findByRole("status");
+  // 공통 진행 막대는 --mission-fill(0~1)로 채운다. width 만 주면 채움이 0으로 남는다.
+  expect((screen.getByRole("progressbar").firstElementChild as HTMLElement).style.getPropertyValue("--mission-fill")).toBe(String(1 / 7));
   expect(document.querySelector("[data-attendance-tomorrow='2']")).toHaveTextContent("+2");
   expect(screen.queryByText("매일 출석")).toBeNull();
   expect(screen.getByText("7일째 보너스").parentElement).toHaveTextContent("+12");

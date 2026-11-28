@@ -1,5 +1,5 @@
 "use client";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Gift } from "@/components/fan-ui/fan-icons";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
@@ -58,7 +58,7 @@ export function AttendanceWeekCard({ locale, heading, stamped, filled, cells, to
         <div className={styles.checkinHeadCopy}>
           <FanHeading as="h3">{heading}</FanHeading>
           <span className={styles.checkinBar}>
-            <span className={missionStyles.bar} role="progressbar" aria-label={heading} aria-valuemin={0} aria-valuemax={7} aria-valuenow={filled}><i style={{ width: `${Math.round((filled / 7) * 100)}%` }} /></span>
+            <span className={missionStyles.bar} role="progressbar" aria-label={heading} aria-valuemin={0} aria-valuemax={7} aria-valuenow={filled}><i style={{ "--mission-fill": filled / 7 } as CSSProperties} /></span>
             <span className={missionStyles.count}>{filled.toLocaleString(locale)}/{(7).toLocaleString(locale)}</span>
           </span>
         </div>
