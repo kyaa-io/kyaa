@@ -79,7 +79,7 @@ export function HomeMediaAdmin() {
         return <article key={item.id} draggable={!busy} onDragStart={e=>e.dataTransfer.setData("text/plain",item.id)} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();move(e.dataTransfer.getData("text/plain"),item.id);}}>
           {cover && <img src={cover} alt={item.alt ?? item.title ?? ""}/>}
           {item.platform && <FanAction variant="text" onClick={()=>setPlaying(playing===item.id?null:item.id)}>{playing===item.id?t("닫기","Close"):t("영상 미리보기","Preview video")}</FanAction>}
-          {playing===item.id && item.platform && <iframe title={item.title} allowFullScreen src={item.platform==="instagram" ? item.sourceHref+"embed/" : item.platform==="tiktok" ? "https://www.tiktok.com/player/v1/"+item.videoId : "https://www.youtube.com/embed/"+item.videoId}/>}
+          {playing===item.id && item.platform && <iframe title={item.title} allowFullScreen src={item.platform==="tiktok" ? "https://www.tiktok.com/player/v1/"+item.videoId : "https://www.youtube.com/embed/"+item.videoId}/>}
           <label><input type="checkbox" checked={checked.includes(item.id)} onChange={e=>check(e.target.checked?[...checked,item.id]:checked.filter(id=>id!==item.id))}/>{item.title ?? item.creator?.name ?? item.alt}</label>
           <span>{kind==="video"?item.platform:item.source==="official_sns"?t("공식","Official"):t("팬","Fan")}</span>
           <span>{item.hidden?t("숨김","Hidden"):item.selected?t("홈 노출","On home"):t("미선정","Unselected")} {item.legacy && t("· 부분 복원 후보","· Restoration candidate")}</span>
