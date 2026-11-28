@@ -37,4 +37,5 @@
 
 .pagination { min-height: calc(var(--space-10) + var(--space-1)); display: flex; justify-content: center; }
 
-.thumb:has(> [data-member-avatar]) { overflow: visible; }
+/* 휘장은 사진 칸 밖으로 겹친다. 칸의 바탕과 외곽선을 남기면 고리가 그 선을 가로지른다. */
+.thumb:has(> [data-member-avatar]) { overflow: visible; outline: 0; background: transparent; }

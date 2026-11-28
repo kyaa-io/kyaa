@@ -54,12 +54,8 @@
   object-fit: cover;
 }
 
-/* 고리는 사진 밖으로 13.5% 나온다. 좌우에 그만큼 자리를 두어 고리 바깥선이 원래 정렬선에 서고 이름과의 간격도 그대로다. */
-.member[data-member-avatar],
-.avatar[data-emblem] {
-  margin-inline: calc(var(--avatar-size) * var(--avatar-emblem-ring));
-}
-
+/* 고리(사진 밖 13.5%)와 위 장식은 배치에 넣지 않고 겹쳐 그린다. 자리를 두면 휘장이 없는 회원과 섞인 목록에서
+ * 사진 중심과 이름 시작선이 어긋난다. */
 /* 캔버스 한 변 = 사진 지름 × 0.84 ÷ 0.5469 = 1.536. */
 .frame {
   display: block;
