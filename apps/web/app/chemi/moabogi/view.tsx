@@ -1,3 +1,5 @@
+import { pillarLabel, sajuTerms } from "../saju/terms-i18n";
+import { tenGods } from "../saju/chart";
 import { reasonView } from "../star/copy";
 import { parseAppLocale } from "@/i18n/locales";
 import { luckValue } from "../fortune/deep/copy";
@@ -33,11 +35,15 @@ export function OverviewView({data, copy, locale, character, retry, login}: {
     return <FanState kind="error" title={ui.loadFailure} actions={<FanAction onClick={retry}>{ui.retry}</FanAction>} />;
   }
   const {overview: r} = data;
+  const language = parseAppLocale(locale);
+  const evidence = r.fortune.evidence;
+  const god = tenGods.find(name => name === evidence.tenGod);
+  const godLabel = language !== "ko" && god ? sajuTerms(language).god(god) : evidence.tenGod;
   const reason = r.star.reasons[0];
-  const starBasis = reason && reasonView(reason, () => null, data.day, undefined, parseAppLocale(locale));
+  const starBasis = reason && reasonView(reason, () => null, data.day, undefined, language);
   const details = [
     ["fortune", copy.home.fortune, r.fortune.score],
-    ["saju", copy.home.saju, [r.fortune.evidence.dayPillar, r.fortune.evidence.tenGod].join(" · ")],
+    ["saju", copy.home.saju, [pillarLabel(evidence.dayPillar, language), godLabel].join(" · ")],
     ["star", copy.home.zodiac, [ui.overallStars.replace("{count}", String(r.star.stars.overall)), starBasis?.title, starBasis?.aspect].filter(Boolean).join(" · ")],
     ["tarot", copy.home.tarot, [data.cardName, r.tarot.reversed ? ui.reversed : ui.upright].join(" · ")],
   ] as const;
@@ -56,5 +62,5 @@ export function OverviewView({data, copy, locale, character, retry, login}: {
     </section></div>
     <aside className={styles.side}><section className={`${styles.section} ${styles.fieldsSec}`}><FanHeading>{ui.todayFlow}</FanHeading>
     {(["love","money","work","people"] as const).map(key => <div key={key} className={styles.barRow}><FanText role="body">{ui[`star_${key}`]}</FanText><FanNumber locale={locale} value={r.fields[key]} /><span className={styles.bar}><i style={{width:`${r.fields[key]}%`}} /></span></div>)}
-    <FanText role="meta">{ui.luckyColor.replace("{color}",luckValue(r.fortune.luck.color, parseAppLocale(locale)))} {r.fortune.luck.luckyHour && ` · ${String(r.fortune.luck.luckyHour.start).padStart(2,"0")}:00–${String(r.fortune.luck.luckyHour.end).padStart(2,"0")}:00`}</FanText></section></aside></div>;
+    <FanText role="meta">{ui.luckyColor.replace("{color}",luckValue(r.fortune.luck.color, language))} {r.fortune.luck.luckyHour && ` · ${String(r.fortune.luck.luckyHour.start).padStart(2,"0")}:00–${String(r.fortune.luck.luckyHour.end).padStart(2,"0")}:00`}</FanText></section></aside></div>;
 }
