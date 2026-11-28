@@ -17,7 +17,7 @@ import {
 } from "../../../../features/reliability/client/request-deadline";
 
 export const dynamic = "force-dynamic";
-const sessionRequestSchema = z.object({ locale: preferredLocaleSchema }).strict();
+const sessionRequestSchema = z.object({ locale: preferredLocaleSchema, createMissingWallet: z.boolean().optional() }).strict();
 const SESSION_REQUEST_TIMEOUT_MS = 30_000;
 
 export async function POST(request: Request): Promise<Response> {
@@ -25,15 +25,15 @@ export async function POST(request: Request): Promise<Response> {
   const diagnostics = createSessionTimingDiagnostics({ timeoutMs: SESSION_REQUEST_TIMEOUT_MS });
   try {
     const rawBody = await request.text();
-    const requestedLocale = rawBody
-      ? sessionRequestSchema.parse(JSON.parse(rawBody)).locale
-      : "ko";
+    const requested = rawBody ? sessionRequestSchema.parse(JSON.parse(rawBody)) : null;
+    const requestedLocale = requested?.locale ?? "ko";
     const includeAppUserId = request.headers.get("X-Kyaa-Reward-Contract") === "fan-point-v1";
     const synchronized = await withOperationDeadline(syncAuthenticatedSession({
       authorization: request.headers.get("authorization") ?? "",
       chainId: env.GIWA_CHAIN_ID,
       preferredLocale: requestedLocale,
       includeAppUserId,
+      createMissingWallet: requested?.createMissingWallet,
       resolver: diagnostics.wrapResolver(createPrivyNodeSessionResolver({
         appId: env.PRIVY_APP_ID, appSecret: env.PRIVY_APP_SECRET,
         appEnvironment: env.PRIVY_APP_ENVIRONMENT,
