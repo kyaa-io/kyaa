@@ -153,7 +153,7 @@ export default function LoginSessionStep({ emailRetryRef }: {
   return (
     <main className={styles.sessionPage} data-fan-surface lang={locale}>
       <div className={styles.sessionContents} data-fan-surface lang={locale}>
-        <div id="login-session-heading" ref={headingRef} tabIndex={-1}>
+        <div id="login-session-heading" className={styles.stepAnnouncement} ref={headingRef} tabIndex={-1}>
           {checkingEmailMethod ? <FanSkeletonPage locale={locale} layout="center" label={locale === "ko" ? "로그인 상태를 연결하고 있어요." : translate(locale, localizedMessages.m91f394c1ddcb, "Finishing sign-in.")} />
             : <FanState
               kind={xAccountNeedsEmail ? "info" : "error"}
