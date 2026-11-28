@@ -1,5 +1,7 @@
 // @vitest-environment-options {"url":"https://kyaa.io/"}
 import "@testing-library/jest-dom/vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -72,6 +74,17 @@ describe("in-app browser strip", () => {
     } finally { document.cookie = "kyaa_carry=; max-age=0; path=/"; }
     expect(markCarriedTouch("https://kyaa.io/s/raffle?utm_source=x&kyaa_t=abc.1", false)).toBe("https://kyaa.io/s/raffle?utm_source=x");
     expect(markCarriedTouch("https://kyaa.io/s/raffle", true)).toBeNull();
+  });
+
+  // The fan shell header paints a white face above itself (bottom: 100%), exactly where this strip sits. Found
+  // 2026-11-29: the strip was in the page and clickable but nobody could see it, so the layer is pinned here.
+  it("sits on a layer above the sticky header's white face", () => {
+    const css = readFileSync(join(__dirname, "landing-browser-dialog.module.css"), "utf8");
+    expect(css).toMatch(/\.strip \{ position: relative; z-index: var\(--z-bottom-nav\);/);
+    const tokens = readFileSync(join(__dirname, "../app/globals.css"), "utf8");
+    const layer = (name: string) => Number(new RegExp(`--z-${name}: (\\d+);`).exec(tokens)![1]);
+    expect(layer("bottom-nav")).toBeGreaterThan(layer("sticky-header"));
+    expect(readFileSync(join(__dirname, "fan-shell/fan-app-shell.module.css"), "utf8")).toMatch(/\.header \{ position: sticky; z-index: var\(--z-sticky-header\)/);
   });
 
   it("shows the app-menu steps when the app keeps the page after the tap", () => {
