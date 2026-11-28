@@ -43,12 +43,12 @@ export function OverviewView({data, copy, locale, character, retry, login}: {
     <FanHeading>{grade}</FanHeading></div>
     <FanText role="body">{agreement}</FanText><FortuneHero character={character} /></header>
     <section className={`${styles.section} ${styles.scorePanel}`}>{details.map(([path,label,value]) => <div className={styles.nextRow} key={path}>
-      <FanAction variant="text" href={`/chemi/${path}?${query}`}>{label} · {value}</FanAction></div>)}</section>
+      <FanAction variant="text" href={`/chemi/${path}?${query}`}>{label} · {value}</FanAction></div>)}
     <ReadingCopyProvider value={copy}>
       <SaveResultImage title={`${r.score} · ${grade}`}
         detail={[agreement, ...details.map(([, label, value]) => `${label} · ${value}`)].join("\n")} />
     </ReadingCopyProvider>
-    </div>
+    </section></div>
     <aside className={styles.side}><section className={`${styles.section} ${styles.fieldsSec}`}><FanHeading>{ui.todayFlow}</FanHeading>
     {(["love","money","work","people"] as const).map(key => <div key={key} className={styles.barRow}><FanText role="body">{ui[`star_${key}`]}</FanText><FanNumber locale={locale} value={r.fields[key]} /><span className={styles.bar}><i style={{width:`${r.fields[key]}%`}} /></span></div>)}
     <FanText role="meta">{ui.luckyColor.replace("{color}",r.fortune.luck.color)} {r.fortune.luck.luckyHour && ` · ${String(r.fortune.luck.luckyHour.start).padStart(2,"0")}:00–${String(r.fortune.luck.luckyHour.end).padStart(2,"0")}:00`}</FanText></section></aside></div>;
