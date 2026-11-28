@@ -35,15 +35,12 @@ window.fetch=async(input,init)=>{
    rewards:{availableCount:0,entries:0,items:[]},collection:{passportCount:0,stampCount:0,collectibleCount:0,recent:[]},unreadNotificationCount:0}});
  }
  if(path==='/api/celebrities/synthetic-creator/raffles'&&q.get('goods')==='on')return Response.json({raffles:[raffle]});
- if(path==='/api/raffles/archive'){
+ if(path==='/api/past-events'){
   if(state==='archive-error')return Response.json({error:{code:'SYNTHETIC_FAILURE'}},{status:503});
-  const page=Number(url.searchParams.get('page')??0);
-  const all=Array.from({length:13},(_,index)=>({
-   key:`fixture-${index}`,title:`예시 이벤트 ${index+1} · 지난 굿즈 추첨`,
-   closesAt:new Date(Date.UTC(2026,10,20-index)).toISOString(),image:null,
-   resultPath:index===0?'/notices/example-results':null,
-  }));
-  return Response.json({items:state==='archive-empty'?[]:page?all.slice((page-1)*12,page*12):all.slice(0,3),hasMore:state!=='archive-empty'&&page<2});
+  // 합성 수치(예시 데이터). 목록 밖 회차 없음 상태(archive-empty)에서는 전체 보기가 없어야 한다.
+  const count=(key:string,kind:string,value:number)=>({key,href:`/notices/example-${key}`,count:{kind,value}});
+  return Response.json({events:[count('fanpage-likes','participants',231),count('x-open','likes',412),count('runmusic','entrants',187),{key:'kyaa-wave',href:'/kyaa-wave-fanpage',count:null},count('kyaa-wave-fanpage','participants',64),count('elina-banksy','entrants',298)],
+   others:state==='archive-empty'?[]:Array.from({length:3},(_,index)=>({key:`campaign-fixture-${index}`,title:`예시 지난 럭키드로우 ${index+1}`,closesAt:new Date(Date.UTC(2026,9,3-index)).toISOString(),image:null,resultPath:index===0?'/notices/example-results':null}))});
  }
  if(path==='/api/raffles/recent')return Response.json({items:[1,2,3].map(n=>({raffle:{...raffle,id:`10000000-0000-4000-8000-00000000000${n}`,benefitId:`10000000-0000-4000-8000-00000000000${n}`,title:`지난 럭키드로우 선물 ${n}`,status:'closed',entryClosesAt:'2026-10-31T00:00:00Z',resultsPublishedAt:'2026-11-01T00:00:00Z'},creator:{slug:'synthetic-creator',name:'합성 크리에이터',image:null}}))});
  if(path==='/api/groups/benefits'){

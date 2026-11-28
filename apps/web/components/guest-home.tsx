@@ -38,6 +38,7 @@ import { ThinBanner } from "@/features/home/ui/home-thin-banner";
 import { HomeGallery, HomeGalleryPlaceholder, HomeNotices, HomeNoticesPlaceholder } from "@/features/home/ui/home-placeholder-blocks";
 import { ObservedLiveStrip } from "@/features/live/ui/observed-live-strip";
 import { homeGalleryPostPhotos } from "@/features/home/domain/home-gallery-order";
+import { HomePastEvents } from "@/features/past-events/ui/past-events";
 import styles from "./guest-home.module.css";
 
 const socialLabel = { youtube: "YouTube", tiktok: "TikTok", instagram: "Instagram", chzzk: "치지직" } as const;
@@ -93,6 +94,7 @@ function HomeContent({ locale, jjinfanGauge = false, heartDonation, homeTop = "d
       <ObservedLiveStrip locale={locale} />
       {notices}
       {gallery}
+      <div className={styles.pastEvents}><HomePastEvents locale={locale} /></div>
     </>
   );
 }

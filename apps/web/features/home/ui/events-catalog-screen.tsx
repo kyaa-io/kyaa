@@ -17,6 +17,8 @@ import type { PublishedCelebrity } from "@/server/content/content-domain";
 import { localizedBannerHref, type HomeBanner } from "../domain/home-banner";
 import { eventsCatalogCopy } from "./events-catalog-copy";
 import { FanAction } from "@/components/fan-ui/fan-action";
+import { useGoodsMenu } from "@/features/groups/goods-menu";
+import { PastEventsGrid } from "@/features/past-events/ui/past-events";
 import styles from "./events-catalog-screen.module.css";
 
 type EventsCatalogProps = {
@@ -70,6 +72,7 @@ function EventCard({ href, title, description, action, artwork }: { href: string
 export function EventsCatalogScreen({ locale, homeBanners, elina, elinaRaffles, showElinaCampaign, donationVote, contentUnavailable = false, pagination }: EventsCatalogProps) {
   const t = eventsCatalogCopy(locale);
   const router = useRouter();
+  const goodsMenu = useGoodsMenu();
   const elinaCard = showElinaCampaign ? <li key="elina-guide" className={styles.campaign}><ElinaGuideCard locale={locale} elina={elina} raffles={elinaRaffles} variant="catalog" /></li> : null;
   return <FanAppFrame locale={locale} mainId="events-content" currentPath="/events">
     <FanContentContainer as="main" id="events-content" className={styles.main}>
@@ -82,6 +85,7 @@ export function EventsCatalogScreen({ locale, homeBanners, elina, elinaRaffles, 
         {elinaCard}
       </ul> : !contentUnavailable ? <p className={styles.state}>{t.empty}</p> : null}
       {pagination}
+      {goodsMenu ? <div className={styles.past}><PastEventsGrid locale={locale} /></div> : null}
     </FanContentContainer>
   </FanAppFrame>;
 }
