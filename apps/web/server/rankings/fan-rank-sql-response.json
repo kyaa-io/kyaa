@@ -1,0 +1,197 @@
+
+{
+    "me": {
+        "rank": 6,
+        "above": {
+            "gap": 2,
+            "nickname": "하늘"
+        },
+        "inTop": true,
+        "ranks": {
+            "proof": 4,
+            "community": 6,
+            "attendance": 6,
+            "participation": 5
+        },
+        "score": 28,
+        "streak": 4,
+        "subjectId": "11130000-0000-4000-8000-000000000002",
+        "achievedAt": "2026-11-29T12:00:32+09:00"
+    },
+    "rows": [
+        {
+            "rank": 1,
+            "badge": {
+                "monthBest": false,
+                "weekStreak": 2,
+                "lastWeekRank": 1
+            },
+            "ranks": {
+                "proof": 2,
+                "sharing": 1,
+                "community": 2,
+                "attendance": 1,
+                "participation": 2
+            },
+            "score": 57,
+            "nickname": "하루",
+            "subjectId": "9e9a8d84-5112-43a8-b4a8-3f0eb513287a",
+            "achievedAt": "2026-11-29T12:00:49+09:00",
+            "characterId": "star-pink"
+        },
+        {
+            "rank": 2,
+            "badge": {
+                "monthBest": false,
+                "weekStreak": 2,
+                "lastWeekRank": 2
+            },
+            "ranks": {
+                "proof": 1,
+                "sharing": 1,
+                "community": 4,
+                "attendance": 1,
+                "participation": 3
+            },
+            "score": 55,
+            "nickname": "별하",
+            "subjectId": "d0f2badc-197d-478f-948f-8d032d329eb2",
+            "achievedAt": "2026-11-29T12:00:02+09:00",
+            "characterId": "star-pink"
+        },
+        {
+            "rank": 3,
+            "badge": {
+                "monthBest": true,
+                "weekStreak": 1,
+                "lastWeekRank": 3
+            },
+            "ranks": {
+                "proof": 2,
+                "sharing": 1,
+                "community": 3,
+                "attendance": 3,
+                "participation": 3
+            },
+            "score": 51,
+            "nickname": "봄이",
+            "subjectId": "d0982181-1c41-49b1-87f4-9f919a42de87",
+            "achievedAt": "2026-11-29T12:01:02+09:00",
+            "characterId": "star-pink"
+        },
+        {
+            "rank": 4,
+            "badge": {
+                "monthBest": false,
+                "weekStreak": 0,
+                "lastWeekRank": null
+            },
+            "ranks": {
+                "proof": 4,
+                "community": 5,
+                "attendance": 4,
+                "participation": 5
+            },
+            "score": 33,
+            "nickname": "노을",
+            "subjectId": "2f1ba976-958f-44ed-ac78-4c4309b0dcfd",
+            "achievedAt": "2026-11-29T12:00:21+09:00",
+            "characterId": "star-pink"
+        },
+        {
+            "rank": 5,
+            "badge": {
+                "monthBest": false,
+                "weekStreak": 0,
+                "lastWeekRank": null
+            },
+            "ranks": {
+                "sharing": 1,
+                "community": 1,
+                "attendance": 6
+            },
+            "score": 30,
+            "nickname": "하늘",
+            "subjectId": "270a19d5-bb51-4eb2-8805-1c0454837fcd",
+            "achievedAt": "2026-11-29T12:01:18+09:00",
+            "characterId": "star-pink"
+        },
+        {
+            "rank": 6,
+            "badge": {
+                "monthBest": false,
+                "weekStreak": 0,
+                "lastWeekRank": null
+            },
+            "ranks": {
+                "proof": 4,
+                "community": 6,
+                "attendance": 6,
+                "participation": 5
+            },
+            "score": 28,
+            "nickname": "달빛 응원단",
+            "subjectId": "11130000-0000-4000-8000-000000000002",
+            "achievedAt": "2026-11-29T12:00:32+09:00",
+            "characterId": "heart-lavender"
+        },
+        {
+            "rank": 7,
+            "badge": {
+                "monthBest": false,
+                "weekStreak": 0,
+                "lastWeekRank": null
+            },
+            "ranks": {
+                "community": 6,
+                "attendance": 4
+            },
+            "score": 19,
+            "nickname": "바다",
+            "subjectId": "f50122ac-320d-43c3-b8e9-11c5982587a4",
+            "achievedAt": "2026-11-29T12:00:22+09:00",
+            "characterId": "star-pink"
+        },
+        {
+            "rank": 8,
+            "badge": {
+                "monthBest": false,
+                "weekStreak": 0,
+                "lastWeekRank": null
+            },
+            "ranks": {
+                "attendance": 8,
+                "participation": 1
+            },
+            "score": 16,
+            "nickname": "은우",
+            "subjectId": "ea6b488b-552a-4187-9681-8bc314fab7f9",
+            "achievedAt": "2026-11-29T12:02:27+09:00",
+            "characterId": "star-pink"
+        },
+        {
+            "rank": 9,
+            "badge": {
+                "monthBest": false,
+                "weekStreak": 0,
+                "lastWeekRank": null
+            },
+            "ranks": {
+                "community": 8,
+                "attendance": 9
+            },
+            "score": 7,
+            "nickname": "새벽",
+            "subjectId": "6e3eda5a-a720-4f58-b10a-166401b04863",
+            "achievedAt": "2026-11-29T12:02:02+09:00",
+            "characterId": "star-pink"
+        }
+    ],
+    "total": 9,
+    "metric": "dukjil",
+    "period": "week",
+    "windowTo": "2026-11-30T00:00:00+09:00",
+    "computedAt": "2026-11-29T01:27:43.797154+09:00",
+    "windowFrom": "2026-11-23T00:00:00+09:00",
+    "periodStart": "2026-11-23"
+}

@@ -28,12 +28,27 @@ export const creatorRankingSchema = z.object({
 export type CreatorRankingRow = z.infer<typeof creatorRankingRowSchema>;
 export type CreatorRanking = z.infer<typeof creatorRankingSchema>;
 
+/** The five branches a 덕질 ranking adds up, and the rank a fan holds inside each of them (a branch the fan did nothing in is absent). */
+export const FAN_RANK_BRANCHES = ["attendance", "community", "proof", "sharing", "participation"] as const;
+export type FanRankBranch = (typeof FAN_RANK_BRANCHES)[number];
+const branchRanks = z.partialRecord(z.enum(FAN_RANK_BRANCHES), z.number().int().min(1));
+/** Settlement badges next to a name: last week's TOP 3 place with its running weeks, and this month's best fan (the month that just ended). */
+export const fanRankBadgeSchema = z.object({
+  lastWeekRank: z.number().int().min(1).max(3).nullable(),
+  weekStreak: z.number().int().min(0),
+  monthBest: z.boolean(),
+});
+export type FanRankBadge = z.infer<typeof fanRankBadgeSchema>;
+
 export const pageRankingRowSchema = z.object({
   rank: z.number().int().min(1),
   score: z.number().int().min(0),
   nickname: z.string(),
   characterId: z.string(),
   isMe: z.boolean(),
+  /** 덕질 week board only. */
+  ranks: branchRanks.optional(),
+  badge: fanRankBadgeSchema.optional(),
 });
 export const pageRankingSchema = z.object({
   metric: z.enum(PAGE_RANKING_METRICS),
@@ -41,7 +56,14 @@ export const pageRankingSchema = z.object({
   periodStart: z.string(),
   computedAt: timestamp,
   rows: z.array(pageRankingRowSchema).max(100),
-  me: z.object({ rank: z.number().int().min(1), score: z.number().int().min(0), inTop: z.boolean() }).nullable(),
+  me: z.object({
+    rank: z.number().int().min(1), score: z.number().int().min(0), inTop: z.boolean(),
+    ranks: branchRanks.optional(),
+    /** The fan one place ahead and the points between us. */
+    above: z.object({ nickname: z.string(), gap: z.number().int().min(0) }).optional(),
+  }).nullable(),
+  /** 덕질 week board only: fans ranked in the last seven days. */
+  total: z.number().int().min(0).optional(),
   /** Present and false only below the 100 active fans rule. */
   available: z.literal(false).optional(),
 });

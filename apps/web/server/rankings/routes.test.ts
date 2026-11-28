@@ -57,6 +57,36 @@ describe("rankings routes", () => {
     expect((await handlers.page(req("/x"), "Bad Slug")).status).toBe(400);
   });
 
+  it("reads the 덕질 week board from the seven-day branch ranking and keeps fan ids private", async () => {
+    const { handlers, rpc } = make(() => ({
+      periodStart: "2026-11-23", computedAt: "2026-11-28T09:00:00Z", total: 25,
+      rows: [
+        { rank: 1, subjectId: "x", score: 56, nickname: "하루", characterId: "star-pink", ranks: { attendance: 1, community: 2 }, badge: { lastWeekRank: 1, weekStreak: 3, monthBest: false }, amount: 5000 },
+        { rank: 2, subjectId: ME, score: 48, nickname: "me", characterId: "star-pink", ranks: { attendance: 2 }, badge: { lastWeekRank: null, weekStreak: 0, monthBest: true } },
+      ],
+      me: { rank: 2, subjectId: ME, score: 48, inTop: true, ranks: { attendance: 2 }, above: { nickname: "하루", gap: 8 } },
+    }));
+    const res = await handlers.page(req("/x?metric=dukjil&period=week", { authorization: "Bearer t" }), "star");
+    const body = await res.json();
+    expect(rpc).toHaveBeenCalledWith("read_page_fan_rank", { p_celebrity: CEL, p_viewer: ME });
+    expect(rpc).not.toHaveBeenCalledWith("read_page_ranking", expect.anything());
+    expect(JSON.stringify(body)).not.toContain(ME);
+    expect(JSON.stringify(body)).not.toContain("amount");
+    expect(body.rows[0]).toEqual({ rank: 1, score: 56, nickname: "하루", characterId: "star-pink", isMe: false, ranks: { attendance: 1, community: 2 }, badge: { lastWeekRank: 1, weekStreak: 3, monthBest: false } });
+    expect(body.rows[1].isMe).toBe(true);
+    expect(body.me).toEqual({ rank: 2, score: 48, inTop: true, ranks: { attendance: 2 }, above: { nickname: "하루", gap: 8 } });
+    expect(body.total).toBe(25);
+  });
+
+  it("answers a closed 덕질 week board without rows and keeps the hearts board on its own read", async () => {
+    const closed = make(() => ({ periodStart: "2026-11-23", computedAt: null, rows: [], me: null, total: 0, available: false }));
+    const body = await (await closed.handlers.page(req("/x?metric=dukjil&period=week"), "star")).json();
+    expect(body.available).toBe(false); expect(body.rows).toEqual([]);
+    const hearts = make(() => ({ periodStart: "2026-11-02", computedAt: null, rows: [], me: null }));
+    await hearts.handlers.page(req("/x?metric=hearts&period=week"), "star");
+    expect(hearts.rpc).toHaveBeenCalledWith("read_page_ranking", expect.objectContaining({ p_kind: "fan_contribution", p_period: "week" }));
+  });
+
   it("returns an empty ranking and the challenge count", async () => {
     const { handlers } = make((name) => (name === "read_jjinfan_gauge" ? { count: 37, target: 100 } : { periodStart: "2026-11-02", computedAt: null, rows: [], me: null }));
     const empty = await (await handlers.page(req("/x"), "star")).json();

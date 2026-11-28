@@ -119,6 +119,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | 화면 전용 | `--color-shortform-*`, `--color-home-caption`, `--color-home-hero-shade`, `--color-first-steps-shade`(첫 걸음 배너 390 글자 받침, accent-ink 30% + hero-shade), `--color-campaign-art` | 그 화면만 |
 | 비활성 | `--fan-disabled-opacity` .4 | 면·글자색은 그대로 두고 불투명도만 |
 | 등급 배지 그림(`FanTierBadge`, `public/images/passport/tiers/medal-v2/*.svg`, 대표 11/23) | 배지 그림 안에서만. 왼쪽 위 27% 밝은 광택 띠, 35% 주조색. 브론즈 원 #FF963B, 실버 팔각 #B6DAFA, 골드 톱니 원 #FFCD00, 플래티넘 방패 #64E4C9, 다이아 마름모 #91CEFF. 64단위 기준 외곽선 2, 별 선 1.65. 정적 표시. 같은 등급 안 단계는 별 아래 점 1~4개 |
+| 순위 결산 배지 그림(`FanRankBadges`, `public/images/rank-badges/*.png` 64px, 사용자 11/28 지정 A형) | 이름 아래 `FanTag tone="fan"` 알약 안 16px 평면 아이콘: 지난주 TOP 3(막대), N주 연속 TOP 3(겹쐐기), 이달의 찐팬(하트). 한 행에 최대 2개. 덕질 순위 행의 순위·점수 숫자는 400, 700은 이름 하나. 1~3위 회색 메달 원 없음(회색 면 0) | 그림 안에서만 |
 
 - 회색 채움 면 0: 칩·레일·카드·자리표시·스켈레톤·게이지 바탕은 흰 면 또는 `--color-accent-soft`.
 - 호버·눌림은 `--color-accent-soft` 또는 `scale(.97)`, 호버는 `@media (hover: hover) and (pointer: fine)` 안에서만.
