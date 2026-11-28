@@ -37,7 +37,8 @@
       "zodiac": "Chấm sao tình yêu, công việc, tiền bạc",
       "tarot": "Rút một lá để nhận lời khuyên hôm nay",
       "pair": "Tìm hai ảnh idol giống nhau",
-      "run": "Cùng idol nhảy qua chướng ngại vật"
+      "run": "Cùng idol nhảy qua chướng ngại vật",
+      "type": "Xem 4 chữ của bạn gặp idol như thế nào"
     },
     "play": "Chơi",
     "growth": "Phát triển",
@@ -63,7 +64,8 @@
     "thisWeek": "Tuần này",
     "myRecord": "Thành tích của tôi",
     "playersTotal": "{n} người đã tham gia",
-    "playersWeek": "{n} người tuần này"
+    "playersWeek": "{n} người tuần này",
+    "type": "Độ hợp kiểu tính cách"
   },
   "myBirth": {
     "title": "Thông tin ngày sinh của tôi",

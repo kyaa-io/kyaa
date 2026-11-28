@@ -188,7 +188,8 @@
     "release-notes/2026-11-28-persistent-fan-layout.json",
     "release-notes/2026-11-28-chemi-christmas.json",
     "release-notes/2026-11-29-chemi-copy-plain.json",
-    "release-notes/2026-11-28-chemi-moabogi.json"
+    "release-notes/2026-11-28-chemi-moabogi.json",
+    "release-notes/2026-11-28-chemi-type-match.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

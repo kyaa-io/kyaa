@@ -37,7 +37,8 @@
       "zodiac": "用星级看今天的爱情、工作和财运",
       "tarot": "抽一张牌，听听今天的建议",
       "pair": "找出两张相同的本命照片",
-      "run": "和本命一起跳过障碍物"
+      "run": "和本命一起跳过障碍物",
+      "type": "看看你的4个字母如何与最爱相遇"
     },
     "play": "游玩",
     "growth": "成长",
@@ -63,7 +64,8 @@
     "thisWeek": "本周",
     "myRecord": "我的成绩",
     "playersTotal": "累计{n}人参与",
-    "playersWeek": "本周{n}人"
+    "playersWeek": "本周{n}人",
+    "type": "类型契合度"
   },
   "myBirth": {
     "title": "我的生日信息",

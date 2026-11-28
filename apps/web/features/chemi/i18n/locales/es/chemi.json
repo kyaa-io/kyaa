@@ -37,7 +37,8 @@
       "zodiac": "Amor, trabajo y dinero de hoy en estrellas",
       "tarot": "Saca una carta y recibe el consejo de hoy",
       "pair": "Encuentra dos fotos iguales de tu ídolo",
-      "run": "Salta obstáculos con tu ídolo"
+      "run": "Salta obstáculos con tu ídolo",
+      "type": "Mira cómo se encuentran tus 4 letras con tu favorito"
     },
     "play": "Jugar",
     "growth": "Crecimiento",
@@ -63,7 +64,8 @@
     "thisWeek": "Esta semana",
     "myRecord": "Mi marca",
     "playersTotal": "{n} participantes en total",
-    "playersWeek": "{n} esta semana"
+    "playersWeek": "{n} esta semana",
+    "type": "Afinidad de tipos"
   },
   "myBirth": {
     "title": "Mis datos de nacimiento",

@@ -37,7 +37,8 @@
       "zodiac": "오늘 애정, 일, 돈 운을 별점으로 알려 줘요",
       "tarot": "카드 한 장으로 오늘 조언을 받아요",
       "pair": "같은 최애 사진 두 장을 찾아요",
-      "run": "최애와 장애물을 뛰어넘어요"
+      "run": "최애와 장애물을 뛰어넘어요",
+      "type": "내 MBTI로 최애와 만나는 모양을 봐요"
     },
     "play": "놀기",
     "growth": "성장",
@@ -63,7 +64,8 @@
     "thisWeek": "이번 주",
     "myRecord": "내 기록",
     "playersTotal": "지금까지 {n}명 참여",
-    "playersWeek": "이번 주 {n}명"
+    "playersWeek": "이번 주 {n}명",
+    "type": "MBTI 궁합"
   },
   "myBirth": {
     "title": "내 생일 정보",

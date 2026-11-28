@@ -37,7 +37,8 @@
       "zodiac": "Cinta, kerja, dan uang hari ini dalam bintang",
       "tarot": "Tarik satu kartu untuk saran hari ini",
       "pair": "Temukan dua foto idola yang sama",
-      "run": "Lompati rintangan bersama idolamu"
+      "run": "Lompati rintangan bersama idolamu",
+      "type": "Lihat bagaimana 4 hurufmu bertemu favoritmu"
     },
     "play": "Main",
     "growth": "Pertumbuhan",
@@ -63,7 +64,8 @@
     "thisWeek": "Minggu ini",
     "myRecord": "Rekor saya",
     "playersTotal": "{n} pemain sejauh ini",
-    "playersWeek": "{n} minggu ini"
+    "playersWeek": "{n} minggu ini",
+    "type": "Kecocokan tipe"
   },
   "myBirth": {
     "title": "Info lahirku",

@@ -37,7 +37,8 @@
       "zodiac": "Star ratings for love, work and money",
       "tarot": "Draw one card for today’s advice",
       "pair": "Find two matching photos of your fave",
-      "run": "Jump over obstacles with your fave"
+      "run": "Jump over obstacles with your fave",
+      "type": "See how your 4-letter type meets your favorite"
     },
     "play": "Play",
     "growth": "Growth",
@@ -63,7 +64,8 @@
     "thisWeek": "This week",
     "myRecord": "My record",
     "playersTotal": "{n} players so far",
-    "playersWeek": "{n} this week"
+    "playersWeek": "{n} this week",
+    "type": "Type match"
   },
   "myBirth": {
     "title": "My birth info",
