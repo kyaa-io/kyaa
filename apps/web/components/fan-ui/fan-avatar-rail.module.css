@@ -2,8 +2,6 @@
 .rail { display: flex; gap: var(--space-3); min-width: 0; margin: calc(var(--space-1) - var(--space-2)); padding: var(--space-1); overflow-x: auto; overscroll-behavior-x: contain; list-style: none; scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
 .rail[data-names] { gap: var(--space-2); }
-/* 옆에 더 있다는 표시. 이름 줄에만 쓴다(얼굴만 있는 줄은 잘린 원이 그대로 보인다). */
-.rail[data-names][data-more="true"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
 .slot { display: grid; flex: none; justify-items: center; align-content: start; }
 .item { position: relative; display: grid; justify-items: center; align-content: start; gap: var(--space-1); min-width: var(--min-target); padding: 0; border: 0; background: transparent; color: var(--color-ink); font: inherit; text-decoration: none; cursor: pointer; }
 .rail[data-names] .item { width: 64px; }
