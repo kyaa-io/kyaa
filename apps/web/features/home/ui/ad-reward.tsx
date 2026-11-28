@@ -5,6 +5,7 @@ import { useGroupRequest } from "@/features/groups/ui/use-group-resource";
 import { AD_REWARD_POINTS, adRewardResultSchema, adRewardTodaySchema, isRewardedAd, type AdRewardToday } from "@/features/home/domain/ad-reward";
 import type { HomeBanner } from "@/features/home/domain/home-banner";
 import type { AppLocale } from "@/i18n/locales";
+import { useAdRewardRelease } from "./ad-reward-release";
 
 import { formatMileage } from "@/i18n/format-mileage";
 
@@ -31,7 +32,8 @@ type AdRewardMark = { kind: "points" | "received"; points: number } | null;
  * to pay; it never stops the link, and a failed call leaves the badge as it was. A signed-out viewer is shown the reward and earns nothing.
  */
 export function useAdReward(banner: Pick<HomeBanner, "id" | "category" | "placement">) {
-  const rewarded = isRewardedAd(banner);
+  const released = useAdRewardRelease();
+  const rewarded = released && isRewardedAd(banner);
   const auth = useGroupRequest();
   const { request, authenticated, ownerKey } = auth;
   // The server renders no badge; the first client render must match it, so the session counts as known only after mounting.
