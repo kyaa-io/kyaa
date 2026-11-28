@@ -718,17 +718,9 @@ function Session({
     ring(next);
     // 누른 동작 안에서 바로 틀어야 휴대폰 브라우저가 소리를 허용한다.
     if (next && stage !== "pause") music.start();
-    if (!auth.authenticated) {
-      setSound(next);
-      return;
-    }
-    void action(async () => {
-      const data = await call<{ sound: boolean }>({
-        action: "sound",
-        sound: next,
-      });
-      setSound(data.sound);
-    });
+    // 화면의 소리는 바로 바꾸고 계정 저장은 뒤에 한다(기획 11-6). 저장에 실패해도 곡과 아이콘이 어긋나지 않는다.
+    setSound(next);
+    if (auth.authenticated) void call({ action: "sound", sound: next }).catch(() => {});
   }
   function leave() {
     void action(async () => {
