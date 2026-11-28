@@ -1,5 +1,6 @@
 "use client";
 
+import { FortuneHero } from "./hero";
 import { formatMileage } from "@/i18n/format-mileage";
 import { exitFortune } from "./exit";
 import { AffinityBadge } from "@/features/chemi/ui/affinity-badge";
@@ -432,19 +433,7 @@ export function FortuneResult({
               <FanHeading as="h1">{headline}</FanHeading>
             </>
           )}
-          <picture className={styles.hero}>
-            {character === "changha" && (
-              <source media="(min-width: 48rem)" srcSet="/chemi/fortune/fortune-v1.webp 1x, /chemi/fortune/fortune-v1@2x.webp 2x" />
-            )}
-            <img
-              src={
-                character === "changha"
-                  ? "/chemi/fortune/fortune-v1.webp"
-                  : `/chemi/fortune/fortune-${character}-wide-v2.webp`
-              }
-              alt=""
-            />
-          </picture>
+          <FortuneHero character={character} />
         </header>
         {(cardKind || rewardRow) && <section className={`${styles.panel} ${styles.scorePanel}`}>
           {rewardRow}

@@ -16,6 +16,7 @@
     "gameMinutes": "Les parties gratuites reviennent dans {count} min"
   },
   "home": {
+    "overview": "Votre horoscope du jour en bref",
     "mileageGuideTitle": "Utiliser ses miles",
     "datePricing": "Consulte ton horoscope pour une autre date pour {mileage10}. Les miles gagnés en participant sont utilisés en premier. Tu peux relire un horoscope débloqué. Le compteur de parties est remis à zéro à minuit en Corée.",
     "gamePricing": "Chaque jeu offre trois parties gratuites par jour. Les trois premières parties supplémentaires coûtent respectivement {mileage10}, {mileage30} et {mileage50}. Dès la quatrième, chaque partie coûte {mileage100}, sans limite quotidienne.",

@@ -1,0 +1,46 @@
+import { FanAction } from "@/components/fan-ui/fan-action";
+import { FanHeading } from "@/components/fan-ui/fan-heading";
+import { FanNumber } from "@/components/fan-ui/fan-number";
+import { FanSkeletonRows } from "@/components/fan-ui/fan-skeleton";
+import { FanState } from "@/components/fan-ui/fan-state";
+import { FanText } from "@/components/fan-ui/fan-text";
+import type { dailyOverview } from "@/server/chemi-engine/moabogi";
+import type catalog from "@/features/chemi/i18n/locales/ko/chemi.json";
+import { FortuneHero } from "../fortune/hero";
+import styles from "../fortune/result.module.css";
+
+export type OverviewState = { state: "birth" | "error" | "locked" | "draw" | "auth" | "loading" } |
+  { state: "result"; day: string; overview: ReturnType<typeof dailyOverview>; cardName: string };
+export function OverviewView({data, copy, locale, character, retry, login}: {
+  data: OverviewState; copy: typeof catalog; locale: string; character: string; retry: () => void; login: () => void;
+}) {
+  const ui = copy.readingUi;
+  const query = new URLSearchParams({locale, c: character});
+  if (data.state !== "result") {
+    if (data.state === "birth" || data.state === "locked") return <FanState kind="empty"
+      title={data.state === "birth" ? copy.myBirth.none : ui.hourLocked}
+      action={{label: copy.myBirth.edit, href: `/my/birth?locale=${locale}`}} />;
+    if (data.state === "draw") return <FanState kind="info" title={ui.todayCardLabel}
+      actions={<FanAction href={`/chemi/tarot?${query}`}>{copy.home.tarot}</FanAction>} />;
+    if (data.state === "auth") return <FanState kind="auth" title={ui.fortuneLogin}
+      actions={<FanAction onClick={login}>{ui.login}</FanAction>} />;
+    if (data.state === "loading") return <FanSkeletonRows rows={4} ariaLabel={copy.home.overview} />;
+    return <FanState kind="error" title={ui.loadFailure} actions={<FanAction onClick={retry}>{ui.retry}</FanAction>} />;
+  }
+  const {overview: r} = data;
+  const details = [
+    ["fortune", copy.home.fortune, r.fortune.score],
+    ["saju", copy.home.saju, [r.fortune.evidence.dayPillar, r.fortune.evidence.tenGod].join(" · ")],
+    ["star", copy.home.zodiac, ui.overallStars.replace("{count}", String(r.star.stars.overall))],
+    ["tarot", copy.home.tarot, [data.cardName, r.tarot.reversed ? ui.reversed : ui.upright].join(" · ")],
+  ] as const;
+  return <div className={styles.layout}><div className={styles.main}><header className={styles.head}>
+    <FanText role="meta">{data.day}</FanText><div className={styles.headScore}><FanNumber value={r.score} locale={locale} size="xl" />
+    <FanHeading>{[ui.gradeRest,ui.gradeCare,ui.gradeEven,ui.gradeGood,ui.gradePeak][(r.grade.min-50)/10]}</FanHeading></div>
+    <FanText role="body">{ui.overall} · {r.agreement}/3</FanText><FortuneHero character={character} /></header>
+    <section className={`${styles.section} ${styles.scorePanel}`}>{details.map(([path,label,value]) => <div className={styles.nextRow} key={path}>
+      <FanAction variant="text" href={`/chemi/${path}?${query}`}>{label} · {value}</FanAction></div>)}</section></div>
+    <aside className={styles.side}><section className={`${styles.section} ${styles.fieldsSec}`}><FanHeading>{ui.todayFlow}</FanHeading>
+    {(["love","money","work","people"] as const).map(key => <div key={key} className={styles.barRow}><FanText role="body">{ui[`star_${key}`]}</FanText><FanNumber locale={locale} value={r.fields[key]} /><span className={styles.bar}><i style={{width:`${r.fields[key]}%`}} /></span></div>)}
+    <FanText role="meta">{ui.luckyColor.replace("{color}",r.fortune.luck.color)} {r.fortune.luck.luckyHour && ` · ${String(r.fortune.luck.luckyHour.start).padStart(2,"0")}:00–${String(r.fortune.luck.luckyHour.end).padStart(2,"0")}:00`}</FanText></section></aside></div>;
+}

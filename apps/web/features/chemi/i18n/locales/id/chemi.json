@@ -16,6 +16,7 @@
     "gameMinutes": "Main gratis dibuka lagi dalam {count} menit"
   },
   "home": {
+    "overview": "Rangkuman ramalan hari ini",
     "mileageGuideTitle": "Cara menggunakan mil",
     "datePricing": "Buka ramalan tanggal lain dengan {mileage10}. Mil dari aktivitas digunakan terlebih dahulu. Ramalan yang sudah dibuka bisa dilihat kembali. Batas permainan diatur ulang pada tengah malam waktu Korea.",
     "gamePricing": "Setiap game memberi tiga putaran gratis per hari. Tiga putaran tambahan pertama masing-masing seharga {mileage10}, {mileage30}, dan {mileage50}. Mulai putaran tambahan keempat, biayanya {mileage100} per putaran tanpa batas harian.",
