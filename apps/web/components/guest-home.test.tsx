@@ -10,6 +10,7 @@ import { renderToString } from "react-dom/server";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatPassportTier, GuestHome, StreamingGuestHome } from "./guest-home";
+import { AdRewardReleaseProvider } from "../features/home/ui/ad-reward-release";
 import { SIGNUP_RAFFLE_BANNER_ID } from "../features/home/domain/signup-raffle-home-banner";
 import { FIRST_STEPS_BANNER_ID, firstStepsHomeBanner } from "../features/home/domain/first-steps-home-banner";
 import { signupRaffleHomeBanner } from "../features/home/domain/signup-raffle-home-banner";
@@ -142,7 +143,7 @@ describe("canonical 03 guest home", () => {
     expect(container.querySelector("[data-banner-slot=fanpage_apply]")).toBeNull();
   });
   it("shows the ad as picture only with a top-right 광고 mark and +5 reward badge, a new-tab sponsored link and alt text", () => {
-    const { container } = render(<GuestHome {...defaultProps} homeSlots={{ home_mid: adBanner }} />);
+    const { container } = render(<AdRewardReleaseProvider enabled><GuestHome {...defaultProps} homeSlots={{ home_mid: adBanner }} /></AdRewardReleaseProvider>);
     const strip = container.querySelector('[data-banner-size="mid"]')!;
     const link = strip.querySelector("a")!;
     expect(link).toHaveAttribute("href", "https://example.com/localvibe");

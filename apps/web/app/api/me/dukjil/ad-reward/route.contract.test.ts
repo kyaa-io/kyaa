@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const state = vi.hoisted(() => ({ rpc: vi.fn(), authorize: vi.fn() }));
 vi.mock("@/server/fanpage/dependencies", () => ({ createFanpageDependencies: () => state }));
@@ -8,7 +8,17 @@ const MEMBER = "11111111-1111-4111-8111-111111111111";
 const BANNER = "22222222-2222-4222-8222-222222222222";
 const url = "https://byus.test/api/me/dukjil/ad-reward";
 const post = (body: unknown) => POST(new Request(url, { method: "POST", headers: { authorization: "Bearer valid", "content-type": "application/json" }, body: JSON.stringify(body) }));
-beforeEach(() => { vi.clearAllMocks(); state.authorize.mockResolvedValue({ appUserId: MEMBER }); });
+beforeEach(() => { vi.clearAllMocks(); vi.stubEnv("KYAA_AD_CLICK_REWARD_ENABLED", "true"); state.authorize.mockResolvedValue({ appUserId: MEMBER }); });
+afterEach(() => vi.unstubAllEnvs());
+
+it.each(["false", "", "TRUE", "1", undefined])("with the switch %s answers 404 and neither signs in nor touches the database", async flag => {
+  vi.stubEnv("KYAA_AD_CLICK_REWARD_ENABLED", flag);
+  for (const res of [await post({ bannerId: BANNER }), await GET(new Request(url, { headers: { authorization: "Bearer valid" } }))]) {
+    expect([res.status, await res.text(), res.headers.get("cache-control")]).toEqual([404, "", "private, no-store"]);
+  }
+  expect(state.authorize).not.toHaveBeenCalled();
+  expect(state.rpc).not.toHaveBeenCalled();
+});
 
 it("asks the database to pay the clicked banner and answers what it paid", async () => {
   state.rpc.mockResolvedValueOnce({ points: 5, capped: false, reason: null, replayed: false });
