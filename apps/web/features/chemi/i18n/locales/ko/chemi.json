@@ -30,7 +30,8 @@
       "zodiac": "최애와 보는 오늘 밤하늘",
       "tarot": "최애 앞에서 한 장 뽑기",
       "pair": "최애 사진 짝 찾기",
-      "run": "최애와 장애물 뛰어넘기"
+      "run": "최애와 장애물 뛰어넘기",
+      "type": "내 MBTI로 최애와 만나는 모양을 봐요"
     },
     "play": "놀기",
     "growth": "성장",
@@ -56,7 +57,8 @@
     "thisWeek": "이번 주",
     "myRecord": "내 기록",
     "playersTotal": "지금까지 {n}명 참여",
-    "playersWeek": "이번 주 {n}명"
+    "playersWeek": "이번 주 {n}명",
+    "type": "MBTI 궁합"
   },
   "myBirth": {
     "title": "내 생일 정보",

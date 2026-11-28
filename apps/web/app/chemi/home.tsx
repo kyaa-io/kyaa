@@ -10,7 +10,7 @@ import { HomeBanner } from "./home-banner";
 import { WeeklyRankings } from "./weekly-rankings";
 import { AffinityBadge } from "@/features/chemi/ui/affinity-badge";
 import { getGrowthCopy } from "./growth/copy";
-import { EARN, entries } from "./contents";
+import { EARN, entries, typePath } from "./contents";
 import { ChemiGrowth } from "./growth/growth";
 import styles from "./home.module.css";
 
@@ -40,6 +40,8 @@ export function ChemiHome({
     type,
     href: type === "readings" || matchAvailable ? `${path}?locale=${locale}` : null,
   }));
+  // 4글자 궁합은 배너 없는 목록 전용 콘텐츠다(친밀 EXP 없음).
+  const listed = [...activities, { id: "type" as const, type: "readings" as const, href: `${typePath}?locale=${locale}` }];
   if (growth)
     return <ChemiGrowth locale={locale} home={copy} matchAvailable={matchAvailable} />;
   return (
@@ -58,11 +60,12 @@ export function ChemiHome({
           }))}
         />
         <div className={styles.list}>
-          {activities
+          {listed
             .filter(({ type, href }) => (preview || href) && (category === "all" || category === type))
             .map(({ id, href }) => {
               const active = activities[activeIndex].id === id;
-              const saved = readings?.find(row => row.content === EARN[id][0] && row.kind === (id === "saju" ? "first" : "daily"));
+              const earn = id === "type" ? null : EARN[id];
+              const saved = earn && readings?.find(row => row.content === earn[0] && row.kind === (id === "saju" ? "first" : "daily"));
               const destination = saved && href ? href + "&" + new URLSearchParams({ c: saved.character, step: "result", r: saved.readingId }) : href;
               const content = (
                 <>
@@ -70,7 +73,7 @@ export function ChemiHome({
                   <span id={`chemi-copy-${id}`} className={styles.rowCopy}>
                     <span className={styles.rowTitle}>
                       <FanText role="item">{copy[id]}</FanText>
-                      {href && <AffinityBadge size="sm" amount={EARN[id][1]} label={getGrowthCopy(locale).gain.replace("{n}", String(EARN[id][1]))} />}
+                      {href && earn && <AffinityBadge size="sm" amount={earn[1]} label={getGrowthCopy(locale).gain.replace("{n}", String(earn[1]))} />}
                     </span>
                     <FanText role="meta">{copy.descriptions[id]}</FanText>
                     {saved && <FanText role="label" className={styles.statusChip}>{copy.todayResult}</FanText>}

@@ -1,0 +1,119 @@
+{
+  "ui": {
+    "title": "Độ hợp kiểu tính cách với idol",
+    "know": "Mình biết kiểu của mình",
+    "quiz": "Làm bài kiểm tra ngắn",
+    "external": "Làm bài kiểm tra đầy đủ",
+    "inputLabel": "Kiểu của mình",
+    "inputPlaceholder": "vd: INTP",
+    "inputInvalid": "Hãy kiểm tra lại bốn chữ cái.",
+    "inputConfirm": "Xem với kiểu này",
+    "ansA2": "Chắc chắn A",
+    "ansA1": "Hơi A",
+    "ansB1": "Hơi B",
+    "ansB2": "Chắc chắn B",
+    "prev": "Câu trước",
+    "yourType": "4 chữ của mình",
+    "strClear": "Rõ",
+    "strNormal": "Vừa",
+    "strSlight": "Nhẹ",
+    "change": "Đổi",
+    "toMatch": "Gặp idol của bạn",
+    "retake": "Làm lại",
+    "pick": "Bạn muốn gặp ai?",
+    "me": "Mình",
+    "bringTitle": "Mỗi người mang đến",
+    "talkTitle": "Cách hai người trò chuyện",
+    "clashTitle": "Chỗ dễ va chạm",
+    "fixTitle": "Cách hóa giải",
+    "sceneTitle": "Một ngày bên nhau",
+    "lineTitle": "Câu nói của {name}",
+    "otherCreator": "Gặp idol khác",
+    "changeType": "Đổi chữ của mình",
+    "bonusStart": "Bốn chữ từ Saju",
+    "bonusTitle": "Kiểu của mình từ Saju",
+    "bonusLogin": "Đăng nhập để lấy",
+    "bonusBirth": "Nhập ngày sinh",
+    "rowSaju": "Bốn chữ từ Saju",
+    "rowMine": "4 chữ của mình",
+    "same": "Trùng {n} trong 4",
+    "tiltEven": "Cân bằng",
+    "tiltSome": "Hơi nghiêng",
+    "tiltClear": "Rõ",
+    "near": "Kiểu gần",
+    "timeUnknown": "Tính theo giờ sinh chưa rõ",
+    "bonusLoading": "Đang xem Saju của bạn.",
+    "bonusError": "Không tải được bốn chữ Saju.",
+    "letterE": "Hướng ngoại",
+    "letterI": "Hướng nội",
+    "letterS": "Giác quan",
+    "letterN": "Trực giác",
+    "letterT": "Lý trí",
+    "letterF": "Cảm xúc",
+    "letterJ": "Nguyên tắc",
+    "letterP": "Linh hoạt",
+    "backToList": "Danh sách Chemi"
+  },
+  "quiz": [
+    {
+      "stem": "Cả ngày hôm nay bỗng trống.",
+      "a": "Mình nghĩ ngay xem sẽ gặp ai.",
+      "b": "Mình vui vì có thời gian ở một mình."
+    },
+    {
+      "stem": "Khi kể về một chuyến đi, mình chủ yếu kể",
+      "a": "đã đi đâu và chuyện gì xảy ra.",
+      "b": "không khí ở đó và những ý nghĩ nảy ra."
+    },
+    {
+      "stem": "Một người bạn kể về chuyện đang rắc rối.",
+      "a": "Mình tìm cách giải quyết cùng bạn trước.",
+      "b": "Mình nghe xem bạn cảm thấy thế nào trước."
+    },
+    {
+      "stem": "Hai tuần nữa mình có chuyến đi.",
+      "a": "Mình lên lịch và đặt chỗ ngay bây giờ.",
+      "b": "Mình chỉ đặt phần chính, còn lại quyết định khi đến nơi."
+    },
+    {
+      "stem": "Có một buổi gặp mặt toàn người mới.",
+      "a": "Mình chủ động tham gia và bắt chuyện.",
+      "b": "Mình nghe trước rồi mới tham gia sau."
+    },
+    {
+      "stem": "Khi học điều mới, mình thích",
+      "a": "các bước rõ ràng và ví dụ thực tế.",
+      "b": "ý tưởng lớn và nơi nó có thể dẫn tới."
+    },
+    {
+      "stem": "Mình phải đưa ra một lựa chọn khó.",
+      "a": "Mình cân nhắc sự thật và lý do.",
+      "b": "Mình nghĩ xem mọi người sẽ cảm thấy ra sao."
+    },
+    {
+      "stem": "Một ngày rảnh sắp đến.",
+      "a": "Mình thích có sẵn kế hoạch.",
+      "b": "Mình thích xem ngày hôm đó trôi đi đâu."
+    },
+    {
+      "stem": "Sau một tuần bận rộn, mình nạp lại năng lượng bằng",
+      "a": "thời gian ở bên mọi người.",
+      "b": "thời gian yên tĩnh một mình."
+    },
+    {
+      "stem": "Khi bắt đầu việc mới, mình xuất phát từ",
+      "a": "cách đã chứng tỏ là hiệu quả.",
+      "b": "những khả năng có thể xảy ra."
+    },
+    {
+      "stem": "Khi bạn bè bất đồng, mình tìm",
+      "a": "điều gì là công bằng.",
+      "b": "cách để mọi người vẫn gần nhau."
+    },
+    {
+      "stem": "Khi hạn chót còn xa, mình",
+      "a": "bắt đầu sớm và làm đều đặn.",
+      "b": "đợi hứng đến rồi làm dồn một lượt."
+    }
+  ]
+}

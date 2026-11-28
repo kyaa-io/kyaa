@@ -30,7 +30,8 @@
       "zodiac": "推しと見る今夜の星空",
       "tarot": "推しの前で一枚引こう",
       "pair": "推しの写真でペア探し",
-      "run": "障害物を飛び越える"
+      "run": "障害物を飛び越える",
+      "type": "自分の4文字で最愛との出会い方を見ます"
     },
     "play": "遊ぶ",
     "growth": "成長",
@@ -56,7 +57,8 @@
     "thisWeek": "今週",
     "myRecord": "自分の記録",
     "playersTotal": "これまで{n}人が参加",
-    "playersWeek": "今週{n}人"
+    "playersWeek": "今週{n}人",
+    "type": "16タイプ相性"
   },
   "myBirth": {
     "title": "誕生日情報",

@@ -1,0 +1,141 @@
+.screen {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  width: min(100%, 45rem);
+  padding-block: var(--space-3) var(--space-8);
+}
+
+/* 입구·최애 고르기: 전체 너비 FanAction 줄. 간격 8. */
+.choices { display: grid; gap: var(--space-2); }
+.choiceLink { display: block; }
+.roster > ul > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: thin solid var(--color-line-subtle);
+}
+.grow { flex: 1; min-width: 0; }
+.face {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* 직접 입력 */
+.form, .result, .bonus { display: grid; gap: var(--space-4); }
+.field { display: grid; gap: var(--space-2); }
+.input {
+  width: 100%;
+  min-height: var(--min-target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  text-transform: uppercase;
+}
+.input::placeholder { color: var(--color-muted); text-transform: none; }
+.input:focus-visible { outline: var(--focus-width) solid var(--color-ink); outline-offset: var(--focus-offset); }
+.input[aria-invalid="true"] { border-color: var(--color-error); }
+.invalid { color: var(--color-error); }
+.axes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+@media (min-width: 48rem) {
+  .axes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* 간단 테스트: 두 선택 카드. 390은 위아래, 768부터 나란히. */
+.quiz { display: grid; gap: var(--space-4); }
+.step { color: var(--color-accent-ink); font-variant-numeric: tabular-nums; }
+.options { display: grid; gap: var(--space-3); }
+.option { display: grid; gap: var(--space-4); align-content: space-between; }
+.answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+@media (min-width: 48rem) {
+  .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 4글자 타일 */
+.tiles {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tiles > li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.tiles[data-size="lg"] > li { flex: 1; }
+.cards :is(p, h3) { margin: 0; }
+.roster ul { margin: 0; padding: 0; list-style: none; }
+.roster > ul > li:last-child { border-bottom: 0; }
+.tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: var(--space-8);
+  max-width: var(--space-12);
+  aspect-ratio: 1;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-media);
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+.tiles[data-size="sm"] .tile { width: var(--space-8); }
+.tile[data-filled="true"] > span, .tile[data-filled="true"] {
+  border-color: var(--color-accent-line);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+}
+
+.actions { display: grid; gap: var(--space-2); justify-items: stretch; }
+@media (min-width: 48rem) {
+  .actions { grid-auto-flow: column; justify-content: start; justify-items: start; }
+}
+
+/* 최애 고르기·궁합 위쪽 */
+.pick { display: grid; gap: var(--space-4); }
+.mine { display: flex; align-items: center; gap: var(--space-3); }
+.match { display: grid; gap: var(--space-4); }
+.versus { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+.versus > div { display: grid; gap: var(--space-2); }
+
+/* 다섯 칸: 한 카드 안의 구역. 구역 사이는 1px 선과 16 간격. */
+.cards { display: grid; gap: 0; padding-block: 0; }
+.cards > section {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+  border-bottom: thin solid var(--color-line-subtle);
+}
+.cards > section:last-child { border-bottom: 0; }
+/* 최애 한마디: 승인된 결과 틀(시안 02)처럼 강조 판(accent-soft 면 + accent-line 선). 화면당 하나. */
+.cards > .line {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-accent-line);
+  border-radius: var(--radius-media);
+  background: var(--color-accent-soft);
+}
+.line > div { display: grid; gap: var(--space-2); }
+
+/* 사주 보너스 */
+.versusRows { display: grid; gap: var(--space-2); }
+.near { display: grid; gap: var(--space-2); justify-items: start; }

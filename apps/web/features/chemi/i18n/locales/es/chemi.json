@@ -30,7 +30,8 @@
       "zodiac": "El cielo de esta noche con tu ídolo",
       "tarot": "Saca una carta ante tu ídolo",
       "pair": "Empareja fotos de tu ídolo",
-      "run": "Salta los obstáculos"
+      "run": "Salta los obstáculos",
+      "type": "Mira cómo se encuentran tus 4 letras con tu favorito"
     },
     "play": "Jugar",
     "growth": "Crecimiento",
@@ -56,7 +57,8 @@
     "thisWeek": "Esta semana",
     "myRecord": "Mi marca",
     "playersTotal": "{n} participantes en total",
-    "playersWeek": "{n} esta semana"
+    "playersWeek": "{n} esta semana",
+    "type": "Afinidad de tipos"
   },
   "myBirth": {
     "title": "Mis datos de nacimiento",

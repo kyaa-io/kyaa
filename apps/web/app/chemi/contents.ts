@@ -2,6 +2,7 @@ export const fortunePath = "/chemi/fortune";
 export const starPath = "/chemi/star";
 export const sajuPath = "/chemi/saju";
 export const tarotPath = "/chemi/tarot";
+export const typePath = "/chemi/type";
 
 export const entries = [
   ["fortune", "readings", fortunePath],

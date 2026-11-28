@@ -1,0 +1,119 @@
+{
+  "ui": {
+    "title": "Afinidade de tipos com seu favorito",
+    "know": "Eu sei meu tipo",
+    "quiz": "Fazer o teste curto",
+    "external": "Fazer o teste completo",
+    "inputLabel": "Meu tipo",
+    "inputPlaceholder": "ex.: INTP",
+    "inputInvalid": "Confira as quatro letras.",
+    "inputConfirm": "Ver com este tipo",
+    "ansA2": "A, com certeza",
+    "ansA1": "Um pouco A",
+    "ansB1": "Um pouco B",
+    "ansB2": "B, com certeza",
+    "prev": "Anterior",
+    "yourType": "Minhas 4 letras",
+    "strClear": "Claro",
+    "strNormal": "Moderado",
+    "strSlight": "Leve",
+    "change": "Mudar",
+    "toMatch": "Conhecer seu favorito",
+    "retake": "Refazer",
+    "pick": "Com quem você quer se encontrar?",
+    "me": "Eu",
+    "bringTitle": "O que cada um traz",
+    "talkTitle": "Como vocês conversam",
+    "clashTitle": "Onde batem de frente",
+    "fixTitle": "Como suavizar",
+    "sceneTitle": "Um dia juntos",
+    "lineTitle": "Fala de {name}",
+    "otherCreator": "Conhecer outro favorito",
+    "changeType": "Mudar minhas letras",
+    "bonusStart": "Quatro letras do Saju",
+    "bonusTitle": "Meu tipo, tirado do Saju",
+    "bonusLogin": "Entre para tirar",
+    "bonusBirth": "Adicionar meu aniversário",
+    "rowSaju": "Quatro letras do Saju",
+    "rowMine": "Minhas 4 letras",
+    "same": "{n} de 4 iguais",
+    "tiltEven": "Equilibrado",
+    "tiltSome": "Algum",
+    "tiltClear": "Claro",
+    "near": "Tipos próximos",
+    "timeUnknown": "Com hora de nascimento desconhecida",
+    "bonusLoading": "Lendo o seu Saju.",
+    "bonusError": "Não foi possível carregar as letras do Saju.",
+    "letterE": "Extroversão",
+    "letterI": "Introversão",
+    "letterS": "Sensação",
+    "letterN": "Intuição",
+    "letterT": "Pensamento",
+    "letterF": "Sentimento",
+    "letterJ": "Julgamento",
+    "letterP": "Percepção",
+    "backToList": "Lista do Chemi"
+  },
+  "quiz": [
+    {
+      "stem": "O seu dia inteiro ficou livre.",
+      "a": "Penso primeiro em quem encontrar.",
+      "b": "Fico feliz por ter tempo sozinho."
+    },
+    {
+      "stem": "Quando falo de uma viagem, falo mais sobre",
+      "a": "onde fui e o que aconteceu.",
+      "b": "o clima e as ideias que ela me deu."
+    },
+    {
+      "stem": "Um amigo conta um problema.",
+      "a": "Procuro primeiro uma solução junto.",
+      "b": "Escuto primeiro como ele se sente."
+    },
+    {
+      "stem": "Tenho uma viagem em duas semanas.",
+      "a": "Planejo e reservo tudo agora.",
+      "b": "Reservo o básico e decido o resto lá."
+    },
+    {
+      "stem": "Um grupo de gente nova vai se reunir.",
+      "a": "Me aproximo e começo a conversar.",
+      "b": "Escuto primeiro e me junto depois."
+    },
+    {
+      "stem": "Quando aprendo algo novo, gosto de",
+      "a": "passos claros e exemplos reais.",
+      "b": "da ideia geral e de aonde ela pode levar."
+    },
+    {
+      "stem": "Preciso tomar uma decisão difícil.",
+      "a": "Peso os fatos e as razões.",
+      "b": "Penso em como as pessoas vão se sentir."
+    },
+    {
+      "stem": "Um dia livre está chegando.",
+      "a": "Gosto de ter um plano.",
+      "b": "Gosto de ver para onde o dia vai."
+    },
+    {
+      "stem": "Depois de uma semana corrida, recarrego as energias",
+      "a": "passando tempo com pessoas.",
+      "b": "com um tempo quieto sozinho."
+    },
+    {
+      "stem": "Quando começo algo novo, parto de",
+      "a": "o que já sei que funciona.",
+      "b": "o que poderia ser possível."
+    },
+    {
+      "stem": "Quando os amigos discordam, procuro",
+      "a": "o que é justo.",
+      "b": "o que mantém todos próximos."
+    },
+    {
+      "stem": "Quando o prazo está longe, eu",
+      "a": "começo cedo e sigo num ritmo constante.",
+      "b": "espero a inspiração e trabalho em rajadas."
+    }
+  ]
+}

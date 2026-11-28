@@ -30,7 +30,8 @@
       "zodiac": "和本命一起看今晚的星空",
       "tarot": "在本命面前抽一張牌",
       "pair": "幫本命照片配對",
-      "run": "跳過障礙物"
+      "run": "跳過障礙物",
+      "type": "看看你的4個字母如何與最愛相遇"
     },
     "play": "遊玩",
     "growth": "成長",
@@ -56,7 +57,8 @@
     "thisWeek": "本週",
     "myRecord": "我的紀錄",
     "playersTotal": "累計{n}人參與",
-    "playersWeek": "本週{n}人"
+    "playersWeek": "本週{n}人",
+    "type": "類型契合度"
   },
   "myBirth": {
     "title": "我的生日資訊",

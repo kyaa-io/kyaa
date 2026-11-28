@@ -1,0 +1,119 @@
+{
+  "ui": {
+    "title": "Kecocokan tipe dengan favoritmu",
+    "know": "Aku tahu tipeku",
+    "quiz": "Ikuti tes singkat",
+    "external": "Ikuti tes lengkap",
+    "inputLabel": "Tipeku",
+    "inputPlaceholder": "mis. INTP",
+    "inputInvalid": "Periksa keempat huruf.",
+    "inputConfirm": "Lihat dengan tipe ini",
+    "ansA2": "A, pasti",
+    "ansA1": "Agak A",
+    "ansB1": "Agak B",
+    "ansB2": "B, pasti",
+    "prev": "Sebelumnya",
+    "yourType": "4 hurufku",
+    "strClear": "Jelas",
+    "strNormal": "Sedang",
+    "strSlight": "Tipis",
+    "change": "Ubah",
+    "toMatch": "Temui favoritmu",
+    "retake": "Ulangi",
+    "pick": "Mau bertemu siapa?",
+    "me": "Aku",
+    "bringTitle": "Yang dibawa masing-masing",
+    "talkTitle": "Cara kalian mengobrol",
+    "clashTitle": "Di mana kalian bentrok",
+    "fixTitle": "Cara meredakannya",
+    "sceneTitle": "Satu hari bersama",
+    "lineTitle": "Kata {name}",
+    "otherCreator": "Temui favorit lain",
+    "changeType": "Ubah hurufku",
+    "bonusStart": "Empat huruf dari Saju",
+    "bonusTitle": "Tipeku dari Saju",
+    "bonusLogin": "Masuk untuk mengambil",
+    "bonusBirth": "Isi ulang tahunku",
+    "rowSaju": "Empat huruf dari Saju",
+    "rowMine": "4 hurufku",
+    "same": "{n} dari 4 sama",
+    "tiltEven": "Seimbang",
+    "tiltSome": "Agak",
+    "tiltClear": "Jelas",
+    "near": "Tipe yang dekat",
+    "timeUnknown": "Berdasarkan jam lahir tidak diketahui",
+    "bonusLoading": "Sedang membaca Saju-mu.",
+    "bonusError": "Empat huruf Saju gagal dimuat.",
+    "letterE": "Ekstrover",
+    "letterI": "Introver",
+    "letterS": "Sensing",
+    "letterN": "Intuisi",
+    "letterT": "Berpikir",
+    "letterF": "Perasaan",
+    "letterJ": "Menilai",
+    "letterP": "Mengamati",
+    "backToList": "Daftar Chemi"
+  },
+  "quiz": [
+    {
+      "stem": "Seharian penuh kamu kosong.",
+      "a": "Aku langsung memikirkan siapa yang mau kutemui.",
+      "b": "Aku senang punya waktu sendirian."
+    },
+    {
+      "stem": "Saat bercerita tentang perjalanan, aku biasanya membahas",
+      "a": "ke mana aku pergi dan apa yang terjadi.",
+      "b": "suasananya dan ide yang muncul."
+    },
+    {
+      "stem": "Seorang teman menceritakan masalahnya.",
+      "a": "Aku lebih dulu membantu mencari solusi.",
+      "b": "Aku lebih dulu mendengar perasaannya."
+    },
+    {
+      "stem": "Dua minggu lagi aku bepergian.",
+      "a": "Aku menyusun rencana dan memesan sekarang.",
+      "b": "Aku memesan yang pokok saja, sisanya diputuskan di sana."
+    },
+    {
+      "stem": "Ada pertemuan dengan orang-orang baru.",
+      "a": "Aku bergabung dan mulai mengobrol.",
+      "b": "Aku mendengarkan dulu, bergabung belakangan."
+    },
+    {
+      "stem": "Saat mempelajari hal baru, aku suka",
+      "a": "langkah yang jelas dan contoh nyata.",
+      "b": "gambaran besar dan ke mana itu bisa mengarah."
+    },
+    {
+      "stem": "Aku harus membuat pilihan yang sulit.",
+      "a": "Aku menimbang fakta dan alasannya.",
+      "b": "Aku memikirkan perasaan orang-orang."
+    },
+    {
+      "stem": "Hari libur sudah dekat.",
+      "a": "Aku suka punya rencana.",
+      "b": "Aku suka melihat ke mana hari itu mengalir."
+    },
+    {
+      "stem": "Setelah seminggu yang sibuk, aku mengisi tenaga dengan",
+      "a": "menghabiskan waktu bersama orang lain.",
+      "b": "waktu tenang sendirian."
+    },
+    {
+      "stem": "Saat memulai sesuatu yang baru, aku bertolak dari",
+      "a": "cara yang sudah terbukti berhasil.",
+      "b": "kemungkinan yang bisa terjadi."
+    },
+    {
+      "stem": "Saat teman-teman berbeda pendapat, aku mencari",
+      "a": "apa yang adil.",
+      "b": "cara agar semua tetap dekat."
+    },
+    {
+      "stem": "Saat tenggat masih jauh, aku",
+      "a": "mulai lebih awal dan bekerja stabil.",
+      "b": "menunggu semangat datang lalu bekerja sekaligus."
+    }
+  ]
+}
