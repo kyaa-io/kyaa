@@ -568,32 +568,6 @@ export const messages = {
     ru: "Нам не удалось завершить вход в систему. Проверьте свою учетную запись и код подтверждения, затем попробуйте снова."
 
   },
-  "mc426e8d8a8f2": {
-    "ja": "ログインを完了できませんでした。GoogleまたはAppleアカウントを確認して、もう一度お試しください。",
-    "zh-Hans": "无法完成登录。请检查 Google 或 Apple 账户后重试。",
-    "zh-Hant": "無法完成登入。請檢查 Google 或 Apple 帳戶後重試。",
-    "es": "No pudimos completar el inicio de sesión. Comprueba tu cuenta de Google o Apple e inténtalo de nuevo.",
-    "id": "Kami tidak dapat menyelesaikan proses masuk. Periksa akun Google atau Apple, lalu coba lagi.",
-    "vi": "Không thể hoàn tất đăng nhập. Kiểm tra tài khoản Google hoặc Apple rồi thử lại.",
-    "th": "ดำเนินการเข้าสู่ระบบไม่สำเร็จ ตรวจสอบบัญชี Google หรือ Apple แล้วลองอีกครั้ง",
-    "pt": "Não foi possível concluir o login. Confira sua conta Google ou Apple e tente novamente.",
-    "fr": "Impossible de terminer la connexion. Vérifiez votre compte Google ou Apple, puis réessayez.",
-    ru: "Нам не удалось завершить вход в систему. Проверьте свою учетную запись Google или Apple , затем попробуйте снова."
-
-  },
-  "m2c842480d657": {
-    "ja": "ログインを完了できませんでした。Googleアカウントを確認して、もう一度お試しください。",
-    "zh-Hans": "无法完成登录。请检查 Google 账户后重试。",
-    "zh-Hant": "無法完成登入。請檢查 Google 帳戶後重試。",
-    "es": "No pudimos completar el inicio de sesión. Comprueba tu cuenta de Google e inténtalo de nuevo.",
-    "id": "Kami tidak dapat menyelesaikan proses masuk. Periksa akun Google, lalu coba lagi.",
-    "vi": "Không thể hoàn tất đăng nhập. Kiểm tra tài khoản Google rồi thử lại.",
-    "th": "ดำเนินการเข้าสู่ระบบไม่สำเร็จ ตรวจสอบบัญชี Google แล้วลองอีกครั้ง",
-    "pt": "Não foi possível concluir o login. Confira sua conta Google e tente novamente.",
-    "fr": "Impossible de terminer la connexion. Vérifiez votre compte Google, puis réessayez.",
-    ru: "Нам не удалось завершить вход в систему. Проверьте свою учетную запись Google и попробуйте снова."
-
-  },
   "mcontinueWithX": {
     "ja": "Xで続ける",
     "zh-Hans": "使用X继续",
@@ -617,5 +591,17 @@ export const messages = {
     "pt": "Sua conta do X não tem e-mail. Digite o código que enviamos por e-mail para concluir o cadastro com esta conta do X.",
     "fr": "Votre compte X n’a pas d’adresse e-mail. Saisissez le code envoyé par e-mail pour terminer l’inscription avec ce compte X.",
     "ru": "У вашего аккаунта X нет почты. Введите код из письма, чтобы завершить регистрацию с этим аккаунтом X."
+  },
+  "mxEmailStepTitle": {
+    "ja": "メールアドレスを確認してください。",
+    "zh-Hans": "请确认你的邮箱。",
+    "zh-Hant": "請確認你的電子郵件。",
+    "es": "Confirma tu correo.",
+    "id": "Konfirmasi email kamu.",
+    "vi": "Xác nhận email của bạn.",
+    "th": "ยืนยันอีเมลของคุณ",
+    "pt": "Confirme seu e-mail.",
+    "fr": "Confirmez votre adresse e-mail.",
+    "ru": "Подтвердите свою почту."
   }
 } satisfies Record<string, TranslatedMessage>;

@@ -22,6 +22,24 @@ export const SESSION_SYNCHRONIZATION_TIMEOUT = "SESSION_SYNCHRONIZATION_TIMEOUT"
 export const SESSION_SYNCHRONIZATION_FAILED = "SESSION_SYNCHRONIZATION_FAILED";
 const SDK_OPERATION_TIMEOUT_MS = 30_000;
 const WALLET_RECONCILIATION_TIMEOUT_MS = 5_000;
+// Privy itself waits up to 30 s for its wallet frame before it starts creating (SDK 3.35.1), so a shorter deadline gave up
+// on wallets that were about to arrive. One browser try; after it the server creates the wallet (createMissingWallet).
+export const WALLET_CREATION_TIMEOUT_MS = 45_000;
+// A browser wallet creation that never ended in this tab. If the frame was not ready in time, Privy opens its own
+// "Creating your wallet" window that never finishes and cannot be closed (privy-io/examples#152); only a new page removes
+// it, and the new page must not start that creation again.
+const WALLET_GAVE_UP_KEY = "byus.wallet.gave-up.v1";
+function walletGaveUp(ownerId: string): boolean {
+  try { return window.sessionStorage.getItem(WALLET_GAVE_UP_KEY) === ownerId; } catch { return false; }
+}
+function forgetWalletGaveUp(): void {
+  try { window.sessionStorage.removeItem(WALLET_GAVE_UP_KEY); } catch { /* nothing was remembered */ }
+}
+/** False when the tab cannot remember it: then no reload, so a reload can never repeat forever. */
+function rememberWalletGaveUp(ownerId: string): boolean {
+  try { window.sessionStorage.setItem(WALLET_GAVE_UP_KEY, ownerId); } catch { /* checked below */ }
+  return walletGaveUp(ownerId);
+}
 // A sign-in SDK that is only slow (its user, wallet or token arrives after the deadline) is waited for again
 // instead of ending the sign-in: the exchange resumes by itself, and only a real failure shows the retry link.
 export const SDK_WAIT_ROUNDS = 4;
@@ -61,6 +79,10 @@ function browserLocation(): string | null {
   return `${window.location.pathname}${window.location.search}${window.location.hash}`;
 }
 
+function isLoginLocation(location: string): boolean {
+  return new URL(location, "https://byus.local").pathname.endsWith("/login");
+}
+
 function normalizedInput(input: SessionTransitionInput): Omit<ActiveTransition, "generation" | "seenSdkOwner"> {
   const locale = sanitizeLocale(input.locale);
   const returnTo = withLocalePath(sanitizeReturnTo(input.returnTo), locale);
@@ -98,6 +120,8 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
   const generationRef = useRef(0);
   const previousSdkOwnerRef = useRef<string | null>(null);
   const walletCreationsRef = useRef(new Map<string, Promise<unknown>>());
+  // True once this page left a browser wallet creation hanging, possibly behind Privy's unclosable window.
+  const walletHungRef = useRef(false);
   const requestControllerRef = useRef<AbortController | null>(null);
   const sdkOwnerId = sdkReady && authenticated ? user?.id ?? null : null;
   const latestSdkOwnerRef = useRef(sdkOwnerId);
@@ -147,6 +171,8 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
     promise = (async () => {
       let stage = refreshUser && createWallet ? "login.user" : "login.token";
       let walletDiagnostic: WalletDiagnostic | undefined;
+      // The sign-in goes on without a browser wallet: the server creates it. Recorded once the session answers.
+      let walletMissing: { reason: SignupReason } | null = null;
       let requestController: AbortController | null = null;
       let diagnosticClockValid = true;
       const diagnosticNow = () => {
@@ -165,37 +191,45 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
           );
           if (!hasEmbeddedWallet(currentUser)) {
             stage = "login.wallet";
-            const waitStarted = diagnosticNow();
-            try {
-              let walletCreation = walletCreationsRef.current.get(ownerId);
-              if (!walletCreation) {
-                const underlying = createWallet();
-                walletCreation = underlying;
-                walletCreationsRef.current.set(ownerId, underlying);
-                void underlying.finally(() => {
-                  if (walletCreationsRef.current.get(ownerId) === underlying) walletCreationsRef.current.delete(ownerId);
-                }).catch(() => undefined);
-              }
-              await withOperationDeadline(walletCreation, SDK_OPERATION_TIMEOUT_MS);
-              walletDiagnostic = { walletWaitOutcome: "succeeded", walletWaitMs: elapsed(waitStarted, 120_000), walletReconciliation: "not_needed", walletReconciliationMs: 0 };
-            } catch (walletError) {
-              walletDiagnostic = { walletWaitOutcome: walletError instanceof RequestTimeoutError ? "timeout" : "error", walletWaitMs: elapsed(waitStarted, 120_000), walletReconciliation: "not_needed", walletReconciliationMs: 0 };
-              if (!(walletError instanceof RequestTimeoutError)) throw walletError;
-              assertCurrent(ownerId, generation);
-              const reconciliationStarted = diagnosticNow();
-              let reconciliation: WalletDiagnostic["walletReconciliation"];
+            if (walletGaveUp(ownerId)) {
+              walletMissing = { reason: "timeout" };
+            } else {
+              const waitStarted = diagnosticNow();
               try {
-                const reconciledUser = await withOperationDeadline(refreshUser(), WALLET_RECONCILIATION_TIMEOUT_MS);
+                let walletCreation = walletCreationsRef.current.get(ownerId);
+                if (!walletCreation) {
+                  const underlying = createWallet();
+                  walletCreation = underlying;
+                  walletCreationsRef.current.set(ownerId, underlying);
+                  void underlying.finally(() => {
+                    if (walletCreationsRef.current.get(ownerId) === underlying) walletCreationsRef.current.delete(ownerId);
+                  }).catch(() => undefined);
+                }
+                await withOperationDeadline(walletCreation, WALLET_CREATION_TIMEOUT_MS);
+                walletDiagnostic = { walletWaitOutcome: "succeeded", walletWaitMs: elapsed(waitStarted, 120_000), walletReconciliation: "not_needed", walletReconciliationMs: 0 };
+              } catch (walletError) {
+                const timedOut = walletError instanceof RequestTimeoutError;
+                walletDiagnostic = { walletWaitOutcome: timedOut ? "timeout" : "error", walletWaitMs: elapsed(waitStarted, 120_000), walletReconciliation: "not_needed", walletReconciliationMs: 0 };
                 assertCurrent(ownerId, generation);
-                if (reconciledUser.id !== ownerId) throw new StaleLoginIdentityError();
-                reconciliation = hasEmbeddedWallet(reconciledUser) ? "wallet_found" : "wallet_missing";
-              } catch (reconciliationError) {
-                assertCurrent(ownerId, generation);
-                if (reconciliationError instanceof StaleLoginIdentityError) throw reconciliationError;
-                reconciliation = reconciliationError instanceof RequestTimeoutError ? "timeout" : "error";
+                const reconciliationStarted = diagnosticNow();
+                let reconciliation: WalletDiagnostic["walletReconciliation"];
+                try {
+                  const reconciledUser = await withOperationDeadline(refreshUser(), WALLET_RECONCILIATION_TIMEOUT_MS);
+                  assertCurrent(ownerId, generation);
+                  if (reconciledUser.id !== ownerId) throw new StaleLoginIdentityError();
+                  reconciliation = hasEmbeddedWallet(reconciledUser) ? "wallet_found" : "wallet_missing";
+                } catch (reconciliationError) {
+                  assertCurrent(ownerId, generation);
+                  if (reconciliationError instanceof StaleLoginIdentityError) throw reconciliationError;
+                  reconciliation = reconciliationError instanceof RequestTimeoutError ? "timeout" : "error";
+                }
+                if (timedOut) walletDiagnostic = { ...walletDiagnostic, walletReconciliation: reconciliation, walletReconciliationMs: elapsed(reconciliationStarted, 30_000) };
+                if (reconciliation !== "wallet_found") {
+                  reportRecoveryFailure("login.wallet", walletError);
+                  walletMissing = { reason: timedOut ? "timeout" : "session_error" };
+                  if (timedOut && rememberWalletGaveUp(ownerId)) walletHungRef.current = true;
+                }
               }
-              walletDiagnostic = { ...walletDiagnostic, walletReconciliation: reconciliation, walletReconciliationMs: elapsed(reconciliationStarted, 30_000) };
-              if (reconciliation !== "wallet_found") throw walletError;
             }
             assertCurrent(ownerId, generation);
           }
@@ -213,7 +247,7 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
         const { response, body } = await withRequestDeadline(async (signal) => {
           const response = await fetch("/api/auth/session", {
             method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-            body: JSON.stringify({ locale: toContentLocale(locale) }), cache: "no-store", signal,
+            body: JSON.stringify({ locale: toContentLocale(locale), ...(walletMissing ? { createMissingWallet: true } : {}) }), cache: "no-store", signal,
           });
           const body = await response.json().catch(() => null) as { profile?: { completed?: boolean }; error?: { code?: string; providers?: unknown } } | null;
           return { response, body };
@@ -231,6 +265,8 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
         }
         assertCurrent(ownerId, generation);
         sdkWaitsRef.current = 0;
+        // The wallet step's own failure stays on record; the same attempt then succeeds.
+        if (walletMissing) signupFunnelTracker.result(measurement, "failed", "wallet", walletMissing.reason, diagnosticClockValid ? walletDiagnostic : undefined);
         signupFunnelTracker.result(measurement, "succeeded", "session", "none", diagnosticClockValid ? walletDiagnostic : undefined);
         markAvatarSessionReady(ownerId);
         window.dispatchEvent(new Event("kyaa:login-synchronized"));
@@ -244,6 +280,11 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
         setError(null);
         setSnapshot({ ready: true, pending: false, ownerId, generation, destination });
         const location = browserLocation();
+        forgetWalletGaveUp();
+        if (walletHungRef.current) {
+          window.location.replace(location && !isLoginLocation(location) ? location : destination);
+          return;
+        }
         // LoginPage owns return navigation after the SDK has cleaned its OAuth URL.
         if (destination !== provisionalDestination && location === provisionalDestination) (router.replace as (href: string) => void)(destination);
       } catch (caught) {
@@ -268,6 +309,12 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
         setError(nextError);
         setSnapshot({ ready: false, pending: false, ownerId, generation, destination: null });
         const location = browserLocation();
+        // A page that skipped the browser creation and still failed lets the next try create it in the browser again.
+        if (!walletHungRef.current) forgetWalletGaveUp();
+        else {
+          window.location.replace(location && !isLoginLocation(location) && location !== provisionalDestination ? location : loginPath);
+          return;
+        }
         if (location === provisionalDestination || location === transition.sourceLocation) (router.replace as (href: string) => void)(loginPath);
       } finally {
         if (synchronizationRef.current?.promise === promise) synchronizationRef.current = null;

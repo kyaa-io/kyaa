@@ -6,6 +6,7 @@ import {
   createPrivyNodeAccessVerifier,
   createPrivyNodeSessionResolver,
   extractEmbeddedEvmWallet,
+  type PrivyNodeClientPort,
 } from "./privy-node-verifier";
 
 describe("@privy-io/node server adapter", () => {
@@ -437,5 +438,54 @@ it("uses the same verified custom identity and unchanged wallet during session s
   await expect(resolver.resolve("token", 91342)).resolves.toMatchObject({
     identity: { privyUserId: user.id, verifiedEmail: "fan@example.com" },
     wallet: { chainId: 91342, address: "0x1111111111111111111111111111111111111111" },
+  });
+});
+
+describe("a sign-in whose browser gave up on the wallet", () => {
+  const account = { type: "google_oauth", subject: "g", email: "fan@example.com", verified_at: 20 };
+  const bare = { id: "did:privy:user-1", linked_accounts: [account] };
+  const withWallet = { id: "did:privy:user-1", linked_accounts: [account, providerWallet] };
+  const claims = () => ({ auth: () => ({ verifyAccessToken: vi.fn().mockResolvedValue({ app_id: "app-1", user_id: "did:privy:user-1" }) }) });
+  const resolverFor = (users: { _get: ReturnType<typeof vi.fn>; pregenerateWallets: ReturnType<typeof vi.fn> }) =>
+    createPrivyNodeSessionResolver(providerConfig, { utils: claims, users: () => users as unknown as ReturnType<PrivyNodeClientPort["users"]> }, { sleep: vi.fn().mockResolvedValue(undefined) });
+
+  it("looks briefly for a late wallet, then creates it once on the server", async () => {
+    const users = { _get: vi.fn().mockResolvedValue(bare), pregenerateWallets: vi.fn().mockResolvedValue(withWallet) };
+    await expect(resolverFor(users).resolve("token", 91342, { createMissingWallet: true }))
+      .resolves.toMatchObject({ wallet: { chainId: 91342, address: providerWallet.address } });
+    expect(users._get).toHaveBeenCalledTimes(8);
+    expect(users.pregenerateWallets).toHaveBeenCalledTimes(1);
+    expect(users.pregenerateWallets).toHaveBeenCalledWith("did:privy:user-1", { wallets: [{ chain_type: "ethereum" }] }, { timeout: 12_000, maxRetries: 0 });
+  });
+
+  it("never creates a wallet unless the browser said it gave up", async () => {
+    const users = { _get: vi.fn().mockResolvedValue(bare), pregenerateWallets: vi.fn() };
+    await expect(resolverFor(users).resolve("token", 91342)).rejects.toMatchObject({ code: "INVALID_WALLET" });
+    expect(users._get).toHaveBeenCalledTimes(20);
+    expect(users.pregenerateWallets).not.toHaveBeenCalled();
+  });
+
+  it("uses a wallet that arrived instead of creating another", async () => {
+    const users = { _get: vi.fn().mockResolvedValueOnce(bare).mockResolvedValue(withWallet), pregenerateWallets: vi.fn() };
+    await expect(resolverFor(users).resolve("token", 91342, { createMissingWallet: true })).resolves.toMatchObject({ wallet: { chainId: 91342 } });
+    expect(users.pregenerateWallets).not.toHaveBeenCalled();
+  });
+
+  it("creates nothing for a sign-in that has no verified email", async () => {
+    const users = { _get: vi.fn().mockResolvedValue({ id: "did:privy:user-1", linked_accounts: [{ type: "twitter_oauth" }] }), pregenerateWallets: vi.fn() };
+    await expect(resolverFor(users).resolve("token", 91342, { createMissingWallet: true })).rejects.toMatchObject({ code: "VERIFIED_EMAIL_REQUIRED" });
+    expect(users.pregenerateWallets).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the browser's wallet landed first", withWallet, true],
+    ["nothing was created", bare, false],
+  ] as const)("reads the user once more when Privy refuses the creation: %s", async (_name, after, passes) => {
+    const get = vi.fn().mockResolvedValue(bare);
+    const users = { _get: get, pregenerateWallets: vi.fn(async () => { get.mockResolvedValue(after); throw Object.assign(new Error("refused"), { status: 400 }); }) };
+    const outcome = resolverFor(users).resolve("token", 91342, { createMissingWallet: true });
+    if (passes) await expect(outcome).resolves.toMatchObject({ wallet: { address: providerWallet.address } });
+    else await expect(outcome).rejects.toMatchObject({ code: "INVALID_WALLET" });
+    expect(users.pregenerateWallets).toHaveBeenCalledTimes(1);
   });
 });

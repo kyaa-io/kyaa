@@ -98,6 +98,14 @@ describe("POST /api/auth/session diagnostics", () => {
     expect(JSON.stringify(info.mock.calls)).not.toContain("secret-sentinel");
   });
 
+  it("passes the browser's wallet give-up to the resolver and rejects any other extra field", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);vi.spyOn(console,"error").mockImplementation(() => undefined);
+    expect((await POST(request({ locale: "ko", createMissingWallet: true }))).status).toBe(200);
+    expect(mocks.resolve).toHaveBeenLastCalledWith("access-token-secret-sentinel", 91342, { createMissingWallet: true });
+    expect((await POST(request({ locale: "ko", walletAddress: wallet.address }))).status).toBe(400);
+    expect(mocks.resolve).toHaveBeenCalledTimes(1);
+  });
+
   it("returns the authenticated database UUID only for the fan point contract", async () => {
     vi.spyOn(console, "info").mockImplementation(() => undefined);
     const appUserId="71000000-0000-4000-8000-000000000001";
