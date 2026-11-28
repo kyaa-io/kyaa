@@ -1,0 +1,50 @@
+/* 결과 끝 '다른 최애 · 다른 콘텐츠'. 결과 배치(그리드)의 마지막 전체 폭 칸이고, 390의 고정 주 버튼은 이 구역 위에서 멈춘다. */
+.loop {
+  order: 20;
+  grid-column: 1 / -1;
+  display: grid;
+  min-width: 0;
+  gap: var(--space-6);
+}
+.section {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-4);
+}
+.section h2 {
+  margin: 0;
+}
+.row li {
+  width: 88px;
+}
+.cell {
+  display: grid;
+  min-height: var(--min-target);
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  color: var(--color-ink);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.cell:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: calc(var(--focus-width) * -1);
+}
+.cell[aria-busy="true"] {
+  opacity: 0.6;
+}
+.face,
+.thumb {
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--space-1);
+  object-fit: cover;
+}
+.face {
+  border-radius: var(--radius-pill);
+}
+.thumb {
+  border-radius: var(--radius-media);
+}

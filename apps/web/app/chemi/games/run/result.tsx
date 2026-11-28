@@ -1,6 +1,8 @@
 "use client";
 
 import { runTitle } from "../titles";
+import { ResultLoop } from "@/features/chemi/ui/result/result-loop";
+import { parseAppLocale } from "@/i18n/locales";
 import { runDateLabel } from "@/features/chemi/i18n/calendar-label";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { FanAction } from "@/components/fan-ui/fan-action";
@@ -117,5 +119,6 @@ export function ResultStage({ character, copy, locale, names, rows, loaded, stat
       </div>}
     </div>
     <Ranking rows={rows} loaded={loaded} copy={copy} locale={locale} names={names} near onAll={onAllRanks} />
+    <ResultLoop locale={parseAppLocale(locale)} content="run" character={character} />
   </div>;
 }

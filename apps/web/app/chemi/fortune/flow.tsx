@@ -537,6 +537,10 @@ export function FortuneFlow({
                 )}
               </div>
             )}
+            {/* 기다리는 화면의 실측 참여자 수 한 줄. 최애의 말이 아니라 화면 글이다(K-9ca308, K-7ddb53). */}
+            {step === "calc" && participation && (
+              <FanText role="meta">{text(`${participation.period}Views`, { count: participation.count.toLocaleString(locale) })}</FanText>
+            )}
             {talk === 1 && result && (
               <div className={styles.card}>
                 <div className={styles.score}>
