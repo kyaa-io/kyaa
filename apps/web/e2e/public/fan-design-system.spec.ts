@@ -14,7 +14,7 @@ for (const route of ["/", "/live", "/live/calendar", "/my"]) {
     await expect(heading).toHaveCSS("font-weight", "800");
     if (route === "/") {
       await expect(page.locator('[data-fan-section-header="editorial"]')).toHaveCount(3);
-      await expect(page.locator('[data-fan-section-header="editorial"]').first()).toHaveCSS("margin-bottom", "16px");
+      await expect(page.locator('[data-fan-section-header="editorial"]').first()).toHaveCSS("margin-bottom", "12px");
     }
     if (route === "/my") {
       await expect(page.getByRole("link", { name: "로그인하기", exact: true })).toBeVisible();
