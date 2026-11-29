@@ -64,7 +64,7 @@ export function MonthDetail({ month, monthName, months, onOpen, catalog, locale 
       <dl className={styles.days}>
         <div>
           <FanText as="dt" role="meta">{copy.topDay}</FanText>
-          <FanText as="dd" role="item" className={styles.good}>{day(detail.bestDay)}</FanText>
+          <FanText as="dd" role="item">{day(detail.bestDay)}</FanText>
         </div>
         <div>
           <FanText as="dt" role="meta">{copy.softDay}</FanText>
@@ -72,8 +72,7 @@ export function MonthDetail({ month, monthName, months, onOpen, catalog, locale 
         </div>
       </dl>
       <ul className={styles.monthFields}>
-        {fields.map(field => <li data-row="" key={field}
-          data-best={detail.strongest === field || undefined} data-gentle={detail.gentle === field || undefined}>
+        {fields.map(field => <li data-row="" key={field} data-gentle={detail.gentle === field || undefined}>
           <FanText role="meta">{fieldName(field)}</FanText>
           <FanNumber locale={locale} value={detail.fields[field]} />
         </li>)}
@@ -82,7 +81,7 @@ export function MonthDetail({ month, monthName, months, onOpen, catalog, locale 
         <FanText as="p" role="label">{copy.todo}</FanText>
         <ul>
           {[detail.strongest, detail.gentle].map((field, index) => <li data-row="" key={field}>
-            <FanText role="meta" className={index ? styles.gentle : styles.good}>{fieldName(field)}</FanText>
+            <FanText role="meta" className={index ? styles.gentle : undefined}>{fieldName(field)}</FanText>
             <FanText role="body">{text[detail.suggestions[index]!]}</FanText>
           </li>)}
         </ul>
@@ -95,7 +94,7 @@ export function MonthDetail({ month, monthName, months, onOpen, catalog, locale 
     </> : <>
       {failed === month && <FanState inline bodyTitle kind="error" title={copy.monthFailure} />}
       <FanAction loading={busy} onClick={() => months.freeLeft > 0 ? void open() : setConfirm(true)}>
-        {months.freeLeft > 0 ? openLabel : fillCopy(copy.openPrice, { month: monthName, price })}
+        {months.freeLeft > 0 ? copy.open : fillCopy(copy.openPrice, { price })}
       </FanAction>
     </>}
     <ExtraPlayDialog open={confirm} onOpenChange={setConfirm} onConfirm={() => void open()} busy={busy}

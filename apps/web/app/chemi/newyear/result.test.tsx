@@ -57,7 +57,7 @@ it("처음에는 가장 좋은 달이 골라져 있고, 무료가 남으면 확�
   expect(container.querySelector('ol [aria-pressed="true"]')?.textContent).toContain("12월");
   expect(screen.getByText("오늘 무료 3번 남음")).toBeTruthy();
   expect(container.textContent).not.toMatch(/₩|원/);
-  fireEvent.click(screen.getByRole("button", { name: "12월 풀이 열기" }));
+  fireEvent.click(screen.getByRole("button", { name: "열기" }));
   expect(onOpenMonth).toHaveBeenCalledWith(12, 0);
   expect(screen.queryByRole("dialog")).toBeNull();
 });
@@ -65,7 +65,7 @@ it("처음에는 가장 좋은 달이 골라져 있고, 무료가 남으면 확�
 it("무료를 다 쓰면 마일리지 값을 보이고 확인한 뒤에만 연다", async () => {
   const { onOpenMonth } = show({ freeLeft: 0, cost: 30, points: 100, opened: [] });
   expect(screen.queryByText(/오늘 무료/)).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "30 마일리지로 12월 풀이 열기" }));
+  fireEvent.click(screen.getByRole("button", { name: "30 마일리지로 열기" }));
   expect(onOpenMonth).not.toHaveBeenCalled();
   expect(screen.getByRole("dialog", { name: "12월 풀이 열기" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "30 마일리지 쓰고 열기" }));
@@ -74,7 +74,7 @@ it("무료를 다 쓰면 마일리지 값을 보이고 확인한 뒤에만 연�
 
 it("마일리지가 모자라면 확인 창에서 쓸 수 없고 모으는 곳으로 안내한다", () => {
   const { onOpenMonth } = show({ freeLeft: 0, cost: 50, points: 20, opened: [] });
-  fireEvent.click(screen.getByRole("button", { name: "50 마일리지로 12월 풀이 열기" }));
+  fireEvent.click(screen.getByRole("button", { name: "50 마일리지로 열기" }));
   const pay = screen.getByRole("button", { name: "50 마일리지 쓰고 열기" }) as HTMLButtonElement;
   expect(pay.disabled).toBe(true);
   expect(screen.getByText("마일리지가 30 마일리지 모자라요")).toBeTruthy();
@@ -90,12 +90,13 @@ it("연 달은 풀이를 바로 보이고 표에 연 표시를 둔다. 다른 �
   expect(screen.getByText(ko.readingUi.depthRestB)).toBeTruthy();
   expect(container.querySelectorAll(`[aria-label="${ko.newyear.opened}"]`)).toHaveLength(1);
   fireEvent.click(screen.getByRole("button", { name: /^3월/ }));
-  expect(screen.getByRole("button", { name: "3월 풀이 열기" })).toBeTruthy();
+  expect(screen.getByRole("heading", { level: 3, name: "3월 풀이" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "열기" })).toBeTruthy();
   expect(screen.queryByText(ko.readingUi.depthFandomA)).toBeNull();
 });
 
 it("열지 못하면 그 달에 오류 한 줄을 둔다", async () => {
   show(free, vi.fn(async () => false));
-  fireEvent.click(screen.getByRole("button", { name: "12월 풀이 열기" }));
+  fireEvent.click(screen.getByRole("button", { name: "열기" }));
   expect(await screen.findByText(ko.newyear.monthFailure.replace(/\.$/, ""), { exact: false })).toBeTruthy();
 });

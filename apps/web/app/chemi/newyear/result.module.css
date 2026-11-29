@@ -101,7 +101,7 @@
   top: var(--space-1);
   right: var(--space-1);
   display: grid;
-  color: var(--color-accent-ink);
+  color: var(--color-ink);
 }
 /* 고른 달 풀이: 열두 달 표 바로 아래, 선 하나로 나눈다. */
 .month {
@@ -153,9 +153,6 @@
   gap: var(--space-1);
   padding-block: var(--space-2);
   border-bottom: 1px solid var(--color-line-subtle);
-}
-.monthFields li[data-best] > * {
-  color: var(--color-accent-ink);
 }
 .monthFields li[data-gentle] > * {
   color: var(--color-warning);

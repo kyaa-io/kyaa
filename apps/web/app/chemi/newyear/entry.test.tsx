@@ -42,8 +42,8 @@ it("달을 열 때 보인 값을 보내고, 거절되면 서버의 지금 상태
   }));
   render(<ReadingCopyProvider value={catalog}><NewYearEntry catalog={catalog} locale="ko" /></ReadingCopyProvider>);
   fireEvent.click(screen.getByRole("button", { name: catalog.readingUi.seeReading }));
-  fireEvent.click(await screen.findByRole("button", { name: "12월 풀이 열기" }));
-  expect(await screen.findByRole("button", { name: "10 마일리지로 12월 풀이 열기" })).toBeTruthy();
+  fireEvent.click(await screen.findByRole("button", { name: "열기" }));
+  expect(await screen.findByRole("button", { name: "10 마일리지로 열기" })).toBeTruthy();
   expect(calls).toEqual([
     ["/api/chemi/newyear", {}],
     ["/api/chemi/newyear/month", { month: 12, cost: 0 }],
