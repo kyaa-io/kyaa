@@ -169,7 +169,13 @@ begin
       $b$elsif tg_table_name='fan_reactions' then if to_jsonb(new)->>'backfilled_at' is not null then return new; end if;$b$),
     ('public.list_admin_event_participants(uuid,uuid,text,timestamptz,timestamptz,uuid,integer,text,timestamptz,timestamptz,text)',
       $a$where p_event in ('x-mission','page-like') and r.business_status='completed'$a$,
-      $b$where p_event in ('x-mission','page-like') and r.business_status='completed' and r.backfilled_at is null$b$)
+      $b$where p_event in ('x-mission','page-like') and r.business_status='completed' and r.backfilled_at is null$b$),
+    ('public.read_public_past_event_stats()',
+      $a$where c.slug='x-opening-1116'),$a$,
+      $b$where c.slug='x-opening-1116' and r.backfilled_at is null),$b$),
+    ('public.read_public_past_event_stats()',
+      $a$where r.completed_at>=w.starts_at and $a$,
+      $b$where r.backfilled_at is null and r.completed_at>=w.starts_at and $b$)
   ) as p(target,anchor,replacement) loop
     def:=pg_catalog.pg_get_functiondef(patch.target::regprocedure);
     if position(patch.anchor in def)=0 then raise exception 'FAN_STAR_PATCH_ANCHOR_MISSING: %',patch.target; end if;
