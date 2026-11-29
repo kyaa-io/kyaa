@@ -310,6 +310,19 @@ describe("fan-made (Unverified) creator pages", () => {
     expect(detail.page.unverified).toBe(true);
   });
 
+  it("marks a page whose official mark alone is off with noOfficialMark, not unverified", async () => {
+    const noMarkCelebrity = "30000000-0000-4000-8000-000000000005";
+    const withNoMark = (rpc: (name: string, args: Record<string, unknown>) => Promise<unknown>) => createGroupHandler({ rpc, authorize: vi.fn(), authorizeAdmin: vi.fn(),
+      unverifiedCreators: async () => ({ ids: new Set([unverifiedCelebrity]), slugs: new Set(["fan-made"]) }), creatorsWithoutOfficialMark: async () => ({ ids: new Set([noMarkCelebrity]) }) });
+    const rpc = vi.fn().mockResolvedValueOnce({ items: [page(noMarkCelebrity), page(unverifiedCelebrity), page(officialCelebrity)], nextCursor: null })
+      .mockResolvedValueOnce({ page: page(noMarkCelebrity), membership: null, bookmarked: false });
+    const list = await (await withNoMark(rpc)("directory", req("/api/groups", undefined, null))).json();
+    expect(list.items.map((item: { unverified?: boolean; noOfficialMark?: boolean }) => [item.unverified ?? false, item.noOfficialMark ?? false])).toEqual([[false, true], [true, false], [false, false]]);
+    const detail = await (await withNoMark(rpc)("detail", req("/api/groups/x", undefined, null), { id: me })).json();
+    expect(detail.page.noOfficialMark).toBe(true);
+    expect(detail.page).not.toHaveProperty("unverified");
+  });
+
   it("answers as before when no fan-made page list is wired", async () => {
     const s = setup();
     s.rpc.mockResolvedValueOnce({ items: [page(unverifiedCelebrity)], nextCursor: null });

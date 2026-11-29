@@ -73,7 +73,8 @@ const parseList = (value:unknown)=>groupListSchema.parse(value);
 const SEARCH_DELAY_MS=300;
 // 상점 그림(파일 이름은 처음 만든 때의 것)을 브랜드 신청 배너에 그대로 쓴다.
 const creationArt={fan:'/images/groups/create-fan.webp',brand:'/images/groups/create-hobby.webp'} as const;
-const ROLE_FILTERS=['all','idol','creator','brand','underground_idol'] as const;
+// 언더아이돌 칩은 현재 빼 둔다(사용자 11/30 195734). 역할 값과 등록된 페이지는 그대로이고 '전체'에 남는다.
+const ROLE_FILTERS=['all','idol','creator','brand'] as const;
 const searchTabs:Record<AppLocale,{artists:string;posts:string}>={ko:{artists:'아티스트',posts:'게시글'},get mn() { return this.en; }, en:{artists:'Artists',posts:'Posts'},ja:{artists:'アーティスト',posts:'投稿'},'zh-Hans':{artists:'艺人',posts:'帖子'},'zh-Hant':{artists:'藝人',posts:'貼文'},es:{artists:'Artistas',posts:'Publicaciones'},id:{artists:'Artis',posts:'Postingan'},vi:{artists:'Nghệ sĩ',posts:'Bài viết'},th:{artists:'ศิลปิน',posts:'โพสต์'},pt:{artists:'Artistas',posts:'Publicações'},fr:{artists:'Artistes',posts:'Publications'},ru:{artists:'Артисты',posts:'Публикации'}};
 const desktopQuery = "(min-width: 1024px)";
 function subscribeDesktop(notify: () => void) {
@@ -90,7 +91,7 @@ export function GroupDirectory({locale,initialOwned=false,banners=[],sidebarBann
   const directoryLoginQuery=new URLSearchParams(query?.toString()??'');directoryLoginQuery.set('locale',locale);
   const directoryLogin=fanLoginHref(locale,`/pages/groups?${directoryLoginQuery}`);
   // 취미 분야는 없앴다(사용자 11/28 195105). 옛 `?type=hobby` 링크와 모르는 값은 전체로 읽는다.
-  const requestedType=query.get("type"),type=requestedType==="fan"||requestedType==="brand"?requestedType:"all",search=query.get("search")??"",sort=query.get("sort")??"recent",mine=query.get("mine")??undefined,artistRole=query.get("artistRole")??undefined;
+  const requestedType=query.get("type"),type=requestedType==="fan"||requestedType==="brand"?requestedType:"all",search=query.get("search")??"",sort=query.get("sort")??"recent",mine=query.get("mine")??undefined,requestedRole=query.get("artistRole"),artistRole=ROLE_FILTERS.find(role=>role!=='all'&&role===requestedRole);
   const [searchTab,setSearchTab]=useState<'artists'|'posts'|'users'>('artists');
   const nonFanType=type==='brand';
   const activeRole=!nonFanType?ROLE_FILTERS.find(role=>role!=='all'&&role===artistRole):undefined;
@@ -154,7 +155,7 @@ export function GroupDirectory({locale,initialOwned=false,banners=[],sidebarBann
   const pageCard = (page: GroupList["items"][number]) => {
     const isFan = page.kind === "fan";
     // kyaa official: a fan or brand page tied to a creator or brand record kyaa registered. Pages people open themselves have no such record.
-    const verified = page.kind !== "hobby" && Boolean(page.celebrityId) && !page.unverified;
+    const verified = page.kind !== "hobby" && Boolean(page.celebrityId) && !page.unverified && !page.noOfficialMark;
     const challenge = isFan && (page.challenge ?? (!!page.slug && challengeSlugs.has(page.slug)));
     const event = isFan && page.slug && eventTime !== undefined && openPageLikeEvent(page.slug, eventTime);
     const badge = event
