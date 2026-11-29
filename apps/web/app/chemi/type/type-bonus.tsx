@@ -46,7 +46,7 @@ export function TypeBonus({ copy, locale, type, back }: Readonly<{ copy: Persona
   if (needsLogin || needsBirth) {
     body = (
       <>
-        <FanAction variant="primary" href={needsLogin ? fanLoginHref(locale, here) : `/my/birth?locale=${locale}`}>{needsLogin ? ui.bonusLogin : ui.bonusBirth}</FanAction>
+        <FanAction variant="primary" size="lg" href={needsLogin ? fanLoginHref(locale, here) : `/my/birth?locale=${locale}`}>{needsLogin ? ui.bonusLogin : ui.bonusBirth}</FanAction>
       </>
     );
   } else if (state.status === "error") {
@@ -74,7 +74,7 @@ export function TypeBonus({ copy, locale, type, back }: Readonly<{ copy: Persona
     );
   }
   return (
-    <FanSurface className={styles.bonus}>
+    <FanSurface appearance="plain" className={styles.bonus}>
       <FanHeading as="h2">{ui.bonusTitle}</FanHeading>
       {body}
       <FanAction variant="text" href={back}>← {ui.toMatch}</FanAction>

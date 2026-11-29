@@ -27,14 +27,14 @@ export function TypeQuiz({ copy, onDone }: Readonly<{ copy: PersonalityCopy; onD
       <FanText role="label" className={styles.step}>{answers.length + 1}</FanText>
       <FanHeading as="h2">{question.stem}</FanHeading>
       <div className={styles.options}>
-        <FanSurface className={styles.option}>
+        <FanSurface appearance="plain" className={styles.option}>
           <FanText role="body">{question.a}</FanText>
           <div className={styles.answers}>
             <FanAction variant="neutral" size="sm" onClick={() => answer(-2)}>{ui.ansA2}</FanAction>
             <FanAction variant="neutral" size="sm" onClick={() => answer(-1)}>{ui.ansA1}</FanAction>
           </div>
         </FanSurface>
-        <FanSurface className={styles.option}>
+        <FanSurface appearance="plain" className={styles.option}>
           <FanText role="body">{question.b}</FanText>
           <div className={styles.answers}>
             <FanAction variant="neutral" size="sm" onClick={() => answer(1)}>{ui.ansB1}</FanAction>

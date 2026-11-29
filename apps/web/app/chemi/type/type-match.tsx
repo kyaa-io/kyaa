@@ -53,7 +53,7 @@ export function TypeMatch({ copy, locale, type, creator, onBonus, onOther, onCha
         <div><FanText role="label">{name}</FanText><LetterTiles letters={creatorTypes[creator]} size="sm" /></div>
       </div>
       <FanHeading as="h2">{cards.shapeName}</FanHeading>
-      <FanSurface className={styles.cards}>
+      <FanSurface appearance="plain" className={styles.cards}>
         <section>
           <FanHeading as="h3">{ui.bringTitle}</FanHeading>
           <FanText as="p" role="body"><strong>{ui.me}</strong> {cards.mine}</FanText>
@@ -82,7 +82,7 @@ export function TypeMatch({ copy, locale, type, creator, onBonus, onOther, onCha
         </section>
       </FanSurface>
       <div className={styles.actions}>
-        <FanAction variant="primary" fullWidth onClick={onBonus}>{ui.bonusStart}</FanAction>
+        <FanAction variant="primary" size="lg" onClick={onBonus}>{ui.bonusStart}</FanAction>
         <FanAction variant="neutral" fullWidth onClick={onOther}>{ui.otherCreator}</FanAction>
         <FanAction variant="text" onClick={onChange}>{ui.changeType}</FanAction>
       </div>
