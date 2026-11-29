@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "note": "DESIGN.md 0-1 ①: 장식 마스코트·3D 캐릭터 애셋 등록부. 등록은 감독. 한 파일이 여기 등록된 애셋을 2종 이상 쓰면 N39 가 실패한다. 실제 사진·로고·스탬프는 등록하지 않는다.",
+  "assets": [
+    "/images/past-events/fanpage-likes.webp",
+    "/images/past-events/x-open.webp",
+    "/images/past-events/runmusic.webp",
+    "/images/past-events/kyaa-wave.webp",
+    "/images/past-events/wave-fanpage.webp",
+    "/images/past-events/elina-banksy.webp"
+  ]
+}
