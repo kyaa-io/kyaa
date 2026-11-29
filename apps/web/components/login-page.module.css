@@ -5,6 +5,8 @@
 .contents { display: grid; width: 100%; min-width: 0; gap: 28px; }
 .sessionPage { display: grid; min-height: 100dvh; box-sizing: border-box; place-items: center; padding: 32px 16px; background: var(--color-surface); color: var(--color-ink); font-family:inherit; }
 .sessionContents { display: grid; width: 100%; min-width: 0; gap: 20px; }
+/* Focused by code so a screen reader announces the step; it is not a control, so it draws no ring. Its buttons keep theirs. */
+.stepAnnouncement:focus { outline: none; }
 .panel { display: grid; width: min(100%, 440px); box-sizing: border-box; gap: 28px; padding: 32px 24px; border: 1px solid color-mix(in srgb, var(--color-line) 72%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--color-surface) 96%, transparent); box-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink) 5%, transparent), 0 4px 12px color-mix(in srgb, var(--color-ink) 3%, transparent); }
 .gatewayPanel { display: grid; width: min(100%, 1120px); min-height: clamp(35rem, calc(100dvh - var(--space-16) - var(--space-16) - var(--space-8)), 45rem); box-sizing: border-box; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface); }
 .passportVisual { position: relative; isolation: isolate; display: grid; min-width: 0; overflow: hidden; align-content: center; padding: var(--space-10) var(--space-8); border-right: 1px solid var(--color-accent-line); background: var(--color-accent-soft); }

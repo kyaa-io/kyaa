@@ -24,6 +24,14 @@ describe("in-app browser kind", () => {
 });
 
 describe("captureTouch", () => {
+  it("keeps ad campaign and content names and drops values that look like people or addresses", () => {
+    const at = (query: string) => captureTouch({ url: new URL(`https://kyaa.io/s/raffle?${query}`), referer: null, userAgent: chrome, now });
+    expect(at("utm_source=x&utm_medium=paid&utm_campaign=Raffle-X-Ads&utm_content=v2-soldout")).toMatchObject({ cmp: "raffle-x-ads", cnt: "v2-soldout" });
+    const dropped = at("utm_campaign=person%40example.com&utm_content=12345678901234567890");
+    expect(dropped.cmp).toBeUndefined();
+    expect(dropped.cnt).toBeUndefined();
+  });
+
   it.each(["kyaa.io", "www.kyaa.io", "dev.kyaa.io", "staging.kyaa.io"])(
     "treats %s as internal behind a proxy",
     (host) => {

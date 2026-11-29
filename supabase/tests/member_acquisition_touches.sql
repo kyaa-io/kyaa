@@ -27,7 +27,9 @@ begin
   exception when sqlstate '22023' then null;
   end;
 
-  perform pg_temp.assert(public.acquisition_touch_path(null) = 'no_cookie', 'no cookie');
+  -- 20270116150000: a line with no visit was never reported; a server-built one says why it has no cookie.
+  perform pg_temp.assert(public.acquisition_touch_path(null) = 'not_captured', 'never reported');
+  perform pg_temp.assert(public.acquisition_touch_path('{"app":"browser","why":"no_cookie"}') = 'no_cookie', 'no cookie');
   perform pg_temp.assert(public.acquisition_touch_path('{"app":"browser"}') = 'direct', 'direct');
   perform pg_temp.assert(public.acquisition_touch_path('{"rh":"www.instagram.com","app":"instagram"}') = 'site: instagram.com', 'site');
   perform pg_temp.assert(public.acquisition_touch_path('{"ref":"ABC","app":"browser"}') = 'invite', 'invite');
@@ -48,7 +50,7 @@ begin
     end;
   end if;
 
-  perform pg_temp.assert(not has_function_privilege('authenticated', 'public.record_app_user_acquisition_touch(uuid,jsonb,jsonb)', 'execute'), 'record is server only');
+  perform pg_temp.assert(not has_function_privilege('authenticated', 'public.record_app_user_acquisition_touch(uuid,jsonb,jsonb,jsonb)', 'execute'), 'record is server only');
   perform pg_temp.assert(not has_function_privilege('anon', 'public.read_admin_signup_touches(uuid,uuid,integer)', 'execute'), 'report is server only');
   perform pg_temp.assert(not has_table_privilege('authenticated', 'public.app_user_acquisition_touches', 'select'), 'table is server only');
 end $$;

@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import type { ByUsAuth } from "./auth-fallback";
 const sdk = vi.hoisted(() => ({ ready: true, authenticated: true, user: { id: "did:privy:fan", linkedAccounts: [] }, getAccessToken: vi.fn(async () => "privy"), logout: vi.fn(async () => {}) }));
 vi.mock("@/components/locale-provider", () => ({ useAppLocale: () => ({ locale: "ko" }) }));
-const oauth = vi.hoisted(() => ({ callbacks: undefined as { onError(code: string): void } | undefined }));
-vi.mock("./privy-backend.island", () => ({ AuthBootProvider: ({ children }: { children: ReactNode }) => children, usePrivy: () => sdk, useUser: () => ({ refreshUser: vi.fn() }), useCreateWallet: () => ({ createWallet: vi.fn() }), useLogin: () => ({ login: vi.fn() }), useLoginWithOAuth: (callbacks: typeof oauth.callbacks) => { oauth.callbacks = callbacks; return { initOAuth: vi.fn(), loading: false }; } }));
+const oauth = vi.hoisted(() => ({ callbacks: undefined as { onError(code: string): void } | undefined, state: { status: "initial" } as { status: string; error?: unknown } }));
+vi.mock("./privy-backend.island", () => ({ AuthBootProvider: ({ children }: { children: ReactNode }) => children, usePrivy: () => sdk, useUser: () => ({ refreshUser: vi.fn() }), useCreateWallet: () => ({ createWallet: vi.fn() }), useLogin: () => ({ login: vi.fn() }), useLoginWithOAuth: (callbacks: typeof oauth.callbacks) => { oauth.callbacks = callbacks; return { initOAuth: vi.fn(), loading: false, state: oauth.state }; } }));
 vi.mock("@/features/auth/client/privy-provider-boundary", () => ({ IslandPrivyProvider: ({ children }: { children: ReactNode }) => children }));
 vi.mock("./privy-mirrors", () => ({ PrivyMirrors: () => null }));
 vi.mock("./privy-avatar-session-bridge", () => ({ PrivyAvatarSessionBridge: ({ children }: { children: ReactNode }) => children }));
@@ -18,7 +18,7 @@ let auth: ByUsAuth;
 function Consumer() { auth = useByUsAuth(); bridge = usePrivyBridge(); return null; }
 const mount = () => render(<Root appId="app" appleLoginEnabled={false} testAccountLoginEnabled={false}><Consumer /></Root>);
 const hint = (pid = sdk.user.id) => localStorage.setItem("kyaa:fan-session", JSON.stringify({ pid, exp: Date.now() + 3600_000, at: Date.now() }));
-beforeEach(() => { localStorage.clear(); sdk.getAccessToken.mockClear(); });
+beforeEach(() => { localStorage.clear(); sdk.getAccessToken.mockClear(); oauth.state = { status: "initial" }; });
 it("preserves the original getter when there is no session hint", () => { mount(); expect(auth.getAccessToken).toBe(sdk.getAccessToken); expect(auth.getPrivyAccessToken).toBe(sdk.getAccessToken); });
 it("returns the cookie marker immediately without asking Privy", async () => { hint(); mount(); await expect(auth.getAccessToken()).resolves.toBe("kyaa-session"); expect(sdk.getAccessToken).not.toHaveBeenCalled(); await expect(auth.getPrivyAccessToken()).resolves.toBe("privy"); });
 it("ignores another account's hint", () => { hint("did:privy:someone-else"); mount(); expect(auth.getAccessToken).toBe(sdk.getAccessToken); });
@@ -32,7 +32,21 @@ it("distinguishes explicit login cancellation from provider failures", () => {
   oauth.callbacks!.onError("oauth_user_denied");
   oauth.callbacks!.onError("oauth_unexpected");
   expect(onError.mock.calls).toEqual([["cancelled"], ["cancelled"], ["provider_error"]]);
+  // A wrong email code is retried inside Privy's own window: no failure and no page error.
+  oauth.callbacks!.onError("invalid_credentials");
+  expect(onError).toHaveBeenCalledTimes(3);
   unsubscribe();
+});
+
+it("reports a failed provider return that only shows in the OAuth state, once, even before anyone listens", () => {
+  oauth.state = { status: "error", error: { privyErrorCode: "oauth_unexpected_state" } };
+  const view = mount();
+  const first = vi.fn(), second = vi.fn();
+  bridge!.subscribeOAuth({ onComplete: vi.fn(), onError: first });
+  view.rerender(<Root appId="app" appleLoginEnabled={false} testAccountLoginEnabled={false}><Consumer /></Root>);
+  bridge!.subscribeOAuth({ onComplete: vi.fn(), onError: second });
+  expect(first.mock.calls).toEqual([["provider_error"]]);
+  expect(second).not.toHaveBeenCalled();
 });
 
 it("reports email and X sign-in only when the Privy app has them switched on, and treats a failed lookup as off", async () => {

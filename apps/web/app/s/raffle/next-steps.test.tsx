@@ -42,6 +42,16 @@ it('checks finished steps, moves the primary action on, and shows the friend lin
   expect(document.querySelector('[data-raffle-next-friends]')?.textContent).toBe('2명 참여 · 당첨 기회 +6회');
 });
 
+it('after a missed day says to pick it up again from today instead of a streak count', () => {
+  render(<RaffleNextSteps {...base} streak={0} daysSinceEntry={2} />);
+  const tomorrow = document.querySelector('[data-raffle-tomorrow]')!;
+  expect(tomorrow.querySelector('[data-raffle-recover]')?.textContent).toBe('오늘부터 다시 이어가요');
+  expect(tomorrow.querySelector('[data-raffle-streak]')).toBeNull();
+});
+it('shows no recover line on the entry day', () => {
+  render(<RaffleNextSteps {...base} streak={0} daysSinceEntry={0} />);
+  expect(document.querySelector('[data-raffle-recover]')).toBeNull();
+});
 it('promises tomorrow with the streak, the local time it opens and the days left', () => {
   render(<RaffleNextSteps {...base} streak={3} />);
   const tomorrow = document.querySelector('[data-raffle-tomorrow]')!;

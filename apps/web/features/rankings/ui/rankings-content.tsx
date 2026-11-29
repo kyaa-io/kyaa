@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { ProfileModal, type ProfileModalPerson } from "@/features/group-social/profile-modal";
 import { FanAction } from "@/components/fan-ui/fan-action";
+import { FanText } from "@/components/fan-ui/fan-text";
 import { Avatar } from "@/features/profile/ui/avatar";
 import { avatarCharacterIdSchema, type Avatar as AvatarModel } from "@/features/profile/domain/avatar";
 import type { AppLocale } from "@/i18n/locales";
@@ -9,6 +10,7 @@ import {
   JJINFAN_CHALLENGE_TARGET, PAGE_RANKING_METRICS, RANKING_PERIODS,
   type JjinfanChallenge, type PageRanking, type PageRankingMetric, type RankingPeriod,
 } from "../domain/types";
+import { FanRankBadges } from "./fan-rank-badges";
 import { rankingsText, type RankingsCopyKey } from "./rankings-copy";
 import { groupMembersCopy } from "@/features/groups/ui/group-members-copy";
 import styles from "./rankings.module.css";
@@ -47,8 +49,8 @@ export function MetricChips({ locale, metric, onChange }: { locale: AppLocale; m
   return <Chips label={rankingsText(locale, "rkMetricLabel")} values={PAGE_RANKING_METRICS} keyOf={METRIC_KEY} current={metric} locale={locale} onChange={onChange} textOf={(value) => value === "dukjil" ? groupBenefitsCopy(locale).title : undefined} />;
 }
 
-function Rank({ rank }: { rank: number }) {
-  return <span className={`${styles.rank} ${rank <= 3 ? MEDAL[rank - 1] : ""}`}>{rank}</span>;
+function Rank({ rank, plain = false }: { rank: number; plain?: boolean }) {
+  return <span className={`${styles.rank} ${!plain && rank <= 3 ? MEDAL[rank - 1] : ""}`}>{rank}</span>;
 }
 
 export function AsOf({ locale, computedAt }: { locale: AppLocale; computedAt: string | null }) {
@@ -79,30 +81,41 @@ export function JjinfanProgress({ locale, count, target = JJINFAN_CHALLENGE_TARG
   );
 }
 
-export function FanRankingList({ locale, ranking, slug }: { locale: AppLocale; ranking: PageRanking; slug?: string }) {
+/** The 덕질 week board is the last seven days added up by branch, scored in points; the month board still counts stamps. */
+const isFanRankWeek = (ranking: PageRanking) => ranking.metric === "dukjil" && ranking.period === "week";
+const scoreKeyOf = (ranking: PageRanking): RankingsCopyKey => ranking.metric === "hearts" ? "rkHearts" : isFanRankWeek(ranking) ? "rkScorePoints" : "rkStamps";
+
+export function FanRankingList({ locale, ranking, slug, pinned = true }: { locale: AppLocale; ranking: PageRanking; slug?: string; /** false when the caller already shows my rank above the list. */ pinned?: boolean }) {
   const [person, setPerson] = useState<ProfileModalPerson | null>(null);
-  const scoreKey: RankingsCopyKey = ranking.metric === "hearts" ? "rkHearts" : "rkStamps";
+  const scoreKey = scoreKeyOf(ranking);
+  const week = isFanRankWeek(ranking);
   const me = ranking.me;
   return (
     <>
       {ranking.rows.length === 0 ? <Empty locale={locale} /> : (
         <ol className={styles.list}>
-          {ranking.rows.map((row) => (
-            <li key={row.rank} aria-current={row.isMe || undefined}>
-              <FanAction variant="text" className={`${styles.row} ${styles.rowButton} ${row.isMe ? styles.rowMe : ""}`} disabled={!slug || !ranking.computedAt} onClick={() => { if (slug && ranking.computedAt) setPerson({ nickname: row.nickname, avatarUrl: null, ref: { kind: "page_ranking", slug, metric: ranking.metric === "hearts" ? "fan_contribution" : "dukjil", period: ranking.period, periodStart: ranking.periodStart, computedAt: ranking.computedAt, rank: row.rank } }); }}>
-              <Rank rank={row.rank} />
+          {ranking.rows.map((row, index) => (
+            <Fragment key={row.rank}>
+            <li data-row="fan-rank" aria-current={row.isMe || undefined}>
+              <FanAction variant="text" className={`${styles.row} ${styles.rowButton}`} disabled={!slug || !ranking.computedAt} onClick={() => { if (slug && ranking.computedAt) setPerson({ nickname: row.nickname, avatarUrl: null, ref: { kind: "page_ranking", slug, metric: ranking.metric === "hearts" ? "fan_contribution" : "dukjil", period: ranking.period, periodStart: ranking.periodStart, computedAt: ranking.computedAt, rank: row.rank } }); }}>
+              <Rank rank={row.rank} plain={week} />
               <span className={styles.who}>
                 <Avatar avatar={fanAvatar(row.characterId)} imageUrl={null} label="" size={40} />
-                <span className={styles.name}>{row.nickname}{row.isMe ? <span className={styles.meBadge}>{rankingsText(locale, "rkMe")}</span> : null}</span>
+                <span className={styles.names}>
+                  <FanText role="item" className={styles.name}>{row.nickname}{row.isMe ? <span className={styles.meBadge}>{rankingsText(locale, "rkMe")}</span> : null}</FanText>
+                  {row.badge ? <FanRankBadges badge={row.badge} locale={locale} /> : null}
+                </span>
               </span>
               <span className={styles.score}>{rankingsText(locale, scoreKey, [row.score.toLocaleString(locale)])}</span>
               </FanAction>
             </li>
+            {week && row.rank <= 3 && (ranking.rows[index + 1]?.rank ?? 0) > 3 ? <li className={styles.topLine} data-row="rank-divider" aria-hidden="true"><FanText role="label">TOP 3</FanText></li> : null}
+            </Fragment>
           ))}
         </ol>
       )}
       {person && <ProfileModal person={person} locale={locale} onClose={() => setPerson(null)} />}
-      {me && !me.inTop ? (
+      {pinned && me && !me.inTop ? (
         <div className={styles.pinned} role="status">
           <span className={styles.sub}>{rankingsText(locale, "rkMyRank")}</span>
           <strong>{rankingsText(locale, "rkRank", [me.rank.toLocaleString(locale)])} · {rankingsText(locale, scoreKey, [me.score.toLocaleString(locale)])}</strong>
@@ -114,7 +127,7 @@ export function FanRankingList({ locale, ranking, slug }: { locale: AppLocale; r
 
 /** Below the 100 active fans rule: the same words as the member tab, and my own rank, which is always mine to see. */
 export function RankingClosed({ locale, ranking }: { locale: AppLocale; ranking: PageRanking }) {
-  const scoreKey: RankingsCopyKey = ranking.metric === "hearts" ? "rkHearts" : "rkStamps";
+  const scoreKey = scoreKeyOf(ranking);
   return (
     <>
       <p className={styles.state} role="status">{groupMembersCopy(locale).threshold}</p>

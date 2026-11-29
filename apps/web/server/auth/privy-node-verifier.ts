@@ -54,6 +54,8 @@ export interface PrivyNodeClientPort {
   };
   users(): {
     _get(userId: string, options?: { timeout?: number; maxRetries?: number }): Promise<PrivyUserShape>;
+    /** Creates an embedded wallet for an existing user (POST /v1/users/{id}/wallets). */
+    pregenerateWallets?(userId: string, body: { wallets: Array<{ chain_type: "ethereum" }> }, options?: { timeout?: number; maxRetries?: number }): Promise<PrivyUserShape>;
   };
 }
 
@@ -76,6 +78,9 @@ interface WalletVisibilityOptions {
 // long enough for that documented asynchronous provisioning step to settle.
 const DEFAULT_WALLET_VISIBILITY_ATTEMPTS = 20;
 const DEFAULT_WALLET_VISIBILITY_DELAY_MS = 750;
+// When the browser says it gave up on the wallet (it already waited 45 s), look briefly for a late one, then create it.
+const WALLET_VISIBILITY_ATTEMPTS_BEFORE_CREATE = 8;
+const WALLET_CREATE_TIMEOUT_MS = 12_000;
 
 function defaultSleep(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -436,8 +441,31 @@ export function createPrivyNodeSessionResolver(
   const sleep = options.sleep ?? defaultSleep;
   if (!Number.isInteger(attempts) || attempts < 1) throw new Error("Wallet visibility attempts must be a positive integer");
   if (!Number.isFinite(delayMs) || delayMs < 0) throw new Error("Wallet visibility delay must be non-negative");
+  function sessionIdentity(user: PrivyUserShape) {
+    return mapPrivyIdentity({
+      privyUserId: user.id,
+      verifiedEmail: verifiedFanEmail(user, config),
+      providerAccounts: providerAccounts(user),
+      googleLinked: latestVerifiedGoogleEmail(user) !== null,
+    });
+  }
+
+  // One try. A refusal can mean the wallet arrived in the meantime, so the user is read once more before giving up.
+  async function createEmbeddedWallet(userId: string): Promise<PrivyUserShape | null> {
+    const users = privy.users();
+    if (!users.pregenerateWallets) return null;
+    try {
+      const created = await users.pregenerateWallets(userId, { wallets: [{ chain_type: "ethereum" }] }, { timeout: WALLET_CREATE_TIMEOUT_MS, maxRetries: 0 });
+      console.info("[auth/session] wallet", { createdBy: "server", outcome: "created" });
+      return created;
+    } catch (error) {
+      console.error("[auth/session] wallet", { createdBy: "server", outcome: "failed", status: (error as { status?: unknown } | null)?.status ?? null });
+      return privy.users()._get(userId);
+    }
+  }
+
   return {
-    async resolve(accessToken, chainId) {
+    async resolve(accessToken, chainId, resolveOptions) {
       if (isCognitoToken(accessToken)) {
         const { identity, member } = await resolveCognitoAccess(accessToken);
         if (!member.walletAddress || chainId !== member.chainId) throw new AuthError("INVALID_WALLET", 422, "Wallet chain mismatch");
@@ -446,24 +474,25 @@ export function createPrivyNodeSessionResolver(
       }
       const claims = await privy.utils().auth().verifyAccessToken(accessToken);
       if (claims.app_id !== appId) throw new Error("Privy application mismatch");
-      for (let attempt = 1; attempt <= attempts; attempt += 1) {
+      const createMissing = resolveOptions?.createMissingWallet === true;
+      const lookups = createMissing ? Math.min(attempts, WALLET_VISIBILITY_ATTEMPTS_BEFORE_CREATE) : attempts;
+      let latest: PrivyUserShape | null = null;
+      for (let attempt = 1; attempt <= lookups; attempt += 1) {
         const user = await privy.users()._get(claims.user_id);
         if (user.id !== claims.user_id) throw new Error("Privy token subject mismatch");
         await lifecycle?.assertAccess(verifiedSession(claims, user));
         const wallet = extractEmbeddedEvmWallet(user, chainId);
-        if (wallet) {
-          const identity = mapPrivyIdentity({
-            privyUserId: user.id,
-            verifiedEmail: verifiedFanEmail(user, config),
-            providerAccounts: providerAccounts(user),
-            googleLinked: latestVerifiedGoogleEmail(user) !== null,
-          });
-          return {
-            identity,
-            wallet,
-          };
-        }
-        if (attempt < attempts) await sleep(delayMs);
+        if (wallet) return { identity: sessionIdentity(user), wallet };
+        latest = user;
+        if (attempt < lookups) await sleep(delayMs);
+      }
+      if (createMissing && latest) {
+        // A sign-in that would be refused anyway (no verified email) gets no wallet.
+        sessionIdentity(latest);
+        const user = await createEmbeddedWallet(claims.user_id);
+        if (user && user.id !== claims.user_id) throw new Error("Privy token subject mismatch");
+        const wallet = user ? extractEmbeddedEvmWallet(user, chainId) : null;
+        if (user && wallet) return { identity: sessionIdentity(user), wallet };
       }
       throw new AuthError("INVALID_WALLET", 422, "An embedded EVM wallet is required");
     },

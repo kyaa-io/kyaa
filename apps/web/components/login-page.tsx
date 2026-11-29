@@ -29,22 +29,19 @@ import { FanLanguageSwitch } from "./fan-shell/fan-language-switch";
 import { FanAction } from "./fan-ui/fan-action";
 import { FanState } from "./fan-ui/fan-state";
 import {
-  APPLE_REAUTHENTICATION_REQUIRED,
   SESSION_SYNCHRONIZATION_FAILED,
   SESSION_SYNCHRONIZATION_TIMEOUT,
-  VERIFIED_EMAIL_REQUIRED,
   useByUsSession,
 } from "./byus-session-provider";
 import {
   RequestTimeoutError,
   reportRecoveryFailure,
-  withOperationDeadline,
-  withRequestDeadline,
 } from "../features/reliability/client/request-deadline";
 import { signupFunnelTracker, type LoginMeasurementAttempt } from "../features/analytics/client/signup-funnel-tracker";
 import { customSocialContinue } from "@/i18n/catalogs/components__custom-social-auth";
 import { isIosInstagram, isXBrowser, landingHandoff, planGoogleLogin, requiresGoogleBrowserHandoff } from "./login-browser-policy";
 import { withStoredEventSourceReturn } from "../features/analytics/client/use-event-source-tag";
+import { withCarriedTouch } from "../features/analytics/client/carry-touch";
 import styles from "./login-page.module.css";
 import { emailLoginCopy } from "@/i18n/catalogs/components__email-login";
 import { EmailLoginForm } from "./email-login-form";
@@ -66,6 +63,8 @@ type LoginPageProps = {
 
 const LOGIN_READINESS_TIMEOUT = "LOGIN_READINESS_TIMEOUT";
 const SDK_OPERATION_TIMEOUT_MS = 30_000;
+// Sign-ins that leave this page for the provider and come back with privy_oauth_* parameters.
+const REDIRECT_PROVIDERS: ReadonlyArray<string> = ["google", "apple", "twitter"];
 // A stalled sign-in SDK shows the retry state instead of a button that stays on "Preparing sign-in".
 const LOGIN_READY_TIMEOUT_MS = 8_000;
 const subscribeToBrowserPolicy = () => () => {};
@@ -74,13 +73,6 @@ const isStandalone = () => (navigator as Navigator & { standalone?: boolean }).s
 const getBrowserHandoffSnapshot = () => requiresGoogleBrowserHandoff(navigator.userAgent, isStandalone());
 const getServerBrowserHandoffSnapshot = () => false;
 const getIosInstagramSnapshot = () => isIosInstagram(navigator.userAgent);
-
-class StaleLoginIdentityError extends Error {
-  constructor() {
-    super("Login identity changed");
-    this.name = "StaleLoginIdentityError";
-  }
-}
 
 function loginSessionCopy({
   locale,
@@ -91,24 +83,6 @@ function loginSessionCopy({
   ready: boolean;
   error: string | null;
 }): { title: string; description?: string } {
-  if (error === APPLE_REAUTHENTICATION_REQUIRED) {
-    return ({ ko: { title: "계정을 다시 확인해 주세요.", description: "Apple 계정 연결이 변경되었어요. 기존 계정으로 인증하면 계속할 수 있어요." }, mn: { title: "Verify your account again.", description: "Your Apple account connection has changed. Verify with your existing account to continue." }, en: { title: "Verify your account again.", description: "Your Apple account connection has changed. Verify with your existing account to continue." }, ...additionalLocales((translationLocale) => ({ title: localizedMessages.m9bd003de190a[translationLocale], description: localizedMessages.m2962318754ff[translationLocale] })) })[locale];
-  }
-  if (error === VERIFIED_EMAIL_REQUIRED) {
-    return ({ ko: {
-          title: "이 계정에서 확인된 이메일을 찾을 수 없어요.",
-          description: "로그아웃한 뒤 이메일 공유가 가능한 계정으로 다시 로그인해 주세요.",
-        }, mn: {
-          title: "We couldn't find a verified email for this account.",
-          description: "Sign out, then choose an account that can share a verified email.",
-        }, en: {
-          title: "We couldn't find a verified email for this account.",
-          description: "Sign out, then choose an account that can share a verified email.",
-        }, ...additionalLocales((translationLocale) => ({
-          title: localizedMessages.mf07a6ae0e0e2[translationLocale],
-          description: localizedMessages.mb087ac335c7a[translationLocale],
-        })) })[locale];
-  }
   if (error === LOGIN_READINESS_TIMEOUT) {
     return ({ ko: { title: "로그인 준비가 오래 걸리고 있어요.", description: "다시 확인하면 이 화면에서 로그인을 이어갈 수 있어요." }, mn: { title: "Sign-in is taking longer than expected.", description: "Check again to continue signing in from this screen." }, en: { title: "Sign-in is taking longer than expected.", description: "Check again to continue signing in from this screen." }, ...additionalLocales((translationLocale) => ({ title: localizedMessages.mbca39c0aeeae[translationLocale], description: localizedMessages.ma8df20d6ade0[translationLocale] })) })[locale];
   }
@@ -170,10 +144,9 @@ export function LoginPage({
 }: LoginPageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { ready, authenticated, getAccessToken: legacyGetAccessToken, getPrivyAccessToken, logout, user } = useByUsAuth();
+  const { ready, authenticated, user } = useByUsAuth();
   const privyUserId = user?.id;
   // Privy mode only (AUTH_PROVIDER=privy): Google and Apple start in Privy and return here with privy_oauth_* parameters.
-  const getAccessToken = getPrivyAccessToken ?? legacyGetAccessToken;
   const privy = usePrivyBridge();
   const oauthGuard = getOAuthStartGuard();
   const byUsSession = useByUsSession();
@@ -185,12 +158,8 @@ export function LoginPage({
   const [linkCopyState, setLinkCopyState] = useState<"idle" | "copied" | "failed">("idle");
   // Set while the browser leaves for Cognito; a second tap must not start another authorization.
   const [oauthStarting, setOauthStarting] = useState(false);
-  const [reauthenticationStarting, setReauthenticationStarting] = useState(false);
-  const [reauthenticationFailed, setReauthenticationFailed] = useState(false);
   const [readinessAttempt, setReadinessAttempt] = useState(0);
-  const reauthenticationStartRef = useRef(false);
   const activeIdentityRef = useRef<string | null>(privyUserId ?? null);
-  const identityGenerationRef = useRef(0);
   const mountedRef = useRef(true);
   const attemptedTransitionRef = useRef<string | null>(null);
   const navigatedTransitionRef = useRef<string | null>(null);
@@ -210,11 +179,6 @@ export function LoginPage({
   const entity = useMemo(() => sanitizeEntity(searchParams.get("entity")), [searchParams]);
   const authIntent = useMemo(() => sanitizeAuthIntentId(searchParams.get("authIntent")), [searchParams]);
   const transitionKey = `${privyUserId ?? ""}|${returnTo}|${locale}|${intent ?? ""}|${entity ?? ""}|${authIntent ?? ""}`;
-  const assertCurrentIdentity = useCallback((userId: string, generation: number) => {
-    if (!mountedRef.current || activeIdentityRef.current !== userId || identityGenerationRef.current !== generation) {
-      throw new StaleLoginIdentityError();
-    }
-  }, []);
   const synchronizeSession = useCallback((completedUserId?: string) => {
     const expectedUserId = completedUserId ?? privyUserId;
     if (!expectedUserId) return Promise.resolve();
@@ -226,7 +190,6 @@ export function LoginPage({
     attemptedTransitionRef.current = attemptKey;
     loginMeasurementOwnerRef.current = expectedUserId;
     activeIdentityRef.current = expectedUserId;
-    identityGenerationRef.current += 1;
     setError(null);
   }, [authIntent, byUsSession, entity, intent, locale, privyUserId, returnTo]);
   const loginError = (iosInstagram && !ready && !oauthStarting && error === LOGIN_READINESS_TIMEOUT ? null : error) ?? blockedSignInMessage(locale, searchParams.get("authError")) ?? (searchParams.get("reauth") === "failed"
@@ -244,12 +207,11 @@ export function LoginPage({
       const value = tagged.searchParams.get(key);
       if (value) handed.searchParams.set(key, value);
     }
-    return handed.href;
+    return withCarriedTouch(handed.href);
   }, [authIntent, entity, intent, locale, returnTo]);
   const oauthReturnPending = privy !== null && ["privy_oauth_code", "privy_oauth_state", "privy_oauth_provider"].some((key) => searchParams.has(key));
-  const privyLoginErrorMessage = appleLoginEnabled
-    ? locale === "ko" ? "로그인을 완료하지 못했어요. Google 또는 Apple 계정을 확인한 뒤 다시 시도해 주세요." : translate(locale, localizedMessages.mc426e8d8a8f2, "We couldn't complete sign-in. Check your Google or Apple account, then try again.")
-    : locale === "ko" ? "로그인을 완료하지 못했어요. Google 계정을 확인한 뒤 다시 시도해 주세요." : translate(locale, localizedMessages.m2c842480d657, "We couldn't complete sign-in. Check your Google account, then try again.");
+  // One message for every Privy way in: naming Google or Apple was wrong after an email or X sign-in.
+  const privyLoginErrorMessage = blockedSignInMessage(locale, "callback_failed")!;
 
   const startOAuthLogin = useCallback((provider: "google" | "apple" | "kakao" | "twitter") => {
     if (provider === "google") {
@@ -313,16 +275,41 @@ export function LoginPage({
       const measurement = loginMeasurementRef.current ?? signupFunnelTracker.pendingLogin();
       if (measurement?.trigger === "provider" && !measurement.failed && !measurement.succeeded) signupFunnelTracker.result(measurement, "failed", "oauth", reason);
       setOauthStarting(false);
-      setError(privyLoginErrorMessage);
+      // The fan closed the window or said no: the sign-in buttons are enough, nothing failed.
+      setError(reason === "cancelled" ? null : privyLoginErrorMessage);
     },
   }), [privy, privyLoginErrorMessage, synchronizeSession]);
 
+  // A redirect sign-in that comes back without its result (back button, a closed provider page) ends here, so it is not
+  // left without an end record.
+  const endAbandonedRedirect = useCallback(() => {
+    const pending = signupFunnelTracker.pendingLogin();
+    if (pending?.trigger === "provider" && !pending.failed && REDIRECT_PROVIDERS.includes(pending.provider)) {
+      signupFunnelTracker.result(pending, "failed", "oauth", "cancelled");
+    }
+  }, []);
+  const openedWithOAuthReturnRef = useRef(oauthReturnPending);
+  const redirectReturnCheckedRef = useRef(false);
+  useEffect(() => {
+    if (!privy || !ready || redirectReturnCheckedRef.current) return;
+    redirectReturnCheckedRef.current = true;
+    if (!authenticated && !openedWithOAuthReturnRef.current && oauthGuard.getSnapshot() === "idle") endAbandonedRedirect();
+  }, [authenticated, endAbandonedRedirect, oauthGuard, privy, ready]);
+  useEffect(() => {
+    if (!privy) return;
+    // The browser's back button can restore this page as it was when it left: busy buttons and all.
+    const restored = (event: PageTransitionEvent) => {
+      if (!event.persisted || oauthGuard.getSnapshot() !== "idle") return;
+      setOauthStarting(false);
+      endAbandonedRedirect();
+    };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, [endAbandonedRedirect, oauthGuard, privy]);
+
   useEffect(() => {
     mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      identityGenerationRef.current += 1;
-    };
+    return () => { mountedRef.current = false; };
   }, []);
 
   useEffect(() => {
@@ -336,7 +323,6 @@ export function LoginPage({
     attemptedTransitionRef.current = null;
     navigatedTransitionRef.current = null;
     activeIdentityRef.current = currentUserId;
-    identityGenerationRef.current += 1;
   }, [privyUserId]);
 
   useEffect(() => {
@@ -390,7 +376,9 @@ export function LoginPage({
 
   const retrySessionSynchronization = useCallback(() => {
     setError(null);
-    loginMeasurementRef.current = signupFunnelTracker.beginLogin(loginMeasurementRef.current?.provider ?? "unknown", "retry", toContentLocale(locale));
+    // After a redirect only the stored attempt still knows which way in this was (an X sign-in adding its email retries here).
+    const retriedProvider = loginMeasurementRef.current?.provider ?? signupFunnelTracker.pendingLogin()?.provider ?? "unknown";
+    loginMeasurementRef.current = signupFunnelTracker.beginLogin(retriedProvider, "retry", toContentLocale(locale));
     if (byUsSession.ownerId === null) {
       attemptedTransitionRef.current = null;
       navigatedTransitionRef.current = null;
@@ -405,81 +393,12 @@ export function LoginPage({
     setReadinessAttempt((attempt) => attempt + 1);
   }, []);
 
-  const restartLogin = useCallback(async () => {
-    try {
-      await logout();
-      byUsSession.resetTransition();
-      activeIdentityRef.current = null;
-      identityGenerationRef.current += 1;
-      loginMeasurementRef.current = null;
-      loginMeasurementOwnerRef.current = null;
-      signupFunnelTracker.forgetLoginAttempt();
-      setError(null);
-    } catch {
-      setError("로그아웃하지 못했어요. 잠시 후 다시 시도해 주세요.");
-    }
-  }, [byUsSession, logout]);
-
-  const startReauthentication = useCallback(async (provider: "google" | "apple") => {
-    if (reauthenticationStartRef.current) return;
-    reauthenticationStartRef.current = true;
-    setReauthenticationStarting(true);
-    setReauthenticationFailed(false);
-    const expectedUserId = activeIdentityRef.current;
-    const generation = identityGenerationRef.current;
-    const measurement = signupFunnelTracker.beginLogin(provider, "reauth", toContentLocale(locale));
-    loginMeasurementRef.current = measurement;
-    try {
-      if (!expectedUserId) throw new StaleLoginIdentityError();
-      const token = await withOperationDeadline(getAccessToken(), SDK_OPERATION_TIMEOUT_MS);
-      assertCurrentIdentity(expectedUserId, generation);
-      if (!token) throw new Error("Missing session");
-      const { response, body } = await withRequestDeadline(async (signal) => {
-        const response = await fetch("/api/auth/apple/reauth/start", {
-          method: "POST", cache: "no-store", signal,
-          headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-          body: JSON.stringify({ provider, returnTo, locale, intent, entity, authIntent }),
-        });
-        const body = await response.json() as { authorizationUrl?: string };
-        return { response, body };
-      }, { timeoutMs: SDK_OPERATION_TIMEOUT_MS });
-      assertCurrentIdentity(expectedUserId, generation);
-      if (!response.ok || !body.authorizationUrl) throw new Error("Reauthentication is unavailable");
-      const destination = new URL(body.authorizationUrl);
-      const expectedOrigin = provider === "apple" ? "https://appleid.apple.com" : "https://accounts.google.com";
-      if (destination.origin !== expectedOrigin) throw new Error("Invalid authentication destination");
-      assertCurrentIdentity(expectedUserId, generation);
-      window.location.assign(destination.toString());
-    } catch (caught) {
-      if (caught instanceof StaleLoginIdentityError) return;
-      reportRecoveryFailure("login.reauthentication", caught);
-      signupFunnelTracker.result(measurement, "failed", "reauthentication", caught instanceof RequestTimeoutError ? "timeout" : "provider_error");
-      setReauthenticationFailed(true);
-      setError(APPLE_REAUTHENTICATION_REQUIRED);
-    } finally {
-      reauthenticationStartRef.current = false;
-      setReauthenticationStarting(false);
-    }
-  }, [assertCurrentIdentity, authIntent, entity, getAccessToken, intent, locale, returnTo]);
-
   const sessionStateError = byUsSession.error ?? error;
-  // An X account brings no email. Privy adds one with an emailed code, then the same sign-in continues.
-  const xAccountNeedsEmail = sessionStateError === VERIFIED_EMAIL_REQUIRED && privy !== null && privyMethods.email
-    && Boolean(user?.linkedAccounts.some((account) => account.type === "twitter_oauth"));
-  const emailLinked = Boolean(user?.linkedAccounts.some((account) => account.type === "email"));
-  const emailLinkRetriedRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (!xAccountNeedsEmail || !emailLinked || !privyUserId || emailLinkRetriedRef.current === privyUserId) return;
-    emailLinkRetriedRef.current = privyUserId;
-    retrySessionSynchronization();
-  }, [emailLinked, privyUserId, retrySessionSynchronization, xAccountNeedsEmail]);
-  const reauthenticationProviders = byUsSession.reauthenticationProviders;
   // Only in the iOS Instagram app the Google hand-off needs no session check, so a slow check must not replace the
   // sign-in buttons. A started sign-in keeps the usual neutral screen.
   const waitingForSdk = !ready && !authenticated && iosInstagram && !oauthStarting;
+  // An extra step (an email, an Apple re-check) never shows here: LoginStepGate draws it in place of this page.
   const showsSessionState = (!ready && !waitingForSdk) || authenticated || [
-    VERIFIED_EMAIL_REQUIRED,
-    APPLE_REAUTHENTICATION_REQUIRED,
     ...(waitingForSdk ? [] : [LOGIN_READINESS_TIMEOUT]),
     SESSION_SYNCHRONIZATION_TIMEOUT,
     SESSION_SYNCHRONIZATION_FAILED,
@@ -569,48 +488,12 @@ export function LoginPage({
         <FanState
           kind={sessionStateError ? "error" : "loading"}
           title={sessionCopy.title}
-          description={xAccountNeedsEmail
-            ? locale === "ko" ? "X 계정에는 이메일이 없어요. 이메일로 받은 코드를 넣으면 이 X 계정으로 가입을 마칠 수 있어요." : translate(locale, localizedMessages.mxEmailRequired, "Your X account has no email. Enter the code we email you to finish joining with this X account.")
-            : sessionStateError === APPLE_REAUTHENTICATION_REQUIRED && reauthenticationProviders.length === 0
-            ? locale === "ko" ? "연결된 로그인 수단을 사용할 수 없어 현재 이 계정으로 로그인할 수 없어요." : translate(locale, localizedMessages.m69fd6f288ef3, "The linked sign-in methods are unavailable, so this account cannot sign in right now.")
-            : sessionStateError === APPLE_REAUTHENTICATION_REQUIRED && (reauthenticationFailed || searchParams.get("reauth") === "failed")
-              ? locale === "ko" ? "인증을 완료하지 못했어요. 기존 계정으로 다시 인증해 주세요." : translate(locale, localizedMessages.ma29b99f941ec, "Verification wasn't completed. Please verify with your existing account again.")
-            : sessionCopy.description}
-          actions={sessionStateError === APPLE_REAUTHENTICATION_REQUIRED ? (
-            <>
-              {reauthenticationProviders.map((provider) => (
-                <FanAction key={provider} variant="neutral" disabled={reauthenticationStarting}
-                  aria-busy={reauthenticationStarting} onClick={() => void startReauthentication(provider)}>
-                  {locale === "ko" ? `${provider === "google" ? "Google" : "Apple"}로 인증` : translate(locale, localizedMessages.m4bba84b95ff9, "Verify with {0}", [provider === "google" ? "Google" : "Apple"])}
-                </FanAction>
-              ))}
-              {reauthenticationProviders.length === 0 && (
-                <FanAction variant="neutral" onClick={restartLogin}>
-                  {locale === "ko" ? "다른 계정으로 로그인" : translate(locale, localizedMessages.m65e665466264, "Sign in with another account")}
-                </FanAction>
-              )}
-            </>
-          ) : xAccountNeedsEmail && privy ? (
-            <>
-              <FanAction variant="neutral" onClick={() => privy.openEmailLink()}>{emailLoginCopy(locale)[0]}</FanAction>
-              <FanAction variant="text" onClick={restartLogin}>
-                {locale === "ko" ? "다른 계정으로 로그인" : translate(locale, localizedMessages.m65e665466264, "Sign in with another account")}
-              </FanAction>
-            </>
-          ) : sessionStateError ? (
-            <FanAction
-              variant="neutral"
-              onClick={sessionStateError === VERIFIED_EMAIL_REQUIRED
-                ? restartLogin
-                : sessionStateError === LOGIN_READINESS_TIMEOUT
-                  ? retryLoginReadiness
-                  : retrySessionSynchronization}
-            >
-              {sessionStateError === VERIFIED_EMAIL_REQUIRED
-                ? locale === "ko" ? "다른 계정으로 로그인" : translate(locale, localizedMessages.m65e665466264, "Sign in with another account")
-                : sessionStateError === LOGIN_READINESS_TIMEOUT
-                  ? locale === "ko" ? "다시 확인" : translate(locale, localizedMessages.m4d9899fc905b, "Check again")
-                  : locale === "ko" ? "다시 시도" : translate(locale, localizedMessages.m29ac680649cc, "Try again")}
+          description={sessionCopy.description}
+          actions={sessionStateError ? (
+            <FanAction variant="neutral" onClick={sessionStateError === LOGIN_READINESS_TIMEOUT ? retryLoginReadiness : retrySessionSynchronization}>
+              {sessionStateError === LOGIN_READINESS_TIMEOUT
+                ? locale === "ko" ? "다시 확인" : translate(locale, localizedMessages.m4d9899fc905b, "Check again")
+                : locale === "ko" ? "다시 시도" : translate(locale, localizedMessages.m29ac680649cc, "Try again")}
             </FanAction>
           ) : undefined}
         />

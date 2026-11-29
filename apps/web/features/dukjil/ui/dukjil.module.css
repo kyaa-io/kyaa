@@ -69,9 +69,13 @@
 .track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-1);margin:0;padding:var(--space-3);list-style:none;border-bottom:1px solid var(--color-line-subtle)}
 .trackDay{display:grid;justify-self:center;place-items:center;width:40px;height:40px;box-sizing:border-box;border:1px dashed var(--color-line);border-radius:var(--radius-pill);color:var(--color-muted);font-size:var(--fan-metadata-size);line-height:16px;font-weight:var(--fan-item-title-weight);font-variant-numeric:tabular-nums}
 .trackDay>img{display:block;object-fit:contain}
-.trackDay[data-state=past]{border:0}
+.trackDay[data-state=done]{border:0}
+.trackDay[data-state=tomorrow]{border:2px dashed var(--dukjil-ink);color:var(--dukjil-ink-deep)}
 .trackDay[data-state=today]{border:2px solid var(--dukjil-ink);color:var(--dukjil-ink-deep)}
 .trackDay>svg{color:var(--dukjil-ink-deep)}
+.checkinTomorrow{border-bottom:1px solid var(--color-line-subtle)}
+.checkinTomorrowValue{display:flex;align-items:center;gap:var(--space-2)}
+.checkinTomorrowValue>svg{flex:none;color:var(--dukjil-ink-deep)}
 .checkinRewards{display:grid;margin:0}
 .checkinRewards>div{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:44px;box-sizing:border-box;padding:var(--space-2) var(--space-3);font-size:var(--fan-action-emphasis-size);line-height:22px;font-weight:var(--fan-item-title-weight)}
 .checkinRewards>div+div{border-top:1px solid var(--color-line-subtle)}

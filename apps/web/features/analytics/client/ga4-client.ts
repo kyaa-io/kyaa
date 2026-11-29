@@ -97,6 +97,17 @@ export function sendGa4Event(name: string, parameters: Ga4Parameters = {}): void
   window.gtag!("event", payload.name, payload.parameters);
 }
 
+/** gtag 가 뜨기 전에 화면이 먼저 그려지는 경우를 위해, 동의한 방문자에게 한해 최대 5초 기다렸다 보낸다. */
+export function sendGa4EventSoon(name: string, parameters: Ga4Parameters = {}): void {
+  if (ga4Active()) return sendGa4Event(name, parameters);
+  let tries = 0;
+  const timer = window.setInterval(() => {
+    tries += 1;
+    if (ga4Active()) sendGa4Event(name, parameters);
+    if (ga4Active() || tries >= 10) window.clearInterval(timer);
+  }, 500);
+}
+
 /** A page_view by hand for every screen after the first one (the first is sent by gtag, see startGa4). */
 export function sendGa4PageView(pathname: string): boolean {
   if (!ga4Active()) return false;

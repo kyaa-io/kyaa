@@ -75,6 +75,9 @@ export const GA4_EVENT_PARAMETERS = {
   raffle_return: { day: [1, 2, 3, 7] },
   raffle_notify: { choice: ["on", "off"] },
   raffle_entry: { kind: ["claim", "application", "ticket"] },
+  // 오늘의 운세 시간대 한마디(CHEMI-DAYPART-1128): 열린 한마디를 본 횟수(시간대별)와, 오늘 풀이를 다시 연 방문(그때 열려 있던 칸 수).
+  chemi_daypart_open: { period: ["morning", "afternoon", "night"] },
+  chemi_daypart_revisit: { opened: [0, 1, 2, 3] },
   inapp_external_open: {
     app: ["instagram", "threads", "kakao", "facebook", "line", "tiktok", "telegram", "x", "webview"],
     method: ["line", "kakao", "instagram", "safari", "intent", "copy"],

@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   resolve: vi.fn(),
   sync: vi.fn(),
   reportRecoveryFailure: vi.fn(),
+  repository: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -27,7 +28,7 @@ vi.mock("../../../../server/auth/privy-node-verifier", () => ({
 }));
 
 vi.mock("../../../../server/auth/supabase-session-sync-repository", () => ({
-  createSupabaseSessionSyncRepository: () => ({ sync: mocks.sync }),
+  createSupabaseSessionSyncRepository: (config: unknown) => { mocks.repository(config); return { sync: mocks.sync }; },
 }));
 
 vi.mock("../../../../features/reliability/client/request-deadline", async (importOriginal) => {
@@ -66,11 +67,25 @@ beforeEach(() => {
   mocks.resolve.mockReset().mockResolvedValue({ identity, wallet });
   mocks.sync.mockReset().mockResolvedValue(profile);
   mocks.reportRecoveryFailure.mockReset();
+  mocks.repository.mockReset();
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
+});
+
+describe("POST /api/auth/session first touch", () => {
+  // ATTRIBUTION-GAP-1128: a sign-up request with nothing on it (no cookie, referrer or app) still carries a line.
+  it("always hands the repository a first touch and the acquisition event", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    await POST(request());
+    expect(mocks.repository).toHaveBeenCalledWith(expect.objectContaining({ touches: {
+      first: expect.objectContaining({ app: "browser", why: "no_cookie" }),
+      last: expect.objectContaining({ why: "no_cookie" }),
+      handoff: expect.objectContaining({ channel: "direct", landing: "other", unknownReason: "no_cookie" }),
+    } }));
+  });
 });
 
 describe("POST /api/auth/session diagnostics", () => {
@@ -96,6 +111,14 @@ describe("POST /api/auth/session diagnostics", () => {
       }),
     ]);
     expect(JSON.stringify(info.mock.calls)).not.toContain("secret-sentinel");
+  });
+
+  it("passes the browser's wallet give-up to the resolver and rejects any other extra field", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);vi.spyOn(console,"error").mockImplementation(() => undefined);
+    expect((await POST(request({ locale: "ko", createMissingWallet: true }))).status).toBe(200);
+    expect(mocks.resolve).toHaveBeenLastCalledWith("access-token-secret-sentinel", 91342, { createMissingWallet: true });
+    expect((await POST(request({ locale: "ko", walletAddress: wallet.address }))).status).toBe(400);
+    expect(mocks.resolve).toHaveBeenCalledTimes(1);
   });
 
   it("returns the authenticated database UUID only for the fan point contract", async () => {

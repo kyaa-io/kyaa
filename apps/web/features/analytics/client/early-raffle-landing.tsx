@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import {
-  acquisitionLanding,
+  entryLanding,
   acquisitionTouchSchema,
   classifyAcquisitionChannel,
   readStoredAcquisitionTouch,
@@ -26,7 +26,7 @@ export function readOrCaptureTouch(pathname: string, searchParams: Pick<URLSearc
     if (!touch) {
       if (window.sessionStorage.getItem(ENTRY_EVALUATED_KEY)) return null;
       window.sessionStorage.setItem(ENTRY_EVALUATED_KEY, "1");
-      const landing = acquisitionLanding(pathname);
+      const landing = entryLanding(pathname);
       if (!landing) return null;
       const campaign = searchParams.get("utm_campaign")?.toLowerCase();
       const kol = /^\/s\/raffle\/?$/.test(pathname) && searchParams.get("utm_source") === "x"
@@ -66,6 +66,7 @@ export async function recordAnonymousLanding(touch: AcquisitionTouch) {
     idempotencyKey: `acquisition:anonymous:${touch.eventNonce}`,
     occurredAt: touch.occurredAt,
     properties: {
+      ...touch.signupSource,
       channel: touch.channel,
       landing: touch.landing,
       attribution: "session_first_touch",

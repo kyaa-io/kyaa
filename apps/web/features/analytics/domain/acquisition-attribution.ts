@@ -23,6 +23,7 @@ export const acquisitionLandingSchema = z.enum([
   "live",
   "benefit",
   "fan_guide",
+  "other",
 ]);
 export type AcquisitionLanding = z.infer<typeof acquisitionLandingSchema>;
 
@@ -81,6 +82,15 @@ export function acquisitionLanding(pathname: string): AcquisitionLanding | null 
   return null;
 }
 
+/** Staff tools and pass-through addresses: a visitor does not arrive there from outside. */
+export const NOT_AN_ENTRY = /^\/(?:api|go|i|t|o|admin|operator|creator|connect|open-app|callback)(?:\/|$)/;
+
+/** Every other page is a way in, so no new screen can drop a visitor's first visit. Use this for acquisition only;
+ * acquisitionLanding also names screens for page-view counting, where an unlisted page has its own kinds. */
+export function entryLanding(pathname: string): AcquisitionLanding | null {
+  return acquisitionLanding(pathname) ?? (NOT_AN_ENTRY.test(pathname) ? null : "other");
+}
+
 function channelFromMedium(medium: string | null): AcquisitionChannel | null {
   switch (medium?.trim().toLowerCase()) {
     case "community": return "community";
@@ -113,7 +123,7 @@ export function classifyAcquisitionChannel(input: {
 }): AcquisitionChannel {
   const medium = channelFromMedium(input.searchParams.get("utm_medium"));
   if (medium) return medium;
-  if (input.searchParams.has("gclid") || input.searchParams.has("msclkid")) return "paid";
+  if (["gclid", "msclkid", "twclid"].some((key) => input.searchParams.has(key))) return "paid";
   if (input.searchParams.has("fbclid") || input.searchParams.has("ttclid")) return "social";
   if (!input.referrer) return "direct";
 

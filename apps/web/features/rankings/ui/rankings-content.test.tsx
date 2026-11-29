@@ -29,6 +29,30 @@ describe("rankings content", () => {
     }
   });
 
+  it("the 덕질 week list shows points, settlement badges and the TOP 3 line", () => {
+    const week: PageRanking = {
+      metric: "dukjil", period: "week", periodStart: "2026-11-23", computedAt: "2026-11-28T09:00:00Z", total: 5,
+      rows: [
+        { rank: 1, score: 56, nickname: "하루", characterId: "star-pink", isMe: false, badge: { lastWeekRank: 1, weekStreak: 1, monthBest: false } },
+        { rank: 2, score: 54, nickname: "별하", characterId: "star-pink", isMe: false, badge: { lastWeekRank: 2, weekStreak: 2, monthBest: false } },
+        { rank: 3, score: 50, nickname: "봄이", characterId: "star-pink", isMe: false, badge: { lastWeekRank: null, weekStreak: 0, monthBest: true } },
+        { rank: 4, score: 48, nickname: "노을", characterId: "star-pink", isMe: true, badge: { lastWeekRank: null, weekStreak: 0, monthBest: false } },
+      ],
+      me: { rank: 4, score: 48, inTop: true },
+    };
+    render(<FanRankingList locale="ko" ranking={week} slug="star" />);
+    expect(screen.getByText("56점")).toBeTruthy();
+    expect(screen.getByText("지난주 TOP 3")).toBeTruthy();
+    expect(screen.getByText("2주 연속 TOP 3")).toBeTruthy();
+    expect(screen.getByText("이달의 찐팬")).toBeTruthy();
+    // The line sits between the third and the fourth row, and the fourth row has no badge.
+    const line = screen.getByText("TOP 3").closest("li") as HTMLElement;
+    expect(line.getAttribute("aria-hidden")).toBe("true");
+    expect(line.previousElementSibling?.textContent).toContain("봄이");
+    expect(line.nextElementSibling?.textContent).toContain("노을");
+    expect(screen.getAllByText(/TOP 3/)).toHaveLength(3);
+  });
+
   it("a closed fan ranking says when it opens and keeps my own rank, wherever that rank was", () => {
     const closed: PageRanking = { metric: "hearts", period: "all", periodStart: "2026-11-02", computedAt: null, rows: [], me: { rank: 2, score: 9, inTop: true }, available: false };
     const view = render(<RankingClosed locale="ko" ranking={closed} />);

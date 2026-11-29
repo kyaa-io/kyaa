@@ -1,7 +1,7 @@
 // ko/en live here; the other locales are in i18n/catalogs/features__groups__ui__group-apply-copy.ts.
 export const groupApplySource = {
   fanPageApply: { ko: "팬페이지 개설 신청", en: "Request a fan page" },
-  hobbyBrandPageApply: { ko: "취미·브랜드 페이지 개설 신청", en: "Request a hobby or brand page" },
+  brandPageApply: { ko: "브랜드 페이지 개설 신청", en: "Request a brand page" },
   existingPageQuestion: { ko: "기존에 운영하던 페이지가 있나요?", en: "Do you already run a page?" },
   existingPageLink: { ko: "운영하던 페이지 링크", en: "Page link" },
   existingPageCapture: { ko: "페이지 캡처", en: "Page screenshot" },
