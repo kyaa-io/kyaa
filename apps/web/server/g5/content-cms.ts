@@ -5,6 +5,8 @@ import { z } from "zod";
 import { isCreatorHandle } from "../../features/creator/domain/creator-navigation";
 import { creatorRoleSchema } from "../../features/creator/domain/creator-role";
 import type { AdminSession } from "../admin/admin-session-gate";
+import { hasHangul } from "../../i18n/hangul";
+import { DISPLAY_NAME_LOCALES } from "../../features/fanpage/domain/creator-names";
 import { FOLLOWER_PLATFORMS, parseFollowerInput } from "../../features/rankings/domain/platform-followers";
 
 const uuid = z.string().uuid();
@@ -76,6 +78,9 @@ export const platformFollowersPayload = z.array(z.object({
   }
   return { platform: item.platform, count: parsed?.count ?? null, digits: parsed?.digits ?? null, sourceText: parsed?.sourceText ?? null };
 })).min(1).max(FOLLOWER_PLATFORMS.length).refine((items) => new Set(items.map((item) => item.platform)).size === items.length, "duplicate platform");
+/** 영어·한국어 말고 11개 언어의 크리에이터 이름. 빈 값은 그 언어를 지워 영어 이름으로 돌아간다. 한글은 받지 않는다. */
+export const displayNamesPayload = z.partialRecord(z.enum(DISPLAY_NAME_LOCALES), z.string().trim().max(120).refine((value) => !hasHangul(value), "Korean letters are not allowed"))
+  .refine((names) => Object.keys(names).length >= 1);
 const option = z.object({
   position: z.number().int().min(1).max(4),
   labelKo: z.string().trim().min(1).max(500),
@@ -119,6 +124,7 @@ export const commandPayload = z.discriminatedUnion("action", [
   z.object({ action: z.enum(["publish", "unpublish"]), celebrityId: uuid }),
   z.object({ action: z.literal("retry_registration"), celebrityId: uuid }),
   z.object({ action: z.literal("save_platform_followers"), celebrityId: uuid, items: platformFollowersPayload }),
+  z.object({ action: z.literal("save_display_names"), celebrityId: uuid, names: displayNamesPayload }),
   z.object({
     action: z.literal("archive"),
     celebrityId: uuid,
@@ -189,6 +195,12 @@ export class ContentCmsRepository {
   }
   savePlatformFollowers(actor: AdminSession, correlation: string, id: string, items: z.output<typeof platformFollowersPayload>) {
     return this.call("save_admin_platform_followers", { p_actor: actor.allowlistId, p_correlation: correlation, p_celebrity: id, p_items: items });
+  }
+  displayNames(actor: AdminSession, id: string | null) {
+    return this.call("read_admin_celebrity_display_names", { p_actor: actor.allowlistId, p_celebrity: id });
+  }
+  saveDisplayNames(actor: AdminSession, correlation: string, id: string, names: z.output<typeof displayNamesPayload>) {
+    return this.call("save_admin_celebrity_display_names", { p_actor: actor.allowlistId, p_correlation: correlation, p_celebrity: id, p_names: names });
   }
   publication(
     actor: AdminSession,

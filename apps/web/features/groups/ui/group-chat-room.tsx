@@ -1,5 +1,6 @@
 "use client";
 import { MemberEmblem } from "@/features/profile/ui/avatar";
+import { AuthorTierBadge } from "@/features/rewards/ui/author-tier-badge";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import type { AppLocale } from "@/i18n/locales";
 import { FanAction } from "@/components/fan-ui/fan-action";
@@ -201,6 +202,7 @@ export function GroupChatRoom({ pageId, slug, locale, onOnlineCount }: { pageId:
               {item.online && <span className={styles.onlineDot} role="img" aria-label={c.online} />}
             </span>
           <FanText as="strong" role="label">{item.nickname}</FanText>
+          {!item.artist && <AuthorTierBadge member={{ kind: "profile", id: item.profileId, slug }} locale={locale} />}
         </>;
         const timing = times[index]!;
         const stamp = timing.label && <FanText as="time" role="meta" className={styles.stamp} dateTime={item.createdAt}>{timing.label}</FanText>;

@@ -44,7 +44,7 @@ const copy = {
     residentRegistrationNumber:"Resident registration number", registrationNumberHelp:"Required for base access approval and identity verification. Only the first 7 digits are shown. Use the eye icon to check the full number.",
     registrationPartLabels:["First 6 digits of registration number", "First digit after the hyphen", "Last 6 digits of registration number"], showRegistrationNumber:"Show full registration number", hideRegistrationNumber:"Hide last 6 digits of registration number",
     affiliation:"Company / organization", occupation:"Job title", email:"Email", nationality:"Nationality", chooseCountry:"Select your nationality",
-    koreanNamePlaceholder:"홍길동", englishNamePlaceholder:"Gildong Hong", affiliationPlaceholder:"Company or organization", occupationPlaceholder:"e.g. CEO, Producer",
+    koreanNamePlaceholder:"홍길동", englishNamePlaceholder:"Gildong Hong", affiliationPlaceholder:"Company or organization", occupationPlaceholder:"e.g. CEO, Producer", // hangul-ok: 한국 이름 입력 칸의 예시(한글 이름을 받는 칸)
     consent:"I agree to the collection and use of my personal information.", privacyTitle:"Personal information collection and use", privacyController:"Personal information controller: Sallylab Co., Ltd.", closePrivacy:"Close",
     privacyPurpose:"Purpose: RSVP processing, event communication, and submission of the base entry list",
     privacyItems:"Information: Korean and English names, mobile number, company, job title, email, and nationality",

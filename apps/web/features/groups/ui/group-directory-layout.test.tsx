@@ -27,6 +27,14 @@ it.each(['?search=Ru','?type=fan','?type=hobby','?type=fan&artistRole=idol&searc
  if(query.includes('search=')){expect(screen.queryByRole('button',{name:/^활동 분야/})).toBeNull();expect(screen.getByText('게시글')).toBeInTheDocument();}
  else expect(screen.getByRole('button',{name:/^활동 분야/})).toBeInTheDocument();
 });
+it('leaves 언더아이돌 out of the role menu and reads an old artistRole=underground_idol link as 전체',async()=>{
+ history.replaceState(null,'','/pages/groups?artistRole=underground_idol');render(<GroupDirectory locale='ko'/>);
+ expect(screen.getByRole('button',{name:'활동 분야: 전체'})).toBeInTheDocument();
+ expect(state.urls.some(url=>url.includes('underground_idol'))).toBe(false);
+ fireEvent.click(screen.getByRole('button',{name:'활동 분야: 전체'}));
+ const labels=(await screen.findAllByRole('menuitemradio')).map(item=>item.textContent);
+ expect(labels).toEqual(['전체','아이돌','크리에이터','브랜드']);
+});
 it('draws the h1 with FanHeading so the one page-title size (26/800) applies',()=>{
  render(<GroupDirectory locale='ko'/>);
  const h1=screen.getByRole('heading',{level:1,name:'팬페이지와 모임 찾기'});

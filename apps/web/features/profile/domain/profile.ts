@@ -17,10 +17,13 @@ export type FanProfile = z.infer<typeof fanProfileSchema>;
 
 const prohibitedNicknameEntries = [
   "admin", "administrator", "system", "operator", "official",
+  // hangul-ok: 닉네임 금칙어 목록(화면에 보이지 않음)
   "관리자", "운영자", "공식", "byus", "바이어스", "kyaa",
+  // hangul-ok: 닉네임 금칙어 목록(화면에 보이지 않음)
   "fuck", "shit", "bitch", "시발", "씨발", "병신",
 ] as const;
 
+// hangul-ok: 닉네임에 쓸 수 없는 아티스트 이름(화면에 보이지 않음)
 const reservedArtistNames = ["kara", "카라", "katseye", "캣츠아이"] as const;
 
 export type NicknameValidationFailure = "invalid" | "prohibited";

@@ -15,7 +15,7 @@ import {
   natalAspects,
   signTrait,
 } from "./astro";
-import { bodyNames, signNames, starChartLine, starCharacters, type StarCharacterId } from "./copy";
+import { signNames, starBodyName, starCopy, starChartLine, starCharacters, starSignName, type StarCharacterId } from "./copy";
 import { Legal, Reaction, Toolbar } from "./parts";
 import { signList, type StarReading } from "./reading";
 import { ChartWheel } from "./wheel";
@@ -66,14 +66,16 @@ export function StarChart({
   const moonSign = signs.moon.length === 1 ? signs.moon[0]! : null;
   const summary =
     sunSign && moonSign
-      ? `${signNames[sunSign].bare}의 ${signTrait[sunSign]}, ${signNames[moonSign].bare}의 ${signTrait[moonSign]}`
+      ? locale === "ko" ? `${signNames[sunSign].bare}의 ${signTrait[sunSign]}, ${signNames[moonSign].bare}의 ${signTrait[moonSign]}` : `${starSignName(locale, sunSign, "full")} · ${starSignName(locale, moonSign, "full")}`
       : sunSign
-        ? `${signNames[sunSign].bare}의 ${signTrait[sunSign]}`
+        // The sign traits exist in Korean only; other languages head the chart with the sign names.
+        ? locale === "ko" ? `${signNames[sunSign].bare}의 ${signTrait[sunSign]}` : starSignName(locale, sunSign, "full")
         : uiText("chart");
   const elements = elementCounts(natal);
   const dominant = [...elements].sort((a, b) => b.count - a.count)[0]!;
   const aspects = natalAspects(natal).slice(0, 4);
-  const said = starChartLine(character, dominant.name, dominant.count);
+  const said = starChartLine(character, dominant.name, dominant.count, locale);
+  const named = (rows: { name: string; count: number }[]) => rows.map((row) => ({ ...row, name: starCopy(locale, row.name) }));
   return (
     <article data-star-chart="" className={styles.layout}>
       <Toolbar
@@ -93,15 +95,15 @@ export function StarChart({
           <FanHeading as="h1">{summary}</FanHeading>
         </header>
         <section className={`${styles.panel} ${styles.domainPanel} ${chart.wheelPanel}`}>
-          <ChartWheel planets={natal} />
+          <ChartWheel planets={natal} locale={locale} />
           <div className={styles.cards}>
             <div className={styles.card}>
               <FanText role="meta"><ReadingText id="sun" /></FanText>
-              <FanText role="item">{signList(signs.sun, (s) => signNames[s].bare)}</FanText>
+              <FanText role="item">{signList(signs.sun, (s) => starSignName(locale, s, "bare"), locale)}</FanText>
             </div>
             <div className={styles.card}>
               <FanText role="meta"><ReadingText id="moonMood" /></FanText>
-              <FanText role="item">{signList(signs.moon, (s) => signNames[s].bare)}</FanText>
+              <FanText role="item">{signList(signs.moon, (s) => starSignName(locale, s, "bare"), locale)}</FanText>
             </div>
           </div>
         </section>
@@ -112,9 +114,9 @@ export function StarChart({
               {natal.map((planet) => (
                 <li data-row="star" key={planet.body}>
                   <FanText as="strong" role="item">
-                    {bodyNames[planet.body]}
+                    {starBodyName(locale, planet.body)}
                   </FanText>
-                  <FanText role="body">{signNames[planet.sign].full}</FanText>
+                  <FanText role="body">{starSignName(locale, planet.sign, "full")}</FanText>
                   <FanText role="meta">{degreeInSign(planet.longitude)}</FanText>
                 </li>
               ))}
@@ -124,8 +126,8 @@ export function StarChart({
             <section className={`${styles.section} ${styles.whySec}`}>
               <FanHeading><ReadingText id="elements" /></FanHeading>
               <div className={chart.barGroups}>
-                {countBars(elements, uiText("element"))}
-                {countBars(modalityCounts(natal), uiText("modality"))}
+                {countBars(named(elements), uiText("element"))}
+                {countBars(named(modalityCounts(natal)), uiText("modality"))}
               </div>
             </section>
             {aspects.length > 0 && (
@@ -135,9 +137,9 @@ export function StarChart({
                   {aspects.map((aspect) => (
                     <li data-row="star" key={`${aspect.a}${aspect.b}${aspect.angle}`}>
                       <FanText as="strong" role="item">
-                        {aspectTitle(aspect.a, aspect.b)}
+                        {locale === "ko" ? aspectTitle(aspect.a, aspect.b) : `${starBodyName(locale, aspect.a)} · ${starBodyName(locale, aspect.b)}`}
                       </FanText>
-                      <FanText role="meta">{aspectMeaning[aspect.angle]}</FanText>
+                      <FanText role="meta">{starCopy(locale, aspectMeaning[aspect.angle]!)}</FanText>
                     </li>
                   ))}
                 </ul>

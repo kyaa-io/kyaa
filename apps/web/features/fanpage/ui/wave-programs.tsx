@@ -19,6 +19,7 @@ import { waveEngagementCopy } from "@/i18n/catalogs/features__fanpage__wave-enga
 import { waveProgramsCopy } from "@/i18n/catalogs/features__fanpage__wave-programs";
 import { waveHomeCheerCopy } from "@/i18n/catalogs/features__fanpage__wave-home-cheer";
 import { waveMissionsCopy } from "@/i18n/catalogs/features__fanpage__wave-missions";
+import { OriginalAwareText } from "@/features/content-safety/ui/original-content";
 import { WAVE_FANPAGE_SLUG, WAVE_PROGRAMS, waveProgramHref, waveProgramStampsSchema, type WaveProgramKey } from "../domain/wave-programs";
 import { waveMissionProgressSchema } from "../domain/wave-missions";
 import { useFanpageResource } from "./use-fanpage-resource";
@@ -76,7 +77,7 @@ export function WaveProgramsHome({ locale }: { locale: AppLocale }) {
   const copy = waveProgramsCopy(locale);
   return <section id="wave-missions" className={styles.missionAnchor} tabIndex={-1} aria-label={copy.programs}><WaveMissionProgress locale={locale} /><div className={styles.main}>
     <FanSectionHeader title={copy.programs} />
-    <ol className={styles.list}>{WAVE_PROGRAMS.map((program, index) => <li key={program.key}><Link className={styles.program} href={waveProgramHref(program.key, locale) as Route}><span aria-hidden="true">0{index + 1}</span><strong>{program.name}</strong><ArrowUpRight aria-hidden="true" size={20} /></Link></li>)}</ol>
+    <ol className={styles.list}>{WAVE_PROGRAMS.map((program, index) => <li key={program.key}><Link className={styles.program} href={waveProgramHref(program.key, locale) as Route}><span aria-hidden="true">0{index + 1}</span><strong><OriginalAwareText text={program.name} locale={locale} /></strong><ArrowUpRight aria-hidden="true" size={20} /></Link></li>)}</ol>
   </div><WaveHomeCheer locale={locale} /></section>;
 }
 function WaveHomeCheer({ locale }: { locale: AppLocale }) {
@@ -97,7 +98,7 @@ export function WaveProgramPage({ locale, program }: { locale: AppLocale; progra
   return <FanAppFrame locale={locale} mainId="wave-program-main"><FanContentContainer as="main" id="wave-program-main" className={styles.detail} tabIndex={-1}>
     <Link className={styles.back} href={`/${WAVE_FANPAGE_SLUG}?locale=${locale}`}><ArrowLeft size={18} aria-hidden="true" />{copy.back}</Link>
     <WaveNavigation locale={locale} active={program === "live-insight" ? "insight" : undefined} />
-    <h1 className={styles.title}>{selected.name}</h1><p className={styles.intro}><time dateTime="2026-10-22">2026. 10. 22.</time> · Dragon Hill Lodge</p>
+    <h1 className={styles.title}><OriginalAwareText text={selected.name} locale={locale} /></h1><p className={styles.intro}><time dateTime="2026-10-22">2026. 10. 22.</time> · Dragon Hill Lodge</p>
     <div className={styles.home}><div className={styles.main}>
       {notice.state.status === "ready" ? <div className={program === "live-insight" ? styles.programIntro : undefined}><NoticeBody document={notice.state.data.body} locale={locale} /></div> : notice.state.status === "error" ? <p role="alert">{contentCopy(locale).failed} <FanAction variant="text" onClick={notice.retry}>{copy.retry}</FanAction></p> : <p role="status">{copy.loading}</p>}
       <FanPostFeed slug={WAVE_FANPAGE_SLUG} creatorName="Kyaa Wave" locale={locale} program={program} returnTo={returnTo} allowMembers={false} hideHeading intro={program === "live-insight" ? waveEngagementCopy(locale).insightIntro : copy.intro} onPosted={refresh} />

@@ -17,6 +17,7 @@ import { showFanToast } from "@/components/fan-ui/fan-toast";
 import { AffinityBadge } from "@/features/chemi/ui/affinity-badge";
 import { celebrateReward } from "@/components/fan-ui/reward-celebration";
 import { completeShare } from "@/features/chemi/ui/complete-share";
+import { ResultLoop } from "@/features/chemi/ui/result/result-loop";
 import { useMobileResultAction, ResultActions, ShareSheet, type ShareVia } from "@/features/chemi/ui/result/result-actions";
 import { EarnBadge } from "@/features/dukjil/ui/earn-badge";
 import { CHEMI_PASSPORT_DAILY_POINTS } from "@/features/chemi/domain/reward";
@@ -328,6 +329,7 @@ export function TarotResult({
       </div>
       <div className={styles.mobileActions}>{actions}</div>
       {mobileAction && primaryAction && <div className={styles.mobileCta}>{primaryAction}</div>}
+      <ResultLoop locale={locale} content="tarot" character={character} />
       <ShareSheet open={shareOpen} onOpenChange={setShareOpen} sharing={sharing} onShare={(via) => void share(via)}>
         <div className={styles.shareCard}>
           <img src={tarotFace(draw.card)} alt="" data-reversed={draw.reversed || undefined} />

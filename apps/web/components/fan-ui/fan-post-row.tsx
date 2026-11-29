@@ -1,4 +1,5 @@
 "use client";
+import type { FanStageKey } from "@/features/rewards/domain/fan-stage";
 import type { PublicAuthorTier } from "@/features/rewards/domain/public-author-tier";
 import { AuthorTierBadge } from "@/features/rewards/ui/author-tier-badge";
 import { visiblePostViews } from "@/components/fan-ui/post-view-count";
@@ -35,6 +36,7 @@ export type FanPostRowProps = Readonly<{
   source?: Readonly<{ label: string; href: string }>;
   author?: ReactNode;
   authorTier?: PublicAuthorTier;
+  authorStage?: FanStageKey;
   /** 인증 아티스트가 쓴 글이면 작성자 이름 옆에 태그를 둔다. */
   authorArtist?: boolean;
   time?: string | Date;
@@ -58,7 +60,7 @@ export function FanPostCounts({ locale, comments, likes }: { locale: AppLocale; 
 }
 
 /** 게시판 목록 한 줄. 댓글·좋아요 수는 제목 옆(0이면 뺌, 공지 행도 같음). 값이 없는 열은 빼고 `—`를 쓰지 않는다. 사진 칸은 글에 사진·영상이 있을 때만 두고, 로고·프로필 사진·아이콘으로 채우지 않는다. */
-export function FanPostRow({ href, locale, title, thumbnail, notice = false, commentCount, source, author, authorTier, authorArtist = false, time, edited = false, views, likes, reactedBy, density = "board", columns = "default" }: FanPostRowProps) {
+export function FanPostRow({ href, locale, title, thumbnail, notice = false, commentCount, source, author, authorTier, authorStage, authorArtist = false, time, edited = false, views, likes, reactedBy, density = "board", columns = "default" }: FanPostRowProps) {
   const count = (value: number) => value.toLocaleString(locale);
   const timeLabel = time === undefined ? "" : fanPostTimeLabel(time);
   const isoTime = time === undefined ? undefined : time instanceof Date ? time.toISOString() : time;
@@ -72,7 +74,7 @@ export function FanPostRow({ href, locale, title, thumbnail, notice = false, com
     </div>
     <div className={styles.meta}>
       {source && <Link href={source.href as Route} className={styles.source} title={source.label}>{source.label}</Link>}
-      {author && <span className={styles.authorCell}><span className={styles.author} title={typeof author === "string" ? author : undefined}>{author}</span><AuthorTierBadge tier={authorTier} locale={locale} />{authorArtist && <FanTag tone="artist">{fanUiText(locale, "artistTag")}</FanTag>}</span>}
+      {author && <span className={styles.authorCell}><span className={styles.author} title={typeof author === "string" ? author : undefined}>{author}</span><AuthorTierBadge tier={authorTier} stageKey={authorStage} locale={locale} />{authorArtist && <FanTag tone="artist">{fanUiText(locale, "artistTag")}</FanTag>}</span>}
       {timeLabel && <time className={styles.time} dateTime={isoTime} suppressHydrationWarning>{timeLabel}</time>}
       {timeLabel && edited && <EditedMark locale={locale} />}
       {density === "board" && (typeof views === "number" && visiblePostViews(views, likes) !== undefined ? <span className={styles.number}>{fanUiText(locale, "viewsLabel", [count(views)])}</span> : <span className={styles.number} data-blank aria-hidden="true" />)}

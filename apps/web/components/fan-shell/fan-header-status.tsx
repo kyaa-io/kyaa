@@ -12,7 +12,7 @@ import { GROUP_WALLET_CHANGED_EVENT, useGroupRequest, useGroupResource } from "@
 import { walletCopy } from "@/features/group-wallet/ui/copy";
 import { defaultPassport } from "@/features/selected-bias/domain/selected-bias-pick";
 import { useSelectedBias, type SelectedBias } from "@/features/selected-bias/ui/use-selected-bias";
-import { fanTierName } from "@/features/rewards/domain/fan-stage";
+import { fanStageLabel, fanTierName } from "@/features/rewards/domain/fan-stage";
 import { FanTierBadge } from "@/features/rewards/ui/fan-tier-badge";
 import { walletSchema } from "@/server/group-wallet/domain";
 import type { AppLocale } from "@/i18n/locales";
@@ -23,7 +23,7 @@ const parseWallet = (value: unknown) => walletSchema.parse(value);
 const compactNumber = (value: number, locale: AppLocale) => new Intl.NumberFormat(locale, value >= 10_000 ? { notation: "compact", maximumFractionDigits: 1 } : {}).format(value);
 
 /** The named favorite's passport; with none named, the highest-stage passport (대표 11/23 191773: the grade must show at the top right).
- * The header names the tier only (브론즈·실버·골드), no stage numeral (사용자 11/26 193853); the avatar ring carries its colour (대표 193862). */
+ * The header names the tier and, when the stage is known, its Roman numeral (실버 Ⅰ; 대표 11/30 문서 "상단 우측, 랭킹, 게시판, 대화방 모두", 11/26 193853 의 "이름만"을 바꿈). */
 export function headerTier(bias: SelectedBias) {
   return bias.status === "ready" ? bias.selected ?? defaultPassport(bias.options) : null;
 }
@@ -55,7 +55,7 @@ function OwnedHeaderStatus({ locale }: { locale: AppLocale }) {
   const passport = headerTier(bias);
   const tier = passport?.tier;
   const myHref = `/my?locale=${locale}${passport ? `&passport=${encodeURIComponent(passport.slug)}#my-passport` : ""}`;
-  const grade = tier ? fanTierName(locale, tier) : "";
+  const grade = tier ? (passport?.stage ? fanStageLabel(locale, passport.stage) : fanTierName(locale, tier)) : "";
   const points = wallet.data?.points;
   useChangeFlash(chip, [grade || undefined, points]);
   // A stale authenticated session must never keep a previously read member balance/tier on screen.

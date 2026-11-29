@@ -7,6 +7,7 @@ import { waveSectionHref } from "./wave-navigation";
 import { FanSectionHeader } from "@/components/fan-ui/fan-heading";
 import type { AppLocale } from "@/i18n/locales";
 import { waveMissionsCopy } from "@/i18n/catalogs/features__fanpage__wave-missions";
+import { originalContentProps } from "@/i18n/hangul";
 import { WAVE_MISSIONS, type WaveMissionProgress, type WaveMissionStamp } from "../domain/wave-missions";
 import { mintStatusLabel } from "@/features/passport/domain/passport-read-model";
 import styles from "./wave-missions.module.css";
@@ -45,11 +46,11 @@ export function WaveMissionsHome({ locale, progress = [], stamps = [] }: {
       {missions.map((mission, index) => {
         const Icon = icons[index];
         const href = mission.status === "completed" || mission.key === "checkin" ? null : destinations[mission.key];
-        return <li className={styles.mission} key={mission.key} data-status={mission.status}>
+        return <li className={styles.mission} key={mission.key} data-status={mission.status} data-original-scope="">
         <span className={styles.number}>{index === 0 ? "START" : String(index).padStart(2, "0")}</span>
         <span className={styles.marker} aria-hidden="true"><Icon size={30} strokeWidth={1.6} />{mission.status === "completed" && <span className={styles.check}><Check size={16} strokeWidth={3} /></span>}</span>
         <div className={styles.content}>
-          <strong className={styles.name}>{href ? <Link className={styles.link} href={href as Route}><TranslatedText text={mission.name} locale={locale} controls={false}><span lang="ko">{mission.name}</span></TranslatedText></Link> : <TranslatedText text={mission.name} locale={locale} controls={false}><span lang="ko">{mission.name}</span></TranslatedText>}</strong>
+          <strong className={styles.name}>{href ? <Link className={styles.link} href={href as Route}><TranslatedText text={mission.name} locale={locale} controls={false}><span lang="ko" {...originalContentProps(mission.name, locale)}>{mission.name}</span></TranslatedText></Link> : <TranslatedText text={mission.name} locale={locale} controls={false}><span lang="ko" {...originalContentProps(mission.name, locale)}>{mission.name}</span></TranslatedText>}</strong>
           <TranslatedText as="p" className={styles.description} text={mission.description} locale={locale}><span lang="ko">{mission.description}</span></TranslatedText>
           <span className={styles.state}>{copy[mission.status]}</span>
           {stamps.filter(stamp => stamp.key === mission.key).map(stamp => <p className={styles.description} key={stamp.key}>{stampTitle[locale]} · {stampLabel(stamp)}</p>)}

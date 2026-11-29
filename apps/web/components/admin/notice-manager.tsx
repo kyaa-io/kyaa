@@ -60,7 +60,8 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
   const { getAccessToken } = usePrivy();
   const operatorChannelId = apiBase.startsWith("/api/operator/") ? celebrityId : undefined;
   const noticesUrl = endpoint ?? `${apiBase}/${celebrityId}/notices`;
-  const defaultCategory = categories?.[0];
+  // A new notice starts with no category: preselecting the first one saved every notice as 안내 (FB-1129).
+  const defaultCategory = categories ? ("" as Category) : undefined;
   const canEdit = role !== "viewer";
   const defaultPostType = channelOperator ? "artist_post" : "notice";
   const copy = operatorEditor[locale];
@@ -194,6 +195,7 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
     if (!beginOperation(locale === "ko" ? "공지를 저장하는 중입니다." : "Saving Notice.")) return;
     let postSucceeded = false;
     try {
+      if (categories && !category) throw new Error(locale === "ko" ? "종류를 골라 주세요." : "Choose a category.");
       if (operatorChannelId) {
         if (!titles.en.trim()) throw new Error(copy.title);
         if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(copy.slug);
@@ -296,7 +298,7 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
         <div className={styles.language}><button type="button" disabled={interactionLocked} aria-pressed={language === "ko"} onClick={() => setLanguage("ko")}>KO</button><button type="button" disabled={interactionLocked} aria-pressed={language === "en"} onClick={() => setLanguage("en")}>EN</button></div>
         <div className={styles.fields}><label><span>{locale === "ko" ? "주소" : "URL name"}</span><input disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} value={slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" onChange={(event) => setSlug(event.target.value)} /></label><label><span>{locale === "ko" ? "제목" : "Title"}</span><input disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} value={titles[language]} onChange={(event) => setTitles((value) => ({ ...value, [language]: event.target.value }))} /></label><label className={styles.pin}><input type="checkbox" disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} checked={pinned} onChange={(event) => setPinned(event.target.checked)} /><Pin />{locale === "ko" ? "상단 고정" : "Pin Notice"}</label></div>
         {categories ? <div className={styles.fields}>
-          <label><span>{locale === "ko" ? "종류" : "Category"}</span><select disabled={toolbarDisabled} value={category} onChange={event => setCategory(event.target.value)}>{categories.map(value => <option key={value} value={value}>{categoryLabels?.[value] ?? value}</option>)}</select></label>
+          <label><span>{locale === "ko" ? "종류" : "Category"}</span><select disabled={toolbarDisabled} value={category} onChange={event => setCategory(event.target.value)}>{!category && <option value="" disabled>{locale === "ko" ? "선택" : "Choose"}</option>}{categories.map(value => <option key={value} value={value}>{categoryLabels?.[value] ?? value}</option>)}</select></label>
           {linkable && <label><span>{locale === "ko" ? "연결할 팬페이지" : "Linked fan page"}</span><select disabled={toolbarDisabled} value={linkedPageId ?? ""} onChange={event => setLinkedPageId(event.target.value || null)}>
             <option value="">{locale === "ko" ? "연결 안 함(공지 상세로 이동)" : "None (opens the notice)"}</option>
             {linkedPageId && !linkTargets.some(target => target.id === linkedPageId) && <option value={linkedPageId}>{locale === "ko" ? "지금 연결할 수 없는 팬페이지" : "Fan page not linkable now"}</option>}
