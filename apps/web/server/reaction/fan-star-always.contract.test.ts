@@ -36,15 +36,24 @@ describe("a fan always has the star", () => {
     expect(undecided, "give the table a zzzz_fan_star trigger (add it to FAN_ENTRY_TABLES) or list it in decidedWithoutStar with a reason").toEqual([]);
   });
 
+  const FILTERED = ["reward_fan_ticket_activity_event", "fan_ticket_activity_sources_v1", "capture_telegram_activity",
+    "project_committed_product_event_v1", "list_admin_event_participants", "read_public_past_event_stats"];
+
   it("keeps backfilled stars out of ticket rewards, operator alerts, product events and like-event lists", () => {
     const migration = migrations.find((item) => item.name === START)!.sql;
-    for (const target of ["reward_fan_ticket_activity_event", "fan_ticket_activity_sources_v1", "capture_telegram_activity",
-      "project_committed_product_event_v1", "list_admin_event_participants", "read_public_past_event_stats"]) {
-      expect(migration).toContain(`'public.${target}(`);
+    for (const target of FILTERED.filter((name) => name !== "read_public_past_event_stats")) expect(migration).toContain(`'public.${target}(`);
+    for (const target of FILTERED) {
       // A later full redefinition would silently drop the filter that was patched in.
       const redefinitions = migrations.filter((item) => item.name > START)
         .filter((item) => new RegExp(`create (?:or replace )?function public\\.${target}\\(`, "i").test(item.sql));
       for (const item of redefinitions) expect(item.sql, `${item.name} redefines ${target} without backfilled_at`).toContain("backfilled_at");
     }
+  });
+
+  // The past-event count is made by an earlier-numbered file that may reach a database after START does (production).
+  it("never ships the past-event count without its backfill filter", () => {
+    if (!migrations.some((item) => /create (?:or replace )?function public\.read_public_past_event_stats\(/i.test(item.sql))) return;
+    expect(migrations.some((item) => item.name > START && item.sql.includes("'public.read_public_past_event_stats()'")
+      && item.sql.includes("backfilled_at is null"))).toBe(true);
   });
 });
