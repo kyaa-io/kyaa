@@ -42,6 +42,7 @@ import {ThinBanner} from '@/features/home/ui/home-thin-banner';
 import type {HomeBanner} from '@/features/home/domain/home-banner';
 import {FavoritePickMenu} from '@/features/selected-bias/ui/selected-bias-chip';
 import {WalletHistoryPanel} from '@/features/group-wallet/ui/wallet-screen';
+import {BrandShorts,PartnerSlot,PastEventsGrid} from '@/features/past-events/ui/past-events';
 import styles from './group-benefits.module.css';
 const parseWallet=(value:unknown)=>walletSchema.parse(value);
 const parseRaffles=(value:unknown)=>groupBenefitsCatalogSchema.options[0].parse(value);
@@ -74,7 +75,7 @@ export function GroupBenefitsScreen({locale,initialHeart=null,signedOut=false,ba
  const goodsMenu=useGoodsMenu(),auth=useGroupRequest(),c=groupBenefitsCopy(locale,goodsMenu),bias=useStanBias(locale,initialHeart,signedOut);
  // 대표 11/14 01:53 (replaces 사용자 11/13 11:2x's login gate): signed out, the tab opens as it is — locked balances, public mission points, no 내역 — and each action (교환·받기·응모·덕질 행) leads to the login, which returns to /benefits.
  const guest=(!auth.ready&&signedOut)||(auth.ready&&!auth.authenticated)||bias.status==='guest';
- const sections=<><BenefitsLucky locale={locale} title={c.title} bias={bias} signedOut={signedOut} wallet={goodsMenu?<GoodsMileage key={auth.ownerKey} locale={locale}/>:<BenefitsWallet key={`${locale}:${auth.ownerKey}:tickets`} part='tickets' locale={locale} signedOut={signedOut} bias={bias}/>}/>{banner&&<div className={styles.pBanner} data-dukjil-banner-slot=''><ThinBanner banner={banner} locale={locale} size='mid'/></div>}{!goodsMenu&&<BenefitsDailyMissions locale={locale} bias={bias} signedOut={signedOut}/>}</>;
+ const sections=<><BenefitsLucky locale={locale} title={c.title} bias={bias} signedOut={signedOut} wallet={goodsMenu?<GoodsMileage key={auth.ownerKey} locale={locale}/>:<BenefitsWallet key={`${locale}:${auth.ownerKey}:tickets`} part='tickets' locale={locale} signedOut={signedOut} bias={bias}/>}/>{banner&&<div className={styles.pBanner} data-dukjil-banner-slot=''><ThinBanner banner={banner} locale={locale} size='mid'/></div>}{goodsMenu?<><PastEventsGrid locale={locale}/><BrandShorts locale={locale}/><PartnerSlot locale={locale}/></>:<BenefitsDailyMissions locale={locale} bias={bias} signedOut={signedOut}/>}</>;
  return <FanAppFrame locale={locale} currentPath='/benefits' groupsEnabled mainId='benefits-main'><FanContentContainer as='main' id='benefits-main' className={styles.page} data-goods-menu={goodsMenu || undefined} data-dukjil-side={sideBanners.length?'':undefined}>
  {!goodsMenu && <header className={styles.srOnly}><FanHeading as='h1'>{c.title}</FanHeading></header>}
  <BenefitsAlerts><BenefitsSections><BenefitsAlertList/>

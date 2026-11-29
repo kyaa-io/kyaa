@@ -26,7 +26,7 @@ export function archiveDatabase() {
   return createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 }
 
-type ArchiveItem = { key: string; title: string; closesAt: string; image: string | null; resultPath: string | null };
+type ArchiveItem = { key: string; title: string; closesAt: string; image: string | null; resultPath: string | null; sourceKind: z.infer<typeof archiveRegistration>["source_kind"] };
 
 export async function readPastDrawArchive(locale: "ko" | "en", now: Date) {
   const db = archiveDatabase(), notices = createPublicHomeNoticeRepository();
@@ -49,6 +49,7 @@ export async function readPastDrawArchive(locale: "ko" | "en", now: Date) {
         return node.type === "image" && isStaticNoticeImage(src) ? [src] : [];
       })[0] ?? null,
       resultPath: result ? `/notices/${result.slug}` : null,
+      sourceKind: row.source_kind,
     });
   }));
 
@@ -75,6 +76,7 @@ export async function readPastDrawArchive(locale: "ko" | "en", now: Date) {
       items.set(key, {
         key, title: raffle.title, closesAt: entry.raffle.entryClosesAt,
         image: raffle.imageUrl,
+        sourceKind: "live_campaign",
         resultPath: raffle.benefitId && raffle.resultsPublishedAt && Date.parse(raffle.resultsPublishedAt) <= now.getTime()
           && detailItems.get(`${creator.slug}:${raffle.benefitId}`) === raffle.id
           ? creatorRaffleHref(creator.slug, raffle.benefitId, locale).split("?")[0]! : null,

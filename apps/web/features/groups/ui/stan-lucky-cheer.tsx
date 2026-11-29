@@ -37,7 +37,6 @@ import { CapsuleMachineBlock } from "@/features/capsule-machine/capsule-machine-
 import { LuckyStage } from "@/features/capsule-machine/lucky-stage";
 import { capsuleMachineCopy } from "@/features/capsule-machine/copy";
 import styles from "./stan-lucky-cheer.module.css";
-import { PastDrawArchive } from "./past-draw-archive";
 import { useGoodsMenu } from "@/features/groups/goods-menu";
 import duoStyles from "./duo-lucky.module.css";
 
@@ -181,7 +180,7 @@ export function StanLucky({ locale, bias, guest, presentation, paused = false }:
     const action = paused || (ready && item) || guest ? <FanAction className={duoStyles.action} variant="primary" {...(paused ? { disabled: true, helperText: capsuleMachineCopy(locale).text("soon") } : { href })}>
       {paused || guest || (item?.status === "open" && allowance?.kind !== "policy" && !passport) ? t(locale,"luckyEnter") : passport ? t(locale,"luckyGetPassport") : t(locale,"luckyDetails")}</FanAction> : null;
     const pastItems = hasPast && slug && favorite ? raffles.items.filter(row => row.status === "closed").slice(0, 3).map(({ raffle }) => ({ raffle, creator: { slug, name: favorite.name, image: (favorite as { image?: string | null }).image ?? null } })) : recent.data?.items ?? [];
-    return <div className={duoStyles.layout} data-has-past={goodsMenu || pastItems.length ? "" : undefined}>
+    return <div className={duoStyles.layout} data-has-past={!goodsMenu && pastItems.length ? "" : undefined}>
     <section className={duoStyles.card} id="stan-lucky" aria-label={title} data-duo-lucky data-lucky-module="" data-lucky-paused={paused ? "" : undefined} data-raffle-status={item?.status}>
       <LuckyStage className={duoStyles.stage} paused={paused} locale={locale} />
       <div className={duoStyles.copy}>
@@ -194,7 +193,6 @@ export function StanLucky({ locale, bias, guest, presentation, paused = false }:
       </div>
       {action ? <div className={duoStyles.actionBlock}>{action}</div> : null}
     </section>
-    {goodsMenu ? <PastDrawArchive locale={locale} /> : null}
     {!goodsMenu && pastItems.length === 0 && slug ? <FanSectionLink className={duoStyles.past} href={creatorRafflesHref(slug, locale)}>{t(locale, "luckyPast")}</FanSectionLink> : null}
     {!goodsMenu && pastItems.length > 0 && <section className={duoStyles.pastList} aria-label={t(locale, "luckyPast")} data-lucky-past>
       <FanHeading>{t(locale, "luckyPast")}</FanHeading>

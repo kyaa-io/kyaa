@@ -117,6 +117,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | 완료 체크 | `--color-success` | #17613f |
 | 기능색(사용자 승인) | `--color-reaction-comment`(댓글·▼), `--color-rank-up/-down`, `--color-heart`, `--color-translation-link`, `--color-brand-link`, `--color-artist-reaction(-ink)`(게시판 행 크리에이터 반응 별 한 곳 전용, 사용자 승인 11/13) | 강조색이 아니다. 지정된 자리만 |
 | 화면 전용 | `--color-shortform-*`, `--color-home-caption`, `--color-home-hero-shade`, `--color-first-steps-shade`(첫 걸음 배너 390 글자 받침, accent-ink 30% + hero-shade), `--color-campaign-art` | 그 화면만 |
+| 지난 이벤트 그림 카드 (`features/past-events/domain.ts` `tone`, 대표 11/28 195108) | 행사마다 옅은 배경 1색 + 같은 계열 글 판 1색 | 그 일러스트 카드 안에서만(그림의 색 면). 버튼·글자·다른 화면에는 쓰지 않고, 글자는 `--color-ink` |
 | 비활성 | `--fan-disabled-opacity` .4 | 면·글자색은 그대로 두고 불투명도만 |
 | 등급 배지 그림(`FanTierBadge`, `public/images/passport/tiers/medal-v2/*.svg`, 대표 11/23) | 배지 그림 안에서만. 왼쪽 위 27% 밝은 광택 띠, 35% 주조색. 브론즈 원 #FF963B, 실버 팔각 #B6DAFA, 골드 톱니 원 #FFCD00, 플래티넘 방패 #64E4C9, 다이아 마름모 #91CEFF. 64단위 기준 외곽선 2, 별 선 1.65. 정적 표시. 같은 등급 안 단계는 별 아래 점 1~4개 |
 | 사진 휘장(`MemberAvatar`·`MemberEmblem`·`Avatar`, `public/images/passport/tiers/emblem-v1/{tier}.webp`, 제보 195095) | 사람 프로필 사진 자리에만, 공통 부품으로 그린다. 금속 광택은 휘장 그림 안에서만. 등급색은 배지 그림과 같고 위 장식으로 구분한다(브론즈 리벳·실버 방패·골드 왕관·플래티넘 왕관과 깃·다이아 보석). 휘장 구멍 = 사진 지름의 84%. 고리(사진 밖 13.5%)와 위 장식은 배치에 넣지 않고 겹쳐 그린다: 휘장이 있든 없든 사진 중심과 이름 시작선이 같다(섞인 목록의 이름 열이 어긋나지 않게). 바탕·외곽선이 있는 사진 칸(글 행 썸네일 등)은 휘장이 들어가면 바탕과 외곽선을 없앤다. 단계 점 1~4개(지름 3~7px, 잉크 면 + 흰 테두리 1px, 아래 고리)는 단계를 아는 내 사진에만 찍는다. 페이지 안의 사진은 그 페이지 패스포트 등급, 페이지가 없는 자리는 MY에서 고른 최애(없으면 가장 높은 등급). 패스포트 없음·익명·이용 중지·인증 아티스트(아티스트 테두리)·공식 계정은 휘장이 없다. 24px 미만이거나 겹쳐 쌓는 장식용 얼굴 줄에는 쓰지 않는다. 헤더의 색 링(193862)은 이 휘장으로 바꾼다 |
@@ -227,6 +228,9 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | 홈 나영석 PD 숏츠 | 공식 숏츠 썸네일 | 모바일·데스크톱 모두 사진을 배너 전체에 채우고 공지 제목과 해당 언어의 ‘영상 보고 댓글 남기기’ 버튼을 겹친다. 버튼은 공지 게시판의 나영석 PD 영상 글로 연결한다. |
 | 홈 배너 이미지 배지 | 집계 중인 홈 캠페인 | 이미지 상단 모서리에 현지화된 상태 표시(모바일 왼쪽, 태블릿 이상 오른쪽) | 흰 알약·강조 잉크의 글자와 상태 점. 슬라이드 번호와 같은 글자 크기·안쪽 여백·모서리 간격. 11/19 추가 요청에 따라 이미지에 겹쳐 표시 |
 
+| 지난 이벤트 카드 (`PastEventsGrid`·`HomePastEvents`, `features/past-events`, 대표 11/28 195108) | 지난 행사 목록. 굿즈 탭과 전체 이벤트는 390 2열·768+ 3열 격자, 홈은 가로 줄(390 200·768+ 240). 굿즈 메뉴 스위치 뒤에만 | 행사 일러스트(kyaa 캐릭터 3D 누끼)가 글 판 위로 40 걸치고, 글 판은 이름 16/700 → 날짜 13 → 대표 수(`FanNumber lg` 24/800 + 라벨 13/700) → 나머지 수·경품 13, 오른쪽 아래 흰 원 40 화살표. 카드 전체가 링크. **그림 배경색·글 판 색은 그 카드 안에서만** 쓰는 행사별 옅은 색(`domain.ts` `tone`), 글자는 모두 `--color-ink`. 등장 200ms·90ms 시차, 움직임 줄이기에서는 즉시. 참여 수는 서버가 센 값, 0이면 뺀다. 공개 게시물 수치는 구역 아래에 확인일을 적는다 | 일반 UI 상자 목록, 어림하거나 부풀린 수 |
+| 브랜드 숏츠·광고 자리 (`BrandShorts`·`PartnerSlot`, `features/past-events`) | 크리에이터 콜라보·브랜드 라이브·인스타 홍보물과 비워 둔 광고 자리(굿즈 탭) | 4:5 그림(반경 12) 가로 줄 390 168·768+ 216, 게시물이 #광고를 밝히면 '광고' 태그. 줄 끝에 광고 자리 카드 하나, 아래에 연분홍 가로 광고 자리 하나(버튼은 secondary) | 공개 게시물이 아닌 소재, primary 버튼 |
+
 ### 7-1. 어느 것을 쓸까
 1. 답을 받아야 넘어가면 `FanDialog`, 390에서 긴 선택이면 `FanSheet`.
 2. 짧은 동작 목록이면 `FanMenu`, 정렬·필터는 `FanSelectMenu`.
@@ -283,7 +287,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 1. **권장: three.js 장면.** `features/capsule-machine` 패턴을 다시 쓴다.
    - `next/dynamic(..., { ssr: false })`로 지연 로드, `IntersectionObserver`로 화면 근처(300px)에서 내려받고 화면 밖이면 멈춘다(`lucky-stage.tsx`).
    - 같은 칸에 정지 그림(poster)을 먼저 깔고 장면을 겹친다. 높이는 처음부터 차지한다(CLS 0).
-   - 폴백(정지 그림 유지): `prefers-reduced-motion`, WebGL2 없음·GPU 0등급(`gpu.ts` `canRunCapsuleMachine`), 데이터 절약(`saveData`), 인앱 브라우저·저사양, `webglcontextlost`, 프레임 24fps 미만.
+   - 폴백(정지 그림 유지): `prefers-reduced-motion`, WebGL2 없음·소프트웨어 렌더링(`failIfMajorPerformanceCaveat`, 화면이 한 번에 13초 이상 멈춰 목록 요청이 20초 제한을 넘음, 11/29)·GPU 0등급(`gpu.ts` `canRunCapsuleMachine`), 데이터 절약(`saveData`), 인앱 브라우저·저사양, `webglcontextlost`, 프레임 24fps 미만.
    - 첫 로드 번들에 three.js를 넣지 않는다.
    - 래플 결과 팝업(`features/capsule-machine/raffle-result-capsule.tsx`, 대표 11/13 09:12): 추첨이 저장된 뒤 응모자만 `/s/raffle`의 `결과 확인`(마감 뒤 primary 1)으로 연다. `FanDialog md` 안에서 같은 기계 엔진이 서버 결과를 한 번 꺼내고(당첨 level 1, US$100은 2, 미당첨 0), 끝나면 같은 칸에 결과(당첨: `FanPrintGiftCard` 금액 + 수령 안내 primary / 미당첨: 빈 캡슐 + 감사 한 줄). three.js는 팝업이 열린 뒤에만, 움직임 줄이기·GPU 없음·3초 안에 장면 없음이면 결과만.
 케미 성장 방에서는 미니 최애 한 명의 걷기·쉬기·터치 반응을 살아 있는 요소로 둔다(케미 성장 절의 정지 조건 적용).
