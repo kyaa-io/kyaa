@@ -72,3 +72,8 @@
 
 .bannerMonthTable th:first-child { width: auto; }
 .bannerMonthTable thead th:not(:first-child) { white-space: normal; word-break: keep-all; }
+.bannerDayTable { margin-top: var(--space-4); }
+.bannerDayTable thead th:not(:first-child) { white-space: nowrap; }
+.bannerDayTable th:first-child { width: auto; white-space: nowrap; }
+.bannerDayTable tbody td:first-of-type { width: 100%; min-width: 120px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.bannerDayTable thead th:nth-child(2) { text-align: left; }
