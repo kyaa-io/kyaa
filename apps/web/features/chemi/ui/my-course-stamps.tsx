@@ -26,7 +26,8 @@ export function MyCourseStamps({ locale }: { locale: AppLocale }) {
         method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
         body: JSON.stringify({ action: "stamps" }),
       });
-      if (active && response.ok) setStamps(((await response.json()) as { stamps: Stamp[] }).stamps);
+      const body = response.ok ? await response.json() as { stamps?: Stamp[] } : null;
+      if (active && Array.isArray(body?.stamps)) setStamps(body.stamps);
     })().catch(() => {});
     return () => { active = false; };
   }, [auth.authenticated, auth.getAccessToken]);
