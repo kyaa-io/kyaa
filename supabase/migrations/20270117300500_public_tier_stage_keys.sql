@@ -4,7 +4,7 @@ set local lock_timeout = '5s';
 -- 등급 이름 옆 로마 숫자(DOC-1pam0-TIER-ROMAN-4). 게시판 작성자·모임 글·채팅 메시지·팬페이지 랭킹·홈 팬 랭킹은 지금까지 등급 이름만
 -- 돌려줬다. 같은 조회가 단계 키(silver-1 …)도 돌려줘 화면이 '실버 Ⅰ'을 그린다. 단계는 MY 가 읽는 get_fan_passport_stage 와 같은 원본이고,
 -- 그 단계의 등급이 화면에 나가는 등급과 다르면 단계를 비운다(틀린 숫자를 보이지 않는다). 닉네임·점수·하트 수는 더하지 않는다.
--- Rollback: supabase/rollback/20270116180100_public_tier_stage_keys.sql.
+-- Rollback: supabase/rollback/20270117300500_public_tier_stage_keys.sql.
 
 create function public.fan_public_stage_key(p_user uuid, p_celebrity uuid)
 returns text language sql stable security definer set search_path = '' as $$

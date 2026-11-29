@@ -1,4 +1,4 @@
--- Rollback of 20270116180100_public_tier_stage_keys.sql. The screens fall back to the tier name without a numeral.
+-- Rollback of 20270117300500_public_tier_stage_keys.sql. The screens fall back to the tier name without a numeral.
 begin;
 set local lock_timeout = '5s';
 
