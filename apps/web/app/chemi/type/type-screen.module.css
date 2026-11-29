@@ -1,7 +1,7 @@
 /*
  * 입구와 여섯 단계가 함께 쓰는 장면 틀. 기본 모양은 fortune/scene.module.css(page·stage·art·controls)를 그대로 쓰고,
  * 여기서는 이 화면에만 필요한 것을 .frame[data-type-frame] 아래에서 덧댄다.
- * 390: 그림이 위, 패널이 그림 아래쪽에 겹쳐 앉는다. 768+: 그림이 장면을 채우고 패널이 왼쪽 아래에 앉는다.
+ * 1024 미만: 그림이 위, 패널이 그림 아래쪽에 겹쳐 앉는다(480~1023 은 겹치지 않고 그림 아래에 둔다). 1024+: 그림이 장면을 채우고 패널이 왼쪽 아래에 앉는다.
  */
 .stage {
   --type-art-height: min(36svh, 18.75rem);
@@ -36,7 +36,21 @@
   margin-top: var(--type-art-reach);
 }
 
-@media (min-width: 48rem) {
+/* 태블릿 폭: 그림이 넓어져 얼굴이 낮게 앉으므로 패널은 그림과 겹치지 않고 그림 바로 아래에 둔다. */
+@media (min-width: 30rem) and (max-width: 63.99rem) {
+  .stage {
+    --type-art-height: min(46svh, 26rem);
+    --type-art-reach: var(--type-art-height);
+  }
+  /* 장면 기본 규칙이 48rem 부터 패널을 420 폭 왼쪽 카드로 줄이므로, 그림 아래에서는 390 처럼 가로를 꽉 채운다. */
+  .frame[data-type-frame] .panel {
+    width: auto;
+    margin-inline: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+}
+
+@media (min-width: 64rem) {
   .frame[data-type-frame] .stage { min-height: var(--type-stage-height); }
   /* 장면이 길어져도(궁합 다섯 칸) 그림은 화면 높이만큼만 차지하고 스크롤을 따라온다. */
   .frame[data-type-frame] .art {

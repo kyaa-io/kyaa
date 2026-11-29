@@ -5,6 +5,7 @@ import { ImageOff } from "lucide-react";
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
 import { useByUsSession } from "@/components/byus-session-provider";
 import type { ContentAsset } from "@/features/fan-posts/domain/content";
+import { bodyImageShape } from "../domain/image-shape";
 import type { AppLocale } from "@/i18n/locales";
 import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
@@ -59,7 +60,7 @@ export function ContentAssetImage({ asset, locale, alt, adminPreview = false, hr
   }, [key, asset.id, thumbnail, noticeMedia, adminPreview, operatorChannelId, groupMedia, anonymousPreview, authenticated, canRead, visible]);
   const current = snapshot?.key === key ? snapshot : null;
   if (current?.url) {
-    const image = <img className={styles.photo} src={current.url} alt={alt} width={asset.width} height={asset.height} onError={() => setSnapshot({ key, failed: true })} />;
+    const image = <img className={styles.photo} src={current.url} alt={alt} width={asset.width} height={asset.height} data-shape={bodyImageShape(asset.width, asset.height)} onError={() => setSnapshot({ key, failed: true })} />;
     return href ? <a href={href}>{image}</a> : image;
   }
   // 261107-2 9.2: inside a photo frame the failure fills the frame (icon, one line, retry) so arrows and counters never sit on text;

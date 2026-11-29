@@ -105,41 +105,23 @@ it("offers a retry when the list cannot be read, and no banner on a brand page",
   expect(screen.queryByTestId("banner")).toBeNull();
 });
 
-it("uses the writer’s picture before the public photo and falls back to the book icon", () => {
+it("shows a thumbnail only for a public post with a photo or video and no stand-in otherwise", () => {
   const asset = { id: "bba239f6-6c6b-4a36-87bf-b325dfe5d4ca", width: 640, height: 480 };
+  const video = { id: "cba239f6-6c6b-4a36-87bf-b325dfe5d4ca", width: 640, height: 480, durationSeconds: 5 };
   state.answer = () => ({ status: "ready", data: { items: [
     post("photo", { assets: [asset] }),
     post("members", { visibility: "members", artist: true, assets: [asset] }),
-    post("no-avatar", { author: { nickname: "팬", avatarUrl: null } }),
+    post("video", { video }),
+    post("text"),
   ] } });
   render(<PostDetailMore slug="elina" postId="current" locale="ko" />);
-  const [photo, members, noAvatar] = screen.getAllByRole("link");
-  const [avatar, thumbnail] = photo.querySelectorAll("img");
-  const avatarUrl = "/images/avatars/star-pink.webp";
-  expect(avatar.getAttribute("src")).toBe(avatarUrl);
-  expect(thumbnail.getAttribute("src")).toBe(`/api/content-assets/${asset.id}?size=thumbnail`);
-  expect(thumbnail.dataset.loaded).toBe("false");
-  fireEvent.load(avatar);
-  expect(avatar.dataset.loaded).toBe("true");
-  expect(photo.querySelector(".lucide-book-open")).toBeNull();
-
-  fireEvent.load(thumbnail);
-  expect(thumbnail.dataset.loaded).toBe("true");
-  expect(photo.querySelectorAll("img")).toHaveLength(1);
-  fireEvent.error(thumbnail);
-  expect(thumbnail.dataset.loaded).toBe("false");
-  expect(photo.querySelector("img")?.getAttribute("src")).toBe(avatarUrl);
-
-  const [artistAvatar] = members.querySelectorAll("img");
-  expect(members.querySelectorAll("img")).toHaveLength(1);
-  expect(artistAvatar.getAttribute("src")).toBe(avatarUrl);
-  expect(artistAvatar.hasAttribute("data-artist-avatar")).toBe(true);
-  fireEvent.load(artistAvatar);
-  fireEvent.error(artistAvatar);
-  expect(artistAvatar.dataset.loaded).toBe("false");
-  expect(members.querySelector(".lucide-book-open")).toBeTruthy();
-  expect(noAvatar.querySelector("img")).toBeNull();
-  expect(noAvatar.querySelector(".lucide-book-open")).toBeTruthy();
+  const [photo, members, clip, text] = screen.getAllByRole("link");
+  const sources = (row: HTMLElement) => [...row.querySelectorAll("img")].map(image => image.getAttribute("src"));
+  expect(sources(photo)).toEqual([`/api/content-assets/${asset.id}?size=thumbnail`]);
+  expect(sources(clip)).toEqual([`/api/fan-posts/media/${video.id}?variant=thumbnail`]);
+  for (const row of [members, text]) expect(row.querySelector("img, .lucide-book-open, [data-fan-post-thumb]")).toBeNull();
+  fireEvent.error(photo.querySelector("img")!);
+  expect(photo.querySelector("[data-fan-post-thumb]")).toBeNull();
 });
 
 it("uses the board post schema for ranking and cursor pages", () => {

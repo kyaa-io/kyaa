@@ -106,20 +106,21 @@ describe("EventLikeCard", () => {
 
   it("keeps the header chip and the card in one state with a single POST", async () => {
     const server = stubServer();
-    render(<><ReactionAction slug="elina" locale="ko" variant="header" likeCount={452} /><EventLikeCard slug="elina" locale="ko" now={inWindow} /></>);
-    const chip = await screen.findByRole("button", { name: "좋아요 452" });
+    render(<><ReactionAction slug="elina" locale="ko" variant="header" /><EventLikeCard slug="elina" locale="ko" now={inWindow} /></>);
+    const chip = await screen.findByRole("button", { name: "좋아요" });
     fireEvent.click(await screen.findByRole("button", { name: "좋아요 남기기" }));
     fireEvent.click(chip);
     await waitFor(() => expect(document.querySelectorAll('[data-reaction-complete="true"]')).toHaveLength(2));
-    expect(screen.getByText("좋아요 완료 · 452")).toBeDisabled();
-    expect(screen.getByText("좋아요 완료")).toBeInTheDocument();
+    // 머리 칩과 이벤트 카드 모두 수 없이 '좋아요 완료'다. 수는 머리의 '팬 N' 하나다(FB-1129).
+    expect(screen.getAllByText("좋아요 완료")).toHaveLength(2);
+    expect(chip).toBeDisabled();
     expect(server.posts()).toHaveLength(1);
   });
 
   it("completes the card too when the chip is pressed first", async () => {
     const server = stubServer();
-    render(<><ReactionAction slug="elina" locale="ko" variant="header" likeCount={452} /><EventLikeCard slug="elina" locale="ko" now={inWindow} /></>);
-    fireEvent.click(await screen.findByRole("button", { name: "좋아요 452" }));
+    render(<><ReactionAction slug="elina" locale="ko" variant="header" /><EventLikeCard slug="elina" locale="ko" now={inWindow} /></>);
+    fireEvent.click(await screen.findByRole("button", { name: "좋아요" }));
     await waitFor(() => expect(document.querySelectorAll('[data-reaction-complete="true"]')).toHaveLength(2));
     expect(server.posts()).toHaveLength(1);
   });

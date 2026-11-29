@@ -481,7 +481,7 @@ describe("proof tab (FB-N21)", () => {
   it("photo feed hides prose, shows only the recorded award and never a post without its picture", () => {
     const { container } = render(<ProofPhotoFeed locale="ko" items={[feedItem(), feedItem({ postId: "44444444-4444-4444-8444-444444444444", imageUrl: null, awardedPoints: 99 })]} />);
     expect(screen.queryByText("hidden prose")).toBeNull();
-    expect(screen.getByText("+37 마일리지", { selector: "[data-point-value]" })).toBeTruthy();
+    expect(screen.getByText("+37", { selector: "[data-point-value]" })).toBeTruthy();
     expect(screen.queryByText("+99")).toBeNull();
     expect(container.querySelectorAll("li")).toHaveLength(1);
     expect(container.querySelector("a")?.getAttribute("href")).toContain("/image?t=abc");
@@ -532,7 +532,10 @@ describe("proof tab (FB-N21)", () => {
     vi.stubGlobal("fetch", fetchMock);
     authState.authenticated = false;
     const { container } = render(<PublicProofsTab locale="ko" slug="mina" />);
-    expect(container.querySelector("[data-block=proof-reward] [data-number-role]")?.textContent).toBe("+173P");
+    // 대표 11/29 195363: beside the coin only the number shows; the unit is spoken.
+    const reward = container.querySelector("[data-block=proof-reward] [data-number-role]");
+    expect(reward?.textContent).toBe("+173마일리지");
+    expect(reward?.querySelector('[class*="srOnly"]')?.textContent).toBe("마일리지");
     expect(screen.getByRole("link", { name: "인증하기" }).getAttribute("href")).toBe("/c/mina/proofs?locale=ko");
     await waitFor(() => expect(screen.getByText("누적 인증")).toBeTruthy());
     expect(screen.getByText("멤버십")).toBeTruthy();

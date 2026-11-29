@@ -651,3 +651,9 @@ test('a new hand-made card or scroll row fails against the baseline while the re
     assert.equal(run(dir).status, 0);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('N41 blocks the retired tier art folders and allows emblem-v2', () => {
+  assert.equal(hits(ts('const a = "/images/passport/tiers/emblem-v1/gold.webp";'), 'N41').length, 1);
+  assert.equal(hits(ts('const a = `/images/passport/tiers/medal-v2/${key}.svg`;'), 'N41').length, 1);
+  assert.equal(hits(ts('const a = "/images/passport/tiers/emblem-v2/badge/gold.webp";'), 'N41').length, 0);
+});

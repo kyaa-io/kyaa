@@ -39,7 +39,7 @@ import {groupBenefitsCopy,benefitsRaffleState} from './group-benefits-copy';
 import {StanLucky,stanFavorite} from './stan-lucky-cheer';
 import {CAPSULE_DRAW_OPEN} from '@/features/capsule-machine/domain';
 import {ThinBanner} from '@/features/home/ui/home-thin-banner';
-import {localizedBannerHref,type HomeBanner} from '@/features/home/domain/home-banner';
+import {isSameBannerCampaign,type HomeBanner} from '@/features/home/domain/home-banner';
 import {FavoritePickMenu} from '@/features/selected-bias/ui/selected-bias-chip';
 import {WalletHistoryPanel} from '@/features/group-wallet/ui/wallet-screen';
 import {PartnerStrip,PastEventsGrid} from '@/features/past-events/ui/past-events';
@@ -71,9 +71,10 @@ function useSectionFailure(id:string,failed:boolean,retry:()=>void){
  return Boolean(ctx?.allFailed&&failed);
 }
 export function GroupBenefitsScreen({locale,initialHeart=null,signedOut=false,banner,sideBanner,additionalSideBanners=[]}:{locale:AppLocale;initialHeart?:SelectedBiasOption|null;signedOut?:boolean;/** 덕질배너1(dukjil_mid): the server reads it with the page; without one nothing is drawn, no row and no gap. */banner?:HomeBanner;/** 덕질배너2(dukjil_side, FB-N16): the vertical banner right of the body from 1280; without one nothing is drawn and the body stays centered at the same width. */sideBanner?:HomeBanner;additionalSideBanners?:readonly (HomeBanner|undefined)[]}){
- const sideBanners=[sideBanner,...additionalSideBanners].filter(banner=>banner!==undefined);
- // 대표 사용자 11/29: 1280+ 오른쪽 칸에 같은 곳으로 가는 배너가 이미 있으면 본문 가로 띠는 그리지 않는다(같은 폭에서 같은 배너는 한 곳에만). 1279 이하는 칸이 없어 띠가 그대로 보인다.
- const bandRepeatsSide=Boolean(banner)&&sideBanners.some(side=>localizedBannerHref(side.href,locale)===localizedBannerHref(banner!.href,locale));
+ // 같은 캠페인의 오른쪽 배너가 이 탭 자신(/benefits)을 가리키면 눌러도 갈 곳이 없다. 띠를 숨겨도 안내로 가는 길이 남게 띠의 목적지를 이어받는다.
+ const sideBanners=[sideBanner,...additionalSideBanners].filter(side=>side!==undefined).map(side=>banner&&isSameBannerCampaign(banner,side,locale)&&side.href==='/benefits'?{...side,href:banner.href}:side);
+ // 대표 사용자 11/29: 1280+ 오른쪽 칸에 같은 캠페인 배너가 이미 있으면 본문 가로 띠는 그리지 않는다(같은 폭에서 같은 캠페인은 한 곳에만). 1279 이하는 칸이 없어 띠가 그대로 보인다.
+ const bandRepeatsSide=Boolean(banner)&&sideBanners.some(side=>isSameBannerCampaign(banner!,side,locale));
  const goodsMenu=useGoodsMenu(),auth=useGroupRequest(),c=groupBenefitsCopy(locale,goodsMenu),bias=useStanBias(locale,initialHeart,signedOut);
  // 대표 11/14 01:53 (replaces 사용자 11/13 11:2x's login gate): signed out, the tab opens as it is — locked balances, public mission points, no 내역 — and each action (교환·받기·응모·덕질 행) leads to the login, which returns to /benefits.
  const guest=(!auth.ready&&signedOut)||(auth.ready&&!auth.authenticated)||bias.status==='guest';

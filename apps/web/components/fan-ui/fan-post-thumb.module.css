@@ -1,0 +1,13 @@
+/* 글 목록 사진 칸. 4:3 고정, 얼굴이 남도록 위 4분의 1 지점을 기준으로 채운다. */
+.thumb {
+  display: block;
+  flex: none;
+  width: var(--space-16);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  outline: 1px solid var(--color-line);
+  outline-offset: -1px;
+  background: var(--color-accent-soft);
+}
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }

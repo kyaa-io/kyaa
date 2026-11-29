@@ -49,15 +49,14 @@ type ActionState = "idle" | "working" | "done" | "error";
  * Each Privy owner and creator gets a separate stateful instance. This prevents
  * a completed CTA or an in-flight response from a prior account being reused.
  */
-export function ReactionAction({ slug, locale, variant = "card", likeCount, showRewardDialog = true }: { slug: string; locale: AppLocale; variant?: "card" | "compact" | "header" | "event"; showRewardDialog?: boolean; likeCount?: number }) {
+export function ReactionAction({ slug, locale, variant = "card", showRewardDialog = true }: { slug: string; locale: AppLocale; variant?: "card" | "compact" | "header" | "event"; showRewardDialog?: boolean }) {
   const { ready, authenticated, getAccessToken, user } = usePrivy();
   const ownerId = user?.id;
-  return <ReactionActionForOwner key={`${ready ? "ready" : "loading"}:${authenticated ? "authenticated" : "guest"}:${ownerId ?? "unknown"}:${slug}`} slug={slug} locale={locale} variant={variant} likeCount={likeCount} showRewardDialog={showRewardDialog} ready={ready} authenticated={authenticated} ownerId={ownerId} getAccessToken={getAccessToken} />;
+  return <ReactionActionForOwner key={`${ready ? "ready" : "loading"}:${authenticated ? "authenticated" : "guest"}:${ownerId ?? "unknown"}:${slug}`} slug={slug} locale={locale} variant={variant} showRewardDialog={showRewardDialog} ready={ready} authenticated={authenticated} ownerId={ownerId} getAccessToken={getAccessToken} />;
 }
 
-function ReactionActionForOwner({ slug, locale, variant, likeCount, showRewardDialog, ready, authenticated, ownerId, getAccessToken }: {
+function ReactionActionForOwner({ slug, locale, variant, showRewardDialog, ready, authenticated, ownerId, getAccessToken }: {
   showRewardDialog: boolean;
-  likeCount?: number;
   variant: "card" | "compact" | "header" | "event";
   slug: string;
   locale: AppLocale;
@@ -219,15 +218,11 @@ function ReactionActionForOwner({ slug, locale, variant, likeCount, showRewardDi
       {rewardModal}
     </div>;
   }
-  const actionLabel = variant === "header"
-    ? [locale === "mn" ? "Таалагдсан" : postReactionCopy(locale).like, likeCount?.toLocaleString(locale)].filter(Boolean).join(" ")
-    : t.action;
-  const completedState = variant === "header"
+  // 머리 칩에는 수를 적지 않는다. 좋아요 수는 같은 머리의 '팬 N' 하나다(FB-1129).
+  const actionLabel = variant === "header" ? locale === "mn" ? "Таалагдсан" : postReactionCopy(locale).like : t.action;
+  const completedLabel = variant === "header"
     ? locale === "ko" ? "좋아요 완료" : locale === "mn" ? "Таалагдсанаа тэмдэглэсэн" : translate(locale, localizedMessages.reactionEventLiked, "Liked")
     : variant !== "card" && locale === "ko" ? "좋아요 완료" : t.done;
-  const completedLabel = variant === "header" && likeCount !== undefined
-    ? `${completedState} · ${likeCount.toLocaleString(locale)}`
-    : completedState;
   return <section className={sectionClass} id="first-reaction" aria-label={sectionLabel} aria-labelledby={variant === "card" ? "first-reaction-title" : undefined} data-reaction-complete={actionState === "done" ? "true" : undefined}>
     {variant === "card" && <><span className={styles.icon} aria-hidden="true"><Star strokeWidth={1.5} /></span>
     <div className={styles.copy}><h2 id="first-reaction-title">{t.title}</h2><span>{t.body}</span></div></>}

@@ -10,39 +10,37 @@ afterEach(cleanup);
 const row = (props: Partial<React.ComponentProps<typeof FanPostRow>>) => render(<FanPostRow href="/p" locale="ko" title="글" {...props} />).container;
 
 describe("post row thumbnail", () => {
-  it("shows the photo when it loads", () => {
-    const c = row({ thumbnail: "/api/content-assets/a?size=thumbnail", pageImage: <span data-testid="page-image" /> });
-    expect(c.querySelector("img")).not.toBeNull();
-    expect(c.querySelector('[data-testid="page-image"]')).toBeNull();
+  const photo = "/api/content-assets/a?size=thumbnail";
+  const cell = (c: HTMLElement) => c.querySelector("[data-fan-post-thumb]");
+  it("shows the first photo in the thumbnail cell", () => {
+    const c = row({ thumbnail: photo });
+    expect(cell(c)?.querySelector("img")?.getAttribute("src")).toBe(photo);
   });
-  it("shows the page image, not the document icon, when the post has no photo", () => {
-    const c = row({ pageImage: <span data-testid="page-image" /> });
-    expect(c.querySelector('[data-testid="page-image"]')).not.toBeNull();
-    expect(c.querySelector("svg")).toBeNull();
-    expect(c.querySelector('[data-thumb="page"]')).not.toBeNull();
+  it("draws no cell, logo, picture or icon for a post without media, notice rows included", () => {
+    for (const props of [{}, { notice: true }, { thumbnail: null }]) {
+      const c = row(props);
+      expect(cell(c)).toBeNull();
+      expect(c.querySelector("img")).toBeNull();
+      expect(c.querySelector("svg")).toBeNull();
+      cleanup();
+    }
   });
-  it("puts the kyaa logo on a notice and the writer's picture on a post without a photo, ringed for the page's artist", () => {
-    const notice = row({ notice: true, avatar: "/images/avatars/star-pink.webp", pageImage: <span data-testid="page-image" /> });
-    expect(notice.querySelector("img")?.getAttribute("src")).toBe("/kyaa-app-icon-192.png");
-    expect(notice.querySelector('[data-testid="page-image"]')).toBeNull();
-    const fan = row({ avatar: "/images/avatars/heart-pink.webp", pageImage: <span data-testid="page-image" /> });
-    expect(fan.querySelector("img")?.getAttribute("src")).toBe("/images/avatars/heart-pink.webp");
-    expect(fan.querySelector("[data-artist-avatar]")).toBeNull();
-    expect(row({ avatar: "/images/avatars/heart-pink.webp", avatarArtist: true }).querySelector('[data-thumb="avatar"] img[data-artist-avatar]')).not.toBeNull();
-    const photo = row({ thumbnail: "/api/content-assets/a?size=thumbnail", avatar: "/images/avatars/heart-pink.webp" });
-    expect(photo.querySelector("img")?.getAttribute("src")).toBe("/api/content-assets/a?size=thumbnail");
-  });
-  it("falls back to the page image when the photo cannot be loaded (for example a 503)", () => {
-    const c = row({ thumbnail: "/api/content-assets/a?size=thumbnail", pageImage: <span data-testid="page-image" /> });
+  it("removes the cell when the photo cannot be loaded (for example a 503)", () => {
+    const c = row({ thumbnail: photo });
     fireEvent.error(c.querySelector("img")!);
-    expect(c.querySelector("img")).toBeNull();
-    expect(c.querySelector('[data-testid="page-image"]')).not.toBeNull();
+    expect(cell(c)).toBeNull();
   });
-  it("keeps the document icon only when the page has no image either, and draws link-only and emoji-only titles as they are", () => {
+  it("treats YouTube's 120px stand-in for a missing cover as no media", () => {
+    const c = row({ thumbnail: "https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg" });
+    const image = c.querySelector("img")!;
+    Object.defineProperty(image, "naturalWidth", { value: 120 });
+    fireEvent.load(image);
+    expect(cell(c)).toBeNull();
+  });
+  it("draws link-only and emoji-only titles as they are", () => {
     for (const title of ["https://example.test/video/1?x=1", "❤️"]) {
-      const c = row({ title });
-      expect(c.querySelector("svg")).not.toBeNull();
-      expect(c.querySelector("a")).toHaveTextContent(title);
+      expect(row({ title }).querySelector("a")).toHaveTextContent(title);
+      cleanup();
     }
   });
 });

@@ -42,7 +42,7 @@ export function TypeScreen({ locale, copy }: Readonly<{ locale: AppLocale; copy:
     <div className={`${scene.page} ${styles.frame}`} data-type-frame="" data-type-step={step}>
       <div className={`${scene.stage} ${styles.stage}`}>
         <picture className={`${scene.art} ${styles.art}`}>
-          <source media="(min-width: 768px)" srcSet={typeArt.pc} />
+          <source media="(min-width: 1024px)" srcSet={typeArt.pc} />
           <img src={typeArt.mobile} alt="" />
         </picture>
         <div className={`${scene.controls} ${styles.panel}`}>

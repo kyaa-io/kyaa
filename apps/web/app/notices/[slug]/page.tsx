@@ -30,9 +30,10 @@ export default async function HomeNoticeDetailPage({ params, searchParams }: Pro
   // The mission book notice is shown under the X Opening event on /follow; its board row opens that page (user 11/16).
   if (slug === MISSIONBOOK_NOTICE_SLUG) redirect(`${followEventPath}?locale=${locale}`);
   const contentLocale = toContentLocale(locale);
-  const [notice, recent] = await Promise.all([load(slug, contentLocale), createPublicHomeNoticeRepository().listPublished(contentLocale, { limit: 6 }).catch(() => null)]);
+  const repository = createPublicHomeNoticeRepository();
+  const [notice, recent] = await Promise.all([load(slug, contentLocale), repository.listPublished(contentLocale, { limit: 6 }).catch(() => null)]);
   if (!notice) notFound();
-  const others = (recent?.items ?? []).filter(item => item.slug !== slug).slice(0, 5);
+  const others = await repository.withThumbnails(contentLocale, (recent?.items ?? []).filter(item => item.slug !== slug).slice(0, 5));
   return <FanAppFrame locale={locale} currentPath="/notices" mainId="notice-main">
     <FanContentContainer as="main" id="notice-main" tabIndex={-1}>
       <HomeNoticeDetailScreen locale={locale} notice={notice} others={others} />
