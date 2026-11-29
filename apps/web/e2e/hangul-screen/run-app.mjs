@@ -10,7 +10,8 @@ const env = {
   PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR, LANG: 'en_US.UTF-8',
   // 케미 탭은 서버 값으로 연다(검사 대상).
   CHEMI_TAB: 'true', APP_ENV: 'dev',
-  NODE_OPTIONS: '--max-old-space-size=4096', NEXT_TELEMETRY_DISABLED: '1', NEXT_DEV_FS_CACHE: '0',
+  // 힙 상한은 4096 이하(메모리가 빠듯한 장비는 HANGUL_NODE_OPTIONS 로 더 낮춘다).
+  NODE_OPTIONS: process.env.HANGUL_NODE_OPTIONS || '--max-old-space-size=4096', NEXT_TELEMETRY_DISABLED: '1', NEXT_DEV_FS_CACHE: '0',
   NEXT_PUBLIC_APP_URL: app, APP_URL: app,
   NEXT_PUBLIC_PRIVY_APP_ID: 'fixture-app', PRIVY_APP_ID: 'fixture-app', PRIVY_APP_SECRET: 'fixture-not-a-secret',
   NEXT_PUBLIC_BYUS_DATA_ENVIRONMENT: 'development', BYUS_DATA_ENVIRONMENT: 'development',

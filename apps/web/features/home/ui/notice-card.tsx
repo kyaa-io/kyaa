@@ -32,7 +32,7 @@ export function NoticeCard({ locale, items, headingId, title, headAction, footer
         <Link className={styles.link} href={`${item.linkHref ?? `/notices/${item.slug}`}?locale=${locale}` as Route}>
           <FanPostThumb src={item.thumbnail} className={styles.thumb} />
           {/* A notice without a translation keeps its Korean title and says so; titles are never machine-translated. */}
-          <span className={styles.titleLine}><span className={styles.title} {...originalContentProps(item.title, locale)}>{item.title}</span>{originalContentProps(item.title, locale)["data-original-content"] === "" && <FanTag tone="neutral"><OriginalMark kind="original" locale={locale} bare /></FanTag>}<FanPostCounts locale={locale} comments={item.commentCount} likes={item.likeCount} /></span>
+          <span className={styles.titleLine}><span className={styles.title} {...originalContentProps(item.title, locale)}>{item.title}</span>{originalContentProps(item.title, locale)["data-original-content"] === "" && <FanTag tone="neutral" className={styles.originalTag}><OriginalMark kind="original" locale={locale} bare /></FanTag>}<FanPostCounts locale={locale} comments={item.commentCount} likes={item.likeCount} /></span>
           <span className={styles.meta}>
             <span className={styles.category}>{homeNoticeCategoryLabels[locale][item.category]}</span>
             <span className={styles.date}><time dateTime={item.publishedAt}>{formatHomeNoticeDate(item.publishedAt, locale)}</time>
