@@ -137,7 +137,11 @@ begin
         order by fn.created_at, fn.id
       loop
         -- The same visibility test the in-app notification uses, and the notice must still be live.
-        if exists (select 1 from public.celebrity_notices cn where cn.id = n.notice_id and cn.publication_status = 'published' and cn.archived_at is null)
+        -- Same audience as the in-app row: the creator's Fan Passport holder who can read the notice. Checked again here so a
+        -- push can never reach someone the notice is not for, whatever rows exist.
+        if exists (select 1 from public.celebrity_notices cn
+                   join public.fan_passports fp on fp.celebrity_id = cn.celebrity_id and fp.app_user_id = c.app_user_id and fp.business_status = 'issued'
+                   where cn.id = n.notice_id and cn.publication_status = 'published' and cn.archived_at is null)
            and public.fan_web_content_visible(c.app_user_id, 'notice', n.notice_id) then
           v_post_count := v_post_count + 1;
           if v_first_notice is null then v_first_notice := n.notice_id; end if;
