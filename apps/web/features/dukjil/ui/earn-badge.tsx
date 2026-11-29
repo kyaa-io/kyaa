@@ -15,7 +15,7 @@ import styles from "./dukjil.module.css";
 
 export type EarnBadgeProps = {
   /** `corner`: 버튼 모서리에 걸치는 코인 + `+20`. `EarnBadgeCorner`로 버튼을 감싸서 쓴다.
-   * `mark`: 글자 옆에 자리를 차지하는 작은 동전 하나(탭 이름). 숫자는 화면 판독기 이름과 `title`에만 둔다. */
+   * `mark`: 글자 뒤에 자리를 차지하는 작은 동전 + 숫자(탭 이름, 글자를 덮지 않는다). 단위 글자는 화면 판독기 이름과 `title`에만 둔다. */
   variant: "inline" | "done" | "corner" | "balance" | "mark";
   locale: AppLocale;
   points?: number;
@@ -52,7 +52,8 @@ export function EarnBadge({ variant, locale, points, pointLabel, stamp = false, 
   }
   const label = points === undefined ? undefined : pointLabel ?? formatMileage(points, locale, "always");
   if (variant === "mark") {
-    return <span className={[cornerStyles.mark, className].filter(Boolean).join(" ")} data-earn-badge="mark" title={label}><img src={POINT_COIN_SRC} width={12} height={12} alt="" aria-hidden="true" />{label && <span className={styles.srOnly}>{label}</span>}</span>;
+    // 단위 글자 없이 숫자만(대표 11/29 03:00). `+N 마일리지`는 화면 판독기 이름과 `title`에 둔다.
+    return <span className={[cornerStyles.mark, className].filter(Boolean).join(" ")} data-earn-badge="mark" title={label}><img src={POINT_COIN_SRC} width={12} height={12} alt="" aria-hidden="true" />{points !== undefined && <span aria-hidden="true" data-point-value="">{points.toLocaleString(locale)}</span>}{label && <span className={styles.srOnly}>{label}</span>}</span>;
   }
   if (variant === "corner") {
     return <span className={[cornerStyles.pill, cornerStyles.badge, className].filter(Boolean).join(" ")} data-earn-badge="corner"><img src={POINT_COIN_SRC} width={16} height={16} alt="" aria-hidden="true" />{points !== undefined && <span aria-hidden="true">+{points.toLocaleString(locale)}</span>}{label && <span className={styles.srOnly}>{label}</span>}</span>;

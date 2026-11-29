@@ -38,7 +38,7 @@ function Description({ children, labels, action }: Readonly<{ children: ReactNod
 
 /**
  * 팬페이지·모임·취미·브랜드가 함께 쓰는 머리(261107-2 U1). 사진이 주인공이다(390 96px, 768+ 128px).
- * 순서는 이름·인증 → 수치 한 줄 → 행동 버튼 → 소개 → 작은 SNS 줄(FB-1129). 앞의 셋은 사진 옆, 나머지는 사진 아래 전폭이다.
+ * 순서는 이름·인증 → 작은 SNS 줄 → 수치 한 줄 → 행동 버튼 → 소개(FB-1129 R2, SNS 자리는 대표 11/18 승인). 앞의 넷은 사진 옆, 소개는 사진 아래 전폭이다.
  */
 /** 팬이 신청해 연 페이지(Unverified)의 이름 줄 표지. kyaa official 표시 대신 붙는다. */
 const unofficialLabels: Record<AppLocale, string> = {
@@ -95,6 +95,7 @@ export function FanPageHeader({ image, name, kind, fanLayout = kind === "fan", l
         </div>
         {menu ? <div className={styles.menu}>{menu}</div> : null}
       </div>
+      {linkNav}
       {stats ? <div className={styles.stats}>{stats}</div> : null}
       {actions ? <div className={styles.actions}>
         {grade}
@@ -103,7 +104,6 @@ export function FanPageHeader({ image, name, kind, fanLayout = kind === "fan", l
       </div> : null}
       </div>
       {description ? <Description labels={descriptionLabels} action={descriptionAction}>{description}</Description> : null}
-      {linkNav}
     </div>
     {tabs ? <div className={styles.tabs}>{tabs}</div> : null}
   </header>;

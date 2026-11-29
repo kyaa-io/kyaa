@@ -1,6 +1,6 @@
 /* 소개와 탭 사이 8px, 탭 아래 16px. 밀도 조정(대표 제보 194456): 첫 화면에 갤러리와 첫 글이 들어오도록 16·24→8·16으로 줄였다. */
 .header { display: grid; gap: var(--space-2); min-width: 0; margin-bottom: var(--space-4); }
-/* 사진 | 이름·인증 / 수치 한 줄 / 행동 버튼. 그 아래 전폭으로 소개와 작은 SNS 줄(FB-1129). 팬페이지·모임·취미·브랜드가 같다. */
+/* 사진 | 이름·인증 / 작은 SNS 줄 / 수치 한 줄 / 행동 버튼. 그 아래 전폭으로 소개(FB-1129). 팬페이지·모임·취미·브랜드가 같다. */
 .identity {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr);
@@ -43,8 +43,8 @@
 }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; margin-top: auto; padding-top: var(--space-1); }
 .star { flex: none; }
-/* 작은 SNS 줄: 로고 16. 누름 영역 44px는 그대로, 위아래를 겹쳐 줄 높이(24)를 늘리지 않고 첫 로고 그림은 글 왼쪽 끝에 맞춘다. 아래 겹침은 탭 앞 간격(8)까지만. */
-.links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: calc((24px - var(--min-target)) / 2) 0 calc(-1 * var(--space-2)) calc((16px - var(--min-target)) / 2); }
+/* 작은 SNS 줄(대표 11/18 승인 자리: 이름 바로 아래): 로고 16, 보통 한 줄(여섯 개를 넘으면 줄바꿈). 누름 영역 44px는 그대로, 위아래를 겹쳐 줄 높이(24)를 늘리지 않고 첫 로고 그림은 글 왼쪽 끝에 맞춘다. */
+.links { flex: none; display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: calc((24px - var(--min-target)) / 2) 0 calc((24px - var(--min-target)) / 2) calc((16px - var(--min-target)) / 2); }
 .links a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; }
 .links a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .links img { display: block; width: var(--space-4); height: var(--space-4); object-fit: contain; }

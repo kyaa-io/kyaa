@@ -15,12 +15,17 @@ vi.mock("./use-group-resource", () => ({
 beforeEach(() => { resetDukjilCatalogCache(); Object.assign(catalog, { body: { version: 1, rules: { proof: { points: 100, firstPoints: 500 } }, missionBook: null }, fail: false, calls: [] }); });
 afterEach(cleanup);
 
-it("marks the proof reward with a small coin beside the label that never covers the text, and reads only the catalog (FB-1129)", async () => {
+it("marks the proof reward with a small coin and the bare number after the label, never covering the text, and reads only the catalog (FB-1129 R2)", async () => {
   const { container } = render(<ProofTabLabel label="덕후인증" locale="ko" />);
   expect(screen.getByText("덕후인증")).toBeInTheDocument();
   await waitFor(() => expect(container.querySelector('[data-earn-badge="mark"]')).toHaveTextContent("+100 마일리지"));
   const mark = container.querySelector('[data-earn-badge="mark"]')!;
   expect(mark).toHaveAttribute("title", "+100 마일리지");
+  // 보이는 것은 동전과 숫자 100뿐이다(단위 글자·+ 없음, 대표 11/29 03:00). 단위는 읽어 주는 이름에만 있다.
+  expect(mark.querySelector("[data-point-value]")).toHaveTextContent(/^100$/);
+  expect(mark.querySelector("[data-point-value]")).toHaveAttribute("aria-hidden", "true");
+  // 글자 뒤에 놓인다.
+  expect(mark.parentElement?.firstChild?.textContent).toBe("덕후인증");
   expect(container.querySelector('[data-earn-badge="corner"]')).toBeNull();
   const css = readFileSync("components/fan-ui/earn-corner.module.css", "utf8");
   expect(css.match(/\.mark \{[^}]*\}/)![0]).not.toContain("absolute");
@@ -52,4 +57,12 @@ it.each([[999, false], [1000, true], [1500, true]])("highlights a %i mileage rew
   expect(host?.className.includes("highlight")).toBe(highlighted);
   // 강조는 동전의 한 번짜리 움직임뿐이다. 아이콘 뒤 채운 배경은 없다.
   expect(readFileSync("features/groups/ui/proof-tab-label.module.css", "utf8")).not.toMatch(/background(-color)?\s*:/);
+});
+
+it("keeps every tab label free of corner badges that sit over the text (machine rule: tab text cover)", () => {
+  const frame = readFileSync("features/groups/ui/group-page-frame.tsx", "utf8");
+  const tabs = frame.slice(frame.indexOf("items.splice"), frame.indexOf("items.splice") + 600);
+  expect(tabs).not.toMatch(/EarnBadgeCorner|variant="corner"/);
+  const mark = readFileSync("components/fan-ui/earn-corner.module.css", "utf8").match(/\.mark \{[^}]*\}/)![0];
+  expect(mark).not.toMatch(/position:\s*(absolute|fixed)|top:|right:|margin-(left|inline)\s*:\s*-/);
 });
