@@ -1,7 +1,8 @@
--- WEB-PUSH-ENABLE-1129 R2 (user 11/29 and supervisor), on top of 20270117100000_web_push_digest.sql:
+-- WEB-PUSH-ENABLE-1129 R2 and R3 (user 11/29, supervisor 11/29 and 11/30), on top of 20270117400000_web_push_digest.sql:
 --   1. A post whose own text carries an advertising or sponsorship mark is never pushed.
 --   2. One promotional push per member per local day, shared by the new-post digest and the older push queue
---      (LIVE, benefit news and so on). Notices about the member's own entry, win, receipt or reservation are outside the cap.
+--      (LIVE, benefit news and so on). Notices about the member's own entry, win, receipt or reservation are outside the cap,
+--      and so is the 10-minute reminder of a LIVE the member reserved (R3).
 --   3. The push preview repeated every piece of post text: lax '$.**' returns each value twice. Strict returns it once.
 begin;
 set local lock_timeout = '5s';
@@ -70,10 +71,12 @@ revoke all on public.web_push_daily_slots from public, anon, authenticated;
 drop index public.web_push_digests_one_per_day;
 
 -- Kinds about the member's own win, receipt or reservation. Every other kind, including any added later, uses the slot.
+-- live_10m is made only from the member's live_reservations (enqueue_due_fan_notifications). Like the others here it is
+-- neither capped nor held at night: a LIVE reserved for the night is announced before it starts or not at all.
 create function public.web_push_kind_is_transactional(p_kind text) returns boolean
 language sql immutable set search_path = '' as $$
   select p_kind in ('benefit_won', 'recipient_information_required', 'fulfillment_meaningful_update',
-    'live_reserved', 'live_changed', 'live_cancelled')
+    'live_reserved', 'live_changed', 'live_cancelled', 'live_10m')
 $$;
 
 -- Asked by the worker just before it sends one push of the older queue: 'allowed', 'capped' or 'quiet'.

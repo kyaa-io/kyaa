@@ -1,5 +1,6 @@
--- WEB-PUSH-ENABLE-1129 (20270117100000, 20270117100100): marked ads are never pushed, one promotional push per member
--- per local day across both push queues, a raffle result is outside the cap, and the preview is the creator's words once.
+-- WEB-PUSH-ENABLE-1129 (20270117400000, 20270117400100): marked ads are never pushed, one promotional push per member
+-- per local day across both push queues, a raffle result and the 10-minute reminder of a reserved LIVE are outside the
+-- cap, and the preview is the creator's words once.
 -- Run on a disposable database after every migration:
 --   BYUS_CLEAN_DB_ASSERTION_FILE=supabase/tests/web_push_digest.sql bash scripts/verify-clean-migration-chain.sh
 -- Local or disposable database only (loopback or Unix socket); everything rolls back.
@@ -132,16 +133,18 @@ create temp table wp_first on commit drop as select pg_temp.claim(pg_temp.kst(1)
 select pg_temp.assert(jsonb_array_length(r) = 1 and r -> 0 ->> 'postCount' = '1' and r -> 0 ->> 'postTitle' = '오늘 공연 후기'
   and r -> 0 ->> 'postSnippet' = '와주셔서 고마워요. 다음에 또 만나요' and r -> 0 ->> 'creatorName' = '소라', 'ad left in the bundle: ' || r::text) from wp_first;
 
--- 5. Shared cap, digest first: the LIVE push of the same day is capped, a win notice is not.
+-- 5. Shared cap, digest first: the day-before LIVE push of the same day is capped; a win notice and the 10-minute
+-- reminder of a reserved LIVE are not.
 select pg_temp.assert(public.finish_web_push_digest((select (r -> 0 ->> 'digestId')::uuid from wp_first), 'wp-test', true), 'finish');
 create temp table wp_q(key text, ids uuid[]) on commit drop;
 set local session_replication_role = replica;
-insert into wp_q values ('live', pg_temp.queued('live_10m', 'wp:live:1', 2)), ('won', pg_temp.queued('benefit_won', 'wp:won:1')),
-  ('benefit', pg_temp.queued('benefit_available', 'wp:benefit:1'));
+insert into wp_q values ('live', pg_temp.queued('live_24h', 'wp:live:1', 2)), ('won', pg_temp.queued('benefit_won', 'wp:won:1')),
+  ('benefit', pg_temp.queued('benefit_available', 'wp:benefit:1')), ('soon', pg_temp.queued('live_10m', 'wp:soon:1'));
 set local session_replication_role = origin;
 select pg_temp.assert(public.web_push_take_daily_slot((select ids[1] from wp_q where key = 'live'), pg_temp.kst(1, '13:00')) = 'capped', 'LIVE after a post digest');
 select pg_temp.assert(public.web_push_take_daily_slot((select ids[1] from wp_q where key = 'benefit'), pg_temp.kst(1, '13:00')) = 'capped', 'benefit news after a post digest');
 select pg_temp.assert(public.web_push_take_daily_slot((select ids[1] from wp_q where key = 'won'), pg_temp.kst(1, '13:00')) = 'allowed', 'a win notice is outside the cap');
+select pg_temp.assert(public.web_push_take_daily_slot((select ids[1] from wp_q where key = 'soon'), pg_temp.kst(1, '13:00')) = 'allowed', 'the 10-minute reminder is outside the cap');
 
 -- 6. Shared cap, older queue first: both devices of the LIVE push go, other promotion is capped, posts wait, a result still goes.
 select pg_temp.assert(public.web_push_take_daily_slot((select ids[1] from wp_q where key = 'live'), pg_temp.kst(2)) = 'allowed', 'first LIVE of the day');
@@ -176,6 +179,11 @@ set local session_replication_role = origin;
 select pg_temp.assert(jsonb_array_length(pg_temp.claim(pg_temp.kst(9))) = 1, 'second result');
 select pg_temp.assert(public.web_push_take_daily_slot((select ids[1] from wp_q where key = 'benefit'), pg_temp.kst(9, '12:10')) = 'allowed', 'a result alone used the slot');
 
+-- The 10-minute reminder leaves a free day free, so the day's one promotional push still goes after it.
+select pg_temp.assert(public.web_push_take_daily_slot((select ids[1] from wp_q where key = 'soon'), pg_temp.kst(12)) = 'allowed', '10-minute reminder on a free day');
+select pg_temp.assert(not exists (select 1 from public.web_push_daily_slots where local_date = date '2027-03-13'), 'the 10-minute reminder used the slot');
+select pg_temp.assert(public.web_push_take_daily_slot((select ids[1] from wp_q where key = 'benefit'), pg_temp.kst(12, '12:01')) = 'allowed', 'promotion after the 10-minute reminder');
+
 -- 9. Release: kept while another device has it or is sending it, given back when no device got it.
 select public.web_push_release_daily_slot((select ids[1] from wp_q where key = 'live'));
 select pg_temp.assert(exists (select 1 from public.web_push_daily_slots where local_date = date '2027-03-03'), 'released while the other device was sending');
@@ -183,10 +191,11 @@ update public.notification_delivery_outbox set status = 'failed', lease_owner = 
 select public.web_push_release_daily_slot((select ids[2] from wp_q where key = 'live'));
 select pg_temp.assert(not exists (select 1 from public.web_push_daily_slots where local_date = date '2027-03-03'), 'slot not given back');
 
--- 10. Quiet hours 22:00-08:00 in the member's time zone for promotion; a win notice is not held.
+-- 10. Quiet hours 22:00-08:00 in the member's time zone for promotion; a win notice and the 10-minute reminder are not held.
 select pg_temp.assert(public.web_push_take_daily_slot((select ids[1] from wp_q where key = 'benefit'), pg_temp.kst(20, '22:00')) = 'quiet', '22:00');
 select pg_temp.assert(public.web_push_take_daily_slot((select ids[1] from wp_q where key = 'benefit'), pg_temp.kst(20, '07:59')) = 'quiet', '07:59');
 select pg_temp.assert(public.web_push_take_daily_slot((select ids[1] from wp_q where key = 'won'), pg_temp.kst(20, '23:00')) = 'allowed', 'win notice at night');
+select pg_temp.assert(public.web_push_take_daily_slot((select ids[1] from wp_q where key = 'soon'), pg_temp.kst(20, '23:00')) = 'allowed', '10-minute reminder at night');
 update public.web_push_consents set time_zone = 'America/New_York' where app_user_id = 'aaaaaaaa-0000-4000-8000-000000000001';
 select pg_temp.assert(public.web_push_take_daily_slot((select ids[1] from wp_q where key = 'benefit'), pg_temp.kst(21, '12:00')) = 'quiet', 'noon in Korea is night in New York');
 -- No stored time zone (subscribed before this feature): Korea time.

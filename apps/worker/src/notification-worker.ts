@@ -45,7 +45,7 @@ export class NotificationWorker {
   private async send(delivery: NotificationDelivery) {
     if (!this.options.sharedDailyCap) return this.sender.send(delivery);
     const slot = await this.queue.takeDailySlot(delivery);
-    // Dropped, not postponed: a LIVE reminder sent the next morning would be wrong. The in-app notice stays.
+    // Dropped, not postponed: a day-before LIVE reminder sent the next morning would be wrong. The in-app notice stays.
     if (slot !== "allowed")
       throw new NotificationDeliveryError(slot === "quiet" ? "WEB_PUSH_QUIET_HOURS" : "WEB_PUSH_DAILY_CAP", false);
     try {
