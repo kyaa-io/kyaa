@@ -8,8 +8,6 @@
 .initial { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid var(--color-line); border-radius: 50%; background: var(--color-canvas); color: var(--color-ink); font-size: var(--fan-metadata-size); font-weight: var(--fan-item-title-weight); }
 
 .hot { display: grid; margin-bottom: var(--fan-section-gap); }
-/* PC 두 칸: 얇은 배너가 없으면 Hot 구역이 위 구역 높이를 채워 쪽 표시가 오른쪽 칸 아랫선에 놓인다. */
-@media (min-width: 64rem) { .hot:not(:has(+ .thin)) { flex: 1 1 auto; grid-template-rows: auto auto 1fr; } .hot:not(:has(+ .thin)) .more { align-self: end; } }
 @media (width < 48rem) {
   .hot:has(+ .thin) { margin-bottom: var(--space-2); }
   .hot:has(.more nav):has(+ .thin) { margin-bottom: 0; }

@@ -26,11 +26,12 @@ const FALL_OUT = -48;
 const MIN_INTERVAL = 0.7;
 const CELLS_PER_METER = 5;
 
-export type RunKind = "cone" | "barricade" | "crates" | "bar" | "lantern" | "pit" | "note" | "heart" | "shield" | "boost";
+export type RunKind = "cone" | "barricade" | "crates" | "bar" | "lantern" | "pit" | "note" | "heart" | "shield" | "boost" | "card";
 export type RunEntity = { id: number; kind: RunKind; x: number; y: number; w: number; h: number; gone: boolean; passed: boolean };
 export type RunEvent =
   | { type: "jump" | "double" | "slide" | "hit" | "block" | "smash" | "fall" | "fever" | "feverEnd" | "heart" | "shield" | "boost" }
   | { type: "note" | "dodge"; points: number; x: number; y: number }
+  | { type: "card"; index: number }
   | { type: "combo"; count: number };
 export type RunInput = [tick: number, mask: number];
 
@@ -44,6 +45,7 @@ const SHAPES: Record<Exclude<RunKind, "pit">, readonly [w: number, h: number, y:
   heart: [12, 11, 0],
   shield: [12, 13, 0],
   boost: [12, 12, 0],
+  card: [14, 16, 0],
 };
 const SOLID = new Set<RunKind>(["cone", "barricade", "crates", "bar", "lantern"]);
 
@@ -53,7 +55,7 @@ export function runRound(seed: number, course?: typeof ANDONG_COURSE) {
     cleared: false, tick: 0, distance: 0, score: 0, meters: 0, level: 1, speed: 160, hearts: 3,
     height: 0, velocity: 0, airJumps: 0, grounded: true, sliding: false,
     invincible: false, shield: false, boost: 0, fever: 0, feverNotes: 0,
-    notes: 0, combo: 0, bestCombo: 0, fevers: 0, done: false, fell: false,
+    notes: 0, combo: 0, bestCombo: 0, fevers: 0, done: false, fell: false, cards: 0,
   };
   const entities: RunEntity[] = [];
   const events: RunEvent[] = [];
@@ -71,6 +73,9 @@ export function runRound(seed: number, course?: typeof ANDONG_COURSE) {
   let nextHeart = FPS * 45;
   let nextShield = FPS * 30;
   let nextBoost = FPS * 25;
+  // A content course hangs one scene card in the air of every section, 9 seconds in. Cards use no randomness.
+  let nextCard = 0;
+  const cardIndex = new Map<number, number>();
 
   function roll(count: number) {
     random = (Math.imul(random, 1664525) + 1013904223) >>> 0;
@@ -115,6 +120,10 @@ export function runRound(seed: number, course?: typeof ANDONG_COURSE) {
       if (state.tick >= nextHeart && state.hearts < 3) { add("heart", middle, 30); nextHeart = state.tick + FPS * 45; }
       else if (state.tick >= nextShield && !state.shield) { add("shield", middle, 30); nextShield = state.tick + FPS * 30; }
       else if (state.tick >= nextBoost) { add("boost", middle, 30); nextBoost = state.tick + FPS * 25; }
+      if (course && nextCard < course.sections.length && state.tick >= (nextCard ? course.sections[nextCard - 1].endTick : 0) + FPS * 9) {
+        cardIndex.set(nextId, nextCard++);
+        add("card", middle + Math.floor(gap / 4), 60);
+      }
       cursor += length + gap;
     }
   }
@@ -184,7 +193,11 @@ export function runRound(seed: number, course?: typeof ANDONG_COURSE) {
           }
         } else if (e.kind === "heart") { state.hearts = Math.min(3, state.hearts + 1); events.push({ type: "heart" }); }
         else if (e.kind === "shield") { state.shield = true; events.push({ type: "shield" }); }
-        else { state.boost = BOOST_TICKS; events.push({ type: "boost" }); }
+        else if (e.kind === "card") {
+          const index = cardIndex.get(e.id) ?? 0;
+          state.cards |= 1 << index;
+          events.push({ type: "card", index });
+        } else { state.boost = BOOST_TICKS; events.push({ type: "boost" }); }
       } else if (touching && state.boost) {
         e.gone = true; gain(50); events.push({ type: "smash" });
       } else if (touching && tick >= hitUntil) {

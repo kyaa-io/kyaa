@@ -199,7 +199,10 @@
     "release-notes/2026-11-29-chemi-type-casual-art.json",
     "release-notes/2026-11-29-chemi-type-tablet-stack.json",
     "release-notes/2026-11-30-chemi-star-first-render.json",
-    "release-notes/2026-11-30-chemi-mbti-chart.json"
+    "release-notes/2026-11-30-chemi-mbti-chart.json",
+    "release-notes/2026-11-29-chemi-fortune-depth.json",
+    "release-notes/2026-11-30-chemi-andong-map.json",
+    "release-notes/2026-11-30-chemi-map-entry-card.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

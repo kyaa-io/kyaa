@@ -65,7 +65,7 @@ it("opens only the morning note at 08:30 and shows the opening hour on the close
   ]);
   // 점수와 한 줄 풀이는 닫힌 칸에서도 처음부터 보인다.
   const times = document.querySelector("section [class*=times]") as HTMLElement;
-  expect(within(times).getByText(/5~11시 · 급한 일부터 끝내기 좋아/)).toBeVisible();
+  expect(within(times).getByText(/5~11시에는 급한 일부터 끝내기 좋아/)).toBeVisible();
   expect(within(times).getAllByRole("progressbar")).toHaveLength(3);
 });
 

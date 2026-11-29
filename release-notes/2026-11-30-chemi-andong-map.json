@@ -1,0 +1,15 @@
+{
+  "changes": [
+    "최애 런에 콘텐츠 맵 '안동 편'을 더했어요. 엘리나 안동 여행 영상의 장소 다섯 곳을 영상 순서대로 달려 결승선에 닿는 코스예요.",
+    "맵마다 하루 무료 3판이고, 로그인하지 않아도 바로 시작해 2구간 끝(약 1분)까지 달려 볼 수 있어요. 로그인하면 같은 자리에서 이어 달려요.",
+    "완주하면 안동 편 도장이 MY에 모이고, 장면 카드를 누르면 영상의 그 장면이 열려요. 첫 완주 마일리지는 맵을 연 뒤 2주 안에 한 번만 받아요.",
+    "엘리나 팬페이지의 안동 영상 글 아래에 '이 영상 달리기'가 생겼고, 맵별 이번 주·전체 랭킹도 볼 수 있어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/games/run/map/andong",
+  "images": [
+    "release-notes/images/chemi-andong-map-intro-390.png",
+    "release-notes/images/chemi-andong-map-intro-1440.png",
+    "release-notes/images/chemi-andong-map-entry-390.png"
+  ]
+}
