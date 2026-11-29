@@ -52,7 +52,12 @@
     "letterF": "Cảm xúc",
     "letterJ": "Nguyên tắc",
     "letterP": "Linh hoạt",
-    "backToList": "Danh sách Chemi"
+    "backToList": "Danh sách Chemi",
+    "chartLabel": "Bảng hợp kiểu tính cách",
+    "level4": "Bổ khuyết cho nhau",
+    "level3": "Dễ hiểu nhau",
+    "level2": "Học hỏi nhau",
+    "level1": "Cần điều chỉnh"
   },
   "quiz": [
     {

@@ -37,16 +37,15 @@ describe("TypeScreen", () => {
     expect(screen.getByRole("button", { name: "내 MBTI 알아요" }).getAttribute("data-fan-action-emphasis")).toBe("primary");
     expect(screen.getByRole("button", { name: "간단 테스트 하기" }).getAttribute("data-fan-action-emphasis")).toBeNull();
     expect(screen.getByRole("link", { name: "자세한 검사 받아 보기" }).getAttribute("data-fan-action-emphasis")).toBeNull();
-    for (const type of ["INTP", "INFJ", "ENFP"]) expect(screen.getByText(type)).toBeTruthy();
+    expect([...document.querySelectorAll("[class*=roster] li")].map((li) => li.textContent)).toEqual(["창하INTP", "유나INFJ", "엘리나ENFP"]);
   });
 
   it.each(["", "step=input", "step=quiz", "step=result&type=INTP", "step=pick&type=INTP", "step=match&type=INTP&c=changha", "step=bonus&type=INTP&c=changha"])(
-    "puts the one h1 inside the scene panel with the picture on every step (%s)", (query) => {
+    "puts the one h1 inside the panel with no picture on every step (%s)", (query) => {
       search = query; resource = { status: "error", kind: "network" };
       render(<TypeScreen locale="ko" copy={copyOf(koPack)} />);
       const frame = document.querySelector("[data-type-frame]")!;
-      expect(frame.querySelectorAll("picture img")).toHaveLength(1);
-      expect(frame.querySelector("picture img")!.getAttribute("alt")).toBe("");
+      expect(frame.querySelector("picture")).toBeNull();
       const heading = screen.getByRole("heading", { level: 1, name: "최애와 MBTI 궁합" });
       expect(heading.parentElement!.className).toContain("panel");
     });
@@ -92,6 +91,51 @@ describe("TypeScreen", () => {
     expect(document.body.textContent).not.toMatch(/%|점수|최악|궁합 점수/);
   });
 
+  it("asks one question at a time with one four-step scale between the two sentences and a n / N counter", () => {
+    search = "step=quiz";
+    render(<TypeScreen locale="ko" copy={copyOf(koPack)} />);
+    expect(screen.getByText("1 / 8")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: /^[AB] (확실히|조금)$/ })).toHaveLength(4);
+    expect(document.querySelectorAll("[role=group] [data-strength]")).toHaveLength(4);
+    fireEvent.click(screen.getByRole("button", { name: "A 확실히" }));
+    expect(screen.getByText("2 / 8")).toBeTruthy();
+  });
+
+  it("draws the 16x16 chart in code with a level name in every cell and highlights the three favorites on the entry", () => {
+    render(<TypeScreen locale="ko" copy={copyOf(koPack)} />);
+    const chart = document.querySelector("[data-type-chart]")!;
+    expect(chart.getAttribute("aria-label")).toBe("MBTI 유형별 궁합표");
+    expect(chart.querySelectorAll("tbody tr")).toHaveLength(16);
+    expect(chart.querySelectorAll("tbody td[data-level]")).toHaveLength(256);
+    const names = new Set(["서로 채워요", "말이 잘 통해요", "서로 배워요", "맞춰 가요"]);
+    for (const cell of chart.querySelectorAll("tbody td[data-level]")) expect(names.has(cell.textContent!)).toBe(true);
+    expect([...chart.querySelectorAll("thead th[data-hit]")].map((th) => th.textContent).sort()).toEqual(expect.arrayContaining(["INTP", "INFJ", "ENFP"].map((t) => expect.stringContaining(t))));
+    expect(chart.querySelectorAll("thead th[data-hit]")).toHaveLength(3);
+    expect(chart.querySelectorAll("tbody td[data-hit]")).toHaveLength(9);
+  });
+
+  it("marks only my row against the three favorites on the result, and one cell on the match", () => {
+    search = "step=result&type=ESTJ";
+    const { unmount } = render(<TypeScreen locale="ko" copy={copyOf(koPack)} />);
+    expect(document.querySelectorAll("tbody td[data-hit]")).toHaveLength(3);
+    expect(document.querySelectorAll("tbody th[data-hit]")).toHaveLength(1);
+    unmount();
+    search = "step=match&type=ESTJ&c=yuna";
+    render(<TypeScreen locale="ko" copy={copyOf(koPack)} />);
+    expect(document.querySelectorAll("tbody td[data-hit]")).toHaveLength(1);
+    expect(document.querySelector("tbody td[aria-current]")!.getAttribute("data-level")).toBe("1");
+  });
+
+  it("keeps the chart off the centered single-column steps", () => {
+    for (const query of ["step=input", "step=quiz", "step=pick&type=INTP", "step=bonus&type=INTP&c=changha"]) {
+      search = query; resource = { status: "error", kind: "network" };
+      const { unmount } = render(<TypeScreen locale="ko" copy={copyOf(koPack)} />);
+      expect(document.querySelector("[data-type-chart]"), query).toBeNull();
+      expect(document.querySelector("[data-type-layout]")!.getAttribute("data-type-layout")).toBe("center");
+      unmount();
+    }
+  });
+
   it("runs the short quiz to a result with strengths and a flip for slight letters", () => {
     search = "step=quiz";
     render(<TypeScreen locale="en" copy={copyOf(enPack)} />);
@@ -100,7 +144,7 @@ describe("TypeScreen", () => {
     const clicks = ["A, for sure", "A, a bit", "A, for sure", "B, for sure", "A, for sure", "A, a bit", "B, for sure", "B, for sure"];
     for (const label of clicks) pressFor(label);
     // 8 answered: TF is split (A then B) so one more question is asked for T/F.
-    expect(screen.getByText("9")).toBeTruthy();
+    expect(screen.getByText("9 / 9")).toBeTruthy();
   });
 
   describe("bonus", () => {
