@@ -6,6 +6,8 @@ import { LiveEventScreen } from "@/features/live/ui/live-event-screen";
 import { loadSeoLive } from "@/server/seo/public-content";
 import { isEndedRegularLive, publicMetadata } from "@/seo/metadata";
 import { resolvePhoto } from "@/features/media/domain/public-image";
+import { liveEventStructuredData } from "@/seo/structured-data";
+import { StructuredDataScript } from "@/seo/structured-data-script";
 
 export const dynamic = "force-dynamic";
 type Props = {
@@ -38,5 +40,14 @@ export default async function LiveEventPage({ params, searchParams }: Props) {
   const data = await loadSeoLive(slug, locale);
   if (!data) notFound();
   if (data.live.celebrity.slug === WAVE_FANPAGE_SLUG) return <WaveAccessBoundary locale={locale}><LiveEventScreen key={`${slug}:${locale}`} slug={slug} locale={locale} /></WaveAccessBoundary>;
-  return <LiveEventScreen key={`${slug}:${locale}`} slug={slug} locale={locale} initialData={data} />;
+  const { live } = data;
+  const indexable = !isEndedRegularLive({ liveType: live.liveType, startsAt: live.startsAt, endsAt: live.endsAt, replay: live.watch.mode === "replay" }, Date.now());
+  return <>
+    {indexable && <StructuredDataScript id="byus-live-structured-data" data={liveEventStructuredData({
+      slug, locale: toContentLocale(locale), title: live.title, description: live.description, startsAt: live.startsAt, endsAt: live.endsAt,
+      status: live.effectiveStatus, image: resolvePhoto(live.photos, "event.detail", live.heroImage.url, locale).src,
+      performer: { name: live.celebrity.name, slug: live.celebrity.slug },
+    })} />}
+    <LiveEventScreen key={`${slug}:${locale}`} slug={slug} locale={locale} initialData={data} />
+  </>;
 }
