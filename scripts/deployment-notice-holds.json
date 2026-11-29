@@ -202,7 +202,8 @@
     "release-notes/2026-11-30-chemi-mbti-chart.json",
     "release-notes/2026-11-29-chemi-fortune-depth.json",
     "release-notes/2026-11-30-chemi-andong-map.json",
-    "release-notes/2026-11-30-chemi-map-entry-card.json"
+    "release-notes/2026-11-30-chemi-map-entry-card.json",
+    "release-notes/2026-11-30-chemi-tier-free-plays.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
@@ -235,7 +236,9 @@
     "release-notes/2026-11-25-revamp-search.json"
   ],
   "stamp-tier": [
-    "release-notes/2026-11-25-stamp-tier.json"
+    "release-notes/2026-11-25-stamp-tier.json",
+    "release-notes/2026-11-30-home-stamp-ranking.json",
+    "release-notes/2026-11-30-stamp-tier-rule.json"
   ],
   "goods-menu": [
     "release-notes/2026-11-25-goods-menu.json",
