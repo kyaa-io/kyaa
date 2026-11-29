@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "최애와 MBTI 궁합 화면의 그림을 창하·유나·엘리나가 평상복을 입고 맑은 하늘 아래 있는 새 그림으로 바꿨어요.",
+    "넓은 PC 화면에서는 카드가 하늘 자리에 놓여서 세 명의 얼굴을 가리지 않아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/type",
+  "images": [
+    "release-notes/images/chemi-type-art-casual-1440.png",
+    "release-notes/images/chemi-type-art-casual-390.png"
+  ]
+}
