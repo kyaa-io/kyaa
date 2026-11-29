@@ -43,7 +43,9 @@
 | --- | --- | --- |
 | network | `NetworkTier` (`prod`/`nonprod`), `AlbCertificateArn`, `CloudFrontPrefixListId` | `VpcCidr` (기본 `10.40.0.0/16`, 필요하면 별도 사설 대역 지정) |
 | edge-security | `Environment` | `RateLimitMode`(`off`·`count`·`block`, 기본 `off`. `off`이면 IP 요청량 규칙을 템플릿에서 뺀다), `RateLimitPerFiveMinutes`(IP당 5분 요청 한도, 템플릿 기본 2000, 100~2000000. 모드가 `off`면 쓰이지 않는다). 아래 절 참고 |
-| environment | `Environment`, `NetworkStackName`, `WebImageUri`, `WebDomainName`, `OriginDomainName`, `InternalApiDomainName`, `CloudFrontCertificateArn`, `WebAclArn`, `RuntimeConfigSecretArn`, `ListenerPriority`, `WebCallbackUrls`, `WebLogoutUrls`, `MobileCallbackUrls`, `MobileLogoutUrls` | `WebDomainAliases`, `EnableDatabase`, `EnablePostgrest`, `PostgrestImageUri`, `PostgrestSecretArn`, `PostgresEngineVersion`, `SecretKmsKeyArn`, `AlarmEmail`, `Route53HostedZoneId` |
+| environment | `Environment`, `NetworkStackName`, `WebImageUri`, `WebDomainName`, `OriginDomainName`, `InternalApiDomainName`, `CloudFrontCertificateArn`, `WebAclArn`, `RuntimeConfigSecretArn`, `ListenerPriority`, `WebCallbackUrls`, `WebLogoutUrls`, `MobileCallbackUrls`, `MobileLogoutUrls` | `WebDomainAliases`, `EnableDatabase`, `EnablePostgrest`, `PostgrestImageUri`, `PostgrestSecretArn`, `PostgresEngineVersion`, `SecretKmsKeyArn`, `AlarmEmail`, `Route53HostedZoneId`, `WebHeapLimitMb` |
+
+`WebHeapLimitMb`(environment, 기본 0)는 웹 컨테이너의 Node 힙 상한(MB)이다. 0이면 `NODE_OPTIONS`를 넣지 않아 작업 정의가 달라지지 않고, 512~1792면 `NODE_OPTIONS=--max-old-space-size=<값>`을 넣는다. 작업 메모리(2048MB)보다 작게 잡아 V8이 컨테이너 한도 전에 GC를 세게 돌리게 한다. `runtimeEnvironment`로는 `NODE_OPTIONS`를 넣을 수 없다.
 
 `WebImageUri`와 활성화한 `PostgrestImageUri`는 대상 계정의 서울 ECR `repository@sha256:64자리해시`가 필수다. `latest`나 변경 가능한 태그를 받지 않는다. x86_64 Linux 이미지여야 하며 컨테이너 UID/GID `1001:1001`로 실행할 수 있어야 한다. ECR/시크릿 메타데이터의 존재는 `validate --aws`와 `deploy --execute`가 읽기 전용으로 확인한다. 시크릿 내용·키 존재·실제 x86 아키텍처는 이 메타데이터 검증만으로 보장되지 않으므로 이미지 CI와 스테이징 부팅 검증이 필요하다.
 
