@@ -5,6 +5,9 @@
   padding-left:var(--space-4);
 }
 
+/* PC 오른쪽 칸: 위 간격은 위 구역의 아래 간격이 맡는다. 첫 카드의 윗선이 왼쪽 '페이지 둘러보기' 제목 줄 윗선과 같다. */
+@media (min-width: 64rem) { .creation.creation { padding-top: 0; } }
+
 .creation.creation .banner {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr) 40px;
