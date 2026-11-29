@@ -23,3 +23,206 @@
 .detail > * {
   margin: 0;
 }
+
+/* 오늘의 흐름(인포그래픽): 분야 원형 지수 · 시간대 흐름 · 행운색 견본 · 키워드. 상자 없이 구분선과 간격으로만 나눈다. */
+.rings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ring {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  text-align: center;
+}
+.ring > * {
+  margin: 0;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.ringGauge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+.ringGauge > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ringGauge > :not(svg) {
+  position: relative;
+}
+.ringTrack,
+.ringArc {
+  fill: none;
+  stroke-width: 8;
+}
+.ringTrack {
+  stroke: var(--color-accent-soft);
+}
+.ringArc {
+  stroke: color-mix(in srgb, var(--color-ink) 70%, transparent);
+  stroke-linecap: round;
+  stroke-dasharray: var(--ring-length);
+  stroke-dashoffset: var(--ring-offset);
+}
+.ring[data-top] .ringArc {
+  stroke: var(--color-accent);
+}
+/* 시간대별 운 흐름: 가운데 세 칸에 점수 점이 놓이고, 선과 면은 그림이 맡는다. */
+.flow {
+  position: relative;
+  height: 7rem;
+}
+.flow > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.flowArea {
+  fill: var(--color-accent-soft);
+}
+.flowLine {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-ink) 70%, transparent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.flowPoint {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  transform: translate(-50%, calc(-100% + var(--space-2)));
+}
+.flowPoint > i {
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 2px solid color-mix(in srgb, var(--color-ink) 70%, transparent);
+  box-sizing: border-box;
+}
+.flowPoint[data-top] > i {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+.flowLabels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+}
+.flowLabels > * {
+  margin: 0;
+}
+/* 행운색 견본: 색 원 하나와 이름·소품·방향. */
+.luck {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.swatch {
+  flex: none;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 1px solid var(--color-line);
+  box-sizing: border-box;
+}
+.luckText {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.luckText > * {
+  margin: 0;
+}
+/* 오늘 뽑은 카드 그림과 세 점술의 키워드. 카드 곁에 키워드를 세로로 쌓는다. */
+.tarotKeys {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line-subtle);
+}
+.card {
+  flex: none;
+  width: 5rem;
+  height: auto;
+  aspect-ratio: 104 / 180;
+  border-radius: var(--radius-small);
+  object-fit: cover;
+}
+.card[data-reversed] {
+  transform: rotate(180deg);
+}
+.keywords {
+  display: grid;
+  flex: 1;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.keywords > li {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.keywords > li > * {
+  margin: 0;
+}
+/* 1024+ 오른쪽 칸(22.5rem)은 본문 열의 높이를 따라가도록 지표를 넉넉히 키운다. */
+@media (min-width: 64rem) {
+  .rings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-5);
+  }
+  .ringGauge {
+    width: 7rem;
+    height: 7rem;
+  }
+  .flow {
+    height: 9rem;
+  }
+  .swatch {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .card {
+    width: 6.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ringArc {
+    animation: ringFill 900ms var(--motion-easing, ease-out) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ringArc {
+    animation: none;
+  }
+}
+@keyframes ringFill {
+  from { stroke-dashoffset: var(--ring-length); }
+}

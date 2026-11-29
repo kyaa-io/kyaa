@@ -1,0 +1,16 @@
+{
+  "changes": [
+    "케미 목록에서 풀이나 배너를 누르면 새 화면으로 넘어가지 않고 그 자리에서 최애를 고르는 창이 떠요. PC는 가운데 창, 휴대폰은 아래에서 올라오는 시트예요.",
+    "최애를 고르면 바로 풀이로 이어지고, 주소로 바로 들어온 경우에도 같은 창에서 고르면 돼요.",
+    "오늘 운세 몰아보기는 결과가 열리기 전에 사주·타로·별자리가 하나로 모이는 연출이 2~3초 나와요. 그날 처음 열 때만 나오고 건너뛸 수 있어요.",
+    "결과의 오늘의 흐름이 분야별 원형 지수, 오전·오후·밤 운 흐름, 행운색 견본, 오늘 뽑은 타로 카드와 키워드로 바뀌었고, 점술 줄마다 핵심 근거 한 줄이 붙어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/moabogi",
+  "images": [
+    "release-notes/images/2026-11-30-chemi-fortune-flow-picker-1440.png",
+    "release-notes/images/2026-11-30-chemi-fortune-flow-picker-390.png",
+    "release-notes/images/2026-11-30-chemi-fortune-flow-result-1440.png",
+    "release-notes/images/2026-11-30-chemi-fortune-flow-result-390.png"
+  ]
+}
