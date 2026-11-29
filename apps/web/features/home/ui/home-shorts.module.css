@@ -42,14 +42,29 @@
 .engagement .brand { font-weight:var(--fan-item-title-weight); font-size:var(--fan-metadata-size); color:var(--color-shortform-meta); }
 .engagement > button { display:inline-flex; align-items:center; justify-content:center; gap:var(--space-1); min-width:44px; min-height:44px; border:0; border-radius:var(--radius-shortform-control); color:var(--color-surface); background:var(--color-shortform-control); cursor:pointer; }
 .engagement > button svg { width:18px; height:18px; }
-.commentForm { display:grid; gap:var(--space-2); }
-.commentForm textarea { width:100%; min-height:72px; font:inherit; }
-.commentForm button { min-height:44px; }
-.comments { list-style:none; margin:var(--space-4) 0; padding:0; }
-.comments li { padding:var(--space-3) 0; border-bottom:1px solid var(--color-line); }
-.comments p { margin:var(--space-1) 0; white-space:pre-wrap; }
-.comments time { font-size:var(--fan-metadata-size); color:var(--color-muted); }
-.comments button { min-height:44px; margin-left:var(--space-3); }
+/* 댓글: PC 열과 휴대폰 시트가 같은 구성(목록만 스크롤, 입력은 아래 고정). */
+.thread { display:flex; flex:1; flex-direction:column; min-height:0; }
+.threadList { display:flex; flex:1; flex-direction:column; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 var(--space-4); }
+.threadState { display:flex; flex:1; flex-wrap:wrap; align-items:center; align-content:center; justify-content:center; gap:var(--space-2); margin:0; color:var(--color-muted); text-align:center; }
+.comments { list-style:none; margin:0; padding:0; }
+.comments li { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:var(--space-2); padding:var(--space-3) 0; border-bottom:1px solid var(--color-line-subtle); }
+.comments li > :is(div,p) { grid-column:1; }
+.comments li:last-child { border-bottom:0; }
+.commentHead { display:flex; align-items:center; gap:var(--space-2); min-width:0; }
+.commentHead > :first-child { min-width:0; overflow-wrap:anywhere; }
+.comments .commentDelete { grid-column:2; grid-row:1 / span 2; min-width:var(--min-target); }
+.comments p { margin:var(--space-1) 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.composer { flex:none; padding:var(--space-3) var(--space-4) max(var(--space-3),env(safe-area-inset-bottom)); border-top:1px solid var(--color-line); background:var(--color-surface); }
+.composer > p { margin:0 0 var(--space-2); color:var(--color-error); }
+.composer > a { display:flex; width:100%; max-width:none; }
+.commentForm { display:flex; align-items:flex-end; gap:var(--space-2); }
+.commentForm textarea { flex:1; min-width:0; min-height:var(--min-target); max-height:120px; box-sizing:border-box; padding:var(--space-2) var(--space-3); border:1px solid var(--color-line); border-radius:var(--radius-media); background:var(--color-surface); color:var(--color-ink); font:inherit; resize:none; field-sizing:content; }
+.commentForm textarea:focus-visible { outline:var(--focus-width) solid var(--color-focus); outline-offset:var(--focus-offset); }
+.commentForm button { flex:none; width:auto; min-height:var(--min-target); }
+.commentSheet > :global([data-fan-overlay-body]) { display:flex; flex-direction:column; padding:var(--space-2) 0 0; overflow:hidden; }
+.commentColumn { display:flex; flex-direction:column; height:100%; min-height:0; }
+.commentColumn > header { flex:none; padding:var(--space-4) var(--space-4) var(--space-2); }
+.commentColumn > header h2 { margin:0; font-variant-numeric:tabular-nums; }
 @media (max-width:767px) {
   :global([data-overlay-root]):has(> .viewer) { padding:0; }
   :global([data-overlay-root]) > .viewer.viewer { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; }
@@ -92,8 +107,18 @@
 @media (hover: hover) and (pointer: fine) { .viewerCreator .viewerCreatorLink:hover:not(:disabled, [aria-disabled="true"]) { background:var(--color-shortform-control); } }
 @media (prefers-reduced-motion: reduce) { .viewerCreator .creatorGo { transition:none; } }
 
-.feedShell { position:fixed; inset:0; z-index:var(--z-dropdown); display:grid; place-items:center; height:100dvh; background:var(--color-shortform-canvas); color:var(--color-surface); }
-.feed { width:min(100%,56.25dvh); height:100%; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory; scrollbar-width:none; }
+/* 숏폼 전체 화면 공통 뷰어: kyaa 머리(흰 바탕·워드마크·1px 선) + 영상 + 댓글 자리. 1024부터 댓글 열이 항상 열려 있다. */
+.feedShell { position:fixed; inset:0; z-index:var(--z-dropdown); display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; height:100dvh; background:var(--color-canvas); color:var(--color-ink); }
+.feedHeader { display:flex; align-items:center; gap:var(--space-3); min-width:0; padding:max(var(--space-1),env(safe-area-inset-top)) var(--space-2) var(--space-1) var(--space-4); border-bottom:1px solid var(--color-line); background:var(--color-surface); }
+.feedBrand { display:inline-flex; flex:none; width:88px; min-height:var(--min-target); align-items:center; }
+.feedBrand img { display:block; width:88px; }
+.feedTitle { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.feedStage { position:relative; display:flex; justify-content:center; min-width:0; min-height:0; background:var(--color-shortform-canvas); container-type:size; }
+.feed { width:100%; height:100%; flex:none; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory; scrollbar-width:none; background:var(--color-shortform-canvas); color:var(--color-surface); }
+/* 1024 미만에서는 영상이 화면 폭 전체라 목록 초점선이 위아래 줄로만 보인다. 카드가 되는 1024부터 강조 선으로 그린다. */
+.feed:focus-visible { outline:none; }
+.feedDock { min-width:0; min-height:0; border-top:1px solid var(--color-line); background:var(--color-surface); }
+.feedDock .commentBar { display:flex; justify-content:flex-start; gap:var(--space-2); width:calc(100% - var(--space-4) * 2); min-height:var(--min-target); margin:var(--space-2) var(--space-4) max(var(--space-2),env(safe-area-inset-bottom)); padding:0 var(--space-4); border:1px solid var(--color-line); border-radius:var(--radius-pill); color:var(--color-muted); }
 .slide { position:relative; width:100%; height:100%; scroll-snap-align:start; scroll-snap-stop:always; }
 .slide .mediaFrame,.slide > img { width:100%; max-width:none; height:100%; object-fit:contain; }
 .slide .tapSurface { width:100%; max-width:none; position:absolute; inset:0; border:0; background:transparent; touch-action:pan-y pinch-zoom; }
@@ -105,11 +130,22 @@
 .feedCaption { position:absolute; inset:auto 5rem max(1rem,env(safe-area-inset-bottom)) var(--space-3); background:var(--color-shortform-control); }
 .feedCaption button { color:inherit; text-align:start; }
 .feedCaption button[aria-expanded=false] { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
-.feedClose,.feedNav button { color:inherit; background:var(--color-shortform-control); border-radius:50%; width:var(--min-target); height:var(--min-target); }
-.feedClose { position:absolute; top:max(var(--space-2),env(safe-area-inset-top)); left:var(--space-2); }
-.feedNav { position:absolute; right:var(--space-4); display:grid; gap:var(--space-2); }
-@media (width < 48rem) { .feed { width:100%; } .feedNav { display:none; } }
-.feedProgress { position:absolute; inset:auto 0 0; width:100%; height:2px; pointer-events:none; accent-color:var(--color-surface); }
+.feedNav { display:none; }
+.feedNav button { background:var(--color-surface); color:var(--color-ink); border:1px solid var(--color-line); }
+@media (min-width:48rem) {
+  .feed { width:min(100cqw,56.25cqh); }
+  .feedNav { position:absolute; top:50%; right:var(--space-4); display:grid; gap:var(--space-2); transform:translateY(-50%); }
+}
+@media (min-width:64rem) {
+  .feedShell { grid-template-columns:minmax(0,1fr) 400px; grid-template-rows:auto minmax(0,1fr); }
+  .feedHeader { grid-column:1 / -1; padding-inline:var(--space-6) var(--space-4); }
+  .feedStage { align-items:center; gap:var(--space-4); padding:var(--space-4); background:var(--color-canvas); }
+  .feed { width:min(100cqw - var(--min-target) - var(--space-4),56.25cqh); border-radius:var(--radius-card); }
+  .feed:focus-visible { outline:var(--focus-width) solid var(--color-accent-line); outline-offset:var(--focus-width); }
+  .feedNav { position:static; flex:none; transform:none; }
+  .feedDock { border-top:0; border-left:1px solid var(--color-line); }
+}
+.feedProgress { position:absolute; inset:auto 0 0; width:100%; height:2px; pointer-events:none; accent-color:var(--color-accent); }
 
 .playerPoster { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .mediaFrame[data-loading] iframe { opacity:0; }
@@ -126,10 +162,8 @@
 .feedCaption > a:last-child { display:inline-flex; align-items:center; min-height:var(--min-target); }
 .feedRail .engagement { padding:0; }
 .feedRail .engagement > :is(a,button) { display:flex; flex-direction:column; justify-content:center; align-items:center; width:var(--min-target); min-height:var(--min-target); padding:var(--space-1); gap:0; background:var(--color-shortform-control); color:var(--color-surface); font-variant-numeric:tabular-nums; }
-.slide .soundButton { top:max(var(--space-2),env(safe-area-inset-top)); }
+.slide .soundButton { top:var(--space-2); }
 .feedCaption .viewerCreatorLink,.feedCaption button { justify-content:start; min-height:var(--min-target); background:transparent; color:var(--color-surface); }
 .feedCaption .creatorName,.feedCaption .creatorGo { color:inherit; }
 
 .sourcePlay { position:absolute; top:60%; left:50%; transform:translateX(-50%); display:inline-flex; align-items:center; gap:var(--space-2); min-height:var(--min-target); padding:0 var(--space-3); color:var(--color-surface); background:var(--color-shortform-control); border-radius:var(--radius-small); }
-
-.instagramPlayer { display:block; width:100%; height:100%; border:0; }
