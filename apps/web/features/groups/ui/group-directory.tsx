@@ -171,8 +171,8 @@ export function GroupDirectory({locale,initialOwned=false,banners=[],sidebarBann
     <CreatorPromoBanners locale={locale} order={promoOrder}/>
     {!desktop && artists}
     <div className={`${styles.layout} ${styles.discoveryLayout}`}><section className={styles.main} aria-label={t.explore} id="directory-explore" data-directory-explore="" data-filtered={holdHeight||undefined}>
-      <HotPosts locale={locale}/>
-      <ThinCarousel banners={banners} locale={locale}/>
+      <div className={styles.discoveryZone}><HotPosts locale={locale}/><ThinCarousel banners={banners} locale={locale}/></div>
+      <div className={styles.discoveryRest}>
       <div className={styles.discoveryHeading}><h2>{t.explore}</h2>{!(search.trim()&&searchTab!=='artists')&&listData&&!resource.error&&<output aria-live="polite" className={styles.meta}>{t.all} {listedCount.toLocaleString(locale)}{listData.totalCount===undefined&&listData.nextCursor?'+':''}</output>}</div>
       <div className={directoryStyles.controls}>
       <form className={`${styles.search} ${directoryStyles.search}`} onSubmit={submit}><input className={`${styles.input} ${directoryStyles.searchInput}`} aria-label={t.searchPlaceholder} placeholder={t.searchPlaceholder} value={draft} onChange={e=>setDraft(e.target.value)} onCompositionStart={()=>setComposing(true)} onCompositionEnd={()=>setComposing(false)} maxLength={100}/><button className={directoryStyles.searchIcon} aria-label={t.search}><Search size={18}/></button></form>
@@ -191,10 +191,13 @@ export function GroupDirectory({locale,initialOwned=false,banners=[],sidebarBann
       </nav>}
       {!desktop&&resource.data?.nextCursor&&<FanAction className={styles.more} fullWidth onClick={()=>{setPrevious({ownerKey:resource.ownerKey,items});setCursor(resource.data?.nextCursor??undefined);}} trailingIcon={<ArrowRight/>}>{t.more}</FanAction>}
       </>}
+      </div>
     </section><aside className={styles.discoveryAside}>
+      <div className={styles.discoveryRailZone}>
       {desktop && artists}
       <section className={styles.discoveryAttendance}><div><h3>{c.attendance}</h3></div><DukjilProvider locale={locale}><CheckinCorner locale={locale}>{attendanceAction}</CheckinCorner></DukjilProvider></section>
       {sidebarBanner && <div className={directoryStyles.sidebarAd}><ThinBanner locale={locale} banner={sidebarBanner} sponsored size="sidebar-ad" /></div>}
+      </div>
       <div className={creationStyles.creation}>
         {(['fan', 'brand'] as const).map(kind => {
           const title=groupApplyText(locale,kind==='fan'?'fanPageApply':'brandPageApply');
