@@ -1,4 +1,4 @@
--- Rollback for 20270116170000_ai_referral_channel.sql.
+-- Rollback for 20270117500000_ai_referral_channel.sql.
 -- Takes "ai" out of the channel allowlist again. Events already stored with channel "ai" stay in the ledger; the
 -- acquisition report stops counting them and new "ai" page views are refused until the app is rolled back as well.
 begin;
