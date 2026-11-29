@@ -76,12 +76,20 @@ export function StanWallet({ locale, state, stamps, links, className, favoritePi
   const lock = <FanLockedValue locale={locale} size="title" />;
   /** 보유 N: the real balance (137P stays 137P past the cost) or the loading mark in the same line. A balance that failed to load leaves the line empty (the section's own error and retry say so) — no dash. A locked cell has no balance line: its lock sits on the name line. */
   const held = (slot: StanSlot, text: string) => typeof slot === "number" ? s("stanHeld", [text]) : slot === "loading" ? <FanSkeleton width={64} height={16} /> : null;
-  /** The amount carries a word, not a sign (대표 11/13 20:36: −100P read as a loss): 포인트 100P 사용 → 응모권 1장 획득. Signed out, the lock stands right after that word. */
-  const amount = (side: "spend" | "gain", value: number, unit: string | undefined, slot: StanSlot) => <span className={styles.amount}>
-    {side === "spend" ? <FanNumber size="lg" value={value} locale={locale} unit={formatMileage(value, locale, "auto", "unit")} /> : <FanNumber size="lg" value={value} unit={unit || undefined} locale={locale} />}
-    <FanText role="meta" className={styles.amountLabel}>{s(side === "spend" ? "stanSpend" : "stanGain")}</FanText>
-    {slot === "locked" ? lock : null}
-  </span>;
+  /** 대표 11/29 195363: beside the coin only the number shows (보유 1,243); the screen reader still hears the unit. */
+  const heldMileage = (slot: StanSlot) => typeof slot !== "number" ? held(slot, "") : <><span aria-hidden="true">{held(slot, slot.toLocaleString(locale, { useGrouping: "always" }))}</span><span className={styles.srOnly}>{held(slot, formatMileage(slot, locale))}</span></>;
+  /** The amount carries a word, not a sign (대표 11/13 20:36: −100P read as a loss): 마일리지 100 사용 → 응모권 1장 획득. The word ends the line
+   *  (대표 11/29 195363), with the lock right after it when signed out. Mileage has the coin and its name already, so its unit is only read out. */
+  const amount = (side: "spend" | "gain", value: number, unit: string | undefined, slot: StanSlot) => <>
+    <span className={styles.amount}>
+      <FanNumber size="lg" value={value} unit={unit || undefined} locale={locale} />
+      {side === "spend" ? <span className={styles.srOnly}>{formatMileage(value, locale, "auto", "unit")}</span> : null}
+    </span>
+    <span className={styles.tail}>
+      <FanText role="meta" className={styles.amountLabel}>{s(side === "spend" ? "stanSpend" : "stanGain")}</FanText>
+      {slot === "locked" ? lock : null}
+    </span>
+  </>;
   type Side = { cell: string; kind: keyof typeof WALLET_ASSETS; name: string; slot: StanSlot; held: ReactNode; amount: ReactNode; flash: [boolean, (event: AnimationEvent) => void] };
   /** Main line: name + amount + 사용/획득. Under it, smaller, the balance — what I have never competes with what moves.
    * Signed out (대표 11/28 195099) there is no second line: a small lock follows 사용/획득, so the lock adds no height. */
@@ -103,7 +111,7 @@ export function StanWallet({ locale, state, stamps, links, className, favoritePi
   const show = (name: "tickets" | "hearts") => !part || part === name;
   return <section className={[styles.wallet, className].filter(Boolean).join(" ")} id={part ? `wallet-${part}` : "wallet"} aria-label={part === "tickets" ? `${w.points} → ${w.tickets}` : part === "hearts" ? s("stanFlowStamps") : s("stanWalletFlows")} data-wallet-card="stan" data-wallet-part={part}>
     {show("tickets") ? swap("tickets",
-      { cell: "points", flash: flashes.points, kind: "coin", name: w.points, slot: points, held: held(points, typeof points === "number" ? formatMileage(points, locale) : ""), amount: amount("spend", pointCost, undefined, points) },
+      { cell: "points", flash: flashes.points, kind: "coin", name: w.points, slot: points, held: heldMileage(points), amount: amount("spend", pointCost, undefined, points) },
       { cell: "tickets", flash: flashes.tickets, kind: "ticket", name: w.tickets, slot: tickets, held: held(tickets, typeof tickets === "number" ? `${n(tickets)}${ko ? "장" : ""}` : ""), amount: amount("gain", 1, ko ? "장" : "", tickets) },
       `/my/raffles?locale=${locale}`,
       action(rewardedExchangeCopy(locale).adExchange, ready && (Boolean(pendingRequest.pending) || (affordable && adReady)), { onClick: () => setOpen(true) })) : null}

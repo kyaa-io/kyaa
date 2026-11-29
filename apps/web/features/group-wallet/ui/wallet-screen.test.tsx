@@ -178,5 +178,7 @@ it('names history rows after the real activity and the correction reason, with t
  await screen.findByText('글 쓰기');
  const text=view.container.textContent??'';
  expect(text).toContain('글 삭제로 회수');expect(text).toContain('공감 누르기');expect(text).toContain('활동 참여');
- expect(text).toContain('-20 마일리지');
+ // 대표 11/29 195363: the row has the coin, so it shows the number only and names the unit to a screen reader.
+ expect(text).not.toContain('마일리지');
+ expect(view.container.querySelector('[aria-label="-20 마일리지"]')?.textContent).toBe('-20');
 });
