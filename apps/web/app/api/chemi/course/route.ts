@@ -50,8 +50,10 @@ export async function POST(request: Request) {
     }
     const { appUserId: p_user } = await authorize(request.headers.get("authorization"));
     switch (body.action) {
-      case "lobby":
-        return reply(await rpc("chemi_course_lobby", { p_user, p_course: body.course, p_reward: reward }));
+      case "lobby": {
+        const lobby = await rpc("chemi_course_lobby", { p_user, p_course: body.course, p_reward: reward }) as { open: object };
+        return reply({ ...lobby, open: { ...lobby.open, reward } });
+      }
       case "stamps":
         return reply({ stamps: await rpc("chemi_course_stamp_list", { p_user }) });
       case "cancel":

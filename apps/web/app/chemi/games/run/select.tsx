@@ -12,6 +12,7 @@ import { fill, type RunCopy } from "./copy";
 import { ART } from "./render";
 import { characters, Ranking, Scene, SELECT_PROPS, type Challenge, type Character, type Rank } from "./shared";
 import { Legend } from "./track";
+import { CourseEntry } from "./map/course-entry";
 import styles from "./run.module.css";
 
 /** Choose screen: roster, map preview, this week's ranking and the one start button. */
@@ -56,6 +57,7 @@ export function SelectStage({ character, pickDisabled, onPick, copy, locale, nam
           {reminder}
         </> : <>{remaining && <FanText as="p" role="meta">{remaining}</FanText>}<FanAction variant="primary" fullWidth disabled={startDisabled} onClick={onStart}>{action}</FanAction></>}
       </div>
+      <CourseEntry locale={locale} />
     </div>
   </div>;
 }

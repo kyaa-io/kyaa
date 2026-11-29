@@ -153,10 +153,10 @@ function fx(ctx: CanvasRenderingContext2D, art: Art, frame: number, left: number
   ctx.drawImage(art.fx, frame * FX, 0, FX, FX, left - 8, top - 8, FX, FX);
 }
 
-/** A flat colour laid over the street so each section of a content course reads as a different place. */
-export type FieldTint = { color: string; alpha: number };
+/** A content course swaps the street picture per section; `blend` fades the new one in over the previous one. */
+export type FieldStreet = { image: HTMLImageElement; previous?: HTMLImageElement; blend: number };
 
-export function drawField(ctx: CanvasRenderingContext2D, art: Art, view: FieldView, sim: Pick<ReturnType<typeof runRound>, "state" | "entities">, hitFor: number, reducedMotion: boolean, shield: ShieldFx = { gained: 0, broke: 0 }, tint?: FieldTint) {
+export function drawField(ctx: CanvasRenderingContext2D, art: Art, view: FieldView, sim: Pick<ReturnType<typeof runRound>, "state" | "entities">, hitFor: number, reducedMotion: boolean, shield: ShieldFx = { gained: 0, broke: 0 }, street?: FieldStreet) {
   const { state, entities } = sim;
   const { width, height } = view;
   const ground = height - GROUND;
@@ -164,13 +164,14 @@ export function drawField(ctx: CanvasRenderingContext2D, art: Art, view: FieldVi
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = "#cdb9ae";
   ctx.fillRect(0, 0, width, height);
-  tile(ctx, art.street, reducedMotion ? 0 : state.distance * 0.24, width, height - art.street.height);
-  if (tint && tint.alpha > 0) {
-    ctx.globalAlpha = tint.alpha;
-    ctx.fillStyle = tint.color;
-    ctx.fillRect(0, 0, width, height);
-    ctx.globalAlpha = 1;
+  const offset = reducedMotion ? 0 : state.distance * 0.24;
+  const base = street?.image ?? art.street;
+  if (street?.previous && street.blend < 1) {
+    tile(ctx, street.previous, offset, width, height - street.previous.height);
+    ctx.globalAlpha = street.blend;
   }
+  tile(ctx, base, offset, width, height - base.height);
+  ctx.globalAlpha = 1;
   for (const e of entities) {
     if (e.gone) continue;
     const x = Math.round(e.x - state.distance + origin);

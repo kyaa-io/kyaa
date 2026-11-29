@@ -22,7 +22,7 @@ import { Track, type CourseCheckpoint, type CourseView, type RunStats, type Subm
 import { useSoundBlocked } from "../use-sound-blocked";
 import runStyles from "../run.module.css";
 import { coursePlaces, courseMileage, fillCourse, getCourseCopy } from "./course-copy";
-import { cardArt, clock, COURSE_HERO, COURSE_ID, COURSE_STAMP, COURSE_STAMP_GOLD, GUEST_KEEP_MS, GUEST_KEY, SECTIONS, sceneLink, TINTS } from "./course-data";
+import { cardArt, clock, COURSE_HERO, COURSE_ID, COURSE_STAMP, COURSE_STAMP_GOLD, GUEST_KEEP_MS, GUEST_KEY, SECTIONS, sceneLink, streetArt } from "./course-data";
 import { StopPanel } from "./stop-panel";
 import { CourseResultActions } from "./result-actions";
 import styles from "./course.module.css";
@@ -267,7 +267,7 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
   }
 
   const view: CourseView = {
-    title: copy.title, places, tints: TINTS, progress: `${Math.min(section + 1, COURSE_SECTIONS)} / ${COURSE_SECTIONS}`,
+    title: copy.title, places, streets: SECTIONS.map((_, index) => streetArt(index)), progress: `${Math.min(section + 1, COURSE_SECTIONS)} / ${COURSE_SECTIONS}`,
     prefix, stopAt: !member || ticket?.trial ? GUEST_STOP : undefined, onCheckpoint, onSection: setSection, onCards: setCardMask,
     readyTitle: prefix ? copy.resumeTitle : fill(copy.ready, { title: copy.title }),
     goLabel: prefix ? copy.resumeGo : runCopy.go,

@@ -97,3 +97,12 @@ it("joins the stored guest presses with the signed-in presses and rejects edits"
   expect((await post({ ...body, inputs: [[prefix.ticks, 1], ...rest.inputs] })).status).toBe(422);
   expect(rpc).toHaveBeenCalledTimes(2);
 });
+
+it("tells a signed-in viewer whether the mileage reward is switched on", async () => {
+  rpc.mockResolvedValue({ freeRemaining: 3, open: { rewardOpen: true, mileage: 100 } });
+  expect(await (await post({ action: "lobby", course })).json()).toMatchObject({ open: { reward: true, mileage: 100 } });
+  expect(rpc).toHaveBeenLastCalledWith("chemi_course_lobby", { p_user: id, p_course: course, p_reward: true });
+  rewardOn.mockReturnValue(false);
+  expect(await (await post({ action: "lobby", course })).json()).toMatchObject({ open: { reward: false } });
+  expect(rpc).toHaveBeenLastCalledWith("chemi_course_lobby", { p_user: id, p_course: course, p_reward: false });
+});

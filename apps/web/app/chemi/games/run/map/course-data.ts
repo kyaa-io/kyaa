@@ -1,5 +1,4 @@
 import { ANDONG_COURSE } from "@/features/chemi/games/content-course";
-import type { FieldTint } from "../render";
 
 export const COURSE_ID = ANDONG_COURSE.id;
 export const COURSE_PATH = `/chemi/games/run/map/${COURSE_ID}`;
@@ -30,11 +29,5 @@ export function sceneLink(index: number) {
   return `https://www.youtube.com/watch?v=${ANDONG_COURSE.videoId}&t=${SECTIONS[index].seconds}s`;
 }
 
-/** One flat colour per section over the shared street so the five places read differently. */
-export const TINTS: readonly FieldTint[] = [
-  { color: "#ffd9a8", alpha: 0.18 },
-  { color: "#c2185b", alpha: 0.26 },
-  { color: "#1c2a3d", alpha: 0.36 },
-  { color: "#e9b86a", alpha: 0.2 },
-  { color: "#142a5e", alpha: 0.42 },
-];
+/** The street picture of each section (the shared street recoloured per place). */
+export const streetArt = (index: number) => `${COURSE_ART}/street-v1-${index + 1}.png`;

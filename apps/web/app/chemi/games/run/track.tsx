@@ -15,7 +15,7 @@ import { BOOST_TICKS, FEVER_NOTES, FEVER_TICKS, RUN_INPUT, RUN_TITLES, runRound,
 import { ANDONG_COURSE, sectionAt } from "@/features/chemi/games/content-course";
 import { fill, type RunCopy } from "./copy";
 import { readRunKey, RUN_KEYCAPS, RUN_PAUSE_SHORTCUT, runKeyAction } from "./keys";
-import { drawField, pixelScale, loadArt, originOf, PROPS, SHIELD_FX_TICKS, type Art, type FieldTint, type PropName } from "./render";
+import { drawField, pixelScale, loadArt, originOf, PROPS, SHIELD_FX_TICKS, type Art, type FieldStreet, type PropName } from "./render";
 import type { RunSound } from "./sound";
 import styles from "./run.module.css";
 
@@ -26,7 +26,7 @@ type Stage = "ready" | "play" | "paused" | "over" | "stopped";
 export type CourseCheckpoint = { inputs: RunInput[]; ticks: number; score: number; elapsed: number };
 /** A content course (안동 편) run: what differs from the endless run is passed in, the rest is the same Track. */
 export type CourseView = {
-  title: string; places: readonly string[]; tints: readonly FieldTint[];
+  title: string; places: readonly string[]; streets: readonly string[];
   prefix?: { inputs: RunInput[]; ticks: number };
   /** A guest run halts here and hands its presses to onCheckpoint. */
   stopAt?: number; onCheckpoint?: (recording: CourseCheckpoint) => void;
@@ -104,7 +104,7 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
   const controls = useRef({ start() {}, resume() {} });
   const finishRef = useRef(onFinish);
   const courseRef = useRef(course);
-  courseRef.current = course;
+  useEffect(() => { courseRef.current = course; });
   const copyRef = useRef(copy);
   finishRef.current = onFinish;
   copyRef.current = copy;
@@ -147,8 +147,11 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
     const stopAt = prefix ? undefined : courseRef.current?.stopAt;
     let activeMs = 0;
     let section = sectionAt(sim.state.tick);
+    let sectionSince = sim.state.tick - FPS;
+    const streets: HTMLImageElement[] = [];
+    courseRef.current?.streets.forEach((src, index) => { const image = new Image(); image.onload = () => { streets[index] = image; }; image.src = src; });
     let cards = sim.state.cards;
-    if (courseDef) { setHud((now) => ({ ...now, score: sim.state.score, hearts: sim.state.hearts })); courseRef.current?.onSection?.(section); courseRef.current?.onCards?.(cards); }
+    if (courseDef) { setHud((now) => ({ ...now, score: sim.state.score, hearts: sim.state.hearts, meters: sim.state.meters, level: sim.state.level, notes: sim.state.notes })); courseRef.current?.onSection?.(section); courseRef.current?.onCards?.(cards); }
     const node = canvas.current!;
     const box = field.current!;
     const context = node.getContext("2d")!;
@@ -244,7 +247,7 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
         const s = sim.state;
         if (courseDef) {
           const now = sectionAt(s.tick);
-          if (now !== section) { section = now; courseRef.current?.onSection?.(now); announce(courseRef.current?.places[now] ?? ""); }
+          if (now !== section) { section = now; sectionSince = s.tick; courseRef.current?.onSection?.(now); announce(courseRef.current?.places[now] ?? ""); }
           if (s.cards !== cards) { cards = s.cards; courseRef.current?.onCards?.(cards); }
           if (stopAt && s.tick >= stopAt && !s.done) {
             go("stopped");
@@ -261,7 +264,7 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
           later(() => finish(false), motion.matches ? 0 : 500);
         }
       }
-      if (art) drawField(context, art, node, sim, hitFor, motion.matches, shieldFx, courseRef.current?.tints[sectionAt(sim.state.tick)]);
+      if (art) drawField(context, art, node, sim, hitFor, motion.matches, shieldFx, streets[section] ? { image: streets[section], previous: streets[section - 1], blend: Math.min(1, (sim.state.tick - sectionSince) / FPS) } : undefined);
     }
     function key(event: KeyboardEvent) {
       const action = runKeyAction(readRunKey(event), stageRef.current);
