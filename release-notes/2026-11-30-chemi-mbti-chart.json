@@ -1,0 +1,16 @@
+{
+  "changes": [
+    "최애와 MBTI 궁합 입구에서 큰 그림을 빼고, 오른쪽에 16유형 궁합표를 넣었어요. 최애 세 명의 유형이 표에서 바로 보여요.",
+    "간단 테스트는 한 번에 한 문항만 나오고, 두 문장 사이의 네 칸 중 하나만 고르면 다음 문항으로 넘어가요. 지금 몇 번째 문항인지도 함께 보여요.",
+    "테스트 결과와 궁합 화면은 왼쪽 글과 오른쪽 궁합표로 나뉘고, 내 유형과 최애가 만나는 칸이 표시돼요.",
+    "390px에서는 표가 최애 세 명의 열만 보여 줘서 옆으로 밀지 않아도 돼요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/type",
+  "images": [
+    "release-notes/images/chemi-type-r4-entry-1440.png",
+    "release-notes/images/chemi-type-r4-entry-768.png",
+    "release-notes/images/chemi-type-r4-entry-390.png",
+    "release-notes/images/chemi-type-r4-result-1440.png"
+  ]
+}

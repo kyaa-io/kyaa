@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creatorTypes, matchPair, matchShape, matchShapes, personalityCreators, personalityTypes } from "./personality-match";
+import { chartOrder, creatorTypes, matchLevel, matchPair, matchShape, matchShapes, personalityCreators, personalityTypes } from "./personality-match";
 import { parsePersonalityType, personalityQuizProgress, personalityQuizStrengths, type QuizAnswer } from "./personality-quiz";
 
 describe("personality match shapes", () => {
@@ -62,5 +62,26 @@ describe("personality quiz strengths", () => {
     const answers: QuizAnswer[] = [-2, -1, -1, 2, -2, -1, 1, 2, -1];
     expect(personalityQuizProgress(answers)).toEqual({ question: null, type: "ESTP" });
     expect(personalityQuizStrengths(answers)).toEqual(["clear", "normal", "slight", "clear"]);
+  });
+});
+
+describe("compatibility chart levels", () => {
+  it("is symmetric and gives every type exactly four cells per level in its row", () => {
+    expect(chartOrder).toHaveLength(16);
+    expect([...chartOrder].sort()).toEqual([...personalityTypes].sort());
+    for (const row of chartOrder) {
+      const counts = [0, 0, 0, 0, 0];
+      for (const column of chartOrder) {
+        expect(matchLevel(row, column)).toBe(matchLevel(column, row));
+        counts[matchLevel(row, column)] += 1;
+      }
+      expect(counts.slice(1)).toEqual([4, 4, 4, 4]);
+    }
+  });
+
+  it("follows the result shapes: same tools talk easily, a filled blank completes", () => {
+    expect(matchLevel("INTP", "INTP")).toBe(3);
+    expect(matchLevel("INTP", "ISFJ")).toBe(4);
+    expect(matchLevel("INTP", "ISFP")).toBe(1);
   });
 });

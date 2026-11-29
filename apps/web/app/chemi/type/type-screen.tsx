@@ -7,12 +7,11 @@ import { personalityCreators } from "@/features/chemi/domain/personality-match";
 import { parsePersonalityType, type QuizStrength } from "@/features/chemi/domain/personality-quiz";
 import type { PersonalityCopy } from "@/features/chemi/personality/copy";
 import type { AppLocale } from "@/i18n/locales";
-import scene from "../fortune/scene.module.css";
 import { TypeBonus } from "./type-bonus";
 import { TypeEntry } from "./type-entry";
 import { TypeInput } from "./type-input";
 import { TypeMatch, TypePick } from "./type-match";
-import { typeArt } from "./type-art";
+import { TypeChart } from "./type-chart";
 import { TypeQuiz } from "./type-quiz";
 import { TypeResult } from "./type-result";
 import styles from "./type-screen.module.css";
@@ -38,32 +37,29 @@ export function TypeScreen({ locale, copy }: Readonly<{ locale: AppLocale; copy:
   // 서버를 다시 부르지 않고 주소만 바꾼다. 뒤로 가기는 한 단계씩이다(Next 가 pushState 를 useSearchParams 에 이어 준다).
   const go = (next: Record<string, string | null>) => window.history.pushState(null, "", link(next));
 
+  // 입구·결과·궁합은 왼쪽 글과 오른쪽 궁합표 두 칸, 나머지는 가운데 읽는 폭 한 칸.
+  const split = step === "entry" || step === "result" || step === "match";
   return (
-    <div className={`${scene.page} ${styles.frame}`} data-type-frame="" data-type-step={step}>
-      <div className={`${scene.stage} ${styles.stage}`}>
-        <picture className={`${scene.art} ${styles.art}`}>
-          <source media="(min-width: 1024px)" srcSet={typeArt.pc} />
-          <img src={typeArt.mobile} alt="" />
-        </picture>
-        <div className={`${scene.controls} ${styles.panel}`}>
-          <FanHeading as="h1">{copy.ui.title}</FanHeading>
-          {step === "entry" && <TypeEntry copy={copy} locale={locale} onKnow={() => go({ step: "input" })} onQuiz={() => go({ step: "quiz" })} />}
-          {step === "input" && <TypeInput copy={copy} initial={type} onDone={(value) => go({ step: "pick", type: value })} />}
-          {step === "quiz" && <TypeQuiz copy={copy} onDone={(value, strong) => { setStrengths(strong); go({ step: "result", type: value }); }} />}
-          {step === "result" && type && (
-            <TypeResult copy={copy} type={type} strengths={strengths} onChange={(value) => window.history.replaceState(null, "", link({ step: "result", type: value }))}
-              onMatch={() => go({ step: "pick", type })} onRetake={() => go({ step: "quiz" })} />
-          )}
-          {step === "pick" && type && (
-            <TypePick copy={copy} locale={locale} type={type} onChoose={(value) => go({ step: "match", type, c: value })} onChange={() => go({ step: "input", type })} />
-          )}
-          {step === "match" && type && creator && (
-            <TypeMatch copy={copy} locale={locale} type={type} creator={creator}
-              onBonus={() => go({ step: "bonus", type, c: creator })} onOther={() => go({ step: "pick", type })} onChange={() => go({ step: "input", type })} />
-          )}
-          {step === "bonus" && type && <TypeBonus copy={copy} locale={locale} type={type} back={link({ step: "match", type, c: creator })} />}
-        </div>
+    <div className={styles.frame} data-type-frame="" data-type-step={step} data-type-layout={split ? "split" : "center"}>
+      <div className={styles.panel}>
+        <FanHeading as="h1">{copy.ui.title}</FanHeading>
+        {step === "entry" && <TypeEntry copy={copy} locale={locale} onKnow={() => go({ step: "input" })} onQuiz={() => go({ step: "quiz" })} />}
+        {step === "input" && <TypeInput copy={copy} initial={type} onDone={(value) => go({ step: "pick", type: value })} />}
+        {step === "quiz" && <TypeQuiz copy={copy} onDone={(value, strong) => { setStrengths(strong); go({ step: "result", type: value }); }} />}
+        {step === "result" && type && (
+          <TypeResult copy={copy} type={type} strengths={strengths} onChange={(value) => window.history.replaceState(null, "", link({ step: "result", type: value }))}
+            onMatch={() => go({ step: "pick", type })} onRetake={() => go({ step: "quiz" })} />
+        )}
+        {step === "pick" && type && (
+          <TypePick copy={copy} locale={locale} type={type} onChoose={(value) => go({ step: "match", type, c: value })} onChange={() => go({ step: "input", type })} />
+        )}
+        {step === "match" && type && creator && (
+          <TypeMatch copy={copy} locale={locale} type={type} creator={creator}
+            onBonus={() => go({ step: "bonus", type, c: creator })} onOther={() => go({ step: "pick", type })} onChange={() => go({ step: "input", type })} />
+        )}
+        {step === "bonus" && type && <TypeBonus copy={copy} locale={locale} type={type} back={link({ step: "match", type, c: creator })} />}
       </div>
+      {split && <TypeChart copy={copy} locale={locale} me={step === "entry" ? null : type} creator={step === "match" ? creator : null} />}
     </div>
   );
 }

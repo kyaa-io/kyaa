@@ -52,7 +52,12 @@
     "letterF": "Sentiment",
     "letterJ": "Jugement",
     "letterP": "Perception",
-    "backToList": "Liste Chemi"
+    "backToList": "Liste Chemi",
+    "chartLabel": "Tableau d'affinité des types",
+    "level4": "Se complètent",
+    "level3": "Se comprennent",
+    "level2": "Apprennent l'un de l'autre",
+    "level1": "À ajuster"
   },
   "quiz": [
     {
