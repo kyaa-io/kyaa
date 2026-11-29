@@ -3,7 +3,7 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { HomeBanner } from "@/features/home/domain/home-banner";
 
-const state = vi.hoisted(() => ({ authenticated: false, joined: [] as unknown[], joinedFails: false, joinedLoading: false, posts: [] as unknown[], postsFail: false, postsLoading: false, urls: [] as string[] }));
+const state = vi.hoisted(() => ({ authenticated: false, joined: [] as unknown[], joinedFails: false, joinedLoading: false, posts: [] as unknown[], weekPosts: null as unknown[] | null, postsFail: false, postsLoading: false, urls: [] as string[] }));
 vi.mock("@/features/auth/client/cognito-auth", () => ({ useByUsAuth: () => ({ ready: true, authenticated: state.authenticated, user: null, getAccessToken: async () => "t" }) }));
 vi.mock("./use-group-resource", () => ({
   useGroupRequest: () => ({ ready: true, authenticated: state.authenticated, ownerKey: "o", request: vi.fn() }),
@@ -14,7 +14,7 @@ vi.mock("@/features/fanpage/ui/use-community-resource", () => ({
   useCommunityResource: (url: string | null) => { if (url) state.urls.push(url); return url === null ? { state: { status: "loading" }, retry: vi.fn() }
     : state.postsFail ? { state: { status: "error" }, retry: vi.fn() }
     : state.postsLoading ? { state: { status: "loading" }, retry: vi.fn() }
-    : { state: { status: "ready", data: { hasMore: false, items: state.posts } }, retry: vi.fn() }; },
+    : { state: { status: "ready", data: { hasMore: false, items: url.includes("period=week") && state.weekPosts ? state.weekPosts : state.posts } }, retry: vi.fn() }; },
 }));
 import { HotPosts, MyArtists, ThinCarousel } from "./directory-top";
 
@@ -24,7 +24,7 @@ const asset = (w: number, h: number) => ({ id: "22222222-2222-4222-8222-22222222
 const banner = (strip: boolean, id = "11111111-1111-4111-8111-111111111111"): HomeBanner => ({ id, kind: "announcement", celebrityId: null, title: "배너 제목", description: "", ctaLabel: "보기", href: "/events", alt: "배너",
   desktopImage: strip ? asset(2720, 240) : asset(1200, 600), mobileImage: strip ? asset(716, 180) : asset(600, 500) });
 
-beforeEach(() => { state.authenticated = false; state.joined = []; state.joinedFails = false; state.joinedLoading = false; state.posts = []; state.postsFail = false; state.postsLoading = false; });
+beforeEach(() => { state.authenticated = false; state.joined = []; state.joinedFails = false; state.joinedLoading = false; state.posts = []; state.weekPosts = null; state.postsFail = false; state.postsLoading = false; });
 afterEach(cleanup);
 
 it("my artists: a titled card with one row holding the add circle and no other labels; a guest gets the sign-in button on the same row", () => {
@@ -148,6 +148,23 @@ it("hot posts: six answers show only six real rows when opened, without filler",
   expect(container.querySelectorAll("ul > li")).toHaveLength(1);
   expect(container.querySelectorAll("ul > li[data-row=hot-post]")).toHaveLength(1);
   expect(container.querySelector("[data-row=hot-placeholder]")).toBeNull();
+});
+
+it("hot posts: with no post today the section shows the seven-day list and says 7일 instead of disappearing", () => {
+  state.posts = []; state.weekPosts = [post(1), post(2)]; state.urls = [];
+  const view = render(<HotPosts locale="ko" />);
+  expect(state.urls.some((url) => url.includes("period=today"))).toBe(true);
+  expect(state.urls.at(-1)).toContain("period=week");
+  expect(view.container.querySelectorAll("[data-row=hot-post]")).toHaveLength(2);
+  expect(screen.getByRole("button", { name: /기간: 7일/ })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /기간: 오늘/ })).toBeNull();
+});
+
+it("hot posts: with posts today the seven-day list is not requested and the chip says 오늘", () => {
+  state.posts = [post(1)]; state.urls = [];
+  render(<HotPosts locale="ko" />);
+  expect(state.urls.some((url) => url.includes("period=week"))).toBe(false);
+  expect(screen.getByRole("button", { name: /기간: 오늘/ })).toBeInTheDocument();
 });
 
 it("hot posts: two answers show two rows, zero answers show one empty state, and expand is off", () => {
