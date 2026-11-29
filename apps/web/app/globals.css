@@ -173,9 +173,13 @@
   --fan-body-leading: 1.5;
   --fan-body-weight: 400;
   --fan-tab-weight: 700;
-  --fan-section-gap: 32px;
+  --fan-section-gap: var(--space-6);
+  /* 역할 토큰(DESIGN.md "역할 토큰", 감독 결정 2026-11-29). 화면은 --space-N 대신 자리의 역할을 고른다. */
+  --fan-section-head-gap: var(--space-3);
+  --fan-card-pad: var(--space-4);
+  --fan-page-top: var(--space-4);
   --fan-section-gap-compact: var(--space-6);
-  --fan-surface-padding-compact: var(--space-4);
+  --fan-surface-padding-compact: var(--fan-card-pad);
   --fan-row-gap-compact: 0px;
   --home-shorts-rail-width: 176px;
   /* 36px 제목 줄의 전체 보기 링크가 위아래로 4px씩 나가 누르는 영역 44를 지킨다(밀도 조정, 대표 제보 194456). */
@@ -192,7 +196,7 @@
   --fan-description-size: 14px;
   --fan-description-leading: var(--fan-body-leading);
   --fan-description-weight: 400;
-  --fan-section-heading-min-height: 56px;
+  --fan-section-heading-min-height: var(--min-target);
   /* 게이트 A2: 기본 버튼 높이 390 44, 1024 이상 48. */
   --fan-action-primary-height: 44px;
   --fan-action-lg-height: 56px;
@@ -282,13 +286,13 @@ img[data-artist-avatar] {
   overflow-wrap: anywhere;
 }
 
-@media (min-width: 48rem) { :root { --fan-section-gap: 48px; --fan-section-gap-compact: var(--space-10); --fan-surface-padding-compact: var(--space-5); --home-shorts-rail-width: 232px; } }
+@media (min-width: 48rem) { :root { --fan-section-gap: var(--space-10); --fan-section-gap-compact: var(--space-10); --fan-card-pad: var(--space-5); --fan-page-top: var(--space-8); --home-shorts-rail-width: 232px; } }
 /* Shell width: the header, page body and footer all use this max width and side inset (DESIGN.md, Grid & Container). */
 :root { --shell-max-width: 1440px; --shell-inset: 16px; }
 @media (min-width: 48rem) { :root { --shell-inset: 32px; } }
 @media (min-width: 80rem) { :root { --shell-inset: 40px; } }
 /* Responsive system(DESIGN.md "Responsive system" R1~R12): 구간 <768 / 768~1023 / 1024~1279 / >=1280, 새 CSS 는 48rem·64rem·80rem 범위 문법만. */
-:root { --rail-narrow: 288px; --rail-md: 360px; --rail-wide: 384px; --band-read: 720px; --band-list: 920px; --band-full: 1440px; --col-gap: 24px; --section-gap: 32px; }
+:root { --rail-narrow: 288px; --rail-md: 360px; --rail-wide: var(--rail-md); --band-read: 720px; --band-list: 920px; --band-full: 1440px; --col-gap: 24px; --section-gap: 32px; }
 @media (width >= 48rem) { :root { --section-gap: 48px; } }
 @media (width >= 80rem) { :root { --col-gap: 32px; } }
 @media (min-width: 64rem) { :root { --fan-action-primary-height: 48px; } }

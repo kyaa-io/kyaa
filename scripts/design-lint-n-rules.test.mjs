@@ -109,6 +109,15 @@ const CASES = {
     () => css('@media (max-width: 767px){.a{gap:8px}} @media(max-width:1023px){.b{gap:8px}}'),
     () => css('.a{max-width:767px} @media (width >= 48rem){.b{gap:8px}} @media (min-width:1024px){.c{gap:8px}}'),
   ],
+  // UI-CONSISTENCY-1129-P20: 이름이 아니라 선언 조합으로 본다.
+  N35: [
+    () => css('.eventTile{border:1px solid var(--color-line);border-radius:var(--radius-card);background:var(--color-surface)}'),
+    () => css('.a{border:1px solid var(--color-line);border-radius:var(--radius-pill);background:var(--color-surface)} .b{border-radius:var(--radius-card);background:var(--color-surface)} .c{border:1px solid var(--color-line);border-radius:var(--radius-card)} .d{border:0;border-radius:16px;padding:var(--space-4)} .e{border:1px solid var(--color-line);border-radius:var(--radius-small);padding:var(--space-2)} .f{border:1px solid var(--color-line);border-radius:50%;background:var(--color-surface)} .g{border:1px solid transparent;border-radius:16px;background:var(--color-surface)} .h textarea{border:1px solid var(--color-line);border-radius:var(--radius-media);padding:var(--space-3)} .i>button{border:1px solid var(--color-line);border-radius:12px;background:var(--color-surface)}'),
+  ],
+  N36: [
+    () => css('.shelf{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}'),
+    () => css('.a{display:flex;overflow-x:auto} .b{overflow-y:auto;scroll-snap-type:y mandatory} .c{scroll-snap-type:none} .d li{scroll-snap-align:start}'),
+  ],
   N30: [
     () => css('.chip{border-radius:999px;background:var(--color-ink);color:#fff} .dot{border-radius:var(--radius-pill);background:#17171b}'),
     () => css('.chip{border-radius:999px;background:var(--color-surface);border:1px solid var(--color-line)} .on{border-radius:999px;background:var(--color-accent-soft)} .btn{border-radius:8px;background:var(--color-ink)} .veil{border-radius:999px;background:rgb(0 0 0 / .5)}'),
@@ -582,4 +591,63 @@ test('N32 flags a post row in a screen but not inside fan-ui', () => {
   assert.ok(hits(ts('<li data-row="notice">x</li>'), 'N32').length > 0);
   assert.equal(hits(ts('<li data-row="notice"><FanPostRow href="/a" locale="ko" title="t" /></li>'), 'N32').length, 0);
   assert.equal(hits(ts('<li data-row="notice">x</li>', 'apps/web/components/fan-ui/fan-post-row.tsx'), 'N32').length, 0);
+});
+
+test('N35 ignores the selector name and sees through the usual ways of splitting a hand-made card', () => {
+  const card = 'border:1px solid var(--color-line);border-radius:16px;background:var(--color-surface)';
+  for (const name of ['.card', '.sourceHomeCard', '.panel', '.x1', '.list>li', 'a.tile']) assert.equal(hits(css(`${name}{${card}}`), 'N35').length, 1, name);
+  const bypasses = {
+    'split rules': '.a{border:1px solid var(--color-line)} .a{border-radius:var(--radius-card)} .a{background:var(--color-surface)}',
+    'media query': '.a{border:1px solid var(--color-line);background:#fff} @media (width >= 48rem){.a{border-radius:20px}}',
+    'white page, no background': '.a{border:1px solid var(--color-line);border-radius:var(--radius-card);padding:var(--space-4)}',
+    'ring instead of border': '.a{box-shadow:inset 0 0 0 1px var(--color-line);border-radius:16px;background:var(--color-surface)}',
+    'longhand border and radius': '.a{border-width:1px;border-style:solid;border-top-left-radius:16px;background-color:var(--color-surface)}',
+    'local variable radius': ':root{--r:18px} .a{border:1px solid var(--color-line);border-radius:var(--r);background:var(--color-surface)}',
+    'unknown variable radius': '.a{border:1px solid var(--color-line);border-radius:var(--passport-radius);background:var(--color-surface)}',
+    'off-scale 12px': '.a{border:1px solid var(--color-line);border-radius:12px;background:var(--color-accent-soft)}',
+    'nested rule': '.wrap{ .a{border:1px solid var(--color-line);border-radius:16px;background:var(--color-surface)} }',
+  };
+  for (const [name, code] of Object.entries(bypasses)) assert.equal(hits(css(code), 'N35').length, 1, name);
+  // 선택자마다 1건: 묶은 선택자는 따로 세고, 같은 선택자를 다시 적어도 늘지 않는다.
+  assert.deepEqual(hits(css(`.a,.b{${card}} .a{padding:var(--space-4)}`), 'N35').sort(), ['N35|.a', 'N35|.b']);
+  // fan-ui 는 카드를 소유하고, globals.css 는 대상이다.
+  assert.equal(hits(css(`.card{${card}}`, 'apps/web/components/fan-ui/fan-surface.module.css'), 'N35').length, 0);
+  assert.equal(hits(css(`.card{${card}}`, 'apps/web/app/globals.css'), 'N35').length, 1);
+});
+
+test('N35 and N36 also read inline styles, and only a comment with a reason turns them off', () => {
+  assert.equal(hits(ts('export const A = () => <li style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 16 }}/>;'), 'N35').length, 1);
+  assert.equal(hits(ts('export const A = () => <li style={{ border: "1px solid var(--line)", borderRadius: 999, padding: 4 }}/>;'), 'N35').length, 0);
+  assert.equal(hits(ts('export const A = () => <ul style={{ overflowX: "auto", scrollSnapType: "x mandatory" }}/>;'), 'N36').length, 1);
+  const card = 'border:1px solid var(--color-line);border-radius:var(--radius-media);padding:var(--space-3)';
+  assert.equal(hits(css(`.drop{/* design-lint-disable N35 -- 업로드 행 */${card}}`), 'N35').length, 0);
+  assert.equal(hits(css(`/* design-lint-disable N35 -- 업로드 행 */\n.drop{${card}}`), 'N35').length, 0);
+  assert.equal(hits(css(`.drop{/* design-lint-disable N35 */${card}}`), 'N35').length, 1, '이유 없는 주석은 끄지 못한다');
+  assert.equal(hits(css(`.drop{/* design-lint-disable N36 -- 다른 규칙 */${card}}`), 'N35').length, 1);
+  assert.equal(hits(css('.tabs{/* design-lint-disable N36 -- 탭 줄 */overflow-x:auto;scroll-snap-type:x proximity}'), 'N36').length, 0);
+});
+
+test('a new hand-made card or scroll row fails against the baseline while the recorded ones pass', () => {
+  const { dir, g } = repo();
+  try {
+    const file = 'apps/web/features/home/x.module.css';
+    const old = '.oldCard{border:1px solid var(--color-line);border-radius:var(--radius-card);background:var(--color-surface)}\n.oldRow{overflow-x:auto;scroll-snap-type:x proximity}\n';
+    writeFileSync(join(dir, file), old);
+    g('add', '-A'); g('commit', '-qm', 'base');
+    assert.equal(run(dir, ['--update-baseline']).status, 0);
+    const baseline = JSON.parse(readFileSync(join(dir, 'scripts/design-lint-baseline.json'), 'utf8'));
+    assert.deepEqual([baseline.rules.N35, baseline.rules.N36], [1, 1]);
+    assert.equal(run(dir).status, 0, run(dir).stderr);
+    for (const [id, added] of [
+      ['N35', '.promoBox{border:1px solid var(--color-line);border-radius:var(--radius-card);background:var(--color-surface)}'],
+      ['N36', '.photoLine{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}'],
+    ]) {
+      writeFileSync(join(dir, file), `${old}${added}\n`);
+      const r = run(dir);
+      assert.equal(r.status, 1, `${id}: ${r.stdout}${r.stderr}`);
+      assert.match(r.stderr, new RegExp(`new rule violation x1: ${id} `));
+    }
+    writeFileSync(join(dir, file), '.promoBox{padding:var(--space-4)}\n');
+    assert.equal(run(dir).status, 0);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
