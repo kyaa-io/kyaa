@@ -5,7 +5,7 @@
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 44px; padding: var(--space-3) var(--space-4) 0; }
 .head h2[data-fan-heading] { margin: 0; }
 .headLink { display: inline-flex; min-height: 44px; align-items: center; gap: var(--space-1); color: var(--color-muted); font-size: var(--fan-metadata-size); text-decoration: none; }
-.rows { margin: 0; padding: 0 var(--space-4); list-style: none; }
+.rows { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; }
 .row { border-bottom: 1px solid var(--color-line); }
 .row:last-child { border-bottom: 0; }
 /* 사진·영상이 없는 공지는 사진 열 없이 글자만 둔다. */
@@ -33,6 +33,6 @@
   .link:has(> [data-fan-post-thumb]) { grid-template-areas: "thumb title meta"; grid-template-columns: auto minmax(0, 1fr) auto; }
   .meta { gap: var(--space-3); }
   .category { width: calc(var(--space-16) + var(--space-8)); }
-  .date { min-width: calc(var(--space-16) * 3); }
+  .date { justify-content: flex-end; min-width: calc(var(--space-16) * 3); }
   .date::before { content: none; }
 }
