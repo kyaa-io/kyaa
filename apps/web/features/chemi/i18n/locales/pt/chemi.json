@@ -1,5 +1,5 @@
 {
-  "newyear": {"houses": "Casas por onde Júpiter passa", "title": "Sua sorte em 2027", "monthly": "Leituras mensais", "birth": "Inserir data de nascimento"},
+  "newyear": {"houses": "Casas por onde Júpiter passa", "title": "Sua sorte em 2027", "monthly": "Leituras mensais", "birth": "Inserir data de nascimento", "keywords": {"bigyeon": "Um ano para se firmar sozinho", "geopjae": "Um ano para cuidar do que é seu", "siksin": "Um ano para fazer o que você gosta", "sanggwan": "Um ano em que seu talento aparece", "pyeonjae": "Um ano de novas chances", "jeongjae": "Um ano para juntar dinheiro", "pyeongwan": "Um ano para vencer provas", "jeonggwan": "Um ano de reconhecimento", "pyeonin": "Um ano para aprender algo novo", "jeongin": "Um ano com apoio"}, "clash": "Grande mudança", "harmony": "Laços e parceria", "lineBan": "Em 2027 também vou estar ao seu lado.", "lineYo": "Em 2027 também estarei ao seu lado.", "house": "casa {n}"},
   "guide": {
     "intro": "No Chemi, veja sua sorte e jogue minijogos com seu ídolo para cuidar do seu mini.",
     "growth": "Cuide do seu mini",

@@ -47,7 +47,7 @@ export default async function ChemiPage({
             },
           ]}
         />
-        <ChemiHome seasonalTitle={newYearAvailable() ? newyear.title : undefined} christmas={christmasAvailable(preview)} matchAvailable={Boolean(getMatchPhotos())} preview={preview} weeklyRankings={chemiWeeklyRankingsEnabled()} copy={copy} locale={locale} growth={growth} />
+        <ChemiHome seasonalTitle={newYearAvailable(preview) ? newyear.title : undefined} christmas={christmasAvailable(preview)} matchAvailable={Boolean(getMatchPhotos())} preview={preview} weeklyRankings={chemiWeeklyRankingsEnabled()} copy={copy} locale={locale} growth={growth} />
       </FanContentContainer>
     </FanAppFrame>
   );

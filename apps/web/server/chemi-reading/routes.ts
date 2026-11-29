@@ -232,7 +232,7 @@ export async function rewardRoute(
   const closed = chemiClosedResponse();
   if (closed) return closed;
   if (op === "christmas" && !christmasAvailable(chemiPreview())) return new Response(null, { status: 404 });
-  if (op === "newyear" && !newYearAvailable()) return new Response(null, { status: 404 });
+  if (op === "newyear" && !newYearAvailable(chemiPreview())) return new Response(null, { status: 404 });
   const headers = { "cache-control": "private, no-store" };
   try {
     const auth = request.headers.get("authorization");

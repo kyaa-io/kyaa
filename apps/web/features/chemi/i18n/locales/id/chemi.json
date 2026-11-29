@@ -1,5 +1,5 @@
 {
-  "newyear": {"houses": "Rumah yang dilalui Jupiter", "title": "Ramalan Tahun Baru 2027", "monthly": "Ramalan bulanan", "birth": "Isi tanggal lahir"},
+  "newyear": {"houses": "Rumah yang dilalui Jupiter", "title": "Ramalan Tahun Baru 2027", "monthly": "Ramalan bulanan", "birth": "Isi tanggal lahir", "keywords": {"bigyeon": "Tahun berdiri dengan kekuatan sendiri", "geopjae": "Tahun menjaga bagianmu", "siksin": "Tahun melakukan yang kamu suka", "sanggwan": "Tahun bakatmu terlihat", "pyeonjae": "Tahun peluang baru bergerak", "jeongjae": "Tahun tabungan bertambah", "pyeongwan": "Tahun melewati ujian", "jeonggwan": "Tahun mendapat pengakuan", "pyeonin": "Tahun belajar hal baru", "jeongin": "Tahun penuh dukungan"}, "clash": "Perubahan besar", "harmony": "Relasi dan kerja sama", "lineBan": "Di 2027 pun aku tetap di sampingmu.", "lineYo": "Di 2027 pun saya tetap di samping Anda.", "house": "rumah {n}"},
   "guide": {
     "intro": "Di Chemi, kamu bisa melihat ramalan dan main mini game bersama idolamu untuk membesarkan minimu.",
     "growth": "Besarkan minimu",

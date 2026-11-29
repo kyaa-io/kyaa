@@ -1,12 +1,14 @@
 import { expect, it, vi } from "vitest";
 import { newYearReading } from "./index";
-import { seasonOpen } from "@/features/chemi/domain/newyear-season";
+import { newYearAvailable, seasonOpen } from "@/features/chemi/domain/newyear-season";
 import { calculateChart } from "../star/chart";
 vi.mock("server-only", () => ({}));
 
 it("opens and closes at Seoul midnight", () => {
   expect(["2026-12-25T14:59:59Z", "2026-12-25T15:00:00Z", "2027-02-07T14:59:59Z", "2027-02-07T15:00:00Z"]
     .map(t => seasonOpen(new Date(t)))).toEqual([false, true, true, false]);
+  expect(newYearAvailable(false, new Date("2026-11-30T00:00:00Z"))).toBe(false);
+  expect(newYearAvailable(true, new Date("2026-11-30T00:00:00Z"))).toBe(true);
 });
 
 it("separates monthly themes from the free summary for an unknown birth hour", () => {

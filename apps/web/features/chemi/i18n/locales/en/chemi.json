@@ -1,5 +1,5 @@
 {
-  "newyear": {"houses": "Jupiter’s houses", "title": "2027 New Year Fortune", "monthly": "Monthly readings", "birth": "Enter birthday"},
+  "newyear": {"houses": "Jupiter’s houses", "title": "2027 New Year Fortune", "monthly": "Monthly readings", "birth": "Enter birthday", "keywords": {"bigyeon": "A year to stand on your own", "geopjae": "A year to protect your share", "siksin": "A year to do what you love", "sanggwan": "A year your talent shows", "pyeonjae": "A year of moving chances", "jeongjae": "A year your savings grow", "pyeongwan": "A year to pass the test", "jeonggwan": "A year of recognition", "pyeonin": "A year of new learning", "jeongin": "A year of support"}, "clash": "Big change", "harmony": "Ties and teamwork", "lineBan": "I'll be right beside you in 2027 too.", "lineYo": "I'll be right beside you in 2027, too.", "house": "house {n}"},
   "guide": {
     "intro": "Read fortunes and play mini-games with your bias to raise your Mini Bias in Chemi.",
     "growth": "Raise your Mini Bias",

@@ -1,5 +1,5 @@
 {
-  "newyear": {"houses": "木星が巡るハウス", "title": "2027年の運勢", "monthly": "月別の運勢", "birth": "誕生日を入力"},
+  "newyear": {"houses": "木星が巡るハウス", "title": "2027年の運勢", "monthly": "月別の運勢", "birth": "誕生日を入力", "keywords": {"bigyeon": "自分の力で立つ年", "geopjae": "自分の取り分を守る年", "siksin": "やりたいことをする年", "sanggwan": "才能が表に出る年", "pyeonjae": "新しいチャンスが動く年", "jeongjae": "お金が積み上がる年", "pyeongwan": "試練を越える年", "jeonggwan": "認められる年", "pyeonin": "新しく学ぶ年", "jeongin": "助けに恵まれる年"}, "clash": "大きな変化", "harmony": "縁と協力", "lineBan": "2027年もそばで一緒に行くよ。", "lineYo": "2027年もそばで一緒に行きますね。", "house": "第{n}ハウス"},
   "guide": {
     "intro": "Chemiでは、推しと一緒に占いやミニゲームを楽しんで、ミニ推しを育てられるよ。",
     "growth": "ミニ推しを育てる",

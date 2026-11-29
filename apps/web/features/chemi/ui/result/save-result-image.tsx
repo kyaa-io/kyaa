@@ -77,7 +77,7 @@ export async function renderResultImage(title: string, detail: string, art?: str
   else top += 24;
   if (frame) {
     const paragraphs = detail.split("\n");
-    const dates = paragraphs.length > 1 && paragraphs.at(-1)?.includes(" · ") ? paragraphs.pop() : undefined;
+    const dates = frame === true && paragraphs.length > 1 && paragraphs.at(-1)?.includes(" · ") ? paragraphs.pop() : undefined;
     write(paragraphs.join("\n"), "38px system-ui", 48, 3);
     if (dates) {
       top = 1249;

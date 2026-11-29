@@ -1,5 +1,5 @@
 {
-  "newyear": {"houses": "Maisons traversées par Jupiter", "title": "Votre année 2027", "monthly": "Lectures mensuelles", "birth": "Saisir ma date de naissance"},
+  "newyear": {"houses": "Maisons traversées par Jupiter", "title": "Votre année 2027", "monthly": "Lectures mensuelles", "birth": "Saisir ma date de naissance", "keywords": {"bigyeon": "Une année pour avancer par vous-même", "geopjae": "Une année pour garder votre part", "siksin": "Une année pour faire ce que vous aimez", "sanggwan": "Une année où votre talent se voit", "pyeonjae": "Une année d’occasions en mouvement", "jeongjae": "Une année où l’épargne grandit", "pyeongwan": "Une année pour réussir l’épreuve", "jeonggwan": "Une année de reconnaissance", "pyeonin": "Une année d’apprentissage", "jeongin": "Une année bien entourée"}, "clash": "Grand changement", "harmony": "Liens et entraide", "lineBan": "En 2027 aussi, je serai à tes côtés.", "lineYo": "En 2027 aussi, je serai à vos côtés.", "house": "maison {n}"},
   "guide": {
     "intro": "Dans Chemi, découvre ta fortune et joue à des mini-jeux avec ton idole pour faire grandir ton mini.",
     "growth": "Fais grandir ton mini",

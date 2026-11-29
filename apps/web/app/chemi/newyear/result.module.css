@@ -1,0 +1,149 @@
+/* 새해 운세 결과. 390은 한 열(점수·키워드 → 최애 한마디 → 열두 달 → 분야 → 근거 → 저장),
+   1024+는 본문(점수·열두 달·근거) + 오른쪽 열(최애 한마디·분야·저장). */
+.result {
+  display: grid;
+  gap: var(--fan-section-gap);
+  padding-block: var(--fan-page-top) var(--space-8);
+}
+.main,
+.side {
+  display: contents;
+}
+.head,
+.months,
+.basis,
+.areas,
+.save {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.result :is(p, h1, h2, dl, dd),
+.months ol,
+.areas ul {
+  margin: 0;
+}
+.months ol,
+.areas ul {
+  padding: 0;
+  list-style: none;
+}
+.result :is(p, dd) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.head {
+  order: 1;
+  gap: var(--space-1);
+}
+.score {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.creator {
+  display: grid;
+  gap: var(--space-3);
+  order: 2;
+}
+.months {
+  order: 3;
+}
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+.good {
+  color: var(--color-accent-ink);
+}
+.gentle {
+  color: var(--color-warning);
+}
+.months ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.months li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  border: 1px solid var(--color-line-subtle);
+  border-radius: var(--radius-small);
+}
+.months li[data-best] {
+  border-color: var(--color-accent-line);
+  background: var(--color-accent-soft);
+}
+.months li[data-gentle] {
+  border-color: var(--color-warning);
+}
+.areas {
+  order: 4;
+}
+.areas li {
+  display: grid;
+  grid-template-columns: minmax(0, 7rem) 2.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--min-target);
+  border-bottom: 1px solid var(--color-line);
+}
+.bar {
+  display: block;
+  height: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-ink) 70%, transparent);
+}
+.bar[data-top] i {
+  background: var(--color-accent);
+}
+.basis {
+  order: 5;
+}
+.basis dl {
+  display: grid;
+  gap: var(--space-3);
+}
+.basis dl > div {
+  display: grid;
+  gap: var(--space-1);
+}
+.save {
+  order: 6;
+  justify-items: center;
+}
+.save > button {
+  width: 100%;
+}
+@media (width >= 64rem) {
+  .result {
+    grid-template-columns: minmax(0, 1fr) 22.5rem;
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+  .main,
+  .side {
+    display: grid;
+    align-content: start;
+    gap: var(--fan-section-gap);
+  }
+  .side {
+    gap: var(--space-6);
+  }
+  .months ol {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .basis dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
