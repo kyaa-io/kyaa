@@ -104,7 +104,8 @@ function RenderedNoticeBody({ document, locale, adminPreview = false, operatorCh
     extensions: readerExtensions,
     options: {
       nodeMapping: {
-        [LINK_CARD_NODE]: ({ node }) => <ArticleCard card={node.attrs as LinkCard} newWindowLabel={newWindowLabel} />,
+        // The shared catalog answers English for Mongolian; the card's spoken name is written for all 13 languages.
+        [LINK_CARD_NODE]: ({ node }) => <ArticleCard card={node.attrs as LinkCard} newWindowLabel={locale === "mn" ? "шинэ цонхонд нээгдэнэ" : newWindowLabel} />,
         noticeMedia: ({ node }) => {
           const media = noticeMedia(node.attrs.src);
           if (!media) return null;

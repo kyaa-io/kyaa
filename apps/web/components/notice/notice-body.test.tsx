@@ -21,6 +21,9 @@ describe("NoticeBody", () => {
     expect(link).toHaveTextContent("한국경제");
     expect(shown.container).not.toHaveTextContent(href);
     shown.unmount();
+    const mongolian = render(<NoticeBody locale="mn" document={{ type: "doc", content: [line({ linkCard: card })] }} />);
+    expect(screen.getByRole("link", { name: `${card.title}, 한국경제, шинэ цонхонд нээгдэнэ` })).toBeTruthy();
+    mongolian.unmount();
     render(<NoticeBody locale="ko" document={{ type: "doc", content: [line()] }} />);
     expect(screen.getByRole("link")).toHaveTextContent(href);
     expect(screen.getByRole("link").querySelector("img")).toBeNull();
