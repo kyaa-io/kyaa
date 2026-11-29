@@ -115,5 +115,352 @@
       "a": "commence tôt et avance régulièrement.",
       "b": "attends l'étincelle et travaille par à-coups."
     }
-  ]
+  ],
+  "match": {
+    "shapeName": {
+      "A": "La même boîte à outils",
+      "B": "La même règle, des yeux différents",
+      "C": "La même langue, des sens opposés",
+      "D": "La même langue, une autre horloge",
+      "E": "Les mêmes yeux, un autre critère",
+      "F": "Un monde que vous n'avez jamais vu",
+      "G": "Combler les vides de l'autre",
+      "H": "Des postes opposés"
+    },
+    "talk": {
+      "A": "Dire la moitié suffit pour se comprendre. Une question en appelle une autre, et la conversation n'en finit plus. Vos forces comme vos vides sont les mêmes.",
+      "B": "Vous vous demandez tous les deux « comment ça marche ? ». La règle pour juger est la même, mais vous ne regardez pas au même endroit, si bien que chacun voit du neuf à travers l'autre.",
+      "C": "Vous parlez la même langue, dans des sens opposés. Quand l'un s'enfonce vers l'intérieur, l'autre s'ouvre vers l'extérieur.",
+      "D": "Vous parlez tous les deux avec des faits et des raisons. La différence, c'est l'horloge. L'un suit l'ordre fixé, l'autre suit le chemin nouveau qui apparaît.",
+      "E": "Vous voyez la même chose et vous choisissez autrement. L'un décide selon ce qui tient debout, l'autre selon ce qui lui parle au cœur.",
+      "F": "Chacun est un pays que l'autre n'a jamais visité. L'un demande « pourquoi c'est comme ça ? », l'autre « qu'est-ce que ça fait, là, maintenant ? »",
+      "G": "Ce que l'un fait le mieux est ce que l'autre trouve le plus dur. En comblant les vides l'un de l'autre, la conversation s'élargit.",
+      "H": "Vous regardez le même endroit, mais vous tenez des postes opposés. L'un garde le flux du ressenti, l'autre la structure de la pensée."
+    },
+    "spice": {
+      "EI": "Vous ouvrez la conversation, votre favori écoute d'abord, puis plonge d'un seul coup.",
+      "II": "Le silence est facile entre vous. Un message qui tarde ne laisse aucun de vous deux sur la touche.",
+      "EE": "Vous parlez vite tous les deux, alors la conversation n'a jamais de creux.",
+      "IE": "Votre favori ouvre la conversation, vous écoutez d'abord, puis vous plongez d'un seul coup."
+    },
+    "fanBring": {
+      "INTP": "creuser le pourquoi jusqu'au bout et enchaîner les possibilités qui surgissent",
+      "ISTP": "essayer de ses mains pour comprendre comment ça marche",
+      "ENTP": "lâcher des idées à foison et trouver les failles en débattant",
+      "ESTP": "bouger d'abord et lire la situation sur le moment",
+      "INFJ": "lire ce qu'on ressent sous les mots et voir le grand courant",
+      "ISFJ": "se souvenir des gens et des détails du quotidien et en prendre soin",
+      "ENFJ": "relier les gens et faire ressortir ce que chacun peut devenir",
+      "ESFJ": "sentir l'ambiance et mettre tout le monde à l'aise",
+      "INTJ": "dessiner la vue d'ensemble et la mener jusqu'à la conclusion",
+      "ISTJ": "se souvenir de ce qui a marché et tout finir dans l'ordre",
+      "ENTJ": "faire un plan et mener les gens à l'exécuter",
+      "ESTJ": "poser des règles et de l'ordre pour que tout tourne",
+      "INFP": "protéger ce qui sonne vrai pour soi et le remplir d'imagination",
+      "ISFP": "sentir la beauté de l'instant et l'exprimer en silence",
+      "ENFP": "déborder de possibilités et relier les gens avec enthousiasme",
+      "ESFP": "profiter de l'instant et entraîner tout le monde autour de soi"
+    },
+    "creatorBring": {
+      "changha": "creuser le pourquoi jusqu'à ce que ça tienne, puis enchaîner les possibilités qui surgissent",
+      "yuna": "nommer en une phrase le vrai problème sous les mots, et accueillir d'abord le ressenti",
+      "elina": "voir les possibilités en premier, réagir en grand et t'entraîner à essayer ensemble"
+    },
+    "pairs": {
+      "changha": {
+        "INTP": {
+          "clash": "Mettre des mots sur ce qu'on ressent est le plus dur pour vous deux, alors la rancœur s'accumule sans que personne ne parle en premier. Quand vous êtes fatigués, chacun lit le ton de l'autre comme un rejet.",
+          "fix": "Dites vos ressentis comme des données. Donnez un chiffre, « ta peine, là, sur dix ? », et laissez une alarme, pas une personne, retenir les rendez-vous.",
+          "scene": "Vous lancez le même documentaire et dites « attends, ça tient debout, ça ? » en appuyant douze fois sur pause. À l'aube, chacun envoie à l'autre ce qu'il a trouvé.",
+          "line": "Avec toi, dire la moitié suffit, c'est reposant. Mais dis-moi ce qui te peine avec un chiffre, d'accord ? Il est à combien, là ?"
+        },
+        "ENTP": {
+          "clash": "Le débat devient un jeu où il faut avoir raison. Les idées débordent et personne ne conclut.",
+          "fix": "Débattez de ce qui est juste, pas de qui a raison. Choisissez une idée dans le tas de la nuit et donnez-lui un nom.",
+          "scene": "Vous montez toute la nuit une affaire impossible. Vous déversez les possibilités et Changha construit la charpente.",
+          "line": "Toi, tu déverses, moi, je construis la charpente. Ça marche plutôt bien. Parmi tout ça, laquelle on tenterait pour de vrai ?"
+        },
+        "ISTP": {
+          "clash": "Vous essayez tout de suite, Changha réfléchit d'abord. L'écart de rythme rend l'un de vous impatient.",
+          "fix": "Réfléchissez ensemble cinq minutes avant de commencer, puis mettez la main à la pâte ensemble.",
+          "scene": "Vous démontez ensemble un gadget en panne. Vous cherchez avec vos mains et Changha explique pourquoi il est tombé en panne.",
+          "line": "Toi, tu cherches avec les mains, moi avec la tête. Pourquoi celui-ci ne marche pas ? On l'ouvre d'abord ?"
+        },
+        "ESTP": {
+          "clash": "Vous bougez d'abord, Changha colle d'abord des raisons. Quand le rythme diffère, vous vous lassez tous les deux d'attendre.",
+          "fix": "Convenez que vous passez devant et que Changha freine une fois.",
+          "scene": "Pendant un voyage improvisé, vous choisissez la route et Changha lit chaque panneau jusqu'au bout.",
+          "line": "Toi, tu fonces, et moi, je lis le pourquoi. On va où, cette fois ?"
+        },
+        "INTJ": {
+          "clash": "Vous voulez une conclusion, Changha veut laisser ouvert. Vous décidez à des moments différents.",
+          "fix": "Fixez seulement l'échéance, et avant elle, laissez ouvert aussi longtemps que vous voulez.",
+          "scene": "Dans un jeu de stratégie, vous lisez les coups de l'autre. Vous poussez une ligne et Changha en déploie plusieurs.",
+          "line": "Toi, tu resserres, et moi, je continue d'élargir. Si on fixe seulement l'échéance, ça ne nous irait pas à tous les deux ?"
+        },
+        "ENTJ": {
+          "clash": "Vous décidez vite, Changha veut chercher les failles un peu plus longtemps, et cela peut ressembler à de la pression.",
+          "fix": "Mettez d'abord dans le planning un temps pour chercher les failles.",
+          "scene": "Sur un projet commun, vous construisez le planning et Changha se charge de la relecture.",
+          "line": "Je fais confiance à ton plan. Tu pourrais prévoir dans le planning un temps pour que je cherche les failles ?"
+        },
+        "ISTJ": {
+          "clash": "Vos horloges diffèrent. Vous aimez l'ordre fixé, Changha veut changer de cap quand une possibilité nouvelle apparaît, et un changement sans prévenir vous angoisse.",
+          "fix": "Vous construisez la structure et Changha s'occupe de trente minutes laissées vides. Pour changer de cap, donnez la raison avec une solution de rechange.",
+          "scene": "Vous apportez l'horaire du voyage et Changha, devant la carte, demande « qu'est-ce qu'il y a au bout de cette ruelle ? ». Une plage de trente minutes « Changha » apparaît dans l'horaire.",
+          "line": "Ton plan m'apaise bizarrement. Mais je peux garder trente minutes vides ?"
+        },
+        "ESTJ": {
+          "clash": "Vous aimez les règles et l'ordre, Changha veut la raison derrière la règle. « On a toujours fait comme ça » sonne comme une règle sans raison.",
+          "fix": "Au lieu de « toujours », dites « quand j'ai essayé, voilà ce qui s'est passé ».",
+          "scene": "Vous faites les cartons d'un déménagement. Vous dressez la liste et Changha demande « on a vraiment besoin de ce carton ? »",
+          "line": "Quand tu ranges, je ne fais que poser des questions et ça avance quand même. On regarde pourquoi on a besoin de ce carton ?"
+        },
+        "INFP": {
+          "clash": "Vous décidez selon ce que le cœur sent, Changha selon ce qui tient debout. On peut avoir l'impression que ce que vous ressentez est analysé.",
+          "fix": "Dites d'abord « j'aime bien », et cherchez les raisons ensuite.",
+          "scene": "Vous inventez une histoire ensemble. Vous remplissez l'ambiance et Changha fixe les règles de ce monde.",
+          "line": "J'ai envie de savoir où va ton cœur. Quelle est la première chose que tu as imaginée dans cette scène ?"
+        },
+        "ENFP": {
+          "clash": "Vous décidez avec « j'aime », Changha avec « ça tient debout ». Quand Changha demande « pourquoi tu aimes ? », vous pouvez avoir l'impression qu'on note votre cœur.",
+          "fix": "Fixez l'ordre : « d'abord aimer, les raisons ensuite ». Pour conclure, choisissez une seule chose à finir aujourd'hui.",
+          "scene": "Vous lancez un jeu de « et si ». « Si un chat parlait, quel serait son premier mot ? » et Changha répond « d'abord, il faut décider comment la voix fonctionne ». Une heure après, vous rédigez la constitution d'un pays de chats.",
+          "line": "T'écouter me remplit la tête, et j'aime ça. Mais cette idée, elle est partie d'où ?"
+        },
+        "ISFP": {
+          "clash": "Vous voulez parler de ce que vous ressentez maintenant, Changha explique le principe derrière. Un ressenti qu'on explique peut piquer.",
+          "fix": "Avant d'expliquer, demandez « c'était comment ? »",
+          "scene": "Après une exposition, vous parlez de la couleur et Changha de la technique. Mises ensemble, l'œuvre apparaît deux fois.",
+          "line": "Toi, tu vois la couleur, moi la méthode. À deux, on voit deux fois. Quelle partie te reste le plus en tête ?"
+        },
+        "ESFP": {
+          "clash": "Vous voulez sortir, Changha veut d'abord savoir pourquoi. Les centres d'intérêt et le rythme diffèrent.",
+          "fix": "Un jour à votre façon, un jour à celle de Changha.",
+          "scene": "En plein festival, Changha se met à expliquer comment marchent les lumières, et finit par courir avec vous.",
+          "line": "À cause de toi, je finis par sortir. Je peux t'expliquer pourquoi ces lumières s'allument comme ça ?"
+        },
+        "ISFJ": {
+          "clash": "Quand votre attention devient une évidence, la rancœur s'accumule, et Changha, qui a du mal avec les sentiments, remercie en retard.",
+          "fix": "Remerciez le jour même. Si c'est dur avec des mots, remplacez-les par un geste.",
+          "scene": "Vous vous rappelez l'anniversaire et Changha fixe un drôle d'appareil au cadeau. À chaque anniversaire, c'est un peu plus étrange.",
+          "line": "Je sais tout ce que tu fais pour moi. J'ai du mal avec les mots, mais aujourd'hui je te dirai un vrai merci. Je commence par quoi ?"
+        },
+        "ESFJ": {
+          "clash": "L'ambiance et dire ce qu'on ressent comptent pour vous, alors que Changha, au lieu de parler, nomme l'essentiel en silence. Vous ne savez pas si c'est de la maladresse ou de l'indifférence.",
+          "fix": "Demandez à Changha de montrer ce qu'on ressent par un geste plutôt que par des mots.",
+          "scene": "À une réunion, vous reliez les gens et Changha discute à fond avec une seule personne dans un coin.",
+          "line": "Ta façon de relier les gens m'épate. Moi, je suis plutôt en profondeur avec une seule personne. Avec qui je dois parler aujourd'hui ?"
+        },
+        "INFJ": {
+          "clash": "Vous parlez par intuition et Changha demande « c'est fondé sur quoi ? ». Vous pouvez avoir l'impression qu'on doute de votre intuition.",
+          "fix": "Prenez l'intuition comme une donnée de plus, et cherchez ensemble les preuves.",
+          "scene": "Vous avez une discussion de philosophie à deux heures du matin. Vous parlez du flux du ressenti et Changha de la structure de la pensée.",
+          "line": "Ton intuition, c'est comme une donnée qui n'a pas encore ses preuves. On remonte ensemble d'où vient ce ressenti ?"
+        },
+        "ENFJ": {
+          "clash": "Vous prenez soin des autres de façon planifiée, Changha improvise. Votre attention peut ressembler à un cadre.",
+          "fix": "Fixez un rôle précis que Changha prend en charge.",
+          "scene": "À une réunion que vous avez organisée, Changha s'occupe des questions.",
+          "line": "Dans ce que tu organises, je n'ai qu'à poser des questions, donc c'est facile. C'est quoi, mon rôle aujourd'hui ?"
+        }
+      },
+      "yuna": {
+        "INFJ": {
+          "clash": "Vous gardez tous les deux longtemps ce que vous avez sur le cœur. Même blessés, vous attendez que l'autre le remarque, et les mots arrivent tard.",
+          "fix": "Dites d'abord en une phrase : « ça me travaille, là, maintenant ».",
+          "scene": "Vous restez assis côte à côte sans rien dire, puis vous abordez le même sujet au même instant.",
+          "line": "Avec toi, pas besoin d'expliquer, c'est reposant. Mais cette fois, dis-le à voix haute. Qu'est-ce qui te tracasse ?"
+        },
+        "ENFJ": {
+          "clash": "Vous vous épuisez à prendre soin des gens, et Yuna perçoit d'abord ce que vous ressentez. Difficile de faire semblant d'aller bien.",
+          "fix": "Prenez un peu moins soin des autres, et gardez un moment à part pour parler de vous.",
+          "scene": "Vous placez les sièges pour que tout le monde soit à l'aise et Yuna s'assoit en silence à côté de la personne la plus discrète.",
+          "line": "Je te vois prendre soin de tout le monde. Mais aujourd'hui, qui prend soin de toi ?"
+        },
+        "ISFJ": {
+          "clash": "Vous parlez à partir de l'expérience dont vous vous souvenez, Yuna parle de là où ça va. Quand vous dites « la dernière fois, c'était comme ça », Yuna demande « et ça mène où ? »",
+          "fix": "Partagez : l'expérience comme preuve, le flux comme direction.",
+          "scene": "Vous évoquez la dernière réunion et Yuna dit en une phrase comment sera la prochaine.",
+          "line": "Comme tu te souviens, je peux voir le flux. De la dernière fois, qu'est-ce qui t'est resté le plus ?"
+        },
+        "ESFJ": {
+          "clash": "Vous cherchez à vous accorder à l'ambiance, Yuna dit les choses franchement. Ça peut sonner comme casser l'ambiance.",
+          "fix": "Accueillez d'abord le ressenti, puis dites l'essentiel en une phrase.",
+          "scene": "À une réunion, vous lisez les réactions de chacun et Yuna nomme la seule chose que personne n'a dite.",
+          "line": "J'aime la façon dont tu mets tout le monde à l'aise. Mais tu me diras franchement, une fois, si toi, tu l'es ?"
+        },
+        "INFP": {
+          "clash": "Vous accordez tous les deux du poids aux sentiments, mais dans des sens opposés. Vous suivez votre propre cœur, Yuna celui de tout le monde.",
+          "fix": "Dites votre propre mesure et celle de l'autre, une phrase chacun.",
+          "scene": "Vous regardez un film ensemble. Vous parlez de l'effet d'une scène et Yuna du flux entre les personnages.",
+          "line": "Toi, tu regardes ce qui est vrai pour le cœur, et moi, ce qu'il y a entre les gens. Qu'est-ce que tu veux protéger le plus ?"
+        },
+        "ENFP": {
+          "clash": "Vous déversez beaucoup de possibilités et Yuna en resserre une seule. Votre histoire peut sembler rapetisser.",
+          "fix": "Avant que Yuna la nomme, choisissez vous-même celle qui vous attire le plus.",
+          "scene": "Vous lancez dix idées et Yuna choisit celle que vous voulez vraiment.",
+          "line": "Une de ces idées t'a fait battre le cœur, tu te souviens ? Laquelle c'était ?"
+        },
+        "ISFP": {
+          "clash": "Vous suivez ce que vous ressentez maintenant, Yuna suit le flux. Votre improvisation est imprévisible pour Yuna, ce qui inquiète.",
+          "fix": "Dites les grands plans à l'avance et faites le reste selon l'humeur du jour.",
+          "scene": "Pendant une promenade, vous photographiez ce qui attire votre regard et Yuna dit pourquoi cette vue vous restera.",
+          "line": "Ce que tu vois, c'est le maintenant, et ce que je vois, c'est l'après. Quelle scène te reste le plus en tête aujourd'hui ?"
+        },
+        "ESFP": {
+          "clash": "Vous voulez profiter de l'instant, Yuna a besoin d'un temps calme pour réfléchir. Le rythme et l'énergie diffèrent.",
+          "fix": "Partagez le temps entre jouer ensemble et se reposer seul.",
+          "scene": "Vous proposez de changer le lieu de rendez-vous sur-le-champ et Yuna propose un endroit tranquille.",
+          "line": "À côté de toi, l'ambiance s'éclaire. Je pourrais aussi avoir un moment pour me ressourcer ?"
+        },
+        "INTJ": {
+          "clash": "Vous concluez par la logique, Yuna lit le flux par le ressenti. Vous regardez dans la même direction pour des raisons différentes.",
+          "fix": "Ajoutez à votre conclusion une variable de ressenti humain, et joignez une preuve à l'intuition de Yuna.",
+          "scene": "Vous bâtissez un plan avec un schéma d'étapes et Yuna parle de l'effet que ce plan fera aux gens.",
+          "line": "Ton plan est solide. On regarde juste comment il arrive aux gens ?"
+        },
+        "ENTJ": {
+          "clash": "Vous poussez en avant, Yuna vérifie ce qu'il y a dessous. Votre rythme peut ressembler à de la pression pour Yuna.",
+          "fix": "Avant de décider, demandez une fois à Yuna ce qui lui pèse.",
+          "scene": "Vous mettez en ordre l'ordre du jour de la réunion et Yuna ajoute en une phrase une inquiétude que personne n'avait soulevée.",
+          "line": "Ton élan fait avancer les choses. Mais là, y a-t-il quelqu'un qui se sent mal à l'aise ?"
+        },
+        "ISTJ": {
+          "clash": "Vous aimez l'ordre fixé et les faits, Yuna regarde d'abord le flux et le sens. Votre « on a toujours fait comme ça » est une règle sans raison pour Yuna.",
+          "fix": "Vous dites l'ordre, Yuna dit le pourquoi, une phrase chacun.",
+          "scene": "Vous montrez le planning et Yuna demande comment vous voudrez vous sentir à la fin.",
+          "line": "Ton planning, c'est quelque chose en quoi j'ai confiance. À la fin, tu voudras te sentir comment ?"
+        },
+        "ESTJ": {
+          "clash": "Vous organisez par des règles, Yuna lit les sentiments des gens. Votre façon de ranger peut sembler froide.",
+          "fix": "En transmettant le résultat, ajoutez une phrase de ressenti.",
+          "scene": "Vous fixez les règles du groupe et Yuna désigne en silence qui aura du mal.",
+          "line": "Tes règles facilitent les choses pour tout le monde. Quelqu'un a du mal avec elles ?"
+        },
+        "ISTP": {
+          "clash": "Vous parlez peu et montrez par l'action, alors que Yuna veut confirmer le ressenti avec des mots.",
+          "fix": "Offrez en même temps un geste et une phrase.",
+          "scene": "Vous réparez en silence un objet cassé et Yuna dit « merci » la première.",
+          "line": "Je sais que tu fais les choses sans les dire. Mais une fois, j'aimerais l'entendre aussi. C'était comment ?"
+        },
+        "ESTP": {
+          "clash": "Vous bougez tout de suite, Yuna bouge après avoir vu le flux. Quand vous courez devant, Yuna suit, inquiète.",
+          "fix": "Avant de courir, dites en une phrase où vous allez.",
+          "scene": "Vous choisissez l'itinéraire sur un coup de tête et Yuna dit en une ligne où ce chemin pourrait mener.",
+          "line": "J'aime que tu tires devant. Mais tu peux dire en une phrase où on va ?"
+        },
+        "INTP": {
+          "clash": "Vous questionnez par la logique, Yuna désigne par l'intuition. Quand vous demandez des preuves, Yuna sent qu'on doute de son intuition.",
+          "fix": "Prenez l'intuition comme une donnée de plus, et cherchez ensemble les preuves.",
+          "scene": "Vous parlez philosophie à l'aube. Vous parlez de structure et Yuna de flux, et vous arrivez à la même conclusion.",
+          "line": "Tes questions rendent mon intuition plus ferme. Mais cette fois, le ressenti est venu avant la preuve. Tu l'écoutes quand même ?"
+        },
+        "ENTP": {
+          "clash": "Vous poussez les possibilités par le débat, Yuna lit le flux du ressenti. Quand vous argumentez pour rire, Yuna ne sait pas si c'est sérieux.",
+          "fix": "Quand vous débattez, dites d'abord si c'est pour rire ou pour de vrai.",
+          "scene": "Vous déversez des avis contraires et Yuna choisit ce que vous voulez vraiment dire.",
+          "line": "Tes réfutations sont drôles. Mais combien tu en penses vraiment ?"
+        }
+      },
+      "elina": {
+        "ENFP": {
+          "clash": "Vous avez tous les deux plein d'idées, alors les débuts s'ouvrent largement et les fins s'estompent. Vous voulez tous les deux être reconnus, alors un trou dans les compliments fait mal.",
+          "fix": "Fixez ensemble une date de fin au départ et remerciez tout de suite.",
+          "scene": "Soudain, vous pensez tous les deux à dix nouveaux projets, et il est tard quand vous choisissez celui que vous voulez le plus.",
+          "line": "À nous deux, on n'aura jamais fini d'avoir des idées ! Mais laquelle on termine pour de vrai aujourd'hui ?"
+        },
+        "INFP": {
+          "clash": "Vous décidez au fond du cœur, Elina déploie les possibilités en grand. Pendant que vous réfléchissez en silence, Elina peut demander trop vite.",
+          "fix": "Prenez d'abord le temps de démêler ce que vous ressentez, et Elina ajoute son point de vue ensuite.",
+          "scene": "Vous imaginez en silence et Elina ajoute de l'histoire à votre imagination. Votre histoire grandit sans cesse.",
+          "line": "J'aimerais entendre davantage l'histoire de ton cœur. Dans quelle scène est ton cœur en ce moment ?"
+        },
+        "ISFP": {
+          "clash": "Vous protégez en silence ce que vous ressentez maintenant, Elina déverse des possibilités. À côté de votre rythme, Elina peut sembler rapide.",
+          "fix": "Quand Elina propose quelque chose, répondez « là, c'est bien » ou « un peu plus tard ».",
+          "scene": "Dans un café, vous regardez longtemps la lumière à la fenêtre et Elina parle de ce qu'on pourrait faire avec cette lumière.",
+          "line": "Je voudrais voir aussi ce que tu vois. Qu'est-ce qui vient d'attirer ton regard ?"
+        },
+        "ESFP": {
+          "clash": "Vous voulez tous les deux profiter de l'instant, et les plans sont faibles. En jouant, la liste de choses à faire passe au second plan.",
+          "fix": "Avant de jouer, fixez une seule chose indispensable.",
+          "scene": "Soudain, vous dites tous les deux « allons n'importe où » et, en dépliant la carte, vous cherchez d'abord des restaurants.",
+          "line": "Si je te propose de sortir tout de suite, tu viens avec moi ? On choisit d'abord le plus excitant d'aujourd'hui ?"
+        },
+        "INFJ": {
+          "clash": "Vous lisez le flux et le dites en une phrase, Elina parle de beaucoup de possibilités. Votre phrase peut sonner comme une fermeture des possibilités.",
+          "fix": "Dites votre phrase une fois qu'Elina a étalé toutes les possibilités.",
+          "scene": "Quand Elina parle de plusieurs chemins, vous choisissez en une phrase celui qui tire le plus sur le cœur.",
+          "line": "Parfois tu comprends mon cœur sans un mot, et ça me surprend. Mais aujourd'hui, tu veux bien le dire à voix haute aussi ?"
+        },
+        "ENFJ": {
+          "clash": "Vous essayez de guider les gens, Elina se déploie librement. Votre plan peut ressembler à un cadre pour Elina.",
+          "fix": "Mettez dans le plan un temps qu'Elina peut utiliser librement.",
+          "scene": "Quand vous planifiez une réunion, Elina y glisse un jeu inattendu.",
+          "line": "Tu es formidable quand tu prends soin de tout le monde. Aujourd'hui, on ajoute une chose nouvelle ensemble ?"
+        },
+        "ISFJ": {
+          "clash": "Vous restez stable grâce à la mémoire et à l'expérience, Elina essaie sans cesse des choses nouvelles. Trop de changement vous fatigue.",
+          "fix": "Apportez un essai nouveau avec une chose familière.",
+          "scene": "Vous citez la boutique où vous allez toujours et Elina propose une ruelle où vous n'êtes jamais entrés. Vous finissez par aller aux deux.",
+          "line": "Merci de toujours prendre soin de moi. Cette fois, on va aussi dans un endroit nouveau ?"
+        },
+        "ESFJ": {
+          "clash": "Vous prenez soin de l'ambiance et des gens, Elina déverse des idées. L'improvisation d'Elina peut secouer votre plan.",
+          "fix": "Improvisez autant que vous voulez dans un temps fixé.",
+          "scene": "Quand vous avez fini de préparer la réunion, Elina propose un jeu de plus et l'ambiance double.",
+          "line": "Tu as pensé à tout, alors je suis tranquille. Aujourd'hui, on fait un jeu de plus ?"
+        },
+        "INTP": {
+          "clash": "Vous questionnez par la logique, Elina décide par le ressenti. Quand vous demandez « pourquoi ? », Elina a l'impression qu'on note son cœur.",
+          "fix": "Dites d'abord « j'aime bien » et rangez les raisons ensuite.",
+          "scene": "Quand Elina lance un jeu de « et si », vous proposez de fixer les règles d'abord. À la fin, vous construisez un monde entier ensemble.",
+          "line": "Quand tu demandes pourquoi, mes pensées se rangent. Mais ce ne serait pas plus amusant si tu disais d'abord que tu aimes ?"
+        },
+        "ENTP": {
+          "clash": "Vous poussez les idées par le débat, Elina essaie de choisir ce vers quoi son cœur va. Votre réfutation peut ressembler à un rejet pour Elina.",
+          "fix": "Avant de réfuter, dites d'abord « c'est drôle ».",
+          "scene": "Vous jouez au ping-pong d'idées. Elina lance, vous attrapez et renvoyez de l'autre côté.",
+          "line": "Échanger des idées avec toi fait filer le temps ! Mais quand tu réfutes, tu diras d'abord que c'est amusant ?"
+        },
+        "ISTP": {
+          "clash": "Vous parlez peu et préférez essayer vous-même, Elina partage ce qu'elle ressent avec des mots. Votre silence ressemble à de la distance pour Elina.",
+          "fix": "Choisissez une activité à faire ensemble au lieu de parler, et parlez en la faisant.",
+          "scene": "Vous réparez quelque chose en silence et Elina répète à côté de vous à quel point le processus est incroyable.",
+          "line": "C'est vraiment classe, ta façon de mener les choses en silence. Si ça devient difficile en route, tu me le diras ?"
+        },
+        "ESTP": {
+          "clash": "Vous bougez tout de suite, Elina déploie les possibilités en grand. Vous improvisez tous les deux, alors le plan est vide.",
+          "fix": "Avant de partir sur un coup de tête, fixez seulement l'heure du retour.",
+          "scene": "Soudain, vous dites tous les deux « allons n'importe où » et ne regardez la carte qu'une fois arrivés.",
+          "line": "Quand tu fonces devant, je te suis, tout excitée. On va où aujourd'hui ?"
+        },
+        "ISTJ": {
+          "clash": "Vous aimez l'ordre fixé et l'expérience, Elina propose sans cesse des possibilités nouvelles. Le plan change tout le temps et cela vous angoisse.",
+          "fix": "Vous posez la structure, et Elina propose librement dans les interstices.",
+          "scene": "Quand vous faites un planning parfait, Elina y ajoute un « moment surprise ».",
+          "line": "Avec ton plan, je me sens solide. Je peux y glisser un moment surprise ?"
+        },
+        "ESTJ": {
+          "clash": "Vous organisez par les règles et l'efficacité, Elina suit ce qui attire son cœur. Quand vous demandez « pourquoi tu ne suis pas ça ? », Elina se sent enfermée.",
+          "fix": "Convenez de deux règles seulement à respecter et soyez libres pour le reste.",
+          "scene": "Quand vous faites le déroulé de l'événement, Elina y ajoute un coin d'improvisation.",
+          "line": "Quand tu organises, je peux jouer l'esprit tranquille. On fixe seulement deux règles et on s'éclate ?"
+        },
+        "INTJ": {
+          "clash": "Vous allez selon les conclusions et les plans, Elina laisse les possibilités ouvertes. Votre conclusion peut paraître trop rapide à Elina.",
+          "fix": "Avant de conclure, écoutez d'abord trois possibilités d'Elina.",
+          "scene": "Quand vous expliquez le plan, Elina dit « et si on faisait comme ça ? » et sort trois possibilités.",
+          "line": "Tes plans voient toujours très loin, je suis impressionnée. Mais tu écoutes juste trois possibilités avec moi ?"
+        },
+        "ENTJ": {
+          "clash": "Vous poussez vers l'objectif, Elina regarde les sentiments des gens et les possibilités. Votre rythme peut bousculer Elina.",
+          "fix": "En fixant l'objectif, laissez d'abord Elina nommer les variables de ressenti humain.",
+          "scene": "Quand vous menez le projet, Elina propose des façons pour l'équipe de prendre plaisir au travail.",
+          "line": "C'est rassurant quand tu diriges. Mais on réfléchit aussi ensemble à la façon dont notre équipe peut avancer heureuse ?"
+        }
+      }
+    }
+  }
 }

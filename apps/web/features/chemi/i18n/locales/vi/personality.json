@@ -115,5 +115,352 @@
       "a": "bắt đầu sớm và làm đều đặn.",
       "b": "đợi hứng đến rồi làm dồn một lượt."
     }
-  ]
+  ],
+  "match": {
+    "shapeName": {
+      "A": "Cùng một hộp đồ nghề",
+      "B": "Cùng một cây thước, mắt nhìn khác nhau",
+      "C": "Cùng một ngôn ngữ, hướng ngược nhau",
+      "D": "Cùng một ngôn ngữ, đồng hồ khác nhau",
+      "E": "Cùng một đôi mắt, tiêu chuẩn khác nhau",
+      "F": "Một thế giới chưa từng thấy",
+      "G": "Lấp chỗ trống cho nhau",
+      "H": "Hai vị trí đối lập"
+    },
+    "talk": {
+      "A": "Nói nửa câu là hiểu. Một câu hỏi kéo theo câu hỏi khác, nên cuộc trò chuyện cứ nối đuôi nhau mãi. Điểm mạnh lẫn chỗ trống của hai bạn đều giống nhau.",
+      "B": "Cả hai đều tò mò \"cái này vận hành thế nào nhỉ\". Thước đo để phán đoán thì giống nhau nhưng nhìn ở chỗ khác nhau, nên qua người kia, mỗi bên đều thấy điều mới.",
+      "C": "Hai bạn nói cùng một ngôn ngữ nhưng theo hướng ngược nhau. Khi một người đi sâu vào bên trong, người kia mở rộng ra bên ngoài.",
+      "D": "Cả hai đều nói bằng sự thật và lý lẽ. Điểm khác là đồng hồ. Một người đi theo thứ tự đã định, người kia theo con đường mới hiện ra.",
+      "E": "Hai bạn nhìn cùng một thứ nhưng chọn khác nhau. Một người quyết định theo việc nó có hợp lý không, người kia theo việc nó có hợp lòng không.",
+      "F": "Mỗi người là một đất nước mà người kia chưa từng đến. Một người hỏi \"sao lại thế nhỉ?\", người kia hỏi \"bây giờ cảm giác thế nào?\"",
+      "G": "Việc một người giỏi nhất lại là việc người kia vụng nhất. Khi lấp chỗ trống cho nhau, cuộc trò chuyện sẽ rộng ra.",
+      "H": "Hai bạn nhìn cùng một chỗ nhưng giữ hai vị trí đối lập. Một người giữ dòng chảy của cảm xúc, người kia giữ cấu trúc của suy nghĩ."
+    },
+    "spice": {
+      "EI": "Bạn mở lời, người bạn yêu thích sẽ lắng nghe rồi đi sâu vào một lần.",
+      "II": "Im lặng cũng thoải mái. Tin nhắn thưa đi cũng không ai thấy tủi thân.",
+      "EE": "Cả hai đều nói nhanh, nên cuộc trò chuyện không có chỗ hở để ngắt quãng.",
+      "IE": "Người bạn yêu thích mở lời, bạn lắng nghe rồi đi sâu vào một lần."
+    },
+    "fanBring": {
+      "INTP": "truy đến cùng lý do trong đầu, rồi nối các khả năng nảy ra thành một chuỗi",
+      "ISTP": "tự tay thử để tìm hiểu mọi thứ vận hành thế nào",
+      "ENTP": "tuôn ra hàng loạt ý tưởng và tìm kẽ hở qua tranh luận",
+      "ESTP": "hành động trước và đọc tình huống ngay tại chỗ",
+      "INFJ": "đọc cảm xúc nằm dưới lời nói và nhìn ra dòng chảy lớn",
+      "ISFJ": "nhớ từng người và từng chi tiết đời thường để chăm sóc họ",
+      "ENFJ": "kết nối mọi người và khơi ra điều mỗi người có thể trở thành",
+      "ESFJ": "đọc không khí và làm cho ai cũng thấy dễ chịu",
+      "INTJ": "vẽ ra bức tranh lớn và đẩy nó đến kết luận",
+      "ISTJ": "nhớ điều gì từng hiệu quả và hoàn thành mọi việc theo thứ tự",
+      "ENTJ": "lập kế hoạch và dẫn mọi người thực hiện",
+      "ESTJ": "đặt ra quy tắc và trật tự để mọi việc vận hành",
+      "INFP": "giữ gìn điều cảm thấy là thật với mình và lấp đầy nó bằng trí tưởng tượng",
+      "ISFP": "cảm nhận vẻ đẹp của khoảnh khắc này và thể hiện nó thật lặng lẽ",
+      "ENFP": "tuôn ra thật nhiều khả năng và kết nối mọi người bằng nhiệt huyết",
+      "ESFP": "tận hưởng hiện tại và làm cả những người xung quanh vui lên"
+    },
+    "creatorBring": {
+      "changha": "truy đến cùng cho đến khi thấy hợp lý, rồi nối các khả năng nảy ra thành một chuỗi",
+      "yuna": "chỉ ra vấn đề thật sự dưới lời nói chỉ trong một câu, và đón nhận cảm xúc trước",
+      "elina": "nhìn thấy khả năng trước, phản ứng thật lớn, và kéo bạn cùng thử"
+    },
+    "pairs": {
+      "changha": {
+        "INTP": {
+          "clash": "Cả hai đều vụng nhất khoản nói ra cảm xúc, nên nỗi tủi thân cứ chất lên mà không ai nói trước. Khi mệt, mỗi người dễ coi giọng điệu của người kia là sự từ chối.",
+          "fix": "Hãy nói cảm xúc như nói về dữ liệu. Nói bằng con số, kiểu \"giờ tủi thân mấy điểm trên mười?\", và để chuông báo thức, chứ không phải con người, nhớ các cuộc hẹn.",
+          "scene": "Hai bạn mở cùng một bộ phim tài liệu rồi cứ \"khoan, chỗ này có hợp lý không?\" và bấm tạm dừng cả chục lần. Đến rạng sáng, mỗi người gửi cho nhau những gì mình tìm được.",
+          "line": "Với cậu, tớ nói nửa câu là hiểu, thoải mái ghê. Nhưng chuyện tủi thân thì nói bằng con số nhé, giờ là mấy điểm?"
+        },
+        "ENTP": {
+          "clash": "Tranh luận biến thành trò xem ai đúng. Ý tưởng tràn ra mà không ai chốt lại.",
+          "fix": "Hãy tranh luận về điều gì đúng, chứ không phải ai đúng. Chọn một ý tưởng trong đống ý tưởng thâu đêm rồi đặt tên cho nó.",
+          "scene": "Hai bạn thức cả đêm vạch ra một việc làm ăn bất khả thi. Bạn tuôn ra các khả năng còn Changha dựng khung.",
+          "line": "Cậu tuôn ra, tớ dựng khung. Hợp phết đấy. Trong đống này, tụi mình sẽ thật sự thử cái nào?"
+        },
+        "ISTP": {
+          "clash": "Bạn thử ngay, còn Changha nghĩ trước. Tốc độ lệch nhau khiến một trong hai thấy sốt ruột.",
+          "fix": "Trước khi bắt đầu, cùng nghĩ năm phút rồi cùng bắt tay vào làm.",
+          "scene": "Hai bạn cùng tháo một món đồ hỏng. Bạn mày mò bằng tay, còn Changha giải thích vì sao nó hỏng.",
+          "line": "Cậu làm bằng tay, còn tớ làm bằng đầu. Sao cái này không chạy nhỉ? Mở ra xem trước nhé?"
+        },
+        "ESTP": {
+          "clash": "Bạn hành động trước, Changha gắn lý do trước. Khi tốc độ khác nhau, cả hai đều mệt vì phải chờ.",
+          "fix": "Thống nhất rằng bạn đi trước và Changha đạp phanh một lần.",
+          "scene": "Trong một chuyến đi bất chợt, bạn chọn đường còn Changha đọc hết từng biển báo đến cuối.",
+          "line": "Cậu cứ đi thẳng, còn tớ đọc xem vì sao. Lần này mình đi đâu đây?"
+        },
+        "INTJ": {
+          "clash": "Bạn muốn có kết luận, Changha muốn để ngỏ. Hai bạn quyết định vào những thời điểm khác nhau.",
+          "fix": "Chỉ đặt hạn chót, và trước đó muốn để ngỏ bao lâu cũng được.",
+          "scene": "Trong một trò chơi chiến lược, hai bạn đọc được nước đi của nhau. Bạn đẩy một đường, còn Changha mở ra nhiều đường.",
+          "line": "Cậu thu hẹp lại, tớ cứ mở rộng ra. Nếu chỉ chốt hạn chót thì hợp với cả hai đứa mình, đúng không?"
+        },
+        "ENTJ": {
+          "clash": "Bạn quyết nhanh, Changha muốn tìm kẽ hở thêm một lúc nữa, và điều đó có thể gây cảm giác bị thúc ép.",
+          "fix": "Xếp sẵn thời gian tìm kẽ hở vào lịch trước.",
+          "scene": "Trong một dự án chung, bạn lập lịch còn Changha phụ trách rà soát.",
+          "line": "Tớ tin kế hoạch của cậu. Cậu xếp cho tớ một khoảng thời gian để tìm kẽ hở trong lịch được không?"
+        },
+        "ISTJ": {
+          "clash": "Đồng hồ của hai bạn khác nhau. Bạn thích thứ tự đã định, còn Changha muốn đổi hướng khi thấy khả năng mới, và việc đổi mà không báo trước khiến bạn lo.",
+          "fix": "Bạn dựng khung, còn Changha giữ ba mươi phút để trống. Khi đổi hướng, hãy nói lý do kèm một phương án thay thế.",
+          "scene": "Bạn mang theo lịch trình du lịch, còn Changha nhìn bản đồ và hỏi \"cuối con hẻm này có gì nhỉ?\". Trong lịch trình xuất hiện một \"khung giờ của Changha\" dài ba mươi phút.",
+          "line": "Có kế hoạch của cậu, tớ thấy yên tâm lạ. Nhưng tớ giữ ba mươi phút để trống được không?"
+        },
+        "ESTJ": {
+          "clash": "Bạn thích quy tắc và trật tự, Changha muốn biết lý do đằng sau quy tắc. Câu \"xưa nay vẫn thế\" nghe như một quy tắc không có lý do.",
+          "fix": "Thay vì \"xưa nay\", hãy nói \"khi tớ thử thì thấy thế này\".",
+          "scene": "Hai bạn đóng gói đồ chuyển nhà. Bạn lập danh sách còn Changha hỏi \"thùng này có thật sự cần không?\"",
+          "line": "Lúc cậu sắp xếp, tớ chỉ hỏi mà việc vẫn trôi. Mình thử xem vì sao cần cái thùng này nhé?"
+        },
+        "INFP": {
+          "clash": "Bạn quyết định theo cảm giác, Changha theo lẽ phải. Bạn có thể thấy cảm xúc của mình đang bị đem ra phân tích.",
+          "fix": "Hãy nói \"tớ thích\" trước, lý do tính sau.",
+          "scene": "Hai bạn cùng bịa một câu chuyện. Bạn lấp đầy không khí, còn Changha đặt ra quy tắc của thế giới đó.",
+          "line": "Tớ tò mò lòng cậu nghiêng về hướng nào. Điều đầu tiên cậu hình dung trong cảnh đó là gì?"
+        },
+        "ENFP": {
+          "clash": "Bạn quyết định bằng \"tớ thích\", Changha bằng \"như vậy mới hợp lý\". Khi Changha hỏi \"sao cậu thích?\", bạn có thể thấy lòng mình bị chấm điểm.",
+          "fix": "Đặt thứ tự: \"thích trước, lý do sau\". Khi chốt, chỉ chọn một việc để xong ngay hôm nay.",
+          "scene": "Hai bạn bắt đầu trò \"nếu như\". \"Nếu mèo biết nói, câu đầu tiên của nó là gì?\", còn Changha trả lời \"trước hết phải quyết định giọng nói hoạt động thế nào\". Một tiếng sau, hai bạn đang viết hiến pháp cho vương quốc mèo.",
+          "line": "Nghe cậu nói, đầu tớ cứ bận rộn, mà tớ thích thế. Nhưng ý tưởng đó bắt đầu từ đâu nhỉ?"
+        },
+        "ISFP": {
+          "clash": "Bạn muốn nói về cảm giác lúc này, còn Changha giải thích nguyên lý đằng sau. Cảm xúc bị đem ra giải thích có thể hơi nhói.",
+          "fix": "Trước khi giải thích, hãy hỏi \"cảm giác thế nào?\"",
+          "scene": "Sau buổi triển lãm, bạn nói về màu sắc còn Changha nói về kỹ thuật. Ghép lại thì tác phẩm hiện ra hai lần.",
+          "line": "Cậu thấy màu, tớ thấy cách làm. Hai đứa cùng thấy được hai lần. Phần nào còn đọng lại trong cậu nhất?"
+        },
+        "ESFP": {
+          "clash": "Bạn muốn ra ngoài, Changha muốn biết lý do trước. Mối quan tâm và tốc độ đều khác nhau.",
+          "fix": "Một ngày theo cách của bạn, một ngày theo cách của Changha.",
+          "scene": "Giữa lễ hội, Changha bắt đầu giải thích đèn hoạt động thế nào, rồi cuối cùng lại chạy cùng bạn.",
+          "line": "Nhờ cậu mà tớ ra ngoài đấy. Tớ giải thích vì sao mấy cái đèn đó bật lên như vậy được không?"
+        },
+        "ISFJ": {
+          "clash": "Khi sự quan tâm của bạn bị coi là đương nhiên, nỗi tủi thân sẽ chất lên, còn Changha vụng về với cảm xúc nên nói cảm ơn trễ.",
+          "fix": "Hãy nói cảm ơn ngay trong ngày. Nếu khó nói thành lời, hãy thay bằng một hành động.",
+          "scene": "Bạn nhớ ngày kỷ niệm, còn Changha gắn một món đồ lạ vào quà tặng. Mỗi kỷ niệm lại lạ thêm một chút.",
+          "line": "Tớ biết hết những gì cậu làm cho tớ. Tớ vụng nói lắm, nhưng hôm nay tớ sẽ nói một điều tớ biết ơn. Bắt đầu từ đâu nhỉ?"
+        },
+        "ESFJ": {
+          "clash": "Không khí và việc nói ra cảm xúc rất quan trọng với bạn, còn Changha ít nói mà lặng lẽ chỉ ra điểm chính. Bạn không biết đó là vụng về hay thờ ơ.",
+          "fix": "Nhờ Changha thể hiện cảm xúc bằng một hành động thay vì lời nói.",
+          "scene": "Ở buổi gặp mặt, bạn kết nối mọi người còn Changha nói chuyện sâu với một người trong góc.",
+          "line": "Tớ phục cách cậu kết nối mọi người. Tớ thì kiểu nói sâu với từng người một. Hôm nay tớ nên nói chuyện với ai nhỉ?"
+        },
+        "INFJ": {
+          "clash": "Bạn nói từ trực giác, còn Changha hỏi \"căn cứ của cậu là gì?\". Bạn có thể thấy trực giác của mình bị nghi ngờ.",
+          "fix": "Coi trực giác là một mẩu dữ liệu nữa, rồi cùng tìm căn cứ.",
+          "scene": "Hai bạn nói chuyện triết học lúc hai giờ sáng. Bạn nói về dòng chảy của cảm xúc, Changha nói về cấu trúc của suy nghĩ.",
+          "line": "Trực giác của cậu giống dữ liệu chưa kịp có căn cứ. Mình cùng lần xem cảm giác đó từ đâu ra nhé?"
+        },
+        "ENFJ": {
+          "clash": "Bạn quan tâm có kế hoạch, còn Changha thì ngẫu hứng. Sự quan tâm của bạn có thể giống như một cái khung.",
+          "fix": "Cố định một vai trò để Changha đảm nhận.",
+          "scene": "Trong buổi gặp mặt do bạn tổ chức, Changha phụ trách đặt câu hỏi.",
+          "line": "Ở chỗ cậu tổ chức, tớ chỉ cần hỏi thôi nên dễ lắm. Hôm nay vai của tớ là gì?"
+        }
+      },
+      "yuna": {
+        "INFJ": {
+          "clash": "Cả hai đều giữ tâm sự rất lâu. Dù tủi thân vẫn chờ người kia nhận ra, nên lời nói đến muộn.",
+          "fix": "Trước hết hãy nói bằng một câu: \"bây giờ điều này đang làm mình bận tâm\".",
+          "scene": "Hai bạn ngồi cạnh nhau không nói gì, rồi cùng lúc nhắc đến cùng một chuyện.",
+          "line": "Với cậu, tớ không cần giải thích nên thoải mái. Nhưng lần này nói thành lời nhé, cậu đang bận tâm chuyện gì?"
+        },
+        "ENFJ": {
+          "clash": "Bạn kiệt sức vì chăm sóc mọi người, còn Yuna nhận ra cảm xúc trước. Khó mà giả vờ rằng mình ổn.",
+          "fix": "Chăm sóc người khác bớt đi một chút, và dành riêng một khoảng thời gian để nói về bản thân.",
+          "scene": "Bạn xếp chỗ ngồi cho ai cũng thoải mái, còn Yuna lặng lẽ ngồi cạnh người im lặng nhất.",
+          "line": "Tớ thấy cậu chăm sóc mọi người. Nhưng hôm nay, ai chăm sóc cậu?"
+        },
+        "ISFJ": {
+          "clash": "Bạn nói từ kinh nghiệm đã nhớ, còn Yuna nói về hướng đi tới. Khi bạn nói \"lần trước thế này\", Yuna hỏi \"vậy rồi sẽ đi đến đâu?\".",
+          "fix": "Chia ra: dùng kinh nghiệm làm căn cứ, dùng dòng chảy làm phương hướng.",
+          "scene": "Bạn nhắc lại buổi gặp mặt lần trước, còn Yuna nói bằng một câu lần sau sẽ diễn ra thế nào.",
+          "line": "Nhờ cậu nhớ mà tớ thấy được dòng chảy. Lần trước điều gì đọng lại trong cậu nhất?"
+        },
+        "ESFJ": {
+          "clash": "Bạn cố hòa theo không khí, còn Yuna nói thẳng điều đúng. Nghe có thể như phá hỏng không khí.",
+          "fix": "Đón nhận cảm xúc trước, rồi nói điểm chính trong một câu.",
+          "scene": "Ở buổi gặp mặt, bạn đọc phản ứng của mọi người, còn Yuna nói ra điều duy nhất mà không ai nói.",
+          "line": "Tớ thích cách cậu làm ai cũng thoải mái. Nhưng cậu nói thật với tớ một lần được không, cậu có thấy thoải mái không?"
+        },
+        "INFP": {
+          "clash": "Cả hai đều coi trọng cảm xúc, nhưng theo hướng ngược nhau. Bạn theo lòng mình, còn Yuna theo lòng mọi người.",
+          "fix": "Mỗi người nói một câu về thước đo của mình và thước đo của người kia.",
+          "scene": "Hai bạn cùng xem phim. Bạn nói cảnh đó cho cảm giác thế nào, còn Yuna nói về dòng chảy giữa các nhân vật.",
+          "line": "Cậu nhìn điều thật với lòng mình, còn tớ nhìn điều ở giữa mọi người. Cậu muốn bảo vệ điều gì nhất?"
+        },
+        "ENFP": {
+          "clash": "Bạn tuôn ra nhiều khả năng, còn Yuna thu lại thành một. Bạn có thể thấy câu chuyện của mình nhỏ đi.",
+          "fix": "Trước khi Yuna gọi tên, hãy tự chọn điều cuốn hút bạn nhất.",
+          "scene": "Bạn tung ra mười ý tưởng, còn Yuna chọn ra điều bạn thật sự muốn.",
+          "line": "Có một ý tưởng làm tim cậu đập nhanh, nhớ không? Là ý tưởng nào vậy?"
+        },
+        "ISFP": {
+          "clash": "Bạn theo cảm giác lúc này, còn Yuna theo dòng chảy. Sự ngẫu hứng của bạn khiến Yuna không đoán được, nên thấy bất an.",
+          "fix": "Nói trước những kế hoạch lớn, còn lại làm theo cảm giác hôm đó.",
+          "scene": "Khi đi dạo, bạn chụp điều thu hút ánh mắt, còn Yuna nói vì sao cảnh đó sẽ đọng lại trong bạn.",
+          "line": "Cậu nhìn khoảnh khắc này, tớ nhìn về sau. Cảnh nào hôm nay đọng lại trong cậu nhất?"
+        },
+        "ESFP": {
+          "clash": "Bạn muốn tận hưởng ngay bây giờ, còn Yuna cần thời gian yên tĩnh để suy nghĩ. Tốc độ và năng lượng khác nhau.",
+          "fix": "Chia thời gian thành lúc chơi cùng nhau và lúc nghỉ một mình.",
+          "scene": "Bạn đề nghị đổi chỗ hẹn ngay tại chỗ, còn Yuna đề nghị một nơi yên tĩnh.",
+          "line": "Ở cạnh cậu không khí sáng lên hẳn. Cho tớ một chút thời gian nạp lại năng lượng nữa được không?"
+        },
+        "INTJ": {
+          "clash": "Bạn đi đến kết luận bằng logic, còn Yuna đọc dòng chảy bằng cảm giác. Hai bạn nhìn cùng một hướng nhưng vì những lý do khác nhau.",
+          "fix": "Thêm một biến số cảm xúc con người vào kết luận của bạn, và gắn một căn cứ vào trực giác của Yuna.",
+          "scene": "Bạn lập kế hoạch bằng sơ đồ các bước, còn Yuna nói kế hoạch đó sẽ mang lại cảm giác thế nào cho mọi người.",
+          "line": "Kế hoạch của cậu rất vững. Mình thử xem nó chạm đến mọi người ra sao nhé?"
+        },
+        "ENTJ": {
+          "clash": "Bạn tiến lên phía trước, còn Yuna kiểm tra cảm xúc bên dưới. Tốc độ của bạn có thể giống như áp lực đối với Yuna.",
+          "fix": "Trước khi quyết định, hãy hỏi Yuna một lần xem có điều gì đang đè nặng không.",
+          "scene": "Bạn sắp xếp chương trình cuộc họp, còn Yuna thêm vào một mối lo mà không ai nêu, chỉ bằng một câu.",
+          "line": "Sức bật của cậu làm việc xong xuôi. Nhưng bây giờ có ai đang thấy bất an không?"
+        },
+        "ISTJ": {
+          "clash": "Bạn thích thứ tự đã định và sự thật, còn Yuna nhìn dòng chảy và ý nghĩa trước. Câu \"xưa nay vẫn làm thế\" của bạn là quy tắc không có lý do với Yuna.",
+          "fix": "Bạn nói thứ tự, Yuna nói lý do, mỗi người một câu.",
+          "scene": "Bạn đưa ra lịch trình, còn Yuna hỏi lúc xong bạn muốn cảm thấy thế nào.",
+          "line": "Lịch trình của cậu là thứ tớ tin. Lúc xong, cậu muốn cảm thấy thế nào?"
+        },
+        "ESTJ": {
+          "clash": "Bạn sắp xếp bằng quy tắc, còn Yuna đọc cảm xúc của mọi người. Cách sắp xếp của bạn có thể nghe lạnh lùng.",
+          "fix": "Khi chuyển kết quả đi, gắn thêm một câu về cảm xúc.",
+          "scene": "Bạn đặt quy tắc cho cả nhóm, còn Yuna lặng lẽ chỉ ra ai sẽ thấy khó.",
+          "line": "Quy tắc của cậu giúp ai cũng thấy dễ. Có ai đang thấy khó không?"
+        },
+        "ISTP": {
+          "clash": "Bạn ít nói và thể hiện bằng hành động, còn Yuna muốn xác nhận cảm xúc bằng lời.",
+          "fix": "Đưa ra cùng lúc một hành động và một câu nói.",
+          "scene": "Bạn lặng lẽ sửa đồ hỏng, còn Yuna nói \"cảm ơn\" trước.",
+          "line": "Tớ biết cậu làm mà không nói. Nhưng tớ muốn nghe một lần. Cảm giác thế nào?"
+        },
+        "ESTP": {
+          "clash": "Bạn hành động ngay lúc này, còn Yuna hành động sau khi nhìn dòng chảy. Khi bạn chạy trước, Yuna theo sau trong bất an.",
+          "fix": "Trước khi chạy, nói bằng một câu xem mình đi đâu.",
+          "scene": "Bạn chọn đường theo cảm hứng, còn Yuna nói bằng một câu con đường này có thể dẫn đến đâu.",
+          "line": "Tớ thích cậu đi trước. Nhưng cậu nói một câu xem mình đang đi đâu được không?"
+        },
+        "INTP": {
+          "clash": "Bạn đặt câu hỏi bằng logic, còn Yuna chỉ ra bằng trực giác. Khi bạn xin căn cứ, Yuna cảm thấy trực giác bị nghi ngờ.",
+          "fix": "Coi trực giác là một mẩu dữ liệu nữa, rồi cùng tìm căn cứ.",
+          "scene": "Hai bạn nói chuyện triết học lúc rạng sáng. Bạn nói về cấu trúc, Yuna nói về dòng chảy, rồi cùng đi đến một kết luận.",
+          "line": "Câu hỏi của cậu làm trực giác của tớ vững hơn. Nhưng lần này cảm giác đến trước căn cứ. Cậu vẫn nghe chứ?"
+        },
+        "ENTP": {
+          "clash": "Bạn đẩy các khả năng bằng tranh luận, còn Yuna đọc dòng chảy cảm xúc. Khi bạn cãi cho vui, Yuna không biết bạn có nghiêm túc không.",
+          "fix": "Khi tranh luận, hãy nói trước đó là đùa hay thật.",
+          "scene": "Bạn tuôn ra những ý kiến phản đối, còn Yuna chọn ra điều bạn thật sự muốn nói.",
+          "line": "Phản biện của cậu vui lắm. Nhưng trong đó cậu thật lòng được mấy câu?"
+        }
+      },
+      "elina": {
+        "ENFP": {
+          "clash": "Cả hai đều nhiều ý tưởng, nên phần mở đầu rộng mở còn phần kết thì mờ đi. Cả hai đều muốn được công nhận, nên khi lời khen đứt quãng sẽ thấy tổn thương.",
+          "fix": "Khi bắt đầu, cùng đặt ngày kết thúc và nói lời cảm ơn ngay.",
+          "scene": "Hai bạn bỗng nghĩ ra mười dự án mới, và khi chọn xong cái mình muốn nhất thì đã khuya.",
+          "line": "Có hai đứa mình thì ý tưởng không bao giờ cạn nhé! Nhưng hôm nay mình sẽ làm xong cái nào thật sự nhỉ?"
+        },
+        "INFP": {
+          "clash": "Bạn quyết định từ sâu trong lòng, còn Elina trải rộng các khả năng. Khi bạn lặng lẽ suy nghĩ, Elina có thể hỏi hơi nhanh.",
+          "fix": "Dành thời gian sắp xếp cảm xúc trước, rồi Elina thêm góc nhìn của mình sau.",
+          "scene": "Bạn lặng lẽ tưởng tượng, còn Elina thêm câu chuyện vào trí tưởng tượng đó. Câu chuyện của bạn cứ lớn dần.",
+          "line": "Mình muốn nghe thêm câu chuyện trong lòng bạn nhé. Bây giờ lòng bạn đang ở cảnh nào vậy?"
+        },
+        "ISFP": {
+          "clash": "Bạn lặng lẽ giữ cảm giác lúc này, còn Elina tuôn ra nhiều khả năng. Bên cạnh nhịp độ của bạn, Elina có thể thấy nhanh.",
+          "fix": "Khi Elina đề xuất gì đó, hãy trả lời \"bây giờ ổn\" hoặc \"để lát nữa nhé\".",
+          "scene": "Ở quán cà phê, bạn nhìn ánh sáng bên cửa sổ rất lâu, còn Elina nói về những điều có thể làm với ánh sáng ấy.",
+          "line": "Mình cũng muốn thấy điều bạn thấy nhé. Vừa rồi cái gì thu hút ánh mắt bạn vậy?"
+        },
+        "ESFP": {
+          "clash": "Cả hai đều muốn tận hưởng hiện tại và kế hoạch thì yếu. Đang chơi thì danh sách việc cần làm bị đẩy lùi.",
+          "fix": "Trước khi chơi, đặt một việc nhất định phải làm.",
+          "scene": "Hai bạn bỗng cùng nói đi đâu cũng được, rồi vừa mở bản đồ đã tìm quán ăn trước.",
+          "line": "Nếu mình rủ đi ngay bây giờ, bạn đi cùng mình nhé? Mình chọn trước việc thú vị nhất hôm nay trước nhé?"
+        },
+        "INFJ": {
+          "clash": "Bạn đọc dòng chảy và nói trong một câu, còn Elina nói về nhiều khả năng. Một câu của bạn có thể nghe như đóng lại các khả năng.",
+          "fix": "Nói câu của bạn sau khi Elina đã bày hết mọi khả năng.",
+          "scene": "Khi Elina nói về vài con đường, bạn chọn con đường chạm lòng nhất bằng một câu.",
+          "line": "Đôi khi bạn hiểu lòng mình mà không cần lời, mình ngạc nhiên lắm. Nhưng hôm nay bạn nói thành lời cũng được chứ?"
+        },
+        "ENFJ": {
+          "clash": "Bạn muốn dẫn dắt mọi người, còn Elina trải rộng tự do. Kế hoạch của bạn có thể giống một cái khung với Elina.",
+          "fix": "Để sẵn trong kế hoạch một khoảng thời gian Elina dùng tự do.",
+          "scene": "Khi bạn lên kế hoạch cho buổi gặp mặt, Elina khéo thêm vào một trò bất ngờ.",
+          "line": "Bạn trông thật tuyệt khi chăm sóc mọi người. Hôm nay mình cùng thêm một điều mới nhé?"
+        },
+        "ISFJ": {
+          "clash": "Bạn ổn định nhờ ký ức và kinh nghiệm, còn Elina cứ thử những điều mới. Quá nhiều thay đổi làm bạn mệt.",
+          "fix": "Mang điều mới thử cùng với một điều quen thuộc.",
+          "scene": "Bạn nói tên quán hay đi, còn Elina đề xuất một con hẻm chưa từng vào. Rốt cuộc hai bạn đi cả hai nơi.",
+          "line": "Cảm ơn bạn luôn chăm sóc mình. Lần này mình đi thêm một nơi mới nữa nhé?"
+        },
+        "ESFJ": {
+          "clash": "Bạn chăm lo không khí và mọi người, còn Elina tuôn ra ý tưởng. Sự ngẫu hứng của Elina có thể làm kế hoạch của bạn lung lay.",
+          "fix": "Ngẫu hứng thoải mái trong khoảng thời gian đã định.",
+          "scene": "Khi bạn chuẩn bị xong buổi gặp mặt, Elina đề xuất thêm một trò nữa và không khí tăng gấp đôi.",
+          "line": "Bạn lo hết rồi nên mình yên tâm lắm. Hôm nay mình chơi thêm một trò nữa nhé?"
+        },
+        "INTP": {
+          "clash": "Bạn đặt câu hỏi bằng logic, còn Elina quyết định bằng cảm xúc. Khi bạn hỏi \"tại sao?\", Elina thấy lòng mình bị chấm điểm.",
+          "fix": "Nói \"mình thích\" trước, rồi sắp xếp lý do sau.",
+          "scene": "Khi Elina tung ra trò \"nếu như\", bạn đề nghị đặt quy tắc trước. Cuối cùng hai bạn cùng dựng nên một thế giới.",
+          "line": "Khi bạn hỏi tại sao, suy nghĩ của mình được sắp xếp lại. Nhưng nếu bạn nói thích trước thì có vui hơn không nhỉ?"
+        },
+        "ENTP": {
+          "clash": "Bạn đẩy ý tưởng bằng tranh luận, còn Elina cố chọn điều lòng mình hướng tới. Phản biện của bạn có thể giống một sự từ chối với Elina.",
+          "fix": "Trước khi phản biện, hãy nói \"vui đấy\" trước.",
+          "scene": "Hai bạn chơi bóng bàn ý tưởng. Elina tung ra, bạn đón lấy rồi đánh trả từ phía bên kia.",
+          "line": "Trao đổi ý tưởng với bạn làm thời gian trôi nhanh ghê! Nhưng khi phản biện, bạn nói \"vui đấy\" trước nhé?"
+        },
+        "ISTP": {
+          "clash": "Bạn ít nói và thích tự thử, còn Elina chia sẻ cảm xúc bằng lời. Sự im lặng của bạn có thể giống khoảng cách với Elina.",
+          "fix": "Chọn một hoạt động làm cùng nhau thay cho nói chuyện, vừa làm vừa nói.",
+          "scene": "Bạn lặng lẽ sửa đồ, còn Elina cứ ở bên cạnh nói quá trình đó tuyệt vời thế nào.",
+          "line": "Cách bạn lặng lẽ làm xong việc thật ngầu đó. Nếu giữa chừng thấy khó, bạn nói cho mình biết nhé?"
+        },
+        "ESTP": {
+          "clash": "Bạn hành động ngay lúc này, còn Elina trải rộng các khả năng. Hai bạn đều ngẫu hứng nên kế hoạch trống rỗng.",
+          "fix": "Trước khi ra ngoài theo hứng, chỉ đặt giờ về.",
+          "scene": "Hai bạn bỗng cùng nói đi đâu cũng được, rồi đến nơi mới xem bản đồ.",
+          "line": "Bạn đi trước là mình hào hứng theo sau. Hôm nay mình đi đâu nhỉ?"
+        },
+        "ISTJ": {
+          "clash": "Bạn thích thứ tự đã định và kinh nghiệm, còn Elina cứ đưa ra những khả năng mới. Kế hoạch cứ đổi làm bạn lo.",
+          "fix": "Bạn dựng khung, còn Elina đề xuất tự do trong các khoảng trống.",
+          "scene": "Khi bạn lập lịch hoàn hảo, Elina thêm vào đó một \"giờ bất ngờ\".",
+          "line": "Có kế hoạch của bạn là mình thấy vững tâm. Mình thêm vào một giờ bất ngờ được không?"
+        },
+        "ESTJ": {
+          "clash": "Bạn sắp xếp theo quy tắc và hiệu quả, còn Elina theo điều làm lòng mình rung động. Khi bạn hỏi \"sao không làm theo?\", Elina thấy bị bó buộc.",
+          "fix": "Thống nhất chỉ giữ hai quy tắc, còn lại tự do.",
+          "scene": "Khi bạn lập kịch bản chương trình sự kiện, Elina thêm vào một góc ngẫu hứng.",
+          "line": "Bạn sắp xếp xong là mình chơi yên tâm. Mình chỉ đặt hai quy tắc rồi quẩy hết mình nhé?"
+        },
+        "INTJ": {
+          "clash": "Bạn theo kết luận và kế hoạch, còn Elina để ngỏ các khả năng. Kết luận của bạn có thể quá nhanh với Elina.",
+          "fix": "Trước khi kết luận, hãy nghe trước ba khả năng của Elina.",
+          "scene": "Khi bạn giải thích kế hoạch, Elina nói \"vậy thế này thì sao?\" và đưa ra ba khả năng.",
+          "line": "Kế hoạch của bạn lúc nào cũng nhìn xa, mình nể lắm. Nhưng bạn nghe cùng mình ba khả năng thôi nhé?"
+        },
+        "ENTJ": {
+          "clash": "Bạn tiến về mục tiêu, còn Elina nhìn cảm xúc con người và các khả năng. Tốc độ của bạn có thể đẩy Elina.",
+          "fix": "Khi đặt mục tiêu, để Elina nêu các biến số cảm xúc con người trước.",
+          "scene": "Khi bạn dẫn dắt dự án, Elina đề xuất cách để cả đội vui vẻ làm việc.",
+          "line": "Bạn dẫn dắt thì mình thấy vững lắm. Nhưng mình cùng nghĩ xem đội mình đi thế nào cho vui nhé?"
+        }
+      }
+    }
+  }
 }
