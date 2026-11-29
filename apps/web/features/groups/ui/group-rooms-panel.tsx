@@ -1,4 +1,6 @@
 "use client";
+import { MemberEmblem } from "@/features/profile/ui/avatar";
+import { publicAuthorTierSchema } from "@/features/rewards/domain/public-author-tier";
 import { SECRET_ROOMS_ENABLED } from "../secret-room-config";
 import {GroupPublicRoomList,GroupRoomEmpty,GroupRoomHub,GroupRoomHubSkeleton,pickFeaturedRoom} from "./group-room-list";
 import {groupPublicRoomsSchema} from "@/server/group-members/domain";
@@ -56,7 +58,7 @@ export function RoomMessages({pageId,roomId,locale,readonly=false}:{pageId:strin
       {!visible&&<RoomMessagesSkeleton label={t.loading}/>}{visible?.failed&&<p role="alert">{t.error}</p>}
       {visible&&!visible.failed&&!visible.items.length&&<p>{roomEntryCopy(locale).empty}</p>}
       {visible?.items.map(item=><div className={roomStyles.roomMessage} data-mine={item.mine||undefined} data-artist={item.artist||undefined} key={item.id}>
-        {!item.mine&&(item.avatarUrl?<GroupImage locale={locale} src={item.avatarUrl} alt='' className={roomStyles.roomMessageAvatar} width={40} height={40}/>:<span className={roomStyles.roomMessageAvatar} aria-hidden='true'><UserRound size={22}/></span>)}
+        {!item.mine&&(item.avatarUrl?<MemberEmblem size={40} artist={item.artist} member={{kind:'profile',id:item.profileId}}><GroupImage locale={locale} src={item.avatarUrl} alt='' className={roomStyles.roomMessageAvatar} width={40} height={40}/></MemberEmblem>:<span className={roomStyles.roomMessageAvatar} aria-hidden='true'><UserRound size={22}/></span>)}
         <div className={roomStyles.roomMessageCopy}>{!item.mine&&<strong>{item.nickname}{item.artist&&<span className={roomStyles.roomArtist}><BadgeCheck size={16} aria-hidden='true'/>{roomContextCopy[locale][1]}</span>}</strong>}{item.body&&<p>{item.body}</p>}{item.asset&&<div className={roomStyles.roomPhoto} style={{'--room-photo-max':`${item.asset.width}px`} as CSSProperties}><AuthenticatedMedia asset={item.asset} original locale={locale} alt={mediaCopy[locale][1]}/></div>}<time className={styles.meta} dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit'})}</time></div>
       </div>)}
     </div>
@@ -70,7 +72,7 @@ export function RoomMessages({pageId,roomId,locale,readonly=false}:{pageId:strin
       <label className={styles.field}>{roomMessageLabel[locale]}<input className={styles.input} value={draft} onChange={e=>setDraft(e.target.value)} maxLength={2000} disabled={pending} required={!upload}/></label>
       <FanAction type="submit" variant="primary" disabled={pending||(!draft.trim()&&!upload)||Boolean(upload&&!uploads.ready)}>{sendFailed?t.retry:sendLabel[locale]}</FanAction>
     </form>}
-  </section>{Boolean(visible?.participants?.length)&&<aside className={roomStyles.roomParticipants}><h3><UsersRound size={20} aria-hidden='true'/>{roomContextCopy[locale][0]}</h3>{visible!.participants!.map(person=><Link href={`/my/friends?locale=${locale}&profileId=${person.profileId}` as Route} key={person.profileId} className={roomStyles.roomParticipant}>{person.avatarUrl?<GroupImage src={person.avatarUrl} locale={locale} alt='' width={40} height={40} className={roomStyles.roomMessageAvatar}/>:<UserRound aria-hidden='true'/>}<span><strong>{person.nickname}</strong>{person.tier&&<span className={styles.meta}>{tierDisplayName(locale,person.tier)} · {roomEntryCopy(locale).verified}</span>}</span><span className={roomStyles.roomProfileAction}>{locale==='ko'?'프로필 보기':t.info}</span></Link>)}</aside>}</div>;
+  </section>{Boolean(visible?.participants?.length)&&<aside className={roomStyles.roomParticipants}><h3><UsersRound size={20} aria-hidden='true'/>{roomContextCopy[locale][0]}</h3>{visible!.participants!.map(person=><Link href={`/my/friends?locale=${locale}&profileId=${person.profileId}` as Route} key={person.profileId} className={roomStyles.roomParticipant}>{person.avatarUrl?<MemberEmblem size={36} tier={publicAuthorTierSchema.safeParse(person.tier).data}><GroupImage src={person.avatarUrl} locale={locale} alt='' width={40} height={40} className={roomStyles.roomMessageAvatar}/></MemberEmblem>:<UserRound aria-hidden='true'/>}<span><strong>{person.nickname}</strong>{person.tier&&<span className={styles.meta}>{tierDisplayName(locale,person.tier)} · {roomEntryCopy(locale).verified}</span>}</span><span className={roomStyles.roomProfileAction}>{locale==='ko'?'프로필 보기':t.info}</span></Link>)}</aside>}</div>;
 }
 function OpenGroupRoomsPanel({pageId,locale,slug,imageUrl,initialRoomId,onJoin,joinPending=false,joinLabel}:{pageId:string;locale:AppLocale;slug?:string|null;imageUrl?:string|null;initialRoomId?:string;onJoin?:()=>void;joinPending?:boolean;joinLabel?:string}) {
  const t=groupsCopy(locale),c=interactionCopy(locale),entry=roomEntryCopy(locale),labels=roomStatusCopy(locale),auth=useGroupRequest(),g=useOptionalGroupPage();

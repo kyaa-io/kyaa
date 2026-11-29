@@ -3,12 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import real from "@/server/groups/__fixtures__/chat-real-sql.json";
 
 const fan = "11130000-0000-4000-8000-000000000002";
-const state = vi.hoisted(() => ({ request: vi.fn(), toast: vi.fn(), uploads: { items: [] as unknown[], invalid: false, ready: false, add: vi.fn(), remove: vi.fn(), retry: vi.fn(), markUsed: vi.fn() } }));
+const state = vi.hoisted(() => ({ request: vi.fn(), toast: vi.fn(), tierAsks: [] as unknown[], uploads: { items: [] as unknown[], invalid: false, ready: false, add: vi.fn(), remove: vi.fn(), retry: vi.fn(), markUsed: vi.fn() } }));
 vi.mock("./use-group-resource", () => ({ GroupRequestError: class extends Error { constructor(readonly status: number, readonly code: string) { super(code); } }, useGroupRequest: () => ({ request: state.request, ready: true, authenticated: true, ownerKey: "fan:1" }) }));
 vi.mock("@/features/content-safety/ui/use-wave-media-upload", () => ({ useWaveMediaUpload: () => state.uploads }));
 vi.mock("@/features/content-safety/ui/authenticated-media", () => ({ AuthenticatedMedia: ({ asset, play }: { asset: { id: string; kind: string }; play: boolean }) => <span data-testid="media">{asset.kind}:{String(play)}</span> }));
 vi.mock("@/components/fan-ui/fan-toast", () => ({ showFanToast: state.toast }));
 vi.mock("./group-image", () => ({ GroupImage: () => <span /> }));
+vi.mock("@/features/profile/ui/use-member-tier", () => ({ useMemberTier: (ref: unknown) => { if (ref) state.tierAsks.push(ref); return null; } }));
 
 import { GroupChatRoom } from "./group-chat-room";
 import { GROUP_CHAT_READ_EVENT } from "./use-chat-unread";
@@ -16,9 +17,16 @@ import { GROUP_CHAT_READ_EVENT } from "./use-chat-unread";
 const mine = (data: { items: { profileId: string }[] }, viewer: string) => ({ ...data, items: data.items.map((item) => ({ ...item, mine: item.profileId === viewer })) });
 const posts = () => state.request.mock.calls.filter(([, init]) => init?.method === "POST").map(([, init]) => JSON.parse(init.body));
 
-beforeEach(() => { state.request.mockReset(); state.toast.mockReset(); state.uploads = { ...state.uploads, items: [], invalid: false, ready: false }; });
+beforeEach(() => { state.request.mockReset(); state.toast.mockReset(); state.tierAsks.length = 0; state.uploads = { ...state.uploads, items: [], invalid: false, ready: false }; });
 
 describe("팬페이지 채팅방 대화", () => {
+  it.each([["elina"], [undefined]])("휘장은 참여자 목록과 같은 등급을 묻는다: 페이지 slug %s", async (slug) => {
+    state.request.mockImplementation(async (_url: string, init?: RequestInit) => init?.method === "POST" ? { read: true } : mine(real.readFan, "another-member"));
+    render(<GroupChatRoom pageId="page-1" slug={slug} locale="ko" />);
+    await screen.findByText("리허설 사진이에요");
+    expect(state.tierAsks.length).toBeGreaterThan(0);
+    for (const ref of state.tierAsks) expect(ref).toEqual({ kind: "profile", id: expect.any(String), slug });
+  });
   it("읽은 위치 뒤 첫 메시지 앞에 경계선을 두고, 맨 아래를 보고 있으면 마지막 메시지까지 읽음으로 올린다", async () => {
     state.request.mockImplementation(async (_url: string, init?: RequestInit) => init?.method === "POST" ? { read: true } : mine(real.readFan, fan));
     const read = vi.fn(), online = vi.fn();

@@ -9,6 +9,8 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock("@/features/auth/client/auth-fallback", () => ({ usePrivy: () => ({ ready: true, authenticated: true, user: { id: "viewer" }, getAccessToken: async () => "token" }) }));
 vi.mock("@/components/byus-session-provider", () => ({ useByUsSession: () => ({ ownerId: "viewer", generation: 0, ready: true }) }));
+// These tests count the screen's own requests; the emblem read has its own tests (member-avatar.test.tsx).
+vi.mock("@/features/profile/ui/use-member-tier", () => ({ useMemberTier: () => null }));
 vi.mock("./wave-friend-scanner", () => ({ WaveFriendScanner: () => <p>Scanner</p> }));
 vi.mock("./use-fanpage-resource", () => ({ useFanpageResource: (url: string) => { state.urls.push(url); return ({
   retry: state.retry,

@@ -1,4 +1,6 @@
 "use client";
+import { MemberAvatar } from "@/features/profile/ui/avatar";
+import { publicAuthorTierSchema } from "@/features/rewards/domain/public-author-tier";
 import { useEffect, useId, useRef, useState } from "react";
 import { z } from "zod";
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
@@ -43,7 +45,7 @@ function MediaFeed({ locale }: { locale: AppLocale }) {
     <div className={styles.composerAction}><FanAction variant="primary" leadingIcon={<Plus size={20} />} onClick={() => setComposer(true)}>{copy.upload}</FanAction></div>
     <AlbumList key={revision} locale={locale} onSelect={setSelected} onProfile={setProfile} onChanged={refresh} />
     {composer && <MediaDialog title={copy.upload} locale={locale} busy={composerSaving} onClose={() => setComposer(false)}><WaveMediaComposer locale={locale} onBusyChange={setComposerSaving} onSaved={() => { setComposer(false); setComposerSaving(false); refresh(); }} /></MediaDialog>}
-    {profile && <MediaDialog title={`${profile.nickname} · ${copy.profile}`} locale={locale} onClose={() => setProfile(null)}><div className={styles.author}><img src={profile.avatarUrl} alt="" width={48} height={48} /><strong>{profile.nickname}</strong></div><AlbumList key={`${profile.profileId}:${revision}`} locale={locale} profileId={profile.profileId!} onSelect={setSelected} onProfile={setProfile} onChanged={refresh} /></MediaDialog>}
+    {profile && <MediaDialog title={`${profile.nickname} · ${copy.profile}`} locale={locale} onClose={() => setProfile(null)}><div className={styles.author}><MemberAvatar src={profile.avatarUrl} size={48} tier={publicAuthorTierSchema.safeParse(profile.fanTier).data} /><strong>{profile.nickname}</strong></div><AlbumList key={`${profile.profileId}:${revision}`} locale={locale} profileId={profile.profileId!} onSelect={setSelected} onProfile={setProfile} onChanged={refresh} /></MediaDialog>}
     {selected && <MediaDialog title={copy.viewAll} locale={locale} onClose={() => setSelected(null)}><AlbumDetail id={selected} locale={locale} onProfile={author => { setSelected(null); setProfile(author); }} onChanged={refresh} onDeleted={() => { setSelected(null); refresh(); }} /></MediaDialog>}
   </section>;
 }
@@ -80,7 +82,7 @@ export function WaveMediaCard({ album, locale, onSelect, onProfile, onChanged }:
   </article>;
 }
 function Author({ album, locale, onProfile }: { album: WaveAlbum; locale: AppLocale; onProfile: (author: Profile) => void }) {
-  const identity = <><img src={album.author.avatarUrl} alt="" width={36} height={36} /><strong>{album.author.nickname}</strong></>;
+  const identity = <><MemberAvatar src={album.author.avatarUrl} size={36} tier={publicAuthorTierSchema.safeParse(album.author.fanTier).data} /><strong>{album.author.nickname}</strong></>;
   return <header className={styles.author}>{album.author.profileId ? <button type="button" className={styles.authorButton} aria-label={`${album.author.nickname} · ${waveMediaCopy(locale).profile}`} onClick={() => onProfile(album.author)}>{identity}</button> : identity}<time dateTime={album.createdAt}>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "Asia/Seoul" }).format(new Date(album.createdAt))}</time></header>;
 }
 export function WaveMediaComposer({ locale, onSaved, onBusyChange }: { locale: AppLocale; onSaved: () => void; onBusyChange?: (busy: boolean) => void }) {

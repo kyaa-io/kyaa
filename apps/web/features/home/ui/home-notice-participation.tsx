@@ -1,5 +1,6 @@
 "use client";
 
+import { MemberAvatar } from "@/features/profile/ui/avatar";
 import { useId, useRef, useState } from "react";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
@@ -91,7 +92,7 @@ function Participation({ slug, title, locale, returnPath, reactions = true }: Pr
       {comments.state.status === "loading" ? <FanSkeletonRows rows={2} variant="member" /> : comments.state.status === "error" ? <p role="status">{copy.failed} <FanAction variant="text" onClick={comments.retry}>{copy.retry}</FanAction></p> : <>
         {comments.refreshFailed && <p role="status">{copy.failed} <FanAction variant="text" onClick={comments.retry}>{copy.retry}</FanAction></p>}
         <ul className={styles.list}>{comments.state.data.items.map(comment => <li key={comment.id} data-row="comment">
-          <div className={styles.meta}><img src={comment.author.avatarUrl} alt="" width={32} height={32} /><strong>{comment.author.nickname}</strong><time dateTime={comment.createdAt}>{fanListTime(comment.createdAt, locale)}</time>{comment.isOwner && <FanAction variant="text" disabled={mutation.busy} onClick={() => void remove(comment.id)}>{copy.delete}</FanAction>}</div>
+          <div className={styles.meta}><MemberAvatar src={comment.author.avatarUrl} size={32} member={{ kind: "home_notice_comment", id: comment.id }} /><strong>{comment.author.nickname}</strong><time dateTime={comment.createdAt}>{fanListTime(comment.createdAt, locale)}</time>{comment.isOwner && <FanAction variant="text" disabled={mutation.busy} onClick={() => void remove(comment.id)}>{copy.delete}</FanAction>}</div>
           <p className={styles.body}>{comment.body}</p>
         </li>)}</ul>
         {(cursor || comments.state.data.nextCursor) && <nav className={styles.pagination} aria-label={copy.comments}>{cursor && <FanAction variant="text" onClick={() => setCursor(null)}>{copy.newest}</FanAction>}{comments.state.data.nextCursor && <FanAction variant="text" onClick={() => setCursor(comments.state.status === "ready" ? comments.state.data.nextCursor : null)}>{copy.older}</FanAction>}</nav>}

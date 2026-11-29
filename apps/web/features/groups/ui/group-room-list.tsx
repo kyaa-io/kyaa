@@ -1,4 +1,6 @@
 "use client";
+import { MemberEmblem } from "@/features/profile/ui/avatar";
+import { publicAuthorTierSchema } from "@/features/rewards/domain/public-author-tier";
 import { useState, type ReactNode } from "react";
 import { ChevronRight, LockKeyhole, MessageCircle, Search, UserRound } from "lucide-react";
 import type { z } from "zod";
@@ -58,7 +60,7 @@ function RoomPeople({ people, locale }: { people: readonly Participant[]; locale
     <h3 className={styles.sectionTitle}>{roomContextCopy[locale][0]}<span className={styles.count}>{people.length.toLocaleString(locale)}</span></h3>
     <ul className={styles.avatars}>
       {shown.map(person => <li className={styles.person} key={person.profileId}>
-        {person.avatarUrl ? <GroupImage src={person.avatarUrl} locale={locale} alt="" width={48} height={48} className={styles.avatar}/> : <span className={styles.avatar} aria-hidden="true"><UserRound size={22}/></span>}
+        {person.avatarUrl ? <MemberEmblem size={48} tier={publicAuthorTierSchema.safeParse(person.tier).data}><GroupImage src={person.avatarUrl} locale={locale} alt="" width={48} height={48} className={styles.avatar}/></MemberEmblem> : <span className={styles.avatar} aria-hidden="true"><UserRound size={22}/></span>}
         <span className={styles.personName}>{person.nickname}</span>
       </li>)}
       {rest > 0 && <li className={styles.person}><span className={`${styles.avatar} ${styles.more}`} aria-hidden="true">+{rest.toLocaleString(locale)}</span><span className={styles.srOnly}>{`+${rest}`}</span></li>}

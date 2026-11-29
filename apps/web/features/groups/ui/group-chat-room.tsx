@@ -1,4 +1,5 @@
 "use client";
+import { MemberEmblem } from "@/features/profile/ui/avatar";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import type { AppLocale } from "@/i18n/locales";
 import { FanAction } from "@/components/fan-ui/fan-action";
@@ -71,7 +72,7 @@ function AttachmentPreview({ file, state, failed, retryLabel, removeLabel, disab
  * 팬페이지 채팅방의 대화. 3초마다 새 메시지를 읽고, 들어왔을 때 읽은 위치 뒤 첫 메시지 앞에 경계선을 둔다.
  * 맨 아래를 보고 있으면 읽은 위치를 올리고, 내 메시지에는 읽은 사람 수를 적는다. 글 또는 사진·영상 1개를 보낸다.
  */
-export function GroupChatRoom({ pageId, locale, onOnlineCount }: { pageId: string; locale: AppLocale; onOnlineCount?: (count: number) => void }) {
+export function GroupChatRoom({ pageId, slug, locale, onOnlineCount }: { pageId: string; /** 크리에이터에 이어진 페이지의 slug. 있으면 휘장이 그 페이지 패스포트 등급이다. */ slug?: string; locale: AppLocale; onOnlineCount?: (count: number) => void }) {
   const t = groupsCopy(locale), c = chatCopy(locale), b = boardCopy(locale), k = groupCommentCopy(locale), m = managementCopy(locale), media = mediaCopy[locale];
   const url = `/api/groups/${pageId}/chat`, { request, ready, ownerKey } = useGroupRequest();
   const [person, setPerson] = useState<ProfileModalPerson | null>(null);
@@ -196,7 +197,7 @@ export function GroupChatRoom({ pageId, locale, onOnlineCount }: { pageId: strin
       {items?.map((item, index) => {
         const identity = <>
           <span className={styles.avatar} data-online={item.online || undefined}>
-              <GroupImage locale={locale} src={item.avatarUrl ?? "/images/avatars/star-pink.webp"} alt="" className={roomStyles.roomMessageAvatar} width={40} height={40} />
+              <MemberEmblem size={40} artist={item.artist} member={{ kind: "profile", id: item.profileId, slug }}><GroupImage locale={locale} src={item.avatarUrl ?? "/images/avatars/star-pink.webp"} alt="" className={roomStyles.roomMessageAvatar} width={40} height={40} /></MemberEmblem>
               {item.online && <span className={styles.onlineDot} role="img" aria-label={c.online} />}
             </span>
           <FanText as="strong" role="label">{item.nickname}</FanText>

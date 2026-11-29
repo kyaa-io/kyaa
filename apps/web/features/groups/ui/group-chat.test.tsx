@@ -10,7 +10,7 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock("./use-group-resource", () => ({ useGroupRequest: () => state.auth, useGroupResource: () => state.resource }));
 vi.mock("./group-page-context", () => ({ useGroupPage: () => state.page, useOptionalGroupPage: () => state.page }));
-vi.mock("./group-chat-room", () => ({ GroupChatRoom: ({ pageId, onOnlineCount }: { pageId: string; onOnlineCount: (count: number) => void }) => <button onClick={() => onOnlineCount(3)}>room:{pageId}</button> }));
+vi.mock("./group-chat-room", () => ({ GroupChatRoom: ({ pageId, slug, onOnlineCount }: { pageId: string; slug?: string; onOnlineCount: (count: number) => void }) => <button data-slug={slug} onClick={() => onOnlineCount(3)}>room:{pageId}</button> }));
 vi.mock("@/components/fan-ui/fan-toast", () => ({ showFanToast: state.toast, closeFanToast: vi.fn() }));
 vi.mock("@/components/byus-session-provider", () => ({ useByUsSession: () => state.session }));
 vi.mock("@/components/fan-ui/fan-star-action", () => ({ FanStarAction: ({ label, href }: { label: string; href: string }) => <a href={href}>{label}</a> }));
@@ -37,7 +37,8 @@ describe("채팅방 패널", () => {
   });
   it("들어갈 수 있으면 대화를 열고, 접속 중인 사람 수를 머리에 적는다", () => {
     state.resource = { ...state.resource, data: { items: [], canSend: true, artist: false } };
-    render(<GroupChatPanel pageId="page-1" locale="en" roomHref="/elina?locale=en&tab=rooms" />);
+    render(<GroupChatPanel pageId="page-1" slug="elina" locale="en" roomHref="/elina?locale=en&tab=rooms" />);
+    expect(screen.getByRole("button", { name: "room:page-1" })).toHaveAttribute("data-slug", "elina");
     expect(screen.getByRole("heading", { name: "Chat" })).toBeInTheDocument();
     expect(screen.queryByText("Online")).not.toBeInTheDocument();
     act(() => screen.getByRole("button", { name: "room:page-1" }).click());

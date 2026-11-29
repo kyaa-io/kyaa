@@ -30,7 +30,7 @@ export function SortedFans({ pageId, mode, search, locale }: { pageId: string; m
     <div className={styles.listHead}><span>{copy.order}</span></div>
     {resource.error ? <div className={styles.state} role="alert"><p>{t.error}</p><FanAction variant="text" onClick={resource.retry}>{t.retry}</FanAction></div>
       : shown.length ? <ul className={styles.list} aria-busy={resource.loading || undefined}>{shown.map((row, index) => <GroupPersonRow
-        key={index} nickname={row.nickname} avatarUrl={row.avatarUrl}
+        key={index} nickname={row.nickname} avatarUrl={row.avatarUrl} tier={row.tier}
         badge={row.tier ? <GroupPersonTier tier={row.tier} locale={locale}/> : undefined}
         meta={<FanListMeta locale={locale} hearts={row.hearts} stamps={row.stamps} firstJjinfanAt={row.first_jjinfan_at}/>}
         score={<GroupPersonHearts hearts={row.hearts} locale={locale}/>}

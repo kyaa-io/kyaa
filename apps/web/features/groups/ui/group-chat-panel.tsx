@@ -22,7 +22,7 @@ import roomStyles from "./group-rooms.module.css";
 const parseChat = (value: unknown) => groupChatSchema.parse(value);
 
 /** 팬페이지 하나의 채팅방(대표 11/19 20:35, 이름은 제보방 11/21). 머리 오른쪽에 지금 접속 중인 사람 수를 둔다. 팬인증 회원과 확인된 크리에이터 본인만 읽고 쓴다. 들어갈 수 없으면 그 조건과 다음 행동 하나만 보인다. */
-export function GroupChatPanel({ pageId, locale, roomHref }: { pageId: string; locale: AppLocale; roomHref: string }) {
+export function GroupChatPanel({ pageId, slug, locale, roomHref }: { pageId: string; slug?: string; locale: AppLocale; roomHref: string }) {
   const t = groupsCopy(locale), c = chatCopy(locale), auth = useGroupRequest(), g = useOptionalGroupPage(), [online, setOnline] = useState(0);
   const url = `/api/groups/${pageId}/chat`;
   const access = useGroupResource(auth.ready && auth.authenticated ? `${url}?limit=1` : null, parseChat);
@@ -37,6 +37,6 @@ export function GroupChatPanel({ pageId, locale, roomHref }: { pageId: string; l
     <header className={roomStyles.chatHead}><FanIcon icon={MessagesSquare} size={24} /><FanHeading>{c.title}</FanHeading>
       {online > 0 && <FanText role="meta" className={roomStyles.chatOnline}><span className={roomStyles.chatOnlineDot} aria-hidden="true" />{c.online} <RollingNumber value={online} /></FanText>}
     </header>
-    <GroupChatRoom key={auth.ownerKey} pageId={pageId} locale={locale} onOnlineCount={setOnline} />
+    <GroupChatRoom key={auth.ownerKey} pageId={pageId} slug={slug} locale={locale} onOnlineCount={setOnline} />
   </section>;
 }

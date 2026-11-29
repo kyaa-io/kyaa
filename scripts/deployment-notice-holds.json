@@ -255,5 +255,8 @@
   ],
   "attend-streak-recover": [
     "release-notes/2026-11-29-attend-streak-recover.json"
+  ],
+  "profile-emblem-dev": [
+    "release-notes/2026-11-29-profile-emblem.json"
   ]
 }

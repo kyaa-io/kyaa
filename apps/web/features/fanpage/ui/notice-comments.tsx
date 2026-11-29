@@ -1,4 +1,5 @@
 "use client";
+import { MemberAvatar } from "@/features/profile/ui/avatar";
 import { EditedMark } from "@/features/fan-posts/ui/edited-mark";
 import type { ReactNode } from "react";
 import commentStyles from "@/features/fan-posts/ui/post-comments.module.css";
@@ -82,7 +83,7 @@ function CommentsForOwner({ slug, noticeSlug, locale, preview, welcome, returnTo
         {resource.state.data.comments.length > 0 && <ul className={styles.commentList}>{resource.state.data.comments.map((comment) => {
           const header = (action: ReactNode) => <div className={commentStyles.header}><div className={styles.commentMeta}><strong>{comment.nickname}</strong>{(comment.artist || comment.isOfficial) && <GroupArtistMark locale={locale} />}<time dateTime={comment.createdAt}>{new Intl.DateTimeFormat(locale, { calendar: "gregory", month: "short", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(comment.createdAt))}</time>{comment.editedAt && <EditedMark locale={locale} />}</div><div className={commentStyles.headerAction}>{action}</div></div>;
           const body = <ContentTranslation sourceText={comment.body} targetType="notice_comment" targetId={comment.id} locale={locale}><p>{comment.body}</p></ContentTranslation>;
-          return <li key={comment.id}><img src={comment.avatarUrl} width={preview ? 32 : 40} height={preview ? 32 : 40} alt="" data-artist-avatar={comment.artist || comment.isOfficial || undefined} /><div>
+          return <li key={comment.id}><MemberAvatar src={comment.avatarUrl} size={preview ? 32 : 40} data-artist-avatar={comment.artist || comment.isOfficial || undefined} member={{ kind: "notice_comment", id: comment.id }} /><div>
           {comment.isOwner ? <OwnedCommentActions renderHeader={header} url={`/api/notice-comments/${comment.id}`} body={comment.body} locale={locale} refresh={() => { onChanged?.(); resource.retry(); }}>{body}</OwnedCommentActions> : <>{header(<ContentActions directReport targetType="notice_comment" targetId={comment.id} locale={locale} onChanged={resource.retry} />)}{body}</>}</div></li>;
         })}</ul>}
         {!preview && <div className={styles.pagination}>{cursor && <button onClick={() => setCursor(null)}>{locale === "ko" ? "최신 댓글" : translate(locale, localizedMessages.m787c23318977, "Newest")}</button>}{resource.state.data.nextCursor && <button onClick={() => { if (resource.state.status === "ready") setCursor(resource.state.data.nextCursor); }}>{locale === "ko" ? "이전 댓글" : translate(locale, localizedMessages.md95599a46ca8, "Older comments")}</button>}</div>}

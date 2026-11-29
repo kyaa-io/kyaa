@@ -54,7 +54,7 @@ export function LeaderboardPanel({ slug, locale, showGathering = true }: { slug:
       {state.status !== "ready" ? <ResourceMessage locale={locale} error={state.status === "error"} retry={retry} /> : <>
         {state.data.me && <div className={styles.myRank}>
           <div className={styles.myPosition}><span>{locale === "ko" ? "내 순위" : translate(locale, localizedMessages.m0c416452a30e, "My rank")}</span><strong>{state.data.me.rank.toLocaleString(locale)}{locale === "ko" ? "위" : ""}</strong></div>
-          <Avatar avatar={fallbackAvatar} imageUrl={state.data.me.avatarUrl} size={40} label="" />
+          <Avatar avatar={fallbackAvatar} imageUrl={state.data.me.avatarUrl} size={40} label="" tier={state.data.me.tier} />
           <span className={styles.rankedIdentity}><strong>{state.data.me.nickname}</strong><AuthorTierBadge tier={state.data.me.tier} locale={locale} /></span>
           <strong className={styles.myScore}>{state.data.me.points.toLocaleString(locale)}<span>{locale === "ko" ? "점" : translate(locale, localizedMessages.m5a9d59babd7a, " pts")}</span></strong>
         </div>}
@@ -67,7 +67,7 @@ export function LeaderboardPanel({ slug, locale, showGathering = true }: { slug:
           </tr></thead>
           <tbody>{state.data.rows.map(row => <tr key={row.rank} data-own={row.rank === state.data.me?.rank || undefined}>
             <td><span className={styles.rank} data-medal={row.rank <= 3 ? row.rank : undefined}>{row.rank <= 3 && <span className={styles.srOnly}>{copy.medals[row.rank - 1]} </span>}{row.rank}</span></td>
-            <td><div className={styles.rankedFan}><Avatar avatar={fallbackAvatar} imageUrl={row.avatarUrl} size={40} label="" /><span className={styles.rankedIdentity}><strong>{row.nickname}</strong><AuthorTierBadge tier={row.tier} locale={locale} /></span></div></td>
+            <td><div className={styles.rankedFan}><Avatar avatar={fallbackAvatar} imageUrl={row.avatarUrl} size={40} label="" tier={row.tier} /><span className={styles.rankedIdentity}><strong>{row.nickname}</strong><AuthorTierBadge tier={row.tier} locale={locale} /></span></div></td>
             <td>{row.points.toLocaleString(locale)}</td>
           </tr>)}</tbody>
         </table> : <div className={styles.empty}><p>{copy.empty}</p><FanAction href={fanPageHref(slug, locale, "home")} variant="neutral">{copy.explore}</FanAction></div>}

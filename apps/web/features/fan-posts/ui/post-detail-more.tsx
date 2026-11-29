@@ -1,4 +1,6 @@
 "use client";
+import { MemberAvatar } from "@/features/profile/ui/avatar";
+import type { PublicAuthorTier } from "@/features/rewards/domain/public-author-tier";
 import { BoardAdRail } from "@/features/groups/ui/board-ad-rail";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { ReactionCount, ReactionIcon } from "@/components/fan-ui/reaction-count";
@@ -55,12 +57,12 @@ export function moreTitle(item: Pick<Item, "body">) {
 /** 공개 글의 첫 사진만 바로 읽는다. 사진이 표시될 때까지 작성자 사진과 글 아이콘 순으로 대체한다. */
 const thumbnailOf = (item: Item) => item.visibility === "public" && item.assets?.[0] ? `/api/content-assets/${item.assets[0].id}?size=thumbnail` : null;
 
-function AuthorThumbnail({ src, artist }: { src: string; artist?: boolean }) {
+function AuthorThumbnail({ src, artist, tier }: { src: string; artist?: boolean; tier?: PublicAuthorTier }) {
   const [loaded, setLoaded] = useState(false);
   return <>
     {!loaded && <FanIcon icon={BookOpen} size={16} />}
-    <img className={styles.avatar} data-artist-avatar={artist || undefined} src={src} alt=""
-      width={32} height={32} loading="lazy" decoding="async" data-loaded={loaded}
+    <MemberAvatar className={styles.avatar} data-artist-avatar={artist || undefined} src={src} size={32} tier={tier}
+      loading="lazy" decoding="async" data-loaded={loaded}
       onLoad={() => setLoaded(true)} onError={() => setLoaded(false)} />
   </>;
 }
@@ -69,7 +71,7 @@ function MoreThumbnail({ src, item }: { src: string | null; item: Item }) {
   const [loaded, setLoaded] = useState(false);
   return <span className={styles.thumb}>
     {!loaded && (item.author.avatarUrl
-      ? <AuthorThumbnail key={item.author.avatarUrl} src={item.author.avatarUrl} artist={item.artist} />
+      ? <AuthorThumbnail key={item.author.avatarUrl} src={item.author.avatarUrl} artist={item.artist} tier={item.author.tier} />
       : <FanIcon icon={BookOpen} size={16} />)}
     {src && <img src={src} alt="" width={64} height={48} loading="lazy" decoding="async"
       onLoad={() => setLoaded(true)} onError={() => setLoaded(false)} data-loaded={loaded} />}

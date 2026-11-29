@@ -58,3 +58,6 @@
   .fields dd { margin-top: var(--space-1); font-size: var(--fan-item-title-size); }
   .machineLine { display: block; }
 }
+
+/* 내 사진의 휘장은 사진 칸 테두리 밖으로 겹친다. */
+.photo:has([data-emblem]) { overflow: visible; }

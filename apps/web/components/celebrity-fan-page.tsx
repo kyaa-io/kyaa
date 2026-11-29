@@ -174,7 +174,7 @@ function CelebrityFanPageBody({ celebrity, locale, upcomingLive, initialCheerEve
   const stageName = stage ? fanStageLabel(locale, stage.current) : passport ? levelLabel(locale, passport.tier) : null;
   const ticketBalance = requestAuthenticated && my.state.status === "ready" ? creator?.ticketBalance ?? 0 : null;
   const tabHref = (value: FanPageTab): string => value === "board" ? String(boardHref(celebrity.slug, locale)) : String(fanPageHref(celebrity.slug, locale, value));
-  const portrait = (size: number) => avatar.state.status === "ready" ? <Avatar avatar={avatar.state.avatar} imageUrl={avatar.state.imageUrl} label="" size={size} /> : <AvatarPlaceholder size={size} />;
+  const portrait = (size: number) => avatar.state.status === "ready" ? <Avatar avatar={avatar.state.avatar} imageUrl={avatar.state.imageUrl} label="" size={size} tier={passport?.tier} stageKey={stage?.current.key} /> : <AvatarPlaceholder size={size} />;
   useEffect(() => {
     if (!ready) return;
     let cancelled = false;

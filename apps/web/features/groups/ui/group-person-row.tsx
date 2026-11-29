@@ -1,4 +1,5 @@
 "use client";
+import { MemberAvatar } from "@/features/profile/ui/avatar";
 import { RewardIcon } from "@/components/fan-ui/reward-icon";
 import type { ReactNode } from "react";
 import { ChevronRight, UserRound } from "lucide-react";
@@ -20,9 +21,11 @@ export function GroupPersonHearts({ hearts, locale }: { hearts: number; locale: 
 }
 
 /** One fan: 56px, avatar 40, a line between rows. A button only when the viewer may open the profile. */
-export function GroupPersonRow({ nickname, avatarUrl, badge, meta, rank, rankLabel, score, onOpen, selected }: {
+export function GroupPersonRow({ nickname, avatarUrl, tier, badge, meta, rank, rankLabel, score, onOpen, selected }: {
   nickname: string;
   avatarUrl: string | null;
+  /** 사진 휘장의 등급(그 페이지 패스포트). 아티스트·패스포트 없는 회원은 넘기지 않는다. */
+  tier?: string | null;
   /** Beside the name on the first line, like the grade tag. */
   badge?: ReactNode;
   meta?: ReactNode;
@@ -34,7 +37,7 @@ export function GroupPersonRow({ nickname, avatarUrl, badge, meta, rank, rankLab
 }) {
   const body = <span className={styles.personBody}>
     {rank != null && <span className={styles.rank} aria-label={rankLabel}>{rank}</span>}
-    {avatarUrl ? <img src={avatarUrl} alt="" width={40} height={40} className={styles.avatar}/> : <span className={styles.avatar}><UserRound size={22} aria-hidden="true"/></span>}
+    {avatarUrl ? <MemberAvatar src={avatarUrl} size={40} className={styles.avatar} tier={publicAuthorTierSchema.safeParse(tier).data}/> : <span className={styles.avatar}><UserRound size={22} aria-hidden="true"/></span>}
     <span className={styles.identity}>{badge == null ? <strong>{nickname}</strong> : <span className={styles.nameLine}><strong>{nickname}</strong>{badge}</span>}{meta != null && <span className={styles.meta}>{meta}</span>}</span>
     {score != null && <strong className={styles.score}>{score}</strong>}
     {onOpen && score == null && <ChevronRight className={styles.chevron} size={18} aria-hidden="true"/>}

@@ -1,4 +1,5 @@
 "use client";
+import { MemberAvatar } from "@/features/profile/ui/avatar";
 import Link from "../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
@@ -80,7 +81,7 @@ export function ChatDock({ locale, target }: { locale: AppLocale; target: ChatDo
 
   return <section ref={root} className={styles.dock} role="dialog" aria-labelledby={title} onKeyDown={onKeyDown} data-chat-dock>
     <header className={styles.header}>
-      {target.avatarUrl ? <img src={target.avatarUrl} alt="" width={32} height={32} className={styles.avatar}/> : <span className={styles.avatar}><UsersRound size={18} aria-hidden/></span>}
+      {target.avatarUrl ? <MemberAvatar src={target.avatarUrl} size={32} className={styles.avatar} member={{ kind: "profile", id: target.profileId }}/> : <span className={styles.avatar}><UsersRound size={18} aria-hidden/></span>}
       <h2 id={title} className={styles.name}>{target.nickname}</h2>
       <Link href={expand as Route} className={styles.icon} aria-label={reachText(locale, "expand")} title={reachText(locale, "expand")} onClick={closeChatDock}><Maximize2 size={18} aria-hidden/></Link>
       <FanAction variant="text" ariaLabel={profileConnectionCopy(locale).close} onClick={close} leadingIcon={<X size={20} aria-hidden/>}/>
