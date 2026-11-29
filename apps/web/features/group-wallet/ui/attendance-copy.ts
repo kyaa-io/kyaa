@@ -21,3 +21,7 @@ const recordLink: Record<AppLocale,string> = {ko:'내 출석 기록 보기',get 
 export function attendanceRecordLabel(locale: AppLocale) { return recordLink[locale]; }
 const pendingTitle: Record<AppLocale,string> = {ko:'요청을 확인하고 있어요',get mn() { return this.en; }, en:'Checking your request',ja:'リクエストを確認しています','zh-Hans':'正在确认请求','zh-Hant':'正在確認請求',es:'Comprobando tu solicitud',id:'Memeriksa permintaanmu',vi:'Đang kiểm tra yêu cầu',th:'กำลังตรวจสอบคำขอ',pt:'A verificar o seu pedido',fr:'Vérification de votre demande',ru:'Проверяем ваш запрос'};
 export function walletPendingTitle(locale: AppLocale) { return pendingTitle[locale]; }
+const recoverTitle: Record<AppLocale,string> = {ko:'오늘부터 다시 이어가요',get mn() { return this.en; }, en:'Pick your streak back up today',ja:'今日からまた続けましょう','zh-Hans':'从今天起重新连续签到','zh-Hant':'從今天起重新連續簽到',es:'Retoma tu racha hoy',id:'Lanjutkan lagi mulai hari ini',vi:'Tiếp tục chuỗi từ hôm nay',th:'เริ่มต่อเนื่องใหม่ตั้งแต่วันนี้',pt:'Retome a sua sequência hoje',fr:'Reprenez votre série dès aujourd’hui',ru:'Продолжите серию с сегодняшнего дня'};
+export function attendanceRecoverLabel(locale: AppLocale) { return recoverTitle[locale]; }
+const tomorrowLabel: Record<AppLocale,string> = {ko:'내일 오면',get mn() { return this.en; }, en:'Tomorrow',ja:'明日は','zh-Hans':'明天可得','zh-Hant':'明天可得',es:'Mañana',id:'Besok',vi:'Ngày mai',th:'พรุ่งนี้',pt:'Amanhã',fr:'Demain',ru:'Завтра'};
+export function attendanceTomorrowLabel(locale: AppLocale) { return tomorrowLabel[locale]; }

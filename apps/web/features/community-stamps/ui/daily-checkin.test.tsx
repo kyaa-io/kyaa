@@ -49,6 +49,22 @@ describe("DailyCheckin", () => {
     expect(screen.getByText("이번 달 1일 출석")).toBeInTheDocument();
   });
 
+  it("says to pick it up again from today when the last check-in is older than yesterday", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => response({ today: "2026-09-14", stamps: [{ id: "11111111-1111-4111-8111-111111111111", kind: "daily_checkin", celebritySlug: "kara", issuedAt: "2026-09-10T03:00:00.000Z", mint }] })));
+    render(<DailyCheckin creator="kara" locale="ko" month="2026-09" onCheckedDatesChange={vi.fn()} />);
+    expect(await screen.findByRole("heading", { name: "오늘부터 다시 이어가요" })).toBeInTheDocument();
+  });
+
+  it("keeps the plain title for a first visit and for someone who checked in yesterday", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => response({ today: "2026-09-14", stamps: [] })));
+    const first = render(<DailyCheckin creator="kara" locale="ko" month="2026-09" onCheckedDatesChange={vi.fn()} />);
+    expect(await screen.findByRole("heading", { name: "오늘의 출석" })).toBeInTheDocument();
+    first.unmount();
+    vi.stubGlobal("fetch", vi.fn(async () => response({ today: "2026-09-14", stamps: [{ id: "11111111-1111-4111-8111-111111111111", kind: "daily_checkin", celebritySlug: "kara", issuedAt: "2026-09-13T03:00:00.000Z", mint }] })));
+    render(<DailyCheckin creator="kara" locale="ko" month="2026-09" onCheckedDatesChange={vi.fn()} />);
+    expect(await screen.findByRole("heading", { name: "오늘의 출석" })).toBeInTheDocument();
+  });
+
   it("locks repeated clicks and refreshes owned views only after a successful POST", async () => {
     let resolvePost!: (value: Response) => void;
     const post = new Promise<Response>((resolve) => { resolvePost = resolve; });
