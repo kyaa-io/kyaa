@@ -78,12 +78,16 @@ const failureTitle = {
 } as const;
 type Sheet = null | "login" | "birth";
 
+/** 주소의 최애 값. 알 수 없는 값이면 창하. */
+function starCharacterOf(value: string | null | undefined): StarCharacterId {
+  return starCharacters.find((c) => c.id === value)?.id ?? "changha";
+}
+
 function readUrl() {
   const params = new URLSearchParams(window.location.search);
-  const character = starCharacters.find((c) => c.id === params.get("c"));
   return {
     step: parseStarStep(params.get("step")),
-    character: character?.id ?? "changha",
+    character: starCharacterOf(params.get("c")),
     readingId: params.get("r"),
   };
 }
@@ -119,9 +123,12 @@ function writeUrl(
 
 export function StarFlow({
   locale,
+  initialCharacter,
   restoring: restoringFromUrl = false,
 }: {
   locale: AppLocale;
+  /** 주소의 ?c= 값. 고른 최애의 장면을 첫 렌더부터 그린다. */
+  initialCharacter?: string;
   /** 주소에 단계와 결과가 있어 저장된 결과를 불러오는 중이면 입장 화면 대신 불러오는 모양을 그린다. */
   restoring?: boolean;
 }) {
@@ -133,7 +140,7 @@ export function StarFlow({
   const koNickname = locale === "ko" ? nickname : null;
   const [step, setStep] = useState<StarStep>("enter");
   const [picked, setPicked] = useState<"why" | "pair" | null>(null);
-  const [character, setCharacter] = useState<StarCharacterId>("changha");
+  const [character, setCharacter] = useState<StarCharacterId>(() => starCharacterOf(initialCharacter));
   const [reading, setReading] = useState<StarReading>();
   const [phase, setPhase] = useState<Phase>("idle");
   const [failure, setFailure] = useState<Failure>("network");

@@ -361,3 +361,17 @@
 @media (min-width: 1024px) {
   .select .rank li:not([data-gap]) { min-height: var(--space-8); }
 }
+
+/* 콘텐츠 맵: 2구간 끝에서 멈춘 판 가운데의 멈춤 표시 */
+.stopMark {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: grid;
+  place-items: center;
+  width: var(--space-12);
+  height: var(--space-12);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-accent);
+  transform: translate(-50%, -50%);
+}

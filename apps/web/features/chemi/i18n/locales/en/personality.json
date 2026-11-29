@@ -52,7 +52,12 @@
     "letterF": "Feeling",
     "letterJ": "Judging",
     "letterP": "Perceiving",
-    "backToList": "Chemi list"
+    "backToList": "Chemi list",
+    "chartLabel": "Type match chart",
+    "level4": "Fill each other in",
+    "level3": "Talk flows",
+    "level2": "Learn from each other",
+    "level1": "Work at it"
   },
   "quiz": [
     {

@@ -20,3 +20,12 @@ export function chemiFeatures() {
 export function chemiTopupEnabled() {
   return chemiEnabled() && process.env.APP_ENV === "dev" && process.env.CHEMI_TOPUP_ENABLED === "true";
 }
+
+/**
+ * 콘텐츠 맵 첫 완주 마일리지 칸. CHEMI_COURSE_REWARD 를 정하면 그 값이 이기고("true"만 연다),
+ * 정하지 않으면 DEV·미리보기에서만 열린다. 운영에 마일리지가 아직 없으면 닫아 둔다.
+ */
+export function chemiCourseRewardEnabled() {
+  const value = process.env.CHEMI_COURSE_REWARD;
+  return value === undefined ? chemiPreview() : value === "true";
+}

@@ -1,0 +1,99 @@
+/*
+ * 16×16 궁합표. 한 가지 강조색의 네 단계(옅음→진함)라서 색을 못 봐도 명도 순서가 남고, 칸마다 단계 이름이 글자로 들어 있다.
+ * 줄 높이는 26 고정, 폭은 칸이 나눠 가진다. 768 미만은 최애 세 명의 열만 보여 가로 스크롤 없이 단계 이름을 칸 안에 적는다.
+ */
+.chart {
+  --level-1: var(--color-accent-soft);
+  --level-2: var(--color-accent-line);
+  --level-3: color-mix(in srgb, var(--color-accent) 55%, var(--color-surface));
+  --level-4: var(--color-accent);
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table th, .table td {
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+}
+/* 줄 머리 폭 56. 열 머리 높이는 최애 열(얼굴 + 글자)이 정한다. */
+.table thead td, .table tbody th { width: 3.5rem; }
+.table thead th {
+  height: var(--space-8);
+  padding-bottom: var(--space-1);
+  vertical-align: bottom;
+  color: var(--color-muted);
+}
+.table thead th[data-favorite] { height: 3.5rem; }
+.table th > * { display: block; margin-inline: auto; }
+.table th[data-hit] { color: var(--color-accent-ink); }
+.table tbody th { color: var(--color-muted); padding-inline-end: var(--space-2); text-align: end; }
+.table tbody th[data-hit] { color: var(--color-accent-ink); }
+.face { border-radius: 50%; object-fit: cover; }
+
+/* 칸: 1px 흰 선으로 나눈 네모. */
+.table td[data-level] {
+  height: 1.625rem;
+  border: 1px solid var(--color-surface);
+  background: var(--level-1);
+  color: var(--color-ink);
+  position: relative;
+}
+.table td[data-level="1"] { background: var(--level-1); }
+.table td[data-level="2"] { background: var(--level-2); }
+.table td[data-level="3"] { background: var(--level-3); }
+.table td[data-level="4"] { background: var(--level-4); color: var(--color-surface); }
+.table td[data-hit] { outline: 2px solid var(--color-ink); outline-offset: -2px; z-index: 1; }
+
+/* 단계 이름: 넓은 화면은 읽어 주는 글만, 390 은 칸 안에 보인다. */
+.levelText {
+  color: inherit;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.legend > li { display: flex; align-items: center; gap: var(--space-2); }
+.swatch {
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-4);
+  border: 1px solid var(--color-line);
+  background: var(--level-1);
+}
+.swatch[data-level="2"] { background: var(--level-2); }
+.swatch[data-level="3"] { background: var(--level-3); }
+.swatch[data-level="4"] { background: var(--level-4); }
+
+@media (max-width: 47.99rem) {
+  .table thead td, .table tbody th { width: 4rem; }
+  .table thead th:not([data-favorite]), .table tbody td:not([data-favorite]) { display: none; }
+  .table td[data-level] { height: 2rem; }
+  .legend { display: none; }
+  .table td .levelText {
+    color: inherit;
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+}

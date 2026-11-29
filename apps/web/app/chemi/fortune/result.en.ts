@@ -1,14 +1,4 @@
-import type { FortuneEvidence, FortuneField } from "./depth";
-import type { Band } from "./result-copy";
-
-export const englishFieldNotes: Record<FortuneField, Record<Band, string>> = {
-  fandom: { high: "Make time for a favorite performance or a deep dive.", mid: "Pick one thing you’ve been looking forward to.", low: "Revisit a favorite before starting something new." },
-  people: { high: "If someone offers help, take them up on it.", mid: "Have a short chat with someone you feel at ease with.", low: "Give yourself room to listen before you reply." },
-  work: { high: "Use the momentum to learn or organize your notes.", mid: "Keep going at your usual pace.", low: "Break the hardest task into smaller steps." },
-  rest: { high: "A little movement can help you feel refreshed.", mid: "Take breaks before you feel tired.", low: "Keep the evening quiet and give yourself time to sleep." },
-  love: { high: "Reach out first and say what you mean simply.", mid: "A warm reply is enough today.", low: "Give a difficult conversation another day." },
-  money: { high: "Enjoy small gains and give large purchases a day.", mid: "Review expenses before buying anything extra.", low: "Put off impulse purchases for today." },
-};
+import type { FortuneEvidence } from "./depth";
 
 export const englishStages: Record<string, [string, string]> = {
   장생: ["Birth", "Start small with something new."],

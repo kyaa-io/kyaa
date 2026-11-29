@@ -52,7 +52,12 @@
     "letterF": "Perasaan",
     "letterJ": "Menilai",
     "letterP": "Mengamati",
-    "backToList": "Daftar Chemi"
+    "backToList": "Daftar Chemi",
+    "chartLabel": "Tabel kecocokan tipe",
+    "level4": "Saling melengkapi",
+    "level3": "Mudah nyambung",
+    "level2": "Saling belajar",
+    "level1": "Perlu penyesuaian"
   },
   "quiz": [
     {

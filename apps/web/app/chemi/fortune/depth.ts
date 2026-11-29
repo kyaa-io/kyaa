@@ -9,6 +9,7 @@
 import type { TenGod } from "../saju/chart";
 import { tenGodPlain, tenGodShort } from "../saju/terms";
 import type { FortuneCharacterId } from "./lines";
+import { fortuneFieldTip } from "./more";
 import { band, fieldNotes, flowNotes, stageNotes, type Band } from "./result-copy";
 
 export type FortuneEvidence = {
@@ -573,7 +574,7 @@ export function fortuneFieldNote(field: FortuneField, score: number, voice: Voic
 }
 
 /**
- * 분야 한 칸을 펼쳤을 때의 풀이. 점수 구간 문장 + 오늘 십신이 그 분야에 주는 문장 + 여섯 분야 중 자리.
+ * 분야 한 칸의 풀이. 점수 구간 문장 + 오늘 십신이 그 분야에 주는 문장 + 언제 무엇을 하면 좋은지 구체적인 한 문장(more.ts) + 여섯 분야 중 자리.
  * `shown`: 머리 줄에 이미 보인 점수 구간 문장은 되풀이하지 않는다.
  */
 export function fortuneFieldDetail(
@@ -587,6 +588,7 @@ export function fortuneFieldDetail(
   const sentences: string[] = [];
   if (!shown) sentences.push(fortuneFieldNote(field, score, voice));
   if (isTenGod(evidence.tenGod)) sentences.push(groupField[voice][groupOf[evidence.tenGod]][field]);
+  sentences.push(fortuneFieldTip(field, score, voice));
   if (rank) sentences.push(rankLine[voice][rank]);
   return {
     // 점수는 바로 위 칸 머리에 이미 보여 근거 줄에 되풀이하지 않는다.

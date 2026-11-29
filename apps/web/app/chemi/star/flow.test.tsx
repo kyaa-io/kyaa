@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { renderToString } from "react-dom/server";
 import fixture from "./reading.fixture.json";
 import { StarFlow } from "./flow";
 
@@ -249,4 +250,14 @@ it("ignores a slow restore that succeeds after the history moved to another resu
   expect(window.location.search).toContain("r=b");
   expect(window.location.search).not.toContain("r=a");
   expect(screen.getByRole("heading", { name: "왜 그런지" })).toBeTruthy();
+});
+
+it("draws the chosen favorite's scene from the first render, before any effect runs", () => {
+  stubFetch();
+  for (const id of ["elina", "yuna"]) {
+    const html = renderToString(<StarFlow locale="ko" initialCharacter={id} />);
+    expect(html).toContain(`hero-${id}-p-v1.webp`);
+    expect(html).not.toContain("hero-changha");
+  }
+  expect(renderToString(<StarFlow locale="ko" initialCharacter="nobody" />)).toContain("hero-changha-p-v1.webp");
 });

@@ -52,7 +52,12 @@
     "letterF": "感情",
     "letterJ": "判断",
     "letterP": "知覚",
-    "backToList": "ケミ一覧"
+    "backToList": "ケミ一覧",
+    "chartLabel": "タイプ別の相性表",
+    "level4": "補い合う",
+    "level3": "話が通じる",
+    "level2": "学び合う",
+    "level1": "歩み寄る"
   },
   "quiz": [
     {

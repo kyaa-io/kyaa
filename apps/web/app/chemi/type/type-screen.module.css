@@ -1,68 +1,35 @@
 /*
- * 입구와 여섯 단계가 함께 쓰는 장면 틀. 기본 모양은 fortune/scene.module.css(page·stage·art·controls)를 그대로 쓰고,
- * 여기서는 이 화면에만 필요한 것을 .frame[data-type-frame] 아래에서 덧댄다.
- * 1024 미만: 그림이 위, 패널이 그림 아래쪽에 겹쳐 앉는다(480~1023 은 겹치지 않고 그림 아래에 둔다). 1024+: 그림이 장면을 채우고 패널이 왼쪽 아래에 앉는다.
+ * 입구와 여섯 단계의 틀. 그림 없이 글(.panel)과 궁합표(TypeChart)만 둔다.
+ * split(입구·결과·궁합): 1024+ 은 왼쪽 글 · 오른쪽 궁합표 두 칸(표는 스크롤을 따라온다), 그 아래 폭은 글 아래에 표.
+ * center(직접 입력·테스트·최애 고르기·보너스): 모든 폭에서 가운데 읽는 폭(720) 한 칸.
  */
-.stage {
-  --type-art-height: min(36svh, 18.75rem);
-  /* 패널은 그림 높이에서 64만큼 겹치도록 내려앉는다(음수 마진 대신 양수 값으로 계산). */
-  --type-art-reach: calc(var(--type-art-height) - var(--space-16));
-  --type-stage-height: min(62svh, 35rem);
-}
-.frame[data-type-frame] {
-  min-height: 0;
-  grid-template-rows: auto;
-}
-.frame[data-type-frame] .stage {
+.frame {
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  align-items: start;
-  min-height: 0;
-  overflow: clip;
+  gap: var(--fan-section-gap);
+  padding-block: var(--space-3) var(--space-4);
 }
-.frame[data-type-frame] .art {
-  grid-area: 1 / 1;
-  position: relative;
-  inset: auto;
-  z-index: auto;
-  align-self: start;
-  height: var(--type-art-height);
-}
-.frame[data-type-frame] .art img { object-position: center 20%; }
-.frame[data-type-frame] .panel {
-  grid-area: 1 / 1;
-  position: relative;
-  z-index: 1;
-  margin-top: var(--type-art-reach);
-}
+.panel { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+.panel > h1 { margin: 0; }
+.frame[data-type-layout="center"] { max-width: var(--band-read); margin-inline: auto; width: 100%; }
 
-/* 태블릿 폭: 그림이 넓어져 얼굴이 낮게 앉으므로 패널은 그림과 겹치지 않고 그림 바로 아래에 둔다. */
-@media (min-width: 30rem) and (max-width: 63.99rem) {
-  .stage {
-    --type-art-height: min(46svh, 26rem);
-    --type-art-reach: var(--type-art-height);
-  }
-  /* 장면 기본 규칙이 48rem 부터 패널을 420 폭 왼쪽 카드로 줄이므로, 그림 아래에서는 390 처럼 가로를 꽉 채운다. */
-  .frame[data-type-frame] .panel {
-    width: auto;
-    margin-inline: var(--space-4);
-    margin-bottom: var(--space-4);
-  }
+/* 768~1023: 글은 가운데 좁은 폭, 표는 그 아래 전폭. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .frame[data-type-layout="split"] .panel { width: min(100%, 26rem); margin-inline: auto; }
 }
-
 @media (min-width: 64rem) {
-  .frame[data-type-frame] .stage { min-height: var(--type-stage-height); }
-  /* 장면이 길어져도(궁합 다섯 칸) 그림은 화면 높이만큼만 차지하고 스크롤을 따라온다. */
-  .frame[data-type-frame] .art {
+  .frame[data-type-layout="split"] {
+    grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr);
+    gap: var(--col-gap);
+    align-items: start;
+  }
+  .frame[data-type-layout="split"] > [data-type-chart] {
     position: sticky;
     top: calc(var(--fan-header-height, 68px) + var(--space-4));
-    height: var(--type-stage-height);
   }
-  .frame[data-type-frame] .art img { object-position: right 25%; }
-  .frame[data-type-frame] .panel {
-    align-self: end;
-    margin-top: var(--space-8);
-  }
+}
+@media (min-width: 80rem) {
+  .frame[data-type-layout="split"] { grid-template-columns: minmax(24rem, 32rem) minmax(0, 1fr); }
 }
 
 /* 입구: 최애 세 명의 유형 세 칸(얼굴·이름·4글자). 칸 테두리·면 없이 패널 위에 바로 놓는다. 칸 폭은 내용이 아니라 패널 폭을 셋으로 나눈 값이라 13개 언어에서 넘치지 않는다. */
@@ -120,22 +87,38 @@
 }
 .axes > * { max-width: 100%; }
 
-/* 간단 테스트: 두 선택 칸을 패널 안에서 위아래로 쌓는다. */
+/* 간단 테스트: 한 문항 = A 문장 · 네 칸 척도 · B 문장을 위에서 아래로. 바깥 칸이 크고 안쪽 칸이 작다. */
 .quiz { display: grid; gap: var(--space-4); }
 .step { color: var(--color-accent-ink); font-variant-numeric: tabular-nums; }
-.options { display: grid; gap: var(--space-3); }
-.option {
+.item { display: grid; gap: var(--space-3); }
+.item > p { margin: 0; }
+.scale {
   display: grid;
-  gap: var(--space-3);
-  align-content: space-between;
-  padding-top: var(--space-4);
-  border-top: thin solid var(--color-line-subtle);
-}
-.answers {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-2);
 }
+/* 척도 한 칸 = FanAction(글자 행동) 위에 동그라미, 아래에 글. 누르는 영역은 FanAction 의 44 를 따른다. */
+.scale .scaleStep {
+  flex-direction: column;
+  height: auto;
+  min-height: var(--min-target);
+  padding: var(--space-2) var(--space-1);
+  white-space: normal;
+  text-align: center;
+}
+.dot {
+  display: block;
+  width: var(--space-8);
+  height: var(--space-8);
+  border: 1px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+.dot[data-strength="1"] { width: var(--space-6); height: var(--space-6); margin-block: var(--space-1); }
+@media (hover: hover) and (pointer: fine) {
+  .scaleStep:hover .dot { border-color: var(--color-accent); background: var(--color-accent-soft); }
+}
+.scaleStep:active .dot { background: var(--color-accent-soft); border-color: var(--color-accent); }
 
 /* 4글자 타일 */
 .tiles {
@@ -160,6 +143,10 @@
   gap: var(--space-3) var(--space-2);
 }
 .tiles[data-labelled] > li { text-align: center; overflow-wrap: anywhere; }
+/* 1280+ 은 글 칸이 512 라 네 칸이 한 줄에 들어간다. */
+@media (min-width: 80rem) {
+  .tiles[data-labelled] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .cards :is(p, h3) { margin: 0; }
 .tile {
   display: grid;
