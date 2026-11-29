@@ -7,14 +7,15 @@ import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanState } from "@/components/fan-ui/fan-state";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { BirthSheet, type BirthInput } from "../fortune/birth-sheet";
-import { saveBirth } from "../fortune/reading";
+import { ChemiRequestError, saveBirth } from "../fortune/reading";
+import { Under14 } from "../fortune/under-14";
 import { NewYearResult, type NewYearSummary } from "./result";
 import styles from "../fortune/scene.module.css";
 
 type Catalog = typeof import("@/features/chemi/i18n/locales/ko/chemi.json");
 export function NewYearEntry({ catalog, locale }: { catalog: Catalog; locale: AppLocale }) {
   const { getAccessToken, login } = useByUsAuth();
-  const [state, setState] = useState<"entry" | "empty" | "locked" | "error" | "result">("entry");
+  const [state, setState] = useState<"entry" | "empty" | "locked" | "error" | "under14" | "result">("entry");
   const [busy, setBusy] = useState(false);
   const [birthOpen, setBirthOpen] = useState(false);
   const [summary, setSummary] = useState<NewYearSummary | null>(null);
@@ -38,10 +39,13 @@ export function NewYearEntry({ catalog, locale }: { catalog: Catalog; locale: Ap
         setSummary(result.summary);
         setState("result");
       } else throw new Error();
-    } catch { setState("error"); }
+    } catch (error) {
+      setState(error instanceof ChemiRequestError && error.code === "CHEMI_UNDER_14" ? "under14" : "error");
+    }
     finally { setBusy(false); setBirthOpen(false); }
   }
 
+  if (state === "under14") return <Under14 locale={locale} />;
   if (state === "result" && summary) return <NewYearResult summary={summary} catalog={catalog} locale={locale} />;
 
   return <div className={styles.page} data-chemi-hide-dm="">
