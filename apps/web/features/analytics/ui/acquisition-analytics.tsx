@@ -32,7 +32,7 @@ const landingLabels = {
   home: { ko: "홈", en: "Home" }, creator_directory: { ko: "팬페이지 목록", en: "Fan page directory" },
   creator: { ko: "팬페이지", en: "Fan page" }, live_directory: { ko: "LIVE 목록", en: "LIVE directory" },
   live: { ko: "LIVE", en: "LIVE" }, benefit: { ko: "혜택·선물", en: "Benefits & gifts" },
-  fan_guide: { ko: "팬 가이드", en: "Fan guide" },
+  fan_guide: { ko: "팬 가이드", en: "Fan guide" }, other: { ko: "그 밖의 화면", en: "Other pages" },
 } as const;
 const columns = [
   ["acquisitions", "유입 회원", "Acquired members"],

@@ -20,6 +20,10 @@ export const VERIFIED_EMAIL_REQUIRED = "VERIFIED_EMAIL_REQUIRED";
 export const APPLE_REAUTHENTICATION_REQUIRED = "APPLE_REAUTHENTICATION_REQUIRED";
 export const SESSION_SYNCHRONIZATION_TIMEOUT = "SESSION_SYNCHRONIZATION_TIMEOUT";
 export const SESSION_SYNCHRONIZATION_FAILED = "SESSION_SYNCHRONIZATION_FAILED";
+/** Refusals that ask one more thing of the fan. LoginStepGate shows them over any address; nothing navigates for them. */
+export function isLoginStepError(error: string | null): boolean {
+  return error === VERIFIED_EMAIL_REQUIRED || error === APPLE_REAUTHENTICATION_REQUIRED;
+}
 const SDK_OPERATION_TIMEOUT_MS = 30_000;
 const WALLET_RECONCILIATION_TIMEOUT_MS = 5_000;
 // Privy itself waits up to 30 s for its wallet frame before it starts creating (SDK 3.35.1), so a shorter deadline gave up
@@ -309,12 +313,17 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
         setError(nextError);
         setSnapshot({ ready: false, pending: false, ownerId, generation, destination: null });
         const location = browserLocation();
+        const needsStep = isLoginStepError(nextError);
         // A page that skipped the browser creation and still failed lets the next try create it in the browser again.
         if (!walletHungRef.current) forgetWalletGaveUp();
         else {
-          window.location.replace(location && !isLoginLocation(location) && location !== provisionalDestination ? location : loginPath);
+          // Only a sign-in in progress raises a step again, so its new page has to be the one that starts it: /login.
+          window.location.replace(!needsStep && location && !isLoginLocation(location) && location !== provisionalDestination ? location : loginPath);
           return;
         }
+        // LoginStepGate draws a step wherever the fan is. On /login, LoginPage already shows the failure, and a move to
+        // /login from there is taken by @modal/(.)login, which would put a second copy over it.
+        if (needsStep || (location && isLoginLocation(location))) return;
         if (location === provisionalDestination || location === transition.sourceLocation) (router.replace as (href: string) => void)(loginPath);
       } finally {
         if (synchronizationRef.current?.promise === promise) synchronizationRef.current = null;

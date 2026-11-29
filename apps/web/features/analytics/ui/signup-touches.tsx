@@ -22,6 +22,7 @@ const number = (value: number, locale: AdminLocale) => new Intl.NumberFormat(loc
 const pathLabels: Record<string, readonly [string, string]> = {
   unrecorded: ["기록 시작 전 가입", "Before recording"],
   no_cookie: ["쿠키 없음", "No cookie"],
+  not_captured: ["모름(기록 요청 없음)", "Unknown (never reported)"],
   direct: ["직접 방문", "Direct"],
   invite: ["초대 코드", "Invite code"],
 };

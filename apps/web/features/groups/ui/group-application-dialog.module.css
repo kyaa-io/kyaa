@@ -14,7 +14,6 @@
 .optionalBody { display:grid; gap:12px; padding:8px 0 16px; }
 .optional summary::after { content:'+'; margin-left:auto; font-size:20px; font-weight:var(--fan-body-weight); }
 .optional[open] summary::after { content:'−'; }
-.kind { display:grid; gap:var(--space-2); }
 
 /* 개설 신청 페이지 2단: 본문 칸을 폼이 채우고 사이드는 오른쪽 360px. 폼을 가운데 띄워 사이에 빈 칸을 만들지 않는다. */
 @media (min-width: 64rem) {

@@ -30,8 +30,8 @@ export function TabLabel({ item }: { item: FanTabItem }) {
 
 /** Keeps the selected tab visible. Aligns on mount, when `current` changes, and after a width change only
  * if the tab is no longer fully visible, so manual scrolling is kept. Only the strip's own scrollLeft moves. */
-function useKeepSelectedVisible(current: string, firstKey: string | undefined) {
-  const ref = useRef<HTMLElement>(null);
+export function useKeepSelectedVisible<T extends HTMLElement = HTMLElement>(current: string, firstKey: string | undefined) {
+  const ref = useRef<T>(null);
   useEffect(() => {
     const nav = ref.current;
     if (!nav) return;

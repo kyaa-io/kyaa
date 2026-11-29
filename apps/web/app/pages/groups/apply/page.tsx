@@ -13,5 +13,5 @@ export default async function Page({searchParams}:{searchParams:Promise<{locale?
   if(query.view==="mine"||query.applicationId)return <GroupApplicationStatusScreen locale={locale}/>;
   const pass=typeof query.pass==="string"?query.pass:undefined;
   if(pass)return <GroupLeaderOpen locale={locale} pass={pass} initialName={query.name?.trim().slice(0,100)}/>;
-  return <GroupApplication locale={locale} initialKind={query.kind==="fan"||query.kind==="brand"?query.kind:"hobby"} initialName={query.name?.trim().slice(0,100)}/>;
+  return <GroupApplication locale={locale} initialKind={query.kind==="fan"?"fan":"brand"} initialName={query.name?.trim().slice(0,100)}/>;
 }

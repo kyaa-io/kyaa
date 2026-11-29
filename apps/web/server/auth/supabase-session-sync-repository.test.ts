@@ -176,16 +176,18 @@ describe("SupabaseSessionSyncRepository profile state", () => {
 describe("recordAcquisitionTouch", () => {
   const touch = { src: "x", med: "kol", cmp: "alina", app: "x" as const, lp: "/s/raffle", at: "2026-11-26T10:00:00.000Z" };
 
-  it("hands both visit cookies to the database, which keeps them only for a new account", async () => {
+  const handoff = { channel: "kol" as const, landing: "benefit" as const, occurredAt: touch.at, utmSource: "x" };
+
+  it("hands both visits and the acquisition event to the database, which keeps them only for a new account", async () => {
     const rpc = vi.fn().mockResolvedValue({ data: true, error: null });
-    await recordAcquisitionTouch({ rpc }, "user-1", { first: touch, last: null });
-    expect(rpc).toHaveBeenCalledWith("record_app_user_acquisition_touch", { p_app_user_id: "user-1", p_first: touch, p_last: null });
+    await recordAcquisitionTouch({ rpc }, "user-1", { first: touch, last: touch, handoff });
+    expect(rpc).toHaveBeenCalledWith("record_app_user_acquisition_touch", { p_app_user_id: "user-1", p_first: touch, p_last: touch, p_handoff: handoff });
   });
 
   it("never fails sign-in when recording fails", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    await expect(recordAcquisitionTouch({ rpc: vi.fn().mockResolvedValue({ data: null, error: { message: "down" } }) }, "user-1", { first: null, last: null })).resolves.toBeUndefined();
-    await expect(recordAcquisitionTouch({ rpc: vi.fn().mockRejectedValue(new TypeError("fetch failed")) }, "user-1", { first: touch, last: touch })).resolves.toBeUndefined();
+    await expect(recordAcquisitionTouch({ rpc: vi.fn().mockResolvedValue({ data: null, error: { message: "down" } }) }, "user-1", { first: touch, last: touch, handoff })).resolves.toBeUndefined();
+    await expect(recordAcquisitionTouch({ rpc: vi.fn().mockRejectedValue(new TypeError("fetch failed")) }, "user-1", { first: touch, last: touch, handoff })).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalledWith("[fan-flow] recovery required", expect.objectContaining({ stage: "session.acquisition" }));
   });
 });

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PrivyBridgeContext, type PrivyBridge, type PrivyOAuthListener } from "@/features/auth/client/privy-bridge";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { LoginPage } from "./login-page";
+import { LoginStepGate } from "./login-step-gate";
 import { ByUsSessionProvider, WALLET_CREATION_TIMEOUT_MS } from "./byus-session-provider";
 import { signupFunnelTracker } from "../features/analytics/client/signup-funnel-tracker";
 import { AdminLogin } from "./admin/admin-login";
@@ -14,6 +15,7 @@ const navigation = vi.hoisted(() => ({ replace: vi.fn(), back: vi.fn(), query: "
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: navigation.replace, back: navigation.back }),
   useSearchParams: () => new URLSearchParams(navigation.query),
+  usePathname: () => "/login",
 }));
 
 const wallet = { type: "wallet", chainType: "ethereum", connectorType: "embedded", walletClientType: "privy" };
@@ -42,6 +44,8 @@ function makeBridge(): PrivyBridge {
 
 const withBridge = (children: ReactNode) => <PrivyBridgeContext.Provider value={bridge}>{children}</PrivyBridgeContext.Provider>;
 const fetchMock = vi.fn();
+// As in the app: LoginStepGate stands between the session and the page.
+const loginScreen = () => withBridge(<ByUsSessionProvider><LoginStepGate><LoginPage appleLoginEnabled /></LoginStepGate></ByUsSessionProvider>);
 
 beforeEach(() => {
   listeners = new Set();
@@ -143,7 +147,7 @@ describe("privy mode", () => {
     fetchMock.mockImplementation(async (url: string) => url === "/api/auth/session"
       ? new Response(JSON.stringify({ error: { code: "VERIFIED_EMAIL_REQUIRED" } }), { status: 403 })
       : new Response(JSON.stringify({ error: { code: "UNAUTHENTICATED" } }), { status: 401 }));
-    const view = render(withBridge(<ByUsSessionProvider><LoginPage appleLoginEnabled /></ByUsSessionProvider>));
+    const view = render(loginScreen());
     const link = await screen.findByRole("button", { name: "이메일로 계속하기" });
     expect(screen.getByText(/X 계정에는 이메일이 없어요/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "다른 계정으로 로그인" })).toBeEnabled();
@@ -156,7 +160,7 @@ describe("privy mode", () => {
       : new Response(JSON.stringify({ error: { code: "UNAUTHENTICATED" } }), { status: 401 }));
     state = { ...state, linkedAccounts: [{ type: "twitter_oauth" }, { type: "email" }] };
     bridge = { ...makeBridge(), refreshUser, openEmailLink: bridge.openEmailLink };
-    view.rerender(withBridge(<ByUsSessionProvider><LoginPage appleLoginEnabled /></ByUsSessionProvider>));
+    view.rerender(loginScreen());
     await waitFor(() => expect(sessionCalls()).toBeGreaterThan(before));
   });
   // RAFFLE-FUNNEL-CHECK-1123: inside X the "Google · Safari ↗" link did nothing (X ignores x-safari-https://). It is replaced by
@@ -277,6 +281,54 @@ describe("privy mode", () => {
       .toEqual([["failed", "wallet", "timeout"], ["succeeded", "session", "none"]]);
   });
 
+  it("reloads to /login when a stuck wallet is followed by a step, even from a destination that rewrote its address", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const replace = vi.fn();
+    vi.stubGlobal("location", { ...window.location, pathname: "/", search: "", hash: "", replace, assign: vi.fn(), origin: "http://localhost", href: "http://localhost/" });
+    bridge = { ...makeBridge(), createWallet: vi.fn(() => new Promise<never>(() => {})) };
+    fetchMock.mockImplementation(async (url: string) => url === "/api/auth/session"
+      ? new Response(JSON.stringify({ error: { code: "VERIFIED_EMAIL_REQUIRED" } }), { status: 403 })
+      : new Response(null, { status: 401 }));
+    render(loginScreen());
+    await completeOAuth();
+    await act(async () => { await vi.advanceTimersByTimeAsync(WALLET_CREATION_TIMEOUT_MS + 1000); });
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/login?returnTo=%2Fmy%3Flocale%3Dko&locale=ko"));
+    expect(navigation.replace).not.toHaveBeenCalled();
+  });
+
+  it("retries once for an added email: a second refusal stays on the step without a loop", async () => {
+    state = { ready: true, authenticated: true, userId: "did:privy:x-fan", linkedAccounts: [{ type: "twitter_oauth" }] };
+    const refreshUser = vi.fn(async () => ({ id: "did:privy:x-fan", linkedAccounts: [wallet] }));
+    bridge = { ...makeBridge(), refreshUser };
+    fetchMock.mockImplementation(async (url: string) => url === "/api/auth/session"
+      ? new Response(JSON.stringify({ error: { code: "VERIFIED_EMAIL_REQUIRED" } }), { status: 403 })
+      : new Response(null, { status: 401 }));
+    const view = render(loginScreen());
+    expect(await screen.findByText("이메일을 확인해 주세요.")).toBeInTheDocument();
+    const sessionCalls = () => fetchMock.mock.calls.filter(([url]) => url === "/api/auth/session").length;
+    expect(sessionCalls()).toBe(1);
+    state = { ...state, linkedAccounts: [{ type: "twitter_oauth" }, { type: "email" }] };
+    bridge = { ...makeBridge(), refreshUser };
+    view.rerender(loginScreen());
+    await waitFor(() => expect(sessionCalls()).toBe(2));
+    expect(await screen.findByText("이메일을 확인해 주세요.")).toBeInTheDocument();
+    await act(() => new Promise<void>((resolve) => { setTimeout(resolve, 200); }));
+    expect(sessionCalls()).toBe(2);
+  });
+
+  // The other ways in: a failure that is not a step keeps its own screen, and the session provider must not stack a
+  // second login over the one already on /login (the move would be taken by @modal/(.)login).
+  it.each(["google", "apple", "email"] as const)("a failed %s sign-in still on /login does not move to /login again", async (provider) => {
+    signupFunnelTracker.beginLogin(provider, "provider", "ko");
+    vi.stubGlobal("location", { ...window.location, pathname: "/login", search: "?returnTo=%2Fmy&locale=ko", hash: "", replace: vi.fn(), assign: vi.fn(), origin: "http://localhost", href: "http://localhost/login?returnTo=%2Fmy&locale=ko" });
+    state = { ready: true, authenticated: true, userId: "did:privy:fan" };
+    bridge = { ...makeBridge(), refreshUser: vi.fn(async () => ({ id: "did:privy:fan", linkedAccounts: [wallet] })) };
+    fetchMock.mockImplementation(async () => new Response(null, { status: 500 }));
+    render(loginScreen());
+    expect(await screen.findByText("로그인 정보를 안전하게 연결하지 못했어요.")).toBeInTheDocument();
+    expect(navigation.replace.mock.calls.filter(([url]) => String(url).startsWith("/login"))).toEqual([]);
+  });
+
   it("does not start a second browser wallet on the page that follows a stuck one", async () => {
     window.sessionStorage.setItem("byus.wallet.gave-up.v1", "did:privy:fan");
     render(withBridge(<ByUsSessionProvider><LoginPage /></ByUsSessionProvider>));
@@ -302,12 +354,12 @@ describe("privy mode", () => {
     fetchMock.mockImplementation(async (url: string) => url === "/api/auth/session"
       ? new Response(JSON.stringify({ error: { code: "VERIFIED_EMAIL_REQUIRED" } }), { status: 403 })
       : new Response(null, { status: 401 }));
-    const view = render(withBridge(<ByUsSessionProvider><LoginPage /></ByUsSessionProvider>));
+    const view = render(loginScreen());
     expect(await screen.findByText("이메일을 확인해 주세요.")).toBeInTheDocument();
     const begin = vi.spyOn(signupFunnelTracker, "beginLogin");
     state = { ...state, linkedAccounts: [{ type: "twitter_oauth" }, { type: "email" }] };
     bridge = { ...makeBridge(), refreshUser };
-    view.rerender(withBridge(<ByUsSessionProvider><LoginPage /></ByUsSessionProvider>));
+    view.rerender(loginScreen());
     await waitFor(() => expect(begin).toHaveBeenCalledWith("twitter", "retry", "ko"));
   });
 

@@ -26,18 +26,6 @@ export const messages = {
     "fr": "Groupe",
     "ru": "Группа"
   },
-  "kindHobby": {
-    "ja": "趣味",
-    "zh-Hans": "兴趣",
-    "zh-Hant": "興趣",
-    "es": "Afición",
-    "id": "Hobi",
-    "vi": "Sở thích",
-    "th": "งานอดิเรก",
-    "pt": "Hobby",
-    "fr": "Loisir",
-    "ru": "Хобби"
-  },
   "kindBrand": {
     "ja": "ブランド",
     "zh-Hans": "品牌",

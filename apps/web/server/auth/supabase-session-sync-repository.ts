@@ -16,7 +16,7 @@ import {
 } from "../../features/reliability/client/request-deadline";
 import type { SessionSyncRepository } from "./session-sync";
 import { canDeferNotificationSync } from "./notification-sync-recovery";
-import type { Touch } from "@/features/analytics/domain/first-touch";
+import type { SignupTouches } from "@/features/analytics/domain/signup-first-touch";
 
 const SESSION_STAGE_TIMEOUT_MS = 20_000;
 const OPTIONAL_SYNC_TIMEOUT_MS = 2_000;
@@ -154,15 +154,15 @@ export class SupabaseSessionSyncRepository implements SessionSyncRepository {
   }
 }
 
-/** Copies the visit cookies onto a member created in the last hour (the database decides). Never blocks sign-in. */
+/** Keeps a new member's first touch and writes their acquisition event (the database decides who is new). Never blocks sign-in. */
 export async function recordAcquisitionTouch(
   client: { rpc(name: string, parameters: Record<string, unknown>): PromiseLike<{ error: unknown }> },
   userId: string,
-  touches: { first: Touch | null; last: Touch | null },
+  touches: SignupTouches,
 ): Promise<void> {
   try {
     const { error } = await withOperationDeadline(Promise.resolve(client.rpc("record_app_user_acquisition_touch", {
-      p_app_user_id: userId, p_first: touches.first, p_last: touches.last,
+      p_app_user_id: userId, p_first: touches.first, p_last: touches.last, p_handoff: touches.handoff,
     })), OPTIONAL_SYNC_TIMEOUT_MS);
     if (error) throw new Error("Acquisition touch was not recorded");
   } catch (error) {
@@ -170,7 +170,7 @@ export async function recordAcquisitionTouch(
   }
 }
 
-export function createSupabaseSessionSyncRepository(config: { url?: string; serviceRoleKey?: string; touches?: { first: Touch | null; last: Touch | null } }): SessionSyncRepository {
+export function createSupabaseSessionSyncRepository(config: { url?: string; serviceRoleKey?: string; touches?: SignupTouches }): SessionSyncRepository {
   const client = createClient(config.url, config.serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const touches = config.touches;
   return new SupabaseSessionSyncRepository(client as unknown as SessionSyncRpcClient, {
