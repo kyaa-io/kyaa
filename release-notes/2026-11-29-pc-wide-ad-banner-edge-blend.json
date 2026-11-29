@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "컴퓨터 화면의 광고 가로 배너에서 상품 그림 오른쪽 끝에 세로 경계선이 보이던 것을 없앴어요.",
+    "그림의 좌우 끝이 양옆 배경색으로 부드럽게 이어져요. 그림 안 내용은 자르거나 덮지 않아요. 휴대폰 화면은 달라지지 않아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/",
+  "images": [
+    "release-notes/images/pc-wide-ad-banner-edge-blend-1440.png",
+    "release-notes/images/pc-wide-ad-banner-edge-blend-390.png"
+  ]
+}
