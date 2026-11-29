@@ -57,7 +57,8 @@ function MissionForOwner({ locale, auth, mission }: { locale: 'ko' | 'en'; auth:
       <FanHeading as="h1"><FanDisplay role="title" optical>{t.title}</FanDisplay></FanHeading>
       <FanDisplay role="lead" as="p" className={styles.muted} lang={locale === 'ko' ? 'en' : 'ko'}>{t.subtitle}</FanDisplay>
      </header>
-     <nav className={styles.languages} aria-label="Language"><a href={languageHref('en')} lang="en" aria-current={locale === 'en' ? 'page' : undefined}>EN</a><a href={languageHref('ko')} lang="ko" aria-current={locale === 'ko' ? 'page' : undefined}>한국어</a></nav>
+     {/* hangul-ok: 언어 이름은 그 언어로 적는다(언어 전환) */}
+     <nav className={styles.languages} aria-label="Language"><a href={languageHref('en')} lang="en" aria-current={locale === 'en' ? 'page' : undefined}>EN</a><a href={languageHref('ko')} lang="ko" data-hangul-ok="language-name" aria-current={locale === 'ko' ? 'page' : undefined}>한국어</a></nav>
     </div>
     {inX && <div className={styles.browser}><FanAction onClick={openBrowser} fullWidth>{locale === 'ko' ? '브라우저로 열기' : 'Open in browser'}</FanAction>{browserNotice && <FanText as="p" role="body">{locale === 'ko' ? 'X 메뉴에서 ‘브라우저에서 열기’를 선택해 주세요.' : 'Choose “Open in browser” from the X menu.'}</FanText>}</div>}
     <section className={styles.mission} data-block="x-mission" aria-labelledby="x-mission-how">

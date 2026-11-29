@@ -429,9 +429,13 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 - 상태는 값 + 조건(`응모 가능 3장`). 빈 상태·오류는 `~습니다` 한 문장, 토스트는 `~요`.
 - 대문자 영문 라벨 0. 한국어 화면은 `스탬프`(도장 단독 표기 금지).
 - 아이콘은 lucide 한 세트, 선 1.5, 16·20·24, `FanIcon` 경유. 이모지 0. 도장 그림은 아이콘이 아니라 애셋(`data-art="stamp"`).
+- **한국어가 아닌 화면에 표식 없는 한글 0**(FB-1129-I18N-LEAK-LINT, 사용자 11/29). 화면 글은 언어별 문구에서 읽는다. 크리에이터 이름은 `creatorName(slug, locale, 저장 이름)`(영문 칸이 비었거나 한글이면 이름 표의 영문, ja·th·ru 는 표의 표기).
+- **원문 표식**: 남는 한글 원문에는 `원문`, 기계 번역을 보이면 `번역`(13개 언어, `originalMarkCopy`). 칸 전체가 링크인 목록(홈 숏폼·숏폼 격자·접힌 설명)은 `useExternalCaption`+`OriginalMark`(메타 글자 12·muted, 좁으면 다음 줄)이고 원문 보기는 연 화면의 `TranslatedText` 버튼이다. 공지 제목은 번역하지 않고(11/12) `FanTag tone="neutral"` `원문` 표식을 붙인다.
+- 일부러 한글로 적는 자리(법정 사업자 정보, 언어 이름)만 `data-hangul-ok="이유"`.
 
 ## 12. 검사
-- `node scripts/design-lint.mjs` — 새 위반만 실패(기준선 `scripts/design-lint-baseline.json`은 줄이기만).
+- `node scripts/design-lint.mjs` — 새 위반만 실패(기준선 `scripts/design-lint-baseline.json`은 줄이기만). 화면 코드의 한글 고정값(`scripts/hangul-lint.mjs`)도 함께 검사한다.
+- 화면 한글 검사: `npx playwright test --config apps/web/e2e/hangul-screen/playwright.config.ts`(예시 데이터, en·ja·zh-Hans·zh-Hant, 390·1440). 자세한 규칙은 `docs/operations/source-only-content.md` 의 화면 언어 검사 절.
 - 규칙 시험: `node --test scripts/design-lint*.test.mjs`.
 - 카드 직접 만들기(N35)와 가로 줄 직접 만들기(N36)는 선택자 이름이 아니라 선언 조합으로 본다. fan-ui 밖의 CSS(`globals.css` 포함)와 TSX 인라인 `style`이 대상이고 관리자·guide 화면은 뺀다. 같은 파일의 같은 선택자는 나눠 적거나 미디어 쿼리에 적어도 합쳐 본다. 버튼·입력 요소 선택자(`button`·`input` 등)는 N35에서 뺀다. 새 위반은 실패하고 기존 위반은 기준선에 선택자 단위로 적혀 있다. 카드나 줄이 아닌 경우만 그 규칙 안에 `/* design-lint-disable N35 -- 이유 */`를 적는다(이유가 없으면 꺼지지 않는다).
 - 0-1의 패턴 중 기계로 잴 수 있는 것은 규칙이다. 모두 새 위반만 실패하고 기존은 기준선에 선택자·값 단위로 적혀 있다.

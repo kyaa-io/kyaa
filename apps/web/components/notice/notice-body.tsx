@@ -16,6 +16,8 @@ import { isPrivateNoticeImage } from "@/server/notice/notice-domain";
 import { BodyLink } from "@/features/content-safety/ui/linkified-text";
 import { linkifyDocument } from "@/features/content-safety/domain/linkify";
 import { RichIsland, stableTree } from "@/components/editor/stable-tree";
+import { originalContentProps } from "@/i18n/hangul";
+import { OriginalMark } from "@/features/content-safety/ui/original-content";
 import styles from "./notice-detail.module.css";
 
 type SharedNoticeTranslation = { title: string; document: TiptapDocument; translation: Omit<ReturnType<typeof useAutomaticTranslation>, "observeElement">; observeElement: ReturnType<typeof useAutomaticTranslation>["observeElement"] };
@@ -23,7 +25,7 @@ const SharedTranslation = createContext<SharedNoticeTranslation | null>(null);
 
 export function NoticeBody(props: { document: TiptapDocument; locale: AppLocale; adminPreview?: boolean; operatorChannelId?: string }) {
   const shared = useContext(SharedTranslation);
-  if (shared && !props.adminPreview) return <div ref={shared.observeElement} lang={shared.translation.showing ? props.locale : undefined}><RenderedNoticeBody {...props} document={shared.document} /></div>;
+  if (shared && !props.adminPreview) return <div ref={shared.observeElement} lang={shared.translation.showing ? props.locale : undefined} {...(shared.translation.eligible ? originalContentProps(documentText(shared.document), props.locale) : {})}><RenderedNoticeBody {...props} document={shared.document} /></div>;
   return props.adminPreview ? <RenderedNoticeBody {...props} /> : <TranslatedNoticeBody {...props} />;
 }
 
@@ -38,13 +40,21 @@ export function NoticeTranslation({ title, document, locale, children }: { title
 
 export function NoticeTitle({ locale, className }: { locale: AppLocale; className?: string }) {
   const shared = useContext(SharedTranslation);
-  return shared ? <h1 className={className} lang={shared.translation.showing ? locale : undefined}>{shared.title}</h1> : null;
-
+  if (!shared) return null;
+  const original = originalContentProps(shared.title, locale);
+  return <><h1 className={className} {...original}>{shared.title}</h1>{original["data-original-content"] === "" && <OriginalMark kind="original" locale={locale} className={styles.originalMark} />}</>;
 }
 
 export function NoticeTranslationControl({ locale }: { locale: AppLocale }) {
   const shared = useContext(SharedTranslation);
   return shared ? <TranslationControl locale={locale} translation={shared.translation} /> : null;
+}
+
+function documentText(document: TiptapDocument) {
+  const parts: string[] = [];
+  const read = (node: JSONContent) => { if (node.text) parts.push(node.text); node.content?.forEach(read); };
+  read(document as JSONContent);
+  return parts.join(" ");
 }
 
 function collectNoticeTexts(document: TiptapDocument, locale: AppLocale) {
@@ -71,7 +81,7 @@ function TranslatedNoticeBody({ document, locale }: { document: TiptapDocument; 
   const texts = useMemo(() => collectNoticeTexts(document, locale), [document, locale]);
   const { observeElement, ...translation } = useAutomaticTranslation({ texts, locale });
   const translatedDocument = useMemo(() => applyNoticeTranslation(document, texts, translation.showing ? translation.texts : null), [document, texts, translation.showing, translation.texts]);
-  return <div ref={observeElement} lang={translation.showing ? locale : undefined}>
+  return <div ref={observeElement} lang={translation.showing ? locale : undefined} data-original-scope={translation.eligible ? "" : undefined} {...(translation.eligible ? originalContentProps(documentText(translatedDocument), locale) : {})}>
     <RenderedNoticeBody document={translatedDocument} locale={locale} />
     <TranslationControl locale={locale} translation={translation} />
   </div>;

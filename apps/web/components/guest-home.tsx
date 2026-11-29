@@ -41,7 +41,6 @@ import { homeGalleryPostPhotos } from "@/features/home/domain/home-gallery-order
 import { HomePastEvents } from "@/features/past-events/ui/past-events";
 import styles from "./guest-home.module.css";
 
-const socialLabel = { youtube: "YouTube", tiktok: "TikTok", instagram: "Instagram", chzzk: "치지직" } as const;
 
 export type HomeContentErrors = { homeBanners?: boolean };
 const allEvents = { ko: "전체 이벤트", en: "All events", mn: "All events", ...localizedMessages.allEvents, ja: "全イベント" };

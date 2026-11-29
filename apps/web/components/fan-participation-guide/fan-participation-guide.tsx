@@ -81,7 +81,7 @@ export function FanParticipationGuide({ locale, creator, images }: { locale: Fan
         <FanLanguageSwitch
           locale={locale}
           href={`/pages/${creator}-fan-guide?locale=${nextLocale}` as Route}
-          ariaLabel={locale === "ko" ? "Switch to English" : "한국어로 보기"}
+          ariaLabel={locale === "ko" ? "Switch to English" : "한국어로 보기"} /* hangul-ok: 한국어 전환 버튼 이름은 한국어로 적는다 */
         />
       </FocusFlowHeader>
 

@@ -6,6 +6,7 @@ import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import { slotTranslationSchema, translationSchema, type TargetType } from "@/features/fan-posts/domain/content";
 import { shouldOfferTranslation } from "../domain/translation-eligibility";
+import { originalContentProps } from "@/i18n/hangul";
 import styles from "./content.module.css";
 
 /** `slots: "title-body"`: a board post read by a signed-in reader. `texts` are then [title, article] (an absent slot is ""), and the server answers each slot from its own cached translation. */
@@ -140,7 +141,9 @@ export function TranslatedText({ text, locale, children, className, controls = t
 }) {
   const texts = useMemo(() => [text], [text]);
   const { observeElement, ...translation } = useAutomaticTranslation({ texts, locale, personal });
-  const heading = <Tag ref={observeElement} className={className} lang={translation.showing ? locale : undefined} title={!controls && translation.showing ? text : undefined}>
+  // With a 번역·원문 button the text is marked as an original (or its translation); without one the caller shows its own 원문 mark.
+  const marked = controls && translation.eligible ? originalContentProps(translation.showing ? translation.texts[0]! : text, locale) : {};
+  const heading = <Tag ref={observeElement} className={className} lang={translation.showing ? locale : undefined} title={!controls && translation.showing ? text : undefined} {...marked} data-original-scope={controls === true && translation.eligible ? "" : undefined}>
     {translation.showing ? translation.texts[0] : children ?? text}
     {controls === true && <TranslationControl locale={locale} translation={translation} />}
   </Tag>;

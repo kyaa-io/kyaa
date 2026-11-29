@@ -44,7 +44,7 @@ export const fanStageProgressSchema = z.object({
 export type FanStage = z.infer<typeof fanStageSchema>;
 export type FanStageProgress = z.infer<typeof fanStageProgressSchema>;
 
-const labels = { Bronze: "브론즈", Silver: "실버", Gold: "골드", Platinum: "플래티넘", Diamond: "다이아몬드" };
+const labelsKo = { Bronze: "브론즈", Silver: "실버", Gold: "골드", Platinum: "플래티넘", Diamond: "다이아몬드" };
 export function fanStageLabel(locale: AppLocale, stage: Pick<FanStage, "tier" | "subdivision">): string {
   const numeral = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ"][stage.subdivision - 1];
   return `${fanTierName(locale, stage.tier)} ${numeral}`;
@@ -56,7 +56,7 @@ export function fanTierName(locale: AppLocale, tier: FanStage["tier"]): string {
     Gold: tierMessages.me12a6f61ff09, Platinum: tierMessages.me2f02b0acb25,
     Diamond: tierMessages.mcc8c85f578b9,
   };
-  return locale === "ko" ? labels[tier] : locale === "en" || locale === "mn" ? tier : translated[tier][locale];
+  return locale === "ko" ? labelsKo[tier] : locale === "en" || locale === "mn" ? tier : translated[tier][locale];
 }
 
 /** An old API exposes only the attained major tier; use its entry artwork. */

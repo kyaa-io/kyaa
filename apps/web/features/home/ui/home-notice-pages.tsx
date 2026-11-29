@@ -11,6 +11,9 @@ import type { AppLocale } from "@/i18n/locales";
 import type { TiptapDocument } from "@/server/notice/notice-domain";
 import { NoticeCard, formatHomeNoticeDate } from "./notice-card";
 import { FanActivityGuide } from "./fan-activity-guide";
+import { FanTag } from "@/components/fan-ui/fan-tag";
+import { OriginalMark } from "@/features/content-safety/ui/original-content";
+import { originalContentProps } from "@/i18n/hangul";
 import { HomeNoticeParticipation } from "./home-notice-participation";
 import styles from "./home-notice-pages.module.css";
 
@@ -52,11 +55,12 @@ export function HomeNoticeListScreen({ locale, items, nextCursor, page = 1, page
 
 export function HomeNoticeDetailScreen({ locale, notice, others }: { locale: AppLocale; notice: HomeNoticeSummary & { body: TiptapDocument }; others: readonly HomeNoticeSummary[] }) {
   const copy = homeNoticePageCopy[locale];
+  const originalTitle = originalContentProps(notice.title, locale)["data-original-content"] === "";
   return <div className={styles.page}>
     <FanAction variant="text" className={styles.back} href={`/notices?locale=${locale}`} leadingIcon={<ChevronLeft aria-hidden="true" />}>{copy.title}</FanAction>
     <article className={styles.article}>
       <div className={styles.meta}><strong>{homeNoticeCategoryLabels[locale][notice.category]}</strong><time dateTime={notice.publishedAt}>{formatHomeNoticeDate(notice.publishedAt, locale)}</time></div>
-      <FanHeading as="h1">{notice.title}</FanHeading>
+      {originalTitle ? <div className={styles.originalHeading} data-original-scope=""><FanHeading as="h1"><span data-original-content="">{notice.title}</span></FanHeading><FanTag tone="neutral"><OriginalMark kind="original" locale={locale} bare /></FanTag></div> : <FanHeading as="h1">{notice.title}</FanHeading>}
       {notice.slug === "service-guide" ? <FanActivityGuide locale={locale} /> : <NoticeBody document={notice.body} locale={locale} />}
     </article>
     <HomeNoticeParticipation slug={notice.slug} title={notice.title} locale={locale} />

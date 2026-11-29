@@ -32,6 +32,11 @@ export function starSignName(locale: AppLocale, sign: ZodiacSign, form: "full" |
   return locale === "ko" ? signNames[sign][form] : starCopy(locale, signNames[sign].full);
 }
 
+/** Planet name on screen. The packs translate the Korean names; English keeps the calculation's own body name. */
+export function starBodyName(locale: AppLocale, body: string) {
+  return locale === "ko" ? bodyNames[body]! : locale === "en" ? body : starCopy(locale, bodyNames[body]!);
+}
+
 export const starCharacters = [
   { id: "changha", name: "창하", sign: "aquarius" },
   { id: "elina", name: "엘리나", sign: "taurus" },

@@ -2,6 +2,9 @@ import { FanPostCounts } from "@/components/fan-ui/fan-post-row";
 import { FanPostThumb } from "@/components/fan-ui/fan-post-thumb";
 import { fanUiText } from "@/components/fan-ui/fan-ui-copy";
 import { visiblePostViews } from "@/components/fan-ui/post-view-count";
+import { FanTag } from "@/components/fan-ui/fan-tag";
+import { OriginalMark } from "@/features/content-safety/ui/original-content";
+import { originalContentProps } from "@/i18n/hangul";
 import type { Route } from "next";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { ReactNode } from "react";
@@ -25,10 +28,11 @@ export function NoticeCard({ locale, items, headingId, title, headAction, footer
   return <section className={`${styles.card} ${soft ? styles.soft : ""}`} aria-labelledby={title ? headingId : undefined} data-home-block={blockName}>
     {title && <header className={styles.head}><FanHeading id={headingId}>{title}</FanHeading>{headAction && <Link className={styles.headLink} href={headAction.href as Route}>{headAction.label} <span aria-hidden="true">›</span></Link>}</header>}
     {items.length > 0 && <ul className={styles.rows}>
-      {items.map(item => <li key={item.id} className={styles.row} data-row="notice">
+      {items.map(item => <li key={item.id} className={styles.row} data-row="notice" data-original-scope="">
         <Link className={styles.link} href={`${item.linkHref ?? `/notices/${item.slug}`}?locale=${locale}` as Route}>
           <FanPostThumb src={item.thumbnail} className={styles.thumb} />
-          <span className={styles.titleLine}><span className={styles.title}>{item.title}</span><FanPostCounts locale={locale} comments={item.commentCount} likes={item.likeCount} /></span>
+          {/* A notice without a translation keeps its Korean title and says so; titles are never machine-translated. */}
+          <span className={styles.titleLine}><span className={styles.title} {...originalContentProps(item.title, locale)}>{item.title}</span>{originalContentProps(item.title, locale)["data-original-content"] === "" && <FanTag tone="neutral"><OriginalMark kind="original" locale={locale} bare /></FanTag>}<FanPostCounts locale={locale} comments={item.commentCount} likes={item.likeCount} /></span>
           <span className={styles.meta}>
             <span className={styles.category}>{homeNoticeCategoryLabels[locale][item.category]}</span>
             <span className={styles.date}><time dateTime={item.publishedAt}>{formatHomeNoticeDate(item.publishedAt, locale)}</time>

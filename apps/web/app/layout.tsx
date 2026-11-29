@@ -68,8 +68,8 @@ export async function generateMetadata(): Promise<Metadata> {
         ...(process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : {}),
       },
     },
-    title: "꺄(Kyaa). Every Fan Moment Counts.",
-    description: `꺄(Kyaa). ${DESCRIPTIONS[locale]}`,
+    title: "꺄(Kyaa). Every Fan Moment Counts.", // hangul-ok: 상표 '꺄'(검색용 브랜드 표기)
+    description: `꺄(Kyaa). ${DESCRIPTIONS[locale]}`, // hangul-ok: 상표 '꺄'(검색용 브랜드 표기)
     manifest: `/manifest.webmanifest?locale=${locale}`,
     icons: BYUS_BRAND_ICONS,
     appleWebApp: { capable: true, title: "kyaa", statusBarStyle: "default" },

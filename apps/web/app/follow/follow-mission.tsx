@@ -47,7 +47,8 @@ function FollowMissionForOwner({ locale, auth, event, children }: { locale: 'ko'
       <FanHeading as="h1"><FanDisplay role="title" optical>{t.title}</FanDisplay></FanHeading>
       <FanDisplay role="lead" as="p" className={xs.muted} lang={locale === 'ko' ? 'en' : 'ko'}>{t.subtitle}</FanDisplay>
      </header>
-     <nav className={xs.languages} aria-label="Language"><a href={m.languageHref('en')} lang="en" aria-current={locale === 'en' ? 'page' : undefined}>EN</a><a href={m.languageHref('ko')} lang="ko" aria-current={locale === 'ko' ? 'page' : undefined}>한국어</a></nav>
+     {/* hangul-ok: 언어 이름은 그 언어로 적는다(언어 전환) */}
+     <nav className={xs.languages} aria-label="Language"><a href={m.languageHref('en')} lang="en" aria-current={locale === 'en' ? 'page' : undefined}>EN</a><a href={m.languageHref('ko')} lang="ko" data-hangul-ok="language-name" aria-current={locale === 'ko' ? 'page' : undefined}>한국어</a></nav>
     </div>
     {m.inX && <div className={`${xs.browser} ${styles.browser}`}><FanAction onClick={m.openBrowser} fullWidth>{locale === 'ko' ? '브라우저로 열기' : 'Open in browser'}</FanAction>{m.browserNotice && <FanText as="p" role="body">{locale === 'ko' ? 'X 메뉴에서 ‘브라우저에서 열기’를 선택해 주세요.' : 'Choose “Open in browser” from the X menu.'}</FanText>}</div>}
     <section className={styles.missions} data-block="follow-missions" aria-labelledby="follow-how">

@@ -10,6 +10,7 @@ import type { HomeShort } from "@/features/home/domain/home-gallery";
 import type { AppLocale } from "@/i18n/locales";
 import { fanUiText } from "@/components/fan-ui/fan-ui-copy";
 import { CreatorGroupLink, navigation, shortCover } from "./home-shorts";
+import { OriginalMark, originalContentProps, useExternalCaption } from "@/features/content-safety/ui/original-content";
 import { TranslatedText } from "@/features/content-safety/ui/use-automatic-translation";
 import { shortsTitle } from "./home-shorts-copy";
 import { ShortsPlayer } from "./shorts-player";
@@ -17,6 +18,15 @@ import { ShortsEngagement } from "./shorts-engagement";
 import styles from "./home-shorts.module.css";
 
 type CaptionNode = { type: string; text?: string; content?: CaptionNode[] };
+
+/** The collapsed caption button: the chosen language (or the original) with its mark. Opening it shows the full caption with 원문 보기. */
+function CollapsedCaption({ item, locale, onExpand }: { item: HomeShort; locale: AppLocale; onExpand: () => void }) {
+  const caption = useExternalCaption(item.title, locale);
+  return <span className={styles.feedCollapsed} data-original-scope="">
+    <FanAction variant="text" type="button" aria-expanded={false} onClick={onExpand}><span ref={caption.observeElement} translate="no" lang={caption.translated ? locale : undefined} {...originalContentProps(caption.value, locale)}>{caption.value}</span></FanAction>
+    {caption.mark ? <OriginalMark kind={caption.mark} locale={locale} className={styles.originalMark} /> : null}
+  </span>;
+}
 
 function ExpandedCaption({ item, locale }: { item: HomeShort; locale: AppLocale }) {
   const [text, setText] = useState(item.title);
@@ -85,7 +95,7 @@ export function ShortsFeed({ items, locale, initialVideo, onClose }: {
           Math.abs(index - active) <= 1 && <img src={item.thumbnail ?? shortCover(item)} alt="" />}
         {index === active && <>
           <div className={styles.feedCaption}><CreatorGroupLink item={item} locale={locale} className={styles.viewerCreatorLink} />
-            <FanAction variant="text" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? fanUiText(locale, "close") : item.title}</FanAction>
+            {expanded ? <FanAction variant="text" type="button" aria-expanded onClick={() => setExpanded(false)}>{fanUiText(locale, "close")}</FanAction> : <CollapsedCaption item={item} locale={locale} onExpand={() => setExpanded(true)} />}
             {expanded && <ExpandedCaption item={item} locale={locale} />}
             <a href={item.href} target="_blank" rel="noopener noreferrer" data-outbound-kind="external">{item.platform === "tiktok" ? "TikTok" : "YouTube"} ↗</a>
           </div>
