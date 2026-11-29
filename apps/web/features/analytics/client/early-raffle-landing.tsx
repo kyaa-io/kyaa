@@ -61,6 +61,7 @@ export async function recordAnonymousLanding(touch: AcquisitionTouch) {
     idempotencyKey: `acquisition:anonymous:${touch.eventNonce}`,
     occurredAt: touch.occurredAt,
     properties: {
+      ...touch.signupSource,
       channel: touch.channel,
       landing: touch.landing,
       attribution: "session_first_touch",

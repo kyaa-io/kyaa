@@ -36,6 +36,10 @@
 
 익명 세션을 회원과 연결하거나 검색어를 회원 전환에 귀속하지 않는다. 페이지·유입 사이트별 방문은 기존 방문 통계를, 검색어별 노출·클릭은 Search Console을 사용한다. 수집 차단·누락이나 서버 측 측정 실패가 있을 수 있어 이 집계는 업무 원장을 대체하지 않는다. `20261018082738_acquisition_conversion_analytics.sql`을 앱보다 먼저 적용하며, 관련 웹 테스트와 `supabase/tests/acquisition_conversion_analytics.sql`로 권한·기간·중복·완료 조건·비공개 규칙을 검증한다.
 
+## 광고 도착의 캠페인·소재 값
+
+`acquisition.session_landing`·`acquisition.identified_handoff`와 가입 첫 접점 쿠키(`kyaa_ft`·`kyaa_lt`)는 `utm_campaign`·`utm_content`를 **이름 규칙**(`domain/utm-tag.ts`: 소문자로 바꾼 뒤 `^[a-z0-9][a-z0-9._-]{0,63}$`, 숫자 9자리 이상 연속·UUID 모양 제외)으로 받는다. 새 광고 이름(`raffle-x-ads`, `v2-soldout`)을 목록에 추가하지 않아도 남는다. URL·이메일·공백·한글·회원 식별자처럼 보이는 값은 버린다. `utm_source`·`utm_medium`은 채널 분류용이라 기존 고정 목록을 유지한다. 익명 도착 기록도 같은 값(`utmSource`·`utmMedium`·`utmCampaign`·`utmContent`·`referrerHost`·`landingPath`)을 속성에 평평하게 싣는다. 회원과 연결하는 값은 아니다. 이 변경 전에 이미 빈 값으로 저장된 기록은 복원하지 못한다.
+
 ## 화면 조회·퍼널 이벤트 (20261219010000)
 
 `/admin/traffic`의 방문 통계는 Vercel Web Analytics 대신 원장의 `page_view`를 읽는다(운영이 AWS라 Vercel 분석은 렌더되지 않았다). Vercel 분석 패키지와 `VERCEL_ANALYTICS_*` 조회 경로는 제거했다.

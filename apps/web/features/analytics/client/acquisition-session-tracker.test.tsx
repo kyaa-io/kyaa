@@ -34,7 +34,8 @@ describe("AcquisitionSessionTracker", () => {
     mocks.pathname = "/";
     mocks.searchParams = new URLSearchParams({
       utm_source: "person@example.com",
-      utm_campaign: "private-campaign",
+      utm_campaign: "private campaign@example.com",
+      utm_content: "v2-soldout",
       utm_medium: "email",
       code: "oauth-secret",
     });
@@ -53,9 +54,9 @@ describe("AcquisitionSessionTracker", () => {
       eventName: "creator_page_view",
       source: "acquisition.session_landing",
       occurredAt: expect.any(String),
-      properties: { channel: "email", landing: "home", attribution: "session_first_touch" },
+      properties: { utmContent: "v2-soldout", channel: "email", landing: "home", attribution: "session_first_touch" },
     });
-    expect(JSON.stringify(payload)).not.toMatch(/person@example|private-campaign|oauth-secret/);
+    expect(JSON.stringify(payload)).not.toMatch(/person@example|private campaign|oauth-secret/);
   });
 
   it("does not turn a later internal navigation into a session landing", async () => {
