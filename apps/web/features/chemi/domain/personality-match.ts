@@ -49,6 +49,23 @@ export function matchShape(fan: string, creator: string): MatchShape {
   return shape;
 }
 
+/**
+ * 궁합표 네 단계(클수록 서로 채우는 정도가 큼). 8가지 만남 모양을 결과 문장의 뜻에 맞춰 두 개씩 묶었다.
+ * 4 서로 채워요(G 빈칸 채우기·H 반대편 맡기) · 3 말이 잘 통해요(A 같은 도구·B 같은 잣대) ·
+ * 2 서로 배워요(C 같은 언어 반대 방향·D 같은 언어 다른 시계) · 1 맞춰 가요(E 같은 눈 다른 기준·F 처음 보는 세계).
+ * 16×16 어느 줄·열이든 각 단계가 네 칸씩, 표는 두 유형의 자리를 바꿔도 같다.
+ */
+export type MatchLevel = 1 | 2 | 3 | 4;
+const levelByShape: Record<MatchShape, MatchLevel> = { A: 3, B: 3, C: 2, D: 2, E: 1, F: 1, G: 4, H: 4 };
+export const matchLevels: readonly MatchLevel[] = [4, 3, 2, 1];
+export const matchLevel = (a: string, b: string): MatchLevel => levelByShape[matchShape(a, b)];
+
+/** 표의 줄·열 순서: 감정 직관 · 사고 직관 · 장인 · 관리자 묶음. */
+export const chartOrder = [
+  "INFP", "ENFP", "INFJ", "ENFJ", "INTJ", "ENTJ", "INTP", "ENTP",
+  "ISFP", "ESFP", "ISTP", "ESTP", "ISFJ", "ESFJ", "ISTJ", "ESTJ",
+] as const;
+
 export type MatchPair = { fan: string; creator: PersonalityCreator; shape: MatchShape; fanFirst: "E" | "I"; creatorFirst: "E" | "I" };
 
 /** 내 4글자와 최애의 만남. 입력은 parsePersonalityType 과 같은 규칙으로 받는다. */

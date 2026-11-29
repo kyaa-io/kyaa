@@ -52,7 +52,12 @@
     "letterF": "情感",
     "letterJ": "判断",
     "letterP": "感知",
-    "backToList": "Chemi列表"
+    "backToList": "Chemi列表",
+    "chartLabel": "类型契合度表",
+    "level4": "互相补位",
+    "level3": "沟通顺畅",
+    "level2": "互相学习",
+    "level1": "需要磨合"
   },
   "quiz": [
     {

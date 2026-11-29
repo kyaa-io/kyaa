@@ -9119,6 +9119,12 @@
     "source": "features/my/ui/my-screen",
     "id": "features/my/ui/my-screen:copy.creators"
   },
+  "m4c1a9d0e7b52": {
+    "en": "Change creator for this card",
+    "ko": "이 카드 크리에이터 바꾸기",
+    "source": "features/my/ui/my-screen",
+    "id": "features/my/ui/my-screen:copy.cardCreator"
+  },
   "mee9c567663d7": {
     "en": "No favorites added yet.",
     "ko": "아직 등록한 최애가 없어요.",
