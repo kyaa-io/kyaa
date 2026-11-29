@@ -7,9 +7,9 @@ import { parseAppLocale } from "@/i18n/locales";
 import { creatorHomeHref, isCreatorHandle } from "@/features/creator/domain/creator-navigation";
 import { GROUP_COLLECTIONS_VISIBLE } from "@/features/groups/domain/collection-visibility";
 import { publicMetadata, shareOrigin } from "@/seo/metadata";
-import { profileStructuredData } from "@/seo/structured-data";
+import { creatorEntityType, profileStructuredData } from "@/seo/structured-data";
 import { StructuredDataScript } from "@/seo/structured-data-script";
-import { loadSeoCreator } from "@/server/seo/public-content";
+import { loadSeoCreator, offersCreatorStructuredData } from "@/server/seo/public-content";
 import { resolvePhoto } from "@/features/media/domain/public-image";
 import { creatorShareImages, resolveCreatorHeroImage } from "@/components/fan-ui/creator-image-config";
 import { creatorRafflesHref } from "@/features/benefit/domain/raffle-navigation";
@@ -71,12 +71,12 @@ export default async function CelebrityPage({ params, searchParams }: { params: 
   const content = <JjinfanSeed slug={slug} value={jjinfanSeed}><CelebrityFanPage groupsEnabled={process.env.KYAA_GROUPS_ENABLED === "true"} celebrity={celebrity} locale={locale} upcomingLive={upcomingLive} initialCheerEvent={initialCheerEvent} initialTab={initialTab} calendarMonth={requestedMonth} initialBoardSection={initialBoardSection} initialBoardSource={initialBoardSource} initialNewsFilter={requestedNews === "artist_post" || requestedNews === "notice" || requestedNews === "chzzk" ? requestedNews : "all"} initialMediaFilter={requestedMedia === "photos" || requestedMedia === "videos" || requestedMedia === "replays" ? requestedMedia : undefined} instagramEnabled={process.env.INSTAGRAM_INTEGRATION_ENABLED === "true"} jjinfanChallengeEnabled={jjinfanGaugeEnabled()} /></JjinfanSeed>;
   if (slug === WAVE_FANPAGE_SLUG) return <WaveAccessBoundary locale={locale}>{content}</WaveAccessBoundary>;
   // Same indexing rule as the metadata above: the calendar tab is not offered to search, so it carries no profile data either.
-  if (initialTab === "calendar") return content;
+  if (initialTab === "calendar" || !await offersCreatorStructuredData(celebrity)) return content;
   const contentLocale = toContentLocale(locale);
   const profile = profileStructuredData({
     path: creatorHomeHref(slug), locale: contentLocale, name: celebrity.name, summary: celebrity.summary,
     image: resolvePhoto(celebrity.image.photos, "creator.hero.desktop", celebrity.image.url, locale).src,
-    brand: celebrity.roles.includes("brand"), links: [...celebrity.socialLinks.map((link) => link.url), celebrity.websiteUrl],
+    type: creatorEntityType(celebrity), links: [...celebrity.socialLinks.map((link) => link.url), celebrity.websiteUrl],
   });
   return <><StructuredDataScript id="byus-creator-structured-data" data={profile} />{content}</>;
 }

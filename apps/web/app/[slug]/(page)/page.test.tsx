@@ -5,10 +5,11 @@ const mocks = vi.hoisted(() => ({
   listPrimaryLives: vi.fn(async () => [{ slug: "festival-live", celebritySlug: "runmusic" }]),
   redirect: vi.fn((href: string) => { throw new Error(`redirect:${href}`); }),
   challenge: vi.fn(async (): Promise<unknown> => null),
+  offered: vi.fn(async () => true),
 }));
 
 vi.mock("@/server/fanpage/public-cheer-event", () => ({readPublicCheerEvent:vi.fn(async()=>null)}));
-vi.mock("@/server/seo/public-content", () => ({ loadSeoCreator: vi.fn(async () => mocks.creator) }));
+vi.mock("@/server/seo/public-content", () => ({ loadSeoCreator: vi.fn(async () => mocks.creator), offersCreatorStructuredData: mocks.offered }));
 vi.mock("@/server/content/published-content-repository", () => ({ createPublishedContentRepositoryFromEnvironment: () => ({ listPrimaryLives: mocks.listPrimaryLives }) }));
 vi.mock("@/components/celebrity-fan-page", () => ({ CelebrityFanPage: () => <div>Fan page</div> }));
 vi.mock("@/server/rankings/jjinfan-share", () => ({ readSharedJjinfanChallenge: mocks.challenge, readJjinfanSeed: vi.fn(async () => undefined) }));
@@ -69,6 +70,8 @@ describe("profile structured data", () => {
     const data = await profile({});
     expect(data).toMatchObject({ "@type": "ProfilePage", url: "https://kyaa.io/runmusic?locale=en", mainEntity: { "@type": "Organization", name: "RunMusic" } });
     expect(await profile({ tab: "calendar" })).toBeNull();
+    mocks.offered.mockResolvedValueOnce(false);
+    expect(await profile({})).toBeNull();
   });
 });
 

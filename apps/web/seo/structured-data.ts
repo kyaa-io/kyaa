@@ -97,18 +97,30 @@ function httpsUrl(value: string | null | undefined, base?: string): string | und
   }
 }
 
+/** Fan pages that are one music group. The published role has no group value, so each entry needs its own evidence:
+ * NCHIVE and We;Na are multi-member groups (docs/content/creator-identities.md, docs/content/creator-media-home.md);
+ * Ensemble Patchwork's own page introduces it as an early-music ensemble. A new group is added here after the same check. */
+const MUSIC_GROUP_SLUGS: ReadonlySet<string> = new Set(["nchive", "wena", "ensemble-patchwork"]);
+
+export type CreatorEntityType = "Person" | "MusicGroup" | "Organization";
+
+export function creatorEntityType(creator: { slug: string; roles: readonly string[] }): CreatorEntityType {
+  if (creator.roles.includes("brand")) return "Organization";
+  return MUSIC_GROUP_SLUGS.has(creator.slug) ? "MusicGroup" : "Person";
+}
+
 export type ProfileStructuredInput = {
   path: string;
   locale: SeoLocale;
   name: string;
   summary: string;
   image?: string;
-  brand: boolean;
+  type: CreatorEntityType;
   /** The creator's own public channels as shown on the page. They are identity addresses, so no UTM is added. */
   links: readonly (string | null | undefined)[];
 };
 
-/** A creator or fan page: one ProfilePage whose main entity is the person (or brand) shown, with the public values only. */
+/** A creator or fan page: one ProfilePage whose main entity is the person, group or brand shown, with the public values only. */
 export function profileStructuredData(input: ProfileStructuredInput) {
   const url = canonicalUrl(input.path, input.locale);
   const image = httpsUrl(input.image, SITE_URL);
@@ -121,7 +133,7 @@ export function profileStructuredData(input: ProfileStructuredInput) {
     inLanguage: input.locale,
     isPartOf: { "@id": WEBSITE_ID },
     mainEntity: {
-      "@type": input.brand ? "Organization" : "Person",
+      "@type": input.type,
       name: input.name,
       ...(input.summary ? { description: input.summary } : {}),
       ...(image ? { image } : {}),
@@ -140,8 +152,12 @@ export type LiveStructuredInput = {
   endsAt: string | null;
   status: "scheduled" | "live" | "ended" | "cancelled";
   image?: string;
-  performer: { name: string; slug: string };
+  performer: { name: string; slug: string; type: CreatorEntityType };
 };
+
+function performerEntity(performer: LiveStructuredInput["performer"], locale: SeoLocale) {
+  return { "@type": performer.type, name: performer.name, url: canonicalUrl(`/${encodeURIComponent(performer.slug)}`, locale) } as const;
+}
 
 /** A LIVE detail page: an online Event. The place is this page, never the private watch link or a reservation. */
 export function liveEventStructuredData(input: LiveStructuredInput) {
@@ -160,8 +176,44 @@ export function liveEventStructuredData(input: LiveStructuredInput) {
     eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
     location: { "@type": "VirtualLocation", url },
     ...(image ? { image: [image] } : {}),
-    performer: { "@type": "Person", name: input.performer.name, url: canonicalUrl(`/${encodeURIComponent(input.performer.slug)}`, input.locale) },
+    performer: performerEntity(input.performer, input.locale),
     organizer: PUBLISHER,
+  } as const;
+}
+
+export type ConcertStructuredInput = {
+  scheduleId: string;
+  locale: SeoLocale;
+  title: string;
+  description: string;
+  startsAt: string;
+  endsAt: string;
+  cancelled: boolean;
+  /** The venue as one line of text, exactly as the schedule page shows it. */
+  venue: string;
+  performer: LiveStructuredInput["performer"];
+};
+
+/** A concert on its schedule page: an Event held at a venue. Google requires name, startDate, location and location.address;
+ * the schedule stores the venue as one line, so that line names both the Place and its PostalAddress and no part is guessed.
+ * kyaa does not run the concert, so there is no organizer, and there are no ticket offers. A blank venue gives no data. */
+export function concertStructuredData(input: ConcertStructuredInput) {
+  const venue = input.venue.trim();
+  if (!venue) return null;
+  const url = canonicalUrl(`/live/calendar/schedules/${input.scheduleId}`, input.locale);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: input.title,
+    ...(input.description ? { description: input.description } : {}),
+    url,
+    inLanguage: input.locale,
+    startDate: input.startsAt,
+    endDate: input.endsAt,
+    eventStatus: input.cancelled ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: { "@type": "Place", name: venue, address: { "@type": "PostalAddress", name: venue } },
+    performer: performerEntity(input.performer, input.locale),
   } as const;
 }
 

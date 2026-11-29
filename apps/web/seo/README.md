@@ -22,7 +22,15 @@
 
 ## 구조화 데이터
 
-공개 페이지 종류마다 구조화 데이터 하나(`seo/structured-data.ts`, 출력은 `StructuredDataScript`): 홈 Organization·WebSite, 가이드 FAQPage, 크리에이터·팬 페이지 ProfilePage, LIVE 상세 Event, 공지 상세 Article. 값은 화면에 이미 보이는 공개 필드만 쓰고 원문을 바꾸지 않는다. 팬 수·예약·시청 주소·예매 주소·공지 본문은 넣지 않는다. `sameAs`는 크리에이터가 공개한 채널 주소 그대로이며 기계가 읽는 식별 주소라 UTM을 붙이지 않는다(사람이 누르는 링크가 아니므로 공통 외부 링크 측정 대상이 아니다). 검색 대상이 아닌 화면(캘린더 탭, 끝난 정기 LIVE, 짧은 안내 공지, kyaa wave 팬 페이지)에는 넣지 않는다. 주소·언어는 메타데이터의 canonical과 같은 값이다.
+공개 페이지 종류마다 구조화 데이터 하나(`seo/structured-data.ts`, 출력은 `StructuredDataScript`): 홈 Organization·WebSite, 가이드 FAQPage, 크리에이터·팬 페이지 ProfilePage, LIVE 상세와 공연 일정 상세(`/live/calendar/schedules/[id]`) Event, 공지 상세 Article. 값은 화면에 이미 보이는 공개 필드만 쓰고 원문을 바꾸지 않는다. 팬 수·예약·시청 주소·예매 주소·공지 본문은 넣지 않는다. `sameAs`는 크리에이터가 공개한 채널 주소 그대로이며 기계가 읽는 식별 주소라 UTM을 붙이지 않는다(사람이 누르는 링크가 아니므로 공통 외부 링크 측정 대상이 아니다). 검색 대상이 아닌 화면(캘린더 탭, 끝난 정기 LIVE, 짧은 안내 공지, kyaa wave 팬 페이지)에는 넣지 않는다. 주소·언어는 메타데이터의 canonical과 같은 값이다.
+
+프로필의 주체와 Event의 출연자는 브랜드면 `Organization`, 음악 그룹이면 `MusicGroup`, 그 밖은 `Person`이다. 공개 역할에는 그룹 값이 없어서 그룹은 `MUSIC_GROUP_SLUGS`에 근거를 확인한 것만 적는다. 새 그룹 팬페이지를 열면 여기에 추가한다.
+
+크리에이터 페이지·LIVE·공연 데이터는 공개 디렉터리와 sitemap이 알리는 팬페이지에만 넣는다(`offersCreatorStructuredData`, sitemap과 같은 `list_unlisted_creator_slugs` 읽기). 비공개 등록(unlisted)·시험 주소·kyaa 공식 표시가 없는 페이지(Unverified)·언더아이돌(11/30 보류)에는 넣지 않고, 읽기에 실패해도 넣지 않는다. Unverified 페이지의 화면·디렉터리·sitemap은 이 규칙으로 바뀌지 않는다.
+
+공연 Event는 일정 종류가 공연이고 장소가 적힌 공개 일정에만 넣는다. 장소는 일정에 적힌 한 줄을 `Place`와 `PostalAddress`의 이름으로 그대로 쓰고 주소를 나누어 추측하지 않는다. kyaa가 주최하지 않으므로 organizer와 offers는 없다. Google은 온라인 전용 행사를 이벤트 리치 결과로 보여 주지 않으므로 LIVE Event는 schema.org 데이터로만 쓰인다(https://developers.google.com/search/docs/appearance/structured-data/event, 2026-11-30 확인).
+
+`public/llms.txt`의 팬페이지 항목은 sitemap에 있는 디렉터리 주소를 가리킨다. 개별 팬페이지 주소는 파일에 옮겨 적지 않고 sitemap을 따른다(`seo/metadata.test.ts`).
 
 ## AI 봇 접근 점검
 

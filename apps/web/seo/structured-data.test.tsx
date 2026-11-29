@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { faqStructuredData, homeStructuredData, liveEventStructuredData, noticeStructuredData, profileStructuredData, serializeStructuredData } from "./structured-data";
+import { concertStructuredData, creatorEntityType, faqStructuredData, homeStructuredData, liveEventStructuredData, noticeStructuredData, profileStructuredData, serializeStructuredData } from "./structured-data";
 import { StructuredDataScript } from "./structured-data-script";
 
 describe("public structured data", () => {
@@ -70,7 +70,7 @@ describe("public structured data", () => {
 
   it("describes a creator page with only the values the page shows", () => {
     const data = profileStructuredData({
-      path: "/elina", locale: "en", name: "Elina", summary: "Singer and streamer.", brand: false,
+      path: "/elina", locale: "en", name: "Elina", summary: "Singer and streamer.", type: "Person",
       image: "/images/celebrities/elina/hero.jpg",
       links: ["https://www.youtube.com/@elina", "https://www.youtube.com/@elina", "http://insecure.example/x", "javascript:alert(1)", "https://user:pw@example.com/", null, undefined, "not a url"],
     });
@@ -90,8 +90,16 @@ describe("public structured data", () => {
     expect(JSON.stringify(data)).not.toMatch(/fanCount|utm_|ticket/i);
   });
 
-  it("types a brand page as an Organization and drops empty optional values", () => {
-    const data = profileStructuredData({ path: "/shop", locale: "ko", name: "샵", summary: "", brand: true, links: [] });
+  it("types a creator by role: a brand is an Organization, a verified music group a MusicGroup, anyone else a Person", () => {
+    expect(creatorEntityType({ slug: "runmusic", roles: ["brand"] })).toBe("Organization");
+    for (const slug of ["nchive", "wena", "ensemble-patchwork"]) expect(creatorEntityType({ slug, roles: ["idol"] })).toBe("MusicGroup");
+    expect(creatorEntityType({ slug: "elina", roles: ["creator"] })).toBe("Person");
+    expect(creatorEntityType({ slug: "solo-idol", roles: ["idol"] })).toBe("Person");
+    expect(profileStructuredData({ path: "/wena", locale: "en", name: "We;Na", summary: "", type: "MusicGroup", links: [] }).mainEntity["@type"]).toBe("MusicGroup");
+  });
+
+  it("drops empty optional values", () => {
+    const data = profileStructuredData({ path: "/shop", locale: "ko", name: "샵", summary: "", type: "Organization", links: [] });
     expect(data.mainEntity).toEqual({ "@type": "Organization", name: "샵", url: "https://kyaa.io/shop?locale=ko" });
   });
 
@@ -99,7 +107,7 @@ describe("public structured data", () => {
     const data = liveEventStructuredData({
       slug: "elina-spring", locale: "ko", title: "엘리나 봄 LIVE", description: "함께 봐요.",
       startsAt: "2026-12-05T11:00:00.000Z", endsAt: "2026-12-05T12:00:00.000Z", status: "scheduled",
-      image: "https://cdn.example.com/hero.webp", performer: { name: "엘리나", slug: "elina" },
+      image: "https://cdn.example.com/hero.webp", performer: { name: "엘리나", slug: "elina", type: "Person" },
     });
     expect(data).toMatchObject({
       "@type": "Event", name: "엘리나 봄 LIVE", startDate: "2026-12-05T11:00:00.000Z", endDate: "2026-12-05T12:00:00.000Z",
@@ -108,10 +116,34 @@ describe("public structured data", () => {
       performer: { "@type": "Person", name: "엘리나", url: "https://kyaa.io/elina?locale=ko" },
       organizer: { "@id": "https://kyaa.io/#organization", name: "Sallylab Inc." },
     });
-    expect(liveEventStructuredData({ slug: "x", locale: "en", title: "t", description: "d", startsAt: "2026-12-05T11:00:00Z", endsAt: null, status: "cancelled", performer: { name: "n", slug: "n" } }))
+    expect(liveEventStructuredData({ slug: "x", locale: "en", title: "t", description: "d", startsAt: "2026-12-05T11:00:00Z", endsAt: null, status: "cancelled", performer: { name: "n", slug: "n", type: "Person" } }))
       .toMatchObject({ eventStatus: "https://schema.org/EventCancelled" });
-    expect(liveEventStructuredData({ slug: "x", locale: "en", title: "t", description: "d", startsAt: "2026-12-05T11:00:00Z", endsAt: null, status: "live", performer: { name: "n", slug: "n" } }))
+    expect(liveEventStructuredData({ slug: "x", locale: "en", title: "t", description: "d", startsAt: "2026-12-05T11:00:00Z", endsAt: null, status: "live", performer: { name: "n", slug: "n", type: "Person" } }))
       .not.toHaveProperty("endDate");
+  });
+
+  it("gives a concert every property Google requires for an Event, with the venue line as written", () => {
+    const input = {
+      scheduleId: "e9c10000-0000-4000-8000-000000000001", locale: "ko" as const, title: "고음악 정기 연주회", description: "프로그램 안내",
+      startsAt: "2026-12-05T10:00:00+00:00", endsAt: "2026-12-05T12:00:00+00:00", cancelled: false, venue: " 서울 예술의전당 리사이틀홀 ",
+      performer: { name: "앙상블 패치워크", slug: "ensemble-patchwork", type: "MusicGroup" as const },
+    };
+    const data = concertStructuredData(input)!;
+    // https://developers.google.com/search/docs/appearance/structured-data/event : name, startDate, location, location.address.
+    expect(data.name).toBeTruthy();
+    expect(data.startDate).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/);
+    expect(data.location).toEqual({ "@type": "Place", name: "서울 예술의전당 리사이틀홀", address: { "@type": "PostalAddress", name: "서울 예술의전당 리사이틀홀" } });
+    expect(data).toMatchObject({
+      "@context": "https://schema.org", "@type": "Event", endDate: "2026-12-05T12:00:00+00:00", description: "프로그램 안내",
+      url: "https://kyaa.io/live/calendar/schedules/e9c10000-0000-4000-8000-000000000001?locale=ko",
+      eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      performer: { "@type": "MusicGroup", name: "앙상블 패치워크", url: "https://kyaa.io/ensemble-patchwork?locale=ko" },
+    });
+    expect(Object.keys(data)).not.toEqual(expect.arrayContaining(["organizer"]));
+    expect(data).not.toHaveProperty("offers");
+    expect(concertStructuredData({ ...input, cancelled: true })).toMatchObject({ eventStatus: "https://schema.org/EventCancelled" });
+    expect(concertStructuredData({ ...input, description: "" })).not.toHaveProperty("description");
+    expect(concertStructuredData({ ...input, venue: "   " })).toBeNull();
   });
 
   it("describes a notice with its title and date only, never the body", () => {
