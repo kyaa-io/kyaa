@@ -86,7 +86,7 @@ export function WebPushPrompt({ locale, source }: Readonly<{ locale: AppLocale; 
   return <div className={styles.prompt} data-web-push-prompt={phase}>
     <FanDisplay role="strong" as="p" className={styles.question}>{text("ask")}</FanDisplay>
     <div className={styles.actions}>
-      <FanAction type="button" variant="primary" size="sm" disabled={phase === "pending"} onClick={() => void accept()}>{text("allow")}</FanAction>
+      <FanAction type="button" variant="neutral" size="sm" disabled={phase === "pending"} onClick={() => void accept()}>{text("allow")}</FanAction>
       <FanAction type="button" variant="text" size="sm" disabled={phase === "pending"} onClick={later}>{text("later")}</FanAction>
     </div>
     {phase === "failed" && <p className={styles.error} role="alert"><FanDisplay role="caption">{text("failed")}</FanDisplay></p>}
