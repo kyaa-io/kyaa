@@ -6,6 +6,7 @@ import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanSkeletonRows } from "@/components/fan-ui/fan-skeleton";
 import { adminShareProofListSchema, adminShareReviewResultSchema, adminShareRevokeResultSchema, SHARE_OFFICIAL_TAGS, SHARE_REJECT_CODES, type AdminShareProof } from "@/features/share-proof/domain/share-proof";
 import type { ProofRequest } from "./proof-review-panel";
+import { useMileageDisplay } from "@/i18n/mileage-display";
 import styles from "./share-proof-admin-panel.module.css";
 
 type Locale = "ko" | "en";
@@ -26,11 +27,21 @@ const TEXT = {
     reason: "Reason", revoke: "Cancel and take back", empty: "No share proofs.", more: "Load more", failed: "Could not complete.", ADMIN_REQUIRED: "Admin rights are required.", REASON_REQUIRED: "Enter a reason of at least 3 characters.",
     corrected: "Cancelled and points taken back.", review: "Cancelled. The points were already spent and went to the point clawback review.", stamp_voided: "Cancelled and the stamp voided.", none: "Cancelled. Nothing had been paid.", replayed: "Already cancelled." },
 } as const;
+/** 마일리지 표기를 켠 환경(DOC-1pam0-MILEAGE-WORDING)에서 운영자 문구의 포인트·P를 마일리지로 바꾼다. */
+function mileageWords(value: string, locale: Locale) {
+  return locale === "ko"
+    ? value.replace(/(\d[\d,]*)P/g, "$1 마일리지").replace(/포인트/g, "마일리지")
+    : value.replace(/(\d[\d,]*)P\b/g, "$1 miles").replace(/point clawback/g, "mile clawback").replace(/points/g, "miles");
+}
+function withMileage(text: (typeof TEXT)[Locale], locale: Locale) {
+  return Object.fromEntries(Object.entries(text).map(([key, value]) => [key, typeof value === "function" ? (...args: unknown[]) => mileageWords((value as (...rest: unknown[]) => string)(...args), locale) : mileageWords(value, locale)])) as unknown as (typeof TEXT)[Locale];
+}
 const FILTERS = ["pending", "accepted", "rejected", "revoked", "all"] as const;
 
 /** 261107-2 D12: operators read the share proofs (a post submitted by several members is marked) and cancel one, which takes its grant back once. */
 export function ShareProofAdminPanel({ locale, request, canWrite }: { locale: Locale; request: ProofRequest; canWrite: boolean }) {
-  const t = TEXT[locale];
+  const mileage = useMileageDisplay();
+  const t = mileage ? withMileage(TEXT[locale], locale) : TEXT[locale];
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("pending");
   const [rows, setRows] = useState<AdminShareProof[] | null>(null);
   const [hasMore, setHasMore] = useState(false);
@@ -78,7 +89,7 @@ export function ShareProofAdminPanel({ locale, request, canWrite }: { locale: Lo
     {rows === null ? <FanSkeletonRows rows={3} variant="plain" ariaLabel={t.title} /> : !rows.length ? <p>{t.empty}</p> : <ul className={styles.list}>{rows.map(row => <li key={row.id} data-share-proof={row.id} data-status={row.status}>
       <div className={styles.meta}>
         <strong>{row.creator.name}</strong><span>{t.member} {row.member.nickname ?? row.member.id.slice(0, 8)}</span>
-        <span>{t.submitted} {new Date(row.createdAt).toLocaleString(locale)}</span><span>{t.points} {row.points ?? 0}P</span>
+        <span>{t.submitted} {new Date(row.createdAt).toLocaleString(locale)}</span><span>{t.points} {mileage ? mileageWords(`${row.points ?? 0}P`, locale) : `${row.points ?? 0}P`}</span>
         {row.duplicateCount > 0 && <span className={styles.flag}>{t.duplicate(row.duplicateCount)}</span>}
         {row.status === "revoked" && <span className={styles.flag}>{t.revoked} · {row.revokeResult ?? ""}</span>}
         {row.status === "rejected" && row.rejectCode && <span className={styles.flag}>{t.rejected} · {t[`r_${row.rejectCode}` as const]}</span>}
