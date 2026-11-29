@@ -38,7 +38,7 @@ function Description({ children, labels, action }: Readonly<{ children: ReactNod
 
 /**
  * 팬페이지·모임·취미·브랜드가 함께 쓰는 머리(261107-2 U1). 사진이 주인공이다(390 96px, 768+ 128px).
- * 팬페이지는 사진 옆에 이름·SNS와 팬 수·행동을 묶고, 전폭 소개 아래에 방문 통계를 둔다.
+ * 순서는 이름·인증 → 수치 한 줄 → 행동 버튼 → 소개 → 작은 SNS 줄(FB-1129). 앞의 셋은 사진 옆, 나머지는 사진 아래 전폭이다.
  */
 /** 팬이 신청해 연 페이지(Unverified)의 이름 줄 표지. kyaa official 표시 대신 붙는다. */
 const unofficialLabels: Record<AppLocale, string> = {
@@ -48,7 +48,7 @@ const unofficialLabels: Record<AppLocale, string> = {
   pt: "Página criada por fãs (não oficial)", fr: "Page créée par des fans (non officielle)", ru: "Страница от фанатов (неофициальная)",
 };
 
-export function FanPageHeader({ image, name, kind, fanLayout = kind === "fan", locale, description, descriptionLabels, descriptionAction, star, badge, verified = false, unofficial = false, grade, links = [], utility, menu, stats, visits, metrics, tabs, frameId }: Readonly<{
+export function FanPageHeader({ image, name, kind, fanLayout = kind === "fan", locale, description, descriptionLabels, descriptionAction, star, badge, verified = false, unofficial = false, grade, links = [], utility, menu, stats, tabs, frameId }: Readonly<{
   image: FanPageImage;
   name: ReactNode;
   kind: FanPageKind;
@@ -66,23 +66,21 @@ export function FanPageHeader({ image, name, kind, fanLayout = kind === "fan", l
   verified?: boolean;
   /** 팬이 신청해 연 페이지: kyaa official 표시 없이 '팬이 만든 페이지(비공식)' 표지를 단다. */
   unofficial?: boolean;
-  /** 이름 옆에 두는 로그인 사용자의 내 팬 등급. 비로그인에서는 넘기지 않는다. */
+  /** 로그인 사용자의 내 팬 등급. 행동 줄 첫 칸(팬 인증 버튼의 자리)에 둔다. 비로그인에서는 넘기지 않는다. */
   grade?: ReactNode;
   links?: readonly FanPageHeaderLink[];
   /** 별 버튼 옆에 두는 행동(팬페이지 좋아요). */
   utility?: ReactNode;
   menu?: ReactNode;
-  /** 접속 한 줄. 값을 읽는 동안에도 같은 높이를 유지한다. */
+  /** 팬·접속·방문 수치 한 줄. 값을 읽는 동안에도 같은 높이를 유지한다. */
   stats?: ReactNode;
-  visits?: ReactNode;
-  metrics?: ReactNode;
   tabs?: ReactNode;
   /** 탭을 바꿔도 같은 노드로 남는지 검사할 때 쓰는 표식. */
   frameId?: string;
 }>) {
   const plainName = typeof name === "string" ? name : "";
-  const actions = Boolean(star || utility);
-  const linkNav = links.length > 0 ? <nav className={styles.links} aria-label={plainName || undefined}>{links.map((link) => <a key={`${link.kind}:${link.href}`} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.kind} data-platform={link.kind} data-outbound-kind={link.kind === "website" ? "website" : "social"}><img src={iconOf(link.kind)} width={20} height={20} alt="" /></a>)}</nav> : null;
+  const actions = Boolean(grade || star || utility);
+  const linkNav = links.length > 0 ? <nav className={styles.links} aria-label={plainName || undefined}>{links.map((link) => <a key={`${link.kind}:${link.href}`} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.kind} data-platform={link.kind} data-outbound-kind={link.kind === "website" ? "website" : "social"}><img src={iconOf(link.kind)} width={16} height={16} alt="" /></a>)}</nav> : null;
   return <header className={styles.header} data-fan-page-header={kind} data-fan-layout={fanLayout || undefined} data-frame-id={frameId}>
     <div className={styles.identity}>
       <FanPageImageSlot image={image} name={plainName} locale={locale} size={{ mobile: 96, desktop: 128 }} className={styles.image} priority />
@@ -94,20 +92,18 @@ export function FanPageHeader({ image, name, kind, fanLayout = kind === "fan", l
           {unofficial ? <FanTag tone="neutral">{unofficialLabels[locale]}</FanTag> : null}
           {kind === "fan" ? null : <FanTag tone={fanPageKindTone(kind)}>{fanPageKindLabel(locale, kind)}</FanTag>}
           {kind === "fan" ? null : badge}
-          {kind !== "fan" && grade}
         </div>
         {menu ? <div className={styles.menu}>{menu}</div> : null}
       </div>
-      {metrics && <div className={styles.metrics}>{metrics}</div>}
-      {kind === "fan" && grade}
-      {linkNav || stats ? <div className={styles.meta}>{linkNav}{stats ? <div className={styles.stats}>{stats}</div> : null}</div> : null}
+      {stats ? <div className={styles.stats}>{stats}</div> : null}
       {actions ? <div className={styles.actions}>
+        {grade}
         {star && <FanStarAction {...star} className={styles.star} />}
         {utility}
       </div> : null}
       </div>
       {description ? <Description labels={descriptionLabels} action={descriptionAction}>{description}</Description> : null}
-      {visits}
+      {linkNav}
     </div>
     {tabs ? <div className={styles.tabs}>{tabs}</div> : null}
   </header>;
@@ -122,7 +118,7 @@ export function FanPageHeaderSkeleton({ stats, tabs }: Readonly<{ stats?: ReactN
       <div className={styles.headline}>
         <div className={styles.titleRow}><FanSkeleton className={styles.nameSkeleton} /></div>
       </div>
-      {stats ? <div className={styles.meta}><div className={styles.stats}>{stats}</div></div> : null}
+      {stats ? <div className={styles.stats}>{stats}</div> : null}
       <div className={styles.actions}><FanSkeleton shape="circle" width={96} height={28} className={styles.star} /></div>
       </div>
       <div className={styles.description}><FanSkeleton className={styles.descriptionSkeleton} /></div>

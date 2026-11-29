@@ -183,7 +183,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | `FanPostRow` | 글·공지·기사 목록 한 줄 | `title` `href` `thumbnail` `notice` `author` `time` `likes` `commentCount` `reactedBy` `density` home·board. 댓글·좋아요 수는 공지 행도 일반 글과 같이 제목 옆 분홍 아이콘+숫자(`FanPostCounts`, 0이면 뺌), 조회는 아래 줄 `조회 N`(대표 11/23). `NoticeCard`도 같은 `FanPostCounts`와 `날짜 · 조회 N`을 쓴다, `reactedBy`(그 페이지 아티스트가 좋아요·댓글)면 제목 바로 뒤 금색 별 16 | 별 옆에 글자 붙이지 않음 |
 | `FanEntityCard` | 페이지(팬페이지·모임·브랜드) 카드·행·타일 | `size` row·card·list·tile, `kind`, `memberCount`, `badge`, `newBadge`, `verified`(타일 이름 뒤 `VerifiedMark`) | — |
 | `FanAvatarRail` | 사람·팀(팬페이지·크리에이터·브랜드)을 한 줄로 늘어놓고 고르거나 들어가는 곳: 내 아티스트, 숏폼 아티스트 필터, MY 스탬프의 페이지 고르기, MY 패스포트 최애 고르기(8절의 '최애 칩 `FanTabs`' 문장보다 이 줄이 우선). 동그란 얼굴 48 + 아래 이름(13/20 중 줄 높이 18, 두 줄까지, 칸 폭 64, 간격 8), 고른 항목은 얼굴 바깥 2px 강조 테두리와 700 강조 글자. `전체`는 얼굴 자리에 아이콘 원, 더하기는 점선 원. 옆으로 밀고(마우스는 끌기) 고른 항목은 보이는 자리로 온다. `wrap`이면 1024px부터 여러 줄. 내 아티스트만 이름을 숨긴다(`names={false}`, 간격 12, 사용자 11/14) | `items {key,name,image\|icon,href\|onSelect,count}` `current` `names` `wrap` `loading` | 이름만 있는 글자 칩으로 사람·팀을 나열하지 않는다(사용자 11/28). 분류·정렬 필터는 `FanTabs` |
-| `FanPageHeader` | 팬페이지·모임 머리. 사람 팬페이지는 이름·인증 표시 → 내 팬 등급 → SNS → 팬 인증·좋아요를 8px 간격으로 묶고, 소개 아래에 접속·오늘 방문을 13px 보조색으로 표시한다. 머리 아래 16, 소개↔탭 8, 사진 줄↔소개 8(밀도 조정, 대표 제보 194456) | `image` `name` `kind` `star` `links`(크리에이터 SNS 뒤에 방 링크 오픈채팅·카페·디스코드·X·밴드, 최대 3, 11/13 방장 1차) `stats` `tabs` `menu` | — |
+| `FanPageHeader` | 팬페이지·모임·취미·브랜드 머리(제보 11/29 FB-1129). 순서는 이름·인증 표시 → 수치 한 줄(`GroupPresence`) → 행동 버튼(팬 인증 또는 내 팬 등급, 좋아요·가입) → 소개 → 작은 SNS 줄(로고 16, 누름 영역 44). 앞의 셋은 사진 옆, 소개와 SNS는 사진 아래 전폭. 수치는 이 한 줄에만 적고(오른쪽 숫자 칸·별도 방문 줄·좋아요 버튼 속 같은 수 없음) 팬페이지의 `팬 N`이 팬 목록 링크다(알약 면 없음). 내 팬 등급·팬 인증·좋아요는 같은 28 알약(아이콘 16)이고 좋아요를 누른 뒤에는 `좋아요 완료`와 채운 별. 768 이상은 이름 윗선과 행동 줄 아랫선을 사진(128) 위아래에 맞추고 ⋯ 메뉴(테두리 없는 `FanIconButton`)는 이름 바로 뒤, 390은 오른쪽 위. 머리 아래 16, 소개↔탭 8, 사진 줄↔소개 8(밀도 조정, 대표 제보 194456) | `image` `name` `kind` `star` `links`(크리에이터 SNS 뒤에 방 링크 오픈채팅·카페·디스코드·X·밴드, 최대 3, 11/13 방장 1차) `stats` `tabs` `menu` | — |
 | `useRoomLinkFields` (`features/groups/ui/room-link-fields.tsx`) | 모임 방 링크 입력 줄(최대 3). 붙여 넣으면 왼쪽에 종류 아이콘, 허용 밖 주소는 입력 아래 한 줄 오류 | `locale` `initial` → `{node, links, read}`. 한 줄 입력 48·알약, `링크 추가`는 `FanAction text sm` | 종류를 화면에서 정하지 않는다(서버가 호스트로 판별). 설명 문장 없음 |
 | `FanStarAction` | 머리 칩(별·인증·좋아요) | `state` empty·filled, `label`, `href`/`onClick` | — |
 | `FanTabs` | 페이지 탭·필터 칩·같은 자료 보기 전환 | `variant` underline·chip·segment, `items`, `current`, `panels` | 링크 탭은 라우터가 그림. 사람·팀 목록은 `FanAvatarRail`. 분류 칩은 실제로 쓰는 분류만 둔다(`취미` 분야 없음, 사용자 11/28: DB `hobby` 값은 화면에서 `모임`) |
@@ -204,6 +204,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | `celebrateReward` · `FanRewardPop` | 포인트·스탬프 지급 연출(서버 확정 뒤 한 번) | `points` `stamps` `anchor` | 화면별 자체 연출 |
 | `EarnBadgeCorner` (`features/dukjil/ui/earn-badge.tsx`) | 포인트를 주는 모든 버튼의 오른쪽 위 노란 코인 배지(20) | `action` 또는 `points` | 같은 버튼 옆 `+NP` 글자 배지 |
 | `EarnBadge variant="inline"` (`features/dukjil/ui/earn-badge.tsx`) | 줄·카드 안의 받을/받은 포인트: 모서리 배지와 같은 노란 알약(20, 작게 16) | `points`, 세로 목록은 `slot`, 좁은 칸은 `size="sm"` | `+NP`·`N P` 글자, 동전 그림 직접 조합 |
+| `EarnBadge variant="mark"` (`features/dukjil/ui/earn-badge.tsx`) | 탭 이름처럼 모서리 배지가 글자를 덮는 좁은 곳의 보상 표식(팬페이지 덕후인증 탭): 글자 뒤 16 칸에 동전 12, 숫자는 `title`·읽어 주는 이름. 정책 값이 1,000 이상이면 표식 바탕이 옅은 강조색이고 3초 1회 반짝임(움직임 줄이기 정지) | `points` | 버튼(모서리 배지를 쓴다) |
 | 광고 보상 배지 | 공통 노란 코인 알약에 수령 전 행동과 금액(광고 +N), 수령 후 지급 금액(+N 받음) | `AdRewardBadge`와 `EarnBadge`의 `pointLabel` | 체크 표시만으로 수령 상태 표시 |
 | 광고 보상 배지 | 공통 노란 코인 알약에 수령 전 행동과 금액(광고 보고 +N 마일리지), 수령 후 지급 금액(+N 마일리지 받음) | `AdRewardBadge`와 `EarnBadge`의 `pointLabel` | 체크 표시만으로 수령 상태 표시 |
 | 광고 가로 배너 높이(제보 195096) | 글과 그림이 함께 있는 광고 가로 배너(`ThinBanner` `below-ranking-ad`)는 상품 그림이 읽히는 최소 높이를 지킨다: 390은 358×160(비율 716/320, 최소 160), 768 이상은 최소 192(1440은 1360×192). 그림은 오른쪽 기준으로 칸을 채우므로 높이를 키운 만큼 상품이 커진다. 글은 왼쪽 66%에 두고 제목은 모바일 2줄·768 이상 1줄 말줄임 | `home-thin-banner.module.css`의 `.stripAd` | 높이를 줄여 그림을 작게 만들기, 그림 위 글 겹침 |
@@ -304,7 +305,6 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
    - 선물 안 읽음 빛(애셋 opacity·transform, 3회 뒤 정지)
    - 아티스트 접속 알약(팬페이지 머리 접속 줄): 지금 접속 중이면 핑크 알약 + 점 고리 퍼짐 1.6s × 3회(숫자 롤링 뒤 .6s 지연), 방문만 한 날은 정지
    - 홈 이벤트 첫 진입(11/19 요청): 흰 띠 뒤 옅은 강조 면이 세 번 나타났다 사라진 뒤, 배너의 ‘이벤트 중’ 배지가 세 번 부드럽게 흐려졌다 돌아온다. 움직임 줄이기에서는 둘 다 고정한다.
-   - 팬 수 알약(팬페이지 머리 접속 줄 첫 값 `팬 27`, 대표 11/13): 사람 팬페이지에서 좋아요 수로 합친 경우를 제외하고 핑크 알약(`--color-accent-soft` 면, 글자 `--color-accent-ink`) 뒤 면이 `--color-accent-line`으로 .6s 진해졌다 돌아오기 × 3회(숫자 롤링 뒤 .6s 지연), 글자는 움직이지 않고 이후 정지, reduced-motion은 알약만
 
 | 모션 토큰 | 값 | 쓰임 |
 |---|---|---|

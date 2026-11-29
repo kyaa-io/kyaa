@@ -1,20 +1,19 @@
 /* 소개와 탭 사이 8px, 탭 아래 16px. 밀도 조정(대표 제보 194456): 첫 화면에 갤러리와 첫 글이 들어오도록 16·24→8·16으로 줄였다. */
 .header { display: grid; gap: var(--space-2); min-width: 0; margin-bottom: var(--space-4); }
-/* 390: 사진 96 | 이름 줄(내 등급이 넘치면 다음 줄), 그 아래 SNS·접속 줄. 그 아래 전폭으로 행동 줄, 맨 아래 소개. 순서는 대표 11/16 21:22, 사진 아래 줄은 사진 왼쪽 끝에서 시작(대표 11/17 00:36). */
+/* 사진 | 이름·인증 / 수치 한 줄 / 행동 버튼. 그 아래 전폭으로 소개와 작은 SNS 줄(FB-1129). 팬페이지·모임·취미·브랜드가 같다. */
 .identity {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
   align-items: start;
   column-gap: var(--space-4);
-  row-gap: var(--space-3);
+  row-gap: var(--space-2);
   min-width: 0;
 }
-/* 390에서는 오른쪽 칸 묶음을 풀어 각 줄이 위 격자의 칸을 쓴다. */
-.body { display: contents; }
+/* 이름·수치는 위에 붙여 읽고, 행동 줄은 사진 아랫선에 맞춘다. */
+.body { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; align-self: stretch; gap: var(--space-1); min-height: 96px; min-width: 0; }
 .image {
   grid-column: 1;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   display: block;
   width: 96px;
   height: 96px;
@@ -23,10 +22,11 @@
   object-fit: cover;
 }
 .image [data-creator-avatar] { border-radius: var(--radius-card); }
-.headline { grid-column: 2; grid-row: 1; min-width: 0; position: relative; }
+.headline { min-width: 0; position: relative; }
 .titleRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; padding-right: var(--menu-space, 0); }
-/* kyaa official: a verified-check sized mark 4px after the name, before the grade. */
-.verified { --verified-mark-size: 20px; margin-inline-start: calc(var(--space-1) - var(--space-2)); }
+/* kyaa official: a verified-check sized mark 4px after the name. */
+.verified { flex: none; --verified-mark-size: 20px; margin-inline-start: calc(var(--space-1) - var(--space-2)); }
+.header[data-fan-page-header="fan"] .titleRow:has(.verified) { flex-wrap: nowrap; }
 .name {
   overflow: hidden;
   min-width: 0;
@@ -41,15 +41,13 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.actions { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; margin-top: auto; padding-top: var(--space-1); }
 .star { flex: none; }
-/* SNS 로고와 '팬 N · 접속 · 방문'은 한 줄. 좁으면 접속 값이 통째로 다음 줄로 내려간다. */
-.meta { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-1); row-gap: var(--space-2); min-width: 0; }
-/* 누름 영역 44px는 그대로, 위아래를 겹쳐 줄 높이(24)를 늘리지 않고, 첫 로고 그림은 글 왼쪽 끝에 맞춘다. 마지막 로고의 오른쪽 여백(12) + 줄 간격(4)이 접속 값까지의 16이다. */
-.links { flex: none; display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: calc((24px - var(--min-target)) / 2) 0 calc((24px - var(--min-target)) / 2) calc((20px - var(--min-target)) / 2); }
+/* 작은 SNS 줄: 로고 16. 누름 영역 44px는 그대로, 위아래를 겹쳐 줄 높이(24)를 늘리지 않고 첫 로고 그림은 글 왼쪽 끝에 맞춘다. 아래 겹침은 탭 앞 간격(8)까지만. */
+.links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: calc((24px - var(--min-target)) / 2) 0 calc(-1 * var(--space-2)) calc((16px - var(--min-target)) / 2); }
 .links a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; }
 .links a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
-.links img { display: block; width: 20px; height: 20px; object-fit: contain; }
+.links img { display: block; width: var(--space-4); height: var(--space-4); object-fit: contain; }
 .headline:has(.menu) { --menu-space: 44px; }
 .menu { position: absolute; top: 0; right: 0; display: flex; }
 /* 맨 아래 소개 글 | 더 보기·번역 보기. 버튼은 소개 마지막 줄 오른쪽 끝에 붙는다(대표 11/15 17:42). */
@@ -86,70 +84,25 @@
 /* 원문 보기는 펼침 버튼과 같은 줄·같은 크기다(번역 공용 버튼의 44px 높이를 이 줄에서만 맞춘다). */
 .descriptionActions > button:not([data-translation-control]) { min-height: 32px; padding: 0; font-weight: 700; }
 .more:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.stats { flex: 0 1 auto; display: flex; flex-wrap: wrap; align-items: center; min-width: 0; min-height: 24px; }
+.stats { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; min-height: 24px; }
 .tabs { min-width: 0; }
 .nameSkeleton { width: 60%; height: 28px; }
 .header[aria-busy="true"] .titleRow { min-height: calc(var(--fan-h1-size) * var(--fan-heading-leading)); }
 .descriptionSkeleton { width: 80%; height: 21px; }
 
-/* 768+: 사진 128 | 이름·내 등급 / SNS·접속 / 별·좋아요 세 줄이 사진 높이 안에 들고, 소개는 사진 아래 전폭 줄이다(대표 11/17 00:36). 메뉴는 오른쪽 위. */
-@media (min-width: 48rem) {
-  .identity { grid-template-columns: 128px minmax(0, 1fr); grid-template-rows: auto; column-gap: var(--space-5); }
-  .image { grid-row: 1; width: 128px; height: 128px; }
-  .body { grid-column: 2; grid-row: 1; align-self: center; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); min-width: 0; }
-  /* 세 줄이 있는 머리는 사진의 위아래에 이름과 행동 줄을 맞춘다. */
-  .body:has(> .meta):has(> .actions) {
-    align-self: stretch;
-    justify-content: space-between;
-  }
-  /* 글꼴의 윗여백을 보정해 이름 글자를 사진 윗선에 맞춘다. */
-  .body:has(> .meta):has(> .actions) :is(.name, .verified) {
-    position: relative;
-    inset-block-start: -4px;
-  }
-  .headline { padding-right: var(--menu-space, 0); }
-  .titleRow { padding-right: 0; }
-  .name { display: block; text-overflow: ellipsis; white-space: nowrap; }
-  .meta { flex-wrap: nowrap; }
-}
-
-.header[data-fan-layout] .identity { row-gap: var(--space-2); }
-.header[data-fan-layout] .links { max-width: 100%; }
-@media (min-width: 48rem) {
-  .header[data-fan-layout] .body { align-self: start; justify-content: flex-start; gap: var(--space-3); }
-  .header[data-fan-layout] .body :is(.name, .verified) { inset-block-start: auto; }
-  .header[data-fan-layout] .meta { flex-wrap: wrap; }
-}
+/* 390: 수치가 두 줄이 되면 사진이 사진 옆 칸 높이를 따라 늘어난다. */
 @media (max-width: 47.999rem) {
-  .header[data-fan-layout] .identity { grid-template-rows: auto; }
-  .header[data-fan-layout] .image {
-    grid-row: 1;
-    align-self: stretch;
-    contain: size;
-    height: auto;
-    min-height: 96px;
-  }
-  .header[data-fan-layout] .image [data-creator-avatar] { height: 100%; }
-  .header[data-fan-layout] .body { display: flex; grid-area: 1 / 2; flex-direction: column; align-self: stretch; justify-content: space-between; min-height: 96px; gap: var(--space-1); min-width: 0; }
-  .header[data-fan-layout] .links img { width: var(--space-4); height: var(--space-4); }
+  .image { align-self: stretch; contain: size; height: auto; min-height: 96px; }
+  .image [data-creator-avatar] { height: 100%; }
 }
 
-.header[data-fan-page-header="fan"] .body {
-  justify-content: flex-start;
-  gap: var(--space-2);
-}
-
-.header[data-fan-page-header="fan"] .titleRow:has(.verified) {
-  flex-wrap: nowrap;
-}
-.header[data-fan-page-header="fan"] .verified {
-  flex: none;
-}
-
-.metrics { display:none; }
-@media (min-width:1024px) {
- .body:has(> .metrics) { display:grid; grid-template-columns:minmax(0,1fr) auto; }
- .body:has(> .metrics) > * { grid-column:1; grid-row:auto; }
- .body:has(> .metrics) > .metrics { display:block; grid-area:2 / 2 / span 2; align-self:center; }
- .body:has(> .metrics) > .headline { grid-column:1 / -1; }
+/* 768+: 사진 128. 이름 윗선과 행동 줄 아랫선을 사진의 위아래에 맞춘다. ⋯ 메뉴는 화면 오른쪽 끝이 아니라 이름 바로 뒤에 둔다. */
+@media (min-width: 48rem) {
+  .identity { grid-template-columns: 128px minmax(0, 1fr); column-gap: var(--space-5); }
+  .body { gap: var(--space-2); }
+  .image { width: 128px; height: 128px; }
+  .headline { display: flex; align-items: center; gap: var(--space-2); }
+  .headline:has(.menu) { --menu-space: 0px; }
+  .menu { position: static; flex: none; margin-block: calc(-1 * var(--space-2)); }
+  .name { display: block; text-overflow: ellipsis; white-space: nowrap; }
 }

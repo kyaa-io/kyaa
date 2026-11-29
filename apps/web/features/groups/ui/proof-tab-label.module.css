@@ -1,10 +1,8 @@
-/* 탭 글자 위쪽 바깥(탭 줄 위 여유 4px 안)에 배지를 둬 글자를 덮지 않는다. */
-.host { display: inline-flex; }
-.host [data-earn-badge="corner"] { top: -16px; right: -26px; }
+/* 탭 글자 뒤에 작은 동전 표식이 자리를 차지한다. 글자 위에 겹치지 않는다(FB-1129). */
+.host { display: inline-flex; align-items: center; gap: var(--space-1); }
 
-.highlight [data-earn-badge="corner"] {
+.highlight [data-earn-badge="mark"] {
   background: var(--color-accent-soft);
-  color: var(--color-accent-ink);
   animation: proofRewardShine 3s var(--motion-easing) 1;
 }
 
@@ -14,5 +12,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .highlight [data-earn-badge="corner"] { animation: none; }
+  .highlight [data-earn-badge="mark"] { animation: none; }
 }
