@@ -15,6 +15,8 @@ export const popularPostSchema = z.object({
   asset: z.object({ id: z.string().uuid(), width: z.number().int().positive(), height: z.number().int().positive() }).nullable(),
   /** The picture of the page the post is on; the server adds it to each row, absent when the page has none. */
   pageImageUrl: z.string().nullable().optional(),
+  /** The cover of the first video of a post without a photo; the server adds it, absent otherwise. */
+  thumbnailUrl: z.string().startsWith("/api/").optional(),
   /** The writer's public picture; the server adds it to each row, absent when it cannot be read. */
   avatarUrl: publicAvatarUrlSchema.optional(),
 }).strict();

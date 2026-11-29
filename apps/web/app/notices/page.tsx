@@ -48,9 +48,10 @@ export default async function HomeNoticesPage({ searchParams }: Props) {
     if (currentPage !== requestedPage) redirect(`/notices?locale=${locale}&page=${currentPage}`);
     page = { items: items.slice((currentPage - 1) * 10, currentPage * 10), nextCursor: null };
   }
+  const rows = await repository.withThumbnails(toContentLocale(locale), page.items);
   return <FanAppFrame locale={locale} currentPath="/notices" mainId="notices-main" className={styles.listFrame}>
     <FanContentContainer as="main" id="notices-main" tabIndex={-1} className={styles.listContainer}>
-      <HomeNoticeListScreen locale={locale} items={page.items} nextCursor={page.nextCursor} page={currentPage} pageCount={pageCount} legacyCursor={Boolean(cursor)} />
+      <HomeNoticeListScreen locale={locale} items={rows} nextCursor={page.nextCursor} page={currentPage} pageCount={pageCount} legacyCursor={Boolean(cursor)} />
     </FanContentContainer>
   </FanAppFrame>;
 }

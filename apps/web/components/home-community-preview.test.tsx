@@ -201,7 +201,7 @@ it("shows a real thumbnail from the public thumbnail routes only for posts with 
   await screen.findByText("사진 없는 글");
   const sources = [...container.querySelectorAll("[data-fan-post-row] img")].map(image => image.getAttribute("src"));
   expect(sources).toEqual([`/api/groups/media/${asset.id}?variant=thumbnail`, "/api/content-assets/44444444-4444-4444-8444-444444444444?size=thumbnail"]);
-  expect(container.querySelectorAll("[data-fan-post-row] svg")).toHaveLength(1);
+  expect(container.querySelectorAll("[data-fan-post-row] [data-fan-post-thumb]")).toHaveLength(2);
 });
 
 it("shows ten posts per page and returns through previous and next controls", async () => {

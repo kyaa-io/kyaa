@@ -16,8 +16,7 @@ import { mayHaveSession } from "@/features/auth/client/session-hint";
 import { FanSectionHeader } from "./fan-ui/fan-heading";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanPostRow } from "./fan-ui/fan-post-row";
-import { fanPostPageImage } from "./fan-ui/fan-post-page-image";
-import type { PublishedCelebrity } from "@/server/content/content-domain";
+import { popularPostThumbnail } from "@/features/fan-posts/domain/post-thumbnail";
 import { FanSkeletonRows } from "./fan-ui/fan-skeleton";
 import styles from "./home-community-preview.module.css";
 
@@ -26,11 +25,7 @@ const noSubscribe = () => () => {};
 
 const postHref = (post: PopularPost, locale: AppLocale) => post.source === "fan" ? `/c/${post.pageRef}/community/${post.id}?locale=${locale}&returnTo=${encodeURIComponent(`/?locale=${locale}`)}` : `/pages/groups/${post.pageRef}?locale=${locale}&tab=board&post=${post.id}`;
 const boardHref = (post: PopularPost, locale: AppLocale) => post.source === "fan" ? communityHref(post.pageRef, locale) : `/pages/groups/${post.pageRef}?locale=${locale}&tab=board`;
-/** Row thumbnails load straight from the public thumbnail routes; a failed load falls back to the row's text icon. */
-const thumbnailSrc = (post: PopularPost) => post.asset ? post.source === "group" ? `/api/groups/media/${post.asset.id}?variant=thumbnail` : `/api/content-assets/${post.asset.id}?size=thumbnail` : null;
-
-/** `celebrities` lets a row without a photo show its fan page image; a row of a page not in the list keeps the post icon. */
-export function HomeCommunityPreview({ locale, celebrities = [] }: { locale: AppLocale; celebrities?: readonly Pick<PublishedCelebrity, "slug" | "image">[] }) {
+export function HomeCommunityPreview({ locale }: { locale: AppLocale }) {
   const [page, setPage] = useState(1);
   const pagination = paginationCopy(locale);
   const copy = contentCopy(locale), feed = feedCopy(locale);
@@ -43,11 +38,10 @@ export function HomeCommunityPreview({ locale, celebrities = [] }: { locale: App
   // [운영] 11/10 19:55: the current page stays in place while the next one loads (no collapse); arrows wait for it.
   const open = useCommunityResource(publicAllowed ? url : null, parse, true, true, true, true), viewer = useCommunityResource(signedIn ? url : null, parse, true, true, false, true);
   const { state, retry, pending } = signedIn ? viewer : open;
-  const pageImageOf = (slug: string) => { const celebrity = celebrities.find(item => item.slug === slug); return celebrity ? fanPostPageImage({ slug, src: celebrity.image.url, photos: celebrity.image.photos, position: celebrity.image.position }) : undefined; };
   return <section className={styles.section} aria-labelledby="home-community-heading">
     <FanSectionHeader variant="editorial" id="home-community-heading" title={feed.fanBoard} />
     {state.status === "ready" && state.data.items.length > 0 ? <ul className={styles.rows} aria-busy={pending || undefined}>{state.data.items.map(post => <li key={`${post.source}:${post.id}`}>
-      <FanPostRow density="home" locale={locale} href={postHref(post, locale)} title={post.title} thumbnail={thumbnailSrc(post)} avatar={post.avatarUrl} authorMember={post.source === "group" ? { kind: "group_post", id: post.id } : post.source === "fan" ? { kind: "post", id: post.id } : undefined} pageImage={post.source === "fan" ? pageImageOf(post.pageRef) : undefined} commentCount={post.commentCount}
+      <FanPostRow density="home" locale={locale} href={postHref(post, locale)} title={post.title} thumbnail={popularPostThumbnail(post)} commentCount={post.commentCount}
         source={{ label: post.pageName, href: boardHref(post, locale) }} author={<ProfileAuthor contentRef={{ kind: post.source === "fan" ? "fan_post" : "group_post", id: post.id }} nickname={post.nickname} avatarUrl={null}>{post.nickname}</ProfileAuthor>} time={post.createdAt} />
     </li>)}</ul> : state.status === "loading" ? <FanSkeletonRows rows={10} variant="post" ariaLabel={copy.loading} /> : <p className={styles.status} role={state.status === "error" ? "alert" : "status"}>{state.status === "error" ? copy.failed : copy.empty}</p>}
     {(page > 1 || (state.status === "ready" && state.data.hasMore)) && <nav className={styles.pagination} aria-label={feed.fanBoard}>

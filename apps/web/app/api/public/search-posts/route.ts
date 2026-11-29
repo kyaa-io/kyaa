@@ -1,5 +1,6 @@
 import { createFanpageDependencies } from "@/server/fanpage/dependencies";
 import { toContentLocale, isAppLocale } from "@/i18n/locales";
+import { withPostThumbnails } from "@/server/search/post-thumbnails";
 import { z } from "zod";
 
 export const runtime = "nodejs";
@@ -13,6 +14,6 @@ export async function GET(request:Request) {
   const deps=createFanpageDependencies(),authorization=request.headers.get('authorization');
   const actor=authorization===null?null:(await deps.authorize(authorization)).appUserId;
   const data=result.parse(await deps.rpc('search_public_posts',{p_actor:actor,p_query:q,p_locale:toContentLocale(locale)}));
-  return Response.json(data,{headers:{'cache-control':'private, no-store',vary:'Authorization'}});
+  return Response.json({...data,items:await withPostThumbnails(deps.rpc,actor,toContentLocale(locale),data.items)},{headers:{'cache-control':'private, no-store',vary:'Authorization'}});
  }catch{return Response.json({error:{code:'SEARCH_UNAVAILABLE'}},{status:503,headers:{'cache-control':'private, no-store'}});}
 }

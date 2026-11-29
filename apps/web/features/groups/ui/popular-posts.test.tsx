@@ -31,10 +31,10 @@ describe('popular posts',()=>{
   expect(container.querySelector('[role=status]')).toBeTruthy();
   expect(screen.getByRole('button',{name:'주간'})).toBeInTheDocument();
  });
- it('passes the page image to the rows so a post without a photo shows it instead of the document icon',()=>{
-  resource.mockReturnValue({state:{status:'ready',data:{items:[post(1,{author:{nickname:'팬'}})]}}});
-  const {container}=render(<PopularPosts slug='artist' locale='ko' pageImage={<span data-testid='page-image'/>}/>);
-  expect(container.querySelector('[data-fan-post-row] [data-testid="page-image"]')).not.toBeNull();
+ it('draws a thumbnail cell only for a post with a photo',()=>{
+  resource.mockReturnValue({state:{status:'ready',data:{items:[post(1,{author:{nickname:'팬'},visibility:'public',assets:[{id:'a1'}]}),post(2,{author:{nickname:'팬'},visibility:'public'})]}}});
+  const {container}=render(<PopularPosts slug='artist' locale='ko'/>);
+  expect(container.querySelectorAll('[data-fan-post-thumb]')).toHaveLength(1);
   expect(container.querySelector('[data-fan-post-row] svg.lucide-file-text')).toBeNull();
  });
 });
