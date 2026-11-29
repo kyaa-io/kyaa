@@ -73,7 +73,7 @@ export function HotPosts({ locale }: { locale: AppLocale }) {
   const c = directoryTopCopy(locale);
   const [page, setPage] = useState(0);
   const [sort, setSort] = useState<"likes" | "comments" | "views" | "latest">("likes");
-  const [period, setPeriod] = useState<"today" | "week" | "month">("week");
+  const [period, setPeriod] = useState<"today" | "week" | "month">("today");
   const url = `/api/public/popular-posts?locale=${toContentLocale(locale)}&page=1&sort=${sort}&period=${period}`;
   const auth = useByUsAuth(), signedIn = auth.ready && auth.authenticated;
   const hinted = useSyncExternalStore(noSubscribe, mayHaveSession, () => false);
@@ -83,7 +83,7 @@ export function HotPosts({ locale }: { locale: AppLocale }) {
   const ready = state.status === "ready";
   const total = ready ? state.data.items.length : 0;
   const items = ready ? state.data.items.slice(page * ROWS, (page + 1) * ROWS) : [];
-  if (ready && total === 0 && period === "week" && sort === "likes") return null;
+  if (ready && total === 0 && period === "today" && sort === "likes") return null;
   return <section className={styles.hot} aria-labelledby="directory-hot-posts" data-directory-block="hot-posts">
     <div className={styles.hotHead}><FanHeading id="directory-hot-posts">{c.hotTitle}</FanHeading><div className={styles.hotFilters}>
       <FanSelectMenu label={c.periodLabel} value={period} align="end" onValueChange={value => { if (value === "today" || value === "week" || value === "month") { setPeriod(value); setPage(0); } }} options={(["today", "week", "month"] as const).map(value => ({ value, label: c.period[value] }))} />

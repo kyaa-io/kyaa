@@ -119,15 +119,15 @@ it("hot sort offers 최신순 after 조회수순, requests sort=latest and keeps
   expect(screen.getByRole("button", { name: /최신순/ })).toBeInTheDocument();
 });
 
-it("hot period requests today, seven days, and month from the server", async () => {
+it("hot period starts on today and requests seven days and month from the server", async () => {
   state.posts = [post(1)];
   state.urls = [];
   render(<HotPosts locale="ko" />);
-  expect(state.urls.at(-1)).toContain("period=week");
-  fireEvent.click(screen.getByRole("button", { name: /기간: 7일/ }));
-  fireEvent.click(await screen.findByRole("menuitemradio", { name: "오늘" }));
   expect(state.urls.at(-1)).toContain("period=today");
   fireEvent.click(screen.getByRole("button", { name: /기간: 오늘/ }));
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "7일" }));
+  expect(state.urls.at(-1)).toContain("period=week");
+  fireEvent.click(screen.getByRole("button", { name: /기간: 7일/ }));
   fireEvent.click(await screen.findByRole("menuitemradio", { name: "한 달" }));
   expect(state.urls.at(-1)).toContain("period=month");
 });
