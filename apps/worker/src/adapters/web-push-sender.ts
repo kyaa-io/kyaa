@@ -43,6 +43,22 @@ const copy: Record<NotificationDelivery["locale"], Record<NotificationDelivery["
     artist_online: { title: "The artist is on the fan page", body: "Check who is online on the fan page." },
   },
 };
+
+export type WebPushDigestMessage = { digestId: string; title: string; body: string };
+export type WebPushDigestTarget = { endpoint: string; p256dh: string; authSecret: string };
+// The same provider status mapping for every kind of push.
+function deliveryError(error: unknown) {
+  const status =
+    typeof error === "object" && error !== null && "statusCode" in error
+      ? Number(error.statusCode)
+      : 0;
+  if (status === 404 || status === 410)
+    return new NotificationDeliveryError("PUSH_SUBSCRIPTION_GONE", false, true);
+  if (status === 429) return new NotificationDeliveryError("PUSH_RATE_LIMITED", true);
+  if (status >= 500) return new NotificationDeliveryError("PUSH_PROVIDER_UNAVAILABLE", true);
+  if (status >= 300) return new NotificationDeliveryError("PUSH_REJECTED", false);
+  return new NotificationDeliveryError("PUSH_NETWORK_ERROR", true);
+}
 export class WebPushSender implements PushSender {
   constructor(input: {
     subject: string;
@@ -81,23 +97,25 @@ export class WebPushSender implements PushSender {
         },
       );
     } catch (error) {
-      const status =
-        typeof error === "object" && error !== null && "statusCode" in error
-          ? Number(error.statusCode)
-          : 0;
-      if (status === 404 || status === 410)
-        throw new NotificationDeliveryError(
-          "PUSH_SUBSCRIPTION_GONE",
-          false,
-          true,
-        );
-      if (status === 429)
-        throw new NotificationDeliveryError("PUSH_RATE_LIMITED", true);
-      if (status >= 500)
-        throw new NotificationDeliveryError("PUSH_PROVIDER_UNAVAILABLE", true);
-      if (status >= 300)
-        throw new NotificationDeliveryError("PUSH_REJECTED", false);
-      throw new NotificationDeliveryError("PUSH_NETWORK_ERROR", true);
+      throw deliveryError(error);
+    }
+  }
+  /**
+   * A bundled "new post / raffle result" push. Only the digest id and the text travel; the click goes through
+   * /api/public/web-push/click/<id>, which records the open and redirects to the page the server stored.
+   * The short TTL keeps a phone that was offline from showing it after the quiet hours began.
+   */
+  async sendDigest(target: WebPushDigestTarget, message: WebPushDigestMessage) {
+    if (!isTrustedWebPushEndpoint(target.endpoint))
+      throw new NotificationDeliveryError("INVALID_PUSH_ENDPOINT", false, true);
+    try {
+      await webpush.sendNotification(
+        { endpoint: target.endpoint, keys: { p256dh: target.p256dh, auth: target.authSecret } },
+        JSON.stringify({ digestId: message.digestId, title: message.title, body: message.body }),
+        { TTL: 4 * 3600, timeout: 10_000, urgency: "low", topic: message.digestId.replaceAll("-", "").slice(0, 32) },
+      );
+    } catch (error) {
+      throw deliveryError(error);
     }
   }
 }

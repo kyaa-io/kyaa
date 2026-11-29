@@ -1,3 +1,4 @@
+import { runWebPushDigestOnce } from "./web-push-digest.js";
 import { runDevTelegramCertificationOnce } from "./dev-telegram-certification.js";
 import { runCsReceipt } from "./cs-receipt.js";
 import { drainChemiMail } from "./chemi-mail-worker.js";
@@ -122,6 +123,12 @@ export async function runNotificationWorkerOnce(
   // Each queue advances independently. Newly queued reminders can dispatch next tick.
   const results = await Promise.allSettled([
     runFanNotificationsOnce(env, remainingTimeInMillis, getSesClient),
+    env.WEB_PUSH_DIGEST_MODE === "enabled"
+      ? runWebPushDigestOnce(env, new WebPushSender({
+        subject: env.WEB_PUSH_VAPID_SUBJECT,
+        publicKey: env.WEB_PUSH_VAPID_PUBLIC_KEY,
+        privateKey: env.WEB_PUSH_VAPID_PRIVATE_KEY,
+      })) : 0,
     env.BUSINESS_INQUIRY_MODE === "ses_email"
       ? getSesClient().then((client) => runBusinessInquiryOnce(env, client, sesFeedbackFor(env, client)))
       : runBusinessInquiryOnce(env),
@@ -142,7 +149,7 @@ export async function runNotificationWorkerOnce(
     env.NOTIFICATION_EXTERNAL_MODE === "ses_email"
       ? getSesClient().then(client => runEventReminderMailOnce(env, client, sesFeedbackFor(env, client), remainingTimeInMillis)) : 0,
   ]);
-  const queues = ["fan", "businessInquiry", "raffleReminders", "runmusic", "groupRaffles", "kakao", "telegramAlerts", "telegramCs", "telegramCommands", "telegramCertifications", "devTelegramCertifications", "groupInvitationEmail", "csReceipt", "operatorInvitationEmail", "eventReminderMail"];
+  const queues = ["fan", "webPushDigest", "businessInquiry", "raffleReminders", "runmusic", "groupRaffles", "kakao", "telegramAlerts", "telegramCs", "telegramCommands", "telegramCertifications", "devTelegramCertifications", "groupInvitationEmail", "csReceipt", "operatorInvitationEmail", "eventReminderMail"];
   const modeStatus = (mode: string | undefined) => mode === "enabled" ? "enabled" : mode === undefined || mode === "disabled" ? "disabled" : "invalid";
   const deliveryModes = {
     Email: env.NOTIFICATION_EXTERNAL_MODE,

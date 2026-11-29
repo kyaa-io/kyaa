@@ -33,6 +33,8 @@ export interface NotificationRepository {
     p256dh: string;
     auth: string;
     userAgent: string | null;
+    /** 허락한 브라우저의 시간대와 허락을 받은 자리. 있으면 최애 새 글·응모 결과 푸시의 받는 사람으로 기록한다. */
+    consent?: { timeZone: string; source: "raffle" | "favorite" | "settings" };
   }): Promise<void>;
   deleteSubscription(input: {
     appUserId: string;
@@ -363,6 +365,14 @@ export function createNotificationRepository(
         throw new Error("subscription save failed");
       }
       if (data !== true) throw new Error("subscription save failed");
+      if (input.consent) {
+        const recorded = await db.rpc("web_push_record_consent", {
+          p_app_user_id: input.appUserId,
+          p_time_zone: input.consent.timeZone,
+          p_source: input.consent.source,
+        });
+        if (recorded.error) throw new Error("subscription save failed");
+      }
     },
     async deleteSubscription(input) {
       const endpointHash = createHash("sha256")

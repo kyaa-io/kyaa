@@ -37,6 +37,15 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", (event) => {
   let payload = {};
   try { payload = event.data ? event.data.json() : {}; } catch {}
+  // 최애 새 글·응모 결과 묶음: 서버가 정한 문구를 그대로 보여 주고, 누르면 열림을 기록하는 길을 거쳐 간다.
+  const digestId = typeof payload.digestId === "string" && /^[0-9a-f-]{36}$/.test(payload.digestId) ? payload.digestId : null;
+  if (digestId) {
+    event.waitUntil(self.registration.showNotification(String(payload.title || "kyaa").slice(0, 120), {
+      body: String(payload.body || "").slice(0, 240), icon: "/byus-app-icon-192.png", badge: "/byus-app-icon-192.png",
+      tag: `digest:${digestId}`, data: { digestId },
+    }));
+    return;
+  }
   const notificationId = typeof payload.notificationId === "string" && /^[0-9a-f-]{36}$/.test(payload.notificationId) ? payload.notificationId : null;
   const locale = payload.locale === "en" ? "en" : "ko";
   const title = typeof payload.title === "string" ? payload.title : locale === "en" ? "kyaa notification" : "kyaa 알림";
@@ -51,8 +60,11 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const id = event.notification.data?.notificationId;
+  const digestId = event.notification.data?.digestId;
   const locale = event.notification.data?.locale === "en" ? "en" : "ko";
-  const path = id && /^[0-9a-f-]{36}$/.test(id)
+  const path = typeof digestId === "string" && /^[0-9a-f-]{36}$/.test(digestId)
+    ? `/api/public/web-push/click/${digestId}`
+    : id && /^[0-9a-f-]{36}$/.test(id)
     ? `/notifications?open=${encodeURIComponent(id)}&locale=${locale}`
     : `/notifications?locale=${locale}`;
   event.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {

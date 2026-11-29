@@ -25,6 +25,7 @@ import { sanitizeLiveReturnTo } from "@/features/quiz/domain/live-return-context
 import { StampPress } from "@/features/dukjil/ui/stamp-press";
 import { PassportStampCanvas, VerificationSealArtwork } from "./passport-stamp-artwork";
 import { PassportXShare } from "./passport-x-share";
+import { WebPushPrompt } from "@/features/notification/ui/web-push-prompt";
 import styles from "./passport-issuance-dialog.module.css";
 
 type CeremonyIssuance = IssuanceAggregate & { firstStamp: NonNullable<IssuanceAggregate["firstStamp"]> };
@@ -359,6 +360,7 @@ export function PassportIssuanceCeremony({
                     </Link> : null}
                     <PassportXShare creator={issuance.celebrity} locale={locale} fullWidth />
                   </div>
+                  <WebPushPrompt locale={locale} source="favorite" />
                   <p className={styles.revisitHint}><Link href={withLocale("/my", locale)}>{t.openMy}</Link></p>
                 </div>
               ) : (
