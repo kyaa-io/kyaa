@@ -30,7 +30,7 @@ export function TypeInput({ copy, initial, onDone }: Readonly<{ copy: Personalit
   };
   const complete = letters.every(Boolean) ? letters.join("") : null;
   return (
-    <FanSurface className={styles.form}>
+    <FanSurface appearance="plain" className={styles.form}>
       <label className={styles.field}>
         <FanText role="label">{ui.inputLabel}</FanText>
         <input className={styles.input} value={text} onChange={(event) => typed(event.target.value)} placeholder={ui.inputPlaceholder}
@@ -43,7 +43,7 @@ export function TypeInput({ copy, initial, onDone }: Readonly<{ copy: Personalit
             items={[...pair].map((letter) => ({ key: letter, label: `${letter} ${ui[letterKeys[letter as keyof typeof letterKeys]]}`, onSelect: () => pick(axis, letter) }))} />
         ))}
       </div>
-      <FanAction variant="primary" disabled={!complete} onClick={() => complete && onDone(complete)}>{ui.inputConfirm}</FanAction>
+      <FanAction variant="primary" size="lg" disabled={!complete} onClick={() => complete && onDone(complete)}>{ui.inputConfirm}</FanAction>
     </FanSurface>
   );
 }

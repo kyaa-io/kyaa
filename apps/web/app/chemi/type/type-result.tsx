@@ -21,13 +21,13 @@ export function TypeResult({ copy, type, strengths, onChange, onMatch, onRetake 
     onChange([...type].map((letter, i) => (i === axis ? (letter === pair[0] ? pair[1] : pair[0]) : letter)).join(""));
   };
   return (
-    <FanSurface className={styles.result}>
+    <FanSurface appearance="plain" className={styles.result}>
       <FanText role="label">{ui.yourType}</FanText>
       <LetterTiles letters={type} size="lg" captions={strengths ? strengths.map((value) => strengthLabel[value]) : undefined}
         names={[...type].map((letter) => ui[letterKeys[letter as keyof typeof letterKeys]])}
         onFlip={strengths ? strengths.map((value, axis) => (value === "slight" ? () => flip(axis) : null)) : undefined} flipLabel={ui.change} />
       <div className={styles.actions}>
-        <FanAction variant="primary" fullWidth onClick={onMatch}>{ui.toMatch}</FanAction>
+        <FanAction variant="primary" size="lg" onClick={onMatch}>{ui.toMatch}</FanAction>
         <FanAction variant="text" onClick={onRetake}>{ui.retake}</FanAction>
       </div>
     </FanSurface>

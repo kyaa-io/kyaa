@@ -1,27 +1,84 @@
-.screen {
-  display: grid;
-  gap: var(--space-4);
+/*
+ * 입구와 여섯 단계가 함께 쓰는 장면 틀. 기본 모양은 fortune/scene.module.css(page·stage·art·controls)를 그대로 쓰고,
+ * 여기서는 이 화면에만 필요한 것을 .frame[data-type-frame] 아래에서 덧댄다.
+ * 390: 그림이 위, 패널이 그림 아래쪽에 겹쳐 앉는다. 768+: 그림이 장면을 채우고 패널이 왼쪽 아래에 앉는다.
+ */
+.stage {
+  --type-art-height: min(36svh, 18.75rem);
+  /* 패널은 그림 높이에서 64만큼 겹치도록 내려앉는다(음수 마진 대신 양수 값으로 계산). */
+  --type-art-reach: calc(var(--type-art-height) - var(--space-16));
+  --type-stage-height: min(62svh, 35rem);
+}
+.frame[data-type-frame] {
+  min-height: 0;
+  grid-template-rows: auto;
+}
+.frame[data-type-frame] .stage {
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  width: min(100%, 45rem);
-  padding-block: var(--space-3) var(--space-8);
+  align-items: start;
+  min-height: 0;
+  overflow: clip;
+}
+.frame[data-type-frame] .art {
+  grid-area: 1 / 1;
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  align-self: start;
+  height: var(--type-art-height);
+}
+.frame[data-type-frame] .art img { object-position: center 20%; }
+.frame[data-type-frame] .panel {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  margin-top: var(--type-art-reach);
 }
 
-/* 입구·최애 고르기: 전체 너비 FanAction 줄. 간격 8. */
-.choices { display: grid; gap: var(--space-2); }
-.choiceLink { display: block; }
-.roster > ul > li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: thin solid var(--color-line-subtle);
+@media (min-width: 48rem) {
+  .frame[data-type-frame] .stage { min-height: var(--type-stage-height); }
+  /* 장면이 길어져도(궁합 다섯 칸) 그림은 화면 높이만큼만 차지하고 스크롤을 따라온다. */
+  .frame[data-type-frame] .art {
+    position: sticky;
+    top: calc(var(--fan-header-height, 68px) + var(--space-4));
+    height: var(--type-stage-height);
+  }
+  .frame[data-type-frame] .art img { object-position: right 25%; }
+  .frame[data-type-frame] .panel {
+    align-self: end;
+    margin-top: var(--space-8);
+  }
 }
-.grow { flex: 1; min-width: 0; }
+
+/* 입구: 최애 세 명의 유형 세 칸(얼굴·이름·4글자). 칸 테두리·면 없이 패널 위에 바로 놓는다. 칸 폭은 내용이 아니라 패널 폭을 셋으로 나눈 값이라 13개 언어에서 넘치지 않는다. */
+.roster {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) 0;
+  list-style: none;
+}
+.roster > li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+  text-align: center;
+}
+.roster > li > * { max-width: 100%; overflow-wrap: anywhere; }
+.rosterType { color: var(--color-accent-ink); }
 .face {
   flex: none;
   border-radius: 50%;
   object-fit: cover;
 }
+
+/* 입구·최애 고르기: 전체 너비 FanAction 줄. 간격 8. */
+.choices { display: grid; gap: var(--space-2); }
+.choiceLink { display: block; }
 
 /* 직접 입력 */
 .form, .result, .bonus { display: grid; gap: var(--space-4); }
@@ -41,27 +98,29 @@
 .input:focus-visible { outline: var(--focus-width) solid var(--color-ink); outline-offset: var(--focus-offset); }
 .input[aria-invalid="true"] { border-color: var(--color-error); }
 .invalid { color: var(--color-error); }
+/* 네 축 칩 묶음: 내용 폭대로 놓고 줄이 차면 다음 줄로. 러시아어처럼 긴 낱말(Восприимчивость)은 한 묶음이 한 줄을 다 쓴다. */
 .axes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
 }
-@media (min-width: 48rem) {
-  .axes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
+.axes > * { max-width: 100%; }
 
-/* 간단 테스트: 두 선택 카드. 390은 위아래, 768부터 나란히. */
+/* 간단 테스트: 두 선택 칸을 패널 안에서 위아래로 쌓는다. */
 .quiz { display: grid; gap: var(--space-4); }
 .step { color: var(--color-accent-ink); font-variant-numeric: tabular-nums; }
 .options { display: grid; gap: var(--space-3); }
-.option { display: grid; gap: var(--space-4); align-content: space-between; }
+.option {
+  display: grid;
+  gap: var(--space-3);
+  align-content: space-between;
+  padding-top: var(--space-4);
+  border-top: thin solid var(--color-line-subtle);
+}
 .answers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
-}
-@media (min-width: 48rem) {
-  .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* 4글자 타일 */
@@ -80,9 +139,14 @@
   min-width: 0;
 }
 .tiles[data-size="lg"] > li { flex: 1; }
+/* 글자 밑에 이름·세기 글이 붙는 큰 타일은 패널 폭(294~388)에서 두 칸씩 두 줄. 러시아어 '살짝 열린' 같은 긴 낱말도 한 칸(약 140)에 들어간다. */
+.tiles[data-labelled] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-2);
+}
+.tiles[data-labelled] > li { text-align: center; overflow-wrap: anywhere; }
 .cards :is(p, h3) { margin: 0; }
-.roster ul { margin: 0; padding: 0; list-style: none; }
-.roster > ul > li:last-child { border-bottom: 0; }
 .tile {
   display: grid;
   place-items: center;
@@ -103,9 +167,6 @@
 }
 
 .actions { display: grid; gap: var(--space-2); justify-items: stretch; }
-@media (min-width: 48rem) {
-  .actions { grid-auto-flow: column; justify-content: start; justify-items: start; }
-}
 
 /* 최애 고르기·궁합 위쪽 */
 .pick { display: grid; gap: var(--space-4); }
@@ -115,7 +176,7 @@
 .versus > div { display: grid; gap: var(--space-2); }
 
 /* 다섯 칸: 한 카드 안의 구역. 구역 사이는 1px 선과 16 간격. */
-.cards { display: grid; gap: 0; padding-block: 0; }
+.cards { display: grid; gap: 0; }
 .cards > section {
   display: grid;
   gap: var(--space-2);

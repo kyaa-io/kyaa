@@ -32,6 +32,25 @@ describe("TypeScreen", () => {
     expect(link.getAttribute("rel")).toContain("noopener");
   });
 
+  it("makes the direct input the one primary action and shows the three favorites' types on the entry", () => {
+    render(<TypeScreen locale="ko" copy={copyOf(koPack)} />);
+    expect(screen.getByRole("button", { name: "내 MBTI 알아요" }).getAttribute("data-fan-action-emphasis")).toBe("primary");
+    expect(screen.getByRole("button", { name: "간단 테스트 하기" }).getAttribute("data-fan-action-emphasis")).toBeNull();
+    expect(screen.getByRole("link", { name: "자세한 검사 받아 보기" }).getAttribute("data-fan-action-emphasis")).toBeNull();
+    for (const type of ["INTP", "INFJ", "ENFP"]) expect(screen.getByText(type)).toBeTruthy();
+  });
+
+  it.each(["", "step=input", "step=quiz", "step=result&type=INTP", "step=pick&type=INTP", "step=match&type=INTP&c=changha", "step=bonus&type=INTP&c=changha"])(
+    "puts the one h1 inside the scene panel with the picture on every step (%s)", (query) => {
+      search = query; resource = { status: "error", kind: "network" };
+      render(<TypeScreen locale="ko" copy={copyOf(koPack)} />);
+      const frame = document.querySelector("[data-type-frame]")!;
+      expect(frame.querySelectorAll("picture img")).toHaveLength(1);
+      expect(frame.querySelector("picture img")!.getAttribute("alt")).toBe("");
+      const heading = screen.getByRole("heading", { level: 1, name: "최애와 MBTI 궁합" });
+      expect(heading.parentElement!.className).toContain("panel");
+    });
+
   it("keeps the English screen free of the trademarked name", () => {
     render(<TypeScreen locale="en" copy={copyOf(enPack)} />);
     expect(document.body.textContent).not.toMatch(/MBTI/);

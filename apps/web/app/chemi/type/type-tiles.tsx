@@ -14,7 +14,7 @@ export function LetterTiles({ letters, size, names, captions, marks, onFlip, fli
   flipLabel?: string;
 }>) {
   return (
-    <ul className={styles.tiles} data-size={size} aria-label={letters}>
+    <ul className={styles.tiles} data-size={size} data-labelled={names || captions ? "" : undefined} aria-label={letters}>
       {[...letters].map((letter, index) => (
         <li key={index} data-row="">
           <span className={styles.tile} data-filled={marks ? marks[index] : true}><FanText role="item">{letter}</FanText></span>
