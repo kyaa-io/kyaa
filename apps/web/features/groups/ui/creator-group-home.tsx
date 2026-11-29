@@ -5,7 +5,7 @@ import {useSearchParams} from "next/navigation";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import {FanPostRow} from '@/components/fan-ui/fan-post-row';
 import {FanSurface} from '@/components/fan-ui/fan-surface';
-import {fanPostPageImage} from '@/components/fan-ui/fan-post-page-image';
+import {feedItemThumbnail} from '@/features/fan-posts/domain/post-thumbnail';
 import {FanSkeletonRows} from '@/components/fan-ui/fan-skeleton';
 import {FanState} from '@/components/fan-ui/fan-state';
 import {FanTabs,type FanTabItem} from '@/components/fan-ui/fan-tabs';
@@ -49,7 +49,6 @@ import homeStyles from './creator-group-home.module.css';
 // 브랜드 페이지에만 있는 행사 칸. 그 안의 게시판 글 렌더러(Tiptap)를 팬페이지 홈 묶음에 넣지 않는다.
 const GroupBrandHomeEvent=dynamic(()=>import('./group-home-panels').then(module=>module.GroupBrandHomeEvent));
 const parse=(v:unknown)=>feedPageSchema.parse(v);
-/** 첫 사진. 공개 글만 바로 읽을 수 있고, 그 밖의 글은 글 아이콘 칸을 둔다. */
 export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,onVideoSelect,schedule}:{celebrity:PublishedCelebrity;locale:AppLocale;channelId:string|null;passportId?:string|null;owned?:MySummary['creators'][number];onVideoSelect?:(media:CreatorMediaSelection)=>void;schedule?:{label:string;note:string}}){
  const returnParam=useSearchParams()?.get('returnTo');
  const [attendanceOpen,setAttendanceOpen]=useState(false);
@@ -83,8 +82,7 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
   if(item.kind==='chzzk')return {title:item.text,name:celebrity.name,date:item.date,count:0,href:`/c/${celebrity.slug}/updates/chzzk/${item.id}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`};
   return {title:item.body.split('\n')[0],name:item.nickname,artist:item.artist,date:item.createdAt,count:item.replyCount,href:`/c/${celebrity.slug}/community/${item.id}?source=cheer&locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`};
  };
- const rowPageImage=fanPostPageImage({slug:celebrity.slug,src:celebrity.image.url,photos:celebrity.image.photos,position:celebrity.image.position});
- const postRows=(items:FeedItem[])=><FanSurface as='div' appearance='list' className={homeStyles.rows}>{[...items.filter(item=>item.kind==='notice'),...items.filter(item=>item.kind!=='notice')].map(item=>{const row=itemView(item);return <FanPostRow key={`${item.kind}:${item.id}`} href={row.href} locale={locale} title={row.title||feedCopy(locale).readPost} avatar={item.kind==='fan_post'?item.author.avatarUrl:item.kind==='cheer'?item.avatarUrl:undefined} avatarArtist={'artist' in row&&row.artist} pageImage={rowPageImage} notice={item.kind==='notice'} commentCount={row.count} likes={item.kind==='notice'?item.likeCount:undefined} views={item.kind==='notice'?item.viewCount:undefined} author={row.name} authorTier={item.kind === "fan_post" ? item.author.tier : undefined} authorMember={item.kind === "cheer" ? { kind: "cheer", id: item.id } : undefined} authorArtist={'artist' in row&&row.artist} reactedBy={item.kind==='fan_post'&&item.artistReacted?celebrity.name:undefined} time={row.date} density='home'/>;})}</FanSurface>;
+ const postRows=(items:FeedItem[])=><FanSurface as='div' appearance='list' className={homeStyles.rows}>{[...items.filter(item=>item.kind==='notice'),...items.filter(item=>item.kind!=='notice')].map(item=>{const row=itemView(item);return <FanPostRow key={`${item.kind}:${item.id}`} href={row.href} locale={locale} title={row.title||feedCopy(locale).readPost} thumbnail={feedItemThumbnail(item)} notice={item.kind==='notice'} commentCount={row.count} likes={item.kind==='notice'?item.likeCount:undefined} views={item.kind==='notice'?item.viewCount:undefined} author={row.name} authorTier={item.kind === "fan_post" ? item.author.tier : undefined} authorArtist={'artist' in row&&row.artist} reactedBy={item.kind==='fan_post'&&item.artistReacted?celebrity.name:undefined} time={row.date} density='home'/>;})}</FanSurface>;
  const composeHref=String(boardHref(celebrity.slug,locale,{source:'fans',compose:true}));
  const writeHref:string=frame&&frame.ready&&!frame.authenticated?fanLoginHref(locale,composeHref):composeHref;
  const filters:FanTabItem[]=(['all','notice','fans'] as const).map(value=>({key:value,label:value==='all'?t.all:value==='notice'?b.notice:b.free,onSelect:()=>{setCursors([]);setFilter(value);}}));

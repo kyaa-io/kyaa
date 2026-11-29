@@ -15,6 +15,8 @@ export const homeNoticeSummarySchema = z.object({
   commentCount: z.number().int().nonnegative().optional(),
   publishedAt: z.string().min(1),
   title: z.string().min(1).max(160),
+  /** First photo or video cover of the body, added by the web server after the list read; absent without media. */
+  thumbnail: z.string().min(1).optional(),
   /** The linked fan page (creator handle) while it is still published and listed; otherwise the row opens the notice detail. */
   linkHref: z.string().regex(/^\/[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
 }).strict();

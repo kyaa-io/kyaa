@@ -20,7 +20,6 @@
 .post { display: grid; height: 56px; box-sizing: border-box; grid-template-columns: 32px minmax(0, 1fr); grid-template-rows: 22px 18px; align-content: center; column-gap: var(--space-3); border-bottom: 1px solid var(--color-line); }
 .postItem { list-style: none; }
 .post > :first-child { grid-row: 1 / 3; align-self: center; }
-.ghostSmall { display: block; width: 32px; height: 32px; border: 1px solid var(--color-line); border-radius: 50%; object-fit: cover; background: var(--color-canvas); }
 .more { display: flex; justify-content: center; margin-top: var(--space-3); }
 .state { display: grid; min-height: calc((var(--min-target) + var(--space-3)) * 5); align-items: center; border-top: 1px solid var(--color-line); margin-top: var(--space-3); }
 

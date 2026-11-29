@@ -13,7 +13,6 @@ import { useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { Plus } from "@/components/fan-ui/fan-icons";
-import { CreatorAvatar } from "@/components/fan-ui/creator-avatar";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
@@ -21,6 +20,7 @@ import { FanAvatarRail, type FanAvatarRailItem } from "@/components/fan-ui/fan-a
 import { useHorizontalDrag } from "@/components/fan-ui/use-horizontal-drag";
 import { FanPostRow } from "@/components/fan-ui/fan-post-row";
 import { FanState } from "@/components/fan-ui/fan-state";
+import { popularPostThumbnail } from "@/features/fan-posts/domain/post-thumbnail";
 import { fanLoginHref } from "@/components/login-href";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { mayHaveSession } from "@/features/auth/client/session-hint";
@@ -36,7 +36,6 @@ import styles from "./directory-top.module.css";
 const parseList = (value: unknown) => groupListSchema.parse(value);
 const parsePosts = (value: unknown) => popularPostsPageSchema.parse(value);
 const noSubscribe = () => () => {};
-const DEFAULT_AVATAR = "/images/avatars/star-pink.webp";
 const ROWS = 5;
 const SLOTS = 3;
 
@@ -66,13 +65,6 @@ export function MyArtists({ locale, loginPath }: { locale: AppLocale; loginPath:
   </section>;
 }
 
-/** The page's picture, or the default avatar asset: never an empty white ring. */
-function PostAvatar({ post }: { post: PopularPost }) {
-  return post.pageImageUrl
-    ? <CreatorAvatar slug={post.pageRef} src={post.pageImageUrl} size={32} photos={undefined} />
-    : <img className={styles.ghostSmall} src={DEFAULT_AVATAR} alt="" width={32} height={32} />;
-}
-
 const postHref = (post: PopularPost, locale: AppLocale) => post.source === "fan" ? `/c/${post.pageRef}/community/${post.id}?locale=${locale}` : `/pages/groups/${post.pageRef}?locale=${locale}&tab=board&post=${post.id}`;
 const pageHref = (post: PopularPost, locale: AppLocale) => post.source === "fan" ? `/${post.pageRef}?locale=${locale}` : `/pages/groups/${post.pageRef}?locale=${locale}`;
 const firstLine = (title: string) => title.split("\n").map((line) => line.trim()).find(Boolean) ?? title;
@@ -99,7 +91,7 @@ export function HotPosts({ locale }: { locale: AppLocale }) {
     {state.status === "error" ? <div className={styles.state}><FanState inline compact kind="error" title={c.hotError} actions={<FanAction variant="text" size="sm" onClick={retry}>{c.retry}</FanAction>} /></div>
       : <ul className={styles.posts}>{!ready ? Array.from({ length: ROWS }, (_, i) => <li key={i} className={styles.post} data-row="hot-loading" aria-hidden="true"><FanSkeleton shape="circle" width={32} height={32} /><FanSkeleton width="70%" height={16} /><FanSkeleton width="40%" height={12} /></li>)
         : <>{items.map((post) => <li key={`${post.source}:${post.id}`} className={styles.postItem} data-row="hot-post">
-          <FanPostRow locale={locale} columns="compact" href={postHref(post, locale)} title={firstLine(post.title)} thumbnail={post.asset ? post.source === "group" ? `/api/groups/media/${post.asset.id}?variant=thumbnail` : `/api/content-assets/${post.asset.id}?size=thumbnail` : null} avatar={post.avatarUrl} authorMember={post.source === "group" ? { kind: "group_post", id: post.id } : post.source === "fan" ? { kind: "post", id: post.id } : undefined} pageImage={<PostAvatar post={post} />} commentCount={post.commentCount}
+          <FanPostRow locale={locale} columns="compact" href={postHref(post, locale)} title={firstLine(post.title)} thumbnail={popularPostThumbnail(post)} commentCount={post.commentCount}
             source={{ label: post.pageName, href: pageHref(post, locale) }} author={post.nickname} time={post.createdAt} views={post.viewCount} likes={post.likeCount} />
         </li>)}{total === 0 ? <li data-row="hot-empty"><FanState kind="empty" title={c.hotEmpty} /></li> : null}</>}</ul>}
     {state.status === "error" || (ready && total === 0) ? null : <div className={styles.more}><nav aria-label={c.hotTitle}><FanIconButton aria-label={paginationCopy(locale).previous} disabled={page === 0} onClick={() => setPage(page - 1)}><ChevronLeft /></FanIconButton><span aria-current="page">{page + 1} / {Math.max(1, Math.ceil(total / ROWS))}</span><FanIconButton aria-label={paginationCopy(locale).next} disabled={(page + 1) * ROWS >= total} onClick={() => setPage(page + 1)}><ChevronRight /></FanIconButton></nav></div>}

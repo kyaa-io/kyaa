@@ -8,7 +8,7 @@ import { FanAction } from "@/components/fan-ui/fan-action";
 import { useGroupResource } from "./use-group-resource";
 import styles from "./directory-search-posts.module.css";
 
-const schema=z.object({items:z.array(z.object({source:z.enum(['fan','group','notice']),id:z.string().uuid(),pageRef:z.string(),pageName:z.string(),title:z.string(),createdAt:z.string(),nickname:z.string(),noticeSlug:z.string().nullable()})),hasMore:z.boolean()});
+const schema=z.object({items:z.array(z.object({source:z.enum(['fan','group','notice']),id:z.string().uuid(),pageRef:z.string(),pageName:z.string(),title:z.string(),createdAt:z.string(),nickname:z.string(),noticeSlug:z.string().nullable(),thumbnail:z.string().optional()})),hasMore:z.boolean()});
 const parse=(value:unknown)=>schema.parse(value);
 const copy:Record<AppLocale,{empty:string;error:string;retry:string;loading:string}>={
  ko:{empty:'검색 결과가 없어요.',error:'게시글을 불러오지 못했어요.',retry:'다시 시도',loading:'게시글 검색 중'},
@@ -35,6 +35,6 @@ export function DirectorySearchPosts({locale,search}:{locale:AppLocale;search:st
  return <div className={styles.list}>{resource.data.items.map(post=>{
   const href=post.source==='fan'?`/c/${post.pageRef}/community/${post.id}?locale=${locale}`:post.source==='notice'?`/c/${post.pageRef}/notices/${post.noticeSlug}?locale=${locale}`:`/pages/groups/${post.pageRef}?locale=${locale}&tab=board&post=${post.id}`;
   const pageHref=post.source==='group'?`/pages/groups/${post.pageRef}?locale=${locale}`:`/${post.pageRef}?locale=${locale}`;
-  return <FanPostRow key={`${post.source}:${post.id}`} locale={locale} href={href} title={post.title} notice={post.source==='notice'} source={{label:post.pageName,href:pageHref}} author={post.nickname||undefined} time={post.createdAt}/>;
+  return <FanPostRow key={`${post.source}:${post.id}`} locale={locale} href={href} title={post.title} thumbnail={post.thumbnail} notice={post.source==='notice'} source={{label:post.pageName,href:pageHref}} author={post.nickname||undefined} time={post.createdAt}/>;
  })}</div>;
 }

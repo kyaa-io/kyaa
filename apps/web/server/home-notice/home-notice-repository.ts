@@ -12,6 +12,7 @@ import {
 } from "@/features/home/domain/home-notice";
 import type { AdminSession } from "../admin/admin-session-gate";
 import { parseNoticeDocument, type TiptapDocument } from "../notice/notice-domain";
+import { noticeThumbnail } from "@/features/fan-posts/domain/post-thumbnail";
 
 type Db = Pick<SupabaseClient, "rpc">;
 export type HomeNoticeActor = Pick<AdminSession, "role" | "appUserId" | "allowlistId">;
@@ -33,6 +34,7 @@ export class HomeNoticeRepositoryError extends Error {
 }
 
 const detailSchema = homeNoticeSummarySchema.extend({ body: z.unknown() }).strict();
+const mediaSchema = z.record(z.string(), z.array(z.unknown()));
 
 /** Opaque keyset cursor over (pinned, publishedAt, id), the order of read_public_home_notices. */
 export function encodeHomeNoticeCursor(item: Pick<HomeNoticeSummary, "pinned" | "publishedAt" | "id">): string {
@@ -64,7 +66,23 @@ export class HomeNoticeRepository {
     if (error) throw new HomeNoticeRepositoryError(error.message, error.code);
     const page = homeNoticePageSchema.parse(data);
     const last = page.items.at(-1);
-    return { items: page.items, nextCursor: page.hasMore && last ? encodeHomeNoticeCursor(last) : null };
+    return { items: await this.withThumbnails(locale, page.items), nextCursor: page.hasMore && last ? encodeHomeNoticeCursor(last) : null };
+  }
+
+  /** List thumbnails are extra: when they cannot be read (the app is deployed before the function) the list still loads. */
+  private async withThumbnails(locale: "ko" | "en", items: HomeNoticeSummary[]): Promise<HomeNoticeSummary[]> {
+    if (!items.length) return items;
+    try {
+      const { data, error } = await this.db.rpc("read_public_home_notice_media", { p_locale: locale, p_ids: items.map(item => item.id) });
+      if (error) return items;
+      const media = mediaSchema.parse(data);
+      return items.map(item => {
+        const thumbnail = noticeThumbnail(media[item.id]);
+        return thumbnail ? { ...item, thumbnail } : item;
+      });
+    } catch {
+      return items;
+    }
   }
 
   async findPublished(locale: "ko" | "en", slug: string): Promise<HomeNoticeDetail | null> {

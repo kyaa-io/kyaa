@@ -119,11 +119,11 @@ describe("FanPostRow", () => {
     expect(fanPostTimeLabel(new Date(2026, 10, 3, 9, 5), now)).toBe("11. 03.");
     expect(fanPostTimeLabel("not-a-date", now)).toBe("");
   });
-  it("swaps a broken or missing image for the post icon and drops empty columns", () => {
+  it("drops a broken or missing image cell and empty columns", () => {
     const { container, rerender } = render(<FanPostRow href="/p" locale="ko" title="제목" thumbnail="/broken.png" author="별빛" />);
     fireEvent.error(container.querySelector("img")!);
     expect(container.querySelector("img")).toBeNull();
-    expect(container.querySelector("svg")).toBeInTheDocument();
+    expect(container.querySelector("[data-fan-post-thumb]")).toBeNull();
     expect(container.textContent).not.toContain("—");
     rerender(<FanPostRow href="/p" locale="ko" title="제목" thumbnail={null} views={null} likes={3} density="board" />);
     expect(screen.getByLabelText("좋아요 3")).toHaveTextContent("3");

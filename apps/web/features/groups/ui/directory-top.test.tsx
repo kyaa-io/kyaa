@@ -132,13 +132,12 @@ it("hot period requests today, seven days, and month from the server", async () 
   expect(state.urls.at(-1)).toContain("period=month");
 });
 
-it("hot posts: a row draws its page's picture, or the default avatar image — never an empty ring or the grey figure", () => {
-  state.posts = [{ ...post(1), pageImageUrl: "https://x/p1.webp" }, post(2)];
+it("hot posts: a row without a photo or video keeps no picture cell, even when the page has an image", () => {
+  state.posts = [{ ...post(1), pageImageUrl: "https://x/p1.webp" }, { ...post(2), thumbnailUrl: "/api/fan-posts/media/v?variant=thumbnail" }];
   const { container } = render(<HotPosts locale="ko" />);
   const rows = container.querySelectorAll("ul > li[data-row=hot-post]");
-  expect(rows[0]!.querySelector("[data-creator-avatar] img")).toHaveAttribute("src", expect.stringContaining("p1.webp"));
-  expect(rows[1]!.querySelector("[data-creator-avatar]")).toBeNull();
-  expect(rows[1]!.querySelector("img")).toHaveAttribute("src", "/images/avatars/star-pink.webp");
+  expect(rows[0]!.querySelector("img, [data-fan-post-thumb]")).toBeNull();
+  expect(rows[1]!.querySelector("[data-fan-post-thumb] img")).toHaveAttribute("src", "/api/fan-posts/media/v?variant=thumbnail");
 });
 
 it("hot posts: six answers show only six real rows when opened, without filler", () => {
