@@ -50,4 +50,6 @@ it.each([[999, false], [1000, true], [1500, true]])("highlights a %i mileage rew
   await waitFor(() => expect(container.querySelector('[data-earn-badge="mark"]')).not.toBeNull());
   const host = container.querySelector('[data-earn-badge="mark"]')?.parentElement;
   expect(host?.className.includes("highlight")).toBe(highlighted);
+  // 강조는 동전의 한 번짜리 움직임뿐이다. 아이콘 뒤 채운 배경은 없다.
+  expect(readFileSync("features/groups/ui/proof-tab-label.module.css", "utf8")).not.toMatch(/background(-color)?\s*:/);
 });

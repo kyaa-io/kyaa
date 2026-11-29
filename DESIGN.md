@@ -204,7 +204,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | `celebrateReward` · `FanRewardPop` | 포인트·스탬프 지급 연출(서버 확정 뒤 한 번) | `points` `stamps` `anchor` | 화면별 자체 연출 |
 | `EarnBadgeCorner` (`features/dukjil/ui/earn-badge.tsx`) | 포인트를 주는 모든 버튼의 오른쪽 위 노란 코인 배지(20) | `action` 또는 `points` | 같은 버튼 옆 `+NP` 글자 배지 |
 | `EarnBadge variant="inline"` (`features/dukjil/ui/earn-badge.tsx`) | 줄·카드 안의 받을/받은 포인트: 모서리 배지와 같은 노란 알약(20, 작게 16) | `points`, 세로 목록은 `slot`, 좁은 칸은 `size="sm"` | `+NP`·`N P` 글자, 동전 그림 직접 조합 |
-| `EarnBadge variant="mark"` (`features/dukjil/ui/earn-badge.tsx`) | 탭 이름처럼 모서리 배지가 글자를 덮는 좁은 곳의 보상 표식(팬페이지 덕후인증 탭): 글자 뒤 16 칸에 동전 12, 숫자는 `title`·읽어 주는 이름. 정책 값이 1,000 이상이면 표식 바탕이 옅은 강조색이고 3초 1회 반짝임(움직임 줄이기 정지) | `points` | 버튼(모서리 배지를 쓴다) |
+| `EarnBadge variant="mark"` (`features/dukjil/ui/earn-badge.tsx`) | 탭 이름처럼 모서리 배지가 글자를 덮는 좁은 곳의 보상 표식(팬페이지 덕후인증 탭): 글자 뒤 16 칸에 동전 12, 숫자는 `title`·읽어 주는 이름. 정책 값이 1,000 이상이면 동전이 한 번 커졌다 돌아옴(3초 1회, 바탕 채움 없음, 움직임 줄이기 정지) | `points` | 버튼(모서리 배지를 쓴다) |
 | 광고 보상 배지 | 공통 노란 코인 알약에 수령 전 행동과 금액(광고 +N), 수령 후 지급 금액(+N 받음) | `AdRewardBadge`와 `EarnBadge`의 `pointLabel` | 체크 표시만으로 수령 상태 표시 |
 | 광고 보상 배지 | 공통 노란 코인 알약에 수령 전 행동과 금액(광고 보고 +N 마일리지), 수령 후 지급 금액(+N 마일리지 받음) | `AdRewardBadge`와 `EarnBadge`의 `pointLabel` | 체크 표시만으로 수령 상태 표시 |
 | 광고 가로 배너 높이(제보 195096) | 글과 그림이 함께 있는 광고 가로 배너(`ThinBanner` `below-ranking-ad`)는 상품 그림이 읽히는 최소 높이를 지킨다: 390은 358×160(비율 716/320, 최소 160), 768 이상은 최소 192(1440은 1360×192). 그림은 오른쪽 기준으로 칸을 채우므로 높이를 키운 만큼 상품이 커진다. 글은 왼쪽 66%에 두고 제목은 모바일 2줄·768 이상 1줄 말줄임 | `home-thin-banner.module.css`의 `.stripAd` | 높이를 줄여 그림을 작게 만들기, 그림 위 글 겹침 |
