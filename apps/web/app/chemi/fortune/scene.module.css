@@ -409,3 +409,20 @@
     object-position: center top;
   }
 }
+
+/* 계절별 가로 원화는 전체 컷을 보여 주고 풀이는 그림 아래로 이어진다. */
+.stage[data-wide-art] {
+  display: block;
+  min-height: 0;
+  align-self: start;
+}
+.stage[data-wide-art] .art {
+  position: static;
+  display: block;
+}
+.stage[data-wide-art] .art img {
+  height: auto;
+}
+.stage[data-wide-art] .controls {
+  width: auto;
+}

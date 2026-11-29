@@ -5,7 +5,7 @@ import { FanAction } from "@/components/fan-ui/fan-action";
 import { showFanToast } from "@/components/fan-ui/fan-toast";
 import { useReadingCopy } from "@/features/chemi/i18n/reading-ui";
 
-export async function renderResultImage(title: string, detail: string, art?: string, reversed = false, frame = false) {
+export async function renderResultImage(title: string, detail: string, art?: string, reversed = false, frame: boolean | "poster" = false) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1920;
@@ -22,6 +22,12 @@ export async function renderResultImage(title: string, detail: string, art?: str
     if (frame) {
       ctx.drawImage(image, 0, 0, 1080, 1920);
       top = 780;
+      if (frame === "poster") {
+        // Print in the top label and a solid footer, keeping the portrait clear.
+        top = 124;
+        ctx.fillStyle = "#fff5e8";
+        ctx.fillRect(0, 1140, canvas.width, canvas.height - 1140);
+      }
     } else {
     const scale = Math.min(900 / image.naturalWidth, 940 / image.naturalHeight);
     const width = image.naturalWidth * scale;
@@ -66,7 +72,8 @@ export async function renderResultImage(title: string, detail: string, art?: str
   }
 
   write(title, "bold 70px system-ui", 92, 2);
-  if (frame) top = 945;
+  if (frame === "poster") top = 1300;
+  else if (frame) top = 945;
   else top += 24;
   if (frame) {
     const paragraphs = detail.split("\n");
@@ -81,7 +88,7 @@ export async function renderResultImage(title: string, detail: string, art?: str
   logo.src = "/images/guest-home/kyaa-wordmark.svg";
   await logo.decode();
   const logoWidth = 130;
-  ctx.drawImage(logo, frame ? 475 : 990 - logoWidth, frame ? 1470 : 1740, logoWidth, logoWidth * logo.naturalHeight / logo.naturalWidth);
+  ctx.drawImage(logo, frame ? 475 : 990 - logoWidth, frame === true ? 1470 : 1740, logoWidth, logoWidth * logo.naturalHeight / logo.naturalWidth);
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((value) => value ? resolve(value) : reject(new Error("PNG unavailable")), "image/png");
@@ -95,7 +102,7 @@ export function SaveResultImage({ title, detail = "", art, reversed, frame = fal
   art?: string;
   reversed?: boolean;
   primary?: boolean;
-  frame?: boolean;
+  frame?: boolean | "poster";
 }) {
   const text = useReadingCopy();
   const [prepared, setPrepared] = useState<{ key: string; file: File | null }>();

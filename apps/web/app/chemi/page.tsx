@@ -1,4 +1,5 @@
 import { christmasAvailable } from "@/features/chemi/domain/christmas-season";
+import { newYearAvailable } from "@/features/chemi/domain/newyear-season";
 import { notFound } from "next/navigation";
 import {
   FanAppFrame,
@@ -21,7 +22,7 @@ export default async function ChemiPage({
   if (!chemiEnabled()) notFound();
   const params = await searchParams;
   const locale = parseAppLocale(params.locale);
-  const { home: copy } = (
+  const { home: copy, newyear } = (
     await import(`@/features/chemi/i18n/locales/${locale}/chemi.json`)
   ).default;
   const preview = chemiPreview();
@@ -46,7 +47,7 @@ export default async function ChemiPage({
             },
           ]}
         />
-        <ChemiHome christmas={christmasAvailable(preview)} matchAvailable={Boolean(getMatchPhotos())} preview={preview} weeklyRankings={chemiWeeklyRankingsEnabled()} copy={copy} locale={locale} growth={growth} />
+        <ChemiHome seasonalTitle={newYearAvailable() ? newyear.title : undefined} christmas={christmasAvailable(preview)} matchAvailable={Boolean(getMatchPhotos())} preview={preview} weeklyRankings={chemiWeeklyRankingsEnabled()} copy={copy} locale={locale} growth={growth} />
       </FanContentContainer>
     </FanAppFrame>
   );
