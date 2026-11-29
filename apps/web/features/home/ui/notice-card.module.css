@@ -26,12 +26,12 @@
 .all { display: flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: 44px; border-top: 1px solid var(--color-line); color: var(--color-ink); font-size: var(--fan-badge-size); font-weight: 700; text-decoration: none; }
 .link:focus-visible, .headLink:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .all:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
-/* PC·태블릿: 제목 오른쪽에 분류·날짜를 둔다. 분류와 날짜는 고정 폭이라 줄마다 같은 x에서 시작한다. */
+/* PC·태블릿: 제목 오른쪽에 분류·날짜를 둔다. 분류는 고정 폭, 날짜는 최소 폭이라 줄마다 같은 x에서 시작한다(긴 조회 수는 넘치지 않고 넓어진다). */
 @media (width >= 48rem) {
   .link { grid-template-areas: "title meta"; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-4); }
   .link:has(> [data-fan-post-thumb]) { grid-template-areas: "thumb title meta"; grid-template-columns: auto minmax(0, 1fr) auto; }
   .meta { gap: var(--space-3); }
   .category { width: calc(var(--space-16) + var(--space-8)); }
-  .date { width: calc(var(--space-16) * 3); }
+  .date { min-width: calc(var(--space-16) * 3); }
   .date::before { content: none; }
 }
