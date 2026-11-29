@@ -37,8 +37,12 @@ describe("/notices page", () => {
     const items = Array.from({ length: 21 }, (_, i) => ({ ...fixture.items[0]!, id: `10000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`, slug: `notice-${i + 1}`, title: `공지 ${i + 1}` }));
     state.rpc.mockResolvedValueOnce({ data: { items: items.slice(0, 20), hasMore: true }, error: null }).mockResolvedValueOnce({ data: { items: items.slice(20), hasMore: false }, error: null });
     render(await open({ locale: "ko", page: "3" }));
-    expect(state.rpc).toHaveBeenCalledTimes(2);
-    expect(state.rpc.mock.calls[1]![1].p_before_id).toBe(items[19]!.id);
+    const lists = state.rpc.mock.calls.filter(call => call[0] === "read_public_home_notices");
+    expect(lists).toHaveLength(2);
+    // 썸네일은 쪽 수를 세는 읽기에는 붙지 않고, 보이는 한 쪽에만 한 번 읽는다.
+    const media = state.rpc.mock.calls.filter(call => call[0] === "read_public_home_notice_media");
+    expect(media.map(call => call[1].p_ids)).toEqual([[items[20]!.id]]);
+    expect(lists[1]![1].p_before_id).toBe(items[19]!.id);
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByText("3")).toHaveAttribute("aria-current", "page");
   });

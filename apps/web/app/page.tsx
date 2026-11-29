@@ -49,7 +49,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       if (signupRaffleEnabled()) return slots;
       return Object.fromEntries(Object.entries(slots).filter(([, banner]) => !banner || !signupRaffleBanner(banner)));
     })),
-    homeNotices: settleHomeQuery(measureHomeQuery("homeNotices", () => noticeRepository.listPublished(toContentLocale(locale), { limit: 5 }))),
+    homeNotices: settleHomeQuery(measureHomeQuery("homeNotices", async () => {
+      const page = await noticeRepository.listPublished(toContentLocale(locale), { limit: 5 });
+      return { ...page, items: await noticeRepository.withThumbnails(toContentLocale(locale), page.items) };
+    })),
     homeGallery: settleHomeQuery(measureHomeQuery("homeGallery", () => galleryRepository.listPublishedPool(toContentLocale(locale), { pages: 3 }))),
     homeShorts: settleHomeQuery(measureHomeQuery("homeShorts", () => galleryRepository.listShorts(toContentLocale(locale), { limit: 12 }))),
   };

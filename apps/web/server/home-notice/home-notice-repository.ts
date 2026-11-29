@@ -66,11 +66,12 @@ export class HomeNoticeRepository {
     if (error) throw new HomeNoticeRepositoryError(error.message, error.code);
     const page = homeNoticePageSchema.parse(data);
     const last = page.items.at(-1);
-    return { items: await this.withThumbnails(locale, page.items), nextCursor: page.hasMore && last ? encodeHomeNoticeCursor(last) : null };
+    return { items: page.items, nextCursor: page.hasMore && last ? encodeHomeNoticeCursor(last) : null };
   }
 
-  /** List thumbnails are extra: when they cannot be read (the app is deployed before the function) the list still loads. */
-  private async withThumbnails(locale: "ko" | "en", items: HomeNoticeSummary[]): Promise<HomeNoticeSummary[]> {
+  /** Adds the row thumbnails. Only screens that draw the rows ask (not page counting or the sitemap). They are extra:
+   * when they cannot be read (the app is deployed before the function) the same rows come back. */
+  async withThumbnails(locale: "ko" | "en", items: readonly HomeNoticeSummary[]): Promise<readonly HomeNoticeSummary[]> {
     if (!items.length) return items;
     try {
       const { data, error } = await this.db.rpc("read_public_home_notice_media", { p_locale: locale, p_ids: items.map(item => item.id) });

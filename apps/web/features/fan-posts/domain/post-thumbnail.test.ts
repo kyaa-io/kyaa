@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { withPostThumbnails } from "@/server/search/post-thumbnails";
+import { HomeNoticeRepository } from "@/server/home-notice/home-notice-repository";
 import { fanPostThumbnail, feedItemThumbnail, groupPostThumbnail, noticeThumbnail, popularPostThumbnail, postMediaThumbnail } from "./post-thumbnail";
 import type { FeedItem } from "./feed";
+
+vi.mock("server-only", () => ({}));
 
 
 const id = "0f3a1c52-1111-4222-8333-444455556666";
@@ -58,5 +61,19 @@ describe("search result thumbnails", () => {
   });
   it("returns the results unchanged when the function cannot be read", async () => {
     expect(await withPostThumbnails(vi.fn().mockRejectedValue(new Error("missing")), null, "en", hits)).toEqual(hits);
+  });
+});
+
+describe("home notice row thumbnails", () => {
+  const rows = [{ id, slug: "a" }, { id: "1f3a1c52-1111-4222-8333-444455556666", slug: "b" }] as never;
+  it("adds the cover to the notice that has media", async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: { [id]: [image("/images/notices/notice-winner.webp")] }, error: null });
+    const result = await new HomeNoticeRepository({ rpc } as never).withThumbnails("ko", rows);
+    expect(result.map(row => row.thumbnail)).toEqual(["/images/notices/notice-winner.webp", undefined]);
+    expect(rpc).toHaveBeenCalledWith("read_public_home_notice_media", { p_locale: "ko", p_ids: [id, "1f3a1c52-1111-4222-8333-444455556666"] });
+  });
+  it("keeps the same rows when the function is missing", async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: null, error: { message: "function does not exist" } });
+    expect(await new HomeNoticeRepository({ rpc } as never).withThumbnails("ko", rows)).toBe(rows);
   });
 });
