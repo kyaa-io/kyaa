@@ -1,0 +1,5 @@
+{
+  "changes": ["공지 본문의 세로 영상이 글과 같은 왼쪽 줄에서 시작하고, 화면 안에 들어오는 크기로 보여요.", "예시 데이터로 만든 로컬 화면입니다."],
+  "path": "/notices/kyaa-wave-na-pd-video-1117",
+  "images": ["release-notes/images/2026-11-29-notice-portrait-video-left.png"]
+}

@@ -29,8 +29,10 @@
 .cellName { flex:0 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .cellHeld { display:flex; align-items:center; gap:var(--space-2); min-width:0; min-block-size:18px; }
 .heldText { display:flex; align-items:center; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-/* 100P 사용 · 1장 획득: the word says which way (both numbers in ink), as a swap's 매도/매수 labels do. */
-.amount { display:inline-flex; flex:none; align-items:baseline; gap:var(--space-1); }
+/* 100 사용 · 1장 획득: the word says which way (both numbers in ink), as a swap's 매도/매수 labels do. 대표 11/29 195363: the word and its lock end the line. */
+.amount { display:inline-flex; flex:none; align-items:baseline; }
+.tail { display:inline-flex; flex:none; align-items:baseline; gap:var(--space-1); margin-inline-start:auto; }
+.srOnly { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .amountLabel { color:var(--color-muted); }
 /* 감독 21:3x B4: a balance that just changed (exchange, claim) tints its cell once and fades — opacity only, nothing on load. */
 .cell::after { content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; background:var(--color-accent-soft); opacity:0; pointer-events:none; }

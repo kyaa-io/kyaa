@@ -30,12 +30,14 @@ function Value({ locale, slot, unit, coin = false, mileage = false, compact = fa
   const number = isCompact
     ? new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 0 }).format(slot)
     : slot.toLocaleString(locale);
-  const spokenAmount = mileage && (showMileageCoin || isCompact) ? formatMileage(slot, locale) : undefined;
+  // 대표 11/29 195363: beside the coin only the number shows; the unit stays in the spoken name.
+  const withCoin = coin || showMileageCoin;
+  const spokenAmount = mileage && (withCoin || isCompact) ? formatMileage(slot, locale) : undefined;
   return <dd className={className} aria-label={spokenAmount}>
-    {(coin || showMileageCoin) && <img className={showMileageCoin ? styles.mileageCoin : undefined} src={POINT_COIN_SRC} width={20} height={20} alt="" aria-hidden="true" />}
+    {withCoin && <img className={showMileageCoin ? styles.mileageCoin : undefined} src={POINT_COIN_SRC} width={20} height={20} alt="" aria-hidden="true" />}
     {number}
     {mileage
-      ? !showMileageCoin && <span className={styles.unit}>{formatMileage(slot, locale, "auto", "unit")}</span>
+      ? !withCoin && <span className={styles.unit}>{formatMileage(slot, locale, "auto", "unit")}</span>
       : unit && <span className={styles.unit}>{unit}</span>}
   </dd>;
 }
