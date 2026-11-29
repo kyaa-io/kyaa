@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { FanNumber } from "@/components/fan-ui/fan-number";
-import { FanSurface } from "@/components/fan-ui/fan-surface";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { RewardIcon } from "@/components/fan-ui/reward-icon";
@@ -18,9 +17,9 @@ type Slot = "loading" | "missing" | number;
 const parseWallet = (value: unknown) => walletSchema.parse(value);
 
 function Value({ locale, slot }: { locale: AppLocale; slot: Slot }) {
-  if (slot === "loading") return <FanSkeleton width={48} height={24} />;
+  if (slot === "loading") return <FanSkeleton width={48} height={20} />;
   if (slot === "missing") return <FanText role="item" className={styles.muted}>—</FanText>;
-  return <FanNumber size="lg" value={slot} countUp locale={locale} />;
+  return <FanNumber size="md" value={slot} countUp locale={locale} />;
 }
 
 export function MyStats({ locale }: { locale: AppLocale }) {
@@ -31,10 +30,10 @@ export function MyStats({ locale }: { locale: AppLocale }) {
     return () => window.removeEventListener(GROUP_WALLET_CHANGED_EVENT, retry);
   }, [retry]);
   const points: Slot = wallet.data ? wallet.data.points : wallet.error ? "missing" : "loading";
-  return <FanSurface as="div" className={styles.surface}><dl className={styles.row} data-block="my-stats">
+  return <dl className={styles.row} data-block="my-stats">
     <div className={styles.cell}>
-      <dt className={styles.label}><RewardIcon kind="point" size={16} /><FanText role="meta">{walletCopy(locale).points}</FanText></dt>
-      <dd className={styles.value}><Value locale={locale} slot={points} /></dd>
+      <dt className={styles.label}><FanText role="meta">{walletCopy(locale).points}</FanText></dt>
+      <dd className={styles.value}><RewardIcon kind="point" size={16} /><Value locale={locale} slot={points} /></dd>
     </div>
-  </dl></FanSurface>;
+  </dl>;
 }

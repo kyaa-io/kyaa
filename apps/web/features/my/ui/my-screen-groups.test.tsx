@@ -15,12 +15,14 @@ const data = vi.hoisted(() => ({
   rewards: [] as unknown[],
   gifts: undefined as undefined | { unreadCount: number; singleUnreadId: string | null },
   summary: null as unknown,
+  onlyFirstPassport: false,
 }));
 const passportA = '10000000-0000-4000-8000-000000000001';
 const passportB = '10000000-0000-4000-8000-000000000002';
 const giftId = '50000000-0000-4000-8000-000000000001';
 const reward = (id: string) => ({ rewardResultId: id, winnerId: null, benefitId: '30000000-0000-4000-8000-000000000001', title: '선물', campaignId: '40000000-0000-4000-8000-000000000001', result: 'not_selected', method: null, status: 'not_selected', enteredTickets: 1, recipientRequired: false, updatedAt: '2026-11-05T00:00:00.000Z', benefitHref: '/benefits/30000000-0000-4000-8000-000000000001' });
-const makeSummary = () => ({
+const makeSummary = () => {
+ const summary = {
   profile: { nickname: '별빛' },
   creators: [
     { celebrity: { slug: 'nchive', name: '엔카이브', image: '/nchive.jpg', isPublic: true }, relationship: 'passport', passport: { id: passportA, tier: 'Silver', score: 15, remainingToNextTier: 35, stageProgress: { policyVersion: 3, current: stage('silver-1', 'Silver', 1, 2, 0), next: stage('silver-2', 'Silver', 2, 3, 0), remaining: 3, progressPercent: 0, unit: "stamps" as const } }, ticketBalance: 12, firstReaction: null },
@@ -32,7 +34,9 @@ const makeSummary = () => ({
   collection: { recent: [], stampCount: 0, passportCount: 2, collectibleCount: 0 },
   unreadNotificationCount: 0,
   ...(data.gifts ? { gifts: data.gifts } : {}),
-});
+ };
+ return data.onlyFirstPassport ? { ...summary, creators: summary.creators.slice(0, 1) } : summary;
+};
 vi.mock('@/features/auth/client/cognito-auth', () => ({ useByUsAuth: () => ({ ready: true, authenticated: true, user: { id: 'owner-a' } }) }));
 vi.mock('@/components/byus-session-provider', () => ({ useByUsSession: () => ({ ready: true }) }));
 vi.mock('@/components/fan-ui/use-owned-fan-resource', () => ({ useOwnedFanResource: () => ({ state: { status: 'ready', data: makeSummary() }, retry: vi.fn() }) }));
@@ -56,7 +60,7 @@ vi.mock('@/components/fan-shell/fan-app-shell', () => ({ FanAppFrame: ({ childre
 
 const renderMy = (locale: 'ko' | 'en' | 'ru' | 'ja' = 'ko') => render(<GroupsReleaseProvider enabled><MyScreen locale={locale} /></GroupsReleaseProvider>);
 const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-beforeEach(() => { window.localStorage.clear(); data.wallet = { points: 375, hearts: 4, tickets: 9, pointCost: 100 }; data.rewards = []; data.gifts = undefined; });
+beforeEach(() => { window.localStorage.clear(); data.wallet = { points: 375, hearts: 4, tickets: 9, pointCost: 100 }; data.rewards = []; data.gifts = undefined; data.onlyFirstPassport = false; });
 
 it('keeps the selected tier in the passport', () => {
   renderMy();
@@ -119,12 +123,31 @@ it('shows stamp progress and the next tier with earned stamps in colour and the 
   expect(card.querySelectorAll('[data-passport-slot]')).toHaveLength(3);
 });
 
-it('switches the passport card to the other favorite', () => {
+it('puts the mileage in the profile row under the name, outside any card', () => {
+  const { container } = renderMy();
+  const stats = container.querySelector('[data-block="my-stats"]') as HTMLElement;
+  const name = screen.getByRole('heading', { level: 1, name: '별빛님' });
+  expect(name.parentElement).toContainElement(stats);
+  expect(stats.closest('[data-fan-surface-card]')).toBeNull();
+});
+
+it('switches the passport card to the other favorite from the menu beside the title', async () => {
   renderMy();
-  fireEvent.click(screen.getByRole('button', { name: /두번째/ }));
   const card = screen.getByRole('region', { name: '내 패스포트' });
+  expect(within(card).queryByRole('button', { name: /^이 카드 크리에이터 바꾸기/ })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /미인증 최애/ })).toBeNull();
+  fireEvent.click(within(card).getByRole('button', { name: /^이 카드 크리에이터 바꾸기/ }));
+  fireEvent.click(await screen.findByRole('menuitemradio', { name: '두번째' }));
   expect(within(card).getByText('이번 쪽 1/9')).toBeInTheDocument();
   expect(within(card).getByText('실버까지 도장 1칸')).toBeInTheDocument();
+});
+
+it('hides the favorite menu when only one passport exists', () => {
+  data.onlyFirstPassport = true;
+  renderMy();
+  const card = screen.getByRole('region', { name: '내 패스포트' });
+  expect(within(card).queryByRole('button', { name: /^이 카드 크리에이터 바꾸기/ })).toBeNull();
+  expect(within(card).getByRole('link', { name: '자세히 보기' })).toHaveAttribute('href', `/passports/${passportA}?locale=ko`);
 });
 
 it('does not duplicate the wallet on MY', () => {

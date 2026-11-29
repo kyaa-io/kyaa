@@ -1144,5 +1144,18 @@ export const messages = {
     "fr": "{0} cadeaux à tenter de gagner",
     ru: "{0} подарки для участия"
 
+  },
+  "m4c1a9d0e7b52": {
+    "ja": "このカードのクリエイターを変更",
+    "zh-Hans": "更换此卡片的创作者",
+    "zh-Hant": "更換此卡片的創作者",
+    "es": "Cambiar creador de esta tarjeta",
+    "id": "Ganti kreator kartu ini",
+    "vi": "Đổi nhà sáng tạo của thẻ này",
+    "th": "เปลี่ยนครีเอเตอร์ของการ์ดนี้",
+    "pt": "Trocar criador deste cartão",
+    "fr": "Changer de créateur pour cette carte",
+    ru: "Сменить креатора этой карточки"
+
   }
 } satisfies Record<string, TranslatedMessage>;
