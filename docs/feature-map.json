@@ -1,0 +1,3733 @@
+{
+  "version": 1,
+  "purpose": "kyaa 웹 화면 지도. 사진 한 장으로 어느 화면·상태인지 찾고, 같은 상태를 로컬·DEV 에서 다시 만들어 캡처하기 위한 기계용 표. 사람이 읽는 판은 docs/feature-map.md(스크립트가 이 파일에서 만든다).",
+  "accessKinds": {
+    "public": "로그아웃 상태에서도 화면 전체가 보인다.",
+    "guest-prompt": "열리지만 데이터·행동은 로그인 안내나 잠긴 행으로 보인다.",
+    "member": "로그인한 회원 전용. 로그아웃이면 로그인 안내가 나온다.",
+    "operator": "채널·모임 운영자 전용.",
+    "token": "한 번 쓰는 링크·토큰·초대 코드가 있어야 의미 있는 화면이 된다.",
+    "redirect": "다른 화면으로 보낸다(조건부 포함). 캡처 대상이 아니라 도착 화면을 본다.",
+    "callback": "로그인·연동이 되돌아오는 주소.",
+    "modal": "끼어드는 창(병렬 경로). 단독 화면이 아니다."
+  },
+  "recipes": {
+    "guest": "로그아웃 상태로 연다(쿠키 없는 새 브라우저 컨텍스트, DEV 는 devshot.py --guest).",
+    "fan": "로컬 시험 계정 fan(포인트·응모권 0, 가입 모임 없음): kyaa-t3 local-login --account fan.",
+    "gold": "로컬 시험 계정 fan-gold(포인트 80·응모권 20·가입 스탬프 1): kyaa-t3 local-login --account fan-gold.",
+    "creator": "로컬 시험 계정 creator(채널 local-test-creator 의 운영자): kyaa-t3 local-login --account creator.",
+    "admin": "로컬 시험 계정 admin: kyaa-t3 local-login --account admin.",
+    "devlogin": "DEV 저장 로그인 상태: devshot.py --state (kyaa-t3 devstate 로 만든 상태)."
+  },
+  "seedAccounts": {
+    "note": "로컬 시험 계정은 kyaa-t3 local-login 이 만든다(고정 시험 비밀번호는 전용 로컬 DB 에서만). 계정 정의 원본: ~/.local/share/kyaa-t3/checkout/work/local-login-1113/INSTALL.md·seed-data.sql.",
+    "accounts": {
+      "fan": "포인트·응모권 0, 가입 모임 없음.",
+      "fan-gold": "크리에이터 local-test-creator 에 대해 점수 80·응모권 20·가입 스탬프 1.",
+      "creator": "채널 local-test-creator 의 운영자.",
+      "admin": "로컬 allowlist·모의 Google 연결을 가진 관리자."
+    },
+    "dev": "DEV 는 kyaa-t3 devstate 로 저장한 로그인 상태(devshot.py --state)."
+  },
+  "captureTemplates": {
+    "widths": {
+      "390": "390x844",
+      "1440": "1440x900"
+    },
+    "devGuest": "python3 ~/.local/share/kyaa-t3/hooks/devshot.py --guest '<경로>' --width <폭> --out <파일.png>",
+    "devLogin": "python3 ~/.local/share/kyaa-t3/hooks/devshot.py --state '<경로>' --width <폭> --out <파일.png>",
+    "localLogin": "~/.local/share/kyaa-t3/kyaa-t3 local-login --port <포트> --account <계정> --path '<경로>' --viewport <폭x높이> --capture <파일.png>",
+    "note": "경로 끝에 ?locale=ko 또는 ?locale=en 을 붙이면 언어가 바뀐다. 로컬 앱은 kyaa-t3 localdev-port <worktree> <포트> 로 띄운다(local-login 패치가 적용된 worktree)."
+  },
+  "adminExcluded": {
+    "prefix": "/admin",
+    "reason": "관리자 화면은 사용자 화면이 아니라 이 지도에서 제외한다. 관리자 화면 지도는 별도 작업(범위 밖)."
+  },
+  "limits": [
+    "기능 스위치(gate)와 옛 주소 이동(redirect)은 app/**/page.tsx 의 서버 쪽 분기에서 가져왔다(accessBasis: page.tsx).",
+    "public·guest-prompt·member·operator 구분은 경로 이름과 화면 구성을 보고 정한 추정이다(accessBasis: estimate). 화면에서 확인되면 고친다.",
+    "states.how 의 시드 계정 값은 local-login 설치 문서에서 가져왔다. 상태를 실제로 모두 재현해 보지는 않았으며, '미검증'이라고 적은 것은 시드 데이터를 따로 넣어야 한다.",
+    "sections.selector 는 소스에 실제 있는 data-testid·id·data-* 만 쓴다(스크립트 검사로 확인). CSS 모듈 클래스는 해시되어 쓰지 않는다.",
+    "화면 뿌리에 붙일 data-testid 는 아직 거의 없다(data-testid 는 /c/[slug]/raffles 의 raffle-grid 와 패스포트 쪽 passport-page-indicator 뿐). 지금은 화면마다 이미 있는 id(#my-content 등)와 data-* 표식을 쓴다.",
+    "예시 주소(example)가 없는 동적 경로는 exampleHow 가 가리키는 목록 화면에서 카드 주소를 가져온다."
+  ],
+  "screens": [
+    {
+      "id": "home",
+      "route": "/",
+      "file": "apps/web/app/page.tsx",
+      "name": {
+        "ko": "홈",
+        "en": "Home"
+      },
+      "group": "home",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/",
+      "keywords": [
+        "LIVE",
+        "오늘의 랭킹",
+        "공지",
+        "갤러리",
+        "숏폼",
+        "지난 이벤트"
+      ],
+      "sections": [
+        {
+          "id": "screen",
+          "ko": "홈 전체",
+          "selector": "[data-fan-pulse-home]"
+        },
+        {
+          "id": "hero",
+          "ko": "메인 배너 캐러셀 구역",
+          "selector": "#live-heading"
+        },
+        {
+          "id": "ranking",
+          "ko": "오늘의 랭킹",
+          "selector": "#home-ranking"
+        },
+        {
+          "id": "gallery",
+          "ko": "갤러리·숏폼 줄",
+          "selector": "[data-home-measure=\"photos\"], [data-home-measure=\"shorts\"]"
+        },
+        {
+          "id": "banner-slot",
+          "ko": "광고·띠 배너 자리",
+          "selector": "[data-banner-slot]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인(내 최애·내 소식 개인화)",
+          "recipe": "gold"
+        },
+        {
+          "id": "banner-load-error",
+          "ko": "배너 읽기 실패(재시도 안내 role=alert)",
+          "how": "미검증: 로컬 PostgREST 를 끊거나 home_banners 조회를 실패시켜야 한다."
+        },
+        {
+          "id": "gallery-empty",
+          "ko": "갤러리 비어 있음",
+          "how": "로컬 DB 에 공개 갤러리 글이 없으면 빈 상태(미검증)."
+        },
+        {
+          "id": "jjinfan-strip",
+          "ko": "찐팬 하트 후원 띠",
+          "how": "KYAA_FEATURE_JJINFAN_GAUGE=true (BYUS_DATA_ENVIRONMENT=development 면 기본 켜짐)"
+        }
+      ],
+      "sweepName": "home"
+    },
+    {
+      "id": "about",
+      "route": "/about",
+      "file": "apps/web/app/about/page.tsx",
+      "name": {
+        "ko": "서비스 소개",
+        "en": "About"
+      },
+      "group": "legal",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/about",
+      "keywords": [
+        "kyaa 소개"
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "account-deletion",
+      "route": "/account-deletion",
+      "file": "apps/web/app/account-deletion/page.tsx",
+      "name": {
+        "ko": "계정 삭제 안내",
+        "en": "Account deletion"
+      },
+      "group": "legal",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/account-deletion",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "terms",
+      "route": "/terms",
+      "file": "apps/web/app/terms/page.tsx",
+      "name": {
+        "ko": "이용약관",
+        "en": "Terms of service"
+      },
+      "group": "legal",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/terms",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "route": "/privacy",
+      "file": "apps/web/app/privacy/page.tsx",
+      "name": {
+        "ko": "개인정보처리방침",
+        "en": "Privacy policy"
+      },
+      "group": "legal",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/privacy",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "refund",
+      "route": "/refund",
+      "file": "apps/web/app/refund/page.tsx",
+      "name": {
+        "ko": "환불 규정",
+        "en": "Refund policy"
+      },
+      "group": "legal",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/refund",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "pricing",
+      "route": "/pricing",
+      "file": "apps/web/app/pricing/page.tsx",
+      "name": {
+        "ko": "요금·결제 안내",
+        "en": "Pricing"
+      },
+      "group": "legal",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/pricing",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "login",
+      "route": "/login",
+      "file": "apps/web/app/login/page.tsx",
+      "name": {
+        "ko": "로그인",
+        "en": "Log in"
+      },
+      "group": "auth",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/login",
+      "keywords": [
+        "로그인",
+        "Google",
+        "Apple"
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 수단 목록)",
+          "recipe": "guest"
+        },
+        {
+          "id": "native-return",
+          "ko": "앱 복귀 주소가 있으면 그 주소로 보냄",
+          "how": "쿼리에 앱 복귀 주소(nativeReturn)를 붙여 연다. 미검증."
+        }
+      ],
+      "sweepName": "login",
+      "note": "같은 화면이 모달로도 뜬다: /@modal/(.)login."
+    },
+    {
+      "id": "onboarding",
+      "route": "/onboarding",
+      "file": "apps/web/app/onboarding/page.tsx",
+      "name": {
+        "ko": "처음 시작하기",
+        "en": "Getting started"
+      },
+      "group": "auth",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "example": "/onboarding",
+      "keywords": [
+        "처음",
+        "시작"
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "onboarding-profile",
+      "route": "/onboarding/profile",
+      "file": "apps/web/app/onboarding/profile/page.tsx",
+      "name": {
+        "ko": "프로필 만들기",
+        "en": "Create profile"
+      },
+      "group": "auth",
+      "access": "member",
+      "accessBasis": "estimate",
+      "example": "/onboarding/profile",
+      "states": [
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "fan"
+        }
+      ],
+      "note": "엔터티·셀럽이 없으면 홈으로 보낸다(page.tsx)."
+    },
+    {
+      "id": "open-app",
+      "route": "/open-app",
+      "file": "apps/web/app/open-app/page.tsx",
+      "name": {
+        "ko": "앱에서 열기",
+        "en": "Open in app"
+      },
+      "group": "auth",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "NATIVE_APP_AVAILABLE=true"
+      ],
+      "redirectsTo": "openAppWebPath(쿼리) 가 정한 웹 주소",
+      "example": "/open-app",
+      "note": "앱이 없으면 proxy 가 웹 주소로 보낸다."
+    },
+    {
+      "id": "auth-cognito-link",
+      "route": "/auth/cognito/link",
+      "file": "apps/web/app/auth/cognito/link/page.tsx",
+      "name": {
+        "ko": "로그인 연결(되돌아오기)",
+        "en": "Auth link"
+      },
+      "group": "auth",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "/login?...",
+      "example": "/auth/cognito/link",
+      "note": "noindex"
+    },
+    {
+      "id": "auth-cognito-native-finish",
+      "route": "/auth/cognito/native/finish",
+      "file": "apps/web/app/auth/cognito/native/finish/page.tsx",
+      "name": {
+        "ko": "앱 로그인 마무리",
+        "en": "Native login finish"
+      },
+      "group": "auth",
+      "access": "callback",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "AUTH_PROVIDER=cognito"
+      ],
+      "note": "아니면 404."
+    },
+    {
+      "id": "settings",
+      "route": "/settings",
+      "file": "apps/web/app/settings/page.tsx",
+      "name": {
+        "ko": "설정",
+        "en": "Settings"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "estimate",
+      "example": "/settings",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "settings-kakao-callback",
+      "route": "/settings/kakao/callback",
+      "file": "apps/web/app/settings/kakao/callback/page.tsx",
+      "name": {
+        "ko": "카카오 연결 되돌아오기",
+        "en": "Kakao callback"
+      },
+      "group": "auth",
+      "access": "callback",
+      "accessBasis": "estimate",
+      "note": "noindex"
+    },
+    {
+      "id": "notifications",
+      "route": "/notifications",
+      "file": "apps/web/app/notifications/page.tsx",
+      "name": {
+        "ko": "알림",
+        "en": "Notifications"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "estimate",
+      "example": "/notifications",
+      "sections": [
+        {
+          "id": "day-list",
+          "ko": "날짜별 알림 묶음",
+          "selector": "[data-block=\"list\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "empty",
+          "ko": "알림 없음",
+          "recipe": "fan"
+        },
+        {
+          "id": "has-items",
+          "ko": "알림 있음(날짜별 묶음 data-block=list)",
+          "how": "알림 행을 notifications 테이블에 넣는다. 미검증."
+        }
+      ]
+    },
+    {
+      "id": "celebrities",
+      "route": "/celebrities",
+      "file": "apps/web/app/celebrities/page.tsx",
+      "name": {
+        "ko": "둘러보기(크리에이터 목록)",
+        "en": "Explore creators"
+      },
+      "group": "groups",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_GROUPS_ENABLED=true"
+      ],
+      "redirectsTo": "/pages/groups?...",
+      "example": "/celebrities",
+      "note": "모임이 꺼져 있으면 옛 목록 화면."
+    },
+    {
+      "id": "pages-groups",
+      "route": "/pages/groups",
+      "file": "apps/web/app/pages/groups/page.tsx",
+      "name": {
+        "ko": "모임 둘러보기",
+        "en": "Explore groups"
+      },
+      "group": "groups",
+      "access": "public",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_GROUPS_ENABLED=true"
+      ],
+      "example": "/pages/groups",
+      "keywords": [
+        "모임",
+        "내 최애",
+        "핫한 글"
+      ],
+      "sections": [
+        {
+          "id": "my-artists",
+          "ko": "내 최애 줄",
+          "selector": "[data-directory-block=\"my-artists\"]"
+        },
+        {
+          "id": "hot-posts",
+          "ko": "핫한 글",
+          "selector": "[data-directory-block=\"hot-posts\"]"
+        },
+        {
+          "id": "thin-banner",
+          "ko": "얇은 배너",
+          "selector": "[data-directory-block=\"thin-banner\"]"
+        },
+        {
+          "id": "creator-promo",
+          "ko": "크리에이터 홍보",
+          "selector": "[data-directory-block=\"creator-promo\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member-empty",
+          "ko": "가입한 모임 없음(내 최애 줄이 compact)",
+          "recipe": "fan"
+        },
+        {
+          "id": "member-joined",
+          "ko": "가입한 모임 있음",
+          "recipe": "gold"
+        }
+      ],
+      "sweepName": "groups"
+    },
+    {
+      "id": "pages-groups-apply",
+      "route": "/pages/groups/apply",
+      "file": "apps/web/app/pages/groups/apply/page.tsx",
+      "name": {
+        "ko": "모임 신청",
+        "en": "Apply for a group"
+      },
+      "group": "groups",
+      "access": "member",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_GROUPS_ENABLED=true"
+      ],
+      "example": "/pages/groups/apply",
+      "states": [
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "fan"
+        }
+      ]
+    },
+    {
+      "id": "pages-groups-underground-country-name",
+      "route": "/pages/groups/underground/[country]/[name]",
+      "file": "apps/web/app/pages/groups/underground/[country]/[name]/page.tsx",
+      "name": {
+        "ko": "언더그라운드 모임 미리보기",
+        "en": "Underground group preview"
+      },
+      "group": "groups",
+      "access": "public",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "APP_ENV=dev 또는 NODE_ENV=development"
+      ],
+      "exampleHow": "dev 전용. country·name 은 모임 목록의 언더그라운드 카드 주소에서 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "pages-groups-pageid",
+      "route": "/pages/groups/[pageId]",
+      "file": "apps/web/app/pages/groups/[pageId]/(page)/page.tsx",
+      "name": {
+        "ko": "모임 페이지",
+        "en": "Group page"
+      },
+      "group": "groups",
+      "access": "public",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_GROUPS_ENABLED=true"
+      ],
+      "exampleHow": "pages/groups 목록의 카드 주소. ?tab=manage 는 /manage 로 보낸다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "가입 회원",
+          "recipe": "gold"
+        },
+        {
+          "id": "operator",
+          "ko": "운영자(관리 탭)",
+          "recipe": "creator"
+        }
+      ]
+    },
+    {
+      "id": "pages-groups-pageid-manage",
+      "route": "/pages/groups/[pageId]/manage",
+      "file": "apps/web/app/pages/groups/[pageId]/manage/page.tsx",
+      "name": {
+        "ko": "모임 관리",
+        "en": "Manage group"
+      },
+      "group": "groups",
+      "access": "operator",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_GROUPS_ENABLED=true"
+      ],
+      "exampleHow": "운영자 계정으로 자기 모임의 pageId.",
+      "states": [
+        {
+          "id": "operator",
+          "ko": "운영자",
+          "recipe": "creator"
+        },
+        {
+          "id": "member",
+          "ko": "일반 회원(접근 거절)",
+          "recipe": "fan"
+        }
+      ]
+    },
+    {
+      "id": "pages-groups-pageid-earnings",
+      "route": "/pages/groups/[pageId]/earnings",
+      "file": "apps/web/app/pages/groups/[pageId]/earnings/page.tsx",
+      "name": {
+        "ko": "모임 수익",
+        "en": "Group earnings"
+      },
+      "group": "groups",
+      "access": "operator",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_GROUPS_ENABLED=true"
+      ],
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "operator",
+          "ko": "운영자",
+          "recipe": "creator"
+        },
+        {
+          "id": "member",
+          "ko": "일반 회원(접근 거절)",
+          "recipe": "fan"
+        }
+      ]
+    },
+    {
+      "id": "pages-groups-pageid-earnings-entrykey",
+      "route": "/pages/groups/[pageId]/earnings/[entryKey]",
+      "file": "apps/web/app/pages/groups/[pageId]/earnings/[entryKey]/page.tsx",
+      "name": {
+        "ko": "모임 수익 상세",
+        "en": "Group earning detail"
+      },
+      "group": "groups",
+      "access": "operator",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "operator",
+          "ko": "운영자",
+          "recipe": "creator"
+        },
+        {
+          "id": "member",
+          "ko": "일반 회원(접근 거절)",
+          "recipe": "fan"
+        }
+      ]
+    },
+    {
+      "id": "pages-groups-pageid-events-eventid",
+      "route": "/pages/groups/[pageId]/events/[eventId]",
+      "file": "apps/web/app/pages/groups/[pageId]/events/[eventId]/page.tsx",
+      "name": {
+        "ko": "모임 이벤트",
+        "en": "Group event"
+      },
+      "group": "groups",
+      "access": "public",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "pages-groups-pageid-events-eventid-support",
+      "route": "/pages/groups/[pageId]/events/[eventId]/support",
+      "file": "apps/web/app/pages/groups/[pageId]/events/[eventId]/support/page.tsx",
+      "name": {
+        "ko": "모임 이벤트 응원",
+        "en": "Group event support"
+      },
+      "group": "groups",
+      "access": "member",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "pages-groups-pageid-gifts",
+      "route": "/pages/groups/[pageId]/gifts",
+      "file": "apps/web/app/pages/groups/[pageId]/gifts/page.tsx",
+      "name": {
+        "ko": "모임 선물 신청 목록",
+        "en": "Group gift applications"
+      },
+      "group": "groups",
+      "access": "operator",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_GROUPS_ENABLED=true"
+      ],
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "operator",
+          "ko": "운영자",
+          "recipe": "creator"
+        },
+        {
+          "id": "member",
+          "ko": "일반 회원(접근 거절)",
+          "recipe": "fan"
+        }
+      ]
+    },
+    {
+      "id": "pages-groups-pageid-gifts-applicationid",
+      "route": "/pages/groups/[pageId]/gifts/[applicationId]",
+      "file": "apps/web/app/pages/groups/[pageId]/gifts/[applicationId]/page.tsx",
+      "name": {
+        "ko": "모임 선물 신청 상세",
+        "en": "Group gift application"
+      },
+      "group": "groups",
+      "access": "operator",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_GROUPS_ENABLED=true"
+      ],
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "operator",
+          "ko": "운영자",
+          "recipe": "creator"
+        },
+        {
+          "id": "member",
+          "ko": "일반 회원(접근 거절)",
+          "recipe": "fan"
+        }
+      ]
+    },
+    {
+      "id": "pages-groups-pageid-missions",
+      "route": "/pages/groups/[pageId]/missions",
+      "file": "apps/web/app/pages/groups/[pageId]/missions/page.tsx",
+      "name": {
+        "ko": "모임 미션",
+        "en": "Group missions"
+      },
+      "group": "groups",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_GROUPS_ENABLED=true"
+      ],
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "pages-groups-pageid-missions-missionid",
+      "route": "/pages/groups/[pageId]/missions/[missionId]",
+      "file": "apps/web/app/pages/groups/[pageId]/missions/[missionId]/page.tsx",
+      "name": {
+        "ko": "모임 미션 상세",
+        "en": "Group mission"
+      },
+      "group": "groups",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "pages-groups-pageid-raffles-raffleid",
+      "route": "/pages/groups/[pageId]/raffles/[raffleId]",
+      "file": "apps/web/app/pages/groups/[pageId]/raffles/[raffleId]/page.tsx",
+      "name": {
+        "ko": "모임 래플",
+        "en": "Group raffle"
+      },
+      "group": "groups",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "groups-invitations-invitationid",
+      "route": "/groups/invitations/[invitationId]",
+      "file": "apps/web/app/groups/invitations/[invitationId]/page.tsx",
+      "name": {
+        "ko": "모임 초대 수락",
+        "en": "Group invitation"
+      },
+      "group": "groups",
+      "access": "token",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_GROUPS_ENABLED=true"
+      ],
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "valid-link",
+          "ko": "유효한 링크·토큰으로 연 상태",
+          "how": "링크를 만든 화면(초대·공유·당첨 알림)에서 실제 주소를 가져온다. 시드는 없다(미검증)."
+        },
+        {
+          "id": "invalid-link",
+          "ko": "없거나 만료된 링크(404 또는 안내)",
+          "how": "존재하지 않는 토큰으로 연다."
+        }
+      ],
+      "note": "noindex. 초대 id 가 있어야 열린다."
+    },
+    {
+      "id": "pages-creator-onboarding",
+      "route": "/pages/creator-onboarding",
+      "file": "apps/web/app/pages/creator-onboarding/page.tsx",
+      "name": {
+        "ko": "크리에이터 시작 안내",
+        "en": "Creator onboarding guide"
+      },
+      "group": "guide",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/pages/creator-onboarding",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "pages-elina-fan-guide",
+      "route": "/pages/elina-fan-guide",
+      "file": "apps/web/app/pages/elina-fan-guide/page.tsx",
+      "name": {
+        "ko": "엘리나 팬 가이드(옛 주소)",
+        "en": "Elina fan guide (legacy)"
+      },
+      "group": "guide",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "엘리나 래플 주소(영구 이동)",
+      "example": "/pages/elina-fan-guide"
+    },
+    {
+      "id": "pages-ifew-fan-guide",
+      "route": "/pages/ifew-fan-guide",
+      "file": "apps/web/app/pages/ifew-fan-guide/page.tsx",
+      "name": {
+        "ko": "이퓨 팬 가이드(옛 주소)",
+        "en": "IFEW fan guide (legacy)"
+      },
+      "group": "guide",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "이퓨 LIVE 주소",
+      "example": "/pages/ifew-fan-guide"
+    },
+    {
+      "id": "pages-live-dashboard",
+      "route": "/pages/live-dashboard",
+      "file": "apps/web/app/pages/live-dashboard/page.tsx",
+      "name": {
+        "ko": "LIVE 현황판",
+        "en": "LIVE dashboard"
+      },
+      "group": "live",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/pages/live-dashboard",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "pages-onchain",
+      "route": "/pages/onchain",
+      "file": "apps/web/app/pages/onchain/page.tsx",
+      "name": {
+        "ko": "온체인 기록",
+        "en": "On-chain records"
+      },
+      "group": "misc",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/pages/onchain",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ],
+      "note": "스냅샷 오래됨 점검은 ONCHAIN-SNAPSHOT-STALE-1129 참고."
+    },
+    {
+      "id": "pages-partners",
+      "route": "/pages/partners",
+      "file": "apps/web/app/pages/partners/page.tsx",
+      "name": {
+        "ko": "파트너",
+        "en": "Partners"
+      },
+      "group": "misc",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/pages/partners",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "pages-us-fanmeetings",
+      "route": "/pages/us-fanmeetings",
+      "file": "apps/web/app/pages/us-fanmeetings/page.tsx",
+      "name": {
+        "ko": "미국 팬미팅",
+        "en": "US fan meetings"
+      },
+      "group": "misc",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/pages/us-fanmeetings",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "slug",
+      "route": "/[slug]",
+      "file": "apps/web/app/[slug]/(page)/page.tsx",
+      "name": {
+        "ko": "크리에이터 팬페이지",
+        "en": "Creator fan page"
+      },
+      "group": "fanpage",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/elina",
+      "exampleHow": "로컬: /local-test-creator (local-login 시드). DEV/운영: /elina 등 공개 크리에이터 slug.",
+      "keywords": [
+        "팬페이지",
+        "KYAA FAN PAGE",
+        "게시판",
+        "멤버",
+        "래플"
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인(가입 전)",
+          "recipe": "fan"
+        },
+        {
+          "id": "joined",
+          "ko": "가입·응원 후",
+          "recipe": "gold"
+        },
+        {
+          "id": "operator",
+          "ko": "운영자",
+          "recipe": "creator"
+        },
+        {
+          "id": "tab-board",
+          "ko": "게시판 탭",
+          "how": "?tab=board"
+        },
+        {
+          "id": "tab-members",
+          "ko": "멤버 탭",
+          "how": "?tab=members"
+        },
+        {
+          "id": "tab-raffles",
+          "ko": "래플 탭",
+          "how": "?tab=raffles"
+        }
+      ],
+      "sweepName": "fanpage",
+      "note": "slug 가 크리에이터 주소가 아니거나 비공개면 404. /c/[slug] 는 이곳으로 영구 이동한다. ?tab=leaderboard·collection 등은 탭 규칙에 따라 다시 보낸다."
+    },
+    {
+      "id": "slug-programs-program",
+      "route": "/[slug]/programs/[program]",
+      "file": "apps/web/app/[slug]/programs/[program]/page.tsx",
+      "name": {
+        "ko": "프로그램 소개",
+        "en": "Program"
+      },
+      "group": "fanpage",
+      "access": "public",
+      "accessBasis": "estimate",
+      "exampleHow": "팬페이지의 프로그램 카드 주소.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "c-slug",
+      "route": "/c/[slug]",
+      "file": "apps/web/app/c/[slug]/page.tsx",
+      "name": {
+        "ko": "크리에이터 팬페이지(옛 주소)",
+        "en": "Creator fan page (legacy)"
+      },
+      "group": "fanpage",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "/[slug] (영구 이동)",
+      "example": "/c/elina"
+    },
+    {
+      "id": "c-slug-certifications",
+      "route": "/c/[slug]/certifications",
+      "file": "apps/web/app/c/[slug]/certifications/page.tsx",
+      "name": {
+        "ko": "팬 인증 목록",
+        "en": "Certifications"
+      },
+      "group": "fanpage",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "sections": [
+        {
+          "id": "kinds",
+          "ko": "인증 종류 격자",
+          "selector": "[data-certification-grid=\"kinds\"]"
+        },
+        {
+          "id": "items",
+          "ko": "인증 항목",
+          "selector": "[data-certification-grid=\"items\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "c-slug-certifications-id",
+      "route": "/c/[slug]/certifications/[id]",
+      "file": "apps/web/app/c/[slug]/certifications/[id]/page.tsx",
+      "name": {
+        "ko": "팬 인증 상세",
+        "en": "Certification detail"
+      },
+      "group": "fanpage",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "c-slug-community-postid",
+      "route": "/c/[slug]/community/[postId]",
+      "file": "apps/web/app/c/[slug]/community/[postId]/page.tsx",
+      "name": {
+        "ko": "팬게시판 글",
+        "en": "Fan board post"
+      },
+      "group": "fanpage",
+      "access": "public",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_GROUPS_ENABLED=true"
+      ],
+      "exampleHow": "팬페이지 게시판의 글 주소.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "c-slug-leaderboard",
+      "route": "/c/[slug]/leaderboard",
+      "file": "apps/web/app/c/[slug]/leaderboard/page.tsx",
+      "name": {
+        "ko": "멤버 랭킹(옛 주소)",
+        "en": "Leaderboard (legacy)"
+      },
+      "group": "fanpage",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "/[slug]?tab=leaderboard#celebrity-content",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다."
+    },
+    {
+      "id": "c-slug-lounge",
+      "route": "/c/[slug]/lounge",
+      "file": "apps/web/app/c/[slug]/lounge/page.tsx",
+      "name": {
+        "ko": "팬 라운지(옛 주소)",
+        "en": "Fan lounge (legacy)"
+      },
+      "group": "fanpage",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "팬페이지 게시판(source=fans)",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다."
+    },
+    {
+      "id": "c-slug-notices-noticeslug",
+      "route": "/c/[slug]/notices/[noticeSlug]",
+      "file": "apps/web/app/c/[slug]/notices/[noticeSlug]/page.tsx",
+      "name": {
+        "ko": "크리에이터 공지",
+        "en": "Creator notice"
+      },
+      "group": "fanpage",
+      "access": "public",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "c-slug-proofs",
+      "route": "/c/[slug]/proofs",
+      "file": "apps/web/app/c/[slug]/proofs/page.tsx",
+      "name": {
+        "ko": "팬 인증 모아보기",
+        "en": "Proofs"
+      },
+      "group": "fanpage",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "sections": [
+        {
+          "id": "proof-feed",
+          "ko": "인증 피드",
+          "selector": "[data-block=\"proof-feed\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "c-slug-raffles",
+      "route": "/c/[slug]/raffles",
+      "file": "apps/web/app/c/[slug]/raffles/page.tsx",
+      "name": {
+        "ko": "크리에이터 래플 목록",
+        "en": "Creator raffles"
+      },
+      "group": "fanpage",
+      "access": "public",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "sections": [
+        {
+          "id": "raffle-grid",
+          "ko": "래플 카드 격자",
+          "selector": "[data-testid=\"raffle-grid\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인(응모권 있음)",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "c-slug-raffles-benefitid",
+      "route": "/c/[slug]/raffles/[benefitId]",
+      "file": "apps/web/app/c/[slug]/raffles/[benefitId]/page.tsx",
+      "name": {
+        "ko": "크리에이터 래플 상세",
+        "en": "Creator raffle detail"
+      },
+      "group": "fanpage",
+      "access": "public",
+      "accessBasis": "estimate",
+      "exampleHow": "래플 목록의 카드 주소.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "c-slug-schedule-suggestions",
+      "route": "/c/[slug]/schedule-suggestions",
+      "file": "apps/web/app/c/[slug]/schedule-suggestions/page.tsx",
+      "name": {
+        "ko": "일정 제안",
+        "en": "Schedule suggestions"
+      },
+      "group": "fanpage",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "c-slug-tickets",
+      "route": "/c/[slug]/tickets",
+      "file": "apps/web/app/c/[slug]/tickets/page.tsx",
+      "name": {
+        "ko": "응모권(옛 주소)",
+        "en": "Tickets (legacy)"
+      },
+      "group": "fanpage",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "/my/wallet",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다."
+    },
+    {
+      "id": "c-slug-updates-chzzk-postid",
+      "route": "/c/[slug]/updates/chzzk/[postId]",
+      "file": "apps/web/app/c/[slug]/updates/chzzk/[postId]/page.tsx",
+      "name": {
+        "ko": "치지직 소식",
+        "en": "Chzzk update"
+      },
+      "group": "fanpage",
+      "access": "public",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "c-slug-verify",
+      "route": "/c/[slug]/verify",
+      "file": "apps/web/app/c/[slug]/verify/page.tsx",
+      "name": {
+        "ko": "입국 심사(팬 인증 퀴즈 시작)",
+        "en": "Fan verification"
+      },
+      "group": "fanpage",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "keywords": [
+        "입국 심사",
+        "퀴즈"
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "fan"
+        }
+      ]
+    },
+    {
+      "id": "c-slug-verify-questions",
+      "route": "/c/[slug]/verify/questions",
+      "file": "apps/web/app/c/[slug]/verify/questions/page.tsx",
+      "name": {
+        "ko": "입국 심사 문제",
+        "en": "Verification questions"
+      },
+      "group": "fanpage",
+      "access": "member",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "c-slug-verify-result",
+      "route": "/c/[slug]/verify/result",
+      "file": "apps/web/app/c/[slug]/verify/result/page.tsx",
+      "name": {
+        "ko": "입국 심사 결과",
+        "en": "Verification result"
+      },
+      "group": "fanpage",
+      "access": "member",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_FEATURE_QUIZ_LEARN=true"
+      ],
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "sections": [
+        {
+          "id": "learning",
+          "ko": "틀린 문항 알아보기",
+          "selector": "[data-block=\"quiz-learning\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ],
+      "note": "스위치가 꺼져 있으면 404."
+    },
+    {
+      "id": "community",
+      "route": "/community",
+      "file": "apps/web/app/community/page.tsx",
+      "name": {
+        "ko": "커뮤니티(옛 주소)",
+        "en": "Community (legacy)"
+      },
+      "group": "fanpage",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "/c/[slug] 또는 /pages/groups (영구 이동)",
+      "example": "/community"
+    },
+    {
+      "id": "rankings",
+      "route": "/rankings",
+      "file": "apps/web/app/rankings/page.tsx",
+      "name": {
+        "ko": "랭킹(옛 주소)",
+        "en": "Rankings (legacy)"
+      },
+      "group": "home",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "/#home-ranking",
+      "example": "/rankings",
+      "sweepName": "rankings"
+    },
+    {
+      "id": "rankings-slug",
+      "route": "/rankings/[slug]",
+      "file": "apps/web/app/rankings/[slug]/page.tsx",
+      "name": {
+        "ko": "크리에이터 랭킹(옛 주소)",
+        "en": "Creator ranking (legacy)"
+      },
+      "group": "home",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "/[slug]?tab=members&people=ranking",
+      "example": "/rankings/elina"
+    },
+    {
+      "id": "bias",
+      "route": "/bias",
+      "file": "apps/web/app/bias/page.tsx",
+      "name": {
+        "ko": "내 최애(옛 주소)",
+        "en": "My bias (legacy)"
+      },
+      "group": "groups",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "/bias/promotion",
+      "example": "/bias"
+    },
+    {
+      "id": "bias-promotion",
+      "route": "/bias/promotion",
+      "file": "apps/web/app/bias/promotion/page.tsx",
+      "name": {
+        "ko": "최애 홍보",
+        "en": "Bias promotion"
+      },
+      "group": "groups",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "example": "/bias/promotion",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "bias-requests",
+      "route": "/bias/requests",
+      "file": "apps/web/app/bias/requests/page.tsx",
+      "name": {
+        "ko": "최애 신청(옛 주소)",
+        "en": "Bias requests (legacy)"
+      },
+      "group": "groups",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "/pages/groups/apply",
+      "example": "/bias/requests"
+    },
+    {
+      "id": "bias-instagram",
+      "route": "/bias/instagram",
+      "file": "apps/web/app/bias/instagram/page.tsx",
+      "name": {
+        "ko": "인스타 연결(옛 주소)",
+        "en": "Instagram connect (legacy)"
+      },
+      "group": "groups",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "/connect/instagram",
+      "example": "/bias/instagram"
+    },
+    {
+      "id": "creator-instagram",
+      "route": "/creator/instagram",
+      "file": "apps/web/app/creator/instagram/page.tsx",
+      "name": {
+        "ko": "인스타 연결(옛 주소)",
+        "en": "Instagram connect (legacy)"
+      },
+      "group": "groups",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "/connect/instagram",
+      "example": "/creator/instagram"
+    },
+    {
+      "id": "follow",
+      "route": "/follow",
+      "file": "apps/web/app/follow/page.tsx",
+      "name": {
+        "ko": "팔로우 미션북",
+        "en": "Follow mission book"
+      },
+      "group": "event",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "example": "/follow",
+      "sections": [
+        {
+          "id": "missions",
+          "ko": "팔로우 미션",
+          "selector": "[data-block=\"follow-missions\"]"
+        },
+        {
+          "id": "gleam",
+          "ko": "Gleam 위젯",
+          "selector": "[data-block=\"gleam-widget\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "fan"
+        },
+        {
+          "id": "stamped",
+          "ko": "도장 받은 미션",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "i-slug",
+      "route": "/i/[slug]",
+      "file": "apps/web/app/i/[slug]/page.tsx",
+      "name": {
+        "ko": "초대 링크",
+        "en": "Invite link"
+      },
+      "group": "share",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "초대 대상 주소(영구)",
+      "exampleHow": "MY 의 초대 링크.",
+      "note": "초대 코드가 없으면 404."
+    },
+    {
+      "id": "chemi",
+      "route": "/chemi",
+      "file": "apps/web/app/chemi/page.tsx",
+      "name": {
+        "ko": "케미 입구",
+        "en": "Chemi home"
+      },
+      "group": "chemi",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true"
+      ],
+      "example": "/chemi",
+      "keywords": [
+        "케미",
+        "운세",
+        "타로",
+        "사주",
+        "궁합"
+      ],
+      "sections": [
+        {
+          "id": "home",
+          "ko": "케미 홈",
+          "selector": "[data-chemi-hide-dm]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        },
+        {
+          "id": "weekly-rankings",
+          "ko": "주간 랭킹 줄(기본 켜짐, CHEMI_WEEKLY_RANKINGS=false 로 끔)",
+          "how": "환경 변수"
+        },
+        {
+          "id": "flag-off",
+          "ko": "스위치 꺼짐(404)",
+          "how": "CHEMI_TAB 를 켜지 않고 연다."
+        }
+      ],
+      "sweepName": "chemi"
+    },
+    {
+      "id": "chemi-christmas",
+      "route": "/chemi/christmas",
+      "file": "apps/web/app/chemi/christmas/page.tsx",
+      "name": {
+        "ko": "케미 크리스마스",
+        "en": "Chemi Christmas"
+      },
+      "group": "chemi",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true",
+        "크리스마스 시즌"
+      ],
+      "example": "/chemi/christmas",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ],
+      "note": "시즌 밖이면 비어 있을 수 있다(christmasAvailable)."
+    },
+    {
+      "id": "chemi-fortune",
+      "route": "/chemi/fortune",
+      "file": "apps/web/app/chemi/fortune/page.tsx",
+      "name": {
+        "ko": "오늘의 운세",
+        "en": "Daily fortune"
+      },
+      "group": "chemi",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true"
+      ],
+      "example": "/chemi/fortune",
+      "keywords": [
+        "운세"
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "chemi-fortune-card",
+      "route": "/chemi/fortune/card",
+      "file": "apps/web/app/chemi/fortune/card/page.tsx",
+      "name": {
+        "ko": "운세 카드",
+        "en": "Fortune card"
+      },
+      "group": "chemi",
+      "access": "member",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true"
+      ],
+      "example": "/chemi/fortune/card",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "chemi-fortune-deep",
+      "route": "/chemi/fortune/deep",
+      "file": "apps/web/app/chemi/fortune/deep/page.tsx",
+      "name": {
+        "ko": "깊은 운세",
+        "en": "Deep fortune"
+      },
+      "group": "chemi",
+      "access": "member",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true"
+      ],
+      "example": "/chemi/fortune/deep",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ],
+      "note": "다른 날짜 운세 구매(10P)."
+    },
+    {
+      "id": "chemi-games-match",
+      "route": "/chemi/games/match",
+      "file": "apps/web/app/chemi/games/match/page.tsx",
+      "name": {
+        "ko": "케미 짝 맞추기 게임",
+        "en": "Chemi match game"
+      },
+      "group": "chemi",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true"
+      ],
+      "example": "/chemi/games/match",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "chemi-games-run",
+      "route": "/chemi/games/run",
+      "file": "apps/web/app/chemi/games/run/page.tsx",
+      "name": {
+        "ko": "최애 런 게임",
+        "en": "Chemi run game"
+      },
+      "group": "chemi",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true"
+      ],
+      "example": "/chemi/games/run",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "chemi-moabogi",
+      "route": "/chemi/moabogi",
+      "file": "apps/web/app/chemi/moabogi/page.tsx",
+      "name": {
+        "ko": "모아보기",
+        "en": "Chemi moabogi"
+      },
+      "group": "chemi",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true"
+      ],
+      "example": "/chemi/moabogi",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "chemi-points-topup",
+      "route": "/chemi/points/topup",
+      "file": "apps/web/app/chemi/points/topup/page.tsx",
+      "name": {
+        "ko": "케미 포인트 충전",
+        "en": "Chemi points top-up"
+      },
+      "group": "chemi",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true",
+        "APP_ENV=dev",
+        "CHEMI_TOPUP_ENABLED=true"
+      ],
+      "redirectsTo": "/chemi (스위치가 꺼져 있으면)",
+      "example": "/chemi/points/topup"
+    },
+    {
+      "id": "chemi-saju",
+      "route": "/chemi/saju",
+      "file": "apps/web/app/chemi/saju/page.tsx",
+      "name": {
+        "ko": "사주",
+        "en": "Saju"
+      },
+      "group": "chemi",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true"
+      ],
+      "example": "/chemi/saju",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "chemi-star",
+      "route": "/chemi/star",
+      "file": "apps/web/app/chemi/star/page.tsx",
+      "name": {
+        "ko": "별자리",
+        "en": "Star signs"
+      },
+      "group": "chemi",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true"
+      ],
+      "example": "/chemi/star",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "chemi-star-match",
+      "route": "/chemi/star/match",
+      "file": "apps/web/app/chemi/star/match/page.tsx",
+      "name": {
+        "ko": "별자리 궁합",
+        "en": "Star match"
+      },
+      "group": "chemi",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true"
+      ],
+      "example": "/chemi/star/match",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "chemi-tarot",
+      "route": "/chemi/tarot",
+      "file": "apps/web/app/chemi/tarot/page.tsx",
+      "name": {
+        "ko": "타로",
+        "en": "Tarot"
+      },
+      "group": "chemi",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true"
+      ],
+      "example": "/chemi/tarot",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "chemi-tarot-spread",
+      "route": "/chemi/tarot/spread",
+      "file": "apps/web/app/chemi/tarot/spread/page.tsx",
+      "name": {
+        "ko": "타로 펼치기",
+        "en": "Tarot spread"
+      },
+      "group": "chemi",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true"
+      ],
+      "example": "/chemi/tarot/spread",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "chemi-type",
+      "route": "/chemi/type",
+      "file": "apps/web/app/chemi/type/page.tsx",
+      "name": {
+        "ko": "케미 MBTI",
+        "en": "Chemi MBTI"
+      },
+      "group": "chemi",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true"
+      ],
+      "example": "/chemi/type",
+      "keywords": [
+        "MBTI"
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "my-birth",
+      "route": "/my/birth",
+      "file": "apps/web/app/my/birth/page.tsx",
+      "name": {
+        "ko": "내 생일 설정",
+        "en": "My birthday"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "CHEMI_TAB=true"
+      ],
+      "example": "/my/birth",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ],
+      "note": "만 14세 미만은 저장 거절."
+    },
+    {
+      "id": "benefits",
+      "route": "/benefits",
+      "file": "apps/web/app/benefits/page.tsx",
+      "name": {
+        "ko": "덕질(굿즈·미션·럭키드로우)",
+        "en": "Benefits (goods)"
+      },
+      "group": "benefits",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_GROUPS_ENABLED=true (아니면 옛 화면)"
+      ],
+      "example": "/benefits",
+      "keywords": [
+        "덕질",
+        "럭키드로우",
+        "오늘의 덕질",
+        "굿즈"
+      ],
+      "sections": [
+        {
+          "id": "main-id",
+          "ko": "본문 영역",
+          "selector": "#benefits-main"
+        },
+        {
+          "id": "dukjil-banner",
+          "ko": "덕질배너1",
+          "selector": "[data-dukjil-banner]"
+        },
+        {
+          "id": "side-banner",
+          "ko": "덕질배너2(1280px 이상)",
+          "selector": "[data-dukjil-side]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(잠긴 행)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member-empty",
+          "ko": "포인트·응모권 0",
+          "recipe": "fan"
+        },
+        {
+          "id": "member-points",
+          "ko": "포인트 80·응모권 20",
+          "recipe": "gold"
+        },
+        {
+          "id": "goods-menu",
+          "ko": "굿즈 메뉴(data-goods-menu)",
+          "how": "굿즈 메뉴 진입 주소는 헤더 메뉴에서 확인(미검증)."
+        }
+      ],
+      "sweepName": "goods"
+    },
+    {
+      "id": "benefits-id",
+      "route": "/benefits/[id]",
+      "file": "apps/web/app/benefits/[id]/page.tsx",
+      "name": {
+        "ko": "혜택·래플 상세",
+        "en": "Benefit detail"
+      },
+      "group": "benefits",
+      "access": "public",
+      "accessBasis": "estimate",
+      "exampleHow": "/benefits 카드 주소. 모달 버전은 /@modal/(.)benefits/[id].",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "응모 가능",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "route": "/events",
+      "file": "apps/web/app/events/page.tsx",
+      "name": {
+        "ko": "이벤트 목록",
+        "en": "Events"
+      },
+      "group": "event",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/events",
+      "sections": [
+        {
+          "id": "main-id",
+          "ko": "본문",
+          "selector": "#events-content"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "donation-vote",
+          "ko": "투표 이벤트 카드",
+          "how": "DONATION_VOTE_ENABLED=true"
+        }
+      ]
+    },
+    {
+      "id": "events-donation-vote",
+      "route": "/events/donation-vote",
+      "file": "apps/web/app/events/donation-vote/page.tsx",
+      "name": {
+        "ko": "후원 투표",
+        "en": "Donation vote"
+      },
+      "group": "event",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "DONATION_VOTE_ENABLED=true"
+      ],
+      "example": "/events/donation-vote",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "events-heart-donation",
+      "route": "/events/heart-donation",
+      "file": "apps/web/app/events/heart-donation/page.tsx",
+      "name": {
+        "ko": "찐팬 하트 후원",
+        "en": "Heart donation"
+      },
+      "group": "event",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_FEATURE_JJINFAN_GAUGE=true"
+      ],
+      "example": "/events/heart-donation",
+      "sections": [
+        {
+          "id": "steps",
+          "ko": "참여 단계",
+          "selector": "[data-block=\"heart-steps\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "route": "/gallery",
+      "file": "apps/web/app/gallery/page.tsx",
+      "name": {
+        "ko": "갤러리",
+        "en": "Gallery"
+      },
+      "group": "home",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/gallery",
+      "keywords": [
+        "갤러리"
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "shorts",
+      "route": "/shorts",
+      "file": "apps/web/app/shorts/page.tsx",
+      "name": {
+        "ko": "숏폼",
+        "en": "Shorts"
+      },
+      "group": "home",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/shorts",
+      "keywords": [
+        "숏폼"
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "s-raffle",
+      "route": "/s/raffle",
+      "file": "apps/web/app/s/raffle/page.tsx",
+      "name": {
+        "ko": "가입 래플",
+        "en": "Sign-up raffle"
+      },
+      "group": "event",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_FEATURE_SIGNUP_RAFFLE=true"
+      ],
+      "example": "/s/raffle",
+      "sections": [
+        {
+          "id": "enter",
+          "ko": "응모",
+          "selector": "[data-block=\"raffle-enter\"]"
+        },
+        {
+          "id": "prize",
+          "ko": "경품",
+          "selector": "[data-block=\"raffle-prize\"]"
+        },
+        {
+          "id": "bonus",
+          "ko": "보너스 기회",
+          "selector": "[data-block=\"raffle-bonus\"]"
+        },
+        {
+          "id": "foot",
+          "ko": "유의사항",
+          "selector": "[data-block=\"raffle-foot\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "fan"
+        },
+        {
+          "id": "invited",
+          "ko": "초대 링크로 진입",
+          "how": "?invite=<코드>"
+        }
+      ]
+    },
+    {
+      "id": "s-raffle-rules",
+      "route": "/s/raffle/rules",
+      "file": "apps/web/app/s/raffle/rules/page.tsx",
+      "name": {
+        "ko": "가입 래플 규정(옛 주소)",
+        "en": "Sign-up raffle rules"
+      },
+      "group": "event",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "/s/raffle#rules",
+      "example": "/s/raffle/rules"
+    },
+    {
+      "id": "s-x",
+      "route": "/s/x",
+      "file": "apps/web/app/s/x/page.tsx",
+      "name": {
+        "ko": "X 미션",
+        "en": "X mission"
+      },
+      "group": "event",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "example": "/s/x",
+      "sections": [
+        {
+          "id": "mission",
+          "ko": "미션",
+          "selector": "[data-block=\"x-mission\"]"
+        },
+        {
+          "id": "stamp",
+          "ko": "도장",
+          "selector": "[data-block=\"x-mission-stamp\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "s-token",
+      "route": "/s/[token]",
+      "file": "apps/web/app/s/[token]/page.tsx",
+      "name": {
+        "ko": "공유 링크",
+        "en": "Shared link"
+      },
+      "group": "share",
+      "access": "token",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "valid-link",
+          "ko": "유효한 링크·토큰으로 연 상태",
+          "how": "링크를 만든 화면(초대·공유·당첨 알림)에서 실제 주소를 가져온다. 시드는 없다(미검증)."
+        },
+        {
+          "id": "invalid-link",
+          "ko": "없거나 만료된 링크(404 또는 안내)",
+          "how": "존재하지 않는 토큰으로 연다."
+        }
+      ],
+      "note": "토큰이 없으면 404."
+    },
+    {
+      "id": "guide",
+      "route": "/guide",
+      "file": "apps/web/app/guide/page.tsx",
+      "name": {
+        "ko": "이용 가이드",
+        "en": "Guide"
+      },
+      "group": "guide",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/guide",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "guide-chemi",
+      "route": "/guide/chemi",
+      "file": "apps/web/app/guide/chemi/page.tsx",
+      "name": {
+        "ko": "케미 가이드",
+        "en": "Chemi guide"
+      },
+      "group": "guide",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/guide/chemi",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "guide-dukjil",
+      "route": "/guide/dukjil",
+      "file": "apps/web/app/guide/dukjil/page.tsx",
+      "name": {
+        "ko": "덕질 가이드(옛 주소)",
+        "en": "Dukjil guide (legacy)"
+      },
+      "group": "guide",
+      "access": "redirect",
+      "accessBasis": "page.tsx",
+      "redirectsTo": "/follow",
+      "example": "/guide/dukjil"
+    },
+    {
+      "id": "guide-jjinfan",
+      "route": "/guide/jjinfan",
+      "file": "apps/web/app/guide/jjinfan/page.tsx",
+      "name": {
+        "ko": "찐팬 가이드",
+        "en": "Jjinfan guide"
+      },
+      "group": "guide",
+      "access": "public",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_FEATURE_JJINFAN_GAUGE=true"
+      ],
+      "example": "/guide/jjinfan",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "route": "/live",
+      "file": "apps/web/app/live/page.tsx",
+      "name": {
+        "ko": "LIVE 목록",
+        "en": "LIVE"
+      },
+      "group": "live",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/live",
+      "keywords": [
+        "LIVE",
+        "라이브"
+      ],
+      "sections": [
+        {
+          "id": "main",
+          "ko": "LIVE 본문",
+          "selector": "#live-catalog-main"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "fan"
+        }
+      ]
+    },
+    {
+      "id": "live-calendar",
+      "route": "/live/calendar",
+      "file": "apps/web/app/live/calendar/page.tsx",
+      "name": {
+        "ko": "LIVE 일정",
+        "en": "LIVE calendar"
+      },
+      "group": "live",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/live/calendar",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "live-calendar-schedules-id",
+      "route": "/live/calendar/schedules/[id]",
+      "file": "apps/web/app/live/calendar/schedules/[id]/page.tsx",
+      "name": {
+        "ko": "LIVE 일정 상세",
+        "en": "LIVE schedule"
+      },
+      "group": "live",
+      "access": "public",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "live-slug",
+      "route": "/live/[slug]",
+      "file": "apps/web/app/live/[slug]/page.tsx",
+      "name": {
+        "ko": "LIVE 상세",
+        "en": "LIVE detail"
+      },
+      "group": "live",
+      "access": "public",
+      "accessBasis": "estimate",
+      "exampleHow": "/live 목록의 카드 주소.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ],
+      "note": "noindex"
+    },
+    {
+      "id": "live-slug-missions",
+      "route": "/live/[slug]/missions",
+      "file": "apps/web/app/live/[slug]/missions/page.tsx",
+      "name": {
+        "ko": "LIVE 미션",
+        "en": "LIVE missions"
+      },
+      "group": "live",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "live-slug-suggestions",
+      "route": "/live/[slug]/suggestions",
+      "file": "apps/web/app/live/[slug]/suggestions/page.tsx",
+      "name": {
+        "ko": "LIVE 건의",
+        "en": "LIVE suggestions"
+      },
+      "group": "live",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "live-slug-survey",
+      "route": "/live/[slug]/survey",
+      "file": "apps/web/app/live/[slug]/survey/page.tsx",
+      "name": {
+        "ko": "LIVE 설문",
+        "en": "LIVE survey"
+      },
+      "group": "live",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "notices",
+      "route": "/notices",
+      "file": "apps/web/app/notices/page.tsx",
+      "name": {
+        "ko": "공지",
+        "en": "Notices"
+      },
+      "group": "notice",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/notices",
+      "keywords": [
+        "공지"
+      ],
+      "states": [
+        {
+          "id": "has-items",
+          "ko": "공지 있음",
+          "recipe": "guest"
+        },
+        {
+          "id": "empty",
+          "ko": "공지 없음(빈 문구)",
+          "how": "로컬 DB 에 공개 공지가 없을 때(미검증)"
+        }
+      ],
+      "sweepName": "notices"
+    },
+    {
+      "id": "notices-slug",
+      "route": "/notices/[slug]",
+      "file": "apps/web/app/notices/[slug]/page.tsx",
+      "name": {
+        "ko": "공지 상세",
+        "en": "Notice detail"
+      },
+      "group": "notice",
+      "access": "public",
+      "accessBasis": "estimate",
+      "exampleHow": "/notices 목록의 공지 주소.",
+      "sections": [
+        {
+          "id": "related",
+          "ko": "다른 공지",
+          "selector": "[data-block=\"notice-related\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "notices-tier-guide",
+      "route": "/notices/tier-guide",
+      "file": "apps/web/app/notices/tier-guide/page.tsx",
+      "name": {
+        "ko": "등급 안내",
+        "en": "Tier guide"
+      },
+      "group": "notice",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/notices/tier-guide",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "my",
+      "route": "/my",
+      "file": "apps/web/app/my/page.tsx",
+      "name": {
+        "ko": "MY(내 팬 활동)",
+        "en": "My"
+      },
+      "group": "my",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "example": "/my",
+      "keywords": [
+        "내 팬 활동",
+        "내 패스포트",
+        "스탬프"
+      ],
+      "sections": [
+        {
+          "id": "main-id",
+          "ko": "본문",
+          "selector": "#my-content"
+        },
+        {
+          "id": "stats",
+          "ko": "내 활동 수치",
+          "selector": "[data-block=\"my-stats\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(패스포트 로그인 장면)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member-empty",
+          "ko": "신규 회원",
+          "recipe": "fan"
+        },
+        {
+          "id": "member-gold",
+          "ko": "포인트 80·응모권 20·스탬프 1",
+          "recipe": "gold"
+        },
+        {
+          "id": "creator",
+          "ko": "크리에이터 운영자",
+          "recipe": "creator"
+        }
+      ],
+      "sweepName": "my"
+    },
+    {
+      "id": "my-activity",
+      "route": "/my/activity",
+      "file": "apps/web/app/my/activity/page.tsx",
+      "name": {
+        "ko": "내 활동 기록",
+        "en": "My activity"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "estimate",
+      "example": "/my/activity",
+      "states": [
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ],
+      "note": "?kind=rewards 면 /my/gifts 로 보낸다."
+    },
+    {
+      "id": "my-capsules",
+      "route": "/my/capsules",
+      "file": "apps/web/app/my/capsules/page.tsx",
+      "name": {
+        "ko": "내 캡슐",
+        "en": "My capsules"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "estimate",
+      "example": "/my/capsules",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "my-friends",
+      "route": "/my/friends",
+      "file": "apps/web/app/my/friends/page.tsx",
+      "name": {
+        "ko": "내 친구",
+        "en": "My friends"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_GROUPS_ENABLED=true"
+      ],
+      "example": "/my/friends",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "my-gifts",
+      "route": "/my/gifts",
+      "file": "apps/web/app/my/gifts/page.tsx",
+      "name": {
+        "ko": "내 선물함",
+        "en": "My gifts"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "estimate",
+      "example": "/my/gifts",
+      "sections": [
+        {
+          "id": "gift-section",
+          "ko": "선물 목록",
+          "selector": "[data-block=\"gift-section\"]"
+        },
+        {
+          "id": "guest",
+          "ko": "로그아웃 안내",
+          "selector": "[data-block=\"gift-guest\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(잠긴 행)",
+          "recipe": "guest"
+        },
+        {
+          "id": "empty",
+          "ko": "선물 없음",
+          "recipe": "fan"
+        },
+        {
+          "id": "has-gift",
+          "ko": "선물 있음",
+          "how": "fan-gold 에 선물(reward result)을 넣는다. 미검증."
+        }
+      ]
+    },
+    {
+      "id": "my-gifts-rewardresultid",
+      "route": "/my/gifts/[rewardResultId]",
+      "file": "apps/web/app/my/gifts/[rewardResultId]/page.tsx",
+      "name": {
+        "ko": "선물 상세",
+        "en": "Gift detail"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "sections": [
+        {
+          "id": "detail",
+          "ko": "선물 상세",
+          "selector": "[data-block=\"gift-detail\"]"
+        },
+        {
+          "id": "notice",
+          "ko": "선물 안내",
+          "selector": "[data-block=\"gift-notice\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "my-groups-reports",
+      "route": "/my/groups/reports",
+      "file": "apps/web/app/my/groups/reports/page.tsx",
+      "name": {
+        "ko": "내 모임 신고",
+        "en": "My group reports"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "estimate",
+      "example": "/my/groups/reports",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "my-inquiries",
+      "route": "/my/inquiries",
+      "file": "apps/web/app/my/inquiries/page.tsx",
+      "name": {
+        "ko": "내 문의",
+        "en": "My inquiries"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "estimate",
+      "example": "/my/inquiries",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "my-inquiries-id",
+      "route": "/my/inquiries/[id]",
+      "file": "apps/web/app/my/inquiries/[id]/page.tsx",
+      "name": {
+        "ko": "문의 상세",
+        "en": "Inquiry detail"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "my-invitations",
+      "route": "/my/invitations",
+      "file": "apps/web/app/my/invitations/page.tsx",
+      "name": {
+        "ko": "내 초대",
+        "en": "My invitations"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "estimate",
+      "example": "/my/invitations",
+      "states": [
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "my-presence",
+      "route": "/my/presence",
+      "file": "apps/web/app/my/presence/page.tsx",
+      "name": {
+        "ko": "지금 접속",
+        "en": "Presence"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "estimate",
+      "example": "/my/presence",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "my-raffles",
+      "route": "/my/raffles",
+      "file": "apps/web/app/my/raffles/page.tsx",
+      "name": {
+        "ko": "내 래플",
+        "en": "My raffles"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "estimate",
+      "example": "/my/raffles",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "my-requests",
+      "route": "/my/requests",
+      "file": "apps/web/app/my/requests/page.tsx",
+      "name": {
+        "ko": "내 요청",
+        "en": "My requests"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "estimate",
+      "example": "/my/requests",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "my-rewards-winnerid-recipient",
+      "route": "/my/rewards/[winnerId]/recipient",
+      "file": "apps/web/app/my/rewards/[winnerId]/recipient/page.tsx",
+      "name": {
+        "ko": "당첨 수령 정보",
+        "en": "Reward recipient"
+      },
+      "group": "my",
+      "access": "token",
+      "accessBasis": "estimate",
+      "exampleHow": "당첨 알림의 수령 주소. 당첨 상태는 래플 당첨 행이 있어야 한다(미검증).",
+      "states": [
+        {
+          "id": "valid-link",
+          "ko": "유효한 링크·토큰으로 연 상태",
+          "how": "링크를 만든 화면(초대·공유·당첨 알림)에서 실제 주소를 가져온다. 시드는 없다(미검증)."
+        },
+        {
+          "id": "invalid-link",
+          "ko": "없거나 만료된 링크(404 또는 안내)",
+          "how": "존재하지 않는 토큰으로 연다."
+        }
+      ]
+    },
+    {
+      "id": "my-wallet",
+      "route": "/my/wallet",
+      "file": "apps/web/app/my/wallet/page.tsx",
+      "name": {
+        "ko": "내 지갑",
+        "en": "My wallet"
+      },
+      "group": "my",
+      "access": "member",
+      "accessBasis": "page.tsx",
+      "gate": [
+        "KYAA_GROUPS_ENABLED=true"
+      ],
+      "example": "/my/wallet",
+      "states": [
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ],
+      "note": "?view=support 는 /benefits 로 보낸다."
+    },
+    {
+      "id": "passports",
+      "route": "/passports",
+      "file": "apps/web/app/passports/page.tsx",
+      "name": {
+        "ko": "내 패스포트 모음",
+        "en": "My passports"
+      },
+      "group": "passport",
+      "access": "guest-prompt",
+      "accessBasis": "estimate",
+      "example": "/passports",
+      "sections": [
+        {
+          "id": "main-id",
+          "ko": "본문",
+          "selector": "#passport-content"
+        },
+        {
+          "id": "page-indicator",
+          "ko": "미션북 쪽 표시",
+          "selector": "[data-testid=\"passport-page-indicator\"]"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "none",
+          "ko": "패스포트 없음",
+          "recipe": "fan"
+        },
+        {
+          "id": "issued",
+          "ko": "패스포트 있음",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "passports-id",
+      "route": "/passports/[id]",
+      "file": "apps/web/app/passports/[id]/page.tsx",
+      "name": {
+        "ko": "패스포트 상세",
+        "en": "Passport detail"
+      },
+      "group": "passport",
+      "access": "member",
+      "accessBasis": "estimate",
+      "exampleHow": "/passports 모음의 카드 주소.",
+      "sections": [
+        {
+          "id": "main-id",
+          "ko": "본문",
+          "selector": "#passport-content"
+        }
+      ],
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "passports-id-issuance",
+      "route": "/passports/[id]/issuance",
+      "file": "apps/web/app/passports/[id]/issuance/page.tsx",
+      "name": {
+        "ko": "패스포트 발급",
+        "en": "Passport issuance"
+      },
+      "group": "passport",
+      "access": "member",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "stamps-id",
+      "route": "/stamps/[id]",
+      "file": "apps/web/app/stamps/[id]/page.tsx",
+      "name": {
+        "ko": "스탬프 상세",
+        "en": "Stamp detail"
+      },
+      "group": "passport",
+      "access": "member",
+      "accessBasis": "estimate",
+      "exampleHow": "MY 의 스탬프 카드 주소.",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ],
+      "note": "모달 버전은 /@modal/(.)stamps/[id]."
+    },
+    {
+      "id": "connect",
+      "route": "/connect",
+      "file": "apps/web/app/connect/page.tsx",
+      "name": {
+        "ko": "연결",
+        "en": "Connect"
+      },
+      "group": "connect",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/connect",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "connect-instagram",
+      "route": "/connect/instagram",
+      "file": "apps/web/app/connect/instagram/page.tsx",
+      "name": {
+        "ko": "인스타그램 연결",
+        "en": "Connect Instagram"
+      },
+      "group": "connect",
+      "access": "member",
+      "accessBasis": "estimate",
+      "example": "/connect/instagram",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ],
+      "note": "noindex"
+    },
+    {
+      "id": "connect-kyaa-wave",
+      "route": "/connect/kyaa-wave",
+      "file": "apps/web/app/connect/kyaa-wave/page.tsx",
+      "name": {
+        "ko": "kyaa wave 연결",
+        "en": "kyaa wave"
+      },
+      "group": "connect",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/connect/kyaa-wave",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ],
+      "note": "noindex"
+    },
+    {
+      "id": "connect-kyaa-wave-participate",
+      "route": "/connect/kyaa-wave/participate",
+      "file": "apps/web/app/connect/kyaa-wave/participate/page.tsx",
+      "name": {
+        "ko": "kyaa wave 참여 확인",
+        "en": "kyaa wave participate"
+      },
+      "group": "connect",
+      "access": "member",
+      "accessBasis": "estimate",
+      "example": "/connect/kyaa-wave/participate",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃(로그인 안내)",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ],
+      "note": "noindex"
+    },
+    {
+      "id": "connect-kyaa-wave-staff",
+      "route": "/connect/kyaa-wave/staff",
+      "file": "apps/web/app/connect/kyaa-wave/staff/page.tsx",
+      "name": {
+        "ko": "kyaa wave 스태프",
+        "en": "kyaa wave staff"
+      },
+      "group": "connect",
+      "access": "operator",
+      "accessBasis": "estimate",
+      "example": "/connect/kyaa-wave/staff",
+      "states": [
+        {
+          "id": "operator",
+          "ko": "운영자",
+          "recipe": "creator"
+        },
+        {
+          "id": "member",
+          "ko": "일반 회원(접근 거절)",
+          "recipe": "fan"
+        }
+      ],
+      "note": "noindex"
+    },
+    {
+      "id": "connect-runmusic",
+      "route": "/connect/runmusic",
+      "file": "apps/web/app/connect/runmusic/page.tsx",
+      "name": {
+        "ko": "RUN&MUSIC",
+        "en": "RUN&MUSIC"
+      },
+      "group": "connect",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/connect/runmusic",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ],
+      "note": "noindex"
+    },
+    {
+      "id": "connect-runmusic-notice",
+      "route": "/connect/runmusic/notice",
+      "file": "apps/web/app/connect/runmusic/notice/page.tsx",
+      "name": {
+        "ko": "RUN&MUSIC 당첨 안내",
+        "en": "RUN&MUSIC winner notice"
+      },
+      "group": "connect",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/connect/runmusic/notice",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ],
+      "note": "noindex"
+    },
+    {
+      "id": "connect-runmusic-results",
+      "route": "/connect/runmusic/results",
+      "file": "apps/web/app/connect/runmusic/results/page.tsx",
+      "name": {
+        "ko": "RUN&MUSIC 결과",
+        "en": "RUN&MUSIC results"
+      },
+      "group": "connect",
+      "access": "public",
+      "accessBasis": "estimate",
+      "example": "/connect/runmusic/results",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        }
+      ],
+      "note": "noindex"
+    },
+    {
+      "id": "email-unsubscribe",
+      "route": "/email/unsubscribe",
+      "file": "apps/web/app/email/unsubscribe/page.tsx",
+      "name": {
+        "ko": "메일 수신 거부",
+        "en": "Email unsubscribe"
+      },
+      "group": "auth",
+      "access": "token",
+      "accessBasis": "estimate",
+      "example": "/email/unsubscribe",
+      "states": [
+        {
+          "id": "valid-link",
+          "ko": "유효한 링크·토큰으로 연 상태",
+          "how": "링크를 만든 화면(초대·공유·당첨 알림)에서 실제 주소를 가져온다. 시드는 없다(미검증)."
+        },
+        {
+          "id": "invalid-link",
+          "ko": "없거나 만료된 링크(404 또는 안내)",
+          "how": "존재하지 않는 토큰으로 연다."
+        }
+      ],
+      "note": "noindex. 수신 거부 토큰이 있어야 처리된다."
+    },
+    {
+      "id": "operator",
+      "route": "/operator",
+      "file": "apps/web/app/operator/page.tsx",
+      "name": {
+        "ko": "운영자 홈",
+        "en": "Operator home"
+      },
+      "group": "operator",
+      "access": "operator",
+      "accessBasis": "estimate",
+      "example": "/operator",
+      "states": [
+        {
+          "id": "operator",
+          "ko": "운영자",
+          "recipe": "creator"
+        },
+        {
+          "id": "guest",
+          "ko": "로그아웃(접근 안내)",
+          "recipe": "guest"
+        }
+      ]
+    },
+    {
+      "id": "operator-id-notices",
+      "route": "/operator/[id]/notices",
+      "file": "apps/web/app/operator/[id]/notices/page.tsx",
+      "name": {
+        "ko": "운영자 공지",
+        "en": "Operator notices"
+      },
+      "group": "operator",
+      "access": "operator",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "operator",
+          "ko": "운영자",
+          "recipe": "creator"
+        },
+        {
+          "id": "member",
+          "ko": "일반 회원(접근 거절)",
+          "recipe": "fan"
+        }
+      ]
+    },
+    {
+      "id": "operator-id-schedules",
+      "route": "/operator/[id]/schedules",
+      "file": "apps/web/app/operator/[id]/schedules/page.tsx",
+      "name": {
+        "ko": "운영자 일정",
+        "en": "Operator schedules"
+      },
+      "group": "operator",
+      "access": "operator",
+      "accessBasis": "estimate",
+      "exampleHow": "상위 목록 화면의 카드·링크 주소를 가져온다.",
+      "states": [
+        {
+          "id": "operator",
+          "ko": "운영자",
+          "recipe": "creator"
+        },
+        {
+          "id": "member",
+          "ko": "일반 회원(접근 거절)",
+          "recipe": "fan"
+        }
+      ]
+    },
+    {
+      "id": "modal",
+      "route": "/@modal",
+      "file": "apps/web/app/@modal/page.tsx",
+      "name": {
+        "ko": "모달 자리(기본 빈 칸)",
+        "en": "Modal slot"
+      },
+      "group": "modal",
+      "access": "modal",
+      "accessBasis": "estimate",
+      "note": "화면이 아니라 병렬 경로 기본값."
+    },
+    {
+      "id": "modal-intercept-login",
+      "route": "/@modal/(.)login",
+      "file": "apps/web/app/@modal/(.)login/page.tsx",
+      "name": {
+        "ko": "로그인 창(모달)",
+        "en": "Login modal"
+      },
+      "group": "modal",
+      "access": "modal",
+      "accessBasis": "estimate",
+      "note": "다른 화면 위에서 /login 을 누르면 뜬다."
+    },
+    {
+      "id": "modal-intercept-benefits-id",
+      "route": "/@modal/(.)benefits/[id]",
+      "file": "apps/web/app/@modal/(.)benefits/[id]/page.tsx",
+      "name": {
+        "ko": "혜택 상세 창(모달)",
+        "en": "Benefit detail modal"
+      },
+      "group": "modal",
+      "access": "modal",
+      "accessBasis": "estimate"
+    },
+    {
+      "id": "modal-intercept-stamps-id",
+      "route": "/@modal/(.)stamps/[id]",
+      "file": "apps/web/app/@modal/(.)stamps/[id]/page.tsx",
+      "name": {
+        "ko": "스탬프 상세 창(모달)",
+        "en": "Stamp detail modal"
+      },
+      "group": "modal",
+      "access": "modal",
+      "accessBasis": "estimate"
+    },
+    {
+      "id": "modal-catchall-all",
+      "route": "/@modal/[...catchAll]",
+      "file": "apps/web/app/@modal/[...catchAll]/page.tsx",
+      "name": {
+        "ko": "모달 자리(그 밖의 주소)",
+        "en": "Modal catch-all"
+      },
+      "group": "modal",
+      "access": "modal",
+      "accessBasis": "estimate",
+      "note": "화면 없음."
+    }
+  ]
+}
