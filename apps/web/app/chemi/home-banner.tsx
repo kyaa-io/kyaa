@@ -11,6 +11,7 @@ import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanIconButton } from "@/components/fan-ui/fan-icon-button";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { Pause, Play } from "@/components/fan-ui/fan-icons";
+import { choiceContentOf, type ChoiceContent } from "@/features/chemi/ui/creator-choice";
 import styles from "./home.module.css";
 
 const images = {
@@ -46,11 +47,14 @@ export function HomeBanner({
   index,
   setIndex,
   copy,
+  onChoose,
 }: {
   activities: readonly { id: keyof typeof images; type: "games" | "readings"; href: string | null }[];
   index: number;
   setIndex: Dispatch<SetStateAction<number>>;
   copy: HomeCopy;
+  /** 풀이 배너를 누르면 이동 대신 이 목록 위에서 최애 고르기를 연다. */
+  onChoose?: (content: ChoiceContent) => void;
 }) {
   const [paused, setPaused] = useState(false);
   const [pointerInside, setPointerInside] = useState("");
@@ -97,7 +101,12 @@ export function HomeBanner({
           )}
         </div>
         {/* 배너 전체가 하나의 링크다(사용자 11/29). 버튼은 그림만이고, 점과 일시정지는 그림 밖이라 링크를 타지 않는다. */}
-        {href ? <Link className={styles.cardLink} href={href as Route} aria-label={copy.start} aria-describedby={titleId} data-banner-link /> : null}
+        {href ? <Link className={styles.cardLink} href={href as Route} aria-label={copy.start} aria-describedby={titleId} data-banner-link onClick={(event) => {
+          const content = choiceContentOf(href);
+          if (!onChoose || !content || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+          event.preventDefault();
+          onChoose(content);
+        }} /> : null}
       </div>
       <div className={styles.dots}>
         {activities.map(({ id: key }, n) => <FanAction size="sm" key={key} type="button" ariaLabel={copy[key]} aria-pressed={n === index} onClick={() => { setIndex(n); }}><span aria-hidden="true" /></FanAction>)}

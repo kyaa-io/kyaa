@@ -34,8 +34,10 @@ import { DaypartNote, DAYPARTS, useOpenDayparts } from "@/features/chemi/ui/resu
 import { sendGa4EventSoon } from "@/features/analytics/client/ga4-client";
 import { daypartKey, daypartLine } from "./daypart-copy";
 import { flowKey, gradeKey, luckValue, periodKey } from "./deep/copy";
-import { englishFieldNotes, englishFortuneBasis, englishFortuneFlow, englishFortuneVoice, englishHeadline, englishSpirits, englishStages } from "./result.en";
+import { englishFortuneBasis, englishFortuneFlow, englishFortuneVoice, englishHeadline, englishSpirits, englishStages } from "./result.en";
 import { fortuneBasis, fortuneFieldDetail, fortuneFieldNote, fortuneFlow } from "./depth";
+import { fortuneCoordi, fortuneOverview, fortunePeriodHours, localizedCoordi, localizedFieldNote, localizedFieldTip, localizedOverview, localizedPeriodHours, localizedRankLine } from "./more";
+import { SaveResultImage } from "@/features/chemi/ui/result/save-result-image";
 import { fortuneCharacters, fortuneTalkLine, type FortuneCharacterId } from "./lines";
 import { parseNewFortune, todayKst, type FortuneReading as Reading } from "./reading";
 import {
@@ -193,6 +195,11 @@ export function FortuneResult({
 
   // 주 버튼 옆 남은 질문 수(시트 04-3 · 10). 질문하기를 열 수 있는 내 결과에서만 읽는다.
   const readingId = reading?.readingId;
+  // 대화에서 고른 이야기(분야·행운)가 있으면 결과가 뜬 뒤 그 칸으로 내려간다. 칸은 모두 펼쳐져 있다.
+  useEffect(() => {
+    if (status !== "result" || !focus) return;
+    document.getElementById(`fortune-${focus}`)?.scrollIntoView?.({ block: "center" });
+  }, [status, focus]);
   const askable = Boolean(onAsk);
   useEffect(() => {
     if (!askable || !readingId || !authenticated) return;
@@ -430,6 +437,9 @@ export function FortuneResult({
     </FanAction>
   );
 
+  const say = (key: string, values?: Record<string, string | number>) => uiText(key as Parameters<typeof uiText>[0], values);
+  const hoursNote = (key: "morning" | "afternoon" | "night") =>
+    korean ? fortunePeriodHours(key, result.luck, character) : localizedPeriodHours(key, result.luck, say);
   return (
     <article data-fortune-result="" className={styles.layout}>
       {toolbar}
@@ -470,11 +480,12 @@ export function FortuneResult({
             )}
           </div>}
         </section>}
-        <section className={`${styles.section} ${styles.flowSec}`}>
+        <section id="fortune-flow" className={`${styles.section} ${styles.flowSec}`}>
           <FanHeading><ReadingText id="todayFlow" /></FanHeading>
-          <p>{korean ? fortuneFlow(result.grade.name, result.evidence) : englishFortuneFlow(uiText(flowKey(result.score)), result.evidence)}</p>
+          <FanText as="p" role="body">{korean ? fortuneFlow(result.grade.name, { ...result.evidence, voice: character }) : englishFortuneFlow(uiText(flowKey(result.score)), result.evidence)}</FanText>
+          <FanText as="p" role="body">{korean ? fortuneOverview(result.fields, result.luck, character) : localizedOverview(result.fields, result.luck, say)}</FanText>
         </section>
-        <section className={`${styles.section} ${styles.timesSec}`}>
+        <section id="fortune-times" className={`${styles.section} ${styles.timesSec}`}>
           <FanHeading><ReadingText id="timeWindow" /></FanHeading>
           <div className={styles.times}>
             {(
@@ -497,6 +508,11 @@ export function FortuneResult({
                   open={openDayparts[key]}
                   text={korean ? daypartLine(key, result.periods[key], character) : uiText(daypartKey(key, result.periods[key]))}
                 />
+                {hoursNote(key) && (
+                  <FanText as="p" role="body">
+                    {hoursNote(key)}
+                  </FanText>
+                )}
               </div>
             ))}
           </div>
@@ -538,35 +554,41 @@ export function FortuneResult({
             </dl>
           </section>
         )}
+        <section id="fortune-luck" className={`${styles.section} ${styles.luckSec}`}>
+          <FanHeading><ReadingText id="luck" /></FanHeading>
+          <dl className={styles.facts}>
+            {Object.entries({
+              [uiText("tableColor")]: luckValue(result.luck.color, locale),
+              [uiText("tableNumber")]: result.luck.number,
+              [uiText("tableDirection")]: luckValue(result.luck.direction, locale),
+              [uiText("tableItem")]: luckValue(result.luck.item, locale),
+              [uiText("tableLuckyhour")]:
+                result.luck.luckyHour &&
+                uiText("hourRange", { start: result.luck.luckyHour.start, end: result.luck.luckyHour.end }),
+              [uiText("tableResthour")]:
+                result.luck.restHour &&
+                uiText("hourRange", { start: result.luck.restHour.start, end: result.luck.restHour.end }),
+            }).map(
+              ([label, value]) =>
+                value != null && (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <FanText as="dd" role="label">
+                      {value}
+                    </FanText>
+                  </div>
+                ),
+            )}
+          </dl>
+          <FanText as="p" role="body">
+            {korean
+              ? fortuneCoordi(result.luck, character)
+              : localizedCoordi(luckValue(result.luck.color, locale), luckValue(result.luck.item, locale), luckValue(result.luck.direction, locale), say)}
+          </FanText>
+        </section>
         <section className={`${styles.panel} ${styles.whyPanel}`}>
           <FanDisclosure label={uiText("whyScore")}>
             <ReadingBasisRows rows={korean ? fortuneBasis(result.evidence) : englishFortuneBasis(result.evidence)} />
-          </FanDisclosure>
-          <FanDisclosure label={uiText("luck")} defaultOpen={focus === "luck"}>
-            <dl className={styles.facts}>
-              {Object.entries({
-                [uiText("tableColor")]: luckValue(result.luck.color, locale),
-                [uiText("tableNumber")]: result.luck.number,
-                [uiText("tableDirection")]: luckValue(result.luck.direction, locale),
-                [uiText("tableItem")]: luckValue(result.luck.item, locale),
-                [uiText("tableLuckyhour")]:
-                  result.luck.luckyHour &&
-                  uiText("hourRange", { start: result.luck.luckyHour.start, end: result.luck.luckyHour.end }),
-                [uiText("tableResthour")]:
-                  result.luck.restHour &&
-                  uiText("hourRange", { start: result.luck.restHour.start, end: result.luck.restHour.end }),
-              }).map(
-                ([label, value]) =>
-                  value != null && (
-                    <div key={label}>
-                      <dt>{label}</dt>
-                      <FanText as="dd" role="label">
-                        {value}
-                      </FanText>
-                    </div>
-                  ),
-              )}
-            </dl>
           </FanDisclosure>
         </section>
         <div className={styles.mobileActions}>{actions}</div>
@@ -588,25 +610,20 @@ export function FortuneResult({
           <ul className={styles.fields}>
             {fields.map(([label, key, value]) => {
               const [first, second] = exampleKeys[key];
-              const level = band(value);
-              const fieldNote = korean ? fortuneFieldNote(key, value, character)
-                : key === "fandom" && level !== "mid" ? uiText(level === "high" ? "fieldFandomHigh" : "fieldFandomLow")
-                : englishFieldNotes[key][level];
-              const note = key === highest || key === lowest ? fieldNote : null;
-              const detail = korean ? fortuneFieldDetail(
-                key,
-                value,
-                { ...result.evidence, voice: character },
-                key === highest ? "highest" : key === lowest ? "lowest" : null,
-                note !== null,
-              ) : {
+              const rank = key === highest ? "highest" : key === lowest ? "lowest" : null;
+              const fieldNote = korean ? fortuneFieldNote(key, value, character) : localizedFieldNote(key, value, say);
+              const detail = korean ? fortuneFieldDetail(key, value, { ...result.evidence, voice: character }, rank, false) : {
                 basis: null,
-                text: [!note && fieldNote, key === highest && "This is your strongest area today.", key !== highest && key === lowest && "Give this area a little more room today."].filter(Boolean).join(" "),
+                text: [
+                  fieldNote,
+                  localizedFieldTip(key, value, say),
+                  rank && localizedRankLine(rank, say),
+                ].filter(Boolean).join(" "),
               };
               return (
-                <li data-row="" key={key}>
+                <li data-row="" id={`fortune-${key}`} key={key}>
                   <FanCollapsible
-                    defaultOpen={focus === key}
+                    defaultOpen
                     trigger={({ triggerProps }) => (
                       <FanCollapsibleTrigger className={styles.fieldRow} {...triggerProps}>
                         <FanText role="label">{label}</FanText>
@@ -615,11 +632,6 @@ export function FortuneResult({
                           <i style={{ width: `${value}%` }} />
                         </span>
                         <FanIcon icon={ChevronDown} size={16} className={styles.fieldChevron} />
-                        {note && (
-                          <FanText role="meta" className={styles.fieldNote}>
-                            {note}
-                          </FanText>
-                        )}
                       </FanCollapsibleTrigger>
                     )}
                   >
@@ -677,6 +689,11 @@ export function FortuneResult({
             <FanText role="meta">{name}</FanText>
           </span>
         </div>
+        <SaveResultImage
+          title={rest ? grade : `${result.score} · ${grade}`}
+          detail={sayLine}
+          art={`/chemi/fortune/avatar-${character}-v1.jpg`}
+        />
       </ShareSheet>
     </article>
   );
