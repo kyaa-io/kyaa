@@ -55,6 +55,14 @@ export function localizedBannerHref(href: string, locale: AppLocale): string {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
+/**
+ * Two slots advertise one campaign when they lead to the same place or carry the same title. The slots have no campaign key column, so the
+ * admin's title is the key: DEV 11/29 held one fan proof campaign whose middle banner led to the guide and whose side banner led to the tab.
+ */
+export function isSameBannerCampaign(a: Pick<HomeBanner, "href" | "title">, b: Pick<HomeBanner, "href" | "title">, locale: AppLocale): boolean {
+  return a.title === b.title || localizedBannerHref(a.href, locale) === localizedBannerHref(b.href, locale);
+}
+
 const assetSchema = z.object({
   id: z.uuid(), url: safeAssetUrlSchema, width: z.number().int().positive(), height: z.number().int().positive(),
   mimeType: z.string(), revision: z.number().int().positive(),

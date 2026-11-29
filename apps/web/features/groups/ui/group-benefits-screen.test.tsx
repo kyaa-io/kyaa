@@ -171,19 +171,23 @@ it('대표 11/15 17:34 덕질배너2: the vertical banner is its own column afte
  expect(none.container.querySelector('[data-dukjil-side-slot]')).toBeNull();
  expect(none.container.querySelector('#benefits-main')).not.toHaveAttribute('data-dukjil-side');
 });
-it('사용자 11/29 덕후인증 좌우 중복: 띠와 오른쪽 칸이 같은 곳을 가리키면 띠에 표시를 달아 1280+ 에서 숨기고, 다른 곳이면 표시하지 않는다',async()=>{
+it('사용자 11/29 덕후인증 좌우 중복: 띠와 오른쪽 칸이 같은 캠페인(같은 목적지 또는 같은 제목)이면 띠에 표시를 달아 1280+ 에서 숨기고, 다른 캠페인이면 표시하지 않는다',async()=>{
  duoData(); const asset={id:uid(920),url:'/dukjil-band.webp',width:716,height:320,mimeType:'image/webp',revision:1};
- const band={id:uid(921),kind:'announcement' as const,celebrityId:null,placement:'dukjil_mid' as const,category:'event' as const,title:'덕후인증 +1,000P',description:'',ctaLabel:'보기',href:'/guide/dukjil',alt:'덕후인증 +1,000P',desktopImage:{...asset,width:2720,height:480},mobileImage:asset};
- const side={...band,id:uid(922),placement:'dukjil_side' as const,desktopImage:{...asset,url:'/dukjil-side.webp',width:720,height:1200},mobileImage:null};
- const same=render(<GroupBenefitsScreen locale='ko' banner={band} sideBanner={side}/>);
- await screen.findByText('글쓰기');
- expect(same.container.querySelector('[data-dukjil-banner-slot]')).toHaveAttribute('data-side-repeat','');
- expect(same.container.querySelector('[data-dukjil-side-slot]')).not.toBeNull();
- same.unmount();
- const other=render(<GroupBenefitsScreen locale='ko' banner={band} sideBanner={{...side,href:'/guide/other'}}/>);
- await screen.findByText('글쓰기');
- expect(other.container.querySelector('[data-dukjil-banner-slot]')).not.toHaveAttribute('data-side-repeat');
- other.unmount();
+ // DEV 11/29 의 두 칸 그대로: 제목은 같고 목적지·버튼 문구·그림이 다르다(R1·R2 는 목적지만 비교해 둘 다 보였다).
+ const band={id:uid(921),kind:'announcement' as const,celebrityId:null,placement:'dukjil_mid' as const,category:'guide' as const,title:'덕후인증 특별 이벤트 +1,000P',description:'',ctaLabel:'구매 인증하기',href:'/guide/dukjil',alt:'덕후인증 특별 이벤트 +1,000P',desktopImage:{...asset,width:2720,height:480},mobileImage:asset};
+ const side={...band,id:uid(922),placement:'dukjil_side' as const,ctaLabel:'혜택 보기',href:'/benefits',desktopImage:{...asset,url:'/dukjil-side.webp',width:1440,height:2400},mobileImage:null};
+ const other={...side,title:'칠사 CHILLSA',href:'https://example.com/ad'};
+ const marked=async(sides:{side:typeof side|typeof other,more?:(typeof side)[]})=>{
+  const view=render(<GroupBenefitsScreen locale='ko' banner={band} sideBanner={sides.side} additionalSideBanners={sides.more}/>);
+  await screen.findByText('글쓰기');
+  const result=view.container.querySelector('[data-dukjil-banner-slot]')!.hasAttribute('data-side-repeat');
+  expect(view.container.querySelector('[data-dukjil-side-slot]')).not.toBeNull();
+  view.unmount();return result;
+ };
+ expect(await marked({side})).toBe(true);
+ expect(await marked({side:{...side,title:'다른 안내',href:'/guide/dukjil'}})).toBe(true);
+ expect(await marked({side:other,more:[{...side,placement:'dukjil_side' as const}]})).toBe(true);
+ expect(await marked({side:other})).toBe(false);
  const bandOnly=render(<GroupBenefitsScreen locale='ko' banner={band}/>);
  await screen.findByText('글쓰기');
  expect(bandOnly.container.querySelector('[data-dukjil-banner-slot]')).not.toHaveAttribute('data-side-repeat');
