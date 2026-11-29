@@ -1,4 +1,4 @@
--- Rollback of 20270116150000_signup_first_touch_always.sql. Roll the web back first.
+-- Rollback of 20270116160000_signup_first_touch_always.sql. Roll the web back first.
 -- Rows and acquisition events already written stay: they are first-touch records and the event ledger is append-only.
 begin;
 set local lock_timeout = '5s';

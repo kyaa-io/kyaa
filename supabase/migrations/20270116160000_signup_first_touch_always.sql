@@ -6,7 +6,7 @@
 --    (attribution "signup_server") through record_product_event_v1. Before this, the event came only from the new
 --    browser tab, so a sign-up after leaving an app's browser often had none.
 -- 4. The sign-up alert and the admin reports name the in-app browser or the reason it is unknown.
--- Rollback: supabase/rollback/20270116150000_signup_first_touch_always.sql
+-- Rollback: supabase/rollback/20270116160000_signup_first_touch_always.sql
 begin;
 set local lock_timeout = '5s';
 

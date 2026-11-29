@@ -94,7 +94,7 @@ beepio·chillsa 광고의 외부 클릭은 같은 이벤트에 등록된 광고 
 - **읽는 이름**(일일 유입 보고와 같다): `utmSource`, 없으면 `ch:<channel>`. 태그·바깥 사이트가 없는 앱 안 브라우저는 `ch:inapp-<앱>`, 단서가 없으면 `모름(<이유>)`, 기록 자체가 없으면 `모름(기록 없음)`. 보고 SQL은 `supabase/reports/signup-sources.sql`이다. 한 회원에 이벤트가 여럿이면 이유만 적힌 것은 뒤로, 서버 가입 기록 먼저, 그다음 방문 시각 순이다. 가입 알림(`signup_source_snapshot`)도 같은 우선순위를 쓰되 동률은 기록 시각 순이다.
 - **고정 시험**: `domain/signup-first-touch.coverage.test.ts`는 새 화면이 입구에서 빠지거나, 회원을 만드는 새 SQL 함수·서버 파일이 생기거나, 세션 라우트가 첫 접점을 넘기지 않으면 실패한다. 경우별 시험은 `domain/signup-first-touch.test.ts`, SQL은 `supabase/tests/signup_first_touch_always.sql`.
 - **봇 판정**: 방문 기록은 `isCrawlerUserAgent`를 쓴다. 메타데이터용 `htmlLimitedBots`는 `kakao`를 포함해 카카오톡 앱 안 브라우저까지 맞으므로 측정에 직접 쓰지 않는다.
-- **적용 순서**: `20270116150000_signup_first_touch_always.sql`을 웹보다 먼저 적용한다(3인자 호출도 받는다). 되돌릴 때는 웹 먼저.
+- **적용 순서**: `20270116160000_signup_first_touch_always.sql`을 웹보다 먼저 적용한다(3인자 호출도 받는다). 되돌릴 때는 웹 먼저.
 
 ### 보존: 지우거나 덮어쓰는 곳
 
