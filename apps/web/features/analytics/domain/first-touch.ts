@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { SITE_URL } from "@/lib/site-url";
 import { inAppBrowserKind } from "@/components/login-browser-policy";
+import { utmTagValue } from "./utm-tag";
 import { CARRY_PARAM, CARRY_TTL_SECONDS } from "./carry-param";
 
 /**
@@ -78,8 +79,8 @@ export function captureTouch(input: { url: URL; referer: string | null; userAgen
   const values: Touch = {
     src: chemiShare ? "share" : tokenValue(params.get("utm_source")),
     med: chemiShare ? "referral" : tokenValue(params.get("utm_medium")),
-    cmp: tokenValue(params.get("utm_campaign")),
-    cnt: chemiShare ? "chemi" : tokenValue(params.get("utm_content")),
+    cmp: utmTagValue(params.get("utm_campaign")),
+    cnt: chemiShare ? "chemi" : utmTagValue(params.get("utm_content")),
     trm: tokenValue(params.get("utm_term")),
     clk: CLICK_IDS.find((key) => params.has(key)),
     ref: touchSchema.shape.ref.safeParse(ref?.trim()).data,

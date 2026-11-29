@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { utmTagSchema, utmTagValue } from "./utm-tag";
 
 const hostSchema = z.enum([
   "t.co", "x.com", "twitter.com", "www.x.com", "www.twitter.com",
@@ -12,13 +13,9 @@ const sourceSchema = z.enum([
   "telegram", "supertoday", "localvibe",
 ]);
 const mediumSchema = z.enum(["community", "kol", "paid", "referral"]);
-const campaignSchema = z.literal("raffle-1125");
-// Per-partner (kol-<handle>) and per-keyword (g-kw-<keyword>) tags share a fixed prefix.
-const contentSchema = z.union([z.enum([
-  "ig-story", "member-1125", "fb-group", "fb-group-ko", "r-giveaways", "r-sweepstakes",
-  "r-kpoppers", "kyaa-pin-ko", "kyaa-pin", "x-promo-pin", "m-phid-img1", "m-us-img1", "m-kr-img1",
-  "tg-channel", "discord", "koreapas-post", "supertoday", "localvibe-banner",
-]), z.string().regex(/^(?:kol|g-kw)-[a-z0-9_-]{1,24}$/)]);
+// Campaign and content are our own tag names, accepted by shape (see utm-tag.ts); source and medium stay a fixed list.
+const campaignSchema = utmTagSchema;
+const contentSchema = utmTagSchema;
 const pathSchema = z.enum([
   "/", "/s/raffle", "/celebrities", "/live", "/live/:event", "/benefits/:benefit",
   "/c/:creator/raffles", "/c/:creator/raffles/:raffle", "/guide", "/pages/elina-fan-guide",
@@ -56,8 +53,8 @@ export function captureSignupSource(pathname: string, params: Pick<URLSearchPara
     referrerHost: allowed(hostSchema, hostname),
     utmSource: allowed(sourceSchema, params.get("utm_source")),
     utmMedium: allowed(mediumSchema, params.get("utm_medium")),
-    utmCampaign: allowed(campaignSchema, params.get("utm_campaign")),
-    utmContent: allowed(contentSchema, params.get("utm_content")),
+    utmCampaign: utmTagValue(params.get("utm_campaign")),
+    utmContent: utmTagValue(params.get("utm_content")),
     landingPath,
   };
   return signupSourceFields.parse(Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)));
