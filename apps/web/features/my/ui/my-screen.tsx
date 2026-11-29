@@ -40,6 +40,7 @@ import { GiftNavLink } from "@/features/gifts/ui/gift-nav-link";
 import { GiftNotice } from "@/features/gifts/ui/gift-notice";
 import { giftText } from "@/features/gifts/ui/gift-text";
 import { MyEventsSection } from "./my-events";
+import { MyCourseStamps } from "@/features/chemi/ui/my-course-stamps";
 import { MyStats } from "./my-stats";
 import { MyShortcuts, type MyShortcut } from "./my-shortcuts";
 import { useChemiRelease } from "@/features/chemi/ui/chemi-release";
@@ -338,6 +339,7 @@ function Dashboard({ summary, locale, avatarResource, refreshSummary, selectedSl
         </div>
       </div>
       <MyEventsSection locale={locale}/>
+      <MyCourseStamps locale={locale}/>
       <CommunityStampCollection locale={locale} resource={communityStamps} creatorNames={Object.fromEntries(summary.creators.map((creator) => [creator.celebrity.slug, creator.celebrity.name]))} creatorImages={stampCreatorImages(summary.creators)}/>
       <MyShortcuts locale={locale} items={withBirthShortcut(myShortcutItems(locale, hrefWithLocale(locale)), locale, chemiOn)} end={<MyLogout locale={locale} shortcut/>}/>
     </div></DukjilProvider>;
@@ -407,6 +409,7 @@ function Dashboard({ summary, locale, avatarResource, refreshSummary, selectedSl
       </nav>
     </section>
 
+    <MyCourseStamps locale={locale}/>
     <CommunityStampCollection locale={locale} resource={communityStamps} creatorNames={Object.fromEntries((summary?.creators ?? []).map((creator) => [creator.celebrity.slug, creator.celebrity.name]))} creatorImages={stampCreatorImages(summary?.creators ?? [])}/>
 
     {hasLive || hasCollection ? <div className={styles.lowerGrid} data-single-section={!hasLive || !hasCollection}>

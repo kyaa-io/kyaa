@@ -12,7 +12,7 @@ export const RUN_KEYCAPS = { jump: ["Space", "↑"], slide: ["Shift", "↓"], pa
 /** `aria-keyshortcuts` value for the pause button. */
 export const RUN_PAUSE_SHORTCUT = "P Escape";
 
-export type RunKeyStage = "ready" | "play" | "paused" | "over";
+export type RunKeyStage = "ready" | "play" | "paused" | "over" | "stopped";
 export type RunKeyAction = "start" | "jump" | "jumpUp" | "slideDown" | "slideUp" | "pause" | "resume";
 /** Where the key went: a focused button or link handles Enter (and Space) itself; a text field keeps every key. */
 export type RunKeyTarget = "control" | "field" | "page";
