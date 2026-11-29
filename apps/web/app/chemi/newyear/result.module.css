@@ -67,18 +67,102 @@
 }
 .months li {
   display: grid;
-  justify-items: center;
-  gap: var(--space-1);
-  padding-block: var(--space-2);
-  border: 1px solid var(--color-line-subtle);
+}
+/* 한 칸 = FanAction(글자 행동). 누르는 영역 44 는 FanAction 을 따르고, 칸 모양(두 줄·작은 반경·선)만 여기서 정한다. */
+.months li > .cell {
+  min-height: var(--min-target);
+  padding: var(--space-2) 0;
+  border-color: var(--color-line-subtle);
   border-radius: var(--radius-small);
 }
-.months li[data-best] {
+.cell > span {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+.months li[data-best] > .cell {
   border-color: var(--color-accent-line);
   background: var(--color-accent-soft);
 }
-.months li[data-gentle] {
+.months li[data-gentle] > .cell {
   border-color: var(--color-warning);
+}
+/* 고른 달: 좋은 달·여유 둘 달의 칸 색은 두고 안쪽에 잉크 선을 덧댄다. */
+.months li > .cell[aria-pressed="true"] {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+.months li > .cell:focus-visible {
+  outline: var(--focus-width) solid var(--color-ink);
+  outline-offset: var(--focus-offset);
+}
+.opened {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  display: grid;
+  color: var(--color-accent-ink);
+}
+/* 고른 달 풀이: 열두 달 표 바로 아래, 선 하나로 나눈다. */
+.month {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line);
+}
+.monthHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.monthScore {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.days > div,
+.todo {
+  display: grid;
+  gap: var(--space-1);
+}
+.monthFields,
+.todo ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.monthFields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--color-line-subtle);
+}
+.monthFields li {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-line-subtle);
+}
+.monthFields li[data-best] > * {
+  color: var(--color-accent-ink);
+}
+.monthFields li[data-gentle] > * {
+  color: var(--color-warning);
+}
+.todo li {
+  display: grid;
+  grid-template-columns: minmax(0, 5rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-3);
+  min-height: var(--min-target);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-line-subtle);
 }
 .areas {
   order: 4;

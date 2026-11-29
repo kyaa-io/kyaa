@@ -1,5 +1,5 @@
 {
-  "newyear": {"houses": "木星經過的宮位", "title": "2027新年運勢", "monthly": "每月詳解", "birth": "輸入生日", "keywords": {"bigyeon": "靠自己站穩的一年", "geopjae": "守住自己那份的一年", "siksin": "做想做的事的一年", "sanggwan": "才華顯露的一年", "pyeonjae": "新機會動起來的一年", "jeongjae": "錢慢慢存起來的一年", "pyeongwan": "闖過考驗的一年", "jeonggwan": "得到認可的一年", "pyeonin": "學新東西的一年", "jeongin": "有人幫忙的一年"}, "clash": "大變化", "harmony": "緣分與合作", "lineBan": "2027年我也在你身邊一起走。", "lineYo": "2027年我也會在您身邊一起走。", "house": "第{n}宮"},
+  "newyear": {"houses": "木星經過的宮位", "title": "2027新年運勢", "monthly": "每月詳解", "monthTitle": "{month}運勢", "openMonth": "查看{month}運勢", "openPrice": "花{price}查看{month}運勢", "freeLeft": "今天還可免費查看{n}次", "spend": "花{price}查看", "topDay": "最好的一天", "softDay": "適合放慢的一天", "todo": "這個月可以試試", "opened": "已查看", "monthFailure": "沒能打開本月運勢。", "birth": "輸入生日", "keywords": {"bigyeon": "靠自己站穩的一年", "geopjae": "守住自己那份的一年", "siksin": "做想做的事的一年", "sanggwan": "才華顯露的一年", "pyeonjae": "新機會動起來的一年", "jeongjae": "錢慢慢存起來的一年", "pyeongwan": "闖過考驗的一年", "jeonggwan": "得到認可的一年", "pyeonin": "學新東西的一年", "jeongin": "有人幫忙的一年"}, "clash": "大變化", "harmony": "緣分與合作", "lineBan": "2027年我也在你身邊一起走。", "lineYo": "2027年我也會在您身邊一起走。", "house": "第{n}宮"},
   "guide": {
     "intro": "在Chemi裡和你的偶像一起看運勢、玩小遊戲，培養迷你偶像吧。",
     "growth": "培養迷你偶像",

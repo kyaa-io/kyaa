@@ -10,6 +10,7 @@ import { BirthSheet, type BirthInput } from "../fortune/birth-sheet";
 import { ChemiRequestError, saveBirth } from "../fortune/reading";
 import { Under14 } from "../fortune/under-14";
 import { NewYearResult, type NewYearSummary } from "./result";
+import type { NewYearMonths } from "./month-detail";
 import styles from "../fortune/scene.module.css";
 
 type Catalog = typeof import("@/features/chemi/i18n/locales/ko/chemi.json");
@@ -19,24 +20,47 @@ export function NewYearEntry({ catalog, locale }: { catalog: Catalog; locale: Ap
   const [busy, setBusy] = useState(false);
   const [birthOpen, setBirthOpen] = useState(false);
   const [summary, setSummary] = useState<NewYearSummary | null>(null);
+  const [months, setMonths] = useState<NewYearMonths | null>(null);
+
+  async function post(path: string, body: object, token: string | null) {
+    return fetch(path, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+    });
+  }
+
+  /** 달 하나를 연다. 실패하면(값이 바뀜·잔액 부족·연결 오류) 서버의 지금 상태를 다시 읽어 화면을 맞춘다. */
+  async function openMonth(month: number, cost: number) {
+    try {
+      const token = await getAccessToken();
+      let response = await post("/api/chemi/newyear/month", { month, cost }, token);
+      if (response.status === 401) { login(); return false; }
+      if (!response.ok) response = await post("/api/chemi/newyear", {}, token);
+      if (!response.ok) return false;
+      const next: NewYearMonths | undefined = (await response.json()).months;
+      if (!next) return false;
+      setMonths(next);
+      return next.opened.some(item => item.month === month);
+    } catch {
+      return false;
+    }
+  }
 
   async function read(birth?: BirthInput) {
     setBusy(true);
     try {
       const token = await getAccessToken();
       if (birth) await saveBirth(token, birth);
-      const response = await fetch("/api/chemi/newyear", {
-        method: "POST",
-        headers: { "content-type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({}),
-      });
+      const response = await post("/api/chemi/newyear", {}, token);
       if (response.status === 401) { login(); return; }
       if (!response.ok) throw new Error();
       const result = await response.json();
       if (result.birthRequired) setState("empty");
       else if (result.locked) setState("locked");
-      else if (typeof result.summary?.score === "number") {
+      else if (typeof result.summary?.score === "number" && result.months) {
         setSummary(result.summary);
+        setMonths(result.months);
         setState("result");
       } else throw new Error();
     } catch (error) {
@@ -46,7 +70,7 @@ export function NewYearEntry({ catalog, locale }: { catalog: Catalog; locale: Ap
   }
 
   if (state === "under14") return <Under14 locale={locale} />;
-  if (state === "result" && summary) return <NewYearResult summary={summary} catalog={catalog} locale={locale} />;
+  if (state === "result" && summary && months) return <NewYearResult summary={summary} months={months} onOpenMonth={openMonth} catalog={catalog} locale={locale} />;
 
   return <div className={styles.page} data-chemi-hide-dm="">
     <div className={styles.stage} data-wide-art="">

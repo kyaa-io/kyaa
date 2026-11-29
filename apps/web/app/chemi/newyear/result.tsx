@@ -12,26 +12,32 @@ import { FanText } from "@/components/fan-ui/fan-text";
 import { SaveResultImage } from "@/features/chemi/ui/result/save-result-image";
 import { fillCopy } from "@/features/chemi/ui/frame/birth-copy";
 import { calendarLabel } from "@/features/chemi/i18n/calendar-label";
+import { FanIcon } from "@/components/fan-ui/fan-icon";
+import { Check } from "@/components/fan-ui/fan-icons";
 import { creatorName } from "@/features/fanpage/domain/creator-names";
-import { season } from "@/features/chemi/domain/newyear-season";
 import type { TenGod } from "../saju/chart";
 import { sajuTerms, pillarLabel } from "../saju/terms-i18n";
 import { gradeKey, luckValue } from "../fortune/deep/copy";
+import { MonthDetail, fields, type NewYearMonths } from "./month-detail";
 import styles from "./result.module.css";
 
 type Catalog = typeof import("@/features/chemi/i18n/locales/ko/chemi.json");
 export type NewYearSummary = Extract<ReturnType<typeof newYearReading>, { locked: false }>["summary"];
 
 const creators = ["changha", "elina", "yuna"] as const;
-const fields = ["love", "money", "work", "rest", "people", "fandom"] as const;
 /** 올해 키워드는 2027 천간이 내 일간에게 무슨 십신인지로 고른다(기획 C3 2장). */
 const keywordIds: Record<TenGod, keyof Catalog["newyear"]["keywords"]> = {
   비견: "bigyeon", 겁재: "geopjae", 식신: "siksin", 상관: "sanggwan", 편재: "pyeonjae",
   정재: "jeongjae", 편관: "pyeongwan", 정관: "jeonggwan", 편인: "pyeonin", 정인: "jeongin",
 };
 
-export function NewYearResult({ summary, catalog, locale }: { summary: NewYearSummary; catalog: Catalog; locale: AppLocale }) {
+export function NewYearResult({ summary, months, onOpenMonth, catalog, locale }: {
+  summary: NewYearSummary; months: NewYearMonths; onOpenMonth: (month: number, cost: number) => Promise<boolean>;
+  catalog: Catalog; locale: AppLocale;
+}) {
   const [creator, setCreator] = useState<(typeof creators)[number]>("changha");
+  // 처음에는 가장 좋은 달을 골라 둔다.
+  const [selected, setSelected] = useState(summary.best[0]!);
   const copy = catalog.newyear;
   const text = catalog.readingUi;
   const terms = locale === "ko" ? null : sajuTerms(locale);
@@ -71,13 +77,21 @@ export function NewYearResult({ summary, catalog, locale }: { summary: NewYearSu
           <FanText as="p" role="label" className={styles.gentle}>{text.restMonth} · {month(summary.gentle)}</FanText>
         </div>
         <ol>
-          {summary.flow.map((score, index) => <li data-row="" key={index}
-            data-best={summary.best.includes(index + 1) || undefined}
-            data-gentle={summary.gentle === index + 1 || undefined}>
-            <FanText role="meta">{month(index + 1, "short")}</FanText>
-            <FanNumber locale={locale} value={score} />
-          </li>)}
+          {summary.flow.map((score, index) => {
+            const opened = months.opened.some(item => item.month === index + 1);
+            return <li data-row="" key={index}
+              data-best={summary.best.includes(index + 1) || undefined}
+              data-gentle={summary.gentle === index + 1 || undefined}>
+              <FanAction variant="text" fullWidth className={styles.cell} aria-pressed={selected === index + 1} onClick={() => setSelected(index + 1)}>
+                <FanText role="meta">{month(index + 1, "short")}</FanText>
+                <FanNumber locale={locale} value={score} />
+                {opened && <span className={styles.opened} role="img" aria-label={copy.opened}><FanIcon icon={Check} size={16} /></span>}
+              </FanAction>
+            </li>;
+          })}
         </ol>
+        <MonthDetail key={selected} month={selected} monthName={month(selected)} months={months}
+          onOpen={onOpenMonth} catalog={catalog} locale={locale} />
       </section>
       <section className={styles.basis}>
         <dl>
@@ -114,7 +128,6 @@ export function NewYearResult({ summary, catalog, locale }: { summary: NewYearSu
         <SaveResultImage frame="poster" primary title={keyword}
           detail={`${copy.title}\n${summary.score} · ${text.goodMonth} ${best}`} art="/chemi/newyear/result-9x16.webp" />
         <FanAction variant="text" href={`/chemi?locale=${locale}`}>{text.otherGames}</FanAction>
-        <FanText as="p" role="meta">{copy.monthly} · {new Intl.NumberFormat(locale, { style: "currency", currency: "KRW" }).format(season.monthlyPriceKrw)}</FanText>
       </div>
     </div>
   </article>;

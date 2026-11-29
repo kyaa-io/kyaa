@@ -41,6 +41,7 @@ const reclaimed={
 const names={
  chemiReward:{ko:'케미 게임 보상',mn:'Кэми тоглоомын шагнал',en:'Chemi game reward',ja:'ケミゲーム報酬','zh-Hans':'化学反应游戏奖励','zh-Hant':'化學反應遊戲獎勵',es:'Recompensa del juego Chemi',id:'Hadiah gim Chemi',vi:'Thưởng trò chơi Chemi',th:'รางวัลเกม Chemi',pt:'Recompensa do jogo Chemi',fr:'Récompense du jeu Chemi',ru:'Награда за игру Chemi'},
  chemiAsk:{ko:'케미 추가 질문',mn:'Кэмигийн нэмэлт асуулт',en:'Extra Chemi question',ja:'ケミの追加質問','zh-Hans':'化学反应追加提问','zh-Hant':'化學反應追加提問',es:'Pregunta extra de Chemi',id:'Pertanyaan tambahan Chemi',vi:'Câu hỏi thêm trong Chemi',th:'คำถามเพิ่มเติมใน Chemi',pt:'Pergunta extra no Chemi',fr:'Question supplémentaire dans Chemi',ru:'Дополнительный вопрос в Chemi'},
+ chemiNewYear:{ko:'새해 달별 풀이',mn:'Шинэ оны сарын зурхай',en:'New Year monthly reading',ja:'新年の月ごとの運勢','zh-Hans':'新年逐月运势','zh-Hant':'新年逐月運勢',es:'Lectura mensual de Año Nuevo',id:'Ramalan bulanan Tahun Baru',vi:'Vận may theo tháng năm mới',th:'ดวงรายเดือนปีใหม่',pt:'Leitura mensal de Ano-Novo',fr:'Lecture mensuelle du Nouvel An',ru:'Прогноз по месяцам на Новый год'},
  donationVote:{ko:'기부 투표',mn:'Хандивын санал',en:'Donation vote',ja:'寄付投票','zh-Hans':'捐赠投票','zh-Hant':'捐贈投票',es:'Voto de donación',id:'Suara donasi',vi:'Bình chọn quyên góp',th:'โหวตบริจาค',pt:'Voto de doação',fr:'Vote de don',ru:'Голос за пожертвование'},
  support:{ko:'응원',mn:'Дэмжлэг',en:'Support',ja:'応援','zh-Hans':'应援','zh-Hant':'應援',es:'Apoyo',id:'Dukungan',vi:'Ủng hộ',th:'การสนับสนุน',pt:'Apoio',fr:'Soutien',ru:'Поддержка'},
  dateReading:{'ko':'다른 날짜 운세',mn: 'Fortune for another date', 'en':'Fortune for another date','ja':'別の日の運勢','zh-Hans':'其他日期的运势','zh-Hant':'其他日期的運勢','es':'Horóscopo de otra fecha','id':'Ramalan untuk tanggal lain','vi':'Vận may ngày khác','th':'ดวงชะตาวันอื่น','pt':'Horóscopo de outra data','fr':'Horoscope pour une autre date','ru':'Гороскоп на другую дату'},
@@ -67,6 +68,7 @@ export function walletHistoryLabel(locale:AppLocale,sourceType:string,detail:Wal
  if(sourceType==='donation_vote')return names.donationVote[locale];
  if(sourceType==='chemi_reward')return names.chemiReward[locale];
  if(sourceType==='chemi_ask_extra')return names.chemiAsk[locale];
+ if(sourceType==='chemi_newyear_month')return names.chemiNewYear[locale];
  if(sourceType==='support'||sourceType==='group_support')return names.support[locale];
  if(sourceType==='correction')return groupEarningsCopy(locale).statuses.corrected;
  if(sourceType==='chemi_game_extra')return names.extraPlay[locale];
