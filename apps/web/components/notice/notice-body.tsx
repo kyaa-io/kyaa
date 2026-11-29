@@ -42,7 +42,7 @@ export function NoticeTitle({ locale, className }: { locale: AppLocale; classNam
   const shared = useContext(SharedTranslation);
   if (!shared) return null;
   const original = originalContentProps(shared.title, locale);
-  return <><h1 className={className} {...original}>{shared.title}</h1>{original["data-original-content"] === "" && <OriginalMark kind="original" locale={locale} className={styles.originalMark} />}</>;
+  return <><h1 className={className} translate={original["data-original-content"] === "" ? "no" : undefined} {...original}>{shared.title}</h1>{original["data-original-content"] === "" && <OriginalMark kind="original" locale={locale} className={styles.originalMark} />}</>;
 }
 
 export function NoticeTranslationControl({ locale }: { locale: AppLocale }) {
