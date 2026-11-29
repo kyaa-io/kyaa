@@ -2,6 +2,7 @@
 import {cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {APP_LOCALES} from '@/i18n/locales';
+import {FAN_STAGE_KEYS} from '../domain/fan-stage';
 import {TierGuide} from './tier-guide';
 import {TierGuideInfo} from './tier-guide-info';
 import {tierGuideCopy} from './tier-guide-copy';
@@ -29,5 +30,13 @@ describe('tier guide',()=>{
  expect(container.querySelectorAll('[data-tier-stage]')).toHaveLength(11);
  expect([...container.querySelectorAll('[data-tier-stage]')].map(el=>el.textContent?.match(/\d+/g)?.at(-1)??'issued')).toEqual(['issued','3','6','1','8','11','14','17','20','24','28']);
  expect(container.querySelector('img[src="/images/guides/tier-guide.webp"]')).toBeTruthy();
+ });
+ for(const locale of APP_LOCALES) it(`shows the stamp schedule in force in ${locale}`,()=>{
+ const minimums=[0,30,60,100,200,300,400,500,600,750,1000];
+ const {container}=render(<TierGuide locale={locale} policy={{policyVersion:4,stages:FAN_STAGE_KEYS.map((key,index)=>({key,minimumScore:minimums[index]})),freeGames:{Bronze:3,Silver:4,Gold:5,Platinum:6,Diamond:7}}}/>);
+ const rows=[...container.querySelectorAll('[data-tier-stage] > :last-child')].map(el=>el.textContent!);
+ expect(rows.slice(1).map(text=>Number(text.replace(/(?<=\d)[.,\s](?=\d{3})/g,'').match(/\d+/)![0]))).toEqual(minimums.slice(1));
+ expect(rows.slice(1).every(text=>text.includes(tierGuideCopy(locale).totalStamps))).toBe(true);
+ expect(screen.getByText(tierGuideCopy(locale).stampRule)).toBeTruthy();
  });
 });

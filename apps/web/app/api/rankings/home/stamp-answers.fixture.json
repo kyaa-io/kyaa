@@ -1,0 +1,411 @@
+{
+    "all": {
+        "me": {
+            "rank": 7,
+            "delta": null,
+            "inTop": true,
+            "score": 2,
+            "hearts": 0
+        },
+        "day": "2026-11-30",
+        "rows": [
+            {
+                "fans": 0,
+                "isMe": false,
+                "rank": 1,
+                "tier": "Gold",
+                "delta": null,
+                "isNew": false,
+                "posts": 0,
+                "score": 104,
+                "hearts": 0,
+                "dayGain": 104,
+                "tickets": 0,
+                "favorite": {
+                    "slug": "stamp-tier-fixture",
+                    "names": {
+                        "ko": "하루"
+                    }
+                },
+                "nickname": "보리차",
+                "weekGain": 104,
+                "profileRef": {
+                    "day": "2026-11-30",
+                    "kind": "home_ranking",
+                    "rank": 1,
+                    "metric": "stamps",
+                    "computedAt": "2026-11-30T06:59:40.372195+09:00"
+                },
+                "characterId": "star-pink",
+                "attendanceDays": 0
+            },
+            {
+                "fans": 0,
+                "isMe": false,
+                "rank": 2,
+                "tier": "Silver",
+                "delta": null,
+                "isNew": false,
+                "posts": 0,
+                "score": 41,
+                "hearts": 0,
+                "dayGain": 41,
+                "tickets": 0,
+                "favorite": {
+                    "slug": "stamp-tier-fixture",
+                    "names": {
+                        "ko": "하루"
+                    }
+                },
+                "nickname": "달력수집가",
+                "weekGain": 41,
+                "profileRef": {
+                    "day": "2026-11-30",
+                    "kind": "home_ranking",
+                    "rank": 2,
+                    "metric": "stamps",
+                    "computedAt": "2026-11-30T06:59:40.372195+09:00"
+                },
+                "characterId": "star-pink",
+                "attendanceDays": 0
+            },
+            {
+                "fans": 0,
+                "isMe": false,
+                "rank": 3,
+                "tier": "Silver",
+                "delta": null,
+                "isNew": false,
+                "posts": 0,
+                "score": 12,
+                "hearts": 0,
+                "dayGain": 12,
+                "tickets": 0,
+                "favorite": {
+                    "slug": "stamp-tier-fixture",
+                    "names": {
+                        "ko": "하루"
+                    }
+                },
+                "nickname": "첫공연",
+                "weekGain": 12,
+                "profileRef": {
+                    "day": "2026-11-30",
+                    "kind": "home_ranking",
+                    "rank": 3,
+                    "metric": "stamps",
+                    "computedAt": "2026-11-30T06:59:40.372195+09:00"
+                },
+                "characterId": "star-pink",
+                "attendanceDays": 0
+            },
+            {
+                "fans": 0,
+                "isMe": false,
+                "rank": 4,
+                "tier": "Silver",
+                "delta": null,
+                "isNew": false,
+                "posts": 0,
+                "score": 6,
+                "hearts": 0,
+                "dayGain": 6,
+                "tickets": 0,
+                "favorite": {
+                    "slug": "stamp-tier-fixture",
+                    "names": {
+                        "ko": "하루"
+                    }
+                },
+                "nickname": "응원봉",
+                "weekGain": 6,
+                "profileRef": {
+                    "day": "2026-11-30",
+                    "kind": "home_ranking",
+                    "rank": 4,
+                    "metric": "stamps",
+                    "computedAt": "2026-11-30T06:59:40.372195+09:00"
+                },
+                "characterId": "star-pink",
+                "attendanceDays": 0
+            },
+            {
+                "fans": 1,
+                "isMe": false,
+                "rank": 5,
+                "tier": "Gold",
+                "delta": null,
+                "isNew": false,
+                "posts": 0,
+                "score": 4,
+                "hearts": 1,
+                "dayGain": 4,
+                "tickets": 0,
+                "favorite": {
+                    "slug": "stamp-tier-fixture",
+                    "names": {
+                        "ko": "하루"
+                    }
+                },
+                "nickname": "일호팬",
+                "weekGain": 4,
+                "profileRef": {
+                    "day": "2026-11-30",
+                    "kind": "home_ranking",
+                    "rank": 5,
+                    "metric": "stamps",
+                    "computedAt": "2026-11-30T06:59:40.372195+09:00"
+                },
+                "characterId": "star-pink",
+                "attendanceDays": 0
+            },
+            {
+                "fans": 0,
+                "isMe": false,
+                "rank": 6,
+                "tier": "Silver",
+                "delta": null,
+                "isNew": false,
+                "posts": 0,
+                "score": 3,
+                "hearts": 0,
+                "dayGain": 3,
+                "tickets": 0,
+                "favorite": {
+                    "slug": "stamp-tier-fixture",
+                    "names": {
+                        "ko": "하루"
+                    }
+                },
+                "nickname": "새벽라디오",
+                "weekGain": 3,
+                "profileRef": {
+                    "day": "2026-11-30",
+                    "kind": "home_ranking",
+                    "rank": 6,
+                    "metric": "stamps",
+                    "computedAt": "2026-11-30T06:59:40.372195+09:00"
+                },
+                "characterId": "star-pink",
+                "attendanceDays": 0
+            },
+            {
+                "fans": 0,
+                "isMe": true,
+                "rank": 7,
+                "tier": "Bronze",
+                "delta": null,
+                "isNew": false,
+                "posts": 0,
+                "score": 2,
+                "hearts": 0,
+                "dayGain": 2,
+                "tickets": 0,
+                "favorite": {
+                    "slug": "stamp-tier-fixture",
+                    "names": {
+                        "ko": "하루"
+                    }
+                },
+                "nickname": "입덕중",
+                "weekGain": 2,
+                "profileRef": {
+                    "day": "2026-11-30",
+                    "kind": "home_ranking",
+                    "rank": 7,
+                    "metric": "stamps",
+                    "computedAt": "2026-11-30T06:59:40.372195+09:00"
+                },
+                "characterId": "star-pink",
+                "attendanceDays": 0
+            }
+        ],
+        "state": "ready",
+        "today": "2026-11-30",
+        "metric": "stamps",
+        "period": "all",
+        "builtDay": "2026-11-30",
+        "failedAt": null,
+        "comparable": false,
+        "computedAt": "2026-11-30T06:59:40.372195+09:00",
+        "previousDay": null,
+        "weekGainDays": 7
+    },
+    "day": {
+        "me": null,
+        "day": "2026-11-30",
+        "rows": [
+            {
+                "fans": 0,
+                "isMe": false,
+                "rank": 1,
+                "tier": "Gold",
+                "delta": null,
+                "isNew": false,
+                "posts": 0,
+                "score": 104,
+                "hearts": 0,
+                "dayGain": 104,
+                "tickets": 0,
+                "favorite": {
+                    "slug": "stamp-tier-fixture",
+                    "names": {
+                        "ko": "하루"
+                    }
+                },
+                "nickname": "보리차",
+                "weekGain": 104,
+                "characterId": "star-pink",
+                "attendanceDays": 0
+            },
+            {
+                "fans": 0,
+                "isMe": false,
+                "rank": 2,
+                "tier": "Silver",
+                "delta": null,
+                "isNew": false,
+                "posts": 0,
+                "score": 41,
+                "hearts": 0,
+                "dayGain": 41,
+                "tickets": 0,
+                "favorite": {
+                    "slug": "stamp-tier-fixture",
+                    "names": {
+                        "ko": "하루"
+                    }
+                },
+                "nickname": "달력수집가",
+                "weekGain": 41,
+                "characterId": "star-pink",
+                "attendanceDays": 0
+            },
+            {
+                "fans": 0,
+                "isMe": false,
+                "rank": 3,
+                "tier": "Silver",
+                "delta": null,
+                "isNew": false,
+                "posts": 0,
+                "score": 12,
+                "hearts": 0,
+                "dayGain": 12,
+                "tickets": 0,
+                "favorite": {
+                    "slug": "stamp-tier-fixture",
+                    "names": {
+                        "ko": "하루"
+                    }
+                },
+                "nickname": "첫공연",
+                "weekGain": 12,
+                "characterId": "star-pink",
+                "attendanceDays": 0
+            },
+            {
+                "fans": 0,
+                "isMe": false,
+                "rank": 4,
+                "tier": "Silver",
+                "delta": null,
+                "isNew": false,
+                "posts": 0,
+                "score": 6,
+                "hearts": 0,
+                "dayGain": 6,
+                "tickets": 0,
+                "favorite": {
+                    "slug": "stamp-tier-fixture",
+                    "names": {
+                        "ko": "하루"
+                    }
+                },
+                "nickname": "응원봉",
+                "weekGain": 6,
+                "characterId": "star-pink",
+                "attendanceDays": 0
+            },
+            {
+                "fans": 1,
+                "isMe": false,
+                "rank": 5,
+                "tier": "Gold",
+                "delta": null,
+                "isNew": false,
+                "posts": 0,
+                "score": 4,
+                "hearts": 1,
+                "dayGain": 4,
+                "tickets": 0,
+                "favorite": {
+                    "slug": "stamp-tier-fixture",
+                    "names": {
+                        "ko": "하루"
+                    }
+                },
+                "nickname": "일호팬",
+                "weekGain": 4,
+                "characterId": "star-pink",
+                "attendanceDays": 0
+            },
+            {
+                "fans": 0,
+                "isMe": false,
+                "rank": 6,
+                "tier": "Silver",
+                "delta": null,
+                "isNew": false,
+                "posts": 0,
+                "score": 3,
+                "hearts": 0,
+                "dayGain": 3,
+                "tickets": 0,
+                "favorite": {
+                    "slug": "stamp-tier-fixture",
+                    "names": {
+                        "ko": "하루"
+                    }
+                },
+                "nickname": "새벽라디오",
+                "weekGain": 3,
+                "characterId": "star-pink",
+                "attendanceDays": 0
+            },
+            {
+                "fans": 0,
+                "isMe": false,
+                "rank": 7,
+                "tier": "Bronze",
+                "delta": null,
+                "isNew": false,
+                "posts": 0,
+                "score": 2,
+                "hearts": 0,
+                "dayGain": 2,
+                "tickets": 0,
+                "favorite": {
+                    "slug": "stamp-tier-fixture",
+                    "names": {
+                        "ko": "하루"
+                    }
+                },
+                "nickname": "입덕중",
+                "weekGain": 2,
+                "characterId": "star-pink",
+                "attendanceDays": 0
+            }
+        ],
+        "state": "ready",
+        "today": "2026-11-30",
+        "metric": "stamps",
+        "period": "day",
+        "builtDay": "2026-11-30",
+        "failedAt": null,
+        "comparable": false,
+        "computedAt": "2026-11-30T06:59:40.372195+09:00",
+        "previousDay": null,
+        "weekGainDays": 7
+    }
+}

@@ -101,9 +101,9 @@ export type PlatformFanRanking = z.infer<typeof platformFanRankingSchema>;
 /** Home ranking by day (feedback C3). delta = the previous built day's rank minus today's: positive went up, zero = unchanged, null = no comparison (no previous day, or
  * not ranked then). isNew is a separate recent-entry flag. Ranking stage 2 (20261220010000): movement shows from the second built day of the same metric. */
 const delta = z.number().int().nullable();
-/** Fans: hearts (default of the API) or points earned (20261222140000, any period). Creators: 찐팬 (default of the API), hearts or page likes (any period).
- * The home board asks for points and likes (대표 11/11 01:55). The screens name the metric they show. */
-export const HOME_FAN_METRICS = ["hearts", "points"] as const;
+/** Fans: hearts (default of the API), points earned (20261222140000) or cumulative stamps (20270117300100), the last two in any period. Creators: 찐팬 (default of the API),
+ * hearts or page likes (any period). The home board asks for stamps (the product document's 찐팬 ranking) and likes (대표 11/11 01:55). The screens name the metric they show. */
+export const HOME_FAN_METRICS = ["hearts", "points", "stamps"] as const;
 export const HOME_CREATOR_METRICS = ["fans", "hearts", "likes"] as const;
 /** Home ranking list periods: all = cumulative hearts (default), day = hearts gained today, week = hearts gained over the last seven days. */
 export const HOME_RANKING_PERIODS = ["all", "day", "week"] as const;

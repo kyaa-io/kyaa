@@ -9,6 +9,7 @@ import { GET } from "./route";
 // SQL emits coordinates; the HTTP route adds the viewer-bound signature.
 import answers from "./v2-answers.fixture.json";
 import v3 from "./v3-answers.fixture.json";
+import stamps from "./stamp-answers.fixture.json";
 
 type Answer = Record<string, unknown> & { rows: Record<string, unknown>[] };
 const answer = (name: string) => (answers as Record<string, Answer>)[name]!;
@@ -117,3 +118,25 @@ it("answers 503 when the database is older than the route", async () => {
   state.rpc.mockRejectedValue(Object.assign(new Error("Could not find the function public.read_home_fan_ranking_v2"), { code: "PGRST202" }));
   expect((await GET(new Request("https://byus.test/api/rankings/home"))).status).toBe(503);
 });
+
+// Real answers of read_home_fan_ranking_stamps (20270117300100) on a temporary database with the fixtures of supabase/tests/stamp_tier_policy.sql.
+for (const [period, viewer] of [["all", true], ["day", false]] as const) {
+  it(`passes the database's stamp ${period} answer through the route schema`, async () => {
+    const raw = stamps[period] as unknown as Answer;
+    state.rpc.mockImplementation(async (fn: string) => fn === "ensure_home_rankings" ? { day: raw.day, built: false } : raw);
+    const res = await GET(new Request(`https://byus.test/api/rankings/home?kind=fans&metric=stamps&period=${period}&limit=50`, viewer ? { headers: { authorization: "Bearer t" } } : undefined));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.metric).toBe("stamps");
+    expect(state.rpc).toHaveBeenCalledWith("read_home_fan_ranking_stamps", { p_viewer: viewer ? ME : null, p_period: period, p_limit: viewer ? 50 : 10 });
+    expect(body.rows.map((row: { score: number }) => row.score)).toEqual(raw.rows.map((row) => row.score));
+    for (const row of body.rows) {
+      expect(row.points).toBeNull();
+      expect(row.dayGain).toEqual(expect.any(Number));
+      expect(row.tickets).toEqual(expect.any(Number));
+      if (viewer) expect(row.profileRef).toMatchObject({ kind: "home_ranking", metric: "stamps", signature: expect.any(String) });
+    }
+    if (viewer) expect(body.me).toMatchObject({ score: 2, points: null, inTop: true });
+    else expect(body.me).toBeNull();
+  });
+}

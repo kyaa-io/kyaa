@@ -185,9 +185,25 @@ const rules: Record<AppLocale, readonly string[]> = {
     "Достигнутый основной уровень сохраняется. Номер внутри уровня определяется текущей активностью."
   ]
 };
-export const tierGuideCopy = (locale: AppLocale) => { const [title, prompt, view, close, system, requirements, hearts, stamps] = copy[locale]; const [initial, attainment, rule] = rules[locale]; const minimum = (unit: string, n: number) => ({
+/** Policy 4 (cumulative stamps): the stamp label of a requirement and the rule under the picture. */
+const stampCopy: Record<AppLocale, readonly [string, string]> = {
+  ko: ["누적 스탬프", "크리에이터마다 모은 스탬프로 등급이 정해져요. 골드부터는 패스포트 첫 쪽의 스탬프 9종을 모두 모아야 해요. 기준이 바뀌기 전에 받은 등급은 그대로예요."],
+  get mn() { return this.en; },
+  en: ["Total stamps", "Your tier with each creator follows the stamps you collected. Gold and above also need all 9 stamp kinds on the first passport page. Tiers you held before the change stay."],
+  ja: ["累計スタンプ", "ランクはクリエイターごとに集めたスタンプで決まります。ゴールド以上はパスポート1ページ目の9種類のスタンプがすべて必要です。基準が変わる前に得たランクはそのままです。"],
+  "zh-Hans": ["累计印章", "等级按你在每位创作者处累计的印章决定。黄金及以上还需集齐护照第一页的9种印章。规则变更前获得的等级保持不变。"],
+  "zh-Hant": ["累計印章", "等級依你在每位創作者處累計的印章決定。黃金以上還需集齊護照第一頁的9種印章。規則變更前取得的等級維持不變。"],
+  es: ["Sellos totales", "Tu nivel con cada creador depende de los sellos que reúnes. Desde Oro necesitas además los 9 tipos de sello de la primera página del pasaporte. Los niveles que ya tenías se mantienen."],
+  id: ["Total stempel", "Tingkatmu pada tiap kreator ditentukan oleh stempel yang kamu kumpulkan. Mulai Gold, kamu juga perlu 9 jenis stempel di halaman pertama paspor. Tingkat sebelum perubahan tetap berlaku."],
+  vi: ["Tổng con dấu", "Cấp của bạn với mỗi nhà sáng tạo tính theo số con dấu đã sưu tầm. Từ Vàng, bạn cần thêm đủ 9 loại dấu ở trang đầu hộ chiếu. Cấp có trước khi đổi quy định được giữ nguyên."],
+  th: ["แสตมป์สะสม", "ระดับของคุณกับครีเอเตอร์แต่ละคนคิดจากแสตมป์ที่สะสม ตั้งแต่โกลด์ขึ้นไปต้องมีแสตมป์ครบ 9 ชนิดในหน้าแรกของพาสปอร์ต ระดับที่ได้ก่อนเปลี่ยนเกณฑ์ยังคงเดิม"],
+  pt: ["Selos no total", "Seu nível com cada criador depende dos selos que você reúne. A partir do Ouro, são necessários também os 9 tipos de selo da primeira página do passaporte. Os níveis anteriores à mudança são mantidos."],
+  fr: ["Tampons cumulés", "Votre niveau auprès de chaque créateur dépend des tampons réunis. À partir d’Or, il faut aussi les 9 types de tampons de la première page du passeport. Les niveaux obtenus avant le changement sont conservés."],
+  ru: ["Всего штампов", "Уровень у каждого автора зависит от собранных штампов. Начиная с золотого, нужны также все 9 видов штампов с первой страницы паспорта. Уровни, полученные до изменения, сохраняются."],
+};
+export const tierGuideCopy = (locale: AppLocale) => { const [totalStamps, stampRule] = stampCopy[locale]; const [title, prompt, view, close, system, requirements, hearts, stamps] = copy[locale]; const [initial, attainment, rule] = rules[locale]; const minimum = (unit: string, n: number | string) => ({
 ko: `${unit} ${n}개 이상`, get mn() { return this.en; }, en: `${unit}: ${n} or more`, ja: `${unit} ${n}個以上`,
 "zh-Hans": `${unit}至少 ${n}`, "zh-Hant": `${unit}至少 ${n}`, es: `${unit}: ${n} o más`,
 id: `${unit}: minimal ${n}`, vi: `${unit}: từ ${n}`, th: `${unit}: อย่างน้อย ${n}`,
 pt: `${unit}: ${n} ou mais`, fr: `${unit} : ${n} minimum`, ru: `${unit}: от ${n}`
-})[locale]; return {title, prompt, view, close, system, requirements, hearts, stamps, initial, attainment, rule, minimum}; };
+})[locale]; return {title, prompt, view, close, system, requirements, hearts, stamps, initial, attainment, rule, minimum, totalStamps, stampRule}; };

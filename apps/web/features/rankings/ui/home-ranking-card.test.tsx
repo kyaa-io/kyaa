@@ -49,7 +49,7 @@ it("is the shared ranking board under one heading: ten heart rows per group, no 
   expect(screen.queryByText("포인트")).toBeNull();
   expect(screen.queryByText("전체 보기")).toBeNull();
   expect(container.querySelector("a[href*='/rankings']")).toBeNull();
-  for (const [url] of fetcher.mock.calls.filter(([url]) => !String(url).startsWith("/api/groups/online-creators?"))) expect(String(url)).toMatch(/metric=(points|likes).*limit=10/);
+  for (const [url] of fetcher.mock.calls.filter(([url]) => !String(url).startsWith("/api/groups/online-creators?"))) expect(String(url)).toMatch(/metric=(stamps|likes).*limit=10/);
 });
 
 it("signed out: five rows per group, an opened row's picture and name lead to sign-in, and no sign-in button under the list", async () => {
@@ -275,12 +275,13 @@ it("reduced motion: the rows are drawn at once, no entrance", async () => {
   }
 });
 
-it("shows points as the coin asset and likes as the outlined star (never a heart), never the letter P or the word", async () => {
-  stub(fans([fanRow(1, { nickname: "가", points: 7480 })]), creators({ rows: [creatorRow(1, { slug: "elina", name: "엘리나", likes: 105 })] }));
+it("shows stamps as the stamp asset and likes as the outlined star (never a heart), never the letter P or the word", async () => {
+  stub(fans([fanRow(1, { nickname: "가", score: 7480 })]), creators({ rows: [creatorRow(1, { slug: "elina", name: "엘리나", likes: 105 })] }));
   const { container } = render(<HomeRankingCard locale="ko" />);
   await screen.findByText("가");
   const main = (kind: string) => container.querySelector(`li[data-row='${kind}-rank'] [data-metric]`) as HTMLElement;
-  expect(main("fan").querySelector("img[src='/images/economy/mileage-coin.webp']")).not.toBeNull();
+  expect(main("fan").querySelector("img[data-unit='stamps']")).toHaveAttribute("src", expect.stringContaining("glyph-stamp-160.webp"));
+  expect(main("fan")).toHaveAttribute("aria-label", "스탬프 7,480개");
   expect(main("fan").textContent).toBe("7,480");
   expect(main("creator").querySelector("[data-unit='likes'][data-icon='star']")).not.toBeNull();
   expect(main("creator").querySelector("[data-icon='thumbs-up'], img")).toBeNull();
@@ -296,8 +297,8 @@ it("a zero value is told in the muted colour, a real count is not", async () => 
 });
 
 it("shows ▲▼ for a row that moved since the visitor last looked, and nothing for a row they had not seen", async () => {
-  window.localStorage.setItem("kyaa:rank-seen3:fans:points:all", JSON.stringify({ v: { "n:가": 50, "n:나": 40 }, r: { "n:가": 2, "n:나": 1 } }));
-  const answer = fans([fanRow(1, { nickname: "가", points: 50 }), fanRow(2, { nickname: "나", points: 40 }), fanRow(3, { nickname: "다", points: 30 })]);
+  window.localStorage.setItem("kyaa:rank-seen3:fans:stamps:all", JSON.stringify({ v: { "n:가": 50, "n:나": 40 }, r: { "n:가": 2, "n:나": 1 } }));
+  const answer = fans([fanRow(1, { nickname: "가", score: 50 }), fanRow(2, { nickname: "나", score: 40 }), fanRow(3, { nickname: "다", score: 30 })]);
   vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => Response.json(String(url).includes("kind=fans") ? answer : { ...creators(), rows: [] })));
   const { container } = render(<HomeRankingCard locale="ko" />);
   await screen.findByText("가");
@@ -327,12 +328,12 @@ it("a value that changes on a later read rolls (no invented increase); the first
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   try {
     clearResources();
-    let answer = fans([fanRow(1, { nickname: "가", points: 120 })]);
+    let answer = fans([fanRow(1, { nickname: "가", score: 120 })]);
     vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => Response.json(String(url).includes("kind=fans") ? answer : creators())));
     const view = render(<HomeRankingCard locale="ko" />);
     await screen.findByText("가");
     expect(animate.mock.calls.filter(call => JSON.stringify(call).includes("%)"))).toHaveLength(0);
-    answer = fans([fanRow(1, { nickname: "가", points: 123 })]);
+    answer = fans([fanRow(1, { nickname: "가", score: 123 })]);
     const base = Date.now();
     const now = vi.spyOn(Date, "now");
     now.mockImplementation(() => base + 11 * 60 * 1000);
