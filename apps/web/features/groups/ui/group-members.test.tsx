@@ -99,14 +99,29 @@ describe("sorted fan rows", () => {
 
 it("preserves the existing ranking and my rank behavior", () => {
   resource.data = { items: [{ ...fan, profileId: page, role: "member", rank: 17, points: 120 }], nextCursor: null, ranking: { available: true, reason: null, fanCount: 120, asOf: "2026-11-01T00:00:00Z" } };
-  ranked.state = { status: "ready", data: { me: { rank: 140, score: 12, inTop: false } } };
+  ranked.state = { status: "ready", data: { rows: [], me: { rank: 140, score: 12, inTop: false } } };
   render(<GroupMembers pageId={page} locale="ko" member rankingsSlug="nchive" inTab presentation={{ creatorName: "아티스트", subtitles: {} }}/>);
   fireEvent.click(screen.getByRole("button", { name: "팬 랭킹" }));
   expect(screen.getByRole("heading", { level: 3, name: "아티스트 팬 랭킹" })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "팬 점수" }));
   expect(screen.getByText("120 점")).toBeVisible(); expect(screen.getByText("140")).toBeVisible(); expect(screen.getByText("12 점")).toBeVisible();
   expect(screen.getByRole("link", { name: "팬 랭킹" })).toHaveAttribute("href", "/rankings/nchive?locale=ko");
 });
 
+
+it("opens the ranking on the 덕질 board and keeps 팬 점수 as the earlier points list", () => {
+  resource.data = { items: [{ ...fan, profileId: page, role: "member", rank: 17, points: 120 }], nextCursor: null, ranking: { available: true, reason: null, fanCount: 120, asOf: "2026-11-01T00:00:00Z" } };
+  ranked.state = { status: "ready", data: { metric: "dukjil", period: "week", periodStart: "2026-11-23", computedAt: "2026-11-28T09:00:00Z", rows: [{ rank: 1, score: 56, nickname: "하루", characterId: "star-pink", isMe: false }], me: null, total: 1 } };
+  render(<GroupMembers pageId={page} locale="ko" member rankingsSlug="nchive" inTab presentation={{ creatorName: "아티스트", subtitles: {} }}/>);
+  fireEvent.click(screen.getByRole("button", { name: "팬 랭킹" }));
+  expect(screen.getByRole("button", { name: "덕질" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByText("56점")).toBeVisible();
+  expect(screen.queryByText("팬 점수 기준 · 상위 100명")).toBeNull();
+  expect(useGroupResource).not.toHaveBeenCalledWith(expect.stringContaining("mode=ranking"), expect.any(Function));
+  fireEvent.click(screen.getByRole("button", { name: "팬 점수" }));
+  expect(screen.getByText("팬 점수 기준 · 상위 100명")).toBeVisible();
+  expect(useGroupResource).toHaveBeenCalledWith(expect.stringContaining("mode=ranking"), expect.any(Function));
+});
 
 describe("ranking regression coverage", () => {
   const profileId = "e9700000-0000-4000-8000-000000000002";
@@ -122,9 +137,10 @@ describe("ranking regression coverage", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
   it("hides my pinned rank when inTop is true", () => {
-    ranked.state = { status: "ready", data: { me: { rank: 17, score: 120, inTop: true } } };
+    ranked.state = { status: "ready", data: { rows: [], me: { rank: 17, score: 120, inTop: true } } };
     render(<GroupMembers pageId={page} locale="ko" member rankingsSlug="nchive"/>);
     fireEvent.click(screen.getByRole("button", { name: "팬 랭킹" }));
+    fireEvent.click(screen.getByRole("button", { name: "팬 점수" }));
     expect(screen.getByText("120 점")).toBeVisible();
     expect(screen.queryByText("내 순위")).toBeNull();
   });

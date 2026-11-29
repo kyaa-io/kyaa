@@ -15,12 +15,14 @@ import { reachText } from "@/features/group-social/reach-copy";
 import { pageRankingSchema } from "@/features/rankings/domain/types";
 import { useRankingResource } from "@/features/rankings/ui/use-ranking-resource";
 import { JjinfanGauge } from "@/features/rankings/ui/jjinfan-gauge";
+import { FanRankBoard } from "@/features/rankings/ui/fan-rank-board";
 import { groupPeopleSchema, type GroupPeopleMode } from "@/server/group-members/domain";
 import { useGroupResource } from "./use-group-resource";
 import { GroupPersonHearts, GroupPersonRow, GroupPersonTier } from "./group-person-row";
 import { fanProfileText } from "@/features/fan-profile/fan-profile-copy";
 import { GroupPublicPeople } from "./group-public-people";
 import { groupMembersCopy } from "./group-members-copy";
+import { groupBenefitsCopy } from "./group-benefits-copy";
 import { RoleBadge, pageRoleOf, type PageRole } from "./role-badge";
 import { useOptionalGroupPage } from "./group-page-context";
 import styles from "./group-members.module.css";
@@ -65,13 +67,14 @@ export function GroupMembers({ pageId, locale, member, presentation, inTab = fal
   const t = { ...groupMembersCopy(locale), ...fanListCopy(locale) };
   const presence = useOptionalGroupPage()?.presence.data;
   const artistIds = useMemo(() => new Set(presence?.artists.map((artist) => artist.profileId) ?? []), [presence]);
+  const [rankView, setRankView] = useState<"dukjil" | "points">("dukjil");
   const [mode, setMode] = useState<GroupPeopleMode>("members"), [draft, setDraft] = useState(""), [search, setSearch] = useState(""), [cursor, setCursor] = useState<string>(), [previous, setPrevious] = useState<Row[]>([]);
   const [settled, setSettled] = useState<{ mode: GroupPeopleMode; rows: Row[] }>(), [opened, setOpened] = useState<ProfileModalPerson | null>(null);
   // /rankings/[slug] moved here: that address opens this tab on the ranking.
   useEffect(() => { if (new URLSearchParams(window.location.search).get("people") === "ranking") setMode("ranking"); }, []);
   const query = new URLSearchParams({ mode, search, locale, limit: "30" });
   if (cursor) query.set("cursor", cursor);
-  const resource = useGroupResource(member && mode === "ranking" ? `/api/groups/${pageId}/people?${query}` : null, parse);
+  const resource = useGroupResource(member && mode === "ranking" && (!rankingsSlug || rankView === "points") ? `/api/groups/${pageId}/people?${query}` : null, parse);
   const rows = useMemo(() => [...previous, ...(resource.data?.items ?? [])], [previous, resource.data]);
   useEffect(() => { if (resource.data) setSettled({ mode, rows }); }, [resource.data, mode, rows]);
   // Keep the list on screen while the next search or page loads. Only a first load shows the skeleton.
@@ -83,6 +86,8 @@ export function GroupMembers({ pageId, locale, member, presentation, inTab = fal
     return () => clearTimeout(timer);
   }, [draft]);
   const ranking = resource.data?.ranking;
+  // 덕질(last seven days, five branches) is the first view of the ranking; 팬 점수 keeps the page's earlier points list.
+  const dukjilBoard = mode === "ranking" && !!rankingsSlug && rankView === "dukjil";
   const hideSearch = mode === "ranking" || (mode === "friends" && !member);
   const modeTitle = mode === "ranking" ? `${presentation?.creatorName ?? ""} ${t.ranking}`.trim() : mode === "friends" ? t.friendsHere : null;
 
@@ -95,8 +100,10 @@ export function GroupMembers({ pageId, locale, member, presentation, inTab = fal
       {!hideSearch && <label className={styles.searchField}><Search size={18} aria-hidden="true"/><input className={styles.input} type="search" value={draft} onChange={event => setDraft(event.target.value)} maxLength={100} placeholder={t.search} aria-label={t.search}/></label>}
     </div>
     {mode !== "ranking" && (member || mode !== "friends") ? <SortedFans key={`${pageId}:${resource.ownerKey}`} pageId={pageId} mode={mode} search={search} locale={locale}/> : !member ? <GroupPublicPeople mode={mode} pageId={pageId} slug={rankingsSlug} locale={locale} authenticated={resource.authenticated} onJoin={onJoin} joinPending={joinPending} joinLabel={joinLabel}/> : <div className={styles.body}>
-      {modeTitle && <div className={styles.modeHead}><h3 className={styles.modeTitle}>{modeTitle}</h3>{mode === "ranking" && <p className={styles.scope}>{t.topScope}</p>}</div>}
-      {resource.error ? <div className={styles.state} role="alert"><p>{t.error}</p><FanAction onClick={resource.retry}>{t.retry}</FanAction></div>
+      {modeTitle && <div className={styles.modeHead}><h3 className={styles.modeTitle}>{modeTitle}</h3>{mode === "ranking" && !dukjilBoard && <p className={styles.scope}>{t.topScope}</p>}</div>}
+      {mode === "ranking" && rankingsSlug && <FanTabs variant="chip" label={t.ranking} current={rankView} items={([["dukjil", groupBenefitsCopy(locale).title], ["points", t.scoreColumn]] as const).map(([key, label]) => ({ key, label, onSelect: () => setRankView(key) }))}/>}
+      {dukjilBoard && rankingsSlug ? <FanRankBoard locale={locale} slug={rankingsSlug}/>
+        : resource.error ? <div className={styles.state} role="alert"><p>{t.error}</p><FanAction onClick={resource.retry}>{t.retry}</FanAction></div>
         : shown.length ? <ul className={`${styles.list} ${mode === "ranking" ? styles.rankingList : ""}`} aria-busy={resource.loading || undefined}>{shown.map(row => <GroupPersonRow key={row.profileId} nickname={row.nickname} avatarUrl={row.avatarUrl} rank={row.rank} rankLabel={row.rank === null ? undefined : `${t.ranking} ${row.rank}`} badge={<RowBadges role={pageRoleOf(row, artistIds)} tier={row.tier} locale={locale}/>} meta={personMeta(row, t, locale, mileage)} score={mode === "ranking" && row.points !== null ? `${row.points.toLocaleString(locale)}${locale === "ko" ? " 점" : ""}` : row.hearts != null ? <GroupPersonHearts hearts={row.hearts} locale={locale}/> : undefined} selected={presentation?.selectedProfileId === row.profileId} onOpen={() => setOpened({ profileId: row.profileId, nickname: row.nickname, avatarUrl: row.avatarUrl, tier: row.tier, pageId })}/>)}</ul>
         : resource.loading ? <FanSkeletonRows rows={6} variant="member" className={styles.skeleton}/>
         : <div className={styles.state}>{mode === "ranking" ? <Trophy size={32} aria-hidden="true"/> : <UsersRound size={32} aria-hidden="true"/>}<p>{mode === "ranking" && ranking && !ranking.available ? t[ranking.reason === "creator_required" ? "creatorRequired" : "threshold"] : mode === "friends" && !search ? t.noFriends : t.empty}</p>{mode === "friends" && !search && <FanAction href={`/my/friends?locale=${locale}`} trailingIcon={<ArrowRight size={18}/>}>{t.manageFriends}</FanAction>}</div>}

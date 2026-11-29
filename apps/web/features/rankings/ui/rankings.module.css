@@ -68,12 +68,6 @@
   text-decoration: none;
 }
 
-.rowMe {
-  background: var(--color-soft);
-  margin-inline: calc(var(--space-3) * -1);
-  padding-inline: var(--space-3);
-  border-radius: var(--radius-media);
-}
 
 .rank {
   display: grid;
@@ -82,7 +76,7 @@
   place-items: center;
   border-radius: var(--radius-pill);
   font-size: var(--fan-description-size);
-  font-weight: var(--fan-action-weight);
+  font-weight: var(--fan-body-weight);
   font-variant-numeric: tabular-nums;
 }
 
@@ -106,8 +100,6 @@
 
 .name {
   overflow: hidden;
-  font-size: var(--fan-item-title-size);
-  font-weight: var(--fan-item-title-weight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -121,7 +113,7 @@
 .score {
   min-width: calc(var(--space-8) * 3);
   font-size: var(--fan-description-size);
-  font-weight: var(--fan-action-weight);
+  font-weight: var(--fan-body-weight);
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
@@ -190,3 +182,7 @@
 .rowButton { display: block; width: 100%; min-height: var(--min-target); text-align: left; color: inherit; border-radius: 0; }
 .rowButton > span { display: grid; width: 100%; grid-template-columns: var(--space-8) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); text-align: left; }
 .rowButton:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
+
+.badges { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.topLine { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-line-subtle); color: var(--color-accent-ink); }
+.topLine::before, .topLine::after { content: ""; flex: 1 1 0; border-top: 1px solid var(--color-accent-line); }

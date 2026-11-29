@@ -1,0 +1,60 @@
+.board {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.week {
+  margin: 0;
+}
+
+/* 1024px+: the list on the left, my place beside it. */
+@media (min-width: 1024px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr) calc(var(--space-16) * 5);
+    grid-template-areas: "week mine" "list mine";
+    align-items: start;
+    column-gap: var(--space-6);
+  }
+
+  .week { grid-area: week; }
+  .list { grid-area: list; }
+  .board .mine { grid-area: mine; position: sticky; top: var(--space-6); }
+}
+
+.board .mine {
+  display: grid;
+  gap: var(--space-2);
+  border-color: var(--color-accent-line);
+  background: var(--color-accent-soft);
+}
+
+.mine p {
+  margin: 0;
+}
+
+.branches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-8) * 3), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  list-style: none;
+}
+
+.branches li {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-10);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.state p {
+  margin: 0;
+}

@@ -190,7 +190,8 @@
     "release-notes/2026-11-29-chemi-copy-plain.json",
     "release-notes/2026-11-28-chemi-moabogi.json",
     "release-notes/2026-11-28-chemi-type-match.json",
-    "release-notes/2026-11-29-chemi-daypart-note.json"
+    "release-notes/2026-11-29-chemi-daypart-note.json",
+    "release-notes/2026-11-29-fan-rank-seven-day.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

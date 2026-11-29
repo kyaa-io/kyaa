@@ -181,18 +181,21 @@ export function createRankingsHandlers(deps: RankingsDependencies) {
       const metric = z.enum(PAGE_RANKING_METRICS).parse(one(request, "metric") ?? "hearts");
       const appUserId = await viewer(request);
       const id = await celebrity(idOrSlug);
-      const raw = obj(await readFresh("read_page_ranking", {
-        p_celebrity: id, p_kind: metric === "hearts" ? "fan_contribution" : "dukjil", p_period: p, p_viewer: appUserId,
-      }));
+      // The 덕질 week board is the last seven days, five branches added up: its own read also settles last week's and last month's badges.
+      const fanRank = metric === "dukjil" && p === "week";
+      const raw = obj(fanRank
+        ? await deps.rpc("read_page_fan_rank", { p_celebrity: id, p_viewer: appUserId })
+        : await readFresh("read_page_ranking", { p_celebrity: id, p_kind: metric === "hearts" ? "fan_contribution" : "dukjil", p_period: p, p_viewer: appUserId }));
       const me = obj(raw.me);
       // Fan ids stay on the server: the public rows carry only rank, score, nickname, avatar and whether the row is the viewer.
       const rows = arr(raw.rows).map((row) => {
         const r = obj(row);
-        return { rank: r.rank, score: r.score, nickname: r.nickname, characterId: r.characterId, isMe: appUserId !== null && r.subjectId === appUserId };
+        return { rank: r.rank, score: r.score, nickname: r.nickname, characterId: r.characterId, isMe: appUserId !== null && r.subjectId === appUserId, ...(fanRank ? { ranks: r.ranks, badge: r.badge } : {}) };
       });
       const body = checked(pageRankingSchema, {
         metric, period: p, periodStart: raw.periodStart, computedAt: raw.computedAt ?? null, rows,
-        me: raw.me ? { rank: me.rank, score: me.score, inTop: me.inTop === true } : null,
+        me: raw.me ? { rank: me.rank, score: me.score, inTop: me.inTop === true, ...(fanRank ? { ranks: me.ranks, above: me.above } : {}) } : null,
+        ...(fanRank ? { total: raw.total } : {}),
         ...(raw.available === false ? { available: false } : {}),
       });
       return Response.json(body, { headers: appUserId || request.headers.has("authorization") ? privateHeaders : publicHeaders });
