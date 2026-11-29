@@ -64,8 +64,12 @@ done
 "${PSQL[@]}" -c "select public.submit_owned_live_participation('$owner','participation-2002',(select id from public.live_participation_test_ids where key='attendance-active'),'aa900000-0000-4000-8000-000000003105','{\"kind\":\"attendance\",\"code\":\"TEST2026\"}','aa900000-0000-4000-8000-000000003205','byus:stamp:v1:aa900000-0000-4000-8000-000000003205','0x'||repeat('f',64));" > "$OUT_DIR/attendance-active-new.log" 2>&1 & d=$!
 wait "$a";wait "$b";wait "$c";wait "$d"
 "${PSQL[@]}" <<'SQL'
-do $$begin
- if public.mobile_fan_economy_balance('aa900000-0000-4000-8000-000000000108','aa900000-0000-4000-8000-000000000001','fan_point')<>35 then raise exception 'General earning activation duplicated broadcast awards';end if;
+do $$declare star_points bigint;star_receipts bigint;begin
+ -- The first reservation also creates the fan's star (20270117200000), which earns the general 'reaction' point once.
+ -- Everything else must still be the 35 broadcast points.
+ select count(*),coalesce(sum(l.amount),0) into star_receipts,star_points from public.mobile_fan_economy_activity_receipts r join public.mobile_fan_economy_ledger l on l.id=r.point_ledger_id join public.fan_reactions star on star.id=r.source_id where r.app_user_id='aa900000-0000-4000-8000-000000000108'and r.celebrity_id='aa900000-0000-4000-8000-000000000001'and r.action_key='reaction';
+ if star_receipts<>1 or star_points<>1 then raise exception 'Automatic star reward was not paid exactly once: % receipts, % points',star_receipts,star_points;end if;
+ if public.mobile_fan_economy_balance('aa900000-0000-4000-8000-000000000108','aa900000-0000-4000-8000-000000000001','fan_point')-star_points<>35 then raise exception 'General earning activation duplicated broadcast awards';end if;
  if(select count(*)from public.live_reservations where app_user_id='aa900000-0000-4000-8000-000000000108'and live_event_id='aa900000-0000-4000-8000-000000002000')<>1 then raise exception 'Active concurrent reservation duplicated';end if;
  if(select sum(awarded_points)from public.live_participation_receipts where app_user_id='aa900000-0000-4000-8000-000000000108'and live_event_id='aa900000-0000-4000-8000-000000002002')<>30 then raise exception 'Active concurrent attendance delta wrong';end if;
 end $$;
