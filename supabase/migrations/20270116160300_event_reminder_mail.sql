@@ -7,7 +7,7 @@
 -- feedback arrived. A complaint, a bounce rate at or over 2%, or missing feedback stops it ('stopped').
 -- Adding an event: a new kind in the check below plus a branch in event_reminder_open and event_reminder_last_response,
 -- and the mail copy for that kind in apps/worker/src/event-reminder-mail-copy.ts.
--- Rollback: supabase/rollback/20270116160300_event_reminder_mail.sql
+-- Rollback: supabase/rollback/20270116150500_event_reminder_mail.sql
 begin;
 set local lock_timeout = '5s';
 
