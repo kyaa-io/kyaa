@@ -43,7 +43,9 @@
   .root[data-first-steps] :is(.artwork img, .motion video) { object-fit:cover; object-position:62% 50%; }
 }
 
-.root[data-signup-raffle] :is(.artwork img, .motion video) { object-fit: cover; object-position: center; }
+/* 가입 이벤트 그림(기프트카드 다섯 장, 3:2)은 좌우 카드의 글자까지 필수 내용이다. 모바일 정사각 칸에서도 통째로 위에 두고 아래 남는 면은 흐린 복사본이 잇는다. */
+@media (width < 48rem) { .root[data-signup-raffle] :is(.artwork img, .motion video) { object-fit: contain; object-position: center top; } }
+@media (width < 48rem) { .root[data-signup-raffle] [data-hero-backdrop] img { object-fit: cover; } }
 
 .liveEvent {
   position: absolute;
@@ -74,6 +76,11 @@
 }
 
 .root[data-chemi-art] .artwork img { object-fit: cover; object-position: 50% 12%; }
+
+/* 768px부터 오른쪽 그림 열의 그림은 자르지 않고 통째로 오른쪽 끝에 맞춘다(사용자 11/29, docs/design/image-framing.md). */
+@media (width >= 48rem) {
+  .root [data-home-hero-banner]:is([data-kind="live"], [data-kind="welcome"], [data-kind="campaign"], [data-kind="mission"], [data-kind="raffle"]) :is(.artwork img, .motion video) { object-fit: contain; object-position: right center; }
+}
 
 .entrantBadge {
   position: absolute;

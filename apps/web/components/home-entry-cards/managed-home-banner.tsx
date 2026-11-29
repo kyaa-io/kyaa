@@ -6,10 +6,7 @@ import { messages as localizedMessages } from "@/i18n/catalogs/components__home-
 import { translate } from "@/i18n/messages";
 import { getImageProps } from "next/image";
 import { preload } from "react-dom";
-import Link from "../fan-ui/hover-prefetch-link";
-import type { Route } from "next";
-import { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { useState, type CSSProperties } from "react";
 import { bannerCategoryLabel } from "@/features/home/domain/banner-category";
 import { isChemiPromoHref, isGuideBanner, localizedBannerHref, type HomeBanner } from "../../features/home/domain/home-banner";
 import { FIRST_STEPS_BANNER_ID } from "../../features/home/domain/first-steps-home-banner";
@@ -81,11 +78,12 @@ export function ManagedHomeBanner({ banner, locale, priority = false, liveEvent 
   const pdAction = banner.id === PD_SHORTS_BANNER_ID ? getPdNoticeAction(locale) : undefined;
   const reward = useAdReward(banner);
   const artwork = <BannerArtwork key={`${banner.desktopImage.id}:${banner.mobileImage?.id ?? ""}`} banner={banner} priority={priority} creatorWelcome={creatorWelcome} campaign={gggiCampaign} />;
-  return <div className={styles.root} data-managed-home-banner={banner.id} data-signup-raffle={raffle || undefined} data-creator-welcome={creatorWelcome} data-guide-art={guideArt && !chemi || undefined} data-chemi-art={chemi || undefined} data-missionbook={missionbook || undefined} data-first-steps={banner.id === FIRST_STEPS_BANNER_ID || undefined} data-gggi-campaign={gggiCampaign || undefined}>
+  return <div className={styles.root} style={{ "--art-ratio": `${banner.desktopImage.width} / ${banner.desktopImage.height}` } as CSSProperties} data-managed-home-banner={banner.id} data-signup-raffle={raffle || undefined} data-creator-welcome={creatorWelcome} data-guide-art={guideArt && !chemi || undefined} data-chemi-art={chemi || undefined} data-missionbook={missionbook || undefined} data-first-steps={banner.id === FIRST_STEPS_BANNER_ID || undefined} data-gggi-campaign={gggiCampaign || undefined}>
     {banner.entrantCount != null && (raffle || banner.href.split("?")[0] === "/s/raffle") && <FanText role="meta" className={styles.entrantBadge}>{beforeCount}<FanText role="label" as="strong">{banner.entrantCount.toLocaleString(locale)}</FanText>{afterCount}</FanText>}
     <HomeHeroBanner imageBadge={liveEvent ? <span className={`${carouselStyles.carouselPill} ${styles.liveEvent} ${motionStyles.eventBlink}`} data-motion="home-live-event">{liveEventLabel(locale)}</span> : undefined} kind={banner.id === PD_SHORTS_BANNER_ID ? "photo" : chemi ? "chemi" : raffle ? "raffle" : missionbook ? "missionbook" : ["/s/x", "/follow"].includes(banner.href.split("?")[0]) ? "mission" : gggiCampaign ? "campaign" : creatorWelcome ? "welcome" : guideArt ? "art" : "live"} image={creatorWelcome ? artwork : null} fullImage={creatorWelcome ? undefined : artwork}
       eyebrow={chemi ? (locale === "ko" ? "케미 베타" : "Chemi beta") : isAdminEventBanner(banner) ? <EventDayEyebrow locale={locale} /> : banner.category && ['event','group','fanpage','ad'].includes(banner.category) || guideArt ? bannerCategoryLabel(banner.category ?? "guide", locale) : gggiCampaign ? "GGGI × CHANGHA" : banner.kind === "regular_live" ? (locale === "ko" ? "정기 방송" : translate(locale, localizedMessages.me0d4dde550fa, "Regular LIVE")) : (locale === "ko" ? "kyaa 소식" : translate(locale, localizedMessages.m11331552a52b, "kyaa news"))}
       title={banner.title} description={missionbook ? <MissionbookLikeCount locale={locale} tone="banner" /> : banner.description}
-      eyebrowBadge={<AdRewardBadge mark={reward.mark} locale={locale} />} action={<Link href={(pdAction?.href ?? localizedBannerHref(banner.href, locale)) as Route} onClick={reward.claim}><span>{pdAction?.label ?? (banner.href.split(/[?#]/)[0] === "/s/raffle" ? growthSignupCopy[locale].enter : banner.ctaLabel)}</span><ArrowRight aria-hidden="true" /></Link>} />
+      eyebrowBadge={<AdRewardBadge mark={reward.mark} locale={locale} />} href={pdAction?.href ?? localizedBannerHref(banner.href, locale)} onClick={reward.claim}
+      actionLabel={pdAction?.label ?? (banner.href.split(/[?#]/)[0] === "/s/raffle" ? growthSignupCopy[locale].enter : banner.ctaLabel)} />
   </div>;
 }

@@ -47,3 +47,26 @@ describe("home banner fills its frame", () => {
     expect(heroCss).not.toMatch(/\.banner:not\(\[data-kind="campaign"\]\)::after/);
   });
 });
+
+describe("home banner is one link (user 11/29)", () => {
+  it("covers the card with a single link and only draws the button", () => {
+    const { container } = render(<ManagedHomeBanner banner={{ ...bannerFixture, category: "event" }} locale="ko" />);
+    const hero = container.querySelector("[data-home-hero-banner]")!;
+    const links = hero.querySelectorAll("a, button");
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveClass(heroStyles.cardLink!);
+    expect(links[0]).toHaveTextContent(bannerFixture.ctaLabel);
+    expect(hero.querySelector("[data-hero-cta]")).toHaveAttribute("aria-hidden", "true");
+    const heroCss = readFileSync("components/home-entry-cards/home-hero-banner.module.css", "utf8");
+    expect(heroCss).toContain(".cardLink { position: absolute; z-index: 1; inset: 0;");
+  });
+
+  it("keeps the whole picture from 768px: contain in the picture column, natural-ratio box when the text overlaps it", () => {
+    const heroCss = readFileSync("components/home-entry-cards/home-hero-banner.module.css", "utf8");
+    expect(heroCss).toContain("aspect-ratio: var(--art-ratio, 2 / 1);");
+    expect(css).toMatch(/@media \(width >= 48rem\) \{\n {2}\.root \[data-home-hero-banner\]:is\([^\n]*\) :is\(\.artwork img, \.motion video\) \{ object-fit: contain; object-position: right center; \}/);
+    const { container } = render(<ManagedHomeBanner banner={bannerFixture} locale="ko" />);
+    expect(container.querySelector<HTMLElement>("[data-managed-home-banner]")!.style.getPropertyValue("--art-ratio"))
+      .toBe(`${bannerFixture.desktopImage.width} / ${bannerFixture.desktopImage.height}`);
+  });
+});

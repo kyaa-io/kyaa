@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PageNoticeModal } from "./page-notice-modal";
+import { PageNoticeDialog, PageNoticeModal } from "./page-notice-modal";
 
 const props = { locale: "ko" as const, storageKey: "raffle-results:elina:1", title: "래플 결과가 발표됐어요", description: "응모한 선물의 당첨 여부를 확인해 보세요.", actionLabel: "내 결과 확인", actionHref: "/my/raffles?locale=ko" };
 const session=vi.hoisted(()=>({ready:true,authenticated:false,ownerKey:'guest:1',request:vi.fn(async()=>({seen:false}))}));
@@ -50,4 +50,18 @@ describe('page notice modal',()=>{
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     expect(screen.queryByText("래플 결과가 발표됐어요")).toBeNull();
   });
+});
+
+describe('promo and notice windows share FanDialog md (DESIGN 7)',()=>{
+ it('puts the close button on the title row, one primary link without an arrow, and the extra choice in the footer',()=>{
+  render(<PageNoticeDialog open onClose={()=>{}} locale='ko' title='최애와 케미 한 판' description='설명' actionLabel='케미 해 보기' actionHref='/chemi?locale=ko' secondary={<label><input type='checkbox'/>오늘 하루 안 보기</label>}/>);
+  const dialog=screen.getByRole('dialog');
+  expect(dialog.className).toContain('size-md');
+  expect(screen.getByRole('heading',{name:'최애와 케미 한 판'}).parentElement).toContainElement(screen.getByRole('button',{name:'닫기'}));
+  const footer=dialog.querySelector('footer')!;
+  const action=screen.getByRole('link',{name:'케미 해 보기'});
+  expect(footer).toContainElement(action);
+  expect(action.querySelector('svg')).toBeNull();
+  expect(footer).toContainElement(screen.getByRole('checkbox'));
+ });
 });
