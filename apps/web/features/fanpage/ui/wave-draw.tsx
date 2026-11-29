@@ -10,6 +10,7 @@ import { RaffleResultReveal } from "@/features/benefit/ui/raffle-result-reveal";
 import { waveDrawCopy } from "@/i18n/catalogs/features__fanpage__wave-draw";
 import { waveProgramsCopy } from "@/i18n/catalogs/features__fanpage__wave-programs";
 import type { AppLocale } from "@/i18n/locales";
+import { OriginalAwareText } from "@/features/content-safety/ui/original-content";
 import { WAVE_PRIZES, waveDrawResponseSchema, type WaveDrawResponse, type WavePrizeKey } from "../domain/wave-draw";
 import { useFanpageResource } from "./use-fanpage-resource";
 import styles from "./wave-draw.module.css";
@@ -39,12 +40,12 @@ function Draw({ locale, owner }: { locale: AppLocale; owner: string }) {
     {resource.refreshFailed && <p role="alert">{common.error} <FanAction variant="text" onClick={resource.retry}>{common.retry}</FanAction></p>}
     {!data.draw ? <EntryPicker key={data.entry?.updatedAt ?? "new"} locale={locale} entry={data.entry} tickets={data.tickets} onSaved={resource.retry} />
       : data.result.status === "won" || data.result.status === "not_won" ? <RaffleResultReveal locale={locale} storageKey={owner ? `wave-draw:${data.draw.id}:${owner}` : null} outcome={data.result.status === "won" ? "won" : "not_won"} title={prize?.title ?? copy.notWon} imageUrl={prize ? wavePrizeImage(prize.key) : null} headingId={heading} announcement={prize ? `${copy.won} ${prize.title}` : copy.notWon}>
-          <h2 id={heading}>{prize ? copy.won : copy.notWon}</h2>{prize && <p>{prize.title}</p>}
+          <h2 id={heading}>{prize ? copy.won : copy.notWon}</h2>{prize && <p><OriginalAwareText text={prize.title} locale={locale} /></p>}
         </RaffleResultReveal>
         : <p className={styles.waiting} role="status">{data.result.status === "not_entered" ? copy.notEntered : data.draw.revealedThrough ? copy.pending : copy.waiting}</p>}
     {data.published.length > 0 && <section className={styles.results} aria-label={copy.results}><FanSectionHeader title={copy.results} />
       {data.published.map(result => <div key={result.prizeKey} className={styles.published}>
-        <img src={wavePrizeImage(result.prizeKey)} width={96} height={96} alt="" /><div><h3>{prizeFor(result.prizeKey).title}</h3><WaveWinners winners={result.winners} locale={locale} /></div>
+        <img src={wavePrizeImage(result.prizeKey)} width={96} height={96} alt="" /><div><h3><OriginalAwareText text={prizeFor(result.prizeKey).title} locale={locale} /></h3><WaveWinners winners={result.winners} locale={locale} /></div>
       </div>)}
     </section>}
   </section>;
@@ -81,11 +82,11 @@ function EntryPicker({ locale, entry, tickets, onSaved }: { locale: AppLocale; e
       const rank = selected.indexOf(prize.key);
       return <button key={prize.key} type="button" className={styles.prize} aria-pressed={rank >= 0} disabled={mutation.busy || rank < 0 && selected.length === 3} onClick={() => choose(prize.key)}>
         <div className={styles.artwork}><img src={wavePrizeImage(prize.key)} width={640} height={640} alt="" loading="lazy" />{rank >= 0 && <span className={styles.rank}>{rank + 1}</span>}</div>
-        <strong>{prize.title}</strong><span className={styles.quantity}>{copy.quantity.replace("{n}", String(prize.quantity))}</span>
+        <strong><OriginalAwareText text={prize.title} locale={locale} /></strong><span className={styles.quantity}>{copy.quantity.replace("{n}", String(prize.quantity))}</span>
       </button>;
     })}</div>
     <div className={styles.selection}><h3>{copy.selection} <span>{selected.length}/3</span></h3>
-      <ol>{selected.map((key, index) => <li key={key}><span className={styles.order}>{index + 1}</span><strong>{prizeFor(key).title}</strong><div className={styles.orderActions}>
+      <ol>{selected.map((key, index) => <li key={key}><span className={styles.order}>{index + 1}</span><strong><OriginalAwareText text={prizeFor(key).title} locale={locale} /></strong><div className={styles.orderActions}>
         {index > 0 && <button type="button" disabled={mutation.busy} onClick={() => earlier(index)} aria-label={`${prizeFor(key).title} · ${copy.earlier}`}><ArrowUp size={18} /></button>}
         <button type="button" disabled={mutation.busy} onClick={() => choose(key)} aria-label={`${prizeFor(key).title} · ${copy.remove}`}><X size={18} /></button>
       </div></li>)}</ol>
@@ -93,7 +94,7 @@ function EntryPicker({ locale, entry, tickets, onSaved }: { locale: AppLocale; e
       {(saved || entry && !changed) && <p role="status" className={styles.saved}><Check size={18} aria-hidden="true" />{copy.saved}</p>}
       {mutation.error && <p role="alert">{mutation.error}</p>}
     </div>
-    <p className={styles.source} lang="ko">엠블룩 의류 이미지는 여러 디자인 중 대표 이미지입니다. 다른 경품의 일러스트는 참고용이며 실제 디자인·모델과 다를 수 있습니다.</p>
+    <p className={styles.source}>{copy.artworkNote}</p>
     <p className={styles.rules}>{copy.rules}</p>
   </div>;
 }

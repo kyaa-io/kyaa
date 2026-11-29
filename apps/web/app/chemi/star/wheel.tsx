@@ -1,5 +1,6 @@
 import { useReadingCopy } from "@/features/chemi/i18n/reading-ui";
-import { bodyNames, signNames, zodiacSigns } from "./copy";
+import { signGlyphs, signNames, starBodyName, starSignName, zodiacSigns } from "./copy";
+import type { AppLocale } from "@/i18n/locales";
 import { natalAspects } from "./astro";
 import type { StarPlanet } from "./reading";
 import styles from "./wheel.module.css";
@@ -30,7 +31,7 @@ function spread(planets: StarPlanet[]) {
   return rings;
 }
 
-export function ChartWheel({ planets }: { planets: StarPlanet[] }) {
+export function ChartWheel({ planets, locale }: { planets: StarPlanet[]; locale: AppLocale }) {
   const uiText = useReadingCopy();
   const rings = spread(planets);
   const lines = natalAspects(
@@ -43,7 +44,7 @@ export function ChartWheel({ planets }: { planets: StarPlanet[] }) {
       viewBox="0 0 200 200"
       role="img"
       aria-label={uiText("birthWheel", { planets: planets
-        .map((p) => `${bodyNames[p.body]} ${signNames[p.sign].full}`)
+        .map((p) => `${starBodyName(locale, p.body)} ${starSignName(locale, p.sign, "full")}`)
         .join(", ") })}
     >
       <circle className={styles.rim} cx={center} cy={center} r={rim} />
@@ -56,7 +57,7 @@ export function ChartWheel({ planets }: { planets: StarPlanet[] }) {
           <g key={sign}>
             <line className={styles.spoke} x1={x1} y1={y1} x2={x2} y2={y2} />
             <text className={styles.sign} fontSize={12} fontWeight={700} x={lx} y={ly} textAnchor="middle" dominantBaseline="central">
-              {signNames[sign].short}
+              {locale === "ko" ? signNames[sign].short : signGlyphs[sign]}
             </text>
           </g>
         );
@@ -88,7 +89,7 @@ export function ChartWheel({ planets }: { planets: StarPlanet[] }) {
             cy={y}
             r={lead ? 5 : 3.5}
           >
-            <title>{`${bodyNames[planet.body]} · ${signNames[planet.sign].full}`}</title>
+            <title>{`${starBodyName(locale, planet.body)} · ${starSignName(locale, planet.sign, "full")}`}</title>
           </circle>
         );
       })}

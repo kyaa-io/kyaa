@@ -63,7 +63,8 @@ export function WavePresentationPanel({ scene, locale, presentation, tiktok, sco
         const live = tiktok?.creators.find(item => item.slug === slug);
         const liveFresh = live && now - Date.parse(live.observedAt) <= 90_000 && Date.parse(live.observedAt) <= now + 30_000;
         return <section key={slug} className={styles.presentationCreator}>
-          <h3>{creator?.name ?? (slug === "changha" ? "창하 · CHANGHA" : "We;Na")}</h3>
+          {/* hangul-ok: 의도된 두 언어 병기(11/30 감독 승인, FB-1129-I18N-LEAK-LINT R2) */}
+          <h3 data-hangul-ok="bilingual-stage">{creator?.name ?? (slug === "changha" ? "창하 · CHANGHA" : "We;Na")}</h3>
           <div className={styles.fanTotal}><strong><Count value={creator?.engagedFans} locale={locale} /></strong><span>{t.fans}</span></div>
           <div className={styles.viewerRow}><span>{t.viewers}</span><strong>{!live || tiktokFailed || !liveFresh || live.state === "unavailable" ? "—" : live.state === "offline" ? t.offline : <Count value={live.viewers} locale={locale} />}</strong></div>
           {live && <p className={styles.observed}>{!liveFresh || tiktokFailed || live.state === "unavailable" || (live.state === "live" && live.viewers === null) ? `${t.unavailable} · ` : ""}{stageTime(live.observedAt, locale)} KST</p>}
@@ -78,7 +79,8 @@ export function WavePresentationPanel({ scene, locale, presentation, tiktok, sco
         const creator = data?.creators.find(item => item.slug === slug);
         const chain = onchain?.creators.find(item => item.slug === slug);
         return <section key={slug} className={styles.presentationCreator}>
-          <h3>{creator?.name ?? (slug === "changha" ? "창하 · CHANGHA" : "We;Na")}</h3>
+          {/* hangul-ok: 의도된 두 언어 병기(11/30 감독 승인, FB-1129-I18N-LEAK-LINT R2) */}
+          <h3 data-hangul-ok="bilingual-stage">{creator?.name ?? (slug === "changha" ? "창하 · CHANGHA" : "We;Na")}</h3>
           <div className={styles.fanTotal}>{chain ? <a className={styles.fanExplorerLink} href="https://sepolia-explorer.giwa.io/address/0xb6c5F48d770A732dEb374226EDa1E5Be209B7ED4?tab=internal_txns" target="wave-giwa-explorer" rel="noopener noreferrer" aria-label={locale === "ko" ? `${creator?.name ?? slug} 활동한 팬 ${count(chain.engagedFans, locale)}명 · GIWA 탐색기 열기 (새 창)` : `${creator?.name ?? slug}: ${count(chain.engagedFans, locale)} engaged fans · Open GIWA explorer (new window)`}><strong><Count value={chain.engagedFans} locale={locale} /></strong><span aria-hidden="true">↗</span></a> : <strong>—</strong>}<span>{t.fans}</span></div>
           <p className={styles.recordReference}>{reference(chain?.engagedFans, creator?.engagedFans)}</p>
           <dl className={styles.engagementMetrics}>{([["reservations", t.reservations], ["passports", t.passports], ["likes", t.likes], ["comments", t.comments]] as const).map(([key, label]) => <div key={key}><dt>{label}</dt><dd><Count value={chain?.[key]} locale={locale} /><p className={styles.recordReference}>{reference(chain?.[key], creator?.[key])}</p></dd></div>)}</dl>

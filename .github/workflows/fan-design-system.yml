@@ -11,6 +11,7 @@ on:
       - "scripts/ci-workflows.test.mjs"
       - "scripts/ci-test-scope*.mjs"
       - "scripts/design-lint*.mjs"
+      - "scripts/hangul-lint*"
       - "stylelint.config.mjs"
       - ".github/workflows/fan-design-system.yml"
   push:

@@ -145,9 +145,10 @@ export const pageCopy = {
   home: {
     ko: { title: "꺄(Kyaa). Every Fan Moment Counts.", description: "꺄(Kyaa)에서 오늘의 팬 순위와 최애의 LIVE 일정을 확인하고 팬 인증, 예약, 출석으로 함께한 순간을 팬 패스포트에 기록하세요." },
     get mn() { return this.en; },
+    // hangul-ok: 상표 '꺄'(검색용 브랜드 표기)
     en: { title: "꺄(Kyaa). Every Fan Moment Counts.", description: "Explore today's fan rankings, your favorite creators and their LIVE events on Kyaa (꺄). Verify your fandom, reserve a spot for a LIVE, and record your attendance in your Fan Passport." },
 
-  ...additionalLocales((translationLocale) => ({ title: "꺄(Kyaa). Every Fan Moment Counts.", description: `Kyaa (꺄). ${localizedMessages.m66f358c91b9f[translationLocale]}` }))
+  ...additionalLocales((translationLocale) => ({ title: "꺄(Kyaa). Every Fan Moment Counts.", description: `Kyaa (꺄). ${localizedMessages.m66f358c91b9f[translationLocale]}` })) // hangul-ok: 상표 '꺄'(검색용 브랜드 표기)
 },
   live: {
     ko: { title: "LIVE 일정 | kyaa", description: "진행 중인 LIVE와 예정된 방송을 확인하세요. 최애의 LIVE를 예약하고 함께한 순간을 기록하세요." },

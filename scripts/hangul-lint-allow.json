@@ -1,0 +1,391 @@
+{
+ "version": 1,
+ "approval": "감독 승인(FB-1129-I18N-LEAK-LINT R2, 2026-11-30): 기준선 얼림 — 새 한글 고정 문자열은 실패. 케미 파일 단위 증명은 후속 작업. data-hangul-ok 는 외부 원문·법정 표기·의도된 두 언어 병기에만.",
+ "reasons": {
+  "admin-ko": "관리자 콘솔(/admin) 전용 화면. 운영자가 한국어로 쓴다. 영어 관리자 화면(lang=en)의 한글은 남아 있다.",
+  "operator-channel": "운영자에게만 가는 채널(운영 텔레그램, 관리자 CSV 내려받기). 회원 화면이 아니다.",
+  "ko-en-pair": "[한국어, 영어] 쌍이나 t(한국어, 영어) 도우미로 언어를 고른다. 한글은 ko 화면에만 간다.",
+  "original-marked": "주최측 원문(미션북 문구·경품명·프로그램명). 원문은 그대로 저장하고, 화면은 번역 또는 원문 표식을 함께 보인다.",
+  "ko-only-event": "한국 현장 행사 전용 안내(RUN&MUSIC 당첨 안내·검색 설명). 다른 언어판이 없다.",
+  "ko-only-channel": "국내 휴대폰(010) 전용 문자 인증. 해외 번호로는 보내지 않는다.",
+  "not-screen": "화면에 그대로 쓰지 않는 값(API 오류 본문, 계산 코드 비교값, 쓰지 않는 필드).",
+  "unused": "지금 어느 화면에서도 쓰지 않는 컴포넌트·분기(원본 시안 비교용). 다시 쓰려면 언어별 문구부터 만든다.",
+  "flag-off-ko": "꺼진 기능의 한국어 전용 화면(chemiTopupEnabled 시험 결제). 켜기 전에 13개 언어 문구가 필요하다.",
+  "chemi-ko-source": "케미의 한국어 원본 문장·사주 용어 표·한국어 조사 처리. 다른 언어는 번역 묶음(features/chemi/i18n)이나 번역 도우미(tx)가 대신하는 구조이며, 파일 단위로 모든 경로를 증명하지는 못했다 — 화면 검사 확인 범위는 작업 보고 참조.",
+  "chemi-server-ko": "케미 서버의 한국어 풀이·질문 답 생성과 안내 문구. 비한국어 질문 답이 한글로 나가는 경로가 남아 있는지는 확인하지 못했다 — 후속 작업 필요."
+ },
+ "files": {
+  "apps/web/app/admin/byus-day-rsvps/page.tsx": {
+   "count": 1,
+   "reason": "admin-ko"
+  },
+  "apps/web/app/admin/donation-vote/fandom-editor.tsx": {
+   "count": 6,
+   "reason": "admin-ko"
+  },
+  "apps/web/app/admin/event-participants/page.tsx": {
+   "count": 1,
+   "reason": "admin-ko"
+  },
+  "apps/web/app/admin/kyaa-wave-draw/page.tsx": {
+   "count": 1,
+   "reason": "admin-ko"
+  },
+  "apps/web/app/admin/past-draw-archive/page.tsx": {
+   "count": 1,
+   "reason": "admin-ko"
+  },
+  "apps/web/app/admin/signup-event/exports.tsx": {
+   "count": 3,
+   "reason": "admin-ko"
+  },
+  "apps/web/app/admin/signup-event/page.tsx": {
+   "count": 1,
+   "reason": "admin-ko"
+  },
+  "apps/web/app/admin/wave-stage/page.tsx": {
+   "count": 1,
+   "reason": "admin-ko"
+  },
+  "apps/web/app/api/telegram/certification/webhook/route.ts": {
+   "count": 12,
+   "reason": "operator-channel"
+  },
+  "apps/web/app/chemi/fortune/daypart-copy.ts": {
+   "count": 27,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/fortune/deep/copy.ts": {
+   "count": 15,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/fortune/depth.ts": {
+   "count": 407,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/fortune/lines.ts": {
+   "count": 232,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/fortune/result-copy.ts": {
+   "count": 165,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/fortune/result.en.ts": {
+   "count": 4,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/game-rankings.tsx": {
+   "count": 1,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/growth/growth.tsx": {
+   "count": 2,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/growth/ladder.ts": {
+   "count": 24,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/points/topup/checkout.tsx": {
+   "count": 14,
+   "reason": "flag-off-ko"
+  },
+  "apps/web/app/chemi/points/topup/return-link.tsx": {
+   "count": 1,
+   "reason": "flag-off-ko"
+  },
+  "apps/web/app/chemi/saju/chart.ts": {
+   "count": 205,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/saju/copy.ts": {
+   "count": 409,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/saju/depth.ts": {
+   "count": 192,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/saju/first-blocks.tsx": {
+   "count": 23,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/saju/first.ts": {
+   "count": 274,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/saju/lines.ts": {
+   "count": 126,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/saju/reading.ts": {
+   "count": 2,
+   "reason": "not-screen"
+  },
+  "apps/web/app/chemi/saju/result.tsx": {
+   "count": 34,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/saju/terms-i18n.ts": {
+   "count": 52,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/saju/terms.ts": {
+   "count": 20,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/star/astro.ts": {
+   "count": 25,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/star/copy.ts": {
+   "count": 310,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/star/particle.ts": {
+   "count": 10,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/chemi/star/result.tsx": {
+   "count": 2,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/app/connect/runmusic/notice/page.tsx": {
+   "count": 1,
+   "reason": "ko-only-event"
+  },
+  "apps/web/app/connect/runmusic/page.tsx": {
+   "count": 1,
+   "reason": "ko-only-event"
+  },
+  "apps/web/components/admin/admin-login.tsx": {
+   "count": 9,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/benefit-manager.tsx": {
+   "count": 2,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/celebrity-manager.tsx": {
+   "count": 6,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/certification-manager.tsx": {
+   "count": 1,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/content-report-manager.tsx": {
+   "count": 54,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/home-banner-manager.tsx": {
+   "count": 20,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/home-media-admin.tsx": {
+   "count": 35,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/image-asset-manager.tsx": {
+   "count": 20,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/live-manager.tsx": {
+   "count": 5,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/lounge-message-manager.tsx": {
+   "count": 17,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/mission-builder.tsx": {
+   "count": 38,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/notice-comment-manager.tsx": {
+   "count": 16,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/notification-monitor.tsx": {
+   "count": 51,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/operations-shell.tsx": {
+   "count": 1,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/platform-followers-editor.tsx": {
+   "count": 1,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/admin/quiz-manager.tsx": {
+   "count": 1,
+   "reason": "admin-ko"
+  },
+  "apps/web/components/fan-shell/focus-flow-brand.tsx": {
+   "count": 1,
+   "reason": "unused"
+  },
+  "apps/web/features/analytics/domain/weekly-metrics.ts": {
+   "count": 8,
+   "reason": "admin-ko"
+  },
+  "apps/web/features/analytics/ui/acquisition-analytics.tsx": {
+   "count": 5,
+   "reason": "admin-ko"
+  },
+  "apps/web/features/analytics/ui/funnel-analytics.tsx": {
+   "count": 4,
+   "reason": "admin-ko"
+  },
+  "apps/web/features/analytics/ui/signup-touches.tsx": {
+   "count": 15,
+   "reason": "admin-ko"
+  },
+  "apps/web/features/analytics/ui/web-analytics-dashboard.tsx": {
+   "count": 27,
+   "reason": "admin-ko"
+  },
+  "apps/web/features/benefit/domain/signup-event.ts": {
+   "count": 1,
+   "reason": "not-screen"
+  },
+  "apps/web/features/chemi/ask/lines.ts": {
+   "count": 222,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/features/chemi/domain/birth-form.ts": {
+   "count": 13,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/features/chemi/domain/birth-places.ts": {
+   "count": 66,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/features/chemi/domain/korean-particle.ts": {
+   "count": 4,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/features/chemi/domain/personality-saju-score.ts": {
+   "count": 25,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/features/chemi/persona.ts": {
+   "count": 72,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/features/chemi/tarot/deck.ts": {
+   "count": 156,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/features/chemi/tarot/depth.ts": {
+   "count": 129,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/features/chemi/tarot/script.ts": {
+   "count": 50,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/features/chemi/ui/result/pillar-sheet.tsx": {
+   "count": 11,
+   "reason": "chemi-ko-source"
+  },
+  "apps/web/features/community-stamps/domain/community-stamps.ts": {
+   "count": 15,
+   "reason": "ko-en-pair"
+  },
+  "apps/web/features/creator-instagram/ui/connection-page.tsx": {
+   "count": 8,
+   "reason": "ko-en-pair"
+  },
+  "apps/web/features/creator-instagram/ui/connection-screen.tsx": {
+   "count": 100,
+   "reason": "ko-en-pair"
+  },
+  "apps/web/features/fanpage/domain/wave-draw.ts": {
+   "count": 10,
+   "reason": "original-marked"
+  },
+  "apps/web/features/fanpage/domain/wave-missions.ts": {
+   "count": 20,
+   "reason": "original-marked"
+  },
+  "apps/web/features/fanpage/domain/wave-programs.ts": {
+   "count": 1,
+   "reason": "original-marked"
+  },
+  "apps/web/features/group-raffle/create-raffle.tsx": {
+   "count": 28,
+   "reason": "unused"
+  },
+  "apps/web/features/runmusic/winner-notice.tsx": {
+   "count": 30,
+   "reason": "ko-only-event"
+  },
+  "apps/web/server/chemi-ask/ai-answer.ts": {
+   "count": 75,
+   "reason": "chemi-server-ko"
+  },
+  "apps/web/server/chemi-ask/answer.ts": {
+   "count": 326,
+   "reason": "chemi-server-ko"
+  },
+  "apps/web/server/chemi-ask/guard.ts": {
+   "count": 26,
+   "reason": "chemi-server-ko"
+  },
+  "apps/web/server/chemi-engine/fortune/index.ts": {
+   "count": 44,
+   "reason": "chemi-server-ko"
+  },
+  "apps/web/server/chemi-engine/moabogi/summary.ts": {
+   "count": 4,
+   "reason": "chemi-server-ko"
+  },
+  "apps/web/server/chemi-engine/saju/index.ts": {
+   "count": 2,
+   "reason": "chemi-server-ko"
+  },
+  "apps/web/server/chemi-engine/saju/samples.ts": {
+   "count": 36,
+   "reason": "chemi-server-ko"
+  },
+  "apps/web/server/chemi-engine/saju/tables.ts": {
+   "count": 98,
+   "reason": "chemi-server-ko"
+  },
+  "apps/web/server/chemi-profile/birth-mark.ts": {
+   "count": 12,
+   "reason": "chemi-server-ko"
+  },
+  "apps/web/server/chemi-reading/routes.ts": {
+   "count": 2,
+   "reason": "not-screen"
+  },
+  "apps/web/server/g5/benefit-raffle-operations.ts": {
+   "count": 4,
+   "reason": "operator-channel"
+  },
+  "apps/web/server/groups/secret-room-closed.ts": {
+   "count": 1,
+   "reason": "not-screen"
+  },
+  "apps/web/server/notification/notification-repository.ts": {
+   "count": 34,
+   "reason": "ko-en-pair"
+  },
+  "apps/web/server/notification/phone-sms-provider.ts": {
+   "count": 2,
+   "reason": "ko-only-channel"
+  },
+  "apps/web/server/runmusic/telegram.ts": {
+   "count": 3,
+   "reason": "operator-channel"
+  },
+  "apps/web/server/signup-event/local.ts": {
+   "count": 2,
+   "reason": "operator-channel"
+  }
+ }
+}

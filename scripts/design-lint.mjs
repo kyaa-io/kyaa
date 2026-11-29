@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { RULES as RULES_TCS, scanCss, scanTsx, scanSourceTs, scanSourceJson } from './design-lint-rules.mjs';
 import { RULES_N, scanNFile, scanNAll, nEligible } from './design-lint-n-rules.mjs';
+import { ALLOW_PATH as HANGUL_ALLOW, HOW_TO_FIX as HANGUL_FIX, checkTree as checkHangul, formatViolations as formatHangul } from './hangul-lint.mjs';
 import { dirname, resolve } from 'node:path';
 
 const RULES = { ...RULES_TCS, ...RULES_N };
@@ -227,11 +228,18 @@ async function main() {
   if (reportPath) writeFileSync(resolve(reportPath), JSON.stringify(result, null, 2) + '\n');
   console.log(`design-lint: checked ${result.files} CSS/TSX/copy file(s); existing CSS violations (counted only): ${JSON.stringify(result.existing)}; existing raw <button>: ${JSON.stringify(result.rawButtons)}`);
   for (const v of result.warnings) console.warn(`::warning file=${v.file},title=design-lint::count-only ${v.id} x${v.added}: ${v.rule} -> ${v.decl}`);
+  // 화면 코드의 한글 고정값(FB-1129): 커밋 훅·게이트·CI 가 이미 이 명령을 돌리므로 여기서 함께 검사한다.
+  // 시험용 임시 트리(DESIGN_LINT_ROOT)는 허용 목록이 있을 때만 본다. 실제 저장소는 목록이 없어도 검사한다.
+  const hangul = ROOT === SCRIPT_ROOT || existsSync(resolve(ROOT, HANGUL_ALLOW)) ? checkHangul(ROOT).violations : [];
+  if (hangul.length) {
+    for (const line of formatHangul(hangul)) console.error(line);
+    console.error(HANGUL_FIX);
+  }
   if (result.newViolations.length) {
     for (const v of result.newViolations) console.error(`::error file=${v.file},title=design-lint::new ${v.kind} violation x${v.added}: ${v.rule} -> ${v.decl}`);
     console.error('design-lint: new violations found. Use the tokens in apps/web/app/globals.css and the shared components in apps/web/components/fan-ui. If a rule is wrong for this case, report it instead of editing the baseline.');
-    process.exit(1);
   }
+  if (result.newViolations.length || hangul.length) process.exit(1);
   console.log('design-lint: no new violations');
 }
 

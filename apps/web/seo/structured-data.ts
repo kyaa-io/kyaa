@@ -41,7 +41,7 @@ export function homeStructuredData() {
         brand: {
           "@type": "Brand",
           name: "kyaa",
-          alternateName: ["꺄", "꺄(Kyaa)"],
+          alternateName: ["꺄", "꺄(Kyaa)"], // hangul-ok: 상표 '꺄'(구조화 데이터의 다른 이름)
           url: `${SITE_URL}/`,
         },
         sameAs: [
@@ -56,7 +56,7 @@ export function homeStructuredData() {
         "@id": WEBSITE_ID,
         url: `${SITE_URL}/`,
         name: "kyaa",
-        alternateName: ["KYAA", "Kyaa", "꺄", "꺄(Kyaa)"],
+        alternateName: ["KYAA", "Kyaa", "꺄", "꺄(Kyaa)"], // hangul-ok: 상표 '꺄'(구조화 데이터의 다른 이름)
         inLanguage: [...APP_LOCALES],
         publisher: { "@id": ORGANIZATION_ID },
       },

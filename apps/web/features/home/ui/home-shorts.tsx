@@ -18,6 +18,8 @@ import { FanScrollRow } from "@/components/fan-ui/fan-scroll-row";
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
 import { ShortsEngagement } from "./shorts-engagement";
 import { ShortsPlayer } from "./shorts-player";
+import { creatorName } from "@/features/fanpage/domain/creator-names";
+import { OriginalAwareText, OriginalMark, originalContentProps, useExternalCaption } from "@/features/content-safety/ui/original-content";
 import styles from "./home-shorts.module.css";
 
 export const navigation: Record<AppLocale, [string, string, string]> = {
@@ -30,14 +32,36 @@ export const navigation: Record<AppLocale, [string, string, string]> = {
 export const shortCover = (item: HomeShort) => item.platform === "tiktok" ? `/images/media/tiktok/${item.videoId}.jpg` : `https://i.ytimg.com/vi/${item.videoId}/oardefault.jpg`;
 const platformName = (item: HomeShort) => item.platform === "tiktok" ? "TikTok" : "YouTube";
 
+/**
+ * One short. The /shorts grid: the card button plays (cover and title); the creator line under it is its own link to the fan page. The home rail keeps its compact caption.
+ * The caption is an outside original: the screen shows it in the chosen language with a 번역 mark, or the original with a 원문 mark; the stored caption is never changed.
+ */
+function ShortCard({ item, locale, grid, onOpen, onUncovered }: { item: HomeShort; locale: AppLocale; grid: boolean; onOpen: () => void; onUncovered: (id: string) => void }) {
+  const caption = useExternalCaption(item.title, locale);
+  const name = creatorName(item.creator.slug, locale, item.creator.name);
+  const mark = caption.mark ? <OriginalMark kind={caption.mark} locale={locale} className={styles.originalMark} /> : null;
+  const title = (className: string) => <span ref={caption.observeElement} className={className} translate="no" data-user-content="" lang={caption.translated ? locale : undefined} {...originalContentProps(caption.value, locale)}>{caption.value}</span>;
+  const cover = <span className={`${styles.cover} ${mediaFillClass}`}><MediaThumbnail image={item.thumbnail ?? shortCover(item)} href={item.href} kind="videos" locale={locale} backdrop preferHighResolution={!grid && Boolean(item.thumbnail)} onMissing={() => onUncovered(item.id)} /><span className={styles.play} aria-hidden="true"><FanIcon icon={Play} filled /></span></span>;
+  const body = grid ? <>{title(`${styles.title} ${styles.gridTitle}`)}{mark}</> : <span className={styles.caption}>
+    <CreatorAvatar slug={item.creator.slug} src={item.creator.avatar?.src ?? null} photos={item.creator.avatar?.photos} size={32} />
+    <span className={styles.details}>{title(styles.title!)}<span className={styles.metaLine}><FanText role="meta" className={styles.meta}><span translate="no" data-user-content="">{name}</span> · {platformName(item)}</FanText>{mark}</span></span>
+  </span>;
+  return <li className={styles.item} data-row="short" data-original-scope="">
+    {!grid ? <FanDocumentLink href={`/shorts?locale=${locale}&video=${encodeURIComponent(item.videoId)}`} className={styles.card} ariaLabel={caption.value}>{cover}{body}</FanDocumentLink>
+      : <FanAction variant="text" type="button" className={styles.card} ariaLabel={caption.value} onClick={onOpen}>{cover}{body}</FanAction>}
+    {grid && <CreatorGroupLink item={item} locale={locale} className={styles.creatorLink} source />}
+  </li>;
+}
+
 const PAGE_SIZE = 12;
 
 /** The creator's fan page from a short (PM 11/13): picture, name and `모임 ›` as one link, apart from the play button. Every short comes from a registered creator, so the page exists. */
 export function CreatorGroupLink({ item, locale, className, source = false }: { item: HomeShort; locale: AppLocale; className: string; source?: boolean }) {
   const group = fanUiText(locale, "kindGroup");
-  return <FanAction variant="text" className={className} href={creatorHomeHref(item.creator.slug, locale)} ariaLabel={`${item.creator.name} ${group}`}>
+  const name = creatorName(item.creator.slug, locale, item.creator.name);
+  return <FanAction variant="text" className={className} href={creatorHomeHref(item.creator.slug, locale)} ariaLabel={`${name} ${group}`}>
     <CreatorAvatar slug={item.creator.slug} src={item.creator.avatar?.src ?? null} photos={item.creator.avatar?.photos} size={24} />
-    <FanText role="meta" className={styles.creatorName}>{source ? `${item.creator.name} · ${platformName(item)}` : item.creator.name}</FanText>
+    <FanText role="meta" className={styles.creatorName}>{source ? `${name} · ${platformName(item)}` : name}</FanText>
     <FanText role="label" className={styles.creatorGo}>{group}<span aria-hidden="true">›</span></FanText>
   </FanAction>;
 }
@@ -92,27 +116,14 @@ export function HomeShorts({ items: firstItems, locale, layout = "rail", initial
     onTouchStart: (e: React.TouchEvent) => { startY.current = e.touches[0]?.clientY ?? null; },
     onTouchEnd: (e: React.TouchEvent) => { if (startY.current !== null) { const difference = startY.current - (e.changedTouches[0]?.clientY ?? startY.current); if (Math.abs(difference) >= 45) move(difference > 0 ? 1 : -1); } startY.current = null; },
   };
-  // The /shorts grid: the card button plays (cover and title); the creator line under it is its own link to the fan page. The home rail keeps its compact caption.
   const grid = layout === "grid";
-  const cards = items.map(item => {
-    const cover = <span className={`${styles.cover} ${mediaFillClass}`}><MediaThumbnail image={item.thumbnail ?? shortCover(item)} href={item.href} kind="videos" locale={locale} backdrop preferHighResolution={!grid && Boolean(item.thumbnail)} onMissing={() => hideUncovered(item.id)} /><span className={styles.play} aria-hidden="true"><FanIcon icon={Play} filled /></span></span>;
-    const caption = grid ? <span className={`${styles.title} ${styles.gridTitle}`} translate="no" data-user-content="">{item.title}</span> : <span className={styles.caption}>
-      <CreatorAvatar slug={item.creator.slug} src={item.creator.avatar?.src ?? null} photos={item.creator.avatar?.photos} size={32} />
-      <span className={styles.details}><span className={styles.title} translate="no" data-user-content="">{item.title}</span><FanText role="meta" className={styles.meta}><span translate="no" data-user-content="">{item.creator.name}</span> · {platformName(item)}</FanText></span>
-    </span>;
-    const openCard = () => onSelectVideo ? onSelectVideo(item.videoId) : setIndex(items.findIndex(video => video.id === item.id));
-    return <li key={item.id} className={styles.item} data-row="short">
-        {!grid ? <FanDocumentLink href={`/shorts?locale=${locale}&video=${encodeURIComponent(item.videoId)}`} className={styles.card} ariaLabel={item.title}>{cover}{caption}</FanDocumentLink>
-          : <FanAction variant="text" type="button" className={styles.card} ariaLabel={item.title} onClick={openCard}>{cover}{caption}</FanAction>}
-        {grid && <CreatorGroupLink item={item} locale={locale} className={styles.creatorLink} source />}
-      </li>;
-  });
+  const cards = items.map(item => <ShortCard key={item.id} item={item} locale={locale} grid={grid} onOpen={() => onSelectVideo ? onSelectVideo(item.videoId) : setIndex(items.findIndex(video => video.id === item.id))} onUncovered={hideUncovered} />);
   const nearEnd = useCallback(() => { if (hasMore && !failed) void loadMore(); }, [hasMore, failed, loadMore]);
   return <>
     {layout === "rail" ? <FanScrollRow className={styles.rail} locale={locale} onNearEnd={nearEnd}>{cards}</FanScrollRow> : <ul className={styles.grid}>{cards}</ul>}
     {layout === "rail" && hasMore && failed ? <FanAction variant="text" type="button" className={styles.retry} onClick={() => void loadMore()}>{participationCopy(locale).retry}</FanAction> : null}
     {layout === "grid" && hasMore && (failed ? <FanAction variant="text" type="button" className={styles.retry} onClick={() => void loadMore()}>{participationCopy(locale).retry}</FanAction> : <div ref={tail} className={styles.tail} aria-hidden="true" />)}
-    <FanDialog className={styles.viewer} open={!!selected} onOpenChange={open => { if (!open) { setIndex(null); setMore(false); } }} title={selected?.title ?? ""} closeLabel={fanUiText(locale, "close")}>
+    <FanDialog className={styles.viewer} open={!!selected} onOpenChange={open => { if (!open) { setIndex(null); setMore(false); } }} title={selected ? <OriginalAwareText key={selected.videoId} text={selected.title} locale={locale} className={styles.originalMark} /> : ""} closeLabel={fanUiText(locale, "close")}>
       {selected && <div className={styles.player} data-outbound-placement="shorts-player" onWheel={e => { if (Math.abs(e.deltaY) > 20 && Date.now() - wheelAt.current > 600) { wheelAt.current = Date.now(); move(e.deltaY > 0 ? 1 : -1); } }}>
         <div className={styles.stage}>
           <div className={styles.swipeZone} {...swipe} aria-hidden="true" />

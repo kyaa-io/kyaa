@@ -200,7 +200,9 @@
     "release-notes/2026-11-29-chemi-type-tablet-stack.json",
     "release-notes/2026-11-30-chemi-star-first-render.json",
     "release-notes/2026-11-30-chemi-mbti-chart.json",
-    "release-notes/2026-11-29-chemi-result-loop.json"
+    "release-notes/2026-11-29-chemi-result-loop.json",
+    "release-notes/2026-11-29-original-text-marks.json",
+    "release-notes/2026-11-30-creator-names-by-language.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
