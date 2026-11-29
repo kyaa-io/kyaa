@@ -19,6 +19,9 @@
 .body blockquote { padding-left:20px; border-left:3px solid var(--color-muted); color:var(--color-ink); }
 .body a { color:var(--color-accent-ink); text-decoration-thickness:1px; text-underline-offset:3px; }
 .body img, .video { display:block; width:100%; height:auto; margin:32px 0; border-radius:16px; }
+/* 대표 11/29 195338: 세로 영상은 글과 같은 왼쪽 시작선. 비율 그대로 열 폭과 화면 높이 70% 안이라 칸 안에 빈 옆면이 남지 않는다.
+   R2: 세로 사진(높이가 폭의 1.25배 이상, `data-shape="portrait"`)도 같은 규칙이다. 높이가 폭의 3배 이상인 긴 안내 그림(`tall`)은 글자가 작아지지 않게 열 폭 그대로 둔다. */
+.body .video, .body img[data-shape="portrait"] { width:auto; max-width:100%; max-height:70vh; }
 .recent { min-width:0; align-self:start; padding-top:var(--space-4); border-top:1px solid var(--color-line); }
 .recent h2 { margin:0 0 12px; font-size:18px; letter-spacing:-.025em; }
 .recent a { display:grid; min-height:56px; align-content:center; gap:4px; border-top:1px solid var(--color-line-subtle); color:var(--color-ink); text-decoration:none; }
@@ -52,6 +55,6 @@
 
 .youtube { width:100%; aspect-ratio:16/9; border:0; }
 @media (min-width:48rem) {
-  .video { max-width:420px; }
+  .body .video, .body img[data-shape="portrait"] { max-width:420px; }
 }
 .body:has(> .video, > .youtube) { --notice-body-size:var(--fan-body-size); --notice-body-leading:var(--fan-body-leading); }

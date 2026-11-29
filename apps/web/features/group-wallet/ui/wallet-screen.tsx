@@ -89,12 +89,12 @@ export function WalletHistoryPanel({locale,localRows,preview,className}:{locale:
   return <li key={entry.id} className={mileage ? styles.mileageHistoryRow : undefined}>
     <img src={isTicketAsset(entry.asset) ? REWARD_ICON_SRC.ticket : POINT_COIN_SRC} alt="" width={20} height={20} />
     <span>{reason && <span className={styles.historyReason}>{reason}</span>}</span>
-    <strong data-tone={entry.amount > 0 ? "earn" : "spend"} aria-label={showMileage ? formatMileage(entry.amount, locale, "exceptZero") : undefined}>
+    <strong data-tone={entry.amount > 0 ? "earn" : "spend"} aria-label={entry.asset === "fan_point" ? formatMileage(entry.amount, locale, "exceptZero") : undefined}>
       {showMileage ? <>
         {entry.amount.toLocaleString(locale, { signDisplay: "exceptZero", useGrouping: "always" })}
         <img src={POINT_COIN_SRC} alt="" width={16} height={16} />
       </> : entry.asset === "fan_point"
-        ? formatMileage(entry.amount, locale, "exceptZero")
+        ? entry.amount.toLocaleString(locale, { signDisplay: "exceptZero", useGrouping: "always" })
         : `${entry.amount > 0 ? "+" : "-"}${Math.abs(entry.amount).toLocaleString(locale)} ${isTicketAsset(entry.asset) ? (Math.abs(entry.amount) === 1 ? ticketSingular[locale] ?? c.tickets : c.tickets) : ""}`}
     </strong>
   </li>;

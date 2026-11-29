@@ -23,6 +23,7 @@ import { ContentActions } from "@/features/content-safety/ui/content-actions";
 import { DukjilProvider, useDukjil } from "@/features/dukjil/ui/dukjil-provider";
 import { EarnBadge, POINT_COIN_SRC } from "@/features/dukjil/ui/earn-badge";
 import { SNS_POST_PROOF, SUBMITTABLE_PROOF_TYPES, type MyProofItem, type ProofBoardItem, type ProofSummary, type ProofType } from "@/features/passport/domain/proof-types";
+import { formatMileage } from "@/i18n/format-mileage";
 import type { AppLocale } from "@/i18n/locales";
 import { listMyProofs, listProofBoard, readProofSummary, ProofRequestError } from "./proof-api";
 import { proofsText, type ProofsCopyKey } from "./proofs-copy";
@@ -53,7 +54,7 @@ export function ProofReward({ locale, slug, points, summary }: { locale: AppLoca
       {typeof points === "number" ? (
         <span className={styles.rewardAmount}>
           <img src={POINT_COIN_SRC} width={40} height={40} alt="" />
-          <FanNumber value={points} unit="P" locale={locale} size="xl" signDisplay="always" className={styles.rewardNumber} />
+          <FanNumber value={points} spokenUnit={formatMileage(points, locale, "auto", "unit")} locale={locale} size="xl" signDisplay="always" className={styles.rewardNumber} />
         </span>
       ) : null}
       {shown.length ? (

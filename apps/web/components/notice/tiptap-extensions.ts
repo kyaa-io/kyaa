@@ -15,7 +15,7 @@ const inlineMedia = Node.create({
     const media = noticeMedia(node.attrs.src);
     if (!media) return ["span", {}];
     if (media.kind === "youtube") return ["iframe", { src: media.src, title: "YouTube", allowfullscreen: "true", style: "width:100%;aspect-ratio:16/9;border:0" }];
-    return ["video", { src: media.src, poster: noticePoster(node.attrs.poster), controls: true, muted: true, playsinline: true, preload: "metadata", style: "display:block;max-width:100%;max-height:70vh;margin:auto" }];
+    return ["video", { src: media.src, poster: noticePoster(node.attrs.poster), controls: true, muted: true, playsinline: true, preload: "metadata", style: "display:block;max-width:100%;max-height:70vh;margin:0" }];
   },
 });
 
