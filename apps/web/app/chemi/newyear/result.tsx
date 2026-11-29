@@ -51,14 +51,13 @@ export function NewYearResult({ summary, catalog, locale }: { summary: NewYearSu
     [text.tableRelation, summary.dayRelations.map(kind => terms ? terms.relation(kind) : kind).join(" · ")],
     [copy.houses, `${month(1)} ${house(summary.houses[0]!)} → ${jupiterMoves} ${house(summary.houses[1]!)}`],
   ].filter(([, value]) => value);
-  const highest = fields.reduce((top, field) => summary.fields[field] > summary.fields[top] ? field : top);
 
   return <article className={styles.result} data-newyear-result="" data-chemi-hide-dm="">
     <div className={styles.main}>
       <header className={styles.head}>
         <FanText as="p" role="meta">{copy.title}</FanText>
         <div className={styles.score}>
-          <FanNumber size="xl" locale={locale} value={summary.score} />
+          <FanNumber size="lg" locale={locale} value={summary.score} />
           <FanText role="item">{grade}</FanText>
         </div>
         <FanHeading as="h1">{keyword}</FanHeading>
@@ -104,7 +103,7 @@ export function NewYearResult({ summary, catalog, locale }: { summary: NewYearSu
           {fields.map(field => <li data-row="" key={field}>
             <FanText role="label">{text[field === "rest" ? "health" : field]}</FanText>
             <FanNumber locale={locale} value={summary.fields[field]} />
-            <span className={styles.bar} data-top={field === highest || undefined} aria-hidden="true">
+            <span className={styles.bar} aria-hidden="true">
               <i style={{ width: `${summary.fields[field]}%` }} />
             </span>
           </li>)}

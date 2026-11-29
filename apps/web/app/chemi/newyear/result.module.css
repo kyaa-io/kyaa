@@ -104,9 +104,6 @@
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--color-ink) 70%, transparent);
 }
-.bar[data-top] i {
-  background: var(--color-accent);
-}
 .basis {
   order: 5;
 }
