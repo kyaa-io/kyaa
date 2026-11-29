@@ -23,7 +23,8 @@ async function handle(request: Request) {
     }
     const { data, error } = await db.rpc("admin_home_media_candidates", { p_kind: kind.parse(new URL(request.url).searchParams.get("kind")), p_groups: process.env.KYAA_GROUPS_ENABLED === "true" });
     if (error) throw error;
-    const items = (data ?? []).map((item: { creator?: { slug: string } }) => ({ ...item, consent: consent[item.creator?.slug as keyof typeof consent] ?? null }));
+    // Instagram videos never show in Shorts, so the curator is not offered them.
+    const items = (data ?? []).filter((item: { platform?: string }) => item.platform !== "instagram").map((item: { creator?: { slug: string } }) => ({ ...item, consent: consent[item.creator?.slug as keyof typeof consent] ?? null }));
     return Response.json(items, { headers: { "cache-control": "private, no-store" } });
   } catch (error) {
     return new Response(null, { status: error instanceof AuthError ? error.status : error instanceof z.ZodError || error instanceof SyntaxError ? 400 : 503 });

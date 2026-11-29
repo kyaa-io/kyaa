@@ -5,7 +5,7 @@ import { createClient } from "@/server/data/client";
 import { createCreatorAvatarReader, type CreatorAvatarReader } from "./creator-avatars";
 import { snsIngestSlug } from "@/server/sns-ingest/source-url";
 import { readUnverifiedCreators } from "@/server/rankings/unlisted-creators";
-import { homeGalleryPageSchema, homeShortsPageSchema, homeShortsSchema, type HomeGalleryPage, type HomeShort } from "@/features/home/domain/home-gallery";
+import { homeGalleryPageSchema, homeShortRowsPageSchema, type HomeGalleryPage, type HomeShort } from "@/features/home/domain/home-gallery";
 
 type Db = Pick<SupabaseClient, "rpc">;
 const SHORTS_READ = 12;
@@ -89,9 +89,9 @@ export class HomeGalleryRepository {
     return items.map(item => covers[item.href] ? { ...item, thumbnail: covers[item.href] } : item);
   }
 
-  /** An Instagram reel is shown only with the cover the site stored for it; one without a cover is left out here so paging counts only what can be drawn. */
-  private async withCoverRule(items: HomeShort[]): Promise<HomeShort[]> {
-    return (await this.withThumbnails(items)).filter(item => item.platform !== "instagram" || item.thumbnail);
+  /** Shorts holds only sources that play inside kyaa. Instagram rows are left out here so paging counts only what is shown. */
+  private playableShorts(rows: z.infer<typeof homeShortRowsPageSchema>["items"]): Promise<HomeShort[]> {
+    return this.withThumbnails(rows.filter(row => row.platform !== "instagram"));
   }
 
   /** The home rail uses curator order. The catalog reads all public videos by publication date. */
@@ -99,11 +99,11 @@ export class HomeGalleryRepository {
     const pages = await Promise.all(Array.from({ length: SHORTS_POOL / SHORTS_READ }, async (_, index) => {
       const { data, error } = await this.db.rpc(curated ? "read_curated_home_shortform_page" : "read_public_home_shortform_page", { p_locale: locale, p_offset: index * SHORTS_READ, p_limit: SHORTS_READ });
       if (error) throw new HomeGalleryRepositoryError(error.message);
-      return homeShortsPageSchema.parse(data);
+      return homeShortRowsPageSchema.parse(data);
     }));
     const seen = new Set<string>();
     const items = pages.flatMap(page => page.items).filter(item => !seen.has(item.id) && seen.add(item.id));
-    const shown = await this.withCoverRule(items);
+    const shown = await this.playableShorts(items);
     return this.withoutUnverified(shown);
   }
 
@@ -131,8 +131,8 @@ export class HomeGalleryRepository {
     for (let offset = SHORTS_POOL; offset < 10000; offset += SHORTS_READ) {
       const { data, error } = await this.db.rpc("read_public_home_shortform_page", { p_locale: locale, p_offset: offset, p_limit: SHORTS_READ });
       if (error) throw new HomeGalleryRepositoryError(error.message);
-      const page = homeShortsPageSchema.parse(data);
-      items.push(...await this.withoutUnverified(await this.withCoverRule(page.items)));
+      const page = homeShortRowsPageSchema.parse(data);
+      items.push(...await this.withoutUnverified(await this.playableShorts(page.items)));
       if (!page.hasMore) break;
     }
     const likes = await this.readLikeCounts(items.map(item => item.videoId));
