@@ -25,6 +25,7 @@ import { RaffleResultEntry } from './result-entry';
 import { RaffleNextSteps, type RaffleNextStep } from './next-steps';
 import { InAppBrowserArt } from '@/components/in-app-browser-art';
 import { raffleNextStepsText } from '@/i18n/catalogs/raffle-next-steps';
+import { withCarriedTouch } from '@/features/analytics/client/carry-touch';
 import { signupRaffleResultSchema } from '@/server/signup-event/result';
 import styles from './raffle.module.css';
 
@@ -343,7 +344,7 @@ function RaffleInAppGuide() {
   }, []);
   if (!r.ready || r.signedIn || r.entered) return null;
   if (!inApp) return <FanDisplay role="caption" as="p" className={styles.signInHint}>{growthSignupCopy[r.locale].hint}</FanDisplay>;
-  const href = () => raffleEnterHref(window.location.href);
+  const href = () => withCarriedTouch(raffleEnterHref(window.location.href));
   // 그림(··· → 브라우저) + 한 줄 + 링크 복사. 글은 13개 언어 모두 직접 쓴 표를 쓴다(래플 긴 문구 표는 ko·en만 있다)
   return <div className={styles.inApp} data-raffle-inapp>
     <InAppBrowserArt />

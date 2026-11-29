@@ -74,8 +74,21 @@ describe("AcquisitionSessionTracker", () => {
     });
   });
 
+  // The address another app's browser hands over is /login; it used to be dropped, so those members had no record.
+  it.each(["/login", "/chemi/tarot", "/s/x", "/groups/sample/posts"])("records %s as a way in, once", async (path) => {
+    mocks.pathname = path;
+    const view = render(<AcquisitionSessionTracker />);
+    await waitFor(() => expect(mocks.record).toHaveBeenCalledTimes(1));
+    expect(mocks.record.mock.calls[0]?.[0].properties).toMatchObject({ landing: "other" });
+
+    mocks.pathname = "/c/elina";
+    view.rerender(<AcquisitionSessionTracker />);
+    await Promise.resolve();
+    expect(mocks.record).toHaveBeenCalledTimes(1);
+  });
+
   it("does not turn a later internal navigation into a session landing", async () => {
-    mocks.pathname = "/login";
+    mocks.pathname = "/admin";
     const view = render(<AcquisitionSessionTracker />);
     expect(mocks.record).not.toHaveBeenCalled();
 

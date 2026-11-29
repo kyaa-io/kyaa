@@ -6,7 +6,7 @@
 export type ShareSurface =
   | "raffle" | "passport" | "passport_x" | "jjinfan" | "share_proof" | "notice" | "post" | "group_invite" | "shorts";
 
-const ARRIVAL_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "twclid", "fbclid", "ttclid", "msclkid", "kyaa_browser"];
+const ARRIVAL_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "twclid", "fbclid", "ttclid", "msclkid", "kyaa_browser", "kyaa_t"];
 
 export function shareTagged(href: string, surface: ShareSurface, options: { campaign?: string; ref?: string } = {}): string {
   const url = new URL(href);

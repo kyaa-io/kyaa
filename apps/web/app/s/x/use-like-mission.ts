@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { useByUsAuth } from '@/features/auth/client/cognito-auth';
 import { reactionResultSchema } from '@/features/reaction/domain/reaction';
 import { externalBrowserUrl } from '@/components/login-browser-policy';
+import { withCarriedTouch } from '@/features/analytics/client/carry-touch';
 import { fanLoginHref } from '@/components/login-href';
 import { notifyFanActivityUpdated } from '@/components/fan-ui/fan-activity-updates';
 import { recordClientProductEvent, pageViewIdempotencyKey } from '@/features/analytics/client/product-event-client';
@@ -79,7 +80,7 @@ export function useLikeMission({ locale, auth, slug, path, attributionKey, scrol
   setBrowserNotice(true);
   // iOS X has no reliable universal external-browser handoff; keep the app-menu instruction visible.
   if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
-  const target = externalBrowserUrl(navigator.userAgent, window.location.href);
+  const target = externalBrowserUrl(navigator.userAgent, withCarriedTouch(window.location.href));
   if (target) window.location.assign(target);
  }
  const loginHref = fanLoginHref(locale, returnTo);
