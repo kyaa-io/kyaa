@@ -3,7 +3,7 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { HomeBanner } from "@/features/home/domain/home-banner";
 
-const state = vi.hoisted(() => ({ authenticated: false, joined: [] as unknown[], joinedFails: false, joinedLoading: false, posts: [] as unknown[], weekPosts: null as unknown[] | null, postsFail: false, postsLoading: false, urls: [] as string[] }));
+const state = vi.hoisted(() => ({ authenticated: false, joined: [] as unknown[], joinedFails: false, joinedLoading: false, posts: [] as unknown[], weekPosts: null as unknown[] | null, monthPosts: null as unknown[] | null, postsFail: false, postsLoading: false, urls: [] as string[] }));
 vi.mock("@/features/auth/client/cognito-auth", () => ({ useByUsAuth: () => ({ ready: true, authenticated: state.authenticated, user: null, getAccessToken: async () => "t" }) }));
 vi.mock("./use-group-resource", () => ({
   useGroupRequest: () => ({ ready: true, authenticated: state.authenticated, ownerKey: "o", request: vi.fn() }),
@@ -14,7 +14,7 @@ vi.mock("@/features/fanpage/ui/use-community-resource", () => ({
   useCommunityResource: (url: string | null) => { if (url) state.urls.push(url); return url === null ? { state: { status: "loading" }, retry: vi.fn() }
     : state.postsFail ? { state: { status: "error" }, retry: vi.fn() }
     : state.postsLoading ? { state: { status: "loading" }, retry: vi.fn() }
-    : { state: { status: "ready", data: { hasMore: false, items: url.includes("period=week") && state.weekPosts ? state.weekPosts : state.posts } }, retry: vi.fn() }; },
+    : { state: { status: "ready", data: { hasMore: false, items: url.includes("period=week") && state.weekPosts ? state.weekPosts : url.includes("period=month") && state.monthPosts ? state.monthPosts : state.posts } }, retry: vi.fn() }; },
 }));
 import { HotPosts, MyArtists, ThinCarousel } from "./directory-top";
 
@@ -24,7 +24,7 @@ const asset = (w: number, h: number) => ({ id: "22222222-2222-4222-8222-22222222
 const banner = (strip: boolean, id = "11111111-1111-4111-8111-111111111111"): HomeBanner => ({ id, kind: "announcement", celebrityId: null, title: "배너 제목", description: "", ctaLabel: "보기", href: "/events", alt: "배너",
   desktopImage: strip ? asset(2720, 240) : asset(1200, 600), mobileImage: strip ? asset(716, 180) : asset(600, 500) });
 
-beforeEach(() => { state.authenticated = false; state.joined = []; state.joinedFails = false; state.joinedLoading = false; state.posts = []; state.weekPosts = null; state.postsFail = false; state.postsLoading = false; });
+beforeEach(() => { state.authenticated = false; state.joined = []; state.joinedFails = false; state.joinedLoading = false; state.posts = []; state.weekPosts = null; state.monthPosts = null; state.postsFail = false; state.postsLoading = false; });
 afterEach(cleanup);
 
 it("my artists: a titled card with one row holding the add circle and no other labels; a guest gets the sign-in button on the same row", () => {
@@ -158,6 +158,24 @@ it("hot posts: with no post today the section shows the seven-day list and says 
   expect(view.container.querySelectorAll("[data-row=hot-post]")).toHaveLength(2);
   expect(screen.getByRole("button", { name: /기간: 7일/ })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /기간: 오늘/ })).toBeNull();
+});
+
+it("hot posts: with nothing today or this week the section widens to 30 days and the chip says 한 달", () => {
+  state.posts = []; state.weekPosts = []; state.monthPosts = [post(1)]; state.urls = [];
+  const view = render(<HotPosts locale="ko" />);
+  expect(state.urls.filter((url) => url.includes("period="))).toEqual(expect.arrayContaining([expect.stringContaining("period=today"), expect.stringContaining("period=week"), expect.stringContaining("period=month")]));
+  expect(view.container.querySelectorAll("[data-row=hot-post]")).toHaveLength(1);
+  expect(screen.getByRole("button", { name: /기간: 한 달/ })).toBeInTheDocument();
+});
+
+it("hot posts: a period the reader picked is never widened, even when it is empty", async () => {
+  state.posts = []; state.weekPosts = []; state.monthPosts = [post(1)]; state.urls = [];
+  render(<HotPosts locale="ko" />);
+  fireEvent.click(screen.getByRole("button", { name: /기간: 한 달/ }));
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "오늘" }));
+  expect(screen.getByRole("button", { name: /기간: 오늘/ })).toBeInTheDocument();
+  expect(document.querySelector("[data-row=hot-empty]")).not.toBeNull();
+  expect(document.querySelector("[data-row=hot-post]")).toBeNull();
 });
 
 it("hot posts: with posts today the seven-day list is not requested and the chip says 오늘", () => {
