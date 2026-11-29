@@ -1,7 +1,7 @@
 "use client";
 
 import { SpentPoints } from "@/features/chemi/games/spent-points";
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
@@ -12,16 +12,27 @@ import { FanPixelText, fanPixelTextClassName } from "@/components/fan-ui/fan-pix
 import { FanText } from "@/components/fan-ui/fan-text";
 import { FPS } from "@/features/chemi/games/engine";
 import { BOOST_TICKS, FEVER_NOTES, FEVER_TICKS, RUN_INPUT, RUN_TITLES, runRound, type RunInput } from "@/features/chemi/games/run";
+import { ANDONG_COURSE, sectionAt } from "@/features/chemi/games/content-course";
 import { fill, type RunCopy } from "./copy";
 import { readRunKey, RUN_KEYCAPS, RUN_PAUSE_SHORTCUT, runKeyAction } from "./keys";
-import { drawField, pixelScale, loadArt, originOf, PROPS, SHIELD_FX_TICKS, type Art, type PropName } from "./render";
+import { drawField, pixelScale, loadArt, originOf, PROPS, SHIELD_FX_TICKS, type Art, type FieldTint, type PropName } from "./render";
 import type { RunSound } from "./sound";
 import styles from "./run.module.css";
 
 export type Ticket = { playId: string; seed: number; spentPoints?: number; trial?: boolean };
 export type Submission = { playId: string; ticks: number; inputs: RunInput[]; score: number };
-export type RunStats = { score: number; meters: number; notes: number; bestCombo: number; fevers: number; left: boolean };
-type Stage = "ready" | "play" | "paused" | "over";
+export type RunStats = { score: number; meters: number; notes: number; bestCombo: number; fevers: number; left: boolean; cleared?: boolean; cards?: number; hearts?: number; section?: number };
+type Stage = "ready" | "play" | "paused" | "over" | "stopped";
+export type CourseCheckpoint = { inputs: RunInput[]; ticks: number; score: number; elapsed: number };
+/** A content course (안동 편) run: what differs from the endless run is passed in, the rest is the same Track. */
+export type CourseView = {
+  title: string; places: readonly string[]; tints: readonly FieldTint[];
+  prefix?: { inputs: RunInput[]; ticks: number };
+  /** A guest run halts here and hands its presses to onCheckpoint. */
+  stopAt?: number; onCheckpoint?: (recording: CourseCheckpoint) => void;
+  onSection?: (index: number) => void; onCards?: (mask: number) => void;
+  progress: string; readyTitle?: string; goLabel?: string; panel?: ReactNode; stopSlot?: ReactNode;
+};
 /** How long the key strip stays on the field after the first start. */
 const HINT_MS = 4000;
 
@@ -65,8 +76,8 @@ export function Legend({ copy, layout }: { copy: RunCopy; layout: "veil" | "list
   </dl>;
 }
 
-export function Track({ character, ticket, copy, locale, name, sound, soundOn, soundBlocked = false, onToggleSound, pauseRequest, onFinish, rerun = false }: {
-  character: import("./shared").Character; ticket: Ticket; rerun?: boolean; copy: RunCopy; locale: string; name: string; sound: RunSound; soundOn: boolean; soundBlocked?: boolean;
+export function Track({ character, ticket, copy, locale, name, sound, soundOn, soundBlocked = false, onToggleSound, pauseRequest, onFinish, rerun = false, course }: {
+  character: import("./shared").Character; ticket: Ticket; rerun?: boolean; course?: CourseView; copy: RunCopy; locale: string; name: string; sound: RunSound; soundOn: boolean; soundBlocked?: boolean;
   onToggleSound: () => void; pauseRequest: number; onFinish: (body: Submission, stats: RunStats) => void;
 }) {
   // "Run again" from the result goes straight to running; the ready veil is for the first run of a visit.
@@ -92,6 +103,8 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
   const finishNow = useRef<(left: boolean) => void>(() => {});
   const controls = useRef({ start() {}, resume() {} });
   const finishRef = useRef(onFinish);
+  const courseRef = useRef(course);
+  courseRef.current = course;
   const copyRef = useRef(copy);
   finishRef.current = onFinish;
   copyRef.current = copy;
@@ -119,8 +132,23 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
   }, [stage]);
 
   useEffect(() => {
-    const sim = runRound(ticket.seed);
+    const courseDef = courseRef.current ? ANDONG_COURSE : undefined;
+    const sim = runRound(ticket.seed, courseDef);
     const inputs: RunInput[] = [];
+    const prefix = courseRef.current?.prefix;
+    if (prefix) {
+      // Signed in after the guest stop: replay the stored presses so the run resumes at the same spot.
+      let next = 0;
+      while (sim.state.tick < prefix.ticks) {
+        const mask = prefix.inputs[next]?.[0] === sim.state.tick + 1 ? prefix.inputs[next++][1] : 0;
+        sim.step(mask);
+      }
+    }
+    const stopAt = prefix ? undefined : courseRef.current?.stopAt;
+    let activeMs = 0;
+    let section = sectionAt(sim.state.tick);
+    let cards = sim.state.cards;
+    if (courseDef) { setHud((now) => ({ ...now, score: sim.state.score, hearts: sim.state.hearts })); courseRef.current?.onSection?.(section); courseRef.current?.onCards?.(cards); }
     const node = canvas.current!;
     const box = field.current!;
     const context = node.getContext("2d")!;
@@ -168,8 +196,8 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
       if (finished || sim.state.tick < 1) return;
       finished = true;
       go("over");
-      const { score, meters, notes, bestCombo, fevers, tick } = sim.state;
-      finishRef.current({ playId: ticket.playId, ticks: tick, inputs, score }, { score, meters, notes, bestCombo, fevers, left });
+      const { score, meters, notes, bestCombo, fevers, tick, cleared, hearts } = sim.state;
+      finishRef.current({ playId: ticket.playId, ticks: tick, inputs, score }, { score, meters, notes, bestCombo, fevers, left, cleared, cards: sim.state.cards, hearts, section: sectionAt(tick) + 1 });
     }
     finishNow.current = finish;
     // Development builds let the capture script read the round and press for it.
@@ -181,8 +209,9 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
       last = now;
       if (stageRef.current === "play" && !sim.state.done) {
         fraction += elapsed * FPS / 1000;
+        activeMs += elapsed;
         let steps = 0;
-        while (fraction >= 1 && !sim.state.done && steps++ < 6) {
+        while (fraction >= 1 && !sim.state.done && steps++ < 6 && !(stopAt && sim.state.tick >= stopAt)) {
           fraction--;
           const mask = pending.current;
           pending.current = 0;
@@ -198,6 +227,7 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
             else if (event.type === "combo") announce(fill(text.combo, { n: event.count }));
             else if (event.type === "fever") announce(`${text.fever}!`);
             else if (event.type === "boost") announce(text.boost);
+            else if (event.type === "card") { /* the strip under the field shows the card; the sound is enough here */ }
             else if (event.type === "shield") shieldFx.gained = SHIELD_FX_TICKS;
             else if (event.type === "block") { announce(text.shield); shieldFx.broke = SHIELD_FX_TICKS; }
             else if (event.type === "hit" || event.type === "fall") {
@@ -212,6 +242,15 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
         }
         if (fraction > 6) fraction = 0;
         const s = sim.state;
+        if (courseDef) {
+          const now = sectionAt(s.tick);
+          if (now !== section) { section = now; courseRef.current?.onSection?.(now); announce(courseRef.current?.places[now] ?? ""); }
+          if (s.cards !== cards) { cards = s.cards; courseRef.current?.onCards?.(cards); }
+          if (stopAt && s.tick >= stopAt && !s.done) {
+            go("stopped");
+            courseRef.current?.onCheckpoint?.({ inputs: [...inputs], ticks: s.tick, score: s.score, elapsed: Math.round(activeMs) });
+          }
+        }
         const key = `${s.score}|${s.meters}|${s.hearts}|${s.notes}|${s.feverNotes}|${Math.ceil(s.fever / 6)}|${s.shield}|${Math.ceil(s.boost / 6)}`;
         if (key !== shown) {
           shown = key;
@@ -222,7 +261,7 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
           later(() => finish(false), motion.matches ? 0 : 500);
         }
       }
-      if (art) drawField(context, art, node, sim, hitFor, motion.matches, shieldFx);
+      if (art) drawField(context, art, node, sim, hitFor, motion.matches, shieldFx, courseRef.current?.tints[sectionAt(sim.state.tick)]);
     }
     function key(event: KeyboardEvent) {
       const action = runKeyAction(readRunKey(event), stageRef.current);
@@ -302,7 +341,7 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
   return <section className={styles.play} data-fever={feverOn} data-stage={stage}>
     <header className={styles.playTop}>
       <FanIconButton aria-label={copy.pause} aria-keyshortcuts={RUN_PAUSE_SHORTCUT} disabled={stage !== "play"} onClick={() => go("paused")}><FanIcon icon={Pause} /></FanIconButton>
-      <FanText role="label">{name} · {copy.map}</FanText>
+      <FanText role="label">{course ? `${course.title} · ${course.progress}` : `${name} · ${copy.map}`}</FanText>
       <ChemiSoundButton locale={locale} label={copy.sound} enabled={soundOn} blocked={soundBlocked} onToggle={onToggleSound} onRetry={sound.unlock} />
     </header>
     <div className={styles.hud}>
@@ -323,12 +362,13 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
         <span className={styles.bar}><i style={{ "--fill": feverOn ? hud.fever / FEVER_TICKS : hud.feverNotes / FEVER_NOTES } as CSSProperties} /></span>
       </div>
     </div>
-    <div className={styles.goal}>
+    {!course && <div className={styles.goal}>
       <FanText role="meta">{copy.nextTitle} <b>{fill(copy.points, { n: number.format(nextTitle ?? RUN_TITLES[2]) })}</b></FanText>
       <span className={styles.goalTrack}><i style={{ "--fill": goal } as CSSProperties} /></span>
-    </div>
+    </div>}
     <div className={styles.field} ref={field} data-art={artReady}>
-      <canvas ref={canvas} role="img" aria-label={`${name} · ${copy.map}`} />
+      <canvas ref={canvas} role="img" aria-label={course ? `${name} · ${course.title}` : `${name} · ${copy.map}`} />
+      {stage === "stopped" && <span className={styles.stopMark} aria-hidden="true"><FanIcon icon={Pause} size={24} /></span>}
       <div className={styles.effects} ref={effects} aria-hidden="true" />
       {/* 부스트는 남은 초가 줄어드는 막대, 보호막은 한 번 막을 때까지 가득 찬 막대. 마지막 1초에 깜빡인다. */}
       <div className={styles.gauges}>
@@ -350,18 +390,18 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
         <span><Keys caps={RUN_KEYCAPS.pause.slice(0, 1)} /><FanText role="label">{copy.pause}</FanText></span>
       </p>}
       {(stage === "ready" || stage === "paused") && <div className={styles.veil} ref={veil} data-stage={stage}>
-        <FanHeading as="h2">{stage === "ready" ? fill(copy.ready, { name }) : copy.paused}</FanHeading>
+        <FanHeading as="h2">{stage === "ready" ? course?.readyTitle ?? fill(copy.ready, { name }) : copy.paused}</FanHeading>
         {stage === "ready" ? <Legend copy={copy} layout="veil" /> : <>
           <FanText className={styles.rotate} role="meta">{copy.rotate}</FanText>
           {keyboard && <Legend copy={copy} layout="veil" />}
         </>}
         <FanAction variant="primary" trailingIcon={keyboard && <Keys caps={stage === "ready" ? RUN_KEYCAPS.jump.slice(0, 1) : RUN_KEYCAPS.pause.slice(1)} />}
-          onClick={() => stage === "ready" ? controls.current.start() : controls.current.resume()}>{stage === "ready" ? copy.go : copy.resume}</FanAction>
+          onClick={() => stage === "ready" ? controls.current.start() : controls.current.resume()}>{stage === "ready" ? course?.goLabel ?? copy.go : copy.resume}</FanAction>
         {stage === "paused" && <FanAction onClick={() => finishNow.current(false)}>{copy.quit}</FanAction>}
       </div>}
     </div>
-    {/* 출발 준비 덮개가 장애물과 동작을 알려 주는 동안에는 버튼 아래 설명을 겹쳐 적지 않는다. */}
-    <div className={styles.controls}>
+    {course?.panel}
+    {stage === "stopped" && course?.stopSlot ? course.stopSlot : <div className={styles.controls}>
       <div data-held={held.jump} onPointerDown={hold("jump", true)} onPointerUp={hold("jump", false)} onPointerCancel={hold("jump", false)}>
         <FanAction className={styles.control} leadingIcon={<FanIcon icon={ArrowUp} />}
           helperText={<>{keyboard && <Keys caps={RUN_KEYCAPS.jump.slice(0, 1)} />}{stage !== "ready" && copy.jumpHint}</>}
@@ -372,6 +412,6 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
           helperText={<>{keyboard && <Keys caps={RUN_KEYCAPS.slide.slice(0, 1)} />}{stage !== "ready" && copy.slideHint}</>}
           onClick={(event) => { if (event.detail === 0) press(RUN_INPUT.slideDown | RUN_INPUT.slideUp); }}>{copy.slide}</FanAction>
       </div>
-    </div>
+    </div>}
   </section>;
 }

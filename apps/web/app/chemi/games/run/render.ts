@@ -128,6 +128,17 @@ function entity(ctx: CanvasRenderingContext2D, art: Art, e: RunEntity, x: number
     const frame = FX_FRAMES.halo + Math.floor((tick + e.id * 7) / 8) % 4;
     ctx.drawImage(art.fx, frame * FX, 0, FX, FX, Math.round(x + e.w / 2 - FX / 2), Math.round(ground - e.y - e.h / 2 - 2 - FX / 2), FX, FX);
   }
+  if (e.kind === "card") {
+    // A scene card: dark frame, white face, accent band on top.
+    const bob = Math.floor((tick + e.id * 7) / 12) % 2;
+    const left = Math.round(x + (e.w - 14) / 2);
+    const top = Math.round(ground - e.y - e.h - bob);
+    ctx.fillStyle = "#2b1a22"; ctx.fillRect(left, top, 14, 16);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(left + 1, top + 1, 12, 14);
+    ctx.fillStyle = "#d11b62"; ctx.fillRect(left + 1, top + 1, 12, 5);
+    ctx.fillStyle = "#f4c3d7"; ctx.fillRect(left + 3, top + 8, 8, 2); ctx.fillRect(left + 3, top + 11, 5, 2);
+    return;
+  }
   const name = e.kind as PropName;
   const [, , w] = PROPS[name];
   const centered = x + (e.w - w) / 2;
@@ -142,7 +153,10 @@ function fx(ctx: CanvasRenderingContext2D, art: Art, frame: number, left: number
   ctx.drawImage(art.fx, frame * FX, 0, FX, FX, left - 8, top - 8, FX, FX);
 }
 
-export function drawField(ctx: CanvasRenderingContext2D, art: Art, view: FieldView, sim: Pick<ReturnType<typeof runRound>, "state" | "entities">, hitFor: number, reducedMotion: boolean, shield: ShieldFx = { gained: 0, broke: 0 }) {
+/** A flat colour laid over the street so each section of a content course reads as a different place. */
+export type FieldTint = { color: string; alpha: number };
+
+export function drawField(ctx: CanvasRenderingContext2D, art: Art, view: FieldView, sim: Pick<ReturnType<typeof runRound>, "state" | "entities">, hitFor: number, reducedMotion: boolean, shield: ShieldFx = { gained: 0, broke: 0 }, tint?: FieldTint) {
   const { state, entities } = sim;
   const { width, height } = view;
   const ground = height - GROUND;
@@ -151,6 +165,12 @@ export function drawField(ctx: CanvasRenderingContext2D, art: Art, view: FieldVi
   ctx.fillStyle = "#cdb9ae";
   ctx.fillRect(0, 0, width, height);
   tile(ctx, art.street, reducedMotion ? 0 : state.distance * 0.24, width, height - art.street.height);
+  if (tint && tint.alpha > 0) {
+    ctx.globalAlpha = tint.alpha;
+    ctx.fillStyle = tint.color;
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalAlpha = 1;
+  }
   for (const e of entities) {
     if (e.gone) continue;
     const x = Math.round(e.x - state.distance + origin);

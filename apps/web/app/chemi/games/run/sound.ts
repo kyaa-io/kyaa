@@ -17,6 +17,7 @@ const TONES: Partial<Record<RunEvent["type"] | "start" | "over", readonly Tone[]
   smash: [[180, 90, 0.1, "sawtooth"]],
   fever: [[523, 784, 0.1, "square"], [784, 1047, 0.1, "square"], [1047, 1568, 0.16, "square"]],
   heart: [[660, 1320, 0.16, "triangle"]],
+  card: [[784, 1175, 0.1, "square"], [1175, 1568, 0.14, "square"]],
   shield: [[440, 880, 0.16, "triangle"]],
   boost: [[330, 1320, 0.22, "sawtooth"]],
   fall: [[400, 60, 0.4, "sawtooth", 0.06]],
