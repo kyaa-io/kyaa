@@ -15,7 +15,8 @@
 .stripSide { margin-top: 0; }
 .stripSide .link { aspect-ratio: 3 / 5; border-radius: var(--radius-card); }
 
-/* Full-width artwork behind the managed campaign copy. 광고 가로 배너 최소 높이(제보 195096): 390 358×160, 768+ 최소 192 — 상품 그림이 읽히게 한다. 그림은 오른쪽 기준 cover라 높이만큼 상품이 커진다. */
+/* 광고 가로 배너(홈 랭킹 아래 등): 왼쪽 글(태그→2줄 제목→설명) · 오른쪽 상품 그림 한 장, 배경은 그림과 이어진다(레퍼런스 쇼핑몰 가로 배너, FB-1129-AD-BANNER-B3).
+   그림은 칸 전체에 오른쪽 기준 cover 한 장이라 균등 비율로만 줄고 늘리거나 가장자리를 복제하지 않는다. 390 358×160(최소 160), 768+ 최소 192(1440은 1360×192). 글자 크기는 모든 폭에서 같은 단계(제목 16/700·설명 13/400·태그 12). */
 .stripAd { margin-top: var(--space-4); }
 .stripAd .link { aspect-ratio: 716 / 320; min-height: 160px; inline-size: 100%; display: grid; align-items: center; isolation: isolate; background: var(--color-surface); }
 .stripAd picture { position: absolute; inset: 0; z-index: -1; }
@@ -24,14 +25,14 @@
   display: grid;
   justify-items: start;
   gap: var(--space-1);
-  inline-size: 66%;
+  inline-size: calc(100% - 10.5rem);
   min-width: 0;
   overflow-wrap: anywhere;
   padding: var(--space-2) var(--space-4);
   color: var(--color-ink);
 }
 .adCopy > strong, .adCopy > span { color: inherit; }
-.adCopy > strong {
+.adCopy > strong, .stripAd .adCopy > span:last-child {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -39,17 +40,9 @@
   overflow: hidden;
 }
 .adLabels { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
-/* PC 가로 배너 구성(제보 11/29, R2): 칸의 바깥 폭은 위아래 구역과 같은 격자(왼쪽·오른쪽 선 일치)를 그대로 쓴다. 안쪽에서는 글 묶음과 광고 그림(상품)을 한 덩어리로 가운데 모으고(글 끝~상품 시작 약 80~160px),
-   남는 양옆은 광고 그림의 왼쪽 가장자리 한 줄을 가로로 이어 채워 이음새 없이 배경이 이어지게 한다. 그림은 자르거나 늘리지 않는다(높이 192에 맞춘 비율 그대로, 오른쪽 기준). */
-.adFill { display: none; }
-/* R3: 그림 좌우 끝 2.5rem을 투명하게 풀어 위에서 깔린 가장자리색 배경으로 이어 준다(오른쪽 끝에서 잘린 SALE 띠가 세로 선으로 끊겨 보이지 않게). 그림은 자르거나 늘리지 않는다. */
-.stripAd { /* design-lint-disable S1 -- 색이 아니라 그림 좌우 끝 투명도만 푸는 마스크(R3 감독 지시: 끝을 배경색으로 부드럽게). 사용자 승인 확인 필요 */ --ad-edge-fade: linear-gradient(to right, transparent 0, var(--color-ink) 2.5rem, var(--color-ink) calc(100% - 2.5rem), transparent 100%); }
 @media (min-width: 48rem) {
-  .stripAd .link { aspect-ratio: auto; min-height: 192px; box-sizing: border-box; padding-inline: var(--space-4); justify-content: center; grid-auto-flow: column; grid-auto-columns: auto; column-gap: var(--space-16); }
-  .stripAd .link picture { position: static; z-index: auto; grid-column: 2; inline-size: 22.5rem; block-size: 12rem; -webkit-mask-image: var(--ad-edge-fade); mask-image: var(--ad-edge-fade); }
-  .stripAd .adCopy { grid-column: 1; inline-size: auto; max-inline-size: 20rem; padding-inline: 0; }
-  .adFill { display: block; position: absolute; inset: 0; z-index: -1; border-image: var(--ad-fill) 0 99.9% 0 0 fill / 0 / 0 stretch; }
-  .adCopy > strong { -webkit-line-clamp: 1; }
+  .stripAd .link { aspect-ratio: auto; min-height: 192px; box-sizing: border-box; }
+  .stripAd .adCopy { inline-size: min(50%, 26rem); padding-inline: var(--space-8); }
 }
 
 .sidebarAd { margin-top: 0; }
