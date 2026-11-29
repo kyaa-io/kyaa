@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ga4PageLocation, ga4PageReferrer, ga4Payload, readGa4MeasurementId } from "./ga4";
+import { ga4PageLocation, ga4PageReferrer, ga4Payload, ga4ReminderCampaign, readGa4MeasurementId } from "./ga4";
 import { GA4_EVENT_NAME } from "./funnel-event";
 
 describe("GA4 boundary", () => {
@@ -41,6 +41,14 @@ describe("GA4 boundary", () => {
     expect(ga4Payload("fan_verification_submit", { outcome: "failed", score: 7 })).toBeNull();
     expect(ga4Payload("post_create", { board: "fan", creator: "elina" })).toBeNull();
     expect(ga4Payload("purchase", {})).toBeNull();
+  });
+
+  it("passes only kyaa's reminder campaign to GA4, as fixed values", () => {
+    expect(ga4ReminderCampaign("?utm_source=email&utm_medium=reminder&utm_campaign=raffle-1125-d1&utm_content=cta&email=a%40b.c"))
+      .toEqual({ campaign_source: "email", campaign_medium: "reminder", campaign_name: "raffle-1125-d1" });
+    for (const search of ["", "?utm_source=email&utm_medium=reminder&utm_campaign=other", "?utm_source=x&utm_medium=reminder&utm_campaign=raffle-1125-d1", "?utm_source=email&utm_medium=outreach&utm_campaign=raffle-1125-d1"]) {
+      expect(ga4ReminderCampaign(search), search).toBeNull();
+    }
   });
 
   it("has a parameter list for every GA4 name the self ledger maps to, except comment_create", () => {

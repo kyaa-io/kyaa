@@ -1,5 +1,14 @@
 import type { AppLocale } from "@/i18n/locales";
 
+/**
+ * 이벤트·혜택 메일 동의를 켜고 끄는 요청 본문. 켤 때는 브라우저 시간대를 함께 보낸다: 다음 날 아침 알림 메일이 그 시간대
+ * 08:00에 나간다(없으면 한국 시간 09:00). 동의를 받는 화면은 모두 이 함수를 쓴다.
+ */
+export function marketingConsentPatch(consented: boolean): { marketingNotifications: boolean; timeZone?: string } {
+  const timeZone = consented ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined;
+  return { marketingNotifications: consented, ...(timeZone ? { timeZone } : {}) };
+}
+
 /** 광고성 정보 수신 동의(선택). title은 체크·토글 이름, detail은 목적·수단·철회 방법이다. */
 export const marketingConsentCopy: Record<AppLocale, { title: string; detail: string }> = {
   ko: { title: "이벤트·혜택 소식 메일 받기 (선택)", detail: "래플·이벤트·혜택 안내를 이메일로 보내요. 설정의 알림에서 언제든 끌 수 있어요." },

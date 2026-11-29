@@ -172,6 +172,17 @@ describe("notification routes", () => {
       appUserId: "11111111-1111-4111-8111-111111111111",
       liveReminders: false,
     });
+    const consent = new Request("https://byus.example", {
+      method: "PATCH",
+      headers: { authorization: "Bearer token", "content-type": "application/json" },
+      body: JSON.stringify({ marketingNotifications: true, timeZone: "America/Los_Angeles" }),
+    });
+    expect((await createPatchPreferencesHandler(deps)(consent)).status).toBe(200);
+    expect(deps.repository.patchPreferences).toHaveBeenLastCalledWith({
+      appUserId: "11111111-1111-4111-8111-111111111111",
+      marketingNotifications: true,
+      timeZone: "America/Los_Angeles",
+    });
     const del = new Request("https://byus.example", {
       method: "DELETE",
       headers: {

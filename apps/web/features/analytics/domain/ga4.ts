@@ -26,6 +26,21 @@ export function ga4PageLocation(origin: string, pathname: string): { location: s
   return { location: `${origin}/${normalized.join("/")}`, kind };
 }
 
+/** kyaa's own reminder mail campaigns (event_reminder_campaigns.key). */
+const REMINDER_CAMPAIGNS = ["raffle-1125-d1"];
+
+/**
+ * The address GA4 receives has no query, so a click from a reminder mail would look like a direct visit. For those
+ * links only, the campaign is passed as GA4's own fields, as fixed values from this list.
+ */
+export function ga4ReminderCampaign(search: string): Record<"campaign_source" | "campaign_medium" | "campaign_name", string> | null {
+  const query = new URLSearchParams(search);
+  const name = query.get("utm_campaign");
+  return query.get("utm_source") === "email" && query.get("utm_medium") === "reminder" && name && REMINDER_CAMPAIGNS.includes(name)
+    ? { campaign_source: "email", campaign_medium: "reminder", campaign_name: name }
+    : null;
+}
+
 /** Referrers keep only another site's origin; kyaa's own pages and unknown values are blank. */
 export function ga4PageReferrer(referrer: string, origin: string): string {
   try {

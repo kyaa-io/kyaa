@@ -123,6 +123,14 @@ beepio·chillsa 광고의 외부 클릭은 같은 이벤트에 등록된 광고 
 - `raffle_notify`: 같은 카드의 이벤트 소식 메일 동의를 바꾼 결과(`choice`=on/off).
 - 자체 기록은 새 이벤트 없이 기존 서버 기록으로 센다: 응모(`signup_raffle_entries`), 당일 행동(`signup_raffle_actions` 출석·댓글·Fan Passport·모임·초대), 재방문(로그인 상태 `page_view`·출석 등). 앱 안 브라우저 이동은 기존 `inapp_external_open`(`method=copy`)으로 센다.
 
+## 알림 메일 (`event_reminder`, 2026-11-28)
+
+동의한 회원에게 가는 알림 메일의 버튼 주소는 `/s/raffle?utm_source=email&utm_medium=reminder&utm_campaign=<캠페인 키>&utm_content=cta&locale=<언어>`이고, 캠페인 키는 `event_reminder_campaigns.key`와 같다(래플: `raffle-1125-d1`). 꼬리말 `kyaa 바로가기`는 `utm_content=footer`다.
+
+- 자체 기록: 별도 이벤트 없이 기존 유입 기록(`acquisition.session_landing`·`acquisition.identified_handoff`)의 UTM으로 클릭을 센다. 발송·실패는 `event_reminder_sends`, 전달·반송·신고는 `email_delivery_events`다. 열람은 재지 않는다(SES 열람 추적 꺼짐).
+- GA4: 주소의 쿼리는 계속 보내지 않는다. `domain/ga4.ts`의 `REMINDER_CAMPAIGNS`에 있는 알림 메일 링크만 GA4의 `campaign_source`·`campaign_medium`·`campaign_name` 고정값으로 넘긴다(동의한 방문자만). 새 캠페인은 이 목록에 키를 더한다. 발송 자체는 GA4로 보내지 않는다.
+- 조회: `select public.event_reminder_report('raffle-1125-d1')` (service_role, 숫자만). 대상 수·언어별 대상·발송·전달·반송·신고·클릭 회원·발송 뒤 24시간 안 출석과 방문, 그리고 전날(한국 날짜) 가입자에게 간 수와 그중 방문 수를 돌려준다. 마지막 값은 24시간 기준이라 사이트의 달력일 D1과 정의가 다르다.
+
 ## 오늘의 운세 시간대 한마디 (CHEMI-DAYPART-1128, GA4 동의 뒤에만)
 
 오전·오후·밤 칸의 한마디가 열린 것을 본 횟수와 같은 날 다시 연 방문을 GA4에서 센다. 모두 `GA4_EVENT_PARAMETERS`의 열거 값만 보내며 회원·최애·글 식별자와 자유 문구는 없다. 동의하지 않았거나 gtag가 5초 안에 뜨지 않으면 보내지 않는다(`sendGa4EventSoon`).

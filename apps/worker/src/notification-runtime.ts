@@ -16,6 +16,7 @@ import { ExternalNotificationWorker } from "./external-notification-worker.js";
 import { runGroupRafflesDueOnce } from "./group-raffles-due.js";
 import { runRunmusicDueOnce } from "./runmusic-due.js";
 import { runRaffleRecipientRemindersOnce } from "./raffle-recipient-reminders.js";
+import { runEventReminderMailOnce } from "./event-reminder-mail.js";
 import {runGroupInvitationEmailOnce} from "./group-invitation-email-worker.js";
 import { runChannelOperatorInvitationEmailOnce } from "./channel-operator-invitation-email.js";
 import { runBusinessInquiryOnce } from "./business-inquiry-worker.js";
@@ -138,8 +139,10 @@ export async function runNotificationWorkerOnce(
       ? getSesClient().then(client => runCsReceipt(env, client, sesFeedbackFor(env, client))) : 0,
     env.OPERATOR_INVITATION_EMAIL_MODE === "ses_email"
       ? getSesClient().then(client => runChannelOperatorInvitationEmailOnce(env, client, sesFeedbackFor(env, client))) : 0,
+    env.NOTIFICATION_EXTERNAL_MODE === "ses_email"
+      ? getSesClient().then(client => runEventReminderMailOnce(env, client, sesFeedbackFor(env, client), remainingTimeInMillis)) : 0,
   ]);
-  const queues = ["fan", "businessInquiry", "raffleReminders", "runmusic", "groupRaffles", "kakao", "telegramAlerts", "telegramCs", "telegramCommands", "telegramCertifications", "devTelegramCertifications", "groupInvitationEmail", "csReceipt", "operatorInvitationEmail"];
+  const queues = ["fan", "businessInquiry", "raffleReminders", "runmusic", "groupRaffles", "kakao", "telegramAlerts", "telegramCs", "telegramCommands", "telegramCertifications", "devTelegramCertifications", "groupInvitationEmail", "csReceipt", "operatorInvitationEmail", "eventReminderMail"];
   const modeStatus = (mode: string | undefined) => mode === "enabled" ? "enabled" : mode === undefined || mode === "disabled" ? "disabled" : "invalid";
   const deliveryModes = {
     Email: env.NOTIFICATION_EXTERNAL_MODE,
