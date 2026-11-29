@@ -88,7 +88,7 @@ beepio·chillsa 광고의 외부 클릭은 같은 이벤트에 등록된 광고 
 
 ## 첫 접점: 회원마다 한 줄 (2026-11-29, ATTRIBUTION-GAP-1128)
 
-원칙: 가입한 사람은 예외 없이 첫 접점 한 줄을 갖는다. 태그·참조 주소가 없어도 버리지 않고 앱 안 브라우저 종류, 첫 화면, 초대 코드로 채우며, 단서가 없으면 이유를 남긴다. 원본 URL·쿼리 전체·IP·UA 원문·광고 클릭 id 값은 저장하지 않는다.
+원칙: 가입한 사람은 예외 없이 첫 접점 한 줄을 갖는다. 태그·참조 주소가 없어도 버리지 않고 앱 안 브라우저 종류, 첫 화면, 초대 코드로 채우며, 단서가 없으면 이유를 남긴다. 원본 URL·쿼리 전체·IP·UA 원문은 저장하지 않는다. 광고 클릭 id 값은 아래 '광고 링크 규칙과 클릭 번호'의 gclid·twclid·fbclid 세 가지만 서버에 90일 둔다.
 
 - **입구**: `/api` `/go` `/i` `/t` `/o` `/admin` `/operator` `/creator` `/connect` `/open-app` `/callback`(`NOT_AN_ENTRY`)을 뺀 모든 화면이 입구다. 서버 쿠키(`proxy.ts`)와 브라우저 유입 추적(`entryLanding`)이 같은 목록을 쓴다. 이름 없는 화면의 `landing`은 `other`다. 방문 통계용 `acquisitionLanding`·`pageKindForPath`는 바뀌지 않았다(가입 퍼널 이벤트의 `other`는 `unknown`으로 보낸다).
 - **쿠키**: `kyaa_ft`(첫 방문, 한 번만 씀) · `kyaa_lt`(마지막 바깥 방문), 90일, HttpOnly. 로그인 제공자에서 돌아온 요청(`privy_oauth_*`·`code`+`state`, 참조 주소 Google·Apple·Kakao·Privy·Cognito)은 바깥 방문이 아니다.
@@ -107,12 +107,37 @@ beepio·chillsa 광고의 외부 클릭은 같은 이벤트에 등록된 광고 
 | `app_user_acquisition_touches`(회원 첫 접점) | 회원 행이 완전히 삭제될 때만 따라 삭제(`on delete cascade`). 탈퇴 처리는 계정을 지우지 않고 비활성화하므로 남는다. 서비스 역할은 읽기만 | 덮어쓰기는 트리거가 거절 |
 | `fan_product_events`(방문·가입 접점) | 수정·삭제·전체 비우기를 트리거가 거절. 예외는 DEV·격리 DB 검증 스크립트의 시험 행 정리(`scripts/verify-*`, `scripts/group-event-source-*-race.test.mjs`) | 보존 |
 | `kyaa_ft` 쿠키 | 한 번만 씀. 90일 뒤 브라우저가 만료 | 덮지 않음 |
+| 회원 첫 접점의 광고 클릭 id 값(`clkv`) | 클릭 90일 뒤 이 값만 지움(`purge_expired_ad_click_ids`). 나머지 값은 위 행과 같다 | TTL 있음 |
 | `kyaa_lt` 쿠키 | 새 바깥 방문마다 바뀜(마지막 접점이라는 뜻). 첫 접점은 `kyaa_ft`, 중간 방문은 이벤트 원장 | 의도 |
 | `kyaa_carry` 쿠키 | 앱 안 브라우저 화면마다 새로 씀, 1시간 | 전달용(기록 아님) |
 | 브라우저 `byus.acquisition.session.v1` | 탭을 닫으면 사라짐. 서버 기록이 별도로 있음 | 전달용 |
 | `campaign_visits`(캠페인 추적 링크 방문) | `maintain_banksy_campaign()`이 90일 지난 행 전부를 매시 삭제(`20260920173432`) | **TTL 있음. 브라우저 식별 기록의 보존 기간이라 이번에 바꾸지 않음** |
 | `outbound_link_visits` | 위 작업이 `campaign='banksy'`의 90일 지난 행만 삭제. `/go` 짧은 주소 방문은 남음 | 뱅크시만 TTL |
 | `product_event_rate_budgets` | 10분 지난 속도 제한 칸 삭제 | 접점 기록 아님 |
+
+## 광고 링크 규칙과 클릭 번호 (2026-11-29, ADS-AUTO-R1-1129)
+
+광고를 광고별로 가르고, 가입한 사람이 어느 광고 클릭에서 왔는지 플랫폼에 나중에 알려 줄 수 있게 하는 규칙이다. 깔때기 표와 규칙 제안은 `scripts/ads-funnel/`이 만든다.
+
+**광고 주소 이름 규칙** (모두 소문자, `[a-z0-9._-]`, 64자 이내. 국가·광고 이름을 목록에 미리 등록할 필요는 없다):
+
+| 항목 | 값 | 비고 |
+|---|---|---|
+| `utm_source` | `x` · `google` · `meta` 같은 플랫폼 이름 | 채널 분류용 고정 목록(`signup-source.ts`의 `sourceSchema`; 목록 밖은 이벤트에서 버려진다). 깔때기 표의 `--spend <채널>=` 이름과 같아야 한다 |
+| `utm_medium` | `paid` | `cpc`·`ppc`도 광고로 분류되지만 이벤트 속성에는 `paid`만 남는다 |
+| `utm_campaign` | `<캠페인>_<국가 두 글자>` 예: `raffle-1125_ph` | 국가는 끝의 `_xx`만 읽는다. 국가별로 광고 그룹(주소)을 나눈다 |
+| `utm_content` | 광고 id 하나. 예: `v2-soldout`, 구글은 `{creative}` | 플랫폼 내보내기의 광고 이름과 같아야 표가 지출과 합쳐진다(앞에 `x-`가 붙은 이름은 맞춰 준다) |
+| `utm_term` | 구글만 `{loc_physical_ms}`(클릭한 사람의 위치 번호) | 가입 첫 접점 행(`first_touch.trm`)에만 남는다. 도착 이벤트에는 실리지 않는다 |
+
+- 구글 최종 URL 접미사 예: `utm_source=google&utm_medium=paid&utm_campaign=raffle-1125_ph&utm_content={creative}&utm_term={loc_physical_ms}`. 구글은 자동 태깅이 켜져 있어야 `gclid`가 붙는다. X는 광고마다 주소의 `utm_content`를 따로 둔다(소재를 고쳐 다시 만들면 이름도 새로 짓는다).
+- 이름 규칙에서 떨어지는 값(공백·한글·이메일·숫자 9자리 이상)은 조용히 버려진다. 광고를 올린 직후 `ads-funnel`의 '광고 이름이 없는 도착·가입'이 0인지 본다.
+
+**클릭 번호 값(gclid·twclid·fbclid)**: 첫 도착 요청에서 서버가 값을 읽어 방문 쿠키 `kyaa_ft`·`kyaa_lt`(HttpOnly, 90일)의 `clkv`에 둔다. 가입하면 기존 첫 접점 행(`app_user_acquisition_touches.first_touch`·`last_touch`)에 그대로 따라간다. 값은 영문·숫자·`_`·`.`·`~`·`-` 8~200자일 때만 남기고 대소문자는 바꾸지 않는다. 틀리면 종류(`clk`)만 남는다. ttclid·msclkid는 종류만 남는다.
+
+- **어디에도 보이거나 나가지 않는다**: 화면·관리자 API·`fan_product_events` 속성·가입 알림·GA4·외부 링크에는 값이 없다(가입 이벤트 `handoff`에는 종류도 싣지 않는다). 앱 안 브라우저 이동용 `?kyaa_t=`와 `kyaa_carry` 쿠키는 `clkv`를 빼고 만들며, 받는 쪽도 주소에 실린 `clkv`는 버린다. 공유 링크에도 싣지 않는다. 읽는 쪽은 서비스 역할(감독의 읽기 SQL, 2단계 전환 돌려주기)뿐이다.
+- **90일**: 클릭(`at`)으로부터 90일이 지나면 `clkv`만 지운다. 나머지 첫 접점 값은 기존대로 바꿀 수 없다(`ACQUISITION_TOUCH_IMMUTABLE`은 `clkv` 삭제만 허용). 새 계정이 생길 때마다 만료된 값 200건 이하를 지우고, pg_cron이 있는 환경에서는 매시 17분에 1000건 이하를 지운다(`purge_expired_ad_click_ids`). 적용 순서: `20270116160400_ad_click_id_retention.sql`은 웹보다 먼저. 되돌릴 때는 웹 먼저(`supabase/rollback/`).
+- **한계**: 앱 안 브라우저(X 앱)에서 바깥 브라우저로 넘어가면 값은 넘어가지 않는다(종류와 태그는 넘어간다). 쿠키를 막은 브라우저·광고 차단은 값을 놓친다. 이 장치는 값을 저장만 하며 플랫폼으로 보내지 않는다. 2단계(구글 오프라인 전환·X 전환)는 개인정보처리방침과 사용자 결정 뒤에 한다.
+- 검증: `domain/first-touch.test.ts`, `domain/signup-first-touch.test.ts`, `supabase/tests/ad_click_id_retention.sql`.
 
 ## 래플 응모 뒤 퍼널 (GROWTH-ONBOARD-RETAIN-1128, GA4 동의 뒤에만)
 
