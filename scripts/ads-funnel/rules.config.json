@@ -1,0 +1,8 @@
+{
+  "offAd": { "minSignups": 5, "maxCostPerReturnKrw": 20000 },
+  "dropCountry": { "minClicks": 200, "minArrivalRate": 0.15 },
+  "alerts": {
+    "dailySpendCapKrw": { "google": 44000, "x": 15000 },
+    "arrivalDrop": { "minClicksEachDay": 100, "maxDropRatio": 0.5 }
+  }
+}
