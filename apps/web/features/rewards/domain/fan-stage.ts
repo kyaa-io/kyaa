@@ -44,10 +44,13 @@ export const fanStageProgressSchema = z.object({
 export type FanStage = z.infer<typeof fanStageSchema>;
 export type FanStageProgress = z.infer<typeof fanStageProgressSchema>;
 
+/** The Roman numeral of one stage (Ⅰ~Ⅳ), the single place every name-side tier mark reads it from. */
+export const fanStageNumeral = (subdivision: number) => ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ"][subdivision - 1] ?? "";
+export const fanStageKeySubdivision = (key: FanStageKey) => Number(key.split("-").at(-1));
+
 const labelsKo = { Bronze: "브론즈", Silver: "실버", Gold: "골드", Platinum: "플래티넘", Diamond: "다이아몬드" };
 export function fanStageLabel(locale: AppLocale, stage: Pick<FanStage, "tier" | "subdivision">): string {
-  const numeral = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ"][stage.subdivision - 1];
-  return `${fanTierName(locale, stage.tier)} ${numeral}`;
+  return `${fanTierName(locale, stage.tier)} ${fanStageNumeral(stage.subdivision)}`;
 }
 
 export function fanTierName(locale: AppLocale, tier: FanStage["tier"]): string {

@@ -27,6 +27,24 @@ it("answers public targets signed out, passing the rows the SQL function returns
   expect(state.authorize).not.toHaveBeenCalled();
 });
 
+it("adds the stage key only when the request asks for it, and drops a stage that does not belong to the tier", async () => {
+  // 로컬 DB에서 read_public_member_tiers 가 stage 열과 함께 돌려준 행 모양(단계를 모르면 null).
+  state.rpc.mockResolvedValue([
+    { kind: "cheer", id, slug: null, tier: "Gold", stage: "gold-2" },
+    { kind: "profile", id, slug: "elina", tier: "Silver", stage: "gold-1" },
+    { kind: "post", id, slug: null, tier: "Bronze", stage: null },
+  ]);
+  const refs = [`cheer:${id}`, `profile:${id}:elina`, `post:${id}`];
+  const plain = await (await GET(get(refs))).json();
+  expect(plain.tiers.map((row: object) => "stage" in row)).toEqual([false, false, false]);
+  const withStage = new Request(`https://byus.test/api/member-tiers?${new URLSearchParams([...refs.map((ref) => ["ref", ref]), ["stage", "1"]])}`);
+  expect((await (await GET(withStage)).json()).tiers).toEqual([
+    { ref: refs[0], tier: "Gold", stage: "gold-2" },
+    { ref: refs[1], tier: "Silver" },
+    { ref: refs[2], tier: "Bronze" },
+  ]);
+});
+
 it("requires a member for a tier that has no page behind it", async () => {
   state.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "no member"));
   const response = await GET(get([`cheer:${id}`, `profile:${id}`]));

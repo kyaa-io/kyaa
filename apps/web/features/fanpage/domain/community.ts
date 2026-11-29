@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { publicAuthorTierSchema } from "@/features/rewards/domain/public-author-tier";
+import { publicAuthorStageSchema, publicAuthorTierSchema } from "@/features/rewards/domain/public-author-tier";
 import { publicAvatarUrlSchema } from "../../profile/domain/avatar";
 import { safeAssetUrlSchema } from "../../live/domain/live-event";
 
 export const celebritySlugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120);
 
 const nickname = z.string().min(1).max(80);
-const row = z.object({ profileId: z.uuid(), rank: z.number().int().positive(), nickname, avatarUrl: publicAvatarUrlSchema, points: z.number().int().nonnegative(), tier: publicAuthorTierSchema.optional() });
+const row = z.object({ profileId: z.uuid(), rank: z.number().int().positive(), nickname, avatarUrl: publicAvatarUrlSchema, points: z.number().int().nonnegative(), tier: publicAuthorTierSchema.optional(), stage: publicAuthorStageSchema });
 export const LEADERBOARD_MIN_FANS = 100;
 export const LEADERBOARD_CATEGORIES = ["all", "knowledge", "live", "mission", "certification"] as const;
 export const leaderboardCategorySchema = z.enum(LEADERBOARD_CATEGORIES);
