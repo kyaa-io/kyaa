@@ -322,6 +322,12 @@
 .creatorPostDetailLayout{padding-top:0}
 .creatorPostDetailLayout > [data-post-detail-more][data-inline]:not(:has([data-banner-slot], [data-board-ad-rail] > :not([data-adsense-placement]), [data-board-ad-rail] ins:not([data-ad-status="unfilled"]))) { position: static; width:100%; max-width:var(--band-read); }
 @media (width >= 64rem){.creatorPostDetailLayout{grid-template-columns:minmax(0,1fr) var(--rail-md);column-gap:var(--col-gap)}}
+/* FB-1130-POST-DETAIL(195735 "좌우 gap 이 너무 넓고 구분이 잘 안됨"): 두 칸일 때 본문 칸은 레일 앞까지 넓히고 1px 세로선으로 나눈다. 글·사진·영상은 읽기 띠 720 안. 레일이 비어 한 칸이면 칸 전체가 읽기 띠다. */
+.creatorPostDetailLayout > .creatorPostRead :is([data-post-body], [data-post-media]) { max-width:var(--band-read); }
+@media (width >= 64rem){
+  .creatorPostDetailLayout > .creatorPostRead { max-width:none; padding-inline-end:var(--space-6); border-inline-end:1px solid var(--color-line); }
+  .creatorPostDetailLayout:has(>[data-post-detail-more][data-inline]):not(:has(> [data-post-detail-more] [data-banner-slot], > [data-post-detail-more] [data-board-ad-rail] > :not([data-adsense-placement]), > [data-post-detail-more] [data-board-ad-rail] ins:not([data-ad-status="unfilled"]))) > .creatorPostRead { max-width:var(--band-read); padding-inline-end:0; border-inline-end:0; }
+}
 
 @media(width < 64rem){.discoveryAttendance [data-fan-action]{width:44px;height:44px;min-height:44px;padding:0}.discoveryAside .discoveryAttendance{bottom:calc(var(--space-16) + var(--space-4) + var(--space-14) + env(safe-area-inset-bottom))}}
 

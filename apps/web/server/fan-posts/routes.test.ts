@@ -36,6 +36,21 @@ describe("fan content trust boundary", () => {
     expect((await h.periodRanking(request("GET"),"artist")).status).toBe(401);
   });
 
+  it("answers the posts around one post with the verified viewer, a guest included, and nothing for a post they cannot read", async () => {
+    const d = dependencies(), h = createContentHandlers(d), url = `https://byus.test/api/posts/${id}/neighbors?locale=ko`;
+    d.rpc.mockResolvedValue({ newer: null, older: post });
+    const response = await h.neighbors(request("GET", undefined, url, false), id);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ newer: null, older: { id } });
+    expect(d.rpc).toHaveBeenLastCalledWith("read_fan_post_neighbors", { p_app_user_id: null, p_post_id: id, p_locale: "ko" });
+    expect(d.authorize).not.toHaveBeenCalled();
+    await h.neighbors(request("GET", undefined, url), id);
+    expect(d.rpc).toHaveBeenLastCalledWith("read_fan_post_neighbors", { p_app_user_id: owner, p_post_id: id, p_locale: "ko" });
+    d.rpc.mockResolvedValue(null);
+    expect((await h.neighbors(request("GET", undefined, url, false), id)).status).toBe(404);
+    expect((await h.neighbors(request("GET", undefined, url, false), "not-a-uuid")).status).toBe(400);
+  });
+
   it("fills a post page after excluding the current post and resumes after the last visible post", async () => {
     const d = dependencies(), h = createContentHandlers(d);
     const first = { ...post, id: owner };

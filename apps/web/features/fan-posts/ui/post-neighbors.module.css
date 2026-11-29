@@ -1,0 +1,16 @@
+/* 글 상세 이전글·다음글. 카드 없이 줄과 1px 구분선. 아랫선은 바로 아래 댓글 구역의 윗선이 맡는다(선이 두 겹이 되지 않게). */
+.list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-line); }
+.list > li + li { border-top: 1px solid var(--color-line-subtle); }
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-4); min-height: var(--space-12); color: var(--color-ink); text-decoration: none; }
+.row:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) { .row:hover { background: var(--color-accent-soft); } }
+.row:active { background: var(--color-accent-soft); }
+/* 두 줄의 제목 시작선이 같도록 방향 라벨 칸은 최소 폭을 맞춘다. 긴 번역은 칸이 넓어진다. */
+.side { display: inline-flex; align-items: center; gap: var(--space-1); min-width: calc(var(--space-16) + var(--space-2)); color: var(--color-muted); white-space: nowrap; }
+.main { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.counts { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); }
+.counts:empty { display: none; }
+.blank { display: flex; align-items: center; min-height: var(--space-12); }
+.blank + .blank { border-top: 1px solid var(--color-line-subtle); }
+.failed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: var(--space-12); border-top: 1px solid var(--color-line); }
