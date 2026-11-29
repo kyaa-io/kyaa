@@ -206,6 +206,19 @@ begin
     and not has_function_privilege('service_role','public.ensure_fan_star(uuid,uuid)','execute')
     and has_function_privilege('service_role','public.react_to_creator(uuid,uuid,uuid,uuid,text)','execute'),'function privileges changed');
 
+  -- 10) The undo removes an undispatched backfilled star with its queued job, keeps live stars, and leaves the guards on.
+  select count(*) into alerts_before from public.fan_reactions where backfilled_at is null;
+  result:=public.fan_star_backfill_undo();
+  perform pg_temp.assert((result->>'deleted')::int>=1 and not exists(select 1 from public.fan_reactions where id=backfill_id)
+    and not exists(select 1 from public.first_reaction_stamps where reaction_id=backfill_id)
+    and not exists(select 1 from public.blockchain_jobs where entity_type='reaction' and entity_id=backfill_id),
+    'undo left the backfilled star or its job');
+  perform pg_temp.assert((select count(*) from public.fan_reactions where backfilled_at is null)=alerts_before,'undo removed a live star');
+  perform pg_temp.assert((select count(*) from pg_trigger where tgname in ('first_reaction_stamps_immutable','fan_activities_append_only',
+    'fan_reactions_business_immutable','fan_action_outbox_immutable','fan_action_occurrences_immutable') and tgenabled='O')=5,
+    'undo left a guard off');
+  perform pg_temp.assert(not has_function_privilege('service_role','public.fan_star_backfill_undo()','execute'),'undo is callable by the API');
+
   raise notice 'FAN_STAR_TEST_OK';
 end $$;
 
