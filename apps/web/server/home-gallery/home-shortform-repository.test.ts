@@ -74,6 +74,33 @@ describe("home shortform", () => {
     await expect(new HomeGalleryRepository({ rpc: base({ data: null, error: { message: "unavailable" } }) } as never).listShortsCatalog("ko")).rejects.toThrow("unavailable");
     await expect(new HomeGalleryRepository({ rpc: base({ data: { [list[0]!.videoId]: -1 }, error: null }) } as never).listShortsCatalog("ko")).rejects.toThrow();
   });
+  it("starts the avatar read and the like-total read together, and a failure in either still fails the catalog", async () => {
+    const list = [video(1, "a"), video(2, "b")];
+    const order: string[] = [];
+    const rpc = vi.fn(async (name: string, args: { p_offset?: number; p_limit?: number; p_video_ids?: string[] }) => {
+      if (name === "read_public_video_thumbnails") return { data: {}, error: null };
+      if (name === "read_public_shortform_like_counts") {
+        order.push("likes:start");
+        await new Promise(resolve => setTimeout(resolve, 20));
+        order.push("likes:end");
+        return { data: Object.fromEntries(args.p_video_ids!.map(id => [id, 2])), error: null };
+      }
+      return { data: { items: list.slice(args.p_offset ?? 0, (args.p_offset ?? 0) + (args.p_limit ?? 12)), hasMore: false }, error: null };
+    });
+    const avatar = { src: "/avatar.png" };
+    const reader = vi.fn(async (_locale: "ko" | "en", slugs: readonly string[]) => {
+      order.push("avatars:start");
+      await new Promise(resolve => setTimeout(resolve, 20));
+      order.push("avatars:end");
+      return Object.fromEntries(slugs.map(slug => [slug, avatar]));
+    });
+    const catalog = await new HomeGalleryRepository({ rpc } as never, reader).listShortsCatalog("ko");
+    expect(order.slice(0, 2).sort()).toEqual(["avatars:start", "likes:start"]);
+    expect(catalog.items.map(item => item.creator.avatar)).toEqual([avatar, avatar]);
+    expect(catalog.likes).toEqual({ [list[0]!.videoId]: 2, [list[1]!.videoId]: 2 });
+    const failing = vi.fn(async () => { throw new Error("avatars unavailable"); });
+    await expect(new HomeGalleryRepository({ rpc } as never, failing).listShortsCatalog("ko")).rejects.toThrow("avatars unavailable");
+  });
   it("reads public creator videos without requiring a LIVE page, with the cover the site stored", async () => {
     const one = video(1, "nchive", "U8YzMfHLFQM");
     const thumbnail = "/api/public/notice-media/20000000-0000-4000-8000-000000000002?variant=thumbnail";
