@@ -879,7 +879,7 @@ function CelebrityCms({
           </form>
           {current && !current.archivedAt ? (
             <CreatorDisplayNamesEditor
-              key={current.id}
+              key={`names-${current.id}`}
               celebrityId={current.id}
               names={displayNames?.find((row) => row.celebrityId === current.id)?.names ?? {}}
               englishName={current.localizations.en?.name ?? current.slug}
@@ -891,7 +891,7 @@ function CelebrityCms({
           ) : null}
           {current && !current.archivedAt ? (
             <PlatformFollowersEditor
-              key={current.id}
+              key={`followers-${current.id}`}
               celebrityId={current.id}
               rows={followers.filter((row) => row.celebrityId === current.id)}
               unavailable={followersUnavailable}
@@ -902,7 +902,7 @@ function CelebrityCms({
           ) : null}
           {current ? (
             <ImageRoleEditor
-              key={current.id}
+              key={`image-roles-${current.id}`}
               ownerType="celebrity"
               ownerId={current.id}
               locale={locale}
