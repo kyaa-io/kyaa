@@ -102,7 +102,7 @@ export function ChemiHome({
               );
             })}
           {preview && category !== "games" && <Link className={styles.row} href={`/chemi/moabogi?locale=${locale}`}>
-            <img src="/chemi/thumb-fortune-128-v2.webp" alt="" />
+            <img src="/chemi/thumb-overview-128-v2.webp" alt="" />
             <span className={styles.rowCopy}><FanText role="item">{copy.overview}</FanText>
               <FanText role="meta">{[copy.fortune, copy.saju, copy.zodiac, copy.tarot].join(" · ")}</FanText></span>
           </Link>}
