@@ -22,7 +22,7 @@ const today = (attendance: unknown, hasPassport: boolean | null = true) => ({ ks
 const open = { attendedToday: false, streak: 0, nextBonusIn: 7 };
 const ui = (hasPassport?: boolean) => render(<DukjilProvider slug="aespa" locale="ko" hasPassport={hasPassport}><CreatorAttendanceDialog open onClose={() => {}} reviewHref="/aespa/passport" /></DukjilProvider>);
 
-beforeEach(() => { resetDukjilCatalogCache(); h.post.mockReset(); h.auth = true; h.catalog = active; h.today = today(open); h.failure = undefined; });
+beforeEach(() => { window.localStorage.clear(); resetDukjilCatalogCache(); h.post.mockReset(); h.auth = true; h.catalog = active; h.today = today(open); h.failure = undefined; });
 
 it("claims with the catalog number and settles to done", async () => {
   h.post.mockResolvedValue({ points: 2, streak: 1, bonusPoints: 0, stampId: "3f2b8a52-6c1d-4e7a-9b0a-1d2c3e4f5a6b", attendanceDate: "2026-11-05", replayed: false });
@@ -99,7 +99,7 @@ it("draws seven stamp places with one daily and one bonus reward row, and the ma
   expect(screen.getByText("매일 출석").parentElement).toHaveTextContent("+2");
   expect(screen.getByText("7일째 보너스").parentElement).toHaveTextContent("+12");
   expect(days[6]).toHaveAttribute("data-state", "today");
-  expect(days[0]).toHaveAttribute("data-state", "past");
+  expect(days[0]).toHaveAttribute("data-state", "done");
   expect(screen.getByRole("button", { name: /12P/ })).toBeInTheDocument();
 });
 it("names the page in every language", async () => {
@@ -129,4 +129,54 @@ it("shows the server's total once on the bonus day: the celebration and the done
   expect(done).toHaveTextContent("+12");
   expect(done.textContent).not.toMatch(/22/);
   expect(celebrateStamp).toHaveBeenCalledWith(expect.objectContaining({ points: 12, stamps: 1 }));
+});
+
+const heading = () => screen.getByRole("heading", { level: 3 });
+it("title 1/3: someone who never attended gets the first-stamp title", async () => {
+  ui(true);
+  await screen.findByRole("dialog");
+  expect(heading()).toHaveTextContent("오늘 첫 스탬프를 찍어요");
+});
+it("title 2/3: a running streak keeps the streak title", async () => {
+  h.today = today({ attendedToday: false, streak: 3, nextBonusIn: 4 });
+  window.localStorage.setItem("kyaa:attendance-seen:u:aespa", "2026-11-04");
+  ui(true);
+  await screen.findByRole("dialog");
+  expect(heading()).toHaveTextContent("연속 3일");
+});
+it("title 3/3: streak back at 0 after attending before says to pick it up again from today", async () => {
+  window.localStorage.setItem("kyaa:attendance-seen:u:aespa", "2026-11-02");
+  ui(true);
+  await screen.findByRole("dialog");
+  await waitFor(() => expect(heading()).toHaveTextContent("오늘부터 다시 이어가요"));
+  expect(screen.getAllByRole("listitem")[0]).toHaveAttribute("data-state", "today");
+});
+it("after the claim the next cell is marked and tomorrow's catalog amount is shown, bonus included", async () => {
+  h.today = today({ attendedToday: false, streak: 5, nextBonusIn: 2 });
+  h.post.mockResolvedValue({ points: 2, streak: 6, bonusPoints: 0, stampId: null, attendanceDate: "2026-11-05", replayed: false });
+  ui(true);
+  fireEvent.click(await screen.findByRole("button", { name: /2/ }));
+  await waitFor(() => expect(screen.getByRole("status")).toBeInTheDocument());
+  const days = screen.getAllByRole("listitem");
+  expect(days[6]).toHaveAttribute("data-state", "tomorrow");
+  expect(document.querySelector("[data-attendance-tomorrow='7']")).toHaveTextContent("+12");
+  // 내일 줄이 보너스 금액을 말하므로 표의 보너스 줄은 겹쳐 쓰지 않는다.
+  expect(screen.queryByText("7일째 보너스")).toBeNull();
+  expect(screen.getByText("매일 출석").parentElement).toHaveTextContent("+2");
+});
+it("on an ordinary tomorrow the daily row gives way to the tomorrow row and the bonus row stays", async () => {
+  h.today = today({ attendedToday: true, streak: 1, nextBonusIn: 6 });
+  ui(true);
+  await screen.findByRole("status");
+  // 공통 진행 막대는 --mission-fill(0~1)로 채운다. width 만 주면 채움이 0으로 남는다.
+  expect((screen.getByRole("progressbar").firstElementChild as HTMLElement).style.getPropertyValue("--mission-fill")).toBe(String(1 / 7));
+  expect(document.querySelector("[data-attendance-tomorrow='2']")).toHaveTextContent("+2");
+  expect(screen.queryByText("매일 출석")).toBeNull();
+  expect(screen.getByText("7일째 보너스").parentElement).toHaveTextContent("+12");
+});
+it("remembers the attendance on this device once the server says it is done", async () => {
+  h.today = today({ attendedToday: true, streak: 3, nextBonusIn: 4 });
+  ui(true);
+  await screen.findByRole("status");
+  expect(window.localStorage.getItem("kyaa:attendance-seen:u:aespa")).toBe("2026-11-05");
 });

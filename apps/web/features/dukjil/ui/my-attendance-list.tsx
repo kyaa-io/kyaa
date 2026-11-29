@@ -18,6 +18,7 @@ import { dukjilText } from "./dukjil-copy";
 import { DukjilProvider, useDukjil } from "./dukjil-provider";
 import { AttendanceAvatars } from "./attendance-avatars";
 import { EarnBadge } from "./earn-badge";
+import { rememberAttended } from "./attendance-memory";
 import { StreakBand } from "./streak-band";
 import { FanMissionList, FanMissionRow } from "./fan-mission-row";
 import { JOINED_PAGES_PATH, attendanceListPath } from "./use-attended-anywhere";
@@ -76,6 +77,13 @@ export function MyAttendanceList({ locale, section }: { locale: AppLocale; secti
   const retryRef = useRef(retry), callbacks = useRef(section);
   useEffect(() => { retryRef.current = retry; callbacks.current = section; });
   const byId = new Map(status.data?.items.map(item => [item.celebrityId, item]));
+  // 오늘 찍은 페이지는 이 기기에 기록해 둔다. 며칠 뒤 연속이 0으로 돌아와도 '처음'이 아니라 '다시 이어가기'로 말하기 위해서다.
+  const statusDate = status.data?.kstDate, ownerKey = auth.ownerKey;
+  const attendedSlugs = creators.filter(page => byId.get(page.celebrityId!)?.attendedToday).map(page => page.slug).join(",");
+  useEffect(() => {
+    if (!statusDate) return;
+    for (const slug of attendedSlugs ? attendedSlugs.split(",") : []) rememberAttended(ownerKey, slug, statusDate);
+  }, [statusDate, ownerKey, attendedSlugs]);
   const sorted = section ? [...creators].sort((a, b) => order(byId.get(a.celebrityId!)) - order(byId.get(b.celebrityId!))) : creators;
   const shown = section && !expanded ? sorted.slice(0, section.limit) : sorted;
   const actionPage = !loading && !failed ? shown.find(page => canCheckIn(byId.get(page.celebrityId!))) : undefined;

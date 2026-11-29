@@ -254,5 +254,8 @@
   ],
   "prod-hotfix-announced": [
     "release-notes/2026-11-28-raffle-enter-main.json"
+  ],
+  "attend-streak-recover": [
+    "release-notes/2026-11-29-attend-streak-recover.json"
   ]
 }
