@@ -5,6 +5,8 @@ import { canonicalUrl, contentPageMetadata, isEndedRegularLive, isNoContentPath,
 import { buildSitemap } from "./sitemap";
 import robots from "@/app/robots";
 import { htmlLimitedBots } from "./bots";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 describe("public search and sharing metadata", () => {
   describe("share picture origin per environment", () => {
@@ -179,4 +181,18 @@ it("accepts only public raffle catalog/detail paths with their actual language p
   const raffles = map.filter(page => page.url.includes("/raffles"));
   expect(raffles).toHaveLength(3);
   expect(raffles.find(page => page.url.includes(id))?.alternates?.languages).toEqual({ ko: `https://kyaa.io/c/artist/raffles/${id}?locale=ko` });
+});
+
+describe("llms.txt fan page list", () => {
+  const text = readFileSync(join(process.cwd(), "public/llms.txt"), "utf8");
+  it("points at the directory the sitemap offers and copies no creator address that could drift from the sitemap's public set", () => {
+    const sitemap = new Set(buildSitemap([{ path: "/elina", locale: "en" }]).map(entry => entry.url));
+    const links = [...text.matchAll(/\]\((https:\/\/kyaa\.io[^)]*)\)/g)].map(match => new URL(match[1]!));
+    const fanPages = text.match(/- \[Fan pages\]\(([^)]+)\)/)![1]!;
+    expect(sitemap.has(fanPages)).toBe(true);
+    expect(links.map(link => link.pathname)).not.toContain("/celebrities");
+    const fixed = new Set(["/", "/guide", "/sitemap.xml", "/pages/groups", "/live/calendar"]);
+    expect(links.filter(link => !fixed.has(link.pathname)).map(link => link.href)).toEqual([]);
+    expect(text).toContain("https://kyaa.io/sitemap.xml");
+  });
 });

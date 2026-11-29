@@ -28,7 +28,7 @@ export type SignupTouches = { first: Touch; last: Touch; handoff: SignupHandoff 
 export function signupHandoff(first: Touch, last: Touch): SignupHandoff {
   const touch = pickKnownTouch(first, last);
   const classified = classifyAcquisitionChannel({
-    searchParams: new URLSearchParams({ ...(touch.med ? { utm_medium: touch.med } : {}), ...(touch.clk ? { [touch.clk]: "1" } : {}) }),
+    searchParams: new URLSearchParams({ ...(touch.src ? { utm_source: touch.src } : {}), ...(touch.med ? { utm_medium: touch.med } : {}), ...(touch.clk ? { [touch.clk]: "1" } : {}) }),
     referrer: touch.rh ? `https://${touch.rh}/` : "",
     siteOrigin: SITE_URL,
   });
