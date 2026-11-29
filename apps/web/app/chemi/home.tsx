@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import Link from "@/components/fan-ui/hover-prefetch-link";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { FanTabs } from "@/components/fan-ui/fan-tabs";
@@ -12,6 +12,8 @@ import { AffinityBadge } from "@/features/chemi/ui/affinity-badge";
 import { getGrowthCopy } from "./growth/copy";
 import { EARN, entries, typePath } from "./contents";
 import { ChemiGrowth } from "./growth/growth";
+import { CreatorChoiceDialog, type CreatorChoiceLabels } from "@/features/chemi/ui/reading-creator-picker";
+import { choiceContentOf, type ChoiceContent } from "@/features/chemi/ui/creator-choice";
 import styles from "./home.module.css";
 
 export type HomeCopy =
@@ -26,6 +28,7 @@ export function ChemiHome({
   seasonalTitle,
   weeklyRankings,
   matchAvailable = false,
+  choiceLabels,
 }: {
   copy: HomeCopy;
   locale: string;
@@ -35,7 +38,10 @@ export function ChemiHome({
   seasonalTitle?: string;
   weeklyRankings: boolean;
   matchAvailable?: boolean;
+  choiceLabels?: CreatorChoiceLabels;
 }) {
+  // 풀이 줄·배너를 누르면 다른 화면으로 가지 않고 이 목록 위에서 최애를 고른다(모달 / 390 바닥 시트).
+  const [choosing, setChoosing] = useState<ChoiceContent | null>(null);
   const [category, setCategory] = useState("all");
   const [activeIndex, setActiveIndex] = useState(0);
   const readings = useTodayReadings();
@@ -46,6 +52,12 @@ export function ChemiHome({
   }));
   // 4글자 궁합은 배너 없는 목록 전용 콘텐츠다(친밀 EXP 없음).
   const listed = [...activities, { id: "type" as const, type: "readings" as const, href: `${typePath}?locale=${locale}` }];
+  function pickFirst(event: MouseEvent<HTMLAnchorElement>, href: string | null) {
+    const content = choiceContentOf(href);
+    if (!content || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    setChoosing(content);
+  }
   if (growth)
     return <ChemiGrowth locale={locale} home={copy} matchAvailable={matchAvailable} />;
   return (
@@ -54,7 +66,7 @@ export function ChemiHome({
         ...activities,
         ...(christmas ? [{ id: "christmas" as const, type: "readings" as const, href: `/chemi/christmas?locale=${locale}` }] : []),
         ...(seasonalTitle ? [{ id: "newyear" as const, type: "readings" as const, href: `/chemi/newyear?locale=${locale}` }] : []),
-      ]} index={activeIndex} setIndex={setActiveIndex} />
+      ]} index={activeIndex} setIndex={setActiveIndex} onChoose={setChoosing} />
       {weeklyRankings && <WeeklyRankings copy={copy} locale={locale} matchAvailable={matchAvailable} />}
       <section>
         <FanTabs
@@ -97,6 +109,7 @@ export function ChemiHome({
                   className={styles.row}
                   data-selected={active}
                   href={destination}
+                  onClick={(event) => pickFirst(event, destination)}
                 >
                   {content}
                 </Link>
@@ -107,13 +120,15 @@ export function ChemiHome({
                 </div>
               );
             })}
-          {preview && category !== "games" && <Link className={styles.row} href={`/chemi/moabogi?locale=${locale}`}>
-            <img src="/chemi/thumb-fortune-128-v2.webp" alt="" />
+          {preview && category !== "games" && <Link className={styles.row} href={`/chemi/moabogi?locale=${locale}`} onClick={(event) => pickFirst(event, `/chemi/moabogi?locale=${locale}`)}>
+            <img src="/chemi/thumb-overview-128-v2.webp" alt="" />
             <span className={styles.rowCopy}><FanText role="item">{copy.overview}</FanText>
               <FanText role="meta">{[copy.fortune, copy.saju, copy.zodiac, copy.tarot].join(" · ")}</FanText></span>
           </Link>}
         </div>
       </section>
+      {choosing && <CreatorChoiceDialog open content={choosing} locale={locale} labels={choiceLabels}
+        onOpenChange={(open) => { if (!open) setChoosing(null); }} />}
     </div>
   );
 }

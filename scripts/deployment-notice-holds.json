@@ -204,7 +204,9 @@
     "release-notes/2026-11-29-chemi-fortune-depth.json",
     "release-notes/2026-11-30-chemi-andong-map.json",
     "release-notes/2026-11-30-chemi-map-entry-card.json",
-    "release-notes/2026-11-30-chemi-newyear-months.json"
+    "release-notes/2026-11-30-chemi-newyear-months.json",
+    "release-notes/2026-11-30-chemi-home-webtoon.json",
+    "release-notes/2026-11-30-chemi-fortune-flow.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

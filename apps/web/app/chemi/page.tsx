@@ -22,7 +22,7 @@ export default async function ChemiPage({
   if (!chemiEnabled()) notFound();
   const params = await searchParams;
   const locale = parseAppLocale(params.locale);
-  const { home: copy, newyear } = (
+  const { home: copy, newyear, readingUi } = (
     await import(`@/features/chemi/i18n/locales/${locale}/chemi.json`)
   ).default;
   const preview = chemiPreview();
@@ -47,7 +47,7 @@ export default async function ChemiPage({
             },
           ]}
         />
-        <ChemiHome seasonalTitle={newYearAvailable(preview) ? newyear.title : undefined} christmas={christmasAvailable(preview)} matchAvailable={Boolean(getMatchPhotos())} preview={preview} weeklyRankings={chemiWeeklyRankingsEnabled()} copy={copy} locale={locale} growth={growth} />
+        <ChemiHome seasonalTitle={newYearAvailable(preview) ? newyear.title : undefined} christmas={christmasAvailable(preview)} matchAvailable={Boolean(getMatchPhotos())} preview={preview} weeklyRankings={chemiWeeklyRankingsEnabled()} copy={copy} choiceLabels={{ todayFortune: readingUi.todayFortune, favorite: readingUi.favorite, close: readingUi.close }} locale={locale} growth={growth} />
       </FanContentContainer>
     </FanAppFrame>
   );
