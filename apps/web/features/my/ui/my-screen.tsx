@@ -80,7 +80,7 @@ const copy = {
     title: "MY", profileSummary: "내 팬 활동",
     
     login: "로그인하기", loading: "팬 활동을 불러오는 중이에요.", error: "팬 활동을 불러오지 못했어요.", retry: "다시 시도",
-    creators: "내 최애", 
+    creators: "내 최애", cardCreator: "이 카드 크리에이터 바꾸기",
     noCreators: "아직 등록한 최애가 없어요.", findCreator: "최애 찾기", live: "내 예약 LIVE", upcoming: "예약 완료",
     history: "지난 LIVE", noLive: "예약한 LIVE가 없어요.", browseLive: "LIVE 둘러보기", rewards: "받은 혜택",
     collection: "최근 수집",
@@ -102,7 +102,7 @@ const copy = {
     title: "MY", profileSummary: "My fan activity",
     
     login: "Sign in", loading: "Loading your fan activity.", error: "We couldn’t load your fan activity.", retry: "Try again",
-    creators: "My favorites", 
+    creators: "My favorites", cardCreator: "Change creator for this card",
     noCreators: "No favorites added yet.", findCreator: "Find favorites", live: "My reserved LIVE", upcoming: "Reserved",
     history: "Past LIVE", noLive: "No reserved LIVE events.", browseLive: "Browse LIVE", rewards: "My rewards",
     collection: "Recent collection",
@@ -124,7 +124,7 @@ const copy = {
     title: "MY", profileSummary: localizedMessages.ma73150e96afb[translationLocale],
     
     login: localizedMessages.m31d61c3cc601[translationLocale], loading: localizedMessages.m03449d54333c[translationLocale], error: localizedMessages.mff567c545ea0[translationLocale], retry: localizedMessages.mb0a068fe8172[translationLocale],
-    creators: localizedMessages.madfe76fc03d1[translationLocale], 
+    creators: localizedMessages.madfe76fc03d1[translationLocale], cardCreator: localizedMessages.m4c1a9d0e7b52[translationLocale],
     noCreators: localizedMessages.mee9c567663d7[translationLocale], findCreator: localizedMessages.m0af6a3088bb5[translationLocale], live: localizedMessages.m3190c29eddca[translationLocale], upcoming: localizedMessages.m0de14525bbe6[translationLocale],
     history: localizedMessages.m9337541996b3[translationLocale], noLive: localizedMessages.me7c44c442e4d[translationLocale], browseLive: localizedMessages.m2f6fea140b72[translationLocale], rewards: localizedMessages.mfd30c394dc05[translationLocale],
     collection: localizedMessages.ma2be6d1414b6[translationLocale],
@@ -318,7 +318,7 @@ function Dashboard({ summary, locale, avatarResource, refreshSummary, selectedSl
   }, [onSelectSlug, openRecent, targetPassport]);
 
   if (groupsEnabled) {
-    const labels = { title: t.myPassport, detail: myHomeText(locale, "viewDetails"), noCreators: t.noCreators, findCreator: t.findCreator, loadError: w.error, retry: w.retry, creators: t.creators };
+    const labels = { title: t.myPassport, detail: myHomeText(locale, "viewDetails"), noCreators: t.noCreators, findCreator: t.findCreator, loadError: w.error, retry: w.retry, creators: t.cardCreator };
     const stamps = communityStamps.state.status === "ready" ? communityStamps.state.data.stamps : [];
     return <DukjilProvider locale={locale} accountToday={goodsMenu}><div className={styles.pencilMy}>
       <div className={styles.pencilSummary}>

@@ -134,9 +134,9 @@ it('puts the mileage in the profile row under the name, outside any card', () =>
 it('switches the passport card to the other favorite from the menu beside the title', async () => {
   renderMy();
   const card = screen.getByRole('region', { name: '내 패스포트' });
-  expect(within(card).queryByRole('button', { name: /^내 최애/ })).toBeInTheDocument();
+  expect(within(card).queryByRole('button', { name: /^이 카드 크리에이터 바꾸기/ })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /미인증 최애/ })).toBeNull();
-  fireEvent.click(within(card).getByRole('button', { name: /^내 최애/ }));
+  fireEvent.click(within(card).getByRole('button', { name: /^이 카드 크리에이터 바꾸기/ }));
   fireEvent.click(await screen.findByRole('menuitemradio', { name: '두번째' }));
   expect(within(card).getByText('이번 쪽 1/9')).toBeInTheDocument();
   expect(within(card).getByText('실버까지 도장 1칸')).toBeInTheDocument();
@@ -146,7 +146,7 @@ it('hides the favorite menu when only one passport exists', () => {
   data.onlyFirstPassport = true;
   renderMy();
   const card = screen.getByRole('region', { name: '내 패스포트' });
-  expect(within(card).queryByRole('button', { name: /^내 최애/ })).toBeNull();
+  expect(within(card).queryByRole('button', { name: /^이 카드 크리에이터 바꾸기/ })).toBeNull();
   expect(within(card).getByRole('link', { name: '자세히 보기' })).toHaveAttribute('href', `/passports/${passportA}?locale=ko`);
 });
 
