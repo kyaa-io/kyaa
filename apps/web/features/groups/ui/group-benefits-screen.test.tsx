@@ -192,6 +192,22 @@ it('사용자 11/29 덕후인증 좌우 중복: 띠와 오른쪽 칸이 같은 �
  await screen.findByText('글쓰기');
  expect(bandOnly.container.querySelector('[data-dukjil-banner-slot]')).not.toHaveAttribute('data-side-repeat');
 });
+it('숨긴 띠의 목적지: 같은 캠페인의 오른쪽 배너가 이 탭 자신을 가리키면 띠의 목적지를 이어받고, 다른 곳을 가리키거나 띠가 없으면 제 목적지를 그대로 둔다',async()=>{
+ duoData(); const asset={id:uid(930),url:'/dukjil-side.webp',width:1440,height:2400,mimeType:'image/webp',revision:1};
+ // DEV 11/29: 오른쪽 배너는 /benefits(보고 있는 탭)라 띠를 숨기면 1280+ 에 안내(/guide/dukjil)로 가는 배너가 없어진다.
+ const band={id:uid(931),kind:'announcement' as const,celebrityId:null,placement:'dukjil_mid' as const,category:'guide' as const,title:'덕후인증 특별 이벤트 +1,000P',description:'',ctaLabel:'구매 인증하기',href:'/guide/dukjil',alt:'덕후인증 특별 이벤트 +1,000P',desktopImage:asset,mobileImage:null};
+ const side={...band,id:uid(932),placement:'dukjil_side' as const,ctaLabel:'혜택 보기',href:'/benefits'};
+ const sideHref=async(props:{banner?:typeof band,sideBanner:typeof side|typeof band})=>{
+  const view=render(<GroupBenefitsScreen locale='ko' {...props}/>);
+  await screen.findByText('글쓰기');
+  const href=view.container.querySelector('[data-dukjil-side-slot] a')!.getAttribute('href');
+  view.unmount();return href;
+ };
+ expect(await sideHref({banner:band,sideBanner:side})).toBe('/guide/dukjil?locale=ko');
+ expect(await sideHref({banner:band,sideBanner:{...side,href:'/notices'}})).toBe('/notices?locale=ko');
+ expect(await sideHref({banner:band,sideBanner:{...side,title:'다른 안내'}})).toBe('/benefits?locale=ko');
+ expect(await sideHref({sideBanner:side})).toBe('/benefits?locale=ko');
+});
 it('DUO: while the draw rests the card says so with one disabled enter button and no allowance',async()=>{
  duoData();render(<GroupBenefitsScreen locale='ko'/>);
  const lucky=await screen.findByRole('region',{name:groupBenefitsCopy('ko').lucky});
