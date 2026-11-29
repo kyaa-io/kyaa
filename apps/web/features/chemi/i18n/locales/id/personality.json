@@ -115,5 +115,352 @@
       "a": "mulai lebih awal dan bekerja stabil.",
       "b": "menunggu semangat datang lalu bekerja sekaligus."
     }
-  ]
+  ],
+  "match": {
+    "shapeName": {
+      "A": "Kotak perkakas yang sama",
+      "B": "Penggaris sama, mata berbeda",
+      "C": "Bahasa sama, arah berlawanan",
+      "D": "Bahasa sama, jam berbeda",
+      "E": "Mata sama, tolok ukur berbeda",
+      "F": "Dunia yang belum pernah kamu lihat",
+      "G": "Saling mengisi yang kosong",
+      "H": "Pos yang berlawanan"
+    },
+    "talk": {
+      "A": "Bicara setengah saja sudah nyambung. Satu pertanyaan memanggil pertanyaan lain, jadi obrolan terus menyambung. Kekuatan dan celah kalian juga sama.",
+      "B": "Kalian sama-sama penasaran \"ini sebenarnya bekerja bagaimana\". Penggaris untuk menilainya sama, tapi yang dilihat berbeda, jadi lewat satu sama lain kalian menemukan hal baru.",
+      "C": "Kalian berbicara dalam bahasa yang sama dengan arah berlawanan. Saat yang satu makin dalam ke dalam diri, yang lain melebar ke luar.",
+      "D": "Kalian sama-sama bicara dengan fakta dan alasan. Bedanya ada di jam. Yang satu mengikuti urutan yang sudah ditentukan, yang lain mengikuti jalan baru yang muncul.",
+      "E": "Kalian melihat hal yang sama tapi memilih berbeda. Yang satu menentukan dari masuk akal tidaknya, yang lain dari cocok tidaknya di hati.",
+      "F": "Kalian saling menjadi negeri yang belum pernah dikunjungi. Yang satu bertanya \"kenapa begitu?\", yang lain bertanya \"sekarang rasanya bagaimana?\"",
+      "G": "Hal yang paling dikuasai yang satu justru paling sulit bagi yang lain. Saat saling mengisi yang kosong, obrolan jadi lebih luas.",
+      "H": "Kalian melihat tempat yang sama tapi memegang pos yang berlawanan. Yang satu menjaga aliran perasaan, yang lain menjaga struktur pikiran."
+    },
+    "spice": {
+      "EI": "Kamu membuka obrolan, favoritmu mendengarkan dulu, lalu langsung masuk dalam sekaligus.",
+      "II": "Diam pun terasa nyaman. Kabar yang jarang tidak membuat kalian merasa terabaikan.",
+      "EE": "Kalian sama-sama cepat bicara, jadi obrolan tidak pernah ada celah.",
+      "IE": "Favoritmu membuka obrolan, kamu mendengarkan dulu, lalu langsung masuk dalam sekaligus."
+    },
+    "fanBring": {
+      "INTP": "menggali alasan sampai tuntas di kepala, lalu merangkai kemungkinan yang muncul",
+      "ISTP": "mencoba langsung dengan tangan untuk tahu cara kerjanya",
+      "ENTP": "melontarkan banyak ide dan menemukan celahnya lewat debat",
+      "ESTP": "bergerak lebih dulu dan membaca situasi di tempat",
+      "INFJ": "membaca perasaan di balik kata dan melihat arus besarnya",
+      "ISFJ": "mengingat orang dan detail sehari-hari lalu merawatnya",
+      "ENFJ": "menghubungkan orang dan menggali potensi tiap orang",
+      "ESFJ": "membaca suasana dan membuat semua orang nyaman",
+      "INTJ": "menggambar gambaran besar dan mendorongnya sampai kesimpulan",
+      "ISTJ": "mengingat apa yang pernah berhasil dan menyelesaikannya berurutan",
+      "ENTJ": "menyusun rencana dan memimpin orang menjalankannya",
+      "ESTJ": "menetapkan aturan dan tata tertib supaya semuanya berjalan",
+      "INFP": "menjaga apa yang terasa benar bagimu dan mengisinya dengan imajinasi",
+      "ISFP": "merasakan indahnya saat ini dan mengungkapkannya dengan tenang",
+      "ENFP": "melimpahkan kemungkinan dan menghubungkan orang dengan antusias",
+      "ESFP": "menikmati saat ini dan membuat semua orang di sekitar ikut ceria"
+    },
+    "creatorBring": {
+      "changha": "menggali alasannya sampai masuk akal, lalu merangkai kemungkinan yang muncul",
+      "yuna": "menunjuk masalah sebenarnya di balik kata dalam satu kalimat, dan menerima perasaan lebih dulu",
+      "elina": "melihat kemungkinan lebih dulu, bereaksi besar, dan mengajakmu mencoba bersama"
+    },
+    "pairs": {
+      "changha": {
+        "INTP": {
+          "clash": "Kalian berdua paling kesulitan mengungkapkan perasaan, jadi rasa kecewa menumpuk tanpa ada yang bicara lebih dulu. Saat lelah, kalian mudah menganggap nada bicara satu sama lain sebagai penolakan.",
+          "fix": "Ungkapkan perasaan seperti data. Sebutkan dengan angka, misalnya \"sekarang kecewanya berapa dari sepuluh?\", dan serahkan ingatan janji ke alarm, bukan ke orang.",
+          "scene": "Kalian memutar dokumenter yang sama lalu berkali-kali bilang \"tunggu, itu masuk akal nggak sih?\" dan menekan jeda belasan kali. Menjelang fajar, kalian saling mengirim bahan yang masing-masing temukan.",
+          "line": "Sama kamu, bicara setengah saja sudah nyambung, enak banget. Tapi kalau kecewa, bilang pakai angka ya. Sekarang berapa?"
+        },
+        "ENTP": {
+          "clash": "Debat berubah jadi permainan siapa yang benar. Ide melimpah tapi tidak ada yang menutupnya.",
+          "fix": "Debatkan apa yang benar, bukan siapa yang benar. Pilih satu ide dari tumpukan semalaman itu dan beri nama.",
+          "scene": "Kalian merencanakan bisnis mustahil semalaman. Kamu melimpahkan kemungkinan dan Changha membangun kerangkanya.",
+          "line": "Kamu melimpahkan, aku membangun kerangka. Cukup cocok juga. Dari semua ini, mana yang benar-benar mau kita coba?"
+        },
+        "ISTP": {
+          "clash": "Kamu langsung mencoba, Changha berpikir dulu. Perbedaan kecepatan membuat salah satu tidak sabar.",
+          "fix": "Sebelum mulai, berpikirlah bersama lima menit, lalu turun tangan bersama.",
+          "scene": "Kalian membongkar gadget rusak bersama. Kamu mencari tahu dengan tangan, dan Changha menjelaskan kenapa benda itu rusak.",
+          "line": "Kamu pakai tangan, aku pakai kepala. Kenapa yang ini nggak jalan ya? Mau dibongkar dulu?"
+        },
+        "ESTP": {
+          "clash": "Kamu bergerak dulu, Changha menempelkan alasan dulu. Saat kecepatan berbeda, kalian sama-sama capek menunggu.",
+          "fix": "Sepakati bahwa kamu di depan dan Changha menginjak rem sekali.",
+          "scene": "Dalam perjalanan dadakan, kamu memilih jalan dan Changha membaca setiap rambu sampai habis.",
+          "line": "Kamu langsung jalan, aku yang membaca alasannya. Kali ini kita ke mana?"
+        },
+        "INTJ": {
+          "clash": "Kamu ingin kesimpulan, Changha ingin tetap terbuka. Saat memutuskan kalian berbeda.",
+          "fix": "Tetapkan tenggat saja, dan sebelum itu biarkan terbuka selama yang diinginkan.",
+          "scene": "Dalam gim strategi, kalian saling membaca langkah. Kamu mendorong satu garis, Changha melebarkannya jadi beberapa.",
+          "line": "Kamu mempersempit, aku terus melebarkan. Kalau cuma tenggatnya yang ditetapkan, bukannya pas buat kita berdua?"
+        },
+        "ENTJ": {
+          "clash": "Kamu memutuskan cepat, Changha ingin mencari celah sedikit lebih lama, dan itu bisa terasa menekan.",
+          "fix": "Masukkan waktu untuk mencari celah ke jadwal lebih dulu.",
+          "scene": "Dalam proyek bersama, kamu menyusun jadwal dan Changha menangani peninjauan.",
+          "line": "Aku percaya rencanamu. Bisa nggak kamu masukkan waktu buat aku mencari celah ke jadwalnya?"
+        },
+        "ISTJ": {
+          "clash": "Jam kalian berbeda. Kamu suka urutan yang sudah ditetapkan, Changha ingin mengubah arah saat melihat kemungkinan baru, dan perubahan tanpa pemberitahuan membuatmu cemas.",
+          "fix": "Kamu membangun kerangka dan Changha memegang tiga puluh menit kosong. Saat mengubah arah, sampaikan alasan dan alternatifnya sekaligus.",
+          "scene": "Kamu membawa jadwal perjalanan, dan Changha sambil melihat peta bertanya \"di ujung gang ini ada apa ya?\" Di jadwal muncul \"slot Changha\" tiga puluh menit.",
+          "line": "Ada rencanamu bikin aku anehnya tenang. Tapi boleh nggak aku sisakan tiga puluh menit kosong?"
+        },
+        "ESTJ": {
+          "clash": "Kamu suka aturan dan ketertiban, Changha ingin tahu alasan di balik aturan. \"Dari dulu memang begitu\" terdengar seperti aturan tanpa alasan.",
+          "fix": "Alih-alih \"dari dulu\", katakan \"waktu aku coba, ternyata begini\".",
+          "scene": "Kalian mengemas barang untuk pindahan. Kamu membuat daftar dan Changha bertanya \"kardus ini beneran perlu?\"",
+          "line": "Waktu kamu merapikan, aku cuma bertanya dan semuanya tetap jalan. Mau kita lihat bareng kenapa kardus ini diperlukan?"
+        },
+        "INFP": {
+          "clash": "Kamu memutuskan dari kecocokan hati, Changha dari masuk akalnya. Kadang terasa seperti perasaanmu sedang dianalisis.",
+          "fix": "Katakan \"aku suka\" dulu, alasannya dipikirkan belakangan.",
+          "scene": "Kalian mengarang cerita bersama. Kamu mengisi suasana dan Changha menetapkan aturan dunia itu.",
+          "line": "Aku penasaran hatimu condong ke mana. Apa hal pertama yang kamu bayangkan di adegan itu?"
+        },
+        "ENFP": {
+          "clash": "Kamu memutuskan dengan \"aku suka\", Changha dengan \"masuk akal\". Saat Changha bertanya \"kenapa kamu suka?\", kamu bisa merasa hatimu sedang dinilai.",
+          "fix": "Tetapkan urutannya: \"suka dulu, alasan belakangan\". Saat menutup, pilih satu hal saja untuk diselesaikan hari ini.",
+          "scene": "Kalian mulai permainan \"bagaimana kalau\". \"Kalau kucing bisa bicara, kata pertamanya apa?\" dan Changha menjawab \"pertama harus diputuskan suaranya bekerja bagaimana\". Satu jam kemudian kalian sedang menulis konstitusi negara kucing.",
+          "line": "Dengar kamu bicara bikin kepalaku sibuk terus, dan aku suka. Tapi ide itu awalnya dari mana sih?"
+        },
+        "ISFP": {
+          "clash": "Kamu ingin membicarakan rasanya sekarang, Changha menjelaskan prinsip di baliknya. Perasaan yang dijelaskan bisa terasa perih.",
+          "fix": "Sebelum menjelaskan, tanyakan \"tadi rasanya bagaimana?\"",
+          "scene": "Setelah pameran, kamu bicara soal warna dan Changha bicara soal teknik. Digabung, karyanya terlihat dua kali.",
+          "line": "Kamu lihat warna, aku lihat caranya. Berdua kita lihat dua kali. Bagian mana yang paling membekas di kamu?"
+        },
+        "ESFP": {
+          "clash": "Kamu ingin keluar, Changha ingin tahu alasannya dulu. Minat dan kecepatan berbeda.",
+          "fix": "Satu hari dengan caramu, satu hari dengan cara Changha.",
+          "scene": "Di tengah festival, Changha mulai menjelaskan cara lampu bekerja, lalu akhirnya ikut berlari bersamamu.",
+          "line": "Gara-gara kamu, aku jadi keluar. Boleh aku jelaskan kenapa lampu-lampu itu menyala begitu?"
+        },
+        "ISFJ": {
+          "clash": "Begitu kepedulianmu dianggap biasa, kecewa menumpuk, dan Changha yang kaku soal perasaan terlambat berterima kasih.",
+          "fix": "Ucapkan terima kasih di hari yang sama. Kalau sulit dengan kata, gantikan dengan satu tindakan.",
+          "scene": "Kamu ingat hari jadi, dan Changha menempelkan gadget aneh pada hadiahnya. Tiap hari jadi, makin aneh sedikit.",
+          "line": "Aku tahu semua yang kamu lakukan buatku. Aku kaku soal kata-kata, tapi hari ini aku mau bilang satu hal yang kusyukuri. Mulai dari mana ya?"
+        },
+        "ESFJ": {
+          "clash": "Suasana dan mengungkapkan perasaan penting bagimu, sedangkan Changha tidak banyak bicara dan diam-diam menyebut intinya. Kamu tidak bisa membedakan itu kaku atau tidak peduli.",
+          "fix": "Minta Changha menunjukkan perasaan lewat satu tindakan, bukan kata-kata.",
+          "scene": "Di acara kumpul, kamu menghubungkan orang-orang dan Changha mengobrol mendalam dengan satu orang di pojok.",
+          "line": "Aku kagum caramu menghubungkan orang. Aku tipe yang mendalam dengan satu orang. Hari ini aku harus ngobrol sama siapa?"
+        },
+        "INFJ": {
+          "clash": "Kamu bicara dari intuisi, Changha bertanya \"buktinya apa?\" Kadang terasa seperti intuisimu diragukan.",
+          "fix": "Anggap intuisi sebagai satu data lagi, lalu cari buktinya bersama.",
+          "scene": "Kalian mengobrol filsafat jam dua pagi. Kamu bicara soal aliran perasaan dan Changha soal struktur pikiran.",
+          "line": "Intuisimu seperti data yang belum punya buktinya. Mau kita telusuri bareng dari mana perasaan itu datang?"
+        },
+        "ENFJ": {
+          "clash": "Kamu peduli dengan terencana, Changha spontan. Kepedulianmu bisa terasa seperti bingkai.",
+          "fix": "Tetapkan satu peran untuk dipegang Changha.",
+          "scene": "Di acara kumpul yang kamu atur, Changha bertugas mengajukan pertanyaan.",
+          "line": "Di acara yang kamu atur, aku cuma perlu bertanya, jadi mudah. Peranku hari ini apa?"
+        }
+      },
+      "yuna": {
+        "INFJ": {
+          "clash": "Kalian berdua menyimpan isi hati lama. Meski kecewa, kalian menunggu yang lain menyadarinya, sehingga kata-katanya terlambat.",
+          "fix": "Katakan dulu dalam satu kalimat, \"sekarang ini lagi mengganjal di hati\".",
+          "scene": "Kalian duduk bersama tanpa berkata apa-apa, lalu membuka topik yang sama di saat yang sama.",
+          "line": "Sama kamu, aku nggak perlu menjelaskan, jadi nyaman. Tapi kali ini ucapkan ya. Apa yang mengganjal?"
+        },
+        "ENFJ": {
+          "clash": "Kamu kelelahan merawat orang, dan Yuna lebih dulu menyadari perasaanmu. Sulit berpura-pura baik-baik saja.",
+          "fix": "Kurangi sedikit merawat orang lain, dan sisihkan waktu terpisah untuk membicarakan dirimu.",
+          "scene": "Kamu mengatur tempat duduk supaya semua nyaman, dan Yuna diam-diam duduk di sebelah orang yang paling pendiam.",
+          "line": "Aku lihat kamu merawat semua orang. Tapi hari ini, siapa yang merawat kamu?"
+        },
+        "ISFJ": {
+          "clash": "Kamu bicara dari pengalaman yang diingat, Yuna bicara ke mana semuanya menuju. Saat kamu bilang \"yang lalu begini\", Yuna bertanya \"lalu ujungnya ke mana?\"",
+          "fix": "Bagi tugas: pengalaman sebagai bukti, arus sebagai arah.",
+          "scene": "Kamu mengungkit kumpul yang lalu, dan Yuna menyebut dalam satu kalimat bagaimana kumpul berikutnya.",
+          "line": "Karena kamu ingat, aku bisa melihat alurnya. Apa yang paling membekas dari yang lalu?"
+        },
+        "ESFJ": {
+          "clash": "Kamu berusaha menyesuaikan suasana, Yuna menyebutkan hal dengan jujur. Bisa terdengar seperti merusak suasana.",
+          "fix": "Terima perasaannya dulu, lalu sebut intinya dalam satu kalimat.",
+          "scene": "Di acara kumpul, kamu membaca reaksi semua orang dan Yuna menyebut satu hal yang tidak diucapkan siapa pun.",
+          "line": "Aku suka caramu membuat semua orang nyaman. Tapi kamu mau jujur sekali saja, kamu sendiri nyaman nggak?"
+        },
+        "INFP": {
+          "clash": "Kalian sama-sama menimbang perasaan, tapi arahnya berlawanan. Kamu mengikuti hatimu sendiri, Yuna mengikuti hati semua orang.",
+          "fix": "Sebutkan ukuranmu sendiri dan ukuran orang lain, satu kalimat masing-masing.",
+          "scene": "Kalian menonton film bersama. Kamu bicara soal rasa sebuah adegan sementara Yuna bicara soal aliran antartokoh.",
+          "line": "Kamu melihat apa yang benar bagi hati, aku melihat apa yang ada di antara orang-orang. Apa yang paling ingin kamu lindungi?"
+        },
+        "ENFP": {
+          "clash": "Kamu melimpahkan banyak kemungkinan dan Yuna mempersempitnya jadi satu. Ceritamu bisa terasa mengecil.",
+          "fix": "Sebelum Yuna menyebutnya, pilih sendiri yang paling menarikmu.",
+          "scene": "Kamu melempar sepuluh ide dan Yuna memilih satu yang benar-benar kamu inginkan.",
+          "line": "Ada satu ide yang bikin jantungmu berdebar, ingat nggak? Yang mana?"
+        },
+        "ISFP": {
+          "clash": "Kamu mengikuti rasa saat ini, Yuna mengikuti arus. Spontanitasmu tak terduga bagi Yuna, dan itu bikin gelisah.",
+          "fix": "Katakan rencana besar sebelumnya, sisanya ikuti perasaan hari itu.",
+          "scene": "Saat jalan-jalan, kamu memotret apa yang menarik matamu, dan Yuna menyebut kenapa pemandangan itu akan membekas di kamu.",
+          "line": "Yang kamu lihat itu sekarang, yang aku lihat itu nanti. Adegan mana yang paling membekas hari ini?"
+        },
+        "ESFP": {
+          "clash": "Kamu ingin menikmati saat ini, Yuna butuh waktu tenang untuk berpikir. Kecepatan dan energinya berbeda.",
+          "fix": "Bagi waktu jadi bermain bersama dan istirahat sendiri.",
+          "scene": "Kamu mengusulkan mengubah tempat bertemu seketika, Yuna mengusulkan tempat yang tenang.",
+          "line": "Di sebelahmu suasana jadi cerah. Aku juga boleh minta waktu untuk mengisi tenaga?"
+        },
+        "INTJ": {
+          "clash": "Kamu mencapai kesimpulan dengan logika, Yuna membaca arus dengan perasaan. Kalian melihat ke arah yang sama dengan alasan berbeda.",
+          "fix": "Tambahkan satu variabel perasaan manusia ke kesimpulanmu, dan lampirkan satu bukti pada intuisi Yuna.",
+          "scene": "Kamu menyusun rencana dengan bagan langkah, dan Yuna bicara soal bagaimana rencana itu akan terasa bagi orang-orang.",
+          "line": "Rencanamu kokoh. Kita lihat saja bagaimana dampaknya ke orang-orang?"
+        },
+        "ENTJ": {
+          "clash": "Kamu mendorong maju, Yuna memeriksa perasaan di bawahnya. Kecepatanmu bisa tampak seperti tekanan bagi Yuna.",
+          "fix": "Sebelum memutuskan, tanyakan sekali pada Yuna apa yang membebaninya.",
+          "scene": "Kamu merapikan agenda rapat, dan Yuna menambahkan satu kekhawatiran yang tidak diangkat siapa pun, dalam satu kalimat.",
+          "line": "Dorongan kamu menyelesaikan banyak hal. Tapi sekarang ada nggak yang merasa tidak tenang?"
+        },
+        "ISTJ": {
+          "clash": "Kamu suka urutan yang sudah ditetapkan dan fakta, Yuna melihat arus dan makna lebih dulu. \"Dari dulu begini\" darimu adalah aturan tanpa alasan bagi Yuna.",
+          "fix": "Kamu menyebut urutannya, Yuna menyebut alasannya, satu kalimat masing-masing.",
+          "scene": "Kamu menunjukkan jadwal dan Yuna bertanya kamu ingin merasa seperti apa setelah selesai.",
+          "line": "Jadwalmu itu yang kupercaya. Kamu ingin merasa seperti apa setelah selesai?"
+        },
+        "ESTJ": {
+          "clash": "Kamu merapikan dengan aturan, Yuna membaca perasaan orang. Caramu merapikan bisa terasa dingin.",
+          "fix": "Saat meneruskan hasilnya, tambahkan satu kalimat perasaan.",
+          "scene": "Kamu menetapkan aturan kelompok, dan Yuna diam-diam menunjuk siapa yang akan kesulitan.",
+          "line": "Aturanmu bikin semua orang mudah. Ada yang merasa sulit nggak?"
+        },
+        "ISTP": {
+          "clash": "Kamu sedikit bicara dan menunjukkan lewat tindakan, sedangkan Yuna ingin memastikan perasaan lewat kata.",
+          "fix": "Tawarkan satu tindakan dan satu kalimat sekaligus.",
+          "scene": "Kamu diam-diam memperbaiki barang rusak, dan Yuna lebih dulu berkata \"terima kasih\".",
+          "line": "Aku tahu kamu melakukan tanpa bicara. Tapi sekali ini aku ingin dengar juga. Rasanya gimana?"
+        },
+        "ESTP": {
+          "clash": "Kamu bergerak saat itu juga, Yuna bergerak setelah melihat arus. Saat kamu berlari duluan, Yuna mengikuti dengan gelisah.",
+          "fix": "Sebelum berlari, katakan dalam satu kalimat ke mana tujuannya.",
+          "scene": "Kamu memilih rute spontan, dan Yuna menyebut dalam satu kalimat ke mana jalan ini mungkin membawa.",
+          "line": "Aku suka kamu menarik di depan. Tapi bisa nggak kamu bilang dalam satu kalimat kita mau ke mana?"
+        },
+        "INTP": {
+          "clash": "Kamu bertanya dengan logika, Yuna menunjuk dengan intuisi. Saat kamu minta bukti, Yuna merasa intuisinya diragukan.",
+          "fix": "Anggap intuisi sebagai satu data lagi, lalu cari buktinya bersama.",
+          "scene": "Kalian membahas filsafat saat fajar. Kamu bicara soal struktur, Yuna soal arus, dan kalian sampai pada kesimpulan yang sama.",
+          "line": "Pertanyaanmu bikin intuisiku makin mantap. Tapi kali ini perasaannya datang sebelum buktinya. Tetap mau dengar?"
+        },
+        "ENTP": {
+          "clash": "Kamu mendorong kemungkinan lewat debat, Yuna membaca aliran perasaan. Saat kamu berdebat sebagai candaan, Yuna tidak bisa membedakan kamu serius atau tidak.",
+          "fix": "Saat berdebat, katakan dulu itu bercanda atau serius.",
+          "scene": "Kamu melimpahkan pandangan yang berlawanan, dan Yuna memilih hal yang benar-benar ingin kamu katakan.",
+          "line": "Bantahanmu seru. Tapi berapa banyak yang benar-benar kamu maksud?"
+        }
+      },
+      "elina": {
+        "ENFP": {
+          "clash": "Kalian berdua banyak ide, jadi awalnya melebar dan akhirnya kabur. Kalian sama-sama ingin diakui, jadi jeda pujian terasa menyakitkan.",
+          "fix": "Tetapkan tanggal selesai bersama saat memulai, dan ucapkan terima kasih segera.",
+          "scene": "Tiba-tiba kalian sama-sama memikirkan sepuluh proyek baru, dan sudah larut saat kalian memilih yang paling diinginkan.",
+          "line": "Kalau kita berdua, ide nggak akan habis! Tapi hari ini yang benar-benar kita selesaikan yang mana ya?"
+        },
+        "INFP": {
+          "clash": "Kamu memutuskan jauh di dalam hati, sedangkan Elina melebarkan kemungkinan. Saat kamu berpikir tenang, Elina mungkin bertanya terlalu cepat.",
+          "fix": "Beri waktu merapikan perasaan dulu, dan Elina menambahkan pandangannya belakangan.",
+          "scene": "Kamu membayangkan dengan tenang, dan Elina menambahkan cerita pada bayanganmu. Ceritamu terus tumbuh.",
+          "line": "Aku ingin dengar lebih banyak cerita di hatimu ya. Hatimu sedang di adegan mana sekarang?"
+        },
+        "ISFP": {
+          "clash": "Kamu diam-diam menjaga rasa saat ini, sedangkan Elina melimpahkan kemungkinan. Di samping tempomu, Elina bisa terasa cepat.",
+          "fix": "Saat Elina mengusulkan sesuatu, jawab \"sekarang cukup\" atau \"nanti sedikit lagi\".",
+          "scene": "Di kafe, kamu lama memandang cahaya di dekat jendela, dan Elina bicara tentang apa yang bisa dilakukan dengan cahaya itu.",
+          "line": "Aku juga ingin lihat apa yang kamu lihat ya. Tadi apa yang menarik matamu?"
+        },
+        "ESFP": {
+          "clash": "Kalian sama-sama ingin menikmati saat ini dan rencananya lemah. Sambil bermain, daftar hal yang harus dikerjakan tergeser.",
+          "fix": "Sebelum bermain, tetapkan satu hal yang harus dilakukan.",
+          "scene": "Tiba-tiba kalian sama-sama bilang ayo pergi ke mana saja, dan sambil membuka peta, kalian mencari tempat makan dulu.",
+          "line": "Kalau aku ajak keluar sekarang, kamu ikut ya? Kita pilih dulu yang paling seru untuk hari ini, mau?"
+        },
+        "INFJ": {
+          "clash": "Kamu membaca arus dan menyebutnya dalam satu kalimat, Elina bicara banyak kemungkinan. Satu kalimatmu bisa terdengar seperti menutup kemungkinan.",
+          "fix": "Ucapkan satu kalimatmu setelah Elina menyampaikan semua kemungkinan.",
+          "scene": "Saat Elina bicara soal beberapa jalan, kamu memilih jalan yang paling menarik hati dalam satu kalimat.",
+          "line": "Kadang kamu mengerti hatiku tanpa kata, dan aku kaget. Tapi hari ini, ucapkan juga ya?"
+        },
+        "ENFJ": {
+          "clash": "Kamu berusaha memimpin orang, sedangkan Elina menyebar dengan bebas. Rencanamu bisa terasa seperti bingkai bagi Elina.",
+          "fix": "Sediakan waktu dalam rencana yang bisa dipakai Elina dengan bebas.",
+          "scene": "Saat kamu merencanakan kumpul, Elina menyelipkan permainan tak terduga.",
+          "line": "Kamu terlihat keren saat merawat semua orang. Hari ini kita tambah satu hal baru bareng, yuk?"
+        },
+        "ISFJ": {
+          "clash": "Kamu stabil lewat ingatan dan pengalaman, sedangkan Elina terus mencoba hal baru. Terlalu banyak perubahan membuatmu lelah.",
+          "fix": "Bawa percobaan baru bersama satu hal yang sudah akrab.",
+          "scene": "Kamu menyebut toko langgananmu, dan Elina mengusulkan gang yang belum pernah dimasuki. Akhirnya kalian pergi ke dua-duanya.",
+          "line": "Terima kasih sudah selalu merawatku. Kali ini kita pergi juga ke satu tempat baru, yuk?"
+        },
+        "ESFJ": {
+          "clash": "Kamu merawat suasana dan orang, sedangkan Elina melimpahkan ide. Spontanitas Elina bisa mengguncang rencanamu.",
+          "fix": "Berimprovisasilah sepuasnya dalam waktu yang sudah ditetapkan.",
+          "scene": "Setelah kamu selesai menyiapkan kumpul, Elina mengusulkan satu permainan lagi dan suasana jadi dua kali lipat.",
+          "line": "Kamu sudah mengurus semuanya, jadi aku tenang. Hari ini main satu permainan lagi, yuk?"
+        },
+        "INTP": {
+          "clash": "Kamu bertanya dengan logika, sedangkan Elina memutuskan dengan perasaan. Saat kamu bertanya \"kenapa?\", Elina merasa hatinya dinilai.",
+          "fix": "Katakan \"aku suka\" dulu dan susun alasannya belakangan.",
+          "scene": "Saat Elina melempar permainan \"bagaimana kalau\", kamu mengusulkan menetapkan aturan dulu. Akhirnya kalian membangun satu dunia bersama.",
+          "line": "Kalau kamu tanya kenapa, pikiranku jadi rapi. Tapi bukankah lebih seru kalau kamu bilang suka dulu?"
+        },
+        "ENTP": {
+          "clash": "Kamu mendorong ide lewat debat, sedangkan Elina berusaha memilih yang dituju hatinya. Bantahanmu bisa terasa seperti penolakan bagi Elina.",
+          "fix": "Sebelum membantah, katakan dulu \"itu seru\".",
+          "scene": "Kalian bermain tenis meja ide. Elina melempar, kamu menangkap dan mengirim balik dari sisi seberang.",
+          "line": "Bertukar ide denganmu bikin waktu cepat berlalu! Tapi saat membantah, bilang seru dulu ya?"
+        },
+        "ISTP": {
+          "clash": "Kamu sedikit bicara dan lebih suka mencoba sendiri, sedangkan Elina berbagi perasaan lewat kata. Diammu terasa seperti jarak bagi Elina.",
+          "fix": "Pilih satu kegiatan untuk dilakukan bersama sebagai pengganti bicara, dan bicaralah sambil melakukannya.",
+          "scene": "Kamu diam-diam memperbaiki sesuatu, dan Elina terus berkata di sampingmu betapa menakjubkannya prosesnya.",
+          "line": "Keren banget cara kamu menyelesaikan sesuatu dengan tenang. Kalau di tengah jalan jadi sulit, kasih tahu aku ya?"
+        },
+        "ESTP": {
+          "clash": "Kamu bergerak saat itu juga, sedangkan Elina melebarkan kemungkinan. Kalian sama-sama spontan, jadi rencananya kosong.",
+          "fix": "Sebelum berangkat spontan, tetapkan saja jam pulangnya.",
+          "scene": "Tiba-tiba kalian sama-sama bilang ayo ke mana saja, dan baru melihat peta setelah tiba.",
+          "line": "Kalau kamu maju duluan, aku ikut dengan semangat. Hari ini kita ke mana ya?"
+        },
+        "ISTJ": {
+          "clash": "Kamu suka urutan yang sudah ditetapkan dan pengalaman, sedangkan Elina terus mengajukan kemungkinan baru. Rencana yang terus berubah membuatmu cemas.",
+          "fix": "Kamu membuat kerangkanya, dan Elina mengusulkan dengan bebas di celahnya.",
+          "scene": "Saat kamu membuat jadwal sempurna, Elina menambahkan \"waktu kejutan\" ke dalamnya.",
+          "line": "Ada rencanamu bikin aku merasa mantap. Boleh aku selipkan satu waktu kejutan?"
+        },
+        "ESTJ": {
+          "clash": "Kamu merapikan dengan aturan dan efisiensi, sedangkan Elina mengikuti apa yang menarik hatinya. Saat kamu bertanya \"kenapa tidak diikuti?\", Elina merasa terkurung.",
+          "fix": "Sepakati hanya dua aturan untuk dipatuhi dan bebas untuk sisanya.",
+          "scene": "Saat kamu membuat susunan acara, Elina menambahkan sudut improvisasi ke dalamnya.",
+          "line": "Kalau kamu yang merapikan, aku bisa bermain dengan tenang. Kita tetapkan dua aturan saja dan seru-seruan, mau?"
+        },
+        "INTJ": {
+          "clash": "Kamu mengikuti kesimpulan dan rencana, sedangkan Elina membiarkan kemungkinan tetap terbuka. Kesimpulanmu bisa terasa terlalu cepat bagi Elina.",
+          "fix": "Sebelum menyimpulkan, dengarkan dulu tiga kemungkinan dari Elina.",
+          "scene": "Saat kamu menjelaskan rencana, Elina bilang \"kalau begini bagaimana?\" dan mengajukan tiga kemungkinan.",
+          "line": "Rencanamu selalu melihat jauh ke depan, aku kagum. Tapi mau dengar tiga kemungkinan saja bareng aku?"
+        },
+        "ENTJ": {
+          "clash": "Kamu mendorong menuju tujuan, sedangkan Elina melihat perasaan orang dan kemungkinan. Kecepatanmu bisa mendesak Elina.",
+          "fix": "Saat menetapkan tujuan, biarkan Elina menyebut variabel perasaan manusia lebih dulu.",
+          "scene": "Saat kamu memimpin proyek, Elina mengusulkan cara agar tim menikmati pekerjaannya.",
+          "line": "Rasanya mantap kalau kamu yang memimpin. Tapi kita pikirkan bareng juga ya, gimana caranya tim kita jalan dengan senang?"
+        }
+      }
+    }
+  }
 }
