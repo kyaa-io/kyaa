@@ -9,6 +9,8 @@ import styles from "./fan-dialog.module.css";
 export type FanDialogPrimary = Readonly<{
   label: string;
   onClick: () => void;
+  /** 주면 버튼이 아니라 링크로 그린다(홍보·안내 창의 이동 버튼). */
+  href?: string;
   /** Marks an action that closes the overlay and navigates. */
   navigates?: boolean;
   loading?: boolean;
@@ -27,6 +29,10 @@ type FanOverlayBase = Readonly<{
   closeLabel: string;
   primary?: FanDialogPrimary;
   secondary?: FanDialogSecondary;
+  /** 바닥의 보조 선택(`오늘 하루 안 보기` 등). 1024 미만은 버튼 아래 가운데, 1024+는 버튼 왼쪽. */
+  footerStart?: ReactNode;
+  /** 뒤로 가기로 닫히게 기록 항목을 넣는다(기본). 사용자가 열지 않은 창은 false. */
+  trackHistory?: boolean;
   initialFocus?: RefObject<HTMLElement | null>;
   children?: ReactNode;
   className?: string;
@@ -63,11 +69,14 @@ export function useFanWide() {
   return wide;
 }
 
-function Footer({ primary, secondary, busy }: { primary?: FanDialogPrimary; secondary?: FanDialogSecondary; busy: boolean }) {
-  if (!primary && !secondary) return null;
+function Footer({ primary, secondary, start, busy }: { primary?: FanDialogPrimary; secondary?: FanDialogSecondary; start?: ReactNode; busy: boolean }) {
+  if (!primary && !secondary && !start) return null;
+  const variant = primary?.variant === "danger" ? "danger" : "primary";
   return <footer className={styles.footer}>
+    {start ? <div className={styles.footerStart}>{start}</div> : null}
     {secondary ? <FanAction variant="neutral" onClick={secondary.onClick} disabled={secondary.disabled || busy}>{secondary.label}</FanAction> : null}
-    {primary ? <FanAction variant={primary.variant === "danger" ? "danger" : "primary"} onClick={primary.onClick} disabled={primary.disabled} loading={primary.loading} data-overlay-navigates={primary.navigates ? "" : undefined}>{primary.label}</FanAction> : null}
+    {!primary ? null : primary.href ? <FanAction variant={variant} href={primary.href} onClick={primary.onClick}>{primary.label}</FanAction>
+      : <FanAction variant={variant} onClick={primary.onClick} disabled={primary.disabled} loading={primary.loading} data-overlay-navigates={primary.navigates ? "" : undefined}>{primary.label}</FanAction>}
   </footer>;
 }
 
@@ -82,7 +91,7 @@ function Head({ titleId, title, closeLabel, onClose, busy, handle }: { titleId: 
 }
 
 /** 바닥 시트(390)와 오른쪽 서랍(1024+). `AccessibleOverlay` 위에 머리·본문·바닥 구성을 붙인다. */
-export function FanSheet({ open, onOpenChange, title, description, closeLabel, primary, secondary, initialFocus, children, className, side = "auto", snap = "content", handle = true }: FanSheetProps) {
+export function FanSheet({ open, onOpenChange, title, description, closeLabel, primary, secondary, footerStart, trackHistory, initialFocus, children, className, side = "auto", snap = "content", handle = true }: FanSheetProps) {
   const id = useId();
   const wide = useFanWide();
   const resolved = side === "auto" ? (wide ? "right" : "bottom") : side;
@@ -95,6 +104,7 @@ export function FanSheet({ open, onOpenChange, title, description, closeLabel, p
     labelledBy={`${id}-title`}
     describedBy={description ? `${id}-desc` : undefined}
     initialFocusRef={initialFocus}
+    trackHistory={trackHistory}
     busy={busy}
     backdropClassName={`${styles.backdrop} ${resolved === "right" ? styles.backdropRight : styles.backdropBottom}`}
     contentClassName={[styles.panel, styles.sheet, styles[`side-${resolved}`], styles[`snap-${snap}`], className ?? ""].filter(Boolean).join(" ")}
@@ -102,17 +112,17 @@ export function FanSheet({ open, onOpenChange, title, description, closeLabel, p
     <Head titleId={`${id}-title`} title={title} closeLabel={closeLabel} onClose={close} busy={busy} handle={handle && resolved === "bottom"} />
     {description ? <p id={`${id}-desc`} className={styles.srOnly}>{description}</p> : null}
     <div className={styles.body} data-fan-overlay-body="">{children}</div>
-    <Footer primary={primary} secondary={secondary} busy={busy} />
+    <Footer primary={primary} secondary={secondary} start={footerStart} busy={busy} />
   </Overlay>;
 }
 
 /** 모달. 머리(제목 + X)·본문(최대 70vh 스크롤)·바닥(버튼 최대 2, 강조 버튼 오른쪽). `responsive`면 1024 미만에서 `FanSheet`. */
 export function FanDialog(props: FanDialogProps) {
-  const { open, onOpenChange, title, description, closeLabel, primary, secondary, initialFocus, children, className, size = "md", alert = false, responsive = false } = props;
+  const { open, onOpenChange, title, description, closeLabel, primary, secondary, footerStart, trackHistory, initialFocus, children, className, size = "md", alert = false, responsive = false } = props;
   const id = useId();
   const wide = useFanWide();
   if (responsive && !wide) {
-    return <FanSheet open={open} onOpenChange={onOpenChange} title={title} description={description} closeLabel={closeLabel} primary={primary} secondary={secondary} initialFocus={initialFocus} className={className} side="bottom">{children}</FanSheet>;
+    return <FanSheet open={open} onOpenChange={onOpenChange} title={title} description={description} closeLabel={closeLabel} primary={primary} secondary={secondary} footerStart={footerStart} trackHistory={trackHistory} initialFocus={initialFocus} className={className} side="bottom">{children}</FanSheet>;
   }
   const busy = Boolean(primary?.loading);
   const close = () => onOpenChange(false);
@@ -123,6 +133,7 @@ export function FanDialog(props: FanDialogProps) {
     labelledBy={`${id}-title`}
     describedBy={description ? `${id}-desc` : undefined}
     initialFocusRef={initialFocus}
+    trackHistory={trackHistory}
     busy={busy}
     backdropClassName={`${styles.backdrop} ${styles.backdropCenter}`}
     contentClassName={[styles.panel, styles.dialog, styles[`size-${size}`], className ?? ""].filter(Boolean).join(" ")}
@@ -130,6 +141,6 @@ export function FanDialog(props: FanDialogProps) {
     <Head titleId={`${id}-title`} title={title} closeLabel={closeLabel} onClose={close} busy={busy} />
     {description ? <p id={`${id}-desc`} className={styles.srOnly}>{description}</p> : null}
     <div className={styles.body} data-fan-overlay-body="">{children}</div>
-    <Footer primary={primary} secondary={secondary} busy={busy} />
+    <Footer primary={primary} secondary={secondary} start={footerStart} busy={busy} />
   </Overlay>;
 }

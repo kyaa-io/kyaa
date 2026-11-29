@@ -1,7 +1,7 @@
 "use client";
-import { Menu } from "@base-ui/react/menu";
-import { Check, ChevronDown, Heart, Star } from "lucide-react";
-import type { ReactNode } from "react";
+import { ChevronDown, Heart, Star } from "lucide-react";
+import type { ReactElement, ReactNode } from "react";
+import { FanMenu, FanMenuButton } from "@/components/fan-ui/fan-menu";
 import { FanNumber } from "@/components/fan-ui/fan-number";
 import type { Route } from "next";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
@@ -76,41 +76,29 @@ function SelectedChip({ locale, bias, current }: { locale: AppLocale; bias: Sele
       {current.tier ? <FanTierBadge tier={current.tier} stageKey={current.stage?.key} locale={locale} size={24} className={styles.badge} /> : null}
       <span className={styles.grade} aria-hidden="true">{grade}</span>
     </Link>
-    <Menu.Root>
-    <Menu.Trigger className={`${styles.chip} ${styles.trigger}`} data-cell="favorite" aria-label={text(locale, "biasCurrent", [current.name, grade])}>
+    <FavoriteMenu locale={locale} bias={bias} current={current} trigger={
+    <FanMenuButton className={`${styles.chip} ${styles.trigger}`} data-cell="favorite" aria-label={text(locale, "biasCurrent", [current.name, grade])}>
       <span className={styles.name}>{current.name}</span>
       <ChevronDown size={16} aria-hidden="true" className={styles.chevron} />
-    </Menu.Trigger>
-    <FavoriteMenu locale={locale} bias={bias} current={current} />
-    </Menu.Root>
+    </FanMenuButton>} />
     {hearts !== undefined ? <Link className={`${styles.cell} ${styles.hearts}`} data-cell="hearts" data-hearts={hearts} href={fansHref(current.slug, locale)} aria-label={text(locale, "heartsLabel", [hearts.toLocaleString(locale), current.name])}><HeartsValue locale={locale} hearts={hearts} /></Link> : null}
   </span>;
 }
 
-/** The favorite switch menu, shared by the header chip and the 덕질 status bar: hearts first (to the fans tab), then every passport, then more. */
-function FavoriteMenu({ locale, bias, current }: { locale: AppLocale; bias: SelectedBias; current: SelectedBiasOption | null }) {
+/** The favorite switch menu, shared by the header chip and the 덕질 status bar: hearts first (to the fans tab), then every passport, then more.
+ * It opens right under the pressed button and starts on the same left line (FanMenu shifts it only when the window has no room). */
+function FavoriteMenu({ locale, bias, current, trigger }: { locale: AppLocale; bias: SelectedBias; current: SelectedBiasOption | null; trigger: ReactElement }) {
   const hearts = current?.hearts;
-  return <>
-    <Menu.Portal>
-      <Menu.Positioner className={styles.positioner} sideOffset={8} align="end">
-        <Menu.Popup className={styles.menu}>
-          {current && hearts !== undefined ? <Menu.Item className={styles.heartsRow} render={<Link href={fansHref(current.slug, locale)} />}>
-            <Heart size={20} strokeWidth={1.75} aria-hidden="true" className={styles.heart} />
-            <span className={styles.itemText}><strong>{hearts.toLocaleString(locale)}</strong><small>{text(locale, "heartsMenu", [current.name])}</small></span>
-          </Menu.Item> : null}
-          <p className={styles.title}>{text(locale, current ? "biasMine" : "biasPickTitle")}</p>
-          <Menu.RadioGroup value={current?.slug ?? null} onValueChange={(slug: string) => bias.select(slug)}>
-            {bias.options.map((option) => <Menu.RadioItem key={option.slug} value={option.slug} className={styles.item}>
-              <FanTierBadge tier={option.tier} stageKey={option.stage?.key} locale={locale} size={32} />
-              <span className={styles.itemText}><strong>{option.name}</strong><small>{gradeOf(locale, option)}</small></span>
-              <Menu.RadioItemIndicator className={styles.check}><Check size={18} aria-hidden="true" /></Menu.RadioItemIndicator>
-            </Menu.RadioItem>)}
-          </Menu.RadioGroup>
-          <Menu.Item className={styles.more} render={<Link href={`/pages/groups?locale=${locale}` as Route} />}>{text(locale, "biasFindMore")}</Menu.Item>
-        </Menu.Popup>
-      </Menu.Positioner>
-    </Menu.Portal>
-  </>;
+  const title = text(locale, current ? "biasMine" : "biasPickTitle");
+  return <FanMenu trigger={trigger} label={title} align="start" className={styles.menu}>
+    {current && hearts !== undefined ? <FanMenu.Item href={fansHref(current.slug, locale)} icon={<Heart size={20} strokeWidth={1.75} className={styles.heart} />}>
+      <span className={styles.itemText}><strong>{hearts.toLocaleString(locale)}</strong><small>{text(locale, "heartsMenu", [current.name])}</small></span>
+    </FanMenu.Item> : null}
+    <p className={styles.title}>{title}</p>
+    <FanMenu.Radio label={title} value={current?.slug ?? ""} onValueChange={(slug) => bias.select(slug)}
+      items={bias.options.map((option) => ({ value: option.slug, label: option.name, description: gradeOf(locale, option), leading: <FanTierBadge tier={option.tier} stageKey={option.stage?.key} locale={locale} size={32} /> }))} />
+    <FanMenu.Item href={`/pages/groups?locale=${locale}`}>{text(locale, "biasFindMore")}</FanMenu.Item>
+  </FanMenu>;
 }
 
 /** 덕질 status bar (feedback C1·C9, 390 and 1440): one row, the same three values as the header. Left: tier · favorite, which opens the
@@ -125,15 +113,13 @@ export function SelectedBiasBar({ locale, bias }: { locale: AppLocale; bias: Sel
   }
   const grade = gradeOf(locale, current), hearts = current.hearts;
   return <div className={styles.bar} data-selected-bias-bar="selected">
-    <Menu.Root>
-      <Menu.Trigger className={`${styles.chip} ${styles.barTrigger}`} aria-label={text(locale, "biasCurrent", [current.name, grade])}>
+    <FavoriteMenu locale={locale} bias={bias} current={current} trigger={
+      <FanMenuButton className={`${styles.chip} ${styles.barTrigger}`} aria-label={text(locale, "biasCurrent", [current.name, grade])}>
         {current.tier ? <FanTierBadge tier={current.tier} stageKey={current.stage?.key} locale={locale} size={24} className={styles.badge} /> : null}
         <span className={styles.barGrade}>{grade}</span>
         <span className={styles.name}>{current.name}</span>
         <ChevronDown size={16} aria-hidden="true" className={styles.barChevron} />
-      </Menu.Trigger>
-      <FavoriteMenu locale={locale} bias={bias} current={current} />
-    </Menu.Root>
+      </FanMenuButton>} />
     {hearts !== undefined ? <Link className={styles.barHearts} data-hearts={hearts} href={fansHref(current.slug, locale)} aria-label={text(locale, "heartsLabel", [hearts.toLocaleString(locale), current.name])}>
       <FanNumber value={hearts} size="lg" locale={locale} pulseOnChange className={styles.heartsValue} icon={<Heart size={20} strokeWidth={1.75} className={styles.heart} />} />
     </Link> : null}
@@ -144,8 +130,5 @@ export function SelectedBiasBar({ locale, bias }: { locale: AppLocale; bias: Sel
 /** Existing favorites keep their switch menu; empty states lead to community discovery. */
 export function FavoritePickMenu({ locale, bias, className, children }: { locale: AppLocale; bias: SelectedBias; className?: string; children: ReactNode }) {
   if (!bias.selected && !bias.unverified) return <Link className={className} href={`/pages/groups?locale=${locale}` as Route} data-favorite-pick="">{children}</Link>;
-  return <Menu.Root>
-    <Menu.Trigger className={className} data-favorite-pick="">{children}</Menu.Trigger>
-    <FavoriteMenu locale={locale} bias={bias} current={null} />
-  </Menu.Root>;
+  return <FavoriteMenu locale={locale} bias={bias} current={null} trigger={<FanMenuButton className={className} data-favorite-pick="">{children}</FanMenuButton>} />;
 }

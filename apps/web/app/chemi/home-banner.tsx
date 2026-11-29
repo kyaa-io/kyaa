@@ -1,8 +1,10 @@
 "use client";
 
 import { SceneVideo } from "@/features/chemi/ui/scene-video";
-import { FanAction } from "@/components/fan-ui/fan-action";
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { FanAction, fanActionClassName } from "@/components/fan-ui/fan-action";
+import Link from "@/components/fan-ui/hover-prefetch-link";
+import type { Route } from "next";
+import { useEffect, useId, useState, type Dispatch, type SetStateAction } from "react";
 import { entries } from "./contents";
 import type { HomeCopy } from "./home";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
@@ -43,6 +45,7 @@ export function HomeBanner({
   const [keyboardFocus, setKeyboardFocus] = useState(false);
   const resting = paused || pointerInside || keyboardFocus;
   const { id, href, type } = activities[index];
+  const titleId = useId();
   useEffect(() => {
     if (resting) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -69,13 +72,15 @@ export function HomeBanner({
         {id === "christmas" && <SceneVideo src="/chemi/christmas/loop" paused={Boolean(pointerInside && pointerInside !== "mouse")} freezeFrame={paused} />}
         {videoVersion[id] && <SceneVideo src={`/public-assets/cms-assets/chemi/video/chemi-banner-${id}-loop-${videoVersion[id]}`} paused={Boolean(pointerInside && pointerInside !== "mouse")} freezeFrame={paused} objectPosition={id === "tarot" || id === "zodiac" ? "center top" : "center"} />}
         <div className={styles.caption}>
-          <div><span>{copy[type]}</span><div className={styles.faces}>{["changha", "elina", "yuna"].map(person => <img key={person} alt="" src={`/chemi/grow/face-${person}-v1.webp`} />)}</div><FanHeading as="h1">{copy[id]}</FanHeading></div>
+          <div><span>{copy[type]}</span><div className={styles.faces}>{["changha", "elina", "yuna"].map(person => <img key={person} alt="" src={`/chemi/grow/face-${person}-v1.webp`} />)}</div><FanHeading as="h1" id={titleId}>{copy[id]}</FanHeading></div>
           {href ? (
-            <FanAction variant="primary" href={href}>{copy.start}</FanAction>
+            <span className={`${fanActionClassName("primary")} ${styles.cta}`} aria-hidden="true" data-banner-cta data-fan-action-emphasis="primary">{copy.start}</span>
           ) : (
             <small>{copy.ready}</small>
           )}
         </div>
+        {/* 배너 전체가 하나의 링크다(사용자 11/29). 버튼은 그림만이고, 점과 일시정지는 그림 밖이라 링크를 타지 않는다. */}
+        {href ? <Link className={styles.cardLink} href={href as Route} aria-label={copy.start} aria-describedby={titleId} data-banner-link /> : null}
       </div>
       <div className={styles.dots}>
         {activities.map(({ id: key }, n) => <FanAction size="sm" key={key} type="button" ariaLabel={copy[key]} aria-pressed={n === index} onClick={() => { setIndex(n); }}><span aria-hidden="true" /></FanAction>)}

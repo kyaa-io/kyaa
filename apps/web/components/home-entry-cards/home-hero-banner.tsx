@@ -1,9 +1,15 @@
-import type { ReactNode } from "react";
+import { useId, type MouseEventHandler, type ReactNode } from "react";
+import type { Route } from "next";
+import { FanIcon } from "../fan-ui/fan-icon";
+import { ArrowRight } from "../fan-ui/fan-icons";
+import Link from "../fan-ui/hover-prefetch-link";
 import styles from "./home-hero-banner.module.css";
 
-/** Every homepage slide uses the same image, information and action geometry. */
+/** Every homepage slide uses the same image, information and action geometry.
+ * The whole card is one link (user 11/29): the button is only drawn, and nothing inside the card may be a link or a button of its own.
+ * The carousel's arrows and progress bar sit outside this component, so pressing them never follows the card. */
 
-export function HomeHeroBanner({ image, imageBadge, eyebrow, eyebrowBadge, title, description, action, desktopImage, fullImage, kind = "guide" }: {
+export function HomeHeroBanner({ image, imageBadge, eyebrow, eyebrowBadge, title, description, actionLabel, href, onClick, linkLabel, desktopImage, fullImage, kind = "guide" }: {
   image: ReactNode;
   imageBadge?: ReactNode;
   desktopImage?: ReactNode;
@@ -14,8 +20,14 @@ export function HomeHeroBanner({ image, imageBadge, eyebrow, eyebrowBadge, title
   eyebrowBadge?: ReactNode;
   title: ReactNode;
   description: ReactNode;
-  action: ReactNode;
+  /** The text of the drawn button. */
+  actionLabel: ReactNode;
+  href: string;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** The card link's name when it differs from the drawn button text. */
+  linkLabel?: string;
 }) {
+  const titleId = useId();
   return <div className={styles.banner} data-home-hero-banner data-kind={kind}>
     <div className={styles.mobileBackdrop} data-hero-backdrop aria-hidden="true">{fullImage ?? image}</div>
     <div className={styles.image} data-hero-mobile-image>{image}{!fullImage && imageBadge}</div>
@@ -24,9 +36,10 @@ export function HomeHeroBanner({ image, imageBadge, eyebrow, eyebrowBadge, title
     <div className={styles.overlay} aria-hidden="true" />
     <div className={styles.copy}>
       <div className={styles.eyebrow}>{eyebrow}{eyebrowBadge}</div>
-      <h2>{title}</h2>
+      <h2 id={titleId}>{title}</h2>
       <div className={styles.description}>{description}</div>
-      <div className={styles.action}>{action}</div>
+      <div className={styles.action}><span className={styles.cta} aria-hidden="true" data-hero-cta><span>{actionLabel}</span><FanIcon icon={ArrowRight} size={16} /></span></div>
     </div>
+    <Link className={styles.cardLink} href={href as Route} onClick={onClick} aria-describedby={titleId} data-hero-link><span className={styles.linkName}>{linkLabel ?? actionLabel}</span></Link>
   </div>;
 }

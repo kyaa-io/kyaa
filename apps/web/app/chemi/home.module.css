@@ -32,10 +32,14 @@
   padding: var(--space-8) var(--space-4) var(--space-3);
   color: var(--color-surface);
 }
-.caption > a {
+.caption > .cta {
   width: auto;
   flex: none;
 }
+.cardLink { position: absolute; z-index: 1; inset: 0; border-radius: var(--radius-card); }
+.cardLink:focus-visible { outline: var(--focus-width) solid var(--color-surface); outline-offset: calc(var(--space-2) * -1); }
+@media (hover: hover) and (pointer: fine) { .artwork:has(> .cardLink:hover) .cta { filter: brightness(.92); } }
+.artwork:has(> .cardLink:active) .cta { transform: scale(.97); }
 .caption small,
 .caption > div > span {
   background: var(--color-home-caption);
