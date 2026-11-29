@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { AdRewardReleaseProvider } from "@/features/home/ui/ad-reward-release";
 import { adsenseUnits } from "./adsense-units";
 import { AdsenseUnit, AdsenseUnitsProvider } from "./ui/adsense-unit";
 
@@ -17,6 +18,13 @@ describe("adsenseUnits", () => {
   it("draws the reserved spaces for a local preview, never on AWS", () => {
     expect(adsenseUnits({ ...env, ADSENSE_UNIT_PREVIEW: "1" }, false, false)).toEqual({ home_mid: "1234567890", board_side: "9876543210" });
     expect(adsenseUnits({ ...env, ADSENSE_UNIT_PREVIEW: "1" }, false, true)).toBeNull();
+  });
+  it("draws no unit while the ad click reward is on, so the reward never shares a space with AdSense", () => {
+    expect(adsenseUnits({ ...env, KYAA_AD_CLICK_REWARD_ENABLED: "true" }, true, true)).toBeNull();
+    expect(adsenseUnits({ ...env, KYAA_AD_CLICK_REWARD_ENABLED: "true", ADSENSE_UNIT_PREVIEW: "1" }, true, false)).toBeNull();
+    for (const off of [undefined, "", "false", "1", "TRUE"]) {
+      expect(adsenseUnits({ ...env, KYAA_AD_CLICK_REWARD_ENABLED: off }, true, true)).toEqual({ home_mid: "1234567890", board_side: "9876543210" });
+    }
   });
 });
 
@@ -36,5 +44,13 @@ describe("AdsenseUnit", () => {
     const queue = (window as unknown as { adsbygoogle: unknown[] & { requestNonPersonalizedAds?: number } }).adsbygoogle;
     expect(queue).toHaveLength(1);
     expect(queue.requestNonPersonalizedAds).toBe(1);
+  });
+  it("never carries the ad click reward badge, even with the reward switch on", () => {
+    const { container } = render(<AdRewardReleaseProvider enabled><AdsenseUnitsProvider units={{ home_mid: "1234567890", board_side: "9876543210" }}>
+      <AdsenseUnit placement="home_mid" locale="ko" /><AdsenseUnit placement="board_side" locale="ko" />
+    </AdsenseUnitsProvider></AdRewardReleaseProvider>);
+    expect(container.querySelectorAll("ins.adsbygoogle")).toHaveLength(2);
+    expect(container.querySelector("[data-ad-reward]")).toBeNull();
+    expect(container.querySelector("[data-earn-badge]")).toBeNull();
   });
 });
