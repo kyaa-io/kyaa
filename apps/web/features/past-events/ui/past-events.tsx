@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import type { Route } from "next";
-import { ArrowRight } from "@/components/fan-ui/fan-icons";
+import { ArrowRight, SquarePlay } from "@/components/fan-ui/fan-icons";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanSectionHeader } from "@/components/fan-ui/fan-heading";
@@ -11,7 +11,8 @@ import { FanScrollRow } from "@/components/fan-ui/fan-scroll-row";
 import { FanNumber } from "@/components/fan-ui/fan-number";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { FanState } from "@/components/fan-ui/fan-state";
-import { FanTag } from "@/components/fan-ui/fan-tag";
+import { FanSurface } from "@/components/fan-ui/fan-surface";
+import { MediaFill } from "@/components/fan-ui/media-fill";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { RewardIcon } from "@/components/fan-ui/reward-icon";
 import Link from "@/components/fan-ui/hover-prefetch-link";
@@ -21,11 +22,11 @@ import { seeAllLabel } from "@/features/groups/ui/group-directory";
 import { useGroupResource } from "@/features/groups/ui/use-group-resource";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import {
-  BRAND_VIDEOS, INSTAGRAM_COUNTS_AS_OF, PAST_EVENTS, pastEventsResponseSchema,
-  type PastEventMetric, type PastEventsResponse,
+  INSTAGRAM_COUNTS_AS_OF, PAST_EVENTS, pastEventsResponseSchema,
+  type PastEventMetric, type PastEventViral, type PastEventsResponse,
 } from "../domain";
 import {
-  brandVideoTitle, pastEventDates, pastEventDetail, pastEventMetricParts,
+  pastEventDates, pastEventDetail, pastEventMetricParts,
   pastEventMetricText, pastEventTitle, pastEventsText,
 } from "../copy";
 import styles from "./past-events.module.css";
@@ -42,8 +43,8 @@ type CardView = {
   date: string;
   metrics: readonly PastEventMetric[];
   detail: string | null;
-  art: ReactNode;
-  tone?: CSSProperties;
+  cover: ReactNode;
+  viral: PastEventViral | null;
 };
 
 function catalogCards(locale: AppLocale, data: PastEventsResponse): CardView[] {
@@ -60,8 +61,10 @@ function catalogCards(locale: AppLocale, data: PastEventsResponse): CardView[] {
       // 서버가 센 참여 수를 가장 크게, 공개 공지·게시물의 수치를 그 뒤에 둔다.
       metrics: current.count ? [current.count, ...event.facts] : event.facts,
       detail: pastEventDetail(locale, event.key),
-      art: <img src={event.art} alt="" width={640} height={640} loading="lazy" />,
-      tone: { "--event-backdrop": event.tone.backdrop, "--event-panel": event.tone.panel } as CSSProperties,
+      cover: <span className={styles.cover} data-count={event.images.length}>
+        {event.images.map(image => <img key={image.src} src={image.src} alt="" width={640} height={480} loading="lazy" style={image.position ? { objectPosition: image.position } : undefined} />)}
+      </span>,
+      viral: event.viral ?? null,
     }];
   });
 }
@@ -78,8 +81,11 @@ function otherCards(locale: AppLocale, data: PastEventsResponse): CardView[] {
       date: dukjilText(locale, "luckyClosesAt", [endsAt.replaceAll("-", ".")]),
       metrics: [],
       detail: item.resultPath ? dukjilText(locale, "luckyResults") : null,
-      art: item.image ? <img className={styles.prize} src={item.image} alt="" width={640} height={640} loading="lazy" />
-        : <RewardIcon kind="ticket" className={styles.prize} size={96} />,
+      // 등록한 경품 사진은 통째로 보이게(contain) 하고 남는 곳은 그 사진을 흐리게 깐다(MediaFill). 사진이 없으면 티켓 아이콘.
+      cover: item.image
+        ? <MediaFill src={item.image} className={styles.cover}><img src={item.image} alt="" width={640} height={480} loading="lazy" /></MediaFill>
+        : <span className={`${styles.cover} ${styles.noPhoto}`}><RewardIcon kind="ticket" size={64} /></span>,
+      viral: null,
     };
   });
 }
@@ -104,23 +110,39 @@ function Metrics({ locale, metrics }: { locale: AppLocale; metrics: readonly Pas
   </span>;
 }
 
-/** 지난 이벤트 일러스트 카드(대표 11/28 195108): 캐릭터가 옅은 글 판에 걸쳐 서고, 오른쪽 아래 둥근 화살표. */
+/** 지난 이벤트 카드(사용자 11/29 "캐릭터 빼고 실제 이미지"): 위에 실제 사진·포스터 4:3, 아래 이름 → 날짜 → 대표 수 → 나머지. 숏츠가 있는 행사는 맨 아래 한 줄로 이어진다. */
 function EventCard({ locale, card, index }: { locale: AppLocale; card: CardView; index: number }) {
   const body = <>
-    <span className={styles.art}>{card.art}</span>
+    {card.cover}
     <span className={styles.panel}>
       <FanText as="strong" role="item" className={styles.title}>{card.title}</FanText>
       <FanText as="span" role="meta">{card.date}</FanText>
       <Metrics locale={locale} metrics={card.metrics} />
       {card.detail ? <FanText as="span" role="meta" className={styles.detail}>{card.detail}</FanText> : null}
-      {card.href ? <span className={styles.arrow} aria-hidden="true"><FanIcon icon={ArrowRight} size={20} /></span> : null}
     </span>
   </>;
   return <li data-row className={styles.item} style={{ "--enter-index": Math.min(index, 8) } as CSSProperties}>
-    {card.href
-      ? <Link className={styles.card} style={card.tone} href={card.href as Route} data-past-event={card.key}>{body}</Link>
-      : <div className={styles.card} style={card.tone} data-past-event={card.key}>{body}</div>}
+    <FanSurface as="div" appearance="list" className={styles.card} data-past-event={card.key}>
+      {card.href
+        ? <Link className={styles.main} href={card.href as Route} data-past-event-link={card.key}>{body}</Link>
+        : <div className={styles.main}>{body}</div>}
+      {card.viral ? <ViralLink locale={locale} eventKey={card.key} viral={card.viral} /> : null}
+    </FanSurface>
   </li>;
+}
+
+/** 그 이벤트의 바이럴 숏츠 보기. 숏츠 보기 화면의 영상이면 그 화면으로, 아니면 원본 게시물을 새 창으로(외부 링크의 UTM·클릭 집계는 공통 추적기가 붙인다). */
+function ViralLink({ locale, eventKey, viral }: { locale: AppLocale; eventKey: string; viral: PastEventViral }) {
+  const viewer = viral.viewerVideoId !== undefined;
+  const href = viewer ? `/shorts?video=${encodeURIComponent(viral.viewerVideoId!)}&locale=${locale}` : viral.href;
+  return <Link className={styles.viral} href={href as Route} data-past-event-viral={eventKey}
+    {...(viewer ? {} : { target: "_blank", rel: "noopener noreferrer", "data-outbound-placement": "content", "data-outbound-kind": "social" })}>
+    <span className={styles.viralMain}>
+      <FanIcon icon={SquarePlay} size={16} />
+      <FanText as="span" role="label" className={styles.viralLabel}>{pastEventsText(locale, "watchViral")}</FanText>
+    </span>
+    {viral.ad ? <FanText as="span" role="meta" className={styles.adMark}>{pastEventsText(locale, "ad")}</FanText> : null}
+  </Link>;
 }
 
 function Failure({ locale, retry }: { locale: AppLocale; retry: () => void }) {
@@ -170,51 +192,10 @@ function PastEventsRail({ locale }: { locale: AppLocale }) {
   </section>;
 }
 
-/** 크리에이터 콜라보·브랜드 라이브·인스타 홍보물과 광고 자리(대표 11/28 195106). 외부 링크의 UTM·클릭 집계는 공통 추적기가 붙인다. */
-export function BrandShorts({ locale }: { locale: AppLocale }) {
-  const title = pastEventsText(locale, "viral");
-  return <section className={styles.railSection} aria-label={title} data-brand-shorts>
-    <FanSectionHeader title={title} />
-    <FanScrollRow locale={locale} label={title} className={styles.videoRail}>
-      {BRAND_VIDEOS.map(video => {
-        const external = video.href.startsWith("https://");
-        const name = brandVideoTitle(locale, video.key);
-        const body = <>
-          <span className={styles.media}>
-            <img src={video.image} alt="" width={640} height={800} loading="lazy" />
-            {video.ad ? <FanTag tone="neutral" className={styles.adTag}>{pastEventsText(locale, "ad")}</FanTag> : null}
-          </span>
-          <FanText as="strong" role="item" className={styles.videoTitle}>{name}</FanText>
-          <FanText as="span" role="meta">{[video.platform, ...video.metrics.map(metric => pastEventMetricText(locale, metric.kind, metric.value))].join(" · ")}</FanText>
-        </>;
-        return <li data-row key={video.key}>
-          <Link className={styles.video} href={(external ? video.href : `${video.href}?locale=${locale}`) as Route} data-brand-video={video.key}
-            {...(external ? { target: "_blank", rel: "noopener noreferrer", "data-outbound-placement": "content", "data-outbound-kind": "social" } : {})}>{body}</Link>
-        </li>;
-      })}
-      <li data-row>
-        <Link className={styles.video} href={partnerHref(locale) as Route} data-ad-slot="short">
-          <span className={`${styles.media} ${styles.slotMedia}`}>
-            <img src="/images/past-events/ad-slot.webp" alt="" width={640} height={640} loading="lazy" />
-          </span>
-          <FanText as="strong" role="item" className={styles.videoTitle}>{pastEventsText(locale, "adSlot")}</FanText>
-          <FanText as="span" role="meta">{pastEventsText(locale, "inquire")}</FanText>
-        </Link>
-      </li>
-    </FanScrollRow>
-  </section>;
-}
-
-/** 광고주가 보고 협의할 수 있게 비워 둔 가로 광고 자리. */
-export function PartnerSlot({ locale }: { locale: AppLocale }) {
-  const title = pastEventsText(locale, "partner");
-  return <section className={styles.section} aria-label={title} data-ad-slot="wide">
-    <FanSectionHeader title={title} />
-    <div className={styles.partner}>
-      <img src="/images/past-events/ad-slot.webp" alt="" width={640} height={640} loading="lazy" />
-      <div className={styles.partnerCopy}>
-        <FanAction variant="secondary" href={partnerHref(locale)}>{pastEventsText(locale, "inquire")}</FanAction>
-      </div>
-    </div>
-  </section>;
+/** 광고주가 문의할 수 있는 한 줄 띠(사용자 11/29 "브랜드 협업, 의도를 모르겠다" → 한 줄). */
+export function PartnerStrip({ locale }: { locale: AppLocale }) {
+  return <Link className={styles.partner} href={partnerHref(locale) as Route} data-ad-slot="wide">
+    <FanText as="strong" role="item">{pastEventsText(locale, "inquire")}</FanText>
+    <FanIcon icon={ArrowRight} size={20} />
+  </Link>;
 }

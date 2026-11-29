@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, expect, it, vi } from "vitest";
-import { BRAND_VIDEOS, PAST_EVENTS, pastEventsResponseSchema } from "@/features/past-events/domain";
-import { brandVideoTitle, pastEventDetail, pastEventMetricText, pastEventTitle, pastEventsText } from "@/features/past-events/copy";
+import { PAST_EVENTS, pastEventsResponseSchema } from "@/features/past-events/domain";
+import { pastEventDetail, pastEventMetricText, pastEventTitle, pastEventsText } from "@/features/past-events/copy";
 import { APP_LOCALES } from "@/i18n/locales";
 import { readPastDrawArchive } from "@/server/raffle/past-draw-archive";
 import { readPastEvents } from "./read-past-events";
@@ -77,12 +77,11 @@ it("has every event, video and label in all 13 languages with its artwork on dis
       expect(pastEventTitle(locale, event.key)).toBeTruthy();
       if (event.key !== "fanpage-likes") expect(pastEventDetail(locale, event.key)).toBeTruthy();
     }
-    for (const video of BRAND_VIDEOS) expect(brandVideoTitle(locale, video.key)).toBeTruthy();
-    for (const key of ["past", "viral", "partner", "adSlot", "inquire", "ad", "loadError", "retry", "showLess", "instagramAsOf"] as const) expect(pastEventsText(locale, key)).toBeTruthy();
+    for (const key of ["past", "watchViral", "inquire", "ad", "loadError", "retry", "showLess", "instagramAsOf"] as const) expect(pastEventsText(locale, key)).toBeTruthy();
     expect(pastEventMetricText(locale, "instagramLikes", 16000)).toContain("16K");
     expect(pastEventMetricText(locale, "entrants", 298)).toContain("298");
   }
-  for (const image of [...PAST_EVENTS.map(event => event.art), ...BRAND_VIDEOS.map(video => video.image), "/images/past-events/ad-slot.webp"]) {
+  for (const image of PAST_EVENTS.flatMap(event => event.images.map(item => item.src))) {
     expect(existsSync(join(process.cwd(), "public", image)), image).toBe(true);
   }
 });

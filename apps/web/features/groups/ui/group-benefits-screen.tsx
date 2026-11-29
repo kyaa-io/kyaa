@@ -39,10 +39,10 @@ import {groupBenefitsCopy,benefitsRaffleState} from './group-benefits-copy';
 import {StanLucky,stanFavorite} from './stan-lucky-cheer';
 import {CAPSULE_DRAW_OPEN} from '@/features/capsule-machine/domain';
 import {ThinBanner} from '@/features/home/ui/home-thin-banner';
-import type {HomeBanner} from '@/features/home/domain/home-banner';
+import {localizedBannerHref,type HomeBanner} from '@/features/home/domain/home-banner';
 import {FavoritePickMenu} from '@/features/selected-bias/ui/selected-bias-chip';
 import {WalletHistoryPanel} from '@/features/group-wallet/ui/wallet-screen';
-import {BrandShorts,PartnerSlot,PastEventsGrid} from '@/features/past-events/ui/past-events';
+import {PartnerStrip,PastEventsGrid} from '@/features/past-events/ui/past-events';
 import styles from './group-benefits.module.css';
 const parseWallet=(value:unknown)=>walletSchema.parse(value);
 const parseRaffles=(value:unknown)=>groupBenefitsCatalogSchema.options[0].parse(value);
@@ -72,10 +72,12 @@ function useSectionFailure(id:string,failed:boolean,retry:()=>void){
 }
 export function GroupBenefitsScreen({locale,initialHeart=null,signedOut=false,banner,sideBanner,additionalSideBanners=[]}:{locale:AppLocale;initialHeart?:SelectedBiasOption|null;signedOut?:boolean;/** 덕질배너1(dukjil_mid): the server reads it with the page; without one nothing is drawn, no row and no gap. */banner?:HomeBanner;/** 덕질배너2(dukjil_side, FB-N16): the vertical banner right of the body from 1280; without one nothing is drawn and the body stays centered at the same width. */sideBanner?:HomeBanner;additionalSideBanners?:readonly (HomeBanner|undefined)[]}){
  const sideBanners=[sideBanner,...additionalSideBanners].filter(banner=>banner!==undefined);
+ // 대표 사용자 11/29: 1280+ 오른쪽 칸에 같은 곳으로 가는 배너가 이미 있으면 본문 가로 띠는 그리지 않는다(같은 폭에서 같은 배너는 한 곳에만). 1279 이하는 칸이 없어 띠가 그대로 보인다.
+ const bandRepeatsSide=Boolean(banner)&&sideBanners.some(side=>localizedBannerHref(side.href,locale)===localizedBannerHref(banner!.href,locale));
  const goodsMenu=useGoodsMenu(),auth=useGroupRequest(),c=groupBenefitsCopy(locale,goodsMenu),bias=useStanBias(locale,initialHeart,signedOut);
  // 대표 11/14 01:53 (replaces 사용자 11/13 11:2x's login gate): signed out, the tab opens as it is — locked balances, public mission points, no 내역 — and each action (교환·받기·응모·덕질 행) leads to the login, which returns to /benefits.
  const guest=(!auth.ready&&signedOut)||(auth.ready&&!auth.authenticated)||bias.status==='guest';
- const sections=<><BenefitsLucky locale={locale} title={c.title} bias={bias} signedOut={signedOut} wallet={goodsMenu?<GoodsMileage key={auth.ownerKey} locale={locale}/>:<BenefitsWallet key={`${locale}:${auth.ownerKey}:tickets`} part='tickets' locale={locale} signedOut={signedOut} bias={bias}/>}/>{banner&&<div className={styles.pBanner} data-dukjil-banner-slot=''><ThinBanner banner={banner} locale={locale} size='mid'/></div>}{goodsMenu?<><PastEventsGrid locale={locale}/><BrandShorts locale={locale}/><PartnerSlot locale={locale}/></>:<BenefitsDailyMissions locale={locale} bias={bias} signedOut={signedOut}/>}</>;
+ const sections=<><BenefitsLucky locale={locale} title={c.title} bias={bias} signedOut={signedOut} wallet={goodsMenu?<GoodsMileage key={auth.ownerKey} locale={locale}/>:<BenefitsWallet key={`${locale}:${auth.ownerKey}:tickets`} part='tickets' locale={locale} signedOut={signedOut} bias={bias}/>}/>{banner&&<div className={styles.pBanner} data-dukjil-banner-slot='' data-side-repeat={bandRepeatsSide?'':undefined}><ThinBanner banner={banner} locale={locale} size='mid'/></div>}{goodsMenu?<><PastEventsGrid locale={locale}/><PartnerStrip locale={locale}/></>:<BenefitsDailyMissions locale={locale} bias={bias} signedOut={signedOut}/>}</>;
  return <FanAppFrame locale={locale} currentPath='/benefits' groupsEnabled mainId='benefits-main'><FanContentContainer as='main' id='benefits-main' className={styles.page} data-goods-menu={goodsMenu || undefined} data-dukjil-side={sideBanners.length?'':undefined}>
  {!goodsMenu && <header className={styles.srOnly}><FanHeading as='h1'>{c.title}</FanHeading></header>}
  <BenefitsAlerts><BenefitsSections><BenefitsAlertList/>
