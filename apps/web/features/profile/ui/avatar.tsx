@@ -15,35 +15,44 @@ export type MemberEmblemProps = {
   member?: MemberTierRef | null;
 };
 
-type Emblem = { tier: string; pips: number };
+type Emblem = { tier: string; stars: number };
 
-export const emblemSrc = (tier: PublicAuthorTier) => `/images/passport/tiers/emblem-v1/${tier.toLowerCase()}.webp`;
+const ART = "/images/passport/tiers/emblem-v2";
+export const emblemSrc = (tier: PublicAuthorTier) => `${ART}/${tier.toLowerCase()}.webp`;
 
 function useEmblem({ tier, stageKey, member }: MemberEmblemProps): (Emblem & { src: string }) | null {
   const asked = useMemberTier(tier || stageKey ? null : member);
   const [stageTier, subdivision] = stageKey?.split("-") ?? [];
   const named = stageTier ? `${stageTier[0]!.toUpperCase()}${stageTier.slice(1)}` as PublicAuthorTier : tier ?? asked;
-  // 단계(Ⅰ~Ⅳ)를 모르는 화면은 점을 찍지 않는다. 틀린 단계를 보여 주지 않기 위해서다.
-  return named ? { tier: named.toLowerCase(), src: emblemSrc(named), pips: subdivision ? Number(subdivision) : 0 } : null;
+  // 단계(Ⅰ~Ⅳ)를 모르는 화면은 별을 달지 않는다. 틀린 단계를 보여 주지 않기 위해서다.
+  return named ? { tier: named.toLowerCase(), src: emblemSrc(named), stars: subdivision ? Number(subdivision) : 0 } : null;
 }
 
-/** 휘장 그림의 구멍(캔버스의 54.7%)을 사진의 84%에 맞춘다. 점은 아래쪽 고리 가운데 선(사진 지름의 52.75%)을 따라 놓는다. */
-const PIP_RADIUS = 52.75;
+/** 휘장 그림의 구멍(캔버스의 56%)을 사진의 96%에 맞춘다. 단계 별은 위쪽 고리 가운데 선(사진 지름의 50.4%)을 따라 놓는다.
+ * 별 반지름은 사진 지름의 10.5%이고 작은 사진에서는 3.7px 를 지킨다. 바깥 별부터 그려 가운데 별이 위에 온다. */
+const STAR_ARC = 50.4;
+function stageStars(count: number, size: number) {
+  const radius = Math.max(10.5, 370 / size);
+  const step = radius * 1.8 / STAR_ARC;
+  const side = radius * (24 / 11.3); // star-*.svg: viewBox 24 에 별 반지름 11.3
+  return Array.from({ length: count }, (_, index) => index - (count - 1) / 2)
+    .sort((a, b) => Math.abs(b) - Math.abs(a))
+    .map((offset) => {
+      const angle = offset * step - Math.PI / 2;
+      const x = 50 + STAR_ARC * Math.cos(angle);
+      const y = 50 + STAR_ARC * Math.sin(angle);
+      return { offset, x: x - side / 2, y: y - side / 2, width: side, height: side, transform: `rotate(${offset * step * 180 / Math.PI} ${x} ${y})` };
+    });
+}
 // 부모 화면의 `.행 span { … }` 규칙이 휘장 틀·테두리를 늘리지 않도록 span 이 아닌 요소를 쓴다(친구 행에서 사진이 130px 로 늘었다).
 const BOX_TAG = "kyaa-emblem";
 const FRAME_TAG = "kyaa-emblem-frame";
 
 function EmblemFrame({ emblem, size }: { emblem: Emblem & { src: string }; size: number }) {
-  const dot = Math.min(7, Math.max(3, size * 0.11)) / size * 100;
-  // 붙으면 두 점이 ∞ 로 읽힌다. 점 지름의 절반을 띄운다.
-  const step = dot * 1.5 / PIP_RADIUS;
   return <>
     {createElement(FRAME_TAG, { className: styles.frame, style: { "--emblem-art": `url(${emblem.src})` } as CSSProperties, "data-emblem-frame": "", "aria-hidden": "true" })}
-    {emblem.pips > 0 && <svg className={styles.pips} viewBox="0 0 100 100" aria-hidden="true">
-      {Array.from({ length: emblem.pips }, (_, index) => {
-        const angle = Math.PI / 2 + (index - (emblem.pips - 1) / 2) * step;
-        return <circle key={index} data-emblem-pip="" cx={50 + PIP_RADIUS * Math.cos(angle)} cy={50 + PIP_RADIUS * Math.sin(angle)} r={dot / 2} />;
-      })}
+    {emblem.stars > 0 && <svg className={styles.stars} viewBox="0 0 100 100" aria-hidden="true">
+      {stageStars(emblem.stars, size).map(({ offset, ...place }) => <image key={offset} data-emblem-star="" href={`${ART}/star-${emblem.tier}.svg`} {...place} />)}
     </svg>}
   </>;
 }
