@@ -1,36 +1,41 @@
-/* 머리의 접속 한 줄. 칸·테두리 없이 가운뎃점으로 나눈다. 높이는 한 줄 24px. */
+/* 머리의 수치 한 줄. 칸·테두리·면 없이 가운뎃점으로 나눈다. 한 줄 24px에서 시작하고 넘치면 값이 통째로 다음 줄로 내려간다.
+   가운뎃점은 항목 앞 간격 안에 걸어 두고 줄 왼쪽 끝 밖은 잘라, 줄이 바뀌어 맨 앞에 온 항목 앞에는 점이 남지 않는다. */
 .line {
+  --presence-gap: var(--space-4);
   box-sizing: border-box;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  column-gap: var(--presence-gap);
+  row-gap: var(--space-1);
   min-width: 0;
-  height: 24px;
+  min-height: 24px;
   margin: 0;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   color: var(--color-muted);
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-body-weight);
   line-height: 18px;
   white-space: nowrap;
 }
+.line > * { position: relative; }
 .item { flex: none; font-variant-numeric: tabular-nums; }
 /* 값을 읽는 동안의 막대. 구분점 없이 팬 수 바로 옆에 둔다(점만 홀로 남지 않게). 값이 오면 그 자리가 '· 지금 접속 N'으로 바뀐다. */
-.pending { visibility: hidden; flex: none; margin-left: var(--space-3); }
+.pending { visibility: hidden; flex: none; }
 .onlineDot { display: inline-block; width: 6px; height: 6px; margin-right: var(--space-1); border-radius: 50%; background: var(--color-success); vertical-align: 2px; }
-.item + .item::before, .item + .artist::before, .artist + .item::before, .item + .error::before { content: "·"; margin: 0 var(--space-2); color: var(--color-muted); }
+.line > * + *::before { content: "·"; position: absolute; inset-inline-start: calc(-1 * var(--presence-gap)); width: var(--presence-gap); color: var(--color-muted); text-align: center; }
+/* '지금 접속' 앞은 초록 점이 구분자다(점 두 개가 붙지 않게). */
+.line > [data-presence="online"]::before { content: none; }
 :where(.line) > .item:first-child { color: var(--color-ink); font-weight: var(--fan-item-title-weight); }
-/* 11/13 대표: 머리 줄에서 `팬 27`이 가장 먼저 읽혀야 한다. 팬 수를 핑크 알약으로 앉히고, 숫자 롤링(.6s)이 끝난 뒤 바탕이 한 번 진해졌다 돌아오기를 세 번 하고 멈춘다
-   (상시 깜박임 금지, DESIGN 9절). 글자는 흔들리지 않고 알약 뒤 면만 움직인다. 줄 안 공백은 flex가 지우므로 글자와 숫자 사이는 gap 4로 둔다. 모션을 줄인 설정이면 알약만 보인다. */
-.item.fanCount { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: var(--space-1); height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.fanCount { display: inline-flex; align-items: center; gap: var(--space-1); }
 .fanCount [role="img"] { color: inherit; }
-/* 팬페이지의 '팬 N'은 팬 목록으로 가는 링크다. 보이는 높이 22, 누르는 영역 44. 팬 목록을 보고 있으면 알약 바탕을 한 단계 진하게 표시한다. */
-.fanLink { text-decoration: none; cursor: pointer; }
-.fanLink::after { position: absolute; inset: -11px -4px; content: ""; }
+/* 팬페이지의 '팬 N'은 팬 목록으로 가는 링크다. 누르는 영역 44. 팬 목록을 보고 있으면 강조 글자색. */
+.fanLink { color: inherit; text-decoration: none; cursor: pointer; }
+.fanLink::after { position: absolute; inset: -13px -4px; content: ""; }
 .fanLink:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.fanLink[aria-current="page"] { background: var(--color-accent-line); }
-.fanCount::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--color-accent-line); opacity: 0; animation: fanCountBlink .6s var(--motion-easing) .6s 3; }
-@keyframes fanCountBlink { 0%, 100% { opacity: 0; } 40% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .fanCount::before { animation: none; } }
+.line > .fanLink[aria-current="page"] { color: var(--color-accent-ink); }
+@media (hover: hover) and (pointer: fine) { .line > .fanLink:hover { color: var(--color-accent-ink); } }
 .artist { display: inline-flex; flex: 0 1 auto; align-items: center; gap: var(--space-1); min-width: 0; color: var(--color-ink); }
 .artist svg { flex: none; }
 /* 11/13 접속 공개를 켠 아티스트가 지금 들어와 있으면 핑크 알약(줄 높이 24 안). 점의 고리가 세 번 퍼지고 멈춘다(상시 깜박임 금지, DESIGN 9절).
@@ -49,29 +54,4 @@
 .errorText { overflow: hidden; min-width: 0; text-overflow: ellipsis; }
 .retry { flex: none; height: 24px; padding: 0 var(--space-1); border: 0; background: none; color: var(--color-ink); font: inherit; font-weight: var(--fan-item-title-weight); cursor: pointer; }
 .retry:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-@media (min-width: 48rem) { .line { font-size: var(--fan-description-size); line-height: 20px; } }
-
-/* VISUAL-K ②: 찐팬 100 항목이 붙는 팬페이지는 넘치면 줄 안에서 줄바꿈한다(이름 아래 별도 줄 없음).
-   가운뎃점은 항목 앞 간격 안에 걸어 두고 줄 왼쪽 끝 밖은 잘라, 줄이 바뀌어 맨 앞에 온 항목 앞에는 점이 남지 않는다. */
-.line[data-wrap] { --presence-gap: var(--space-5); flex-wrap: wrap; height: auto; min-height: 24px; overflow-x: clip; overflow-y: visible; column-gap: var(--presence-gap); row-gap: var(--space-1); }
-.line[data-wrap] > * { position: relative; }
-.line[data-wrap] > * + *::before { position: absolute; inset-inline-start: calc(-1 * var(--presence-gap)); width: var(--presence-gap); margin: 0; text-align: center; }
-
-.visits { min-height: 24px; grid-column: 1 / -1; display: flex; flex-wrap: wrap; }
-
-@media (width < 48rem) {
-  [data-fan-layout] .item.fanCount { height: 20px; }
-  [data-fan-layout] .fanLink::after { inset-block: -12px; }
-}
-
-/* Once the count sits in the like button, only visible presence details need a row. */
-.line.withoutCount { grid-column: 1 / -1; }
-.line.withoutCount:not(:has(.artist, .error, [data-challenge-stat])) { display: none; }
-
-.profileCounts { display:flex; flex-wrap:wrap; gap:var(--space-4); margin:0; }
-.profileCounts div { display:flex; flex-direction:column-reverse; align-items:center; }
-.profileCounts dt { color:var(--color-muted); }
-.profileCounts dd { margin:0; }
-@media (min-width:1024px) {
- [data-fan-page-header="fan"]:has(.profileCounts) .visits { display:none; }
-}
+@media (min-width: 48rem) { .line { --presence-gap: var(--space-5); font-size: var(--fan-description-size); line-height: 20px; } }

@@ -195,19 +195,19 @@ describe("FanPageHeader", () => {
     expect(screen.getByText("브랜드")).toHaveAttribute("data-fan-tag", "neutral");
     expect(screen.getByTestId("badge")).toBeInTheDocument();
   });
-  it("orders the head as name, separate grade, SNS, actions, and introduction (194758)", () => {
+  it("orders the head as name, the small social row, one stats line, actions (grade first), then the introduction (FB-1129 R2)", () => {
     const { rerender } = render(<FanPageHeader image={{ src: "/a.png" }} name="엘리나" kind="fan" locale="ko" description="소개 원문" grade={<a href="/p" data-testid="grade">팬등급</a>} utility={<button type="button">좋아요 남기기</button>} links={[{ kind: "youtube", href: "https://y.test" }]} stats={<div data-testid="stats">팬 1</div>} />);
     const order = (node: Element, other: Element) => node.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING;
     const nav = screen.getByRole("link", { name: "youtube" }).closest("nav") as Element;
     const grade = screen.getByTestId("grade");
+    const like = screen.getByRole("button", { name: "좋아요 남기기" });
     const title = screen.getByRole("heading", { name: "엘리나" });
-    expect(grade.parentElement).not.toBe(title.parentElement);
-    expect(order(title, grade)).toBeTruthy();
-    expect(order(grade, nav)).toBeTruthy();
-    expect(nav.parentElement).toBe(screen.getByTestId("stats").parentElement?.parentElement);
+    expect(grade.parentElement).toBe(like.parentElement);
+    expect(order(title, nav)).toBeTruthy();
     expect(order(nav, screen.getByTestId("stats"))).toBeTruthy();
-    expect(order(screen.getByTestId("stats"), screen.getByRole("button", { name: "좋아요 남기기" }))).toBeTruthy();
-    expect(order(screen.getByRole("button", { name: "좋아요 남기기" }), screen.getByText("소개 원문"))).toBeTruthy();
+    expect(order(screen.getByTestId("stats"), grade)).toBeTruthy();
+    expect(order(grade, like)).toBeTruthy();
+    expect(order(like, screen.getByText("소개 원문"))).toBeTruthy();
     rerender(<FanPageHeader image={{ src: "/a.png" }} name="엘리나" kind="fan" locale="ko" description="소개 원문" stats={<div data-testid="stats">팬 1</div>} />);
     expect(document.querySelector("nav")).toBeNull();
   });

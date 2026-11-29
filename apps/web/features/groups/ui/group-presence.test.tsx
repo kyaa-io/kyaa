@@ -120,15 +120,13 @@ it('pulses the online artist dot three times after the number roll and stops it 
  expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{ \.liveDot::after \{ animation: none; \} \}/);
 });
 
-it('sets the fan count as a pink pill that blinks three times after the number roll, then stops (11/13 대표)',async()=>{
+it('writes the fan count as the first plain value of the line, without a filled pill or its blink (FB-1129)',async()=>{
  const view=render(<GroupPresence pageId={pageId} locale='ko' mode='compact' memberCount={27}/>);await flush();
  const fans=view.container.querySelector('[data-fan-count]')!;
- expect(fans.querySelector('[aria-label="27"]')).not.toBeNull();expect(fans.textContent!.startsWith('팬')).toBe(true);expect(fans.className).toMatch(/fanCount/);expect(view.container.querySelector('section')!.firstElementChild).toBe(fans);
+ expect(fans.querySelector('[aria-label="27"]')).not.toBeNull();expect(fans.textContent!.startsWith('팬')).toBe(true);expect(view.container.querySelector('section')!.firstElementChild).toBe(fans);
  const css=readFileSync(join(__dirname,'group-presence.module.css'),'utf8');
- expect(css).toMatch(/\.item\.fanCount \{[^}]*background: var\(--color-accent-soft\);[^}]*color: var\(--color-accent-ink\)/);
- expect(css).toMatch(/\.fanCount::before \{[^}]*animation: fanCountBlink \.6s var\(--motion-easing\) \.6s 3;/);
- expect(css).not.toMatch(/fanCountBlink[^;}]*infinite/);
- expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{ \.fanCount::before \{ animation: none; \} \}/);
+ expect(css).not.toMatch(/fanCountBlink/);
+ expect(css.match(/\.fanCount \{[^}]*\}/)![0]).not.toMatch(/background/);
  view.unmount();
 });
 
@@ -155,15 +153,15 @@ it('puts the online artist right after the fan count as a pill',async()=>{
 
 it('hangs the separator dots in the gap and clips them at the left edge so a wrapped line never starts with one',()=>{
  const css=readFileSync(join(__dirname,'group-presence.module.css'),'utf8');
- expect(css).toMatch(/\.line\[data-wrap\] \{[^}]*overflow-x: clip[^}]*column-gap: var\(--presence-gap\)/);
- expect(css).toMatch(/\.line\[data-wrap\] > \* \+ \*::before \{ position: absolute; inset-inline-start: calc\(-1 \* var\(--presence-gap\)\)/);
+ expect(css).toMatch(/\.line \{[^}]*flex-wrap: wrap;[^}]*column-gap: var\(--presence-gap\);[^}]*overflow-x: clip/);
+ expect(css).toMatch(/\.line > \* \+ \*::before \{[^}]*position: absolute; inset-inline-start: calc\(-1 \* var\(--presence-gap\)\)/);
 });
 it('opens the fan list from the fan page head and marks it while the list is open; other pages keep a plain count',async()=>{
  const hrefFor=vi.fn(()=>'/elina?locale=ko&tab=members'),selectTab=vi.fn(),preloadTab=vi.fn();
  frame.value={celebrity:{name:'엘리나'},hrefFor,activeTab:'home',selectTab,preloadTab} as never;
  const view=render(<GroupPresence pageId={pageId} locale='ko' member memberCount={27} challengeSlug='elina'/>);await flush();
  const link=document.querySelector<HTMLAnchorElement>('a[data-fan-count]')!;
- expect(link).toHaveAttribute('href','/elina?locale=ko&tab=members');expect(link).not.toHaveAttribute('aria-current');expect(within(link).getByRole('img',{name:'27'})).toBeVisible();expect(hrefFor).toHaveBeenCalledWith('members');
+ expect(link).toHaveAttribute('href','/elina?locale=ko&tab=members');expect(link).not.toHaveAttribute('aria-current');expect(within(link).getByRole('img',{name:'27'})).toBeVisible();expect(link).toHaveAttribute('title','팬·랭킹');expect(hrefFor).toHaveBeenCalledWith('members');
  frame.value={celebrity:{name:'엘리나'},hrefFor,activeTab:'members',selectTab,preloadTab} as never;view.rerender(<GroupPresence pageId={pageId} locale='ko' member memberCount={27} challengeSlug='elina'/>);
  expect(document.querySelector('a[data-fan-count]')).toHaveAttribute('aria-current','page');view.unmount();
  render(<GroupPresence pageId={pageId} locale='ko' member memberCount={27}/>);await flush();
