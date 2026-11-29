@@ -4,8 +4,13 @@ import { Menu } from "@base-ui/react/menu";
 import { Check } from "lucide-react";
 import type { Route } from "next";
 import Link from "./hover-prefetch-link";
-import type { ReactElement, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
 import styles from "./fan-menu.module.css";
+
+/** 화면마다 모양이 다른 '이름 ▾' 같은 메뉴 여는 버튼. Base UI 가 합치는 속성과 ref 를 그대로 DOM 에 넘긴다(`FanMenu trigger`). */
+export function FanMenuButton(props: ComponentPropsWithRef<"button">) {
+  return <button {...props} type="button" />;
+}
 
 export type FanMenuProps = Readonly<{
   /** 여는 버튼. Base UI가 속성(aria-expanded·ref·onClick)을 합쳐 넣으므로 그 속성을 그대로 DOM에 넘기는 요소여야 한다:

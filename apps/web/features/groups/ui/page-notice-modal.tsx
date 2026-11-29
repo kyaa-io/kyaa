@@ -1,12 +1,8 @@
 "use client";
-import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {useGroupRequest} from './use-group-resource';
-import {ArrowRight,X} from '@/components/fan-ui/fan-icons';
-import {AccessibleOverlay} from '@/components/ui/overlay/accessible-overlay';
-import {FanAction} from '@/components/fan-ui/fan-action';
-import {FanIcon} from '@/components/fan-ui/fan-icon';
-import {FanIconButton} from '@/components/fan-ui/fan-icon-button';
-import {FanHeading} from '@/components/fan-ui/fan-heading';
+import {FanDialog} from '@/components/fan-ui/fan-dialog';
+import {FanText} from '@/components/fan-ui/fan-text';
 import {cheerEventCopy} from '@/features/fanpage/domain/cheer-event-copy';
 import type {AppLocale} from '@/i18n/locales';
 import styles from './page-notice-modal.module.css';
@@ -61,16 +57,18 @@ export function PageNoticeModal({locale,storageKey,title,description,actionLabel
  </>;
 }
 
+/** 홍보·공지 창의 공통 모양은 `FanDialog md`다(DESIGN.md 7). `secondary`는 바닥의 보조 선택(숨김 기간·다시 보지 않기)이다.
+ * 보조 선택이 있는 창은 사용자가 열지 않은 홍보라 뒤로 가기 기록을 넣지 않는다. */
 export function PageNoticeDialog({open,onClose,locale,title,description,actionLabel,actionHref,children,secondary}:{
  open:boolean;onClose:()=>void;locale:AppLocale;title:string;description?:string;
  actionLabel:string;actionHref:string;children?:ReactNode;secondary?:ReactNode;
 }){
- const titleId=useId(),copy=cheerEventCopy(locale,false);
- return <AccessibleOverlay open={open} trackHistory={!secondary} onClose={onClose} labelledBy={titleId} backdropClassName={styles.backdrop} contentClassName={secondary ? `${styles.modal} ${styles.eventModal}` : styles.modal}>
-  <header className={styles.header}><FanHeading id={titleId}>{title}</FanHeading><FanIconButton className={styles.close} onClick={onClose} aria-label={copy.close}><FanIcon icon={X} size={20}/></FanIconButton></header>
-  {children}
-  {description&&<p className={styles.description}>{description}</p>}
-  <FanAction variant='primary' href={actionHref} onClick={onClose} trailingIcon={secondary ? undefined : <ArrowRight/>}>{actionLabel}</FanAction>
-  {secondary}
- </AccessibleOverlay>;
+ const copy=cheerEventCopy(locale,false);
+ return <FanDialog open={open} size='md' trackHistory={!secondary} onOpenChange={next=>{if(!next)onClose();}} title={title} closeLabel={copy.close}
+   primary={{label:actionLabel,href:actionHref,onClick:onClose}} footerStart={secondary}>
+  {children||description?<div className={styles.content}>
+   {children}
+   {description?<FanText as='p' role='body' className={styles.description}>{description}</FanText>:null}
+  </div>:null}
+ </FanDialog>;
 }

@@ -25,6 +25,9 @@
 .desktopImage { position: absolute; inset: 0; }
 .overlay { composes: fade from "./banner-overlay.module.css"; }
 .overlay, .mobileBackdrop { display: none; }
+/* 흐린 복사본(그림의 남는 면). 보이는 폭·자리는 아래 규칙이 정한다. */
+.mobileBackdrop :is(picture, img) { display: block; width: 100%; height: 100%; }
+.mobileBackdrop img { object-fit: cover !important; object-position: center !important; /* design-lint-disable S2 -- User 2026-11-10: extend the photo backdrop; DESIGN approved source dd737. */ filter: blur(18px); transform: scale(1.1); }
 .banner:is([data-kind="live"], [data-kind="campaign"], [data-kind="art"]) .image { display: none; }
 
 /* 글: 왼쪽 열, 세로 가운데. */
@@ -66,7 +69,7 @@
 }
 .description [data-tone="on-image"] { font-size: var(--fan-metadata-size); }
 .action { margin-top: var(--space-2); }
-.action > a {
+.action > .cta {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
@@ -80,15 +83,24 @@
   font-weight: var(--fan-item-title-weight);
   text-decoration: none;
 }
-.action > a > span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.action > .cta > span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .action svg { width: 16px; height: 16px; flex: none; }
+
+/* 카드 전체가 하나의 링크다(사용자 11/29). 그림·글·그린 버튼 위를 덮고, 캐러셀의 화살표·진행 막대는 이 칸 밖이다. */
+.cardLink { position: absolute; z-index: 1; inset: 0; border-radius: inherit; }
+.linkName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.banner .cardLink:focus-visible { outline-width: var(--focus-width); outline-style: solid; outline-offset: calc(var(--space-2) * -1); border-radius: var(--radius-card); }
+.action > .cta { transition: filter var(--motion-control) var(--motion-easing), transform var(--motion-control) var(--motion-easing); }
+@media (hover: hover) and (pointer: fine) { .banner:has(> .cardLink:hover) .action > .cta { filter: brightness(.92); } }
+.banner:has(> .cardLink:active) .action > .cta { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .action > .cta { transition: none; } }
 
 /* 바탕이 있는 두 종류. GGGI 캠페인은 짙은 초록, 안내 그림은 핑크(2026-11-12 사용자 "배너 이미지 좌우측은 검은 배경이 아니라 분홍 계열"): 그림이 칸을 못 채우는 좌우 여백이 검정으로 보이지 않게 강조색을 바탕으로 둔다. 모바일은 같은 그림의 흐린 복사본이 여백을 채운다. */
 .banner[data-kind="campaign"] { --campaign-art: var(--color-campaign-art); background: var(--campaign-art); color: var(--color-surface); }
 .banner[data-kind="art"] { background: var(--color-accent); color: var(--color-surface); }
 .banner:is([data-kind="campaign"], [data-kind="art"]) :is(.eyebrow, .description) { color: color-mix(in srgb, var(--color-surface) 92%, transparent); }
-.banner[data-kind="campaign"] .action > a { background: var(--color-surface); color: var(--campaign-art) !important; }
-.banner[data-kind="art"] .action > a { background: var(--color-surface); color: var(--color-accent-ink) !important; }
+.banner[data-kind="campaign"] .action > .cta { background: var(--color-surface); color: var(--campaign-art) !important; }
+.banner[data-kind="art"] .action > .cta { background: var(--color-surface); color: var(--color-accent-ink) !important; }
 /* 어두운 바탕 위 포커스 링은 흰색(잉크 1.4:1 → 흰 12.18:1). 홈 `.page :is(a, button):focus-visible`보다 특이도가 높다. */
 .banner:is([data-kind="campaign"], [data-kind="art"]) :is(a, button):focus-visible { outline-color: var(--color-surface); }
 
@@ -102,8 +114,6 @@
 @media (max-width: 767px) {
   .banner { color: var(--color-surface); }
   .mobileBackdrop { position: absolute; inset: 0; display: block; overflow: hidden; pointer-events: none; }
-  .mobileBackdrop :is(picture, img) { display: block; width: 100%; height: 100%; }
-  .mobileBackdrop img { object-fit: cover !important; object-position: center !important; /* design-lint-disable S2 -- User 2026-11-10: extend the photo backdrop; DESIGN approved source dd737. */ filter: blur(18px); transform: scale(1.1); }
   .image, .fullImage { inset: 0; width: 100%; }
   .image img, .fullImage img { object-fit: contain; object-position: center; }
   .overlay { position: absolute; inset: 0; display: block; pointer-events: none; }
@@ -112,7 +122,7 @@
   .copy h2 { display: block; overflow: visible; font-size: var(--fan-section-size); line-height: 1.25; }
   .description, .banner:is([data-kind="campaign"], [data-kind="art"]) .description { display: block; overflow: visible; color: var(--color-surface); font-size: var(--fan-description-size); line-height: 1.4; }
   .action { margin-top: 0; }
-  .action > a, .banner:is([data-kind="campaign"], [data-kind="art"]) .action > a { min-height: 44px; padding: 0; background: transparent; color: var(--color-surface) !important; font-size: var(--fan-description-size); }
+  .action > .cta, .banner:is([data-kind="campaign"], [data-kind="art"]) .action > .cta { min-height: 44px; padding: 0; background: transparent; color: var(--color-surface) !important; font-size: var(--fan-description-size); }
   .banner :is(a, button):focus-visible { outline-color: var(--color-surface); }
 }
 
@@ -129,20 +139,40 @@
   .banner[data-kind="mission"] .copy { inset: 0 auto 0 0; width: 54%; align-items: flex-start; text-align: left; }
   .banner[data-kind="mission"] .eyebrow { color: var(--color-accent); }
   .banner[data-kind="mission"] .description { color: var(--color-muted); }
-  .banner[data-kind="mission"] .action > a { color: var(--color-accent) !important; }
+  .banner[data-kind="mission"] .action > .cta { color: var(--color-accent) !important; }
   .banner[data-kind="mission"] :is(a, button):focus-visible { outline-color: var(--color-accent); }
 }
 
-/* 덕질미션북 그림을 슬라이드 전체에 채우고 제목과 행동을 겹친다. */
-.banner:is([data-kind="photo"], [data-kind="missionbook"], [data-kind="raffle"], [data-kind="chemi"]) { color: var(--color-surface); }
-.banner:is([data-kind="photo"], [data-kind="missionbook"], [data-kind="raffle"], [data-kind="chemi"]) .mobileBackdrop { display: none; }
-.banner:is([data-kind="photo"], [data-kind="missionbook"], [data-kind="raffle"], [data-kind="chemi"]) .fullImage { inset: 0; width: 100%; }
-.banner:is([data-kind="photo"], [data-kind="missionbook"], [data-kind="raffle"], [data-kind="chemi"]) .overlay { position: absolute; inset: 0; display: block; pointer-events: none; }
-.banner:is([data-kind="photo"], [data-kind="missionbook"], [data-kind="raffle"], [data-kind="chemi"]) :is(.eyebrow, .description) { color: inherit; }
+/* 그림을 슬라이드 전체에 깔고 제목과 행동을 겹치는 종류. 768px부터 위아래가 잘리지 않게 아래 규칙이 그림 자리를 정한다. 래플은 모바일만 겹친다. */
+.banner:is([data-kind="photo"], [data-kind="missionbook"], [data-kind="chemi"]) { color: var(--color-surface); }
+.banner:is([data-kind="photo"], [data-kind="missionbook"], [data-kind="chemi"]) .mobileBackdrop { display: none; }
+.banner:is([data-kind="photo"], [data-kind="missionbook"], [data-kind="chemi"]) .fullImage { inset: 0; width: 100%; }
+.banner:is([data-kind="photo"], [data-kind="missionbook"], [data-kind="chemi"]) .overlay { position: absolute; inset: 0; display: block; pointer-events: none; }
+.banner:is([data-kind="photo"], [data-kind="missionbook"], [data-kind="chemi"]) :is(.eyebrow, .description) { color: inherit; }
+.banner:is([data-kind="photo"], [data-kind="missionbook"], [data-kind="chemi"]) :is(a, button):focus-visible { outline-color: var(--color-surface); }
+@media (width < 48rem) {
+  .banner[data-kind="raffle"] { color: var(--color-surface); }
+  .banner[data-kind="raffle"] .fullImage { inset: 0; width: 100%; }
+  .banner[data-kind="raffle"] :is(.eyebrow, .description) { color: inherit; }
+}
 @media (width >= 48rem) {
-  .banner:is([data-kind="photo"], [data-kind="missionbook"], [data-kind="raffle"], [data-kind="chemi"]) .overlay {
+  .banner:is([data-kind="photo"], [data-kind="missionbook"], [data-kind="chemi"]) .overlay {
     /* design-lint-disable S1 -- 사진 위 제목·행동의 가독성 받침. */
     background: linear-gradient(90deg, var(--color-home-hero-shade), transparent 80%);
+  }
+  /* 사용자 11/29 "배너에서 위아래가 잘리면 이상": PC 칸은 3.2~3.6:1이라 1.5~2:1 그림을 꽉 채우면 높이의 42~56%만 남았다.
+     그림 상자를 칸 높이 × 원본 비율로 오른쪽에 두어 위아래를 자르지 않는다. 남는 왼쪽은 같은 그림의 왼쪽 배경을 크게 흐려 잇고(가운데 인물·소품이 글 뒤에 두 번 비치지 않게),
+     그림의 왼쪽 끝은 투명하게 풀어 이음선을 없앤다. 원본이 칸보다 가로로 길면 폭이 칸에서 멈추고 좌우만 잘린다. */
+  .banner:is([data-kind="missionbook"], [data-kind="chemi"]) .mobileBackdrop { position: absolute; inset: 0; display: block; overflow: hidden; pointer-events: none; }
+  .banner:is([data-kind="missionbook"], [data-kind="chemi"]) .mobileBackdrop img { transform: scale(3.2); transform-origin: left center; }
+  .banner:is([data-kind="missionbook"], [data-kind="chemi"]) .fullImage {
+    inset: 0 0 0 auto;
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    aspect-ratio: var(--art-ratio, 2 / 1);
+    /* design-lint-disable S1 -- 색을 칠하지 않는 투명도 마스크: 그림 왼쪽 끝을 흐린 복사본에 잇는다. */
+    mask-image: linear-gradient(90deg, transparent, var(--color-ink) 24%);
   }
 }
 

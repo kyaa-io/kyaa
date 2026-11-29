@@ -79,7 +79,7 @@ export function ElinaGuideCard({ locale, elina, hero = false, priority = false, 
       </> : null}
       {description ? <span>{description}</span> : null}
     </>}
-    action={<Link href={href as Route} aria-label={showHistory ? action : t.label}><span>{action}</span><ArrowRight aria-hidden="true" /></Link>} />;
+    actionLabel={action} href={href} linkLabel={showHistory ? action : t.label} />;
   if (variant === "catalog") return <Link className={catalogStyles.card} href={href as Route} aria-label={showHistory ? action : t.label}>
     <div className={catalogStyles.copy}>
       <h2>{showHistory ? title : t.label}</h2>
