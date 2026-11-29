@@ -109,7 +109,7 @@ type EventShape = {
   celebrityId: string | null; liveEventId: string | null; missionId: string | null; benefitId: string | null;
 };
 
-/** Mirrors the record_product_event_v1 rules of 20261219010000 and 20270116150000 for the browser events. */
+/** Mirrors the record_product_event_v1 rules of 20261219010000 and 20270116180000 for the browser events. */
 export function validateFunnelClientEvent(event: EventShape, context: z.RefinementCtx): void {
   const rules = {
     page_view: ["web.page_view", pageViewKey, pageViewPropertiesSchema],

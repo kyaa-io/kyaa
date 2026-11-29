@@ -77,7 +77,7 @@ begin
     '''chemi_result_next'',''ad_impression'',''browser_handoff'',''login_result''');
   if body = old_body then raise exception 'Missing event list'; end if;
   body := replace(body, '  if p_event_name in (''ticket_credited'', ''ticket_debited'') then', $rules$
-  -- chemi result list (20270116150000). The browser sends it without a login, owned by the anonymous tab session.
+  -- chemi result list (20270116180000). The browser sends it without a login, owned by the anonymous tab session.
   if p_event_name = 'chemi_result_next' and (
     p_celebrity_id is not null or p_live_event_id is not null
     or p_mission_id is not null or p_benefit_id is not null
