@@ -92,7 +92,8 @@ button.methodAction::after { width: var(--space-4); flex: none; content: ""; }
 .otherMethods { display: grid; width: 90%; justify-self: center; gap: 16px; }
 .otherMethodButtons { display: grid; gap: 16px; }
 .otherMethodButtons .googleButton { width: 100%; }
-@media (max-width: 47.999rem) { .otherMethods { width: 100%; } }
+.otherMethods > button { min-height: 52px; }
+@media (max-width: 23rem) { .otherMethods { width: 100%; } }
 
 .otherMethodButtons[hidden] { display: none; }
 

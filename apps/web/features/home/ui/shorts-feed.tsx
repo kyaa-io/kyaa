@@ -1,22 +1,22 @@
 "use client";
 import { FanAction } from "@/components/fan-ui/fan-action";
+import { FanIcon } from "@/components/fan-ui/fan-icon";
+import { FanIconButton } from "@/components/fan-ui/fan-icon-button";
+import { ChevronDown, ChevronUp, X } from "@/components/fan-ui/fan-icons";
+import { FanText } from "@/components/fan-ui/fan-text";
+import { FanWordmarkLink } from "@/components/fan-shell/fan-wordmark-link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { HomeShort } from "@/features/home/domain/home-gallery";
 import type { AppLocale } from "@/i18n/locales";
 import { fanUiText } from "@/components/fan-ui/fan-ui-copy";
 import { CreatorGroupLink, navigation, shortCover } from "./home-shorts";
 import { TranslatedText } from "@/features/content-safety/ui/use-automatic-translation";
-import { messages as instagramMessages } from "@/i18n/catalogs/components__instagram-recent-activity";
-import { translate } from "@/i18n/messages";
+import { shortsTitle } from "./home-shorts-copy";
 import { ShortsPlayer } from "./shorts-player";
 import { ShortsEngagement } from "./shorts-engagement";
 import styles from "./home-shorts.module.css";
 
 type CaptionNode = { type: string; text?: string; content?: CaptionNode[] };
-
-function instagramSourceLabel(locale: AppLocale) {
-  return locale === "ko" ? "Instagram에서 보기, 새 창" : translate(locale, instagramMessages.mcacf27040a99, "View on Instagram, new window");
-}
 
 function ExpandedCaption({ item, locale }: { item: HomeShort; locale: AppLocale }) {
   const [text, setText] = useState(item.title);
@@ -40,6 +40,7 @@ function ExpandedCaption({ item, locale }: { item: HomeShort; locale: AppLocale 
   return <div className={styles.expandedCaption}><TranslatedText text={text} locale={locale} /></div>;
 }
 
+/** The full-screen shorts viewer every entry point opens: kyaa header, the video, and the comments (a column from 1024px, a sheet below). */
 export function ShortsFeed({ items, locale, initialVideo, onClose }: {
   items: readonly HomeShort[]; locale: AppLocale; initialVideo?: string; onClose(): void;
 }) {
@@ -48,6 +49,7 @@ export function ShortsFeed({ items, locale, initialVideo, onClose }: {
   const initial = useRef(Math.max(0, items.findIndex(item => item.videoId === initialVideo)));
   const [active, setActive] = useState(initial.current);
   const [expanded, setExpanded] = useState(false);
+  const [dock, setDock] = useState<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
     const node = feed.current;
     if (node) { node.scrollTop = initial.current * node.clientHeight; node.focus(); }
@@ -56,7 +58,13 @@ export function ShortsFeed({ items, locale, initialVideo, onClose }: {
     const node = feed.current;
     if (node) node.scrollTop = (active + delta) * node.clientHeight;
   }
-  return <div className={styles.feedShell}>
+  return <div className={styles.feedShell} data-shorts-viewer>
+    <header className={styles.feedHeader} data-shorts-header>
+      <FanWordmarkLink locale={locale} className={styles.feedBrand} />
+      <FanText role="item" className={styles.feedTitle}>{shortsTitle[locale]}</FanText>
+      <FanIconButton aria-label={fanUiText(locale, "close")} onClick={onClose}><X aria-hidden="true" /></FanIconButton>
+    </header>
+    <div className={styles.feedStage}>
     <div className={styles.feed} ref={feed} tabIndex={0} onScroll={event => {
       const node = event.currentTarget;
       const next = Math.round(node.scrollTop / node.clientHeight);
@@ -66,27 +74,27 @@ export function ShortsFeed({ items, locale, initialVideo, onClose }: {
       url.searchParams.set("video", items[next].videoId);
       history.replaceState(history.state, "", url);
     }} onKeyDown={event => {
-      if (event.target instanceof Element && event.target.closest("input,textarea,[role=dialog]")) return;
+      // The comments are drawn outside this list, but their key presses still bubble here through React.
+      if (event.target instanceof Element && event.target.closest("input,textarea,[role=dialog],[data-shorts-dock]")) return;
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault(); move(event.key === "ArrowDown" ? 1 : -1);
       }
     }}>
-      {items.map((item, index) => <article data-outbound-placement="shorts-player" key={item.id} className={styles.slide}>
-        {index === active ? (item.platform === "instagram"
-          ? <iframe className={styles.instagramPlayer} src={`https://www.instagram.com/p/${item.videoId}/embed/`} title={item.title} allow="autoplay; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
-          : <ShortsPlayer item={item} locale={locale} onLike={() => like.current?.()} immersive />) :
-          Math.abs(index - active) <= 1 && (item.thumbnail || shortCover(item)) && <img src={item.thumbnail ?? shortCover(item) ?? undefined} alt="" />}
+      {items.map((item, index) => <article data-outbound-placement="shorts-player" key={item.id} className={styles.slide} data-shorts-slide data-active={index === active || undefined}>
+        {index === active ? <ShortsPlayer item={item} locale={locale} onLike={() => like.current?.()} immersive /> :
+          Math.abs(index - active) <= 1 && <img src={item.thumbnail ?? shortCover(item)} alt="" />}
         {index === active && <>
           <div className={styles.feedCaption}><CreatorGroupLink item={item} locale={locale} className={styles.viewerCreatorLink} />
             <FanAction variant="text" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? fanUiText(locale, "close") : item.title}</FanAction>
             {expanded && <ExpandedCaption item={item} locale={locale} />}
-            <a href={item.href} target="_blank" rel="noopener noreferrer" data-outbound-kind="external">{item.platform === "instagram" ? instagramSourceLabel(locale) : item.platform === "tiktok" ? "TikTok" : "YouTube"} ↗</a>
+            <a href={item.href} target="_blank" rel="noopener noreferrer" data-outbound-kind="external">{item.platform === "tiktok" ? "TikTok" : "YouTube"} ↗</a>
           </div>
-          <div className={styles.feedRail}><ShortsEngagement likeRef={like} videoId={item.videoId} locale={locale} offset={0} /></div>
+          <div className={styles.feedRail}><ShortsEngagement likeRef={like} videoId={item.videoId} locale={locale} offset={0} dock={dock} /></div>
         </>}
       </article>)}
     </div>
-    <FanAction variant="text" type="button" className={styles.feedClose} onClick={onClose} ariaLabel={fanUiText(locale, "close")}>×</FanAction>
-    <div className={styles.feedNav}>{[-1, 1].map((delta, i) => <FanAction variant="text" type="button" key={delta} ariaLabel={navigation[locale][i]} disabled={!items[active + delta]} onClick={() => move(delta)}>{delta < 0 ? "↑" : "↓"}</FanAction>)}</div>
+    <div className={styles.feedNav}>{[-1, 1].map((delta, i) => <FanIconButton key={delta} aria-label={navigation[locale][i]} disabled={!items[active + delta]} onClick={() => move(delta)}><FanIcon icon={delta < 0 ? ChevronUp : ChevronDown} /></FanIconButton>)}</div>
+    </div>
+    <div className={styles.feedDock} ref={setDock} data-shorts-dock />
   </div>;
 }

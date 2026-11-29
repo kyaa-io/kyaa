@@ -131,3 +131,20 @@ it('shows the event tag only on the matching fanpage until its window closes', (
     vi.useRealTimers();
   }
 });
+
+it('puts the two columns on shared rows so the right column lines up with the left one (FB-1128-HOME-PC-RAIL-ALIGN)', () => {
+  const original = window.matchMedia;
+  Object.defineProperty(window, 'matchMedia', { configurable: true, value: vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }) });
+  try {
+    const { container } = render(<GroupDirectory locale='ko'/>);
+    const main = container.querySelector('[data-directory-explore]')!, aside = container.querySelector('aside')!;
+    // Top zone: Hot posts + banner on the left, my artists + attendance on the right. The rest of each column is the second row.
+    const leftZone = main.firstElementChild as HTMLElement, railZone = aside.firstElementChild as HTMLElement;
+    expect(within(leftZone).getByTestId('hot-posts')).toBeInTheDocument();
+    expect(within(leftZone).getByTestId('banners')).toBeInTheDocument();
+    expect(within(railZone).getByTestId('my-artists')).toBeInTheDocument();
+    expect(within(railZone).getByRole('heading', { name: '오늘의 출석' })).toBeInTheDocument();
+    expect(within(main as HTMLElement).getByRole('heading', { level: 2, name: '페이지 둘러보기' }).closest('div')!.parentElement).toBe(main.lastElementChild);
+    expect(aside.lastElementChild!.contains(railZone)).toBe(false);
+  } finally { Object.defineProperty(window, 'matchMedia', { configurable: true, value: original }); }
+});
