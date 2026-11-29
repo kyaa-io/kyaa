@@ -29,6 +29,7 @@ import { DeferredRootClients } from "../components/deferred-root-clients";
 import { BYUS_BRAND_ICONS } from "./brand-icons";
 import { LandingBrowserDialog } from "../components/landing-browser-dialog";
 import { AuthTransitionBoundary } from "../components/auth-transition-boundary";
+import { LoginStepGate } from "../components/login-step-gate";
 import { PersistentFanLayout } from "@/components/fan-shell/persistent-fan-layout";
 import { FanToastProvider } from "../components/fan-ui/fan-toast";
 import { parseAppLocale, type AppLocale } from "../i18n/locales";
@@ -122,7 +123,7 @@ export default async function RootLayout({
             <DocumentLocale />
           </Suspense>
           <Suspense fallback={null}><FanNavigationProgress /></Suspense>
-          <PersistentFanLayout><AuthTransitionBoundary modal={modal}>{children}</AuthTransitionBoundary></PersistentFanLayout>
+          <LoginStepGate><PersistentFanLayout><AuthTransitionBoundary modal={modal}>{children}</AuthTransitionBoundary></PersistentFanLayout></LoginStepGate>
           <Suspense fallback={null}><MemberEventPopup /></Suspense>
           <FanToastProvider />
           <DeferredRootClients slot="after" />
