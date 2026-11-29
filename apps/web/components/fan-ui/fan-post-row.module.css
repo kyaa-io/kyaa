@@ -1,8 +1,10 @@
+/* 사진·영상이 없는 글은 사진 열 없이 글자만 둔다(2026-11-29 사용자: 글 목록 썸네일). */
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  grid-template-areas: "thumb head" "thumb meta";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "meta";
+  align-content: center;
   align-items: center;
   column-gap: var(--space-3);
   row-gap: var(--space-1);
@@ -11,29 +13,12 @@
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--color-line);
 }
+.row:has(> [data-fan-post-thumb]) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "thumb head" "thumb meta"; }
 @media (hover: hover) and (pointer: fine) {
   .row:hover { background: var(--color-accent-soft); }
   .source:hover { text-decoration: underline; }
 }
-.thumb {
-  grid-area: thumb;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 6px;
-  outline: 1px solid var(--color-line);
-  outline-offset: -1px;
-  background: var(--color-accent-soft);
-  color: var(--color-accent-ink);
-}
-.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* 로고·프로필 사진·페이지 이미지는 사진처럼 칸을 채우지 않고 칸 가운데에 32로 둔다. */
-.thumb:not([data-thumb="photo"]) > * { flex: none; }
-.thumb .logo { width: 32px; height: 32px; border-radius: var(--radius-small); }
-.thumb .avatar { width: 32px; height: 32px; border-radius: 50%; }
+.thumb { grid-area: thumb; }
 .head { grid-area: head; display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
 .head > [data-fan-tag] { margin-right: var(--space-1); }
 .title {
@@ -84,13 +69,12 @@
 
 @media (min-width: 48rem) {
   .row {
-    grid-template-columns: 56px minmax(0, 1fr) auto;
-    grid-template-areas: "thumb head meta";
-    column-gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "head meta";
     min-height: 52px;
     padding: var(--space-1) 0;
   }
-  .thumb { width: 56px; }
+  .row:has(> [data-fan-post-thumb]) { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "thumb head meta"; }
   .meta { justify-content: flex-end; text-align: right; gap: var(--space-2); max-width: 60vw; }
   .meta > * + *::before { content: "│"; margin-right: var(--space-2); color: var(--color-line); }
   /* 게시판은 행끼리 세로로 맞는다. 긴 이름만 줄임표로 줄고 수와 시간 열은 움직이지 않는다. */
@@ -110,6 +94,3 @@
   .row[data-density="board"][data-columns="compact"] .time { width: 48px; }
   .row[data-density="board"][data-columns="compact"] .number { width: 56px; }
 }
-
-/* 휘장 테두리는 48×36 사진 칸 밖으로 겹친다. 칸의 바탕과 외곽선을 남기면 고리가 그 선을 가로지른다. */
-.thumb[data-thumb="avatar"]:has([data-emblem]) { overflow: visible; outline: 0; background: transparent; }

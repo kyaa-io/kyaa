@@ -1,4 +1,5 @@
 import { FanPostCounts } from "@/components/fan-ui/fan-post-row";
+import { FanPostThumb } from "@/components/fan-ui/fan-post-thumb";
 import { fanUiText } from "@/components/fan-ui/fan-ui-copy";
 import { visiblePostViews } from "@/components/fan-ui/post-view-count";
 import type { Route } from "next";
@@ -16,7 +17,8 @@ export function formatHomeNoticeDate(value: string, locale: AppLocale) {
 
 type NoticeLink = { href: string; label: string };
 
-/** 홈·공지 목록·공지 상세가 함께 쓰는 공지 카드. 랭킹 카드와 같은 외곽(12 반경, 1px 선)에 제목 줄, 행, 아래 링크를 담는다. */
+/** 홈·공지 목록·공지 상세가 함께 쓰는 공지 카드. 랭킹 카드와 같은 외곽(12 반경, 1px 선)에 제목 줄, 행, 아래 링크를 담는다.
+ * 행은 글 목록 행(`FanPostRow`)과 같은 구성: 사진이 있으면 왼쪽 4:3 칸, 제목 한 줄과 댓글·좋아요 수, 분류·날짜·조회. */
 export function NoticeCard({ locale, items, headingId, title, headAction, footer, soft = false, blockName = "notice-card", children }: {
   locale: AppLocale; items: readonly HomeNoticeSummary[]; headingId?: string; title?: string; headAction?: NoticeLink; footer?: NoticeLink; soft?: boolean; blockName?: string; children?: ReactNode;
 }) {
@@ -25,10 +27,13 @@ export function NoticeCard({ locale, items, headingId, title, headAction, footer
     {items.length > 0 && <ul className={styles.rows}>
       {items.map(item => <li key={item.id} className={styles.row} data-row="notice">
         <Link className={styles.link} href={`${item.linkHref ?? `/notices/${item.slug}`}?locale=${locale}` as Route}>
-          <span className={styles.category}>{homeNoticeCategoryLabels[locale][item.category]}</span>
+          <FanPostThumb src={item.thumbnail} className={styles.thumb} />
           <span className={styles.titleLine}><span className={styles.title}>{item.title}</span><FanPostCounts locale={locale} comments={item.commentCount} likes={item.likeCount} /></span>
-          <span className={styles.date}><time dateTime={item.publishedAt}>{formatHomeNoticeDate(item.publishedAt, locale)}</time>
-            {visiblePostViews(item.viewCount, item.likeCount) !== undefined && <span>{fanUiText(locale, "viewsLabel", [item.viewCount!.toLocaleString(locale)])}</span>}
+          <span className={styles.meta}>
+            <span className={styles.category}>{homeNoticeCategoryLabels[locale][item.category]}</span>
+            <span className={styles.date}><time dateTime={item.publishedAt}>{formatHomeNoticeDate(item.publishedAt, locale)}</time>
+              {visiblePostViews(item.viewCount, item.likeCount) !== undefined && <span>{fanUiText(locale, "viewsLabel", [item.viewCount!.toLocaleString(locale)])}</span>}
+            </span>
           </span>
         </Link>
       </li>)}

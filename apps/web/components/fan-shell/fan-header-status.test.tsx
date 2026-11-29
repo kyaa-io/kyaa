@@ -49,7 +49,7 @@ describe("header capsule", () => {
     // 사용자 11/26 193853: the tier is named in words (골드), never with a stage numeral.
     expect(link.querySelector("[data-header-tier]")).toHaveTextContent(/^골드$/);
     expect(link.querySelectorAll("img")).toHaveLength(2);
-    expect(link.querySelector('img[src*="/tiers/medal-v2/gold-1.svg"]')).not.toBeNull();
+    expect(link.querySelector('img[src*="/tiers/emblem-v2/badge/gold.webp"]')).not.toBeNull();
     expect(link.querySelector('img[src*="tier-numerals"]')).toBeNull();
   });
 
@@ -58,7 +58,7 @@ describe("header capsule", () => {
     render(<FanHeaderStatus locale="ko" />);
     const label = chip().querySelector("[data-header-tier]")!;
     expect(label.nextElementSibling).toHaveTextContent("1,260");
-    expect(label.querySelector("img")?.getAttribute("src")).toContain("/images/passport/tiers/medal-v2/bronze-1.svg");
+    expect(label.querySelector("img")?.getAttribute("src")).toContain("/images/passport/tiers/emblem-v2/badge/bronze.webp");
     expect(chip()).toHaveAccessibleName(/브론즈/);
   });
 
@@ -70,7 +70,7 @@ describe("header capsule", () => {
     expect(chip()).toHaveAttribute("href", "/my?locale=ko&passport=other#my-passport");
     expect(chip().querySelector("[data-header-tier]")).toHaveAttribute("title", "골드");
     expect(chip().querySelector("[data-header-tier]")).toHaveTextContent(/^골드$/);
-    expect(chip().querySelector('img[src*="/tiers/medal-v2/gold-2.svg"]')).not.toBeNull();
+    expect(chip().querySelector('img[src*="/tiers/emblem-v2/badge/gold-2.webp"]')).not.toBeNull();
   });
 
   it("omits the grade without any passport", () => {

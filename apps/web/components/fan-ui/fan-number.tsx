@@ -53,6 +53,8 @@ export type FanNumberProps = Readonly<{
   value: number;
   /** 숫자 뒤 한 번: `P`, `장`, `°`, `명`(문구는 화면이 넘긴다). */
   unit?: ReactNode;
+  /** 숫자 옆에 동전 같은 단위 그림이 이미 있을 때: 단위 글자는 화면에 그리지 않고 화면 읽기에만 남긴다(대표 11/29 195363). `unit`이 있으면 쓰지 않는다. */
+  spokenUnit?: string;
   /** md 16/700 · lg 24/850 · xl 24(390)/32(768+)/850 */
   size?: "md" | "lg" | "xl";
   signDisplay?: "auto" | "always";
@@ -66,7 +68,7 @@ export type FanNumberProps = Readonly<{
 
 /** 자산 숫자(포인트·응모권·스탬프·온도). tabular-nums에 최대 자릿수 폭을 미리 잡아 카운트업 중에도 폭이 변하지 않는다.
  * `aria-live`는 붙이지 않는다(호출 쪽이 한 번만). 화면 판독기는 최종 값만 읽는다. */
-export function FanNumber({ value, unit, size = "md", signDisplay = "auto", countUp = false, pulseOnChange = false, locale, icon, className }: FanNumberProps) {
+export function FanNumber({ value, unit, spokenUnit, size = "md", signDisplay = "auto", countUp = false, pulseOnChange = false, locale, icon, className }: FanNumberProps) {
   const shown = useCountUp(value, countUp);
   const [pulse, endPulse] = usePulse(value, pulseOnChange);
   // 네 자리 수도 묶음 표시를 넣어 언어마다 표기가 섞이지 않게 한다(es 기본값은 '3906'·'38.429'로 갈린다).
@@ -78,7 +80,7 @@ export function FanNumber({ value, unit, size = "md", signDisplay = "auto", coun
     {icon ? <span className={styles.icon} aria-hidden="true">{icon}</span> : null}
     <span className={styles.value} style={counting ? { minWidth: `${Math.max(formatted.length, final.length)}ch` } : undefined} aria-hidden={counting ? true : undefined}>{formatted}</span>
     {counting ? <span className={styles.srOnly}>{final}</span> : null}
-    {unit ? <span className={styles.unit}>{unit}</span> : null}
+    {unit ? <span className={styles.unit}>{unit}</span> : spokenUnit ? <span className={styles.srOnly}>{spokenUnit}</span> : null}
   </span>;
 }
 

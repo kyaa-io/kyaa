@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "최애와 MBTI 궁합 화면에서 태블릿 폭(480~1023px)일 때 카드가 그림 아래로 내려가, 그림 속 세 명의 얼굴을 가리지 않아요.",
+    "1024px 이상 넓은 화면에서는 그림 왼쪽 하늘 자리에 카드가 놓이는 모습이 그대로예요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/type",
+  "images": [
+    "release-notes/images/chemi-type-tablet-stack-768.png",
+    "release-notes/images/chemi-type-tablet-stack-390.png",
+    "release-notes/images/chemi-type-tablet-stack-1440.png"
+  ]
+}

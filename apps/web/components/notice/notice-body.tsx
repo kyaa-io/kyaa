@@ -11,6 +11,7 @@ import type { TiptapDocument } from "../../server/notice/notice-domain";
 import { noticeMedia, noticePoster } from "./notice-media";
 import { noticeExtensions } from "./tiptap-extensions";
 import { ContentAssetImage } from "@/features/content-safety/ui/content-asset";
+import { bodyImageShape } from "@/features/content-safety/domain/image-shape";
 import { isPrivateNoticeImage } from "@/server/notice/notice-domain";
 import { BodyLink } from "@/features/content-safety/ui/linkified-text";
 import { linkifyDocument } from "@/features/content-safety/domain/linkify";
@@ -97,7 +98,7 @@ function RenderedNoticeBody({ document, locale, adminPreview = false, operatorCh
         image: ({ node }) => isPrivateNoticeImage(node.attrs.src)
           ? <RichIsland><ContentAssetImage asset={{ id: node.attrs.src.slice("/api/content-assets/".length), width: node.attrs.width || 960, height: node.attrs.height || 640 }} locale={locale} alt={node.attrs.alt || ""} adminPreview={adminPreview} operatorChannelId={operatorChannelId} /></RichIsland>
           : node.attrs.src.startsWith("/api/public/notice-media/") ? <RichIsland><ContentAssetImage noticeMedia adminPreview={adminPreview} asset={{ id: node.attrs.src.slice("/api/public/notice-media/".length), width: node.attrs.width || 960, height: node.attrs.height || 640 }} locale={locale} alt={node.attrs.alt || ""} /></RichIsland>
-          : <img src={node.attrs.src} alt={node.attrs.alt || ""} width={node.attrs.width || undefined} height={node.attrs.height || undefined} loading="lazy" />,
+          : <img src={node.attrs.src} alt={node.attrs.alt || ""} width={node.attrs.width || undefined} height={node.attrs.height || undefined} data-shape={bodyImageShape(node.attrs.width, node.attrs.height)} loading="lazy" />,
       },
       markMapping: {
         link: ({ mark, children }) => <BodyLink official href={mark.attrs.href} newWindowLabel={newWindowLabel}>{children}</BodyLink>,

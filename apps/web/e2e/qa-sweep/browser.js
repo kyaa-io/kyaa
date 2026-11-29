@@ -114,6 +114,9 @@
     };
 
     const imgs = [];
+    // 같은 캠페인을 가로형·세로형 두 장으로 올리면 파일도 목적지도 다를 수 있고 대체 글만 같다(11/29 DEV 굿즈 1440 덕후인증).
+    // 크리에이터 이름처럼 짧은 대체 글은 서로 다른 사진에도 같으므로 20자부터 본다.
+    const alts = [];
     const bigEnough = (r) => r.width >= 100 && r.height >= 60;
     for (const el of allEls()) {
       if (el.closest("svg")) continue;
@@ -121,13 +124,20 @@
       if (!bigEnough(r) || !inViewX(r) || hiddenByAncestor(el) || !isVisible(el)) continue;
       if (el.tagName === "IMG") {
         const key = normSrc(el.currentSrc || el.src);
-        if (key && !/\.svg$/i.test(key)) imgs.push({ key, el });
+        if (key && !/\.svg$/i.test(key)) {
+          imgs.push({ key, el });
+          const alt = (el.alt || "").replace(/\s+/g, " ").trim();
+          if (alt.length >= 20) alts.push({ key: alt, el, src: key });
+        }
       } else if (el.tagName !== "VIDEO") {
         const u = bgUrl(getComputedStyle(el));
         if (u) imgs.push({ key: normSrc(u), el });
       }
     }
     report("img", "error", groupBy(imgs), "같은 이미지");
+    // 그림 파일까지 같으면 위의 dup-img 가 잡았으므로, 파일이 둘 이상인 대체 글만 남긴다.
+    const oneFileAlts = new Set([...groupBy(alts.map((a) => ({ key: a.key, el: a.src })))].filter(([, srcs]) => new Set(srcs).size < 2).map(([alt]) => alt));
+    report("alt", "error", groupBy(alts.filter((a) => !oneFileAlts.has(a.key))), "같은 대체 글(다른 그림)");
 
     const links = [];
     for (const a of document.querySelectorAll("a[href]")) {
@@ -143,7 +153,7 @@
         const u = new URL(href, location.href);
         u.searchParams.delete("locale");
         u.hash = "";
-        key = `${u.pathname}${u.search}`;
+        key = `${u.origin === location.origin ? "" : u.origin}${u.pathname}${u.search}`;
       } catch {}
       links.push({ key: `${key} ${text.slice(0, 40)}`, el: a });
     }

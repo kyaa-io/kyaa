@@ -1,0 +1,89 @@
+import { z } from "zod";
+import { noticeMedia, noticePoster } from "@/components/notice/notice-media";
+import { isPrivateNoticeImage, isStaticNoticeImage } from "@/server/notice/notice-domain";
+import type { PopularPost } from "@/features/popular-board/domain/popular-posts";
+import type { FeedItem } from "./feed";
+
+/** 글 목록 썸네일: 글의 첫 사진이나 영상 한 장의 주소. 없으면 null이고 목록 행은 사진 칸 없이 글자만 보인다.
+ * 목록의 `<img>`는 로그인 정보를 보내지 않으므로 공개 글만 주소를 만든다. */
+
+export const contentAssetThumbnail = (id: string) => `/api/content-assets/${id}?size=thumbnail`;
+export const fanVideoThumbnail = (id: string) => `/api/fan-posts/media/${id}?variant=thumbnail`;
+export const groupMediaThumbnail = (id: string) => `/api/groups/media/${id}?variant=thumbnail`;
+
+export function fanPostThumbnail(post: Readonly<{ visibility: string; assets?: readonly Readonly<{ id: string }>[]; video?: Readonly<{ id: string }> | null }>): string | null {
+  if (post.visibility !== "public") return null;
+  if (post.assets?.[0]) return contentAssetThumbnail(post.assets[0].id);
+  return post.video ? fanVideoThumbnail(post.video.id) : null;
+}
+
+export function groupPostThumbnail(post: Readonly<{ visibility: string; assets?: readonly Readonly<{ id: string }>[] }>): string | null {
+  return post.visibility === "public" && post.assets?.[0] ? groupMediaThumbnail(post.assets[0].id) : null;
+}
+
+const youtubeCover = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+const publicNoticeMedia = /^\/api\/public\/notice-media\/[0-9a-f-]{36}$/i;
+const httpsUrl = (value: unknown): value is string => typeof value === "string" && value.startsWith("https://") && URL.canParse(value);
+
+function nodeThumbnail(node: Readonly<Record<string, unknown>>, privateImages: boolean): string | null {
+  const attrs = (node.attrs ?? {}) as Record<string, unknown>;
+  const src = attrs.src;
+  if (node.type === "image") {
+    if (isStaticNoticeImage(src) || httpsUrl(src)) return src;
+    if (isPrivateNoticeImage(src)) return privateImages ? `${src}?size=thumbnail` : null;
+    return typeof src === "string" && publicNoticeMedia.test(src) ? `${src}?variant=thumbnail` : null;
+  }
+  if (node.type === "video") {
+    return typeof attrs.poster === "string" && attrs.poster.startsWith("/api/public/notice-media/") ? attrs.poster : null;
+  }
+  if (node.type === "noticeMedia") {
+    const media = noticeMedia(src);
+    if (media?.kind === "youtube") return youtubeCover(media.src.slice(media.src.lastIndexOf("/") + 1));
+    return media ? noticePoster(attrs.poster) : null;
+  }
+  if (node.type === "externalVideo") {
+    if (attrs.state === "unavailable") return null;
+    if (httpsUrl(attrs.poster)) return attrs.poster;
+    const media = noticeMedia(src);
+    return media?.kind === "youtube" ? youtubeCover(media.src.slice(media.src.lastIndexOf("/") + 1)) : null;
+  }
+  return null;
+}
+
+/** 공지 본문(문서 또는 문서 순서대로 뽑은 미디어 노드 목록)에서 목록에 쓸 수 있는 첫 사진·영상 표지.
+ * `privateImages`는 누구나 읽는 공개 공지의 첨부 사진(`/api/content-assets/<id>`)에만 켠다. */
+export function noticeThumbnail(body: unknown, { privateImages = false }: { privateImages?: boolean } = {}): string | null {
+  if (Array.isArray(body)) {
+    for (const child of body) {
+      const found = noticeThumbnail(child, { privateImages });
+      if (found) return found;
+    }
+    return null;
+  }
+  if (!body || typeof body !== "object") return null;
+  const node = body as Record<string, unknown>;
+  return nodeThumbnail(node, privateImages) ?? noticeThumbnail(node.content ?? null, { privateImages });
+}
+
+export function feedItemThumbnail(item: FeedItem): string | null {
+  if (item.kind === "fan_post") return fanPostThumbnail(item);
+  if (item.kind === "notice") return noticeThumbnail(item.body, { privateImages: item.visibility === "public" });
+  return item.kind === "chzzk" ? item.images[0]?.url ?? null : null;
+}
+
+/** 인기글: 응답의 첫 사진, 사진이 없는 글은 서버가 붙인 영상 표지(`thumbnailUrl`). */
+export function popularPostThumbnail(post: Pick<PopularPost, "source" | "asset" | "thumbnailUrl">): string | null {
+  if (!post.asset) return post.thumbnailUrl ?? null;
+  return post.source === "group" ? groupMediaThumbnail(post.asset.id) : contentAssetThumbnail(post.asset.id);
+}
+
+export const postMediaSchema = z.record(z.string(), z.object({ image: z.uuid().optional(), video: z.uuid().optional(), media: z.uuid().optional(), nodes: z.array(z.unknown()).optional() }));
+
+/** `read_public_post_media`의 한 항목을 목록 썸네일 주소로 바꾼다. */
+export function postMediaThumbnail(media: Readonly<{ image?: string; video?: string; media?: string; nodes?: unknown }> | undefined): string | null {
+  if (!media) return null;
+  if (media.image) return contentAssetThumbnail(media.image);
+  if (media.video) return fanVideoThumbnail(media.video);
+  if (media.media) return groupMediaThumbnail(media.media);
+  return noticeThumbnail(media.nodes, { privateImages: true });
+}

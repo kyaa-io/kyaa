@@ -1,16 +1,15 @@
 "use client";
-import { MemberAvatar } from "@/features/profile/ui/avatar";
-import type { MemberTierRef } from "@/features/profile/domain/member-tier";
 import type { PublicAuthorTier } from "@/features/rewards/domain/public-author-tier";
 import { AuthorTierBadge } from "@/features/rewards/ui/author-tier-badge";
 import { visiblePostViews } from "@/components/fan-ui/post-view-count";
-import { FileText, Heart, MessageCircle, Star } from "lucide-react";
+import { Heart, MessageCircle, Star } from "lucide-react";
 import type { Route } from "next";
 import Link from "./hover-prefetch-link";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { EditedMark } from "@/features/fan-posts/ui/edited-mark";
 import type { AppLocale } from "@/i18n/locales";
+import { FanPostThumb } from "./fan-post-thumb";
 import { FanTag } from "./fan-tag";
 import { fanUiText } from "./fan-ui-copy";
 import styles from "./fan-post-row.module.css";
@@ -28,21 +27,14 @@ export type FanPostRowProps = Readonly<{
   href: string;
   locale: AppLocale;
   title: string;
+  /** 글의 첫 사진·영상 표지. 없으면 사진 칸 없이 글자만 보인다. */
   thumbnail?: string | null;
-  /** 글쓴이 프로필 사진. 첨부 사진이 없는 글의 왼쪽 칸에 둥글게 둔다. */
-  avatar?: string | null;
-  /** 글쓴이가 그 페이지의 인증 아티스트면 프로필 사진에 테두리를 두른다. */
-  avatarArtist?: boolean;
-  /** 첨부 사진도 프로필 사진도 없을 때 글 아이콘 대신 보이는 페이지 이미지. 없으면 글 아이콘. */
-  pageImage?: ReactNode;
   notice?: boolean;
   commentCount?: number;
   /** 홈에서만 넘긴다. 누르면 그 페이지 게시판으로 간다. */
   source?: Readonly<{ label: string; href: string }>;
   author?: ReactNode;
   authorTier?: PublicAuthorTier;
-  /** 응답에 작성자 등급이 없는 글(응원·모임 글·인기 글)의 휘장 조회 대상. 익명 글에는 넘기지 않는다. */
-  authorMember?: MemberTierRef;
   /** 인증 아티스트가 쓴 글이면 작성자 이름 옆에 태그를 둔다. */
   authorArtist?: boolean;
   time?: string | Date;
@@ -65,20 +57,13 @@ export function FanPostCounts({ locale, comments, likes }: { locale: AppLocale; 
   </>;
 }
 
-const KYAA_LOGO = "/kyaa-app-icon-192.png";
-/** 게시판 목록 한 줄. 댓글·좋아요 수는 제목 옆(0이면 뺌, 공지 행도 같음). 값이 없는 열은 빼고 `—`를 쓰지 않는다. 왼쪽 칸은 첨부 사진 → 공지면 kyaa 로고 → 글쓴이 프로필 사진 → 페이지 이미지 → 글 아이콘 순이다. */
-export function FanPostRow({ href, locale, title, thumbnail, avatar, avatarArtist = false, pageImage, notice = false, commentCount, source, author, authorTier, authorMember, authorArtist = false, time, edited = false, views, likes, reactedBy, density = "board", columns = "default" }: FanPostRowProps) {
-  const [broken, setBroken] = useState(false);
+/** 게시판 목록 한 줄. 댓글·좋아요 수는 제목 옆(0이면 뺌, 공지 행도 같음). 값이 없는 열은 빼고 `—`를 쓰지 않는다. 사진 칸은 글에 사진·영상이 있을 때만 두고, 로고·프로필 사진·아이콘으로 채우지 않는다. */
+export function FanPostRow({ href, locale, title, thumbnail, notice = false, commentCount, source, author, authorTier, authorArtist = false, time, edited = false, views, likes, reactedBy, density = "board", columns = "default" }: FanPostRowProps) {
   const count = (value: number) => value.toLocaleString(locale);
   const timeLabel = time === undefined ? "" : fanPostTimeLabel(time);
-  const photo = Boolean(thumbnail) && !broken;
   const isoTime = time === undefined ? undefined : time instanceof Date ? time.toISOString() : time;
   return <div className={styles.row} data-density={density} data-columns={columns === "compact" ? "compact" : undefined} data-notice={notice || undefined} data-fan-post-row>
-    <span className={styles.thumb} data-thumb={photo ? "photo" : notice ? "logo" : avatar ? "avatar" : pageImage ? "page" : "icon"}>{photo
-      ? <img src={thumbnail!} alt="" width={56} height={42} loading="lazy" decoding="async" onError={() => setBroken(true)} />
-      : notice ? <img className={styles.logo} src={KYAA_LOGO} alt="" width={32} height={32} loading="lazy" decoding="async" />
-      : avatar ? <MemberAvatar className={styles.avatar} data-artist-avatar={avatarArtist || undefined} src={avatar} size={32} loading="lazy" decoding="async" tier={authorTier} member={authorMember} />
-      : pageImage ?? <FileText size={16} aria-hidden="true" />}</span>
+    <FanPostThumb src={thumbnail} className={styles.thumb} />
     <div className={styles.head}>
       {notice && <FanTag tone="notice">{fanUiText(locale, "noticeTag")}</FanTag>}
       <Link href={href as Route} className={styles.title}>{title}</Link>

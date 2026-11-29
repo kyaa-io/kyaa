@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { type PopularPost, popularPostsPageSchema } from "@/features/popular-board/domain/popular-posts";
 import { publicAvatarUrlSchema } from "@/features/profile/domain/avatar";
+import { postMediaSchema, postMediaThumbnail } from "@/features/fan-posts/domain/post-thumbnail";
 import type { FanpageDependencies } from "@/server/fanpage/routes";
 import { feedFailure } from "@/server/fan-posts/feed";
 
@@ -58,10 +59,16 @@ export function createGetPublicPopularPosts(dependencies: Pick<FanpageDependenci
         return [key, await pageImage!(source as "fan" | "group", ref.join(":"), locale.data).catch(() => null)] as const;
       })));
       const avatars: Record<string, string> = await avatarsPending;
+      // The ranked list carries the first photo only. A post without one may still have a video, whose cover is read here;
+      // it is extra, like the writer's picture.
+      const bare = { ...data.data, items: data.data.items.filter(item => !item.asset) };
+      const media = !bare.items.length ? {} : await Promise.resolve(dependencies.rpc("read_public_post_media", { p_actor: null, p_fan_ids: postIds(bare.items, "fan"), p_group_ids: options.groupsEnabled ? postIds(bare.items, "group") : [], p_notice_ids: [], p_locale: locale.data }))
+        .then(value => postMediaSchema.parse(value)).catch(() => ({} as z.infer<typeof postMediaSchema>));
       return { ...data.data, items: data.data.items.map(item => {
         const avatarUrl = avatars[postKey(item)];
         const pageImageUrl = images.get(`${item.source}:${item.pageRef}`);
-        return { ...item, ...(avatarUrl && { avatarUrl }), ...(pageImageUrl && { pageImageUrl }) };
+        const thumbnailUrl = item.asset ? null : postMediaThumbnail(media[postKey(item)]);
+        return { ...item, ...(avatarUrl && { avatarUrl }), ...(pageImageUrl && { pageImageUrl }), ...(thumbnailUrl && { thumbnailUrl }) };
       }) };
     };
 

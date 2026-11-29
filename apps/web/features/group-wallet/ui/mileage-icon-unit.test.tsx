@@ -9,6 +9,8 @@ import { MileageDisplayProvider } from "@/i18n/mileage-display";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/benefits", useSearchParams: () => new URLSearchParams() }));
 import { StanWallet } from "./stan-wallet";
 import { WalletBalances, WalletCard } from "./wallet-card";
+import { EarnBadge } from "@/features/dukjil/ui/earn-badge";
+import { ProofReward } from "@/features/passport-proofs/ui/proofs-tab";
 
 afterEach(cleanup);
 
@@ -24,7 +26,7 @@ function unitBesideIcon(root: Element, locale: AppLocale): string[] {
   const units = [...new Set([1, 2, 5, 100, 1243].map((value) => formatMileage(value, locale, "auto", "unit")))];
   const doubled = new RegExp(`\\d\\s*(${units.join("|")})`, "i");
   return [...root.querySelectorAll('img[data-reward-kind="point"], img[src*="mileage-coin"]')]
-    .map((coin) => coin.closest("[data-cell], dl > div, li, dd"))
+    .map((coin) => coin.closest("[data-cell], dl > div, li, dd, [data-earn-badge], [data-block=proof-reward]"))
     .flatMap((cell) => cell && doubled.test(seen(cell)) ? [seen(cell)] : []);
 }
 
@@ -34,6 +36,15 @@ const views = (locale: AppLocale) => [
   ["lucky draw, member", <StanWallet key="m" locale={locale} part="tickets" state={{ kind: "ready", points: 1243, tickets: 4, pointCost: 100 }} stamps={4} hearts={0} links={links} />],
   ["wallet balances", <WalletBalances key="b" locale={locale} points={1243} tickets={4} />],
   ["MY wallet card", <WalletCard key="c" locale={locale} title="MY" href="/benefits" hearts={0} state={{ kind: "ready", points: 1243, tickets: 4, pointCost: 100 }} />],
+  // 대표 11/29 R2: the same rule for the earn pill (every variant) and the proof reward line.
+  ["earn pill", <EarnBadge key="e1" variant="inline" locale={locale} points={20} />],
+  ["earn pill, large amount", <EarnBadge key="e2" variant="inline" locale={locale} points={1200} />],
+  ["earn pill, today", <EarnBadge key="e3" variant="inline" locale={locale} points={20} today />],
+  ["earn pill, list slot", <EarnBadge key="e4" variant="inline" locale={locale} points={20} slot />],
+  ["earn pill, small", <EarnBadge key="e5" variant="inline" locale={locale} points={20} size="sm" />],
+  ["earn pill, corner", <EarnBadge key="e6" variant="corner" locale={locale} points={20} />],
+  ["earn balance", <EarnBadge key="e7" variant="balance" locale={locale} points={1243} />],
+  ["proof reward", <ProofReward key="p" locale={locale} slug="mina" points={173} summary={null} />],
 ] as const;
 
 it("the detector catches a coin followed by '100 마일리지' and allows the number alone with a spoken unit", () => {
@@ -50,6 +61,12 @@ it.each(APP_LOCALES.flatMap((locale) => [false, true].map((coinAfter) => [locale
     expect(unitBesideIcon(container, locale), name).toEqual([]);
     cleanup();
   }
+});
+
+it("the earn pill keeps the unit in its spoken name only", () => {
+  const { container } = render(<EarnBadge variant="inline" locale="ko" points={20} />);
+  expect(seen(container)).toBe("+20");
+  expect(container.textContent).toContain("+20 마일리지");
 });
 
 it("the unit is still read out after the lucky draw's number and balance", () => {

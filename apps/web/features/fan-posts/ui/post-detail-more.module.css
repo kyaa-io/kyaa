@@ -10,22 +10,20 @@
 .tabs > button[type]::after { inset: calc(var(--space-2) * -0.875) calc(var(--space-1) * -0.25); }
 .list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-line); }
 .list > li { box-sizing: border-box; height: calc(var(--space-16) + var(--space-4) + 1px); border-bottom: 1px solid var(--color-line); }
-.row { display: grid; grid-template-columns: var(--space-16) minmax(0, 1fr); align-items: center; column-gap: var(--space-3); min-height: calc(var(--space-16) + var(--space-4)); padding: var(--space-2) 0; box-sizing: border-box; color: var(--color-ink); text-decoration: none; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; column-gap: var(--space-3); min-height: calc(var(--space-16) + var(--space-4)); padding: var(--space-2) 0; box-sizing: border-box; color: var(--color-ink); text-decoration: none; }
+/* 사진·영상이 없는 글은 사진 열 없이 글자만 둔다. */
+.row:has(> [data-fan-post-thumb]) { grid-template-columns: auto minmax(0, 1fr); }
 .row:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
 @media (hover: hover) and (pointer: fine) { .row:hover { background: var(--color-accent-soft); } }
 .row:active { background: var(--color-accent-soft); }
-.thumb { display: grid; place-items: center; width: var(--space-16); aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-small); outline: 1px solid var(--color-line); outline-offset: -1px; background: var(--color-accent-soft); }
-.thumb > * { grid-area: 1 / 1; }
-.thumb > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.thumb > .avatar { width: var(--space-8); height: var(--space-8); border-radius: 50%; }
-.thumb img[data-loaded="false"], .thumb > [data-member-avatar]:has(> img[data-loaded="false"]) { visibility: hidden; }
+/* 로딩 자리의 사진 막대. 실제 사진 칸은 공통 FanPostThumb가 그린다. */
+.blank > .thumb { width: var(--space-16); aspect-ratio: 4 / 3; border-radius: var(--radius-small); }
 .text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .title { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .meta { display: flex; align-items: center; gap: var(--space-3); font-variant-numeric: tabular-nums; }
 .meta > span { display: inline-flex; align-items: center; gap: var(--space-1); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .blank { display: grid; grid-template-columns: var(--space-16) minmax(0, 1fr); align-items: center; column-gap: var(--space-3); min-height: calc(var(--space-16) + var(--space-4)); padding: var(--space-2) 0; box-sizing: border-box; }
-.blank > .thumb { outline: 0; }
 .blank > .text > span { display: block; height: var(--space-3); border-radius: var(--radius-small); background: var(--color-accent-soft); }
 .blank > .text > span:first-child { width: 80%; }
 .blank > .text > span:last-child { width: 40%; }
@@ -36,6 +34,3 @@
 @media (width >= 64rem) and (height < 60rem) { .rail:has([data-banner-slot]) { position: static; } }
 
 .pagination { min-height: calc(var(--space-10) + var(--space-1)); display: flex; justify-content: center; }
-
-/* 휘장은 사진 칸 밖으로 겹친다. 칸의 바탕과 외곽선을 남기면 고리가 그 선을 가로지른다. */
-.thumb:has(> [data-member-avatar]) { overflow: visible; outline: 0; background: transparent; }
