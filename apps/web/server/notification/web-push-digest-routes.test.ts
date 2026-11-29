@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 const deps = (appUserId: string, browserSubscription: "subscribed" | "unsubscribed" = "unsubscribed") => ({
   authorize: vi.fn(async () => ({ appUserId })),
-  repository: { putSubscription: vi.fn(async () => undefined), getPreferences: vi.fn(async () => ({ browserSubscription })) },
+  repository: { putSubscription: vi.fn(async () => undefined), hasBrowserSubscription: vi.fn(async () => browserSubscription === "subscribed") },
 });
 const get = () => new Request("https://kyaa.test/api/notifications/web-push", { headers: { authorization: "Bearer t" } });
 const put = (extra: Record<string, unknown>) => new Request("https://kyaa.test/api/notifications/subscriptions", {
@@ -43,7 +43,7 @@ describe("GET /api/notifications/web-push", () => {
     vi.stubEnv("BYUS_DATA_ENVIRONMENT", "production");
     const d = deps(ASKED);
     expect(await (await createGetWebPushPromptHandler(d as never)(get())).json()).toEqual({ prompt: false });
-    expect(d.repository.getPreferences).not.toHaveBeenCalled();
+    expect(d.repository.hasBrowserSubscription).not.toHaveBeenCalled();
   });
   it("is on by default only in the development data environment", async () => {
     vi.stubEnv("KYAA_FEATURE_WEB_PUSH_PROMPT", "");

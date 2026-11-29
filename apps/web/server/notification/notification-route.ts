@@ -177,8 +177,7 @@ export const createGetWebPushPromptHandler =
     if (owner instanceof Response) return owner;
     if (!webPushPromptEnabled() || webPushArm(owner.appUserId) !== 0) return json({ prompt: false });
     try {
-      const preferences = await deps.repository.getPreferences(owner.appUserId);
-      return json({ prompt: preferences.browserSubscription !== "subscribed" });
+      return json({ prompt: !(await deps.repository.hasBrowserSubscription(owner.appUserId)) });
     } catch {
       return json({ error: { code: "NOTIFICATIONS_UNAVAILABLE" } }, 503);
     }
