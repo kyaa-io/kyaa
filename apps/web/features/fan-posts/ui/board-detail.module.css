@@ -9,7 +9,8 @@
 /* FB-1130-POST-DETAIL: 본문·반응 → 24 → 이전글·다음글(윗선) → 댓글(윗선, 안쪽 24). 댓글 덩어리가 본문과 같은 바탕에 이어 보이지 않게 선으로 나눈다. */
 .detail.detail > [data-post-neighbors] { margin-block-start:var(--space-2); }
 .detail.detail > [data-post-comments] { margin-block-start:var(--space-2); padding-block-start:var(--space-6); padding-inline:0; border-top:1px solid var(--color-line); border-radius:0; }
-.detail.detail > [data-post-neighbors] + [data-post-comments] { margin-block-start:0; }
+/* 이전글·다음글이 있으면 아랫선은 그 목록이 긋는다(칸의 줄 간격 4가 마지막 줄 안에 끼지 않게). 4 + 20 = 24. */
+.detail.detail > [data-post-neighbors] + [data-post-comments] { margin-block-start:0; padding-block-start:var(--space-5); border-top:0; }
 .detail>a:first-child { margin-inline-start:-12px; min-height:var(--min-target);  }
 /* 2026-11-09 shell-width: the comment block starts at the column's left edge like the title, meta and body. */
 @media (min-width:1024px) { .detail [data-post-comments] { padding-inline:0; background:transparent; } }
