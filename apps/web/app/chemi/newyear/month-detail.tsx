@@ -88,13 +88,13 @@ export function MonthDetail({ month, monthName, months, onOpen, catalog, locale 
         </ul>
       </div>
       <FanText as="p" role="meta">
-        {[pillarLabel(`${detail.pillar.heavenlyStem}${detail.pillar.earthlyBranch}`, locale),
+        {[text.basis, pillarLabel(`${detail.pillar.heavenlyStem}${detail.pillar.earthlyBranch}`, locale),
           terms ? terms.god(detail.stemGod) : detail.stemGod,
           ...detail.dayRelations.map(kind => terms ? terms.relation(kind) : kind)].join(" · ")}
       </FanText>
     </> : <>
-      {failed === month && <FanState inline kind="error" title={copy.monthFailure} />}
-      <FanAction fullWidth loading={busy} onClick={() => months.freeLeft > 0 ? void open() : setConfirm(true)}>
+      {failed === month && <FanState inline bodyTitle kind="error" title={copy.monthFailure} />}
+      <FanAction loading={busy} onClick={() => months.freeLeft > 0 ? void open() : setConfirm(true)}>
         {months.freeLeft > 0 ? openLabel : fillCopy(copy.openPrice, { month: monthName, price })}
       </FanAction>
     </>}
