@@ -26,9 +26,9 @@ import {
   ChevronLeft,
   Music2,
   Pause,
-  Volume2,
-  VolumeX,
 } from "@/components/fan-ui/fan-icons";
+import { useLoopMusic } from "@/features/chemi/ui/chemi-audio";
+import { ChemiSoundButton } from "@/features/chemi/ui/chemi-sound-button";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { useChemiFeatures } from "@/features/chemi/domain/features";
 import { FPS, LEVELS } from "@/features/chemi/games/engine";
@@ -693,19 +693,8 @@ function Session({
       window.removeEventListener("pageshow", restore);
     };
   }, [ticket, stage]);
-  useEffect(() => {
-    if (!sound || stage !== "play") return;
-    const song = new Audio(`/chemi/match/${character}.mp3`);
-    song.loop = true;
-    song.volume = 0.35;
-    const play = () => { void song.play().catch(() => {}); };
-    play();
-    window.addEventListener("pointerdown", play, {once: true});
-    return () => {
-      window.removeEventListener("pointerdown", play);
-      song.pause();
-    };
-  }, [sound, character, stage]);
+  // 고르기 화면부터 고른 최애의 곡이 흐르고 판까지 이어진다. 멈춤에서는 곡도 멈춘다.
+  const music = useLoopMusic(`/chemi/match/${character}.mp3`, sound && stage !== "pause", 0.35);
   function ring(enable: boolean, frequency = 440) {
     if (!enable) return;
     try {
@@ -727,17 +716,11 @@ function Session({
   function toggleSound() {
     const next = !sound;
     ring(next);
-    if (!auth.authenticated) {
-      setSound(next);
-      return;
-    }
-    void action(async () => {
-      const data = await call<{ sound: boolean }>({
-        action: "sound",
-        sound: next,
-      });
-      setSound(data.sound);
-    });
+    // 누른 동작 안에서 바로 틀어야 휴대폰 브라우저가 소리를 허용한다.
+    if (next && stage !== "pause") music.start();
+    // 화면의 소리는 바로 바꾸고 계정 저장은 뒤에 한다(기획 11-6). 저장에 실패해도 곡과 아이콘이 어긋나지 않는다.
+    setSound(next);
+    if (auth.authenticated) void call({ action: "sound", sound: next }).catch(() => {});
   }
   function leave() {
     void action(async () => {
@@ -862,15 +845,8 @@ function Session({
         </FanIconButton>
         <FanHeading as="h1">{active ? copy.round + " " + active.stage + " / 5" : title}</FanHeading>
         <span className={styles.tools}>
-          <FanIconButton
-            type="button"
-            disabled={working}
-            aria-label={copy.sound}
-            aria-pressed={sound}
-            onClick={toggleSound}
-          >
-            <FanIcon icon={sound ? Volume2 : VolumeX} />
-          </FanIconButton>
+          <ChemiSoundButton locale={locale} label={copy.sound} enabled={sound} blocked={music.blocked}
+            disabled={working} onToggle={toggleSound} onRetry={music.start} />
           {active && (
             <FanIconButton
               type="button"

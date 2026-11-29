@@ -32,9 +32,14 @@ export function createSound() {
   let source: AudioBufferSourceNode | undefined;
   let master: GainNode | undefined;
   const loops = new Map<Playing, AudioBuffer>();
+  const watchers = new Set<() => void>();
+  const notify = () => watchers.forEach((watcher) => watcher());
   function unlock() {
     try {
-      context ??= new AudioContext();
+      if (!context) {
+        context = new AudioContext();
+        context.onstatechange = notify;
+      }
       if (!master) {
         master = context.createGain();
         master.gain.value = on ? 1 : 0;
@@ -42,7 +47,7 @@ export function createSound() {
         // A song chosen before the first tap starts now that the browser allows sound.
         syncMusic();
       }
-      void context.resume().catch(() => {});
+      void context.resume()?.then(notify).catch(() => {});
     } catch { /* Audio output is optional. */ }
   }
   function syncMusic() {
@@ -85,6 +90,12 @@ export function createSound() {
   return {
     play,
     unlock,
+    /** False until the browser lets this page make sound. */
+    audible: () => context?.state === "running",
+    watch(watcher: () => void) {
+      watchers.add(watcher);
+      return () => { watchers.delete(watcher); };
+    },
     /** Each 최애 has their own song; the same call with the same pair keeps it playing without a restart. */
     music(who: Character, next: MusicScene | null) {
       const key = next && `${who}:${next}` as const;

@@ -8,13 +8,16 @@
 .shell[data-stage="run"] { box-sizing: border-box; height: 100dvh; overflow: hidden; }
 .nav {
   display: grid;
-  grid-template-columns: var(--min-target) minmax(0, 1fr) var(--min-target);
+  grid-template-columns: minmax(var(--min-target), 1fr) auto minmax(var(--min-target), 1fr);
+  column-gap: var(--space-2);
   align-items: center;
   height: var(--space-12);
   padding-inline: var(--space-1);
   text-align: center;
   --fan-h1-size: var(--fan-item-title-size);
 }
+.nav > :first-child { justify-self: start; }
+.nav > :last-child { max-width: 100%; justify-self: end; }
 .prop {
   display: inline-block;
   flex: none;

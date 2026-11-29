@@ -38,7 +38,7 @@ it("writes the affinity line as name · 친밀 with the gain on the right, or �
   expect(screen.getByText("오늘 받음")).toBeInTheDocument();
 });
 
-const sound = { play: () => {}, unlock: () => {}, music: () => {}, set: () => {}, close: () => {}, visibility: () => {} } as unknown as import("./sound").RunSound;
+const sound = { play: () => {}, unlock: () => {}, audible: () => true, watch: () => () => {}, music: () => {}, set: () => {}, close: () => {}, visibility: () => {} } as unknown as import("./sound").RunSound;
 const ticket = { playId: "p1", seed: 1 };
 const track = (rerun: boolean, pauseRequest: number) => <Track character="changha" ticket={ticket} copy={copy} locale="ko" name={copy.changha}
   sound={sound} soundOn={false} onToggleSound={() => {}} pauseRequest={pauseRequest} onFinish={() => {}} rerun={rerun} />;
