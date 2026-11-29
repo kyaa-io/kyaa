@@ -7,7 +7,7 @@ import { deriveEmailUnsubscribeKey, emailUnsubscribeHeaders, emailUnsubscribeLin
 import { reminderLocale, renderEventReminderMail } from "./event-reminder-mail-template.js";
 import type { NotificationWorkerEnv } from "./notification-env.js";
 
-// What claim_event_reminder_mail returns (supabase/migrations/20270116150500_event_reminder_mail.sql).
+// What claim_event_reminder_mail returns (supabase/migrations/20270116160300_event_reminder_mail.sql).
 export const claimedReminderSchema = z.object({
   id: z.uuid(),
   token: z.uuid(),

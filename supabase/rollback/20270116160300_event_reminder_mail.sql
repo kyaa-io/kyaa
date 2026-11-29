@@ -1,4 +1,4 @@
--- Rollback of 20270116150500_event_reminder_mail.sql. Set the worker aside first (the campaign state 'off' is enough).
+-- Rollback of 20270116160300_event_reminder_mail.sql. Set the worker aside first (the campaign state 'off' is enough).
 -- Sent counts in event_reminder_sends are lost; export event_reminder_report first when they are needed.
 begin;
 set local lock_timeout = '5s';
