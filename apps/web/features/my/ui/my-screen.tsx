@@ -202,12 +202,11 @@ function MyDashboardSkeleton({ locale }: { locale: FanLocale }) {
     <div className={styles.pencilSummary}>
       <header className={styles.pencilProfile}>
         <AvatarPlaceholder size={56}/>
-        <div className={styles.pencilProfileCopy}><FanSkeleton width={160} height={32} /></div>
+        <div className={`${styles.pencilProfileCopy} ${styles.pencilName}`}><FanSkeleton width={160} height={32} /><MyStats locale={locale}/></div>
         <ProfileNav locale={locale} label={t.settings} giftUnread={0} />
       </header>
-      <MyStats locale={locale}/>
       <div className={styles.homeRow}>
-        <MyPassportCardSkeleton title={t.myPassport} locale={locale} />
+        <MyPassportCardSkeleton title={t.myPassport} />
       </div>
     </div>
     <MyShortcuts locale={locale} items={myShortcutItems(locale, hrefWithLocale(locale))}/>
@@ -325,12 +324,11 @@ function Dashboard({ summary, locale, avatarResource, refreshSummary, selectedSl
       <div className={styles.pencilSummary}>
         <header className={styles.pencilProfile}>
           <Link href={`/settings?locale=${locale}&section=profile` as Route} aria-label={t.avatarSettings}>{avatarResource.state.status === "ready" ? <Avatar avatar={avatarResource.state.avatar} imageUrl={avatarResource.state.imageUrl} label={t.avatarSettings} size={emblem.tier?44:56} {...emblem}/> : <AvatarPlaceholder size={56}/>}</Link>
-          <div className={`${styles.pencilProfileCopy} ${styles.pencilName}`}><FanHeading as="h1">{identity}</FanHeading></div>
+          <div className={`${styles.pencilProfileCopy} ${styles.pencilName}`}><FanHeading as="h1">{identity}</FanHeading><MyStats locale={locale}/></div>
           <ProfileNav locale={locale} label={t.settings} giftUnread={summary.gifts?.unreadCount ?? 0} />
         </header>
         <MyOperatorLinks locale={locale} />
         <GiftNotice locale={locale} unreadCount={summary.gifts?.unreadCount ?? 0} singleUnreadId={summary.gifts?.singleUnreadId ?? null} />
-        <MyStats locale={locale}/>
         <div id="my-passport" className={styles.homeRow}>
           <MyPassportCard creators={visibleCreators} selectedSlug={selectedSlug} onSelect={onSelectSlug} communityStamps={stamps} stampsError={communityStamps.state.status === "error"} retryStamps={communityStamps.retry} locale={locale} labels={labels}/>
           {goodsMenu&&<MyDailyMissions locale={locale}/>}
