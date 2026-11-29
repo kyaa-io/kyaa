@@ -147,7 +147,9 @@ test('production HA, private routing and nonproduction NAT sharing remain explic
   assert.deepEqual(t.Resources.Service.Properties.DesiredCount['Fn::If'], ['IsProduction', 3, 1]);
   assert.deepEqual(t.Resources.Service.Properties.DeploymentConfiguration, { MinimumHealthyPercent: 100, MaximumPercent: 200, DeploymentCircuitBreaker: { Enable: true, Rollback: true } });
   assert.deepEqual(t.Resources.TaskDefinition.Properties.Cpu['Fn::If'], ['IsProduction', '1024', '512']);
-  assert.equal(t.Resources.TaskDefinition.Properties.Memory, '2048');
+  assert.deepEqual(t.Resources.TaskDefinition.Properties.Memory['Fn::If'], ['IsProduction', '4096', '2048']);
+  const webEnv = t.Resources.TaskDefinition.Properties.ContainerDefinitions[0].Environment;
+  assert.deepEqual(webEnv.find((e) => e['Fn::If']?.[1]?.Name === 'NODE_OPTIONS')['Fn::If'], ['IsProduction', { Name: 'NODE_OPTIONS', Value: '--max-old-space-size=3072' }, { Ref: 'AWS::NoValue' }]);
   assert.deepEqual(t.Resources.Database.Properties.MultiAZ['Fn::If'], ['IsProduction', true, false]);
   assert.deepEqual(t.Resources.Database.Properties.BackupRetentionPeriod['Fn::If'], ['IsProduction', 14, 7]);
   assert.equal(t.Resources.Database.Properties.PubliclyAccessible, false);
@@ -430,7 +432,7 @@ test('CI OIDC trust uses the observed immutable repository identity and exact en
 test('rewarded ad runtime values are public runtime settings; production rejects the Google test unit', async () => {
  const t=await loadTemplate('environment'),c=config();
  const web=()=>renderTemplate(c,t).Resources.TaskDefinition.Properties.ContainerDefinitions.find(x=>x.Name==='web').Environment;
- assert.equal(web().some(x=>x.Name.startsWith('KYAA_REWARDED')),false);
+ assert.equal(web().some(x=>x.Name?.startsWith('KYAA_REWARDED')),false);
  c.runtimeEnvironment.KYAA_REWARDED_AD_UNIT='/22639388115/rewarded_web_example';c.runtimeEnvironment.KYAA_REWARDED_TICKET_EXCHANGE_ENABLED='true';
  const S={KYAA_REWARDED_AD_SESSION_TTL_SECONDS:'11',KYAA_REWARDED_AD_MIN_WATCH_SECONDS:'3',KYAA_REWARDED_AD_ISSUE_LIMIT:'5',KYAA_REWARDED_AD_ISSUE_WINDOW_SECONDS:'13',KYAA_REWARDED_AD_DAILY_CAP:'7'};
  assert.throws(()=>validateConfig(c,t),/requires KYAA_REWARDED_AD_SESSION_TTL_SECONDS/);

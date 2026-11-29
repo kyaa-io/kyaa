@@ -1006,7 +1006,13 @@
             "512"
           ]
         },
-        "Memory": "2048",
+        "Memory": {
+          "Fn::If": [
+            "IsProduction",
+            "4096",
+            "2048"
+          ]
+        },
         "NetworkMode": "awsvpc",
         "RequiresCompatibilities": [
           "FARGATE"
@@ -1058,6 +1064,18 @@
               {
                 "Name": "NODE_ENV",
                 "Value": "production"
+              },
+              {
+                "Fn::If": [
+                  "IsProduction",
+                  {
+                    "Name": "NODE_OPTIONS",
+                    "Value": "--max-old-space-size=3072"
+                  },
+                  {
+                    "Ref": "AWS::NoValue"
+                  }
+                ]
               },
               {
                 "Name": "PORT",
