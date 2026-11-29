@@ -583,3 +583,9 @@ test('N32 flags a post row in a screen but not inside fan-ui', () => {
   assert.equal(hits(ts('<li data-row="notice"><FanPostRow href="/a" locale="ko" title="t" /></li>'), 'N32').length, 0);
   assert.equal(hits(ts('<li data-row="notice">x</li>', 'apps/web/components/fan-ui/fan-post-row.tsx'), 'N32').length, 0);
 });
+
+test('N41 blocks the retired tier art folders and allows emblem-v2', () => {
+  assert.equal(hits(ts('const a = "/images/passport/tiers/emblem-v1/gold.webp";'), 'N41').length, 1);
+  assert.equal(hits(ts('const a = `/images/passport/tiers/medal-v2/${key}.svg`;'), 'N41').length, 1);
+  assert.equal(hits(ts('const a = "/images/passport/tiers/emblem-v2/badge/gold.webp";'), 'N41').length, 0);
+});

@@ -24,18 +24,20 @@ describe("profile emblem", () => {
     expect(frame(container)).toBeNull();
   });
 
-  it("frames a known tier without stage dots, so a wrong stage is never shown", () => {
+  it("frames a known tier without stage stars, so a wrong stage is never shown", () => {
     const { container } = render(<MemberAvatar src={photo} size={32} tier="Gold" />);
     expect(container.querySelector("[data-member-avatar]")).toHaveAttribute("data-emblem", "gold");
-    expect(frame(container)!.style.getPropertyValue("--emblem-art")).toContain("/images/passport/tiers/emblem-v1/gold.webp");
-    expect(container.querySelectorAll("[data-emblem-pip]")).toHaveLength(0);
+    expect(frame(container)!.style.getPropertyValue("--emblem-art")).toContain("/images/passport/tiers/emblem-v2/gold.webp");
+    expect(container.querySelectorAll("[data-emblem-star]")).toHaveLength(0);
     expect(container.querySelector("img")).toHaveAttribute("src", photo);
   });
 
-  it.each([["bronze-1", 1], ["silver-2", 2], ["gold-3", 3], ["platinum-4", 4], ["diamond-1", 1]] as const)("draws the stage of %s as %i dots", (stageKey, dots) => {
+  it.each([["bronze-1", 1], ["silver-2", 2], ["gold-3", 3], ["platinum-4", 4], ["diamond-1", 1]] as const)("draws the stage of %s as %i stars of its own tier", (stageKey, count) => {
     const { container } = render(<Avatar avatar={avatar} imageUrl={null} label="" size={24} stageKey={stageKey} />);
     expect(container.querySelector("[data-emblem]")).toHaveAttribute("data-emblem", stageKey.split("-")[0]);
-    expect(container.querySelectorAll("[data-emblem-pip]")).toHaveLength(dots);
+    const stars = [...container.querySelectorAll("[data-emblem-star]")];
+    expect(stars).toHaveLength(count);
+    for (const star of stars) expect(star).toHaveAttribute("href", `/images/passport/tiers/emblem-v2/star-${stageKey.split("-")[0]}.svg`);
   });
 
   it("keeps a verified artist's own ring instead of an emblem, for images and wrapped images", () => {

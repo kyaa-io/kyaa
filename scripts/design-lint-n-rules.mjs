@@ -9,6 +9,7 @@ import { jsxTags, stripComments, disabledByComment } from './design-lint-rules.m
 import { scanPurple, scanDarkCapsule } from './design-lint-color.mjs';
 
 export const RULES_N = {
+  N41: { sev: 'fail', note: '옛 등급 그림(passport/tiers/emblem-v1·medal-v2) 금지. 사진 휘장은 MemberAvatar·Avatar, 배지는 FanTierBadge 가 emblem-v2 한 세트로 그린다' },
   N1: { sev: 'fail', note: '화면 파일은 버튼·탭·카드·태그를 components/fan-ui 에서 가져온다(styles.card|btn|button|tab|badge|chip 직접 사용·fan-ui 밖 *-card|*-button 모듈 가져오기 금지)' },
   N3: { sev: 'fail', countDecl: /^<header>/, note: '페이지 머리는 FanPageHeader 하나(identityHeader·GroupIdentityHeader 금지). 화면 파일의 원시 <header> 는 카드·팝오버 안 머리와 구분하지 못해 집계' },
   N4: { sev: 'fail', note: '구역 사이 margin/padding 64px 이상, min-height 280px 이상 금지(FanState 전체 대체 상태 제외). 히어로 1곳은 design-lint-disable N4 주석' },
@@ -643,6 +644,7 @@ export function scanNFile(file, text, read) {
     colorText = root.toString();
   }
   for (const [k, n] of scanPurple(colorText, file)) add(m, k, n);
+  for (const x of text.matchAll(/tiers\/(emblem-v1|medal-v2)\b/g)) add(m, `N41|${x[1]}`);
   if (/\.css$/.test(file)) for (const [k, n] of scanDarkCapsule(text, file, postcss)) add(m, k, n);
   return m;
 }

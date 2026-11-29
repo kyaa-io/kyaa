@@ -262,7 +262,8 @@
     "release-notes/2026-11-29-attend-streak-recover.json"
   ],
   "profile-emblem-dev": [
-    "release-notes/2026-11-29-profile-emblem.json"
+    "release-notes/2026-11-29-profile-emblem.json",
+    "release-notes/2026-11-29-emblem-v2-art.json"
   ],
   "event-reminder-mail": [
     "release-notes/2026-11-28-raffle-reminder-mail.json"

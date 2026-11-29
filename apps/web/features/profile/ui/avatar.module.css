@@ -54,22 +54,22 @@
   object-fit: cover;
 }
 
-/* 고리(사진 밖 13.5%)와 위 장식은 배치에 넣지 않고 겹쳐 그린다. 자리를 두면 휘장이 없는 회원과 섞인 목록에서
+/* 고리·날개·보석은 배치에 넣지 않고 겹쳐 그린다. 자리를 두면 휘장이 없는 회원과 섞인 목록에서
  * 사진 중심과 이름 시작선이 어긋난다. */
-/* 캔버스 한 변 = 사진 지름 × 0.84 ÷ 0.5469 = 1.536. */
+/* 캔버스 한 변 = 사진 지름 × 0.96 ÷ 0.56 = 1.7143. */
 .frame {
   display: block;
   position: absolute;
-  top: -26.8%;
-  right: -26.8%;
-  bottom: -26.8%;
-  left: -26.8%;
+  top: -35.71%;
+  right: -35.71%;
+  bottom: -35.71%;
+  left: -35.71%;
   background: var(--emblem-art) center / contain no-repeat;
   pointer-events: none;
 }
 
 /* 부모의 `svg` 크기 규칙보다 앞선다. */
-.pips.pips {
+.stars.stars {
   position: absolute;
   top: 0;
   left: 0;
@@ -77,14 +77,6 @@
   height: 100%;
   overflow: visible;
   pointer-events: none;
-}
-
-/* 흰 점 + 어두운 테두리는 두 개가 안경처럼 읽혔다. 꽉 찬 점이라야 개수로 읽힌다. */
-.pips circle {
-  fill: var(--color-ink);
-  stroke: var(--color-surface);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
 }
 
 /* 로딩 자리: 핑크 틴트 면이 불투명도로만 숨 쉰다(회색 shimmer 금지, U-1 2026-11-09). */
