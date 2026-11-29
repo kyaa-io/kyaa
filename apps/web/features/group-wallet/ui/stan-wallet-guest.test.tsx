@@ -26,6 +26,8 @@ it("대표 11/28 195099: signed out, each cell is one line — a small lock foll
     // beside the name and amount, on the same line
     expect(lock.previousElementSibling?.textContent).toMatch(/(사용|획득)$/);
     expect(lock.parentElement?.parentElement?.textContent).toBe(text);
+    // 대표 11/29 195363: 사용/획득 and its lock are the line's last box, which the style pushes to the right end.
+    expect(lock.parentElement?.nextElementSibling).toBeNull();
   }
   expect(screen.getByRole("link", { name: "광고보기 교환" })).toBeTruthy();
 });
@@ -35,5 +37,6 @@ it("signed in: the balance keeps its own line and there is no lock", () => {
   expect(container.querySelector('[data-cell="points"]')?.hasAttribute("data-locked")).toBe(false);
   expect(container.querySelector('[role="img"][aria-label="로그인 후 확인"]')).toBeNull();
   expect(container.textContent).toContain("보유 137 마일리지");
+  expect(container.querySelector('[data-cell="points"] [aria-hidden="true"]:not(svg):not(img)')?.textContent).toBe("보유 137");
 });
 

@@ -2,7 +2,8 @@ import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { proxy } from "../../../proxy";
 import { inAppBrowserKind } from "@/components/login-browser-policy";
-import { FIRST_TOUCH_COOKIE, LAST_TOUCH_COOKIE, captureTouch, cookieValue, decodeTouch, encodeTouch, isExternalEntry, landingPathPattern } from "./first-touch";
+import { CARRY_PARAM } from "./carry-param";
+import { FIRST_TOUCH_COOKIE, LAST_TOUCH_COOKIE, captureTouch, carriedTouch, cookieValue, decodeTouch, encodeCarry, encodeTouch, isExternalEntry, landingPathPattern } from "./first-touch";
 import { shareTagged } from "./share-tag";
 
 const chrome = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
@@ -55,17 +56,51 @@ describe("captureTouch", () => {
 
   it("keeps tags, click id kind, invite code, outside host, app kind, hand-off and a path pattern", () => {
     const touch = captureTouch({
-      url: new URL("https://kyaa.io/s/raffle?utm_source=X&utm_medium=kol&utm_campaign=alina&utm_content=kol-alina&twclid=abc123&invite=22FAA88E23ACE107E6105E21&kyaa_browser=x"),
+      url: new URL("https://kyaa.io/s/raffle?utm_source=X&utm_medium=kol&utm_campaign=alina&utm_content=kol-alina&twclid=abc12345&invite=22FAA88E23ACE107E6105E21&kyaa_browser=x"),
       referer: "https://t.co/xyz", userAgent: chrome, now,
     });
-    expect(touch).toEqual({ src: "x", med: "kol", cmp: "alina", cnt: "kol-alina", clk: "twclid", ref: "22FAA88E23ACE107E6105E21", rh: "t.co", app: "browser", via: "x", lp: "/s/raffle", at: now.toISOString() });
+    expect(touch).toEqual({ src: "x", med: "kol", cmp: "alina", cnt: "kol-alina", clk: "twclid", clkv: "abc12345", ref: "22FAA88E23ACE107E6105E21", rh: "t.co", app: "browser", via: "x", lp: "/s/raffle", at: now.toISOString() });
     expect(isExternalEntry(touch)).toBe(true);
   });
 
-  it("drops values that are not plain tags and never keeps the click id or the query", () => {
+  it("drops values that are not plain tags and never keeps the rest of the query", () => {
     const touch = captureTouch({ url: new URL("https://kyaa.io/?utm_source=%3Cscript%3E&gclid=secretvalue&email=a%40b.c&kyaa_browser=evil"), referer: "https://kyaa.io/elina", userAgent: chrome, now });
-    expect(touch).toEqual({ clk: "gclid", app: "browser", lp: "/", at: now.toISOString() });
-    expect(JSON.stringify(touch)).not.toContain("secretvalue");
+    expect(touch).toEqual({ clk: "gclid", clkv: "secretvalue", app: "browser", lp: "/", at: now.toISOString() });
+    expect(JSON.stringify(touch)).not.toContain("a@b.c");
+  });
+
+  it.each([
+    ["gclid", "Cj0KCQiA_x-BhDBARIsA.N9Z~abc-123"],
+    ["twclid", "2-1abcdefghij0123456789"],
+    ["fbclid", "IwAR0aBcDeFgHiJk_LmNoPq"],
+  ])("keeps the %s value as it was written, letters in any case", (key, value) => {
+    const touch = captureTouch({ url: new URL(`https://kyaa.io/s/raffle?${key}=${value}`), referer: null, userAgent: chrome, now });
+    expect(touch).toMatchObject({ clk: key, clkv: value });
+  });
+
+  it.each([
+    ["too short", "gclid=abc"], ["a space or symbol", "gclid=abc%20def%3Cscript%3E"], ["an address", "gclid=https%3A%2F%2Fevil.example%2Fx"],
+    ["too long", `gclid=${"a".repeat(201)}`], ["an empty value", "gclid="],
+  ])("keeps only the kind of a click id that is %s", (_name, query) => {
+    const touch = captureTouch({ url: new URL(`https://kyaa.io/?${query}`), referer: null, userAgent: chrome, now });
+    expect(touch.clk).toBe("gclid");
+    expect(touch.clkv).toBeUndefined();
+  });
+
+  it("keeps only the kind of the ad click ids that platforms do not take back from us", () => {
+    const touch = captureTouch({ url: new URL("https://kyaa.io/?ttclid=abcdefgh12345"), referer: null, userAgent: chrome, now });
+    expect(touch).toMatchObject({ clk: "ttclid" });
+    expect(touch.clkv).toBeUndefined();
+  });
+
+  it("keeps a click id value in the visit cookies but never in the hand-off address or the script-readable cookie", () => {
+    const arrival = captureTouch({ url: new URL("https://kyaa.io/s/raffle?utm_source=x&gclid=secretvalue123"), referer: null, userAgent: chrome, now });
+    const carry = encodeCarry(arrival, now);
+    expect(Buffer.from(carry.split(".")[0], "base64url").toString()).not.toContain("secretvalue123");
+    expect(decodeTouch(carry.split(".")[0])).toMatchObject({ clk: "gclid", src: "x" });
+    const forged = encodeCarry({ ...arrival, clkv: "forgedvalue1" }, now);
+    const forgedUrl = new URL(`https://kyaa.io/?${CARRY_PARAM}=${encodeTouch({ ...arrival, clkv: "forgedvalue1" })}.${forged.split(".")[1]}`);
+    expect(carriedTouch(forgedUrl, { ...arrival, clkv: undefined } as typeof arrival, now)?.clkv).toBeUndefined();
   });
 
   it("counts a chemi share link (share id, no tags) as a share", () => {

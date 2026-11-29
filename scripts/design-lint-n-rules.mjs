@@ -7,8 +7,10 @@ import ts from 'typescript';
 import { posix } from 'node:path';
 import { jsxTags, stripComments, disabledByComment } from './design-lint-rules.mjs';
 import { scanPurple, scanDarkCapsule } from './design-lint-color.mjs';
+import { PATTERN_RULES, scanPatternFile } from './design-lint-pattern-rules.mjs';
 
 export const RULES_N = {
+  ...PATTERN_RULES,
   N1: { sev: 'fail', note: '화면 파일은 버튼·탭·카드·태그를 components/fan-ui 에서 가져온다(styles.card|btn|button|tab|badge|chip 직접 사용·fan-ui 밖 *-card|*-button 모듈 가져오기 금지)' },
   N3: { sev: 'fail', countDecl: /^<header>/, note: '페이지 머리는 FanPageHeader 하나(identityHeader·GroupIdentityHeader 금지). 화면 파일의 원시 <header> 는 카드·팝오버 안 머리와 구분하지 못해 집계' },
   N4: { sev: 'fail', note: '구역 사이 margin/padding 64px 이상, min-height 280px 이상 금지(FanState 전체 대체 상태 제외). 히어로 1곳은 design-lint-disable N4 주석' },
@@ -37,6 +39,9 @@ export const RULES_N = {
   N33: { sev: 'fail', note: '화면 CSS(fan-ui·globals 밖)의 font-size·font-weight·line-height 선언 수는 기준선보다 늘 수 없다. 새 파일은 0. 글자는 FanText·FanHeading·FanNumber·FanTag·FanPostRow 로' },
   N34: { sev: 'fail', note: '새 max-width:767px/1023px 미디어 쿼리 금지(기존은 기준선, 줄이기만). 반응형은 48rem·64rem·80rem 와 범위 문법 @media (width >= 48rem)을 쓴다(DESIGN.md "Responsive system" R1)' },
   N30: { sev: 'fail', note: '짙은 회색(또는 --color-ink) 채움 알약 금지. 캡슐·칩·배지는 흰 바탕 + 1px 테두리, 선택은 핑크 테두리/글자나 옅은 핑크 바탕 1단, 진행 막대·행동 버튼은 핑크 토큰(H6)' },
+  // 2026-11-29 UI-CONSISTENCY-1129-P20: N1 은 styles.card… 접두만 봐서 이름만 바꾸면 통과했다. 아래 둘은 이름이 아니라 선언 조합으로 본다.
+  N35: { sev: 'fail', note: 'fan-ui 밖에서 카드를 직접 그리지 않는다(선택자 이름과 무관: 테두리 + 반경 12px 이상 알약 미만 + 배경이나 안쪽 여백, 버튼·입력 요소 선택자 제외). FanSurface 를 쓴다(DESIGN.md "카드 안쪽 변형"). 카드가 아닌 면은 규칙 안에 /* design-lint-disable N35 -- 이유 */' },
+  N36: { sev: 'fail', note: 'fan-ui 밖에서 가로 줄·캐러셀을 직접 만들지 않는다(가로 축 scroll-snap-type). FanScrollRow 를 쓴다(DESIGN.md "가로 줄·캐러셀"). 카드·사진 줄이 아닌 것은 규칙 안에 /* design-lint-disable N36 -- 이유 */' },
 };
 
 // 실행 시험으로 보는 규칙. 파일은 저장소 루트 기준이고 시험 이름에 규칙 ID 가 들어간다. design-lint-n-rules.test.mjs 가 파일과 이름을 확인한다.
@@ -76,6 +81,96 @@ const pxOf = (token) => {
 
 // 블러 0 링(0 0 0 Npx 색)과 inset 선만 있는 그림자는 테두리 대용이라 N26 에서 뺀다.
 const boxShadowIsRing = (v) => v.split(/,(?![^(]*\))/).every((layer) => /^\s*(inset\s+)?0(px)?\s+0(px)?\s+0(px)?\b/.test(layer) || /^\s*inset\s+0(px)?\s+-?\d+px\s+0(px)?\s/.test(layer));
+
+// N35·N36 공통: 반경 크기와 "꺼진 값" 판정.
+const RADIUS_TOKENS = { '--radius-card': 16, '--radius-media': 12, '--radius-small': 8, '--radius-pill': 999 };
+const CARD_RADIUS_MIN = 12;
+const PILL_RADIUS_MIN = 99;
+const OFF = /^(none|transparent|inherit|initial|unset|revert|0(px)?)(\s*!important)?$/;
+
+// 반경 값에서 가장 큰 길이(px). 같은 파일의 지역 변수는 따라가고, 모르는 var() 는 대체값, 그것도 없으면 카드 크기(16)로 본다.
+function radiusPx(value, locals, seen = new Set()) {
+  let rest = value;
+  const sizes = [];
+  for (let m; (m = rest.match(/var\(\s*(--[\w-]+)\s*(?:,\s*((?:[^()]|\([^()]*\))*))?\)/));) {
+    const [whole, name, fallback] = m;
+    let size = RADIUS_TOKENS[name];
+    if (size === undefined && !seen.has(name)) {
+      const defs = locals.get(name) ?? (fallback ? [fallback] : []);
+      size = defs.length ? Math.max(...defs.map((d) => radiusPx(d, locals, new Set([...seen, name])))) : 16;
+    }
+    sizes.push(size ?? 0);
+    rest = rest.replace(whole, ' ');
+  }
+  for (const m of rest.matchAll(/(\d*\.?\d+)(px|rem|em)/g)) sizes.push(parseFloat(m[1]) * (m[2] === 'px' ? 1 : 16));
+  return sizes.length ? Math.max(...sizes) : 0;
+}
+const isCardRadius = (px) => px >= CARD_RADIUS_MIN && px < PILL_RADIUS_MIN;
+const drawsBorder = (prop, value) => {
+  const v = value.trim().replace(/\s*!important$/, '');
+  if (prop === 'border') return !OFF.test(v) && !/^(0(px)?|none|hidden)(\s|$)/.test(v) && !/(^|\s)(transparent|none|hidden)(\s|$)/.test(v);
+  if (prop === 'border-width') return !/^(0(px)?\s*)+$/.test(v) && !OFF.test(v);
+  if (prop === 'border-style') return !/^(none|hidden|inherit|initial|unset)$/.test(v);
+  // 테두리 대신 그린 1~2px 링(0 0 0 1px 색)
+  if (prop === 'box-shadow') return /(^|,)\s*(inset\s+)?0(px)?\s+0(px)?\s+0(px)?\s+[12]px\s/.test(v) && !/transparent/.test(v);
+  return false;
+};
+const drawsSurface = (prop, value) => /^(background(-color|-image)?|padding(-[a-z-]+)?)$/.test(prop) && !OFF.test(value.trim()) && !/^(0(px)?\s*)+$/.test(value.trim());
+const CONTROL_ELEMENT = /(^|[\s>+~(])(button|summary|label|input|textarea|select)(?![\w-])[^\s>+~]*$/;
+const SNAP_X = /^(x|inline|both)(\s|$)/;
+const disabledWithReason = (rule, id) => {
+  const directive = new RegExp(`design-lint-disable ${id}\\s+--\\s*\\S`);
+  return rule.nodes.some((c) => c.type === 'comment' && directive.test(c.text)) || (rule.prev()?.type === 'comment' && directive.test(rule.prev().text));
+};
+
+// 중첩 규칙의 선택자를 펼친다(.a { .b {} } -> ".a .b", "&:hover" -> ".a:hover").
+const fullSelectors = (rule) => {
+  let list = rule.selectors;
+  for (let p = rule.parent; p; p = p.parent) {
+    if (p.type !== 'rule') continue;
+    list = p.selectors.flatMap((outer) => list.map((inner) => (inner.includes('&') ? inner.replaceAll('&', outer) : `${outer} ${inner}`)));
+  }
+  return list.map(norm);
+};
+
+// 한 파일 안에서 같은 선택자의 선언을 모두 합쳐(미디어 쿼리·나눠 쓴 규칙 포함) 카드·가로 줄을 판정한다. 선택자마다 1건.
+function scanSelfBuilt(root, out) {
+  const locals = new Map();
+  root.walkDecls(/^--/, (d) => { if (!locals.has(d.prop)) locals.set(d.prop, []); locals.get(d.prop).push(d.value); });
+  const bySelector = new Map();
+  root.walkRules((rule) => {
+    if (rule.parent?.type === 'atrule' && /keyframes$/i.test(rule.parent.name)) return;
+    const decls = rule.nodes.filter((n) => n.type === 'decl');
+    for (const selector of fullSelectors(rule)) {
+      const seen = bySelector.get(selector) ?? { border: false, radius: false, surface: false, snap: false, off: new Set() };
+      for (const id of ['N35', 'N36']) if (disabledWithReason(rule, id)) seen.off.add(id);
+      for (const d of decls) {
+        const prop = d.prop.toLowerCase();
+        if (drawsBorder(prop, d.value)) seen.border = true;
+        if (/^border(-(top|bottom|start|end)-(left|right|start|end))?-radius$/.test(prop) && isCardRadius(radiusPx(d.value, locals))) seen.radius = true;
+        if (drawsSurface(prop, d.value)) seen.surface = true;
+        if (prop === 'scroll-snap-type' && SNAP_X.test(d.value.trim())) seen.snap = true;
+      }
+      bySelector.set(selector, seen);
+    }
+  });
+  for (const [selector, s] of bySelector) {
+    if (s.border && s.radius && s.surface && !s.off.has('N35') && !CONTROL_ELEMENT.test(selector)) add(out, `N35|${selector}`);
+    if (s.snap && !s.off.has('N36')) add(out, `N36|${selector}`);
+  }
+}
+
+// TSX 인라인 style 객체에도 같은 기준을 쓴다.
+function scanSelfBuiltStyle(code, out) {
+  for (const m of code.matchAll(/\bstyle=\{\{((?:[^{}]|\{[^{}]*\})*)\}\}/g)) {
+    const entries = [...m[1].matchAll(/([a-zA-Z]+)\s*:\s*(?:"([^"]*)"|'([^']*)'|`([^`]*)`|(-?\d*\.?\d+))/g)]
+      .map((e) => [e[1].replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`), e[2] ?? e[3] ?? e[4] ?? (Number(e[5]) === 0 ? '0' : `${e[5]}px`)]);
+    const radius = entries.find(([p, v]) => /^border.*radius$/.test(p) && isCardRadius(radiusPx(v, new Map())));
+    if (radius && entries.some(([p, v]) => drawsBorder(p, v)) && entries.some(([p, v]) => drawsSurface(p, v))) add(out, `N35|style={{…}} ${radius[0]}: ${radius[1]}`);
+    const snap = entries.find(([p, v]) => p === 'scroll-snap-type' && SNAP_X.test(v));
+    if (snap) add(out, `N36|style={{…}} scroll-snap-type: ${snap[1]}`);
+  }
+}
 
 export function scanNCss(code, file) {
   const out = new Map();
@@ -120,6 +215,7 @@ export function scanNCss(code, file) {
     }
   });
   if (hasAnimation && !hasReduced) add(out, 'N7|animation without prefers-reduced-motion');
+  if (!FAN_UI.test(file)) scanSelfBuilt(root, out);
   return out;
 }
 
@@ -508,6 +604,8 @@ export function scanNTs(code, file, read) {
   if (!fanUi) {
     for (const m of c.matchAll(/styles\.(identityHeader|creatorIdentityHeader|pageHead\w*)|\b(GroupIdentityHeader|creatorIdentityHeader)\b/g)) add(out, `N3|${m[1] ?? m[2]}`);
   }
+  // N35·N36: 인라인 style 로 그린 카드·가로 줄
+  if (!fanUi) scanSelfBuiltStyle(c, out);
   // N8
   for (const t of jsxTags(c, 'FanHeading')) {
     if (t.selfClosing) continue;
@@ -644,6 +742,7 @@ export function scanNFile(file, text, read) {
   }
   for (const [k, n] of scanPurple(colorText, file)) add(m, k, n);
   if (/\.css$/.test(file)) for (const [k, n] of scanDarkCapsule(text, file, postcss)) add(m, k, n);
+  for (const [k, n] of scanPatternFile(file, text)) add(m, k, n);
   return m;
 }
 

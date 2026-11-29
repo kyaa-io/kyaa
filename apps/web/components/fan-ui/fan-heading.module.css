@@ -11,7 +11,7 @@
   display: grid;
   min-height: var(--fan-section-heading-min-height);
   gap: var(--space-1);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--fan-section-head-gap);
 }
 .headingRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
 .copy { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }

@@ -36,6 +36,34 @@ function carried(jar: Jar, address: string) {
   return url.href;
 }
 
+describe("ad click id value (ADS-AUTO-R1-1129)", () => {
+  const value = "Cj0KCQiA_secret-click-1";
+
+  it("travels from the visit cookie to the member's first touch, and nowhere that is shown or sent", () => {
+    const jar: Jar = new Map();
+    visit(jar, `/s/raffle?utm_source=google&utm_medium=cpc&utm_campaign=raffle-1125_ph&utm_content=ad-a&gclid=${value}`, chrome);
+    const touches = signUp(jar, chrome);
+    expect(touches.first).toMatchObject({ clk: "gclid", clkv: value, src: "google", cmp: "raffle-1125_ph", cnt: "ad-a" });
+    // The event the sign-up writes (alert, reports, admin screens read it) never has the value.
+    expect(touches.handoff).toMatchObject({ channel: "paid", utmContent: "ad-a" });
+    expect(JSON.stringify(touches.handoff)).not.toContain(value);
+  });
+
+  it("keeps the value out of the hand-off address and the script-readable cookie of an in-app browser", () => {
+    const jar: Jar = new Map();
+    const response = visit(jar, `/s/raffle?utm_source=x&utm_medium=paid&utm_content=ad-x&twclid=twclid-value-1234`, xApp);
+    expect(jar.get(CARRY_COOKIE)).toBeDefined();
+    expect(decodeTouch(jar.get(CARRY_COOKIE)!.split(".")[0])).toMatchObject({ clk: "twclid", src: "x" });
+    expect(decodeTouch(jar.get(CARRY_COOKIE)!.split(".")[0])?.clkv).toBeUndefined();
+    expect(decodeTouch(response.cookies.get(FIRST_TOUCH_COOKIE)!.value)?.clkv).toBe("twclid-value-1234");
+    // The next browser gets the original source, never the value.
+    const other: Jar = new Map();
+    visit(other, carried(jar, "/s/raffle"), chrome);
+    expect(signUp(other, chrome).first).toMatchObject({ src: "x", via: "x" });
+    expect(signUp(other, chrome).first.clkv).toBeUndefined();
+  });
+});
+
 describe("every sign-up has a first touch", () => {
   it("keeps a KOL visit when the member leaves the X browser and signs up in Chrome", () => {
     const inX: Jar = new Map(), inChrome: Jar = new Map();

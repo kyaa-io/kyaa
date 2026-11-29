@@ -13,6 +13,7 @@ export const FIRST_TOUCH_COOKIE = "kyaa_ft";
 export const LAST_TOUCH_COOKIE = "kyaa_lt";
 export const TOUCH_MAX_AGE_SECONDS = 90 * 24 * 60 * 60;
 
+const CLICK_ID_VALUE = /^[A-Za-z0-9_.~-]{8,200}$/;
 const token = z.string().regex(/^[a-z0-9][a-z0-9_.-]{0,63}$/);
 const appKind = z.enum(["x", "instagram", "threads", "kakao", "facebook", "line", "tiktok", "telegram", "webview", "browser"]);
 export const touchSchema = z.object({
@@ -21,8 +22,14 @@ export const touchSchema = z.object({
   cmp: token.optional(),
   cnt: token.optional(),
   trm: token.optional(),
-  /** Which ad click id was on the address. The id itself is not kept. */
+  /** Which ad click id was on the address. */
   clk: z.enum(["gclid", "twclid", "fbclid", "ttclid", "msclkid"]).optional(),
+  /**
+   * The id's value for gclid, twclid and fbclid, kept only in the http-only visit cookies and the member's first-touch
+   * row (service role reads it, 90 days like the cookie). Never in an address, the script-readable carry cookie,
+   * an event property or anything sent to another site.
+   */
+  clkv: z.string().regex(CLICK_ID_VALUE).optional(),
   /** Invite code (?ref= or the raffle's ?invite=). */
   ref: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/).optional(),
   /** Referring site's host name, when it was another site. */
@@ -41,6 +48,8 @@ export type Touch = z.infer<typeof touchSchema>;
 
 const SITE_HOST = new URL(SITE_URL).hostname;
 const CLICK_IDS = ["gclid", "twclid", "fbclid", "ttclid", "msclkid"] as const;
+/** The click ids ad platforms take back for conversion reports. The other two keep only their kind. */
+const KEPT_CLICK_IDS: ReadonlySet<string> = new Set(["gclid", "twclid", "fbclid"]);
 // Coming back from a sign-in provider is not a new visit from outside.
 const SIGN_IN_HOST = /^(?:accounts\.google\.[a-z.]+|accounts\.youtube\.com|appleid\.apple\.com|(?:kauth|accounts)\.kakao\.com|(?:[a-z0-9-]+\.)*(?:privy\.io|amazoncognito\.com))$/;
 const isSignInReturn = (params: URLSearchParams) =>
@@ -75,6 +84,7 @@ export function captureTouch(input: { url: URL; referer: string | null; userAgen
   const params = input.url.searchParams;
   const ref = params.get("ref") ?? params.get("invite");
   // Chemi share links carry the share id (?from= from the database, ?share= from the games) instead of tags.
+  const clk = CLICK_IDS.find((key) => params.has(key));
   const chemiShare = !params.has("utm_source") && /^\/chemi(?:\/|$)/.test(input.url.pathname) && (params.has("from") || params.has("share"));
   const values: Touch = {
     src: chemiShare ? "share" : tokenValue(params.get("utm_source")),
@@ -82,7 +92,8 @@ export function captureTouch(input: { url: URL; referer: string | null; userAgen
     cmp: utmTagValue(params.get("utm_campaign")),
     cnt: chemiShare ? "chemi" : utmTagValue(params.get("utm_content")),
     trm: tokenValue(params.get("utm_term")),
-    clk: CLICK_IDS.find((key) => params.has(key)),
+    clk,
+    clkv: clk && KEPT_CLICK_IDS.has(clk) ? touchSchema.shape.clkv.safeParse(params.get(clk)?.trim()).data : undefined,
     ref: touchSchema.shape.ref.safeParse(ref?.trim()).data,
     rh: isSignInReturn(params) ? undefined : referrerHost(input.referer, input.url.hostname),
     app: appKind.parse(inAppBrowserKind(input.userAgent)),
@@ -110,7 +121,9 @@ export function pickKnownTouch(first: Touch, last: Touch): Touch {
 }
 
 export function encodeCarry(touch: Touch, now: Date): string {
-  return `${encodeTouch(touch)}.${Math.floor(now.getTime() / 1000)}`;
+  // The carry value ends up in addresses and a script-readable cookie: the click id value stays out of both.
+  const { clkv: _clickValue, ...carried } = touch;
+  return `${encodeTouch(carried)}.${Math.floor(now.getTime() / 1000)}`;
 }
 
 /**
@@ -122,8 +135,10 @@ export function carriedTouch(url: URL, arrival: Touch, now: Date): Touch | null 
   const [value, stamp] = (url.searchParams.get(CARRY_PARAM) ?? "").split(".");
   const age = now.getTime() / 1000 - Number(stamp);
   if (!stamp || !(age >= -300 && age <= CARRY_TTL_SECONDS)) return null;
-  const carried = decodeTouch(value);
-  if (!carried) return null;
+  const decoded = decodeTouch(value);
+  if (!decoded) return null;
+  // A click id value never travels in an address, so one found there is not ours.
+  const { clkv: _clickValue, ...carried } = decoded;
   const via = carried.app === "browser" ? carried.via : carried.app;
   return { ...arrival, ...carried, app: arrival.app, ...(via ? { via } : {}) };
 }
@@ -133,7 +148,7 @@ export function encodeTouch(touch: Touch): string {
 }
 
 export function decodeTouch(value: string | undefined | null): Touch | null {
-  if (!value || value.length > 1024) return null;
+  if (!value || value.length > 1536) return null;
   try {
     return touchSchema.safeParse(JSON.parse(Buffer.from(value, "base64url").toString("utf8"))).data ?? null;
   } catch {
