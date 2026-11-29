@@ -145,6 +145,38 @@ describe("localized action-required notification projection", () => {
     expect(projectNotificationRow({ ...row, source_key: "recipient_information_required:not-a-uuid:2" }, "en", true).deepLink).toBe(`/benefits/${benefitId}`);
   });
 });
+describe("event mail consent time zone", () => {
+  const owner = "11111111-1111-4111-8111-111111111111";
+  const reads = () => {
+    const chain = { select: () => chain, eq: () => chain, is: async () => ({ count: 0, error: null }), maybeSingle: async () => ({ data: { marketing_notifications: true }, error: null }) };
+    return vi.fn(() => chain);
+  };
+
+  it("saves the browser zone only together with turning the consent on", async () => {
+    const rpc = vi.fn(async () => ({ data: true, error: null }));
+    const repository = createNotificationRepository({ url: "https://unused.example", serviceRoleKey: "unused" }, { rpc, from: reads() } as never);
+    await repository.patchPreferences({ appUserId: owner, marketingNotifications: true, timeZone: "Asia/Manila" });
+    expect(rpc.mock.calls).toEqual([
+      ["fan_web_patch_notification_preferences", { p_app_user_id: owner, p_patch: { marketing_notifications: true } }],
+      ["set_event_reminder_time_zone", { p_app_user_id: owner, p_time_zone: "Asia/Manila" }],
+    ]);
+    rpc.mockClear();
+    await repository.patchPreferences({ appUserId: owner, marketingNotifications: false, timeZone: "Asia/Manila" });
+    await repository.patchPreferences({ appUserId: owner, marketingNotifications: true });
+    expect(rpc).not.toHaveBeenCalledWith("set_event_reminder_time_zone", expect.anything());
+  });
+
+  it("keeps the saved consent when the zone cannot be saved", async () => {
+    const rpc = vi.fn(async (name: string) => ({ data: null, error: name === "set_event_reminder_time_zone" ? { code: "XX000" } : null }));
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const repository = createNotificationRepository({ url: "https://unused.example", serviceRoleKey: "unused" }, { rpc, from: reads() } as never);
+    await expect(repository.patchPreferences({ appUserId: owner, marketingNotifications: true, timeZone: "Asia/Manila" }))
+      .resolves.toMatchObject({ marketingNotifications: true });
+    expect(log).toHaveBeenCalledWith("REMINDER_TIME_ZONE_SAVE_FAILED");
+    log.mockRestore();
+  });
+});
+
 describe("push subscription ownership", () => {
   it("registers through the atomic RPC rather than a table upsert", async () => {
     const rpc = vi.fn(async () => ({ data: true, error: null }));

@@ -41,6 +41,8 @@ const patch = z
     friendActivityNotifications: z.boolean().optional(),
     marketingNotifications: z.boolean().optional(),
     participationNotifications: z.boolean().optional(),
+    // The browser's IANA zone, sent with the event/offer mail consent. The database ignores an unknown name.
+    timeZone: z.string().min(1).max(64).optional(),
   })
   .strict()
   .refine((v) => Object.keys(v).length > 0);

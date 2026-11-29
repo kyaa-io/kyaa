@@ -249,5 +249,8 @@
   ],
   "prod-hotfix-announced": [
     "release-notes/2026-11-28-raffle-enter-main.json"
+  ],
+  "event-reminder-mail": [
+    "release-notes/2026-11-28-raffle-reminder-mail.json"
   ]
 }

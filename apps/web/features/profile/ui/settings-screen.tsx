@@ -54,7 +54,7 @@ import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
 import { accountDeletionCopy } from "@/i18n/catalogs/features__profile__ui__account-deletion";
 import { parseSettingsSection, type SettingsSection } from "../domain/settings-navigation";
 import { artistNotificationSettingCopy } from "@/features/notification/artist-notification-copy";
-import { marketingConsentCopy } from "@/features/notification/marketing-consent-copy";
+import { marketingConsentCopy, marketingConsentPatch } from "@/features/notification/marketing-consent-copy";
 import { emailSettingsCopy } from "@/features/notification/email-settings-copy";
 
 type Locale = AppLocale;
@@ -764,7 +764,7 @@ export function SettingsScreen({ locale, initialSection = null }: { locale: Loca
       const response = await fetch("/api/notifications/preferences", {
         method: "PATCH",
         headers: { ...authHeaders(token), "content-type": "application/json" },
-        body: JSON.stringify({ [key]: value }),
+        body: JSON.stringify(key === "marketingNotifications" ? marketingConsentPatch(value) : { [key]: value }),
       });
       const body = (await response.json()) as { preferences?: Preferences };
       if (!response.ok || typeof body.preferences?.[key] !== "boolean") throw new Error("save");

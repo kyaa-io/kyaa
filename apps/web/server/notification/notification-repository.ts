@@ -54,6 +54,7 @@ export interface NotificationRepository {
     activityEmailNotifications?: boolean;
     marketingNotifications?: boolean;
     participationNotifications?: boolean;
+    timeZone?: string;
   }): Promise<NotificationPreferences>;
   enqueueDue(now: string): Promise<number>;
 }
@@ -391,6 +392,11 @@ export function createNotificationRepository(
         },
       });
       if (error) throw new Error("notification preferences update failed");
+      if (input.marketingNotifications === true && input.timeZone) {
+        const zone = await db.rpc("set_event_reminder_time_zone", { p_app_user_id: input.appUserId, p_time_zone: input.timeZone });
+        // The consent is already saved; without a zone the reminder goes at 09:00 Korea time.
+        if (zone.error) console.error("REMINDER_TIME_ZONE_SAVE_FAILED");
+      }
       return getPreferences(input.appUserId);
     },
     async enqueueDue(now) {
