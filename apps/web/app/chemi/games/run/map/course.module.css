@@ -9,7 +9,6 @@
 .hero { overflow: hidden; height: 220px; border-radius: var(--radius-card); background: var(--color-accent-soft); }
 .hero img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
 .info { display: grid; align-content: start; gap: var(--space-2); --fan-action-max-width: none; }
-.info > button, .info > a { margin-block-start: var(--space-2); }
 .owned { display: flex; align-items: center; gap: var(--space-3); }
 .owned img { display: block; width: var(--space-12); height: var(--space-12); object-fit: contain; }
 .sections { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-line); }
@@ -44,7 +43,6 @@
   --fan-action-max-width: none;
   --fan-section-size: var(--fan-item-title-size);
 }
-.stop > button { margin-block-start: var(--space-1); }
 
 /* 결과 */
 .summary { display: grid; gap: var(--space-4); justify-items: stretch; min-width: 0; }
@@ -63,12 +61,12 @@
     margin-inline: auto;
     padding: var(--space-8) var(--shell-inset);
   }
-  .hero { grid-area: hero; height: 100%; min-height: 360px; /* design-lint-disable N4 -- 소개 그림 히어로 1곳 */ }
+  .intro > .hero { grid-area: hero; height: 100%; min-height: 360px; /* design-lint-disable N4 -- 소개 그림 히어로 1곳 */ }
   .panel .cards, .summary .cards { max-width: 480px; }
   .stop { justify-items: start; --fan-action-max-width: 320px; }
-  .info { grid-area: info; }
-  .sections { grid-area: sections; }
-  .rankBox { grid-area: rank; }
+  .intro > .info { grid-area: info; }
+  .intro > .sections { grid-area: sections; }
+  .intro > .rankBox { grid-area: rank; }
   .intro > .hero { align-self: stretch; }
   .panel { padding-inline: 0; }
   .stop { padding-inline: 0; }

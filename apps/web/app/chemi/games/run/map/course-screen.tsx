@@ -114,15 +114,14 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
     return response.json();
   }, []);
 
-  const loadRanks = useCallback(async () => {
-    const [week, all] = await Promise.all((["week", "all"] as const).map((value) =>
-      call<{ ranking: Rank[] }>({ action: "ranking", course: COURSE_ID, period: value }, auth.authenticated).then((data) => data.ranking)));
-    setRanks({ week, all });
-  }, [auth.authenticated, call]);
+  const loadRanks = useCallback(() => Promise.all((["week", "all"] as const).map((value) =>
+    call<{ ranking: Rank[] }>({ action: "ranking", course: COURSE_ID, period: value }, auth.authenticated)
+      .then((data) => setRanks((now) => ({ ...now, [value]: data.ranking }))))), [auth.authenticated, call]);
   const load = useCallback(async () => {
     if (!auth.ready) return;
     setFailed(null);
     try {
+      const ranking = loadRanks();
       if (auth.authenticated) {
         const data = await call<Lobby>({ action: "lobby", course: COURSE_ID }, true);
         setLobby(data);
@@ -130,7 +129,7 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
         setSoundOn(data.sound);
         sound.set(data.sound);
       } else setOpen(await call<Open>({ action: "open", course: COURSE_ID }));
-      await loadRanks();
+      await ranking;
     } catch {
       setFailed("load");
     }

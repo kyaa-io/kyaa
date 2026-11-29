@@ -409,6 +409,7 @@ function Dashboard({ summary, locale, avatarResource, refreshSummary, selectedSl
       </nav>
     </section>
 
+    <MyCourseStamps locale={locale}/>
     <CommunityStampCollection locale={locale} resource={communityStamps} creatorNames={Object.fromEntries((summary?.creators ?? []).map((creator) => [creator.celebrity.slug, creator.celebrity.name]))} creatorImages={stampCreatorImages(summary?.creators ?? [])}/>
 
     {hasLive || hasCollection ? <div className={styles.lowerGrid} data-single-section={!hasLive || !hasCollection}>
