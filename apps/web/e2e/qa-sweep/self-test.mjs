@@ -55,6 +55,7 @@ const hash = (x, y) => {
 const textured = (x, y) => [(x * 3 + hash(x, y) / 2) % 256, (y * 5 + hash(y, x) / 3) % 256, (x + y + hash(x + 7, y)) % 256];
 const IMAGES = {
   "/banner.png": png(600, 200, textured),
+  "/banner-tall.png": png(200, 330, textured),
   // 아래 70줄이 139번째 줄을 그대로 늘린 그림(배너 'SALE' 띠 번짐)
   "/banner-edge-stretched.png": png(600, 200, (x, y) => textured(x, Math.min(y, 129))),
   "/images/mascot/star-a.png": png(120, 120, textured),
@@ -66,6 +67,10 @@ const wrap = (body, css = "") => `<!doctype html><html lang="en"><head><meta cha
 const PAGES = {
   // 덕후인증 배너 좌우 중복(같은 그림·같은 링크·같은 제목 두 번)
   dup: wrap(`<div style="display:flex;gap:8px;padding:8px"><a href="/event/1"><img src="/banner.png" style="width:180px;height:60px;object-fit:cover"><h3>Fan check</h3></a><a href="/event/1"><img src="/banner.png" style="width:180px;height:60px;object-fit:cover"><h3>Fan check</h3></a></div>`),
+  // 11/29 DEV 굿즈 1440 그대로: 한 캠페인의 가로 띠와 세로 배너. 그림 파일·목적지가 다르고 글·제목 요소가 없어 대체 글만 같다.
+  dupCampaign: wrap(`<div style="display:flex;gap:8px;padding:8px"><a href="/guide/dukjil?locale=en"><img src="/banner.png" alt="Fan proof special event: +1,000P" style="width:480px;height:90px;object-fit:cover"></a><a href="/benefits?locale=en"><img src="/banner-tall.png" alt="Fan proof special event: +1,000P" style="width:180px;height:300px;object-fit:cover"></a></div>`),
+  // 11/29 DEV 굿즈 1440 오탐: 서로 다른 광고주의 첫 화면 링크는 경로·꼬리표가 같아도 다른 링크다.
+  twoAds: wrap(`<div style="display:grid;gap:8px;padding:8px;width:300px"><a href="https://shop-one.example/?utm_source=kyaa" style="display:block;height:40px">Ad Shop now</a><a href="https://shop-two.example/?utm_source=kyaa" style="display:block;height:40px">Ad Shop now</a></div>`),
   // 소재 늘어짐: 3:1 그림을 1:1 칸에 object-fit 없이
   ratio: wrap(`<img src="/banner.png" style="width:300px;height:300px">`),
   // 가장자리 늘이기 흔적
@@ -93,6 +98,8 @@ const PAGES = {
 
 const CASES = [
   { name: "같은 내용 두 번(덕후인증 좌우 중복)", page: "dup", width: 390, expect: ["dup-img", "dup-link", "dup-title"] },
+  { name: "같은 캠페인 두 번(DEV 굿즈 1440: 다른 그림·다른 목적지·같은 대체 글)", page: "dupCampaign", width: 1440, expect: ["dup-alt"], reject: ["dup-img", "dup-link", "dup-title"] },
+  { name: "오탐 확인: 도메인이 다른 두 광고 링크는 같은 링크가 아님", page: "twoAds", width: 390, reject: ["dup-link"] },
   { name: "소재 비율 깨짐(3:1 그림을 1:1 칸에 늘림)", page: "ratio", width: 390, expect: ["img-ratio"] },
   { name: "소재 가장자리 늘이기 흔적(SALE 띠 번짐)", page: "edge", width: 390, expect: ["img-edge-stretch"] },
   { name: "붙은 카드(크리에이터 랭킹 줄 간격 0)", page: "touch", width: 390, expect: ["cards-touch"] },
@@ -103,7 +110,7 @@ const CASES = [
   { name: "칸 안 세로 빈 공간 > 160px(내 패스포트 칸)", page: "empty", width: 1440, expect: ["empty-space"] },
   { name: "1440 에서 반쪽이 빈 2단(MBTI 입구)", page: "emptyCol", width: 1440, expect: ["empty-column"] },
   { name: "한 화면에 장식 캐릭터 2개", page: "mascot", width: 390, expect: ["mascot-count"] },
-  { name: "오탐 확인: 멀쩡한 화면은 아무것도 안 잡음", page: "clean", width: 390, lang: "en", reject: ["dup-img", "dup-link", "dup-title", "img-ratio", "img-edge-stretch", "cards-touch", "popover-far", "popover-covers", "popover-clipped", "hangul-leak", "empty-space", "empty-column", "mascot-count"] },
+  { name: "오탐 확인: 멀쩡한 화면은 아무것도 안 잡음", page: "clean", width: 390, lang: "en", reject: ["dup-img", "dup-alt", "dup-link", "dup-title", "img-ratio", "img-edge-stretch", "cards-touch", "popover-far", "popover-covers", "popover-clipped", "hangul-leak", "empty-space", "empty-column", "mascot-count"] },
 ];
 
 async function newPage(browser, width, lang) {
