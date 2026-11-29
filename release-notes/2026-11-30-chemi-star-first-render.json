@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "별자리 운세를 엘리나나 유나로 열면 첫 화면부터 고른 최애의 장면이 나와요.",
+    "전에는 창하 장면이 먼저 그려졌다가 고른 최애로 바뀌었는데, 이제 바뀌는 순간 없이 처음부터 고른 최애가 보여요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/star",
+  "images": [
+    "release-notes/images/2026-11-30-chemi-star-first-render-elina-390.png",
+    "release-notes/images/2026-11-30-chemi-star-first-render-yuna-1440.png"
+  ]
+}
