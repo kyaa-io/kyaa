@@ -15,7 +15,7 @@ import {
   natalAspects,
   signTrait,
 } from "./astro";
-import { signNames, starBodyName, starChartLine, starCharacters, starSignName, type StarCharacterId } from "./copy";
+import { signNames, starBodyName, starCopy, starChartLine, starCharacters, starSignName, type StarCharacterId } from "./copy";
 import { Legal, Reaction, Toolbar } from "./parts";
 import { signList, type StarReading } from "./reading";
 import { ChartWheel } from "./wheel";
@@ -74,7 +74,8 @@ export function StarChart({
   const elements = elementCounts(natal);
   const dominant = [...elements].sort((a, b) => b.count - a.count)[0]!;
   const aspects = natalAspects(natal).slice(0, 4);
-  const said = starChartLine(character, dominant.name, dominant.count);
+  const said = starChartLine(character, dominant.name, dominant.count, locale);
+  const named = (rows: { name: string; count: number }[]) => rows.map((row) => ({ ...row, name: starCopy(locale, row.name) }));
   return (
     <article data-star-chart="" className={styles.layout}>
       <Toolbar
@@ -125,8 +126,8 @@ export function StarChart({
             <section className={`${styles.section} ${styles.whySec}`}>
               <FanHeading><ReadingText id="elements" /></FanHeading>
               <div className={chart.barGroups}>
-                {countBars(elements, uiText("element"))}
-                {countBars(modalityCounts(natal), uiText("modality"))}
+                {countBars(named(elements), uiText("element"))}
+                {countBars(named(modalityCounts(natal)), uiText("modality"))}
               </div>
             </section>
             {aspects.length > 0 && (
@@ -136,9 +137,9 @@ export function StarChart({
                   {aspects.map((aspect) => (
                     <li data-row="star" key={`${aspect.a}${aspect.b}${aspect.angle}`}>
                       <FanText as="strong" role="item">
-                        {aspectTitle(aspect.a, aspect.b)}
+                        {locale === "ko" ? aspectTitle(aspect.a, aspect.b) : `${starBodyName(locale, aspect.a)} · ${starBodyName(locale, aspect.b)}`}
                       </FanText>
-                      <FanText role="meta">{aspectMeaning[aspect.angle]}</FanText>
+                      <FanText role="meta">{starCopy(locale, aspectMeaning[aspect.angle]!)}</FanText>
                     </li>
                   ))}
                 </ul>
