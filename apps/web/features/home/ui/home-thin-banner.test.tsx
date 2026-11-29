@@ -81,25 +81,24 @@ it("keeps the 광고 가로 배너 tall enough to read the product: 390 358×160
   expect(container.querySelector("[data-banner-size=below-ranking-ad]")).not.toBeNull();
 });
 
-it("keeps the 광고 가로 배너 on the page grid and gathers the copy and the product in the middle on PC, filling the sides from the artwork's left edge", () => {
+it("lays the 광고 가로 배너 out as copy left, one full-bleed product picture right, with one fixed text step and no edge fill or mask", () => {
   const css = readFileSync(resolve(__dirname, "home-thin-banner.module.css"), "utf8");
-  // Outer width stays the grid's (no max width), the group is centered inside, and the copy sits left of a fixed-width, uncropped picture.
-  expect(css).toMatch(/@media \(min-width: 48rem\) \{\s*\.stripAd \.link \{[^}]*justify-content: center;[^}]*column-gap: var\(--space-16\);/);
-  expect(css).not.toMatch(/\.stripAd \.link \{[^}]*max-inline-size/);
-  expect(css).toMatch(/\.stripAd \.link picture \{[^}]*position: static;[^}]*inline-size: 22\.5rem; block-size: 12rem;/);
-  // The sides continue the artwork's left-edge column (border-image fill), so no seam shows against the picture.
-  expect(css).toMatch(/\.adFill \{[^}]*border-image: var\(--ad-fill\) 0 99\.9% 0 0 fill/);
-  // R3: the picture's left and right ends dissolve into that fill (mask), so the artwork's cut-off right edge leaves no vertical seam; the artwork itself is not cropped or covered.
-  expect(css).toMatch(/--ad-edge-fade: linear-gradient\(to right, transparent 0, var\(--color-ink\) 2\.5rem, var\(--color-ink\) calc\(100% - 2\.5rem\), transparent 100%\)/);
-  expect(css).toMatch(/\.stripAd \.link picture \{[^}]*mask-image: var\(--ad-edge-fade\)/);
+  const ad = css.slice(css.indexOf(".stripAd {"), css.indexOf(".sidebarAd {"));
+  // The artwork is one picture over the whole strip anchored right: scaled evenly, never stretched, never copied sideways.
+  expect(ad).toMatch(/\.stripAd picture \{ position: absolute; inset: 0; z-index: -1; \}/);
+  expect(ad).not.toMatch(/adFill|border-image|mask-image|ad-edge-fade|ad-fill/);
+  // Text steps come from the FanText roles only, so no width changes a font size.
+  expect(ad).not.toMatch(/font-size|clamp\(|\dvw/);
   // An explicit width keeps the 160px minimum height from widening the card past a 320px screen through the 716/320 ratio.
-  expect(css).toMatch(/\.stripAd \.link \{[^}]*min-height: 160px; inline-size: 100%;/);
+  expect(ad).toMatch(/\.stripAd \.link \{[^}]*min-height: 160px; inline-size: 100%;/);
+  // 768+: same structure, copy column capped so it never reaches the product.
+  expect(ad).toMatch(/@media \(min-width: 48rem\) \{\s*\.stripAd \.link \{[^}]*min-height: 192px;[^}]*\}\s*\.stripAd \.adCopy \{ inline-size: min\(50%, 26rem\);/);
 });
 
-it("passes the desktop artwork to the edge fill of the 광고 가로 배너 only", () => {
-  const ad = render(<ThinBanner banner={banner({ category: "ad", placement: "home_below_board" })} locale="ko" size="below-ranking-ad" />);
-  const fill = ad.container.querySelector("[aria-hidden=true]") as HTMLElement | null;
-  expect(fill?.style.getPropertyValue("--ad-fill")).toContain("/a.webp");
-  const thin = render(<ThinBanner banner={banner({})} locale="ko" />);
-  expect(thin.container.querySelector("[style*=ad-fill]")).toBeNull();
+it("keeps the 광고 가로 배너 copy to tag, a 2-line title and a description, with the artwork as the only picture", () => {
+  const { container } = render(<ThinBanner banner={banner({ category: "ad", placement: "home_below_board", title: "안동 참마 요거트", ctaLabel: "53% 특가 만나보기" })} locale="ko" size="below-ranking-ad" />);
+  expect(container.querySelectorAll("picture")).toHaveLength(1);
+  expect(container.querySelector("[aria-hidden=true]")).toBeNull();
+  expect(container.querySelector("[data-fan-text=item]")).toHaveTextContent("안동 참마 요거트");
+  expect(container.querySelector("[data-fan-text=meta]")).toHaveTextContent("53% 특가 만나보기");
 });
