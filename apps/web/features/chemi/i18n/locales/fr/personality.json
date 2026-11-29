@@ -1,0 +1,119 @@
+{
+  "ui": {
+    "title": "Affinité de types avec votre favori",
+    "know": "Je connais mon type",
+    "quiz": "Faire le test court",
+    "external": "Faire le test complet",
+    "inputLabel": "Mon type",
+    "inputPlaceholder": "ex. : INTP",
+    "inputInvalid": "Vérifiez les quatre lettres.",
+    "inputConfirm": "Voir avec ce type",
+    "ansA2": "A, sûr",
+    "ansA1": "Plutôt A",
+    "ansB1": "Plutôt B",
+    "ansB2": "B, sûr",
+    "prev": "Précédent",
+    "yourType": "Mes 4 lettres",
+    "strClear": "Net",
+    "strNormal": "Modéré",
+    "strSlight": "Léger",
+    "change": "Changer",
+    "toMatch": "Rencontrer votre favori",
+    "retake": "Refaire",
+    "pick": "Qui voulez-vous rencontrer ?",
+    "me": "Moi",
+    "bringTitle": "Ce que chacun apporte",
+    "talkTitle": "Votre façon de discuter",
+    "clashTitle": "Où vous butez",
+    "fixTitle": "Comment l'apaiser",
+    "sceneTitle": "Une journée ensemble",
+    "lineTitle": "La phrase de {name}",
+    "otherCreator": "Rencontrer un autre favori",
+    "changeType": "Changer mes lettres",
+    "bonusStart": "Quatre lettres du Saju",
+    "bonusTitle": "Mon type, tiré du Saju",
+    "bonusLogin": "Connectez-vous pour les tirer",
+    "bonusBirth": "Ajouter mon anniversaire",
+    "rowSaju": "Quatre lettres du Saju",
+    "rowMine": "Mes 4 lettres",
+    "same": "{n} sur 4 identiques",
+    "tiltEven": "Partagé",
+    "tiltSome": "Un peu",
+    "tiltClear": "Net",
+    "near": "Types proches",
+    "timeUnknown": "Calculé sans heure de naissance",
+    "bonusLoading": "Lecture de votre Saju.",
+    "bonusError": "Impossible de charger les lettres du Saju.",
+    "letterE": "Extraversion",
+    "letterI": "Introversion",
+    "letterS": "Sensation",
+    "letterN": "Intuition",
+    "letterT": "Pensée",
+    "letterF": "Sentiment",
+    "letterJ": "Jugement",
+    "letterP": "Perception",
+    "backToList": "Liste Chemi"
+  },
+  "quiz": [
+    {
+      "stem": "Votre journée entière vient de se libérer.",
+      "a": "Je pense d'abord à qui voir.",
+      "b": "Je suis content d'avoir du temps seul."
+    },
+    {
+      "stem": "Quand je parle d'un voyage, je raconte surtout",
+      "a": "où je suis allé et ce qui s'est passé.",
+      "b": "l'ambiance et les idées que ça m'a données."
+    },
+    {
+      "stem": "Un ami raconte un problème.",
+      "a": "Je cherche d'abord une solution avec lui.",
+      "b": "J'écoute d'abord ce qu'il ressent."
+    },
+    {
+      "stem": "J'ai un voyage dans deux semaines.",
+      "a": "Je planifie et je réserve tout maintenant.",
+      "b": "Je réserve l'essentiel et je décide le reste sur place."
+    },
+    {
+      "stem": "Un groupe de gens que je ne connais pas se réunit.",
+      "a": "Je m'approche et j'engage la conversation.",
+      "b": "J'écoute d'abord et je me joins ensuite."
+    },
+    {
+      "stem": "Quand j'apprends quelque chose de nouveau, j'aime",
+      "a": "des étapes claires et des exemples concrets.",
+      "b": "l'idée générale et ce qu'elle peut ouvrir."
+    },
+    {
+      "stem": "J'ai un choix difficile à faire.",
+      "a": "Je pèse les faits et les raisons.",
+      "b": "Je pense à ce que les gens ressentiront."
+    },
+    {
+      "stem": "Un jour libre approche.",
+      "a": "J'aime avoir un plan.",
+      "b": "J'aime voir où la journée m'emmène."
+    },
+    {
+      "stem": "Après une semaine chargée, je me ressource",
+      "a": "en passant du temps avec les autres.",
+      "b": "dans le calme, seul."
+    },
+    {
+      "stem": "Quand je commence quelque chose de nouveau, je pars de",
+      "a": "ce que je sais efficace.",
+      "b": "ce qui pourrait être possible."
+    },
+    {
+      "stem": "Quand mes amis ne sont pas d'accord, je cherche",
+      "a": "ce qui est juste.",
+      "b": "ce qui garde tout le monde proche."
+    },
+    {
+      "stem": "Quand l'échéance est lointaine, je",
+      "a": "commence tôt et avance régulièrement.",
+      "b": "attends l'étincelle et travaille par à-coups."
+    }
+  ]
+}

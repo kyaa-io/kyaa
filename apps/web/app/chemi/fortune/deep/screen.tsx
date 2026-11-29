@@ -363,7 +363,10 @@ export function FortuneDeep(props: Props) {
   });
   return (
     <article className={styles.page} data-fortune-deep="week">
-      {toolbar(text("weekMeta", { from: short(days[0].day), to: short(days[6].day) }))}
+      {toolbar(text("weekMeta", {
+        from: dayLabel(locale, days[0].day, { month: "long", day: "numeric" }),
+        to: dayLabel(locale, days[6].day, { month: "long", day: "numeric" }),
+      }))}
       <div className={styles.main}>
         <FanHeading as="h1">
           <ReadingText id="deepWeek" />

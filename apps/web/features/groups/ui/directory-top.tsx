@@ -1,6 +1,5 @@
 "use client";
 import { paginationCopy } from "@/i18n/catalogs/common__pagination";
-import { GroupImage } from "./group-image";
 /**
  * 모임 디렉터리 상단 세 블록(plan-ux-r8 G1·G2·얇은 배너, 사용자 2026-11-09 11:02 순서).
  * 내 아티스트: /api/groups?mine=joined&sort=visited&limit=10. Hot 게시글: /api/public/popular-posts?page=1(좋아요 → 댓글 → 최신).
@@ -10,7 +9,7 @@ import type { Route } from "next";
 import { FanSelectMenu } from "@/components/fan-ui/fan-select-menu";
 import { FanIconButton } from "@/components/fan-ui/fan-icon-button";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
-import { useRef, useState, useSyncExternalStore, type PointerEvent, type MouseEvent, type DragEvent } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { Plus } from "@/components/fan-ui/fan-icons";
@@ -18,6 +17,8 @@ import { CreatorAvatar } from "@/components/fan-ui/creator-avatar";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
+import { FanAvatarRail, type FanAvatarRailItem } from "@/components/fan-ui/fan-avatar-rail";
+import { useHorizontalDrag } from "@/components/fan-ui/use-horizontal-drag";
 import { FanPostRow } from "@/components/fan-ui/fan-post-row";
 import { FanState } from "@/components/fan-ui/fan-state";
 import { fanLoginHref } from "@/components/login-href";
@@ -38,39 +39,6 @@ const noSubscribe = () => () => {};
 const DEFAULT_AVATAR = "/images/avatars/star-pink.webp";
 const ROWS = 5;
 const SLOTS = 3;
-const AVATAR = 48;
-
-function useHorizontalDrag<T extends HTMLElement>(mode: "rail" | "banner", onSwipe?: (step: number) => void) {
-  const drag = useRef<{ x: number; y: number; left: number; moved: boolean } | null>(null);
-  const suppressClick = useRef(false);
-  return {
-    onPointerDown: (event: PointerEvent<T>) => {
-      if (event.button !== 0 || (mode === "rail" && event.pointerType !== "mouse")) return;
-      suppressClick.current = false;
-      drag.current = { x: event.clientX, y: event.clientY, left: event.currentTarget.scrollLeft, moved: false };
-    },
-    onPointerMove: (event: PointerEvent<T>) => {
-      const state = drag.current;
-      if (!state) return;
-      const dx = event.clientX - state.x, dy = event.clientY - state.y;
-      if (!state.moved && (Math.abs(dx) <= 8 || Math.abs(dx) <= Math.abs(dy))) return;
-      if (!state.moved) event.currentTarget.setPointerCapture?.(event.pointerId);
-      state.moved = true;
-      if (mode === "rail") { event.preventDefault(); event.currentTarget.scrollLeft = state.left - dx; }
-    },
-    onPointerUp: (event: PointerEvent<T>) => {
-      const state = drag.current;
-      if (!state) return;
-      const dx = event.clientX - state.x;
-      suppressClick.current = state.moved;
-      if (mode === "banner" && state.moved && Math.abs(dx) >= 40) onSwipe?.(dx < 0 ? 1 : -1);
-      drag.current = null;
-    },
-    onPointerCancel: () => { drag.current = null; },
-    onClickCapture: (event: MouseEvent<T>) => { if (suppressClick.current && event.detail !== 0) { event.preventDefault(); event.stopPropagation(); } suppressClick.current = false; },
-    onDragStart: (event: DragEvent<T>) => event.preventDefault(),
-  };
-}
 
 function focusDirectorySearch() {
   const input = document.querySelector<HTMLInputElement>("[data-directory-explore] input");
@@ -82,24 +50,17 @@ function focusDirectorySearch() {
  * 비로그인은 같은 줄 끝에 로그인 버튼. 사진 이름은 화면에 쓰지 않고 링크 이름(aria-label)·툴팁으로 둔다. */
 export function MyArtists({ locale, loginPath }: { locale: AppLocale; loginPath: string }) {
   const c = directoryTopCopy(locale);
-  const drag = useHorizontalDrag<HTMLUListElement>("rail");
   const session = useGroupRequest();
   const joined = useGroupResource(session.ready && session.authenticated ? groupApiQuery({ mine: "joined", sort: "visited", limit: "10" }) : null, parseList);
   const guest = session.ready && !session.authenticated;
   const items = joined.data?.items ?? [];
   const waiting = !session.ready || (session.authenticated && joined.loading && !joined.data);
+  const add: FanAvatarRailItem = { key: "add", row: "artist-add", name: c.findGroups, icon: <FanIcon icon={Plus} size={20} />, dashed: true, href: "#directory-explore", onSelect: (event) => { event.preventDefault(); focusDirectorySearch(); } };
+  const artists: FanAvatarRailItem[] = waiting ? [] : items.map((page) => ({ key: page.id, row: "artist", name: page.name, href: groupHref(page, locale), image: { slug: page.slug, src: page.imageUrl } }));
   return <section className={styles.artists} data-compact={(!waiting && !items.length) || undefined} aria-labelledby="directory-my-artists" data-directory-block="my-artists">
     <FanHeading id="directory-my-artists">{c.myArtists}</FanHeading>
     <div className={styles.row}>
-    <ul className={styles.rail} {...drag}>
-      <li className={styles.slot} data-row="artist-add"><a className={styles.add} href="#directory-explore" onClick={(event) => { event.preventDefault(); focusDirectorySearch(); }} aria-label={c.findGroups} title={c.findGroups}><FanIcon icon={Plus} size={20} /></a></li>
-      {waiting ? Array.from({ length: SLOTS }, (_, i) => <li key={i} className={styles.slot} data-row="artist-loading" aria-hidden="true"><FanSkeleton shape="circle" width={AVATAR} height={AVATAR} /></li>)
-        : items.map((page) => <li key={page.id} className={styles.slot} data-row="artist">
-          <Link className={styles.artist} href={groupHref(page, locale) as Route} aria-label={page.name} title={page.name}>
-            {page.slug ? <CreatorAvatar slug={page.slug} src={page.imageUrl} size={AVATAR} photos={undefined} /> : <GroupImage locale={locale} className={styles.ghost} src={page.imageUrl ?? DEFAULT_AVATAR} alt="" width={AVATAR} height={AVATAR} />}
-          </Link>
-        </li>)}
-    </ul>
+    <FanAvatarRail locale={locale} className={styles.rail} label={c.myArtists} names={false} items={[add, ...artists]} loading={waiting ? SLOTS : 0} loadingRow="artist-loading" />
     {guest ? <FanAction className={styles.login} variant="neutral" size="sm" href={fanLoginHref(locale, loginPath)}>{c.signIn}</FanAction> : null}
     </div>
   </section>;

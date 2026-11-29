@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { AppLocale } from "@/i18n/locales";
 import { embeddedApp, landingHandoff, requiresGoogleBrowserHandoff, type HandoffMethod } from "./login-browser-policy";
 import { recordProductEventV1 } from "@/features/analytics/client/product-event-client";
+import { withCarriedTouch } from "@/features/analytics/client/carry-touch";
+import { CARRY_PARAM } from "@/features/analytics/domain/carry-param";
 import { sendGa4Event } from "@/features/analytics/client/ga4-client";
 import { FanAction } from "./fan-ui/fan-action";
 import { FanIconButton } from "./fan-ui/fan-icon-button";
@@ -43,9 +45,23 @@ function measure(step: string, app: string) {
 const HANDOFF_PATH = /^\/(?:[a-z0-9-]+\/?|c\/[a-z0-9-]+\/?|s\/raffle\/?)?$/;
 const PRIVATE_PATH = /^\/(?:admin|my|settings|connect|onboarding|payment|checkout|auth|claim|download)(?:\/|$)/;
 // Campaign tags, ad click ids, the raffle invite and entry intent travel as they are.
-const HANDOFF_QUERY = /^(utm_\w+|locale|returnTo|intent|entity|authIntent|kyaa_browser|openExternalBrowser|invite|enter|twclid|fbclid|gclid|ttclid|igshid|igsh)$/;
+const HANDOFF_QUERY = /^(utm_\w+|locale|returnTo|intent|entity|authIntent|kyaa_browser|openExternalBrowser|invite|ref|enter|twclid|fbclid|gclid|ttclid|msclkid|igshid|igsh|kyaa_t)$/;
 // The app keeps the page in front when it ignores the link; after this long without the page hiding, show the menu steps.
 const HANDOFF_SETTLE_MS = 1500;
+
+/** In another app's browser the address itself takes the first visit along, so the app's own "open in browser" menu and
+ * address copy keep it too. In the browser it arrives in, the server has read it: it leaves the address. */
+export function markCarriedTouch(address: string, embedded: boolean): string | null {
+  const url = new URL(address);
+  if (PRIVATE_PATH.test(url.pathname) || url.hash || url.searchParams.has("code") || [...url.searchParams.keys()].some((key) => key.startsWith("privy_oauth_"))) return null;
+  if (embedded) {
+    const marked = withCarriedTouch(address);
+    return marked === address ? null : marked;
+  }
+  if (!url.searchParams.has(CARRY_PARAM)) return null;
+  url.searchParams.delete(CARRY_PARAM);
+  return url.href;
+}
 
 export function handoffAllowed(url: URL) {
   return HANDOFF_PATH.test(url.pathname) && !PRIVATE_PATH.test(url.pathname) && !url.hash &&
@@ -87,10 +103,12 @@ export function LandingBrowserDialog({locale}:{locale:AppLocale}) {
   const text = browserHandoffCopy(locale);
 
   useEffect(() => {
-    const url = new URL(location.href);
-    if (!handoffAllowed(url)) return;
     const ua = navigator.userAgent;
-    const embedded = requiresGoogleBrowserHandoff(ua, matchMedia("(display-mode: standalone)").matches || Boolean((navigator as Navigator & {standalone?:boolean}).standalone));
+    const embedded = requiresGoogleBrowserHandoff(ua, window.matchMedia?.("(display-mode: standalone)").matches || Boolean((navigator as Navigator & {standalone?:boolean}).standalone));
+    const marking = markCarriedTouch(location.href, embedded);
+    if (marking) history.replaceState(history.state,"",marking);
+    const url = new URL(marking ?? location.href);
+    if (!handoffAllowed(url)) return;
     const source = url.searchParams.get("kyaa_browser");
     if (!embedded) {
       if (source && /^(instagram|threads|kakao|facebook|line|tiktok|telegram|x|webview)$/.test(source)) {

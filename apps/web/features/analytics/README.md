@@ -36,6 +36,10 @@
 
 익명 세션을 회원과 연결하거나 검색어를 회원 전환에 귀속하지 않는다. 페이지·유입 사이트별 방문은 기존 방문 통계를, 검색어별 노출·클릭은 Search Console을 사용한다. 수집 차단·누락이나 서버 측 측정 실패가 있을 수 있어 이 집계는 업무 원장을 대체하지 않는다. `20261018082738_acquisition_conversion_analytics.sql`을 앱보다 먼저 적용하며, 관련 웹 테스트와 `supabase/tests/acquisition_conversion_analytics.sql`로 권한·기간·중복·완료 조건·비공개 규칙을 검증한다.
 
+## 광고 도착의 캠페인·소재 값
+
+`acquisition.session_landing`·`acquisition.identified_handoff`와 가입 첫 접점 쿠키(`kyaa_ft`·`kyaa_lt`)는 `utm_campaign`·`utm_content`를 **이름 규칙**(`domain/utm-tag.ts`: 소문자로 바꾼 뒤 `^[a-z0-9][a-z0-9._-]{0,63}$`, 숫자 9자리 이상 연속·UUID 모양 제외)으로 받는다. 새 광고 이름(`raffle-x-ads`, `v2-soldout`)을 목록에 추가하지 않아도 남는다. URL·이메일·공백·한글·회원 식별자처럼 보이는 값은 버린다. `utm_source`·`utm_medium`은 채널 분류용이라 기존 고정 목록을 유지한다. 익명 도착 기록도 같은 값(`utmSource`·`utmMedium`·`utmCampaign`·`utmContent`·`referrerHost`·`landingPath`)을 속성에 평평하게 싣는다. 회원과 연결하는 값은 아니다. 이 변경 전에 이미 빈 값으로 저장된 기록은 복원하지 못한다.
+
 ## 화면 조회·퍼널 이벤트 (20261219010000)
 
 `/admin/traffic`의 방문 통계는 Vercel Web Analytics 대신 원장의 `page_view`를 읽는다(운영이 AWS라 Vercel 분석은 렌더되지 않았다). Vercel 분석 패키지와 `VERCEL_ANALYTICS_*` 조회 경로는 제거했다.
@@ -82,6 +86,34 @@
 
 beepio·chillsa 광고의 외부 클릭은 같은 이벤트에 등록된 광고 UUID(adId)와 광고주 코드(advertiser)를 함께 기록한다. 일반 링크는 기존 네 속성을 유지한다. ad_impression은 광고가 보이는 탭에서 면적의 절반 이상이 연속 1초 동안 보일 때 탭 세션별로 한 번 기록한다. 두 광고 속성은 UTM에 넣지 않는다. /admin/traffic의 광고 성과와 CSV는 한국 시간 기준으로 선택한 달을 집계한다.
 
+## 첫 접점: 회원마다 한 줄 (2026-11-29, ATTRIBUTION-GAP-1128)
+
+원칙: 가입한 사람은 예외 없이 첫 접점 한 줄을 갖는다. 태그·참조 주소가 없어도 버리지 않고 앱 안 브라우저 종류, 첫 화면, 초대 코드로 채우며, 단서가 없으면 이유를 남긴다. 원본 URL·쿼리 전체·IP·UA 원문·광고 클릭 id 값은 저장하지 않는다.
+
+- **입구**: `/api` `/go` `/i` `/t` `/o` `/admin` `/operator` `/creator` `/connect` `/open-app` `/callback`(`NOT_AN_ENTRY`)을 뺀 모든 화면이 입구다. 서버 쿠키(`proxy.ts`)와 브라우저 유입 추적(`entryLanding`)이 같은 목록을 쓴다. 이름 없는 화면의 `landing`은 `other`다. 방문 통계용 `acquisitionLanding`·`pageKindForPath`는 바뀌지 않았다(가입 퍼널 이벤트의 `other`는 `unknown`으로 보낸다).
+- **쿠키**: `kyaa_ft`(첫 방문, 한 번만 씀) · `kyaa_lt`(마지막 바깥 방문), 90일, HttpOnly. 로그인 제공자에서 돌아온 요청(`privy_oauth_*`·`code`+`state`, 참조 주소 Google·Apple·Kakao·Privy·Cognito)은 바깥 방문이 아니다.
+- **앱 안 브라우저 → 바깥 브라우저**: 앱 안 브라우저에만 읽을 수 있는 쿠키 `kyaa_carry`(첫 접점과 같은 필드 + 만든 시각, 1시간)를 둔다. 화면은 그 값을 주소 `?kyaa_t=`에 실어 둔다(앱의 '브라우저에서 열기' 메뉴·주소 복사용). '브라우저에서 열기'·로그인 링크·래플 링크 복사·`/s/x` 이동도 같은 값을 싣는다. 받은 브라우저의 프록시는 1시간 안의 값만 읽어 첫 방문이 없으면 `kyaa_ft`로, 있으면 `kyaa_lt`로 둔다. 원래 앱은 `via`다. 도착한 화면은 주소에서 값을 지우고, 공유 링크(`shareTagged`)에도 싣지 않는다. 서명하지 않는다(utm 태그처럼 누구나 쓸 수 있는 값이다). 새 '밖으로 넘기는 주소'를 만들면 `withCarriedTouch`를 거친다.
+- **가입 때(서버)**: `/api/auth/session`의 `signupTouches`가 쿠키를 읽고, 없으면 로그인 요청의 우리 화면 주소와 UA의 앱 종류로 만들어 `why`(`no_cookie`·`cookie_unreadable`)를 붙인다. `record_app_user_acquisition_touch`가 가입 1시간 안 계정에 한 번 표를 채우고, `acquisition.identified_handoff` 이벤트 1건(`attribution=signup_server`, 키 `acquisition:signup:<회원>`)을 남긴다. 속성: `channel` `landing` `utmSource` `utmMedium` `utmCampaign` `utmContent` `referrerHost` `landingPath` `kol` `inApp` `unknownReason`. 태그·초대·바깥 사이트가 있는 첫 방문을 먼저 쓰고, 첫 방문이 직접 방문이면 마지막 바깥 방문, 그것도 없으면 앱 종류를 쓴다. 따라서 **가입 귀속은 '가입한 탭의 첫 화면'이 아니라 90일 안의 첫 접점**이다. 기록 실패는 로그인을 막지 않는다.
+- **DB 보장**: 어떤 가입 방법이든 `app_users`에 행이 생기면 `app_user_acquisition_touches` 행이 함께 생긴다(`app_users_acquisition_touch`). 채워진 값은 바꿀 수 없다(`ACQUISITION_TOUCH_IMMUTABLE`). 이후 접점은 `fan_product_events`에 따로 쌓인다.
+- **읽는 이름**(일일 유입 보고와 같다): `utmSource`, 없으면 `ch:<channel>`. 태그·바깥 사이트가 없는 앱 안 브라우저는 `ch:inapp-<앱>`, 단서가 없으면 `모름(<이유>)`, 기록 자체가 없으면 `모름(기록 없음)`. 보고 SQL은 `supabase/reports/signup-sources.sql`이다. 한 회원에 이벤트가 여럿이면 이유만 적힌 것은 뒤로, 서버 가입 기록 먼저, 그다음 방문 시각 순이다. 가입 알림(`signup_source_snapshot`)도 같은 우선순위를 쓰되 동률은 기록 시각 순이다.
+- **고정 시험**: `domain/signup-first-touch.coverage.test.ts`는 새 화면이 입구에서 빠지거나, 회원을 만드는 새 SQL 함수·서버 파일이 생기거나, 세션 라우트가 첫 접점을 넘기지 않으면 실패한다. 경우별 시험은 `domain/signup-first-touch.test.ts`, SQL은 `supabase/tests/signup_first_touch_always.sql`.
+- **봇 판정**: 방문 기록은 `isCrawlerUserAgent`를 쓴다. 메타데이터용 `htmlLimitedBots`는 `kakao`를 포함해 카카오톡 앱 안 브라우저까지 맞으므로 측정에 직접 쓰지 않는다.
+- **적용 순서**: `20270116160000_signup_first_touch_always.sql`을 웹보다 먼저 적용한다(3인자 호출도 받는다). 되돌릴 때는 웹 먼저.
+
+### 보존: 지우거나 덮어쓰는 곳
+
+| 기록 | 지우기·덮어쓰기 | 상태 |
+|---|---|---|
+| `app_user_acquisition_touches`(회원 첫 접점) | 회원 행이 완전히 삭제될 때만 따라 삭제(`on delete cascade`). 탈퇴 처리는 계정을 지우지 않고 비활성화하므로 남는다. 서비스 역할은 읽기만 | 덮어쓰기는 트리거가 거절 |
+| `fan_product_events`(방문·가입 접점) | 수정·삭제·전체 비우기를 트리거가 거절. 예외는 DEV·격리 DB 검증 스크립트의 시험 행 정리(`scripts/verify-*`, `scripts/group-event-source-*-race.test.mjs`) | 보존 |
+| `kyaa_ft` 쿠키 | 한 번만 씀. 90일 뒤 브라우저가 만료 | 덮지 않음 |
+| `kyaa_lt` 쿠키 | 새 바깥 방문마다 바뀜(마지막 접점이라는 뜻). 첫 접점은 `kyaa_ft`, 중간 방문은 이벤트 원장 | 의도 |
+| `kyaa_carry` 쿠키 | 앱 안 브라우저 화면마다 새로 씀, 1시간 | 전달용(기록 아님) |
+| 브라우저 `byus.acquisition.session.v1` | 탭을 닫으면 사라짐. 서버 기록이 별도로 있음 | 전달용 |
+| `campaign_visits`(캠페인 추적 링크 방문) | `maintain_banksy_campaign()`이 90일 지난 행 전부를 매시 삭제(`20260920173432`) | **TTL 있음. 브라우저 식별 기록의 보존 기간이라 이번에 바꾸지 않음** |
+| `outbound_link_visits` | 위 작업이 `campaign='banksy'`의 90일 지난 행만 삭제. `/go` 짧은 주소 방문은 남음 | 뱅크시만 TTL |
+| `product_event_rate_budgets` | 10분 지난 속도 제한 칸 삭제 | 접점 기록 아님 |
+
 ## 래플 응모 뒤 퍼널 (GROWTH-ONBOARD-RETAIN-1128, GA4 동의 뒤에만)
 
 가입(`sign_up`) → 응모(`raffle_enter`) → 당일 두 번째 행동(`raffle_next_step`) → 다음 날부터 재방문(`raffle_return`) 순서로 GA4에서 이어 본다. 모두 `GA4_EVENT_PARAMETERS`의 열거 값만 보내며 회원·글·크리에이터 식별자와 자유 문구는 없다.
@@ -90,3 +122,12 @@ beepio·chillsa 광고의 외부 클릭은 같은 이벤트에 등록된 광고 
 - `raffle_return`: 응모한 회원이 응모한 날의 다음 날부터 래플 화면을 다시 열었을 때 화면당 한 번. `day`는 응모 뒤 지난 날 수를 1·2·3(3~6일)·7(7일 이후)로 묶은 값이다. 날짜는 서버가 이벤트 시간대(한국 시간)로 세어 내려 주는 `daysSinceEntry`이며 브라우저 시계로 계산하지 않는다. 동의 뒤 gtag가 뜰 때까지 최대 5초 기다리고 못 뜨면 보내지 않는다.
 - `raffle_notify`: 같은 카드의 이벤트 소식 메일 동의를 바꾼 결과(`choice`=on/off).
 - 자체 기록은 새 이벤트 없이 기존 서버 기록으로 센다: 응모(`signup_raffle_entries`), 당일 행동(`signup_raffle_actions` 출석·댓글·Fan Passport·모임·초대), 재방문(로그인 상태 `page_view`·출석 등). 앱 안 브라우저 이동은 기존 `inapp_external_open`(`method=copy`)으로 센다.
+
+## 오늘의 운세 시간대 한마디 (CHEMI-DAYPART-1128, GA4 동의 뒤에만)
+
+오전·오후·밤 칸의 한마디가 열린 것을 본 횟수와 같은 날 다시 연 방문을 GA4에서 센다. 모두 `GA4_EVENT_PARAMETERS`의 열거 값만 보내며 회원·최애·글 식별자와 자유 문구는 없다. 동의하지 않았거나 gtag가 5초 안에 뜨지 않으면 보내지 않는다(`sendGa4EventSoon`).
+
+- `chemi_daypart_open`: 오늘 풀이에서 열린 시간대 칸을 화면에 그린 때, 풀이마다 시간대당 한 번. `period`는 `morning`·`afternoon`·`night`. 지난 날의 풀이는 모든 칸이 열려 있어도 보내지 않는다.
+- `chemi_daypart_revisit`: 오늘 풀이를 이미 받은 뒤 다시 연 방문(서버가 `replayed`로 알려 줌), 풀이마다 한 번. `opened`는 그때 열려 있던 칸 수 0~3.
+- 첫 확인 뒤 3시간 이상 지난 두 번째 방문은 이 이벤트의 시각과 같은 GA4 사용자의 첫 `chemi_daypart_open`·풀이 첫 화면 시각 차이로 가른다. 풀이 응답에 첫 확인 시각이 없어 브라우저가 3시간을 직접 재지 않으며, 기기에도 시각을 저장하지 않는다.
+- 열리는 시각은 기기 현지 시각이고 하루의 기준은 한국 시간 자정이다. 해외 방문자는 한국 날짜가 바뀐 시각의 현지 시계로 칸이 다시 판단되므로, 같은 한국 날짜 안에서 현지 자정을 지나면 열렸던 칸이 다시 잠길 수 있다.

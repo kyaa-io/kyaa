@@ -105,12 +105,29 @@ describe("fan app shell navigation", () => {
 
   it("uses English navigation on the English raffle landing", () => {
     expect(fanNavigationItems("en", "/s/raffle", true, true).map((item) => item.label))
-      .toEqual(["HOME", "Groups", "Chemi", "FAVORITES", "MY"]);
+      .toEqual(["HOME", "Groups", "Chemi", "Stan", "MY"]);
+  });
+
+  it("reads the 덕질 tab name from the Stan dictionary in every language, with no Korean outside ko", () => {
+    const stan = { ko: "덕질", en: "Stan", mn: "Stan", ja: "推し活", "zh-Hans": "追星", "zh-Hant": "追星", es: "Stan",
+      id: "Stan", vi: "Stan", th: "แฟนคลับ", pt: "Stan", fr: "Stan", ru: "Стэн" };
+    for (const locale of APP_LOCALES) {
+      for (const groups of [false, true]) for (const chemi of [false, true]) for (const goods of [false, true]) {
+        for (const path of ["/", "/benefits", "/s/raffle", "/my"]) {
+          const items = fanNavigationItems(locale, path, groups, chemi, goods);
+          if (groups && !goods) expect(items.find((item) => item.id === "favorites")?.label, `${locale} ${path}`).toBe(stan[locale]);
+          if (locale === "ko") continue;
+          for (const item of items) expect(String(item.label), `${locale} ${path} ${item.id}`).not.toMatch(/[가-힣]/);
+        }
+      }
+    }
   });
 
   it("uses the same localized desktop and mobile menu labels in every supported language", () => {
     const groups = { ko: "모임", en: "Groups", ja: "グループ", mn: "Groups", "zh-Hans": "群组",
       "zh-Hant": "群組", es: "Grupos", id: "Grup", vi: "Nhóm", th: "กลุ่ม", pt: "Grupos", fr: "Groupes", ru: "Группы" };
+    const stan = { ko: "덕질", en: "Stan", mn: "Stan", ja: "推し活", "zh-Hans": "追星", "zh-Hant": "追星", es: "Stan",
+      id: "Stan", vi: "Stan", th: "แฟนคลับ", pt: "Stan", fr: "Stan", ru: "Стэн" };
     for (const locale of APP_LOCALES) {
       render(
         <GroupsReleaseProvider enabled>
@@ -122,7 +139,7 @@ describe("fan app shell navigation", () => {
       const menus = screen.getAllByRole("navigation").filter((menu) =>
         menu.querySelector("[data-fan-navigation-id]"),
       );
-      const expected = ["HOME", groups[locale], { ko: "케미", ja: "ケミ" }[locale as "ko" | "ja"] ?? "Chemi", "덕질", "MY"];
+      const expected = ["HOME", groups[locale], { ko: "케미", ja: "ケミ" }[locale as "ko" | "ja"] ?? "Chemi", stan[locale], "MY"];
       expect(menus.map((menu) => within(menu).getAllByRole("link").map((link) => link.textContent)), locale)
         .toEqual([expected, expected]);
       cleanup();

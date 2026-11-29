@@ -76,7 +76,7 @@ export async function renderResultImage(title: string, detail: string, art?: str
       top = 1249;
       write(dates, "36px system-ui", 46, 3);
     }
-  } else write(detail, "44px system-ui", 60, Math.min(7, Math.floor((1710 - top) / 60)));
+  } else write(detail, "44px system-ui", 60, Math.min(art ? 7 : Infinity, Math.floor((1710 - top) / 60)));
   const logo = new Image();
   logo.src = "/images/guest-home/kyaa-wordmark.svg";
   await logo.decode();

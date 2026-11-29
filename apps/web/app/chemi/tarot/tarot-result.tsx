@@ -159,7 +159,6 @@ export function TarotResult({
   const content = meaning.card?.dir[draw.reversed ? "down" : "up"];
   const persona = isChemiPersona(character) ? chemiPersona[character] : null;
   const readingLanguage = tarotLang(locale);
-  const slotLine = draw.slot ? ` · ${uiText("deckSlot", { total: TAROT_DECK_SIZE, slot: draw.slot })}` : "";
 
   const rewardRow = member && today ? <RewardRow character={character} name={person.name} rewards={rewards} locale={locale} /> : null;
   const saveBox = !member ? (
@@ -202,7 +201,9 @@ export function TarotResult({
     <article className={styles.result} data-reversed={draw.reversed || undefined} data-result="" data-ask={onAsk ? "" : undefined}>
       <div className={styles.colMain}>
         <header className={styles.head}>
-          <FanText as="p" role="meta">{`${uiText("cardDay", { date: tarotDateLabel(draw.date, locale) })}${slotLine}`}</FanText>
+          <FanText as="p" role="meta">{draw.slot
+              ? uiText("cardDaySlot", { date: tarotDateLabel(draw.date, locale), total: TAROT_DECK_SIZE, slot: draw.slot })
+              : uiText("cardDay", { date: tarotDateLabel(draw.date, locale) })}</FanText>
           <div className={styles.nameRow}>
             <FanHeading as="h1">{tarotTitle(draw.card, locale)}</FanHeading>
             <FanTag tone="fan">{direction}</FanTag>

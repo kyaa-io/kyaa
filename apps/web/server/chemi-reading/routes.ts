@@ -1,3 +1,7 @@
+import { overviewSummary } from "@/server/chemi-engine/moabogi/summary";
+import { parseAppLocale } from "@/i18n/locales";
+import { tarotCardContent } from "@/server/chemi-tarot/cards";
+import { dailyOverview } from "@/server/chemi-engine/moabogi";
 import { christmasAvailable } from "@/features/chemi/domain/christmas-season";
 import { computeChristmasReading } from "@/server/chemi-engine/christmas";
 import { chemiPreview, chemiTopupEnabled } from "@/features/chemi/domain/availability";
@@ -217,7 +221,7 @@ const statuses: Record<string, number> = {
   CHEMI_UNAVAILABLE: 503,
 };
 type Operation =
-  "christmas" | "fortuneDeep" | "tarotSpread" | "pointDate" | "datePrice" | "visit" | "createReading" | "list" | "detail" | "share" | "card" | "done";
+  "overview" | "christmas" | "fortuneDeep" | "tarotSpread" | "pointDate" | "datePrice" | "visit" | "createReading" | "list" | "detail" | "share" | "card" | "done";
 export async function rewardRoute(
   op: Operation,
   request: Request,
@@ -255,6 +259,36 @@ export async function rewardRoute(
       if (op === "datePrice") return { price: z.number().int().nonnegative().parse(await deps.rpc("chemi_date_reading_price", {})) };
       if (op === "card") return deps.rpc("chemi_get_share", { p_share: id });
       const { appUserId: p_user } = await deps.authorize(auth);
+      if (op === "overview") {
+        if (!chemiPreview()) throw Error("CHEMI_NOT_FOUND");
+        const input = z.object({ character }).parse({ character: params.get("c") });
+        const profile = z.object({ birth: birth.nullable() }).parse(await deps.rpc("chemi_read_profile", { p_user }));
+        if (!profile.birth) return { state: "birth" };
+        const celebrity = await resolveCreatorId(input.character);
+        if (input.character !== "dosa" && !celebrity) throw Error("CHEMI_UNAVAILABLE");
+        const context = z.object({
+          day: z.iso.date(),
+          saved: z.object({ result: z.object({ cards: z.array(z.object({
+            card: z.number().int().min(0).max(77), reversed: z.boolean(),
+          })).nonempty() }) }).nullable(),
+        }).parse(await deps.rpc("chemi_reading_context", {
+          p_user, p_content: "tarot", p_kind: "daily", p_target: "",
+          p_character: input.character, p_celebrity: celebrity,
+        }));
+        if (!context.saved) return { state: "draw" };
+        const b = profile.birth;
+        const fortune = computeDailyFortune({ ...calculateSaju(birthInput(b)), gender: b.gender ?? undefined }, context.day);
+        if (fortune.locked) return { state: "locked" };
+        const overview = dailyOverview(fortune, scoreDay(natalChart(b), context.day), context.saved.result.cards[0]!);
+        const card = tarotCardContent(overview.tarot.card, params.get("locale") ?? "ko")!;
+        const keyword = (overview.tarot.reversed ? card.down : card.up).split(" · ")[0];
+        const locale = parseAppLocale(params.get("locale"));
+        const { home } = (await import(`@/features/chemi/i18n/locales/${locale}/chemi.json`)).default;
+        const items = [home.fortune, home.zodiac, home.tarot].filter((_, i) => overview.signals[i]);
+        const basis = items.length ? home.overviewPositive.replace("{items}", new Intl.ListFormat(locale).format(items)) : home.overviewQuiet;
+        const summary = await overviewSummary(input.character, locale, basis);
+        return { state: "result", day: context.day, overview, summary, cardName: [card.name, keyword].join(" · ") };
+      }
       if (op === "christmas") {
         const profile = z.object({ birth: birth.nullable() }).parse(await deps.rpc("chemi_read_profile", { p_user }));
         if (!profile.birth) return { birthRequired: true };

@@ -3,6 +3,7 @@ import { act, fireEvent, render as rtlRender, screen, waitFor, within } from "@t
 import { StrictMode, type ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LoginPage } from "./login-page";
+import { LoginStepGate } from "./login-step-gate";
 import { signupFunnelTracker } from "../features/analytics/client/signup-funnel-tracker";
 import { ByUsSessionProvider, SDK_WAIT_ROUNDS } from "./byus-session-provider";
 import * as sessionModule from "./byus-session-provider";
@@ -17,6 +18,7 @@ const logout = vi.fn();
 let authenticated = false;
 let ready = true;
 let query = "returnTo=%2Flive%2Fkara-nualeaf&intent=reserve";
+let pathname = "/login";
 const markAvatarSessionReady = vi.fn();
 
 vi.mock("./avatar-session-bridge", () => ({
@@ -32,14 +34,17 @@ vi.mock("@/features/auth/client/auth-fallback", () => ({
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ back, replace }),
   useSearchParams: () => new URLSearchParams(query),
+  usePathname: () => pathname,
 }));
 
 function render(ui: ReactElement) {
-  const view = rtlRender(<ByUsSessionProvider>{ui}</ByUsSessionProvider>);
+  // As in the app: LoginStepGate stands between the session and the page.
+  const app = (page: ReactElement) => <ByUsSessionProvider><LoginStepGate>{page}</LoginStepGate></ByUsSessionProvider>;
+  const view = rtlRender(app(ui));
   return {
     ...view,
     rerender(next: ReactElement) {
-      view.rerender(<ByUsSessionProvider>{next}</ByUsSessionProvider>);
+      view.rerender(app(next));
     },
   };
 }
@@ -142,6 +147,7 @@ describe("login page (Cognito)", () => {
     authenticated = false;
     ready = true;
     query = "returnTo=%2Flive%2Fkara-nualeaf&intent=reserve";
+    pathname = "/login";
     getAccessToken.mockReset().mockResolvedValue("privy-access-token");
     logout.mockResolvedValue(undefined);
     logout.mockClear();
@@ -337,8 +343,14 @@ describe("login page (Cognito)", () => {
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
-  it("lets an authenticated Apple user without email log out and reselect an account", async () => {
+  it.each([
+    ["on the destination LoginPage left for, opens the sign-in once", "/c/kara/verify", 1],
+    ["still on /login, stays: the buttons are already there", "/login", 0],
+  ])("lets an authenticated Apple user without email log out and reselect an account (%s)", async (_case, at, opened) => {
     authenticated = true;
+    pathname = at;
+    // The SDK reports the sign-out.
+    logout.mockImplementation(async () => { authenticated = false; });
     query = "returnTo=%2Fc%2Fkara%2Fverify&intent=passport&entity=kara&authIntent=11111111-1111-4111-8111-111111111111";
     vi.mocked(globalThis.fetch).mockImplementation(async () => Response.json(
       { error: { code: "VERIFIED_EMAIL_REQUIRED" } },
@@ -349,11 +361,14 @@ describe("login page (Cognito)", () => {
 
     expect(await screen.findByText("이 계정에서 확인된 이메일을 찾을 수 없어요.")).toBeInTheDocument();
     expect(screen.getByText(/이메일 공유가 가능한 계정으로 다시 로그인/)).toBeInTheDocument();
+    // The refusal moves nobody; the one earlier move is LoginPage leaving for the destination.
+    expect(replace.mock.calls).toEqual([["/c/kara/verify?locale=ko"]]);
     fireEvent.click(screen.getByRole("button", { name: "다른 계정으로 로그인" }));
-    await waitFor(() => expect(logout).toHaveBeenCalledOnce());
-    expect(replace).toHaveBeenNthCalledWith(1, "/c/kara/verify?locale=ko");
-    expect(replace).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?returnTo=%2Fc%2Fkara%2Fverify/));
-    expect(query).toContain("authIntent=11111111-1111-4111-8111-111111111111");
+    await waitFor(() => expect(screen.queryByText("이 계정에서 확인된 이메일을 찾을 수 없어요.")).toBeNull());
+    expect(logout).toHaveBeenCalledOnce();
+    const toLogin = () => replace.mock.calls.filter(([url]) => String(url).startsWith("/login"));
+    await waitFor(() => expect(toLogin()).toHaveLength(opened));
+    if (opened) expect(toLogin()[0]![0]).toMatch(/^\/login\?returnTo=%2Fc%2Fkara%2Fverify.*authIntent=11111111-1111-4111-8111-111111111111/);
   });
 
   it("keeps failed reauthentication recoverable and prevents duplicate requests", async () => {
@@ -371,6 +386,8 @@ describe("login page (Cognito)", () => {
     await act(async () => finish?.(Response.json({ error: { code: "REAUTHENTICATION_UNAVAILABLE" } }, { status: 503 })));
     expect(await screen.findByText("인증을 완료하지 못했어요. 기존 계정으로 다시 인증해 주세요.")).toBeInTheDocument();
     expect(button).toBeEnabled();
+    // The re-check is asked with the sign-in's own context, kept by the session.
+    expect(JSON.parse(String(vi.mocked(globalThis.fetch).mock.calls[1]![1]!.body))).toEqual({ provider: "apple", returnTo: "/live/kara-nualeaf?locale=ko", locale: "ko", intent: "reserve", entity: null, authIntent: null });
     expect(logout).not.toHaveBeenCalled();
   });
 

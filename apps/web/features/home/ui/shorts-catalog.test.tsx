@@ -1,9 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { ShortsCatalog } from "./shorts-catalog";
 
 vi.mock("@/components/fan-ui/fan-select-menu", () => ({ FanSelectMenu: ({ options, onValueChange }: { options: { value: string; label: string }[]; onValueChange: (value: string) => void }) => <button onClick={() => onValueChange(options[1]!.value)}>{options[1]!.label}</button> }));
-vi.mock("@/components/fan-ui/fan-tabs", () => ({ FanTabs: ({ items }: { items: { label: string; onSelect: () => void }[] }) => <div>{items.map(item => <button key={item.label} onClick={item.onSelect}>{item.label}</button>)}</div> }));
 vi.mock("./shorts-feed", () => ({ ShortsFeed: ({ onClose }: { onClose(): void }) => <button onClick={onClose}>닫기</button> }));
 vi.mock("./home-shorts", () => ({ HomeShorts: ({ items }: { items: { videoId: string }[] }) => <div data-testid="videos">{items.map(item => item.videoId).join(",")}</div> }));
 
@@ -20,6 +19,11 @@ it("sorts real reaction counts and keeps the artist filter when sorting", () => 
   expect(screen.getByTestId("videos")).toHaveTextContent("two,three,one");
   fireEvent.click(screen.getByRole("button", { name: "A" }));
   expect(screen.getByTestId("videos")).toHaveTextContent("three,one");
+  const rail = screen.getByRole("list", { name: "아티스트" });
+  expect(rail).toHaveAttribute("data-fan-avatar-rail");
+  expect(within(rail).getAllByRole("button").map(button => button.textContent)).toEqual(["전체", "A", "B"]);
+  expect(screen.getByRole("button", { name: "A" })).toHaveAttribute("aria-pressed", "true");
+  expect(rail.querySelectorAll("[data-creator-avatar]")).toHaveLength(2);
 });
 
 it.each(["ko", "en", "ja", "zh-Hans", "zh-Hant", "es"] as const)("provides sort and artist controls in %s", locale => {

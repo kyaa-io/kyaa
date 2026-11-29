@@ -25,6 +25,7 @@ import { RaffleResultEntry } from './result-entry';
 import { RaffleNextSteps, type RaffleNextStep } from './next-steps';
 import { InAppBrowserArt } from '@/components/in-app-browser-art';
 import { raffleNextStepsText } from '@/i18n/catalogs/raffle-next-steps';
+import { withCarriedTouch } from '@/features/analytics/client/carry-touch';
 import { signupRaffleResultSchema } from '@/server/signup-event/result';
 import styles from './raffle.module.css';
 
@@ -48,7 +49,7 @@ type Ctx = {
   inviterName?: string;
   /** 마감 뒤 내 결과(서버에 저장된 추첨이 있고 내가 응모했을 때만). 추첨 전·미응모·조회 실패는 없다. */
   result?: RaffleCapsuleResult;
-  enter: () => void; login: () => void; t: (key: SignupRaffleLongformKey, count?: number) => string; s: (key: Parameters<typeof signupRaffleText>[1]) => string;
+  inviteCodeForEntry?: string; enter: () => void; login: () => void; t: (key: SignupRaffleLongformKey, count?: number) => string; s: (key: Parameters<typeof signupRaffleText>[1]) => string;
 };
 const RaffleContext = createContext<Ctx | null>(null);
 function useRaffle() { const value = useContext(RaffleContext); if (!value) throw new Error('RaffleProvider missing'); return value; }
@@ -220,7 +221,7 @@ export function RaffleProvider({ locale, closed, closesAt, now, preview, invite,
   }
   // 개발 미리보기 won·lost: 로그인·API 없이 결과 팝업만 본다(US$100 당첨 / 미당첨). 운영 빌드에는 preview 값이 오지 않는다.
   const shown = p === 'won' ? { state: 'won' as const, usd: 100 } : p === 'lost' ? { state: 'lost' as const } : result;
-  const value: Ctx = { locale, closed, closesAt, now, ready: auth.ready || !!p, pending, ...view, invited: !!raffleInviteCode(invite), inviterName, chances, friends, totalChances, winChance, ...daily, inviteCode, result: shown, enter, login: auth.login, t: (key, count) => raffleLongformText(locale, key, count), s: (key) => signupRaffleText(locale, key) };
+  const value: Ctx = { locale, closed, closesAt, now, ready: auth.ready || !!p, inviteCodeForEntry: raffleInviteCode(invite), pending, ...view, invited: !!raffleInviteCode(invite), inviterName, chances, friends, totalChances, winChance, ...daily, inviteCode, result: shown, enter, login: auth.login, t: (key, count) => raffleLongformText(locale, key, count), s: (key) => signupRaffleText(locale, key) };
   return <RaffleContext.Provider value={value}>{children}</RaffleContext.Provider>;
 }
 
@@ -231,7 +232,14 @@ const communityHref = (locale: AppLocale) => `/pages/groups?locale=${locale}`;
 function RaffleEnterAction({ size }: { size?: 'lg' }) {
   const r = useRaffle();
   if (r.entered) return <FanActionStatus size={size} leadingIcon={<FanIcon icon={Check} className={styles.doneCheck} />}>{r.t('entered')}</FanActionStatus>;
-  return <FanAction type="button" variant="primary" size={size} fullWidth loading={r.pending} disabled={!r.ready} onClick={r.enter}>{r.t('enterCta')}</FanAction>;
+  const actionStyle = { variant: "primary", size, fullWidth: true } as const;
+  if (!r.ready && !r.signedIn) {
+    const query = new URLSearchParams({ locale: r.locale, enter: '1' });
+    if (r.inviteCodeForEntry) query.set('invite', r.inviteCodeForEntry);
+    const login = new URLSearchParams({ locale: r.locale, returnTo: `/s/raffle?${query}` });
+    return <FanAction href={`/login?${login}`} {...actionStyle}>{r.t('enterCta')}</FanAction>;
+  }
+  return <FanAction type="button" {...actionStyle} loading={r.pending} disabled={!r.ready} onClick={r.enter}>{r.t('enterCta')}</FanAction>;
 }
 
 /** 마감까지 남은 시간을 `D-17`과 `21:04:09`로 나눈다. 하루가 안 남으면 `D-DAY`. */
@@ -336,7 +344,7 @@ function RaffleInAppGuide() {
   }, []);
   if (!r.ready || r.signedIn || r.entered) return null;
   if (!inApp) return <FanDisplay role="caption" as="p" className={styles.signInHint}>{growthSignupCopy[r.locale].hint}</FanDisplay>;
-  const href = () => raffleEnterHref(window.location.href);
+  const href = () => withCarriedTouch(raffleEnterHref(window.location.href));
   // 그림(··· → 브라우저) + 한 줄 + 링크 복사. 글은 13개 언어 모두 직접 쓴 표를 쓴다(래플 긴 문구 표는 ko·en만 있다)
   return <div className={styles.inApp} data-raffle-inapp>
     <InAppBrowserArt />

@@ -1,5 +1,5 @@
 import { createClient } from "@/server/data/client";
-import { htmlLimitedBots } from "@/seo/bots";
+import { isCrawlerUserAgent } from "@/seo/bots";
 
 export function isOutboundPreview(request: Request): boolean {
   // ponytail: header filtering excludes known previews, not all bots; add verified bot detection if abuse affects reporting.
@@ -7,7 +7,7 @@ export function isOutboundPreview(request: Request): boolean {
   // Meta scans can use regular browser UAs and refer from Facebook.
   const facebookLinkScan = /^https:\/\/(?:www\.)?facebook\.com(?:[/?#]|$)/i
     .test(request.headers.get("referer") ?? "");
-  return htmlLimitedBots.test(userAgent) || /bot|crawler|spider|meta-external/i.test(userAgent)
+  return isCrawlerUserAgent(userAgent)
     || facebookLinkScan
     || /prefetch|prerender/i.test(`${request.headers.get("purpose") ?? ""} ${request.headers.get("sec-purpose") ?? ""}`)
     || request.headers.has("next-router-prefetch");

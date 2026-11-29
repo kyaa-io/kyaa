@@ -49,4 +49,12 @@ describe("GA4 boundary", () => {
       expect(ga4Payload(name, {}), name).not.toBeNull();
     }
   });
+
+  it("accepts the Chemi daypart events with enumerated values only", () => {
+    expect(ga4Payload("chemi_daypart_open", { period: "night" })).not.toBeNull();
+    expect(ga4Payload("chemi_daypart_open", { period: "dawn" })).toBeNull();
+    expect(ga4Payload("chemi_daypart_revisit", { opened: 2 })).not.toBeNull();
+    expect(ga4Payload("chemi_daypart_revisit", { opened: 4 })).toBeNull();
+    expect(ga4Payload("chemi_daypart_open", { period: "night", character: "elina" })).toBeNull();
+  });
 });

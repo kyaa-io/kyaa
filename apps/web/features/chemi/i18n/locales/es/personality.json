@@ -1,0 +1,119 @@
+{
+  "ui": {
+    "title": "Afinidad de tipos con tu favorito",
+    "know": "Conozco mi tipo",
+    "quiz": "Hacer el test corto",
+    "external": "Hacer el test completo",
+    "inputLabel": "Mi tipo",
+    "inputPlaceholder": "p. ej. INTP",
+    "inputInvalid": "Revisa las cuatro letras.",
+    "inputConfirm": "Ver con este tipo",
+    "ansA2": "A, seguro",
+    "ansA1": "Algo de A",
+    "ansB1": "Algo de B",
+    "ansB2": "B, seguro",
+    "prev": "Anterior",
+    "yourType": "Mis 4 letras",
+    "strClear": "Claro",
+    "strNormal": "Moderado",
+    "strSlight": "Leve",
+    "change": "Cambiar",
+    "toMatch": "Conocer a tu favorito",
+    "retake": "Repetir",
+    "pick": "¿Con quién quieres encontrarte?",
+    "me": "Yo",
+    "bringTitle": "Lo que aporta cada uno",
+    "talkTitle": "Cómo conversan",
+    "clashTitle": "Dónde chocan",
+    "fixTitle": "Cómo suavizarlo",
+    "sceneTitle": "Un día juntos",
+    "lineTitle": "Frase de {name}",
+    "otherCreator": "Conocer a otro favorito",
+    "changeType": "Cambiar mis letras",
+    "bonusStart": "Cuatro letras desde el Saju",
+    "bonusTitle": "Mi tipo, sacado del Saju",
+    "bonusLogin": "Inicia sesión para sacarlas",
+    "bonusBirth": "Añadir mi cumpleaños",
+    "rowSaju": "Cuatro letras del Saju",
+    "rowMine": "Mis 4 letras",
+    "same": "{n} de 4 coinciden",
+    "tiltEven": "Parejo",
+    "tiltSome": "Algo",
+    "tiltClear": "Claro",
+    "near": "Tipos cercanos",
+    "timeUnknown": "Según hora de nacimiento desconocida",
+    "bonusLoading": "Leyendo tu Saju.",
+    "bonusError": "No se pudieron cargar las letras del Saju.",
+    "letterE": "Extraversión",
+    "letterI": "Introversión",
+    "letterS": "Sensación",
+    "letterN": "Intuición",
+    "letterT": "Pensamiento",
+    "letterF": "Sentimiento",
+    "letterJ": "Juicio",
+    "letterP": "Percepción",
+    "backToList": "Lista de Chemi"
+  },
+  "quiz": [
+    {
+      "stem": "Te queda el día entero libre.",
+      "a": "Pienso primero a quién ver.",
+      "b": "Me alegra tener tiempo a solas."
+    },
+    {
+      "stem": "Cuando cuento un viaje, hablo sobre todo de",
+      "a": "dónde estuve y qué pasó.",
+      "b": "el ambiente y las ideas que me dio."
+    },
+    {
+      "stem": "Un amigo te cuenta un problema.",
+      "a": "Busco primero una solución juntos.",
+      "b": "Escucho primero cómo se siente."
+    },
+    {
+      "stem": "Tengo un viaje dentro de dos semanas.",
+      "a": "Planeo y reservo todo ahora.",
+      "b": "Reservo lo básico y decido el resto allí."
+    },
+    {
+      "stem": "Se reúne un grupo de gente nueva.",
+      "a": "Me acerco y empiezo a hablar.",
+      "b": "Escucho primero y me sumo después."
+    },
+    {
+      "stem": "Cuando aprendo algo nuevo, me gustan",
+      "a": "los pasos claros y los ejemplos reales.",
+      "b": "la idea general y hacia dónde puede llevar."
+    },
+    {
+      "stem": "Tengo que tomar una decisión difícil.",
+      "a": "Peso los hechos y las razones.",
+      "b": "Pienso en cómo se sentirá la gente."
+    },
+    {
+      "stem": "Se acerca un día libre.",
+      "a": "Me gusta tener un plan.",
+      "b": "Me gusta ver adónde me lleva el día."
+    },
+    {
+      "stem": "Tras una semana intensa, recargo energía",
+      "a": "pasando tiempo con gente.",
+      "b": "con un rato tranquilo a solas."
+    },
+    {
+      "stem": "Cuando empiezo algo nuevo, parto de",
+      "a": "lo que ya sé que funciona.",
+      "b": "lo que podría ser posible."
+    },
+    {
+      "stem": "Cuando mis amigos discrepan, busco",
+      "a": "lo que es justo.",
+      "b": "lo que mantiene unido al grupo."
+    },
+    {
+      "stem": "Cuando la fecha límite está lejos,",
+      "a": "empiezo pronto y avanzo con constancia.",
+      "b": "espero la chispa y trabajo a rachas."
+    }
+  ]
+}

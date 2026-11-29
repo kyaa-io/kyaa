@@ -37,23 +37,48 @@ function privyLoginMethods(appId: string): Promise<PrivyLoginMethods> {
   return setting;
 }
 
+/** null: nothing ended. A mistyped email code stays inside Privy's window, which says so and waits for another one. */
+function oauthFailure(code: string): "cancelled" | "provider_error" | null {
+  if (code === "invalid_credentials") return null;
+  return code === "exited_auth_flow" || code === "oauth_user_denied" ? "cancelled" : "provider_error";
+}
+
 function PrivyBridgeProvider({ appId, children }: { appId: string; children: ReactNode }) {
   const privy = usePrivy();
   const { refreshUser } = useUser();
   const { createWallet } = useCreateWallet();
   const { login } = useLogin();
   const listeners = useRef(new Set<PrivyOAuthListener>());
-  const { initOAuth, loading: oauthLoading } = useLoginWithOAuth({
+  const reportFailure = useCallback((code: string) => {
+    const reason = oauthFailure(code);
+    if (reason) for (const listener of [...listeners.current]) listener.onError(reason);
+  }, []);
+  const { initOAuth, loading: oauthLoading, state: oauthState } = useLoginWithOAuth({
     onComplete: ({ user }) => { for (const listener of [...listeners.current]) listener.onComplete(user.id); },
-    onError: (code) => {
-      const reason = code === "exited_auth_flow" || code === "oauth_user_denied" ? "cancelled" : "provider_error";
-      for (const listener of [...listeners.current]) listener.onError(reason);
-    },
+    onError: reportFailure,
   });
+  // Some failures of the return from the provider (SDK 3.35.1: a lost or changed state code, as when the sign-in ends in
+  // another browser) call no callback at all; they only show in this state. Each one is reported once, to whoever listens.
+  const oauthError = oauthState.status === "error" ? oauthState.error : null;
+  const unreportedError = useRef<{ code: string } | null>(null);
+  const flushOAuthError = useCallback(() => {
+    const pending = unreportedError.current;
+    if (!pending || !listeners.current.size) return;
+    unreportedError.current = null;
+    reportFailure(pending.code);
+  }, [reportFailure]);
+  const seenError = useRef<unknown>(null);
+  useEffect(() => {
+    if (!oauthError || seenError.current === oauthError) return;
+    seenError.current = oauthError;
+    unreportedError.current = { code: (oauthError as { privyErrorCode?: string }).privyErrorCode ?? "unknown_auth_error" };
+    flushOAuthError();
+  }, [flushOAuthError, oauthError]);
   const subscribeOAuth = useCallback((listener: PrivyOAuthListener) => {
     listeners.current.add(listener);
+    flushOAuthError();
     return () => { listeners.current.delete(listener); };
-  }, []);
+  }, [flushOAuthError]);
   const { ready, authenticated, user, getAccessToken, logout, linkEmail } = privy;
   const userId = authenticated ? user?.id ?? null : null;
   const linkedAccounts = user?.linkedAccounts;

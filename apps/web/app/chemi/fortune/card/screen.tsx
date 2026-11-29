@@ -19,6 +19,7 @@ import { resultHref } from "../deep/screen";
 import { useFortuneWeek } from "../deep/use-week";
 import { fortuneCharacters, type FortuneCharacterId } from "../lines";
 import { kstWeekday } from "../result-copy";
+import { calendarLabel } from "@/features/chemi/i18n/calendar-label";
 import result from "../result.module.css";
 import { downloadCardImage, renderCardImage, shareCardImage } from "./card-image";
 
@@ -130,7 +131,7 @@ export function FortuneCard(props: Props) {
   );
   return (
     <article className={styles.page} data-fortune-card={kind}>
-      {toolbar(text(keepsake ? "keepsakeMeta" : "amuletMeta", { date: date.slice(5) }))}
+      {toolbar(text(keepsake ? "keepsakeMeta" : "amuletMeta", { date: calendarLabel(locale, today.day, { month: "long", day: "numeric" }) }))}
       <div className={styles.main}>
         <div className={styles.stage} data-kind={kind}>
           <DayCard kind={kind} character={character} day={today.day} score={score} locale={locale} />

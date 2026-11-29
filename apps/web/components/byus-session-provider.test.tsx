@@ -209,14 +209,18 @@ describe("root-owned ByUs session transition", () => {
     expect(mocks.markReady).not.toHaveBeenCalled();
   });
 
-  it("keeps errors unready, returns to login, and retries with the current owner", async () => {
+  // A move to /login from /login itself would be taken by @modal/(.)login and draw a second login over the first.
+  it.each([
+    ["at the destination, returns to login", "/live/kara-nualeaf?locale=ko", 1],
+    ["still on /login, stays there", null, 0],
+  ] as const)("keeps errors unready (%s) and retries with the current owner", async (_case, leftFor, moves) => {
     vi.mocked(fetch).mockRejectedValueOnce(new Error("private upstream detail"))
       .mockResolvedValueOnce(Response.json({ profile: { completed: true } }));
-    render(tree(<><Starter /><Retry /></>));
+    render(tree(<><Starter onStart={() => { if (leftFor) window.history.replaceState({}, "", leftFor); }} /><Retry /></>));
     fireEvent.click(screen.getByRole("button", { name: "start fan-a" }));
     await waitFor(() => expect(screen.getByTestId("session")).toHaveTextContent('"error":"SESSION_SYNCHRONIZATION_FAILED"'));
     expect(screen.getByTestId("session")).toHaveTextContent('"ready":false');
-    expect(mocks.replace).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?/));
+    expect(mocks.replace.mock.calls).toEqual(Array.from({ length: moves }, () => [expect.stringMatching(/^\/login\?/)]));
     fireEvent.click(screen.getByRole("button", { name: "retry" }));
     await waitFor(() => expect(mocks.markReady).toHaveBeenCalledWith("fan-a"));
     expect(fetch).toHaveBeenCalledTimes(2);

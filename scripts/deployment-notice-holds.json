@@ -186,7 +186,12 @@
     "release-notes/2026-11-28-chemi-rank-card-gap.json",
     "release-notes/2026-11-28-chemi-persona-rules.json",
     "release-notes/2026-11-28-persistent-fan-layout.json",
-    "release-notes/2026-11-28-chemi-christmas.json"
+    "release-notes/2026-11-28-chemi-christmas.json",
+    "release-notes/2026-11-29-chemi-copy-plain.json",
+    "release-notes/2026-11-28-chemi-moabogi.json",
+    "release-notes/2026-11-28-chemi-type-match.json",
+    "release-notes/2026-11-29-chemi-daypart-note.json",
+    "release-notes/2026-11-29-fan-rank-seven-day.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
@@ -240,9 +245,14 @@
   ],
   "ad-reward": [
     "release-notes/2026-11-28-ad-reward-label.json",
-    "release-notes/2026-11-28-ad-reward-short.json"
+    "release-notes/2026-11-28-ad-reward-short.json",
+    "release-notes/2026-11-26-ad-click-reward.json",
+    "release-notes/2026-11-28-ad-reward-switch.json"
   ],
   "profile-emblem-dev": [
     "release-notes/2026-11-29-profile-emblem.json"
+  ],
+  "prod-hotfix-announced": [
+    "release-notes/2026-11-28-raffle-enter-main.json"
   ]
 }

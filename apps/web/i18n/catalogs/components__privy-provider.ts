@@ -65,5 +65,17 @@ export const messages = {
     "fr": "Connectez-vous avec Google pour conserver les moments avec vos artistes préférés.",
     ru: "Войдите в систему под ником Google чтобы сохранять записи о любимых моментах."
 
+  },
+  "mkyaaEmailCodeMail": {
+    "ja": "6桁のコードをprivy.ioからメールで送ります。届かないときは迷惑メールも確認してください。",
+    "zh-Hans": "6 位验证码将由 privy.io 发到你的邮箱。没收到时请查看垃圾邮件。",
+    "zh-Hant": "6 位數驗證碼將由 privy.io 寄到你的信箱。沒收到時請查看垃圾郵件。",
+    "es": "Te enviamos un código de 6 dígitos desde privy.io. Si no lo ves, revisa el spam.",
+    "id": "Kami kirim kode 6 digit dari privy.io. Kalau tidak ada, cek folder spam.",
+    "vi": "Mã 6 số được gửi từ privy.io. Nếu không thấy, hãy xem thư mục spam.",
+    "th": "เราส่งรหัส 6 หลักจาก privy.io ถ้าไม่เห็นให้ดูในกล่องสแปม",
+    "pt": "Enviamos um código de 6 dígitos por privy.io. Se não chegar, veja o spam.",
+    "fr": "Le code à 6 chiffres vient de privy.io. Sinon, vérifiez vos spams.",
+    "ru": "Код из 6 цифр придёт с privy.io. Если письма нет, проверьте спам."
   }
 } satisfies Record<string, TranslatedMessage>;

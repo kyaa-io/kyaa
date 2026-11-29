@@ -103,9 +103,12 @@ describe("FanEntityCard", () => {
     expect(screen.getByText("브랜드")).toHaveAttribute("data-fan-tag", "neutral");
   });
   it("omits the fan count when it is unknown and shows initials without an image", () => {
-    render(<FanEntityCard href="/p" image={{}} name="모임이름" kind="hobby" locale="ko" />);
+    render(<FanEntityCard href="/p" image={{}} name="러닝크루" kind="hobby" locale="ko" />);
     expect(screen.getByRole("link")).not.toHaveTextContent("팬");
-    expect(screen.getByText("모임")).toBeInTheDocument();
+    expect(screen.getByText("러닝")).toBeInTheDocument();
+    // 취미 분야를 없앤 뒤 `hobby` 값은 화면에서 모임으로 부른다(사용자 11/28).
+    expect(screen.getByText("모임")).toHaveAttribute("data-fan-tag", "neutral");
+    expect(screen.getByRole("link")).not.toHaveTextContent("취미");
   });
 });
 

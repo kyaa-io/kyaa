@@ -104,3 +104,45 @@ it("keeps the channel link tags from the raffle link sheet", () => {
   expect(capture("utm_source=discord&utm_content=discord")).toMatchObject({ utmSource: "discord", utmContent: "discord" });
   expect(capture("utm_content=kol-private@example.com")).toEqual({ landingPath: "/s/raffle" });
 });
+
+describe("campaign and content tag names", () => {
+  const capture = (query: string) => captureSignupSource("/s/raffle", new URLSearchParams(query), "");
+
+  it.each([
+    ["raffle-x-ads", "raffle-x-ads"],
+    ["v2-soldout", "v2-soldout"],
+    ["f-scream", "f-scream"],
+    ["Raffle-X-Ads", "raffle-x-ads"],
+    ["streamer_outreach", "streamer_outreach"],
+    ["raffle-1125", "raffle-1125"],
+    ["ad.v2", "ad.v2"],
+    ["20261125", "20261125"],
+  ])("keeps %s", (value, kept) => {
+    expect(capture(`utm_campaign=${encodeURIComponent(value)}&utm_content=${encodeURIComponent(value)}`)).toMatchObject({
+      utmCampaign: kept, utmContent: kept,
+    });
+  });
+
+  it.each([
+    ["a URL", "https://example.com/a?b=1"],
+    ["an email", "person@example.com"],
+    ["a 20 digit number", "12345678901234567890"],
+    ["a phone number", "01012345678"],
+    ["a member id", "9f1c2d3e-1234-4abc-8def-0123456789ab"],
+    ["Korean text", "래플광고"],
+    ["a space", "raffle x ads"],
+    ["a leading hyphen", "-raffle"],
+    ["65 characters", "a".repeat(65)],
+    ["an empty value", ""],
+  ])("drops %s", (_name, value) => {
+    expect(capture(`utm_campaign=${encodeURIComponent(value)}&utm_content=${encodeURIComponent(value)}`)).toEqual({
+      landingPath: "/s/raffle",
+    });
+  });
+
+  it("keeps source and medium on the fixed list", () => {
+    expect(capture("utm_source=random-site&utm_medium=dm&utm_campaign=raffle-x-ads")).toEqual({
+      utmCampaign: "raffle-x-ads", landingPath: "/s/raffle",
+    });
+  });
+});
