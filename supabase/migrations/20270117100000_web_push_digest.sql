@@ -95,13 +95,15 @@ declare
   v_post_count integer; v_first_notice uuid; v_cursor timestamptz;
   v_raffle text; v_path text; v_digest uuid; v_ad boolean;
   v_locale text; v_title text; v_body text; v_creator text; v_slug text;
-  v_subs jsonb; v_result jsonb := '[]'::jsonb;
+  v_subs jsonb; v_quiet_start integer; v_result jsonb := '[]'::jsonb;
 begin
   if p_worker_id is null or p_worker_id !~ '^[A-Za-z0-9:._-]{1,120}$' or p_batch_size not between 1 and 200
      or p_lease_seconds not between 30 and 900 or p_now is null then
     raise exception 'WEB_PUSH_CLAIM_INVALID' using errcode = '22023';
   end if;
   select * into s from public.web_push_settings;
+  -- Advertising may not be sent from 21:00 to 08:00 Korea time, so in advertising mode nobody gets a push from 21:00.
+  v_quiet_start := case when s.post_requires_marketing_consent then least(s.quiet_start_hour, 21) else s.quiet_start_hour end;
   -- A worker that died after sending may have sent it. Count it as sent so the day cap is never exceeded.
   update public.web_push_digests set status = 'sent', sent_at = coalesce(sent_at, p_now), lease_expires_at = null,
     last_error = 'LEASE_EXPIRED_ASSUMED_SENT'
@@ -117,7 +119,7 @@ begin
     exit when pg_catalog.jsonb_array_length(v_result) >= p_batch_size;
     v_local := p_now at time zone c.time_zone;
     v_hour := extract(hour from v_local)::integer;
-    if v_hour < s.quiet_end_hour or v_hour >= s.quiet_start_hour then continue; end if;
+    if v_hour < s.quiet_end_hour or v_hour >= v_quiet_start then continue; end if;
     v_date := v_local::date;
     if exists (select 1 from public.web_push_digests d where d.app_user_id = c.app_user_id and d.local_date = v_date and d.status in ('sending', 'sent')) then continue; end if;
     -- A failed try waits 30 minutes, and a day gets at most three tries.
