@@ -60,3 +60,14 @@ it("케미 목록에서 풀이 줄을 누르면 이동하지 않고 그 자리�
   // 게임 줄은 막지 않는다.
   expect(fireEvent.click(screen.getByRole("link", { name: copy.run }))).toBe(true);
 });
+
+it("고르면 창이 닫히지 않고 제목이 고른 최애 이름으로 바뀌며 고른 줄만 남은 채 이어진다", () => {
+  render(<ReadingCopyProvider value={ko}><ReadingCreatorPicker content="saju" locale="ko" /></ReadingCopyProvider>);
+  const link = screen.getByRole("link", { name: "엘리나" });
+  fireEvent.click(link);
+  expect(screen.getByRole("dialog")).toHaveAccessibleName("엘리나");
+  expect(screen.queryByRole("link", { name: "창하" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "유나" })).toBeNull();
+  expect(screen.getByRole("link", { name: "엘리나" })).toHaveAttribute("aria-current", "true");
+  expect(screen.getByRole("link", { name: "엘리나" })).toBe(link);
+});

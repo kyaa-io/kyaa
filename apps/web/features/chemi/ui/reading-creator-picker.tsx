@@ -28,6 +28,8 @@ export function CreatorChoiceDialog({ open, onOpenChange, content, locale, onCho
   labels?: CreatorChoiceLabels;
 }) {
   const text = useReadingCopy();
+  // 고르면 창이 닫혔다 다시 열리지 않는다: 같은 창에서 제목이 고른 최애 이름으로 바뀌고 고른 줄만 남은 채 풀이로 이어진다.
+  const [picked, setPicked] = useState<CreatorChoice | null>(null);
   const word = (key: keyof CreatorChoiceLabels) => labels?.[key] ?? text(key);
   return (
     <FanDialog
@@ -36,18 +38,19 @@ export function CreatorChoiceDialog({ open, onOpenChange, content, locale, onCho
       open={open}
       onOpenChange={onOpenChange}
       trackHistory={trackHistory}
-      title={word(content === "fortune" ? "todayFortune" : "favorite")}
+      title={picked ? creatorName(picked, locale as AppLocale) : word(content === "fortune" ? "todayFortune" : "favorite")}
       closeLabel={word("close")}
     >
       <div className={styles.list} data-reading-picker={content}>
-        {creators.map((creator) => (
+        {creators.filter((creator) => !picked || creator === picked).map((creator) => (
           <FanAction
             key={creator}
             variant="neutral"
             fullWidth
+            aria-current={picked === creator || undefined}
             {...(onChoose
-              ? { onClick: () => onChoose(creator) }
-              : { href: creatorChoiceHref(content, locale, creator) })}
+              ? { onClick: () => { setPicked(creator); onChoose(creator); } }
+              : { href: creatorChoiceHref(content, locale, creator), onClick: () => setPicked(creator) })}
           >
             <img src={`/chemi/grow/face-${creator}-v1.webp`} width={40} height={40} alt="" />
             {creatorName(creator, locale as AppLocale)}

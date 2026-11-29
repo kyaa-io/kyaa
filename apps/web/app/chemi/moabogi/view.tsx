@@ -21,7 +21,7 @@ import { ChevronRight } from "@/components/fan-ui/fan-icons";
 import { relationKinds } from "../saju/terms-i18n";
 import { tarotDateLabel } from "../tarot/types";
 import { tarotFace } from "@/features/chemi/tarot/deck";
-import { extremeFields } from "../fortune/more";
+import { extremeFields, localizedFieldNote } from "../fortune/more";
 import { OverviewInfographic } from "./infographic";
 
 export type OverviewState = { state: "birth" | "error" | "locked" | "draw" | "auth" | "loading" } |
@@ -57,15 +57,19 @@ export function OverviewView({data, copy, locale, character, retry, login}: {
   const extreme = extremeFields(r.fortune.fields);
   const areaKey = { fandom: "fortuneAreaFandom", people: "fortuneAreaPeople", work: "fortuneAreaWork", rest: "fortuneAreaRest", love: "fortuneAreaLove", money: "fortuneAreaMoney" } as const;
   // 줄마다: 이름 · 오늘 값 · 핵심 근거 한 줄. 근거는 점술마다 실제로 쓴 계산 값에서 온다.
+  const say = (key: string) => (ui as Record<string, string>)[key] ?? "";
+  // 줄마다 이름 · 오늘 값 · 근거 → 행동. 근거와 행동은 그날 계산 값(분야 점수·행성 각도 등)에서만 고르고, 누구에게나 맞는 성격 문장은 쓰지 않는다.
+  const topField = extreme?.highest;
   const details = [
     ["fortune", copy.home.fortune, [r.fortune.score, gradeName(r.fortune.grade.min)].join(" · "),
-      extreme ? ui.fortuneBest.replace("{field}", ui[areaKey[extreme.highest]]) : null],
+      extreme ? ui.fortuneBest.replace("{field}", ui[areaKey[extreme.highest]]) : null,
+      topField ? localizedFieldNote(topField, r.fortune.fields[topField], say) : null],
     ["saju", copy.home.saju, [pillarLabel(evidence.dayPillar, language), tie && (terms ? terms.relation(tie) : tie)].filter(Boolean).join(" · "),
-      [ui.lifeStage, stageLabel].join(" · ")],
+      [ui.lifeStage, stageLabel].join(" · "), null],
     ["star", copy.home.zodiac, [ui.overallStars.replace("{count}", String(r.star.stars.overall)), starBasis?.title].filter(Boolean).join(" · "),
-      starBasis?.when ?? null],
+      starBasis?.when ?? null, starBasis?.tone ?? null],
     ["tarot", copy.home.tarot, cardTitle,
-      [r.tarot.reversed ? ui.reversed : ui.upright, tarotRatingWord].join(" · ")],
+      [r.tarot.reversed ? ui.reversed : ui.upright, tarotRatingWord].join(" · "), null],
   ] as const;
   const grade = gradeName(r.grade.min);
   const agreement = copy.home.overviewAgreement.replace("{count}", String(r.agreement));
@@ -80,13 +84,13 @@ export function OverviewView({data, copy, locale, character, retry, login}: {
     <FanHeading>{grade}</FanHeading></div>
     <FanText role="body">{agreement}</FanText><FanText role="body">{data.summary}</FanText><FortuneHero character={character} /></header>
     <section className={`${styles.section} ${page.contents}`}><nav className={styles.nextList} aria-label={copy.home.overview}>
-      {details.map(([path,label,value,basis]) => <FanAction variant="text" key={path} className={styles.nextItem} href={`/chemi/${path}?${query}`}>
-        <span className={styles.nextRow}><span className={page.detail}><FanText role="meta">{label}</FanText><FanText role="body">{value}</FanText>{basis && <FanText role="meta">{basis}</FanText>}</span>
+      {details.map(([path,label,value,basis,action]) => <FanAction variant="text" key={path} className={styles.nextItem} href={`/chemi/${path}?${query}`}>
+        <span className={styles.nextRow}><span className={page.detail}><FanText role="meta">{label}</FanText><FanText role="body">{value}</FanText>{basis && <FanText role="meta">{basis}</FanText>}{action && <FanText role="meta">{action}</FanText>}</span>
           <FanIcon icon={ChevronRight} /></span></FanAction>)}
     </nav>
     <ReadingCopyProvider value={copy}>
       <SaveResultImage title={`${r.score} · ${grade}`}
-        detail={[agreement, data.summary, ...details.map(([, label, value, basis]) => [`${label} · ${value}`, basis].filter(Boolean).join(" · "))].join("\n")} />
+        detail={[agreement, data.summary, ...details.map(([, label, value, basis, action]) => [`${label} · ${value}`, basis, action].filter(Boolean).join(" · "))].join("\n")} />
     </ReadingCopyProvider>
     </section></div>
     <aside className={styles.side}>

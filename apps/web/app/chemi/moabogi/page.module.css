@@ -203,14 +203,14 @@
     height: 7rem;
   }
   .flow {
-    height: 9rem;
+    height: 10rem;
   }
   .swatch {
     width: 3.5rem;
     height: 3.5rem;
   }
   .card {
-    width: 6.5rem;
+    width: 7.5rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
