@@ -1,7 +1,7 @@
 "use client";
 import { TierGuideInfo } from "@/features/rewards/ui/tier-guide-info";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import type { Route } from "next";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
@@ -10,7 +10,7 @@ import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanSectionLink } from "@/components/fan-ui/fan-section-link";
 import { FanLoginScene } from "@/components/fan-ui/fan-login-scene";
 import { FanCellGauge } from "@/components/fan-ui/fan-cell-gauge";
-import { FanTabs } from "@/components/fan-ui/fan-tabs";
+import { FanAvatarRail } from "@/components/fan-ui/fan-avatar-rail";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { communityStampLabel, communityStampThumb, type CommunityStamp } from "@/features/community-stamps/domain/community-stamps";
 import { dukjilText } from "@/features/dukjil/ui/dukjil-copy";
@@ -146,31 +146,12 @@ type CardProps = {
   labels: MyPassportLabels;
 };
 
-function PassportCreatorSelector({ selected, ordered, label, onSelect }: {
-  selected: string; ordered: Creator[]; label: string; onSelect: (slug: string) => void;
+function PassportCreatorSelector({ selected, ordered, label, onSelect, locale }: {
+  selected: string; ordered: Creator[]; label: string; onSelect: (slug: string) => void; locale: AppLocale;
 }) {
-  const container = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const rail = container.current?.querySelector("nav");
-    if (!rail) return;
-    const chips = Array.from(rail.querySelectorAll("button"));
-    const fit = () => {
-      const { left, right } = rail.getBoundingClientRect();
-      for (const chip of chips) {
-        const bounds = chip.getBoundingClientRect();
-        chip.inert = bounds.left < left - 0.5 || bounds.right > right + 0.5;
-      }
-    };
-    fit();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(fit);
-    observer.observe(rail);
-    chips.forEach((chip) => observer.observe(chip));
-    return () => observer.disconnect();
-  });
-  return <div ref={container} className={styles.chipRow}>
-    <FanTabs className={styles.selector} variant="chip" label={label} current={selected} items={ordered.map(({ celebrity }) => ({
-      key: celebrity.slug, label: <span className={styles.chipName} title={celebrity.name}>{celebrity.name}</span>, onSelect: () => onSelect(celebrity.slug),
+  return <div className={styles.chipRow}>
+    <FanAvatarRail locale={locale} label={label} current={selected} items={ordered.map(({ celebrity }) => ({
+      key: celebrity.slug, name: celebrity.name, image: { slug: celebrity.slug, src: celebrity.image, photos: celebrity.photos, position: celebrity.imagePosition }, onSelect: () => onSelect(celebrity.slug),
     }))} />
   </div>;
 }
@@ -197,7 +178,7 @@ export function MyPassportCard({ creators, selectedSlug, onSelect, communityStam
     <header><FanHeading>{labels.title}</FanHeading><FanSectionLink href={manyPassports ? `/passports?locale=${locale}` : href}>{labels.detail}</FanSectionLink></header>
     {!selected || !passport ? <div className={styles.empty}><p>{labels.noCreators}</p><FanAction href={`/celebrities?locale=${locale}`}>{labels.findCreator}</FanAction></div> : <>
       <PassportBookBody passportId={passport.id} celebrity={selected.celebrity} tier={passport.tier} stageKey={stage?.current.key ?? null} tierName={tierName} tierStep={tierStep} book={book} href={href} bookLabel={`${selected.celebrity.name} · ${labels.detail}`} locale={locale} fallbackCount={fallbackStamps.length}
-        selector={manyPassports ? <PassportCreatorSelector selected={selected.celebrity.slug} ordered={ordered} label={labels.creators} onSelect={onSelect} /> : null}
+        selector={manyPassports ? <PassportCreatorSelector locale={locale} selected={selected.celebrity.slug} ordered={ordered} label={labels.creators} onSelect={onSelect} /> : null}
         fallback={fallbackStamps.length > 0 ? <ul className={styles.slots}>{fallbackStamps.map((stamp) => <li className={styles.slot} data-state="filled" key={stamp.id}><span className={styles.slotArt}><img src={communityStampThumb(stamp.kind)} alt="" width={56} height={56} /></span><span className={styles.slotName}>{communityStampLabel(stamp.kind, locale)}</span></li>)}</ul> : null}
         error={book.status === "error" || (book.status === "off" && stampsError) ? { message: labels.loadError, retryLabel: labels.retry, onRetry: () => { book.retry(); retryStamps(); } } : null} />
     </>}
@@ -207,14 +188,14 @@ export function MyPassportCard({ creators, selectedSlug, onSelect, communityStam
 /** 패스포트를 읽는 동안의 카드. 실제 카드와 같은 외곽·순서이고 제목만 글자로 둔다. */
 /** 패스포트가 둘 이상인 회원은 칩 줄이 생긴다. 지난번 값으로 자리를 잡아 카드가 내려앉지 않게 한다. 기기별 편의값이다. */
 const CHIPS_KEY = "kyaa:my:passport-chips";
-export function MyPassportCardSkeleton({ title }: { title: string }) {
+export function MyPassportCardSkeleton({ title, locale }: { title: string; locale: AppLocale }) {
   const [chips, setChips] = useState(false);
   useLayoutEffect(() => { try { setChips(localStorage.getItem(CHIPS_KEY) === "1"); } catch { /* 자리만 잡는 값이라 없어도 된다. */ } }, []);
   return <section className={`${styles.card} ${styles.myCard}`} aria-label={title}>
     <header><FanHeading>{title}</FanHeading></header>
     <div className={styles.body} aria-hidden="true">
       <span className={styles.bookSkeleton}><Image src="/images/passport/passport-open-book.svg" alt="" width={1536} height={1024} unoptimized sizes="(max-width:767px) 100vw, 380px" priority /></span>
-      {chips ? <div className={styles.chipRow} style={{ visibility: "hidden" }} aria-hidden="true" data-passport-chip-space><FanTabs className={styles.selector} variant="chip" label="" current="" items={[{ key: "space", label: "\u00a0" }]} /></div> : null}
+      {chips ? <div className={styles.chipRow} style={{ visibility: "hidden" }} aria-hidden="true" data-passport-chip-space><FanAvatarRail locale={locale} label="" items={[]} loading={1} /></div> : null}
       <div className={styles.facts}><FanSkeleton width="60%" height={24} /><FanSkeleton width="40%" height={32} /><FanSkeleton width="100%" height={40} /><FanSkeleton width="100%" height={40} /></div>
     </div>
     <div className={styles.slots} aria-hidden="true">{Array.from({ length: 9 }, (_, index) => <span className={styles.slot} key={index}><FanSkeleton shape="circle" width={48} height={48} /><FanSkeleton width={40} height={12} /></span>)}</div>

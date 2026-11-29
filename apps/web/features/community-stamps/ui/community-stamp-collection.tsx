@@ -2,7 +2,7 @@
 
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanText } from "@/components/fan-ui/fan-text";
-import { FanTabs } from "@/components/fan-ui/fan-tabs";
+import { FanAvatarRail, type FanAvatarRailItem } from "@/components/fan-ui/fan-avatar-rail";
 import { FanSkeletonRows } from "@/components/fan-ui/fan-skeleton";
 import { passportBookText } from "@/features/passport/ui/passport-book-copy";
 import { messages as shareMessages } from "@/i18n/catalogs/features__community-stamps__ui__share-passport";
@@ -69,12 +69,13 @@ function errorCopy(error: unknown, locale: Locale) {
   ...additionalLocales((translationLocale) => (localizedMessages.mb811b50fbce4[translationLocale]))
 })[locale];
 }
-export function CommunityStampCollection({ locale, creator, resource, creatorNames }: { locale: Locale; creator?: string; resource: Resource; creatorNames?: Readonly<Record<string, string>> }) {
+type CreatorImages = Readonly<Record<string, FanAvatarRailItem["image"]>>;
+export function CommunityStampCollection({ locale, creator, resource, creatorNames, creatorImages }: { locale: Locale; creator?: string; resource: Resource; creatorNames?: Readonly<Record<string, string>>; creatorImages?: CreatorImages }) {
   const auth = usePrivy();
   if (!auth.ready || !auth.authenticated) return null;
-  return <OwnerCollection key={`${auth.user?.id}:${creator ?? "all"}`} locale={locale} creator={creator} resource={resource} creatorNames={creatorNames} />;
+  return <OwnerCollection key={`${auth.user?.id}:${creator ?? "all"}`} locale={locale} creator={creator} resource={resource} creatorNames={creatorNames} creatorImages={creatorImages} />;
 }
-function OwnerCollection({ locale, creator, resource, creatorNames }: { locale: Locale; creator?: string; resource: Resource; creatorNames?: Readonly<Record<string, string>> }) {
+function OwnerCollection({ locale, creator, resource, creatorNames, creatorImages }: { locale: Locale; creator?: string; resource: Resource; creatorNames?: Readonly<Record<string, string>>; creatorImages?: CreatorImages }) {
   const auth = usePrivy();
   const [selected, setSelected] = useState<{ stamp: CommunityStamp; from: "card" | "history" } | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -97,8 +98,8 @@ function OwnerCollection({ locale, creator, resource, creatorNames }: { locale: 
   const stamps = resource.state.status === "ready" ? resource.state.data.stamps : [];
   const visible = stamps.filter(stamp => !creator || stamp.celebritySlug === creator).sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
   const stampDate = (value: string) => new Intl.DateTimeFormat(locale, { timeZone: "Asia/Seoul", year: "2-digit", month: "2-digit", day: "2-digit" }).format(new Date(value));
-  // MY: one chip per page, newest stamp first. Only the chosen page's earned stamps are laid out below the chips.
-  const pages = creator ? [] : Array.from(new Set(visible.map(stamp => stamp.celebritySlug ?? ""))).map(slug => ({ key: slug ? `c:${slug}` : "account", name: slug ? creatorNames?.[slug] ?? slug : "kyaa", stamps: visible.filter(stamp => (stamp.celebritySlug ?? "") === slug) }));
+  // MY: one avatar per page, newest stamp first. Only the chosen page's earned stamps are laid out below the row.
+  const pages = creator ? [] : Array.from(new Set(visible.map(stamp => stamp.celebritySlug ?? ""))).map(slug => ({ key: slug ? `c:${slug}` : "account", name: slug ? creatorNames?.[slug] ?? slug : "kyaa", image: slug ? { ...creatorImages?.[slug], slug } : { src: "/kyaa-app-icon-192.png" }, stamps: visible.filter(stamp => (stamp.celebritySlug ?? "") === slug) }));
   const page = pages.find(item => item.key === picked) ?? pages[0];
   const title = locale === "ko" ? (creator ? "스탬프 모으기" : "스탬프 기록") : translate(locale, localizedMessages.m7a8ba5792eaa, "Collect Stamps");
   const creatorName = (stamp: CommunityStamp) => stamp.celebritySlug ? creatorNames?.[stamp.celebritySlug] ?? stamp.celebritySlug : "kyaa";
@@ -139,7 +140,7 @@ function OwnerCollection({ locale, creator, resource, creatorNames }: { locale: 
     {resource.state.status === "loading" ? <FanSkeletonRows rows={3} variant="entity" ariaLabel={locale === "ko" ? "스탬프를 불러오고 있어요." : translate(locale, localizedMessages.m14ba0b095bf9, "Loading your Stamps.")} />  : resource.state.status === "error" && resource.state.kind === "missing" && creator ? <div className={styles.status} role="status"><p>{locale === "ko" ? "현재 이 최애의 스탬프 활동을 이용할 수 없어요." : translate(locale, localizedMessages.m3f3e69fa36eb, "Stamp activities for this artist are currently unavailable.")}</p><Link className={styles.action} href={`/my?locale=${locale}#community-stamps` as Route}>{locale === "ko" ? "내 스탬프 보기" : translate(locale, localizedMessages.mb43cbc171691, "View my Stamps")}</Link></div> : resource.state.status === "error" ? <p className={styles.status} role="alert">{locale === "ko" ? "스탬프를 불러오지 못했어요." : translate(locale, localizedMessages.m6f4e687b2a1d, "Couldn’t load your Stamps.")} <button className={styles.action} onClick={resource.retry}><RotateCcw aria-hidden="true"/>{locale === "ko" ? "다시 시도" : translate(locale, localizedMessages.mf721ef255caa, "Try again")}</button></p> : <>
       {resource.refreshFailed && <p role="alert" className={styles.status}>{locale === "ko" ? "최신 기록을 확인하지 못했어요." : translate(locale, localizedMessages.m4bdba754452a, "Couldn’t refresh your Stamps.")} <button className={styles.action} onClick={resource.retry}>{locale === "ko" ? "다시 시도" : translate(locale, localizedMessages.m11bce3427a8f, "Retry")}</button></p>}
       {!creator && <div className={styles.artistStampList}>{page &&
-        <FanTabs variant="chip" className={styles.artistChips} label={title} current={page.key} items={pages.map(item => ({ key: item.key, label: item.name, count: item.stamps.length, onSelect: () => setPicked(item.key) }))} />}
+        <FanAvatarRail locale={locale} label={title} current={page.key} wrap items={pages.map(item => ({ key: item.key, name: item.name, image: item.image, count: item.stamps.length, onSelect: () => setPicked(item.key) }))} />}
         <ul className={styles.recordGrid}>{page?.stamps.map(stamp => <li key={stamp.id} className={styles.recordCard} data-row>
           <FanAction variant="text" className={styles.recordButton} onClick={() => setSelected({ stamp, from: "history" })}>
             <CommunityStampArtwork kind={stamp.kind} locale={locale} size={168} decorative/>

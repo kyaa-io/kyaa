@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { FanSelectMenu } from "@/components/fan-ui/fan-select-menu";
-import { FanTabs } from "@/components/fan-ui/fan-tabs";
+import { LayoutGrid } from "@/components/fan-ui/fan-icons";
+import { FanAvatarRail } from "@/components/fan-ui/fan-avatar-rail";
+import { FanIcon } from "@/components/fan-ui/fan-icon";
 import type { HomeShort } from "@/features/home/domain/home-gallery";
 import type { AppLocale } from "@/i18n/locales";
 import { ShortsFeed } from "./shorts-feed";
@@ -31,7 +33,7 @@ export function ShortsCatalog({ catalog, locale, initialVideo }: { catalog: { it
   const [sort, setSort] = useState("latest");
   const [artist, setArtist] = useState("all");
   const t = copy[locale];
-  const artists = useMemo(() => [...new Map(catalog.items.map(item => [item.creator.slug, item.creator.name])).entries()], [catalog.items]);
+  const artists = useMemo(() => [...new Map(catalog.items.map(item => [item.creator.slug, item.creator])).values()], [catalog.items]);
   const items = useMemo(() => {
     const selected = catalog.items.filter(item => artist === "all" || item.creator.slug === artist);
     return sort === "popular" ? [...selected].sort((a, b) => (catalog.likes[b.videoId] ?? 0) - (catalog.likes[a.videoId] ?? 0) || catalog.items.indexOf(a) - catalog.items.indexOf(b)) : selected;
@@ -39,7 +41,10 @@ export function ShortsCatalog({ catalog, locale, initialVideo }: { catalog: { it
   if (!browsing && items.length) return <ShortsFeed items={items} locale={locale} initialVideo={selected} onClose={() => setBrowsing(true)} />;
   return <>
     <div className={styles.shortsControls}>
-      <FanTabs variant="chip" label={t.artists} current={artist} items={[{ key: "all", label: t.all, onSelect: () => setArtist("all") }, ...artists.map(([slug, name]) => ({ key: slug, label: name, onSelect: () => setArtist(slug) }))]} />
+      <FanAvatarRail locale={locale} label={t.artists} current={artist} wrap items={[
+        { key: "all", name: t.all, icon: <FanIcon icon={LayoutGrid} size={20} />, onSelect: () => setArtist("all") },
+        ...artists.map(({ slug, name, avatar }) => ({ key: slug, name, image: { slug, src: avatar?.src, photos: avatar?.photos }, onSelect: () => setArtist(slug) })),
+      ]} />
       <FanSelectMenu label={t.sort} value={sort} onValueChange={setSort} align="end" options={[{ value: "latest", label: t.latest }, { value: "popular", label: t.popular }]} />
     </div>
     <HomeShorts key={`${sort}:${artist}`} items={items} locale={locale} layout="grid" onSelectVideo={videoId => { setSelected(videoId); setBrowsing(false); }} />

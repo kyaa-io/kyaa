@@ -38,7 +38,7 @@ it("MY record shows one chip per page, opens on the page with the newest stamp, 
   const older = { ...stamp, id: "22222222-2222-4222-8222-222222222222", kind: "quiz", celebritySlug: "areum", issuedAt: "2026-10-01T00:00:00.000Z" };
   const olderToo = { ...older, id: "33333333-3333-4333-8333-333333333333", kind: "reaction", issuedAt: "2026-10-02T00:00:00.000Z" };
   const { container } = render(<CommunityStampCollection locale="ko" resource={resource([older, stamp, olderToo])} creatorNames={{ elina: "엘리나", areum: "아렴" }} />);
-  const chips = screen.getByRole("navigation", { name: "스탬프 기록" });
+  const chips = screen.getByRole("list", { name: "스탬프 기록" });
   expect(within(chips).getAllByRole("button").map(chip => chip.textContent)).toEqual(["엘리나1", "아렴2"]);
   expect(within(chips).getByRole("button", { name: /엘리나/ })).toHaveAttribute("aria-pressed", "true");
   const earned = () => within(container.querySelector<HTMLElement>("ul[class*=recordGrid]")!).getAllByRole("listitem").filter(card => within(card).queryByRole("button"));
@@ -54,5 +54,5 @@ it("MY record shows one chip per page, opens on the page with the newest stamp, 
 
 it("MY record shows no page chips before the first stamp", () => {
   render(<CommunityStampCollection locale="ko" resource={resource()} />);
-  expect(screen.queryByRole("navigation", { name: "스탬프 기록" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("list", { name: "스탬프 기록" })).not.toBeInTheDocument();
 });
