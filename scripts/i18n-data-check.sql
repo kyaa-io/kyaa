@@ -7,7 +7,7 @@
 --   missing_ko     : 한국어 행이 없다
 --   no_column_rows : 11개 언어 저장 칸이 없는 행 수(= 전체)
 --   examples       : 고칠 대상 앞 10개(공개 주소 이름)
--- 두 번째 표 creator_display_names: 공개 크리에이터의 11개 언어 이름 칸(celebrities.display_names, 20270116180000) 중 빈 언어가 있는 수. 빈 언어는 영어 이름으로 보인다.
+-- 두 번째 표 creator_display_names: 공개 크리에이터의 11개 언어 이름 칸(celebrities.display_names, 20270117300100) 중 빈 언어가 있는 수. 빈 언어는 영어 이름으로 보인다.
 --   published · without_any(칸이 전부 빔) · missing_some(일부 언어 빔) · examples(앞 10개)
 begin transaction read only;
 

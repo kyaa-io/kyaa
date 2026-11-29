@@ -1,4 +1,4 @@
--- Rollback of 20270116181000_popular_posts_likes_clean.sql: the Hot board counts every like again.
+-- Rollback of 20270117300300_popular_posts_likes_clean.sql: the Hot board counts every like again.
 do $rollback$
 declare
   def text;

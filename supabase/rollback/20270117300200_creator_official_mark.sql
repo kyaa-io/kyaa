@@ -1,4 +1,4 @@
--- Rollback of 20270116180000_creator_official_mark.sql. Roll the web back first (it reads list_creators_without_official_mark).
+-- Rollback of 20270117300200_creator_official_mark.sql. Roll the web back first (it reads list_creators_without_official_mark).
 -- Pages that had the mark switched off show it again when the column goes.
 begin;
 set local lock_timeout = '5s';

@@ -1,7 +1,7 @@
 -- A switch for the kyaa official mark alone (FB-1130-SMALL-HIDE-R2). `verification` (20270116070200) also decides the fan-made chip,
 -- the home, gallery and shorts lists and 덕질 points; this column changes none of that. Every page keeps the mark until an admin
 -- turns it off for that page. The app reads list_creators_without_official_mark() and leaves the mark off the card and the page head.
--- Rollback: supabase/rollback/20270116180000_creator_official_mark.sql.
+-- Rollback: supabase/rollback/20270117300200_creator_official_mark.sql.
 begin;
 set local lock_timeout = '5s';
 

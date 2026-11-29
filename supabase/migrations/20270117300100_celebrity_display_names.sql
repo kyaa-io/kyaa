@@ -5,7 +5,9 @@
 begin;
 set local lock_timeout = '5s';
 
-alter table public.celebrities add column display_names jsonb not null default '{}'::jsonb;
+-- Idempotent: an earlier numbering of this change may already be on DEV, so the column, the check and the functions are re-created safely.
+alter table public.celebrities add column if not exists display_names jsonb not null default '{}'::jsonb;
+alter table public.celebrities drop constraint if exists celebrities_display_names_valid;
 alter table public.celebrities add constraint celebrities_display_names_valid check (
   jsonb_typeof(display_names) = 'object'
   and display_names - array['ja','zh-Hans','zh-Hant','es','id','vi','th','pt','fr','ru','mn'] = '{}'::jsonb
@@ -13,7 +15,7 @@ alter table public.celebrities add constraint celebrities_display_names_valid ch
 );
 
 -- Admin read, one creator or all (p_celebrity null). Volatile on purpose: require_content_editor locks the actor row.
-create function public.read_admin_celebrity_display_names(p_actor uuid, p_celebrity uuid default null)
+create or replace function public.read_admin_celebrity_display_names(p_actor uuid, p_celebrity uuid default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 begin
   perform public.require_content_editor(p_actor, false);
@@ -25,7 +27,7 @@ begin
 end $$;
 
 -- Admin write. p_names = {locale: name}; an empty or null value removes that language (it falls back to English). Only the languages named change.
-create function public.save_admin_celebrity_display_names(p_actor uuid, p_correlation uuid, p_celebrity uuid, p_names jsonb)
+create or replace function public.save_admin_celebrity_display_names(p_actor uuid, p_correlation uuid, p_celebrity uuid, p_names jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   item record;
@@ -62,7 +64,7 @@ begin
 end $$;
 
 -- Public read for screens: {slug: {locale: name}} of published creators. No draft or archived creator, no ids.
-create function public.read_celebrity_display_names()
+create or replace function public.read_celebrity_display_names()
 returns jsonb language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_object_agg(c.slug, c.display_names), '{}'::jsonb)
   from public.celebrities c

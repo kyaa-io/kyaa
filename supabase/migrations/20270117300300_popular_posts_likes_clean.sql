@@ -3,7 +3,7 @@
 -- (admin allowlist, store testers, .test/.invalid/@privy.io accounts, restricted and inactive accounts). The sort is unchanged
 -- (likes, comments, newest); the period windows are unchanged. The sorted list and the likeCount shown on each row use the same number.
 -- The function keeps its signature, owner and grants, so this only swaps the two like counts inside its body.
--- Rollback: supabase/rollback/20270116181000_popular_posts_likes_clean.sql.
+-- Rollback: supabase/rollback/20270117300300_popular_posts_likes_clean.sql.
 do $migration$
 declare
   def text;

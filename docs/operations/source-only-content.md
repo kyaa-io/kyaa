@@ -100,7 +100,7 @@ assertSourceOnlyLocalizations(input, cmsReadbackLocalizations);
 
 ### 크리에이터 이름의 언어별 표기
 
-ko·en 이름은 `celebrity_localizations`, 나머지 11개 언어(ja·zh-Hans·zh-Hant·es·id·vi·th·pt·fr·ru·mn)는 `celebrities.display_names`(jsonb, 20270116180000)가 정본이다. 관리자 크리에이터 화면의 '언어별 이름'에서 저장하고(감사 기록 남김, 한글은 DB 가 거부), 비운 언어는 영문 이름으로 보인다. 앱은 `read_celebrity_display_names()` 를 60초마다 읽어(`server/content/creator-name-directory.ts`) 서버 화면과 `app/layout` 이 내려보내는 브라우저 화면의 `creatorName()` 에 쓴다. 읽기에 실패하면 코드 표(`features/fanpage/domain/creator-names.ts`)로 그린다. 빠진 언어 수는 `scripts/i18n-data-check.sql` 의 두 번째 표가 센다.
+ko·en 이름은 `celebrity_localizations`, 나머지 11개 언어(ja·zh-Hans·zh-Hant·es·id·vi·th·pt·fr·ru·mn)는 `celebrities.display_names`(jsonb, 20270117300100)가 정본이다. 관리자 크리에이터 화면의 '언어별 이름'에서 저장하고(감사 기록 남김, 한글은 DB 가 거부), 비운 언어는 영문 이름으로 보인다. 앱은 `read_celebrity_display_names()` 를 60초마다 읽어(`server/content/creator-name-directory.ts`) 서버 화면과 `app/layout` 이 내려보내는 브라우저 화면의 `creatorName()` 에 쓴다. 읽기에 실패하면 코드 표(`features/fanpage/domain/creator-names.ts`)로 그린다. 빠진 언어 수는 `scripts/i18n-data-check.sql` 의 두 번째 표가 센다.
 
 ### 한글을 남겨도 되는 방법
 
