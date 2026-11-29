@@ -430,7 +430,7 @@ test('CI OIDC trust uses the observed immutable repository identity and exact en
 test('rewarded ad runtime values are public runtime settings; production rejects the Google test unit', async () => {
  const t=await loadTemplate('environment'),c=config();
  const web=()=>renderTemplate(c,t).Resources.TaskDefinition.Properties.ContainerDefinitions.find(x=>x.Name==='web').Environment;
- assert.equal(web().some(x=>x.Name.startsWith('KYAA_REWARDED')),false);
+ assert.equal(web().some(x=>x.Name?.startsWith('KYAA_REWARDED')),false);
  c.runtimeEnvironment.KYAA_REWARDED_AD_UNIT='/22639388115/rewarded_web_example';c.runtimeEnvironment.KYAA_REWARDED_TICKET_EXCHANGE_ENABLED='true';
  const S={KYAA_REWARDED_AD_SESSION_TTL_SECONDS:'11',KYAA_REWARDED_AD_MIN_WATCH_SECONDS:'3',KYAA_REWARDED_AD_ISSUE_LIMIT:'5',KYAA_REWARDED_AD_ISSUE_WINDOW_SECONDS:'13',KYAA_REWARDED_AD_DAILY_CAP:'7'};
  assert.throws(()=>validateConfig(c,t),/requires KYAA_REWARDED_AD_SESSION_TTL_SECONDS/);
@@ -654,4 +654,18 @@ test('DEV certification secrets are injected once in dev and excluded from other
     if (environment === 'dev') assert.deepEqual(secrets(), entries([...baseKeys, ...keys]));
     else assert.throws(secrets, /only allowed in dev/);
   }
+});
+
+test('web heap limit adds NODE_OPTIONS only when requested, never through runtimeEnvironment', async () => {
+  const t = await loadTemplate('environment'), c = config();
+  const web = (r) => r.Resources.TaskDefinition.Properties.ContainerDefinitions.find((x) => x.Name === 'web');
+  const options = (r) => web(r).Environment.filter((x) => x['Fn::If']?.[1]?.Name === 'NODE_OPTIONS');
+  const rendered = renderTemplate(c, t);
+  assert.equal(t.Parameters.WebHeapLimitMb.Default, 0);
+  assert.deepEqual(t.Conditions.HasWebHeapLimit, { 'Fn::Not': [{ 'Fn::Equals': [{ Ref: 'WebHeapLimitMb' }, '0'] }] });
+  assert.equal(options(rendered).length, 1);
+  assert.deepEqual(options(rendered)[0]['Fn::If'], ['HasWebHeapLimit', { Name: 'NODE_OPTIONS', Value: { 'Fn::Sub': '--max-old-space-size=${WebHeapLimitMb}' } }, { Ref: 'AWS::NoValue' }]);
+  assert(t.Resources.TaskDefinition.Properties.Memory > t.Parameters.WebHeapLimitMb.MaxValue);
+  for (const ok of [0, 512, 1536, 1792]) { c.parameters.WebHeapLimitMb = ok; validateConfig(c, t); }
+  for (const bad of [100, 511, 1793, 'abc']) { c.parameters.WebHeapLimitMb = bad; assert.throws(() => validateConfig(c, t), /WebHeapLimitMb|Invalid WebHeapLimitMb/); }
 });

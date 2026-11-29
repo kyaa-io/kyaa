@@ -115,6 +115,7 @@ export function validateConfig(config, template) {
   if (config.kind === 'environment') {
     if (!values.AlarmEmail) console.warn(`WARNING: AlarmEmail is empty, so ${config.environment} infrastructure alarms (storage, replication slot lag, log usage) reach nobody. Set a monitored address.`);
     if (config.stackName.length > 48) fail('Environment stackName must be at most 48 characters for CloudFront resource names');
+    if (Number(values.WebHeapLimitMb) !== 0 && Number(values.WebHeapLimitMb) < 512) fail('WebHeapLimitMb must be 0 (Node default) or at least 512');
     accountArn(values.RuntimeConfigSecretArn, config.accountId, config.region, 'secretsmanager', 'RuntimeConfigSecretArn');
     accountArn(values.CloudFrontCertificateArn, config.accountId, 'us-east-1', 'acm', 'CloudFrontCertificateArn');
     accountArn(values.WebAclArn, config.accountId, 'us-east-1', 'wafv2', 'WebAclArn');

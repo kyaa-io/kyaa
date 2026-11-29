@@ -75,6 +75,12 @@ begin
  insert into public.user_wallets(app_user_id,chain_id,address,provider,wallet_type)values(owner_id,91342,'0x'||repeat('9',40),'privy','embedded');
  insert into public.quiz_attempts(app_user_id,celebrity_id,quiz_id,quiz_version,idempotency_key,status,score,submitted_at)values(owner_id,creator_id,quiz_id,1,extensions.gen_random_uuid(),'passed',3,clock_timestamp())returning id into attempt_id;
  insert into public.quiz_passes(app_user_id,celebrity_id,winning_attempt_id)values(owner_id,creator_id,attempt_id)returning id into pass_id;
+ -- The star goes in before the passport: a passport or reservation creates the fan's star when there is none
+ -- (20270117200000), and this proof captures a star with its own job.
+ reaction_id:=extensions.gen_random_uuid();
+ insert into public.blockchain_jobs(entity_type,entity_id,operation_key,payload)values('reaction',reaction_id,'byus:reaction:v1:'||reaction_id,jsonb_build_object('recipient','0x'||repeat('9',40),'celebritySlug','changha','issuanceId',h,'reactionType','FirstReaction'))returning id into legacy_id;
+ insert into public.fan_reactions(id,app_user_id,celebrity_id,blockchain_job_id)values(reaction_id,owner_id,creator_id,legacy_id);
+ assert(select kind=3 and desired_active and participant=old_participant from public.participation_sources where source_id=reaction_id);
  passport_id:=extensions.gen_random_uuid();
  insert into public.blockchain_jobs(entity_type,entity_id,operation_key,payload)values('passport',passport_id,'byus:passport:v1:'||owner_id||':changha',jsonb_build_object('recipient','0x'||repeat('9',40),'celebritySlug','changha','passportId',h))returning id into legacy_id;
  insert into public.fan_passports(id,app_user_id,celebrity_id,quiz_pass_id,blockchain_job_id)values(passport_id,owner_id,creator_id,pass_id,legacy_id);
@@ -82,10 +88,6 @@ begin
  assert(select status='PENDING' and tx_hash is null from public.blockchain_jobs where id=legacy_id),'credential mint remains independent';
  insert into public.live_reservations(app_user_id,live_event_id,celebrity_id,passport_id,idempotency_key)values(owner_id,'fde5ff1b-ac41-4c20-902b-034cba972023',creator_id,passport_id,extensions.gen_random_uuid())returning id into reservation_id;
  assert(select kind=1 and desired_active and participant=old_participant from public.participation_sources where source_id=reservation_id);
- reaction_id:=extensions.gen_random_uuid();
- insert into public.blockchain_jobs(entity_type,entity_id,operation_key,payload)values('reaction',reaction_id,'byus:reaction:v1:'||reaction_id,jsonb_build_object('recipient','0x'||repeat('9',40),'celebritySlug','changha','issuanceId',h,'reactionType','FirstReaction'))returning id into legacy_id;
- insert into public.fan_reactions(id,app_user_id,celebrity_id,blockchain_job_id)values(reaction_id,owner_id,creator_id,legacy_id);
- assert(select kind=3 and desired_active and participant=old_participant from public.participation_sources where source_id=reaction_id);
  assert(select count(distinct kind)=4 from public.participation_sources where app_user_id=owner_id);
  -- Legacy recovery is explicit and the dry run writes nothing.
  set constraints wave_mission_evidence_fan_lounge_messages immediate;
