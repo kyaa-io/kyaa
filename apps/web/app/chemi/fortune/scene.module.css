@@ -410,19 +410,31 @@
   }
 }
 
-/* 계절별 가로 원화는 전체 컷을 보여 주고 풀이는 그림 아래로 이어진다. */
+/* 계절별 가로 원화는 전체 컷을 보여 주고 제목·버튼은 그림 아래 흰 바탕에 바로 둔다(틀 안 상자 없음). */
 .stage[data-wide-art] {
-  display: block;
+  display: grid;
+  gap: var(--space-4);
   min-height: 0;
   align-self: start;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
 }
 .stage[data-wide-art] .art {
   position: static;
   display: block;
+  overflow: hidden;
+  border-radius: var(--radius-card);
 }
 .stage[data-wide-art] .art img {
   height: auto;
 }
 .stage[data-wide-art] .controls {
+  justify-items: center;
+  text-align: center;
   width: auto;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
 }

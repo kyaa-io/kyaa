@@ -56,7 +56,6 @@ export function NewYearEntry({ catalog, locale }: { catalog: Catalog; locale: Ap
       </picture>
       <div className={styles.controls}>
         <FanHeading as="h1">{catalog.newyear.title}</FanHeading>
-        {state === "entry" && <p>{catalog.home.saju} · {catalog.home.zodiac} · 2027</p>}
         {state === "empty" && <FanState kind="empty" title={catalog.newyear.birth} />}
         {state === "locked" && <FanState inline kind="empty" title={catalog.readingUi.unlockTime} />}
         {state === "error" && <FanState inline kind="error" title={catalog.readingUi.fortuneFailure} />}
