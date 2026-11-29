@@ -202,7 +202,10 @@
     "release-notes/2026-11-30-chemi-mbti-chart.json",
     "release-notes/2026-11-29-chemi-result-loop.json",
     "release-notes/2026-11-29-original-text-marks.json",
-    "release-notes/2026-11-30-creator-names-by-language.json"
+    "release-notes/2026-11-30-creator-names-by-language.json",
+    "release-notes/2026-11-30-small-hide.json",
+    "release-notes/2026-11-30-small-hide-r2.json",
+    "release-notes/2026-11-30-small-hide-r3.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
