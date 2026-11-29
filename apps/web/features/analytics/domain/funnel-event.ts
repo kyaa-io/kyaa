@@ -2,7 +2,7 @@ import { z } from "zod";
 import { acquisitionChannelSchema, acquisitionLanding } from "./acquisition-attribution";
 
 /** Funnel events of the self ledger. Names follow funnel-audit/ga4-plan.md so the same moments can later go to GA4. */
-export const FUNNEL_CLIENT_EVENT_NAMES = ["page_view", "share_completed"] as const;
+export const FUNNEL_CLIENT_EVENT_NAMES = ["page_view", "share_completed", "chemi_result_next"] as const;
 export const FUNNEL_SERVER_EVENT_NAMES = [
   "fan_verification_started",
   "fan_verification_submitted",
@@ -57,9 +57,24 @@ export const sharePropertiesSchema = z.object({
 }).strict();
 export type ShareProperties = z.infer<typeof sharePropertiesSchema>;
 
+/**
+ * The list under a 케미 result: `view` once per result that shows it, `open` when a cell is tapped, `arrive` when the
+ * tapped content reaches its own result. Recorded for the anonymous tab session so one visit can be followed.
+ */
+const loopContentSchema = z.enum(["fortune", "saju", "star", "tarot", "run", "match"]);
+const loopFromSchema = z.enum([...loopContentSchema.options, "none"]);
+const loopMove = { from: loopFromSchema, row: z.enum(["creator", "content"]), to: loopContentSchema };
+export const chemiNextPropertiesSchema = z.discriminatedUnion("step", [
+  z.object({ step: z.literal("view"), from: loopFromSchema }).strict(),
+  z.object({ step: z.literal("open"), ...loopMove }).strict(),
+  z.object({ step: z.literal("arrive"), ...loopMove }).strict(),
+]);
+export type ChemiNextProperties = z.infer<typeof chemiNextPropertiesSchema>;
+
 const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
 const pageViewKey = new RegExp(`^page-view:${uuid}$`);
 const shareKey = new RegExp(`^share:${uuid}:completed$`);
+const chemiNextKey = new RegExp(`^chemi-next:${uuid}$`);
 
 /** Screens that are never counted: staff tools and sign-in plumbing. */
 const untrackedPath = /^\/(?:admin|operator|creator|api|auth|connect)(?:\/|$)/;
@@ -94,14 +109,17 @@ type EventShape = {
   celebrityId: string | null; liveEventId: string | null; missionId: string | null; benefitId: string | null;
 };
 
-/** Mirrors the record_product_event_v1 rules of 20261219010000 for the two browser events. */
+/** Mirrors the record_product_event_v1 rules of 20261219010000 and 20270116180000 for the browser events. */
 export function validateFunnelClientEvent(event: EventShape, context: z.RefinementCtx): void {
-  if (event.eventName !== "page_view" && event.eventName !== "share_completed") return;
+  const rules = {
+    page_view: ["web.page_view", pageViewKey, pageViewPropertiesSchema],
+    share_completed: ["web.share", shareKey, sharePropertiesSchema],
+    chemi_result_next: ["web.chemi_result", chemiNextKey, chemiNextPropertiesSchema],
+  } as const;
+  if (!Object.hasOwn(rules, event.eventName)) return;
+  const [source, key, properties] = rules[event.eventName as keyof typeof rules];
   const noEntities = [event.celebrityId, event.liveEventId, event.missionId, event.benefitId].every((id) => id === null);
-  const valid = event.eventName === "page_view"
-    ? noEntities && event.source === "web.page_view" && pageViewKey.test(event.idempotencyKey)
-      && pageViewPropertiesSchema.safeParse(event.properties).success
-    : noEntities && event.source === "web.share" && shareKey.test(event.idempotencyKey)
-      && sharePropertiesSchema.safeParse(event.properties).success;
+  const valid = noEntities && event.source === source && key.test(event.idempotencyKey)
+    && properties.safeParse(event.properties).success;
   if (!valid) context.addIssue({ code: "custom", message: `Invalid ${event.eventName} event` });
 }

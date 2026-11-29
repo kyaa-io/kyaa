@@ -4,6 +4,7 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanSheet } from "@/components/fan-ui/fan-dialog";
 import { ReadingText, useReadingCopy } from "@/features/chemi/i18n/reading-ui";
+import { SharedCount } from "./shared-count";
 import styles from "./result-actions.module.css";
 
 function subscribeToViewport(callback: () => void) {
@@ -43,17 +44,20 @@ export function ResultActions({
   lead?: ReactNode;
 }) {
   return (
-    <div className={styles.row} data-result-actions="">
-      {onShare ? (
-        <FanAction disabled={sharing} onClick={onShare}>
-          <ReadingText id="share" />
+    <div className={styles.actions}>
+      <div className={styles.row} data-result-actions="">
+        {onShare ? (
+          <FanAction disabled={sharing} onClick={onShare}>
+            <ReadingText id="share" />
+          </FanAction>
+        ) : (
+          lead
+        )}
+        <FanAction href={`/chemi?locale=${locale}`}>
+          <ReadingText id="otherGames" />
         </FanAction>
-      ) : (
-        lead
-      )}
-      <FanAction href={`/chemi?locale=${locale}`}>
-        <ReadingText id="otherGames" />
-      </FanAction>
+      </div>
+      {onShare ? <SharedCount locale={locale} /> : null}
     </div>
   );
 }
