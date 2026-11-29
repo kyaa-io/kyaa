@@ -20,6 +20,14 @@
 
 검증 명령: `node --test scripts/search-health.test.mjs`, `node scripts/search-health.mjs`. 출력 위치는 `SEARCH_HEALTH_OUTPUT`으로 지정한다. 검사 대상 호스트는 운영 kyaa로 고정되어 있다.
 
+## 구조화 데이터
+
+공개 페이지 종류마다 구조화 데이터 하나(`seo/structured-data.ts`, 출력은 `StructuredDataScript`): 홈 Organization·WebSite, 가이드 FAQPage, 크리에이터·팬 페이지 ProfilePage, LIVE 상세 Event, 공지 상세 Article. 값은 화면에 이미 보이는 공개 필드만 쓰고 원문을 바꾸지 않는다. 팬 수·예약·시청 주소·예매 주소·공지 본문은 넣지 않는다. `sameAs`는 크리에이터가 공개한 채널 주소 그대로이며 기계가 읽는 식별 주소라 UTM을 붙이지 않는다(사람이 누르는 링크가 아니므로 공통 외부 링크 측정 대상이 아니다). 검색 대상이 아닌 화면(캘린더 탭, 끝난 정기 LIVE, 짧은 안내 공지, kyaa wave 팬 페이지)에는 넣지 않는다. 주소·언어는 메타데이터의 canonical과 같은 값이다.
+
+## AI 봇 접근 점검
+
+`node scripts/ai-bot-access.mjs [--site https://kyaa.io] [--json]`. 읽기 전용 GET만 보낸다. 봇을 학습용(GPTBot·ClaudeBot·CCBot·Google-Extended), 검색용(OAI-SearchBot·Claude-SearchBot·PerplexityBot), 사용자 요청용(ChatGPT-User·Claude-User·Perplexity-User) 세 가지로 나눠 robots.txt 규칙과 봇 이름을 단 요청의 응답 코드를 대표 경로 네 곳에서 본다. 차단·200이 아닌 응답이 있으면 종료 코드 1이다. 학습 봇을 열어 둘지는 정책 판단이며 이 점검은 현재 상태만 보여 준다. 우리 주소에서 이름만 바꾼 요청이라 실제 봇 IP 대역에 대한 CDN 동작은 확인하지 못한다. 사용자 요청용 중 ChatGPT-User·Perplexity-User는 공식 문서상 robots.txt를 따르지 않을 수 있다. 시험: `node --test scripts/ai-bot-access.test.mjs`.
+
 ## 유입 후 전환
 
 관리자 `/admin/traffic`에서 같은 7·30·90일 조건으로 조회한다. 기존 탭 단위 첫 유입 기록을 사용하며 선물 목록·상세도 `benefit` 첫 화면으로 분류한다. 선택 기간 안의 첫 식별 유입 이후 발생한 가입·프로필·예약·응모의 확정 기록을 각각 회원당 한 번 집계한다. 출석이나 팬 인증을 먼저 해야 집계되는 순차 퍼널이 아니다.

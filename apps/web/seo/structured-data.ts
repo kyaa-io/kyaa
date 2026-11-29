@@ -1,6 +1,6 @@
 import { APP_LOCALES } from "@/i18n/locales";
 import { HQ_COUNTRY, HQ_LOCALITY, HQ_NAME, HQ_REGION } from "./global-headquarters";
-import { SITE_URL } from "./metadata";
+import { SITE_URL, canonicalUrl, type SeoLocale } from "./metadata";
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -76,6 +76,115 @@ export function faqStructuredData(faqs: readonly PublicFaq[]) {
         text: answer,
       },
     })),
+  } as const;
+}
+
+const PUBLISHER = {
+  "@type": "Organization",
+  "@id": ORGANIZATION_ID,
+  name: "Sallylab Inc.",
+  url: `${SITE_URL}/`,
+} as const;
+
+/** Only https addresses the page already shows; anything else is left out of the data. Without a base, only absolute addresses pass. */
+function httpsUrl(value: string | null | undefined, base?: string): string | undefined {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value, base);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export type ProfileStructuredInput = {
+  path: string;
+  locale: SeoLocale;
+  name: string;
+  summary: string;
+  image?: string;
+  brand: boolean;
+  /** The creator's own public channels as shown on the page. They are identity addresses, so no UTM is added. */
+  links: readonly (string | null | undefined)[];
+};
+
+/** A creator or fan page: one ProfilePage whose main entity is the person (or brand) shown, with the public values only. */
+export function profileStructuredData(input: ProfileStructuredInput) {
+  const url = canonicalUrl(input.path, input.locale);
+  const image = httpsUrl(input.image, SITE_URL);
+  const sameAs = [...new Set(input.links.map((link) => httpsUrl(link)).filter((link): link is string => Boolean(link)))];
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url,
+    name: `${input.name} | kyaa`,
+    inLanguage: input.locale,
+    isPartOf: { "@id": WEBSITE_ID },
+    mainEntity: {
+      "@type": input.brand ? "Organization" : "Person",
+      name: input.name,
+      ...(input.summary ? { description: input.summary } : {}),
+      ...(image ? { image } : {}),
+      url,
+      ...(sameAs.length ? { sameAs } : {}),
+    },
+  } as const;
+}
+
+export type LiveStructuredInput = {
+  slug: string;
+  locale: SeoLocale;
+  title: string;
+  description: string;
+  startsAt: string;
+  endsAt: string | null;
+  status: "scheduled" | "live" | "ended" | "cancelled";
+  image?: string;
+  performer: { name: string; slug: string };
+};
+
+/** A LIVE detail page: an online Event. The place is this page, never the private watch link or a reservation. */
+export function liveEventStructuredData(input: LiveStructuredInput) {
+  const url = canonicalUrl(`/live/${input.slug}`, input.locale);
+  const image = httpsUrl(input.image, SITE_URL);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: input.title,
+    description: input.description,
+    url,
+    inLanguage: input.locale,
+    startDate: input.startsAt,
+    ...(input.endsAt ? { endDate: input.endsAt } : {}),
+    eventStatus: input.status === "cancelled" ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+    location: { "@type": "VirtualLocation", url },
+    ...(image ? { image: [image] } : {}),
+    performer: { "@type": "Person", name: input.performer.name, url: canonicalUrl(`/${encodeURIComponent(input.performer.slug)}`, input.locale) },
+    organizer: PUBLISHER,
+  } as const;
+}
+
+export type NoticeStructuredInput = {
+  slug: string;
+  locale: SeoLocale;
+  title: string;
+  publishedAt: string;
+};
+
+/** A published notice: the title and date as shown, published by the operator. The body is not copied into the data. */
+export function noticeStructuredData(input: NoticeStructuredInput) {
+  const url = canonicalUrl(`/notices/${input.slug}`, input.locale);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: input.title,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: input.locale,
+    datePublished: input.publishedAt,
+    author: PUBLISHER,
+    publisher: PUBLISHER,
   } as const;
 }
 
