@@ -1,13 +1,11 @@
 import type { AppLocale } from "@/i18n/locales";
-import type { BrandVideoKey, PastEventKey, PastEventMetricKind } from "./domain";
+import type { PastEventKey, PastEventMetricKind } from "./domain";
 
-type Section = "past" | "viral" | "partner" | "adSlot" | "inquire" | "ad" | "loadError" | "retry" | "showLess" | "instagramAsOf";
+type Section = "past" | "watchViral" | "inquire" | "ad" | "loadError" | "retry" | "showLess" | "instagramAsOf";
 
 const sections: Record<Section, Record<AppLocale, string>> = {
   past: { ko: "지난 이벤트", en: "Past events", ja: "過去のイベント", "zh-Hans": "往期活动", "zh-Hant": "往期活動", es: "Eventos anteriores", id: "Event sebelumnya", vi: "Sự kiện đã qua", th: "กิจกรรมที่ผ่านมา", pt: "Eventos anteriores", fr: "Événements passés", ru: "Прошедшие события", mn: "Өмнөх арга хэмжээ" },
-  viral: { ko: "kyaa 바이럴 숏츠", en: "kyaa viral shorts", ja: "kyaa バイラルショート", "zh-Hans": "kyaa 热门短视频", "zh-Hant": "kyaa 熱門短影音", es: "Shorts virales de kyaa", id: "Shorts viral kyaa", vi: "Shorts lan truyền của kyaa", th: "คลิปไวรัลจาก kyaa", pt: "Shorts virais da kyaa", fr: "Shorts viraux kyaa", ru: "Вирусные шортсы kyaa", mn: "kyaa вирал богино бичлэг" },
-  partner: { ko: "브랜드 협업", en: "Brand partnerships", ja: "ブランドコラボ", "zh-Hans": "品牌合作", "zh-Hant": "品牌合作", es: "Colaboraciones de marca", id: "Kolaborasi merek", vi: "Hợp tác thương hiệu", th: "ร่วมงานกับแบรนด์", pt: "Parcerias de marca", fr: "Partenariats de marque", ru: "Партнёрство с брендами", mn: "Брэндийн хамтын ажиллагаа" },
-  adSlot: { ko: "광고 자리", en: "Your ad here", ja: "広告枠", "zh-Hans": "广告位", "zh-Hant": "廣告版位", es: "Espacio publicitario", id: "Ruang iklan", vi: "Vị trí quảng cáo", th: "พื้นที่โฆษณา", pt: "Espaço publicitário", fr: "Espace publicitaire", ru: "Место для рекламы", mn: "Сурталчилгааны зай" },
+  watchViral: { ko: "바이럴 숏츠 보기", en: "Watch viral shorts", ja: "バイラルショートを見る", "zh-Hans": "观看热门短视频", "zh-Hant": "觀看熱門短影音", es: "Ver shorts virales", id: "Lihat shorts viral", vi: "Xem Shorts lan truyền", th: "ดูคลิปไวรัล", pt: "Ver shorts virais", fr: "Voir les shorts viraux", ru: "Смотреть вирусные шортсы", mn: "Вирал богино бичлэг үзэх" },
   inquire: { ko: "광고·협업 문의", en: "Ads & partnerships", ja: "広告・コラボのお問い合わせ", "zh-Hans": "广告与合作咨询", "zh-Hant": "廣告與合作洽詢", es: "Consultar publicidad", id: "Tanya iklan & kolaborasi", vi: "Liên hệ quảng cáo", th: "ติดต่อลงโฆษณา", pt: "Falar sobre anúncios", fr: "Nous contacter", ru: "Обсудить рекламу", mn: "Сурталчилгааны лавлагаа" },
   ad: { ko: "광고", en: "Ad", ja: "広告", "zh-Hans": "广告", "zh-Hant": "廣告", es: "Publicidad", id: "Iklan", vi: "Quảng cáo", th: "โฆษณา", pt: "Publicidade", fr: "Publicité", ru: "Реклама", mn: "Сурталчилгаа" },
   loadError: { ko: "지난 이벤트를 불러오지 못했어요.", en: "Couldn’t load past events.", ja: "過去のイベントを読み込めませんでした。", "zh-Hans": "无法加载往期活动。", "zh-Hant": "無法載入往期活動。", es: "No se pudieron cargar los eventos anteriores.", id: "Event sebelumnya gagal dimuat.", vi: "Không tải được sự kiện đã qua.", th: "โหลดกิจกรรมที่ผ่านมาไม่ได้", pt: "Não foi possível carregar os eventos anteriores.", fr: "Impossible de charger les événements passés.", ru: "Не удалось загрузить прошедшие события.", mn: "Өмнөх арга хэмжээг ачаалж чадсангүй." },
@@ -70,17 +68,6 @@ export function pastEventTitle(locale: AppLocale, key: PastEventKey) {
 }
 export function pastEventDetail(locale: AppLocale, key: PastEventKey) {
   return eventDetails[key]?.[locale] ?? null;
-}
-
-const videoTitles: Record<BrandVideoKey, Partial<Record<AppLocale, string>> & { en: string }> = {
-  "elina-banksy-live": { ko: "엘리나 × 뱅크시 LIVE", en: "Elina × Banksy LIVE" },
-  "changha-runmusic": { ko: "창하 × RUN&MUSIC · 로컬바이브", en: "Changha × RUN&MUSIC · Local Vibe" },
-  "na-pd-wave": { ko: "나영석 PD × KYAA WAVE", en: "Producer Na Young-seok × KYAA WAVE", ja: "ナ・ヨンソクPD × KYAA WAVE", "zh-Hans": "罗暎锡PD × KYAA WAVE", "zh-Hant": "羅暎錫PD × KYAA WAVE" },
-  "gggi-changha": { ko: "GGGI × 창하 굿즈", en: "GGGI × Changha merch", ja: "GGGI × チャンハ グッズ", "zh-Hans": "GGGI × Changha 周边", "zh-Hant": "GGGI × Changha 周邊" },
-};
-
-export function brandVideoTitle(locale: AppLocale, key: BrandVideoKey) {
-  return videoTitles[key][locale] ?? videoTitles[key].en;
 }
 
 /** `2026.10.22` 또는 `2026.09.18 – 10.07`. */

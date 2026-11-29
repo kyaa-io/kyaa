@@ -171,6 +171,23 @@ it('대표 11/15 17:34 덕질배너2: the vertical banner is its own column afte
  expect(none.container.querySelector('[data-dukjil-side-slot]')).toBeNull();
  expect(none.container.querySelector('#benefits-main')).not.toHaveAttribute('data-dukjil-side');
 });
+it('사용자 11/29 덕후인증 좌우 중복: 띠와 오른쪽 칸이 같은 곳을 가리키면 띠에 표시를 달아 1280+ 에서 숨기고, 다른 곳이면 표시하지 않는다',async()=>{
+ duoData(); const asset={id:uid(920),url:'/dukjil-band.webp',width:716,height:320,mimeType:'image/webp',revision:1};
+ const band={id:uid(921),kind:'announcement' as const,celebrityId:null,placement:'dukjil_mid' as const,category:'event' as const,title:'덕후인증 +1,000P',description:'',ctaLabel:'보기',href:'/guide/dukjil',alt:'덕후인증 +1,000P',desktopImage:{...asset,width:2720,height:480},mobileImage:asset};
+ const side={...band,id:uid(922),placement:'dukjil_side' as const,desktopImage:{...asset,url:'/dukjil-side.webp',width:720,height:1200},mobileImage:null};
+ const same=render(<GroupBenefitsScreen locale='ko' banner={band} sideBanner={side}/>);
+ await screen.findByText('글쓰기');
+ expect(same.container.querySelector('[data-dukjil-banner-slot]')).toHaveAttribute('data-side-repeat','');
+ expect(same.container.querySelector('[data-dukjil-side-slot]')).not.toBeNull();
+ same.unmount();
+ const other=render(<GroupBenefitsScreen locale='ko' banner={band} sideBanner={{...side,href:'/guide/other'}}/>);
+ await screen.findByText('글쓰기');
+ expect(other.container.querySelector('[data-dukjil-banner-slot]')).not.toHaveAttribute('data-side-repeat');
+ other.unmount();
+ const bandOnly=render(<GroupBenefitsScreen locale='ko' banner={band}/>);
+ await screen.findByText('글쓰기');
+ expect(bandOnly.container.querySelector('[data-dukjil-banner-slot]')).not.toHaveAttribute('data-side-repeat');
+});
 it('DUO: while the draw rests the card says so with one disabled enter button and no allowance',async()=>{
  duoData();render(<GroupBenefitsScreen locale='ko'/>);
  const lucky=await screen.findByRole('region',{name:groupBenefitsCopy('ko').lucky});

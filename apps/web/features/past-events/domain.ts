@@ -16,46 +16,49 @@ export const INSTAGRAM_COUNTS_AS_OF = "2026.11.28";
 const ELINA_BANKSY_INSTAGRAM = [{ kind: "instagramLikes", value: 16000 }, { kind: "instagramComments", value: 152 }] as const;
 const CHANGHA_RUNMUSIC_INSTAGRAM = [{ kind: "instagramLikes", value: 14000 }, { kind: "instagramComments", value: 113 }] as const;
 
+/** 카드 위 실제 사진·포스터. 둘 이상이면 가로로 나란히 한 칸에 붙인다. `position`은 `object-position`(얼굴·글자가 남는 초점). */
+export type PastEventImage = Readonly<{ src: string; position?: string }>;
+
+/** 그 이벤트의 바이럴 숏츠. 숏츠 보기(`/shorts`)가 재생하는 영상이면 `viewerVideoId`를 채우고, 아니면 원본 게시물로 간다. */
+export type PastEventViral = Readonly<{
+  platform: "Instagram" | "X";
+  href: string;
+  /** 게시물이 스스로 밝힌 광고 표시(#광고). */
+  ad: boolean;
+  viewerVideoId?: string;
+}>;
+
 export type PastEvent = Readonly<{
   key: PastEventKey;
   /** 화면 날짜(`2026.11.08`)와 정렬에 쓰는 마지막 날. */
   startsOn: string;
   endsOn: string;
-  art: string;
-  /** 그림 뒤 옅은 색과 글 판 색. 그림 카드 안에서만 쓴다. */
-  tone: Readonly<{ backdrop: string; panel: string }>;
+  /** 이 행사의 실제 사진·포스터·화면(캐릭터·일러스트 금지, DESIGN.md "실제 이미지가 먼저"). */
+  images: readonly PastEventImage[];
   /** 공개 공지·보도에서 확인한 수치. */
   facts: readonly PastEventMetric[];
+  viral?: PastEventViral;
 }>;
 
+const IMG = "/images/";
 export const PAST_EVENTS: readonly PastEvent[] = [
-  { key: "fanpage-likes", startsOn: "2026-11-17", endsOn: "2026-11-23", art: "/images/past-events/fanpage-likes.webp", tone: { backdrop: "#fff0f6", panel: "#ffd3e4" }, facts: [] },
-  { key: "x-open", startsOn: "2026-11-16", endsOn: "2026-11-17", art: "/images/past-events/x-open.webp", tone: { backdrop: "#fff9e3", panel: "#ffeaa8" }, facts: [] },
+  // 세 크리에이터 사진 나란히. 유나 사진은 얼굴이 가로 55% 쯤이라 60%로 맞춘다(세로 칸에서는 높이에 맞춰 가로만 잘린다).
+  { key: "fanpage-likes", startsOn: "2026-11-17", endsOn: "2026-11-23", images: [
+    { src: `${IMG}celebrities/changha/profile-20261021.webp`, position: "50% 22%" },
+    { src: `${IMG}celebrities/elina/guide-blue-beret-20260912.webp`, position: "50% 22%" },
+    { src: `${IMG}celebrities/yuna/hero-editorial-portrait-20260911.webp`, position: "60% 50%" },
+  ], facts: [] },
+  // 그 이벤트의 키 비주얼(kyaa 하트 태그). X 게시물 캡처는 저장소에 없어 이 소재를 쓴다.
+  { key: "x-open", startsOn: "2026-11-16", endsOn: "2026-11-17", images: [{ src: `${IMG}x-mission/key-visual.webp` }], facts: [] },
   // 당첨 104명 = 공개 당첨 공지(2026.10.30): 스타벅스 1만원 89명 + 안동참마요거트 15명.
-  { key: "runmusic", startsOn: "2026-10-24", endsOn: "2026-10-24", art: "/images/past-events/runmusic.webp", tone: { backdrop: "#fff3ea", panel: "#ffd9bd" }, facts: [{ kind: "winners", value: 104 }, CHANGHA_RUNMUSIC_INSTAGRAM[0]] },
+  { key: "runmusic", startsOn: "2026-10-24", endsOn: "2026-10-24", images: [{ src: `${IMG}runmusic/official-brand.webp` }], facts: [{ kind: "winners", value: 104 }, CHANGHA_RUNMUSIC_INSTAGRAM[0]],
+    viral: { platform: "Instagram", href: "https://www.instagram.com/reel/DebwTL8JOgz/", ad: true } },
   // 업계 관계자 70여 명 = 공개 보도(한국경제 2026.10.29, 공지 kyaa-wave-bloomingbit-1029).
-  { key: "kyaa-wave", startsOn: "2026-10-22", endsOn: "2026-10-22", art: "/images/past-events/kyaa-wave.webp", tone: { backdrop: "#eef6ff", panel: "#cbe4ff" }, facts: [{ kind: "guests", value: 70 }] },
-  { key: "kyaa-wave-fanpage", startsOn: "2026-10-21", endsOn: "2026-10-22", art: "/images/past-events/wave-fanpage.webp", tone: { backdrop: "#edf9f2", panel: "#c9ecd8" }, facts: [] },
-  { key: "elina-banksy", startsOn: "2026-09-18", endsOn: "2026-10-07", art: "/images/past-events/elina-banksy.webp", tone: { backdrop: "#fdeef0", panel: "#f5c9d0" }, facts: [ELINA_BANKSY_INSTAGRAM[0]] },
-];
-
-export type BrandVideoKey = "elina-banksy-live" | "changha-runmusic" | "gggi-changha" | "na-pd-wave";
-export type BrandVideo = Readonly<{
-  key: BrandVideoKey;
-  platform: "Instagram" | "X" | "kyaa";
-  href: string;
-  image: string;
-  /** 게시물이 스스로 밝힌 광고 표시(#광고). */
-  ad: boolean;
-  metrics: readonly PastEventMetric[];
-}>;
-
-/** 크리에이터(유리창) 콜라보·브랜드 라이브·인스타 홍보물. 공개 게시물만 둔다. */
-export const BRAND_VIDEOS: readonly BrandVideo[] = [
-  { key: "elina-banksy-live", platform: "Instagram", href: "https://www.instagram.com/p/Ddg0BMWky_q/", image: "/images/past-events/video/elina-banksy.webp", ad: false, metrics: ELINA_BANKSY_INSTAGRAM },
-  { key: "changha-runmusic", platform: "Instagram", href: "https://www.instagram.com/reel/DebwTL8JOgz/", image: "/images/past-events/video/changha-runmusic.webp", ad: true, metrics: CHANGHA_RUNMUSIC_INSTAGRAM },
-  { key: "na-pd-wave", platform: "X", href: "https://x.com/kyaa_app/status/2122644458340745250", image: "/images/past-events/video/na-pd-wave.webp", ad: false, metrics: [] },
-  { key: "gggi-changha", platform: "kyaa", href: "/gggi", image: "/images/past-events/video/gggi-changha.webp", ad: false, metrics: [] },
+  { key: "kyaa-wave", startsOn: "2026-10-22", endsOn: "2026-10-22", images: [{ src: `${IMG}kyaa-wave/dragon-hill-lodge-exterior.jpg` }], facts: [{ kind: "guests", value: 70 }],
+    viral: { platform: "X", href: "https://x.com/kyaa_app/status/2122644458340745250", ad: false } },
+  { key: "kyaa-wave-fanpage", startsOn: "2026-10-21", endsOn: "2026-10-22", images: [{ src: `${IMG}kyaa-wave/changha-landscape.webp`, position: "30% 40%" }], facts: [] },
+  { key: "elina-banksy", startsOn: "2026-09-18", endsOn: "2026-10-07", images: [{ src: `${IMG}raffles/elina-prize-collection-20260912.webp` }], facts: [ELINA_BANKSY_INSTAGRAM[0]],
+    viral: { platform: "Instagram", href: "https://www.instagram.com/p/Ddg0BMWky_q/", ad: false } },
 ];
 
 const metric = z.object({ kind: z.enum(PAST_EVENT_METRICS), value: z.number().int().positive() });
