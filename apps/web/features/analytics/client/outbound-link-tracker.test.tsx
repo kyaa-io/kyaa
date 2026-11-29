@@ -96,6 +96,12 @@ describe("ad clicks", () => {
     plain!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
     expect(clicks()).toHaveLength(2);
     expect(ad!.getAttribute("href")).toBe("/notices/video?locale=ko");
+    // Counting never cancels the navigation itself.
+    document.body.innerHTML = `<a data-ad-banner="a14add42-75f4-4483-a0d0-1fd24a87ee71" href="/events">Ad</a>`;
+    const untouched = new MouseEvent("click", { bubbles: true, cancelable: true });
+    document.querySelector("a")!.dispatchEvent(untouched);
+    expect(untouched.defaultPrevented).toBe(false);
+    expect(clicks()).toHaveLength(3);
   });
   it("does not count a click that was canceled before it reached the link, such as the end of a swipe", () => {
     document.body.innerHTML = `<div data-ad-banner="${id}"><a href="/events">Ad</a></div>`;
