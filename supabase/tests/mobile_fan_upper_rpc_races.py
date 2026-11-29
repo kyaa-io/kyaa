@@ -100,7 +100,8 @@ else:
     assert all(r['code'] == 0 for r in results), 'Actual quiz/post RPC deadlock'
     assert sql(f"select count(*) from public.quiz_passes where app_user_id='{u3}' and celebrity_id='{c}';") == '1'
     assert sql(f"select count(*) from public.fan_posts where app_user_id='{u3}' and celebrity_id='{c}';") == '1'
-    assert sql(f"select count(*) from public.fan_ticket_activity_awards where app_user_id='{u3}' and celebrity_id='{c}';") == '2'
+    # The passport creates the fan's star (20270117200000), which is rewarded like a pressed one, once.
+    assert sql(f"select string_agg(action_key,',' order by action_key) from public.fan_ticket_activity_awards where app_user_id='{u3}' and celebrity_id='{c}';") == 'comment,reaction,verification'
 sql('drop trigger t2_pause_real_quiz on public.quiz_attempts;drop function public.t2_pause_real_quiz();')
 print('RED actual post/quiz lock inversions reproduced' if red else 'PASS actual two-owner posts and actual same-owner quiz/post RPCs; one reward per source')
 
