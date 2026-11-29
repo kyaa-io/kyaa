@@ -194,7 +194,8 @@
     "release-notes/2026-11-29-fan-rank-seven-day.json",
     "release-notes/2026-11-28-chemi-bgm.json",
     "release-notes/2026-11-29-chemi-type-scene.json",
-    "release-notes/2026-11-29-chemi-type-casual-art.json"
+    "release-notes/2026-11-29-chemi-type-casual-art.json",
+    "release-notes/2026-11-29-chemi-type-tablet-stack.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
