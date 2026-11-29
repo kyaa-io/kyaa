@@ -52,9 +52,8 @@ begin
   perform pg_temp.must_refuse(pg_temp.send('outbound_link_click', '6', link || '{"adSlot":"home_mid"}'), 'slot without ad');
   perform pg_temp.must_refuse(pg_temp.send('outbound_link_click', '7', link || ad || '{"userId":"x"}'), 'click with extra key');
 
-  insert into public.app_users(id,privy_user_id,verified_email) values(admin_user,'did:test:ad-report','ad-report@example.invalid');
-  insert into public.admin_allowlist(id,normalized_verified_email,status)
-    values(admin_allowlist,'ad-report@example.invalid','active');
+  insert into public.app_users(id,privy_user_id,verified_email) values(admin_user,'did:privy:ad-report','ad-report@byus.test');
+  insert into public.admin_allowlist(id,email,role,active) values(admin_allowlist,'ad-report@byus.test','admin',true);
   insert into public.home_banners(id,kind,placement,category,publication_status,sort_order)
     values(fresh,'announcement','home_below_board','ad','draft',9001);
   insert into public.home_banner_localizations(banner_id,locale,title,description,cta_label,href,alt)
