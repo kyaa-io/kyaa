@@ -30,6 +30,9 @@ import { ShareLanding } from "@/features/chemi/ui/result/share-landing";
 import { completeShare } from "@/features/chemi/ui/complete-share";
 import { CHEMI_PASSPORT_DAILY_POINTS } from "@/features/chemi/domain/reward";
 import { ReadingBasisRows } from "@/features/chemi/ui/result/reading-depth";
+import { DaypartNote, DAYPARTS, useOpenDayparts } from "@/features/chemi/ui/result/daypart-note";
+import { sendGa4EventSoon } from "@/features/analytics/client/ga4-client";
+import { daypartKey, daypartLine } from "./daypart-copy";
 import { flowKey, gradeKey, luckValue, periodKey } from "./deep/copy";
 import { englishFieldNotes, englishFortuneBasis, englishFortuneFlow, englishFortuneVoice, englishHeadline, englishSpirits, englishStages } from "./result.en";
 import { fortuneBasis, fortuneFieldDetail, fortuneFieldNote, fortuneFlow } from "./depth";
@@ -242,6 +245,23 @@ export function FortuneResult({
   }
   const back = backHref ?? `/chemi?locale=${locale}`;
   const day = kstDayStart(reading?.kstDate);
+  // 오전·오후·밤 한마디는 기기 현지 시각이 그 시간대 시작을 지나면 열린다(CHEMI-DAYPART-1128). 보는 날이 바뀌면 다시 판단한다.
+  const openDayparts = useOpenDayparts(reading?.kstDate ?? todayKst());
+  const daypartSent = useRef({ readingId: "", seen: new Set<string>() });
+  useEffect(() => {
+    if (!reading || reading.kstDate !== todayKst()) return;
+    const sent = daypartSent.current;
+    if (sent.readingId !== reading.readingId) {
+      daypartSent.current = { readingId: reading.readingId, seen: new Set() };
+      // 같은 날 다시 연 방문: 이 풀이를 이미 받은 뒤의 방문이다. 열려 있던 칸 수와 함께 남긴다.
+      if (reading.replayed) sendGa4EventSoon("chemi_daypart_revisit", { opened: DAYPARTS.filter((key) => openDayparts[key]).length });
+    }
+    for (const key of DAYPARTS)
+      if (openDayparts[key] && !daypartSent.current.seen.has(key)) {
+        daypartSent.current.seen.add(key);
+        sendGa4EventSoon("chemi_daypart_open", { period: key });
+      }
+  }, [reading, openDayparts]);
   const toolbar = (
     <div className={styles.toolbar}>
       <FanAction
@@ -472,6 +492,11 @@ export function FortuneResult({
                     line: korean ? periodLine(key, band(result.periods[key]), character) : uiText(periodKey(key, result.periods[key])),
                   })}
                 </FanText>
+                <DaypartNote
+                  period={key}
+                  open={openDayparts[key]}
+                  text={korean ? daypartLine(key, result.periods[key], character) : uiText(daypartKey(key, result.periods[key]))}
+                />
               </div>
             ))}
           </div>

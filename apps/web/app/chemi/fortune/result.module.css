@@ -215,7 +215,12 @@
 }
 .times > div {
   display: grid;
+  align-content: start;
   gap: var(--space-1);
+}
+/* 칸 사이를 칸 안(막대·한 줄·한마디 4~8)보다 넓게 띄워 한마디가 자기 칸에 붙어 읽히게 한다. */
+.times {
+  row-gap: var(--space-6);
 }
 .section {
   display: grid;
