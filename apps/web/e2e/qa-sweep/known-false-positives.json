@@ -1,0 +1,27 @@
+[
+ {
+  "detector": "hangul-leak",
+  "keyIncludes": "주식회사 셀리랩",
+  "reason": "푸터 사업자 정보 — 한국 법인 등록 표기(법정 원문). 번역 대상 아님으로 보고 제외. 감독 확인 필요"
+ },
+ {
+  "detector": "hangul-leak",
+  "keyIncludes": "김보석",
+  "reason": "푸터 사업자 정보 — 대표자 성명(법정 표기). 감독 확인 필요"
+ },
+ {
+  "detector": "hangul-leak",
+  "keyIncludes": "서울특별시 강남구",
+  "reason": "푸터 사업자 정보 — 사업장 주소(법정 표기). 감독 확인 필요"
+ },
+ {
+  "detector": "hangul-leak",
+  "keyIncludes": "제2026-서울강남-06769호",
+  "reason": "푸터 통신판매업 신고번호(법정 표기)"
+ },
+ {
+  "detector": "hangul-leak",
+  "keyIncludes": "꺄(Kyaa)",
+  "reason": "문서 제목의 서비스 이름 '꺄(Kyaa)' — 브랜드 이름 표기. 감독 확인 필요"
+ }
+]
