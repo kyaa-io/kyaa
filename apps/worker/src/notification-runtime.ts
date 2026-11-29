@@ -80,6 +80,7 @@ async function runFanNotificationsOnce(
       workerId: env.NOTIFICATION_WORKER_ID,
       batchSize: env.NOTIFICATION_WORKER_BATCH_SIZE,
       leaseSeconds: env.NOTIFICATION_WORKER_LEASE_SECONDS,
+      sharedDailyCap: env.WEB_PUSH_DIGEST_MODE === "enabled",
     },
   ).runOnce();
   if(env.NOTIFICATION_EXTERNAL_MODE==="disabled")return push;

@@ -5,8 +5,8 @@ import { createWorkerClient, type WorkerDataClient } from "./data-client.js";
 import { NotificationDeliveryError } from "./notification-domain.js";
 import type { NotificationWorkerEnv } from "./notification-env.js";
 
-// WEB-PUSH-ENABLE-1129. The database decides who gets a push, when, and how many (one per person per local day,
-// none at night); this file only words it and sends it.
+// WEB-PUSH-ENABLE-1129. The database decides who gets a push, when, and how many (post news takes the one promotional
+// slot of the local day, a raffle result alone does not; marked ads are left out; none at night); this file only words it and sends it.
 const digest = z.object({
   digestId: z.uuid(),
   appUserId: z.uuid(),

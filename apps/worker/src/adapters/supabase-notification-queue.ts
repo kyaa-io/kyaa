@@ -64,6 +64,16 @@ export class SupabaseNotificationQueue implements NotificationQueue {
     if (error) throw new Error("notification send permission unavailable");
     return data === true;
   }
+  async takeDailySlot(delivery: NotificationDelivery) {
+    const { data, error } = await this.client.rpc("web_push_take_daily_slot", { p_delivery_id: delivery.id });
+    if (error || (data !== "allowed" && data !== "capped" && data !== "quiet"))
+      throw new Error("notification daily slot unavailable");
+    return data;
+  }
+  async releaseDailySlot(delivery: NotificationDelivery) {
+    const { error } = await this.client.rpc("web_push_release_daily_slot", { p_delivery_id: delivery.id });
+    if (error) throw new Error("notification daily slot unavailable");
+  }
   async complete(delivery: NotificationDelivery) {
     const { data, error } = await this.client.rpc(
       "complete_notification_delivery",
