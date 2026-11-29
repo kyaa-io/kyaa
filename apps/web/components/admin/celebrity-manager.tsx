@@ -9,6 +9,8 @@ import { AdminOperationsShell, type AdminLocale } from "./operations-shell";
 import { useAdminSession } from "./use-admin-session";
 import { NoticeManager } from "./notice-manager";
 import { ImageRoleEditor } from "./image-role-editor";
+import { CreatorDisplayNamesEditor, type AdminDisplayNames } from "./creator-display-names-editor";
+import type { DisplayNameLocale } from "@/features/fanpage/domain/creator-names";
 import { PlatformFollowersEditor, type AdminPlatformFollower } from "./platform-followers-editor";
 import type { FollowerPlatform } from "@/features/rankings/domain/platform-followers";
 import { CREATOR_ROLES, creatorRoleLabel, type CreatorRole } from "@/features/creator/domain/creator-role";
@@ -191,6 +193,7 @@ function CelebrityCms({
     [publicationFilter, setPublicationFilter] =
       useState<PublicationFilter>("all"),
     [followersUnavailable, setFollowersUnavailable] = useState(false),
+    [displayNames, setDisplayNames] = useState<AdminDisplayNames[] | null>(null),
     [state, setState] = useState<"loading" | "ready" | "error" | "saving">(
       "loading",
     ),
@@ -220,7 +223,8 @@ function CelebrityCms({
   const load = useCallback(async () => {
     setState("loading");
     try {
-      const p = (await request("GET")) as { items: Celebrity[]; platformFollowers: AdminPlatformFollower[] | null; followersUnavailable?: boolean };
+      const p = (await request("GET")) as { items: Celebrity[]; platformFollowers: AdminPlatformFollower[] | null; followersUnavailable?: boolean; displayNames?: AdminDisplayNames[] | null };
+      setDisplayNames(p.displayNames ?? null);
       setFollowers(p.platformFollowers ?? []);
       setFollowersUnavailable(p.followersUnavailable === true);
       // A record saved without localizations returns null; one bad row must not break the whole list.
@@ -288,6 +292,11 @@ function CelebrityCms({
     const result = (await request("POST", { action: "save_platform_followers", celebrityId, items: followerItems })) as { platformFollowers: AdminPlatformFollower[] };
     setFollowers((all) => [...all.filter((row) => row.celebrityId !== celebrityId), ...result.platformFollowers]);
     return result.platformFollowers;
+  };
+  const saveDisplayNames = async (celebrityId: string, names: Partial<Record<DisplayNameLocale, string>>) => {
+    const result = (await request("POST", { action: "save_display_names", celebrityId, names })) as { displayNames: AdminDisplayNames[] };
+    setDisplayNames((all) => [...(all ?? []).filter((row) => row.celebrityId !== celebrityId), ...result.displayNames]);
+    return result.displayNames[0]?.names ?? {};
   };
   const updateLoc = (key: keyof Loc, value: string) =>
     setDraft((d) => ({
@@ -868,6 +877,18 @@ function CelebrityCms({
               )}
             </div>
           </form>
+          {current && !current.archivedAt ? (
+            <CreatorDisplayNamesEditor
+              key={current.id}
+              celebrityId={current.id}
+              names={displayNames?.find((row) => row.celebrityId === current.id)?.names ?? {}}
+              englishName={current.localizations.en?.name ?? current.slug}
+              unavailable={displayNames === null}
+              locale={locale}
+              canEdit={canEdit}
+              save={saveDisplayNames}
+            />
+          ) : null}
           {current && !current.archivedAt ? (
             <PlatformFollowersEditor
               key={current.id}

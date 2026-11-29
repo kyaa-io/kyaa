@@ -1,6 +1,6 @@
 {
  "version": 1,
- "approval": "감독 승인 대기 (FB-1129-I18N-LEAK-LINT, 2026-11-29)",
+ "approval": "감독 승인(FB-1129-I18N-LEAK-LINT R2, 2026-11-30): 기준선 얼림 — 새 한글 고정 문자열은 실패. 케미 파일 단위 증명은 후속 작업. data-hangul-ok 는 외부 원문·법정 표기·의도된 두 언어 병기에만.",
  "reasons": {
   "admin-ko": "관리자 콘솔(/admin) 전용 화면. 운영자가 한국어로 쓴다. 영어 관리자 화면(lang=en)의 한글은 남아 있다.",
   "operator-channel": "운영자에게만 가는 채널(운영 텔레그램, 관리자 CSV 내려받기). 회원 화면이 아니다.",
@@ -10,7 +10,6 @@
   "ko-only-channel": "국내 휴대폰(010) 전용 문자 인증. 해외 번호로는 보내지 않는다.",
   "not-screen": "화면에 그대로 쓰지 않는 값(API 오류 본문, 계산 코드 비교값, 쓰지 않는 필드).",
   "unused": "지금 어느 화면에서도 쓰지 않는 컴포넌트·분기(원본 시안 비교용). 다시 쓰려면 언어별 문구부터 만든다.",
-  "bilingual-decision": "일부러 두 언어를 함께 적은 이벤트·무대 화면(X 이벤트 부제, 현장 무대 이름). 영어 화면에 한글이 보인다 — 유지할지 결정 필요.",
   "flag-off-ko": "꺼진 기능의 한국어 전용 화면(chemiTopupEnabled 시험 결제). 켜기 전에 13개 언어 문구가 필요하다.",
   "chemi-ko-source": "케미의 한국어 원본 문장·사주 용어 표·한국어 조사 처리. 다른 언어는 번역 묶음(features/chemi/i18n)이나 번역 도우미(tx)가 대신하는 구조이며, 파일 단위로 모든 경로를 증명하지는 못했다 — 화면 검사 확인 범위는 작업 보고 참조.",
   "chemi-server-ko": "케미 서버의 한국어 풀이·질문 답 생성과 안내 문구. 비한국어 질문 답이 한글로 나가는 경로가 남아 있는지는 확인하지 못했다 — 후속 작업 필요."
@@ -159,14 +158,6 @@
   "apps/web/app/connect/runmusic/page.tsx": {
    "count": 1,
    "reason": "ko-only-event"
-  },
-  "apps/web/app/follow/follow-event.ts": {
-   "count": 1,
-   "reason": "bilingual-decision"
-  },
-  "apps/web/app/s/x/x-mission.tsx": {
-   "count": 1,
-   "reason": "bilingual-decision"
   },
   "apps/web/components/admin/admin-login.tsx": {
    "count": 9,
@@ -331,10 +322,6 @@
   "apps/web/features/runmusic/winner-notice.tsx": {
    "count": 30,
    "reason": "ko-only-event"
-  },
-  "apps/web/features/wave-stage/ui/wave-presentation-panel.tsx": {
-   "count": 2,
-   "reason": "bilingual-decision"
   },
   "apps/web/server/chemi-ask/ai-answer.ts": {
    "count": 75,

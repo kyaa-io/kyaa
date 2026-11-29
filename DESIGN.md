@@ -429,9 +429,9 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 - 상태는 값 + 조건(`응모 가능 3장`). 빈 상태·오류는 `~습니다` 한 문장, 토스트는 `~요`.
 - 대문자 영문 라벨 0. 한국어 화면은 `스탬프`(도장 단독 표기 금지).
 - 아이콘은 lucide 한 세트, 선 1.5, 16·20·24, `FanIcon` 경유. 이모지 0. 도장 그림은 아이콘이 아니라 애셋(`data-art="stamp"`).
-- **한국어가 아닌 화면에 표식 없는 한글 0**(FB-1129-I18N-LEAK-LINT, 사용자 11/29). 화면 글은 언어별 문구에서 읽는다. 크리에이터 이름은 `creatorName(slug, locale, 저장 이름)`(영문 칸이 비었거나 한글이면 이름 표의 영문, ja·th·ru 는 표의 표기).
+- **한국어가 아닌 화면에 표식 없는 한글 0**(FB-1129-I18N-LEAK-LINT, 사용자 11/29). 화면 글은 언어별 문구에서 읽는다. 크리에이터 이름은 `creatorName(slug, locale, 저장 이름)`: ko·en 은 저장 이름, 나머지 11개 언어는 DB `celebrities.display_names`(관리자 크리에이터 화면 '언어별 이름', 비우면 영문) → 코드 표(`creator-names.ts`, DB 에 값이 없을 때의 대비값) → 영문 순이다.
 - **원문 표식**: 남는 한글 원문에는 `원문`, 기계 번역을 보이면 `번역`(13개 언어, `originalMarkCopy`). 칸 전체가 링크인 목록(홈 숏폼·숏폼 격자·접힌 설명)은 `useExternalCaption`+`OriginalMark`(메타 글자 12·muted, 좁으면 다음 줄)이고 원문 보기는 연 화면의 `TranslatedText` 버튼이다. 공지 제목은 번역하지 않고(11/12) `FanTag tone="neutral"` `원문` 표식을 붙인다.
-- 일부러 한글로 적는 자리(법정 사업자 정보, 언어 이름)만 `data-hangul-ok="이유"`.
+- 일부러 한글로 적는 자리(법정 사업자 정보, 언어 이름, 의도된 두 언어 병기)만 `data-hangul-ok="이유"`. `TranslatedText controls={false}` 가 한국어가 아닌 화면에 한글 원문을 그대로 보이면 `원문` 표식이 바로 뒤에 자동으로 붙는다(호출하는 쪽이 따로 달지 않는다).
 
 ## 12. 검사
 - `node scripts/design-lint.mjs` — 새 위반만 실패(기준선 `scripts/design-lint-baseline.json`은 줄이기만). 화면 코드의 한글 고정값(`scripts/hangul-lint.mjs`)도 함께 검사한다.

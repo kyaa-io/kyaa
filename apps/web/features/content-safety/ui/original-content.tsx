@@ -1,27 +1,13 @@
 "use client";
 import { useMemo } from "react";
-import { FanText } from "@/components/fan-ui/fan-text";
-import { originalMarkCopy } from "@/i18n/catalogs/features__content_safety__original";
 import { hasHangul, originalContentProps } from "@/i18n/hangul";
 import type { AppLocale } from "@/i18n/locales";
 import { useAutomaticTranslation } from "./use-automatic-translation";
-import styles from "./original-content.module.css";
 
 export { originalContentProps };
 
-export type OriginalMarkKind = keyof (typeof originalMarkCopy)["ko"];
-
-/** 번역을 보이면 '번역', 한국어가 아닌 화면에 한글 원문을 그대로 두면 '원문', 그 밖은 표식 없음. */
-export function originalMarkKind(shown: string, translated: boolean, locale: AppLocale): OriginalMarkKind | null {
-  if (translated) return "translated";
-  return locale !== "ko" && hasHangul(shown) ? "original" : null;
-}
-
-/** `bare`: inside a `FanTag`, which owns the type. Otherwise the shared metadata text role. */
-export function OriginalMark({ kind, locale, className, bare = false }: { kind: OriginalMarkKind; locale: AppLocale; className?: string; bare?: boolean }) {
-  if (bare) return <span className={className} data-original-mark={kind}>{originalMarkCopy[locale][kind]}</span>;
-  return <FanText role="meta" className={[styles.mark, className ?? ""].filter(Boolean).join(" ")} data-original-mark={kind}>{originalMarkCopy[locale][kind]}</FanText>;
-}
+export { OriginalMark, originalMarkKind, type OriginalMarkKind } from "./original-mark";
+import { OriginalMark, originalMarkKind } from "./original-mark";
 
 /**
  * 칸 전체가 링크·버튼이라 '원문 보기'를 둘 수 없는 자리의 외부 원문 한 줄: 선택 언어 번역을 보이고, 번역이 없거나 실패하면 원문이다.

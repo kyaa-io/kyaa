@@ -51,8 +51,10 @@ export function celebrityHandlers(deps: CmsRouteDeps) {
           id = new URL(request.url).searchParams.get("id");
         const items = await deps.repository.celebrities(admin, id);
         const platformFollowers = await deps.repository.platformFollowers(admin, id).catch(() => null);
+        const displayNames = await deps.repository.displayNames(admin, id).catch(() => null);
         return Response.json({
           items,
+          displayNames,
           platformFollowers,
           followersUnavailable: platformFollowers === null,
           role: admin.role,
@@ -72,6 +74,11 @@ export function celebrityHandlers(deps: CmsRouteDeps) {
         if (body.action === "save_platform_followers") {
           const result = await deps.repository.savePlatformFollowers(admin, c, body.celebrityId, body.items);
           return Response.json({ platformFollowers: result });
+        }
+        if (body.action === "save_display_names") {
+          const result = await deps.repository.saveDisplayNames(admin, c, body.celebrityId, body.names);
+          deps.invalidatePublicContent();
+          return Response.json({ displayNames: result });
         }
         if (body.action === "save") {
           const result = await deps.repository.saveCelebrity(

@@ -51,7 +51,7 @@ describe("platform follower counts write boundary", () => {
     const platformFollowers = vi.fn().mockResolvedValue([{ celebrityId, platform: "instagram", count: 12000 }]);
     const celebrities = vi.fn().mockResolvedValue([]);
     const authorize = vi.fn().mockResolvedValue(admin);
-    const deps: CmsRouteDeps = { authorize, repository: { savePlatformFollowers, platformFollowers, celebrities } as never, invalidatePublicContent: vi.fn() };
+    const deps: CmsRouteDeps = { authorize, repository: { savePlatformFollowers, platformFollowers, celebrities, displayNames: vi.fn().mockResolvedValue([]) } as never, invalidatePublicContent: vi.fn() };
     return { handlers: celebrityHandlers(deps), savePlatformFollowers, platformFollowers, celebrities, authorize };
   };
   const post = (items: unknown) => new Request("https://byus.test/api/admin/celebrities", {
@@ -113,5 +113,47 @@ describe("platform follower counts write boundary", () => {
     const response = await handlers.GET(new Request("https://byus.test/api/admin/celebrities"));
     expect(response.status).toBe(500);
     expect(platformFollowers).not.toHaveBeenCalled();
+  });
+});
+
+describe("creator display names write boundary", () => {
+  const admin = { email: "admin@example.test", role: "operator", appUserId: "11111111-1111-4111-8111-111111111111", allowlistId: "22222222-2222-4222-8222-222222222222" };
+  const make = (displayNames = vi.fn().mockResolvedValue([{ celebrityId, names: { ja: "エリナ" } }])) => {
+    const saveDisplayNames = vi.fn().mockResolvedValue([{ celebrityId, names: { ja: "エリナ" } }]);
+    const invalidatePublicContent = vi.fn();
+    const deps: CmsRouteDeps = { authorize: vi.fn().mockResolvedValue(admin), repository: { saveDisplayNames, displayNames, platformFollowers: vi.fn().mockResolvedValue([]), celebrities: vi.fn().mockResolvedValue([]) } as never, invalidatePublicContent };
+    return { handlers: celebrityHandlers(deps), saveDisplayNames, invalidatePublicContent };
+  };
+  const post = (names: unknown) => new Request("https://byus.test/api/admin/celebrities", {
+    method: "POST", headers: { "content-type": "application/json", authorization: "Bearer token" },
+    body: JSON.stringify({ action: "save_display_names", celebrityId, names }),
+  });
+
+  it("saves the typed names, trimmed, and an empty value clears that language", async () => {
+    const { handlers, saveDisplayNames } = make();
+    const response = await handlers.POST(post({ ja: " エリナ ", fr: "" }));
+    expect(response.status).toBe(200);
+    expect(saveDisplayNames).toHaveBeenCalledWith(expect.anything(), expect.any(String), celebrityId, { ja: "エリナ", fr: "" });
+  });
+
+  it.each([
+    ["Korean letters", { ja: "엘리나" }],
+    ["a language that has no name column", { en: "Elina" }],
+    ["nothing to save", {}],
+    ["a name over 120 characters", { ja: "a".repeat(121) }],
+  ])("rejects %s without writing", async (_name, names) => {
+    const { handlers, saveDisplayNames } = make();
+    const response = await handlers.POST(post(names));
+    expect(response.status).toBe(400);
+    expect(saveDisplayNames).not.toHaveBeenCalled();
+  });
+
+  it("the list read carries the names, and a failed read leaves the list working", async () => {
+    const request = new Request("https://byus.test/api/admin/celebrities", { headers: { authorization: "Bearer token" } });
+    expect((await (await make().handlers.GET(request)).json()).displayNames).toEqual([{ celebrityId, names: { ja: "エリナ" } }]);
+    const failing = make(vi.fn().mockRejectedValue(new Error("function does not exist")));
+    const response = await failing.handlers.GET(request);
+    expect(response.status).toBe(200);
+    expect((await response.json()).displayNames).toBeNull();
   });
 });

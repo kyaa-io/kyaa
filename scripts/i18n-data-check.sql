@@ -7,6 +7,8 @@
 --   missing_ko     : 한국어 행이 없다
 --   no_column_rows : 11개 언어 저장 칸이 없는 행 수(= 전체)
 --   examples       : 고칠 대상 앞 10개(공개 주소 이름)
+-- 두 번째 표 creator_display_names: 공개 크리에이터의 11개 언어 이름 칸(celebrities.display_names, 20270116170000) 중 빈 언어가 있는 수. 빈 언어는 영어 이름으로 보인다.
+--   published · without_any(칸이 전부 빔) · missing_some(일부 언어 빔) · examples(앞 10개)
 begin transaction read only;
 
 with source(area, key, locale, text) as (
@@ -49,5 +51,12 @@ select area,
   count(*) as no_column_rows,
   coalesce(array_to_string((array_agg(key order by key) filter (where not has_en or en_hangul))[1:10], ' '), '') as examples
 from item group by area order by area;
+
+select 'creator_display_names' as area,
+  count(*) as published,
+  count(*) filter (where display_names = '{}'::jsonb) as without_any,
+  count(*) filter (where display_names <> '{}'::jsonb and not display_names ?& array['ja','zh-Hans','zh-Hant','es','id','vi','th','pt','fr','ru','mn']) as missing_some,
+  coalesce(array_to_string((array_agg(slug order by slug) filter (where not display_names ?& array['ja','zh-Hans','zh-Hant','es','id','vi','th','pt','fr','ru','mn']))[1:10], ' '), '') as examples
+from public.celebrities where status = 'published' and archived_at is null;
 
 rollback;

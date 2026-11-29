@@ -45,7 +45,7 @@ function FollowMissionForOwner({ locale, auth, event, children }: { locale: 'ko'
      <header className={xs.title}>
       <FanDisplay role="caption" className={xs.muted}>KYAA × X</FanDisplay>
       <FanHeading as="h1"><FanDisplay role="title" optical>{t.title}</FanDisplay></FanHeading>
-      <FanDisplay role="lead" as="p" className={xs.muted} lang={locale === 'ko' ? 'en' : 'ko'}>{t.subtitle}</FanDisplay>
+      <FanDisplay role="lead" as="p" className={xs.muted} lang={locale === 'ko' ? 'en' : 'ko'} data-hangul-ok="bilingual-event">{t.subtitle}</FanDisplay>
      </header>
      {/* hangul-ok: 언어 이름은 그 언어로 적는다(언어 전환) */}
      <nav className={xs.languages} aria-label="Language"><a href={m.languageHref('en')} lang="en" aria-current={locale === 'en' ? 'page' : undefined}>EN</a><a href={m.languageHref('ko')} lang="ko" data-hangul-ok="language-name" aria-current={locale === 'ko' ? 'page' : undefined}>한국어</a></nav>
