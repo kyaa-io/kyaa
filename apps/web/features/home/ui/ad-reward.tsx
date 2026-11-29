@@ -7,7 +7,6 @@ import type { HomeBanner } from "@/features/home/domain/home-banner";
 import type { AppLocale } from "@/i18n/locales";
 import { useAdRewardRelease } from "./ad-reward-release";
 
-import { formatMileage } from "@/i18n/format-mileage";
 
 const TODAY_PATH = "/api/me/dukjil/ad-reward";
 
@@ -86,6 +85,6 @@ const rewardLabels = {
 
 export function AdRewardBadge({ mark, locale }: { mark: AdRewardMark; locale: AppLocale }) {
   if (!mark) return null;
-  const [offer, received] = rewardLabels[locale](locale === "en" ? formatMileage(mark.points, locale, "always") : new Intl.NumberFormat(locale, { signDisplay: "always" }).format(mark.points));
+  const [offer, received] = rewardLabels[locale](new Intl.NumberFormat(locale, { signDisplay: "always" }).format(mark.points));
   return <span data-ad-reward={mark.kind} role="status"><EarnBadge variant="inline" locale={locale} points={mark.points} pointLabel={mark.kind === "received" ? received : offer} /></span>;
 }

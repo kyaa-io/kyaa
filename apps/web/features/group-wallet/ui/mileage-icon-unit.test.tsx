@@ -11,6 +11,7 @@ import { StanWallet } from "./stan-wallet";
 import { WalletBalances, WalletCard } from "./wallet-card";
 import { EarnBadge } from "@/features/dukjil/ui/earn-badge";
 import { ProofReward } from "@/features/passport-proofs/ui/proofs-tab";
+import { AdRewardBadge } from "@/features/home/ui/ad-reward";
 
 afterEach(cleanup);
 
@@ -44,6 +45,8 @@ const views = (locale: AppLocale) => [
   ["earn pill, small", <EarnBadge key="e5" variant="inline" locale={locale} points={20} size="sm" />],
   ["earn pill, corner", <EarnBadge key="e6" variant="corner" locale={locale} points={20} />],
   ["earn balance", <EarnBadge key="e7" variant="balance" locale={locale} points={1243} />],
+  ["ad reward, before claiming", <AdRewardBadge key="a1" locale={locale} mark={{ kind: "points", points: 20 }} />],
+  ["ad reward, received", <AdRewardBadge key="a2" locale={locale} mark={{ kind: "received", points: 20 }} />],
   ["proof reward", <ProofReward key="p" locale={locale} slug="mina" points={173} summary={null} />],
 ] as const;
 
