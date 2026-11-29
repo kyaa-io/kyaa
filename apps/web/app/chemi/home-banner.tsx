@@ -15,19 +15,27 @@ import styles from "./home.module.css";
 
 const images = {
   christmas: "christmas/pc-27x8.webp",
-  fortune: "fortune/fortune-elina-wide-v2.webp",
-  saju: "saju/saju-changha-wide-v1.webp",
-  zodiac: "star/hero-elina-l-v1.webp",
-  tarot: "tarot/scene-yuna-l.webp",
+  fortune: "fortune/fortune-webtoon-pc-27x8-v4.webp",
+  saju: "saju/saju-webtoon-pc-27x8-v4.webp",
+  zodiac: "star/star-webtoon-pc-27x8-v4.webp",
+  tarot: "tarot/tarot-webtoon-pc-27x8-v4.webp",
   pair: "banner-match.webp",
   run: "banner-run.webp",
 } satisfies Record<(typeof entries)[number][0] | "christmas", string>;
 
+/** 64rem 아래(배너 9:4)에서 쓰는 웹툰 원화. 위 `images` 는 PC 27:8 자리에 맞춰 그린 판이라 얼굴 위가 잘리지 않는다(사용자 11/30 195738). */
+const narrowImages: Partial<Record<keyof typeof images, string>> = {
+  fortune: "fortune/fortune-webtoon-mobile-9x4-v4.webp",
+  saju: "saju/saju-webtoon-mobile-9x4-v4.webp",
+  zodiac: "star/star-webtoon-mobile-9x4-v4.webp",
+  tarot: "tarot/tarot-webtoon-mobile-9x4-v4.webp",
+};
+
 /**
- * 배너 반복 영상 판(`chemi-banner-<id>-loop-<판>`). 첫·끝 프레임이 지금 배너 그림과 같은 판만 넣고, null 이면 그림만 보인다.
- * 운세·사주·타로·별자리 v3 = 수채·파스텔 새 원화(11/25 사용자 선택)로 만든 판. 그림을 바꾸면 영상도 함께 새 판으로 바꾼다.
+ * 배너 반복 영상 판(`chemi-banner-<id>-loop-<판>`). 첫·끝 프레임이 휴대폰 배너 그림과 같은 판만 넣고, null 이면 그림만 보인다.
+ * v4 = 웹툰 원화(9:4, 1404×624). 생성 영상은 PC 1440 배너(1048px, 2배 밀도 2096px)보다 작아 정지 그림보다 흐리므로 48rem 아래에서만 튼다(사용자 11/30 195740).
  */
-const videoVersion = { christmas: null, fortune: "v3", saju: "v3", zodiac: "v3", tarot: "v3", pair: "v1", run: "v1" } satisfies Record<(typeof entries)[number][0] | "christmas", string | null>;
+const videoVersion = { christmas: null, fortune: "v4", saju: "v4", zodiac: "v4", tarot: "v4", pair: "v1", run: "v1" } satisfies Record<(typeof entries)[number][0] | "christmas", string | null>;
 
 export function HomeBanner({
   activities,
@@ -68,9 +76,14 @@ export function HomeBanner({
       onPointerEnter={event => setPointerInside(event.pointerType)} onPointerLeave={() => setPointerInside("")}
       onPointerUp={event => { if (event.pointerType !== "mouse") setPointerInside(""); }} onPointerCancel={() => setPointerInside("")}>
       <div className={styles.artwork} data-content={id}>
-        <img src={`/chemi/${images[id]}`} alt="" />
+        {narrowImages[id] ? (
+          <picture>
+            <source media="(min-width: 64rem)" srcSet={`/chemi/${images[id]}`} />
+            <img src={`/chemi/${narrowImages[id]}`} alt="" />
+          </picture>
+        ) : <img src={`/chemi/${images[id]}`} alt="" />}
         {id === "christmas" && <SceneVideo src="/chemi/christmas/loop" paused={Boolean(pointerInside && pointerInside !== "mouse")} freezeFrame={paused} />}
-        {videoVersion[id] && <SceneVideo src={`/public-assets/cms-assets/chemi/video/chemi-banner-${id}-loop-${videoVersion[id]}`} paused={Boolean(pointerInside && pointerInside !== "mouse")} freezeFrame={paused} objectPosition={id === "tarot" || id === "zodiac" ? "center top" : "center"} />}
+        {videoVersion[id] && <SceneVideo src={`/public-assets/cms-assets/chemi/video/chemi-banner-${id}-loop-${videoVersion[id]}`} mobileOnly paused={Boolean(pointerInside && pointerInside !== "mouse")} freezeFrame={paused} objectPosition={id === "tarot" || id === "zodiac" ? "center top" : "center"} />}
         <div className={styles.caption}>
           <div><span>{copy[type]}</span><div className={styles.faces}>{["changha", "elina", "yuna"].map(person => <img key={person} alt="" src={`/chemi/grow/face-${person}-v1.webp`} />)}</div><FanHeading as="h1" id={titleId}>{copy[id]}</FanHeading></div>
           {href ? (
