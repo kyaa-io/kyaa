@@ -31,7 +31,7 @@ import { managementCopy, sendLabel } from "./management-copy";
 import { roomEntryCopy, roomMessageLabel } from "./room-entry-copy";
 import { roomStatusCopy } from "./room-status-copy";
 import { SourceStatePanel } from "./source-state-panel";
-import { GROUP_CHAT_READ_EVENT } from "./use-chat-unread";
+import { GROUP_CHAT_JUMP_UNREAD_EVENT, GROUP_CHAT_READ_EVENT } from "./use-chat-unread";
 import { GroupRequestError, useGroupRequest } from "./use-group-resource";
 import styles from "./group-chat-room.module.css";
 import roomStyles from "./group-rooms.module.css";
@@ -141,11 +141,23 @@ export function GroupChatRoom({ pageId, slug, locale, onOnlineCount }: { pageId:
       if (line) { node.scrollTop = Math.max(0, line.offsetTop - node.offsetTop - 16); atBottom.current = node.scrollHeight - node.scrollTop - node.clientHeight < NEAR_BOTTOM; }
       else toBottom();
     } else if (lastSeen.current !== last.id) {
-      if (atBottom.current || last.mine) toBottom(); else setFresh(true);
+      if (atBottom.current || last.mine) toBottom();
+      else { setFresh(true); window.dispatchEvent(new Event(GROUP_CHAT_READ_EVENT)); } // 위쪽을 보는 동안 쌓인 새 메시지: 머리의 안 읽은 수를 30초 기다리지 않고 다시 읽는다.
     }
     lastSeen.current = last.id;
     if (atBottom.current) markRead(last.id);
   }, [last, divider, markRead, toBottom]);
+
+  // 머리의 '안 읽은 메시지' 알약: 경계선이 있으면 그 줄로, 없으면(들어온 뒤 새로 온 메시지) 맨 아래로.
+  useEffect(() => {
+    const jump = () => {
+      const node = log.current, line = node?.querySelector<HTMLElement>("[data-unread-line]");
+      if (node && line) { node.scrollTop = Math.max(0, line.offsetTop - node.offsetTop - 16); atBottom.current = node.scrollHeight - node.scrollTop - node.clientHeight < NEAR_BOTTOM; if (atBottom.current && last) markRead(last.id); }
+      else toBottom();
+    };
+    window.addEventListener(GROUP_CHAT_JUMP_UNREAD_EVENT, jump);
+    return () => window.removeEventListener(GROUP_CHAT_JUMP_UNREAD_EVENT, jump);
+  }, [last, markRead, toBottom]);
 
   const [scrollDay, setScrollDay] = useState("");
   const fade = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
