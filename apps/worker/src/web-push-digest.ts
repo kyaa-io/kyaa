@@ -24,7 +24,7 @@ export type WebPushDigest = z.infer<typeof digest>;
 const copy = {
   ko: {
     raffleTitle: "응모 결과가 나왔어요",
-    raffleBody: "지금 결과를 확인해 보세요.",
+    raffleBody: "내 응모 결과를 확인하세요.",
     raffleWithPosts: (n: number) => `최애 새 글 ${n}개도 있어요.`,
     morePosts: (n: number, title: string) => `새 글 ${n}개 · ${title}`,
     fallbackTitle: "최애 새 글이 올라왔어요",
