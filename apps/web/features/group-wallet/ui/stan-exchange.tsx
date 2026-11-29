@@ -14,6 +14,7 @@ import { exchangeSchema } from "@/server/group-wallet/domain";
 import { walletCopy } from "./copy";
 import { loadRewardedGpt, requestRewardedAd, rewardedAdUnit, type RewardedAdState } from "./google-rewarded-ad";
 import { rewardedExchangeCopy, rewardedQuantityCopy, rewardedStopMessage, type RewardedStopKind } from "./rewarded-copy";
+import { useMileageDisplay } from "@/i18n/mileage-display";
 import { runRewardedSession } from "./rewarded-session";
 import { MAX_EXCHANGE_UNITS as MAX_UNITS, usePendingExchange, type PendingExchange as Pending, type PendingExchangeState } from "./use-pending-exchange";
 import styles from "./stan-wallet.module.css";
@@ -36,7 +37,8 @@ function StandaloneExchange(props: ExchangeProps) {
   return <StanExchangeContent {...props} pendingRequest={pendingRequest} />;
 }
 function StanExchangeContent({ locale, points, pointCost, pendingRequest, onSuccess }: ExchangeProps & { pendingRequest: PendingExchangeState }) {
-  const w = walletCopy(locale), rewarded = rewardedExchangeCopy(locale), q = rewardedQuantityCopy(locale);
+  const mileage = useMileageDisplay();
+  const w = walletCopy(locale), rewarded = rewardedExchangeCopy(locale, mileage), q = rewardedQuantityCopy(locale);
   const { request } = useGroupRequest();
   const { storageKey, storageReady, pending, setPending } = pendingRequest;
   const maxQty = Math.max(0, Math.min(MAX_UNITS, Math.floor(points / pointCost)));
@@ -50,7 +52,7 @@ function StanExchangeContent({ locale, points, pointCost, pendingRequest, onSucc
   }, [storageKey]);
   // The press is the opt-in: the ad opens as soon as it is ready.
   useEffect(() => { if (ad === "ready") control.current?.show(); }, [ad]);
-  const stop = (kind: RewardedStopKind, retry?: () => void) => showFanToast({ title: rewardedStopMessage(locale, kind, 0), tone: "error", ...(retry ? { action: { label: w.retry, onClick: retry } } : {}) });
+  const stop = (kind: RewardedStopKind, retry?: () => void) => showFanToast({ title: rewardedStopMessage(locale, kind, 0, mileage), tone: "error", ...(retry ? { action: { label: w.retry, onClick: retry } } : {}) });
   const forget = () => { try { sessionStorage.removeItem(storageKey); } catch { /* nothing stored */ } setPending(null); };
 
   async function submit(input: Pending) {
