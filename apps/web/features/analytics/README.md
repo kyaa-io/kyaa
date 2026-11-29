@@ -84,7 +84,17 @@
 - 관리자 `이벤트 참여자` 화면(`list_admin_event_participants`의 `p_campaign`)은 참여자별 **첫 유입 출처**(source·code)와 출처별 합계, 태그 없는 참여자 수를 보여 주고 CSV에도 `유입` 열을 넣는다. 캠페인별로 회원의 첫 인증 접점만 인정하며 나중에 다른 링크로 들어와도 바뀌지 않는다. 참여 시각보다 5분 넘게 늦게 기록된 첫 접점은 그 참여에 귀속하지 않는다(서버가 받는 시계 오차 한도와 같다).
 - 측정된 회원만 센다. 브라우저 저장소 제한, 차단 도구, 이벤트 API의 rate/오류 시 204 drop 때문에 누락될 수 있으며, 태그 없음은 유입이 없다는 뜻이 아니라 측정되지 않았다는 뜻이다. 좋아요 성공은 측정 실패와 무관하게 진행된다.
 
-beepio·chillsa 광고의 외부 클릭은 같은 이벤트에 등록된 광고 UUID(adId)와 광고주 코드(advertiser)를 함께 기록한다. 일반 링크는 기존 네 속성을 유지한다. ad_impression은 광고가 보이는 탭에서 면적의 절반 이상이 연속 1초 동안 보일 때 탭 세션별로 한 번 기록한다. 두 광고 속성은 UTM에 넣지 않는다. /admin/traffic의 광고 성과와 CSV는 한국 시간 기준으로 선택한 달을 집계한다.
+## 앱 안 광고의 노출·클릭 (2026-11-29, AD-INAPP-TRACKING-1129)
+
+- **무엇을 세나**: `data-ad-banner={광고 ID}`가 붙은 칸은 모두 센다. 허용 ID 목록은 없다. 관리자 배너는 분류가 `광고`면 모든 자리(홈 맨 위 캐러셀 `home_hero`, 홈 랭킹 아래 `home_below_board`, 홈 중간, 이벤트 사이, 팬페이지, 덕질 탭 `dukjil_*`, 게시판 PC 오른쪽 `board_side`, 모임 옆 칸 `groups_sidebar`, 모임 띠 `groups_banner`)에서 자동으로 붙는다. 코드에 고정한 광고 카드(`PAST_EVENT_AD_IDS`)를 새로 넣으면 `read_admin_ad_report`의 목록에도 넣는다(`domain/banner-ad.test.ts`가 대조).
+- **광고 속성**: `adId`, `advertiser`, `adSlot`(광고가 보인 자리). 광고주 이름은 보고 이력이 있는 배너는 `domain/banner-ad.ts`의 고정 이름, 그 밖에는 `data-ad-advertiser`, 우리 화면으로 가면 `kyaa`, 그 밖에는 이동 주소의 도메인 이름(`www.localvibehub.com` → `localvibehub`)이다. UTM에는 넣지 않고 광고주 링크 원문은 바꾸지 않는다.
+- **노출**(`ad_impression`): 보이는 탭에서 면적의 절반 이상이 연속 1초 보였을 때 탭 세션·광고마다 1번(DB 고유 인덱스). 숨은 캐러셀 장(`aria-hidden`·`inert`)은 세지 않는다.
+- **클릭**(`outbound_link_click`): 바깥 광고는 외부 링크 공통 규칙 그대로(민감·다운로드·`data-outbound-tracking="off"` 제외). 우리 화면으로 가는 광고는 `destinationHost=kyaa.io`, `linkKind=website`로 센다(라우터가 브라우저 이동을 취소하기 전 capture 단계).
+- **고유 방문**: 두 이벤트 모두 `anonymous_session_hash`(탭 세션 해시) 열을 가진다. 속성에 세션 값은 없다. `count(distinct anonymous_session_hash)`가 방문 수이며 사람 수가 아니다.
+- **DB 규칙**: `fan_ad_properties`는 값의 모양만 검사한다. 어떤 ID가 실제 광고인지는 보고 함수가 정한다(관리자 배너 + 고정 카드). 저장 규칙이 행을 거부하면 서버 로그에 `product_event_refused_by_ledger_rule`과 제약 이름이 남는다.
+- **보기**: `/admin/traffic`의 광고별 성과(월 합계·일별, CSV, 한국 시간), 광고주 주간 보고는 `supabase/reports/ad-weekly-report.sql`. 게시 중인 광고 배너는 기록이 0이어도 월 표에 남으므로 0이 이어지면 수집부터 확인한다.
+- **적용 순서**: `20270116170000_ad_measurement_all_slots.sql`을 웹보다 먼저 적용한다. 되돌릴 때는 웹 먼저.
+- **지난 기록**: 2026-11-27 저녁부터 이 변경이 배포되기 전까지 로컬바이브 노출과 광고 클릭은 DB가 거부해 남아 있지 않으며 복원할 수 없다.
 
 ## 첫 접점: 회원마다 한 줄 (2026-11-29, ATTRIBUTION-GAP-1128)
 
