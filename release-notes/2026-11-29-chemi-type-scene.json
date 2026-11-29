@@ -1,0 +1,14 @@
+{
+  "changes": [
+    "최애와 MBTI 궁합 첫 화면을 다시 만들었어요. 최애 세 명의 그림이 화면을 채우고, 그 위 카드에서 세 명의 유형을 보여 줘요.",
+    "'내 MBTI 알아요'를 가장 크게 두고, '간단 테스트 하기'와 '자세한 검사 받아 보기'를 그 아래에 작게 두었어요.",
+    "MBTI 입력, 간단 테스트, 결과, 최애 고르기, 궁합, 사주 4글자 화면도 같은 틀로 옮겨 PC에서 왼쪽 일부만 쓰고 오른쪽이 비던 모습을 없앴어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/type",
+  "images": [
+    "release-notes/images/chemi-type-scene-entry-1440.png",
+    "release-notes/images/chemi-type-scene-entry-390.png",
+    "release-notes/images/chemi-type-scene-match-1440.png"
+  ]
+}
