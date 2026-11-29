@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { newYearReading } from "@/server/chemi-engine/newyear";
 import type { AppLocale } from "@/i18n/locales";
+import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanAvatarRail } from "@/components/fan-ui/fan-avatar-rail";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanNumber } from "@/components/fan-ui/fan-number";
@@ -112,6 +113,7 @@ export function NewYearResult({ summary, catalog, locale }: { summary: NewYearSu
       <div className={styles.save}>
         <SaveResultImage frame="poster" primary title={keyword}
           detail={`${copy.title}\n${summary.score} · ${text.goodMonth} ${best}`} art="/chemi/newyear/result-9x16.webp" />
+        <FanAction variant="text" href={`/chemi?locale=${locale}`}>{text.otherGames}</FanAction>
         <FanText as="p" role="meta">{copy.monthly} · {new Intl.NumberFormat(locale, { style: "currency", currency: "KRW" }).format(season.monthlyPriceKrw)}</FanText>
       </div>
     </div>
