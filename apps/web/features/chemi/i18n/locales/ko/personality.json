@@ -52,7 +52,12 @@
     "letterF": "감정",
     "letterJ": "판단",
     "letterP": "인식",
-    "backToList": "케미 목록"
+    "backToList": "케미 목록",
+    "chartLabel": "MBTI 유형별 궁합표",
+    "level4": "서로 채워요",
+    "level3": "말이 잘 통해요",
+    "level2": "서로 배워요",
+    "level1": "맞춰 가요"
   },
   "quiz": [
     {
