@@ -9,7 +9,10 @@ vi.mock("@/features/content-safety/ui/use-wave-media-upload", () => ({ useWaveMe
 vi.mock("@/features/content-safety/ui/authenticated-media", () => ({ AuthenticatedMedia: ({ asset, play }: { asset: { id: string; kind: string }; play: boolean }) => <span data-testid="media">{asset.kind}:{String(play)}</span> }));
 vi.mock("@/components/fan-ui/fan-toast", () => ({ showFanToast: state.toast }));
 vi.mock("./group-image", () => ({ GroupImage: () => <span /> }));
-vi.mock("@/features/profile/ui/use-member-tier", () => ({ useMemberTier: (ref: unknown) => { if (ref) state.tierAsks.push(ref); return null; } }));
+vi.mock("@/features/profile/ui/use-member-tier", () => ({
+  useMemberTier: (ref: unknown) => { if (ref) state.tierAsks.push(ref); return null; },
+  useMemberStage: (ref: unknown) => { if (ref) state.tierAsks.push(ref); return null; },
+}));
 
 import { GroupChatRoom } from "./group-chat-room";
 import { GROUP_CHAT_READ_EVENT } from "./use-chat-unread";

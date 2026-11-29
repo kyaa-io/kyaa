@@ -49,3 +49,16 @@ it.each([
   Object.assign(futurePayload.items[0].author, { futureField: true });
   expect(current.parse(futurePayload)).toEqual(payload);
 });
+
+it("adds the stage next to the tier, and keeps a stage of another tier or a null stage out", async () => {
+  const rpc = vi.fn(async () => [
+    { kind: "post", id: first, tier: "Gold", stage: "gold-2" },
+    { kind: "post", id: second, tier: "Silver", stage: "gold-1" },
+  ]);
+  const payload = { items: posts, nextCursor: null };
+  const response = await withAuthorTiers(rpc, "read_fan_posts", { p_slug: "creator" }, structuredClone(payload), new Request("https://example.test", { headers: authorTierRequestHeaders }));
+  expect(postPageSchema.parse(response).items.map(item => [item.author.tier, item.author.stage])).toEqual([["Gold", "gold-2"], ["Silver", undefined]]);
+  const nullStage = vi.fn(async () => [{ kind: "post", id: first, tier: "Bronze", stage: null }]);
+  const older = await withAuthorTiers(nullStage, "read_fan_posts", { p_slug: "creator" }, structuredClone(payload), new Request("https://example.test", { headers: authorTierRequestHeaders }));
+  expect(postPageSchema.parse(older).items[0]!.author).toMatchObject({ tier: "Bronze" });
+});
