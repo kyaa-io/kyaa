@@ -56,6 +56,9 @@ export class SupabaseProductEventRepository implements ProductEventRepository {
       p_properties: input.properties,
     });
     if (error) {
+      // A table rule refused the row. It shares the code of an idempotency conflict, so name the rule or the loss reads as a replay.
+      const refusedBy = error.message?.match(/violates check constraint "([a-z0-9_]+)"/)?.[1];
+      if (refusedBy) console.error("product_event_refused_by_ledger_rule", { eventName: input.eventName, constraint: refusedBy });
       if (error.message?.includes("PRODUCT_EVENT_RATE_LIMITED") || error.code === "54000") {
         throw new ProductEventRepositoryError("RATE_LIMITED");
       }

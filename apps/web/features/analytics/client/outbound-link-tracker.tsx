@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { decorateOutboundUrl, outboundCampaign, outboundKindSchema, outboundPlacementSchema, outboundTrackingAllowed } from "../domain/outbound-link";
-import { observeAdImpressions } from "./observe-ad-impressions";
+import { isOwnAdDestination, readAd } from "../domain/banner-ad";
+import { measurableAdAnchor, observeAdImpressions } from "./observe-ad-impressions";
 import { recordLinkClick } from "./record-link-click";
 
 const REACT_FIBER = "__reactFiber$", REACT_PROPS = "__reactProps$";
@@ -77,18 +78,32 @@ export function trackOutboundLinks(root: Document, pathname: string) {
   };
   scan();
   const observer = new MutationObserver(scan);
-  observer.observe(root.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href", "download", "data-outbound-campaign", "data-outbound-placement", "data-outbound-kind", "data-outbound-tracking"] });
+  observer.observe(root.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-ad-banner", "href", "download", "data-outbound-campaign", "data-outbound-placement", "data-outbound-kind", "data-outbound-tracking"] });
   function click(event: MouseEvent) {
     if (event.defaultPrevented || (event.type === "auxclick" ? event.button !== 1 : event.button !== 0)) return;
     const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
     if (!anchor) return;
     const result = decorate(anchor);
     if (!result) return;
-    const adId = anchor.closest<HTMLElement>("[data-ad-banner]")?.dataset.adBanner;
-    recordLinkClick(result.properties, adId);
+    const ad = anchor.closest("[data-ad-banner]");
+    recordLinkClick(result.properties, ad && readAd(ad, anchor, root.location.origin));
+  }
+  // An ad that leads to our own screen is not an outbound link. It is counted in the capture phase, because the app's router
+  // cancels the browser's navigation before the click reaches the listener above.
+  function ownAdClick(event: MouseEvent) {
+    if (event.defaultPrevented || (event.type === "auxclick" ? event.button !== 1 : event.button !== 0)) return;
+    const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+    const node = anchor?.closest("[data-ad-banner]");
+    if (!anchor || !node || !isOwnAdDestination(anchor.href, root.location.origin) || !measurableAdAnchor(anchor, root.location.origin)) return;
+    const ad = readAd(node, anchor, root.location.origin);
+    if (!ad) return;
+    const marker = root.querySelector<HTMLElement>("[data-outbound-campaign]");
+    recordLinkClick({ destinationHost: "kyaa.io", campaign: outboundCampaign(pathname, marker?.dataset.outboundCampaign), placement: "content", linkKind: "website" }, ad);
   }
   root.addEventListener("click", click);
   root.addEventListener("auxclick", click);
+  root.addEventListener("click", ownAdClick, true);
+  root.addEventListener("auxclick", ownAdClick, true);
   return () => {
     if (retry !== undefined) window.clearTimeout(retry);
     pending.clear();
@@ -96,6 +111,8 @@ export function trackOutboundLinks(root: Document, pathname: string) {
     impressions.stop();
     root.removeEventListener("click", click);
     root.removeEventListener("auxclick", click);
+    root.removeEventListener("click", ownAdClick, true);
+    root.removeEventListener("auxclick", ownAdClick, true);
     for (const [anchor, value] of owned) if (anchor.getAttribute("href") === value.decorated) anchor.setAttribute("href", value.original);
   };
 }
