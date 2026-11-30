@@ -5,7 +5,7 @@ import { FanSkeletonRows } from "@/components/fan-ui/fan-skeleton";
 import type { AppLocale } from "@/i18n/locales";
 import { FanListMeta } from "./fan-list-meta";
 import { sortedFansSchema, type SortedFanMode } from "@/server/group-members/sorted-domain";
-import { GroupPersonHearts, GroupPersonRow, GroupPersonTier } from "./group-person-row";
+import { GroupPersonRow, GroupPersonTier } from "./group-person-row";
 import { groupMembersCopy } from "./group-members-copy";
 import { fanListCopy } from "./fan-list-copy";
 import { useGroupResource } from "./use-group-resource";
@@ -33,7 +33,6 @@ export function SortedFans({ pageId, mode, search, locale }: { pageId: string; m
         key={index} nickname={row.nickname} avatarUrl={row.avatarUrl} tier={row.tier}
         badge={row.tier ? <GroupPersonTier tier={row.tier} stageKey={row.stage} locale={locale}/> : undefined}
         meta={<FanListMeta locale={locale} hearts={row.hearts} stamps={row.stamps} firstJjinfanAt={row.first_jjinfan_at}/>}
-        score={<GroupPersonHearts hearts={row.hearts} locale={locale}/>}
       />)}</ul>
       : resource.loading ? <FanSkeletonRows rows={6} variant="member" className={styles.skeleton}/>
       : <div className={styles.empty} role="status">{mode === "friends" && !search ? t.noFriends : t.empty}</div>}

@@ -283,12 +283,6 @@ it('DUO: the server signed-out hint shows login prompts before client auth is re
   expect(requests).toHaveLength(0);
  }finally{v.unmount();auth.ready=true;session.ready=true;}
 });
-it('사용자 결정 B: the stamp words never read as automatic — 9 − (n mod 9) more to claim, a full page reads 하트 받기 (the mission book button)',async()=>{
- const {nextHeartLabel}=await import('./stan-lucky-cheer');
- expect(nextHeartLabel('ko',4)).toBe('5칸 더 모으면 받기');expect(nextHeartLabel('ko',0)).toBe('9칸 더 모으면 받기');expect(nextHeartLabel('ko',9)).toBe('하트 받기');expect(nextHeartLabel('ko',13)).toBe('5칸 더 모으면 받기');
- expect(nextHeartLabel('en',4)).toBe('5 more to claim');expect(nextHeartLabel('ja',9)).toBe('ハートを受け取る');
-});
-
 it.each([true,false])('keeps the passport link without a heart claim when claimed is %s',async(claimed)=>{
  withFavorite();roadmapBody={passportId:uid(900),celebrityId:uid(901),hearts:3,pages:[{pageNo:1,slots:Array.from({length:9},(_,i)=>({slotNo:i+1,kind:null,state:'filled',stampId:null,clearedAt:null})),filled:9,claimable:!claimed,claimed,locked:false,lockedReason:null}]};
  render(<MyHeartExchange locale='ko'/>);

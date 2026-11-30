@@ -2,7 +2,6 @@ import type { TranslatedMessage } from "../messages";
 
 export const messages = {
   "stanFlowStamps": { "ja": "スタンプ", "zh-Hans": "印章", "zh-Hant": "印章", "es": "Sellos", "id": "Stempel", "vi": "Con dấu", "th": "ตราประทับ", "pt": "Carimbos", "fr": "Tampons", "ru": "Штампы" },
-  "stanFlowHearts": { "ja": "ハート", "zh-Hans": "爱心", "zh-Hant": "愛心", "es": "Corazones", "id": "Hati", "vi": "Tim", "th": "หัวใจ", "pt": "Corações", "fr": "Cœurs", "ru": "Сердца" },
   "stanFlowCheer": { "ja": "推しを応援", "zh-Hans": "为最爱应援", "zh-Hant": "為最愛應援", "es": "Apoyar", "id": "Dukung", "vi": "Cổ vũ", "th": "เชียร์", "pt": "Apoiar", "fr": "Soutenir", "ru": "Поддержать" },
   "stanWalletFlows": { "ja": "マイウォレット", "zh-Hans": "我的钱包", "zh-Hant": "我的錢包", "es": "Mi billetera", "id": "Dompet saya", "vi": "Ví của tôi", "th": "กระเป๋าของฉัน", "pt": "Minha carteira", "fr": "Mon portefeuille", "ru": "Мой кошелёк" },
   "stanGuide": { "ja": "案内", "zh-Hans": "说明", "zh-Hant": "說明", "es": "Guía", "id": "Panduan", "vi": "Hướng dẫn", "th": "คู่มือ", "pt": "Guia", "fr": "Guide", "ru": "Правила" },
@@ -21,11 +20,9 @@ export const messages = {
     "ru": "Скоро"
   },
   "stanRuleTicket": { "ja": "{0}Pごとに応募券1枚", "zh-Hans": "每{0}P兑换1张抽奖券", "zh-Hant": "每{0}P兌換1張抽獎券", "es": "1 boleto por cada {0}P", "id": "1 tiket per {0}P", "vi": "{0}P đổi 1 vé", "th": "ทุก {0}P ได้ตั๋ว 1 ใบ", "pt": "1 bilhete a cada {0}P", "fr": "1 ticket tous les {0}P", "ru": "1 билет за каждые {0}P" },
-  "stanRuleHeart": { "ja": "スタンプ{0}個ごとにハート1つ", "zh-Hans": "每{0}个印章换1颗爱心", "zh-Hant": "每{0}個印章換1顆愛心", "es": "1 corazón por cada {0} sellos", "id": "1 hati per {0} stempel", "vi": "{0} con dấu đổi 1 tim", "th": "ทุก {0} ตราประทับ ได้หัวใจ 1 ดวง", "pt": "1 coração a cada {0} carimbos", "fr": "1 cœur tous les {0} tampons", "ru": "1 сердце за каждые {0} штампов" },
   "stanMissionsSection": { "ja": "推し活ミッション", "zh-Hans": "追星任务", "zh-Hant": "追星任務", "es": "Misiones", "id": "Misi", "vi": "Nhiệm vụ", "th": "ภารกิจ", "pt": "Missões", "fr": "Missions", "ru": "Миссии" },
   "stanGateTitle": { "ja": "ログインして推し活を始めよう", "zh-Hans": "登录后开始追星", "zh-Hant": "登入後開始追星", "es": "Inicia sesión para empezar", "id": "Masuk untuk mulai", "vi": "Đăng nhập để bắt đầu", "th": "เข้าสู่ระบบเพื่อเริ่ม", "pt": "Entre para começar", "fr": "Connectez-vous pour commencer", "ru": "Войдите, чтобы начать" },
   "stanGetTicket": { "ja": "応募券 +1枚", "zh-Hans": "抽奖券 +1张", "zh-Hant": "抽獎券 +1張", "es": "+1 boleto", "id": "+1 tiket", "vi": "+1 vé", "th": "ตั๋ว +1 ใบ", "pt": "+1 bilhete", "fr": "+1 ticket", "ru": "+1 билет" },
-  "stanGetHeart": { "ja": "ハート +1", "zh-Hans": "爱心 +1颗", "zh-Hant": "愛心 +1顆", "es": "+1 corazón", "id": "+1 hati", "vi": "+1 trái tim", "th": "หัวใจ +1", "pt": "+1 coração", "fr": "+1 cœur", "ru": "+1 сердце" },
   "stanHeld": { "ja": "保有 {0}", "zh-Hans": "持有 {0}", "zh-Hant": "持有 {0}", "es": "{0} en tu poder", "id": "Dimiliki {0}", "vi": "Đang có {0}", "th": "มีอยู่ {0}", "pt": "{0} em mãos", "fr": "{0} en main", "ru": "Есть {0}" },
   "stanSpend": { "ja": "使用", "zh-Hans": "使用", "zh-Hant": "使用", "es": "Usas", "id": "Dipakai", "vi": "Dùng", "th": "ใช้", "pt": "Você usa", "fr": "Utilisé", "ru": "Тратите" },
   "stanGain": { "ja": "獲得", "zh-Hans": "获得", "zh-Hant": "獲得", "es": "Recibes", "id": "Didapat", "vi": "Nhận", "th": "ได้รับ", "pt": "Você recebe", "fr": "Obtenu", "ru": "Получаете" },
@@ -222,18 +219,6 @@ export const messages = {
     "fr": "Adhésion au fan café",
     "ru": "Вступление в фан-кафе"
   },
-  "heartTitle": {
-    "ja": "ハートで応援",
-    "zh-Hans": "用爱心应援",
-    "zh-Hant": "用愛心應援",
-    "es": "Apoya con corazones",
-    "id": "Dukung dengan hati",
-    "vi": "Cổ vũ bằng trái tim",
-    "th": "เชียร์ด้วยหัวใจ",
-    "pt": "Torça com corações",
-    "fr": "Encourager avec des cœurs",
-    "ru": "Поддержка сердцами"
-  },
   "heartGo": {
     "ja": "{0}を応援する",
     "zh-Hans": "去应援 {0}",
@@ -288,8 +273,6 @@ export const messages = {
   "luckyNoFavorite": {"ja": "推しのラッキードローがここに表示されます", "zh-Hans": "这里会显示最爱的幸运抽奖", "zh-Hant": "這裡會顯示最愛的幸運抽獎", "es": "Aquí verás los sorteos de tu favorito", "id": "Undian favoritmu muncul di sini", "vi": "Rút thăm của thần tượng hiện ở đây", "th": "การลุ้นรางวัลของคนโปรดจะแสดงที่นี่", "pt": "Os sorteios do seu favorito aparecem aqui", "fr": "Les tirages de ton favori s’affichent ici", "ru": "Здесь будут розыгрыши вашего фаворита"},
   "cheerRank": {"ja": "クリエイター順位 {0}位", "zh-Hans": "创作者排名 第{0}名", "zh-Hant": "創作者排名 第{0}名", "es": "Puesto de creador n.º {0}", "id": "Peringkat kreator #{0}", "vi": "Hạng nhà sáng tạo #{0}", "th": "อันดับครีเอเตอร์ #{0}", "pt": "Ranking de criador #{0}", "fr": "Rang créateur n° {0}", "ru": "Место автора: {0}"},
   "cheerRankOut": {"ja": "クリエイター順位 20位圏外", "zh-Hans": "创作者排名 20名以外", "zh-Hant": "創作者排名 20名以外", "es": "Fuera del top 20", "id": "Di luar 20 besar", "vi": "Ngoài top 20", "th": "นอก 20 อันดับแรก", "pt": "Fora do top 20", "fr": "Hors du top 20", "ru": "Вне топ-20"},
-  "cheerMyHearts": {"ja": "自分のハート", "zh-Hans": "我的爱心", "zh-Hant": "我的愛心", "es": "Mis corazones", "id": "Hati saya", "vi": "Tim của tôi", "th": "หัวใจของฉัน", "pt": "Meus corações", "fr": "Mes cœurs", "ru": "Мои сердца"},
-  "cheerNextHeart": {"ja": "あと{0}マスで受け取り", "zh-Hans": "再集{0}格即可领取", "zh-Hant": "再集{0}格即可領取", "es": "{0} más para recibir", "id": "{0} lagi untuk diambil", "vi": "Thêm {0} ô để nhận", "th": "อีก {0} ช่องเพื่อรับ", "pt": "Mais {0} para receber", "fr": "Encore {0} pour recevoir", "ru": "Ещё {0} до получения"},
   "cheerFanRanking": {"ja": "ファン順位を見る", "zh-Hans": "查看粉丝排名", "zh-Hant": "查看粉絲排名", "es": "Ver ranking de fans", "id": "Lihat peringkat penggemar", "vi": "Xem hạng người hâm mộ", "th": "ดูอันดับแฟน", "pt": "Ver ranking de fãs", "fr": "Voir le classement des fans", "ru": "Рейтинг фанатов"},
   "luckyNeedPassport": {"ja": "パスポートを受け取ると応募できます", "zh-Hans": "领取护照后即可报名", "zh-Hant": "領取護照後即可報名", "es": "Consigue el pasaporte para participar", "id": "Ambil paspor untuk ikut", "vi": "Nhận hộ chiếu để tham gia", "th": "รับพาสปอร์ตแล้วจึงสมัครได้", "pt": "Pegue o passaporte para participar", "fr": "Obtiens le passeport pour participer", "ru": "Получите паспорт, чтобы участвовать"},
   "luckyGetPassport": {"ja": "パスポートを受け取る", "zh-Hans": "领取护照", "zh-Hant": "領取護照", "es": "Conseguir pasaporte", "id": "Ambil paspor", "vi": "Nhận hộ chiếu", "th": "รับพาสปอร์ต", "pt": "Pegar passaporte", "fr": "Obtenir le passeport", "ru": "Получить паспорт"},
@@ -301,8 +284,6 @@ export const messages = {
   "stanTabHistory": {"ja": "履歴", "zh-Hans": "记录", "zh-Hant": "紀錄", "es": "Historial", "id": "Riwayat", "vi": "Lịch sử", "th": "ประวัติ", "pt": "Histórico", "fr": "Historique", "ru": "История"},
   "walletPointsHistory": {"ja": "獲得・利用", "zh-Hans": "收支", "zh-Hant": "收支", "es": "Saldo", "id": "Poin masuk & keluar", "vi": "Nhận & dùng", "th": "รับ·ใช้", "pt": "Ganhos e usos", "fr": "Gains et usages", "ru": "Начисления"},
   "walletRateTickets": {"ja": "{0}P = 応募券1枚", "zh-Hans": "{0}P = 1张抽奖券", "zh-Hant": "{0}P = 1張抽獎券", "es": "{0}P = 1 boleto", "id": "{0}P = 1 tiket", "vi": "{0}P = 1 vé", "th": "{0}P = ตั๋ว 1 ใบ", "pt": "{0}P = 1 cupom", "fr": "{0}P = 1 ticket", "ru": "{0}P = 1 билет"},
-  "walletRateStamps": {"ja": "{0}マス = ハート1", "zh-Hans": "{0}格 = 1颗爱心", "zh-Hant": "{0}格 = 1顆愛心", "es": "{0} sellos = 1 corazón", "id": "{0} stempel = 1 hati", "vi": "{0} ô = 1 tim", "th": "{0} ช่อง = หัวใจ 1", "pt": "{0} carimbos = 1 coração", "fr": "{0} tampons = 1 cœur", "ru": "{0} штампов = 1 сердце"},
-  "walletRateHearts": {"ja": "ハート1 = ファン度1", "zh-Hans": "1颗爱心 = 1铁粉值", "zh-Hant": "1顆愛心 = 1鐵粉值", "es": "1 corazón = 1 punto fan", "id": "1 hati = 1 poin fans", "vi": "1 tim = 1 điểm fan", "th": "หัวใจ 1 = แฟนตัวจริง 1", "pt": "1 coração = 1 ponto de fã", "fr": "1 cœur = 1 point fan", "ru": "1 сердце = 1 очко фаната"},
   "walletTicketsValue": {"ja": "{0}枚", "zh-Hans": "{0}张", "zh-Hant": "{0}張", "es": "{0}", "id": "{0}", "vi": "{0}", "th": "{0} ใบ", "pt": "{0}", "fr": "{0}", "ru": "{0}"},
   "missionsReset": {"ja": "0時にリセット", "zh-Hans": "零点重置", "zh-Hant": "零點重置", "es": "Se reinicia a medianoche", "id": "Reset tengah malam", "vi": "Đặt lại lúc 0 giờ", "th": "รีเซ็ตเที่ยงคืน", "pt": "Reinicia à meia-noite", "fr": "Remise à zéro à minuit", "ru": "Сброс в полночь"},
   "missionsTodayDone": {"ja": "今日のミッション完了", "zh-Hans": "今日任务已完成", "zh-Hant": "今日任務已完成", "es": "Misiones de hoy listas", "id": "Misi hari ini selesai", "vi": "Đã xong nhiệm vụ hôm nay", "th": "ภารกิจวันนี้ครบแล้ว", "pt": "Missões de hoje concluídas", "fr": "Missions du jour terminées", "ru": "Задания на сегодня выполнены"},
@@ -322,7 +303,6 @@ export const messages = {
   "luckyNoneYet": {"ja": "過去のラッキードローはありません", "zh-Hans": "没有往期幸运抽奖", "zh-Hant": "沒有往期幸運抽獎", "es": "No hay sorteos anteriores", "id": "Belum ada undian sebelumnya", "vi": "Chưa có đợt rút thăm trước", "th": "ยังไม่มีการลุ้นรางวัลที่ผ่านมา", "pt": "Nenhum sorteio anterior", "fr": "Aucun tirage passé", "ru": "Прошлых розыгрышей нет"},
   "cheerCreator": {"ja": "クリエイター", "zh-Hans": "创作者", "zh-Hant": "創作者", "es": "Creador", "id": "Kreator", "vi": "Nhà sáng tạo", "th": "ครีเอเตอร์", "pt": "Criador", "fr": "Créateur", "ru": "Автор"},
   "cheerRankLabel": {"ja": "順位", "zh-Hans": "排名", "zh-Hant": "排名", "es": "Puesto", "id": "Peringkat", "vi": "Hạng", "th": "อันดับ", "pt": "Posição", "fr": "Rang", "ru": "Место"},
-  "cheerRankBasis": {"ja": "集計ハート · 毎日 00:00", "zh-Hans": "累计爱心 · 每天 00:00", "zh-Hant": "累計愛心 · 每天 00:00", "es": "Corazones totales · diario 00:00", "id": "Total hati · harian 00:00", "vi": "Tổng tim · hằng ngày 00:00", "th": "หัวใจสะสม · ทุกวัน 00:00", "pt": "Corações totais · diário 00:00", "fr": "Cœurs cumulés · chaque jour 00:00", "ru": "Сумма сердец · ежедневно 00:00"},
   "cheerRankValue": {"ja": "{0}位", "zh-Hans": "第{0}名", "zh-Hant": "第{0}名", "es": "#{0}", "id": "#{0}", "vi": "Hạng {0}", "th": "อันดับ {0}", "pt": "#{0}", "fr": "#{0}", "ru": "{0}-е"},
   "cheerRankOutShort": {"ja": "20位圏外", "zh-Hans": "20名以外", "zh-Hant": "20名以外", "es": "Fuera del top 20", "id": "Di luar 20 besar", "vi": "Ngoài top 20", "th": "นอก 20 อันดับ", "pt": "Fora do top 20", "fr": "Hors top 20", "ru": "Вне топ-20"},
   "historyEmpty": {"ja": "履歴はありません", "zh-Hans": "暂无记录", "zh-Hant": "暫無紀錄", "es": "Aún no hay historial", "id": "Belum ada riwayat", "vi": "Chưa có lịch sử", "th": "ยังไม่มีประวัติ", "pt": "Ainda não há histórico", "fr": "Aucun historique", "ru": "Истории пока нет"},

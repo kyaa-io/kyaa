@@ -24,10 +24,7 @@ import { HomeNoticeParticipation } from "@/features/home/ui/home-notice-particip
 import { MissionbookLikeCount } from "@/features/home/ui/missionbook-like-count";
 import { MISSIONBOOK_NOTICE_SLUG } from "@/features/home/domain/missionbook-likes";
 import { followEventPath } from "@/app/follow/follow-event";
-import { mileageDisplayEnabled } from "@/i18n/mileage-env";
 
-// Hearts per claimed mission book page: the claim result in dukjil-types is `hearts: z.literal(1)`, so this mirrors that contract.
-export const HEARTS_PER_PAGE = 1;
 
 function localeHref(path: string, locale: AppLocale): Route {
   return `${path}?locale=${locale}` as Route;
@@ -356,7 +353,7 @@ export function DukjilGuideContent({ locale, model }: { locale: AppLocale; model
         embedded={embedded}
         art={MISSIONBOOK_ART}
         title={title}
-        lead={model ? guideDetailText(locale, "dkgMbLead", [model.slots.length, HEARTS_PER_PAGE]) : undefined}
+        lead={model ? guideDetailText(locale, "dkgMbLead", [model.slots.length]) : undefined}
         actions={<><GuideCta locale={locale} target="mission-book" returnPath={followEventPath} /><Link className={styles.secondary} href={localeHref("/guide/jjinfan", locale)}>{guideText(locale, "dkgLinkJjinfan")}</Link></>}
       >
         <MissionbookLikeCount locale={locale} />
@@ -372,10 +369,10 @@ export function DukjilGuideContent({ locale, model }: { locale: AppLocale; model
           <div className={styles.stack}>
             <FanSectionHeader id="dukjil-reward" title={guideDetailText(locale, "dkgMbRewardTitle")} />
             <ul className={styles.rewards} aria-labelledby="dukjil-reward">
-              <li id="dukjil-heart" data-row="guide-reward">
-                <img src={`/images/dukjil-duo/glyph-${mileageDisplayEnabled() ? "stamp" : "heart"}-160.webp`} alt="" width={56} height={56} />
+              <li id="dukjil-jjinfan" data-row="guide-reward">
+                <img src="/images/dukjil-duo/glyph-stamp-160.webp" alt="" width={56} height={56} />
                 <div>
-                  <FanText role="item" as="strong">{guideDetailText(locale, "dkgMbHeart", [HEARTS_PER_PAGE])}</FanText>
+                  <FanText role="item" as="strong">{guideDetailText(locale, "dkgMbHeart")}</FanText>
                   <FanText role="body" as="p">{guideDetailText(locale, "dkgMbHeartDesc", [model.slots.length])}</FanText>
                   <FanSectionLink href={localeHref("/rankings", locale)}>{rankingsText(locale, "rkTitle")}</FanSectionLink>
                 </div>

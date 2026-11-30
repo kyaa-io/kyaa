@@ -92,26 +92,20 @@ describe("canonical 03 guest home", () => {
     expect(screen.getAllByTestId("home-ranking")).toHaveLength(1);
   });
 
-  it("shows the heart donation strip as 홈배너1 right under the ranking only when the server flag is on", () => {
-    const off = render(<GuestHome {...defaultProps} />);
-    expect(off.container.querySelector("[data-home-heart-donation]")).toBeNull();
-    expect(off.container.querySelector('[data-banner-slot="home_top"]')).toBeNull();
-    off.unmount();
-    const on = render(<GuestHome {...defaultProps} jjinfanGauge />);
-    const top = on.container.querySelector('[data-banner-slot="home_top"]')!;
-    const ranking = on.container.querySelector("#home-ranking")!;
-    expect(top.querySelector("[data-home-heart-donation]")).not.toBeNull();
-    expect(top.querySelector('[data-banner-slot="home-below-ranking"]')).toBeNull();
-    expect(ranking.compareDocumentPosition(top) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(top.textContent).not.toContain("찐팬 100");
+  it("keeps 홈배너1 empty, with no wrapper, until 찐팬 100 starts, whatever the flag says", () => {
+    for (const props of [{}, { jjinfanGauge: true }]) {
+      const { container, unmount } = render(<GuestHome {...defaultProps} {...props} />);
+      expect(container.querySelector('[data-banner-slot="home_top"]')).toBeNull();
+      expect(container.textContent).not.toMatch(/하트/);
+      unmount();
+    }
   });
-  it("puts the 찐팬 100 banner row under the ranking instead of the donation strip when the setting says jjinfan100", () => {
+  it("puts the 찐팬 100 banner row under the ranking when the setting says jjinfan100", () => {
     const { container } = render(<GuestHome {...defaultProps} jjinfanGauge homeTop="jjinfan100" />);
     const top = container.querySelector('[data-banner-slot="home_top"]')!;
     const slot = top.querySelector('[data-banner-slot="home-below-ranking"]')!;
     expect(slot.textContent).toContain("찐팬 100 챌린지");
     expect(slot.querySelector("a")).toHaveAttribute("href", "/yuna?locale=ko&challenge=jjinfan100");
-    expect(container.querySelector("[data-home-heart-donation]")).toBeNull();
     expect(container.querySelector("#home-ranking")!.compareDocumentPosition(top) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(container.querySelectorAll('[data-banner-slot="home-below-ranking"]')).toHaveLength(1);
   });
@@ -122,12 +116,8 @@ describe("canonical 03 guest home", () => {
   };
   const adBanner = { ...bannerFixture, id: "55555555-5555-4555-8555-555555555555", title: "광고", alt: "로컬바이브 광고", href: "https://example.com/localvibe", category: "ad" as const, placement: "home_mid" as const };
   const thinBanner = { ...bannerFixture, id: "44444444-4444-4444-8444-444444444444", title: "얇은 띠", placement: "home_below_board" as const };
-  it("draws the external ad (home_mid) between the hero and the ranking, then 홈배너1 under the ranking and the thin banner after it, in both donation and jjinfan100 modes", () => {
+  it("draws the external ad (home_mid) between the hero and the ranking, then 홈배너1 under the ranking and the thin banner after it, in jjinfan100 mode", () => {
     const hero = '[aria-labelledby="live-heading"]';
-    const donation = render(<GuestHome {...defaultProps} jjinfanGauge homeSlots={{ home_mid: adBanner, home_below_board: thinBanner }} />);
-    order(donation.container, [hero, '[data-banner-size="mid"]', "#home-ranking", '[data-banner-slot="home_top"]', '[data-banner-size="thin"]']);
-    expect(donation.container.querySelector('[data-banner-slot="home_top"] [data-home-heart-donation]')).not.toBeNull();
-    donation.unmount();
     const jjinfan = render(<GuestHome {...defaultProps} jjinfanGauge homeTop="jjinfan100" homeSlots={{ home_mid: adBanner, home_below_board: thinBanner }} />);
     order(jjinfan.container, [hero, '[data-banner-size="mid"]', "#home-ranking", '[data-banner-slot="home_top"] [data-banner-slot="home-below-ranking"]', '[data-banner-size="thin"]']);
   });
@@ -155,13 +145,9 @@ describe("canonical 03 guest home", () => {
     expect(link.querySelector("[data-ad-reward=points]")).toHaveTextContent("+5");
   });
   it("draws nothing for the ad slot when empty, and the ranking follows the hero directly", () => {
-    const donation = render(<GuestHome {...defaultProps} jjinfanGauge />);
-    expect(donation.container.querySelector('[data-banner-size="mid"]')).toBeNull();
-    expect(donation.container.querySelector("[class*=midBanner]")).toBeNull();
-    order(donation.container, ['[aria-labelledby="live-heading"]', "#home-ranking", '[data-banner-slot="home_top"]']);
-    donation.unmount();
     const jjinfan = render(<GuestHome {...defaultProps} jjinfanGauge homeTop="jjinfan100" />);
     expect(jjinfan.container.querySelector('[data-banner-size="mid"]')).toBeNull();
+    expect(jjinfan.container.querySelector("[class*=midBanner]")).toBeNull();
     order(jjinfan.container, ['[aria-labelledby="live-heading"]', "#home-ranking", '[data-banner-slot="home_top"]']);
   });
   it("puts an AdSense unit in the empty ad slot only when its unit ID is set, and keeps the external ad when one is registered", () => {

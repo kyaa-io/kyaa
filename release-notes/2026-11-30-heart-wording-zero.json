@@ -1,0 +1,16 @@
+{
+  "changes": [
+    "덕질미션북 안내에서 찐팬 하트를 빼고, 아홉 칸을 모두 채우면 찐팬이 된다고 알려 드려요.",
+    "팬 목록과 프로필 창, 홈 랭킹을 펼친 줄에서 하트 숫자를 없앴고, 팬 목록은 누적 스탬프가 많은 순서로 보여요.",
+    "홈의 하트 후원 줄과 후원 페이지를 닫았고, 로그인 전 팬 랭킹은 회원이 보는 덕질 순위와 같아졌어요.",
+    "등급 안내와 내 등급 카드에서 하트 개수 조건을 뺐어요. 골드 이상의 조건 숫자는 지금 표시하지 않아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/follow",
+  "images": [
+    "release-notes/images/2026-11-30-heart-removal-mission-book-390.png",
+    "release-notes/images/2026-11-30-heart-removal-tier-guide-390.png",
+    "release-notes/images/2026-11-30-heart-removal-home-390.png",
+    "release-notes/images/2026-11-30-heart-removal-tier-guide-1440.png"
+  ]
+}

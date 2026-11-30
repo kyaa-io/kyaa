@@ -23,11 +23,14 @@ describe('tier guide',()=>{
  back.mockRestore();
  expect(backCalls).toBe(0);
  });
- for(const locale of APP_LOCALES) it(`shows all 11 actual stages in ${locale}`,()=>{
+ for(const locale of APP_LOCALES) it(`shows the five tiers and the stamp conditions without hearts in ${locale}`,()=>{
  const {container}=render(<TierGuide locale={locale}/>);
  expect(screen.getByRole('heading',{level:1,name:tierGuideCopy(locale).title})).toBeTruthy();
- expect(container.querySelectorAll('[data-tier-stage]')).toHaveLength(11);
- expect([...container.querySelectorAll('[data-tier-stage]')].map(el=>el.textContent?.match(/\d+/g)?.at(-1)??'issued')).toEqual(['issued','3','6','1','8','11','14','17','20','24','28']);
+ expect(container.querySelectorAll('tbody tr')).toHaveLength(5);
+ expect([...container.querySelectorAll('[data-tier-stage]')].map(el=>el.textContent?.match(/\d+/g)?.at(-1)??'issued')).toEqual(['issued','3','6']);
+ expect(container.textContent).not.toMatch(/하트|\bhearts?\b|corazón|coração|cœur|\bhati\b(?!-)|trái tim|หัวใจ|ハート|爱心|愛心|сердц/i);
+ // a tier without a condition has no empty cell
+ expect([...container.querySelectorAll('tbody td')].every(cell=>cell.textContent)).toBe(true);
  expect(container.querySelector('img[src="/images/guides/tier-guide.webp"]')).toBeTruthy();
  });
 });

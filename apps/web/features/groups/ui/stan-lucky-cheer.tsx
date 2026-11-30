@@ -2,7 +2,7 @@
 import { RewardIcon } from "@/components/fan-ui/reward-icon";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
-import { ChevronRight, Heart } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { FanAction } from "@/components/fan-ui/fan-action";
@@ -12,7 +12,6 @@ import { FanCount } from "@/components/fan-ui/fan-count-chip";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanSectionLink } from "@/components/fan-ui/fan-section-link";
 import { FanLockedValue } from "@/components/fan-ui/fan-locked-value";
-import { FanNumber } from "@/components/fan-ui/fan-number";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { FanState } from "@/components/fan-ui/fan-state";
 import { fanLoginHref } from "@/components/login-href";
@@ -22,10 +21,7 @@ import { creatorRaffleHref, creatorRafflesHref, creatorRaffleVerificationHref } 
 import type { BenefitEntryState } from "@/features/benefit/domain/benefit-entry";
 import { deliveryLabel } from "@/features/benefit/ui/creator-raffles-screen";
 import { dukjilText } from "@/features/dukjil/ui/dukjil-copy";
-import { RankDelta } from "@/features/rankings/ui/rank-delta";
-import { rankingsText } from "@/features/rankings/ui/rankings-copy";
 import { homeCreatorRankingSchema, type HomeCreatorRankingRow } from "@/features/rankings/domain/types";
-import { FavoritePickMenu } from "@/features/selected-bias/ui/selected-bias-chip";
 import type { SelectedBias } from "@/features/selected-bias/ui/use-selected-bias";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import { walletSchema } from "@/server/group-wallet/domain";
@@ -43,8 +39,6 @@ import duoStyles from "./duo-lucky.module.css";
 type Raffle = RaffleList["raffles"][number];
 /** Tickets one entry takes (user decision 2026-11-08: set per lucky draw, 1 by default; the raffle read has no per-draw cost yet). */
 export const RAFFLE_TICKET_COST = 1;
-/** Stamps that fill a passport page; a full page is one heart (user decision: 9 = 1). */
-export const STAMPS_PER_HEART = 9;
 const LUCKY_CARDS = 2;
 const parseRaffles = (value: unknown) => raffleListSchema.parse(value);
 const recentRafflesSchema = z.object({ items: z.array(z.object({ raffle: raffleListSchema.shape.raffles.element, creator: z.object({ slug: z.string(), name: z.string(), image: z.string().nullable().optional() }) })) });
@@ -60,12 +54,6 @@ const t = (locale: AppLocale, key: Parameters<typeof dukjilText>[1], values?: un
 const shortDate = (value: string, locale: AppLocale) => new Date(value).toLocaleString(locale, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Seoul" });
 const dayDate = (value: string, locale: AppLocale) => new Date(value).toLocaleDateString(locale, { month: "numeric", day: "numeric", timeZone: "Asia/Seoul" });
 const statusOrder = { open: 0, preparing: 1, closed: 2, cancelled: 3 } as const;
-
-/** The stamp gauge's words (사용자 결정 B, 2026-11-09 20:36): a page of 9 becomes a heart only when the fan presses 받기 on the mission book (claim API).
- * Below 9: `N칸 더 모으면 받기`; a full page (n a positive multiple of 9): `하트 받기`, the same words as the mission book's button. */
-export function nextHeartLabel(locale: AppLocale, stamps: number) {
-  return stamps > 0 && stamps % STAMPS_PER_HEART === 0 ? t(locale, "missionClaim") : t(locale, "cheerNextHeart", [STAMPS_PER_HEART - (stamps % STAMPS_PER_HEART)]);
-}
 
 /** The favorite whose lucky draws and rank the 덕질 tab shows: the one chosen in the header, else the followed one. */
 export function stanFavorite(bias: SelectedBias) {
@@ -250,32 +238,3 @@ export function StanRaffleLists({ locale, bias, className }: { locale: AppLocale
   return lists.length ? <div className={className} data-my-raffle-lists="">{lists}</div> : null;
 }
 
-/** 최애 응원 (E4, user decision: cheering spends nothing): my hearts already count toward the favorite's rank, so the card shows that rank,
- * my share and the way to the fan ranking. No send button. F2: the stamps to the next heart live in the wallet's stamp cell only (one value, one shape). */
-export function StanCheer({ locale, bias, guest, hearts }: { locale: AppLocale; bias: SelectedBias; guest: boolean; hearts: number | null }) {
-  const favorite = guest ? null : stanFavorite(bias), slug = favorite?.slug ?? null, title = t(locale, "stanFlowCheer");
-  const rank = useStanRank(locale, slug), selected = bias.selected && bias.selected.slug === slug ? bias.selected : null;
-  const login = fanLoginHref(locale, `/benefits?locale=${locale}`);
-  const pickInner = <><img src="/images/groups/join-community-cutout-20261113.webp" alt="" width={40} height={28} /><span className={styles.name}>{t(locale, "heartPick")}</span><ChevronRight size={16} aria-hidden="true" /></>;
-  const head = bias.status === "loading" ? <span className={styles.who}><FanSkeleton shape="circle" width={40} height={40} /><FanSkeleton width={120} height={20} /></span>
-    : guest ? <span className={styles.who}><span className={styles.avatarIcon}><Heart size={20} aria-hidden="true" /></span><span className={styles.whoText}><FanLockedValue locale={locale} /></span></span>
-    : !favorite ? (bias.options.length ? <FavoritePickMenu locale={locale} bias={bias} className={styles.who}>{pickInner}</FavoritePickMenu> : <Link className={styles.who} href={`/pages/groups?locale=${locale}` as Route}>{pickInner}</Link>)
-    : <Link className={styles.who} href={`/${encodeURIComponent(favorite.slug)}?locale=${locale}` as Route}>
-      {selected ? <img className={styles.avatar} src={selected.image} alt="" width={40} height={40} style={selected.imagePosition ? { objectPosition: selected.imagePosition } : undefined} /> : <span className={styles.avatarIcon}><Heart size={20} aria-hidden="true" /></span>}
-      <span className={styles.whoText}><span className={styles.name}>{favorite.name}</span>
-        <span className={styles.rank}>{rank.loading ? <FanSkeleton width={120} height={16} /> : rank.row ? <>{t(locale, "cheerRank", [rank.row.rank])}{rank.comparable ? <RankDelta delta={rank.row.delta} locale={locale} /> : null}</> : t(locale, "cheerRankOut")}</span></span>
-    </Link>;
-  const heartIcon = <Heart size={20} strokeWidth={1.75} className={styles.heart} aria-hidden="true" />;
-  return <section className={styles.section} id="stan-cheer" tabIndex={-1} aria-labelledby="stan-cheer-title">
-    <div className={`${styles.head} ${styles.plainHead}`}><FanHeading id="stan-cheer-title">{title}</FanHeading></div>
-    <div className={styles.cheer} data-cheer={guest ? "guest" : favorite ? "favorite" : "pick"}>
-      {head}
-      <dl className={styles.numbers}>
-        <div><dt>{t(locale, "cheerMyHearts")}</dt><dd>{guest ? <FanLockedValue locale={locale} /> : hearts === null ? <FanSkeleton width={48} height={24} /> : <FanNumber value={hearts} size="lg" countUp locale={locale} icon={heartIcon} />}</dd></div>
-        {rank.row ? <div><dt>{rankingsText(locale, "rkCumulativeFans")} · {rankingsText(locale, "rkCumulativeHearts")}</dt><dd className={styles.community}>{rank.row.score.toLocaleString(locale)} · {heartIcon}{rank.row.hearts.toLocaleString(locale)}</dd></div> : null}
-      </dl>
-      {/* H1: without a favorite the pick row above is the one way to choose; the button stays for the fan ranking and the guest login. */}
-      {guest || slug ? <FanAction variant="secondary" size="sm" fullWidth className={styles.action} href={guest ? `/pages/groups?locale=${locale}` : `/${encodeURIComponent(slug!)}?tab=members&locale=${locale}`}>{guest ? t(locale, "heartPick") : t(locale, "cheerFanRanking")}</FanAction> : null}
-    </div>
-  </section>;
-}

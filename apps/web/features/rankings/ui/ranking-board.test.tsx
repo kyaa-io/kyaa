@@ -341,7 +341,7 @@ it("draws no gauge bar on any row, and no way-to-first text in the line", async 
   expect(container.querySelector("li[data-row='fan-rank'] [class*='gap']")).toBeNull();
 });
 
-it("opens a fan row with 찐팬하트 and entry tickets, a creator row with passports, stamps and 찐팬 인증 under a star like count; zero stays out and no follower count is made up", async () => {
+it("opens a fan row with entry tickets and no heart cell, a creator row with passports, stamps and 찐팬 인증 under a star like count; zero stays out and no follower count is made up", async () => {
   stubRows(
     [fanRow(1, { points: 900, score: 900, hearts: 12, tickets: 3, totalPoints: 900 }), fanRow(2, { nickname: "빈팬", points: 400, score: 400, hearts: 0, tickets: 0, totalPoints: 400 })],
     [creatorRow(1, { name: "좋아요일등", likes: 50, score: 50, hearts: 77, fans: 9, totalLikes: 50, stats: { passports: 1234, stamps: 5678, proofs: 10 } }),
@@ -352,10 +352,9 @@ it("opens a fan row with 찐팬하트 and entry tickets, a creator row with pass
   const fan = view.container.querySelector("li[data-row='fan-rank']:has([title='하트팬1'])") as HTMLElement;
   fireEvent.click(fan.querySelector("button")!);
   const fanPanel = fan.querySelector("[data-rank-panel]")!.textContent!;
-  expect(fanPanel).toContain("찐팬하트12");
+  expect(fanPanel).not.toMatch(/하트/);
   expect(fanPanel).toContain("응모권3");
-  // 대표 11/14 02:11: only the creator's 찐팬 heart grows (20); the fan row's heart keeps 16.
-  expect(fan.querySelector("[data-rank-panel] [data-unit='hearts']")).toHaveAttribute("width", "16");
+  expect(fan.querySelector("[data-rank-panel] [data-unit='hearts']")).toBeNull();
   const empty = view.container.querySelector("li[data-row='fan-rank']:has([title='빈팬'])") as HTMLElement;
   fireEvent.click(empty.querySelector("button")!);
   expect(empty.querySelector("[data-rank-panel]")!.textContent).not.toMatch(/하트|응모권/);

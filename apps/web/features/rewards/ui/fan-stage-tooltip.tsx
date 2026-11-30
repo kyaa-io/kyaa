@@ -55,8 +55,11 @@ export function FanStageTooltip({
   const pointText = `${points.toLocaleString(numberLocale)}${locale === "ko" ? "점" : translate(locale, localizedMessages.m4a7f9877b120, " points")}`;
 
   const nextText = stageProgress ? fanStageNextText(locale, stageProgress) : null;
+  // No next text is not "top stage": the server may still count the retired heart unit, and then nothing is said.
+  const topStage = Boolean(stageProgress && !stageProgress.next);
+  const stageSentence = nextText ?? (topStage ? locale === "ko" ? "최고 단계 도달" : translate(locale, localizedMessages.m31dac39631a1, "Top stage reached") : null);
   const summary = stageProgress
-    ? `${celebrityName} · ${currentStage}. ${locale === "ko" ? "현재" : translate(locale, localizedMessages.m4e8de5c8493c, "Current")} ${pointText}. ${nextText ?? (locale === "ko" ? "최고 단계 도달" : translate(locale, localizedMessages.m31dac39631a1, "Top stage reached"))}`
+    ? `${celebrityName} · ${currentStage}. ${locale === "ko" ? "현재" : translate(locale, localizedMessages.m4e8de5c8493c, "Current")} ${pointText}.${stageSentence ? ` ${stageSentence}` : ""}`
     : `${celebrityName} · ${currentStage}. ${locale === "ko" ? "현재" : translate(locale, localizedMessages.m4e8de5c8493c, "Current")} ${pointText}`;
 
   const cancelScheduledClose = useCallback(() => {
@@ -189,7 +192,7 @@ export function FanStageTooltip({
   >
     <div className={styles.identity}><strong>{celebrityName}</strong><span aria-hidden="true">·</span><strong>{currentStage}</strong></div>
     <div className={styles.detail}><span>{locale === "ko" ? "현재 점수" : translate(locale, localizedMessages.mc0c42bba1461, "Current points")}</span><strong>{pointText}</strong></div>
-    {stageProgress ? nextText ? <div className={styles.detail}><span>{locale === "ko" ? "다음 단계" : translate(locale, localizedMessages.m8be1f7227bc4, "Next stage")}</span><strong>{nextText}</strong></div> : <div className={styles.reached}>{locale === "ko" ? "최고 단계에 도달했어요" : translate(locale, localizedMessages.m71ff5792a413, "Top stage reached")}</div> : null}
+    {nextText || topStage ? nextText ? <div className={styles.detail}><span>{locale === "ko" ? "다음 단계" : translate(locale, localizedMessages.m8be1f7227bc4, "Next stage")}</span><strong>{nextText}</strong></div> : <div className={styles.reached}>{locale === "ko" ? "최고 단계에 도달했어요" : translate(locale, localizedMessages.m71ff5792a413, "Top stage reached")}</div> : null}
   </div>, document.body) : null;
 
   return <span ref={rootRef} className={joinClassNames(styles.root, variant === "inline" && styles.inlineRoot, className)}>{trigger}{tooltip}</span>;

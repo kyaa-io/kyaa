@@ -426,7 +426,7 @@ const creatorValue = (row: HomeCreatorRankingRow, metric: RankingMetric) => metr
 const statCell = (locale: AppLocale, key: string, label: string, value: number | null | undefined, unit: RankUnitKind) =>
   typeof value === "number" && value > 0 ? [{ key, label, value: value.toLocaleString(locale), unit }] : [];
 /** Every fan row's totals, first in the opened row (사용자 11/12 12:35): the grade (the badge the app uses for it and its name in the viewer's language), then — on the points list — entry tickets,
- * check-in days, posts and hearts. A total the answer does not have, or that is zero, leaves its cell out. */
+ * check-in days and posts. A total the answer does not have, or that is zero, leaves its cell out. */
 const countCell = (locale: AppLocale, key: string, label: string, value: number | null | undefined) =>
   typeof value === "number" && value > 0 ? [{ key, label, value: value.toLocaleString(locale) }] : [];
 const fanStats = (locale: AppLocale, row: HomeFanRankingRow, metric: RankingMetric) => [
@@ -435,7 +435,6 @@ const fanStats = (locale: AppLocale, row: HomeFanRankingRow, metric: RankingMetr
     ...statCell(locale, "tickets", rankingsText(locale, "rkPanelTickets"), row.tickets, "tickets"),
     ...countCell(locale, "attendance", rankingsText(locale, "rkPanelAttendance"), row.attendanceDays),
     ...countCell(locale, "posts", rankingsText(locale, "rkPanelPosts"), row.posts),
-    ...statCell(locale, "hearts", rankingsText(locale, "rkPanelHearts"), row.hearts, "hearts"),
   ] : []),
 ];
 

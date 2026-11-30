@@ -12,17 +12,5 @@ export const messages = {
     "pt": "Minha atividade de fã",
     "fr": "Mon activité de fan",
     "ru": "Моя фан-активность"
-  },
-  "headerStatusHearts": {
-    "ja": "ハート",
-    "zh-Hans": "爱心",
-    "zh-Hant": "愛心",
-    "es": "Corazones",
-    "id": "Hati",
-    "vi": "Tim",
-    "th": "หัวใจ",
-    "pt": "Corações",
-    "fr": "Cœurs",
-    "ru": "Сердца"
   }
 } as const satisfies Record<string, TranslatedMessage>;
