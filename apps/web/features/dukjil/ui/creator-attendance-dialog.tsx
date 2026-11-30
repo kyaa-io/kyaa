@@ -12,7 +12,8 @@ import { EarnBadge } from "./earn-badge";
 import { checkinDayPoints, checkinNumbers, parseAttendanceResult } from "../domain/dukjil-ui";
 import { attendanceTitleKind, attendanceWeek } from "../domain/attendance-week";
 import type { AppLocale } from "@/i18n/locales";
-import { dukjilText } from "./dukjil-copy";
+import { dukjilMileageText, dukjilText } from "./dukjil-copy";
+import { useMileageDisplay } from "@/i18n/mileage-display";
 import { useDukjil } from "./dukjil-provider";
 import { preloadStampPress } from "./stamp-press";
 import { AttendanceWeekCard, attendanceHeading } from "./attendance-week";
@@ -31,6 +32,8 @@ const dialogTitle = (locale: AppLocale, pageName: string | undefined) =>
 
 export function CreatorAttendanceDialog({ open, onClose, reviewHref, pageName }: { open: boolean; onClose: () => void; reviewHref: string; pageName?: string }) {
   const state = useDukjil();
+  const mileage = useMileageDisplay();
+  const text = mileage ? dukjilMileageText : dukjilText;
   const auth = useGroupRequest();
   const titleId = useId();
   const requestKey = useRef<string | null>(null);
@@ -101,7 +104,7 @@ export function CreatorAttendanceDialog({ open, onClose, reviewHref, pageName }:
               </dl>
             )}
           </AttendanceWeekCard>
-          {notice && <div className={styles.state} role="alert"><span>{dukjilText(locale, notice)}</span>{(notice === "dukjilFailed" || notice === "dukjilLoadError") && <FanAction onClick={notice === "dukjilFailed" ? () => void claim() : state.refresh}>{notice === "dukjilFailed" ? dukjilText(locale, "dukjilCheckInShort") : walletCopy(locale).retry}</FanAction>}</div>}
+          {notice && <div className={styles.state} role="alert"><span>{text(locale, notice)}</span>{(notice === "dukjilFailed" || notice === "dukjilLoadError") && <FanAction onClick={notice === "dukjilFailed" ? () => void claim() : state.refresh}>{notice === "dukjilFailed" ? dukjilText(locale, "dukjilCheckInShort") : walletCopy(locale).retry}</FanAction>}</div>}
           {checkedIn ? (
             <p className={styles.checkinDone} role="status">
               <Check size={20} aria-hidden="true" />
@@ -112,7 +115,7 @@ export function CreatorAttendanceDialog({ open, onClose, reviewHref, pageName }:
             <FanAction className={styles.checkinAction} variant="primary" href={reviewHref}>{dukjilText(locale, "dukjilStart")}</FanAction>
           ) : (
             <FanAction className={styles.checkinAction} variant="primary" trailingIcon={<Stamp />} loading={busy || pending} disabled={busy || pending || failure === "cap" || failure === "inactive"} onClick={() => void claim()}>
-              {points === undefined ? dukjilText(locale, "dukjilCheckInShort") : dukjilText(locale, "dukjilClaim", [(points + (bonusToday ? bonus ?? 0 : 0)).toLocaleString(locale)])}
+              {points === undefined ? dukjilText(locale, "dukjilCheckInShort") : text(locale, "dukjilClaim", [(points + (bonusToday ? bonus ?? 0 : 0)).toLocaleString(locale)])}
             </FanAction>
           )}
         </section>

@@ -211,7 +211,8 @@
     "release-notes/2026-11-30-small-hide.json",
     "release-notes/2026-11-30-small-hide-r2.json",
     "release-notes/2026-11-30-small-hide-r3.json",
-    "release-notes/2026-11-30-tier-roman-names.json"
+    "release-notes/2026-11-30-tier-roman-names.json",
+    "release-notes/2026-11-30-promo-dialog-gutter-390.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
@@ -259,7 +260,8 @@
   ],
   "dev-mileage-label": [
     "release-notes/2026-11-27-miles-label.json",
-    "release-notes/2026-11-27-mileage-copy.json"
+    "release-notes/2026-11-27-mileage-copy.json",
+    "release-notes/2026-11-30-mileage-wording.json"
   ],
   "operator-my-link-dev": [
     "release-notes/2026-11-27-operator-my-link.json"

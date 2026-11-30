@@ -13,7 +13,8 @@ import { JJINFAN_CHALLENGE_TARGET } from "@/features/rankings/domain/types";
 import { createDukjilHandlers } from "@/server/dukjil/routes";
 import { buildGuideModel } from "./domain/guide-model";
 import { PROOF_TYPES } from "@/features/passport/domain/proof-types";
-import { existsSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
+import { formatMileage } from "@/i18n/format-mileage";
 import { join } from "node:path";
 import { messages as detailMessages } from "@/i18n/catalogs/features__dukjil-guide__ui__guide-detail";
 import { GROUP_WALLET_POINT_COST } from "@/server/group-wallet/domain";
@@ -362,4 +363,51 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     }
   });
 
+});
+
+describe("개발 환경의 마일리지 표기(DOC-1pam0-MILEAGE-WORDING)", () => {
+  const LEGACY = /포인트|\d\s?P(?![A-Za-z])|하트|Miles/;
+
+  it("한국어 덕질미션북 안내에 포인트·P·하트가 남지 않고 찐팬 스탬프 기준을 말한다", async () => {
+    vi.stubEnv("BYUS_DATA_ENVIRONMENT", "development");
+    try {
+      const model = buildGuideModel(await fetchCatalog(rawPolicy()));
+      const html = renderToStaticMarkup(<DukjilGuideContent locale="ko" model={model} />).replace(/<[^>]+>/g, " ");
+      expect(html).not.toMatch(LEGACY);
+      expect(html).toContain("덕질별 마일리지");
+      expect(html).toContain("5일 연속이면 +12 마일리지");
+      expect(html).toContain("100 마일리지가 모이면 응모권 1장");
+      expect(html).toContain("55~310 마일리지");
+      expect(html).toContain("처음 520 마일리지");
+      expect(html).toContain("5칸을 다 채우면 찐팬이 돼요");
+      expect(html).toContain("찐팬 스탬프");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("13개 언어 모두 P 금액과 포인트·하트 낱말이 남지 않는다", async () => {
+    vi.stubEnv("BYUS_DATA_ENVIRONMENT", "development");
+    const lines: string[] = [];
+    try {
+      const model = buildGuideModel(await fetchCatalog(rawPolicy()));
+      for (const locale of APP_LOCALES) {
+        const html = renderToStaticMarkup(<DukjilGuideContent locale={locale} model={model} />).replace(/<[^>]+>/g, " ");
+        expect(html, locale).not.toMatch(/\d\s?P(?![A-Za-z])/);
+        expect(html, locale).toContain(formatMileage(100, locale));
+        expect(html, locale).not.toMatch(/heart|corazón|coração|cœur|hati|trái tim|หัวใจ|ハート|爱心|愛心|сердц/i);
+        lines.push(`${locale} ok mileage-unit=${formatMileage(100, locale, "auto", "unit")}`);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    if (process.env.DOC_MILEAGE_LOCALES_LOG) writeFileSync(process.env.DOC_MILEAGE_LOCALES_LOG, `${lines.join("\n")}\n`);
+  });
+
+  it("환경이 개발이 아니면 기존 표기를 그대로 둔다", async () => {
+    const model = buildGuideModel(await fetchCatalog(rawPolicy()));
+    const html = renderToStaticMarkup(<DukjilGuideContent locale="ko" model={model} />);
+    expect(html).toContain("덕질별 포인트");
+    expect(html).toContain("100P가 모이면");
+  });
 });

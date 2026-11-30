@@ -60,3 +60,11 @@
 .body:has(> .video, > .youtube) { --notice-body-size:var(--fan-body-size); --notice-body-leading:var(--fan-body-leading); }
 /* 번역하지 않는 제목이 한글 원문일 때 제목 아래 표식(FB-1129). */
 .originalMark { justify-self:start; }
+
+/* FB-1130-POST-DETAIL(195731 "기사 썸네일 및 제목, youtube embedding 하듯이"): 주소만 있는 줄의 기사 카드. 사진이 프레임이고 카드 전체가 링크 하나다. */
+.body .linkCard { display:block; max-width:420px; margin:0 0 var(--space-5); overflow:hidden; border:1px solid var(--color-line); border-radius:var(--radius-card); color:var(--color-ink); text-decoration:none; }
+.body .linkCard img { width:100%; height:auto; aspect-ratio:1200/630; margin:0; border-radius:0; background:var(--color-accent-soft); object-fit:cover; }
+.linkCardText { display:grid; gap:var(--space-1); padding:var(--space-3) var(--space-4); }
+.linkCardTitle { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
+.linkCardSite { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (hover: hover) and (pointer: fine) { .body .linkCard:hover { border-color:var(--color-accent-line); background:var(--color-accent-soft); } }

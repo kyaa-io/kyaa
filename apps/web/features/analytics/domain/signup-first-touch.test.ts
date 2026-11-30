@@ -143,6 +143,15 @@ describe("every sign-up has a first touch", () => {
     expect(signUp(jar, chrome).handoff).toMatchObject({ channel: "search", referrerHost: "www.google.com", landing: "home" });
   });
 
+  it("records a first visit that came from an AI answer, by referrer or by the utm_source the assistant adds", () => {
+    const byReferrer: Jar = new Map();
+    visit(byReferrer, "/elina", chrome, "https://chatgpt.com/");
+    expect(signUp(byReferrer, chrome).handoff).toMatchObject({ channel: "ai", referrerHost: "chatgpt.com", landing: "creator" });
+    const byTag: Jar = new Map();
+    visit(byTag, "/guide?utm_source=chatgpt.com", chrome);
+    expect(signUp(byTag, chrome).handoff).toMatchObject({ channel: "ai", utmSource: "chatgpt.com", landing: "fan_guide" });
+  });
+
   it("never calls a tag with another medium direct", () => {
     const jar: Jar = new Map();
     visit(jar, "/?utm_source=qr&utm_medium=offline&utm_campaign=runmusic", chrome);

@@ -1,4 +1,5 @@
 import { MileageDisplayProvider } from "@/i18n/mileage-display";
+import { mileageDisplayEnabled } from "@/i18n/mileage-env";
 import { MemberEventPopup } from "@/components/banner-slot/member-event-popup";
 import { rewardedExchangeDecision } from "@/features/group-wallet/rewarded-config";
 import { defaultShareImage, SITE_URL, NO_INDEX, isNoContentPath, isPrivatePath, isRehearsalPath, openGraphLocale } from "@/seo/metadata";
@@ -106,7 +107,7 @@ export default async function RootLayout({
         <LocaleProvider initialLocale={locale}>
         <GroupsReleaseProvider enabled={process.env.KYAA_GROUPS_ENABLED === "true"}>
         <ChemiReleaseProvider enabled={process.env.CHEMI_TAB === "true"}>
-        <MileageDisplayProvider value={process.env.BYUS_DATA_ENVIRONMENT === "development"}>
+        <MileageDisplayProvider value={mileageDisplayEnabled()}>
         <GoodsMenuProvider enabled={process.env.KYAA_GOODS_MENU === "true"}>
         <AdRewardReleaseProvider enabled={process.env.KYAA_AD_CLICK_REWARD_ENABLED === "true"}>
         <AccountSwitchReleaseProvider enabled={accountSwitchEnabled({ APP_ENV: process.env.APP_ENV, NODE_ENV: process.env.NODE_ENV })}>

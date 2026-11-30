@@ -9,6 +9,26 @@ vi.mock("@/components/byus-session-provider", () => ({ useByUsSession: () => ({ 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("NoticeBody", () => {
+  it("draws an address line that carries a saved preview as one article card, and a plain line otherwise", () => {
+    const href = "https://news.example/article/1";
+    const card = { href, title: "팬덤 플랫폼 꺄, 'KYAA WAVE' 개최", siteName: "한국경제", image: "https://assets.example/a.webp" };
+    const line = (attrs?: Record<string, unknown>) => ({ type: "paragraph", ...(attrs ? { attrs } : {}), content: [{ type: "text", text: href }] });
+    const shown = render(<NoticeBody locale="ko" document={{ type: "doc", content: [line({ linkCard: card })] }} />);
+    const link = screen.getByRole("link", { name: `${card.title}, 한국경제, 새 창` });
+    expect(link).toHaveAttribute("href", href);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link.querySelector("img")).toHaveAttribute("src", card.image);
+    expect(link).toHaveTextContent("한국경제");
+    expect(shown.container).not.toHaveTextContent(href);
+    shown.unmount();
+    const mongolian = render(<NoticeBody locale="mn" document={{ type: "doc", content: [line({ linkCard: card })] }} />);
+    expect(screen.getByRole("link", { name: `${card.title}, 한국경제, шинэ цонхонд нээгдэнэ` })).toBeTruthy();
+    mongolian.unmount();
+    render(<NoticeBody locale="ko" document={{ type: "doc", content: [line()] }} />);
+    expect(screen.getByRole("link")).toHaveTextContent(href);
+    expect(screen.getByRole("link").querySelector("img")).toBeNull();
+  });
+
   it("renders approved Tiptap JSON without HTML injection and announces external links", () => {
     render(
       <NoticeBody

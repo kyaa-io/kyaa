@@ -36,6 +36,10 @@
 
 익명 세션을 회원과 연결하거나 검색어를 회원 전환에 귀속하지 않는다. 페이지·유입 사이트별 방문은 기존 방문 통계를, 검색어별 노출·클릭은 Search Console을 사용한다. 수집 차단·누락이나 서버 측 측정 실패가 있을 수 있어 이 집계는 업무 원장을 대체하지 않는다. `20261018082738_acquisition_conversion_analytics.sql`을 앱보다 먼저 적용하며, 관련 웹 테스트와 `supabase/tests/acquisition_conversion_analytics.sql`로 권한·기간·중복·완료 조건·비공개 규칙을 검증한다.
 
+## AI 답변 유입 (채널 `ai`)
+
+ChatGPT·Perplexity·Claude·Gemini·Copilot 등의 답변에서 온 방문은 `referral`이 아니라 채널 `ai`로 센다(`acquisition-attribution.ts`의 `AI_ANSWER_HOSTS`, 정확히 일치하는 호스트만). 판정 순서: 명시한 `utm_medium` → 광고 클릭 ID → 어시스턴트가 스스로 붙이는 `utm_source`(ChatGPT는 `chatgpt.com`) → 이전 주소 호스트. 참조 주소가 사라진 방문도 `utm_source`로 잡힌다. 새 열·호스트 저장은 없고 `20270117500000_ai_referral_channel.sql`이 이벤트 입력과 유입 보고의 채널 허용 목록에 `ai`를 더할 뿐이다(`20270116030001`과 같은 방식). `/admin/traffic`의 방문 통계 "유입"과 유입 후 전환 표에 "AI 답변" 행으로 나온다. 1~4명 숨김 규칙은 그대로다. 이 변경 이전의 방문은 `referral`로 남아 있고 다시 나누지 않는다. 가입 때 쿠키의 첫 접점(`signupHandoff`)도 같은 판정을 쓴다. AI 서비스가 리퍼러 없이 열거나 앱 안 브라우저를 쓰면 `direct`로 보일 수 있어 실제보다 적게 잡힌다.
+
 ## 광고 도착의 캠페인·소재 값
 
 `acquisition.session_landing`·`acquisition.identified_handoff`와 가입 첫 접점 쿠키(`kyaa_ft`·`kyaa_lt`)는 `utm_campaign`·`utm_content`를 **이름 규칙**(`domain/utm-tag.ts`: 소문자로 바꾼 뒤 `^[a-z0-9][a-z0-9._-]{0,63}$`, 숫자 9자리 이상 연속·UUID 모양 제외)으로 받는다. 새 광고 이름(`raffle-x-ads`, `v2-soldout`)을 목록에 추가하지 않아도 남는다. URL·이메일·공백·한글·회원 식별자처럼 보이는 값은 버린다. `utm_source`·`utm_medium`은 채널 분류용이라 기존 고정 목록을 유지한다. 익명 도착 기록도 같은 값(`utmSource`·`utmMedium`·`utmCampaign`·`utmContent`·`referrerHost`·`landingPath`)을 속성에 평평하게 싣는다. 회원과 연결하는 값은 아니다. 이 변경 전에 이미 빈 값으로 저장된 기록은 복원하지 못한다.

@@ -24,6 +24,7 @@ import { HomeNoticeParticipation } from "@/features/home/ui/home-notice-particip
 import { MissionbookLikeCount } from "@/features/home/ui/missionbook-like-count";
 import { MISSIONBOOK_NOTICE_SLUG } from "@/features/home/domain/missionbook-likes";
 import { followEventPath } from "@/app/follow/follow-event";
+import { mileageDisplayEnabled } from "@/i18n/mileage-env";
 
 // Hearts per claimed mission book page: the claim result in dukjil-types is `hearts: z.literal(1)`, so this mirrors that contract.
 export const HEARTS_PER_PAGE = 1;
@@ -372,7 +373,7 @@ export function DukjilGuideContent({ locale, model }: { locale: AppLocale; model
             <FanSectionHeader id="dukjil-reward" title={guideDetailText(locale, "dkgMbRewardTitle")} />
             <ul className={styles.rewards} aria-labelledby="dukjil-reward">
               <li id="dukjil-heart" data-row="guide-reward">
-                <img src="/images/dukjil-duo/glyph-heart-160.webp" alt="" width={56} height={56} />
+                <img src={`/images/dukjil-duo/glyph-${mileageDisplayEnabled() ? "stamp" : "heart"}-160.webp`} alt="" width={56} height={56} />
                 <div>
                   <FanText role="item" as="strong">{guideDetailText(locale, "dkgMbHeart", [HEARTS_PER_PAGE])}</FanText>
                   <FanText role="body" as="p">{guideDetailText(locale, "dkgMbHeartDesc", [model.slots.length])}</FanText>
