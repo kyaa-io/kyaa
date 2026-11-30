@@ -223,14 +223,15 @@ it('대표 11/30 굿즈 PC: 지난 이벤트는 작은 카드(compact)이고, �
  await waitFor(()=>expect(none.container.querySelector('[data-past-events]')).not.toBeNull());
  expect(none.container.querySelector('[data-home-block="notices"]')).toBeNull();
 });
-it('대표 11/30 196121: 굿즈 럭키드로우 칸 아래에 응모 방법(설정값)·확률 공개 예정·교환 광고 안내와 준비 중 후보 상품 표가 있고, 응모 버튼은 그대로 비활성이다. 굿즈 메뉴가 꺼지면 없다',async()=>{
+it('대표 11/30 196121: 굿즈 럭키드로우 칸 아래에 마일리지 응모 하나(설정값)·확률 오픈 때 공개 안내와 준비 중 후보 상품 표가 있고, 응모 버튼은 그대로 비활성이다. 굿즈 메뉴가 꺼지면 없다',async()=>{
  duoData();
  const view=render(<GoodsMenuProvider enabled><GroupBenefitsScreen locale='ko'/></GoodsMenuProvider>);
  await waitFor(()=>expect(view.container.querySelector('[data-lucky-guide]')).not.toBeNull());
  const guide=view.container.querySelector('[data-lucky-guide]') as HTMLElement,lucky=view.container.querySelector('[data-lucky-section]')!;
  expect(lucky).toContainElement(guide);
- expect(Array.from(guide.querySelectorAll('li'),item=>item.textContent)).toEqual(['응모하려면 마일리지를 응모권으로 바꿔요. 바꿀 때는 광고를 봐야 해요.','응모 1회 10 마일리지, 10회 연속 100 마일리지','하루 응모 한도는 최애 등급에 따라 100~300회예요.','당첨 확률: 공개 예정']);
+ expect(Array.from(guide.querySelectorAll('li'),item=>item.textContent)).toEqual(['1회 10 마일리지(10연속 100 마일리지)로 응모해요.','마일리지는 출석·글·응원·광고 시청 등으로 모을 수 있어요.','하루 응모 한도는 최애 등급에 따라 100~300회예요.','당첨 확률: 오픈 때 공개']);
  expect(guide.textContent).not.toContain('%');
+ expect(guide.textContent).not.toContain('응모권');
  expect(guide.querySelector('caption')).toHaveTextContent('출시 후보 상품준비 중');
  expect(Array.from(guide.querySelectorAll('tbody tr'),row=>Array.from(row.children,cell=>cell.textContent))).toEqual([['스타벅스 쿠폰','엘리나 x 비피오 케이스'],['칠사 모자','창하 비공개 사진'],['뱅크시 의류','최애 커피챗 티켓'],['','최애 팬미팅 티켓']]);
  expect(guide.querySelector('img, svg')).toBeNull();
