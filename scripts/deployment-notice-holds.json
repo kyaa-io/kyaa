@@ -212,5 +212,10 @@
   ],
   "web-push": [
     "release-notes/2026-11-29-web-push-prompt.json"
+  ],
+  "leftovers-1201-owner-confirm": [
+    "release-notes/2026-12-01-pricing-tier-free-plays.json",
+    "release-notes/2026-12-01-my-passport-switcher.json",
+    "release-notes/2026-12-01-fan-score-one-unit.json"
   ]
 }
