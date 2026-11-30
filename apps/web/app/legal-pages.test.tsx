@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -10,6 +13,16 @@ import { commerceDocuments } from "@/components/legal-commerce-content";
 import TermsPage, { generateMetadata as generateTermsMetadata } from "./terms/page";
 
 const searchParams = (locale?: string) => Promise.resolve({ locale });
+
+/** 번호 순으로 마지막에 함수를 정의한 migration에서 값을 읽는다. */
+function latestSqlValues(name: string, values: RegExp) {
+  const root = join(__dirname, "../../../supabase/migrations");
+  const definition = new RegExp(`create (?:or replace )?function public\\.${name}\\([\\s\\S]*?\\$\\$([\\s\\S]*?)\\$\\$`, "i");
+  const body = readdirSync(root).sort()
+    .map(file => definition.exec(readFileSync(join(root, file), "utf8"))?.[1])
+    .filter(Boolean).at(-1);
+  return values.exec(body ?? "")?.slice(1) ?? [];
+}
 
 describe("public legal pages", () => {
   it("publishes the Korean privacy policy with the confirmed operator and contact", async () => {
@@ -143,16 +156,16 @@ describe("public legal pages", () => {
     expect(container.querySelector("article")).toHaveAttribute("lang", "en");
   });
 
-  it("publishes the Korean pricing page with point items and no cash payment", async () => {
+  it("publishes the Korean pricing page with mileage items and no cash payment", async () => {
     const { container } = render(await PricingPage({ searchParams: searchParams("ko") }));
 
     expect(screen.getByRole("heading", { level: 1, name: "요금 안내" })).toBeInTheDocument();
     expect(screen.getByText("시행일: 2026년 11월 23일")).toBeInTheDocument();
     expect(screen.getByText(/케미 탭에는 현금 결제가 없습니다/)).toBeInTheDocument();
     const table = screen.getAllByRole("table")[0]!;
-    expect(within(table).getByRole("columnheader", { name: "포인트" })).toBeInTheDocument();
-    expect(within(within(table).getByRole("row", { name: /^게임 추가 판 1판/ })).getByRole("cell", { name: "100P → 300P → 500P → 1,000P" })).toBeInTheDocument();
-    expect(within(within(table).getByRole("row", { name: /^오늘의 운세 다른 날짜 1개/ })).getByRole("cell", { name: "10P" })).toBeInTheDocument();
+    expect(within(table).getByRole("columnheader", { name: "마일리지" })).toBeInTheDocument();
+    expect(within(within(table).getByRole("row", { name: /^게임 추가 판 1판/ })).getByRole("cell", { name: /^10 → 30 → 50 → 100\s마일리지$/ })).toBeInTheDocument();
+    expect(within(within(table).getByRole("row", { name: /^오늘의 운세 다른 날짜 1개/ })).getByRole("cell", { name: "10 마일리지" })).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/\d원|토스페이먼츠|출시와 함께|포인트로 유료 상품을 구매할 수 없/);
     expect(screen.getByRole("link", { name: "홈으로 돌아가기" })).toHaveAttribute("href", "/?locale=ko");
     expect(screen.getByRole("combobox", { name: "언어 선택, 현재 한국어" })).toHaveValue("ko");
@@ -173,7 +186,7 @@ describe("public legal pages", () => {
     const { container, unmount } = render(await PricingPage({ searchParams: searchParams("en") }));
     expect(screen.getByRole("heading", { level: 1, name: "Pricing" })).toBeInTheDocument();
     expect(screen.getByText("Effective date: November 23, 2026")).toBeInTheDocument();
-    expect(screen.getAllByText("100P → 300P → 500P → 1,000P").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("10 → 30 → 50 → 100 miles").length).toBeGreaterThan(0);
     expect(container.textContent).not.toMatch(/KRW|Toss/);
     expect(screen.getByRole("combobox", { name: "Choose language, currently English" })).toHaveValue("en");
     expect(container.querySelector("[data-fan-surface]")).toHaveAttribute("lang", "en");
@@ -203,6 +216,26 @@ describe("public legal pages", () => {
         expect(section.table?.rows.length).toBe(english.table?.rows.length);
         expect(section.items?.length).toBe(english.items?.length);
       });
+    }
+  });
+
+  it("shows the Chemi prices the database charges, in mileage", async () => {
+    const extra = latestSqlValues("chemi_game_price", /when 0 then (\d+)\s+when 1 then (\d+)\s+when 2 then (\d+)\s+else (\d+)/);
+    const [fortune] = latestSqlValues("chemi_date_reading_price", /select (\d+)/);
+    expect(extra).toHaveLength(4);
+    expect(fortune).toBeDefined();
+
+    for (const [locale, unit] of [["ko", "마일리지"], ["en", "miles"]] as const) {
+      const [play, date] = commerceDocuments.pricing[locale].sections[0]!.table!.rows;
+      expect(play![1]).toBe(`${extra.join(" → ")}\u00a0${unit}`); // 마지막 값과 단위는 한 줄
+      expect(play![2]).toContain(`${extra[3]} ${unit}`);
+      expect(date![1]).toBe(`${fortune} ${unit}`);
+
+      const { container, unmount } = render(await PricingPage({ searchParams: searchParams(locale) }));
+      // 약관 5조 제목은 약관을 개정할 때까지 그대로라, 그 제목을 인용한 괄호만 남는다.
+      const text = container.querySelector("main")!.textContent!.replace(/\((?:포인트|Points)\)/g, "");
+      expect(text).not.toMatch(/포인트|\bpoints?\b|\dP\b/i);
+      unmount();
     }
   });
 });

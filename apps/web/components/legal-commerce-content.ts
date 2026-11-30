@@ -6,40 +6,40 @@ export type CommerceDocumentId = "pricing" | "refund";
 /**
  * 요금 안내·환불 정책. 한국 소비자법을 따르는 문서라 ko 원문과 en만 둔다.
  * 그 밖의 언어에서는 en 문서를 en 언어 표시로 보인다(화면 틀·라벨은 언어별 번역 그대로).
- * 요금 안내는 2026-11-23 케미 운영 오픈 기준: 현금 결제 없음, 포인트 값은 DB `chemi_game_price(used)`·`chemi_date_reading_price()`(10)와 같아야 한다.
+ * 요금 안내는 2026-11-23 케미 운영 오픈 기준: 현금 결제 없음, 마일리지 값은 DB `chemi_game_price(used)`·`chemi_date_reading_price()`와 같아야 한다(legal-pages.test.tsx가 migration과 대조한다).
  * 환불 정책은 유료 결제 상품이 없는 동안의 안내다(2026-11-23). 결제를 열 때 환불·청약철회 기준을 다시 쓴다.
  */
-const pointHead = {
-  ko: ["항목", "포인트", "이용 기준"],
-  en: ["Item", "Points", "Conditions"],
+const mileageHead = {
+  ko: ["항목", "마일리지", "이용 기준"],
+  en: ["Item", "Miles", "Conditions"],
 } as const;
 
 export const commerceDocuments: Record<CommerceDocumentId, Record<"ko" | "en", LegalDocumentContent>> = {
   pricing: {
     ko: {
       metadataTitle: "요금 안내 | kyaa",
-      metadataDescription: "kyaa 케미 탭에서 포인트로 여는 항목과 포인트 값",
+      metadataDescription: "kyaa 케미 탭에서 마일리지로 여는 항목과 마일리지 값",
       title: "요금 안내",
-      description: "케미 탭에는 현금 결제가 없습니다. 아래 항목만 kyaa 포인트로 열고, 나머지 케미 콘텐츠는 무료입니다.",
+      description: "케미 탭에는 현금 결제가 없습니다. 아래 항목만 kyaa 마일리지로 열고, 나머지 케미 콘텐츠는 무료입니다.",
       effectiveDate: "시행일: 2026년 11월 23일",
       sections: [
         {
-          heading: "1. 포인트로 여는 항목",
+          heading: "1. 마일리지로 여는 항목",
           table: {
-            head: pointHead.ko,
+            head: mileageHead.ko,
             rows: [
-              ["게임 추가 판 1판(짝 맞추기·최애 런)", "100P → 300P → 500P → 1,000P", "게임마다 하루 무료 3판 이후 적용. 네 번째 추가 판부터 매번 1,000P, 횟수 제한 없음"],
-              ["오늘의 운세 다른 날짜 1개", "10P", "같은 최애로 연 날짜는 다시 봐도 포인트를 쓰지 않음"],
+              ["게임 추가 판 1판(짝 맞추기·최애 런)", "10 → 30 → 50 → 100\u00a0마일리지", "게임마다 하루 무료 3판 이후 적용. 네 번째 추가 판부터 매번 100 마일리지, 횟수 제한 없음"],
+              ["오늘의 운세 다른 날짜 1개", "10 마일리지", "같은 최애로 연 날짜는 다시 봐도 마일리지를 쓰지 않음"],
             ],
           },
-          paragraphs: ["화면에 표시된 포인트만 차감합니다. 게임 판이나 운세가 열린 뒤에만 차감하고, 열리지 않으면 차감하지 않습니다."],
+          paragraphs: ["화면에 표시된 마일리지만 차감합니다. 게임 판이나 운세가 열린 뒤에만 차감하고, 열리지 않으면 차감하지 않습니다."],
         },
         {
-          heading: "2. 결제와 포인트",
+          heading: "2. 결제와 마일리지",
           items: [
-            "현금·카드·간편결제로 사는 상품은 없습니다. 포인트를 돈으로 충전하거나 살 수도 없습니다.",
-            "포인트는 현금으로 바꾸거나 다른 회원에게 넘길 수 없습니다.",
-            "포인트를 받고 쓰는 기준은 이용약관 5조(포인트)를 따릅니다.",
+            "현금·카드·간편결제로 사는 상품은 없습니다. 마일리지를 돈으로 충전하거나 살 수도 없습니다.",
+            "마일리지는 현금으로 바꾸거나 다른 회원에게 넘길 수 없습니다.",
+            "마일리지를 받고 쓰는 기준은 이용약관 5조(포인트)를 따릅니다.",
             "유료 결제를 열 때는 가격과 결제 방법을 이 페이지에 먼저 알립니다.",
           ],
         },
@@ -47,28 +47,28 @@ export const commerceDocuments: Record<CommerceDocumentId, Record<"ko" | "en", L
     },
     en: {
       metadataTitle: "Pricing | kyaa",
-      metadataDescription: "Items in the kyaa Chemi tab that you open with points, and their point values",
+      metadataDescription: "Items in the kyaa Chemi tab that you open with miles, and how many miles each one takes",
       title: "Pricing",
-      description: "There are no cash payments in the Chemi tab. Only the items below are opened with kyaa points; all other Chemi content is free.",
+      description: "There are no cash payments in the Chemi tab. Only the items below are opened with kyaa miles; all other Chemi content is free.",
       effectiveDate: "Effective date: November 23, 2026",
       sections: [
         {
-          heading: "1. Items opened with points",
+          heading: "1. Items opened with miles",
           table: {
-            head: pointHead.en,
+            head: mileageHead.en,
             rows: [
-              ["Extra game play, 1 play (Match pairs, Favorite Run)", "100P → 300P → 500P → 1,000P", "After three free plays per game each day. From the fourth extra play, each costs 1,000P with no daily limit."],
-              ["Daily fortune for another date, 1 date", "10P", "Dates you've already opened with the same favorite can be viewed again without points"],
+              ["Extra game play, 1 play (Match pairs, Favorite Run)", "10 → 30 → 50 → 100\u00a0miles", "After three free plays per game each day. From the fourth extra play, each costs 100 miles with no daily limit."],
+              ["Daily fortune for another date, 1 date", "10 miles", "Dates you've already opened with the same favorite can be viewed again without using miles"],
             ],
           },
-          paragraphs: ["Only the points shown on screen are deducted. Points are deducted only after the game play or fortune opens. If it does not open, no points are deducted."],
+          paragraphs: ["Only the miles shown on screen are deducted. Miles are deducted only after the game play or fortune opens. If it does not open, no miles are deducted."],
         },
         {
-          heading: "2. Payments and points",
+          heading: "2. Payments and miles",
           items: [
-            "Nothing is sold for cash, card or easy-pay. Points cannot be topped up or bought with money.",
-            "Points cannot be exchanged for cash or transferred to another member.",
-            "Earning and using points is governed by Section 5 (Points) of the Terms of Service.",
+            "Nothing is sold for cash, card or easy-pay. Miles cannot be topped up or bought with money.",
+            "Miles cannot be exchanged for cash or transferred to another member.",
+            "Earning and using miles is governed by Section 5 (Points) of the Terms of Service.",
             "Before paid purchases open, we will post their prices and payment methods on this page first.",
           ],
         },
