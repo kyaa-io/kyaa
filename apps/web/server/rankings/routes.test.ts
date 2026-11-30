@@ -196,6 +196,14 @@ describe("rankings routes", () => {
     expect(mine.rows[0]).not.toHaveProperty("subjectId");
   });
 
+  it.each(["/api/rankings/home", "/api/rankings/home?metric=points", "/api/rankings/home?period=day"])("passes the stage the database answers for a home fan row and leaves an unknown one out (%s)", async (path) => {
+    const row = (rank: number, stage: unknown) => ({ rank, score: 3, hearts: 3, points: 3, nickname: `F${rank}`, characterId: "star-pink", tier: "Gold", stage, fans: 1, isNew: false, isMe: false, delta: null, weekGain: null, tickets: 0, totalPoints: 3, attendanceDays: 0, posts: 0 });
+    const { handlers } = make(() => ({ ...head({ metric: path.includes("points") ? "points" : "hearts" }), rows: [row(1, "gold-2"), row(2, null)], me: null }), fresh);
+    const body = await (await handlers.home(req(path))).json();
+    expect(body.rows[0]).toMatchObject({ tier: "Gold", stage: "gold-2" });
+    expect(body.rows[1]).not.toHaveProperty("stage");
+  });
+
   it.each(["hearts", "points"])("returns both fan values and the actual comparison period when sorted by %s", async (metric) => {
     const { handlers } = make(() => ({
       ...head({ metric, weekGainDays: 3 }),

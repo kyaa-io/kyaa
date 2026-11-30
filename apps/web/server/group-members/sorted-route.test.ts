@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { createGroupPublicPeopleHandler } from "./routes";
 import { openFanCursor } from "./sorted-cursor";
+import { sortedFansSchema } from "./sorted-domain";
+import { authorTierRequestHeaders } from "@/features/rewards/domain/public-author-tier";
 const actor = "a9000000-0000-4000-8000-000000000001", page = "a9000000-0000-4000-8000-000000000002";
 const secret = Buffer.alloc(32, 9).toString("base64");
 const row = { nickname: "팬", avatarUrl: null, tier: "Gold", hearts: 2, stamps: 0, first_jjinfan_at: "2026-10-01T00:00:00Z", last_active_at: "2026-10-02T00:00:00Z" };
@@ -54,6 +56,22 @@ describe("sorted fan directory", () => {
   });
 });
 
+
+it("adds the stage only to a request that asks for it, and only a stage of the shown tier", async () => {
+  const rows = [{ ...row, stage: "gold-2" }, { ...row, stage: "silver-1" }, { ...row, stage: null }, { ...row, tier: null, stage: "gold-1" }];
+  const rpc = vi.fn(async (_name: string, args: Record<string, unknown>) => ({ items: args.p_with_stage ? rows : [row], nextCursor: null }));
+  const handler = createGroupPublicPeopleHandler({ rpc, authorize: vi.fn(), authorizeAdmin: vi.fn() }, () => secret);
+  const url = `https://kyaa.test/api/groups/${page}/public-people?sort=hearts`;
+  const staged = await (await handler(new Request(url, { headers: authorTierRequestHeaders }), page)).json();
+  expect(rpc.mock.calls[0]![1]).toMatchObject({ p_with_stage: true });
+  expect(staged.items.map((item: { stage?: string }) => item.stage)).toEqual(["gold-2", undefined, undefined, undefined]);
+  expect(sortedFansSchema.safeParse(staged).success).toBe(true);
+  // A tab from before the stage sends only the author-tier header and parses rows strictly.
+  const older = await (await handler(new Request(url, { headers: { "X-Kyaa-Author-Tiers": "1" } }), page)).json();
+  expect(rpc.mock.calls[1]![1]).not.toHaveProperty("p_with_stage");
+  expect(older.items).toEqual([publicRow]);
+  expect(older.items[0]).not.toHaveProperty("stage");
+});
 
 it("keeps the legacy signed-out hearts response to exactly its previous four row fields", async () => {
   const legacy = { nickname: row.nickname, avatarUrl: row.avatarUrl, tier: row.tier, hearts: row.hearts };
