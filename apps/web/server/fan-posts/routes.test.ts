@@ -51,6 +51,23 @@ describe("fan content trust boundary", () => {
     expect((await h.neighbors(request("GET", undefined, url, false), "not-a-uuid")).status).toBe(400);
   });
 
+  it("says how many board rows come before a post for the verified viewer, and nothing for a post they cannot see there", async () => {
+    const d = dependencies(), h = createContentHandlers(d), url = `https://byus.test/api/posts/${id}/board-position?locale=ko`;
+    d.rpc.mockResolvedValue({ before: 12 });
+    const response = await h.boardPosition(request("GET", undefined, url, false), id);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ before: 12 });
+    expect(d.rpc).toHaveBeenLastCalledWith("read_post_board_position", { p_app_user_id: null, p_post_id: id, p_locale: "ko" });
+    expect(d.authorize).not.toHaveBeenCalled();
+    await h.boardPosition(request("GET", undefined, url), id);
+    expect(d.rpc).toHaveBeenLastCalledWith("read_post_board_position", { p_app_user_id: owner, p_post_id: id, p_locale: "ko" });
+    d.rpc.mockResolvedValue(null);
+    expect((await h.boardPosition(request("GET", undefined, url, false), id)).status).toBe(404);
+    expect((await h.boardPosition(request("GET", undefined, url, false), "not-a-uuid")).status).toBe(400);
+    d.rpc.mockResolvedValue({ before: -1 });
+    expect((await h.boardPosition(request("GET", undefined, url, false), id)).status).toBe(503);
+  });
+
   it("fills a post page after excluding the current post and resumes after the last visible post", async () => {
     const d = dependencies(), h = createContentHandlers(d);
     const first = { ...post, id: owner };

@@ -44,7 +44,6 @@ import { postReactionCopy } from './post-reaction-copy';
 import { useGroupResource } from '@/features/groups/ui/use-group-resource';
 import { postAttachmentPolicySchema } from '../domain/content';
 import { PostCard } from "./post-card";
-import { PostNeighbors } from "./post-neighbors";
 import { CommentLike } from "./comment-like";
 import { ContentActions, ContentTranslation } from "@/features/content-safety/ui/content-actions";
 import { useContentMutation } from "@/features/content-safety/ui/use-content-mutation";
@@ -145,7 +144,6 @@ function DetailForOwner({ postId, locale, presentation: requestedPresentation, e
     {presentation !== "board" && <FanHeading as="h1" variant="personal-page">{copy.community}</FanHeading>}{data.celebritySlug === WAVE_FANPAGE_SLUG && <WavePrivacyNotice locale={locale} />}<PostCard presentation={presentation} post={data} locale={locale} returnTo={communityHref} onChanged={refresh} onDeleted={() => untypedRouter(router).replace(communityHref)} detail />
     {post.refreshFailed && online && <p role="status" className={styles.status}>{copy.failed}<button type="button" className={styles.button} onClick={post.retry}>{copy.retry}</button></p>}
     <PassportRequiredDialog failure={mutation.failure} slug={data.celebritySlug} locale={locale} onClose={mutation.dismiss} />
-    {presentation === "board" && <PostNeighbors postId={postId} slug={data.celebritySlug} locale={locale} boardHref={communityHref} />}
     <section id="comments" className={detailStyles.comments} aria-labelledby={`${fieldId}-heading`} data-post-comments=""><h2 id={`${fieldId}-heading`}>{copy.comments} {data.commentCount.toLocaleString(locale)}</h2>
       {auth.ready && (auth.authenticated ? !replyTarget && composer : <div className={detailStyles.commentForm}><Link className={detailStyles.guestField} href={loginHref as Route}>{rc.placeholder}</Link><div className={detailStyles.commentTools}><FanAction href={loginHref} variant="neutral" size="sm">{copy.login}</FanAction></div></div>)}
       {!replyTarget && mutationError}

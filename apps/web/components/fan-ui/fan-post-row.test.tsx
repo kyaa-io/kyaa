@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FanPostRow } from "./fan-post-row";
 
-vi.mock("next/link", () => ({ default: ({ href, children, className, title }: { href: string; children: React.ReactNode; className?: string; title?: string }) => <a href={href} className={className} title={title}>{children}</a> }));
+vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: React.ComponentProps<"a"> & { href: string }) => <a href={href} {...rest}>{children}</a> }));
 afterEach(cleanup);
 const row = (props: Partial<React.ComponentProps<typeof FanPostRow>>) => render(<FanPostRow href="/p" locale="ko" title="글" {...props} />).container;
 
@@ -24,6 +24,26 @@ describe("post row thumbnail", () => {
       expect(c.querySelector("svg")).toBeNull();
       cleanup();
     }
+  });
+  it("puts one play mark on a video cover only, and drops it with a cover that cannot be loaded", () => {
+    const mark = (c: HTMLElement) => c.querySelectorAll("[data-fan-post-play]");
+    expect(mark(row({ thumbnail: photo }))).toHaveLength(0);
+    cleanup();
+    const c = row({ thumbnail: "/api/fan-posts/media/v?variant=thumbnail#video" });
+    expect(mark(c)).toHaveLength(1);
+    expect(mark(c)[0]).toHaveAttribute("aria-hidden", "true");
+    fireEvent.error(c.querySelector("img")!);
+    expect(cell(c)).toBeNull();
+    expect(mark(c)).toHaveLength(0);
+  });
+  it("marks only the row being read, with the title link as the current page", () => {
+    const read = row({ current: true });
+    expect(read.querySelector("[data-fan-post-row]")).toHaveAttribute("data-current");
+    expect(read.querySelector("a")).toHaveAttribute("aria-current", "page");
+    cleanup();
+    const other = row({});
+    expect(other.querySelector("[data-fan-post-row]")).not.toHaveAttribute("data-current");
+    expect(other.querySelector("a")).not.toHaveAttribute("aria-current");
   });
   it("removes the cell when the photo cannot be loaded (for example a 503)", () => {
     const c = row({ thumbnail: photo });

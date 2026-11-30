@@ -12,7 +12,7 @@ const optionalCount = z.number().int().nonnegative().optional();
 const noticesSchema = groupPostsSchema.extend({
   items: z.array(groupPostsSchema.shape.items.element.extend({
     commentCount: optionalCount, likeCount: optionalCount, viewCount: optionalCount,
-    assets: z.array(z.object({id:z.uuid()})).optional(),
+    assets: z.array(z.object({id:z.uuid(),kind:z.string().optional()})).optional(),
   })),
 });
 const parseNotices=(value:unknown)=>noticesSchema.parse(value);
