@@ -12,19 +12,22 @@
 begin;
 set local lock_timeout = '5s';
 
--- Cumulative stamps of one fan and creator (while a passport exists) and the distinct kinds on its first page.
+-- The one rule of 20270116040005 now runs inside readers that PostgreSQL 17 plans again on every call (the home ranking
+-- asks once per passport). Without SET and marked stable, which its enum-to-text cast is, it is inlined into the calling
+-- query instead of adding a function layer. Its body and grants do not change.
+alter function public.community_stamp_counts_for_tier(public.community_stamp_kind, text) stable;
+alter function public.community_stamp_counts_for_tier(public.community_stamp_kind, text) reset search_path;
+
+-- Cumulative stamps of one fan and creator (while a passport exists) and the distinct kinds on its first page, in one join
+-- like before: a stamp sits in at most one slot (passport_page_slots_stamp_key), so the join repeats no stamp.
 create or replace function public.passport_stamp_counts(p_user uuid, p_celebrity uuid, out stamps integer, out first_page_kinds integer)
 language sql stable security definer set search_path = '' as $$
-  select count(*)::integer,
-      (select count(distinct s.kind)::integer
-         from public.fan_passports p
-         join public.passport_page_slots slot on slot.passport_id = p.id and slot.page_no = 1
-         join public.community_stamps s on s.id = slot.stamp_id and s.revoked_at is null
-        where p.app_user_id = p_user and p.celebrity_id = p_celebrity)
+  select (count(*) filter (where public.community_stamp_counts_for_tier(s.kind, s.source_key)))::integer,
+         (count(distinct s.kind) filter (where slot.page_no = 1))::integer
     from public.fan_passports p
     join public.community_stamps s on s.app_user_id = p.app_user_id and s.celebrity_id = p.celebrity_id and s.revoked_at is null
+    left join public.passport_page_slots slot on slot.stamp_id = s.id and slot.passport_id = p.id
    where p.app_user_id = p_user and p.celebrity_id = p_celebrity
-     and public.community_stamp_counts_for_tier(s.kind, s.source_key)
 $$;
 
 -- The same total for the wallet's "스탬프 보유". A function of its own, so the roadmap answer keeps its keys.

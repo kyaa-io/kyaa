@@ -53,5 +53,8 @@ $$;
 
 drop function public.read_passport_stamp_total(uuid, uuid);
 
+alter function public.community_stamp_counts_for_tier(public.community_stamp_kind, text) immutable;
+alter function public.community_stamp_counts_for_tier(public.community_stamp_kind, text) set search_path = '';
+
 notify pgrst, 'reload schema';
 commit;
