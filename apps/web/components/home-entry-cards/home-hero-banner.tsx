@@ -3,6 +3,7 @@ import type { Route } from "next";
 import { FanIcon } from "../fan-ui/fan-icon";
 import { ArrowRight } from "../fan-ui/fan-icons";
 import Link from "../fan-ui/hover-prefetch-link";
+import titleStyles from "../fan-ui/fan-hero-title.module.css";
 import styles from "./home-hero-banner.module.css";
 
 /** Every homepage slide uses the same image, information and action geometry.
@@ -36,7 +37,7 @@ export function HomeHeroBanner({ image, imageBadge, eyebrow, eyebrowBadge, title
     <div className={styles.overlay} aria-hidden="true" />
     <div className={styles.copy}>
       <div className={styles.eyebrow}>{eyebrow}{eyebrowBadge}</div>
-      <h2 id={titleId}>{title}</h2>
+      <h2 id={titleId} className={titleStyles.title}>{title}</h2>
       <div className={styles.description}>{description}</div>
       <div className={styles.action}><span className={styles.cta} aria-hidden="true" data-hero-cta><span>{actionLabel}</span><FanIcon icon={ArrowRight} size={16} /></span></div>
     </div>

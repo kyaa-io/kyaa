@@ -37,3 +37,9 @@
 .introductions a { color: var(--color-ink); text-decoration: none; border-radius: inherit; }
 .introductions .newBadge { justify-content: center; padding-inline: 0; }
 .destination { grid-column: 4 / 6; justify-self: end; color: var(--color-muted); }
+
+/* 1024px부터: 단 안 간격 12→8, 기간 알약 틀 48→44. */
+@media (width >= 64rem) {
+  .column { gap: var(--space-2); }
+  .head nav { height: var(--min-target); }
+}

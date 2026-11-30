@@ -11,3 +11,9 @@
 @media (width < 48rem) {
   .card { gap: var(--space-2); }
 }
+
+/* 1024px부터 랭킹 칸을 약 10% 작게(대표 11/30): 카드 안쪽 20→16, 구역 사이 12→8, 보이는 행 44→40(누르는 영역은 44), 아바타 28→24(휘장이 40 행 안에 든다), 내 순위 줄 48→44. */
+@media (width >= 64rem) {
+  .card { --rank-row-height: var(--space-10); --rank-avatar-size: var(--space-6); --rank-foot-height: var(--min-target); gap: var(--space-2); }
+  .card[data-home-ranking]:global([data-density="compact"]) { padding: var(--space-4); }
+}
