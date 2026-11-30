@@ -6,7 +6,7 @@ import { MISSIONBOOK_NOTICE_SLUG } from "@/features/home/domain/missionbook-like
 import { followEventPath } from "@/app/follow/follow-event";
 import { parseAppLocale, toContentLocale } from "@/i18n/locales";
 import { contentPageMetadata, isIndexableHomeNotice } from "@/seo/metadata";
-import { createPublicHomeNoticeRepository } from "@/server/home-notice/home-notice-dependencies";
+import { addViewLinkCards, createPublicHomeNoticeRepository } from "@/server/home-notice/home-notice-dependencies";
 import { noticeSlugSchema } from "@/server/notice/notice-domain";
 
 export const dynamic = "force-dynamic";
@@ -33,10 +33,13 @@ export default async function HomeNoticeDetailPage({ params, searchParams }: Pro
   const repository = createPublicHomeNoticeRepository();
   const [notice, recent] = await Promise.all([load(slug, contentLocale), repository.listPublished(contentLocale, { limit: 6 }).catch(() => null)]);
   if (!notice) notFound();
-  const others = await repository.withThumbnails(contentLocale, (recent?.items ?? []).filter(item => item.slug !== slug).slice(0, 5));
+  const [body, others] = await Promise.all([
+    addViewLinkCards(notice.body),
+    repository.withThumbnails(contentLocale, (recent?.items ?? []).filter(item => item.slug !== slug).slice(0, 5)),
+  ]);
   return <FanAppFrame locale={locale} currentPath="/notices" mainId="notice-main">
     <FanContentContainer as="main" id="notice-main" tabIndex={-1}>
-      <HomeNoticeDetailScreen locale={locale} notice={notice} others={others} />
+      <HomeNoticeDetailScreen locale={locale} notice={{ ...notice, body }} others={others} />
     </FanContentContainer>
   </FanAppFrame>;
 }
