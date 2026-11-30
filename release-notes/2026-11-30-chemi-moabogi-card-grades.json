@@ -1,0 +1,11 @@
+{
+  "changes": [
+    "오늘 운세 몰아보기 카드의 등급은 노멀, 레어, 에픽, 레전드 네 가지이고, 패스포트 등급과 다른 이름이에요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/moabogi",
+  "images": [
+    "release-notes/images/2026-11-30-chemi-moabogi-card-grades-390.png",
+    "release-notes/images/2026-11-30-chemi-moabogi-card-grades-1440.png"
+  ]
+}
