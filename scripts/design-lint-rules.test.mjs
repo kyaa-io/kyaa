@@ -37,6 +37,7 @@ const CASES = {
   C4: [() => tsx('export const A = () => <div style={{ margin: 0 }} />;'), () => tsx('export const A = () => <div style={{ width: `${p}%` }} /><i style={{ "--x": 1 }} />;')],
   C5: [() => tsx('export const A = () => <p>불러오는 중</p>;'), () => tsx('export const A = () => <p aria-label="불러오는 중" />;')],
   C6: [() => tsx('export const A = () => <FanState kind="loading" />;'), () => tsx('export const A = () => <FanState kind="empty" />;')],
+  C12: [() => scanSourceTs(src('a', '찐팬 하트 1개를 받아요')), () => scanSourceTs(src('a', '9칸을 다 채우면 찐팬이 돼요. 댓글 하트는 좋아요예요'))],
   C11: [() => tsx('export const A = () => <LoaderCircle className={styles.spin} />;'), () => tsx('export const A = () => <FanSkeletonRows rows={3} />;')],
   C7: [() => tsx('export const A = () => <a href="https://example.com">x</a>;'), () => tsx('export const A = () => <a href="/x">x</a><a href="https://a.b" data-outbound-tracking="off">y</a>;')],
   C8: [() => tsx('const t = locale === "ko" ? "안녕" : "hi";'), () => tsx('const t = copy.hello;')],
@@ -91,11 +92,11 @@ test('comments do not count', () => {
   assert.equal(scanTsx('// <h2>\n/* <button> */\nexport const A = 1;', TSX).size, 0);
 });
 
-test('severity table: 24 rules fail on a new violation, 11 are counted only (35 new in total)', () => {
+test('severity table: 25 rules fail on a new violation, 11 are counted only (36 new in total)', () => {
   const isNew = (id) => /^[TCS]\d+$/.test(id) && id !== 'C1';
   const ids = Object.keys(RULES).filter(isNew);
-  assert.equal(ids.length, 35); // C1 은 기존 규칙이라 제외
-  assert.equal(ids.filter((id) => RULES[id].sev === 'fail').length, 24);
+  assert.equal(ids.length, 36); // C1 은 기존 규칙이라 제외
+  assert.equal(ids.filter((id) => RULES[id].sev === 'fail').length, 25);
   assert.equal(ids.filter((id) => RULES[id].sev === 'count').length, 11);
 });
 
