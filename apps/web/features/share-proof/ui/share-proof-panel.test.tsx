@@ -57,7 +57,7 @@ it("submits a confirmed post address, asks for the official tag and says the req
   expect(screen.getByText("게시물에 @kyaa_app을 태그해 주세요.")).toBeInTheDocument();
   fireEvent.change(field(), { target: { value: XURL } }); own();
   fireEvent.click(screen.getByRole("button", { name: "인증하기" }));
-  await waitFor(() => expect(h.toast).toHaveBeenCalledWith({ title: "인증을 요청했어요. 확인되면 포인트가 들어와요.", tone: "success" }));
+  await waitFor(() => expect(h.toast).toHaveBeenCalledWith({ title: "인증을 요청했어요. 확인되면 마일리지가 들어와요.", tone: "success" }));
   expect(h.request).toHaveBeenCalledWith("/api/me/share-proofs", { method: "POST", body: JSON.stringify({ creator: "elina", url: XURL, ownPost: true }) });
   expect(h.burst).not.toHaveBeenCalled();
   expect(field()).toHaveValue("");

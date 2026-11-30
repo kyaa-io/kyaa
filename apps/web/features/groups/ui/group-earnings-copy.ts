@@ -1,4 +1,5 @@
 import type {AppLocale} from '@/i18n/locales';
+import {formatMileage} from '@/i18n/format-mileage';
 import type {GroupEarningEntry} from '../domain/earnings';
 
 type Labels = readonly [title:string,result:string,scope:string,currentGroup:string,all:string,activity:string,processed:string,unknown:string,back:string,empty:string,unavailable:string,noReason:string,correctionNoReason:string,detail:string,tickets:string,legacyTickets:string,mission:string,participation:string,legacyActivity:string,raffle:string];
@@ -51,8 +52,9 @@ export function groupEarningTitle(entry:GroupEarningEntry,locale:AppLocale){
 }
 export function groupEarningAmount(entry:GroupEarningEntry,locale:AppLocale){
  if(entry.status!=='credited'||entry.netAmount===null)return null;
+ if(entry.asset==='fan_point')return formatMileage(entry.netAmount,locale,'exceptZero');
  const c=groupEarningsCopy(locale),number=new Intl.NumberFormat(locale,{signDisplay:'exceptZero'}).format(entry.netAmount);
- return entry.asset==='fan_point'?`${number}P`:`${number} ${entry.asset==='ticket'?c.tickets:c.legacyTickets}`;
+ return `${number} ${entry.asset==='ticket'?c.tickets:c.legacyTickets}`;
 }
 export function groupEarningsHref(pageId:string,locale:AppLocale,cursor?:string,entryKey?:string){
  const query=new URLSearchParams({locale});if(cursor)query.set('cursor',cursor);

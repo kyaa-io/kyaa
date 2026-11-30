@@ -35,7 +35,7 @@ import { FPS, LEVELS } from "@/features/chemi/games/engine";
 import { rankName } from "@/features/chemi/games/rank-name";
 import { RankAvatar } from "@/features/chemi/games/rank-initial";
 import { ResultLoop } from "@/features/chemi/ui/result/result-loop";
-import { formatExtraGameCost, extraGameUnit, getExtraPlayCopy } from "@/features/chemi/ui/extra-play-copy";
+import { formatExtraGameCost, getExtraPlayCopy } from "@/features/chemi/ui/extra-play-copy";
 import type { MatchCopy } from "./copy";
 import { useMatchRound, type Submission, type Ticket } from "./use-match-round";
 import styles from "./match.module.css";
@@ -946,7 +946,7 @@ function Session({
                   {lobby && !ended && <FanText role="meta" className={styles.freeCount}>{copy.freePlays} {lobby.freeRemaining}</FanText>}
                   {exhausted && <FanText role="meta">{copy.nextFree} {hms(untilKstMidnight(now))}</FanText>}
                   <StageAction disabled={exhausted || working || !auth.ready || (auth.authenticated && !lobby)} loading={working} onClick={() => paidStart ? setPaying(true) : void start(character)}>
-                    {exhausted ? copy.playsDone : paidStart ? (locale === "ko" ? `${formatExtraGameCost(lobby.extraCost, locale, extraGameUnit(lobby.extraCost))}로 한 판` : extraCopy.cta) : copy.start}
+                    {exhausted ? copy.playsDone : paidStart ? (locale === "ko" ? `${formatExtraGameCost(lobby.extraCost, locale)}로 한 판` : extraCopy.cta) : copy.start}
                   </StageAction>
                   <FanAction variant="secondary" onClick={() => { setPracticed(false); setStage("guide"); }}>{copy.howTo}</FanAction>
                 </div>
@@ -985,7 +985,7 @@ function Session({
           {active && (
             <>
               <div className={styles.stageLine}><span>{copy.record}</span><strong className={numberStyles.xl}>{active.score.toLocaleString(locale)}</strong>
-                {spent > 0 && <SpentPoints points={spent} />}
+                {spent > 0 && <SpentPoints points={spent} locale={locale} />}
                 <FanText role="label" className={styles.status} aria-live="polite" data-tone={active.preview ? "preview" : active.second >= 0 ? "wrong" : undefined}>
                   {spent > 0 ? null : active.preview ? `${copy.memorize} · ${active.preview}` : active.second >= 0 ? copy.wrong
                     : fill(copy.goal, { n: LEVELS[active.stage - 1].pairs, s: LEVELS[active.stage - 1].seconds })}

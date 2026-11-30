@@ -15,7 +15,7 @@
 
 ## Revamp terminology
 
-- Mileage (마일리지, M) is the planned name for fan points. Under the revamp, one existing point equals one M, and one M spent on a vote counts as one vote.
+- Mileage (마일리지, M) is the name for fan points. One existing point equals one M.
 - Fan tier (등급) is per creator. Under the revamp, cumulative stamps determine the tier from Bronze through Diamond, with true-fan status required from Gold onward.
 
 ## Official channels

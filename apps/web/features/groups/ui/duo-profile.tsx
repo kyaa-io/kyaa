@@ -10,6 +10,7 @@ import { FanLockedValue } from "@/components/fan-ui/fan-locked-value";
 import { FanState } from "@/components/fan-ui/fan-state";
 import { resolveCreatorHeroImage } from "@/components/fan-ui/creator-image-config";
 import { fanLoginHref } from "@/components/login-href";
+import { formatMileage } from "@/i18n/format-mileage";
 import { dukjilText } from "@/features/dukjil/ui/dukjil-copy";
 import { parseDukjilAttendanceList, streakCells, streakBandPage } from "@/features/dukjil/domain/dukjil-ui";
 import { JOINED_PAGES_PATH, attendanceListPath } from "@/features/dukjil/ui/use-attended-anywhere";
