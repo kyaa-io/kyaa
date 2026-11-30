@@ -10,6 +10,7 @@ import {
   type Avatar,
   type AvatarCharacterId,
 } from "../../features/profile/domain/avatar";
+import { isMissingStorageObject } from "../storage/missing-object";
 
 const AVATAR_BUCKET = "fan-avatars";
 
@@ -257,7 +258,7 @@ export class SupabaseAvatarRepository implements AvatarRepository {
     const result = await this.client.storage.from(AVATAR_BUCKET).download(current.objectPath);
     // A photo may be removed or replaced while its private object is downloading.
     const latest = await lookup();
-    if (latest?.objectPath !== current.objectPath) return null;
+    if (latest?.objectPath !== current.objectPath || isMissingStorageObject(result.error)) return null;
     if (result.error || !result.data) throw new AvatarRepositoryError("STORAGE_UNAVAILABLE");
     return { bytes: await result.data.arrayBuffer(), contentType: "image/webp" };
   }
