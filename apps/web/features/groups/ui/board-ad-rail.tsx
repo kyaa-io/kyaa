@@ -26,6 +26,6 @@ export function BoardAdRail({ locale }: { locale: AppLocale }) {
   if (!wide || (!ads.length && !adsenseSlot)) return null;
 
   return <div className={styles.boardAdRail} data-board-ad-rail="">
-    {ads.length ? ads.map(banner => <ThinBanner key={banner.id} banner={banner} locale={locale} size="side" />) : <AdsenseUnit placement="board_side" locale={locale} />}
+    {ads.length ? ads.map(banner => <ThinBanner key={banner.id} banner={banner} locale={locale} size="side" adPlacement="board_side" />) : <AdsenseUnit placement="board_side" locale={locale} />}
   </div>;
 }

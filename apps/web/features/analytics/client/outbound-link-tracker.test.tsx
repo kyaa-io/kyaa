@@ -62,3 +62,54 @@ describe("global outbound tracking", () => {
     expect(click.defaultPrevented).toBe(false);
   });
 });
+
+describe("ad clicks", () => {
+  const id = "7f0c2b1a-1111-4222-8333-944455566677";
+  const clicks = () => vi.mocked(recordProductEventV1).mock.calls.map(([event]) => event).filter(event => event.eventName === "outbound_link_click");
+  it("adds the id, advertiser and slot to the click of any marked banner, also one nobody registered", () => {
+    document.body.innerHTML = `<div data-ad-banner="${id}" data-ad-placement="home_below_board"><a href="https://www.newbrand.co.kr/go/kyaa?ref=1"><span>See</span></a></div>`;
+    start("/");
+    document.querySelector("span")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    expect(clicks()).toHaveLength(1);
+    expect(clicks()[0]!.properties).toEqual({ destinationHost: "www.newbrand.co.kr", campaign: "home", placement: "content", linkKind: "external",
+      adId: id, advertiser: "newbrand", adSlot: "home_below_board" });
+    // The advertiser's address stays byte for byte; only the missing UTM values are appended.
+    expect(document.querySelector("a")!.getAttribute("href")).toBe("https://www.newbrand.co.kr/go/kyaa?ref=1&utm_source=kyaa&utm_medium=referral&utm_campaign=home&utm_content=content.external");
+  });
+  it("keeps the advertiser name of a banner with report history, on the marked link itself", () => {
+    document.body.innerHTML = '<a data-ad-banner="4d095adc-f28d-48d7-96de-14482080363e" data-ad-placement="home_hero" href="https://localvibehub.com/go/kyaa-2026-11-25">Ad</a>';
+    start("/");
+    document.querySelector("a")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    expect(clicks()[0]!.properties).toMatchObject({ advertiser: "localvibe", adSlot: "home_hero" });
+  });
+  it("counts an ad to our own screen once, although the router cancels the browser navigation", () => {
+    document.body.innerHTML = `<div data-ad-banner="a14add42-75f4-4483-a0d0-1fd24a87ee71" data-ad-placement="groups_sidebar"><a href="/notices/video?locale=ko">Video</a></div><a href="/events">Plain</a>`;
+    start("/pages/groups");
+    const [ad, plain] = document.querySelectorAll("a");
+    ad!.addEventListener("click", event => event.preventDefault());
+    ad!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    expect(clicks()).toHaveLength(1);
+    expect(clicks()[0]!.properties).toEqual({ destinationHost: "kyaa.io", campaign: "groups", placement: "content", linkKind: "website",
+      adId: "a14add42-75f4-4483-a0d0-1fd24a87ee71", advertiser: "kyaa", adSlot: "groups_sidebar" });
+    ad!.dispatchEvent(new MouseEvent("auxclick", { bubbles: true, button: 1 }));
+    ad!.dispatchEvent(new MouseEvent("auxclick", { bubbles: true, button: 2 }));
+    plain!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    expect(clicks()).toHaveLength(2);
+    expect(ad!.getAttribute("href")).toBe("/notices/video?locale=ko");
+    // Counting never cancels the navigation itself.
+    document.body.innerHTML = `<a data-ad-banner="a14add42-75f4-4483-a0d0-1fd24a87ee71" href="/events">Ad</a>`;
+    const untouched = new MouseEvent("click", { bubbles: true, cancelable: true });
+    document.querySelector("a")!.dispatchEvent(untouched);
+    expect(untouched.defaultPrevented).toBe(false);
+    expect(clicks()).toHaveLength(3);
+  });
+  it("does not count a click that was canceled before it reached the link, such as the end of a swipe", () => {
+    document.body.innerHTML = `<div data-ad-banner="${id}"><a href="/events">Ad</a></div>`;
+    const swipe = (event: Event) => event.preventDefault();
+    document.addEventListener("click", swipe, true);
+    start("/");
+    document.querySelector("a")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    document.removeEventListener("click", swipe, true);
+    expect(clicks()).toHaveLength(0);
+  });
+});

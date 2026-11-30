@@ -22,7 +22,7 @@ import { seeAllLabel } from "@/features/groups/ui/group-directory";
 import { useGroupResource } from "@/features/groups/ui/use-group-resource";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import {
-  INSTAGRAM_COUNTS_AS_OF, PAST_EVENTS, pastEventsResponseSchema,
+  INSTAGRAM_COUNTS_AS_OF, PAST_EVENT_AD_IDS, PAST_EVENTS, pastEventsResponseSchema,
   type PastEventMetric, type PastEventViral, type PastEventsResponse,
 } from "../domain";
 import {
@@ -136,6 +136,7 @@ function ViralLink({ locale, eventKey, viral }: { locale: AppLocale; eventKey: s
   const viewer = viral.viewerVideoId !== undefined;
   const href = viewer ? `/shorts?video=${encodeURIComponent(viral.viewerVideoId!)}&locale=${locale}` : viral.href;
   return <Link className={styles.viral} href={href as Route} data-past-event-viral={eventKey}
+    {...(viral.ad ? { "data-ad-banner": viral.ad.id, "data-ad-advertiser": viral.ad.advertiser, "data-ad-placement": "past_events_video" } : {})}
     {...(viewer ? {} : { target: "_blank", rel: "noopener noreferrer", "data-outbound-placement": "content", "data-outbound-kind": "social" })}>
     <span className={styles.viralMain}>
       <FanIcon icon={SquarePlay} size={16} />
@@ -194,7 +195,7 @@ function PastEventsRail({ locale }: { locale: AppLocale }) {
 
 /** 광고주가 문의할 수 있는 한 줄 띠(사용자 11/29 "브랜드 협업, 의도를 모르겠다" → 한 줄). */
 export function PartnerStrip({ locale }: { locale: AppLocale }) {
-  return <Link className={styles.partner} href={partnerHref(locale) as Route} data-ad-slot="wide">
+  return <Link className={styles.partner} href={partnerHref(locale) as Route} data-ad-slot="wide" data-ad-banner={PAST_EVENT_AD_IDS.inquiryStrip} data-ad-placement="past_events_partner">
     <FanText as="strong" role="item">{pastEventsText(locale, "inquire")}</FanText>
     <FanIcon icon={ArrowRight} size={20} />
   </Link>;

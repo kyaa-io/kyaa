@@ -124,13 +124,14 @@ export function ThinCarousel({ banners, locale }: { banners: readonly HomeBanner
   const mobile = banner.mobileImage ?? banner.desktopImage;
   const href = localizedBannerHref(banner.href, locale);
   const fill = isStrip(banner);
+  const ad = banner.category === "ad" ? { "data-ad-banner": banner.id, "data-ad-placement": "groups_banner" } : undefined;
   const move = (step: number) => setIndex((value) => (value + step + banners.length) % banners.length);
   return <section className={styles.thin} data-fill={fill || undefined} aria-roledescription="carousel" aria-label={c.bannerLabel} data-directory-block="thin-banner">
     {fill
-      ? <a className={styles.thinFull} href={href} aria-label={banner.title} {...drag}>
+      ? <a {...ad} className={styles.thinFull} href={href} aria-label={banner.title} {...drag}>
         <picture><source media="(min-width: 64rem)" srcSet={banner.desktopImage.url} width={banner.desktopImage.width} height={banner.desktopImage.height} /><img src={mobile.url} width={mobile.width} height={mobile.height} alt="" /></picture>
       </a>
-      : <a className={styles.thinSlide} href={href} {...drag}>
+      : <a {...ad} className={styles.thinSlide} href={href} {...drag}>
         <picture className={styles.thinImage}><source media="(min-width: 64rem)" srcSet={banner.desktopImage.url} width={banner.desktopImage.width} height={banner.desktopImage.height} /><img src={mobile.url} width={mobile.width} height={mobile.height} alt="" /></picture>
         <span className={styles.thinCopy}><span className={styles.thinTitle}>{banner.title}</span><span className={styles.thinAction}>{banner.ctaLabel}</span></span>
       </a>}
