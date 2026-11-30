@@ -161,6 +161,11 @@ select pg_temp.expect('stamp board order and counts',
   (select string_agg(replace(r ->> 'nickname', 'st_', '') || ':' || (r ->> 'score') || ':' || (r ->> 'tier'), ' ' order by (r ->> 'rank')::integer)
      from board, jsonb_array_elements(data -> 'rows') r where r ->> 'nickname' like 'st\_%'),
   'nokinds:150:Silver goldnew:100:Gold late:30:Silver oldsilver2:6:Silver oldgold:4:Gold oldsilver:3:Silver bronze:2:Bronze');
+-- The stage behind the badge (Roman numeral) comes with the row, like the other home fan lists (20270117300500).
+select pg_temp.expect('stamp board stage keys',
+  (select string_agg(replace(r ->> 'nickname', 'st_', '') || ':' || coalesce(r ->> 'stage', '-'), ' ' order by (r ->> 'rank')::integer)
+     from board, jsonb_array_elements(data -> 'rows') r where r ->> 'nickname' like 'st\_%'),
+  'nokinds:silver-2 goldnew:gold-1 late:silver-1 oldsilver2:silver-2 oldgold:gold-1 oldsilver:silver-1 bronze:bronze-1');
 select pg_temp.expect('stamp board favorite', (select r #>> '{favorite,slug}' from board, jsonb_array_elements(data -> 'rows') r where r ->> 'nickname' = 'st_goldnew'), 'stamp-tier-fixture');
 select pg_temp.expect('stamp board my row', data #>> '{me,score}', '2') from board;
 select pg_temp.expect('stamp board today equals all for stamps issued today',

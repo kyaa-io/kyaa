@@ -32,7 +32,7 @@ export function SortedFans({ pageId, mode, search, locale }: { pageId: string; m
       : shown.length ? <ul className={styles.list} aria-busy={resource.loading || undefined}>{shown.map((row, index) => <GroupPersonRow
         key={index} nickname={row.nickname} avatarUrl={row.avatarUrl} tier={row.tier}
         badge={row.tier ? <GroupPersonTier tier={row.tier} stageKey={row.stage} locale={locale}/> : undefined}
-        meta={<FanListMeta locale={locale} hearts={row.hearts} stamps={row.stamps} firstJjinfanAt={row.first_jjinfan_at}/>}
+        meta={<FanListMeta locale={locale} stamps={row.stamps} firstJjinfanAt={row.first_jjinfan_at}/>}
       />)}</ul>
       : resource.loading ? <FanSkeletonRows rows={6} variant="member" className={styles.skeleton}/>
       : <div className={styles.empty} role="status">{mode === "friends" && !search ? t.noFriends : t.empty}</div>}

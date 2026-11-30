@@ -119,7 +119,7 @@ it("answers 503 when the database is older than the route", async () => {
   expect((await GET(new Request("https://byus.test/api/rankings/home"))).status).toBe(503);
 });
 
-// Real answers of read_home_fan_ranking_stamps (20270117300100) on a temporary database with the fixtures of supabase/tests/stamp_tier_policy.sql.
+// Real answers of read_home_fan_ranking_stamps (20270117930100) on a temporary database with the fixtures of supabase/tests/stamp_tier_policy.sql.
 for (const [period, viewer] of [["all", true], ["day", false]] as const) {
   it(`passes the database's stamp ${period} answer through the route schema`, async () => {
     const raw = stamps[period] as unknown as Answer;
@@ -131,6 +131,8 @@ for (const [period, viewer] of [["all", true], ["day", false]] as const) {
     expect(state.rpc).toHaveBeenCalledWith("read_home_fan_ranking_stamps", { p_viewer: viewer ? ME : null, p_period: period, p_limit: viewer ? 50 : 10 });
     expect(body.rows.map((row: { score: number }) => row.score)).toEqual(raw.rows.map((row) => row.score));
     for (const row of body.rows) {
+      // The stage behind the badge (Roman numeral) reaches the screen.
+      expect(row.stage).toMatch(/^(bronze|silver|gold|platinum|diamond)-[1-4]$/);
       expect(row.points).toBeNull();
       expect(row.dayGain).toEqual(expect.any(Number));
       expect(row.tickets).toEqual(expect.any(Number));

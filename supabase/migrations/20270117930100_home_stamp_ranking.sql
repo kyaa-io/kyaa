@@ -96,7 +96,7 @@ begin
   )
   select coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
       'rank', v.rn, 'score', v.score, 'hearts', v.hearts,
-      'tickets', public.home_ranking_ticket_balance(v.subject_id), 'tier', v.tier,
+      'tickets', public.home_ranking_ticket_balance(v.subject_id), 'tier', v.tier, 'stage', public.fan_highest_stage_key(v.subject_id, v.tier),
       'attendanceDays', (public.home_ranking_fan_activity(v.subject_id) ->> 'attendanceDays')::integer, 'posts', (public.home_ranking_fan_activity(v.subject_id) ->> 'posts')::integer,
       'isMe', p_viewer is not null and v.subject_id = p_viewer,
       'nickname', coalesce(nullif(pg_catalog.btrim(pr.nickname), ''), 'Fan'), 'characterId', coalesce(av.selected_character_id, 'star-pink'),

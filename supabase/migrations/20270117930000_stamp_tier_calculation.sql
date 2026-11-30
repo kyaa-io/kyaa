@@ -1,9 +1,10 @@
 -- DOC-1pam0-STAMP-TIER-ON. 20270116030006 published the policy 4 schedule, but every tier function still read hearts for
 -- "policy >= 3", so moving the pointer to 4 would have kept the heart tiers. This file adds the stamp calculation behind
--- "policy >= 4". Nothing here moves the pointer: while it is 3 every answer is the same as before.
+-- "policy >= 4". Nothing here moves the pointer: while it is 3 every answer is the same as before. The true fan rule
+-- (jjinfan_pairs) is defined here for the Gold gate; 20270117930200 moves the lists and counts to it.
 --
 -- Policy 4 (user decision 11/25): tier per creator by cumulative stamps = filled passport slots on every page.
--- From Gold the fan must be a true fan (all nine stamp kinds on page 1); without it the stage stops at Silver 2.
+-- From Gold the fan must be a true fan (jjinfan_pairs below); without it the stage stops at Silver 2.
 -- A stage held when the pointer first moves to 4 is kept (floor), as is the stage a proof reward granted.
 begin;
 set local lock_timeout = '5s';
@@ -26,7 +27,46 @@ do $$ declare owner_role record; begin
   end if;
 end $$;
 
--- Cumulative stamps of one passport and the distinct kinds on its first page (the true fan rule of creator_jjinfan_count).
+-- The one true fan rule (user decision 11/30: by the mission book stamps, and nobody who is a true fan stops being one):
+-- all nine stamp kinds on the first page of an issued passport, or hearts held from before the heart claim was retired.
+-- since_at is when the earlier of the two was first met. Not security definer and no SET clause on purpose: PostgreSQL then
+-- inlines it, so a filter on the fan or the creator reaches the indexes. Only definer functions call it.
+create function public.jjinfan_pairs()
+returns table(app_user_id uuid, celebrity_id uuid, since_at timestamptz)
+language sql stable as $$
+  select x.app_user_id, x.celebrity_id, min(x.since_at)
+    from (
+      select k.app_user_id, k.celebrity_id, max(k.first_at) as since_at
+        from (select p.app_user_id, p.celebrity_id, s.kind, min(s.issued_at) as first_at
+                from public.fan_passports p
+                join public.passport_page_slots slot on slot.passport_id = p.id and slot.page_no = 1
+                join public.community_stamps s on s.id = slot.stamp_id and s.revoked_at is null
+               where p.business_status = 'issued'
+               group by p.app_user_id, p.celebrity_id, s.kind) k
+       group by k.app_user_id, k.celebrity_id
+      having count(*) = 9
+      union all
+      select h.app_user_id, h.celebrity_id, min(h.at)
+        from (select l.app_user_id, l.celebrity_id, l.amount::bigint as n, l.created_at as at
+                from public.creator_heart_ledger l where l.source_type = 'passport_page_claim'
+              union all
+              select c.app_user_id, c.celebrity_id, c.hearts::bigint, c.converted_at
+                from public.fan_heart_conversions c where c.hearts > 0) h
+       group by h.app_user_id, h.celebrity_id
+      having sum(h.n) > 0
+    ) x
+    join public.app_users u on u.id = x.app_user_id and u.status = 'active'
+   group by x.app_user_id, x.celebrity_id
+$$;
+
+-- When one fan became a true fan of one creator; null for everyone else.
+create function public.jjinfan_since(p_user uuid, p_celebrity uuid) returns timestamptz
+language sql stable security definer set search_path = '' as $$
+  select j.since_at from public.jjinfan_pairs() j where j.app_user_id = p_user and j.celebrity_id = p_celebrity
+$$;
+revoke all on function public.jjinfan_pairs(), public.jjinfan_since(uuid, uuid) from public, anon, authenticated, service_role;
+
+-- Cumulative stamps of one passport and the distinct kinds on its first page.
 create function public.passport_stamp_counts(p_user uuid, p_celebrity uuid, out stamps integer, out first_page_kinds integer)
 language sql stable security definer set search_path = '' as $$
   select count(*)::integer, (count(distinct s.kind) filter (where slot.page_no = 1))::integer
@@ -45,7 +85,7 @@ language sql stable security definer set search_path = '' as $$
   )
   -- Gold (stage rank 4) and above need the true fan; greatest() skips a missing floor or proof reward.
   select greatest(
-      case when earned.stage_rank >= 4 and counted.first_page_kinds < 9 then 3 else earned.stage_rank end,
+      case when earned.stage_rank >= 4 and public.jjinfan_since(p_user, p_celebrity) is null then 3 else earned.stage_rank end,
       (select floor.stage_rank from public.fan_tier_stage_floors floor where floor.app_user_id = p_user and floor.celebrity_id = p_celebrity),
       public.proof_reward_stage(p_user, p_celebrity))::smallint
     from earned, counted
@@ -80,7 +120,8 @@ language sql stable security definer set search_path = '' as $$
   ),
   step as (
     select case when nxt.stage_key is null then 0
-        else greatest(nxt.minimum_score - counted.stamps, case when nxt.stage_rank >= 4 then 9 - counted.first_page_kinds else 0 end, 0) end as remaining
+        else greatest(nxt.minimum_score - counted.stamps,
+          case when nxt.stage_rank >= 4 and public.jjinfan_since(p_user, p_celebrity) is null then 9 - counted.first_page_kinds else 0 end, 0) end as remaining
       from counted left join nxt on true
   )
   select pg_catalog.jsonb_build_object('policyVersion', 4,

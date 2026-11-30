@@ -115,7 +115,7 @@ type Lobby = {
   points: number;
   ranking: Row[];
   freeRemaining: number;
-  /** Free games a day for this fan (20270117300000). Absent from an older database. */
+  /** Free games a day for this fan (20270117930000). Absent from an older database. */
   freeLimit?: number;
   sound: boolean;
   previous?: { place: number; score: number } | null;

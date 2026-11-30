@@ -2,7 +2,7 @@ import { z } from "zod";
 import { FAN_STAGE_KEYS } from "./fan-stage";
 import { FAN_TIERS } from "./reward-policy";
 
-/** The tier schedule in force (read_fan_tier_policy, 20270117300000): the policy version, the minimum of every stage and the daily free games per tier. */
+/** The tier schedule in force (read_fan_tier_policy, 20270117930000): the policy version, the minimum of every stage and the daily free games per tier. */
 export const fanTierPolicySchema = z.object({
   policyVersion: z.number().int().positive(),
   stages: z.array(z.object({ key: z.enum(FAN_STAGE_KEYS), minimumScore: z.number().int().nonnegative() }).strict()),

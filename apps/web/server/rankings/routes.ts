@@ -254,7 +254,7 @@ export function createRankingsHandlers(deps: RankingsDependencies) {
         };
         return Response.json(checked(homeCreatorRankingSchema, { ...head(raw, metric), newCreators, weekGainDays: raw.weekGainDays ?? null, rows: rows.map((row) => ({ ...row, ...(platforms[String(row.slug)] ? { platforms: platforms[String(row.slug)] } : {}), ...statsOf(row.slug) })) }), { headers: includeNew ? privateHeaders : listHeaders(request, member) });
       }
-      // points (20261222140000) and stamps (20270117300100): points earned or stamps collected in the period, any period. hearts (default) is the older list;
+      // points (20261222140000) and stamps (20270117930100): points earned or stamps collected in the period, any period. hearts (default) is the older list;
       // a period list asked without either is by hearts.
       const asked = z.enum(HOME_FAN_METRICS).parse(one(request, "metric") ?? "hearts");
       const metric = asked !== "hearts" || period === "all" ? asked : "hearts";

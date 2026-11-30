@@ -1,4 +1,4 @@
--- Undo 20270117300100 (roll the web back first: the home board asks for metric=stamps).
+-- Undo 20270117930100 (roll the web back first: the home board asks for metric=stamps).
 begin;
 set local lock_timeout = '5s';
 do $$
