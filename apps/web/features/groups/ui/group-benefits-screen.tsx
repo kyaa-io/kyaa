@@ -44,6 +44,7 @@ import {FavoritePickMenu} from '@/features/selected-bias/ui/selected-bias-chip';
 import {WalletHistoryPanel} from '@/features/group-wallet/ui/wallet-screen';
 import {PartnerStrip,PastEventsGrid} from '@/features/past-events/ui/past-events';
 import {HomeNotices} from '@/features/home/ui/home-placeholder-blocks';
+import {LuckyGuide} from './lucky-guide';
 import type {HomeNoticeSummary} from '@/features/home/domain/home-notice';
 import styles from './group-benefits.module.css';
 const parseWallet=(value:unknown)=>walletSchema.parse(value);
@@ -117,7 +118,7 @@ function BenefitsLucky({locale,title,bias,signedOut,wallet}:{locale:AppLocale;ti
  const allFailed=Boolean(useContext(SectionContext)?.allFailed),{guest}=useStanNumbers(bias,signedOut),slug=guest?null:stanFavorite(bias)?.slug??null;
  const goodsMenu=useGoodsMenu();
  const heading=<FanSectionHeader title={groupBenefitsCopy(locale).lucky}/>;
- return <div className={`${styles.pLucky} ${styles.luckySection}`} hidden={allFailed} data-lucky-section=''>{goodsMenu?<header className={styles.goodsHeader}><FanHeading as='h1'>{title}</FanHeading>{wallet}</header>:<>{heading}{wallet}</>}<StanLucky locale={locale} bias={bias} guest={guest} presentation='duo' paused={!CAPSULE_DRAW_OPEN}/></div>;
+ return <div className={`${styles.pLucky} ${styles.luckySection}`} hidden={allFailed} data-lucky-section=''>{goodsMenu?<header className={styles.goodsHeader}><FanHeading as='h1'>{title}</FanHeading>{wallet}</header>:<>{heading}{wallet}</>}<StanLucky locale={locale} bias={bias} guest={guest} presentation='duo' paused={!CAPSULE_DRAW_OPEN}/>{goodsMenu&&<LuckyGuide locale={locale}/>}</div>;
 }
 /** 덕질 미션 section (대표 11/13 09:39): its header, the stamps → heart swap line, the mission book strip, then 오늘의 덕질 — every catalog
  *  activity for the viewer's favorite or first joined fan page; its rows lead to that page. Guests and viewers without a page see the same
