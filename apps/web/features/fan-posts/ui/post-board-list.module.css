@@ -2,4 +2,6 @@
 .board { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--color-line); scroll-margin-top: calc(var(--fan-header-height) + var(--space-4)); }
 .board:focus { outline: none; }
 .board > nav { margin-top: 0; }
+/* 목록 카드의 규칙(안쪽 0, 행이 좌우 16): 팬페이지 게시판과 같은 값. */
+.board [data-fan-surface-card] > ul > li > * { padding-inline: var(--space-4); }
 .failed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
