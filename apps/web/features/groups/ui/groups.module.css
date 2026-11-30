@@ -374,21 +374,13 @@
 @media (min-width: 1024px) {
   .discoveryAside { align-content: start; }
   .discoveryAside [data-directory-block="my-artists"] { margin-bottom: 0; }
-  /* 오른쪽 칸 정렬(FB-1128-HOME-PC-RAIL-ALIGN). 오른쪽 광고 상자·얇은 배너·Hot 게시글 5줄이 모두 있을 때만 두 칸이 행을 같이 쓴다. 위 구역 왼쪽(Hot 게시글·얇은 배너)과 오른쪽(내 아티스트·출석·영상)은 윗선·아랫선이 같고,
-     모자란 쪽의 남는 높이는 구역 사이 간격으로 나눈다. 아래 구역은 왼쪽 '페이지 둘러보기' 제목 줄과 개설 신청 카드의 윗선이 같다. 오른쪽 칸은 개설 신청에서 끝난다: subgrid 칸은 걸친 행만큼 늘어나므로 오른쪽 칸은 두 행만 걸치고 목록의 남는 높이는 왼쪽 셋째 행이 받는다.
-     하나라도 없으면 남는 높이가 빈 공간(160px 초과)이 되므로 두 칸은 내용 높이대로 따로 쌓인다. */
+  /* 두 칸은 각자 내용 높이대로 쌓는다(FB-1130-GROUPS-HOT-GAP). 같은 행을 쓰면 오른쪽 위 묶음(내 아티스트·출석·광고)이 더 높을 때 왼쪽 Hot 게시글과 얇은 배너 사이가 그 높이만큼 벌어진다.
+     왼쪽은 Hot 게시글 → 얇은 배너 → 페이지 둘러보기가 구역 간격 그대로 이어지고, 오른쪽은 위 묶음 아래 개설 신청이 구역 간격만큼 떨어져 놓인다. */
   .discoveryRailZone { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding-bottom: var(--fan-section-gap); }
   .discoveryAside .discoveryRailZone .discoveryAttendance { margin-top: 0; padding-block: var(--space-3); grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); }
   .discoveryAside .discoveryRailZone .discoveryAttendance h3 { margin: 0; }
   .discoveryAside .discoveryRailZone .discoveryAttendance a { width: auto; }
   .discoveryAside [data-directory-block="my-artists"] > h2 { display: flex; align-items: center; min-height: calc(var(--space-8) + var(--space-1)); }
   .discoveryAside [data-directory-block="my-artists"] .row { margin-top: 0; }
-  .discoveryLayout:has([data-rail-ad]):has([data-directory-block="thin-banner"]):has([data-row="hot-post"]:nth-child(5), [data-row="hot-loading"]) { grid-template-rows: auto auto 1fr; row-gap: 0; }
-  .discoveryLayout:has([data-rail-ad]):has([data-directory-block="thin-banner"]):has([data-row="hot-post"]:nth-child(5), [data-row="hot-loading"]) > .main { display: grid; grid-row: 1 / span 3; grid-template-rows: subgrid; }
-  .discoveryLayout:has([data-rail-ad]):has([data-directory-block="thin-banner"]):has([data-row="hot-post"]:nth-child(5), [data-row="hot-loading"]) > .discoveryAside { grid-row: 1 / span 2; grid-template-rows: subgrid; }
-  .discoveryLayout:has([data-rail-ad]):has([data-directory-block="thin-banner"]):has([data-row="hot-post"]:nth-child(5), [data-row="hot-loading"]) .discoveryZone, .discoveryLayout:has([data-rail-ad]):has([data-directory-block="thin-banner"]):has([data-row="hot-post"]:nth-child(5), [data-row="hot-loading"]) .discoveryRailZone { grid-row: 1; justify-content: space-between; }
-  .discoveryLayout:has([data-rail-ad]):has([data-directory-block="thin-banner"]):has([data-row="hot-post"]:nth-child(5), [data-row="hot-loading"]) .discoveryZone { display: flex; flex-direction: column; min-width: 0; }
-  .discoveryLayout:has([data-rail-ad]):has([data-directory-block="thin-banner"]):has([data-row="hot-post"]:nth-child(5), [data-row="hot-loading"]) .discoveryRest { grid-row: 2 / span 2; min-width: 0; }
-  .discoveryLayout:has([data-rail-ad]):has([data-directory-block="thin-banner"]):has([data-row="hot-post"]:nth-child(5), [data-row="hot-loading"]) .discoveryAside > :last-child { grid-row: 2; min-width: 0; }
 }
 @media (width < 64rem) { .discoveryRailZone { display: none; } }
