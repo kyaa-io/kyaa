@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { publicAuthorStageSchema } from "@/features/rewards/domain/public-author-tier";
 
 export const sortedFanModeSchema = z.enum(["members", "jjinfans", "friends"]);
 export type SortedFanMode = z.infer<typeof sortedFanModeSchema>;
@@ -10,7 +11,7 @@ export const fanSortPositionSchema = z.object({
 }).strict();
 // No membership/profile identifiers in a browser row, including authenticated viewers.
 export const sortedFanRowSchema = z.object({
-  nickname: z.string(), avatarUrl: z.string().nullable(), tier: z.string().nullable(),
+  nickname: z.string(), avatarUrl: z.string().nullable(), tier: z.string().nullable(), stage: publicAuthorStageSchema,
   hearts: z.number().int().nonnegative().safe(), stamps: z.number().int().nonnegative().safe(),
   first_jjinfan_at: z.iso.datetime({ offset: true }).nullable(),
 }).strict();

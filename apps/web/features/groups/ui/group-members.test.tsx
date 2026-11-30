@@ -63,6 +63,14 @@ describe("sorted fan rows", () => {
     expect(screen.queryByRole("button", { name: new RegExp(fan.nickname) })).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+  it.each([["jjinfan list", false], ["points ranking", true]] as const)("writes the Roman numeral beside the badge when the row has a stage (%s)", (_name, ranking) => {
+    resource.data = { items: [ranking ? { ...fan, profileId: page, role: "member", rank: 1, points: 3, stage: "gold-2" } : { ...fan, stage: "gold-2" }], nextCursor: null };
+    render(<GroupMembers pageId={page} locale="ko" member/>);
+    if (ranking) fireEvent.click(screen.getByRole("button", { name: "팬 랭킹" }));
+    const badge = screen.getByRole("img", { name: "골드 Ⅱ" });
+    expect(badge).toHaveTextContent("Ⅱ");
+    expect(screen.getByText(fan.nickname).parentElement).toContainElement(badge);
+  });
   it("keeps 0 hearts and omits a nonexistent first-heart date", () => {
     resource.data = { items: [{ ...fan, hearts: 0, first_jjinfan_at: null }], nextCursor: null };
     render(<GroupMembers pageId={page} locale="ko" member/>);

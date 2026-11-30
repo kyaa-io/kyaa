@@ -6,13 +6,14 @@ import { ChevronRight, UserRound } from "lucide-react";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { AuthorTierBadge } from "@/features/rewards/ui/author-tier-badge";
 import { publicAuthorTierSchema } from "@/features/rewards/domain/public-author-tier";
+import type { FanStageKey } from "@/features/rewards/domain/fan-stage";
 import { dukjilText } from "@/features/dukjil/ui/dukjil-copy";
 import type { AppLocale } from "@/i18n/locales";
 import styles from "./group-members.module.css";
 
 /** Passport grade beside the name. */
-export function GroupPersonTier({ tier, locale }: { tier: string; locale: AppLocale }) {
-  return <AuthorTierBadge tier={publicAuthorTierSchema.safeParse(tier).data} locale={locale} />;
+export function GroupPersonTier({ tier, stageKey, locale }: { tier: string; stageKey?: FanStageKey; locale: AppLocale }) {
+  return <AuthorTierBadge tier={publicAuthorTierSchema.safeParse(tier).data} stageKey={stageKey} locale={locale} />;
 }
 
 /** Hearts at the row end: the main number of a fan row. One heart is one true fan. Icon 30 (visible ~17px: the artwork has margin) + 20/700 (대표 11/13 "하트 조금 크게"). */
