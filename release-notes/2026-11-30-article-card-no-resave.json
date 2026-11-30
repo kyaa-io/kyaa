@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "이미 올린 홈 공지도 본문에 기사 주소만 적은 줄이 있으면, 공지를 다시 저장하지 않아도 기사 제목과 매체 이름이 담긴 카드가 보여요.",
+    "공지의 게시 날짜와 본문은 바뀌지 않고, 기사를 읽지 못하면 전처럼 주소 줄이 보여요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/notices",
+  "images": [
+    "release-notes/images/2026-11-30-article-card-no-resave-390.png",
+    "release-notes/images/2026-11-30-article-card-no-resave-1440.png"
+  ]
+}
