@@ -166,6 +166,11 @@ describe("public legal pages", () => {
     expect(within(table).getByRole("columnheader", { name: "마일리지" })).toBeInTheDocument();
     expect(within(within(table).getByRole("row", { name: /^게임 추가 판 1판/ })).getByRole("cell", { name: /^10 → 30 → 50 → 100\s마일리지$/ })).toBeInTheDocument();
     expect(within(within(table).getByRole("row", { name: /^오늘의 운세 다른 날짜 1개/ })).getByRole("cell", { name: "10 마일리지" })).toBeInTheDocument();
+    const newYear = within(table).getByRole("row", { name: /^새해 운세 달별 풀이 1달/ });
+    expect(within(newYear).getByRole("cell", { name: /^10 → 30 → 50 → 100\s마일리지$/ })).toBeInTheDocument();
+    expect(newYear).toHaveTextContent("2026년 12월 26일~2027년 2월 7일(한국 시간)");
+    expect(newYear).toHaveTextContent("하루 무료 3달을 연 뒤 적용");
+    expect(newYear).toHaveTextContent("이 기간에 이미 연 달은 다시 봐도 마일리지를 쓰지 않음");
     expect(container.textContent).not.toMatch(/\d원|토스페이먼츠|출시와 함께|포인트로 유료 상품을 구매할 수 없/);
     expect(screen.getByRole("link", { name: "홈으로 돌아가기" })).toHaveAttribute("href", "/?locale=ko");
     expect(screen.getByRole("combobox", { name: "언어 선택, 현재 한국어" })).toHaveValue("ko");
@@ -187,6 +192,9 @@ describe("public legal pages", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Pricing" })).toBeInTheDocument();
     expect(screen.getByText("Effective date: November 23, 2026")).toBeInTheDocument();
     expect(screen.getAllByText("10 → 30 → 50 → 100 miles").length).toBeGreaterThan(0);
+    const newYear = within(screen.getAllByRole("table")[0]!).getByRole("row", { name: /^New Year fortune monthly reading, 1 month/ });
+    expect(within(newYear).getByRole("cell", { name: /^10 → 30 → 50 → 100\smiles$/ })).toBeInTheDocument();
+    expect(newYear).toHaveTextContent("December 26, 2026 to February 7, 2027 (Korea time)");
     expect(container.textContent).not.toMatch(/KRW|Toss/);
     expect(screen.getByRole("combobox", { name: "Choose language, currently English" })).toHaveValue("en");
     expect(container.querySelector("[data-fan-surface]")).toHaveAttribute("lang", "en");

@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import { expect, it, vi } from "vitest";
 import { POST, GET } from "@/app/api/chemi/readings/route";
 import { POST as openDate } from "@/app/api/chemi/fortune/date/route";
+import { POST as newYear } from "@/app/api/chemi/newyear/route";
+import { POST as newYearMonth } from "@/app/api/chemi/newyear/month/route";
 import { POST as visit } from "@/app/api/chemi/visit/route";
 import { POST as share } from "@/app/api/chemi/shares/route";
 import { POST as done } from "@/app/api/chemi/shares/[id]/done/route";
@@ -251,4 +253,40 @@ it.skipIf(!process.env.CHEMI_LOCAL_ROUTES)("tops up through the DEV order route,
   provider = { ...provider, status: "CANCELED", balanceAmount: 0 };
   expect(await (await call({ action: "refresh", orderId: second.orderId })).json()).toMatchObject({ status: "CANCELED" });
   expect(balances()).toBe("0/91/91");
+});
+
+it.skipIf(!process.env.CHEMI_LOCAL_ROUTES)("opens New Year months: three free a day, then the extra-play mileage ladder", async () => {
+  expect(process.env.PGHOST).toMatch(/\/byus-clean-db\.[^/]+\/socket$/);
+  expect(process.env.PGDATABASE).toBe("byus_clean");
+  sql("update group_wallet_release set enabled=true,write_fenced=false,legacy_writers_verified=true,migration_evidence_sha256=repeat('a',64),rewards_start_on=current_date");
+  vi.stubEnv("CHEMI_TAB", "true");
+  vi.stubEnv("APP_ENV", "dev");
+  const member = randomUUID();
+  (globalThis as { __chemiPayMember?: string }).__chemiPayMember = member;
+  sql(`insert into app_users(id,privy_user_id,verified_email) values('${member}','did:privy:${member}','${member}@example.invalid')`);
+  const call = async (route: typeof newYear, body: unknown) => {
+    const response = await route(new Request("http://localhost", { method: "POST", headers: { authorization: "Bearer fixture" }, body: JSON.stringify(body) }));
+    return { status: response.status, body: await response.json() };
+  };
+  // 생일이 없는 계정: 읽기는 생일 입력, 열기는 거절(차감·권리 없음).
+  expect((await call(newYear, {})).body).toEqual({ birthRequired: true });
+  expect((await call(newYearMonth, { month: 1, cost: 0 })).status).toBe(409);
+  sql(`insert into chemi_profiles(user_id,birth_date,calendar,birth_time,time_precision,consent_version,consent_at)
+    values('${member}','1995-05-05','solar','14:30','exact','test',now())`);
+  const first = (await call(newYear, {})).body;
+  expect(first.months).toEqual({ opened: [], freeLeft: 3, cost: 0, points: 0 });
+  expect(first.summary.flow).toHaveLength(12);
+  expect(JSON.stringify(first)).not.toMatch(/bestDay|suggestions/);
+  for (const month of [1, 2, 3]) expect((await call(newYearMonth, { month, cost: 0 })).status).toBe(200);
+  expect((await call(newYearMonth, { month: 4, cost: 0 })).status).toBe(409);
+  expect((await call(newYearMonth, { month: 4, cost: 10 })).status).toBe(402);
+  sql(`select group_wallet_post('${member}','fan_point',45,'chemi_reward',gen_random_uuid())`);
+  const paid = await call(newYearMonth, { month: 4, cost: 10 });
+  expect(paid.body.months).toMatchObject({ freeLeft: 0, cost: 30, points: 35 });
+  expect(paid.body.months.opened.map((m: { month: number }) => m.month)).toEqual([1, 2, 3, 4]);
+  expect(paid.body.months.opened[3]).toMatchObject({ bestDay: expect.stringMatching(/^2027-04-/), suggestions: [expect.any(String), expect.any(String)] });
+  // 같은 요청을 다시 보내도 한 번만 빠지고, 다시 읽어도 연 달은 그대로다.
+  expect((await call(newYearMonth, { month: 4, cost: 10 })).body.months.points).toBe(35);
+  expect((await call(newYear, {})).body.months).toEqual(paid.body.months);
+  expect(sql(`select count(*) from mobile_fan_economy_ledger where app_user_id='${member}' and source_type='chemi_newyear_month'`)).toBe("1");
 });

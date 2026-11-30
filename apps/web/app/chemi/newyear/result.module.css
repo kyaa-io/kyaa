@@ -1,0 +1,236 @@
+/* 새해 운세 결과. 390은 한 열(점수·키워드 → 최애 한마디 → 열두 달 → 분야 → 근거 → 저장),
+   1024+는 본문(점수·열두 달·근거) + 오른쪽 열(최애 한마디·분야·저장). */
+.result {
+  display: grid;
+  gap: var(--fan-section-gap);
+  padding-block: var(--fan-page-top) var(--space-8);
+}
+.main,
+.side {
+  display: contents;
+}
+.head,
+.months,
+.basis,
+.areas,
+.save {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.result :is(p, h1, h2, dl, dd),
+.months ol,
+.areas ul {
+  margin: 0;
+}
+.months ol,
+.areas ul {
+  padding: 0;
+  list-style: none;
+}
+.result :is(p, dd) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.head {
+  order: 1;
+  gap: var(--space-1);
+}
+.score {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.creator {
+  display: grid;
+  gap: var(--space-3);
+  order: 2;
+}
+.months {
+  order: 3;
+}
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+.good {
+  color: var(--color-accent-ink);
+}
+.gentle {
+  color: var(--color-warning);
+}
+.months ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.months li {
+  display: grid;
+}
+/* 한 칸 = FanAction(글자 행동). 누르는 영역 44 는 FanAction 을 따르고, 칸 모양(두 줄·작은 반경·선)만 여기서 정한다. */
+.months li > .cell {
+  min-height: var(--min-target);
+  padding: var(--space-2) 0;
+  border-color: var(--color-line-subtle);
+  border-radius: var(--radius-small);
+}
+.cell > span {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+.months li[data-best] > .cell {
+  border-color: var(--color-accent-line);
+  background: var(--color-accent-soft);
+}
+.months li[data-gentle] > .cell {
+  border-color: var(--color-warning);
+}
+/* 고른 달: 좋은 달·여유 둘 달의 칸 색은 두고 안쪽에 잉크 선을 덧댄다. */
+.months li > .cell[aria-pressed="true"] {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+.months li > .cell:focus-visible {
+  outline: var(--focus-width) solid var(--color-ink);
+  outline-offset: var(--focus-offset);
+}
+.opened {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  display: grid;
+  color: var(--color-ink);
+}
+/* 고른 달 풀이: 열두 달 표 바로 아래, 선 하나로 나눈다. */
+.month {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line);
+}
+/* 여는 버튼은 저장 버튼과 같은 폭 상한(320)을 쓴다. PC 에서 본문 폭만큼 늘어나지 않는다. */
+.month > [data-fan-action] {
+  width: min(100%, 20rem);
+  justify-self: center;
+}
+.monthHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.monthScore {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.days > div,
+.todo {
+  display: grid;
+  gap: var(--space-1);
+}
+.monthFields,
+.todo ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.monthFields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--color-line-subtle);
+}
+.monthFields li {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-line-subtle);
+}
+.monthFields li[data-gentle] > * {
+  color: var(--color-warning);
+}
+.todo li {
+  display: grid;
+  grid-template-columns: minmax(0, 5rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-3);
+  min-height: var(--min-target);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-line-subtle);
+}
+.areas {
+  order: 4;
+}
+.areas li {
+  display: grid;
+  grid-template-columns: minmax(0, 7rem) 2.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--min-target);
+  border-bottom: 1px solid var(--color-line);
+}
+.bar {
+  display: block;
+  height: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-ink) 70%, transparent);
+}
+.basis {
+  order: 5;
+}
+.basis dl {
+  display: grid;
+  gap: var(--space-3);
+}
+.basis dl > div {
+  display: grid;
+  gap: var(--space-1);
+}
+.save {
+  order: 6;
+  justify-items: center;
+}
+.save > button {
+  width: 100%;
+}
+@media (width >= 64rem) {
+  .result {
+    grid-template-columns: minmax(0, 1fr) 22.5rem;
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+  .main,
+  .side {
+    display: grid;
+    align-content: start;
+    gap: var(--fan-section-gap);
+  }
+  .side {
+    gap: var(--space-6);
+  }
+  .months ol,
+  .monthFields {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .days {
+    grid-template-columns: repeat(2, minmax(0, 14rem));
+  }
+  .basis dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

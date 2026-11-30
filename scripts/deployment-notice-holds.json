@@ -126,7 +126,10 @@
     "release-notes/2026-11-30-chemi-moabogi-card.json",
     "release-notes/2026-11-30-chemi-moabogi-card-grades.json",
     "release-notes/2026-12-01-chemi-moabogi-creator-line.json",
-    "release-notes/2026-12-01-lucky-entry-card-video-message.json"
+    "release-notes/2026-12-01-lucky-entry-card-video-message.json",
+    "release-notes/2026-11-28-chemi-newyear.json",
+    "release-notes/2026-11-30-chemi-newyear-months.json",
+    "release-notes/2026-11-30-chemi-newyear-pricing.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
