@@ -1,4 +1,4 @@
-import { advertiserForBanner } from "./banner-ad";
+import { AD_ADVERTISER_PATTERN, AD_ID_PATTERN, AD_NAME_MAX, AD_SLOT_PATTERN, namedAdvertiser } from "./banner-ad";
 import { z } from "zod";
 
 export const outboundCampaignSchema = z.string().max(80).regex(/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/);
@@ -10,8 +10,13 @@ export const outboundPropertiesSchema = z.object({
   placement: outboundPlacementSchema,
   linkKind: outboundKindSchema,
 }).strict();
-const adFields = { adId: z.uuid(), advertiser: z.string() };
-const validAd = (value: { adId: string; advertiser: string }) => advertiserForBanner(value.adId) === value.advertiser;
+const adFields = {
+  adId: z.string().regex(AD_ID_PATTERN),
+  advertiser: z.string().max(AD_NAME_MAX).regex(AD_ADVERTISER_PATTERN),
+  adSlot: z.string().max(AD_NAME_MAX).regex(AD_SLOT_PATTERN).optional(),
+};
+/** A banner with report history keeps one advertiser name. */
+const validAd = (value: { adId: string; advertiser: string }) => (namedAdvertiser(value.adId) ?? value.advertiser) === value.advertiser;
 const adClick = outboundPropertiesSchema.extend(adFields).refine(validAd);
 const adImpression = z.object(adFields).strict().refine(validAd);
 

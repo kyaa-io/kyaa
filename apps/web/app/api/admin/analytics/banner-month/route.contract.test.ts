@@ -10,12 +10,13 @@ beforeEach(() => {
   authorize.mockResolvedValue({ appUserId: "actor", allowlistId: "allowlist" });
 });
 it("binds the month and verified admin to the aggregate RPC", async () => {
-  const rows = [{ advertiser: "beepio", impressions: 2, clicks: 5, clicked_sessions: 1 }];
+  const rows = [{ day: null, ad_id: "7f0c2b1a-1111-4222-8333-944455566677", advertiser: "newbrand", title: "새 광고",
+    exposed_sessions: 2, clicks: 5, clicked_sessions: 1, exposed_clicked_sessions: 1 }];
   rpc.mockResolvedValue({ data: rows, error: null });
   const res = await GET(new Request("https://example.test/?month=2026-11"));
   expect(res.status).toBe(200);
   expect(await res.json()).toEqual(rows);
-  expect(rpc).toHaveBeenCalledWith("read_admin_banner_month_v2", { p_actor: "actor", p_allowlist: "allowlist", p_month: "2026-11-01" });
+  expect(rpc).toHaveBeenCalledWith("read_admin_ad_report", { p_actor: "actor", p_allowlist: "allowlist", p_month: "2026-11-01" });
 });
 it("rejects an invalid month before reading the ledger", async () => {
   expect((await GET(new Request("https://example.test/?month=2026-00"))).status).toBe(400);

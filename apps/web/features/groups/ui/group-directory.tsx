@@ -197,7 +197,7 @@ export function GroupDirectory({locale,initialOwned=false,banners=[],sidebarBann
       <div className={styles.discoveryRailZone}>
       {desktop && artists}
       <section className={styles.discoveryAttendance}><div><h3>{c.attendance}</h3></div><DukjilProvider locale={locale}><CheckinCorner locale={locale}>{attendanceAction}</CheckinCorner></DukjilProvider></section>
-      {sidebarBanner && <div className={directoryStyles.sidebarAd}><ThinBanner locale={locale} banner={sidebarBanner} sponsored size="sidebar-ad" /></div>}
+      {sidebarBanner && <div className={directoryStyles.sidebarAd}><ThinBanner locale={locale} banner={sidebarBanner} sponsored size="sidebar-ad" adPlacement="groups_sidebar" /></div>}
       </div>
       <div className={creationStyles.creation}>
         {(['fan', 'brand'] as const).map(kind => {

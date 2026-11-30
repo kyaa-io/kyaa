@@ -1,16 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it } from "vitest";
 import type { HomeBanner } from "@/features/home/domain/home-banner";
 
 import { PD_SHORTS_BANNER_ID } from "@/features/home/domain/pd-shorts-banner";
 
-import { recordLinkClick } from "@/features/analytics/client/record-link-click";
 import { ThinBanner } from "./home-thin-banner";
-
-vi.mock("@/features/analytics/client/record-link-click", () => ({ recordLinkClick: vi.fn() }));
 
 const asset = (w: number, h: number) => ({ id: "22222222-2222-4222-8222-222222222222", url: "/a.webp", width: w, height: h, mimeType: "image/webp", revision: 1 });
 const banner = (extra: Partial<HomeBanner>): HomeBanner => ({ id: "11111111-1111-4111-8111-111111111111", kind: "announcement", celebrityId: null, title: "얇은 배너", description: "", ctaLabel: "보기", href: "/events", alt: "배너 그림",
@@ -56,21 +53,29 @@ it("draws the side size with only the PC artwork, loaded from 1280px", () => {
 it.each(["https://x.com/kyaa_app/status/2122644458340745250", "/assets/shorts.mp4"])(
   "opens the Korean notice from the sidebar when the banner stores %s",
   href => {
-    render(<ThinBanner banner={banner({ id: PD_SHORTS_BANNER_ID, href })} locale="ko" size="sidebar-ad" sponsored />);
+    render(<ThinBanner banner={banner({ id: PD_SHORTS_BANNER_ID, href })} locale="ko" size="sidebar-ad" sponsored adPlacement="groups_sidebar" />);
     const link = screen.getByRole("link");
     expect(link).toHaveAttribute("href", "/notices/kyaa-wave-na-pd-video-1117?locale=ko");
     expect(link).toHaveTextContent("영상 보고 댓글 남기기");
     expect(link).not.toHaveAttribute("target");
     expect(link).not.toHaveAttribute("data-outbound-kind");
-    vi.mocked(recordLinkClick).mockClear();
-    fireEvent.click(link, { ctrlKey: true });
-    fireEvent(link, new MouseEvent("auxclick", { button: 1, bubbles: true }));
-    expect(recordLinkClick).toHaveBeenCalledTimes(2);
-    expect(recordLinkClick).toHaveBeenCalledWith({
-      destinationHost: "kyaa.io", campaign: "groups", placement: "content", linkKind: "website",
-    }, PD_SHORTS_BANNER_ID);
+    // The shared tracker counts the click from these marks (outbound-link-tracker.test: ad to our own screen).
+    const strip = link.closest("[data-ad-banner]")!;
+    expect(strip).toHaveAttribute("data-ad-banner", PD_SHORTS_BANNER_ID);
+    expect(strip).toHaveAttribute("data-ad-placement", "groups_sidebar");
   },
 );
+
+it("marks an advertisement with its id and slot, and leaves other banners unmeasured", () => {
+  const ad = render(<ThinBanner banner={banner({ category: "ad", placement: "dukjil_side_2" })} locale="ko" size="side" />);
+  expect(ad.container.querySelector("[data-ad-banner]")).toHaveAttribute("data-ad-placement", "dukjil_side_2");
+  ad.unmount();
+  const rail = render(<ThinBanner banner={banner({ category: "ad", placement: "dukjil_side_2" })} locale="ko" size="side" adPlacement="board_side" />);
+  expect(rail.container.querySelector("[data-ad-banner]")).toHaveAttribute("data-ad-placement", "board_side");
+  rail.unmount();
+  const plain = render(<ThinBanner banner={banner({ placement: "dukjil_side" })} locale="ko" size="side" />);
+  expect(plain.container.querySelector("[data-ad-banner],[data-ad-placement]")).toBeNull();
+});
 
 it("keeps the 광고 가로 배너 tall enough to read the product: 390 358×160 (716/320, min 160), 768+ min 192, artwork anchored right", () => {
   const css = readFileSync(resolve(__dirname, "home-thin-banner.module.css"), "utf8");
