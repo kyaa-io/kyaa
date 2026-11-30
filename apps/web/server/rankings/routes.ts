@@ -254,12 +254,15 @@ export function createRankingsHandlers(deps: RankingsDependencies) {
         };
         return Response.json(checked(homeCreatorRankingSchema, { ...head(raw, metric), newCreators, weekGainDays: raw.weekGainDays ?? null, rows: rows.map((row) => ({ ...row, ...(platforms[String(row.slug)] ? { platforms: platforms[String(row.slug)] } : {}), ...statsOf(row.slug) })) }), { headers: includeNew ? privateHeaders : listHeaders(request, member) });
       }
-      // points (20261222140000): points earned in the period, any period. hearts (default) is the older list; a period list asked without points is by hearts.
+      // points (20261222140000) and stamps (20270117930100): points earned or stamps collected in the period, any period. hearts (default) is the older list;
+      // a period list asked without either is by hearts.
       const asked = z.enum(HOME_FAN_METRICS).parse(one(request, "metric") ?? "hearts");
-      const metric = asked === "points" || period === "all" ? asked : "hearts";
+      const metric = asked !== "hearts" || period === "all" ? asked : "hearts";
       const appUserId = await viewer(request);
       const fanLimit = appUserId ? limit : Math.min(limit, 10);
-      const raw = obj(metric === "points"
+      const raw = obj(metric === "stamps"
+        ? await readHome("read_home_fan_ranking_stamps", { p_viewer: appUserId, p_period: period, p_limit: fanLimit })
+        : metric === "points"
         ? await readHome("read_home_fan_ranking_v3", { p_viewer: appUserId, p_period: period, p_limit: fanLimit })
         : period === "all"
         ? await readHome("read_home_fan_ranking_v2", { p_viewer: appUserId, p_metric: metric, p_limit: fanLimit })
@@ -270,6 +273,7 @@ export function createRankingsHandlers(deps: RankingsDependencies) {
         return { rank: r.rank, score: r.score, hearts: r.hearts, points: r.points ?? null, fans: r.fans, isNew: r.isNew === true, nickname: r.nickname, characterId: r.characterId, tier: r.tier ?? null, stage: r.stage,
           isMe: appUserId !== null && r.isMe === true, delta: r.delta ?? null, favorite: favoriteIn(r.favorite, lang), weekGain: r.weekGain ?? null, dayGain: r.dayGain ?? null,
           ...(metric === "points" ? { tickets: r.tickets, totalPoints: r.totalPoints, attendanceDays: r.attendanceDays, posts: r.posts } : {}),
+          ...(metric === "stamps" ? { tickets: r.tickets, attendanceDays: r.attendanceDays, posts: r.posts } : {}),
           ...(appUserId ? { profileRef: signHomeProfileRef(checked(homeFanProfileLocatorSchema, r.profileRef), appUserId, deps.profileRefSecret) } : {}) };
       });
       const body = checked(homeFanRankingSchema, {

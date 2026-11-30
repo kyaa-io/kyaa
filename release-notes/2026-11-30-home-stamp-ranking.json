@@ -1,0 +1,11 @@
+{
+  "changes": [
+    "홈 랭킹의 찐팬 순위를 모은 마일리지 대신 스탬프 개수로 매겨요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/",
+  "images": [
+    "release-notes/images/2026-11-30-home-stamp-ranking-390.png",
+    "release-notes/images/2026-11-30-home-stamp-ranking-1440.png"
+  ]
+}

@@ -77,6 +77,11 @@ describe("sorted fan rows", () => {
     render(<GroupMembers pageId={page} locale="ko" member/>);
     expect(document.querySelector('[data-reward-kind="heart"]')).toBeNull(); expect(screen.getByRole("listitem").querySelector("time")).toBeNull();
   });
+  it("shows the 찐팬 date for a mission book true fan who holds no old heart", () => {
+    resource.data = { items: [{ ...fan, hearts: 0, stamps: 9 }], nextCursor: null };
+    render(<GroupMembers pageId={page} locale="ko" member/>);
+    expect(screen.getByText(fanListTime(fan.first_jjinfan_at, "ko"))).toHaveAttribute("datetime", fan.first_jjinfan_at);
+  });
   it("appends the next page and resets its cursor on a new search", async () => {
     resource.data = { items: [fan], nextCursor: "opaque-next" };
     const view = render(<GroupMembers pageId={page} locale="ko" member/>);

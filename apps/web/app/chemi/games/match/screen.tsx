@@ -1,6 +1,6 @@
 "use client";
 
-import { dailyGameLimit } from "../daily-limit";
+import { BASE_FREE_GAMES, dailyGameLimit } from "../daily-limit";
 
 import { matchTitle } from "../titles";
 import { SpentPoints } from "@/features/chemi/games/spent-points";
@@ -115,6 +115,8 @@ type Lobby = {
   points: number;
   ranking: Row[];
   freeRemaining: number;
+  /** Free games a day for this fan (20270117930000). Absent from an older database. */
+  freeLimit?: number;
   sound: boolean;
   previous?: { place: number; score: number } | null;
 };
@@ -942,9 +944,9 @@ function Session({
                 <section className={styles.roundTable}><FanHeading as="h2">{locale === "ko" ? `${LEVELS.length}라운드` : `${copy.round} · ${LEVELS.length}`}</FanHeading>
                 {levelList}</section>
                 <div className={styles.startAction}>
-                  <FanText as="p" role="meta">{dailyGameLimit(locale)}</FanText>
+                  <FanText as="p" role="meta">{dailyGameLimit(locale, lobby?.freeLimit)}</FanText>
                   {lobby && !ended && <FanText role="meta" className={styles.freeCount}>{copy.freePlays} {lobby.freeRemaining}</FanText>}
-                  {exhausted && <FanText role="meta">{copy.nextFree} {hms(untilKstMidnight(now))}</FanText>}
+                  {exhausted && <FanText role="meta">{copy.nextFree.replace("{n}", String(lobby?.freeLimit ?? BASE_FREE_GAMES))} {hms(untilKstMidnight(now))}</FanText>}
                   <StageAction disabled={exhausted || working || !auth.ready || (auth.authenticated && !lobby)} loading={working} onClick={() => paidStart ? setPaying(true) : void start(character)}>
                     {exhausted ? copy.playsDone : paidStart ? (locale === "ko" ? `${formatExtraGameCost(lobby.extraCost, locale)}로 한 판` : extraCopy.cta) : copy.start}
                   </StageAction>
@@ -1104,7 +1106,7 @@ function Session({
               <FanHeading as="h2">{copy.exhausted}</FanHeading>
               <dl className={styles.facts}>
                 <div>
-                  <FanText as="dt" role="meta">{copy.nextFree}</FanText>
+                  <FanText as="dt" role="meta">{copy.nextFree.replace("{n}", String(lobby?.freeLimit ?? BASE_FREE_GAMES))}</FanText>
                   <dd className={numberStyles.xl}>{hms(untilKstMidnight(now))}</dd>
                 </div>
                 <div>

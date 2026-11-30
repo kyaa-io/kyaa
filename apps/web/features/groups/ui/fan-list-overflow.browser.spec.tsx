@@ -38,7 +38,7 @@ it("at 390px every locale, including the widest label, keeps the entire date vis
       const markup = renderToStaticMarkup(<main className={styles.section}><div className={styles.body} data-sorted-fans><ul className={styles.list}>
         <GroupPersonRow nickname={"긴 닉네임 Very Long Fan Name 熱烈ファン ".repeat(4)} avatarUrl={null}
           badge={<GroupPersonTier tier="Gold" locale={locale}/>}
-          meta={<FanListMeta locale={locale} hearts={12345} stamps={1234} firstJjinfanAt={at} now={now}/>}/>
+          meta={<FanListMeta locale={locale} stamps={1234} firstJjinfanAt={at} now={now}/>}/>
       </ul></div></main>);
       document = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><style>${css}\nbody{margin:0;padding:24px;box-sizing:border-box}</style></head><body>${markup}</body></html>`;
       await page.goto("https://fan-list.test/");
