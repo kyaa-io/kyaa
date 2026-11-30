@@ -287,7 +287,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | `FanIcon` · `ReactionIcon` | lucide 아이콘 16·20·24 / 좋아요·댓글 채운 아이콘 | `icon` `size` `filled` / `kind` | 이모지·다른 아이콘 세트 |
 | `FanDisplay` (이벤트·캠페인 상세 전용) | 큰 금액·가는 숫자·에디토리얼 제목 | `role` amount·figure-xl·figure·figure-sm·title·heading·lead·strong·body·caption·mono, `as` | 앱 탭 화면(홈·모임·덕질·MY·랭킹·팬페이지) |
 | `FanPrint` (이벤트·캠페인 상세 전용) | 응모권·기프트카드·패스포트·기회 카드 같은 인쇄 소품 | Ticket·Gift·Passport·Chance·Desk | 정보를 담지 않는 빈 소품 |
-| 글 상세 이전글·다음글 (`PostNeighbors`, `features/fan-posts/ui/post-neighbors.tsx`, 제보 195735) | 팬페이지 글 상세의 반응 줄 아래·댓글 위. 같은 게시판 최신순에서 바로 위(`다음글` ∧)·아래(`이전글` ∨) 글. 한 줄 48 = 방향 라벨 13/700 + 제목 16 한 줄 말줄임 + `FanPostCounts`. 위·아랫선 1px(이때 댓글 구역은 윗선을 긋지 않는다). 읽는 사람이 읽을 수 있는 글만 서버가 고른다. 없는 쪽은 줄이 없고 둘 다 없으면 아무것도 그리지 않는다 | `postId` `slug` `boardHref` | 카드로 감싸기, 없는 쪽의 빈 줄, 화면에서 이웃 글 고르기 |
+| 글 상세 이전글·다음글 (`PostNeighbors`, `features/fan-posts/ui/post-neighbors.tsx`, 제보 195735) | 팬페이지 글 상세의 반응 줄 아래·댓글 위. 같은 게시판 최신순에서 바로 위(`이전글` ∧ = 더 새 글)·아래(`다음글` ∨ = 더 오래된 글) 글. 라벨은 네이버 카페처럼 목록에서의 위치다. 한 줄 48 = 방향 라벨 13/700 + 제목 16 한 줄 말줄임 + `FanPostCounts`. 위·아랫선 1px(이때 댓글 구역은 윗선을 긋지 않는다). 읽는 사람이 읽을 수 있는 글만 서버가 고른다. 없는 쪽은 줄이 없고 둘 다 없으면 아무것도 그리지 않는다 | `postId` `slug` `boardHref` | 카드로 감싸기, 없는 쪽의 빈 줄, 화면에서 이웃 글 고르기 |
 | 공지 기사 카드 (`components/notice/notice-body.tsx`, 제보 195731) | 홈 공지 본문에서 주소만 있는 줄. 저장할 때 서버가 한 번 읽어 둔 썸네일(우리 저장소 사본, 1200:630 고정)·제목 2줄·매체명. 사진이 프레임, 폭 최대 420, 카드 전체가 새 창 링크 하나. 읽지 못한 주소는 링크 줄 그대로 | 문단 `attrs.linkCard` | 보기 때 바깥 사이트 읽기, 원본 사이트 그림 직접 불러오기, 글 속 링크를 카드로 바꾸기 |
 | `MissionbookLikeCount` (`features/home/ui/missionbook-like-count.tsx`) | 덕질미션북 좋아요 수 한 줄(좋아요 아이콘 24 + 숫자 `RollingNumber` 800 + 단어 16/700). 홈 덕질미션북 배너(`tone="banner"`, 숫자 390 24·768+ 32, 색은 배너가 정함)와 `/follow` 아래 덕질미션북 머리(`tone="page"`, 숫자 24, 아이콘 강조색). 사용자 11/16 "배너에 좋아요 수 잘 보이게" | `locale`, `tone` page·banner | 읽기 전·실패 뒤에도 줄 높이를 잡는다. 좋아요 버튼은 `/follow` 이벤트 카드의 좋아요 하나다(미션북 쪽 좋아요·싫어요 버튼은 없고, 공유·댓글만 `HomeNoticeParticipation` `reactions={false}`로 맨 아래). 수는 이벤트 좋아요를 읽는다(`useMissionbookEventLikeCount`) |
 | `FanPixelText` | 케미 게임의 도트 글자(Galmuri11 Bold, OFL). 점수 `score` 36/48(1024+)·결과 점수 `result` 40/56·보조 수치 `sub` 13·판 위 한마디 `say` 24/36·떠오르는 점수 `float` 18. `say`·`float`는 흰 외곽선 4px | `role` score·result·sub·say·float, `as` span·strong·p. React 밖에서 만드는 노드는 `fanPixelTextClassName(role)` | 케미 게임 화면 밖, 문장·이름·버튼 글자(그쪽은 `FanText`·`FanAction`) |
@@ -2647,7 +2647,7 @@ At the user's request, registered Changha identity and hero images use the unedi
 - 팬페이지 홈 사이드 순서는 값과 무관하게 `다가오는 일정 → 팬 활동 → 찐팬 게이지 → 패스포트`다. 게이지는 기본 꺼짐이고 늦게 도착하므로 위에 끼워 넣지 않는다(시각 검토 2차 N9, F2의 `맨 위` 결정을 대체).
 
 #### 게시글·에디터
-- 게시글 상세: 제목 390 20/28, 768 이상 24/34, 700. 메타 13/20 `│` 구분. 아바타 32. 본문 16/26, 폭 최대 720. 댓글 구역 `--color-soft`, 위 32, 안쪽 16(768 이상 20), 반경 12. 입력 2줄 52px, 포커스나 입력 시 104px(`features/fan-posts/ui/post-detail.module.css`).
+- 게시글 상세: 제목 390 20/28, 768 이상 24/34, 700. 메타 13/20 `│` 구분(머리 줄은 날짜·조회만. 좋아요 수는 좋아요 버튼, 댓글 수는 댓글 제목에 한 번씩). 아바타 32. 본문 16/26, 폭 최대 720. 댓글 구역 `--color-soft`, 위 32, 안쪽 16(768 이상 20), 반경 12. 입력 2줄 52px, 포커스나 입력 시 104px(`features/fan-posts/ui/post-detail.module.css`).
 - 리치 에디터: 도구 막대 44px(호버 바탕과 링크 입력줄 바탕은 `--color-accent-soft`), 390은 서식 한 줄 가로 스크롤과 미디어 한 줄. 본문 최소 184, 390 160. 첨부 미리보기 최대 320(`components/editor/rich-text.module.css`).
 - YouTube는 누르기 전에는 포스터(mqdefault, 16:9)만 읽고, 누르면 iframe을 연다.
 - 수정 폼은 열 때 서버에서 읽은 값으로만 시작한다. 저장소에 남은 값으로 폼을 채우지 않는다(`useGroupResource`의 `forEdit`).

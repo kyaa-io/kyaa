@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "팬페이지와 모임의 글 맨 위 줄에서 좋아요 수와 댓글 수를 뺐고, 두 수는 아래 좋아요 버튼과 댓글 제목에서 볼 수 있어요.",
+    "팬페이지 글 아래에서 위 화살표 줄은 ‘이전글’, 아래 화살표 줄은 ‘다음글’로 이름을 바꿨고, 눌렀을 때 열리는 글은 그대로예요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/pages/groups",
+  "images": [
+    "release-notes/images/2026-11-30-post-detail-prevnext-r2-390.png",
+    "release-notes/images/2026-11-30-post-detail-prevnext-r2-1440.png"
+  ]
+}

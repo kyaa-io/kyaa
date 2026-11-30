@@ -17,6 +17,15 @@ it('marks the post header beside the written time when the server sends an edit 
  expect(mark).toHaveTextContent('수정됨');
  expect(mark?.parentElement).toContainElement(container.querySelector('[data-post-detail-header] time') as HTMLElement);
 });
+it('keeps likes and comments out of the post header and shows each count once below it',()=>{
+ const {container}=show({...base,likeCount:3,commentCount:4,viewCount:9});
+ const header=container.querySelector('[data-post-detail-header]') as HTMLElement;
+ expect(header).toHaveTextContent('조회 9');
+ expect(header.textContent).not.toMatch(/좋아요|댓글/);
+ expect(container.textContent!.match(/좋아요 3/g)).toHaveLength(1);
+ expect(container.querySelector('[data-post-comments] h3')).toHaveTextContent('댓글 4');
+ expect(container.textContent!.match(/댓글 4/g)).toHaveLength(1);
+});
 it('keeps the operator badge alongside the edited mark',()=>{
  const {container,getByText}=show({...base,operator:true,editedAt:'2026-11-02T00:00:00Z'});
  expect(getByText('운영자')).toHaveAttribute('data-fan-tag','neutral');
