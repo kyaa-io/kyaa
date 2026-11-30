@@ -24,6 +24,6 @@ export const acquisitionAnalyticsSchema = z.object({
   from: z.iso.datetime({ offset: true }),
   to: z.iso.datetime({ offset: true }),
   totals: counts,
-  rows: z.array(counts.extend({ channel: acquisitionChannelSchema, landing: acquisitionLandingSchema })).max(72),
+  rows: z.array(counts.extend({ channel: acquisitionChannelSchema, landing: acquisitionLandingSchema })).max(80),
 }).strict().refine(data => Date.parse(data.from) < Date.parse(data.to), { message: "Invalid reporting window" });
 export type AcquisitionAnalyticsData = z.infer<typeof acquisitionAnalyticsSchema>;
