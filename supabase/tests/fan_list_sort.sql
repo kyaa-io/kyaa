@@ -1,4 +1,6 @@
 \set ON_ERROR_STOP on
+-- This test works on the 7-argument reader of 20261220130000; the later stage argument comes off first and goes back at the end.
+\ir ../rollback/20270117900000_fan_list_tier_stage.sql
 begin;
 create role fan_list_owner nologin nosuperuser nobypassrls;
 grant usage on schema public,extensions to fan_list_owner;
@@ -86,3 +88,4 @@ do $$begin
  raise notice 'PASS fan_list_sort rollback';
 end $$;
 \ir ../migrations/20261220130000_fan_list_sort.sql
+\ir ../migrations/20270117900000_fan_list_tier_stage.sql

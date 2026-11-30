@@ -14,4 +14,6 @@ export function publicStageOf(tier: PublicAuthorTier, stage: unknown): FanStageK
   return found.success && found.data.startsWith(`${tier.toLowerCase()}-`) ? found.data : undefined;
 }
 
-export const authorTierRequestHeaders = { "X-Kyaa-Author-Tiers": "1" } as const;
+/** A fan list that parses its rows strictly gets the stage only when asked with this header: a tab from before the stage does not send it. */
+export const TIER_STAGE_REQUEST_HEADER = "X-Kyaa-Tier-Stage";
+export const authorTierRequestHeaders = { "X-Kyaa-Author-Tiers": "1", [TIER_STAGE_REQUEST_HEADER]: "1" } as const;
