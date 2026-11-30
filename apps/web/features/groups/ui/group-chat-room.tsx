@@ -12,6 +12,8 @@ import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { FanTag } from "@/components/fan-ui/fan-tag";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { showFanToast } from "@/components/fan-ui/fan-toast";
+import { celebrateReward } from "@/components/fan-ui/reward-celebration";
+import { useOpenEarn } from "@/features/dukjil/ui/use-open-earn";
 import { fanUiText } from "@/components/fan-ui/fan-ui-copy";
 import { AuthenticatedMedia } from "@/features/content-safety/ui/authenticated-media";
 import { useWaveMediaUpload } from "@/features/content-safety/ui/use-wave-media-upload";
@@ -121,6 +123,8 @@ export function GroupChatRoom({ pageId, slug, locale, onOnlineCount }: { pageId:
   const visible = room?.key === ownerKey ? room : undefined, items = visible?.items, last = items?.at(-1);
   const times = useMemo(() => chatTimes(items ?? [], locale), [items, locale]);
   const canSend = Boolean(visible && !visible.restricted && visible.canSend);
+  // 입장 적립은 대화가 화면에 보인 뒤에만 묻는다(못 들어온 방은 묻지 않는다).
+  useOpenEarn("chat_room", visible && !visible.failed ? pageId : undefined, locale);
 
   // 읽은 위치: 맨 아래를 보고 있을 때만 마지막 메시지까지 올린다.
   const markRead = useCallback((id: string) => {
@@ -167,7 +171,8 @@ export function GroupChatRoom({ pageId, slug, locale, onOnlineCount }: { pageId:
     if (operation.current?.body !== body || operation.current?.assetId !== assetId) operation.current = { body, ...(assetId ? { assetId } : {}), requestId: crypto.randomUUID() };
     setPending(true);
     try {
-      await request(url, { method: "POST", body: JSON.stringify(operation.current) });
+      const sent = await request(url, { method: "POST", body: JSON.stringify(operation.current) }) as { reward?: { points: number } } | null;
+      if (sent?.reward) celebrateReward({ locale, points: sent.reward.points });
       setDraft(""); if (upload) uploads.markUsed(upload.key);
       setSendError(undefined); operation.current = undefined; atBottom.current = true; setVersion((value) => value + 1);
     } catch (error) {

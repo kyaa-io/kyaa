@@ -14,6 +14,7 @@ import { TranslatedText } from "@/features/content-safety/ui/use-automatic-trans
 import { shortsTitle } from "./home-shorts-copy";
 import { ShortsPlayer } from "./shorts-player";
 import { ShortsEngagement } from "./shorts-engagement";
+import { useOpenEarn } from "@/features/dukjil/ui/use-open-earn";
 import styles from "./home-shorts.module.css";
 
 type CaptionNode = { type: string; text?: string; content?: CaptionNode[] };
@@ -40,6 +41,9 @@ function ExpandedCaption({ item, locale }: { item: HomeShort; locale: AppLocale 
   return <div className={styles.expandedCaption}><TranslatedText text={text} locale={locale} /></div>;
 }
 
+/** A short counts as opened after it stays on screen this long, so a fast swipe past it asks nothing. */
+export const SHORT_OPEN_MS = 1000;
+
 /** The full-screen shorts viewer every entry point opens: kyaa header, the video, and the comments (a column from 1024px, a sheet below). */
 export function ShortsFeed({ items, locale, initialVideo, onClose }: {
   items: readonly HomeShort[]; locale: AppLocale; initialVideo?: string; onClose(): void;
@@ -50,6 +54,7 @@ export function ShortsFeed({ items, locale, initialVideo, onClose }: {
   const [active, setActive] = useState(initial.current);
   const [expanded, setExpanded] = useState(false);
   const [dock, setDock] = useState<HTMLDivElement | null>(null);
+  useOpenEarn("short", items[active]?.id, locale, SHORT_OPEN_MS);
   useLayoutEffect(() => {
     const node = feed.current;
     if (node) { node.scrollTop = initial.current * node.clientHeight; node.focus(); }

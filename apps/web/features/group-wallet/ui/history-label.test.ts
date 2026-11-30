@@ -108,3 +108,8 @@ it('names the four social rewards in every locale',()=>{
  expect(['friend_add','chat','comment_like','comment_reply','ad_click'].map(actionKey=>walletHistoryLabel('ko','dukjil_action',{actionKey}))).toEqual(['친구 추가','대화','댓글 좋아요','답글','광고 클릭']);
  for(const locale of APP_LOCALES)for(const actionKey of ['friend_add','chat','comment_like','comment_reply','ad_click'])expect(walletHistoryLabel(locale,'dukjil_action',{actionKey}),locale).toBeTruthy();
 });
+it('names the post view and chat room rewards in every locale',()=>{
+ const keys=['post_view','room_enter','room_chat'];
+ expect(keys.map(actionKey=>walletHistoryLabel('ko','dukjil_action',{actionKey}))).toEqual(['게시물 보기','채팅방 입장','채팅방 대화']);
+ for(const locale of APP_LOCALES)for(const actionKey of keys)expect(walletHistoryLabel(locale,'dukjil_action',{actionKey}),`${locale}: ${actionKey}`).not.toBe(walletHistoryLabel(locale,'dukjil_action'));
+});
