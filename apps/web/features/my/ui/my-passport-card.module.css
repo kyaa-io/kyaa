@@ -1,11 +1,18 @@
 .card { display:flex; min-width:0; flex-direction:column; gap:var(--space-4); padding:var(--space-5); border:1px solid var(--color-line); border-radius:var(--radius-card); background:var(--color-canvas); }
 .card > header { display:flex; min-height:var(--min-target); align-items:center; justify-content:space-between; gap:var(--space-3); }
-.cardTitle { display:flex; min-width:0; flex:1 1 auto; align-items:center; gap:var(--space-3); }
-.cardTitle > h2 { flex:none; }
 .card > header > a { flex:none; }
-/* 최애 바꾸기: 제목 바로 옆. 좁으면 이름만 줄임표로 줄고 제목·자세히 보기는 그대로 둔다. */
+
+/* 패스포트 바꾸기(2장 이상): 휴대폰은 그림 아래 한 줄에 이전 · 최애 메뉴와 순서 · 다음. 768px부터 이전·다음은 그림 양옆. */
+.switcher { display:grid; min-width:0; grid-template-columns:var(--min-target) minmax(0,1fr) var(--min-target); grid-template-areas:"book book book" "previous pick next"; align-items:center; gap:var(--space-2); }
+.switcherBook { grid-area:book; min-width:0; }
+.switcher .arrow { border:1px solid var(--color-line); }
+.previous { grid-area:previous; }
+.next { grid-area:next; }
+.pick { display:flex; grid-area:pick; min-width:0; align-items:center; justify-content:center; gap:var(--space-2); }
+/* 좁으면 이름만 줄임표로 준다. */
 .creatorPick { flex:0 1 auto; min-inline-size:var(--space-16); max-inline-size:100%; }
 .creatorPick > span:first-of-type { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.position { flex:none; font-variant-numeric:tabular-nums; white-space:nowrap; }
 
 .book:focus-visible { outline:var(--focus-width) solid var(--color-ink); outline-offset:var(--focus-offset); }
 
@@ -47,7 +54,7 @@
   .guest .book { inline-size:100%; }
 }
 /* 좁은 사이드 칸(홈 1440)에 넣는 비로그인 카드: 표지 아래에 잠긴 값, 그 아래 미션북 3칸씩. */
-/* 2026-11-11 02:15 대표: MY에서 패스포트가 정체성처럼 크고 또렷하게. PC에서 표지 칸을 380→560px로 넓히고 오른쪽 정보와 같은 높이로 가운데 맞춘다. */
+/* 덕질 기록·비로그인 카드의 PC 두 칸(2026-11-11 02:15). MY 카드는 아래 .myCard 규칙이 덮는다. */
 @media (min-width:1024px) {
   .body { grid-template-columns:minmax(0,560px) minmax(0,1fr); }
 }
@@ -81,9 +88,10 @@
 .myCard > .body { grid-template-columns:minmax(0,1fr); gap:var(--space-4); }
 @media (min-width:768px) {
   .myCard :is(.book, .bookSkeleton) { max-inline-size:380px; margin-inline:auto; }
+  .switcher { grid-template-columns:var(--min-target) minmax(0,380px) var(--min-target); grid-template-areas:"previous book next" ". pick ."; justify-content:center; }
 }
+/* PC는 그림과 활동 기록이 카드 폭을 반씩 쓰고 윗줄에서 시작한다(제보 194817 여백, FB-1129-MY-PASSPORT-B3 윗줄 정렬). */
 @media (min-width:1024px) {
-  .myCard > .body { grid-template-columns:minmax(0,560px) minmax(0,1fr); align-items:start; column-gap:var(--space-8); }
-  .myCard :is(.book, .bookSkeleton) { max-inline-size:560px; }
+  .myCard > .body { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; column-gap:var(--space-8); }
   .myCard .facts { align-content:start; }
 }

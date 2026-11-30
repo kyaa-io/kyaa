@@ -131,7 +131,7 @@ it('puts the mileage in the profile row under the name, outside any card', () =>
   expect(stats.closest('[data-fan-surface-card]')).toBeNull();
 });
 
-it('switches the passport card to the other favorite from the menu beside the title', async () => {
+it('switches the passport card to the other favorite from the menu under the passport', async () => {
   renderMy();
   const card = screen.getByRole('region', { name: '내 패스포트' });
   expect(within(card).queryByRole('button', { name: /^이 카드 크리에이터 바꾸기/ })).toBeInTheDocument();
@@ -142,11 +142,37 @@ it('switches the passport card to the other favorite from the menu beside the ti
   expect(within(card).getByText('실버까지 스탬프 1개')).toBeInTheDocument();
 });
 
+it('keeps one passport switcher: arrows, position and the creator menu stay together outside the title row', () => {
+  renderMy();
+  const card = screen.getByRole('region', { name: '내 패스포트' });
+  const menu = within(card).getByRole('button', { name: /^이 카드 크리에이터 바꾸기/ });
+  const switcher = card.querySelector('[data-passport-switcher]') as HTMLElement;
+  expect(switcher).toContainElement(menu);
+  expect(card.querySelector('header')).not.toContainElement(menu);
+  expect(within(switcher).getByText('1 / 2')).toBeInTheDocument();
+  fireEvent.click(within(switcher).getAllByRole('button', { name: '두번째 · 내 패스포트' })[1]!);
+  expect(within(card).getByText('이번 쪽 1/9')).toBeInTheDocument();
+  expect(within(switcher).getByText('2 / 2')).toBeInTheDocument();
+  expect(within(card).getByRole('button', { name: '이 카드 크리에이터 바꾸기: 두번째' })).toBeInTheDocument();
+});
+
+it('wraps around: with two passports both arrows lead to the other one', () => {
+  renderMy();
+  const card = screen.getByRole('region', { name: '내 패스포트' });
+  const arrows = within(card).getAllByRole('button', { name: '두번째 · 내 패스포트' });
+  expect(arrows).toHaveLength(2);
+  fireEvent.click(arrows[0]!);
+  expect(within(card).getByText('2 / 2')).toBeInTheDocument();
+  expect(within(card).getAllByRole('button', { name: '엔카이브 · 내 패스포트' })).toHaveLength(2);
+});
+
 it('hides the favorite menu when only one passport exists', () => {
   data.onlyFirstPassport = true;
   renderMy();
   const card = screen.getByRole('region', { name: '내 패스포트' });
   expect(within(card).queryByRole('button', { name: /^이 카드 크리에이터 바꾸기/ })).toBeNull();
+  expect(card.querySelector('[data-passport-switcher]')).toBeNull();
+  expect(within(card).queryByRole('button', { name: / · 내 패스포트$/ })).toBeNull();
   expect(within(card).getByRole('link', { name: '자세히 보기' })).toHaveAttribute('href', `/passports/${passportA}?locale=ko`);
 });
 

@@ -1,4 +1,4 @@
-// MY 상단: 마일리지는 이름 아래 한 줄, 최애 바꾸기는 패스포트 제목 옆 메뉴, 두 칸은 위 정렬(FB-1129-MY-PASSPORT-B3).
+// MY 상단: 마일리지는 이름 아래 한 줄(FB-1129-MY-PASSPORT-B3). 패스포트 바꾸기는 한 묶음(‹ ›, 최애 메뉴, 순서)이고 두 칸은 위 정렬(FB-1201-LEFTOVERS-REBASE).
 import assert from 'node:assert/strict';
 import { chromium, expect } from '@playwright/test';
 import { startHarness } from './server.mjs';
@@ -27,20 +27,29 @@ try {
       const card = document.querySelector('[data-passport-book-body]').closest('section');
       const profileRect = profile.getBoundingClientRect();
       const book = rect('[data-my-passport-book]'), facts = rect('[data-passport-book-body] > div:last-child'), slots = rect('[data-passport-slots]');
-      const title = rect('header h2', card), pick = rect('[data-fan-select-pill]', card), link = rect('header > a', card);
+      const switcher = rect('[data-passport-switcher]', card), pick = rect('[data-fan-select-pill]', card);
+      const [previous, next] = [...card.querySelectorAll('[data-passport-switcher] > [data-fan-icon-button]')].map((node) => node.getBoundingClientRect());
       return {
         statsInCard: Boolean(stats.closest('[data-fan-surface-card]')),
         statsBelowName: stats.getBoundingClientRect().top >= document.querySelector('h1').getBoundingClientRect().bottom - 1,
         alignedEdges: Math.abs(card.getBoundingClientRect().left - profileRect.left) <= 1 && Math.abs(card.getBoundingClientRect().right - profileRect.right) <= 1,
         profileGap: card.getBoundingClientRect().top - profileRect.bottom,
-        pickBesideTitle: pick.left >= title.right && pick.right <= link.left && Math.abs((pick.top + pick.bottom) / 2 - (title.top + title.bottom) / 2) <= 1,
-        bookBottom: book.bottom, factsTop: facts.top, bookTop: book.top, slotsGap: slots.top - book.bottom, factsBelowBook: facts.top - book.bottom,
+        pickInHeader: Boolean(card.querySelector('header [data-fan-select-pill]')),
+        pickBelowBook: pick.top >= book.bottom,
+        arrowSizes: [previous.width, previous.height, next.width, next.height],
+        arrowsBesideBook: previous.right <= book.left && next.left >= book.right && Math.abs((previous.top + previous.bottom) / 2 - (book.top + book.bottom) / 2) <= 1,
+        arrowsBesidePick: previous.top >= book.bottom && next.top >= book.bottom && previous.right <= pick.left && next.left >= pick.right,
+        bookWidth: book.width, bookHeight: book.height, cardHeight: card.getBoundingClientRect().height,
+        bookBottom: book.bottom, factsTop: facts.top, bookTop: book.top, slotsGap: slots.top - switcher.bottom, factsBelowSwitcher: facts.top - switcher.bottom,
         pageWidth: document.documentElement.scrollWidth,
         cardBottom: card.getBoundingClientRect().bottom,
       };
     });
     assert.equal(geometry.statsInCard, false);
-    assert.ok(geometry.statsBelowName && geometry.alignedEdges && geometry.pickBesideTitle);
+    assert.ok(geometry.statsBelowName && geometry.alignedEdges && geometry.pickBelowBook);
+    assert.equal(geometry.pickInHeader, false);
+    assert.deepEqual(geometry.arrowSizes, [44, 44, 44, 44]);
+    assert.ok(width >= 768 ? geometry.arrowsBesideBook : geometry.arrowsBesidePick, '이전·다음의 자리');
     assert.equal(geometry.profileGap, 8);
     assert.equal(geometry.pageWidth, width);
     if (width >= 1024) {
@@ -48,7 +57,7 @@ try {
       assert.equal(geometry.slotsGap, 16);
       assert.ok(geometry.cardBottom <= page.viewportSize().height);
     } else {
-      assert.equal(geometry.factsBelowBook, 16);
+      assert.equal(geometry.factsBelowSwitcher, 16);
       assert.ok(geometry.bookBottom <= 844);
     }
 
@@ -63,10 +72,19 @@ try {
     await expect(page.getByRole('heading', { name: `${name} 팬 활동 기록` })).toBeVisible();
     await expect(pick).toBeFocused();
     await expect(page.getByRole('link', { name: '자세히 보기', exact: true })).toHaveAttribute('href', '/passports?locale=ko');
+    await expect(page.locator('[data-passport-switcher]')).toContainText('2 / 15');
+    const arrows = page.locator('[data-passport-switcher] > [data-fan-icon-button]');
+    await arrows.nth(0).click();
+    await expect(page.locator('[data-passport-switcher]')).toContainText('1 / 15');
+    await arrows.nth(0).click();
+    await expect(page.locator('[data-passport-switcher]')).toContainText('15 / 15');
+    await arrows.nth(1).click();
+    await expect(page.locator('[data-passport-switcher]')).toContainText('1 / 15');
 
     await page.goto(`${harness.baseURL}/?view=my-passport-chips&passports=1`);
     await page.waitForSelector('[data-passport-slots]');
     await expect(page.locator('[data-fan-select-pill]')).toHaveCount(0);
+    await expect(page.locator('[data-passport-switcher]')).toHaveCount(0);
     assert.deepEqual(errors, []);
     console.log(width, geometry);
     await page.close();
