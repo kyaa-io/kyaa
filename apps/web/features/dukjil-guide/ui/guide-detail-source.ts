@@ -6,8 +6,6 @@ export const dukjilGuideDetailSource = {
   dkgFactOpen: { ko: "덕질로 채우는 칸", en: "Filled by fan activity" },
   dkgFactRequired: { ko: "필수 칸", en: "Required slots" },
   dkgFactActivities: { ko: "덕질 종류", en: "Fan activities" },
-  dkgXchTitle: { ko: "포인트로 응모권 교환", en: "Exchange points for raffle tickets" },
-  dkgXchLead: { ko: "{0}P가 모이면 응모권 1장으로 바꿀 수 있어요. 바꿀 때 광고를 봐요.", en: "Trade {0}P for 1 raffle ticket. An ad plays when you trade." },
   dkgFaqDkLimitQ: { ko: "같은 덕질을 여러 번 해도 포인트가 쌓이나요?", en: "Do I earn points every time I repeat an activity?" },
   dkgFaqDkLimitA: { ko: "하루 한도가 있는 덕질은 한도까지만 쌓여요. 한도는 위 포인트 표에 있어요.", en: "Only up to the activity's daily limit. The limits are in the points table above." },
   dkgFaqDkWhereQ: { ko: "스탬프는 어디에 모이나요?", en: "Where do my stamps go?" },
@@ -22,5 +20,4 @@ export const dukjilGuideDetailSource = {
   dkgMbRewardTitle: { ko: "모으면 받는 것", en: "What you earn" },
   dkgMbHeart: { ko: "찐팬 스탬프", en: "True-fan stamp" },
   dkgMbHeartDesc: { ko: "{0}칸을 모두 채우면 받아요. 이 스탬프가 있으면 찐팬이에요.", en: "You get it when all {0} slots are filled. With this stamp, you're a true fan." },
-  dkgMbTicket: { ko: "응모권 1장", en: "1 raffle ticket" },
 } as const;

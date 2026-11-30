@@ -1,0 +1,15 @@
+/* 럭키드로우 카드 아래 작은 안내(대표 11/30): 카드 없이 글과 표만. 칸 폭이 576 이상이면 응모 방법 | 후보 상품 두 열, 좁으면 위아래. */
+.guide { min-width: 0; container-type: inline-size; overflow-wrap: anywhere; }
+.guide p { margin: 0; }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.how, .prizes { display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
+.methods { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.table caption { padding: 0 0 var(--space-1); text-align: start; }
+.caption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.table th, .table td { padding: var(--space-1) var(--space-2) var(--space-1) 0; border-bottom: 1px solid var(--color-line); text-align: start; vertical-align: top; }
+/* 한국어는 띄어쓰기에서만 줄을 바꾼다. */
+:lang(ko) .guide { word-break: keep-all; }
+@container (min-width: 36rem) {
+  .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); }
+}

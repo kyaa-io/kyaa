@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FanPostRow } from "./fan-post-row";
 
-vi.mock("next/link", () => ({ default: ({ href, children, className, title }: { href: string; children: React.ReactNode; className?: string; title?: string }) => <a href={href} className={className} title={title}>{children}</a> }));
+vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: React.ComponentProps<"a"> & { href: string }) => <a href={href} {...rest}>{children}</a> }));
 afterEach(cleanup);
 const row = (props: Partial<React.ComponentProps<typeof FanPostRow>>) => render(<FanPostRow href="/p" locale="ko" title="글" {...props} />).container;
 
@@ -24,6 +24,26 @@ describe("post row thumbnail", () => {
       expect(c.querySelector("svg")).toBeNull();
       cleanup();
     }
+  });
+  it("puts one play mark on a video cover only, and drops it with a cover that cannot be loaded", () => {
+    const mark = (c: HTMLElement) => c.querySelectorAll("[data-fan-post-play]");
+    expect(mark(row({ thumbnail: photo }))).toHaveLength(0);
+    cleanup();
+    const c = row({ thumbnail: "/api/fan-posts/media/v?variant=thumbnail#video" });
+    expect(mark(c)).toHaveLength(1);
+    expect(mark(c)[0]).toHaveAttribute("aria-hidden", "true");
+    fireEvent.error(c.querySelector("img")!);
+    expect(cell(c)).toBeNull();
+    expect(mark(c)).toHaveLength(0);
+  });
+  it("marks only the row being read, with the title link as the current page", () => {
+    const read = row({ current: true });
+    expect(read.querySelector("[data-fan-post-row]")).toHaveAttribute("data-current");
+    expect(read.querySelector("a")).toHaveAttribute("aria-current", "page");
+    cleanup();
+    const other = row({});
+    expect(other.querySelector("[data-fan-post-row]")).not.toHaveAttribute("data-current");
+    expect(other.querySelector("a")).not.toHaveAttribute("aria-current");
   });
   it("removes the cell when the photo cannot be loaded (for example a 503)", () => {
     const c = row({ thumbnail: photo });
@@ -69,5 +89,41 @@ describe("post row info line alignment", () => {
     row({ source: { label: "아주 긴 팬페이지 이름", href: "/x" }, author: "긴작성자이름" });
     expect(screen.getByText("아주 긴 팬페이지 이름")).toHaveAttribute("title", "아주 긴 팬페이지 이름");
     expect(screen.getByText("긴작성자이름")).toHaveAttribute("title", "긴작성자이름");
+  });
+});
+
+describe("compact board rows (사용자 2026-11-30)", () => {
+  const css = readFileSync(join(__dirname, "fan-post-row.module.css"), "utf8");
+  const [mobile, wide] = css.split("@media (min-width: 48rem)");
+  const tagCss = readFileSync(join(__dirname, "fan-tag.module.css"), "utf8");
+  it("draws the notice and artist labels in the small 11px, 18px-high tag", () => {
+    const c = row({ notice: true, author: "엘리나", authorArtist: true });
+    for (const tone of ["notice", "artist"]) expect(c.querySelector(`[data-fan-tag="${tone}"]`)?.className).toMatch(/sm/);
+    expect(tagCss).toMatch(/\.tag\.sm \{ height: 18px;[^}]*font-size: var\(--fan-badge-compact-size\);/);
+  });
+  it("keeps rows short: 52px on phones and 44px from 768px, with a photo cell no taller than the text", () => {
+    expect(mobile).toMatch(/\.row \{[^}]*min-height: 52px;\s*padding: var\(--space-1\) 0;/);
+    expect(wide).toMatch(/\.row \{[^}]*min-height: 44px;/);
+    expect(mobile).toMatch(/\.row > \.thumb \{ width: calc\(var\(--space-12\) \+ var\(--space-2\)\); \}/);
+    expect(wide).toMatch(/\.row > \.thumb \{ width: var\(--space-12\); \}/);
+  });
+  it("never wraps the info line, so a long name is cut instead of adding a line", () => {
+    expect(mobile).not.toMatch(/flex-wrap: wrap/);
+    expect(mobile).toMatch(/\.author \{[^}]*text-overflow: ellipsis;/);
+  });
+  it("gives the date a fixed column at both densities and draws its divider as that column's left line", () => {
+    expect(mobile).toMatch(/\.time, \.number \{ font-variant-numeric: tabular-nums; \}/);
+    expect(wide).toMatch(/\n  \.time \{ flex: none; width: 52px; text-align: left; \}/);
+    expect(wide).toMatch(/\.meta > time::before, \.meta > \[data-edited-mark\]::before \{ content: none; \}/);
+    expect(wide).toMatch(/\[data-density="home"\] \.meta > \* \+ \.time \{[^}]*border-left: 1px solid var\(--color-line\);/);
+  });
+  it("puts the author against the date column on boards without a page column", () => {
+    expect(wide).toMatch(/\.authorCell:first-child \{ justify-content: flex-end; text-align: right; \}/);
+    const c = row({ author: "A" });
+    expect(c.querySelector("time")).toBeNull();
+    expect(c.querySelector("[class*=meta]")!.firstElementChild!.className).toMatch(/authorCell/);
+  });
+  it("keeps the edited mark in front of the columns so the date does not move on that row", () => {
+    expect(wide).toMatch(/\.meta > \[data-edited-mark\] \{ order: -1; \}/);
   });
 });

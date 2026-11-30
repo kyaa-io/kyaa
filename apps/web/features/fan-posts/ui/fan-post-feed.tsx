@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { popularTabLabel } from "@/features/groups/ui/popular-posts";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, MessageCircle, PenLine, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, MessageCircle, PenLine, X } from "lucide-react";
 import { discoveryCopy } from "@/i18n/catalogs/features__fan_posts__discovery";
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
 import { useByUsSession } from "@/components/byus-session-provider";
@@ -12,6 +12,7 @@ import { FanSectionHeader } from "@/components/fan-ui/fan-heading";
 import { waveNavigationCopy } from "@/i18n/catalogs/features__fanpage__wave-navigation";
 import { waveProgramsCopy } from "@/i18n/catalogs/features__fanpage__wave-programs";
 import { FanAction } from "@/components/fan-ui/fan-action";
+import { FanPagination } from "@/components/fan-ui/fan-pagination";
 import { useCommunityResource } from "@/features/fanpage/ui/use-community-resource";
 import type { NewsFilter } from "@/features/fanpage/ui/chzzk-posts";
 import { boardHref, type BoardFeedSource } from "@/features/fanpage/domain/board-navigation";
@@ -54,10 +55,11 @@ function FeedForOwner({ pinnedNotices, pinnedPending = false, filterHref, compos
   const [lastIntent, setLastIntent] = useState(composeIntent);
   if (lastIntent !== composeIntent) { setLastIntent(composeIntent); if (!composeIntent) setIntentDismissed(false); }
   const [compactLimit, setCompactLimit] = useState(20);
+  const [page, setPage] = useState(1);
   useEffect(() => {
     if (!compact) return;
     const media = window.matchMedia("(max-width: 767px)");
-    const update = () => { setCompactLimit(media.matches ? 5 : 20); setCursors([null]); };
+    const update = () => { setCompactLimit(media.matches ? 5 : 20); setCursors([null]); setPage(1); };
     update(); media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, [compact]);
@@ -70,24 +72,32 @@ function FeedForOwner({ pinnedNotices, pinnedPending = false, filterHref, compos
   const popularSelected = search?.get("view") === "popular";
   const showPopular = Boolean(beforeFeed && compact && popularSelected && !composing && !composeIntent);
   const groupedBoard = !showPopular && compact && selectedSource === "all";
-  const shownPinned = compact && !cursor && selectedSource !== "fans"
+  // The compact board has numbered pages. CHZZK posts cannot be counted, so a list that mixes them in keeps the older/newer links.
+  const numbered = Boolean(compact) && !program && !mediaOnly && !(selectedSource === "official" && !introduction && (newsFilter === "all" || newsFilter === "chzzk"));
+  const firstPage = numbered ? page === 1 : !cursor;
+  const shownPinned = compact && firstPage && selectedSource !== "fans"
     ? groupedBoard ? (pinnedNotices ?? []).slice(0, BOARD_NOTICE_LIMIT) : pinnedNotices ?? []
     : [];
-  const remainingNotices = BOARD_NOTICE_LIMIT - shownPinned.length;
+  // Later pages need the first page's notice count too: it decides how many fan posts that page took.
+  const pinnedCount = groupedBoard ? Math.min(pinnedNotices?.length ?? 0, BOARD_NOTICE_LIMIT) : 0;
+  const remainingNotices = BOARD_NOTICE_LIMIT - pinnedCount;
   const officialQuery = new URLSearchParams({
     locale: toContentLocale(locale), source: "official", news: "notice", limit: String(remainingNotices),
   });
-  const official = useCommunityResource(groupedBoard && !cursor && !pinnedPending && remainingNotices > 0
+  const official = useCommunityResource(groupedBoard && !pinnedPending && remainingNotices > 0
     ? `/api/celebrities/${slug}/feed?${officialQuery}` : null, parse);
-  const officialItems = groupedBoard && !cursor && remainingNotices > 0 && official.state.status === "ready"
+  const officialNotices = groupedBoard && remainingNotices > 0 && official.state.status === "ready"
     ? official.state.data.items.filter(isKyaaNotice).slice(0, remainingNotices) : [];
-  const waitingForOfficial = groupedBoard && !cursor && remainingNotices > 0 && official.state.status === "loading";
+  const officialItems = firstPage ? officialNotices : [];
+  const firstPageFans = BOARD_PAGE_SIZE - pinnedCount - officialNotices.length;
+  const waitingForOfficial = groupedBoard && remainingNotices > 0 && official.state.status === "loading";
   const query = new URLSearchParams({ locale: toContentLocale(locale), source: groupedBoard ? "fans" : selectedSource });
-  if (compact) query.set("limit", String(groupedBoard ? BOARD_PAGE_SIZE - shownPinned.length - officialItems.length : compactLimit));
-  if (cursor) query.set("cursor", cursor);
+  if (compact) query.set("limit", String(!groupedBoard ? compactLimit : firstPage ? firstPageFans : BOARD_PAGE_SIZE));
+  if (numbered) query.set("offset", String(!groupedBoard ? (page - 1) * compactLimit : page === 1 ? 0 : firstPageFans + (page - 2) * BOARD_PAGE_SIZE));
+  else if (cursor) query.set("cursor", cursor);
   if (mediaOnly) query.set("media", "1");
   if (newsFilter !== "all" && !introduction) query.set("news", newsFilter);
-  const waitingForNotices = (!cursor && compact && selectedSource !== "fans" && pinnedPending) || waitingForOfficial;
+  const waitingForNotices = ((firstPage || groupedBoard) && compact && selectedSource !== "fans" && pinnedPending) || waitingForOfficial;
   const resource = useCommunityResource(showPopular || groupedBoard && waitingForNotices ? null : program ? `/api/celebrities/${slug}/programs/${program}/posts?${query}` : `/api/celebrities/${slug}/feed?${query}`, program ? parseProgram : parse, true, false, false, !groupedBoard);
   useEffect(() => {
     if (resource.state.status !== "ready" || !window.location.hash.startsWith("#cheer-")) return;
@@ -98,10 +108,22 @@ function FeedForOwner({ pinnedNotices, pinnedPending = false, filterHref, compos
     (row ?? document.getElementById(id))?.scrollIntoView?.({ block: "center" });
   }, [resource.state.status]);
   const state = waitingForNotices && resource.state.status === "ready" ? ({ status: "loading" } as const) : resource.state;
-  const refresh = () => { setCursors([null]); resource.retry(); if (groupedBoard && !cursor && remainingNotices > 0) official.retry(); };
+  // While the next page loads the numbers keep the last counted length. A response without a total only knows whether there is a next page.
+  const pagerKey = `${selectedSource}|${newsFilter}|${compactLimit}`, [counted, setCounted] = useState({ key: "", pages: 1 });
+  if (numbered && state.status === "ready" && !resource.pending) {
+    const { total, nextCursor } = state.data;
+    const pages = total === undefined ? page + (nextCursor ? 1 : 0)
+      : groupedBoard ? 1 + Math.ceil(Math.max(0, total - firstPageFans) / BOARD_PAGE_SIZE) : Math.max(1, Math.ceil(total / compactLimit));
+    if (counted.key !== pagerKey || counted.pages !== pages) setCounted({ key: pagerKey, pages });
+  }
+  const pageCount = counted.key === pagerKey ? counted.pages : null;
+  const listed = state.status === "ready" && Boolean(state.data.items.length || shownPinned.length || officialItems.length);
+  const refresh = () => { setCursors([null]); setPage(1); resource.retry(); if (groupedBoard && remainingNotices > 0) official.retry(); };
   const saved = (reward?: { points: number; stamps?: number }) => { if (reward) showMissionRewardToast(locale, "post", reward); refresh(); closeComposer(); if (compact) setShowListAfterSave(true); onPosted?.(); };
   // A held page stays on screen while the next one loads; ignore repeat clicks until it arrives.
-  const goToPage = (next: (string | null)[]) => { if (resource.pending) return; setCursors(next); section.current?.focus(); section.current?.scrollIntoView?.({ block: "start" }); };
+  const showTop = () => { section.current?.focus(); section.current?.scrollIntoView?.({ block: "start" }); };
+  const goToPage = (next: (string | null)[]) => { if (resource.pending) return; setCursors(next); showTop(); };
+  const openPage = (next: number) => { if (resource.pending) return; setPage(next); showTop(); };
   const filterLabel = newsFilter === "notice" ? copy.notice : newsFilter === "artist_post" ? officialPostLabel ?? copy.artistPost : "CHZZK";
   const sessionReady = auth.ready && session.ready;
   const composerOpen = composing || (composeIntent && !intentDismissed && sessionReady && auth.authenticated && selectedSource !== "official");
@@ -130,15 +152,11 @@ function FeedForOwner({ pinnedNotices, pinnedPending = false, filterHref, compos
       : <div className={`${styles.composer} ${styles.composerFeatured}`} data-composer-guest=""><span className={styles.guestPrompt}>{discoveryCopy(locale).writePrompt}</span><div className={styles.composerTools}><FanAction className={styles.guestLogin} variant="primary" href={`/login?locale=${locale}&returnTo=${encodeURIComponent(loginReturnTo)}`}>{copy.login}</FanAction></div></div>)}
     {selectedSource !== "official" && sessionReady && !alwaysOpen && (auth.authenticated ? (composerOpen ? <PostComposer board={compact} introduction={introduction} program={program} slug={slug} locale={locale} onSaved={saved} onCancel={closeComposer} featured autoFocus allowMembers={allowMembers} heading={compact ? managementCopy(locale).write : undefined} headingId={compact ? heading : undefined} /> : compact ? null : <button ref={composeTrigger} type="button" className={styles.composeTrigger} onClick={() => setComposing(true)} aria-label={introduction ? introductionCopy.writeIntroduction : insightCopy?.insightTitle ?? copy.writePost}><span className={styles.composeIcon}><PenLine size={20} aria-hidden="true" /></span><span>{introduction ? introductionCopy.introductionPrompt : insightCopy?.insightPrompt ?? discoveryCopy(locale).writePrompt}</span><strong>{introduction ? introductionCopy.writeIntroduction : insightCopy?.insightTitle ?? copy.writePost}</strong></button>) : compact ? null : <FanAction href={`/login?locale=${locale}&returnTo=${encodeURIComponent(loginReturnTo)}`}>{copy.login}</FanAction>)}
     {compact && composerOpen ? null : showPopular ? beforeFeed : state.status === "ready" ? <>
-      {(resource.refreshFailed || (groupedBoard && !cursor && remainingNotices > 0 && (official.state.status === "error" || official.refreshFailed))) && <div className={feedStyles.sourceStatus} role="status"><p>{copy.failed}</p><FanAction variant="text" onClick={refresh}>{copy.retry}</FanAction></div>}
+      {(resource.refreshFailed || (groupedBoard && firstPage && remainingNotices > 0 && (official.state.status === "error" || official.refreshFailed))) && <div className={feedStyles.sourceStatus} role="status"><p>{copy.failed}</p><FanAction variant="text" onClick={refresh}>{copy.retry}</FanAction></div>}
       {state.data.unavailableSources.length > 0 && <div className={feedStyles.sourceStatus} role="status"><p>{feed.sourceError}</p><FanAction variant="text" onClick={refresh}>{copy.retry}</FanAction></div>}
       {state.data.items.length || shownPinned.length || officialItems.length ? <>{compact ? <CompactFeed pinned={shownPinned} items={groupedBoard ? [...officialItems, ...state.data.items] : state.data.items} slug={slug} creatorName={creatorName} locale={locale} returnTo={returnTo} onChanged={resource.retry} officialPostLabel={officialPostLabel} /> : <FanSurface as="div" appearance="list"><ul className={styles.list}>{state.data.items.map(item => <li key={`${item.kind}:${item.id}`}><FeedItemCard item={item} slug={slug} creatorName={creatorName} locale={locale} returnTo={returnTo} onChanged={resource.retry} officialPostLabel={officialPostLabel} /></li>)}</ul></FanSurface>}</> : !state.data.nextCursor && !state.data.unavailableSources.length ? <div className={styles.feedEmpty} role="status"><MessageCircle size={28} aria-hidden="true" /><p>{copy.empty}</p></div> : null}
-      {compact ? (!state.data.items.length && !shownPinned.length && !officialItems.length && !state.data.nextCursor && cursors.length<2 ? null : <nav className={feedStyles.pageNumbers} aria-label={source ? feed.feed : feed.fanBoard}>
-        <button type="button" aria-label={copy.newer} disabled={!cursor} onClick={() => goToPage(cursors.slice(0, -1))}><ChevronLeft size={20} aria-hidden="true" /></button>
-        {cursors.map((_, index) => <button key={index} type="button" aria-current={index === cursors.length - 1 ? "page" : undefined} onClick={() => goToPage(cursors.slice(0, index + 1))}>{index + 1}</button>)}
-        {state.data.nextCursor && <button type="button" onClick={() => goToPage([...cursors, state.status === "ready" ? state.data.nextCursor : null])}>{cursors.length + 1}</button>}
-        <button type="button" aria-label={copy.older} disabled={!state.data.nextCursor} onClick={() => goToPage([...cursors, state.status === "ready" ? state.data.nextCursor : null])}><ChevronRight size={20} aria-hidden="true" /></button>
-      </nav>) : (cursor || state.data.nextCursor) && <nav className={`${styles.pagination} ${feedStyles.pagination}`} aria-label={source ? feed.feed : feed.fanBoard}>{cursor && <><button type="button" onClick={() => goToPage([null])}>{copy.newest}</button>{cursors.length > 2 && <button type="button" onClick={() => goToPage(cursors.slice(0, -1))}>{copy.newer}</button>}</>}{state.data.nextCursor && <button type="button" onClick={() => goToPage([...cursors, state.status === "ready" ? state.data.nextCursor : null])}>{copy.older}</button>}</nav>}
-    </> : state.status === "loading" && !cursor && auth.ready && (!auth.authenticated || session.ready) ? <div role="status" aria-busy="true" aria-label={copy.loading} className={`${feedStyles.skeleton} ${compact ? feedStyles.skeletonCompact : ""}`}><div aria-hidden="true">{[0, 1, 2].map(row => <div key={row}><i /><span><i /><i /></span></div>)}</div></div> : <div role={state.status === "error" ? "alert" : "status"} className={styles.status}>{state.status === "loading" ? copy.loading : state.code === "FEED_CURSOR_EXPIRED" ? feed.cursorExpired : copy.failed}{state.status === "error" && <button type="button" className={styles.button} onClick={refresh}>{cursor ? feed.refresh : copy.retry}</button>}</div>}
+      {!numbered && (cursor || state.data.nextCursor) && <nav className={`${styles.pagination} ${feedStyles.pagination}`} aria-label={source ? feed.feed : feed.fanBoard}>{cursor && <><button type="button" onClick={() => goToPage([null])}>{copy.newest}</button>{cursors.length > 2 && <button type="button" onClick={() => goToPage(cursors.slice(0, -1))}>{copy.newer}</button>}</>}{state.data.nextCursor && <button type="button" onClick={() => goToPage([...cursors, state.status === "ready" ? state.data.nextCursor : null])}>{copy.older}</button>}</nav>}
+    </> : state.status === "loading" && firstPage && auth.ready && (!auth.authenticated || session.ready) ? <div role="status" aria-busy="true" aria-label={copy.loading} className={`${feedStyles.skeleton} ${compact ? feedStyles.skeletonCompact : ""}`}><div aria-hidden="true">{[0, 1, 2].map(row => <div key={row}><i /><span><i /><i /></span></div>)}</div></div> : <div role={state.status === "error" ? "alert" : "status"} className={styles.status}>{state.status === "loading" ? copy.loading : state.code === "FEED_CURSOR_EXPIRED" ? feed.cursorExpired : copy.failed}{state.status === "error" && <button type="button" className={styles.button} onClick={refresh}>{cursor ? feed.refresh : copy.retry}</button>}</div>}
+    {numbered && !(compact && composerOpen) && !showPopular && pageCount !== null && (listed || page > 1 || pageCount > 1) && <FanPagination page={page} pageCount={pageCount} onPage={openPage} locale={locale} label={source ? feed.feed : feed.fanBoard} />}
   </section>;
 }

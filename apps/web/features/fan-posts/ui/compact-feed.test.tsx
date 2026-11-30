@@ -36,8 +36,9 @@ it('draws a thumbnail only for a post with public media, never a logo, picture o
  const shaped=[notice,{...posts[0],assets:[{id:'asset-1',width:300,height:200}],video:null},{...posts[1],assets:[{id:'asset-2',width:300,height:200}],visibility:'members',video:null},{...posts[2],assets:[],video:{id:'video-1'}},{...posts[3],assets:[],video:null}];
  const {container}=render(<CompactFeed items={shaped as never} slug='elina' locale='ko' returnTo='/elina?tab=board' onChanged={()=>{}}/>);
  const images=[...container.querySelectorAll('img')].map(node=>node.getAttribute('src'));
- expect(images).toEqual(['/api/content-assets/asset-1?size=thumbnail','/api/fan-posts/media/video-1?variant=thumbnail']);
+ expect(images).toEqual(['/api/content-assets/asset-1?size=thumbnail','/api/fan-posts/media/video-1?variant=thumbnail#video']);
  expect(container.querySelectorAll('[data-fan-post-thumb]')).toHaveLength(2);
+ expect([...container.querySelectorAll('[data-fan-post-thumb]')].map(cell=>cell.querySelector('[data-fan-post-play]')!==null)).toEqual([false,true]);
  expect(container.querySelector('.lucide-image-off, .lucide-file-text')).toBeNull();
  expect(container.textContent).not.toMatch(/사진 없음|No photo/);
  const row=screen.getByRole('link',{name:/처음 오셨다면/}).closest('[data-fan-post-row]')!;

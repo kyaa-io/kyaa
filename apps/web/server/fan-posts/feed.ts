@@ -41,6 +41,8 @@ export interface FeedDependencies extends FanpageDependencies {
   readChzzk(channelId: string, checkpoint: ChzzkCheckpoint | null, wanted: number, search?: string): Promise<ChzzkWindow>;
 }
 
+const positionSchema = z.object({ total: z.number().int().nonnegative(), before: dbCursorSchema.nullable() }).strict();
+
 const headers = { "cache-control": "private, no-store", vary: "Authorization" };
 const response = (value: unknown, status = 200) => Response.json(value, { status, headers });
 
@@ -138,21 +140,39 @@ export function createFeedHandler(dependencies: FeedDependencies) {
       if (mediaOnly && search) throw new Error("FAN_WEB_INVALID_INPUT");
       const limit = z.coerce.number().int().min(1).max(50).parse(single(url, "limit") ?? 20);
       const cursor = decodeCursor(single(url, "cursor"));
+      // A numbered board page: skip `offset` rows and report how many there are. A cursor already says where to start.
+      const offset = z.coerce.number().int().min(0).max(100_000).nullable().parse(single(url, "offset"));
+      if (offset !== null && (cursor || mediaOnly)) throw new Error("FAN_WEB_INVALID_INPUT");
       if (cursor && (cursor.slug !== slug || cursor.source !== source || cursor.news !== news || cursor.locale !== locale || cursor.mediaOnly !== mediaOnly || cursor.search !== search)) throw new Error("FAN_WEB_INVALID_INPUT");
       const authorization = request.headers.get("authorization");
       const owner = authorization === null ? null : (await dependencies.authorize(authorization)).appUserId;
       const includeChzzk = !mediaOnly && source !== "fans" && (news === null || news === "chzzk") && !cursor?.chzzkDone;
 
-      const dbPromise = cursor?.dbDone ? Promise.resolve({ entries: [], hasMore: false }) : dependencies.rpc("read_unified_creator_feed", {
-        p_app_user_id: owner, p_slug: slug, p_source: source, p_news: news,
-        p_before_rank: cursor?.db?.rank ?? null, p_before_at: cursor?.db?.at ?? null,
-        p_before_kind: cursor?.db?.kind ?? null, p_before_id: cursor?.db?.id ?? null,
-        p_limit: limit + 1, p_locale: locale, ...(mediaOnly ? { p_media_only: true } : {}), ...(search ? { p_search: search } : {}),
-      });
       const channelPromise = includeChzzk
         ? dependencies.chzzkChannel(slug, locale).then(value => ({ value, failed: false as const })).catch(() => ({ value: null, failed: true as const }))
         : Promise.resolve({ value: null, failed: false as const });
-      const [rawDb, channel] = await Promise.all([dbPromise, channelPromise]);
+      // CHZZK posts are not in the database, so a list that mixes them in cannot be counted or entered in the middle.
+      if (offset !== null && includeChzzk && (await channelPromise).value) throw new Error("FAN_WEB_INVALID_INPUT");
+      const positionPromise = offset === null ? null : dependencies.rpc("read_creator_feed_position", {
+        p_app_user_id: owner, p_slug: slug, p_source: source, p_news: news, p_search: search, p_offset: offset, p_locale: locale,
+      }).then(value => {
+        if (value === null) throw new Error("FAN_WEB_NOT_FOUND");
+        return checked(positionSchema, value);
+      });
+      // The first page needs no starting row, so it never waits for the count and still opens when the count cannot be read.
+      const position = offset ? await positionPromise! : null;
+      const pastEnd = Boolean(offset && !position!.before);
+      const start = cursor?.db ?? position?.before ?? null;
+      const dbPromise = cursor?.dbDone || pastEnd ? Promise.resolve({ entries: [], hasMore: false }) : dependencies.rpc("read_unified_creator_feed", {
+        p_app_user_id: owner, p_slug: slug, p_source: source, p_news: news,
+        p_before_rank: start?.rank ?? null, p_before_at: start?.at ?? null,
+        p_before_kind: start?.kind ?? null, p_before_id: start?.id ?? null,
+        p_limit: limit + 1, p_locale: locale, ...(mediaOnly ? { p_media_only: true } : {}), ...(search ? { p_search: search } : {}),
+      });
+      const [rawDb, channel, total] = await Promise.all([
+        dbPromise, channelPromise,
+        position ? position.total : positionPromise?.then(value => value.total, () => undefined),
+      ]);
       const channelId = channel.value;
       if (rawDb === null) throw new Error("FAN_WEB_NOT_FOUND");
       const db = checked(dbResultSchema, rawDb);
@@ -186,7 +206,7 @@ export function createFeedHandler(dependencies: FeedDependencies) {
           chzzkAfter: entry.after, chzzkHasMore: entry.hasMore })) ?? []),
       ].sort(compare);
       const selected = candidates.slice(0, limit);
-      let nextDbCursor = cursor?.db ?? null;
+      let nextDbCursor = start;
       let nextChzzkCursor = chzzk?.start ?? cursor?.chzzk ?? null;
       let consumedDb = 0;
       let consumedChzzk = 0;
@@ -216,7 +236,7 @@ export function createFeedHandler(dependencies: FeedDependencies) {
         const marked = (item.kind === "fan_post" || item.kind === "cheer") && artists.has(item.id) ? { ...item, artist: true } : item;
         return marked.kind === "fan_post" && reacted.has(marked.id) ? { ...marked, artistReacted: true } : marked;
       });
-      return response(checked(feedPageSchema, { items, nextCursor, unavailableSources }));
+      return response(checked(feedPageSchema, { items, nextCursor, unavailableSources, ...(total === undefined ? {} : { total }) }));
     } catch (error) {
       return feedFailure(error);
     }

@@ -89,8 +89,10 @@ export async function renderResultImage(title: string, detail: string, art?: str
   return new File([blob], "kyaa-chemi.png", { type: "image/png" });
 }
 
-export function SaveResultImage({ title, detail = "", art, reversed, frame = false, primary = false }: {
-  title: string;
+export function SaveResultImage({ title = "", detail = "", art, reversed, frame = false, primary = false, prepared: given }: {
+  title?: string;
+  /** 화면에 이미 그린 카드를 그대로 저장한다(몰아보기). file 이 undefined 면 그리는 중, null 이면 그리기 실패. */
+  prepared?: { file: File | null | undefined; retry: () => void };
   detail?: string;
   art?: string;
   reversed?: boolean;
@@ -102,20 +104,24 @@ export function SaveResultImage({ title, detail = "", art, reversed, frame = fal
   const [retry, setRetry] = useState(0);
   const [saving, setSaving] = useState(false);
   const key = JSON.stringify([title, detail, art, reversed, frame, retry]);
+  const external = Boolean(given);
+  const ready = given ? given.file : prepared?.key === key ? prepared.file : undefined;
   useEffect(() => {
+    if (external) return;
     let current = true;
     renderResultImage(title, detail, art, reversed, frame)
       .then((file) => { if (current) setPrepared({ key, file }); })
       .catch(() => { if (current) setPrepared({ key, file: null }); });
     return () => { current = false; };
-  }, [key, title, detail, art, reversed, frame]);
+  }, [external, key, title, detail, art, reversed, frame]);
 
   async function save() {
-    if (prepared?.key !== key) return;
-    const file = prepared.file;
+    const file = ready;
+    if (file === undefined) return;
     if (!file) {
       showFanToast({ title: text("cardSaveFailed"), tone: "error" });
-      setRetry(retry + 1);
+      if (given) given.retry();
+      else setRetry(retry + 1);
       return;
     }
     setSaving(true);
@@ -142,7 +148,7 @@ export function SaveResultImage({ title, detail = "", art, reversed, frame = fal
 
   return (
     <FanAction variant={primary ? "primary" : "secondary"} fullWidth={primary}
-      loading={saving || prepared?.key !== key} onClick={() => void save()}>
+      loading={saving || ready === undefined} onClick={() => void save()}>
       {text("saveResultImage")}
     </FanAction>
   );

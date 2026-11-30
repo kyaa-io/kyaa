@@ -45,6 +45,8 @@ export type FanPostRowProps = Readonly<{
   likes?: number | null;
   /** 그 페이지의 아티스트가 이 글에 좋아요나 댓글을 남겼으면 아티스트 이름. 제목 옆에 금색 별을 둔다. */
   reactedBy?: string;
+  /** 글 상세의 게시판 목록에서 지금 읽는 글. 행을 강조하고 제목 링크가 현재 페이지임을 알린다. */
+  current?: boolean;
   density?: "home" | "board";
   /** `compact`: 768 이상 열 폭을 줄인다(모임 Hot 목록). */
   columns?: "default" | "compact";
@@ -60,21 +62,21 @@ export function FanPostCounts({ locale, comments, likes }: { locale: AppLocale; 
 }
 
 /** 게시판 목록 한 줄. 댓글·좋아요 수는 제목 옆(0이면 뺌, 공지 행도 같음). 값이 없는 열은 빼고 `—`를 쓰지 않는다. 사진 칸은 글에 사진·영상이 있을 때만 두고, 로고·프로필 사진·아이콘으로 채우지 않는다. */
-export function FanPostRow({ href, locale, title, thumbnail, notice = false, commentCount, source, author, authorTier, authorStage, authorArtist = false, time, edited = false, views, likes, reactedBy, density = "board", columns = "default" }: FanPostRowProps) {
+export function FanPostRow({ href, locale, title, thumbnail, notice = false, commentCount, source, author, authorTier, authorStage, authorArtist = false, time, edited = false, views, likes, reactedBy, current = false, density = "board", columns = "default" }: FanPostRowProps) {
   const count = (value: number) => value.toLocaleString(locale);
   const timeLabel = time === undefined ? "" : fanPostTimeLabel(time);
   const isoTime = time === undefined ? undefined : time instanceof Date ? time.toISOString() : time;
-  return <div className={styles.row} data-density={density} data-columns={columns === "compact" ? "compact" : undefined} data-notice={notice || undefined} data-fan-post-row>
+  return <div className={styles.row} data-density={density} data-columns={columns === "compact" ? "compact" : undefined} data-notice={notice || undefined} data-current={current || undefined} data-fan-post-row>
     <FanPostThumb src={thumbnail} className={styles.thumb} />
     <div className={styles.head}>
-      {notice && <FanTag tone="notice">{fanUiText(locale, "noticeTag")}</FanTag>}
-      <Link href={href as Route} className={styles.title}>{title}</Link>
+      {notice && <FanTag tone="notice" size="sm">{fanUiText(locale, "noticeTag")}</FanTag>}
+      <Link href={href as Route} className={styles.title} aria-current={current ? "page" : undefined}>{title}</Link>
       {reactedBy && <span className={styles.reacted} role="img" aria-label={fanUiText(locale, "artistReacted", [reactedBy])} data-artist-reacted><Star size={16} aria-hidden="true" /></span>}
       <FanPostCounts locale={locale} comments={commentCount} likes={likes} />
     </div>
     <div className={styles.meta}>
       {source && <Link href={source.href as Route} className={styles.source} title={source.label}>{source.label}</Link>}
-      {author && <span className={styles.authorCell}><span className={styles.author} title={typeof author === "string" ? author : undefined}>{author}</span><AuthorTierBadge tier={authorTier} stageKey={authorStage} locale={locale} />{authorArtist && <FanTag tone="artist">{fanUiText(locale, "artistTag")}</FanTag>}</span>}
+      {author && <span className={styles.authorCell}><span className={styles.author} title={typeof author === "string" ? author : undefined}>{author}</span><AuthorTierBadge tier={authorTier} stageKey={authorStage} locale={locale} />{authorArtist && <FanTag tone="artist" size="sm">{fanUiText(locale, "artistTag")}</FanTag>}</span>}
       {timeLabel && <time className={styles.time} dateTime={isoTime} suppressHydrationWarning>{timeLabel}</time>}
       {timeLabel && edited && <EditedMark locale={locale} />}
       {density === "board" && (typeof views === "number" && visiblePostViews(views, likes) !== undefined ? <span className={styles.number}>{fanUiText(locale, "viewsLabel", [count(views)])}</span> : <span className={styles.number} data-blank aria-hidden="true" />)}

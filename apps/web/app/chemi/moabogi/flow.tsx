@@ -5,6 +5,7 @@ import type catalog from "@/features/chemi/i18n/locales/ko/chemi.json";
 import { CardRail } from "../tarot/card-rail";
 import { ReadingCopyProvider } from "@/features/chemi/i18n/reading-ui";
 import { FanText } from "@/components/fan-ui/fan-text";
+import { useChemiNickname } from "@/features/chemi/use-chemi-nickname";
 import { isTarotCharacter, tarotCharacter, tarotLines, tarotScene } from "@/features/chemi/tarot/script";
 import { landscapeSrcSet } from "@/features/chemi/ui/scene-art";
 import tarot from "../tarot/tarot.module.css";
@@ -14,6 +15,8 @@ import { OverviewView, type OverviewState } from "./view";
 export function OverviewFlow(props: {copy: typeof catalog; locale: string; character: string}) {
   const { ready, authenticated, login, getAccessToken } = useByUsAuth();
   const [data, setData] = useState<OverviewState>({state:"loading"});
+  // 카드 오른쪽 위 '○○님'. 별명이 없거나 못 불러오면 날짜만 적는다.
+  const nickname = useChemiNickname();
   const load = useCallback(async (signal?: AbortSignal) => {
     if (!ready) return;
     if (!authenticated) return setData({state:"auth"});
@@ -68,7 +71,7 @@ export function OverviewFlow(props: {copy: typeof catalog; locale: string; chara
       </section></div>
     </ReadingCopyProvider>;
   }
-  const view = <OverviewView {...props} data={data} login={login} retry={() => void load()} />;
+  const view = <OverviewView {...props} data={data} nickname={nickname} login={login} retry={() => void load()} />;
   // 결과가 열릴 때 오늘 처음이면 사주·타로·별자리가 하나로 모이는 연출을 먼저 보인다.
   return data.state === "result"
     ? <FusionReveal key={data.day} day={data.day} label={props.copy.home.overview} skipLabel={props.copy.readingUi.skip}>{view}</FusionReveal>

@@ -10,9 +10,9 @@ import {feedItemThumbnail} from '../domain/post-thumbnail';
 
 /** A notice kept outside the unified feed (the group's own board) that is listed above its rows with the same notice row. */
 export type PinnedNotice={id:string;title:string;author:string;date:string;href:string;thumbnail?:string|null;commentCount?:number;viewCount?:number;likeCount?:number};
-type Props={items:FeedItem[];slug:string;locale:AppLocale;creatorName?:string;returnTo:string;onChanged:()=>void;officialPostLabel?:string;pinned?:PinnedNotice[]};
+type Props={items:FeedItem[];slug:string;locale:AppLocale;creatorName?:string;returnTo:string;onChanged:()=>void;officialPostLabel?:string;pinned?:PinnedNotice[];/** The fan post being read, highlighted in the list under it. */currentId?:string};
 export const isKyaaNotice=(item:FeedItem):item is Extract<FeedItem,{kind:'notice'}>=>item.kind==='notice'&&item.postType==='notice';
-export function CompactFeed({items,slug,locale,creatorName,returnTo,pinned=[]}:Props){
+export function CompactFeed({items,slug,locale,creatorName,returnTo,pinned=[],currentId}:Props){
  return <FanSurface as='div' appearance='list'><ul className={styles.table}>{pinned.map(notice=><li key={`pinned:${notice.id}`} data-notice=''><FanPostRow href={notice.href} locale={locale} title={notice.title} thumbnail={notice.thumbnail} notice commentCount={notice.commentCount} views={notice.viewCount} likes={notice.likeCount} author={notice.author} time={notice.date}/></li>)}{[...items.filter(isKyaaNotice).sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)),...items.filter(item=>!isKyaaNotice(item))].map(item=>{
   const isNotice=item.kind==='notice',isCheer=item.kind==='cheer';
   const title=isNotice?item.title:item.kind==='chzzk'?item.text:item.body.split('\n')[0];
@@ -22,6 +22,6 @@ export function CompactFeed({items,slug,locale,creatorName,returnTo,pinned=[]}:P
   const count=isNotice||item.kind==='fan_post'?item.commentCount:isCheer?item.replyCount:0;
   const likes=isNotice||item.kind==='fan_post'?item.likeCount:isCheer?item.clapCount:undefined,views=isNotice||item.kind==='fan_post'?item.viewCount:undefined;
   const href=isNotice?`/c/${slug}/notices/${item.slug}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`:item.kind==='fan_post'?`/c/${slug}/community/${item.id}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`:item.kind==='chzzk'?`/c/${slug}/updates/chzzk/${item.id}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`:`/c/${slug}/community/${item.id}?source=cheer&locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`;
-  return <li id={isCheer?`cheer-row-${item.id}`:undefined} key={`${item.kind}:${item.id}`} data-notice={isNotice?'':undefined}><FanPostRow href={href} locale={locale} title={title??''} thumbnail={feedItemThumbnail(item)} notice={isNotice} authorArtist={(item.kind==='fan_post'||isCheer)&&item.artist} commentCount={count} author={authorNode} authorTier={item.kind === "fan_post" ? item.author.tier : undefined} authorStage={item.kind === "fan_post" ? item.author.stage : undefined} time={date} views={views} likes={likes} reactedBy={item.kind==='fan_post'&&item.artistReacted?creatorName||fanUiText(locale,'artistTag'):undefined}/></li>;
+  return <li id={isCheer?`cheer-row-${item.id}`:undefined} key={`${item.kind}:${item.id}`} data-notice={isNotice?'':undefined}><FanPostRow href={href} locale={locale} current={item.kind==='fan_post'&&item.id===currentId} title={title??''} thumbnail={feedItemThumbnail(item)} notice={isNotice} authorArtist={(item.kind==='fan_post'||isCheer)&&item.artist} commentCount={count} author={authorNode} authorTier={item.kind === "fan_post" ? item.author.tier : undefined} authorStage={item.kind === "fan_post" ? item.author.stage : undefined} time={date} views={views} likes={likes} reactedBy={item.kind==='fan_post'&&item.artistReacted?creatorName||fanUiText(locale,'artistTag'):undefined}/></li>;
  })}</ul></FanSurface>;
 }

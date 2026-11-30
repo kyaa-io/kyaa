@@ -38,13 +38,13 @@ const viewAll: Record<AppLocale, string> = {
 
 export { formatHomeNoticeDate };
 
-/** 최대 5개의 공지를 표시한다. */
-export function HomeNotices({ locale, notices }: { locale: AppLocale; notices: readonly HomeNoticeSummary[] | "loading" | "error" }) {
+/** 최대 5개의 공지를 표시한다. `flush`는 구역 간격을 놓는 쪽이 정할 때 위 여백을 두지 않는다(굿즈 탭). */
+export function HomeNotices({ locale, notices, flush = false }: { locale: AppLocale; notices: readonly HomeNoticeSummary[] | "loading" | "error"; flush?: boolean }) {
   if (typeof notices === "string") return <HomeNoticesPlaceholder locale={locale} state={notices} />;
   if (!notices.length) return <HomeNoticesPlaceholder locale={locale} state="empty" />;
   const v = values[locale];
   const rows = notices.slice(0, 5);
-  return <div className={styles.block}>
+  return <div className={styles.block} data-flush={flush || undefined}>
     <NoticeCard locale={locale} items={rows} blockName="notices" headingId="home-notices-heading" title={v[0]!} footer={{ href: `/notices?locale=${locale}`, label: viewAll[locale] }} />
   </div>;
 }

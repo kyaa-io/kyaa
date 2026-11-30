@@ -94,3 +94,31 @@ describe("guest home compact icon-only action spacing", () => {
     );
   });
 });
+
+/* 대표 11/30(196132) "이쪽 화면도 10%만 전체적으로 사이즈 줄여주면": 1024px 이상 홈 첫 화면의 크기가 예전 값으로 되돌아가지 않게 고정한다. */
+describe("PC home first screen stays compact", () => {
+  const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const pc = (path: string) => {
+    const [, ...blocks] = read(path).split("@media (width >= 64rem) {");
+    return blocks.join("\n").replace(/\s+/g, " ");
+  };
+
+  it("caps the hero at 344px and its title at the 32px token", () => {
+    expect(pc("components/guest-home.module.css")).toContain(".heroCarousel:not([data-compact]) .heroViewport { height: clamp(272px, 25vw, 344px); }");
+    expect(read("components/fan-ui/fan-hero-title.module.css")).toContain("font-size: clamp(var(--fan-h1-size), 2.25vw, var(--fan-number-size-wide))");
+    expect(read("components/home-entry-cards/home-hero-banner.tsx")).toContain("className={titleStyles.title}");
+  });
+
+  it("keeps 40px ranking rows with a 44px touch target and 16px card padding", () => {
+    const card = pc("features/rankings/ui/home-ranking-card.module.css");
+    expect(card).toContain("--rank-row-height: var(--space-10); --rank-avatar-size: var(--space-6);");
+    expect(card).toContain("padding: var(--space-4)");
+    expect(read("features/rankings/ui/ranking-rows.module.css")).toContain("inset: min(0px, calc((var(--rank-row-height, 48px) - var(--min-target)) / 2)) 0");
+  });
+
+  it("shrinks by token steps, never by zooming the page", () => {
+    for (const path of ["components/guest-home.module.css", "features/rankings/ui/home-ranking-card.module.css", "features/rankings/ui/ranking-board.module.css"]) {
+      expect(pc(path)).not.toMatch(/\bzoom:|scale\(0?\.\d/);
+    }
+  });
+});

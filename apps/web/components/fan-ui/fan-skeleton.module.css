@@ -19,8 +19,8 @@
 
 .rows { display: grid; min-width: 0; }
 .entityRows { gap: var(--space-3); }
-.postRow { display: flex; align-items: center; gap: var(--space-3); min-height: 60px; box-sizing: border-box; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-line); }
-.postThumb { flex: none; width: 48px; height: 36px; border-radius: 6px; }
+.postRow { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; box-sizing: border-box; padding: var(--space-1) 0; border-bottom: 1px solid var(--color-line); }
+.postThumb { flex: none; width: 56px; height: 42px; border-radius: 6px; }
 .postCopy { display: grid; flex: 1; min-width: 0; gap: var(--space-1); }
 .postTitle { width: 72%; height: 18px; }
 .postMeta { width: 44%; height: 13px; }
@@ -31,8 +31,8 @@
 .plainRow { display: flex; align-items: center; min-height: 44px; }
 
 @media (min-width: 48rem) {
-  .postRow { min-height: 52px; padding: var(--space-1) 0; }
-  .postThumb { width: 56px; height: 42px; }
+  .postRow { min-height: 44px; }
+  .postThumb { width: 48px; height: 36px; }
   .postCopy { grid-template-columns: minmax(0, 1fr) 200px; align-items: center; gap: var(--space-4); }
   .postMeta { width: 100%; }
 }
