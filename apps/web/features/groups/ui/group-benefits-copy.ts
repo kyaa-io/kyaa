@@ -4,19 +4,19 @@ import {messages as stanMessages} from '@/i18n/catalogs/features__groups__ui__gr
 /** D1: the 덕질 tab name comes from the key `navStan` (source-messages.json and its catalog); change English "Stan" there. */
 const stan:Record<AppLocale,string>={ko:'덕질',en:'Stan',mn:'Stan',...stanMessages.navStan};
 const labels:Record<AppLocale,readonly [string,string,string,string,string,string,string]>={
- ko:['덕질','럭키드로우','포인트 이벤트','자세히 보기','아직 공개된 항목이 없어요.','참여 내역','내역'],
- mn: ['Stan','Lucky draws','Point events','View details','Nothing published yet.','Participation history','History'],
- en:['Stan','Lucky draws','Point events','View details','Nothing published yet.','Participation history','History'],
- ja:['推し活','ラッキードロー','ポイントイベント','詳細を見る','公開された項目はまだありません。','参加履歴','履歴'],
- 'zh-Hans':['追星','幸运抽奖','积分活动','查看详情','暂无已发布内容。','参与记录','记录'],
- 'zh-Hant':['追星','幸運抽獎','點數活動','查看詳情','尚無已發布內容。','參與紀錄','紀錄'],
- es:['Stan','Sorteos','Eventos de puntos','Ver detalles','Aún no hay publicaciones.','Historial de participación','Historial'],
- id:['Stan','Undian berhadiah','Acara poin','Lihat detail','Belum ada yang dipublikasikan.','Riwayat partisipasi','Riwayat'],
- vi:['Stan','Rút thăm may mắn','Sự kiện tích điểm','Xem chi tiết','Chưa có nội dung được công bố.','Lịch sử tham gia','Lịch sử'],
- th:['แฟนคลับ','ลุ้นรางวัล','กิจกรรมสะสมแต้ม','ดูรายละเอียด','ยังไม่มีรายการเผยแพร่','ประวัติการเข้าร่วม','ประวัติ'],
- pt:['Stan','Sorteios','Eventos de pontos','Ver detalhes','Ainda não há publicações.','Histórico de participação','Histórico'],
- fr:['Stan','Tirages au sort','Événements à points','Voir les détails','Aucune publication pour le moment.','Historique de participation','Historique'],
- ru:['Стэн','Розыгрыши','События с баллами','Подробнее','Публикаций пока нет.','История участия','История']
+ ko:['덕질','럭키드로우','마일리지 이벤트','자세히 보기','아직 공개된 항목이 없어요.','참여 내역','내역'],
+ mn: ['Stan','Lucky draws','Mileage events','View details','Nothing published yet.','Participation history','History'],
+ en:['Stan','Lucky draws','Mileage events','View details','Nothing published yet.','Participation history','History'],
+ ja:['推し活','ラッキードロー','マイルイベント','詳細を見る','公開された項目はまだありません。','参加履歴','履歴'],
+ 'zh-Hans':['追星','幸运抽奖','里程活动','查看详情','暂无已发布内容。','参与记录','记录'],
+ 'zh-Hant':['追星','幸運抽獎','里程活動','查看詳情','尚無已發布內容。','參與紀錄','紀錄'],
+ es:['Stan','Sorteos','Eventos de millas','Ver detalles','Aún no hay publicaciones.','Historial de participación','Historial'],
+ id:['Stan','Undian berhadiah','Acara mileage','Lihat detail','Belum ada yang dipublikasikan.','Riwayat partisipasi','Riwayat'],
+ vi:['Stan','Rút thăm may mắn','Sự kiện tích dặm','Xem chi tiết','Chưa có nội dung được công bố.','Lịch sử tham gia','Lịch sử'],
+ th:['แฟนคลับ','ลุ้นรางวัล','กิจกรรมสะสมไมล์','ดูรายละเอียด','ยังไม่มีรายการเผยแพร่','ประวัติการเข้าร่วม','ประวัติ'],
+ pt:['Stan','Sorteios','Eventos de milhas','Ver detalhes','Ainda não há publicações.','Histórico de participação','Histórico'],
+ fr:['Stan','Tirages au sort','Événements à miles','Voir les détails','Aucune publication pour le moment.','Historique de participation','Historique'],
+ ru:['Стэн','Розыгрыши','События с милями','Подробнее','Публикаций пока нет.','История участия','История']
 };
 /** goods: 굿즈 메뉴 스위치(useGoodsMenu). 켜지면 화면 이름이 굿즈가 된다. */
 export function groupBenefitsCopy(locale:AppLocale,goods=false){const [,lucky,events,details,empty,history,historyLink]=labels[locale];return {title:goods?goodsMenuLabel[locale]:stan[locale],lucky,events,details,empty,history,historyLink,listing:eventLists[locale],soon:comingSoon[locale]};}
