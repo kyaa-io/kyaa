@@ -22,7 +22,7 @@ it("raises the coin badge from the pressed element and adds close grants into on
   document.body.append(button);
   celebrateReward({ locale: "ko", points: 3, anchor: button });
   const badge = document.querySelector<HTMLElement>("[data-reward-badge]")!;
-  expect([badge.style.left, badge.style.top, badge.textContent]).toEqual(["140px", "300px", "+3 마일리지"]);
+  expect([badge.style.left, badge.style.top, badge.textContent]).toEqual(["140px", "300px", "+3"]);
   vi.advanceTimersByTime(REWARD_MERGE_MS - 200);
   celebrateReward({ locale: "ko", points: 1, stamps: 1 });
   expect(toast.closed).toEqual(["t1"]);

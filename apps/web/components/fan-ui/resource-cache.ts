@@ -82,7 +82,8 @@ export function useRetainedResource(scope: string, value: unknown): unknown {
 }
 
 // 서버 상태를 바꾸지 않는 POST(측정, 세션, 번역, 접속 표시)는 저장소를 비우지 않는다.
-const NOT_A_WRITE = /^\/api\/(?:analytics|events|campaigns|auth|display-translations|content-translations)(?:\/|$)|\/presence$/;
+// 글 열람 적립 요청은 지급이 없을 때가 대부분이라 자동으로 비우지 않고, 지급된 때만 호출부가 아래 좁은 범위를 비운다.
+const NOT_A_WRITE = /^\/api\/(?:analytics|events|campaigns|auth|display-translations|content-translations)(?:\/|$)|\/presence$|^\/api\/me\/dukjil\/view-earn$/;
 export function isResourceWrite(method: string | undefined, pathname: string) {
   if (!method || ["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase())) return false;
   return !NOT_A_WRITE.test(pathname);
@@ -103,8 +104,8 @@ const narrowWrites: [RegExp, RegExp][] = [
   [/^\/api\/post-comments\/[^/]+(?:\/reaction)?$/, /\/comments(?:[?/]|$)|\/api\/post-comments\//],
 ];
 function narrowScope(pathname: string): RegExp | null {
-  // An ad banner reward changes my values only (the wallet and today's ad rewards).
-  if (pathname === "/api/me/dukjil/ad-reward") return new RegExp(MINE);
+  // An ad banner or opened-post reward changes my values only (the wallet and today's rewards).
+  if (pathname === "/api/me/dukjil/ad-reward" || pathname === "/api/me/dukjil/view-earn") return new RegExp(MINE);
   for (const [write, extra] of narrowWrites) {
     const match = write.exec(pathname);
     if (!match) continue;

@@ -7,6 +7,7 @@ import { rankingsText } from "@/features/rankings/ui/rankings-copy";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowRight, Search, Trophy, UsersRound } from "lucide-react";
 import type { AppLocale } from "@/i18n/locales";
+import type { FanStageKey } from "@/features/rewards/domain/fan-stage";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanSkeletonRows } from "@/components/fan-ui/fan-skeleton";
 import { FanTabs } from "@/components/fan-ui/fan-tabs";
@@ -49,9 +50,9 @@ function personMeta(row: Row, t: ReturnType<typeof groupMembersCopy>, locale: Ap
 }
 
 /** 이름 옆: 역할 배지(아티스트·운영자) 1개 + 등급. */
-function RowBadges({ role, tier, locale }: { role: PageRole | null; tier?: string | null; locale: AppLocale }) {
+function RowBadges({ role, tier, stageKey, locale }: { role: PageRole | null; tier?: string | null; stageKey?: FanStageKey; locale: AppLocale }) {
   if (!role && !tier) return null;
-  return <>{role ? <RoleBadge role={role} locale={locale}/> : null}{tier ? <GroupPersonTier tier={tier} locale={locale}/> : null}</>;
+  return <>{role ? <RoleBadge role={role} locale={locale}/> : null}{tier ? <GroupPersonTier tier={tier} stageKey={stageKey} locale={locale}/> : null}</>;
 }
 
 /** The viewer's own rank when it is below the list. The people API has no "me", so this reads the signed-in page ranking. */
@@ -104,7 +105,7 @@ export function GroupMembers({ pageId, locale, member, presentation, inTab = fal
       {mode === "ranking" && rankingsSlug && <FanTabs variant="chip" label={t.ranking} current={rankView} items={([["dukjil", groupBenefitsCopy(locale).title], ["points", t.scoreColumn]] as const).map(([key, label]) => ({ key, label, onSelect: () => setRankView(key) }))}/>}
       {dukjilBoard && rankingsSlug ? <FanRankBoard locale={locale} slug={rankingsSlug}/>
         : resource.error ? <div className={styles.state} role="alert"><p>{t.error}</p><FanAction onClick={resource.retry}>{t.retry}</FanAction></div>
-        : shown.length ? <ul className={`${styles.list} ${mode === "ranking" ? styles.rankingList : ""}`} aria-busy={resource.loading || undefined}>{shown.map(row => <GroupPersonRow key={row.profileId} nickname={row.nickname} avatarUrl={row.avatarUrl} tier={artistIds.has(row.profileId) ? null : row.tier} rank={row.rank} rankLabel={row.rank === null ? undefined : `${t.ranking} ${row.rank}`} badge={<RowBadges role={pageRoleOf(row, artistIds)} tier={row.tier} locale={locale}/>} meta={personMeta(row, t, locale, mileage)} score={mode === "ranking" && row.points !== null ? `${row.points.toLocaleString(locale)}${locale === "ko" ? " 점" : ""}` : row.hearts != null ? <GroupPersonHearts hearts={row.hearts} locale={locale}/> : undefined} selected={presentation?.selectedProfileId === row.profileId} onOpen={() => setOpened({ profileId: row.profileId, nickname: row.nickname, avatarUrl: row.avatarUrl, tier: row.tier, pageId })}/>)}</ul>
+        : shown.length ? <ul className={`${styles.list} ${mode === "ranking" ? styles.rankingList : ""}`} aria-busy={resource.loading || undefined}>{shown.map(row => <GroupPersonRow key={row.profileId} nickname={row.nickname} avatarUrl={row.avatarUrl} tier={artistIds.has(row.profileId) ? null : row.tier} rank={row.rank} rankLabel={row.rank === null ? undefined : `${t.ranking} ${row.rank}`} badge={<RowBadges role={pageRoleOf(row, artistIds)} tier={row.tier} stageKey={row.stage} locale={locale}/>} meta={personMeta(row, t, locale, mileage)} score={mode === "ranking" && row.points !== null ? `${row.points.toLocaleString(locale)}${locale === "ko" ? " 점" : ""}` : row.hearts != null ? <GroupPersonHearts hearts={row.hearts} locale={locale}/> : undefined} selected={presentation?.selectedProfileId === row.profileId} onOpen={() => setOpened({ profileId: row.profileId, nickname: row.nickname, avatarUrl: row.avatarUrl, tier: row.tier, pageId })}/>)}</ul>
         : resource.loading ? <FanSkeletonRows rows={6} variant="member" className={styles.skeleton}/>
         : <div className={styles.state}>{mode === "ranking" ? <Trophy size={32} aria-hidden="true"/> : <UsersRound size={32} aria-hidden="true"/>}<p>{mode === "ranking" && ranking && !ranking.available ? t[ranking.reason === "creator_required" ? "creatorRequired" : "threshold"] : mode === "friends" && !search ? t.noFriends : t.empty}</p>{mode === "friends" && !search && <FanAction href={`/my/friends?locale=${locale}`} trailingIcon={<ArrowRight size={18}/>}>{t.manageFriends}</FanAction>}</div>}
       {mode === "ranking" && rankingsSlug && <MyRankRow slug={rankingsSlug} locale={locale} listed={shown.length > 0}/>}

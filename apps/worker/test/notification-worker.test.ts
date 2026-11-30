@@ -27,6 +27,8 @@ function queue(items = [delivery]): NotificationQueue {
     canSend: vi.fn(async () => true),
     complete: vi.fn(async () => undefined),
     retry: vi.fn(async () => undefined),
+    takeDailySlot: vi.fn(async () => "allowed" as const),
+    releaseDailySlot: vi.fn(async () => undefined),
   };
 }
 describe("NotificationWorker", () => {
@@ -152,5 +154,44 @@ describe("NotificationWorker", () => {
       workerId: "notify-1", batchSize: 25, leaseSeconds: 120,
     }).runOnce()).rejects.toThrow("enqueue unavailable");
     expect(q.claim).not.toHaveBeenCalled();
+  });
+  describe("shared daily slot", () => {
+    const capped = { workerId: "notify-1", batchSize: 25, leaseSeconds: 120, sharedDailyCap: true };
+    it("leaves the older queue as it was while the new-post digest is off", async () => {
+      const q = queue();
+      await new NotificationWorker(q, { send: vi.fn(async () => undefined) }, { workerId: "notify-1", batchSize: 25, leaseSeconds: 120 }).runOnce();
+      expect(q.takeDailySlot).not.toHaveBeenCalled();
+      expect(q.complete).toHaveBeenCalledOnce();
+    });
+    it.each([["capped", "WEB_PUSH_DAILY_CAP"], ["quiet", "WEB_PUSH_QUIET_HOURS"]] as const)("drops a %s push for good without sending it", async (verdict, code) => {
+      const q = queue();
+      vi.mocked(q.takeDailySlot).mockResolvedValue(verdict);
+      const sender: PushSender = { send: vi.fn() };
+      await new NotificationWorker(q, sender, capped).runOnce();
+      expect(sender.send).not.toHaveBeenCalled();
+      expect(q.releaseDailySlot).not.toHaveBeenCalled();
+      expect(q.retry).toHaveBeenCalledWith(delivery, { code, retryable: false, disableSubscription: false });
+    });
+    it("keeps the slot after a delivered push, even when recording the delivery fails", async () => {
+      const q = queue();
+      vi.mocked(q.complete).mockRejectedValue(new Error("stale lease"));
+      await new NotificationWorker(q, { send: vi.fn(async () => undefined) }, capped).runOnce();
+      expect(q.releaseDailySlot).not.toHaveBeenCalled();
+    });
+    it("hands the slot back when the send fails and keeps the provider's reason", async () => {
+      const q = queue();
+      vi.mocked(q.releaseDailySlot).mockRejectedValue(new Error("unavailable"));
+      await new NotificationWorker(q, { send: vi.fn(async () => { throw new NotificationDeliveryError("PUSH_SUBSCRIPTION_GONE", false, true); }) }, capped).runOnce();
+      expect(q.releaseDailySlot).toHaveBeenCalledWith(delivery);
+      expect(q.retry).toHaveBeenCalledWith(delivery, { code: "PUSH_SUBSCRIPTION_GONE", retryable: false, disableSubscription: true });
+    });
+    it("does not send when the slot cannot be checked", async () => {
+      const q = queue();
+      vi.mocked(q.takeDailySlot).mockRejectedValue(new Error("unavailable"));
+      const sender: PushSender = { send: vi.fn() };
+      await new NotificationWorker(q, sender, capped).runOnce();
+      expect(sender.send).not.toHaveBeenCalled();
+      expect(q.retry).toHaveBeenCalledWith(delivery, { code: "UNEXPECTED_PUSH_ERROR", retryable: true, disableSubscription: false });
+    });
   });
 });

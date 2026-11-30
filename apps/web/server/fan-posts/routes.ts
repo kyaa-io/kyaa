@@ -7,7 +7,7 @@ import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
 import { withTranslationLease, type FailureHold } from "@/server/content-translation/lease";
 import { reserveTranslation } from "@/server/content-translation/reserve";
 import { postTitleSlots } from "@/features/fan-posts/domain/post-title-slots";
-import { type FanPost, slotTranslationSchema, postReactionInputSchema, postReactionSchema, assetSchema, blocksSchema, commentSchema, createCommentSchema, boardCreatePostSchema, boardEditPostSchema, postAttachmentPolicySchema, noticeSchema, postSchema, reportInputSchema, adminReportSchema, adminReportSummarySchema, targetSchema, translationInputSchema, translationSchema } from "@/features/fan-posts/domain/content";
+import { type FanPost, slotTranslationSchema, postReactionInputSchema, postReactionSchema, assetSchema, blocksSchema, commentSchema, createCommentSchema, boardCreatePostSchema, boardEditPostSchema, postAttachmentPolicySchema, noticeSchema, postSchema, postNeighborsSchema, reportInputSchema, adminReportSchema, adminReportSummarySchema, targetSchema, translationInputSchema, translationSchema } from "@/features/fan-posts/domain/content";
 import { boundedJson, boundedMultipart, CertificationBodyError, json } from "@/server/certification/certification-http";
 import { MAX_PUBLIC_IMAGE_BYTES, MAX_PUBLIC_IMAGE_MULTIPART_BYTES, PublicImageError } from "@/server/media/public-image-processing";
 import type { FanpageDependencies } from "@/server/fanpage/routes";
@@ -266,6 +266,14 @@ export function createContentHandlers(deps: ContentDependencies) {
       const rich = richBoardBody(value, data.post.celebritySlug);
       return json(checked(writeSchema, await deps.rpc(rich ? "save_fan_post_rich" : "save_fan_post", { p_app_user_id, p_slug: data.post.celebritySlug, p_post_id: id, p_body: rich?.body ?? value.body,
         p_visibility: value.visibility, p_asset_ids: rich?.assetIds ?? value.assetIds, p_expected_revision: value.expectedRevision, p_idempotency_key: null, ...(rich ? { p_body_doc: rich.document } : {}) })));
+    }),
+    neighbors: (request: Request, id: string) => run(async () => {
+      z.uuid().parse(id);
+      const p_app_user_id = await owner(request, true);
+      const raw = await deps.rpc("read_fan_post_neighbors", { p_app_user_id, p_post_id: id, p_locale: pageParams(request).p_locale });
+      // null: this viewer cannot read the post itself, so nothing about the posts around it is answered.
+      if (raw === null) throw new Error("FAN_WEB_NOT_FOUND");
+      return json(checked(postNeighborsSchema, raw));
     }),
     comments: (request: Request, id: string) => run(async () => {
       z.uuid().parse(id);

@@ -53,16 +53,18 @@ begin
   insert into public.quiz_attempts(app_user_id,celebrity_id,quiz_id,quiz_version,idempotency_key,status,score,submitted_at)
   values(user_id,creator,quiz,1,extensions.gen_random_uuid(),'passed',3,boundary) returning id into attempt;
   insert into public.quiz_passes(app_user_id,celebrity_id,winning_attempt_id) values(user_id,creator,attempt) returning id into pass;
+  -- The star goes in before the passport: a passport or reservation creates the fan's star when there is none
+  -- (20270117200000), and these date-window counts need this star's own completion time.
+  reaction:=extensions.gen_random_uuid();
+  insert into public.blockchain_jobs(entity_type,entity_id,operation_key,payload)
+  values('reaction',reaction,'byus:reaction:v1:'||reaction,jsonb_build_object('recipient','0x'||lpad(n::text,40,'0'),'celebritySlug','changha','issuanceId','0x'||repeat('b',64),'reactionType','FirstReaction')) returning id into job;
+  insert into public.fan_reactions(id,app_user_id,celebrity_id,blockchain_job_id,completed_at) values(reaction,user_id,creator,job,boundary);
   passport:=extensions.gen_random_uuid();
   insert into public.blockchain_jobs(entity_type,entity_id,operation_key,payload)
   values('passport',passport,'byus:passport:v1:'||user_id||':changha',jsonb_build_object('recipient','0x'||lpad(n::text,40,'0'),'celebritySlug','changha','passportId','0x'||repeat('a',64))) returning id into job;
   insert into public.fan_passports(id,app_user_id,celebrity_id,quiz_pass_id,blockchain_job_id,issued_at) values(passport,user_id,creator,pass,job,boundary);
   insert into public.live_reservations(app_user_id,live_event_id,celebrity_id,passport_id,idempotency_key,reserved_at)
   values(user_id,'fde5ff1b-ac41-4c20-902b-034cba972023',creator,passport,extensions.gen_random_uuid(),boundary);
-  reaction:=extensions.gen_random_uuid();
-  insert into public.blockchain_jobs(entity_type,entity_id,operation_key,payload)
-  values('reaction',reaction,'byus:reaction:v1:'||reaction,jsonb_build_object('recipient','0x'||lpad(n::text,40,'0'),'celebritySlug','changha','issuanceId','0x'||repeat('b',64),'reactionType','FirstReaction')) returning id into job;
-  insert into public.fan_reactions(id,app_user_id,celebrity_id,blockchain_job_id,completed_at) values(reaction,user_id,creator,job,boundary);
   insert into public.fan_lounge_messages(app_user_id,celebrity_id,body,idempotency_key,created_at) values(user_id,creator,'Fixture cheer',extensions.gen_random_uuid(),boundary);
  end loop;
  -- More than one cheer from the same fan never increases the distinct fan count.

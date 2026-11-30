@@ -49,9 +49,29 @@ describe("팬페이지 채팅방 API", () => {
   it("보내기: 글·첨부·requestId 만 넘긴다", async () => {
     const rpc = vi.fn().mockResolvedValue(real.sendText);
     expect((await handler(rpc)(post({ body: " 엘리나 왔어요 ", requestId }), page)).status).toBe(200);
-    expect(rpc).toHaveBeenLastCalledWith("group_chat_dispatch", { p_operation: "chat-message", p_actor: fan, p_page_id: page, p_input: { body: "엘리나 왔어요", requestId } });
+    expect(rpc).toHaveBeenNthCalledWith(1, "group_chat_dispatch", { p_operation: "chat-message", p_actor: fan, p_page_id: page, p_input: { body: "엘리나 왔어요", requestId } });
+    // 저장한 뒤에만 그 메시지로 적립을 묻는다. 적립 여부·한도·반복은 DB 가 정한다.
+    expect(rpc).toHaveBeenNthCalledWith(2, "record_view_room_earn", { p_actor: fan, p_action: "room_chat", p_source: real.sendText.id });
     await handler(rpc)(post({ assetId: message, requestId }), page);
-    expect(rpc).toHaveBeenLastCalledWith("group_chat_dispatch", { p_operation: "chat-message", p_actor: fan, p_page_id: page, p_input: { body: "", assetId: message, requestId } });
+    expect(rpc).toHaveBeenNthCalledWith(3, "group_chat_dispatch", { p_operation: "chat-message", p_actor: fan, p_page_id: page, p_input: { body: "", assetId: message, requestId } });
+  });
+  const granted = { points: 1, stampId: null, capped: false, reason: null, replayed: false };
+  it.each([
+    ["새 지급", granted, { points: 1 }],
+    ["같은 요청 다시", { ...granted, replayed: true }, undefined],
+    ["하루 한도", { points: 0, stampId: null, capped: true, reason: "POINT_CAP", replayed: false }, undefined],
+    ["같은 문장 반복", { points: 0, stampId: null, capped: false, reason: "REPEAT_TEXT", replayed: false }, undefined],
+  ] as const)("보내기 적립 응답: %s", async (_label, earned, reward) => {
+    const rpc = vi.fn(async (name: string) => name === "record_view_room_earn" ? earned : real.sendText);
+    const body = await (await handler(rpc as never)(post({ body: "안녕", requestId }), page)).json();
+    expect(body).toEqual(reward ? { ...real.sendText, reward } : real.sendText);
+  });
+  it("적립 호출이 실패해도 메시지는 보낸 것으로 답한다", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const rpc = vi.fn(async (name: string) => { if (name === "record_view_room_earn") throw new Error("boom"); return real.sendText; });
+    const response = await handler(rpc as never)(post({ body: "안녕", requestId }), page);
+    expect([response.status, await response.json()]).toEqual([200, real.sendText]);
+    error.mockRestore();
   });
   it.each([
     [{ action: "read", through: message }, "chat-read", { through: message }],

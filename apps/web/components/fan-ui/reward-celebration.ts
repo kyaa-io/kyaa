@@ -69,7 +69,8 @@ export function celebrateReward({ locale, points = 0, stamps = 0, affinity, labe
   merged = { ...total, affinity: heart, at: now, toastId };
   // The badge is the point badge of the whole app (coin + "+20"); a stamp-only grant shows its words instead.
   if (heart) popBadge(`+${heart.amount.toLocaleString(locale)}`, false, anchor, false, true);
-  else popBadge(total.points > 0 ? formatMileage(total.points, locale, "always") : title, total.points > 0, anchor);
+  // 동전 옆은 숫자만(대표 11/29 195363). 단위는 같이 뜨는 알림 문구가 말한다.
+  else popBadge(total.points > 0 ? `+${total.points.toLocaleString(locale)}` : title, total.points > 0, anchor);
 }
 
 /** The other half of `celebrateReward`: points the fan just spent (게임 추가 판). Same toast and coin badge, but the quoted debit and the badge sinks

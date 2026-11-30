@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,10 +19,42 @@
 <body>
   <main>
     <img src="/images/guest-home/kyaa-wordmark.svg" alt="kyaa" width="88" height="32">
-    <h1>최신 상태를 불러오지 못했어요.</h1>
-    <p>연결을 확인하고 다시 불러와 주세요.</p>
-    <p lang="en">We couldn't load the latest version. Check your connection and try again.</p>
-    <a href="">다시 시도 / <span lang="en">Try again</span></a>
+    <h1 data-t="title">We couldn't load the latest version.</h1>
+    <p data-t="help">Check your connection and try again.</p>
+    <a href="" data-t="retry">Try again</a>
   </main>
+  <script>
+    // 오프라인에서도 그 화면의 언어 하나로 보인다: 주소의 locale → 고른 언어 쿠키 → 브라우저 언어 → 영어.
+    (function () {
+      var copy = {
+        ko: ["최신 상태를 불러오지 못했어요.", "연결을 확인하고 다시 불러와 주세요.", "다시 시도"],
+        ja: ["最新の状態を読み込めませんでした。", "接続を確認して、もう一度読み込んでください。", "もう一度試す"],
+        "zh-Hans": ["无法加载最新版本。", "请检查连接后重试。", "重试"],
+        "zh-Hant": ["無法載入最新版本。", "請檢查連接後重試。", "重試"],
+        es: ["No pudimos cargar la última versión.", "Comprueba la conexión e inténtalo de nuevo.", "Intentar de nuevo"],
+        id: ["Kami tidak dapat memuat versi terbaru.", "Periksa koneksi dan coba lagi.", "Coba lagi"],
+        vi: ["Không thể tải phiên bản mới nhất.", "Kiểm tra kết nối và thử lại.", "Thử lại"],
+        th: ["ไม่สามารถโหลดเวอร์ชันล่าสุดได้", "ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง", "ลองอีกครั้ง"],
+        pt: ["Não foi possível carregar a versão mais recente.", "Confira sua conexão e tente novamente.", "Tentar novamente"],
+        fr: ["Impossible de charger la dernière version.", "Vérifiez votre connexion et réessayez.", "Réessayer"],
+        ru: ["Не удалось загрузить последнюю версию.", "Проверьте подключение к интернету и попробуйте снова.", "Попробуйте еще раз"],
+        mn: ["Хамгийн сүүлийн хувилбарыг ачаалж чадсангүй.", "Холболтоо шалгаад дахин оролдоно уу.", "Дахин оролдох"]
+      };
+      var query = new URLSearchParams(location.search).get("locale");
+      var cookie = (document.cookie.match(/(?:^|; )byus_page_locale=([^;]+)/) || [])[1];
+      var wanted = [query, cookie].concat(navigator.languages || [navigator.language]);
+      for (var i = 0; i < wanted.length; i++) {
+        var tag = String(wanted[i] || "");
+        var base = tag.split("-")[0].toLowerCase();
+        var key = base === "zh" ? (/hant|tw|hk|mo/i.test(tag) ? "zh-Hant" : "zh-Hans") : base;
+        if (key === "en") return;
+        if (Object.prototype.hasOwnProperty.call(copy, key)) {
+          document.documentElement.lang = key;
+          ["title", "help", "retry"].forEach(function (name, index) { document.querySelector('[data-t="' + name + '"]').textContent = copy[key][index]; });
+          return;
+        }
+      }
+    })();
+  </script>
 </body>
 </html>

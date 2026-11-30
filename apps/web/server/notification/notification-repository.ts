@@ -33,11 +33,15 @@ export interface NotificationRepository {
     p256dh: string;
     auth: string;
     userAgent: string | null;
+    /** 허락한 브라우저의 시간대와 허락을 받은 자리. 있으면 최애 새 글·응모 결과 푸시의 받는 사람으로 기록한다. */
+    consent?: { timeZone: string; source: "raffle" | "favorite" | "settings" };
   }): Promise<void>;
   deleteSubscription(input: {
     appUserId: string;
     endpoint: string;
   }): Promise<void>;
+  /** 이 회원이 브라우저 알림을 켜 둔 기기가 하나라도 있는지(허락 묻기 대상에서 뺄 때 쓴다). */
+  hasBrowserSubscription(appUserId: string): Promise<boolean>;
   getPreferences(appUserId: string): Promise<NotificationPreferences>;
   patchPreferences(input: {
     appUserId: string;
@@ -363,6 +367,14 @@ export function createNotificationRepository(
         throw new Error("subscription save failed");
       }
       if (data !== true) throw new Error("subscription save failed");
+      if (input.consent) {
+        const recorded = await db.rpc("web_push_record_consent", {
+          p_app_user_id: input.appUserId,
+          p_time_zone: input.consent.timeZone,
+          p_source: input.consent.source,
+        });
+        if (recorded.error) throw new Error("subscription save failed");
+      }
     },
     async deleteSubscription(input) {
       const endpointHash = createHash("sha256")
@@ -370,6 +382,15 @@ export function createNotificationRepository(
         .digest("hex");
       const { error } = await db.rpc("fan_web_disable_push_subscription", { p_app_user_id: input.appUserId, p_endpoint_hash: endpointHash });
       if (error) throw new Error("subscription delete failed");
+    },
+    async hasBrowserSubscription(appUserId) {
+      const { count, error } = await db
+        .from("push_subscriptions")
+        .select("id", { count: "exact", head: true })
+        .eq("app_user_id", appUserId)
+        .is("disabled_at", null);
+      if (error) throw new Error("subscription lookup failed");
+      return (count ?? 0) > 0;
     },
     getPreferences,
     async patchPreferences(input) {

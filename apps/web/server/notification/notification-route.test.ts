@@ -29,6 +29,7 @@ function dependencies() {
       markAllRead: vi.fn(async () => undefined),
       putSubscription: vi.fn(async () => undefined),
       deleteSubscription: vi.fn(async () => undefined),
+      hasBrowserSubscription: vi.fn(async () => false),
       getPreferences: vi.fn(async () => ({
         liveReminders: true,
         surveyReminders: true,

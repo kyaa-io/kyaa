@@ -18,6 +18,8 @@ import { fanLoginHref } from "@/components/login-href";
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
 import { Avatar } from "@/features/profile/ui/avatar";
 import { levelLabel } from "@/features/passport/domain/passport-read-model";
+import { fanStageKeySubdivision, fanStageLabel } from "@/features/rewards/domain/fan-stage";
+import { AuthorTierBadge } from "@/features/rewards/ui/author-tier-badge";
 import { FanTierBadge } from "@/features/rewards/ui/fan-tier-badge";
 import type { AppLocale } from "@/i18n/locales";
 import {
@@ -409,7 +411,7 @@ export function FanRows({ locale, ranking, metric, show, fill, scope, guest = fa
           onOpen={!guest && ref ? () => setPerson({ ref, nickname: row.nickname, avatarUrl: null, tier: row.tier }) : undefined}>
           <span className={styles.avatar} data-first={(accentFirst && i === 0) || undefined}><Avatar tier={row.tier} avatar={fanAvatar(row.characterId)} imageUrl={null} label="" size={28} /></span>
           <span className={styles.body}>
-            <span className={styles.nameLine}><span className={styles.name} title={row.nickname}>{row.nickname}</span></span>
+            <span className={styles.nameLine}><span className={styles.name} title={row.nickname}>{row.nickname}</span><AuthorTierBadge tier={row.tier} stageKey={row.stage} locale={locale} /></span>
           </span>
         </NameTarget>
         <span className={styles.value}><Main locale={locale} metric={metric} value={value} delay={rowDelay(i)} gain={dayGainMark(period, row.dayGain)} /></span>
@@ -428,7 +430,7 @@ const statCell = (locale: AppLocale, key: string, label: string, value: number |
 const countCell = (locale: AppLocale, key: string, label: string, value: number | null | undefined) =>
   typeof value === "number" && value > 0 ? [{ key, label, value: value.toLocaleString(locale) }] : [];
 const fanStats = (locale: AppLocale, row: HomeFanRankingRow, metric: RankingMetric) => [
-  ...(row.tier ? [{ key: "tier", label: rankingsText(locale, "rkPanelTier"), value: levelLabel(locale, row.tier), icon: <FanTierBadge tier={row.tier} locale={locale} size={16} /> }] : []),
+  ...(row.tier ? [{ key: "tier", label: rankingsText(locale, "rkPanelTier"), value: row.stage ? fanStageLabel(locale, { tier: row.tier, subdivision: fanStageKeySubdivision(row.stage) }) : levelLabel(locale, row.tier), icon: <FanTierBadge tier={row.tier} stageKey={row.stage} locale={locale} size={16} /> }] : []),
   ...(metric === "stamps" || metric === "points" ? [
     ...statCell(locale, "tickets", rankingsText(locale, "rkPanelTickets"), row.tickets, "tickets"),
     ...countCell(locale, "attendance", rankingsText(locale, "rkPanelAttendance"), row.attendanceDays),

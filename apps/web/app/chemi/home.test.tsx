@@ -189,3 +189,10 @@ it("lays a matching loop video over every banner", () => {
   }
   expect(shown).toEqual({ fortune: true, saju: true, zodiac: true, tarot: true, pair: true, run: true });
 });
+
+it("gives the fortune overview row its own thumbnail", () => {
+  render(<ChemiHome weeklyRankings preview copy={copy} locale="ko" growth={false} />);
+  const overview = screen.getByRole("link", { name: new RegExp(copy.overview) }).querySelector("img")!;
+  const fortune = screen.getByRole("link", { name: copy.fortune }).querySelector("img")!;
+  expect(overview.getAttribute("src")).not.toBe(fortune.getAttribute("src"));
+});

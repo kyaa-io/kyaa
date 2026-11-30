@@ -12,7 +12,6 @@ vi.mock('@/features/dukjil/ui/dukjil-provider',()=>({DukjilProvider:({children}:
 const page=(n:number,kind='hobby')=>({id:`e9600000-0000-4000-8000-00000000000${n}`,kind,name:`Page ${n}`,description:'소개',imageUrl:null,slug:null,memberCount:n,status:'published',question:null,anonymous:false,celebrityId:null});
 vi.mock('./use-group-resource',()=>({useGroupRequest:()=>({ready:true,authenticated:state.authenticated,ownerKey:'o',request:vi.fn()}),useGroupResource:(url:string|null)=>{if(url)state.urls.push(url);const base={ready:true,authenticated:state.authenticated,ownerKey:'o',error:false,retry:vi.fn(),request:vi.fn()};if(!url)return{...base,loading:false};if([...state.loading].some(part=>url.includes(part)))return{...base,loading:true};if(url.includes('/status'))return{...base,loading:false,data:{items:[]}};return{...base,loading:false,data:{items:state.empty&&url.includes('limit=20')?[]:[page(1),page(2,'brand'),{...page(3,'fan'),slug:'elina'}],totalCount:state.empty&&url.includes('limit=20')?0:3,nextCursor:null}};}}));
 import {GroupDirectory} from './group-directory';
-const railAd={id:'e9600000-0000-4000-8000-0000000000ad',title:'영상 광고',alt:'영상 광고',ctaLabel:'보기',href:'/notices',category:'ad',desktopImage:{url:'/a.webp',width:400,height:400}} as never;
 beforeEach(()=>{state.urls.length=0;state.loading.clear();state.empty=false;state.authenticated=true;state.dialog.length=0;history.replaceState(null,'','/pages/groups');});
 afterEach(cleanup);
 it.each(['?search=Ru','?type=fan','?type=hobby','?type=fan&artistRole=idol&search=Ru','?mine=joined','?type=brand&search=없음'])('keeps the area above the list for %s',query=>{
@@ -26,6 +25,14 @@ it.each(['?search=Ru','?type=fan','?type=hobby','?type=fan&artistRole=idol&searc
  // The type and role filters only exist while no search is typed; a search swaps them for the artists/posts tabs.
  if(query.includes('search=')){expect(screen.queryByRole('button',{name:/^활동 분야/})).toBeNull();expect(screen.getByText('게시글')).toBeInTheDocument();}
  else expect(screen.getByRole('button',{name:/^활동 분야/})).toBeInTheDocument();
+});
+it('leaves 언더아이돌 out of the role menu and reads an old artistRole=underground_idol link as 전체',async()=>{
+ history.replaceState(null,'','/pages/groups?artistRole=underground_idol');render(<GroupDirectory locale='ko'/>);
+ expect(screen.getByRole('button',{name:'활동 분야: 전체'})).toBeInTheDocument();
+ expect(state.urls.some(url=>url.includes('underground_idol'))).toBe(false);
+ fireEvent.click(screen.getByRole('button',{name:'활동 분야: 전체'}));
+ const labels=(await screen.findAllByRole('menuitemradio')).map(item=>item.textContent);
+ expect(labels).toEqual(['전체','아이돌','크리에이터','브랜드']);
 });
 it('draws the h1 with FanHeading so the one page-title size (26/800) applies',()=>{
  render(<GroupDirectory locale='ko'/>);
@@ -134,21 +141,18 @@ it('shows the event tag only on the matching fanpage until its window closes', (
   }
 });
 
-it('ends the right column after its own two rows, so it never stretches down the whole page list (qa-sweep empty-space)', () => {
+it('stacks the two columns at their own height, so neither one is stretched to the other (FB-1130-GROUPS-HOT-GAP)', () => {
   const css = readFileSync('features/groups/ui/groups.module.css', 'utf8');
-  const shared = '.discoveryLayout:has([data-rail-ad]):has([data-directory-block="thin-banner"]):has([data-row="hot-post"]:nth-child(5), [data-row="hot-loading"])';
-  // A subgrid is stretched over every row it spans: the list column takes a third, flexible row that the rail does not span.
-  expect(css).toContain(`${shared} { grid-template-rows: auto auto 1fr; row-gap: 0; }`);
-  expect(css).toContain(`${shared} > .main { display: grid; grid-row: 1 / span 3; grid-template-rows: subgrid; }`);
-  expect(css).toContain(`${shared} > .discoveryAside { grid-row: 1 / span 2; grid-template-rows: subgrid; }`);
+  // Sharing grid rows stretched the Hot posts zone to the height of my artists + attendance + ad, leaving an empty band above the thin banner.
+  const discovery = css.split('\n').filter(line => line.includes('.discoveryLayout') || line.includes('.discoveryAside') || line.includes('.discoveryZone'));
+  expect(discovery.join('\n')).not.toMatch(/subgrid|grid-row|grid-template-rows|justify-content: space-between/);
 });
 
-it('puts the two columns on shared rows so the right column lines up with the left one (FB-1128-HOME-PC-RAIL-ALIGN)', () => {
+it('keeps the top zone and the rest in separate blocks in each column (FB-1128-HOME-PC-RAIL-ALIGN)', () => {
   const original = window.matchMedia;
   Object.defineProperty(window, 'matchMedia', { configurable: true, value: vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }) });
   try {
-    const { container } = render(<GroupDirectory locale='ko' sidebarBanner={railAd}/>);
-    expect(container.querySelector('aside [data-rail-ad]')).not.toBeNull();
+    const { container } = render(<GroupDirectory locale='ko'/>);
     const main = container.querySelector('[data-directory-explore]')!, aside = container.querySelector('aside')!;
     // Top zone: Hot posts + banner on the left, my artists + attendance on the right. The rest of each column is the second row.
     const leftZone = main.firstElementChild as HTMLElement, railZone = aside.firstElementChild as HTMLElement;

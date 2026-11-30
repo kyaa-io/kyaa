@@ -1,4 +1,21 @@
 import type {AppLocale} from '@/i18n/locales';
+
+/** 마일리지 표기를 켠 환경(DOC-1pam0-MILEAGE-WORDING): '포인트는 차감되지 않았어요' 계열 문장의 포인트 낱말만 마일리지 단위 낱말(공통 표기 단위)로 바꾼다. mn은 영어를 따른다. */
+const mileageWords:Partial<Record<AppLocale,readonly (readonly [RegExp,string])[]>>={
+ ko:[[/포인트/g,'마일리지']],
+ en:[[/No points/g,'No miles']],
+ ja:[[/ポイント/g,'マイル']],
+ 'zh-Hans':[[/积分/g,'里程']],
+ 'zh-Hant':[[/點數/g,'里程']],
+ es:[[/No se descontaron puntos/g,'No se descontaron millas'],[/puntos/g,'millas']],
+ id:[[/Poin/g,'Mil']],
+ vi:[[/Điểm chưa/g,'Số dặm chưa']],
+ th:[[/แต้ม/g,'ไมล์']],
+ pt:[[/Nenhum ponto foi descontado/g,'Nenhuma milha foi descontada'],[/pontos/g,'milhas']],
+ fr:[[/Aucun point n’a/g,'Aucun mile n’a']],
+ ru:[[/Баллы/g,'Мили'],[/баллы/g,'мили']],
+};
+const toMileage=(locale:AppLocale,text:string)=>(mileageWords[locale==='mn'?'en':locale]??[]).reduce((value,[from,to])=>value.replace(from,to),text);
 const copy:Record<AppLocale,readonly [string,string,string,string,string,string,string,string,string]>={
  ko:['교환하기','광고 보기','광고를 불러오고 있어요.','광고 시청이 완료되지 않았어요. 포인트는 차감되지 않았어요.','지금은 볼 수 있는 광고가 없어요. 포인트는 차감되지 않았어요.','광고 준비 중이라 아직 교환할 수 없어요','오늘은 더 교환할 수 없어요. 포인트는 차감되지 않았어요.','요청이 많아요. 잠시 후 다시 시도해 주세요. 포인트는 차감되지 않았어요.','광고 확인 시간이 지났어요. 다시 시도해 주세요. 포인트는 차감되지 않았어요.'],
  get mn() { return this.en; },
@@ -31,7 +48,7 @@ const causes:Record<AppLocale,readonly [string,string,string]>={
  fr:['Cet appareil ou ce navigateur ne peut pas afficher de publicité. Aucun point n’a été déduit.','La publicité n’a pas pu être chargée','Impossible de regarder une publicité pour le moment. Aucun point n’a été déduit.'],
  ru:['На этом устройстве или в этом браузере нельзя показать рекламу. Баллы не списаны.','Не удалось загрузить рекламу','Сейчас нельзя посмотреть рекламу. Баллы не списаны.'],
 };
-export function rewardedExchangeCopy(locale:AppLocale){const [action,watch,loading,incomplete,unavailable,adOff,dailyLimit,rateLimited,sessionExpired]=copy[locale];const [unsupported,failed,unconfigured]=causes[locale];return {action,adExchange:adExchangeLabels[locale],watch,loading,incomplete,unavailable,unsupported,unconfigured,failed,adOff:unavailable,dailyLimit,rateLimited,sessionExpired};}
+export function rewardedExchangeCopy(locale:AppLocale,mileage=false){const [action,watch,loading,incomplete,unavailable,adOff,dailyLimit,rateLimited,sessionExpired]=copy[locale].map(text=>mileage?toMileage(locale,text):text) as unknown as typeof copy.ko;const [unsupported,failed,unconfigured]=causes[locale].map(text=>mileage?toMileage(locale,text):text);return {action,adExchange:adExchangeLabels[locale],watch,loading,incomplete,unavailable,unsupported,unconfigured,failed,adOff:unavailable,dailyLimit,rateLimited,sessionExpired};}
 
 /** Messages for failures that happen before an ad is requested (or when a session lapses); undefined falls back to the generic exchange error. */
 export function rewardedSessionError(locale:AppLocale,code:string):string|undefined{const c=rewardedExchangeCopy(locale);return code==='GROUP_WALLET_AD_DAILY_LIMIT'?c.dailyLimit:code==='GROUP_WALLET_AD_RATE_LIMITED'?c.rateLimited:code==='GROUP_WALLET_AD_SESSION_INVALID'?c.sessionExpired:code==='GROUP_WALLET_AD_GATE_CLOSED'||code==='GROUP_WALLET_AD_CONFIG_MISSING'?c.adOff:undefined;}
@@ -77,11 +94,12 @@ export type RewardedStopKind='incomplete'|'unavailable'|'unsupported'|'unconfigu
 const stopOrder:readonly RewardedStopKind[]=['incomplete','unavailable','unsupported','unconfigured','failed','dailyLimit','rateLimited','sessionExpired'];
 
 /** The one place that picks a stop message: the existing text while this run has exchanged nothing, the "already exchanged" variant after. */
-export function rewardedStopMessage(locale:AppLocale,kind:RewardedStopKind,done:number):string{
- const base=rewardedExchangeCopy(locale)[kind];
+export function rewardedStopMessage(locale:AppLocale,kind:RewardedStopKind,done:number,mileage=false):string{
+ const base=rewardedExchangeCopy(locale,mileage)[kind];
  if(done<1)return base;
  const row=afterDone[locale],body=row[stopOrder.indexOf(kind)];
- return kind==='dailyLimit'?body:body+row[8]+row[9];
+ const message=kind==='dailyLimit'?body:body+row[8]+row[9];
+ return mileage?toMileage(locale,message):message;
 }
 
 /** B13: the 모임 home link to the 덕질 wallet. It only opens the wallet, so it never says exchange (교환 starts only in the 덕질 wallet card). */

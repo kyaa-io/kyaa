@@ -23,8 +23,8 @@ export type PastEventImage = Readonly<{ src: string; position?: string }>;
 export type PastEventViral = Readonly<{
   platform: "Instagram" | "X";
   href: string;
-  /** 게시물이 스스로 밝힌 광고 표시(#광고). */
-  ad: boolean;
+  /** 게시물이 스스로 밝힌 광고 표시(#광고). 광고면 측정 ID와 광고주 이름. */
+  ad: Readonly<{ id: string; advertiser: string }> | null;
   viewerVideoId?: string;
 }>;
 
@@ -40,6 +40,12 @@ export type PastEvent = Readonly<{
   viral?: PastEventViral;
 }>;
 
+/** 관리자 배너가 아니라 코드에 고정한 광고 자리의 측정 ID. 새 ID를 넣으면 광고 보고 함수 `read_admin_ad_report`의 목록에도 넣는다(banner-ad.test가 대조한다). */
+export const PAST_EVENT_AD_IDS = {
+  runmusicVideo: "14a6d5cb-5faf-4a02-818e-15fe760497cf",
+  inquiryStrip: "9dad1d26-e462-43e9-8b04-8905e91b3cdc",
+} as const;
+
 const IMG = "/images/";
 export const PAST_EVENTS: readonly PastEvent[] = [
   // 세 크리에이터 사진 나란히. 유나 사진은 얼굴이 가로 55% 쯤이라 60%로 맞춘다(세로 칸에서는 높이에 맞춰 가로만 잘린다).
@@ -52,13 +58,13 @@ export const PAST_EVENTS: readonly PastEvent[] = [
   { key: "x-open", startsOn: "2026-11-16", endsOn: "2026-11-17", images: [{ src: `${IMG}x-mission/key-visual.webp` }], facts: [] },
   // 당첨 104명 = 공개 당첨 공지(2026.10.30): 스타벅스 1만원 89명 + 안동참마요거트 15명.
   { key: "runmusic", startsOn: "2026-10-24", endsOn: "2026-10-24", images: [{ src: `${IMG}runmusic/official-brand.webp` }], facts: [{ kind: "winners", value: 104 }, CHANGHA_RUNMUSIC_INSTAGRAM[0]],
-    viral: { platform: "Instagram", href: "https://www.instagram.com/reel/DebwTL8JOgz/", ad: true } },
+    viral: { platform: "Instagram", href: "https://www.instagram.com/reel/DebwTL8JOgz/", ad: { id: PAST_EVENT_AD_IDS.runmusicVideo, advertiser: "runmusic" } } },
   // 업계 관계자 70여 명 = 공개 보도(한국경제 2026.10.29, 공지 kyaa-wave-bloomingbit-1029).
   { key: "kyaa-wave", startsOn: "2026-10-22", endsOn: "2026-10-22", images: [{ src: `${IMG}kyaa-wave/dragon-hill-lodge-exterior.jpg` }], facts: [{ kind: "guests", value: 70 }],
-    viral: { platform: "X", href: "https://x.com/kyaa_app/status/2122644458340745250", ad: false } },
+    viral: { platform: "X", href: "https://x.com/kyaa_app/status/2122644458340745250", ad: null } },
   { key: "kyaa-wave-fanpage", startsOn: "2026-10-21", endsOn: "2026-10-22", images: [{ src: `${IMG}kyaa-wave/changha-landscape.webp`, position: "30% 40%" }], facts: [] },
   { key: "elina-banksy", startsOn: "2026-09-18", endsOn: "2026-10-07", images: [{ src: `${IMG}raffles/elina-prize-collection-20260912.webp` }], facts: [ELINA_BANKSY_INSTAGRAM[0]],
-    viral: { platform: "Instagram", href: "https://www.instagram.com/p/Ddg0BMWky_q/", ad: false } },
+    viral: { platform: "Instagram", href: "https://www.instagram.com/p/Ddg0BMWky_q/", ad: null } },
 ];
 
 const metric = z.object({ kind: z.enum(PAST_EVENT_METRICS), value: z.number().int().positive() });

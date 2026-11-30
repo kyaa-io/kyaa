@@ -74,6 +74,8 @@ export const GA4_EVENT_PARAMETERS = {
   raffle_next_step: { step: ["pick", "attend", "invite"] },
   raffle_return: { day: [1, 2, 3, 7] },
   raffle_notify: { choice: ["on", "off"] },
+  // 브라우저 알림 허락 묻기(WEB-PUSH-ENABLE-1129): 보임 → 허락/나중에 → 브라우저 허락 창 결과. 허락률 = granted ÷ shown.
+  web_push_prompt: { action: ["shown", "accept", "later", "granted", "denied", "failed"], source: ["raffle", "favorite"] },
   raffle_entry: { kind: ["claim", "application", "ticket"] },
   // 오늘의 운세 시간대 한마디(CHEMI-DAYPART-1128): 열린 한마디를 본 횟수(시간대별)와, 오늘 풀이를 다시 연 방문(그때 열려 있던 칸 수).
   chemi_daypart_open: { period: ["morning", "afternoon", "night"] },

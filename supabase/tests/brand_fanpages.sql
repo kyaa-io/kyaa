@@ -237,10 +237,10 @@ begin
   exception when insufficient_privilege then
     null;
   end;
+  -- native_fan joins after the native star below: joining a brand page creates the star when there is none
+  -- (20270117200000), and that proof needs the button to create it on the native route.
   insert into public.group_memberships(page_id,app_user_id)
-  select g.id,member.id from public.group_pages g
-  cross join (values (fan),(native_fan)) as member(id)
-  where g.celebrity_id=brand_id;
+  select g.id,fan from public.group_pages g where g.celebrity_id=brand_id;
 
   result := public.save_fan_post(
     fan,'runmusic',null,'브랜드 게시물','public','{}',null,extensions.gen_random_uuid());
@@ -296,6 +296,8 @@ begin
     or result->'blockchainJobId' <> 'null'::jsonb then
     raise exception 'brand native reaction was not created: %',result;
   end if;
+  insert into public.group_memberships(page_id,app_user_id)
+  select g.id,native_fan from public.group_pages g where g.celebrity_id=brand_id;
   result := public.save_fan_post(
     native_fan,'runmusic',null,'브랜드 정책 게시물','public','{}',null,native_post_key);
   post_id := (result->>'id')::uuid;
@@ -377,22 +379,28 @@ begin
   perform pg_temp.complete_brand_quiz(
     no_reaction_fan,brand_id,'creator_page',brand_id,'95500000-0000-4000-8000-000000000018'
   );
-  if exists(select 1 from public.first_reaction_stamps
-    where app_user_id=no_reaction_fan and celebrity_id=brand_id) then
-    raise exception 'brand no-reaction quiz created a reaction stamp';
+  -- A fan who never pressed the star gets it with the passport (20270117200000), on the same lane as the button.
+  if (select count(*) from public.fan_passports passport
+    join public.first_reaction_stamps stamp on stamp.passport_id=passport.id
+    join public.fan_reactions star on star.id=stamp.reaction_id and star.fan_action_outbox_id is not null
+    where passport.app_user_id=no_reaction_fan and passport.celebrity_id=brand_id)<>1 then
+    raise exception 'brand quiz did not give the new fan exactly one attached star';
   end if;
 
   perform pg_temp.complete_brand_quiz(
     after_reaction_fan,brand_id,'creator_page',brand_id,'95500000-0000-4000-8000-000000000019'
   );
-  perform public.react_to_creator(
+  result := public.react_to_creator(
     after_reaction_fan,brand_id,after_reaction,after_job,'0x'||repeat('c',64)
   );
-  if not exists(select 1 from public.fan_passports passport
-    join public.first_reaction_stamps stamp on stamp.passport_id=passport.id
-    where passport.app_user_id=after_reaction_fan and passport.celebrity_id=brand_id
-      and stamp.reaction_id=after_reaction) then
-    raise exception 'brand reaction-after-passport flow failed';
+  if result->>'created' <> 'false'
+    or (select count(*) from public.first_reaction_stamps
+      where app_user_id=after_reaction_fan and celebrity_id=brand_id)<>1
+    or not exists(select 1 from public.fan_passports passport
+      join public.first_reaction_stamps stamp on stamp.passport_id=passport.id
+      where passport.app_user_id=after_reaction_fan and passport.celebrity_id=brand_id
+        and stamp.reaction_id=(result->>'reactionId')::uuid) then
+    raise exception 'brand reaction-after-passport flow failed: %',result;
   end if;
   if exists(
     select app_user_id from public.fan_ticket_ledger

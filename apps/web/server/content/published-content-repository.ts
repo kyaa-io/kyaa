@@ -10,6 +10,7 @@ import {
   parsePublishedCelebrity,
   parsePublishedCelebrityLive,
 } from "./content-domain";
+import { creatorName } from "@/features/fanpage/domain/creator-names";
 import {
   createPublicImageRoleReader,
   type PublicImageRoleReader,
@@ -48,6 +49,10 @@ export interface PublishedContentRepository {
   listPrimaryLives(locale: ContentLocale): Promise<readonly PublishedCelebrityLive[]>;
 }
 
+/** An English row whose name was entered in Korean shows the name table's spelling instead. */
+const localizedName = (celebrity: PublishedCelebrity): PublishedCelebrity =>
+  ({ ...celebrity, name: creatorName(celebrity.slug, celebrity.locale, celebrity.name) });
+
 export class SupabasePublishedContentRepository
   implements PublishedContentRepository
 {
@@ -74,6 +79,7 @@ export class SupabasePublishedContentRepository
     try {
       return rows
         .map(parsePublishedCelebrity)
+        .map(localizedName)
         .sort((left, right) => left.displayOrder - right.displayOrder || left.slug.localeCompare(right.slug));
     } catch (cause) {
       throw new Error("Published content projection is invalid", { cause });
@@ -103,7 +109,7 @@ export class SupabasePublishedContentRepository
     if (error) throw new Error("Published content query failed");
     if (data === null) return null;
     try {
-      return parsePublishedCelebrity(data);
+      return localizedName(parsePublishedCelebrity(data));
     } catch (cause) {
       throw new Error("Published content projection is invalid", { cause });
     }

@@ -69,24 +69,38 @@ const postHref = (post: PopularPost, locale: AppLocale) => post.source === "fan"
 const pageHref = (post: PopularPost, locale: AppLocale) => post.source === "fan" ? `/${post.pageRef}?locale=${locale}` : `/pages/groups/${post.pageRef}?locale=${locale}`;
 const firstLine = (title: string) => title.split("\n").map((line) => line.trim()).find(Boolean) ?? title;
 
+/** 로그인 여부에 맞는 읽기 한 벌(손님은 공개 목록, 로그인은 본인 목록). 주소가 없으면 읽지 않는다. */
+function useHotList(url: string | null) {
+  const auth = useByUsAuth(), signedIn = auth.ready && auth.authenticated;
+  const hinted = useSyncExternalStore(noSubscribe, mayHaveSession, () => false);
+  const publicAllowed = auth.ready ? !auth.authenticated : !hinted;
+  const anonymous = useCommunityResource(url && publicAllowed ? url : null, parsePosts, false, true, true), viewer = useCommunityResource(url && signedIn ? url : null, parsePosts, false, true);
+  return signedIn ? viewer : anonymous;
+}
+
 export function HotPosts({ locale }: { locale: AppLocale }) {
   const c = directoryTopCopy(locale);
   const [page, setPage] = useState(0);
   const [sort, setSort] = useState<"likes" | "comments" | "views" | "latest">("likes");
-  const [period, setPeriod] = useState<"today" | "week" | "month">("week");
-  const url = `/api/public/popular-posts?locale=${toContentLocale(locale)}&page=1&sort=${sort}&period=${period}`;
-  const auth = useByUsAuth(), signedIn = auth.ready && auth.authenticated;
-  const hinted = useSyncExternalStore(noSubscribe, mayHaveSession, () => false);
-  const publicAllowed = auth.ready ? !auth.authenticated : !hinted;
-  const anonymous = useCommunityResource(publicAllowed ? url : null, parsePosts, false, true, true), viewer = useCommunityResource(signedIn ? url : null, parsePosts, false, true);
-  const { state, retry } = signedIn ? viewer : anonymous;
+  const [period, setPeriod] = useState<"today" | "week" | "month">("today");
+  const [picked, setPicked] = useState(false);
+  const listUrl = (value: "today" | "week" | "month") => `/api/public/popular-posts?locale=${toContentLocale(locale)}&page=1&sort=${sort}&period=${value}`;
+  const isEmpty = (list: ReturnType<typeof useHotList>) => list.state.status === "ready" && list.state.data.items.length === 0;
+  const primary = useHotList(listUrl(period));
+  // 기간을 직접 고르지 않은 첫 화면에서 오늘 글이 없으면 구역을 비우지 않고 7일, 그것도 없으면 30일 목록을 보여 주며,
+  // 기간 칸에는 실제로 보여 주는 기간을 적는다. 사용자가 고른 기간은 넓히지 않는다.
+  const widen = !picked && period === "today";
+  const week = useHotList(widen && isEmpty(primary) ? listUrl("week") : null);
+  const month = useHotList(widen && isEmpty(primary) && isEmpty(week) ? listUrl("month") : null);
+  const shownPeriod = widen && isEmpty(primary) ? (isEmpty(week) ? "month" : "week") : period;
+  const { state, retry } = shownPeriod === "month" && widen ? month : shownPeriod === "week" && widen ? week : primary;
   const ready = state.status === "ready";
   const total = ready ? state.data.items.length : 0;
   const items = ready ? state.data.items.slice(page * ROWS, (page + 1) * ROWS) : [];
-  if (ready && total === 0 && period === "week" && sort === "likes") return null;
+  if (ready && total === 0 && widen && sort === "likes") return null;
   return <section className={styles.hot} aria-labelledby="directory-hot-posts" data-directory-block="hot-posts">
     <div className={styles.hotHead}><FanHeading id="directory-hot-posts">{c.hotTitle}</FanHeading><div className={styles.hotFilters}>
-      <FanSelectMenu label={c.periodLabel} value={period} align="end" onValueChange={value => { if (value === "today" || value === "week" || value === "month") { setPeriod(value); setPage(0); } }} options={(["today", "week", "month"] as const).map(value => ({ value, label: c.period[value] }))} />
+      <FanSelectMenu label={c.periodLabel} value={shownPeriod} align="end" onValueChange={value => { if (value === "today" || value === "week" || value === "month") { setPeriod(value); setPicked(true); setPage(0); } }} options={(["today", "week", "month"] as const).map(value => ({ value, label: c.period[value] }))} />
       <FanSelectMenu label={c.hotTitle} accessibleName={c.hotSort[sort]} value={sort} align="end" onValueChange={value => { if (value === "likes" || value === "comments" || value === "views" || value === "latest") { setSort(value); setPage(0); } }} options={(["likes", "comments", "views", "latest"] as const).map(value => ({ value, label: c.hotSort[value] }))} /></div></div>
     {state.status === "error" ? <div className={styles.state}><FanState inline compact kind="error" title={c.hotError} actions={<FanAction variant="text" size="sm" onClick={retry}>{c.retry}</FanAction>} /></div>
       : <ul className={styles.posts}>{!ready ? Array.from({ length: ROWS }, (_, i) => <li key={i} className={styles.post} data-row="hot-loading" aria-hidden="true"><FanSkeleton shape="circle" width={32} height={32} /><FanSkeleton width="70%" height={16} /><FanSkeleton width="40%" height={12} /></li>)
@@ -110,13 +124,14 @@ export function ThinCarousel({ banners, locale }: { banners: readonly HomeBanner
   const mobile = banner.mobileImage ?? banner.desktopImage;
   const href = localizedBannerHref(banner.href, locale);
   const fill = isStrip(banner);
+  const ad = banner.category === "ad" ? { "data-ad-banner": banner.id, "data-ad-placement": "groups_banner" } : undefined;
   const move = (step: number) => setIndex((value) => (value + step + banners.length) % banners.length);
   return <section className={styles.thin} data-fill={fill || undefined} aria-roledescription="carousel" aria-label={c.bannerLabel} data-directory-block="thin-banner">
     {fill
-      ? <a className={styles.thinFull} href={href} aria-label={banner.title} {...drag}>
+      ? <a {...ad} className={styles.thinFull} href={href} aria-label={banner.title} {...drag}>
         <picture><source media="(min-width: 64rem)" srcSet={banner.desktopImage.url} width={banner.desktopImage.width} height={banner.desktopImage.height} /><img src={mobile.url} width={mobile.width} height={mobile.height} alt="" /></picture>
       </a>
-      : <a className={styles.thinSlide} href={href} {...drag}>
+      : <a {...ad} className={styles.thinSlide} href={href} {...drag}>
         <picture className={styles.thinImage}><source media="(min-width: 64rem)" srcSet={banner.desktopImage.url} width={banner.desktopImage.width} height={banner.desktopImage.height} /><img src={mobile.url} width={mobile.width} height={mobile.height} alt="" /></picture>
         <span className={styles.thinCopy}><span className={styles.thinTitle}>{banner.title}</span><span className={styles.thinAction}>{banner.ctaLabel}</span></span>
       </a>}

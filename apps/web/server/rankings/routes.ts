@@ -12,6 +12,8 @@ import { newCreatorSchema } from "@/features/rankings/domain/types";
 import { HOME_CREATOR_SLOTS, selectNewCreators } from "@/features/rankings/domain/new-creators";
 
 import { signHomeProfileRef } from "./home-profile-ref";
+import { creatorName } from "@/features/fanpage/domain/creator-names";
+import { parseAppLocale } from "@/i18n/locales";
 
 export interface RankingsDependencies {
   profileRefSecret?: string;
@@ -54,14 +56,18 @@ type Json = Record<string, unknown>;
 const obj = (v: unknown): Json => (v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Json) : {});
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
-/** The fan row's favorite comes with its name in every stored language; keep the viewer's, then Korean, then English, then the slug. */
+/** The fan row's favorite comes with its name in every stored language: the viewer's, then English, then Korean (ko viewers: Korean first), shown by the creator name rule so a non-Korean screen gets no Hangul spelling. */
 function favoriteIn(value: unknown, lang: string) {
   const f = obj(value);
   if (typeof f.slug !== "string") return null;
   const names = obj(f.names);
-  const name = [names[lang], names.ko, names.en].find((n): n is string => typeof n === "string" && n.trim() !== "");
-  return { slug: f.slug, name: name ?? f.slug };
+  const name = [names[lang], ...(lang === "ko" ? [names.ko, names.en] : [names.en, names.ko])].find((n): n is string => typeof n === "string" && n.trim() !== "");
+  return { slug: f.slug, name: creatorName(f.slug, parseAppLocale(lang), name) };
 }
+
+/** A creator row's name in the viewer's language: the stored name of a missing English entry is Korean. */
+const shownName = (slug: unknown, stored: unknown, lang: string) =>
+  typeof slug === "string" && typeof stored === "string" ? creatorName(slug, parseAppLocale(lang), stored) : stored;
 
 /** Home creator lists leave out fan-made (Unverified) pages and number the rest again from 1. */
 function withoutUnverified(rows: unknown[], hidden: ReadonlySet<string>) {
@@ -144,7 +150,7 @@ export function createRankingsHandlers(deps: RankingsDependencies) {
         const fans = obj(await deps.rpc("read_creator_fan_ranking", { p_locale: locale(request), p_limit: member ? limit : Math.min(limit, HOME_GUEST_LIMIT) }));
         const rows = withoutUnverified(arr(fans.rows), await unverifiedSlugs()).map((row) => {
           const r = obj(row);
-          return { rank: r.rank, slug: r.slug, name: r.name, imageUrl: r.imageUrl ?? null, score: r.score, jjinfanCount: r.jjinfanCount, myHearts: null };
+          return { rank: r.rank, slug: r.slug, name: shownName(r.slug, r.name, locale(request)), imageUrl: r.imageUrl ?? null, score: r.score, jjinfanCount: r.jjinfanCount, myHearts: null };
         });
         const body = checked(creatorRankingSchema, { period: p, periodStart: "1970-01-01", computedAt: null, rows });
         return Response.json({ ...body, metric: "fans" }, { headers: listHeaders(request, member) });
@@ -154,7 +160,7 @@ export function createRankingsHandlers(deps: RankingsDependencies) {
       // The database answers every creator; signed out, the list stops at five.
       const rows = withoutUnverified(arr(raw.rows), await unverifiedSlugs()).slice(0, appUserId ? undefined : HOME_GUEST_LIMIT).map((row) => {
         const r = obj(row);
-        return { rank: r.rank, slug: r.slug, name: r.name, imageUrl: r.imageUrl ?? null, score: r.score, jjinfanCount: r.jjinfanCount, myHearts: appUserId ? (r.myHearts ?? 0) : null };
+        return { rank: r.rank, slug: r.slug, name: shownName(r.slug, r.name, locale(request)), imageUrl: r.imageUrl ?? null, score: r.score, jjinfanCount: r.jjinfanCount, myHearts: appUserId ? (r.myHearts ?? 0) : null };
       });
       const body = checked(creatorRankingSchema, { period: p, periodStart: raw.periodStart, computedAt: raw.computedAt ?? null, rows });
       return Response.json(body, { headers: listHeaders(request, appUserId) });
@@ -232,11 +238,11 @@ export function createRankingsHandlers(deps: RankingsDependencies) {
           p_top_slugs: ranked.slice(0, HOME_CREATOR_SLOTS - 2).map((row) => obj(row).slug),
         }).then((value) => {
           const candidates = z.array(newCreatorSchema).parse(value).filter(({ slug }) => !hidden.has(slug));
-          return selectNewCreators(ranked.map((row) => ({ slug: String(obj(row).slug) })), candidates);
+          return selectNewCreators(ranked.map((row) => ({ slug: String(obj(row).slug) })), candidates).map((creator) => ({ ...creator, name: creatorName(creator.slug, parseAppLocale(lang), creator.name) }));
         }).catch(() => []) : undefined;
         const rows = ranked.map((row) => {
           const r = obj(row);
-          return { rank: r.rank, slug: r.slug, name: r.name, imageUrl: r.imageUrl ?? null, score: r.score, hearts: r.hearts, points: r.points ?? null, fans: r.fans, liveNow: r.liveNow === true, isNew: r.isNew === true, challenge: r.challenge === true, delta: r.delta ?? null, weekGain: r.weekGain ?? null, dayGain: r.dayGain ?? null,
+          return { rank: r.rank, slug: r.slug, name: shownName(r.slug, r.name, lang), imageUrl: r.imageUrl ?? null, score: r.score, hearts: r.hearts, points: r.points ?? null, fans: r.fans, liveNow: r.liveNow === true, isNew: r.isNew === true, challenge: r.challenge === true, delta: r.delta ?? null, weekGain: r.weekGain ?? null, dayGain: r.dayGain ?? null,
             ...(metric === "likes" ? { likes: r.likes, totalLikes: r.totalLikes } : {}) };
         });
         // Platform follower counts (20261227150001) are read on their own, so the three ranking functions stay as they are. A failed read leaves the rows without them.
@@ -264,7 +270,7 @@ export function createRankingsHandlers(deps: RankingsDependencies) {
       const me = obj(raw.me);
       const rows = arr(raw.rows).map((row) => {
         const r = obj(row);
-        return { rank: r.rank, score: r.score, hearts: r.hearts, points: r.points ?? null, fans: r.fans, isNew: r.isNew === true, nickname: r.nickname, characterId: r.characterId, tier: r.tier ?? null,
+        return { rank: r.rank, score: r.score, hearts: r.hearts, points: r.points ?? null, fans: r.fans, isNew: r.isNew === true, nickname: r.nickname, characterId: r.characterId, tier: r.tier ?? null, stage: r.stage,
           isMe: appUserId !== null && r.isMe === true, delta: r.delta ?? null, favorite: favoriteIn(r.favorite, lang), weekGain: r.weekGain ?? null, dayGain: r.dayGain ?? null,
           ...(metric === "points" ? { tickets: r.tickets, totalPoints: r.totalPoints, attendanceDays: r.attendanceDays, posts: r.posts } : {}),
           ...(metric === "stamps" ? { tickets: r.tickets, attendanceDays: r.attendanceDays, posts: r.posts } : {}),
@@ -281,7 +287,7 @@ export function createRankingsHandlers(deps: RankingsDependencies) {
       const raw = obj(await deps.rpc("read_active_jjinfan_challenges", { p_locale: locale(request), p_limit: 10 }));
       const items = arr(raw.items).map((item) => {
         const r = obj(item);
-        return { slug: r.slug, name: r.name, imageUrl: r.imageUrl ?? null, title: r.title, description: r.description ?? "", endsOn: r.endsOn ?? null, count: r.count, hearts: r.hearts, target: r.target };
+        return { slug: r.slug, name: shownName(r.slug, r.name, locale(request)), imageUrl: r.imageUrl ?? null, title: r.title, description: r.description ?? "", endsOn: r.endsOn ?? null, count: r.count, hearts: r.hearts, target: r.target };
       });
       return Response.json(checked(activeJjinfanChallengesSchema, { items }), { headers: publicHeaders });
     }),

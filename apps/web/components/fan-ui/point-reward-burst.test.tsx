@@ -16,7 +16,7 @@ describe("PointRewardBurst (261107-2 D8: the shared reward celebration)", () => 
   it("pops the shared coin badge in the body and shows the shared toast with the amount", () => {
     render(<div style={{ overflow: "hidden" }}><PointRewardBurst locale="ko" points={10} burstKey={1} /></div>);
     const badge = document.body.querySelector("[data-testid=point-reward-burst]")!;
-    expect(badge.textContent).toBe("+10 마일리지");
+    expect(badge.textContent).toBe("+10");
     expect(badge.getAttribute("aria-hidden")).toBe("true");
     expect(shown).toEqual([{ title: "+10 마일리지", description: undefined, tone: "success" }]);
   });

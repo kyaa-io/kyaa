@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { resolveBase, areaOf } from './design-lint.mjs';
 import './design-lint-rules.test.mjs'; // 게이트가 이 파일만 실행하므로 규칙 시험도 함께 돈다
 import './design-lint-n-rules.test.mjs'; // N1~N19 (261107-2)
+import './hangul-lint.test.mjs'; // 화면 코드의 한글 고정값(FB-1129)
 
 
 const SCRIPT = resolve('scripts/design-lint.mjs');

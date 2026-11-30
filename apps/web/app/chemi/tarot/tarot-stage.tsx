@@ -192,6 +192,8 @@ export function TarotStage(props: Props) {
         ) : null}
         {revisit ? <NameRow locale={props.locale} draw={shown} trailing={uiText("todayCard")} /> : null}
         {talking && draw ? <NameRow locale={props.locale} draw={draw} trailing={draw.slot ? uiText("nthCard", { slot: draw.slot }) : null} /> : null}
+        {/* 카드를 정하는 동안의 실측 참여자 수 한 줄(K-7ddb53). */}
+        {step === "lock" ? <ParticipationCount locale={props.locale} /> : null}
         {step === "lock" ? (
           <div className={styles.picked}>
             <LockedBand slot={slot ?? 1} />

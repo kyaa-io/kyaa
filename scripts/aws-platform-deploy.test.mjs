@@ -147,7 +147,7 @@ test('production HA, private routing and nonproduction NAT sharing remain explic
   assert.deepEqual(t.Resources.Service.Properties.DesiredCount['Fn::If'], ['IsProduction', 3, 1]);
   assert.deepEqual(t.Resources.Service.Properties.DeploymentConfiguration, { MinimumHealthyPercent: 100, MaximumPercent: 200, DeploymentCircuitBreaker: { Enable: true, Rollback: true } });
   assert.deepEqual(t.Resources.TaskDefinition.Properties.Cpu['Fn::If'], ['IsProduction', '1024', '512']);
-  assert.equal(t.Resources.TaskDefinition.Properties.Memory, '2048');
+  assert.deepEqual(t.Resources.TaskDefinition.Properties.Memory['Fn::If'], ['IsProduction', '4096', '2048']);
   assert.deepEqual(t.Resources.Database.Properties.MultiAZ['Fn::If'], ['IsProduction', true, false]);
   assert.deepEqual(t.Resources.Database.Properties.BackupRetentionPeriod['Fn::If'], ['IsProduction', 14, 7]);
   assert.equal(t.Resources.Database.Properties.PubliclyAccessible, false);
@@ -430,7 +430,7 @@ test('CI OIDC trust uses the observed immutable repository identity and exact en
 test('rewarded ad runtime values are public runtime settings; production rejects the Google test unit', async () => {
  const t=await loadTemplate('environment'),c=config();
  const web=()=>renderTemplate(c,t).Resources.TaskDefinition.Properties.ContainerDefinitions.find(x=>x.Name==='web').Environment;
- assert.equal(web().some(x=>x.Name.startsWith('KYAA_REWARDED')),false);
+ assert.equal(web().some(x=>x.Name?.startsWith('KYAA_REWARDED')),false);
  c.runtimeEnvironment.KYAA_REWARDED_AD_UNIT='/22639388115/rewarded_web_example';c.runtimeEnvironment.KYAA_REWARDED_TICKET_EXCHANGE_ENABLED='true';
  const S={KYAA_REWARDED_AD_SESSION_TTL_SECONDS:'11',KYAA_REWARDED_AD_MIN_WATCH_SECONDS:'3',KYAA_REWARDED_AD_ISSUE_LIMIT:'5',KYAA_REWARDED_AD_ISSUE_WINDOW_SECONDS:'13',KYAA_REWARDED_AD_DAILY_CAP:'7'};
  assert.throws(()=>validateConfig(c,t),/requires KYAA_REWARDED_AD_SESSION_TTL_SECONDS/);
@@ -654,4 +654,69 @@ test('DEV certification secrets are injected once in dev and excluded from other
     if (environment === 'dev') assert.deepEqual(secrets(), entries([...baseKeys, ...keys]));
     else assert.throws(secrets, /only allowed in dev/);
   }
+});
+
+// Resolves the Fn::If / Fn::Sub / Ref subset the web task definition uses, the way CloudFormation would for these parameter values.
+function resolveTemplate(template, parameters) {
+  const conditions = (name) => evalCondition(template.Conditions[name]);
+  const evalCondition = (node) => {
+    if (node.Condition) return conditions(node.Condition);
+    if (node['Fn::Not']) return !evalCondition(node['Fn::Not'][0]);
+    if (node['Fn::Equals']) { const [a, b] = node['Fn::Equals'].map(resolve); return String(a) === String(b); }
+    throw new Error(`Unsupported condition ${JSON.stringify(node)}`);
+  };
+  const resolve = (node) => {
+    if (Array.isArray(node)) return node.map(resolve).filter((x) => x !== undefined);
+    if (!node || typeof node !== 'object') return node;
+    if (node.Ref === 'AWS::NoValue') return undefined;
+    if (node.Ref) return parameters[node.Ref];
+    if (node['Fn::If']) return resolve(node['Fn::If'][conditions(node['Fn::If'][0]) ? 1 : 2]);
+    if (node['Fn::Sub'] && typeof node['Fn::Sub'] === 'string') return node['Fn::Sub'].replace(/\$\{(\w+)\}/g, (_, name) => parameters[name]);
+    return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, resolve(v)]));
+  };
+  return resolve(template.Resources.TaskDefinition.Properties);
+}
+
+test('web heap limit is one NODE_OPTIONS entry driven by WebHeapLimitMb, never through runtimeEnvironment', async () => {
+  const t = await loadTemplate('environment'), c = config();
+  const web = (r) => r.Resources.TaskDefinition.Properties.ContainerDefinitions.find((x) => x.Name === 'web');
+  const options = (r) => JSON.stringify(web(r).Environment).match(/"NODE_OPTIONS"/g) ?? [];
+  const rendered = renderTemplate(c, t);
+  assert.equal(t.Parameters.WebHeapLimitMb.Default, 0);
+  assert.deepEqual(t.Conditions.HasWebHeapLimit, { 'Fn::Not': [{ 'Fn::Equals': [{ Ref: 'WebHeapLimitMb' }, '0'] }] });
+  assert.equal(options(rendered).length, 1);
+  const entry = web(rendered).Environment.find((x) => x['Fn::If']?.[1]?.Name === 'NODE_OPTIONS');
+  assert.deepEqual(entry['Fn::If'], ['HasWebHeapLimit', { Name: 'NODE_OPTIONS', Value: { 'Fn::Sub': '--max-old-space-size=${WebHeapLimitMb}' } }, { Ref: 'AWS::NoValue' }]);
+  assert.deepEqual(t.Resources.TaskDefinition.Properties.Memory['Fn::If'], ['IsProduction', '4096', '2048']);
+  assert(2048 > t.Parameters.WebHeapLimitMb.Default && Number(t.Resources.TaskDefinition.Properties.Memory['Fn::If'][1]) > t.Parameters.WebHeapLimitMb.MaxValue);
+  for (const ok of [0, 512, 1536, 1792]) { c.parameters.WebHeapLimitMb = ok; validateConfig(c, t); }
+  for (const bad of [100, 511, 1793, 3072, 'abc']) { c.parameters.WebHeapLimitMb = bad; assert.throws(() => validateConfig(c, t), /WebHeapLimitMb|Invalid WebHeapLimitMb/); }
+  const p = config('environment', 'prod');
+  for (const ok of [0, 512, 3072]) { p.parameters.WebHeapLimitMb = ok; validateConfig(p, t); }
+  for (const bad of [511, 3073]) { p.parameters.WebHeapLimitMb = bad; assert.throws(() => validateConfig(p, t), /WebHeapLimitMb|Invalid WebHeapLimitMb/); }
+});
+
+test('next formal deploy renders the live production web task: 4096 MB memory and NODE_OPTIONS max-old-space-size 3072, dev without NODE_OPTIONS', async () => {
+  const t = await loadTemplate('environment');
+  const resolved = (environment, mutate = () => {}) => {
+    const c = config('environment', environment);
+    mutate(c);
+    const values = validateConfig(c, t);
+    const task = resolveTemplate(renderTemplate(c, t), values).ContainerDefinitions.find((x) => x.Name === 'web');
+    return { values, memory: resolveTemplate(renderTemplate(c, t), values).Memory, options: task.Environment.filter((e) => e.Name === 'NODE_OPTIONS') };
+  };
+  const prod = resolved('prod');
+  assert.equal(prod.values.WebHeapLimitMb, '3072');
+  assert.equal(prod.memory, '4096');
+  assert.deepEqual(prod.options, [{ Name: 'NODE_OPTIONS', Value: '--max-old-space-size=3072' }]);
+  const prodExplicit = resolved('prod', (c) => { c.parameters.WebHeapLimitMb = 3072; });
+  assert.deepEqual(prodExplicit.options, prod.options);
+  assert.deepEqual(resolved('prod', (c) => { c.parameters.WebHeapLimitMb = 2048; }).options, [{ Name: 'NODE_OPTIONS', Value: '--max-old-space-size=2048' }]);
+  for (const environment of ['dev', 'staging']) {
+    const nonprod = resolved(environment);
+    assert.equal(nonprod.values.WebHeapLimitMb, '0');
+    assert.equal(nonprod.memory, '2048');
+    assert.deepEqual(nonprod.options, []);
+  }
+  assert.deepEqual(resolved('dev', (c) => { c.parameters.WebHeapLimitMb = 1536; }).options, [{ Name: 'NODE_OPTIONS', Value: '--max-old-space-size=1536' }]);
 });

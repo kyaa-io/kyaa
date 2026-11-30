@@ -1,9 +1,19 @@
 import { decorateOutboundUrl } from "../domain/outbound-link";
-import { advertiserForBanner } from "../domain/banner-ad";
+import { isOwnAdDestination, readAd } from "../domain/banner-ad";
 import { recordProductEventV1 } from "./product-event-client";
 
+/** The link of a marked ad: the marked element itself, or the first link inside it. */
+export const adAnchor = (node: Element) => node.matches("a[href]") ? node as HTMLAnchorElement : node.querySelector<HTMLAnchorElement>("a[href]");
+
+/** An external ad follows the outbound link exclusions (sensitive, download, opted out). An ad to our own screen is measured too. */
+export function measurableAdAnchor(anchor: HTMLAnchorElement, origin: string) {
+  if (anchor.hasAttribute("download") || anchor.closest('[data-outbound-tracking="off"]')) return false;
+  return isOwnAdDestination(anchor.href, origin)
+    || Boolean(decorateOutboundUrl(anchor.href, origin, { campaign: "kyaa", placement: "content", linkKind: "external" }));
+}
+
 export function observeAdImpressions(doc: Document) {
-  const observed = new Map<Element, { visible: boolean; timer?: number }>();
+  const observed = new Map<Element, { adId: string | null; visible: boolean; timer?: number }>();
   const seen = new Set<string>();
   function schedule(node: Element) {
     const state = observed.get(node);
@@ -11,17 +21,17 @@ export function observeAdImpressions(doc: Document) {
     window.clearTimeout(state.timer);
     if (!state.visible || doc.hidden) return;
     state.timer = window.setTimeout(() => {
-      const adId = node.getAttribute("data-ad-banner") ?? "";
-      const advertiser = advertiserForBanner(adId);
-      if (!advertiser || !node.isConnected || doc.hidden || seen.has(adId)) return;
-      const anchor = node.querySelector<HTMLAnchorElement>("a[href]");
-      if (!anchor || anchor.hasAttribute("download") || anchor.closest('[data-outbound-tracking="off"]')
-        || !decorateOutboundUrl(anchor.href, doc.location.origin, { campaign: "kyaa", placement: "content", linkKind: "external" })) return;
+      if (!node.isConnected || doc.hidden || node.closest('[aria-hidden="true"], [inert]')) return;
+      const anchor = adAnchor(node);
+      if (!anchor || !measurableAdAnchor(anchor, doc.location.origin)) return;
+      const ad = readAd(node, anchor, doc.location.origin);
+      if (!ad || seen.has(ad.adId)) return;
+      const { adId } = ad;
       const key = 'ad-view:' + adId;
       try { if (sessionStorage.getItem(key)) return; } catch { /* memory fallback */ }
       seen.add(adId);
       void recordProductEventV1({ eventName: "ad_impression", source: "web.outbound", idempotencyKey: "ad-view:" + crypto.randomUUID(),
-        celebrityId: null, liveEventId: null, benefitId: null, missionId: null, properties: { adId, advertiser } }).then(ok => {
+        celebrityId: null, liveEventId: null, benefitId: null, missionId: null, properties: ad }).then(ok => {
         if (!ok) { seen.delete(adId); return; }
         try { sessionStorage.setItem(key, "1"); } catch { /* memory fallback */ }
       });
@@ -39,14 +49,15 @@ export function observeAdImpressions(doc: Document) {
   doc.addEventListener("visibilitychange", visibility);
   return {
     scan() {
-      for (const [node, state] of observed) if (!node.isConnected) {
+      // A carousel can put another ad on the same element: watching it again restarts the one second for the new ad.
+      for (const [node, state] of observed) if (!node.isConnected || node.getAttribute("data-ad-banner") !== state.adId) {
         window.clearTimeout(state.timer);
         observer?.unobserve(node);
         observed.delete(node);
       }
       doc.querySelectorAll("[data-ad-banner]").forEach(node => {
         if (observed.has(node)) return;
-        observed.set(node, { visible: false });
+        observed.set(node, { adId: node.getAttribute("data-ad-banner"), visible: false });
         observer?.observe(node);
       });
     },

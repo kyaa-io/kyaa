@@ -17,6 +17,10 @@
 .tail { height:1px; }
 .retry { display:flex; margin:var(--space-4) auto 0; }
 .meta { overflow:hidden; color:var(--color-muted); text-overflow:ellipsis; white-space:nowrap; }
+/* 원문·번역 표식(FB-1129): 이름·플랫폼 옆에 두고, 좁은 칸에서는 잘리지 않게 다음 줄로 내린다. */
+.metaLine { display:flex; flex-wrap:wrap; align-items:center; column-gap:var(--space-2); min-width:0; }
+.metaLine > .meta { min-width:0; max-width:100%; }
+.originalMark { flex:none; text-align:start; }
 .player { display:grid; gap:var(--space-3); justify-items:center; }
 .player iframe { width:min(100%,33.75vh,360px); aspect-ratio:9/16; border:0; background:var(--color-ink); }
 .player a { display:inline-flex; min-height:44px; align-items:center; color:var(--color-accent-ink); font-weight:var(--fan-item-title-weight); }
@@ -98,6 +102,8 @@
 .creatorLink > span, .viewerCreatorLink > span { display:contents; }
 .creatorName { flex:1; min-width:0; text-align:start; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .creatorGo { display:inline-flex; flex:none; gap:var(--space-1); color:var(--color-accent-ink); }
+/* 어두운 숏폼 보기 안의 표식은 주변 글자색을 따른다. */
+.viewer .originalMark, .feedCaption .originalMark { color:inherit; }
 /* 뷰어: 영상 아래 한 줄. 재생이 끝나면 '모임 ›'이 분홍 알약으로 바뀌어 다음 갈 곳을 알린다(영상 위에 덮지 않음). */
 .viewerCreator { display:flex; justify-content:center; width:100%; padding:0 var(--space-2); box-sizing:border-box; }
 .viewerCreator .viewerCreatorLink { display:flex; justify-content:flex-start; align-items:center; gap:var(--space-2); width:100%; max-width:min(56.25dvh,420px); min-height:var(--min-target); padding:0 var(--space-1); border-radius:var(--radius-small); color:var(--color-surface); text-align:start; }
@@ -154,6 +160,7 @@
 .feedCaption { display:grid; justify-items:start; gap:var(--space-1); padding:var(--space-2); border-radius:var(--radius-small); }
 .feedCaption a,.feedCaption button { color:inherit; }
 .feedCaption button[aria-expanded=true] { max-height:35dvh; overflow:auto; }
+.feedCollapsed { display:grid; justify-items:start; min-width:0; }
 .expandedCaption { max-height:35dvh; overflow:auto; overscroll-behavior:contain; white-space:pre-wrap; overflow-wrap:anywhere; }
 .slide { container-type:size; overflow:hidden; }
 .slide .mediaFrame iframe { position:absolute; left:50%; top:50%; width:max(100cqw,56.25cqh); height:max(100cqh,177.7778cqw); transform:translate(-50%,-50%); }

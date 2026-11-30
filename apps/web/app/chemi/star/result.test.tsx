@@ -138,3 +138,22 @@ it.each(["en", "ja", "zh-Hans", "zh-Hant", "es", "fr", "id", "mn", "pt", "ru", "
     expect(container.querySelector("[data-star-result]")?.textContent).not.toMatch(/[가-힣]/);
   },
 );
+
+it.each(["en", "ja", "zh-Hans", "zh-Hant", "es", "fr", "id", "mn", "pt", "ru", "th", "vi"] as const)(
+  "renders the birth chart without Korean text or labels in %s",
+  async (locale) => {
+    const catalog = (await import(`@/features/chemi/i18n/locales/${locale}/chemi.json`)).default;
+    for (const character of ["changha", "elina", "yuna", "dosa"] as const) {
+      const { container, unmount } = render(
+        <ReadingCopyProvider value={catalog}>
+          <StarChart locale={locale} reading={reading} character={character} onBack={() => {}} />
+        </ReadingCopyProvider>,
+      );
+      const chart = container.querySelector("[data-star-chart]")!;
+      const labels = [...chart.querySelectorAll("[aria-label],[alt],[title],svg title")]
+        .map((node) => ["aria-label", "alt", "title"].map((name) => node.getAttribute(name) ?? "").join(" ") + (node.tagName === "title" ? node.textContent : ""));
+      expect([chart.textContent ?? "", ...labels].filter((text) => /[가-힣]/.test(text))).toEqual([]);
+      unmount();
+    }
+  },
+);

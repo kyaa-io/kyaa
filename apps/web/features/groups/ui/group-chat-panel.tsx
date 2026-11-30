@@ -4,6 +4,7 @@ import { LockKeyhole, MessagesSquare } from "@/components/fan-ui/fan-icons";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import type { AppLocale } from "@/i18n/locales";
 import { FanAction } from "@/components/fan-ui/fan-action";
+import { formatBadgeCount } from "@/components/fan-ui/fan-count-chip";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { FanStarAction } from "@/components/fan-ui/fan-star-action";
@@ -16,6 +17,7 @@ import { chatCopy } from "./chat-copy";
 import { groupsCopy, pageUnavailable } from "./copy";
 import { useOptionalGroupPage } from "./group-page-context";
 import { GroupChatRoom } from "./group-chat-room";
+import { GROUP_CHAT_JUMP_UNREAD_EVENT, useChatUnread } from "./use-chat-unread";
 import { useGroupRequest, useGroupResource } from "./use-group-resource";
 import roomStyles from "./group-rooms.module.css";
 
@@ -26,6 +28,8 @@ export function GroupChatPanel({ pageId, slug, locale, roomHref }: { pageId: str
   const t = groupsCopy(locale), c = chatCopy(locale), auth = useGroupRequest(), g = useOptionalGroupPage(), [online, setOnline] = useState(0);
   const url = `/api/groups/${pageId}/chat`;
   const access = useGroupResource(auth.ready && auth.authenticated ? `${url}?limit=1` : null, parseChat);
+  // 들어갈 수 있다고 확인된 뒤에만 안 읽은 수를 묻는다(권한 판정은 탭 배지와 같은 훅).
+  const unread = useChatUnread(access.data ? pageId : null);
   const heading = <header className={roomStyles.chatHead}><FanIcon icon={MessagesSquare} size={24} /><FanHeading>{c.title}</FanHeading></header>;
   const gate = (message: string, action: ReactNode) => <FanSurface className={roomStyles.closedRoom}><FanIcon icon={LockKeyhole} size={24} /><FanHeading>{c.title}</FanHeading><FanText as="p" role="body">{message}</FanText>{action}</FanSurface>;
   if (!auth.ready || (auth.authenticated && access.loading && !access.data && !access.error)) return <section className={roomStyles.roomsPanel} aria-busy="true">{heading}<FanSkeleton width="100%" height={380} /></section>;
@@ -35,7 +39,10 @@ export function GroupChatPanel({ pageId, slug, locale, roomHref }: { pageId: str
   if (access.error) return <section className={roomStyles.roomsPanel}>{heading}<div className={roomStyles.roomNotice} role="alert"><p>{status === 404 ? pageUnavailable[locale] : t.error}</p>{status === 404 ? null : <FanAction onClick={access.retry}>{t.retry}</FanAction>}</div></section>;
   return <section className={roomStyles.roomsPanel} data-group-chat="">
     <header className={roomStyles.chatHead}><FanIcon icon={MessagesSquare} size={24} /><FanHeading>{c.title}</FanHeading>
-      {online > 0 && <FanText role="meta" className={roomStyles.chatOnline}><span className={roomStyles.chatOnlineDot} aria-hidden="true" />{c.online} <RollingNumber value={online} /></FanText>}
+      <div className={roomStyles.chatMeta}>
+        {online > 0 && <FanText role="meta" className={roomStyles.chatOnline}><span className={roomStyles.chatOnlineDot} aria-hidden="true" />{c.online} <RollingNumber value={online} /></FanText>}
+        {unread > 0 && <FanAction size="sm" variant="neutral" className={roomStyles.unreadPill} onClick={() => window.dispatchEvent(new Event(GROUP_CHAT_JUMP_UNREAD_EVENT))}>{c.unreadCount.replace("{n}", formatBadgeCount(unread))}</FanAction>}
+      </div>
     </header>
     <GroupChatRoom key={auth.ownerKey} pageId={pageId} slug={slug} locale={locale} onOnlineCount={setOnline} />
   </section>;
