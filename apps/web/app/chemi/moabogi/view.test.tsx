@@ -1,58 +1,133 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
-import { OverviewView, type OverviewState } from "./view";
+import { expect, it, vi } from "vitest";
+import { branches } from "../saju/chart";
+import { zodiacSigns } from "../star/copy";
+import { fitText, wrapLines } from "./card-canvas";
+import { cardTier, dayArt, faceArt, fortuneCardAlt, fortuneCardModel, frameArt, signArt, type OverviewResult } from "./card-model";
+import { localizedTarot, localizedTarotLocales } from "./tarot-names";
+import { OverviewView } from "./view";
+
+// jsdom 에는 캔버스가 없다. 그림은 실제 앱 캡처로 확인하고, 여기서는 카드에 들어가는 값과 화면 구성을 본다.
+vi.mock("./card-canvas", async (original) => ({
+  ...await original<typeof import("./card-canvas")>(),
+  renderFortuneCard: vi.fn(() => new Promise<File>(() => {})),
+}));
 
 const locales = ["ko", "en", "ja", "zh-Hans", "zh-Hant", "es", "fr", "id", "mn", "pt", "ru", "th", "vi"] as const;
 const result = {
-  state: "result", day: "2026-11-30", summary: "Good flow.", cardName: "Page of Cups · Kind news",
+  state: "result", day: "2026-11-30", summary: "Good flow.", cardName: "Page of Cups · Kind news", sunSigns: ["taurus"],
   overview: {
-    score: 60, grade: { min: 70, max: 79, name: "무난한 날" }, signals: [false, true, true], agreement: 2,
+    score: 63, grade: { min: 80, max: 89, name: "좋은 날" }, signals: [false, false, true], agreement: 1,
     fields: { love: 26, money: 51, work: 35, people: 58 },
     fortune: {
-      score: 65, grade: { min: 60, max: 69, name: "조심하면 괜찮은 날" },
-      fields: { love: 60, money: 70, work: 66, rest: 55, people: 72, fandom: 61 },
+      score: 77, grade: { min: 70, max: 79, name: "무난한 날" },
+      fields: { love: 60, money: 70, work: 66, rest: 55, people: 72, fandom: 81 },
       periods: { morning: 58, afternoon: 72, night: 80 },
       luck: { color: "검정", number: 1, direction: "북", item: "물병", luckyHour: { start: 19, end: 21 }, restHour: null },
-      evidence: { dayPillar: "정미", relation: "반합", stage: "장생", tenGod: "비견" },
+      evidence: { dayPillar: "정미", relation: "반합", stage: "목욕", tenGod: "비견" },
     },
-    star: { stars: { overall: 4 }, reasons: [{ body: "Saturn", target: "Mercury", angle: 90, hour: 15, applying: true, score: 2, exitDate: "2026-12-20" }] },
-    tarot: { card: 8, reversed: false, rating: "good" },
+    star: { stars: { overall: 3 }, reasons: [{ body: "Saturn", target: "Mercury", angle: 90, hour: 15, applying: true, score: 2, exitDate: "2026-12-20" }] },
+    tarot: { card: 3, reversed: false, rating: "good" },
   },
-} as unknown as OverviewState;
+} as unknown as OverviewResult;
+
+const load = async (locale: string) => (await import(`@/features/chemi/i18n/locales/${locale}/chemi.json`)).default;
+const asset = (src: string) => path.join(process.cwd(), "public", src);
 
 for (const locale of locales) {
-  it(`${locale}: 오른쪽 칸에 원형 지수 4개·시간대 흐름·행운색·키워드가 있고 빈 자리표시가 없다`, async () => {
-    const { default: catalog } = await import(`@/features/chemi/i18n/locales/${locale}/chemi.json`);
-    const view = render(<OverviewView data={result as Exclude<OverviewState, { state: "draw" }>} copy={catalog} locale={locale} character="changha" retry={() => {}} login={() => {}} />);
-    const aside = view.container.querySelector("aside")!;
-    expect(aside.querySelectorAll("li[data-top]")).toHaveLength(1);
-    expect(aside.querySelectorAll("circle")).toHaveLength(8);
-    expect(aside.textContent).toMatch(/80/);
-    expect(aside.querySelectorAll("ul")).toHaveLength(2);
-    // 점술 줄마다 핵심 근거 한 줄(이름·값·근거 세 줄).
+  it(`${locale}: 카드에 머리·그림 세 장·결과 표·분야 점수가 빈 자리표시 없이 그 언어로 들어간다`, async () => {
+    const catalog = await load(locale);
+    const card = fortuneCardModel(result, catalog, locale, "elina", locale === "ko" ? "보석" : "Mina");
+    expect(card.tier).toBe("gold");
+    expect(card.picks.map(pick => pick.art)).toEqual(["/chemi/moabogi/day-08-v1.webp", "/chemi/moabogi/sign-taurus-v1.webp", "/chemi/tarot/card-03.webp"]);
+    for (const src of [...card.picks.map(pick => pick.art), card.avatar, frameArt(card.tier)]) expect(existsSync(asset(src)), src).toBe(true);
+    expect(card.rows).toHaveLength(3);
+    expect(card.rows[1]!.stars).toBe(3);
+    expect(card.stats.map(stat => stat.value)).toEqual([26, 51, 35, 58]);
+    const text = fortuneCardAlt(card);
+    expect(text).toContain(card.owner!);
+    // 태국어 날짜는 불기로 적는다.
+    expect(text).toContain(locale === "th" ? "2569" : "2026");
+    expect(text).not.toMatch(/[{}]|undefined|null|NaN/);
+    if (locale !== "ko") expect(text).not.toMatch(/[가-힣]/);
+
+    const view = render(<OverviewView data={result} copy={catalog} locale={locale} character="elina" nickname={null} retry={() => {}} login={() => {}} />);
     const rows = view.container.querySelectorAll("nav a");
-    expect(rows).toHaveLength(4);
-    for (const row of rows) expect(row.querySelectorAll("p,span > *").length).toBeGreaterThanOrEqual(3);
-    // 운세·별자리 줄은 근거 → 행동 두 줄(이름·값·근거·행동 = 4줄), 사주·타로는 근거까지(3줄).
-    expect([...rows].map((row) => row.querySelector("span span span")!.children.length)).toEqual([4, 3, 4, 3]);
+    expect([...rows].map(row => row.getAttribute("href"))).toEqual(
+      ["fortune", "saju", "star", "tarot"].map(name => `/chemi/${name}?locale=${locale}&c=elina`));
+    expect(screen.getByRole("button", { name: catalog.readingUi.saveResultImage })).toBeTruthy();
     expect(view.container.textContent).not.toMatch(/[{}]|undefined|null/);
     if (locale !== "ko") expect(view.container.textContent).not.toMatch(/[가-힣]/);
+    view.unmount();
   });
 }
 
-it("점술 줄의 근거·행동은 그날 값에서만 나와 생일이 다르면 달라진다(누구에게나 맞는 문장 금지)", async () => {
-  const { default: catalog } = await import("@/features/chemi/i18n/locales/ko/chemi.json");
-  const other = structuredClone(result) as { overview: { fortune: { fields: Record<string, number>; evidence: Record<string, string> }; star: { reasons: Record<string, unknown>[] } } };
+it("타로 이름: 풀이 글이 없는 10개 언어는 78장 모두 그 언어 이름이 있고 서로 겹치지 않는다", () => {
+  expect(localizedTarotLocales.sort()).toEqual(locales.filter(locale => !["ko", "en", "mn"].includes(locale)).sort());
+  for (const locale of localizedTarotLocales) {
+    const names = Array.from({ length: 78 }, (_, card) => localizedTarot(card, locale)!);
+    expect(new Set(names.map(item => item.name)).size, locale).toBe(78);
+    for (const item of names) expect(`${item.name} ${item.keyword}`).not.toMatch(/undefined|[가-힣]/);
+  }
+  expect(localizedTarot(71, "ja")!.name).toBe("ペンタクルの8");
+  expect(localizedTarot(49, "es")!.name).toBe("Rey de Copas");
+  expect(localizedTarot(50, "fr")!.name).toBe("As d’Épées");
+  expect(localizedTarot(3, "zh-Hant")!.name).toBe("皇后");
+  expect(localizedTarot(71, "ko")).toBeNull();
+});
+
+it("별명이 없으면 이름 자리를 비우지 않고 날짜만 적는다", async () => {
+  const card = fortuneCardModel(result, await load("ko"), "ko", "elina", null);
+  expect(card.owner).toBeNull();
+  expect(card.date).toBe("2026년 11월 30일");
+});
+
+it("등급은 총점 등급 이름을 따른다", () => {
+  expect([50, 60, 70, 80, 90].map(cardTier)).toEqual(["bronze", "bronze", "silver", "gold", "legend"]);
+});
+
+it("띠 12장·별자리 12장·등급 바탕 4장·최애 얼굴 4장이 모두 있다", () => {
+  const all = [...branches.map((_, index) => dayArt(index)), ...zodiacSigns.map(signArt),
+    ...(["bronze", "silver", "gold", "legend"] as const).map(frameArt), ...["changha", "elina", "yuna", "dosa"].map(faceArt)];
+  expect(all.filter(src => !existsSync(asset(src)))).toEqual([]);
+});
+
+it("시각을 몰라 태양 별자리가 둘이면 두 이름을 함께 적는다", async () => {
+  const card = fortuneCardModel({ ...result, sunSigns: ["aries", "taurus"] }, await load("ko"), "ko", "elina", null);
+  expect(card.picks[1].name).toBe("양자리 또는 황소자리");
+});
+
+it("카드의 그림·한 줄은 그날 값에서만 나와 생일이 다르면 달라진다(누구에게나 맞는 문장 금지)", async () => {
+  const catalog = await load("ko");
+  const other = structuredClone(result) as unknown as { sunSigns: string[]; overview: { fortune: { fields: Record<string, number>; evidence: Record<string, string> }; star: { reasons: Record<string, unknown>[] } } };
+  other.sunSigns = ["leo"];
   other.overview.fortune.fields = { love: 80, money: 55, work: 58, rest: 52, people: 60, fandom: 51 };
-  other.overview.fortune.evidence.stage = "제왕";
+  other.overview.fortune.evidence.dayPillar = "갑자";
   other.overview.star.reasons[0] = { body: "Venus", target: "Sun", angle: 120, hour: 9, applying: true, score: 3, exitDate: "2026-12-05" };
-  const text = (data: unknown) => {
-    const view = render(<OverviewView data={data as Exclude<OverviewState, { state: "draw" }>} copy={catalog} locale="ko" character="changha" retry={() => {}} login={() => {}} />);
-    const rows = [...view.container.querySelectorAll("nav a")].map((row) => [...row.querySelector("span span span")!.children].slice(2).map((p) => p.textContent));
-    view.unmount();
-    return rows;
-  };
-  const a = text(result);
-  const b = text(other);
-  for (let row = 0; row < 3; row++) expect(a[row]).not.toEqual(b[row]);
+  const a = fortuneCardModel(result, catalog, "ko", "elina", null);
+  const b = fortuneCardModel(other as unknown as OverviewResult, catalog, "ko", "elina", null);
+  for (let index = 0; index < 2; index++) {
+    expect(a.picks[index]!.art).not.toBe(b.picks[index]!.art);
+    expect(a.rows[index]!.line).not.toBe(b.rows[index]!.line);
+  }
+});
+
+it("긴 낱말은 두 줄 칸에서도 중간에서 끊지 않고 글자를 줄여 담는다", () => {
+  // 글자 폭 = 글자 크기의 절반으로 재는 가짜 캔버스.
+  const fake = { font: "", measureText(value: string): { width: number } { return { width: value.length * Number(/(\d+)px/.exec(fake.font)![1]) / 2 }; } };
+  const ctx = fake as unknown as CanvasRenderingContext2D;
+  expect(fitText(ctx, "Relationships", { size: 31, min: 25, weight: 700, width: 190, lines: 2 }, "en")).toEqual({ size: 29, lines: ["Relationships"] });
+});
+
+it("줄 나눔: 한국어는 어절째, 띄어쓰기 없는 태국어는 낱말 경계, 긴 한 낱말은 글자로 나눈다", () => {
+  const width = (value: string) => Array.from(value).length;
+  expect(wrapLines("오늘은 익숙한 일부터 천천히 해봐요.", 10, width, "ko")).toEqual(["오늘은 익숙한", "일부터 천천히", "해봐요."]);
+  const thai = wrapLines("วันนี้เป็นวันที่ดีสำหรับแฟนคลับ", 12, width, "th");
+  expect(thai.length).toBeGreaterThan(1);
+  expect(thai.join("")).toBe("วันนี้เป็นวันที่ดีสำหรับแฟนคลับ");
+  expect(wrapLines("abcdefghij", 4, width, "en")).toEqual(["abcd", "efgh", "ij"]);
+  expect(wrapLines("Good day, friend.", 9, width, "en")).toEqual(["Good day,", "friend."]);
+  expect(wrapLines("時間 9:00–11:00", 12, width, "ja").at(-1)).toBe("9:00–11:00");
 });

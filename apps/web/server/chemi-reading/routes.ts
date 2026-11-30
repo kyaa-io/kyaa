@@ -279,7 +279,10 @@ export async function rewardRoute(
         const b = profile.birth;
         const fortune = computeDailyFortune({ ...calculateSaju(birthInput(b)), gender: b.gender ?? undefined }, context.day);
         if (fortune.locked) return { state: "locked" };
-        const overview = dailyOverview(fortune, scoreDay(natalChart(b), context.day), context.saved.result.cards[0]!);
+        const natal = natalChart(b);
+        const overview = dailyOverview(fortune, scoreDay(natal, context.day), context.saved.result.cards[0]!);
+        // 몰아보기 카드의 '내 별자리' 그림. 그날 태양이 자리를 옮겨 시각 없이는 정할 수 없으면 두 이름을 함께 적는다.
+        const sunSigns = birthDaySigns(b).sun;
         const card = tarotCardContent(overview.tarot.card, params.get("locale") ?? "ko")!;
         const keyword = (overview.tarot.reversed ? card.down : card.up).split(" · ")[0];
         const locale = parseAppLocale(params.get("locale"));
@@ -287,7 +290,7 @@ export async function rewardRoute(
         const items = [home.fortune, home.zodiac, home.tarot].filter((_, i) => overview.signals[i]);
         const basis = items.length ? home.overviewPositive.replace("{items}", new Intl.ListFormat(locale).format(items)) : home.overviewQuiet;
         const summary = await overviewSummary(input.character, locale, basis);
-        return { state: "result", day: context.day, overview, summary, cardName: [card.name, keyword].join(" · ") };
+        return { state: "result", day: context.day, overview, summary, cardName: [card.name, keyword].join(" · "), sunSigns };
       }
       if (op === "christmas") {
         const profile = z.object({ birth: birth.nullable() }).parse(await deps.rpc("chemi_read_profile", { p_user }));
