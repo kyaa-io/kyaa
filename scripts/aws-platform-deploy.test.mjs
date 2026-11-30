@@ -147,7 +147,9 @@ test('production HA, private routing and nonproduction NAT sharing remain explic
   assert.deepEqual(t.Resources.Service.Properties.DesiredCount['Fn::If'], ['IsProduction', 3, 1]);
   assert.deepEqual(t.Resources.Service.Properties.DeploymentConfiguration, { MinimumHealthyPercent: 100, MaximumPercent: 200, DeploymentCircuitBreaker: { Enable: true, Rollback: true } });
   assert.deepEqual(t.Resources.TaskDefinition.Properties.Cpu['Fn::If'], ['IsProduction', '1024', '512']);
-  assert.equal(t.Resources.TaskDefinition.Properties.Memory, '2048');
+  assert.deepEqual(t.Resources.TaskDefinition.Properties.Memory['Fn::If'], ['IsProduction', '4096', '2048']);
+  const webEnv = t.Resources.TaskDefinition.Properties.ContainerDefinitions[0].Environment;
+  assert.deepEqual(webEnv.find((e) => e['Fn::If']?.[1]?.Name === 'NODE_OPTIONS')['Fn::If'], ['IsProduction', { Name: 'NODE_OPTIONS', Value: '--max-old-space-size=3072' }, { Ref: 'AWS::NoValue' }]);
   assert.deepEqual(t.Resources.Database.Properties.MultiAZ['Fn::If'], ['IsProduction', true, false]);
   assert.deepEqual(t.Resources.Database.Properties.BackupRetentionPeriod['Fn::If'], ['IsProduction', 14, 7]);
   assert.equal(t.Resources.Database.Properties.PubliclyAccessible, false);
