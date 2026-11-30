@@ -32,7 +32,7 @@ describe("ad event contract", () => {
     expect(impression({ adId: "4d095adc-f28d-48d7-96de-14482080363e", advertiser: "localvibehub" })).toBe(false);
   });
   it("lists every fixed ad card in the admin report function", () => {
-    const sql = readFileSync(resolve(__dirname, "../../../../../supabase/migrations/20270117300000_ad_measurement_all_slots.sql"), "utf8");
+    const sql = readFileSync(resolve(__dirname, "../../../../../supabase/migrations/20270117800100_ad_measurement_all_slots.sql"), "utf8");
     for (const id of [PD_SHORTS_BANNER_ID, ...Object.values(PAST_EVENT_AD_IDS)]) expect(sql).toContain(`'${id}'::uuid`);
   });
 });

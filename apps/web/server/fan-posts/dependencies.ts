@@ -5,6 +5,7 @@ import { createFanpageDependencies } from "@/server/fanpage/dependencies";
 import { loadServerEnv } from "@/server/config/env";
 import { createContentThumbnail, normalizePublicImage } from "@/server/media/public-image-processing";
 import { translateText, translateTexts } from "@/server/content-translation/google-translate";
+import { isMissingStorageObject } from "@/server/storage/missing-object";
 import { contentThumbnailPath, readContentThumbnail } from "./stored-thumbnail";
 import type { ContentDependencies } from "./routes";
 
@@ -36,7 +37,7 @@ export function createContentDependencies(request?: Request): ContentDependencie
     async download(path, thumbnail = false) {
       if (thumbnail) return readContentThumbnail(db, path);
       const { data, error } = await db.storage.from("fan-content-assets").download(path);
-      if (error || !data) throw new Error("FAN_WEB_UNAVAILABLE");
+      if (error || !data) throw new Error(isMissingStorageObject(error) ? "FAN_WEB_NOT_FOUND" : "FAN_WEB_UNAVAILABLE");
       return data;
     },
   };

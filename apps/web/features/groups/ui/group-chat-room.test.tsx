@@ -9,13 +9,16 @@ vi.mock("@/features/content-safety/ui/use-wave-media-upload", () => ({ useWaveMe
 vi.mock("@/features/content-safety/ui/authenticated-media", () => ({ AuthenticatedMedia: ({ asset, play }: { asset: { id: string; kind: string }; play: boolean }) => <span data-testid="media">{asset.kind}:{String(play)}</span> }));
 vi.mock("@/components/fan-ui/fan-toast", () => ({ showFanToast: state.toast }));
 vi.mock("./group-image", () => ({ GroupImage: () => <span /> }));
-vi.mock("@/features/profile/ui/use-member-tier", () => ({ useMemberTier: (ref: unknown) => { if (ref) state.tierAsks.push(ref); return null; } }));
+vi.mock("@/features/profile/ui/use-member-tier", () => ({
+  useMemberTier: (ref: unknown) => { if (ref) state.tierAsks.push(ref); return null; },
+  useMemberStage: (ref: unknown) => { if (ref) state.tierAsks.push(ref); return null; },
+}));
 
 import { GroupChatRoom } from "./group-chat-room";
-import { GROUP_CHAT_READ_EVENT } from "./use-chat-unread";
+import { GROUP_CHAT_JUMP_UNREAD_EVENT, GROUP_CHAT_READ_EVENT } from "./use-chat-unread";
 
 const mine = (data: { items: { profileId: string }[] }, viewer: string) => ({ ...data, items: data.items.map((item) => ({ ...item, mine: item.profileId === viewer })) });
-const posts = () => state.request.mock.calls.filter(([, init]) => init?.method === "POST").map(([, init]) => JSON.parse(init.body));
+const posts = () => state.request.mock.calls.filter(([url, init]) => init?.method === "POST" && url !== "/api/me/dukjil/view-earn").map(([, init]) => JSON.parse(init.body));
 
 beforeEach(() => { state.request.mockReset(); state.toast.mockReset(); state.tierAsks.length = 0; state.uploads = { ...state.uploads, items: [], invalid: false, ready: false }; });
 
@@ -43,6 +46,16 @@ describe("팬페이지 채팅방 대화", () => {
     await waitFor(() => expect(posts()).toEqual([{ action: "read", through: real.readFan.items.at(-1)!.id }]));
     await waitFor(() => expect(read).toHaveBeenCalled());
     window.removeEventListener(GROUP_CHAT_READ_EVENT, read);
+  });
+  it("머리의 안 읽은 알약 신호를 받으면 경계선 줄로 옮긴다", async () => {
+    state.request.mockImplementation(async (_url: string, init?: RequestInit) => init?.method === "POST" ? { read: true } : mine(real.readFan, fan));
+    render(<GroupChatRoom pageId="page-1" locale="ko" />);
+    const line = (await screen.findByText("여기까지 읽었습니다")).closest<HTMLElement>("[data-unread-line]")!;
+    const log = screen.getByRole("log");
+    Object.defineProperty(line, "offsetTop", { value: 400, configurable: true });
+    log.scrollTop = 0;
+    act(() => { window.dispatchEvent(new Event(GROUP_CHAT_JUMP_UNREAD_EVENT)); });
+    expect(log.scrollTop).toBe(384);
   });
   it("영상은 재생 단추가 있는 미리보기로, 읽은 사람이 없는 내 메시지에는 읽음을 적지 않는다", async () => {
     state.request.mockImplementation(async (_url: string, init?: RequestInit) => init?.method === "POST" ? { read: true } : mine(real.readAfterRemove, fan));

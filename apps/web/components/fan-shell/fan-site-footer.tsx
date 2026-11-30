@@ -212,7 +212,7 @@ function FanFooterBusinessInfo({ locale }: { locale: FanLocale }) {
           <p><span>{t.corporateNumber}</span> <span>{HQ_CORPORATE_NUMBER}</span></p>
           <p lang="en">{HQ_PLACE}</p>
         </div>
-        <div className={styles.company} role="group" aria-label={t.operator}>
+        <div className={styles.company} role="group" aria-label={t.operator} data-hangul-ok="legal-business-info">
           <p className={styles.companyLabel}><strong>{t.operator}</strong></p>
           <p><span lang="ko">{info.companyName}</span>{DOT}<span>{t.representative} <span lang="ko">{info.representative}</span></span></p>
           <p>
@@ -230,7 +230,7 @@ function FanFooterBusinessInfo({ locale }: { locale: FanLocale }) {
         </div>
       </div>
       <dl className={styles.companyMore}>
-        <div><dt>{b.mailOrderNumber}</dt><dd>{info.mailOrderNumber}</dd></div>
+        <div><dt>{b.mailOrderNumber}</dt><dd data-hangul-ok="legal-business-info">{info.mailOrderNumber}</dd></div>
         <div><dt>{b.phone}</dt><dd>{info.phone}</dd></div>
         <div><dt>{b.email}</dt><dd>{info.email}</dd></div>
         <div><dt>{b.hosting}</dt><dd lang="en">{info.hostingProvider}</dd></div>

@@ -396,6 +396,7 @@ export function OnchainPublicPage({ locale, result }: { locale: FanLocale; resul
   return (
     <div className={styles.page} lang={locale} data-fan-surface>
       <FocusFlowHeader locale={locale} mainId="onchain-main" innerClassName={styles.headerInner}>
+        {/* hangul-ok: 한국어 전환 버튼 이름은 한국어로 적는다 */}
         <FanLanguageSwitch locale={locale} href={`/pages/onchain?locale=${locale === "ko" ? "en" : "ko"}`} ariaLabel={locale === "ko" ? "Switch to English" : "한국어로 보기"} />
       </FocusFlowHeader>
       <main id="onchain-main" tabIndex={-1}>

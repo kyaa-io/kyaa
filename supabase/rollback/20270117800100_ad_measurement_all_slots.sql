@@ -1,4 +1,4 @@
--- Rollback of 20270117300000_ad_measurement_all_slots.sql.
+-- Rollback of 20270117800100_ad_measurement_all_slots.sql.
 -- ORDER: roll the web back first (it calls read_admin_ad_report and sends adSlot), then THIS file.
 -- The looser fan_ad_properties and outbound contract stay: rows recorded after the migration would fail the old lists,
 -- and the old web only writes values the looser rules also accept. Only the new function and the RPC key are removed.

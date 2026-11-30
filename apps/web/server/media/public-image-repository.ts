@@ -30,12 +30,23 @@ export class PublicImageRepository {
     return fetchCurrentCmsAsset(currentSource, this.supabaseUrl, this.fetcher);
   }
 
-  async register(actor: AdminSession, correlationId: string, image: NormalizedPublicImage): Promise<PublicImageAsset> {
+  private async upload(image: NormalizedPublicImage) {
     const storagePath = `public-image-assets/${image.sha256}.webp`;
     const bucket = this.db.storage.from("cms-assets");
     const uploaded = await bucket.upload(storagePath, image.bytes, { contentType: image.mimeType, cacheControl: "public, max-age=31536000, immutable", upsert: false });
     if (uploaded.error && !duplicateUpload(uploaded.error)) repositoryError(uploaded.error);
-    const url = bucket.getPublicUrl(storagePath).data.publicUrl;
+    return { storagePath, url: bucket.getPublicUrl(storagePath).data.publicUrl };
+  }
+
+  /** The public file without an upload record, for a copy the server makes with no admin acting (a notice's article picture
+   * read while the notice is shown). An admin who later uploads the same bytes registers the same file. */
+  async normalizeAndStore(bytes: Uint8Array): Promise<{ url: string }> {
+    const { url } = await this.upload(await normalizePublicImage(bytes));
+    return { url };
+  }
+
+  async register(actor: AdminSession, correlationId: string, image: NormalizedPublicImage): Promise<PublicImageAsset> {
+    const { storagePath, url } = await this.upload(image);
     const { data, error } = await this.db.rpc("register_admin_public_image_asset", {
       p_actor_app_user_id: actor.appUserId, p_actor_admin_allowlist_id: actor.allowlistId,
       p_correlation_id: correlationId, p_content_sha256: image.sha256, p_storage_path: storagePath,

@@ -11,7 +11,11 @@ import type { AppLocale } from "@/i18n/locales";
 import type { TiptapDocument } from "@/server/notice/notice-domain";
 import { NoticeCard, formatHomeNoticeDate } from "./notice-card";
 import { FanActivityGuide } from "./fan-activity-guide";
+import { FanTag } from "@/components/fan-ui/fan-tag";
+import { OriginalMark } from "@/features/content-safety/ui/original-content";
+import { originalContentProps } from "@/i18n/hangul";
 import { HomeNoticeParticipation } from "./home-notice-participation";
+import { OpenEarn } from "@/features/dukjil/ui/use-open-earn";
 import styles from "./home-notice-pages.module.css";
 
 export const homeNoticePageCopy: Record<AppLocale, { title: string; empty: string; more: string; recent: string; others: string }> = {
@@ -52,14 +56,16 @@ export function HomeNoticeListScreen({ locale, items, nextCursor, page = 1, page
 
 export function HomeNoticeDetailScreen({ locale, notice, others }: { locale: AppLocale; notice: HomeNoticeSummary & { body: TiptapDocument }; others: readonly HomeNoticeSummary[] }) {
   const copy = homeNoticePageCopy[locale];
+  const originalTitle = originalContentProps(notice.title, locale)["data-original-content"] === "";
   return <div className={styles.page}>
     <FanAction variant="text" className={styles.back} href={`/notices?locale=${locale}`} leadingIcon={<ChevronLeft aria-hidden="true" />}>{copy.title}</FanAction>
     <article className={styles.article}>
       <div className={styles.meta}><strong>{homeNoticeCategoryLabels[locale][notice.category]}</strong><time dateTime={notice.publishedAt}>{formatHomeNoticeDate(notice.publishedAt, locale)}</time></div>
-      <FanHeading as="h1">{notice.title}</FanHeading>
+      {originalTitle ? <div className={styles.originalHeading} data-original-scope=""><FanHeading as="h1"><span translate="no" lang="ko" data-original-content="">{notice.title}</span></FanHeading><FanTag tone="neutral"><OriginalMark kind="original" locale={locale} bare /></FanTag></div> : <FanHeading as="h1">{notice.title}</FanHeading>}
       {notice.slug === "service-guide" ? <FanActivityGuide locale={locale} /> : <NoticeBody document={notice.body} locale={locale} />}
     </article>
     <HomeNoticeParticipation slug={notice.slug} title={notice.title} locale={locale} />
+    <OpenEarn kind="home_notice" id={notice.id} locale={locale} />
     {others.length > 0 && <div className={styles.related} data-block="notice-related"><NoticeCard locale={locale} items={others} headingId="notice-others-heading" title={copy.others} headAction={{ href: `/notices?locale=${locale}`, label: copy.recent }} /></div>}
   </div>;
 }

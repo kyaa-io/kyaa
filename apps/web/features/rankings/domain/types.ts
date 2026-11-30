@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { publicAuthorStageSchema } from "@/features/rewards/domain/public-author-tier";
 import { platformFollowerSchema } from "./platform-followers";
 
 export const RANKING_PERIODS = ["week", "month", "all"] as const;
@@ -86,6 +87,8 @@ export const platformFanRankingRowSchema = z.object({
   nickname: z.string(),
   characterId: z.string(),
   tier: z.enum(PLATFORM_FAN_TIERS).nullable(),
+  /** The stage behind `tier` (silver-1 …); absent from an older database. */
+  stage: publicAuthorStageSchema,
   isMe: z.boolean(),
 });
 export const platformFanRankingSchema = z.object({

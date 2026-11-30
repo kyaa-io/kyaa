@@ -6,6 +6,7 @@ import { createPrivyNodeAccessVerifier } from "../auth/privy-node-verifier";
 import { invalidatePublicContentCache } from "../cache/public-content-revalidation";
 import { loadServerEnv } from "../config/env";
 import { createPublicImageRepository } from "../media/public-image-repository";
+import { attachLinkCards, createViewLinkCards, readLinkCard } from "../notice/link-card";
 import { createHomeNoticeRepository } from "./home-notice-repository";
 import type { HomeNoticeAdminDependencies } from "./home-notice-routes";
 
@@ -13,6 +14,13 @@ export function createPublicHomeNoticeRepository() {
   const env = loadServerEnv();
   return createHomeNoticeRepository({ url: env.SUPABASE_URL, serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY });
 }
+
+/** The shown copy of a notice body, with a card on each address line that was saved without one. */
+export const addViewLinkCards = createViewLinkCards(async href => {
+  const env = loadServerEnv();
+  const images = createPublicImageRepository({ url: env.SUPABASE_URL, serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY });
+  return readLinkCard(href, { registerImage: bytes => images.normalizeAndStore(bytes) });
+});
 
 export function createHomeNoticeAdminDependencies(): HomeNoticeAdminDependencies {
   const env = loadServerEnv();
@@ -27,6 +35,7 @@ export function createHomeNoticeAdminDependencies(): HomeNoticeAdminDependencies
     authorize: (input) => authorizeAdminSession({ ...input, verifier, repository: sessions }),
     repository: createHomeNoticeRepository({ url: env.SUPABASE_URL, serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY }, database),
     registerImage: (actor, correlationId, bytes) => images.normalizeAndRegister(actor, correlationId, bytes),
+    attachLinkCards: (actor, correlationId, bodies) => attachLinkCards(bodies, href => readLinkCard(href, { registerImage: bytes => images.normalizeAndRegister(actor, correlationId, bytes) })),
     invalidatePublicContent: invalidatePublicContentCache,
   };
 }

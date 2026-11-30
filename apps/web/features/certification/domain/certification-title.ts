@@ -2,6 +2,7 @@ import { messages } from "@/i18n/catalogs/features__quiz__ui__quiz-questions-scr
 import type { AppLocale } from "@/i18n/locales";
 
 /** The name the database sends for the entry quiz, in Korean and in English. Every other locale receives the English one. */
+// hangul-ok: DB 가 보내는 제목과 비교하는 값(화면에 그대로 쓰지 않음)
 const ENTRY_QUIZ_TITLES: ReadonlySet<string> = new Set(["Official Fan 인증 퀴즈", "Official Fan Quiz"]);
 
 /** The quiz that starts a Passport is named in the viewer's language here, because the database holds only two spellings. */

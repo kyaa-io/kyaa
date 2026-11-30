@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { authorTierRequestHeaders, publicAuthorTierSchema } from "@/features/rewards/domain/public-author-tier";
+import { authorTierRequestHeaders, publicAuthorTierSchema, publicStageOf } from "@/features/rewards/domain/public-author-tier";
 
 type Rpc = (name: string, args: Record<string, unknown>) => Promise<unknown>;
 type RecordValue = Record<string, unknown>;
 const row = (value: unknown): RecordValue | undefined =>
   value && typeof value === "object" && !Array.isArray(value) ? value as RecordValue : undefined;
 const rows = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
-const tiers = z.array(z.object({ kind: z.enum(["post", "comment", "profile"]), id: z.uuid(), tier: publicAuthorTierSchema }));
+const tiers = z.array(z.object({ kind: z.enum(["post", "comment", "profile"]), id: z.uuid(), tier: publicAuthorTierSchema, stage: z.string().nullable().optional() }));
 
 export async function withAuthorTiers(rpc: Rpc, name: string, args: RecordValue, data: unknown, request?: Request) {
   // Older tabs still validate nested author and leaderboard rows with strict schemas.
@@ -54,10 +54,13 @@ export async function withAuthorTiers(rpc: Rpc, name: string, args: RecordValue,
     p_profile_ids: ids("profile"),
     p_slug: args.p_slug ?? null,
   }));
-  const byReference = new Map(matches.map(match => [`${match.kind}:${match.id}`, match.tier]));
+  const byReference = new Map(matches.map(match => [`${match.kind}:${match.id}`, match]));
   for (const target of targets) {
-    const tier = byReference.get(`${target.kind}:${target.id}`);
-    if (tier) target.field.tier = tier;
+    const match = byReference.get(`${target.kind}:${target.id}`);
+    if (!match) continue;
+    target.field.tier = match.tier;
+    const stage = publicStageOf(match.tier, match.stage);
+    if (stage) target.field.stage = stage;
   }
   return data;
 }

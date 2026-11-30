@@ -1,4 +1,5 @@
 import { MileageDisplayProvider } from "@/i18n/mileage-display";
+import { mileageDisplayEnabled } from "@/i18n/mileage-env";
 import { MemberEventPopup } from "@/components/banner-slot/member-event-popup";
 import { rewardedExchangeDecision } from "@/features/group-wallet/rewarded-config";
 import { defaultShareImage, SITE_URL, NO_INDEX, isNoContentPath, isPrivatePath, isRehearsalPath, openGraphLocale } from "@/seo/metadata";
@@ -6,6 +7,8 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import { LocaleProvider } from "../components/locale-provider";
+import { CreatorNameSeed } from "../components/creator-name-seed";
+import { loadCreatorNameDirectory } from "../server/content/creator-name-directory";
 import { luckyDrawEntryPreview } from "@/features/benefit/lucky-draw-entry";
 import { LuckyDrawPreviewProvider } from "@/features/benefit/ui/lucky-draw-preview";
 import { GroupsReleaseProvider } from "@/features/groups/ui/groups-release";
@@ -68,8 +71,8 @@ export async function generateMetadata(): Promise<Metadata> {
         ...(process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : {}),
       },
     },
-    title: "꺄(Kyaa). Every Fan Moment Counts.",
-    description: `꺄(Kyaa). ${DESCRIPTIONS[locale]}`,
+    title: "꺄(Kyaa). Every Fan Moment Counts.", // hangul-ok: 상표 '꺄'(검색용 브랜드 표기)
+    description: `꺄(Kyaa). ${DESCRIPTIONS[locale]}`, // hangul-ok: 상표 '꺄'(검색용 브랜드 표기)
     manifest: `/manifest.webmanifest?locale=${locale}`,
     icons: BYUS_BRAND_ICONS,
     appleWebApp: { capable: true, title: "kyaa", statusBarStyle: "default" },
@@ -90,6 +93,7 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode; modal: React.ReactNode }>) {
   const requestHeaders = await headers();
   const locale = parseAppLocale(requestHeaders.get("x-byus-locale"));
+  const creatorNames = await loadCreatorNameDirectory();
   const rewardedExchange = rewardedExchangeDecision(process.env);
   const pageCarriesAdsense = requestHeaders.get("x-byus-adsense") === "1";
   const { authProvider, privyAppId, appleLoginEnabled, testAccountLoginEnabled, ga4MeasurementId } = publicRuntimeConfig();
@@ -99,10 +103,11 @@ export default async function RootLayout({
       {pageCarriesAdsense ? <head><script async src={ADSENSE_SCRIPT_SRC} crossOrigin="anonymous" /></head> : null}
       <body>
         {rewardedExchange.enabled && <meta name="kyaa-rewarded-ad-unit" content={rewardedExchange.adUnit} />}
+        <CreatorNameSeed names={creatorNames} />
         <LocaleProvider initialLocale={locale}>
         <GroupsReleaseProvider enabled={process.env.KYAA_GROUPS_ENABLED === "true"}>
         <ChemiReleaseProvider enabled={process.env.CHEMI_TAB === "true"}>
-        <MileageDisplayProvider value={process.env.BYUS_DATA_ENVIRONMENT === "development"}>
+        <MileageDisplayProvider value={mileageDisplayEnabled()}>
         <GoodsMenuProvider enabled={process.env.KYAA_GOODS_MENU === "true"}>
         <AdRewardReleaseProvider enabled={process.env.KYAA_AD_CLICK_REWARD_ENABLED === "true"}>
         <AccountSwitchReleaseProvider enabled={accountSwitchEnabled({ APP_ENV: process.env.APP_ENV, NODE_ENV: process.env.NODE_ENV })}>

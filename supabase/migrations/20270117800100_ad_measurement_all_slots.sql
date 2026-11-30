@@ -2,6 +2,8 @@
 -- list lacked (localvibe, 2026-11-27) lost every view and every click. The ledger now checks the shape of the ad
 -- fields, and the report decides which ids are real ads (admin banners and the fixed ad cards).
 -- ORDER: apply before the web release (the new web sends adSlot). The old web keeps working with this applied.
+-- record_product_event_v1 is patched on the definition current at apply time, so the earlier patches of the same
+-- function stay (20270117300000 chemi_result_next, 20270117700000 channel "ai").
 begin;
 set local lock_timeout = '5s';
 

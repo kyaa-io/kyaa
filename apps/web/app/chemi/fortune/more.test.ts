@@ -69,6 +69,21 @@ describe("오늘의 운세 구체 풀이(CHEMI-FORTUNE-DEPTH-1128)", () => {
     expect(fortuneCoordi({ ...base, item: "나무 연필" }, "dosa")).toContain("나무 연필을 곁에 두고");
     expect(fortuneCoordi({ ...base, item: "물병" }, "plain")).toContain("물병을 곁에 두고");
   });
+  it("한국어 문장은 어느 말투·분야 조합에서도 채우지 않은 자리표시가 남지 않는다", () => {
+    for (const voice of voices) {
+      const texts = [
+        ...fields.map((field) => fortuneFieldTip(field, 70, voice)),
+        fortunePeriodHours("morning", luck, voice),
+        fortunePeriodHours("night", luck, voice),
+        fortuneOverview(sample, luck, voice),
+        fortuneCoordi({ color: "초록", item: "물병", direction: "동" }, voice),
+      ];
+      for (const text of texts) {
+        expect(text, voice).toBeTruthy();
+        expect(text, voice).not.toMatch(/\{\w+\}/);
+      }
+    }
+  });
   it("한국어가 아닌 12개 언어 모두 같은 구성(분야 18·분야 첫 문장·시간대·총운·코디)이 실제 문장으로 있다", () => {
     const sayFor = (locale: string): Say => (key, values) => {
       const template = catalogs[locale].readingUi[key];

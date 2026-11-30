@@ -6,7 +6,7 @@ import { useFanpageResource } from "@/features/fanpage/ui/use-fanpage-resource";
 import { usePreloadGroupResource } from "@/features/groups/ui/use-group-preload";
 import { useGroupRequest, useGroupResource } from "@/features/groups/ui/use-group-resource";
 import { useRankingResource } from "@/features/rankings/ui/use-ranking-resource";
-import { clearResources, invalidateAfterWrite, installResourceWriteWatch, ME_RESOURCE_FRESH_MS, peekResource, storeResource, syncResourceOwner } from "./resource-cache";
+import { clearResources, invalidateAfterWrite, installResourceWriteWatch, isResourceWrite, ME_RESOURCE_FRESH_MS, peekResource, storeResource, syncResourceOwner } from "./resource-cache";
 
 const identity = vi.hoisted(() => ({ owner: "owner-a", generation: 1 }));
 vi.mock("@/features/auth/client/cognito-auth", () => {
@@ -259,6 +259,18 @@ describe("an owner change", () => {
     await flushNotify();
     expect(screen.getByTestId("group")).toHaveTextContent("LOADING");
     finish(Response.json({ n: 9 }));
+  });
+});
+
+describe("the opened-post reward request", () => {
+  it("is not a write by itself, and a grant empties only my values", async () => {
+    expect(isResourceWrite("POST", "/api/me/dukjil/view-earn")).toBe(false);
+    syncResourceOwner("fan:view-earn");
+    storeResource("fan:view-earn /api/me/wallet", { balance: 1 });
+    storeResource("fan:view-earn /api/posts/p1", { post: 1 });
+    invalidateAfterWrite("/api/me/dukjil/view-earn");
+    expect(peekResource("fan:view-earn /api/me/wallet")).toBeUndefined();
+    expect(peekResource("fan:view-earn /api/posts/p1")).toBeDefined();
   });
 });
 

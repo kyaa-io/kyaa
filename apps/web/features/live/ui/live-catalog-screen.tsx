@@ -4,6 +4,7 @@ import { participationCopy } from "@/i18n/catalogs/features__schedules__ui__part
 import { toContentLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__live__ui__live-catalog-screen";
 import { additionalLocales, translate } from "@/i18n/messages";
+import { messages as newWindowMessages } from "@/i18n/catalogs/components__celebrity-fan-page";
 import { MyLiveCountdown } from "@/features/my/ui/my-live-countdown";
 import { CreatorAvatar } from "@/components/fan-ui/creator-avatar";
 
@@ -200,7 +201,7 @@ function LiveGroup({
                   >
                     <span className={styles.actionIcon} aria-hidden="true">{currentAction.icon}</span>
                     <span className={styles.actionLabel}>{currentAction.label}</span>
-                    {currentAction.external ? <span className={styles.srOnly}>새 창</span> : null}
+                    {currentAction.external ? <span className={styles.srOnly}>{locale === "ko" ? "새 창" : translate(locale, newWindowMessages.me1f5c62bd1d6, "new window")}</span> : null}
                     <ArrowRight aria-hidden="true" />
                   </Link>
                 )}

@@ -26,7 +26,7 @@ const channelLabels = {
   direct: { ko: "직접 방문", en: "Direct" }, search: { ko: "검색", en: "Search" },
   social: { ko: "소셜", en: "Social" }, email: { ko: "이메일", en: "Email" },
   paid: { ko: "광고", en: "Paid" }, referral: { ko: "외부 사이트", en: "Referral" },
-  internal: { ko: "사이트 내부", en: "Internal" },
+  ai: { ko: "AI 답변", en: "AI answers" }, internal: { ko: "사이트 내부", en: "Internal" },
 } as const;
 const landingLabels = {
   home: { ko: "홈", en: "Home" }, creator_directory: { ko: "팬페이지 목록", en: "Fan page directory" },

@@ -18,7 +18,7 @@ import { fill, getRunCopy, type RunCopy } from "./copy";
 import { ART_FILES, loadArt } from "./render";
 import { ResultStage } from "./result";
 import { SelectStage } from "./select";
-import type { Challenge, Character, Lobby, Rank, Result, Stage } from "./shared";
+import { characters, type Challenge, type Character, type Lobby, type Rank, type Result, type Stage } from "./shared";
 
 /** A lobby that has not answered by then shows the error line and its retry instead of waiting with no numbers. */
 const LOBBY_TIMEOUT_MS = 20_000;
@@ -42,6 +42,11 @@ export function RunScreen(props: { locale: AppLocale; share: string | null }) {
 function Session({ locale, share, auth }: { locale: AppLocale; share: string | null; auth: ReturnType<typeof useByUsAuth> }) {
   const [lobby, setLobby] = useState<Lobby>();
   const [character, setCharacter] = useState<Character>("changha");
+  // 결과 끝 '다른 최애' 칸은 최애를 주소(c)로 넘긴다.
+  useEffect(() => {
+    const picked = characters.find((id) => id === new URLSearchParams(window.location.search).get("c"));
+    if (picked) setCharacter(picked);
+  }, []);
   const copy = useMemo(() => getRunCopy(locale, lobby?.extraCost, character), [locale, lobby?.extraCost, character]);
   const names: Record<Character, string> = { changha: copy.changha, elina: copy.elina, yuna: copy.yuna };
   const number = new Intl.NumberFormat(locale);

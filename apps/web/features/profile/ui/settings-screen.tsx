@@ -980,7 +980,7 @@ export function SettingsScreen({ locale, initialSection = null }: { locale: Loca
         const token = await getAccessToken();
         return isCurrent() ? token : null;
       };
-      const result = await enablePushNotifications(guardedGetAccessToken);
+      const result = await enablePushNotifications(guardedGetAccessToken, "settings");
       if (!isCurrent()) return;
       const permissionAfterRequest =
         "Notification" in window ? Notification.permission : undefined;

@@ -4,6 +4,8 @@
 
 현재 CMS 공지와 LIVE 제목에는 외부 출처를 구분하는 필드가 없다(2026-11-05 결정: 출처 필드는 추가하지 않는다). 따라서 외부·내부 글을 가리지 않고 번역이 적용될 수 있다. 공지 상세는 제목과 본문이 하나의 번역/원문 토글을 따르고, LIVE 상세(이벤트 제목·미션 머리말 제목)에는 제목 옆 원문 토글이 있다. 목록·카드의 제목은 토글 없이 번역 시 `title` 속성으로만 원문이 보이므로 원문 확인은 상세에서 한다. 번역 표시는 원문 데이터와 별도 상태이며 실패 시 원문이 남는다는 점만 자동 테스트로 보장된다.
 
+홈 숏폼·숏폼 격자·숏폼 보기의 접힌 설명처럼 칸 전체가 링크인 자리는 번역하면 `번역`, 번역이 없거나 실패해 한글 원문이 남으면 `원문` 표식을 함께 보인다. 원문 보기는 숏폼 보기의 펼친 설명에 있다. kyaa 홈 공지와 팬페이지 공지의 제목은 번역하지 않고(2026-11-12 결정) 한국어가 아닌 화면에 한글 제목이면 `원문` 표식을 붙인다. 표식·검사 규칙은 아래 '화면 언어 검사' 절을 따른다.
+
 ## 수집·등록 계약
 
 - 원문 URL과 실제 출처에서 읽은 제목·캡션을 증거와 함께 실행 디렉터리에 보존한다. 메타 description의 좋아요·댓글 수, 계정명·게시일 래퍼를 작성자의 캡션으로 가져오지 않는다.
@@ -81,3 +83,32 @@ assertSourceOnlyLocalizations(input, cmsReadbackLocalizations);
 `home_shortform`(platform `instagram`)으로 동기화되어 홈·`/shorts`의 숏폼에 섞인다(`20261229000000_home_shortform_instagram.sql`).
 제목은 공지의 원문 캡션 발췌 그대로, 시각은 게시물 원본 시각이다. 앱 안 재생기는 없고 카드가 원 게시물(공통 UTM·클릭 측정 적용)을 연다.
 저장된 표지를 공개할 수 없는 릴스는 서버가 목록에서 뺀다. 사진 글(표지 없음)은 숏폼이 되지 않는다.
+
+## 화면 언어 검사 — 다른 언어 화면의 한글
+
+한국어가 아닌 화면(12개 언어)에 표식 없는 한글이 보이면 결함이다(FB-1129-I18N-LEAK-LINT, 2026-11-29 사용자 지시 "지침이 아니라 무조건 걸리게").
+
+### 검사 세 가지
+
+| 검사 | 무엇을 보나 | 언제 실패하나 | 도는 곳 |
+|---|---|---|---|
+| 코드 `scripts/hangul-lint.mjs` | `apps/web` 화면 코드의 한글 문자열(메시지 파일 `apps/web/i18n`·시험 제외) | 허용 목록 밖 새 한글, 허용 개수 초과 | `design-lint.mjs` 안에서: 커밋 훅·게이트 사전 검사·push 게이트·`Fan design system` CI. `pregate` 는 `apps/web/i18n/hangul-lint.test.ts`(모든 화면 소스를 관련 파일로 묶음) |
+| 화면 `apps/web/e2e/hangul-screen` | 홈·공지·숏폼·팬페이지·알림·MY·덕질 지갑·케미를 en·ja·zh-Hans·zh-Hant, 390·1440 으로 연 DOM 글자와 `aria-label`·`alt`·`title`·`placeholder` | 표식 없는 한글 1개 이상 | `npx playwright test --config apps/web/e2e/hangul-screen/playwright.config.ts`, `Fan design system` CI |
+| 데이터 `scripts/i18n-data-check.sql` | 공개 중인 크리에이터·홈 공지·팬페이지 공지·홈 배너·LIVE·추첨의 영어 행 누락, 영어 칸의 한글, 한국어 행 누락 | 실패시키지 않고 보고한다(읽기 전용) | 감독이 개발 DB 에 `psql -X -v ON_ERROR_STOP=1 -P footer=off -f scripts/i18n-data-check.sql` |
+
+화면 검사는 예시 데이터를 돌려주는 로컬 대역(`fixture-rest.mjs`)과 실제 `next dev` 로 돈다. 비밀 값과 실제 DB 가 필요 없다. 로그인 뒤 화면, 팬페이지의 게시판·인증 탭, 케미의 풀이 결과 화면은 보지 않는다.
+
+### 크리에이터 이름의 언어별 표기
+
+ko·en 이름은 `celebrity_localizations`, 나머지 11개 언어(ja·zh-Hans·zh-Hant·es·id·vi·th·pt·fr·ru·mn)는 `celebrities.display_names`(jsonb, 20270117300100)가 정본이다. 관리자 크리에이터 화면의 '언어별 이름'에서 저장하고(감사 기록 남김, 한글은 DB 가 거부), 비운 언어는 영문 이름으로 보인다. 앱은 `read_celebrity_display_names()` 를 60초마다 읽어(`server/content/creator-name-directory.ts`) 서버 화면과 `app/layout` 이 내려보내는 브라우저 화면의 `creatorName()` 에 쓴다. 읽기에 실패하면 코드 표(`features/fanpage/domain/creator-names.ts`)로 그린다. 빠진 언어 수는 `scripts/i18n-data-check.sql` 의 두 번째 표가 센다.
+
+### 한글을 남겨도 되는 방법
+
+- 코드: ko 이름의 항목(`ko:`, `labelsKo`), `locale === "ko"` 쪽 분기, `if (locale !== "ko") return` 아래, 값 비교·검색에 쓰는 문자열은 자동으로 넘어간다. 원문 데이터 한 줄은 `// hangul-ok: 이유`. 그 밖의 파일은 `scripts/hangul-lint-allow.json` 에 개수와 이유를 적고 **감독 승인**을 받는다. 개수가 줄면 `node scripts/hangul-lint.mjs --tighten` 으로 줄인다.
+- 화면: 원문은 `data-original-content` 와 함께 보이는 `data-original-mark`(원문·번역) 또는 번역 버튼이 같은 `data-original-scope` 안에 있어야 한다. 일부러 한글로 적는 자리는 `data-hangul-ok="이유"`.
+
+### 번역 데이터
+
+콘텐츠 언어는 `ko`·`en` 두 칸(`content_locale`)이다. 나머지 11개 언어는 저장 칸이 없고, 화면은 번역 서비스 결과(저장·캐시)나 영어·원문을 보인다. 크리에이터의 ja·th·ru 표기는 `features/fanpage/domain/creator-names.ts` 표가 맡는다.
+
+관리자 화면 제안(미구현): 공지·크리에이터·배너 목록의 각 행에 `영어 없음`·`영어 칸에 한글` 표시를 `i18n-data-check.sql` 과 같은 기준으로 붙이고, 저장할 때 영어 제목에 한글이 있으면 확인을 받는다.

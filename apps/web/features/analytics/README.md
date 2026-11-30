@@ -36,6 +36,10 @@
 
 익명 세션을 회원과 연결하거나 검색어를 회원 전환에 귀속하지 않는다. 페이지·유입 사이트별 방문은 기존 방문 통계를, 검색어별 노출·클릭은 Search Console을 사용한다. 수집 차단·누락이나 서버 측 측정 실패가 있을 수 있어 이 집계는 업무 원장을 대체하지 않는다. `20261018082738_acquisition_conversion_analytics.sql`을 앱보다 먼저 적용하며, 관련 웹 테스트와 `supabase/tests/acquisition_conversion_analytics.sql`로 권한·기간·중복·완료 조건·비공개 규칙을 검증한다.
 
+## AI 답변 유입 (채널 `ai`)
+
+ChatGPT·Perplexity·Claude·Gemini·Copilot 등의 답변에서 온 방문은 `referral`이 아니라 채널 `ai`로 센다(`acquisition-attribution.ts`의 `AI_ANSWER_HOSTS`, 정확히 일치하는 호스트만). 판정 순서: 명시한 `utm_medium` → 광고 클릭 ID → 어시스턴트가 스스로 붙이는 `utm_source`(ChatGPT는 `chatgpt.com`) → 이전 주소 호스트. 참조 주소가 사라진 방문도 `utm_source`로 잡힌다. 새 열·호스트 저장은 없고 `20270117700000_ai_referral_channel.sql`이 이벤트 입력과 유입 보고의 채널 허용 목록에 `ai`를 더할 뿐이다(`20270116030001`과 같은 방식). `/admin/traffic`의 방문 통계 "유입"과 유입 후 전환 표에 "AI 답변" 행으로 나온다. 1~4명 숨김 규칙은 그대로다. 이 변경 이전의 방문은 `referral`로 남아 있고 다시 나누지 않는다. 가입 때 쿠키의 첫 접점(`signupHandoff`)도 같은 판정을 쓴다. AI 서비스가 리퍼러 없이 열거나 앱 안 브라우저를 쓰면 `direct`로 보일 수 있어 실제보다 적게 잡힌다.
+
 ## 광고 도착의 캠페인·소재 값
 
 `acquisition.session_landing`·`acquisition.identified_handoff`와 가입 첫 접점 쿠키(`kyaa_ft`·`kyaa_lt`)는 `utm_campaign`·`utm_content`를 **이름 규칙**(`domain/utm-tag.ts`: 소문자로 바꾼 뒤 `^[a-z0-9][a-z0-9._-]{0,63}$`, 숫자 9자리 이상 연속·UUID 모양 제외)으로 받는다. 새 광고 이름(`raffle-x-ads`, `v2-soldout`)을 목록에 추가하지 않아도 남는다. URL·이메일·공백·한글·회원 식별자처럼 보이는 값은 버린다. `utm_source`·`utm_medium`은 채널 분류용이라 기존 고정 목록을 유지한다. 익명 도착 기록도 같은 값(`utmSource`·`utmMedium`·`utmCampaign`·`utmContent`·`referrerHost`·`landingPath`)을 속성에 평평하게 싣는다. 회원과 연결하는 값은 아니다. 이 변경 전에 이미 빈 값으로 저장된 기록은 복원하지 못한다.
@@ -93,7 +97,7 @@
 - **고유 방문**: 두 이벤트 모두 `anonymous_session_hash`(탭 세션 해시) 열을 가진다. 속성에 세션 값은 없다. `count(distinct anonymous_session_hash)`가 방문 수이며 사람 수가 아니다.
 - **DB 규칙**: `fan_ad_properties`는 값의 모양만 검사한다. 어떤 ID가 실제 광고인지는 보고 함수가 정한다(관리자 배너 + 고정 카드). 저장 규칙이 행을 거부하면 서버 로그에 `product_event_refused_by_ledger_rule`과 제약 이름이 남는다.
 - **보기**: `/admin/traffic`의 광고별 성과(월 합계·일별, CSV, 한국 시간), 광고주 주간 보고는 `supabase/reports/ad-weekly-report.sql`. 게시 중인 광고 배너는 기록이 0이어도 월 표에 남으므로 0이 이어지면 수집부터 확인한다.
-- **적용 순서**: `20270117300000_ad_measurement_all_slots.sql`을 웹보다 먼저 적용한다. 되돌릴 때는 웹 먼저.
+- **적용 순서**: `20270117800100_ad_measurement_all_slots.sql`을 웹보다 먼저 적용한다. 되돌릴 때는 웹 먼저.
 - **지난 기록**: 2026-11-27 저녁부터 이 변경이 배포되기 전까지 로컬바이브 노출과 광고 클릭은 DB가 거부해 남아 있지 않으며 복원할 수 없다.
 
 ## 첫 접점: 회원마다 한 줄 (2026-11-29, ATTRIBUTION-GAP-1128)
@@ -156,6 +160,7 @@
 - `raffle_next_step`: 응모 직후 '오늘 기회 늘리기' 카드에서 단계 버튼을 눌렀을 때. `step`은 `pick`(최애 고르기)·`attend`(출석)·`invite`(친구 초대).
 - `raffle_return`: 응모한 회원이 응모한 날의 다음 날부터 래플 화면을 다시 열었을 때 화면당 한 번. `day`는 응모 뒤 지난 날 수를 1·2·3(3~6일)·7(7일 이후)로 묶은 값이다. 날짜는 서버가 이벤트 시간대(한국 시간)로 세어 내려 주는 `daysSinceEntry`이며 브라우저 시계로 계산하지 않는다. 동의 뒤 gtag가 뜰 때까지 최대 5초 기다리고 못 뜨면 보내지 않는다.
 - `raffle_notify`: 같은 카드의 이벤트 소식 메일 동의를 바꾼 결과(`choice`=on/off).
+- `web_push_prompt`: 브라우저 알림 허락 묻기(응모 직후 `source`=raffle, 최애 고른 직후 favorite). `action`=shown(보임) · accept(우리 화면에서 알림 받기) · later(나중에, 7일 안 묻기) · granted(브라우저 허락 창에서 허용·구독 저장) · denied(브라우저에서 거절) · failed. 허락률 = granted ÷ shown.
 - 자체 기록은 새 이벤트 없이 기존 서버 기록으로 센다: 응모(`signup_raffle_entries`), 당일 행동(`signup_raffle_actions` 출석·댓글·Fan Passport·모임·초대), 재방문(로그인 상태 `page_view`·출석 등). 앱 안 브라우저 이동은 기존 `inapp_external_open`(`method=copy`)으로 센다.
 
 ## 알림 메일 (`event_reminder`, 2026-11-28)

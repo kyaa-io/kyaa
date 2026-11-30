@@ -25,6 +25,7 @@ import { showFanToast } from "@/components/fan-ui/fan-toast";
 import { celebrateReward } from "@/components/fan-ui/reward-celebration";
 import { EarnBadge } from "@/features/dukjil/ui/earn-badge";
 import type { AppLocale } from "@/i18n/locales";
+import { ResultLoop } from "@/features/chemi/ui/result/result-loop";
 import { useMobileResultAction, ResultActions, ShareSheet, type ShareVia } from "@/features/chemi/ui/result/result-actions";
 import { ShareLanding } from "@/features/chemi/ui/result/share-landing";
 import { completeShare } from "@/features/chemi/ui/complete-share";
@@ -677,6 +678,7 @@ export function FortuneResult({
         </footer>
       </aside>
       {mobileAction && <div className={styles.mobileCta}>{primaryAction}</div>}
+      <ResultLoop locale={locale} content="fortune" character={character} />
       <ShareSheet open={shareOpen} onOpenChange={setShareOpen} sharing={sharing} onShare={(via) => void share(via)}>
         <div className={styles.shareCard}>
           <img src={`/chemi/fortune/avatar-${character}-v1.jpg`} alt="" />

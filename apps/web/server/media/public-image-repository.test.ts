@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/data/client", () => ({ createClient: vi.fn() }));
@@ -18,6 +19,18 @@ describe("public image repository", () => {
     await expect(repository.register(actor, "44444444-4444-4444-8444-444444444444", image)).resolves.toEqual(asset);
     expect(upload).toHaveBeenCalledWith(`public-image-assets/${"a".repeat(64)}.webp`, image.bytes, expect.objectContaining({ upsert: false }));
     expect(rpc).toHaveBeenCalledWith("register_admin_public_image_asset", expect.objectContaining({ p_actor_app_user_id: actor.appUserId, p_content_sha256: "a".repeat(64), p_byte_size: 3 }));
+  });
+
+  it("stores the same content-addressed public file with no upload record when no admin is acting", async () => {
+    const upload = vi.fn(async () => ({ data: null, error: { message: "Object already exists", statusCode: "409" } }));
+    const getPublicUrl = vi.fn((path: string) => ({ data: { publicUrl: `https://assets.example/cms-assets/${path}` } }));
+    const rpc = vi.fn();
+    const repository = new PublicImageRepository({ storage: { from: vi.fn(() => ({ upload, getPublicUrl })) }, rpc } as never, "https://project.supabase.co");
+    const source = await sharp({ create: { width: 960, height: 504, channels: 3, background: "#d11b62" } }).webp().toBuffer();
+    const stored = await repository.normalizeAndStore(new Uint8Array(source));
+    expect(stored.url).toMatch(/^https:\/\/assets\.example\/cms-assets\/public-image-assets\/[0-9a-f]{64}\.webp$/);
+    expect(upload).toHaveBeenCalledWith(expect.stringMatching(/^public-image-assets\//), expect.anything(), expect.objectContaining({ upsert: false, contentType: "image/webp" }));
+    expect(rpc).not.toHaveBeenCalled();
   });
 
   it("does not hide a non-duplicate storage failure behind metadata registration", async () => {

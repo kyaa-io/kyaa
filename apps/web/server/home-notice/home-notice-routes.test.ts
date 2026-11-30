@@ -20,6 +20,7 @@ function setup(rpcResult: { data: unknown; error: { message: string } | null } =
     authorize: vi.fn(async () => session),
     repository: new HomeNoticeRepository({ rpc } as never),
     registerImage: vi.fn(async () => ({ url: "https://db.test/storage/v1/object/public/cms-assets/public-image-assets/x.webp" })),
+    attachLinkCards: vi.fn(async (_actor, _correlationId, bodies) => bodies),
     invalidatePublicContent: vi.fn(),
   };
   return { rpc, deps, handlers: createHomeNoticeAdminHandlers(() => deps) };
@@ -34,6 +35,18 @@ describe("home notice admin route", () => {
     expect(await response.json()).toEqual({ id: "b0000000-0000-4000-8000-000000000001" });
     expect(rpc).toHaveBeenCalledExactlyOnceWith("save_admin_home_notice", expect.objectContaining({ p_category: "event", p_slug: "r8data-route", p_notice_id: null, p_title_en: "Notice" }));
     expect(deps.invalidatePublicContent).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves the bodies the link-card step returns, and reads no address for a body the save refuses", async () => {
+    const { rpc, deps, handlers } = setup();
+    const carded = { type: "doc", content: [{ type: "paragraph", attrs: { linkCard: { href: "https://news.example/a" } }, content: [{ type: "text", text: "https://news.example/a" }] }] };
+    vi.mocked(deps.attachLinkCards).mockResolvedValueOnce([carded, doc("Body")]);
+    expect((await handlers.POST(post(save()))).status).toBe(200);
+    expect(rpc).toHaveBeenCalledWith("save_admin_home_notice", expect.objectContaining({ p_body_ko: carded, p_body_en: doc("Body") }));
+    vi.mocked(deps.attachLinkCards).mockClear();
+    const refused = { type: "doc", content: [{ type: "script" }] };
+    expect((await handlers.POST(post(save({ localizations: { ko: { title: "공지", body: refused }, en: { title: "Notice", body: doc("Body") } } })))).status).toBe(400);
+    expect(deps.attachLinkCards).not.toHaveBeenCalled();
   });
 
   it.each([
