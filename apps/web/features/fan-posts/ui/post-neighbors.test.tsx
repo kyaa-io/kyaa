@@ -47,6 +47,23 @@ it("keeps two rows of height while loading and offers one retry on failure", () 
   expect(state.retry).toHaveBeenCalledTimes(1);
 });
 
+it("shows the same photo cell as the post list for the first photo or video, and no cell without one", () => {
+  state.answer = { status: "ready", data: {
+    newer: { ...post("new"), assets: [{ id: "first", width: 4, height: 3 }, { id: "second", width: 4, height: 3 }] },
+    older: { ...post("old"), video: { id: "clip" } },
+  } };
+  const media = show();
+  expect([...media.container.querySelectorAll("[data-fan-post-thumb] img")].map(image => image.getAttribute("src")))
+    .toEqual(["/api/content-assets/first?size=thumbnail", "/api/fan-posts/media/clip?variant=thumbnail"]);
+  // A photo that cannot be read leaves no empty box behind.
+  fireEvent.error(media.container.querySelector("[data-fan-post-thumb] img")!);
+  expect(media.container.querySelector('[data-side="newer"] [data-fan-post-thumb]')).toBeNull();
+  media.unmount();
+  // An img request carries no login, so a members-only post stays text only, as in the list.
+  state.answer = { status: "ready", data: { newer: { ...post("members"), visibility: "members", assets: [{ id: "locked", width: 4, height: 3 }] }, older: post("plain") } };
+  expect(show().container.querySelector("[data-fan-post-thumb]")).toBeNull();
+});
+
 it("names the list and both directions in all 13 languages", () => {
   expect(APP_LOCALES).toHaveLength(13);
   for (const locale of APP_LOCALES) expect(neighborLabels[locale].every(label => label.trim().length > 0)).toBe(true);
