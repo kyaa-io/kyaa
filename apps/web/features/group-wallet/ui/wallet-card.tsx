@@ -1,7 +1,6 @@
 "use client";
 import { formatMileage } from "@/i18n/format-mileage";
 import { RewardIcon } from "@/components/fan-ui/reward-icon";
-import { ArrowRight } from "lucide-react";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import type { ReactNode } from "react";
@@ -11,7 +10,7 @@ import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { POINT_COIN_SRC } from "@/features/dukjil/ui/earn-badge";
 import type { AppLocale } from "@/i18n/locales";
 import { useMileageDisplay } from "@/i18n/mileage-display";
-import { ticketSingular, walletCopy, walletHelpCopy } from "./copy";
+import { walletCopy, walletHelpCopy } from "./copy";
 import { HelpHint } from "./help-hint";
 import styles from "./wallet-card.module.css";
 
@@ -49,11 +48,6 @@ export function WalletBalances({ locale, points, tickets }: { locale: AppLocale;
     <div className={styles.balance} data-summary="points"><dt className={styles.label}><span>{w.points}</span><HelpHint label={h.label} text={h.points} /></dt><Value locale={locale} slot={points} mileage coin /></div>
     <div className={styles.balance}><dt className={styles.label}><RewardIcon kind="ticket" alt="" width={20} height={20} /><span>{locale === "ko" ? "응모권" : w.tickets}</span><HelpHint label={h.label} text={h.tickets} /></dt><Value locale={locale} slot={tickets} unit={locale === "ko" ? "장" : undefined} /></div>
   </dl>;
-}
-
-export function WalletRate({ locale, pointCost }: { locale: AppLocale; pointCost: number }) {
-  const w = walletCopy(locale);
-  return <div className={styles.rate}><span>{formatMileage(pointCost, locale)}</span><ArrowRight size={18} aria-hidden="true" /><span>{locale === "ko" ? "1장" : `1 ${ticketSingular[locale] ?? w.tickets}`}</span></div>;
 }
 
 export type WalletCardState =

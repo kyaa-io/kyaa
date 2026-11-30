@@ -72,5 +72,5 @@ export function AuthenticatedMedia({ asset, locale, alt, play = false, original 
     return wantVideo ? <span className={styles.videoPoster} ref={gate.ref}>{image}<FanIconButton className={styles.posterPlay} aria-label={feedVideoCopy(locale).play} onClick={gate.request}><FanIcon icon={Play} size={24} /></FanIconButton></span> : image;
   }
   if (!current?.failed) return <span ref={wantVideo ? gate.ref : undefined} className={asset.kind === "video" ? `${styles.mediaLoading} ${styles.videoThumb}` : styles.mediaLoading} aria-busy="true" style={{ aspectRatio: `${asset.width}/${asset.height}` }}><FanSkeleton shape="block" width="100%" height="100%" /></span>;
-  return <span className={styles.status} role="status">{copy.photoFailed}{retryable && <FanAction variant="neutral" type="button" onClick={() => setRetry(value => value + 1)}>{copy.retry}</FanAction>}</span>;
+  return <span className={styles.status} role="status">{asset.kind === "video" ? copy.videoFailed : copy.photoFailed}{retryable && <FanAction variant="neutral" type="button" onClick={() => setRetry(value => value + 1)}>{copy.retry}</FanAction>}</span>;
 }
