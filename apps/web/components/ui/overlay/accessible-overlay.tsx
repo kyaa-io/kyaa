@@ -25,6 +25,12 @@ const overlayHosts: HTMLElement[] = [];
 const originalBodyState = new Map<HTMLElement, { inert: boolean; ariaHidden: string | null }>();
 let originalBodyStyle = { overflow: "", position: "", top: "", width: "" };
 let lockedScrollY = 0;
+// 마지막 입력이 키보드였는지. 열릴 때 초점을 옮기면 브라우저는 입력이 없었던 경우에도 초점 테두리를 그려서, 열린 방식으로 따로 가린다.
+let lastInputWasKeyboard = false;
+if (typeof document !== "undefined") {
+  document.addEventListener("keydown", () => { lastInputWasKeyboard = true; }, true);
+  document.addEventListener("pointerdown", () => { lastInputWasKeyboard = false; }, true);
+}
 
 function syncDocumentIsolation() {
   if (!document.body) return;
@@ -250,6 +256,7 @@ export function AccessibleOverlay({
         : focusableWithin(content).find((element) => element.hasAttribute("data-autofocus"))
           ?? focusableWithin(content)[0]
         ?? content;
+      content.dataset.focusSource = lastInputWasKeyboard ? "keyboard" : "pointer";
       preferred.focus();
     });
     return () => cancelAnimationFrame(frame);
@@ -260,6 +267,7 @@ export function AccessibleOverlay({
     const activeHost = host;
     function handleKeyDown(event: KeyboardEvent) {
       if (!isTopOverlay(activeHost)) return;
+      if (contentRef.current) contentRef.current.dataset.focusSource = "keyboard";
       if (event.key === "Escape" && closeOnEscape && !busy) {
         event.preventDefault();
         event.stopPropagation();
