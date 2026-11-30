@@ -81,8 +81,8 @@ As of **Nov 28, 2026 (KST)**.
 | **Proof of Fandom** | True fans are identified by their actual fan activity and an NFT passport, not by follower counts or token holdings. |
 | **On-chain Fan Data** | At least 12 types of fan activity are recorded on GIWA as verifiable fan data. |
 | **Fandom as an Asset** | Ongoing activity connects to points, fan tiers and benefits. |
-| **Creator IP Monetization** | Creator IP content is available in the Chemi tab as a beta feature. Paid content, memberships and commerce are on the [roadmap](#roadmap). |
-| **Creator Growth** | A path from a creator's first true fans to an independent fan community. The 100 True Fans Challenge is [planned](#roadmap). |
+| **Creator IP Monetization** | Creator IP content is available in the Chemi tab as a beta feature. Paid content, memberships and commerce are on the [roadmap](#development-roadmap). |
+| **Creator Growth** | A path from a creator's first true fans to an independent fan community. The 100 True Fans Challenge is [planned](#development-roadmap). |
 
 ## How Proof of Fandom works
 
@@ -142,6 +142,16 @@ How they connect:
 
 ## Architecture
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/architecture-dark.svg">
+    <img src=".github/assets/architecture.svg" width="820" alt="Kyaa architecture on AWS: fans reach the Next.js app on Amazon ECS with Fargate through Amazon CloudFront and AWS WAF, with Privy for login. Data goes through PostgREST to Amazon RDS for PostgreSQL and media to Amazon S3. Workers on AWS Lambda connect PostgREST, IPFS and GIWA Sepolia.">
+  </picture>
+</p>
+
+<details>
+<summary>Text version</summary>
+
 ```mermaid
 flowchart TB
     Fan["Fan (web browser)"] --> Edge["Amazon CloudFront + WAF"]
@@ -155,6 +165,10 @@ flowchart TB
     Workers --> IPFS["IPFS metadata"]
     Workers <--> GIWA["GIWA Sepolia<br/>ActionHub · Passport · Stamp"]
 ```
+
+</details>
+
+<sub>Product names and logos are trademarks of their respective owners; their use does not imply endorsement. Vercel, the Vercel design, Next.js and related marks, designs and logos are trademarks or registered trademarks of Vercel, Inc. or its affiliates in the US and other countries. The [IPFS logo](https://github.com/ipfs-inactive/logo) is licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).</sub>
 
 The database is the source of truth for activity, points and eligibility. GIWA is the public ownership and verification layer. Mint jobs are leased and retried safely: the worker saves the signed transaction before broadcasting it, so a retry resends the same transaction instead of minting twice ([worker notes](apps/worker/README.md)).
 
@@ -219,7 +233,7 @@ Running the full web app also needs your own Privy app and database. Start from 
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
-## Roadmap
+## Development Roadmap
 
 **Shipped:** ActionHub, Fan Passport and Stamp deployed on GIWA Sepolia (September 2026, first record on Sep 13) · Chemi tab beta (Nov 23, 2026).
 
