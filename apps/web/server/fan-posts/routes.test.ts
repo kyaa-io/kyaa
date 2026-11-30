@@ -51,6 +51,23 @@ describe("fan content trust boundary", () => {
     expect((await h.neighbors(request("GET", undefined, url, false), "not-a-uuid")).status).toBe(400);
   });
 
+  it("says how many board rows come before a post for the verified viewer, and nothing for a post they cannot see there", async () => {
+    const d = dependencies(), h = createContentHandlers(d), url = `https://byus.test/api/posts/${id}/board-position?locale=ko`;
+    d.rpc.mockResolvedValue({ before: 12 });
+    const response = await h.boardPosition(request("GET", undefined, url, false), id);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ before: 12 });
+    expect(d.rpc).toHaveBeenLastCalledWith("read_post_board_position", { p_app_user_id: null, p_post_id: id, p_locale: "ko" });
+    expect(d.authorize).not.toHaveBeenCalled();
+    await h.boardPosition(request("GET", undefined, url), id);
+    expect(d.rpc).toHaveBeenLastCalledWith("read_post_board_position", { p_app_user_id: owner, p_post_id: id, p_locale: "ko" });
+    d.rpc.mockResolvedValue(null);
+    expect((await h.boardPosition(request("GET", undefined, url, false), id)).status).toBe(404);
+    expect((await h.boardPosition(request("GET", undefined, url, false), "not-a-uuid")).status).toBe(400);
+    d.rpc.mockResolvedValue({ before: -1 });
+    expect((await h.boardPosition(request("GET", undefined, url, false), id)).status).toBe(503);
+  });
+
   it("fills a post page after excluding the current post and resumes after the last visible post", async () => {
     const d = dependencies(), h = createContentHandlers(d);
     const first = { ...post, id: owner };
@@ -65,22 +82,6 @@ describe("fan content trust boundary", () => {
     const next = await h.posts(request("GET", undefined, `${url}&cursor=${data.nextCursor}`), "artist");
     expect(await next.json()).toEqual({ items: [second], nextCursor: null });
     expect(d.rpc).toHaveBeenLastCalledWith("read_fan_posts", expect.objectContaining({ p_before_id: first.id }));
-  });
-
-  it("leaves out up to three posts (the one being read and its neighbours) and still fills the page", async () => {
-    const d = dependencies(), h = createContentHandlers(d);
-    const [a, b, c, e, f] = [1, 2, 3, 4, 5].map(n => ({ ...post, id: `4000000${n}-0000-4000-8000-000000000001` }));
-    d.rpc.mockResolvedValue({ items: [a, b, c, e, f], hasMore: true });
-    const url = `https://byus.test/api/posts?limit=2&exclude=${a.id}&exclude=${b.id}&exclude=${e.id}`;
-    const data = await (await h.posts(request("GET", undefined, url), "artist")).json();
-    expect(d.rpc).toHaveBeenLastCalledWith("read_fan_posts", expect.objectContaining({ p_limit: 5 }));
-    expect(data.items.map((item: { id: string }) => item.id)).toEqual([c.id, f.id]);
-    expect(JSON.parse(Buffer.from(data.nextCursor, "base64url").toString())).toMatchObject({ id: f.id });
-    d.rpc.mockClear();
-    const four = `https://byus.test/api/posts?limit=2&exclude=${a.id}&exclude=${b.id}&exclude=${c.id}&exclude=${e.id}`;
-    expect((await h.posts(request("GET", undefined, four), "artist")).status).toBe(400);
-    expect((await h.posts(request("GET", undefined, `https://byus.test/api/posts?limit=48&exclude=${a.id}&exclude=${b.id}&exclude=${c.id}`), "artist")).status).toBe(400);
-    expect(d.rpc).not.toHaveBeenCalled();
   });
 
   it("keeps the pin order in official-news cursors and isolates that cursor from post pages", async () => {

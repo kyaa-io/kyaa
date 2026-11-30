@@ -7,7 +7,7 @@ import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
 import { withTranslationLease, type FailureHold } from "@/server/content-translation/lease";
 import { reserveTranslation } from "@/server/content-translation/reserve";
 import { postTitleSlots } from "@/features/fan-posts/domain/post-title-slots";
-import { type FanPost, slotTranslationSchema, postReactionInputSchema, postReactionSchema, assetSchema, blocksSchema, commentSchema, createCommentSchema, boardCreatePostSchema, boardEditPostSchema, postAttachmentPolicySchema, noticeSchema, postSchema, postNeighborsSchema, reportInputSchema, adminReportSchema, adminReportSummarySchema, targetSchema, translationInputSchema, translationSchema } from "@/features/fan-posts/domain/content";
+import { type FanPost, slotTranslationSchema, postReactionInputSchema, postReactionSchema, assetSchema, blocksSchema, commentSchema, createCommentSchema, boardCreatePostSchema, boardEditPostSchema, postAttachmentPolicySchema, noticeSchema, postSchema, postNeighborsSchema, postBoardPositionSchema, reportInputSchema, adminReportSchema, adminReportSummarySchema, targetSchema, translationInputSchema, translationSchema } from "@/features/fan-posts/domain/content";
 import { boundedJson, boundedMultipart, CertificationBodyError, json } from "@/server/certification/certification-http";
 import { MAX_PUBLIC_IMAGE_BYTES, MAX_PUBLIC_IMAGE_MULTIPART_BYTES, PublicImageError } from "@/server/media/public-image-processing";
 import type { FanpageDependencies } from "@/server/fanpage/routes";
@@ -165,9 +165,9 @@ function page<T extends { id: string; createdAt: string }>(schema: z.ZodType<T>,
   const last = data.items.at(-1);
   return { items: data.items, nextCursor: data.hasMore && last ? Buffer.from(JSON.stringify({ at: last.createdAt, id: last.id })).toString("base64url") : null };
 }
-function postPage(raw: unknown, sort: "latest" | "popular", limit: number, exclude: readonly string[] = []) {
+function postPage(raw: unknown, sort: "latest" | "popular", limit: number, exclude?: string) {
   const data = checked(z.object({ items: z.array(postSchema).max(50), hasMore: z.boolean() }).strict(), raw);
-  const eligible = data.items.filter(item => !exclude.includes(item.id));
+  const eligible = exclude ? data.items.filter(item => item.id !== exclude) : data.items;
   const items = eligible.slice(0, limit);
   const last = items.at(-1);
   const nextCursor = (data.hasMore || eligible.length > limit) && last ? Buffer.from(JSON.stringify({
@@ -230,11 +230,9 @@ export function createContentHandlers(deps: ContentDependencies) {
       const p_app_user_id = await owner(request, request.method === "GET");
       if (request.method === "GET") {
         const params = postPageParams(request);
-        // Up to three repeated `exclude`: the post being read and its two neighbours. That many extra rows are read so the page stays full.
-        const exclude = z.array(z.uuid()).max(3).parse(new URL(request.url).searchParams.getAll("exclude"));
-        const p_limit = params.p_limit + exclude.length;
-        if (p_limit > 50) throw new Error("FAN_WEB_INVALID_INPUT");
-        const raw = await deps.rpc("read_fan_posts", { p_app_user_id, p_slug: slug, ...params, p_limit });
+        const exclude = z.uuid().optional().parse(one(new URL(request.url), "exclude"));
+        if (exclude && params.p_limit === 50) throw new Error("FAN_WEB_INVALID_INPUT");
+        const raw = await deps.rpc("read_fan_posts", { p_app_user_id, p_slug: slug, ...params, p_limit: params.p_limit + (exclude ? 1 : 0) });
         if (raw === null) throw new Error("FAN_WEB_NOT_FOUND");
         return json(postPage(raw, params.p_sort, params.p_limit, exclude));
       }
@@ -276,6 +274,14 @@ export function createContentHandlers(deps: ContentDependencies) {
       // null: this viewer cannot read the post itself, so nothing about the posts around it is answered.
       if (raw === null) throw new Error("FAN_WEB_NOT_FOUND");
       return json(checked(postNeighborsSchema, raw));
+    }),
+    // How many rows of this post's fan board come before it, so the list under the post opens at the page that holds it.
+    boardPosition: (request: Request, id: string) => run(async () => {
+      z.uuid().parse(id);
+      const p_app_user_id = await owner(request, true);
+      const raw = await deps.rpc("read_post_board_position", { p_app_user_id, p_post_id: id, p_locale: pageParams(request).p_locale });
+      if (raw === null) throw new Error("FAN_WEB_NOT_FOUND");
+      return json(checked(postBoardPositionSchema, raw));
     }),
     comments: (request: Request, id: string) => run(async () => {
       z.uuid().parse(id);
