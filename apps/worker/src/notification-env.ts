@@ -27,6 +27,9 @@ const baseSchema = z
       .refine((v) => v.startsWith("mailto:") || v.startsWith("https://")),
     WEB_PUSH_VAPID_PUBLIC_KEY: z.string().regex(/^[A-Za-z0-9_-]{80,120}$/),
     WEB_PUSH_VAPID_PRIVATE_KEY: z.string().regex(/^[A-Za-z0-9_-]{40,60}$/),
+    // Browser pushes of new creator posts and raffle results (WEB-PUSH-ENABLE-1129), and the one-a-day cap that the older
+    // push queue shares with them. Off until the environment sets it to enabled.
+    WEB_PUSH_DIGEST_MODE: z.enum(["disabled","enabled"]).default("disabled"),
     GROUP_INVITATION_EMAIL_MODE: z.enum(["disabled","test_sink","ses_email"]).default("disabled"),
     GROUP_INVITATION_TOKEN_KEY: z.string().regex(/^[a-f0-9]{64}$/i).optional(),
     BUSINESS_INQUIRY_MODE: z.enum(["disabled","ses_email"]).default("disabled"),

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicAuthorTierSchema } from "@/features/rewards/domain/public-author-tier";
+import { publicAuthorStageSchema, publicAuthorTierSchema } from "@/features/rewards/domain/public-author-tier";
 import { publicAvatarUrlSchema } from "../../profile/domain/avatar";
 import { APP_LOCALES } from "@/i18n/locales";
 
@@ -8,7 +8,7 @@ export type TargetType = z.infer<typeof targetTypeSchema>;
 export const visibilitySchema = z.enum(["public", "members"]);
 const instant = z.iso.datetime({ offset: true });
 
-export const authorSchema = z.object({ nickname: z.string().min(1).max(80), avatarUrl: publicAvatarUrlSchema, tier: publicAuthorTierSchema.optional() });
+export const authorSchema = z.object({ nickname: z.string().min(1).max(80), avatarUrl: publicAvatarUrlSchema, tier: publicAuthorTierSchema.optional(), stage: publicAuthorStageSchema });
 export const assetSchema = z.object({ id: z.uuid(), width: z.number().int().positive(), height: z.number().int().positive() }).strict();
 export type ContentAsset = z.infer<typeof assetSchema>;
 export const postSchema = z.object({
@@ -38,6 +38,8 @@ export const commentSchema = z.object({
 }).strict();
 export type PostComment = z.infer<typeof commentSchema>;
 export const postPageSchema = z.object({ items: z.array(postSchema).max(50), nextCursor: z.string().nullable() }).strict();
+/** The next newer and the next older post of the same fan board that this viewer can read; null where there is none. */
+export const postNeighborsSchema = z.object({ newer: postSchema.nullable(), older: postSchema.nullable() }).strict();
 export const commentPageSchema = z.object({ items: z.array(commentSchema).max(50), nextCursor: z.string().nullable() }).strict();
 export const savePostSchema = z.object({ body: z.string().trim().max(5000), visibility: visibilitySchema, assetIds: z.array(z.uuid()).max(4) }).strict()
   .refine(value => value.body.length > 0 || value.assetIds.length > 0, "Content required")

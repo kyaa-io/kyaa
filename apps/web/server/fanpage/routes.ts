@@ -1,5 +1,5 @@
 import "server-only";
-import type { UnverifiedCreators } from "@/server/rankings/unlisted-creators";
+import type { CreatorsWithoutOfficialMark, UnverifiedCreators } from "@/server/rankings/unlisted-creators";
 import { z } from "zod";
 import { AuthError } from "../../features/auth/domain/auth-errors";
 import { celebritySlugSchema, commentAuthorSchema, commentReactionResultSchema, commentReactionSchema, commentsSchema, fanpageSummarySchema, leaderboardCategorySchema, leaderboardResponseSchema, postCommentSchema } from "../../features/fanpage/domain/community";
@@ -14,6 +14,8 @@ export interface FanpageDependencies {
   resolveCreatorId?: (slug: string) => Promise<string | null>;
   /** Fan-made (Unverified) creator pages, for the lists and marks that leave them out. Absent: none are left out. */
   unverifiedCreators?: () => Promise<UnverifiedCreators>;
+  /** Creator pages whose kyaa official mark alone is switched off (they stay on every list). Absent: none. */
+  creatorsWithoutOfficialMark?: () => Promise<CreatorsWithoutOfficialMark>;
 }
 /**
  * A reaction or a comment on a notice (아티스트 소식) pays by the fan board's rules through the same `record_dukjil_action` call: the

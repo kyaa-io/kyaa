@@ -16,6 +16,7 @@ vi.mock("@/components/byus-session-provider", () => ({ useByUsSession: () => sta
 vi.mock("@/components/fan-ui/fan-star-action", () => ({ FanStarAction: ({ label, href }: { label: string; href: string }) => <a href={href}>{label}</a> }));
 
 import { GroupChatPanel } from "./group-chat-panel";
+import { GROUP_CHAT_JUMP_UNREAD_EVENT } from "./use-chat-unread";
 import { CreatorEntryToast } from "./creator-entry-toast";
 import { groupTabItems } from "./group-tab-links";
 import { useOnlineCreators } from "@/features/rankings/ui/use-online-creators";
@@ -43,6 +44,26 @@ describe("채팅방 패널", () => {
     expect(screen.queryByText("Online")).not.toBeInTheDocument();
     act(() => screen.getByRole("button", { name: "room:page-1" }).click());
     expect(screen.getByText(/Online/)).toHaveTextContent("Online 3");
+  });
+  it.each([[0, null], [3, "안 읽은 메시지 3"], [120, "안 읽은 메시지 99+"]])("안 읽은 메시지 %i개: 머리 알약 %s, 누르면 방 안 경계선으로 보내는 신호", async (count, label) => {
+    const request = vi.fn().mockResolvedValue({ unreadCount: count });
+    state.auth = { ready: true, authenticated: true, ownerKey: "fan:1", request } as typeof state.auth;
+    state.resource = { ...state.resource, data: { items: [], canSend: true, artist: false } };
+    const jump = vi.fn();
+    window.addEventListener(GROUP_CHAT_JUMP_UNREAD_EVENT, jump);
+    render(<GroupChatPanel pageId="page-1" locale="ko" roomHref="/elina?locale=ko&tab=rooms" />);
+    await waitFor(() => expect(request).toHaveBeenCalledWith("/api/groups/page-1/chat?unread=1"));
+    if (!label) { expect(screen.queryByText(/^안 읽은 메시지/)).not.toBeInTheDocument(); }
+    else { act(() => screen.getByRole("button", { name: label }).click()); expect(jump).toHaveBeenCalledTimes(1); }
+    window.removeEventListener(GROUP_CHAT_JUMP_UNREAD_EVENT, jump);
+  });
+  it("들어갈 수 없는 사람(403)에게는 안 읽은 수를 묻지도 보이지도 않는다", () => {
+    const request = vi.fn().mockResolvedValue({ unreadCount: 7 });
+    state.auth = { ready: true, authenticated: true, ownerKey: "fan:1", request } as typeof state.auth;
+    state.resource = { ...state.resource, error: true, failure: { status: 403 } };
+    render(<GroupChatPanel pageId="page-1" locale="ko" roomHref="/elina?locale=ko&tab=rooms" />);
+    expect(request).not.toHaveBeenCalled();
+    expect(screen.queryByText(/^안 읽은 메시지/)).not.toBeInTheDocument();
   });
   it("팬페이지 탭 이름은 채팅방, 다른 모임은 그대로", () => {
     expect(groupTabItems("ko", false, true).find((item) => item.key === "rooms")?.label).toBe("채팅방");

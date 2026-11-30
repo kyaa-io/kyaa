@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { createClient } from "@/server/data/client";
 import { createCreatorAvatarReader, type CreatorAvatarReader } from "./creator-avatars";
+import { creatorName } from "@/features/fanpage/domain/creator-names";
 import { snsIngestSlug } from "@/server/sns-ingest/source-url";
 import { readUnverifiedCreators } from "@/server/rankings/unlisted-creators";
 import { homeGalleryPageSchema, homeShortRowsPageSchema, type HomeGalleryPage, type HomeShort } from "@/features/home/domain/home-gallery";
@@ -49,6 +50,11 @@ export class HomeGalleryRepository {
     return hidden.size ? items.filter(item => !item.creator || !hidden.has(item.creator.slug)) : items;
   }
 
+  /** SQL falls back to the Korean name when a creator has no English one; the English read shows the name table's spelling instead. */
+  private named<T extends { creator?: { slug: string; name: string } }>(locale: "ko" | "en", items: T[]): T[] {
+    return items.map(item => item.creator ? { ...item, creator: { ...item.creator, name: creatorName(item.creator.slug, locale, item.creator.name) } } : item);
+  }
+
   async listPublished(locale: "ko" | "en", input: { limit: number; cursor?: string | null }): Promise<HomeGalleryPage> {
     const cursor = input.cursor ? decodeHomeGalleryCursor(input.cursor) : { offset: 0 };
     if (cursor === null) throw new HomeGalleryRepositoryError("Invalid home gallery cursor");
@@ -56,7 +62,7 @@ export class HomeGalleryRepository {
       ? { p_after_rank: cursor.after.rank, p_after_at: cursor.after.at, p_after_id: cursor.after.id }
       : { p_offset: cursor.offset };
     const page = await this.readPage(locale, input.limit, from);
-    return { items: await this.withoutUnverified(page.items), nextCursor: page.hasMore && page.last ? encodeHomeGalleryCursor(page.last) : null };
+    return { items: this.named(locale, await this.withoutUnverified(page.items)), nextCursor: page.hasMore && page.last ? encodeHomeGalleryCursor(page.last) : null };
   }
 
   private async readPage(locale: "ko" | "en", limit: number, from: { p_offset: number } | { p_after_rank: number; p_after_at: string; p_after_id: string }, homePool = false) {
@@ -71,7 +77,7 @@ export class HomeGalleryRepository {
     const seen = new Set<string>();
     const items = pages.flatMap(page => page.items).filter(item => !seen.has(item.id) && seen.add(item.id));
     const last = pages.at(-1);
-    return { items: await this.withoutUnverified(items), nextCursor: last?.hasMore && last.last ? encodeHomeGalleryCursor(last.last) : null };
+    return { items: this.named(locale, await this.withoutUnverified(items)), nextCursor: last?.hasMore && last.last ? encodeHomeGalleryCursor(last.last) : null };
   }
 
   /** The creator's own profile photo, so a short's caption shows the real avatar. A creator without one keeps the default icon. */
@@ -104,7 +110,7 @@ export class HomeGalleryRepository {
     const seen = new Set<string>();
     const items = pages.flatMap(page => page.items).filter(item => !seen.has(item.id) && seen.add(item.id));
     const shown = await this.playableShorts(items);
-    return this.withoutUnverified(shown);
+    return this.named(locale, await this.withoutUnverified(shown));
   }
 
   /** Public like totals for the videos, a few reads of up to LIKES_BATCH ids; a video without a total (not public) counts 0. */
@@ -132,7 +138,7 @@ export class HomeGalleryRepository {
       const { data, error } = await this.db.rpc("read_public_home_shortform_page", { p_locale: locale, p_offset: offset, p_limit: SHORTS_READ });
       if (error) throw new HomeGalleryRepositoryError(error.message);
       const page = homeShortRowsPageSchema.parse(data);
-      items.push(...await this.withoutUnverified(await this.playableShorts(page.items)));
+      items.push(...this.named(locale, await this.withoutUnverified(await this.playableShorts(page.items))));
       if (!page.hasMore) break;
     }
     const likes = await this.readLikeCounts(items.map(item => item.videoId));

@@ -146,6 +146,7 @@ beepio·chillsa 광고의 외부 클릭은 같은 이벤트에 등록된 광고 
 - `raffle_next_step`: 응모 직후 '오늘 기회 늘리기' 카드에서 단계 버튼을 눌렀을 때. `step`은 `pick`(최애 고르기)·`attend`(출석)·`invite`(친구 초대).
 - `raffle_return`: 응모한 회원이 응모한 날의 다음 날부터 래플 화면을 다시 열었을 때 화면당 한 번. `day`는 응모 뒤 지난 날 수를 1·2·3(3~6일)·7(7일 이후)로 묶은 값이다. 날짜는 서버가 이벤트 시간대(한국 시간)로 세어 내려 주는 `daysSinceEntry`이며 브라우저 시계로 계산하지 않는다. 동의 뒤 gtag가 뜰 때까지 최대 5초 기다리고 못 뜨면 보내지 않는다.
 - `raffle_notify`: 같은 카드의 이벤트 소식 메일 동의를 바꾼 결과(`choice`=on/off).
+- `web_push_prompt`: 브라우저 알림 허락 묻기(응모 직후 `source`=raffle, 최애 고른 직후 favorite). `action`=shown(보임) · accept(우리 화면에서 알림 받기) · later(나중에, 7일 안 묻기) · granted(브라우저 허락 창에서 허용·구독 저장) · denied(브라우저에서 거절) · failed. 허락률 = granted ÷ shown.
 - 자체 기록은 새 이벤트 없이 기존 서버 기록으로 센다: 응모(`signup_raffle_entries`), 당일 행동(`signup_raffle_actions` 출석·댓글·Fan Passport·모임·초대), 재방문(로그인 상태 `page_view`·출석 등). 앱 안 브라우저 이동은 기존 `inapp_external_open`(`method=copy`)으로 센다.
 
 ## 알림 메일 (`event_reminder`, 2026-11-28)

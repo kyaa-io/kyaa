@@ -127,6 +127,12 @@ describe("fan design system ownership", () => {
 
 describe("gate A–E decisions (2026-11-09 15:52)", () => {
   const css = (file: string) => read(file);
+  it("keeps the centered dialog 12 radius with a 16 side gutter that the overlay's own padding cannot beat", () => {
+    const dialog = css("components/fan-ui/fan-dialog.module.css");
+    expect(dialog).toMatch(/\.dialog \{[^}]*border-radius: var\(--radius-media\)/);
+    expect(dialog).toMatch(/\.backdrop\.backdropCenter \{[^}]*padding: max\(var\(--space-4\)/);
+    expect(dialog).toContain('.panel[data-focus-source="pointer"] .close:focus-visible { outline: none; }');
+  });
   it("gives every FanAction variant and the star button the pill radius", () => {
     const action = css("components/fan-ui/fan-action.module.css");
     expect(action).toContain("var(--radius-pill)");

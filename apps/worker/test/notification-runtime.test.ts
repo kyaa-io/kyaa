@@ -43,7 +43,7 @@ it("keeps push at two while wiring a 40-item, 300-second SES batch",async()=>{
  expect(await runNotificationWorkerOnce(env,remainingTimeInMillis)).toBe(3);
  expect(state.queue).toHaveBeenCalledWith(env.SUPABASE_URL,env.SUPABASE_SERVICE_ROLE_KEY,"dev",true,env);
  expect(state.push).toHaveBeenCalledWith(expect.anything(),expect.anything(),{
-  workerId:"runtime-test",batchSize:2,leaseSeconds:120,
+  workerId:"runtime-test",batchSize:2,leaseSeconds:120,sharedDailyCap:false,
  });
  expect(state.ses).toHaveBeenCalledExactlyOnceWith({region:"ap-northeast-2",fromEmail:"notifications@byus.kr",unsubscribeSecret:env.POSTGREST_SERVICE_TOKEN,unsubscribeOrigin:"https://dev.kyaa.io",storageOrigin:"https://example.supabase.co"});
  expect(state.http).not.toHaveBeenCalled();expect(state.external).toHaveBeenCalledWith(undefined,expect.anything(),{

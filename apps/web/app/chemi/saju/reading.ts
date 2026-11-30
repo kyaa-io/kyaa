@@ -203,3 +203,10 @@ export async function loadParticipation(signal?: AbortSignal): Promise<Participa
   if (!response.ok) return null;
   return (await response.json()).participation ?? null;
 }
+
+/** 케미 결과를 공유한 사람 수. 참여자 수와 같은 응답의 다른 값이다. */
+export async function loadSharedCount(signal?: AbortSignal): Promise<Participation> {
+  const response = await fetch("/api/chemi/home", { signal });
+  if (!response.ok) return null;
+  return (await response.json()).shared ?? null;
+}

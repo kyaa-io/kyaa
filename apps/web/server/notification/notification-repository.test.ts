@@ -292,3 +292,29 @@ it("renders raffle result with only the prize name and the scoped direct link", 
   expect(JSON.stringify(item)).not.toContain("Secret");
  }
 });
+
+describe("web push consent and lookup", () => {
+  const owner = "11111111-1111-4111-8111-111111111111";
+  const subscription = { appUserId: owner, endpoint: "https://fcm.googleapis.com/fcm/send/abc", p256dh: "p".repeat(30), auth: "a".repeat(12), userAgent: null };
+  const make = (rpc: unknown, count = 0) => {
+    const chain = { select: () => chain, eq: () => chain, is: async () => ({ count, error: null }) };
+    return createNotificationRepository({ url: "https://unused.example", serviceRoleKey: "unused" }, { rpc, from: () => chain } as never);
+  };
+  it("records the time zone and source after the subscription is saved, and only when both are given", async () => {
+    const rpc = vi.fn(async (..._args: unknown[]) => ({ data: true, error: null }));
+    await make(rpc).putSubscription({ ...subscription, consent: { timeZone: "Asia/Seoul", source: "raffle" } });
+    expect(rpc.mock.calls.map((call) => call[0])).toEqual(["register_push_subscription", "web_push_record_consent"]);
+    expect(rpc).toHaveBeenLastCalledWith("web_push_record_consent", { p_app_user_id: owner, p_time_zone: "Asia/Seoul", p_source: "raffle" });
+    rpc.mockClear();
+    await make(rpc).putSubscription(subscription);
+    expect(rpc.mock.calls.map((call) => call[0])).toEqual(["register_push_subscription"]);
+  });
+  it("reports a failure when the consent cannot be recorded, so the member can try again", async () => {
+    const rpc = vi.fn(async (name: string) => ({ data: name === "register_push_subscription" ? true : null, error: name === "web_push_record_consent" ? { code: "22023" } : null }));
+    await expect(make(rpc).putSubscription({ ...subscription, consent: { timeZone: "Nowhere/Land", source: "favorite" } })).rejects.toThrow("subscription save failed");
+  });
+  it("says whether a browser is already subscribed", async () => {
+    expect(await make(vi.fn(), 2).hasBrowserSubscription(owner)).toBe(true);
+    expect(await make(vi.fn(), 0).hasBrowserSubscription(owner)).toBe(false);
+  });
+});

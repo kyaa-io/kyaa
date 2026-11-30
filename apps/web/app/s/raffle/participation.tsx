@@ -23,6 +23,7 @@ import { embeddedApp, requiresGoogleBrowserHandoff } from '@/components/login-br
 import type { RaffleCapsuleResult } from '@/features/capsule-machine/raffle-result-capsule';
 import { RaffleResultEntry } from './result-entry';
 import { RaffleNextSteps, type RaffleNextStep } from './next-steps';
+import { WebPushPrompt } from '@/features/notification/ui/web-push-prompt';
 import { InAppBrowserArt } from '@/components/in-app-browser-art';
 import { raffleNextStepsText } from '@/i18n/catalogs/raffle-next-steps';
 import { withCarriedTouch } from '@/features/analytics/client/carry-touch';
@@ -329,6 +330,7 @@ function RaffleNextStepsBlock() {
       error: share.failed ? r.s('error') : undefined,
     }}>
     <RaffleEmailConsent locale={r.locale} />
+    <WebPushPrompt locale={r.locale} source="raffle" />
   </RaffleNextSteps>;
 }
 

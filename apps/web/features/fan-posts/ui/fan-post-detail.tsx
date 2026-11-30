@@ -31,6 +31,7 @@ import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { sanitizeReturnTo } from "@/components/login-intent";
 import { useCommunityResource } from "@/features/fanpage/ui/use-community-resource";
+import { useOpenEarn } from "@/features/dukjil/ui/use-open-earn";
 import { communityHref as hubHref } from "@/features/community/domain/navigation";
 import { showMissionRewardToast } from "./mission-reward-toast";
 import { registrationReward } from "../domain/registration-reward";
@@ -43,6 +44,7 @@ import { postReactionCopy } from './post-reaction-copy';
 import { useGroupResource } from '@/features/groups/ui/use-group-resource';
 import { postAttachmentPolicySchema } from '../domain/content';
 import { PostCard } from "./post-card";
+import { PostNeighbors } from "./post-neighbors";
 import { CommentLike } from "./comment-like";
 import { ContentActions, ContentTranslation } from "@/features/content-safety/ui/content-actions";
 import { useContentMutation } from "@/features/content-safety/ui/use-content-mutation";
@@ -74,6 +76,7 @@ function DetailForOwner({ postId, locale, presentation: requestedPresentation, e
   const replyTrigger = useRef<HTMLButtonElement | null>(null), restoreReplyFocus = useRef(false);
   const post = useCommunityResource(`/api/posts/${postId}?locale=${toContentLocale(locale)}&format=rich`, parsePost);
   const passportRequired = usePassportRequired(mutation.failure, post.state.status === "ready" ? post.state.data.celebritySlug : undefined, locale);
+  useOpenEarn("fan_post", post.state.status === "ready" ? post.state.data.id : undefined, locale);
   const comments = useCommunityResource(`/api/posts/${postId}/comments?locale=${toContentLocale(locale)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, parseComments, true, false, false, true);
   // M4-2: a refresh that failed while offline is not shown (the action's own line already says to reconnect); it runs again once online.
   const retryPost = post.retry, retryComments = comments.retry, postStale = post.refreshFailed, commentsStale = comments.refreshFailed;
@@ -142,13 +145,14 @@ function DetailForOwner({ postId, locale, presentation: requestedPresentation, e
     {presentation !== "board" && <FanHeading as="h1" variant="personal-page">{copy.community}</FanHeading>}{data.celebritySlug === WAVE_FANPAGE_SLUG && <WavePrivacyNotice locale={locale} />}<PostCard presentation={presentation} post={data} locale={locale} returnTo={communityHref} onChanged={refresh} onDeleted={() => untypedRouter(router).replace(communityHref)} detail />
     {post.refreshFailed && online && <p role="status" className={styles.status}>{copy.failed}<button type="button" className={styles.button} onClick={post.retry}>{copy.retry}</button></p>}
     <PassportRequiredDialog failure={mutation.failure} slug={data.celebritySlug} locale={locale} onClose={mutation.dismiss} />
+    {presentation === "board" && <PostNeighbors postId={postId} slug={data.celebritySlug} locale={locale} boardHref={communityHref} />}
     <section id="comments" className={detailStyles.comments} aria-labelledby={`${fieldId}-heading`} data-post-comments=""><h2 id={`${fieldId}-heading`}>{copy.comments} {data.commentCount.toLocaleString(locale)}</h2>
       {auth.ready && (auth.authenticated ? !replyTarget && composer : <div className={detailStyles.commentForm}><Link className={detailStyles.guestField} href={loginHref as Route}>{rc.placeholder}</Link><div className={detailStyles.commentTools}><FanAction href={loginHref} variant="neutral" size="sm">{copy.login}</FanAction></div></div>)}
       {!replyTarget && mutationError}
       {comments.state.status === "ready" ? <>
         {comments.refreshFailed && online && <p role="status" className={styles.status}>{copy.failed}<button type="button" className={styles.button} onClick={comments.retry}>{copy.retry}</button></p>}
         {!comments.state.data.items.length ? null : <ul className={`${commentStyles.list} ${detailStyles.commentList}`}>{threadComments(comments.state.data.items).map(comment => {
-          const header = (action: ReactNode) => <div className={commentStyles.header}><div className={detailStyles.commentMeta}><MemberAvatar src={comment.author.avatarUrl} size={32} data-artist-avatar={comment.artist || undefined} tier={comment.author.tier} /><span className={detailStyles.commentIdentity}><strong><ProfileAuthor contentRef={{ kind: "fan_post_comment", id: comment.id }} nickname={comment.author.nickname} avatarUrl={comment.author.avatarUrl}>{comment.artist && artistName ? artistName : comment.author.nickname}</ProfileAuthor></strong><AuthorTierBadge tier={comment.author.tier} locale={locale} /></span>{comment.artist && <GroupArtistMark locale={locale} />}<RelativeTime value={comment.createdAt} locale={locale} />{isEdited(comment) && <EditedMark className={detailStyles.editedMark} locale={locale} />}</div><div className={commentStyles.headerAction}>{action}</div></div>;
+          const header = (action: ReactNode) => <div className={commentStyles.header}><div className={detailStyles.commentMeta}><MemberAvatar src={comment.author.avatarUrl} size={32} data-artist-avatar={comment.artist || undefined} tier={comment.author.tier} /><span className={detailStyles.commentIdentity}><strong><ProfileAuthor contentRef={{ kind: "fan_post_comment", id: comment.id }} nickname={comment.author.nickname} avatarUrl={comment.author.avatarUrl}>{comment.artist && artistName ? artistName : comment.author.nickname}</ProfileAuthor></strong><AuthorTierBadge tier={comment.author.tier} stageKey={comment.author.stage} locale={locale} /></span>{comment.artist && <GroupArtistMark locale={locale} />}<RelativeTime value={comment.createdAt} locale={locale} />{isEdited(comment) && <EditedMark className={detailStyles.editedMark} locale={locale} />}</div><div className={commentStyles.headerAction}>{action}</div></div>;
           const body = <ContentTranslation sourceText={comment.body} targetType="fan_post_comment" targetId={comment.id} sourceRevision={comment.revision} locale={locale}><p className={styles.body}><LinkifiedText text={comment.body} locale={locale} /></p></ContentTranslation>;
           return <li key={comment.id} id={`comment-${comment.id}`} data-reply={comment.parentId ? "" : undefined} data-artist={comment.artist ? "" : undefined}>
           {comment.isOwner ? <OwnedCommentActions renderHeader={header} url={`/api/post-comments/${comment.id}`} body={comment.body} locale={locale} refresh={refresh}>{body}</OwnedCommentActions> : <>{header(<ContentActions directReport targetType="fan_post_comment" targetId={comment.id} locale={locale} onChanged={refresh} />)}{body}</>}

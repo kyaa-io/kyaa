@@ -57,7 +57,7 @@ export function UsFanmeetingsPage({ locale }: { locale: FanLocale }) {
         <FanLanguageSwitch
           locale={locale}
           href={`/pages/us-fanmeetings?locale=${nextLocale}`}
-          ariaLabel={locale === "ko" ? "Switch to English" : "한국어로 보기"}
+          ariaLabel={locale === "ko" ? "Switch to English" : "한국어로 보기"} /* hangul-ok: 한국어 전환 버튼 이름은 한국어로 적는다 */
         />
       </FocusFlowHeader>
       <main className={styles.main} id="fanmeeting-main" tabIndex={-1}>

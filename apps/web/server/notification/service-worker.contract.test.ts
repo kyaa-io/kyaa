@@ -18,4 +18,10 @@ describe("localized notification service worker", () => {
     expect(worker).toContain("client.navigate(target)");
     expect(worker).toContain("clients.openWindow(target)");
   });
+
+  it("shows the server's wording for a digest push and opens it through the click-recording route", () => {
+    expect(worker).toContain("payload.digestId");
+    expect(worker).toContain("tag: `digest:${digestId}`");
+    expect(worker).toContain("`/api/public/web-push/click/${digestId}`");
+  });
 });

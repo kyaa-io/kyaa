@@ -52,13 +52,13 @@ describe("NoticeManager for home notices", () => {
     homeManager();
     await screen.findByRole("button", { name: /초안 E/ });
     expect(fetchMock.mock.calls[0]![0]).toBe("/api/admin/home-notices");
-    expect(screen.getByRole("combobox", { name: "종류" })).toHaveValue("guide");
+    expect(screen.getByRole("combobox", { name: "종류" })).toHaveValue("");
     expect(screen.queryByRole("combobox", { name: "글 종류" })).not.toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "공개 범위" })).not.toBeInTheDocument();
-    expect(within(screen.getByRole("combobox", { name: "종류" })).getAllByRole("option").map(option => option.textContent)).toEqual(["안내", "크리에이터", "이벤트", "업데이트"]);
+    expect(within(screen.getByRole("combobox", { name: "종류" })).getAllByRole("option").map(option => option.textContent)).toEqual(["선택", "안내", "크리에이터", "이벤트", "업데이트"]);
   });
 
-  it("restores each notice's category on selection and resets to the first category for a new notice", async () => {
+  it("restores each notice's category on selection and leaves a new notice's category unchosen", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     homeManager();
     fireEvent.click(await screen.findByRole("button", { name: /최신 D/ }));
@@ -68,7 +68,16 @@ describe("NoticeManager for home notices", () => {
     fireEvent.click(screen.getByRole("button", { name: /고정 C/ }));
     expect(screen.getByRole("combobox", { name: "종류" })).toHaveValue("update");
     fireEvent.click(screen.getByRole("button", { name: "새 공지" }));
-    expect(screen.getByRole("combobox", { name: "종류" })).toHaveValue(homeNoticeCategories[0]);
+    expect(screen.getByRole("combobox", { name: "종류" })).toHaveValue("");
+  });
+
+  it("does not save a new notice until a category is chosen, so nothing becomes 안내 by default", async () => {
+    homeManager();
+    await screen.findByRole("button", { name: /초안 E/ });
+    fireEvent.change(screen.getByRole("textbox", { name: "주소" }), { target: { value: "news-a" } });
+    fireEvent.click(screen.getByRole("button", { name: "저장" }));
+    expect(await screen.findByText("종류를 골라 주세요.")).toBeInTheDocument();
+    expect(postBodies(fetchMock)).toHaveLength(0);
   });
 
   it("treats a category-only change as unsaved: beforeunload, confirm on leave, cancel keeps it, reverting clears it", async () => {

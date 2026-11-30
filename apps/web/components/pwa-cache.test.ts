@@ -49,9 +49,9 @@ function harness() {
 describe("PWA static cache boundary", () => {
   it("updates old shell caches without touching other applications or keeping HTML", async () => {
     const h = harness(); await h.install();
-    expect([...h.stores.keys()]).toEqual(["another-app", "byus-shell-v2"]);
-    expect(h.stores.get("byus-shell-v2")!.has("/")).toBe(false);
-    expect(h.stores.get("byus-shell-v2")!.has("/offline.html")).toBe(true);
+    expect([...h.stores.keys()]).toEqual(["another-app", "byus-shell-v3"]);
+    expect(h.stores.get("byus-shell-v3")!.has("/")).toBe(false);
+    expect(h.stores.get("byus-shell-v3")!.has("/offline.html")).toBe(true);
     expect(h.listeners.push).toBeTypeOf("function");
     expect(h.listeners.notificationclick).toBeTypeOf("function");
   });
@@ -71,7 +71,7 @@ describe("PWA static cache boundary", () => {
     expect(await (await h.request("/my?locale=en", "navigate"))!.text()).toBe("/offline.html");
     h.fetcher.mockResolvedValueOnce(new Response("previous frontend after rollback"));
     expect(await (await h.request("/", "navigate"))!.text()).toBe("previous frontend after rollback");
-    expect(h.stores.get("byus-shell-v2")!.has("/")).toBe(false);
+    expect(h.stores.get("byus-shell-v3")!.has("/")).toBe(false);
     h.fetcher.mockResolvedValueOnce(new Response("server error", { status: 503 }));
     expect((await h.request("/", "navigate"))!.status).toBe(503);
   });

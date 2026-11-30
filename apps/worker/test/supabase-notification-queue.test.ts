@@ -13,6 +13,16 @@ const row = {
   lease_expires_at: "2099-01-01T00:00:00Z",
 };
 describe("SupabaseNotificationQueue", () => {
+  it("accepts only the three daily slot answers and fails closed otherwise", async () => {
+    const rpc = vi.fn().mockResolvedValueOnce({ data: "capped", error: null }).mockResolvedValueOnce({ data: null, error: null }).mockResolvedValueOnce({ data: null, error: { message: "unavailable" } });
+    const queue = new SupabaseNotificationQueue({ rpc } as never);
+    const delivery = { id: row.id } as Parameters<typeof queue.takeDailySlot>[0];
+    await expect(queue.takeDailySlot(delivery)).resolves.toBe("capped");
+    await expect(queue.takeDailySlot(delivery)).rejects.toThrow("daily slot unavailable");
+    await expect(queue.releaseDailySlot(delivery)).rejects.toThrow("daily slot unavailable");
+    expect(rpc).toHaveBeenCalledWith("web_push_take_daily_slot", { p_delivery_id: row.id });
+    expect(rpc).toHaveBeenLastCalledWith("web_push_release_daily_slot", { p_delivery_id: row.id });
+  });
   it("requires an explicit true from the current notification policy", async () => {
     const rpc = vi.fn().mockResolvedValueOnce({ data: true, error: null }).mockResolvedValueOnce({ data: null, error: null }).mockResolvedValueOnce({ data: null, error: { message: "unavailable" } });
     const queue = new SupabaseNotificationQueue({ rpc } as never);

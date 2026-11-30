@@ -20,6 +20,7 @@ import { FanHanja } from "@/components/fan-ui/fan-hanja";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { showFanToast } from "@/components/fan-ui/fan-toast";
+import { ResultLoop } from "@/features/chemi/ui/result/result-loop";
 import { defaultShareVia, useMobileResultAction, ResultActions, ShareSheet, type ShareVia } from "@/features/chemi/ui/result/result-actions";
 import { ReadingBasis, ReadingDomains } from "@/features/chemi/ui/result/reading-depth";
 import { askVoice } from "@/features/chemi/ask/lines";
@@ -703,6 +704,7 @@ export function SajuResult({
         )}
       </aside>
       {mobileAction && <div className={styles.mobileCta}>{primaryAction}</div>}
+      <ResultLoop locale={locale} content="saju" character={character} />
       <ShareSheet
         open={shareOpen}
         onOpenChange={setShareOpen}

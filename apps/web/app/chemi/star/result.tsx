@@ -37,6 +37,7 @@ import {
   type StarCharacterId,
   type StarDomain,
 } from "./copy";
+import { ResultLoop } from "@/features/chemi/ui/result/result-loop";
 import { useMobileResultAction, ResultActions } from "@/features/chemi/ui/result/result-actions";
 import { withParticle } from "./particle";
 import { Legal, Reaction, Toolbar, art } from "./parts";
@@ -384,6 +385,7 @@ export function StarResult({
         <Legal />
       </aside>
       {mobileAction && <div className={styles.mobileCta}>{primaryAction}</div>}
+      <ResultLoop locale={locale} content="star" character={character} />
       <FanDialog
         open={shareOpen}
         onOpenChange={setShareOpen}

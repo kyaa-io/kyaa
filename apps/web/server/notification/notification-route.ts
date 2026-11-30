@@ -6,7 +6,9 @@ import {
   NotificationSubscriptionBusyError,
   type NotificationRepository,
 } from "./notification-repository";
+import { webPushPromptEnabled } from "../config/feature-flags";
 import { isTrustedWebPushEndpoint } from "./web-push-endpoint";
+import { webPushArm } from "./web-push-arm";
 
 export interface NotificationRouteDependencies {
   authorize(authorization: string): Promise<AuthorizedFan>;
@@ -21,8 +23,12 @@ const subscription = z
       p256dh: z.string().min(20).max(200),
       auth: z.string().min(8).max(100),
     }),
+    // 허락을 묻는 화면에서 보낸 값. 둘 다 있어야 최애 새 글·응모 결과 푸시의 받는 사람으로 기록한다.
+    timeZone: z.string().min(1).max(64).optional(),
+    source: z.enum(["raffle", "favorite", "settings"]).optional(),
   })
-  .strict();
+  .strict()
+  .refine((v) => (v.timeZone === undefined) === (v.source === undefined));
 const endpoint = z
   .object({ endpoint: z.url().refine((v) => v.startsWith("https://")) })
   .strict();
@@ -155,12 +161,25 @@ export const createPutSubscriptionHandler =
         p256dh: input.keys.p256dh,
         auth: input.keys.auth,
         userAgent: request.headers.get("user-agent"),
+        ...(input.timeZone && input.source ? { consent: { timeZone: input.timeZone, source: input.source } } : {}),
       });
       return json({ ok: true });
     } catch (error) {
       return error instanceof NotificationSubscriptionBusyError
         ? json({ error: { code: "SUBSCRIPTION_TRANSFER_BUSY" } }, 409)
         : json({ error: { code: "SUBSCRIPTION_UNAVAILABLE" } }, 503);
+    }
+  };
+/** 허락 묻기 대상인지: 기능이 켜져 있고, 회원 ID 해시가 묻는 쪽이고, 이미 브라우저 알림을 켠 회원이 아닐 때만 true. */
+export const createGetWebPushPromptHandler =
+  (deps: NotificationRouteDependencies) => async (request: Request) => {
+    const owner = await fan(request, deps);
+    if (owner instanceof Response) return owner;
+    if (!webPushPromptEnabled() || webPushArm(owner.appUserId) !== 0) return json({ prompt: false });
+    try {
+      return json({ prompt: !(await deps.repository.hasBrowserSubscription(owner.appUserId)) });
+    } catch {
+      return json({ error: { code: "NOTIFICATIONS_UNAVAILABLE" } }, 503);
     }
   };
 export const createDeleteSubscriptionHandler =

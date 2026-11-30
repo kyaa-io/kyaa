@@ -32,6 +32,11 @@ export function starSignName(locale: AppLocale, sign: ZodiacSign, form: "full" |
   return locale === "ko" ? signNames[sign][form] : starCopy(locale, signNames[sign].full);
 }
 
+/** Planet name on screen. The packs translate the Korean names; English keeps the calculation's own body name. */
+export function starBodyName(locale: AppLocale, body: string) {
+  return locale === "ko" ? bodyNames[body]! : locale === "en" ? body : starCopy(locale, bodyNames[body]!);
+}
+
 export const starCharacters = [
   { id: "changha", name: "창하", sign: "aquarius" },
   { id: "elina", name: "엘리나", sign: "taurus" },
@@ -582,13 +587,17 @@ export function starSayLine(character: StarCharacterId, domain: StarDomain, star
 }
 
 /** 출생 차트 한마디: 가장 많은 원소를 말한다. */
-export function starChartLine(character: StarCharacterId, element: string, count: number) {
-  return {
-    changha: `${element} 원소가 ${count}개나 돼. 그래서 그런 모습이구나.`,
-    elina: `${element} 원소가 ${count}개예요. 그래서 그런 모습이었군요.`,
-    yuna: `${element} 원소가 ${count}개나 있어. 그래서 그랬구나.`,
-    dosa: `${element} 원소가 ${count}개나 되오. 그래서 그런 모습이구려.`,
-  }[character];
+const chartVoices = (element: string, count: number | string) => ({
+  changha: `${element} 원소가 ${count}개나 돼. 그래서 그런 모습이구나.`,
+  elina: `${element} 원소가 ${count}개예요. 그래서 그런 모습이었군요.`,
+  yuna: `${element} 원소가 ${count}개나 있어. 그래서 그랬구나.`,
+  dosa: `${element} 원소가 ${count}개나 되오. 그래서 그런 모습이구려.`,
+});
+
+export function starChartLine(character: StarCharacterId, element: string, count: number, locale: AppLocale = "ko") {
+  if (locale === "ko") return chartVoices(element, count)[character];
+  // The packs key each voice by its Korean template; the element name is translated before it is filled in.
+  return starCopy(locale, chartVoices("{element}", "{count}")[character], { element: starCopy(locale, element), count });
 }
 
 /** 별자리의 원소. 태어날 때 행성이 놓인 자리의 성격을 읽을 때 쓴다. */

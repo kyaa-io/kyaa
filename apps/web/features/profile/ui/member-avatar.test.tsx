@@ -64,7 +64,7 @@ describe("profile emblem", () => {
     vi.stubGlobal("fetch", fetch);
     render(<><MemberAvatar src={photo} size={32} alt="guest-view" member={{ kind: "profile", id: member }} /><MemberAvatar src={photo} size={32} alt="public-cheer" member={{ kind: "cheer", id: cheer }} /></>);
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
-    expect(String(fetch.mock.calls[0]![0])).toBe(`/api/member-tiers?ref=${encodeURIComponent(`cheer:${cheer}`)}`);
+    expect(String(fetch.mock.calls[0]![0])).toBe(`/api/member-tiers?ref=${encodeURIComponent(`cheer:${cheer}`)}&stage=1`);
     expect(screen.getByRole("img", { name: "public-cheer" }).parentElement?.hasAttribute("data-member-avatar")).toBe(false);
   });
 

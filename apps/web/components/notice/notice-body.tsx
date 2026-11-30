@@ -10,12 +10,18 @@ import { shouldOfferTranslation } from "@/features/content-safety/domain/transla
 import type { TiptapDocument } from "../../server/notice/notice-domain";
 import { noticeMedia, noticePoster } from "./notice-media";
 import { noticeExtensions } from "./tiptap-extensions";
+import { Node } from "@tiptap/core";
 import { ContentAssetImage } from "@/features/content-safety/ui/content-asset";
 import { bodyImageShape } from "@/features/content-safety/domain/image-shape";
 import { isPrivateNoticeImage } from "@/server/notice/notice-domain";
 import { BodyLink } from "@/features/content-safety/ui/linkified-text";
 import { linkifyDocument } from "@/features/content-safety/domain/linkify";
+import { LINK_CARD_NODE, showLinkCards, type LinkCard } from "./link-card";
+import Link from "../fan-ui/hover-prefetch-link";
+import { FanText } from "../fan-ui/fan-text";
 import { RichIsland, stableTree } from "@/components/editor/stable-tree";
+import { originalContentProps } from "@/i18n/hangul";
+import { OriginalMark } from "@/features/content-safety/ui/original-content";
 import styles from "./notice-detail.module.css";
 
 type SharedNoticeTranslation = { title: string; document: TiptapDocument; translation: Omit<ReturnType<typeof useAutomaticTranslation>, "observeElement">; observeElement: ReturnType<typeof useAutomaticTranslation>["observeElement"] };
@@ -23,7 +29,7 @@ const SharedTranslation = createContext<SharedNoticeTranslation | null>(null);
 
 export function NoticeBody(props: { document: TiptapDocument; locale: AppLocale; adminPreview?: boolean; operatorChannelId?: string }) {
   const shared = useContext(SharedTranslation);
-  if (shared && !props.adminPreview) return <div ref={shared.observeElement} lang={shared.translation.showing ? props.locale : undefined}><RenderedNoticeBody {...props} document={shared.document} /></div>;
+  if (shared && !props.adminPreview) return <div ref={shared.observeElement} lang={shared.translation.showing ? props.locale : undefined} {...(shared.translation.eligible ? originalContentProps(documentText(shared.document), props.locale) : {})}><RenderedNoticeBody {...props} document={shared.document} /></div>;
   return props.adminPreview ? <RenderedNoticeBody {...props} /> : <TranslatedNoticeBody {...props} />;
 }
 
@@ -38,13 +44,21 @@ export function NoticeTranslation({ title, document, locale, children }: { title
 
 export function NoticeTitle({ locale, className }: { locale: AppLocale; className?: string }) {
   const shared = useContext(SharedTranslation);
-  return shared ? <h1 className={className} lang={shared.translation.showing ? locale : undefined}>{shared.title}</h1> : null;
-
+  if (!shared) return null;
+  const original = originalContentProps(shared.title, locale);
+  return <><h1 className={className} translate={original["data-original-content"] === "" ? "no" : undefined} {...original}>{shared.title}</h1>{original["data-original-content"] === "" && <OriginalMark kind="original" locale={locale} className={styles.originalMark} />}</>;
 }
 
 export function NoticeTranslationControl({ locale }: { locale: AppLocale }) {
   const shared = useContext(SharedTranslation);
   return shared ? <TranslationControl locale={locale} translation={shared.translation} /> : null;
+}
+
+function documentText(document: TiptapDocument) {
+  const parts: string[] = [];
+  const read = (node: JSONContent) => { if (node.text) parts.push(node.text); node.content?.forEach(read); };
+  read(document as JSONContent);
+  return parts.join(" ");
 }
 
 function collectNoticeTexts(document: TiptapDocument, locale: AppLocale) {
@@ -71,23 +85,37 @@ function TranslatedNoticeBody({ document, locale }: { document: TiptapDocument; 
   const texts = useMemo(() => collectNoticeTexts(document, locale), [document, locale]);
   const { observeElement, ...translation } = useAutomaticTranslation({ texts, locale });
   const translatedDocument = useMemo(() => applyNoticeTranslation(document, texts, translation.showing ? translation.texts : null), [document, texts, translation.showing, translation.texts]);
-  return <div ref={observeElement} lang={translation.showing ? locale : undefined}>
+  return <div ref={observeElement} lang={translation.showing ? locale : undefined} data-original-scope={translation.eligible ? "" : undefined} {...(translation.eligible ? originalContentProps(documentText(translatedDocument), locale) : {})}>
     <RenderedNoticeBody document={translatedDocument} locale={locale} />
     <TranslationControl locale={locale} translation={translation} />
   </div>;
 }
 
-/** `BodyLink` receives the renderer's children, so it stays a component and its children are flattened. */
-const KEPT = [BodyLink];
+/** Only the reader's copy holds this node (`showLinkCards`); the editor and the stored document never do. */
+const linkCardNode = Node.create({ name: LINK_CARD_NODE, group: "block", atom: true, addAttributes: () => ({ href: { default: "" }, title: { default: "" }, siteName: { default: "" }, image: { default: "" } }) });
+const readerExtensions = [...noticeExtensions, linkCardNode];
+
+/** An article address line as a preview: picture in a fixed 1200:630 frame, two-line title, source name. One link. */
+function ArticleCard({ card, newWindowLabel }: { card: LinkCard; newWindowLabel: string }) {
+  return <Link className={styles.linkCard} href={card.href} prefetch={false} target="_blank" rel="noopener noreferrer" aria-label={`${card.title}, ${card.siteName}, ${newWindowLabel}`} data-link-card="" data-outbound-placement="content" data-outbound-kind="external">
+    <img src={card.image} alt="" width={960} height={504} loading="lazy" />
+    <span className={styles.linkCardText}><FanText role="item" className={styles.linkCardTitle}>{card.title}</FanText><FanText role="meta" className={styles.linkCardSite}>{card.siteName}</FanText></span>
+  </Link>;
+}
+
+/** `BodyLink` receives the renderer's children, so it stays a component and its children are flattened. `ArticleCard` holds a link with state. */
+const KEPT = [BodyLink, ArticleCard];
 function RenderedNoticeBody({ document, locale, adminPreview = false, operatorChannelId }: { document: TiptapDocument; locale: AppLocale; adminPreview?: boolean; operatorChannelId?: string }) {
   const newWindowLabel = locale === "ko" ? "새 창" : translate(locale, localizedMessages.m78f7fe6d9b7c, "opens in a new window");
   // `stableTree`: the renderer's wrappers become plain tags, so a later render (a translation switch, a reaction, a re-read) keeps every
   // image node mounted and changes only the text that differs.
   const tree = useMemo(() => stableTree(renderToReactElement({
-    content: linkifyDocument(document as JSONContent),
-    extensions: noticeExtensions,
+    content: linkifyDocument(showLinkCards(document as JSONContent)),
+    extensions: readerExtensions,
     options: {
       nodeMapping: {
+        // The shared catalog answers English for Mongolian; the card's spoken name is written for all 13 languages.
+        [LINK_CARD_NODE]: ({ node }) => <ArticleCard card={node.attrs as LinkCard} newWindowLabel={locale === "mn" ? "шинэ цонхонд нээгдэнэ" : newWindowLabel} />,
         noticeMedia: ({ node }) => {
           const media = noticeMedia(node.attrs.src);
           if (!media) return null;

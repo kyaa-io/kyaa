@@ -12,6 +12,7 @@ import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
 import { noticeSchema } from "@/features/fan-posts/domain/content";
 import { useCommunityResource } from "@/features/fanpage/ui/use-community-resource";
+import { useOpenEarn } from "@/features/dukjil/ui/use-open-earn";
 import { NoticeComments } from "@/features/fanpage/ui/notice-comments";
 import { ContentActions } from "@/features/content-safety/ui/content-actions";
 import { parseNoticeDocument } from "@/server/notice/notice-domain";
@@ -19,6 +20,8 @@ import { TranslatedText } from "@/features/content-safety/ui/use-automatic-trans
 
 import { PostDetailHeader } from "@/features/fan-posts/ui/post-detail-header";
 import { NoticeBody, NoticeTitle, NoticeTranslation, NoticeTranslationControl } from "./notice-body";
+import { OriginalMark } from "@/features/content-safety/ui/original-content";
+import { originalContentProps } from "@/i18n/hangul";
 import { NoticeReactions } from "./notice-reactions";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton";
@@ -35,6 +38,8 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, init
   const returnTo = requestedReturn && (safeReturn !== "/" || requestedReturn === "/") ? safeReturn : `${creatorHomeHref(slug)}?tab=notice&locale=${locale}`;
   const detail = useCommunityResource(`${base}/${noticeSlug}?locale=${toContentLocale(locale)}`, parseNotice);
   const recent = useCommunityResource(`${base}?locale=${toContentLocale(locale)}&limit=6`, parseRecent);
+  // The reader's own read, not the server's guest copy: a members-only notice that did not open asks nothing.
+  useOpenEarn("notice", detail.state.status === "ready" ? detail.state.data.id : undefined, locale);
   const format = (value: string) => new Intl.DateTimeFormat(locale, { calendar: "gregory", dateStyle: "long", timeStyle: "short", timeZone: "Asia/Seoul", hour12: locale !== "ko" }).format(new Date(value));
   const related = recent.state.status === "ready" ? recent.state.data.notices.filter(item => item.slug !== noticeSlug).slice(0, 5) : [];
   const notice = detail.state.status === "ready" ? detail.state.data : detail.state.status === "error" ? null : initialNotice ?? null;
@@ -42,7 +47,8 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, init
     <Link className={styles.back} href={returnTo as Route}><ArrowLeft aria-hidden="true" />{copy.back}</Link>
     {!notice ? detail.state.status === "error" ? <p role="alert">{copy.unavailable}<FanAction variant="text" onClick={detail.retry}>{copy.retry}</FanAction></p> : <div aria-busy="true"><FanSkeletonStatus locale={locale} /><FanSkeleton width="60%" height={32} /><FanSkeleton shape="block" height={160} /></div> :
       <div className={`${styles.layout} ${related.length ? styles.relatedLayout : ""}`}>
-        <article className={styles.article}>
+        {/* The post's 번역·원문 button (top of the post) covers the title mark and the body below it. */}
+        <article className={styles.article} data-original-scope="">
           <NoticeTranslation title={notice.title} document={notice.body} locale={locale}>
           <PostDetailHeader kicker={<>{notice.postType === "artist_post" ? officialPostLabel ?? copy.artistPost : copy.notice} · {copy[notice.visibility]}</>} renderTitle={className => <NoticeTitle locale={locale} className={className} />} createdAt={notice.publishedAt} locale={locale}
             translation={<NoticeTranslationControl locale={locale} />} menu={<ContentActions targetType="notice" targetId={notice.id} locale={locale} canBlock={false} onChanged={detail.retry} />} />
@@ -54,7 +60,7 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, init
           <NoticeComments slug={slug} noticeSlug={noticeSlug} locale={locale} welcome={notice.kind === "welcome"} />
           </DukjilProvider>
         </article>
-        {related.length > 0 && <aside className={styles.recent} aria-labelledby="recent-notices"><h2 id="recent-notices">{locale === "ko" ? "최근 공지" : translate(locale, messages.mc51097f53111, "Recent Notices")}</h2>{related.map(item => <Link key={item.id} href={`/c/${slug}/notices/${item.slug}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`}><strong>{item.title}</strong><small>{format(item.publishedAt)}</small></Link>)}</aside>}
+        {related.length > 0 && <aside className={styles.recent} aria-labelledby="recent-notices"><h2 id="recent-notices">{locale === "ko" ? "최근 공지" : translate(locale, messages.mc51097f53111, "Recent Notices")}</h2>{related.map(item => <Link key={item.id} data-original-scope="" href={`/c/${slug}/notices/${item.slug}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`}><strong {...originalContentProps(item.title, locale)}>{item.title}</strong><small>{originalContentProps(item.title, locale)["data-original-content"] === "" && <><OriginalMark kind="original" locale={locale} bare /> · </>}{format(item.publishedAt)}</small></Link>)}</aside>}
       </div>}
   </div>;
 }
