@@ -8,7 +8,9 @@ import { bucketPolicies, objectKey, type StorageConfig } from "./config";
 type Database = Pick<SupabaseClient, "rpc">;
 type UploadOptions = { contentType?: string; cacheControl?: string; upsert?: boolean; metadata?: Record<string, unknown>; signal?: AbortSignal };
 function failure(error: unknown) {
-  const status = error && typeof error === "object" && "$metadata" in error ? (error.$metadata as { httpStatusCode?: number }).httpStatusCode : undefined;
+  const metadataStatus = error && typeof error === "object" && "$metadata" in error ? (error.$metadata as { httpStatusCode?: number }).httpStatusCode : undefined;
+  // S3 answers 404 for a missing bucket too; only a missing object may read as "not found".
+  const status = error && typeof error === "object" && "name" in error && error.name === "NoSuchBucket" ? 503 : metadataStatus;
   return { data: null, error: { message: status === 412 ? "Object already exists" : "Storage unavailable", statusCode: String(status === 412 ? 409 : status ?? 503) } };
 }
 export class S3Storage {
