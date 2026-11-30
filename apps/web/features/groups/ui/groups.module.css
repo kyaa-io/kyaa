@@ -183,10 +183,6 @@
 .eventTicket p { margin:9px 0 0; font-size:14px; line-height:21px; color:var(--color-muted); }
 @media(max-width:640px) { .eventLayout > .aside .eventTicket { padding:16px; } .eventLayout > .aside .eventTicket h2 { font-size:20px; line-height:30px; } }
 
-.creatorPagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px}.creatorPagination button,.creatorPagination span{display:grid;place-items:center;min-width:44px;min-height:44px;border:0;border-radius:10px;background:transparent;font:inherit}.creatorPagination button{cursor:pointer}.creatorPagination span{background:var(--color-accent-soft);color:var(--color-accent-ink);font-weight:var(--fan-item-title-weight)}.creatorPagination button:disabled{display:none}
-/* Pencil hcwN6 and qRkgP pagination geometry. */
-.creatorPagination{height:68px;padding:12px 0;gap:4px;margin-top:0;box-sizing:border-box}.creatorPagination span{border:1px solid var(--color-accent);border-radius:10px;background:var(--color-accent-soft);color:var(--color-accent-ink)}
-.creatorPagination button:disabled[aria-label]{display:grid;opacity:.35;cursor:default}
 /* Pencil Community post row: 52px minimum; allow long content to grow. */
 /* Pencil board table LlbLm and its row cells. */
 /* Pencil composer jmljk, ZTJP6, Q2jWw and M4O6j. */
@@ -205,7 +201,7 @@
 .creatorHomeLayout{gap:32px}.creatorHomeMain{gap:24px}.creatorHomeAside{gap:24px;padding:0;border-radius:0}
 .creatorPassportCard{border-color:var(--color-line)}.creatorPassportCard h2{line-height:22px}.creatorPassportCard>a{justify-content:flex-end;font-size:var(--fan-metadata-size);padding-inline:16px}
 .creatorHomeAside:not(.creatorPostAside) .creatorAsideGroup{gap:8px}.creatorHomeAside:not(.creatorPostAside) .creatorAsideGroup:nth-child(2){border-top:0;padding-top:0}
-.creatorHomeAside:not(.creatorPostAside) .creatorAsideGroup>a{border:0}.creatorPagination{margin-top:12px}
+.creatorHomeAside:not(.creatorPostAside) .creatorAsideGroup>a{border:0}
 @media(min-width:1024px){.creatorPage>.pageNavigation{margin-bottom:32px}.creatorHomeLayout{grid-template-columns:minmax(0,1fr) 342px}}
 
 /* Pencil VEfCi/qbarG secondary event actions. */
@@ -277,8 +273,6 @@
 
 .creatorHomeAside>section>h2,.creatorHomeAside>section>header>h2,.mobileParticipation>section>h2,.mobileParticipation>section>header>h2{font:400 16px/24px "Pretendard UI 650",system-ui,sans-serif;font-synthesis:none}
 .mobileParticipation>.sourceHomeCard>h2,.mobileParticipation>.sourceHomeCard>header>h2{font:400 16px/24px "Pretendard UI 650",system-ui,sans-serif;font-synthesis:none}
-
-
 
 /* G17: keep the same 16px rhythm between the mobile verification card and the intro card that follows it. */
 @media(max-width:1023px){.mobileParticipation{margin-bottom:16px}}
