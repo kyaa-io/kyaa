@@ -46,6 +46,7 @@ export const RULES = {
   C8: { sev: 'count', note: 'locale === "ko" ? "..." 하드코딩. 카탈로그 함수 사용. 집계' },
   C9: { sev: 'fail', note: '포인트 숫자(+20P)를 화면 코드에 직접 쓰지 않는다. API 값을 쓴다' },
   C10: { sev: 'fail', note: '이모지·장식 기호로 아이콘을 대신하지 않는다' },
+  C12: { sev: 'fail', note: '없앤 찐팬 하트 개념(찐팬 하트·하트 받기·하트 후원·하트 많은 순)을 화면 문구로 다시 쓰지 않는다(사용자 11/30)' },
   // 안티패턴
   S1: { sev: 'fail', note: '그라데이션 전부 금지(배경·테두리·마스크·글자). 강조 버튼은 var(--color-accent) 단색. 로고 아트 경로(*logo*·*wordmark*)만 예외(2026-11-09 8장 ⑤)' },
   S2: { sev: 'fail', note: 'backdrop-filter·filter: blur 장식 금지' },
@@ -198,6 +199,9 @@ export function scanCss(code, file) {
 export const stripComments = (code) => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 // <Name ...> 여는 태그를 중괄호·따옴표를 고려해 끝까지 읽는다. attrs 와 children(같은 이름의 닫는 태그까지의 글자)을 돌려준다.
+/** 없앤 찐팬 하트의 말. 게시글 좋아요 하트·그림 속 하트는 걸리지 않게 좁게 둔다. */
+const RETIRED_HEART_RE = /찐팬\s*하트|하트를?\s*(받기|받음|받지|받아|후원|응원|많은 순)|하트\s*\+?\d+\s*개|\+\d+\s*하트/;
+
 export function jsxTags(code, name) {
   const out = [];
   const re = new RegExp(`<${name}(?![\\w.])`, 'g');
@@ -255,6 +259,7 @@ export function scanTsx(code, file) {
   }
   for (const m of c.matchAll(/locale === ["']ko["'] \? ["'][^"']*/g)) add(out, `C8|${short(m[0], 60)}`);
   for (const m of c.matchAll(/[+＋]\s?\d+\s?P\b/g)) add(out, `C9|${m[0]}`);
+  for (const m of c.matchAll(new RegExp(RETIRED_HEART_RE, 'g'))) add(out, `C12|${m[0]}`);
   for (const m of c.matchAll(/>([^<>{}]*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}][^<>{}]*)</gu)) add(out, `C10|${short(m[1], 40)}`);
   for (const m of c.matchAll(/(["'`])([^"'`\n]*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}][^"'`\n]*)\1/gu)) add(out, `C10|${short(m[2], 40)}`);
   for (const m of c.matchAll(/from\s+["'](@radix-ui\/[\w-]+)/g)) add(out, `N15|${m[1]}`);
@@ -292,6 +297,7 @@ function scanCopy(entries, out) {
     const m = ko.match(COPY_RE); if (m) add(out, `S12|${key}: ${m[0]}`);
     const n = ko.match(NUMBERS_RE); if (n) add(out, `S13|${key}: ${n[0]}`);
     if (EMOJI.test(ko)) add(out, `C10|${key}: ${short(ko, 30)}`);
+    const heart = ko.match(RETIRED_HEART_RE); if (heart) add(out, `C12|${key}: ${heart[0]}`);
     if (/×(\{|\d)/.test(ko)) add(out, `N20|${key}`);
     const dots = (ko.match(/ — | - |·/g) ?? []).length;
     if (dots >= 3 || /!\s*$/.test(ko)) add(out, `S11|${key}`);

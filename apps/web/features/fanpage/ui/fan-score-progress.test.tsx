@@ -21,12 +21,11 @@ describe("fan score details", () => {
     expect(screen.getByRole("tooltip")).toHaveTextContent("현재 점수2점");
   });
 
-  it("counts hearts from Silver and names a stage inside a tier", () => {
-    const { rerender } = render(<FanScoreProgress passport={{ ...passport, tier: "Silver", score: 60, stageProgress: { ...bronze, current: stage("silver-2", "Silver", 2, 3, 0), next: stage("gold-1", "Gold", 1, 4, 1), remaining: 1, progressPercent: 0, unit: "hearts" as const } }} locale="ko" />);
-    expect(screen.getAllByText("골드까지 하트 1개")[0]).toBeVisible();
-    expect(screen.queryByText(/까지 \d+점/)).not.toBeInTheDocument();
-    rerender(<FanScoreProgress passport={{ ...passport, tier: "Gold", score: 60, stageProgress: { ...bronze, current: stage("gold-1", "Gold", 1, 4, 1), next: stage("gold-2", "Gold", 2, 5, 8), remaining: 5, progressPercent: 28, unit: "hearts" as const } }} locale="ko" />);
-    expect(screen.getAllByText("골드 Ⅱ까지 하트 5개")[0]).toBeVisible();
+  it("says nothing about a next step counted in the retired heart unit, and does not call it the top stage", () => {
+    render(<FanScoreProgress passport={{ ...passport, tier: "Silver", score: 60, stageProgress: { ...bronze, current: stage("silver-2", "Silver", 2, 3, 0), next: stage("gold-1", "Gold", 1, 4, 1), remaining: 1, progressPercent: 0, unit: "hearts" as const } }} locale="ko" />);
+    fireEvent.click(screen.getByRole("button", { name: "팬 점수 자세히 보기" }));
+    expect(document.body.textContent).not.toMatch(/하트|까지|모든 단계/);
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "현재 점수: 60점");
   });
 
   it("draws no next step without a stage projection", () => {

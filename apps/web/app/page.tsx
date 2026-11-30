@@ -10,7 +10,7 @@ import { loadServerEnv } from "../server/config/env";
 import { readEntrantCount } from "../server/signup-event/entrant-count";
 import { SIGNUP_RAFFLE_BANNER_ID } from "../features/home/domain/signup-raffle-home-banner";
 import { signupRaffleEnabled, jjinfanGaugeEnabled } from "../server/config/feature-flags";
-import { heartDonationEvent, homeTopBanner } from "../server/config/heart-donation-event";
+import { homeTopBanner } from "../server/config/home-top-banner";
 import { createHomeGalleryRepository } from "../server/home-gallery/home-gallery-repository";
 import { createHomeNoticeRepository } from "../server/home-notice/home-notice-repository";
 import { cookies } from "next/headers";
@@ -66,7 +66,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       queries={queries}
       locale={locale}
       jjinfanGauge={jjinfanGaugeEnabled()}
-      heartDonation={heartDonationEvent()}
       homeTop={homeTopBanner()}
       firstSteps={!firstStepsDone}
       closedEventStrip={closedEventStrip}

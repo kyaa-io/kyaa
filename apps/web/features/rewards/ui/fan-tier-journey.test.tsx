@@ -18,18 +18,19 @@ describe("FanTierJourney", () => {
     expect(screen.getByText("실버까지 도장 1칸")).toBeTruthy();
     expect(screen.getByRole("progressbar").getAttribute("value")).toBe("66");
   });
-  it("says the hearts left from Silver, also when it rounds to 0%", () => {
-    const { container } = render(<FanTierJourney {...base} tier="Silver" stage={stage(["silver-2", "Silver", 2, 3, 0], ["gold-1", "Gold", 1, 4, 1], 1, "hearts")} />);
+  it("says the stamps left, also when it rounds to 0%", () => {
+    const { container } = render(<FanTierJourney {...base} tier="Silver" stage={stage(["silver-1", "Silver", 1, 2, 0], ["silver-2", "Silver", 2, 3, 0], 1, "stamps")} />);
     expect(stops(container)).toEqual(["passed", "current", "ahead", "ahead", "ahead"]);
     expect(screen.getByRole("heading", { name: "나와 엘리나" })).toBeTruthy();
     expect(screen.getByText("내 팬 등급 실버")).toBeTruthy();
-    expect(screen.getByText("골드까지 하트 1개")).toBeTruthy();
+    expect(screen.getByText("실버 Ⅱ까지 도장 1칸")).toBeTruthy();
     expect(screen.queryByText(/점/)).toBeNull();
     expect(screen.getByRole("progressbar", { name: "다음 등급: 골드" }).getAttribute("value")).toBe("0");
   });
-  it("names the stage for a step inside a tier", () => {
-    render(<FanTierJourney {...base} tier="Gold" stage={stage(["gold-1", "Gold", 1, 4, 1], ["gold-2", "Gold", 2, 5, 8], 5, "hearts", 28)} />);
-    expect(screen.getByText("골드 Ⅱ까지 하트 5개")).toBeTruthy();
+  it("shows the tier alone when the next step is counted in the retired heart unit", () => {
+    const { container } = render(<FanTierJourney {...base} tier="Gold" stage={stage(["gold-1", "Gold", 1, 4, 1], ["gold-2", "Gold", 2, 5, 8], 5, "hearts", 28)} />);
+    expect(container.textContent).not.toMatch(/하트|까지|도달/);
+    expect(screen.queryByRole("progressbar")).toBeNull();
   });
   it("shows the tier alone without a stage projection", () => {
     render(<FanTierJourney {...base} tier="Silver" />);

@@ -1,7 +1,6 @@
 // ko/en live here; the other locales live in i18n/catalogs/features__fan-profile__fan-profile-copy.ts.
 export const fanProfileSource = {
   profFavorite: { ko: "최애 {0}", en: "Favorite: {0}" },
-  profHearts: { ko: "하트", en: "Hearts" },
   profPoints: { ko: "포인트", en: "Points" },
   profStamps: { ko: "누적 스탬프", en: "Total stamps" },
   profPointsValue: { ko: "{0} P", en: "{0} P" },
@@ -21,5 +20,4 @@ export const fanProfileSource = {
   profStatsFailed: { ko: "수치를 불러오지 못했어요", en: "Couldn't load the numbers" },
   favCardAll: { ko: "전체 보기", en: "View all" },
   favCardJjinfan: { ko: "찐팬 {0}", en: "True fans {0}" },
-  favCardHearts: { ko: "하트 {0}개", en: "{0} hearts" },
 } as const;

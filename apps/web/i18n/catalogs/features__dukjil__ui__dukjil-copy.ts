@@ -313,42 +313,6 @@ export const messages = {
     "fr": "Page {0}",
     "ru": "Страница {0}"
   },
-  "missionHearts": {
-    "ja": "ハート {0}",
-    "zh-Hans": "爱心 {0}",
-    "zh-Hant": "愛心 {0}",
-    "es": "Corazones {0}",
-    "id": "Hati {0}",
-    "vi": "Tim {0}",
-    "th": "หัวใจ {0}",
-    "pt": "Corações {0}",
-    "fr": "Cœurs {0}",
-    "ru": "Сердца {0}"
-  },
-  "missionClaim": {
-    "ja": "ハートを受け取る",
-    "zh-Hans": "领取爱心",
-    "zh-Hant": "領取愛心",
-    "es": "Recibir corazón",
-    "id": "Ambil hati",
-    "vi": "Nhận tim",
-    "th": "รับหัวใจ",
-    "pt": "Receber coração",
-    "fr": "Recevoir le cœur",
-    "ru": "Получить сердце"
-  },
-  "missionClaimed": {
-    "ja": "ハート受取済み",
-    "zh-Hans": "已领取爱心",
-    "zh-Hant": "已領取愛心",
-    "es": "Corazón recibido",
-    "id": "Hati diambil",
-    "vi": "Đã nhận tim",
-    "th": "รับหัวใจแล้ว",
-    "pt": "Coração recebido",
-    "fr": "Cœur reçu",
-    "ru": "Сердце получено"
-  },
   "missionLocked": {
     "ja": "認証後に受け取る",
     "zh-Hans": "认证后领取",
@@ -372,18 +336,6 @@ export const messages = {
     "pt": "Não foi possível carregar o livro de missões",
     "fr": "Impossible de charger le livret de missions",
     "ru": "Не удалось загрузить книгу миссий"
-  },
-  "missionClaimFailed": {
-    "ja": "ハートを受け取れませんでした",
-    "zh-Hans": "未能领取爱心",
-    "zh-Hant": "未能領取愛心",
-    "es": "No se pudo recibir el corazón",
-    "id": "Hati tidak dapat diambil",
-    "vi": "Không nhận được tim",
-    "th": "รับหัวใจไม่ได้",
-    "pt": "Não foi possível receber o coração",
-    "fr": "Impossible de recevoir le cœur",
-    "ru": "Не удалось получить сердце"
   },
   "missionSlotSubscription": {
     "ja": "SNS投稿",

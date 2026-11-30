@@ -19,7 +19,7 @@ import { JjinfanGauge } from "@/features/rankings/ui/jjinfan-gauge";
 import { FanRankBoard } from "@/features/rankings/ui/fan-rank-board";
 import { groupPeopleSchema, type GroupPeopleMode } from "@/server/group-members/domain";
 import { useGroupResource } from "./use-group-resource";
-import { GroupPersonHearts, GroupPersonRow, GroupPersonTier } from "./group-person-row";
+import { GroupPersonRow, GroupPersonTier } from "./group-person-row";
 import { fanProfileText } from "@/features/fan-profile/fan-profile-copy";
 import { GroupPublicPeople } from "./group-public-people";
 import { groupMembersCopy } from "./group-members-copy";
@@ -53,14 +53,6 @@ function personMeta(row: Row, t: ReturnType<typeof groupMembersCopy>, locale: Ap
 function RowBadges({ role, tier, stageKey, locale }: { role: PageRole | null; tier?: string | null; stageKey?: FanStageKey; locale: AppLocale }) {
   if (!role && !tier) return null;
   return <>{role ? <RoleBadge role={role} locale={locale}/> : null}{tier ? <GroupPersonTier tier={tier} stageKey={stageKey} locale={locale}/> : null}</>;
-}
-
-/** The viewer's own rank when it is below the list. The people API has no "me", so this reads the signed-in page ranking. */
-function MyRankRow({ slug, locale, listed }: { slug: string; locale: AppLocale; listed: boolean }) {
-  const t = groupMembersCopy(locale), { state } = useRankingResource(`/api/pages/${encodeURIComponent(slug)}/rankings?metric=hearts&period=all`, parseRanking);
-  const me = state.status === "ready" ? state.data.me : null;
-  if (!listed || !me || me.inTop) return null;
-  return <div className={styles.myRank}><span className={styles.rank}>{me.rank}</span><strong>{reachText(locale, "myRank")}</strong><strong className={styles.score}>{me.score.toLocaleString(locale)}{locale === "ko" ? " 점" : ""}</strong><span className={styles.visuallyHidden}>{t.scoreColumn}</span></div>;
 }
 
 export function GroupMembers({ pageId, locale, member, presentation, inTab = false, onJoin, joinPending = false, joinLabel, rankingsSlug, gaugeAbove = false }: { rankingsSlug?: string | null; /** The caller draws the 찐팬 100 gauge above, outside its own loading state. */ gaugeAbove?: boolean; pageId: string; locale: AppLocale; member: boolean; presentation?: GroupMembersPresentation; inTab?: boolean; onJoin?: () => void; joinPending?: boolean; joinLabel?: string }) {
@@ -105,10 +97,9 @@ export function GroupMembers({ pageId, locale, member, presentation, inTab = fal
       {mode === "ranking" && rankingsSlug && <FanTabs variant="chip" label={t.ranking} current={rankView} items={([["dukjil", groupBenefitsCopy(locale).title], ["points", t.scoreColumn]] as const).map(([key, label]) => ({ key, label, onSelect: () => setRankView(key) }))}/>}
       {dukjilBoard && rankingsSlug ? <FanRankBoard locale={locale} slug={rankingsSlug}/>
         : resource.error ? <div className={styles.state} role="alert"><p>{t.error}</p><FanAction onClick={resource.retry}>{t.retry}</FanAction></div>
-        : shown.length ? <ul className={`${styles.list} ${mode === "ranking" ? styles.rankingList : ""}`} aria-busy={resource.loading || undefined}>{shown.map(row => <GroupPersonRow key={row.profileId} nickname={row.nickname} avatarUrl={row.avatarUrl} tier={artistIds.has(row.profileId) ? null : row.tier} rank={row.rank} rankLabel={row.rank === null ? undefined : `${t.ranking} ${row.rank}`} badge={<RowBadges role={pageRoleOf(row, artistIds)} tier={row.tier} stageKey={row.stage} locale={locale}/>} meta={personMeta(row, t, locale, mileage)} score={mode === "ranking" && row.points !== null ? `${row.points.toLocaleString(locale)}${locale === "ko" ? " 점" : ""}` : row.hearts != null ? <GroupPersonHearts hearts={row.hearts} locale={locale}/> : undefined} selected={presentation?.selectedProfileId === row.profileId} onOpen={() => setOpened({ profileId: row.profileId, nickname: row.nickname, avatarUrl: row.avatarUrl, tier: row.tier, pageId })}/>)}</ul>
+        : shown.length ? <ul className={`${styles.list} ${mode === "ranking" ? styles.rankingList : ""}`} aria-busy={resource.loading || undefined}>{shown.map(row => <GroupPersonRow key={row.profileId} nickname={row.nickname} avatarUrl={row.avatarUrl} tier={artistIds.has(row.profileId) ? null : row.tier} rank={row.rank} rankLabel={row.rank === null ? undefined : `${t.ranking} ${row.rank}`} badge={<RowBadges role={pageRoleOf(row, artistIds)} tier={row.tier} stageKey={row.stage} locale={locale}/>} meta={personMeta(row, t, locale, mileage)} score={mode === "ranking" && row.points !== null ? `${row.points.toLocaleString(locale)}${locale === "ko" ? " 점" : ""}` : undefined} selected={presentation?.selectedProfileId === row.profileId} onOpen={() => setOpened({ profileId: row.profileId, nickname: row.nickname, avatarUrl: row.avatarUrl, tier: row.tier, pageId })}/>)}</ul>
         : resource.loading ? <FanSkeletonRows rows={6} variant="member" className={styles.skeleton}/>
         : <div className={styles.state}>{mode === "ranking" ? <Trophy size={32} aria-hidden="true"/> : <UsersRound size={32} aria-hidden="true"/>}<p>{mode === "ranking" && ranking && !ranking.available ? t[ranking.reason === "creator_required" ? "creatorRequired" : "threshold"] : mode === "friends" && !search ? t.noFriends : t.empty}</p>{mode === "friends" && !search && <FanAction href={`/my/friends?locale=${locale}`} trailingIcon={<ArrowRight size={18}/>}>{t.manageFriends}</FanAction>}</div>}
-      {mode === "ranking" && rankingsSlug && <MyRankRow slug={rankingsSlug} locale={locale} listed={shown.length > 0}/>}
       {resource.data?.nextCursor && <FanAction className={styles.more} disabled={resource.loading} onClick={() => { setPrevious(rows); setCursor(resource.data!.nextCursor!); }}>{t.more}</FanAction>}
       {mode === "friends" && shown.length > 0 && <FanAction className={styles.more} variant="text" href={`/my/friends?locale=${locale}`} trailingIcon={<ArrowRight size={18}/>}>{t.manageFriends}</FanAction>}
       {mode === "ranking" && rankingsSlug && <FanAction className={styles.more} variant="text" trailingIcon={<ArrowRight size={18}/>} href={`/rankings/${encodeURIComponent(rankingsSlug)}?locale=${locale}`}>{rankingsText(locale, "rkFanTitle")}</FanAction>}

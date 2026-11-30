@@ -7,7 +7,6 @@ const copy: Record<AppLocale, readonly string[]> = {
     "닫기",
     "등급 체계",
     "획득 조건",
-    "하트",
     "도장 칸"
   ],
   get mn() { return this.en; },
@@ -18,7 +17,6 @@ const copy: Record<AppLocale, readonly string[]> = {
     "Close",
     "Tier system",
     "Requirements",
-    "Hearts",
     "Stamp slots"
   ],
   "ja": [
@@ -28,7 +26,6 @@ const copy: Record<AppLocale, readonly string[]> = {
     "閉じる",
     "ランク制度",
     "獲得条件",
-    "ハート",
     "スタンプ枠"
   ],
   "zh-Hans": [
@@ -38,7 +35,6 @@ const copy: Record<AppLocale, readonly string[]> = {
     "关闭",
     "等级体系",
     "获取条件",
-    "爱心",
     "印章格"
   ],
   "zh-Hant": [
@@ -48,7 +44,6 @@ const copy: Record<AppLocale, readonly string[]> = {
     "關閉",
     "等級體系",
     "獲取條件",
-    "愛心",
     "印章格"
   ],
   "es": [
@@ -58,7 +53,6 @@ const copy: Record<AppLocale, readonly string[]> = {
     "Cerrar",
     "Niveles",
     "Requisitos",
-    "Corazones",
     "Casillas de sellos"
   ],
   "id": [
@@ -68,7 +62,6 @@ const copy: Record<AppLocale, readonly string[]> = {
     "Tutup",
     "Sistem tingkat",
     "Syarat",
-    "Hati",
     "Slot stempel"
   ],
   "vi": [
@@ -78,7 +71,6 @@ const copy: Record<AppLocale, readonly string[]> = {
     "Đóng",
     "Hệ thống cấp",
     "Điều kiện",
-    "Tim",
     "Ô dấu"
   ],
   "th": [
@@ -88,7 +80,6 @@ const copy: Record<AppLocale, readonly string[]> = {
     "ปิด",
     "ระบบระดับ",
     "เงื่อนไข",
-    "หัวใจ",
     "ช่องตราประทับ"
   ],
   "pt": [
@@ -98,7 +89,6 @@ const copy: Record<AppLocale, readonly string[]> = {
     "Fechar",
     "Sistema de níveis",
     "Requisitos",
-    "Corações",
     "Espaços de selos"
   ],
   "fr": [
@@ -108,7 +98,6 @@ const copy: Record<AppLocale, readonly string[]> = {
     "Fermer",
     "Niveaux",
     "Conditions",
-    "Cœurs",
     "Cases de tampons"
   ],
   "ru": [
@@ -118,7 +107,6 @@ const copy: Record<AppLocale, readonly string[]> = {
     "Закрыть",
     "Система уровней",
     "Условия",
-    "Сердца",
     "Ячейки штампов"
   ]
 };
@@ -201,9 +189,9 @@ const stampCopy: Record<AppLocale, readonly [string, string]> = {
   fr: ["Tampons cumulés", "Votre niveau auprès de chaque créateur dépend des tampons réunis. À partir d’Or, il faut aussi les 9 types de tampons de la première page du passeport. Les niveaux obtenus avant le changement sont conservés."],
   ru: ["Всего штампов", "Уровень у каждого автора зависит от собранных штампов. Начиная с золотого, нужны также все 9 видов штампов с первой страницы паспорта. Уровни, полученные до изменения, сохраняются."],
 };
-export const tierGuideCopy = (locale: AppLocale) => { const [totalStamps, stampRule] = stampCopy[locale]; const [title, prompt, view, close, system, requirements, hearts, stamps] = copy[locale]; const [initial, attainment, rule] = rules[locale]; const minimum = (unit: string, n: number | string) => ({
+export const tierGuideCopy = (locale: AppLocale) => { const [totalStamps, stampRule] = stampCopy[locale]; const [title, prompt, view, close, system, requirements, stamps] = copy[locale]; const [initial, attainment, rule] = rules[locale]; const minimum = (unit: string, n: number | string) => ({
 ko: `${unit} ${n}개 이상`, get mn() { return this.en; }, en: `${unit}: ${n} or more`, ja: `${unit} ${n}個以上`,
 "zh-Hans": `${unit}至少 ${n}`, "zh-Hant": `${unit}至少 ${n}`, es: `${unit}: ${n} o más`,
 id: `${unit}: minimal ${n}`, vi: `${unit}: từ ${n}`, th: `${unit}: อย่างน้อย ${n}`,
 pt: `${unit}: ${n} ou mais`, fr: `${unit} : ${n} minimum`, ru: `${unit}: от ${n}`
-})[locale]; return {title, prompt, view, close, system, requirements, hearts, stamps, initial, attainment, rule, minimum, totalStamps, stampRule}; };
+})[locale]; return {title, prompt, view, close, system, requirements, stamps, initial, attainment, rule, minimum, totalStamps, stampRule}; };
