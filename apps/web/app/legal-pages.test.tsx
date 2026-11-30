@@ -156,7 +156,7 @@ describe("public legal pages", () => {
     const newYear = within(table).getByRole("row", { name: /^새해 운세 달별 풀이 1달/ });
     expect(within(newYear).getByRole("cell", { name: "10P → 30P → 50P → 100P" })).toBeInTheDocument();
     expect(newYear).toHaveTextContent("2026년 12월 26일~2027년 2월 7일(한국 시간)");
-    expect(newYear).toHaveTextContent("하루 3달까지 무료");
+    expect(newYear).toHaveTextContent("하루 무료 3달을 연 뒤 적용");
     expect(newYear).toHaveTextContent("이 기간에 이미 연 달은 다시 봐도 포인트를 쓰지 않음");
     expect(container.textContent).not.toMatch(/\d원|토스페이먼츠|출시와 함께|포인트로 유료 상품을 구매할 수 없/);
     expect(screen.getByRole("link", { name: "홈으로 돌아가기" })).toHaveAttribute("href", "/?locale=ko");

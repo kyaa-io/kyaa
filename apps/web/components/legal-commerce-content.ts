@@ -31,7 +31,7 @@ export const commerceDocuments: Record<CommerceDocumentId, Record<"ko" | "en", L
             rows: [
               ["게임 추가 판 1판(짝 맞추기·최애 런)", "100P → 300P → 500P → 1,000P", "게임마다 하루 무료 3판 이후 적용. 네 번째 추가 판부터 매번 1,000P, 횟수 제한 없음"],
               ["오늘의 운세 다른 날짜 1개", "10P", "같은 최애로 연 날짜는 다시 봐도 포인트를 쓰지 않음"],
-              ["새해 운세 달별 풀이 1달", "10P → 30P → 50P → 100P", "2026년 12월 26일~2027년 2월 7일(한국 시간)에 이용. 하루 3달까지 무료이고 네 번째 달부터 적용. 그날 포인트로 여는 네 번째 달부터는 매번 100P이며, 한국 시간 자정에 처음부터 다시 셈. 이 기간에 이미 연 달은 다시 봐도 포인트를 쓰지 않음"],
+              ["새해 운세 달별 풀이 1달", "10P → 30P → 50P → 100P", "2026년 12월 26일~2027년 2월 7일(한국 시간)에 이용. 하루 무료 3달을 연 뒤 적용. 그날 포인트로 여는 네 번째 달부터는 매번 100P이며, 한국 시간 자정이 지나면 무료 3달부터 다시 셈. 이 기간에 이미 연 달은 다시 봐도 포인트를 쓰지 않음"],
             ],
           },
           paragraphs: ["화면에 표시된 포인트만 차감합니다. 게임 판이나 운세가 열린 뒤에만 차감하고, 열리지 않으면 차감하지 않습니다."],
@@ -61,7 +61,7 @@ export const commerceDocuments: Record<CommerceDocumentId, Record<"ko" | "en", L
             rows: [
               ["Extra game play, 1 play (Match pairs, Favorite Run)", "100P → 300P → 500P → 1,000P", "After three free plays per game each day. From the fourth extra play, each costs 1,000P with no daily limit."],
               ["Daily fortune for another date, 1 date", "10P", "Dates you've already opened with the same favorite can be viewed again without points"],
-              ["New Year fortune monthly reading, 1 month", "10P → 30P → 50P → 100P", "Available December 26, 2026 to February 7, 2027 (Korea time). Up to three months a day are free, and points apply from the fourth. From the fourth month you open with points on the same day, each costs 100P. The count starts over at midnight Korea time. During this period, months you've already opened can be viewed again without points."],
+              ["New Year fortune monthly reading, 1 month", "10P → 30P → 50P → 100P", "Available December 26, 2026 to February 7, 2027 (Korea time). Points apply after you open three free months in a day. From the fourth month you open with points on the same day, each costs 100P. After midnight Korea time, the count starts again with three free months. During this period, months you've already opened can be viewed again without points."],
             ],
           },
           paragraphs: ["Only the points shown on screen are deducted. Points are deducted only after the game play or fortune opens. If it does not open, no points are deducted."],
