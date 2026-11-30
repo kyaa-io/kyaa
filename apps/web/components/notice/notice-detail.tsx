@@ -12,6 +12,7 @@ import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
 import { noticeSchema } from "@/features/fan-posts/domain/content";
 import { useCommunityResource } from "@/features/fanpage/ui/use-community-resource";
+import { useOpenEarn } from "@/features/dukjil/ui/use-open-earn";
 import { NoticeComments } from "@/features/fanpage/ui/notice-comments";
 import { ContentActions } from "@/features/content-safety/ui/content-actions";
 import { parseNoticeDocument } from "@/server/notice/notice-domain";
@@ -37,6 +38,8 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, init
   const returnTo = requestedReturn && (safeReturn !== "/" || requestedReturn === "/") ? safeReturn : `${creatorHomeHref(slug)}?tab=notice&locale=${locale}`;
   const detail = useCommunityResource(`${base}/${noticeSlug}?locale=${toContentLocale(locale)}`, parseNotice);
   const recent = useCommunityResource(`${base}?locale=${toContentLocale(locale)}&limit=6`, parseRecent);
+  // The reader's own read, not the server's guest copy: a members-only notice that did not open asks nothing.
+  useOpenEarn("notice", detail.state.status === "ready" ? detail.state.data.id : undefined, locale);
   const format = (value: string) => new Intl.DateTimeFormat(locale, { calendar: "gregory", dateStyle: "long", timeStyle: "short", timeZone: "Asia/Seoul", hour12: locale !== "ko" }).format(new Date(value));
   const related = recent.state.status === "ready" ? recent.state.data.notices.filter(item => item.slug !== noticeSlug).slice(0, 5) : [];
   const notice = detail.state.status === "ready" ? detail.state.data : detail.state.status === "error" ? null : initialNotice ?? null;

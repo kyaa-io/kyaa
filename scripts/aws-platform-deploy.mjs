@@ -17,6 +17,10 @@ const DEV_CERTIFICATION_SECRET_KEYS = [
   'TELEGRAM_DEV_CERTIFICATION_WEBHOOK_SECRET',
   'TELEGRAM_DEV_CERTIFICATION_ADMIN_MAP',
 ];
+// Parameters whose default differs by environment; the template Default (0) stays the non-production value.
+const PROD_PARAMETER_DEFAULTS = { WebHeapLimitMb: 3072 };
+// Node heap ceiling per environment: the web task memory (dev/staging 2048 MB, prod 4096 MB) minus room outside the V8 heap.
+const WEB_HEAP_LIMIT_MAX_MB = { prod: 3072, dev: 1792, staging: 1792 };
 const RESERVED_ENV = ['PORT', 'HOSTNAME', 'NODE_ENV', 'APP_ENV', 'APP_URL', 'HOSTING_PROVIDER'];
 const FORBIDDEN_ENV = /^(AWS_|NEXT_PUBLIC_|NODE_|LD_|PATH$|HOME$|SHELL$|SUPABASE_ANON_KEY$)/;
 // Google's public sample network; its units never earn real rewards.
@@ -94,7 +98,7 @@ export function validateConfig(config, template) {
   onlyKeys(config.parameters, Object.keys(template.Parameters), 'parameter');
   const values = {};
   for (const [name, spec] of Object.entries(template.Parameters)) {
-    const value = config.parameters[name] ?? spec.Default;
+    const value = config.parameters[name] ?? (config.environment === 'prod' ? PROD_PARAMETER_DEFAULTS[name] : undefined) ?? spec.Default;
     if (value === undefined || value === null) fail(`Missing parameter ${name}`);
     if (!['string', 'number'].includes(typeof value)) fail(`Parameter ${name} must be a string or number (lists are comma-separated strings)`);
     const text = String(value);
@@ -115,6 +119,8 @@ export function validateConfig(config, template) {
   if (config.kind === 'environment') {
     if (!values.AlarmEmail) console.warn(`WARNING: AlarmEmail is empty, so ${config.environment} infrastructure alarms (storage, replication slot lag, log usage) reach nobody. Set a monitored address.`);
     if (config.stackName.length > 48) fail('Environment stackName must be at most 48 characters for CloudFront resource names');
+    if (Number(values.WebHeapLimitMb) !== 0 && Number(values.WebHeapLimitMb) < 512) fail('WebHeapLimitMb must be 0 (Node default) or at least 512');
+    if (Number(values.WebHeapLimitMb) > WEB_HEAP_LIMIT_MAX_MB[config.environment]) fail(`WebHeapLimitMb must be at most ${WEB_HEAP_LIMIT_MAX_MB[config.environment]} in ${config.environment}`);
     accountArn(values.RuntimeConfigSecretArn, config.accountId, config.region, 'secretsmanager', 'RuntimeConfigSecretArn');
     accountArn(values.CloudFrontCertificateArn, config.accountId, 'us-east-1', 'acm', 'CloudFrontCertificateArn');
     accountArn(values.WebAclArn, config.accountId, 'us-east-1', 'wafv2', 'WebAclArn');

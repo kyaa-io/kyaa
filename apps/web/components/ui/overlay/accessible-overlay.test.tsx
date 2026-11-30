@@ -51,6 +51,17 @@ describe("AccessibleOverlay", () => {
     surface.remove();
   });
 
+  it("marks a pointer or automatic open so the first focus ring stays hidden, and a key press brings it back", async () => {
+    render(<Harness />);
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Open drawer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open drawer" }));
+    const dialog = await screen.findByRole("dialog", { name: "Drawer" });
+    await waitFor(() => expect(dialog).toHaveAttribute("data-focus-source", "pointer"));
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(dialog).toHaveAttribute("data-focus-source", "keyboard");
+    fireEvent.keyDown(document, { key: "Escape" });
+  });
+
   it("leaves the shared toast layer live above a modal while the page behind goes inert", async () => {
     const layer = document.createElement("div");
     layer.innerHTML = '<div data-fan-toast-viewport=""><button type="button">Close toast</button></div>';

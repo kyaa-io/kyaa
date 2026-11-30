@@ -9,6 +9,7 @@ import { FanTag } from "@/components/fan-ui/fan-tag";
 import { fanUiText } from "@/components/fan-ui/fan-ui-copy";
 import { fanLoginHref } from "@/components/login-href";
 import { PostShareAction } from "@/features/fan-posts/ui/post-share-action";
+import { useOpenEarn } from "@/features/dukjil/ui/use-open-earn";
 import contentStyles from "@/features/content-safety/ui/content.module.css";
 import { PostDetailHeader } from "@/features/fan-posts/ui/post-detail-header";
 import { applyReaction, PostReactions, type PostReactionChoice, type PostReactionState } from "@/features/fan-posts/ui/post-reactions";
@@ -30,6 +31,7 @@ export function GroupPostArticle({ pageId, post, locale, member, authenticated, 
   const b = boardCopy(locale), m = managementCopy(locale), t = groupsCopy(locale), [editBlocked, setEditBlocked] = useState(false);
   // Plain text standing in for a document that failed to read would replace the document on save.
   const startEdit = () => { if (post.bodyDocUnavailable) { setEditBlocked(true); onRefresh?.(); return; } setEditBlocked(false); onEdit(); };
+  useOpenEarn("group_post", post.id, locale);
   const document = useMemo(() => readRichDocument(post.bodyDoc), [post.bodyDoc]);
   const inline = useMemo(() => new Set(document ? richDocumentAttachments(document).map(item => item.assetId) : []), [document]);
   const renderAttachment = useCallback((attachment: RichAttachment) => {

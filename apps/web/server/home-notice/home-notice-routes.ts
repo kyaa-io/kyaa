@@ -6,7 +6,7 @@ import type { AdminSession } from "../admin/admin-session-gate";
 import { publicContentCacheHeaders } from "../cache/public-content-cache";
 import { boundedJson, boundedMultipart, CertificationBodyError } from "../certification/certification-http";
 import { MAX_PUBLIC_IMAGE_MULTIPART_BYTES } from "../media/public-image-processing";
-import { noticeSlugSchema } from "../notice/notice-domain";
+import { noticeSlugSchema, parseNoticeDocument } from "../notice/notice-domain";
 import type { HomeNoticeRepository } from "./home-notice-repository";
 import { HomeNoticeRepositoryError } from "./home-notice-repository";
 
@@ -35,6 +35,8 @@ export interface HomeNoticeAdminDependencies {
   authorize(input: { authorization: string; correlationId: string }): Promise<AdminSession>;
   repository: Pick<HomeNoticeRepository, "listAdmin" | "save" | "state">;
   registerImage(actor: AdminSession, correlationId: string, bytes: Uint8Array): Promise<{ url: string }>;
+  /** Reads each article address line of the bodies once, now, so no view ever calls the source site. */
+  attachLinkCards(actor: AdminSession, correlationId: string, bodies: Record<string, unknown>[]): Promise<Record<string, unknown>[]>;
   invalidatePublicContent(): void;
 }
 
@@ -81,9 +83,14 @@ export function createHomeNoticeAdminHandlers(getDeps: () => HomeNoticeAdminDepe
         const session = await deps.authorize({ authorization: request.headers.get("authorization") ?? "", correlationId: c });
         if (session.role === "viewer") return json({ error: "FORBIDDEN" }, 403);
         const value = await boundedJson(request, 256 * 1024);
-        const result = value && typeof value === "object" && "action" in value && value.action === "save"
-          ? await deps.repository.save(session, c, saveSchema.parse(value))
-          : await deps.repository.state(session, c, stateSchema.parse(value));
+        let result;
+        if (value && typeof value === "object" && "action" in value && value.action === "save") {
+          const input = saveSchema.parse(value), { ko, en } = input.localizations;
+          // A body the save would refuse must not make the server call any address first.
+          for (const body of [ko.body, en.body]) parseNoticeDocument(body, { privateImages: "reject" });
+          const [koBody, enBody] = await deps.attachLinkCards(session, c, [ko.body, en.body]);
+          result = await deps.repository.save(session, c, { ...input, localizations: { ko: { ...ko, body: koBody! }, en: { ...en, body: enBody! } } });
+        } else result = await deps.repository.state(session, c, stateSchema.parse(value));
         deps.invalidatePublicContent();
         return json(result);
       } catch (error) { return failure(error); }

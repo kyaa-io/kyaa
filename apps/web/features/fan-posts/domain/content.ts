@@ -38,6 +38,8 @@ export const commentSchema = z.object({
 }).strict();
 export type PostComment = z.infer<typeof commentSchema>;
 export const postPageSchema = z.object({ items: z.array(postSchema).max(50), nextCursor: z.string().nullable() }).strict();
+/** The next newer and the next older post of the same fan board that this viewer can read; null where there is none. */
+export const postNeighborsSchema = z.object({ newer: postSchema.nullable(), older: postSchema.nullable() }).strict();
 export const commentPageSchema = z.object({ items: z.array(commentSchema).max(50), nextCursor: z.string().nullable() }).strict();
 export const savePostSchema = z.object({ body: z.string().trim().max(5000), visibility: visibilitySchema, assetIds: z.array(z.uuid()).max(4) }).strict()
   .refine(value => value.body.length > 0 || value.assetIds.length > 0, "Content required")

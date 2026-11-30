@@ -13,6 +13,8 @@ import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { FanTag } from "@/components/fan-ui/fan-tag";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { showFanToast } from "@/components/fan-ui/fan-toast";
+import { celebrateReward } from "@/components/fan-ui/reward-celebration";
+import { useOpenEarn } from "@/features/dukjil/ui/use-open-earn";
 import { fanUiText } from "@/components/fan-ui/fan-ui-copy";
 import { AuthenticatedMedia } from "@/features/content-safety/ui/authenticated-media";
 import { useWaveMediaUpload } from "@/features/content-safety/ui/use-wave-media-upload";
@@ -32,7 +34,7 @@ import { managementCopy, sendLabel } from "./management-copy";
 import { roomEntryCopy, roomMessageLabel } from "./room-entry-copy";
 import { roomStatusCopy } from "./room-status-copy";
 import { SourceStatePanel } from "./source-state-panel";
-import { GROUP_CHAT_READ_EVENT } from "./use-chat-unread";
+import { GROUP_CHAT_JUMP_UNREAD_EVENT, GROUP_CHAT_READ_EVENT } from "./use-chat-unread";
 import { GroupRequestError, useGroupRequest } from "./use-group-resource";
 import styles from "./group-chat-room.module.css";
 import roomStyles from "./group-rooms.module.css";
@@ -120,8 +122,10 @@ export function GroupChatRoom({ pageId, slug, locale, onOnlineCount }: { pageId:
   }, [ready, request, ownerKey, url, version]);
 
   const visible = room?.key === ownerKey ? room : undefined, items = visible?.items, last = items?.at(-1);
-  const times = useMemo(() => chatTimes(items ?? [], locale), [items, locale]);
+  const times = useMemo(() => chatTimes(items ?? [], locale, new Date(), divider), [items, locale, divider]);
   const canSend = Boolean(visible && !visible.restricted && visible.canSend);
+  // 입장 적립은 대화가 화면에 보인 뒤에만 묻는다(못 들어온 방은 묻지 않는다).
+  useOpenEarn("chat_room", visible && !visible.failed ? pageId : undefined, locale);
 
   // 읽은 위치: 맨 아래를 보고 있을 때만 마지막 메시지까지 올린다.
   const markRead = useCallback((id: string) => {
@@ -142,15 +146,41 @@ export function GroupChatRoom({ pageId, slug, locale, onOnlineCount }: { pageId:
       if (line) { node.scrollTop = Math.max(0, line.offsetTop - node.offsetTop - 16); atBottom.current = node.scrollHeight - node.scrollTop - node.clientHeight < NEAR_BOTTOM; }
       else toBottom();
     } else if (lastSeen.current !== last.id) {
-      if (atBottom.current || last.mine) toBottom(); else setFresh(true);
+      if (atBottom.current || last.mine) toBottom();
+      else { setFresh(true); window.dispatchEvent(new Event(GROUP_CHAT_READ_EVENT)); } // 위쪽을 보는 동안 쌓인 새 메시지: 머리의 안 읽은 수를 30초 기다리지 않고 다시 읽는다.
     }
     lastSeen.current = last.id;
     if (atBottom.current) markRead(last.id);
   }, [last, divider, markRead, toBottom]);
 
+  // 머리의 '안 읽은 메시지' 알약: 경계선이 있으면 그 줄로, 없으면(들어온 뒤 새로 온 메시지) 맨 아래로.
+  useEffect(() => {
+    const jump = () => {
+      const node = log.current, line = node?.querySelector<HTMLElement>("[data-unread-line]");
+      if (node && line) { node.scrollTop = Math.max(0, line.offsetTop - node.offsetTop - 16); atBottom.current = node.scrollHeight - node.scrollTop - node.clientHeight < NEAR_BOTTOM; if (atBottom.current && last) markRead(last.id); }
+      else toBottom();
+    };
+    window.addEventListener(GROUP_CHAT_JUMP_UNREAD_EVENT, jump);
+    return () => window.removeEventListener(GROUP_CHAT_JUMP_UNREAD_EVENT, jump);
+  }, [last, markRead, toBottom]);
+
+  const [scrollDay, setScrollDay] = useState("");
+  const fade = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [menuId, setMenuId] = useState<string | null>(null);
+  const cancelHold = () => clearTimeout(hold.current);
+  useEffect(() => () => { clearTimeout(fade.current); clearTimeout(hold.current); }, []);
+
   const onScroll = () => {
     const node = log.current;
     if (!node) return;
+    cancelHold();
+    const top = node.getBoundingClientRect().top;
+    const first = [...node.querySelectorAll<HTMLElement>("[data-day]")].find(row => row.getBoundingClientRect().bottom > top);
+    const line = first?.querySelector("[data-day-line]");
+    setScrollDay(line && line.getBoundingClientRect().bottom > top ? "" : first?.dataset.day ?? "");
+    clearTimeout(fade.current);
+    fade.current = setTimeout(() => setScrollDay(""), 1500);
     atBottom.current = node.scrollHeight - node.scrollTop - node.clientHeight < NEAR_BOTTOM;
     if (atBottom.current) { if (fresh) setFresh(false); if (last) markRead(last.id); }
   };
@@ -168,7 +198,8 @@ export function GroupChatRoom({ pageId, slug, locale, onOnlineCount }: { pageId:
     if (operation.current?.body !== body || operation.current?.assetId !== assetId) operation.current = { body, ...(assetId ? { assetId } : {}), requestId: crypto.randomUUID() };
     setPending(true);
     try {
-      await request(url, { method: "POST", body: JSON.stringify(operation.current) });
+      const sent = await request(url, { method: "POST", body: JSON.stringify(operation.current) }) as { reward?: { points: number } } | null;
+      if (sent?.reward) celebrateReward({ locale, points: sent.reward.points });
       setDraft(""); if (upload) uploads.markUsed(upload.key);
       setSendError(undefined); operation.current = undefined; atBottom.current = true; setVersion((value) => value + 1);
     } catch (error) {
@@ -207,24 +238,26 @@ export function GroupChatRoom({ pageId, slug, locale, onOnlineCount }: { pageId:
         const timing = times[index]!;
         const stamp = timing.label && <FanText as="time" role="meta" className={styles.stamp} dateTime={item.createdAt}>{timing.label}</FanText>;
         const readCount = item.mine ? visible?.receipts.get(item.id) ?? 0 : 0;
-        return <div key={item.id} className={styles.entry}>
-          {timing.heading && <div className={styles.dayLine}><FanText role="meta">{timing.heading}</FanText></div>}
+        return <div key={item.id} className={styles.entry} data-day={timing.dayLabel} data-grouped={timing.grouped || undefined}>
+          {timing.heading && <div data-day-line="" className={styles.dayLine}><FanText role="meta">{timing.heading}</FanText></div>}
           {item.id === divider && <div className={styles.unreadLine} data-unread-line="" role="separator"><FanText role="label">{c.unreadLine}</FanText></div>}
           <div className={`${roomStyles.roomMessage} ${styles.message}`} data-mine={item.mine || undefined} data-artist={item.artist || undefined}>
             <div className={roomStyles.roomMessageCopy}>
-              {!item.mine && <div className={styles.byline}>
+              {!item.mine && !timing.grouped && <div className={styles.byline}>
                 {item.nickname.trim() && !item.artist
                   ? <FanAction variant="text" className={styles.profile} ariaLabel={`${item.nickname} ${rankingsText(locale, "rkViewProfile")}`} onClick={() => setPerson({ profileId: item.profileId, nickname: item.nickname, avatarUrl: item.avatarUrl ?? null, pageId })}>{identity}</FanAction>
                   : <span className={styles.identity}>{identity}</span>}
-                {item.artist && <FanTag tone="artist">{c.creator}</FanTag>}{stamp}
+                {item.artist && <FanTag tone="artist">{c.creator}</FanTag>}
               </div>}
               <div className={styles.bubbleRow}>
-                <div className={styles.bubble}>
+                <div className={styles.bubble}
+                  onPointerDown={event => { if (event.pointerType === "touch") { cancelHold(); hold.current = setTimeout(() => setMenuId(item.id), 550); } }}
+                  onPointerUp={cancelHold} onPointerCancel={cancelHold} onPointerLeave={cancelHold}>
                   {item.body && <p>{item.body}</p>}
                   {item.asset && <div className={styles.media} data-kind={item.asset.kind} style={{ "--chat-media-ratio": `${item.asset.width} / ${item.asset.height}` } as CSSProperties}><AuthenticatedMedia asset={item.asset} play={item.asset.kind === "video"} locale={locale} alt={item.asset.kind === "video" ? media[2] : media[1]} /></div>}
                 </div>
-                {item.mine && stamp}
-                <FanMenu label={c.menu} align={item.mine ? "end" : "start"} trigger={<FanIconButton className={styles.more} aria-label={c.menu}><FanIcon icon={MoreHorizontal} size={20} /></FanIconButton>}>
+                {stamp}
+                <FanMenu open={menuId === item.id} onOpenChange={open => setMenuId(open ? item.id : null)} label={c.menu} align={item.mine ? "end" : "start"} trigger={<FanIconButton className={styles.more} aria-label={c.menu}><FanIcon icon={MoreHorizontal} size={20} /></FanIconButton>}>
                   {item.mine ? <FanMenu.Item destructive onSelect={() => setRemoving(item.id)}>{m.remove}</FanMenu.Item> : <FanMenu.Item onSelect={() => setReporting({ id: item.id, reason: "" })}>{b.report}</FanMenu.Item>}
                 </FanMenu>
               </div>
@@ -234,6 +267,7 @@ export function GroupChatRoom({ pageId, slug, locale, onOnlineCount }: { pageId:
         </div>;
       })}
     </div>
+    {scrollDay && items?.length ? <span className={styles.scrollDay} aria-hidden="true"><FanText role="meta">{scrollDay}</FanText></span> : null}
     {fresh && <div className={styles.fresh}><FanAction size="sm" onClick={toBottom} leadingIcon={<FanIcon icon={ArrowDown} size={16} />}>{c.newMessages}</FanAction></div>}
     {(uploads.invalid || tooLong) && <FanText as="p" role="meta" className={styles.notice} aria-live="assertive">{c.mediaLimit}</FanText>}
     {sendError && <FanText as="p" role="meta" className={styles.notice} aria-live="assertive">{sendError === "limited" ? c.rateLimited : t.error}</FanText>}
