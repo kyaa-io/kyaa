@@ -47,6 +47,12 @@ a.main:focus-visible { outline: var(--focus-width) solid var(--color-focus); out
   .viral { padding-inline: var(--space-4); }
   .eventRail ul > li { width: 240px; }
 }
+/* 굿즈 탭 PC(대표 11/30 "-20%"): 3열 대신 4열, 카드 안쪽 12. 1440 카드 폭 312 → 248. 글자 크기는 그대로. */
+@media (width >= 64rem) {
+  .section[data-compact] .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .section[data-compact] .panel { padding: var(--space-3); }
+  .section[data-compact] .viral { padding-inline: var(--space-3); }
+}
 
 @keyframes enter { from { opacity: 0; transform: translateY(var(--space-2)); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {

@@ -3,6 +3,7 @@ import {clearResources} from "@/components/fan-ui/resource-cache";
 
 import {beforeEach,expect,it,vi} from 'vitest';
 import {APP_LOCALES} from '@/i18n/locales';
+import {GoodsMenuProvider} from '@/features/groups/goods-menu';
 import {MyHeartExchange,GroupBenefitsScreen,BenefitsCatalog,BenefitsComingSoon} from './group-benefits-screen';
 import {useGroupRequest} from './use-group-resource';
 import type {AppLocale} from '@/i18n/locales';
@@ -207,6 +208,20 @@ it('숨긴 띠의 목적지: 같은 캠페인의 오른쪽 배너가 이 탭 자
  expect(await sideHref({banner:band,sideBanner:{...side,href:'/notices'}})).toBe('/notices?locale=ko');
  expect(await sideHref({banner:band,sideBanner:{...side,title:'다른 안내'}})).toBe('/benefits?locale=ko');
  expect(await sideHref({sideBanner:side})).toBe('/benefits?locale=ko');
+});
+it('대표 11/30 굿즈 PC: 지난 이벤트는 작은 카드(compact)이고, 광고·협업 문의 아래에 공지가 이어진다. 공지가 없으면 그 구역은 없다',async()=>{
+ duoData(); const notice={id:uid(940),slug:'kyaa-wave',category:'event' as const,pinned:false,publishedAt:'2026-10-29T00:00:00Z',title:'KYAA WAVE 개최'};
+ const view=render(<GoodsMenuProvider enabled><GroupBenefitsScreen locale='ko' notices={[notice]}/></GoodsMenuProvider>);
+ await waitFor(()=>expect(view.container.querySelector('[data-home-block="notices"]')).not.toBeNull());
+ const events=view.container.querySelector('[data-past-events]')!,partner=view.container.querySelector('[data-ad-placement="past_events_partner"]')!,block=view.container.querySelector('[data-home-block="notices"]')!;
+ expect(events).toHaveAttribute('data-compact','true');
+ expect(partner.compareDocumentPosition(block)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ expect(within(block as HTMLElement).getByRole('link',{name:/KYAA WAVE 개최/})).toHaveAttribute('href','/notices/kyaa-wave?locale=ko');
+ expect(within(block as HTMLElement).getByRole('link',{name:/전체 보기/})).toHaveAttribute('href','/notices?locale=ko');
+ view.unmount();
+ const none=render(<GoodsMenuProvider enabled><GroupBenefitsScreen locale='ko'/></GoodsMenuProvider>);
+ await waitFor(()=>expect(none.container.querySelector('[data-past-events]')).not.toBeNull());
+ expect(none.container.querySelector('[data-home-block="notices"]')).toBeNull();
 });
 it('DUO: while the draw rests the card says so with one disabled enter button and no allowance',async()=>{
  duoData();render(<GroupBenefitsScreen locale='ko'/>);
