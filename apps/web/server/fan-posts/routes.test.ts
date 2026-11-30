@@ -67,6 +67,22 @@ describe("fan content trust boundary", () => {
     expect(d.rpc).toHaveBeenLastCalledWith("read_fan_posts", expect.objectContaining({ p_before_id: first.id }));
   });
 
+  it("leaves out up to three posts (the one being read and its neighbours) and still fills the page", async () => {
+    const d = dependencies(), h = createContentHandlers(d);
+    const [a, b, c, e, f] = [1, 2, 3, 4, 5].map(n => ({ ...post, id: `4000000${n}-0000-4000-8000-000000000001` }));
+    d.rpc.mockResolvedValue({ items: [a, b, c, e, f], hasMore: true });
+    const url = `https://byus.test/api/posts?limit=2&exclude=${a.id}&exclude=${b.id}&exclude=${e.id}`;
+    const data = await (await h.posts(request("GET", undefined, url), "artist")).json();
+    expect(d.rpc).toHaveBeenLastCalledWith("read_fan_posts", expect.objectContaining({ p_limit: 5 }));
+    expect(data.items.map((item: { id: string }) => item.id)).toEqual([c.id, f.id]);
+    expect(JSON.parse(Buffer.from(data.nextCursor, "base64url").toString())).toMatchObject({ id: f.id });
+    d.rpc.mockClear();
+    const four = `https://byus.test/api/posts?limit=2&exclude=${a.id}&exclude=${b.id}&exclude=${c.id}&exclude=${e.id}`;
+    expect((await h.posts(request("GET", undefined, four), "artist")).status).toBe(400);
+    expect((await h.posts(request("GET", undefined, `https://byus.test/api/posts?limit=48&exclude=${a.id}&exclude=${b.id}&exclude=${c.id}`), "artist")).status).toBe(400);
+    expect(d.rpc).not.toHaveBeenCalled();
+  });
+
   it("keeps the pin order in official-news cursors and isolates that cursor from post pages", async () => {
     const d = dependencies(), h = createContentHandlers(d);
     d.rpc.mockResolvedValue({ notices: [{ id, slug: "pinned", title: "Pinned notice", pinned: true, kind: "standard", postType: "notice", visibility: "public", revision: 1, publishedAt: "2026-09-01T00:00:00Z" }], hasMore: true });

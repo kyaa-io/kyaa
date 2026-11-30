@@ -54,7 +54,9 @@ it("shows the same photo cell as the post list for the first photo or video, and
   } };
   const media = show();
   expect([...media.container.querySelectorAll("[data-fan-post-thumb] img")].map(image => image.getAttribute("src")))
-    .toEqual(["/api/content-assets/first?size=thumbnail", "/api/fan-posts/media/clip?variant=thumbnail"]);
+    .toEqual(["/api/content-assets/first?size=thumbnail", "/api/fan-posts/media/clip?variant=thumbnail#video"]);
+  expect(media.container.querySelector('[data-side="older"] [data-fan-post-play]')).not.toBeNull();
+  expect(media.container.querySelector('[data-side="newer"] [data-fan-post-play]')).toBeNull();
   // A photo that cannot be read leaves no empty box behind.
   fireEvent.error(media.container.querySelector("[data-fan-post-thumb] img")!);
   expect(media.container.querySelector('[data-side="newer"] [data-fan-post-thumb]')).toBeNull();

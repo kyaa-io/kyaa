@@ -165,9 +165,9 @@ function page<T extends { id: string; createdAt: string }>(schema: z.ZodType<T>,
   const last = data.items.at(-1);
   return { items: data.items, nextCursor: data.hasMore && last ? Buffer.from(JSON.stringify({ at: last.createdAt, id: last.id })).toString("base64url") : null };
 }
-function postPage(raw: unknown, sort: "latest" | "popular", limit: number, exclude?: string) {
+function postPage(raw: unknown, sort: "latest" | "popular", limit: number, exclude: readonly string[] = []) {
   const data = checked(z.object({ items: z.array(postSchema).max(50), hasMore: z.boolean() }).strict(), raw);
-  const eligible = exclude ? data.items.filter(item => item.id !== exclude) : data.items;
+  const eligible = data.items.filter(item => !exclude.includes(item.id));
   const items = eligible.slice(0, limit);
   const last = items.at(-1);
   const nextCursor = (data.hasMore || eligible.length > limit) && last ? Buffer.from(JSON.stringify({
@@ -230,9 +230,11 @@ export function createContentHandlers(deps: ContentDependencies) {
       const p_app_user_id = await owner(request, request.method === "GET");
       if (request.method === "GET") {
         const params = postPageParams(request);
-        const exclude = z.uuid().optional().parse(one(new URL(request.url), "exclude"));
-        if (exclude && params.p_limit === 50) throw new Error("FAN_WEB_INVALID_INPUT");
-        const raw = await deps.rpc("read_fan_posts", { p_app_user_id, p_slug: slug, ...params, p_limit: params.p_limit + (exclude ? 1 : 0) });
+        // Up to three repeated `exclude`: the post being read and its two neighbours. That many extra rows are read so the page stays full.
+        const exclude = z.array(z.uuid()).max(3).parse(new URL(request.url).searchParams.getAll("exclude"));
+        const p_limit = params.p_limit + exclude.length;
+        if (p_limit > 50) throw new Error("FAN_WEB_INVALID_INPUT");
+        const raw = await deps.rpc("read_fan_posts", { p_app_user_id, p_slug: slug, ...params, p_limit });
         if (raw === null) throw new Error("FAN_WEB_NOT_FOUND");
         return json(postPage(raw, params.p_sort, params.p_limit, exclude));
       }

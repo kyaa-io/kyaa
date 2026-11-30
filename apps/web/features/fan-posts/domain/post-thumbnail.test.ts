@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { withPostThumbnails } from "@/server/search/post-thumbnails";
 import { HomeNoticeRepository } from "@/server/home-notice/home-notice-repository";
-import { fanPostThumbnail, feedItemThumbnail, groupPostThumbnail, noticeThumbnail, popularPostThumbnail, postMediaThumbnail } from "./post-thumbnail";
+import { fanPostThumbnail, feedItemThumbnail, groupPostThumbnail, isVideoCover, noticeThumbnail, popularPostThumbnail, postMediaSchema, postMediaThumbnail } from "./post-thumbnail";
 import type { FeedItem } from "./feed";
 
 vi.mock("server-only", () => ({}));
@@ -14,7 +14,7 @@ const doc = (...content: unknown[]) => ({ type: "doc", content });
 describe("post list thumbnails", () => {
   it("uses the first photo of a public fan post, else its video cover", () => {
     expect(fanPostThumbnail({ visibility: "public", assets: [{ id: "a" }, { id: "b" }], video: { id: "v" } })).toBe("/api/content-assets/a?size=thumbnail");
-    expect(fanPostThumbnail({ visibility: "public", assets: [], video: { id: "v" } })).toBe("/api/fan-posts/media/v?variant=thumbnail");
+    expect(fanPostThumbnail({ visibility: "public", assets: [], video: { id: "v" } })).toBe("/api/fan-posts/media/v?variant=thumbnail#video");
     expect(fanPostThumbnail({ visibility: "public", assets: [] })).toBeNull();
   });
   it("answers no address for members-only posts, because a list <img> carries no sign-in", () => {
@@ -31,8 +31,8 @@ describe("post list thumbnails", () => {
     expect(noticeThumbnail(body)).toBe("/images/notices/notice-winner.webp");
   });
   it("reads each media node kind and skips one a list cannot show", () => {
-    expect(noticeThumbnail([{ type: "noticeMedia", attrs: { src: "https://youtu.be/abcdefghijk" } }])).toBe("https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg");
-    expect(noticeThumbnail([{ type: "video", attrs: { src: `/api/public/notice-media/${id}`, poster: `/api/public/notice-media/${id}?variant=thumbnail` } }])).toBe(`/api/public/notice-media/${id}?variant=thumbnail`);
+    expect(noticeThumbnail([{ type: "noticeMedia", attrs: { src: "https://youtu.be/abcdefghijk" } }])).toBe("https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg#video");
+    expect(noticeThumbnail([{ type: "video", attrs: { src: `/api/public/notice-media/${id}`, poster: `/api/public/notice-media/${id}?variant=thumbnail` } }])).toBe(`/api/public/notice-media/${id}?variant=thumbnail#video`);
     expect(noticeThumbnail([image(`/api/public/notice-media/${id}`)])).toBe(`/api/public/notice-media/${id}?variant=thumbnail`);
     expect(noticeThumbnail([{ type: "externalVideo", attrs: { state: "unavailable", src: null } }, image("https://cdn.example.test/a.jpg")])).toBe("https://cdn.example.test/a.jpg");
     expect(noticeThumbnail([image("http://cdn.example.test/a.jpg"), image("javascript:alert(1)")])).toBeNull();
@@ -47,8 +47,40 @@ describe("post list thumbnails", () => {
     expect(popularPostThumbnail({ source: "group", asset: { id, width: 1, height: 1 } })).toBe(`/api/groups/media/${id}?variant=thumbnail`);
     expect(popularPostThumbnail({ source: "fan", asset: null, thumbnailUrl: "/api/fan-posts/media/v?variant=thumbnail" })).toBe("/api/fan-posts/media/v?variant=thumbnail");
     expect(popularPostThumbnail({ source: "fan", asset: null })).toBeNull();
-    expect(postMediaThumbnail({ video: id })).toBe(`/api/fan-posts/media/${id}?variant=thumbnail`);
+    expect(postMediaThumbnail({ video: id })).toBe(`/api/fan-posts/media/${id}?variant=thumbnail#video`);
     expect(postMediaThumbnail(undefined)).toBeNull();
+  });
+});
+
+describe("video covers", () => {
+  const poster = `/api/public/notice-media/${id}?variant=thumbnail`;
+  it("marks every cover that stands for a video, whichever list it comes from", () => {
+    const covers = [
+      fanPostThumbnail({ visibility: "public", video: { id: "v" } }),
+      groupPostThumbnail({ visibility: "public", assets: [{ id: "a", kind: "video" }] }),
+      noticeThumbnail([{ type: "video", attrs: { poster } }]),
+      noticeThumbnail([{ type: "noticeMedia", attrs: { src: "https://youtu.be/abcdefghijk" } }]),
+      noticeThumbnail([{ type: "noticeMedia", attrs: { src: "https://kyaa.io/public-assets/cms-assets/a/b.mp4", poster: "/public-assets/cms-assets/a/b.webp" } }]),
+      noticeThumbnail([{ type: "externalVideo", attrs: { poster: "https://cdn.example.test/p.jpg" } }]),
+      noticeThumbnail([{ type: "externalVideo", attrs: { src: "https://youtu.be/abcdefghijk" } }]),
+      postMediaThumbnail({ video: id }),
+      postMediaThumbnail({ media: id, kind: "video" }),
+    ];
+    for (const cover of covers) expect(isVideoCover(cover!)).toBe(true);
+  });
+  it("leaves photos unmarked", () => {
+    const photos = [
+      fanPostThumbnail({ visibility: "public", assets: [{ id: "a" }], video: { id: "v" } }),
+      groupPostThumbnail({ visibility: "public", assets: [{ id: "a", kind: "image" }, { id: "b", kind: "video" }] }),
+      noticeThumbnail([image(`/api/public/notice-media/${id}`)]),
+      popularPostThumbnail({ source: "group", asset: { id, width: 1, height: 1 } }),
+      postMediaThumbnail({ image: id }),
+      postMediaThumbnail({ media: id }),
+    ];
+    for (const photo of photos) expect(isVideoCover(photo!)).toBe(false);
+  });
+  it("keeps the mark through the schema that reads the post media answer", () => {
+    expect(postMediaSchema.parse({ [`group:${id}`]: { media: id, kind: "video" } })[`group:${id}`]).toEqual({ media: id, kind: "video" });
   });
 });
 

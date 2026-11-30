@@ -19,6 +19,7 @@ import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import { postPageSchema, postSchema, type FanPost } from "../domain/content";
 import { postSlotTexts } from "../domain/post-title-slots";
 import { fanPostThumbnail } from "../domain/post-thumbnail";
+import { usePostNeighbors } from "./use-post-neighbors";
 import styles from "./post-detail-more.module.css";
 
 type Item = FanPost;
@@ -71,7 +72,7 @@ function MoreRow({ item, slug, locale, tab }: { item: Item; slug: string; locale
 
 /**
  * 글 상세 옆(1024 미만에서는 본문 아래) '이 페이지의 다른 글'. 같은 페이지의 인기·최신 팬 글을 읽는 사람의 권한 그대로 받아
- * 지금 글을 빼고 다섯 개를 보인다. 그 아래 팬페이지 관리 배너 자리(브랜드 페이지는 없음)는 배너가 없으면 아무것도 그리지 않는다.
+ * 지금 글과 본문 아래 이전글·다음글에 이미 있는 글을 빼고 다섯 개를 보인다. 그 아래 팬페이지 관리 배너 자리(브랜드 페이지는 없음)는 배너가 없으면 아무것도 그리지 않는다.
  */
 type MoreProps = { slug: string; postId: string; locale: AppLocale; banner?: boolean; ads?: boolean };
 
@@ -92,10 +93,17 @@ function MoreList({ slug, postId, locale, banner = true, ads, tab, onEmptyPopula
   if (page !== pagination) setPagination(page);
   const { offset, cursor } = page;
   const [title, popularLabel, latestLabel] = labels[locale], copy = contentCopy(locale), contentLocale = toContentLocale(locale);
-  const query = new URLSearchParams({ locale: contentLocale, limit: String(MORE_ROWS), exclude: postId });
+  // 이웃 글을 알아야 뺄 수 있다. 알기 전에는 목록을 그리지 않고, 읽지 못하면 이웃 글 줄에도 글이 없으므로 그대로 보인다.
+  const neighbors = usePostNeighbors(postId, locale).state;
+  const neighborIds = neighbors.status === "ready" ? [neighbors.data.newer, neighbors.data.older].flatMap(post => post ? [post.id] : []) : [];
+  const hiddenIds = [postId, ...neighborIds];
+  const waiting = neighbors.status === "loading";
+  const query = new URLSearchParams({ locale: contentLocale, limit: String(MORE_ROWS) });
+  for (const id of hiddenIds) query.append("exclude", id);
   if (cursor) query.set("cursor", cursor);
   const base = `/api/celebrities/${encodeURIComponent(slug)}`;
-  const url = tab === "popular" ? `${base}/popular-posts?period=week&locale=${contentLocale}` : `${base}/posts?${query}`;
+  // 인기 목록 주소는 이웃 글과 무관해 함께 읽는다. 최신 목록은 서버가 빼고 다섯 개를 채우므로 이웃 글을 안 뒤에 읽는다.
+  const url = tab === "popular" ? `${base}/popular-posts?period=week&locale=${contentLocale}` : waiting ? null : `${base}/posts?${query}`;
   const resource = useCommunityResource(url, parseMore, true, false, false, true);
   const [shownPage, setShownPage] = useState({ tab, offset });
   // The resource retains the previous response while pending. Keep its page and link context too.
@@ -103,8 +111,8 @@ function MoreList({ slug, postId, locale, banner = true, ads, tab, onEmptyPopula
     setShownPage({ tab, offset });
   }
   const visiblePage = resource.pending ? shownPage : { tab, offset };
-  const data = resource.state.status === "ready" ? resource.state.data : null;
-  const eligible = data?.items.filter(item => item.id !== postId) ?? [];
+  const data = !waiting && resource.state.status === "ready" ? resource.state.data : null;
+  const eligible = data?.items.filter(item => !hiddenIds.includes(item.id)) ?? [];
   const start = visiblePage.offset >= eligible.length ? 0 : visiblePage.offset;
   const items = eligible.slice(start, start + MORE_ROWS);
   const nextCursor = data?.nextCursor;
@@ -113,6 +121,8 @@ function MoreList({ slug, postId, locale, banner = true, ads, tab, onEmptyPopula
   useEffect(() => {
     if (empty && !resource.pending && tab === "popular") onEmptyPopular();
   }, [empty, resource.pending, tab, onEmptyPopular]);
+  // 읽는 사람이 탭을 고른 뒤에는 비어도 탭을 남긴다. 구역을 없애면 다른 탭으로 돌아갈 수 없다.
+  const hidden = empty && tabPlacement === null;
   const inline = tabPlacement ?? (data === null || empty);
   function selectTab(next: Tab) {
     if (next === tab) return;
@@ -122,12 +132,12 @@ function MoreList({ slug, postId, locale, banner = true, ads, tab, onEmptyPopula
     else url.searchParams.set("more", "popular");
     window.history.replaceState(null, "", url);
   }
-  return <aside className={styles.rail} data-post-detail-more="" data-inline={inline ? "" : undefined} data-empty={empty ? "" : undefined}>
-    {!empty && <section aria-busy={resource.pending || undefined} className={styles.panel} aria-labelledby={`post-more-${postId}`}>
+  return <aside className={styles.rail} data-post-detail-more="" data-inline={inline ? "" : undefined} data-empty={hidden ? "" : undefined}>
+    {!hidden && <section aria-busy={resource.pending || undefined} className={styles.panel} aria-labelledby={`post-more-${postId}`}>
       <header><FanText role="item" as="strong" id={`post-more-${postId}`}>{title}</FanText><FanTabs variant="segment" label={title} current={tab} className={styles.tabs} items={[{ key: "popular", label: popularLabel, onSelect: () => selectTab("popular") }, { key: "latest", label: latestLabel, onSelect: () => selectTab("latest") }]} /></header>
-      {resource.state.status === "ready"
+      {data
         ? items.length > 0 ? <ul className={styles.list}>{items.map(item => <MoreRow key={item.id} item={item} slug={slug} locale={locale} tab={visiblePage.tab} />)}</ul> : <div role="status"><FanText as="p" role="meta" className={styles.empty}>{copy.moreEmpty}</FanText></div>
-        : resource.state.status === "error"
+        : !waiting && resource.state.status === "error"
           ? <div role="status" className={styles.failed}><FanText role="meta">{copy.failed}</FanText><FanAction variant="neutral" onClick={resource.retry}>{copy.retry}</FanAction></div>
           : <ul className={styles.list} aria-busy="true">{Array.from({ length: MORE_ROWS }, (_, index) => <li key={index} data-row="" className={styles.blank}><FanSkeleton shape="block" className={styles.thumb} /><span className={styles.text}><FanSkeleton /><FanSkeleton /></span></li>)}</ul>}
       {hasMore && <div className={styles.pagination}><FanAction variant="neutral" onClick={() => {

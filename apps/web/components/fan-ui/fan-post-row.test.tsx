@@ -25,6 +25,17 @@ describe("post row thumbnail", () => {
       cleanup();
     }
   });
+  it("puts one play mark on a video cover only, and drops it with a cover that cannot be loaded", () => {
+    const mark = (c: HTMLElement) => c.querySelectorAll("[data-fan-post-play]");
+    expect(mark(row({ thumbnail: photo }))).toHaveLength(0);
+    cleanup();
+    const c = row({ thumbnail: "/api/fan-posts/media/v?variant=thumbnail#video" });
+    expect(mark(c)).toHaveLength(1);
+    expect(mark(c)[0]).toHaveAttribute("aria-hidden", "true");
+    fireEvent.error(c.querySelector("img")!);
+    expect(cell(c)).toBeNull();
+    expect(mark(c)).toHaveLength(0);
+  });
   it("removes the cell when the photo cannot be loaded (for example a 503)", () => {
     const c = row({ thumbnail: photo });
     fireEvent.error(c.querySelector("img")!);

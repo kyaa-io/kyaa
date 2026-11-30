@@ -8,12 +8,12 @@ import { FanPostCounts } from "@/components/fan-ui/fan-post-row";
 import { FanPostThumb } from "@/components/fan-ui/fan-post-thumb";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { FanText } from "@/components/fan-ui/fan-text";
-import { useCommunityResource } from "@/features/fanpage/ui/use-community-resource";
 import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
-import { toContentLocale, type AppLocale } from "@/i18n/locales";
-import { postNeighborsSchema, type FanPost } from "../domain/content";
+import type { AppLocale } from "@/i18n/locales";
+import type { FanPost } from "../domain/content";
 import { fanPostThumbnail } from "../domain/post-thumbnail";
 import { moreTitle } from "./post-detail-more";
+import { usePostNeighbors } from "./use-post-neighbors";
 import styles from "./post-neighbors.module.css";
 
 /** [목록 이름, 윗줄 ∧ 라벨(더 새 글), 아랫줄 ∨ 라벨(더 오래된 글)] */
@@ -33,15 +33,13 @@ export const neighborLabels: Record<AppLocale, readonly [string, string, string]
   ru: ["Предыдущая и следующая записи", "Предыдущая", "Следующая"],
 };
 
-const parse = (value: unknown) => postNeighborsSchema.parse(value);
-
 /**
  * 글 상세의 반응 버튼과 댓글 사이: 같은 팬페이지 게시판의 최신순에서 바로 위(∧ 이전글 = 더 새 글)·아래(∨ 다음글 = 더 오래된 글) 글.
  * 라벨은 네이버 카페와 같이 목록에서의 위치를 뜻한다(11/30 감독 R2).
  * 서버가 읽는 사람의 권한으로 고른 글만 온다. 없는 쪽은 줄을 만들지 않고, 둘 다 없으면 아무것도 그리지 않는다.
  */
 export function PostNeighbors({ postId, slug, locale, boardHref }: { postId: string; slug: string; locale: AppLocale; boardHref: string }) {
-  const resource = useCommunityResource(`/api/posts/${postId}/neighbors?locale=${toContentLocale(locale)}`, parse);
+  const resource = usePostNeighbors(postId, locale);
   const [listLabel, newerLabel, olderLabel] = neighborLabels[locale], copy = contentCopy(locale);
   if (resource.state.status === "loading") return <div className={styles.list} aria-busy="true" data-post-neighbors="">
     {[0, 1].map(index => <div key={index} className={styles.blank}><FanSkeleton width="100%" height={16} /></div>)}
