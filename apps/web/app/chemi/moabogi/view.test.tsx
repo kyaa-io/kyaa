@@ -48,6 +48,10 @@ for (const locale of locales) {
     expect(card.stats.map(stat => stat.value)).toEqual([26, 51, 35, 58]);
     const text = fortuneCardAlt(card);
     expect(text).toContain(card.owner!);
+    // 최애 한마디는 따옴표로 감싸고 이름을 붙인다(기획 04-1 공유 카드).
+    expect(card.summary).toMatch(/^[“「«].*[”」»]$/);
+    expect(card.speaker).toBeTruthy();
+    expect(text).toContain(`${card.summary} ${card.speaker}`);
     // 태국어 날짜는 불기로 적는다.
     expect(text).toContain(locale === "th" ? "2569" : "2026");
     expect(text).not.toMatch(/[{}]|undefined|null|NaN/);
@@ -129,5 +133,6 @@ it("줄 나눔: 한국어는 어절째, 띄어쓰기 없는 태국어는 낱말 
   expect(thai.join("")).toBe("วันนี้เป็นวันที่ดีสำหรับแฟนคลับ");
   expect(wrapLines("abcdefghij", 4, width, "en")).toEqual(["abcd", "efgh", "ij"]);
   expect(wrapLines("Good day, friend.", 9, width, "en")).toEqual(["Good day,", "friend."]);
+  expect(wrapLines("« du jour. »", 11, width, "fr").at(-1)).toBe("jour. »");
   expect(wrapLines("時間 9:00–11:00", 12, width, "ja").at(-1)).toBe("9:00–11:00");
 });

@@ -46,7 +46,9 @@ export function wrapLines(text: string, maxWidth: number, measure: (value: strin
     const last = units.length - 1;
     // 9:00–11:00 같은 시각·숫자 범위는 줄 사이에서 끊지 않는다.
     const clock = last >= 0 && /\d[:：–~.-]?$/.test(units[last]!) && /^[\d:：–~-]/.test(word);
-    if (last >= 0 && !/\s$/.test(units[last]!) && (clock || locale.startsWith("ko") || /^[\s.,!?;:%)\]}·…。、！？」』）]+$/u.test(word))) units[last] += word;
+    // 프랑스어의 닫는 따옴표는 앞의 띄어쓰기에서 줄을 나누지 않는다.
+    if (last >= 0 && word === "»") units[last] += word;
+    else if (last >= 0 && !/\s$/.test(units[last]!) && (clock || locale.startsWith("ko") || /^[\s.,!?;:%)\]}·…。、！？」』）]+$/u.test(word))) units[last] += word;
     else units.push(word);
   }
   const lines: string[] = [];
@@ -263,7 +265,8 @@ export async function renderFortuneCard(card: FortuneCardModel, locale: string) 
   ctx.beginPath();
   ctx.arc(LEFT + 70, 541, 52, 0, Math.PI * 2);
   ctx.stroke();
-  text(card.summary, LEFT + 146, 541, { size: 36, min: 28, weight: 400, width: INNER - 172, lines: 3, leading: 1.24, color: IVORY });
+  text(card.summary, LEFT + 146, 521, { size: 34, min: 24, weight: 400, width: INNER - 172, lines: 2, leading: 1.22, color: IVORY });
+  text(card.speaker, LEFT + 146, 583, { size: 28, min: 22, weight: 700, width: INNER - 172, lines: 1, color: look.ink });
 
   // 사주 · 별자리 · 타로 그림 카드 세 장.
   const width = 252;

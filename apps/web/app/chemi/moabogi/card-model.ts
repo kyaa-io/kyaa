@@ -1,5 +1,6 @@
 import type catalog from "@/features/chemi/i18n/locales/ko/chemi.json";
 import { tarotFace } from "@/features/chemi/tarot/deck";
+import { isTarotCharacter, tarotCharacter } from "@/features/chemi/tarot/script";
 import { parseAppLocale } from "@/i18n/locales";
 import type { dailyOverview } from "@/server/chemi-engine/moabogi";
 import { luckValue } from "../fortune/deep/copy";
@@ -52,6 +53,8 @@ export type FortuneCardModel = {
   grade: string;
   agreement: string;
   summary: string;
+  /** 최애 한마디 아래에 적는 이름(기획 04-1 공유 카드: 따옴표 + 이름). */
+  speaker: string;
   avatar: string;
   /** 사주(오늘 일진의 띠) · 별자리(내 별자리) · 타로(뽑은 카드) 순서. */
   picks: readonly [CardPick, CardPick, CardPick];
@@ -66,6 +69,12 @@ function cardDate(day: string, locale: string) {
   // 일부 브라우저 ICU 는 몽골어를 기기 언어로 바꾼다(tarotDateLabel 과 같은 까닭).
   if (locale === "mn") return `${date.getUTCFullYear()} оны ${date.getUTCMonth() + 1} сарын ${date.getUTCDate()}`;
   return new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(date);
+}
+
+function quoted(text: string, locale: string) {
+  const [open, close] = locale === "ja" || locale === "zh-Hant" ? ["「", "」"]
+    : locale === "fr" ? ["« ", " »"] : locale === "es" || locale === "ru" ? ["«", "»"] : ["“", "”"];
+  return `${open}${text}${close}`;
 }
 
 export function fortuneCardModel(data: OverviewResult, copy: typeof catalog, locale: string, character: string, nickname: string | null): FortuneCardModel {
@@ -109,7 +118,8 @@ export function fortuneCardModel(data: OverviewResult, copy: typeof catalog, loc
     score: new Intl.NumberFormat(locale).format(r.score),
     grade: gradeName(r.grade.min),
     agreement: home.overviewAgreement.replace("{count}", String(r.agreement)),
-    summary: data.summary,
+    summary: quoted(data.summary, language),
+    speaker: tarotCharacter(isTarotCharacter(character) ? character : "changha", locale).name,
     // 저장 카드는 밖으로 나갈 수 있어 실제 사진이 아니라 오늘의 운세 도사 차림 그림(K-9eca39)의 얼굴을 쓴다.
     avatar: faceArt(character),
     picks: [
@@ -140,7 +150,7 @@ export function fortuneCardModel(data: OverviewResult, copy: typeof catalog, loc
 export function fortuneCardAlt(card: FortuneCardModel) {
   return [
     card.title, card.owner, card.date,
-    `${card.score} · ${card.grade} · ${card.tierName}`, card.agreement, card.summary,
+    `${card.score} · ${card.grade} · ${card.tierName}`, card.agreement, `${card.summary} ${card.speaker}`,
     ...card.picks.map(pick => `${pick.label}: ${pick.name}, ${pick.note}`),
     ...card.rows.map(row => `${row.label}: ${row.value}. ${row.line}`),
     card.stats.map(stat => `${stat.label} ${stat.value}`).join(", "),
