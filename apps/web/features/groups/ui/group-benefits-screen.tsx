@@ -43,6 +43,9 @@ import {isSameBannerCampaign,type HomeBanner} from '@/features/home/domain/home-
 import {FavoritePickMenu} from '@/features/selected-bias/ui/selected-bias-chip';
 import {WalletHistoryPanel} from '@/features/group-wallet/ui/wallet-screen';
 import {PartnerStrip,PastEventsGrid} from '@/features/past-events/ui/past-events';
+import {HomeNotices} from '@/features/home/ui/home-placeholder-blocks';
+import {LuckyGuide} from './lucky-guide';
+import type {HomeNoticeSummary} from '@/features/home/domain/home-notice';
 import styles from './group-benefits.module.css';
 const parseWallet=(value:unknown)=>walletSchema.parse(value);
 const parseRaffles=(value:unknown)=>groupBenefitsCatalogSchema.options[0].parse(value);
@@ -70,7 +73,7 @@ function useSectionFailure(id:string,failed:boolean,retry:()=>void){
  useEffect(()=>{if(!report)return;report(id,{failed,retry:()=>retryRef.current()});return()=>report(id,null);},[report,id,failed]);
  return Boolean(ctx?.allFailed&&failed);
 }
-export function GroupBenefitsScreen({locale,initialHeart=null,signedOut=false,banner,sideBanner,additionalSideBanners=[]}:{locale:AppLocale;initialHeart?:SelectedBiasOption|null;signedOut?:boolean;/** 덕질배너1(dukjil_mid): the server reads it with the page; without one nothing is drawn, no row and no gap. */banner?:HomeBanner;/** 덕질배너2(dukjil_side, FB-N16): the vertical banner right of the body from 1280; without one nothing is drawn and the body stays centered at the same width. */sideBanner?:HomeBanner;additionalSideBanners?:readonly (HomeBanner|undefined)[]}){
+export function GroupBenefitsScreen({locale,initialHeart=null,signedOut=false,banner,sideBanner,additionalSideBanners=[],notices=[]}:{locale:AppLocale;initialHeart?:SelectedBiasOption|null;signedOut?:boolean;/** 덕질배너1(dukjil_mid): the server reads it with the page; without one nothing is drawn, no row and no gap. */banner?:HomeBanner;/** 덕질배너2(dukjil_side, FB-N16): the vertical banner right of the body from 1280; without one nothing is drawn and the body stays centered at the same width. */sideBanner?:HomeBanner;additionalSideBanners?:readonly (HomeBanner|undefined)[];/** 굿즈 탭 맨 아래 공지(홈 공지 카드와 같은 최신 5건). 없으면 아무것도 그리지 않는다. */notices?:readonly HomeNoticeSummary[]}){
  // 같은 캠페인의 오른쪽 배너가 이 탭 자신(/benefits)을 가리키면 눌러도 갈 곳이 없다. 띠를 숨겨도 안내로 가는 길이 남게 띠의 목적지를 이어받는다.
  const sideBanners=[sideBanner,...additionalSideBanners].filter(side=>side!==undefined).map(side=>banner&&isSameBannerCampaign(banner,side,locale)&&side.href==='/benefits'?{...side,href:banner.href}:side);
  // 대표 사용자 11/29: 1280+ 오른쪽 칸에 같은 캠페인 배너가 이미 있으면 본문 가로 띠는 그리지 않는다(같은 폭에서 같은 캠페인은 한 곳에만). 1279 이하는 칸이 없어 띠가 그대로 보인다.
@@ -78,7 +81,7 @@ export function GroupBenefitsScreen({locale,initialHeart=null,signedOut=false,ba
  const goodsMenu=useGoodsMenu(),auth=useGroupRequest(),c=groupBenefitsCopy(locale,goodsMenu),bias=useStanBias(locale,initialHeart,signedOut);
  // 대표 11/14 01:53 (replaces 사용자 11/13 11:2x's login gate): signed out, the tab opens as it is — locked balances, public mission points, no 내역 — and each action (교환·받기·응모·덕질 행) leads to the login, which returns to /benefits.
  const guest=(!auth.ready&&signedOut)||(auth.ready&&!auth.authenticated)||bias.status==='guest';
- const sections=<><BenefitsLucky locale={locale} title={c.title} bias={bias} signedOut={signedOut} wallet={goodsMenu?<GoodsMileage key={auth.ownerKey} locale={locale}/>:<BenefitsWallet key={`${locale}:${auth.ownerKey}:tickets`} part='tickets' locale={locale} signedOut={signedOut} bias={bias}/>}/>{banner&&<div className={styles.pBanner} data-dukjil-banner-slot='' data-side-repeat={bandRepeatsSide?'':undefined}><ThinBanner banner={banner} locale={locale} size='mid'/></div>}{goodsMenu?<><PastEventsGrid locale={locale}/><PartnerStrip locale={locale}/></>:<BenefitsDailyMissions locale={locale} bias={bias} signedOut={signedOut}/>}</>;
+ const sections=<><BenefitsLucky locale={locale} title={c.title} bias={bias} signedOut={signedOut} wallet={goodsMenu?<GoodsMileage key={auth.ownerKey} locale={locale}/>:<BenefitsWallet key={`${locale}:${auth.ownerKey}:tickets`} part='tickets' locale={locale} signedOut={signedOut} bias={bias}/>}/>{banner&&<div className={styles.pBanner} data-dukjil-banner-slot='' data-side-repeat={bandRepeatsSide?'':undefined}><ThinBanner banner={banner} locale={locale} size='mid'/></div>}{goodsMenu?<><PastEventsGrid locale={locale} compact/><PartnerStrip locale={locale}/>{notices.length>0&&<HomeNotices locale={locale} notices={notices} flush/>}</>:<BenefitsDailyMissions locale={locale} bias={bias} signedOut={signedOut}/>}</>;
  return <FanAppFrame locale={locale} currentPath='/benefits' groupsEnabled mainId='benefits-main'><FanContentContainer as='main' id='benefits-main' className={styles.page} data-goods-menu={goodsMenu || undefined} data-dukjil-side={sideBanners.length?'':undefined}>
  {!goodsMenu && <header className={styles.srOnly}><FanHeading as='h1'>{c.title}</FanHeading></header>}
  <BenefitsAlerts><BenefitsSections><BenefitsAlertList/>
@@ -115,7 +118,7 @@ function BenefitsLucky({locale,title,bias,signedOut,wallet}:{locale:AppLocale;ti
  const allFailed=Boolean(useContext(SectionContext)?.allFailed),{guest}=useStanNumbers(bias,signedOut),slug=guest?null:stanFavorite(bias)?.slug??null;
  const goodsMenu=useGoodsMenu();
  const heading=<FanSectionHeader title={groupBenefitsCopy(locale).lucky}/>;
- return <div className={`${styles.pLucky} ${styles.luckySection}`} hidden={allFailed} data-lucky-section=''>{goodsMenu?<header className={styles.goodsHeader}><FanHeading as='h1'>{title}</FanHeading>{wallet}</header>:<>{heading}{wallet}</>}<StanLucky locale={locale} bias={bias} guest={guest} presentation='duo' paused={!CAPSULE_DRAW_OPEN}/></div>;
+ return <div className={`${styles.pLucky} ${styles.luckySection}`} hidden={allFailed} data-lucky-section=''>{goodsMenu?<header className={styles.goodsHeader}><FanHeading as='h1'>{title}</FanHeading>{wallet}</header>:<>{heading}{wallet}</>}<StanLucky locale={locale} bias={bias} guest={guest} presentation='duo' paused={!CAPSULE_DRAW_OPEN}/>{goodsMenu&&<LuckyGuide locale={locale}/>}</div>;
 }
 /** 덕질 미션 section (대표 11/13 09:39): its header, the stamps → heart swap line, the mission book strip, then 오늘의 덕질 — every catalog
  *  activity for the viewer's favorite or first joined fan page; its rows lead to that page. Guests and viewers without a page see the same

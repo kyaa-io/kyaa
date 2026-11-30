@@ -17,7 +17,6 @@ import { existsSync, writeFileSync } from "node:fs";
 import { formatMileage } from "@/i18n/format-mileage";
 import { join } from "node:path";
 import { messages as detailMessages } from "@/i18n/catalogs/features__dukjil-guide__ui__guide-detail";
-import { GROUP_WALLET_POINT_COST } from "@/server/group-wallet/domain";
 import { dukjilGuideDetailSource } from "./ui/guide-detail-source";
 import { DukjilGuideContent, JjinfanGuideContent } from "./ui/guide-content";
 
@@ -337,7 +336,8 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     expect(ko).not.toContain("<h1");
     expect(ko).toContain("<h2");
     expect(ko).toContain("덕질미션북");
-    expect(ko).toContain(`${GROUP_WALLET_POINT_COST} 마일리지가 모이면 응모권 1장으로 바꿀 수 있어요. 바꿀 때 광고를 봐요.`);
+    expect(ko).toContain("1회 10 마일리지(10연속 100 마일리지)로 응모해요. 마일리지는 출석·글·응원·광고 시청 등으로 모을 수 있어요.");
+    expect(ko).not.toContain("응모권");
     expect(ko).toContain("덕질 7가지로 마일리지를 모아요");
     expect(ko).toContain("5번 칸은 덕후인증으로 채워요.");
     expect(ko).toContain("missionbook-v2-wide.webp");
@@ -351,7 +351,8 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     expect(likes).toBeGreaterThan(closing);
     expect(ko.indexOf("data-home-notice-participation", likes)).toBeGreaterThan(likes);
     const en = renderToStaticMarkup(<DukjilGuideContent locale="en" model={model} />).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-    expect(en).toContain(`Trade ${formatMileage(GROUP_WALLET_POINT_COST, "en")} for 1 raffle ticket. An ad plays when you trade.`);
+    expect(en).toContain("Enter with 10 miles per draw (100 miles for 10 in a row). You can earn miles through check-ins, posts, cheers, watching ads and more.");
+    expect(en).not.toContain("raffle ticket");
     expect(en).toContain("Slot 5 takes a fan proof.");
     expect(en).toContain("Sign in to start");
     for (const locale of APP_LOCALES) {
@@ -359,7 +360,8 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
       expect(html).not.toMatch(/dkg[A-Z]|\{\d\}/);
       expect(html).not.toContain("<h1");
       expect(html).not.toMatch(/step-[a-z]+\.webp/);
-      expect(html).toContain(formatMileage(GROUP_WALLET_POINT_COST, locale));
+      expect(html).toContain(formatMileage(10, locale));
+      expect(html).toContain(formatMileage(100, locale));
       expect(html.match(/data-guide-cta=/g)).toHaveLength(2);
     }
   });
@@ -377,7 +379,8 @@ describe("운영 데이터 환경의 마일리지 표기(MILEAGE-NAME-PROD-ON-11
       expect(html).not.toMatch(LEGACY);
       expect(html).toContain("덕질별 마일리지");
       expect(html).toContain("5일 연속이면 +12 마일리지");
-      expect(html).toContain("100 마일리지가 모이면 응모권 1장");
+      expect(html).toContain("1회 10 마일리지(10연속 100 마일리지)로 응모해요.");
+      expect(html).not.toContain("응모권");
       expect(html).toContain("55~310 마일리지");
       expect(html).toContain("처음 520 마일리지");
       expect(html).toContain("5칸을 다 채우면 찐팬이 돼요");

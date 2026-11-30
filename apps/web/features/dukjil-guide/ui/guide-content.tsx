@@ -11,7 +11,7 @@ import { proofsText, type ProofsCopyKey } from "@/features/passport-proofs/ui/pr
 import { PROOF_TYPES } from "@/features/passport/domain/proof-types";
 import { GuideCta, GuideFansLink, GuideProgress } from "./guide-live";
 import { JjinfanChallengeDetail } from "@/features/rankings/ui/jjinfan-detail";
-import { GROUP_WALLET_POINT_COST } from "@/server/group-wallet/domain";
+import { luckyEntryText } from "@/features/groups/ui/lucky-guide-copy";
 import { EarnBadge } from "@/features/dukjil/ui/earn-badge";
 import { activityLabel, guideDetailText, guideText, limitText, pointsText } from "./guide-copy";
 import styles from "./guide-content.module.css";
@@ -346,6 +346,7 @@ export function DukjilGuideContent({ locale, model }: { locale: AppLocale; model
   const embedded = true;
   const proofSlot = model?.slots.find((slot) => slot.required);
   const title = guideDetailText(locale, "dkgMbTitle");
+  const lucky = luckyEntryText(locale);
   return (
     <>
       <GuideHero
@@ -380,8 +381,8 @@ export function DukjilGuideContent({ locale, model }: { locale: AppLocale; model
               <li id="dukjil-exchange" data-row="guide-reward">
                 <img src="/images/dukjil-duo/glyph-ticket-160.webp" alt="" width={56} height={56} />
                 <div>
-                  <FanText role="item" as="strong">{guideDetailText(locale, "dkgMbTicket")}</FanText>
-                  <FanText role="body" as="p">{guideDetailText(locale, "dkgXchLead", [GROUP_WALLET_POINT_COST])}</FanText>
+                  <FanText role="item" as="strong">{lucky.title}</FanText>
+                  <FanText role="body" as="p">{lucky.entry} {lucky.earn}</FanText>
                 </div>
               </li>
             </ul>

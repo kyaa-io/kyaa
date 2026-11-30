@@ -153,8 +153,8 @@ function Failure({ locale, retry }: { locale: AppLocale; retry: () => void }) {
 
 const asOfNote = (locale: AppLocale) => pastEventsText(locale, "instagramAsOf").replace("{date}", INSTAGRAM_COUNTS_AS_OF);
 
-/** 지난 이벤트 전체 격자(굿즈 탭·전체 이벤트). 목록의 행사는 늘 모두 보이고, 그 밖의 마감 회차는 전체 보기에서 편다. */
-export function PastEventsGrid({ locale }: { locale: AppLocale }) {
+/** 지난 이벤트 전체 격자(굿즈 탭·전체 이벤트). 목록의 행사는 늘 모두 보이고, 그 밖의 마감 회차는 전체 보기에서 편다. `compact`(굿즈 탭, 대표 11/30 "-20%")는 1024+ 에서 카드를 한 열 더 놓아 작게 한다. */
+export function PastEventsGrid({ locale, compact = false }: { locale: AppLocale; compact?: boolean }) {
   const events = usePastEvents(locale);
   const [expanded, setExpanded] = useState(false);
   const title = pastEventsText(locale, "past");
@@ -162,7 +162,7 @@ export function PastEventsGrid({ locale }: { locale: AppLocale }) {
   const others = events.data ? otherCards(locale, events.data) : [];
   const cards = (expanded ? [...catalog, ...others] : catalog)
     .sort((a, b) => b.endsAt.localeCompare(a.endsAt));
-  return <section className={styles.section} aria-label={title} data-past-events>
+  return <section className={styles.section} aria-label={title} data-past-events data-compact={compact || undefined}>
     <div className={styles.head}>
       <FanSectionHeader title={title} />
       {others.length ? <FanSectionLink expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? pastEventsText(locale, "showLess") : seeAllLabel[locale]}</FanSectionLink> : null}
