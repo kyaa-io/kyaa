@@ -16,3 +16,5 @@
 .fan, .artist { background: var(--color-accent-soft); color: var(--color-accent-ink); }
 .neutral, .notice { border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-muted); line-height: 20px; }
 .notice { color: var(--color-ink); }
+/* 목록 행 안의 작은 표시(사용자 11/30 "공지 글자를 작게"). 톤 규칙의 line-height보다 앞서야 해 클래스를 겹쳐 쓴다. */
+.tag.sm { height: 18px; padding: 0 var(--space-1); font-size: var(--fan-badge-compact-size); line-height: 16px; }

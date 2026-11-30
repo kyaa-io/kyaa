@@ -25,6 +25,8 @@ const labels:Record<AppLocale,readonly [string,string,string,string]>={
  ru:['Популярные публикации','День','Неделя','Месяц'],
 };
 export const popularTabLabel = (locale: AppLocale) => labels[locale][0];
+/** '이번 주의 인기글' (글 상세 레일도 같은 제목을 쓴다). */
+export const popularWeekTitle = (locale: AppLocale) => titles[locale][1];
 const titles:Record<AppLocale,readonly [string,string,string]>={
  ko:['오늘의 인기글','이번 주의 인기글','이번 달의 인기글'],
  get mn() { return this.en; },

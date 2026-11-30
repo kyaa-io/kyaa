@@ -127,6 +127,7 @@ async function markUnverified(result: unknown, read: FanpageDependencies["unveri
   return { ...(mark(top) as object), ...(Array.isArray(top.items) ? { items: top.items.map(mark) } : {}), ...(record(top.page) ? { page: mark(top.page) } : {}) };
 }
 
+const postPositionSchema = z.object({ total: z.number().int().nonnegative(), cursor: z.uuid().nullable() }).strict();
 export type GroupOperation = "directory" | "resolve" | "detail" | "applications" | "application-status" | "apply" | "revise" | "post-edit" | "join" | "leave" | "bookmark" | "unbookmark" | "members" | "role" | "transfer" | "posts" | "post" | "post-detail" | "post-remove" | "rooms" | "room" | "messages" | "message" | "settings" | "admin-applications" | "review" | "comments" | "comment" | "comment-edit" | "comment-remove" | "reaction" | "dislike" | "room-state" | "report" | "admin-reports" | "resolve-report" | "report-evidence" | "artist-bind" | "artist-unbind" | "artist-bindings" | "presence" | "heartbeat" | "presence-setting" | "set-presence-setting" | "notifications" | "set-notifications" | "room-read" | "page-reports" | "page-resolve-report" | "own-reports" | "operator-members" | "operator-members-export" | "notice-broadcast-status" | "mission-stats";
 const headers = { "cache-control": "private, no-store", vary: "Authorization" };
 export const groupsUnavailable = () => Response.json({ error: { code: "GROUPS_UNAVAILABLE" } }, { status: 503, headers });
@@ -207,9 +208,17 @@ export function createGroupHandler(deps: FanpageDependencies) {
       const commentFields = operation === "comments" ? z.enum(["replies","editable"]).optional().parse(one("fields")) : undefined;
       if (commentFields === "replies") payload.fields = "replies";
       if (operation === "posts") Object.assign(payload,{search:z.string().max(100).parse(one("search")??""),category:z.enum(["all","notice","free"]).parse(one("category")??"all"),sort:z.enum(["recent","popular"]).parse(one("sort")??"recent")});
+      // A numbered board page: skip `offset` posts and report how many there are.
+      const postOffset = operation === "posts" ? z.coerce.number().int().min(0).max(100_000).optional().parse(one("offset")) : undefined;
+      if (postOffset !== undefined && payload.cursor) throw new SyntaxError("offset and cursor are exclusive");
       if (["directory","resolve","detail"].includes(operation)) { const requested = one("locale"); if (requested !== undefined) payload.locale = z.enum(APP_LOCALES).parse(requested); }
       if (operation === "resolve") payload.slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100).parse(params.slug);
       const content=["own-reports","applications","admin-applications","review","posts","post-detail","post","post-edit","post-remove","comments","comment","comment-remove","reaction","dislike","room-state","report","page-reports","page-resolve-report","admin-reports","resolve-report","report-evidence","artist-bind","artist-unbind","artist-bindings","presence","heartbeat","presence-setting","set-presence-setting","notifications","set-notifications","room-read","rooms","messages","message"].includes(operation);
+      const readPosition = async () => postPositionSchema.parse(await deps.rpc("read_group_post_position", { p_actor: owner, p_page_id: uuid.parse(params.id), p_search: payload.search, p_category: payload.category, p_sort: payload.sort, p_offset: postOffset }));
+      // The first page needs no starting post, so it never waits for the count and still opens when the count cannot be read.
+      const position = postOffset ? await readPosition() : undefined;
+      if (position?.cursor) payload.cursor = position.cursor;
+      const countPromise = postOffset === 0 ? readPosition().then(value => value.total, () => undefined) : Promise.resolve(position?.total);
       const result = await deps.rpc((commentFields === "editable" || operation === "comment-edit" || operation === "comment-remove")?"group_member_comments":content?"groups_content_dispatch":"groups_dispatch", { p_operation: operation, p_actor: owner, p_page_id: params.id ? uuid.parse(params.id) : null, p_item_id: params.itemId ? uuid.parse(params.itemId) : null, p_input: payload, p_admin_id: admin?.allowlistId ?? null });
       if(operation === "directory" && payload.sort === "visited") {
         const data=z.object({items:z.array(z.unknown()),totalCount:z.number().int().nonnegative(),nextCursor:visitedCursor.nullable()}).passthrough().parse(result);
@@ -219,6 +228,11 @@ export function createGroupHandler(deps: FanpageDependencies) {
       if(operation === "own-reports")return Response.json(groupOwnReportsSchema.parse(result),{headers});
       if(operation === "messages"){const messages=groupMessagesSchema.parse(result);return Response.json({...messages,items:messages.items.map(item=>({...item,mine:item.profileId===owner}))},{headers});}
       if (operation === "post" && owner && params.id) return Response.json({ ...(result as object), ...await awardGroupPost((name, args) => deps.rpc(name, args), owner, uuid.parse(params.id), result, payload) }, { headers });
+      if (postOffset !== undefined) {
+        // The dispatch above still decides whether the viewer may read the page. Past the last post there is nothing to list.
+        const total = await countPromise, listed = result as { items: unknown[]; nextCursor: string | null };
+        return Response.json({ ...listed, ...(postOffset && !position!.cursor ? { items: [], nextCursor: null } : {}), ...(total === undefined ? {} : { total }) }, { headers });
+      }
       if (operation === "post-detail") return Response.json(richGroupPost(result), { headers });
       if (["directory", "resolve", "detail"].includes(operation)) return Response.json(await markUnverified(result, deps.unverifiedCreators, deps.creatorsWithoutOfficialMark), { headers });
       return Response.json(result, { headers });

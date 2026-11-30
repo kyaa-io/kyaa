@@ -428,3 +428,11 @@
 
 .heroCarousel[data-compact] .heroTrack { gap:var(--space-1); }
 .heroCarousel[data-compact] .heroCard { background:var(--color-soft); }
+
+/* 1024px부터 홈 첫 화면을 약 10% 작게(대표 11/30). 확대·축소 없이 토큰 단계로 줄인다. 배너 칸 1440 380→344, 1280 358→320, 1024 300→272.
+ * 배너 아래 44→40(진행 막대는 그 가운데). 랭킹 아래 압축 캐러셀(data-compact)은 자기 높이를 지킨다. */
+@media (width >= 64rem) {
+  .shell { padding-top: var(--space-3); }
+  .heroCarousel:not([data-compact]) .heroViewport { height: clamp(272px, 25vw, 344px); }
+  .heroCarousel[data-has-controls="true"]:not([data-compact]) { margin-bottom: var(--space-10); }
+}

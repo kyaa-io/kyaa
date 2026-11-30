@@ -40,7 +40,7 @@ export function MissionbookLikeCount({ locale, tone = "page" }: { locale: AppLoc
       <span className={styles.srOnly}>{missionbookLikeCopy[locale].replace("{0}", format(value))}</span>
       <span className={styles.line} aria-hidden="true">
         <FanIcon icon={ThumbsUp} size={24} className={styles.icon} />
-        <FanText role="item" className={styles.text}>{before}<span className={`${numberStyles.number} ${numberStyles[tone === "banner" ? "xl" : "lg"]} ${styles.value}`}><RollingNumber value={value} format={format} initialFromZero /></span>{after}</FanText>
+        <FanText role="item" className={styles.text}>{before}<span className={`${numberStyles.number} ${numberStyles.lg} ${styles.value}`}><RollingNumber value={value} format={format} initialFromZero /></span>{after}</FanText>
       </span>
     </>}
   </p>;

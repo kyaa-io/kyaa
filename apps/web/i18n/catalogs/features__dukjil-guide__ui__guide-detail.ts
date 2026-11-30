@@ -74,30 +74,6 @@ export const messages = {
     "fr": "Activités de fan",
     "ru": "Виды занятий фаната"
   },
-  "dkgXchTitle": {
-    "ja": "ポイントで応募券と交換",
-    "zh-Hans": "用积分兑换抽奖券",
-    "zh-Hant": "用點數兌換抽獎券",
-    "es": "Canjea puntos por boletos de sorteo",
-    "id": "Tukar poin dengan tiket undian",
-    "vi": "Đổi điểm lấy vé rút thăm",
-    "th": "แลกแต้มเป็นตั๋วลุ้นรางวัล",
-    "pt": "Troque pontos por bilhetes de sorteio",
-    "fr": "Échangez des points contre des billets de tirage",
-    "ru": "Обменяйте баллы на билеты розыгрыша"
-  },
-  "dkgXchLead": {
-    "ja": "{0}P貯まると応募券1枚と交換できます。交換するときに広告を見ます。",
-    "zh-Hans": "攒够{0}P可兑换1张抽奖券。兑换时需要观看广告。",
-    "zh-Hant": "累積{0}P可兌換1張抽獎券。兌換時需要觀看廣告。",
-    "es": "Con {0}P puedes canjear 1 boleto de sorteo. Al canjear, ves un anuncio.",
-    "id": "Kumpulkan {0}P untuk ditukar dengan 1 tiket undian. Saat menukar, kamu menonton iklan.",
-    "vi": "Gom đủ {0}P để đổi 1 vé rút thăm. Khi đổi, bạn xem một quảng cáo.",
-    "th": "สะสมครบ {0}P แลกตั๋วลุ้นรางวัลได้ 1 ใบ ตอนแลกต้องดูโฆษณา",
-    "pt": "Com {0}P você troca por 1 bilhete de sorteio. Ao trocar, você assiste a um anúncio.",
-    "fr": "Avec {0}P, échangez 1 billet de tirage. Vous regardez une publicité au moment de l'échange.",
-    "ru": "Накопите {0}P, чтобы обменять на 1 билет розыгрыша. При обмене вы смотрите рекламу."
-  },
   "dkgFaqDkLimitQ": {
     "ja": "同じファン活動を何度もしてもポイントはたまりますか?",
     "zh-Hans": "重复同一项追星活动,积分会一直累积吗?",
@@ -265,17 +241,5 @@ export const messages = {
     "pt": "Você ganha ao preencher as {0} casas. Com este carimbo, você é fã de verdade.",
     "fr": "S'obtient en remplissant les {0} cases. Avec ce tampon, vous êtes un vrai fan.",
     "ru": "Дается за заполнение всех {0} ячеек. С этим штампом вы настоящий фанат."
-  },
-  "dkgMbTicket": {
-    "ja": "応募券1枚",
-    "zh-Hans": "1张抽奖券",
-    "zh-Hant": "1張抽獎券",
-    "es": "1 boleto de sorteo",
-    "id": "1 tiket undian",
-    "vi": "1 vé rút thăm",
-    "th": "ตั๋วลุ้นรางวัล 1 ใบ",
-    "pt": "1 bilhete de sorteio",
-    "fr": "1 billet de tirage",
-    "ru": "1 билет розыгрыша"
   },
 } satisfies Record<string, TranslatedMessage>;

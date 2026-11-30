@@ -7,7 +7,7 @@ import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
 import { withTranslationLease, type FailureHold } from "@/server/content-translation/lease";
 import { reserveTranslation } from "@/server/content-translation/reserve";
 import { postTitleSlots } from "@/features/fan-posts/domain/post-title-slots";
-import { type FanPost, slotTranslationSchema, postReactionInputSchema, postReactionSchema, assetSchema, blocksSchema, commentSchema, createCommentSchema, boardCreatePostSchema, boardEditPostSchema, postAttachmentPolicySchema, noticeSchema, postSchema, postNeighborsSchema, reportInputSchema, adminReportSchema, adminReportSummarySchema, targetSchema, translationInputSchema, translationSchema } from "@/features/fan-posts/domain/content";
+import { type FanPost, slotTranslationSchema, postReactionInputSchema, postReactionSchema, assetSchema, blocksSchema, commentSchema, createCommentSchema, boardCreatePostSchema, boardEditPostSchema, postAttachmentPolicySchema, noticeSchema, postSchema, postNeighborsSchema, postBoardPositionSchema, reportInputSchema, adminReportSchema, adminReportSummarySchema, targetSchema, translationInputSchema, translationSchema } from "@/features/fan-posts/domain/content";
 import { boundedJson, boundedMultipart, CertificationBodyError, json } from "@/server/certification/certification-http";
 import { MAX_PUBLIC_IMAGE_BYTES, MAX_PUBLIC_IMAGE_MULTIPART_BYTES, PublicImageError } from "@/server/media/public-image-processing";
 import type { FanpageDependencies } from "@/server/fanpage/routes";
@@ -274,6 +274,14 @@ export function createContentHandlers(deps: ContentDependencies) {
       // null: this viewer cannot read the post itself, so nothing about the posts around it is answered.
       if (raw === null) throw new Error("FAN_WEB_NOT_FOUND");
       return json(checked(postNeighborsSchema, raw));
+    }),
+    // How many rows of this post's fan board come before it, so the list under the post opens at the page that holds it.
+    boardPosition: (request: Request, id: string) => run(async () => {
+      z.uuid().parse(id);
+      const p_app_user_id = await owner(request, true);
+      const raw = await deps.rpc("read_post_board_position", { p_app_user_id, p_post_id: id, p_locale: pageParams(request).p_locale });
+      if (raw === null) throw new Error("FAN_WEB_NOT_FOUND");
+      return json(checked(postBoardPositionSchema, raw));
     }),
     comments: (request: Request, id: string) => run(async () => {
       z.uuid().parse(id);

@@ -7,8 +7,14 @@ import type { FeedItem } from "./feed";
 /** 글 목록 썸네일: 글의 첫 사진이나 영상 한 장의 주소. 없으면 null이고 목록 행은 사진 칸 없이 글자만 보인다.
  * 목록의 `<img>`는 로그인 정보를 보내지 않으므로 공개 글만 주소를 만든다. */
 
+/** 영상 표지는 주소 끝에 이 표시를 단다. 목록 응답은 주소 문자열 하나만 나르고 스키마가 strict라, 칸을 더하면 열려 있던 옛 화면이 목록을 못 읽는다.
+ * `#` 뒤는 서버로 가지 않으므로 같은 파일이고 같은 캐시다. 공통 `FanPostThumb`가 이 표시를 보고 ▶를 그린다. */
+const VIDEO_MARK = "#video";
+const videoCover = (src: string) => `${src}${VIDEO_MARK}`;
+export const isVideoCover = (src: string) => src.endsWith(VIDEO_MARK);
+
 export const contentAssetThumbnail = (id: string) => `/api/content-assets/${id}?size=thumbnail`;
-export const fanVideoThumbnail = (id: string) => `/api/fan-posts/media/${id}?variant=thumbnail`;
+export const fanVideoThumbnail = (id: string) => videoCover(`/api/fan-posts/media/${id}?variant=thumbnail`);
 export const groupMediaThumbnail = (id: string) => `/api/groups/media/${id}?variant=thumbnail`;
 
 export function fanPostThumbnail(post: Readonly<{ visibility: string; assets?: readonly Readonly<{ id: string }>[]; video?: Readonly<{ id: string }> | null }>): string | null {
@@ -17,8 +23,10 @@ export function fanPostThumbnail(post: Readonly<{ visibility: string; assets?: r
   return post.video ? fanVideoThumbnail(post.video.id) : null;
 }
 
-export function groupPostThumbnail(post: Readonly<{ visibility: string; assets?: readonly Readonly<{ id: string }>[] }>): string | null {
-  return post.visibility === "public" && post.assets?.[0] ? groupMediaThumbnail(post.assets[0].id) : null;
+export function groupPostThumbnail(post: Readonly<{ visibility: string; assets?: readonly Readonly<{ id: string; kind?: string }>[] }>): string | null {
+  const first = post.visibility === "public" ? post.assets?.[0] : undefined;
+  if (!first) return null;
+  return first.kind === "video" ? videoCover(groupMediaThumbnail(first.id)) : groupMediaThumbnail(first.id);
 }
 
 const youtubeCover = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
@@ -33,18 +41,23 @@ function nodeThumbnail(node: Readonly<Record<string, unknown>>, privateImages: b
     if (isPrivateNoticeImage(src)) return privateImages ? `${src}?size=thumbnail` : null;
     return typeof src === "string" && publicNoticeMedia.test(src) ? `${src}?variant=thumbnail` : null;
   }
-  if (node.type === "video") {
+  const cover = videoNodeCover(node.type, attrs);
+  return cover ? videoCover(cover) : null;
+}
+
+function videoNodeCover(type: unknown, attrs: Readonly<Record<string, unknown>>): string | null {
+  if (type === "video") {
     return typeof attrs.poster === "string" && attrs.poster.startsWith("/api/public/notice-media/") ? attrs.poster : null;
   }
-  if (node.type === "noticeMedia") {
-    const media = noticeMedia(src);
+  if (type === "noticeMedia") {
+    const media = noticeMedia(attrs.src);
     if (media?.kind === "youtube") return youtubeCover(media.src.slice(media.src.lastIndexOf("/") + 1));
     return media ? noticePoster(attrs.poster) : null;
   }
-  if (node.type === "externalVideo") {
+  if (type === "externalVideo") {
     if (attrs.state === "unavailable") return null;
     if (httpsUrl(attrs.poster)) return attrs.poster;
-    const media = noticeMedia(src);
+    const media = noticeMedia(attrs.src);
     return media?.kind === "youtube" ? youtubeCover(media.src.slice(media.src.lastIndexOf("/") + 1)) : null;
   }
   return null;
@@ -77,13 +90,14 @@ export function popularPostThumbnail(post: Pick<PopularPost, "source" | "asset" 
   return post.source === "group" ? groupMediaThumbnail(post.asset.id) : contentAssetThumbnail(post.asset.id);
 }
 
-export const postMediaSchema = z.record(z.string(), z.object({ image: z.uuid().optional(), video: z.uuid().optional(), media: z.uuid().optional(), nodes: z.array(z.unknown()).optional() }));
+/** `kind`는 모임 첨부(`media`)가 영상일 때만 온다. */
+export const postMediaSchema = z.record(z.string(), z.object({ image: z.uuid().optional(), video: z.uuid().optional(), media: z.uuid().optional(), kind: z.literal("video").optional(), nodes: z.array(z.unknown()).optional() }));
 
 /** `read_public_post_media`의 한 항목을 목록 썸네일 주소로 바꾼다. */
-export function postMediaThumbnail(media: Readonly<{ image?: string; video?: string; media?: string; nodes?: unknown }> | undefined): string | null {
+export function postMediaThumbnail(media: Readonly<{ image?: string; video?: string; media?: string; kind?: "video"; nodes?: unknown }> | undefined): string | null {
   if (!media) return null;
   if (media.image) return contentAssetThumbnail(media.image);
   if (media.video) return fanVideoThumbnail(media.video);
-  if (media.media) return groupMediaThumbnail(media.media);
+  if (media.media) return media.kind === "video" ? videoCover(groupMediaThumbnail(media.media)) : groupMediaThumbnail(media.media);
   return noticeThumbnail(media.nodes, { privateImages: true });
 }

@@ -122,7 +122,9 @@
     "release-notes/2026-11-30-chemi-fortune-voice-copy.json",
     "release-notes/2026-11-30-promo-dialog-gutter-390.json",
     "release-notes/2026-11-30-mileage-pricing.json",
-    "release-notes/2026-11-30-chemi-tier-free-plays.json"
+    "release-notes/2026-11-30-chemi-tier-free-plays.json",
+    "release-notes/2026-11-30-chemi-moabogi-card.json",
+    "release-notes/2026-11-30-chemi-moabogi-card-grades.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
