@@ -54,6 +54,7 @@ export function NewYearResult({ summary, months, onOpenMonth, catalog, locale }:
   const jupiterMoves = calendarLabel(locale, "2027-07-27", { month: "short", day: "numeric" });
   const house = (n: number) => fillCopy(copy.house, { n });
   const basis = [
+    // hangul-ok: 2027 간지 조회 키. pillarLabel 이 선택 언어 표기로 바꾼다.
     [text.tableTengod, `${pillarLabel("정미", locale)} · ${terms ? terms.god(summary.annual.stemGod) : summary.annual.stemGod}`],
     [text.tableRelation, summary.dayRelations.map(kind => terms ? terms.relation(kind) : kind).join(" · ")],
     [copy.houses, `${month(1)} ${house(summary.houses[0]!)} → ${jupiterMoves} ${house(summary.houses[1]!)}`],
