@@ -5,12 +5,14 @@ import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { ChevronDown, ChevronUp } from "@/components/fan-ui/fan-icons";
 import { FanPostCounts } from "@/components/fan-ui/fan-post-row";
+import { FanPostThumb } from "@/components/fan-ui/fan-post-thumb";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { useCommunityResource } from "@/features/fanpage/ui/use-community-resource";
 import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import { postNeighborsSchema, type FanPost } from "../domain/content";
+import { fanPostThumbnail } from "../domain/post-thumbnail";
 import { moreTitle } from "./post-detail-more";
 import styles from "./post-neighbors.module.css";
 
@@ -52,9 +54,12 @@ export function PostNeighbors({ postId, slug, locale, boardHref }: { postId: str
     {rows.map(([post, label, icon, side]) => <li key={side} data-row="" data-side={side}>
       <Link className={styles.row} href={`/c/${slug}/community/${post.id}?locale=${locale}&returnTo=${encodeURIComponent(boardHref)}` as Route}>
         <FanText role="label" className={styles.side}><FanIcon icon={icon} size={16} />{label}</FanText>
-        <span className={styles.main}>
-          <FanText role="row-title" className={styles.title}>{moreTitle(post)}</FanText>
-          <span className={styles.counts}><FanPostCounts locale={locale} comments={post.commentCount} likes={post.likeCount} /></span>
+        <span className={styles.body}>
+          <FanPostThumb src={fanPostThumbnail(post)} />
+          <span className={styles.main}>
+            <FanText role="row-title" className={styles.title}>{moreTitle(post)}</FanText>
+            <span className={styles.counts}><FanPostCounts locale={locale} comments={post.commentCount} likes={post.likeCount} /></span>
+          </span>
         </span>
       </Link>
     </li>)}
