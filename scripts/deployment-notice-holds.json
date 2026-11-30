@@ -160,7 +160,8 @@
     "release-notes/2026-11-25-stamp-tier.json",
     "release-notes/2026-11-30-home-stamp-ranking.json",
     "release-notes/2026-11-30-stamp-tier-rule.json",
-    "release-notes/2026-11-30-true-fan-by-stamps.json"
+    "release-notes/2026-11-30-true-fan-by-stamps.json",
+    "release-notes/2026-12-01-issued-stamp-tier-count.json"
   ],
   "goods-menu": [
     "release-notes/2026-11-25-goods-menu.json",
