@@ -12,8 +12,7 @@
   "unused": "지금 어느 화면에서도 쓰지 않는 컴포넌트·분기(원본 시안 비교용). 다시 쓰려면 언어별 문구부터 만든다.",
   "flag-off-ko": "꺼진 기능의 한국어 전용 화면(chemiTopupEnabled 시험 결제). 켜기 전에 13개 언어 문구가 필요하다.",
   "chemi-ko-source": "케미의 한국어 원본 문장·사주 용어 표·한국어 조사 처리. 다른 언어는 번역 묶음(features/chemi/i18n)이나 번역 도우미(tx)가 대신하는 구조이며, 파일 단위로 모든 경로를 증명하지는 못했다 — 화면 검사 확인 범위는 작업 보고 참조.",
-  "chemi-server-ko": "케미 서버의 한국어 풀이·질문 답 생성과 안내 문구. 비한국어 질문 답이 한글로 나가는 경로가 남아 있는지는 확인하지 못했다 — 후속 작업 필요.",
-  "i18n-debt-1130": "웨이브 1 이전에 들어온 화면의 한국어 고정값. 감독 승인 11/30 08:4x(묶음 10 게이트) — 번역 키로 옮기는 후속 작업 FB-1130-I18N-FORTUNE-MORE 에서 개수를 0으로 줄인다."
+  "chemi-server-ko": "케미 서버의 한국어 풀이·질문 답 생성과 안내 문구. 비한국어 질문 답이 한글로 나가는 경로가 남아 있는지는 확인하지 못했다 — 후속 작업 필요."
  },
  "files": {
   "apps/web/app/admin/byus-day-rsvps/page.tsx": {
@@ -67,10 +66,6 @@
   "apps/web/app/chemi/fortune/lines.ts": {
    "count": 232,
    "reason": "chemi-ko-source"
-  },
-  "apps/web/app/chemi/fortune/more.ts": {
-   "count": 146,
-   "reason": "i18n-debt-1130"
   },
   "apps/web/app/chemi/fortune/result-copy.ts": {
    "count": 165,

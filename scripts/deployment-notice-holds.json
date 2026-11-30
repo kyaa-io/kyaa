@@ -211,7 +211,8 @@
     "release-notes/2026-11-30-small-hide.json",
     "release-notes/2026-11-30-small-hide-r2.json",
     "release-notes/2026-11-30-small-hide-r3.json",
-    "release-notes/2026-11-30-tier-roman-names.json"
+    "release-notes/2026-11-30-tier-roman-names.json",
+    "release-notes/2026-11-30-chemi-fortune-voice-copy.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
