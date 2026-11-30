@@ -45,7 +45,7 @@ it("keeps one stamp number on the page by leaving the count to the earned histor
   const view = render(<CommunityStampCollection locale="ko" creator="elina" resource={{ state: { status: "ready", data: { stamps: [creatorStamp], today: "2026-10-09" } }, retry: vi.fn(), replaceData: vi.fn(), refreshFailed: false }} />);
 
   expect(screen.queryByText("1개 수집")).not.toBeInTheDocument();
-  const toggle = screen.getByRole("button", { name: /스탬프 모으기 기록 보기 · 1/ });
+  const toggle = screen.getByRole("button", { name: "스탬프 모으기 기록 보기" });
   expect(toggle).toHaveAttribute("aria-expanded", "false");
   expect(toggle.closest("section")!.querySelector("h2")!.parentElement).toContainElement(toggle);
 
@@ -87,7 +87,7 @@ const mintedResource = { state: { status: "ready" as const, data: { stamps: [min
 it("opens the in-page record list from the Stamp detail without leaving the app", () => {
   const view = render(<CommunityStampCollection locale="ko" creator="elina" resource={mintedResource}/>);
   const details = view.container.querySelector("[data-stamp-history]") as HTMLElement;
-  const toggle = screen.getByRole("button", { name: /기록 보기 · 1/ });
+  const toggle = screen.getByRole("button", { name: "스탬프 모으기 기록 보기" });
   expect(details.hidden).toBe(true);
   expect(toggle).toHaveAttribute("aria-expanded", "false");
 

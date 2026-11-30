@@ -32,6 +32,16 @@ describe("passport roadmap", () => {
     expect((await createRoadmapHandler(deps).roadmap(get(), "nope")).status).toBe(400);
     expect(deps.rpc).not.toHaveBeenCalled();
   });
+  it("adds the cumulative stamp total only when the browser asks for it", async () => {
+    vi.mocked(deps.rpc).mockImplementation(async (name: string) => (name === "read_passport_stamp_total" ? 55 : dbRoadmap));
+    const asked = new Request("https://fixture.test/roadmap?stamps=1", { headers: { authorization: "Bearer x" } });
+    const res = await createRoadmapHandler(deps).roadmap(asked, passport);
+    expect(await res.json()).toEqual({ ...roadmap, stamps: 55 });
+    expect(deps.rpc).toHaveBeenCalledWith("read_passport_stamp_total", { p_user: owner, p_celebrity: creator });
+    vi.mocked(deps.rpc).mockClear();
+    expect(await (await createRoadmapHandler(deps).roadmap(get(), passport)).json()).toEqual(roadmap);
+    expect(deps.rpc).not.toHaveBeenCalledWith("read_passport_stamp_total", expect.anything());
+  });
   it("does not pass a malformed roadmap through", async () => {
     vi.mocked(deps.rpc).mockResolvedValue({ ...dbRoadmap, pages: [{ ...dbRoadmap.pages[0], slots: [] }] });
     expect((await createRoadmapHandler(deps).roadmap(get(), passport)).status).toBe(503);

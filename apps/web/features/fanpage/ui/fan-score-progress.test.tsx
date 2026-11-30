@@ -11,13 +11,13 @@ describe("fan score details", () => {
     render(<FanScoreProgress passport={{ ...passport, stageProgress: bronze }} locale="ko" />);
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     expect(screen.getAllByText("2점")[0]).toBeVisible();
-    expect(screen.getAllByText("실버까지 도장 1칸")[0]).toBeVisible();
+    expect(screen.getAllByText("실버까지 스탬프 1개")[0]).toBeVisible();
     const progress = screen.getByRole("progressbar", { name: "팬 등급 진행도" });
     expect(progress).toHaveAttribute("value", "66");
     expect(progress).toHaveAttribute("max", "100");
-    expect(progress).toHaveAttribute("aria-valuetext", "실버까지 도장 1칸. 현재 점수: 2점");
+    expect(progress).toHaveAttribute("aria-valuetext", "실버까지 스탬프 1개. 현재 점수: 2점");
     fireEvent.click(screen.getByRole("button", { name: "팬 점수 자세히 보기" }));
-    expect(screen.getByRole("tooltip")).toHaveTextContent("실버까지 도장 1칸");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("실버까지 스탬프 1개");
     expect(screen.getByRole("tooltip")).toHaveTextContent("현재 점수2점");
   });
 

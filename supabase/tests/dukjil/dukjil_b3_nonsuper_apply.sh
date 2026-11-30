@@ -7,6 +7,8 @@
 #     reserve_owned_mobile_media also carries the fan-board video limit (20261221170000) as B3 pair 3 (20261222130000), so those two
 #     files roll back before the B3 files and apply after them (newest first, the documented order; 20261221171000 only touches the S3
 #     reservation and stays): the 200 MiB fan-post video / 50 MiB other boundary, the pair bookkeeping and the owner and grants hold.
+#     20270117980000 hangs the stamp triggers on B3's zzz_fan_tier_sync_row, so it (and 20270117980100 before it) rolls back first.
+#     It is not applied again here: it patches the read_dukjil_b3_today of the later tier files, which this replay does not include.
 #  2. the reverse: an applier that is not a member of the tables' owner cannot grant, and the first file that needs access stops
 #     with B3_OWNER_GAP instead of leaving functions that read 0 rows.
 # Uses the caller's PG* environment.
@@ -20,6 +22,7 @@ FILES=(20261220030000_b3_policy_replace 20261220031000_b3_record_action 20261220
 LATER=(20261221170000_fan_board_video_limit 20261222130000_fan_board_video_limit_b3_pair 20261224000400_dukjil_comment_any_length 20261224030000_dukjil_comment_any_length_b3_pair) # later files that change a B3-patched function
 strip() { grep -v -x -e 'begin;' -e 'commit;' -e "notify pgrst, 'reload schema';" "$1"; }
 : > "$TMP/rollback.sql"; : > "$TMP/apply.sql"; : > "$TMP/later.sql"
+for f in 20270117980100_issued_stamp_display_count 20270117980000_issued_stamp_tier_count; do strip "$ROOT/supabase/rollback/$f.sql" >> "$TMP/rollback.sql"; done
 for (( i = ${#LATER[@]} - 1; i >= 0; i-- )); do strip "$ROOT/supabase/rollback/${LATER[i]}.sql" >> "$TMP/rollback.sql"; done
 for f in "${LATER[@]}"; do strip "$ROOT/supabase/migrations/$f.sql" >> "$TMP/later.sql"; done
 strip "$ROOT/supabase/migrations/20261222130000_fan_board_video_limit_b3_pair.sql" > "$TMP/pair.sql"
