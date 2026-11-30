@@ -97,7 +97,7 @@ ChatGPT·Perplexity·Claude·Gemini·Copilot 등의 답변에서 온 방문은 `
 - **고유 방문**: 두 이벤트 모두 `anonymous_session_hash`(탭 세션 해시) 열을 가진다. 속성에 세션 값은 없다. `count(distinct anonymous_session_hash)`가 방문 수이며 사람 수가 아니다.
 - **DB 규칙**: `fan_ad_properties`는 값의 모양만 검사한다. 어떤 ID가 실제 광고인지는 보고 함수가 정한다(관리자 배너 + 고정 카드). 저장 규칙이 행을 거부하면 서버 로그에 `product_event_refused_by_ledger_rule`과 제약 이름이 남는다.
 - **보기**: `/admin/traffic`의 광고별 성과(월 합계·일별, CSV, 한국 시간), 광고주 주간 보고는 `supabase/reports/ad-weekly-report.sql`. 게시 중인 광고 배너는 기록이 0이어도 월 표에 남으므로 0이 이어지면 수집부터 확인한다.
-- **적용 순서**: `20270117800100_ad_measurement_all_slots.sql`을 웹보다 먼저 적용한다. 되돌릴 때는 웹 먼저.
+- **적용 순서**: `20270117910000_ad_measurement_all_slots.sql`을 웹보다 먼저 적용한다. 되돌릴 때는 웹 먼저.
 - **지난 기록**: 2026-11-27 저녁부터 이 변경이 배포되기 전까지 로컬바이브 노출과 광고 클릭은 DB가 거부해 남아 있지 않으며 복원할 수 없다.
 
 ## 첫 접점: 회원마다 한 줄 (2026-11-29, ATTRIBUTION-GAP-1128)

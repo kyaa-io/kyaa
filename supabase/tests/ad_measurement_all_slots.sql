@@ -1,5 +1,5 @@
 \set ON_ERROR_STOP on
--- Run after 20270117800100_ad_measurement_all_slots.sql. Everything is rolled back.
+-- Run after 20270117910000_ad_measurement_all_slots.sql. Everything is rolled back.
 begin;
 
 -- One anonymous ad event through the same function the web calls. Returns 'stored' or the database's refusal.
