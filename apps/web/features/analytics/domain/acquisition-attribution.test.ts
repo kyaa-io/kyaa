@@ -36,6 +36,30 @@ describe("acquisition attribution", () => {
     })).toBe(medium);
   });
 
+  it.each([
+    "https://chatgpt.com/", "https://www.perplexity.ai/search", "https://claude.ai/chat/abc", "https://gemini.google.com/app",
+    "https://copilot.microsoft.com/", "https://chat.openai.com/",
+  ])("counts a visit from %s as an AI answer", referrer => {
+    expect(classifyAcquisitionChannel({ searchParams: new URLSearchParams(), referrer, siteOrigin: "https://kyaa.io" })).toBe("ai");
+  });
+
+  it("counts the utm_source an assistant adds even when the referrer is gone, and keeps explicit campaign tags first", () => {
+    const classify = (query: string, referrer = "") => classifyAcquisitionChannel({ searchParams: new URLSearchParams(query), referrer, siteOrigin: "https://kyaa.io" });
+    expect(classify("utm_source=chatgpt.com")).toBe("ai");
+    expect(classify("utm_source=ChatGPT.com")).toBe("ai");
+    expect(classify("utm_source=chatgpt.com&utm_medium=kol")).toBe("kol");
+    expect(classify("utm_source=chatgpt.com&gclid=x")).toBe("paid");
+  });
+
+  it("keeps Google search, other sites and look-alike hosts out of the AI channel", () => {
+    const classify = (referrer: string) => classifyAcquisitionChannel({ searchParams: new URLSearchParams(), referrer, siteOrigin: "https://kyaa.io" });
+    expect(classify("https://www.google.com/search?q=kyaa")).toBe("search");
+    expect(classify("https://gemini.google.com.evil.example/")).toBe("referral");
+    expect(classify("https://notchatgpt.com/")).toBe("referral");
+    expect(classify("https://example.com/claude.ai")).toBe("referral");
+    expect(classify("")).toBe("direct");
+  });
+
   it("reduces query and referrer inputs to a bounded channel", () => {
     const secretQuery = new URLSearchParams({
       utm_source: "person@example.com",

@@ -8,6 +8,10 @@ import { MAX_PUBLIC_IMAGE_BYTES, MAX_PUBLIC_IMAGE_PIXELS } from "../media/public
 
 const MAX_PAGE_BYTES = 2 * 1024 * 1024;
 const TIMEOUT_MS = 8_000;
+/** A page view waits this long for a first read. A slower read goes on and the next view has the card. */
+export const VIEW_WAIT_MS = 2_500;
+/** A read that failed is tried again after this long, so a short outage at the source does not keep the address line. */
+export const VIEW_RETRY_MS = 10 * 60_000;
 /** Saving waits for these reads, so one notice reads at most this many different addresses. */
 export const MAX_LINK_CARDS = 3;
 
@@ -72,4 +76,38 @@ export async function attachLinkCards<T extends Record<string, unknown>>(documen
     }));
     return { ...clean, content } as unknown as T;
   }));
+}
+
+/** Cards for notices saved without one: added to the copy being shown, so the stored text and the publish date stay as they are.
+ * Reads are kept in this process, one per address, and views that arrive during a read share it. */
+export function createViewLinkCards(read: (href: string) => Promise<LinkCard | null>) {
+  const reads = new Map<string, { card: Promise<LinkCard | null>; failedAt?: number }>();
+  const cached = (href: string) => {
+    const known = reads.get(href);
+    if (known && (known.failedAt === undefined || Date.now() - known.failedAt < VIEW_RETRY_MS)) return known.card;
+    const entry: { card: Promise<LinkCard | null>; failedAt?: number } = { card: read(href).catch(() => null) };
+    reads.set(href, entry);
+    void entry.card.then(card => { if (!card) entry.failedAt = Date.now(); });
+    return entry.card;
+  };
+  const withinWait = async (card: Promise<LinkCard | null>) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try { return await Promise.race([card, new Promise<null>(resolve => { timer = setTimeout(resolve, VIEW_WAIT_MS, null); })]); }
+    finally { clearTimeout(timer); }
+  };
+  return async function addViewLinkCards<T extends Record<string, unknown>>(document: T): Promise<T> {
+    const { content } = document as JSONContent;
+    if (!content) return document;
+    // The same addresses a save reads: the first `MAX_LINK_CARDS` different ones of the body.
+    const addresses = new Set<string>();
+    return { ...document, content: await Promise.all(content.map(async node => {
+      const href = bareLinkLine(node);
+      if (!href || !/^https:\/\//i.test(href) || !addresses.has(href) && addresses.size >= MAX_LINK_CARDS) return node;
+      addresses.add(href);
+      const saved = linkCardSchema.safeParse(node.attrs?.linkCard);
+      if (saved.success && saved.data.href === href) return node;
+      const card = await withinWait(cached(href));
+      return card ? { ...node, attrs: { ...node.attrs, linkCard: card } } : node;
+    })) };
+  };
 }

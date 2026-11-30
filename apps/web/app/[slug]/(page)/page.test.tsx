@@ -1,14 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  creator: { slug: "runmusic", roles: ["brand"] as string[] },
+  creator: { slug: "runmusic", roles: ["brand"] as string[], name: "RunMusic", summary: "Brand", image: { url: "/runmusic.jpg", alt: "RunMusic", photos: [] }, socialLinks: [] as { url: string }[], websiteUrl: null as string | null },
   listPrimaryLives: vi.fn(async () => [{ slug: "festival-live", celebritySlug: "runmusic" }]),
   redirect: vi.fn((href: string) => { throw new Error(`redirect:${href}`); }),
   challenge: vi.fn(async (): Promise<unknown> => null),
+  offered: vi.fn(async () => true),
 }));
 
 vi.mock("@/server/fanpage/public-cheer-event", () => ({readPublicCheerEvent:vi.fn(async()=>null)}));
-vi.mock("@/server/seo/public-content", () => ({ loadSeoCreator: vi.fn(async () => mocks.creator) }));
+vi.mock("@/server/seo/public-content", () => ({ loadSeoCreator: vi.fn(async () => mocks.creator), offersCreatorStructuredData: mocks.offered }));
 vi.mock("@/server/content/published-content-repository", () => ({ createPublishedContentRepositoryFromEnvironment: () => ({ listPrimaryLives: mocks.listPrimaryLives }) }));
 vi.mock("@/components/celebrity-fan-page", () => ({ CelebrityFanPage: () => <div>Fan page</div> }));
 vi.mock("@/server/rankings/jjinfan-share", () => ({ readSharedJjinfanChallenge: mocks.challenge, readJjinfanSeed: vi.fn(async () => undefined) }));
@@ -25,7 +26,7 @@ describe("brand public page routing", () => {
 
   it.each(["live", "media"])("loads the shared brand %s destination", async (tab) => {
     const page = await CelebrityPage({ params: Promise.resolve({ slug: "runmusic" }), searchParams: Promise.resolve({ locale: "ko", tab }) });
-    expect(page.props.children.props).toMatchObject({
+    expect(page.props.children[1].props.children.props).toMatchObject({
       initialTab: "board", initialBoardSection: tab,
       upcomingLive: { slug: "festival-live", celebritySlug: "runmusic" },
     });
@@ -56,6 +57,22 @@ it("does not load private Wave lives or cheers into the server payload", async (
   expect(page.type.name).toBe("WaveAccessBoundary");
   expect(mocks.listPrimaryLives).not.toHaveBeenCalled();
   expect(readPublicCheerEvent).not.toHaveBeenCalled();
+});
+
+describe("profile structured data", () => {
+  const profile = async (searchParams: Record<string, string>) => {
+    const page = await CelebrityPage({ params: Promise.resolve({ slug: "runmusic" }), searchParams: Promise.resolve({ locale: "ja", ...searchParams }) });
+    const script = page.props.children?.[0];
+    return script?.props.id === "byus-creator-structured-data" ? script.props.data : null;
+  };
+
+  it("adds one ProfilePage in the content language, as an Organization for a brand, and none on the calendar tab or Wave page", async () => {
+    const data = await profile({});
+    expect(data).toMatchObject({ "@type": "ProfilePage", url: "https://kyaa.io/runmusic?locale=en", mainEntity: { "@type": "Organization", name: "RunMusic" } });
+    expect(await profile({ tab: "calendar" })).toBeNull();
+    mocks.offered.mockResolvedValueOnce(false);
+    expect(await profile({})).toBeNull();
+  });
 });
 
 describe("creator link preview photo", () => {
@@ -109,7 +126,7 @@ it("sends an old leaderboard link to the fans tab when fan pages use the group l
 it("passes the 찐팬 100 flag from the server so a direct ?challenge= link opens nothing while the challenge is off", async () => {
   const keys = ["KYAA_FEATURE_JJINFAN_GAUGE", "BYUS_DATA_ENVIRONMENT"] as const;
   const before = keys.map(key => process.env[key]);
-  const enabled = async () => (await CelebrityPage({ params: Promise.resolve({ slug: "runmusic" }), searchParams: Promise.resolve({ locale: "ko" }) })).props.children.props.jjinfanChallengeEnabled;
+  const enabled = async () => (await CelebrityPage({ params: Promise.resolve({ slug: "runmusic" }), searchParams: Promise.resolve({ locale: "ko" }) })).props.children[1].props.children.props.jjinfanChallengeEnabled;
   try {
     delete process.env.KYAA_FEATURE_JJINFAN_GAUGE; process.env.BYUS_DATA_ENVIRONMENT = "production";
     expect(await enabled()).toBe(false);

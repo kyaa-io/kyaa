@@ -1,8 +1,8 @@
 import sharp from "sharp";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { safeRemote } from "../group-collection-import/safe-fetch";
 import { bareLinkLine, linkCardSchema, showLinkCards } from "../../components/notice/link-card";
-import { attachLinkCards, MAX_LINK_CARDS, readLinkCard } from "./link-card";
+import { attachLinkCards, createViewLinkCards, MAX_LINK_CARDS, readLinkCard, VIEW_RETRY_MS, VIEW_WAIT_MS } from "./link-card";
 
 vi.mock("server-only", () => ({}));
 
@@ -100,5 +100,72 @@ describe("attaching to the saved bodies", () => {
     const lines = Array.from({ length: MAX_LINK_CARDS + 2 }, (_, index) => line(`https://news.example/${index}`));
     expect((await attachLinkCards([doc(...lines)], read))[0]).toEqual(doc(...lines));
     expect(read).toHaveBeenCalledTimes(MAX_LINK_CARDS);
+  });
+});
+
+describe("showing a notice saved without a card", () => {
+  const found = { href: article, title: "제목", siteName: "한국경제", image: "https://assets.example/a.webp" };
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("adds the card to the shown copy only and reads each address once", async () => {
+    const read = vi.fn(async () => found);
+    const addCards = createViewLinkCards(read);
+    const stored = doc(line("본문"), line(article));
+    const written = structuredClone(stored);
+    const [first, second] = await Promise.all([addCards(stored), addCards(stored)]);
+    expect(first).toEqual(doc(line("본문"), line(article, { linkCard: found })));
+    expect(second).toEqual(first);
+    expect(await addCards(stored)).toEqual(first);
+    expect(stored).toEqual(written);
+    expect(read).toHaveBeenCalledExactlyOnceWith(article);
+  });
+
+  it("keeps a saved card without a read, and reads again for a line whose saved card is for another address", async () => {
+    const saved = { ...found, title: "저장해 둔 제목" };
+    const read = vi.fn(async (href: string) => ({ ...found, href }));
+    const addCards = createViewLinkCards(read);
+    expect(await addCards(doc(line(article, { linkCard: saved })))).toEqual(doc(line(article, { linkCard: saved })));
+    expect(read).not.toHaveBeenCalled();
+    const changed = "https://news.example/article/2";
+    expect((await addCards(doc(line(changed, { linkCard: saved })))).content).toEqual([line(changed, { linkCard: { ...found, href: changed } })]);
+    expect(read).toHaveBeenCalledExactlyOnceWith(changed);
+  });
+
+  it("reads only https address lines, no more different addresses than a save does", async () => {
+    const read = vi.fn(async () => null);
+    const lines = [line("http://news.example/plain"), line("기사 https://news.example/inline"), ...Array.from({ length: MAX_LINK_CARDS + 2 }, (_, index) => line(`https://news.example/${index}`))];
+    const document = doc(...lines);
+    expect(await createViewLinkCards(read)(document)).toEqual(document);
+    expect(read.mock.calls).toEqual(Array.from({ length: MAX_LINK_CARDS }, (_, index) => [`https://news.example/${index}`]));
+  });
+
+  it("does not hold the page for a slow read, and the next view has its card", async () => {
+    vi.useFakeTimers();
+    let finish!: (card: typeof found) => void;
+    const read = vi.fn(() => new Promise<typeof found>(resolve => { finish = resolve; }));
+    const addCards = createViewLinkCards(read);
+    const early = addCards(doc(line(article)));
+    await vi.advanceTimersByTimeAsync(VIEW_WAIT_MS);
+    expect(await early).toEqual(doc(line(article)));
+    finish(found);
+    expect(await addCards(doc(line(article)))).toEqual(doc(line(article, { linkCard: found })));
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["finds nothing", async () => null],
+    ["throws", async () => { throw new Error("storage down"); }],
+  ])("keeps the address line when the read %s, and tries again only after a while", async (_name, failing) => {
+    vi.useFakeTimers();
+    const read = vi.fn<(href: string) => Promise<typeof found | null>>(failing);
+    const addCards = createViewLinkCards(read);
+    expect(await addCards(doc(line(article)))).toEqual(doc(line(article)));
+    await vi.advanceTimersByTimeAsync(VIEW_RETRY_MS - 1);
+    await addCards(doc(line(article)));
+    expect(read).toHaveBeenCalledTimes(1);
+    read.mockResolvedValue(found);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await addCards(doc(line(article)))).toEqual(doc(line(article, { linkCard: found })));
+    expect(read).toHaveBeenCalledTimes(2);
   });
 });

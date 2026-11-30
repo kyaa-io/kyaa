@@ -1,0 +1,11 @@
+{
+  "changes": [
+    "크리에이터 페이지, LIVE 상세, 공지 상세에 검색 서비스와 AI 답변 서비스가 내용을 정확히 읽는 데 쓰는 정보를 추가했어요. 화면 모양과 동작은 달라지지 않아요.",
+    "관리자 방문 통계와 유입 후 전환 표에서 ChatGPT·Perplexity·Claude·Gemini 등 AI 답변에서 온 방문을 'AI 답변' 항목으로 따로 보여 줘요. 이 변경 전의 방문은 '외부 사이트'로 남아 있어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/notices/guide-start-kyaa",
+  "images": [
+    "release-notes/images/2026-11-29-geo-small-notice-1440.png"
+  ]
+}
