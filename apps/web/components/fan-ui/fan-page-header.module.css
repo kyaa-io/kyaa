@@ -90,12 +90,6 @@
 .header[aria-busy="true"] .titleRow { min-height: calc(var(--fan-h1-size) * var(--fan-heading-leading)); }
 .descriptionSkeleton { width: 80%; height: 21px; }
 
-/* 390: 수치가 두 줄이 되면 사진이 사진 옆 칸 높이를 따라 늘어난다. */
-@media (max-width: 47.999rem) {
-  .image { align-self: stretch; contain: size; height: auto; min-height: 96px; }
-  .image [data-creator-avatar] { height: 100%; }
-}
-
 /* 768+: 사진 128. 이름 윗선과 행동 줄 아랫선을 사진의 위아래에 맞춘다(네 줄이 사진 높이 안에 들도록 줄 사이는 4). ⋯ 메뉴는 화면 오른쪽 끝이 아니라 이름 바로 뒤에 둔다. */
 @media (min-width: 48rem) {
   .identity { grid-template-columns: 128px minmax(0, 1fr); column-gap: var(--space-5); }

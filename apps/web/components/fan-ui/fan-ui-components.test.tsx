@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { messages } from "@/i18n/catalogs/components__fan-ui__fan-ui-copy";
@@ -180,6 +181,16 @@ describe("FanPostRow", () => {
 });
 
 describe("FanPageHeader", () => {
+  it("keeps the header photo a fixed square at every width, top aligned (never stretched by a taller text column)", () => {
+    const css = readFileSync("components/fan-ui/fan-page-header.module.css", "utf8");
+    const imageRules = [...css.matchAll(/\.image(?:\s[^{,]*)?\s*\{([^}]*)\}/g)].map((match) => match[1]).join("\n");
+    expect(imageRules).toMatch(/width:\s*96px/);
+    expect(imageRules).toMatch(/height:\s*96px/);
+    expect(imageRules).toMatch(/width:\s*128px/);
+    expect(imageRules).toMatch(/height:\s*128px/);
+    expect(imageRules).not.toMatch(/align-self:\s*stretch|height:\s*(auto|100%)|min-height|contain:\s*size/);
+    expect(css).toMatch(/\.identity\s*\{[^}]*align-items:\s*start/);
+  });
   it("has no meta line and draws links, menu, stats and tabs in their own slots", () => {
     render(<FanPageHeader frameId="p1" image={{ src: "/a.png" }} name="RUN&MUSIC" kind="brand" locale="ko" description="소개 원문" star={{ state: "empty", label: "가입", onClick: () => {} }} links={[{ kind: "youtube", href: "https://y.test" }]} menu={<button>더보기</button>} stats={<div>띠</div>} tabs={<div>탭</div>} />);
     expect(screen.getByRole("heading", { level: 1, name: "RUN&MUSIC" })).toBeInTheDocument();

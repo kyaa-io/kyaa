@@ -55,3 +55,34 @@ it("joins checkpoint presses and rejects edits before the guest boundary", async
   expect(verifyContinuedCourse(prefix, suffix, 150000)).toEqual(sim.state);
   expect(() => verifyContinuedCourse(prefix, { ...suffix, inputs: [[checkpoint, 1]] }, 150000)).toThrow();
 });
+
+it("hangs one scene card per Andong section and derives stars from the replay", async () => {
+  const { ANDONG_COURSE, ALL_CARDS, cardCount, courseStars, sectionAt } = await import("./content-course");
+  const sim = runRound(0, ANDONG_COURSE);
+  const seen = new Set<number>();
+  const watched = { ...sim, step(mask?: number) { sim.step(mask); for (const e of sim.entities) if (e.kind === "card") seen.add(e.id); } };
+  play(0, FPS * 151, watched as unknown as typeof sim);
+  expect(sim.state.cleared).toBe(true);
+  expect(seen.size).toBe(5);
+  expect(courseStars({ cleared: false, cards: ALL_CARDS, hearts: 3 })).toBe(0);
+  expect(courseStars({ cleared: true, cards: 0, hearts: 1 })).toBe(1);
+  expect(courseStars({ cleared: true, cards: ALL_CARDS, hearts: 3 })).toBe(3);
+  expect(cardCount(0b10101)).toBe(3);
+  expect([1, 1800, 1801, 3600, 3601, 9000].map(sectionAt)).toEqual([0, 0, 1, 1, 2, 4]);
+});
+
+it("collects a scene card by jumping into it without changing the course", async () => {
+  const { ANDONG_COURSE } = await import("./content-course");
+  const plain = runRound(0, ANDONG_COURSE);
+  play(0, FPS * 151, plain);
+  const sim = runRound(0, ANDONG_COURSE);
+  const jumper = { ...sim, step(mask = 0) {
+    const card = sim.entities.find((e) => e.kind === "card" && !e.gone);
+    const reach = card ? card.x - (sim.state.distance + 40) : 999;
+    const clear = !sim.entities.some((e) => !e.gone && e.kind !== "card" && e.kind !== "note" && e.x > sim.state.distance + 20 && e.x < sim.state.distance + 190);
+    sim.step(mask || (sim.state.grounded && reach < 28 && reach > 0 && clear ? 1 : 0));
+  } };
+  play(0, FPS * 151, jumper as unknown as typeof sim);
+  expect(sim.state.cards).toBeGreaterThan(0);
+  expect(sim.state.cleared).toBe(plain.state.cleared);
+});

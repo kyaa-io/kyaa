@@ -131,6 +131,14 @@ begin
   if exists (select 1 from public.telegram_alert_outbox where source_id=private_passport_id) then
     raise exception 'TELEGRAM_CAPTURED_PRIVATE_CREATOR';
   end if;
+  -- The passport also creates the new fan's star (20270117200000), which alerts like a pressed one: once, for the
+  -- public creator only. It is then removed so the five-alert identity batch below keeps covering its five kinds.
+  if (select count(*) from public.telegram_alert_outbox where kind='reaction_completed')<>1
+    or not exists (select 1 from public.telegram_alert_outbox o join public.fan_reactions r on r.id=o.activity_source_id
+      where o.kind='reaction_completed' and r.app_user_id=new_member and r.celebrity_id=creator_id and r.backfilled_at is null) then
+    raise exception 'TELEGRAM_FAN_STAR_CAPTURE_MISSING_OR_UNSAFE';
+  end if;
+  delete from public.telegram_alert_outbox where kind='reaction_completed';
 
   insert into public.live_reservations(id,app_user_id,live_event_id,celebrity_id,passport_id,idempotency_key,reserved_at) values
     (reservation_id,reserved_fan,public_live_id,creator_id,reserved_passport_id,'f1800000-0000-4000-8000-000000000011',activation_time+interval '3 seconds'),

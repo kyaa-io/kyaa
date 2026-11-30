@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import enCatalog from "@/features/chemi/i18n/locales/en/chemi.json";
+import { ReadingCopyProvider } from "@/features/chemi/i18n/reading-ui";
 import { FortuneResult } from "./result";
 
 const { toast, celebrate, getAccessToken, session, login } = vi.hoisted(() => ({
@@ -81,23 +83,21 @@ it("copies the public share URL and records completion only after a successful c
   expect(screen.getAllByText("좋은 날")).toHaveLength(1);
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("좋아하는 일에 손이 가는 날");
   expect(screen.getByText("창하의 한마디")).toBeVisible();
-  // 분야 점수는 한 판에 6줄이고, 요약은 가장 높은 분야(덕질 88)와 가장 낮은 분야(애정 75)에만 달린다.
+  // 분야 점수는 한 판에 6줄이고, 여섯 줄 모두 풀이가 펼쳐진 채로 열린다(점신 수준의 구체적인 풀이, 195123).
   const rows = [...document.querySelectorAll("ul > li > [data-fan-collapsible] > button")];
-  expect(rows.map((row) => row.textContent)).toEqual([
-    "덕질88혼자 깊게 팔수록 재밌는 날이야. 지난 무대 직캠 정주행 가자.",
-    "사람81",
-    "일·학업80",
-    "건강·쉼83",
-    "애정75먼저 연락하기보다 오는 연락에 다정하게 답하면 충분해.",
-    "금전79",
-  ]);
+  expect(rows.map((row) => row.textContent)).toEqual(["덕질88", "사람81", "일·학업80", "건강·쉼83", "애정75", "금전79"]);
+  for (const row of rows) expect(row).toHaveAttribute("aria-expanded", "true");
+  const fandom = document.getElementById("fortune-fandom")!;
+  expect(fandom.textContent).toContain("밤에 영상 틀기 전에 알림부터 꺼.");
+  // 총운 뒤 두 줄, 행운 구역과 코디가 접히지 않고 보인다.
+  expect(screen.getByText(/오늘 제일 잘 풀리는 건 덕질이야\. 애정은 힘 빼고 가자\./)).toBeVisible();
+  expect(document.getElementById("fortune-luck")!.textContent).toContain("초록 계열로 입어 봐. 나무 연필을 챙기면 더 좋고");
   expect(screen.queryByText("한 걸음 먼저")).toBeNull();
   // 열리지 않은 기능(친구와 오늘·지난 풀이·특별 부적)은 누르면 '준비 중' 알림만 뜨므로 열릴 때까지 보이지 않는다.
   for (const name of ["친구와 오늘", "지난 기록", "특별 부적 만들기"]) expect(screen.queryByText(name)).toBeNull();
   for (const item of document.querySelectorAll("nav[aria-label] [data-fan-action]")) expect(item).toHaveAttribute("href");
-  expect(rows[1]).toHaveAttribute("aria-expanded", "false");
   fireEvent.click(rows[1]!);
-  expect(rows[1]).toHaveAttribute("aria-expanded", "true");
+  expect(rows[1]).toHaveAttribute("aria-expanded", "false");
   expect([...document.querySelector("[data-result-actions]")!.children].map((item) => item.textContent)).toEqual(["자랑하기", "다른 놀이 보기"]);
   expect(toast).not.toHaveBeenCalled();
   expect(celebrate).not.toHaveBeenCalled();
@@ -229,4 +229,34 @@ it("shows the passport row when today's 3 마일리지 is held for a missing pas
   const row = await screen.findByRole("link", { name: /패스포트 받고 \+3 마일리지 · 스탬프/ });
   expect(row).toHaveAttribute("href", "/c/elina?locale=ko");
   expect(within(row).getByRole("img", { name: "친밀 +10" })).toHaveTextContent("+10");
+});
+
+it("shows the deeper reading in other languages too: overview, per-period tips, open field notes and a lucky outfit (195123)", async () => {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(Date.now());
+  vi.stubGlobal("fetch", vi.fn(async (path: string) => {
+    if (path === "/api/chemi/readings")
+      return Response.json({
+        readingId: "reading", kstDate: today, styled: null, replayed: true, reward: {},
+        result: {
+          locked: false, score: 52, grade: { name: "쉬어 가는 날" },
+          fields: { fandom: 61, people: 52, money: 58, rest: 66, work: 55, love: 50 },
+          periods: { morning: 52, afternoon: 60, night: 70 },
+          evidence: { dayPillar: "을미", yearPillar: "병오", relation: "충", stage: "쇠", spirit: "화개살", tenGod: "편재", useful: "목", timeBasis: "시주 포함" },
+          luck: { color: "초록", number: 3, direction: "동", item: "나무 연필", luckyHour: { start: 9, end: 11 }, restHour: { start: 19, end: 21 } },
+        },
+      });
+    return Response.json({ grants: [] });
+  }));
+  render(
+    <ReadingCopyProvider value={enCatalog}>
+      <FortuneResult locale="en" character="elina" />
+    </ReadingCopyProvider>,
+  );
+  await screen.findByText(/Your lucky hours are 9:00–11:00\./);
+  expect(screen.getByText(/Your lucky hours, 9:00–11:00, fall here\./)).toBeVisible();
+  expect(screen.getByText(/Lucky look: Green tones, Wooden pencil nearby, seat facing East\./)).toBeVisible();
+  const rows = [...document.querySelectorAll("ul > li > [data-fan-collapsible] > button")];
+  expect(rows).toHaveLength(6);
+  for (const row of rows) expect(row).toHaveAttribute("aria-expanded", "true");
+  expect(document.getElementById("fortune-money")!.textContent).toContain("Close your shopping apps today");
 });

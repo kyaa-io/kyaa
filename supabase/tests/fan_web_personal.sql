@@ -21,15 +21,17 @@ begin
       values(stamp_artist,'personal-stamp-'||g,'published','/test.webp','{creator}','creator',now()); end if;
     perform public.issue_community_stamp(fan,stamp_artist,'daily_checkin','daily-checkin:'||stamp_artist::text||':'||public.community_stamp_kst_date()::text);
   end loop;
-  -- Wallet insertion also issues the existing welcome stamp: 31 daily + 1 welcome + 1 Passport.
+  -- Wallet insertion also issues the existing welcome stamp and the Passport creates the fan's star (20270117200000):
+  -- 31 daily + 1 welcome + 1 Passport + 1 first reaction stamp.
   page:=public.get_owned_fan_history(fan,'collection','en');
   if jsonb_array_length(page->'items')<>30 or page->'nextCursor'='null'::jsonb then raise exception 'history pagination first page failed'; end if;
   second_page:=public.get_owned_fan_history(fan,'collection','en',(page#>>'{nextCursor,at}')::timestamptz,page#>>'{nextCursor,id}');
-  if jsonb_array_length(second_page->'items')<>3 or second_page->'nextCursor'<>'null'::jsonb then raise exception 'history pagination tail failed: first=%, next=%, tail=%',jsonb_array_length(page->'items'),page->'nextCursor',second_page; end if;
+  if jsonb_array_length(second_page->'items')<>4 or second_page->'nextCursor'<>'null'::jsonb then raise exception 'history pagination tail failed: first=%, next=%, tail=%',jsonb_array_length(page->'items'),page->'nextCursor',second_page; end if;
+  if (select count(*) from jsonb_array_elements((page->'items')||(second_page->'items')) item where item->>'id' like 'reaction:%')<>1 then raise exception 'history did not list the fan star exactly once'; end if;
   if exists(select 1 from jsonb_array_elements(page->'items') a join jsonb_array_elements(second_page->'items') b on a->>'id'=b->>'id') then raise exception 'history cursor duplicated items'; end if;
   if jsonb_array_length(public.get_owned_fan_history(other_fan,'collection','en')->'items')<>0 then raise exception 'another owner history leaked'; end if;
   card:=public.read_shared_passport_activity(v_token);
-  if (select count(*) from jsonb_object_keys(card))<>6 or card->>'creator'<>'personal-qa' or (card->>'stampCount')::integer<>1
+  if (select count(*) from jsonb_object_keys(card))<>6 or card->>'creator'<>'personal-qa' or (card->>'stampCount')::integer<>2
     or card::text like '%'||fan::text||'%' or card::text like '%personal-qa@example.test%' then raise exception 'public activity projection leaked or fabricated data'; end if;
   update public.community_stamp_share_links set revoked_at=now() where community_stamp_share_links.token=v_token;
   if public.read_shared_passport_activity(v_token) is not null then raise exception 'revoked share link remained visible'; end if;

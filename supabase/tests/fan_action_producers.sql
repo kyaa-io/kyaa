@@ -748,12 +748,16 @@ begin
     ('public.attend_owned_live_event_before_recurring_live(uuid,text,uuid,text,uuid,text,text)'::regprocedure,'fan_action_native_enabled(3,p_app_user_id,live_record.celebrity_id,live_record.id)'),
     ('public.submit_owned_live_mission(uuid,uuid,uuid,jsonb,uuid,text,text)'::regprocedure,'fan_action_native_enabled(4,p_app_user_id,live_record.celebrity_id,mission.live_event_id)'),
     ('public.submit_owned_live_survey(uuid,text,uuid,jsonb,uuid,text,text)'::regprocedure,'fan_action_native_enabled(5,p_app_user_id,response_record.celebrity_id,response_record.live_event_id)'),
-    ('public.react_to_creator(uuid,uuid,uuid,uuid,text)'::regprocedure,'fan_action_native_enabled(6,p_app_user_id,p_celebrity_id)'),
+    -- 20270117200000 moved the star body into fan_star_create; the button's route to it is checked below.
+    ('public.fan_star_create(uuid,uuid,uuid,uuid,text,timestamptz,timestamptz)'::regprocedure,'fan_action_native_enabled(6,p_app_user_id,p_celebrity_id)'),
     ('public.claim_owned_live_collectible(uuid,text,uuid)'::regprocedure,'fan_action_native_enabled(11,p_app_user_id)')
   ) v(signature,marker) loop
     definition:=pg_temp.producer_definition(item.signature);
     perform pg_temp.assert(position(item.marker in definition)>0,item.signature::text||' is missing its v2 branch');
   end loop;
+  definition:=pg_temp.producer_definition('public.react_to_creator(uuid,uuid,uuid,uuid,text)'::regprocedure);
+  perform pg_temp.assert(position('return public.fan_star_create(p_app_user_id,p_celebrity_id,p_reaction_id,p_job_id,p_issuance_id,null,null)' in definition)>0,
+    'react_to_creator no longer delegates to the shared star producer');
   definition:=pg_temp.producer_definition('public.attend_owned_live_event(uuid,text,uuid,text,uuid,text,text)'::regprocedure);
   perform pg_temp.assert(
     (length(definition)-length(replace(definition,'public.attend_owned_live_event_before_recurring_live(','')))

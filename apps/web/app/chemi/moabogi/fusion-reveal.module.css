@@ -1,0 +1,130 @@
+/* 몰아보기 융합 연출 2.8초: 세 상징이 돌며 모여(0~1.9s) 한 점이 되고(1.9s~) 빛이 퍼진 뒤 결과가 열린다. */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: min(32rem, 70svh);
+  margin-top: var(--space-4);
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+.field {
+  --reach: calc(var(--space-12) * 3);
+  --symbol: calc(var(--space-12) * 1.5);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(80vw, 22rem);
+  aspect-ratio: 1;
+}
+@media (min-width: 64rem) {
+  .field {
+    --reach: calc(var(--space-12) * 4);
+    --symbol: calc(var(--space-12) * 2);
+    width: 30rem;
+  }
+}
+.field > * {
+  grid-area: 1 / 1;
+}
+.ring {
+  width: calc(var(--reach) * 2);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--color-surface) 35%, transparent);
+  border-radius: 50%;
+}
+.ringOuter {
+  width: calc(var(--reach) * 2.6);
+  border-color: color-mix(in srgb, var(--color-surface) 18%, transparent);
+}
+.orbit {
+  display: grid;
+  width: var(--symbol);
+  height: var(--symbol);
+  color: var(--color-accent-line);
+}
+.orbit > svg {
+  width: 100%;
+  height: 100%;
+}
+/* 시작 자리: 사주 위(0°), 타로 오른쪽 아래(120°), 별자리 왼쪽 아래(240°). */
+.saju { transform: rotate(0deg) translateX(var(--reach)) rotate(0deg); }
+.tarot { transform: rotate(120deg) translateX(var(--reach)) rotate(-120deg); }
+.star { transform: rotate(240deg) translateX(var(--reach)) rotate(-240deg); }
+.core {
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: 50%;
+  background: var(--color-surface);
+  opacity: 0;
+}
+/* 모이는 순간 번지는 분홍 원(단색). */
+.glow {
+  width: calc(var(--reach) * 1.2);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-accent);
+  opacity: 0;
+}
+.flash {
+  width: var(--space-4);
+  aspect-ratio: 1;
+  border: 2px solid var(--color-accent-line);
+  border-radius: 50%;
+  opacity: 0;
+}
+.skip {
+  position: absolute;
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring { animation: ringTurn 2.8s linear both; }
+  .ringOuter { animation-direction: reverse; }
+  .saju { animation: convergeSaju 2s cubic-bezier(.55, 0, .25, 1) both; }
+  .tarot { animation: convergeTarot 2s cubic-bezier(.55, 0, .25, 1) both; }
+  .star { animation: convergeStar 2s cubic-bezier(.55, 0, .25, 1) both; }
+  .glow { animation: glowUp 1.2s 1.6s ease-out both; }
+  .core { animation: coreRise 1.2s 1.6s ease-out both; }
+  .flash { animation: flashOut 0.9s 1.9s ease-out both; }
+}
+@keyframes convergeSaju {
+  to { transform: rotate(600deg) translateX(0) rotate(-600deg) scale(.15); opacity: 0; }
+}
+@keyframes convergeTarot {
+  to { transform: rotate(720deg) translateX(0) rotate(-720deg) scale(.15); opacity: 0; }
+}
+@keyframes convergeStar {
+  to { transform: rotate(840deg) translateX(0) rotate(-840deg) scale(.15); opacity: 0; }
+}
+@keyframes ringTurn {
+  from { transform: rotate(0); opacity: 1; }
+  70% { opacity: 1; }
+  to { transform: rotate(180deg) scale(.2); opacity: 0; }
+}
+@keyframes glowUp {
+  from { transform: scale(.2); opacity: 0; }
+  to { transform: scale(1); opacity: .3; }
+}
+@keyframes coreRise {
+  from { transform: scale(.2); opacity: 0; }
+  60% { transform: scale(1.4); opacity: 1; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes flashOut {
+  from { transform: scale(1); opacity: .9; }
+  to { transform: scale(16); opacity: 0; }
+}
+
+/* 움직임을 줄이면 세 상징이 가운데 겹친 정지 그림만 보인다. */
+@media (prefers-reduced-motion: reduce) {
+  .ring,
+  .ringOuter { display: none; }
+  .saju,
+  .tarot,
+  .star { transform: scale(1.4); opacity: .75; }
+  .core { opacity: 0; }
+}

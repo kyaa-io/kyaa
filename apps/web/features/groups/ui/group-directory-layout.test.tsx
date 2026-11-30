@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import creationStyles from './group-creation-banner.module.css';
 import {act,cleanup,fireEvent,render,screen,within,waitFor} from '@testing-library/react';
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
@@ -11,6 +12,7 @@ vi.mock('@/features/dukjil/ui/dukjil-provider',()=>({DukjilProvider:({children}:
 const page=(n:number,kind='hobby')=>({id:`e9600000-0000-4000-8000-00000000000${n}`,kind,name:`Page ${n}`,description:'소개',imageUrl:null,slug:null,memberCount:n,status:'published',question:null,anonymous:false,celebrityId:null});
 vi.mock('./use-group-resource',()=>({useGroupRequest:()=>({ready:true,authenticated:state.authenticated,ownerKey:'o',request:vi.fn()}),useGroupResource:(url:string|null)=>{if(url)state.urls.push(url);const base={ready:true,authenticated:state.authenticated,ownerKey:'o',error:false,retry:vi.fn(),request:vi.fn()};if(!url)return{...base,loading:false};if([...state.loading].some(part=>url.includes(part)))return{...base,loading:true};if(url.includes('/status'))return{...base,loading:false,data:{items:[]}};return{...base,loading:false,data:{items:state.empty&&url.includes('limit=20')?[]:[page(1),page(2,'brand'),{...page(3,'fan'),slug:'elina'}],totalCount:state.empty&&url.includes('limit=20')?0:3,nextCursor:null}};}}));
 import {GroupDirectory} from './group-directory';
+const railAd={id:'e9600000-0000-4000-8000-0000000000ad',title:'영상 광고',alt:'영상 광고',ctaLabel:'보기',href:'/notices',category:'ad',desktopImage:{url:'/a.webp',width:400,height:400}} as never;
 beforeEach(()=>{state.urls.length=0;state.loading.clear();state.empty=false;state.authenticated=true;state.dialog.length=0;history.replaceState(null,'','/pages/groups');});
 afterEach(cleanup);
 it.each(['?search=Ru','?type=fan','?type=hobby','?type=fan&artistRole=idol&search=Ru','?mine=joined','?type=brand&search=없음'])('keeps the area above the list for %s',query=>{
@@ -132,11 +134,21 @@ it('shows the event tag only on the matching fanpage until its window closes', (
   }
 });
 
+it('ends the right column after its own two rows, so it never stretches down the whole page list (qa-sweep empty-space)', () => {
+  const css = readFileSync('features/groups/ui/groups.module.css', 'utf8');
+  const shared = '.discoveryLayout:has([data-rail-ad]):has([data-directory-block="thin-banner"]):has([data-row="hot-post"]:nth-child(5), [data-row="hot-loading"])';
+  // A subgrid is stretched over every row it spans: the list column takes a third, flexible row that the rail does not span.
+  expect(css).toContain(`${shared} { grid-template-rows: auto auto 1fr; row-gap: 0; }`);
+  expect(css).toContain(`${shared} > .main { display: grid; grid-row: 1 / span 3; grid-template-rows: subgrid; }`);
+  expect(css).toContain(`${shared} > .discoveryAside { grid-row: 1 / span 2; grid-template-rows: subgrid; }`);
+});
+
 it('puts the two columns on shared rows so the right column lines up with the left one (FB-1128-HOME-PC-RAIL-ALIGN)', () => {
   const original = window.matchMedia;
   Object.defineProperty(window, 'matchMedia', { configurable: true, value: vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }) });
   try {
-    const { container } = render(<GroupDirectory locale='ko'/>);
+    const { container } = render(<GroupDirectory locale='ko' sidebarBanner={railAd}/>);
+    expect(container.querySelector('aside [data-rail-ad]')).not.toBeNull();
     const main = container.querySelector('[data-directory-explore]')!, aside = container.querySelector('aside')!;
     // Top zone: Hot posts + banner on the left, my artists + attendance on the right. The rest of each column is the second row.
     const leftZone = main.firstElementChild as HTMLElement, railZone = aside.firstElementChild as HTMLElement;
