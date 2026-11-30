@@ -182,6 +182,17 @@ it("a short list keeps its place with rank numbers and empty rings only, and a f
   expect(container.querySelector("[data-rank-highlight]")).toBeNull();
 });
 
+it("puts the tier badge and its Roman numeral beside a fan's name, and only the tier when the stage is unknown", async () => {
+  // stage 는 홈 랭킹 SQL(read_home_fan_ranking_v3)이 tier 바로 뒤에 돌려주는 키다. 단계를 모르면 null 로 온다.
+  stubRows([fanRow(1, { tier: "Gold", stage: "gold-2" }), fanRow(2, { tier: "Silver", stage: null }), fanRow(3)], [creatorRow(1)]);
+  render(<RankingBoard locale="ko" />);
+  const first = (await inRow("하트팬1")).closest("li")!;
+  expect(within(first).getByRole("img", { name: "골드 Ⅱ" })).toHaveTextContent("Ⅱ");
+  const second = (await inRow("하트팬2")).closest("li")!;
+  expect(within(second).getByRole("img", { name: "실버" })).not.toHaveTextContent(/[ⅠⅡⅢⅣ]/);
+  expect((await inRow("하트팬3")).closest("li")!.querySelector("[data-author-tier]")).toBeNull();
+});
+
 it("while the first answer is read it shows loading rows and an empty frame, never placeholders or a highlight", async () => {
   vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
   const { container } = render(<RankingBoard locale="ko" />);

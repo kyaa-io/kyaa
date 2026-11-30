@@ -68,8 +68,8 @@ describe("header capsule", () => {
     state.bias.options = [selected, gold];
     render(<FanHeaderStatus locale="ko" />);
     expect(chip()).toHaveAttribute("href", "/my?locale=ko&passport=other#my-passport");
-    expect(chip().querySelector("[data-header-tier]")).toHaveAttribute("title", "골드");
-    expect(chip().querySelector("[data-header-tier]")).toHaveTextContent(/^골드$/);
+    expect(chip().querySelector("[data-header-tier]")).toHaveAttribute("title", "골드 Ⅱ");
+    expect(chip().querySelector("[data-header-tier]")).toHaveTextContent(/^골드 Ⅱ$/);
     expect(chip().querySelector('img[src*="/tiers/emblem-v2/badge/gold-2.webp"]')).not.toBeNull();
   });
 

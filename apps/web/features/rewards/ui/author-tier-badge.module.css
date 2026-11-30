@@ -1,1 +1,2 @@
-.badge { display: inline-flex; flex: none; }
+.badge { display: inline-flex; flex: none; align-items: center; gap: var(--space-1); }
+.numeral { color: var(--color-muted); }

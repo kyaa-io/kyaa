@@ -34,6 +34,7 @@ import { useChemiFeatures } from "@/features/chemi/domain/features";
 import { FPS, LEVELS } from "@/features/chemi/games/engine";
 import { rankName } from "@/features/chemi/games/rank-name";
 import { RankAvatar } from "@/features/chemi/games/rank-initial";
+import { ResultLoop } from "@/features/chemi/ui/result/result-loop";
 import { formatExtraGameCost, extraGameUnit, getExtraPlayCopy } from "@/features/chemi/ui/extra-play-copy";
 import type { MatchCopy } from "./copy";
 import { useMatchRound, type Submission, type Ticket } from "./use-match-round";
@@ -367,6 +368,11 @@ function Session({
 }: Props & { auth: ReturnType<typeof useByUsAuth> }) {
   const [stage, setStage] = useState<Stage>("start");
   const [character, setCharacter] = useState<Character>("changha");
+  // 결과 끝 '다른 최애' 칸은 최애를 주소(c)로 넘긴다.
+  useEffect(() => {
+    const picked = characters.find((id) => id === new URLSearchParams(window.location.search).get("c"));
+    if (picked) setCharacter(picked);
+  }, []);
   const [lobby, setLobby] = useState<Lobby | null>(null);
   const [publicRows, setPublicRows] = useState<Row[] | null>(null);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
@@ -1258,6 +1264,7 @@ function Session({
               {!error && <FanSkeletonRows rows={3} ariaLabel={copy.loading} />}
             </section>
           ))}
+        {stage === "result" && view && <ResultLoop locale={parseAppLocale(locale)} content="match" character={character} />}
       </div>
     </main>
   );

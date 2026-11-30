@@ -1,4 +1,4 @@
-const CACHE_NAME = "byus-shell-v2";
+const CACHE_NAME = "byus-shell-v3";
 const OFFLINE_DOCUMENT = "/offline.html";
 const PUBLIC_SHELL = [OFFLINE_DOCUMENT, "/manifest.webmanifest", "/byus-app-icon-192.png", "/byus-app-icon-512.png", "/images/guest-home/byus-wordmark.svg"];
 

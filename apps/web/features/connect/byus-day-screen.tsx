@@ -10,6 +10,7 @@ import { StaffRsvpForm } from "./staff-rsvp-form";
 import styles from "./byus-day-screen.module.css";
 
 const DIRECTIONS_URL = "https://www.dragonhilllodge.com/your-stay/getting-here";
+// hangul-ok: 지도 검색·택시용 한국 도로 주소 원문
 const GATE_ADDRESS = "서울 용산구 용산동4가 1-10";
 const NAVER_MAP_URL = `https://map.naver.com/p/search/${encodeURIComponent(GATE_ADDRESS)}`;
 const GOOGLE_MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(GATE_ADDRESS)}`;
@@ -86,7 +87,8 @@ export function ByusDayScreen({ staffCountries }: { staffCountries?: readonly { 
       <span className={styles.headerCaption}>A kyaa GATHERING</span>
       <a href="#rsvp" className={styles.headerRsvp}>{t.deadlineLabel} <ArrowRight size={16} aria-hidden="true" /></a>
       <nav className={styles.languages} aria-label={t.language}>
-        <Link href={`${pagePath}?locale=ko`} replace aria-current={locale === "ko" ? "true" : undefined} aria-label="한국어" lang="ko">KO</Link>
+        {/* hangul-ok: 언어 이름은 그 언어로 적는다(언어 전환) */}
+        <Link href={`${pagePath}?locale=ko`} replace aria-current={locale === "ko" ? "true" : undefined} aria-label="한국어" lang="ko" data-hangul-ok="language-name">KO</Link>
         <Link href={`${pagePath}?locale=en`} replace aria-current={locale === "en" ? "true" : undefined} aria-label="English" lang="en">EN</Link>
       </nav>
     </header>

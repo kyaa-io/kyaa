@@ -21,3 +21,17 @@ export async function readUnverifiedCreators(rpc: (name: string, args: Record<st
   }
 }
 export type UnverifiedCreators = Awaited<ReturnType<typeof readUnverifiedCreators>>;
+
+/**
+ * Published creator pages whose kyaa official mark is switched off (20270117300200). Only the mark: these pages stay on the home,
+ * gallery and shorts lists and keep paying 덕질 points. A failed read counts as none, so the mark stays on.
+ */
+export async function readCreatorsWithoutOfficialMark(rpc: (name: string, args: Record<string, unknown>) => Promise<unknown> = (name, args) => createFanpageDependencies().rpc(name, args)) {
+  try {
+    const rows = z.array(z.object({ id: z.string().uuid(), slug: z.string() }).strict()).max(5000).parse(await rpc("list_creators_without_official_mark", {}));
+    return { ids: new Set(rows.map(row => row.id)) };
+  } catch {
+    return { ids: new Set<string>() };
+  }
+}
+export type CreatorsWithoutOfficialMark = Awaited<ReturnType<typeof readCreatorsWithoutOfficialMark>>;

@@ -23,6 +23,7 @@ export function BusinessInquiryPage({ kind, locale }: { kind: BusinessPageKind; 
     <BusinessInquiryProvider key={`${kind}-${locale}`} kind={kind} locale={locale}>
       <div className={`${styles.page} ${local.page}`} lang={locale} data-fan-surface>
         <FocusFlowHeader locale={locale} mainId={`${kind}-main`} innerClassName={styles.headerInner}>
+          {/* hangul-ok: 한국어 전환 버튼 이름은 한국어로 적는다 */}
           <FanLanguageSwitch locale={locale} href={`${businessPagePaths[kind]}?locale=${nextLocale}`} ariaLabel={locale === "ko" ? "Switch to English" : "한국어로 보기"} />
         </FocusFlowHeader>
         <main className={styles.main} id={`${kind}-main`} tabIndex={-1}>

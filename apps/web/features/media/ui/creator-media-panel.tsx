@@ -1,7 +1,7 @@
 "use client";
+import { OriginalAwareText } from "@/features/content-safety/ui/original-content";
 import { untypedRouter } from "@/lib/navigation/untyped";
 import { useGroupsRelease } from "@/features/groups/ui/groups-release";
-import { TranslatedText } from "@/features/content-safety/ui/use-automatic-translation";
 import { ArrowUpRight, Play, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { discoveryCopy } from "@/i18n/catalogs/features__fan_posts__discovery";
@@ -96,7 +96,6 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
   const plainThumbnails = !compact;
   function mediaCard(item: Media, index = -1) {
     const internal = item.href.startsWith("/");
-    const externalSource = item.source === "YouTube" || item.source === "Instagram" || item.source === "CHZZK";
     const returnTo = preview ? `/${slug}?locale=${locale}` : boardHref(slug, locale, { section: "media", mediaFilter: filter === "all" ? undefined : filter });
     const href = internal ? `${item.href}?${new URLSearchParams({ locale, returnTo })}` : item.href;
     const id = (preview||compact) && item.kind !== "photos" ? youtubeVideoId(item.href) : null;
@@ -104,7 +103,7 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
     const thumbnail = item.asset ? <ContentAssetImage asset={item.asset} locale={locale} alt={item.title} loading={leadingGalleryItem ? "eager" : "lazy"} anonymousPreview={!auth.ready} failure={thumbnailOnly || plainThumbnails ? "icon" : "text"} /> : <MediaThumbnail preferHighResolution title={item.title} key={`${item.image}:${item.href}`} image={item.image} href={item.href} kind={item.kind} source={item.source} locale={locale} priority={leadingGalleryItem} iconOnly={thumbnailOnly || plainThumbnails} onMissing={() => hideUncovered(item.id)} />;
     const captionless = item.kind === "photos" && !item.title;
     const captionlessLabel = thumbnailOnly ? item.title || `${c[item.kind]} · ${new Date(item.date).toLocaleDateString(locale)}` : captionless ? `${c.photos} · ${new Date(item.date).toLocaleDateString(locale)}` : undefined;
-    const body = thumbnailOnly || captionless ? null : <span className={mediaStyles.cardBody}><strong>{item.title ? externalSource ? <span translate="no">{item.title.slice(0, 120)}</span> : <TranslatedText text={item.title.slice(0, 120)} locale={locale} controls={false} /> : c[item.kind]}</strong>{(!compact||!preview)&&<span className={mediaStyles.meta}>{item.source ? `${item.source} · ` : ""}{c[item.kind]}{!internal && <ArrowUpRight size={12} aria-hidden="true" />} · <time dateTime={item.date}>{new Date(item.date).toLocaleDateString(locale)}</time></span>}</span>;
+    const body = thumbnailOnly || captionless ? null : <span className={mediaStyles.cardBody}><strong>{item.title ? <OriginalAwareText text={item.title.slice(0, 120)} locale={locale} /> : c[item.kind]}</strong>{(!compact||!preview)&&<span className={mediaStyles.meta}>{item.source ? `${item.source} · ` : ""}{c[item.kind]}{!internal && <ArrowUpRight size={12} aria-hidden="true" />} · <time dateTime={item.date}>{new Date(item.date).toLocaleDateString(locale)}</time></span>}</span>;
     if (plainThumbnails) {
       const label = item.title ? item.title.slice(0, 120) : `${c[item.kind]} · ${new Date(item.date).toLocaleDateString(locale)}`;
       const external = { target: internal ? undefined : "_blank", rel: internal ? undefined : "noopener noreferrer", "data-outbound-kind": internal ? undefined : "external" };

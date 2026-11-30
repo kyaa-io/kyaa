@@ -39,6 +39,7 @@ import { publicLiveDashboardCopy } from "./catalogs/features__public-live-dashbo
 import { adminReviewLabels } from "./catalogs/components__admin__review-navigation";
 
 const fanWebCatalogs = new Set([
+  "features__content_safety__original.ts",
   "components__admin__review-navigation.ts",
   "components__admin__operator-editor.ts",
   "components__custom-social-auth.ts",

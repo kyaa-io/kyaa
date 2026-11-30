@@ -134,7 +134,8 @@ export function ConnectScreen() {
         <button type="button" className={styles.skip} onClick={showLinks}>{t.skip}<ArrowRight size={16} aria-hidden="true" /></button>
       </div>
         : <div className={styles.languages} role="group" aria-label={t.language}>
-          <button type="button" onClick={() => changeLanguage("ko")} aria-pressed={locale === "ko"} aria-label="한국어" lang="ko">KO</button>
+          {/* hangul-ok: 언어 이름은 그 언어로 적는다(언어 전환) */}
+          <button type="button" onClick={() => changeLanguage("ko")} aria-pressed={locale === "ko"} aria-label="한국어" lang="ko" data-hangul-ok="language-name">KO</button>
           <button type="button" onClick={() => changeLanguage("en")} aria-pressed={locale === "en"} aria-label="English" lang="en">EN</button>
         </div>}
     </header>
