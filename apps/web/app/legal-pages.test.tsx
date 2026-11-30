@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { APP_LOCALES } from "@/i18n/locales";
 import { legalDocument, legalDocuments, resolveLegalLocale } from "@/components/legal-content";
+import { fanTierName, type FanStage } from "@/features/rewards/domain/fan-stage";
 import PrivacyPage, { generateMetadata as generatePrivacyMetadata } from "./privacy/page";
 import PricingPage, { generateMetadata as generatePricingMetadata } from "./pricing/page";
 import RefundPage, { generateMetadata as generateRefundMetadata } from "./refund/page";
@@ -227,6 +228,19 @@ describe("public legal pages", () => {
     }
   });
 
+  it("states the daily free plays of each fan tier that the database grants", () => {
+    const limits = latestSqlValues("fan_tier_daily_limits", /([\s\S]*)/)[0] ?? "";
+    const games = Object.fromEntries([...limits.matchAll(/\('(\w+)',(\d+),\d+,\d+\)/g)].map(match => [match[1], match[2]]));
+    expect(Object.keys(games)).toEqual(["Bronze", "Silver", "Gold", "Platinum", "Diamond"]);
+    for (const locale of ["ko", "en"] as const) {
+      const conditions = commerceDocuments.pricing[locale].sections[0]!.table!.rows[0]![2]!;
+      for (const [tier, count] of Object.entries(games)) {
+        expect(conditions, `${locale} ${tier}`).toContain(`${fanTierName(locale, tier as FanStage["tier"])} ${count}${locale === "ko" ? "판" : ""}`);
+      }
+      expect(conditions).not.toMatch(/무료 3판 이후|After three free plays/);
+    }
+  });
+
   it("shows the Chemi prices the database charges, in mileage", async () => {
     const extra = latestSqlValues("chemi_game_price", /when 0 then (\d+)\s+when 1 then (\d+)\s+when 2 then (\d+)\s+else (\d+)/);
     const [fortune] = latestSqlValues("chemi_date_reading_price", /select (\d+)/);
@@ -234,7 +248,8 @@ describe("public legal pages", () => {
     expect(fortune).toBeDefined();
 
     for (const [locale, unit] of [["ko", "마일리지"], ["en", "miles"]] as const) {
-      const [play, date] = commerceDocuments.pricing[locale].sections[0]!.table!.rows;
+      const [play, date, newYear] = commerceDocuments.pricing[locale].sections[0]!.table!.rows;
+      expect(newYear![1]).toBe(play![1]); // 새해 달별 풀이도 같은 chemi_game_price 사다리를 쓴다
       expect(play![1]).toBe(`${extra.join(" → ")}\u00a0${unit}`); // 마지막 값과 단위는 한 줄
       expect(play![2]).toContain(`${extra[3]} ${unit}`);
       expect(date![1]).toBe(`${fortune} ${unit}`);
