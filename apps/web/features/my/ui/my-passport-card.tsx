@@ -13,6 +13,10 @@ import { FanCellGauge } from "@/components/fan-ui/fan-cell-gauge";
 import { CreatorAvatar } from "@/components/fan-ui/creator-avatar";
 import { FanSelectMenu } from "@/components/fan-ui/fan-select-menu";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
+import { FanIcon } from "@/components/fan-ui/fan-icon";
+import { ChevronLeft, ChevronRight } from "@/components/fan-ui/fan-icons";
+import { FanIconButton } from "@/components/fan-ui/fan-icon-button";
+import { FanText } from "@/components/fan-ui/fan-text";
 import { communityStampLabel, communityStampThumb, type CommunityStamp } from "@/features/community-stamps/domain/community-stamps";
 import { dukjilText } from "@/features/dukjil/ui/dukjil-copy";
 import { DukjilProvider, useDukjil } from "@/features/dukjil/ui/dukjil-provider";
@@ -100,19 +104,22 @@ function SlotItem({ slot, locale }: { slot: PassportRoadmapSlot; locale: AppLoca
 type BookBodyProps = {
   passportId: string; celebrity: Parameters<typeof PassportIdentityArtwork>[0]["celebrity"]; tier: NonNullable<Creator["passport"]>["tier"]; stageKey: string | null; tierName: string;
   tierStep: ReturnType<typeof nextTierStep>; book: ReturnType<typeof usePassportBook>; href: string; bookLabel: string; locale: AppLocale;
+  /** Wraps the passport picture with the controls that change whose passport it is (MY). */
+  switcher?: (art: ReactNode) => ReactNode;
   fallback?: ReactNode; fallbackCount?: number; error?: { message: string; retryLabel: string; onRetry: () => void } | null;
 };
 
 /** 여권 그림 · 등급 · 스탬프 게이지 · 미션북 9칸. MY의 패스포트 카드와 덕질 탭의 덕질 기록이 같은 부품을 쓴다. 카드 외곽(`.card`)은 부르는 쪽이 둔다. */
-export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierName, tierStep, book, href, bookLabel, locale, fallback = null, fallbackCount = 0, error = null }: BookBodyProps) {
+export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierName, tierStep, book, href, bookLabel, locale, switcher, fallback = null, fallbackCount = 0, error = null }: BookBodyProps) {
   const filled = book.page?.filled ?? null;
   const total = book.page?.slots.length ?? 9;
   const filledArt = filledSlotArt(book.page);
+  const art = <Link href={href as Route} className={styles.book} data-my-passport-book={passportId} aria-label={bookLabel}>
+    <PassportIdentityArtwork celebrity={celebrity} locale={locale} level={tier} stamps={[]} slotArt={filledArt} totalCount={filled ?? fallbackCount} priority />
+  </Link>;
   return <>
     <div className={styles.body} data-passport-book-body="">
-      <Link href={href as Route} className={styles.book} data-my-passport-book={passportId} aria-label={bookLabel}>
-        <PassportIdentityArtwork celebrity={celebrity} locale={locale} level={tier} stamps={[]} slotArt={filledArt} totalCount={filled ?? fallbackCount} priority />
-      </Link>
+      {switcher ? switcher(art) : art}
       <div className={styles.facts}>
         <h3>{myHomeText(locale, "passportRecord", [celebrity.name])}</h3>
         <p className={styles.tier}>
@@ -145,12 +152,28 @@ type CardProps = {
   labels: MyPassportLabels;
 };
 
-/** 패스포트가 둘 이상일 때 제목 옆에서 다른 최애의 패스포트로 바꾼다. 오늘의 덕질 최애 고르기와 같은 자리(제목 오른쪽)·같은 메뉴 부품이다. */
-function PassportCreatorPick({ selected, creators, label, onSelect }: { selected: string; creators: Creator[]; label: string; onSelect: (slug: string) => void }) {
-  return <FanSelectMenu className={styles.creatorPick} label={label} value={selected} onValueChange={onSelect} options={creators.map(({ celebrity }) => ({
-    value: celebrity.slug, label: celebrity.name,
-    leading: <CreatorAvatar slug={celebrity.slug} src={celebrity.image} photos={celebrity.photos} position={celebrity.imagePosition} size={24} />,
-  }))} />;
+/** 패스포트가 둘 이상일 때 이 카드의 패스포트를 바꾸는 한 묶음: 그림 양옆의 이전·다음, 그림 아래의 최애 메뉴와 순서.
+ * 휴대폰에서는 이전·다음이 메뉴 줄 양끝에 서서 도장 칸을 가리지 않는다. 끝에서 넘기면 처음으로 돌아간다. */
+function PassportSwitcher({ creators, index, labels, onSelect, children }: { creators: Creator[]; index: number; labels: Pick<MyPassportLabels, "title" | "creators">; onSelect: (slug: string) => void; children: ReactNode }) {
+  const current = creators[index].celebrity;
+  const arrow = (step: -1 | 1) => {
+    const target = creators[(index + step + creators.length) % creators.length].celebrity;
+    return <FanIconButton className={`${styles.arrow} ${step < 0 ? styles.previous : styles.next}`} aria-label={`${target.name} · ${labels.title}`} onClick={() => onSelect(target.slug)}>
+      <FanIcon icon={step < 0 ? ChevronLeft : ChevronRight} />
+    </FanIconButton>;
+  };
+  return <div className={styles.switcher} data-passport-switcher="">
+    {arrow(-1)}
+    <div className={styles.switcherBook}>{children}</div>
+    {arrow(1)}
+    <div className={styles.pick}>
+      <FanSelectMenu className={styles.creatorPick} label={labels.creators} value={current.slug} onValueChange={onSelect} options={creators.map(({ celebrity }) => ({
+        value: celebrity.slug, label: celebrity.name,
+        leading: <CreatorAvatar slug={celebrity.slug} src={celebrity.image} photos={celebrity.photos} position={celebrity.imagePosition} size={24} />,
+      }))} />
+      <FanText role="meta" className={styles.position} aria-live="polite">{index + 1} / {creators.length}</FanText>
+    </div>
+  </div>;
 }
 
 /** MY에서 가장 큰 덩어리. 여권, 등급, 스탬프 진행과 등급 진행, 그 아래 받은 스탬프(색)과 못 받은 스탬프(회색 잠금)을 한 카드에 둔다. */
@@ -170,15 +193,10 @@ export function MyPassportCard({ creators, selectedSlug, onSelect, communityStam
   const tierStep = passport ? nextTierStep(locale, passport) : null;
   const manyPassports = eligible.length > 1;
   return <section className={`${styles.card} ${styles.myCard}`} aria-label={labels.title}>
-    <header>
-      <div className={styles.cardTitle}>
-        <FanHeading>{labels.title}</FanHeading>
-        {selected && manyPassports ? <PassportCreatorPick selected={selected.celebrity.slug} creators={eligible} label={labels.creators} onSelect={onSelect} /> : null}
-      </div>
-      <FanSectionLink href={manyPassports ? `/passports?locale=${locale}` : href}>{labels.detail}</FanSectionLink>
-    </header>
+    <header><FanHeading>{labels.title}</FanHeading><FanSectionLink href={manyPassports ? `/passports?locale=${locale}` : href}>{labels.detail}</FanSectionLink></header>
     {!selected || !passport ? <div className={styles.empty}><p>{labels.noCreators}</p><FanAction href={`/celebrities?locale=${locale}`}>{labels.findCreator}</FanAction></div> : <>
       <PassportBookBody passportId={passport.id} celebrity={selected.celebrity} tier={passport.tier} stageKey={stage?.current.key ?? null} tierName={tierName} tierStep={tierStep} book={book} href={href} bookLabel={`${selected.celebrity.name} · ${labels.detail}`} locale={locale} fallbackCount={fallbackStamps.length}
+        switcher={manyPassports ? (art) => <PassportSwitcher creators={eligible} index={eligible.indexOf(selected)} labels={labels} onSelect={onSelect}>{art}</PassportSwitcher> : undefined}
         fallback={fallbackStamps.length > 0 ? <ul className={styles.slots}>{fallbackStamps.map((stamp) => <li className={styles.slot} data-state="filled" key={stamp.id}><span className={styles.slotArt}><img src={communityStampThumb(stamp.kind)} alt="" width={56} height={56} /></span><span className={styles.slotName}>{communityStampLabel(stamp.kind, locale)}</span></li>)}</ul> : null}
         error={book.status === "error" || (book.status === "off" && stampsError) ? { message: labels.loadError, retryLabel: labels.retry, onRetry: () => { book.retry(); retryStamps(); } } : null} />
     </>}

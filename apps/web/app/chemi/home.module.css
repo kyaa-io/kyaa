@@ -1,5 +1,6 @@
 .home {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   padding-block: var(--space-3);
 }
@@ -406,12 +407,13 @@
   justify-content: center;
   min-height: var(--min-target);
 }
-/* 점은 8px 이지만 누르는 자리는 44×44 */
+/* 점은 8px 이지만 누르는 자리는 44×44. DEV 처럼 시즌 두 개가 함께 켜져 8장이 되면 좁은 화면에서는 칸 폭만 줄인다(화면 밖으로 밀지 않는다). */
 .dots > button:not(.pause) {
   display: grid;
   place-items: center;
+  flex: 0 1 var(--min-target);
   width: var(--min-target);
-  min-width: var(--min-target);
+  min-width: 0;
   min-height: var(--min-target);
   padding: 0;
   background: transparent;

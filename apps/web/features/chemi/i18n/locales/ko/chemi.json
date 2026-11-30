@@ -1,4 +1,5 @@
 {
+  "newyear": {"houses": "목성이 지나는 하우스", "title": "2027 새해 운세", "monthly": "달별 풀이", "monthTitle": "{month} 풀이", "openMonth": "{month} 풀이 열기", "openPrice": "{price}로 열기", "open": "열기", "freeLeft": "오늘 무료 {n}번 남음", "spend": "{price} 쓰고 열기", "topDay": "가장 좋은 날", "softDay": "쉬어 갈 날", "todo": "이달에 해 볼 일", "opened": "연 달", "monthFailure": "달별 풀이를 열지 못했어요.", "birth": "생일 입력", "keywords": {"bigyeon": "내 힘으로 서는 해", "geopjae": "내 몫을 지키는 해", "siksin": "하고 싶은 걸 하는 해", "sanggwan": "재능이 드러나는 해", "pyeonjae": "새 기회가 움직이는 해", "jeongjae": "돈이 쌓이는 해", "pyeongwan": "시험을 넘는 해", "jeonggwan": "인정받는 해", "pyeonin": "새로 배우는 해", "jeongin": "도움받는 해"}, "clash": "큰 변화", "harmony": "인연·협력", "lineBan": "2027년에도 네 옆에서 같이 갈게.", "lineYo": "2027년에도 옆에서 같이 갈게요.", "house": "{n}하우스"},
   "guide": {
     "intro": "케미는 최애와 운세를 보고 미니게임을 하면서 미니 최애를 키우는 탭이에요.",
     "growth": "최애 키우기",

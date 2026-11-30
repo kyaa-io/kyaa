@@ -25,6 +25,7 @@ export function ChemiHome({
   growth,
   preview,
   christmas = preview,
+  seasonalTitle,
   weeklyRankings,
   matchAvailable = false,
   choiceLabels,
@@ -34,6 +35,7 @@ export function ChemiHome({
   growth: boolean;
   preview: boolean;
   christmas?: boolean;
+  seasonalTitle?: string;
   weeklyRankings: boolean;
   matchAvailable?: boolean;
   choiceLabels?: CreatorChoiceLabels;
@@ -60,7 +62,11 @@ export function ChemiHome({
     return <ChemiGrowth locale={locale} home={copy} matchAvailable={matchAvailable} />;
   return (
     <div className={styles.home} data-ranked={weeklyRankings} data-chemi-hide-dm="">
-      <HomeBanner copy={copy} activities={christmas ? [...activities, { id: "christmas", type: "readings", href: `/chemi/christmas?locale=${locale}` }] : activities} index={activeIndex} setIndex={setActiveIndex} onChoose={setChoosing} />
+      <HomeBanner copy={copy} seasonalTitle={seasonalTitle} activities={[
+        ...activities,
+        ...(christmas ? [{ id: "christmas" as const, type: "readings" as const, href: `/chemi/christmas?locale=${locale}` }] : []),
+        ...(seasonalTitle ? [{ id: "newyear" as const, type: "readings" as const, href: `/chemi/newyear?locale=${locale}` }] : []),
+      ]} index={activeIndex} setIndex={setActiveIndex} onChoose={setChoosing} />
       {weeklyRankings && <WeeklyRankings copy={copy} locale={locale} matchAvailable={matchAvailable} />}
       <section>
         <FanTabs

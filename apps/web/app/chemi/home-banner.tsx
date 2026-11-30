@@ -16,13 +16,14 @@ import styles from "./home.module.css";
 
 const images = {
   christmas: "christmas/pc-27x8-v2.webp",
+  newyear: "newyear/pc-27x8.webp",
   fortune: "fortune/fortune-dosa-pc-27x8-v5.webp",
   saju: "saju/saju-hanbok-pc-27x8-v5.webp",
   zodiac: "star/star-webtoon-pc-27x8-v4.webp",
   tarot: "tarot/tarot-webtoon-pc-27x8-v4.webp",
   pair: "banner-match.webp",
   run: "banner-run.webp",
-} satisfies Record<(typeof entries)[number][0] | "christmas", string>;
+} satisfies Record<(typeof entries)[number][0] | "christmas" | "newyear", string>;
 
 /**
  * 64rem 아래(배너 9:4)에서 쓰는 웹툰 원화. 위 `images` 는 PC 27:8 자리에 맞춰 그린 판이라 얼굴 위가 잘리지 않는다(사용자 11/30 195738).
@@ -40,15 +41,17 @@ const narrowImages: Partial<Record<keyof typeof images, string>> = {
  * 배너 반복 영상 판(`chemi-banner-<id>-loop-<판>`). 첫·끝 프레임이 휴대폰 배너 그림과 같은 판만 넣고, null 이면 그림만 보인다.
  * v4 = 웹툰 원화(9:4, 1404×624), v5 = 운세 도사·사주 한복(9:4, 1600×712). 생성 영상은 PC 1440 배너(1048px, 2배 밀도 2096px)보다 작아 정지 그림보다 흐리므로 48rem 아래에서만 튼다(사용자 11/30 195740).
  */
-const videoVersion = { christmas: null, fortune: "v5", saju: "v5", zodiac: "v4", tarot: "v4", pair: "v1", run: "v1" } satisfies Record<(typeof entries)[number][0] | "christmas", string | null>;
+const videoVersion = { christmas: null, newyear: null, fortune: "v5", saju: "v5", zodiac: "v4", tarot: "v4", pair: "v1", run: "v1" } satisfies Record<(typeof entries)[number][0] | "christmas" | "newyear", string | null>;
 
 export function HomeBanner({
+  seasonalTitle,
   activities,
   index,
   setIndex,
   copy,
   onChoose,
 }: {
+  seasonalTitle?: string;
   activities: readonly { id: keyof typeof images; type: "games" | "readings"; href: string | null }[];
   index: number;
   setIndex: Dispatch<SetStateAction<number>>;
@@ -62,6 +65,7 @@ export function HomeBanner({
   const resting = paused || pointerInside || keyboardFocus;
   const { id, href, type } = activities[index];
   const titleId = useId();
+  const title = (key: keyof typeof images) => key === "newyear" ? seasonalTitle : copy[key];
   useEffect(() => {
     if (resting) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -91,9 +95,10 @@ export function HomeBanner({
           </picture>
         ) : <img src={`/chemi/${images[id]}`} alt="" />}
         {id === "christmas" && <SceneVideo src="/chemi/christmas/loop" mobileOnly paused={Boolean(pointerInside && pointerInside !== "mouse")} freezeFrame={paused} />}
+        {id === "newyear" && <SceneVideo src="/chemi/newyear/loop" mobileOnly paused={Boolean(pointerInside && pointerInside !== "mouse")} freezeFrame={paused} />}
         {videoVersion[id] && <SceneVideo src={`/public-assets/cms-assets/chemi/video/chemi-banner-${id}-loop-${videoVersion[id]}`} mobileOnly paused={Boolean(pointerInside && pointerInside !== "mouse")} freezeFrame={paused} objectPosition={id === "tarot" || id === "zodiac" ? "center top" : "center"} />}
         <div className={styles.caption}>
-          <div><span>{copy[type]}</span><div className={styles.faces}>{["changha", "elina", "yuna"].map(person => <img key={person} alt="" src={`/chemi/grow/face-${person}-v1.webp`} />)}</div><FanHeading as="h1" id={titleId}>{copy[id]}</FanHeading></div>
+          <div><span>{copy[type]}</span><div className={styles.faces}>{["changha", "elina", "yuna"].map(person => <img key={person} alt="" src={`/chemi/grow/face-${person}-v1.webp`} />)}</div><FanHeading as="h1" id={titleId}>{title(id)}</FanHeading></div>
           {href ? (
             <span className={`${fanActionClassName("primary")} ${styles.cta}`} aria-hidden="true" data-banner-cta data-fan-action-emphasis="primary">{copy.start}</span>
           ) : (
@@ -109,7 +114,7 @@ export function HomeBanner({
         }} /> : null}
       </div>
       <div className={styles.dots}>
-        {activities.map(({ id: key }, n) => <FanAction size="sm" key={key} type="button" ariaLabel={copy[key]} aria-pressed={n === index} onClick={() => { setIndex(n); }}><span aria-hidden="true" /></FanAction>)}
+        {activities.map(({ id: key }, n) => <FanAction size="sm" key={key} type="button" ariaLabel={title(key)} aria-pressed={n === index} onClick={() => { setIndex(n); }}><span aria-hidden="true" /></FanAction>)}
         <FanIconButton className={styles.pause} aria-label={paused ? copy.resume : copy.pause} onClick={() => setPaused(value => !value)}>
           <FanIcon icon={paused ? Play : Pause} />
         </FanIconButton>

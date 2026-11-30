@@ -5,6 +5,7 @@ import { groupMembersCopy } from "./group-members-copy";
 import { fanListCopy } from "./fan-list-copy";
 import { fanListTime } from "./fan-list-time";
 import { GroupMembers } from "./group-members";
+import { MileageDisplayProvider } from "@/i18n/mileage-display";
 
 vi.mock("@/features/group-social/profile-modal", () => ({ ProfileModal: ({ person, onClose }: { person: { profileId: string; nickname: string }; onClose: () => void }) => <div role="dialog" aria-label={person.nickname} data-profile={person.profileId}><button onClick={onClose}>닫기</button></div> }));
 const resource = vi.hoisted(() => ({ data: undefined as Record<string, unknown> | undefined, error: false, loading: false, authenticated: true, ownerKey: "owner:1", retry: vi.fn() }));
@@ -122,6 +123,17 @@ it("preserves the points ranking and shows no heart-ranking row of my own", () =
   expect(screen.getByRole("link", { name: "팬 랭킹" })).toHaveAttribute("href", "/rankings/nchive?locale=ko");
 });
 
+
+it.each([false, true])("writes a fan score row's number once, in 점 (mileage display %s)", mileage => {
+  resource.data = { items: [{ ...fan, profileId: page, role: "member", rank: 1, points: 100, fanPoints: 100, stamps: 5 }], nextCursor: null, ranking: { available: true, reason: null, fanCount: 120, asOf: "2026-11-01T00:00:00Z" } };
+  render(<MileageDisplayProvider value={mileage}><GroupMembers pageId={page} locale="ko" member/></MileageDisplayProvider>);
+  fireEvent.click(screen.getByRole("button", { name: "팬 랭킹" }));
+  const row = screen.getByRole("listitem");
+  expect(row.textContent!.match(/100/g)).toHaveLength(1);
+  expect(row).toHaveTextContent("100 점");
+  expect(row).toHaveTextContent("누적 스탬프 5");
+  expect(row).not.toHaveTextContent(/마일리지|포인트|100P/);
+});
 
 it("opens the ranking on the 덕질 board and keeps 팬 점수 as the earlier points list", () => {
   resource.data = { items: [{ ...fan, profileId: page, role: "member", rank: 17, points: 120 }], nextCursor: null, ranking: { available: true, reason: null, fanCount: 120, asOf: "2026-11-01T00:00:00Z" } };

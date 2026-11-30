@@ -5,6 +5,8 @@ import { dailyOverview } from "@/server/chemi-engine/moabogi";
 import { christmasAvailable } from "@/features/chemi/domain/christmas-season";
 import { computeChristmasReading } from "@/server/chemi-engine/christmas";
 import { chemiPreview, chemiTopupEnabled } from "@/features/chemi/domain/availability";
+import { newYearReading } from "@/server/chemi-engine/newyear";
+import { newYearAvailable } from "@/features/chemi/domain/newyear-season";
 import { dayCardKind } from "@/app/chemi/fortune/deep/copy";
 import { isFortuneResult } from "@/app/chemi/fortune/reading";
 import { shareSummary } from "./share-summary";
@@ -221,7 +223,7 @@ const statuses: Record<string, number> = {
   CHEMI_UNAVAILABLE: 503,
 };
 type Operation =
-  "overview" | "christmas" | "fortuneDeep" | "tarotSpread" | "pointDate" | "datePrice" | "visit" | "createReading" | "list" | "detail" | "share" | "card" | "done";
+  "overview" | "christmas" | "newyear" | "newyearMonth" | "fortuneDeep" | "tarotSpread" | "pointDate" | "datePrice" | "visit" | "createReading" | "list" | "detail" | "share" | "card" | "done";
 export async function rewardRoute(
   op: Operation,
   request: Request,
@@ -230,6 +232,7 @@ export async function rewardRoute(
   const closed = chemiClosedResponse();
   if (closed) return closed;
   if (op === "christmas" && !christmasAvailable(chemiPreview())) return new Response(null, { status: 404 });
+  if ((op === "newyear" || op === "newyearMonth") && !newYearAvailable(chemiPreview())) return new Response(null, { status: 404 });
   const headers = { "cache-control": "private, no-store" };
   try {
     const auth = request.headers.get("authorization");
@@ -299,6 +302,31 @@ export async function rewardRoute(
         const { character } = z.object({ character: z.enum(["changha", "elina", "yuna"]) }).parse(body);
         await deps.rpc("chemi_christmas_affinity", { p_user, p_character: character });
         return result;
+      }
+      if (op === "newyear" || op === "newyearMonth") {
+        const input = op === "newyearMonth"
+          ? z.object({ month: z.number().int().min(1).max(12), cost: z.number().int().nonnegative() }).parse(body)
+          : null;
+        const profile = z.object({ birth: birth.nullable() }).parse(await deps.rpc("chemi_read_profile", { p_user }));
+        if (!profile.birth) {
+          if (input) throw Error("CHEMI_BIRTH_REQUIRED");
+          return { birthRequired: true };
+        }
+        const result = newYearReading(calculateSaju(birthInput(profile.birth)), natalChart(profile.birth), profile.birth.gender ?? undefined);
+        if (result.locked) {
+          // 풀이를 만들 수 없으면 달을 열지 않는다(차감 없음).
+          if (input) throw Error("CHEMI_UNAVAILABLE");
+          return result;
+        }
+        const state = z.object({
+          opened: z.array(z.number().int().min(1).max(12)), freeLeft: z.number().int().min(0),
+          cost: z.number().int().min(0), points: z.number().int().min(0),
+        }).parse(input
+          ? await deps.rpc("chemi_newyear_open_month", { p_user, p_month: input.month, p_expected_cost: input.cost })
+          : await deps.rpc("chemi_newyear_months", { p_user }));
+        // 연 달의 풀이만 내보낸다. 열지 않은 달의 값은 응답에 넣지 않는다.
+        const months = { ...state, opened: result.details.filter(detail => state.opened.includes(detail.month)) };
+        return input ? { months } : { locked: false, summary: result.summary, months };
       }
       if (op === "pointDate") {
         const input = z.object({ character, day: z.iso.date(), confirm: z.boolean() }).parse(body);
