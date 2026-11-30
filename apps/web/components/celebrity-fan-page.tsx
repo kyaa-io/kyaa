@@ -221,7 +221,7 @@ function CelebrityFanPageBody({ celebrity, locale, upcomingLive, initialCheerEve
           <div className={styles.fanActions}><FanTicketGuide creatorSlug={celebrity.slug} creatorName={celebrity.name} locale={locale} compact checkinOnly /><span className={styles.tier} data-tier={passport.tier}><FanTierBadge tier={passport.tier} stageKey={stage?.current.key} locale={locale} size={32} />{stageName}</span></div>
           <div className={styles.fanProgress}>
             <div className={styles.progressHeading}>
-              <span>{stage ? fanStageNextText(locale, stage) ?? (locale === "ko" ? "최고 단계 달성" : translate(locale, localizedMessages.m29ba29df317d, "Top stage reached")) : null}</span>
+              <span>{!stage ? null : stage.next ? fanStageNextText(locale, stage) : locale === "ko" ? "최고 단계 달성" : translate(locale, localizedMessages.m29ba29df317d, "Top stage reached")}</span>
               <Link className={styles.passportLink} href={`/passports/${passport.id}?locale=${locale}`}><BookOpen aria-hidden="true" />{locale === "ko" ? "내 패스포트" : translate(locale, localizedMessages.m416360f1aadc, "My Passport")}<ArrowRight aria-hidden="true" /></Link>
             </div>
             <FanScoreProgress key={passport.id} passport={passport} locale={locale} />

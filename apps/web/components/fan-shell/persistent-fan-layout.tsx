@@ -14,7 +14,7 @@ import styles from "./fan-app-shell.module.css";
 const sharedRoutes = [
   /^\/$/,
   /^\/(?:gallery|shorts|follow|onboarding|celebrities|events|benefits|notifications)$/,
-  /^\/events\/(?:donation-vote|heart-donation)$/,
+  /^\/events\/donation-vote$/,
   /^\/guide(?:\/(?:chemi|jjinfan))?$/,
   /^\/passports(?:\/[^/]+)?$/,
   /^\/stamps\/[^/]+$/,

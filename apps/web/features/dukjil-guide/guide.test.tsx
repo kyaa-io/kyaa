@@ -7,11 +7,11 @@ type Viewer = import("./ui/use-guide-viewer").GuideViewer;
 const viewerState: { current: Viewer } = { current: { status: "guest" } };
 vi.mock("./ui/use-guide-viewer", () => ({ useGuideViewer: () => viewerState.current }));
 
-import { dukjilCatalogResponseSchema, passportClaimResultSchema } from "@/features/passport/domain/dukjil-types";
 import { APP_LOCALES } from "@/i18n/locales";
 import { JJINFAN_CHALLENGE_TARGET } from "@/features/rankings/domain/types";
 import { createDukjilHandlers } from "@/server/dukjil/routes";
 import { buildGuideModel } from "./domain/guide-model";
+import { dukjilCatalogResponseSchema } from "@/features/passport/domain/dukjil-types";
 import { PROOF_TYPES } from "@/features/passport/domain/proof-types";
 import { existsSync, writeFileSync } from "node:fs";
 import { formatMileage } from "@/i18n/format-mileage";
@@ -19,7 +19,7 @@ import { join } from "node:path";
 import { messages as detailMessages } from "@/i18n/catalogs/features__dukjil-guide__ui__guide-detail";
 import { GROUP_WALLET_POINT_COST } from "@/server/group-wallet/domain";
 import { dukjilGuideDetailSource } from "./ui/guide-detail-source";
-import { DukjilGuideContent, HEARTS_PER_PAGE, JjinfanGuideContent } from "./ui/guide-content";
+import { DukjilGuideContent, JjinfanGuideContent } from "./ui/guide-content";
 
 // The guide must show exactly what /api/dukjil/catalog serves. The fixture below is the DB shape read_dukjil_catalog returns;
 // it goes through the real catalog route handler, and the rendered guide is compared with that response, not with constants in the UI.
@@ -62,6 +62,9 @@ function ruleBlock(html: string, key: string) {
   const end = html.indexOf("</li>", start);
   return html.slice(start, end).replace(/<[^>]+>/g, " ");
 }
+
+// "hati-hati"(id, 조심) 같은 다른 낱말은 세지 않는다.
+const HEART_WORDS = /하트|\bhearts?\b|corazón|coração|cœur|\bhati\b(?!-)|trái tim|หัวใจ|ハート|爱心|愛心|сердц/i;
 
 describe("dukjil guide figures match /api/dukjil/catalog", () => {
   it("renders every catalog figure on /guide/dukjil in every locale", async () => {
@@ -175,14 +178,17 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
   it("shows what a full mission book page and the points become, from the catalog and shared constants", async () => {
     const model = buildGuideModel(await fetchCatalog(rawPolicy()));
     const ko = renderToStaticMarkup(<DukjilGuideContent locale="ko" model={model} />);
-    expect(ko).toContain("5칸을 다 채우면 찐팬 하트 1개를 받아요.");
-    expect(ko).toContain("5칸을 다 채우고 받기를 누르면 쌓여요. 하트가 1개 이상이면 찐팬이에요.");
+    expect(ko).toContain("5칸을 다 채우면 찐팬이 돼요.");
+    expect(ko).toContain("5칸을 모두 채우면 받아요. 이 스탬프가 있으면 찐팬이에요.");
     expect(ko).toContain('href="/rankings?locale=ko"');
     // The challenge is behind its own flag on /guide/jjinfan; the mission book guide does not promise it.
     expect(ko).not.toContain(`찐팬 ${JJINFAN_CHALLENGE_TARGET}명`);
     for (const locale of APP_LOCALES) {
       const html = renderToStaticMarkup(<DukjilGuideContent locale={locale} model={model} />);
-      expect(html).toContain('id="dukjil-heart"');
+      expect(html).toContain('id="dukjil-jjinfan"');
+      // 운영과 같은 표기(마일리지 표기를 켜지 않은 환경)에서도 하트 낱말과 하트 그림이 없다.
+      expect(html, locale).toContain("/images/dukjil-duo/glyph-stamp-160.webp");
+      expect(html, locale).not.toMatch(HEART_WORDS);
       expect(html).toContain('id="dukjil-exchange"');
       expect(html).not.toMatch(/\{\d\}/);
     }
@@ -226,12 +232,6 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     viewerState.current = { status: "member", creator: { slug: "kyaa-star", name: "카야", passportId: id }, progress: null };
     expect(cta("jjinfan")).not.toContain("덕질 기록 6/9");
     viewerState.current = { status: "guest" };
-  });
-
-  it("keeps the heart count in code equal to the claim contract literal", () => {
-    const sample = { pageNo: 1, jjinfanConfirmed: false, cheerStampId: null, replayed: false };
-    expect(passportClaimResultSchema.safeParse({ ...sample, hearts: HEARTS_PER_PAGE }).success).toBe(true);
-    expect(passportClaimResultSchema.safeParse({ ...sample, hearts: HEARTS_PER_PAGE + 1 }).success).toBe(false);
   });
 
   it("renders one card per proof type with a coming-soon mark only on kyaa_payment", async () => {
@@ -395,7 +395,7 @@ describe("개발 환경의 마일리지 표기(DOC-1pam0-MILEAGE-WORDING)", () =
         const html = renderToStaticMarkup(<DukjilGuideContent locale={locale} model={model} />).replace(/<[^>]+>/g, " ");
         expect(html, locale).not.toMatch(/\d\s?P(?![A-Za-z])/);
         expect(html, locale).toContain(formatMileage(100, locale));
-        expect(html, locale).not.toMatch(/heart|corazón|coração|cœur|hati|trái tim|หัวใจ|ハート|爱心|愛心|сердц/i);
+        expect(html, locale).not.toMatch(HEART_WORDS);
         lines.push(`${locale} ok mileage-unit=${formatMileage(100, locale, "auto", "unit")}`);
       }
     } finally {

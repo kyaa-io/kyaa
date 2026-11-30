@@ -144,11 +144,12 @@ it("fills every added locale", () => {
 
 describe("public card (261107-2 C2)", () => {
   const card = { favorite: { slug: "elina", name: "엘리나" }, links: ["https://www.instagram.com/star_fan", "https://linktr.ee/star"], bio: "엘리나 콘서트 3번 다녀옴", stats: { creator: { slug: "elina", name: "엘리나" }, tier: "Gold", points: 1234, stamps: 7, hearts: 12 } };
-  it("shows grade · favorite, three numbers, the links and the intro the fan wrote", () => {
+  it("shows grade · favorite, points and stamps without a heart number, the links and the intro the fan wrote", () => {
     mock.data = profile({ card }); open();
     expect(screen.getByText("골드 · 최애 엘리나")).toBeVisible();
-    const numbers = screen.getByText("하트").closest("dl")!;
-    expect(numbers).toHaveTextContent("하트12포인트1,234P누적 스탬프7");
+    const numbers = screen.getByText("누적 스탬프").closest("dl")!;
+    expect(numbers).toHaveTextContent(/^포인트1,234P누적 스탬프7$/);
+    expect(screen.queryByText("하트")).toBeNull();
     const instagram = screen.getByRole("link", { name: "Instagram @star_fan" });
     expect(instagram).toHaveAttribute("target", "_blank"); expect(instagram.getAttribute("rel")).toContain("noopener");
     expect(instagram).toHaveAttribute("data-outbound-kind", "social");
@@ -159,11 +160,11 @@ describe("public card (261107-2 C2)", () => {
     mock.data = profile({ card: { ...card, favorite: null, links: [], bio: null } }); open();
     expect(screen.queryByRole("list", { name: "SNS 링크" })).toBeNull();
     expect(screen.queryByText(/최애/)).toBeNull();
-    expect(screen.getByText("하트")).toBeVisible();
+    expect(screen.getByText("누적 스탬프")).toBeVisible();
   });
   it("draws no numbers without a page or favorite, and says so when the card failed", () => {
     mock.data = profile({ card: { favorite: null, links: [], bio: null, stats: null } }); const view = render(<ProfileModal person={person} locale="ko" onClose={vi.fn()}/>);
-    expect(screen.queryByText("하트")).toBeNull(); expect(screen.queryByText("수치를 불러오지 못했어요")).toBeNull();
+    expect(screen.queryByText("누적 스탬프")).toBeNull(); expect(screen.queryByText("수치를 불러오지 못했어요")).toBeNull();
     view.unmount();
     mock.data = profile({ card: null }); render(<ProfileModal person={person} locale="ko" onClose={vi.fn()}/>);
     expect(screen.getByText("수치를 불러오지 못했어요")).toBeVisible();
@@ -183,7 +184,7 @@ describe("public card (261107-2 C2)", () => {
   });
   it("hides everything from a closed profile", () => {
     mock.data = undefined; mock.error = true; mock.failure = { status: 404 }; open();
-    expect(screen.queryByText("하트")).toBeNull(); expect(screen.queryByRole("list", { name: "SNS 링크" })).toBeNull();
+    expect(screen.queryByText("누적 스탬프")).toBeNull(); expect(screen.queryByRole("list", { name: "SNS 링크" })).toBeNull();
   });
 });
 

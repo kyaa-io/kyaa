@@ -20,6 +20,7 @@ export function FanTierJourney({ locale, tier, stage, creatorName, currentLabel,
   const fill = `${(reached / (FAN_TIERS.length - 1)) * 100}%`;
   // Only the server's stage progress speaks of the next step; without it the card shows the tier alone.
   const nextText = stage ? fanStageNextText(locale, stage) : null;
+  const top = Boolean(stage && !stage.next);
   const percent = stage?.progressPercent ?? 0;
   const nextTier = stage?.next?.tier ?? null;
   return <section className={`${paper.palette} ${styles.card}`} aria-labelledby="fan-tier-title" data-fan-tier-journey>
@@ -38,8 +39,8 @@ export function FanTierJourney({ locale, tier, stage, creatorName, currentLabel,
       <FanTierBadge className={styles.seal} tier={tier} stageKey={stage?.current.key} locale={locale} size={88} />
       <div className={styles.nowText}>
         <strong>{passportBookText(locale, "tierNow", [currentLabel])}<TierGuideInfo locale={locale}/></strong>
-        {nextText ? <span>{nextText}</span> : stage ? <span>{topLabel}</span> : null}
-        {stage ? <progress aria-label={nextText ? nextAria : topLabel} max={100} value={percent} /> : null}
+        {nextText ? <span>{nextText}</span> : top ? <span>{topLabel}</span> : null}
+        {nextText || top ? <progress aria-label={nextText ? nextAria : topLabel} max={100} value={percent} /> : null}
       </div>
       {children ? <div className={styles.facts}>{children}</div> : null}
     </div>

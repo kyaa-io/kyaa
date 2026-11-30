@@ -14,14 +14,14 @@ type Props = {
 };
 
 export function FanScoreProgress({ passport, locale }: Props) {
-  // The next step is the server's stage progress only (BUGS-1846): "실버까지 도장 1칸", "골드까지 하트 1개". No point thresholds here.
+  // The next step is the server's stage progress only (BUGS-1846): "실버까지 도장 1칸". No point thresholds here.
   const stage = passport.stageProgress ?? null;
   const tooltipId = useId();
   const root = useRef<HTMLDivElement>(null);
   const pinned = useRef(false);
   const [open, setOpen] = useState(false);
   const score = passport.score.toLocaleString(locale);
-  const stageValue = stage ? fanStageNextText(locale, stage) ?? (locale === "ko" ? "모든 단계를 달성했어요" : translate(locale, localizedMessages.mc2f0efce3633, "All stages reached")) : null;
+  const stageValue = !stage ? null : stage.next ? fanStageNextText(locale, stage) : locale === "ko" ? "모든 단계를 달성했어요" : translate(locale, localizedMessages.mc2f0efce3633, "All stages reached");
   const currentScoreLabel = `${locale === "ko" ? "현재 점수" : translate(locale, localizedMessages.mf871410e5769, "Current score")}: ${score}${locale === "ko" ? "점" : translate(locale, localizedMessages.m2d8c681d11b6, " points")}`;
 
   useEffect(() => {

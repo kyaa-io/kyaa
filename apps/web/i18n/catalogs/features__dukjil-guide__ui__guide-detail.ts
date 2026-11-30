@@ -74,18 +74,6 @@ export const messages = {
     "fr": "Activités de fan",
     "ru": "Виды занятий фаната"
   },
-  "dkgFactHearts": {
-    "ja": "1ページ埋めるともらえるハート",
-    "zh-Hans": "填满一页获得的爱心",
-    "zh-Hant": "填滿一頁獲得的愛心",
-    "es": "Corazón por llenar una página",
-    "id": "Hati untuk satu halaman penuh",
-    "vi": "Trái tim khi điền đủ một trang",
-    "th": "หัวใจที่ได้เมื่อเติมครบหนึ่งหน้า",
-    "pt": "Coração por preencher uma página",
-    "fr": "Cœur pour une page remplie",
-    "ru": "Сердце за заполненную страницу"
-  },
   "dkgXchTitle": {
     "ja": "ポイントで応募券と交換",
     "zh-Hans": "用积分兑换抽奖券",
@@ -207,16 +195,16 @@ export const messages = {
     "ru": "Фан-книга миссий"
   },
   "dkgMbLead": {
-    "ja": "ファンページで推し活をするたびにミッションブックのマスにスタンプが押されます。{0}マスすべて埋めると真のファンのハートが{1}個もらえます。",
-    "zh-Hans": "每次在粉丝页追星,任务册的格子就会盖上印章。集满{0}格可获得{1}颗铁杆粉丝爱心。",
-    "zh-Hant": "每次在粉絲頁追星,任務冊的格子就會蓋上印章。集滿{0}格可獲得{1}顆鐵桿粉絲愛心。",
-    "es": "Cada actividad de fan en una página de fans sella una casilla de tu libro de misiones. Llena las {0} casillas para conseguir {1} corazón de verdadero fan.",
-    "id": "Setiap aktivitas fan di halaman fan memberi stempel pada satu kotak buku misi. Isi semua {0} kotak untuk mendapat {1} hati fan sejati.",
-    "vi": "Mỗi hoạt động fan trên trang fan sẽ đóng dấu một ô trong sổ nhiệm vụ. Điền đủ {0} ô để nhận {1} trái tim fan thực thụ.",
-    "th": "ทุกกิจกรรมแฟนในหน้าแฟนจะประทับตราลงช่องในสมุดภารกิจ เติมครบ {0} ช่องเพื่อรับหัวใจแฟนตัวจริง {1} ดวง",
-    "pt": "Cada atividade de fã em uma página de fãs carimba uma casa do seu livro de missões. Preencha as {0} casas para ganhar {1} coração de fã de verdade.",
-    "fr": "Chaque activité de fan sur une page de fans tamponne une case de votre carnet de missions. Remplissez les {0} cases pour obtenir {1} cœur de vrai fan.",
-    "ru": "Каждое действие фаната на фан-странице ставит штамп в ячейку книги миссий. Заполните все {0} ячеек и получите {1} сердце настоящего фаната."
+    "ja": "ファンページで推し活をするたびにミッションブックのマスにスタンプが押されます。{0}マスすべて埋めると真のファンになれます。",
+    "zh-Hans": "每次在粉丝页追星,任务册的格子就会盖上印章。集满{0}格就成为铁杆粉丝。",
+    "zh-Hant": "每次在粉絲頁追星,任務冊的格子就會蓋上印章。集滿{0}格就成為鐵桿粉絲。",
+    "es": "Cada actividad de fan en una página de fans sella una casilla de tu libro de misiones. Llena las {0} casillas y serás verdadero fan.",
+    "id": "Setiap aktivitas fan di halaman fan memberi stempel pada satu kotak buku misi. Isi semua {0} kotak untuk menjadi fan sejati.",
+    "vi": "Mỗi hoạt động fan trên trang fan sẽ đóng dấu một ô trong sổ nhiệm vụ. Điền đủ {0} ô để trở thành fan thực thụ.",
+    "th": "ทุกกิจกรรมแฟนในหน้าแฟนจะประทับตราลงช่องในสมุดภารกิจ เติมครบ {0} ช่องก็เป็นแฟนตัวจริง",
+    "pt": "Cada atividade de fã em uma página de fãs carimba uma casa do seu livro de missões. Preencha as {0} casas para ser fã de verdade.",
+    "fr": "Chaque activité de fan sur une page de fans tamponne une case de votre carnet de missions. Remplissez les {0} cases pour devenir vrai fan.",
+    "ru": "Каждое действие фаната на фан-странице ставит штамп в ячейку книги миссий. Заполните все {0} ячеек, и вы настоящий фанат."
   },
   "dkgMbBookTitle": {
     "ja": "ミッションブック{0}マス",
@@ -255,28 +243,28 @@ export const messages = {
     "ru": "Что вы получаете"
   },
   "dkgMbHeart": {
-    "ja": "真のファンのハート{0}個",
-    "zh-Hans": "{0}颗铁杆粉丝爱心",
-    "zh-Hant": "{0}顆鐵桿粉絲愛心",
-    "es": "{0} corazón de verdadero fan",
-    "id": "{0} hati fan sejati",
-    "vi": "{0} trái tim fan thực thụ",
-    "th": "หัวใจแฟนตัวจริง {0} ดวง",
-    "pt": "{0} coração de fã de verdade",
-    "fr": "{0} cœur de vrai fan",
-    "ru": "{0} сердце настоящего фаната"
+    "ja": "真のファンのスタンプ",
+    "zh-Hans": "铁杆粉丝印章",
+    "zh-Hant": "鐵桿粉絲印章",
+    "es": "Sello de verdadero fan",
+    "id": "Stempel fan sejati",
+    "vi": "Con dấu fan thực thụ",
+    "th": "ตราประทับแฟนตัวจริง",
+    "pt": "Carimbo de fã de verdade",
+    "fr": "Tampon de vrai fan",
+    "ru": "Штамп настоящего фаната"
   },
   "dkgMbHeartDesc": {
-    "ja": "{0}マスすべて埋めて受け取るとたまります。ハートが1個以上あれば真のファンです。",
-    "zh-Hans": "集满{0}格并领取后即可累积。拥有1颗以上爱心就是铁杆粉丝。",
-    "zh-Hant": "集滿{0}格並領取後即可累積。擁有1顆以上愛心就是鐵桿粉絲。",
-    "es": "Llena las {0} casillas y reclama la página para sumarlo. Con 1 corazón o más eres verdadero fan.",
-    "id": "Isi semua {0} kotak lalu klaim halamannya. Dengan 1 hati atau lebih, kamu fan sejati.",
-    "vi": "Điền đủ {0} ô rồi nhận trang để cộng thêm. Có từ 1 trái tim trở lên là fan thực thụ.",
-    "th": "เติมครบ {0} ช่องแล้วกดรับเพื่อสะสม มีหัวใจตั้งแต่ 1 ดวงขึ้นไปคือแฟนตัวจริง",
-    "pt": "Preencha as {0} casas e resgate a página para somar. Com 1 coração ou mais, você é fã de verdade.",
-    "fr": "Remplissez les {0} cases et réclamez la page pour l'ajouter. Avec 1 cœur ou plus, vous êtes un vrai fan.",
-    "ru": "Заполните все {0} ячеек и заберите страницу. С 1 сердцем и больше вы настоящий фанат."
+    "ja": "{0}マスすべて埋めるともらえます。このスタンプがあれば真のファンです。",
+    "zh-Hans": "集满{0}格即可获得。拥有这枚印章就是铁杆粉丝。",
+    "zh-Hant": "集滿{0}格即可獲得。擁有這枚印章就是鐵桿粉絲。",
+    "es": "Se consigue al llenar las {0} casillas. Con este sello eres verdadero fan.",
+    "id": "Didapat setelah semua {0} kotak terisi. Dengan stempel ini, kamu fan sejati.",
+    "vi": "Nhận khi điền đủ {0} ô. Có con dấu này là fan thực thụ.",
+    "th": "ได้เมื่อเติมครบ {0} ช่อง มีตราประทับนี้คือแฟนตัวจริง",
+    "pt": "Você ganha ao preencher as {0} casas. Com este carimbo, você é fã de verdade.",
+    "fr": "S'obtient en remplissant les {0} cases. Avec ce tampon, vous êtes un vrai fan.",
+    "ru": "Дается за заполнение всех {0} ячеек. С этим штампом вы настоящий фанат."
   },
   "dkgMbTicket": {
     "ja": "応募券1枚",

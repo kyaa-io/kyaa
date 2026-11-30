@@ -26,7 +26,7 @@
   .handle { display: block; align-self: center; width: 40px; height: 4px; border-radius: var(--radius-pill); background: var(--color-line); }
 }
 /* 261107-2 design-r4 7.2: three numbers, SNS links the fan wrote, one-line intro. Nothing is drawn for what the fan left empty. */
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid var(--color-line); border-radius: var(--radius-media); }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border: 1px solid var(--color-line); border-radius: var(--radius-media); }
 .stat { display: grid; justify-items: start; align-content: start; gap: var(--space-1); min-width: 0; min-height: 72px; box-sizing: border-box; padding: var(--space-3); }
 .stat + .stat { border-inline-start: 1px solid var(--color-line); }
 .stat dt { font-size: var(--fan-metadata-size); line-height: 1.4; color: var(--color-muted); }

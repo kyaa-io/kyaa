@@ -114,8 +114,8 @@ it.each(APP_LOCALES)("renders the home contract in %s", async locale => {
   render(<HomeRankingCard locale={locale} />);
   expect(await screen.findByText("팬1")).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: rankingsText(locale, "rkHomeTitle") })).toBeInTheDocument();
-  expect(screen.queryByLabelText(rankingsText(locale, "rkDayGain", ["+0"]))).toBeNull();
-  for (const key of ["rkHomeTitle", "rkHomeFans", "rkHomeLocked", "rkDayGain"] as const) {
+  expect(screen.queryByLabelText(rankingsText(locale, "rkTodayGain", ["0"]))).toBeNull();
+  for (const key of ["rkHomeTitle", "rkHomeFans", "rkHomeLocked", "rkTodayGain"] as const) {
     if (locale !== "ko" && locale !== "en" && locale !== "mn") expect(messages[key][locale]).toBeTruthy();
   }
 });
