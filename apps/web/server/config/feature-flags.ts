@@ -16,3 +16,10 @@ export function quizLearnEnabled(env: Env = process.env): boolean {
 export function signupRaffleEnabled(env: Env = process.env): boolean {
   return env.KYAA_FEATURE_SIGNUP_RAFFLE === "true";
 }
+
+/** 브라우저 알림 허락 묻기(WEB-PUSH-ENABLE-1129): KYAA_FEATURE_WEB_PUSH_PROMPT가 "true"/"false"면 그대로, 없으면 개발 데이터 환경에서만 켠다. 운영은 켜라고 적지 않는 한 꺼진다. */
+export function webPushPromptEnabled(env: Env = process.env): boolean {
+  const flag = env.KYAA_FEATURE_WEB_PUSH_PROMPT;
+  if (flag === "true" || flag === "false") return flag === "true";
+  return env.BYUS_DATA_ENVIRONMENT === "development";
+}
