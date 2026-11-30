@@ -70,14 +70,14 @@ function FanPanel({ locale, guest, scope, period }: { locale: AppLocale; guest: 
   const [expanded, setExpanded] = useState(false);
   const visible = expanded ? LIST_ROWS : 5;
   const entryRef = useRef(false);
-  const live = useLiveRanking(rankingUrl("fans", "points", locale, LIST_ROWS, period), parseFans);
+  const live = useLiveRanking(rankingUrl("fans", "stamps", locale, LIST_ROWS, period), parseFans);
   const data = live.state.status === "ready" ? live.state.data : null;
   return <>
-    <MetricLine locale={locale} period={period} metric="points" computedAt={data?.computedAt ?? null} stale={data?.state === "stale"} />
+    <MetricLine locale={locale} period={period} metric="stamps" computedAt={data?.computedAt ?? null} stale={data?.state === "stale"} />
     <div className={styles.board}>
-      <List locale={locale} live={live}>{(ranking) => <FanRows key={period} entryRef={entryRef} locale={locale} ranking={ranking} metric="points" scope={scope} guest={guest} period={period} show={visible} />}</List>
+      <List locale={locale} live={live}>{(ranking) => <FanRows key={period} entryRef={entryRef} locale={locale} ranking={ranking} metric="stamps" scope={scope} guest={guest} period={period} show={visible} />}</List>
       {data && data.rows.length > 5 && <FanAction variant="text" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{fanUiText(locale, expanded ? "collapse" : "showMore")}</FanAction>}
-      {!guest && data?.me ? <Foot><MyRank locale={locale} ranking={data} metric="points" /></Foot> : null}
+      {!guest && data?.me ? <Foot><MyRank locale={locale} ranking={data} metric="stamps" /></Foot> : null}
     </div>
   </>;
 }

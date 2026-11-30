@@ -9,6 +9,8 @@ import { parseAppLocale } from "@/i18n/locales";
 import { publicMetadata } from "@/seo/metadata";
 import { EARN, entries } from "../../chemi/contents";
 import { copy } from "./copy";
+import { tierFreeGames } from "../../chemi/games/daily-limit";
+import { readFanTierPolicy } from "@/server/rewards/fan-tier-policy";
 import styles from "./page.module.css";
 
 type Props = { searchParams: Promise<{ locale?: string | string[] }> };
@@ -49,6 +51,7 @@ export default async function ChemiGuidePage({ searchParams }: Props) {
   const locale = parseAppLocale((await searchParams).locale);
   const t = copy[locale];
   const { home: names, guide } = (await import(`@/features/chemi/i18n/locales/${locale}/chemi.json`)).default;
+  const tierGames = tierFreeGames(locale, await readFanTierPolicy());
   const pricing = (template: string) => template.replace(/\{mileage(\d+)\}/g, (_, amount) => formatMileage(Number(amount), locale));
   return <FanAppFrame locale={locale} currentPath="/guide/chemi" mainId="chemi-guide">
     <FanContentContainer as="main" id="chemi-guide" tabIndex={-1} className={styles.page}>
@@ -76,6 +79,7 @@ export default async function ChemiGuidePage({ searchParams }: Props) {
       <section className={styles.panel}>
         <FanHeading>{names.mileageGuideTitle}</FanHeading>
         <FanText role="body">{pricing(names.gamePricing)}</FanText>
+        {tierGames && <FanText role="body">{tierGames}</FanText>}
         <FanText role="body">{pricing(names.datePricing)}</FanText>
       </section>
       <section className={styles.growth}>
