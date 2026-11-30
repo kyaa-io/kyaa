@@ -145,6 +145,8 @@ export const passportRoadmapSchema = z.object({
   hearts: z.number().int().nonnegative(),
   jjinfan: z.boolean().optional(),
   pages: z.array(passportRoadmapPageSchema),
+  /** Asked for with `?stamps=1`: cumulative stamps for this creator, the number the tier counts. */
+  stamps: z.number().int().nonnegative().optional(),
 }).strict();
 export type PassportRoadmapSlot = z.infer<typeof passportRoadmapSlotSchema>;
 export type PassportRoadmapPage = z.infer<typeof passportRoadmapPageSchema>;

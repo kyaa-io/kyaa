@@ -108,10 +108,10 @@ it('shows stamp progress and the next tier with earned stamps in colour and the 
   expect(within(card).getByText('이번 쪽 3/9')).toBeInTheDocument();
   expect(within(card).getByRole('progressbar', { name: '패스포트 이번 쪽 스탬프 3/9칸' })).toHaveAttribute('aria-valuenow', '3');
   expect(within(card).getByRole('progressbar', { name: '패스포트 이번 쪽 스탬프 3/9칸' })).toHaveAttribute('aria-valuemax', '9');
-  expect(within(card).getByText('실버 Ⅱ까지 도장 3칸')).toBeInTheDocument();
+  expect(within(card).getByText('실버 Ⅱ까지 스탬프 3개')).toBeInTheDocument();
   // 다음 단계는 남은 도장 수만큼 빈 칸이다(0% 진행이라 전부 비어 있다).
-  expect(within(card).getByRole('progressbar', { name: '실버 Ⅱ까지 도장 3칸' })).toHaveAttribute('aria-valuemax', '3');
-  expect(within(card).getByRole('progressbar', { name: '실버 Ⅱ까지 도장 3칸' })).toHaveAttribute('aria-valuenow', '0');
+  expect(within(card).getByRole('progressbar', { name: '실버 Ⅱ까지 스탬프 3개' })).toHaveAttribute('aria-valuemax', '3');
+  expect(within(card).getByRole('progressbar', { name: '실버 Ⅱ까지 스탬프 3개' })).toHaveAttribute('aria-valuenow', '0');
   expect(within(card).getAllByRole('listitem').filter(item => item.getAttribute('data-state') === 'filled')).toHaveLength(3);
   expect(within(card).getAllByRole('listitem').filter(item => item.getAttribute('data-state') === 'empty')).toHaveLength(6);
   expect(within(card).getByLabelText('출석, 찍힘')).toBeInTheDocument();
@@ -139,7 +139,7 @@ it('switches the passport card to the other favorite from the menu beside the ti
   fireEvent.click(within(card).getByRole('button', { name: /^이 카드 크리에이터 바꾸기/ }));
   fireEvent.click(await screen.findByRole('menuitemradio', { name: '두번째' }));
   expect(within(card).getByText('이번 쪽 1/9')).toBeInTheDocument();
-  expect(within(card).getByText('실버까지 도장 1칸')).toBeInTheDocument();
+  expect(within(card).getByText('실버까지 스탬프 1개')).toBeInTheDocument();
 });
 
 it('hides the favorite menu when only one passport exists', () => {

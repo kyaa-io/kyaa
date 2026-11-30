@@ -99,13 +99,12 @@ function GoodsMileage({locale}:{locale:AppLocale}){
 }
 /** Where every signed-out action goes: the app's login (the /login modal route), back to this tab. */
 const benefitsLoginHref=(locale:AppLocale)=>fanLoginHref(locale,`/benefits?locale=${locale}`);
-/** The numbers the wallet and the cheer card share (C9): stamps are the stamped slots of the passport page being filled (the MY card's number), hearts come with the summary. */
+/** The numbers the wallet and the cheer card share (C9): stamps are the fan's cumulative stamps for the creator (the number the tier counts, not mission book slots), hearts come with the summary. */
 function useStanNumbers(bias:SelectedBias,signedOut:boolean){
  const auth=useGroupRequest(),guest=(!auth.ready&&signedOut)||(auth.ready&&!auth.authenticated)||bias.status==='guest';
- const passportId=auth.authenticated?bias.selected?.passportId:undefined,roadmap=useGroupResource(passportId?`/api/me/passports/${encodeURIComponent(passportId)}/roadmap`:null,parseRoadmap);
+ const passportId=auth.authenticated?bias.selected?.passportId:undefined,roadmap=useGroupResource(passportId?`/api/me/passports/${encodeURIComponent(passportId)}/roadmap?stamps=1`:null,parseRoadmap);
  const page=roadmap.data?roadmap.data.pages[openingPage(roadmap.data.pages)]:undefined;
- const filled=roadmap.data?.pages.reduce((total,current)=>total+current.filled,0);
- const stamps:StanSlot=guest?'locked':!bias.selected?(bias.status==='loading'?'loading':0):filled!==undefined?filled:roadmap.data?0:roadmap.error?'missing':'loading';
+ const stamps:StanSlot=guest?'locked':!bias.selected?(bias.status==='loading'?'loading':0):roadmap.data?roadmap.data.stamps??'missing':roadmap.error?'missing':'loading';
  const hearts:StanSlot=guest?'locked':bias.status==='loading'?'loading':bias.selected?bias.selected.hearts??'missing':0;
  const stripSlots=page&&!page.claimed?page.slots.map(slot=>({kind:slot.kind,filled:slot.state==='filled'})):null;
  return {guest,stamps,hearts,passportId,stripSlots};

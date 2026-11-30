@@ -14,7 +14,7 @@ type Props = {
 };
 
 export function FanScoreProgress({ passport, locale }: Props) {
-  // The next step is the server's stage progress only (BUGS-1846): "실버까지 도장 1칸". No point thresholds here.
+  // The next step is the server's stage progress only (BUGS-1846): "실버까지 스탬프 1개". No point thresholds here.
   const stage = passport.stageProgress ?? null;
   const tooltipId = useId();
   const root = useRef<HTMLDivElement>(null);

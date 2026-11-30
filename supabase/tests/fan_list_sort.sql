@@ -1,5 +1,6 @@
 \set ON_ERROR_STOP on
 -- This test works on the 7-argument reader of 20261220130000 (hearts first); the later stamp order and stage argument come off first and go back at the end.
+\ir ../rollback/20270117980100_issued_stamp_display_count.sql
 \ir ../rollback/20270117930200_true_fan_by_stamps.sql
 \ir ../rollback/20270117920000_fan_list_stamp_order.sql
 \ir ../rollback/20270117900000_fan_list_tier_stage.sql
@@ -93,3 +94,4 @@ end $$;
 \ir ../migrations/20270117900000_fan_list_tier_stage.sql
 \ir ../migrations/20270117920000_fan_list_stamp_order.sql
 \ir ../migrations/20270117930200_true_fan_by_stamps.sql
+\ir ../migrations/20270117980100_issued_stamp_display_count.sql

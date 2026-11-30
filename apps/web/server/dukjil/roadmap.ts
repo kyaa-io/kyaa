@@ -41,6 +41,8 @@ export const roadmapSchema = z.object({
   hearts: z.number().int().min(0),
   jjinfan: z.boolean(),
   pages: z.array(roadmapPageSchema),
+  /** Only with `?stamps=1`: the fan's cumulative stamps for this creator, the number the tier counts. Browsers that do not ask keep the old keys. */
+  stamps: z.number().int().min(0).optional(),
 }).strict();
 export type PassportRoadmap = z.infer<typeof roadmapSchema>;
 
@@ -54,14 +56,15 @@ export async function resolveOwnedCreator(deps: DukjilDependencies, appUserId: s
   return celebrityId;
 }
 
-export async function readOwnedRoadmap(deps: DukjilDependencies, appUserId: string, passportId: string): Promise<PassportRoadmap> {
+export async function readOwnedRoadmap(deps: DukjilDependencies, appUserId: string, passportId: string, options: { includeStamps?: boolean } = {}): Promise<PassportRoadmap> {
   const celebrityId = await resolveOwnedCreator(deps, appUserId, passportId);
   const raw = await deps.rpc("read_passport_roadmap", { p_user: appUserId, p_celebrity: celebrityId });
   const parsed = dbRoadmapSchema.safeParse(raw);
   if (!parsed.success || parsed.data.passportId !== passportId) throw new Error("DUKJIL_UNAVAILABLE");
   const db = parsed.data;
+  const stamps = options.includeStamps ? await deps.rpc("read_passport_stamp_total", { p_user: appUserId, p_celebrity: celebrityId }) : undefined;
   return roadmapSchema.parse({
-    passportId: db.passportId, celebrityId, hearts: db.hearts, jjinfan: db.jjinfan,
+    passportId: db.passportId, celebrityId, hearts: db.hearts, jjinfan: db.jjinfan, ...(stamps === undefined ? {} : { stamps }),
     pages: db.pages.map((page) => ({
       pageNo: page.pageNo, filled: page.filled, claimable: page.claimable, claimed: page.claimed, locked: page.locked,
       lockedReason: page.lockReason === "PASSPORT_CLAIM_LOCKED_UNTIL_JJINFAN" ? "jjinfan_required" : null,
@@ -75,7 +78,8 @@ export function createRoadmapHandler(deps: DukjilDependencies) {
     roadmap: async (request: Request, passportId: string) => {
       try {
         const { appUserId } = await deps.authorize(request.headers.get("authorization"));
-        const roadmap = await readOwnedRoadmap(deps, appUserId, passportIdSchema.parse(passportId));
+        const includeStamps = new URL(request.url).searchParams.get("stamps") === "1";
+        const roadmap = await readOwnedRoadmap(deps, appUserId, passportIdSchema.parse(passportId), { includeStamps });
         return Response.json(roadmap, { headers: privateHeaders });
       } catch (error) {
         return dukjilFailure(error);

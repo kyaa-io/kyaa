@@ -15,7 +15,7 @@ describe("FanTierJourney", () => {
   it("says the slots left from Bronze, from the server's stage only (BUGS-1846)", () => {
     const { container } = render(<FanTierJourney {...base} tier="Bronze" currentLabel="브론즈" stage={stage(["bronze-1", "Bronze", 1, 1, 0], ["silver-1", "Silver", 1, 2, 0], 1, "stamps", 66)} />);
     expect(stops(container)).toEqual(["current", "ahead", "ahead", "ahead", "ahead"]);
-    expect(screen.getByText("실버까지 도장 1칸")).toBeTruthy();
+    expect(screen.getByText("실버까지 스탬프 1개")).toBeTruthy();
     expect(screen.getByRole("progressbar").getAttribute("value")).toBe("66");
   });
   it("says the stamps left, also when it rounds to 0%", () => {
@@ -23,7 +23,7 @@ describe("FanTierJourney", () => {
     expect(stops(container)).toEqual(["passed", "current", "ahead", "ahead", "ahead"]);
     expect(screen.getByRole("heading", { name: "나와 엘리나" })).toBeTruthy();
     expect(screen.getByText("내 팬 등급 실버")).toBeTruthy();
-    expect(screen.getByText("실버 Ⅱ까지 도장 1칸")).toBeTruthy();
+    expect(screen.getByText("실버 Ⅱ까지 스탬프 1개")).toBeTruthy();
     expect(screen.queryByText(/점/)).toBeNull();
     expect(screen.getByRole("progressbar", { name: "다음 등급: 골드" }).getAttribute("value")).toBe("0");
   });
