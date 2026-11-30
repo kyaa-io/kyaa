@@ -12,7 +12,6 @@
     "release-notes/2026-11-28-home-head-donation-ad.json"
   ],
   "chemi-tab": [
-    "release-notes/2026-11-30-mileage-name-everywhere.json",
     "release-notes/2026-11-28-header-solid-chemi-card.json",
     "release-notes/2026-11-28-chemi-rank-font.json",
     "release-notes/2026-11-28-chemi-density-step1.json",
@@ -235,10 +234,12 @@
     "release-notes/2026-11-25-new-year-donation-vote.json",
     "release-notes/2026-11-26-revamp-dev-flags.json",
     "release-notes/2026-11-27-donation-vote-loggedout.json",
-    "release-notes/2026-11-27-donation-vote-profiles.json"
+    "release-notes/2026-11-27-donation-vote-profiles.json",
+    "release-notes/2026-11-28-home-donation-gallery.json"
   ],
   "lucky-mileage": [
-    "release-notes/2026-11-25-lucky-ticket-conversion.json"
+    "release-notes/2026-11-25-lucky-ticket-conversion.json",
+    "release-notes/2026-11-29-lucky-draw-mileage-line.json"
   ],
   "creator-hex": [
     "release-notes/2026-11-25-creator-hex.json"
@@ -261,8 +262,6 @@
     "release-notes/2026-11-26-fan-made-pages.json"
   ],
   "dev-mileage-label": [
-    "release-notes/2026-11-27-miles-label.json",
-    "release-notes/2026-11-27-mileage-copy.json",
     "release-notes/2026-11-30-mileage-wording.json"
   ],
   "operator-my-link-dev": [
@@ -273,7 +272,8 @@
     "release-notes/2026-11-28-ad-reward-short.json",
     "release-notes/2026-11-26-ad-click-reward.json",
     "release-notes/2026-11-28-ad-reward-switch.json",
-    "release-notes/2026-11-29-ad-reward-adsense-separation.json"
+    "release-notes/2026-11-29-ad-reward-adsense-separation.json",
+    "release-notes/2026-11-28-exchange-ad-label.json"
   ],
   "prod-hotfix-announced": [
     "release-notes/2026-11-28-raffle-enter-main.json"
@@ -287,5 +287,8 @@
   ],
   "event-reminder-mail": [
     "release-notes/2026-11-28-raffle-reminder-mail.json"
+  ],
+  "web-push": [
+    "release-notes/2026-11-29-web-push-prompt.json"
   ]
 }
