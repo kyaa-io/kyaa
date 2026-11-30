@@ -18,7 +18,7 @@ import { GroupChatRoom } from "./group-chat-room";
 import { GROUP_CHAT_JUMP_UNREAD_EVENT, GROUP_CHAT_READ_EVENT } from "./use-chat-unread";
 
 const mine = (data: { items: { profileId: string }[] }, viewer: string) => ({ ...data, items: data.items.map((item) => ({ ...item, mine: item.profileId === viewer })) });
-const posts = () => state.request.mock.calls.filter(([, init]) => init?.method === "POST").map(([, init]) => JSON.parse(init.body));
+const posts = () => state.request.mock.calls.filter(([url, init]) => init?.method === "POST" && url !== "/api/me/dukjil/view-earn").map(([, init]) => JSON.parse(init.body));
 
 beforeEach(() => { state.request.mockReset(); state.toast.mockReset(); state.tierAsks.length = 0; state.uploads = { ...state.uploads, items: [], invalid: false, ready: false }; });
 

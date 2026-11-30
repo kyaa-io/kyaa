@@ -3,11 +3,12 @@ import { kstMidnightAfter } from "@/server/kst-midnight";
 import { z } from "zod";
 import { AuthError } from "@/features/auth/domain/auth-errors";
 import {
-  DUKJIL_ATTENDANCE_MAX_CREATORS, attendanceRequestSchema, attendanceResultSchema, dukjilAttendanceListSchema, creatorSlugSchema, dukjilCatalogResponseSchema, dukjilCheerResultSchema, dukjilTodaySchema,
+  DUKJIL_ATTENDANCE_MAX_CREATORS, attendanceRequestSchema, attendanceResultSchema, dukjilAttendanceListSchema, creatorSlugSchema, dukjilCatalogResponseSchema, dukjilCheerResultSchema, dukjilTodaySchema, dukjilActionResultSchema,
 } from "@/features/passport/domain/dukjil-types";
 import { resolveCreatorId, resolveCreatorIds } from "./creator-id";
 import { boundedJson, CertificationBodyError } from "@/server/certification/certification-http";
 import { adRewardRequestSchema, adRewardResultSchema, adRewardTodaySchema } from "@/features/home/domain/ad-reward";
+import { OPEN_EARN_ACTIONS, viewEarnRequestSchema } from "@/features/dukjil/domain/view-earn";
 
 export interface DukjilDependencies {
   rpc(name: string, args: Record<string, unknown>): Promise<unknown>;
@@ -134,6 +135,13 @@ export function createDukjilHandlers(deps: DukjilDependencies) {
       const { appUserId } = await deps.authorize(request.headers.get("authorization"));
       const { bannerId } = adRewardRequestSchema.parse(await boundedJson(request, 1024));
       return Response.json(checked(adRewardResultSchema, await deps.rpc("record_ad_click_reward", { p_actor: appUserId, p_banner: bannerId })), { headers: privateHeaders });
+    }),
+    // POST /api/me/dukjil/view-earn { kind, id }: the member opened a post or a chat room. The database checks that this member can
+    // read it and owns every limit; a refusal is an answer with points 0, so reading never fails because of the reward.
+    viewEarn: (request: Request) => run(async () => {
+      const { appUserId } = await deps.authorize(request.headers.get("authorization"));
+      const { kind, id } = viewEarnRequestSchema.parse(await boundedJson(request, 1024));
+      return Response.json(checked(dukjilActionResultSchema, await deps.rpc("record_view_room_earn", { p_actor: appUserId, p_action: OPEN_EARN_ACTIONS[kind], p_source: id })), { headers: privateHeaders });
     }),
     attendAll: (request: Request) => run(async () => {
       const { appUserId } = await deps.authorize(request.headers.get("authorization"));

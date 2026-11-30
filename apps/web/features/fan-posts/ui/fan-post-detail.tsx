@@ -31,6 +31,7 @@ import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { sanitizeReturnTo } from "@/components/login-intent";
 import { useCommunityResource } from "@/features/fanpage/ui/use-community-resource";
+import { useOpenEarn } from "@/features/dukjil/ui/use-open-earn";
 import { communityHref as hubHref } from "@/features/community/domain/navigation";
 import { showMissionRewardToast } from "./mission-reward-toast";
 import { registrationReward } from "../domain/registration-reward";
@@ -75,6 +76,7 @@ function DetailForOwner({ postId, locale, presentation: requestedPresentation, e
   const replyTrigger = useRef<HTMLButtonElement | null>(null), restoreReplyFocus = useRef(false);
   const post = useCommunityResource(`/api/posts/${postId}?locale=${toContentLocale(locale)}&format=rich`, parsePost);
   const passportRequired = usePassportRequired(mutation.failure, post.state.status === "ready" ? post.state.data.celebritySlug : undefined, locale);
+  useOpenEarn("fan_post", post.state.status === "ready" ? post.state.data.id : undefined, locale);
   const comments = useCommunityResource(`/api/posts/${postId}/comments?locale=${toContentLocale(locale)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, parseComments, true, false, false, true);
   // M4-2: a refresh that failed while offline is not shown (the action's own line already says to reconnect); it runs again once online.
   const retryPost = post.retry, retryComments = comments.retry, postStale = post.refreshFailed, commentsStale = comments.refreshFailed;

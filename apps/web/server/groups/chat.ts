@@ -3,6 +3,7 @@ import { z } from "zod";
 import { AuthError } from "@/features/auth/domain/auth-errors";
 import { groupChatSchema, groupChatActionInput, groupChatMessageInput, groupChatUnreadSchema, onlineCreatorsSchema } from "@/features/groups/domain/contracts";
 import type { FanpageDependencies } from "@/server/fanpage/routes";
+import { awardRoomChatEarn } from "@/server/dukjil/social-earn";
 
 const headers = { "cache-control": "private, no-store", vary: "Authorization" };
 const failure = (status: number, code: string, reason?: string) => Response.json({ error: { code, ...(reason ? { reason } : {}) } }, { status, headers });
@@ -35,7 +36,11 @@ export function createGroupChatHandler(deps: FanpageDependencies) {
         return Response.json(await deps.rpc("group_chat_dispatch", { p_operation: `chat-${action}`, p_actor: actor, p_page_id: page, p_input: input }), { headers });
       }
       const input = groupChatMessageInput.parse(json);
-      return Response.json(await deps.rpc("group_chat_dispatch", { p_operation: "chat-message", p_actor: actor, p_page_id: page, p_input: input }), { headers });
+      const sent = await deps.rpc("group_chat_dispatch", { p_operation: "chat-message", p_actor: actor, p_page_id: page, p_input: input });
+      const written = z.object({ id: z.uuid() }).safeParse(sent);
+      const earned = written.success ? await awardRoomChatEarn(deps, actor, written.data.id) : null;
+      // `reward` is there only on a fresh grant, so the screen celebrates once; a retry or a refusal answers the message alone.
+      return Response.json(earned && earned.points > 0 && !earned.replayed ? { ...(sent as object), reward: { points: earned.points } } : sent, { headers });
     } catch (error) {
       if (error instanceof AuthError) return failure(error.status, error.code);
       if (error instanceof z.ZodError || error instanceof SyntaxError) return failure(400, "GROUPS_INVALID_REQUEST");
