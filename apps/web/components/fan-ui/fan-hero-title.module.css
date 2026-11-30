@@ -1,0 +1,3 @@
+/* 홈 큰 배너 제목의 크기(768px 이상). 390 크기는 배너 CSS 가 구역 제목(18)으로 정한다.
+ * 대표 11/30: PC 홈을 약 10% 작게. 1440 36→32, 1280 32→28.8. 1039px 이하는 전과 같은 26(--fan-h1-size). */
+.title { font-size: clamp(var(--fan-h1-size), 2.25vw, var(--fan-number-size-wide)); }
