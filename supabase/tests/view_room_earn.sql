@@ -1,8 +1,8 @@
--- VIEW-ROOM-EARN-1130 (20270117600000): record_view_room_earn pays 1 for opening a post (once a post a day, 20 a day), entering
--- a fan page chat room (once a room a day) and a chat message (20 a day, no empty or repeated sentence). Nothing for test
+-- VIEW-ROOM-EARN-1130 (20270117600100, 20270117600200): record_view_room_earn pays 1 for opening a post (once a post a day,
+-- 20 a day), entering a fan page chat room (once a room a day, 10 rooms a day) and a chat message (20 a day, no empty or repeated sentence). Nothing for test
 -- accounts, one's own post or page, unreadable content or an Unverified page.
 -- Local or disposable database only (loopback or Unix socket); everything rolls back. Needs one published Verified creator with a
--- listed fan page and two active passport holders (the local seed has them).
+-- listed fan page and two active passport holders, and 10 more Verified creators with a fan chat room (the local seed has them).
 do $$ begin if inet_server_addr() is not null and not inet_server_addr() << '127.0.0.0/8'::inet then
   raise exception 'Local database required'; end if; end $$;
 begin;
@@ -19,7 +19,7 @@ begin if got is distinct from p_want then raise exception 'VIEW_ROOM_EARN_TEST: 
 do $$
 declare
   creator uuid; page uuid; room uuid; fans uuid[]; a uuid; b uuid; tester uuid; outsider uuid; hobby uuid;
-  posts uuid[] := '{}'; id uuid; own_post uuid; members_post uuid; notice uuid; members_notice uuid; short_from_notice uuid;
+  posts uuid[] := '{}'; other_pages uuid[]; id uuid; own_post uuid; members_post uuid; notice uuid; members_notice uuid; short_from_notice uuid;
   plain_short uuid; home_notice uuid; draft_home_notice uuid; group_post uuid; hobby_post uuid; first_message uuid; message uuid;
   i integer; n integer; balance_before bigint; r jsonb; label text;
 begin
@@ -137,6 +137,29 @@ begin
   perform pg_temp.expect(a, 'room_enter', page, '1:replay', 'second entry the same day');
   select g.id into room from public.group_rooms g where g.page_id = page and g.default_key = 'chat';
 
+  -- 10 rooms a day: this fan gets a passport for 10 more rooms, so there are 11 in all.
+  select array_agg(picked.page_id) into other_pages from (
+    select g.id page_id from public.celebrities c join public.group_pages g on g.celebrity_id = c.id and g.kind = 'fan' and g.status = 'published'
+      join public.group_rooms gr on gr.page_id = g.id and gr.default_key = 'chat'
+      where c.id <> creator and c.status = 'published' and c.archived_at is null and c.verification = 'verified'
+        and public.group_scope_visible(a, g.id)
+        and not exists(select 1 from public.group_artist_bindings x join public.group_pages xg on xg.id = x.page_id
+          where x.app_user_id = a and xg.celebrity_id = c.id)
+      order by g.id limit 10) picked;
+  perform pg_temp.assert(cardinality(other_pages) = 10, 'fixture rooms');
+  set local session_replication_role = replica;
+  insert into public.fan_passports(app_user_id, celebrity_id, quiz_pass_id, fan_action_outbox_id)
+    select a, g.celebrity_id, extensions.gen_random_uuid(), extensions.gen_random_uuid() from public.group_pages g
+    where g.id = any(other_pages) on conflict (app_user_id, celebrity_id) do nothing;
+  set local session_replication_role = origin;
+  for i in 1..9 loop perform pg_temp.expect(a, 'room_enter', other_pages[i], '1:paid', 'room ' || (i + 1)); end loop;
+  select count(*) into n from public.dukjil_action_log l where l.app_user_id = a;
+  r := public.record_view_room_earn(a, 'room_enter', other_pages[10]);
+  perform pg_temp.assert((r ->> 'points')::integer = 0 and (r ->> 'capped')::boolean and r ->> 'reason' = 'POINT_CAP', '11th room is capped');
+  perform pg_temp.assert((select count(*) from public.dukjil_action_log l where l.app_user_id = a) = n, 'capped room writes no row');
+  perform pg_temp.expect(a, 'room_enter', page, '1:replay', 'a paid room still replays at the cap');
+  perform pg_temp.assert(public.group_wallet_balance(a, 'fan_point') = balance_before + 30, 'views 20 + rooms 10');
+
   -- Chat: the actor's own text in the open room, a new sentence each time, 20 a day.
   set local session_replication_role = replica;
   insert into public.group_messages(room_id, author_id, body) values (room, a, 'Hello  Room') returning group_messages.id into first_message;
@@ -164,7 +187,15 @@ begin
     set local session_replication_role = origin;
     perform pg_temp.expect(a, 'room_chat', message, case when i <= 20 then '1:paid' else '0:POINT_CAP' end, 'message ' || i);
   end loop;
-  perform pg_temp.assert(public.group_wallet_balance(a, 'fan_point') = balance_before + 41, 'views 20 + entry 1 + chat 20');
+  perform pg_temp.assert(public.group_wallet_balance(a, 'fan_point') = balance_before + 50, 'views 20 + rooms 10 + chat 20');
+
+  -- The room limit is per KST day: once today's entries are yesterday's, the 11th room pays.
+  set local session_replication_role = replica;
+  update public.dukjil_action_log l set kst_date = l.kst_date - 1,
+      source_key = left(l.source_key, length(l.source_key) - 10) || (l.kst_date - 1)::text
+    where l.app_user_id = a and l.action_key = 'room_enter';
+  set local session_replication_role = origin;
+  perform pg_temp.expect(a, 'room_enter', other_pages[10], '1:paid', 'the room limit resets the next day');
 
   -- The creator on their own page earns nothing from it.
   set local session_replication_role = replica;
@@ -181,7 +212,7 @@ begin
   perform pg_temp.assert(not exists(select 1 from public.dukjil_action_log l where l.app_user_id = a
     and l.action_key in ('post_view', 'room_enter', 'room_chat') and (l.celebrity_id is not null or l.stamp_id is not null or l.points <> 1)), 'ledger only rows');
   perform pg_temp.assert((select count(*) from public.dukjil_action_log l join public.mobile_fan_economy_ledger m on m.id = l.ledger_id
-    where l.app_user_id = a and l.action_key in ('post_view', 'room_enter', 'room_chat')) = 41, 'every row has its wallet entry');
+    where l.app_user_id = a and l.action_key in ('post_view', 'room_enter', 'room_chat')) = 51, 'every row has its wallet entry');
 
   begin
     perform public.record_view_room_earn(a, 'chat', first_message);
