@@ -14,13 +14,13 @@ const show = () => render(<PostNeighbors postId="now" slug="elina" locale="ko" b
 beforeEach(() => { state.retry.mockReset(); });
 afterEach(cleanup);
 
-it("lists the newer post above the older one, each linking back to the same board", () => {
+it("lists the newer post as the previous one above the older next one, each linking back to the same board", () => {
   state.answer = { status: "ready", data: { newer: post("new"), older: post("old") } };
   show();
   expect(state.url).toBe("/api/posts/now/neighbors?locale=ko");
   expect(screen.getByRole("navigation", { name: "이전글·다음글" })).toBeTruthy();
   const rows = screen.getAllByRole("link");
-  expect(rows.map(row => row.textContent)).toEqual(["다음글new 제목3", "이전글old 제목3"]);
+  expect(rows.map(row => row.textContent)).toEqual(["이전글new 제목3", "다음글old 제목3"]);
   expect(rows[0]!.getAttribute("href")).toBe("/c/elina/community/new?locale=ko&returnTo=%2Felina%3Ftab%3Dboard");
   // A count of zero is left out; the like count keeps its spoken name.
   expect(rows[0]!.querySelectorAll("[aria-label]")).toHaveLength(1);
@@ -30,7 +30,7 @@ it("draws one row for the first or the last post and nothing for the only post",
   state.answer = { status: "ready", data: { newer: null, older: post("old") } };
   const first = show();
   expect(first.container.querySelectorAll("li")).toHaveLength(1);
-  expect(first.container.textContent).not.toContain("다음글");
+  expect(first.container.textContent).not.toContain("이전글");
   first.unmount();
   state.answer = { status: "ready", data: { newer: null, older: null } };
   expect(show().container.innerHTML).toBe("");
