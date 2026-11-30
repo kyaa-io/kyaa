@@ -101,11 +101,12 @@ it.each([0, 1, 3, 5].flatMap(noticeCount => [0, 3, 20].map(fanCount => [noticeCo
     feedFixture.read = url => {
       if (!url) return resource;
       const params = new URL(url, "https://example.test").searchParams;
-      const offset = Number(params.get("cursor"));
+      const offset = Number(params.get("offset"));
       const limit = Number(params.get("limit"));
       const items = params.get("source") === "fans" ? posts.slice(offset, offset + limit) : officialNotices.slice(0, limit);
       const nextCursor = offset + limit < fanCount && params.get("source") === "fans" ? String(offset + limit) : null;
-      return { ...resource, state: { status: "ready", data: { items, nextCursor, unavailableSources: [] } } };
+      const total = params.get("source") === "fans" ? fanCount : officialNotices.length;
+      return { ...resource, state: { status: "ready", data: { items, nextCursor, unavailableSources: [], ...(params.has("offset") ? { total } : {}) } } };
     };
     const pinned = Array.from({ length: groupCount }, (_, index) => ({
       id: `notice-${index}`, title: `공지 ${index + 1}`, href: "/notice", author: "운영자", date: notice.createdAt,

@@ -50,7 +50,9 @@ vi.mock("@/features/fanpage/ui/use-community-resource", () => ({
       return { state: { status: "ready", data: state.commentPages[cursor] ?? { items: state.comments, nextCursor: null } }, retry: vi.fn() };
     }
     if (url.startsWith("/api/posts/")) return { state: { status: "ready", data: state.post }, retry: vi.fn() };
-    const cursor = new URL(url, "https://example.test").searchParams.get("cursor") ?? "first";
+    const query = new URL(url, "https://example.test").searchParams;
+    // Numbered pages ask by offset: anything past the first page is the second fixture page.
+    const cursor = query.get("cursor") ?? (Number(query.get("offset")) ? "page-two" : "first");
     return { state: state.feedError ? { status: "error", code: state.feedError } : { status: "ready", data: { ...state.pages[cursor], unavailableSources: state.unavailableSources } }, retry: state.retry };
   },
 }));

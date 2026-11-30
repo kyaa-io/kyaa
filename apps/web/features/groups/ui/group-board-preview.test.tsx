@@ -6,9 +6,9 @@ vi.mock('./use-group-resource',()=>({useGroupResource:(url:string|null,parse:(va
  const common={ownerKey:'viewer',authenticated:true,error:false,loading:false,retry:vi.fn(),request:vi.fn()};
  if(!url)return common;
  state.urls.push(url);
- const query=new URL(url,'https://local.test').searchParams,limit=Number(query.get('limit')),offset=Number(query.get('cursor')?.slice(-12)??0);
+ const query=new URL(url,'https://local.test').searchParams,limit=Number(query.get('limit')),offset=Number(query.get('offset')??query.get('cursor')?.slice(-12)??0);
  const items=Array.from({length:Math.min(limit,21-offset)},(_,index)=>({id:`10000000-0000-4000-8000-${String(offset+index+1).padStart(12,'0')}`,pageId:'20000000-0000-4000-8000-000000000001',title:`Story ${offset+index+1}`,body:'Original body',visibility:'public',anonymous:false,profileId:null,nickname:'Writer',avatarUrl:null,createdAt:'2026-11-01T10:00:00Z',editedAt:offset+index===0?'2026-11-02T10:00:00Z':null}));
- return {...common,data:parse({items,nextCursor:offset+limit<21?items.at(-1)!.id:null})};
+ return {...common,data:parse({items,nextCursor:offset+limit<21?items.at(-1)!.id:null,...(query.has('offset')?{total:21}:{})})};
 }}));
 vi.mock('@/features/content-safety/ui/use-wave-media-upload',()=>({useWaveMediaUpload:()=>({items:[],busy:false,ready:true})}));
 const detail={page:{id:'20000000-0000-4000-8000-000000000001',kind:'hobby' as const,celebrityId:null,slug:null,name:'Running',description:'Run together',imageUrl:null,question:null,memberCount:84},membership:null,bookmarked:false};
@@ -21,7 +21,8 @@ it('requests twenty desktop preview rows and changes pages without accumulating 
  fireEvent.click(screen.getByRole('button',{name:'2'}));
  expect(screen.getByRole('link',{name:/^Story 21/})).toBeInTheDocument();
  expect(screen.queryByRole('link',{name:/^Story 1\b/})).toBeNull();
- fireEvent.click(screen.getByRole('button',{name:'Previous'}));
+ expect(state.urls.at(-1)).toContain('offset=20');
+ fireEvent.click(screen.getByRole('button',{name:'1'}));
  expect(screen.getAllByRole('link',{name:/^Story /})).toHaveLength(20);
 });
 it('requests five mobile preview rows while keeping full-board limit unchanged',()=>{

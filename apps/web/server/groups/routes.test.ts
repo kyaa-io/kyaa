@@ -12,6 +12,21 @@ function setup() {
 }
 function req(path: string, input?: unknown, auth: string | null = "Bearer valid") { return new Request(`https://kyaa.test${path}`, { method: input === undefined ? "GET" : "POST", headers: { ...(auth ? { authorization: auth } : {}), "content-type": "application/json" }, body: input === undefined ? undefined : JSON.stringify(input) }); }
 describe("group boundaries", () => {
+  it("opens a numbered post page from the post before it, with the viewer who reads the list", async () => {
+    const s = setup(), post = "10000000-0000-4000-8000-000000000003";
+    s.rpc.mockImplementation(async name => name === "read_group_post_position" ? { total: 41, cursor: post } : { items: [], nextCursor: null });
+    const body = await (await s.handler("posts", req("/api?limit=20&offset=20&category=free"), { id: other })).json();
+    expect(body).toEqual({ items: [], nextCursor: null, total: 41 });
+    expect(s.rpc).toHaveBeenCalledWith("read_group_post_position", { p_actor: me, p_page_id: other, p_search: "", p_category: "free", p_sort: "recent", p_offset: 20 });
+    expect(s.rpc).toHaveBeenCalledWith("groups_content_dispatch", expect.objectContaining({ p_operation: "posts", p_actor: me, p_input: expect.objectContaining({ cursor: post, limit: 20 }) }));
+  });
+  it("lists nothing past the last post, sends no total unasked, and rejects an offset with a cursor", async () => {
+    const s = setup();
+    s.rpc.mockImplementation(async name => name === "read_group_post_position" ? { total: 3, cursor: null } : { items: [{ id: other }], nextCursor: null });
+    expect(await (await s.handler("posts", req("/api?offset=20", undefined, null), { id: other })).json()).toEqual({ items: [], nextCursor: null, total: 3 });
+    expect(await (await s.handler("posts", req("/api", undefined, null), { id: other })).json()).not.toHaveProperty("total");
+    expect((await s.handler("posts", req(`/api?offset=0&cursor=${me}`), { id: other })).status).toBe(400);
+  });
   it("binds an edit to the authenticated group member, post and comment",async()=>{
     const s=setup(), params={id:me,itemId:other,postId:me};
     expect((await s.handler("comment-edit",req("/api",{body:" new "}),params)).status).toBe(200);
