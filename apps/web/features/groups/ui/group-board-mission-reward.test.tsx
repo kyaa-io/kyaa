@@ -53,7 +53,7 @@ it('says why a new group post paid nothing',async()=>{
  render(<GroupBoard detail={detail} locale='ko'/>);
  await post();
  expect(toast.reward).not.toHaveBeenCalled();
- expect(toast.fan).toHaveBeenCalledWith({title:'오늘 글쓰기 포인트는 모두 받았어요',tone:'neutral'});
+ expect(toast.fan).toHaveBeenCalledWith({title:'오늘 글쓰기 마일리지는 모두 받았어요',tone:'neutral'});
 });
 it('keeps a saved post saved when the reward toast throws',async()=>{
  answer={reward:{points:20,stamps:0}};toast.reward.mockImplementationOnce(()=>{throw new Error('toast');});

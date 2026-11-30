@@ -6,7 +6,7 @@ import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import type { HomeCopy } from "./home";
 import styles from "./home.module.css";
 
-import { formatExtraGameCost, extraGameUnit } from "@/features/chemi/ui/extra-play-copy";
+import { formatExtraGameCost } from "@/features/chemi/ui/extra-play-copy";
 
 type Lobby = { freeRemaining: number; extraCost: number };
 
@@ -36,6 +36,6 @@ export function GameStatusChip({ game, copy, locale }: { game: "pair" | "run"; c
   if (!authenticated || !result || result.owner !== owner) return null;
   const { freeRemaining, extraCost } = result.lobby;
   const label = freeRemaining > 0 ? copy.playsLeft.replace("{n}", String(freeRemaining))
-    : extraCost > 0 ? copy.extraCost.replace("{n}", formatExtraGameCost(extraCost, locale, extraGameUnit(extraCost))) : copy.playsDone;
+    : extraCost > 0 ? copy.extraCost.replace("{n}", formatExtraGameCost(extraCost, locale)) : copy.playsDone;
   return <FanText role="label" className={styles.statusChip} title={label}>{label}</FanText>;
 }

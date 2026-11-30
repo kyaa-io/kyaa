@@ -351,7 +351,7 @@ export function Track({ character, ticket, copy, locale, name, sound, soundOn, s
       <div className={styles.hudScore}>
         <FanText role="meta">{copy.score}</FanText>
         <div className={styles.scoreLine}><FanPixelText as="strong" role="score" data-run-score="">{number.format(hud.score)}</FanPixelText>
-        {showSpend && <SpentPoints points={ticket.spentPoints ?? 0} />}</div>
+        {showSpend && <SpentPoints points={ticket.spentPoints ?? 0} locale={locale} />}</div>
         <FanPixelText role="sub">{number.format(hud.meters)}m · LV.{hud.level}</FanPixelText>
       </div>
       <div className={styles.hudMid}>

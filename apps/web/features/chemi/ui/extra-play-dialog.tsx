@@ -8,7 +8,7 @@ import { RollingNumber } from "@/components/fan-ui/rolling-number";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { Play } from "@/components/fan-ui/fan-icons";
 import type { AppLocale } from "@/i18n/locales";
-import { formatExtraGameCost, extraGameUnit, fillCount, getExtraPlayCopy } from "./extra-play-copy";
+import { formatExtraGameCost, fillCount, getExtraPlayCopy } from "./extra-play-copy";
 import numberStyles from "@/components/fan-ui/fan-number.module.css";
 import styles from "./extra-play-dialog.module.css";
 
@@ -31,12 +31,11 @@ const DAILY_EXTRA = 3;
 
 /** 추가 판 확인(짝 맞추기·최애 런·질문하기 공통). 남은 추가 판 칸 3개 중 이번에 쓸 칸을 한 번 비우고, 포인트는 쓴 뒤 값으로 한 번 굴린다. */
 export function ExtraPlayDialog({ open, onOpenChange, onConfirm, busy, locale, points, cost, extraRemaining: extra, art, labels }: ExtraPlayDialogProps) {
-  const unit = labels ? "M" : extraGameUnit(cost);
   const limited = extra !== undefined;
   const remaining = extra ?? 0;
-  const base = getExtraPlayCopy(locale, cost, unit);
+  const base = getExtraPlayCopy(locale, cost);
   const copy = labels ? { ...base, title: labels.title, left: labels.extra, confirm: labels.pay } : base;
-  const format = (value: number) => formatExtraGameCost(value, locale, unit);
+  const format = (value: number) => formatExtraGameCost(value, locale);
   const after = points == null ? null : Math.max(0, points - cost);
   const [shown, setShown] = useState(points ?? 0);
   useEffect(() => {
@@ -80,7 +79,7 @@ export function ExtraPlayDialog({ open, onOpenChange, onConfirm, busy, locale, p
           </div>}
         </dl>}
         {short && <p className={styles.short}>
-          <FanText role="meta">{unit === "M" ? copy.short.replace("{n}", format(cost - points)) : fillCount(copy.short, cost - points)}</FanText>
+          <FanText role="meta">{copy.short.replace("{n}", format(cost - points))}</FanText>
           <FanSectionLink href={`/benefits?locale=${locale}`}>{copy.earn}</FanSectionLink>
         </p>}
       </div>

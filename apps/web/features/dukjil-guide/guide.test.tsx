@@ -96,9 +96,9 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     const model = buildGuideModel(await fetchCatalog(policy));
     for (const Content of [DukjilGuideContent, JjinfanGuideContent]) {
       const html = renderToStaticMarkup(<Content locale="ko" model={model} />);
-      expect(html).toContain("100P");
+      expect(html).toContain("100 마일리지");
       expect(html).not.toContain("처음 ");
-      expect(html).not.toContain("520P");
+      expect(html).not.toContain("520 마일리지");
     }
   });
 
@@ -106,9 +106,9 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     const model = buildGuideModel(await fetchCatalog(rawPolicy()));
     const html = renderToStaticMarkup(<DukjilGuideContent locale="ko" model={model} />);
     expect(ruleBlock(html, "post")).toMatch(/\+35\D[\s\S]*하루 4번/);
-    expect(ruleBlock(html, "mission")).toContain("55~310P");
-    expect(ruleBlock(html, "checkin")).toContain("5일 연속이면 +12P");
-    expect(ruleBlock(html, "proof")).toContain("처음 520P");
+    expect(ruleBlock(html, "mission")).toContain("55~310 마일리지");
+    expect(ruleBlock(html, "checkin")).toContain("5일 연속이면 +12 마일리지");
+    expect(ruleBlock(html, "proof")).toContain("처음 520 마일리지");
   });
 
   it("follows a changed catalog value instead of a figure in code", async () => {
@@ -145,8 +145,8 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     expect(ko).toContain("출석 4일 달성");
     expect(ko).toContain("필수");
     const proof = model?.activities.find((activity) => activity.key === "proof");
-    expect(ko).toContain(`처음 ${proof?.firstPoints}P`);
-    expect(ko).toContain(`${proof?.points}P`);
+    expect(ko).toContain(`처음 ${formatMileage(proof!.firstPoints!, "ko")}`);
+    expect(ko).toContain(formatMileage(proof!.points!, "ko"));
     for (const locale of APP_LOCALES) {
       const html = renderToStaticMarkup(<JjinfanGuideContent locale={locale} model={model} />);
       expect(html).toContain("4");
@@ -175,8 +175,8 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
   it("shows what a full mission book page and the points become, from the catalog and shared constants", async () => {
     const model = buildGuideModel(await fetchCatalog(rawPolicy()));
     const ko = renderToStaticMarkup(<DukjilGuideContent locale="ko" model={model} />);
-    expect(ko).toContain("5칸을 다 채우면 찐팬 하트 1개를 받아요.");
-    expect(ko).toContain("5칸을 다 채우고 받기를 누르면 쌓여요. 하트가 1개 이상이면 찐팬이에요.");
+    expect(ko).toContain("5칸을 다 채우면 찐팬이 돼요");
+    expect(ko).toContain("찐팬 스탬프");
     expect(ko).toContain('href="/rankings?locale=ko"');
     // The challenge is behind its own flag on /guide/jjinfan; the mission book guide does not promise it.
     expect(ko).not.toContain(`찐팬 ${JJINFAN_CHALLENGE_TARGET}명`);
@@ -195,8 +195,8 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     expect(model?.slots).toHaveLength(6);
     expect(renderToStaticMarkup(<DukjilGuideContent locale="ko" model={model} />)).toContain("6칸을 다 채우면");
     const jj = renderToStaticMarkup(<JjinfanGuideContent locale="ko" model={model} />);
-    expect(jj).toContain("25P");
-    expect(jj).toContain("35P");
+    expect(jj).toContain("25 마일리지");
+    expect(jj).toContain("35 마일리지");
   });
 
   it("renders the sticky CTA by sign-in state and hides it while loading", async () => {
@@ -255,7 +255,7 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     expect(ko).toContain("010-0000-0000");
     const benefits = ko.slice(ko.indexOf('id="jjinfan-benefit"'), ko.indexOf('id="jjinfan-faq"')).replace(/<[^>]+>/g, " ");
     expect(benefits).toMatch(/\+120\D/);
-    expect(benefits).toContain("처음 520P");
+    expect(benefits).toContain("처음 520 마일리지");
     expect(benefits).toContain("찐팬 n번째");
     const faq = ko.slice(ko.indexOf('id="jjinfan-faq"'));
     expect(faq.match(/<li>/g)).toHaveLength(3);
@@ -336,8 +336,8 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     expect(ko).not.toContain("<h1");
     expect(ko).toContain("<h2");
     expect(ko).toContain("덕질미션북");
-    expect(ko).toContain(`${GROUP_WALLET_POINT_COST}P가 모이면 응모권 1장으로 바꿀 수 있어요. 바꿀 때 광고를 봐요.`);
-    expect(ko).toContain("덕질 7가지로 포인트를 모아요");
+    expect(ko).toContain(`${GROUP_WALLET_POINT_COST} 마일리지가 모이면 응모권 1장으로 바꿀 수 있어요. 바꿀 때 광고를 봐요.`);
+    expect(ko).toContain("덕질 7가지로 마일리지를 모아요");
     expect(ko).toContain("5번 칸은 덕후인증으로 채워요.");
     expect(ko).toContain("missionbook-v2-wide.webp");
     for (const name of ["missionbook-v2-wide", "missionbook-v2-square"]) expect(existsSync(join(process.cwd(), "public/images/guide", `${name}.webp`)), name).toBe(true);
@@ -350,7 +350,7 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     expect(likes).toBeGreaterThan(closing);
     expect(ko.indexOf("data-home-notice-participation", likes)).toBeGreaterThan(likes);
     const en = renderToStaticMarkup(<DukjilGuideContent locale="en" model={model} />).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-    expect(en).toContain(`Trade ${GROUP_WALLET_POINT_COST}P for 1 raffle ticket. An ad plays when you trade.`);
+    expect(en).toContain(`Trade ${formatMileage(GROUP_WALLET_POINT_COST, "en")} for 1 raffle ticket. An ad plays when you trade.`);
     expect(en).toContain("Slot 5 takes a fan proof.");
     expect(en).toContain("Sign in to start");
     for (const locale of APP_LOCALES) {
@@ -358,18 +358,18 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
       expect(html).not.toMatch(/dkg[A-Z]|\{\d\}/);
       expect(html).not.toContain("<h1");
       expect(html).not.toMatch(/step-[a-z]+\.webp/);
-      expect(html).toContain(`${GROUP_WALLET_POINT_COST}P`);
+      expect(html).toContain(formatMileage(GROUP_WALLET_POINT_COST, locale));
       expect(html.match(/data-guide-cta=/g)).toHaveLength(2);
     }
   });
 
 });
 
-describe("개발 환경의 마일리지 표기(DOC-1pam0-MILEAGE-WORDING)", () => {
+describe("운영 데이터 환경의 마일리지 표기(MILEAGE-NAME-PROD-ON-1130)", () => {
   const LEGACY = /포인트|\d\s?P(?![A-Za-z])|하트|Miles/;
 
   it("한국어 덕질미션북 안내에 포인트·P·하트가 남지 않고 찐팬 스탬프 기준을 말한다", async () => {
-    vi.stubEnv("BYUS_DATA_ENVIRONMENT", "development");
+    vi.stubEnv("BYUS_DATA_ENVIRONMENT", "production");
     try {
       const model = buildGuideModel(await fetchCatalog(rawPolicy()));
       const html = renderToStaticMarkup(<DukjilGuideContent locale="ko" model={model} />).replace(/<[^>]+>/g, " ");
@@ -387,7 +387,7 @@ describe("개발 환경의 마일리지 표기(DOC-1pam0-MILEAGE-WORDING)", () =
   });
 
   it("13개 언어 모두 P 금액과 포인트·하트 낱말이 남지 않는다", async () => {
-    vi.stubEnv("BYUS_DATA_ENVIRONMENT", "development");
+    vi.stubEnv("BYUS_DATA_ENVIRONMENT", "production");
     const lines: string[] = [];
     try {
       const model = buildGuideModel(await fetchCatalog(rawPolicy()));
@@ -402,12 +402,5 @@ describe("개발 환경의 마일리지 표기(DOC-1pam0-MILEAGE-WORDING)", () =
       vi.unstubAllEnvs();
     }
     if (process.env.DOC_MILEAGE_LOCALES_LOG) writeFileSync(process.env.DOC_MILEAGE_LOCALES_LOG, `${lines.join("\n")}\n`);
-  });
-
-  it("환경이 개발이 아니면 기존 표기를 그대로 둔다", async () => {
-    const model = buildGuideModel(await fetchCatalog(rawPolicy()));
-    const html = renderToStaticMarkup(<DukjilGuideContent locale="ko" model={model} />);
-    expect(html).toContain("덕질별 포인트");
-    expect(html).toContain("100P가 모이면");
   });
 });
