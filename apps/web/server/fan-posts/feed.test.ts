@@ -34,6 +34,47 @@ const request = (query = "", authorization?: string) => new Request(`https://byu
 describe("unified creator feed", () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it("opens a numbered page from the row before it and reports the total", async () => {
+    const deps = dependencies();
+    const before = { rank: 0, at: "2026-09-21T00:00:00+09:00", kind: "fan_post", id: "00000000-0000-4000-8000-000000000009" };
+    vi.mocked(deps.rpc).mockImplementation(async name => name === "read_creator_feed_position" ? { total: 23, before }
+      : name === "read_unified_creator_feed" ? { entries: [{ pinRank: 0, item: post }], hasMore: false } : []);
+    const handler = createFeedHandler(deps);
+    const page = await (await handler(request("?source=fans&limit=10&offset=10", "Bearer test"), "artist")).json();
+    expect(page.total).toBe(23);
+    expect(deps.rpc).toHaveBeenCalledWith("read_creator_feed_position", { p_app_user_id: userId, p_slug: "artist", p_source: "fans", p_news: null, p_search: "", p_offset: 10, p_locale: "ko" });
+    expect(deps.rpc).toHaveBeenCalledWith("read_unified_creator_feed", expect.objectContaining({ p_before_rank: 0, p_before_at: before.at, p_before_kind: "fan_post", p_before_id: before.id }));
+    // 예전 화면은 offset 을 보내지 않고, 응답에도 total 이 없다.
+    expect(await (await handler(request("?source=fans&limit=10"), "artist")).json()).not.toHaveProperty("total");
+  });
+
+  it("lists nothing past the last page, and keeps the first page open when the count cannot be read", async () => {
+    const deps = dependencies();
+    vi.mocked(deps.rpc).mockImplementation(async name => name === "read_creator_feed_position" ? { total: 3, before: null }
+      : name === "read_unified_creator_feed" ? { entries: [{ pinRank: 0, item: post }], hasMore: false } : []);
+    const past = await (await createFeedHandler(deps)(request("?source=fans&offset=30"), "artist")).json();
+    expect(past).toMatchObject({ items: [], nextCursor: null, total: 3 });
+    expect(deps.rpc).not.toHaveBeenCalledWith("read_unified_creator_feed", expect.anything());
+    vi.mocked(deps.rpc).mockImplementation(async name => {
+      if (name === "read_creator_feed_position") throw new Error("FAN_WEB_UNAVAILABLE");
+      return name === "read_unified_creator_feed" ? { entries: [{ pinRank: 0, item: post }], hasMore: false } : [];
+    });
+    const first = await createFeedHandler(deps)(request("?source=fans&offset=0"), "artist");
+    expect(first.status).toBe(200);
+    const body = await first.json();
+    expect(body.items).toHaveLength(1);
+    expect(body).not.toHaveProperty("total");
+    expect((await createFeedHandler(deps)(request("?source=fans&offset=10"), "artist")).status).toBe(503);
+  });
+
+  it("rejects an offset with a cursor, a bad offset, or a list that mixes in CHZZK posts", async () => {
+    const deps = dependencies();
+    for (const query of ["?source=fans&offset=-1", "?source=fans&offset=a", "?source=fans&offset=0&cursor=e30", "?source=all&offset=0", "?media=1&offset=0"]) {
+      expect((await createFeedHandler(deps)(request(query), "artist")).status).toBe(400);
+    }
+    expect(deps.rpc).not.toHaveBeenCalled();
+  });
+
   it("normalizes and binds search to authorized source and pagination", async () => {
     const deps = dependencies();
     vi.mocked(deps.rpc).mockResolvedValue({entries: [{pinRank: 0, item: post}], hasMore: true});

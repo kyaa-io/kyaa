@@ -31,5 +31,7 @@ export const feedPageSchema = z.object({
   items: z.array(feedItemSchema).max(50),
   nextCursor: z.string().nullable(),
   unavailableSources: z.array(z.literal("chzzk")).max(1).default([]),
+  /** Rows the viewer can read in this list. Only when the request asked for a page by `offset`. */
+  total: z.number().int().nonnegative().optional(),
 }).strict();
 export type FeedPage = z.infer<typeof feedPageSchema>;
