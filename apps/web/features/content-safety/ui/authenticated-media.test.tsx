@@ -1,6 +1,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {contentCopy} from '@/i18n/catalogs/features__fan_posts__ui';
+import {APP_LOCALES} from '@/i18n/locales';
 import { AuthenticatedMedia } from "./authenticated-media";
 const auth = vi.hoisted(() => ({ ready: true, authenticated: true, user: { id: "owner" }, getAccessToken: vi.fn(async () => "secret") }));
 const session = vi.hoisted(() => ({ ready: true, ownerId: "owner", generation: 0 }));
@@ -53,4 +54,15 @@ it('allows guest media only with the explicit fan-post read scope and revokes it
  auth.authenticated=false;const fetcher=vi.fn(async(_url:string,_init:RequestInit)=>new Response(new Blob(['thumbnail'])));vi.stubGlobal('fetch',fetcher);vi.stubGlobal('URL',{createObjectURL:vi.fn().mockReturnValue('blob:public-fan-thumbnail'),revokeObjectURL:vi.fn()});
  const view=render(<AuthenticatedMedia asset={asset} locale='en' alt='Fan video'/>);await Promise.resolve();expect(fetcher).not.toHaveBeenCalled();view.rerender(<AuthenticatedMedia asset={asset} locale='en' alt='Fan video' publicFanPost/>);expect(await screen.findByRole('img')).toHaveAttribute('src','blob:public-fan-thumbnail');expect(fetcher).toHaveBeenCalledWith('/api/fan-posts/media/asset?variant=thumbnail',expect.objectContaining({credentials:'same-origin',headers:{}}));view.rerender(<AuthenticatedMedia asset={asset} locale='en' alt='Fan video'/>);expect(screen.queryByRole('img')).toBeNull();expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:public-fan-thumbnail');expect(fetcher).toHaveBeenCalledTimes(1);
 });
-it('does not downgrade an authenticated viewer with a missing token into a guest request',async()=>{auth.getAccessToken.mockResolvedValueOnce('');const fetcher=vi.fn();vi.stubGlobal('fetch',fetcher);render(<AuthenticatedMedia asset={asset} locale='en' alt='Fan video' publicFanPost/>);await waitFor(()=>expect(screen.getByRole('status')).toHaveTextContent(contentCopy('en').photoFailed));expect(fetcher).not.toHaveBeenCalled();});
+it('does not downgrade an authenticated viewer with a missing token into a guest request',async()=>{auth.getAccessToken.mockResolvedValueOnce('');const fetcher=vi.fn();vi.stubGlobal('fetch',fetcher);render(<AuthenticatedMedia asset={asset} locale='en' alt='Fan video' publicFanPost/>);await waitFor(()=>expect(screen.getByRole('status')).toHaveTextContent(contentCopy('en').videoFailed));expect(fetcher).not.toHaveBeenCalled();});
+it('names a failed post video as a video and a failed post photo as a photo, in every locale',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async()=>new Response(null,{status:503})));
+ for(const locale of APP_LOCALES){
+  const video=render(<AuthenticatedMedia asset={asset} locale={locale} alt='' publicFanPost play/>);
+  await waitFor(()=>expect(video.getByRole('status')).toHaveTextContent(contentCopy(locale).videoFailed));
+  expect(video.getByRole('status').textContent).not.toContain(contentCopy(locale).photoFailed);video.unmount();
+  const photo=render(<AuthenticatedMedia asset={{...asset,kind:'image'}} locale={locale} alt='' publicFanPost/>);
+  await waitFor(()=>expect(photo.getByRole('status')).toHaveTextContent(contentCopy(locale).photoFailed));photo.unmount();
+ }
+ expect(contentCopy('ko').videoFailed).toBe('영상을 불러오지 못했어요.');
+});

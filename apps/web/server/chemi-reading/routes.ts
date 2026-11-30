@@ -287,9 +287,7 @@ export async function rewardRoute(
         const keyword = (overview.tarot.reversed ? card.down : card.up).split(" · ")[0];
         const locale = parseAppLocale(params.get("locale"));
         const { home } = (await import(`@/features/chemi/i18n/locales/${locale}/chemi.json`)).default;
-        const items = [home.fortune, home.zodiac, home.tarot].filter((_, i) => overview.signals[i]);
-        const basis = items.length ? home.overviewPositive.replace("{items}", new Intl.ListFormat(locale).format(items)) : home.overviewQuiet;
-        const summary = await overviewSummary(input.character, locale, basis);
+        const summary = overviewSummary(input.character, locale, home, overview.signals);
         return { state: "result", day: context.day, overview, summary, cardName: [card.name, keyword].join(" · "), sunSigns };
       }
       if (op === "christmas") {
