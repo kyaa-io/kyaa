@@ -12,9 +12,9 @@ const MUTED = "rgba(255,250,242,0.74)";
 
 /** 카드 안에서만 쓰는 등급색(DESIGN.md 케미 몰아보기 카드). metal 은 테두리·막대의 금속 광택, ink 는 이름표 글자색. */
 const tiers: Record<CardTier, { metal: readonly string[]; ink: string; glow: string; sparkles: number; rays: boolean }> = {
-  bronze: { metal: ["#f6cdaa", "#c9824f", "#8d5330", "#e9ad80"], ink: "#f2bd93", glow: "rgba(222,140,84,0.45)", sparkles: 0, rays: false },
-  silver: { metal: ["#ffffff", "#bccadb", "#8392a8", "#eef4fb"], ink: "#dce8f5", glow: "rgba(190,214,245,0.55)", sparkles: 7, rays: false },
-  gold: { metal: ["#fff6cf", "#f4c85a", "#b97f1c", "#ffe79a"], ink: "#ffdc83", glow: "rgba(255,200,80,0.65)", sparkles: 14, rays: true },
+  normal: { metal: ["#f6cdaa", "#c9824f", "#8d5330", "#e9ad80"], ink: "#f2bd93", glow: "rgba(222,140,84,0.45)", sparkles: 0, rays: false },
+  rare: { metal: ["#ffffff", "#bccadb", "#8392a8", "#eef4fb"], ink: "#dce8f5", glow: "rgba(190,214,245,0.55)", sparkles: 7, rays: false },
+  epic: { metal: ["#fff6cf", "#f4c85a", "#b97f1c", "#ffe79a"], ink: "#ffdc83", glow: "rgba(255,200,80,0.65)", sparkles: 14, rays: true },
   legend: { metal: ["#ffa9cc", "#ffe28c", "#a6f0cd", "#9ad2ff", "#ffa9cc"], ink: "#ffd3e6", glow: "rgba(255,160,205,0.75)", sparkles: 26, rays: true },
 };
 
@@ -133,7 +133,7 @@ function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, size: numb
   ctx.restore();
 }
 
-/** 총점 뒤에서 퍼지는 빛살(골드·레전드). */
+/** 총점 뒤에서 퍼지는 빛살(에픽·레전드). */
 function rays(ctx: CanvasRenderingContext2D, tier: CardTier, x: number, y: number) {
   const colors = tiers[tier].metal;
   ctx.save();
@@ -154,13 +154,13 @@ function rays(ctx: CanvasRenderingContext2D, tier: CardTier, x: number, y: numbe
   ctx.restore();
 }
 
-/** 그림 카드 위를 비스듬히 지나는 빛. 레전드는 홀로그램 색, 실버·골드는 흰 빛이다. */
+/** 그림 카드 위를 비스듬히 지나는 빛. 레전드는 홀로그램 색, 레어·에픽은 흰 빛이다. */
 function sheen(ctx: CanvasRenderingContext2D, tier: CardTier, x: number, y: number, width: number, height: number) {
-  if (tier === "bronze") return;
+  if (tier === "normal") return;
   const gradient = ctx.createLinearGradient(x, y, x + width, y + height);
   const stops: [number, string][] = tier === "legend"
     ? [[0.18, "rgba(255,120,190,0)"], [0.32, "rgba(255,120,190,0.34)"], [0.42, "rgba(255,224,120,0.3)"], [0.52, "rgba(140,240,200,0.3)"], [0.62, "rgba(130,200,255,0.34)"], [0.76, "rgba(130,200,255,0)"]]
-    : [[0.3, "rgba(255,255,255,0)"], [0.45, `rgba(255,255,255,${tier === "gold" ? 0.28 : 0.22})`], [0.5, "rgba(255,255,255,0.06)"], [0.6, "rgba(255,255,255,0)"]];
+    : [[0.3, "rgba(255,255,255,0)"], [0.45, `rgba(255,255,255,${tier === "epic" ? 0.28 : 0.22})`], [0.5, "rgba(255,255,255,0.06)"], [0.6, "rgba(255,255,255,0)"]];
   for (const [at, color] of stops) gradient.addColorStop(at, color);
   ctx.save();
   ctx.globalCompositeOperation = "screen";
@@ -277,7 +277,7 @@ export async function renderFortuneCard(card: FortuneCardModel, locale: string) 
     const y = 648;
     ctx.save();
     ctx.shadowColor = look.glow;
-    ctx.shadowBlur = card.tier === "bronze" ? 18 : 34;
+    ctx.shadowBlur = card.tier === "normal" ? 18 : 34;
     ctx.fillStyle = metal(ctx, card.tier, x, y, width, height);
     round(ctx, x - 8, y - 8, width + 16, height + 16, 24);
     ctx.fill();

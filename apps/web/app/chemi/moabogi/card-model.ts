@@ -22,14 +22,14 @@ export type OverviewResult = {
   sunSigns: ZodiacSign[];
 };
 
-export type CardTier = "bronze" | "silver" | "gold" | "legend";
+export type CardTier = "normal" | "rare" | "epic" | "legend";
 
-/** 카드 등급은 총점 등급 이름 그대로 따른다: 쉬어 가는 날·조심 = 브론즈, 무난 = 실버, 좋은 날 = 골드, 가장 좋은 날 = 레전드. */
+/** 카드 등급은 총점 등급을 따른다: 쉬어 가는 날·조심 = 노멀, 무난 = 레어, 좋은 날 = 에픽, 가장 좋은 날 = 레전드. 패스포트 등급 이름(브론즈·실버·골드)은 쓰지 않는다. */
 export function cardTier(gradeMin: number): CardTier {
   if (gradeMin >= 90) return "legend";
-  if (gradeMin >= 80) return "gold";
-  if (gradeMin >= 70) return "silver";
-  return "bronze";
+  if (gradeMin >= 80) return "epic";
+  if (gradeMin >= 70) return "rare";
+  return "normal";
 }
 
 /** 서버가 주는 행운색 이름(한국어)의 견본 색. 다섯 가지뿐이다. */
@@ -83,7 +83,7 @@ export function fortuneCardModel(data: OverviewResult, copy: typeof catalog, loc
   const language = parseAppLocale(locale);
   const gradeName = (min: number) => [ui.gradeRest, ui.gradeCare, ui.gradeEven, ui.gradeGood, ui.gradePeak][(min - 50) / 10]!;
   const tier = cardTier(r.grade.min);
-  const tierName = { bronze: home.overviewCardBronze, silver: home.overviewCardSilver, gold: home.overviewCardGold, legend: home.overviewCardLegend }[tier];
+  const tierName = { normal: home.overviewCardNormal, rare: home.overviewCardRare, epic: home.overviewCardEpic, legend: home.overviewCardLegend }[tier];
 
   const evidence = r.fortune.evidence;
   const branch = branches.indexOf(evidence.dayPillar.slice(-1) as Branch);

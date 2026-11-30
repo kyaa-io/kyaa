@@ -8,6 +8,8 @@ import { fitText, wrapLines } from "./card-canvas";
 import { cardTier, dayArt, faceArt, fortuneCardAlt, fortuneCardModel, frameArt, signArt, type OverviewResult } from "./card-model";
 import { localizedTarot, localizedTarotLocales } from "./tarot-names";
 import { OverviewView } from "./view";
+import { levelLabel } from "@/features/passport/domain/passport-read-model";
+import { PLATFORM_FAN_TIERS } from "@/features/rankings/domain/types";
 
 // jsdom 에는 캔버스가 없다. 그림은 실제 앱 캡처로 확인하고, 여기서는 카드에 들어가는 값과 화면 구성을 본다.
 vi.mock("./card-canvas", async (original) => ({
@@ -40,7 +42,7 @@ for (const locale of locales) {
   it(`${locale}: 카드에 머리·그림 세 장·결과 표·분야 점수가 빈 자리표시 없이 그 언어로 들어간다`, async () => {
     const catalog = await load(locale);
     const card = fortuneCardModel(result, catalog, locale, "elina", locale === "ko" ? "보석" : "Mina");
-    expect(card.tier).toBe("gold");
+    expect(card.tier).toBe("epic");
     expect(card.picks.map(pick => pick.art)).toEqual(["/chemi/moabogi/day-08-v1.webp", "/chemi/moabogi/sign-taurus-v1.webp", "/chemi/tarot/card-03.webp"]);
     for (const src of [...card.picks.map(pick => pick.art), card.avatar, frameArt(card.tier)]) expect(existsSync(asset(src)), src).toBe(true);
     expect(card.rows).toHaveLength(3);
@@ -89,12 +91,22 @@ it("별명이 없으면 이름 자리를 비우지 않고 날짜만 적는다", 
 });
 
 it("등급은 총점 등급 이름을 따른다", () => {
-  expect([50, 60, 70, 80, 90].map(cardTier)).toEqual(["bronze", "bronze", "silver", "gold", "legend"]);
+  expect([50, 60, 70, 80, 90].map(cardTier)).toEqual(["normal", "normal", "rare", "epic", "legend"]);
+});
+
+it("카드 등급 이름은 13개 언어 모두 패스포트 등급 이름과 겹치지 않는다", async () => {
+  for (const locale of locales) {
+    const { home } = await load(locale);
+    const passport = PLATFORM_FAN_TIERS.flatMap(tier => [tier, levelLabel(locale, tier)]).map(name => name.toLowerCase());
+    const cards = [home.overviewCardNormal, home.overviewCardRare, home.overviewCardEpic, home.overviewCardLegend];
+    expect(new Set(cards).size, locale).toBe(4);
+    for (const name of cards) expect(passport, `${locale} ${name}`).not.toContain(name.toLowerCase());
+  }
 });
 
 it("띠 12장·별자리 12장·등급 바탕 4장·최애 얼굴 4장이 모두 있다", () => {
   const all = [...branches.map((_, index) => dayArt(index)), ...zodiacSigns.map(signArt),
-    ...(["bronze", "silver", "gold", "legend"] as const).map(frameArt), ...["changha", "elina", "yuna", "dosa"].map(faceArt)];
+    ...(["normal", "rare", "epic", "legend"] as const).map(frameArt), ...["changha", "elina", "yuna", "dosa"].map(faceArt)];
   expect(all.filter(src => !existsSync(asset(src)))).toEqual([]);
 });
 
