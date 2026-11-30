@@ -57,13 +57,14 @@ export function stageGaugeCells(stage: Pick<FanStageProgress, "next" | "remainin
   return { cells: MAX_STAGE_CELLS, filled: stage.remaining > 0 ? Math.min(MAX_STAGE_CELLS - 1, percent > 0 ? Math.max(1, ratio) : 0) : MAX_STAGE_CELLS };
 }
 
-const GAUGE_ICON = { ink: "/images/passport/gauge/ink.webp", stamp: "/images/passport/gauge/stamp.webp", heart: "/images/passport/gauge/heart.webp" } as const;
+const GAUGE_ICON = { ink: "/images/passport/gauge/ink.webp", stamp: "/images/passport/gauge/stamp.webp" } as const;
 
-/** 다음 단계까지: 서버의 단계 진행(stageProgress)만 읽는다(BUGS-1846). 없으면 다음 단계를 말하지 않는다. */
+/** 다음 단계까지: 서버의 단계 진행(stageProgress)만 읽는다(BUGS-1846). 없거나, 남은 수를 없어진 하트로 세면 다음 단계를 말하지 않는다. */
 export function nextTierStep(locale: AppLocale, passport: NonNullable<Creator["passport"]>) {
   const stage = passport.stageProgress;
   if (!stage) return null;
-  return { percent: stage.progressPercent, text: fanStageNextText(locale, stage) ?? myHomeText(locale, "topTier"), icon: stage.unit === "stamps" ? GAUGE_ICON.stamp : stage.unit === "hearts" ? GAUGE_ICON.heart : GAUGE_ICON.ink, ...stageGaugeCells(stage) };
+  const text = stage.next ? fanStageNextText(locale, stage) : myHomeText(locale, "topTier");
+  return text ? { percent: stage.progressPercent, text, icon: stage.unit === "stamps" ? GAUGE_ICON.stamp : GAUGE_ICON.ink, ...stageGaugeCells(stage) } : null;
 }
 
 /** 이름 옆 태그와 카드가 같은 등급 이름을 쓴다. */

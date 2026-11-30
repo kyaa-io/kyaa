@@ -40,7 +40,7 @@ function OwnedHeaderStatus({ locale }: { locale: AppLocale }) {
   const wallet = useGroupResource(auth.authenticated ? "/api/me/wallet" : null, parseWallet);
   const retryWallet = wallet.retry;
   const retryBias = bias.retry;
-  // A point or heart change (earn, exchange) re-reads both numbers so the chip rolls to the new value without a reload.
+  // A point change (earn, exchange) re-reads the wallet and the favorite so the chip rolls to the new value without a reload.
   useEffect(() => {
     const refresh = () => { retryWallet(); retryBias(); };
     window.addEventListener(GROUP_WALLET_CHANGED_EVENT, refresh);

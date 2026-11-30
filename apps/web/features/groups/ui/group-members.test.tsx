@@ -54,9 +54,10 @@ describe("fan list controls", () => {
 });
 
 describe("sorted fan rows", () => {
-  it("shows hearts, zero stamps, first heart date and no identifier-dependent profile action", () => {
+  it("shows stamps in stamp order without a heart badge, the 찐팬 date and no identifier-dependent profile action", () => {
     render(<GroupMembers pageId={page} locale="ko" member/>);
-    expect(screen.getByText(fan.nickname)).toBeVisible(); expect(screen.getByLabelText("하트 2")).toBeVisible();
+    expect(screen.getByText(fan.nickname)).toBeVisible(); expect(screen.getByText("누적 스탬프 많은 순")).toBeVisible();
+    expect(document.querySelector('[data-reward-kind="heart"]')).toBeNull(); expect(document.body.textContent).not.toMatch(/하트/);
     expect(screen.getByText(fan.nickname).parentElement).toContainElement(screen.getByRole("img", { name: "골드" }));
     expect(screen.getByRole("listitem")).toHaveTextContent("누적 스탬프 0");
     expect(screen.getByText(fanListTime(fan.first_jjinfan_at, "ko"))).toHaveAttribute("datetime", fan.first_jjinfan_at);
@@ -71,10 +72,10 @@ describe("sorted fan rows", () => {
     expect(badge).toHaveTextContent("Ⅱ");
     expect(screen.getByText(fan.nickname).parentElement).toContainElement(badge);
   });
-  it("keeps 0 hearts and omits a nonexistent first-heart date", () => {
+  it("draws no zero heart and omits a nonexistent 찐팬 date", () => {
     resource.data = { items: [{ ...fan, hearts: 0, first_jjinfan_at: null }], nextCursor: null };
     render(<GroupMembers pageId={page} locale="ko" member/>);
-    expect(screen.getByLabelText("하트 0")).toBeVisible(); expect(screen.getByRole("listitem").querySelector("time")).toBeNull();
+    expect(document.querySelector('[data-reward-kind="heart"]')).toBeNull(); expect(screen.getByRole("listitem").querySelector("time")).toBeNull();
   });
   it("appends the next page and resets its cursor on a new search", async () => {
     resource.data = { items: [fan], nextCursor: "opaque-next" };
@@ -105,14 +106,14 @@ describe("sorted fan rows", () => {
   });
 });
 
-it("preserves the existing ranking and my rank behavior", () => {
+it("preserves the points ranking and shows no heart-ranking row of my own", () => {
   resource.data = { items: [{ ...fan, profileId: page, role: "member", rank: 17, points: 120 }], nextCursor: null, ranking: { available: true, reason: null, fanCount: 120, asOf: "2026-11-01T00:00:00Z" } };
   ranked.state = { status: "ready", data: { rows: [], me: { rank: 140, score: 12, inTop: false } } };
   render(<GroupMembers pageId={page} locale="ko" member rankingsSlug="nchive" inTab presentation={{ creatorName: "아티스트", subtitles: {} }}/>);
   fireEvent.click(screen.getByRole("button", { name: "팬 랭킹" }));
   expect(screen.getByRole("heading", { level: 3, name: "아티스트 팬 랭킹" })).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "팬 점수" }));
-  expect(screen.getByText("120 점")).toBeVisible(); expect(screen.getByText("140")).toBeVisible(); expect(screen.getByText("12 점")).toBeVisible();
+  expect(screen.getByText("120 점")).toBeVisible(); expect(screen.queryByText("140")).toBeNull(); expect(screen.queryByText("12 점")).toBeNull();
   expect(screen.getByRole("link", { name: "팬 랭킹" })).toHaveAttribute("href", "/rankings/nchive?locale=ko");
 });
 

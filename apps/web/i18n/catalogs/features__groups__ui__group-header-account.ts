@@ -10,6 +10,5 @@ export const messages = {
   "accountOpenPage": {"ja": "ファンページを開設", "zh-Hans": "开设粉丝页面", "zh-Hant": "開設粉絲頁面", "es": "Abrir página de fans", "id": "Buka halaman penggemar", "vi": "Mở trang người hâm mộ", "th": "เปิดหน้าแฟนคลับ", "pt": "Abrir página de fãs", "fr": "Ouvrir une page de fans", "ru": "Открыть фан-страницу"},
   "accountLogout": {"ja": "ログアウト", "zh-Hans": "退出登录", "zh-Hant": "登出", "es": "Cerrar sesión", "id": "Keluar", "vi": "Đăng xuất", "th": "ออกจากระบบ", "pt": "Sair", "fr": "Se déconnecter", "ru": "Выйти"},
   "accountChoose": {"ja": "推しを選ぶ", "zh-Hans": "选择我的最爱", "zh-Hant": "選擇我的最愛", "es": "Elegir favorito", "id": "Pilih favorit", "vi": "Chọn thần tượng", "th": "เลือกคนโปรด", "pt": "Escolher favorito", "fr": "Choisir un favori", "ru": "Выбрать кумира"},
-  "accountHearts": {"ja": "{1} ハート {0}", "zh-Hans": "{1} 爱心 {0}", "zh-Hant": "{1} 愛心 {0}", "es": "{0} corazones para {1}", "id": "{0} hati untuk {1}", "vi": "{0} tim cho {1}", "th": "{1} หัวใจ {0}", "pt": "{0} corações para {1}", "fr": "{0} cœurs pour {1}", "ru": "{0} сердец для {1}"},
   "accountPoints": {"ja": "ポイント {0}", "zh-Hans": "积分 {0}", "zh-Hant": "點數 {0}", "es": "{0} puntos", "id": "{0} poin", "vi": "{0} điểm", "th": "{0} แต้ม", "pt": "{0} pontos", "fr": "{0} points", "ru": "{0} баллов"}
 } satisfies Record<string, TranslatedMessage>;

@@ -16,34 +16,29 @@ export const dukjilStanSource = {
   certKindYoutube: { ko: "유튜브 구독", en: "YouTube subscription" },
   certKindDonation: { ko: "라이브 후원", en: "Live donation" },
   certKindFancafe: { ko: "팬카페 가입", en: "Fan cafe membership" },
-  heartTitle: { ko: "하트 응원", en: "Cheer with hearts" },
   heartGo: { ko: "{0} 응원하러 가기", en: "Cheer for {0}" },
   heartPick: { ko: "모임에 가입해보세요", en: "Join a community" },
   walletNextTicket: { ko: "응모권까지 {0}P", en: "{0}P to a ticket" },
   walletExchangeReady: { ko: "교환 가능", en: "Ready to exchange" },
-  // C9 (feedback C): the 덕질 wallet's two flows, points → tickets → lucky draw and stamps → hearts → cheering the favorite.
+  // C9 (feedback C): the 덕질 wallet's flow names.
   stanFlowStamps: { ko: "스탬프", en: "Stamps" },
-  stanFlowHearts: { ko: "하트", en: "Hearts" },
   stanFlowCheer: { ko: "최애 응원", en: "Cheer" },
   stanWalletFlows: { ko: "내 지갑", en: "My wallet" },
   // F2 (feedback F): the one entry to the 덕질 rules, in place of the help buttons.
   stanGuide: { ko: "안내", en: "Guide" },
   // 사용자 11/11 12:45: the wallet guide is a small ? next to the heading; this is its name.
   stanGuideLabel: { ko: "지갑 안내", en: "Wallet guide" },
-  // 대표 11/11: the hearts column's button (a full stamp page becomes a heart, after the rewarded ad).
   stanClaim: { ko: "받기", en: "Claim" },
   // 사용자 12:26: with no rewarded ad unit (production today) the two wallet buttons read 준비 중, disabled.
   stanPreparing: { ko: "준비 중", en: "Coming soon" },
   // 사용자 13:28 시안: each column ends with its rule line, and a full stamp bar reads 받기 가능.
   stanRuleTicket: { ko: "{0}P마다 응모권 1장", en: "1 ticket per {0}P" },
-  stanRuleHeart: { ko: "스탬프 {0}개마다 하트 1개", en: "1 heart per {0} stamps" },
   stanClaimReady: { ko: "받기 가능", en: "Ready to claim" },
   // 대표 11/13 09:39: 덕질 has two sections, 럭키드로우 and 덕질 미션, each headed by a one-line swap (my balance → what I get).
   stanMissionsSection: { ko: "덕질 미션", en: "Missions" },
   // 사용자 11/13 11:2x: signed out, 덕질 is one login gate over the blurred page.
   stanGateTitle: { ko: "로그인하고 덕질 시작하기", en: "Sign in to start" },
   stanGetTicket: { ko: "응모권 +1장", en: "+1 ticket" },
-  stanGetHeart: { ko: "하트 +1개", en: "+1 heart" },
   stanHeld: { ko: "보유 {0}", en: "{0} held" },
   // 대표 11/13 20:36: −100P read as a loss; the converter labels its two amounts instead of signing them (Uniswap 매도/매수, Wise 송금액/수령액).
   stanSpend: { ko: "사용", en: "You use" },
@@ -70,8 +65,5 @@ export const dukjilStanSource = {
   luckyNoFavorite: { ko: "최애의 럭키드로우가 여기에 보여요", en: "Your favorite's lucky draws show here" },
   cheerRank: { ko: "크리에이터 순위 {0}위", en: "Creator rank #{0}" },
   cheerRankOut: { ko: "크리에이터 순위 20위 밖", en: "Outside the top 20" },
-  cheerMyHearts: { ko: "내 하트", en: "My hearts" },
-  // 사용자 결정 B (2026-11-09 20:36): a full page becomes a heart only by 받기 on the mission book, so the wallet never reads as automatic.
-  cheerNextHeart: { ko: "{0}칸 더 모으면 받기", en: "{0} more to claim" },
   cheerFanRanking: { ko: "팬 순위 보기", en: "See fan ranking" },
 } as const;

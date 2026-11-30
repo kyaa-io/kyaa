@@ -673,30 +673,6 @@ export const messages = {
     "fr": "Commencer l'activité de fan du jour",
     "ru": "Начать фан-активность на сегодня"
   },
-  "dkgHeartTitle": {
-    "ja": "マスを埋めるとハートになります",
-    "zh-Hans": "集满格子就能换成爱心",
-    "zh-Hant": "集滿格子就能換成愛心",
-    "es": "Los espacios completos se convierten en un corazón",
-    "id": "Kotak yang terisi menjadi hati",
-    "vi": "Ô đã đầy sẽ thành một trái tim",
-    "th": "ช่องที่เต็มจะกลายเป็นหัวใจ",
-    "pt": "Espaços preenchidos viram um coração",
-    "fr": "Les cases remplies deviennent un cœur",
-    "ru": "Заполненные ячейки превращаются в сердце"
-  },
-  "dkgHeartLead": {
-    "ja": "ミッションブック1ページの{0}マスをすべて埋めて受け取ると、ハートが{1}個たまります。",
-    "zh-Hans": "集满任务册一页的{0}个格子并领取，就能获得{1}个爱心。",
-    "zh-Hant": "集滿任務冊一頁的{0}個格子並領取，就能獲得{1}個愛心。",
-    "es": "Completa los {0} espacios de una página del libro de misiones y reclámala para obtener {1} corazón.",
-    "id": "Isi semua {0} kotak di satu halaman buku misi lalu klaim untuk mendapat {1} hati.",
-    "vi": "Điền đủ {0} ô trên một trang sổ nhiệm vụ rồi nhận để có {1} trái tim.",
-    "th": "เติมครบ {0} ช่องในหนึ่งหน้าสมุดภารกิจแล้วกดรับ จะได้หัวใจ {1} ดวง",
-    "pt": "Preencha os {0} espaços de uma página do livro de missões e resgate para ganhar {1} coração.",
-    "fr": "Remplissez les {0} cases d'une page du carnet de missions et réclamez-la pour obtenir {1} cœur.",
-    "ru": "Заполните все {0} ячеек страницы книги миссий и заберите награду — вы получите {1} сердце."
-  },
   "dkgRankTitle": {
     "ja": "ランキング",
     "zh-Hans": "排行榜",
@@ -708,18 +684,6 @@ export const messages = {
     "pt": "Rankings",
     "fr": "Classements",
     "ru": "Рейтинги"
-  },
-  "dkgRankLead": {
-    "ja": "ハートとファン活動でファンページの順位を見られます。",
-    "zh-Hans": "可以按爱心和追星活动查看粉丝页排名。",
-    "zh-Hant": "可以按愛心和追星活動查看粉絲頁排名。",
-    "es": "Mira el ranking de páginas de fans por corazones y actividad.",
-    "id": "Lihat peringkat halaman fan berdasarkan hati dan aktivitas fan.",
-    "vi": "Xem xếp hạng trang fan theo trái tim và hoạt động fan.",
-    "th": "ดูอันดับแฟนเพจตามหัวใจและกิจกรรมแฟน",
-    "pt": "Veja o ranking das páginas de fãs por corações e atividade.",
-    "fr": "Consultez le classement des pages de fans par cœurs et activité.",
-    "ru": "Смотрите рейтинг страниц фанатов по сердцам и активности."
   },
   "dkgRankChallenge": {
     "ja": "各ファンページに、真のファン{0}人を集めるチャレンジがあります。",

@@ -31,7 +31,7 @@ const returnTo=(link:HTMLElement)=>new URL(link.getAttribute("href")!,"https://k
 it("audit 7: lists public fans without calling the member APIs, and rows expose no profile action",async()=>{
  routes={"/public-people":{items:[{nickname:"공개 팬",avatarUrl:"/images/avatars/star-pink.webp",tier:"Silver",hearts:3,stamps:2,first_jjinfan_at:null},{nickname:"둘째 팬",avatarUrl:null,tier:null,hearts:0,stamps:0,first_jjinfan_at:null}],nextCursor:null}};
  render(<GroupMembers pageId={pageId} locale="ko" member={false} rankingsSlug="elina" inTab presentation={{creatorName:"엘리나",subtitles:{}}}/>);
- expect(await screen.findByText("공개 팬")).toBeVisible();expect(screen.getByRole("img",{name:levelLabel("ko","Silver")})).toBeVisible();expect(screen.getByLabelText(dukjilText("ko","missionHearts",[3]))).toBeVisible();
+ expect(await screen.findByText("공개 팬")).toBeVisible();expect(screen.getByRole("img",{name:levelLabel("ko","Silver")})).toBeVisible();expect(document.querySelector('[data-reward-kind="heart"]')).toBeNull();expect(document.body.textContent).not.toMatch(/하트/);expect(screen.getByText("누적 스탬프 많은 순")).toBeVisible();
  expect(privateCalls()).toEqual([]);
  expect(screen.queryByRole("link",{name:/공개 팬/})).toBeNull();expect(screen.queryByText("프로필 보기")).toBeNull();expect(screen.queryByRole("button",{name:/DM/})).toBeNull();
 });
@@ -56,26 +56,28 @@ it("audit 7: the friends tab alone is locked and returns to the members tab afte
  expect(returnTo(await screen.findByRole("link",{name:"Log in"}))).toBe("/elina?locale=en&tab=members");
  expect(privateCalls()).toEqual([]);
 });
-it("audit 7: the ranking tab reads the filtered public ranking, never the unfiltered page ranking",async()=>{
- routes={"/public-ranking":{computedAt:"2026-11-06T00:00:00Z",rows:[{rank:3,score:9,nickname:"랭킹 팬",characterId:"star-pink"}]},"/jjinfan-challenge":{count:3,target:100}};
+const board=(extra:object={})=>({metric:"dukjil",period:"week",periodStart:"2026-11-23",computedAt:"2026-11-28T09:00:00Z",rows:[],me:null,total:0,...extra});
+it("audit 7: the signed-out ranking tab shows the same public 덕질 board members see, never the heart ranking",async()=>{
+ routes={"/api/pages/elina/rankings":board({rows:[{rank:3,score:9,nickname:"랭킹 팬",characterId:"star-pink",isMe:false}],total:1}),"/jjinfan-challenge":{count:3,target:100}};
  render(<GroupMembers pageId={pageId} locale="ko" member={false} rankingsSlug="elina"/>);
  fireEvent.click(screen.getByRole("button",{name:"팬 랭킹"}));
  expect(await screen.findByText("랭킹 팬")).toBeVisible();
- expect(urls.some(url=>url.includes(`/api/groups/${pageId}/public-ranking`))).toBe(true);expect(urls.some(url=>url.includes("/api/pages/elina/rankings"))).toBe(false);expect(privateCalls()).toEqual([]);
+ expect(urls.some(url=>url.includes("/api/pages/elina/rankings?metric=dukjil&period=week"))).toBe(true);expect(urls.some(url=>url.includes("public-ranking")||url.includes("metric=hearts"))).toBe(false);
+ expect(document.body.textContent).not.toMatch(/하트/);expect(privateCalls()).toEqual([]);
 });
 it("audit 7: under the member rule the signed-out ranking keeps the section and says when it opens, with no names",async()=>{
- routes={"/public-ranking":{computedAt:null,rows:[],available:false},"/jjinfan-challenge":{count:3,target:100}};
+ routes={"/api/pages/elina/rankings":board({computedAt:null,available:false}),"/jjinfan-challenge":{count:3,target:100}};
  render(<GroupMembers pageId={pageId} locale="ko" member={false} rankingsSlug="elina"/>);
  fireEvent.click(screen.getByRole("button",{name:"팬 랭킹"}));
  expect(await screen.findByText("활동한 팬 100명부터 랭킹이 열려요.")).toBeVisible();
  expect(screen.getByRole("button",{name:"팬 랭킹"})).toHaveAttribute("aria-pressed","true");
  expect(screen.queryByText("아직 순위가 없어요")).toBeNull();expect(privateCalls()).toEqual([]);
 });
-it("audit 7: an open ranking with no rows yet keeps its own message, and the old server without the key still lists",async()=>{
- routes={"/public-ranking":{computedAt:null,rows:[]},"/jjinfan-challenge":{count:3,target:100}};
+it("audit 7: an open ranking with no rows yet keeps its own message",async()=>{
+ routes={"/api/pages/elina/rankings":board(),"/jjinfan-challenge":{count:3,target:100}};
  render(<GroupMembers pageId={pageId} locale="ko" member={false} rankingsSlug="elina"/>);
  fireEvent.click(screen.getByRole("button",{name:"팬 랭킹"}));
- await waitFor(()=>expect(urls.some(url=>url.includes("/public-ranking"))).toBe(true));
+ expect(await screen.findByText("아직 순위가 없어요")).toBeVisible();
  expect(screen.queryByText("활동한 팬 100명부터 랭킹이 열려요.")).toBeNull();
 });
 it("audit 8: shows room names, count and entry tier from the public read only; rows lead to login",async()=>{

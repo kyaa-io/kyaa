@@ -1,23 +1,19 @@
 "use client";
-import { MemberAvatar } from "@/features/profile/ui/avatar";
-import { publicAuthorTierSchema } from "@/features/rewards/domain/public-author-tier";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Check, Coins, Gift, Heart, Plus, Ticket, UserPlus } from "@/components/fan-ui/fan-icons";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { Check, Coins, Gift, Plus, Ticket, UserPlus } from "@/components/fan-ui/fan-icons";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanSkeleton, FanSkeletonRows } from "@/components/fan-ui/fan-skeleton";
 import { FanLockedValue } from "@/components/fan-ui/fan-locked-value";
 import { FanState } from "@/components/fan-ui/fan-state";
-import { FanTabs } from "@/components/fan-ui/fan-tabs";
 import { resolveCreatorHeroImage } from "@/components/fan-ui/creator-image-config";
 import { fanLoginHref } from "@/components/login-href";
 import { dukjilText } from "@/features/dukjil/ui/dukjil-copy";
 import { parseDukjilAttendanceList, streakCells, streakBandPage } from "@/features/dukjil/domain/dukjil-ui";
 import { JOINED_PAGES_PATH, attendanceListPath } from "@/features/dukjil/ui/use-attended-anywhere";
 import { fanCommunitySchema } from "@/features/fanpage/domain/fan-community";
-import { leaderboardSchema } from "@/features/fanpage/domain/community";
 import { walletCopy } from "@/features/group-wallet/ui/copy";
 import { walletHistoryLabel } from "@/features/group-wallet/ui/history-label";
 import { rankingsText } from "@/features/rankings/ui/rankings-copy";
@@ -25,11 +21,9 @@ import { fanStageLabel, fanTierEntryKey } from "@/features/rewards/domain/fan-st
 import { FavoritePickMenu } from "@/features/selected-bias/ui/selected-bias-chip";
 import type { SelectedBias } from "@/features/selected-bias/ui/use-selected-bias";
 import { historySchema } from "@/server/group-wallet/domain";
-import { sortedFansSchema } from "@/server/group-members/sorted-domain";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
-import { groupDetailSchema, groupListSchema } from "../domain/contracts";
+import { groupListSchema } from "../domain/contracts";
 import { groupBenefitsCopy } from "./group-benefits-copy";
-import { groupMembersCopy } from "./group-members-copy";
 import { seeAllLabel } from "./group-directory";
 import { groupsCopy } from "./copy";
 import { GROUP_WALLET_CHANGED_EVENT, useGroupResource } from "./use-group-resource";
@@ -37,12 +31,8 @@ import { stanFavorite, useStanRank } from "./stan-lucky-cheer";
 import styles from "./duo-profile.module.css";
 
 const parseCommunity = (v: unknown) => fanCommunitySchema.parse(v);
-const parsePage = (v: unknown) => groupDetailSchema.parse(v);
-const parseFans = (v: unknown) => sortedFansSchema.parse(v);
-const parseRanking = (v: unknown) => leaderboardSchema.parse(v);
 const parseJoined = (v: unknown) => groupListSchema.parse(v);
 const parseHistory = (v: unknown) => historySchema.parse(v);
-const fallbackAvatar = "/images/avatars/fairy-cream.webp";
 type Props = { locale: AppLocale; bias: SelectedBias; guest: boolean };
 
 function DuoGuestPrompt({ locale }: { locale: AppLocale }) {
@@ -69,30 +59,6 @@ export function DuoProfile({ locale, bias, guest }: Props) {
           <Link className={styles.fanCount} href={`/${encodeURIComponent(favorite.slug)}?tab=members&locale=${locale}` as Route}>{fans.data ? rankingsText(locale, "rkJjinfanCount", [fans.data.fanCount.toLocaleString(locale)]) + (locale === "ko" ? "명" : "") : fans.error ? groupsCopy(locale).error : <FanSkeleton width={80} height={23} />}</Link></>}
       </div>
     </div>
-  </section>;
-}
-
-/** The existing public-people read supplies per-fan hearts; no invented values or joins by nickname. */
-export function DuoFanRail({ locale, bias, guest }: Props) {
-  const favorite = guest ? null : stanFavorite(bias), slug = favorite?.slug;
-  const [tab, setTab] = useState("fans"), c = groupMembersCopy(locale);
-  const page = useGroupResource(slug ? `/api/groups/resolve/${encodeURIComponent(slug)}` : null, parsePage);
-  const fans = useGroupResource(page.data ? `/api/groups/${page.data.page.id}/public-people?sort=hearts&mode=jjinfans&limit=5&locale=${locale}` : null, parseFans);
-  const ranking = useGroupResource(slug && tab === "ranking" ? `/api/celebrities/${encodeURIComponent(slug)}/leaderboard?locale=${toContentLocale(locale)}` : null, parseRanking);
-  const fanBody = guest ? <DuoGuestPrompt locale={locale} /> : !slug ? <FanState inline kind="empty" title={dukjilText(locale, "luckyNoFavorite")} />
-    : page.error || fans.error ? <FanState inline compact kind="error" title={c.error} actions={<FanAction variant="text" onClick={() => { page.retry(); fans.retry(); }}>{c.retry}</FanAction>} />
-    : page.loading || fans.loading || !fans.data ? <FanSkeletonRows rows={5} />
-    : <ul className={styles.fans}>{Array.from({ length:5 }, (_, i) => { const fan = fans.data?.items[i]; return <li data-row key={i} className={styles.fanRow} data-duo-fan-row>{fan ? <><span>{i+1}</span><MemberAvatar src={fan.avatarUrl ?? fallbackAvatar} size={40} tier={publicAuthorTierSchema.safeParse(fan.tier).data} /><strong>{fan.nickname}</strong><span className={styles.hearts}><Heart size={16} strokeWidth={1.5} aria-hidden="true" />{fan.hearts.toLocaleString(locale)}</span></> : i === 0 ? <span className={styles.emptyRow}>{c.empty}</span> : <span className={styles.placeholder} aria-hidden="true" />}</li>; })}</ul>;
-  const rankBody = guest ? <DuoGuestPrompt locale={locale} /> : !slug ? <FanState inline kind="empty" title={dukjilText(locale, "luckyNoFavorite")} />
-    : ranking.error ? <FanState inline compact kind="error" title={c.error} actions={<FanAction variant="text" onClick={ranking.retry}>{c.retry}</FanAction>} />
-    : ranking.loading || !ranking.data ? <FanSkeletonRows rows={5} />
-    : !ranking.data.available ? <FanState inline kind="empty" title={c.threshold} />
-    : <ul className={styles.fans}>{Array.from({ length:5 }, (_, i) => { const fan = ranking.data?.rows[i]; return <li data-row key={i} className={styles.fanRow}>{fan ? <><span>{fan.rank}</span><MemberAvatar src={fan.avatarUrl ?? fallbackAvatar} size={40} tier={publicAuthorTierSchema.safeParse(fan.tier).data} /><strong>{fan.nickname}</strong><span aria-label={c.points}>{fan.points.toLocaleString(locale)}P</span></> : <span className={styles.placeholder} aria-hidden="true" />}</li>; })}</ul>;
-  return <section className={styles.rail} id="stan-cheer" aria-label={dukjilText(locale, "stanFlowCheer")} data-duo-rail data-guest={guest || undefined}>
-    <FanTabs panels className={styles.tabs} label={c.title} current={tab} items={[
-      { key:"fans", label:rankingsText(locale, "rkJjinfanShort"), onSelect:()=>setTab("fans"), panel:<div className={styles.railBody}>{fanBody}</div> },
-      { key:"ranking", label:locale === "ko" ? "팬 순위" : c.ranking, onSelect:()=>setTab("ranking"), panel:<div className={styles.railBody}>{rankBody}</div> },
-    ]} />
   </section>;
 }
 

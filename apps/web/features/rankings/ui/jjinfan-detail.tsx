@@ -11,7 +11,7 @@ import { rankingsText } from "./rankings-copy";
 import styles from "./jjinfan-detail.module.css";
 
 /** Top of the 찐팬 100 challenge detail (/guide/jjinfan, 대표 2026-11-11): the 찐팬 count of the challenge in focus against 100 (0 when none is on or the read failed), what
- * the 100 opens, the administrator's last day and line, and a cheer button. The heart donation lives on its own page (heart-donation-detail). */
+ * the 100 opens, the administrator's last day and line, and a cheer button. */
 export function JjinfanChallengeDetail({ locale }: { locale: AppLocale }) {
   const { item } = useFeaturedChallenge(locale);
   const target = item?.target ?? 100, shown = Math.min(item?.count ?? 0, target);

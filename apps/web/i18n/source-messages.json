@@ -15647,24 +15647,6 @@
     "source": "features/dukjil/ui/dukjil-copy",
     "id": "features/dukjil/ui/dukjil-copy:missionPage"
   },
-  "missionHearts": {
-    "en": "Hearts {0}",
-    "ko": "하트 {0}",
-    "source": "features/dukjil/ui/dukjil-copy",
-    "id": "features/dukjil/ui/dukjil-copy:missionHearts"
-  },
-  "missionClaim": {
-    "en": "Claim heart",
-    "ko": "하트 받기",
-    "source": "features/dukjil/ui/dukjil-copy",
-    "id": "features/dukjil/ui/dukjil-copy:missionClaim"
-  },
-  "missionClaimed": {
-    "en": "Heart claimed",
-    "ko": "하트 받음",
-    "source": "features/dukjil/ui/dukjil-copy",
-    "id": "features/dukjil/ui/dukjil-copy:missionClaimed"
-  },
   "missionLocked": {
     "en": "Claim after verifying",
     "ko": "팬 인증 후 받기",
@@ -15676,12 +15658,6 @@
     "ko": "미션북을 불러오지 못했어요",
     "source": "features/dukjil/ui/dukjil-copy",
     "id": "features/dukjil/ui/dukjil-copy:missionLoadError"
-  },
-  "missionClaimFailed": {
-    "en": "Couldn't claim the heart",
-    "ko": "하트를 받지 못했어요",
-    "source": "features/dukjil/ui/dukjil-copy",
-    "id": "features/dukjil/ui/dukjil-copy:missionClaimFailed"
   },
   "missionSlotSubscription": {
     "en": "SNS post",
@@ -16109,12 +16085,6 @@
     "source": "features/rankings/ui/rankings-copy",
     "id": "features/rankings/ui/rankings-copy:rkGoalReached"
   },
-  "rkMyHearts": {
-    "en": "My hearts: {0}",
-    "ko": "내 하트 {0}개",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:rkMyHearts"
-  },
   "rkMyRank": {
     "en": "My rank",
     "ko": "내 순위",
@@ -16523,29 +16493,11 @@
     "source": "features/dukjil-guide/ui/guide-copy",
     "id": "features/dukjil-guide/ui/guide-copy:dkgCtaStartToday"
   },
-  "dkgHeartTitle": {
-    "en": "Filled slots become a heart",
-    "ko": "칸을 채우면 하트가 돼요",
-    "source": "features/dukjil-guide/ui/guide-copy",
-    "id": "features/dukjil-guide/ui/guide-copy:dkgHeartTitle"
-  },
-  "dkgHeartLead": {
-    "en": "Fill all {0} slots on a mission book page and claim it to collect {1} heart.",
-    "ko": "미션북 한 장의 {0}칸을 모두 채우고 받으면 하트 {1}개가 쌓여요.",
-    "source": "features/dukjil-guide/ui/guide-copy",
-    "id": "features/dukjil-guide/ui/guide-copy:dkgHeartLead"
-  },
   "dkgRankTitle": {
     "en": "Rankings",
     "ko": "랭킹",
     "source": "features/dukjil-guide/ui/guide-copy",
     "id": "features/dukjil-guide/ui/guide-copy:dkgRankTitle"
-  },
-  "dkgRankLead": {
-    "en": "See fan page rankings by hearts and fan activity.",
-    "ko": "하트와 덕질 활동으로 팬페이지 순위를 볼 수 있어요.",
-    "source": "features/dukjil-guide/ui/guide-copy",
-    "id": "features/dukjil-guide/ui/guide-copy:dkgRankLead"
   },
   "dkgRankChallenge": {
     "en": "Each fan page has a challenge to gather {0} true fans.",
@@ -16805,12 +16757,6 @@
     "source": "features/fan-profile/fan-profile-copy",
     "id": "features/fan-profile/fan-profile-copy:profFavorite"
   },
-  "profHearts": {
-    "en": "Hearts",
-    "ko": "하트",
-    "source": "features/fan-profile/fan-profile-copy",
-    "id": "features/fan-profile/fan-profile-copy:profHearts"
-  },
   "profPoints": {
     "en": "Points",
     "ko": "포인트",
@@ -16925,12 +16871,6 @@
     "source": "features/fan-profile/fan-profile-copy",
     "id": "features/fan-profile/fan-profile-copy:favCardJjinfan"
   },
-  "favCardHearts": {
-    "en": "{0} hearts",
-    "ko": "하트 {0}개",
-    "source": "features/fan-profile/fan-profile-copy",
-    "id": "features/fan-profile/fan-profile-copy:favCardHearts"
-  },
   "rkFanTab": {
     "en": "True fan ranking",
     "ko": "찐팬 순위",
@@ -16996,12 +16936,6 @@
     "ko": "찐팬 {0}",
     "source": "features/rankings/ui/rankings-copy",
     "id": "features/rankings/ui/rankings-copy:rkJjinfanCount"
-  },
-  "rkEmptyFans": {
-    "en": "No fan has sent a heart yet",
-    "ko": "아직 하트를 보낸 팬이 없어요",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:rkEmptyFans"
   },
   "rkUpdatedAt": {
     "en": "Updated {0}",
@@ -17098,114 +17032,6 @@
     "ko": "응원하러 가기",
     "source": "features/rankings/ui/rankings-copy",
     "id": "features/rankings/ui/rankings-copy:jjCheer"
-  },
-  "hdHomeTitle": {
-    "en": "Help {1} with {0}",
-    "ko": "{0} 함께 {1} 후원하자",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdHomeTitle"
-  },
-  "hdTitle": {
-    "en": "Donate to {1} with True Fan hearts, together with {0}",
-    "ko": "{0} 함께 찐팬 하트로 {1} 후원하기",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdTitle"
-  },
-  "hdCreatorDefault": {
-    "en": "Elina",
-    "ko": "엘리나",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdCreatorDefault"
-  },
-  "hdCauseDefault": {
-    "en": "people in need",
-    "ko": "불우이웃",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdCauseDefault"
-  },
-  "hdPitch": {
-    "en": "When 100 hearts fill up, we donate 1,000 KRW per heart",
-    "ko": "하트 100개가 모이면 1개당 1,000원을 후원해요",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdPitch"
-  },
-  "hdRecipientTitle": {
-    "en": "Recipient",
-    "ko": "후원처",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdRecipientTitle"
-  },
-  "hdRecipientPending": {
-    "en": "The recipient will be announced once confirmed",
-    "ko": "후원처는 확정 후 안내해요",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdRecipientPending"
-  },
-  "hdNamesPending": {
-    "en": "The name list will be shared once the recipient is confirmed",
-    "ko": "이름 목록은 후원처 확정 후 안내해요",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdNamesPending"
-  },
-  "hdStepsTitle": {
-    "en": "How to join",
-    "ko": "참여 방법",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdStepsTitle"
-  },
-  "hdStepPassport": {
-    "en": "Get the {0} passport",
-    "ko": "{0} 패스포트 받기",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdStepPassport"
-  },
-  "hdStepPassportGo": {
-    "en": "Get",
-    "ko": "받기",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdStepPassportGo"
-  },
-  "hdStepStamps": {
-    "en": "Collect {0} stamps by cheering",
-    "ko": "덕질로 스탬프 {0}개 모으기",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdStepStamps"
-  },
-  "hdStepStampKinds": {
-    "en": "Check-in, comment, post and share stamps",
-    "ko": "출석, 댓글, 글쓰기, 공유 스탬프",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdStepStampKinds"
-  },
-  "hdStepStampsGo": {
-    "en": "Do missions",
-    "ko": "미션 하기",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdStepStampsGo"
-  },
-  "hdStepHeart": {
-    "en": "Claim a heart",
-    "ko": "하트 받기",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdStepHeart"
-  },
-  "hdStepHeartValue": {
-    "en": "1 heart = 1,000 KRW donated",
-    "ko": "하트 1개 = 1,000원 후원",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdStepHeartValue"
-  },
-  "hdStepHeartGo": {
-    "en": "Claim",
-    "ko": "하트 받기",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdStepHeartGo"
-  },
-  "hdStepDone": {
-    "en": "Done",
-    "ko": "완료",
-    "source": "features/rankings/ui/rankings-copy",
-    "id": "features/rankings/ui/rankings-copy:hdStepDone"
   },
   "jjBannerDesc": {
     "en": "Rankings open once 100 true fans gather",
@@ -17411,12 +17237,6 @@
     "source": "features/groups/ui/group-header-account",
     "id": "features/groups/ui/group-header-account:accountChoose"
   },
-  "accountHearts": {
-    "en": "{0} hearts for {1}",
-    "ko": "{1} 하트 {0}",
-    "source": "features/groups/ui/group-header-account",
-    "id": "features/groups/ui/group-header-account:accountHearts"
-  },
   "accountPoints": {
     "en": "{0} points",
     "ko": "포인트 {0}",
@@ -17434,12 +17254,6 @@
     "en": "My fan activity",
     "source": "components/fan-shell/fan-header-status",
     "id": "components/fan-shell/fan-header-status:headerStatusStatus"
-  },
-  "headerStatusHearts": {
-    "ko": "하트",
-    "en": "Hearts",
-    "source": "components/fan-shell/fan-header-status",
-    "id": "components/fan-shell/fan-header-status:headerStatusHearts"
   },
   "m3c1a7e0d52b4": {
     "en": "Check-in",

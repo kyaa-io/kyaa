@@ -13,18 +13,6 @@ export const messages = {
     "fr": "Favori : {0}",
     "ru": "Любимчик: {0}"
   },
-  "profHearts": {
-    "ja": "ハート",
-    "zh-Hans": "爱心",
-    "zh-Hant": "愛心",
-    "es": "Corazones",
-    "id": "Hati",
-    "vi": "Tim",
-    "th": "หัวใจ",
-    "pt": "Corações",
-    "fr": "Cœurs",
-    "ru": "Сердца"
-  },
   "profPoints": {
     "ja": "ポイント",
     "zh-Hans": "积分",
@@ -252,17 +240,5 @@ export const messages = {
     "pt": "Fãs fiéis {0}",
     "fr": "Vrais fans {0}",
     "ru": "Преданные фанаты: {0}"
-  },
-  "favCardHearts": {
-    "ja": "ハート {0}個",
-    "zh-Hans": "{0} 个爱心",
-    "zh-Hant": "{0} 個愛心",
-    "es": "{0} corazones",
-    "id": "{0} hati",
-    "vi": "{0} tim",
-    "th": "{0} หัวใจ",
-    "pt": "{0} corações",
-    "fr": "{0} cœurs",
-    "ru": "Сердец: {0}"
   }
 } satisfies Record<string, TranslatedMessage>;
