@@ -1,7 +1,6 @@
 import { FanText } from "@/components/fan-ui/fan-text";
+import { formatMileage } from "@/i18n/format-mileage";
 
-import { extraGameUnit } from "@/features/chemi/ui/extra-play-copy";
-
-export function SpentPoints({ points }: { points: number }) {
-  return <FanText role="label"><span role="status">−{points}{extraGameUnit(points)}</span></FanText>;
+export function SpentPoints({ points, locale }: { points: number; locale: string }) {
+  return <FanText role="label"><span role="status">−{formatMileage(points, locale)}</span></FanText>;
 }

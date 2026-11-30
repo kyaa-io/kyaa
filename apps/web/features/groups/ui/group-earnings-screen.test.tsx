@@ -17,7 +17,7 @@ afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 it('uses the actual owner API and displays a verified amount without invented activity titles',async()=>{
  render(<GroupEarningsScreen pageId={pageId} locale='ko' cursor='opaque+/='/ >);
  expect(await screen.findByText('원문 활동')).toBeInTheDocument();
- expect(screen.getByText('+37P')).toBeInTheDocument();
+ expect(screen.getByText('+37 마일리지')).toBeInTheDocument();
  await waitFor(()=>expect(fetch).toHaveBeenCalledWith(`/api/groups/${pageId}/earnings?limit=30&cursor=opaque%2B%2F%3D`,expect.anything()));
  expect(screen.getByRole('link',{name:'더 보기'})).toHaveAttribute('href',`/pages/groups/${pageId}/earnings?locale=ko&cursor=opaque%2B%2F%3D`);
 });
@@ -36,7 +36,7 @@ it('preserves result links and omits fictional amounts for pending/corrected rec
  vi.stubGlobal('fetch',vi.fn(async()=>Response.json({entries:[{...entry,status:'corrected',netAmount:0}],nextCursor:null})));
  render(<GroupEarningsScreen pageId={pageId} locale='ko' cursor='opaque+/='/ >);
  expect(await screen.findByRole('link',{name:'상세: 원문 활동'})).toHaveAttribute('href',`/pages/groups/${pageId}/earnings/${encodeURIComponent(entry.entryKey)}?locale=ko&cursor=opaque%2B%2F%3D`);
- expect(screen.queryByText(/0P/)).toBeNull();
+ expect(screen.queryByText(/0 마일리지/)).toBeNull();
 });
 it.each([403,404])('shows unavailable without private server messages (%i)',async status=>{
  vi.stubGlobal('fetch',vi.fn(async()=>Response.json({error:{code:'PRIVATE_OWNER_MESSAGE'}},{status})));
@@ -56,7 +56,7 @@ it('shows one recoverable error and retries the same cursor',async()=>{
 it('does not turn a malformed response into empty/zero data',async()=>{
  vi.stubGlobal('fetch',vi.fn(async()=>Response.json({entries:[{...entry,netAmount:'37'}],nextCursor:null})));
  render(<GroupEarningsScreen pageId={pageId} locale='ko'/>);
- expect(await screen.findByRole('alert')).toBeInTheDocument();expect(screen.queryByText('+37P')).toBeNull();
+ expect(await screen.findByRole('alert')).toBeInTheDocument();expect(screen.queryByText('+37 마일리지')).toBeNull();
 });
 it('keeps restoring and guest state separate and preserves safe login return',async()=>{
  auth.ready=false;const view=render(<GroupEarningsScreen pageId={pageId} locale='ja' cursor='opaque+/='/ >);

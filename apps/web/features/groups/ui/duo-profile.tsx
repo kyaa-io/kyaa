@@ -13,6 +13,7 @@ import { FanState } from "@/components/fan-ui/fan-state";
 import { FanTabs } from "@/components/fan-ui/fan-tabs";
 import { resolveCreatorHeroImage } from "@/components/fan-ui/creator-image-config";
 import { fanLoginHref } from "@/components/login-href";
+import { formatMileage } from "@/i18n/format-mileage";
 import { dukjilText } from "@/features/dukjil/ui/dukjil-copy";
 import { parseDukjilAttendanceList, streakCells, streakBandPage } from "@/features/dukjil/domain/dukjil-ui";
 import { JOINED_PAGES_PATH, attendanceListPath } from "@/features/dukjil/ui/use-attended-anywhere";
@@ -87,7 +88,7 @@ export function DuoFanRail({ locale, bias, guest }: Props) {
     : ranking.error ? <FanState inline compact kind="error" title={c.error} actions={<FanAction variant="text" onClick={ranking.retry}>{c.retry}</FanAction>} />
     : ranking.loading || !ranking.data ? <FanSkeletonRows rows={5} />
     : !ranking.data.available ? <FanState inline kind="empty" title={c.threshold} />
-    : <ul className={styles.fans}>{Array.from({ length:5 }, (_, i) => { const fan = ranking.data?.rows[i]; return <li data-row key={i} className={styles.fanRow}>{fan ? <><span>{fan.rank}</span><MemberAvatar src={fan.avatarUrl ?? fallbackAvatar} size={40} tier={publicAuthorTierSchema.safeParse(fan.tier).data} /><strong>{fan.nickname}</strong><span aria-label={c.points}>{fan.points.toLocaleString(locale)}P</span></> : <span className={styles.placeholder} aria-hidden="true" />}</li>; })}</ul>;
+    : <ul className={styles.fans}>{Array.from({ length:5 }, (_, i) => { const fan = ranking.data?.rows[i]; return <li data-row key={i} className={styles.fanRow}>{fan ? <><span>{fan.rank}</span><MemberAvatar src={fan.avatarUrl ?? fallbackAvatar} size={40} tier={publicAuthorTierSchema.safeParse(fan.tier).data} /><strong>{fan.nickname}</strong><span aria-label={c.points}>{formatMileage(fan.points, locale)}</span></> : <span className={styles.placeholder} aria-hidden="true" />}</li>; })}</ul>;
   return <section className={styles.rail} id="stan-cheer" aria-label={dukjilText(locale, "stanFlowCheer")} data-duo-rail data-guest={guest || undefined}>
     <FanTabs panels className={styles.tabs} label={c.title} current={tab} items={[
       { key:"fans", label:rankingsText(locale, "rkJjinfanShort"), onSelect:()=>setTab("fans"), panel:<div className={styles.railBody}>{fanBody}</div> },

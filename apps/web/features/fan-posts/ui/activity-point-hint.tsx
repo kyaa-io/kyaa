@@ -6,6 +6,7 @@ import {useFanpageResource} from '@/features/fanpage/ui/use-fanpage-resource';
 import {earningStatusSchema,activitySourceSchema} from '@/server/mobile-fan-economy/domain';
 import type {AppLocale} from '@/i18n/locales';
 import {useDukjil} from '@/features/dukjil/ui/dukjil-provider';
+import {formatMileage} from '@/i18n/format-mileage';
 import {activityPointCopy} from './activity-point-copy';
 import styles from './activity-point-hint.module.css';
 const parseStatus=(value:unknown)=>earningStatusSchema.parse(value);
@@ -27,5 +28,5 @@ export function ActivityPointHint({slug,action,locale,postId}:{slug:string;actio
  const rule=policy.state.data.actions.find(item=>item.key===action),c=activityPointCopy[locale];
  if(!rule||!rule.pointAmount||rule.status==='disabled'||rule.status==='not_eligible')return null;
  if(rule.status==='daily_limit'||rule.status==='lifetime_limit')return <span className={styles.hint}>{rule.status==='daily_limit'?c.dailyLimit:c.complete}</span>;
- return <span className={styles.hint}><strong>+{rule.pointAmount.toLocaleString(locale)} P</strong><span>{c.condition}{rule.remainingToday!==null&&` · ${c.remaining.replace('{n}',rule.remainingToday.toLocaleString(locale))}`}</span></span>;
+ return <span className={styles.hint}><strong>{formatMileage(rule.pointAmount,locale,'always')}</strong><span>{c.condition}{rule.remainingToday!==null&&` · ${c.remaining.replace('{n}',rule.remainingToday.toLocaleString(locale))}`}</span></span>;
 }

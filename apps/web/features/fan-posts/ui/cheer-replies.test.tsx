@@ -17,18 +17,18 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const show = () => render(<CheerReplies cheerId={id} slug="artist" locale="ko" returnTo="/artist#cheer" onChanged={vi.fn()} />);
 it("uses the API amount and refreshes after the original reply request without promising an award", async () => {
- show(); expect(await screen.findByText("+37 P")).toBeInTheDocument(); expect(screen.getByText("조건 충족 시 · 중복 제외 · 오늘 1회 남음")).toBeInTheDocument();
+ show(); expect(await screen.findByText("+37 마일리지")).toBeInTheDocument(); expect(screen.getByText("조건 충족 시 · 중복 제외 · 오늘 1회 남음")).toBeInTheDocument();
  expect(vi.mocked(fetch).mock.calls[0][0]).toBe("/api/me/mobile-fan-economy/earning-status?celebritySlug=artist");
  amount = 19; fireEvent.change(screen.getByLabelText("댓글 쓰기"), { target: { value: "reply" } }); fireEvent.click(screen.getByRole("button", { name: "등록" }));
  await waitFor(() => expect(mocks.request).toHaveBeenCalledWith("/api/celebrities/artist/cheers?locale=ko", "POST", expect.objectContaining({ body: "reply", replyToId: id })));
- expect(await screen.findByText("+19 P")).toBeInTheDocument(); expect(statusReads).toBeGreaterThanOrEqual(2);
+ expect(await screen.findByText("+19 마일리지")).toBeInTheDocument(); expect(statusReads).toBeGreaterThanOrEqual(2);
  expect(vi.mocked(fetch).mock.calls.every(([url]) => !String(url).includes("sourceType=fan_post"))).toBe(true);
 });
-it.each(["disabled", "not_eligible", "unconfigured", "error"])("hides unavailable reward %s", async value => { state = value; show(); await waitFor(() => expect(statusReads).toBeGreaterThan(0)); expect(screen.queryByText(/\+37 P/)).toBeNull(); });
-it("does not read policy for a guest", () => { mocks.auth.authenticated = false; show(); expect(fetch).not.toHaveBeenCalled(); expect(screen.queryByText(/\+37 P/)).toBeNull(); });
-it("clears a previous owner's hint and reads the next owner's policy", async () => { const view = show(); await screen.findByText("+37 P"); mocks.auth.user = { id: "owner-b" }; amount = 19; view.rerender(<CheerReplies cheerId={id} slug="artist" locale="ko" returnTo="/artist#cheer" onChanged={vi.fn()} />); expect(screen.queryByText("+37 P")).toBeNull(); expect(await screen.findByText("+19 P")).toBeInTheDocument(); });
+it.each(["disabled", "not_eligible", "unconfigured", "error"])("hides unavailable reward %s", async value => { state = value; show(); await waitFor(() => expect(statusReads).toBeGreaterThan(0)); expect(screen.queryByText(/\+37 마일리지/)).toBeNull(); });
+it("does not read policy for a guest", () => { mocks.auth.authenticated = false; show(); expect(fetch).not.toHaveBeenCalled(); expect(screen.queryByText(/\+37 마일리지/)).toBeNull(); });
+it("clears a previous owner's hint and reads the next owner's policy", async () => { const view = show(); await screen.findByText("+37 마일리지"); mocks.auth.user = { id: "owner-b" }; amount = 19; view.rerender(<CheerReplies cheerId={id} slug="artist" locale="ko" returnTo="/artist#cheer" onChanged={vi.fn()} />); expect(screen.queryByText("+37 마일리지")).toBeNull(); expect(await screen.findByText("+19 마일리지")).toBeInTheDocument(); });
 it("does not refresh earning status after a failed reply", async () => {
- mocks.request.mockResolvedValue(null); show(); await screen.findByText("+37 P");
+ mocks.request.mockResolvedValue(null); show(); await screen.findByText("+37 마일리지");
  fireEvent.change(screen.getByLabelText("댓글 쓰기"), { target: { value: "unsent" } }); fireEvent.click(screen.getByRole("button", { name: "등록" }));
  await waitFor(() => expect(mocks.request).toHaveBeenCalledTimes(1)); expect(statusReads).toBe(1); expect(screen.getByLabelText("댓글 쓰기")).toHaveValue("unsent");
 });
