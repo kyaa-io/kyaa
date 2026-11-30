@@ -82,3 +82,39 @@ describe("post row info line alignment", () => {
     expect(screen.getByText("긴작성자이름")).toHaveAttribute("title", "긴작성자이름");
   });
 });
+
+describe("compact board rows (사용자 2026-11-30)", () => {
+  const css = readFileSync(join(__dirname, "fan-post-row.module.css"), "utf8");
+  const [mobile, wide] = css.split("@media (min-width: 48rem)");
+  const tagCss = readFileSync(join(__dirname, "fan-tag.module.css"), "utf8");
+  it("draws the notice and artist labels in the small 11px, 18px-high tag", () => {
+    const c = row({ notice: true, author: "엘리나", authorArtist: true });
+    for (const tone of ["notice", "artist"]) expect(c.querySelector(`[data-fan-tag="${tone}"]`)?.className).toMatch(/sm/);
+    expect(tagCss).toMatch(/\.tag\.sm \{ height: 18px;[^}]*font-size: var\(--fan-badge-compact-size\);/);
+  });
+  it("keeps rows short: 52px on phones and 44px from 768px, with a photo cell no taller than the text", () => {
+    expect(mobile).toMatch(/\.row \{[^}]*min-height: 52px;\s*padding: var\(--space-1\) 0;/);
+    expect(wide).toMatch(/\.row \{[^}]*min-height: 44px;/);
+    expect(mobile).toMatch(/\.row > \.thumb \{ width: calc\(var\(--space-12\) \+ var\(--space-2\)\); \}/);
+    expect(wide).toMatch(/\.row > \.thumb \{ width: var\(--space-12\); \}/);
+  });
+  it("never wraps the info line, so a long name is cut instead of adding a line", () => {
+    expect(mobile).not.toMatch(/flex-wrap: wrap/);
+    expect(mobile).toMatch(/\.author \{[^}]*text-overflow: ellipsis;/);
+  });
+  it("gives the date a fixed column at both densities and draws its divider as that column's left line", () => {
+    expect(mobile).toMatch(/\.time, \.number \{ font-variant-numeric: tabular-nums; \}/);
+    expect(wide).toMatch(/\n  \.time \{ flex: none; width: 52px; text-align: left; \}/);
+    expect(wide).toMatch(/\.meta > time::before, \.meta > \[data-edited-mark\]::before \{ content: none; \}/);
+    expect(wide).toMatch(/\[data-density="home"\] \.meta > \* \+ \.time \{[^}]*border-left: 1px solid var\(--color-line\);/);
+  });
+  it("puts the author against the date column on boards without a page column", () => {
+    expect(wide).toMatch(/\.authorCell:first-child \{ justify-content: flex-end; text-align: right; \}/);
+    const c = row({ author: "A" });
+    expect(c.querySelector("time")).toBeNull();
+    expect(c.querySelector("[class*=meta]")!.firstElementChild!.className).toMatch(/authorCell/);
+  });
+  it("keeps the edited mark in front of the columns so the date does not move on that row", () => {
+    expect(wide).toMatch(/\.meta > \[data-edited-mark\] \{ order: -1; \}/);
+  });
+});

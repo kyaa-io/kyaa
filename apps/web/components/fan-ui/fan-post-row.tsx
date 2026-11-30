@@ -67,14 +67,14 @@ export function FanPostRow({ href, locale, title, thumbnail, notice = false, com
   return <div className={styles.row} data-density={density} data-columns={columns === "compact" ? "compact" : undefined} data-notice={notice || undefined} data-fan-post-row>
     <FanPostThumb src={thumbnail} className={styles.thumb} />
     <div className={styles.head}>
-      {notice && <FanTag tone="notice">{fanUiText(locale, "noticeTag")}</FanTag>}
+      {notice && <FanTag tone="notice" size="sm">{fanUiText(locale, "noticeTag")}</FanTag>}
       <Link href={href as Route} className={styles.title}>{title}</Link>
       {reactedBy && <span className={styles.reacted} role="img" aria-label={fanUiText(locale, "artistReacted", [reactedBy])} data-artist-reacted><Star size={16} aria-hidden="true" /></span>}
       <FanPostCounts locale={locale} comments={commentCount} likes={likes} />
     </div>
     <div className={styles.meta}>
       {source && <Link href={source.href as Route} className={styles.source} title={source.label}>{source.label}</Link>}
-      {author && <span className={styles.authorCell}><span className={styles.author} title={typeof author === "string" ? author : undefined}>{author}</span><AuthorTierBadge tier={authorTier} stageKey={authorStage} locale={locale} />{authorArtist && <FanTag tone="artist">{fanUiText(locale, "artistTag")}</FanTag>}</span>}
+      {author && <span className={styles.authorCell}><span className={styles.author} title={typeof author === "string" ? author : undefined}>{author}</span><AuthorTierBadge tier={authorTier} stageKey={authorStage} locale={locale} />{authorArtist && <FanTag tone="artist" size="sm">{fanUiText(locale, "artistTag")}</FanTag>}</span>}
       {timeLabel && <time className={styles.time} dateTime={isoTime} suppressHydrationWarning>{timeLabel}</time>}
       {timeLabel && edited && <EditedMark locale={locale} />}
       {density === "board" && (typeof views === "number" && visiblePostViews(views, likes) !== undefined ? <span className={styles.number}>{fanUiText(locale, "viewsLabel", [count(views)])}</span> : <span className={styles.number} data-blank aria-hidden="true" />)}
