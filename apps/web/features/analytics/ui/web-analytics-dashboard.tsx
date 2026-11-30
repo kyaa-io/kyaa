@@ -35,7 +35,7 @@ const dimensionLabels: Record<string, Record<string, readonly [string, string]>>
   referrers: {
     community: ["커뮤니티", "Community"], kol: ["KOL", "KOL"],
     direct: ["직접 방문", "Direct"], search: ["검색", "Search"], social: ["소셜", "Social"], email: ["이메일", "Email"],
-    paid: ["광고", "Paid"], referral: ["외부 사이트", "Referral"], ai: ["AI 답변", "AI answers"], internal: ["사이트 내부", "Internal"],
+    paid: ["광고", "Paid"], referral: ["외부 사이트", "Referral"], internal: ["사이트 내부", "Internal"],
   },
   devices: { mobile: ["모바일", "Mobile"], tablet: ["태블릿", "Tablet"], desktop: ["데스크톱", "Desktop"] },
   browsers: { instagram: ["인스타그램 앱", "Instagram app"], kakao: ["카카오톡 앱", "KakaoTalk app"], safari: ["Safari", "Safari"], chrome: ["Chrome", "Chrome"], other: ["기타", "Other"] },

@@ -6,8 +6,6 @@ import { MISSIONBOOK_NOTICE_SLUG } from "@/features/home/domain/missionbook-like
 import { followEventPath } from "@/app/follow/follow-event";
 import { parseAppLocale, toContentLocale } from "@/i18n/locales";
 import { contentPageMetadata, isIndexableHomeNotice } from "@/seo/metadata";
-import { noticeStructuredData } from "@/seo/structured-data";
-import { StructuredDataScript } from "@/seo/structured-data-script";
 import { createPublicHomeNoticeRepository } from "@/server/home-notice/home-notice-dependencies";
 import { noticeSlugSchema } from "@/server/notice/notice-domain";
 
@@ -36,10 +34,9 @@ export default async function HomeNoticeDetailPage({ params, searchParams }: Pro
   const [notice, recent] = await Promise.all([load(slug, contentLocale), repository.listPublished(contentLocale, { limit: 6 }).catch(() => null)]);
   if (!notice) notFound();
   const others = await repository.withThumbnails(contentLocale, (recent?.items ?? []).filter(item => item.slug !== slug).slice(0, 5));
-  return <><FanAppFrame locale={locale} currentPath="/notices" mainId="notice-main">
+  return <FanAppFrame locale={locale} currentPath="/notices" mainId="notice-main">
     <FanContentContainer as="main" id="notice-main" tabIndex={-1}>
       <HomeNoticeDetailScreen locale={locale} notice={notice} others={others} />
     </FanContentContainer>
-  </FanAppFrame>
-  {isIndexableHomeNotice(slug) && <StructuredDataScript id="byus-notice-structured-data" data={noticeStructuredData({ slug, locale: contentLocale, title: notice.title, publishedAt: notice.publishedAt })} />}</>;
+  </FanAppFrame>;
 }

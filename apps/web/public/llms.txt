@@ -9,7 +9,7 @@
 - [Service guide](https://kyaa.io/guide?locale=en): How to use Kyaa and frequently asked questions.
 - [Sitemap](https://kyaa.io/sitemap.xml): Public canonical URLs and language alternatives.
 
-- [Fan pages](https://kyaa.io/pages/groups?locale=en): Browse listed creators and follow their public fan pages. The address of each listed fan page is in the sitemap.
+- [Fan pages](https://kyaa.io/celebrities?locale=en): Browse listed creators and follow their public fan pages.
 - [Concerts and schedules](https://kyaa.io/live/calendar?locale=en): Find dates and official sources.
 - [Today’s rankings](https://kyaa.io/?locale=en#home-ranking): Compare the fan activity shown on the home leaderboard.
 

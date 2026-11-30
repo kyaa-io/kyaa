@@ -11,7 +11,6 @@ export const acquisitionChannelSchema = z.enum([
   "email",
   "paid",
   "referral",
-  "ai",
   "internal",
 ]);
 export type AcquisitionChannel = z.infer<typeof acquisitionChannelSchema>;
@@ -50,28 +49,6 @@ const SEARCH_HOSTS = new Set([
   "search.naver.com",
   "search.daum.net",
 ]);
-/** Answer engines that send readers to a source link. Matched on the referring host or on the `utm_source` they add themselves
- * (ChatGPT adds `utm_source=chatgpt.com`), so a visit that lost its referrer is still counted. Exact hosts only: no wildcard. */
-const AI_ANSWER_HOSTS = new Set([
-  "chatgpt.com",
-  "chat.openai.com",
-  "perplexity.ai",
-  "www.perplexity.ai",
-  "claude.ai",
-  "gemini.google.com",
-  "copilot.microsoft.com",
-  "grok.com",
-  "meta.ai",
-  "www.meta.ai",
-  "chat.deepseek.com",
-  "chat.mistral.ai",
-]);
-const AI_UTM_SOURCES = new Set([...AI_ANSWER_HOSTS, "openai", "chatgpt", "perplexity", "claude", "gemini", "copilot"]);
-
-export function isAiAnswerHost(hostname: string): boolean {
-  return AI_ANSWER_HOSTS.has(normalizedHostname(hostname));
-}
-
 const SOCIAL_HOSTS = new Set([
   "instagram.com",
   "www.instagram.com",
@@ -148,7 +125,6 @@ export function classifyAcquisitionChannel(input: {
   if (medium) return medium;
   if (["gclid", "msclkid", "twclid"].some((key) => input.searchParams.has(key))) return "paid";
   if (input.searchParams.has("fbclid") || input.searchParams.has("ttclid")) return "social";
-  if (AI_UTM_SOURCES.has(input.searchParams.get("utm_source")?.trim().toLowerCase() ?? "")) return "ai";
   if (!input.referrer) return "direct";
 
   try {
@@ -156,7 +132,6 @@ export function classifyAcquisitionChannel(input: {
     const site = new URL(input.siteOrigin);
     const hostname = normalizedHostname(referrer.hostname);
     if (hostname === normalizedHostname(site.hostname)) return "internal";
-    if (AI_ANSWER_HOSTS.has(hostname)) return "ai";
     if (SEARCH_HOSTS.has(hostname)) return "search";
     if (SOCIAL_HOSTS.has(hostname)) return "social";
     return "referral";
