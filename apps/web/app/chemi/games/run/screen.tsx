@@ -281,7 +281,7 @@ function Session({ locale, share, auth }: { locale: AppLocale; share: string | n
       <ChemiSoundButton locale={locale} label={copy.sound} enabled={soundOn} blocked={soundBlocked} onToggle={toggleSound} onRetry={sound.unlock} />
     </header>
     {stage === "select" && <SelectStage character={character} pickDisabled={!auth.ready || busy || Boolean(pendingStart.current)} onPick={(who) => { sound.unlock(); setCharacter(who); }} copy={copy} locale={locale} names={names} rows={rows} loaded={loaded} loading={!loaded && !failed} footer={footer}
-      challenge={challenge} waiting={waiting} spent={spent} startLabel={startLabel} startDisabled={!auth.ready || busy || (auth.authenticated && !lobby)}
+      challenge={challenge} waiting={waiting} spent={spent} freeLimit={lobby?.freeLimit} startLabel={startLabel} startDisabled={!auth.ready || busy || (auth.authenticated && !lobby)}
       onStart={() => !pendingStart.current && auth.authenticated && free <= 0 ? setPaying(true) : void begin()} onAllRanks={() => setAllRanks(true)}
       errorLine={errorLine} reminder={reminder} />}
     {stage === "result" && <ResultStage character={character} copy={copy} locale={locale} names={names} rows={rows} loaded={loaded} stats={stats} result={result}

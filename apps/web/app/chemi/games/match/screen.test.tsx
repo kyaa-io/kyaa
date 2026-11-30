@@ -389,5 +389,5 @@ it("disables an exhausted lobby and shows the free count only in the ended banne
   render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
   expect(await screen.findByRole("button", { name: copy.playsDone })).toBeDisabled();
   expect(screen.getByText(copy.freePlays + " 0")).toBeVisible();
-  expect(screen.getByText(new RegExp(copy.nextFree))).toBeVisible();
+  expect(screen.getByText(new RegExp(copy.nextFree.replace("{n}", "3")))).toBeVisible();
 });

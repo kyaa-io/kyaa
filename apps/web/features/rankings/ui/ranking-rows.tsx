@@ -243,8 +243,8 @@ export function useNow(intervalMs = AGO_TICK_MS) {
 }
 
 const CAPTION = { all: "rkCumulativeHearts", day: "rkGainDay", week: "rkGainWeek" } as const;
-/** The list's caption by what it counts: points earned by fans, page likes of creators (20261222140000), else hearts. */
-const CAPTIONS = { points: { all: "rkCumulativePoints", day: "rkPointsDay", week: "rkPointsWeek" }, likes: { all: "rkCumulativeLikes", day: "rkLikesDay", week: "rkLikesWeek" } } as const;
+/** The list's caption by what it counts: stamps or points of fans, page likes of creators (20261222140000), else hearts. */
+const CAPTIONS = { stamps: { all: "rkCumulativeStamps", day: "rkStampsDay", week: "rkStampsWeek" }, points: { all: "rkCumulativePoints", day: "rkPointsDay", week: "rkPointsWeek" }, likes: { all: "rkCumulativeLikes", day: "rkLikesDay", week: "rkLikesWeek" } } as const;
 /** What the list counts (cumulative hearts, or hearts gained today / in seven days), then how old the snapshot is. */
 const mileageCaptions: Record<AppLocale, readonly [string, string, string]> = {
   ko: ["누적 마일리지", "오늘 모은 마일리지", "7일간 모은 마일리지"],
@@ -271,7 +271,7 @@ export function MetricLine({ locale, computedAt, stale = false, period = "all", 
   const now = useNow();
   const text = computedAt ? updatedAgoLabel(locale, computedAt, now, stale) : null;
   return <div className={styles.metricLine} data-metric-line="">
-    <p className={styles.caption}><span>{metric === "points" && mileage ? mileageCaption(locale, period) : rankingsText(locale, metric === "points" || metric === "likes" ? CAPTIONS[metric][period] : CAPTION[period])}</span>{text ? <><span aria-hidden="true">·</span><time dateTime={computedAt!}>{text}</time></> : null}</p>
+    <p className={styles.caption}><span>{metric === "points" && mileage ? mileageCaption(locale, period) : rankingsText(locale, metric === "stamps" || metric === "points" || metric === "likes" ? CAPTIONS[metric][period] : CAPTION[period])}</span>{text ? <><span aria-hidden="true">·</span><time dateTime={computedAt!}>{text}</time></> : null}</p>
   </div>;
 }
 
@@ -307,7 +307,7 @@ function Placeholders({ from, to }: { from: number; to: number }) {
 const heartIcon = (size: 16) => <FanIcon icon={Heart} size={size} filled className={styles.heart} />;
 const short = (locale: AppLocale, n: number) => n >= 10000 ? n.toLocaleString(locale, { notation: "compact", maximumFractionDigits: 1 }) : n.toLocaleString(locale);
 
-const unitMark = (metric: RankingMetric) => metric === "points" ? <RankUnit unit="points" /> : metric === "fans" ? null : <RankUnit unit={metric === "likes" ? "likes" : "hearts"} />;
+const unitMark = (metric: RankingMetric) => metric === "fans" ? null : <RankUnit unit={metric} />;
 
 /** Today's gain next to the value: a positive whole count, and never on the Today period (there the value is that gain already). Zero, a missing day or a loss draws nothing. */
 export const dayGainMark = (period: HomeRankingPeriod, dayGain: number | null | undefined) => period !== "day" && typeof dayGain === "number" && Number.isInteger(dayGain) && dayGain > 0 ? dayGain : undefined;
@@ -316,7 +316,7 @@ export const dayGainMark = (period: HomeRankingPeriod, dayGain: number | null | 
 function Main({ locale, metric, value, delay, gain }: { locale: AppLocale; metric: RankingMetric; value: number; delay: number; gain?: number }) {
   const n = value.toLocaleString(locale);
   const gainText = gain ? `+${gain.toLocaleString(locale)}` : null;
-  const base = metric === "hearts" ? rankingsText(locale, "rkHearts", [n]) : metric === "points" ? formatMileage(value, locale) : metric === "likes" ? rankingsText(locale, "rkLikesCount", [n]) : rankingsText(locale, "rkJjinfanCount", [n]);
+  const base = metric === "hearts" ? rankingsText(locale, "rkHearts", [n]) : metric === "stamps" ? rankingsText(locale, "rkStamps", [n]) : metric === "points" ? formatMileage(value, locale) : metric === "likes" ? rankingsText(locale, "rkLikesCount", [n]) : rankingsText(locale, "rkJjinfanCount", [n]);
   const label = gain ? `${base}, ${rankingsText(locale, "rkTodayGain", [gain.toLocaleString(locale)])}` : base;
   const template = metric === "fans" ? rankingsText(locale, "rkJjinfanCount", ["\u0000"]) : "\u0000";
   const [before, after] = template.split("\u0000");
@@ -376,7 +376,7 @@ const OnlineMark = ({ locale }: { locale: AppLocale }) => <FanTag tone="fan" ico
 const LiveMark = ({ locale, name }: { locale: AppLocale; name: string }) => <span className={styles.live} role="img" aria-label={rankingsText(locale, "rkCreatorLive", [name])}><span className={styles.liveDot} aria-hidden="true" />LIVE</span>;
 
 
-const fanValue = (row: HomeFanRankingRow, metric: RankingMetric) => metric === "points" ? row.points ?? row.score : row.hearts ?? row.score;
+const fanValue = (row: HomeFanRankingRow, metric: RankingMetric) => metric === "stamps" ? row.score : metric === "points" ? row.points ?? row.score : row.hearts ?? row.score;
 /** Places in list order, 1, 2, 3 … with no shared place (대표 11/13 04:34: "1, 2, 2, 2" read as broken). The server already orders equal scores (who reached the score first, then id); the list keeps that order. */
 export const listPlaces = (count: number): number[] => Array.from({ length: count }, (_, index) => index + 1);
 const fanKey = (row: HomeFanRankingRow, index: number, rows: readonly HomeFanRankingRow[]) =>
@@ -416,7 +416,7 @@ export function FanRows({ locale, ranking, metric, show, fill, scope, guest = fa
         </NameTarget>
         <span className={styles.value}><Main locale={locale} metric={metric} value={value} delay={rowDelay(i)} gain={dayGainMark(period, row.dayGain)} /></span>
       </RowFace>
-      {open ? <RankRowPanel id={`${id}-panel`} kind="fan" row={row} days={days} locale={locale} gap={gapToFirst(i === 0 && ranking.rows[0] === row, value, top)} unit={metric === "points" ? "points" : "hearts"} extra={fanStats(locale, row, metric)} /> : null}
+      {open ? <RankRowPanel id={`${id}-panel`} kind="fan" row={row} days={days} locale={locale} gap={gapToFirst(i === 0 && ranking.rows[0] === row, value, top)} unit={metric === "stamps" || metric === "points" ? metric : "hearts"} extra={fanStats(locale, row, metric)} /> : null}
     </li>;
   })}{fill ? <Placeholders from={shown.length} to={fill} /> : null}</ol>{person && !guest ? <ProfileModal person={person} locale={locale} onClose={() => setPerson(null)} /> : null}</>;
 }
@@ -425,13 +425,13 @@ const creatorValue = (row: HomeCreatorRankingRow, metric: RankingMetric) => metr
 /** A stat the opened row adds (대표 11/11 01:55): only a real, non-zero count; zero and a missing value leave the cell out. */
 const statCell = (locale: AppLocale, key: string, label: string, value: number | null | undefined, unit: RankUnitKind) =>
   typeof value === "number" && value > 0 ? [{ key, label, value: value.toLocaleString(locale), unit }] : [];
-/** Every fan row's totals, first in the opened row (사용자 11/12 12:35): the grade (the badge the app uses for it and its name in the viewer's language), then — on the points list — entry tickets,
+/** Every fan row's totals, first in the opened row (사용자 11/12 12:35): the grade (the badge the app uses for it and its name in the viewer's language), then — on the stamp and points lists — entry tickets,
  * check-in days and posts. A total the answer does not have, or that is zero, leaves its cell out. */
 const countCell = (locale: AppLocale, key: string, label: string, value: number | null | undefined) =>
   typeof value === "number" && value > 0 ? [{ key, label, value: value.toLocaleString(locale) }] : [];
 const fanStats = (locale: AppLocale, row: HomeFanRankingRow, metric: RankingMetric) => [
   ...(row.tier ? [{ key: "tier", label: rankingsText(locale, "rkPanelTier"), value: row.stage ? fanStageLabel(locale, { tier: row.tier, subdivision: fanStageKeySubdivision(row.stage) }) : levelLabel(locale, row.tier), icon: <FanTierBadge tier={row.tier} stageKey={row.stage} locale={locale} size={16} /> }] : []),
-  ...(metric === "points" ? [
+  ...(metric === "stamps" || metric === "points" ? [
     ...statCell(locale, "tickets", rankingsText(locale, "rkPanelTickets"), row.tickets, "tickets"),
     ...countCell(locale, "attendance", rankingsText(locale, "rkPanelAttendance"), row.attendanceDays),
     ...countCell(locale, "posts", rankingsText(locale, "rkPanelPosts"), row.posts),
@@ -490,7 +490,7 @@ export function Foot({ children }: { children: ReactNode }) {
 export function MyRank({ locale, ranking, metric }: { locale: AppLocale; ranking: HomeFanRanking; metric: HomeFanMetric }) {
   const me = ranking.me;
   if (!me) return null;
-  const value = metric === "points" ? me.points ?? me.score : me.hearts ?? me.score;
+  const value = metric === "stamps" ? me.score : metric === "points" ? me.points ?? me.score : me.hearts ?? me.score;
   const listed = ranking.rows.findIndex(row => row.isMe);
   const displayRank = listed >= 0 ? listed + 1 : me.rank;
   const first = ranking.rows[0];
@@ -499,7 +499,9 @@ export function MyRank({ locale, ranking, metric }: { locale: AppLocale; ranking
     <>
       <strong className={styles.meRank}>{rankingsText(locale, "rkRank", [displayRank.toLocaleString(locale)])}</strong>
       <span className={styles.meValue}>
-        {metric === "points"
+        {metric === "stamps"
+          ? <span className={styles.meHearts} aria-label={rankingsText(locale, "rkStamps", [value.toLocaleString(locale)])}><RankUnit unit="stamps" /><span aria-hidden="true">{short(locale, value)}</span></span>
+          : metric === "points"
           ? <span className={styles.meHearts} aria-label={formatMileage(value, locale)}><RankUnit unit="points" /><span aria-hidden="true">{short(locale, value)}</span></span>
           : <span className={styles.meHearts} aria-label={rankingsText(locale, "rkHearts", [value.toLocaleString(locale)])}>{heartIcon(16)}<span aria-hidden="true">{short(locale, value)}</span></span>}
         <span className={styles.dot} aria-hidden="true">·</span>

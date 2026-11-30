@@ -54,7 +54,7 @@ it("reads both lists with ten heart rows each, one under the other: no tabs, no 
   const fetcher = stub();
   const { container } = render(<RankingBoard locale="ko" />);
   await screen.findByText("하트팬1");
-  expect(urls(fetcher)).toContain("/api/rankings/home?kind=fans&metric=points&locale=ko&limit=10");
+  expect(urls(fetcher)).toContain("/api/rankings/home?kind=fans&metric=stamps&locale=ko&limit=10");
   expect(urls(fetcher)).toContain("/api/rankings/home?kind=creators&metric=likes&locale=ko&limit=10");
   expect(urls(fetcher).some((url) => url.includes("/api/rankings/fans") || url.includes("period="))).toBe(false);
   expect(container.querySelectorAll("li[data-row='fan-rank']")).toHaveLength(5);
@@ -70,7 +70,7 @@ it("reads both lists with ten heart rows each, one under the other: no tabs, no 
   expect(screen.queryByRole("button", { name: "찐팬 수" })).toBeNull();
   expect(screen.queryByRole("group", { name: "기간" })).toBeNull();
   expect(container.querySelector("[class*='podium']")).toBeNull();
-  // 대표 11/11 01:55: fans by points, creators by page likes; no heart value on a row.
+  // Fans by cumulative stamps (the product document), creators by page likes (대표 11/11 01:55); no heart value on a row.
   expect(container.querySelector("[data-metric='hearts']")).toBeNull();
   expect(container.querySelector("[data-metric='fans']")).toBeNull();
   expect(container.querySelector("a[href*='/rankings']")).toBeNull();
@@ -219,7 +219,7 @@ it("counts the update line from the server time every ten seconds, stops hidden,
     stubRows([fanRow(1)], [creatorRow(1)]);
     const view = render(<RankingBoard locale="ko" />);
     await vi.waitFor(() => expect(screen.getAllByText("30초 전 업데이트").length).toBeGreaterThan(0));
-    expect(view.container.querySelector("[data-column='fans'] [data-metric-line]")!.textContent).toContain("누적 포인트");
+    expect(view.container.querySelector("[data-column='fans'] [data-metric-line]")!.textContent).toContain("누적 스탬프");
     act(() => { vi.advanceTimersByTime(10_000); });
     expect(screen.getAllByText("40초 전 업데이트").length).toBeGreaterThan(0);
     act(() => { vi.advanceTimersByTime(60_000); });
@@ -276,20 +276,20 @@ it("period pills: 누적 is the default; 오늘 and 7일 read the period list, d
   expect(urls(fetcher).some((u) => u.includes("period="))).toBe(false);
   expect(container.querySelector("[data-rank-highlight]")).toBeNull();
   fireEvent.click(pill("오늘"));
-  await waitFor(() => expect(urls(fetcher)).toContain("/api/rankings/home?kind=fans&metric=points&locale=ko&limit=10&period=day"));
+  await waitFor(() => expect(urls(fetcher)).toContain("/api/rankings/home?kind=fans&metric=stamps&locale=ko&limit=10&period=day"));
   expect(urls(fetcher)).toContain("/api/rankings/home?kind=creators&metric=likes&locale=ko&limit=10&period=day");
   await screen.findByText("하트팬1");
   expect(pill("오늘").getAttribute("aria-pressed")).toBe("true");
-  expect(container.querySelector("[data-column='fans'] [data-metric-line]")!.textContent).toContain("오늘 모은 포인트");
+  expect(container.querySelector("[data-column='fans'] [data-metric-line]")!.textContent).toContain("오늘 모은 스탬프");
   expect(container.querySelector("[data-column='creators'] [data-metric-line]")!.textContent).toContain("오늘 받은 팬페이지 별점수");
   expect(container.querySelector("[data-rank-highlight]")).toBeNull();
   expect(container.querySelector("li[data-placeholder]")).toBeNull();
   expect(container.textContent).not.toContain("오늘 +");
   fireEvent.click(pill("7일"));
-  await waitFor(() => expect(urls(fetcher)).toContain("/api/rankings/home?kind=fans&metric=points&locale=ko&limit=10&period=week"));
-  await waitFor(() => expect(container.querySelector("[data-column='fans'] [data-metric-line]")!.textContent).toContain("7일간 모은 포인트"));
+  await waitFor(() => expect(urls(fetcher)).toContain("/api/rankings/home?kind=fans&metric=stamps&locale=ko&limit=10&period=week"));
+  await waitFor(() => expect(container.querySelector("[data-column='fans'] [data-metric-line]")!.textContent).toContain("7일간 모은 스탬프"));
   fireEvent.click(pill("누적"));
-  await waitFor(() => expect(container.querySelector("[data-column='fans'] [data-metric-line]")!.textContent).toContain("누적 포인트"));
+  await waitFor(() => expect(container.querySelector("[data-column='fans'] [data-metric-line]")!.textContent).toContain("누적 스탬프"));
 });
 
 it("a period with nobody gaining shows the empty line and no pill is lost", async () => {
