@@ -1,5 +1,5 @@
 \set ON_ERROR_STOP on
--- 20270117900100: 팬 목록은 누적 스탬프가 많은 순. 되돌리는 거래 안에서만 시험 행을 넣는다.
+-- 20270117920000: 팬 목록은 누적 스탬프가 많은 순. 되돌리는 거래 안에서만 시험 행을 넣는다.
 begin;
 do $$
 declare creator uuid:=extensions.gen_random_uuid(); page uuid:=extensions.gen_random_uuid();
