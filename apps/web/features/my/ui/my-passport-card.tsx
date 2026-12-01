@@ -38,11 +38,12 @@ type Creator = MySummary["creators"][number];
 
 const parseRoadmap = (value: unknown) => passportRoadmapSchema.parse(value);
 
-/** 한 최애의 미션북 1쪽. 정책이 켜져 있을 때만 읽는다. */
-export function usePassportBook(passportId: string | null | undefined) {
+/** 한 최애의 미션북 1쪽. 정책이 켜져 있을 때만 읽는다.
+ * withStamps: 같은 화면에 누적 스탬프를 함께 읽는 칸(MY의 최애 교환)이 있으면 같은 주소로 읽어 한 번만 보낸다. */
+export function usePassportBook(passportId: string | null | undefined, { withStamps = false } = {}) {
   const dukjil = useDukjil();
   const on = dukjil?.status === "on";
-  const roadmap = useGroupResource(on && passportId ? `/api/me/passports/${encodeURIComponent(passportId)}/roadmap` : null, parseRoadmap);
+  const roadmap = useGroupResource(on && passportId ? `/api/me/passports/${encodeURIComponent(passportId)}/roadmap${withStamps ? "?stamps=1" : ""}` : null, parseRoadmap);
   // 스탬프 수는 어디서나 "지금 채우는 미션북 쪽의 찍힌 칸/그 쪽의 칸"이다. 패스포트 상세가 여는 쪽과 같다.
   const pages = roadmap.data?.pages ?? [];
   const page = pages[openingPage(pages)];
@@ -181,7 +182,7 @@ export function MyPassportCard({ creators, selectedSlug, onSelect, communityStam
   const eligible = creators.filter((creator) => creator.passport);
   const selected = eligible.find((creator) => creator.celebrity.slug === selectedSlug) ?? eligible[0];
   const passport = selected?.passport ?? null;
-  const book = usePassportBook(passport?.id);
+  const book = usePassportBook(passport?.id, { withStamps: true });
   const href = passport ? `/passports/${passport.id}?locale=${locale}` : `/passports?locale=${locale}`;
   const stage = passport?.stageProgress ?? null;
   const tierName = passport ? passportTierName(locale, passport) : "";
