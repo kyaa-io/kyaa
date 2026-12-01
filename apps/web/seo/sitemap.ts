@@ -1,4 +1,5 @@
 import { APP_LOCALES } from "@/i18n/locales";
+import { signupEvent } from "@/features/benefit/domain/signup-event";
 import type { MetadataRoute } from "next";
 import { creatorSlugFromHomePath } from "@/features/creator/domain/creator-navigation";
 import { CONTENT_SEO_LOCALES, canonicalUrl, isIndexableHomeNotice, isNoContentPath, isPrivatePath, isRehearsalPath, languageAlternates, type SeoLocale } from "./metadata";
@@ -13,7 +14,8 @@ const SLUG = "[a-z0-9]+(?:-[a-z0-9]+)*";
 const DYNAMIC_PUBLIC_PATH = new RegExp(`^(?:/live/${SLUG}|/notices/${SLUG}|/c/${SLUG}/raffles(?:/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?)$`);
 
 export function isPublicationPath(path: string): boolean {
-  return !isPrivatePath(path) && !isRehearsalPath(path) && (
+  // The signup raffle is the one public page under the private /s prefix.
+  return path === signupEvent.href || !isPrivatePath(path) && !isRehearsalPath(path) && (
     STATIC_PUBLIC_PATHS.includes(path) || path === "/celebrities" || path === "/pages/groups"
     || (!path.startsWith("/c/") && creatorSlugFromHomePath(path) !== null)
     || DYNAMIC_PUBLIC_PATH.test(path)
