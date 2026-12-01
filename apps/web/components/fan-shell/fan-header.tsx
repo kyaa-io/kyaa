@@ -22,7 +22,7 @@ export function FanHeader({
   innerClassName,
 }: FanHeaderProps) {
   return (
-    <header className={className}>
+    <header className={className} data-fan-site-header="">
       <FanContentContainer className={innerClassName}>
         <FanWordmarkLink
           ariaLabel={brandAriaLabel}

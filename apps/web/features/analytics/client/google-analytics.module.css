@@ -1,5 +1,6 @@
-/* GA4 consent bar: sits over the top header strip (68px, 72px from 64rem) until the visitor chooses, so it never covers the
- * screen's own content — full-screen scenes keep their main button at the bottom. Neutral only (H6). */
+/* GA4 consent bar: sits right under the shared header until the visitor chooses, and the page moves down by its height, so it
+ * covers neither the header nor a screen's own buttons (full-screen scenes shrink by the same height). A screen without that
+ * header gets it at the top and moves down. The same place on every screen. Neutral only (H6). `top` is set by the owner. */
 .bar {
   position: fixed;
   z-index: var(--z-dropdown);
@@ -8,13 +9,18 @@
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  min-height: calc(var(--space-16) + var(--space-1) + env(safe-area-inset-top));
   padding-block: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-2);
   padding-inline: var(--space-4);
   border-bottom: 1px solid var(--color-line);
   background: var(--color-surface);
   color: var(--color-ink);
 }
+
+.bar[data-under-header] { padding-block: var(--space-2); }
+
+/* The room at the top of a screen with no shared header. Screens that move their own top row down are left out. */
+.space { height: var(--analytics-consent-height, 0px); }
+:global(body:has([data-chemi-run], [data-fan-route-immersive], [data-ask-step])) .space { display: none; }
 
 .inner {
   display: flex;
@@ -58,23 +64,4 @@
   display: flex;
   flex: none;
   gap: var(--space-2);
-}
-
-@media (min-width: 64rem) {
-  .bar { min-height: calc(var(--space-16) + var(--space-2) + env(safe-area-inset-top)); }
-}
-
-.bar[data-raffle-analytics-consent] {
-  top: auto;
-  bottom: 0;
-  min-height: 0;
-  padding-block: var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--color-line);
-  border-bottom: 0;
-}
-
-@media (width < 64rem) {
-  .bar[data-raffle-analytics-consent] {
-    bottom: calc(var(--raffle-consent-nav-height, var(--space-16)) + env(safe-area-inset-bottom));
-  }
 }

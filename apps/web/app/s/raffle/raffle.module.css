@@ -173,7 +173,3 @@
 @media (prefers-reduced-motion: reduce) {
   .sticky { transition: none; }
 }
-
-:global(body:has([data-raffle-analytics-consent])) .sticky {
-  transform: translateY(calc(-1 * var(--analytics-consent-height, 0px)));
-}

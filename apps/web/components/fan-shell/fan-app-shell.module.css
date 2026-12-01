@@ -6,7 +6,11 @@
   --fan-ink: var(--color-ink);
   --fan-muted: var(--color-muted);
   --fan-line: var(--color-line);
-  --fan-header-height: 68px;
+  /* --fan-header-box is the header itself. --fan-header-height is everything stacked at the top: while the visit-statistics
+     consent bar sits under the header, scenes and sticky rails subtract both (케미 입장 장면은 --chemi-scene-chrome). */
+  --fan-header-box: 68px;
+  --fan-header-height: calc(var(--fan-header-box) + var(--analytics-consent-under-header, 0px));
+  --chemi-scene-chrome: calc(8rem + var(--analytics-consent-under-header, 0px));
   min-height: 100vh;
   min-height: 100dvh;
   padding-bottom: calc(64px + env(safe-area-inset-bottom));
@@ -29,13 +33,13 @@
 .frame > * { flex-shrink: 0; }
 .frame > [data-fan-site-footer] { margin-top: auto; }
 
-.header { position: sticky; z-index: var(--z-sticky-header); top: 0; height: var(--fan-header-height); padding-block: 12px; background: var(--color-surface); border-bottom: 1px solid var(--color-line); }
+.header { position: sticky; z-index: var(--z-sticky-header); top: 0; height: var(--fan-header-box, 68px); margin-bottom: var(--analytics-consent-under-header, 0px); padding-block: 12px; background: var(--color-surface); border-bottom: 1px solid var(--color-line); }
 /* Paint the area above the sticky edge when mobile Safari retracts its toolbar. */
 .header::before {
   position: absolute;
   inset-inline: 0;
   bottom: 100%;
-  height: var(--fan-header-height);
+  height: var(--fan-header-box, 68px);
   background: var(--color-surface);
   pointer-events: none;
   content: "";
@@ -58,7 +62,7 @@
 .activeBottomItem { color: var(--fan-ink); font-weight: 800; }
 .activeBottomItem::before { position: absolute; top: 0; left: 50%; width: 32px; height: 2px; transform: translateX(-50%); border-radius: 999rem; background: var(--fan-ink); content: ""; }
 @media (min-width:64rem) {
-  .frame { --fan-header-height: 88px; }
+  .frame { --fan-header-box: 88px; }
   .headerInner { grid-template-columns: auto minmax(0,1fr) auto; column-gap: 16px; }
   .desktopNav { display: flex; justify-self: center; min-height: 44px; align-items: center; gap: 4px; padding: 0; border: 1px solid var(--fan-line); border-radius: 999rem; }
   .desktopNavItem { display: flex; min-width: 88px; min-height: 44px; align-items: center; justify-content: center; padding-inline: 16px; border-radius: 999rem; color: var(--fan-muted); font-size: 14px; font-weight: var(--fan-item-title-weight); }
@@ -214,7 +218,7 @@
 /* 2026-11-11 02:07 대표: PC 상단(로고·메뉴·우측 아이콘)을 한 단계 작게. 1024px부터만 — 헤더 88→72, 로고 88→72, 메뉴 칸 64→52와 아이콘 24→20(글자 크기는 그대로), 우측 표시 24→20.
  * 터치 영역 44px와 390 모바일 헤더는 그대로 둔다. */
 @media (min-width: 64rem) {
-  .frame, .groupsNavigation.frame { --fan-header-height: 72px; }
+  .frame, .groupsNavigation.frame { --fan-header-box: 72px; }
   .groupsNavigation.header { height: 72px; }
   .groupsNavigation .brand { width: 72px; }
   .groupsNavigation .brand img { width: 72px; }
@@ -280,7 +284,8 @@
 }
 
 .persistentLayout {
-  --fan-header-height: 68px;
+  --fan-header-box: 68px;
+  --fan-header-height: calc(var(--fan-header-box) + var(--analytics-consent-under-header, 0px));
   --fan-ink: var(--color-ink);
   --fan-line: var(--color-line);
   --fan-muted: var(--color-muted);
@@ -290,5 +295,5 @@
 .persistentLayout:has([data-chemi-immersive], [data-fan-bottom-navigation-hidden]) > .bottomNavigation,
 .persistentLayout:has([data-fan-route-not-found], [data-fan-route-immersive]) > :is(.header, .skipLink, .bottomNavigation) { display: none; }
 @media (min-width: 1024px) {
-  .persistentLayout { --fan-header-height: 88px; }
+  .persistentLayout { --fan-header-box: 88px; }
 }

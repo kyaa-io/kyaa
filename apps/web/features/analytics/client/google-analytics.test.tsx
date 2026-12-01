@@ -140,6 +140,44 @@ describe("GoogleAnalytics", () => {
     expect(pageViews()).toEqual([["event", "page_view", { page_location: "http://localhost:3000/", page_referrer: "", page_title: "home" }]]);
   });
 
+  it("sits right under the shared header, and takes the top only with no header or under a full-screen question scene", async () => {
+    const root = document.documentElement.style;
+    const bar = () => screen.getByRole("region", { name: "방문 통계 동의" });
+    const under = () => root.getPropertyValue("--analytics-consent-under-header");
+    const top = () => root.getPropertyValue("--analytics-consent-height");
+    const view = render(<GoogleAnalytics measurementId="G-WKSF9KP5QW" />);
+    expect([bar().style.top, under(), top()]).toEqual(["0px", "", "0px"]);
+
+    // The header arrives with the next screen; jsdom has no layout, so its box is given here.
+    const header = document.createElement("header");
+    header.setAttribute("data-fan-site-header", "");
+    Object.defineProperty(header, "offsetHeight", { value: 68 });
+    let bottom = 68;
+    header.getBoundingClientRect = () => ({ bottom }) as DOMRect;
+    await act(async () => { document.body.append(header); });
+    expect([bar().style.top, under(), top()]).toEqual(["68px", "0px", ""]);
+    expect(bar()).toHaveAttribute("data-under-header");
+
+    // A header that scrolls away takes the bar up with it, and never off the screen.
+    bottom = -300;
+    fireEvent.scroll(window);
+    expect(bar().style.top).toBe("0px");
+
+    bottom = 68;
+    const scene = document.createElement("div");
+    scene.setAttribute("data-ask-step", "intro");
+    await act(async () => { document.body.append(scene); });
+    expect([bar().style.top, under(), top()]).toEqual(["0px", "", "0px"]);
+    expect(bar()).not.toHaveAttribute("data-under-header");
+
+    await act(async () => { scene.remove(); });
+    expect(bar().style.top).toBe("68px");
+    fireEvent.click(screen.getByRole("button", { name: "거부" }));
+    expect([under(), top()]).toEqual(["", ""]);
+    header.remove();
+    view.unmount();
+  });
+
   it("does not put the bar on staff screens", () => {
     navigation.pathname = "/admin/traffic";
     render(<GoogleAnalytics measurementId="G-WKSF9KP5QW" />);

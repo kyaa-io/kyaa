@@ -34,7 +34,7 @@ export function FocusFlowHeader({
           {locale === "ko" ? "본문으로 바로가기" : translate(locale, localizedMessages.m54b15ccd35fe, "Skip to content")}
         </a>
       ) : null}
-      <header className={classes(styles.header, sticky && styles.sticky, className)}>
+      <header className={classes(styles.header, sticky && styles.sticky, className)} data-fan-site-header="">
         <div className={classes(styles.inner, innerClassName)}>
           <FanWordmarkLink className={styles.wordmark} locale={locale} />
           {children}
