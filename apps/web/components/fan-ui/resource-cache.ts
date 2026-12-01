@@ -83,7 +83,9 @@ export function useRetainedResource(scope: string, value: unknown): unknown {
 
 // 서버 상태를 바꾸지 않는 POST(측정, 세션, 번역, 접속 표시)는 저장소를 비우지 않는다.
 // 글 열람 적립 요청은 지급이 없을 때가 대부분이라 자동으로 비우지 않고, 지급된 때만 호출부가 아래 좁은 범위를 비운다.
-const NOT_A_WRITE = /^\/api\/(?:analytics|events|campaigns|auth|display-translations|content-translations)(?:\/|$)|\/presence$|^\/api\/me\/dukjil\/view-earn$/;
+// 래플 팝업 확인(signup-event/popup)은 팝업을 보여 줬다는 기록만 남기고 어떤 화면 값도 바꾸지 않는다. 홈이 열리고 1초쯤 뒤에
+// 보내므로, 저장소를 비우면 아직 오는 중이던 랭킹 읽기가 끊기고 홈의 읽기가 모두 다시 나갔다(PERF-HOME-RANK-LOGIN-1201).
+const NOT_A_WRITE = /^\/api\/(?:analytics|events|campaigns|auth|display-translations|content-translations)(?:\/|$)|\/presence$|^\/api\/me\/dukjil\/view-earn$|^\/api\/signup-event\/popup$/;
 export function isResourceWrite(method: string | undefined, pathname: string) {
   if (!method || ["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase())) return false;
   return !NOT_A_WRITE.test(pathname);
