@@ -1,78 +1,95 @@
 /**
  * A short in-process cache for public reads that every visitor sees the same. Each ECS task keeps its own copy, so a read can be
- * up to `ttlMs` old on top of any publication delay. Callers that arrive while the same key is being read share that one read
- * (single-flight), so however many visitors arrive, one task sends at most one read per key at a time.
+ * up to `ttlMs` old on top of any publication delay.
  *
- * When the database is in trouble (12/02 06:10, every home render waited 10 s for a saturated database):
- * - `staleMs`: a read that fails hands back the last good value while it is younger than this, instead of the error.
- * - `slowMs`: a read that has not answered by then hands back that last good value too; the read keeps running and refills the cache.
- * - `failureCooldownMs`: after a failed read the key is not read again for this long. Callers get the last good value, or the same
- *   error at once, rather than each starting a read of their own against a database that is already failing.
+ * - Single-flight: callers that arrive while a key is being read share that one read.
+ * - `readTimeoutMs`: a caller stops waiting after this long. The read itself keeps running and fills the cache when it ends, and
+ *   later callers join it, so a slow database is never asked the same thing twice.
+ * - `staleOnErrorMs`: when the read fails or times out, the last good value is served if it is at most this old (counted from when
+ *   it was read, not from `ttlMs`). Without such a value the caller gets the error. A failed read is never stored.
+ * - `failureCooldownMs`: after a read fails or times out, the key is not read again for this long. Callers get the last good value
+ *   (within `staleOnErrorMs`) or the same error at once, instead of each starting a read against a database that is already failing.
+ *
+ * Shared names for the other public reads (INCIDENT-HOME-OUTAGE-1202): `createShortSharedCache`, `PUBLIC_READ_STALE_MS`,
+ * `PUBLIC_READ_TIMEOUT_MS`, `ShortSharedCacheTimeoutError`.
  */
+export const PUBLIC_READ_STALE_MS = 10 * 60_000;
+export const PUBLIC_READ_TIMEOUT_MS = 5_000;
+
+export class ShortSharedCacheTimeoutError extends Error {
+  constructor(readonly key: string, readonly timeoutMs: number) { super(`Shared read "${key}" did not finish within ${timeoutMs} ms`); }
+}
+
+export interface ShortSharedCacheOptions {
+  ttlMs: number;
+  /** Keys kept at once; the oldest read is dropped first. Default 16. */
+  maxEntries?: number;
+  /** Serve the last good value for this long after a failed or timed-out read. Default 0 (never). */
+  staleOnErrorMs?: number;
+  /** Longest a caller waits for a read. Default none. */
+  readTimeoutMs?: number;
+  /** After a failed or timed-out read, how long the key waits before the database is asked again. Default 0 (ask at once). */
+  failureCooldownMs?: number;
+  /** Called each time an old value is served in place of a failed read, e.g. to log it. */
+  onStale?: (key: string, reason: "error" | "timeout", ageMs: number) => void;
+  now?: () => number;
+}
+
 export interface ShortSharedCache<T> {
   read(key: string, load: () => Promise<T>): Promise<T>;
   clear(): void;
 }
 
-type Entry<T> = { value: T; storedAt: number };
-type Failure = { error: unknown; until: number };
-
-export function createShortSharedCache<T>(options: {
-  ttlMs: number;
-  staleMs?: number;
-  slowMs?: number;
-  failureCooldownMs?: number;
-  maxEntries?: number;
-  now?: () => number;
-}): ShortSharedCache<T> {
+export function createShortSharedCache<T>(options: ShortSharedCacheOptions): ShortSharedCache<T> {
   const now = options.now ?? Date.now;
   const maxEntries = options.maxEntries ?? 16;
-  const staleMs = Math.max(options.staleMs ?? 0, options.ttlMs);
-  const cooldownMs = options.failureCooldownMs ?? 0;
-  const done = new Map<string, Entry<T>>();
+  const staleOnErrorMs = options.staleOnErrorMs ?? 0;
+  const done = new Map<string, { value: T; readAt: number }>();
   const inflight = new Map<string, Promise<T>>();
-  const failed = new Map<string, Failure>();
+  const failedUntil = new Map<string, { error: unknown; until: number }>();
 
-  const usable = (key: string) => {
-    const hit = done.get(key);
-    return hit && now() - hit.storedAt < staleMs ? hit : undefined;
-  };
-
-  const start = (key: string, load: () => Promise<T>) => {
-    const running = inflight.get(key);
-    if (running) return running;
+  const startRead = (key: string, load: () => Promise<T>) => {
     const started = Promise.resolve().then(load).then(value => {
       done.delete(key);
-      done.set(key, { value, storedAt: now() });
-      failed.delete(key);
+      done.set(key, { value, readAt: now() });
+      failedUntil.delete(key);
       while (done.size > maxEntries) done.delete(done.keys().next().value as string);
       return value;
-    }, (error: unknown) => {
-      if (cooldownMs > 0) failed.set(key, { error, until: now() + cooldownMs });
-      throw error;
     }).finally(() => { inflight.delete(key); });
+    // A caller that timed out has stopped listening; the read must not turn into an unhandled rejection.
+    started.catch(() => undefined);
     inflight.set(key, started);
     return started;
   };
 
+  const waitFor = (key: string, read: Promise<T>): Promise<T> => {
+    const limit = options.readTimeoutMs;
+    if (limit === undefined) return read;
+    return new Promise<T>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new ShortSharedCacheTimeoutError(key, limit)), limit);
+      timer.unref?.();
+      read.then(value => { clearTimeout(timer); resolve(value); }, error => { clearTimeout(timer); reject(error); });
+    });
+  };
+
   return {
-    read(key, load) {
+    async read(key, load) {
       const hit = done.get(key);
-      if (hit && now() - hit.storedAt < options.ttlMs) return Promise.resolve(hit.value);
-      const failure = failed.get(key);
-      if (failure && failure.until > now()) {
-        const stale = usable(key);
-        return stale ? Promise.resolve(stale.value) : Promise.reject(failure.error);
+      if (hit && now() - hit.readAt < options.ttlMs) return hit.value;
+      const last = failedUntil.get(key);
+      const cooling = last && last.until > now() ? last : undefined;
+      try {
+        if (cooling) throw cooling.error;
+        return await waitFor(key, inflight.get(key) ?? startRead(key, load));
+      } catch (error) {
+        if (options.failureCooldownMs && !cooling) failedUntil.set(key, { error, until: now() + options.failureCooldownMs });
+        const old = done.get(key);
+        const age = old ? now() - old.readAt : Infinity;
+        if (!old || age > staleOnErrorMs) throw error;
+        options.onStale?.(key, error instanceof ShortSharedCacheTimeoutError ? "timeout" : "error", age);
+        return old.value;
       }
-      const reading = start(key, load);
-      const stale = usable(key);
-      if (!stale) return reading;
-      const fallback = reading.catch(() => stale.value);
-      if (!options.slowMs) return fallback;
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const slow = new Promise<T>(resolve => { timer = setTimeout(() => resolve(stale.value), options.slowMs); });
-      return Promise.race([fallback, slow]).finally(() => clearTimeout(timer));
     },
-    clear() { done.clear(); inflight.clear(); failed.clear(); },
+    clear() { done.clear(); inflight.clear(); failedUntil.clear(); },
   };
 }

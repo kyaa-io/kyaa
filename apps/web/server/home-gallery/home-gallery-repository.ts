@@ -6,8 +6,7 @@ import { createCreatorAvatarReader, type CreatorAvatarReader } from "./creator-a
 import { creatorName } from "@/features/fanpage/domain/creator-names";
 import { snsIngestSlug } from "@/server/sns-ingest/source-url";
 import { readUnverifiedCreators } from "@/server/rankings/unlisted-creators";
-import { createShortSharedCache, type ShortSharedCache } from "@/server/cache/short-shared-cache";
-import { HOME_PUBLIC_FAILURE_COOLDOWN_MS, HOME_PUBLIC_SLOW_MS, HOME_PUBLIC_STALE_MS } from "@/server/home/home-public-reads";
+import { createShortSharedCache, PUBLIC_READ_STALE_MS, PUBLIC_READ_TIMEOUT_MS, type ShortSharedCache } from "@/server/cache/short-shared-cache";
 import { homeGalleryPageSchema, homeShortRowsPageSchema, type HomeGalleryPage, type HomeShort } from "@/features/home/domain/home-gallery";
 
 type Db = Pick<SupabaseClient, "rpc">;
@@ -18,9 +17,9 @@ const LIKES_BATCH = 200;
 const LIKES_PARALLEL = 3;
 /** How long a home gallery pool is reused. The home renders on every request, and a crowd of visitors must not each read it from the database. */
 export const HOME_GALLERY_POOL_TTL_MS = 45_000;
-// Like the other public home reads (server/home/home-public-reads.ts): a failing or slow database answers with the last good pool.
 const sharedHomeGalleryPools = createShortSharedCache<HomeGalleryPage>({
-  ttlMs: HOME_GALLERY_POOL_TTL_MS, staleMs: HOME_PUBLIC_STALE_MS, slowMs: HOME_PUBLIC_SLOW_MS, failureCooldownMs: HOME_PUBLIC_FAILURE_COOLDOWN_MS,
+  ttlMs: HOME_GALLERY_POOL_TTL_MS, staleOnErrorMs: PUBLIC_READ_STALE_MS, readTimeoutMs: PUBLIC_READ_TIMEOUT_MS, failureCooldownMs: 5_000,
+  onStale: (key, reason, ageMs) => console.warn(JSON.stringify({ event: "home_gallery_stale", key, reason, ageMs })),
 });
 export class HomeGalleryRepositoryError extends Error {}
 

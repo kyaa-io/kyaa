@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { createSharedPublicResponses, publicResponseKey } from "./shared-public-response";
 
-const options = { ttlMs: 30_000, staleMs: 900_000, slowMs: 2_500, failureCooldownMs: 5_000 };
+const options = { ttlMs: 30_000, staleOnErrorMs: 600_000, readTimeoutMs: 5_000, failureCooldownMs: 5_000 };
 
 describe("shared public responses", () => {
   it("builds one answer for many callers and gives each its own readable copy with the same headers", async () => {
@@ -44,5 +44,19 @@ describe("shared public responses", () => {
       .toBe(publicResponseKey(new Request("https://kyaa.io/api/rankings/home?kind=fans&locale=ko")));
     expect(publicResponseKey(new Request("https://kyaa.io/api/rankings/home?kind=fans")))
       .not.toBe(publicResponseKey(new Request("https://kyaa.io/api/rankings/home?kind=creators")));
+  });
+});
+
+describe("shared public responses with a source that does not answer", () => {
+  it("answers 503 after the read timeout when there is no older answer", async () => {
+    vi.useFakeTimers();
+    try {
+      const answers = createSharedPublicResponses(options);
+      const pending = answers.read("k", () => new Promise<Response>(() => {}));
+      await vi.advanceTimersByTimeAsync(5_000);
+      const response = await pending;
+      expect(response.status).toBe(503);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    } finally { vi.useRealTimers(); }
   });
 });

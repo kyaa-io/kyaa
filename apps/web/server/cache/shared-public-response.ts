@@ -1,5 +1,5 @@
 import "server-only";
-import { createShortSharedCache, type ShortSharedCache } from "./short-shared-cache";
+import { createShortSharedCache, ShortSharedCacheTimeoutError, type ShortSharedCache, type ShortSharedCacheOptions } from "./short-shared-cache";
 
 type Stored = { status: number; headers: [string, string][]; body: string };
 class FailedAnswer extends Error { constructor(readonly answer: Stored) { super(`status ${answer.status}`); } }
@@ -12,7 +12,7 @@ const replay = (answer: Stored) => new Response(answer.body, { status: answer.st
  * Only a 2xx answer is kept. A failed answer goes back as it came to the callers that waited on it and is not kept, so the next caller tries again
  * (after the cooldown, the last good answer stands in, if there is one).
  */
-export function createSharedPublicResponses(options: { ttlMs: number; staleMs: number; slowMs: number; failureCooldownMs: number; maxEntries?: number }) {
+export function createSharedPublicResponses(options: ShortSharedCacheOptions) {
   const cache: ShortSharedCache<Stored> = createShortSharedCache<Stored>({ maxEntries: 64, ...options });
   return {
     async read(key: string, produce: () => Promise<Response>): Promise<Response> {
@@ -24,6 +24,8 @@ export function createSharedPublicResponses(options: { ttlMs: number; staleMs: n
         }));
       } catch (error) {
         if (error instanceof FailedAnswer) return replay(error.answer);
+        // No answer in time and nothing older to stand in: a short "try later", not a server error.
+        if (error instanceof ShortSharedCacheTimeoutError) return Response.json({ error: { code: "TEMPORARILY_UNAVAILABLE" } }, { status: 503, headers: { "cache-control": "no-store" } });
         throw error;
       }
     },

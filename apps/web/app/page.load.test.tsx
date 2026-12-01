@@ -74,14 +74,14 @@ describe("home under a crowd (5 requests/s for 3 minutes)", () => {
     expect(totalCalls() - before).toBeLessThanOrEqual(pageCached.length * perList);
   });
 
-  it("does not wait on a database that has slowed to 10 s when an older answer is there", async () => {
+  it("does not wait on a database that has slowed to 10 s when an older answer is there (answers with it within 5 s)", async () => {
     await crowd(1);
     db.slowMs = 10_000;
     vi.setSystemTime(Date.now() + HOME_PUBLIC_TTL_MS);
     const queries = await renderHome();
     let answered = false;
     void Promise.all(Object.entries(queries).filter(([name]) => name !== "homeGallery").map(([, query]) => query)).then(() => { answered = true; });
-    await vi.advanceTimersByTimeAsync(3_000);
+    await vi.advanceTimersByTimeAsync(5_000);
     expect(answered).toBe(true);
   });
 });
@@ -94,13 +94,14 @@ describe("home with a database that does not answer and nothing cached yet", () 
   });
   afterEach(() => { vi.useRealTimers(); db.slowMs = 0; });
 
-  it("draws each section as failed after 5 s instead of holding the page open", async () => {
+  it("draws each section as failed after 5 s (the shared read timeout) instead of holding the page open", async () => {
     const queries = await renderHome("en");
     const results: Record<string, Settled> = {};
-    for (const [name, query] of Object.entries(queries)) void query.then(result => { results[name] = result; });
+    // The gallery repository is a stub here; its own 5 s limit is covered by server/home-gallery/home-gallery-pool-cache.test.ts.
+    for (const [name, query] of Object.entries(queries)) if (name !== "homeGallery") void query.then(result => { results[name] = result; });
     await vi.advanceTimersByTimeAsync(4_999);
     expect(Object.keys(results)).toEqual([]);
     await vi.advanceTimersByTimeAsync(1);
-    expect(Object.values(results).map(result => result.status)).toEqual(["rejected", "rejected", "rejected", "rejected", "rejected"]);
+    expect(Object.values(results).map(result => result.status)).toEqual(["rejected", "rejected", "rejected", "rejected"]);
   });
 });
