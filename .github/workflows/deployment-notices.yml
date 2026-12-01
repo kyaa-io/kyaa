@@ -16,7 +16,7 @@ on:
         default: recover
       summary_manifest:
         type: choice
-        options: [deployment-notice-summary-1113.json, deployment-notice-summary-1116.json]
+        options: [deployment-notice-summary-1113.json, deployment-notice-summary-1116.json, deployment-notice-summary-1124.json]
         default: deployment-notice-summary-1113.json
       plan_hash:
         type: string

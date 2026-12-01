@@ -183,3 +183,97 @@ test('summary sender posts one screenshot with the line as caption, checks the e
  await assert.rejects(sendSummaryTelegram({text,photo:'https://example.com/a.png'},'123:unit_test',async u=>{calls.push(u);}),e=>e.definitelyNotSent===true);
  assert.equal(calls.length,0);
 });
+
+// 1124: the partial send sat on a later commit than its note base, and by the time of the summary the production queue had
+// held notes to leave out, released holds to keep and confirmed batches that must not be counted again.
+const summary1124=loadSummaryManifest('deployment-notice-summary-1124.json');
+const readFixture=async name=>{const{readFileSync}=await import('node:fs');return JSON.parse(readFileSync(new URL('./fixtures/'+name,import.meta.url)));};
+test('1124 accepts the real partial receipt only on the commit it was sent from',async()=>{
+ const source=await readFixture('deployment-notice-summary-1124-source.json');
+ assert.equal(summary1124.sourceReceiptId,138689882655);
+ assert.deepEqual([summary1124.confirmedBatches,summary1124.suppressedBatches,summary1124.originalBatchHashes.length],[10,3,13]);
+ assert.equal(validateSource(source,summary1124).delivered.length,10);
+ // Without sourceHeadSha the receipt's commit is taken to be the base, which is how the previous code rejected it.
+ const {sourceHeadSha,...withoutSourceHead}=summary1124;
+ assert.throws(()=>validateSource(source,withoutSourceHead),/INVALID_SOURCE_RECEIPT/);
+ assert.throws(()=>validateSource({...source,head_sha:summary1124.baseSha},summary1124),/INVALID_SOURCE_RECEIPT/);
+ const prior=JSON.parse(source.output.summary);
+ assert.throws(()=>validateSource({...source,output:{summary:JSON.stringify({...prior,base:sourceHeadSha})}},summary1124),/SOURCE_BASE_CHANGED/);
+});
+test('1124 counts as delivered exactly the changes in the confirmed batches and nothing it still owes',async()=>{
+ const{readFileSync}=await import('node:fs');
+ const source=await readFixture('deployment-notice-summary-1124-source.json');
+ // The sender renamed the example-screen sentence after 11/24; compare both sides under one wording.
+ const normalise=line=>line.replace('예시 데이터로 만든 확인용 화면입니다.','예시 데이터로 만든 로컬 화면입니다.');
+ const changes=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url))).changes.map(normalise);
+ const sent=new Set(JSON.parse(source.output.summary).delivered.flatMap(batch=>batch.text.split('\n').filter(line=>line.startsWith('• ')).map(line=>normalise(line.slice(2)))));
+ assert.deepEqual(new Set(summary1124.deliveredNotes.flatMap(changes)),sent);
+ const owed=summary1124.notes.map(note=>note.path);
+ assert.equal(new Set(owed).size,owed.length);
+ assert.ok(owed.every(path=>!summary1124.deliveredNotes.includes(path)&&changes(path).some(line=>!sent.has(line))));
+ assert.deepEqual([summary1124.deliveredNotes.length,owed.length],[93,166]);
+ const messages=summaryMessages(summary1124);
+ assert.equal(messages.length,12);
+ assert.equal(messages[0].text,'11/24~12/01 변경 안내');
+ assert.equal(messages.at(-1).text,'외 151건의 변경도 반영됐어요. (변경 안내 파일 기준)');
+});
+test('1124 pinned manifest plans with fake GitHub reads only',async()=>{
+ const {main}=await import('./send-deployment-summary.mjs');
+ const source=await readFixture('deployment-notice-summary-1124-source.json');
+ const saved={...process.env},logs=[],log=console.log;
+ try{
+  process.env.NOTICE_SUMMARY_MANIFEST='deployment-notice-summary-1124.json';
+  process.env.NOTICE_DEPLOYMENT_ID=String(summary1124.targetDeploymentId);
+  process.env.NOTICE_OPERATION='plan-summary';
+  console.log=value=>logs.push(JSON.parse(value));
+  await main({github:async(path,init)=>{
+   assert.equal(init,undefined);
+   if(path===`/check-runs/${source.id}`)return source;
+   if(path===`/deployments/${summary1124.targetDeploymentId}`)return {id:summary1124.targetDeploymentId,sha:summary1124.headSha};
+   if(path===`/deployments/${summary1124.targetDeploymentId}/statuses?per_page=100`)return [{}];
+   throw Error('Unexpected fake GitHub read: '+path);
+  },verifyDeployment:async()=>{},verifySources:()=>{}});
+  assert.equal(logs.length,1);assert.equal(logs[0].planHash,summaryPlanHash(summary1124));assert.deepEqual(logs[0].messages,summaryMessages(summary1124));
+ }finally{console.log=log;for(const key of Object.keys(process.env))if(!(key in saved))delete process.env[key];Object.assign(process.env,saved);}
+});
+test('a summary with delivered notes covers the production queue only: holds out, released holds in, delivered not recounted',async()=>{
+ const{writeFileSync,readFileSync}=await import('node:fs');
+ const{createHash}=await import('node:crypto');
+ const repository=mkdtempSync(join(tmpdir(),'notice-summary-owed-'));
+ const git=(...args)=>execFileSync('git',['-c','user.name=Notice test','-c','user.email=notice@example.invalid',...args],{cwd:repository,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+ const path=name=>`release-notes/${name}.json`;
+ const commit=(names,holds)=>{
+  mkdirSync(join(repository,'release-notes'),{recursive:true});mkdirSync(join(repository,'scripts'),{recursive:true});
+  for(const name of names)writeFileSync(join(repository,path(name)),JSON.stringify({changes:[`${name} 변경을 반영했어요.`],path:'/'}));
+  writeFileSync(join(repository,'scripts/deployment-notice-holds.json'),JSON.stringify(Object.fromEntries(Object.entries(holds).map(([key,list])=>[key,list.map(path)]))));
+  git('add','.');git('commit','-qm','notes');return git('rev-parse','HEAD');
+ };
+ try{
+  git('init','-q');
+  const baseSha=commit(['held-then-released','held-throughout'],{x:['held-then-released'],y:['held-throughout']});
+  const sourceHeadSha=commit(['a-sent','b-unsent','c-held'],{y:['held-throughout'],z:['c-held']});
+  const headSha=commit(['d-later','e-later-held'],{y:['held-throughout'],z:['c-held','e-later-held']});
+  const note=name=>({path:path(name),sha256:createHash('sha256').update(readFileSync(join(repository,path(name)))).digest('hex')});
+  const owed=['b-unsent','d-later'].map(note);
+  const manifest={baseSha,sourceHeadSha,headSha,deliveredNotes:['held-then-released','a-sent'].map(path),notes:owed,delivery:'per-change',title:'변경 안내',highlights:[{paths:[path('b-unsent')],text:'아직 알리지 않은 변경이에요.'}]};
+  const cwd=process.cwd();
+  verifySummarySources(manifest,repository);
+  assert.equal(process.cwd(),cwd);
+  assert.match(summaryMessages(manifest).at(-1).text,/^외 1건/);
+  for(const extra of ['held-throughout','c-held','e-later-held','a-sent'])assert.throws(()=>verifySummarySources({...manifest,notes:[...owed,note(extra)]},repository),/SUMMARY_NOTE_SET_CHANGED/);
+  assert.throws(()=>verifySummarySources({...manifest,notes:owed.slice(0,1)},repository),/SUMMARY_NOTE_SET_CHANGED/);
+  for(const delivered of [[],['held-then-released','b-unsent'].map(path),['a-sent'].map(path)])assert.throws(()=>verifySummarySources({...manifest,deliveredNotes:delivered},repository),/SUMMARY_DELIVERED_SET_CHANGED/);
+  assert.throws(()=>verifySummarySources({...manifest,highlights:[{paths:[path('c-held')],text:'보류 중인 변경이에요.'}]},repository),/INVALID_SUMMARY_SOURCES/);
+  assert.equal(process.cwd(),cwd);
+  // Without the delivered list the older "every added file" rule applies and cannot describe this queue.
+  const {deliveredNotes,...older}=manifest;
+  assert.throws(()=>verifySummarySources(older,repository),/SUMMARY_NOTE_SET_CHANGED/);
+ }finally{rmSync(repository,{recursive:true,force:true});}
+});
+test('every pinned summary manifest is a workflow choice',async()=>{
+ const{readFileSync,readdirSync}=await import('node:fs');const{load}=await import('js-yaml');
+ const options=load(readFileSync('.github/workflows/deployment-notices.yml','utf8')).on.workflow_dispatch.inputs.summary_manifest.options;
+ const files=readdirSync('scripts').filter(name=>/^deployment-notice-summary-\d+\.json$/.test(name)).sort();
+ assert.deepEqual([...options].sort(),files);
+ for(const name of options)loadSummaryManifest(name);
+});

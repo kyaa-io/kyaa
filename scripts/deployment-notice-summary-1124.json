@@ -1,0 +1,889 @@
+{
+ "sourceReceiptId": 138689882655,
+ "sourceDeploymentId": 8037448869,
+ "targetDeploymentId": 8193831146,
+ "baseSha": "3cd8ed3736267716a891b5c0578f5604319bf8ed",
+ "sourceHeadSha": "edc62df3608e16ccddf498c243e8cfb8592f36eb",
+ "headSha": "aea9a7126efae27477cd97bb3c92df812a346bc5",
+ "sourceReceiptHash": "e913e1ddf907972062c477739eb9049e99536c63ecc32564015318cb0478c8f7",
+ "originalBatchHashes": [
+  "dd65970a9fc893e261367ec7dfbedcce37abc7efa4eeb5d335e3bf6bdcb84c69",
+  "704a2a22e6159800cb5eb96f15d0707b8de6d9b82e6b6e610924749a7679172b",
+  "e94bf59379f68b035aada3bec5b917e7af69b6e8703308099754961c486d7599",
+  "71c6a6188680714d4a916c571838b6697af2c6efe86f7338f75e3f0618a7a802",
+  "0ff6eb0e1229ed952686d43a16c8be378fd417e860e54659f444fb8a4983c8f0",
+  "aa994ea10ad2ae0ad37919b4569660eabf755a4d292e791e85d541e11368e1b4",
+  "68389eed3df63fb4095ab9f93947ca84ea3668bde9c6c9188ae552e6c8dbd764",
+  "d3421bf057884191f7a3e89edf69a76ceb71382b93294829a9c65fc5b5bf6a69",
+  "51692395ead6c8b2028052d58fe1e939ffbc1b78a8937a4e3c736929f8fc1940",
+  "a2b6eebfc872404961cb27b8b95cad5021d134639509352309000a98ec404e8b",
+  "ada453bd884c061f4a0a6753de4cdc31a1415d4c575460bb804b54c511722f56",
+  "2133b7f4f0b1f26d26f3cedff900f3eeb128061a119a56bcae488b67958d00af",
+  "72dedbb2995076b5a8da6c32b9209d9b3ddaa0ade5d4d981bce031a8f7c4317f"
+ ],
+ "confirmedBatches": 10,
+ "suppressedBatches": 3,
+ "decision": "확정 10묶음(안내 93건) 보존, 남은 3묶음 재전송 없이 아직 알리지 않은 안내를 머리말·변경 10건·나머지 건수의 메시지 12건 요약 한 번으로 대체. 보류 중 안내는 제외. 대상은 운영 aea9a7126 배포. 사용자 승인 후 감독 실행.",
+ "deliveredNotes": [
+  "release-notes/2026-11-21-chemi-rankings-tarot-numbers.json",
+  "release-notes/2026-11-21-chemi-entry-banners.json",
+  "release-notes/2026-11-18-chemi-db.json",
+  "release-notes/2026-11-18-chemi-extra-play.json",
+  "release-notes/2026-11-18-chemi-favorite-draws.json",
+  "release-notes/2026-11-18-chemi-i18n.json",
+  "release-notes/2026-11-18-chemi-reading-exp-cap.json",
+  "release-notes/2026-11-18-chemi-reading-rewards.json",
+  "release-notes/2026-11-18-chemi-saju-dependencies.json",
+  "release-notes/2026-11-19-chemi-fortune-fix3.json",
+  "release-notes/2026-11-19-chemi-fortune-parser.json",
+  "release-notes/2026-11-19-chemi-fortune.json",
+  "release-notes/2026-11-19-chemi-home.json",
+  "release-notes/2026-11-19-chemi-mail.json",
+  "release-notes/2026-11-19-chemi-my-birth.json",
+  "release-notes/2026-11-19-chemi-point-date.json",
+  "release-notes/2026-11-20-chemi-point-pay.json",
+  "release-notes/2026-11-20-chemi-topup-hide.json",
+  "release-notes/2026-11-19-chemi-profile-delete.json",
+  "release-notes/2026-11-19-chemi-record-isolation.json",
+  "release-notes/2026-11-19-chemi-record-lease.json",
+  "release-notes/2026-11-19-chemi-saju.json",
+  "release-notes/2026-11-19-chemi-star.json",
+  "release-notes/2026-11-19-chemi-tarot.json",
+  "release-notes/2026-11-20-chemi-character-art.json",
+  "release-notes/2026-11-20-chemi-fortune-detail.json",
+  "release-notes/2026-11-20-chemi-reading-english.json",
+  "release-notes/2026-11-20-chemi-smoke-fix.json",
+  "release-notes/2026-11-20-chemi-star-align.json",
+  "release-notes/2026-11-20-chemi-talk-points.json",
+  "release-notes/2026-11-21-chemi-match.json",
+  "release-notes/2026-11-19-chemi-dev-schedule.json",
+  "release-notes/2026-11-20-chemi-saju-voice.json",
+  "release-notes/2026-11-21-chemi-advice.json",
+  "release-notes/2026-11-21-chemi-run.json",
+  "release-notes/2026-11-21-chemi-match-dev-enable.json",
+  "release-notes/2026-11-21-chemi-dev-fix-r1.json",
+  "release-notes/2026-11-21-chemi-growth.json",
+  "release-notes/2026-11-21-chemi-a8-fix.json",
+  "release-notes/2026-11-21-chemi-deep-features.json",
+  "release-notes/2026-11-21-chemi-deep-ask.json",
+  "release-notes/2026-11-21-chemi-entry-ranking-rail.json",
+  "release-notes/2026-11-21-chemi-results-r4b.json",
+  "release-notes/2026-11-21-chemi-five-stages.json",
+  "release-notes/2026-11-21-chemi-scene-video.json",
+  "release-notes/2026-11-21-chemi-run-benchmark.json",
+  "release-notes/2026-11-22-chemi-pif-ui.json",
+  "release-notes/2026-11-22-chemi-fix-r9.json",
+  "release-notes/2026-11-22-chemi-run-character.json",
+  "release-notes/2026-11-22-chemi-extra-play-dialog.json",
+  "release-notes/2026-11-22-chemi-growth-room.json",
+  "release-notes/2026-11-22-chemi-game-art.json",
+  "release-notes/2026-11-22-chemi-match-guide.json",
+  "release-notes/2026-11-22-chemi-run-fortune.json",
+  "release-notes/2026-11-22-chemi-entry-a.json",
+  "release-notes/2026-11-22-chemi-run-keys.json",
+  "release-notes/2026-11-22-chemi-run-roster.json",
+  "release-notes/2026-11-23-chemi-run-result.json",
+  "release-notes/2026-11-22-chemi-reading-languages.json",
+  "release-notes/2026-11-22-chemi-entry-list.json",
+  "release-notes/2026-11-22-chemi-entry-a3.json",
+  "release-notes/2026-11-23-chemi-saju-time-basis.json",
+  "release-notes/2026-11-22-chemi-point-prices.json",
+  "release-notes/2026-11-23-chemi-price-preview.json",
+  "release-notes/2026-11-23-chemi-run-shield-music.json",
+  "release-notes/2026-11-23-chemi-saju-chart.json",
+  "release-notes/2026-11-23-chemi-result-reading.json",
+  "release-notes/2026-11-23-chemi-games-extra-play.json",
+  "release-notes/2026-11-23-consent-bar-top.json",
+  "release-notes/2026-11-23-chemi-tarot-guest-english.json",
+  "release-notes/2026-11-23-chemi-run-again.json",
+  "release-notes/2026-11-23-points-terms-privacy.json",
+  "release-notes/2026-11-23-refund-points-open.json",
+  "release-notes/2026-11-23-number-link-wrap.json",
+  "release-notes/2026-11-23-chemi-match-plays.json",
+  "release-notes/2026-11-23-chemi-fortune-persona-voice.json",
+  "release-notes/2026-11-23-chemi-pair-proof.json",
+  "release-notes/2026-11-23-chemi-fortune-share.json",
+  "release-notes/2026-11-23-chemi-reading-voice.json",
+  "release-notes/2026-11-23-chemi-r3c-game-lobby.json",
+  "release-notes/2026-11-23-mn-language.json",
+  "release-notes/2026-11-24-admin-member-withdrawal.json",
+  "release-notes/2026-11-24-attend-all.json",
+  "release-notes/2026-11-24-chemi-expressions.json",
+  "release-notes/2026-11-24-chemi-growth-stage-rooms.json",
+  "release-notes/2026-11-24-chemi-hero-height.json",
+  "release-notes/2026-11-24-chemi-match-round-layout.json",
+  "release-notes/2026-11-24-chemi-match-run.json",
+  "release-notes/2026-11-24-chemi-popup-checkbox.json",
+  "release-notes/2026-11-24-chemi-promo.json",
+  "release-notes/2026-11-24-chemi-r4c.json",
+  "release-notes/2026-11-24-chemi-r4d-ask-reading.json",
+  "release-notes/2026-11-24-chemi-r5b-ask-history.json"
+ ],
+ "notes": [
+  {
+   "path": "release-notes/2026-11-23-raffle-kol.json",
+   "sha256": "26e439c0ebd7d7ce72c928b555883c07aab8112bd04f8b244b440c8b48017065"
+  },
+  {
+   "path": "release-notes/2026-11-24-admin-image-asset-cleanup.json",
+   "sha256": "39f91b2b59db24f9cfe43787423f368e530d0138cefdf1e533139a465a70244d"
+  },
+  {
+   "path": "release-notes/2026-11-24-chemi-r5c.json",
+   "sha256": "0b15e22baae935b54af91f0dd18c767472f230dc2ee10c7fb07c5ee8d7fd034e"
+  },
+  {
+   "path": "release-notes/2026-11-24-chemi-scene-sound.json",
+   "sha256": "722273ceacd039d67076d50cf026e1fc1141c9681aed40045debc76ed218d5ce"
+  },
+  {
+   "path": "release-notes/2026-11-24-chemi-trio.json",
+   "sha256": "df57366f25dd62d77af1c96d7d1c955cc0ee498a934d1959a804cbb5b0beb276"
+  },
+  {
+   "path": "release-notes/2026-11-24-chemi-weekly-rankings.json",
+   "sha256": "7b3ad1bcb2eb106bde8927f05acf96b7c0222f9f5f8365ad2cc4305490235c82"
+  },
+  {
+   "path": "release-notes/2026-11-24-elle-gallery-stories.json",
+   "sha256": "ceb9b361c10ecb1ae41f5c38e9aa0413e2606585488ef8361c51bab0179ad616"
+  },
+  {
+   "path": "release-notes/2026-11-24-fan-status-and-study-notices.json",
+   "sha256": "8b6e906f6cc96e67f4322013f7d596494e1bb7bc78574bac63ba5448898a86de"
+  },
+  {
+   "path": "release-notes/2026-11-24-fanpage-gallery-video-covers.json",
+   "sha256": "c1a68593a50a1b8290ff11eec904cef2c16c87dc6f05f0bedff34ed88a299d04"
+  },
+  {
+   "path": "release-notes/2026-11-24-fanpage-home-compact.json",
+   "sha256": "64a96885988a1143cecb046682677d46401453bf3623d577ef509e8402c7df15"
+  },
+  {
+   "path": "release-notes/2026-11-24-fanpage-home-notice-count.json",
+   "sha256": "a802996d4605b32bbc0637e72cac21c33cde9b9a05ba819bb1f4a9b9efe8d65d"
+  },
+  {
+   "path": "release-notes/2026-11-24-home-curated-media.json",
+   "sha256": "9d0e3f19acfa7e7a8c7796db3a002b1a5a5d8eb1ab406d3ca2a6a73af2212762"
+  },
+  {
+   "path": "release-notes/2026-11-24-home-gallery-mix.json",
+   "sha256": "880953a780c09f418a41bb6116cc3239ff06c78fae38813d257af034ebb204d6"
+  },
+  {
+   "path": "release-notes/2026-11-24-home-header-spacing.json",
+   "sha256": "634ca6715e88f31f9687b5cda910ffeaa317bbdf76cca50752a0fb6df6fe8ac3"
+  },
+  {
+   "path": "release-notes/2026-11-24-home-past-banners.json",
+   "sha256": "1648f5060b20d6dfbb877b65aa7e4990a76c70e6a8cdde2c74835426ba554569"
+  },
+  {
+   "path": "release-notes/2026-11-24-knowingstudy-menu.json",
+   "sha256": "cb2f1b334afaea65e00a5154309dc7e04c4809b4f1fe80a22dc80ab5ae549982"
+  },
+  {
+   "path": "release-notes/2026-11-24-menu-ko-restore.json",
+   "sha256": "f856cea2906fef2f9277a10821a38c25ecc183fb6af22315930b11006fb35786"
+  },
+  {
+   "path": "release-notes/2026-11-24-raffle-extended.json",
+   "sha256": "511b00cee3f42af531948b56a2265acf9613ec3b449b1c4a06ae5d51207e4e4b"
+  },
+  {
+   "path": "release-notes/2026-11-24-shorts-play.json",
+   "sha256": "0cc67d96603f0a230af7303793b6ca32869d44351e3a097d2028648c4b106681"
+  },
+  {
+   "path": "release-notes/2026-11-25-admin-copy-rest.json",
+   "sha256": "cf6d22503a412097203696d2541bdc5a0abe2ba0943f9759d2fbfa93d33ac980"
+  },
+  {
+   "path": "release-notes/2026-11-25-admin-withdrawal.json",
+   "sha256": "e8c05a3facfb772066d1ea6b8b00220dee152edaba087f0f998d70e5f46d1dc6"
+  },
+  {
+   "path": "release-notes/2026-11-25-banner-session-click-rate.json",
+   "sha256": "73136ce8aeb83277c33da37fc2a98604f1ca201824a76fb7406ec7f83279281a"
+  },
+  {
+   "path": "release-notes/2026-11-25-chat-room-spacing.json",
+   "sha256": "ac86de3393bcc57369a686c75e7067fefacff9c85dc3306d37b5bbb0c1c22bba"
+  },
+  {
+   "path": "release-notes/2026-11-25-dukhu-cert-align.json",
+   "sha256": "c1ece198ea3dce695ae1f4a253384727b7d3f8a24fd3eca52986fa26661b0f73"
+  },
+  {
+   "path": "release-notes/2026-11-25-fanpage-board-unify.json",
+   "sha256": "857e1628e47d11a0abdab48eb45073503e5def77f5c29c7f6271780f9b26df19"
+  },
+  {
+   "path": "release-notes/2026-11-25-fanpage-first-paint.json",
+   "sha256": "a3d472ed337f65ec36fb0f2e090d597adee4fe2d4f792213d8bebae878349dd6"
+  },
+  {
+   "path": "release-notes/2026-11-25-fanpage-gallery-wide.json",
+   "sha256": "bb712ff0386c4b74046fe274c92aacae48bfc4cba2f03e0073158ef2c2e3778a"
+  },
+  {
+   "path": "release-notes/2026-11-25-fanpage-profile-spacing.json",
+   "sha256": "ae796b7ac431376bfeb4a554709ad3707ec72f688b28ba3c650e162a66a3275d"
+  },
+  {
+   "path": "release-notes/2026-11-25-footer-mailorder-number.json",
+   "sha256": "a604e4c5b5e00a0129347d2e9dd744e806a5c76bc184873e95a5a7c9e1a4ef47"
+  },
+  {
+   "path": "release-notes/2026-11-25-groups-balance.json",
+   "sha256": "506f0f3e589f1a7ba1dfd56b2ae9360f0b9a62626df0b69dc1bd9670353088df"
+  },
+  {
+   "path": "release-notes/2026-11-25-home-shorts-hq.json",
+   "sha256": "78b913525f5a20664f075a4ba4ee8c8450c9469eeeacb4dc6cf6fb2fb41446af"
+  },
+  {
+   "path": "release-notes/2026-11-25-inapp-login-email-first.json",
+   "sha256": "4658f78992fa0527958dfd49ab6c682a4e9bb2905e3e0aacbc42b0edbfd5732e"
+  },
+  {
+   "path": "release-notes/2026-11-25-invite-redeem-check.json",
+   "sha256": "6172d7fa0375f6cb8df59a80bc48349ca65374b76b2a87aad116fbda50e6f890"
+  },
+  {
+   "path": "release-notes/2026-11-25-my-heart-popular.json",
+   "sha256": "bc48203e069acc70a6ec1131b049293878fd9977fc48061885fb7d59fa1b4f09"
+  },
+  {
+   "path": "release-notes/2026-11-25-official-badge.json",
+   "sha256": "a9ce451ab3130db97d058badd18086eaecc7334247cb065e4e64caec241c0637"
+  },
+  {
+   "path": "release-notes/2026-11-25-official-verified-mark.json",
+   "sha256": "1fe697aa2acb7dd5925f75972d494ebe3479d417dd90fbaa54dae7462a21eb30"
+  },
+  {
+   "path": "release-notes/2026-11-25-onchain-dashboard-reuse.json",
+   "sha256": "e936c9308b1c78ba36897cb8de11ed02b1bb31adf5846b77543e60434383b240"
+  },
+  {
+   "path": "release-notes/2026-11-25-popular-posts-speed.json",
+   "sha256": "7176bc290fafef8c0bf026cc980ac62ab99a621039139a5afcf5cb72a7664a11"
+  },
+  {
+   "path": "release-notes/2026-11-25-proof-stage.json",
+   "sha256": "134eba0b6affa1754aba3685055d7f4605c12e0cac58d735ef606f8d7017212a"
+  },
+  {
+   "path": "release-notes/2026-11-25-raffle-consent.json",
+   "sha256": "607aaafd46bff85d707b2acb5249142da8c87e45e3c4eb33ebaf56f2452a3aec"
+  },
+  {
+   "path": "release-notes/2026-11-25-raffle-entry-measurement.json",
+   "sha256": "df0baf14ee978b5cf1e0718cad07095097009f58314bf06e69d390966c090c49"
+  },
+  {
+   "path": "release-notes/2026-11-25-raffle-invite-card.json",
+   "sha256": "96397c3f8e476ec2bd4b75c0bdee36a6b99a8289b63b1cd6855d8d8d49838dbe"
+  },
+  {
+   "path": "release-notes/2026-11-25-raffle-invite.json",
+   "sha256": "54228ba835004326ab0c3b3ae82c40283bd9c38b1c335a260804a6a3a688c17e"
+  },
+  {
+   "path": "release-notes/2026-11-25-raffle-rules-share.json",
+   "sha256": "7399fe8307368135fba95d9bc5a156f1be723dd59e5731ab0949f5243328a3f4"
+  },
+  {
+   "path": "release-notes/2026-11-25-shorts-hover.json",
+   "sha256": "d4dee7e12c08cf7907d3f2f21fe9ffbfeb70d45362b0488c83212339c5b929df"
+  },
+  {
+   "path": "release-notes/2026-11-25-signup-source-channels.json",
+   "sha256": "ea9614bea97481aa930f0fc3a2f752279317625cc07ac5e4489b0a84a28d5407"
+  },
+  {
+   "path": "release-notes/2026-11-25-signup-source-detail.json",
+   "sha256": "2a5c0f05cde83be3a8471520a541ae761d1965a6f60edc0f018694fc4120c7c0"
+  },
+  {
+   "path": "release-notes/2026-11-25-sitemap-query-fix.json",
+   "sha256": "d4e12c0fb3f1f5bef04119e16ae269e97f1029cc9063be5a51d1b8e9c9c67579"
+  },
+  {
+   "path": "release-notes/2026-11-26-attribution-everywhere.json",
+   "sha256": "780cc2ce48d5a16242226c48dcb1fb7c516bc30b7da3d0057f2b7e5ab8a2270e"
+  },
+  {
+   "path": "release-notes/2026-11-26-creator-rank-stats.json",
+   "sha256": "5005bceb40a07e318c5e47890e97e0946a3c12b8b187d08467d1ddb5b7fb9076"
+  },
+  {
+   "path": "release-notes/2026-11-26-home-banner-ad-label.json",
+   "sha256": "f035fb178a060ea4c22eb5834b666210f53b581362658c854aa03bd508c54a38"
+  },
+  {
+   "path": "release-notes/2026-11-26-inapp-external-open.json",
+   "sha256": "de2b488515debbd87aecd26546625d102a9cd24e23afdc30b234fccc0b9ab2ef"
+  },
+  {
+   "path": "release-notes/2026-11-26-login-email-x.json",
+   "sha256": "eba7dbbc4e6fe18b38d1cc871f297e51a1c54c446b42d9be82531339c396edad"
+  },
+  {
+   "path": "release-notes/2026-11-26-outreach-short-links.json",
+   "sha256": "71009be67cc6445920975eb76c345048225ecf34b30a63baba98f66631ecc857"
+  },
+  {
+   "path": "release-notes/2026-11-26-privacy-marketing-email.json",
+   "sha256": "61380edde54e9e91f33d61415a3ea7ba0e333ed4be39341fd212bd2d5c7b5cf4"
+  },
+  {
+   "path": "release-notes/2026-11-26-raffle-landing-fold.json",
+   "sha256": "2a5a865276c6d20d74c0b1ac4e449eb17e1cad80bce5b868f7a8f268384ea829"
+  },
+  {
+   "path": "release-notes/2026-11-26-social-earn-onchain.json",
+   "sha256": "9d470dde98a0951310ff55d4408fe8ea0c0b66c91b15b2aff4102530cc0af305"
+  },
+  {
+   "path": "release-notes/2026-11-26-social-earn.json",
+   "sha256": "d939b24bbe5f7c1b461f195e881ffc061b3161c81febf37442773b8b47a9bfbb"
+  },
+  {
+   "path": "release-notes/2026-11-26-wave-gggi-browser-check.json",
+   "sha256": "9c9c0075bf3023f5de3aec67a896f3ed6082c1a9f0f13abb1ef561877b4b2ba7"
+  },
+  {
+   "path": "release-notes/2026-11-27-comment-menu.json",
+   "sha256": "fc1e334e2cdcaca826bcb55aeaf320e32c536749d61a28ed0126c654a615d674"
+  },
+  {
+   "path": "release-notes/2026-11-27-creator-rank-stats-prod.json",
+   "sha256": "a59791f803601f0ed34352669005593fa3d7ba0ec9fa4f70fe9fb2194c9ff667"
+  },
+  {
+   "path": "release-notes/2026-11-27-fanpage-badge-gap.json",
+   "sha256": "15f267162f8edb72a66a0b86bb15cbdda664ddeed43f11008ab6e9cd6bdf9e35"
+  },
+  {
+   "path": "release-notes/2026-11-27-growth-copy-login-button.json",
+   "sha256": "8a30f003136fe5bbf1445fcbcc74a579de1f1149bbf28cc03419ca3741cce7a7"
+  },
+  {
+   "path": "release-notes/2026-11-27-growth-signup.json",
+   "sha256": "c1b361f681ec325b59f2986a7df78a0666ce89f9a2aa7f312cacfd3a59510a73"
+  },
+  {
+   "path": "release-notes/2026-11-27-home-ad-slot-clamp.json",
+   "sha256": "a778fd31b9976fda050060032a4316e3010ced40a1cd43025881c2c7c44a52c4"
+  },
+  {
+   "path": "release-notes/2026-11-27-home-ad-slot-r3.json",
+   "sha256": "60b8ff1d38ac3aec9e296b1b4e39816c961fc01367235e75d30f2f75cd2ce9e2"
+  },
+  {
+   "path": "release-notes/2026-11-27-home-ranking-fold.json",
+   "sha256": "a24eba6a7aa4e9e1812e474d29799113d4cc1d514eab5cafbce6622c2408f182"
+  },
+  {
+   "path": "release-notes/2026-11-27-home-scale.json",
+   "sha256": "b42ecb48ecf5487101603cf0d74e8d7ef0763289331efa277fbd755ec69c7189"
+  },
+  {
+   "path": "release-notes/2026-11-27-mobile-polish-r2.json",
+   "sha256": "4c8e39cf3d3b293ae649d349cbbd36e02361f7ec8d42538b2830256383b3b7a7"
+  },
+  {
+   "path": "release-notes/2026-11-27-mobile-polish.json",
+   "sha256": "8c85363a32f4139ff9dbcb20ecfdb0805b7c07a0a6b54e99fc6e5e2769fdaf41"
+  },
+  {
+   "path": "release-notes/2026-11-27-onchain-unstick.json",
+   "sha256": "494b3fbc81c4cf393c0ce628b2b28504ce9446f6ef681ef23030d296f72571d5"
+  },
+  {
+   "path": "release-notes/2026-11-27-pd-shorts.json",
+   "sha256": "0b792894c8d2019488e83c7ebfb2e6a9c50017e38420a36a7eec03b04f3560fd"
+  },
+  {
+   "path": "release-notes/2026-11-27-raffle-channel-short-links.json",
+   "sha256": "06e10ca409da86dae80502a76748f0997a3c49bfda21315f2d7dcb18a07a79fc"
+  },
+  {
+   "path": "release-notes/2026-11-27-rank-raffle-motion.json",
+   "sha256": "737236d7ca357433f3d800bfb2a7c7221d2dc9cf762bb3fc9956da7e35d447b1"
+  },
+  {
+   "path": "release-notes/2026-11-27-seo-soft404.json",
+   "sha256": "3a5a0db9d678e7a26ff5c3adec9d79301a855f9f1e199ebdf702624b90f2aa4f"
+  },
+  {
+   "path": "release-notes/2026-11-27-signup-self-referrer.json",
+   "sha256": "1b74647e8a31c04069f69f1f889aa6499a257ec6f9a247d210e882878bcf3925"
+  },
+  {
+   "path": "release-notes/2026-11-27-social-earn-onchain-prod.json",
+   "sha256": "70760c3e684cb81e08b1e34008172b129d094677fface26c2f0526d44f44164c"
+  },
+  {
+   "path": "release-notes/2026-11-27-social-earn-prod.json",
+   "sha256": "2406ca607361b79fe903abb1ca9b95998bc30569a05d272d57a8a5d927359ff1"
+  },
+  {
+   "path": "release-notes/2026-11-27-tier-metal-r2.json",
+   "sha256": "c7ef37187e00f86ddc1040fa0d0f6cbb9b4683febb802c846662b45fca0d2102"
+  },
+  {
+   "path": "release-notes/2026-11-28-ad-banner-height.json",
+   "sha256": "c1f91f9397944d7112841389679df5177d75ea41426e71c1b5b2dc640f6ede29"
+  },
+  {
+   "path": "release-notes/2026-11-28-dev-certification-review-alert.json",
+   "sha256": "d7076cbad2a1f7915ef27db138e739c75e4a3ae5a15ad2c37e1ca5693b99d3ce"
+  },
+  {
+   "path": "release-notes/2026-11-28-fan-application-edit.json",
+   "sha256": "f3b845bb2c7bb868ecdd88174dff069ebc0b050c1eebcf276f91f3083a300203"
+  },
+  {
+   "path": "release-notes/2026-11-28-fanpage-density.json",
+   "sha256": "b51b2cd6bec85c7e2987ecb3c90015cb734a35eddfafca31f1c84f68b328c460"
+  },
+  {
+   "path": "release-notes/2026-11-28-fanpage-header-tidy.json",
+   "sha256": "4247c45d8eaf7f47efb072b9d30fed1dc2778f06e60765030ab3ffd7426dc17b"
+  },
+  {
+   "path": "release-notes/2026-11-28-fanpage-pc-top.json",
+   "sha256": "2cb316adb7205f18ada0bb139c1ca35938c8c86cf656b7362662271f315a18e2"
+  },
+  {
+   "path": "release-notes/2026-11-28-groups-chip-divider.json",
+   "sha256": "e356e378b151438b71544644b759e7b5b5542d1b918e02a846d0596749d90bdc"
+  },
+  {
+   "path": "release-notes/2026-11-28-groups-density.json",
+   "sha256": "39ecba81f091770535ecb173d825d63bd74e3ad882ce6f75d340fae51fccbbda"
+  },
+  {
+   "path": "release-notes/2026-11-28-groups-mobile-gap.json",
+   "sha256": "ce9387b812ac6cbee3fd2df7c8a81dcd66b0bbaa11b0e9346e6baa5e967f19b2"
+  },
+  {
+   "path": "release-notes/2026-11-28-groups-pc-artists-pager.json",
+   "sha256": "909fa5a56aa00645aa94319a06c0e1fce37879e8092547d3e73f27f0706bc193"
+  },
+  {
+   "path": "release-notes/2026-11-28-groups-pd-ad-link.json",
+   "sha256": "e0cd7fcd3db575dac3e01a6f5e87e738012554a27e9a1726a1f8713f7b1879c3"
+  },
+  {
+   "path": "release-notes/2026-11-28-groups-sidebar-img.json",
+   "sha256": "ca36870df78610f876117bed29b7dc4f23fc01c60a3e4f726e16ab62892534d6"
+  },
+  {
+   "path": "release-notes/2026-11-28-home-density.json",
+   "sha256": "025870c1b632c243464adc8b4fc8e7842bebea4c728ea0ebb6297de0ee0f0fef"
+  },
+  {
+   "path": "release-notes/2026-11-28-home-entrants.json",
+   "sha256": "90f711dce729746018a07dca8e4497fe2533c486814a1b51e83ca267e5fe253c"
+  },
+  {
+   "path": "release-notes/2026-11-28-home-head-spacing.json",
+   "sha256": "77d0c46714a3327e3b0a6d3dd4342d551c164aacd356b9e06a04aa7ea861c718"
+  },
+  {
+   "path": "release-notes/2026-11-28-home-new-creators.json",
+   "sha256": "ffc609430a192027798a1b3ae6683b82857969bfecfbdccb4ecaa9328aa8707e"
+  },
+  {
+   "path": "release-notes/2026-11-28-home-slot-null-video.json",
+   "sha256": "0c2593401e141d40ac4c7a7729abc928b5e210c83dfc5b2436e14bdabddaba06"
+  },
+  {
+   "path": "release-notes/2026-11-28-home-stats-remove.json",
+   "sha256": "32bb2e816210478254a35773f18afbe2a3a1f6bfa4ecd9538b3e1ac644419233"
+  },
+  {
+   "path": "release-notes/2026-11-28-home-stats.json",
+   "sha256": "eba29cd3a7b4d1197be9f96f68619bc6d6faa68b29bed0e1871f46d255d953e5"
+  },
+  {
+   "path": "release-notes/2026-11-28-indexnow-retry.json",
+   "sha256": "2437faab5252f9e2ebb34b044977a59a2f3172f9e92692621b3430da507bc342"
+  },
+  {
+   "path": "release-notes/2026-11-28-local-guest-capture.json",
+   "sha256": "0c6b709542caf61481fcbebbbcaf347765c388e8a53a5f0d64671f8a0a1fd0df"
+  },
+  {
+   "path": "release-notes/2026-11-28-lucky-raffle-cleanup-prod.json",
+   "sha256": "99748d16840499336d5993b028e7fc1e216f992cebc69d7732f8bec213c5d8dc"
+  },
+  {
+   "path": "release-notes/2026-11-28-notice-pd-media.json",
+   "sha256": "43bf710e102fe0f1ff7f87cdf543f646c7a825aa1e43d80ca578d05fbcdfe259"
+  },
+  {
+   "path": "release-notes/2026-11-28-passport-count.json",
+   "sha256": "a0bd310985c9f752212b63e2a7f7b455e675964e6c726e6ac1060729b1db047b"
+  },
+  {
+   "path": "release-notes/2026-11-28-pd-notice-detail.json",
+   "sha256": "673a7f9cc8084aa470ed596461ed35c08226e3b74bb477f29cbdfa20914a7c01"
+  },
+  {
+   "path": "release-notes/2026-11-28-pd-notice-hub.json",
+   "sha256": "6a9c9325cd1a03a4ede59ae0f5dbe1169aa989cf55ee70beb9a1417468aeb12c"
+  },
+  {
+   "path": "release-notes/2026-11-28-post-fanpage.json",
+   "sha256": "b9d5866b036bcee80633e0634771e7130929a5cd39a67c431f9249e67814e5a5"
+  },
+  {
+   "path": "release-notes/2026-11-28-raffle-count.json",
+   "sha256": "e58a06fa99806029f4aa7c2b113222f9e513bc0cd54080cc57aa90e6813cd3dc"
+  },
+  {
+   "path": "release-notes/2026-11-28-raffle-enter.json",
+   "sha256": "d9bb0610ae638e616c4ab298aea48839417482bfdc1a49a22843d6f43a6909a7"
+  },
+  {
+   "path": "release-notes/2026-11-28-raffle-newmembers.json",
+   "sha256": "dbf48b9dea9de68b336d78a80628b959b511c438e7403a99cee8a96312414cca"
+  },
+  {
+   "path": "release-notes/2026-11-28-raffle-next-steps.json",
+   "sha256": "b0b7e250549a936357f79d84437731f99a2e75fd0c482a4b748c63499cd40d4f"
+  },
+  {
+   "path": "release-notes/2026-11-28-revamp-prod-flags.json",
+   "sha256": "7075d0d13ea6b1d699ccee39d1373593303b88885f1e47be247148b33ec01ee1"
+  },
+  {
+   "path": "release-notes/2026-11-28-shorts-original-text.json",
+   "sha256": "65f22d99727997a7f1473e79bf5efd752832d3fd6603907978e9e5d503b9e2ff"
+  },
+  {
+   "path": "release-notes/2026-11-28-shorts-viewer.json",
+   "sha256": "73dca0ef4e7a4b76223e31fa9f0e191b7f7919ef330bef8f21f91e28fa29d190"
+  },
+  {
+   "path": "release-notes/2026-11-28-telegram-webhook-user-agent.json",
+   "sha256": "5517ad8e93a54a227bf9e9dd8c4e58311d10d9c6962998196411efb5240c1e03"
+  },
+  {
+   "path": "release-notes/2026-11-29-ad-banner-frame.json",
+   "sha256": "1e289be6b6a3cc7942acd423886a4163d79d40cec9a4e360ec96c09e400b778a"
+  },
+  {
+   "path": "release-notes/2026-11-29-ad-campaign-tags-kept.json",
+   "sha256": "ff299ef2ee3ce3fb295649f2b93c7c81b05682f6b69879f8dd7931ccf9ee83b5"
+  },
+  {
+   "path": "release-notes/2026-11-29-ad-click-id-retention.json",
+   "sha256": "cc7bf7600ba6c4f0675cb8af570e9588784a46b2e1a769e0adbd9189f49044cb"
+  },
+  {
+   "path": "release-notes/2026-11-29-ad-view-click-records.json",
+   "sha256": "f21007dfae8da721a8a0bb82133b9ec45763d3f980a49dc4650adbeee3debbe7"
+  },
+  {
+   "path": "release-notes/2026-11-29-coin-number-only.json",
+   "sha256": "1d45c57ba1bb60800587102d7fdb72da44fdb3e1f506837efb9514bfd3789264"
+  },
+  {
+   "path": "release-notes/2026-11-29-dukjil-past-events-real-images.json",
+   "sha256": "5298b51771e5ad4fdda27f079a119a160da3e1e68d39258f75569493d3c76098"
+  },
+  {
+   "path": "release-notes/2026-11-29-fanpage-header-order.json",
+   "sha256": "9bf7b5ae4abbf8a4aafc32bf63a54984c3ec782afacd2b21999b7854daae25e9"
+  },
+  {
+   "path": "release-notes/2026-11-29-fanpage-header-sns-coin.json",
+   "sha256": "7ab8e4e07cb1b6f8ae0bb7109e39e7c8b1c9eaa18d46e0a065b395c83f282b68"
+  },
+  {
+   "path": "release-notes/2026-11-29-feature-map.json",
+   "sha256": "313353b8f67e2c6fa0d139994dec55711e1e903e369d24defad2bb718ba3b478"
+  },
+  {
+   "path": "release-notes/2026-11-29-geo-small.json",
+   "sha256": "232096edbc2fd8e58e0547fd6e3f3e21021f1952f3802001c7d2dcfcc2933f0c"
+  },
+  {
+   "path": "release-notes/2026-11-29-groups-avatar-rail.json",
+   "sha256": "c1e44e199f0fd143336edf13cbd593d7029fcb950fb64e63da9fd89713015f9f"
+  },
+  {
+   "path": "release-notes/2026-11-29-layout-density-tokens.json",
+   "sha256": "6d0eeec32f32dee0ff77eb7ccae4d18847d351d439b585656770e6fe9ad61ef1"
+  },
+  {
+   "path": "release-notes/2026-11-29-list-thumbs.json",
+   "sha256": "ab518e352df073b756640e240ad247242e5eb6ad332669cd4cbda4638320e366"
+  },
+  {
+   "path": "release-notes/2026-11-29-login-email-step-one-owner.json",
+   "sha256": "4e8d2cee84a385120d4af0424c852192b27d90aa43b7d24dc80f210af3bc1c8d"
+  },
+  {
+   "path": "release-notes/2026-11-29-login-failures-fix.json",
+   "sha256": "b3f2c6d505f91b19f05401834cd93668c752c8cf540e4614671c2bf198f363ae"
+  },
+  {
+   "path": "release-notes/2026-11-29-merch-fan-proof-banner-once.json",
+   "sha256": "87adbbd08c3b487d1d099f58a8f843d4b997b298008c5132f003d6e2aa2a2776"
+  },
+  {
+   "path": "release-notes/2026-11-29-my-passport-b3.json",
+   "sha256": "064464655522b88478865a22ceee136b1570ce294e21c7dadec07e8763a7bd95"
+  },
+  {
+   "path": "release-notes/2026-11-29-nav-stan-translated.json",
+   "sha256": "d629d19b45ee7dac593cbf14078483a806f13fa2dbd9462e8c3e207867d9bf45"
+  },
+  {
+   "path": "release-notes/2026-11-29-notice-portrait-photo-left.json",
+   "sha256": "73ee558f089832f15a7df7fe4227ce772f2c8d22686fa0fe4a108bc42d1fe370"
+  },
+  {
+   "path": "release-notes/2026-11-29-notice-portrait-video-left.json",
+   "sha256": "e5487130a14ab09ff2e08ebc05fc88e9216a287927abd2189a675b12c41069ef"
+  },
+  {
+   "path": "release-notes/2026-11-29-onchain-dashboard-restore.json",
+   "sha256": "67998736b10fb7728b1f1c4bec7fba26b0f6fb38f353f3e7b7ead3abd6799c0b"
+  },
+  {
+   "path": "release-notes/2026-11-29-pc-wide-ad-banner-center.json",
+   "sha256": "b024561ea03417b30de9563a6d70a76b8af4598e7f1fbc88d7f84ef0d99fd8fa"
+  },
+  {
+   "path": "release-notes/2026-11-29-pc-wide-ad-banner-edge-blend.json",
+   "sha256": "992892be643a227860941d2f3660aed51c4eca400c6d58c95db7ba5b10c1e93f"
+  },
+  {
+   "path": "release-notes/2026-11-29-signup-first-touch.json",
+   "sha256": "b3dab61f43d863cece2a04d6d4a18800730e3af68c8ceb4af417ff334f7c02a0"
+  },
+  {
+   "path": "release-notes/2026-11-30-article-card-no-resave.json",
+   "sha256": "3f917c26f20cb52a018a63f8b6b6873212d36e6349da488b89550254a1fe63d8"
+  },
+  {
+   "path": "release-notes/2026-11-30-board-list-compact.json",
+   "sha256": "b070a9ef450329837376d0933cffb5d47ebbe3c17c8c50ac870cf203f2f7c1d0"
+  },
+  {
+   "path": "release-notes/2026-11-30-chat-unread-top.json",
+   "sha256": "be1b86564f34b52c5e6e695d48acea40912486c203105b12652f4223bc03e96b"
+  },
+  {
+   "path": "release-notes/2026-11-30-ds-entry-login-r2.json",
+   "sha256": "372fc30f4fa2cfd67c4e53bd99398ba6e5b3f1ea66583613532e2a6c16b4124c"
+  },
+  {
+   "path": "release-notes/2026-11-30-fan-star-always.json",
+   "sha256": "5e98dea99ae306b7dffc864f352d60c4da101ecf38d2343aa778de2af4640a5b"
+  },
+  {
+   "path": "release-notes/2026-11-30-fanpage-header-photo-square.json",
+   "sha256": "6a77144f0e42825bdaef9658df310e72e2fb9ae3155887421f13eafa48752aeb"
+  },
+  {
+   "path": "release-notes/2026-11-30-goods-pc-size-notices.json",
+   "sha256": "0388e1a6f2da2bcef389981b02372dd056d5d3df7a85a6fcef6a8d4b83d91dd1"
+  },
+  {
+   "path": "release-notes/2026-11-30-groups-hot-gap.json",
+   "sha256": "857c89cbd963287d08b4c181d1df4ed93fc98d592c2b365b31d345cfc03da509"
+  },
+  {
+   "path": "release-notes/2026-11-30-heart-wording-zero.json",
+   "sha256": "3a42d6735a7b72a3f893faaa6c5cf61ecd519a4c16c17214d01dbe4f47291b7e"
+  },
+  {
+   "path": "release-notes/2026-11-30-home-pc-rail-align-r2.json",
+   "sha256": "df0b6694a7ad6c1df9d5ddba5b323a991ae3d93caaa462d9f2ae0cd7f55e74fb"
+  },
+  {
+   "path": "release-notes/2026-11-30-home-pc-rail-gap-r3.json",
+   "sha256": "46409078294b0340f3bd9bb89c55ce7b68e70de3795c7e11d9e759e921960946"
+  },
+  {
+   "path": "release-notes/2026-11-30-home-pc-scale-90.json",
+   "sha256": "219509ed38ba0a74aa5ba0c0e3b50865834a350ff3ca788e58e60ad9bd41a1ce"
+  },
+  {
+   "path": "release-notes/2026-11-30-missing-image-404.json",
+   "sha256": "9341a72ce921e4262690d039d5422ccef9da754bbfcce6b1bd0b399a66839496"
+  },
+  {
+   "path": "release-notes/2026-11-30-post-board-list.json",
+   "sha256": "2e2404b2c923437fb680098bdbf7b2cf23e52be92170b5ed502b657b187704f7"
+  },
+  {
+   "path": "release-notes/2026-11-30-post-detail-neighbors.json",
+   "sha256": "0dd8cb955cc76279a3c6e94f357e0f82d092608454ef80a3f84c32c6093a8ccf"
+  },
+  {
+   "path": "release-notes/2026-11-30-post-detail-prevnext-r2.json",
+   "sha256": "45ce3ed36cd61e90c8ccfe8406e59f244301309fafd28354a89346328f8eb8ed"
+  },
+  {
+   "path": "release-notes/2026-11-30-post-neighbor-thumbs.json",
+   "sha256": "3c73cc4734f049ffd3f83aae60001b0a6986b55bd2c7ad2e3add45a223ee722b"
+  },
+  {
+   "path": "release-notes/2026-11-30-prod-memory-raise.json",
+   "sha256": "92ba0c4e37c27e965f8d62346fc34c2a8b70d785f09509bac2a770e2cab46b7c"
+  },
+  {
+   "path": "release-notes/2026-11-30-room-enter-daily-cap.json",
+   "sha256": "c2314b38f4013bfb30a4f485524e47d38afb85fc52837086f351728db47d21c9"
+  },
+  {
+   "path": "release-notes/2026-11-30-seo-entity.json",
+   "sha256": "c8ee0fb4662cb3e9a4a876655a6672e52418a2eb3bb7d238ab1744d26bf10c0b"
+  },
+  {
+   "path": "release-notes/2026-11-30-shorts-catalog-load.json",
+   "sha256": "4b4fd276c3cadd4ec18b4eeae92a029d02d4508eeff3be7bcb7835388b4d0ba5"
+  },
+  {
+   "path": "release-notes/2026-11-30-tier-roman-ranking.json",
+   "sha256": "fedd746621545f48b944af087dec89b5c4262e2eb653c08995bf66160610c389"
+  },
+  {
+   "path": "release-notes/2026-11-30-view-room-earn.json",
+   "sha256": "542c3c3485a34fb96413a8955d90028c6c69966a4dffbdb409979d98d661557c"
+  },
+  {
+   "path": "release-notes/2026-11-30-web-heap-limit.json",
+   "sha256": "87ab593b6b50f36430592a08cf34210d028990f6cc110e97107abdb30ca9b648"
+  },
+  {
+   "path": "release-notes/2026-11-30-web-heap-unify.json",
+   "sha256": "bdb03afb627222459176e0d07dfb5f7ee2f2acfe638c04f687ab13de0c99d4cb"
+  },
+  {
+   "path": "release-notes/2026-12-01-dev-tool-security-update.json",
+   "sha256": "7bb5470d14b76bf8c6a23dcba32a716d46d29c3db98896c92c395344092d991a"
+  },
+  {
+   "path": "release-notes/2026-12-01-home-ranking-single-load.json",
+   "sha256": "e29d8da2feaf386577b19702a3b85a6151665a44114c86c7938beaf9e7b9a460"
+  },
+  {
+   "path": "release-notes/2026-12-01-home-stamp-ranking-speed.json",
+   "sha256": "17820be1ff8dceedf70a159d2c946c4c189d673b3386b99c272da779ec38c376"
+  }
+ ],
+ "delivery": "per-change",
+ "title": "11/24~12/01 변경 안내",
+ "highlights": [
+  {
+   "paths": [
+    "release-notes/2026-11-26-login-email-x.json",
+    "release-notes/2026-11-29-login-failures-fix.json",
+    "release-notes/2026-11-29-login-email-step-one-owner.json"
+   ],
+   "text": "이메일로 받은 코드만으로 가입하고 로그인할 수 있고, ‘X로 계속하기’ 버튼이 생겼어요. X로 처음 가입할 때는 이메일 코드를 한 번 확인해요. 처음 로그인할 때 지갑 만들기가 멈추면 kyaa가 대신 만들고 로그인을 이어 가요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "image": {
+    "path": "release-notes/images/2026-11-26-login-email-x-browser-390.png",
+    "sha256": "da5c27d2f6d774d9f17ff0aec8e35d5a8d74270c939da82be2611bf2d9ae0c09"
+   }
+  },
+  {
+   "paths": [
+    "release-notes/2026-11-24-raffle-extended.json"
+   ],
+   "text": "미화 400달러 상당의 신규 가입 래플을 12월 13일 일요일 밤 11시 59분(한국 시간)까지 연장했어요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "image": {
+    "path": "release-notes/images/2026-11-24-raffle-extended-390.png",
+    "sha256": "72be700b5b894da316bb6a045a00da492c2f14dc65c20c54b79f3b78f764351a"
+   }
+  },
+  {
+   "paths": [
+    "release-notes/2026-11-28-raffle-next-steps.json"
+   ],
+   "text": "래플에 응모하면 바로 아래에 ‘오늘 기회 늘리기’가 나와요. 최애 고르기, 오늘 출석, 친구 초대를 한 줄씩 보여 주고 끝낸 단계는 체크로 바뀌어요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "image": {
+    "path": "release-notes/images/2026-11-28-raffle-next-steps.png",
+    "sha256": "d0b8010b074b2436c6c6edb669282bc378f1e89e388c6042a6c6d95cc6042a4c"
+   }
+  },
+  {
+   "paths": [
+    "release-notes/2026-11-26-inapp-external-open.json"
+   ],
+   "text": "X·인스타그램·카카오톡 같은 앱 안에서 첫 화면·래플·로그인을 열면 맨 위에 ‘브라우저에서 열기’ 줄이 보여요. 안드로이드에서는 X 앱 안에서도 처음 한 번 Chrome으로 자동으로 넘어가요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "image": {
+    "path": "release-notes/images/2026-11-26-inapp-external-open-x-iphone-390.png",
+    "sha256": "c19594da88070a21aeae2a7a3a60a9a4e16096364f8c5dea4a440d420f458852"
+   }
+  },
+  {
+   "paths": [
+    "release-notes/2026-11-30-post-board-list.json"
+   ],
+   "text": "팬페이지 글의 댓글 아래에 자유게시판 목록이 생겼어요. 지금 읽는 글은 분홍색으로 표시되고, 목록의 다른 글이나 쪽 번호로 이어 읽어요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "image": {
+    "path": "release-notes/images/2026-11-30-post-board-list-390.png",
+    "sha256": "5de62791760dee5f8e64e0027ede4c30cd3d6dfeaa57426f8d6d97773be42c0e"
+   }
+  },
+  {
+   "paths": [
+    "release-notes/2026-11-29-list-thumbs.json"
+   ],
+   "text": "공지, 팬페이지와 모임 게시판, Hot 게시글, 검색 결과, 다른 글 목록에서 사진이나 영상이 있는 글은 첫 장을 작게 보여 줘요. 회원에게만 공개한 글은 글자만 보여요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "image": {
+    "path": "release-notes/images/list-thumbs-notices-390.png",
+    "sha256": "c5821942a51e326c5283ec31b2d2bd52a1bbe9f930c6bc6ae99b3db269e44025"
+   }
+  },
+  {
+   "paths": [
+    "release-notes/2026-11-30-chat-unread-top.json"
+   ],
+   "text": "팬페이지 채팅방 위쪽에 ‘안 읽은 메시지 N’ 버튼이 생겼어요. 누르면 ‘여기까지 읽었습니다’ 줄로 바로 이동해요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "image": {
+    "path": "release-notes/images/2026-11-30-chat-unread-top.png",
+    "sha256": "d9c12653f36667a349a724d145e822bbfb679f8c1b7ee1b8895accf1365f5deb"
+   }
+  },
+  {
+   "paths": [
+    "release-notes/2026-11-26-creator-rank-stats.json",
+    "release-notes/2026-11-27-creator-rank-stats-prod.json",
+    "release-notes/2026-11-28-home-new-creators.json"
+   ],
+   "text": "홈 크리에이터 랭킹에서 줄을 펼치면 패스포트 발급 수, 누적 스탬프 수, 찐팬 인증 수가 보여요. 랭킹 아래에는 최근 14일 안에 처음 공개한 크리에이터가 최대 두 명 나와요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "image": {
+    "path": "release-notes/images/2026-11-28-home-new-creators-390.png",
+    "sha256": "7c85ee0f2921d2a59c4d4db3053fd891a1c305545f1dd8aa40d78628b0325800"
+   }
+  },
+  {
+   "paths": [
+    "release-notes/2026-11-28-shorts-viewer.json"
+   ],
+   "text": "숏폼에는 화면 안에서 바로 재생되는 유튜브와 틱톡 영상만 보여요. 갤러리와 공지의 인스타그램은 그대로예요. PC에서는 영상 옆에 댓글이 항상 열려 있고, 휴대폰에서는 아래의 댓글 쓰기를 누르면 바로 쓸 수 있어요."
+  },
+  {
+   "paths": [
+    "release-notes/2026-11-29-onchain-dashboard-restore.json",
+    "release-notes/2026-11-25-onchain-dashboard-reuse.json"
+   ],
+   "text": "11월 14일부터 온체인 현황판에 숫자가 나오지 않던 문제를 고쳤어요. 화면 모양과 숫자를 세는 기준은 달라지지 않아요."
+  }
+ ]
+}

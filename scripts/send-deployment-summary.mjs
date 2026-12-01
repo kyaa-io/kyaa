@@ -2,11 +2,12 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { CHECK_NAME, REPOSITORY, createGithubClient, verifyAwsNotice } from './deployment-notices.mjs';
+import { CHECK_NAME, REPOSITORY, createGithubClient, productionNoteEntries, verifyAwsNotice } from './deployment-notices.mjs';
 export const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const manifestHashes = {
   "deployment-notice-summary-1113.json": "25831c5f084a72adf8e5741b022b9645b02fc71671ea59cd0fc4b43e36eb5013",
-  "deployment-notice-summary-1116.json": "54579b4aff5106da322654c256c67caa685e488c4d66468262d7388fafa018f9"
+  "deployment-notice-summary-1116.json": "54579b4aff5106da322654c256c67caa685e488c4d66468262d7388fafa018f9",
+  "deployment-notice-summary-1124.json": "bf1228d53a04807019d8f73b5543d0db71193e1f3b6e86da0bd4973dfd5133f1"
 };
 export function loadSummaryManifest(name = 'deployment-notice-summary-1113.json') {
  if(!Object.hasOwn(manifestHashes,name))throw new Error('UNKNOWN_SUMMARY_MANIFEST');
@@ -38,11 +39,27 @@ export function summaryMessages(manifest) {
 }
 // The approved plan covers every message's text and image bytes, not only the manifest file.
 export const summaryPlanHash = manifest => manifest.delivery==='per-change'?hash({manifest:hash(manifest),messages:summaryMessages(manifest)}):hash(manifest);
+// A manifest that lists already delivered notes covers only what the production room is still owed: the normal production
+// queue for base..head (held notes out, released holds in) minus the notes in the confirmed batches.
+function verifyOwedNoteSet(manifest, repository) {
+ const cwd=process.cwd(),files=head=>productionNoteEntries(manifest.baseSha,head).map(entry=>entry.file);
+ let queue,original;
+ // The queue is computed by the same function as a regular notice, which reads Git from the working directory.
+ process.chdir(repository);
+ try{queue=files(manifest.headSha);original=files(manifest.sourceHeadSha);}finally{process.chdir(cwd);}
+ // Confirmed batches are the start of the queue that the partial delivery was sending.
+ const delivered=manifest.deliveredNotes;
+ if(!delivered.length||JSON.stringify(original.slice(0,delivered.length))!==JSON.stringify(delivered))throw new Error('SUMMARY_DELIVERED_SET_CHANGED');
+ if(JSON.stringify(queue.filter(file=>!delivered.includes(file)))!==JSON.stringify(manifest.notes.map(n=>n.path)))throw new Error('SUMMARY_NOTE_SET_CHANGED');
+}
 export function verifySummarySources(manifest, repository = process.cwd()) {
  const git=(...args)=>execFileSync('git',args,{encoding:'utf8',cwd:repository});
  git('merge-base','--is-ancestor',manifest.baseSha,manifest.headSha);
- const entries=git('diff','--name-status','--no-renames',manifest.baseSha,manifest.headSha,'--','release-notes/*.json').trim().split('\n');
- if(JSON.stringify(entries)!==JSON.stringify(manifest.notes.map(n=>'A\t'+n.path)))throw new Error('SUMMARY_NOTE_SET_CHANGED');
+ if(manifest.deliveredNotes)verifyOwedNoteSet(manifest,repository);
+ else{
+  const entries=git('diff','--name-status','--no-renames',manifest.baseSha,manifest.headSha,'--','release-notes/*.json').trim().split('\n');
+  if(JSON.stringify(entries)!==JSON.stringify(manifest.notes.map(n=>'A\t'+n.path)))throw new Error('SUMMARY_NOTE_SET_CHANGED');
+ }
  for(const n of manifest.notes){if(createHash('sha256').update(git('show',`${manifest.headSha}:${n.path}`)).digest('hex')!==n.sha256)throw new Error('SUMMARY_NOTE_CHANGED');}
  if(manifest.delivery!=='per-change')return;
  summaryMessages(manifest);
@@ -53,10 +70,14 @@ export function verifySummarySources(manifest, repository = process.cwd()) {
   if(createHash('sha256').update(png).digest('hex')!==h.image.sha256)throw new Error('SUMMARY_IMAGE_CHANGED');
  }
 }
+// The receipt sits on the commit whose release was being announced. Manifests name it in sourceHeadSha; the 11/16 manifest
+// was sent before that field existed and stays byte-identical, and 11/13 used its base commit.
+const SENT_SOURCE_HEADS = { 132654457213: '3c389145e632858ce6037007e163fa1dda81bd98' };
 export function validateSource(source, manifest) {
- if(source.id!==manifest.sourceReceiptId||source.name!==CHECK_NAME||source.app?.slug!=='github-actions'||source.external_id!==String(manifest.sourceDeploymentId)||source.head_sha!==(manifest.sourceReceiptId===132654457213?'3c389145e632858ce6037007e163fa1dda81bd98':manifest.baseSha))throw new Error('INVALID_SOURCE_RECEIPT');
+ const sourceHeadSha=manifest.sourceHeadSha??SENT_SOURCE_HEADS[manifest.sourceReceiptId]??manifest.baseSha;
+ if(source.id!==manifest.sourceReceiptId||source.name!==CHECK_NAME||source.app?.slug!=='github-actions'||source.external_id!==String(manifest.sourceDeploymentId)||source.head_sha!==sourceHeadSha)throw new Error('INVALID_SOURCE_RECEIPT');
  const prior=JSON.parse(source.output.summary);
- if(manifest.sourceReceiptId===132654457213&&prior.base!==manifest.baseSha)throw new Error('SOURCE_BASE_CHANGED');
+ if(sourceHeadSha!==manifest.baseSha&&prior.base!==manifest.baseSha)throw new Error('SOURCE_BASE_CHANGED');
  if(source.status==='completed'&&source.conclusion==='neutral'&&prior.replacedBySummary?.planHash===summaryPlanHash(manifest))return prior;
  if(source.status!=='completed'||source.conclusion!=='action_required'||hash(source.output.summary)!==manifest.sourceReceiptHash)throw new Error('SOURCE_RECEIPT_CHANGED');
  if(prior.delivered.length!==manifest.confirmedBatches||prior.batchCount!==manifest.originalBatchHashes.length||prior.batchCount-prior.delivered.length!==manifest.suppressedBatches)throw new Error('PARTIAL_COUNTS_CHANGED');
