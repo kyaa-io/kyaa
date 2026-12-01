@@ -21,3 +21,19 @@ it('removes the heart with a null emoji and reverts when saving fails',async()=>
  expect(state.calls[0]).toEqual(['/api/post-comments/c1/reaction','PUT',{emoji:null}]);
  expect(button).toHaveTextContent('1');
 });
+it('shows the reward badge until the heart is on, without rebuilding the button, and none without a reward',async()=>{
+ state.result={commentId:'c1',reactions:[{emoji:'❤',count:1,selected:true}]};
+ const {container}=render(<CommentLike commentId='c1' locale='ko' reactions={[]} reward={1}/>);
+ expect(container.querySelector('[data-earn-badge="corner"]')).toHaveTextContent('+1');
+ const button=screen.getByRole('button',{name:'좋아요'});
+ fireEvent.click(button);
+ await waitFor(()=>expect(container.querySelector('[data-earn-badge="corner"]')).toBeNull());
+ expect(screen.getByRole('button',{name:'좋아요'})).toBe(button);
+});
+it('draws no badge on one\'s own comment (no reward) or on a heart already given',()=>{
+ const own=render(<CommentLike commentId='c1' locale='ko' reactions={[]}/>);
+ expect(own.container.querySelector('[data-earn-badge]')).toBeNull();
+ own.unmount();
+ const given=render(<CommentLike commentId='c1' locale='ko' reactions={[{emoji:'❤',count:1,selected:true}]} reward={1}/>);
+ expect(given.container.querySelector('[data-earn-badge]')).toBeNull();
+});
