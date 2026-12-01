@@ -16,7 +16,9 @@ vi.mock("next/navigation", () => ({ usePathname: () => state.pathname, useSearch
 import { FanHeaderStatus } from "./fan-header-status";
 
 const selected = { slug: "favorite-a", name: "Current favorite", tier: "Bronze", hearts: 0, image: "", passportId: "passport-a", stage: null } satisfies SelectedBiasOption;
-const chip = () => screen.getByRole("link", { name: /내 팬 활동/ });
+const chip = () => document.querySelector<HTMLElement>("[data-header-status]")!;
+const gradeLink = () => screen.getByRole("link", { name: /내 팬 활동/ });
+const milesLink = () => document.querySelector<HTMLAnchorElement>("a[data-header-miles]")!;
 
 beforeEach(() => {
   state.pathname = "/benefits";
@@ -26,16 +28,21 @@ beforeEach(() => {
 });
 
 describe("header capsule", () => {
-  it("is one link to MY and opens no panel", () => {
+  // 제보 196514: 골드 → MY(지금처럼), 마일리지 → 굿즈(/benefits).
+  it("links the grade to MY and the mileage to 굿즈, and opens no panel", () => {
     render(<FanHeaderStatus locale="ko" />);
-    const link = chip();
-    expect(link).toHaveAttribute("href", "/my?locale=ko&passport=favorite-a#my-passport");
-    expect(link).toHaveTextContent("1,260");
-    expect(link.querySelector('img[src="/images/economy/mileage-coin.webp"]')).not.toBeNull();
-    expect(link.querySelector('img[src="/images/dukjil-duo/glyph-heart-160.webp"]')).toBeNull();
-    fireEvent.click(link);
+    expect(screen.getAllByRole("link")).toHaveLength(2);
+    expect(gradeLink()).toHaveAttribute("href", "/my?locale=ko&passport=favorite-a#my-passport");
+    expect(gradeLink()).toHaveAccessibleName("내 팬 활동 · 브론즈");
+    expect(gradeLink()).not.toHaveTextContent("1,260");
+    const miles = screen.getByRole("link", { name: "1,260 마일리지" });
+    expect(miles).toHaveAttribute("href", "/benefits?locale=ko");
+    expect(miles).toHaveTextContent("1,260");
+    expect(miles.querySelector('img[src="/images/economy/mileage-coin.webp"]')).not.toBeNull();
+    expect(chip().querySelector('img[src="/images/dukjil-duo/glyph-heart-160.webp"]')).toBeNull();
+    fireEvent.click(miles);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(link).not.toHaveAttribute("aria-expanded");
+    expect(miles).not.toHaveAttribute("aria-expanded");
   });
 
   it.each(["/", "/pages/groups", "/chemi", "/my", "/knowingstudy"])("shows one tier badge and points on %s", pathname => {
@@ -44,8 +51,9 @@ describe("header capsule", () => {
     state.wallet.data = { points: 987654321 };
     render(<FanHeaderStatus locale="ko" />);
     const link = chip();
-    expect(link).toHaveAccessibleName(/골드.*987,654,321 마일리지/);
-    expect(link).not.toHaveAccessibleName(/하트/);
+    expect(gradeLink()).toHaveAccessibleName(/골드/);
+    expect(milesLink()).toHaveAccessibleName("987,654,321 마일리지");
+    expect(gradeLink()).not.toHaveAccessibleName(/하트/);
     // 사용자 11/26 193853: the tier is named in words (골드), never with a stage numeral.
     expect(link.querySelector("[data-header-tier]")).toHaveTextContent(/^골드$/);
     expect(link.querySelectorAll("img")).toHaveLength(2);
@@ -57,9 +65,10 @@ describe("header capsule", () => {
     state.bias.options = [{ ...selected, slug: "other", tier: "Gold" }, selected];
     render(<FanHeaderStatus locale="ko" />);
     const label = chip().querySelector("[data-header-tier]")!;
-    expect(label.nextElementSibling).toHaveTextContent("1,260");
+    expect(gradeLink().nextElementSibling).toBe(milesLink());
+    expect(milesLink()).toHaveTextContent("1,260");
     expect(label.querySelector("img")?.getAttribute("src")).toContain("/images/passport/tiers/emblem-v2/badge/bronze.webp");
-    expect(chip()).toHaveAccessibleName(/브론즈/);
+    expect(gradeLink()).toHaveAccessibleName(/브론즈/);
   });
 
   it("shows the highest passport grade when no favorite is named", () => {
@@ -67,7 +76,7 @@ describe("header capsule", () => {
     state.bias.selected = null;
     state.bias.options = [selected, gold];
     render(<FanHeaderStatus locale="ko" />);
-    expect(chip()).toHaveAttribute("href", "/my?locale=ko&passport=other#my-passport");
+    expect(gradeLink()).toHaveAttribute("href", "/my?locale=ko&passport=other#my-passport");
     expect(chip().querySelector("[data-header-tier]")).toHaveAttribute("title", "골드 Ⅱ");
     expect(chip().querySelector("[data-header-tier]")).toHaveTextContent(/^골드 Ⅱ$/);
     expect(chip().querySelector('img[src*="/tiers/emblem-v2/badge/gold-2.webp"]')).not.toBeNull();
@@ -76,7 +85,8 @@ describe("header capsule", () => {
   it("omits the grade without any passport", () => {
     state.bias = { ...state.bias, status: "empty", selected: null, options: [] };
     render(<FanHeaderStatus locale="ko" />);
-    expect(chip()).toHaveAttribute("href", "/my?locale=ko");
+    expect(screen.getAllByRole("link")).toEqual([milesLink()]);
+    expect(milesLink()).toHaveAttribute("href", "/benefits?locale=ko");
     expect(chip().querySelector("[data-header-tier]")).toBeNull();
   });
 
@@ -100,7 +110,7 @@ describe("header capsule", () => {
   it("signed in without a favorite keeps the compact capsule with points only — no illustration, no join prompt", () => {
     state.bias = { status: "empty", selected: null, unverified: null, options: [], select: vi.fn(), retry: vi.fn() };
     render(<FanHeaderStatus locale="ko" />);
-    expect(chip()).toHaveAttribute("href", "/my?locale=ko");
+    expect(milesLink()).toHaveAttribute("href", "/benefits?locale=ko");
     expect(chip()).toHaveTextContent("1,260");
     expect(screen.queryByText("모임에 가입해보세요")).not.toBeInTheDocument();
     expect(chip().querySelector('img[src*="join-community"]')).toBeNull();
@@ -120,7 +130,8 @@ describe("header capsule", () => {
     render(<FanHeaderStatus locale="ko" />);
     expect(chip()).toHaveTextContent(/^$/);
     expect(chip().querySelector('img[src="/images/dukjil-duo/glyph-heart-160.webp"]')).toBeNull();
-    expect(chip()).not.toHaveAccessibleName(/하트 0/);
+    expect(milesLink()).toHaveAccessibleName("마일리지");
+    expect(screen.queryByRole("link", { name: /내 팬 활동/ })).toBeNull();
   });
 
   it("compacts large visible values but keeps the full counts accessible", () => {
@@ -128,19 +139,22 @@ describe("header capsule", () => {
     state.bias.selected = { ...selected, hearts: 1234567 };
     render(<FanHeaderStatus locale="ko" />);
     expect(chip()).not.toHaveTextContent("1,234,567");
-    expect(chip()).not.toHaveAccessibleName(/하트 1,234,567/);
-    expect(chip()).toHaveAccessibleName(/1,234,567 마일리지/);
+    expect(gradeLink()).not.toHaveAccessibleName(/하트 1,234,567/);
+    expect(milesLink()).toHaveAccessibleName("1,234,567 마일리지");
   });
 
   it.each([["ko", "브론즈"], ["en", "Bronze"], ["ja", "ブロンズ"]] as const)("displays the grade name in %s", (locale, grade) => {
     render(<FanHeaderStatus locale={locale} />);
-    expect(screen.getByRole("link")).toHaveAccessibleName(new RegExp(grade));
+    expect(screen.getAllByRole("link")[0]).toHaveAccessibleName(new RegExp(grade));
   });
 
   it.each(APP_LOCALES)("provides translated labels in %s", locale => {
     render(<FanHeaderStatus locale={locale} />);
     const c = headerStatusCopy(locale);
-    expect(screen.getByRole("link")).toHaveAttribute("href", `/my?locale=${locale}&passport=favorite-a#my-passport`);
+    const [grade, miles] = screen.getAllByRole("link");
+    expect(grade).toHaveAttribute("href", `/my?locale=${locale}&passport=favorite-a#my-passport`);
+    expect(miles).toHaveAttribute("href", `/benefits?locale=${locale}`);
+    expect(grade.getAttribute("aria-label")).not.toBe(miles.getAttribute("aria-label"));
     expect(Object.values(c).every(value => value.length > 0)).toBe(true);
   });
 });
