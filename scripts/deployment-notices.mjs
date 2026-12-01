@@ -92,15 +92,19 @@ export function heldNoteFiles(sha) {
   return files;
 }
 
-/** Production room notes: new notes minus those still held, plus held notes whose hold was removed in this range. */
-export function productionNotes(base, head) {
+/** Production room queue: new notes minus those still held, plus held notes whose hold was removed in this range. */
+export function productionNoteEntries(base, head) {
   const added = readNoteEntries(base, head);
   const heldAtHead = heldNoteFiles(head);
   const addedFiles = new Set(added.map(entry => entry.file));
   const released = [...heldNoteFiles(base)].filter(file => !heldAtHead.has(file) && !addedFiles.has(file))
-    .map(file => validateNote(JSON.parse(git('show', `${head}:${file}`))));
-  validateImages(head, released);
-  return [...released, ...added.filter(entry => !heldAtHead.has(entry.file)).map(entry => entry.note)];
+    .map(file => ({ file, note: validateNote(JSON.parse(git('show', `${head}:${file}`))) }));
+  validateImages(head, released.map(entry => entry.note));
+  return [...released, ...added.filter(entry => !heldAtHead.has(entry.file))];
+}
+
+export function productionNotes(base, head) {
+  return productionNoteEntries(base, head).map(entry => entry.note);
 }
 
 export function noticeImages(notes) {
