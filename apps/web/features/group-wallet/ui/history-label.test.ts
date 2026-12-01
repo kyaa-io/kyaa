@@ -9,6 +9,8 @@ it('labels known ledger reasons in every locale without inventing an unknown rea
   'exchange','fan_activity_reward','fan_point_exchange','group_raffle_refund','journey_completion','live_attendance',
   'live_participation','live_reservation','manual_certification','mission_completion','passport_verification','support','group_support',
  ];
+ // 승인된 데이터 작업이 넣는 지급(migration 에는 호출이 없다): 약관보다 더 차감한 게임 추가 판 환급.
+ knownSources.push('terms_refund_20261201');
  // Include literal producer kinds automatically so a new wallet write cannot silently ship without copy.
  const migrations = resolve(process.cwd(), '../../supabase/migrations');
  for (const file of readdirSync(migrations).filter(file=>file.endsWith('.sql'))) {
@@ -23,6 +25,7 @@ it('labels known ledger reasons in every locale without inventing an unknown rea
  }
  expect(walletHistoryLabel('ko','chemi_reward')).toBe('케미 게임 보상');
  expect(walletHistoryLabel('ko','group_raffle_refund')).toBe('응모권 환급');
+ expect(walletHistoryLabel('ko','terms_refund_20261201')).toBe('게임 추가 판 환불');
  expect(walletHistoryLabel('ko','passport_verification')).toBe('팬 인증');
  expect(walletHistoryLabel('ko','group_mission')).toBe('덕질 참여');
  expect(walletHistoryLabel('ko','dukjil_action')).toBe('활동 참여');

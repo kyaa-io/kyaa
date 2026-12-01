@@ -66,6 +66,20 @@
   line-height: 1.7;
 }
 
+.versionLink {
+  display: flex;
+  width: fit-content;
+  min-height: var(--min-target);
+  align-items: center;
+  color: var(--color-accent-ink);
+  text-underline-offset: 3px;
+}
+
+.versionLink:focus-visible {
+  outline: var(--focus-width) solid var(--color-ink);
+  outline-offset: var(--focus-offset);
+}
+
 .document {
   display: grid;
   gap: 40px;

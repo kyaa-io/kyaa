@@ -112,6 +112,8 @@ type Row = {
 };
 type Lobby = {
   extraCost: number;
+  /** 상한이 있는 날(이전 약관)에 남은 추가 판. 상한이 없으면 null. */
+  extraRemaining?: number | null;
   points: number;
   ranking: Row[];
   freeRemaining: number;
@@ -845,7 +847,7 @@ function Session({
   return (
     <main className={styles.shell} data-stage={stage} data-fan-route-immersive="">
       <ExtraPlayDialog open={paying} onOpenChange={setPaying} busy={working} locale={parseAppLocale(locale)}
-        points={lobby?.points} cost={lobby?.extraCost ?? 0} art={art.portrait}
+        points={lobby?.points} cost={lobby?.extraCost ?? 0} extraRemaining={lobby?.extraRemaining ?? undefined} art={art.portrait}
         onConfirm={() => { setPaying(false); void start(character, true); }} />
       <header className={styles.header}>
         <FanIconButton type="button" aria-label={copy.back} onClick={back}>
@@ -946,6 +948,7 @@ function Session({
                 <div className={styles.startAction}>
                   <FanText as="p" role="meta">{dailyGameLimit(locale, lobby?.freeLimit)}</FanText>
                   {lobby && !ended && <FanText role="meta" className={styles.freeCount}>{copy.freePlays} {lobby.freeRemaining}</FanText>}
+                  {exhausted && lobby?.extraRemaining === 0 && <FanText as="p" role="meta">{extraCopy.allUsed}</FanText>}
                   {exhausted && <FanText role="meta">{copy.nextFree.replace("{n}", String(lobby?.freeLimit ?? BASE_FREE_GAMES))} {hms(untilKstMidnight(now))}</FanText>}
                   <StageAction disabled={exhausted || working || !auth.ready || (auth.authenticated && !lobby)} loading={working} onClick={() => paidStart ? setPaying(true) : void start(character)}>
                     {exhausted ? copy.playsDone : paidStart ? (locale === "ko" ? `${formatExtraGameCost(lobby.extraCost, locale)}로 한 판` : extraCopy.cta) : copy.start}
@@ -1113,6 +1116,10 @@ function Session({
                   <FanText as="dt" role="meta">{copy.myRank}</FanText>
                   <dd>{myRow ? <><b>{copy.place.replace("{n}", String(myRow.place))}</b> · {myRow.score?.toLocaleString(locale) ?? clock(myRow.ticks)}</> : extraCopy.myEmpty}</dd>
                 </div>
+                {lobby?.extraRemaining === 0 && <div>
+                  <FanText as="dt" role="meta">{extraCopy.left}</FanText>
+                  <dd>{extraCopy.allUsed}</dd>
+                </div>}
               </dl>
               <p className={styles.quote}>
                 <Image width={112} height={112} alt="" src={art.portrait} />

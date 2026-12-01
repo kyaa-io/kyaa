@@ -9,6 +9,8 @@ import { parseAppLocale } from "@/i18n/locales";
 import { publicMetadata } from "@/seo/metadata";
 import { EARN, entries } from "../../chemi/contents";
 import { copy } from "./copy";
+import { legalDate, termsRevision } from "@/components/legal-content";
+import { PREVIOUS_EXTRA_PLAY, previousExtraPlayTermsApply } from "@/features/chemi/domain/extra-play-terms";
 import { tierFreeGames } from "../../chemi/games/daily-limit";
 import { readFanTierPolicy } from "@/server/rewards/fan-tier-policy";
 import styles from "./page.module.css";
@@ -53,6 +55,10 @@ export default async function ChemiGuidePage({ searchParams }: Props) {
   const { home: names, guide } = (await import(`@/features/chemi/i18n/locales/${locale}/chemi.json`)).default;
   const tierGames = tierFreeGames(locale, await readFanTierPolicy());
   const pricing = (template: string) => template.replace(/\{mileage(\d+)\}/g, (_, amount) => formatMileage(Number(amount), locale));
+  // 이용약관 개정 시행일 전에는 이전 약관의 추가 판 값과 바뀌는 날을 함께 적는다.
+  const gamePricing = pricing(previousExtraPlayTermsApply()
+    ? names.gamePricingPrevious.replaceAll("{date}", legalDate(termsRevision.effectiveDate, locale)).replace("{previous}", formatMileage(PREVIOUS_EXTRA_PLAY.mileage, locale))
+    : names.gamePricing);
   return <FanAppFrame locale={locale} currentPath="/guide/chemi" mainId="chemi-guide">
     <FanContentContainer as="main" id="chemi-guide" tabIndex={-1} className={styles.page}>
       <header className={styles.intro}>
@@ -78,7 +84,7 @@ export default async function ChemiGuidePage({ searchParams }: Props) {
       </section>)}
       <section className={styles.panel}>
         <FanHeading>{names.mileageGuideTitle}</FanHeading>
-        <FanText role="body">{pricing(names.gamePricing)}</FanText>
+        <FanText role="body">{gamePricing}</FanText>
         {tierGames && <FanText role="body">{tierGames}</FanText>}
         <FanText role="body">{pricing(names.datePricing)}</FanText>
       </section>

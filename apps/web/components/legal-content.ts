@@ -30,15 +30,45 @@ export type LegalDocumentContent = {
   effectiveDate?: string;
   /** 문서 본문이 화면 언어와 다른 언어일 때의 언어 표시. */
   lang?: string;
+  /** 시행일 아래에 두는 다른 판 링크(이전 약관·개정 약관). */
+  versionLink?: { href: `/terms${string}`; label: string };
 };
+
+/**
+ * 이용약관 개정(TERMS-5-REVISE-1201): 5조를 요금 안내의 마일리지 값에 맞췄다. 게임 추가 판의 2·3번째 값이
+ * 20에서 30·50으로 오른 불리한 변경이라 공지일에서 30일 이상 지난 날부터 시행한다(legal-pages.test.tsx).
+ * 공지 게시일이 달라지면 두 날짜를 함께 고친다. 약관 화면의 날짜와 링크 글, 요금 안내·케미 안내의 추가 판 글이 바뀌는 날은 모두 이 값에서 나온다.
+ * 시행일 전의 실제 차감(한 판 20·하루 3판)은 DB `chemi_extra_play_limit` 의 날짜가 정하며 이 시행일과 같아야 한다(legal-pages.test.tsx).
+ */
+export const termsRevision = {
+  noticeDate: "2026-12-02",
+  effectiveDate: "2027-01-01",
+  previousEffectiveDate: "2026-11-23",
+} as const;
+
+/** 태국어는 불기가 아니라 서력으로 적는다(다른 언어와 같은 해). */
+export function legalDate(isoDate: string, locale: string) {
+  const date = new Intl.DateTimeFormat(locale === "th" ? "th-u-ca-gregory" : locale, { dateStyle: "long", timeZone: "UTC" })
+    .format(new Date(`${isoDate}T00:00:00Z`));
+  // 프랑스어는 매달 첫날을 "1er" 로 적는다.
+  return locale === "fr" ? date.replace(/^1 /, "1er ") : date;
+}
+
+function termsDates(template: string, locale: string) {
+  return template
+    .replace("{notice}", legalDate(termsRevision.noticeDate, locale))
+    .replace("{effective}", legalDate(termsRevision.effectiveDate, locale));
+}
 
 export const legalLabels = {
   ko: {
     notice: "kyaa 법적 고지",
     effectiveDate: {
       privacy: "시행일: 2026년 9월 11일",
-      terms: "시행일: 2026년 10월 20일",
+      terms: termsDates("공지일: {notice} · 시행일: {effective}", "ko"),
     },
+    previousTerms: `이전 약관 보기 (${legalDate(termsRevision.previousEffectiveDate, "ko")} 시행)`,
+    revisedTerms: `개정 약관 보기 (${legalDate(termsRevision.effectiveDate, "ko")} 시행)`,
     home: "홈",
     homeAriaLabel: "홈으로 돌아가기",
     languageAriaLabel: "언어 선택, 현재 한국어",
@@ -48,8 +78,10 @@ export const legalLabels = {
     notice: "kyaa Legal Notice",
     effectiveDate: {
       privacy: "Effective date: September 11, 2026",
-      terms: "Effective date: October 20, 2026",
+      terms: termsDates("Notice date: {notice} · Effective date: {effective}", "en"),
     },
+    previousTerms: `See the previous Terms (effective ${legalDate(termsRevision.previousEffectiveDate, "en")})`,
+    revisedTerms: `See the revised Terms (effective ${legalDate(termsRevision.effectiveDate, "en")})`,
     home: "Home",
     homeAriaLabel: "Return home",
     languageAriaLabel: "Choose language, currently English",
@@ -59,8 +91,12 @@ export const legalLabels = {
     notice: localizedMessages.m9cc8a37e9587[translationLocale],
     effectiveDate: {
       privacy: localizedMessages.m04176cbfe77c[translationLocale],
-      terms: localizedMessages.m05574b4c58bb[translationLocale],
+      terms: termsDates(localizedMessages.m05574b4c58bb[translationLocale], translationLocale),
     },
+    previousTerms: localizedMessages.termsPreviousLink[translationLocale]
+      .replace("{date}", legalDate(termsRevision.previousEffectiveDate, translationLocale)),
+    revisedTerms: localizedMessages.termsRevisedLink[translationLocale]
+      .replace("{date}", legalDate(termsRevision.effectiveDate, translationLocale)),
     home: localizedMessages.m2a9616d0c0b5[translationLocale],
     homeAriaLabel: localizedMessages.mb05381200dbb[translationLocale],
     languageAriaLabel: localizedMessages.m3430a7f445df[translationLocale],
@@ -68,6 +104,8 @@ export const legalLabels = {
 } as const satisfies Record<FanLocale, {
   notice: string;
   effectiveDate: Record<LegalDocumentId, string>;
+  previousTerms: string;
+  revisedTerms: string;
   home: string;
   homeAriaLabel: string;
   languageAriaLabel: string;
@@ -300,11 +338,10 @@ export const legalDocuments = {
       metadataDescription: "kyaa 서비스 이용약관",
       title: "이용약관",
       description: "이 약관은 Sallylab Inc.가 제공하는 kyaa 서비스의 이용 조건과 회사 및 이용자의 권리와 책임을 정합니다.",
-      effectiveDate: "시행일: 2026년 11월 23일",
       sections: [
         {
           heading: "1. 약관의 목적과 적용",
-          paragraphs: ["이 약관은 kyaa 웹·앱과 이에 연결된 팬 인증, LIVE 참여, Fan Passport, Stamp, 포인트, 케미(사주·운세·별자리·타로·게임), 혜택 및 알림 기능에 적용됩니다. 이용자는 앱에 가입하거나 로그인하기 전에 이 약관과 개인정보처리방침에 동의해야 합니다."],
+          paragraphs: ["이 약관은 kyaa 웹·앱과 이에 연결된 팬 인증, LIVE 참여, Fan Passport, Stamp, 마일리지, 케미(사주·운세·별자리·타로·게임), 혜택 및 알림 기능에 적용됩니다. 이용자는 앱에 가입하거나 로그인하기 전에 이 약관과 개인정보처리방침에 동의해야 합니다."],
         },
         {
           heading: "2. 계정과 인증",
@@ -316,19 +353,23 @@ export const legalDocuments = {
         },
         {
           heading: "3. 팬 인증과 디지털 기록",
-          paragraphs: ["팬 인증 결과, Fan Passport, Stamp, 포인트와 케미의 친밀 기록은 kyaa 안에서 팬 활동을 기록하고 관련 기능을 제공하기 위한 디지털 기록입니다. 별도의 명시가 없는 한 현금, 증권, 투자 상품 또는 회사에 대한 권리를 의미하지 않으며, 현금으로 바꾸거나 다른 회원에게 넘길 수 없습니다."],
+          paragraphs: ["팬 인증 결과, Fan Passport, Stamp, 마일리지와 케미의 친밀 기록은 kyaa 안에서 팬 활동을 기록하고 관련 기능을 제공하기 위한 디지털 기록입니다. 별도의 명시가 없는 한 현금, 증권, 투자 상품 또는 회사에 대한 권리를 의미하지 않으며, 현금으로 바꾸거나 다른 회원에게 넘길 수 없습니다."],
         },
         {
           heading: "4. LIVE와 혜택",
           paragraphs: ["LIVE 일정, 예약, 출석 방식과 혜택의 수량·조건·기간은 각 화면에 표시된 안내를 따릅니다. 셀럽, 브랜드 또는 운영상 사유로 일정이나 제공 조건이 변경될 수 있으며, 회사는 가능한 범위에서 변경 내용을 안내합니다."],
         },
         {
-          heading: "5. 포인트",
+          heading: "5. 마일리지",
           items: [
-            "회원은 각 화면에 표시된 활동 조건을 채우면 포인트를 받습니다. 케미에서는 최애를 골라 사주·오늘의 운세·별자리·타로 풀이를 그날(한국 시간 기준) 처음 마치면, 그 최애의 Fan Passport를 가진 회원에게 최애마다 하루 한 번 3P를 지급합니다. 게임 결과와 결과 공유에는 포인트를 지급하지 않습니다.",
-            "케미에서는 게임 추가 판(한 판 20P, 게임마다 하루 무료 판을 다 한 뒤 하루 3판까지)과 오늘이 아닌 날짜의 운세(날짜마다 10P)에 포인트를 쓸 수 있습니다. 사용처별 포인트와 하루 한도는 사용 화면과 요금 안내에 표시합니다.",
-            "포인트는 돈으로 충전하거나 살 수 없고, 현금으로 바꾸거나 다른 회원에게 넘길 수 없습니다.",
-            "포인트는 게임 추가 판이나 다른 날짜의 운세가 열린 뒤에만 차감하고, 열리지 않으면 차감하지 않습니다.",
+            "회원은 각 화면에 표시된 활동 조건을 채우면 마일리지를 받습니다. 케미에서는 최애를 골라 사주·오늘의 운세·별자리·타로 풀이를 그날(한국 시간 기준) 처음 마치면, 그 최애의 Fan Passport를 가진 회원에게 최애마다 하루 한 번 3 마일리지를 지급합니다. 게임 결과와 결과 공유에는 마일리지를 지급하지 않습니다.",
+            "케미의 게임 추가 판(짝 맞추기·최애 런)은 1판에 10 → 30 → 50 → 100\u00a0마일리지를 씁니다. 게임마다 그날(한국 시간 기준)의 무료 판을 다 쓴 뒤 적용하며, 네 번째 추가 판부터 매번 100 마일리지이고 횟수 제한은 없습니다.",
+            "게임의 하루 무료 판은 가진 패스포트 중 가장 높은 팬 등급을 따릅니다. 브론즈 3판(패스포트가 없어도 3판), 실버 4판, 골드 5판, 플래티넘 6판, 다이아몬드 7판입니다.",
+            "오늘의 운세에서 오늘이 아닌 날짜를 열 때는 날짜 1개에 10 마일리지를 씁니다. 같은 최애로 연 날짜는 다시 봐도 마일리지를 쓰지 않습니다.",
+            "새해 운세 달별 풀이는 2026년 12월 26일~2027년 2월 7일(한국 시간)에 이용합니다. 하루 3달은 무료이고, 그 뒤 그날 마일리지로 여는 달은 10 → 30 → 50 → 100\u00a0마일리지이며 네 번째 달부터 매번 100 마일리지입니다. 한국 시간 자정이 지나면 무료 3달부터 다시 셉니다. 이 기간에 이미 연 달은 다시 봐도 마일리지를 쓰지 않습니다.",
+            "마일리지는 돈으로 충전하거나 살 수 없고, 현금으로 바꾸거나 다른 회원에게 넘길 수 없습니다.",
+            "화면에 표시된 마일리지만 차감합니다. 게임 판이나 운세가 열린 뒤에만 차감하고, 열리지 않으면 차감하지 않습니다.",
+            "사용처별 마일리지와 이용 기준은 사용 화면과 요금 안내에도 표시합니다.",
             "중복 지급, 계산 오류, 허위 참여가 확인되면 해당 지급분을 정정할 수 있습니다.",
           ],
         },
@@ -371,11 +412,10 @@ export const legalDocuments = {
       metadataDescription: "kyaa Terms of Use",
       title: "Terms of Use",
       description: "These Terms of Use set out the conditions for using the kyaa service provided by Sallylab Inc. and the rights and responsibilities of the company and its users.",
-      effectiveDate: "Effective date: November 23, 2026",
       sections: [
         {
           heading: "1. Purpose and Scope",
-          paragraphs: ["These Terms apply to the kyaa web and app services and their connected fan verification, LIVE participation, Fan Passport, Stamp, points, Chemi (saju, fortune, zodiac, tarot, and games), benefit, and notification features. Before registering or logging in to the app, you must agree to these Terms and the Privacy Policy."],
+          paragraphs: ["These Terms apply to the kyaa web and app services and their connected fan verification, LIVE participation, Fan Passport, Stamp, miles, Chemi (saju, fortune, zodiac, tarot, and games), benefit, and notification features. Before registering or logging in to the app, you must agree to these Terms and the Privacy Policy."],
         },
         {
           heading: "2. Accounts and Authentication",
@@ -387,20 +427,24 @@ export const legalDocuments = {
         },
         {
           heading: "3. Fan Verification and Digital Records",
-          paragraphs: ["Fan verification results, Fan Passports, Stamps, points, and Chemi affinity records are digital records used to record fan activities and provide related features within kyaa. Unless expressly stated otherwise, they do not represent cash, securities, investment products, or rights in the company, and they cannot be exchanged for cash or transferred to another member."],
+          paragraphs: ["Fan verification results, Fan Passports, Stamps, miles, and Chemi affinity records are digital records used to record fan activities and provide related features within kyaa. Unless expressly stated otherwise, they do not represent cash, securities, investment products, or rights in the company, and they cannot be exchanged for cash or transferred to another member."],
         },
         {
           heading: "4. LIVE and Benefits",
           paragraphs: ["LIVE schedules, reservation and attendance methods, and the quantity, conditions, and availability period of benefits are governed by the information displayed on the relevant screen. Schedules or availability conditions may change for reasons related to a celebrity, brand, or service operations, and we will provide notice of changes where reasonably possible."],
         },
         {
-          heading: "5. Points",
+          heading: "5. Miles",
           items: [
-            "Members receive points when they meet the activity conditions shown on each screen. In Chemi, when you pick a favorite and finish a saju, daily fortune, zodiac, or tarot reading for the first time that day (Korea time), members who hold that favorite's Fan Passport receive 3P, once per favorite per day. Game results and sharing results do not earn points.",
-            "In Chemi, points can be used for extra game plays (20P per play, up to 3 per game per day after that day's free plays) and for the fortune of a date other than today (10P per date). Point values and daily limits are shown on the screen where you use them and on the Pricing page.",
-            "Points cannot be topped up or bought with money, exchanged for cash, or transferred to another member.",
-            "Points are deducted only after the extra game play or the fortune for another date opens. If it does not open, no points are deducted.",
-            "If we confirm a duplicate award, a calculation error, or false participation, we may correct the points awarded in that transaction.",
+            "Members receive miles when they meet the activity conditions shown on each screen. In Chemi, when you pick a favorite and finish a saju, daily fortune, zodiac, or tarot reading for the first time that day (Korea time), members who hold that favorite's Fan Passport receive 3 miles, once per favorite per day. Game results and sharing results do not earn miles.",
+            "An extra game play (Match pairs, Favorite Run) takes 10 → 30 → 50 → 100\u00a0miles per play. This applies after you use that day's (Korea time) free plays for each game. From the fourth extra play, each takes 100 miles, with no daily limit.",
+            "Free plays per game each day follow the highest fan tier among your passports: Bronze 3 (also 3 without a passport), Silver 4, Gold 5, Platinum 6, Diamond 7.",
+            "The Daily fortune for a date other than today takes 10 miles per date. A date you have already opened with the same favorite can be viewed again without using miles.",
+            "New Year fortune monthly readings are available from December 26, 2026 to February 7, 2027 (Korea time). You can open three months free each day. From then on that day, the months you open with miles take 10 → 30 → 50 → 100\u00a0miles, and each one from the fourth takes 100 miles. After midnight Korea time, the count starts again with three free months. During this period, months you have already opened can be viewed again without using miles.",
+            "Miles cannot be topped up or bought with money, exchanged for cash, or transferred to another member.",
+            "Only the miles shown on screen are deducted. Miles are deducted only after the game play or fortune opens. If it does not open, no miles are deducted.",
+            "The miles and conditions for each use are also shown on the screen where you use them and on the Pricing page.",
+            "If we confirm a duplicate award, a calculation error, or false participation, we may correct the miles awarded in that transaction.",
           ],
         },
         {
@@ -464,6 +508,20 @@ export const legalDocuments = {
           paragraphs: [localizedMessages.m2466a0a8cd85[translationLocale]],
         },
         {
+          heading: localizedMessages.termsMilesHeading[translationLocale],
+          items: [
+            localizedMessages.termsMilesEarn[translationLocale],
+            localizedMessages.termsMilesExtraPlay[translationLocale],
+            localizedMessages.termsMilesFreePlays[translationLocale],
+            localizedMessages.termsMilesFortuneDate[translationLocale],
+            localizedMessages.termsMilesNewYear[translationLocale],
+            localizedMessages.termsMilesNoCash[translationLocale],
+            localizedMessages.termsMilesCharge[translationLocale],
+            localizedMessages.termsMilesDisplay[translationLocale],
+            localizedMessages.termsMilesCorrection[translationLocale],
+          ],
+        },
+        {
           heading: localizedMessages.m09114dc5d283[translationLocale],
           paragraphs: [localizedMessages.communitySafetyPolicy[translationLocale], localizedMessages.communitySafetyReporting[translationLocale]],
           items: [
@@ -500,12 +558,18 @@ export const legalDocuments = {
 } as const satisfies Record<LegalDocumentId, Record<FanLocale, LegalDocumentContent>>;
 
 /**
- * ko·en 은 원문. 2026-11-23 케미 개정(포인트 조항·케미 개인정보)은 ko·en 에만 들어가 있어,
- * 그 밖의 언어는 번역을 채울 때까지 en 문서를 en 언어 표시로 보인다(요금 안내·환불 정책과 같은 방식).
+ * ko·en 은 원문. 이용약관은 모든 언어에 번역이 있고, 몽골어는 영어 문서를 쓴다.
+ * 개인정보처리방침의 2026-11-23 케미 개정은 ko·en 에만 들어가 있어, 그 밖의 언어는 번역을 채울 때까지
+ * en 문서를 en 언어 표시로 보인다(요금 안내·환불 정책과 같은 방식).
  */
 export function legalDocument(id: LegalDocumentId, locale: FanLocale): LegalDocumentContent {
-  if (locale === "ko" || locale === "en") return legalDocuments[id][locale];
-  return { ...legalDocuments[id].en, lang: "en" };
+  const translated = locale === "ko" || locale === "en" || (id === "terms" && locale !== "mn");
+  const document: LegalDocumentContent = translated ? legalDocuments[id][locale] : { ...legalDocuments[id].en, lang: "en" };
+  if (id !== "terms") return document;
+  return {
+    ...document,
+    versionLink: { href: `/terms/${termsRevision.previousEffectiveDate}?locale=${locale}`, label: legalLabels[locale].previousTerms },
+  };
 }
 
 export function resolveLegalLocale(value: string | string[] | undefined): FanLocale {

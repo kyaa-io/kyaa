@@ -381,6 +381,30 @@ it("does not count the preview until the round's photos have arrived (DF-GAME-00
   expect(JSON.parse(sessionStorage.getItem("chemi.match.pending") ?? "{}")).toEqual({ playId: "local-round" });
 });
 
+it("says the three extra games are used up when the server refuses a fourth one (previous terms)", async () => {
+  let used = false;
+  vi.stubGlobal("fetch", async (_path: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    if (body.action === "lobby")
+      return Response.json({ sound: false, freeRemaining: 0, points: 122, ranking: [], ...(used ? { extraCost: 0, extraRemaining: 0 } : { extraCost: 20, extraRemaining: 1 }) });
+    if (body.action === "start") {
+      // 다른 화면에서 세 번째 판을 이미 썼다.
+      used = true;
+      return Response.json({ error: "CHEMI_LIMIT" }, { status: 409 });
+    }
+    throw Error(body.action);
+  });
+  render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
+  const choice = screen.getByRole("button", { name: copy.changha });
+  await waitFor(() => expect(choice).toBeEnabled());
+  fireEvent.click(await screen.findByRole("button", { name: "20 마일리지로 한 판" }));
+  const dialog = await screen.findByRole("dialog");
+  expect(within(dialog).getByRole("img", { name: "남은 추가 판 1번 → 0번" })).toBeInTheDocument();
+  fireEvent.click(within(dialog).getByRole("button", { name: "20 마일리지 쓰고 시작" }));
+  expect(await screen.findByText("오늘 추가 판 3번을 모두 썼어요")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /마일리지로 한 판/ })).toBeNull();
+});
+
 it("disables an exhausted lobby and shows the free count only in the ended banner", async () => {
   sessionStorage.setItem("chemi.match.pending", JSON.stringify({ playId: "ended-game" }));
   vi.stubGlobal("fetch", async () => Response.json({
@@ -390,4 +414,6 @@ it("disables an exhausted lobby and shows the free count only in the ended banne
   expect(await screen.findByRole("button", { name: copy.playsDone })).toBeDisabled();
   expect(screen.getByText(copy.freePlays + " 0")).toBeVisible();
   expect(screen.getByText(new RegExp(copy.nextFree.replace("{n}", "3")))).toBeVisible();
+  // 다음 줄(다음 무료까지)과 붙어 읽히지 않게 따로 선 문단이다.
+  expect(screen.getByText("오늘 추가 판 3번을 모두 썼어요").tagName).toBe("P");
 });

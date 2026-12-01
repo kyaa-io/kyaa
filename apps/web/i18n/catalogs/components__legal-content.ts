@@ -54,17 +54,16 @@ export const messages = {
 
   },
   "m05574b4c58bb": {
-    "ja": "施行日：2026年10月20日",
-    "zh-Hans": "生效日期：2026年10月20日",
-    "zh-Hant": "生效日期：2026年10月20日",
-    "es": "Fecha de entrada en vigor: 20 de octubre de 2026",
-    "id": "Tanggal berlaku: 20 Oktober 2026",
-    "vi": "Ngày có hiệu lực: 20 tháng 10 năm 2026",
-    "th": "วันที่มีผลบังคับใช้: 20 ตุลาคม 2026",
-    "pt": "Data de vigência: 20 de outubro de 2026",
-    "fr": "Date d’entrée en vigueur : 20 octobre 2026",
-    ru: "Дата вступления в силу: 25 июля 2026 г."
-
+    "ja": "告知日：{notice} · 施行日：{effective}",
+    "zh-Hans": "公告日期：{notice} · 生效日期：{effective}",
+    "zh-Hant": "公告日期：{notice} · 生效日期：{effective}",
+    "es": "Fecha de aviso: {notice} · Entrada en vigor: {effective}",
+    "id": "Tanggal pengumuman: {notice} · Tanggal berlaku: {effective}",
+    "vi": "Ngày thông báo: {notice} · Ngày có hiệu lực: {effective}",
+    "th": "วันที่ประกาศ: {notice} · วันที่มีผลบังคับใช้: {effective}",
+    "pt": "Data do aviso: {notice} · Data de vigência: {effective}",
+    "fr": "Date d’annonce : {notice} · Entrée en vigueur : {effective}",
+    "ru": "Дата уведомления: {notice} · Дата вступления в силу: {effective}"
   },
   "m2a9616d0c0b5": {
     "ja": "ホーム",
@@ -717,17 +716,16 @@ export const messages = {
 
   },
   "mf85d07a12a73": {
-    "ja": "本規約は、kyaaのウェブ・アプリサービスと、それに関連するファン認証、LIVE参加、Fan Passport、スタンプ、特典、通知機能に適用されます。アプリに登録またはログインする前に、本規約とプライバシーポリシーへの同意が必要です。",
-    "zh-Hans": "本条款适用于 kyaa 网站、应用及其关联的粉丝认证、LIVE 参与、Fan Passport、印章、权益和通知功能。注册或登录应用前，您必须同意本条款和隐私政策。",
-    "zh-Hant": "本條款適用於 kyaa 網站、應用及其關聯的粉絲認證、LIVE 參與、Fan Passport、印章、權益和通知功能。註冊或登入應用程式前，您必須同意本條款和隱私政策。",
-    "es": "Estos Términos se aplican a los servicios web y de aplicación de kyaa, y a sus funciones relacionadas de verificación de fans, participación en LIVE, Fan Passport, sello, beneficios y notificaciones. Antes de registrarte o iniciar sesión en la aplicación, debes aceptar estos Términos y la Política de privacidad.",
-    "id": "Ketentuan ini berlaku untuk layanan web dan aplikasi kyaa serta fitur terkait berupa verifikasi penggemar, partisipasi LIVE, Fan Passport, stempel, manfaat, dan notifikasi. Sebelum mendaftar atau login ke aplikasi, Anda harus menyetujui Ketentuan ini dan Kebijakan Privasi.",
-    "vi": "Các Điều khoản này áp dụng cho dịch vụ web, ứng dụng kyaa và các tính năng liên quan gồm xác minh người hâm mộ, tham gia LIVE, Fan Passport, con dấu, quyền lợi và thông báo. Trước khi đăng ký hoặc đăng nhập vào ứng dụng, bạn phải đồng ý với các Điều khoản này và Chính sách quyền riêng tư.",
-    "th": "ข้อกำหนดนี้ใช้กับบริการเว็บและแอป kyaa รวมถึงฟีเจอร์ที่เชื่อมโยงกัน ได้แก่ การยืนยันแฟน การเข้าร่วม LIVE, Fan Passport, ตราประทับ สิทธิประโยชน์ และการแจ้งเตือน ก่อนสมัครหรือเข้าสู่ระบบแอป คุณต้องยอมรับข้อกำหนดนี้และนโยบายความเป็นส่วนตัว",
-    "pt": "Estes Termos se aplicam aos serviços web e de aplicativo do kyaa e aos recursos relacionados de verificação de fã, participação em LIVE, Fan Passport, carimbo, benefícios e notificações. Antes de se cadastrar ou entrar no aplicativo, você deve aceitar estes Termos e a Política de Privacidade.",
-    "fr": "Les présentes Conditions s’appliquent aux services web et applicatifs de kyaa ainsi qu’aux fonctionnalités associées de vérification de fan, de participation aux LIVE, de Fan Passport, de tampon, d’avantages et de notifications. Avant de vous inscrire ou de vous connecter à l’application, vous devez accepter les présentes Conditions et la Politique de confidentialité.",
-    ru: "Настоящие Условия применяются к веб-сервисам и приложению kyaa, а также к связанным с ними функциям проверки подписчиков, участию в LIVE, Fan Passport, Stamp, а также функциям получения преимуществ и уведомлений. Завершив вход в Google и используя сервис, вы соглашаетесь с настоящими Условиями и Политикой конфиденциальности."
-
+    "ja": "本規約は、kyaaのウェブ・アプリサービスと、それに関連するファン認証、LIVE参加、Fan Passport、スタンプ、マイル、ケミ（四柱推命・運勢・星座・タロット・ゲーム）、特典、通知機能に適用されます。アプリに登録またはログインする前に、本規約とプライバシーポリシーへの同意が必要です。",
+    "zh-Hans": "本条款适用于 kyaa 网站、应用及其关联的粉丝认证、LIVE 参与、Fan Passport、印章、里程、Chemi（八字、运势、星座、塔罗和游戏）、权益和通知功能。注册或登录应用前，您必须同意本条款和隐私政策。",
+    "zh-Hant": "本條款適用於 kyaa 網站、應用及其關聯的粉絲認證、LIVE 參與、Fan Passport、印章、里程、Chemi（八字、運勢、星座、塔羅和遊戲）、權益和通知功能。註冊或登入應用程式前，您必須同意本條款和隱私政策。",
+    "es": "Estos Términos se aplican a los servicios web y de aplicación de kyaa, y a sus funciones relacionadas de verificación de fans, participación en LIVE, Fan Passport, sello, millas, Chemi (saju, fortuna, signos, tarot y juegos), beneficios y notificaciones. Antes de registrarte o iniciar sesión en la aplicación, debes aceptar estos Términos y la Política de privacidad.",
+    "id": "Ketentuan ini berlaku untuk layanan web dan aplikasi kyaa serta fitur terkait berupa verifikasi penggemar, partisipasi LIVE, Fan Passport, stempel, mil, Chemi (saju, ramalan, zodiak, tarot, dan gim), manfaat, dan notifikasi. Sebelum mendaftar atau login ke aplikasi, Anda harus menyetujui Ketentuan ini dan Kebijakan Privasi.",
+    "vi": "Các Điều khoản này áp dụng cho dịch vụ web, ứng dụng kyaa và các tính năng liên quan gồm xác minh người hâm mộ, tham gia LIVE, Fan Passport, con dấu, dặm, Chemi (Tứ trụ, vận may, cung, Tarot và trò chơi), quyền lợi và thông báo. Trước khi đăng ký hoặc đăng nhập vào ứng dụng, bạn phải đồng ý với các Điều khoản này và Chính sách quyền riêng tư.",
+    "th": "ข้อกำหนดนี้ใช้กับบริการเว็บและแอป kyaa รวมถึงฟีเจอร์ที่เชื่อมโยงกัน ได้แก่ การยืนยันแฟน การเข้าร่วม LIVE, Fan Passport, ตราประทับ ไมล์ Chemi (ดวงสี่เสา ดวงชะตา ราศี ทาโรต์ และเกม) สิทธิประโยชน์ และการแจ้งเตือน ก่อนสมัครหรือเข้าสู่ระบบแอป คุณต้องยอมรับข้อกำหนดนี้และนโยบายความเป็นส่วนตัว",
+    "pt": "Estes Termos se aplicam aos serviços web e de aplicativo do kyaa e aos recursos relacionados de verificação de fã, participação em LIVE, Fan Passport, carimbo, milhas, Chemi (saju, sorte, signos, tarô e jogos), benefícios e notificações. Antes de se cadastrar ou entrar no aplicativo, você deve aceitar estes Termos e a Política de Privacidade.",
+    "fr": "Les présentes Conditions s’appliquent aux services web et applicatifs de kyaa ainsi qu’aux fonctionnalités associées de vérification de fan, de participation aux LIVE, de Fan Passport, de tampon, de miles, de Chemi (saju, fortune, signes, tarot et jeux), d’avantages et de notifications. Avant de vous inscrire ou de vous connecter à l’application, vous devez accepter les présentes Conditions et la Politique de confidentialité.",
+    "ru": "Настоящие Условия применяются к веб-сервисам и приложению kyaa, а также к связанным с ними функциям проверки подписчиков, участия в LIVE, Fan Passport, штампов, миль, Chemi (саджу, прогнозы, знаки зодиака, таро и игры), преимуществ и уведомлений. Перед регистрацией или входом в приложение вы должны принять настоящие Условия и Политику конфиденциальности."
   },
   "m7dc3d9aecc68": {
     "ja": "2. アカウントと認証",
@@ -795,17 +793,16 @@ export const messages = {
 
   },
   "mfa945b35fc18": {
-    "ja": "ファン認証の結果、Fan Passport、スタンプは、kyaa内でファン活動を記録し、関連機能を提供するためのデジタル記録です。別途明示されない限り、現金、有価証券、投資商品、または当社に対する権利を意味するものではありません。",
-    "zh-Hans": "粉丝认证结果、Fan Passport 和 印章 是用于在 kyaa 中记录粉丝活动并提供相关功能的数字记录。除非另有明确说明，否则不代表现金、证券、投资产品或对公司的权利。",
-    "zh-Hant": "粉絲認證結果、Fan Passport 和 印章 是用於在 kyaa 中記錄粉絲活動並提供相關功能的數位記錄。除非另有明確說明，否則不代表現金、證券、投資產品或對公司的權利。",
-    "es": "Los resultados de verificación de fans, Fan Passport y sello son registros digitales utilizados para registrar actividades de fans y ofrecer funciones relacionadas dentro de kyaa. Salvo que se indique expresamente lo contrario, no representan efectivo, valores, productos de inversión ni derechos sobre la empresa.",
-    "id": "Hasil verifikasi penggemar, Fan Passport, dan stempel adalah catatan digital untuk merekam aktivitas penggemar dan menyediakan fitur terkait di kyaa. Kecuali dinyatakan lain, hal tersebut tidak mewakili uang tunai, sekuritas, produk investasi, atau hak atas perusahaan.",
-    "vi": "Kết quả xác minh người hâm mộ, Fan Passport và con dấu là hồ sơ số dùng để ghi lại hoạt động và cung cấp tính năng liên quan trong kyaa. Trừ khi có quy định rõ khác, chúng không đại diện cho tiền mặt, chứng khoán, sản phẩm đầu tư hoặc quyền đối với công ty.",
-    "th": "ผลการยืนยันแฟน Fan Passport และ ตราประทับ เป็นบันทึกดิจิทัลที่ใช้บันทึกกิจกรรมแฟนและให้บริการฟีเจอร์ที่เกี่ยวข้องภายใน kyaa เว้นแต่จะระบุไว้อย่างชัดแจ้งเป็นอย่างอื่น สิ่งเหล่านี้ไม่ใช่เงินสด หลักทรัพย์ ผลิตภัณฑ์การลงทุน หรือสิทธิในบริษัท",
-    "pt": "Os resultados da verificação de fã, os Fan Passports e os carimbos são registros digitais usados para registrar atividades de fã e fornecer recursos relacionados no kyaa. Salvo indicação expressa em contrário, eles não representam dinheiro, valores mobiliários, produtos de investimento ou direitos na empresa.",
-    "fr": "Les résultats de vérification de fan, les Fan Passports et les tampons sont des registres numériques servant à consigner les activités de fan et à fournir des fonctionnalités associées dans kyaa. Sauf indication expresse contraire, ils ne représentent ni des espèces, ni des titres, ni des produits d’investissement, ni des droits dans l’entreprise.",
-    ru: "Результаты проверки фанатов, «Паспорта фанатов» и штампы представляют собой цифровые записи, используемые для регистрации активности фанатов и предоставления соответствующих функций в рамках kyaa. Если прямо не указано иное, они не представляют собой денежные средства, ценные бумаги, инвестиционные продукты или права в компании."
-
+    "ja": "ファン認証の結果、Fan Passport、スタンプ、マイル、ケミの親密度の記録は、kyaa内でファン活動を記録し、関連機能を提供するためのデジタル記録です。別途明示されない限り、現金、有価証券、投資商品、または当社に対する権利を意味するものではなく、現金に換えたり他の会員に譲渡したりすることはできません。",
+    "zh-Hans": "粉丝认证结果、Fan Passport、印章、里程和 Chemi 亲密度记录是用于在 kyaa 中记录粉丝活动并提供相关功能的数字记录。除非另有明确说明，否则不代表现金、证券、投资产品或对公司的权利，也不能兑换现金或转让给其他会员。",
+    "zh-Hant": "粉絲認證結果、Fan Passport、印章、里程和 Chemi 親密度記錄是用於在 kyaa 中記錄粉絲活動並提供相關功能的數位記錄。除非另有明確說明，否則不代表現金、證券、投資產品或對公司的權利，也不能兌換現金或轉讓給其他會員。",
+    "es": "Los resultados de verificación de fans, Fan Passport, sello, millas y los registros de afinidad de Chemi son registros digitales utilizados para registrar actividades de fans y ofrecer funciones relacionadas dentro de kyaa. Salvo que se indique expresamente lo contrario, no representan efectivo, valores, productos de inversión ni derechos sobre la empresa, y no pueden canjearse por efectivo ni transferirse a otro miembro.",
+    "id": "Hasil verifikasi penggemar, Fan Passport, stempel, mil, dan catatan kedekatan Chemi adalah catatan digital untuk merekam aktivitas penggemar dan menyediakan fitur terkait di kyaa. Kecuali dinyatakan lain, hal tersebut tidak mewakili uang tunai, sekuritas, produk investasi, atau hak atas perusahaan, serta tidak dapat ditukar dengan uang tunai atau dialihkan kepada anggota lain.",
+    "vi": "Kết quả xác minh người hâm mộ, Fan Passport, con dấu, dặm và hồ sơ độ thân thiết của Chemi là hồ sơ số dùng để ghi lại hoạt động và cung cấp tính năng liên quan trong kyaa. Trừ khi có quy định rõ khác, chúng không đại diện cho tiền mặt, chứng khoán, sản phẩm đầu tư hoặc quyền đối với công ty, và không thể đổi thành tiền mặt hoặc chuyển cho thành viên khác.",
+    "th": "ผลการยืนยันแฟน Fan Passport ตราประทับ ไมล์ และบันทึกความสนิทใน Chemi เป็นบันทึกดิจิทัลที่ใช้บันทึกกิจกรรมแฟนและให้บริการฟีเจอร์ที่เกี่ยวข้องภายใน kyaa เว้นแต่จะระบุไว้อย่างชัดแจ้งเป็นอย่างอื่น สิ่งเหล่านี้ไม่ใช่เงินสด หลักทรัพย์ ผลิตภัณฑ์การลงทุน หรือสิทธิในบริษัท และไม่สามารถแลกเป็นเงินสดหรือโอนให้สมาชิกคนอื่นได้",
+    "pt": "Os resultados da verificação de fã, os Fan Passports, os carimbos, as milhas e os registros de afinidade do Chemi são registros digitais usados para registrar atividades de fã e fornecer recursos relacionados no kyaa. Salvo indicação expressa em contrário, eles não representam dinheiro, valores mobiliários, produtos de investimento ou direitos na empresa e não podem ser trocados por dinheiro nem transferidos para outro membro.",
+    "fr": "Les résultats de vérification de fan, les Fan Passports, les tampons, les miles et les registres d’affinité de Chemi sont des registres numériques servant à consigner les activités de fan et à fournir des fonctionnalités associées dans kyaa. Sauf indication expresse contraire, ils ne représentent ni des espèces, ni des titres, ni des produits d’investissement, ni des droits dans l’entreprise, et ne peuvent être ni échangés contre des espèces ni transférés à un autre membre.",
+    "ru": "Результаты проверки подписчиков, Fan Passport, штампы, мили и записи о близости в Chemi являются цифровыми записями, которые используются для учёта фанатской активности и работы связанных функций в kyaa. Если прямо не указано иное, они не являются денежными средствами, ценными бумагами, инвестиционными продуктами или правами в отношении компании, их нельзя обменять на деньги или передать другому участнику."
   },
   "m6ff84b9b6ad2": {
     "ja": "4. LIVEと特典",
@@ -834,16 +831,16 @@ export const messages = {
 
   },
   "m09114dc5d283": {
-    "ja": "5. 禁止行為",
-    "zh-Hans": "5. 禁止行为",
-    "zh-Hant": "5. 禁止行為",
-    "es": "5. Conductas prohibidas",
-    "id": "5. Perilaku yang Dilarang",
-    "vi": "5. Hành vi bị cấm",
-    "th": "5. การกระทำต้องห้าม",
-    "pt": "5. Condutas proibidas",
-    "fr": "5. Comportements interdits",
-    ru: "5. Запрещенное поведение"
+    "ja": "6. 禁止行為",
+    "zh-Hans": "6. 禁止行为",
+    "zh-Hant": "6. 禁止行為",
+    "es": "6. Conductas prohibidas",
+    "id": "6. Perilaku yang Dilarang",
+    "vi": "6. Hành vi bị cấm",
+    "th": "6. การกระทำต้องห้าม",
+    "pt": "6. Condutas proibidas",
+    "fr": "6. Comportements interdits",
+    ru: "6. Запрещенное поведение"
 
   },
   "m25cfb3586924": {
@@ -912,16 +909,16 @@ export const messages = {
 
   },
   "m9775a3649ecf": {
-    "ja": "6. サービスの変更と停止",
-    "zh-Hans": "6. 服务变更和暂停",
-    "zh-Hant": "6. 服務變更和暫停",
-    "es": "6. Cambios y suspensión del servicio",
-    "id": "6. Perubahan dan Penangguhan Layanan",
-    "vi": "6. Thay đổi và tạm ngừng dịch vụ",
-    "th": "6. การเปลี่ยนแปลงและระงับบริการ",
-    "pt": "6. Alterações e suspensão do serviço",
-    "fr": "6. Modification et suspension du service",
-    ru: "6. Изменения и приостановка предоставления Услуги"
+    "ja": "7. サービスの変更と停止",
+    "zh-Hans": "7. 服务变更和暂停",
+    "zh-Hant": "7. 服務變更和暫停",
+    "es": "7. Cambios y suspensión del servicio",
+    "id": "7. Perubahan dan Penangguhan Layanan",
+    "vi": "7. Thay đổi và tạm ngừng dịch vụ",
+    "th": "7. การเปลี่ยนแปลงและระงับบริการ",
+    "pt": "7. Alterações e suspensão do serviço",
+    "fr": "7. Modification et suspension du service",
+    ru: "7. Изменения и приостановка предоставления Услуги"
 
   },
   "mb227898283ff": {
@@ -938,16 +935,16 @@ export const messages = {
 
   },
   "mbb61d0911642": {
-    "ja": "7. 責任の制限",
-    "zh-Hans": "7. 责任限制",
-    "zh-Hant": "7. 責任限制",
-    "es": "7. Limitación de responsabilidad",
-    "id": "7. Batasan Tanggung Jawab",
-    "vi": "7. Giới hạn trách nhiệm",
-    "th": "7. ขอบเขตความรับผิด",
-    "pt": "7. Limitação de responsabilidade",
-    "fr": "7. Limitation de responsabilité",
-    ru: "7. Ограничение ответственности"
+    "ja": "8. 責任の制限",
+    "zh-Hans": "8. 责任限制",
+    "zh-Hant": "8. 責任限制",
+    "es": "8. Limitación de responsabilidad",
+    "id": "8. Batasan Tanggung Jawab",
+    "vi": "8. Giới hạn trách nhiệm",
+    "th": "8. ขอบเขตความรับผิด",
+    "pt": "8. Limitação de responsabilidade",
+    "fr": "8. Limitation de responsabilité",
+    ru: "8. Ограничение ответственности"
 
   },
   "m8daa4fd4a4d3": {
@@ -964,16 +961,16 @@ export const messages = {
 
   },
   "me9967bdb6251": {
-    "ja": "8. 準拠法と管轄",
-    "zh-Hans": "8. 适用法律和管辖权",
-    "zh-Hant": "8. 適用法律和管轄權",
-    "es": "8. Legislación aplicable y jurisdicción",
-    "id": "8. Hukum yang Berlaku dan Yurisdiksi",
-    "vi": "8. Luật áp dụng và thẩm quyền",
-    "th": "8. กฎหมายที่ใช้บังคับและเขตอำนาจศาล",
-    "pt": "8. Lei aplicável e jurisdição",
-    "fr": "8. Droit applicable et juridiction",
-    ru: "8. Применимое право и юрисдикция"
+    "ja": "9. 準拠法と管轄",
+    "zh-Hans": "9. 适用法律和管辖权",
+    "zh-Hant": "9. 適用法律和管轄權",
+    "es": "9. Legislación aplicable y jurisdicción",
+    "id": "9. Hukum yang Berlaku dan Yurisdiksi",
+    "vi": "9. Luật áp dụng và thẩm quyền",
+    "th": "9. กฎหมายที่ใช้บังคับและเขตอำนาจศาล",
+    "pt": "9. Lei aplicável e jurisdição",
+    "fr": "9. Droit applicable et juridiction",
+    ru: "9. Применимое право и юрисдикция"
 
   },
   "m73fa0d7a4bb7": {
@@ -990,16 +987,16 @@ export const messages = {
 
   },
   "m7464ecc66cee": {
-    "ja": "9. お問い合わせ",
-    "zh-Hans": "9. 联系方式",
-    "zh-Hant": "9. 聯繫方式",
-    "es": "9. Contacto",
-    "id": "9. Kontak",
-    "vi": "9. Liên hệ",
-    "th": "9. ติดต่อเรา",
-    "pt": "9. Contato",
-    "fr": "9. Contact",
-    ru: "9. Контакт"
+    "ja": "10. お問い合わせ",
+    "zh-Hans": "10. 联系方式",
+    "zh-Hant": "10. 聯繫方式",
+    "es": "10. Contacto",
+    "id": "10. Kontak",
+    "vi": "10. Liên hệ",
+    "th": "10. ติดต่อเรา",
+    "pt": "10. Contato",
+    "fr": "10. Contact",
+    ru: "10. Контакт"
 
   },
   "m1fed95c279e9": {
@@ -1014,5 +1011,149 @@ export const messages = {
     "fr": "Pour toute question concernant le service ou les présentes Conditions, contactez Sallylab Inc. à l’adresse ",
     ru: "По вопросам, касающимся предоставляемых услуг или настоящих Условий, обращайтесь в компанию Sallylab Inc. по адресу: "
 
+  },
+  "termsMilesHeading": {
+    "ja": "5. マイル",
+    "zh-Hans": "5. 里程",
+    "zh-Hant": "5. 里程",
+    "es": "5. Millas",
+    "id": "5. Mil",
+    "vi": "5. Dặm",
+    "th": "5. ไมล์",
+    "pt": "5. Milhas",
+    "fr": "5. Miles",
+    "ru": "5. Мили"
+  },
+  "termsMilesEarn": {
+    "ja": "会員は、各画面に表示される活動条件を満たすとマイルを受け取ります。ケミで推しを選び、四柱推命・今日の運勢・星座・タロットの結果をその日（韓国時間）に初めて最後まで見ると、その推しのFan Passportを持つ会員に、推しごとに1日1回3マイルを付与します。ゲームの結果と結果の共有ではマイルを付与しません。",
+    "zh-Hans": "会员满足各页面显示的活动条件后即可获得里程。在 Chemi 中选择本命，当天（韩国时间）首次看完八字、今日运势、星座或塔罗结果时，持有该本命 Fan Passport 的会员可获得 3 里程，每位本命每天一次。游戏结果和分享结果不发放里程。",
+    "zh-Hant": "會員符合各頁面顯示的活動條件後即可獲得里程。在 Chemi 中選擇本命，當天（韓國時間）首次看完八字、今日運勢、星座或塔羅結果時，持有該本命 Fan Passport 的會員可獲得 3 里程，每位本命每天一次。遊戲結果和分享結果不發放里程。",
+    "es": "Los miembros reciben millas cuando cumplen las condiciones de actividad que se muestran en cada pantalla. En Chemi, cuando eliges a tu favorito y terminas por primera vez ese día (hora de Corea) una lectura de saju, Fortuna del día, signo o tarot, los miembros que tengan el Fan Passport de ese favorito reciben 3 millas, una vez al día por cada favorito. Los resultados de los juegos y compartir resultados no dan millas.",
+    "id": "Anggota menerima mil saat memenuhi syarat aktivitas yang ditampilkan di setiap layar. Di Chemi, saat Anda memilih idola dan pertama kali pada hari itu (waktu Korea) menyelesaikan hasil saju, Ramalan hari ini, zodiak, atau tarot, anggota yang memiliki Fan Passport idola tersebut menerima 3 mil, sekali sehari untuk setiap idola. Hasil gim dan membagikan hasil tidak memberikan mil.",
+    "vi": "Thành viên nhận dặm khi đáp ứng điều kiện hoạt động hiển thị trên từng màn hình. Trong Chemi, khi bạn chọn thần tượng và lần đầu trong ngày (giờ Hàn Quốc) xem xong kết quả Tứ trụ, Vận may hôm nay, cung hoặc Tarot, thành viên có Fan Passport của thần tượng đó nhận 3 dặm, mỗi thần tượng một lần mỗi ngày. Kết quả trò chơi và việc chia sẻ kết quả không được tặng dặm.",
+    "th": "สมาชิกจะได้รับไมล์เมื่อทำตามเงื่อนไขกิจกรรมที่แสดงในแต่ละหน้าจอ ใน Chemi เมื่อคุณเลือกคนโปรดและดูผลดวงสี่เสา ดวงวันนี้ ราศี หรือทาโรต์จนจบเป็นครั้งแรกของวันนั้น (ตามเวลาเกาหลี) สมาชิกที่มี Fan Passport ของคนโปรดคนนั้นจะได้รับ 3 ไมล์ วันละหนึ่งครั้งต่อคนโปรดหนึ่งคน ผลเกมและการแชร์ผลไม่ได้รับไมล์",
+    "pt": "Os membros recebem milhas quando cumprem as condições de atividade exibidas em cada tela. No Chemi, quando você escolhe seu favorito e conclui pela primeira vez no dia (horário da Coreia) uma leitura de saju, Sorte do dia, signo ou tarô, os membros que têm o Fan Passport desse favorito recebem 3 milhas, uma vez por dia para cada favorito. Resultados de jogos e compartilhamento de resultados não dão milhas.",
+    "fr": "Les membres reçoivent des miles lorsqu’ils remplissent les conditions d’activité affichées sur chaque écran. Dans Chemi, lorsque vous choisissez votre favori et terminez pour la première fois de la journée (heure de Corée) une lecture de saju, de Fortune du jour, de signe ou de tarot, les membres qui détiennent le Fan Passport de ce favori reçoivent 3 miles, une fois par jour et par favori. Les résultats de jeu et le partage de résultats ne donnent pas de miles.",
+    "ru": "Участники получают мили, когда выполняют условия активности, показанные на каждом экране. Если в Chemi вы выбираете кумира и впервые за день (по корейскому времени) до конца смотрите результат саджу, «Прогноза на сегодня», знака зодиака или таро, участники, у которых есть Fan Passport этого кумира, получают 3 мили — один раз в день за каждого кумира. За результаты игр и за публикацию результатов мили не начисляются."
+  },
+  "termsMilesExtraPlay": {
+    "ja": "ケミの追加ゲームプレイ（絵合わせ・推しラン）は、1回につき10 → 30 → 50 → 100\u00a0マイルを使います。ゲームごとにその日（韓国時間）の無料プレイを使い切った後に適用し、追加プレイの4回目からは毎回100マイルで、回数の上限はありません。",
+    "zh-Hans": "Chemi 的游戏加场（配对游戏、偶像跑酷）每局使用 10 → 30 → 50 → 100\u00a0里程。每款游戏用完当天（韩国时间）的免费局数后适用，从第四次加场起每次 100 里程，次数不限。",
+    "zh-Hant": "Chemi 的遊戲加場（配對遊戲、偶像跑酷）每局使用 10 → 30 → 50 → 100\u00a0里程。每款遊戲用完當天（韓國時間）的免費局數後適用，從第四次加場起每次 100 里程，次數不限。",
+    "es": "Cada partida extra de Chemi (Emparejar, Carrera de ídolos) usa 10 → 30 → 50 → 100\u00a0millas por partida. Se aplica después de usar las partidas gratis de ese día (hora de Corea) en cada juego. A partir de la cuarta partida extra, cada una usa 100 millas, sin límite diario.",
+    "id": "Permainan tambahan di Chemi (Cari pasangan, Lari idola) memakai 10 → 30 → 50 → 100\u00a0mil per permainan. Ini berlaku setelah permainan gratis hari itu (waktu Korea) untuk tiap gim habis dipakai. Mulai permainan tambahan keempat, tiap permainan memakai 100 mil, tanpa batas harian.",
+    "vi": "Lượt chơi thêm trong Chemi (Ghép đôi, Đường chạy thần tượng) dùng 10 → 30 → 50 → 100\u00a0dặm mỗi lượt. Áp dụng sau khi dùng hết lượt miễn phí trong ngày (giờ Hàn Quốc) của từng trò chơi. Từ lượt chơi thêm thứ tư, mỗi lượt dùng 100 dặm, không giới hạn số lượt trong ngày.",
+    "th": "การเล่นเกมเพิ่มใน Chemi (จับคู่ และวิ่งกับไอดอล) ใช้ 10 → 30 → 50 → 100\u00a0ไมล์ต่อตา โดยใช้เงื่อนไขนี้หลังใช้ตาฟรีของวันนั้น (ตามเวลาเกาหลี) ของแต่ละเกมหมดแล้ว ตั้งแต่ตาเพิ่มที่สี่เป็นต้นไปใช้ตาละ 100 ไมล์ ไม่จำกัดจำนวนครั้งต่อวัน",
+    "pt": "Cada partida extra no Chemi (Jogo de pares, Corrida dos ídolos) usa 10 → 30 → 50 → 100\u00a0milhas por partida. Isso vale depois que você usa as partidas grátis do dia (horário da Coreia) em cada jogo. A partir da quarta partida extra, cada uma usa 100 milhas, sem limite diário.",
+    "fr": "Chaque partie supplémentaire dans Chemi (Jeu de paires, Course des idoles) utilise 10 → 30 → 50 → 100\u00a0miles par partie. Cela s’applique après avoir utilisé les parties gratuites du jour (heure de Corée) pour chaque jeu. À partir de la quatrième partie supplémentaire, chacune utilise 100 miles, sans limite quotidienne.",
+    "ru": "За дополнительную игру в Chemi («Найди пару», «Забег кумира») списывается 10 → 30 → 50 → 100\u00a0миль за одну игру. Это действует после того, как использованы бесплатные игры этого дня (по корейскому времени) в каждой игре. Начиная с четвёртой дополнительной игры, каждая стоит 100 миль без ограничения по количеству за день."
+  },
+  "termsMilesFreePlays": {
+    "ja": "ゲームの1日の無料プレイ回数は、持っているパスポートの中で最も高いファン等級に従います。ブロンズ3回（パスポートがなくても3回）、シルバー4回、ゴールド5回、プラチナ6回、ダイヤモンド7回です。",
+    "zh-Hans": "每款游戏每天的免费局数按您所持护照中最高的粉丝等级计算：青铜 3 局（没有护照也是 3 局）、白银 4 局、黄金 5 局、铂金 6 局、钻石 7 局。",
+    "zh-Hant": "每款遊戲每天的免費局數按您所持護照中最高的粉絲等級計算：青銅 3 局（沒有護照也是 3 局）、白銀 4 局、黃金 5 局、鉑金 6 局、鑽石 7 局。",
+    "es": "Las partidas gratis diarias de cada juego dependen del nivel de fan más alto entre tus pasaportes: Bronce 3 (también 3 sin pasaporte), Plata 4, Oro 5, Platino 6, Diamante 7.",
+    "id": "Jumlah permainan gratis harian untuk tiap gim mengikuti tingkat penggemar tertinggi di antara paspor Anda: Perunggu 3 (juga 3 tanpa paspor), Perak 4, Emas 5, Platina 6, Berlian 7.",
+    "vi": "Số lượt miễn phí mỗi ngày của từng trò chơi tính theo hạng người hâm mộ cao nhất trong các hộ chiếu của bạn: Đồng 3 (không có hộ chiếu cũng được 3), Bạc 4, Vàng 5, Bạch kim 6, Kim cương 7.",
+    "th": "ตาฟรีต่อวันของแต่ละเกมขึ้นอยู่กับระดับแฟนสูงสุดในพาสปอร์ตที่คุณมี: บรอนซ์ 3 ตา (ไม่มีพาสปอร์ตก็ได้ 3 ตา) ซิลเวอร์ 4 ตา โกลด์ 5 ตา แพลทินัม 6 ตา ไดมอนด์ 7 ตา",
+    "pt": "As partidas grátis diárias de cada jogo seguem o nível de fã mais alto entre seus passaportes: Bronze 3 (também 3 sem passaporte), Prata 4, Ouro 5, Platina 6, Diamante 7.",
+    "fr": "Le nombre de parties gratuites par jeu et par jour dépend du niveau de fan le plus élevé parmi vos passeports : Bronze 3 (3 aussi sans passeport), Argent 4, Or 5, Platine 6, Diamant 7.",
+    "ru": "Число бесплатных игр в день в каждой игре зависит от самого высокого фанатского уровня среди ваших паспортов: Бронза — 3 (без паспорта тоже 3), Серебро — 4, Золото — 5, Платина — 6, Бриллиант — 7."
+  },
+  "termsMilesFortuneDate": {
+    "ja": "今日の運勢で今日以外の日付を見るには、1日付につき10マイルを使います。同じ推しで開いた日付は、もう一度見てもマイルを使いません。",
+    "zh-Hans": "在今日运势中查看今天以外的日期，每个日期使用 10 里程。用同一位本命打开过的日期，再次查看不使用里程。",
+    "zh-Hant": "在今日運勢中查看今天以外的日期，每個日期使用 10 里程。用同一位本命打開過的日期，再次查看不使用里程。",
+    "es": "En Fortuna del día, cada fecha distinta de hoy usa 10 millas. Puedes volver a ver sin usar millas una fecha que ya abriste con el mismo favorito.",
+    "id": "Di Ramalan hari ini, setiap tanggal selain hari ini memakai 10 mil. Tanggal yang sudah dibuka dengan idola yang sama dapat dilihat lagi tanpa memakai mil.",
+    "vi": "Trong Vận may hôm nay, mỗi ngày khác hôm nay dùng 10 dặm. Ngày đã mở với cùng một thần tượng có thể xem lại mà không dùng dặm.",
+    "th": "ในดวงวันนี้ การดูวันอื่นที่ไม่ใช่วันนี้ใช้ 10 ไมล์ต่อหนึ่งวันที่ วันที่ที่เปิดแล้วกับคนโปรดคนเดิมดูซ้ำได้โดยไม่ใช้ไมล์",
+    "pt": "Em Sorte do dia, cada data diferente de hoje usa 10 milhas. Uma data já aberta com o mesmo favorito pode ser vista novamente sem usar milhas.",
+    "fr": "Dans Fortune du jour, chaque date autre qu’aujourd’hui utilise 10 miles. Une date déjà ouverte avec le même favori peut être revue sans utiliser de miles.",
+    "ru": "В «Прогнозе на сегодня» за каждую дату, кроме сегодняшней, списывается 10 миль. Дату, уже открытую с тем же кумиром, можно посмотреть снова без списания миль."
+  },
+  "termsMilesNewYear": {
+    "ja": "新年運勢の月別の運勢は、2026年12月26日から2027年2月7日まで（韓国時間）利用できます。1日3か月分は無料です。その後、同じ日にマイルで開く月は10 → 30 → 50 → 100\u00a0マイルで、4か月目からは毎回100マイルです。韓国時間の午前0時を過ぎると、無料の3か月分から数え直します。この期間中、すでに開いた月はもう一度見てもマイルを使いません。",
+    "zh-Hans": "新年运势每月详解的使用时间为 2026 年 12 月 26 日至 2027 年 2 月 7 日（韩国时间）。每天可免费打开 3 个月份。之后当天用里程打开的月份依次使用 10 → 30 → 50 → 100\u00a0里程，从第四个月份起每次 100 里程。过了韩国时间零点后，重新从免费的 3 个月份开始计算。在此期间，已打开的月份再次查看不使用里程。",
+    "zh-Hant": "新年運勢每月詳解的使用時間為 2026 年 12 月 26 日至 2027 年 2 月 7 日（韓國時間）。每天可免費打開 3 個月份。之後當天用里程打開的月份依次使用 10 → 30 → 50 → 100\u00a0里程，從第四個月份起每次 100 里程。過了韓國時間零點後，重新從免費的 3 個月份開始計算。在此期間，已打開的月份再次查看不使用里程。",
+    "es": "Las lecturas mensuales de la fortuna de Año Nuevo están disponibles del 26 de diciembre de 2026 al 7 de febrero de 2027 (hora de Corea). Cada día puedes abrir tres meses gratis. Después, los meses que abras con millas ese mismo día usan 10 → 30 → 50 → 100\u00a0millas, y desde el cuarto cada uno usa 100 millas. Pasada la medianoche en Corea, la cuenta vuelve a empezar con tres meses gratis. Durante este periodo, puedes volver a ver sin usar millas los meses que ya abriste.",
+    "id": "Ramalan bulanan Tahun Baru tersedia dari 26 Desember 2026 hingga 7 Februari 2027 (waktu Korea). Setiap hari Anda dapat membuka tiga bulan secara gratis. Setelah itu, bulan yang dibuka dengan mil pada hari yang sama memakai 10 → 30 → 50 → 100\u00a0mil, dan mulai bulan keempat masing-masing memakai 100 mil. Setelah tengah malam waktu Korea, hitungan dimulai lagi dari tiga bulan gratis. Selama periode ini, bulan yang sudah dibuka dapat dilihat lagi tanpa memakai mil.",
+    "vi": "Luận giải từng tháng của vận may năm mới dùng được từ ngày 26/12/2026 đến ngày 7/2/2027 (giờ Hàn Quốc). Mỗi ngày bạn mở miễn phí được 3 tháng. Sau đó, các tháng mở bằng dặm trong cùng ngày dùng 10 → 30 → 50 → 100\u00a0dặm, và từ tháng thứ tư mỗi tháng dùng 100 dặm. Qua nửa đêm giờ Hàn Quốc, việc đếm bắt đầu lại từ 3 tháng miễn phí. Trong thời gian này, tháng đã mở có thể xem lại mà không dùng dặm.",
+    "th": "คำทำนายรายเดือนของดวงปีใหม่ใช้ได้ตั้งแต่วันที่ 26 ธันวาคม 2026 ถึง 7 กุมภาพันธ์ 2027 (ตามเวลาเกาหลี) เปิดฟรีได้วันละ 3 เดือน หลังจากนั้นเดือนที่เปิดด้วยไมล์ในวันเดียวกันใช้ 10 → 30 → 50 → 100\u00a0ไมล์ และตั้งแต่เดือนที่สี่ใช้เดือนละ 100 ไมล์ เมื่อพ้นเที่ยงคืนตามเวลาเกาหลี จะเริ่มนับใหม่จาก 3 เดือนฟรี ในช่วงนี้ เดือนที่เปิดแล้วดูซ้ำได้โดยไม่ใช้ไมล์",
+    "pt": "As leituras mensais da sorte de Ano-Novo ficam disponíveis de 26 de dezembro de 2026 a 7 de fevereiro de 2027 (horário da Coreia). A cada dia, você pode abrir três meses de graça. Depois disso, os meses abertos com milhas no mesmo dia usam 10 → 30 → 50 → 100\u00a0milhas, e a partir do quarto cada um usa 100 milhas. Depois da meia-noite no horário da Coreia, a contagem recomeça com três meses grátis. Durante esse período, os meses já abertos podem ser vistos novamente sem usar milhas.",
+    "fr": "Les lectures mensuelles de la fortune du Nouvel An sont disponibles du 26 décembre 2026 au 7 février 2027 (heure de Corée). Chaque jour, vous pouvez ouvrir trois mois gratuitement. Ensuite, les mois ouverts avec des miles le même jour utilisent 10 → 30 → 50 → 100\u00a0miles, et à partir du quatrième chacun utilise 100 miles. Après minuit, heure de Corée, le compte repart avec trois mois gratuits. Pendant cette période, les mois déjà ouverts peuvent être revus sans utiliser de miles.",
+    "ru": "Помесячные новогодние прогнозы доступны с 26 декабря 2026 года по 7 февраля 2027 года (по корейскому времени). Каждый день три месяца можно открыть бесплатно. Далее за месяцы, открытые за мили в тот же день, списывается 10 → 30 → 50 → 100\u00a0миль, а начиная с четвёртого — по 100 миль за каждый. После полуночи по корейскому времени отсчёт снова начинается с трёх бесплатных месяцев. В этот период уже открытые месяцы можно смотреть снова без списания миль."
+  },
+  "termsMilesNoCash": {
+    "ja": "マイルはお金でチャージしたり購入したりできず、現金に換えたり他の会員に譲渡したりすることもできません。",
+    "zh-Hans": "里程不能用钱充值或购买，也不能兑换现金或转让给其他会员。",
+    "zh-Hant": "里程不能用錢儲值或購買，也不能兌換現金或轉讓給其他會員。",
+    "es": "Las millas no se pueden recargar ni comprar con dinero, canjear por efectivo ni transferir a otro miembro.",
+    "id": "Mil tidak dapat diisi ulang atau dibeli dengan uang, ditukar dengan uang tunai, atau dialihkan kepada anggota lain.",
+    "vi": "Dặm không thể nạp hoặc mua bằng tiền, không thể đổi thành tiền mặt hoặc chuyển cho thành viên khác.",
+    "th": "ไม่สามารถใช้เงินเติมหรือซื้อไมล์ และไม่สามารถแลกเป็นเงินสดหรือโอนให้สมาชิกคนอื่นได้",
+    "pt": "As milhas não podem ser recarregadas nem compradas com dinheiro, trocadas por dinheiro ou transferidas para outro membro.",
+    "fr": "Les miles ne peuvent être ni rechargés ni achetés avec de l’argent, ni échangés contre des espèces, ni transférés à un autre membre.",
+    "ru": "Мили нельзя пополнить или купить за деньги, обменять на деньги или передать другому участнику."
+  },
+  "termsMilesCharge": {
+    "ja": "画面に表示されたマイルだけを差し引きます。ゲームプレイや運勢が開いた後にのみ差し引き、開かなければ差し引きません。",
+    "zh-Hans": "仅扣除页面上显示的里程。只有在游戏局或运势打开后才扣除，未打开则不扣除。",
+    "zh-Hant": "僅扣除頁面上顯示的里程。只有在遊戲局或運勢打開後才扣除，未打開則不扣除。",
+    "es": "Solo se descuentan las millas que se muestran en pantalla. Se descuentan únicamente después de que se abra la partida o la lectura; si no se abre, no se descuentan.",
+    "id": "Hanya mil yang ditampilkan di layar yang dipotong. Mil dipotong hanya setelah permainan atau ramalan terbuka. Jika tidak terbuka, mil tidak dipotong.",
+    "vi": "Chỉ trừ số dặm hiển thị trên màn hình. Dặm chỉ bị trừ sau khi lượt chơi hoặc phần vận may được mở. Nếu không mở được, dặm không bị trừ.",
+    "th": "หักเฉพาะไมล์ที่แสดงบนหน้าจอ และหักหลังจากเปิดตาเกมหรือดวงได้แล้วเท่านั้น หากเปิดไม่ได้จะไม่หักไมล์",
+    "pt": "Somente as milhas exibidas na tela são descontadas. Elas só são descontadas depois que a partida ou a leitura é aberta. Se não abrir, nenhuma milha é descontada.",
+    "fr": "Seuls les miles affichés à l’écran sont débités. Ils ne sont débités qu’après l’ouverture de la partie ou de la lecture. Si elle ne s’ouvre pas, aucun mile n’est débité.",
+    "ru": "Списываются только мили, показанные на экране. Они списываются лишь после того, как игра или прогноз открылись. Если открыть не удалось, мили не списываются."
+  },
+  "termsMilesDisplay": {
+    "ja": "利用先ごとのマイルと利用条件は、利用する画面と料金案内にも表示します。",
+    "zh-Hans": "各项使用所需的里程和使用条件也会显示在使用页面和价格说明中。",
+    "zh-Hant": "各項使用所需的里程和使用條件也會顯示在使用頁面和價格說明中。",
+    "es": "Las millas y las condiciones de cada uso también se muestran en la pantalla donde las usas y en la página de precios.",
+    "id": "Jumlah mil dan syarat untuk tiap penggunaan juga ditampilkan di layar penggunaan dan di halaman Harga.",
+    "vi": "Số dặm và điều kiện của từng mục cũng được hiển thị trên màn hình sử dụng và trang Giá.",
+    "th": "จำนวนไมล์และเงื่อนไขของแต่ละรายการแสดงบนหน้าจอที่ใช้งานและในหน้าราคาด้วย",
+    "pt": "As milhas e as condições de cada uso também aparecem na tela em que são usadas e na página de preços.",
+    "fr": "Les miles et les conditions de chaque utilisation sont également affichés sur l’écran concerné et sur la page Tarifs.",
+    "ru": "Количество миль и условия для каждого случая использования также показаны на соответствующем экране и на странице с ценами."
+  },
+  "termsMilesCorrection": {
+    "ja": "重複付与、計算の誤り、虚偽の参加が確認された場合は、該当する付与分を訂正することがあります。",
+    "zh-Hans": "如确认存在重复发放、计算错误或虚假参与，我们可以更正相应的发放部分。",
+    "zh-Hant": "如確認存在重複發放、計算錯誤或虛假參與，我們可以更正相應的發放部分。",
+    "es": "Si confirmamos una entrega duplicada, un error de cálculo o una participación falsa, podemos corregir las millas entregadas en esa operación.",
+    "id": "Jika kami memastikan adanya pemberian ganda, kesalahan perhitungan, atau partisipasi palsu, kami dapat mengoreksi mil yang diberikan tersebut.",
+    "vi": "Nếu xác nhận có việc tặng trùng, tính sai hoặc tham gia gian dối, chúng tôi có thể điều chỉnh số dặm đã tặng tương ứng.",
+    "th": "หากยืนยันได้ว่ามีการให้ซ้ำ คำนวณผิด หรือเข้าร่วมโดยแจ้งข้อมูลเท็จ เราอาจแก้ไขไมล์ที่ให้ในรายการนั้น",
+    "pt": "Se confirmarmos uma concessão duplicada, um erro de cálculo ou uma participação falsa, podemos corrigir as milhas concedidas nessa operação.",
+    "fr": "Si nous confirmons une attribution en double, une erreur de calcul ou une participation frauduleuse, nous pouvons corriger les miles attribués à ce titre.",
+    "ru": "Если подтвердятся повторное начисление, ошибка в расчётах или ложное участие, мы можем скорректировать соответствующее начисление."
+  },
+  "termsPreviousLink": {
+    "ja": "以前の利用規約を見る（{date}施行）",
+    "zh-Hans": "查看修订前的条款（{date}生效）",
+    "zh-Hant": "查看修訂前的條款（{date}生效）",
+    "es": "Ver los Términos anteriores (en vigor desde el {date})",
+    "id": "Lihat Ketentuan sebelumnya (berlaku {date})",
+    "vi": "Xem Điều khoản trước đây (hiệu lực {date})",
+    "th": "ดูข้อกำหนดฉบับก่อน (มีผล {date})",
+    "pt": "Ver os Termos anteriores (em vigor desde {date})",
+    "fr": "Voir les Conditions précédentes (en vigueur depuis le {date})",
+    "ru": "Прежние Условия (действуют с {date})"
+  },
+  "termsRevisedLink": {
+    "ja": "改定後の利用規約を見る（{date}施行）",
+    "zh-Hans": "查看修订后的条款（{date}生效）",
+    "zh-Hant": "查看修訂後的條款（{date}生效）",
+    "es": "Ver los Términos revisados (en vigor desde el {date})",
+    "id": "Lihat Ketentuan yang diubah (berlaku {date})",
+    "vi": "Xem Điều khoản sửa đổi (hiệu lực {date})",
+    "th": "ดูข้อกำหนดฉบับแก้ไข (มีผล {date})",
+    "pt": "Ver os Termos revisados (em vigor desde {date})",
+    "fr": "Voir les Conditions révisées (en vigueur à compter du {date})",
+    "ru": "Новая редакция Условий (действует с {date})"
   }
 } satisfies Record<string, TranslatedMessage>;
