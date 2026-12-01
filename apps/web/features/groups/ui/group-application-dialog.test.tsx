@@ -67,8 +67,21 @@ it('guards browser Back without dropping dirty fields or underlying listing stat
  open();fill();expect(history.state.preserved).toBe('ledger');history.replaceState({preserved:'ledger'},'','/pages/groups?locale=ko');fireEvent.popState(window,{state:history.state});
  expect(screen.getByRole('dialog',{name:'작성을 그만둘까요?'})).toBeVisible();expect(location.pathname).toBe('/pages/groups');fireEvent.click(screen.getAllByRole('button',{name:'계속 작성'}).at(-1)!);expect(screen.getByLabelText('페이지 이름')).toHaveValue('Test community');
 });
-it('uses login fallback with exact fan context instead of sending a guest application',()=>{
- state.authenticated=false;open();expect(screen.getByRole('link',{name:'로그인'}).getAttribute('href')).toContain('kind%3Dfan');expect(screen.queryByRole('textbox')).not.toBeInTheDocument();expect(state.request).not.toHaveBeenCalled();
+it('shows a guest the locked fan fields and one login action with the exact fan context, and sends nothing',()=>{
+ state.authenticated=false;open();expect(screen.getByRole('link',{name:'로그인하고 신청하기'}).getAttribute('href')).toContain('kind%3Dfan');
+ const fields=[screen.getByRole('combobox',{name:'페이지 이름'}),screen.getByLabelText('페이지 소개'),screen.getByLabelText('운영하던 페이지 링크'),screen.getByLabelText('캡처 올리기'),screen.getByRole('checkbox',{name:'기존에 운영하던 페이지가 있나요?'})];
+ for(const field of fields)expect(field).toBeDisabled();
+ expect(screen.getByRole('dialog').querySelector('form')).toBeNull();expect(screen.queryByRole('button',{name:'팬페이지 개설 신청'})).toBeNull();
+ expect(screen.getByRole('heading',{name:'승인되면 열리는 메뉴'})).toBeInTheDocument();expect(screen.getByText('채팅방')).toBeInTheDocument();expect(screen.queryByText('비밀방')).toBeNull();
+ expect(state.request).not.toHaveBeenCalled();
+});
+it('lists the brand page tabs, including members, for a guest brand application',()=>{
+ state.authenticated=false;open('brand');
+ for(const tab of ['홈','게시판','비밀방','캘린더','팬·랭킹'])expect(screen.getByText(tab)).toBeInTheDocument();
+ expect(screen.queryByText('채팅방')).toBeNull();
+});
+it('keeps a signed-in application free of the guest preview',()=>{
+ open();expect(screen.queryByRole('heading',{name:'승인되면 열리는 메뉴'})).toBeNull();expect(screen.queryByRole('link',{name:'로그인하고 신청하기'})).toBeNull();expect(screen.queryByLabelText('운영하던 페이지 링크')).toBeNull();expect(screen.getByLabelText('페이지 소개')).toBeEnabled();
 });
 it('keeps optional settings collapsed for a brand page',()=>{
  open('brand');expect(screen.queryByLabelText('가입 질문 (선택)')).not.toBeVisible();
