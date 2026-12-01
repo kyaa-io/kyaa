@@ -258,7 +258,7 @@ it("rests the retry button 2 s, 4 s, then 8 s between presses; a press meanwhile
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   try {
     vi.spyOn(Math, "random").mockReturnValue(0.999);
-    const fetcher = vi.fn(async () => new Response("no", { status: 503 }));
+    const fetcher = vi.fn(async (_url: string) => new Response("no", { status: 503 }));
     vi.stubGlobal("fetch", fetcher);
     render(<RankingBoard locale="ko" />);
     await vi.waitFor(() => expect(screen.getAllByRole("button", { name: "다시 시도" })).toHaveLength(2));
