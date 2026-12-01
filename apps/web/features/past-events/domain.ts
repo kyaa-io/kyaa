@@ -57,7 +57,8 @@ export const PAST_EVENTS: readonly PastEvent[] = [
 ];
 
 /**
- * 굿즈 탭의 '출연 숏츠·릴스'(제보 196513 "우리 크리에이터가 모델로 참여한 숏츠·릴스"). 실제 게시물 주소와 그 게시물의 공개 썸네일이 있는 것만 둔다.
+ * 굿즈 탭의 '출연 숏츠·릴스'(제보 196513, 196554 "크리에이터가 모델로서 인스타나 유튜브로 광고하는 숏츠·릴스"). 크리에이터가 브랜드 모델로 나온 광고 게시물만, 실제 게시물 주소와 그 게시물의 공개 썸네일이 있는 것만 둔다.
+ * 후기·경품 안내 같은 일반 게시물(엘리나 × 뱅크시 등)은 넣지 않는다.
  * 썸네일은 크리에이터 본인 인스타 게시물의 공개 화면이다(JKENT 계약, 결정 L143). 광고(#광고) 게시물은 측정 ID와 광고주를 함께 둔다.
  */
 export type ShowcaseShort = Readonly<{
@@ -72,7 +73,6 @@ export type ShowcaseShort = Readonly<{
 }>;
 export const SHOWCASE_SHORTS: readonly ShowcaseShort[] = [
   { key: "changha-runmusic", creator: { slug: "changha" }, eventKey: "runmusic", href: "https://www.instagram.com/reel/DebwTL8JOgz/", image: `${IMG}past-events/reel-changha-runmusic-20261202.webp`, ad: { id: PAST_EVENT_AD_IDS.runmusicVideo, advertiser: "runmusic" } },
-  { key: "elina-banksy", creator: { slug: "elina" }, eventKey: "elina-banksy", href: "https://www.instagram.com/p/Ddg0BMWky_q/", image: `${IMG}past-events/reel-elina-banksy-20261202.webp`, ad: null },
 ];
 
 /**
