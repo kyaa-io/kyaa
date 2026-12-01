@@ -225,7 +225,7 @@ test('count mode measures only and block mode rejects; the limit and per-IP key 
     assert.equal(rate.Priority, 20);
     assert.deepEqual(rate.Action, action);
     assert.deepEqual(rate.Statement, { RateBasedStatement: { Limit: 20000, AggregateKeyType: 'IP' } });
-    assert.deepEqual(rate.VisibilityConfig, { CloudWatchMetricsEnabled: true, SampledRequestsEnabled: false, MetricName: 'RateLimit' });
+    assert.deepEqual(rate.VisibilityConfig, { CloudWatchMetricsEnabled: true, SampledRequestsEnabled: true, MetricName: 'RateLimit' });
   }
   assert.equal(renderRules({ RateLimitMode: 'block' }).find(rule => rule.Name === 'RateLimit').Statement.RateBasedStatement.Limit, 2000);
 });
@@ -245,7 +245,7 @@ test('body-XSS block runs after the managed group, keys on its label, and reuses
   assert(xss.Priority > common.Priority);
   assert(rules.every(rule => rule === xss || rule['Fn::If'] || rule.Priority !== xss.Priority));
   assert.deepEqual(xss.Action, { Block: {} });
-  assert.deepEqual(xss.VisibilityConfig, { CloudWatchMetricsEnabled: true, SampledRequestsEnabled: false, MetricName: 'BlockCrossSiteScriptingBody' });
+  assert.deepEqual(xss.VisibilityConfig, { CloudWatchMetricsEnabled: true, SampledRequestsEnabled: true, MetricName: 'BlockCrossSiteScriptingBody' });
   const [label, not] = xss.Statement.AndStatement.Statements;
   assert.deepEqual(label, { LabelMatchStatement: { Scope: 'LABEL', Key: XSS_LABEL } });
   assert.equal(xss.Statement.AndStatement.Statements.length, 2);

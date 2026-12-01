@@ -30,6 +30,22 @@
       "Type": "String",
       "Description": "Seoul AWS-managed com.amazonaws.global.cloudfront.origin-facing prefix list ID, resolved with read-only inventory.",
       "AllowedPattern": "pl-[a-f0-9]+"
+    },
+    "EnableAlbAccessLogs": {
+      "Type": "String",
+      "Default": "true",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Description": "true writes the public ALB access log (client IP, URI, user agent, target time) to the S3 bucket this stack always creates. false only turns the ALB attribute off; the bucket and the objects already in it stay until the retention period expires."
+    },
+    "AlbAccessLogRetentionDays": {
+      "Type": "Number",
+      "Default": 30,
+      "MinValue": 1,
+      "MaxValue": 365,
+      "Description": "Days an access log object is kept before the S3 lifecycle rule deletes it. Client IPs are personal data."
     }
   },
   "Conditions": {
@@ -39,6 +55,14 @@
           "Ref": "NetworkTier"
         },
         "prod"
+      ]
+    },
+    "AlbAccessLogsEnabled": {
+      "Fn::Equals": [
+        {
+          "Ref": "EnableAlbAccessLogs"
+        },
+        "true"
       ]
     }
   },
@@ -586,10 +610,49 @@
           {
             "Key": "routing.http.drop_invalid_header_fields.enabled",
             "Value": "true"
+          },
+          {
+            "Key": "access_logs.s3.enabled",
+            "Value": {
+              "Fn::If": [
+                "AlbAccessLogsEnabled",
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "Fn::If": [
+              "AlbAccessLogsEnabled",
+              {
+                "Key": "access_logs.s3.bucket",
+                "Value": {
+                  "Ref": "AlbAccessLogBucket"
+                }
+              },
+              {
+                "Ref": "AWS::NoValue"
+              }
+            ]
+          },
+          {
+            "Fn::If": [
+              "AlbAccessLogsEnabled",
+              {
+                "Key": "access_logs.s3.prefix",
+                "Value": "public-alb"
+              },
+              {
+                "Ref": "AWS::NoValue"
+              }
+            ]
           }
         ]
       },
-      "DependsOn": "InternetRoute"
+      "DependsOn": [
+        "InternetRoute",
+        "AlbAccessLogBucketPolicy"
+      ]
     },
     "PublicListener": {
       "Type": "AWS::ElasticLoadBalancingV2::Listener",
@@ -711,6 +774,107 @@
             }
           }
         ]
+      }
+    },
+    "AlbAccessLogBucket": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "OwnershipControls": {
+          "Rules": [
+            {
+              "ObjectOwnership": "BucketOwnerEnforced"
+            }
+          ]
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "Id": "expire-access-logs",
+              "Status": "Enabled",
+              "ExpirationInDays": {
+                "Ref": "AlbAccessLogRetentionDays"
+              },
+              "AbortIncompleteMultipartUpload": {
+                "DaysAfterInitiation": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    "AlbAccessLogBucketPolicy": {
+      "Type": "AWS::S3::BucketPolicy",
+      "Properties": {
+        "Bucket": {
+          "Ref": "AlbAccessLogBucket"
+        },
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "DenyInsecureTransport",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "s3:*",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "AlbAccessLogBucket",
+                    "Arn"
+                  ]
+                },
+                {
+                  "Fn::Sub": "${AlbAccessLogBucket.Arn}/*"
+                }
+              ],
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            },
+            {
+              "Sid": "PublicAlbLogDelivery",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "logdelivery.elasticloadbalancing.amazonaws.com"
+              },
+              "Action": "s3:PutObject",
+              "Resource": {
+                "Fn::Sub": "${AlbAccessLogBucket.Arn}/public-alb/AWSLogs/${AWS::AccountId}/*"
+              },
+              "Condition": {
+                "StringEquals": {
+                  "aws:SourceAccount": {
+                    "Ref": "AWS::AccountId"
+                  }
+                },
+                "ArnLike": {
+                  "aws:SourceArn": {
+                    "Fn::Sub": "arn:${AWS::Partition}:elasticloadbalancing:${AWS::Region}:${AWS::AccountId}:loadbalancer/*"
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     }
   },
@@ -911,6 +1075,11 @@
     "NonproductionAccountId": {
       "Value": {
         "Ref": "NonproductionAccountId"
+      }
+    },
+    "AlbAccessLogBucketName": {
+      "Value": {
+        "Ref": "AlbAccessLogBucket"
       }
     }
   }

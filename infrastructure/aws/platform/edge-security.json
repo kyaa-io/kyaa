@@ -33,6 +33,27 @@
       "Default": 2000,
       "MinValue": 100,
       "MaxValue": 2000000
+    },
+    "EnableWafLogs": {
+      "Type": "String",
+      "Default": "true",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Description": "true sends every request seen by the web ACL to a CloudWatch Logs group (client IP, URI, headers except cookie/authorization, query string redacted). false removes the logging configuration; the log group and its retained data are removed with it."
+    },
+    "WafLogRetentionDays": {
+      "Type": "Number",
+      "Default": 30,
+      "AllowedValues": [
+        7,
+        14,
+        30,
+        60,
+        90
+      ],
+      "Description": "Days the WAF request log is kept. Client IPs are personal data; keep the shortest period that still covers an incident review."
     }
   },
   "Conditions": {
@@ -55,6 +76,14 @@
         },
         "block"
       ]
+    },
+    "WafLogsEnabled": {
+      "Fn::Equals": [
+        {
+          "Ref": "EnableWafLogs"
+        },
+        "true"
+      ]
     }
   },
   "Resources": {
@@ -67,7 +96,7 @@
         },
         "VisibilityConfig": {
           "CloudWatchMetricsEnabled": true,
-          "SampledRequestsEnabled": false,
+          "SampledRequestsEnabled": true,
           "MetricName": {
             "Fn::Sub": "byus-${Environment}"
           }
@@ -107,7 +136,7 @@
             },
             "VisibilityConfig": {
               "CloudWatchMetricsEnabled": true,
-              "SampledRequestsEnabled": false,
+              "SampledRequestsEnabled": true,
               "MetricName": "CommonRules"
             }
           },
@@ -438,7 +467,7 @@
             },
             "VisibilityConfig": {
               "CloudWatchMetricsEnabled": true,
-              "SampledRequestsEnabled": false,
+              "SampledRequestsEnabled": true,
               "MetricName": "BlockOversizeBodies"
             }
           },
@@ -599,7 +628,7 @@
             },
             "VisibilityConfig": {
               "CloudWatchMetricsEnabled": true,
-              "SampledRequestsEnabled": false,
+              "SampledRequestsEnabled": true,
               "MetricName": "BlockCrossSiteScriptingBody"
             }
           },
@@ -642,7 +671,7 @@
             },
             "VisibilityConfig": {
               "CloudWatchMetricsEnabled": true,
-              "SampledRequestsEnabled": false,
+              "SampledRequestsEnabled": true,
               "MetricName": "BlockNoUserAgent"
             }
           },
@@ -673,7 +702,7 @@
                 },
                 "VisibilityConfig": {
                   "CloudWatchMetricsEnabled": true,
-                  "SampledRequestsEnabled": false,
+                  "SampledRequestsEnabled": true,
                   "MetricName": "RateLimit"
                 }
               },
@@ -690,6 +719,50 @@
             }
           }
         }
+      }
+    },
+    "WafLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Condition": "WafLogsEnabled",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "aws-waf-logs-byus-${Environment}"
+        },
+        "RetentionInDays": {
+          "Ref": "WafLogRetentionDays"
+        }
+      }
+    },
+    "WafLogging": {
+      "Type": "AWS::WAFv2::LoggingConfiguration",
+      "Condition": "WafLogsEnabled",
+      "Properties": {
+        "ResourceArn": {
+          "Fn::GetAtt": [
+            "WebAcl",
+            "Arn"
+          ]
+        },
+        "LogDestinationConfigs": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${WafLogGroup}"
+          }
+        ],
+        "RedactedFields": [
+          {
+            "SingleHeader": {
+              "Name": "cookie"
+            }
+          },
+          {
+            "SingleHeader": {
+              "Name": "authorization"
+            }
+          },
+          {
+            "QueryString": {}
+          }
+        ]
       }
     }
   },
@@ -710,6 +783,12 @@
     "NonproductionAccountId": {
       "Value": {
         "Ref": "NonproductionAccountId"
+      }
+    },
+    "WafLogGroupName": {
+      "Condition": "WafLogsEnabled",
+      "Value": {
+        "Ref": "WafLogGroup"
       }
     }
   }
