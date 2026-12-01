@@ -1,0 +1,11 @@
+{
+  "changes": [
+    "로그인한 상태로 케미와 MY를 열 때 같은 정보를 여러 번 다시 불러오던 것을 줄이고, 운영자가 아닌 회원에게 생기던 권한 오류 요청을 없앴어요. 화면 모양은 같아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/my",
+  "images": [
+    "release-notes/images/2026-12-02-signed-in-requests-my-390.png",
+    "release-notes/images/2026-12-02-signed-in-requests-my-1440.png"
+  ]
+}

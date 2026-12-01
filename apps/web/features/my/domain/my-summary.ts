@@ -68,6 +68,9 @@ export const ownerMySummarySchema = z.object({
   favorite: z.object({ slug: z.string().min(1), name: z.string() }).strict().nullable().optional(),
   /** Unread gifts (published raffle wins the fan has not opened). Only with `gifts=1`, like the hearts: the deployed web parses the summary strictly. */
   gifts: giftUnreadSchema.optional(),
+  /** True when the fan holds an active channel operator grant. Only with `operator=1`, like the hearts. It only decides whether
+   * the web asks /api/operator/channels (403 for everyone else); that route still decides what the fan may do. */
+  operator: z.boolean().optional(),
 }).strict();
 
 export const mySummarySchema = ownerMySummarySchema.extend({
@@ -80,7 +83,7 @@ export type OwnerMySummary = z.infer<typeof ownerMySummarySchema>;
 
 /** The one summary address of the web app, so every screen shares one read (stages and hearts included). */
 export function mySummaryPath(contentLocale: string) {
-  return `/api/me/summary?locale=${contentLocale}&tierStages=1&hearts=1&gifts=1` as const;
+  return `/api/me/summary?locale=${contentLocale}&tierStages=1&hearts=1&gifts=1&operator=1` as const;
 }
 export type MySummary = z.infer<typeof mySummarySchema>;
 

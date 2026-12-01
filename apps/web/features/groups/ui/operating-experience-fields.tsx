@@ -12,7 +12,7 @@ import styles from './operating-experience-fields.module.css';
 type Answer=Extract<GroupQualification,{hasExistingPage:boolean}>;
 const MAX_CAPTURES=3;
 /** The operating experience question of an application: its fields, and reading the answer the server accepts. */
-export function useOperatingExperience({locale,disabled=false,initial}:{locale:AppLocale;disabled?:boolean;initial?:Answer|null}):{node:ReactNode;busy:boolean;blocked:boolean;read:()=>Answer|null;markUsed:()=>void}{
+export function useOperatingExperience({locale,disabled=false,initial,expanded=false}:{locale:AppLocale;disabled?:boolean;initial?:Answer|null;/** Shows the link and capture fields without an answer, for the locked preview a signed-out visitor reads. */expanded?:boolean}):{node:ReactNode;busy:boolean;blocked:boolean;read:()=>Answer|null;markUsed:()=>void}{
  const t=groupsCopy(locale),m=managementCopy(locale),id=useId(),link=useRef<HTMLInputElement>(null),uploads=useWaveMediaUpload('group_image',MAX_CAPTURES);
  const initialYes=initial?.hasExistingPage?initial:null;
  const [checked,setChecked]=useState(Boolean(initialYes)),[url,setUrl]=useState(initialYes?.evidenceUrl??''),[retained,setRetained]=useState(initialYes?.assetIds??[]),[linkError,setLinkError]=useState(false),[captureError,setCaptureError]=useState(false);
@@ -29,7 +29,7 @@ export function useOperatingExperience({locale,disabled=false,initial}:{locale:A
  };
  const node=<div className={styles.block}>
   <label className={styles.question}><input type='checkbox' checked={checked} disabled={disabled} onChange={event=>setChecked(event.target.checked)}/>{groupApplyText(locale,'existingPageQuestion')}</label>
-  {checked&&<div className={styles.details}>
+  {(checked||expanded)&&<div className={styles.details}>
    <div className={styles.row}><label htmlFor={`${id}-link`}>{groupApplyText(locale,'existingPageLink')}</label><input ref={link} id={`${id}-link`} name='evidenceUrl' inputMode='url' autoCapitalize='off' autoCorrect='off' maxLength={2048} placeholder='https://' value={url} disabled={disabled} aria-invalid={linkError||undefined} aria-describedby={linkError?`${id}-link-error`:undefined} onChange={event=>{setUrl(event.target.value);setLinkError(false);}}/>{linkError&&<p id={`${id}-link-error`} role='alert' className={styles.error}>{groupApplyText(locale,'linkInvalid')}</p>}</div>
    <div className={styles.row}><span>{groupApplyText(locale,'existingPageCapture')}</span>
     {count>0&&<ul className={styles.captures}>
