@@ -1,6 +1,6 @@
 import { rewardedExchangeDecision } from "@/features/group-wallet/rewarded-config";
 import { NextRequest, NextResponse } from "next/server";
-import { isNoContentPath, isPrivatePath, isRehearsalPath } from "./seo/metadata";
+import { isNoContentPath, isPrivatePath, isRehearsalPath, isSearchableRaffleAddress } from "./seo/metadata";
 import { isInstagramManagementPath, requestLocale } from "./components/locale-path";
 import { isAppLocale } from "./i18n/locales";
 import { adsenseEnabled, awsStorageContentSecurityPolicy, gleamWidgetPaths, privySignInEnabled } from "./security-headers";
@@ -145,7 +145,8 @@ export function proxy(request: NextRequest): NextResponse {
       response.headers.set("Cache-Control", "private, no-store");
       response.headers.set("Vary", "Accept-Language, Cookie");
     }
-    if (isPrivatePath(request.nextUrl.pathname) || isRehearsalPath(request.nextUrl.pathname)) {
+    if ((isPrivatePath(request.nextUrl.pathname) || isRehearsalPath(request.nextUrl.pathname))
+      && !isSearchableRaffleAddress(request.nextUrl.pathname, request.nextUrl.searchParams)) {
       response.headers.set("X-Robots-Tag", "noindex, nofollow");
     }
     if (/^\/(?:creator|connect)(?:\/|$)/.test(request.nextUrl.pathname)) {

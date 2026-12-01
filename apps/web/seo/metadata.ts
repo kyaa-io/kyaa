@@ -87,6 +87,12 @@ export function isRehearsalPath(path: string): boolean {
   return /(?:^|[/-])(?:rehearsal|test|demo)(?:[/-]|$)/i.test(path);
 }
 
+/** The signup raffle's rules page is the one search result under /s; the other /s addresses are private share links.
+ * Only production offers it, and never on a friend-invite address, which shows the inviter's nickname. */
+export function isSearchableRaffleAddress(path: string, query: Pick<URLSearchParams, "has">): boolean {
+  return path === "/s/raffle" && !query.has("invite") && shareOrigin() === SITE_URL;
+}
+
 export function isPrivatePath(path: string): boolean {
   return /^\/(?:admin|my|passports|stamps|settings|notifications|onboarding|login|creator|connect|s|i)(?:\/|$)/.test(path)
     || /^\/c\/[^/]+\/(?:verify|tickets)(?:\/|$)/.test(path)
