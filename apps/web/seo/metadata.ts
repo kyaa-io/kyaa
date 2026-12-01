@@ -77,10 +77,18 @@ export function isIndexableHomeNotice(slug: string): boolean {
   return slug !== "creator-wena-open";
 }
 
-/** A regular LIVE that ended more than a day ago and has no replay. Each one is the same schedule page with another date,
- * so it stays reachable by link but is not offered to search. */
-export function isEndedRegularLive(live: { liveType?: string | null; startsAt: string; endsAt: string | null; replay: boolean }, now: number): boolean {
-  return live.liveType === "recurring" && !live.replay && Date.parse(live.endsAt ?? live.startsAt) + 86_400_000 < now;
+/** "Update" notices are one- or two-sentence release notes for people already using the app ("you can now upload videos").
+ * They stay on the notice board but are not offered to search: AdSense rejected kyaa.io twice for low-value content
+ * (11/21, 12/02) and these were the shortest pages in the sitemap. */
+export function isSearchableNoticeCategory(category: string): boolean {
+  return category !== "update";
+}
+
+/** A LIVE page that is only a schedule: a regular LIVE without a replay (each one is the same page with another date),
+ * or any LIVE that ended more than a day ago without a replay. It stays reachable by link but is not offered to search. */
+export function isScheduleOnlyLive(live: { liveType?: string | null; startsAt: string; endsAt: string | null; replay: boolean }, now: number): boolean {
+  if (live.replay) return false;
+  return live.liveType === "recurring" || Date.parse(live.endsAt ?? live.startsAt) + 86_400_000 < now;
 }
 
 export function isRehearsalPath(path: string): boolean {
