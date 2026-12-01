@@ -46,10 +46,13 @@ describe("Home server content isolation", () => {
     const reader = async () => props(await HomePage({ searchParams: Promise.resolve({ locale: "ja" }) })).reader as { signInCookie: boolean; fanSeed?: Promise<unknown> };
     expect(await reader()).toEqual({ signInCookie: false, fanSeed: undefined });
     requestHeaders.set("cookie", "__Host-kyaa-cognito=key");
+    // A move inside the app.
+    requestHeaders.set("accept", "*/*");
     requestHeaders.set("sec-fetch-dest", "empty");
     expect(await reader()).toEqual({ signInCookie: true, fanSeed: undefined });
     expect(fanSeed).not.toHaveBeenCalled();
-    requestHeaders.set("sec-fetch-dest", "document");
+    // A page load, also as the service worker re-sends it (sec-fetch-dest stays "empty").
+    requestHeaders.set("accept", "text/html,application/xhtml+xml,*/*;q=0.8");
     const loaded = await reader();
     expect(await loaded.fanSeed).toBeNull();
     expect(fanSeed).toHaveBeenCalledWith("ja", "__Host-kyaa-cognito=key");

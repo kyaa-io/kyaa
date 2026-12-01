@@ -37,8 +37,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const cookieHeader = requestHeaders.get("cookie");
   const signInCookie = hasSignInCookie(cookieHeader, environment.AUTH_PROVIDER);
   // Only a document load draws the member's list into the page; a move inside the app reads it in the browser as before.
-  const destination = requestHeaders.get("sec-fetch-dest");
-  const fanSeed = signInCookie && (destination === null || destination === "document")
+  // Told apart by Accept: our service worker re-sends a page load with sec-fetch-dest "empty", while in-app moves ask for */*.
+  const asksForDocument = requestHeaders.get("accept")?.includes("text/html") === true;
+  const fanSeed = signInCookie && asksForDocument
     ? measureHomeQuery("homeFanSeed", () => loadHomeFanSeed(locale, cookieHeader)) : undefined;
   const bannerRepository = createHomeBannerRepository({ url: environment.SUPABASE_URL, serviceRoleKey: environment.SUPABASE_SERVICE_ROLE_KEY });
   const noticeRepository = createHomeNoticeRepository({ url: environment.SUPABASE_URL, serviceRoleKey: environment.SUPABASE_SERVICE_ROLE_KEY });
