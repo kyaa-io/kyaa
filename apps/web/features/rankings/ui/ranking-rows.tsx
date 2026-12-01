@@ -50,9 +50,24 @@ export function nextReadDelay(random = Math.random) {
 
 /** Reads the ranking and reads it again, quietly (rows stay on screen), every minute: by a timer while the page is visible (it stops when the tab is hidden), or at once when the
  * tab comes back after that moment. A failed re-read tries again a minute later. Never more often than once a minute. */
+/** A first read that fails is tried again by itself 2 s, 4 s and 8 s later (with up to 1 s of spread) before the error stays.
+ * Spread out like this, a crowd of open tabs does not ask a struggling server again all at the same moment (12/02 06:10). */
+export const RANKING_RETRY_DELAYS_MS = [2_000, 4_000, 8_000] as const;
+const RANKING_RETRY_SPREAD_MS = 1_000;
 export function useLiveRanking<T extends { computedAt: string | null }>(url: string, parse: (value: unknown) => T, member?: { seed: RankingSeed | null; holdGuestRead: boolean }) {
   const { state, retry, refresh } = useRankingResource(url, parse, member);
   const data = state.status === "ready" ? state.data : null;
+  const failed = state.status === "error";
+  const retries = useRef(0);
+  // Another list (a period switch) starts its own count; this runs before the effect below.
+  useEffect(() => { retries.current = 0; }, [url]);
+  useEffect(() => {
+    if (!failed) { if (data) retries.current = 0; return; }
+    const delay = RANKING_RETRY_DELAYS_MS[retries.current];
+    if (delay === undefined) return;
+    const timer = setTimeout(() => { retries.current += 1; retry(); }, delay + Math.floor(Math.random() * RANKING_RETRY_SPREAD_MS));
+    return () => clearTimeout(timer);
+  }, [failed, data, retry, url]);
   const due = useRef(0);
   useEffect(() => {
     if (!data) return;
