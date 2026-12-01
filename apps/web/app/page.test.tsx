@@ -131,8 +131,6 @@ describe("Home server content isolation", () => {
     expect(await props(result).queries.homeGallery).toEqual({ status: "fulfilled", value: page });
     expect(repositories.homeGallery).toHaveBeenCalledTimes(1);
     repositories.homeGallery.mockRejectedValue(new Error("gallery unavailable"));
-    // Within the shared cache's TTL the earlier answer would stand in; a failure with no earlier answer settles to rejected.
-    clearHomePublicReads();
     const failed = await HomePage({ searchParams: Promise.resolve({}) });
     expect(await props(failed).queries.homeGallery).toEqual({ status: "rejected" });
     expect(await props(failed).queries.homeNotices).toEqual({ status: "fulfilled", value: { items: [], nextCursor: null } });

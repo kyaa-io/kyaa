@@ -67,7 +67,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       const page = await noticeRepository.listPublished(contentLocale, { limit: 5 });
       return { ...page, items: await noticeRepository.withThumbnails(contentLocale, page.items) };
     }))),
-    homeGallery: settleHomeQuery(measureHomeQuery("homeGallery", () => readHomePublic("homeGallery", contentLocale, groups, () => galleryRepository.listPublishedPool(contentLocale, { pages: 3 })))),
+    // The gallery pool has its own shared cache in the repository (PERF-HOME-GALLERY-CACHE-1202), with the same fallbacks.
+    homeGallery: settleHomeQuery(measureHomeQuery("homeGallery", () => galleryRepository.listPublishedPool(contentLocale, { pages: 3 }))),
     homeShorts: settleHomeQuery(measureHomeQuery("homeShorts", () => readHomePublic("homeShorts", contentLocale, groups, () => galleryRepository.listShorts(contentLocale, { limit: 12 })))),
   };
   return <>

@@ -28,7 +28,9 @@ async function renderHome(locale = "ko") {
   const home = (page.props.children as { props: { queries?: Record<string, Promise<Settled>> } }[]).find(child => child.props.queries)!;
   return home.props.queries!;
 }
-const totalCalls = () => Object.values(db.calls).reduce((sum, n) => sum + n, 0);
+// The gallery pool's own repository cache is covered by server/home-gallery/home-gallery-pool-cache.test.ts; here the repository is a stub.
+const pageCached = ["banners", "slots", "notices", "shorts"] as const;
+const totalCalls = () => pageCached.reduce((sum, name) => sum + db.calls[name], 0);
 
 /** 5 home requests a second for 3 minutes, each waited for, the way the 12/02 crowd arrived. */
 async function crowd(seconds = 180, perSecond = 5) {
@@ -55,9 +57,9 @@ describe("home under a crowd (5 requests/s for 3 minutes)", () => {
     const answers = await crowd();
     expect(answers).toHaveLength(900);
     const windows = Math.ceil(180_000 / HOME_PUBLIC_TTL_MS) + 1;
-    for (const [name, calls] of Object.entries(db.calls)) expect(calls, name).toBeLessThanOrEqual(windows);
-    // Before the fix: 900 requests x 5 lists = 4,500 database reads in these 3 minutes.
-    expect(totalCalls()).toBeLessThanOrEqual(5 * windows);
+    for (const name of pageCached) expect(db.calls[name], name).toBeLessThanOrEqual(windows);
+    // Before the fix: 900 requests x 4 lists = 3,600 database reads in these 3 minutes.
+    expect(totalCalls()).toBeLessThanOrEqual(pageCached.length * windows);
     expect(answers.every(answer => Object.values(answer).every(result => result.status === "fulfilled"))).toBe(true);
   });
 
@@ -67,9 +69,9 @@ describe("home under a crowd (5 requests/s for 3 minutes)", () => {
     db.down = true;
     vi.setSystemTime(Date.now() + HOME_PUBLIC_TTL_MS);
     const answers = await crowd(60);
-    expect(answers.every(answer => Object.values(answer).every(result => result.status === "fulfilled"))).toBe(true);
+    expect(answers.every(answer => Object.entries(answer).every(([name, result]) => name === "homeGallery" || result.status === "fulfilled"))).toBe(true);
     const perList = Math.ceil(60_000 / HOME_PUBLIC_FAILURE_COOLDOWN_MS) + 1;
-    expect(totalCalls() - before).toBeLessThanOrEqual(5 * perList);
+    expect(totalCalls() - before).toBeLessThanOrEqual(pageCached.length * perList);
   });
 
   it("does not wait on a database that has slowed to 10 s when an older answer is there", async () => {
@@ -78,7 +80,7 @@ describe("home under a crowd (5 requests/s for 3 minutes)", () => {
     vi.setSystemTime(Date.now() + HOME_PUBLIC_TTL_MS);
     const queries = await renderHome();
     let answered = false;
-    void Promise.all(Object.values(queries)).then(() => { answered = true; });
+    void Promise.all(Object.entries(queries).filter(([name]) => name !== "homeGallery").map(([, query]) => query)).then(() => { answered = true; });
     await vi.advanceTimersByTimeAsync(3_000);
     expect(answered).toBe(true);
   });
