@@ -1,0 +1,11 @@
+{
+  "changes": [
+    "로그인하지 않고 MY를 열 때 패스포트 그림과 미션북이 늦게 들어오면서 로그인 버튼이 아래로 밀리던 문제를 바로잡았어요. 다 뜬 화면의 모양은 전과 같아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/my",
+  "images": [
+    "release-notes/images/2026-12-02-my-guest-steady-390.png",
+    "release-notes/images/2026-12-02-my-guest-steady-1440.png"
+  ]
+}
