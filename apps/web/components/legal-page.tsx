@@ -1,4 +1,5 @@
 import Link from "./fan-ui/hover-prefetch-link";
+import { FanText } from "./fan-ui/fan-text";
 import { ArrowLeft } from "lucide-react";
 
 import { FocusFlowFrame } from "./fan-shell/focus-flow-frame";
@@ -14,14 +15,16 @@ export function LegalPage({
   document,
   documentId,
   locale,
+  pathname = `/${documentId}`,
 }: {
   document: LegalDocumentContent;
   documentId: LegalDocumentId | CommerceDocumentId | AboutDocumentId;
   locale: FanLocale;
+  /** 언어를 바꿔도 머무를 주소. 문서 이름과 주소가 다른 화면(이전 약관)만 넘긴다. */
+  pathname?: string;
 }) {
   const labels = legalLabels[locale];
   const nextLocale = locale === "ko" ? "en" : "ko";
-  const pathname = `/${documentId}`;
   const effectiveDate = document.effectiveDate ?? labels.effectiveDate[documentId as LegalDocumentId];
 
   return (
@@ -48,6 +51,9 @@ export function LegalPage({
           {documentId !== "about" && <p>{labels.notice}</p>}
           <h1>{document.title}</h1>
           {effectiveDate && <span>{effectiveDate}</span>}
+          {document.versionLink && <FanText role="label" as="div">
+            <Link className={styles.versionLink} href={document.versionLink.href}>{document.versionLink.label}</Link>
+          </FanText>}
           <p>{document.description}</p>
         </header>
         <article className={styles.document} lang={document.lang}>

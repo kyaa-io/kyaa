@@ -2442,8 +2442,8 @@
     "id": "components/legal-content:legalLabels.effectiveDate.privacy"
   },
   "m05574b4c58bb": {
-    "en": "Effective date: July 25, 2026",
-    "ko": "시행일: 2026년 7월 25일",
+    "en": "Notice date: {notice} · Effective date: {effective}",
+    "ko": "공지일: {notice} · 시행일: {effective}",
     "source": "components/legal-content",
     "id": "components/legal-content:legalLabels.effectiveDate.terms"
   },
@@ -2748,8 +2748,8 @@
     "id": "components/legal-content:legalDocuments.terms.sections.0.heading"
   },
   "mf85d07a12a73": {
-    "en": "These Terms apply to the kyaa web and app services and their connected fan verification, LIVE participation, Fan Passport, Stamp, benefit, and notification features. By completing Google login and using the service, you agree to these Terms and the Privacy Policy.",
-    "ko": "이 약관은 kyaa 웹·앱과 이에 연결된 팬 인증, LIVE 참여, Fan Passport, Stamp, 혜택 및 알림 기능에 적용됩니다. 이용자가 Google 로그인을 완료하고 서비스를 사용하면 이 약관과 개인정보처리방침에 동의한 것으로 봅니다.",
+    "en": "These Terms apply to the kyaa web and app services and their connected fan verification, LIVE participation, Fan Passport, Stamp, miles, Chemi (saju, fortune, zodiac, tarot, and games), benefit, and notification features. Before registering or logging in to the app, you must agree to these Terms and the Privacy Policy.",
+    "ko": "이 약관은 kyaa 웹·앱과 이에 연결된 팬 인증, LIVE 참여, Fan Passport, Stamp, 마일리지, 케미(사주·운세·별자리·타로·게임), 혜택 및 알림 기능에 적용됩니다. 이용자는 앱에 가입하거나 로그인하기 전에 이 약관과 개인정보처리방침에 동의해야 합니다.",
     "source": "components/legal-content",
     "id": "components/legal-content:legalDocuments.terms.sections.0.paragraphs.0"
   },
@@ -2784,8 +2784,8 @@
     "id": "components/legal-content:legalDocuments.terms.sections.2.heading"
   },
   "mfa945b35fc18": {
-    "en": "Fan verification results, Fan Passports, and Stamps are digital records used to record fan activities and provide related features within kyaa. Unless expressly stated otherwise, they do not represent cash, securities, investment products, or rights in the company.",
-    "ko": "팬 인증 결과, Fan Passport와 Stamp는 kyaa 안에서 팬 활동을 기록하고 관련 기능을 제공하기 위한 디지털 기록입니다. 별도의 명시가 없는 한 현금, 증권, 투자 상품 또는 회사에 대한 권리를 의미하지 않습니다.",
+    "en": "Fan verification results, Fan Passports, Stamps, miles, and Chemi affinity records are digital records used to record fan activities and provide related features within kyaa. Unless expressly stated otherwise, they do not represent cash, securities, investment products, or rights in the company, and they cannot be exchanged for cash or transferred to another member.",
+    "ko": "팬 인증 결과, Fan Passport, Stamp, 마일리지와 케미의 친밀 기록은 kyaa 안에서 팬 활동을 기록하고 관련 기능을 제공하기 위한 디지털 기록입니다. 별도의 명시가 없는 한 현금, 증권, 투자 상품 또는 회사에 대한 권리를 의미하지 않으며, 현금으로 바꾸거나 다른 회원에게 넘길 수 없습니다.",
     "source": "components/legal-content",
     "id": "components/legal-content:legalDocuments.terms.sections.2.paragraphs.0"
   },
@@ -2802,10 +2802,10 @@
     "id": "components/legal-content:legalDocuments.terms.sections.3.paragraphs.0"
   },
   "m09114dc5d283": {
-    "en": "5. Prohibited Conduct",
-    "ko": "5. 금지 행위",
+    "en": "6. Prohibited Conduct",
+    "ko": "6. 금지 행위",
     "source": "components/legal-content",
-    "id": "components/legal-content:legalDocuments.terms.sections.4.heading"
+    "id": "components/legal-content:legalDocuments.terms.sections.5.heading"
   },
   "m25cfb3586924": {
     "en": "Using or trading another person's account, authentication information, or benefits without authorization",
@@ -2838,10 +2838,10 @@
     "id": "components/legal-content:legalDocuments.terms.sections.4.items.4"
   },
   "m9775a3649ecf": {
-    "en": "6. Changes to and Suspension of the Service",
-    "ko": "6. 서비스 변경과 중단",
+    "en": "7. Changes to and Suspension of the Service",
+    "ko": "7. 서비스 변경과 중단",
     "source": "components/legal-content",
-    "id": "components/legal-content:legalDocuments.terms.sections.5.heading"
+    "id": "components/legal-content:legalDocuments.terms.sections.6.heading"
   },
   "mb227898283ff": {
     "en": "We may change or temporarily suspend features to improve the service, maintain security, perform maintenance, manage partnership arrangements, or address unavoidable operational circumstances. We will provide reasonable advance notice of changes that materially affect users. If advance notice is impracticable, such as during an urgent security response, we may provide notice afterward.",
@@ -2850,10 +2850,10 @@
     "id": "components/legal-content:legalDocuments.terms.sections.5.paragraphs.0"
   },
   "mbb61d0911642": {
-    "en": "7. Limitation of Liability",
-    "ko": "7. 책임의 범위",
+    "en": "8. Limitation of Liability",
+    "ko": "8. 책임의 범위",
     "source": "components/legal-content",
-    "id": "components/legal-content:legalDocuments.terms.sections.6.heading"
+    "id": "components/legal-content:legalDocuments.terms.sections.7.heading"
   },
   "m8daa4fd4a4d3": {
     "en": "Except in cases of willful misconduct or gross negligence, we are not liable for loss arising from natural disasters, communication failures, outages of external authentication, wallet, or network services, or causes attributable to the user. Nothing in this section limits liability that cannot be limited under applicable law.",
@@ -2862,10 +2862,10 @@
     "id": "components/legal-content:legalDocuments.terms.sections.6.paragraphs.0"
   },
   "me9967bdb6251": {
-    "en": "8. Governing Law and Jurisdiction",
-    "ko": "8. 준거법과 관할",
+    "en": "9. Governing Law and Jurisdiction",
+    "ko": "9. 준거법과 관할",
     "source": "components/legal-content",
-    "id": "components/legal-content:legalDocuments.terms.sections.7.heading"
+    "id": "components/legal-content:legalDocuments.terms.sections.8.heading"
   },
   "m73fa0d7a4bb7": {
     "en": "These Terms are governed by and construed in accordance with the laws of the Republic of Korea. The parties will first attempt to resolve any dispute relating to the service through consultation. If a dispute remains unresolved, the court having jurisdiction under the Civil Procedure Act of the Republic of Korea will have exclusive jurisdiction as the court of first instance.",
@@ -2874,10 +2874,10 @@
     "id": "components/legal-content:legalDocuments.terms.sections.7.paragraphs.0"
   },
   "m7464ecc66cee": {
-    "en": "9. Contact",
-    "ko": "9. 문의",
+    "en": "10. Contact",
+    "ko": "10. 문의",
     "source": "components/legal-content",
-    "id": "components/legal-content:legalDocuments.terms.sections.8.heading"
+    "id": "components/legal-content:legalDocuments.terms.sections.9.heading"
   },
   "m1fed95c279e9": {
     "en": "For questions about the service or these Terms, contact Sallylab Inc. at ",
@@ -17314,5 +17314,77 @@
     "ko": "6자리 코드를 privy.io 메일로 보내 드려요. 안 보이면 스팸함을 확인해 주세요.",
     "source": "components/privy-provider",
     "id": "components/privy-provider:inline.mkyaaEmailCodeMail"
+  },
+  "termsMilesHeading": {
+    "en": "5. Miles",
+    "ko": "5. 마일리지",
+    "source": "components/legal-content",
+    "id": "components/legal-content:legalDocuments.terms.sections.4.heading"
+  },
+  "termsMilesEarn": {
+    "en": "Members receive miles when they meet the activity conditions shown on each screen. In Chemi, when you pick a favorite and finish a saju, daily fortune, zodiac, or tarot reading for the first time that day (Korea time), members who hold that favorite's Fan Passport receive 3 miles, once per favorite per day. Game results and sharing results do not earn miles.",
+    "ko": "회원은 각 화면에 표시된 활동 조건을 채우면 마일리지를 받습니다. 케미에서는 최애를 골라 사주·오늘의 운세·별자리·타로 풀이를 그날(한국 시간 기준) 처음 마치면, 그 최애의 Fan Passport를 가진 회원에게 최애마다 하루 한 번 3 마일리지를 지급합니다. 게임 결과와 결과 공유에는 마일리지를 지급하지 않습니다.",
+    "source": "components/legal-content",
+    "id": "components/legal-content:legalDocuments.terms.sections.4.earn"
+  },
+  "termsMilesExtraPlay": {
+    "en": "An extra game play (Match pairs, Favorite Run) takes 10 → 30 → 50 → 100 miles per play. This applies after you use that day's (Korea time) free plays for each game. From the fourth extra play, each takes 100 miles, with no daily limit.",
+    "ko": "케미의 게임 추가 판(짝 맞추기·최애 런)은 1판에 10 → 30 → 50 → 100 마일리지를 씁니다. 게임마다 그날(한국 시간 기준)의 무료 판을 다 쓴 뒤 적용하며, 네 번째 추가 판부터 매번 100 마일리지이고 횟수 제한은 없습니다.",
+    "source": "components/legal-content",
+    "id": "components/legal-content:legalDocuments.terms.sections.4.extraPlay"
+  },
+  "termsMilesFreePlays": {
+    "en": "Free plays per game each day follow the highest fan tier among your passports: Bronze 3 (also 3 without a passport), Silver 4, Gold 5, Platinum 6, Diamond 7.",
+    "ko": "게임의 하루 무료 판은 가진 패스포트 중 가장 높은 팬 등급을 따릅니다. 브론즈 3판(패스포트가 없어도 3판), 실버 4판, 골드 5판, 플래티넘 6판, 다이아몬드 7판입니다.",
+    "source": "components/legal-content",
+    "id": "components/legal-content:legalDocuments.terms.sections.4.freePlays"
+  },
+  "termsMilesFortuneDate": {
+    "en": "The Daily fortune for a date other than today takes 10 miles per date. A date you have already opened with the same favorite can be viewed again without using miles.",
+    "ko": "오늘의 운세에서 오늘이 아닌 날짜는 날짜 1개에 10 마일리지를 씁니다. 같은 최애로 연 날짜는 다시 봐도 마일리지를 쓰지 않습니다.",
+    "source": "components/legal-content",
+    "id": "components/legal-content:legalDocuments.terms.sections.4.fortuneDate"
+  },
+  "termsMilesNewYear": {
+    "en": "New Year fortune monthly readings are available from December 26, 2026 to February 7, 2027 (Korea time). You can open three months free each day. From then on that day, the months you open with miles take 10 → 30 → 50 → 100 miles, and each one from the fourth takes 100 miles. After midnight Korea time, the count starts again with three free months. During this period, months you have already opened can be viewed again without using miles.",
+    "ko": "새해 운세 달별 풀이는 2026년 12월 26일~2027년 2월 7일(한국 시간)에 이용합니다. 하루 3달은 무료이고, 그 뒤 그날 마일리지로 여는 달은 10 → 30 → 50 → 100 마일리지이며 네 번째 달부터 매번 100 마일리지입니다. 한국 시간 자정이 지나면 무료 3달부터 다시 셉니다. 이 기간에 이미 연 달은 다시 봐도 마일리지를 쓰지 않습니다.",
+    "source": "components/legal-content",
+    "id": "components/legal-content:legalDocuments.terms.sections.4.newYear"
+  },
+  "termsMilesNoCash": {
+    "en": "Miles cannot be topped up or bought with money, exchanged for cash, or transferred to another member.",
+    "ko": "마일리지는 돈으로 충전하거나 살 수 없고, 현금으로 바꾸거나 다른 회원에게 넘길 수 없습니다.",
+    "source": "components/legal-content",
+    "id": "components/legal-content:legalDocuments.terms.sections.4.noCash"
+  },
+  "termsMilesCharge": {
+    "en": "Only the miles shown on screen are deducted. Miles are deducted only after the game play or fortune opens. If it does not open, no miles are deducted.",
+    "ko": "화면에 표시된 마일리지만 차감합니다. 게임 판이나 운세가 열린 뒤에만 차감하고, 열리지 않으면 차감하지 않습니다.",
+    "source": "components/legal-content",
+    "id": "components/legal-content:legalDocuments.terms.sections.4.charge"
+  },
+  "termsMilesDisplay": {
+    "en": "The miles and conditions for each use are also shown on the screen where you use them and on the Pricing page.",
+    "ko": "사용처별 마일리지와 이용 기준은 사용 화면과 요금 안내에도 표시합니다.",
+    "source": "components/legal-content",
+    "id": "components/legal-content:legalDocuments.terms.sections.4.display"
+  },
+  "termsMilesCorrection": {
+    "en": "If we confirm a duplicate award, a calculation error, or false participation, we may correct the miles awarded in that transaction.",
+    "ko": "중복 지급, 계산 오류, 허위 참여가 확인되면 해당 지급분을 정정할 수 있습니다.",
+    "source": "components/legal-content",
+    "id": "components/legal-content:legalDocuments.terms.sections.4.correction"
+  },
+  "termsPreviousLink": {
+    "en": "See the previous Terms (effective {date})",
+    "ko": "이전 약관 보기 ({date} 시행)",
+    "source": "components/legal-content",
+    "id": "components/legal-content:legalLabels.previousTerms"
+  },
+  "termsRevisedLink": {
+    "en": "See the revised Terms (effective {date})",
+    "ko": "개정 약관 보기 ({date} 시행)",
+    "source": "components/legal-content",
+    "id": "components/legal-content:legalLabels.revisedTerms"
   }
 }

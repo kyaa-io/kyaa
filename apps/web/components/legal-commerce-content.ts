@@ -42,7 +42,7 @@ export const commerceDocuments: Record<CommerceDocumentId, Record<"ko" | "en", L
           items: [
             "현금·카드·간편결제로 사는 상품은 없습니다. 마일리지를 돈으로 충전하거나 살 수도 없습니다.",
             "마일리지는 현금으로 바꾸거나 다른 회원에게 넘길 수 없습니다.",
-            "마일리지를 받고 쓰는 기준은 이용약관 5조(포인트)를 따릅니다.",
+            "마일리지를 받고 쓰는 기준은 이용약관 5조(마일리지)를 따릅니다.",
             "유료 결제를 열 때는 가격과 결제 방법을 이 페이지에 먼저 알립니다.",
           ],
         },
@@ -72,7 +72,7 @@ export const commerceDocuments: Record<CommerceDocumentId, Record<"ko" | "en", L
           items: [
             "Nothing is sold for cash, card or easy-pay. Miles cannot be topped up or bought with money.",
             "Miles cannot be exchanged for cash or transferred to another member.",
-            "Earning and using miles is governed by Section 5 (Points) of the Terms of Service.",
+            "Earning and using miles is governed by Section 5 (Miles) of the Terms of Use.",
             "Before paid purchases open, we will post their prices and payment methods on this page first.",
           ],
         },
@@ -89,7 +89,7 @@ export const commerceDocuments: Record<CommerceDocumentId, Record<"ko" | "en", L
       sections: [
         {
           heading: "1. 환불 대상",
-          paragraphs: ["현금·카드·간편결제로 사는 상품이 없어 환불할 결제가 없습니다. 케미 탭에서 포인트를 쓰는 기준은 요금 안내와 이용약관 5조(포인트)를 따릅니다."],
+          paragraphs: ["현금·카드·간편결제로 사는 상품이 없어 환불할 결제가 없습니다. 케미 탭에서 마일리지를 쓰는 기준은 요금 안내와 이용약관 5조(마일리지)를 따릅니다."],
         },
         {
           heading: "2. 유료 결제를 열 때",
@@ -114,7 +114,7 @@ export const commerceDocuments: Record<CommerceDocumentId, Record<"ko" | "en", L
       sections: [
         {
           heading: "1. What can be refunded",
-          paragraphs: ["Nothing is sold for cash, card or easy-pay, so there are no payments to refund. Using points in the Chemi tab is governed by the Pricing page and Section 5 (Points) of the Terms of Service."],
+          paragraphs: ["Nothing is sold for cash, card or easy-pay, so there are no payments to refund. Using miles in the Chemi tab is governed by the Pricing page and Section 5 (Miles) of the Terms of Use."],
         },
         {
           heading: "2. When paid purchases open",
