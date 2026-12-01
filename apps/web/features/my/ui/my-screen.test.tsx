@@ -210,6 +210,15 @@ describe("unified MY hub", () => {
     expect(screen.getAllByRole("link", { name:"설정" })).toHaveLength(1);
   });
 
+  it("shows 99+ where the header counts unread notifications, not the capped 100 as if it were exact", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ summary: { ...summary, unreadNotificationCount: 100 } })));
+    render(<MyScreen locale="ko" />);
+
+    const link = await screen.findByRole("link", { name: /알림\s*99\+/ });
+    expect(link).toHaveAttribute("href", "/notifications?locale=ko");
+    expect(link).not.toHaveTextContent("100");
+  });
+
   it("separates the three primary destinations from activity history and requests", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ summary })));
     render(<MyScreen locale="ko" />);

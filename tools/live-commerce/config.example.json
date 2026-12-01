@@ -1,0 +1,11 @@
+{
+  "targets": ["dev"],
+  "sources": [
+    {
+      "celebritySlug": "leeyoonmi",
+      "clickmate": { "sellerId": 1736303, "brandSlug": "yoonmiunni" },
+      "kakao": { "enabled": true, "saleChannelIds": [83696], "keywords": ["이윤미", "윤미PICK", "윤미담", "바르도"] },
+      "naverWatch": { "linkPage": "https://inpk.link/wondermommy_station", "registered": ["2101937"] }
+    }
+  ]
+}

@@ -1,0 +1,418 @@
+{
+ "guest": {
+  "past": [
+   {
+    "id": "88ecc283-776e-4ca6-a2c2-b0586985a682",
+    "url": "https://view.shoppinglive.naver.com/lives/2101937",
+    "title": "[오늘의윤미담X바르도] 윤미PICK 언더웨어 블랙프라이데이 특가❤️",
+    "endsAt": "2026-11-29T20:01:38+09:00",
+    "platform": "naver",
+    "startsAt": "2026-11-29T19:00:00+09:00",
+    "brandName": "바르도(BARDOT)",
+    "brandSlug": "bardot",
+    "brandLogoUrl": "/images/brands/leeyoonmi/bardot-logo.webp",
+    "thumbnailUrl": "https://g-selected.pstatic.net/MjAyNjExMjVfMjMw/MDAxNzk1NjA4MTI5NDAx.xmnJUzWeHwY6Ey9zn4eYwabSb9PToQV8SpF8kO-UuCgg.0Q_XgdsLC5tvNM11sOm4ZvopZhy7UlImOeRGQgfDJ60g.PNG/image.png"
+   }
+  ],
+  "brands": [
+   {
+    "name": "바르도(BARDOT)",
+    "slug": "bardot",
+    "links": [
+     {
+      "key": "official",
+      "url": "https://bardotparis.com/",
+      "kind": "official",
+      "label": "bardotparis.com"
+     },
+     {
+      "key": "kakao-store",
+      "url": "https://store.kakao.com/ilovebardot",
+      "kind": "store",
+      "label": "Kakao Store"
+     },
+     {
+      "key": "instagram",
+      "url": "https://www.instagram.com/bardotparis/",
+      "kind": "instagram",
+      "label": "Instagram"
+     },
+     {
+      "key": "kakao-channel",
+      "url": "https://pf.kakao.com/_Cuxcws",
+      "kind": "other",
+      "label": "KakaoTalk Channel"
+     }
+    ],
+    "images": [
+     {
+      "alt": "BARDOT 언더웨어",
+      "src": "/images/brands/leeyoonmi/bardot-underwear.webp"
+     },
+     {
+      "alt": "오늘의 윤미담 × BARDOT",
+      "src": "/images/brands/leeyoonmi/bardot-yoonmidam-live.webp"
+     }
+    ],
+    "logoUrl": "/images/brands/leeyoonmi/bardot-logo.webp",
+    "summary": "프랑스 배우 브리지트 바르도의 입술을 본뜬 로고를 쓰는 패션 브랜드입니다. 2024년 7월 이윤미 대표가 국내에 론칭했습니다. 속옷, 액티브웨어, 라운지웨어와 의류를 팝니다.",
+    "category": "패션·언더웨어",
+    "received": false,
+    "relationship": "founder"
+   },
+   {
+    "name": "윤미언니",
+    "slug": "yoonmiunni",
+    "links": [
+     {
+      "key": "clickmate",
+      "url": "https://player.clickmate.kr/seller/1736303",
+      "kind": "live",
+      "label": "Clickmate"
+     }
+    ],
+    "images": [],
+    "logoUrl": "/images/brands/leeyoonmi/yoonmiunni-logo.webp",
+    "summary": "이윤미 대표가 클릭메이트에서 운영하는 라이브 쇼핑 채널입니다. 2026년 12월 1일 첫 라이브를 열었습니다.",
+    "category": "라이브 쇼핑",
+    "received": false,
+    "relationship": "operator"
+   }
+  ],
+  "reward": {
+   "points": 5,
+   "remaining": null,
+   "dailyLimit": 5
+  },
+  "upcoming": [
+   {
+    "id": "5323619d-9604-470e-9183-ca77377485ab",
+    "url": "https://player.clickmate.kr/seller/1736303",
+    "title": "윤미언니 첫 LIVE! 400만원 상당 이벤트",
+    "endsAt": "2026-12-01T22:00:00+09:00",
+    "platform": "clickmate",
+    "startsAt": "2026-12-01T19:00:00+09:00",
+    "brandName": "윤미언니",
+    "brandSlug": "yoonmiunni",
+    "brandLogoUrl": "/images/brands/leeyoonmi/yoonmiunni-logo.webp",
+    "thumbnailUrl": "https://static.clickmate.link/POST_IMAGE/seller/1736303/57f5d7dc-459f-4f42-a0b0-1ed49a2b4fd2.png"
+   },
+   {
+    "id": "9563494e-8c22-4006-89a9-83d4e6b18959",
+    "url": "https://shoppinglive.kakao.com/live/62577",
+    "title": "이윤미PICK 바르도 특가 라이브 단독 사은품 증정",
+    "endsAt": "2026-12-06T21:30:00+09:00",
+    "platform": "kakao",
+    "startsAt": "2026-12-06T20:30:00+09:00",
+    "brandName": "바르도(BARDOT)",
+    "brandSlug": "bardot",
+    "brandLogoUrl": "/images/brands/leeyoonmi/bardot-logo.webp",
+    "thumbnailUrl": "https://t1.kakaocdn.net/shoppinglive/live_page/content/image/20261201081651_e0a882791e9f4907b437fab81eb983a1.png?type=thumb&opt=R1080x1080"
+   }
+  ],
+  "youtubeLive": true
+ },
+ "empty": {
+  "past": [],
+  "brands": [],
+  "reward": {
+   "points": 5,
+   "remaining": null,
+   "dailyLimit": 5
+  },
+  "upcoming": [],
+  "youtubeLive": false
+ },
+ "settings": {
+  "youtubeLive": true,
+  "youtubeGalleryLimit": 30
+ },
+ "settingsDefault": {
+  "youtubeLive": false,
+  "youtubeGalleryLimit": 6
+ },
+ "schedules": {
+  "items": [
+   {
+    "id": "5323619d-9604-470e-9183-ca77377485ab",
+    "kind": "broadcast",
+    "title": "윤미언니 첫 LIVE! 400만원 상당 이벤트",
+    "endsAt": "2026-12-01T22:00:00+09:00",
+    "status": "published",
+    "location": "Clickmate",
+    "revision": 1,
+    "startsAt": "2026-12-01T19:00:00+09:00",
+    "timeZone": "Asia/Seoul",
+    "detailHref": "/live/calendar/schedules/5323619d-9604-470e-9183-ca77377485ab",
+    "subscribed": null,
+    "celebrityId": "88118a92-b72d-47c2-8932-e5362350dfb1",
+    "description": "",
+    "celebrityName": "이윤미",
+    "celebritySlug": "leeyoonmi",
+    "officialSourceUrl": "https://player.clickmate.kr/seller/1736303",
+    "participationInstructions": ""
+   },
+   {
+    "id": "9563494e-8c22-4006-89a9-83d4e6b18959",
+    "kind": "broadcast",
+    "title": "이윤미PICK 바르도 특가 라이브 단독 사은품 증정",
+    "endsAt": "2026-12-06T21:30:00+09:00",
+    "status": "published",
+    "location": "카카오 쇼핑라이브",
+    "revision": 1,
+    "startsAt": "2026-12-06T20:30:00+09:00",
+    "timeZone": "Asia/Seoul",
+    "detailHref": "/live/calendar/schedules/9563494e-8c22-4006-89a9-83d4e6b18959",
+    "subscribed": null,
+    "celebrityId": "88118a92-b72d-47c2-8932-e5362350dfb1",
+    "description": "",
+    "celebrityName": "이윤미",
+    "celebritySlug": "leeyoonmi",
+    "officialSourceUrl": "https://shoppinglive.kakao.com/live/62577",
+    "participationInstructions": ""
+   }
+  ],
+  "nextCursor": null
+ },
+ "clickPaid": {
+  "capped": false,
+  "points": 5,
+  "reason": null,
+  "recorded": true,
+  "replayed": false
+ },
+ "clickReplay": {
+  "capped": false,
+  "points": 5,
+  "reason": null,
+  "recorded": true,
+  "replayed": true
+ },
+ "clickSignedOut": {
+  "capped": false,
+  "points": 0,
+  "reason": "SIGNED_OUT",
+  "recorded": true,
+  "replayed": false
+ },
+ "clickUnknown": {
+  "capped": false,
+  "points": 0,
+  "reason": "BRAND_NOT_FOUND",
+  "recorded": false,
+  "replayed": false
+ },
+ "member": {
+  "past": [
+   {
+    "id": "88ecc283-776e-4ca6-a2c2-b0586985a682",
+    "url": "https://view.shoppinglive.naver.com/lives/2101937",
+    "title": "[오늘의윤미담X바르도] 윤미PICK 언더웨어 블랙프라이데이 특가❤️",
+    "endsAt": "2026-11-29T20:01:38+09:00",
+    "platform": "naver",
+    "startsAt": "2026-11-29T19:00:00+09:00",
+    "brandName": "BARDOT",
+    "brandSlug": "bardot",
+    "brandLogoUrl": "/images/brands/leeyoonmi/bardot-logo.webp",
+    "thumbnailUrl": "https://g-selected.pstatic.net/MjAyNjExMjVfMjMw/MDAxNzk1NjA4MTI5NDAx.xmnJUzWeHwY6Ey9zn4eYwabSb9PToQV8SpF8kO-UuCgg.0Q_XgdsLC5tvNM11sOm4ZvopZhy7UlImOeRGQgfDJ60g.PNG/image.png"
+   }
+  ],
+  "brands": [
+   {
+    "name": "t",
+    "slug": "t1",
+    "links": [
+     {
+      "key": "a",
+      "url": "https://example.com/",
+      "kind": "other",
+      "label": "a"
+     }
+    ],
+    "images": [],
+    "logoUrl": null,
+    "summary": "",
+    "category": "",
+    "received": true,
+    "relationship": "host"
+   },
+   {
+    "name": "t",
+    "slug": "t2",
+    "links": [
+     {
+      "key": "a",
+      "url": "https://example.com/",
+      "kind": "other",
+      "label": "a"
+     }
+    ],
+    "images": [],
+    "logoUrl": null,
+    "summary": "",
+    "category": "",
+    "received": true,
+    "relationship": "host"
+   },
+   {
+    "name": "t",
+    "slug": "t3",
+    "links": [
+     {
+      "key": "a",
+      "url": "https://example.com/",
+      "kind": "other",
+      "label": "a"
+     }
+    ],
+    "images": [],
+    "logoUrl": null,
+    "summary": "",
+    "category": "",
+    "received": true,
+    "relationship": "host"
+   },
+   {
+    "name": "t",
+    "slug": "t4",
+    "links": [
+     {
+      "key": "a",
+      "url": "https://example.com/",
+      "kind": "other",
+      "label": "a"
+     }
+    ],
+    "images": [],
+    "logoUrl": null,
+    "summary": "",
+    "category": "",
+    "received": true,
+    "relationship": "host"
+   },
+   {
+    "name": "t",
+    "slug": "t5",
+    "links": [
+     {
+      "key": "a",
+      "url": "https://example.com/",
+      "kind": "other",
+      "label": "a"
+     }
+    ],
+    "images": [],
+    "logoUrl": null,
+    "summary": "",
+    "category": "",
+    "received": false,
+    "relationship": "host"
+   },
+   {
+    "name": "BARDOT",
+    "slug": "bardot",
+    "links": [
+     {
+      "key": "official",
+      "url": "https://bardotparis.com/",
+      "kind": "official",
+      "label": "bardotparis.com"
+     },
+     {
+      "key": "kakao-store",
+      "url": "https://store.kakao.com/ilovebardot",
+      "kind": "store",
+      "label": "Kakao Store"
+     },
+     {
+      "key": "instagram",
+      "url": "https://www.instagram.com/bardotparis/",
+      "kind": "instagram",
+      "label": "Instagram"
+     },
+     {
+      "key": "kakao-channel",
+      "url": "https://pf.kakao.com/_Cuxcws",
+      "kind": "other",
+      "label": "KakaoTalk Channel"
+     }
+    ],
+    "images": [
+     {
+      "alt": "BARDOT 언더웨어",
+      "src": "/images/brands/leeyoonmi/bardot-underwear.webp"
+     },
+     {
+      "alt": "오늘의 윤미담 × BARDOT",
+      "src": "/images/brands/leeyoonmi/bardot-yoonmidam-live.webp"
+     }
+    ],
+    "logoUrl": "/images/brands/leeyoonmi/bardot-logo.webp",
+    "summary": "A fashion brand whose logo is modeled on the lips of French actor Brigitte Bardot. Lee Yoonmi launched it in Korea in July 2024. It sells underwear, activewear, loungewear and clothing.",
+    "category": "Fashion and underwear",
+    "received": true,
+    "relationship": "founder"
+   },
+   {
+    "name": "Yoonmi Unni",
+    "slug": "yoonmiunni",
+    "links": [
+     {
+      "key": "clickmate",
+      "url": "https://player.clickmate.kr/seller/1736303",
+      "kind": "live",
+      "label": "Clickmate"
+     }
+    ],
+    "images": [],
+    "logoUrl": "/images/brands/leeyoonmi/yoonmiunni-logo.webp",
+    "summary": "Lee Yoonmi's own live shopping channel on Clickmate. Its first live show was on December 1, 2026.",
+    "category": "Live shopping",
+    "received": false,
+    "relationship": "operator"
+   }
+  ],
+  "reward": {
+   "points": 5,
+   "remaining": 0,
+   "dailyLimit": 5
+  },
+  "upcoming": [
+   {
+    "id": "5323619d-9604-470e-9183-ca77377485ab",
+    "url": "https://player.clickmate.kr/seller/1736303",
+    "title": "윤미언니 첫 LIVE! 400만원 상당 이벤트",
+    "endsAt": "2026-12-01T22:00:00+09:00",
+    "platform": "clickmate",
+    "startsAt": "2026-12-01T19:00:00+09:00",
+    "brandName": "Yoonmi Unni",
+    "brandSlug": "yoonmiunni",
+    "brandLogoUrl": "/images/brands/leeyoonmi/yoonmiunni-logo.webp",
+    "thumbnailUrl": "https://static.clickmate.link/POST_IMAGE/seller/1736303/57f5d7dc-459f-4f42-a0b0-1ed49a2b4fd2.png"
+   },
+   {
+    "id": "9563494e-8c22-4006-89a9-83d4e6b18959",
+    "url": "https://shoppinglive.kakao.com/live/62577",
+    "title": "이윤미PICK 바르도 특가 라이브 단독 사은품 증정",
+    "endsAt": "2026-12-06T21:30:00+09:00",
+    "platform": "kakao",
+    "startsAt": "2026-12-06T20:30:00+09:00",
+    "brandName": "BARDOT",
+    "brandSlug": "bardot",
+    "brandLogoUrl": "/images/brands/leeyoonmi/bardot-logo.webp",
+    "thumbnailUrl": "https://t1.kakaocdn.net/shoppinglive/live_page/content/image/20261201081651_e0a882791e9f4907b437fab81eb983a1.png?type=thumb&opt=R1080x1080"
+   }
+  ],
+  "youtubeLive": true
+ },
+ "ingest": {
+  "held": 0,
+  "created": 2,
+  "updated": 0,
+  "received": 2,
+  "cancelled": 0,
+  "duplicate": 0,
+  "succeeded": true,
+  "unchanged": 0
+ }
+}

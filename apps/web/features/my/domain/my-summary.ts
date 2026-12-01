@@ -62,6 +62,7 @@ export const ownerMySummarySchema = z.object({
       href: z.string().regex(/^\/(?:passports\/[0-9a-f-]{36}|live\/[a-z0-9-]+)$/),
     }).strict()).max(12),
   }).strict(),
+  /** Unread notifications the fan can open now, counted up to 100 (100 means 100 or more; screens show 99+). */
   unreadNotificationCount: z.number().int().nonnegative(),
   /** The one favorite the fan named in MY (fan_profile_public_fields, read_owned_fan_profile_public). Only with `hearts=1`, like the hearts. */
   favorite: z.object({ slug: z.string().min(1), name: z.string() }).strict().nullable().optional(),

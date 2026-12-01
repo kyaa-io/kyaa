@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ga4PageLocation, ga4PageReferrer, ga4Payload, ga4ReminderCampaign, readGa4MeasurementId } from "./ga4";
+import { ga4PageLocation, ga4Campaign, ga4PageReferrer, ga4Payload, readGa4MeasurementId } from "./ga4";
 import { GA4_EVENT_NAME } from "./funnel-event";
 
 describe("GA4 boundary", () => {
@@ -33,6 +33,14 @@ describe("GA4 boundary", () => {
     expect(ga4PageReferrer("", "https://kyaa.io")).toBe("");
   });
 
+  it("blanks the referrer on the way back from a sign-in provider, so the return is not a new traffic source", () => {
+    for (const referrer of ["https://accounts.google.com/", "https://accounts.google.co.kr/signin", "https://appleid.apple.com/", "https://auth.privy.io/oauth/callback", "https://ACCOUNTS.GOOGLE.COM/"]) {
+      expect(ga4PageReferrer(referrer, "https://kyaa.io"), referrer).toBe("");
+    }
+    expect(ga4PageReferrer("https://www.google.com/", "https://kyaa.io")).toBe("https://www.google.com");
+    expect(ga4PageReferrer("https://t.co/abc", "https://kyaa.io")).toBe("https://t.co");
+  });
+
   it("allows only listed parameters and values", () => {
     expect(ga4Payload("share", { method: "copy", content_type: "post" })).not.toBeNull();
     expect(ga4Payload("fan_verification_submit", { outcome: "failed", score: 1 })).not.toBeNull();
@@ -44,11 +52,26 @@ describe("GA4 boundary", () => {
   });
 
   it("passes only kyaa's reminder campaign to GA4, as fixed values", () => {
-    expect(ga4ReminderCampaign("?utm_source=email&utm_medium=reminder&utm_campaign=raffle-1125-d1&utm_content=cta&email=a%40b.c"))
+    expect(ga4Campaign("?utm_source=email&utm_medium=reminder&utm_campaign=raffle-1125-d1&utm_content=cta&email=a%40b.c"))
       .toEqual({ campaign_source: "email", campaign_medium: "reminder", campaign_name: "raffle-1125-d1" });
     for (const search of ["", "?utm_source=email&utm_medium=reminder&utm_campaign=other", "?utm_source=x&utm_medium=reminder&utm_campaign=raffle-1125-d1", "?utm_source=email&utm_medium=outreach&utm_campaign=raffle-1125-d1"]) {
-      expect(ga4ReminderCampaign(search), search).toBeNull();
+      expect(ga4Campaign(search), search).toBeNull();
     }
+  });
+
+  it("passes a paid ad's source, medium and campaign name to GA4 and nothing else", () => {
+    expect(ga4Campaign("?utm_source=google&utm_medium=paid&utm_campaign=raffle-1125_ph&utm_content=123&utm_term=2410&gclid=Cj0KCQiAexample"))
+      .toEqual({ campaign_source: "google", campaign_medium: "paid", campaign_name: "raffle-1125_ph" });
+    expect(ga4Campaign("?utm_source=X&utm_medium=Paid&utm_campaign=Raffle-X-Ads"))
+      .toEqual({ campaign_source: "x", campaign_medium: "paid", campaign_name: "raffle-x-ads" });
+    for (const search of [
+      "?utm_source=someone&utm_medium=paid&utm_campaign=raffle-1125",
+      "?utm_source=x&utm_medium=kol&utm_campaign=raffle-1125",
+      "?utm_source=x&utm_medium=paid",
+      "?utm_source=x&utm_medium=paid&utm_campaign=a%40b.c",
+      "?utm_source=x&utm_medium=paid&utm_campaign=member-821012345678",
+      "?gclid=Cj0KCQiAexample",
+    ]) expect(ga4Campaign(search), search).toBeNull();
   });
 
   it("has a parameter list for every GA4 name the self ledger maps to, except comment_create", () => {

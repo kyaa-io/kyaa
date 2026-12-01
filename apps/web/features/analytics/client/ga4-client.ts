@@ -1,4 +1,4 @@
-import { ga4PageLocation, ga4PageReferrer, ga4Payload, ga4ReminderCampaign, type Ga4Parameters } from "../domain/ga4";
+import { ga4Campaign, ga4PageLocation, ga4PageReferrer, ga4Payload, type Ga4Parameters } from "../domain/ga4";
 
 declare global {
   interface Window {
@@ -47,7 +47,7 @@ export function startGa4(measurementId: string, pathname: string): boolean {
   window.gtag("consent", "update", { analytics_storage: "granted" });
   const referrer = referrerSent ? "" : ga4PageReferrer(document.referrer, window.location.origin);
   referrerSent = true;
-  window.gtag("set", { page_location: page.location, page_referrer: referrer, page_title: page.kind, ...ga4ReminderCampaign(window.location.search) });
+  window.gtag("set", { page_location: page.location, page_referrer: referrer, page_title: page.kind, ...ga4Campaign(window.location.search) });
   window.gtag("js", new Date());
   window.gtag("config", measurementId, {
     allow_google_signals: false,

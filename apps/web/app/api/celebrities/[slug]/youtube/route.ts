@@ -4,6 +4,7 @@ import { createPublishedContentRepositoryFromEnvironment } from "@/server/conten
 import { recordRequestError } from "@/server/observability/http-5xx-log";
 import type { YouTubeFailure } from "@/server/youtube/youtube-live-source";
 import { readYouTubeUploads } from "@/server/youtube/youtube-uploads";
+import { readYouTubeGalleryLimit } from "@/server/commerce/youtube-gallery-limit";
 
 export const runtime = "nodejs";
 const headers = { "cache-control": "private, no-store" };
@@ -18,7 +19,7 @@ async function waveOriginalGET(_request: Request, context: { params: Promise<{ s
     const source = creator.socialLinks.find(link => link.platform === "youtube");
     // No API key means the integration is not set up: show nothing instead of an error.
     if (source && !process.env.YOUTUBE_DATA_API_KEY) return Response.json({ items: [], nextCursor: null }, { headers });
-    const items = source ? await readYouTubeUploads(source.url, { onFailure: cause => { failure = cause; } }) : [];
+    const items = source ? await readYouTubeUploads(source.url, { limit: await readYouTubeGalleryLimit(slug.data), onFailure: cause => { failure = cause; } }) : [];
     if (items === null) throw new Error("YOUTUBE_UNAVAILABLE");
     return Response.json({ items, nextCursor: null }, { headers });
   } catch {

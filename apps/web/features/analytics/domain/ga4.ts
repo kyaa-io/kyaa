@@ -1,5 +1,8 @@
 import { signupProviderSchema } from "./signup-funnel-event";
 import { pageKindForPath, shareContentTypeSchema, type PageKind } from "./funnel-event";
+import { SIGN_IN_HOST } from "./sign-in-host";
+import { signupSourceFields } from "./signup-source";
+import { utmTagValue } from "./utm-tag";
 
 export { GA4_MEASUREMENT_ID_PATTERN, readGa4MeasurementId } from "./ga4-id";
 
@@ -30,22 +33,28 @@ export function ga4PageLocation(origin: string, pathname: string): { location: s
 const REMINDER_CAMPAIGNS = ["raffle-1125-d1"];
 
 /**
- * The address GA4 receives has no query, so a click from a reminder mail would look like a direct visit. For those
- * links only, the campaign is passed as GA4's own fields, as fixed values from this list.
+ * The address GA4 receives has no query, so a click from a reminder mail or an ad would look like a direct or referral
+ * visit. For those links only, the campaign is passed as GA4's own fields: a reminder campaign from the list above, or a
+ * paid ad whose source is on the sign-up source list and whose campaign is a safe tag name (utm-tag.ts). Nothing else of
+ * the query (click ids, content, term, tokens) is passed.
  */
-export function ga4ReminderCampaign(search: string): Record<"campaign_source" | "campaign_medium" | "campaign_name", string> | null {
+export function ga4Campaign(search: string): Record<"campaign_source" | "campaign_medium" | "campaign_name", string> | null {
   const query = new URLSearchParams(search);
   const name = query.get("utm_campaign");
-  return query.get("utm_source") === "email" && query.get("utm_medium") === "reminder" && name && REMINDER_CAMPAIGNS.includes(name)
-    ? { campaign_source: "email", campaign_medium: "reminder", campaign_name: name }
-    : null;
+  if (query.get("utm_source") === "email" && query.get("utm_medium") === "reminder" && name && REMINDER_CAMPAIGNS.includes(name)) {
+    return { campaign_source: "email", campaign_medium: "reminder", campaign_name: name };
+  }
+  if (query.get("utm_medium")?.toLowerCase() !== "paid") return null;
+  const source = signupSourceFields.shape.utmSource.safeParse(query.get("utm_source")?.toLowerCase()).data;
+  const campaign = utmTagValue(name);
+  return source && campaign ? { campaign_source: source, campaign_medium: "paid", campaign_name: campaign } : null;
 }
 
-/** Referrers keep only another site's origin; kyaa's own pages and unknown values are blank. */
+/** Referrers keep only another site's origin; kyaa's own pages, sign-in providers and unknown values are blank. */
 export function ga4PageReferrer(referrer: string, origin: string): string {
   try {
     const url = new URL(referrer);
-    return /^https?:$/.test(url.protocol) && url.origin !== origin ? url.origin : "";
+    return /^https?:$/.test(url.protocol) && url.origin !== origin && !SIGN_IN_HOST.test(url.hostname) ? url.origin : "";
   } catch {
     return "";
   }
