@@ -46,6 +46,11 @@
     "CodeBucketArn": {
       "Type": "String"
     },
+    "PublicAssetsBucketArn": {
+      "Type": "String",
+      "AllowedPattern": "arn:aws:s3:::[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]",
+      "Description": "Web stack output PublicAssetsBucketName as an ARN; the release uploads tracked public-assets files without delete"
+    },
     "CloudFrontCertificateArn": {
       "Type": "String",
       "AllowedPattern": "arn:aws:acm:us-east-1:[0-9]{12}:certificate/[a-f0-9-]{36}",
@@ -241,6 +246,23 @@
                   ],
                   "Resource": {
                     "Fn::Sub": "${CodeBucketArn}/releases/${Environment}/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:ListBucket",
+                  "Resource": {
+                    "Ref": "PublicAssetsBucketArn"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetObject",
+                    "s3:PutObject"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "${PublicAssetsBucketArn}/public-assets/*"
                   }
                 },
                 {

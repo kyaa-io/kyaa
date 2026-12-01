@@ -16,6 +16,20 @@ test('both environments verify exact release CI before changing CloudFormation',
   assert.equal(steps[gate]['continue-on-error'], undefined);
   assert.equal(workflow.jobs.release['continue-on-error'], undefined);
 });
+test('both environments upload tracked public assets, then strictly check them, before changing CloudFormation', () => {
+  const steps = workflow.jobs.release.steps;
+  const upload = steps.findIndex(step => step.run?.includes('scripts/sync_public_assets.py'));
+  const check = steps.findIndex(step => step.run?.includes('scripts/check_public_assets.py'));
+  const deploy = steps.findIndex(step => step.run?.includes('scripts/aws-platform-deploy.mjs'));
+  assert.ok(upload >= 0 && upload + 1 === check && check < deploy);
+  for (const index of [upload, check]) {
+    assert.equal(steps[index].if, undefined);
+    assert.equal(steps[index]['continue-on-error'], undefined);
+  }
+  assert.match(steps[upload].run, /jq -er '.sourceSha' work\/aws-release\/aws-release.json/);
+  assert.match(steps[check].run, /check_public_assets.py" --strict /);
+  assert.doesNotMatch(steps[upload].run, /--delete|s3 sync/);
+});
 test('DEV runs cheap ancestry and failed-check gates before the image build, and the full gates stay after it', () => {
   const steps = workflow.jobs.release.steps;
   const at = text => steps.findIndex(step => step.run?.includes(text));

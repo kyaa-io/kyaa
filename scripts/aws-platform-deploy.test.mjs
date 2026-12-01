@@ -375,6 +375,17 @@ test('CI certificate validation has read-only access to its exact edge certifica
 });
 
 
+test('CI can upload public assets to its own bucket prefix but never delete them', async () => {
+  const template=JSON.parse(await readFile(resolve('infrastructure/aws/platform/ci-role.json'),'utf8'));
+  const statements=template.Resources.ReleaseRole.Properties.Policies.flatMap(p=>p.PolicyDocument.Statement);
+  const text=JSON.stringify(statements.filter(s=>JSON.stringify(s).includes('PublicAssetsBucketArn')));
+  assert.deepEqual(statements.find(s=>s.Action==='s3:ListBucket'&&JSON.stringify(s).includes('PublicAssetsBucketArn')).Resource,{Ref:'PublicAssetsBucketArn'});
+  assert.ok(statements.some(s=>JSON.stringify(s.Action)===JSON.stringify(['s3:GetObject','s3:PutObject'])&&s.Resource?.['Fn::Sub']==='${PublicAssetsBucketArn}/public-assets/*'));
+  assert.doesNotMatch(text,/Delete/);
+  assert.equal(template.Parameters.PublicAssetsBucketArn.Default,undefined);
+});
+
+
 test('CI OIDC trust uses the observed immutable repository identity and exact environment', async () => {
   const template=JSON.parse(await readFile(resolve('infrastructure/aws/platform/ci-role.json'),'utf8'));
   const trust=template.Resources.ReleaseRole.Properties.AssumeRolePolicyDocument.Statement;

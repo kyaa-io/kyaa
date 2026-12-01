@@ -18,6 +18,8 @@ Environment branch restriction and the workflow's environment/branch guard are b
 Provision `ci-role.json` once through the administrator bootstrap with
 `CAPABILITY_NAMED_IAM` (the role name is explicit). Supply the exact
 web/scheduler stack names, source and target ECR repository ARNs, code bucket ARN,
+public assets bucket ARN (web stack output `PublicAssetsBucketName`; ListBucket so a
+missing key reads 404, Get/PutObject on `public-assets/*` only, no delete),
 runtime secret ARN, and an existing CloudFormation service execution role ARN.
 That execution role must trust CloudFormation and have reviewed permissions for
 these stack resources. GitHub's role can pass only that role, change the two named
