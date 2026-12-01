@@ -2,6 +2,7 @@ import { z } from "zod";
 import { SITE_URL } from "@/lib/site-url";
 import { inAppBrowserKind } from "@/components/login-browser-policy";
 import { utmTagValue } from "./utm-tag";
+import { SIGN_IN_HOST } from "./sign-in-host";
 import { CARRY_PARAM, CARRY_TTL_SECONDS } from "./carry-param";
 
 /**
@@ -50,8 +51,6 @@ const SITE_HOST = new URL(SITE_URL).hostname;
 const CLICK_IDS = ["gclid", "twclid", "fbclid", "ttclid", "msclkid"] as const;
 /** The click ids ad platforms take back for conversion reports. The other two keep only their kind. */
 const KEPT_CLICK_IDS: ReadonlySet<string> = new Set(["gclid", "twclid", "fbclid"]);
-// Coming back from a sign-in provider is not a new visit from outside.
-const SIGN_IN_HOST = /^(?:accounts\.google\.[a-z.]+|accounts\.youtube\.com|appleid\.apple\.com|(?:kauth|accounts)\.kakao\.com|(?:[a-z0-9-]+\.)*(?:privy\.io|amazoncognito\.com))$/;
 const isSignInReturn = (params: URLSearchParams) =>
   (params.has("code") && params.has("state")) || [...params.keys()].some((key) => key.startsWith("privy_oauth_"));
 
