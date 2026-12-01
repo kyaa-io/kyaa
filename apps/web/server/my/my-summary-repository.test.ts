@@ -117,6 +117,32 @@ describe("MY summary repository", () => {
     });
   });
 
+  describe("operator grant (decides only whether the web asks /api/operator/channels)", () => {
+    const make = (listActiveChannelIds: (appUserId: string) => Promise<string[]>) => new PublicImageMySummaryRepository(
+      new SupabaseMySummaryRepository({ rpc: vi.fn().mockResolvedValue({ data: valid, error: null }) }),
+      { readCelebrityPhotoSetsBySlug: vi.fn().mockResolvedValue({}), readLivePhotoSetsBySlug: vi.fn() },
+      { list: vi.fn().mockResolvedValue([]) },
+      undefined, undefined, undefined, { listActiveChannelIds },
+    );
+    const ask = { appUserId: id, locale: "ko" as const, asOf: new Date(), includeOperator: true };
+    it("reads the viewer's own grants only when asked", async () => {
+      const read = vi.fn().mockResolvedValue([]);
+      expect(await make(read).get({ appUserId: id, locale: "ko", asOf: new Date() })).not.toHaveProperty("operator");
+      expect(read).not.toHaveBeenCalled();
+      expect(await make(read).get(ask)).toMatchObject({ operator: false });
+      expect(read).toHaveBeenCalledExactlyOnceWith(id);
+      expect(await make(async () => ["channel-1"]).get(ask)).toMatchObject({ operator: true });
+    });
+    it("leaves the key out when the read fails, so the summary still loads", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const result = await make(async () => { throw new Error("down"); }).get(ask);
+      expect(result).not.toHaveProperty("operator");
+      expect(mySummarySchema.safeParse(result).success).toBe(true);
+      expect(warn).toHaveBeenCalledWith("MY_SUMMARY_OPERATOR_FALLBACK", { reason: "OPERATOR_READ_FAILED" });
+      warn.mockRestore();
+    });
+  });
+
   describe("hearts (C1 header ♥N)", () => {
     const creatorId = "22222222-2222-4222-8222-222222222222";
     const data = { ...valid, creators: [

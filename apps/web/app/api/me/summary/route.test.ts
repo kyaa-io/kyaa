@@ -41,6 +41,13 @@ describe("MY summary stage opt-in", () => {
     expect(get).toHaveBeenCalledExactlyOnceWith({ appUserId: "canonical-owner", locale: "ko", asOf: expect.any(Date), includeGifts: true });
   });
 
+  it("asks for the operator grant of the authenticated fan only with operator=1", async () => {
+    await GET(new Request("https://byus.kr/api/me/summary?operator=true"));
+    expect(get).toHaveBeenLastCalledWith({ appUserId: "canonical-owner", locale: "ko", asOf: expect.any(Date) });
+    await GET(new Request("https://byus.kr/api/me/summary?operator=1&appUserId=other", { headers: { authorization: "Bearer token" } }));
+    expect(get).toHaveBeenLastCalledWith({ appUserId: "canonical-owner", locale: "ko", asOf: expect.any(Date), includeOperator: true });
+  });
+
   it("does not read any owner data after auth rejection", async () => {
     authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "denied"));
     const response = await GET(new Request("https://byus.kr/api/me/summary?tierStages=1"));

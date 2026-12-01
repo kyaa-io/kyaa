@@ -322,7 +322,8 @@ function Dashboard({ summary, locale, avatarResource, refreshSummary, selectedSl
   if (groupsEnabled) {
     const labels = { title: t.myPassport, detail: myHomeText(locale, "viewDetails"), noCreators: t.noCreators, findCreator: t.findCreator, loadError: w.error, retry: w.retry, creators: t.cardCreator };
     const stamps = communityStamps.state.status === "ready" ? communityStamps.state.data.stamps : [];
-    return <DukjilProvider locale={locale} accountToday={goodsMenu}><div className={styles.pencilMy}>
+    // 이 바깥 Provider 아래에서 `today` 값을 그리는 칸은 없다(미션 목록은 최애별 Provider 를 따로 연다). 여기서 계정 전체 `today` 를 읽지 않는다.
+    return <DukjilProvider locale={locale}><div className={styles.pencilMy}>
       <div className={styles.pencilSummary}>
         <header className={styles.pencilProfile}>
           <Link href={`/settings?locale=${locale}&section=profile` as Route} aria-label={t.avatarSettings}>{avatarResource.state.status === "ready" ? <Avatar avatar={avatarResource.state.avatar} imageUrl={avatarResource.state.imageUrl} label={t.avatarSettings} size={emblem.tier?44:56} {...emblem}/> : <AvatarPlaceholder size={56}/>}</Link>
