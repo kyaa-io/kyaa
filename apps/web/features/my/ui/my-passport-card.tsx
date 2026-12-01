@@ -218,15 +218,17 @@ export function MyPassportCardSkeleton({ title }: { title: string }) {
 /** 비로그인 패스포트 카드. 로그인 화면과 같은 외곽: 여권 그림과 로그인 버튼, 공개 미션북 9칸. 내 값은 내지 않는다. */
 const GUEST_PASSPORT_IMAGE = "/images/passport/passport-cover-closed.webp";
 
-/** 표지 그림이 오는 동안 같은 자리·크기의 스켈레톤을 그림 뒤에 둔다. 표지는 둘레가 투명해서 그림이 오면(실패해도) 걷는다. */
+/** 표지 그림이 오는 동안 같은 자리·크기의 스켈레톤을 그림 뒤에 둔다. 표지는 둘레가 투명해서 그림이 오면(실패해도) 걷는다. 실패하면 자리는 두고 깨진 그림 표시만 숨긴다. */
 function GuestCover({ children }: { children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
-  const [settled, setSettled] = useState(false);
-  // 서버가 그린 그림은 화면 코드가 붙기 전에 다 받았을 수 있어 load 이벤트를 놓친다.
-  useEffect(() => { if (box.current?.querySelector("img")?.complete) setSettled(true); }, []);
-  const settle = () => setSettled(true);
-  return <div ref={box} className={styles.guestCover} onLoadCapture={settle} onErrorCapture={settle}>
-    {settled ? null : <FanSkeleton shape="block" className={styles.guestCoverSkeleton} />}
+  const [picture, setPicture] = useState<"loading" | "loaded" | "failed">("loading");
+  // 서버가 그린 그림은 화면 코드가 붙기 전에 끝났을 수 있어 load·error 이벤트를 놓친다.
+  useEffect(() => {
+    const image = box.current?.querySelector("img");
+    if (image?.complete) setPicture(image.naturalWidth > 0 ? "loaded" : "failed");
+  }, []);
+  return <div ref={box} className={styles.guestCover} data-cover={picture} onLoadCapture={() => setPicture("loaded")} onErrorCapture={() => setPicture("failed")}>
+    {picture === "loading" ? <FanSkeleton shape="block" className={styles.guestCoverSkeleton} /> : null}
     {children}
   </div>;
 }

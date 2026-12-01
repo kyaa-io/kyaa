@@ -26,10 +26,15 @@ describe("guest passport card keeps its places while loading", () => {
     expect(view.coverSkeleton()).not.toBeNull();
     fireEvent[event](view.cover());
     expect(view.coverSkeleton()).toBeNull();
+    // A failed picture keeps its place but must not show the browser's broken-image mark.
+    expect(view.cover().closest("[data-cover]")).toHaveAttribute("data-cover", event === "load" ? "loaded" : "failed");
   });
 
-  it("drops the cover skeleton when the picture arrived before the page code", () => {
-    expect(card({ complete: true }).coverSkeleton()).toBeNull();
+  it.each([[800, "loaded"], [0, "failed"]] as const)("settles a picture that finished before the page code (naturalWidth %s)", (naturalWidth, state) => {
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(naturalWidth);
+    const view = card({ complete: true });
+    expect(view.coverSkeleton()).toBeNull();
+    expect(view.cover().closest("[data-cover]")).toHaveAttribute("data-cover", state);
   });
 
   it("holds nine mission book cells while the public catalog is read", () => {

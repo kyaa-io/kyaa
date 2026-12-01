@@ -48,6 +48,7 @@
 /* 표지 자리(그림 칸)는 그림이 오기 전·실패해도 800×1067 비율이다. 공용 장면의 justify-content:center 때문에 격자 열이 내용 폭을 따라가, 오기 전에는 0이었다. */
 .guestScene > [aria-hidden="true"] { grid-template-columns:minmax(0,1fr); aspect-ratio:800 / 1067; }
 .guestCover { position:relative; isolation:isolate; min-width:0; }
+.guestCover[data-cover="failed"] img { visibility:hidden; }
 .guestCoverSkeleton { position:absolute; z-index:-1; inset-block-start:0; inset-inline:0; margin-inline:auto; inline-size:min(100%,264px); aspect-ratio:800 / 1067; }
 .guestBook { min-width:0; }
 .guestBook > section { margin:0; }
