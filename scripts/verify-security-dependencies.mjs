@@ -68,8 +68,17 @@ for (const [path, metadata] of packages) {
 
   if (path === "node_modules/ws" || path.endsWith("/node_modules/ws")) {
     const [major] = versionTuple(metadata.version);
-    if (major === 8 && isBefore(metadata.version, "8.21.0")) {
+    if ((major === 8 && isBefore(metadata.version, "8.23.0"))
+      || (major === 7 && isBefore(metadata.version, "7.5.14"))) {
       failures.push(`${path} resolved to vulnerable ws ${metadata.version}`);
+    }
+  }
+
+  // GHSA-cf2h-pxjq-68xw (11.0.0-11.0.6) and GHSA-c859-jr93-m5j4 (7.4.0-11.0.7): the 3.x line is unaffected.
+  if (path === "node_modules/minimatch" || path.endsWith("/node_modules/minimatch")) {
+    const [major] = versionTuple(metadata.version);
+    if ((major >= 7 && major < 11) || (major === 11 && isBefore(metadata.version, "11.0.8"))) {
+      failures.push(`${path} resolved to vulnerable minimatch ${metadata.version}`);
     }
   }
 }
@@ -79,8 +88,16 @@ if (axiosOverride !== "1.20.0") {
   failures.push("Coinbase CDP axios override must remain pinned to 1.20.0");
 }
 
-if (rootManifest.overrides?.["ws@>=8.0.0 <8.21.0"] !== "8.21.1") {
-  failures.push("vulnerable ws 8.x override must remain pinned to 8.21.1");
+if (rootManifest.overrides?.["ws@>=8.0.0 <8.23.0"] !== "8.23.0") {
+  failures.push("vulnerable ws 8.x override must remain pinned to 8.23.0");
+}
+
+if (rootManifest.overrides?.["ws@>=7.0.0 <7.5.14"] !== "7.5.14") {
+  failures.push("vulnerable ws 7.x override must remain pinned to 7.5.14");
+}
+
+if (rootManifest.overrides?.["minimatch@>=7.0.0 <11.0.9"] !== "11.0.9") {
+  failures.push("vulnerable minimatch override must remain pinned to 11.0.9");
 }
 
 if (failures.length > 0) {

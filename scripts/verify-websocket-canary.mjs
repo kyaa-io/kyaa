@@ -8,11 +8,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const lock = JSON.parse(await readFile(resolve(root, "package-lock.json"), "utf8"));
 const candidate = Object.entries(lock.packages ?? {}).find(([path, metadata]) =>
   (path === "node_modules/ws" || path.endsWith("/node_modules/ws"))
-  && metadata.version === "8.21.1"
+  && metadata.version === "8.23.0"
   && existsSync(resolve(root, path)),
 );
 
-if (!candidate) throw new Error("no installed ws 8.21.x canary target found");
+if (!candidate) throw new Error("no installed ws 8.23.x canary target found");
 
 const [packagePath, metadata] = candidate;
 const require = createRequire(import.meta.url);
