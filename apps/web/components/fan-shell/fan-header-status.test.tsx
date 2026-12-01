@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SelectedBias, SelectedBiasOption } from "@/features/selected-bias/ui/use-selected-bias";
@@ -156,5 +158,15 @@ describe("header capsule", () => {
     expect(miles).toHaveAttribute("href", `/benefits?locale=${locale}`);
     expect(grade.getAttribute("aria-label")).not.toBe(miles.getAttribute("aria-label"));
     expect(Object.values(c).every(value => value.length > 0)).toBe(true);
+  });
+});
+
+// 제보 196514: 등급과 마일리지는 링크 안 간격(4)보다 한 단계 넓은 8로 떨어진다. 링크 테두리가 남으면 보이는 거리가 10이 된다.
+describe("header capsule spacing", () => {
+  const css = readFileSync(join(__dirname, "fan-header-status.module.css"), "utf8");
+  it("separates the grade and mileage links by --space-2 with no border inside the pair", () => {
+    expect(css).toMatch(/\.status\s*\{[^}]*gap:\s*var\(--space-2\)/);
+    expect(css).toMatch(/\.status > \.trigger\s*\{[^}]*border-width:\s*0/);
+    expect(css).toMatch(/\.value\s*\{[^}]*gap:\s*var\(--space-1\)/);
   });
 });
