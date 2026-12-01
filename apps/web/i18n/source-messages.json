@@ -17341,7 +17341,7 @@
   },
   "termsMilesFortuneDate": {
     "en": "The Daily fortune for a date other than today takes 10 miles per date. A date you have already opened with the same favorite can be viewed again without using miles.",
-    "ko": "오늘의 운세에서 오늘이 아닌 날짜는 날짜 1개에 10 마일리지를 씁니다. 같은 최애로 연 날짜는 다시 봐도 마일리지를 쓰지 않습니다.",
+    "ko": "오늘의 운세에서 오늘이 아닌 날짜를 열 때는 날짜 1개에 10 마일리지를 씁니다. 같은 최애로 연 날짜는 다시 봐도 마일리지를 쓰지 않습니다.",
     "source": "components/legal-content",
     "id": "components/legal-content:legalDocuments.terms.sections.4.fortuneDate"
   },
