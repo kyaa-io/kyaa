@@ -1,6 +1,8 @@
 import "server-only";
 import { createShortSharedCache, PUBLIC_READ_STALE_MS, PUBLIC_READ_TIMEOUT_MS, type ShortSharedCacheOptions } from "../cache/short-shared-cache";
 import { createSharedPublicResponses } from "../cache/shared-public-response";
+import { logPublicRead } from "../analytics/performance-logger";
+import { isAwsHosting } from "../config/hosting";
 
 /**
  * The public reads of the home page (banners, slot banners, notices, shorts; the gallery pool caches itself in its repository) are the
@@ -19,6 +21,7 @@ const staleLog = (name: string) => (key: string, reason: "error" | "timeout", ag
 const options = (name: string): ShortSharedCacheOptions => ({
   ttlMs: HOME_PUBLIC_TTL_MS, staleOnErrorMs: PUBLIC_READ_STALE_MS, readTimeoutMs: PUBLIC_READ_TIMEOUT_MS,
   failureCooldownMs: HOME_PUBLIC_FAILURE_COOLDOWN_MS, onStale: staleLog(name),
+  onLoad: (key, durationMs, outcome) => { if (isAwsHosting()) logPublicRead(name, key, durationMs, outcome); },
 });
 
 const cache = createShortSharedCache<unknown>({ ...options("home"), maxEntries: 32 });

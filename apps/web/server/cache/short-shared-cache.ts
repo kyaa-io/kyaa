@@ -30,6 +30,8 @@ export interface ShortSharedCacheOptions {
   readTimeoutMs?: number;
   /** After a failed or timed-out read, how long the key waits before the database is asked again. Default 0 (ask at once). */
   failureCooldownMs?: number;
+  /** Called when a read of the source ends (not for answers from the cache), e.g. to count real database reads under load. */
+  onLoad?: (key: string, durationMs: number, outcome: "success" | "error") => void;
   /** Called each time an old value is served in place of a failed read, e.g. to log it. */
   onStale?: (key: string, reason: "error" | "timeout", ageMs: number) => void;
   now?: () => number;
@@ -49,13 +51,16 @@ export function createShortSharedCache<T>(options: ShortSharedCacheOptions): Sho
   const failedUntil = new Map<string, { error: unknown; until: number }>();
 
   const startRead = (key: string, load: () => Promise<T>) => {
+    const began = now();
+    const loaded = (outcome: "success" | "error") => { try { options.onLoad?.(key, now() - began, outcome); } catch { /* a broken logger must not change the read */ } };
     const started = Promise.resolve().then(load).then(value => {
+      loaded("success");
       done.delete(key);
       done.set(key, { value, readAt: now() });
       failedUntil.delete(key);
       while (done.size > maxEntries) done.delete(done.keys().next().value as string);
       return value;
-    }).finally(() => { inflight.delete(key); });
+    }, (error: unknown) => { loaded("error"); throw error; }).finally(() => { inflight.delete(key); });
     // A caller that timed out has stopped listening; the read must not turn into an unhandled rejection.
     started.catch(() => undefined);
     inflight.set(key, started);

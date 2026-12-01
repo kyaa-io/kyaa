@@ -167,3 +167,16 @@ describe("short shared cache failure cooldown (INCIDENT-HOME-OUTAGE-1202)", () =
     expect(await cache.read("k", async () => "ok")).toBe("ok");
   });
 });
+
+describe("short shared cache read reporting", () => {
+  it("reports each real read of the source with its outcome, and nothing for answers from the cache", async () => {
+    let time = 0;
+    const onLoad = vi.fn();
+    const cache = createShortSharedCache<string>({ ttlMs: 1_000, onLoad, now: () => time });
+    await Promise.all([cache.read("k", async () => { time += 40; return "a"; }), cache.read("k", async () => "unused")]);
+    await cache.read("k", async () => "unused");
+    time = 5_000;
+    await expect(cache.read("k", async () => { throw new Error("db down"); })).rejects.toThrow("db down");
+    expect(onLoad.mock.calls).toEqual([["k", 40, "success"], ["k", 0, "error"]]);
+  });
+});

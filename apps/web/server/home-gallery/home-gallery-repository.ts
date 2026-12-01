@@ -6,6 +6,8 @@ import { createCreatorAvatarReader, type CreatorAvatarReader } from "./creator-a
 import { creatorName } from "@/features/fanpage/domain/creator-names";
 import { snsIngestSlug } from "@/server/sns-ingest/source-url";
 import { readUnverifiedCreators } from "@/server/rankings/unlisted-creators";
+import { logPublicRead } from "@/server/analytics/performance-logger";
+import { isAwsHosting } from "@/server/config/hosting";
 import { createShortSharedCache, PUBLIC_READ_STALE_MS, PUBLIC_READ_TIMEOUT_MS, type ShortSharedCache } from "@/server/cache/short-shared-cache";
 import { homeGalleryPageSchema, homeShortRowsPageSchema, type HomeGalleryPage, type HomeShort } from "@/features/home/domain/home-gallery";
 
@@ -20,6 +22,7 @@ export const HOME_GALLERY_POOL_TTL_MS = 45_000;
 const sharedHomeGalleryPools = createShortSharedCache<HomeGalleryPage>({
   ttlMs: HOME_GALLERY_POOL_TTL_MS, staleOnErrorMs: PUBLIC_READ_STALE_MS, readTimeoutMs: PUBLIC_READ_TIMEOUT_MS, failureCooldownMs: 5_000,
   onStale: (key, reason, ageMs) => console.warn(JSON.stringify({ event: "home_gallery_stale", key, reason, ageMs })),
+  onLoad: (key, durationMs, outcome) => { if (isAwsHosting()) logPublicRead("homeGallery", key, durationMs, outcome); },
 });
 export class HomeGalleryRepositoryError extends Error {}
 
