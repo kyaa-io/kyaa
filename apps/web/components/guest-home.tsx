@@ -30,6 +30,8 @@ import { levelLabel, type PassportLevel } from "../features/passport/domain/pass
 import { FanSectionHeader } from "./fan-ui/fan-heading";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { HomeRankingCard } from "@/features/rankings/ui/home-ranking-card";
+import type { HomeRankingReader } from "@/features/rankings/ui/ranking-board";
+import { useHomeRankingArrived } from "@/features/rankings/ui/home-ranking-arrival";
 import { HomeBelowRankingSlot } from "@/components/banner-slot/home-below-ranking-slot";
 import type { HomeTopBanner } from "@/server/config/home-top-banner";
 import { ThinBanner } from "@/features/home/ui/home-thin-banner";
@@ -79,13 +81,13 @@ function HomeLayout({ locale, children }: { locale: AppLocale; children: ReactNo
 }
 
 /** 7차 홈(plan-ux-r8, 2026-11-17 순서 변경): 브랜드 줄·메인 배너 → 홈배너2(외부 광고, 등록 전엔 없음) → 랭킹 → 홈배너1(찐팬 100 이 시작된 뒤의 찐팬 100 배너 줄, 그 전에는 없음) → 얇은 배너 → 공지·갤러리. 한 열이고 옆 패널이 없다(다가오는 LIVE 블록은 2026-11-09 사용자 결정으로 뺐다). */
-function HomeContent({ locale, jjinfanGauge = false, homeTop = "none", eventStrip = null, hero, midBanner, thinBanner, notices, gallery }: { locale: AppLocale; jjinfanGauge?: boolean; homeTop?: HomeTopBanner; /** 헤더 아래 이벤트 띠(관리자 '이벤트' 1번 배너). 없으면 자리도 두지 않는다. */ eventStrip?: ReactNode; hero: ReactNode; midBanner: ReactNode; thinBanner: ReactNode; notices: ReactNode; gallery: ReactNode }) {
+function HomeContent({ locale, jjinfanGauge = false, homeTop = "none", eventStrip = null, hero, midBanner, thinBanner, notices, gallery, reader }: { reader?: HomeRankingReader; locale: AppLocale; jjinfanGauge?: boolean; homeTop?: HomeTopBanner; /** 헤더 아래 이벤트 띠(관리자 '이벤트' 1번 배너). 없으면 자리도 두지 않는다. */ eventStrip?: ReactNode; hero: ReactNode; midBanner: ReactNode; thinBanner: ReactNode; notices: ReactNode; gallery: ReactNode }) {
   return (
     <>
       {eventStrip}
       {hero}
       {midBanner}
-      <div id="home-ranking" className={styles.contentSection}><HomeRankingCard locale={locale} /></div>
+      <div id="home-ranking" className={styles.contentSection}><HomeRankingCard locale={locale} reader={reader} /></div>
       {jjinfanGauge && homeTop === "jjinfan100" ? <div className={styles.jjinfanStrip} data-banner-slot="home_top"><HomeBelowRankingSlot locale={locale} /></div> : null}
       {thinBanner}
       <ObservedLiveStrip locale={locale} />
@@ -108,7 +110,7 @@ function HomeHero({ locale, homeBanners = [], celebrities, elinaRaffles, content
 
 </>);
 }
-type StreamingHomeProps = Pick<GuestHomeProps, "locale" | "jjinfanGauge" | "homeTop"> & { queries: HomeQueries; /** 이벤트 띠를 닫은 배너 id(쿠키). 같은 배너의 띠는 서버가 그리지 않는다. */ closedEventStrip?: string; /** 온보딩 첫 걸음 배너(M1). 세 걸음을 마친 브라우저는 서버가 false로 넘기고, 그 배너를 빼고 그린다. */ firstSteps?: boolean };
+type StreamingHomeProps = Pick<GuestHomeProps, "locale" | "jjinfanGauge" | "homeTop"> & { queries: HomeQueries; /** 이벤트 띠를 닫은 배너 id(쿠키). 같은 배너의 띠는 서버가 그리지 않는다. */ closedEventStrip?: string; /** 온보딩 첫 걸음 배너(M1). 세 걸음을 마친 브라우저는 서버가 false로 넘기고, 그 배너를 빼고 그린다. */ firstSteps?: boolean; /** 로그인 쿠키가 있는 요청의 랭킹 읽기. 갤러리 사진은 이때 랭킹이 보인 뒤에 요청한다. */ reader?: HomeRankingReader };
 
 export function StreamingGuestHome({ queries, closedEventStrip, ...props }: StreamingHomeProps) {
   return <HomeLayout locale={props.locale}><Suspense fallback={<div className={styles.pendingContent} aria-hidden="true" />}><ResolvedGuestHome {...props} queries={queries} closedEventStrip={closedEventStrip} /></Suspense></HomeLayout>;
@@ -121,7 +123,7 @@ function ResolvedGuestHome({ queries, closedEventStrip, ...props }: StreamingHom
   const banner = adminEventBanners(managed, now)[0];
   // 홈 캐러셀은 관리자 배너 순서만 따른다(11/23 "코드가 아니라 어드민으로").
   const homeBanners = props.firstSteps ? managed : managed.filter(item => item.id !== FIRST_STEPS_BANNER_ID);
-  return <HomeContent locale={props.locale} jjinfanGauge={props.jjinfanGauge} homeTop={props.homeTop}
+  return <HomeContent locale={props.locale} jjinfanGauge={props.jjinfanGauge} homeTop={props.homeTop} reader={props.reader}
     eventStrip={banner && banner.id !== closedEventStrip ? <HomeEventStrip key={banner.id} banner={banner} locale={props.locale} /> : null}
     hero={<HomeHero {...props} celebrities={[]} homeBanners={homeBanners}
       liveEventBannerIds={managed.filter(item => isLiveCampaignBanner(item, now)).map(item => item.id)}
@@ -158,18 +160,19 @@ function StreamHomeNotices({ queries, locale }: Pick<StreamingHomeProps, "querie
 }
 
 /** 정상 0건만 빈 상태 글을 보이고, 실패는 같은 자리표시를 글 없이 둔다(로딩도 같다). */
-function StreamHomeGallery({ queries, locale }: Pick<StreamingHomeProps, "queries" | "locale">) {
+function StreamHomeGallery({ queries, locale, reader }: Pick<StreamingHomeProps, "queries" | "locale" | "reader">) {
   const result = use(queries.homeGallery);
   const posts = result.status === "fulfilled" ? homeGalleryPostPhotos(result.value.items) : [];
   const photos = result.status === "fulfilled" ? posts.slice(0, 24) : "error";
   const hasMore = result.status === "fulfilled";
   return <Suspense fallback={<HomeGalleryPlaceholder locale={locale} expectedPhotos={photos === "error" ? undefined : photos} state={photos === "error" ? "error" : "loading"} />}>
-    <StreamHomeGalleryContent queries={queries} locale={locale} photos={photos} hasMore={hasMore} />
+    <StreamHomeGalleryContent queries={queries} locale={locale} reader={reader} photos={photos} hasMore={hasMore} />
   </Suspense>;
 }
 
-function StreamHomeGalleryContent({ queries, locale, photos, hasMore }: Pick<StreamingHomeProps, "queries" | "locale"> & Pick<Parameters<typeof HomeGallery>[0], "photos" | "hasMore">) {
+function StreamHomeGalleryContent({ queries, locale, photos, hasMore, reader }: Pick<StreamingHomeProps, "queries" | "locale" | "reader"> & Pick<Parameters<typeof HomeGallery>[0], "photos" | "hasMore">) {
   const shorts = use(queries.homeShorts);
-  return <HomeGallery locale={locale} photos={photos} hasMore={hasMore}
+  const rankingArrived = useHomeRankingArrived();
+  return <HomeGallery locale={locale} photos={photos} hasMore={hasMore} holdPhotos={Boolean(reader?.signInCookie) && !rankingArrived}
     shorts={shorts.status === "fulfilled" ? shorts.value : "error"} />;
 }

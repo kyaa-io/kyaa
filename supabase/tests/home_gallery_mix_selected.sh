@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# The home gallery mix checks only the picked photos (20270118200000). On the disposable replay database:
+# The home gallery mix checks only the picked photos (20270119500000). On the disposable replay database:
 #   BYUS_CLEAN_DB_SHELL_ASSERTION_FILE=supabase/tests/home_gallery_mix_selected.sh TMPDIR=/tmp scripts/verify-clean-migration-chain.sh
 set -euo pipefail
 # Reuse the photo fixtures and the existing public-only checks (they already read the mix).
 source "$(dirname "${BASH_SOURCE[0]}")/home_gallery_post_photos.sh"
-MIX_MIGRATION="$ROOT_DIR/supabase/migrations/20270118200000_home_gallery_mix_selected_candidates.sql"
-MIX_ROLLBACK="$ROOT_DIR/supabase/rollback/20270118200000_home_gallery_mix_selected_candidates.sql"
+MIX_MIGRATION="$ROOT_DIR/supabase/migrations/20270119500000_home_gallery_mix_selected_candidates.sql"
+MIX_ROLLBACK="$ROOT_DIR/supabase/rollback/20270119500000_home_gallery_mix_selected_candidates.sql"
 # Every locale, group flag and two page positions of the mix, as one text.
 all_pages() { q "select string_agg(public.read_home_gallery_mix(l::public.content_locale, g, n, o)::text, E'\n' order by l, g, n, o)
   from unnest(array['ko','en']) l, unnest(array[false,true]) g, unnest(array[2,24]) n, unnest(array[0,2]) o"; }

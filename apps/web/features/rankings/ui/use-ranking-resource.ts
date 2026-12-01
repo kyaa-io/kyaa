@@ -1,15 +1,35 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { dropResource, peekResource, shareResourceRead, useResourceEpoch, useRetainedResource } from "@/components/fan-ui/resource-cache";
+import { dropResource, peekResource, resourceEpoch, shareResourceRead, storeResource, useResourceEpoch, useRetainedResource } from "@/components/fan-ui/resource-cache";
+import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { usePublicReadAuth } from "@/features/auth/client/public-read-auth";
+import type { RankingSeed } from "../domain/ranking-url";
 
 type State<T> = { status: "loading" } | { status: "ready"; data: T } | { status: "error" };
 
+/** A server-read answer enters the browser store once. After any write in this page it is old: it may still hold a fan blocked since it was read. */
+const spentSeeds = new WeakSet<RankingSeed>();
+const usableSeed = (seed: RankingSeed) => resourceEpoch() === 0 && !spentSeeds.has(seed);
+
+export type MemberRead = {
+  /** The member's answer the server drew the page with, or null. */
+  seed: RankingSeed | null;
+  /** The page request carried a sign-in cookie: the signed-out list, which hides no blocked fan, waits until sign-in answers "signed out". */
+  holdGuestRead: boolean;
+};
+
 /** Rankings are public; a signed-in viewer also gets "my" values, so the token is attached when one exists. */
-export function useRankingResource<T>(url: string, parse: (value: unknown) => T) {
+export function useRankingResource<T>(url: string, parse: (value: unknown) => T, member?: MemberRead) {
+  const signIn = useByUsAuth();
   const { ready, authenticated, user, getAccessToken } = usePublicReadAuth();
   const owner = authenticated ? user?.id ?? "member" : "guest";
+  const seed = member?.seed?.url === url ? member.seed : null;
+  const seeded = useMemo<State<T> | undefined>(() => { if (!seed) return undefined; try { return { status: "ready", data: parse(seed.body) }; } catch { return undefined; } }, [parse, seed]);
+  const signedOut = signIn.ready && !signIn.authenticated;
+  // Before sign-in answers, the rows are the cookie's member's. Afterwards they stay only for that same member.
+  const seedShown = seed && seeded && !signedOut && (!signIn.ready || signIn.user?.id === seed.owner) && usableSeed(seed) ? seeded : undefined;
+  const hold = Boolean(member?.holdGuestRead || seedShown) && !authenticated && !signedOut;
   const cacheKey = `ranking:${owner}:${url}`;
   const [settled, setSettled] = useState<{ key: string; state: State<T> }>();
   const [attempt, setAttempt] = useState(0);
@@ -24,9 +44,13 @@ export function useRankingResource<T>(url: string, parse: (value: unknown) => T)
   const cached = useMemo<State<T> | undefined>(() => { if (storedValue === undefined) return undefined; try { return { status: "ready", data: parse(storedValue) }; } catch { return undefined; } }, [parse, storedValue]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || hold) return;
     const last = handled.current;
     handled.current = { cacheKey, attempt, epoch };
+    if (seed && seedShown && authenticated) {
+      if (!peekResource(cacheKey)) storeResource(cacheKey, seed.body);
+      spentSeeds.add(seed);
+    }
     if (peekResource(cacheKey)?.fresh) return;
     // A re-read caused only by a write elsewhere keeps the value on screen if it fails.
     const behind = (last.cacheKey === cacheKey && last.attempt === attempt && last.epoch !== epoch) || quiet.current;
@@ -55,14 +79,17 @@ export function useRankingResource<T>(url: string, parse: (value: unknown) => T)
     return () => controller.abort();
     // parse is a module-level schema parser; the request is keyed by url and the sign-in state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [url, ready, authenticated, attempt, cacheKey, epoch]);
+  }, [url, ready, authenticated, attempt, cacheKey, epoch, hold]);
 
   // The guest rows read during a stalled sign-in stay on screen while the member re-read of the same url runs.
   // Only guest rows carry over: another member's rows (with their own values) never show for a new owner.
-  const own = settled?.key === cacheKey ? settled.state : cached;
+  // While held, nothing read as a signed-out viewer is drawn.
+  const read = hold ? undefined : settled?.key === cacheKey ? settled.state : cached;
+  const own = read ?? seedShown;
+  const ownOwner = !read && seed && seedShown ? seed.owner : owner;
   const [lastReady, setLastReady] = useState<{ url: string; owner: string; state: State<T> }>();
-  if (own?.status === "ready" && (lastReady?.url !== url || lastReady.owner !== owner || lastReady.state !== own)) setLastReady({ url, owner, state: own });
-  const carried = lastReady && lastReady.url === url && (lastReady.owner === owner || lastReady.owner === "guest") ? lastReady.state : undefined;
+  if (own?.status === "ready" && (lastReady?.url !== url || lastReady.owner !== ownOwner || lastReady.state !== own)) setLastReady({ url, owner: ownOwner, state: own });
+  const carried = !hold && lastReady && lastReady.url === url && (lastReady.owner === owner || lastReady.owner === "guest") ? lastReady.state : undefined;
   const state: State<T> = own ?? carried ?? { status: "loading" };
   useLayoutEffect(() => { shown.current = state; });
   return { state, retry, refresh };

@@ -74,7 +74,7 @@ export function HomeGalleryPlaceholder({ locale, state = "loading", expectedPhot
 }
 
 /** 사진 구역(R8-DATA N2) + 숏츠 선반. 정상 0건만 "아직 없음"을 보이고, 로딩·실패는 같은 자리표시를 글 없이 둔다. 사진은 원본 비율로 모두 쌓고 열 끝을 맞춘다. 자리표시는 로딩·실패·0건일 때만 둔다. */
-export function HomeGallery({ locale, photos, hasMore, shorts, expectedPhotos }: { expectedPhotos?: readonly HomeGalleryPhoto[]; locale: AppLocale; photos: readonly HomeGalleryPhoto[] | HomeBlockPending; hasMore: boolean; shorts: readonly HomeShort[] | HomeBlockPending }) {
+export function HomeGallery({ locale, photos, hasMore, shorts, expectedPhotos, holdPhotos = false }: { /** The pictures are not requested yet: each tile keeps its place with an empty frame. */ holdPhotos?: boolean; expectedPhotos?: readonly HomeGalleryPhoto[]; locale: AppLocale; photos: readonly HomeGalleryPhoto[] | HomeBlockPending; hasMore: boolean; shorts: readonly HomeShort[] | HomeBlockPending }) {
   const v = values[locale];
   const list = typeof photos === "string" ? null : photos;
   const shortList = typeof shorts === "string" ? null : shorts;
@@ -85,8 +85,8 @@ export function HomeGallery({ locale, photos, hasMore, shorts, expectedPhotos }:
   return <section className={styles.block} aria-labelledby="home-gallery-heading" data-home-block="gallery">
     <FanSectionHeader variant="editorial" id="home-gallery-heading" title={v[1]!} action={more ? { href: `/gallery?locale=${locale}`, label: homeGalleryCopy[locale].viewAll } : undefined} />
     {mobile && desktop ? <>
-      <GalleryColumns columns={mobile} layout="mobile" showNew preview />
-      <GalleryColumns columns={desktop} layout="desktop" showNew preview />
+      <GalleryColumns columns={mobile} layout="mobile" showNew preview hold={holdPhotos} />
+      <GalleryColumns columns={desktop} layout="desktop" showNew preview hold={holdPhotos} />
     </> : reservation ? <>
       <GalleryReservation photos={reservation} layout="mobile" />
       <GalleryReservation photos={reservation} layout="desktop" />
@@ -99,22 +99,25 @@ export function HomeGallery({ locale, photos, hasMore, shorts, expectedPhotos }:
 }
 
 /** The photos laid into the layout's columns (`allocateGalleryColumns`). `caption` adds a line under each photo; `itemClassName` styles that item. */
-export function GalleryColumns({ columns, layout, caption, itemClassName, showNew = false, preview = false }: { showNew?: boolean; preview?: boolean; columns: readonly (readonly HomeGalleryPhoto[])[]; layout: "mobile" | "desktop"; caption?: (photo: HomeGalleryPhoto) => ReactNode; itemClassName?: string }) {
+export function GalleryColumns({ columns, layout, caption, itemClassName, showNew = false, preview = false, hold = false }: { hold?: boolean; showNew?: boolean; preview?: boolean; columns: readonly (readonly HomeGalleryPhoto[])[]; layout: "mobile" | "desktop"; caption?: (photo: HomeGalleryPhoto) => ReactNode; itemClassName?: string }) {
   const sizes = layout === "mobile"
     ? (preview ? "calc((100vw - 48px) / 3)" : "calc(50vw - 20px)")
     : (preview ? "217px" : "340px");
   return <div className={`${styles.photoColumns} ${layout === "mobile" ? styles.mobileOnly : styles.desktopOnly}`} data-home-measure="photos" data-gallery-layout={layout} style={preview ? { "--preview-columns": columns.length } as CSSProperties : undefined}>
     {columns.map((photos, index) => <ul key={index} className={styles.photoColumn}>
-      {photos.map(photo => <li key={photo.id} className={[styles.photo, itemClassName].filter(Boolean).join(" ")} style={preview ? { "--gallery-photo-ratio": `1 / ${galleryTileRatio(photo)}` } as CSSProperties : undefined} data-row="photo"><GalleryImage photo={photo} showNew={showNew} sizes={sizes} />{caption?.(photo)}</li>)}
+      {photos.map(photo => <li key={photo.id} className={[styles.photo, itemClassName].filter(Boolean).join(" ")} style={preview ? { "--gallery-photo-ratio": `1 / ${galleryTileRatio(photo)}` } as CSSProperties : undefined} data-row="photo"><GalleryImage photo={photo} showNew={showNew} sizes={sizes} small={preview} hold={hold} />{caption?.(photo)}</li>)}
     </ul>)}
   </div>;
 }
 
-export function GalleryImage({ photo, sizes, showNew = false }: { showNew?: boolean; photo: HomeGalleryPhoto; sizes: string }) {
+export function GalleryImage({ photo, sizes, showNew = false, small = false, hold = false }: { /** Ask for the preview-size copy of a content asset: the home tiles are at most 217px wide. */ small?: boolean; hold?: boolean; showNew?: boolean; photo: HomeGalleryPhoto; sizes: string }) {
   // Content assets recheck visibility on every request (private, no-store). Do not put them in the shared optimizer cache.
-  const unoptimized = (photo.image.url.startsWith("/api/content-assets/") || photo.image.url.startsWith("/api/groups/media/")) || bypassImageOptimization(photo.image.url);
-  const image = <Image className={styles.photoImage} style={{ "--gallery-photo-ratio": `1 / ${galleryTileRatio(photo)}` } as CSSProperties} src={photo.image.url} alt={photo.alt} width={photo.image.width} height={photo.image.height}
-    sizes={sizes} loading="lazy" unoptimized={unoptimized} />;
+  const contentAsset = photo.image.url.startsWith("/api/content-assets/");
+  const unoptimized = (contentAsset || photo.image.url.startsWith("/api/groups/media/")) || bypassImageOptimization(photo.image.url);
+  const ratioStyle = { "--gallery-photo-ratio": `1 / ${galleryTileRatio(photo)}` } as CSSProperties;
+  const image = hold ? <span className={`${styles.photoImage} ${styles.tile}`} style={ratioStyle} role="img" aria-label={photo.alt} data-photo-held />
+    : <Image className={styles.photoImage} style={ratioStyle} src={small && contentAsset ? `${photo.image.url}?size=preview` : photo.image.url} alt={photo.alt} width={photo.image.width} height={photo.image.height}
+      sizes={sizes} loading="lazy" unoptimized={unoptimized} />;
   if (!photo.sourceHref) return image;
   return <Link className={styles.photoLink} href={photo.sourceHref as Route}>
     {image}

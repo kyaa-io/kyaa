@@ -3,7 +3,7 @@
 -- mix, three pages at once on a two core database, while the same load's ranking read waits. The mix now asks for the
 -- candidates of the picked ids only, so the checks run for those. Which photo is public does not change: the same
 -- conditions decide, in the same function. The admin list still reads every candidate.
--- Rollback: supabase/rollback/20270118200000_home_gallery_mix_selected_candidates.sql.
+-- Rollback: supabase/rollback/20270119500000_home_gallery_mix_selected_candidates.sql.
 begin;
 set local lock_timeout = '5s';
 

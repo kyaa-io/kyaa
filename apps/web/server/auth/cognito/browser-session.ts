@@ -118,6 +118,16 @@ export async function readSession(request: Request, config: CognitoConfig, db = 
   }
   return { key, session };
 }
+/** The access token of the request's session as it is, for a server-drawn page. It never refreshes, writes or revokes:
+ * a token that is expired or about to expire is null, and the browser's own session read renews it. */
+export async function peekSession(request: Request, config: CognitoConfig, db = identityDatabase()): Promise<BrowserSession | null> {
+  const key = readCookie(request, SESSION_COOKIE);
+  if (!key || key.length !== 43) return null;
+  const encrypted = await rpc(db, "read_cognito_browser_session", { p_token_hash: digest(key) });
+  if (typeof encrypted !== "string") return null;
+  const session = sessionSchema.parse(unseal(encrypted, config.cookieSecret));
+  return session.sessionExpiresAt <= Date.now() || session.expiresAt <= Date.now() + 60_000 ? null : session;
+}
 export function requireOrigin(request: Request, config: CognitoConfig): void {
   if (request.headers.get("origin") !== config.origin || request.headers.get("sec-fetch-site") === "cross-site") throw cognitoDenied();
 }

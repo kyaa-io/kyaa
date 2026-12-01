@@ -1,4 +1,4 @@
--- Rollback of 20270118200000: the home gallery mix reads every candidate again, through the two argument function.
+-- Rollback of 20270119500000: the home gallery mix reads every candidate again, through the two argument function.
 begin;
 set local lock_timeout = '5s';
 

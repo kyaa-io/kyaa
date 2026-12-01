@@ -45,7 +45,9 @@ describe("gallery column allocation", () => {
     }
     const { container } = render(<HomeGallery locale="ko" photos={[...landscape, ...portrait]} hasMore={false} shorts={[]} />);
     for (const layout of ["mobile", "desktop"]) {
-      const img = container.querySelector(`[data-gallery-layout="${layout}"] img[src="${landscape[0]!.image.url}"]`);
+      const url = landscape[0]!.image.url;
+      // The home tiles ask for the preview-size copy of a content asset.
+      const img = container.querySelector(`[data-gallery-layout="${layout}"] img[src="${url.startsWith("/api/content-assets/") ? `${url}?size=preview` : url}"]`);
       expect(img).toHaveAttribute("width", "4032");
       expect(img).toHaveAttribute("height", "3024");
       expect(img).not.toHaveAttribute("srcset"); // direct no-store endpoint, never shared Next image cache

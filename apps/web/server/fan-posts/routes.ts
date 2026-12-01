@@ -19,7 +19,8 @@ import type { DukjilActionResult } from "@/features/passport/domain/dukjil-types
 
 export interface ContentDependencies extends FanpageDependencies {
   upload(owner: string, slug: string, bytes: Uint8Array): Promise<z.infer<typeof assetSchema>>;
-  download(path: string, thumbnail?: boolean): Promise<Blob>;
+  /** "thumbnail": the stored 240px copy. "preview": a smaller copy made for the home gallery tiles. Absent: the original. */
+  download(path: string, size?: "thumbnail" | "preview"): Promise<Blob>;
   translate(text: string, locale: AppLocale): Promise<{ translatedText: string; detectedSourceLocale?: string }>;
   /** One provider call for several texts; the answer has one entry per text, in order. */
   translateTexts(texts: readonly string[], locale: AppLocale): Promise<Array<{ translatedText: string; detectedSourceLocale?: string }>>;
@@ -341,7 +342,7 @@ export function createContentHandlers(deps: ContentDependencies) {
     asset: (request: Request, id: string) => run(async () => {
       z.uuid().parse(id); const p_app_user_id = await owner(request, true);
       const url = new URL(request.url), adminPreview = one(url, "admin");
-      const thumbnail = z.enum(["thumbnail"]).optional().parse(one(url, "size")) === "thumbnail";
+      const size = z.enum(["thumbnail", "preview"]).optional().parse(one(url, "size") ?? undefined);
       let raw: unknown;
       if (adminPreview !== undefined) {
         if (adminPreview !== "1") throw new Error("FAN_WEB_INVALID_INPUT");
@@ -350,7 +351,7 @@ export function createContentHandlers(deps: ContentDependencies) {
       } else raw = await deps.rpc("read_content_asset", { p_app_user_id, p_asset_id: id });
       if (raw === null) throw new Error("FAN_WEB_NOT_FOUND");
       const value = checked(z.object({ storagePath: z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/), mimeType: z.literal("image/webp") }).strict(), raw);
-      const bytes = await deps.download(value.storagePath, thumbnail);
+      const bytes = await deps.download(value.storagePath, size);
       return new Response(bytes, { headers: { "content-type": value.mimeType, "cache-control": "private, no-store", vary: "Authorization", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" } });
     }),
     report: (request: Request) => run(async () => {
