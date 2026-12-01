@@ -45,8 +45,18 @@
 .bookSkeleton img { display:block; inline-size:109.48%; max-inline-size:none; margin-inline-start:-4.63%; block-size:auto; filter:drop-shadow(0 8px 14px color-mix(in oklch, var(--color-ink) 7%, transparent)); }
 
 .guestScene { padding:0; border:0; background:transparent; }
+/* 표지 자리(그림 칸)는 그림이 오기 전·실패해도 800×1067 비율이다. 공용 장면의 justify-content:center 때문에 격자 열이 내용 폭을 따라가, 오기 전에는 0이었다. */
+.guestScene > [aria-hidden="true"] { grid-template-columns:minmax(0,1fr); aspect-ratio:800 / 1067; }
+.guestCover { position:relative; isolation:isolate; min-width:0; }
+.guestCover[data-cover="failed"] img { visibility:hidden; }
+.guestCoverSkeleton { position:absolute; z-index:-1; inset-block-start:0; inset-inline:0; margin-inline:auto; inline-size:min(100%,264px); aspect-ratio:800 / 1067; }
 .guestBook { min-width:0; }
 .guestBook > section { margin:0; }
+/* 미션북 로딩 자리: 실제 칸 높이(768 미만 136.8px, 이상 138.8px)와 열 수가 같다. */
+.guestBookSkeleton { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:136.8px; gap:var(--space-2); }
+.guestBookSkeleton > span { block-size:100%; }
+@media (min-width:768px) { .guestBookSkeleton { grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:138.8px; row-gap:var(--space-3); } }
+@media (min-width:1024px) { .guestBookSkeleton { grid-template-columns:repeat(5,minmax(0,1fr)); } }
 
 @media (min-width:768px) {
   .body { grid-template-columns:minmax(0,380px) minmax(0,1fr); gap:var(--space-8); }

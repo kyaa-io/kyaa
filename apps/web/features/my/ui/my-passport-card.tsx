@@ -1,7 +1,7 @@
 "use client";
 import { TierGuideInfo } from "@/features/rewards/ui/tier-guide-info";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import type { Route } from "next";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
@@ -218,10 +218,32 @@ export function MyPassportCardSkeleton({ title }: { title: string }) {
 /** 비로그인 패스포트 카드. 로그인 화면과 같은 외곽: 여권 그림과 로그인 버튼, 공개 미션북 9칸. 내 값은 내지 않는다. */
 const GUEST_PASSPORT_IMAGE = "/images/passport/passport-cover-closed.webp";
 
+/** 표지 그림이 오는 동안 같은 자리·크기의 스켈레톤을 그림 뒤에 둔다. 표지는 둘레가 투명해서 그림이 오면(실패해도) 걷는다. 실패하면 자리는 두고 깨진 그림 표시만 숨긴다. */
+function GuestCover({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [picture, setPicture] = useState<"loading" | "loaded" | "failed">("loading");
+  // 서버가 그린 그림은 화면 코드가 붙기 전에 끝났을 수 있어 load·error 이벤트를 놓친다.
+  useEffect(() => {
+    const image = box.current?.querySelector("img");
+    if (image?.complete) setPicture(image.naturalWidth > 0 ? "loaded" : "failed");
+  }, []);
+  return <div ref={box} className={styles.guestCover} data-cover={picture} onLoadCapture={() => setPicture("loaded")} onErrorCapture={() => setPicture("failed")}>
+    {picture === "loading" ? <FanSkeleton shape="block" className={styles.guestCoverSkeleton} /> : null}
+    {children}
+  </div>;
+}
+
+/** 공개 카탈로그를 읽는 동안에는 미션북 9칸과 같은 칸 수·열·높이의 자리를 둔다. */
+function GuestBook({ locale }: { locale: AppLocale }) {
+  return useDukjil()?.status === "loading"
+    ? <div className={styles.guestBookSkeleton} aria-hidden="true">{Array.from({ length: 9 }, (_, index) => <FanSkeleton shape="block" key={index} />)}</div>
+    : <GuestMissionBook locale={locale} wide headingLevel={3} />;
+}
+
 export function MyGuestPassportCard({ locale, labels, compact = false }: { locale: AppLocale; labels: Pick<MyPassportLabels, "title" | "detail">; compact?: boolean }) {
   return <section className={`${styles.card} ${styles.guest} ${compact ? styles.compact : ""}`} aria-label={labels.title}>
     <header><FanHeading>{labels.title}</FanHeading><FanSectionLink href={`/passports?locale=${locale}`}>{labels.detail}</FanSectionLink></header>
-    <FanLoginScene className={styles.guestScene} cover={{ src: GUEST_PASSPORT_IMAGE, width: 800, height: 1067 }} items={[]} action={<GuestLoginAction locale={locale} returnTo={`/my?locale=${locale}`} variant="primary" fullWidth />} />
-    <div className={styles.guestBook}><DukjilProvider locale={locale}><GuestMissionBook locale={locale} wide headingLevel={3} /></DukjilProvider></div>
+    <GuestCover><FanLoginScene className={styles.guestScene} cover={{ src: GUEST_PASSPORT_IMAGE, width: 800, height: 1067 }} items={[]} action={<GuestLoginAction locale={locale} returnTo={`/my?locale=${locale}`} variant="primary" fullWidth />} /></GuestCover>
+    <div className={styles.guestBook}><DukjilProvider locale={locale}><GuestBook locale={locale} /></DukjilProvider></div>
   </section>;
 }
