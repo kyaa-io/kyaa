@@ -5,6 +5,7 @@ vi.mock("@/server/config/env", () => ({ loadServerEnv: () => ({ PRIVY_APP_SECRET
 vi.mock("@/server/fanpage/dependencies", () => ({ createFanpageDependencies: () => state }));
 vi.mock("@/server/dukjil/creator-id", () => ({ resolveCreatorId: vi.fn(async () => null) }));
 import { GET } from "./route";
+import { clearHomePublicReads } from "@/server/home/home-public-reads";
 // Real DB answers regenerated after 20261220150000 with supabase/tests/home_ranking_metrics_answers.sql.
 // SQL emits coordinates; the HTTP route adds the viewer-bound signature.
 import answers from "./v2-answers.fixture.json";
@@ -15,7 +16,7 @@ type Answer = Record<string, unknown> & { rows: Record<string, unknown>[] };
 const answer = (name: string) => (answers as Record<string, Answer>)[name]!;
 const ME = "11111111-1111-4111-8111-111111111111";
 
-beforeEach(() => { vi.clearAllMocks(); state.authorize.mockResolvedValue({ appUserId: ME }); });
+beforeEach(() => { vi.clearAllMocks(); clearHomePublicReads(); state.authorize.mockResolvedValue({ appUserId: ME }); });
 /** The fixture's day is in the past by the time the test runs, so the route asks ensure_home_rankings; it answers "nothing built" here. */
 function serve(name: string) {
   state.rpc.mockImplementation(async (fn: string) => fn === "ensure_home_rankings" ? { day: "2026-11-09", built: false } : answer(name));
@@ -142,3 +143,16 @@ for (const [period, viewer] of [["all", true], ["day", false]] as const) {
     else expect(body.me).toBeNull();
   });
 }
+
+it("builds a signed-out list once for many readers, and never shares a list read with a token", async () => {
+  serve("ready:fans:hearts");
+  const url = "https://byus.test/api/rankings/home?kind=fans&metric=hearts&locale=ko";
+  const guests = await Promise.all(Array.from({ length: 10 }, () => GET(new Request(url))));
+  expect(guests.every(response => response.status === 200)).toBe(true);
+  const reads = state.rpc.mock.calls.filter(([fn]) => fn === "read_home_fan_ranking_v2").length;
+  expect(reads).toBeGreaterThan(0);
+  await GET(new Request(url));
+  expect(state.rpc.mock.calls.filter(([fn]) => fn === "read_home_fan_ranking_v2").length).toBe(reads);
+  await GET(new Request(url, { headers: { authorization: "Bearer t" } }));
+  expect(state.rpc.mock.calls.filter(([fn]) => fn === "read_home_fan_ranking_v2").length).toBeGreaterThan(reads);
+});

@@ -1,5 +1,6 @@
 import "server-only";
 import { createShortSharedCache } from "../cache/short-shared-cache";
+import { createSharedPublicResponses } from "../cache/shared-public-response";
 
 /**
  * The public reads of the home page (banners, slot banners, notices, shorts; the gallery pool caches itself in its repository) are the same for every visitor of a locale.
@@ -32,4 +33,12 @@ export function readHomePublic<T>(name: HomePublicRead, locale: string, variant:
 
 export function clearHomePublicReads() {
   cache.clear();
+  sharedHomeRankingAnswers.clear();
+  sharedBannerSlotAnswers.clear();
 }
+
+const publicAnswerOptions = { ttlMs: HOME_PUBLIC_TTL_MS, staleMs: HOME_PUBLIC_STALE_MS, slowMs: HOME_PUBLIC_SLOW_MS, failureCooldownMs: HOME_PUBLIC_FAILURE_COOLDOWN_MS };
+/** Signed-out answers of /api/rankings/home: every home visitor reads two lists, which depend only on the address when no token is sent. */
+export const sharedHomeRankingAnswers = createSharedPublicResponses(publicAnswerOptions);
+/** Answers of /api/public/banner-slots: the member-event popup asks it every 15 s on every page. The answer depends only on the address. */
+export const sharedBannerSlotAnswers = createSharedPublicResponses(publicAnswerOptions);

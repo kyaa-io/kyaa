@@ -58,6 +58,11 @@ function hiddenUntil(key: string) {
   return 0;
 }
 
+/** How often an open page looks for a new popup, and how a failing look backs off (30 s, 60 s, then every 120 s). */
+const POPUP_REFRESH_MS = 60_000;
+const POPUP_RETRY_MS = 30_000;
+const POPUP_RETRY_MAX_MS = 120_000;
+
 export function MemberEventPopup() {
   const { locale } = useAppLocale();
   const { ready, authenticated, ownerKey, request } = useGroupRequest();
@@ -76,7 +81,17 @@ export function MemberEventPopup() {
     if (!lookup) return;
     const requestLookup = lookup;
     const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let failures = 0;
+    let waiting = false;
+    // Every page of every open tab asks this, so a hidden tab waits until it is seen again, and a failing server is asked less often (12/02 06:10).
+    function next() {
+      clearTimeout(timer);
+      if (document.visibilityState === "hidden") { waiting = true; return; }
+      timer = setTimeout(refresh, failures ? Math.min(POPUP_RETRY_MS * 2 ** (failures - 1), POPUP_RETRY_MAX_MS) : POPUP_REFRESH_MS);
+    }
+    function visible() { if (waiting && document.visibilityState === "visible") { waiting = false; void refresh(); } }
+    document.addEventListener("visibilitychange", visible);
     async function refresh() {
       const url = (area: string) => `/api/public/banner-slots?area=${area}&locale=${locale}`;
       const [event, chemi] = await Promise.allSettled([
@@ -92,10 +107,11 @@ export function MemberEventPopup() {
       const candidates = [event, chemi].flatMap(item =>
         item.status === "fulfilled" && item.value ? [item.value] : []);
       setResult({ lookup: requestLookup, candidates });
-      timer = setTimeout(refresh, 15_000);
+      failures = event.status === "rejected" || chemi.status === "rejected" ? failures + 1 : 0;
+      next();
     }
     void refresh();
-    return () => { controller.abort(); clearTimeout(timer); };
+    return () => { controller.abort(); clearTimeout(timer); document.removeEventListener("visibilitychange", visible); };
   }, [lookup, locale, request, member, promo]);
 
   useEffect(() => {

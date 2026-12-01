@@ -8,7 +8,7 @@ const record = { role: "profile", revision: 2, binding: { asset, alt: { ko: "프
 describe("public image role reader", () => {
   afterEach(() => vi.useRealTimers());
 
-  it.each([502, 503, 504, 520, 521, 522, 523, 524])("recovers from a transient %s without changing the published read", async (status) => {
+  it.each([502, 503, 520, 521, 522, 523])("recovers from a transient %s without changing the published read", async (status) => {
     vi.useFakeTimers();
     const rpc = vi.fn()
       .mockResolvedValueOnce({ data: null, error: { message: "gateway unavailable" }, status })
@@ -28,7 +28,13 @@ describe("public image role reader", () => {
     const assertion = expect(result).rejects.toThrow("public image role read failed: gateway unavailable");
     await vi.runAllTimersAsync();
     await assertion;
-    expect(rpc).toHaveBeenCalledTimes(3);
+    expect(rpc).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([504, 524])("does not ask an overloaded database again after a %s timeout", async (status) => {
+    const rpc = vi.fn().mockResolvedValue({ data: null, error: { message: "timeout" }, status });
+    await expect(new SupabasePublicImageRoleReader({ rpc } as never).readCelebrityPhotoSetsBySlug(["creator-a"])).rejects.toThrow("public image role read failed: timeout");
+    expect(rpc).toHaveBeenCalledTimes(1);
   });
 
   it("does not retry permanent failures", async () => {

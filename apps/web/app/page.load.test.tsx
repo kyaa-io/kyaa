@@ -85,3 +85,22 @@ describe("home under a crowd (5 requests/s for 3 minutes)", () => {
     expect(answered).toBe(true);
   });
 });
+
+describe("home with a database that does not answer and nothing cached yet", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    clearHomePublicReads();
+    db.down = false; db.slowMs = 60_000;
+  });
+  afterEach(() => { vi.useRealTimers(); db.slowMs = 0; });
+
+  it("draws each section as failed after 5 s instead of holding the page open", async () => {
+    const queries = await renderHome("en");
+    const results: Record<string, Settled> = {};
+    for (const [name, query] of Object.entries(queries)) void query.then(result => { results[name] = result; });
+    await vi.advanceTimersByTimeAsync(4_999);
+    expect(Object.keys(results)).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(Object.values(results).map(result => result.status)).toEqual(["rejected", "rejected", "rejected", "rejected", "rejected"]);
+  });
+});

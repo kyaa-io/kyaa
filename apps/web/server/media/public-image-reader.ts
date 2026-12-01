@@ -27,8 +27,9 @@ export class SupabasePublicImageRoleReader implements PublicImageRoleReader {
     const responses = await Promise.all(chunks.map(async (slugs) => {
       const args = { p_owner_type: ownerType, p_slugs: slugs };
       let response = await this.db.rpc("read_published_public_image_roles", args);
-      // This RPC only reads published roles; the SDK does not retry POST gateway failures.
-      for (let attempt = 0; attempt < 2 && response.error && [502, 503, 504, 520, 521, 522, 523, 524].includes(response.status); attempt++) {
+      // This RPC only reads published roles; the SDK does not retry POST gateway failures. One more try for a dropped connection only:
+      // a timeout (504, 524) means the database is already overloaded, and on 12/02 06:10 asking again tripled the calls into it.
+      for (let attempt = 0; attempt < 1 && response.error && [502, 503, 520, 521, 522, 523].includes(response.status); attempt++) {
         await new Promise(resolve => setTimeout(resolve, 100 * 2 ** attempt));
         response = await this.db.rpc("read_published_public_image_roles", args);
       }
