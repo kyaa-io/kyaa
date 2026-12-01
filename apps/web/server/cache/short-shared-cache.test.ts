@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createShortSharedCache } from "./short-shared-cache";
+import { createShortSharedCache, ShortSharedCacheTimeoutError } from "./short-shared-cache";
 
 const gate = () => { let open!: (value: string) => void; const promise = new Promise<string>(resolve => { open = resolve; }); return { promise, open }; };
 
@@ -58,5 +58,85 @@ describe("short shared cache", () => {
     expect(load).toHaveBeenCalledTimes(1);
     await cache.read("c", load);
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  describe("old value on failure", () => {
+    it("serves the last good value for up to staleOnErrorMs when the read fails, then gives the error", async () => {
+      let time = 0;
+      const onStale = vi.fn();
+      const cache = createShortSharedCache<string>({ ttlMs: 1000, staleOnErrorMs: 600_000, onStale, now: () => time });
+      expect(await cache.read("k", async () => "good")).toBe("good");
+      const failing = vi.fn(async () => { throw new Error("db down"); });
+      time = 5000;
+      expect(await cache.read("k", failing)).toBe("good");
+      expect(onStale).toHaveBeenCalledWith("k", "error", 5000);
+      time = 599_999;
+      expect(await cache.read("k", failing)).toBe("good");
+      time = 600_000 + 1;
+      await expect(cache.read("k", failing)).rejects.toThrow("db down");
+    });
+
+    it("never serves an old value when staleOnErrorMs is not set", async () => {
+      let time = 0;
+      const cache = createShortSharedCache<string>({ ttlMs: 1000, now: () => time });
+      await cache.read("k", async () => "good");
+      time = 2000;
+      await expect(cache.read("k", async () => { throw new Error("db down"); })).rejects.toThrow("db down");
+    });
+
+    it("replaces the old value as soon as a read succeeds again", async () => {
+      let time = 0;
+      const cache = createShortSharedCache<string>({ ttlMs: 1000, staleOnErrorMs: 600_000, now: () => time });
+      await cache.read("k", async () => "one");
+      time = 2000;
+      expect(await cache.read("k", async () => "two")).toBe("two");
+      time = 2500;
+      expect(await cache.read("k", async () => { throw new Error("x"); })).toBe("two");
+    });
+  });
+
+  describe("read time limit", () => {
+    it("stops waiting after readTimeoutMs and serves the old value; the read finishes in the background and fills the cache", async () => {
+      vi.useFakeTimers();
+      try {
+        let time = 0;
+        const onStale = vi.fn();
+        const cache = createShortSharedCache<string>({ ttlMs: 1000, staleOnErrorMs: 600_000, readTimeoutMs: 5000, onStale, now: () => time });
+        await cache.read("k", async () => "old");
+        time = 2000;
+        const slow = gate();
+        const load = vi.fn(() => slow.promise);
+        const waiting = cache.read("k", load);
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(await waiting).toBe("old");
+        expect(onStale).toHaveBeenCalledWith("k", "timeout", 2000);
+        // A second caller joins the read that is still running instead of asking the database again.
+        const second = cache.read("k", load);
+        slow.open("new");
+        expect(await second).toBe("new");
+        expect(load).toHaveBeenCalledTimes(1);
+        expect(await cache.read("k", load)).toBe("new");
+      } finally { vi.useRealTimers(); }
+    });
+
+    it("rejects with a timeout error when there is no old value, and a late failure is not an unhandled rejection", async () => {
+      vi.useFakeTimers();
+      try {
+        const cache = createShortSharedCache<string>({ ttlMs: 1000, readTimeoutMs: 5000 });
+        const slow = gate();
+        const waiting = cache.read("k", () => slow.promise.then(() => { throw new Error("late"); }));
+        const rejected = expect(waiting).rejects.toBeInstanceOf(ShortSharedCacheTimeoutError);
+        await vi.advanceTimersByTimeAsync(5000);
+        await rejected;
+        slow.open("");
+        await vi.advanceTimersByTimeAsync(0);
+        expect(await cache.read("k", async () => "ok")).toBe("ok");
+      } finally { vi.useRealTimers(); }
+    });
+
+    it("does not time out a read that finishes in time", async () => {
+      const cache = createShortSharedCache<string>({ ttlMs: 1000, readTimeoutMs: 5000 });
+      expect(await cache.read("k", async () => "fast")).toBe("fast");
+    });
   });
 });
