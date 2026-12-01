@@ -1,7 +1,7 @@
 "use client";
 import { useMileageDisplay } from "@/i18n/mileage-display";
 import { formatMileage } from "@/i18n/format-mileage";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { ChevronDown, ChevronUp, Heart } from "@/components/fan-ui/fan-icons";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
@@ -54,6 +54,9 @@ export function nextReadDelay(random = Math.random) {
  * Spread out like this, a crowd of open tabs does not ask a struggling server again all at the same moment (12/02 06:10). */
 export const RANKING_RETRY_DELAYS_MS = [2_000, 4_000, 8_000] as const;
 const RANKING_RETRY_SPREAD_MS = 1_000;
+/** After each press of 다시 시도 the next press waits 2 s, then 4 s, then 8 s (a press meanwhile runs when the wait ends), so pressing
+ * again and again cannot pile reads on a struggling server. */
+export const RANKING_RETRY_PRESS_GAPS_MS = [2_000, 4_000, 8_000] as const;
 export function useLiveRanking<T extends { computedAt: string | null }>(url: string, parse: (value: unknown) => T, member?: { seed: RankingSeed | null; holdGuestRead: boolean }) {
   const { state, retry, refresh } = useRankingResource(url, parse, member);
   const data = state.status === "ready" ? state.data : null;
@@ -68,6 +71,19 @@ export function useLiveRanking<T extends { computedAt: string | null }>(url: str
     const timer = setTimeout(() => { retries.current += 1; retry(); }, delay + Math.floor(Math.random() * RANKING_RETRY_SPREAD_MS));
     return () => clearTimeout(timer);
   }, [failed, data, retry, url]);
+  const presses = useRef({ count: 0, nextAt: 0, timer: undefined as ReturnType<typeof setTimeout> | undefined });
+  useEffect(() => { if (data) presses.current.count = 0; }, [data]);
+  useEffect(() => { const press = presses.current; return () => clearTimeout(press.timer); }, []);
+  const pressRetry = useCallback(() => {
+    const press = presses.current;
+    if (press.timer) return;
+    const now = Date.now();
+    const at = Math.max(now, press.nextAt);
+    press.nextAt = at + RANKING_RETRY_PRESS_GAPS_MS[Math.min(press.count, RANKING_RETRY_PRESS_GAPS_MS.length - 1)];
+    press.count += 1;
+    if (at === now) { retry(); return; }
+    press.timer = setTimeout(() => { press.timer = undefined; retry(); }, at - now);
+  }, [retry]);
   const due = useRef(0);
   useEffect(() => {
     if (!data) return;
@@ -86,7 +102,7 @@ export function useLiveRanking<T extends { computedAt: string | null }>(url: str
     document.addEventListener("visibilitychange", back);
     return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", back); };
   }, [data, refresh]);
-  return { state, retry };
+  return { state, retry: pressRetry };
 }
 export type Live<T extends { computedAt: string | null }> = ReturnType<typeof useLiveRanking<T & { fetchedAt?: string }>>;
 

@@ -237,6 +237,47 @@ it("tries a failed first read again by itself 3 times, further apart each time, 
   }
 });
 
+it("gives up a ranking read the server does not answer after 8 s, so the list does not stay loading", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    const fetcher = vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((_, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+    }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<RankingBoard locale="ko" />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(7_999); });
+    expect(screen.queryAllByRole("button", { name: "다시 시도" })).toHaveLength(0);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(screen.getAllByRole("button", { name: "다시 시도" })).toHaveLength(2);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("rests the retry button 2 s, 4 s, then 8 s between presses; a press meanwhile runs when the rest ends", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  try {
+    vi.spyOn(Math, "random").mockReturnValue(0.999);
+    const fetcher = vi.fn(async () => new Response("no", { status: 503 }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<RankingBoard locale="ko" />);
+    await vi.waitFor(() => expect(screen.getAllByRole("button", { name: "다시 시도" })).toHaveLength(2));
+    const fans = () => fetcher.mock.calls.filter(([url]) => String(url).includes("kind=fans")).length;
+    const press = async () => { await act(async () => { fireEvent.click(screen.getAllByRole("button", { name: "다시 시도" })[0]!); await vi.advanceTimersByTimeAsync(0); }); };
+    const start = fans();
+    await press();
+    expect(fans()).toBe(start + 1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    await press();
+    expect(fans()).toBe(start + 1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_500); });
+    expect(fans()).toBe(start + 2);
+  } finally {
+    vi.mocked(Math.random).mockRestore();
+    vi.useRealTimers();
+  }
+});
+
 it("counts the update line from the server time every ten seconds, stops hidden, and shows the Korean-time stamp after an hour or when stale", async () => {
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
   try {
