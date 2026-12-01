@@ -1,6 +1,9 @@
 /* GA4 consent bar: sits right under the shared header until the visitor chooses, and the page moves down by its height, so it
  * covers neither the header nor a screen's own buttons (full-screen scenes shrink by the same height). A screen without that
- * header gets it at the top and moves down. The same place on every screen. Neutral only (H6). `top` is set by the owner. */
+ * header gets it at the top and moves down. The same place on every screen. Neutral only (H6). Two lines on a phone (the
+ * question, then the policy link with the two buttons), one line from 48rem. `top` is set by the owner once scripts run. */
+:global(:root):has(.bar) { --analytics-consent-block: calc(var(--space-16) + var(--space-4)); }
+
 .bar {
   position: fixed;
   z-index: var(--z-dropdown);
@@ -9,6 +12,7 @@
   display: flex;
   align-items: center;
   box-sizing: border-box;
+  min-block-size: calc(var(--analytics-consent-block) + env(safe-area-inset-top));
   padding-block: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-2);
   padding-inline: var(--space-4);
   border-bottom: 1px solid var(--color-line);
@@ -16,7 +20,27 @@
   color: var(--color-ink);
 }
 
-.bar[data-under-header] { padding-block: var(--space-2); }
+.bar[data-under-header] { min-block-size: var(--analytics-consent-block); padding-block: var(--space-2); }
+
+/* Before scripts run. The bar is in the server HTML and the same block height is its room, so the first paint already has
+ * both and nothing moves later. These rules stop matching when the owner takes over (it drops data-analytics-consent-reserve
+ * and sets the same two variables from the measured bar). A visitor who has chosen gets neither (root layout script). */
+:global(:root:not([data-analytics-consent="chosen"])):has(.bar[data-analytics-consent-reserve]) {
+  --analytics-consent-height: calc(var(--analytics-consent-block) + env(safe-area-inset-top));
+}
+
+:global(:root:not([data-analytics-consent="chosen"])):has(.bar[data-analytics-consent-reserve]):has(:global([data-fan-site-header])):not(:has(:global(:is([data-fan-route-immersive], [data-fan-route-not-found], [data-ask-step])))) {
+  --analytics-consent-height: initial;
+  --analytics-consent-under-header: var(--analytics-consent-block);
+}
+
+:global(:root):has(:global([data-fan-site-header])):not(:has(:global(:is([data-fan-route-immersive], [data-fan-route-not-found], [data-ask-step])))) .bar[data-analytics-consent-reserve] {
+  top: var(--fan-site-header-block, calc(var(--space-16) + var(--space-1)));
+  min-block-size: var(--analytics-consent-block);
+  padding-block: var(--space-2);
+}
+
+:global(:root[data-analytics-consent="chosen"]) .bar[data-analytics-consent-reserve] { display: none; }
 
 /* The room at the top of a screen with no shared header. Screens that move their own top row down are left out. */
 .space { height: var(--analytics-consent-height, 0px); }
@@ -24,19 +48,18 @@
 
 .inner {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-1);
   width: 100%;
   max-width: var(--band-read);
   margin-inline: auto;
+  font-size: var(--fan-metadata-size);
+  line-height: var(--fan-description-leading);
 }
 
 .copy {
-  flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  font-size: var(--fan-metadata-size);
-  line-height: var(--fan-description-leading);
   overflow-wrap: anywhere;
 }
 
@@ -60,8 +83,35 @@
   content: "";
 }
 
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
 .actions {
   display: flex;
   flex: none;
   gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+@media (min-width: 48rem) {
+  :global(:root):has(.bar) { --analytics-consent-block: calc(var(--space-12) + var(--space-2)); }
+
+  .inner {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .copy { flex: 0 1 auto; }
+
+  .choice {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+  }
 }

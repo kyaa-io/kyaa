@@ -27,6 +27,7 @@ import { AcquisitionSessionTracker } from "../features/analytics/client/acquisit
 import { OutboundLinkTracker } from "../features/analytics/client/outbound-link-tracker";
 import { PageViewTracker } from "../features/analytics/client/page-view-tracker";
 import { GoogleAnalytics } from "../features/analytics/client/google-analytics";
+import { ANALYTICS_CONSENT_PREPAINT_SCRIPT } from "../features/analytics/client/analytics-consent";
 import { AwsPerformanceTelemetry } from "../features/analytics/client/aws-performance-telemetry";
 import { DeferredRootClients } from "../components/deferred-root-clients";
 import { BYUS_BRAND_ICONS } from "./brand-icons";
@@ -98,10 +99,13 @@ export default async function RootLayout({
   const pageCarriesAdsense = requestHeaders.get("x-byus-adsense") === "1";
   const { authProvider, privyAppId, appleLoginEnabled, testAccountLoginEnabled, ga4MeasurementId } = publicRuntimeConfig();
   return (
-    <html lang={locale}>
+    // The pre-paint script below may add data-analytics-consent to this element before React reads it.
+    <html lang={locale} suppressHydrationWarning>
       {/* AdSense site ownership: the snippet in the server HTML head of every page, on kyaa.io only (proxy decides x-byus-adsense). */}
       {pageCarriesAdsense ? <head><script async src={ADSENSE_SCRIPT_SRC} crossOrigin="anonymous" /></head> : null}
       <body>
+        {/* Before anything is painted: a visitor who already chose about visit statistics gets no consent bar and no room for it. */}
+        {ga4MeasurementId ? <script dangerouslySetInnerHTML={{ __html: ANALYTICS_CONSENT_PREPAINT_SCRIPT }} /> : null}
         {rewardedExchange.enabled && <meta name="kyaa-rewarded-ad-unit" content={rewardedExchange.adUnit} />}
         <CreatorNameSeed names={creatorNames} />
         <LocaleProvider initialLocale={locale}>
@@ -117,10 +121,11 @@ export default async function RootLayout({
         <AuthRoot authProvider={authProvider} privyAppId={privyAppId} appleLoginEnabled={appleLoginEnabled} testAccountLoginEnabled={testAccountLoginEnabled}>
           <DeferredRootClients slot="before" />
           {isAwsHosting() && <AwsPerformanceTelemetry />}
+          {/* Outside any Suspense boundary: the consent bar must be in the first piece of HTML, not revealed after it. */}
+          {ga4MeasurementId && <GoogleAnalytics measurementId={ga4MeasurementId} />}
           <Suspense fallback={null}>
             <AcquisitionSessionTracker />
             <PageViewTracker />
-            {ga4MeasurementId && <GoogleAnalytics measurementId={ga4MeasurementId} />}
             <OutboundLinkTracker />
             <LandingBrowserDialog locale={locale} />
           </Suspense>

@@ -3,16 +3,16 @@ import type { TranslatedMessage } from "../messages";
 /** GA4 consent bar. Legal wording is not final: only the policy link carries legal weight (user decision pending). */
 export const messages = {
   "analyticsConsentQuestion": {
-    "ja": "訪問統計にGoogleアナリティクスを使ってもよいですか？",
+    "ja": "訪問統計にGoogle Analyticsを使ってもよいですか？",
     "zh-Hans": "可以使用 Google Analytics 统计访问数据吗？",
     "zh-Hant": "可以使用 Google Analytics 統計造訪資料嗎？",
-    "es": "¿Podemos usar Google Analytics para las estadísticas de visitas?",
-    "id": "Boleh kami pakai Google Analytics untuk statistik kunjungan?",
-    "vi": "Chúng tôi dùng Google Analytics để thống kê lượt truy cập được không?",
+    "es": "¿Usar Google Analytics para estadísticas de visitas?",
+    "id": "Pakai Google Analytics untuk statistik kunjungan?",
+    "vi": "Dùng Google Analytics để thống kê lượt truy cập?",
     "th": "ใช้ Google Analytics เพื่อสถิติการเข้าชมได้ไหม",
-    "pt": "Podemos usar o Google Analytics para estatísticas de visitas?",
-    "fr": "Pouvons-nous utiliser Google Analytics pour les statistiques de visite ?",
-    "ru": "Можно использовать Google Analytics для статистики посещений?"
+    "pt": "Usar o Google Analytics para estatísticas de visitas?",
+    "fr": "Google Analytics pour les statistiques de visite ?",
+    "ru": "Google Analytics для статистики посещений?"
   },
   "analyticsConsentPolicy": {
     "ja": "プライバシーポリシー",
@@ -24,7 +24,7 @@ export const messages = {
     "th": "นโยบายความเป็นส่วนตัว",
     "pt": "Privacidade",
     "fr": "Confidentialité",
-    "ru": "Конфиденциальность"
+    "ru": "Приватность"
   },
   "analyticsConsentDecline": {
     "ja": "拒否",

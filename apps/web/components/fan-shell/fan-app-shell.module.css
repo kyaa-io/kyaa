@@ -19,6 +19,12 @@
   font-family:inherit;
 }
 .frame *, .frame *::before, .frame *::after { box-sizing: border-box; }
+/* The header's own height at the root, for the visit-statistics consent bar before scripts run (it sits right under it). */
+:global(:root):has(.header) { --fan-site-header-block: 68px; }
+@media (min-width: 64rem) {
+  :global(:root):has(.header) { --fan-site-header-block: 88px; }
+  :global(:root):has(.groupsNavigation.header) { --fan-site-header-block: 72px; }
+}
 .frame :is(input, textarea, select) {
   scroll-margin-top: calc(var(--fan-header-height) + 16px);
   scroll-margin-bottom: calc(80px + env(safe-area-inset-bottom));

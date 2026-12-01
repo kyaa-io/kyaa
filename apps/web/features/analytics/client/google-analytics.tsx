@@ -55,9 +55,11 @@ export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
     if (sendGa4PageView(pathname)) lastPath.current = pathname;
   }, [id, choice, pathname]);
 
-  if (!id || choice === "unread" || (choice !== null && !reopened)) return null;
+  // Not read yet (the server HTML and the first client render): the bar is already there, so nothing moves when it is.
+  const pending = choice === "unread";
+  if (!id || (!pending && choice !== null && !reopened)) return null;
   if (!reopened && pathname && staffPath.test(pathname)) return null;
-  return <ConsentBar onChoose={(value) => writeAnalyticsConsent(value)} />;
+  return <ConsentBar pending={pending} onChoose={(value) => writeAnalyticsConsent(value)} />;
 }
 
 // A full-screen scene laid over the shared header (케미 질문): there the bar takes the top of the screen.
@@ -102,7 +104,11 @@ function placeConsentBar(bar: HTMLElement): () => void {
   };
 }
 
-function ConsentBar({ onChoose }: { onChoose: (choice: AnalyticsConsent) => void }) {
+/**
+ * While `pending` the stylesheet alone reserves the room and places the bar (the pre-paint script in the root layout hides
+ * both for a visitor who has chosen). Only a bar that is known to be wanted is measured and marked for other owners.
+ */
+function ConsentBar({ pending, onChoose }: { pending: boolean; onChoose: (choice: AnalyticsConsent) => void }) {
   const locale = usePageLocale();
   const copy = {
     region: analyticsConsentText(locale, "region"), question: analyticsConsentText(locale, "question"),
@@ -111,15 +117,18 @@ function ConsentBar({ onChoose }: { onChoose: (choice: AnalyticsConsent) => void
   const privacy = (locale === "ko" ? "/privacy" : `/privacy?locale=${locale}`) as Route;
   const bar = useRef<HTMLElement>(null);
   // Before paint, so no frame shows the bar over the header or over a screen's first buttons.
-  useLayoutEffect(() => bar.current ? placeConsentBar(bar.current) : undefined, []);
+  useLayoutEffect(() => !pending && bar.current ? placeConsentBar(bar.current) : undefined, [pending]);
   return <>
     <div className={styles.space} aria-hidden="true" />
-    <section ref={bar} className={styles.bar} data-analytics-consent-bar="" aria-label={copy.region}>
+    <section ref={bar} className={styles.bar} data-analytics-consent-bar={pending ? undefined : ""} data-analytics-consent-reserve={pending ? "" : undefined} aria-label={copy.region}>
       <div className={styles.inner}>
-        <p className={styles.copy}>{copy.question} <Link href={privacy} className={styles.policy}>{copy.policy}</Link></p>
-        <div className={styles.actions}>
-          <FanAction size="sm" onClick={() => onChoose("denied")}>{copy.decline}</FanAction>
-          <FanAction size="sm" onClick={() => onChoose("granted")}>{copy.allow}</FanAction>
+        <p className={styles.copy}>{copy.question}</p>
+        <div className={styles.choice}>
+          <Link href={privacy} className={styles.policy}>{copy.policy}</Link>
+          <div className={styles.actions}>
+            <FanAction size="sm" onClick={() => onChoose("denied")}>{copy.decline}</FanAction>
+            <FanAction size="sm" onClick={() => onChoose("granted")}>{copy.allow}</FanAction>
+          </div>
         </div>
       </div>
     </section>

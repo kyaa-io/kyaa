@@ -21,6 +21,12 @@ export function readAnalyticsConsent(now = Date.now()): AnalyticsConsent | null 
   }
 }
 
+/**
+ * Runs from the server HTML before the consent bar is parsed: with a stored choice that readAnalyticsConsent would accept,
+ * the bar the server drew and its room are not shown. Keep the two rules the same.
+ */
+export const ANALYTICS_CONSENT_PREPAINT_SCRIPT = `try{var c=JSON.parse(localStorage.getItem("${STORAGE_KEY}")),n=Date.now();if(c&&(c.choice==="granted"||c.choice==="denied")&&typeof c.at==="number"&&c.at<=n+60000&&n-c.at<=${ANALYTICS_CONSENT_TTL_MS})document.documentElement.setAttribute("data-analytics-consent","chosen")}catch(e){}`;
+
 export function writeAnalyticsConsent(choice: AnalyticsConsent, now = Date.now()): void {
   try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ choice, at: now })); } catch { /* the choice still applies to this page */ }
   window.dispatchEvent(new CustomEvent<AnalyticsConsent>(CHANGE_EVENT, { detail: choice }));
@@ -56,8 +62,8 @@ export function onAnalyticsConsentAvailability(listener: (value: boolean) => voi
 }
 
 const mongolianConsent = {
-  question: "Зочлолтын статистик гаргахын тулд Google Analytics ашиглаж болох уу?",
-  policy: "Нууцлалын бодлого",
+  question: "Зочлолтын статистикт Google Analytics ашиглах уу?",
+  policy: "Нууцлал",
   decline: "Татгалзах",
   allow: "Зөвшөөрөх",
   settings: "Зочлолтын статистикийн тохиргоо",

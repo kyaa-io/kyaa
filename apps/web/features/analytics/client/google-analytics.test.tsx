@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const navigation = vi.hoisted(() => ({ pathname: "/" }));
@@ -7,7 +8,7 @@ vi.mock("@/components/fan-ui/fan-action", () => ({
   FanAction: ({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) => <button type="button" onClick={onClick}>{children}</button>,
 }));
 import { GoogleAnalytics } from "./google-analytics";
-import { openAnalyticsConsent } from "./analytics-consent";
+import { ANALYTICS_CONSENT_PREPAINT_SCRIPT, ANALYTICS_CONSENT_TTL_MS, openAnalyticsConsent, readAnalyticsConsent } from "./analytics-consent";
 import { resetGa4ForTests, sendGa4Event } from "./ga4-client";
 
 const scripts = () => document.querySelectorAll('script[src^="https://www.googletagmanager.com/"]');
@@ -176,6 +177,44 @@ describe("GoogleAnalytics", () => {
     expect([under(), top()]).toEqual(["", ""]);
     header.remove();
     view.unmount();
+  });
+
+  it("is already in the server HTML, marked only to hold its room until the stored choice is read", () => {
+    const html = renderToString(<GoogleAnalytics measurementId="G-WKSF9KP5QW" />);
+    const server = document.createElement("div");
+    server.innerHTML = html;
+    const bar = server.querySelector("section")!;
+    expect(bar).toHaveAttribute("data-analytics-consent-reserve");
+    // Popups wait for data-analytics-consent-bar, which only a bar known to be wanted carries.
+    expect(bar).not.toHaveAttribute("data-analytics-consent-bar");
+    expect(bar.querySelector("a")).toHaveAttribute("href", "/privacy");
+    expect(Array.from(bar.querySelectorAll("button"), (button) => button.textContent)).toEqual(["거부", "허용"]);
+
+    render(<GoogleAnalytics measurementId="G-WKSF9KP5QW" />);
+    expect(screen.getByRole("region")).toHaveAttribute("data-analytics-consent-bar");
+    expect(screen.getByRole("region")).not.toHaveAttribute("data-analytics-consent-reserve");
+  });
+
+  it("leaves staff screens out of the server HTML too", () => {
+    navigation.pathname = "/admin/traffic";
+    expect(renderToString(<GoogleAnalytics measurementId="G-WKSF9KP5QW" />)).toBe("");
+  });
+
+  it("hides the server-drawn bar before paint for exactly the stored choices the app accepts", () => {
+    const now = Date.now();
+    const stored = [
+      null, "", "not json", "null", JSON.stringify({ choice: "granted", at: now }), JSON.stringify({ choice: "denied", at: now }),
+      JSON.stringify({ choice: "maybe", at: now }), JSON.stringify({ choice: "granted", at: String(now) }), JSON.stringify({ choice: "granted" }),
+      JSON.stringify({ choice: "granted", at: now - ANALYTICS_CONSENT_TTL_MS - 60_000 }), JSON.stringify({ choice: "denied", at: now + 120_000 }),
+    ];
+    for (const value of stored) {
+      window.localStorage.clear();
+      if (value !== null) window.localStorage.setItem("kyaa.analytics-consent.v1", value);
+      document.documentElement.removeAttribute("data-analytics-consent");
+      new Function(ANALYTICS_CONSENT_PREPAINT_SCRIPT)();
+      expect([value, document.documentElement.getAttribute("data-analytics-consent")]).toEqual([value, readAnalyticsConsent() ? "chosen" : null]);
+    }
+    document.documentElement.removeAttribute("data-analytics-consent");
   });
 
   it("does not put the bar on staff screens", () => {
