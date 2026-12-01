@@ -33,6 +33,15 @@ async function read(request: Request) {
   }
   return { key, value };
 }
+/** Like `peekSession`, for the email sign-in cookie: the stored access token, or null when it would need a refresh. */
+export async function peekEmailBrowserAccessToken(request: Request): Promise<string | null> {
+  const config = emailCognitoConfig(), key = readCookie(request, EMAIL_BROWSER_COOKIE);
+  if (!key || key.length !== 43) return null;
+  const encrypted = await rpc(identityDatabase(), "read_cognito_browser_session", { p_token_hash: digest(key) });
+  if (typeof encrypted !== "string") return null;
+  const value = storedSchema.parse(unseal(encrypted, config.cookieSecret));
+  return value.sessionExpiresAt <= Date.now() || value.expiresAt * 1000 <= Date.now() + 60_000 ? null : value.accessToken;
+}
 export async function emailBrowserSession(request: Request) {
   if (request.headers.get("sec-fetch-site") === "cross-site") throw cognitoDenied();
   const { value } = await read(request);

@@ -27,6 +27,15 @@ export async function createContentThumbnail(bytes: Uint8Array): Promise<Uint8Ar
   return new Uint8Array(output);
 }
 
+/** A home gallery tile is at most 217 CSS px wide and 1.5 times as tall, and crops to fill: the short side keeps 480px (2x of the widest tile), never enlarged. */
+export async function createContentPreview(bytes: Uint8Array): Promise<Uint8Array<ArrayBuffer>> {
+  if (!bytes.byteLength || bytes.byteLength > MAX_PUBLIC_IMAGE_BYTES) throw new PublicImageError("INVALID_IMAGE");
+  const output = await sharp(bytes, { failOn: "error", limitInputPixels: MAX_PUBLIC_IMAGE_PIXELS })
+    .rotate().resize({ width: 480, height: 480, fit: "outside", withoutEnlargement: true })
+    .webp({ quality: 75 }).toBuffer();
+  return new Uint8Array(output);
+}
+
 export async function normalizePublicImage(bytes: Uint8Array): Promise<NormalizedPublicImage> {
   if (!bytes.byteLength || bytes.byteLength > MAX_PUBLIC_IMAGE_BYTES) {
     throw new PublicImageError(bytes.byteLength > MAX_PUBLIC_IMAGE_BYTES ? "BODY_TOO_LARGE" : "INVALID_IMAGE");

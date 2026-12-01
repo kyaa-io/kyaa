@@ -7,6 +7,7 @@ import { createContentThumbnail, normalizePublicImage } from "@/server/media/pub
 import { translateText, translateTexts } from "@/server/content-translation/google-translate";
 import { isMissingStorageObject } from "@/server/storage/missing-object";
 import { contentThumbnailPath, readContentThumbnail } from "./stored-thumbnail";
+import { readContentPreview } from "./preview-image";
 import type { ContentDependencies } from "./routes";
 
 export function createContentDependencies(request?: Request): ContentDependencies {
@@ -34,11 +35,14 @@ export function createContentDependencies(request?: Request): ContentDependencie
       }
       return { id: reserved.id, width: image.width, height: image.height };
     },
-    async download(path, thumbnail = false) {
-      if (thumbnail) return readContentThumbnail(db, path);
-      const { data, error } = await db.storage.from("fan-content-assets").download(path);
-      if (error || !data) throw new Error(isMissingStorageObject(error) ? "FAN_WEB_NOT_FOUND" : "FAN_WEB_UNAVAILABLE");
-      return data;
+    async download(path, size) {
+      if (size === "thumbnail") return readContentThumbnail(db, path);
+      const original = async () => {
+        const { data, error } = await db.storage.from("fan-content-assets").download(path);
+        if (error || !data) throw new Error(isMissingStorageObject(error) ? "FAN_WEB_NOT_FOUND" : "FAN_WEB_UNAVAILABLE");
+        return data;
+      };
+      return size === "preview" ? readContentPreview(path, original) : original();
     },
   };
 }

@@ -25,6 +25,8 @@ import type { AppLocale } from "@/i18n/locales";
 import {
   type HomeRankingPeriod, type HomeCreatorMetric, type HomeCreatorRanking, type HomeCreatorRankingRow, type HomeFanMetric, type HomeFanRanking, type HomeFanRankingRow,
 } from "../domain/types";
+import { rankingUrl, type RankingMetric, type RankingSeed, type RankingsTab } from "../domain/ranking-url";
+import { useHydrated } from "./use-hydrated";
 import { fanAvatar } from "./rankings-content";
 import { rankingsText } from "./rankings-copy";
 import { RankRowPanel } from "./rank-row-panel";
@@ -37,10 +39,7 @@ import styles from "./ranking-rows.module.css";
 
 /** Rows of the platform rankings on the home page: rank, picture, name, movement and the metric's value on one 52px line; today's gain and the way to first place are in the opened row. */
 
-export type RankingsTab = "fans" | "creators";
-export type RankingMetric = HomeFanMetric | HomeCreatorMetric;
-export const rankingUrl = (tab: RankingsTab, metric: RankingMetric, locale: AppLocale, limit?: number, period: HomeRankingPeriod = "all") =>
-  `/api/rankings/home?kind=${tab}&metric=${metric}&locale=${locale}${limit ? `&limit=${limit}` : ""}${period === "all" ? "" : `&period=${period}`}`;
+export { rankingUrl, type RankingMetric, type RankingsTab };
 /** The ranking is read again every minute while the page is visible (the server keeps the snapshot it built and rewrites it on the first read after ten minutes, so a read inside the
  * minute costs the stored answer and a changed number reaches the screen within about a minute of being built). A little jitter keeps the readers from arriving together. */
 const MIN_GAP_MS = 60 * 1000;
@@ -51,8 +50,8 @@ export function nextReadDelay(random = Math.random) {
 
 /** Reads the ranking and reads it again, quietly (rows stay on screen), every minute: by a timer while the page is visible (it stops when the tab is hidden), or at once when the
  * tab comes back after that moment. A failed re-read tries again a minute later. Never more often than once a minute. */
-export function useLiveRanking<T extends { computedAt: string | null }>(url: string, parse: (value: unknown) => T) {
-  const { state, retry, refresh } = useRankingResource(url, parse);
+export function useLiveRanking<T extends { computedAt: string | null }>(url: string, parse: (value: unknown) => T, member?: { seed: RankingSeed | null; holdGuestRead: boolean }) {
+  const { state, retry, refresh } = useRankingResource(url, parse, member);
   const data = state.status === "ready" ? state.data : null;
   const due = useRef(0);
   useEffect(() => {
@@ -136,6 +135,8 @@ function useRowMotion(order: readonly string[], values: readonly number[], ranks
   const seen = useRef<Map<string, number> | null>(null);
   // Where each row stood when the visitor last looked, read once: a row that moved since then shows its ▲▼ for this visit.
   const [lastVisit] = useState(() => typeof window === "undefined" ? null : readSeen(memory));
+  // Rows the server drew have no browser memory: the marks from it start after the page has taken over those rows.
+  const hydrated = useHydrated();
   useLayoutEffect(() => {
     const before = seen.current;
     const now = new Map(order.map((key, i) => [key, values[i]!]));
@@ -208,7 +209,7 @@ function useRowMotion(order: readonly string[], values: readonly number[], ranks
   });
   const place = (key: string) => (node: HTMLElement | null) => { if (node) nodes.current.set(key, node); else nodes.current.delete(key); };
   /** Places gained (+) or lost (−) since the visitor last looked; 0 for a row they had not seen. */
-  const movedSince = (key: string, rank: number) => { const was = lastVisit?.ranks.get(key); return was === undefined ? 0 : was - rank; };
+  const movedSince = (key: string, rank: number) => { const was = hydrated ? lastVisit?.ranks.get(key) : undefined; return was === undefined ? 0 : was - rank; };
   return { place, movedSince };
 }
 
@@ -269,7 +270,9 @@ function mileageCaption(locale: AppLocale, period: HomeRankingPeriod) {
 export function MetricLine({ locale, computedAt, stale = false, period = "all", metric }: { locale: AppLocale; computedAt: string | null; stale?: boolean; period?: HomeRankingPeriod; metric?: RankingMetric }) {
   const mileage = useMileageDisplay();
   const now = useNow();
-  const text = computedAt ? updatedAgoLabel(locale, computedAt, now, stale) : null;
+  // The age counts from this browser's clock, so a server-drawn line shows it only after the page has taken over.
+  const hydrated = useHydrated();
+  const text = hydrated && computedAt ? updatedAgoLabel(locale, computedAt, now, stale) : null;
   return <div className={styles.metricLine} data-metric-line="">
     <p className={styles.caption}><span>{metric === "points" && mileage ? mileageCaption(locale, period) : rankingsText(locale, metric === "stamps" || metric === "points" || metric === "likes" ? CAPTIONS[metric][period] : CAPTION[period])}</span>{text ? <><span aria-hidden="true">·</span><time dateTime={computedAt!}>{text}</time></> : null}</p>
   </div>;

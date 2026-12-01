@@ -22,7 +22,10 @@ vi.mock("../server/home-notice/home-notice-repository", () => ({ createHomeNotic
 vi.mock("../server/home-gallery/home-gallery-repository", () => ({ createHomeGalleryRepository: () => ({ listPublishedPool: repositories.homeGallery, listShorts: repositories.homeShorts }) }));
 
 const requestCookies = vi.hoisted(() => new Map<string, string>());
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: (name: string) => requestCookies.has(name) ? { name, value: requestCookies.get(name) } : undefined }) }));
+const requestHeaders = vi.hoisted(() => new Map<string, string>());
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: (name: string) => requestCookies.has(name) ? { name, value: requestCookies.get(name) } : undefined }), headers: async () => ({ get: (name: string) => requestHeaders.get(name) ?? null }) }));
+const fanSeed = vi.hoisted(() => vi.fn(async () => null));
+vi.mock("../server/rankings/home-fan-seed", () => ({ hasSignInCookie: (header: string | null) => header?.includes("__Host-kyaa-cognito=") === true, loadHomeFanSeed: fanSeed }));
 
 import HomePage from "./page";
 
@@ -35,6 +38,24 @@ describe("Home server content isolation", () => {
     repositories.homeGallery.mockReset().mockResolvedValue({ items: [], nextCursor: null });
     repositories.homeShorts.mockReset().mockResolvedValue([]);
     requestCookies.clear();
+    requestHeaders.clear();
+    fanSeed.mockClear();
+  });
+
+  it("reads the member's fan list only for a document load that carries a sign-in cookie", async () => {
+    const reader = async () => props(await HomePage({ searchParams: Promise.resolve({ locale: "ja" }) })).reader as { signInCookie: boolean; fanSeed?: Promise<unknown> };
+    expect(await reader()).toEqual({ signInCookie: false, fanSeed: undefined });
+    requestHeaders.set("cookie", "__Host-kyaa-cognito=key");
+    // A move inside the app.
+    requestHeaders.set("accept", "*/*");
+    requestHeaders.set("sec-fetch-dest", "empty");
+    expect(await reader()).toEqual({ signInCookie: true, fanSeed: undefined });
+    expect(fanSeed).not.toHaveBeenCalled();
+    // A page load, also as the service worker re-sends it (sec-fetch-dest stays "empty").
+    requestHeaders.set("accept", "text/html,application/xhtml+xml,*/*;q=0.8");
+    const loaded = await reader();
+    expect(await loaded.fanSeed).toBeNull();
+    expect(fanSeed).toHaveBeenCalledWith("ja", "__Host-kyaa-cognito=key");
   });
 
   const props = (result: { props: { children: Array<{ props: Record<string, unknown> }> } }) => result.props.children[1].props as {

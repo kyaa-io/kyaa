@@ -142,7 +142,7 @@ describe("fan content trust boundary", () => {
     const response = await createContentHandlers(d).posts(request("GET", undefined, undefined, false), "artist");
     expect(response.status).toBe(503); expect(await response.text()).not.toContain(owner);
   });
-  it.each(["", "?size=thumbnail"])("never downloads a hidden or inaccessible asset %s", async query => {
+  it.each(["", "?size=thumbnail", "?size=preview"])("never downloads a hidden or inaccessible asset %s", async query => {
     const d = dependencies(); d.rpc.mockResolvedValue(null);
     expect((await createContentHandlers(d).asset(request("GET", undefined, `https://byus.test/api/content-assets/${id}${query}`, false), id)).status).toBe(404);
     expect(d.download).not.toHaveBeenCalled(); expect(d.authorizeAdmin).not.toHaveBeenCalled();
@@ -153,9 +153,18 @@ describe("fan content trust boundary", () => {
     const response = await createContentHandlers(d).asset(request("GET", undefined, `https://byus.test/api/content-assets/${id}?size=thumbnail`), id);
     expect(response.status).toBe(200);
     expect(d.rpc).toHaveBeenCalledWith("read_content_asset", { p_app_user_id: owner, p_asset_id: id });
-    expect(d.download).toHaveBeenCalledWith(`${owner}/${id}.webp`, true);
+    expect(d.download).toHaveBeenCalledWith(`${owner}/${id}.webp`, "thumbnail");
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("vary")).toBe("Authorization");
+  });
+  it("checks the viewer before asking for a gallery preview copy", async () => {
+    const d = dependencies(); d.rpc.mockResolvedValue({ storagePath: `${owner}/${id}.webp`, mimeType: "image/webp" });
+    d.download.mockResolvedValue(new Blob([new Uint8Array([1, 2])]));
+    const response = await createContentHandlers(d).asset(request("GET", undefined, `https://byus.test/api/content-assets/${id}?size=preview`), id);
+    expect(response.status).toBe(200);
+    expect(d.rpc).toHaveBeenCalledWith("read_content_asset", { p_app_user_id: owner, p_asset_id: id });
+    expect(d.download).toHaveBeenCalledWith(`${owner}/${id}.webp`, "preview");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
   it.each(["size=full", "size=", "size=thumbnail&size=thumbnail"])("rejects unsupported or repeated image sizes: %s", async query => {
     const d = dependencies();

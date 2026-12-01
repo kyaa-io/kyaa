@@ -13,7 +13,8 @@ import { signupRaffleEnabled, jjinfanGaugeEnabled } from "../server/config/featu
 import { homeTopBanner } from "../server/config/home-top-banner";
 import { createHomeGalleryRepository } from "../server/home-gallery/home-gallery-repository";
 import { createHomeNoticeRepository } from "../server/home-notice/home-notice-repository";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { hasSignInCookie, loadHomeFanSeed } from "../server/rankings/home-fan-seed";
 import { FIRST_STEPS_COOKIE, firstStepsDoneCookie } from "../features/onboarding/domain/first-steps";
 import { EVENT_STRIP_COOKIE } from "../features/home/domain/event-day";
 
@@ -32,6 +33,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const firstStepsDone = firstStepsDoneCookie(cookieStore.get(FIRST_STEPS_COOKIE)?.value);
   const closedEventStrip = cookieStore.get(EVENT_STRIP_COOKIE)?.value;
   const environment = loadServerEnv();
+  const requestHeaders = await headers();
+  const cookieHeader = requestHeaders.get("cookie");
+  const signInCookie = hasSignInCookie(cookieHeader, environment.AUTH_PROVIDER);
+  // Only a document load draws the member's list into the page; a move inside the app reads it in the browser as before.
+  // Told apart by Accept: our service worker re-sends a page load with sec-fetch-dest "empty", while in-app moves ask for */*.
+  const asksForDocument = requestHeaders.get("accept")?.includes("text/html") === true;
+  const fanSeed = signInCookie && asksForDocument
+    ? measureHomeQuery("homeFanSeed", () => loadHomeFanSeed(locale, cookieHeader)) : undefined;
   const bannerRepository = createHomeBannerRepository({ url: environment.SUPABASE_URL, serviceRoleKey: environment.SUPABASE_SERVICE_ROLE_KEY });
   const noticeRepository = createHomeNoticeRepository({ url: environment.SUPABASE_URL, serviceRoleKey: environment.SUPABASE_SERVICE_ROLE_KEY });
   const galleryRepository = createHomeGalleryRepository({ url: environment.SUPABASE_URL, serviceRoleKey: environment.SUPABASE_SERVICE_ROLE_KEY });
@@ -69,6 +78,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       homeTop={homeTopBanner()}
       firstSteps={!firstStepsDone}
       closedEventStrip={closedEventStrip}
+      reader={{ fanSeed, signInCookie }}
     />
   </>;
 }

@@ -26,7 +26,7 @@ check_only_block() { access_block | awk '/^begin$/&&!b{print;b=1;skip=1;next} /-
 A='99000000-0000-4000-8000-000000000001'; L='99000000-0000-4000-8000-000000000002'
 IMG='https://dev.kyaa.io/public-assets/cms-assets/public-image-assets/'
 img() { printf '%s%064d.webp' "$IMG" "$1"; }
-payload() { printf '{"slug":"%s","imageUrl":"/r8.jpg","imagePosition":"center","displayOrder":%s,"fanCount":0,"primaryRole":"actor","localizations":{"ko":{"name":"%s","summary":"r8data","imageAlt":"r8data"},"en":{"name":"%s EN","summary":"r8data","imageAlt":"r8data"}},"themes":[],"socialLinks":[]}' "$1" "$2" "$3" "$3"; }
+payload() { printf '{"slug":"%s","imageUrl":"/r8.jpg","imagePosition":"center","displayOrder":%s,"fanCount":0,"primaryRole":"creator","localizations":{"ko":{"name":"%s","summary":"r8data","imageAlt":"r8data"},"en":{"name":"%s EN","summary":"r8data","imageAlt":"r8data"}},"themes":[],"socialLinks":[]}' "$1" "$2" "$3" "$3"; }
 run <<SQL
 insert into public.app_users(id,privy_user_id,verified_email,status) values ('$A','did:privy:r8data-n2r','r8data-n2r@example.invalid','active');
 insert into public.admin_allowlist(id,email,role,active) values ('$L','r8data-n2r@example.invalid','admin',true);

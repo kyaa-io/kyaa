@@ -21,6 +21,10 @@ const creators = (extra: Record<string, unknown> = {}) => ({ state: "ready", met
   rows: [creatorRow(1, { slug: "elina", name: "엘리나", score: 40, hearts: 40, fans: 3, challenge: true, weekGain: 12 }), creatorRow(2, { weekGain: 0 }), creatorRow(3)], ...extra });
 const visibleRows = () => vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => ({ top: 0, bottom: 48, left: 0, right: 300, width: 300, height: 48, x: 0, y: 0, toJSON: () => ({}) }));
 
+/** A name on screen does not mean the list's effects ran: the re-read listener is armed after the commit, and a busy machine runs that late, so a
+ * `visibilitychange` sent right then reaches nobody. React runs pending effects before it renders again; call this before moving the clock. */
+const armReread = (view: ReturnType<typeof render>) => view.rerender(<HomeRankingCard locale="ko" />);
+
 afterEach(() => { window.localStorage.clear(); vi.unstubAllGlobals(); vi.useRealTimers(); clearResources(); auth.value = { ...auth.value, authenticated: false, user: null }; });
 
 /** Answers by URL: the fan or creator body, with the asked metric written back as the server does. */
@@ -137,6 +141,7 @@ it("moves only changed rows on refresh and respects reduced motion (a place chan
       vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => Response.json(String(url).includes("kind=fans") ? answer : creators())));
       const view = render(<HomeRankingCard locale="ko" />);
       await screen.findByText("가");
+      armReread(view);
       animate.mockClear(); // the entrance (own test below)
       answer = fans([fanRow(1, { nickname: "나", hearts: 28, score: 28 }), fanRow(2, { nickname: "가", hearts: 29, score: 29 }), fanRow(3, { nickname: "다" })]); // the places swap, the values stay
       clock += 11 * 60 * 1000;
@@ -185,6 +190,7 @@ it("highlights only a changed score once for 480ms and skips reduced motion", as
       vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => Response.json(String(url).includes("kind=fans") ? answer : creators())));
       const view = render(<HomeRankingCard locale="ko" />);
       await screen.findByText("가");
+      armReread(view);
       expect(flashes()).toHaveLength(0); // the first look flashes nothing
       expect(view.container.querySelector("[data-flash]")).toBeNull();
       animate.mockClear();
@@ -332,6 +338,7 @@ it("a value that changes on a later read rolls (no invented increase); the first
     vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => Response.json(String(url).includes("kind=fans") ? answer : creators())));
     const view = render(<HomeRankingCard locale="ko" />);
     await screen.findByText("가");
+    armReread(view);
     expect(animate.mock.calls.filter(call => JSON.stringify(call).includes("%)"))).toHaveLength(0);
     answer = fans([fanRow(1, { nickname: "가", score: 123 })]);
     const base = Date.now();
