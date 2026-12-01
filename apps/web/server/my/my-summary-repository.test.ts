@@ -149,15 +149,61 @@ describe("MY summary repository", () => {
     it("the schema accepts the hearts key (the server sends it only with hearts=1)", () => {
       expect(ownerMySummarySchema.safeParse({ ...data, creators: [{ ...data.creators[1], passport: { ...data.creators[1]!.passport, hearts: 1 } }] }).success).toBe(true);
     });
-    it("reads each owned passport's creator, then passport_hearts(user, creator)", async () => {
-      const inFn = vi.fn().mockResolvedValue({ data: [{ id, celebrity_id: creatorId }], error: null });
-      const eq = vi.fn(() => ({ in: inFn }));
-      const rpc = vi.fn().mockResolvedValue({ data: 7, error: null });
-      const reader = new SupabasePassportHeartsReader({ rpc, from: vi.fn(() => ({ select: vi.fn(() => ({ eq })) })) } as never);
-      expect([...(await reader.read(id, [id]))]).toEqual([[id, 7]]);
-      expect(eq).toHaveBeenCalledWith("app_user_id", id);
-      expect(rpc).toHaveBeenCalledWith("passport_hearts", { p_user: id, p_celebrity: creatorId });
+    it("reads every owned passport's hearts in one call and keeps only the asked passports", async () => {
+      const other = "33333333-3333-4333-8333-333333333333";
+      const rpc = vi.fn().mockResolvedValue({ data: { [id]: 7, [creatorId]: 3 }, error: null });
+      const reader = new SupabasePassportHeartsReader({ rpc });
+      expect([...(await reader.read(id, [id, other]))]).toEqual([[id, 7]]);
+      expect(rpc).toHaveBeenCalledExactlyOnceWith("read_owned_passport_hearts", { p_app_user_id: id });
       expect((await reader.read(id, [])).size).toBe(0);
+      expect(rpc).toHaveBeenCalledTimes(1);
+    });
+    it("fails the hearts read on a database error or a value that is not a heart count", async () => {
+      await expect(new SupabasePassportHeartsReader({ rpc: async () => ({ data: null, error: { message: "function does not exist" } }) }).read(id, [id])).rejects.toThrow("hearts query failed");
+      await expect(new SupabasePassportHeartsReader({ rpc: async () => ({ data: { [id]: -1 }, error: null }) }).read(id, [id])).rejects.toThrow();
+    });
+  });
+
+  describe("reads that do not need the owner summary start with it", () => {
+    const data = { ...valid, creators: [{ celebrity: { slug: "kara", name: "KARA", image: "/kara.jpg" }, relationship: "passport" as const, passport: { id, tier: "Silver" as const, score: 1, remainingToNextTier: 0 }, ticketBalance: 0, firstReaction: null }] };
+    const deferred = <T,>() => { let resolve!: (value: T) => void; const promise = new Promise<T>((done) => { resolve = done; }); return { promise, resolve }; };
+    it("starts gifts, favorite and the directory before the summary answers, then hearts and photos together", async () => {
+      const owner = deferred<{ data: unknown; error: null }>();
+      const hearts = deferred<ReadonlyMap<string, number>>();
+      const started: string[] = [];
+      const repository = new PublicImageMySummaryRepository(
+        new SupabaseMySummaryRepository({ rpc: () => { started.push("summary"); return owner.promise; } }),
+        { readCelebrityPhotoSetsBySlug: async () => { started.push("photos"); return {}; }, readLivePhotoSetsBySlug: vi.fn() },
+        { list: async () => { started.push("directory"); return [{ slug: "kara" }]; } },
+        { read: () => { started.push("hearts"); return hearts.promise; } },
+        { read: async () => { started.push("favorite"); return null; } },
+        { read: async () => { started.push("gifts"); return { unreadCount: 0, singleUnreadId: null }; } },
+      );
+      const pending = repository.get({ appUserId: id, locale: "ko", asOf: new Date(), includeHearts: true, includeGifts: true });
+      await vi.waitFor(() => expect([...started].sort()).toEqual(["directory", "favorite", "gifts", "summary"]));
+      owner.resolve({ data, error: null });
+      // photos start while hearts are still unanswered
+      await vi.waitFor(() => expect(started.slice(4).sort()).toEqual(["hearts", "photos"]));
+      hearts.resolve(new Map([[id, 5]]));
+      const result = await pending;
+      expect(result).toMatchObject({ gifts: { unreadCount: 0 }, favorite: null });
+      expect(result.creators[0]).toMatchObject({ celebrity: { isPublic: true }, passport: { hearts: 5 } });
+    });
+    it("still answers an owner with no creators when the directory read fails", async () => {
+      const repository = new PublicImageMySummaryRepository(
+        new SupabaseMySummaryRepository({ rpc: vi.fn().mockResolvedValue({ data: valid, error: null }) }),
+        { readCelebrityPhotoSetsBySlug: vi.fn(), readLivePhotoSetsBySlug: vi.fn() },
+        { list: vi.fn().mockRejectedValue(new Error("directory unavailable")) },
+      );
+      await expect(repository.get({ appUserId: id, locale: "ko", asOf: new Date() })).resolves.toMatchObject({ creators: [] });
+    });
+    it("reports the summary failure, not the reads started beside it", async () => {
+      const repository = new PublicImageMySummaryRepository(
+        new SupabaseMySummaryRepository({ rpc: vi.fn().mockResolvedValue({ data: null, error: {} }) }),
+        { readCelebrityPhotoSetsBySlug: vi.fn(), readLivePhotoSetsBySlug: vi.fn() },
+        { list: vi.fn().mockRejectedValue(new Error("directory unavailable")) },
+      );
+      await expect(repository.get({ appUserId: id, locale: "ko", asOf: new Date() })).rejects.toThrow("MY summary query failed");
     });
   });
 

@@ -40,32 +40,23 @@ export class SupabaseGiftUnreadReader implements GiftUnreadReader {
   }
 }
 
-/** Reads the creator of each owned passport and its hearts. Separate from the summary function so that function (and its migration) stays as it is. */
+/** The hearts of every passport the owner holds. Separate from the summary function so that function (and its migration) stays as it is. */
 export interface PassportHeartsReader {
   read(appUserId: string, passportIds: readonly string[]): Promise<ReadonlyMap<string, number>>;
 }
 
-interface PassportTableClient extends RpcClient {
-  from(table: "fan_passports"): { select(columns: string): { eq(column: string, value: string): { in(column: string, values: readonly string[]): PromiseLike<{ data: unknown; error: unknown }> } } };
-}
+const passportHeartsById = z.record(z.string().uuid(), z.number().int().nonnegative());
 
-const passportCreatorRows = z.array(z.object({ id: z.string().uuid(), celebrity_id: z.string().uuid() }));
-const heartsValue = z.number().int().nonnegative();
-
-/** passport_hearts(user, creator): the same function the fan list (read_group_public_people_hearts) and the tier read, so one definition everywhere. */
+/** read_owned_passport_hearts answers passport_hearts(user, creator) per owned passport in one call: the same function the fan list
+ * (read_group_public_people_hearts) and the tier read, so one definition everywhere. */
 export class SupabasePassportHeartsReader implements PassportHeartsReader {
-  constructor(private readonly client: PassportTableClient) {}
+  constructor(private readonly client: RpcClient) {}
   async read(appUserId: string, passportIds: readonly string[]) {
     if (passportIds.length === 0) return new Map<string, number>();
-    const { data, error } = await this.client.from("fan_passports").select("id,celebrity_id").eq("app_user_id", appUserId).in("id", passportIds);
+    const { data, error } = await this.client.rpc("read_owned_passport_hearts", { p_app_user_id: appUserId });
     if (error) throw new Error("Passport hearts query failed");
-    const rows = passportCreatorRows.parse(data);
-    const pairs = await Promise.all(rows.map(async (row) => {
-      const result = await this.client.rpc("passport_hearts", { p_user: appUserId, p_celebrity: row.celebrity_id });
-      if (result.error) throw new Error("Passport hearts query failed");
-      return [row.id, heartsValue.parse(result.data)] as const;
-    }));
-    return new Map(pairs);
+    const hearts = passportHeartsById.parse(data);
+    return new Map(passportIds.flatMap((id) => { const value = hearts[id]; return value === undefined ? [] : [[id, value] as const]; }));
   }
 }
 
@@ -122,24 +113,29 @@ export class PublicImageMySummaryRepository implements MySummaryRepository {
   ) {}
 
   async get(input: { appUserId: string; locale: "ko" | "en"; asOf: Date; includeStages?: boolean; includeHearts?: boolean; includeGifts?: boolean }): Promise<MySummary> {
-    const read = await this.repository.get(input);
+    // Only hearts and photos need the owner read first (its passports and creators). The rest start with it, so the fan waits for one
+    // round trip instead of one after another.
     // A failed gift read leaves the key out, like a request without gifts=1: no glow rather than a wrong one.
-    const gifts = input.includeGifts && this.gifts ? await this.gifts.read(input.appUserId).catch(() => {
+    const giftsRead = input.includeGifts && this.gifts ? this.gifts.read(input.appUserId).catch(() => {
       console.warn("MY_SUMMARY_GIFTS_FALLBACK", { reason: "GIFTS_READ_FAILED" });
       return null;
     }) : null;
-    const [withHeartCounts, favorite] = input.includeHearts ? await Promise.all([
-      this.hearts ? withHearts(read, input.appUserId, this.hearts) : read,
-      this.favorite ? this.favorite.read(input.appUserId, input.locale).then((value) => ({ value }), () => null) : null,
-    ]) : [read, null];
+    const favoriteRead = input.includeHearts && this.favorite ? this.favorite.read(input.appUserId, input.locale).then((value) => ({ value }), () => null) : null;
+    const directoryRead = this.published.list(input.locale);
+    // Only an answer with creators needs the directory, and that path awaits it below; its failure must not surface on the other paths.
+    directoryRead.catch(() => {});
+    const read = await this.repository.get(input);
+    const slugs = read.creators.map(({ celebrity }) => celebrity.slug);
+    const [withHeartCounts, photosBySlug, gifts, favorite] = await Promise.all([
+      input.includeHearts && this.hearts ? withHearts(read, input.appUserId, this.hearts) : read,
+      slugs.length === 0 ? {} as Awaited<ReturnType<PublicImageRoleReader["readCelebrityPhotoSetsBySlug"]>> : this.images.readCelebrityPhotoSetsBySlug(slugs),
+      giftsRead,
+      favoriteRead,
+    ]);
     const withFavorite: OwnerMySummary = favorite ? { ...withHeartCounts, favorite: favorite.value } : withHeartCounts;
     const summary: OwnerMySummary = gifts ? { ...withFavorite, gifts } : withFavorite;
     if (summary.creators.length === 0) return { ...summary, creators: [] };
-    const slugs = summary.creators.map(({ celebrity }) => celebrity.slug);
-    const [photosBySlug, publicCreators] = await Promise.all([
-      this.images.readCelebrityPhotoSetsBySlug(slugs),
-      this.published.list(input.locale),
-    ]);
+    const publicCreators = await directoryRead;
     const publicSlugs = new Set(publicCreators.map(({ slug }) => slug));
     return {
       ...summary,
@@ -178,7 +174,7 @@ export function createSupabaseMySummaryRepository(config: { url: string | undefi
     new SupabaseMySummaryRepository(database as unknown as RpcClient),
     createPublicImageRoleReader(config, database as unknown as SupabaseClient),
     new SupabasePublishedContentRepository(database as unknown as PublishedContentClient),
-    new SupabasePassportHeartsReader(database as unknown as PassportTableClient),
+    new SupabasePassportHeartsReader(database as unknown as RpcClient),
     new SupabaseProfileFavoriteReader(database as unknown as RpcClient),
     new SupabaseGiftUnreadReader(database as unknown as RpcClient),
   );

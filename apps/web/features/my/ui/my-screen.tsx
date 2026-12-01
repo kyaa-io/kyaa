@@ -38,6 +38,7 @@ import { MyDailyMissions, MyHeartExchange } from "@/features/groups/ui/group-ben
 import { MyGuestPassportCard, MyPassportCard, MyPassportCardSkeleton } from "./my-passport-card";
 import { GiftNavLink } from "@/features/gifts/ui/gift-nav-link";
 import { GiftNotice } from "@/features/gifts/ui/gift-notice";
+import { unreadBadgeText } from "@/features/notification/ui/header-notification-link";
 import { giftText } from "@/features/gifts/ui/gift-text";
 import { MyEventsSection } from "./my-events";
 import { MyCourseStamps } from "@/features/chemi/ui/my-course-stamps";
@@ -354,7 +355,7 @@ function Dashboard({ summary, locale, avatarResource, refreshSummary, selectedSl
       <div className={styles.profileCopy}>
         <FanHeading as="h1">{identity}</FanHeading></div>
       <div className={styles.profileActions}>
-        <Link className={styles.notificationLink} href={`/notifications?locale=${locale}` as Route}><Bell aria-hidden="true"/><span>{t.notifications}</span><strong>{summary.unreadNotificationCount}</strong></Link>
+        <Link className={styles.notificationLink} href={`/notifications?locale=${locale}` as Route}><Bell aria-hidden="true"/><span>{t.notifications}</span><strong>{unreadBadgeText(summary.unreadNotificationCount)}</strong></Link>
         <Link className={styles.notificationLink} href={`/my/inquiries?locale=${locale}` as Route}><MessageSquare aria-hidden="true"/><span>{locale === "ko" ? "문의 내역" : translate(locale, localizedMessages.mbf5ca7f787a3, "My inquiries")}</span></Link>
         <Link className={styles.notificationLink} href={`/settings?locale=${locale}` as Route}><Settings aria-hidden="true"/><span>{t.settings}</span></Link>
       </div>

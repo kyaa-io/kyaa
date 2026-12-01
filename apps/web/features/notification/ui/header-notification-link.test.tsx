@@ -17,7 +17,9 @@ it("shows 1–99 as is and more as 99+", () => {
 
 it("puts the exact count in the accessible name in every language", () => {
   expect(unreadLabel("ko", "알림", 44)).toBe("알림, 안 읽은 알림 44개");
-  expect(unreadLabel("en", "Notifications", 120)).toBe("Notifications, 120 unread");
+  expect(unreadLabel("en", "Notifications", 99)).toBe("Notifications, 99 unread");
+  // above 99 the summary stops counting at 100, so the name does not claim an exact number
+  expect(unreadLabel("en", "Notifications", 100)).toBe("Notifications, 99+ unread");
   expect(unreadLabel("ja", "通知", 3)).toBe("通知, 未読3件");
   expect(unreadLabel("ko", "알림", 0)).toBe("알림");
 });
@@ -35,7 +37,7 @@ it("draws 99+ past 99 and no badge at 0, signed out or loading", () => {
   state.resource = { state: { status: "ready", data: { unreadNotificationCount: 135 } } };
   const { rerender } = render(<HeaderNotificationLink locale="ko" label="알림" />);
   expect(screen.getByRole("button")).toHaveTextContent("99+");
-  expect(screen.getByRole("button")).toHaveAccessibleName("알림, 안 읽은 알림 135개");
+  expect(screen.getByRole("button")).toHaveAccessibleName("알림, 안 읽은 알림 99+개");
   state.resource = { state: { status: "ready", data: { unreadNotificationCount: 0 } } };
   rerender(<HeaderNotificationLink locale="ko" label="알림" />);
   expect(screen.getByRole("button", { name: "알림" })).toHaveTextContent("");
