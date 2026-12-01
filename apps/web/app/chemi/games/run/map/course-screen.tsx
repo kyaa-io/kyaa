@@ -12,6 +12,7 @@ import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { ANDONG_COURSE, cardCount, COURSE_SECTIONS } from "@/features/chemi/games/content-course";
 import { ChemiSoundButton } from "@/features/chemi/ui/chemi-sound-button";
 import { ExtraPlayDialog } from "@/features/chemi/ui/extra-play-dialog";
+import { getExtraPlayCopy } from "@/features/chemi/ui/extra-play-copy";
 import { GROUP_WALLET_CHANGED_EVENT } from "@/features/groups/ui/wallet-events";
 import type { AppLocale } from "@/i18n/locales";
 import { fill, getRunCopy } from "../copy";
@@ -34,7 +35,7 @@ const GUEST_STOP = ANDONG_COURSE.sections[1].endTick;
 type Stage = "intro" | "run" | "result";
 type Stamp = { stars: number; gold: boolean; rewarded: number } | null;
 type Open = { rewardEndsAt: string; rewardOpen: boolean; mileage: number; reward: boolean };
-type Lobby = { sound: boolean; freeRemaining: number; extraCost: number; points: number; rewardOpen: boolean; stamp: Stamp; open: Open };
+type Lobby = { sound: boolean; freeRemaining: number; extraCost: number; extraRemaining?: number | null; points: number; rewardOpen: boolean; stamp: Stamp; open: Open };
 type CourseResult = { score: number; cleared: boolean; stars: number; cards: number; firstClear: boolean; gold: boolean; reward: number; weekPlace: number | null; stamped: boolean };
 type Period = "week" | "all";
 type Saved = CourseCheckpoint & { at: number };
@@ -156,6 +157,9 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
   const free = lobby?.freeRemaining ?? 0;
   const member = auth.authenticated;
   const rewardOpen = member ? Boolean(lobby?.rewardOpen) : Boolean(open?.rewardOpen);
+  // 무료 판을 다 썼고 추가 판도 더 살 수 없는 상태(이전 약관의 하루 상한).
+  const spent = Boolean(member && lobby && free <= 0 && !lobby.extraCost);
+  const spentLine = lobby?.extraRemaining === 0 ? getExtraPlayCopy(locale).allUsed : runCopy.done;
 
   function resetRun() {
     setStats(undefined); setResult(undefined); setCardMask(0); setSection(0); setStopped(false); setFailed(null);
@@ -203,7 +207,8 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
       setStage("run");
       if (start.extra) window.dispatchEvent(new Event(GROUP_WALLET_CHANGED_EVENT));
     } catch (error) {
-      setFailed("start");
+      // CHEMI_LIMIT(상한·값 바뀜)은 다시 읽은 로비가 이유를 보인다.
+      setFailed(error instanceof RequestError && error.message === "CHEMI_LIMIT" ? null : "start");
       if (error instanceof RequestError && error.status >= 400 && error.status < 500 && error.status !== 408 && error.status !== 429) {
         pending.current = null;
         void load();
@@ -218,7 +223,7 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
     if (!member || !lobby || !saved || autoResumed.current || stage !== "intro") return;
     autoResumed.current = true;
     if (lobby.freeRemaining > 0) void begin();
-    else setPaying(true);
+    else if (lobby.extraCost > 0) setPaying(true);
   });
 
   async function finish(body: Submission, played?: RunStats) {
@@ -317,9 +322,9 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
         </>}
         {stamp && <FanText role="item">{fillCourse(copy.free, { n: free })}</FanText>}
         {retry}
-        <FanAction variant="primary" fullWidth disabled={!auth.ready || busy || (member && !lobby)} onClick={() => member && free <= 0 ? setPaying(true) : void begin()}>
+        {spent ? <FanText as="p" role="item">{spentLine}</FanText> : <FanAction variant="primary" fullWidth disabled={!auth.ready || busy || (member && !lobby)} onClick={() => member && free <= 0 ? setPaying(true) : void begin()}>
           {member && saved ? copy.resumeGo : member && free <= 0 && lobby ? fillCourse(copy.extra, { cost: courseMileage(lobby.extraCost, locale) }) : copy.start}
-        </FanAction>
+        </FanAction>}
       </div>
       <SectionList copy={copy} places={places} locale={locale} />
       {ranking}
@@ -328,13 +333,13 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
       <div className={runStyles.resultMain}>
         <ResultView copy={copy} runCopy={runCopy} locale={locale} stats={stats} result={result} number={number} member={member} />
         {retry}
-        {result && <CourseResultActions busy={busy} onAgain={again} title={runCopy.title} locale={locale}
+        {result && <CourseResultActions busy={busy} onAgain={again} title={runCopy.title} locale={locale} spentLine={spent ? spentLine : undefined}
           label={!member ? runCopy.login : free > 0 ? fill(copy.againLeft, { n: free }) : lobby ? fillCourse(copy.extra, { cost: courseMileage(lobby.extraCost, locale) }) : copy.again} />}
       </div>
       {ranking}
     </div>}
     <ExtraPlayDialog open={paying} onOpenChange={setPaying} onConfirm={() => void begin(true)}
-      busy={busy} locale={locale} points={lobby?.points} cost={lobby?.extraCost ?? 0} />
+      busy={busy} locale={locale} points={lobby?.points} cost={lobby?.extraCost ?? 0} extraRemaining={lobby?.extraRemaining ?? undefined} />
   </main>;
 }
 

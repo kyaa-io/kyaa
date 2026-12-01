@@ -76,7 +76,7 @@ export function walletHistoryLabel(locale:AppLocale,sourceType:string,detail:Wal
  if(sourceType==='support'||sourceType==='group_support')return names.support[locale];
  if(sourceType==='correction')return groupEarningsCopy(locale).statuses.corrected;
  if(sourceType==='chemi_game_extra')return names.extraPlay[locale];
- if(sourceType==='chemi_game_refund')return names.playRefund[locale];
+ if(sourceType==='chemi_game_refund'||sourceType==='terms_refund_20261201')return names.playRefund[locale];
  if(sourceType==='chemi_date')return names.dateReading[locale];
  if(sourceType==='dukjil_correction'){
   if(detail.correctionReason==='insta_repost_revoked')return b3.repostReclaimed[locale];

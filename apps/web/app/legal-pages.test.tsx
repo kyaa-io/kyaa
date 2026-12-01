@@ -2,23 +2,32 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { APP_LOCALES } from "@/i18n/locales";
 import { legalDate, legalDocument, legalDocuments, resolveLegalLocale, termsRevision, type LegalDocumentContent } from "@/components/legal-content";
 import { previousTerms } from "@/components/legal-terms-archive";
 import { season } from "@/features/chemi/domain/newyear-season";
+import { PREVIOUS_EXTRA_PLAY, previousExtraPlayTermsApply } from "@/features/chemi/domain/extra-play-terms";
 import { messages as legalCatalog } from "@/i18n/catalogs/components__legal-content";
 import sourceMessages from "@/i18n/source-messages.json";
 import { fanTierName, type FanStage } from "@/features/rewards/domain/fan-stage";
 import PrivacyPage, { generateMetadata as generatePrivacyMetadata } from "./privacy/page";
 import PricingPage, { generateMetadata as generatePricingMetadata } from "./pricing/page";
 import RefundPage, { generateMetadata as generateRefundMetadata } from "./refund/page";
-import { commerceDocuments } from "@/components/legal-commerce-content";
+import { commerceDocument, commerceDocuments } from "@/components/legal-commerce-content";
+import ChemiGuidePage from "./guide/chemi/page";
 import TermsPage, { generateMetadata as generateTermsMetadata } from "./terms/page";
 import PreviousTermsPage, { generateMetadata as generatePreviousTermsMetadata } from "./terms/2026-11-23/page";
 
 const searchParams = (locale?: string) => Promise.resolve({ locale });
+
+vi.mock("@/server/rewards/fan-tier-policy", () => ({ readFanTierPolicy: async () => null }));
+afterEach(() => { vi.useRealTimers(); });
+/** 화면 요금 안내는 보는 날을 따른다: 시험은 날짜를 고정한다. */
+const at = (instant: string) => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date(instant)); };
+const BEFORE_REVISION = "2026-12-31T23:59:59+09:00";
+const FROM_REVISION = "2027-01-01T00:00:00+09:00";
 
 /** 번호 순으로 마지막에 함수를 정의한 migration에서 값을 읽는다. */
 function latestSqlValues(name: string, values: RegExp) {
@@ -256,6 +265,7 @@ describe("public legal pages", () => {
   });
 
   it("publishes the Korean pricing page with mileage items and no cash payment", async () => {
+    at(FROM_REVISION);
     const { container } = render(await PricingPage({ searchParams: searchParams("ko") }));
 
     expect(screen.getByRole("heading", { level: 1, name: "요금 안내" })).toBeInTheDocument();
@@ -287,6 +297,7 @@ describe("public legal pages", () => {
   });
 
   it("publishes pricing and refund in English and keeps the English shell", async () => {
+    at(FROM_REVISION);
     const { container, unmount } = render(await PricingPage({ searchParams: searchParams("en") }));
     expect(screen.getByRole("heading", { level: 1, name: "Pricing" })).toBeInTheDocument();
     expect(screen.getByText("Effective date: November 23, 2026")).toBeInTheDocument();
@@ -339,7 +350,52 @@ describe("public legal pages", () => {
     }
   });
 
+  // 12/31(한국 시간)까지는 이전 약관 값, 1/1 0시부터 새 사다리. 날짜와 값은 DB 함수·보관한 이전 약관과 같아야 한다.
+  it("switches the extra play price on the pricing page and the guide at the same moment as the database", async () => {
+    const root = join(__dirname, "../../../supabase/migrations");
+    const sql = readdirSync(root).sort().map(file => readFileSync(join(root, file), "utf8")).join("\n");
+    const limit = [...sql.matchAll(/function public\.chemi_extra_play_limit\(p_day date\)[\s\S]*?p_day < date '([\d-]+)' then (\d+) end/g)].at(-1)!;
+    const [previousPrice] = latestSqlValues("chemi_extra_play_price", /chemi_extra_plays_left\(used, p_day\) > 0 then (\d+)/);
+    expect([limit[1], limit[2], previousPrice]).toEqual([termsRevision.effectiveDate, String(PREVIOUS_EXTRA_PLAY.perDay), String(PREVIOUS_EXTRA_PLAY.mileage)]);
+    expect(previousTerms.ko.sections[4]!.items![1]).toContain(`한 판 ${previousPrice}P, 게임마다 하루 무료 판을 다 한 뒤 하루 ${limit[2]}판까지`);
+    expect([previousExtraPlayTermsApply(new Date(BEFORE_REVISION)), previousExtraPlayTermsApply(new Date(FROM_REVISION))]).toEqual([true, false]);
+
+    const row = (locale: "ko" | "en", instant: string) => commerceDocument("pricing", locale, new Date(instant)).sections[0]!.table!.rows;
+    const [before, after] = [row("ko", BEFORE_REVISION), row("ko", FROM_REVISION)];
+    expect(before[0]![1]).toBe("20\u00a0마일리지");
+    expect(before[0]![2]).toContain("하루 3판까지 적용. 2027년 1월 1일(한국 시간)부터는 10 → 30 → 50 → 100\u00a0마일리지");
+    expect(after[0]).toEqual(commerceDocuments.pricing.ko.sections[0]!.table!.rows[0]);
+    expect(before.slice(1)).toEqual(after.slice(1));
+    expect(row("en", BEFORE_REVISION)[0]![1]).toBe("20\u00a0miles");
+    expect(row("en", BEFORE_REVISION)[0]![2]).toContain("up to 3 extra plays per game per day. From January 1, 2027 (Korea time): 10 → 30 → 50 → 100\u00a0miles");
+    // 무료 판 설명은 두 기간이 같다.
+    for (const locale of ["ko", "en"] as const) {
+      for (const [tier, count] of [["Bronze", 3], ["Silver", 4], ["Diamond", 7]] as const) {
+        expect(row(locale, BEFORE_REVISION)[0]![2]).toContain(`${fanTierName(locale, tier)} ${count}`);
+      }
+      expect(row(locale, BEFORE_REVISION)[0]![2]).not.toMatch(/\.\.|undefined/);
+    }
+
+    at(BEFORE_REVISION);
+    const pricing = render(await PricingPage({ searchParams: searchParams("ko") }));
+    expect(within(within(screen.getAllByRole("table")[0]!).getByRole("row", { name: /^게임 추가 판 1판/ })).getByRole("cell", { name: /^20\s마일리지$/ })).toBeInTheDocument();
+    pricing.unmount();
+    for (const locale of APP_LOCALES) {
+      const view = render(await ChemiGuidePage({ searchParams: searchParams(locale) }));
+      const text = view.container.textContent!;
+      expect(text, locale).toContain(legalDate(termsRevision.effectiveDate, locale));
+      expect(text, locale).toMatch(/(?<![\d.,])20(?!\d)/);
+      expect(text, locale).not.toMatch(/\{(date|previous|mileage\d+)\}/);
+      view.unmount();
+    }
+    vi.setSystemTime(new Date(FROM_REVISION));
+    const guide = render(await ChemiGuidePage({ searchParams: searchParams("ko") }));
+    expect(guide.container.textContent).toContain("횟수 제한 없이 즐길 수 있어요");
+    expect(guide.container.textContent).not.toContain("2027년 1월 1일");
+  });
+
   it("shows the Chemi prices the database charges, in mileage", async () => {
+    at(FROM_REVISION);
     const extra = latestSqlValues("chemi_game_price", /when 0 then (\d+)\s+when 1 then (\d+)\s+when 2 then (\d+)\s+else (\d+)/);
     const [fortune] = latestSqlValues("chemi_date_reading_price", /select (\d+)/);
     expect(extra).toHaveLength(4);

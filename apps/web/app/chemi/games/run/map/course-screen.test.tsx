@@ -83,3 +83,11 @@ it("ignores a stored guest run older than 30 minutes", async () => {
   expect(localStorage.getItem(GUEST_KEY)).toBeNull();
   void FPS;
 });
+
+it("offers no paid run once the three extra runs of the day are used (previous terms)", async () => {
+  auth.value = { ...auth.value, authenticated: true, user: { id: "u1" } };
+  api({ sound: false, freeRemaining: 0, extraRemaining: 0, extraCost: 0, points: 100, rewardOpen: false, stamp: null, open });
+  render(<CourseScreen locale="ko" />);
+  expect(await screen.findByText("오늘 추가 판 3번을 모두 썼어요")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /마일리지|달리기 시작/ })).toBeNull();
+});

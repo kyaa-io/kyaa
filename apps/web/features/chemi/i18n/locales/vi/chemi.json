@@ -48,6 +48,7 @@
     "mileageGuideTitle": "Cách dùng dặm",
     "datePricing": "Mở vận may của ngày khác với {mileage10}. Dặm kiếm được từ hoạt động sẽ được dùng trước. Bạn có thể xem lại nội dung đã mở. Lượt chơi được đặt lại lúc nửa đêm theo giờ Hàn Quốc.",
     "gamePricing": "Mỗi trò chơi có ba lượt miễn phí mỗi ngày. Ba lượt thêm đầu tiên lần lượt tốn {mileage10}, {mileage30} và {mileage50}. Từ lượt thêm thứ tư, mỗi lượt tốn {mileage100} và không giới hạn số lượt.",
+    "gamePricingPrevious": "Mỗi trò chơi có ba lượt miễn phí mỗi ngày. Trước {date}, mỗi lượt thêm tốn {previous}, tối đa ba lượt thêm mỗi ngày cho mỗi trò chơi. Từ {date}, ba lượt thêm đầu tiên lần lượt tốn {mileage10}, {mileage30} và {mileage50}, từ lượt thêm thứ tư mỗi lượt tốn {mileage100} và không giới hạn số lượt.",
     "todayResult": "Kết quả hôm nay",
     "playsLeft": "Miễn phí: {n}",
     "extraCost": "Lượt thêm {n}",

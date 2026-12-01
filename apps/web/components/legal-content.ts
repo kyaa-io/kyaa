@@ -37,7 +37,8 @@ export type LegalDocumentContent = {
 /**
  * 이용약관 개정(TERMS-5-REVISE-1201): 5조를 요금 안내의 마일리지 값에 맞췄다. 게임 추가 판의 2·3번째 값이
  * 20에서 30·50으로 오른 불리한 변경이라 공지일에서 30일 이상 지난 날부터 시행한다(legal-pages.test.tsx).
- * 공지 게시일이 달라지면 두 날짜를 함께 고친다. 약관 화면의 날짜와 링크 글은 모두 이 값에서 나온다.
+ * 공지 게시일이 달라지면 두 날짜를 함께 고친다. 약관 화면의 날짜와 링크 글, 요금 안내·케미 안내의 추가 판 글이 바뀌는 날은 모두 이 값에서 나온다.
+ * 시행일 전의 실제 차감(한 판 20·하루 3판)은 DB `chemi_extra_play_limit` 의 날짜가 정하며 이 시행일과 같아야 한다(legal-pages.test.tsx).
  */
 export const termsRevision = {
   noticeDate: "2026-12-02",

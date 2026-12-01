@@ -1,6 +1,9 @@
 begin;
 update public.group_wallet_release set enabled=true,write_fenced=false,legacy_writers_verified=true,
   migration_evidence_sha256=repeat('a',64),rewards_start_on=current_date;
+-- 아래 추가 판 값은 개정 시행일(2027-01-01) 뒤의 사다리다. 실행하는 날과 상관없게 이 트랜잭션의 한국 날짜를 고정한다.
+create or replace function public.dukjil_kst_date(p_at timestamptz default pg_catalog.clock_timestamp()) returns date
+language sql stable set search_path = '' as $$ select date '2027-01-02' $$;
 do $$
 declare u uuid:=gen_random_uuid(); v uuid:=gen_random_uuid(); w uuid:=gen_random_uuid(); k uuid; play uuid; lobby jsonb; done jsonb; balance integer;
   log jsonb := '{"ticks":9000,"inputs":[]}'; price integer;

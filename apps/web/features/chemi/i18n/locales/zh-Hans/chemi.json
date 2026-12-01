@@ -48,6 +48,7 @@
     "mileageGuideTitle": "如何使用里程",
     "datePricing": "花{mileage10}即可查看其他日期的运势。优先使用活动赚取的里程，已解锁的运势可再次查看。游戏次数在韩国时间零点重置。",
     "gamePricing": "每款游戏每天可免费玩3局。额外的前三局依次为{mileage10}、{mileage30}、{mileage50}，从第4局起每局{mileage100}，不限次数。",
+    "gamePricingPrevious": "每款游戏每天可免费玩3局。{date}之前，额外局每局{previous}，每款游戏每天最多3局。自{date}起，额外局依次为{mileage10}、{mileage30}、{mileage50}，从第4局起每局{mileage100}，不限次数。",
     "todayResult": "今日结果",
     "playsLeft": "免费剩 {n} 局",
     "extraCost": "加局 {n}",

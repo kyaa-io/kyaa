@@ -10,6 +10,7 @@ import { FanIconButton } from "@/components/fan-ui/fan-icon-button";
 import { ChevronLeft } from "@/components/fan-ui/fan-icons";
 import { ChemiSoundButton } from "@/features/chemi/ui/chemi-sound-button";
 import { ExtraPlayDialog } from "@/features/chemi/ui/extra-play-dialog";
+import { getExtraPlayCopy } from "@/features/chemi/ui/extra-play-copy";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import type { AppLocale } from "@/i18n/locales";
@@ -47,7 +48,11 @@ function Session({ locale, share, auth }: { locale: AppLocale; share: string | n
     const picked = characters.find((id) => id === new URLSearchParams(window.location.search).get("c"));
     if (picked) setCharacter(picked);
   }, []);
-  const copy = useMemo(() => getRunCopy(locale, lobby?.extraCost, character), [locale, lobby?.extraCost, character]);
+  const copy = useMemo(() => {
+    const base = getRunCopy(locale, lobby?.extraCost, character);
+    // 하루 상한이 있는 날(이전 약관)에는 '다 썼어요' 줄이 추가 판 상한을 말한다.
+    return lobby?.extraRemaining === 0 ? { ...base, done: getExtraPlayCopy(locale).allUsed } : base;
+  }, [locale, lobby?.extraCost, lobby?.extraRemaining, character]);
   const names: Record<Character, string> = { changha: copy.changha, elina: copy.elina, yuna: copy.yuna };
   const number = new Intl.NumberFormat(locale);
   const [stage, setStage] = useState<Stage>("select");
@@ -174,7 +179,8 @@ function Session({ locale, share, auth }: { locale: AppLocale; share: string | n
       setStage("run");
       if (start.extra && !start.trial) window.dispatchEvent(new Event(GROUP_WALLET_CHANGED_EVENT));
     } catch (error) {
-      setFailed("start");
+      // CHEMI_LIMIT(상한·값 바뀜)은 다시 읽은 로비가 이유를 보인다.
+      setFailed(error instanceof RunRequestError && error.message === "CHEMI_LIMIT" ? null : "start");
       if (error instanceof RunRequestError && error.status >= 400 && error.status < 500
         && error.status !== 408 && error.status !== 429
         && error.message !== "CHEMI_UNAVAILABLE" && error.message !== "CHEMI_RUN_START_RETRY") {
@@ -289,7 +295,7 @@ function Session({ locale, share, auth }: { locale: AppLocale; share: string | n
       busy={busy} copied={copied} onAgain={again} onLogin={() => auth.login()} onShare={() => void shareResult()}
       onAllRanks={() => setAllRanks(true)} errorLine={errorLine} reminder={reminder} />}
     <ExtraPlayDialog open={paying} onOpenChange={setPaying} onConfirm={() => void begin(true)}
-      busy={busy} locale={locale} points={lobby?.points} cost={lobby?.extraCost ?? 0} />
+      busy={busy} locale={locale} points={lobby?.points} cost={lobby?.extraCost ?? 0} extraRemaining={lobby?.extraRemaining ?? undefined} />
     <FanDialog open={allRanks} onOpenChange={setAllRanks} title={copy.ranking} closeLabel={copy.close} size="sm" responsive>
       <ol className={styles.allRanks}>
         {rows.map((row) => <li data-row="" key={row.place} data-me={row.isMe}>
