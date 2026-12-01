@@ -28,10 +28,12 @@ const fanSeed = vi.hoisted(() => vi.fn(async () => null));
 vi.mock("../server/rankings/home-fan-seed", () => ({ hasSignInCookie: (header: string | null) => header?.includes("__Host-kyaa-cognito=") === true, loadHomeFanSeed: fanSeed }));
 
 import HomePage from "./page";
+import { clearHomePublicReads } from "../server/home/home-public-reads";
 
 describe("Home server content isolation", () => {
   beforeEach(() => {
     vi.unstubAllEnvs();
+    clearHomePublicReads();
     repositories.homeBanners.mockReset().mockResolvedValue([]);
     repositories.listSlots.mockReset().mockResolvedValue({});
     repositories.homeNotices.mockReset().mockResolvedValue({ items: [], nextCursor: null });
@@ -129,6 +131,8 @@ describe("Home server content isolation", () => {
     expect(await props(result).queries.homeGallery).toEqual({ status: "fulfilled", value: page });
     expect(repositories.homeGallery).toHaveBeenCalledTimes(1);
     repositories.homeGallery.mockRejectedValue(new Error("gallery unavailable"));
+    // Within the shared cache's TTL the earlier answer would stand in; a failure with no earlier answer settles to rejected.
+    clearHomePublicReads();
     const failed = await HomePage({ searchParams: Promise.resolve({}) });
     expect(await props(failed).queries.homeGallery).toEqual({ status: "rejected" });
     expect(await props(failed).queries.homeNotices).toEqual({ status: "fulfilled", value: { items: [], nextCursor: null } });
