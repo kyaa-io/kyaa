@@ -5,8 +5,7 @@ import { canonicalUrl, contentPageMetadata, isEndedRegularLive, isNoContentPath,
 import { buildSitemap } from "./sitemap";
 import robots from "@/app/robots";
 import { htmlLimitedBots } from "./bots";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { llmsText } from "./llms";
 
 describe("public search and sharing metadata", () => {
   describe("share picture origin per environment", () => {
@@ -184,7 +183,7 @@ it("accepts only public raffle catalog/detail paths with their actual language p
 });
 
 describe("llms.txt fan page list", () => {
-  const text = readFileSync(join(process.cwd(), "public/llms.txt"), "utf8");
+  const text = llmsText(Date.parse("2026-12-01T00:00:00+09:00"), false);
   it("points at the directory the sitemap offers and copies no creator address that could drift from the sitemap's public set", () => {
     const sitemap = new Set(buildSitemap([{ path: "/elina", locale: "en" }]).map(entry => entry.url));
     const links = [...text.matchAll(/\]\((https:\/\/kyaa\.io[^)]*)\)/g)].map(match => new URL(match[1]!));

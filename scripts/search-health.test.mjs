@@ -49,6 +49,9 @@ test('accepts Russian and Mongolian canonicals and rejects extra locale paramete
   }
   assert.throws(() => parsePublicSitemap(wrap(`${base}/guide?locale=unknown`)), /SITEMAP_QUERY_INVALID/);
   assert.throws(() => parsePublicSitemap(wrap(`${base}/i/invite?locale=mn`)), /SITEMAP_PUBLIC_URL_INVALID/);
+  // The signup raffle's rules page is the one public address under the private /s prefix.
+  assert.deepEqual(parsePublicSitemap(wrap(`${base}/s/raffle?locale=en`)), [`${base}/s/raffle?locale=en`]);
+  for (const path of ['/s/x', '/s/raffle/rules', '/s/raffles']) assert.throws(() => parsePublicSitemap(wrap(`${base}${path}?locale=en`)), /SITEMAP_PUBLIC_URL_INVALID/);
 });
 test('checks public crawler metadata, real image, missing page and anonymous authorization without credentials', async () => {
   const f = fixture();

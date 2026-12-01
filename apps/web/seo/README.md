@@ -30,7 +30,13 @@
 
 공연 Event는 일정 종류가 공연이고 장소가 적힌 공개 일정에만 넣는다. 장소는 일정에 적힌 한 줄을 `Place`와 `PostalAddress`의 이름으로 그대로 쓰고 주소를 나누어 추측하지 않는다. kyaa가 주최하지 않으므로 organizer와 offers는 없다. Google은 온라인 전용 행사를 이벤트 리치 결과로 보여 주지 않으므로 LIVE Event는 schema.org 데이터로만 쓰인다(https://developers.google.com/search/docs/appearance/structured-data/event, 2026-11-30 확인).
 
-`public/llms.txt`의 팬페이지 항목은 sitemap에 있는 디렉터리 주소를 가리킨다. 개별 팬페이지 주소는 파일에 옮겨 적지 않고 sitemap을 따른다(`seo/metadata.test.ts`).
+`/llms.txt`(`seo/llms.ts`)의 팬페이지 항목은 sitemap에 있는 디렉터리 주소를 가리킨다. 개별 팬페이지 주소는 파일에 옮겨 적지 않고 sitemap을 따른다(`seo/metadata.test.ts`).
+
+## 가입 래플 규정 페이지
+
+`/s` 아래는 비공개 공유 주소라 검색에 내지 않지만 `/s/raffle` 하나만 예외다(`isSearchableRaffleAddress`). 운영에서만 색인하고, 친구 초대 주소(`?invite=`)는 초대한 사람의 닉네임이 보이므로 제외한다. 캠페인 꼬리표가 붙은 주소에는 canonical을 적지 않는다. 공유 미리보기 수집기가 canonical을 따라가면 꼬리표가 빠질 수 있어서다. 사이트맵에는 긴 문구를 직접 쓴 ko·en만 넣는다.
+
+구조화 데이터는 `WebPage`다. Google은 행사가 아닌 것을 Event로 표시하지 말라고 하고 온라인 전용 행사는 이벤트 리치 결과로 보여 주지 않는다(위 문서, 2026-12-01 확인). `/llms.txt`의 Current events 구역은 요청할 때마다 만들며 응모 마감 뒤에는 빠진다. 페이지는 남아서 마감을 알린다(`seo/raffle.ts`, `seo/raffle.test.ts`).
 
 ## AI 봇 접근 점검
 

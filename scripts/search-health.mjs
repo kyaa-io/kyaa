@@ -6,7 +6,8 @@ import { isCreatorHandle } from '../apps/web/features/creator/domain/creator-nav
 import { isAppLocale } from '../apps/web/i18n/locales.ts';
 
 const SITE = 'https://kyaa.io';
-const PRIVATE = /^\/(?:api|admin|my|passports|stamps|settings|notifications|onboarding|login|creator|connect|s|i)(?:\/|$)|^\/c\/[^/]+\/(?:verify|tickets)(?:\/|$)|^\/live\/[^/]+\/(?:missions|survey)(?:\/|$)/;
+// /s holds private share links; the signup raffle's rules page is the one public address under it.
+const PRIVATE = /^\/(?:api|admin|my|passports|stamps|settings|notifications|onboarding|login|creator|connect|s(?!\/raffle$)|i)(?:\/|$)|^\/c\/[^/]+\/(?:verify|tickets)(?:\/|$)|^\/live\/[^/]+\/(?:missions|survey)(?:\/|$)/;
 const decode = (value) => value.replace(/&(?:amp|quot|apos|lt|gt|#\d+|#x[a-f0-9]+);/gi, (entity) => {
   const named = { '&amp;':'&','&quot;':'"','&apos;':"'",'&lt;':'<','&gt;':'>' };
   return named[entity] ?? String.fromCodePoint(entity.startsWith('&#x') ? parseInt(entity.slice(3,-1),16) : Number(entity.slice(2,-1)));

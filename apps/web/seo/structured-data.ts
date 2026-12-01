@@ -2,7 +2,7 @@ import { APP_LOCALES } from "@/i18n/locales";
 import { HQ_COUNTRY, HQ_LOCALITY, HQ_NAME, HQ_REGION } from "./global-headquarters";
 import { SITE_URL, canonicalUrl, type SeoLocale } from "./metadata";
 
-const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 
 export type PublicFaq = {
