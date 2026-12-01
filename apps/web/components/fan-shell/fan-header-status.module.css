@@ -37,7 +37,7 @@
   min-width: 44px;
   max-width: 182px;
 }
-.status > .trigger { padding-inline: 0; }
+.status > .trigger { padding-inline: 0; border-width: 0; }
 .status > .trigger:has(.grade) { flex: 0 1 auto; min-width: 0; }
 .status > .trigger > .value { flex: none; gap: var(--space-1); }
 .trigger > .grade { flex: 0 1 auto; min-width: 0; }
