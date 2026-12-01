@@ -13,12 +13,12 @@ import styles from "./header-notification-link.module.css";
 
 const parseSummary = (body: unknown) => mySummarySchema.parse((body as { summary?: unknown } | null)?.summary);
 
-/** Shown on the badge: 1–99 as is, more as 99+. The accessible name always carries the exact count. */
+/** Shown on the badge and in the accessible name: 1–99 as is, more as 99+. The summary counts only up to 100, so above 99 is not an exact number. */
 export function unreadBadgeText(count: number) { return count > 99 ? "99+" : String(count); }
 
 export function unreadLabel(locale: AppLocale, label: string, count: number) {
   if (count <= 0) return label;
-  const n = count.toLocaleString(locale);
+  const n = count > 99 ? unreadBadgeText(count) : count.toLocaleString(locale);
   return `${label}, ${locale === "ko" ? `안 읽은 알림 ${n}개` : translate(locale, messages.headerUnreadNotifications, "{0} unread", [n])}`;
 }
 
