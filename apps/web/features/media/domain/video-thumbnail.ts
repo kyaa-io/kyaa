@@ -1,7 +1,10 @@
 import { isRecordedReplayUrl } from "@/features/live/domain/live-watch-link";
+import instagramCovers from "./instagram-covers.json";
 
 // Verified public covers remain available when TikTok blocks its oEmbed endpoint.
 const curatedCovers: Record<string, string> = {
+  // Instagram offers no public cover address; these are the covers of the videos mirrored with a fan page's seed.
+  ...instagramCovers,
   "https://www.tiktok.com/@ifewknow/video/7690854938997558549": "/images/media/tiktok/7690854938997558549.jpg",
   "https://www.tiktok.com/@ifewknow/video/7689367463607192852": "/images/media/tiktok/7689367463607192852.jpg",
 };

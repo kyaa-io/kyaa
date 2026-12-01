@@ -45,6 +45,7 @@ import {groupsCopy} from './copy';
 import {groupHomeCopy,fanStories} from './home-copy';
 import {BannerSlot} from '@/components/banner-slot/banner-slot';
 import {EventLikeCard} from '@/features/reaction/ui/event-like-card';
+import {CreatorCommerceHome,CreatorLiveSlot} from '@/features/commerce/ui/creator-commerce-home';
 import styles from './groups.module.css';
 import homeStyles from './creator-group-home.module.css';
 // 브랜드 페이지에만 있는 행사 칸. 그 안의 게시판 글 렌더러(Tiptap)를 팬페이지 홈 묶음에 넣지 않는다.
@@ -93,10 +94,12 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
  const filters:FanTabItem[]=(['all','notice','fans'] as const).map(value=>({key:value,label:value==='all'?t.all:value==='notice'?b.notice:b.free,onSelect:()=>{setPage(1);setFilter(value);}}));
  const shortcuts = <nav className={styles.creatorShortcuts} aria-label={c.activity}><CheckinCorner locale={locale}><FanAction href={`/my/wallet?view=attendance&locale=${locale}`} onClick={event=>{if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.currentTarget.target||event.currentTarget.hasAttribute('download'))return;event.preventDefault();attendanceTrigger.current=event.currentTarget;setAttendanceOpen(true);}} leadingIcon={<span className={styles.shortcutStamp} data-art="stamp"/>}>{c.stamps}</FanAction></CheckinCorner><FanAction href={passportHref} leadingIcon={<BookOpen/>}>{w.passport}</FanAction></nav>;
  return <DukjilProvider slug={celebrity.slug} locale={locale}><div className={styles.creatorHomeLayout}><div className={`${styles.creatorHomeMain} ${homeStyles.main}`}>
+  <CreatorLiveSlot slug={celebrity.slug} locale={locale}/>
   <EventLikeCard slug={celebrity.slug} locale={locale}/>
   {brand&&groupPage&&<GroupBrandHomeEvent pageId={groupPage.id} locale={locale}/>}
   <CreatorMediaPanel onVideoSelect={onVideoSelect} slug={celebrity.slug} locale={locale} channelId={channelId} socialLinks={celebrity.socialLinks} preview/>
   {!brand&&<BannerSlot slot='fanpage_below_gallery' locale={locale}/>}
+  <CreatorCommerceHome slug={celebrity.slug} locale={locale}/>
   <section className={homeStyles.stories}>
    <header className={homeStyles.storiesHeader}><FanHeading>{fanStories[locale]}</FanHeading><FanSectionLink href={returnTo}>{viewAllText(locale)}</FanSectionLink></header>
    <div className={homeStyles.toolbar}><FanTabs variant='chip' label={fanStories[locale]} current={filter} items={filters}/><EarnBadgeCorner action='post' locale={locale}><FanAction href={writeHref} variant='primary' trailingIcon={<Pencil/>}>{m.write}</FanAction></EarnBadgeCorner></div>

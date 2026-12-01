@@ -8,11 +8,14 @@ import { fetchYouTubeApiJson, type YouTubeFailure } from "./youtube-live-source"
 const channelId = z.string().regex(/^UC[A-Za-z0-9_-]{22}$/);
 const videoId = z.string().regex(/^[A-Za-z0-9_-]{11}$/);
 const channelPage = z.object({ items: z.array(z.object({ id: channelId, contentDetails: z.object({ relatedPlaylists: z.object({ uploads: z.string().regex(/^UU[A-Za-z0-9_-]{22}$/) }) }) })).max(1) });
-const playlistPage = z.object({ items: z.array(z.object({ contentDetails: z.object({ videoId }) })).max(6) });
-const videoPage = z.object({ items: z.array(z.object({ id: videoId, snippet: z.object({ channelId, title: z.string().max(500), publishedAt: z.iso.datetime({ offset: true }), liveBroadcastContent: z.enum(["none", "live", "upcoming"]) }), status: z.object({ privacyStatus: z.enum(["public", "private", "unlisted"]) }), liveStreamingDetails: z.record(z.string(), z.unknown()).optional() })).max(6) });
+const DEFAULT_UPLOADS = 6;
+const playlistPage = z.object({ items: z.array(z.object({ contentDetails: z.object({ videoId }) })).max(50) });
+const videoPage = z.object({ items: z.array(z.object({ id: videoId, snippet: z.object({ channelId, title: z.string().max(500), publishedAt: z.iso.datetime({ offset: true }), liveBroadcastContent: z.enum(["none", "live", "upcoming"]) }), status: z.object({ privacyStatus: z.enum(["public", "private", "unlisted"]) }), liveStreamingDetails: z.record(z.string(), z.unknown()).optional() })).max(50) });
 
 /** Only the published official channel is resolved; this never searches for matching names. */
-export async function readYouTubeUploads(channelUrl: string, options: { apiKey?: string; fetcher?: typeof fetch; onFailure?: (failure: YouTubeFailure) => void } = {}): Promise<OfficialMedia[] | null> {
+export async function readYouTubeUploads(channelUrl: string, options: { apiKey?: string; fetcher?: typeof fetch; onFailure?: (failure: YouTubeFailure) => void; limit?: number } = {}): Promise<OfficialMedia[] | null> {
+  // A page with its own gallery limit (creator_commerce_settings) also lists finished live broadcasts: a live-selling channel's videos are mostly those.
+  const limit = Math.min(Math.max(options.limit ?? DEFAULT_UPLOADS, DEFAULT_UPLOADS), 50), pastLive = limit > DEFAULT_UPLOADS;
   const target = parseYouTubeChannelUrl(channelUrl);
   if (!target) return [];
   const apiKey = options.apiKey ?? process.env.YOUTUBE_DATA_API_KEY;
@@ -29,11 +32,13 @@ export async function readYouTubeUploads(channelUrl: string, options: { apiKey?:
     const channel = channels.items[0];
     if (!channel) return [];
     if (target.kind === "id" && channel.id !== target.value) return null;
-    const playlist = playlistPage.parse(await get("playlistItems", { part: "contentDetails", playlistId: channel.contentDetails.relatedPlaylists.uploads, maxResults: "6" }));
+    const playlist = playlistPage.parse(await get("playlistItems", { part: "contentDetails", playlistId: channel.contentDetails.relatedPlaylists.uploads, maxResults: String(limit) }));
     if (!playlist.items.length) return [];
     const requested = new Set(playlist.items.map(item => item.contentDetails.videoId));
-    const videos = videoPage.parse(await get("videos", { part: "snippet,status,liveStreamingDetails", id: [...requested].join(",") }));
-    return videos.items.filter(item => requested.has(item.id) && item.snippet.channelId === channel.id && item.status.privacyStatus === "public" && item.snippet.liveBroadcastContent === "none" && !item.liveStreamingDetails)
+    // Long descriptions would pass the response size cap on a long list, so only the read fields are asked for.
+    const videos = videoPage.parse(await get("videos", { part: "snippet,status,liveStreamingDetails", id: [...requested].join(","), ...(pastLive ? { fields: "items(id,snippet(channelId,title,publishedAt,liveBroadcastContent),status(privacyStatus),liveStreamingDetails)" } : {}) }));
+    return videos.items.filter(item => requested.has(item.id) && item.snippet.channelId === channel.id && item.status.privacyStatus === "public" && item.snippet.liveBroadcastContent === "none"
+      && (!item.liveStreamingDetails || (pastLive && typeof item.liveStreamingDetails.actualEndTime === "string")))
       .map(item => ({ id: `youtube:${item.id}`, kind: "videos" as const, title: item.snippet.title, image: `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`, asset: null, href: `https://www.youtube.com/watch?v=${item.id}`, date: item.snippet.publishedAt }))
       .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
   } catch { return null; }
@@ -101,3 +106,38 @@ export async function readOfficialEmbedVideoId(channelUrl: string, options: { ap
 
 /** Test seam: the fallback memory is per server process. */
 export const resetOfficialEmbedCache = () => lastKnownEmbed.clear();
+
+const liveVideoPage = z.object({ items: z.array(z.object({ id: videoId, snippet: z.object({ channelId, title: z.string().max(500), liveBroadcastContent: z.enum(["none", "live", "upcoming"]) }), status: z.object({ privacyStatus: z.enum(["public", "private", "unlisted"]), embeddable: z.boolean() }), liveStreamingDetails: z.object({ actualStartTime: z.iso.datetime({ offset: true }).optional(), actualEndTime: z.string().optional() }).optional() })).max(10) });
+export type YouTubeLiveNow = { videoId: string; title: string; startedAt: string };
+
+/**
+ * The broadcast the channel is airing now that can play inside an embed, read from its newest uploads: three quota units a
+ * look, so a page can ask every few minutes (search.list costs 100). `live: null` means no such broadcast there; `null` means
+ * the API could not answer.
+ */
+export async function readUploadsLiveNow(channelUrl: string, options: { apiKey?: string; fetcher?: typeof fetch } = {}): Promise<{ live: YouTubeLiveNow | null } | null> {
+  const target = parseYouTubeChannelUrl(channelUrl);
+  if (!target) return { live: null };
+  const apiKey = options.apiKey ?? process.env.YOUTUBE_DATA_API_KEY;
+  if (!apiKey) return null;
+  const fetcher: typeof fetch = options.fetcher ?? fetch;
+  async function get(path: string, params: Record<string, string>) {
+    const url = new URL(`https://www.googleapis.com/youtube/v3/${path}`);
+    url.search = new URLSearchParams({ ...params, key: apiKey! }).toString();
+    return (await fetchYouTubeApiJson(url, fetcher, Date.now()))?.payload;
+  }
+  try {
+    const channel = channelPage.parse(await get("channels", { part: "contentDetails", [target.kind === "id" ? "id" : "forHandle"]: target.value })).items[0];
+    if (!channel) return { live: null };
+    if (target.kind === "id" && channel.id !== target.value) return null;
+    const playlist = playlistPage.parse(await get("playlistItems", { part: "contentDetails", playlistId: channel.contentDetails.relatedPlaylists.uploads, maxResults: "10" }));
+    const requested = new Set(playlist.items.map(item => item.contentDetails.videoId));
+    if (!requested.size) return { live: null };
+    const videos = liveVideoPage.parse(await get("videos", { part: "snippet,status,liveStreamingDetails", id: [...requested].join(","), fields: "items(id,snippet(channelId,title,liveBroadcastContent),status(privacyStatus,embeddable),liveStreamingDetails(actualStartTime,actualEndTime))" }));
+    // A channel can air two at once (one per selling app): the one that started last is shown.
+    const now = videos.items.filter(item => requested.has(item.id) && item.snippet.channelId === channel.id && item.snippet.liveBroadcastContent === "live"
+      && item.status.privacyStatus === "public" && item.status.embeddable && item.liveStreamingDetails?.actualStartTime && !item.liveStreamingDetails.actualEndTime)
+      .sort((a, b) => Date.parse(b.liveStreamingDetails!.actualStartTime!) - Date.parse(a.liveStreamingDetails!.actualStartTime!))[0];
+    return { live: now ? { videoId: now.id, title: now.snippet.title, startedAt: now.liveStreamingDetails!.actualStartTime! } : null };
+  } catch { return null; }
+}

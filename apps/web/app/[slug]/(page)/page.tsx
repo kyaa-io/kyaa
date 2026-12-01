@@ -23,6 +23,8 @@ import { JJINFAN_SHARE_VALUE, jjinfanShareImagePath } from "@/features/rankings/
 import { readJjinfanSeed, readSharedJjinfanChallenge } from "@/server/rankings/jjinfan-share";
 import { JjinfanSeed } from "@/features/rankings/ui/jjinfan-seed";
 import { jjinfanGaugeEnabled } from "@/server/config/feature-flags";
+import { readCreatorCommerceSeed } from "@/server/commerce/seed";
+import { CreatorCommerceSeed } from "@/features/commerce/ui/use-creator-commerce";
 
 export const dynamic = "force-dynamic";
 
@@ -66,9 +68,9 @@ export default async function CelebrityPage({ params, searchParams }: { params: 
   const initialBoardSection = resolveBoardSection(requestedTab, requestedSection);
   const initialBoardSource = resolveBoardSource(requestedTab, requestedSource);
   // The 찐팬 100 gauge's answer is read here too, so the card (or its absence) is in the first paint. A failed read leaves it to the client.
-  const [primaryLives, initialCheerEvent, jjinfanSeed] = slug === WAVE_FANPAGE_SLUG ? [[], null, undefined] : await Promise.all([createPublishedContentRepositoryFromEnvironment().listPrimaryLives(toContentLocale(locale)), readPublicCheerEvent(slug, toContentLocale(locale)), readJjinfanSeed(slug)]);
+  const [primaryLives, initialCheerEvent, jjinfanSeed, commerceSeed] = slug === WAVE_FANPAGE_SLUG ? [[], null, undefined, undefined] : await Promise.all([createPublishedContentRepositoryFromEnvironment().listPrimaryLives(toContentLocale(locale)), readPublicCheerEvent(slug, toContentLocale(locale)), readJjinfanSeed(slug), initialTab === "home" ? readCreatorCommerceSeed(slug, toContentLocale(locale)) : undefined]);
   const upcomingLive = primaryLives.find((live) => live.celebritySlug === slug) ?? null;
-  const content = <JjinfanSeed slug={slug} value={jjinfanSeed}><CelebrityFanPage groupsEnabled={process.env.KYAA_GROUPS_ENABLED === "true"} celebrity={celebrity} locale={locale} upcomingLive={upcomingLive} initialCheerEvent={initialCheerEvent} initialTab={initialTab} calendarMonth={requestedMonth} initialBoardSection={initialBoardSection} initialBoardSource={initialBoardSource} initialNewsFilter={requestedNews === "artist_post" || requestedNews === "notice" || requestedNews === "chzzk" ? requestedNews : "all"} initialMediaFilter={requestedMedia === "photos" || requestedMedia === "videos" || requestedMedia === "replays" ? requestedMedia : undefined} instagramEnabled={process.env.INSTAGRAM_INTEGRATION_ENABLED === "true"} jjinfanChallengeEnabled={jjinfanGaugeEnabled()} /></JjinfanSeed>;
+  const content = <CreatorCommerceSeed slug={slug} value={commerceSeed}><JjinfanSeed slug={slug} value={jjinfanSeed}><CelebrityFanPage groupsEnabled={process.env.KYAA_GROUPS_ENABLED === "true"} celebrity={celebrity} locale={locale} upcomingLive={upcomingLive} initialCheerEvent={initialCheerEvent} initialTab={initialTab} calendarMonth={requestedMonth} initialBoardSection={initialBoardSection} initialBoardSource={initialBoardSource} initialNewsFilter={requestedNews === "artist_post" || requestedNews === "notice" || requestedNews === "chzzk" ? requestedNews : "all"} initialMediaFilter={requestedMedia === "photos" || requestedMedia === "videos" || requestedMedia === "replays" ? requestedMedia : undefined} instagramEnabled={process.env.INSTAGRAM_INTEGRATION_ENABLED === "true"} jjinfanChallengeEnabled={jjinfanGaugeEnabled()} /></JjinfanSeed></CreatorCommerceSeed>;
   if (slug === WAVE_FANPAGE_SLUG) return <WaveAccessBoundary locale={locale}>{content}</WaveAccessBoundary>;
   // Same indexing rule as the metadata above: the calendar tab is not offered to search, so it carries no profile data either.
   if (initialTab === "calendar" || !await offersCreatorStructuredData(celebrity)) return content;
