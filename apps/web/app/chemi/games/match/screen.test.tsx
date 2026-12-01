@@ -414,5 +414,6 @@ it("disables an exhausted lobby and shows the free count only in the ended banne
   expect(await screen.findByRole("button", { name: copy.playsDone })).toBeDisabled();
   expect(screen.getByText(copy.freePlays + " 0")).toBeVisible();
   expect(screen.getByText(new RegExp(copy.nextFree.replace("{n}", "3")))).toBeVisible();
-  expect(screen.getByText("오늘 추가 판 3번을 모두 썼어요")).toBeVisible();
+  // 다음 줄(다음 무료까지)과 붙어 읽히지 않게 따로 선 문단이다.
+  expect(screen.getByText("오늘 추가 판 3번을 모두 썼어요").tagName).toBe("P");
 });

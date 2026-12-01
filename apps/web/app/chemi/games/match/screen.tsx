@@ -948,7 +948,7 @@ function Session({
                 <div className={styles.startAction}>
                   <FanText as="p" role="meta">{dailyGameLimit(locale, lobby?.freeLimit)}</FanText>
                   {lobby && !ended && <FanText role="meta" className={styles.freeCount}>{copy.freePlays} {lobby.freeRemaining}</FanText>}
-                  {exhausted && lobby?.extraRemaining === 0 && <FanText role="meta">{extraCopy.allUsed}</FanText>}
+                  {exhausted && lobby?.extraRemaining === 0 && <FanText as="p" role="meta">{extraCopy.allUsed}</FanText>}
                   {exhausted && <FanText role="meta">{copy.nextFree.replace("{n}", String(lobby?.freeLimit ?? BASE_FREE_GAMES))} {hms(untilKstMidnight(now))}</FanText>}
                   <StageAction disabled={exhausted || working || !auth.ready || (auth.authenticated && !lobby)} loading={working} onClick={() => paidStart ? setPaying(true) : void start(character)}>
                     {exhausted ? copy.playsDone : paidStart ? (locale === "ko" ? `${formatExtraGameCost(lobby.extraCost, locale)}로 한 판` : extraCopy.cta) : copy.start}
