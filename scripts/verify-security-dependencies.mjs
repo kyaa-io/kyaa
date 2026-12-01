@@ -46,6 +46,7 @@ const patchedMinimums = {
   "source-map-js": "1.2.2",
   "fast-copy": "3.1.0",
   "baseline-browser-mapping": "2.11.0",
+  "cross-spawn": "7.1.1",
   vitest: "4.1.11",
   "@vitest/mocker": "4.1.11",
 };
