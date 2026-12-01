@@ -2,8 +2,11 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import type { AppLocale } from "@/i18n/locales";
+import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import { FanAction } from "@/components/fan-ui/fan-action";
+import { useOwnedFanResource } from "@/components/fan-ui/use-owned-fan-resource";
+import { useByUsAuth } from "@/features/auth/client/cognito-auth";
+import { mySummaryPath, mySummarySchema } from "@/features/my/domain/my-summary";
 import { useOperatorChannels, type OperatorChannel } from "./use-operator-channels";
 import styles from "./operator-entry-links.module.css";
 
@@ -46,8 +49,17 @@ function OperatorLink({ channel, locale, page }: {
   </FanAction>;
 }
 
+const parseSummary = (body: unknown) => mySummarySchema.parse((body as { summary: unknown }).summary);
+
+/** /api/operator/channels refuses everyone without a grant with 403, so only a fan the (already read) summary names as an operator asks. */
+function useGrantedOperatorChannels(locale: AppLocale) {
+  const auth = useByUsAuth();
+  const summary = useOwnedFanResource(auth.authenticated ? mySummaryPath(toContentLocale(locale)) : null, parseSummary, auth);
+  return useOperatorChannels({ synchronizeSession: false, enabled: summary.state.status === "ready" && summary.state.data.operator === true });
+}
+
 export function MyOperatorLinks({ locale }: { locale: AppLocale }) {
-  const session = useOperatorChannels({ synchronizeSession: false });
+  const session = useGrantedOperatorChannels(locale);
   if (session.status !== "authorized" || session.kind !== "operator" || session.channels.length === 0) return null;
   return <ul className={styles.links} role="list">
     {session.channels.map((channel) => <li key={channel.id} data-row="">
@@ -57,7 +69,7 @@ export function MyOperatorLinks({ locale }: { locale: AppLocale }) {
 }
 
 export function FanPageOperatorLink({ slug, locale }: { slug: string; locale: AppLocale }) {
-  const session = useOperatorChannels({ synchronizeSession: false });
+  const session = useGrantedOperatorChannels(locale);
   const channel = session.status === "authorized" && session.kind === "operator"
     ? session.channels.find((item) => item.slug === slug)
     : undefined;
