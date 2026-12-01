@@ -60,8 +60,9 @@ export type BrandClickResult = z.infer<typeof brandClickResultSchema>;
 
 export const youtubeSettingsSchema = z.object({ youtubeLive: z.boolean(), youtubeGalleryLimit: z.number().int().min(6).max(50) });
 
+/** What the channel airs now, latest start first. The first one is shown; the viewer can pick another. */
 export const youtubeLiveResponseSchema = z.object({
-  live: z.object({ videoId: z.string().regex(/^[A-Za-z0-9_-]{11}$/), title: z.string(), startedAt: instant }).nullable(),
+  lives: z.array(z.object({ videoId: z.string().regex(/^[A-Za-z0-9_-]{11}$/), title: z.string(), startedAt: instant })).max(4),
 });
 export type YouTubeLiveResponse = z.infer<typeof youtubeLiveResponseSchema>;
 

@@ -110,14 +110,16 @@ export const resetOfficialEmbedCache = () => lastKnownEmbed.clear();
 const liveVideoPage = z.object({ items: z.array(z.object({ id: videoId, snippet: z.object({ channelId, title: z.string().max(500), liveBroadcastContent: z.enum(["none", "live", "upcoming"]) }), status: z.object({ privacyStatus: z.enum(["public", "private", "unlisted"]), embeddable: z.boolean() }), liveStreamingDetails: z.object({ actualStartTime: z.iso.datetime({ offset: true }).optional(), actualEndTime: z.string().optional() }).optional() })).max(10) });
 export type YouTubeLiveNow = { videoId: string; title: string; startedAt: string };
 
+export const MAX_LIVES = 4;
+
 /**
- * The broadcast the channel is airing now that can play inside an embed, read from its newest uploads: three quota units a
- * look, so a page can ask every few minutes (search.list costs 100). `live: null` means no such broadcast there; `null` means
- * the API could not answer.
+ * The broadcasts the channel is airing now that can play inside an embed, latest start first (a channel can air one per selling
+ * app at once), read from its newest uploads: three quota units a look, so a page can ask every few minutes (search.list costs
+ * 100). An empty list means none there; `null` means the API could not answer.
  */
-export async function readUploadsLiveNow(channelUrl: string, options: { apiKey?: string; fetcher?: typeof fetch } = {}): Promise<{ live: YouTubeLiveNow | null } | null> {
+export async function readUploadsLiveNow(channelUrl: string, options: { apiKey?: string; fetcher?: typeof fetch } = {}): Promise<{ lives: YouTubeLiveNow[] } | null> {
   const target = parseYouTubeChannelUrl(channelUrl);
-  if (!target) return { live: null };
+  if (!target) return { lives: [] };
   const apiKey = options.apiKey ?? process.env.YOUTUBE_DATA_API_KEY;
   if (!apiKey) return null;
   const fetcher: typeof fetch = options.fetcher ?? fetch;
@@ -128,16 +130,15 @@ export async function readUploadsLiveNow(channelUrl: string, options: { apiKey?:
   }
   try {
     const channel = channelPage.parse(await get("channels", { part: "contentDetails", [target.kind === "id" ? "id" : "forHandle"]: target.value })).items[0];
-    if (!channel) return { live: null };
+    if (!channel) return { lives: [] };
     if (target.kind === "id" && channel.id !== target.value) return null;
     const playlist = playlistPage.parse(await get("playlistItems", { part: "contentDetails", playlistId: channel.contentDetails.relatedPlaylists.uploads, maxResults: "10" }));
     const requested = new Set(playlist.items.map(item => item.contentDetails.videoId));
-    if (!requested.size) return { live: null };
+    if (!requested.size) return { lives: [] };
     const videos = liveVideoPage.parse(await get("videos", { part: "snippet,status,liveStreamingDetails", id: [...requested].join(","), fields: "items(id,snippet(channelId,title,liveBroadcastContent),status(privacyStatus,embeddable),liveStreamingDetails(actualStartTime,actualEndTime))" }));
-    // A channel can air two at once (one per selling app): the one that started last is shown.
-    const now = videos.items.filter(item => requested.has(item.id) && item.snippet.channelId === channel.id && item.snippet.liveBroadcastContent === "live"
+    const airing = videos.items.filter(item => requested.has(item.id) && item.snippet.channelId === channel.id && item.snippet.liveBroadcastContent === "live"
       && item.status.privacyStatus === "public" && item.status.embeddable && item.liveStreamingDetails?.actualStartTime && !item.liveStreamingDetails.actualEndTime)
-      .sort((a, b) => Date.parse(b.liveStreamingDetails!.actualStartTime!) - Date.parse(a.liveStreamingDetails!.actualStartTime!))[0];
-    return { live: now ? { videoId: now.id, title: now.snippet.title, startedAt: now.liveStreamingDetails!.actualStartTime! } : null };
+      .sort((a, b) => Date.parse(b.liveStreamingDetails!.actualStartTime!) - Date.parse(a.liveStreamingDetails!.actualStartTime!)).slice(0, MAX_LIVES);
+    return { lives: airing.map(item => ({ videoId: item.id, title: item.snippet.title, startedAt: item.liveStreamingDetails!.actualStartTime! })) };
   } catch { return null; }
 }

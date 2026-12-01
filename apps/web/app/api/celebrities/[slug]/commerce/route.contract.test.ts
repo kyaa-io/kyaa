@@ -9,7 +9,7 @@ import { AuthError } from "@/features/auth/domain/auth-errors";
 // Real SQL output (disposable cluster, LEEYOONMI-FANPAGE-1201 behaviour test) through the route the web calls.
 const handlers = (value: unknown, authorize = vi.fn(async () => ({ appUserId: "a1000000-0000-4000-8000-000000000001" }))) => {
   const rpc = vi.fn(async () => value);
-  return { rpc, authorize, handlers: createCommerceHandlers({ rpc, authorize, youtubeChannel: async () => null, liveNow: async () => null }) };
+  return { rpc, authorize, handlers: createCommerceHandlers({ rpc, authorize, youtubeChannel: async () => null, liveNow: async () => [] }) };
 };
 const get = (headers?: HeadersInit, query = "") => new Request(`https://kyaa.test/api/celebrities/leeyoonmi/commerce${query}`, { headers });
 

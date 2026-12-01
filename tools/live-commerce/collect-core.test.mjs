@@ -28,7 +28,13 @@ test("kakao matches the creator's channel or keyword and reads KST times", async
     { liveContentId: 62577, liveStartAt: "20261206203000", displayTitle: "이윤미PICK 바르도 특가\n라이브", imageUrl: "https://t1.kakaocdn.net/a.png", liveDisplaySaleChannel: { saleChannelId: 83696 } },
     { liveContentId: 1, liveStartAt: "20261206100000", displayTitle: "다른 방송", liveDisplaySaleChannel: { saleChannelId: 1 } },
   ];
-  const result = await readKakao(async () => json({ contents: rows, last: true }), { saleChannelIds: [83696], keywords: ["이윤미"] }, now);
+  const asked = [];
+  const result = await readKakao(async url => { asked.push(new URL(url).searchParams); return json({ contents: rows, last: true }); }, { saleChannelIds: [83696], keywords: ["이윤미"] }, now, async () => {});
+  assert.deepEqual(asked.map(query => [query.get("displayFrom"), query.get("displayTo")]), [["20261201", "20261205"], ["20261206", "20261210"], ["20261211", "20261215"]]);
+  assert.equal(result.complete, true);
+  let call = 0;
+  const cut = await readKakao(async () => json({ contents: [], last: ++call !== 2 }), {}, now, async () => {});
+  assert.equal(cut.complete, false, "one truncated window makes the whole read incomplete");
   assert.deepEqual(result.items.map(item => [item.externalId, item.title, item.startsAt]), [["62577", "이윤미PICK 바르도 특가 라이브", "2026-12-06T11:30:00.000Z"]]);
 });
 

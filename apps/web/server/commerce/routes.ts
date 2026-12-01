@@ -11,7 +11,7 @@ import type { YouTubeLiveNow } from "@/server/youtube/youtube-uploads";
 export type CommerceDependencies = Pick<FanpageDependencies, "authorize" | "rpc"> & {
   /** The published YouTube channel of a published creator, or null. */
   youtubeChannel(slug: string): Promise<string | null>;
-  liveNow(channelUrl: string): Promise<YouTubeLiveNow | null>;
+  liveNow(channelUrl: string): Promise<YouTubeLiveNow[]>;
 };
 
 const headers = { "cache-control": "private, no-store", vary: "Authorization" };
@@ -53,7 +53,7 @@ export function createCommerceHandlers(deps: CommerceDependencies) {
     youtubeLive: (_request: Request, slug: string) => run(async () => {
       const parsed = creatorSlug.parse(slug);
       const channel = (await settings(parsed)).youtubeLive ? await deps.youtubeChannel(parsed) : null;
-      return json({ live: channel ? await deps.liveNow(channel) : null } satisfies YouTubeLiveResponse);
+      return json({ lives: channel ? await deps.liveNow(channel) : [] } satisfies YouTubeLiveResponse);
     }),
   };
 }

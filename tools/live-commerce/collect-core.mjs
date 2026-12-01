@@ -51,22 +51,30 @@ const kakaoInstant = value => {
   return match ? new Date(`${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}:${match[6]}+09:00`).toISOString() : null;
 };
 
-export async function readKakao(fetcher, source, now = new Date()) {
-  const day = at => kstDate(at).replaceAll("-", "");
-  const url = `https://shoppinglive.kakao.com/api/v2/live-calendar?tabId=ALL&displayFrom=${day(now)}&displayTo=${day(new Date(now.getTime() + 14 * DAY))}&size=200`;
-  const body = await readJson(fetcher, url);
-  if (!Array.isArray(body?.contents)) throw new SourceError("STRUCTURE_CHANGED");
+// The calendar answers at most 200 broadcasts at once (about 15 a day), so two weeks are read in short date windows.
+const KAKAO_WINDOW_DAYS = 5, KAKAO_DAYS = 15;
+
+export async function readKakao(fetcher, source, now = new Date(), pause = () => new Promise(done => setTimeout(done, 1_000))) {
+  const day = offset => kstDate(new Date(now.getTime() + offset * DAY)).replaceAll("-", "");
   const channels = new Set(source.saleChannelIds ?? []), keywords = (source.keywords ?? []).filter(Boolean);
-  const items = [];
-  for (const row of body.contents) {
-    const title = text(row?.displayTitle).replace(/\s*\n\s*/g, " ");
-    if (!channels.has(row?.liveDisplaySaleChannel?.saleChannelId) && !keywords.some(word => title.includes(word))) continue;
-    const startsAt = kakaoInstant(row.liveStartAt);
-    if (!Number.isInteger(row.liveContentId) || !startsAt || !title) throw new SourceError("STRUCTURE_CHANGED");
-    items.push({ externalId: String(row.liveContentId), title, startsAt, endsAt: null,
-      url: `https://shoppinglive.kakao.com/live/${row.liveContentId}`, thumbnailUrl: https(row.imageUrl), brandSlug: source.brandSlug ?? null });
+  const items = new Map();
+  let complete = true;
+  for (let from = 0; from < KAKAO_DAYS; from += KAKAO_WINDOW_DAYS) {
+    if (from) await pause();
+    const body = await readJson(fetcher, `https://shoppinglive.kakao.com/api/v2/live-calendar?tabId=ALL&displayFrom=${day(from)}&displayTo=${day(from + KAKAO_WINDOW_DAYS - 1)}&size=200`);
+    if (!Array.isArray(body?.contents)) throw new SourceError("STRUCTURE_CHANGED");
+    // A window that did not fit is not the whole schedule: nothing may be cancelled from this read.
+    if (body.last !== true) complete = false;
+    for (const row of body.contents) {
+      const title = text(row?.displayTitle).replace(/\s*\n\s*/g, " ");
+      if (!channels.has(row?.liveDisplaySaleChannel?.saleChannelId) && !keywords.some(word => title.includes(word))) continue;
+      const startsAt = kakaoInstant(row.liveStartAt);
+      if (!Number.isInteger(row.liveContentId) || !startsAt || !title) throw new SourceError("STRUCTURE_CHANGED");
+      items.set(String(row.liveContentId), { externalId: String(row.liveContentId), title, startsAt, endsAt: null,
+        url: `https://shoppinglive.kakao.com/live/${row.liveContentId}`, thumbnailUrl: https(row.imageUrl), brandSlug: source.brandSlug ?? null });
+    }
   }
-  return { items, complete: body.last === true };
+  return { items: [...items.values()], complete };
 }
 
 /** Naver broadcast addresses on the creator's public link page. It carries no time, so a new one is only reported. */

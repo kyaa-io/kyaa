@@ -6,7 +6,7 @@ import { createCommerceHandlers } from "@/server/commerce/routes";
 const member = "a1000000-0000-4000-8000-000000000001";
 function setup(value: unknown) {
   const rpc = vi.fn(async () => value), authorize = vi.fn(async () => ({ appUserId: member }));
-  return { rpc, authorize, handlers: createCommerceHandlers({ rpc, authorize, youtubeChannel: async () => null, liveNow: async () => null }) };
+  return { rpc, authorize, handlers: createCommerceHandlers({ rpc, authorize, youtubeChannel: async () => null, liveNow: async () => [] }) };
 }
 const post = (body: unknown, headers?: HeadersInit) => new Request("https://kyaa.test/click", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json", ...headers } });
 

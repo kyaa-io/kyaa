@@ -37,6 +37,7 @@
 .clamp { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
 
 .live { min-width:0; }
+.livePick { margin-bottom:var(--space-3); }
 .player { display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:var(--radius-card); }
 .liveFoot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-1) var(--space-4); margin-top:var(--space-2); }
 .liveFoot > :first-child { flex:1 1 12rem; min-width:0; }
