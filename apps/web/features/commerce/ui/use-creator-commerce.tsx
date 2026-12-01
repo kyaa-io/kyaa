@@ -8,7 +8,9 @@ import { brandClickResultSchema, creatorCommerceSchema, type CreatorCommerce } f
  * own read then adds the member's part. undefined = not read on the server. */
 const Seed = createContext<{ slug: string; value: CreatorCommerce } | null>(null);
 export function CreatorCommerceSeed({ slug, value, children }: { slug: string; value: CreatorCommerce | undefined; children: ReactNode }) {
-  return value === undefined ? <>{children}</> : <Seed.Provider value={{ slug, value }}>{children}</Seed.Provider>;
+  // Always the same element: the server reads the seed only for the home tab, and a different wrapper there would rebuild
+  // the whole page when the viewer moves between tabs.
+  return <Seed.Provider value={value === undefined ? null : { slug, value }}>{children}</Seed.Provider>;
 }
 
 const parse = (value: unknown) => creatorCommerceSchema.parse(value);

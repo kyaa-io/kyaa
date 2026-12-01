@@ -26,7 +26,7 @@ describe("brand public page routing", () => {
 
   it.each(["live", "media"])("loads the shared brand %s destination", async (tab) => {
     const page = await CelebrityPage({ params: Promise.resolve({ slug: "runmusic" }), searchParams: Promise.resolve({ locale: "ko", tab }) });
-    expect(page.props.children[1].props.children.props).toMatchObject({
+    expect(page.props.children[1].props.children.props.children.props).toMatchObject({
       initialTab: "board", initialBoardSection: tab,
       upcomingLive: { slug: "festival-live", celebritySlug: "runmusic" },
     });
@@ -126,7 +126,7 @@ it("sends an old leaderboard link to the fans tab when fan pages use the group l
 it("passes the 찐팬 100 flag from the server so a direct ?challenge= link opens nothing while the challenge is off", async () => {
   const keys = ["KYAA_FEATURE_JJINFAN_GAUGE", "BYUS_DATA_ENVIRONMENT"] as const;
   const before = keys.map(key => process.env[key]);
-  const enabled = async () => (await CelebrityPage({ params: Promise.resolve({ slug: "runmusic" }), searchParams: Promise.resolve({ locale: "ko" }) })).props.children[1].props.children.props.jjinfanChallengeEnabled;
+  const enabled = async () => (await CelebrityPage({ params: Promise.resolve({ slug: "runmusic" }), searchParams: Promise.resolve({ locale: "ko" }) })).props.children[1].props.children.props.children.props.jjinfanChallengeEnabled;
   try {
     delete process.env.KYAA_FEATURE_JJINFAN_GAUGE; process.env.BYUS_DATA_ENVIRONMENT = "production";
     expect(await enabled()).toBe(false);
