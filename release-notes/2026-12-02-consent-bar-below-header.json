@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "처음 방문하면 뜨는 방문 통계 동의 줄을 상단 메뉴 아래로 옮겨, 고르기 전에도 로고와 로그인, 알림, 언어 버튼이 보이고 눌려요.",
+    "래플 화면의 동의 줄도 다른 화면과 같은 자리에 보여요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/",
+  "images": [
+    "release-notes/images/2026-12-02-consent-bar-below-header-390.png",
+    "release-notes/images/2026-12-02-consent-bar-below-header-1440.png"
+  ]
+}

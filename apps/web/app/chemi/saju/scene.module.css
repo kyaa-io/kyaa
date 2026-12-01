@@ -92,7 +92,8 @@
   display: grid;
   align-items: end;
   overflow: hidden;
-  min-height: min(72svh, 40rem);
+  /* 동의 막대가 머리줄 아래에 있는 동안은 그 높이만큼 줄여 아래 버튼이 탭 바 밑으로 밀리지 않게 한다. */
+  min-height: min(calc(72svh - var(--analytics-consent-under-header, 0px)), 40rem);
   border-radius: var(--radius-card);
   background: var(--color-accent-soft);
 }
@@ -248,7 +249,7 @@
     min-width: var(--space-16);
   }
   .stage {
-    min-height: min(72svh, 50rem);
+    min-height: min(calc(72svh - var(--analytics-consent-under-header, 0px)), 50rem);
   }
   .controls {
     width: min(26.25rem, calc(100% - var(--space-16)));

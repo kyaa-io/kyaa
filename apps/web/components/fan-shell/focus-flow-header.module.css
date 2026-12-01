@@ -1,5 +1,7 @@
 .header {
   height: 68px;
+  /* Room for the visit-statistics consent bar, which sits right under this header until the visitor chooses. */
+  margin-bottom: var(--analytics-consent-under-header, 0px);
   background: var(--focus-flow-header-background, #fff);
 }
 

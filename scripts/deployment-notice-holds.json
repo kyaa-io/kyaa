@@ -131,7 +131,9 @@
     "release-notes/2026-12-01-lucky-entry-card-video-message.json",
     "release-notes/2026-11-28-chemi-newyear.json",
     "release-notes/2026-11-30-chemi-newyear-months.json",
-    "release-notes/2026-11-30-chemi-newyear-pricing.json"
+    "release-notes/2026-11-30-chemi-newyear-pricing.json",
+    "release-notes/2026-12-02-consent-bar-below-header.json",
+    "release-notes/2026-12-02-consent-bar-two-lines.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
