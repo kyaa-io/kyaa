@@ -42,6 +42,15 @@ describe("passport roadmap", () => {
     expect(await (await createRoadmapHandler(deps).roadmap(get(), passport)).json()).toEqual(roadmap);
     expect(deps.rpc).not.toHaveBeenCalledWith("read_passport_stamp_total", expect.anything());
   });
+  it("keeps the mission book when only the stamp total fails", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(deps.rpc).mockImplementation(async (name: string) => { if (name === "read_passport_stamp_total") throw new Error("function does not exist"); return dbRoadmap; });
+    const res = await createRoadmapHandler(deps).roadmap(new Request("https://fixture.test/roadmap?stamps=1", { headers: { authorization: "Bearer x" } }), passport);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(roadmap);
+    expect(warn).toHaveBeenCalledWith("ROADMAP_STAMP_TOTAL_FALLBACK", { reason: "STAMP_TOTAL_READ_FAILED" });
+    warn.mockRestore();
+  });
   it("does not pass a malformed roadmap through", async () => {
     vi.mocked(deps.rpc).mockResolvedValue({ ...dbRoadmap, pages: [{ ...dbRoadmap.pages[0], slots: [] }] });
     expect((await createRoadmapHandler(deps).roadmap(get(), passport)).status).toBe(503);

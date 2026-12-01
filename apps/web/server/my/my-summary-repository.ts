@@ -7,6 +7,8 @@ import { giftUnreadSchema, type GiftUnread } from "../../features/gifts/domain/g
 import { ownerMySummarySchema, prioritizeReservedLives, type MySummary, type OwnerMySummary } from "../../features/my/domain/my-summary";
 import { SupabasePublishedContentRepository, type PublishedContentClient } from "../content/published-content-repository";
 import { createPublicImageRoleReader, type PublicImageRoleReader } from "../media/public-image-reader";
+import { createSupabaseChannelOperatorRepository } from "../operator/supabase-channel-operator-repository";
+import type { ChannelOperatorRepository } from "../operator/channel-operator-gate";
 
 interface RpcClient {
   rpc(name: string, parameters: Record<string, string>): PromiseLike<{ data: unknown; error: unknown }>;
@@ -60,8 +62,11 @@ export class SupabasePassportHeartsReader implements PassportHeartsReader {
   }
 }
 
+/** The same grant rows the operator gate reads. */
+export type OperatorGrantReader = Pick<ChannelOperatorRepository, "listActiveChannelIds">;
+
 export interface MySummaryRepository {
-  get(input: { appUserId: string; locale: "ko" | "en"; asOf: Date; includeStages?: boolean; includeHearts?: boolean; includeGifts?: boolean }): Promise<MySummary>;
+  get(input: { appUserId: string; locale: "ko" | "en"; asOf: Date; includeStages?: boolean; includeHearts?: boolean; includeGifts?: boolean; includeOperator?: boolean }): Promise<MySummary>;
 }
 
 interface OwnerMySummaryRepository {
@@ -110,14 +115,20 @@ export class PublicImageMySummaryRepository implements MySummaryRepository {
     private readonly hearts?: PassportHeartsReader,
     private readonly favorite?: ProfileFavoriteReader,
     private readonly gifts?: GiftUnreadReader,
+    private readonly operators?: OperatorGrantReader,
   ) {}
 
-  async get(input: { appUserId: string; locale: "ko" | "en"; asOf: Date; includeStages?: boolean; includeHearts?: boolean; includeGifts?: boolean }): Promise<MySummary> {
+  async get(input: { appUserId: string; locale: "ko" | "en"; asOf: Date; includeStages?: boolean; includeHearts?: boolean; includeGifts?: boolean; includeOperator?: boolean }): Promise<MySummary> {
     // Only hearts and photos need the owner read first (its passports and creators). The rest start with it, so the fan waits for one
     // round trip instead of one after another.
     // A failed gift read leaves the key out, like a request without gifts=1: no glow rather than a wrong one.
     const giftsRead = input.includeGifts && this.gifts ? this.gifts.read(input.appUserId).catch(() => {
       console.warn("MY_SUMMARY_GIFTS_FALLBACK", { reason: "GIFTS_READ_FAILED" });
+      return null;
+    }) : null;
+    // A failed grant read leaves the key out: the web then shows no operator link and sends no request that could be refused.
+    const operatorRead = input.includeOperator && this.operators ? this.operators.listActiveChannelIds(input.appUserId).then((ids) => ids.length > 0, () => {
+      console.warn("MY_SUMMARY_OPERATOR_FALLBACK", { reason: "OPERATOR_READ_FAILED" });
       return null;
     }) : null;
     const favoriteRead = input.includeHearts && this.favorite ? this.favorite.read(input.appUserId, input.locale).then((value) => ({ value }), () => null) : null;
@@ -126,14 +137,16 @@ export class PublicImageMySummaryRepository implements MySummaryRepository {
     directoryRead.catch(() => {});
     const read = await this.repository.get(input);
     const slugs = read.creators.map(({ celebrity }) => celebrity.slug);
-    const [withHeartCounts, photosBySlug, gifts, favorite] = await Promise.all([
+    const [withHeartCounts, photosBySlug, gifts, favorite, operator] = await Promise.all([
       input.includeHearts && this.hearts ? withHearts(read, input.appUserId, this.hearts) : read,
       slugs.length === 0 ? {} as Awaited<ReturnType<PublicImageRoleReader["readCelebrityPhotoSetsBySlug"]>> : this.images.readCelebrityPhotoSetsBySlug(slugs),
       giftsRead,
       favoriteRead,
+      operatorRead,
     ]);
     const withFavorite: OwnerMySummary = favorite ? { ...withHeartCounts, favorite: favorite.value } : withHeartCounts;
-    const summary: OwnerMySummary = gifts ? { ...withFavorite, gifts } : withFavorite;
+    const withGifts: OwnerMySummary = gifts ? { ...withFavorite, gifts } : withFavorite;
+    const summary: OwnerMySummary = operator === null ? withGifts : { ...withGifts, operator };
     if (summary.creators.length === 0) return { ...summary, creators: [] };
     const publicCreators = await directoryRead;
     const publicSlugs = new Set(publicCreators.map(({ slug }) => slug));
@@ -177,5 +190,6 @@ export function createSupabaseMySummaryRepository(config: { url: string | undefi
     new SupabasePassportHeartsReader(database as unknown as RpcClient),
     new SupabaseProfileFavoriteReader(database as unknown as RpcClient),
     new SupabaseGiftUnreadReader(database as unknown as RpcClient),
+    createSupabaseChannelOperatorRepository(config, database as unknown as SupabaseClient),
   );
 }

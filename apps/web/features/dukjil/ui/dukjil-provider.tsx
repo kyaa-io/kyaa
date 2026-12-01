@@ -15,6 +15,8 @@ export type DukjilState = {
   /** `on` only when the catalog carries rules (and `today`, once read, says the policy is active). Everything new is hidden otherwise. */
   status: DukjilStatus;
   hasPassport: boolean | undefined;
+  /** This provider reads the account-wide `today` (asked with `accountToday` and no slug). */
+  accountToday?: boolean;
   catalog: DukjilCatalogView | undefined;
   today: DukjilTodayView | undefined;
   todayFailure: GroupRequestError | undefined;
@@ -76,7 +78,9 @@ type ProviderProps = { slug?: string; locale: AppLocale; hasPassport?: boolean; 
 export function DukjilProvider(props: ProviderProps) {
   const parent = useDukjil();
   const earnOff = useContext(EarnOffContext);
-  if (parent && (!earnOff || parent.status === "off") && parent.slug === props.slug && parent.locale === props.locale && props.hasPassport === undefined) return <>{props.children}</>;
+  // A parent that reads no `today` cannot serve a child that asks for the account-wide one.
+  const missesToday = Boolean(props.accountToday) && !props.slug && !parent?.accountToday;
+  if (parent && (!earnOff || parent.status === "off") && parent.slug === props.slug && parent.locale === props.locale && props.hasPassport === undefined && !missesToday) return <>{props.children}</>;
   return <DukjilProviderRoot {...props} />;
 }
 
@@ -110,9 +114,9 @@ function DukjilProviderRoot({ slug, locale, hasPassport, accountToday = false, c
   useEffect(() => { if (attendedKnown && slug && attendedOn) rememberAttended(ownerKey, slug, attendedOn); }, [attendedKnown, attendedOn, ownerKey, slug]);
   const status: DukjilStatus = !settled || !ready ? "loading" : !catalogOn || today.data?.policyActive === false ? "off" : "on";
   const value = useMemo<DukjilState>(() => ({
-    slug, locale, authenticated, status, hasPassport: hasPassport ?? active?.hasPassport ?? undefined, catalog, today: today.data,
+    slug, accountToday, locale, authenticated, status, hasPassport: hasPassport ?? active?.hasPassport ?? undefined, catalog, today: today.data,
     todayFailure: today.failure, attendance, attendanceKnown: local !== undefined || today.data !== undefined, ownerKey, setAttendance, refresh,
-  }), [slug, locale, authenticated, status, hasPassport, active, catalog, today.data, today.failure, attendance, local, ownerKey, refresh, setAttendance]);
+  }), [slug, accountToday, locale, authenticated, status, hasPassport, active, catalog, today.data, today.failure, attendance, local, ownerKey, refresh, setAttendance]);
   return <DukjilContext.Provider value={value}>{children}</DukjilContext.Provider>;
 }
 

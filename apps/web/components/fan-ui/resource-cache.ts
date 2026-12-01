@@ -86,9 +86,21 @@ export function useRetainedResource(scope: string, value: unknown): unknown {
 // 래플 팝업 확인(signup-event/popup)은 팝업을 보여 줬다는 기록만 남기고 어떤 화면 값도 바꾸지 않는다. 홈이 열리고 1초쯤 뒤에
 // 보내므로, 저장소를 비우면 아직 오는 중이던 랭킹 읽기가 끊기고 홈의 읽기가 모두 다시 나갔다(PERF-HOME-RANK-LOGIN-1201).
 const NOT_A_WRITE = /^\/api\/(?:analytics|events|campaigns|auth|display-translations|content-translations)(?:\/|$)|\/presence$|^\/api\/me\/dukjil\/view-earn$|^\/api\/signup-event\/popup$/;
-export function isResourceWrite(method: string | undefined, pathname: string) {
+// 케미 게임·코스 주소는 읽기도 POST 로 보내고 본문의 action 으로 가른다. 저장소를 비우면 케미 첫 화면과 MY 에서 오는 중이던
+// 지갑·프로필·대화 읽기가 끊기고 다시 나갔다(PERF-API-DEDUPE-1201). 여기 없는 action(시작·끝내기·소리 설정 등)은 쓰기로 본다.
+const READ_ACTIONS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ["/api/chemi/games", new Set(["lobby", "ranking", "challenge"])],
+  ["/api/chemi/course", new Set(["open", "ranking", "lobby", "stamps"])],
+]);
+function isReadAction(pathname: string, body: unknown) {
+  const reads = READ_ACTIONS.get(pathname);
+  if (!reads || typeof body !== "string") return false;
+  try { return reads.has((JSON.parse(body) as { action?: string } | null)?.action ?? ""); }
+  catch { return false; }
+}
+export function isResourceWrite(method: string | undefined, pathname: string, body?: unknown) {
   if (!method || ["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase())) return false;
-  return !NOT_A_WRITE.test(pathname);
+  return !NOT_A_WRITE.test(pathname) && !isReadAction(pathname, body);
 }
 
 /** 261107-2 F4. 글 반응(👍👎)·댓글·댓글 공감은 글과 댓글 읽기, 내 값(포인트·미션·스탬프)만 바꾼다.
@@ -135,7 +147,7 @@ export function installResourceWriteWatch() {
     try { url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.href); }
     catch { return result; }
     const method = init?.method ?? (input instanceof Request ? input.method : "GET");
-    if (url.origin !== window.location.origin || !url.pathname.startsWith("/api/") || !isResourceWrite(method, url.pathname)) return result;
+    if (url.origin !== window.location.origin || !url.pathname.startsWith("/api/") || !isResourceWrite(method, url.pathname, init?.body)) return result;
     const pathname = url.pathname;
     return result.then((response) => { if (response.ok) invalidateAfterWrite(pathname); return response; });
   };
