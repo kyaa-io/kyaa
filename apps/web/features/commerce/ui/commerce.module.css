@@ -1,0 +1,47 @@
+/* 크리에이터 브랜드·라이브커머스. 값은 DESIGN.md 현재 기준: 글자는 FanText 역할, 간격은 --space-*, 반경 16·12·8. */
+.page { display:flex; flex-direction:column; gap:var(--fan-section-gap); width:100%; max-width:var(--band-read); margin-inline:auto; }
+.titleBlock { display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-2); }
+.page > :first-child:not(.titleBlock) { align-self:flex-start; margin-bottom:calc(var(--space-4) - var(--fan-section-gap)); }
+.brandIntro { display:flex; align-items:center; gap:var(--space-4); }
+.summary { margin:calc(var(--space-4) - var(--fan-section-gap)) 0 0; white-space:pre-line; overflow-wrap:anywhere; text-wrap:pretty; }
+
+.logo { /* design-lint-disable N35 -- 카드가 아니라 브랜드 로고를 담는 고정 크기 칸 */ display:grid; flex:none; place-items:center; overflow:hidden; width:48px; height:48px; border:1px solid var(--color-line); border-radius:var(--radius-media); background:var(--color-surface); color:var(--color-muted); }
+.logo[data-size="72"] { width:72px; height:72px; }
+.logo[data-size="96"] { width:96px; height:96px; }
+.logo img { display:block; width:100%; height:100%; object-fit:contain; }
+
+.brandRail li { flex:none; width:96px; }
+.brandTile { display:flex; flex-direction:column; gap:var(--space-2); color:var(--color-ink); text-align:center; text-decoration:none; }
+
+.brandRow { display:flex; align-items:center; gap:var(--space-3); min-height:var(--min-target); padding:var(--space-3) var(--space-4); border-bottom:1px solid var(--color-line); color:var(--color-ink); text-decoration:none; }
+.brandRowText { display:flex; flex:1; flex-direction:column; gap:var(--space-1); min-width:0; overflow-wrap:anywhere; }
+.chevron { flex:none; color:var(--color-muted); }
+
+/* The shared primary button stops at 320px, so every link takes that width and their edges line up. */
+.links { display:grid; justify-content:center; gap:var(--space-3); grid-template-columns:minmax(0,20rem); }
+.linkHit { display:block; flex:1; min-width:0; }
+/* EarnBadgeCorner is an inline box; here the button it wraps spans its column like the other links. */
+.links .linkCorner { display:flex; }
+.received { display:flex; justify-content:center; margin:0; }
+@media (width >= 48rem) { .links { justify-content:start; grid-template-columns:repeat(2,minmax(0,20rem)); } .received { grid-column:1 / -1; justify-content:flex-start; } }
+
+.photos { display:grid; gap:var(--space-2); grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); margin:0; padding:0; list-style:none; }
+.photos img { display:block; width:100%; aspect-ratio:1; border-radius:var(--radius-card); object-fit:cover; }
+
+.broadcast { border-bottom:1px solid var(--color-line); }
+.broadcast > a { display:flex; align-items:center; gap:var(--space-3); min-height:var(--min-target); padding:var(--space-3) var(--space-4); color:var(--color-ink); text-decoration:none; }
+.broadcastImage { flex:none; width:64px; height:64px; border-radius:var(--radius-small); object-fit:cover; }
+.broadcastImage[data-logo] { object-fit:contain; }
+.broadcastText { display:flex; flex:1; flex-direction:column; gap:var(--space-1); min-width:0; overflow-wrap:anywhere; }
+.broadcastMeta { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-1) var(--space-2); }
+.clamp { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
+
+.live { min-width:0; }
+.livePick { margin-bottom:var(--space-3); }
+.player { display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:var(--radius-card); }
+.liveFoot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-1) var(--space-4); margin-top:var(--space-2); }
+.liveFoot > :first-child { flex:1 1 12rem; min-width:0; }
+
+.brandTile:focus-visible, .brandRow:focus-visible, .broadcast > a:focus-visible { outline:2px solid var(--color-ink); outline-offset:-2px; }
+@media (hover:hover) and (pointer:fine) { .brandRow:hover, .broadcast > a:hover { background:var(--color-accent-soft); } }
+.srOnly { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

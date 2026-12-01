@@ -96,6 +96,7 @@ export function MiniCalendarEventDay({ date, today, count, upcoming, checkedIn =
       aria-controls={controls}
       onClick={onClick}
       aria-label={label}
+      style={style}
     >
       <CalendarDayNumber date={date} today={today} />
       <span aria-hidden="true">{count > 1 ? count : ""}</span>
