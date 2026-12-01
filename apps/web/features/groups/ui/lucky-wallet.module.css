@@ -1,0 +1,16 @@
+/* 덕질 탭 럭키드로우 지갑 칸(굿즈 메뉴 꺼짐). 칸 폭이 576 이상이면 응모 방법 | 내 마일리지 두 열, 좁으면 위아래. */
+.card { min-width: 0; container-type: inline-size; overflow-wrap: anywhere; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--space-3); }
+.how { display: grid; gap: var(--space-1); min-width: 0; }
+.how p { margin: 0; }
+.mine { display: grid; gap: var(--space-1); align-content: center; min-width: 0; padding-top: var(--space-3); border-top: 1px solid var(--color-line-subtle); }
+.balance { display: flex; align-items: center; gap: var(--space-2); min-height: var(--space-8); }
+.tickets { display: flex; }
+/* 카드 글과 같은 왼쪽 끝선: 글자 링크의 좌우 안쪽 여백만 없앤다. */
+.tickets > a[data-fan-action] { padding-inline: 0; }
+/* 한국어는 띄어쓰기에서만 줄을 바꾼다. */
+:lang(ko) .card { word-break: keep-all; }
+@container (min-width: 36rem) {
+  .layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--space-6); }
+  .mine { padding-top: 0; padding-left: var(--space-6); border-top: 0; border-left: 1px solid var(--color-line-subtle); }
+}

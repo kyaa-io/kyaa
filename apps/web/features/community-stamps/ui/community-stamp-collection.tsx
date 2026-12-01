@@ -1,7 +1,9 @@
 "use client";
 
 import { FanHeading } from "@/components/fan-ui/fan-heading";
+import { FanTag } from "@/components/fan-ui/fan-tag";
 import { FanText } from "@/components/fan-ui/fan-text";
+import { stampTierExcludedText, stampTierTotalText } from "./stamp-tier-copy";
 import { FanAvatarRail, type FanAvatarRailItem } from "@/components/fan-ui/fan-avatar-rail";
 import { FanSkeletonRows } from "@/components/fan-ui/fan-skeleton";
 import { passportBookText } from "@/features/passport/ui/passport-book-copy";
@@ -101,6 +103,13 @@ function OwnerCollection({ locale, creator, resource, creatorNames, creatorImage
   // MY: one avatar per page, newest stamp first. Only the chosen page's earned stamps are laid out below the row.
   const pages = creator ? [] : Array.from(new Set(visible.map(stamp => stamp.celebritySlug ?? ""))).map(slug => ({ key: slug ? `c:${slug}` : "account", name: slug ? creatorNames?.[slug] ?? slug : "kyaa", image: slug ? { ...creatorImages?.[slug], slug } : { src: "/kyaa-app-icon-192.png" }, stamps: visible.filter(stamp => (stamp.celebritySlug ?? "") === slug) }));
   const page = pages.find(item => item.key === picked) ?? pages[0];
+  // The records show every stamp; the ones the tier leaves out say so, and the list's number sits beside the tier's own number.
+  const marks = resource.state.status === "ready" ? resource.state.data.tierMarks : undefined;
+  const excluded = new Set(marks?.excludedIds);
+  const tierTotal = (slug: string | undefined, records: readonly CommunityStamp[]) => {
+    const counted = slug ? marks?.counted[slug] : undefined;
+    return counted === undefined || counted === records.length ? null : <FanText as="p" role="meta" className={styles.tierTotal} data-stamp-tier-total>{stampTierTotalText(locale, records.length, counted)}</FanText>;
+  };
   const title = locale === "ko" ? (creator ? "스탬프 모으기" : "스탬프 기록") : translate(locale, localizedMessages.m7a8ba5792eaa, "Collect Stamps");
   const creatorName = (stamp: CommunityStamp) => stamp.celebritySlug ? creatorNames?.[stamp.celebritySlug] ?? stamp.celebritySlug : "kyaa";
   const catalog = useDukjil()?.catalog;
@@ -141,11 +150,12 @@ function OwnerCollection({ locale, creator, resource, creatorNames, creatorImage
       {resource.refreshFailed && <p role="alert" className={styles.status}>{locale === "ko" ? "최신 기록을 확인하지 못했어요." : translate(locale, localizedMessages.m4bdba754452a, "Couldn’t refresh your Stamps.")} <button className={styles.action} onClick={resource.retry}>{locale === "ko" ? "다시 시도" : translate(locale, localizedMessages.m11bce3427a8f, "Retry")}</button></p>}
       {!creator && <div className={styles.artistStampList}>{page &&
         <FanAvatarRail locale={locale} label={title} current={page.key} wrap items={pages.map(item => ({ key: item.key, name: item.name, image: item.image, count: item.stamps.length, onSelect: () => setPicked(item.key) }))} />}
+        {page && tierTotal(page.stamps[0]?.celebritySlug ?? undefined, page.stamps)}
         <ul className={styles.recordGrid}>{page?.stamps.map(stamp => <li key={stamp.id} className={styles.recordCard} data-row>
           <FanAction variant="text" className={styles.recordButton} onClick={() => setSelected({ stamp, from: "history" })}>
             <CommunityStampArtwork kind={stamp.kind} locale={locale} size={168} decorative/>
             <FanText as="strong" role="label">{communityStampLabel(stamp.kind, locale)}</FanText>
-            <time dateTime={stamp.issuedAt}>{stampDate(stamp.issuedAt)}</time>
+            <span className={styles.recordFoot}><time dateTime={stamp.issuedAt}>{stampDate(stamp.issuedAt)}</time>{excluded.has(stamp.id) && <FanText role="meta" data-stamp-excluded>{stampTierExcludedText(locale)}</FanText>}</span>
           </FanAction>
         </li>)}
         {kinds.filter(kind => !earned(kind)).map(kind => <li key={kind} className={styles.unearnedCard} data-row><CommunityStampArtwork kind={kind} locale={locale} size={168} decorative/><FanText as="strong" role="label">{communityStampLabel(kind, locale)}</FanText><FanAction variant="text" className={styles.action} href={(kind === "share" ? `/passports?locale=${locale}` : "/celebrities") as Route}>{locale === "ko" ? "받으러 가기" : "Go earn it"}</FanAction></li>)}</ul></div>}
@@ -165,7 +175,7 @@ function OwnerCollection({ locale, creator, resource, creatorNames, creatorImage
       </div>}
     </>}
     {message && <p role={failed ? "alert" : "status"} className={`${styles.status} ${failed ? styles.error : ""}`}>{message}</p>}
-    {visible.length > 0 && <div ref={history} id="community-stamp-history" className={styles.history} data-stamp-history hidden={!historyOpen}><ul>{visible.map(stamp => <li key={stamp.id}><button onClick={() => setSelected({ stamp, from: "history" })}><CommunityStampArtwork kind={stamp.kind} locale={locale} size={48} decorative/><span><strong>{communityStampLabel(stamp.kind, locale)}</strong><small>{stamp.celebritySlug && creatorNames?.[stamp.celebritySlug] ? `${creatorNames[stamp.celebritySlug]} · ` : ""}{new Intl.DateTimeFormat(locale, { calendar: "gregory", timeZone:"Asia/Seoul", year:"numeric",month:"short",day:"numeric" }).format(new Date(stamp.issuedAt))}</small><small className={styles.historyState} title={mintLabel(stamp, locale)}>{mintPhase(stamp) === "done" ? <Check aria-hidden="true"/> : mintPhase(stamp) === "check" ? <CircleAlert aria-hidden="true"/> : <Clock aria-hidden="true"/>}<span>{mintLabel(stamp, locale)}</span></small></span></button></li>)}</ul></div>}
+    {visible.length > 0 && <div ref={history} id="community-stamp-history" className={styles.history} data-stamp-history hidden={!historyOpen}>{tierTotal(creator, visible)}<ul>{visible.map(stamp => <li key={stamp.id}><button onClick={() => setSelected({ stamp, from: "history" })}><CommunityStampArtwork kind={stamp.kind} locale={locale} size={48} decorative/><span><strong>{communityStampLabel(stamp.kind, locale)}</strong>{excluded.has(stamp.id) && <FanTag tone="neutral" size="sm" className={styles.tierExcluded}>{stampTierExcludedText(locale)}</FanTag>}<small>{stamp.celebritySlug && creatorNames?.[stamp.celebritySlug] ? `${creatorNames[stamp.celebritySlug]} · ` : ""}{new Intl.DateTimeFormat(locale, { calendar: "gregory", timeZone:"Asia/Seoul", year:"numeric",month:"short",day:"numeric" }).format(new Date(stamp.issuedAt))}</small><small className={styles.historyState} title={mintLabel(stamp, locale)}>{mintPhase(stamp) === "done" ? <Check aria-hidden="true"/> : mintPhase(stamp) === "check" ? <CircleAlert aria-hidden="true"/> : <Clock aria-hidden="true"/>}<span>{mintLabel(stamp, locale)}</span></small></span></button></li>)}</ul></div>}
     {selected && <StampDialog stamp={visible.find(stamp => stamp.id === selected.stamp.id) ?? selected.stamp} locale={locale} close={() => setSelected(null)} showHistory={selected.from === "card" ? () => { setSelected(null); setHistoryOpen(true); setHistoryFocus(count => count + 1); } : undefined}/>}
   </section>;
 }

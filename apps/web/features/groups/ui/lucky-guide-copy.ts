@@ -33,6 +33,16 @@ export function luckyEntryText(locale: AppLocale): Readonly<{ title: string; ent
   return { title: entryTitle, entry: entry.replace("{one}", formatMileage(luckyMileageCost(1), locale)).replace("{ten}", formatMileage(luckyMileageCost(10), locale)), earn };
 }
 
+/** 이미 갖고 있는 응모권은 장수만 적는다. 오픈 때 어떻게 처리하는지는 이 문장에 적지 않는다(FB-1201-PROD-WAVE3-FIX). */
+const heldTickets: Record<AppLocale, string> = {
+  ko: "보유 응모권 {n}장", en: "Tickets held: {n}", ja: "保有中の応募券：{n}枚", "zh-Hans": "持有抽奖券：{n}张", "zh-Hant": "持有抽獎券：{n}張",
+  es: "Boletos que tienes: {n}", id: "Tiket yang dimiliki: {n}", vi: "Vé đang có: {n}", th: "ตั๋วที่มี: {n} ใบ",
+  pt: "Bilhetes que você tem: {n}", fr: "Billets en votre possession : {n}", ru: "Ваши билеты: {n}",
+  get mn() { return this.en; },
+};
+
+export const heldTicketsText = (locale: AppLocale, tickets: number) => heldTickets[locale].replace("{n}", tickets.toLocaleString(locale));
+
 type PrizeNames = readonly [starbucks: string, cap: string, apparel: string, phoneCase: string, photo: string, coffeeChat: string, fanMeeting: string];
 
 /** 상표는 글자로만 적는다(로고·상표 그림 없음). `{elina}`·`{changha}` 는 언어별 크리에이터 표기로 바꾼다. */

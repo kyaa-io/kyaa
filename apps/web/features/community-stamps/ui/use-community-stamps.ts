@@ -6,7 +6,7 @@ const parse = (value: unknown) => communityStampCollectionSchema.parse(value);
 const pending = (data: CommunityStampCollection) => data.stamps.some(stamp => ["queued", "processing", "retryable"].includes(stamp.mint.status));
 export function useCommunityStamps(creator?: string) {
   const auth = usePrivy();
-  return useOwnedFanResource(`/api/community-stamps${creator ? `?creator=${encodeURIComponent(creator)}` : ""}`, parse, auth, pending);
+  return useOwnedFanResource(`/api/community-stamps?tier=1${creator ? `&creator=${encodeURIComponent(creator)}` : ""}`, parse, auth, pending);
 }
 
 export async function communityStampAction<T>(getAccessToken: () => Promise<string | null>, action: string, body: Record<string, unknown>, parse: (value: unknown) => T): Promise<T> {

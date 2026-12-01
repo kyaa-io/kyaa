@@ -104,3 +104,9 @@
   row-gap:var(--space-1);
 }
 .recordGrid time { align-self:center; padding-block:var(--space-1); }
+/* 등급이 세지 않는 기록의 표시와, 기록 수 옆의 등급 반영 수(FB-1201-PROD-WAVE3-FIX). */
+.tierTotal { margin:0; }
+/* 격자 칸의 세 번째 줄: 날짜와, 있으면 그 아래 표시. 줄 수(subgrid 3)는 그대로다. */
+.recordGrid .recordFoot { display:flex; flex-direction:column; align-items:center; align-self:center; min-width:0; max-width:100%; padding-bottom:var(--space-1); }
+.recordGrid .recordFoot time { padding-block:var(--space-1) 0; }
+.history .tierExcluded { margin-top:var(--space-1); }

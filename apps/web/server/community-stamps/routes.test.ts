@@ -4,6 +4,8 @@ const replacementGuard = vi.hoisted(() => vi.fn(async <T>(mints: T[]) => mints))
 vi.mock("../onchain/owner-mint-replacement", () => ({ validateOwnerMintReplacements: replacementGuard }));
 import { AuthError } from "@/features/auth/domain/auth-errors";
 import { createCommunityStampHandlers } from "./routes";
+import { communityStampCollectionSchema } from "@/features/community-stamps/domain/community-stamps";
+import tierMarksSqlAnswer from "./stamp-tier-marks-sql-response.json";
 const owner = "11111111-1111-4111-8111-111111111111";
 const rpc = vi.fn();
 const authorize = vi.fn(async (header: string | null) => {
@@ -189,5 +191,26 @@ describe("community stamp authority", () => {
     const response = await api.collection(new Request("https://byus.kr/api/community-stamps", { headers: { authorization: "Bearer valid" } }));
     expect(await response.json()).toMatchObject({ stamps: [{ mint: { txHash: oldTx, tokenId: "11" } }] });
     expect(replacementGuard).toHaveBeenCalledTimes(1);
+  });
+  it.each([["", false], ["?tier=1&creator=elina", true]] as const)("adds the tier marks only to a read that asks (%s)", async (query, asks) => {
+    const marks = { excludedIds: ["70000000-0000-4000-8000-000000000002"], counted: { elina: 56 } };
+    rpc.mockResolvedValueOnce({ stamps: [], today: "2026-12-01" }).mockResolvedValueOnce(marks);
+    const response = await api.collection(new Request(`https://byus.kr/api/community-stamps${query}`, { headers: { authorization: "Bearer valid" } }));
+    expect(await response.json()).toEqual(asks ? { stamps: [], today: "2026-12-01", tierMarks: marks } : { stamps: [], today: "2026-12-01" });
+    expect(rpc).toHaveBeenCalledTimes(asks ? 2 : 1);
+    if (asks) expect(rpc).toHaveBeenLastCalledWith("read_owned_stamp_tier_marks", { p_app_user_id: owner, p_celebrity_slug: "elina" });
+  });
+  it.each([["a missing function", () => Promise.reject(new Error("function does not exist"))], ["an unknown shape", () => Promise.resolve({ excludedIds: "all" })]] as const)("keeps the records when the tier marks read gives %s", async (_name, answer) => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    rpc.mockResolvedValueOnce({ stamps: [], today: "2026-12-01" }).mockImplementationOnce(answer);
+    const response = await api.collection(new Request("https://byus.kr/api/community-stamps?tier=1", { headers: { authorization: "Bearer valid" } }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ stamps: [], today: "2026-12-01" });
+  });
+  // The answer `supabase/tests/owned_stamp_tier_marks.sql` printed from the real function on a database with every migration.
+  it("passes the real SQL answer of the tier marks through the route and the screen schema", async () => {
+    rpc.mockResolvedValueOnce({ stamps: [], today: "2026-12-01" }).mockResolvedValueOnce(tierMarksSqlAnswer);
+    const body = await (await api.collection(new Request("https://byus.kr/api/community-stamps?tier=1&creator=tier-marks-c1", { headers: { authorization: "Bearer valid" } }))).json();
+    expect(communityStampCollectionSchema.parse(body).tierMarks).toEqual(tierMarksSqlAnswer);
   });
 });
