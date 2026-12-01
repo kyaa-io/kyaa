@@ -75,6 +75,8 @@ describe("영어 화면의 사용자 작성 내용", () => {
   it("모임 칸 이름은 건너뛴다", () => {
     render(<FanEntityCard href="/g" size="tile" image={{ src: null }} name="예시 모임 이름" kind="hobby" locale="en" />);
     expect(detector()).toEqual([]);
+    // 사진 없는 칸의 두 글자(이름에서 만든 글)도 원문 — 촬영 가드는 aria-hidden 글까지 읽는다.
+    expect(document.querySelector('[data-tile-media="initials"] [aria-hidden="true"]')).toHaveAttribute("data-source-text");
     expect(withoutMarks()).toHaveLength(1);
   });
   it("랭킹 행: 닉네임과 '#1 닉네임' 이름표는 건너뛴다", () => {

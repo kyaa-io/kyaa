@@ -81,8 +81,8 @@ function FanEntityTile({ href, image, name, kind, locale, badge, newBadge, verif
   const content = <>
     <span className={[styles.tileMedia, !creatorSlug && image.src && !waveLogo ? mediaFillClass : "", waveLogo ? styles.waveLogo : ""].filter(Boolean).join(" ")} data-tile-media={creatorSlug ? "creator" : tileSource ? "page" : "initials"}>
       {creatorSlug
-        ? <CreatorImage slug={creatorSlug} src={image.src} photos={image.photos} position={image.position} presentation="portrait" alt="" width={336} height={336} sizes={sizes} fallback={<span className={styles.tileInitials} aria-hidden="true">{initials}</span>} />
-        : tileSource ? <GroupImage locale={locale} src={tileSource} alt="" width={336} height={336} className={styles.tileLogo} backdrop={!waveLogo} /> : <span className={styles.tileInitials} aria-hidden="true">{initials}</span>}
+        ? <CreatorImage slug={creatorSlug} src={image.src} photos={image.photos} position={image.position} presentation="portrait" alt="" width={336} height={336} sizes={sizes} fallback={<span className={styles.tileInitials} aria-hidden="true" data-source-text="">{initials}</span>} />
+        : tileSource ? <GroupImage locale={locale} src={tileSource} alt="" width={336} height={336} className={styles.tileLogo} backdrop={!waveLogo} /> : <span className={styles.tileInitials} aria-hidden="true" data-source-text="">{initials}</span>}
       {badge && <span className={styles.tileBadge}>{badge}</span>}
       {newBadge && <span className={styles.tileNew}>NEW</span>}
     </span>
