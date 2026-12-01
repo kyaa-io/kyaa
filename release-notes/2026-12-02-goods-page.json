@@ -1,0 +1,12 @@
+{
+  "path": "/benefits",
+  "changes": [
+    "굿즈의 지난 이벤트에 신규 가입 US$400 이벤트를 넣고, 각 카드에 진행 중(Live)과 완료 표시를 달았어요.",
+    "덕질 기록 자리에는 크리에이터가 출연한 숏츠·릴스와 협찬 브랜드를 소개해요. 덕질 현황은 MY에서 봐요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "images": [
+    "release-notes/images/2026-12-02-goods-page-390.png",
+    "release-notes/images/2026-12-02-goods-page-1440.png"
+  ]
+}

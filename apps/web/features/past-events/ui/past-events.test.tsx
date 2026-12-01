@@ -1,17 +1,18 @@
 import { render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { PAST_EVENT_AD_IDS, PAST_EVENT_KEYS, PAST_EVENTS } from "../domain";
+import { PAST_EVENT_AD_IDS, PAST_EVENT_KEYS, PAST_EVENTS, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "../domain";
 
 const data = {
-  events: PAST_EVENT_KEYS.map(key => ({ key, href: `/e/${key}`, count: { kind: "participants" as const, value: 58 } })),
+  events: PAST_EVENT_KEYS.map(key => ({ key, href: `/e/${key}`, status: key === "signup-raffle" ? "live" as const : "done" as const, count: { kind: "participants" as const, value: 58 } })),
   others: [],
 };
 vi.mock("@/features/groups/ui/use-group-resource", () => ({ useGroupResource: () => ({ data, error: null, retry: () => undefined }) }));
 vi.mock("@/features/groups/goods-menu", () => ({ useGoodsMenu: () => true }));
 
 const { PartnerStrip, PastEventsGrid } = await import("./past-events");
+const { GoodsShorts, SponsorBrands } = await import("./goods-showcase");
 
-it("사용자 11/29: 지난 이벤트 카드는 실제 사진만 쓰고, 숏츠가 있는 행사에만 '바이럴 숏츠 보기'를 붙인다", () => {
+it("제보 196513: 지난 이벤트 카드는 실제 사진만 쓰고 진행 상태(완료·Live)를 단다", () => {
   const { container } = render(<PastEventsGrid locale="ko" />);
   const cards = [...container.querySelectorAll("[data-past-event]")];
   expect(cards).toHaveLength(PAST_EVENTS.length);
@@ -20,22 +21,43 @@ it("사용자 11/29: 지난 이벤트 카드는 실제 사진만 쓰고, 숏츠�
     const sources = [...card.querySelectorAll("img")].map(img => img.getAttribute("src"));
     expect(sources).toEqual(event.images.map(image => image.src));
     expect(sources.join(" ")).not.toContain("/images/past-events/");
-    const viral = within(card).queryByRole("link", { name: /바이럴 숏츠 보기/ });
-    expect(Boolean(viral)).toBe(Boolean(event.viral));
-    if (event.viral) {
-      expect(viral).toHaveAttribute("href", event.viral.href);
-      expect(viral).toHaveAttribute("target", "_blank");
-      expect(viral).toHaveAttribute("rel", expect.stringContaining("noopener"));
-      expect(viral).toHaveAttribute("data-outbound-placement", "content");
-      expect(Boolean(within(card).queryByText("광고"))).toBe(Boolean(event.viral.ad));
-      // '#광고' 숏츠만 광고 노출·클릭을 센다.
-      expect(viral!.getAttribute("data-ad-banner")).toBe(event.viral.ad?.id ?? null);
-      expect(viral!.getAttribute("data-ad-advertiser")).toBe(event.viral.ad?.advertiser ?? null);
-      expect(viral!.getAttribute("data-ad-placement")).toBe(event.viral.ad ? "past_events_video" : null);
-    }
+    // 신규 가입 래플만 Live, 나머지는 완료. 숏츠 줄은 더 이상 카드 안에 없다.
+    expect(card.getAttribute("data-past-event-status")).toBe(event.key === "signup-raffle" ? "live" : "done");
+    expect(within(card).getByText(event.key === "signup-raffle" ? "Live" : "완료")).toBeTruthy();
+    expect(within(card).queryByRole("link", { name: /숏츠/ })).toBeNull();
   }
-  expect(container.querySelectorAll("[data-past-event-viral]")).toHaveLength(3);
-  expect(container.querySelector("[data-past-event='kyaa-wave-fanpage'] [data-past-event-viral]")).toBeNull();
+  expect(container.querySelectorAll("[data-past-event-viral]")).toHaveLength(0);
+});
+
+it("제보 196513: 출연 숏츠·릴스는 실제 게시물 주소와 썸네일만 새 창으로 잇고, '#광고' 게시물만 광고로 센다", () => {
+  const { container } = render(<GoodsShorts locale="ko" />);
+  expect(screen.getByRole("region", { name: "출연 숏츠·릴스" })).toBeTruthy();
+  for (const short of SHOWCASE_SHORTS) {
+    const link = container.querySelector(`[data-showcase-short="${short.key}"]`) as HTMLAnchorElement;
+    expect(link).toHaveAttribute("href", short.href);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", expect.stringContaining("noopener"));
+    expect(link).toHaveAttribute("data-outbound-placement", "content");
+    expect(link.querySelector("img")).toHaveAttribute("src", short.image);
+    expect(link.getAttribute("data-ad-banner")).toBe(short.ad?.id ?? null);
+    expect(link.getAttribute("data-ad-placement")).toBe(short.ad ? "past_events_video" : null);
+    expect(Boolean(within(link).queryByText("광고"))).toBe(Boolean(short.ad));
+  }
+  expect(SHOWCASE_SHORTS.map(short => short.href).every(href => /^https:\/\/www\.instagram\.com\//.test(href))).toBe(true);
+});
+
+it("제보 196513: 협찬 브랜드는 로고와 이름, 어떤 크리에이터와 한 일인지 한 줄을 보인다", () => {
+  const { container } = render(<SponsorBrands locale="ko" />);
+  expect(screen.getByRole("region", { name: "협찬 브랜드" })).toBeTruthy();
+  for (const brand of SPONSOR_BRANDS) {
+    const link = container.querySelector(`[data-sponsor-brand="${brand.key}"]`) as HTMLAnchorElement;
+    expect(link.querySelector("img")).toHaveAttribute("src", brand.logo);
+    expect(within(link).getByText(brand.name)).toBeTruthy();
+    expect(link.getAttribute("href")).toContain(brand.href);
+    if (brand.href.startsWith("https://")) expect(link).toHaveAttribute("target", "_blank");
+  }
+  expect(within(container.querySelector('[data-sponsor-brand="beepio"]') as HTMLElement).getByText("엘리나 이벤트 경품 협찬")).toBeTruthy();
+  expect(within(container.querySelector('[data-sponsor-brand="runmusic"]') as HTMLElement).getByText("창하 출연 광고")).toBeTruthy();
 });
 
 it("사용자 11/29: 브랜드 협업은 제목 없는 '광고·협업 문의' 한 줄 띠다", () => {

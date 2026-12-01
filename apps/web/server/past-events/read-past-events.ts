@@ -15,6 +15,7 @@ const statsSchema = z.object({
  * 없으면 그 행사의 공개 화면으로 보낸다.
  */
 const SOURCES: Record<PastEventKey, { notices: string[]; fallback: string; stat: { name: keyof z.infer<typeof statsSchema>["counts"]; kind: PastEventMetricKind } | null }> = {
+  "signup-raffle": { notices: [], fallback: "/s/raffle", stat: null },
   "fanpage-likes": { notices: [], fallback: "/pages/groups", stat: { name: "fanpageLikes", kind: "participants" } },
   "x-open": { notices: [], fallback: "/x-opening-1116", stat: { name: "xOpen", kind: "likes" } },
   runmusic: { notices: ["event-runmusic-winners", "runmusic-winner-notice"], fallback: "/connect/runmusic", stat: { name: "runmusic", kind: "entrants" } },
@@ -22,6 +23,8 @@ const SOURCES: Record<PastEventKey, { notices: string[]; fallback: string; stat:
   "kyaa-wave-fanpage": { notices: ["event-kyaa-wave-fanpage"], fallback: "/kyaa-wave-fanpage", stat: { name: "waveFanpage", kind: "participants" } },
   "elina-banksy": { notices: ["event-elina-banksy"], fallback: "/pages/elina-fan-guide", stat: { name: "elinaBanksy", kind: "entrants" } },
 };
+
+const KST_DAY = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Seoul" });
 
 export async function readPastEvents(locale: "ko" | "en", now: Date): Promise<PastEventsResponse> {
   const notices = createPublicHomeNoticeRepository();
@@ -39,12 +42,15 @@ export async function readPastEvents(locale: "ko" | "en", now: Date): Promise<Pa
   const { counts, banksyCampaignIds } = statsSchema.parse(stats.data);
 
   // 목록의 행사가 이미 보여 주는 회차는 `others`에서 뺀다: 뱅크시 회차, 런앤뮤직 등록 회차, 같은 공지를 결과로 건 회차.
+  const today = KST_DAY.format(now);
   const coveredKeys = new Set(banksyCampaignIds.map(id => `campaign-${id}`));
   const coveredPaths = new Set(targets.flatMap(target => target.noticeSlugs.map(slug => `/notices/${slug}`)));
   return {
     events: targets.map(({ key, source, href }) => {
       const value = source.stat ? counts[source.stat.name] : 0;
-      return { key, href, count: source.stat && value > 0 ? { kind: source.stat.kind, value } : null };
+      // 마지막 날 23:59(한국 시간)까지는 진행 중이다.
+      const status = today <= PAST_EVENTS.find(event => event.key === key)!.endsOn ? "live" as const : "done" as const;
+      return { key, href, status, count: source.stat && value > 0 ? { kind: source.stat.kind, value } : null };
     }),
     others: archive
       .filter(item => !coveredKeys.has(item.key) && item.sourceKind !== "runmusic" && !(item.resultPath && coveredPaths.has(item.resultPath)))

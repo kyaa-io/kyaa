@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, expect, it, vi } from "vitest";
-import { PAST_EVENTS, pastEventsResponseSchema } from "@/features/past-events/domain";
-import { pastEventDetail, pastEventMetricText, pastEventTitle, pastEventsText } from "@/features/past-events/copy";
+import { PAST_EVENTS, pastEventsResponseSchema, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "@/features/past-events/domain";
+import { pastEventDetail, pastEventMetricText, pastEventTitle, pastEventsText, sponsorBrandRole } from "@/features/past-events/copy";
 import { APP_LOCALES } from "@/i18n/locales";
 import { readPastDrawArchive } from "@/server/raffle/past-draw-archive";
 import { readPastEvents } from "./read-past-events";
@@ -41,8 +41,15 @@ it("sends only counted participants and keeps events without a count", async () 
   const counts = Object.fromEntries(result.events.map(event => [event.key, event.count]));
   expect(counts).toEqual({
     "elina-banksy": { kind: "entrants", value: 298 }, runmusic: { kind: "entrants", value: 187 }, "x-open": { kind: "likes", value: 12 },
-    "kyaa-wave": null, "kyaa-wave-fanpage": null, "fanpage-likes": null,
+    "kyaa-wave": null, "kyaa-wave-fanpage": null, "fanpage-likes": null, "signup-raffle": null,
   });
+});
+
+it("marks an event live until its last day in Korea ends and done after", async () => {
+  const status = async (iso: string) => Object.fromEntries((await readPastEvents("ko", new Date(iso))).events.map(event => [event.key, event.status]));
+  // 12/13 23:59 KST = 12/13 14:59 UTC: 신규 가입 래플은 아직 진행 중이고, 12/14 00:00 KST 부터 완료.
+  expect(await status("2026-12-13T14:59:00Z")).toMatchObject({ "signup-raffle": "live", runmusic: "done", "elina-banksy": "done" });
+  expect(await status("2026-12-13T15:00:00Z")).toMatchObject({ "signup-raffle": "done" });
 });
 
 it("links the notice that is published here and falls back to the event screen", async () => {
@@ -77,11 +84,12 @@ it("has every event, video and label in all 13 languages with its artwork on dis
       expect(pastEventTitle(locale, event.key)).toBeTruthy();
       if (event.key !== "fanpage-likes") expect(pastEventDetail(locale, event.key)).toBeTruthy();
     }
-    for (const key of ["past", "watchViral", "inquire", "ad", "loadError", "retry", "showLess", "instagramAsOf"] as const) expect(pastEventsText(locale, key)).toBeTruthy();
+    for (const key of ["past", "done", "live", "shorts", "brands", "inquire", "ad", "loadError", "retry", "showLess", "instagramAsOf"] as const) expect(pastEventsText(locale, key)).toBeTruthy();
     expect(pastEventMetricText(locale, "instagramLikes", 16000)).toContain("16K");
+    for (const role of ["prize", "appeared"] as const) expect(sponsorBrandRole(locale, role, "X")).toContain("X");
     expect(pastEventMetricText(locale, "entrants", 298)).toContain("298");
   }
-  for (const image of PAST_EVENTS.flatMap(event => event.images.map(item => item.src))) {
+  for (const image of [...PAST_EVENTS.flatMap(event => event.images.map(item => item.src)), ...SHOWCASE_SHORTS.map(short => short.image), ...SPONSOR_BRANDS.map(brand => brand.logo)]) {
     expect(existsSync(join(process.cwd(), "public", image)), image).toBe(true);
   }
 });
