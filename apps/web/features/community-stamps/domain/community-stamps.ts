@@ -62,10 +62,20 @@ export const communityStampSchema = z
 export type CommunityStamp = z.infer<typeof communityStampSchema>;
 // A stamp whose kind this build does not know is dropped on its own; it must never fail the whole collection.
 const tolerantStampsSchema = z.array(z.unknown()).transform(items => items.flatMap(item => { const parsed = communityStampSchema.safeParse(item); return parsed.success ? [parsed.data] : []; }));
+/** Which records the tier leaves out, and the tier's own total for each creator that has one (read_owned_stamp_tier_marks). */
+export const stampTierMarksSchema = z
+  .object({
+    excludedIds: z.array(z.uuid()),
+    counted: z.record(communityCreatorSlugSchema, z.number().int().nonnegative()),
+  })
+  .strict();
+export type StampTierMarks = z.infer<typeof stampTierMarksSchema>;
 export const communityStampCollectionSchema = z
   .object({
     stamps: tolerantStampsSchema,
     today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    // Sent only to a read that asks with tier=1: older tabs read this answer strictly.
+    tierMarks: stampTierMarksSchema.optional(),
   })
   .strict();
 export type CommunityStampCollection = z.infer<

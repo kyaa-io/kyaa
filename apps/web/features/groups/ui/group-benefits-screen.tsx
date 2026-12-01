@@ -45,6 +45,7 @@ import {WalletHistoryPanel} from '@/features/group-wallet/ui/wallet-screen';
 import {PartnerStrip,PastEventsGrid} from '@/features/past-events/ui/past-events';
 import {HomeNotices} from '@/features/home/ui/home-placeholder-blocks';
 import {LuckyGuide} from './lucky-guide';
+import {HeldTickets,LuckyWallet} from './lucky-wallet';
 import type {HomeNoticeSummary} from '@/features/home/domain/home-notice';
 import styles from './group-benefits.module.css';
 const parseWallet=(value:unknown)=>walletSchema.parse(value);
@@ -98,7 +99,7 @@ function GoodsMileage({locale}:{locale:AppLocale}){
    return ()=>window.removeEventListener(GROUP_WALLET_CHANGED_EVENT,wallet.retry);
  },[wallet.retry]);
  if(!auth.authenticated||!wallet.data)return null;
- return <p className={styles.goodsMileage}>{goodsMileageBalance(locale, wallet.data.points)}</p>;
+ return <><p className={styles.goodsMileage}>{goodsMileageBalance(locale, wallet.data.points)}</p><HeldTickets locale={locale} tickets={wallet.data.tickets}/></>;
 }
 /** Where every signed-out action goes: the app's login (the /login modal route), back to this tab. */
 const benefitsLoginHref=(locale:AppLocale)=>fanLoginHref(locale,`/benefits?locale=${locale}`);
@@ -112,7 +113,7 @@ function useStanNumbers(bias:SelectedBias,signedOut:boolean){
  const stripSlots=page&&!page.claimed?page.slots.map(slot=>({kind:slot.kind,filled:slot.state==='filled'})):null;
  return {guest,stamps,hearts,passportId,stripSlots};
 }
-/** 럭키드로우 section (대표 11/13 09:39): its header, the points → ticket swap line, then the draw card and the past draws (StanLucky). */
+/** 럭키드로우 section (대표 11/13 09:39): its header, the wallet slot (마일리지 응모 안내와 내 마일리지), then the draw card and the past draws (StanLucky). */
 function BenefitsLucky({locale,title,bias,signedOut,wallet}:{locale:AppLocale;title:string;bias:SelectedBias;signedOut:boolean;wallet:ReactNode}){
  const allFailed=Boolean(useContext(SectionContext)?.allFailed),{guest}=useStanNumbers(bias,signedOut),slug=guest?null:stanFavorite(bias)?.slug??null;
  const goodsMenu=useGoodsMenu();
@@ -162,7 +163,7 @@ function BenefitsWallet({locale,signedOut=false,bias,part}:{locale:AppLocale;sig
  if(allFailed)return <div className={styles.pWallet}><FanState inline compact kind='error' title={w.error} actions={<FanAction variant='text' onClick={()=>sections?.retryAll()}>{w.retry}</FanAction>}/></div>;
  const loginPath=part==="hearts"?"/my":"/benefits";
  const loginHref:string=fanLoginHref(locale,`${loginPath}?locale=${locale}`);
- const card=(state:Parameters<typeof WalletCard>[0]['state'])=><StanWallet part={part} locale={locale} state={state} loginHref={loginHref} stamps={stamps} hearts={hearts} favoritePicker={!guest&&!bias.selected&&!bias.unverified&&(bias.status==='empty'||bias.status==='ready')?(bias.options.length?<FavoritePickMenu locale={locale} bias={bias} className={styles.favoritePick}><img src="/images/groups/join-community-cutout-20261113.webp" alt="" width={64} height={45}/>{dukjilText(locale,'heartPick')}</FavoritePickMenu>:<FanAction href={`/pages/groups?locale=${locale}`}><img src="/images/groups/join-community-cutout-20261113.webp" alt="" width={64} height={45}/>{dukjilText(locale,'heartPick')}</FanAction>):undefined} links={{hearts:passportId?`/passports/${encodeURIComponent(passportId)}?locale=${locale}#mission-book`:`/passports?locale=${locale}`}}/>;
+ const card=(state:Parameters<typeof WalletCard>[0]['state'])=>part==='tickets'?<LuckyWallet locale={locale} state={state} loginHref={loginHref}/>:<StanWallet part={part} locale={locale} state={state} loginHref={loginHref} stamps={stamps} hearts={hearts} favoritePicker={!guest&&!bias.selected&&!bias.unverified&&(bias.status==='empty'||bias.status==='ready')?(bias.options.length?<FavoritePickMenu locale={locale} bias={bias} className={styles.favoritePick}><img src="/images/groups/join-community-cutout-20261113.webp" alt="" width={64} height={45}/>{dukjilText(locale,'heartPick')}</FavoritePickMenu>:<FanAction href={`/pages/groups?locale=${locale}`}><img src="/images/groups/join-community-cutout-20261113.webp" alt="" width={64} height={45}/>{dukjilText(locale,'heartPick')}</FanAction>):undefined} links={{hearts:passportId?`/passports/${encodeURIComponent(passportId)}?locale=${locale}#mission-book`:`/passports?locale=${locale}`}}/>;
  // The server saw no session: the signed-out card is drawn from the first HTML instead of a loading card of another height.
  if(!auth.ready&&signedOut||auth.ready&&!auth.authenticated)return card({kind:'guest',action:null});
  if(!auth.ready||wallet.loading)return card({kind:'loading'});

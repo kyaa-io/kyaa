@@ -37,7 +37,7 @@ it('anchor contract: the history tabs link to /my/wallet, which renders the hist
 it('rows: earn and spend, grouped by day, signed tabular amounts',async()=>{
  const view=render(<GroupBenefitsScreen locale='ko'/>);
  await screen.findAllByText('출석체크');
- const amounts=[...view.container.querySelectorAll('[data-tone]')];
+ const amounts=[...view.container.querySelectorAll('#wallet-history ~ * [data-tone], [data-history-rows] [data-tone]')];
  expect(amounts.map(node=>node.getAttribute('data-tone'))).toEqual(['earn','spend','earn']);
  expect(amounts[0].textContent).toContain('+10');expect(amounts[1].textContent).toContain('-100');
  expect(view.container.querySelectorAll('h3 time')).toHaveLength(2);

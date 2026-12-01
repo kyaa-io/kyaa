@@ -135,7 +135,7 @@ window.fetch = (input, init) => {
   if (method === "GET" && location.pathname === "/benefits/local-preview" && url.startsWith(`/api/benefits/${benefitFixture.id}?`)) return Promise.resolve(Response.json({ benefit: benefitFixture }));
   if (method === "GET" && location.pathname === `/my/rewards/${recipientWinnerId}/recipient` && url.startsWith("/api/me/rewards?")) return Promise.resolve(Response.json({ rewards: recipientRewardsFixture }));
   if (method === "GET" && location.pathname === `/my/rewards/${recipientWinnerId}/recipient` && url === `/api/me/rewards/${recipientWinnerId}/recipient`) return Promise.resolve(Response.json(recipientDetailsFixture));
-  if (method === "GET" && location.pathname === "/my" && url === "/api/community-stamps") return Promise.resolve(Response.json({ stamps: [], today: "2026-09-27" }));
+  if (method === "GET" && location.pathname === "/my" && url.startsWith("/api/community-stamps")) return Promise.resolve(Response.json({ stamps: [], today: "2026-09-27" }));
   return originalFetch(input, init);
 };
 

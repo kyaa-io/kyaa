@@ -4,7 +4,7 @@ import { wantsFanReward } from "../rewards/fan-reward";
 import { fanRewardSchema } from "../../features/rewards/domain/fan-reward";
 import { z } from "zod";
 import { AuthError } from "@/features/auth/domain/auth-errors";
-import { communityShareTokenSchema, communityShareLinkSchema, communityInviteShortLinkSchema, communityShareDestinationSchema, communityAwardResultSchema, communityCreatorSlugSchema, communityInvitationOverviewSchema, communityInviteRedemptionResultSchema, communityInviteSchema, communityStampCollectionSchema, socialStampCollectionSchema } from "@/features/community-stamps/domain/community-stamps";
+import { communityShareTokenSchema, communityShareLinkSchema, communityInviteShortLinkSchema, communityShareDestinationSchema, communityAwardResultSchema, communityCreatorSlugSchema, communityInvitationOverviewSchema, communityInviteRedemptionResultSchema, communityInviteSchema, communityStampCollectionSchema, socialStampCollectionSchema, stampTierMarksSchema } from "@/features/community-stamps/domain/community-stamps";
 
 export interface CommunityStampDependencies {
   authorize(authorization: string | null): Promise<{ appUserId: string }>;
@@ -49,7 +49,10 @@ export function createCommunityStampHandlers(deps: CommunityStampDependencies) {
         const data = await deps.rpc("get_owned_community_stamps", { p_app_user_id: appUserId, p_celebrity_slug: creator });
         const collection = parseResponse(communityStampCollectionSchema, data);
         const mints = await validateOwnerMintReplacements(collection.stamps.map((stamp) => stamp.mint));
-        return json({ ...collection, stamps: collection.stamps.map((stamp, index) => ({ ...stamp, mint: mints[index]! })) });
+        // The marks only add to the list: a failed or not yet installed read leaves the records without them.
+        const tierMarks = query.get("tier") === "1" ? await deps.rpc("read_owned_stamp_tier_marks", { p_app_user_id: appUserId, p_celebrity_slug: creator })
+          .then((value) => stampTierMarksSchema.parse(value)).catch(() => { console.warn("COMMUNITY_STAMP_TIER_MARKS_FALLBACK", { reason: "TIER_MARKS_READ_FAILED" }); return undefined; }) : undefined;
+        return json({ ...collection, stamps: collection.stamps.map((stamp, index) => ({ ...stamp, mint: mints[index]! })), ...(tierMarks ? { tierMarks } : {}) });
       } catch (error) { return communityStampFailure(error); }
     },
     async action(request: Request, action: string) {

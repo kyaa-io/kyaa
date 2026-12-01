@@ -150,3 +150,25 @@ it.each(APP_LOCALES)("shows the chosen page chip and its earned stamp as a card 
   expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
   expect(screen.queryByRole("button", { name: /Yuna/ })).not.toBeInTheDocument();
 });
+
+const record = (n: number, kind: "comment" | "reaction") => ({ id: `70000000-0000-4000-8000-00000000000${n}`, kind, celebritySlug: "elina", issuedAt: `2026-11-0${n}T00:00:00.000Z`, mint: { status: "queued" as const, txHash: null, tokenId: null } });
+const ready = (tierMarks?: { excludedIds: string[]; counted: Record<string, number> }) => ({ state: { status: "ready" as const, data: { stamps: [record(1, "comment"), record(2, "reaction"), record(3, "reaction")], today: "2026-12-01", tierMarks } }, retry: vi.fn(), replaceData: vi.fn(), refreshFailed: false });
+
+// 사용자 11/30·FB-1201: 기록 57과 등급의 56이 따로 보이면 어느 줄이 빠졌는지, 등급이 센 수가 얼마인지 화면에 있어야 한다.
+it.each([["MY", undefined, "[data-row]"], ["passport", "elina", "#community-stamp-history li"]] as const)("%s records mark the stamp the tier leaves out and show the tier's number beside the list", (_screen, creator, row) => {
+  const marks = { excludedIds: [record(2, "reaction").id], counted: { elina: 2 } };
+  const { container } = render(<CommunityStampCollection locale="ko" creator={creator} creatorNames={{ elina: "엘리나" }} resource={ready(marks)} />);
+  expect(container.querySelector("[data-stamp-tier-total]")).toHaveTextContent("기록 3 (등급 반영 2)");
+  const rows = [...container.querySelectorAll(row)].filter(node => node.querySelector("time, small"));
+  const marked = rows.filter(node => node.textContent!.includes("등급 계산 제외"));
+  expect(marked).toHaveLength(1);
+  // The date stays on the marked record.
+  expect(marked[0]!.textContent).toMatch(/11/);
+});
+
+it("without the marks the records carry no tier text", () => {
+  const { container } = render(<CommunityStampCollection locale="ko" creatorNames={{ elina: "엘리나" }} resource={ready()} />);
+  expect(container).not.toHaveTextContent("등급");
+  expect(container.querySelector("[data-stamp-tier-total]")).toBeNull();
+});
+
