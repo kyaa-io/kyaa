@@ -32,4 +32,7 @@ export const groupApplySource = {
   optional: { ko: "선택", en: "Optional" },
   preview: { ko: "미리보기", en: "Preview" },
   changePhoto: { ko: "사진 올리기", en: "Add photo" },
+  loginToApply: { ko: "로그인하고 신청하기", en: "Log in to apply" },
+  afterApproval: { ko: "승인되면 열리는 메뉴", en: "Menus you get once approved" },
+  pageMenu: { ko: "페이지", en: "Page" },
 } as const;

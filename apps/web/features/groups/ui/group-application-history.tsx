@@ -8,7 +8,7 @@ import { FanSkeletonRows } from '@/components/fan-ui/fan-skeleton';
 import { FanTag } from '@/components/fan-ui/fan-tag';
 import { fanLoginHref } from '@/components/login-href';
 import type { AppLocale } from '@/i18n/locales';
-import { useGroupResource } from './use-group-resource';
+import { useGroupRequest,useGroupResource } from './use-group-resource';
 import { GroupImageField,imageAssetInput } from "./group-image-field";
 import { applicationReceiptSchema } from '../domain/contracts';
 import {isLegacyQualification,qualificationSchema} from '../domain/qualification';
@@ -29,7 +29,7 @@ const statusView:Record<Application['status'],{label:GroupApplyCopyKey;tone:'fan
 const resubmitLabel:Record<AppLocale,string>={ko:'보완하여 다시 신청',get mn() { return this.en; }, en:'Resubmit',ja:'再申請','zh-Hans':'重新申请','zh-Hant':'重新申請',es:'Reenviar',id:'Ajukan ulang',vi:'Gửi lại',th:'ส่งใหม่',pt:'Reenviar',fr:'Renvoyer',ru:'Подать снова'};
 /** Beside the application form the list stays out of the way until there is something in it. `standalone` is the 내 신청 screen and always answers. */
 export function GroupApplicationHistory({locale,standalone=false}:{locale:AppLocale;standalone?:boolean}){
- const t=groupsCopy(locale),[cursor,setCursor]=useState<string>(),[prior,setPrior]=useState<{key:string;items:Application[]}>({key:'',items:[]}),r=useGroupResource(`/api/groups/applications${cursor?`?cursor=${cursor}`:''}`,parse);
+ const t=groupsCopy(locale),[cursor,setCursor]=useState<string>(),[prior,setPrior]=useState<{key:string;items:Application[]}>({key:'',items:[]}),{authenticated}=useGroupRequest(),r=useGroupResource(authenticated?`/api/groups/applications${cursor?`?cursor=${cursor}`:''}`:null,parse);
  const rows=[...(prior.key===r.ownerKey?prior.items:[]),...(r.data?.items??[])];
  if(!r.authenticated)return standalone?<div className={statusStyles.guest}><FanLockedRows rows={2}/><FanAction variant='primary' href={fanLoginHref(locale,`/pages/groups/apply?view=mine&locale=${locale}`)}>{t.login}</FanAction></div>:null;
  if(r.loading&&!rows.length)return standalone?<FanSkeletonRows rows={3} variant='plain' ariaLabel={t.loading}/>:null;
