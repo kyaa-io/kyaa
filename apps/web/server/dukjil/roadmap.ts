@@ -62,7 +62,11 @@ export async function readOwnedRoadmap(deps: DukjilDependencies, appUserId: stri
   const parsed = dbRoadmapSchema.safeParse(raw);
   if (!parsed.success || parsed.data.passportId !== passportId) throw new Error("DUKJIL_UNAVAILABLE");
   const db = parsed.data;
-  const stamps = options.includeStamps ? await deps.rpc("read_passport_stamp_total", { p_user: appUserId, p_celebrity: celebrityId }) : undefined;
+  // MY's passport card asks with stamps=1 too, so a failed total leaves only that key out (screens show it as missing) and the mission book still loads.
+  const stamps = options.includeStamps ? await deps.rpc("read_passport_stamp_total", { p_user: appUserId, p_celebrity: celebrityId }).catch(() => {
+    console.warn("ROADMAP_STAMP_TOTAL_FALLBACK", { reason: "STAMP_TOTAL_READ_FAILED" });
+    return undefined;
+  }) : undefined;
   return roadmapSchema.parse({
     passportId: db.passportId, celebrityId, hearts: db.hearts, jjinfan: db.jjinfan, ...(stamps === undefined ? {} : { stamps }),
     pages: db.pages.map((page) => ({

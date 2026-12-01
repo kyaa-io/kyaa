@@ -1,7 +1,7 @@
 import {cleanup,render,screen} from '@testing-library/react';
 import {afterEach,expect,it,vi} from 'vitest';
 const answer=vi.hoisted(()=>({current:{}as unknown}));
-vi.mock('./use-group-resource',()=>({useGroupResource:(_url:string,parse:(value:unknown)=>{items:unknown[];nextCursor:string|null})=>({authenticated:true,loading:false,error:false,ownerKey:'me',retry:vi.fn(),request:vi.fn(),data:parse(answer.current)})}));
+vi.mock('./use-group-resource',()=>({useGroupRequest:()=>({authenticated:true}),useGroupResource:(_url:string,parse:(value:unknown)=>{items:unknown[];nextCursor:string|null})=>({authenticated:true,loading:false,error:false,ownerKey:'me',retry:vi.fn(),request:vi.fn(),data:parse(answer.current)})}));
 vi.mock('./group-qualification',()=>({GroupQualificationForm:()=>null}));
 vi.mock('./group-image-field',()=>({GroupImageField:()=>null,imageAssetInput:()=>null}));
 import {GroupApplicationHistory} from './group-application-history';

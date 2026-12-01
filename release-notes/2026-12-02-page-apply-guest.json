@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "로그인하기 전에도 페이지 개설 신청에서 적을 칸과 승인되면 열리는 메뉴를 보고, ‘로그인하고 신청하기’로 이어 갈 수 있어요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/pages/groups/apply",
+  "images": [
+    "release-notes/images/2026-12-02-page-apply-guest-390.png"
+  ]
+}

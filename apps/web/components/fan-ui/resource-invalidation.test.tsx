@@ -269,6 +269,58 @@ describe("the raffle popup check the home sends about a second after it opens", 
   });
 });
 
+describe("the chemi game and course reads the app sends as POST", () => {
+  const chemi = (path: string, action: string) => [path, JSON.stringify({ action })] as const;
+  it.each([
+    chemi("/api/chemi/games", "lobby"), chemi("/api/chemi/games", "ranking"), chemi("/api/chemi/games", "challenge"),
+    chemi("/api/chemi/course", "open"), chemi("/api/chemi/course", "ranking"), chemi("/api/chemi/course", "lobby"), chemi("/api/chemi/course", "stamps"),
+  ])("keeps the stored values after %s %s", async (path, body) => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({})));
+    const uninstall = installResourceWriteWatch();
+    storeResource("k", 1);
+    await window.fetch(`${path}?game=match`, { method: "POST", body });
+    expect(peekResource("k")).toBeDefined();
+    uninstall();
+  });
+
+  it.each([
+    ...["start", "finish", "leave", "cancel", "equip", "sound", "trial"].map((action) => chemi("/api/chemi/games", action)),
+    ...["start", "finish", "leave", "cancel"].map((action) => chemi("/api/chemi/course", action)),
+    ["/api/chemi/games", "not json"] as const,
+    ["/api/chemi/games", JSON.stringify({})] as const,
+    // 읽기 이름은 그 주소에서만 읽기다.
+    chemi("/api/groups/x/posts", "lobby"),
+  ])("still empties the store after %s %s", async (path, body) => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({})));
+    const uninstall = installResourceWriteWatch();
+    storeResource("k", 1);
+    await window.fetch(path, { method: "POST", body });
+    expect(peekResource("k")).toBeUndefined();
+    uninstall();
+  });
+
+  it("leaves a wallet read that is still on its way alone, so it is sent once", async () => {
+    let release: (value: Response) => void = () => {};
+    const slow = new Promise<Response>((resolve) => { release = resolve; });
+    const signals: AbortSignal[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === "POST") return Response.json({ ranking: [] });
+      signals.push(init!.signal!);
+      return slow;
+    }));
+    const uninstall = installResourceWriteWatch();
+    render(<GroupView url="/api/me/wallet" />);
+    await waitFor(() => expect(signals).toHaveLength(1));
+    await act(async () => { await window.fetch("/api/chemi/games?game=run", { method: "POST", body: JSON.stringify({ action: "ranking" }) }); });
+    await flushNotify();
+    expect(signals).toHaveLength(1);
+    expect(signals[0]!.aborted).toBe(false);
+    await act(async () => { release(Response.json({ n: 1 })); await Promise.resolve(); });
+    await waitFor(() => expect(screen.getByTestId("group")).toHaveTextContent("n=1"));
+    uninstall();
+  });
+});
+
 describe("an owner change", () => {
   it("never keeps the previous owner's value", async () => {
     jsonFetch({});

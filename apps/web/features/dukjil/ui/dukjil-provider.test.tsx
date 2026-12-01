@@ -62,3 +62,15 @@ it('a fan-made (Unverified) page reads as policy off: no catalog points and no t
  await waitFor(()=>expect(screen.getByTestId('p').textContent).toBe('off:undefined'));
  expect(state.today).toBe(todayReads);
 });
+
+it('a nested provider that needs the account-wide today does not reuse a parent that reads none (MY without a favorite)',async()=>{
+ state.request=vi.fn().mockResolvedValue({version:1,rules:{checkin:{points:2}},missionBook:null});
+ function Reads(){const d=useDukjil();return <p data-testid='a'>{d?.status}:{String(Boolean(d?.accountToday))}</p>;}
+ // While the favorite is unknown the child asks for nothing and reuses MY's provider: no today read at all.
+ const view=render(<DukjilProvider locale='ko'><DukjilProvider locale='ko' accountToday={false}><Reads/></DukjilProvider></DukjilProvider>);
+ await waitFor(()=>expect(screen.getByTestId('a').textContent).toBe('on:false'));
+ expect(state.today).toBe(0);
+ view.rerender(<DukjilProvider locale='ko'><DukjilProvider locale='ko' accountToday><Reads/></DukjilProvider></DukjilProvider>);
+ await waitFor(()=>expect(screen.getByTestId('a').textContent).toBe('on:true'));
+ expect(state.today).toBeGreaterThan(0);
+});
