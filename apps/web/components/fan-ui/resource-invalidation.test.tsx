@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useFanpageResource } from "@/features/fanpage/ui/use-fanpage-resource";
 import { usePreloadGroupResource } from "@/features/groups/ui/use-group-preload";
-import { useGroupRequest, useGroupResource } from "@/features/groups/ui/use-group-resource";
+import { GROUP_WALLET_CHANGED_EVENT, useGroupRequest, useGroupResource } from "@/features/groups/ui/use-group-resource";
 import { useRankingResource } from "@/features/rankings/ui/use-ranking-resource";
 import { clearResources, invalidateAfterWrite, installResourceWriteWatch, isResourceWrite, ME_RESOURCE_FRESH_MS, peekResource, storeResource, syncResourceOwner } from "./resource-cache";
 
@@ -240,6 +240,35 @@ describe("a write empties the store under mounted hooks", () => {
   });
 });
 
+describe("the raffle popup check the home sends about a second after it opens", () => {
+  function PopupCheck() { const { request } = useGroupRequest(); useEffect(() => { handle.write = () => request("/api/signup-event/popup", { method: "POST" }); }); return null; }
+  it("leaves the ranking read that is still on its way alone, so it is sent once", async () => {
+    let release: (value: Response) => void = () => {};
+    const slow = new Promise<Response>((resolve) => { release = resolve; });
+    const rankingSignals: AbortSignal[] = [];
+    const walletChanged = vi.fn();
+    vi.stubGlobal("fetch", vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method) return Response.json({ show: false });
+      rankingSignals.push(init!.signal!);
+      return slow;
+    }));
+    const uninstall = installResourceWriteWatch();
+    window.addEventListener(GROUP_WALLET_CHANGED_EVENT, walletChanged);
+    render(<><PopupCheck /><RankingView url="/api/rankings/home?kind=fans" /></>);
+    await waitFor(() => expect(rankingSignals).toHaveLength(1));
+    await act(async () => { await write(); });
+    await flushNotify();
+    expect(rankingSignals).toHaveLength(1);
+    expect(rankingSignals[0]!.aborted).toBe(false);
+    // The header and wallet cards re-read on this event; a popup check changes none of their values.
+    expect(walletChanged).not.toHaveBeenCalled();
+    await act(async () => { release(Response.json({ n: 1 })); await Promise.resolve(); });
+    await waitFor(() => expect(screen.getByTestId("ranking")).toHaveTextContent("n=1"));
+    window.removeEventListener(GROUP_WALLET_CHANGED_EVENT, walletChanged);
+    uninstall();
+  });
+});
+
 describe("an owner change", () => {
   it("never keeps the previous owner's value", async () => {
     jsonFetch({});
@@ -293,6 +322,8 @@ describe("writes outside useGroupRequest", () => {
     expect(stored()).toBeUndefined();
     await send("/api/celebrities/x/reactions", { method: "post" }, 204);
     expect(stored()).toBeUndefined();
+    await send("/api/signup-event/entry", { method: "POST" });
+    expect(stored()).toBeUndefined();
   });
   it.each([
     ["reads", "/api/content-blocks", undefined, 200],
@@ -305,6 +336,7 @@ describe("writes outside useGroupRequest", () => {
     ["translations", "/api/display-translations", { method: "POST" }, 200],
     ["content translations", "/api/content-translations", { method: "POST" }, 200],
     ["presence", "/api/groups/1/presence", { method: "PUT" }, 200],
+    ["the raffle popup check", "/api/signup-event/popup", { method: "POST" }, 200],
   ] as const)("leaves the store alone for %s", async (_name, url, init, status) => {
     await send(url, init as RequestInit | undefined, status);
     expect(stored()?.value).toBe(1);
