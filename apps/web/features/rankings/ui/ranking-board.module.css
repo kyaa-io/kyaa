@@ -26,14 +26,9 @@
   :global([data-home-ranking]) .column > [data-metric-line] { min-height: 0; }
 }
 
-.introductions {
-  display: grid;
-  gap: var(--space-2);
-  min-width: 0;
-  margin-block-start: var(--space-3);
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--color-line-subtle);
-}
+/* 새 크리에이터 줄: 제목·구분선 없이 NEW 알약이 이름을 대신한다. 접힌 목록에서는 찐팬 열의 내 순위 줄(Foot)과 같은 층, 펼치면 순위 행 다음 줄이다. */
+.introductions { width: 100%; min-width: 0; }
+.introductions[data-in-list] { margin-block-start: var(--rank-row-gap, var(--space-2)); }
 .introductions a { color: var(--color-ink); text-decoration: none; border-radius: inherit; }
 .introductions .newBadge { justify-content: center; padding-inline: 0; }
 .destination { grid-column: 4 / 6; justify-self: end; color: var(--color-muted); }
@@ -43,3 +38,14 @@
   .column { gap: var(--space-2); }
   .head nav { height: var(--min-target); }
 }
+
+/* 더 보기·접기: 보이는 원 24, 누르는 영역 44(원 위아래 10 = 간격 8 + 옆 줄 가장자리 2). 버튼 위아래를 접어 원과 위 행·아래 줄(내 순위·NEW)의 간격이 8이 된다. */
+.board > .more { --more-reach: calc((var(--min-target) - var(--space-6)) / 2); --more-top: calc(var(--space-2) - var(--more-reach)); --more-bottom: calc(var(--more-reach) * -1); justify-self: center; margin-block-start: var(--more-top); margin-block-end: var(--more-bottom); }
+.board > .more, .board > .more:hover:not(:disabled), .board > .more:active:not(:disabled) { background: transparent; }
+.moreMark { display: inline-grid; box-sizing: border-box; place-items: center; width: var(--space-6); height: var(--space-6); border: 1px solid var(--color-line); border-radius: 50%; background: var(--color-surface); color: var(--color-ink); transition: background-color var(--motion-control) var(--motion-easing); }
+.more .moreMark svg { width: var(--space-4); height: var(--space-4); }
+.board > .more:focus-visible { outline: 0; }
+.more:focus-visible .moreMark { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.more:active:not(:disabled) .moreMark { background: var(--color-accent-soft); }
+@media (hover: hover) and (pointer: fine) { .more:hover:not(:disabled) .moreMark { background: var(--color-accent-soft); } }
+@media (prefers-reduced-motion: reduce) { .moreMark { transition-duration: .01ms; } }

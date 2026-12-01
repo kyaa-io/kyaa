@@ -55,7 +55,7 @@ try {
             await response;
           }
           await expect(page.locator('[data-row="creator-rank"]')).toHaveCount(10 - count);
-          const intro = page.getByRole("region", { name: "새 크리에이터" });
+          const intro = page.locator('[data-row="new-creator"]');
           await expect(intro.getByRole("link")).toHaveCount(count);
           if (count === 0) await expect(intro).toHaveCount(0);
           if (count > 0) {
@@ -86,7 +86,7 @@ try {
         count = 2;
         await page.goto("http://localhost:5199/?newCreators&auth=off&locale=ru");
         if (width === 390) await page.getByRole("button", { name: "Авторы", exact: true }).click();
-        await expect(page.getByRole("heading", { name: "Новые авторы" })).toBeVisible();
+        await expect(page.locator('[data-row="new-creator"]')).toHaveCount(2);
         assert(await page.locator("[data-home-ranking]").evaluate((card) => card.scrollWidth === card.clientWidth));
         await page.screenshot({ path: `${output}/${width}-ru.png` });
 
@@ -94,7 +94,7 @@ try {
         await page.goto("http://localhost:5199/?newCreators&auth=off");
         if (width === 390) await page.getByRole("button", { name: "크리에이터", exact: true }).click();
         await expect(page.getByRole("button", { name: "다시 시도", exact: true })).toBeVisible();
-        await expect(page.getByRole("region", { name: "새 크리에이터" })).toHaveCount(0);
+        await expect(page.locator('[data-row="new-creator"]')).toHaveCount(0);
         await page.screenshot({ path: `${output}/${width}-error.png` });
       }
       assert.deepEqual(errors, []);
