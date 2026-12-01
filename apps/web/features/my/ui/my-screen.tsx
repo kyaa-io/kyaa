@@ -29,7 +29,7 @@ import { ArrowRight, Bell, BookOpen, CalendarDays, Check, Gift, History, ListChe
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useOwnedFanResource } from "../../../components/fan-ui/use-owned-fan-resource";
 import { fanLoginHref } from "@/components/login-href";
 import { FanSkeleton, FanSkeletonRows, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton";
@@ -75,6 +75,7 @@ import styles from "./my-screen.module.css";
 import { participationCopy } from "@/i18n/catalogs/features__schedules__ui__participation";
 import { personalCopy } from "@/i18n/catalogs/features__my__ui__personal-copy";
 import { useByUsSession } from "@/components/byus-session-provider";
+import { mayHaveSession } from "@/features/auth/client/session-hint";
 import { defaultPassport, pickSelectedBias, selectedBiasOptions } from "@/features/selected-bias/ui/use-selected-bias";
 
 const copy = {
@@ -215,11 +216,18 @@ function MyDashboardSkeleton({ locale }: { locale: FanLocale }) {
   </div>;
 }
 
-export function MyScreen({ locale }: { locale: FanLocale }) {
+const subscribeNever = () => () => {};
+
+/** `signedOutHint`: 서버가 이 요청에서 로그인 쿠키를 하나도 보지 못했다. 첫 화면을 고르는 데만 쓰고, 권한 판단에는 쓰지 않는다. */
+export function MyScreen({ locale, signedOutHint = false }: { locale: FanLocale; signedOutHint?: boolean }) {
   const groupsEnabled=useGroupsRelease();
   const auth = usePrivy();
   const session = useByUsSession();
   const { ready, authenticated } = auth;
+  const sessionHint = useSyncExternalStore(subscribeNever, mayHaveSession, () => false);
+  const settled = ready && session.ready;
+  // 판정 전에도 로그인 흔적이 없으면 비로그인 화면을 그대로 그린다. 판정 뒤와 같은 요소라 구역 자리가 바뀌지 않는다.
+  const guest = !authenticated && (settled || (signedOutHint && !sessionHint));
   const resource = useOwnedFanResource(mySummaryPath(toContentLocale(locale)), parseSummaryResponse, auth);
   const avatarResource = useAvatar();
   const state = resource.state;
@@ -228,8 +236,8 @@ export function MyScreen({ locale }: { locale: FanLocale }) {
   const heading = <header className={styles.pageHeading}><FanHeading as="h1" variant="personal-page">{t.title}</FanHeading></header>;
   const skeleton = groupsEnabled ? <MyDashboardSkeleton locale={locale} /> : <>{heading}<LegacyDashboardSkeleton locale={locale} /></>;
   return <FanAppFrame locale={locale} className={fanUtilityCanvasClassName} mainId="my-content" currentPath="/my"><FanContentContainer as="main" className={`${styles.main} ${groupsEnabled?styles.groupsMain:""}`} id="my-content" tabIndex={-1}>
-    {!ready || !session.ready ? skeleton
-      : !authenticated ? <MyGuest locale={locale} />
+    {guest ? <MyGuest locale={locale} />
+      : !settled ? skeleton
       : <OwnerScopedDashboard
         key={auth.user?.id ?? "current-owner"}
         ownerKey={auth.user?.id ?? "current-owner"}
