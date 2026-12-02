@@ -46,7 +46,7 @@ function OwnedHeaderStatus({ locale }: { locale: AppLocale }) {
     window.addEventListener(GROUP_WALLET_CHANGED_EVENT, refresh);
     return () => window.removeEventListener(GROUP_WALLET_CHANGED_EVENT, refresh);
   }, [retryWallet, retryBias]);
-  const chip = useRef<HTMLAnchorElement>(null);
+  const chip = useRef<HTMLSpanElement>(null);
   const pathname = usePathname() || "/";
   const query = useSearchParams()?.toString();
   const c = headerStatusCopy(locale);
@@ -63,18 +63,20 @@ function OwnedHeaderStatus({ locale }: { locale: AppLocale }) {
   // Signed out (or a session that just ended) the header holds only the small 로그인 link — never the illustrated join chip (user 11/13).
   // Signed in without a favorite the capsule shows the points alone; joining a group is led by the home first-steps banner, not the header.
   if (!auth.authenticated || expired || bias.status === "guest") return <Link className={styles.trigger} href={loginHref}>{w.login}</Link>;
-  const summary = [c.status, grade, points === undefined ? w.points : formatMileage(points, locale)].filter(Boolean).join(" · ");
+  const gradeName = [c.status, grade].join(" · ");
+  const milesName = points === undefined ? w.points : formatMileage(points, locale);
   const format = (value: number) => compactNumber(value, locale);
 
-  return <Link ref={chip} className={styles.trigger} href={myHref as Route} onNavigate={(event) => {
-    const currentPage = new URL(window.location.href);
-    if (!passport || currentPage.pathname !== "/my" || currentPage.hash !== "#my-passport"
-      || currentPage.searchParams.get("passport") !== passport.slug) return;
-    // Reopen the favorite even if the viewer selected another passport at this URL.
-    event.preventDefault();
-    window.dispatchEvent(new Event("hashchange"));
-  }} data-header-status="" aria-label={summary}>
-    {tier && <span className={styles.grade} data-header-tier={tier} title={grade}><FanTierBadge tier={tier} stageKey={passport?.stage?.key} locale={locale} size={16} eager /><span>{grade}</span></span>}
-    <span className={styles.value}><RewardIcon kind="point" alt="" width={16} height={16} />{points === undefined ? null : <RollingNumber value={points} format={format} />}</span>
-  </Link>;
+  // 제보 196514: the grade opens MY (the favorite's passport), the mileage opens 굿즈 (/benefits) — two links a step apart.
+  return <span ref={chip} className={styles.status} data-header-status="">
+    {tier && <Link className={styles.trigger} href={myHref as Route} onNavigate={(event) => {
+      const currentPage = new URL(window.location.href);
+      if (!passport || currentPage.pathname !== "/my" || currentPage.hash !== "#my-passport"
+        || currentPage.searchParams.get("passport") !== passport.slug) return;
+      // Reopen the favorite even if the viewer selected another passport at this URL.
+      event.preventDefault();
+      window.dispatchEvent(new Event("hashchange"));
+    }} aria-label={gradeName}><span className={styles.grade} data-header-tier={tier} title={grade}><FanTierBadge tier={tier} stageKey={passport?.stage?.key} locale={locale} size={16} eager /><span>{grade}</span></span></Link>}
+    <Link className={styles.trigger} href={`/benefits?locale=${locale}` as Route} aria-label={milesName} data-header-miles=""><span className={styles.value}><RewardIcon kind="point" alt="" width={16} height={16} />{points === undefined ? null : <RollingNumber value={points} format={format} />}</span></Link>
+  </span>;
 }
