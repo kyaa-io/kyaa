@@ -1009,3 +1009,6 @@
   .recordColumns > * { grid-column:auto; }
   .recordColumns > [id="activity"] { grid-column:auto; grid-row:auto; }
 }
+@media (min-width: 1024px) {
+  .recordColumns > [id="stamp-book"] > section:first-child { padding-block-start: 0; }
+}
