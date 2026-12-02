@@ -5,6 +5,12 @@ import { z } from "zod";
 // Sealed fan-only session. Account state and revocation remain checked on every request.
 export const FAN_SESSION_COOKIE = "__Host-kyaa-fan-session";
 export const FAN_SESSION_BEARER = "kyaa-session";
+/**
+ * Readable beside the sealed cookie: it holds no secret, only tells the page that a session cookie probably exists. Safari clears a page's
+ * script-written storage (localStorage, Privy's own tokens) after 7 days without a visit, but not a cookie the server set. This marker is how a
+ * page that lost its storage knows to ask the server who the cookie belongs to.
+ */
+export const FAN_SESSION_PRESENCE_COOKIE = "__Host-kyaa-fan-session-present";
 /** The cookie is absent, forged or expired. This is a definite rejection, unlike a failed lookup. */
 export class FanSessionRejectedError extends Error {
   constructor() {
@@ -98,6 +104,14 @@ export function fanSessionCookieHeader(value: string, maxAge = FAN_SESSION_MAX_A
 
 export function clearFanSessionCookieHeader(): string {
   return `${FAN_SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict`;
+}
+
+export function fanSessionPresenceCookieHeader(maxAge: number): string {
+  return `${FAN_SESSION_PRESENCE_COOKIE}=1; Path=/; Max-Age=${maxAge}; Secure; SameSite=Strict`;
+}
+
+export function clearFanSessionPresenceCookieHeader(): string {
+  return `${FAN_SESSION_PRESENCE_COOKIE}=; Path=/; Max-Age=0; Secure; SameSite=Strict`;
 }
 
 export function readFanSessionCookie(cookieHeader: string | null): string | null {

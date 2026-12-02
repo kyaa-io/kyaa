@@ -1,6 +1,12 @@
 // Only a non-secret hint is readable here. The sealed credential stays in an HttpOnly cookie.
 export const FAN_SESSION_BEARER = "kyaa-session";
 const HINT_KEY = "kyaa:fan-session";
+/** Same value as server/auth/fan-session-cookie.ts. Set by the server beside the sealed cookie and readable here; it carries no secret. */
+export const FAN_SESSION_PRESENCE_COOKIE = "__Host-kyaa-fan-session-present";
+/** True when the server's session cookie probably exists. Survives Safari's 7-day clearing of script-written storage, which the hint does not. */
+export function fanSessionCookiePresent(): boolean {
+  try { return document.cookie.split(";").some((part) => part.trim().startsWith(`${FAN_SESSION_PRESENCE_COOKIE}=`)); } catch { return false; }
+}
 export const RECHECK_AFTER_MS = 24 * 60 * 60_000;
 /** Covers connecting, headers and reading the body. A request that outlives it is aborted, never left running. */
 export const FAN_SESSION_REQUEST_TIMEOUT_MS = 10_000;
@@ -85,6 +91,31 @@ export function renewFanSession(getPrivyToken: () => Promise<string | null>, pid
   running = operation;
   return operation;
 }
+let restoration: Promise<string | null> | null = null;
+/**
+ * The page lost Privy's own sign-in (its refresh token ran out, or Safari cleared its storage) while the server's cookie is still good.
+ * Asks the server whom the cookie belongs to, once per page load, and writes the hint so the person stays signed in. Null: nobody to restore.
+ */
+export function restoreFanSession(): Promise<string | null> {
+  restoration ??= (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FAN_SESSION_REQUEST_TIMEOUT_MS);
+    try {
+      const response = await fetch("/api/auth/fan-session", { method: "POST", headers: { authorization: `Bearer ${FAN_SESSION_BEARER}` }, cache: "no-store", credentials: "same-origin", signal: controller.signal });
+      if (response.ok) {
+        const body = await response.json() as { session?: boolean; exp?: number; authenticatedAt?: number; pid?: string };
+        if (body.session && typeof body.pid === "string" && typeof body.exp === "number" && typeof body.authenticatedAt === "number") {
+          writeHint({ pid: body.pid, exp: body.exp, at: body.authenticatedAt });
+          return body.pid;
+        }
+      }
+      return null;
+    } catch { return null; }
+    finally { clearTimeout(timer); }
+  })();
+  return restoration;
+}
+
 export function cancelFanSessionMaintenance(): void {
   generation += 1;
   activePid = null;
@@ -146,6 +177,7 @@ export function watchFanSessionLoss(getPrivyToken: () => Promise<string | null>,
 export async function clearFanSession(): Promise<void> {
   const previousHint = readFanSessionHint();
   const previousUnavailable = unavailablePid;
+  restoration = null;
   unavailablePid = null;
   cancelFanSessionMaintenance();
   writeHint(null);
