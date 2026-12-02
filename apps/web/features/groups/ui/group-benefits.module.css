@@ -208,9 +208,9 @@ section.pWallet{position:relative;box-sizing:border-box}
 .pSide{display:none;min-width:0}
 @media (width >= 80rem){
  .main{width:100%;max-width:calc(100% - var(--side-rail) - var(--col-gap));margin-inline:auto}
- .page[data-dukjil-side]{grid-template-columns:minmax(0,1fr) var(--side-rail);grid-template-areas:"alert alert" "main side";column-gap:var(--col-gap)}
- .page[data-dukjil-side]:not(:has(> .alertList)){grid-template-areas:"main side"}
- .page[data-dukjil-side] > .main{width:auto;max-width:none;margin-inline:0}
+ .page:has(> .pSide > *){grid-template-columns:minmax(0,1fr) var(--side-rail);grid-template-areas:"alert alert" "main side";column-gap:var(--col-gap)}
+ .page:has(> .pSide > *):not(:has(> .alertList)){grid-template-areas:"main side"}
+ .page:has(> .pSide > *) > .main{width:auto;max-width:none;margin-inline:0}
  .pBanner[data-side-repeat]{display:none}
  .pSide{display:grid;gap:var(--space-3);grid-area:side;align-self:start}
  .pSide:has(> :only-child){position:sticky;top:calc(var(--fan-header-height) + var(--space-6))}
@@ -224,3 +224,5 @@ section.pWallet{position:relative;box-sizing:border-box}
 .goodsHeader{display:grid;gap:var(--space-1)}
 .goodsHeader > h1{margin:0}
 .goodsMileage{margin:0}
+.pSide:empty,.sponsorBand:empty{display:none}
+@media (width >= 80rem){.sponsorBand[data-side-ad],.page:has(> .pSide [data-ad-placement="dukjil_side"]) .sponsorBand{display:none}}

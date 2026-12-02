@@ -229,5 +229,8 @@
     "release-notes/2026-12-01-pricing-tier-free-plays.json",
     "release-notes/2026-12-01-my-passport-switcher.json",
     "release-notes/2026-12-01-fan-score-one-unit.json"
+  ],
+  "sponsor-ads": [
+    "release-notes/2026-12-02-sponsor-ads.json"
   ]
 }
