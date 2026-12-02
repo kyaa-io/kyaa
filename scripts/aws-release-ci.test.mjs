@@ -175,3 +175,53 @@ test('retry backoff respects the CI deadline', async () => {
   await assert.rejects(waitForRequiredCi(sha, options({ now: () => time, sleep: async ms => { time += ms; }, githubCall: async () => { throw new TypeError('network'); } })), /REQUIRED_CI_TIMEOUT/);
   assert.equal(time, 20);
 });
+
+// GitHub's head_sha filter can return nothing for a run the plain branch list shows. The mock below applies the filter honestly
+// (matching runs only when the head_sha parameter is absent) so the fallback is the only way to find the run.
+function filterBlindApi({ runs = index => [run(index)], detail = id => run(id - 100), seen } = {}) {
+  return async path => {
+    if (path.startsWith('/actions/workflows/')) {
+      const url = new URL(`https://test${path}`);
+      seen?.push(path);
+      const index = REQUIRED_WORKFLOWS.findIndex(workflow => path.includes(workflow.split('/').at(-1)));
+      return { workflow_runs: url.searchParams.has('head_sha') ? [] : runs(index, url.searchParams.get('page')) };
+    }
+    return detail(Number(path.split('/').at(-1)));
+  };
+}
+test('head_sha filter returning nothing falls back to the recent push list and passes', async () => {
+  const seen = [];
+  const proof = await waitForRequiredCi(sha, options({ githubCall: filterBlindApi({ seen }) }));
+  assert.equal(proof.status, 'success');
+  assert.equal(proof.runs.length, 5);
+  assert.ok(seen.some(path => !path.includes('head_sha=')));
+});
+test('fallback ignores other commits and finds the run past the first page', async () => {
+  const other = index => run(index, { id: index + 900, head_sha: 'c'.repeat(40) });
+  const proof = await waitForRequiredCi(sha, options({ githubCall: filterBlindApi({ runs: (index, page) => page === '1' ? Array.from({ length: 100 }, () => other(index)) : [other(index), run(index)] }) }));
+  assert.deepEqual(proof.runs.map(item => item.runId), [100, 101, 102, 103, 104]);
+});
+test('fallback list without the commit still fails as REQUIRED_CI_MISSING after the grace period', async () => {
+  let time = 0;
+  const seen = [];
+  await assert.rejects(waitForRequiredCi(sha, options({ now: () => time, sleep: async ms => { time += ms; }, missingGraceMs: 10, githubCall: filterBlindApi({ seen, runs: index => [run(index, { head_sha: 'c'.repeat(40) })] }) })), /REQUIRED_CI_MISSING/);
+  assert.ok(seen.some(path => !path.includes('head_sha=')));
+});
+test('fallback does not look at older pages than fallbackPages', async () => {
+  const seen = [];
+  const other = index => run(index, { head_sha: 'c'.repeat(40) });
+  await assert.rejects(waitForRequiredCi(sha, options({ fallbackPages: 1, missingGraceMs: 0, githubCall: filterBlindApi({ seen, runs: (index, page) => page === '1' ? Array.from({ length: 100 }, () => other(index)) : [run(index)] }) })), /REQUIRED_CI_MISSING/);
+  assert.ok(seen.every(path => !path.includes('page=2')));
+});
+for (const changes of [{ path: '.github/workflows/other.yml' }, { event: 'deployment_status' }, { head_branch: 'dev' }, { repository: { id: 1, full_name: REPOSITORY } }, { run_attempt: 0 }]) test(`fallback rejects a forged run ${JSON.stringify(changes)}`, async () => {
+  await assert.rejects(waitForRequiredCi(sha, options({ githubCall: filterBlindApi({ runs: index => [run(index, changes)] }) })), /UNTRUSTED_CI_RUN/);
+});
+test('fallback still requires the completed detail to be a success', async () => {
+  await assert.rejects(waitForRequiredCi(sha, options({ githubCall: filterBlindApi({ detail: id => run(id - 100, { conclusion: 'failure' }) }) })), /REQUIRED_CI_FAILED/);
+});
+test('fail-fast pre-build mode also finds a run the head_sha filter missed', async () => {
+  await assert.rejects(waitForRequiredCi(sha, options({ failFastOnly: true, githubCall: filterBlindApi({ detail: id => run(id - 100, { conclusion: 'failure' }) }) })), /REQUIRED_CI_FAILED/);
+});
+test('rejects an invalid fallback page option', async () => {
+  for (const fallbackPages of [-1, 11, 1.5]) await assert.rejects(waitForRequiredCi(sha, options({ fallbackPages })), /INVALID_CI_WAIT_OPTIONS/);
+});
