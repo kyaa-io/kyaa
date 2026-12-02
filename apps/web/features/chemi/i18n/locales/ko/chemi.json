@@ -16,7 +16,7 @@
     "gameHours": "{count}시간 뒤 무료 판이 다시 열려요",
     "gameMinutes": "{count}분 뒤 무료 판이 다시 열려요"
   },
-  "christmas": {"grades": ["덕크", "친구크", "반반", "탈출 유력", "솔크 탈출 확정"], "lines": ["그럼 나랑 보내자.", "올해는 친구들이랑 제일 시끄러운 크리스마스야.", "12월 확률 높은 날에 약속 잡아 봐.", "먼저 한 번만 연락해 봐.", "이번 크리스마스엔 혼자일 틈이 없어."], "dates": "솔크 탈출 확률 높은 날은 {dates}이에요", "birth": "생일 입력", "intro": "{dates} 연애운을 점수로 알려 드려요", "holiday": "12월 24~25일", "score": "솔크 탈출 지수 {score}%예요", "scoreRank": "솔크 탈출 지수 {score}%로 상위 {n}%예요", "saju": "{date} 사주 애정 점수는 {score}점이에요", "star": "{date} 별자리 애정운은 별 5개 중 {count}개예요", "luck": "행운의 색은 {color}, 행운의 방향은 {direction}, 행운 시간은 {hours}예요", "luckNoHour": "행운의 색과 방향은 {color}, {direction}"},
+  "christmas": {"grades": ["덕크", "친구크", "반반", "탈출 유력", "솔크 탈출 확정"], "lines": ["그럼 나랑 보내자.", "올해는 친구들이랑 제일 시끄러운 크리스마스야.", "12월 확률 높은 날에 약속 잡아 봐.", "먼저 한 번만 연락해 봐.", "이번 크리스마스엔 혼자일 틈이 없어."], "birth": "생일 입력", "intro": "{dates} 연애운을 점수로 알려 드려요", "holiday": "12월 24~25일", "score": "솔크 탈출 지수 {score}%예요", "scoreRank": "솔크 탈출 지수 {score}%로 상위 {n}%예요", "saju": "{date} 사주 애정 점수는 {score}점이에요", "star": "{date} 별자리 애정운은 별 5개 중 {count}개예요", "luck": "행운의 색은 {color}, 행운의 방향은 {direction}, 행운 시간은 {hours}예요", "luckNoHour": "행운의 색과 방향은 {color}, {direction}", "datesLabel": "솔크 탈출 확률 높은 날", "nextMonth": "12월이 지나면 {month} 연애운이 가장 높아요", "basis": "이 말이 나온 사주 근거 보기", "basisDay": "{date} 일진 {pillar}, 내 일지와 {relation} 관계예요", "basisDayPlain": "{date} 일진 {pillar}, 내 일지와 특별한 관계는 없어요", "relations": {"육합": "육합", "충": "충", "삼합": "삼합", "반합": "반합", "형": "형", "해": "해", "원진": "원진", "복음": "복음"}, "basisPillars": ["시주", "일주", "월주", "연주"], "basisMe": "나"},
   "home": {
     "overviewNoBirth": "저장한 생일이 없어요",
     "overviewAgreement": "좋게 나온 점술 {count}/3",

@@ -3,7 +3,7 @@ import { parseAppLocale } from "@/i18n/locales";
 import { tarotCardContent } from "@/server/chemi-tarot/cards";
 import { dailyOverview } from "@/server/chemi-engine/moabogi";
 import { christmasAvailable } from "@/features/chemi/domain/christmas-season";
-import { computeChristmasReading } from "@/server/chemi-engine/christmas";
+import { computeChristmasResult } from "@/server/chemi-engine/christmas";
 import { chemiPreview, chemiTopupEnabled } from "@/features/chemi/domain/availability";
 import { newYearReading } from "@/server/chemi-engine/newyear";
 import { newYearAvailable } from "@/features/chemi/domain/newyear-season";
@@ -297,7 +297,7 @@ export async function rewardRoute(
         const profile = z.object({ birth: birth.nullable() }).parse(await deps.rpc("chemi_read_profile", { p_user }));
         if (!profile.birth) return { birthRequired: true };
         const chart = { ...calculateSaju(birthInput(profile.birth)), gender: profile.birth.gender ?? undefined };
-        const result = computeChristmasReading(chart, natalChart(profile.birth), new Date());
+        const result = computeChristmasResult(chart, natalChart(profile.birth), new Date());
         if (result.locked) return result;
         const { character } = z.object({ character: z.enum(["changha", "elina", "yuna"]) }).parse(body);
         await deps.rpc("chemi_christmas_affinity", { p_user, p_character: character });

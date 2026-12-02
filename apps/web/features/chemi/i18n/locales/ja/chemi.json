@@ -16,7 +16,7 @@
     "gameHours": "{count}時間後に無料プレイが再開します",
     "gameMinutes": "{count}分後に無料プレイが再開します"
   },
-  "christmas": {"grades": ["推しとクリスマス", "友達とクリスマス", "五分五分", "期待できそう", "恋の予感大"], "lines": ["じゃあ私と過ごそう！", "友達とにぎやかに過ごそう。", "チャンスの日に予定を入れてみて。", "まずは自分から連絡してみて。", "今年はひとりの暇なんてなさそう。"], "dates": "恋が実りやすい日は{dates}です", "birth": "生年月日を入力", "intro": "{dates}の恋愛運を点数でお届けします", "holiday": "12月24〜25日", "score": "恋愛スコアは{score}%です", "scoreRank": "恋愛スコアは{score}%で上位{n}%です", "saju": "{date}の四柱推命の恋愛点数は{score}点です", "star": "{date}の星占いの恋愛運は星5つ中{count}つです", "luck": "ラッキーカラーは{color}、方角は{direction}、時間は{hours}です", "luckNoHour": "ラッキーカラーと方角：{color}、{direction}"},
+  "christmas": {"grades": ["推しとクリスマス", "友達とクリスマス", "五分五分", "期待できそう", "恋の予感大"], "lines": ["じゃあ私と過ごそう！", "友達とにぎやかに過ごそう。", "チャンスの日に予定を入れてみて。", "まずは自分から連絡してみて。", "今年はひとりの暇なんてなさそう。"], "birth": "生年月日を入力", "intro": "{dates}の恋愛運を点数でお届けします", "holiday": "12月24〜25日", "score": "恋愛スコアは{score}%です", "scoreRank": "恋愛スコアは{score}%で上位{n}%です", "saju": "{date}の四柱推命の恋愛点数は{score}点です", "star": "{date}の星占いの恋愛運は星5つ中{count}つです", "luck": "ラッキーカラーは{color}、方角は{direction}、時間は{hours}です", "luckNoHour": "ラッキーカラーと方角：{color}、{direction}", "datesLabel": "恋が実りやすい日", "nextMonth": "12月のあとは、{month}の恋愛運がいちばん高いです", "basis": "この言葉が出た四柱の根拠を見る", "basisDay": "{date}の日柱は{pillar}、あなたの日支と{relation}の関係です", "basisDayPlain": "{date}の日柱は{pillar}、あなたの日支との特別な関係はありません", "relations": {"육합": "支合", "충": "冲", "삼합": "三合", "반합": "半合", "형": "刑", "해": "害", "원진": "怨嗔", "복음": "伏吟"}, "basisPillars": ["時柱", "日柱", "月柱", "年柱"], "basisMe": "私"},
   "home": {
     "overviewNoBirth": "生年月日がまだ保存されていません",
     "overviewAgreement": "良い結果の占い {count}/3",

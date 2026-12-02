@@ -16,7 +16,7 @@
     "gameHours": "{count}小时后重新开放免费局",
     "gameMinutes": "{count}分钟后重新开放免费局"
   },
-  "christmas": {"grades": ["和偶像过节", "和朋友过节", "一半一半", "很有希望", "脱单在望"], "lines": ["那就和我一起过吧！", "约朋友一起热闹过节吧。", "挑个幸运日约见面吧。", "试着主动发条消息吧。", "这个圣诞你可没空独处啦。"], "dates": "最有机会脱单的日子是{dates}", "birth": "输入生日", "intro": "用分数告诉你{dates}的恋爱运", "holiday": "12月24–25日", "score": "你的脱单指数是{score}%", "scoreRank": "你的脱单指数是{score}%，排在前{n}%", "saju": "{date}的八字恋爱分数是{score}分", "star": "{date}的星座爱情运是5颗星中的{count}颗", "luck": "幸运色是{color}，幸运方位是{direction}，幸运时间是{hours}", "luckNoHour": "幸运色和方位：{color}、{direction}"},
+  "christmas": {"grades": ["和偶像过节", "和朋友过节", "一半一半", "很有希望", "脱单在望"], "lines": ["那就和我一起过吧！", "约朋友一起热闹过节吧。", "挑个幸运日约见面吧。", "试着主动发条消息吧。", "这个圣诞你可没空独处啦。"], "birth": "输入生日", "intro": "用分数告诉你{dates}的恋爱运", "holiday": "12月24–25日", "score": "你的脱单指数是{score}%", "scoreRank": "你的脱单指数是{score}%，排在前{n}%", "saju": "{date}的八字恋爱分数是{score}分", "star": "{date}的星座爱情运是5颗星中的{count}颗", "luck": "幸运色是{color}，幸运方位是{direction}，幸运时间是{hours}", "luckNoHour": "幸运色和方位：{color}、{direction}", "datesLabel": "最有机会脱单的日子", "nextMonth": "12月之后，{month}的恋爱运最高", "basis": "查看这句话的八字依据", "basisDay": "{date}日柱{pillar}，与你的日支是{relation}关系", "basisDayPlain": "{date}日柱{pillar}，与你的日支没有特别的关系", "relations": {"육합": "六合", "충": "冲", "삼합": "三合", "반합": "半合", "형": "刑", "해": "害", "원진": "元辰", "복음": "伏吟"}, "basisPillars": ["时柱", "日柱", "月柱", "年柱"], "basisMe": "我"},
   "home": {
     "overviewNoBirth": "还没有保存生日",
     "overviewAgreement": "结果好的占卜 {count}/3",
