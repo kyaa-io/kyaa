@@ -350,8 +350,8 @@ const gapToFirst = (first: boolean, value: number, top: number) => first ? null 
 
 /** The row: one button over the whole 48px line (`.toggle`, an overlay: the touch target is the row) and the visible line above it. The line lets clicks through to the button. A closed row opens
  * wherever it is tapped (대표 11/13 04:35: the tap opens the row, not the profile); only an opened row's picture and name are a link of their own (`NameTarget`). The panel (if open) follows inside the same item. */
-function RowToggle({ label, panelId, open, onToggle }: { label: string; panelId: string; open: boolean; onToggle: () => void }) {
-  return <FanAction variant="text" className={styles.toggle} ariaLabel={label} aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={onToggle} />;
+function RowToggle({ label, name, panelId, open, onToggle }: { label: string; name: string; panelId: string; open: boolean; onToggle: () => void }) {
+  return <FanAction variant="text" className={styles.toggle} ariaLabel={label} sourcePart={name} aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={onToggle} />;
 }
 type RowFaceProps = { children: ReactNode } & (
   | { href: string }
@@ -368,15 +368,15 @@ export function RowFace(props: RowFaceProps) {
 }
 /** The picture and the name together: on an opened row, a fan's profile (signed in: opens the profile window; signed out: the way to sign in) or a creator's fan page. A closed row, or a row with no profile
  * to open (no reference), draws them as plain content, so the tap reaches the row's own button. */
-function NameTarget({ active, label, href, onOpen, children }: { active: boolean; label: string; href?: string; onOpen?: () => void; children: ReactNode }) {
+function NameTarget({ active, label, name, href, onOpen, children }: { active: boolean; label: string; name: string; href?: string; onOpen?: () => void; children: ReactNode }) {
   if (!active) return <span className={styles.profile}><span>{children}</span></span>;
-  if (href) return <FanAction variant="text" className={styles.profile} href={href} ariaLabel={label}>{children}</FanAction>;
-  if (onOpen) return <FanAction variant="text" className={styles.profile} ariaLabel={label} onClick={onOpen}>{children}</FanAction>;
+  if (href) return <FanAction variant="text" className={styles.profile} href={href} ariaLabel={label} sourcePart={name}>{children}</FanAction>;
+  if (onOpen) return <FanAction variant="text" className={styles.profile} ariaLabel={label} sourcePart={name} onClick={onOpen}>{children}</FanAction>;
   return <span className={styles.profile}><span>{children}</span></span>;
 }
 /** 크리에이터 본인이 지금 자기 팬페이지에 들어와 있으면(대표 11/19 20:35) 이름 옆 핑크 태그. 점의 고리가 세 번 퍼지고 멈춘다. */
 const OnlineMark = ({ locale }: { locale: AppLocale }) => <FanTag tone="fan" icon={<span className={styles.onlineDot} aria-hidden="true" />}>{chatCopy(locale).online}</FanTag>;
-const LiveMark = ({ locale, name }: { locale: AppLocale; name: string }) => <span className={styles.live} role="img" aria-label={rankingsText(locale, "rkCreatorLive", [name])}><span className={styles.liveDot} aria-hidden="true" />LIVE</span>;
+const LiveMark = ({ locale, name }: { locale: AppLocale; name: string }) => <span className={styles.live} role="img" aria-label={rankingsText(locale, "rkCreatorLive", [name])} data-source-part={name}><span className={styles.liveDot} aria-hidden="true" />LIVE</span>;
 
 
 const fanValue = (row: HomeFanRankingRow, metric: RankingMetric) => metric === "stamps" ? row.score : metric === "points" ? row.points ?? row.score : row.hearts ?? row.score;
@@ -404,17 +404,18 @@ export function FanRows({ locale, ranking, metric, show, fill, scope, guest = fa
     const displayRank = ranks[i]!;
     const ref = row.profileRef;
     return <li key={keys[i]} ref={place(keys[i]!)} id={id} className={styles.item} data-row="fan-rank" data-kind="fans" data-tint={((accentFirst && i === 0) || row.isMe || open) || undefined} data-me={row.isMe || undefined} aria-current={row.isMe || undefined}>
-      <RowToggle label={`${rankingsText(locale, "rkRank", [displayRank.toLocaleString(locale)])} ${row.nickname}`} panelId={`${id}-panel`} open={open} onToggle={() => toggle(keys[i]!)} />
+      <RowToggle label={`${rankingsText(locale, "rkRank", [displayRank.toLocaleString(locale)])} ${row.nickname}`} name={row.nickname} panelId={`${id}-panel`} open={open} onToggle={() => toggle(keys[i]!)} />
       <RowFace open={open} me={row.isMe} kind="fans">
         <Rank rank={displayRank} delay={rowDelay(i)} mark={visitDelta(locale, row.delta, ranking.comparable, movedSince(keys[i]!, displayRank))} />
         <NameTarget
           active={open}
+          name={row.nickname}
           label={`${row.nickname}, ${rankingsText(locale, guest ? "rkLoginProfile" : "rkViewProfile")}`}
           href={loginHref}
           onOpen={!guest && ref ? () => setPerson({ ref, nickname: row.nickname, avatarUrl: null, tier: row.tier }) : undefined}>
           <span className={styles.avatar} data-first={(accentFirst && i === 0) || undefined}><Avatar tier={row.tier} avatar={fanAvatar(row.characterId)} imageUrl={null} label="" size={28} /></span>
           <span className={styles.body}>
-            <span className={styles.nameLine}><span className={styles.name} title={row.nickname}>{row.nickname}</span><AuthorTierBadge tier={row.tier} stageKey={row.stage} locale={locale} /></span>
+            <span className={styles.nameLine}><span className={styles.name} title={row.nickname} data-source-text="">{row.nickname}</span><AuthorTierBadge tier={row.tier} stageKey={row.stage} locale={locale} /></span>
           </span>
         </NameTarget>
         <span className={styles.value}><Main locale={locale} metric={metric} value={value} delay={rowDelay(i)} gain={dayGainMark(period, row.dayGain)} /></span>
@@ -467,10 +468,10 @@ export function CreatorRows({ locale, ranking, metric, show, fill, scope, challe
     const value = creatorValue(row, metric);
     const displayRank = ranks[i]!;
     return <li key={row.slug} ref={place(row.slug)} id={id} className={styles.item} data-row="creator-rank" data-kind="creators" data-tint={((accentFirst && i === 0) || open) || undefined}>
-      <RowToggle label={`${rankingsText(locale, "rkRank", [displayRank.toLocaleString(locale)])} ${row.name}`} panelId={`${id}-panel`} open={open} onToggle={() => toggle(row.slug)} />
+      <RowToggle label={`${rankingsText(locale, "rkRank", [displayRank.toLocaleString(locale)])} ${row.name}`} name={row.name} panelId={`${id}-panel`} open={open} onToggle={() => toggle(row.slug)} />
       <RowFace open={open} kind="creators">
         <Rank rank={displayRank} delay={rowDelay(i)} mark={visitDelta(locale, row.delta, ranking.comparable, movedSince(row.slug, displayRank))} />
-        <NameTarget active={open} label={`${row.name}, ${rankingsText(locale, "rkGoFanpage")}`} href={creatorHomeHref(row.slug, locale)}>
+        <NameTarget active={open} name={row.name} label={`${row.name}, ${rankingsText(locale, "rkGoFanpage")}`} href={creatorHomeHref(row.slug, locale)}>
           <span className={styles.avatar} data-first={(accentFirst && i === 0) || undefined}><CreatorAvatar slug={row.slug} src={row.imageUrl} size={28} photos={undefined} /></span>
           <span className={styles.body}>
             <span className={styles.nameLine}><span className={styles.name} title={row.name} translate="no" data-user-content="">{row.name}</span>
