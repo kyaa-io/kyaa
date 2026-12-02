@@ -49,6 +49,7 @@ export function RankRowPanel(props: RankRowPanelProps) {
   const { id, locale, days } = props;
   const { row } = props;
   // Totals first, then at most three built-in cells in this order: today's gain, the recent days' gain, the way to first place (the rank is already on the row), the value that belongs to the kind. A cell without a value is left out.
+  const compact = props.kind === "fan" && props.unit === "stamps";
   const cells: ReactNode[] = [];
   if (isCount(row.dayGain)) cells.push(<Stat key="today" label={rankingsText(locale, "rkPanelToday")} value={signed(locale, row.dayGain)} unit={props.unit} />);
   if (isCount(row.weekGain) && days > 0) cells.push(<Stat key="recent" label={rankingsText(locale, "rkPanelRecent", [days])} value={signed(locale, row.weekGain)} unit={props.unit} />);
@@ -58,13 +59,13 @@ export function RankRowPanel(props: RankRowPanelProps) {
   if (props.kind === "fan" && props.row.favorite) cells.push(<Stat key="favorite" label={rankingsText(locale, "rkPanelFavorite")} value={props.row.favorite.name} />);
 
   // A creator on the stars list keeps only its totals and the platforms (대표 11/15 17:19): today, recent days and the way to first place repeat the row and the period tab.
-  const builtIn = props.kind === "creator" && props.unit === "likes" ? [] : cells.slice(0, 3);
+  const builtIn = compact ? [] : props.kind === "creator" && props.unit === "likes" ? [] : cells.slice(0, 3);
   const stats = [...(props.extra ?? []).map((cell) => <Stat key={cell.key} label={cell.label} value={cell.value} unit={cell.unit} size={cell.size} icon={cell.icon} />), ...builtIn];
   // Creator rows only: the platforms' follower counts on a line of their own under the cells (A1, 안 A). A platform with no confirmed count is not in the list; a confirmed 0 is drawn as 0.
   const platforms = props.kind === "creator" ? [...(props.row.platforms ?? [])].filter((item) => item.platform in PLATFORM_MARK).sort((a, b) => FOLLOWER_PLATFORMS.indexOf(a.platform) - FOLLOWER_PLATFORMS.indexOf(b.platform)) : [];
   const creatorName = props.kind === "creator" ? props.row.name : "";
   if (!stats.length && !platforms.length) return null;
-  return <div id={id} className={styles.panel} data-rank-panel={props.kind}>
+  return <div id={id} className={styles.panel} data-rank-panel={props.kind} data-compact={compact || undefined}>
     <div className={styles.clip}>
       <div className={styles.body}>
         {stats.length ? <dl className={styles.stats}>{stats}</dl> : null}

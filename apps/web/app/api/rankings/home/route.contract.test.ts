@@ -135,7 +135,8 @@ for (const [period, viewer] of [["all", true], ["day", false]] as const) {
       // The stage behind the badge (Roman numeral) reaches the screen.
       expect(row.stage).toMatch(/^(bronze|silver|gold|platinum|diamond)-[1-4]$/);
       expect(row.points).toBeNull();
-      expect(row.dayGain).toEqual(expect.any(Number));
+      if (viewer && row.isMe) expect(row.dayGain).toEqual(expect.any(Number));
+      else expect(row).toMatchObject({ dayGain: null, weekGain: null });
       expect(row.tickets).toEqual(expect.any(Number));
       if (viewer) expect(row.profileRef).toMatchObject({ kind: "home_ranking", metric: "stamps", signature: expect.any(String) });
     }

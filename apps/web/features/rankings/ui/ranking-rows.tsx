@@ -434,6 +434,23 @@ export function FanRows({ locale, ranking, metric, show, fill, scope, guest = fa
     const value = fanValue(row, metric);
     const displayRank = ranks[i]!;
     const ref = row.profileRef;
+    const totals = fanStats(locale, row, metric);
+    const gap = gapToFirst(i === 0, value, top);
+    const summary = metric === "stamps" ? [
+      totals.find(cell => cell.key === "tier") ?? { key: "tier", label: rankingsText(locale, "rkPanelTier"), value: "—" },
+      { key: "favorite", label: rankingsText(locale, "rkPanelFavorite"), value: row.favorite?.name ?? "—", icon: row.favorite && <CreatorAvatar slug={row.favorite.slug} src={undefined} photos={undefined} size={16}/> },
+      { key: "tickets", label: rankingsText(locale, "rkPanelTickets"), value: row.tickets?.toLocaleString(locale) ?? "—", unit: "tickets" as const },
+    ] : totals;
+    const detail = metric === "stamps" ? [
+      ...summary,
+      { key: "attendance", label: rankingsText(locale, "rkPanelAttendance"), value: row.attendanceDays?.toLocaleString(locale) ?? "—" },
+      { key: "posts", label: rankingsText(locale, "rkPanelPosts"), value: row.posts?.toLocaleString(locale) ?? "—" },
+      ...(row.isMe ? [
+        { key: "today", label: rankingsText(locale, "rkPanelToday"), value: row.dayGain },
+        { key: "week", label: rankingsText(locale, "rkPanelRecent", [days]), value: row.weekGain },
+        { key: "gap", label: rankingsText(locale, "rkPanelGap"), value: gap },
+      ].flatMap(cell => typeof cell.value === "number" ? [{ ...cell, value: cell.value.toLocaleString(locale) }] : []) : []),
+    ] : undefined;
     return <li key={keys[i]} ref={place(keys[i]!)} id={id} className={styles.item} data-row="fan-rank" data-kind="fans" data-tint={((accentFirst && i === 0) || row.isMe || open) || undefined} data-me={row.isMe || undefined} aria-current={row.isMe || undefined}>
       <RowToggle label={`${rankingsText(locale, "rkRank", [displayRank.toLocaleString(locale)])} ${row.nickname}`} name={row.nickname} panelId={`${id}-panel`} open={open} onToggle={() => toggle(keys[i]!)} />
       <RowFace open={open} me={row.isMe} kind="fans">
@@ -443,15 +460,15 @@ export function FanRows({ locale, ranking, metric, show, fill, scope, guest = fa
           name={row.nickname}
           label={`${row.nickname}, ${rankingsText(locale, guest ? "rkLoginProfile" : "rkViewProfile")}`}
           href={loginHref}
-          onOpen={!guest && ref ? () => setPerson({ ref, nickname: row.nickname, avatarUrl: null, tier: row.tier }) : undefined}>
+          onOpen={!guest && ref ? () => setPerson({ ref, nickname: row.nickname, avatarUrl: null, tier: row.tier, rankingStats: detail }) : undefined}>
           <span className={styles.avatar} data-first={(accentFirst && i === 0) || undefined}><Avatar tier={row.tier} avatar={fanAvatar(row.characterId)} imageUrl={null} label="" size={28} /></span>
           <span className={styles.body}>
             <span className={styles.nameLine}><span className={styles.name} title={row.nickname} data-source-text="">{row.nickname}</span><AuthorTierBadge tier={row.tier} stageKey={row.stage} locale={locale} /></span>
           </span>
         </NameTarget>
-        <span className={styles.value}><Main locale={locale} metric={metric} value={value} delay={rowDelay(i)} gain={dayGainMark(period, row.dayGain)} /></span>
+        <span className={styles.value}><Main locale={locale} metric={metric} value={value} delay={rowDelay(i)} gain={dayGainMark(period, metric === "stamps" && !row.isMe ? null : row.dayGain)} /></span>
       </RowFace>
-      {open ? <RankRowPanel id={`${id}-panel`} kind="fan" row={row} days={days} locale={locale} gap={gapToFirst(i === 0 && ranking.rows[0] === row, value, top)} unit={metric === "stamps" || metric === "points" ? metric : "hearts"} extra={fanStats(locale, row, metric)} /> : null}
+      {open ? <RankRowPanel id={`${id}-panel`} kind="fan" row={row} days={days} locale={locale} gap={gapToFirst(i === 0 && ranking.rows[0] === row, value, top)} unit={metric === "stamps" || metric === "points" ? metric : "hearts"} extra={summary} /> : null}
     </li>;
   })}{fill ? <Placeholders from={shown.length} to={fill} /> : null}</ol>{person && !guest ? <ProfileModal person={person} locale={locale} onClose={() => setPerson(null)} /> : null}</>;
 }

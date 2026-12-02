@@ -29,7 +29,7 @@
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border: 1px solid var(--color-line); border-radius: var(--radius-media); }
 .stat { display: grid; justify-items: start; align-content: start; gap: var(--space-1); min-width: 0; min-height: 72px; box-sizing: border-box; padding: var(--space-3); }
 .stat + .stat { border-inline-start: 1px solid var(--color-line); }
-.stat dt { font-size: var(--fan-metadata-size); line-height: 1.4; color: var(--color-muted); }
+.rankStats dt, .stat dt { font-size: var(--fan-metadata-size); line-height: 1.4; color: var(--color-muted); }
 .stat dd { margin: 0; min-width: 0; }
 .statsError { margin: 0; font-size: var(--fan-metadata-size); line-height: 1.4; color: var(--color-muted); }
 .links { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: calc(var(--space-3) * -1) 0 0 calc(var(--space-3) * -1); padding: 0; list-style: none; }
@@ -55,3 +55,5 @@
 @media (min-width: 768px) {
   .backdrop .panel.rankingPanel[data-overlay-content] { width: 480px; }
 }
+.rankStats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0; }
+.rankStats dd { display: flex; align-items: center; gap: var(--space-1); margin: 0; overflow-wrap: anywhere; }

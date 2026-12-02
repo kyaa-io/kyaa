@@ -60,7 +60,7 @@ const reasonKey = { spam: "reasonSpam", harassment: "reasonHarassment", sexual: 
 
 /** `pageId`: the page the card was opened from, so the numbers are that page's. Without it, the fan's chosen favorite's. */
 /** `ref`: opened from content ("the author of this post"), which also works signed out. Without it, from a member id (signed in only). */
-export type ProfileModalPerson = { profileId?: string; ref?: ProfileRef; nickname: string; avatarUrl: string | null; tier?: string | null; pageId?: string };
+export type ProfileModalPerson = { rankingStats?: readonly { key: string; label: string; value: string; icon?: ReactNode }[]; profileId?: string; ref?: ProfileRef; nickname: string; avatarUrl: string | null; tier?: string | null; pageId?: string };
 
 /** Points and stamps: label above, number below, a line between cells. Fixed height while loading. */
 function ProfileStats({ card, loading, locale }: { card: SocialProfileCard | null | undefined; loading: boolean; locale: AppLocale }) {
@@ -160,12 +160,12 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
   // The member who asks is paid when the other accepts (record_social_earn friend_add).
   const addFriend = (button: ReactNode) => <EarnBadgeCorner points={SOCIAL_EARN_POINTS.friend_add} locale={locale}>{button}</EarnBadgeCorner>;
   const friendButton = () => {
-    if (guest) return publicCard ? addFriend(<FanAction disabled={pending} ariaBusy={pending} onClick={() => void signInFirst()}>{t.add}</FanAction>) : null;
+    if (guest) return publicCard ? addFriend(<FanAction size={person.rankingStats ? "sm" : undefined} disabled={pending} ariaBusy={pending} onClick={() => void signInFirst()}>{t.add}</FanAction>) : null;
     if (!d) return null;
-    if (d.relationship.status === "friends") return <FanAction disabled>{t.title}</FanAction>;
-    if (d.relationship.status === "outgoing") return <FanAction disabled>{t.pending}</FanAction>;
-    if (d.relationship.status === "incoming") return <FanAction disabled={pending} ariaBusy={pending} onClick={() => void friendAction()}>{reachText(locale, "acceptFriend")}</FanAction>;
-    return d.capabilities.canRequestFriend ? addFriend(<FanAction disabled={pending} ariaBusy={pending} onClick={() => void friendAction()}>{t.add}</FanAction>) : null;
+    if (d.relationship.status === "friends") return <FanAction size={person.rankingStats ? "sm" : undefined} disabled>{t.title}</FanAction>;
+    if (d.relationship.status === "outgoing") return <FanAction size={person.rankingStats ? "sm" : undefined} disabled>{t.pending}</FanAction>;
+    if (d.relationship.status === "incoming") return <FanAction size={person.rankingStats ? "sm" : undefined} disabled={pending} ariaBusy={pending} onClick={() => void friendAction()}>{reachText(locale, "acceptFriend")}</FanAction>;
+    return d.capabilities.canRequestFriend ? addFriend(<FanAction size={person.rankingStats ? "sm" : undefined} disabled={pending} ariaBusy={pending} onClick={() => void friendAction()}>{t.add}</FanAction>) : null;
   };
 
   return <AccessibleOverlay open onClose={onClose} labelledBy={title} backdropClassName={styles.backdrop} contentClassName={`${styles.panel}${person.ref?.kind === "home_ranking" ? ` ${styles.rankingPanel}` : ""}`} contentAs="section" initialFocusRef={closeRef}>
@@ -201,7 +201,7 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
     </form>}
     {view === "profile" && <>
     {sent && <p className={styles.reason} role="status">{c.reportSent}</p>}
-    {!closed && !r.error && <ProfileStats card={card} loading={r.loading && !shown} locale={locale}/>}
+    {!closed && !r.error && (person.rankingStats ? <dl className={styles.rankStats}>{person.rankingStats.map(cell => <div key={cell.key}><dt>{cell.label}</dt><dd>{cell.icon}{cell.value}</dd></div>)}</dl> : <ProfileStats card={card} loading={r.loading && !shown} locale={locale}/>)}
     {card && card.links.length > 0 && <ul className={styles.links} aria-label={fanProfileText(locale, "profLinks")}>{card.links.map(link => {
       const icon = fanSnsIcon(link), label = fanSnsLabel(link);
       return <li key={link}><a href={link} target="_blank" rel="noopener noreferrer nofollow ugc" aria-label={label} title={label} data-outbound-placement="content" data-outbound-kind="social">{icon ? <img src={icon} width={20} height={20} alt=""/> : <Link2 size={20} aria-hidden="true"/>}</a></li>;
@@ -215,7 +215,7 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
         <div className={styles.actions} aria-busy={r.loading || undefined}>
           {r.loading ? <><FanSkeleton shape="block" height={44}/><FanSkeleton shape="block" height={44}/></> : <>
             {friendButton()}
-            <FanAction variant="primary" disabled={guest ? !publicCard || pending : !dmState || !dmEnabled(dmState)} ariaDescribedBy={!guest && dmReasonText ? reasonId : undefined} onClick={guest ? () => void signInFirst() : startChat}>{t.dm}</FanAction>
+            <FanAction size={person.rankingStats ? "sm" : undefined} variant="primary" disabled={guest ? !publicCard || pending : !dmState || !dmEnabled(dmState)} ariaDescribedBy={!guest && dmReasonText ? reasonId : undefined} onClick={guest ? () => void signInFirst() : startChat}>{t.dm}</FanAction>
           </>}
         </div>
         {dmReasonText && <p id={reasonId} className={styles.reason}>{dmReasonText}</p>}
