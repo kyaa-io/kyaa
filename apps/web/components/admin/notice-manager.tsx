@@ -35,6 +35,21 @@ type Notice = {
 };
 const emptyDocument: Document = { type: "doc", content: [{ type: "paragraph" }] };
 
+/** True when a body has no text, image or video: the editor's untouched state. */
+function isEmptyBody(node: unknown): boolean {
+  if (!node || typeof node !== "object") return true;
+  const { type, text, content } = node as { type?: string; text?: string; content?: unknown[] };
+  if (type === "noticeMedia" || type === "image") return false;
+  if (typeof text === "string" && text.trim()) return false;
+  return !Array.isArray(content) || content.every(isEmptyBody);
+}
+
+/** The address of a channel operator's new notice: made from the title's letters and numbers, with a time suffix so it never repeats. */
+function makeSlug(title: string) {
+  const base = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/g, "");
+  return `${base || "post"}-${Date.now().toString(36)}`;
+}
+
 function normalize(row: any): Notice {
   const rows = row.celebrity_notice_localizations ?? row.home_notice_localizations;
   const localizations = Array.isArray(rows) ? rows : [];
@@ -69,7 +84,7 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
   const [listState, setListState] = useState<"loading" | "ready" | "error">("loading");
   const [items, setItems] = useState<Notice[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [language, setLanguage] = useState<"ko" | "en">("ko");
+  const [language, setLanguage] = useState<"ko" | "en">(operatorChannelId ? locale : "ko");
   const [slug, setSlug] = useState("");
   const [pinned, setPinned] = useState(false);
   const [postType, setPostType] = useState<Notice["postType"]>(defaultPostType);
@@ -196,18 +211,25 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
     let postSucceeded = false;
     try {
       if (categories && !category) throw new Error(locale === "ko" ? "종류를 골라 주세요." : "Choose a category.");
+      // A channel operator may write in one language: the empty one is filled with what they wrote.
+      let saveSlug = slug;
+      let saveTitles = titles;
+      let saveBodies = bodies;
       if (operatorChannelId) {
-        if (!titles.en.trim()) throw new Error(copy.title);
-        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(copy.slug);
-        if (items.some(item => item.id !== current?.id && item.slug === slug)) throw new Error(copy.duplicate);
+        const filled = (own: string, other: string) => own.trim() ? own : other;
+        if (!titles.ko.trim() && !titles.en.trim()) throw new Error(copy.title);
+        if (isEmptyBody(bodies.ko) && isEmptyBody(bodies.en)) throw new Error(copy.body);
+        saveTitles = { ko: filled(titles.ko, titles.en), en: filled(titles.en, titles.ko) };
+        saveBodies = { ko: isEmptyBody(bodies.ko) ? bodies.en : bodies.ko, en: isEmptyBody(bodies.en) ? bodies.ko : bodies.en };
+        if (!current) saveSlug = makeSlug(saveTitles.en);
       }
       const result = await request("POST", {
-        action: "save", id: current?.id, expectedRevision: current?.revision, slug, pinned,
+        action: "save", id: current?.id, expectedRevision: current?.revision, slug: saveSlug, pinned,
         ...(categories ? { category } : { postType, visibility: isBrand ? "public" : visibility }),
         ...(linkable ? { linkedGroupPageId: linkedPageId } : {}),
         localizations: {
-          ko: { title: titles.ko, body: bodies.ko },
-          en: { title: titles.en, body: bodies.en },
+          ko: { title: saveTitles.ko, body: saveBodies.ko },
+          en: { title: saveTitles.en, body: saveBodies.en },
         },
       });
       postSucceeded = true;
@@ -296,7 +318,7 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
         {listState === "ready" && pagination.items.map((item) => <button type="button" key={item.id} disabled={interactionLocked} aria-pressed={selectedId === item.id} onClick={() => { if (item.id !== selectedId && confirmDiscard()) setSelectedId(item.id); }}><strong>{item.localizations[locale].title || item.slug}</strong><span>{item.archivedAt ? (locale === "ko" ? "보관됨" : "Archived") : item.publicationStatus === "published" ? (locale === "ko" ? "공개됨" : "Published") : (locale === "ko" ? "초안" : "Draft")} · {locale === "ko" ? `수정 ${item.revision}` : `Revision ${item.revision}`}</span></button>)}{listState === "ready" && <AdminPagination {...pagination} locale={locale} disabled={interactionLocked} />}</div>
       <div className={styles.editor}>
         <div className={styles.language}><button type="button" disabled={interactionLocked} aria-pressed={language === "ko"} onClick={() => setLanguage("ko")}>KO</button><button type="button" disabled={interactionLocked} aria-pressed={language === "en"} onClick={() => setLanguage("en")}>EN</button></div>
-        <div className={styles.fields}><label><span>{locale === "ko" ? "주소" : "URL name"}</span><input disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} value={slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" onChange={(event) => setSlug(event.target.value)} /></label><label><span>{locale === "ko" ? "제목" : "Title"}</span><input disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} value={titles[language]} onChange={(event) => setTitles((value) => ({ ...value, [language]: event.target.value }))} /></label><label className={styles.pin}><input type="checkbox" disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} checked={pinned} onChange={(event) => setPinned(event.target.checked)} /><Pin />{locale === "ko" ? "상단 고정" : "Pin Notice"}</label></div>
+        <div className={styles.fields}>{!operatorChannelId && <label><span>{locale === "ko" ? "주소" : "URL name"}</span><input disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} value={slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" onChange={(event) => setSlug(event.target.value)} /></label>}<label><span>{locale === "ko" ? "제목" : "Title"}</span><input disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} value={titles[language]} onChange={(event) => setTitles((value) => ({ ...value, [language]: event.target.value }))} /></label><label className={styles.pin}><input type="checkbox" disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} checked={pinned} onChange={(event) => setPinned(event.target.checked)} /><Pin />{locale === "ko" ? "상단 고정" : "Pin Notice"}</label></div>
         {categories ? <div className={styles.fields}>
           <label><span>{locale === "ko" ? "종류" : "Category"}</span><select disabled={toolbarDisabled} value={category} onChange={event => setCategory(event.target.value)}>{!category && <option value="" disabled>{locale === "ko" ? "선택" : "Choose"}</option>}{categories.map(value => <option key={value} value={value}>{categoryLabels?.[value] ?? value}</option>)}</select></label>
           {linkable && <label><span>{locale === "ko" ? "연결할 팬페이지" : "Linked fan page"}</span><select disabled={toolbarDisabled} value={linkedPageId ?? ""} onChange={event => setLinkedPageId(event.target.value || null)}>
@@ -316,7 +338,7 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
           <button type="button" disabled={toolbarDisabled} onClick={() => editor?.chain().focus().toggleOrderedList().run()} aria-label="Ordered list"><ListOrdered /></button>
           <button type="button" disabled={toolbarDisabled} onClick={addLink} aria-label="Link"><Link2 /></button>
           <button type="button" disabled={toolbarDisabled} onClick={() => fileRef.current?.click()} aria-label={locale === "ko" ? "이미지 업로드" : "Upload image"}><ImagePlus /></button>
-          <FanAction variant="text" size="sm" disabled={toolbarDisabled} onClick={addMedia}>{locale === "ko" ? "영상" : "Video"}</FanAction>
+          <FanAction variant="text" size="sm" className={styles.videoButton} disabled={toolbarDisabled} onClick={addMedia}>{locale === "ko" ? "영상" : "Video"}</FanAction>
           <input ref={fileRef} hidden disabled={interactionLocked} type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file); event.target.value = ""; }} />
         </div>
         <EditorContent editor={editor} className={styles.body} />

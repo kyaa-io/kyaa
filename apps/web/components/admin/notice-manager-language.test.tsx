@@ -45,3 +45,20 @@ it.each(["ko", "en"] as const)("retains both draft bodies when switching from ed
     expect(payload.localizations[language].body.content[0].content[0].text).toBe(`${language} original body`);
   }
 });
+
+it("lets a channel operator write one language: the other is filled and the URL name is made from the title", async () => {
+  const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => init?.method === "POST" ? Response.json({ id: "11111111-1111-4111-8111-111111111111" }) : Response.json({ notices: [] }));
+  vi.stubGlobal("fetch", fetchMock);
+  render(<NoticeManager celebrityId="creator-1" celebrityName="Creator" role="operator" locale="en" apiBase="/api/operator/channels" channelOperator />);
+  await screen.findByText("No notices found.");
+  await waitFor(() => expect(activeEditor).not.toBeNull());
+  fireEvent.change(screen.getByRole("textbox", { name: "Title" }), { target: { value: "My first reel" } });
+  act(() => { activeEditor!.commands.insertContent("Hello from Aya"); });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(true));
+  const payload = JSON.parse(fetchMock.mock.calls.find(([, init]) => init?.method === "POST")![1]!.body as string);
+  expect(payload.slug).toMatch(/^my-first-reel-[a-z0-9]+$/);
+  expect(payload.localizations.ko.title).toBe("My first reel");
+  expect(payload.localizations.ko.body.content[0].content[0].text).toBe("Hello from Aya");
+  expect(payload.localizations.en.body).toEqual(payload.localizations.ko.body);
+});
