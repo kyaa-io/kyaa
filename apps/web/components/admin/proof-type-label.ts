@@ -7,6 +7,7 @@ export const PROOF_TYPE_LABEL: Record<string, { ko: string; en: string }> = {
   funding: { ko: "펀딩", en: "Funding" },
   kyaa_payment: { ko: "kyaa 결제", en: "kyaa payment" },
   sns_post: { ko: "SNS 올리기", en: "SNS post" },
+  live_purchase: { ko: "라이브쇼핑 구매", en: "Live shopping purchase" },
 };
 
 export function proofTypeLabel(type: string, locale: "ko" | "en") {

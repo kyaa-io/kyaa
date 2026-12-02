@@ -1,0 +1,1 @@
+{"tool": "local-login", "mode": "login", "url": "http://localhost:3441/c/elina/proofs", "capturedAt": "2026-12-02T06:51:51.000Z", "sha256": "1e311d661d8fd60235de2814a401d8a2b6668c5b47fa241a2a92fb63c117f577", "captureMethod": "Playwright full-page screenshot using local-login storageState", "fixture": false}

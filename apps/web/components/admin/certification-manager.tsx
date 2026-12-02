@@ -43,7 +43,7 @@ type Mission = {
   proofType?: ProofType | null;
   proofPlatform?: string | null;
 };
-const PROOF_TYPES = ["membership", "purchase", "receipt", "ticket", "donation", "funding", "kyaa_payment", "sns_post"] as const;
+const PROOF_TYPES = ["membership", "purchase", "receipt", "ticket", "donation", "funding", "kyaa_payment", "sns_post", "live_purchase"] as const;
 // sns_post fills passport slot 07 and names one of these networks (save_admin_certification_mission_v3 refuses anything else).
 const SNS_PLATFORMS = [["instagram", "Instagram"], ["tiktok", "TikTok"], ["x", "X"], ["threads", "Threads"], ["youtube", "YouTube"]] as const;
 type ProofType = (typeof PROOF_TYPES)[number];

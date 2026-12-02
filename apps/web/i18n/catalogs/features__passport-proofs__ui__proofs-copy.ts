@@ -121,6 +121,18 @@ export const messages = {
     "fr": "Paiement kyaa",
     "ru": "Оплата kyaa"
   },
+  "pfTypeLive": {
+    "ja": "ライブショッピング購入",
+    "zh-Hans": "直播购物购买",
+    "zh-Hant": "直播購物購買",
+    "es": "Compra en live shopping",
+    "id": "Pembelian live shopping",
+    "vi": "Mua hàng qua livestream",
+    "th": "ซื้อจากไลฟ์ช้อปปิ้ง",
+    "pt": "Compra em live shopping",
+    "fr": "Achat en live shopping",
+    "ru": "Покупка в лайв-шопинге"
+  },
   "pfTypeSns": {
     "ja": "SNS投稿",
     "zh-Hans": "社交平台发帖",
@@ -684,5 +696,17 @@ export const messages = {
     "pt": "Envie uma captura do seu histórico de compra ou pagamento. Após a aprovação, o espaço “Carimbo de prova de fã” do seu livro de missões de fã de verdade é preenchido.",
     "fr": "Envoyez une capture de votre historique d'achat ou de paiement. Une fois approuvée, la case « Tampon de preuve fan » de votre carnet de missions de vrai fan est remplie.",
     "ru": "Загрузите скриншот истории покупки или оплаты. После одобрения заполнится ячейка «Штамп фан-подтверждения» в книге миссий настоящего фаната."
+  },
+  "pfLeadLive": {
+    "ja": "ライブ配信で購入した注文履歴や領収書の画面をスクショしてアップロードします。承認されると、本物のファンのミッションブック「オタク認証スタンプ」欄が埋まります。",
+    "zh-Hans": "上传直播中购买商品的订单记录或收据页面截图。审核通过后，铁粉任务册的「粉丝认证印章」格会被填上。",
+    "zh-Hant": "上傳直播中購買商品的訂單紀錄或收據畫面截圖。審核通過後，鐵粉任務冊的「粉絲認證印章」格會被填上。",
+    "es": "Sube una captura del pedido o del recibo de lo que compraste en una transmisión de live shopping. Al aprobarse, se completa la casilla «Sello de prueba fan» de tu libro de misiones de fan de verdad.",
+    "id": "Unggah tangkapan layar riwayat pesanan atau struk pembelian dari siaran live shopping. Setelah disetujui, kolom “Stempel bukti fan” di buku misi penggemar sejati akan terisi.",
+    "vi": "Tải lên ảnh chụp màn hình đơn hàng hoặc hóa đơn của món bạn mua trong buổi phát livestream bán hàng. Khi được duyệt, ô “Con dấu xác minh fan” trong sổ nhiệm vụ fan chính hiệu sẽ được điền.",
+    "th": "อัปโหลดภาพหน้าจอรายการสั่งซื้อหรือใบเสร็จของสินค้าที่ซื้อในไลฟ์ช้อปปิ้ง เมื่ออนุมัติแล้ว ช่อง “ตราประทับยืนยันแฟน” ในสมุดภารกิจแฟนตัวจริงจะถูกเติม",
+    "pt": "Envie uma captura do pedido ou do recibo do que você comprou em uma transmissão de live shopping. Após a aprovação, o espaço “Carimbo de prova de fã” do seu livro de missões de fã de verdade é preenchido.",
+    "fr": "Envoyez une capture de la commande ou du reçu de ce que vous avez acheté pendant une diffusion de live shopping. Une fois approuvée, la case « Tampon de preuve fan » de votre carnet de missions de vrai fan est remplie.",
+    "ru": "Загрузите скриншот заказа или чека на покупку, сделанную во время лайв-шопинга. После одобрения заполнится ячейка «Штамп фан-подтверждения» в книге миссий настоящего фаната."
   }
 } satisfies Record<string, TranslatedMessage>;
