@@ -1539,7 +1539,8 @@
           "max_wal_senders": "25",
           "max_logical_replication_workers": "4",
           "max_worker_processes": "8",
-          "log_parameter_max_length_on_error": "0"
+          "log_parameter_max_length_on_error": "0",
+          "idle_in_transaction_session_timeout": "60000"
         }
       },
       "Condition": "DatabaseEnabled"
