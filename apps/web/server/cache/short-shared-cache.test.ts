@@ -140,3 +140,43 @@ describe("short shared cache", () => {
     });
   });
 });
+
+describe("short shared cache failure cooldown (INCIDENT-HOME-OUTAGE-1202)", () => {
+  it("does not ask a failing source again during the cooldown, then asks once it is over", async () => {
+    let time = 0;
+    const cache = createShortSharedCache<string>({ ttlMs: 1_000, staleOnErrorMs: 60_000, failureCooldownMs: 5_000, now: () => time });
+    await cache.read("k", async () => "old");
+    time = 2_000;
+    const failing = vi.fn(async (): Promise<string> => { throw new Error("db down"); });
+    expect(await cache.read("k", failing)).toBe("old");
+    for (const at of [2_500, 4_000, 6_999]) { time = at; expect(await cache.read("k", failing)).toBe("old"); }
+    expect(failing).toHaveBeenCalledTimes(1);
+    time = 7_000;
+    expect(await cache.read("k", async () => "new")).toBe("new");
+  });
+
+  it("answers with the same error at once during the cooldown when there is no older value", async () => {
+    let time = 0;
+    const cache = createShortSharedCache<string>({ ttlMs: 1_000, failureCooldownMs: 5_000, now: () => time });
+    const failing = vi.fn(async (): Promise<string> => { throw new Error("db down"); });
+    await expect(cache.read("k", failing)).rejects.toThrow("db down");
+    time = 4_000;
+    await expect(cache.read("k", failing)).rejects.toThrow("db down");
+    expect(failing).toHaveBeenCalledTimes(1);
+    time = 5_000;
+    expect(await cache.read("k", async () => "ok")).toBe("ok");
+  });
+});
+
+describe("short shared cache read reporting", () => {
+  it("reports each real read of the source with its outcome, and nothing for answers from the cache", async () => {
+    let time = 0;
+    const onLoad = vi.fn();
+    const cache = createShortSharedCache<string>({ ttlMs: 1_000, onLoad, now: () => time });
+    await Promise.all([cache.read("k", async () => { time += 40; return "a"; }), cache.read("k", async () => "unused")]);
+    await cache.read("k", async () => "unused");
+    time = 5_000;
+    await expect(cache.read("k", async () => { throw new Error("db down"); })).rejects.toThrow("db down");
+    expect(onLoad.mock.calls).toEqual([["k", 40, "success"], ["k", 0, "error"]]);
+  });
+});

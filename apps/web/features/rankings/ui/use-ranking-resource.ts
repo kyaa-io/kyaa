@@ -20,6 +20,9 @@ export type MemberRead = {
 };
 
 /** Rankings are public; a signed-in viewer also gets "my" values, so the token is attached when one exists. */
+/** Longest a ranking read may take before it counts as failed (the list then retries by itself, see useLiveRanking). */
+export const RANKING_READ_LIMIT_MS = 8_000;
+
 export function useRankingResource<T>(url: string, parse: (value: unknown) => T, member?: MemberRead) {
   const signIn = useByUsAuth();
   const { ready, authenticated, user, getAccessToken } = usePublicReadAuth();
@@ -63,7 +66,13 @@ export function useRankingResource<T>(url: string, parse: (value: unknown) => T,
         const body = await shareResourceRead(cacheKey, async (signal) => {
           // A token that does not come in time reads the public rows; the member re-read follows when sign-in settles.
           const token = authenticated ? await getAccessToken().catch(() => null) : null;
-          const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : undefined, signal, ...(revalidate ? { cache: "no-cache" as const } : {}) });
+          // A server that does not answer must not leave the list loading forever (12/02 06:10, captures 102·105): give up after 8 s.
+          const limit = new AbortController();
+          const stop = () => limit.abort();
+          signal.addEventListener("abort", stop, { once: true });
+          const timer = setTimeout(stop, RANKING_READ_LIMIT_MS);
+          const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : undefined, signal: limit.signal, ...(revalidate ? { cache: "no-cache" as const } : {}) })
+            .finally(() => { clearTimeout(timer); signal.removeEventListener("abort", stop); });
           if (!response.ok) throw new Error("rankings unavailable");
           return (await response.json()) as unknown;
         }, controller.signal);

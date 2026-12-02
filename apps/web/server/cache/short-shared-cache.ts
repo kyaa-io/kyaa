@@ -7,6 +7,8 @@
  *   later callers join it, so a slow database is never asked the same thing twice.
  * - `staleOnErrorMs`: when the read fails or times out, the last good value is served if it is at most this old (counted from when
  *   it was read, not from `ttlMs`). Without such a value the caller gets the error. A failed read is never stored.
+ * - `failureCooldownMs`: after a read fails or times out, the key is not read again for this long. Callers get the last good value
+ *   (within `staleOnErrorMs`) or the same error at once, instead of each starting a read against a database that is already failing.
  *
  * Shared names for the other public reads (INCIDENT-HOME-OUTAGE-1202): `createShortSharedCache`, `PUBLIC_READ_STALE_MS`,
  * `PUBLIC_READ_TIMEOUT_MS`, `ShortSharedCacheTimeoutError`.
@@ -26,6 +28,10 @@ export interface ShortSharedCacheOptions {
   staleOnErrorMs?: number;
   /** Longest a caller waits for a read. Default none. */
   readTimeoutMs?: number;
+  /** After a failed or timed-out read, how long the key waits before the database is asked again. Default 0 (ask at once). */
+  failureCooldownMs?: number;
+  /** Called when a read of the source ends (not for answers from the cache), e.g. to count real database reads under load. */
+  onLoad?: (key: string, durationMs: number, outcome: "success" | "error") => void;
   /** Called each time an old value is served in place of a failed read, e.g. to log it. */
   onStale?: (key: string, reason: "error" | "timeout", ageMs: number) => void;
   now?: () => number;
@@ -42,14 +48,19 @@ export function createShortSharedCache<T>(options: ShortSharedCacheOptions): Sho
   const staleOnErrorMs = options.staleOnErrorMs ?? 0;
   const done = new Map<string, { value: T; readAt: number }>();
   const inflight = new Map<string, Promise<T>>();
+  const failedUntil = new Map<string, { error: unknown; until: number }>();
 
   const startRead = (key: string, load: () => Promise<T>) => {
+    const began = now();
+    const loaded = (outcome: "success" | "error") => { try { options.onLoad?.(key, now() - began, outcome); } catch { /* a broken logger must not change the read */ } };
     const started = Promise.resolve().then(load).then(value => {
+      loaded("success");
       done.delete(key);
       done.set(key, { value, readAt: now() });
+      failedUntil.delete(key);
       while (done.size > maxEntries) done.delete(done.keys().next().value as string);
       return value;
-    }).finally(() => { inflight.delete(key); });
+    }, (error: unknown) => { loaded("error"); throw error; }).finally(() => { inflight.delete(key); });
     // A caller that timed out has stopped listening; the read must not turn into an unhandled rejection.
     started.catch(() => undefined);
     inflight.set(key, started);
@@ -70,9 +81,13 @@ export function createShortSharedCache<T>(options: ShortSharedCacheOptions): Sho
     async read(key, load) {
       const hit = done.get(key);
       if (hit && now() - hit.readAt < options.ttlMs) return hit.value;
+      const last = failedUntil.get(key);
+      const cooling = last && last.until > now() ? last : undefined;
       try {
+        if (cooling) throw cooling.error;
         return await waitFor(key, inflight.get(key) ?? startRead(key, load));
       } catch (error) {
+        if (options.failureCooldownMs && !cooling) failedUntil.set(key, { error, until: now() + options.failureCooldownMs });
         const old = done.get(key);
         const age = old ? now() - old.readAt : Infinity;
         if (!old || age > staleOnErrorMs) throw error;
@@ -80,6 +95,6 @@ export function createShortSharedCache<T>(options: ShortSharedCacheOptions): Sho
         return old.value;
       }
     },
-    clear() { done.clear(); inflight.clear(); },
+    clear() { done.clear(); inflight.clear(); failedUntil.clear(); },
   };
 }

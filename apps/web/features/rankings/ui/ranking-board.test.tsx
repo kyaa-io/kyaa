@@ -212,6 +212,72 @@ it("an error draws no highlight and offers a retry that reads again", async () =
   await waitFor(() => expect(fetcher.mock.calls.length).toBeGreaterThan(calls));
 });
 
+it("tries a failed first read again by itself 3 times, further apart each time, then stops", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const fetcher = vi.fn(async () => new Response("no", { status: 503 }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<RankingBoard locale="ko" />);
+    await vi.waitFor(() => expect(screen.getAllByRole("button", { name: "다시 시도" })).toHaveLength(2));
+    const reads = () => fetcher.mock.calls.length;
+    const timeline: number[] = [];
+    for (let second = 1; second <= 120; second += 1) { await act(async () => { await vi.advanceTimersByTimeAsync(1_000); }); timeline.push(reads()); }
+    // Both lists (찐팬, 크리에이터) are read again at +2 s, +6 s (4 s later) and +14 s (8 s later), and then no more.
+    expect(timeline[0]).toBe(2);
+    expect(timeline[1]).toBe(4);
+    expect(timeline[4]).toBe(4);
+    expect(timeline[5]).toBe(6);
+    expect(timeline[12]).toBe(6);
+    expect(timeline[13]).toBe(8);
+    expect(timeline.at(-1)).toBe(8);
+  } finally {
+    vi.mocked(Math.random).mockRestore();
+    vi.useRealTimers();
+  }
+});
+
+it("gives up a ranking read the server does not answer after 8 s, so the list does not stay loading", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    const fetcher = vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((_, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+    }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<RankingBoard locale="ko" />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(7_999); });
+    expect(screen.queryAllByRole("button", { name: "다시 시도" })).toHaveLength(0);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(screen.getAllByRole("button", { name: "다시 시도" })).toHaveLength(2);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("rests the retry button 2 s, 4 s, then 8 s between presses; a press meanwhile runs when the rest ends", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  try {
+    vi.spyOn(Math, "random").mockReturnValue(0.999);
+    const fetcher = vi.fn(async (_url: string) => new Response("no", { status: 503 }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<RankingBoard locale="ko" />);
+    await vi.waitFor(() => expect(screen.getAllByRole("button", { name: "다시 시도" })).toHaveLength(2));
+    const fans = () => fetcher.mock.calls.filter(([url]) => String(url).includes("kind=fans")).length;
+    const press = async () => { await act(async () => { fireEvent.click(screen.getAllByRole("button", { name: "다시 시도" })[0]!); await vi.advanceTimersByTimeAsync(0); }); };
+    const start = fans();
+    await press();
+    expect(fans()).toBe(start + 1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    await press();
+    expect(fans()).toBe(start + 1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_500); });
+    expect(fans()).toBe(start + 2);
+  } finally {
+    vi.mocked(Math.random).mockRestore();
+    vi.useRealTimers();
+  }
+});
+
 it("counts the update line from the server time every ten seconds, stops hidden, and shows the Korean-time stamp after an hour or when stale", async () => {
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
   try {

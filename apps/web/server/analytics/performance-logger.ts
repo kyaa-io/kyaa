@@ -23,3 +23,8 @@ export function logHomeQuery(metric: HomeQueryMetric): void {
     console.info(JSON.stringify({ event: "home_query", ...value }));
   } catch { /* Logging must preserve the query result. */ }
 }
+
+/** One real read behind a shared public cache (server/cache/short-shared-cache.ts): under a crowd these, not the home renders, are the database load. */
+export function logPublicRead(cache: string, key: string, durationMs: number, outcome: "success" | "error"): void {
+  console.info(JSON.stringify({ event: "public_read", cache, key, durationMs: Math.round(durationMs), outcome }));
+}
