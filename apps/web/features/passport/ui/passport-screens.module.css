@@ -1015,8 +1015,8 @@
   .recordColumns > [id="stamp-book"] > section:first-child > :first-child { align-items: center; }
   .recordColumns .sectionHeading { min-height: var(--min-target); align-items: center; }
 }
-/* 1280px부터 세 칸에서는 등급 기록의 날짜를 이름 아래 줄에 둔다(이름과 날짜가 칸 양 끝으로 떨어지지 않게). */
-@media (width >= 80rem) {
+/* 1024px부터 여러 칸에서는 등급 기록의 날짜를 이름 아래 줄에 둔다(이름과 날짜가 칸 양 끝으로 떨어지지 않게). */
+@media (min-width: 1024px) {
   .recordColumns > [id="tier-history"] li { grid-template-columns: 32px minmax(0, 1fr); row-gap: 0; }
   .recordColumns > [id="tier-history"] li > time { grid-column: 2; }
 }

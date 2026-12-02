@@ -124,8 +124,10 @@
   .myCard[data-passport-book-card] .facts > :is(.progress, [data-passport-data]) { grid-column:1 / -1; }
 }
 /* 패스포트 상세 카드는 도장 줄이 없어 활동 기록이 짧다: PC에서 그림 옆 가운데에 두고, 여권 정보 줄은 세 칸을 고르게 편다. */
+@media (min-width:768px) {
+  .myCard[data-passport-book-card] .dataLine { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
 @media (min-width:1024px) {
   .myCard[data-passport-book-card] > .body { align-items:center; }
   .myCard[data-passport-book-card] .facts { align-content:center; }
-  .myCard[data-passport-book-card] .dataLine { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }

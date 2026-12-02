@@ -151,13 +151,15 @@ export const openingPage = (pages: readonly PassportRoadmapPage[]) => {
   return filling >= 0 ? filling : Math.max(0, pages.length - 1);
 };
 
+const STAMP_SEEN_KEY = "kyaa:passport:stamp-seen:v1";
+
 function Page({ page, locale, proofHref, pager, stampSrc, hrefFor }: { page: PassportRoadmapPage; locale: AppLocale; proofHref: string; pager: ReactNode; stampSrc?: (stampId: string) => string | undefined; hrefFor: (kind: string | null | undefined) => string | null }) {
   const locked = page.locked && !page.claimed;
-  // 가장 최근에 찍힌 칸 하나만 처음 그릴 때 도장이 한 번 내려앉는다.
-  const [now] = useState(() => Date.now());
   const newest = page.slots.reduce<PassportRoadmapSlot | null>((best, slot) => slot.state === "filled" && slot.clearedAt && (!best?.clearedAt || slot.clearedAt > best.clearedAt) ? slot : best, null);
-  // 찍히는 효과는 하루 안에 새로 받은 도장에만. 다시 들를 때마다 같은 도장이 또 찍히지 않는다.
-  const latest = newest?.clearedAt && now - Date.parse(newest.clearedAt) < 86_400_000 ? newest : null;
+  // 이 브라우저에서 아직 보지 못한 새 도장 하나만 처음 그릴 때 한 번 내려앉는다(다시 들르면 찍히지 않는다).
+  const [seenAt] = useState(() => { try { return localStorage.getItem(STAMP_SEEN_KEY) ?? ""; } catch { return ""; } });
+  const latest = newest?.clearedAt && newest.clearedAt > seenAt ? newest : null;
+  useEffect(() => { if (!newest?.clearedAt || newest.clearedAt <= seenAt) return; try { localStorage.setItem(STAMP_SEEN_KEY, newest.clearedAt); } catch {} }, [newest?.clearedAt, seenAt]);
   return <section className={styles.page} aria-labelledby={`mission-page-${page.pageNo}`} data-claimed={page.claimed} data-locked={locked}>
     <header className={styles.pageHead}>
       <h3 id={`mission-page-${page.pageNo}`}>{dukjilText(locale, "missionPage", [page.pageNo])}</h3>
