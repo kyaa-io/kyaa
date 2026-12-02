@@ -5,9 +5,9 @@ export function FortuneHero({ character }: { character: string }) {
   return (
     <picture className={styles.hero}>
       {changha && (
-        <source media="(min-width: 48rem)" srcSet="/chemi/fortune/fortune-v1.webp 1x, /chemi/fortune/fortune-v1@2x.webp 2x" />
+        <source media="(min-width: 48rem)" srcSet="/chemi/fortune/fortune-changha-gat-v3.webp" />
       )}
-      <img src={changha ? "/chemi/fortune/fortune-v1.webp" : `/chemi/fortune/fortune-${character}-wide-v2.webp`} alt="" />
+      <img src={changha ? "/chemi/fortune/fortune-changha-gat-v3.webp" : `/chemi/fortune/fortune-${character}-wide-v2.webp`} alt="" data-character={character} />
     </picture>
   );
 }

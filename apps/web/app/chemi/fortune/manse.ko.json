@@ -1,7 +1,7 @@
 {
-  "greetingElina": "네 사주를 먼저 펼쳐 뒀어요. 궁금한 칸부터 눌러 봐.",
-  "greetingYuna": "궁금한 칸부터 눌러 봐. 어떤 뜻인지 바로 짚어 줄게.",
-  "greetingDosa": "원국과 오늘의 기둥을 펼쳤습니다. 궁금한 글자를 눌러 보세요.",
+  "greetingElina": "네 사주를 먼저 펼쳐 뒀어요.",
+  "greetingYuna": "네 사주와 오늘 기운을 같이 볼게.",
+  "greetingDosa": "원국과 오늘의 기둥을 펼쳤습니다.",
   "today": "오늘",
   "hour": "시",
   "day": "일",
@@ -47,7 +47,9 @@
   "basis": "풀이 근거",
   "cellFocus": "{column} 칸의 {row}",
   "changhaCell": "{focus}부터 같이 볼까? {question} 찾아봐.",
-  "elinaCell": "{focus}예요. {question} 같이 봐요. 천천히 봐도 돼.",
+  "copulaWithoutFinal": "예요",
+  "copulaWithFinal": "이에요",
+  "elinaCell": "{focus}{copula}. {question} 같이 봐요. 천천히 봐도 돼.",
   "yunaCell": "{focus}부터 짚자. {question} 확인해 봐.",
   "dosaCell": "{focus}입니다. {question} 살펴보세요."
 }

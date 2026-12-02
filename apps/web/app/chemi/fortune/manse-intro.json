@@ -1,15 +1,54 @@
 {
-  "ko": ["내 만세력과 오늘", "네 사주 먼저 펼쳐 놨어. 궁금한 칸 눌러 봐."],
-  "en": ["My Four Pillars and today", "I’ve laid out your chart. Tap a cell to explore it."],
-  "ja": ["私の命式と今日", "命式を広げておいたよ。気になるマスを押してみて。"],
-  "zh-Hans": ["我的八字与今日运势", "你的命盘已经排好了。点一下想了解的格子吧。"],
-  "zh-Hant": ["我的八字與今日運勢", "你的命盤已經排好了。點一下想了解的格子吧。"],
-  "es": ["Mis Cuatro Pilares y el día de hoy", "Ya tienes tu carta. Toca la casilla que quieras explorar."],
-  "id": ["Empat Pilar saya dan hari ini", "Baganmu sudah siap. Ketuk kotak yang ingin kamu pahami."],
-  "vi": ["Tứ trụ của bạn và hôm nay", "Mình đã mở lá số của bạn rồi. Chạm vào ô bạn muốn tìm hiểu nhé."],
-  "th": ["สี่เสาหลักของฉันกับวันนี้", "เปิดดวงของคุณไว้แล้ว แตะช่องที่อยากรู้ได้เลย"],
-  "pt": ["Meus Quatro Pilares e o dia de hoje", "Seu mapa está pronto. Toque na casa que quiser explorar."],
-  "fr": ["Mes Quatre Piliers et la journée", "J’ai préparé ton thème. Touche la case qui t’intrigue."],
-  "ru": ["Мои Четыре столпа и сегодняшний день", "Твоя карта готова. Нажми на ячейку, о которой хочешь узнать больше."],
-  "mn": ["Миний дөрвөн багана ба өнөөдөр", "Төрсөн зурхайг чинь гаргачихлаа. Сонирхсон нүдээ дараад үзээрэй."]
+  "ko": [
+    "내 만세력과 오늘",
+    "네 사주 먼저 펼쳐 놨어."
+  ],
+  "en": [
+    "My Four Pillars and today",
+    "I’ve laid out your chart."
+  ],
+  "ja": [
+    "私の命式と今日",
+    "命式を広げておいたよ。"
+  ],
+  "zh-Hans": [
+    "我的八字与今日运势",
+    "你的命盘已经排好了。"
+  ],
+  "zh-Hant": [
+    "我的八字與今日運勢",
+    "你的命盤已經排好了。"
+  ],
+  "es": [
+    "Mis Cuatro Pilares y el día de hoy",
+    "Ya tienes tu carta."
+  ],
+  "id": [
+    "Empat Pilar saya dan hari ini",
+    "Baganmu sudah siap."
+  ],
+  "vi": [
+    "Tứ trụ của bạn và hôm nay",
+    "Mình đã mở lá số của bạn rồi."
+  ],
+  "th": [
+    "สี่เสาหลักของฉันกับวันนี้",
+    "เปิดดวงของคุณไว้แล้ว"
+  ],
+  "pt": [
+    "Meus Quatro Pilares e o dia de hoje",
+    "Seu mapa está pronto."
+  ],
+  "fr": [
+    "Mes Quatre Piliers et la journée",
+    "J’ai préparé ton thème."
+  ],
+  "ru": [
+    "Мои Четыре столпа и сегодняшний день",
+    "Твоя карта готова."
+  ],
+  "mn": [
+    "Миний дөрвөн багана ба өнөөдөр",
+    "Төрсөн зурхайг чинь гаргачихлаа。"
+  ]
 }

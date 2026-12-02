@@ -507,7 +507,7 @@
     "todayPair": "{name} and me today",
     "weekDays": "Days this week: {days}",
     "receivedToday": "{name} · Received today",
-    "passportReward": "Get a passport for {points} and a stamp",
+    "passportReward": "Get a passport to receive {points} and a stamp",
     "sharedFortune": "A friend's fortune for today",
     "sharedSaju": "A friend's saju",
     "sharedGone": "This shared card has expired",

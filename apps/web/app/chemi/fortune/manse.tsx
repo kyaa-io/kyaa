@@ -105,7 +105,7 @@ export function FortuneManse({ locale, result, name, character }: {
     <section className={styles.section} aria-labelledby="fortune-manse-title">
       <FanHeading as="h1" id="fortune-manse-title">{title}</FanHeading>
       <FanText as="p" role="body">{name} · {greeting}</FanText>
-      <table className={styles.chart}>
+      <table className={styles.chart} lang={locale}>
         <thead><tr>
           <td />
           {labels.map((label) => <th key={label} scope="col"><FanText role="label">{label}</FanText></th>)}
@@ -125,6 +125,7 @@ export function FortuneManse({ locale, result, name, character }: {
               const seat = self ? (terms?.stemSeat("day") ?? koCopy.dayStem) : `${labels[index]} ${rowLabel}`;
               const evidence = `${hanja} · ${elementLabel(element)} · ${self ? (terms?.me ?? koCopy.me) : godLabel(stem ? pillar.heavenlyStem : mainStem(pillar.earthlyBranch))}`;
               const focus = self ? koCopy.dayStemFocus : koCopy.cellFocus.replace("{column}", labels[index]).replace("{row}", rowLabel);
+              const focusCopula = (focus.charCodeAt(focus.length - 1) - 0xac00) % 28 === 0 ? koCopy.copulaWithoutFinal : koCopy.copulaWithFinal;
               const question = self ? koCopy.dayStemQuestion : (stem ? [
                 koCopy.todayStemQuestion,
                 koCopy.hourStemQuestion,
@@ -142,7 +143,7 @@ export function FortuneManse({ locale, result, name, character }: {
                 title: `${ko ? sign + " (" + hanja + ")" : hanja} · ${seat}`,
                 meaning: ko ? {
                   changha: koCopy.changhaCell.replace("{focus}", focus).replace("{question}", question),
-                  elina: koCopy.elinaCell.replace("{focus}", focus).replace("{question}", question),
+                  elina: koCopy.elinaCell.replace("{focus}", focus).replace("{copula}", focusCopula).replace("{question}", question),
                   yuna: koCopy.yunaCell.replace("{focus}", focus).replace("{question}", question),
                   dosa: koCopy.dosaCell.replace("{focus}", focus).replace("{question}", question),
                 }[character] : self ? (localizedDetails?.dayStem ?? "The day stem represents you in this chart.") : "",
@@ -153,14 +154,14 @@ export function FortuneManse({ locale, result, name, character }: {
                 <td key={index} data-today={index === 0 || undefined} data-element={element} data-seen={seen.has(item.title) || undefined}>
                   <FanAction variant="text" ariaLabel={item.title} onClick={() => inspect(item)}>
                     <FanText as="strong" role="chart-symbol">{ko ? sign : hanja}</FanText><FanText role="meta" lang={ko ? undefined : "ko"}>{ko ? hanja : sign}</FanText>
-                    {self && <small className={styles.self}>{terms?.me ?? koCopy.me}</small>}
+                    <small className={styles.self} aria-hidden={self ? undefined : true}>{self ? (terms?.me ?? koCopy.me) : "\u00a0"}</small>
                   </FanAction>
                 </td>
               );
             })}
           </tr>
           <tr>
-            <th scope="row"><FanText role="meta">{terms?.row[0] ?? koCopy.tenGod}</FanText></th>
+            <th scope="row"><FanText role="meta">{locale === "en" ? "Ten gods" : terms?.row[0] ?? koCopy.tenGod}</FanText></th>
             {pillars.map((pillar, index) => <td key={index}><FanText role="meta">
               {!pillar ? "—" : godLabel(row === "stem" ? pillar.heavenlyStem : mainStem(pillar.earthlyBranch))}
             </FanText></td>)}

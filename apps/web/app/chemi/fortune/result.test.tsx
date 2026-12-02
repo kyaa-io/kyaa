@@ -89,7 +89,8 @@ it("copies the public share URL and records completion only after a successful c
   expect(document.getElementById("fortune-fandom")).toBeNull();
   // 총운 뒤 두 줄, 행운 구역과 코디가 접히지 않고 보인다.
   expect(screen.getByText(/오늘 제일 잘 풀리는 건 건강·쉼이야\. 애정은 힘 빼고 가자\./)).toBeVisible();
-  expect(document.getElementById("fortune-luck")!.textContent).toContain("초록 계열로 입어 봐. 나무 연필을 챙기면 더 좋고");
+  expect(document.getElementById("fortune-luck")!.textContent).toContain("나무 연필");
+  expect(document.getElementById("fortune-luck")!.textContent).toContain("초록");
   expect(screen.queryByText("한 걸음 먼저")).toBeNull();
   // 열리지 않은 기능(친구와 오늘·지난 풀이·특별 부적)은 누르면 '준비 중' 알림만 뜨므로 열릴 때까지 보이지 않는다.
   for (const name of ["친구와 오늘", "지난 기록", "특별 부적 만들기"]) expect(screen.queryByText(name)).toBeNull();
@@ -228,7 +229,7 @@ it("shows the passport row when today's 3 마일리지 is held for a missing pas
   expect(within(row).getByRole("img", { name: "친밀 +10" })).toHaveTextContent("+10");
 });
 
-it("shows the deeper reading in other languages too: overview, per-period tips, open field notes and a lucky outfit (195123)", async () => {
+it("shows the deeper reading in other languages too: overview, per-period tips, open field notes and compact lucky facts (195123)", async () => {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(Date.now());
   vi.stubGlobal("fetch", vi.fn(async (path: string) => {
     if (path === "/api/chemi/readings")
@@ -249,9 +250,10 @@ it("shows the deeper reading in other languages too: overview, per-period tips, 
       <FortuneResult locale="en" character="elina" />
     </ReadingCopyProvider>,
   );
-  await screen.findByText(/Your lucky hours are 9:00–11:00\./);
-  expect(screen.getByText(/Your lucky hours, 9:00–11:00, fall here\./)).toBeVisible();
-  expect(screen.getByText(/Lucky look: Green tones, Wooden pencil nearby, seat facing East\./)).toBeVisible();
+  await screen.findByRole("heading", { level: 1 });
+  expect(document.getElementById("fortune-luck")!.textContent).toContain("9:00–11:00");
+  expect(document.getElementById("fortune-luck")!.textContent).toContain("Wooden pencil");
+  expect(screen.queryByText(/Your lucky hours, 9:00–11:00, fall here\./)).toBeNull();
   const rows = [...document.querySelectorAll("ul > li[id^=\"fortune-\"] > div:first-child")];
   expect(rows).toHaveLength(5);
   expect(document.getElementById("fortune-money")!.textContent).toContain("Put off impulse purchases for");

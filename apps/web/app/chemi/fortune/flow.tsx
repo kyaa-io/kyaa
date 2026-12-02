@@ -346,8 +346,8 @@ export function FortuneFlow({
     : needBirth ? fortuneEnterLine(character, koNickname, "birth")
     : koNickname ? fortuneEnterLine(character, koNickname)
     : text(`fortuneEnter_${character}`);
-  const wideArt = character === "changha" ? `${art}/fortune-changha-banner-v2.webp` : `${art}/fortune-${character}-wide-v2.webp`;
-  const mobileArt = character === "changha" ? `${art}/fortune-portrait-v2.webp` : `${art}/fortune-${character}-v2.webp`;
+  const wideArt = character === "changha" ? `${art}/fortune-changha-gat-v3.webp` : `${art}/fortune-${character}-wide-v2.webp`;
+  const mobileArt = character === "changha" ? `${art}/fortune-changha-gat-v3.webp` : `${art}/fortune-${character}-v2.webp`;
   return (
     <div className={styles.page} data-fortune-flow={step}>
       <div className={styles.chips}>

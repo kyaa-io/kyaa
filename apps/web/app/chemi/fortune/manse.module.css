@@ -9,11 +9,17 @@
   table-layout: fixed;
   border-spacing: 4px;
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: auto;
 }
 
 .chart th:first-child {
   width: 2.75rem;
+}
+
+.chart:lang(en) th:first-child {
+  width: 2.25rem;
 }
 
 .chart button,
@@ -33,7 +39,8 @@
   display: grid;
   place-content: center;
   width: 100%;
-  min-height: 84px;
+  min-height: 104px;
+  padding-inline: 0;
   border-color: transparent;
   background: var(--manse-element, transparent);
   color: var(--manse-ink, currentColor);
@@ -99,9 +106,8 @@
 }
 
 .self {
-  position: absolute;
-  inset-block-end: 2px;
-  inset-inline: 0;
+  display: block;
+  min-block-size: 1.2em;
 }
 
 @media (min-width: 80rem) {

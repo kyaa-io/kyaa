@@ -354,7 +354,7 @@ export function askArt(content: AskContent, character: AskCharacter) {
     return { tall: `/chemi/star/hero-${character}-p-v1.webp`, wide: `/chemi/star/hero-${character}-l-v1.webp`, face };
   if (content === "fortune")
     return character === "changha"
-      ? { tall: "/chemi/fortune/fortune-portrait-v1.webp", wide: "/chemi/fortune/fortune-v1.webp", face }
+      ? { tall: "/chemi/fortune/fortune-changha-gat-v3.webp", wide: "/chemi/fortune/fortune-changha-gat-v3.webp", face }
       : { tall: `/chemi/fortune/fortune-${character}-v2.webp`, wide: `/chemi/fortune/fortune-${character}-wide-v2.webp`, face };
   return {
     tall: `/chemi/saju/saju-${character}-v1.webp`,
