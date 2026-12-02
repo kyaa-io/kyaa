@@ -557,16 +557,16 @@ const groupField: Record<Voice, Record<Group, Record<FortuneField, string>>> = {
   },
 };
 
-/** 여섯 분야 중 가장 높은·낮은 칸에 붙는 한 문장. */
+/** 다섯 분야 중 가장 높은·낮은 칸에 붙는 한 문장. */
 const rankLine: Record<Voice, { highest: string; lowest: string }> = {
-  plain: { highest: "여섯 분야 중 오늘 가장 높아요.", lowest: "여섯 분야 중 오늘 가장 낮으니 힘을 덜 써요." },
-  changha: { highest: "여섯 개 중에 오늘 제일 높아, 자랑해도 돼.", lowest: "여섯 개 중에 오늘 제일 낮아, 여기선 힘 빼자." },
+  plain: { highest: "다섯 분야 중 오늘 가장 높아요.", lowest: "다섯 분야 중 오늘 가장 낮으니 힘을 덜 써요." },
+  changha: { highest: "다섯 개 중에 오늘 제일 높아, 자랑해도 돼.", lowest: "다섯 개 중에 오늘 제일 낮아, 여기선 힘 빼자." },
   elina: {
-    highest: "여섯 분야 중에 오늘 가장 높아요, 마음껏 해 봐요.",
-    lowest: "여섯 분야 중에 오늘 가장 낮아요, 여기선 힘을 덜 써도 괜찮아.",
+    highest: "다섯 분야 중에 오늘 가장 높아요, 마음껏 해 봐요.",
+    lowest: "다섯 분야 중에 오늘 가장 낮아요, 여기선 힘을 덜 써도 괜찮아.",
   },
-  yuna: { highest: "여섯 개 중 오늘 제일 높아, 여기에 힘 줘.", lowest: "여섯 개 중 오늘 제일 낮아, 여기선 힘 빼." },
-  dosa: { highest: "여섯 분야 가운데 오늘 가장 높소.", lowest: "여섯 분야 가운데 오늘 가장 낮으니 힘을 덜 쓰시오." },
+  yuna: { highest: "다섯 개 중 오늘 제일 높아, 여기에 힘 줘.", lowest: "다섯 개 중 오늘 제일 낮아, 여기선 힘 빼." },
+  dosa: { highest: "다섯 분야 가운데 오늘 가장 높소.", lowest: "다섯 분야 가운데 오늘 가장 낮으니 힘을 덜 쓰시오." },
 };
 
 export function fortuneFieldNote(field: FortuneField, score: number, voice: Voice) {
@@ -574,7 +574,7 @@ export function fortuneFieldNote(field: FortuneField, score: number, voice: Voic
 }
 
 /**
- * 분야 한 칸의 풀이. 점수 구간 문장 + 오늘 십신이 그 분야에 주는 문장 + 언제 무엇을 하면 좋은지 구체적인 한 문장(more.ts) + 여섯 분야 중 자리.
+ * 분야 한 칸의 풀이. 점수 구간 문장 + 오늘 십신이 그 분야에 주는 문장 + 언제 무엇을 하면 좋은지 구체적인 한 문장(more.ts) + 다섯 분야 중 자리.
  * `shown`: 머리 줄에 이미 보인 점수 구간 문장은 되풀이하지 않는다.
  */
 export function fortuneFieldDetail(

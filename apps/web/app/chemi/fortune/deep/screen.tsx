@@ -48,7 +48,6 @@ type Props = {
 
 const summaryKeys = { high: "depthHigh", mid: "depthMid", low: "depthLow" } as const;
 const fieldRows = [
-  ["fandom", "fandom"],
   ["people", "people"],
   ["work", "work"],
   ["health", "rest"],
@@ -352,7 +351,7 @@ export function FortuneDeep(props: Props) {
   // 눈여겨볼 날: 가장 높은 날, 그다음 높은 날, 가장 낮은 날(같은 날은 한 번만).
   const notable = [...new Set([sorted[0], sorted[1], sorted[sorted.length - 1]])];
   const usedDescriptions = new Set<string>();
-  const fieldTips = { fandom: "depthFandomA", people: "depthPeopleA", money: "depthMoneyA",
+  const fieldTips = { people: "depthPeopleA", money: "depthMoneyA",
     rest: "depthRestA", work: "depthWorkA", love: "depthLoveA" } as const;
   const descriptions = notable.map(({ result }) => {
     const ranked = [...fieldRows].sort(([, a], [, b]) => result.fields[b] - result.fields[a]);

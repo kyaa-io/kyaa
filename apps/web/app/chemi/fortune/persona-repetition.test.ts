@@ -8,7 +8,7 @@ const input: FortuneLineInput = {
   score: 82,
   grade: "좋은 날",
   people: 70,
-  fandom: 70,
+  work: 70,
   money: 70,
   color: "초록",
   luckyHour: { start: 9, end: 11 },
@@ -16,14 +16,13 @@ const input: FortuneLineInput = {
 
 function sample(character: "changha" | "elina" | "yuna") {
   const tarot = tarotLines(character);
-  const fandomWithMoney = (fandom: number, people: number, money: number) =>
-    fortuneTalkLine(character, 3, { ...input, fandom, people, money });
-  const middleLine = fandomWithMoney(70, 70, 70);
-  const sharedSuffix = middleLine.slice(middleLine.lastIndexOf(" 돈은") + 1);
-  const fandom = bands.flatMap((rating) =>
-    bands.map((people) => fandomWithMoney(rating, people, 70).replace(` ${sharedSuffix}`, "")),
-  );
-  const fandomPrefix = fandom[4];
+  const workWithMoney = (work: number, money: number) => fortuneTalkLine(character, 3, { ...input, work, money });
+  const middleLine = workWithMoney(70, 70);
+  const workPrefix = middleLine.slice(0, middleLine.lastIndexOf(" 돈은"));
+  const work = bands.map((rating) => {
+    const line = workWithMoney(rating, 70);
+    return line.slice(0, line.lastIndexOf(" 돈은"));
+  });
   const item = fortuneTalkLine(character, 4, { ...input, luckyHour: null });
   return [
     fortuneEnterLine(character, null),
@@ -31,10 +30,10 @@ function sample(character: "changha" | "elina" | "yuna") {
     fortuneCalcLine(character),
     ...grades.map((grade) => fortuneTalkLine(character, 1, { ...input, grade })),
     ...bands.map((people) => fortuneTalkLine(character, 2, { ...input, people })),
-    ...fandom,
-    ...bands.map((money) => fandomWithMoney(70, 70, money).slice(fandomPrefix.length + 1)),
-    fortuneTalkLine(character, 4, input, null, null, "whenSay").split(". ")[0],
-    fortuneTalkLine(character, 4, { ...input, luckyHour: { start: 13, end: 15 } }).split(". ")[0],
+    ...work,
+    ...bands.map((money) => workWithMoney(70, money).slice(workPrefix.length + 1)),
+    fortuneTalkLine(character, 4, input, null, null, "whenSay"),
+    fortuneTalkLine(character, 4, { ...input, luckyHour: { start: 13, end: 15 } }),
     item,
     tarot.hello, tarot.think, tarot.shuffle, tarot.lock,
   ];
@@ -45,7 +44,7 @@ const normalize = (line: string) => line.replace(/\d+/gu, "#").replace(/[^\p{L}#
 
 it.each(["changha", "elina", "yuna"] as const)("%s 대사 표본에서 같은 틀과 단골 표현을 반복하지 않는다", (character) => {
   const lines = sample(character);
-  expect(lines).toHaveLength(30);
+  expect(lines).toHaveLength(24);
   const templates = lines.map(normalize);
   expect(templates.every(Boolean)).toBe(true);
   expect(new Set(templates).size).toBe(templates.length);
