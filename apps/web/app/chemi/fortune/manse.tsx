@@ -13,6 +13,8 @@ import {
 } from "../saju/chart";
 import { sajuTerms } from "../saju/terms-i18n";
 import type { FortuneReading } from "./reading";
+import intro from "./manse-intro.json";
+import { fortuneBasis } from "./depth";
 import { gradeKey } from "./deep/copy";
 import styles from "./manse.module.css";
 
@@ -31,6 +33,8 @@ export function FortuneManse({ locale, result, name }: {
 
   const ko = locale === "ko";
   const terms = locale === "ko" ? null : sajuTerms(locale);
+  const [title, greeting] = intro[locale];
+  const basis = result.locked ? [] : fortuneBasis(result.evidence);
   const daily = result.locked ? result.dayPillar : result.evidence.dayPillar;
   const todayStem = stems.find((stem) => stem === daily[0]);
   const todayBranch = branches.find((branch) => branch === daily[1]);
@@ -50,7 +54,7 @@ export function FortuneManse({ locale, result, name }: {
       title: ko ? "일지와 오늘 · 합과 충" : "Natal branch and today",
       meaning: ko ? "내 일지와 오늘 일진의 지지가 맺는 관계야." : "This compares your natal day branch with today’s branch.",
       evidence: `${chart.pillars.day?.earthlyBranch} · ${todayBranch} · ${result.evidence.relation}`,
-      use: ko ? "오늘의 흐름을 살피는 단서로 봐." : "Use it as one clue to the day’s flow.",
+      use: ko ? `${basis[1]?.plain ?? "오늘의 흐름을 살피는 단서로 봐요"}.` : "Use it as one clue to the day’s flow.",
     },
     {
       title: ko ? "오늘의 12운성" : "Today’s life stage",
@@ -77,8 +81,8 @@ export function FortuneManse({ locale, result, name }: {
 
   return (
     <section className={styles.section} aria-labelledby="fortune-manse-title">
-      <FanHeading as="h1" id="fortune-manse-title">{ko ? "내 만세력과 오늘" : "My Four Pillars and today"}</FanHeading>
-      <FanText as="p" role="body">{name} · {ko ? "네 사주 먼저 펼쳐 놨어. 궁금한 칸 눌러 봐." : "I’ve laid out your chart. Tap a cell to explore it."}</FanText>
+      <FanHeading as="h1" id="fortune-manse-title">{title}</FanHeading>
+      <FanText as="p" role="body">{name} · {greeting}</FanText>
       <table className={styles.chart}>
         <thead><tr>
           <td />
@@ -99,7 +103,7 @@ export function FortuneManse({ locale, result, name }: {
                 meaning: self
                   ? (ko ? "일간은 사주에서 나를 뜻하는 글자야." : "The day stem represents you in this chart.")
                   : (ko ? "이 글자는 기둥을 이루는 두 글자 중 하나야." : "This sign is one of the two parts of its pillar."),
-                evidence: `${sign} · ${elementLabel(element)}${index === 0 && stem && !result.locked ? ` · ${result.evidence.tenGod}` : ""}`,
+                evidence: `${sign} · ${elementLabel(element)}${index === 0 && stem && !result.locked ? ` · ${basis[0]?.value ?? result.evidence.tenGod}` : ""}`,
                 use: ko ? "오늘 열과 내 원국을 나란히 놓고 어떤 기운이 있는지 살펴봐." : "Compare today’s column with your natal pillars to see which elements appear.",
               };
               return (

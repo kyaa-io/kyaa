@@ -33,7 +33,7 @@
   display: grid;
   place-content: center;
   width: 100%;
-  min-height: 72px;
+  min-height: 84px;
   border-color: transparent;
   background: var(--manse-element, transparent);
   color: var(--manse-ink, currentColor);
@@ -75,7 +75,12 @@
 }
 
 .metrics button {
+  width: 100%;
   border-color: transparent;
+}
+
+.metrics button > span {
+  width: 100%;
 }
 
 .chart button > span > * {
