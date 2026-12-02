@@ -102,7 +102,7 @@ it("draws seven days, links only today and tomorrow, and keeps paid dates out be
   const chart = within(view.container.querySelector("ol") as HTMLElement);
   expect(chart.getAllByRole("listitem")).toHaveLength(7);
   expect(chart.getAllByRole("link")).toHaveLength(2);
-  expect(view.container.querySelectorAll("table tbody tr")).toHaveLength(6);
+  expect(view.container.querySelectorAll("table tbody tr")).toHaveLength(5);
   expect(view.container.querySelectorAll('[data-level="5"]').length).toBeGreaterThan(0);
   // 눈여겨볼 날: 가장 높은 날 · 그다음 · 가장 낮은 날
   const notable = [...view.container.querySelectorAll("ol")].at(-1)!.querySelectorAll(":scope > li");

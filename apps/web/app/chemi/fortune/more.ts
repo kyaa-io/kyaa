@@ -44,9 +44,9 @@ export function fortunePeriodHours(period: Period, luck: { luckyHour: Hour; rest
 }
 
 const fieldNames: Record<FortuneField, string> = pack.fieldName;
-const fieldOrder: readonly FortuneField[] = ["fandom", "people", "work", "rest", "love", "money"];
+const fieldOrder: readonly FortuneField[] = ["people", "work", "rest", "love", "money"];
 
-/** 여섯 분야 중 가장 높은·낮은 분야(점수가 같으면 앞 분야). 모두 같으면 null. */
+/** 다섯 분야 중 가장 높은·낮은 분야(점수가 같으면 앞 분야). 모두 같으면 null. */
 export function extremeFields(fields: Fields) {
   const highest = fieldOrder.reduce((a, b) => (fields[b] > fields[a] ? b : a));
   const lowest = fieldOrder.reduce((a, b) => (fields[b] < fields[a] ? b : a));

@@ -86,7 +86,7 @@ export function FortuneResult({
   focus = null,
 }: {
   /** 대화에서 두 번째 선택지로 고른 이야기. 그 칸(덕질 풀이·오늘의 행운)을 펼친 채로 연다. */
-  focus?: "fandom" | "luck" | null;
+  focus?: "work" | "luck" | null;
   /** 결제 연결 전에는 DEV 시험 모드에서만 날짜 지정(포인트)을 보인다. */
   paidPreview?: boolean;
   character?: FortuneCharacterId;
@@ -353,7 +353,6 @@ export function FortuneResult({
     (korean ? reading.styled?.headline || dayHeadline(result.evidence.tenGod, result.grade.name)
       : englishHeadline(result.score, result.evidence.tenGod)) || grade;
   const fields = [
-    [uiText("fandom"), "fandom", result.fields.fandom],
     [uiText("people"), "people", result.fields.people],
     [uiText("work"), "work", result.fields.work],
     [uiText("health"), "rest", result.fields.rest],
@@ -388,7 +387,7 @@ export function FortuneResult({
     fortuneTalkLine(character, 4, {
       score: result.score,
       grade: result.grade.name,
-      fandom: result.fields.fandom,
+      work: result.fields.work,
       money: result.fields.money,
       people: result.fields.people,
       luckyHour: result.luck.luckyHour,

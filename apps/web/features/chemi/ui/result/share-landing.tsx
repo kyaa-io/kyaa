@@ -25,7 +25,7 @@ type Card = {
   title?: string;
   score?: number;
   grade?: string;
-  keywords?: { fandom?: number; color?: string; luckyHour?: { start: number; end: number } | null };
+  keywords?: { color?: string; luckyHour?: { start: number; end: number } | null };
 };
 
 const art = (content: "fortune" | "saju", character: Character) =>
@@ -94,7 +94,6 @@ export function ShareLanding({ locale, from, content }: { locale: AppLocale; fro
   const hour = card.keywords?.luckyHour;
   const keywords = card.keywords
     ? [
-        typeof card.keywords.fandom === "number" ? `${text("fandom")} ${card.keywords.fandom}` : null,
         card.keywords.color ? text("luckyColor", { color: card.keywords.color }) : null,
         hour ? text("hourRange", { start: hour.start, end: hour.end }) : null,
       ].filter(Boolean)

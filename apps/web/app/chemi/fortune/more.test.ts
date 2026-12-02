@@ -22,13 +22,13 @@ const catalogs = Object.fromEntries(
 ) as Record<string, { readingUi: Record<string, string> }>;
 
 const voices = ["plain", "changha", "elina", "yuna", "dosa"] as const;
-const fields = ["fandom", "people", "work", "rest", "love", "money"] as const;
+const fields = ["people", "work", "rest", "love", "money"] as const;
 const sample = { fandom: 88, people: 60, work: 70, rest: 83, love: 55, money: 79 };
 const luck = { luckyHour: { start: 9, end: 11 }, restHour: { start: 19, end: 21 } };
 const sentences = (text: string) => text.split(/(?<=[.!?])\s+/).filter(Boolean);
 
 describe("오늘의 운세 구체 풀이(CHEMI-FORTUNE-DEPTH-1128)", () => {
-  it("분야 구체 문장은 최애 네 명 × 분야 여섯 × 점수 구간 세 개 모두 있고 서로 다르다", () => {
+  it("분야 구체 문장은 최애 네 명 × 분야 다섯 × 점수 구간 세 개 모두 있고 서로 다르다", () => {
     const seen = new Set<string>();
     for (const voice of ["changha", "elina", "yuna", "dosa"] as const)
       for (const field of fields)
@@ -39,15 +39,15 @@ describe("오늘의 운세 구체 풀이(CHEMI-FORTUNE-DEPTH-1128)", () => {
           expect(seen.has(tip)).toBe(false);
           seen.add(tip);
         }
-    expect(seen.size).toBe(72);
+    expect(seen.size).toBe(60);
   });
   it("최애 없이 안내하는 말투는 해요체 표를 쓴다", () => {
     expect(fortuneFieldTip("rest", 90, "plain")).toBe(fortuneFieldTip("rest", 90, "elina"));
   });
   it("총운 뒤 두 줄은 가장 높은 분야와 낮은 분야, 행운 시간을 말하고 점수가 모두 같으면 분야 줄을 뺀다", () => {
-    expect(extremeFields(sample)).toEqual({ highest: "fandom", lowest: "love" });
+    expect(extremeFields(sample)).toEqual({ highest: "rest", lowest: "love" });
     expect(fortuneOverview(sample, luck, "elina")).toBe(
-      "오늘은 덕질이 가장 잘 풀려요. 애정은 힘을 빼고 가도 괜찮아요. 행운의 시간은 9~11시예요. 19~21시에는 쉬어 가요.",
+      "오늘은 건강·쉼이 가장 잘 풀려요. 애정은 힘을 빼고 가도 괜찮아요. 행운의 시간은 9~11시예요. 19~21시에는 쉬어 가요.",
     );
     const flat = { fandom: 70, people: 70, work: 70, rest: 70, love: 70, money: 70 };
     expect(extremeFields(flat)).toBeNull();
@@ -117,11 +117,11 @@ describe("오늘의 운세 구체 풀이(CHEMI-FORTUNE-DEPTH-1128)", () => {
       expect(localizedPeriodHours("afternoon", luck, say), locale).toBe("");
       expect(localizedCoordi("A", "B", "C", say), locale).toMatch(/A.*B.*C|C.*A|A.*C.*B/);
     }
-    expect(seenTips.size).toBe(12 * 18);
+    expect(seenTips.size).toBe(12 * 15);
     const english = sayFor("en");
     expect(localizedPeriodHours("morning", luck, english)).toContain("lucky hours, 9:00–11:00");
     expect(localizedOverview(sample, luck, english)).toBe(
-      "Your strongest area today: fandom time. Take it easy with: romance. Your lucky hours are 9:00–11:00.",
+      "Your strongest area today: health and rest. Take it easy with: romance. Your lucky hours are 9:00–11:00.",
     );
     expect(localizedCoordi("Green", "Wooden pencil", "East", english)).toBe("Lucky look: Green tones, Wooden pencil nearby, seat facing East.");
   });

@@ -55,7 +55,7 @@ export const periodNotes: Record<"morning" | "afternoon" | "night", Record<Band,
     low: "무리한 약속은 피하세요",
   },
   night: {
-    high: "밀린 떡밥 몰아 보기 좋은 시간",
+    high: "미뤄 둔 일을 몰아서 끝내기 좋은 시간",
     mid: "하루를 조용히 정리하기 좋은 시간",
     low: "일찍 쉬는 게 이득인 시간",
   },
@@ -92,7 +92,7 @@ type Period = keyof typeof periodNotes;
 const casualPeriods: Record<Period, Record<Band, string>> = {
   morning: { high: "급한 일부터 끝내기 좋아", mid: "가벼운 일부터 천천히 시작해", low: "서두르지 말고 준비부터 해" },
   afternoon: { high: "사람을 만나 이야기하기 좋아", mid: "집중이 흐려지면 짧게 나눠서 해", low: "무리한 약속은 피해" },
-  night: { high: "밀린 떡밥 몰아 보기 좋은 시간", mid: "하루를 조용히 정리하기 좋은 시간", low: "일찍 쉬기 좋은 시간" },
+  night: { high: "미뤄 둔 일 몰아서 끝내기 좋은 시간", mid: "하루를 조용히 정리하기 좋은 시간", low: "일찍 쉬기 좋은 시간" },
 };
 const casualStages: Record<string, string> = {
   장생: "처음 해 보는 일에 운이 붙어. 작게 시작해 봐.", 목욕: "마음이 들뜨면 선택을 한 번 더 살펴봐.",
@@ -136,7 +136,7 @@ export const spiritNotes: Record<string, [string, string]> = {
   반안살: ["안정되고 편안한 기운", "익숙한 사람과 익숙한 일이 잘 맞아요."],
   역마살: ["움직이게 되는 기운", "이동이 많은 날이에요. 일정에 여유를 두세요."],
   육해살: ["작은 걸림이 생기는 기운", "사소한 어긋남은 웃어 넘기면 지나가요."],
-  화개살: ["혼자 깊이 몰두하는 기운", "공부·취미·덕질에 집중이 잘 돼요. 사람 많은 자리보다 조용한 자리가 편한 날이에요."],
+  화개살: ["혼자 깊이 몰두하는 기운", "공부·취미에 집중이 잘 돼요. 사람 많은 자리보다 조용한 자리가 편한 날이에요."],
 };
 
 const spiritSpeech: Record<string, [string, string]> = {
