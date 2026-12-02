@@ -603,3 +603,38 @@
   .times { grid-template-columns: 1fr; }
   .reaction .said, .reaction p { grid-column: 1 / -1; }
 }
+
+/* 1440: 분야별 풀이(왼쪽)와 흐름·시간대·기운·행운(오른쪽)을 두 열로 쌓는다. 390에서는 풀어서 order 로 줄을 세운다. */
+.restCol { display: contents; }
+.nextAsk { justify-content: flex-start; text-align: start; }
+@media (min-width: 64rem) {
+  .main:has(.topMain) > .fieldsSec { grid-column: 1 / 7; }
+  .main:has(.topMain) > .restCol {
+    display: grid;
+    grid-column: 7 / -1;
+    align-content: start;
+    gap: var(--space-8);
+  }
+  .layout:has(.topMain) > [data-result-loop] { grid-column: 1 / -1; }
+  /* 원화 168px(K-34c128) 오른쪽에 날짜·등급·제목·보상 줄을 둔다. */
+  .topMain .head {
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    column-gap: var(--space-6);
+    align-content: start;
+  }
+  .topMain .head > * { grid-column: 2; }
+  .topMain .head > .hero {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    margin-top: 0;
+  }
+  .topMain .head > .scorePanel { margin-top: var(--space-3); }
+}
+/* '풀이 근거'와 분야 질문 버튼은 한 줄에 둔다(분야 다섯 칸의 길이를 줄인다). */
+.fieldMore:has(> details) {
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  column-gap: var(--space-6);
+}
+.fieldMore > p { grid-column: 1 / -1; }

@@ -51,7 +51,7 @@ function takeArrival(content: LoopContent | null): Move | null {
  * 결과 끝의 '다른 최애 · 다른 콘텐츠'. 사주·운세·별자리·타로·게임 결과가 함께 쓰며, 주 버튼 아래 마지막 구역이다.
  * `content` 가 null 이면 최애 줄 없이 '케미' 한 칸이 된다(응모 완료처럼 케미 밖의 끝 화면).
  */
-export function ResultLoop({ locale, content, character }: { locale: AppLocale; content: LoopContent | null; character?: string }) {
+export function ResultLoop({ locale, content, character, creators: showCreators = true }: { locale: AppLocale; content: LoopContent | null; character?: string; /** false 면 다른 최애 줄을 그리지 않는다(위에 최애 줄이 이미 있는 결과). */ creators?: boolean }) {
   const { ready, authenticated, user, getAccessToken } = useByUsAuth();
   const copy = resultLoopCopy(locale);
   /** undefined: 읽는 중. null: 읽지 못함(표시 없이 목록만 보인다). */
@@ -93,7 +93,7 @@ export function ResultLoop({ locale, content, character }: { locale: AppLocale; 
 
   if (state === undefined) return null;
   const data = state ?? undefined;
-  const creators = content ? creatorCells(content, character, data) : [];
+  const creators = content && showCreators ? creatorCells(content, character, data) : [];
   const contents = contentCells(content, data, data?.matchAvailable ?? true);
 
   function open(row: Move["row"], to: LoopContent) {

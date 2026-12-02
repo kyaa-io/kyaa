@@ -388,8 +388,9 @@ export function FortuneFlow({
           </>
         )}
       </div>
-      <div className={styles.stage}>
-        <div className={styles.art}>
+      <div className={styles.stage} data-failed={phase === "error" || undefined}>
+        {/* 불러오기 실패에서는 인물 그림 없이 상태와 다시 시도만 보인다. */}
+        {phase !== "error" && <div className={styles.art}>
           <picture>
             <source media="(min-width: 48rem)" srcSet={landscapeSrcSet(wideArt)} />
             <img src={mobileArt} alt={text("cloudArt", { name })} />
@@ -397,7 +398,7 @@ export function FortuneFlow({
           {step === "enter" && photoToCharacter[character] && (
             <SceneVideo src={`/public-assets/cms-assets/chemi/video/${character}-photo-to-character-${photoToCharacter[character]}`} once mobileOnly objectPosition="center 25%" />
           )}
-        </div>
+        </div>}
         {phase === "error" ? (
           <FanState
             inline

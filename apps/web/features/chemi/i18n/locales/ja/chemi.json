@@ -437,6 +437,8 @@
     "sajuSceneAlt": "{name}との四柱推命シーン",
     "shareQuestionBonus": "質問回数 +1",
     "askFromResult": "この結果で質問する",
+    "askAboutField": "{field}について質問",
+    "fieldBasis": "鑑定の根拠",
     "askLeft": "質問",
     "askDays": "{count}日目",
     "askLeftLabel": "残りの質問 {count}回",

@@ -437,6 +437,8 @@
     "sajuSceneAlt": "Сцена саджу с {name}",
     "shareQuestionBonus": "+1 вопрос",
     "askFromResult": "Спросить об этом результате",
+    "askAboutField": "Спросить: {field}",
+    "fieldBasis": "Основа толкования",
     "askLeft": "Вопросы",
     "askDays": "День {count}",
     "askLeftLabel": "Осталось вопросов: {count}",

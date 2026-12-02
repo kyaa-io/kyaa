@@ -639,6 +639,47 @@ function fieldBasis(field: FortuneField, tenGod: TenGod, relation: string) {
   return `${seat} 자리 · ${tie}`;
 }
 
+/** 분야 근거 줄의 영어·일본어판. 구조는 fieldBasis 와 같다(그 분야가 보는 기운과 오늘 들어온 기운의 사이). 다른 언어는 null. */
+const basisCopy = {
+  en: {
+    group: { peer: "self energy", output: "expressive energy", wealth: "wealth energy", duty: "duty energy", resource: "nurturing energy" },
+    relation: { 육합: "pair up", 삼합: "join forces", 반합: "half join", 충: "clash head-on", 형: "wear on each other", 해: "cross paths", 원진: "feel distant", 복음: "repeat the same sign", 없음: "neither clash nor help" },
+    love: (rel: string) => `Love seat · your chart and today ${rel}`,
+    seat: (seat: string, tie: string) => `${seat[0].toUpperCase()}${seat.slice(1)} seat · ${tie}`,
+    tie: [
+      (seat: string) => `today brings more ${seat}`,
+      (seat: string, today: string) => `today’s ${today} feeds your ${seat}`,
+      (seat: string, today: string) => `today’s ${today} holds back your ${seat}`,
+      (seat: string, today: string) => `your ${seat} holds back today’s ${today}`,
+      (seat: string, today: string) => `your ${seat} flows into today’s ${today}`,
+    ],
+  },
+  ja: {
+    group: { peer: "自分と同じ気", output: "表現する気", wealth: "財の気", duty: "責任の気", resource: "満たしてくれる気" },
+    relation: { 육합: "手を組む", 삼합: "力を合わせる", 반합: "半分手を取る", 충: "正面からぶつかる", 형: "互いに削り合う", 해: "すれ違う", 원진: "よそよそしい", 복음: "同じ文字が重なる", 없음: "ぶつかりも助けもない" },
+    love: (rel: string) => `恋愛の座 · 命式と今日が${rel}`,
+    seat: (seat: string, tie: string) => `${seat}の座 · ${tie}`,
+    tie: [
+      (seat: string) => `今日も${seat}が入り、力が重なる日`,
+      (seat: string, today: string) => `今日入った${today}が${seat}を育てる日`,
+      (seat: string, today: string) => `今日入った${today}が${seat}を抑える日`,
+      (seat: string, today: string) => `${seat}が今日入った${today}を抑える日`,
+      (seat: string, today: string) => `${seat}が今日入った${today}へ流れる日`,
+    ],
+  },
+} as const;
+
+export function localizedFieldBasis(locale: string, field: FortuneField, evidence: Pick<FortuneEvidence, "tenGod" | "relation">) {
+  if (locale !== "en" && locale !== "ja") return null;
+  if (!isTenGod(evidence.tenGod)) return null;
+  const copy = basisCopy[locale];
+  if (field === "love") return copy.love(copy.relation[relationOf(evidence.relation)]);
+  const seat = copy.group[fieldSeat[field]];
+  const today = copy.group[groupOf[evidence.tenGod]];
+  const gap = (groups.indexOf(fieldSeat[field]) - groups.indexOf(groupOf[evidence.tenGod]) + 5) % 5;
+  return copy.seat(seat, copy.tie[gap](seat, today));
+}
+
 /** 질문하기에서 '왜'를 물었을 때 덧붙이는 근거(말투는 부르는 쪽이 고른다). */
 export function fortuneWhy(evidence: FortuneEvidence) {
   return isTenGod(evidence.tenGod)

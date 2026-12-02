@@ -437,6 +437,8 @@
     "sajuSceneAlt": "和{name}的八字场景",
     "shareQuestionBonus": "提问次数 +1",
     "askFromResult": "用这个结果提问",
+    "askAboutField": "问问{field}",
+    "fieldBasis": "解读依据",
     "askLeft": "提问",
     "askDays": "第 {count} 天",
     "askLeftLabel": "剩余提问 {count} 次",

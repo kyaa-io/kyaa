@@ -437,6 +437,8 @@
     "sajuSceneAlt": "ฉากดวงสี่เสากับ {name}",
     "shareQuestionBonus": "สิทธิ์ถาม +1",
     "askFromResult": "ถามจากผลนี้",
+    "askAboutField": "ถามเรื่อง{field}",
+    "fieldBasis": "ที่มาของคำทำนาย",
     "askLeft": "คำถาม",
     "askDays": "วันที่ {count}",
     "askLeftLabel": "เหลือคำถาม {count} ครั้ง",

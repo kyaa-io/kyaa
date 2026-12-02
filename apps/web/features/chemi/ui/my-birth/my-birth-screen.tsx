@@ -261,9 +261,13 @@ function QuestionContextCard({ locale, copy }: { locale: AppLocale; copy: MyBirt
   const [confirm, setConfirm] = useState(false);
   const detailsCopy = questionContextCopy[locale];
   if (state.status === "loading") return null;
-  if (state.status === "error") return <FanAction variant="text" onClick={retry}>
-    {detailsCopy.retry}
-  </FanAction>;
+  if (state.status === "error") return <FanSurface as="section" className={`${styles.card} ${styles.questionContext}`} aria-labelledby="my-question-context">
+    <div className={styles.sechead}><FanHeading id="my-question-context">{detailsCopy.title}</FanHeading></div>
+    <div className={styles.cardState} role="alert">
+      <FanText as="p" role="meta">{copy.loadFail}</FanText>
+      <FanAction variant="neutral" size="sm" onClick={retry}>{copy.retry}</FanAction>
+    </div>
+  </FanSurface>;
   if (!state.data.length) return null;
   async function remove() {
     setBusy(true);

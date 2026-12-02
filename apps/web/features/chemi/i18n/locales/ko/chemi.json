@@ -437,6 +437,8 @@
     "sajuSceneAlt": "{name}의 사주 장면",
     "shareQuestionBonus": "질문 +1",
     "askFromResult": "이 결과로 질문하기",
+    "askAboutField": "{field} 물어보기",
+    "fieldBasis": "풀이 근거",
     "askLeft": "질문",
     "askDays": "{count}일째",
     "askLeftLabel": "남은 질문 {count}개",

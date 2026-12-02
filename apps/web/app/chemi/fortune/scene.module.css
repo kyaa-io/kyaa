@@ -437,3 +437,12 @@
   border-radius: 0;
   background: none;
 }
+
+/* 불러오기 실패: 그림 없이 오류 상태만(높이·바탕 없음). */
+.stage[data-failed] {
+  min-height: 0;
+  align-self: start;
+  align-items: start;
+  padding-block: var(--space-8);
+  background: none;
+}
