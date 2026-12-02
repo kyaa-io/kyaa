@@ -281,14 +281,14 @@ function QuestionContextCard({ locale, copy }: { locale: AppLocale; copy: MyBirt
       setBusy(false);
     }
   }
-  return <FanSurface as="section" className={styles.card} aria-labelledby="my-question-context">
+  return <FanSurface as="section" className={`${styles.card} ${styles.questionContext}`} aria-labelledby="my-question-context">
     <div className={styles.sechead}>
       <FanHeading id="my-question-context">{ko ? "질문에 쓰는 선택 정보" : "Optional question details"}</FanHeading>
       <FanAction variant="text" size="sm" className={styles.push} onClick={() => setConfirm(true)}>
         {ko ? "선택 정보 지우기" : "Delete optional details"}
       </FanAction>
     </div>
-    <FanText as="p" role="body">{state.data.map((value) => contextLabels[value][locale]).join(" · ")}</FanText>
+    <FanText as="p" role="body" className={styles.questionValues}>{state.data.map((value) => contextLabels[value][locale]).join(" · ")}</FanText>
     {confirm && <FanDialog
       open
       onOpenChange={(open) => { if (!open && !busy) setConfirm(false); }}

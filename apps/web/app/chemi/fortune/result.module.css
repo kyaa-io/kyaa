@@ -538,3 +538,7 @@
   padding: 0;
   margin-block-end: var(--space-2);
 }
+
+.contextChips button {
+  min-block-size: 44px;
+}

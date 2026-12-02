@@ -579,7 +579,7 @@ export function FortuneResult({
           trackHistory={false}
         >
           <FanText as="p" role="meta">{questionContextCopy[locale].cost}</FanText>
-          {askLeft !== null && <FanText as="p" role="item">{uiText("askCount", { count: askLeft })}</FanText>}
+          {askLeft !== null && <FanText as="p" role="item">{questionContextCopy[locale].remaining.replace("{count}", new Intl.NumberFormat(locale).format(askLeft))}</FanText>}
           {(questionField === "work" || questionField === "love") && <fieldset disabled={contextBusy} className={styles.contextFields}>
             <legend>{questionContextCopy[locale][questionField]}</legend>
             <div className={styles.contextChips}>

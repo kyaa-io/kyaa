@@ -103,3 +103,11 @@
   inset-block-end: 2px;
   inset-inline: 0;
 }
+
+@media (min-width: 80rem) {
+  .metrics {
+    inline-size: 100%;
+    grid-template-columns: repeat(2, minmax(0, 24rem));
+    column-gap: var(--space-4);
+  }
+}

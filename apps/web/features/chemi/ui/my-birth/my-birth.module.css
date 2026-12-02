@@ -5,6 +5,8 @@
 .columns { display: grid; gap: var(--space-6); }
 .maincol { display: grid; align-content: start; gap: var(--space-6); min-width: 0; }
 .card { display: grid; gap: var(--space-4); }
+.questionContext { gap: var(--space-2); }
+.questionValues { margin: 0; }
 .sechead { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; }
 .screen .push { flex: none; width: auto; margin-left: auto; }
 /* 값 옆 '넣기': 줄 높이를 늘리지 않고 누르는 영역만 44로 */
