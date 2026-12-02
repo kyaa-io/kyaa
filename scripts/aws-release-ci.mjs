@@ -10,7 +10,7 @@ function trusted(run, workflow, sha, branch, id) {
   return run;
 }
 
-export async function waitForRequiredCi(sha, { sourceRunId, githubCall = github, timeoutMs = 40 * 60_000, pollMs = 30_000, missingGraceMs = 120_000, maxPages = 10, failFastOnly = false, now = Date.now, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) {
+export async function waitForRequiredCi(sha, { sourceRunId, githubCall = github, timeoutMs = 40 * 60_000, pollMs = 30_000, missingGraceMs = 120_000, maxPages = 10, fallbackPages = 3, failFastOnly = false, now = Date.now, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sha ?? '')) fail('INVALID_SOURCE_SHA');
   let started = now();
   let beforeDeadline = () => {};
@@ -22,7 +22,7 @@ export async function waitForRequiredCi(sha, { sourceRunId, githubCall = github,
     if (source.head_sha !== sha) fail('SOURCE_RUN_SHA_MISMATCH');
     branch = source.head_branch;
   }
-  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || !Number.isFinite(pollMs) || pollMs <= 0 || !Number.isFinite(missingGraceMs) || missingGraceMs < 0 || !Number.isSafeInteger(maxPages) || maxPages < 1 || maxPages > 10) fail('INVALID_CI_WAIT_OPTIONS');
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || !Number.isFinite(pollMs) || pollMs <= 0 || !Number.isFinite(missingGraceMs) || missingGraceMs < 0 || !Number.isSafeInteger(maxPages) || maxPages < 1 || maxPages > 10 || !Number.isSafeInteger(fallbackPages) || fallbackPages < 0 || fallbackPages > 10) fail('INVALID_CI_WAIT_OPTIONS');
   started = now();
   deadlineActive = true;
   beforeDeadline = () => { if (now() - started >= timeoutMs) fail('REQUIRED_CI_TIMEOUT'); };
@@ -38,6 +38,21 @@ export async function waitForRequiredCi(sha, { sourceRunId, githubCall = github,
       }
       if (response.workflow_runs.length < 100) break;
       if (page === maxPages) fail('CI_PAGINATION_LIMIT');
+    }
+    if (!latest) {
+      // GitHub's head_sha filter can lag or miss a run that the plain branch list already shows (12/03: run 46928345411).
+      // Look through the newest push runs ourselves; every match still has to pass trusted().
+      for (let page = 1; page <= fallbackPages; page++) {
+        beforeDeadline();
+        const response = await read(`/actions/workflows/${workflow.split('/').at(-1)}/runs?branch=${encodeURIComponent(branch)}&event=push&per_page=100&page=${page}`);
+        if (!Array.isArray(response?.workflow_runs) || response.workflow_runs.length > 100) fail('INVALID_CI_RUN_LIST');
+        for (const candidate of response.workflow_runs) {
+          if (candidate?.head_sha !== sha) continue;
+          trusted(candidate, workflow, sha, branch);
+          if (!latest || candidate.id > latest.id || (candidate.id === latest.id && candidate.run_attempt > latest.run_attempt)) latest = candidate;
+        }
+        if (response.workflow_runs.length < 100) break;
+      }
     }
     if (!latest) {
       if (failFastOnly) return null;
