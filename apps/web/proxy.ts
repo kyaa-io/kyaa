@@ -7,7 +7,7 @@ import { adsenseEnabled, awsStorageContentSecurityPolicy, gleamWidgetPaths, priv
 import { isAwsHosting } from "./server/config/hosting";
 import { releaseSha } from "./server/config/release-sha";
 import { readGa4MeasurementId } from "./features/analytics/domain/ga4-id";
-import { isNativeAppAvailable, openAppWebPath } from "./server/app-link/open-app-redirect";
+import { openAppWebPath } from "./server/app-link/open-app-redirect";
 import { isCrawlerUserAgent } from "./seo/bots";
 import { requiresGoogleBrowserHandoff } from "./components/login-browser-policy";
 import { CARRY_COOKIE, CARRY_TTL_SECONDS } from "./features/analytics/domain/carry-param";
@@ -78,8 +78,8 @@ export function proxy(request: NextRequest): NextResponse {
     if (isPrivatePath(request.nextUrl.pathname)) response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
   }
-  // Before the native app is released, the "continue in the app" screen has nothing to offer. Old links keep working.
-  if (request.nextUrl.pathname === "/open-app" && (request.method === "GET" || request.method === "HEAD") && !isNativeAppAvailable()) {
+  // kyaa is a web service: old "open in app" links (shared posts, stored notifications) go straight to the web page they pointed to.
+  if (request.nextUrl.pathname === "/open-app" && (request.method === "GET" || request.method === "HEAD")) {
     // An absolute Location: the production proxy rejects a relative one (TypeError: Invalid URL → 500).
     const response = NextResponse.redirect(new URL(openAppWebPath(request.nextUrl.searchParams), request.nextUrl), 302);
     response.headers.set("Cache-Control", "private, no-store");

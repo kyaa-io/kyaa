@@ -17,21 +17,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const SAFE_VALUE = /^[\p{L}\p{N}._~-]{1,100}$/u;
 const LOCALES = new Set(["ko", "en", "ja", "zh-Hans", "zh-Hant", "es", "id", "vi", "th", "pt", "fr", "ru"]);
 
+/** Where an old `/open-app?returnTo=` link points on this site. */
 export type AppLinkDestination = {
   returnTo: string;
-  appUrl: string;
   valid: boolean;
-  kind: "passport" | "creator" | "live" | "benefit" | "content";
   webReturnTo?: string;
 };
-
-function destinationKind(pathname: string): AppLinkDestination["kind"] {
-  if (/^\/s\/[a-f0-9]{32}$/i.test(pathname)) return "passport";
-  if (/^\/live\//.test(pathname)) return "live";
-  if (/^\/(?:benefits|my\/raffles)(?:\/|$)/.test(pathname)) return "benefit";
-  if (/^\/c\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/|$)/i.test(pathname)||/^\/(?!my$|settings$|community$|guide$|privacy$|terms$|benefits$|live$|passports$|celebrities$|notifications$|bias$|pages$)[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(pathname)) return "creator";
-  return "content";
-}
 
 function normalizedKey(value: string) { return value.toLowerCase().replaceAll(/[-_]/g, ""); }
 function safeQueryValue(key:string,value:string){
@@ -67,25 +58,10 @@ export function safeAppReturnTo(value: string | string[] | null | undefined): st
 export function resolveAppLinkDestination(value: string | string[] | null | undefined): AppLinkDestination {
   const safe = safeAppReturnTo(value);
   const returnTo = safe ?? "/";
-  const url = new URL("kyaa-app:///open");
-  url.searchParams.set("returnTo", returnTo);
   const path = new URL(returnTo, LOCAL_ORIGIN).pathname;
-  return { returnTo, appUrl: url.toString(), valid: safe !== null, kind: destinationKind(path),
+  return { returnTo, valid: safe !== null,
     ...(/^\/c\/([a-z0-9]+(?:-[a-z0-9]+)*)\/clips\/[0-9a-f-]{36}$/i.test(path) ? { webReturnTo: path.split("/").slice(0,3).join("/") } : {}),
     ...(/^\/(?:participation|people|messages|support|activities)\//.test(path) ? { webReturnTo: "/" } : {}),
     // The stamp shelf has no page of its own on the web, and MY draws no #community-stamps section. The passports show the stamps (per creator).
     ...(path === "/my/community-stamps" ? { webReturnTo: "/passports" } : {}) };
-}
-
-function appStoreUrl(value: string | undefined) {
-  if (!value) return null;
-  try { const url = new URL(value); return url.protocol === "https:" && url.hostname === "apps.apple.com" && /\/id\d+$/.test(url.pathname) ? url.toString() : null; } catch { return null; }
-}
-function playStoreUrl(value: string | undefined) {
-  if (!value) return null;
-  try { const url = new URL(value), ids = url.searchParams.getAll("id"); return url.protocol === "https:" && url.hostname === "play.google.com" && url.pathname === "/store/apps/details" && ids.length === 1 && /^[A-Za-z][A-Za-z0-9_.]{2,199}$/.test(ids[0]) ? url.toString() : null; } catch { return null; }
-}
-
-export function readKyaaStoreLinks(environment:Readonly<Record<string,string|undefined>> = process.env) {
-  return { apple: appStoreUrl(environment.NEXT_PUBLIC_KYAA_APP_STORE_URL), google: playStoreUrl(environment.NEXT_PUBLIC_KYAA_PLAY_STORE_URL) };
 }

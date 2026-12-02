@@ -1,18 +1,11 @@
-import { readKyaaStoreLinks, resolveAppLinkDestination } from "./destination-core";
+import { resolveAppLinkDestination } from "./destination-core";
 
 const LOCAL_ORIGIN = "https://byus.local";
 const CARRIED_KEYS = ["locale", "utm_source", "utm_medium", "utm_campaign", "utm_content"] as const;
 const CARRIED_VALUE = /^[\p{L}\p{N}._~-]{1,100}$/u;
 
-/** The native app counts as released only when the server flag is on and at least one store link is set. */
-export function isNativeAppAvailable(environment: Readonly<Record<string, string | undefined>> = process.env): boolean {
-  if (environment.NATIVE_APP_AVAILABLE !== "true") return false;
-  const stores = readKyaaStoreLinks(environment);
-  return Boolean(stores.apple || stores.google);
-}
-
 /**
- * Same-origin web path for an `/open-app` request made before the app exists.
+ * Same-origin web path for an old `/open-app` link (kyaa is a web service; the link now lands on the page it pointed to).
  * Only a destination the app-link rules accept is followed; anything else goes home.
  * The destination keeps its own query and hash. Outer locale and UTM values are added only when missing.
  */

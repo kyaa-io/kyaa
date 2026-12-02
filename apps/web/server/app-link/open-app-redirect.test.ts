@@ -1,20 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { isNativeAppAvailable, openAppWebPath } from "./open-app-redirect";
+import { openAppWebPath } from "./open-app-redirect";
 
-const apple = "https://apps.apple.com/kr/app/kyaa/id123456789";
 const passport = "/s/0123456789abcdef0123456789abcdef";
 const via = (returnTo: string, extra = "") => openAppWebPath(`returnTo=${encodeURIComponent(returnTo)}${extra}`);
-
-describe("native app availability", () => {
-  it("needs the flag and at least one valid store link", () => {
-    expect(isNativeAppAvailable({})).toBe(false);
-    expect(isNativeAppAvailable({ NEXT_PUBLIC_KYAA_APP_STORE_URL: apple })).toBe(false);
-    expect(isNativeAppAvailable({ NATIVE_APP_AVAILABLE: "true" })).toBe(false);
-    expect(isNativeAppAvailable({ NATIVE_APP_AVAILABLE: "true", NEXT_PUBLIC_KYAA_APP_STORE_URL: "https://example.test/id1" })).toBe(false);
-    expect(isNativeAppAvailable({ NATIVE_APP_AVAILABLE: "1", NEXT_PUBLIC_KYAA_APP_STORE_URL: apple })).toBe(false);
-    expect(isNativeAppAvailable({ NATIVE_APP_AVAILABLE: "true", NEXT_PUBLIC_KYAA_APP_STORE_URL: apple })).toBe(true);
-  });
-});
 
 describe("open-app web redirect target", () => {
   it("follows a safe same-origin destination and keeps its own query and hash", () => {
