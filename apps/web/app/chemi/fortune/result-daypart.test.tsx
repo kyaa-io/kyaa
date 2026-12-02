@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { koreanDay } from "@/features/chemi/ui/result/daypart-note";
 import { FortuneResult } from "./result";
@@ -117,11 +117,14 @@ it("records each opened note once and a revisit with the number of open notes", 
   stubReading(koreanDay(new Date()), true);
   render(<FortuneResult locale="ko" />);
   await screen.findByRole("heading", { level: 1 });
-  expect(sendSoon.mock.calls).toEqual([
-    ["chemi_daypart_revisit", { opened: 2 }],
-    ["chemi_daypart_open", { period: "morning" }],
-    ["chemi_daypart_open", { period: "afternoon" }],
-  ]);
+  // 제목이 뜬 순간에는 기록하는 효과가 아직 돌지 않았을 수 있다(부하가 큰 게이트에서 빈 배열로 실패). 효과가 끝날 때까지 기다린다.
+  await waitFor(() =>
+    expect(sendSoon.mock.calls).toEqual([
+      ["chemi_daypart_revisit", { opened: 2 }],
+      ["chemi_daypart_open", { period: "morning" }],
+      ["chemi_daypart_open", { period: "afternoon" }],
+    ]),
+  );
 });
 
 it("records nothing for a past day", async () => {
@@ -129,5 +132,8 @@ it("records nothing for a past day", async () => {
   stubReading("2000-01-01", true);
   render(<FortuneResult locale="ko" />);
   await screen.findByRole("heading", { level: 1 });
+  // 칸이 모두 열린 뒤 효과가 돌 시간을 주고 확인해야 '기록 없음'이 효과가 돌기 전의 빈손으로 통과하지 않는다.
+  await waitFor(() => expect(notes().map(([state]) => state)).toEqual(["open", "open", "open"]));
+  await new Promise((resolve) => setTimeout(resolve, 20));
   expect(sendSoon).not.toHaveBeenCalled();
 });
