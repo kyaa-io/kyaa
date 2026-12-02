@@ -9,6 +9,7 @@
 [data-passport-book] .head { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [data-passport-book] .pageHead:not(:has(nav)) { min-height: 0; }
 @media (min-width: 1024px) { [data-passport-book] .slots { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
+@media (width < 48rem) { [data-passport-book] .art { width: 56px; height: 56px; } }
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); }
 .head h2 { margin: 0; font-size: var(--fan-section-size); font-weight: var(--fan-section-weight); letter-spacing: var(--fan-heading-tracking); line-height: var(--fan-heading-leading); min-width: 0; overflow-wrap: anywhere; }
 .hearts { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); font-size: var(--fan-description-size); font-weight: var(--fan-item-title-weight); }

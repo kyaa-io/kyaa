@@ -32,6 +32,7 @@ import { fanTierBadgeSrc } from "@/features/rewards/ui/fan-tier-badge";
 import type { AppLocale } from "@/i18n/locales";
 import type { MySummary } from "../domain/my-summary";
 import { myHomeText } from "./my-home-copy";
+import paper from "@/components/fan-ui/passport-paper.module.css";
 import styles from "./my-passport-card.module.css";
 
 type Creator = MySummary["creators"][number];
@@ -212,7 +213,7 @@ export function MyPassportCard({ creators, selectedSlug, onSelect, communityStam
 
 /** MY 패스포트 카드와 같은 외곽. 패스포트 상세가 제목 줄 없이 같은 몸통을 담는다. */
 export function PassportBookCard({ label, children }: { label: string; children: ReactNode }) {
-  return <section className={`${styles.card} ${styles.myCard}`} aria-label={label} data-passport-book-card="">{children}</section>;
+  return <section className={`${paper.palette} ${styles.card} ${styles.myCard}`} aria-label={label} data-passport-book-card="">{children}</section>;
 }
 
 /** 여권 정보 한 줄: 이름표(라벨)와 값을 칸마다 쌓는다. */
