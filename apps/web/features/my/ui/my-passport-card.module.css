@@ -111,3 +111,8 @@
   .myCard > .body { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; column-gap:var(--space-8); }
   .myCard .facts { align-content:start; }
 }
+/* 패스포트 상세 카드는 도장 줄이 없어 활동 기록이 짧다: PC에서 그림 옆 가운데에 둔다. */
+@media (min-width:1024px) {
+  .myCard[data-passport-book-card] > .body { align-items:center; }
+  .myCard[data-passport-book-card] .facts { align-content:center; }
+}

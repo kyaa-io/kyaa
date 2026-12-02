@@ -6,8 +6,9 @@
 /* kyaa 워드마크를 표지의 금박 한 색으로 찍는다. */
 .logo { display: block; flex: none; width: 56px; height: var(--space-6); background: currentColor; mask: url("/images/guest-home/kyaa-wordmark.svg") center / contain no-repeat; }
 /* 제본선: 표지에 붙은 쪽에 짙은 종이 띠. */
-.stampLeaf { position: relative; isolation: isolate; min-width: 0; padding: var(--space-4) var(--space-3); border-top: var(--space-1) solid var(--passport-paper-deep); }
-.watermark { position: absolute; z-index: -1; right: calc(var(--space-8) * -1); bottom: calc(var(--space-8) * -1); width: 160px; height: 160px; opacity: .35; pointer-events: none; }
+.stampLeaf { position: relative; isolation: isolate; overflow: hidden; min-width: 0; padding: var(--space-4) var(--space-3); border-top: var(--space-1) solid var(--passport-paper-deep); }
+/* 종이 오른쪽 위 모서리에 kyaa 직인이 반쯤 찍혀 있다. 도장 칸과 겹치지 않게 모서리 밖으로 걸친다. */
+.watermark { position: absolute; z-index: -1; top: calc(var(--space-16) * -1); right: calc(var(--space-12) * -1); width: 128px; height: 128px; opacity: .35; pointer-events: none; }
 
 @media (min-width: 768px) {
   .stampLeaf { padding: var(--space-5); }
@@ -15,9 +16,8 @@
 @media (min-width: 1024px) {
   .book { grid-template-columns: 60px minmax(0, 1fr); }
   .cover { flex-direction: column; justify-content: flex-start; gap: var(--space-3); padding: var(--space-4) 0; }
-  .cover span { writing-mode: vertical-rl; }
+  .cover :is(span, strong) { writing-mode: vertical-rl; }
   .cover .coverNo { margin-inline-start: 0; margin-block-start: auto; }
   .logo { width: var(--space-12); height: var(--space-6); }
   .stampLeaf { padding: var(--space-6); border-top: 0; background: linear-gradient(90deg, var(--passport-paper-deep), var(--passport-paper) 28px); }
-  .watermark { width: 220px; height: 220px; }
 }

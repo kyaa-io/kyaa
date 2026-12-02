@@ -495,11 +495,6 @@
 .sectionHeading p {
   margin: 0;
 }
-.sectionHeading h2 {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
 .sectionHeading p {
   color: var(--muted);
   font-size: var(--fan-metadata-size);
@@ -999,7 +994,15 @@
 .collectionHeading .issuedCount { grid-column:1 / -1; grid-row:2; color:var(--color-muted); }
 
 /* 패스포트 상세 제목 줄: 최애 찾기와 X 공유를 오른쪽에 나란히 두고, 여권 카드가 첫 화면에 들도록 제목 아래를 16으로 줄인다(대표 제보 196837). */
-.headingActions { display:flex; flex:none; align-items:center; gap:var(--space-2); }
+.headingActions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:var(--space-2); margin-inline-start:auto; }
+.heading:has(.headingActions) .headingRow { flex-wrap:wrap; row-gap:var(--space-2); }
 .heading:has(.headingActions) { margin-bottom:var(--space-4); }
 .main:has(.headingActions) { padding-top:var(--space-6); }
 .main:has(.headingActions) [data-passport-book] { margin-top:var(--space-6); }
+/* 1024px부터 스탬프 모음과 최근 활동을 두 칸으로 나란히 둔다(빈 띠 없이). */
+@media (min-width:1024px) {
+  .recordColumns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; column-gap:var(--space-8); }
+}
+/* 상세의 등급 길 카드: 팬 점수는 카드 제목 줄 오른쪽에 작게 붙는다(아래 빈 줄 없이). */
+[data-fan-tier-journey] .heroFacts { grid-template-columns:none; grid-auto-flow:column; border-block:0; }
+[data-fan-tier-journey] .heroFacts a { min-height:var(--min-target); padding:0 var(--space-2); justify-items:end; }

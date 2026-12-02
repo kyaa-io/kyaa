@@ -1,6 +1,7 @@
 "use client";
 
 import { FanText } from "@/components/fan-ui/fan-text";
+import { FanAction } from "@/components/fan-ui/fan-action";
 import { toContentLocale } from "@/i18n/locales";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanNumUnit } from "@/components/fan-ui/fan-num-unit";
@@ -287,7 +288,7 @@ function PassportDetailCard({ passport, locale, fanName, fallbackCount, starLabe
   return <PassportBookCard label={`${passport.celebrity.name} Fan Passport`}>
     <PassportBookBody passportId={passport.id} celebrity={celebrity} tier={passport.score.level} stageKey={stage?.current.key ?? null}
       tierName={stage ? fanStageLabel(locale, stage.current) : passport.display.level} tierStep={nextTierStep(locale, { stageProgress: stage })} book={book}
-      href={creatorHomeHref(passport.celebrity.slug) + `?locale=${locale}`} bookLabel={starLabel} locale={locale} fallbackCount={fallbackCount}
+      href={creatorHomeHref(passport.celebrity.slug) + `?locale=${locale}`} bookLabel={starLabel} locale={locale} fallbackCount={fallbackCount} slots={false}
       switcher={options.length > 1 && index >= 0 ? (art) => <PassportSwitcher creators={[...options]} index={index} labels={{ title: c.passports, creators: passportBookText(locale, "switcherLabel") }} onSelect={open}>{art}</PassportSwitcher> : undefined}
       error={book.status === "error" ? { message: c.loadError, retryLabel: c.retry, onRetry: book.retry } : null}
       details={<PassportDataLine items={[
@@ -298,9 +299,10 @@ function PassportDetailCard({ passport, locale, fanName, fallbackCount, starLabe
   </PassportBookCard>;
 }
 
-/** 상세 숫자 칸의 스탬프 수. 카드와 같은 값이다. */
+/** 상세 숫자 칸의 스탬프 수. 미션북 정책이 켜져 있으면 위 여권 카드의 '이번 쪽' 칸이 같은 값을 보여 주므로 그리지 않고, 꺼져 있을 때만 받은 스탬프 수를 둔다. */
 function HeroStampFact({ passportId, fallback, locale }: { passportId: string; fallback: number; locale: AppLocale }) {
   const book = usePassportBook(passportId);
+  if (book.status !== "off") return null;
   return <PassportStampFact book={book} fallback={fallback} locale={locale} href={"#mission-book" as Route} />;
 }
 
@@ -411,7 +413,7 @@ function PassportDetailView({ passport, locale, explorerBaseUrl }: { passport: P
   const nextStageLabel = stage?.next ? fanStageLabel(locale, stage.next) : null;
   const fanName = passport.owner.nickname?.trim() || passportBookText(locale, "noNickname");
   const creatorLinkLabel = locale === "ko" ? `${passport.celebrity.name} 최애 페이지 보기` : translate(locale, localizedMessages.m6c1e7c1ea0c2, "View {0} creator page", [passport.celebrity.name]);
-  return <DukjilProvider slug={passport.celebrity.slug} locale={locale} hasPassport><PageHeading title={c.passports} action={<div className={styles.headingActions}><Link className={styles.discoverLink} href={withLocale("/celebrities", locale)}>{c.discover}<ArrowRight aria-hidden="true" /></Link><PassportXShare creator={passport.celebrity} locale={locale} size="sm" /></div>} />
+  return <DukjilProvider slug={passport.celebrity.slug} locale={locale} hasPassport><PageHeading title={c.passports} action={<div className={styles.headingActions}><FanAction variant="secondary" href={withLocale("/celebrities", locale)}>{c.discover}</FanAction><PassportXShare creator={passport.celebrity} locale={locale} /></div>} />
     <PassportDetailCard passport={passport} locale={locale} fanName={fanName} fallbackCount={totalStamps} starLabel={creatorLinkLabel} />
     <PassportBook label={dukjilText(locale, "missionBookTitle")} fanId={passport.id}>
       <PassportStampFace passport={passport} locale={locale} stamps={stampDisplay.stamps} community={communityStamps.state} />
@@ -419,13 +421,14 @@ function PassportDetailView({ passport, locale, explorerBaseUrl }: { passport: P
     <FanTierJourney locale={locale} tier={passport.score.level} stage={stage} creatorName={passport.celebrity.name} currentLabel={currentStageLabel}
       topLabel={c.levelMax} nextAria={`${c.nextLevel}: ${nextStageLabel ?? ""}`}
       me={avatarResource.state.status === "ready" ? <Avatar avatar={avatarResource.state.avatar} imageUrl={avatarResource.state.imageUrl} label="" size={64} tier={passport.score.level} stageKey={stage?.current.key} /> : <AvatarPlaceholder size={64} />}
+      summary={false}
       creator={<CreatorImage locale={locale} slug={passport.celebrity.slug} src={passport.celebrity.image.url} alt={passport.celebrity.image.alt} width={64} height={64} sizes="64px" presentation="avatar" position={passport.celebrity.image.position} photos={passport.celebrity.photos} />}>
       <div className={styles.heroFacts}><Link href="#activity"><strong>{passport.score.points}</strong><small>{c.score}</small></Link><HeroStampFact passportId={passport.id} fallback={totalStamps} locale={locale} /></div>
     </FanTierJourney>
     <section id="tier-history" className={styles.section}><div className={styles.sectionHeading}><FanHeading as="h2">{tierHistoryCopy(locale).title}</FanHeading></div><TierHistoryList passportId={passport.id} locale={locale} /></section>
     {passport.nextBenefit ? <section className={styles.nextBenefit} aria-labelledby="next-benefit-title"><div><span>{passport.nextBenefit.state === "eligible" ? passport.nextBenefit.allocationMode === "application_selection" ? c.participationReady : c.benefitReady : c.benefitLocked}</span><h2 id="next-benefit-title">{c.nextBenefit}: {passport.nextBenefit.title}</h2><p>{passport.nextBenefit.eligibilityLabel}</p>{passport.nextBenefit.missingConditions.length ? <ul>{passport.nextBenefit.missingConditions.map((condition, index) => <li key={`${condition.type}-${index}`}>{missingConditionText(condition, locale)}</li>)}</ul> : null}</div><Link href={withLocale(`/benefits/${passport.nextBenefit.id}`, locale)}>{c.viewBenefit}<ArrowRight aria-hidden="true" /></Link></section> : null}
-    <section id="stamp-book" className={styles.section}><div className={styles.sectionHeading}><h2>{c.stampBook}</h2></div>{totalStamps === 0 || stampDisplay.stamps.length ? stampDisplay.stamps.length ? <div className={styles.stampGrid}>{[...stampDisplay.stamps].sort((a, b) => a.issuedAt.localeCompare(b.issuedAt)).map((stamp) => { if (stamp.type === "first_reaction") return passport.firstReaction ? <FirstLikeStampCard key={stamp.id} celebrityName={passport.celebrity.name} firstReaction={passport.firstReaction} locale={locale} explorerBaseUrl={explorerBaseUrl} /> : null; const stampName = stampTypeLabel(locale, stamp.type); return <Link key={stamp.id} className={styles.stampSlot} href={withLocale(`/stamps/${stamp.id}`, locale)} scroll={false}><div className={styles.stampArtwork}><StampArtwork type={stamp.type} locale={locale} label={stampName} celebrityName={passport.celebrity.name} issuedAt={stamp.issuedAt} points={stamp.points} decorative compact /></div><strong>{stampName}</strong><span>{date(stamp.issuedAt, locale)}</span><ChevronRight className={styles.stampChevron} aria-hidden="true" /></Link>; })}</div> : <div className={styles.inlineEmpty}><CalendarDays aria-hidden="true" /><div><strong>{c.noActivity}</strong></div></div> : null}<CommunityStampCollection locale={locale} creator={passport.celebrity.slug} resource={communityStamps} creatorNames={{ [passport.celebrity.slug]: passport.celebrity.name }}/></section>
-    <section id="activity" className={styles.section}><div className={styles.sectionHeading}><h2>{c.activity}</h2></div>{activities.length ? <ol className={styles.timeline}>{activities.map((item) => <li key={item.id}><span className={styles.timelineDot} /><div><strong>{item.context.live ? item.context.live.linkable ? <Link href={withLocale(`/live/${item.context.live.slug}`, locale)}>{item.context.live.title}</Link> : item.context.live.title : item.display.type}</strong><time dateTime={item.occurredAt}>{item.display.type} · {date(item.occurredAt, locale)}</time></div><b><FanNumUnit>{item.points > 0 ? "+" : ""}{item.points} {c.points}</FanNumUnit></b></li>)}</ol> : <div className={styles.inlineEmpty}><CalendarDays /><div><strong>{c.noActivity}</strong></div></div>}</section>
+    <div className={styles.recordColumns}><section id="stamp-book" className={styles.section}><div className={styles.sectionHeading}><FanHeading as="h2">{c.stampBook}</FanHeading></div>{stampDisplay.stamps.length ? <div className={styles.stampGrid}>{[...stampDisplay.stamps].sort((a, b) => a.issuedAt.localeCompare(b.issuedAt)).map((stamp) => { if (stamp.type === "first_reaction") return passport.firstReaction ? <FirstLikeStampCard key={stamp.id} celebrityName={passport.celebrity.name} firstReaction={passport.firstReaction} locale={locale} explorerBaseUrl={explorerBaseUrl} /> : null; const stampName = stampTypeLabel(locale, stamp.type); return <Link key={stamp.id} className={styles.stampSlot} href={withLocale(`/stamps/${stamp.id}`, locale)} scroll={false}><div className={styles.stampArtwork}><StampArtwork type={stamp.type} locale={locale} label={stampName} celebrityName={passport.celebrity.name} issuedAt={stamp.issuedAt} points={stamp.points} decorative compact /></div><strong>{stampName}</strong><span>{date(stamp.issuedAt, locale)}</span><ChevronRight className={styles.stampChevron} aria-hidden="true" /></Link>; })}</div> : null}<CommunityStampCollection locale={locale} creator={passport.celebrity.slug} resource={communityStamps} creatorNames={{ [passport.celebrity.slug]: passport.celebrity.name }}/></section>
+    <section id="activity" className={styles.section}><div className={styles.sectionHeading}><FanHeading as="h2">{c.activity}</FanHeading></div>{activities.length ? <ol className={styles.timeline}>{activities.map((item) => <li key={item.id}><span className={styles.timelineDot} /><div><strong>{item.context.live ? item.context.live.linkable ? <Link href={withLocale(`/live/${item.context.live.slug}`, locale)}>{item.context.live.title}</Link> : item.context.live.title : item.display.type}</strong><time dateTime={item.occurredAt}>{item.display.type} · {date(item.occurredAt, locale)}</time></div><b><FanNumUnit>{item.points > 0 ? "+" : ""}{item.points} {c.points}</FanNumUnit></b></li>)}</ol> : <div className={styles.inlineEmpty}><CalendarDays /><div><strong>{c.noActivity}</strong></div></div>}</section></div>
     <DigitalDisclosure mint={passport.mint} locale={locale} explorerBaseUrl={explorerBaseUrl} /></DukjilProvider>;
 }
 

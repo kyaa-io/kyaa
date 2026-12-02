@@ -485,10 +485,10 @@ describe("passport fan screens", () => {
     vi.stubGlobal("fetch", fetcher);
     const { container } = render(<PassportDetailScreen id={passport.id} explorerBaseUrl={explorerBaseUrl} />);
 
-    expect(await screen.findByText("내 팬 등급 골드 Ⅱ")).toBeInTheDocument();
-    // 여권 카드의 다음 등급 칸과 아래 등급 여정이 같은 문장을 쓴다.
-    expect(screen.getAllByText("골드 Ⅲ까지 15점")).toHaveLength(2);
-    expect(screen.getByRole("progressbar", { name: "다음 등급: 골드 Ⅲ" })).toHaveAttribute("value", "40");
+    // 지금 등급과 다음 단계는 위 여권 카드 한 곳에만 있다(아래 등급 여정은 길과 숫자만).
+    expect(await screen.findByText("골드 Ⅱ")).toBeInTheDocument();
+    expect(screen.getAllByText("골드 Ⅲ까지 15점")).toHaveLength(1);
+    expect(screen.queryByText("내 팬 등급 골드 Ⅱ")).not.toBeInTheDocument();
     expect([...container.querySelectorAll("img")].some((image) => decodeURIComponent(image.src).includes("/emblem-v2/badge/gold-2.webp"))).toBe(true);
     expect(fetcher.mock.calls.some(([url]) => String(url) === `/api/passports/${passport.id}?locale=ko&tierStages=1`)).toBe(true);
   });

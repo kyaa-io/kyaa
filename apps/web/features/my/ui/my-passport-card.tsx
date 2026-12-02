@@ -110,10 +110,12 @@ type BookBodyProps = {
   fallback?: ReactNode; fallbackCount?: number; error?: { message: string; retryLabel: string; onRetry: () => void } | null;
   /** 활동 기록 끝에 붙는 여권 정보 줄(패스포트 상세). */
   details?: ReactNode;
+  /** false: 아래에 같은 쪽의 9칸과 칸 수를 자세히 펼치는 화면(패스포트 상세)이라 도장 줄과 이번 쪽 칸 게이지를 그리지 않는다. */
+  slots?: boolean;
 };
 
 /** 여권 그림 · 등급 · 스탬프 게이지 · 미션북 9칸. MY의 패스포트 카드와 덕질 탭의 덕질 기록이 같은 부품을 쓴다. 카드 외곽(`.card`)은 부르는 쪽이 둔다. */
-export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierName, tierStep, book, href, bookLabel, locale, switcher, fallback = null, fallbackCount = 0, error = null, details = null }: BookBodyProps) {
+export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierName, tierStep, book, href, bookLabel, locale, switcher, fallback = null, fallbackCount = 0, error = null, details = null, slots = true }: BookBodyProps) {
   const filled = book.page?.filled ?? null;
   const total = book.page?.slots.length ?? 9;
   const filledArt = filledSlotArt(book.page);
@@ -129,14 +131,14 @@ export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierNa
           <Image unoptimized src={fanTierBadgeSrc(stageKey ?? `${tier.toLowerCase()}-1`)} width={32} height={32} alt="" aria-hidden="true" />
           <strong>{tierName}</strong><TierGuideInfo locale={locale}/>
         </p>
-        <div className={styles.progress}>
+        {slots ? <div className={styles.progress}>
           {book.status === "ready" && filled !== null ? <FanCellGauge icon={GAUGE_ICON.ink} text={myHomeText(locale, "stampProgress", [filled, total])} label={myHomeText(locale, "stampProgressFull", [filled, total])} cells={total} filled={filled} /> : book.status === "loading" ? <FanSkeleton width="100%" height={52} /> : null}
-        </div>
+        </div> : null}
         {tierStep ? <div className={styles.progress}><FanCellGauge icon={tierStep.icon} text={tierStep.text} label={tierStep.text} cells={tierStep.cells} filled={tierStep.filled} /></div> : null}
         {details}
       </div>
     </div>
-    {book.status === "ready" && book.page ? <ul className={styles.slots} data-passport-slots="">{book.page.slots.map((slot) => <SlotItem key={slot.slotNo} slot={slot} locale={locale} />)}</ul>
+    {!slots ? null : book.status === "ready" && book.page ? <ul className={styles.slots} data-passport-slots="">{book.page.slots.map((slot) => <SlotItem key={slot.slotNo} slot={slot} locale={locale} />)}</ul>
       : book.status === "loading" ? <div className={styles.slots} data-passport-slots="" aria-hidden="true">{Array.from({ length: 9 }, (_, index) => <span className={styles.slot} key={index}><FanSkeleton shape="circle" width={48} height={48} /><FanSkeleton width={40} height={12} /></span>)}</div>
       : fallback}
     {error ? <div className={styles.state} role="alert"><p>{error.message}</p><FanAction onClick={error.onRetry}>{error.retryLabel}</FanAction></div> : null}

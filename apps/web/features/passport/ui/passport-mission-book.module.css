@@ -2,8 +2,15 @@
 /* Inside the passport book the leaf is the paper. */
 [data-passport-book] .book { margin-top: 0; color: var(--passport-ink); }
 [data-passport-book] .page { padding: 0; border: 0; background: transparent; }
+/* 여권 종이 위의 칸은 카드가 아니라 도장 자리다(레퍼런스 passport-my 1·2): 선·면 없이 도장과 이름·날짜만. 포인트는 칸을 누르면 뜨는 설명 창에 있다. */
+[data-passport-book] .slot { border: 0; background: transparent; }
+[data-passport-book] .slot > .points { display: none; }
+/* 장 이름은 표지 띠에 찍혀 있으므로 제목 줄은 읽기 프로그램과 #mission-book 이동에만 남긴다. 쪽이 하나면 넘김 단추가 없어 쪽 머리를 낮춘다. */
+[data-passport-book] .head { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-passport-book] .pageHead:not(:has(nav)) { min-height: 0; }
+@media (min-width: 1024px) { [data-passport-book] .slots { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); }
-.head h2 { margin: 0; font-size: var(--fan-heading-size); font-weight: var(--fan-heading-weight); letter-spacing: var(--fan-heading-tracking); line-height: var(--fan-heading-leading); min-width: 0; overflow-wrap: anywhere; }
+.head h2 { margin: 0; font-size: var(--fan-section-size); font-weight: var(--fan-section-weight); letter-spacing: var(--fan-heading-tracking); line-height: var(--fan-heading-leading); min-width: 0; overflow-wrap: anywhere; }
 .hearts { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); font-size: var(--fan-description-size); font-weight: var(--fan-item-title-weight); }
 .pages { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
 /* K8: all pages share one cell; the book takes the tallest. Only the current one is seen. */
