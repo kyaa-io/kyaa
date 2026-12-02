@@ -28,11 +28,16 @@
 
 .trigger > span { display: inline-flex; align-items: center; gap: var(--space-1); }
 
-.trigger[data-header-status] {
+/* 제보 196514: 등급(→ MY)과 마일리지(→ 굿즈)는 두 링크이고, 한 링크 안 간격(4)보다 한 단계 넓은 8로 띄운다. */
+.status {
+  display: inline-flex;
   flex: 0 1 auto;
+  align-items: center;
+  gap: var(--space-2);
   min-width: 44px;
   max-width: 182px;
-  padding-inline: 0;
 }
-.trigger > .value { flex: none; gap: var(--space-1); }
+.status > .trigger { padding-inline: 0; border-width: 0; }
+.status > .trigger:has(.grade) { flex: 0 1 auto; min-width: 0; }
+.status > .trigger > .value { flex: none; gap: var(--space-1); }
 .trigger > .grade { flex: 0 1 auto; min-width: 0; }

@@ -1,11 +1,14 @@
 import type { AppLocale } from "@/i18n/locales";
 import type { PastEventKey, PastEventMetricKind } from "./domain";
 
-type Section = "past" | "watchViral" | "inquire" | "ad" | "loadError" | "retry" | "showLess" | "instagramAsOf";
+type Section = "past" | "done" | "live" | "shorts" | "brands" | "inquire" | "ad" | "loadError" | "retry" | "showLess" | "instagramAsOf";
 
 const sections: Record<Section, Record<AppLocale, string>> = {
   past: { ko: "지난 이벤트", en: "Past events", ja: "過去のイベント", "zh-Hans": "往期活动", "zh-Hant": "往期活動", es: "Eventos anteriores", id: "Event sebelumnya", vi: "Sự kiện đã qua", th: "กิจกรรมที่ผ่านมา", pt: "Eventos anteriores", fr: "Événements passés", ru: "Прошедшие события", mn: "Өмнөх арга хэмжээ" },
-  watchViral: { ko: "바이럴 숏츠 보기", en: "Watch viral shorts", ja: "バイラルショートを見る", "zh-Hans": "观看热门短视频", "zh-Hant": "觀看熱門短影音", es: "Ver shorts virales", id: "Lihat shorts viral", vi: "Xem Shorts lan truyền", th: "ดูคลิปไวรัล", pt: "Ver shorts virais", fr: "Voir les shorts viraux", ru: "Смотреть вирусные шортсы", mn: "Вирал богино бичлэг үзэх" },
+  done: { ko: "완료", en: "Ended", ja: "終了", "zh-Hans": "已结束", "zh-Hant": "已結束", es: "Finalizado", id: "Selesai", vi: "Đã kết thúc", th: "สิ้นสุดแล้ว", pt: "Encerrado", fr: "Terminé", ru: "Завершено", mn: "Дууссан" },
+  live: { ko: "Live", en: "Live", ja: "Live", "zh-Hans": "Live", "zh-Hant": "Live", es: "Live", id: "Live", vi: "Live", th: "Live", pt: "Live", fr: "Live", ru: "Live", mn: "Live" },
+  shorts: { ko: "출연 숏츠·릴스", en: "Creator shorts & reels", ja: "出演ショート・リール", "zh-Hans": "艺人出演短视频", "zh-Hant": "藝人出演短影音", es: "Shorts y reels con creadores", id: "Shorts & reels kreator", vi: "Shorts & reels có creator", th: "คลิปสั้นและรีลที่ครีเอเตอร์ร่วมแสดง", pt: "Shorts e reels com criadores", fr: "Shorts et reels avec les créateurs", ru: "Шортсы и рилсы с креаторами", mn: "Креаторын шортс ба рилс" },
+  brands: { ko: "협찬 브랜드", en: "Sponsor brands", ja: "協賛ブランド", "zh-Hans": "赞助品牌", "zh-Hant": "贊助品牌", es: "Marcas patrocinadoras", id: "Brand sponsor", vi: "Thương hiệu tài trợ", th: "แบรนด์ผู้สนับสนุน", pt: "Marcas patrocinadoras", fr: "Marques partenaires", ru: "Бренды-спонсоры", mn: "Ивээн тэтгэгч брэнд" },
   inquire: { ko: "광고·협업 문의", en: "Ads & partnerships", ja: "広告・コラボのお問い合わせ", "zh-Hans": "广告与合作咨询", "zh-Hant": "廣告與合作洽詢", es: "Consultar publicidad", id: "Tanya iklan & kolaborasi", vi: "Liên hệ quảng cáo", th: "ติดต่อลงโฆษณา", pt: "Falar sobre anúncios", fr: "Nous contacter", ru: "Обсудить рекламу", mn: "Сурталчилгааны лавлагаа" },
   ad: { ko: "광고", en: "Ad", ja: "広告", "zh-Hans": "广告", "zh-Hant": "廣告", es: "Publicidad", id: "Iklan", vi: "Quảng cáo", th: "โฆษณา", pt: "Publicidade", fr: "Publicité", ru: "Реклама", mn: "Сурталчилгаа" },
   loadError: { ko: "지난 이벤트를 불러오지 못했어요.", en: "Couldn’t load past events.", ja: "過去のイベントを読み込めませんでした。", "zh-Hans": "无法加载往期活动。", "zh-Hant": "無法載入往期活動。", es: "No se pudieron cargar los eventos anteriores.", id: "Event sebelumnya gagal dimuat.", vi: "Không tải được sự kiện đã qua.", th: "โหลดกิจกรรมที่ผ่านมาไม่ได้", pt: "Não foi possível carregar os eventos anteriores.", fr: "Impossible de charger les événements passés.", ru: "Не удалось загрузить прошедшие события.", mn: "Өмнөх арга хэмжээг ачаалж чадсангүй." },
@@ -14,6 +17,15 @@ const sections: Record<Section, Record<AppLocale, string>> = {
   // 출처 표기(기준일). `{date}` 자리에 2026.11.28.
   instagramAsOf: { ko: "인스타그램 {date} 기준", en: "Instagram counts as of {date}", ja: "Instagramの数値は{date}時点", "zh-Hans": "Instagram 数据截至 {date}", "zh-Hant": "Instagram 數據截至 {date}", es: "Cifras de Instagram al {date}", id: "Angka Instagram per {date}", vi: "Số liệu Instagram tính đến {date}", th: "ตัวเลข Instagram ณ {date}", pt: "Números do Instagram em {date}", fr: "Chiffres Instagram au {date}", ru: "Данные Instagram на {date}", mn: "Instagram-ийн тоо {date}-ны байдлаар" },
 };
+
+/** 협찬 브랜드 카드의 한 줄. `{name}` 자리에 출연·협업한 크리에이터 이름. */
+const brandRoles: Record<"prize" | "appeared", Record<AppLocale, string>> = {
+  prize: { ko: "{name} 이벤트 경품 협찬", en: "Prize sponsor · {name}", ja: "{name}のイベント景品協賛", "zh-Hans": "{name}活动奖品赞助", "zh-Hant": "{name}活動獎品贊助", es: "Premios del evento de {name}", id: "Sponsor hadiah event {name}", vi: "Tài trợ quà sự kiện của {name}", th: "สนับสนุนของรางวัลกิจกรรม {name}", pt: "Prêmios do evento de {name}", fr: "Lots de l’événement de {name}", ru: "Призы события с {name}", mn: "{name}-ын арга хэмжээний шагнал" },
+  appeared: { ko: "{name} 출연 광고", en: "Ad featuring {name}", ja: "{name}出演の広告", "zh-Hans": "{name}出演的广告", "zh-Hant": "{name}出演的廣告", es: "Anuncio con {name}", id: "Iklan dengan {name}", vi: "Quảng cáo có {name}", th: "โฆษณาที่ {name} ร่วมแสดง", pt: "Anúncio com {name}", fr: "Publicité avec {name}", ru: "Реклама с {name}", mn: "{name} оролцсон сурталчилгаа" },
+};
+export function sponsorBrandRole(locale: AppLocale, role: "prize" | "appeared", name: string) {
+  return brandRoles[role][locale].replace("{name}", name);
+}
 
 export function pastEventsText(locale: AppLocale, key: Section) {
   return sections[key][locale];
@@ -46,6 +58,7 @@ export function pastEventMetricText(locale: AppLocale, kind: PastEventMetricKind
 }
 
 const eventTitles: Record<PastEventKey, Record<AppLocale, string>> = {
+  "signup-raffle": { ko: "신규 가입 US$400 이벤트", en: "New member US$400 giveaway", ja: "新規登録 US$400イベント", "zh-Hans": "新会员 US$400 活动", "zh-Hant": "新會員 US$400 活動", es: "Sorteo de US$400 para nuevos miembros", id: "Event US$400 untuk anggota baru", vi: "Sự kiện US$400 cho thành viên mới", th: "กิจกรรมสมาชิกใหม่ US$400", pt: "Sorteio de US$400 para novos membros", fr: "Tirage de US$400 pour les nouveaux membres", ru: "Розыгрыш US$400 для новых участников", mn: "Шинэ гишүүдийн US$400 тэмцээн" },
   "elina-banksy": { ko: "엘리나 × 뱅크시", en: "Elina × Banksy", ja: "エリナ × バンクシー", "zh-Hans": "Elina × Banksy", "zh-Hant": "Elina × Banksy", es: "Elina × Banksy", id: "Elina × Banksy", vi: "Elina × Banksy", th: "Elina × Banksy", pt: "Elina × Banksy", fr: "Elina × Banksy", ru: "Elina × Banksy", mn: "Elina × Banksy" },
   runmusic: { ko: "RUN&MUSIC 안동", en: "RUN&MUSIC Andong", ja: "RUN&MUSIC 安東", "zh-Hans": "RUN&MUSIC 安东", "zh-Hant": "RUN&MUSIC 安東", es: "RUN&MUSIC Andong", id: "RUN&MUSIC Andong", vi: "RUN&MUSIC Andong", th: "RUN&MUSIC อันดง", pt: "RUN&MUSIC Andong", fr: "RUN&MUSIC Andong", ru: "RUN&MUSIC в Андоне", mn: "RUN&MUSIC Андон" },
   "kyaa-wave": { ko: "kyaa wave", en: "kyaa wave", ja: "kyaa wave", "zh-Hans": "kyaa wave", "zh-Hant": "kyaa wave", es: "kyaa wave", id: "kyaa wave", vi: "kyaa wave", th: "kyaa wave", pt: "kyaa wave", fr: "kyaa wave", ru: "kyaa wave", mn: "kyaa wave" },
@@ -56,6 +69,7 @@ const eventTitles: Record<PastEventKey, Record<AppLocale, string>> = {
 
 /** 경품·방식 한 줄(공개 공지의 수량 그대로). */
 const eventDetails: Partial<Record<PastEventKey, Record<AppLocale, string>>> = {
+  "signup-raffle": { ko: "Visa 기프트카드 17명 · 1인 1응모", en: "17 Visa gift cards · 1 entry each", ja: "Visaギフトカード17名 · 1人1回応募", "zh-Hans": "Visa礼品卡17人 · 每人1次", "zh-Hant": "Visa禮品卡17人 · 每人1次", es: "17 tarjetas regalo Visa · 1 participación", id: "17 kartu hadiah Visa · 1 entri per orang", vi: "17 thẻ quà tặng Visa · 1 lượt mỗi người", th: "บัตรของขวัญ Visa 17 คน · คนละ 1 สิทธิ์", pt: "17 vale-presentes Visa · 1 participação", fr: "17 cartes cadeaux Visa · 1 participation", ru: "17 подарочных карт Visa · 1 участие", mn: "Visa бэлгийн карт 17 · нэг хүнд 1 оролцоо" },
   "elina-banksy": { ko: "관람권 60 · 비피오 케이스 10 · 스태츄 3", en: "60 tickets · 10 BPO cases · 3 statues", ja: "観覧券60 · BPOケース10 · スタチュー3", "zh-Hans": "门票60 · BPO手机壳10 · 雕像3", "zh-Hant": "門票60 · BPO手機殼10 · 雕像3", es: "60 entradas · 10 fundas BPO · 3 estatuas", id: "60 tiket · 10 casing BPO · 3 patung", vi: "60 vé · 10 ốp BPO · 3 tượng", th: "บัตร 60 · เคส BPO 10 · รูปปั้น 3", pt: "60 ingressos · 10 capas BPO · 3 estátuas", fr: "60 billets · 10 coques BPO · 3 statues", ru: "60 билетов · 10 чехлов BPO · 3 статуэтки", mn: "60 тасалбар · 10 BPO гэр · 3 баримал" },
   runmusic: { ko: "스타벅스 1만원 89 · 안동참마요거트 15 · 티켓 로컬바이브", en: "89 Starbucks ₩10,000 · 15 Andong yam yogurts · tickets by Local Vibe", ja: "スタバ1万ウォン89 · 安東山芋ヨーグルト15 · チケットLocal Vibe", "zh-Hans": "星巴克1万韩元89 · 安东山药酸奶15 · 售票 Local Vibe", "zh-Hant": "星巴克1萬韓元89 · 安東山藥優格15 · 售票 Local Vibe", es: "89 Starbucks de ₩10.000 · 15 yogures de Andong · entradas con Local Vibe", id: "89 Starbucks ₩10.000 · 15 yogurt Andong · tiket oleh Local Vibe", vi: "89 Starbucks ₩10.000 · 15 sữa chua Andong · vé qua Local Vibe", th: "สตาร์บัคส์ ₩10,000 89 · โยเกิร์ตอันดง 15 · บัตรโดย Local Vibe", pt: "89 Starbucks de ₩10.000 · 15 iogurtes de Andong · ingressos Local Vibe", fr: "89 cartes Starbucks ₩10 000 · 15 yaourts d’Andong · billets Local Vibe", ru: "89 карт Starbucks на ₩10 000 · 15 йогуртов из Андона · билеты Local Vibe", mn: "Starbucks ₩10,000 89 · Андоны тараг 15 · тасалбар Local Vibe" },
   "kyaa-wave": { ko: "서울 용산 Dragon Hill Lodge", en: "Dragon Hill Lodge, Yongsan, Seoul", ja: "ソウル龍山 Dragon Hill Lodge", "zh-Hans": "首尔龙山 Dragon Hill Lodge", "zh-Hant": "首爾龍山 Dragon Hill Lodge", es: "Dragon Hill Lodge, Yongsan, Seúl", id: "Dragon Hill Lodge, Yongsan, Seoul", vi: "Dragon Hill Lodge, Yongsan, Seoul", th: "Dragon Hill Lodge ยงซาน โซล", pt: "Dragon Hill Lodge, Yongsan, Seul", fr: "Dragon Hill Lodge, Yongsan, Séoul", ru: "Dragon Hill Lodge, Йонсан, Сеул", mn: "Dragon Hill Lodge, Ёнсан, Сөүл" },

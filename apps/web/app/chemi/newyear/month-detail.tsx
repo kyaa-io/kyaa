@@ -11,7 +11,7 @@ import { FanText } from "@/components/fan-ui/fan-text";
 import { ExtraPlayDialog } from "@/features/chemi/ui/extra-play-dialog";
 import { fillCopy } from "@/features/chemi/ui/frame/birth-copy";
 import { calendarLabel } from "@/features/chemi/i18n/calendar-label";
-import { formatMileage } from "@/i18n/format-mileage";
+import { MileageText } from "@/components/fan-ui/mileage-amount";
 import { sajuTerms, pillarLabel } from "../saju/terms-i18n";
 import { gradeKey } from "../fortune/deep/copy";
 import styles from "./result.module.css";
@@ -35,7 +35,6 @@ export function MonthDetail({ month, monthName, months, onOpen, catalog, locale 
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [failed, setFailed] = useState<number>();
-  const price = formatMileage(months.cost, locale);
   const title = fillCopy(copy.monthTitle, { month: monthName });
   const openLabel = fillCopy(copy.openMonth, { month: monthName });
   const fieldName = (field: (typeof fields)[number]) => text[field === "rest" ? "health" : field];
@@ -94,11 +93,11 @@ export function MonthDetail({ month, monthName, months, onOpen, catalog, locale 
     </> : <>
       {failed === month && <FanState inline bodyTitle kind="error" title={copy.monthFailure} />}
       <FanAction loading={busy} onClick={() => months.freeLeft > 0 ? void open() : setConfirm(true)}>
-        {months.freeLeft > 0 ? copy.open : fillCopy(copy.openPrice, { price })}
+        {months.freeLeft > 0 ? copy.open : <MileageText template={copy.openPrice} locale={locale} amounts={{ price: { value: months.cost } }} />}
       </FanAction>
     </>}
     <ExtraPlayDialog open={confirm} onOpenChange={setConfirm} onConfirm={() => void open()} busy={busy}
       locale={locale} points={months.points} cost={months.cost}
-      labels={{ title: openLabel, extra: copy.monthly, pay: fillCopy(copy.spend, { price }) }} />
+      labels={{ title: openLabel, extra: copy.monthly, pay: fillCopy(copy.spend, { price: "{cost}" }) }} />
   </div>;
 }

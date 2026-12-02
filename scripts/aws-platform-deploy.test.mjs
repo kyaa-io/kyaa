@@ -732,3 +732,74 @@ test('next formal deploy renders the live production web task: 4096 MB memory an
   }
   assert.deepEqual(resolved('dev', (c) => { c.parameters.WebHeapLimitMb = 1536; }).options, [{ Name: 'NODE_OPTIONS', Value: '--max-old-space-size=1536' }]);
 });
+
+test('incident observability: ALB access log bucket, WAF request log and sampled requests are template parameters, never hand-set', async () => {
+  const n = await loadTemplate('network');
+  assert.equal(n.Parameters.EnableAlbAccessLogs.Default, 'true');
+  assert.equal(n.Parameters.AlbAccessLogRetentionDays.Default, 30);
+  const bucket = n.Resources.AlbAccessLogBucket;
+  assert.equal(bucket.Properties.LifecycleConfiguration.Rules[0].ExpirationInDays.Ref, 'AlbAccessLogRetentionDays');
+  assert.deepEqual(Object.values(bucket.Properties.PublicAccessBlockConfiguration), [true, true, true, true]);
+  assert.equal(bucket.Properties.BucketEncryption.ServerSideEncryptionConfiguration[0].ServerSideEncryptionByDefault.SSEAlgorithm, 'AES256');
+  const delivery = n.Resources.AlbAccessLogBucketPolicy.Properties.PolicyDocument.Statement.find((s) => s.Sid === 'PublicAlbLogDelivery');
+  assert.equal(delivery.Principal.Service, 'logdelivery.elasticloadbalancing.amazonaws.com');
+  assert.match(delivery.Resource['Fn::Sub'], /\/public-alb\/AWSLogs\/\$\{AWS::AccountId\}\/\*$/);
+  assert.deepEqual(n.Resources.PublicAlb.DependsOn, ['InternetRoute', 'AlbAccessLogBucketPolicy']);
+  const attrs = JSON.stringify(n.Resources.PublicAlb.Properties.LoadBalancerAttributes);
+  for (const key of ['access_logs.s3.enabled', 'access_logs.s3.bucket', 'access_logs.s3.prefix']) assert(attrs.includes(key), key);
+  assert(!JSON.stringify(n.Resources.InternalAlb).includes('access_logs'));
+  for (const environment of ['dev', 'prod']) {
+    const c = config('network', environment);
+    assert.equal(validateConfig(c, n).EnableAlbAccessLogs, 'true');
+    c.parameters.EnableAlbAccessLogs = 'false'; c.parameters.AlbAccessLogRetentionDays = 14; validateConfig(c, n);
+    c.parameters.AlbAccessLogRetentionDays = 0; assert.throws(() => validateConfig(c, n), /AlbAccessLogRetentionDays/);
+  }
+
+  const e = await loadTemplate('edge-security');
+  const sampled = [];
+  JSON.stringify(e.Resources.WebAcl, (key, value) => { if (key === 'SampledRequestsEnabled') sampled.push(value); return value; });
+  assert(sampled.length >= 6 && sampled.every((value) => value === true), 'every WAF rule and the ACL keep sampled requests');
+  assert.equal(e.Parameters.WafLogRetentionDays.Default, 30);
+  assert.equal(e.Resources.WafLogGroup.Properties.LogGroupName['Fn::Sub'], 'aws-waf-logs-byus-${Environment}');
+  const logging = e.Resources.WafLogging.Properties;
+  assert.equal(e.Resources.WafLogging.Condition, 'WafLogsEnabled');
+  assert.match(logging.LogDestinationConfigs[0]['Fn::Sub'], /log-group:\$\{WafLogGroup\}$/);
+  assert(!logging.LogDestinationConfigs[0]['Fn::Sub'].endsWith(':*'));
+  assert.deepEqual(logging.RedactedFields, [{ SingleHeader: { Name: 'cookie' } }, { SingleHeader: { Name: 'authorization' } }, { QueryString: {} }]);
+  for (const environment of ['dev', 'prod']) {
+    const c = config('edge-security', environment);
+    assert.equal(validateConfig(c, e).EnableWafLogs, 'true');
+    c.parameters.WafLogRetentionDays = 7; validateConfig(c, e);
+    c.parameters.WafLogRetentionDays = 31; assert.throws(() => validateConfig(c, e), /WafLogRetentionDays/);
+  }
+});
+
+test('incident observability: RDS slow-query log, Performance Insights and the PostgREST pool wait are template-driven', async () => {
+  const t = await loadTemplate('environment');
+  assert.equal(t.Resources.DatabaseParameters.Properties.Parameters.log_min_duration_statement, '1000');
+  assert.equal(t.Resources.DatabaseParameters.Properties.Parameters.shared_preload_libraries, undefined, 'preload list is the engine default (already holds pg_stat_statements); changing it would need a reboot');
+  assert.equal(t.Resources.Database.Properties.EnablePerformanceInsights, true);
+  assert.equal(t.Resources.Database.Properties.PerformanceInsightsRetentionPeriod, 7);
+  assert.deepEqual(t.Resources.Database.Properties.EnableCloudwatchLogsExports, ['postgresql', 'upgrade']);
+  assert.equal(t.Parameters.PostgrestPoolAcquisitionTimeoutSeconds.Default, 0);
+  const poolEnv = (environment, seconds) => {
+    const c = config('environment', environment);
+    Object.assign(c.parameters, { EnablePostgrest: 'true', PostgrestImageUri: c.parameters.WebImageUri.replace('/byus/web@', '/byus/postgrest@'), PostgrestSecretArn: c.parameters.RuntimeConfigSecretArn.replace('/web-', '/postgrest-') });
+    c.runtimeSecretKeys = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'PRIVY_APP_SECRET', 'POSTGREST_SERVICE_TOKEN'];
+    c.runtimeEnvironment.POSTGREST_URL = 'http://127.0.0.1:3001';
+    if (seconds !== undefined) c.parameters.PostgrestPoolAcquisitionTimeoutSeconds = seconds;
+    const values = validateConfig(c, t);
+    const task = resolveTemplate(renderTemplate(c, t), values);
+    return task.ContainerDefinitions.find((x) => x.Name === 'postgrest').Environment.filter((e) => e.Name === 'PGRST_DB_POOL_ACQUISITION_TIMEOUT');
+  };
+  for (const environment of ['dev', 'prod']) {
+    assert.deepEqual(poolEnv(environment), [], 'default leaves PostgREST at its own 10 second wait, so merging this changes no running task');
+    assert.deepEqual(poolEnv(environment, 3), [{ Name: 'PGRST_DB_POOL_ACQUISITION_TIMEOUT', Value: '3' }]);
+  }
+  for (const environment of ['dev', 'prod']) {
+    const c = config('environment', environment);
+    assert.equal(validateConfig(c, t).PostgrestPoolAcquisitionTimeoutSeconds, '0');
+    c.parameters.PostgrestPoolAcquisitionTimeoutSeconds = 3; assert.equal(validateConfig(c, t).PostgrestPoolAcquisitionTimeoutSeconds, '3');
+    c.parameters.PostgrestPoolAcquisitionTimeoutSeconds = 11; assert.throws(() => validateConfig(c, t), /PostgrestPoolAcquisitionTimeoutSeconds/);
+  }
+});

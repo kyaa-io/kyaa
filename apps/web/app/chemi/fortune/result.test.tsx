@@ -83,14 +83,13 @@ it("copies the public share URL and records completion only after a successful c
   expect(screen.getAllByText("좋은 날")).toHaveLength(1);
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("좋아하는 일에 손이 가는 날");
   expect(screen.getByText("창하의 한마디")).toBeVisible();
-  // 분야 점수는 한 판에 6줄이고, 여섯 줄 모두 풀이가 펼쳐진 채로 열린다(점신 수준의 구체적인 풀이, 195123).
+  // 분야 점수는 한 판에 5줄이고(12/02 덕질 칸 뺌), 다섯 줄 모두 풀이가 펼쳐진 채로 열린다(점신 수준의 구체적인 풀이, 195123).
   const rows = [...document.querySelectorAll("ul > li > [data-fan-collapsible] > button")];
-  expect(rows.map((row) => row.textContent)).toEqual(["덕질88", "사람81", "일·학업80", "건강·쉼83", "애정75", "금전79"]);
+  expect(rows.map((row) => row.textContent)).toEqual(["사람81", "일·학업80", "건강·쉼83", "애정75", "금전79"]);
+  expect(document.getElementById("fortune-fandom")).toBeNull();
   for (const row of rows) expect(row).toHaveAttribute("aria-expanded", "true");
-  const fandom = document.getElementById("fortune-fandom")!;
-  expect(fandom.textContent).toContain("밤에 영상 틀기 전에 알림부터 꺼.");
   // 총운 뒤 두 줄, 행운 구역과 코디가 접히지 않고 보인다.
-  expect(screen.getByText(/오늘 제일 잘 풀리는 건 덕질이야\. 애정은 힘 빼고 가자\./)).toBeVisible();
+  expect(screen.getByText(/오늘 제일 잘 풀리는 건 건강·쉼이야\. 애정은 힘 빼고 가자\./)).toBeVisible();
   expect(document.getElementById("fortune-luck")!.textContent).toContain("초록 계열로 입어 봐. 나무 연필을 챙기면 더 좋고");
   expect(screen.queryByText("한 걸음 먼저")).toBeNull();
   // 열리지 않은 기능(친구와 오늘·지난 풀이·특별 부적)은 누르면 '준비 중' 알림만 뜨므로 열릴 때까지 보이지 않는다.
@@ -256,7 +255,7 @@ it("shows the deeper reading in other languages too: overview, per-period tips, 
   expect(screen.getByText(/Your lucky hours, 9:00–11:00, fall here\./)).toBeVisible();
   expect(screen.getByText(/Lucky look: Green tones, Wooden pencil nearby, seat facing East\./)).toBeVisible();
   const rows = [...document.querySelectorAll("ul > li > [data-fan-collapsible] > button")];
-  expect(rows).toHaveLength(6);
+  expect(rows).toHaveLength(5);
   for (const row of rows) expect(row).toHaveAttribute("aria-expanded", "true");
   expect(document.getElementById("fortune-money")!.textContent).toContain("Close your shopping apps today");
 });

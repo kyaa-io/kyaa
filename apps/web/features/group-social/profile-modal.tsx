@@ -5,7 +5,9 @@ import { formatMileage } from "@/i18n/format-mileage";
 import { useMileageDisplay } from "@/i18n/mileage-display";
 import Link from "../../components/fan-ui/hover-prefetch-link";
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { EarnBadgeCorner } from "@/features/dukjil/ui/earn-badge";
+import { SOCIAL_EARN_POINTS } from "@/features/dukjil/domain/social-earn-points";
 import { ArrowRight, Ellipsis, Link2, UserRound, X } from "lucide-react";
 import { z } from "zod";
 import { AccessibleOverlay } from "@/components/ui/overlay/accessible-overlay";
@@ -32,6 +34,7 @@ import { profileConnectionCopy } from "./profile-copy";
 import { dmEnabled, dmReason, dmStateOf, reachSchema } from "./profile-reach";
 import { reachText } from "./reach-copy";
 import styles from "./profile-modal.module.css";
+import { RewardIcon } from "@/components/fan-ui/reward-icon";
 
 /** Only what the modal shows is read: name, picture, grade and the public card. Activity and anything private stay out of the component. */
 const profileSchema = z.object({
@@ -67,7 +70,7 @@ function ProfileStats({ card, loading, locale }: { card: SocialProfileCard | nul
   const stats = card?.stats;
   if (!stats) return null;
   return <dl className={styles.stats}>
-    <div className={styles.stat}><dt>{mileage ? formatMileage(10, locale, "auto", "unit") : fanProfileText(locale, "profPoints")}</dt><dd><FanNumber value={stats.points} size="lg" locale={locale} unit={mileage ? " " + formatMileage(stats.points, locale, "auto", "unit") : "P"}/></dd></div>
+    <div className={styles.stat}><dt>{mileage ? formatMileage(10, locale, "auto", "unit") : fanProfileText(locale, "profPoints")}</dt><dd><FanNumber value={stats.points} size="lg" locale={locale} {...(mileage ? { spokenUnit: formatMileage(stats.points, locale, "auto", "unit"), icon: <RewardIcon kind="point" size={20} /> } : { unit: "P" })}/></dd></div>
     <div className={styles.stat}><dt>{fanProfileText(locale, "profStamps")}</dt><dd><FanNumber value={stats.stamps} size="lg" locale={locale}/></dd></div>
   </dl>;
 }
@@ -154,13 +157,15 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
     openChatDock({ owner: chatDockOwner(r.ownerKey), profileId: d.profile.id, nickname: d.profile.nickname, avatarUrl: d.profile.avatarUrl, conversationId: d.dm.conversationId });
   }
 
+  // The member who asks is paid when the other accepts (record_social_earn friend_add).
+  const addFriend = (button: ReactNode) => <EarnBadgeCorner points={SOCIAL_EARN_POINTS.friend_add} locale={locale}>{button}</EarnBadgeCorner>;
   const friendButton = () => {
-    if (guest) return publicCard ? <FanAction disabled={pending} ariaBusy={pending} onClick={() => void signInFirst()}>{t.add}</FanAction> : null;
+    if (guest) return publicCard ? addFriend(<FanAction disabled={pending} ariaBusy={pending} onClick={() => void signInFirst()}>{t.add}</FanAction>) : null;
     if (!d) return null;
     if (d.relationship.status === "friends") return <FanAction disabled>{t.title}</FanAction>;
     if (d.relationship.status === "outgoing") return <FanAction disabled>{t.pending}</FanAction>;
     if (d.relationship.status === "incoming") return <FanAction disabled={pending} ariaBusy={pending} onClick={() => void friendAction()}>{reachText(locale, "acceptFriend")}</FanAction>;
-    return d.capabilities.canRequestFriend ? <FanAction disabled={pending} ariaBusy={pending} onClick={() => void friendAction()}>{t.add}</FanAction> : null;
+    return d.capabilities.canRequestFriend ? addFriend(<FanAction disabled={pending} ariaBusy={pending} onClick={() => void friendAction()}>{t.add}</FanAction>) : null;
   };
 
   return <AccessibleOverlay open onClose={onClose} labelledBy={title} backdropClassName={styles.backdrop} contentClassName={`${styles.panel}${person.ref?.kind === "home_ranking" ? ` ${styles.rankingPanel}` : ""}`} contentAs="section" initialFocusRef={closeRef}>

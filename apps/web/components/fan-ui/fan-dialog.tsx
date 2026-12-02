@@ -7,7 +7,7 @@ import { FanAction } from "./fan-action";
 import styles from "./fan-dialog.module.css";
 
 export type FanDialogPrimary = Readonly<{
-  label: string;
+  label: ReactNode;
   onClick: () => void;
   /** 주면 버튼이 아니라 링크로 그린다(홍보·안내 창의 이동 버튼). */
   href?: string;

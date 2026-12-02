@@ -5,7 +5,7 @@ import { readPastEvents } from "@/server/past-events/read-past-events";
 vi.mock("@/server/wave/access", () => ({ withWaveAccess: (handler: unknown) => handler }));
 vi.mock("@/server/past-events/read-past-events", () => ({ readPastEvents: vi.fn() }));
 
-const body = { events: [{ key: "runmusic" as const, href: "/connect/runmusic", count: null }], others: [] };
+const body = { events: [{ key: "runmusic" as const, href: "/connect/runmusic", status: "done" as const, count: null }], others: [] };
 const get = (query = "") => GET(new Request(`https://dev.kyaa.io/api/past-events${query}`));
 beforeEach(() => vi.mocked(readPastEvents).mockResolvedValue(body));
 

@@ -133,7 +133,10 @@
     "release-notes/2026-11-30-chemi-newyear-months.json",
     "release-notes/2026-11-30-chemi-newyear-pricing.json",
     "release-notes/2026-12-02-consent-bar-below-header.json",
-    "release-notes/2026-12-02-consent-bar-two-lines.json"
+    "release-notes/2026-12-02-consent-bar-two-lines.json",
+    "release-notes/2026-12-02-mileage-icon-all.json",
+    "release-notes/2026-12-02-fortune-saju-wording.json",
+    "release-notes/2026-12-02-chemi-face-art-fix.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
@@ -181,7 +184,8 @@
     "release-notes/2026-11-28-goods-header.json",
     "release-notes/2026-11-28-past-draws-archive.json",
     "release-notes/2026-11-28-lucky-raffle-cleanup.json",
-    "release-notes/2026-11-29-past-events.json"
+    "release-notes/2026-11-29-past-events.json",
+    "release-notes/2026-12-02-goods-page.json"
   ],
   "verified-pages": [
     "release-notes/2026-11-25-verified-pages.json",

@@ -203,8 +203,8 @@ describe("NoticeManager channel operator path stays as it was", () => {
       id: "11111111-1111-4111-8111-111111111111", slug: "hello", publication_status: "draft", pinned: false, post_type: "notice", visibility: "public",
       published_at: null, archived_at: null, archive_reason: null, revision: 1,
       celebrity_notice_localizations: [
-        { locale: "ko", title: "첫 공지", body_json: { type: "doc", content: [{ type: "paragraph" }] } },
-        { locale: "en", title: "First notice", body_json: { type: "doc", content: [{ type: "paragraph" }] } },
+        { locale: "ko", title: "첫 공지", body_json: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "본문" }] }] } },
+        { locale: "en", title: "First notice", body_json: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Body" }] }] } },
       ],
     };
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -229,5 +229,20 @@ describe("NoticeManager channel operator path stays as it was", () => {
     fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, { target: { files: [new File(["i"], "a.png", { type: "image/png" })] } });
     await waitFor(() => expect(postBodies(fetchMock)).toHaveLength(2));
     expect(postBodies(fetchMock)[1]!.url).toBe(`/api/operator/channels/channel-1/notices/${operatorRow.id}/assets`);
+  });
+
+  it("saves with one language, fills the other, makes the URL name itself, and says what is missing", async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => init?.method === "POST" ? Response.json({ id: "11111111-1111-4111-8111-111111111111" }) : Response.json({ notices: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<NoticeManager celebrityId="channel-1" celebrityName="Channel" role="operator" locale="en" apiBase="/api/operator/channels" channelOperator />);
+    await screen.findByText("No notices found.");
+    expect(screen.queryByRole("textbox", { name: "URL name" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "EN" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Enter a title.");
+    fireEvent.change(screen.getByRole("textbox", { name: "Title" }), { target: { value: "My first reel!" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Write something or add a video link.");
+    expect(postBodies(fetchMock)).toHaveLength(0);
   });
 });

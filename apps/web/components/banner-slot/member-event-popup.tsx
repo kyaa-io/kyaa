@@ -7,6 +7,7 @@ import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { PageNoticeDialog, pageNoticeBlocked } from "@/features/groups/ui/page-notice-modal";
 import { useGroupRequest } from "@/features/groups/ui/use-group-resource";
+import { claimAutoModalSlot } from "@/features/notice/auto-modal-policy";
 import { isChemiPromoHref, isMemberEventHref, localizedBannerHref, type HomeBanner } from "@/features/home/domain/home-banner";
 import { withRequestDeadline } from "@/features/reliability/client/request-deadline";
 import { signupRaffleHomeBanner } from "@/features/home/domain/signup-raffle-home-banner";
@@ -58,6 +59,11 @@ function hiddenUntil(key: string) {
   return 0;
 }
 
+/** How often an open page looks for a new popup, and how a failing look backs off (30 s, 60 s, then every 120 s). */
+const POPUP_REFRESH_MS = 60_000;
+const POPUP_RETRY_MS = 30_000;
+const POPUP_RETRY_MAX_MS = 120_000;
+
 export function MemberEventPopup() {
   const { locale } = useAppLocale();
   const { ready, authenticated, ownerKey, request } = useGroupRequest();
@@ -76,7 +82,17 @@ export function MemberEventPopup() {
     if (!lookup) return;
     const requestLookup = lookup;
     const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let failures = 0;
+    let waiting = false;
+    // Every page of every open tab asks this, so a hidden tab waits until it is seen again, and a failing server is asked less often (12/02 06:10).
+    function next() {
+      clearTimeout(timer);
+      if (document.visibilityState === "hidden") { waiting = true; return; }
+      timer = setTimeout(refresh, failures ? Math.min(POPUP_RETRY_MS * 2 ** (failures - 1), POPUP_RETRY_MAX_MS) : POPUP_REFRESH_MS);
+    }
+    function visible() { if (waiting && document.visibilityState === "visible") { waiting = false; void refresh(); } }
+    document.addEventListener("visibilitychange", visible);
     async function refresh() {
       const url = (area: string) => `/api/public/banner-slots?area=${area}&locale=${locale}`;
       const [event, chemi] = await Promise.allSettled([
@@ -92,10 +108,11 @@ export function MemberEventPopup() {
       const candidates = [event, chemi].flatMap(item =>
         item.status === "fulfilled" && item.value ? [item.value] : []);
       setResult({ lookup: requestLookup, candidates });
-      timer = setTimeout(refresh, 15_000);
+      failures = event.status === "rejected" || chemi.status === "rejected" ? failures + 1 : 0;
+      next();
     }
     void refresh();
-    return () => { controller.abort(); clearTimeout(timer); };
+    return () => { controller.abort(); clearTimeout(timer); document.removeEventListener("visibilitychange", visible); };
   }, [lookup, locale, request, member, promo]);
 
   useEffect(() => {
@@ -123,7 +140,7 @@ export function MemberEventPopup() {
         const current = previous?.lookup === requestLookup
           ? available.find(candidate => candidate.key === previous.key)
           : undefined;
-        const next = current ?? (blocked ? undefined : available[0]);
+        const next = current ?? (blocked ? undefined : available.find(candidate => claimAutoModalSlot(candidate.key)));
         return previous === next ? previous : next;
       });
     };
@@ -140,7 +157,7 @@ export function MemberEventPopup() {
       if (attempted.current === ownerKey || document.visibilityState === "hidden" || pageNoticeBlocked()) return;
       attempted.current = ownerKey;
       void request("/api/signup-event/popup", { method: "POST" }).then(value => {
-        if (value?.show === true && !pageNoticeBlocked()) setRaffle(lookup);
+        if (value?.show === true && !pageNoticeBlocked() && claimAutoModalSlot("signup-raffle")) setRaffle(lookup);
       }).catch(() => {});
     };
     const timer = setInterval(check, 1000);
@@ -174,7 +191,7 @@ function PopupContent({ banner, storageKey, locale, close, hide }: {
       close();
     }
   };
-  return <PageNoticeDialog open onClose={() => duration ? dismiss(duration) : close()} locale={locale} title={banner.title} description={banner.description}
+  return <PageNoticeDialog open onClose={() => dismiss(duration ?? "today")} locale={locale} title={banner.title} description={banner.description}
     actionLabel={banner.ctaLabel} actionHref={localizedBannerHref(banner.href, locale)}
     secondary={banner.placement === "chemi_promo_popup" ?
       <div role="group" aria-label={durationLabel[locale]} className={styles.durationOptions}>

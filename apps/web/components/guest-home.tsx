@@ -19,7 +19,6 @@ import { Suspense, use, type ReactNode } from "react";
 import { adminEventBanners, isLiveCampaignBanner } from "../features/home/domain/event-banner-priority";
 import { FIRST_STEPS_BANNER_ID } from "../features/home/domain/first-steps-home-banner";
 import { HomeEventStrip } from "../features/home/ui/home-event-strip";
-import { useRouter } from "next/navigation";
 import { FanAppFrame } from "./fan-shell/fan-app-shell";
 import { LiveHeroCarousel } from "./live-hero-carousel";
 import {
@@ -28,7 +27,6 @@ import {
 } from "./active-preview-video";
 import { levelLabel, type PassportLevel } from "../features/passport/domain/passport-read-model";
 import { FanSectionHeader } from "./fan-ui/fan-heading";
-import { FanAction } from "@/components/fan-ui/fan-action";
 import { HomeRankingCard } from "@/features/rankings/ui/home-ranking-card";
 import type { HomeRankingReader } from "@/features/rankings/ui/ranking-board";
 import { useHomeRankingArrived } from "@/features/rankings/ui/home-ranking-arrival";
@@ -42,7 +40,6 @@ import { HomePastEvents } from "@/features/past-events/ui/past-events";
 import styles from "./guest-home.module.css";
 
 
-export type HomeContentErrors = { homeBanners?: boolean };
 const allEvents = { ko: "전체 이벤트", en: "All events", mn: "All events", ...localizedMessages.allEvents, ja: "全イベント" };
 
 const copy = {
@@ -57,12 +54,7 @@ export function formatPassportTier(tier: PassportLevel, locale: AppLocale) {
   return levelLabel(locale, tier);
 }
 
-function ContentLoadError({ locale }: { locale: AppLocale }) {
-  const router = useRouter();
-  return <div className={styles.personalizationState} role="alert"><strong>{copy[locale].retryTitle}</strong><span>{copy[locale].retryHelp}</span><FanAction onClick={() => router.refresh()}>{copy[locale].retry}</FanAction></div>;
-}
-
-type GuestHomeProps = { elinaRaffles?: RaffleList["raffles"]; homeBanners?: readonly HomeBanner[]; homeSlots?: BannerSlotMap; celebrities: readonly PublishedCelebrity[]; locale: AppLocale; contentErrors?: HomeContentErrors; /** 홈배너1(랭킹 바로 아래): 찐팬 100 배너 줄(서버 플래그, 운영 기본 꺼짐). */ jjinfanGauge?: boolean; /** 홈배너1 내용: 기본은 없음, 찐팬 100 이 시작되면 그 배너 줄. */ homeTop?: HomeTopBanner };
+type GuestHomeProps = { elinaRaffles?: RaffleList["raffles"]; homeBanners?: readonly HomeBanner[]; homeSlots?: BannerSlotMap; celebrities: readonly PublishedCelebrity[]; locale: AppLocale; /** 홈배너1(랭킹 바로 아래): 찐팬 100 배너 줄(서버 플래그, 운영 기본 꺼짐). */ jjinfanGauge?: boolean; /** 홈배너1 내용: 기본은 없음, 찐팬 100 이 시작되면 그 배너 줄. */ homeTop?: HomeTopBanner };
 
 export function GuestHome(props: GuestHomeProps) {
   return <HomeLayout locale={props.locale}><HomeContent locale={props.locale} jjinfanGauge={props.jjinfanGauge} homeTop={props.homeTop} hero={<HomeHero {...props} />} midBanner={<HomeMidBanner banner={props.homeSlots?.home_mid} locale={props.locale} />} thinBanner={<HomeThinBanner banner={props.homeSlots?.home_below_board} locale={props.locale} />} notices={<HomeNoticesPlaceholder locale={props.locale} />} gallery={<HomeGalleryPlaceholder locale={props.locale} />} /></HomeLayout>;
@@ -98,12 +90,11 @@ function HomeContent({ locale, jjinfanGauge = false, homeTop = "none", eventStri
   );
 }
 
-function HomeHero({ locale, homeBanners = [], celebrities, elinaRaffles, contentErrors = {}, elinaGuide, liveEventBannerIds }: GuestHomeProps & { elinaGuide?: ReactNode; liveEventBannerIds?: string[] }) {
+function HomeHero({ locale, homeBanners = [], celebrities, elinaRaffles, elinaGuide, liveEventBannerIds }: GuestHomeProps & { elinaGuide?: ReactNode; liveEventBannerIds?: string[] }) {
   const t = copy[locale];
   const localeQuery = `?locale=${locale}`;
   return (<>          <section className={styles.heroSection} aria-labelledby="live-heading">
             <FanSectionHeader variant="editorial" as="h1" id="live-heading" title={<span className={styles.brandTitle}>{t.liveHeading}{" "}<span className={styles.brandSlogan}>{t.liveSub}</span></span>} action={{ href: `/events${localeQuery}`, label: allEvents[locale] }} />
-            {contentErrors.homeBanners ? <ContentLoadError locale={locale} /> : null}
             {/* 보여 줄 배너가 없으면(전부 비공개·조회 실패) 빈 캐러셀 틀을 그리지 않는다. */}
             {homeBanners.length === 0 && elinaGuide === null ? null : <LiveHeroCarousel elinaRaffles={elinaRaffles} elina={celebrities.find(celebrity => celebrity.slug === "elina")} homeBanners={homeBanners} liveEventBannerIds={liveEventBannerIds} locale={locale} elinaGuide={elinaGuide} />}
           </section>
@@ -127,7 +118,6 @@ function ResolvedGuestHome({ queries, closedEventStrip, ...props }: StreamingHom
     eventStrip={banner && banner.id !== closedEventStrip ? <HomeEventStrip key={banner.id} banner={banner} locale={props.locale} /> : null}
     hero={<HomeHero {...props} celebrities={[]} homeBanners={homeBanners}
       liveEventBannerIds={managed.filter(item => isLiveCampaignBanner(item, now)).map(item => item.id)}
-      contentErrors={{ homeBanners: result.status === "rejected" }}
       elinaGuide={null} />}
     midBanner={<Suspense fallback={null}><StreamHomeMidBanner {...props} queries={queries} /></Suspense>}
     thinBanner={<Suspense fallback={null}><StreamHomeThinBanner {...props} queries={queries} /></Suspense>}

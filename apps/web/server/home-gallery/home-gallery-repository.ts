@@ -6,6 +6,9 @@ import { createCreatorAvatarReader, type CreatorAvatarReader } from "./creator-a
 import { creatorName } from "@/features/fanpage/domain/creator-names";
 import { snsIngestSlug } from "@/server/sns-ingest/source-url";
 import { readUnverifiedCreators } from "@/server/rankings/unlisted-creators";
+import { logPublicRead } from "@/server/analytics/performance-logger";
+import { isAwsHosting } from "@/server/config/hosting";
+import { createShortSharedCache, PUBLIC_READ_STALE_MS, PUBLIC_READ_TIMEOUT_MS, type ShortSharedCache } from "@/server/cache/short-shared-cache";
 import { homeGalleryPageSchema, homeShortRowsPageSchema, type HomeGalleryPage, type HomeShort } from "@/features/home/domain/home-gallery";
 
 type Db = Pick<SupabaseClient, "rpc">;
@@ -14,6 +17,13 @@ const SHORTS_POOL = 60;
 /** Video ids per like-count read (the SQL limit) and how many of those reads run at once. */
 const LIKES_BATCH = 200;
 const LIKES_PARALLEL = 3;
+/** How long a home gallery pool is reused. The home renders on every request, and a crowd of visitors must not each read it from the database. */
+export const HOME_GALLERY_POOL_TTL_MS = 45_000;
+const sharedHomeGalleryPools = createShortSharedCache<HomeGalleryPage>({
+  ttlMs: HOME_GALLERY_POOL_TTL_MS, staleOnErrorMs: PUBLIC_READ_STALE_MS, readTimeoutMs: PUBLIC_READ_TIMEOUT_MS, failureCooldownMs: 5_000,
+  onStale: (key, reason, ageMs) => console.warn(JSON.stringify({ event: "home_gallery_stale", key, reason, ageMs })),
+  onLoad: (key, durationMs, outcome) => { if (isAwsHosting()) logPublicRead("homeGallery", key, durationMs, outcome); },
+});
 export class HomeGalleryRepositoryError extends Error {}
 
 const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}(:\d{2})?)$/;
@@ -43,7 +53,9 @@ export function decodeHomeGalleryCursor(value: string): Cursor | null {
 export class HomeGalleryRepository {
   constructor(private readonly db: Db, private readonly creatorAvatars?: CreatorAvatarReader,
     /** Slugs of fan-made (Unverified) creator pages: their photos and videos stay off the home, gallery and shorts lists. */
-    private readonly unverifiedSlugs: () => Promise<ReadonlySet<string>> = async () => new Set()) {}
+    private readonly unverifiedSlugs: () => Promise<ReadonlySet<string>> = async () => new Set(),
+    /** Shared across requests; the pool holds only public photos, never anything that depends on who is viewing. */
+    private readonly poolCache?: ShortSharedCache<HomeGalleryPage>) {}
 
   private async withoutUnverified<T extends { creator?: { slug: string } }>(items: T[]): Promise<T[]> {
     const hidden = await this.unverifiedSlugs();
@@ -72,7 +84,13 @@ export class HomeGalleryRepository {
   }
 
   /** Read the selected public posts in rank order before applying the home mix. */
-  async listPublishedPool(locale: "ko" | "en", input: { pages: number }): Promise<HomeGalleryPage> {
+  listPublishedPool(locale: "ko" | "en", input: { pages: number }): Promise<HomeGalleryPage> {
+    const read = () => this.readPublishedPool(locale, input);
+    if (!this.poolCache) return read();
+    return this.poolCache.read(`${locale}:${input.pages}:${process.env.KYAA_GROUPS_ENABLED === "true"}`, read);
+  }
+
+  private async readPublishedPool(locale: "ko" | "en", input: { pages: number }): Promise<HomeGalleryPage> {
     const pages = await Promise.all(Array.from({ length: input.pages }, (_, index) => this.readPage(locale, 24, { p_offset: index * 24 }, true)));
     const seen = new Set<string>();
     const items = pages.flatMap(page => page.items).filter(item => !seen.has(item.id) && seen.add(item.id));
@@ -165,5 +183,6 @@ export function createHomeGalleryRepository(config: { url: string | undefined; s
   let unverified: Promise<ReadonlySet<string>> | undefined;
   return new HomeGalleryRepository(client ?? createClient(config.url, config.serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  }), client ? undefined : createCreatorAvatarReader(), client ? undefined : () => unverified ??= readUnverifiedCreators().then(creators => creators.slugs));
+  }), client ? undefined : createCreatorAvatarReader(), client ? undefined : () => unverified ??= readUnverifiedCreators().then(creators => creators.slugs),
+    client ? undefined : sharedHomeGalleryPools);
 }

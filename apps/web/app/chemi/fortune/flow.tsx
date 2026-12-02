@@ -1,5 +1,6 @@
 "use client";
 
+import { preload } from "react-dom";
 import { pillarLabel } from "@/app/chemi/saju/terms-i18n";
 import { landscapeSrcSet } from "@/features/chemi/ui/scene-art";
 import { SceneSound } from "@/features/chemi/ui/scene-sound";
@@ -61,6 +62,7 @@ const art = "/chemi/fortune";
 const luckColors: Record<string, string> = {
   초록: "#38734e", 빨강: "#b43d47", 노랑: "#e4ad39", 하양: "#fff8ea", 검정: "#242424",
 };
+const luckAssets = ["color", "number", "direction", "time"] as const;
 const luckAngles: Record<string, number> = { 북: 0, 동: 90, 남: 180, 서: 270 };
 const talkChoice = [
   "tellMore",
@@ -138,7 +140,7 @@ export function FortuneFlow({
   // 대화 줄은 한국어 표라 별명도 한국어 화면에서만 부른다(다른 언어는 공통 글자).
   const koNickname = locale === "ko" ? nickname : null;
   const [step, setStep] = useState<FortuneStep>("enter");
-  const [picked, setPicked] = useState<"fandom" | "luck" | null>(null);
+  const [picked, setPicked] = useState<"work" | "luck" | null>(null);
   const [character, setCharacter] = useState<FortuneCharacterId>("changha");
   const [reading, setReading] = useState<FortuneReading>();
   const [phase, setPhase] = useState<Phase>("idle");
@@ -348,7 +350,7 @@ export function FortuneFlow({
     const talk = talkNumber(step);
     if (!talk || talk >= 3) return openResult();
     // 고른 이야기를 기억한다: 최애가 그 선택을 받아 말하고, 결과에서 그 칸이 펼쳐진 채 열린다.
-    setPicked(talk === 1 ? "fandom" : "luck");
+    setPicked(talk === 1 ? "work" : "luck");
     const next = `talk-${talk + 2}` as FortuneStep;
     writeUrl({ step: next });
     setStep(next);
@@ -385,16 +387,19 @@ export function FortuneFlow({
 
   const talk = talkNumber(step);
   const result = reading && !reading.result.locked ? reading.result : null;
+  // 4/4 행운 칸 그림(색·숫자·방향·시간 틀)은 그 단계에서야 그려져, 늦게 받으면 틀 없이 숫자·바늘만 보였다(12/02 사용자 캡처).
+  // 결과가 나온 첫 단계부터 미리 받아 둔다.
+  if (result) for (const asset of luckAssets) preload(`/images/chemi/fortune-luck/${asset}.webp`, { as: "image" });
   // 창하는 2~4단계마다 다른 원화(차분·웃음·챙김)가 이미 있어, 같은 구도의 원화를 쓰는 첫 단계에만 표정을 겹친다.
   const expression = !talk || !result || (character === "changha" && talk > 1) ? null
     : talk === 1 ? expressionFor.firstReveal
     : talk === 2 ? (result.fields.people >= 80 ? expressionFor.good : expressionFor.low)
-    : talk === 3 ? (result.fields.fandom >= 80 ? expressionFor.good : expressionFor.low)
+    : talk === 3 ? (result.fields.work >= 80 ? expressionFor.good : expressionFor.low)
     : expressionFor.luck;
   const lineInput = result && {
     score: result.score,
     grade: result.grade.name,
-    fandom: result.fields.fandom,
+    work: result.fields.work,
     money: result.fields.money,
     people: result.fields.people,
     luckyHour: result.luck.luckyHour,
@@ -560,7 +565,7 @@ export function FortuneFlow({
               <div className={styles.rows}>
                 {(
                   [
-                    [text("fandom"), result.fields.fandom],
+                    [text("work"), result.fields.work],
                     [text("money"), result.fields.money],
                   ] as const
                 ).map(([label, value]) => (

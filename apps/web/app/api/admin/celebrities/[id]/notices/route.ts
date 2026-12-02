@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 export const { GET, POST } = createNoticeListHandlers(() => {
   const deps = createNoticeDependencies();
   return {
+    attachLinkCards: deps.attachLinkCards,
     repository: deps.repository as never,
     authorize: (input) => deps.authorize({ authorization: input.authorization, correlationId: input.correlationId }),
   };

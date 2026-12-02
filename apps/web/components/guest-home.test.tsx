@@ -266,7 +266,7 @@ describe("canonical 03 guest home", () => {
   });
 
   it("preserves the guide when independent banner loading fails", () => {
-    render(<GuestHome {...defaultProps} homeBanners={[]} contentErrors={{ homeBanners: true }} />);
+    render(<GuestHome {...defaultProps} homeBanners={[]} />);
     expect(within(screen.getByRole("region", { name: "홈 배너" })).getByRole("heading", { name: "엘리나와 함께 뱅크시 전시 보러 가요" })).toBeInTheDocument();
   });
 
@@ -539,12 +539,12 @@ describe("streamed Home sections", () => {
     expect(screen.getByText("아직 숏폼 없음")).toBeInTheDocument();
   });
 
-  it("shows the home error without hero slides when the managed banner query fails", async () => {
+  it("leaves the banner place empty, without a page-wide error, when the managed banner query fails", async () => {
     const home = pendingHome();
     await act(async () => { render(<StreamingGuestHome {...home} locale="ko" />); });
     await act(async () => { home.pending.homeBanners.reject(); });
     expect(screen.queryAllByRole("article", { hidden: true }).filter(article => article.getAttribute("aria-roledescription") === "slide")).toHaveLength(0);
-    expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByText("팬 활동을 불러오지 못했어요.")).not.toBeInTheDocument();
     expect(document.querySelector('[aria-roledescription="carousel"]')).toBeNull();
   });
 });

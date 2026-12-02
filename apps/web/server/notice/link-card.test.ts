@@ -71,6 +71,25 @@ describe("one read at save time", () => {
     warn.mockRestore();
   });
 
+  it("reads an Instagram reel page that names its title only as twitter:title", async () => {
+    const reel = "https://www.instagram.com/reel/DgAVk8STg50/";
+    const page = '<meta name="twitter:title" content="Aya Mohammed (&#064;aya40099) &#x2022; Instagram reel"><meta property="og:site_name" content="Instagram"><meta property="og:image" content="https://scontent.cdninstagram.com/v/a.jpg"><title>Instagram</title>';
+    const fetch = network({ body: Buffer.from(page), type: "text/html; charset=\"utf-8\"" }, await picture(640, 640));
+    expect(await readLinkCard(reel, { fetch: fetch as never, registerImage })).toEqual({ href: reel, title: "Aya Mohammed (@aya40099) • Instagram reel", siteName: "Instagram", image: "https://assets.example/cms-assets/public-image-assets/a.webp" });
+  });
+
+  it("reads a TikTok video page, and keeps the address line when a short link ends on the site's front page", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const page = '<meta property="og:site_name" content="TikTok"/><meta property="og:image" content="https://p19.tiktokcdn.com/cover.jpg"/><meta property="og:title" content="TikTok · Scout, Suki &amp; Stella"/>';
+    const video = "https://www.tiktok.com/@scout2015/video/6718335390845095173";
+    expect(await readLinkCard(video, { fetch: network({ body: Buffer.from(page), type: "text/html" }, await picture()) as never, registerImage })).toMatchObject({ title: "TikTok · Scout, Suki & Stella", siteName: "TikTok" });
+    const home = async (url: string) => url.endsWith(".jpg")
+      ? { status: 200, headers: { "content-type": "image/jpeg" }, bytes: await picture(), url: new URL(url) }
+      : { status: 200, headers: { "content-type": "text/html" }, bytes: Buffer.from(page), url: new URL("https://www.tiktok.com/?_r=1") };
+    expect(await readLinkCard("https://vm.tiktok.com/ZMabcdef/", { fetch: home as never, registerImage })).toBeNull();
+    warn.mockRestore();
+  });
+
   it("never connects to a private address, directly or through a redirect", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const transport = vi.fn(async () => ({ status: 302, headers: { location: "https://169.254.169.254/latest/meta-data" }, bytes: Buffer.alloc(0) }));

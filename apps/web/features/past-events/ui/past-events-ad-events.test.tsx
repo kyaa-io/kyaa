@@ -7,11 +7,12 @@ import { recordProductEventV1 } from "@/features/analytics/client/product-event-
 import { clientProductEventV1Schema } from "@/features/analytics/domain/product-event";
 import { PAST_EVENT_AD_IDS, PAST_EVENT_KEYS } from "../domain";
 
-const data = { events: PAST_EVENT_KEYS.map(key => ({ key, href: `/e/${key}`, count: null })), others: [] };
+const data = { events: PAST_EVENT_KEYS.map(key => ({ key, href: `/e/${key}`, status: "done" as const, count: null })), others: [] };
 vi.mock("@/features/groups/ui/use-group-resource", () => ({ useGroupResource: () => ({ data, error: null, retry: () => undefined }) }));
 vi.mock("@/features/analytics/client/product-event-client", () => ({ recordProductEventV1: vi.fn().mockResolvedValue(true) }));
 
 const { PartnerStrip, PastEventsGrid } = await import("./past-events");
+const { GoodsShorts } = await import("./goods-showcase");
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.clearAllMocks(); sessionStorage.clear(); });
 
@@ -31,7 +32,7 @@ it("'#광고' 숏츠 줄과 문의 띠는 1초 보이면 노출 1번, 누르면 
     unobserve(node: Element) { this.own.nodes.delete(node); }
     disconnect() { this.own.nodes.clear(); }
   });
-  render(<><PastEventsGrid locale="ko" /><PartnerStrip locale="ko" /></>);
+  render(<><PastEventsGrid locale="ko" /><GoodsShorts locale="ko" /><PartnerStrip locale="ko" /></>);
   const stop = trackOutboundLinks(document, "/benefits");
   const video = document.querySelector<HTMLAnchorElement>(`[data-ad-banner="${PAST_EVENT_AD_IDS.runmusicVideo}"]`)!;
   const strip = document.querySelector<HTMLAnchorElement>(`[data-ad-banner="${PAST_EVENT_AD_IDS.inquiryStrip}"]`)!;

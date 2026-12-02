@@ -172,6 +172,13 @@
       "MinValue": 0,
       "MaxValue": 3072,
       "Description": "Node old-space heap limit in MB for the web container (NODE_OPTIONS --max-old-space-size). 0 keeps the Node default; otherwise 512 or more and below the task memory (dev/staging 2048 MB: at most 1792, prod 4096 MB: at most 3072). The deploy script defaults prod to 3072."
+    },
+    "PostgrestPoolAcquisitionTimeoutSeconds": {
+      "Type": "Number",
+      "Default": 0,
+      "MinValue": 0,
+      "MaxValue": 10,
+      "Description": "Seconds a request waits for a free PostgREST database connection before it fails (PGRST_DB_POOL_ACQUISITION_TIMEOUT). 0 leaves the variable out, so PostgREST keeps its own default of 10 seconds. Set 3 only after the web release that serves cached/stale home reads is live."
     }
   },
   "Rules": {
@@ -466,6 +473,18 @@
           "Ref": "Environment"
         },
         "dev"
+      ]
+    },
+    "HasPostgrestPoolAcquisitionTimeout": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "PostgrestPoolAcquisitionTimeoutSeconds"
+            },
+            "0"
+          ]
+        }
       ]
     },
     "HasWebHeapLimit": {
@@ -1195,6 +1214,20 @@
                   {
                     "Name": "PGRST_ADMIN_SERVER_PORT",
                     "Value": "3002"
+                  },
+                  {
+                    "Fn::If": [
+                      "HasPostgrestPoolAcquisitionTimeout",
+                      {
+                        "Name": "PGRST_DB_POOL_ACQUISITION_TIMEOUT",
+                        "Value": {
+                          "Ref": "PostgrestPoolAcquisitionTimeoutSeconds"
+                        }
+                      },
+                      {
+                        "Ref": "AWS::NoValue"
+                      }
+                    ]
                   }
                 ],
                 "Secrets": [
@@ -1540,6 +1573,7 @@
           "max_logical_replication_workers": "4",
           "max_worker_processes": "8",
           "log_parameter_max_length_on_error": "0",
+          "log_min_duration_statement": "1000",
           "idle_in_transaction_session_timeout": "60000"
         }
       },
@@ -1611,6 +1645,8 @@
             false
           ]
         },
+        "EnablePerformanceInsights": true,
+        "PerformanceInsightsRetentionPeriod": 7,
         "AutoMinorVersionUpgrade": true,
         "AllowMajorVersionUpgrade": false,
         "CopyTagsToSnapshot": true,

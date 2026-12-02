@@ -1,5 +1,5 @@
 "use client";
-import { formatMileage } from "@/i18n/format-mileage";
+import { MileageText } from "@/components/fan-ui/mileage-amount";
 import { ReadingText, useReadingCopy } from "@/features/chemi/i18n/reading-ui";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import styles from "./result.module.css";
@@ -21,7 +21,7 @@ export function DateShortage({
   const text = useReadingCopy();
   return (
     <>
-      <p>{text("pointsShort", { points: formatMileage(shortBy, locale) })}</p>
+      <p><MileageText template={text("pointsShort")} locale={locale} amounts={{ points: { value: shortBy } }} /></p>
       <div className={styles.purchaseActions}>
         {topupHref && (
           <FanAction

@@ -15,7 +15,7 @@ describe("shareSummary", () => {
     expect(typeof summary.line).toBe("string");
     expect((summary.line as string).length).toBeGreaterThan(5);
     expect(typeof summary.title).toBe("string");
-    expect(summary.keywords).toEqual({ fandom: result.fields.fandom, color: result.luck.color, luckyHour: result.luck.luckyHour ?? null });
+    expect(summary.keywords).toEqual({ color: result.luck.color, luckyHour: result.luck.luckyHour ?? null });
     expect(JSON.stringify(summary)).not.toMatch(/1995|pillars|evidence/);
   });
 

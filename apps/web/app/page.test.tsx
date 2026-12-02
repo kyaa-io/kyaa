@@ -28,10 +28,12 @@ const fanSeed = vi.hoisted(() => vi.fn(async () => null));
 vi.mock("../server/rankings/home-fan-seed", () => ({ hasSignInCookie: (header: string | null) => header?.includes("__Host-kyaa-cognito=") === true, loadHomeFanSeed: fanSeed }));
 
 import HomePage from "./page";
+import { clearHomePublicReads } from "../server/home/home-public-reads";
 
 describe("Home server content isolation", () => {
   beforeEach(() => {
     vi.unstubAllEnvs();
+    clearHomePublicReads();
     repositories.homeBanners.mockReset().mockResolvedValue([]);
     repositories.listSlots.mockReset().mockResolvedValue({});
     repositories.homeNotices.mockReset().mockResolvedValue({ items: [], nextCursor: null });

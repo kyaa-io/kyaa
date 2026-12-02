@@ -5,6 +5,7 @@ import ko from "@/features/chemi/i18n/locales/ko/chemi.json";
 import en from "@/features/chemi/i18n/locales/en/chemi.json";
 import { NewYearResult, type NewYearSummary } from "./result";
 import type { NewYearMonths } from "./month-detail";
+import { spoken } from "@/components/fan-ui/spoken-text";
 
 vi.mock("@/features/chemi/ui/result/save-result-image", () => ({
   SaveResultImage: ({ title }: { title: string }) => <span data-save-title={title} />,
@@ -65,7 +66,7 @@ it("처음에는 가장 좋은 달이 골라져 있고, 무료가 남으면 확�
 it("무료를 다 쓰면 마일리지 값을 보이고 확인한 뒤에만 연다", async () => {
   const { onOpenMonth } = show({ freeLeft: 0, cost: 30, points: 100, opened: [] });
   expect(screen.queryByText(/오늘 무료/)).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "30 마일리지로 열기" }));
+  fireEvent.click(screen.getByRole("button", { name: "열기 · 30 마일리지" }));
   expect(onOpenMonth).not.toHaveBeenCalled();
   expect(screen.getByRole("dialog", { name: "12월 풀이 열기" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "30 마일리지 쓰고 열기" }));
@@ -74,10 +75,10 @@ it("무료를 다 쓰면 마일리지 값을 보이고 확인한 뒤에만 연�
 
 it("마일리지가 모자라면 확인 창에서 쓸 수 없고 모으는 곳으로 안내한다", () => {
   const { onOpenMonth } = show({ freeLeft: 0, cost: 50, points: 20, opened: [] });
-  fireEvent.click(screen.getByRole("button", { name: "50 마일리지로 열기" }));
+  fireEvent.click(screen.getByRole("button", { name: "열기 · 50 마일리지" }));
   const pay = screen.getByRole("button", { name: "50 마일리지 쓰고 열기" }) as HTMLButtonElement;
   expect(pay.disabled).toBe(true);
-  expect(screen.getByText("마일리지가 30 마일리지 모자라요")).toBeTruthy();
+  expect(screen.getByText(spoken("30 마일리지 모자라요"))).toBeTruthy();
   fireEvent.click(pay);
   expect(onOpenMonth).not.toHaveBeenCalled();
 });

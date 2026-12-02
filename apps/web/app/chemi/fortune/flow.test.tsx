@@ -95,7 +95,7 @@ it("saves the reading once, then walks the four talk steps", async () => {
   expect(window.location.search).toContain("r=reading");
   expect(request.mock.calls.filter(([path]) => path === "/api/chemi/readings")).toHaveLength(1);
   fireEvent.click(screen.getByRole("button", { name: "도와줄 사람도 있어?" }));
-  expect(await screen.findByText("친구도 만날까?")).toBeVisible();
+  expect(await screen.findByText("일이랑 돈은?")).toBeVisible();
   expect(window.location.search).toContain("step=talk-2");
   expect(window.history.length).toBe(entryCount);
 });
@@ -411,7 +411,7 @@ it("shows a loading shape, not the entrance, while a restored address loads", as
   expect(screen.queryByRole("button", { name: "응, 봐 줘" })).toBeNull();
   await waitFor(() => expect(finish).not.toBe(undefined));
   await waitFor(() => finish(Response.json(stored())));
-  expect(await screen.findByText("친구도 만날까?")).toBeVisible();
+  expect(await screen.findByText("일이랑 돈은?")).toBeVisible();
   expect(screen.queryByRole("button", { name: "응, 봐 줘" })).toBeNull();
 });
 
@@ -488,17 +488,17 @@ it("asks the same follow-up in other languages instead of the fixed three button
     </ReadingCopyProvider>,
   );
   fireEvent.click(screen.getByRole("button", { name: en.readingUi.readFortune }));
-  // 좋은 날·사람 88: 1/4 '도와줄 사람', 2/4 '윗사람' 뒤 '친구도'·'부탁은 언제'.
+  // 좋은 날·사람 88: 1/4 '도와줄 사람', 2/4 '윗사람' 뒤 '일이랑 돈'·'좋은 시간은 언제'.
   fireEvent.click(await screen.findByRole("button", { name: "Who will help me?" }, { timeout: 3000 }));
-  expect(await screen.findByRole("button", { name: "Meet a fan friend too?" })).toBeVisible();
-  expect(screen.getByRole("button", { name: "When should I ask?" })).toBeVisible();
+  expect(await screen.findByRole("button", { name: "What about work and money?" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "When is my good time?" })).toBeVisible();
   expect(screen.queryByText(en.readingUi.whatFandom)).toBeNull();
 });
 
 it("starts page four with the item after a 챙길 것 choice and with the hour after a 언제 choice (CHEMI-FORTUNE-TALK4-1126)", async () => {
   vi.stubGlobal("fetch", vi.fn(async (path: string) => (path === "/api/chemi/readings" ? Response.json(reading) : Response.json({}))));
   const input = {
-    score: reading.result.score, grade: reading.result.grade.name, fandom: reading.result.fields.fandom,
+    score: reading.result.score, grade: reading.result.grade.name, work: reading.result.fields.work,
     money: reading.result.fields.money, people: reading.result.fields.people,
     luckyHour: reading.result.luck.luckyHour, color: reading.result.luck.color,
   };
@@ -512,10 +512,10 @@ it("starts page four with the item after a 챙길 것 choice and with the hour a
     if (route === "bring") {
       await press(2, "next");
       await press(3, "next");
-      expect(await screen.findByText(new RegExp(`^${input.color}색 물건 하나 챙겨\\.`))).toBeVisible();
+      expect(await screen.findByText(new RegExp(`^${input.color}은 너한테 힘이 되는 .+ 기운 색이야\\. ${input.color}색 물건 하나 챙겨\\.`))).toBeVisible();
     } else {
       await press(2, "skip");
-      expect(await screen.findByText(/^부탁할 거 있으면 \d+시에서 \d+시 사이에 해\./)).toBeVisible();
+      expect(await screen.findByText(/^\d+시에서 \d+시 사이는 네 사주랑 짝이 맞는 시간이야\. 중요한 건 그때 해\./)).toBeVisible();
     }
     view.unmount();
   }

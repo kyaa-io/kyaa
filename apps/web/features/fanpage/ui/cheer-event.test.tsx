@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@t
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CheerEventBanner, CheerEventDetail, CheerEventFeedback, CheerEventModal, cheerEventHref, cheerEventStorageKey, localEventDay, useCheerEvent, type CheerEvent } from "./cheer-event";
 import { APP_LOCALES } from "@/i18n/locales";
+import { resetAutoModalSlotForTests } from "@/features/notice/auto-modal-policy";
 import { cheerEventCopy } from "../domain/cheer-event-copy";
 let ready = true, authenticated = true;
 const getAccessToken = vi.fn(async () => "token");
@@ -38,10 +39,10 @@ describe("campaign modal", () => {
     else if (method === "cta") { const cta = screen.getByRole("link", { name: /응원댓글 남기기/ }); expect(cta).toHaveAttribute("href", cheerEventHref(props.slug, "ko")); fireEvent.click(cta); }
     else fireEvent.click(screen.getAllByRole("button", { name: "닫기" })[0]);
     expect(localStorage.getItem(cheerEventStorageKey(event.campaignId, "changha"))).toBe("hidden");
-    view.unmount();
-    const hidden = render(<CheerEventModal {...props} enabled />); expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); hidden.unmount();
+    view.unmount(); resetAutoModalSlotForTests();
+    const hidden = render(<CheerEventModal {...props} enabled />); expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); hidden.unmount(); resetAutoModalSlotForTests();
     const otherCreator = render(<CheerEventModal {...props} slug="wena" name="위나" event={{ ...event, creatorSlug: "wena" }} enabled />);
-    expect(await screen.findByRole("dialog", { name: "위나 팬페이지 이벤트" })).toBeInTheDocument(); otherCreator.unmount();
+    expect(await screen.findByRole("dialog", { name: "위나 팬페이지 이벤트" })).toBeInTheDocument(); otherCreator.unmount(); resetAutoModalSlotForTests();
     render(<CheerEventModal {...props} event={{ ...event, campaignId: "different" }} enabled />); expect(await screen.findByRole("dialog")).toBeInTheDocument();
   });
   it("uses the device's calendar date and permits redisplay after local midnight", async () => {
@@ -51,6 +52,7 @@ describe("campaign modal", () => {
     render(<CheerEventModal {...props} enabled />); await screen.findByRole("dialog");
     fireEvent.click(screen.getByRole("checkbox")); fireEvent.keyDown(document, { key: "Escape" });
     const oldKey = cheerEventStorageKey(event.campaignId, "changha");
+    resetAutoModalSlotForTests(); // 하루가 지나 새 세션에서 연 것으로 본다.
     vi.setSystemTime(new Date(2026, 9, 19, 0, 1)); fireEvent.focus(window);
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(cheerEventStorageKey(event.campaignId, "changha")).not.toBe(oldKey);
