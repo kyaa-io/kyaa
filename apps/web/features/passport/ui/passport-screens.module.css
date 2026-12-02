@@ -1011,4 +1011,6 @@
 }
 @media (min-width: 1024px) {
   .recordColumns > [id="stamp-book"] > section:first-child { padding-block-start: 0; }
+  .recordColumns > [id="stamp-book"] > section:first-child > :first-child { align-items: center; }
+  .recordColumns .sectionHeading { min-height: var(--min-target); align-items: center; }
 }
