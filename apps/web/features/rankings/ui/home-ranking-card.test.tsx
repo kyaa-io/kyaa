@@ -309,7 +309,7 @@ it("shows stamps as the stamp asset and likes as the outlined star (never a hear
   const { container } = render(<HomeRankingCard locale="ko" />);
   await screen.findByText("가");
   const main = (kind: string) => container.querySelector(`li[data-row='${kind}-rank'] [data-metric]`) as HTMLElement;
-  expect(main("fan").querySelector("img[data-unit='stamps']")).toHaveAttribute("src", expect.stringContaining("glyph-stamp-160.webp"));
+  expect(main("fan").querySelector("img[data-unit='stamps']")).toHaveAttribute("src", expect.stringContaining("/images/stamps/stamp-count-v1.svg"));
   expect(main("fan")).toHaveAttribute("aria-label", "스탬프 7,480개");
   expect(main("fan").textContent).toBe("7,480");
   expect(main("creator").querySelector("[data-unit='likes'][data-icon='star']")).not.toBeNull();
