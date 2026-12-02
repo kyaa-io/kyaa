@@ -96,7 +96,7 @@ export default async function RootLayout({
   const locale = parseAppLocale(requestHeaders.get("x-byus-locale"));
   const creatorNames = await loadCreatorNameDirectory();
   const rewardedExchange = rewardedExchangeDecision(process.env);
-  const pageCarriesAdsense = requestHeaders.get("x-byus-adsense") === "1";
+  const pageCarriesAdsense = process.env.KYAA_AD_CLICK_REWARD_ENABLED !== "true" && requestHeaders.get("x-byus-adsense") === "1";
   const { authProvider, privyAppId, appleLoginEnabled, testAccountLoginEnabled, ga4MeasurementId } = publicRuntimeConfig();
   return (
     // The pre-paint script below may add data-analytics-consent to this element before React reads it.

@@ -50,3 +50,15 @@
 .sidebarAd .link picture img { height: auto; }
 .sidebarAd .adCopy { box-sizing: border-box; inline-size: 100%; }
 .sidebarAd .adCopy > strong { display: block; }
+
+/* Borrowed artwork keeps its intrinsic proportions in the image column. */
+.borrowedAd { margin-top: 0; }
+.borrowedAd .link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(36%, 9rem));
+  align-items: center;
+  aspect-ratio: auto;
+  border: 1px solid var(--color-line);
+}
+.borrowedAd .adCopy { box-sizing: border-box; inline-size: 100%; }
+.borrowedAd .link picture img { height: auto; }

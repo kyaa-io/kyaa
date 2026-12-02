@@ -384,3 +384,4 @@
   .discoveryAside [data-directory-block="my-artists"] .row { margin-top: 0; }
 }
 @media (width < 64rem) { .discoveryRailZone { display: none; } }
+.boardAdRail:empty { display: none; }
