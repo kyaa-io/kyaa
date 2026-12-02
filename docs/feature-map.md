@@ -95,7 +95,7 @@ DEV: DEV 는 kyaa-t3 devstate 로 저장한 로그인 상태(devshot.py --state)
 | `/login` | `login` | 로그인 / Log in | 공개 |  | guest · native-return |  |
 | `/onboarding` | `onboarding` | 처음 시작하기 / Getting started | 열림·로그인 안내 |  | guest · member |  |
 | `/onboarding/profile` | `onboarding-profile` | 프로필 만들기 / Create profile | 로그인 필요 |  | member |  |
-| `/open-app` → openAppWebPath(쿼리) 가 정한 웹 주소 | `open-app` | 앱에서 열기 / Open in app | 이동 | NATIVE_APP_AVAILABLE=true |  |  |
+| `/open-app` → openAppWebPath(쿼리) 가 정한 웹 주소 | `open-app` | 옛 앱 열기 링크 / Old open-in-app link | 이동 |  |  |  |
 | `/auth/cognito/link` → /login?... | `auth-cognito-link` | 로그인 연결(되돌아오기) / Auth link | 이동 |  |  |  |
 | `/auth/cognito/native/finish` | `auth-cognito-native-finish` | 앱 로그인 마무리 / Native login finish | 되돌아오기 | AUTH_PROVIDER=cognito |  |  |
 | `/settings/kakao/callback` | `settings-kakao-callback` | 카카오 연결 되돌아오기 / Kakao callback | 되돌아오기 |  |  |  |
@@ -312,7 +312,7 @@ DEV: DEV 는 kyaa-t3 devstate 로 저장한 로그인 상태(devshot.py --state)
   - native-return(앱 복귀 주소가 있으면 그 주소로 보냄): 쿼리에 앱 복귀 주소(nativeReturn)를 붙여 연다. 미검증.
 - `onboarding-profile` 프로필 만들기
   - 엔터티·셀럽이 없으면 홈으로 보낸다(page.tsx).
-- `open-app` 앱에서 열기
+- `open-app` 옛 앱 열기 링크
   - 앱이 없으면 proxy 가 웹 주소로 보낸다.
 - `auth-cognito-link` 로그인 연결(되돌아오기)
   - noindex

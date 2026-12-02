@@ -292,7 +292,7 @@ describe("AWS admin redirect origin", () => {
   });
 });
 
-describe("open-app before the native app exists", () => {
+describe("old open-app links", () => {
   const passport = "/s/0123456789abcdef0123456789abcdef";
   it.each(["GET", "HEAD"])("answers %s with a 302 to the web destination and keeps its query, hash, and UTM values", (method) => {
     const response = proxy(new NextRequest(`https://kyaa.io/open-app?returnTo=${encodeURIComponent(`${passport}?locale=ko`)}&utm_source=push#x`, { method }));
@@ -308,11 +308,7 @@ describe("open-app before the native app exists", () => {
       expect(response.headers.get("location")).toBe(query.includes("locale=en") ? "https://kyaa.io/?locale=en" : "https://kyaa.io/");
     }
   });
-  it("keeps the install screen once the app is out and leaves other methods alone", () => {
-    vi.stubEnv("NATIVE_APP_AVAILABLE", "true");
-    vi.stubEnv("NEXT_PUBLIC_KYAA_APP_STORE_URL", "https://apps.apple.com/kr/app/kyaa/id123456789");
-    expect(proxy(new NextRequest("https://kyaa.io/open-app?returnTo=%2Flive")).headers.get("location")).toBeNull();
-    vi.unstubAllEnvs();
+  it("leaves other methods alone", () => {
     expect(proxy(new NextRequest("https://kyaa.io/open-app?returnTo=%2Flive", { method: "POST" })).headers.get("location")).toBeNull();
   });
   it("does not touch other paths", () => {

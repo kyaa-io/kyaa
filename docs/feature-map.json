@@ -336,20 +336,18 @@
     {
       "id": "open-app",
       "route": "/open-app",
-      "file": "apps/web/app/open-app/page.tsx",
+      "file": "apps/web/proxy.ts",
       "name": {
-        "ko": "앱에서 열기",
-        "en": "Open in app"
+        "ko": "옛 앱 열기 링크",
+        "en": "Old open-in-app link"
       },
       "group": "auth",
       "access": "redirect",
-      "accessBasis": "page.tsx",
-      "gate": [
-        "NATIVE_APP_AVAILABLE=true"
-      ],
+      "accessBasis": "proxy.ts",
+      "gate": [],
       "redirectsTo": "openAppWebPath(쿼리) 가 정한 웹 주소",
       "example": "/open-app",
-      "note": "앱이 없으면 proxy 가 웹 주소로 보낸다."
+      "note": "kyaa 는 웹 서비스라 proxy 가 항상 웹 주소로 보낸다."
     },
     {
       "id": "auth-cognito-link",
