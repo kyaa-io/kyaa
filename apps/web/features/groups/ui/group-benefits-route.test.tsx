@@ -2,13 +2,16 @@ import {expect,it,vi,afterEach} from 'vitest';
 import BenefitsPage from '@/app/benefits/page';
 vi.mock('@/features/benefit/ui/benefit-screen',()=>({BenefitsScreen:()=>null}));
 vi.mock('@/server/my/server-selected-bias',()=>({loadServerSelectedBias:async()=>null}));
-const slots=vi.hoisted(()=>({listSlots:vi.fn()}));
+vi.mock('server-only',()=>({}));
+vi.mock('@/server/home/home-public-reads',()=>({readHomePublic: (_name:unknown,_locale:unknown,_variant:unknown,load:()=>unknown)=>load()}));
+vi.mock('@/server/signup-event/entrant-count',()=>({readEntrantCount:async()=>42}));
+const slots=vi.hoisted(()=>({listSlots:vi.fn(),list:vi.fn()}));
 vi.mock('@/server/config/env',()=>({loadServerEnv:()=>({SUPABASE_URL:'http://local',SUPABASE_SERVICE_ROLE_KEY:'key'})}));
 vi.mock('@/server/content/home-banner-repository',()=>({createHomeBannerRepository:()=>slots}));
 const news=vi.hoisted(()=>({listPublished:vi.fn(),withThumbnails:vi.fn()}));
 vi.mock('@/server/home-notice/home-notice-repository',()=>({createHomeNoticeRepository:()=>news}));
 vi.mock('next/headers',()=>({cookies:async()=>({has:()=>false})}));
-afterEach(()=>{vi.unstubAllEnvs();slots.listSlots.mockReset();news.listPublished.mockReset();news.withThumbnails.mockReset();});
+afterEach(()=>{vi.unstubAllEnvs();slots.listSlots.mockReset();slots.list.mockReset();news.listPublished.mockReset();news.withThumbnails.mockReset();});
 it('selects the actual group benefits screen under the release gate',async()=>{
  vi.stubEnv('KYAA_GROUPS_ENABLED','true');
  slots.listSlots.mockResolvedValueOnce({});
@@ -50,4 +53,22 @@ it('굿즈 메뉴가 켜지면 공지 최신 5건을 함께 읽고, 못 읽거�
  expect(news.listPublished).toHaveBeenCalledWith('en',{limit:5});
  news.listPublished.mockRejectedValueOnce(new Error('down'));
  expect((await BenefitsPage({searchParams:Promise.resolve({locale:'ko'})})).props.notices).toEqual([]);
+});
+
+it('shares the home CMS event order and leaves the goods slot empty when no event can be shown',async()=>{
+ vi.stubEnv('KYAA_GROUPS_ENABLED','true');
+ vi.stubEnv('KYAA_GOODS_MENU','true');
+ vi.stubEnv('KYAA_FEATURE_SIGNUP_RAFFLE','false');
+ slots.listSlots.mockResolvedValue({});
+ const featured={id:'featured',category:'event'};
+ const inactive={id:'inactive',category:'event',endsAt:'2000-01-01T00:00:00Z'};
+ const signup={id:'signup',category:'event',href:'/s/raffle'};
+ slots.list.mockResolvedValueOnce([{id:'guide',category:'guide'},signup,inactive,featured]);
+ const page=()=>BenefitsPage({searchParams:Promise.resolve({locale:'ja'})});
+ expect((await page()).props.hotBanner).toEqual(featured);
+ expect(slots.list).toHaveBeenCalledWith('en');
+ slots.list.mockResolvedValueOnce([signup,inactive]);
+ expect((await page()).props.hotBanner).toBeUndefined();
+ slots.list.mockRejectedValueOnce(new Error('down'));
+ expect((await page()).props.hotBanner).toBeUndefined();
 });

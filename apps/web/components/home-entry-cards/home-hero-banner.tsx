@@ -10,11 +10,12 @@ import styles from "./home-hero-banner.module.css";
  * The whole card is one link (user 11/29): the button is only drawn, and nothing inside the card may be a link or a button of its own.
  * The carousel's arrows and progress bar sit outside this component, so pressing them never follows the card. */
 
-export function HomeHeroBanner({ image, imageBadge, eyebrow, eyebrowBadge, title, description, actionLabel, href, onClick, linkLabel, desktopImage, fullImage, kind = "guide" }: {
+export function HomeHeroBanner({ image, imageBadge, eyebrow, eyebrowBadge, title, description, actionLabel, href, onClick, linkLabel, desktopImage, fullImage, fullBleed = false, kind = "guide" }: {
   image: ReactNode;
   imageBadge?: ReactNode;
   desktopImage?: ReactNode;
   fullImage?: ReactNode;
+  fullBleed?: boolean;
   kind?: "live" | "guide" | "welcome" | "campaign" | "art" | "mission" | "missionbook" | "raffle" | "chemi" | "photo";
   eyebrow: ReactNode;
   /** Beside the eyebrow: the ad banner's reward badge. */
@@ -29,7 +30,7 @@ export function HomeHeroBanner({ image, imageBadge, eyebrow, eyebrowBadge, title
   linkLabel?: string;
 }) {
   const titleId = useId();
-  return <div className={styles.banner} data-home-hero-banner data-kind={kind}>
+  return <div className={styles.banner} data-home-hero-banner data-kind={kind} data-full-bleed={fullBleed || undefined}>
     <div className={styles.mobileBackdrop} data-hero-backdrop aria-hidden="true">{fullImage ?? image}</div>
     <div className={styles.image} data-hero-mobile-image>{image}{!fullImage && imageBadge}</div>
     {desktopImage ? <div className={styles.desktopImage}>{desktopImage}</div> : null}
