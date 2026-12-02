@@ -430,3 +430,15 @@ it("마일리지가 모자라면 창의 주 버튼이 꺼지고 모자란 만큼
   expect(await screen.findByText(spoken("15 마일리지 모자라요"))).toBeTruthy();
   expect((screen.getByRole("button", { name: "20 마일리지 쓰고 묻기" }) as HTMLButtonElement).disabled).toBe(true);
 });
+
+it("운세에서 고른 최애·주제·예시·선택정보를 작성 화면과 합성 요청에 이어 준다", async () => {
+  const question = "오늘 먼저 연락해도 될까?";
+  serve((_url, body) => ({ thread: answered(body.threadId, { content: "fortune", character: "elina", question: body.question }), state: state({ left: 2 }) }));
+  render(<AskScene locale="ko" content="fortune" character="elina" readingId={reading} at={{ step: "write", topic: "love" }} initialQuestion={question} useQuestionContext="love" questionContextLabel="솔로" />);
+  expect(await screen.findByText("연애 · 솔로")).toBeTruthy();
+  expect(screen.getByLabelText("질문 입력")).toHaveValue(question);
+  expect(screen.getByText("엘리나")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "보내기" }));
+  await waitFor(() => expect(calls).toHaveLength(1));
+  expect(calls[0]).toMatchObject({ url: "/api/chemi/ask", body: { readingId: reading, content: "fortune", character: "elina", topic: "love", question, useQuestionContext: true } });
+});

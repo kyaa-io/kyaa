@@ -125,6 +125,7 @@ type AskSceneProps = {
   result?: string;
   initialQuestion?: string;
   useQuestionContext?: AskTopic;
+  questionContextLabel?: string;
 };
 
 export function AskScene(props: AskSceneProps) {
@@ -134,7 +135,7 @@ export function AskScene(props: AskSceneProps) {
   return <AskConversation {...props} character={chosen ?? props.character} />;
 }
 
-function AskConversation({ locale, content, character, readingId, at, result, initialQuestion, useQuestionContext }: AskSceneProps) {
+function AskConversation({ locale, content, character, readingId, at, result, initialQuestion, useQuestionContext, questionContextLabel }: AskSceneProps) {
   const text = useReadingCopy();
   const { ready, getAccessToken } = useByUsAuth();
   const [state, setState] = useState<AskState | null>(null);
@@ -831,7 +832,7 @@ function AskConversation({ locale, content, character, readingId, at, result, in
             </FanText>
           </>
         ) : (
-          <FanText role="label">{text(topicKey[at.topic])}</FanText>
+          <FanText role="label">{text(topicKey[at.topic])}{useQuestionContext === at.topic && questionContextLabel ? ` · ${questionContextLabel}` : ""}</FanText>
         )}
         <FanIconButton className={styles.chipClear} aria-label={text("askResultClear")} onClick={() => askGo({ step: "topic" }, "replace")}>
           <FanIcon icon={X} size={16} />

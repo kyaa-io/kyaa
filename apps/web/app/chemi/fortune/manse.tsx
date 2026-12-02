@@ -39,13 +39,7 @@ export function FortuneManse({ locale, result, name, character }: {
   const ko = locale === "ko";
   const localizedDetails = locale === "ko" || locale === "en" ? null : detailsCopy[locale];
   const terms = locale === "ko" ? null : sajuTerms(locale);
-  const [title, defaultGreeting] = intro[locale];
-  const greeting = ko ? {
-    changha: defaultGreeting,
-    elina: koCopy.greetingElina,
-    yuna: koCopy.greetingYuna,
-    dosa: koCopy.greetingDosa,
-  }[character] : defaultGreeting;
+  const [title] = intro[locale];
   const dayStem = chart.pillars.day?.heavenlyStem;
   const godLabel = (other: (typeof stems)[number]) => {
     if (!dayStem) return "—";
@@ -104,7 +98,6 @@ export function FortuneManse({ locale, result, name, character }: {
   return (
     <section className={styles.section} aria-labelledby="fortune-manse-title">
       <FanHeading as="h1" id="fortune-manse-title">{title}</FanHeading>
-      <FanText as="p" role="body">{name} · {greeting}</FanText>
       <table className={styles.chart} lang={locale}>
         <thead><tr>
           <td />

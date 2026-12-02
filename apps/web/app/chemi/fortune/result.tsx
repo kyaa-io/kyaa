@@ -112,7 +112,7 @@ export function FortuneResult({
   pending?: boolean;
   /** 내 풀이를 볼 때만 준다: 주 버튼이 이 결과로 질문하기가 된다. */
   onAsk?: () => void;
-  onFieldAsk?: (topic: AskTopic, question: string, useContext: boolean) => void;
+  onFieldAsk?: (topic: AskTopic, question: string, useContext: boolean, contextLabel?: string) => void;
 }) {
   const uiText = useReadingCopy();
   const mobileAction = useMobileResultAction();
@@ -161,7 +161,7 @@ export function FortuneResult({
       }
     }
     setQuestionField(null);
-    onFieldAsk(topics[field], question, Boolean(contextValue));
+    onFieldAsk(topics[field], question, Boolean(contextValue), contextValue ? contextLabels[contextValue][locale] : undefined);
   }
   const [askLeft, setAskLeft] = useState<number | null>(null);
   const name = creatorName(character, locale);
@@ -444,7 +444,7 @@ export function FortuneResult({
       work: result.fields.work,
       money: result.fields.money,
       people: result.fields.people,
-      luckyHour: result.luck.luckyHour,
+
       color: result.luck.color,
     });
   // 오늘 날짜의 결과에만 그날의 카드(기념 카드·응원 부적)와 내일·이번 주 줄을 건다.
@@ -496,6 +496,7 @@ export function FortuneResult({
     <article data-fortune-result="" className={styles.layout}>
       {toolbar}
       <div className={styles.main}>
+        <div className={styles.topMain}>
         {result.chart && (
           <FanAvatarRail
             locale={locale}
@@ -546,6 +547,7 @@ export function FortuneResult({
             )}
           </div>}
         </section>}
+        </div>
         <section className={`${styles.section} ${styles.fieldsSec}`}>
           <FanHeading><ReadingText id="areas" /></FanHeading>
           <ul className={styles.fields}>
@@ -720,7 +722,6 @@ export function FortuneResult({
       </div>
       <aside className={styles.side}>
         <section className={styles.reaction}>
-          <img src={`/chemi/fortune/avatar-${character}-v1.jpg`} alt="" />
           <FanText as="strong" role="item" className={styles.said}>
             {uiText("theirWords", { name })}
           </FanText>

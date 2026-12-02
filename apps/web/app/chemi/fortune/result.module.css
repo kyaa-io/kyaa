@@ -577,3 +577,29 @@
 .hero img[data-character="changha"] {
   object-position: center top;
 }
+
+.topMain { display: contents; }
+.layout {
+  --fan-action-label-size: var(--fan-metadata-size);
+  --fan-action-emphasis-size: var(--fan-body-size);
+}
+@media (min-width: 64rem) {
+  .layout { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .layout > .main { display: contents; }
+  .main > * { grid-column: span 6; }
+  .main > .topMain {
+    display: grid;
+    gap: var(--space-6);
+    grid-column: 1 / 10;
+    grid-row: 2;
+  }
+  .layout > .side {
+    position: static;
+    grid-column: 10 / -1;
+    grid-row: 2;
+  }
+  .fieldsSec, .luckSec, .facts, .fieldRow { max-inline-size: none; }
+  .flowSec { align-self: start; }
+  .times { grid-template-columns: 1fr; }
+  .reaction .said, .reaction p { grid-column: 1 / -1; }
+}

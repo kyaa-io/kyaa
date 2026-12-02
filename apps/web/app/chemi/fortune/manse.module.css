@@ -119,8 +119,8 @@
 }
 
 .detail summary {
-  display: flex;
-  align-items: center;
+  box-sizing: border-box;
   min-block-size: var(--min-target);
+  padding-block: var(--space-2);
   cursor: pointer;
 }
