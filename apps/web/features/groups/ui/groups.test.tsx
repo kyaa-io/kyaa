@@ -127,6 +127,15 @@ it('hides an empty application history without hiding a fetch error',async()=>{
  expect(screen.getByRole('button',{name:'다시 시도'})).toBeVisible();
 });
 
+it('does not read the application list or the joined pages for a signed-out visitor',async()=>{
+ auth.authenticated=false;
+ const requests=vi.fn(async(_url:string)=>Response.json({items:[],nextCursor:null}));vi.stubGlobal('fetch',requests);
+ render(<GroupApplication locale='ko' initialKind='fan'/>);
+ await act(async()=>{await new Promise(resolve=>setTimeout(resolve,20));});
+ expect(requests.mock.calls.map(([url])=>String(url)).filter(url=>url.startsWith('/api/groups'))).toEqual([]);
+ expect(screen.getByRole('link',{name:'로그인하고 신청하기'})).toBeInTheDocument();
+});
+
 it('sends a brand request from the general application and a fan request from the artist entry, with no page type choice',()=>{
  vi.stubGlobal('fetch',vi.fn(async()=>Response.json({items:[],nextCursor:null})));
  const view=render(<GroupApplication locale='ko'/>);
