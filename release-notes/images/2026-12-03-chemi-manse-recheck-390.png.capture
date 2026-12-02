@@ -1,1 +1,1 @@
-{"tool": "preview_snapshot", "url": "http://localhost:3003/chemi/fortune", "mode": "login", "capturedAt": "2026-12-02T22:45:16.953317+00:00", "sha256": "56fc82062bee0ca58e7dd57eb1366364188ff7d076a1ec5303755662e827a320", "viewport": {"width": 390, "height": 844}}
+{"tool":"local-login","url":"http://localhost:3003/chemi/fortune","mode":"login","capturedAt":"2026-12-02T22:53:42.993Z","sha256":"51a69456fc16733df30f6d383d58b8f0fba7a821a6abf5c909b66c0673089db1"}

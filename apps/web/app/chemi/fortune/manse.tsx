@@ -154,7 +154,7 @@ export function FortuneManse({ locale, result, name, character }: {
                 <td key={index} data-today={index === 0 || undefined} data-element={element} data-seen={seen.has(item.title) || undefined}>
                   <FanAction variant="text" ariaLabel={item.title} onClick={() => inspect(item)}>
                     <FanText as="strong" role="chart-symbol">{ko ? sign : hanja}</FanText><FanText role="meta" lang={ko ? undefined : "ko"}>{ko ? hanja : sign}</FanText>
-                    <small className={styles.self} aria-hidden={self ? undefined : true}>{self ? (terms?.me ?? koCopy.me) : "\u00a0"}</small>
+                    <FanText role="meta" className={styles.self} aria-hidden={self ? undefined : true}>{self ? (terms?.me ?? koCopy.me) : "\u00a0"}</FanText>
                   </FanAction>
                 </td>
               );
@@ -204,7 +204,7 @@ export function FortuneManse({ locale, result, name, character }: {
           <FanText as="p" role="label">{name}</FanText>
           <FanText as="p" role="body">{selected.evidence}</FanText>
           {(selected.meaning || selected.use) && <FanText as="p" role="body">{selected.meaning} {selected.use}</FanText>}
-          <details><summary>{ko ? koCopy.basis : copy("basis")}</summary><FanText as="p" role="meta">{selected.evidence}</FanText></details>
+          <details className={styles.detail}><summary>{ko ? koCopy.basis : copy("basis")}</summary><FanText as="p" role="meta">{selected.evidence}</FanText></details>
         </>}
       </FanSheet>
     </section>

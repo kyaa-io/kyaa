@@ -117,3 +117,10 @@
     column-gap: var(--space-4);
   }
 }
+
+.detail summary {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--min-target);
+  cursor: pointer;
+}
