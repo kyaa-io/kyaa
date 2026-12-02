@@ -172,7 +172,7 @@ export function GroupDirectory({locale,initialOwned=false,banners=[],sidebarBann
     const badge = event
       ? <FanTag tone="fan" className={motionStyles.eventBlink}>{liveEventLabel(locale)}</FanTag>
       : challenge ? <FanTag tone="fan"><span aria-label={rankingsText(locale, "jjTag")}>{challengeBadge[locale]}</span></FanTag> : undefined;
-    return <FanEntityCard key={page.id} size="tile" href={groupHref(page, locale)} image={{ src: page.imageUrl, slug: page.slug }} name={page.name} kind={page.kind} locale={locale} newBadge={isFan && page.isNew === true} badge={badge} verified={verified}/>;
+    return <FanEntityCard key={page.id} size="tile" href={groupHref(page, locale)} image={{ src: page.imageUrl, slug: page.slug }} name={page.name} kind={page.kind} locale={locale} newBadge={isFan && page.isNew === true && !badge} badge={badge} verified={verified}/>;
   };
   const applyKind=nonFanType?'brand':'fan';
   const applyLabel=nonFanType?groupApplyText(locale,'brandPageApply'):t.apply;
@@ -189,7 +189,7 @@ export function GroupDirectory({locale,initialOwned=false,banners=[],sidebarBann
       <div className={directoryStyles.controls}>
       <form className={`${styles.search} ${directoryStyles.search}`} onSubmit={submit}><input className={`${styles.input} ${directoryStyles.searchInput}`} aria-label={t.searchPlaceholder} placeholder={t.searchPlaceholder} value={draft} onChange={e=>setDraft(e.target.value)} onCompositionStart={()=>setComposing(true)} onCompositionEnd={()=>setComposing(false)} maxLength={100}/><button className={directoryStyles.searchIcon} aria-label={t.search}><Search size={18}/></button></form>
       <FanSelectMenu label={t.popular} accessibleName={sort==='popular'?t.popular:c.defaultSort} value={sort==='popular'?'popular':'recent'} onValueChange={value=>{if(value==='recent'||value==='popular')setSort(value);}} options={[{value:'recent',label:c.defaultSort},{value:'popular',label:t.popular}]} active={sort==='popular'} icon={ArrowDownUp} collapseNarrow align='end'/>
-      {!search.trim()&&<div ref={filterBar} className={directoryStyles.filterBar} role="group" aria-label={t.explore}>
+      {!search.trim()&&<div ref={filterBar} className={directoryStyles.filterBar} role="group" aria-label={t.explore} lang={locale}>
         {ROLE_FILTERS.map(role=><button key={role} type="button" className={`${styles.chip} ${directoryStyles.chip}`} aria-pressed={activeRole===role} onClick={()=>selectFilter(role)}>{creatorRoleFilterLabel(role,locale)}</button>)}
       </div>}
       </div>

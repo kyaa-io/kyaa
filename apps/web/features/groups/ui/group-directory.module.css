@@ -14,7 +14,7 @@
 @media (min-width: 768px) { .list { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .list { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); } }
 /* L4 (2026-11-09, Weverse artist search on Mobbin): search and sort share one 44px row, every filter sits in one 36px chip row that scrolls sideways.
-   The role chips moved into one menu chip at the end of that row, like Weverse's trailing chevron chip. 1280+ puts the three on one row. */
+   From 1280px, the category filters, search and sort share a row. */
 .controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; margin-bottom: var(--space-4); }
 .search { position: relative; flex: none; min-width: 0; }
 .search .searchInput { height: 44px; min-height: 44px; padding-inline-end: calc(var(--space-10) + var(--space-1)); }
@@ -27,6 +27,11 @@
 .controls .chip { position: relative; flex: none; min-height: 36px; height: 36px; padding: 0 var(--space-3); font-size: var(--fan-action-label-size); font-weight: var(--fan-item-title-weight); white-space: nowrap; }
 /* Below 1024px the chips keep 8px sides so the row fits 390. The chip is 36px tall; its touch area stays 44px. */
 @media (max-width: 1023px) { .controls .chip { padding-inline: var(--space-2); } }
+/* Keep the full Vietnamese category labels visible at 390px. */
+@media (max-width: 390px) {
+  .filterBar:lang(vi) { gap: var(--space-1); }
+  .filterBar:lang(vi) > .chip { padding-inline: var(--space-1); }
+}
 .controls .chip::after { content: ""; position: absolute; inset: calc(-1 * var(--space-1)) 0; }
 /* Approved contract (DESIGN.md, 2026-11-06): from 1024px the page-kind filters are underline tabs. */
 @media (min-width: 1024px) {
