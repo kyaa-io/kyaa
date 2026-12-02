@@ -6,6 +6,7 @@ export const RESERVED_CREATOR_HANDLES = [
   "account-deletion", "admin", "api", "auth", "benefits", "bias", "c", "celebrities", "community", "connect", "creator", "credits", "events", "fandom", "fans", "follow",
   "gallery", "go", "groups", "guide", "instagram-link-preview", "live", "login", "my", "notices", "notifications", "o", "onboarding", "open-app", "operator", "pages",
   "passports", "privacy", "rankings", "runmusic-notice", "s", "settings", "stamps", "support", "t", "terms", "videos",
+  "about", "chemi", "email", "i", "pricing", "refund", "shorts", "public-assets",
   "fonts", "images", "share", "_next", ".well-known",
 ] as const;
 

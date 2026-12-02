@@ -6,8 +6,9 @@ const css=readFileSync(join(__dirname,'creator-group-home.module.css'),'utf8');
 
 describe('group home stories column',()=>{
  it('keeps the empty-state box under the chips instead of pushing it to the column bottom',()=>{
-  const rules=[...css.matchAll(/\.stories\s*>\s*:last-child([^{]*)\{[^}]*margin-top:\s*auto/g)];
+  // 마지막 칸을 아래로 미는 margin-top:auto 는 없고, 마지막 칸 규칙은 빈 상태 상자를 건드리지 않는다.
+  const rules=[...css.matchAll(/\.stories\s*>\s*:last-child([^{]*)\{([^}]*)\}/g)];
   expect(rules.length).toBeGreaterThan(0);
-  for(const rule of rules)expect(rule[1]).toContain(':not(.emptyStories)');
+  for(const rule of rules){expect(rule[2]).not.toMatch(/margin-top:\s*auto/);expect(rule[1]).toContain(':not(.emptyStories)');}
  });
 });

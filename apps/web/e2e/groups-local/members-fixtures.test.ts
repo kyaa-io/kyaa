@@ -6,7 +6,8 @@ describe('member management fixtures',()=>{
  it('provides source member profiles with valid details instead of page records',()=>{
   const result=groupMembersSchema.parse(membersFixture(url(),null));
   expect(result.items.map(item=>item.nickname)).toEqual(['별빛','하늘','보라','은하']);
-  expect(result.items[1]).toMatchObject({tier:'Gold',postCount:12,commentCount:36,answer:'무대 이야기를 나누고 싶어요'});
+  expect(result.items[1]).toMatchObject({tier:'Gold',postCount:12,commentCount:36});
+  expect(result.items[1]).not.toHaveProperty('answer');
  });
  it('supports search and the empty state',()=>{
   expect(groupMembersSchema.parse(membersFixture(url('?search=하늘'),null)).items).toHaveLength(1);

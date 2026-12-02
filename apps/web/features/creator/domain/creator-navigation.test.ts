@@ -5,7 +5,8 @@ import { creatorHomeHref, creatorSlugFromHomePath, isCreatorHandle, RESERVED_CRE
 
 // 앱 경로는 생겼지만 DB 제약(celebrities_slug_not_reserved)에는 아직 넣지 않은 이름. 다음 예약 migration에서 SQL에 넣고 여기서 지운다.
 // follow: 2026-11-16 X 오픈 이벤트(/follow). 11/15 작업은 migration 금지 범위였다.
-const RESERVED_IN_APP_ONLY: readonly string[] = ["follow"];
+// about·chemi·email·i·pricing·refund·shorts·public-assets: 11/08~11/30 에 앱 최상위 경로·public 폴더로 생겼는데 목록에 빠져 있었다(FIX-MAIN-COMMON-FAILS-1202).
+const RESERVED_IN_APP_ONLY: readonly string[] = ["follow", "about", "chemi", "email", "i", "pricing", "refund", "shorts", "public-assets"];
 describe("creator public handles", () => {
   it.each(["elina", "changha", "yuna", "jenny-jeong", "aryeom", "park-myungho", "ifewknow", "thisisj-official", "new-creator-2026"])("preserves %s without aliases", (slug) => {
     expect(creatorHomeHref(slug)).toBe(`/${slug}`);

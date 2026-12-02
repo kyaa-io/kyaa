@@ -58,7 +58,7 @@ describe("B8 member CSV", () => {
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
     const text = (await r.text()).replace(/^﻿/, "");
     const [head, row] = text.split("\r\n");
-    expect(head).toBe("닉네임,가입일,찐팬·하트,미션 참여,마지막 활동");
+    expect(head).toBe("닉네임,가입일,찐팬·하트,덕질 참여,마지막 활동");
     expect(head).not.toMatch(/답변|전화|이메일|실명/);
     expect(row).toBe("연락010,2026-11-09,3,2,");
     expect(s.rpc).toHaveBeenCalledWith("groups_dispatch", expect.objectContaining({ p_operation: "operator-members-export", p_actor: me, p_input: { search: "", jjinfan: "all" } }));
@@ -128,8 +128,8 @@ describe("B8 mission stats and notice broadcast", () => {
 describe("B8 migrations", () => {
   const root = join(__dirname, "../../../../supabase");
   const files = readdirSync(join(root, "migrations")).filter(name => name >= "20261219080000" && name < "20261219090000");
-  it("has the five step-1 files, each with a rollback", () => {
-    expect(files).toEqual(["20261219080000_group_operator_access.sql", "20261219081000_group_operator_members.sql", "20261219082000_group_mission_stats.sql", "20261219083000_group_notice_kind.sql", "20261219084000_group_notice_broadcast.sql"]);
+  it("has the six step-1 files, each with a rollback", () => {
+    expect(files).toEqual(["20261219080000_group_operator_access.sql", "20261219081000_group_operator_members.sql", "20261219082000_group_mission_stats.sql", "20261219083000_group_notice_kind.sql", "20261219084000_group_notice_broadcast.sql", "20261219085000_group_operator_wrapper_access.sql"]);
     for (const name of files) expect(readdirSync(join(root, "rollback"))).toContain(name);
   });
   it("never reads auth.uid() and grants nothing to anon or authenticated", () => {
