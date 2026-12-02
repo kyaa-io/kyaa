@@ -438,7 +438,7 @@ export function FanRows({ locale, ranking, metric, show, fill, scope, guest = fa
     const gap = gapToFirst(i === 0, value, top);
     const summary = metric === "stamps" ? [
       totals.find(cell => cell.key === "tier") ?? { key: "tier", label: rankingsText(locale, "rkPanelTier"), value: "—" },
-      { key: "favorite", label: rankingsText(locale, "rkPanelFavorite"), value: row.favorite?.name ?? "—", icon: row.favorite && <CreatorAvatar slug={row.favorite.slug} src={undefined} photos={undefined} size={16}/> },
+      { key: "favorite", label: rankingsText(locale, "rkPanelFavorite"), value: row.favorite?.name ?? "—", icon: row.favorite && <CreatorAvatar slug={row.favorite.slug} src={row.favorite.imageUrl} photos={undefined} size={16}/> },
       { key: "tickets", label: rankingsText(locale, "rkPanelTickets"), value: row.tickets?.toLocaleString(locale) ?? "—", unit: "tickets" as const },
     ] : totals;
     const detail = metric === "stamps" ? [

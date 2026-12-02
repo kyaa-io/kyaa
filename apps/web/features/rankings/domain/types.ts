@@ -130,7 +130,7 @@ export const HOME_RANKING_LIMIT = 50;
 export const HOME_RANKING_DEFAULT_LIMIT = 20;
 export const HOME_GUEST_LIMIT = 5;
 /** The creator this fan named on MY (when that page can be named), else the one given the most hearts, named in the viewer's language. */
-const favorite = z.object({ slug: z.string(), name: z.string() }).nullable();
+const favorite = z.object({ slug: z.string(), name: z.string(), imageUrl: z.string().nullable().optional() }).nullable();
 const count = z.number().int().min(0);
 /** Counted hearts minus the preceding KST calendar day's snapshot, independent of the sort metric.
  * null when that exact day's build is missing; optional only for responses from an older server. */

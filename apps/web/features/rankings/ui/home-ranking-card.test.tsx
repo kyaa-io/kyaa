@@ -94,7 +94,7 @@ it("signed out: five rows per group, an opened row's picture and name lead to si
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-it("shows movement as a triangle right after the rank number on one line, no 신규 mark, no weekly column; today's gain and the way to first place only in the opened row", async () => {
+it("shows movement as a triangle right after the rank number on one line, no 신규 mark, no weekly column; another fan's open panel contains only the three public fields", async () => {
   stub(fans([fanRow(1, { dayGain: 0, weekGain: 999, delta: 2 }), fanRow(2, { dayGain: -3 }), fanRow(3, { dayGain: null, isNew: true })]));
   const { container } = render(<HomeRankingCard locale="ko" />);
   await screen.findAllByText("팬1");
@@ -107,8 +107,7 @@ it("shows movement as a triangle right after the rank number on one line, no 신
   expect(rows[2]!.querySelector("[data-delta-cell]")).toBeNull();
   expect(rows[0]!.textContent).not.toContain("999");
   fireEvent.click(rows[1]!.querySelector("button")!);
-  expect(rows[1]!.querySelector("[data-rank-panel]")!.textContent).toContain("오늘−3");
-  expect(rows[1]!.querySelector("[data-rank-panel]")!.textContent).toContain("1위까지1");
+  expect(Array.from(rows[1]!.querySelectorAll("[data-rank-panel] dt"), cell => cell.textContent)).toEqual(["등급", "최애", "응모권"]);
 });
 
 it("passes the original signed profile reference without replacing its stored rank", async () => {
@@ -338,7 +337,7 @@ it("shows ▲▼ for a row that moved since the visitor last looked, and nothing
   expect(mark("다")).toBeNull();
 });
 
-it("the opened fan row shows the grade (badge and name), and a row without a grade leaves the cell out", async () => {
+it("the opened fan row shows the grade (badge and name), and a row without a grade keeps its place", async () => {
   stub(fans([fanRow(1, { tier: "Gold" }), fanRow(2, { tier: null })]));
   const { container } = render(<HomeRankingCard locale="ko" />);
   await screen.findAllByText("팬1");
@@ -349,7 +348,7 @@ it("the opened fan row shows the grade (badge and name), and a row without a gra
   expect(panel.textContent).toContain("골드");
   expect(panel.querySelector("img")).not.toBeNull();
   fireEvent.click(rows[1]!.querySelector("button")!);
-  expect(rows[1]!.querySelector("[data-rank-panel]")!.textContent).not.toContain("등급");
+  expect(rows[1]!.querySelector("[data-rank-panel]")!.textContent).toContain("등급—");
 });
 
 it("a value that changes on a later read rolls (no invented increase); the first answer shows at once", async () => {

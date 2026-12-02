@@ -62,7 +62,7 @@ function favoriteIn(value: unknown, lang: string) {
   if (typeof f.slug !== "string") return null;
   const names = obj(f.names);
   const name = [names[lang], ...(lang === "ko" ? [names.ko, names.en] : [names.en, names.ko])].find((n): n is string => typeof n === "string" && n.trim() !== "");
-  return { slug: f.slug, name: creatorName(f.slug, parseAppLocale(lang), name) };
+  return { slug: f.slug, ...(typeof f.imageUrl === "string" ? { imageUrl: f.imageUrl } : {}), name: creatorName(f.slug, parseAppLocale(lang), name) };
 }
 
 /** A creator row's name in the viewer's language: the stored name of a missing English entry is Korean. */
