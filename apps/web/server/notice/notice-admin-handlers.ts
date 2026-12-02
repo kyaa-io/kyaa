@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { boundedJson, boundedMultipart, CertificationBodyError } from "@/server/certification/certification-http";
 import { MAX_PUBLIC_IMAGE_MULTIPART_BYTES } from "@/server/media/public-image-processing";
-import { noticeSlugSchema } from "./notice-domain";
+import { noticeSlugSchema, parseNoticeDocument } from "./notice-domain";
 import { AuthError } from "../../features/auth/domain/auth-errors";
 import type { NoticeActor } from "./notice-repository";
 
@@ -47,6 +47,10 @@ export type NoticeHandlerDeps = {
     noticeBelongsToChannel?(noticeId: string, celebrityId: string): Promise<boolean>;
   };
 };
+export type NoticeListDeps = NoticeHandlerDeps & {
+  /** Reads each address line of the bodies once, now, so no view ever calls the source site. */
+  attachLinkCards(bodies: Record<string, unknown>[]): Promise<Record<string, unknown>[]>;
+};
 function failure(error: unknown) {
   if (error instanceof CertificationBodyError) return json({ error: error.code }, error.code === "BODY_TOO_LARGE" ? 413 : 400);
   if (error instanceof Error && error.message === "FAN_WEB_ACTIVE_ACCOUNT_REQUIRED") return json({ error: "FORBIDDEN" }, 403);
@@ -61,7 +65,7 @@ function failure(error: unknown) {
   return json({ error: "NOTICE_ADMIN_ERROR", message: "Notice request failed" }, 409);
 }
 
-export function createNoticeListHandlers(getDeps: () => NoticeHandlerDeps) {
+export function createNoticeListHandlers(getDeps: () => NoticeListDeps) {
   return {
     async GET(request: Request, context: { params: Promise<{ id: string }> }) {
       try {
@@ -83,8 +87,11 @@ export function createNoticeListHandlers(getDeps: () => NoticeHandlerDeps) {
         if (session.role === "viewer") return json({ error: "FORBIDDEN" }, 403);
         const value = await boundedJson(request, 256 * 1024);
         if (value && typeof value === "object" && "action" in value && value.action === "save") {
-          const body = saveSchema.parse(value);
-          return json(await deps.repository.save(session, c, { ...body, celebrityId } as never));
+          const body = saveSchema.parse(value), { ko, en } = body.localizations;
+          // A body the save would refuse must not make the server call any address first.
+          for (const localized of [ko, en]) parseNoticeDocument(localized.body);
+          const [koBody, enBody] = await deps.attachLinkCards([ko.body, en.body]);
+          return json(await deps.repository.save(session, c, { ...body, celebrityId, localizations: { ko: { ...ko, body: koBody }, en: { ...en, body: enBody } } } as never));
         }
         if (value && typeof value === "object" && "action" in value && value.action === "setSourceDate") {
           const body = z.object({
