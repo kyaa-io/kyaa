@@ -184,10 +184,11 @@ describe("FanPageHeader", () => {
   it("keeps the header photo a fixed square at every width, top aligned (never stretched by a taller text column)", () => {
     const css = readFileSync("components/fan-ui/fan-page-header.module.css", "utf8");
     const imageRules = [...css.matchAll(/\.image(?:\s[^{,]*)?\s*\{([^}]*)\}/g)].map((match) => match[1]).join("\n");
-    expect(imageRules).toMatch(/width:\s*96px/);
-    expect(imageRules).toMatch(/height:\s*96px/);
-    expect(imageRules).toMatch(/width:\s*128px/);
-    expect(imageRules).toMatch(/height:\s*128px/);
+    // 사진 한 변은 --fan-header-photo 하나이고(390 116, 768+ 128) 가로·세로가 같은 값이다.
+    expect(imageRules).toMatch(/width:\s*var\(--fan-header-photo\)/);
+    expect(imageRules).toMatch(/height:\s*var\(--fan-header-photo\)/);
+    expect(css).toMatch(/\.header\s*\{[^}]*--fan-header-photo:\s*116px/);
+    expect(css).toMatch(/@media \(min-width: 48rem\)\s*\{[^}]*\.header\s*\{[^}]*--fan-header-photo:\s*128px/);
     expect(imageRules).not.toMatch(/align-self:\s*stretch|height:\s*(auto|100%)|min-height|contain:\s*size/);
     expect(css).toMatch(/\.identity\s*\{[^}]*align-items:\s*start/);
   });

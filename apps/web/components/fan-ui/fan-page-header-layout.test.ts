@@ -1,0 +1,41 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+/**
+ * 팬페이지 머리 390 배치(제보 196777): 사진 한 변 = 사진 옆 정보 묶음의 높이. 줄 높이는 CSS 값에서 읽어 합산한다.
+ * 이름 줄 = 글자 크기 × 줄 높이, SNS 줄·수치 줄 = --header-row, 버튼 줄 = 위 여백 4 + 버튼 28, 줄 사이 = --space-1.
+ */
+const css = readFileSync("components/fan-ui/fan-page-header.module.css", "utf8");
+const globals = readFileSync("app/globals.css", "utf8");
+const token = (name: string) => Number(new RegExp(`${name}:\\s*([0-9.]+)(?:px)?\\s*;`).exec(globals)?.[1]);
+const header = (width: "390" | "768") => {
+  const base = /\.header\s*\{([^}]*)\}/.exec(css)![1];
+  const wide = /@media \(min-width: 48rem\)\s*\{[^}]*\.header\s*\{([^}]*)\}/.exec(css)![1];
+  const pick = (name: string) => Number(new RegExp(`${name}:\\s*(\\d+)px`).exec(width === "768" ? wide.includes(name) ? wide : base : base)![1]);
+  return { photo: pick("--fan-header-photo"), row: pick("--header-row") };
+};
+const BUTTON = 28;
+
+describe("FanPageHeader photo and text column heights", () => {
+  for (const width of ["390", "768"] as const) {
+    it(`${width}: the four rows end on the photo's bottom line, never below it`, () => {
+      const { photo, row } = header(width);
+      const name = token("--fan-h1-size") * token("--fan-heading-leading");
+      const gap = token("--space-1");
+      const rows = name + row + row + (gap + BUTTON);
+      const content = rows + gap * 3;
+      expect(content).toBeLessThanOrEqual(photo);
+      // 남는 높이가 사진의 한 줄(4px 격자 하나) 안이라 사진 아랫선과 버튼 줄 아랫선이 눈으로 같다.
+      expect(photo - content).toBeLessThan(gap * 4 + 1);
+    });
+  }
+  it("keeps the body at least as tall as the photo and the buttons pinned to its bottom", () => {
+    expect(css).toMatch(/\.body\s*\{[^}]*min-height:\s*var\(--fan-header-photo\)/);
+    expect(css).toMatch(/\.actions\s*\{[^}]*margin-top:\s*auto/);
+  });
+  it("sizes the fan count above the other stats and the buttons (name 26 > count 16 > rest 13)", () => {
+    expect(css).toMatch(/\.stats \[data-fan-count\]\s*\{[^}]*font-size:\s*var\(--fan-body-size\)/);
+    expect(token("--fan-h1-size")).toBeGreaterThan(token("--fan-body-size"));
+    expect(token("--fan-body-size")).toBeGreaterThan(token("--fan-metadata-size"));
+  });
+});
