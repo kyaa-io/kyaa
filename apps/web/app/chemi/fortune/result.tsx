@@ -444,7 +444,7 @@ export function FortuneResult({
       work: result.fields.work,
       money: result.fields.money,
       people: result.fields.people,
-
+      luckyHour: null,
       color: result.luck.color,
     });
   // 오늘 날짜의 결과에만 그날의 카드(기념 카드·응원 부적)와 내일·이번 주 줄을 건다.
