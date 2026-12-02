@@ -1,7 +1,9 @@
 "use client";
 import { useAdRewardRelease } from "@/features/home/ui/ad-reward-release";
 import { SponsorFallback } from "@/components/banner-slot/sponsor-fallback";
-import { goodsMileageBalance } from "@/features/groups/goods-menu-copy";
+import { ManagedHomeBanner } from "@/components/home-entry-cards/managed-home-banner";
+import { FanSurface } from "@/components/fan-ui/fan-surface";
+import homeStyles from "@/components/guest-home.module.css";
 import { useGoodsMenu } from "@/features/groups/goods-menu";
 import {WalletBalances,WalletCard} from '@/features/group-wallet/ui/wallet-card';
 import { EarnBadge } from "@/features/dukjil/ui/earn-badge";
@@ -48,7 +50,7 @@ import {PartnerStrip,PastEventsGrid} from '@/features/past-events/ui/past-events
 import {GoodsShorts,SponsorBrands} from '@/features/past-events/ui/goods-showcase';
 import {HomeNotices} from '@/features/home/ui/home-placeholder-blocks';
 import {LuckyGuide} from './lucky-guide';
-import {HeldTickets,LuckyWallet} from './lucky-wallet';
+import {LuckyWallet} from './lucky-wallet';
 import type {HomeNoticeSummary} from '@/features/home/domain/home-notice';
 import styles from './group-benefits.module.css';
 const parseWallet=(value:unknown)=>walletSchema.parse(value);
@@ -77,35 +79,43 @@ function useSectionFailure(id:string,failed:boolean,retry:()=>void){
  useEffect(()=>{if(!report)return;report(id,{failed,retry:()=>retryRef.current()});return()=>report(id,null);},[report,id,failed]);
  return Boolean(ctx?.allFailed&&failed);
 }
-export function GroupBenefitsScreen({locale,initialHeart=null,signedOut=false,banner,sideBanner,additionalSideBanners=[],notices=[]}:{locale:AppLocale;initialHeart?:SelectedBiasOption|null;signedOut?:boolean;/** 덕질배너1(dukjil_mid): the server reads it with the page; without one nothing is drawn, no row and no gap. */banner?:HomeBanner;/** 덕질배너2(dukjil_side, FB-N16): the vertical banner right of the body from 1280; without one nothing is drawn and the body stays centered at the same width. */sideBanner?:HomeBanner;additionalSideBanners?:readonly (HomeBanner|undefined)[];/** 굿즈 탭 맨 아래 공지(홈 공지 카드와 같은 최신 5건). 없으면 아무것도 그리지 않는다. */notices?:readonly HomeNoticeSummary[]}){
+export function GroupBenefitsScreen({locale,initialHeart=null,signedOut=false,banner,sideBanner,additionalSideBanners=[],notices=[],hotBanner}:{locale:AppLocale;initialHeart?:SelectedBiasOption|null;signedOut?:boolean;/** 덕질배너1(dukjil_mid): the server reads it with the page; without one nothing is drawn, no row and no gap. */banner?:HomeBanner;/** 덕질배너2(dukjil_side, FB-N16): the vertical banner right of the body from 1280; without one nothing is drawn and the body stays centered at the same width. */sideBanner?:HomeBanner;additionalSideBanners?:readonly (HomeBanner|undefined)[];/** 굿즈 탭 맨 아래 공지(홈 공지 카드와 같은 최신 5건). 없으면 아무것도 그리지 않는다. */notices?:readonly HomeNoticeSummary[];hotBanner?:HomeBanner}){
  // 같은 캠페인의 오른쪽 배너가 이 탭 자신(/benefits)을 가리키면 눌러도 갈 곳이 없다. 띠를 숨겨도 안내로 가는 길이 남게 띠의 목적지를 이어받는다.
- const sideBanners=[sideBanner,...additionalSideBanners].filter(side=>side!==undefined).map(side=>banner&&isSameBannerCampaign(banner,side,locale)&&side.href==='/benefits'?{...side,href:banner.href}:side);
+ const goodsMenu=useGoodsMenu();
+ const featured=goodsMenu?hotBanner:undefined;
+ if(featured&&banner&&isSameBannerCampaign(featured,banner,locale))banner=undefined;
+ const sideBanners=[sideBanner,...additionalSideBanners].filter(side=>side!==undefined).filter(side=>!featured || !isSameBannerCampaign(featured,side,locale)).map(side=>banner&&isSameBannerCampaign(banner,side,locale)&&side.href==='/benefits'?{...side,href:banner.href}:side);
  // 대표 사용자 11/29: 1280+ 오른쪽 칸에 같은 캠페인 배너가 이미 있으면 본문 가로 띠는 그리지 않는다(같은 폭에서 같은 캠페인은 한 곳에만). 1279 이하는 칸이 없어 띠가 그대로 보인다.
  const sponsorMode=useAdRewardRelease();
  const sideHasAd=sideBanners.some(side=>side.category==='ad');
- const shownBanners=banner?[banner,...sideBanners]:sideBanners;
+ const shownBanners=[...sideBanners,...(banner?[banner]:[]),...(featured?[featured]:[])];
  const bandRepeatsSide=Boolean(banner)&&sideBanners.some(side=>isSameBannerCampaign(banner!,side,locale));
- const goodsMenu=useGoodsMenu(),auth=useGroupRequest(),c=groupBenefitsCopy(locale,goodsMenu),bias=useStanBias(locale,initialHeart,signedOut);
+ const auth=useGroupRequest(),c=groupBenefitsCopy(locale,goodsMenu),bias=useStanBias(locale,initialHeart,signedOut);
  // 대표 11/14 01:53 (replaces 사용자 11/13 11:2x's login gate): signed out, the tab opens as it is — locked balances, public mission points, no 내역 — and each action (교환·받기·응모·덕질 행) leads to the login, which returns to /benefits.
  const guest=(!auth.ready&&signedOut)||(auth.ready&&!auth.authenticated)||bias.status==='guest';
- const sections=<><BenefitsLucky locale={locale} title={c.title} bias={bias} signedOut={signedOut} wallet={goodsMenu?<GoodsMileage key={auth.ownerKey} locale={locale}/>:<BenefitsWallet key={`${locale}:${auth.ownerKey}:tickets`} part='tickets' locale={locale} signedOut={signedOut} bias={bias}/>}/>{banner&&<div className={styles.pBanner} data-dukjil-banner-slot='' data-side-repeat={bandRepeatsSide?'':undefined}><ThinBanner banner={banner} locale={locale} size='mid'/></div>}{sponsorMode&&banner?.category!=='ad'&&<div className={styles.sponsorBand} data-side-ad={sideHasAd?'':undefined}><SponsorFallback locale={locale} placement='dukjil_mid' horizontal exclude={shownBanners}/></div>}{goodsMenu?<><PastEventsGrid locale={locale} compact/><GoodsShorts locale={locale}/><SponsorBrands locale={locale}/><PartnerStrip locale={locale}/>{notices.length>0&&<HomeNotices locale={locale} notices={notices} flush/>}</>:<BenefitsDailyMissions locale={locale} bias={bias} signedOut={signedOut}/>}</>;
+ const sections=<>{featured&&<div className={homeStyles.heroCarousel}><div className={homeStyles.heroViewport}><ManagedHomeBanner banner={featured} locale={locale} priority fullBleed/></div></div>}<BenefitsLucky locale={locale} bias={bias} signedOut={signedOut} wallet={goodsMenu?<GoodsMileage key={auth.ownerKey} locale={locale} signedOut={signedOut}/>:<BenefitsWallet key={`${locale}:${auth.ownerKey}:tickets`} part='tickets' locale={locale} signedOut={signedOut} bias={bias}/>}/>{banner&&<div className={styles.pBanner} data-dukjil-banner-slot='' data-side-repeat={bandRepeatsSide?'':undefined}><ThinBanner banner={banner} locale={locale} size='mid'/></div>}{sponsorMode&&banner?.category!=='ad'&&<div className={styles.sponsorBand} data-side-ad={sideHasAd?'':undefined}><SponsorFallback locale={locale} placement='dukjil_mid' horizontal exclude={shownBanners}/></div>}{goodsMenu?<><PastEventsGrid locale={locale} compact/><GoodsShorts locale={locale}/><SponsorBrands locale={locale}/><PartnerStrip locale={locale}/>{notices.length>0&&<HomeNotices locale={locale} notices={notices} flush/>}</>:<BenefitsDailyMissions locale={locale} bias={bias} signedOut={signedOut}/>}</>;
  return <FanAppFrame locale={locale} currentPath='/benefits' groupsEnabled mainId='benefits-main'><FanContentContainer as='main' id='benefits-main' className={styles.page} data-goods-menu={goodsMenu || undefined} data-dukjil-side={sideBanners.length?'':undefined}>
- {!goodsMenu && <header className={styles.srOnly}><FanHeading as='h1'>{c.title}</FanHeading></header>}
+ <header className={styles.srOnly}><FanHeading as='h1'>{c.title}</FanHeading></header>
  <BenefitsAlerts><BenefitsSections><BenefitsAlertList/>
  <div className={styles.main} data-dukjil-banner={banner?'':undefined}>{sections}{!goodsMenu&&!guest&&<BenefitsHistory locale={locale}/>}</div>
  </BenefitsSections></BenefitsAlerts>
  {(sideBanners.length>0||sponsorMode)&&<aside className={styles.pSide} data-dukjil-side-slot=''>{sideBanners.map(banner=><ThinBanner key={banner.placement} banner={banner} locale={locale} size='side'/>)}{!sideHasAd&&banner?.category!=='ad'&&<SponsorFallback locale={locale} placement='dukjil_side' exclude={shownBanners}/>}</aside>}
  </FanContentContainer></FanAppFrame>;
 }
-function GoodsMileage({locale}:{locale:AppLocale}){
+function GoodsMileage({locale,signedOut}:{locale:AppLocale;signedOut:boolean}){
  const auth=useGroupRequest();
  const wallet=useGroupResource(auth.ready&&auth.authenticated?'/api/me/wallet':null,parseWallet);
  useEffect(()=>{
    window.addEventListener(GROUP_WALLET_CHANGED_EVENT,wallet.retry);
    return ()=>window.removeEventListener(GROUP_WALLET_CHANGED_EVENT,wallet.retry);
  },[wallet.retry]);
- if(!auth.authenticated||!wallet.data)return null;
- return <><p className={styles.goodsMileage}>{goodsMileageBalance(locale, wallet.data.points)}</p><HeldTickets locale={locale} tickets={wallet.data.tickets}/></>;
+ const locked=auth.ready?!auth.authenticated:signedOut;
+ const state=locked?'locked':wallet.error?'missing':'loading';
+ const copy=walletCopy(locale);
+ return <FanSurface as="div" data-wallet-card="goods" aria-busy={state==='loading'&&!wallet.data}>
+   {state==='missing'&&!wallet.data&&<p role="status" className={styles.walletError}>{copy.error} <FanAction variant="text" onClick={wallet.retry}>{copy.retry}</FanAction></p>}
+   <WalletBalances locale={locale} points={wallet.data?.points??state} tickets={wallet.data?.tickets??state} summary/>
+ </FanSurface>;
 }
 /** Where every signed-out action goes: the app's login (the /login modal route), back to this tab. */
 const benefitsLoginHref=(locale:AppLocale)=>fanLoginHref(locale,`/benefits?locale=${locale}`);
@@ -120,11 +130,11 @@ function useStanNumbers(bias:SelectedBias,signedOut:boolean){
  return {guest,stamps,hearts,passportId,stripSlots};
 }
 /** 럭키드로우 section (대표 11/13 09:39): its header, the wallet slot (마일리지 응모 안내와 내 마일리지), then the draw card and the past draws (StanLucky). */
-function BenefitsLucky({locale,title,bias,signedOut,wallet}:{locale:AppLocale;title:string;bias:SelectedBias;signedOut:boolean;wallet:ReactNode}){
+function BenefitsLucky({locale,bias,signedOut,wallet}:{locale:AppLocale;bias:SelectedBias;signedOut:boolean;wallet:ReactNode}){
  const allFailed=Boolean(useContext(SectionContext)?.allFailed),{guest}=useStanNumbers(bias,signedOut),slug=guest?null:stanFavorite(bias)?.slug??null;
  const goodsMenu=useGoodsMenu();
  const heading=<FanSectionHeader title={groupBenefitsCopy(locale).lucky}/>;
- return <div className={`${styles.pLucky} ${styles.luckySection}`} hidden={allFailed} data-lucky-section=''>{goodsMenu?<header className={styles.goodsHeader}><FanHeading as='h1'>{title}</FanHeading>{wallet}</header>:<>{heading}{wallet}</>}<StanLucky locale={locale} bias={bias} guest={guest} presentation='duo' paused={!CAPSULE_DRAW_OPEN}/>{goodsMenu&&<LuckyGuide locale={locale}/>}</div>;
+ return <div className={`${styles.pLucky} ${styles.luckySection}`} hidden={allFailed} data-lucky-section=''>{goodsMenu?<>{wallet}{heading}</>:<>{heading}{wallet}</>}<StanLucky locale={locale} bias={bias} guest={guest} presentation='duo' paused={!CAPSULE_DRAW_OPEN}/>{goodsMenu&&<LuckyGuide locale={locale}/>}</div>;
 }
 /** 덕질 미션 section (대표 11/13 09:39): its header, the stamps → heart swap line, the mission book strip, then 오늘의 덕질 — every catalog
  *  activity for the viewer's favorite or first joined fan page; its rows lead to that page. Guests and viewers without a page see the same
