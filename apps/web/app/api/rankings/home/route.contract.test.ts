@@ -130,7 +130,7 @@ for (const [period, viewer] of [["all", true], ["day", false]] as const) {
     const body = await res.json();
     expect(body.metric).toBe("stamps");
     expect(state.rpc).toHaveBeenCalledWith("read_home_fan_ranking_stamps", { p_viewer: viewer ? ME : null, p_period: period, p_limit: viewer ? 50 : 10 });
-    expect(body.rows.map((row: { score: number }) => row.score)).toEqual(raw.rows.map((row) => row.score));
+    expect(body.rows.map((row: { score: number }) => row.score)).toEqual(raw.rows.map((row) => period === "all" || (viewer && row.isMe) ? row.score : null));
     for (const row of body.rows) {
       // The stage behind the badge (Roman numeral) reaches the screen.
       expect(row.stage).toMatch(/^(bronze|silver|gold|platinum|diamond)-[1-4]$/);
