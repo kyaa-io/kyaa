@@ -6,6 +6,7 @@ import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 import { deflateSync } from "node:zlib";
 import { judgeFontJitter, runPageDetectors, settlePage } from "./core.mjs";
+import { MISSED_TRANSLATIONS, UGC_SCREENS, ugcBody } from "./ugc-fixture.mjs";
 
 // ---- 시험용 PNG(사진처럼 결이 있는 그림) -----------------------------------
 function crc32(buf) {
@@ -96,6 +97,12 @@ const PAGES = {
     <div style="position:relative;display:inline-block;margin-top:16px"><button id="t" aria-haspopup="menu" aria-expanded="false" style="padding:10px 16px" onclick="const m=document.getElementById('m');m.hidden=false;this.setAttribute('aria-expanded','true')">Pick</button><div id="m" role="menu" hidden style="position:absolute;left:0;top:100%;margin-top:4px;width:200px;height:100px;border:1px solid #ccc;background:#fff">menu</div></div></div>`),
 };
 
+UGC_SCREENS.forEach(([screen, width, counts]) => {
+  PAGES[`ugc-${screen}-${width}`] = wrap(ugcBody(counts, true));
+  PAGES[`ugc-unmarked-${screen}-${width}`] = wrap(ugcBody(counts, false));
+});
+PAGES.missed = wrap(MISSED_TRANSLATIONS.map((row) => `<section>${row}</section>`).join(""));
+
 const CASES = [
   { name: "같은 내용 두 번(덕후인증 좌우 중복)", page: "dup", width: 390, expect: ["dup-img", "dup-link", "dup-title"] },
   { name: "같은 캠페인 두 번(DEV 굿즈 1440: 다른 그림·다른 목적지·같은 대체 글)", page: "dupCampaign", width: 1440, expect: ["dup-alt"], reject: ["dup-img", "dup-link", "dup-title"] },
@@ -106,6 +113,7 @@ const CASES = [
   { name: "팝오버가 트리거에서 멂(최애 고르기)", page: "popFar", width: 390, expect: ["popover-far"] },
   { name: "팝오버가 트리거를 가림", page: "popCover", width: 390, expect: ["popover-covers"] },
   { name: "영어 화면 한글(표식 밖만, '한국어' 허용)", page: "hangul", width: 390, lang: "en", expect: ["hangul-leak"], count: { "hangul-leak": 1 } },
+  { name: "진짜 번역 누락은 원문 표식 옆·안에서도 잡음", page: "missed", width: 390, lang: "en", expect: ["hangul-leak"], count: { "hangul-leak": MISSED_TRANSLATIONS.length } },
   { name: "한글은 ko 화면에서는 안 잡음", page: "hangul", width: 390, lang: "ko", reject: ["hangul-leak"] },
   { name: "칸 안 세로 빈 공간 > 160px(내 패스포트 칸)", page: "empty", width: 1440, expect: ["empty-space"] },
   { name: "1440 에서 반쪽이 빈 2단(MBTI 입구)", page: "emptyCol", width: 1440, expect: ["empty-column"] },
@@ -145,6 +153,22 @@ for (const c of CASES) {
   } finally {
     await ctx.close();
   }
+}
+// 12/02 DEV 훑기 70건 재현: 표식 없는 마크업은 70건 모두, 지금 화면 코드의 표식이 있으면 0건
+for (const [label, prefix, want] of [["표식 없는 마크업", "ugc-unmarked-", 70], ["화면 코드의 원문 표식", "ugc-", 0]]) {
+  let total = 0;
+  for (const [screen, width] of UGC_SCREENS) {
+    const { ctx, page } = await newPage(browser, width, "en");
+    try {
+      await page.goto(`http://qa.test/p/${prefix}${screen}-${width}`);
+      await settlePage(page);
+      const { findings } = await runPageDetectors(page, { lang: "en", enabled: new Set(["hangul-leak"]) });
+      total += findings.length;
+    } finally {
+      await ctx.close();
+    }
+  }
+  results.push({ name: `12/02 사용자 작성 내용 재현 — ${label}`, ok: total === want, why: `${total}건(기대 ${want})` });
 }
 await browser.close();
 

@@ -115,8 +115,10 @@ export function GalleryImage({ photo, sizes, showNew = false, small = false, hol
   const contentAsset = photo.image.url.startsWith("/api/content-assets/");
   const unoptimized = (contentAsset || photo.image.url.startsWith("/api/groups/media/")) || bypassImageOptimization(photo.image.url);
   const ratioStyle = { "--gallery-photo-ratio": `1 / ${galleryTileRatio(photo)}` } as CSSProperties;
-  const image = hold ? <span className={`${styles.photoImage} ${styles.tile}`} style={ratioStyle} role="img" aria-label={photo.alt} data-photo-held />
-    : <Image className={styles.photoImage} style={ratioStyle} src={small && contentAsset ? `${photo.image.url}?size=preview` : photo.image.url} alt={photo.alt} width={photo.image.width} height={photo.image.height}
+  // An official post's photo text is what the creator wrote. Fan and fan-page photos carry a fixed text and CMS photos a translation: those stay checked for untranslated Korean.
+  const sourceText = photo.source === "official_sns" ? "" : undefined;
+  const image = hold ? <span className={`${styles.photoImage} ${styles.tile}`} style={ratioStyle} role="img" aria-label={photo.alt} data-source-text={sourceText} data-photo-held />
+    : <Image className={styles.photoImage} data-source-text={sourceText} style={ratioStyle} src={small && contentAsset ? `${photo.image.url}?size=preview` : photo.image.url} alt={photo.alt} width={photo.image.width} height={photo.image.height}
       sizes={sizes} loading="lazy" unoptimized={unoptimized} />;
   if (!photo.sourceHref) return image;
   return <Link className={styles.photoLink} href={photo.sourceHref as Route}>

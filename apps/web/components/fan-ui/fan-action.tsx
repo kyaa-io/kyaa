@@ -51,6 +51,8 @@ type FanActionProps = Readonly<{
   "aria-disabled"?: boolean;
   ariaLabel?: string;
   ariaDescribedBy?: string;
+  /** The user-written part of `ariaLabel` (a title or nickname). Only the Korean-leak check reads it; the rest of the label stays checked. */
+  sourcePart?: string;
   leadingIcon?: ReactNode;
   trailingIcon?: ReactNode;
   helperText?: ReactNode;
@@ -87,6 +89,7 @@ export function FanAction({
   className,
   ariaLabel,
   ariaDescribedBy,
+  sourcePart,
   leadingIcon,
   trailingIcon,
   helperText,
@@ -116,6 +119,7 @@ export function FanAction({
       "aria-controls": props["aria-controls"],
       "aria-label": ariaLabel,
       "aria-describedby": describedBy,
+      "data-source-part": sourcePart,
       "data-fan-action": "",
       "data-fan-action-emphasis": variant === "primary" ? "primary" : undefined,
       "data-has-leading": leadingIcon ? "true" : undefined,
@@ -154,6 +158,7 @@ export function FanAction({
         aria-controls={props["aria-controls"]}
         aria-label={ariaLabel}
         aria-describedby={describedBy}
+        data-source-part={sourcePart}
         data-overlay-navigates={buttonProps["data-overlay-navigates"]}
         data-fan-action=""
         data-fan-action-emphasis={variant === "primary" ? "primary" : undefined}
