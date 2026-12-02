@@ -97,12 +97,12 @@ it("preserves the RPC's slug fallback in a translated catalog without inventing 
   expect(pages.some(page => page.path.endsWith(id) && page.locale === "en")).toBe(false);
 });
 
-it("excludes rehearsal and missing public brand parents while retaining brandless recurring LIVE", async () => {
+it("excludes rehearsal and missing public brand parents while retaining a brandless recurring LIVE with a replay", async () => {
   const celebrity = { slug: "artist", status: "published", archived_at: null };
   liveRows = [
     { id: "rehearsal", slug: "artist-rehearsal", live_type: "recurring", brand_id: null, brands: null, celebrities: celebrity },
     { id: "hidden", slug: "hidden-brand-event", live_type: "general", brand_id: "brand", brands: null, celebrities: celebrity },
-    { id: "recurring", slug: "recurring-event", live_type: "recurring", brand_id: null, brands: null, celebrities: celebrity },
+    { id: "recurring", slug: "recurring-event", live_type: "recurring", brand_id: null, brands: null, celebrities: celebrity, replay_published: true, replay_url: "https://youtu.be/x" },
   ];
   const snapshot = await loadSearchPublicationSnapshot();
   expect(Object.keys(snapshot).some(url => /rehearsal|hidden-brand-event/.test(url))).toBe(false);
@@ -140,7 +140,7 @@ it("does not change hashes when only RPC clock-derived status changes", async ()
 
 it("tracks LIVE schedule and parent text changes in the event and creator projection", async () => {
   const celebrity = { slug: "artist", status: "published", archived_at: null, celebrity_localizations: [{ locale: "ko", name: "Artist" }] };
-  liveRows = [{ id: "recurring", slug: "recurring-event", live_type: "recurring", brand_id: null, brands: null, celebrities: celebrity, starts_at: "2099-10-01T00:00:00Z" }];
+  liveRows = [{ id: "recurring", slug: "recurring-event", live_type: "recurring", brand_id: null, brands: null, celebrities: celebrity, starts_at: "2099-10-01T00:00:00Z", replay_published: true, replay_url: "https://youtu.be/x" }];
   const before = await loadSearchPublicationSnapshot();
   liveRows[0].starts_at = "2099-10-02T00:00:00Z";
   const schedule = await loadSearchPublicationSnapshot();
@@ -150,7 +150,7 @@ it("tracks LIVE schedule and parent text changes in the event and creator projec
   expect((await loadSearchPublicationSnapshot())["https://kyaa.io/live/recurring-event?locale=ko"]).not.toBe(schedule["https://kyaa.io/live/recurring-event?locale=ko"]);
 });
 
-it("leaves out screens with no content of their own: ended regular LIVE, empty gift lists and the check-in-only event page", async () => {
+it("leaves out screens with no content of their own: regular LIVE without a replay, empty gift lists and the check-in-only event page", async () => {
   const celebrity = { slug: "artist", status: "published", archived_at: null };
   liveRows = [
     { id: "past", slug: "regular-past", live_type: "recurring", brand_id: null, brands: null, celebrities: celebrity, starts_at: "2026-10-01T00:00:00Z", ends_at: null, replay_published: false, replay_url: null },
@@ -160,7 +160,7 @@ it("leaves out screens with no content of their own: ended regular LIVE, empty g
   ];
   rpc.mockImplementation(async () => ({ data: { raffles: [] }, error: null }));
   const paths = (await loadSitemapContent()).filter(page => page.locale === "ko").map(page => page.path);
-  expect(paths).toEqual(["/artist", "/live/regular-replay", "/live/regular-next"]);
+  expect(paths).toEqual(["/artist", "/live/regular-replay"]);
 });
 
 it("lists published site notices, except the one that opens the X event page", async () => {

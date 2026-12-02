@@ -1,7 +1,7 @@
 import { APP_LOCALES } from "@/i18n/locales";
 import { communityCopy } from "@/i18n/catalogs/features__community";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { canonicalUrl, contentPageMetadata, isEndedRegularLive, isNoContentPath, DEFAULT_SHARE_IMAGE, defaultShareImage, isPrivatePath, openGraphLocale, pageCopy, publicMetadata, shareImageUrl, shareOrigin } from "./metadata";
+import { canonicalUrl, contentPageMetadata, isScheduleOnlyLive, isSearchableNoticeCategory, isNoContentPath, DEFAULT_SHARE_IMAGE, defaultShareImage, isPrivatePath, openGraphLocale, pageCopy, publicMetadata, shareImageUrl, shareOrigin } from "./metadata";
 import { buildSitemap } from "./sitemap";
 import robots from "@/app/robots";
 import { htmlLimitedBots } from "./bots";
@@ -116,15 +116,21 @@ describe("screens with no content of their own", () => {
   it.each(["/", "/elina", "/c/elina/raffles", "/c/elina/notices/winners-2026", "/c/elina/community/11111111-1111-4111-8111-111111111111", "/bias/promotion", "/benefits/11111111-1111-4111-8111-111111111111", "/follow", "/live/ifew", "/guide", "/about"])("leaves %s as a content page", (path) => {
     expect(isNoContentPath(path)).toBe(false);
   });
-  it("offers a regular LIVE to search only until a day after it ends, unless it has a replay", () => {
+  it("offers a LIVE to search only while it is a real event or has a replay", () => {
     const now = Date.parse("2026-11-21T00:00:00Z");
     const regular = { liveType: "recurring", startsAt: "2026-11-01T00:00:00Z", endsAt: null, replay: false };
-    expect(isEndedRegularLive(regular, now)).toBe(true);
-    expect(isEndedRegularLive({ ...regular, replay: true }, now)).toBe(false);
-    expect(isEndedRegularLive({ ...regular, startsAt: "2026-11-20T12:00:00Z" }, now)).toBe(false);
-    expect(isEndedRegularLive({ ...regular, startsAt: "2026-11-23T00:00:00Z" }, now)).toBe(false);
-    expect(isEndedRegularLive({ ...regular, liveType: "general" }, now)).toBe(false);
-    expect(isEndedRegularLive({ ...regular, startsAt: "2026-11-19T00:00:00Z", endsAt: "2026-11-20T12:00:00Z" }, now)).toBe(false);
+    expect(isScheduleOnlyLive(regular, now)).toBe(true);
+    expect(isScheduleOnlyLive({ ...regular, startsAt: "2026-11-23T00:00:00Z" }, now)).toBe(true);
+    expect(isScheduleOnlyLive({ ...regular, replay: true }, now)).toBe(false);
+    const general = { ...regular, liveType: "general" };
+    expect(isScheduleOnlyLive({ ...general, startsAt: "2026-11-23T00:00:00Z" }, now)).toBe(false);
+    expect(isScheduleOnlyLive({ ...general, startsAt: "2026-11-19T00:00:00Z", endsAt: "2026-11-20T12:00:00Z" }, now)).toBe(false);
+    expect(isScheduleOnlyLive({ ...general, startsAt: "2026-11-18T00:00:00Z", endsAt: "2026-11-19T12:00:00Z" }, now)).toBe(true);
+    expect(isScheduleOnlyLive({ ...general, startsAt: "2026-11-18T00:00:00Z", endsAt: "2026-11-19T12:00:00Z", replay: true }, now)).toBe(false);
+  });
+  it("keeps release-note notices out of search", () => {
+    expect(isSearchableNoticeCategory("update")).toBe(false);
+    for (const category of ["guide", "creator", "event"]) expect(isSearchableNoticeCategory(category)).toBe(true);
   });
   it("keeps a thin public page followable but unindexed", () => {
     expect(publicMetadata({ path: "/c/elina/raffles", locale: "ko", title: "t", description: "d", indexable: false }).robots).toEqual({ index: false, follow: true });

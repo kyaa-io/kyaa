@@ -78,15 +78,19 @@ it("leaves creators with an unlisted fan page out of discovery and fails closed 
   await expect(loadSitemapContent()).rejects.toThrow("Unlisted creator query failed");
 });
 
-it("keeps scheduled recurring broadcasts while excluding ended broadcasts and the check-in creator", async () => {
+it("offers only LIVE pages with an event or a replay, and no release notes or the check-in creator", async () => {
   vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-11-22T00:00:00+09:00"));
   const recurring = { live_type: "recurring", brand_id: null, celebrities: { slug: "ifew" }, ends_at: null, replay_published: false, replay_url: null };
+  const branded = { live_type: "general", brand_id: "b1", brands: { slug: "brand", status: "published", archived_at: null }, celebrities: { slug: "ifew" }, ends_at: null, replay_published: false, replay_url: null };
   const rows: Record<string, unknown[]> = {
     celebrities: [{ slug: "kyaa-wave-fanpage" }],
     published_celebrities: [{ slug: "kyaa-wave-fanpage" }],
     live_events: [
       { ...recurring, slug: "regular-live-ended", starts_at: "2026-11-18T22:00:00+00:00" },
       { ...recurring, slug: "regular-live-upcoming", starts_at: "2026-11-22T22:00:00+00:00" },
+      { ...recurring, slug: "regular-live-replay", starts_at: "2026-11-18T22:00:00+00:00", replay_published: true, replay_url: "https://youtu.be/x" },
+      { ...branded, slug: "brand-live-ended", starts_at: "2026-11-18T22:00:00+00:00" },
+      { ...branded, slug: "brand-live-upcoming", starts_at: "2026-11-25T22:00:00+00:00" },
     ],
   };
   from.mockImplementation((relation: string) => {
@@ -94,10 +98,16 @@ it("keeps scheduled recurring broadcasts while excluding ended broadcasts and th
     const query = { select: () => query, eq: () => query, is: () => query, order: () => query, range: async () => ({ data, count: data.length, error: null }) };
     return query;
   });
+  const notice = { id: "11111111-1111-4111-8111-111111111111", pinned: false, publishedAt: "2026-11-11T00:00:00Z", title: "t" };
+  notices.items = [
+    { ...notice, slug: "guide-start-kyaa", category: "guide" },
+    { ...notice, id: "22222222-2222-4222-8222-222222222222", slug: "update-board-video-limit", category: "update" },
+  ];
   try {
-    const pages = await loadSitemapContent();
-    expect(pages).toEqual(["ko", "en"].map(locale => ({ locale, path: "/live/regular-live-upcoming" })));
+    const paths = new Set((await loadSitemapContent()).map(page => page.path));
+    expect([...paths].sort()).toEqual(["/live/brand-live-upcoming", "/live/regular-live-replay", "/notices/guide-start-kyaa"]);
   } finally {
+    notices.items = [];
     vi.restoreAllMocks();
   }
 });
