@@ -8,8 +8,11 @@
 /* 장 이름은 표지 띠에 찍혀 있으므로 제목 줄은 읽기 프로그램과 #mission-book 이동에만 남긴다. 쪽이 하나면 넘김 단추가 없어 쪽 머리를 낮춘다. */
 [data-passport-book] .head { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [data-passport-book] .pageHead:not(:has(nav)) { min-height: 0; }
-/* 태블릿은 다섯 칸 두 줄, 1024px부터 아홉 칸 한 줄로 한 쪽을 한눈에. */
-@media (min-width: 768px) { [data-passport-book] .slots { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* 태블릿은 다섯 칸·네 칸 두 줄(아랫줄은 가운데), 1024px부터 아홉 칸 한 줄로 한 쪽을 한눈에. */
+@media (min-width: 768px) and (width < 64rem) {
+  [data-passport-book] .slots { display: flex; flex-wrap: wrap; justify-content: center; }
+  [data-passport-book] .slot { flex: 0 0 calc((100% - var(--space-2) * 4) / 5); }
+}
 @media (min-width: 1024px) { [data-passport-book] .slots { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
 [data-passport-book] .slot[data-state="empty"] .slotLabel { --fan-item-title-weight: var(--fan-description-weight); color: var(--passport-muted); }
 /* 휴대폰은 칸 이름을 한 줄(긴 이름은 말줄임, 누르면 전체 이름), 768px부터는 두 줄까지. */
