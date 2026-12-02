@@ -31,3 +31,18 @@
 .avatarTrigger:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 /* 등급 휘장(195095)은 44px 버튼 밖으로 겹친다. */
 .avatarTrigger:has([data-emblem]) { overflow: visible; }
+
+.desktopAccount { display: contents; }
+.mobileTrigger.mobileTrigger { display: none; position: relative; flex: 0 0 auto; }
+.mobileUnread { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-2); }
+.mobileSettings { display: grid; gap: var(--space-3); }
+.mobileSettings > .menuItem { min-height: 48px; width: 100%; background: transparent; border: 0; text-align: start; }
+.mobileSettings > .menuItem > span:last-child { flex: 1; text-align: start; }
+.mobileLanguageLabel { display: flex; align-items: center; gap: var(--space-2); }
+.mobileSettings > .divided { margin-top: 0; border-top: 1px solid var(--color-line-subtle); }
+.mobileSettings > .menuItem:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+
+@media (width < 48rem) {
+  .desktopAccount { display: none; }
+  .mobileTrigger.mobileTrigger { display: inline-grid; }
+}

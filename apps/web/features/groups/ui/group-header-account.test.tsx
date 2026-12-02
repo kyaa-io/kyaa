@@ -5,7 +5,10 @@ import {GroupHeaderAccount,GroupHeaderPoints} from './group-header-account';
 const state=vi.hoisted(()=>({favorite:null as null|{name:string},wallet:undefined as any,authenticated:true,request:undefined as any,failure:undefined as any,retry:undefined as any,logout:undefined as any,replace:undefined as any,toast:vi.fn(),switchOn:true}));
 vi.mock('./use-group-resource',()=>({GROUP_WALLET_CHANGED_EVENT:'wallet-changed',useGroupRequest:()=>({authenticated:state.authenticated,ready:true,ownerKey:'u',request:state.request}),useGroupResource:(url:string)=>({data:url==='/api/me/profile'?{profile:{nickname:"아리가또아리가또아리가또아리가또"}}:state.wallet,error:Boolean(state.failure),failure:state.failure,loading:false,retry:state.retry??vi.fn()})}));
 vi.mock('@/features/selected-bias/ui/use-selected-bias',()=>({useSelectedBias:()=>({status:state.favorite?'ready':'empty',options:[],selected:state.favorite,unverified:null,select:()=>{},retry:()=>{}})}));
-vi.mock('@/features/auth/client/auth-fallback',()=>({usePrivy:()=>({ready:true,authenticated:true,user:{id:'u'},getAccessToken:vi.fn(),logout:state.logout})}));
+vi.mock('@/features/auth/client/auth-fallback',()=>{
+ const getAccessToken=vi.fn().mockResolvedValue(null);
+ return {usePrivy:()=>({ready:true,authenticated:true,user:{id:'u'},getAccessToken,logout:state.logout})};
+});
 vi.mock('next/navigation',()=>({usePathname:()=>'/benefits',useSearchParams:()=>new URLSearchParams('locale=ko'),useRouter:()=>({replace:state.replace})}));
 vi.mock('@/features/auth/client/account-switch-release',()=>({useAccountSwitchRelease:()=>state.switchOn}));
 vi.mock('@/components/fan-ui/fan-toast',()=>({showFanToast:state.toast}));
@@ -73,7 +76,7 @@ it('signed in, the avatar is the one account-menu trigger and the menu has no �
  state.wallet=wallet(true);const {container}=render(<GroupHeaderAccount locale='ko' languageHref='/'/>);
  const trigger=screen.getByRole('button',{name:'계정 메뉴'});
  expect(trigger).toHaveAttribute('data-account-trigger','avatar');
- expect(container.querySelectorAll('button').length).toBe(1);
+ expect(container.querySelectorAll('button[data-account-trigger]').length).toBe(1);
  open();
  expect(await screen.findByRole('menuitem',{name:/언어 설정/})).toHaveTextContent('한국어');
  expect(screen.queryByRole('menuitem',{name:'알림'})).toBeNull();

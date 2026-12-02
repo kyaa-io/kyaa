@@ -137,7 +137,6 @@
 /* Preserve exported Korean tab widths; translated labels may grow without splitting words. */
 @media(min-width:64rem){.groupsNavigation .desktopNav{width:max-content;max-width:100%;gap:16px}.groupsNavigation .desktopNavItem{width:auto;min-width:110px;white-space:nowrap;overflow-wrap:normal;flex-shrink:0}.groupsNavigation .desktopNavItem svg{flex-shrink:0}}
 
-.groupDesktopAccount{display:contents}.groupMobileUtilities{display:none}@media(max-width:767px){.groupDesktopAccount{display:none}.groupMobileUtilities{display:flex;align-items:center;gap:12px}}
 
 /* Short pages: the footer starts below the first screen, not behind the fixed bottom tab, so it is never on screen while
  * the body is still loading and is never pushed down (layout shift) when the body arrives. */
@@ -302,4 +301,8 @@
 .persistentLayout:has([data-fan-route-not-found], [data-fan-route-immersive]) > :is(.header, .skipLink, .bottomNavigation) { display: none; }
 @media (min-width: 1024px) {
   .persistentLayout { --fan-header-box: 88px; }
+}
+
+@media (width < 48rem) {
+  .groupsNavigation .actions > :is(.desktopUtility, .headerLanguage, .guestLogin) { display: none; }
 }

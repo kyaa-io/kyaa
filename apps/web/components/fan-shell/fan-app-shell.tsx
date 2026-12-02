@@ -148,26 +148,21 @@ function mobileLabel(section: FanSection, locale: FanLocale, groupsEnabled = fal
   return "MY";
 }
 
-/** Feedback F: signed in, the right side is three things — one collapsible status capsule (tier · ♥N · P N),
- * the bell, and the avatar that opens the account menu. The language moves into that menu from 768px; below 768px (no account menu) and
- * signed out it stays in the header. */
 export function GroupHeaderActions({ locale, languageHref, notificationsLabel, actions, actionsAreIdentity }: {
   locale: FanLocale; languageHref: string; notificationsLabel: string; actions?: ReactNode; actionsAreIdentity?: boolean;
 }) {
   const owner = useGroupRequest().ownerKey, guest = owner.startsWith("guest:");
   const pathname = usePathname() || "/", query = useSearchParams()?.toString();
-  // Until sign-in is known (server HTML and the first client frames) the slot is held empty, not drawn as a blank capsule that then
-  // turns into the login action or fills with values. Signed out the slot is the one small 로그인 action on every width (user 11/13
-  // "여기도 화면 이상하다": the illustrated 모임 가입 chip read as an ad in the header); joining a group is led by the home first-steps banner.
+  // Hold the status slot empty until the session’s owner is known.
   const status = owner.startsWith("pending:") ? <span className={styles.statusPending} data-header-status-pending="" aria-hidden="true" />
     : guest ? <FanAction variant="text" size="sm" className={styles.guestLogin} href={fanLoginHref(locale, `${pathname}${query ? `?${query}` : ""}`)}>{walletCopy(locale).login}</FanAction>
     : <FanHeaderStatus locale={locale} />;
   return <>
     {status}
     <span className={styles.headerLanguage} data-signed-in={guest || pathname === "/" ? undefined : ""}><FanLanguageSwitch locale={locale} href={languageHref} compact /></span>
-    <HeaderNotificationLink locale={locale} label={notificationsLabel} className={styles.utilityLink} />
-    <HeaderDmLink locale={locale} className={styles.utilityLink} />
-    <div className={styles.groupDesktopAccount}><GroupHeaderAccount locale={locale} actions={actions} actionsAreIdentity={actionsAreIdentity} languageHref={languageHref} /></div>
+    <HeaderNotificationLink locale={locale} label={notificationsLabel} className={`${styles.utilityLink} ${styles.desktopUtility}`} />
+    <HeaderDmLink locale={locale} className={`${styles.utilityLink} ${styles.desktopUtility}`} />
+    <GroupHeaderAccount locale={locale} actions={actions} actionsAreIdentity={actionsAreIdentity} languageHref={languageHref} />
   </>;
 }
 

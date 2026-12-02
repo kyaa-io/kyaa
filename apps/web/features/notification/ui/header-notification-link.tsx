@@ -26,10 +26,14 @@ export function unreadLabel(locale: AppLocale, label: string, count: number) {
  * artist comments counts once). The header already reads the same summary for the favorite, so this adds no request. Signed out or while
  * loading: the plain bell. The bell keeps the 4차 place and number badge and opens the inbox panel (6차 E) — a popover under the bell
  * from 1024, a full sheet below. */
-export function HeaderNotificationLink({ locale, label, className }: { locale: AppLocale; label: string; className?: string }) {
+export function useHeaderUnreadCount(locale: AppLocale) {
   const auth = useByUsAuth();
   const summary = useOwnedFanResource(auth.authenticated ? mySummaryPath(toContentLocale(locale)) : null, parseSummary, auth);
-  const count = summary.state.status === "ready" ? summary.state.data.unreadNotificationCount : 0;
+  return summary.state.status === "ready" ? summary.state.data.unreadNotificationCount : 0;
+}
+
+export function HeaderNotificationLink({ locale, label, className }: { locale: AppLocale; label: string; className?: string }) {
+  const count = useHeaderUnreadCount(locale);
   const name = unreadLabel(locale, label, count);
   // One ref for the life of the bell: the panel measures from it and returns focus to it.
   const bellRef = useRef<HTMLButtonElement>(null);
