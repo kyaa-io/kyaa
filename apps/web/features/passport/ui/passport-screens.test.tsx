@@ -171,7 +171,6 @@ describe("passport fan screens", () => {
     expect(screen.queryByText("다음 순간을 기다리는 중")).not.toBeInTheDocument();
     expect(screen.getAllByRole("link").filter(link => link.getAttribute("href")?.startsWith("/stamps/"))).toHaveLength(2);
     expect(container.querySelectorAll("[data-stamp-type]")).toHaveLength(2);
-    expect(screen.getByLabelText("STAR: KARA")).toHaveTextContent("KARA");
     expect(screen.getByLabelText(`FAN ID: ${passport.id.slice(0, 8).toUpperCase()}`)).toHaveTextContent(passport.id.slice(0, 8).toUpperCase());
     expect(container.textContent).not.toContain(passport.id);
     expect(screen.getByLabelText("FAN NAME: 닉네임 없음")).toHaveTextContent("닉네임 없음");
@@ -416,7 +415,6 @@ describe("passport fan screens", () => {
     render(<PassportDetailScreen id={passport.id} explorerBaseUrl={explorerBaseUrl} />);
 
     expect(await screen.findByLabelText("FAN NAME: 눈부신팬")).toHaveTextContent("눈부신팬");
-    expect(await screen.findByRole("img", { name: "눈부신팬 프로필 아바타" })).toHaveAttribute("src", "/images/avatars/heart-pink.webp");
     expect(screen.getByRole("link", { name: "KARA 최애 페이지 보기" })).toHaveAttribute("href", "/kara?locale=ko");
     expect(fetcher).toHaveBeenCalledWith("/api/me/avatar", expect.objectContaining({ cache: "no-store" }));
     // No stage projection: the card names the tier only and draws no next-step bar (BUGS-1846: no point fallback).
@@ -488,7 +486,8 @@ describe("passport fan screens", () => {
     const { container } = render(<PassportDetailScreen id={passport.id} explorerBaseUrl={explorerBaseUrl} />);
 
     expect(await screen.findByText("내 팬 등급 골드 Ⅱ")).toBeInTheDocument();
-    expect(screen.getByText("골드 Ⅲ까지 15점")).toBeInTheDocument();
+    // 여권 카드의 다음 등급 칸과 아래 등급 여정이 같은 문장을 쓴다.
+    expect(screen.getAllByText("골드 Ⅲ까지 15점")).toHaveLength(2);
     expect(screen.getByRole("progressbar", { name: "다음 등급: 골드 Ⅲ" })).toHaveAttribute("value", "40");
     expect([...container.querySelectorAll("img")].some((image) => decodeURIComponent(image.src).includes("/emblem-v2/badge/gold-2.webp"))).toBe(true);
     expect(fetcher.mock.calls.some(([url]) => String(url) === `/api/passports/${passport.id}?locale=ko&tierStages=1`)).toBe(true);

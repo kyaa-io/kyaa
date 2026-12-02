@@ -23,7 +23,7 @@ import { CreatorAvatar } from "@/components/fan-ui/creator-avatar";
 import { CreatorImage } from "@/components/fan-ui/creator-image";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { fanLoginHref } from "@/components/login-href";
-import { PassportSlotRow, usePassportBook } from "@/features/my/ui/my-passport-card";
+import { PassportBookBody, PassportBookCard, PassportDataLine, PassportSlotRow, PassportSwitcher, nextTierStep, usePassportBook } from "@/features/my/ui/my-passport-card";
 import { useSelectedBias } from "@/features/selected-bias/ui/use-selected-bias";
 import { FanAppFrame, FanContentContainer } from "@/components/fan-shell/fan-app-shell";
 import { useRouter } from "next/navigation";
@@ -40,7 +40,7 @@ import {
   stampArtworkSrc,
   type PassportStampType,
 } from "./passport-stamp-artwork";
-import { PassportBook } from "./passport-book";
+import { PassportBook, shortFanId } from "./passport-book";
 import { passportBookText } from "./passport-book-copy";
 import { fanUtilityCanvasClassName } from "../../../components/fan-ui/fan-surface";
 import { useOwnedFanResource } from "../../../components/fan-ui/use-owned-fan-resource";
@@ -50,6 +50,7 @@ import { fanStageLabel } from "../../rewards/domain/fan-stage";
 import { FanStageTooltip } from "../../rewards/ui/fan-stage-tooltip";
 import { FanTierJourney } from "../../rewards/ui/fan-tier-journey";
 import { DukjilProvider, useDukjil } from "@/features/dukjil/ui/dukjil-provider";
+import { dukjilText } from "@/features/dukjil/ui/dukjil-copy";
 import { communityStampThumb } from "@/features/community-stamps/domain/community-stamps";
 import { GuestMissionBook, PassportMissionBook, StackedStampPages } from "./passport-mission-book";
 import Image from "next/image";
@@ -267,19 +268,34 @@ function PassportCollectionCard({ passport, locale, single, communityCount }: { 
   </article>;
 }
 
-/** 내 최애 패스포트 사이를 오가는 원형 아바타 줄. 하나뿐이어도 그리고, 끝의 +는 최애 찾기로 간다. */
-function PassportSwitcher({ currentId, locale }: { currentId: string; locale: AppLocale }) {
+/** 상세 맨 위: MY 패스포트 카드와 같은 여권 그림·등급·스탬프 진행·9칸, 그리고 여권 정보 줄. 패스포트가 둘 이상이면 MY와 같은 이전·다음·최애 메뉴로 다른 패스포트 상세를 연다. */
+function PassportDetailCard({ passport, locale, fanName, fallbackCount, starLabel }: { passport: PassportDetail; locale: AppLocale; fanName: string; fallbackCount: number; starLabel: string }) {
+  const c = copy[locale];
+  const router = useRouter();
   const bias = useSelectedBias(locale);
-  return <nav className={styles.switcher} aria-label={passportBookText(locale, "switcherLabel")}><ul>
-    {bias.status === "loading" ? <li><span className={styles.switcherItem}><FanSkeleton shape="circle" width={56} height={56} /></span></li> : null}
-    {bias.options.map(option => <li key={option.passportId}>
-      <Link className={styles.switcherItem} data-current={option.passportId === currentId || undefined} aria-current={option.passportId === currentId ? "page" : undefined} href={withLocale(`/passports/${option.passportId}`, locale)} scroll={false} onClick={() => bias.select(option.slug)}>
-        <CreatorAvatar slug={option.slug} src={option.image} photos={undefined} position={option.imagePosition} size={{ mobile: 56, desktop: 64 }} />
-        <span className={styles.switcherName}>{option.name}</span>
-      </Link>
-    </li>)}
-    <li><Link className={styles.switcherItem} href={withLocale("/celebrities", locale)} aria-label={copy[locale].discover}><span className={styles.switcherAdd}><Plus aria-hidden="true" /></span></Link></li>
-  </ul></nav>;
+  const book = usePassportBook(passport.id);
+  const stage = passport.score.stageProgress ?? null;
+  const celebrity = { slug: passport.celebrity.slug, name: passport.celebrity.name, image: passport.celebrity.image.url, imagePosition: passport.celebrity.image.position, photos: passport.celebrity.photos };
+  const options = bias.options;
+  const index = options.findIndex(option => option.passportId === passport.id);
+  const open = (slug: string) => {
+    const target = options.find(option => option.slug === slug);
+    if (!target || target.passportId === passport.id) return;
+    bias.select(slug);
+    router.push(`/passports/${encodeURIComponent(target.passportId)}?locale=${locale}`, { scroll: false });
+  };
+  return <PassportBookCard label={`${passport.celebrity.name} Fan Passport`}>
+    <PassportBookBody passportId={passport.id} celebrity={celebrity} tier={passport.score.level} stageKey={stage?.current.key ?? null}
+      tierName={stage ? fanStageLabel(locale, stage.current) : passport.display.level} tierStep={nextTierStep(locale, { stageProgress: stage })} book={book}
+      href={creatorHomeHref(passport.celebrity.slug) + `?locale=${locale}`} bookLabel={starLabel} locale={locale} fallbackCount={fallbackCount}
+      switcher={options.length > 1 && index >= 0 ? (art) => <PassportSwitcher creators={[...options]} index={index} labels={{ title: c.passports, creators: passportBookText(locale, "switcherLabel") }} onSelect={open}>{art}</PassportSwitcher> : undefined}
+      error={book.status === "error" ? { message: c.loadError, retryLabel: c.retry, onRetry: book.retry } : null}
+      details={<PassportDataLine items={[
+        { label: "FAN NAME", value: fanName },
+        { label: "DATE OF ISSUE", value: passportDate(passport.issuedAt, locale), tabular: true },
+        { label: "FAN ID", value: shortFanId(passport.id), tabular: true },
+      ]} />} />
+  </PassportBookCard>;
 }
 
 /** 상세 숫자 칸의 스탬프 수. 카드와 같은 값이다. */
@@ -394,15 +410,10 @@ function PassportDetailView({ passport, locale, explorerBaseUrl }: { passport: P
   const currentStageLabel = stage ? fanStageLabel(locale, stage.current) : passport.display.level;
   const nextStageLabel = stage?.next ? fanStageLabel(locale, stage.next) : null;
   const fanName = passport.owner.nickname?.trim() || passportBookText(locale, "noNickname");
-  const nickname = passport.owner.nickname?.trim() || passport.display.level;
-  const longFanName = Array.from(new Intl.Segmenter(locale, { granularity: "grapheme" }).segment(fanName)).length > 16;
-  const avatarLabel = locale === "ko" ? `${nickname} 프로필 아바타` : translate(locale, localizedMessages.m4a446a5d94ae, "{0} profile avatar", [nickname]);
   const creatorLinkLabel = locale === "ko" ? `${passport.celebrity.name} 최애 페이지 보기` : translate(locale, localizedMessages.m6c1e7c1ea0c2, "View {0} creator page", [passport.celebrity.name]);
-  return <DukjilProvider slug={passport.celebrity.slug} locale={locale} hasPassport><PageHeading title={c.passports} action={<PassportXShare creator={passport.celebrity} locale={locale} size="sm" />} />
-    <PassportSwitcher currentId={passport.id} locale={locale} />
-    <PassportBook label={`${passport.celebrity.name} Fan Passport`} fanName={fanName} longFanName={longFanName} starName={passport.celebrity.name} issuedOn={passportDate(passport.issuedAt, locale)} fanId={passport.id}
-      star={<Link className={styles.creatorLink} href={withLocale(creatorHomeHref(passport.celebrity.slug), locale)} aria-label={creatorLinkLabel}><span>{passport.celebrity.name}</span><ExternalLink aria-hidden="true" /></Link>}
-      avatar={avatarResource.state.status === "ready" ? <Avatar avatar={avatarResource.state.avatar} imageUrl={avatarResource.state.imageUrl} label={avatarLabel} size={96} tier={passport.score.level} stageKey={stage?.current.key} /> : <AvatarPlaceholder size={96} />}>
+  return <DukjilProvider slug={passport.celebrity.slug} locale={locale} hasPassport><PageHeading title={c.passports} action={<div className={styles.headingActions}><Link className={styles.discoverLink} href={withLocale("/celebrities", locale)}>{c.discover}<ArrowRight aria-hidden="true" /></Link><PassportXShare creator={passport.celebrity} locale={locale} size="sm" /></div>} />
+    <PassportDetailCard passport={passport} locale={locale} fanName={fanName} fallbackCount={totalStamps} starLabel={creatorLinkLabel} />
+    <PassportBook label={dukjilText(locale, "missionBookTitle")} fanId={passport.id}>
       <PassportStampFace passport={passport} locale={locale} stamps={stampDisplay.stamps} community={communityStamps.state} />
     </PassportBook>
     <FanTierJourney locale={locale} tier={passport.score.level} stage={stage} creatorName={passport.celebrity.name} currentLabel={currentStageLabel}

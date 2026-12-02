@@ -27,6 +27,12 @@
 .progress { display:grid; gap:var(--space-2); min-block-size:var(--space-10); align-content:start; font-size:var(--fan-description-size); font-weight:var(--fan-item-title-weight); line-height:1.4; font-variant-numeric:tabular-nums; }
 .progress > span { min-width:0; overflow-wrap:anywhere; }
 
+/* 패스포트 상세의 여권 정보 줄(이름·발급일·번호): 여권 인적 사항처럼 점선 아래 세 칸. */
+.dataLine { display:grid; grid-template-columns:minmax(0,1fr) max-content max-content; gap:var(--space-3); margin:0; padding-block-start:var(--space-3); border-top:1px dashed var(--color-line); }
+.dataLine > div { display:grid; min-width:0; gap:var(--space-1); }
+.dataLine dd { min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dataLine dd[data-tabular] { font-variant-numeric:tabular-nums; }
+@media (min-width:768px) { .dataLine { grid-template-columns:repeat(3,minmax(0,max-content)); column-gap:var(--space-8); } }
 .slots { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:var(--space-2); margin:0; padding:var(--space-4) 0 0; border-top:1px solid var(--color-line-subtle); list-style:none; }
 .slot { display:grid; min-width:0; justify-items:center; align-content:start; gap:var(--space-2); text-align:center; }
 .slotArt { position:relative; display:grid; inline-size:56px; block-size:56px; place-items:center; }

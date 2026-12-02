@@ -997,3 +997,9 @@
 @media (min-width:1024px) { .stampGrid .stampSlot { grid-template-columns:48px minmax(0,1fr) auto auto; } .stampGrid .stampArtwork { width:48px; height:48px; } }
 
 .collectionHeading .issuedCount { grid-column:1 / -1; grid-row:2; color:var(--color-muted); }
+
+/* 패스포트 상세 제목 줄: 최애 찾기와 X 공유를 오른쪽에 나란히 두고, 여권 카드가 첫 화면에 들도록 제목 아래를 16으로 줄인다(대표 제보 196837). */
+.headingActions { display:flex; flex:none; align-items:center; gap:var(--space-2); }
+.heading:has(.headingActions) { margin-bottom:var(--space-4); }
+.main:has(.headingActions) { padding-top:var(--space-6); }
+.main:has(.headingActions) [data-passport-book] { margin-top:var(--space-6); }
