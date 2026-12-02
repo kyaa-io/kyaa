@@ -170,7 +170,7 @@ it("waits for explicit 100 마일리지 confirmation after the free games run ou
   const choice = screen.getByRole("button", { name: copy.changha });
   await waitFor(() => expect(choice).toBeEnabled());
   fireEvent.click(choice);
-  const extra = await screen.findByRole("button", { name: "100 마일리지로 한 판" });
+  const extra = await screen.findByRole("button", { name: "한 판 더 · 100 마일리지" });
   expect(requests.filter((r) => r.action === "start")).toHaveLength(0);
   fireEvent.click(extra);
   expect(await screen.findByRole("dialog")).toBeVisible();
@@ -397,12 +397,12 @@ it("says the three extra games are used up when the server refuses a fourth one 
   render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
   const choice = screen.getByRole("button", { name: copy.changha });
   await waitFor(() => expect(choice).toBeEnabled());
-  fireEvent.click(await screen.findByRole("button", { name: "20 마일리지로 한 판" }));
+  fireEvent.click(await screen.findByRole("button", { name: "한 판 더 · 20 마일리지" }));
   const dialog = await screen.findByRole("dialog");
   expect(within(dialog).getByRole("img", { name: "남은 추가 판 1번 → 0번" })).toBeInTheDocument();
   fireEvent.click(within(dialog).getByRole("button", { name: "20 마일리지 쓰고 시작" }));
   expect(await screen.findByText("오늘 추가 판 3번을 모두 썼어요")).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /마일리지로 한 판/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /한 판 더 · .*마일리지/ })).toBeNull();
 });
 
 it("disables an exhausted lobby and shows the free count only in the ended banner", async () => {

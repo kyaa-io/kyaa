@@ -509,7 +509,7 @@
     "todayPair": "{name} กับฉันวันนี้",
     "weekDays": "วันในสัปดาห์นี้: {days}",
     "receivedToday": "{name} · รับแล้ววันนี้",
-    "passportReward": "รับพาสปอร์ต +{points} และตราประทับ",
+    "passportReward": "รับพาสปอร์ต {points} และตราประทับ",
     "candleRoom": "{name} นั่งอยู่อีกฝั่งโต๊ะในห้องแสงเทียน",
     "nthCard": "ไพ่ใบที่ {slot}",
     "deckSlot": "ไพ่ใบที่ {slot} จาก {total} ใบ",

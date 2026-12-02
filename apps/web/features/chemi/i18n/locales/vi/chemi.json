@@ -509,7 +509,7 @@
     "todayPair": "{name} và tôi hôm nay",
     "weekDays": "Các ngày trong tuần này: {days}",
     "receivedToday": "{name} · Đã nhận hôm nay",
-    "passportReward": "Nhận hộ chiếu +{points} và con dấu",
+    "passportReward": "Nhận hộ chiếu {points} và con dấu",
     "candleRoom": "{name} ngồi đối diện bên bàn trong căn phòng ánh nến",
     "nthCard": "Lá thứ {slot}",
     "deckSlot": "Lá bài số {slot} trong {total} lá",

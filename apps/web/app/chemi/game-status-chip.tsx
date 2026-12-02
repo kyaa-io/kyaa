@@ -1,5 +1,6 @@
 "use client";
 
+import { MileageText } from "@/components/fan-ui/mileage-amount";
 import { useEffect, useState } from "react";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
@@ -37,5 +38,8 @@ export function GameStatusChip({ game, copy, locale }: { game: "pair" | "run"; c
   const { freeRemaining, extraCost } = result.lobby;
   const label = freeRemaining > 0 ? copy.playsLeft.replace("{n}", String(freeRemaining))
     : extraCost > 0 ? copy.extraCost.replace("{n}", formatExtraGameCost(extraCost, locale)) : copy.playsDone;
-  return <FanText role="label" className={styles.statusChip} title={label}>{label}</FanText>;
+  const shown = freeRemaining <= 0 && extraCost > 0
+    ? <MileageText template={copy.extraCost} locale={locale} amounts={{ n: { value: extraCost } }} />
+    : label;
+  return <FanText role="label" className={styles.statusChip} title={label}>{shown}</FanText>;
 }

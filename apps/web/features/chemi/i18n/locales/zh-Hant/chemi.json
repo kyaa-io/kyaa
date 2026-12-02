@@ -509,7 +509,7 @@
     "todayPair": "今天的{name}和我",
     "weekDays": "本週日期：{days}",
     "receivedToday": "{name} · 今天已領取",
-    "passportReward": "領取+{points}護照與印章",
+    "passportReward": "領取{points}護照與印章",
     "candleRoom": "燭光房間裡坐在桌子對面的{name}",
     "nthCard": "第{slot}張牌",
     "deckSlot": "第 {slot} 張牌，共 {total} 張",

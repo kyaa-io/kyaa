@@ -1,0 +1,6 @@
+/* 마일리지 금액: 코인 16 + 숫자. 글자 크기·굵기는 둘러싼 문장을 따른다. */
+.amount { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amount img { display: block; flex: none; width: 16px; height: 16px; }
+/* 받는 금액: EarnBadge와 같은 노란 알약(11/800). */
+.amount[data-mileage-amount="earn"] { box-sizing: border-box; height: 20px; padding: 0 6px 0 2px; border-radius: var(--radius-pill); background: var(--earn-badge-background, var(--color-coin)); color: var(--earn-badge-ink, var(--color-coin-ink)); font-size: 0.6875rem; line-height: 20px; font-weight: 800; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

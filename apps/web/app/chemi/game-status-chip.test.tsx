@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { home as copy } from "@/features/chemi/i18n/locales/ko/chemi.json";
 import { GameStatusChip } from "./game-status-chip";
+import { spoken } from "@/components/fan-ui/spoken-text";
 
 vi.mock("@/features/auth/client/cognito-auth", () => ({
   useByUsAuth: () => ({ ready: true, authenticated: true, user: { id: "fan" }, getAccessToken: async () => "token" }),
@@ -17,5 +18,5 @@ it.each([
 ])("shows a short chip for the account's lobby %o", async (lobby, label) => {
   vi.stubGlobal("fetch", vi.fn(async () => Response.json(lobby)));
   render(<GameStatusChip game="pair" locale="ko" copy={copy} />);
-  expect(await screen.findByText(label)).toBeVisible();
+  expect(await screen.findByText(spoken(label))).toBeVisible();
 });
