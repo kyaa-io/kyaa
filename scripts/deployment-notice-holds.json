@@ -133,7 +133,8 @@
     "release-notes/2026-11-30-chemi-newyear-months.json",
     "release-notes/2026-11-30-chemi-newyear-pricing.json",
     "release-notes/2026-12-02-consent-bar-below-header.json",
-    "release-notes/2026-12-02-consent-bar-two-lines.json"
+    "release-notes/2026-12-02-consent-bar-two-lines.json",
+    "release-notes/2026-12-02-mileage-icon-all.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

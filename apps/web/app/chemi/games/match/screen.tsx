@@ -35,10 +35,11 @@ import { FPS, LEVELS } from "@/features/chemi/games/engine";
 import { rankName } from "@/features/chemi/games/rank-name";
 import { RankAvatar } from "@/features/chemi/games/rank-initial";
 import { ResultLoop } from "@/features/chemi/ui/result/result-loop";
-import { formatExtraGameCost, getExtraPlayCopy } from "@/features/chemi/ui/extra-play-copy";
+import { getExtraPlayCopy } from "@/features/chemi/ui/extra-play-copy";
 import type { MatchCopy } from "./copy";
 import { useMatchRound, type Submission, type Ticket } from "./use-match-round";
 import styles from "./match.module.css";
+import { ExtraPlayCta } from "@/features/chemi/ui/extra-play-cta";
 
 const characters = ["changha", "elina", "yuna"] as const;
 type Character = (typeof characters)[number];
@@ -951,7 +952,7 @@ function Session({
                   {exhausted && lobby?.extraRemaining === 0 && <FanText as="p" role="meta">{extraCopy.allUsed}</FanText>}
                   {exhausted && <FanText role="meta">{copy.nextFree.replace("{n}", String(lobby?.freeLimit ?? BASE_FREE_GAMES))} {hms(untilKstMidnight(now))}</FanText>}
                   <StageAction disabled={exhausted || working || !auth.ready || (auth.authenticated && !lobby)} loading={working} onClick={() => paidStart ? setPaying(true) : void start(character)}>
-                    {exhausted ? copy.playsDone : paidStart ? (locale === "ko" ? `${formatExtraGameCost(lobby.extraCost, locale)}로 한 판` : extraCopy.cta) : copy.start}
+                    {exhausted ? copy.playsDone : paidStart ? <ExtraPlayCta locale={locale} cost={lobby.extraCost} /> : copy.start}
                   </StageAction>
                   <FanAction variant="secondary" onClick={() => { setPracticed(false); setStage("guide"); }}>{copy.howTo}</FanAction>
                 </div>
@@ -1129,7 +1130,7 @@ function Session({
                 {lobby?.extraCost ? (
                   <>
                     <StageAction disabled={working} onClick={() => setPaying(true)}>
-                      {extraCopy.cta}
+                      <ExtraPlayCta locale={locale} cost={lobby.extraCost} />
                     </StageAction>
                     {reminders && <FanAction onClick={() => setStage("reminder")}>{copy.tomorrow}</FanAction>}
                   </>

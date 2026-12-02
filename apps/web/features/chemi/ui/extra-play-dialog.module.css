@@ -15,5 +15,6 @@
 .pay dt { margin: 0; }
 .pay dd { display: grid; gap: var(--space-1); margin: 0; font-variant-numeric: tabular-nums; }
 .before { text-decoration: line-through; }
-.value { color: var(--color-accent-ink); }
+.value { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-accent-ink); }
+.coin { display: block; flex: none; width: 16px; height: 16px; }
 .short { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0; }

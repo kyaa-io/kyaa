@@ -18,10 +18,10 @@ import styles from "./run.module.css";
 /** Choose screen: roster, map preview, this week's ranking and the one start button. */
 export function SelectStage({ character, pickDisabled, onPick, copy, locale, names, rows, loaded, loading, footer, challenge, waiting, spent, startLabel, startDisabled, onStart, onAllRanks, errorLine, reminder, freeLimit }: {
   character: Character; pickDisabled: boolean; onPick: (who: Character) => void; copy: RunCopy; locale: string; names: Record<Character, string>; rows: Rank[]; loaded: boolean; loading: boolean; footer: string;
-  challenge?: Challenge; waiting: boolean; spent: boolean; startLabel: string; startDisabled: boolean; onStart: () => void; onAllRanks: () => void;
+  challenge?: Challenge; waiting: boolean; spent: boolean; startLabel: ReactNode; startDisabled: boolean; onStart: () => void; onAllRanks: () => void;
   errorLine: ReactNode; reminder: ReactNode; freeLimit?: number;
 }) {
-  const [action, remaining] = startLabel.split(" · ");
+  const [action, remaining] = typeof startLabel === "string" ? startLabel.split(" · ") : [startLabel, undefined];
   const number = new Intl.NumberFormat(locale);
   // One course a day, the same for everyone, changing at midnight in Korea.
   const today = runDateLabel(locale, new Date());

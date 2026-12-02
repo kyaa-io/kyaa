@@ -8,7 +8,6 @@ import { FanTag } from "@/components/fan-ui/fan-tag";
 import { CreateGroupRaffle } from "@/features/group-raffle/create-raffle";
 import { raffleCopy } from "@/features/group-raffle/copy";
 import { GroupRaffleList } from "@/features/group-raffle/raffle-list";
-import { formatMileage } from "@/i18n/format-mileage";
 import type { AppLocale } from "@/i18n/locales";
 import { groupMissionsSchema } from "@/server/group-activities/domain";
 import { activitiesCopy } from "./activities-copy";
@@ -21,6 +20,7 @@ import { manageFormText } from "./manage-form-copy";
 import { useAddressParam } from "./use-address-param";
 import styles from "./groups.module.css";
 import listStyles from "./group-event-list.module.css";
+import { MileageAmount } from "@/components/fan-ui/mileage-amount";
 
 const parseMissions = (value: unknown) => groupMissionsSchema.parse(value);
 const missionItems = (value: ReturnType<typeof parseMissions>) => value.missions;
@@ -34,7 +34,7 @@ export function GroupManageMissions({ pageId, pageName, locale }: { pageId: stri
     <div className={listStyles.head}><h2>{c.missions}</h2><span className={listStyles.headAction}><FanAction variant="primary" leadingIcon={<Plus />} onClick={() => setCreating("1")}>{c.createMission}</FanAction></span></div>
     {r.error ? <div role="alert"><p>{t.error}</p><FanAction onClick={r.retry}>{t.retry}</FanAction></div> : r.loading ? <FanSkeletonRows rows={3} variant="entity" ariaLabel={t.loading} /> : r.items.length ? r.items.map(item => <Link key={item.id} className={styles.card} href={`${item.actionHref}?locale=${locale}` as Route}>
       {item.imageUrl ? <GroupImage locale={locale} className={styles.avatar} width={48} height={48} src={item.imageUrl} alt="" /> : <ListChecks aria-hidden="true" />}
-      <span className={styles.cardCopy}><strong>{item.title}</strong><span className={styles.meta}>{formatMileage(item.rewardPoints, locale)}</span>{item.state !== "published" && <FanTag tone="neutral" className={listStyles.status}>{item.state === "draft" ? c.draft : c.closed}</FanTag>}</span>
+      <span className={styles.cardCopy}><strong>{item.title}</strong><span className={styles.meta}><MileageAmount value={item.rewardPoints} locale={locale} kind="earn" /></span>{item.state !== "published" && <FanTag tone="neutral" className={listStyles.status}>{item.state === "draft" ? c.draft : c.closed}</FanTag>}</span>
     </Link>) : <p>{manageFormText(locale, "missionsNone")}</p>}
     {r.data?.nextCursor && <FanAction onClick={r.more}>{t.more}</FanAction>}
   </section></>;

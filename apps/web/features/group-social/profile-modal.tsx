@@ -32,6 +32,7 @@ import { profileConnectionCopy } from "./profile-copy";
 import { dmEnabled, dmReason, dmStateOf, reachSchema } from "./profile-reach";
 import { reachText } from "./reach-copy";
 import styles from "./profile-modal.module.css";
+import { RewardIcon } from "@/components/fan-ui/reward-icon";
 
 /** Only what the modal shows is read: name, picture, grade and the public card. Activity and anything private stay out of the component. */
 const profileSchema = z.object({
@@ -67,7 +68,7 @@ function ProfileStats({ card, loading, locale }: { card: SocialProfileCard | nul
   const stats = card?.stats;
   if (!stats) return null;
   return <dl className={styles.stats}>
-    <div className={styles.stat}><dt>{mileage ? formatMileage(10, locale, "auto", "unit") : fanProfileText(locale, "profPoints")}</dt><dd><FanNumber value={stats.points} size="lg" locale={locale} unit={mileage ? " " + formatMileage(stats.points, locale, "auto", "unit") : "P"}/></dd></div>
+    <div className={styles.stat}><dt>{mileage ? formatMileage(10, locale, "auto", "unit") : fanProfileText(locale, "profPoints")}</dt><dd><FanNumber value={stats.points} size="lg" locale={locale} {...(mileage ? { spokenUnit: formatMileage(stats.points, locale, "auto", "unit"), icon: <RewardIcon kind="point" size={20} /> } : { unit: "P" })}/></dd></div>
     <div className={styles.stat}><dt>{fanProfileText(locale, "profStamps")}</dt><dd><FanNumber value={stats.stamps} size="lg" locale={locale}/></dd></div>
   </dl>;
 }

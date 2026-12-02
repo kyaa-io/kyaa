@@ -509,7 +509,7 @@
     "todayPair": "{name} dan aku hari ini",
     "weekDays": "Hari minggu ini: {days}",
     "receivedToday": "{name} · Diterima hari ini",
-    "passportReward": "Dapatkan paspor +{points} dan stempel",
+    "passportReward": "Dapatkan paspor {points} dan stempel",
     "candleRoom": "{name} duduk di seberang meja di ruangan bercahaya lilin",
     "nthCard": "Kartu ke-{slot}",
     "deckSlot": "Kartu ke-{slot} dari {total}",

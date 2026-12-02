@@ -8,6 +8,8 @@ import { FanNumber } from "@/components/fan-ui/fan-number";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { FortuneReturnLink } from "./return-link";
 import styles from "./topup.module.css";
+import { MileageAmount } from "@/components/fan-ui/mileage-amount";
+import { RewardIcon } from "@/components/fan-ui/reward-icon";
 
 type Balance = { activity_points: number; paid_points: number; total_points: number };
 const orderKey = "chemi-point-order";
@@ -104,16 +106,16 @@ export function Checkout({ locale }: { locale: string }) {
           {rows.map(([label, value]) => (
             <div key={label}>
               <FanText as="dt" role="body">{label}</FanText>
-              <dd><FanNumber value={value ?? 0} unit={formatMileage(value ?? 0, locale, "auto", "unit")} locale={locale} countUp /></dd>
+              <dd><FanNumber value={value ?? 0} spokenUnit={formatMileage(value ?? 0, locale, "auto", "unit")} icon={<RewardIcon kind="point" size={16} />} locale={locale} countUp /></dd>
             </div>
           ))}
           <div>
             <FanText as="dt" role="item">합계</FanText>
-            <dd><FanNumber value={balance?.total_points ?? 0} unit={formatMileage(balance?.total_points ?? 0, locale, "auto", "unit")} size="lg" locale={locale} countUp /></dd>
+            <dd><FanNumber value={balance?.total_points ?? 0} spokenUnit={formatMileage(balance?.total_points ?? 0, locale, "auto", "unit")} icon={<RewardIcon kind="point" size={20} />} size="lg" locale={locale} countUp /></dd>
           </div>
         </dl>
         <div className={styles.product}>
-          <FanText role="item">{formatMileage(100, locale)}</FanText>
+          <FanText role="item"><MileageAmount value={100} locale={locale} /></FanText>
           <FanText role="item">1,000원</FanText>
         </div>
         <div className={styles.actions}>

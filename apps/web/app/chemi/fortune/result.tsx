@@ -1,7 +1,6 @@
 "use client";
 
 import { FortuneHero } from "./hero";
-import { formatMileage } from "@/i18n/format-mileage";
 import { exitFortune } from "./exit";
 import { AffinityBadge } from "@/features/chemi/ui/affinity-badge";
 import { useReadingCopy } from "@/features/chemi/i18n/reading-ui";
@@ -63,6 +62,7 @@ import { deepHref } from "./deep/screen";
 import styles from "./result.module.css";
 import { useChemiFeatures } from "@/features/chemi/domain/features";
 import { creatorName } from "@/features/fanpage/domain/creator-names";
+import { MileageText } from "@/components/fan-ui/mileage-amount";
 
 const exampleKeys = {
   fandom: ["depthFandomA", "depthFandomB"],
@@ -417,7 +417,7 @@ export function FortuneResult({
     <FanAction variant="text" className={styles.passportRow} href={`/c/${character}?locale=${locale}`} trailingIcon={<FanIcon icon={ChevronRight} size={16} />}>
       <span className={styles.rewardRow}>
         <FanText role="label" className={styles.go}>
-          {uiText("passportReward", { points: formatMileage(CHEMI_PASSPORT_DAILY_POINTS, locale) })}
+          <MileageText template={uiText("passportReward")} locale={locale} amounts={{ points: { value: CHEMI_PASSPORT_DAILY_POINTS, kind: "earn" } }} />
         </FanText>
         {Boolean(reading.reward?.exp) && (
           <AffinityBadge amount={reading.reward?.exp ?? 0} label={uiText("affinityGain", { exp: reading.reward?.exp ?? 0 })} />

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { FortuneReturnLink } from "../points/topup/return-link";
 import { DatePurchase } from "./date-purchase";
+import { spoken } from "@/components/fan-ui/spoken-text";
 
 vi.mock("@/features/auth/client/cognito-auth", () => ({
   useByUsAuth: () => ({ getAccessToken: async () => "fixture" }),
@@ -25,7 +26,7 @@ it("shows activity earning when the production balance is short", async () => {
     target: { value: "20270515" },
   });
   fireEvent.click(screen.getByText("가격 확인"));
-  expect(await screen.findByText("9 마일리지가 부족해요.")).toBeTruthy();
+  expect(await screen.findByText(spoken("9 마일리지 더 필요해요."))).toBeTruthy();
   expect(
     screen.getByRole("link", { name: "출석하고 마일리지 받기" }),
   ).toBeTruthy();
@@ -33,7 +34,7 @@ it("shows activity earning when the production balance is short", async () => {
 });
 
 it.each([
-  [9, "1 마일리지가 부족해요."],
+  [9, "1 마일리지 더 필요해요."],
   [10, "구매 후 잔액 0 마일리지"],
   [11, "구매 후 잔액 1 마일리지"],
 ] as const)("quotes a 10 마일리지 purchase with a %iP balance", async (balance, message) => {
@@ -43,7 +44,7 @@ it.each([
     target: { value: "20270515" },
   });
   fireEvent.click(screen.getByText("가격 확인"));
-  expect(await screen.findByText(message)).toBeTruthy();
+  expect(await screen.findByText(spoken(message))).toBeTruthy();
 });
 
 it("returns to the selected date and requires confirmation again after a DEV top-up", async () => {
@@ -84,7 +85,7 @@ it("returns to the selected date and requires confirmation again after a DEV top
   render(<DatePurchase {...props} />);
   expect(screen.getByLabelText("운세를 볼 날짜")).toHaveValue("2027.05.15");
   fireEvent.click(screen.getByText("가격 확인"));
-  expect(await screen.findByText("구매 후 잔액 91 마일리지")).toBeTruthy();
+  expect(await screen.findByText(spoken("구매 후 잔액 91 마일리지"))).toBeTruthy();
   expect(calls.map((c) => c.confirm)).toEqual([false, false]);
   fireEvent.click(screen.getByText("취소"));
   expect(calls).toHaveLength(2);
@@ -110,7 +111,7 @@ it("takes the date as eight digits with a wheel, never the browser date input", 
   expect(screen.getByRole("button", { name: "가격 확인" })).toBeDisabled();
   fireEvent.change(input, { target: { value: "20270515" } });
   fireEvent.click(screen.getByRole("button", { name: "가격 확인" }));
-  expect(await screen.findByText("구매 후 잔액 2 마일리지")).toBeVisible();
+  expect(await screen.findByText(spoken("구매 후 잔액 2 마일리지"))).toBeVisible();
   expect(calls[0].day).toBe("2027-05-15");
   // 휠: 올해 앞뒤 한 해씩 세 해를 고를 수 있고, 판 제목은 생년월일이 아니다.
   fireEvent.click(screen.getByRole("button", { name: "휠로 고르기" }));
