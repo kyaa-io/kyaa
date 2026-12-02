@@ -1,0 +1,93 @@
+{
+  "ko": {
+    "title": "질문에 쓰는 선택 정보",
+    "remove": "선택 정보 지우기",
+    "confirm": "선택 정보를 지울까요?",
+    "removed": "질문에 쓰는 선택 정보를 지웠어요.",
+    "retry": "질문에 쓰는 정보 다시 불러오기"
+  },
+  "en": {
+    "title": "Optional question details",
+    "remove": "Delete optional details",
+    "confirm": "Delete optional question details?",
+    "removed": "Optional question details deleted.",
+    "retry": "Reload question details"
+  },
+  "ja": {
+    "title": "質問に使う任意情報",
+    "remove": "任意情報を削除",
+    "confirm": "任意情報を削除しますか？",
+    "removed": "質問に使う任意情報を削除しました。",
+    "retry": "質問情報を再読み込み"
+  },
+  "zh-Hans": {
+    "title": "提问选填信息",
+    "remove": "删除选填信息",
+    "confirm": "要删除选填信息吗？",
+    "removed": "已删除提问选填信息。",
+    "retry": "重新加载提问信息"
+  },
+  "zh-Hant": {
+    "title": "提問選填資訊",
+    "remove": "刪除選填資訊",
+    "confirm": "要刪除選填資訊嗎？",
+    "removed": "已刪除提問選填資訊。",
+    "retry": "重新載入提問資訊"
+  },
+  "es": {
+    "title": "Datos opcionales para preguntas",
+    "remove": "Borrar datos opcionales",
+    "confirm": "¿Borrar los datos opcionales de las preguntas?",
+    "removed": "Se borraron los datos opcionales de las preguntas.",
+    "retry": "Volver a cargar los datos de las preguntas"
+  },
+  "id": {
+    "title": "Info opsional untuk pertanyaan",
+    "remove": "Hapus info opsional",
+    "confirm": "Hapus info opsional untuk pertanyaan?",
+    "removed": "Info opsional untuk pertanyaan telah dihapus.",
+    "retry": "Muat ulang info pertanyaan"
+  },
+  "vi": {
+    "title": "Thông tin tùy chọn cho câu hỏi",
+    "remove": "Xóa thông tin tùy chọn",
+    "confirm": "Bạn muốn xóa thông tin tùy chọn cho câu hỏi?",
+    "removed": "Đã xóa thông tin tùy chọn cho câu hỏi.",
+    "retry": "Tải lại thông tin câu hỏi"
+  },
+  "th": {
+    "title": "ข้อมูลเสริมสำหรับคำถาม",
+    "remove": "ลบข้อมูลเสริม",
+    "confirm": "ต้องการลบข้อมูลเสริมสำหรับคำถามไหม",
+    "removed": "ลบข้อมูลเสริมสำหรับคำถามแล้ว",
+    "retry": "โหลดข้อมูลคำถามใหม่"
+  },
+  "pt": {
+    "title": "Dados opcionais para perguntas",
+    "remove": "Apagar dados opcionais",
+    "confirm": "Apagar os dados opcionais das perguntas?",
+    "removed": "Os dados opcionais das perguntas foram apagados.",
+    "retry": "Recarregar os dados das perguntas"
+  },
+  "fr": {
+    "title": "Infos facultatives pour les questions",
+    "remove": "Supprimer les infos facultatives",
+    "confirm": "Supprimer les infos facultatives des questions ?",
+    "removed": "Les infos facultatives des questions ont été supprimées.",
+    "retry": "Recharger les infos des questions"
+  },
+  "ru": {
+    "title": "Необязательные данные для вопросов",
+    "remove": "Удалить необязательные данные",
+    "confirm": "Удалить необязательные данные для вопросов?",
+    "removed": "Необязательные данные для вопросов удалены.",
+    "retry": "Загрузить данные для вопросов ещё раз"
+  },
+  "mn": {
+    "title": "Асуултад ашиглах нэмэлт мэдээлэл",
+    "remove": "Нэмэлт мэдээлэл устгах",
+    "confirm": "Асуултад ашиглах нэмэлт мэдээллийг устгах уу?",
+    "removed": "Асуултад ашиглах нэмэлт мэдээллийг устгалаа.",
+    "retry": "Асуултын мэдээллийг дахин ачаалах"
+  }
+}

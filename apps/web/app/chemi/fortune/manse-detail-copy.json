@@ -1,0 +1,101 @@
+{
+  "ja": {
+    "relation": "生まれた日の地支と今日の地支を比べます。",
+    "stage": "日干と今日の地支から、気の段階を見ます。",
+    "luck": "命式のバランスを支える五行と、その色です。",
+    "hours": "生まれた日の地支と支合する時間帯です。",
+    "element": "命式に含まれる五行の数です。",
+    "strength": "日干を支える気の割合です。",
+    "dayStem": "日干は命式の中であなた自身を表します。"
+  },
+  "zh-Hans": {
+    "relation": "比较出生日与今天的地支。",
+    "stage": "用日干与今天的地支判断气的阶段。",
+    "luck": "这是有助于平衡命局的五行及对应颜色。",
+    "hours": "这段时间的地支与日支六合。",
+    "element": "这是命盘中该五行的数量。",
+    "strength": "这是支持日干的气所占的比例。",
+    "dayStem": "日干在命盘中代表你自己。"
+  },
+  "zh-Hant": {
+    "relation": "比較出生日與今天的地支。",
+    "stage": "用日干與今天的地支判斷氣的階段。",
+    "luck": "這是有助於平衡命局的五行及對應顏色。",
+    "hours": "這段時間的地支與日支六合。",
+    "element": "這是命盤中該五行的數量。",
+    "strength": "這是支持日干的氣所佔的比例。",
+    "dayStem": "日干在命盤中代表你自己。"
+  },
+  "es": {
+    "relation": "Compara la rama de tu día de nacimiento con la de hoy.",
+    "stage": "El tallo de nacimiento y la rama de hoy indican esta etapa de energía.",
+    "luck": "Este elemento ayuda a equilibrar tu carta. Su color te sirve de referencia.",
+    "hours": "Es la franja cuya rama armoniza con la de tu día de nacimiento.",
+    "element": "Es la cantidad de este elemento en tu carta.",
+    "strength": "Es la proporción de energía que apoya tu tallo del día.",
+    "dayStem": "El tallo del día te representa en la carta."
+  },
+  "id": {
+    "relation": "Bandingkan cabang hari lahirmu dengan cabang hari ini.",
+    "stage": "Batang hari lahir dan cabang hari ini menunjukkan tahap energi ini.",
+    "luck": "Unsur ini membantu menyeimbangkan baganmu. Warnanya bisa jadi acuan.",
+    "hours": "Ini waktu dengan cabang yang selaras dengan cabang hari lahirmu.",
+    "element": "Ini jumlah unsur tersebut dalam baganmu.",
+    "strength": "Ini proporsi energi yang mendukung batang hari.",
+    "dayStem": "Batang hari melambangkan dirimu dalam bagan."
+  },
+  "vi": {
+    "relation": "So sánh chi ngày sinh của bạn với chi hôm nay.",
+    "stage": "Can ngày sinh và chi hôm nay cho biết giai đoạn khí này.",
+    "luck": "Hành này giúp cân bằng lá số. Bạn có thể tham khảo màu tương ứng.",
+    "hours": "Đây là khung giờ có chi lục hợp với chi ngày sinh.",
+    "element": "Đây là số lần hành này xuất hiện trong lá số.",
+    "strength": "Đây là tỷ lệ khí hỗ trợ can ngày.",
+    "dayStem": "Can ngày đại diện cho bạn trong lá số."
+  },
+  "th": {
+    "relation": "เปรียบเทียบราศีล่างวันเกิดของคุณกับราศีล่างของวันนี้",
+    "stage": "ราศีบนวันเกิดและราศีล่างวันนี้บอกช่วงของพลัง",
+    "luck": "ธาตุนี้ช่วยปรับสมดุลในดวงกำเนิด ใช้สีที่คู่กันเป็นแนวทางได้",
+    "hours": "เป็นช่วงเวลาที่ราศีล่างเข้าคู่กับราศีล่างวันเกิด",
+    "element": "เป็นจำนวนธาตุนี้ในดวงกำเนิด",
+    "strength": "เป็นสัดส่วนพลังที่เกื้อหนุนราศีบนวันเกิด",
+    "dayStem": "ราศีบนวันเกิดแทนตัวคุณในดวงกำเนิด"
+  },
+  "pt": {
+    "relation": "Compare o ramo do dia do seu nascimento com o de hoje.",
+    "stage": "O tronco do dia e o ramo de hoje indicam esta fase da energia.",
+    "luck": "Este elemento ajuda a equilibrar seu mapa. A cor associada serve de referência.",
+    "hours": "É o horário cujo ramo se harmoniza com o do seu dia de nascimento.",
+    "element": "É a quantidade deste elemento no seu mapa.",
+    "strength": "É a proporção de energia que apoia o tronco do dia.",
+    "dayStem": "O tronco do dia representa você no mapa."
+  },
+  "fr": {
+    "relation": "Comparez la branche du jour de votre naissance à celle d’aujourd’hui.",
+    "stage": "Le tronc du jour de naissance et la branche d’aujourd’hui indiquent cette phase de l’énergie.",
+    "luck": "Cet élément contribue à l’équilibre de votre thème. Sa couleur sert de repère.",
+    "hours": "C’est le créneau dont la branche s’accorde avec celle du jour de votre naissance.",
+    "element": "C’est le nombre d’occurrences de cet élément dans votre thème.",
+    "strength": "C’est la part d’énergie qui soutient le tronc du jour.",
+    "dayStem": "Le tronc du jour vous représente dans le thème."
+  },
+  "ru": {
+    "relation": "Сравните ветвь дня рождения с ветвью сегодняшнего дня.",
+    "stage": "Ствол дня рождения и сегодняшняя ветвь указывают эту стадию энергии.",
+    "luck": "Эта стихия помогает уравновесить карту. Её цвет служит ориентиром.",
+    "hours": "Ветвь этого периода гармонирует с ветвью дня рождения.",
+    "element": "Таково число знаков этой стихии в карте.",
+    "strength": "Это доля энергии, поддерживающей ствол дня.",
+    "dayStem": "Ствол дня представляет вас в карте."
+  },
+  "mn": {
+    "relation": "Төрсөн өдрийн мөчрөө өнөөдрийн мөчиртэй харьцуулна.",
+    "stage": "Төрсөн өдрийн иш, өнөөдрийн мөчир нь энергийн үе шатыг заана.",
+    "luck": "Энэ махбод төрсөн зурлагыг тэнцвэржүүлэхэд тусална. Харгалзах өнгийг нь ашиглаж болно.",
+    "hours": "Энэ цагийн мөчир төрсөн өдрийн мөчиртэй зохицдог.",
+    "element": "Төрсөн зурлагад энэ махбод хэд байгааг харуулна.",
+    "strength": "Өдрийн ишийг дэмжих энергийн хувь юм.",
+    "dayStem": "Өдрийн иш зурлагад таныг илэрхийлнэ."
+  }
+}

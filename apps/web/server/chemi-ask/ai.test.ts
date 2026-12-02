@@ -91,8 +91,8 @@ describe("최애 설정", () => {
 });
 
 describe("답 검사", () => {
-  it("normalizes spacing before returning an accepted model reply", async () => {
-    model("연애 운이 55점이야. 마음에 조금 여유를 가져봐.");
+  it("normalizes spacing and written scores before returning a model reply", async () => {
+    model("연애 운이 오십오 점이야. 마음에 조금 여유를 가져봐.");
     expect(await aiAnswer(love, rpc, "user")).toBe("연애 운이 55점이야. 마음에 조금 여유를 가져 봐.");
   });
 

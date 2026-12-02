@@ -1,4 +1,7 @@
 "use client";
+
+import questionContextCopy from "./question-context-copy.json";
+import { FanDialog } from "@/components/fan-ui/fan-dialog";
 import { untypedRouter } from "@/lib/navigation/untyped";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Route } from "next";
@@ -255,10 +258,11 @@ function QuestionContextCard({ locale, copy }: { locale: AppLocale; copy: MyBirt
   const auth = useByUsAuth();
   const { state, retry } = useOwnedFanResource(contextPath, parseQuestionContext, auth);
   const [busy, setBusy] = useState(false);
-  const ko = locale === "ko";
+  const [confirm, setConfirm] = useState(false);
+  const detailsCopy = questionContextCopy[locale];
   if (state.status === "loading") return null;
   if (state.status === "error") return <FanAction variant="text" onClick={retry}>
-    {ko ? "질문에 쓰는 정보 다시 불러오기" : "Reload question details"}
+    {detailsCopy.retry}
   </FanAction>;
   if (!state.data.length) return null;
   async function remove() {
@@ -269,20 +273,31 @@ function QuestionContextCard({ locale, copy }: { locale: AppLocale; copy: MyBirt
         headers: { Authorization: `Bearer ${await auth.getAccessToken()}` },
       });
       if (!response.ok) throw Error();
+      setConfirm(false);
       retry();
-      showFanToast({ title: copy.deletedToast, tone: "success" });
+      showFanToast({ title: detailsCopy.removed, tone: "success" });
     } catch {
-      showFanToast({ title: copy.saveFailed, tone: "error" });
+      showFanToast({ title: copy.deleteFailed, tone: "error" });
     } finally {
       setBusy(false);
     }
   }
-  return <FanSurface as="section" className={styles.card} aria-labelledby="my-question-context">
-    <FanHeading id="my-question-context">{ko ? "질문에 쓰는 선택 정보" : "Optional question details"}</FanHeading>
-    <FanText as="p" role="body">{state.data.map((value) => contextLabels[value][ko ? "ko" : "en"]).join(" · ")}</FanText>
-    <FanAction variant="neutral" size="sm" loading={busy} onClick={() => void remove()}>
-      {ko ? "선택 정보 지우기" : "Delete optional details"}
-    </FanAction>
+  return <FanSurface as="section" className={`${styles.card} ${styles.questionContext}`} aria-labelledby="my-question-context">
+    <div className={styles.sechead}>
+      <FanHeading id="my-question-context">{detailsCopy.title}</FanHeading>
+      <FanAction variant="text" size="sm" className={styles.push} onClick={() => setConfirm(true)}>
+        {detailsCopy.remove}
+      </FanAction>
+    </div>
+    <FanText as="p" role="body" className={styles.questionValues}>{state.data.map((value) => contextLabels[value][locale]).join(" · ")}</FanText>
+    {confirm && <FanDialog
+      open
+      onOpenChange={(open) => { if (!open && !busy) setConfirm(false); }}
+      title={detailsCopy.confirm}
+      closeLabel={copy.close}
+      secondary={{ label: copy.cancel, onClick: () => setConfirm(false), disabled: busy }}
+      primary={{ label: detailsCopy.remove, variant: "danger", loading: busy, onClick: () => void remove() }}
+    />}
   </FanSurface>;
 }
 
