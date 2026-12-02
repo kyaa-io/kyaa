@@ -9,7 +9,23 @@
 [data-passport-book] .head { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [data-passport-book] .pageHead:not(:has(nav)) { min-height: 0; }
 @media (min-width: 1024px) { [data-passport-book] .slots { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
-@media (width < 48rem) { [data-passport-book] .art { width: 56px; height: 56px; } }
+[data-passport-book] .slot[data-state="empty"] .slotLabel { color: var(--passport-muted); }
+/* 누를 수 있는 칸: 마우스를 올리면 종이가 한 톤 짙어지고, 키보드 초점은 칸 테두리 한 겹만. */
+@media (hover: hover) and (pointer: fine) { [data-passport-book] .slot:has(.slotLink):hover { background: var(--passport-paper-deep); } }
+[data-passport-book] .slotLink:focus-visible { outline: 0; }
+@media (width < 48rem) {
+  [data-passport-book] .slots { row-gap: var(--space-1); }
+  [data-passport-book] .slot { padding-block: var(--space-1); }
+  [data-passport-book] .art { width: 56px; height: 56px; }
+}
+/* 가장 최근 도장이 처음 그려질 때 한 번 찍힌다. 움직임 줄이기에서는 없다. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-passport-book] .slot[data-latest] .art img { animation: stamp-in var(--motion-reward) var(--motion-easing) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-passport-book] .slot[data-latest] .art img { animation: none; }
+}
+@keyframes stamp-in { from { opacity: 0; transform: scale(1.35) rotate(var(--stamp-tilt, 0deg)); } to { opacity: 1; transform: rotate(var(--stamp-tilt, 0deg)); } }
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); }
 .head h2 { margin: 0; font-size: var(--fan-section-size); font-weight: var(--fan-section-weight); letter-spacing: var(--fan-heading-tracking); line-height: var(--fan-heading-leading); min-width: 0; overflow-wrap: anywhere; }
 .hearts { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); font-size: var(--fan-description-size); font-weight: var(--fan-item-title-weight); }

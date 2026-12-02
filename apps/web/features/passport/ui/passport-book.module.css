@@ -1,8 +1,8 @@
 /* 덕질 기록 장. 휴대폰·태블릿은 표지 띠 아래 종이, 1024px부터 왼쪽 제본 표지 옆 종이. 옆으로 밀리는 내용은 없다. */
-.book { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: var(--radius-card); background: var(--passport-paper); box-shadow: var(--passport-shadow); color: var(--passport-ink); }
+/* 위 여권 카드에 이어 붙은 다음 장: 위 모서리는 각지고 표지 띠가 두 장을 잇는 제본이 된다. */
+.book { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: var(--radius-card); border-start-start-radius: 0; border-start-end-radius: 0; background: var(--passport-paper); box-shadow: var(--passport-shadow); color: var(--passport-ink); }
 .cover { display: flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: var(--space-1) var(--space-4); background: var(--passport-cover); color: var(--passport-cover-ink); }
 .cover span { font-size: var(--passport-micro); font-weight: var(--fan-item-title-weight); letter-spacing: .18em; }
-.cover .coverMark { margin-inline-start: auto; }
 /* kyaa 워드마크를 표지의 금박 한 색으로 찍는다. */
 .logo { display: block; flex: none; width: 56px; height: var(--space-6); background: currentColor; mask: url("/images/guest-home/kyaa-wordmark.svg") center / contain no-repeat; }
 /* 제본선: 표지에 붙은 쪽에 짙은 종이 띠. */
@@ -17,7 +17,6 @@
   .book { grid-template-columns: 60px minmax(0, 1fr); }
   .cover { flex-direction: column; justify-content: flex-start; gap: var(--space-3); padding: var(--space-4) 0; }
   .cover :is(span, strong) { writing-mode: vertical-rl; }
-  .cover .coverMark { margin-inline-start: 0; margin-block-start: auto; }
   .logo { width: var(--space-12); height: var(--space-6); }
   .stampLeaf { padding: var(--space-6); border-top: 0; background: linear-gradient(90deg, var(--passport-paper-deep), var(--passport-paper) 28px); }
 }
