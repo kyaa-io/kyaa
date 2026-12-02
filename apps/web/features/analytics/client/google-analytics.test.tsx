@@ -36,8 +36,8 @@ describe("GoogleAnalytics", () => {
 
   it("asks first and sends nothing before a choice or after a refusal", () => {
     render(<GoogleAnalytics measurementId="G-WKSF9KP5QW" />);
-    expect(screen.getByRole("region", { name: "방문 통계 동의" })).toHaveTextContent("방문 통계에 Google 애널리틱스를 써도 될까요?");
-    expect(screen.getByRole("link", { name: "개인정보처리방침" })).toHaveAttribute("href", "/privacy");
+    expect(screen.getByRole("region", { name: "방문 통계 동의" })).toHaveTextContent("방문 통계(GA) 허용할까요?");
+    expect(screen.getByRole("link", { name: "방침" })).toHaveAttribute("href", "/privacy");
     expect(scripts()).toHaveLength(0);
     expect(window.dataLayer).toBeUndefined();
     sendGa4Event("share", { method: "copy", content_type: "post" });
