@@ -154,7 +154,10 @@ export const openingPage = (pages: readonly PassportRoadmapPage[]) => {
 function Page({ page, locale, proofHref, pager, stampSrc, hrefFor }: { page: PassportRoadmapPage; locale: AppLocale; proofHref: string; pager: ReactNode; stampSrc?: (stampId: string) => string | undefined; hrefFor: (kind: string | null | undefined) => string | null }) {
   const locked = page.locked && !page.claimed;
   // 가장 최근에 찍힌 칸 하나만 처음 그릴 때 도장이 한 번 내려앉는다.
-  const latest = page.slots.reduce<PassportRoadmapSlot | null>((best, slot) => slot.state === "filled" && slot.clearedAt && (!best?.clearedAt || slot.clearedAt > best.clearedAt) ? slot : best, null);
+  const [now] = useState(() => Date.now());
+  const newest = page.slots.reduce<PassportRoadmapSlot | null>((best, slot) => slot.state === "filled" && slot.clearedAt && (!best?.clearedAt || slot.clearedAt > best.clearedAt) ? slot : best, null);
+  // 찍히는 효과는 하루 안에 새로 받은 도장에만. 다시 들를 때마다 같은 도장이 또 찍히지 않는다.
+  const latest = newest?.clearedAt && now - Date.parse(newest.clearedAt) < 86_400_000 ? newest : null;
   return <section className={styles.page} aria-labelledby={`mission-page-${page.pageNo}`} data-claimed={page.claimed} data-locked={locked}>
     <header className={styles.pageHead}>
       <h3 id={`mission-page-${page.pageNo}`}>{dukjilText(locale, "missionPage", [page.pageNo])}</h3>
