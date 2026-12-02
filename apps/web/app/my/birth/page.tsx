@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { FanAppFrame, FanContentContainer } from "@/components/fan-shell/fan-app-shell";
-import { chemiEnabled } from "@/features/chemi/domain/availability";
+import { chemiEnabled, chemiFeatures } from "@/features/chemi/domain/availability";
 import koCatalog from "@/features/chemi/i18n/locales/ko/chemi.json";
 import { mergeMyBirthCopy } from "@/features/chemi/ui/frame/birth-copy";
 import { MyBirthScreen, type MyBirthUses } from "@/features/chemi/ui/my-birth/my-birth-screen";
@@ -23,7 +23,7 @@ export default async function MyBirthPage({ searchParams }: { searchParams: Prom
   return (
     <FanAppFrame currentPath="/my" locale={locale} mainId="my-birth-main">
       <FanContentContainer as="main" id="my-birth-main" data-chemi-tab="">
-        <MyBirthScreen locale={locale} copy={copy} uses={uses} launch={false} />
+        <MyBirthScreen locale={locale} copy={copy} uses={uses} launch={false} questionContextEnabled={chemiFeatures().ask} />
       </FanContentContainer>
     </FanAppFrame>
   );

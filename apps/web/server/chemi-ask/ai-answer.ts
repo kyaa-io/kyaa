@@ -17,6 +17,7 @@ import { classifyAsk } from "./guard";
 export type AskAiInput = {
   character: AskCharacter; content: AskContent; topic: AskTopic; question: string; result: unknown; kind?: string;
   recentAnswers?: readonly string[];
+  optionalContext?: string;
   /** 이어 묻기일 때 앞선 질문과 답. */
   before?: { question: string; answer: string };
 };
@@ -132,9 +133,11 @@ export function askPrompt(input: AskAiInput, fault?: string) {
     "5. 목록·이모지·기호·따옴표·줄 바꿈 없이 말하듯 쓴 문장만 낸다. 문장마다 마침표·물음표·느낌표를 쓰고 이번 답이나 앞 답과 같은 문장을 반복하지 않는다.",
     korean ? "6. 한국어로 답한다." : "6. 팬이 쓴 언어로 답하고, 위 말투의 느낌(친근함·정중함)만 살린다.",
   ].join("\n");
+  const optionalContextKo = `[팬이 동의한 상황] ${input.optionalContext}. 팬의 상황에 맞게 조언하되 구체적인 사건이나 사람을 추정하지 않는다.`;
   const user = [
     "[풀이 값]", ...askFacts(input).map((line) => `- ${line}`),
     `[주제] ${topicName[input.topic]}`,
+    ...(input.optionalContext ? [optionalContextKo] : []),
     ...(input.before ? ["[앞선 대화]", `팬: ${input.before.question}`, `${askName[input.character]}: ${input.before.answer}`, "[이어 묻는 질문]"] : ["[질문]"]),
     input.question,
     ...(fault && retryNote(fault, input) ? ["[다시 쓰기]", `앞서 쓴 답은 지킬 것을 어겨 쓰지 않았다. 이번에는 ${retryNote(fault, input)}`] : []),

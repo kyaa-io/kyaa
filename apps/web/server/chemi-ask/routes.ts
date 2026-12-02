@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { contextLabels, questionContext } from "@/features/chemi/domain/question-context";
 import { z } from "zod";
 import { boundedJson } from "@/server/certification/certification-http";
 import { chemiAuthenticatedHandler } from "@/server/chemi-profile/handlers";
@@ -20,6 +21,7 @@ const submit = z.strictObject({
   threadId: z.string().uuid(), readingId: z.string().uuid(), character, content, topic: z.enum(ASK_TOPICS), question,
   /** 무료·이용권을 다 쓴 뒤 포인트로 묻겠다고 고른 질문(사용자 결정 CHEMI-ASK-POINTS-1123 A). */
   extra: z.boolean().optional(),
+  useQuestionContext: z.literal(true).optional(),
 });
 const followup = z.strictObject({ threadId: z.string().uuid(), question });
 const saved = z.object({ result: z.unknown(), kind: z.string().optional() });
@@ -122,8 +124,17 @@ export function askRoute(op: "state" | "submit" | "followup" | "evidence", reque
       // 다시 보낸 요청·남은 질문 없음·멈춤은 SQL 이 답을 쓰지 않으므로 AI 를 부르지 않는다.
       const state = reading && askAiReady() && !(await deps.rpc("chemi_ask_thread", { p_user, p_id: body.threadId }))
         ? room.parse(await deps.rpc("chemi_ask_state", { p_user, p_reading: null, p_character: null })) : null;
+      let optionalContext: string | undefined;
+      if (reading && state && open(state, body.extra === true) && body.content === "fortune"
+        && body.useQuestionContext && (body.topic === "work" || body.topic === "love")) {
+        const values = z.record(z.string(), z.unknown()).parse(await deps.rpc("chemi_optional_question_context", {
+          p_user, p_action: "read", p_topic: body.topic,
+        }));
+        const allowed = questionContext[body.topic].find((value) => value === values[body.topic]);
+        if (allowed) optionalContext = contextLabels[allowed].ko;
+      }
       const written = reading && state && open(state, body.extra === true)
-        ? await aiAnswer({ ...body, result: reading.result, kind: reading.kind, recentAnswers: recentAnswers(state) }, deps.rpc, p_user) : null;
+        ? await aiAnswer({ ...body, optionalContext, result: reading.result, kind: reading.kind, recentAnswers: recentAnswers(state) }, deps.rpc, p_user) : null;
       return Response.json(await deps.rpc("chemi_ask_submit", {
         p_user, p_id: body.threadId, p_character: body.character, p_content: body.content, p_reading: body.readingId,
         p_topic: body.topic, p_question: body.question,

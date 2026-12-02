@@ -1,0 +1,80 @@
+{
+  "ko": {
+    "changha": "오늘 열이랑 같은 오행이 또 어디 숨었나 찾아볼까?",
+    "elina": "오늘 열부터 나랑 천천히 보자. 같은 오행이 보이니?",
+    "yuna": "칸이 많아 헷갈리면 오늘 열과 일주 두 칸부터 비교해 봐.",
+    "dosa": "오늘의 오행이 원국의 어느 기둥에 나타나는지 짚어 보세요."
+  },
+  "en": {
+    "changha": "Can you spot today’s element elsewhere in the chart?",
+    "elina": "Let’s start with today’s column together. See the same element anywhere?",
+    "yuna": "If the chart feels busy, start by comparing today’s column with your day pillar.",
+    "dosa": "Look for today’s element among your natal pillars."
+  },
+  "ja": {
+    "changha": "今日の五行、ほかのどこに隠れてるかな？",
+    "elina": "今日の列から一緒に見ようか。同じ五行はあるかな？",
+    "yuna": "マスが多くて迷ったら、まず今日の列と日柱を見比べてみて。",
+    "dosa": "今日の五行が命式のどの柱にあるか見てみましょう。"
+  },
+  "zh-Hans": {
+    "changha": "找找看，今天这一栏的五行还藏在哪儿？",
+    "elina": "我们从今天这一栏慢慢看吧。有没有看到相同的五行？",
+    "yuna": "格子太多看花了眼？先把今天这一栏和日柱放在一起看。",
+    "dosa": "看看今天的五行出现在命盘的哪一柱。"
+  },
+  "zh-Hant": {
+    "changha": "找找看，今天這一欄的五行還藏在哪裡？",
+    "elina": "我們從今天這一欄慢慢看吧。有看到相同的五行嗎？",
+    "yuna": "格子太多看花了眼？先把今天這一欄和日柱放在一起看。",
+    "dosa": "看看今天的五行出現在命盤的哪一柱。"
+  },
+  "es": {
+    "changha": "¿Dónde más se esconde el elemento de hoy?",
+    "elina": "Miremos la columna de hoy juntos. ¿Ves ese elemento en otra casilla?",
+    "yuna": "Si hay demasiadas casillas, empieza por comparar la columna de hoy con tu pilar del día.",
+    "dosa": "Busca el elemento de hoy en los pilares de tu carta natal."
+  },
+  "id": {
+    "changha": "Coba tebak, unsur hari ini muncul lagi di kotak mana?",
+    "elina": "Kita lihat kolom hari ini pelan-pelan, yuk. Ada unsur yang sama di kotak lain?",
+    "yuna": "Kalau kotaknya bikin bingung, bandingkan dulu kolom hari ini dengan pilar harimu.",
+    "dosa": "Perhatikan di pilar kelahiran mana unsur hari ini muncul."
+  },
+  "vi": {
+    "changha": "Đố bạn tìm được hành của hôm nay ở ô nào khác đấy!",
+    "elina": "Mình cùng xem cột hôm nay nhé. Bạn có thấy hành nào giống nhau không?",
+    "yuna": "Nếu thấy nhiều ô quá, bạn cứ so cột hôm nay với trụ ngày trước nhé.",
+    "dosa": "Hãy xem hành của hôm nay xuất hiện ở trụ nào trong lá số."
+  },
+  "th": {
+    "changha": "ลองหาดูสิ ธาตุของวันนี้ซ่อนอยู่ในช่องไหนอีกนะ",
+    "elina": "เราค่อย ๆ ดูคอลัมน์วันนี้ด้วยกันนะ เห็นธาตุเดียวกันในช่องอื่นไหม",
+    "yuna": "ถ้าเห็นหลายช่องแล้วงง ลองเทียบคอลัมน์วันนี้กับเสาวันเกิดก่อนนะ",
+    "dosa": "ลองดูว่าธาตุของวันนี้ปรากฏในเสาใดของดวงกำเนิด"
+  },
+  "pt": {
+    "changha": "Onde mais será que o elemento de hoje se escondeu?",
+    "elina": "Vamos olhar a coluna de hoje juntos? Vê o mesmo elemento em outra casa?",
+    "yuna": "Se tanta casa confundir você, comece comparando a coluna de hoje com o seu pilar do dia.",
+    "dosa": "Veja em quais pilares do seu mapa aparece o elemento de hoje."
+  },
+  "fr": {
+    "changha": "Tu retrouves l’élément du jour ailleurs dans le tableau ?",
+    "elina": "Regardons ensemble la colonne du jour. Tu vois le même élément dans une autre case ?",
+    "yuna": "Si toutes ces cases te donnent le tournis, compare d’abord la colonne du jour avec ton pilier du jour de naissance.",
+    "dosa": "Cherchez l’élément du jour parmi les piliers de votre thème natal."
+  },
+  "ru": {
+    "changha": "Угадаешь, где ещё прячется сегодняшняя стихия?",
+    "elina": "Давай вместе посмотрим на сегодняшний столбец. Видишь ту же стихию в другой ячейке?",
+    "yuna": "Если ячеек слишком много, для начала сравни сегодняшний столбец со столпом дня рождения.",
+    "dosa": "Посмотрите, в каких столпах карты рождения встречается сегодняшняя стихия."
+  },
+  "mn": {
+    "changha": "Өнөөдрийн махбод өөр аль нүдэнд нуугдсан бол?",
+    "elina": "Өнөөдрийн баганыг хамтдаа харъя. Ижил махбод өөр нүдэнд харагдаж байна уу?",
+    "yuna": "Олон нүд хараад будилбал эхлээд өнөөдрийн баганыг төрсөн өдрийн баганатайгаа харьцуулаарай.",
+    "dosa": "Өнөөдрийн махбод төрсөн зургийн аль баганад байгааг ажиглаарай."
+  }
+}

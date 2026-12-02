@@ -1,0 +1,102 @@
+.section {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.chart {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 4px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.chart th:first-child {
+  width: 2.75rem;
+}
+
+.chart button,
+.metrics button,
+.controls button {
+  position: relative;
+  min-height: 44px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-media);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chart button {
+  display: grid;
+  place-content: center;
+  width: 100%;
+  min-height: 84px;
+  border-color: transparent;
+  background: var(--manse-element, transparent);
+  color: var(--manse-ink, currentColor);
+}
+
+.chart td[data-today] button {
+  border-color: currentColor;
+}
+
+.chart td[data-seen] button::after {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.chart td[data-element="wood"] { --manse-element: var(--color-chemi-wood-surface); --manse-ink: var(--color-chemi-wood-ink); }
+.chart td[data-element="fire"] { --manse-element: var(--color-chemi-fire-surface); --manse-ink: var(--color-chemi-fire-ink); }
+.chart td[data-element="earth"] { --manse-element: var(--color-chemi-earth-surface); --manse-ink: var(--color-chemi-earth-ink); }
+.chart td[data-element="metal"] { --manse-element: var(--color-chemi-metal-surface); --manse-ink: var(--color-chemi-metal-ink); }
+.chart td[data-element="water"] { --manse-element: var(--color-chemi-water-surface); --manse-ink: var(--color-chemi-water-ink); }
+
+.metrics {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.metric {
+  display: grid;
+  grid-template-columns: minmax(4rem, auto) minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  text-align: start;
+}
+
+.metrics button {
+  width: 100%;
+  border-color: transparent;
+}
+
+.metrics button > span {
+  width: 100%;
+}
+
+.chart button > span > * {
+  display: block;
+}
+
+.metrics meter {
+  width: 100%;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.controls button {
+  padding: var(--space-1) var(--space-3);
+}

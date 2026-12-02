@@ -1,7 +1,4 @@
 {
-  "sponsor-ads": [
-    "release-notes/2026-12-02-sponsor-ads.json"
-  ],
   "adsense-display": [
     "release-notes/2026-11-26-adsense-units.json"
   ],
@@ -15,6 +12,8 @@
     "release-notes/2026-11-28-home-head-donation-ad.json"
   ],
   "chemi-tab": [
+    "release-notes/2026-12-03-chemi-manse-voice.json",
+    "release-notes/2026-12-02-chemi-manse.json",
     "release-notes/2026-12-02-chemi-christmas-next-month.json",
     "release-notes/2026-12-02-extra-play-previous-terms.json",
     "release-notes/2026-12-01-terms-miles-revision.json",
@@ -231,5 +230,8 @@
     "release-notes/2026-12-01-pricing-tier-free-plays.json",
     "release-notes/2026-12-01-my-passport-switcher.json",
     "release-notes/2026-12-01-fan-score-one-unit.json"
+  ],
+  "sponsor-ads": [
+    "release-notes/2026-12-02-sponsor-ads.json"
   ]
 }
