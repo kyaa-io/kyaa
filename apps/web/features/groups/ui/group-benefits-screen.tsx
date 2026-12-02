@@ -1,4 +1,6 @@
 "use client";
+import { useAdRewardRelease } from "@/features/home/ui/ad-reward-release";
+import { SponsorFallback } from "@/components/banner-slot/sponsor-fallback";
 import { goodsMileageBalance } from "@/features/groups/goods-menu-copy";
 import { useGoodsMenu } from "@/features/groups/goods-menu";
 import {WalletBalances,WalletCard} from '@/features/group-wallet/ui/wallet-card';
@@ -79,17 +81,20 @@ export function GroupBenefitsScreen({locale,initialHeart=null,signedOut=false,ba
  // 같은 캠페인의 오른쪽 배너가 이 탭 자신(/benefits)을 가리키면 눌러도 갈 곳이 없다. 띠를 숨겨도 안내로 가는 길이 남게 띠의 목적지를 이어받는다.
  const sideBanners=[sideBanner,...additionalSideBanners].filter(side=>side!==undefined).map(side=>banner&&isSameBannerCampaign(banner,side,locale)&&side.href==='/benefits'?{...side,href:banner.href}:side);
  // 대표 사용자 11/29: 1280+ 오른쪽 칸에 같은 캠페인 배너가 이미 있으면 본문 가로 띠는 그리지 않는다(같은 폭에서 같은 캠페인은 한 곳에만). 1279 이하는 칸이 없어 띠가 그대로 보인다.
+ const sponsorMode=useAdRewardRelease();
+ const sideHasAd=sideBanners.some(side=>side.category==='ad');
+ const shownBanners=banner?[banner,...sideBanners]:sideBanners;
  const bandRepeatsSide=Boolean(banner)&&sideBanners.some(side=>isSameBannerCampaign(banner!,side,locale));
  const goodsMenu=useGoodsMenu(),auth=useGroupRequest(),c=groupBenefitsCopy(locale,goodsMenu),bias=useStanBias(locale,initialHeart,signedOut);
  // 대표 11/14 01:53 (replaces 사용자 11/13 11:2x's login gate): signed out, the tab opens as it is — locked balances, public mission points, no 내역 — and each action (교환·받기·응모·덕질 행) leads to the login, which returns to /benefits.
  const guest=(!auth.ready&&signedOut)||(auth.ready&&!auth.authenticated)||bias.status==='guest';
- const sections=<><BenefitsLucky locale={locale} title={c.title} bias={bias} signedOut={signedOut} wallet={goodsMenu?<GoodsMileage key={auth.ownerKey} locale={locale}/>:<BenefitsWallet key={`${locale}:${auth.ownerKey}:tickets`} part='tickets' locale={locale} signedOut={signedOut} bias={bias}/>}/>{banner&&<div className={styles.pBanner} data-dukjil-banner-slot='' data-side-repeat={bandRepeatsSide?'':undefined}><ThinBanner banner={banner} locale={locale} size='mid'/></div>}{goodsMenu?<><PastEventsGrid locale={locale} compact/><GoodsShorts locale={locale}/><SponsorBrands locale={locale}/><PartnerStrip locale={locale}/>{notices.length>0&&<HomeNotices locale={locale} notices={notices} flush/>}</>:<BenefitsDailyMissions locale={locale} bias={bias} signedOut={signedOut}/>}</>;
+ const sections=<><BenefitsLucky locale={locale} title={c.title} bias={bias} signedOut={signedOut} wallet={goodsMenu?<GoodsMileage key={auth.ownerKey} locale={locale}/>:<BenefitsWallet key={`${locale}:${auth.ownerKey}:tickets`} part='tickets' locale={locale} signedOut={signedOut} bias={bias}/>}/>{banner&&<div className={styles.pBanner} data-dukjil-banner-slot='' data-side-repeat={bandRepeatsSide?'':undefined}><ThinBanner banner={banner} locale={locale} size='mid'/></div>}{sponsorMode&&banner?.category!=='ad'&&<div className={styles.sponsorBand} data-side-ad={sideHasAd?'':undefined}><SponsorFallback locale={locale} placement='dukjil_mid' horizontal exclude={shownBanners}/></div>}{goodsMenu?<><PastEventsGrid locale={locale} compact/><GoodsShorts locale={locale}/><SponsorBrands locale={locale}/><PartnerStrip locale={locale}/>{notices.length>0&&<HomeNotices locale={locale} notices={notices} flush/>}</>:<BenefitsDailyMissions locale={locale} bias={bias} signedOut={signedOut}/>}</>;
  return <FanAppFrame locale={locale} currentPath='/benefits' groupsEnabled mainId='benefits-main'><FanContentContainer as='main' id='benefits-main' className={styles.page} data-goods-menu={goodsMenu || undefined} data-dukjil-side={sideBanners.length?'':undefined}>
  {!goodsMenu && <header className={styles.srOnly}><FanHeading as='h1'>{c.title}</FanHeading></header>}
  <BenefitsAlerts><BenefitsSections><BenefitsAlertList/>
  <div className={styles.main} data-dukjil-banner={banner?'':undefined}>{sections}{!goodsMenu&&!guest&&<BenefitsHistory locale={locale}/>}</div>
  </BenefitsSections></BenefitsAlerts>
- {sideBanners.length>0&&<aside className={styles.pSide} data-dukjil-side-slot=''>{sideBanners.map(banner=><ThinBanner key={banner.placement} banner={banner} locale={locale} size='side'/>)}</aside>}
+ {(sideBanners.length>0||sponsorMode)&&<aside className={styles.pSide} data-dukjil-side-slot=''>{sideBanners.map(banner=><ThinBanner key={banner.placement} banner={banner} locale={locale} size='side'/>)}{!sideHasAd&&banner?.category!=='ad'&&<SponsorFallback locale={locale} placement='dukjil_side' exclude={shownBanners}/>}</aside>}
  </FanContentContainer></FanAppFrame>;
 }
 function GoodsMileage({locale}:{locale:AppLocale}){

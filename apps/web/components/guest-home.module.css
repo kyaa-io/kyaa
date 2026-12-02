@@ -436,3 +436,5 @@
   .heroCarousel:not([data-compact]) .heroViewport { height: clamp(272px, 25vw, 344px); }
   .heroCarousel[data-has-controls="true"]:not([data-compact]) { margin-bottom: var(--space-10); }
 }
+.midBanner:empty { display: none; }
+.midBanner:empty + .contentSection { margin-top: var(--fan-section-gap-compact); }

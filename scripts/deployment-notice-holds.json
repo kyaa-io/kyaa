@@ -1,4 +1,7 @@
 {
+  "sponsor-ads": [
+    "release-notes/2026-12-02-sponsor-ads.json"
+  ],
   "adsense-display": [
     "release-notes/2026-11-26-adsense-units.json"
   ],
