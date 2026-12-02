@@ -509,7 +509,7 @@
     "todayPair": "{name} и я сегодня",
     "weekDays": "Дни этой недели: {days}",
     "receivedToday": "{name} · Получено сегодня",
-    "passportReward": "Получите паспорт +{points} и штамп",
+    "passportReward": "Получите паспорт {points} и штамп",
     "candleRoom": "{name} сидит напротив за столом в комнате при свечах",
     "nthCard": "Карта {slot}",
     "deckSlot": "Карта {slot} из {total}",

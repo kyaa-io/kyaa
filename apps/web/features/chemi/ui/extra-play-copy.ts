@@ -6,8 +6,8 @@ const keys = ["title", "points", "left", "count", "confirm", "cancel", "close", 
 export type ExtraPlayCopy = Record<(typeof keys)[number], string>;
 
 const mileageTable: Record<AppLocale, readonly string[]> = {
-  ko: ["{cost}로 한 판 더", "마일리지", "남은 추가 판", "{n}번", "{cost} 쓰고 시작", "그만하기", "닫기", "마일리지가 {n} 모자라요", "덕질 미션에서 모으기",
-    "{cost}로 한 판 더", "오늘 추가 판 3번을 모두 썼어요", "내 기록은 아직 없어요."],
+  ko: ["한 판 더 · {cost}", "마일리지", "남은 추가 판", "{n}번", "{cost} 쓰고 시작", "그만하기", "닫기", "{n} 모자라요", "덕질 미션에서 모으기",
+    "한 판 더 · {cost}", "오늘 추가 판 3번을 모두 썼어요", "내 기록은 아직 없어요."],
   mn: ["{cost}-ээр дахин тоглох", "Миль", "Үлдсэн нэмэлт тоглолт", "{n}", "{cost} зарцуулж эхлэх", "Болих", "Хаах", "{n} дутуу байна", "Фэний даалгавраар миль цуглуулах",
     "{cost}-ээр дахин тоглох", "Өнөөдрийн 3 нэмэлт тоглолтоо ашигласан", "Одоогоор оноо байхгүй."],
   en: ["1 more game for {cost}", "Mileage", "Extra games left", "{n}", "Spend {cost} and start", "Not now", "Close", "You're {n} short", "Earn mileage in fan missions",
@@ -38,9 +38,15 @@ export function formatExtraGameCost(value: number, locale: string) {
   return formatMileage(value, locale);
 }
 
-export function getExtraPlayCopy(locale: string, cost = 0): ExtraPlayCopy {
+/** `{cost}`·`{n}` 자리가 그대로 남은 문장. 화면은 이 자리를 코인 그림 + 숫자(`MileageText`)로 채운다. */
+export function getExtraPlayTemplates(locale: string): ExtraPlayCopy {
   const row = mileageTable[parseAppLocale(locale)];
-  return Object.fromEntries(keys.map((key, index) => [key, row[index].replaceAll("{cost}", formatMileage(cost, locale))])) as ExtraPlayCopy;
+  return Object.fromEntries(keys.map((key, index) => [key, row[index]])) as ExtraPlayCopy;
+}
+
+export function getExtraPlayCopy(locale: string, cost = 0): ExtraPlayCopy {
+  const templates = getExtraPlayTemplates(locale);
+  return Object.fromEntries(keys.map((key) => [key, templates[key].replaceAll("{cost}", formatMileage(cost, locale))])) as ExtraPlayCopy;
 }
 
 export function fillCount(pattern: string, n: number) {

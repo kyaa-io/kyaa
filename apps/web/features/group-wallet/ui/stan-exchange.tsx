@@ -1,5 +1,4 @@
 "use client";
-import { formatMileage } from "@/i18n/format-mileage";
 import { RewardIcon } from "@/components/fan-ui/reward-icon";
 import { useEffect, useRef, useState } from "react";
 import { FanAction, fanActionClassName } from "@/components/fan-ui/fan-action";
@@ -18,6 +17,7 @@ import { useMileageDisplay } from "@/i18n/mileage-display";
 import { runRewardedSession } from "./rewarded-session";
 import { MAX_EXCHANGE_UNITS as MAX_UNITS, usePendingExchange, type PendingExchange as Pending, type PendingExchangeState } from "./use-pending-exchange";
 import styles from "./stan-wallet.module.css";
+import { MileageAmount } from "@/components/fan-ui/mileage-amount";
 
 const STOP_KIND_BY_CODE: Record<string, RewardedStopKind> = { GROUP_WALLET_AD_DAILY_LIMIT: "dailyLimit", GROUP_WALLET_AD_RATE_LIMITED: "rateLimited", GROUP_WALLET_AD_SESSION_INVALID: "sessionExpired", GROUP_WALLET_AD_GATE_CLOSED: "unavailable", GROUP_WALLET_AD_CONFIG_MISSING: "unavailable" };
 /** The server refused the request as a whole: nothing was spent, so the saved request is dropped. */
@@ -106,7 +106,7 @@ function StanExchangeContent({ locale, points, pointCost, pendingRequest, onSucc
   const pick = (n: number) => setPicked(Math.min(Math.max(1, n), maxQty));
   return <div className={styles.exchange}>
     <div className={styles.exchangeRate}>
-      <span>{formatMileage(pointCost, locale)}</span><span aria-hidden="true">→</span>
+      <MileageAmount value={pointCost} locale={locale} /><span aria-hidden="true">→</span>
       <span className={styles.exchangeTicket}><RewardIcon kind="ticket"  width={32} height={32} alt={w.tickets} />{unitsText(locale, 1)}</span>
     </div>
     <span className={styles.quantityLabel}>{q.quantity}</span>

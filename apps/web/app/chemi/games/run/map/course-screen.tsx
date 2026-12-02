@@ -22,11 +22,12 @@ import { createSound } from "../sound";
 import { Track, type CourseCheckpoint, type CourseView, type RunStats, type Submission, type Ticket } from "../track";
 import { useSoundBlocked } from "../use-sound-blocked";
 import runStyles from "../run.module.css";
-import { coursePlaces, courseMileage, fillCourse, getCourseCopy } from "./course-copy";
+import { coursePlaces, fillCourse, getCourseCopy } from "./course-copy";
 import { cardArt, clock, COURSE_HERO, COURSE_ID, COURSE_STAMP, COURSE_STAMP_GOLD, GUEST_KEEP_MS, GUEST_KEY, SECTIONS, sceneLink, streetArt } from "./course-data";
 import { StopPanel } from "./stop-panel";
 import { CourseResultActions } from "./result-actions";
 import styles from "./course.module.css";
+import { MileageAmount, MileageText } from "@/components/fan-ui/mileage-amount";
 
 const API = "/api/chemi/course";
 const CHARACTER: Character = "elina";
@@ -317,13 +318,13 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
         </div> : <>
           <FanText role="item">{fillCourse(copy.free, { n: member ? free : 3 })}</FanText>
           {rewardOpen && open && <FanText role="meta">{open.reward
-            ? fillCourse(copy.reward, { m: courseMileage(open.mileage, locale), d: daysLeft(open.rewardEndsAt) })
+            ? <MileageText template={copy.reward} locale={locale} amounts={{ m: { value: open.mileage, kind: "earn" } }} values={{ d: daysLeft(open.rewardEndsAt) }} />
             : fillCourse(copy.stampOnly, { d: daysLeft(open.rewardEndsAt) })}</FanText>}
         </>}
         {stamp && <FanText role="item">{fillCourse(copy.free, { n: free })}</FanText>}
         {retry}
         {spent ? <FanText as="p" role="item">{spentLine}</FanText> : <FanAction variant="primary" fullWidth disabled={!auth.ready || busy || (member && !lobby)} onClick={() => member && free <= 0 ? setPaying(true) : void begin()}>
-          {member && saved ? copy.resumeGo : member && free <= 0 && lobby ? fillCourse(copy.extra, { cost: courseMileage(lobby.extraCost, locale) }) : copy.start}
+          {member && saved ? copy.resumeGo : member && free <= 0 && lobby ? <MileageText template={copy.extra} locale={locale} amounts={{ cost: { value: lobby.extraCost } }} /> : copy.start}
         </FanAction>}
       </div>
       <SectionList copy={copy} places={places} locale={locale} />
@@ -334,7 +335,7 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
         <ResultView copy={copy} runCopy={runCopy} locale={locale} stats={stats} result={result} number={number} member={member} />
         {retry}
         {result && <CourseResultActions busy={busy} onAgain={again} title={runCopy.title} locale={locale} spentLine={spent ? spentLine : undefined}
-          label={!member ? runCopy.login : free > 0 ? fill(copy.againLeft, { n: free }) : lobby ? fillCourse(copy.extra, { cost: courseMileage(lobby.extraCost, locale) }) : copy.again} />}
+          label={!member ? runCopy.login : free > 0 ? fill(copy.againLeft, { n: free }) : lobby ? <MileageText template={copy.extra} locale={locale} amounts={{ cost: { value: lobby.extraCost } }} /> : copy.again} />}
       </div>
       {ranking}
     </div>}
@@ -389,7 +390,7 @@ function ResultView({ copy, runCopy, locale, stats, result, number, member }: {
     <dl className={runStyles.lines}>
       {cleared && result?.stamped && <div>
         <FanText as="dt" role="meta">{result.gold ? copy.gold : fillCourse(copy.stampName, { title: copy.title })}</FanText>
-        <dd>{result.reward > 0 && <FanText role="item" className={runStyles.gain}>{courseMileage(result.reward, locale, true)}</FanText>}</dd>
+        <dd>{result.reward > 0 && <FanText role="item" className={runStyles.gain}><MileageAmount value={result.reward} locale={locale} kind="earn" /></FanText>}</dd>
       </div>}
       {cleared && <div>
         <FanText as="dt" role="meta">{fillCourse(copy.stars, { n: result?.stars ?? 0 })}</FanText>

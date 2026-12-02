@@ -13,6 +13,7 @@ vi.mock("../sound", () => ({ createSound: () => ({ set() {}, music() {}, play() 
 vi.mock("../use-sound-blocked", () => ({ useSoundBlocked: () => false }));
 vi.mock("@/features/chemi/ui/chemi-sound-button", () => ({ ChemiSoundButton: () => null }));
 import { CourseScreen } from "./course-screen";
+import { spoken } from "@/components/fan-ui/spoken-text";
 
 const open = { course: "andong", rewardOpen: true, reward: true, mileage: 100, rewardEndsAt: new Date(Date.now() + 5 * 86_400_000).toISOString() };
 const calls: { action: string; body: Record<string, unknown> }[] = [];
@@ -33,7 +34,7 @@ it("shows the map intro to a guest: free runs, the reward window and five places
   api();
   render(<CourseScreen locale="ko" />);
   expect(await screen.findByRole("heading", { level: 1, name: "안동 편" })).toBeInTheDocument();
-  expect(await screen.findByText(/첫 완주하면 도장과 100 마일리지 · D-5/)).toBeInTheDocument();
+  expect(await screen.findByText(spoken("첫 완주하면 도장과 +100 마일리지 · D-5"))).toBeInTheDocument();
   expect(screen.getByText("오늘 무료 3판")).toBeInTheDocument();
   const links = screen.getAllByRole("link", { name: /\d:\d\d/ });
   expect(links.map((link) => link.getAttribute("href"))).toEqual(ANDONG_COURSE.sections.map((section) => `https://www.youtube.com/watch?v=JHh74aQCwaQ&t=${section.sourceSeconds}s`));

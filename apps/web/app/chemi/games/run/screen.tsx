@@ -28,6 +28,7 @@ import { useSoundBlocked } from "./use-sound-blocked";
 import { Track, type RunStats, type Submission, type Ticket } from "./track";
 import styles from "./run.module.css";
 import { useChemiFeatures } from "@/features/chemi/domain/features";
+import { ExtraPlayCta } from "@/features/chemi/ui/extra-play-cta";
 
 class RunRequestError extends Error {
   constructor(readonly status: number, code: string) {
@@ -250,7 +251,7 @@ function Session({ locale, share, auth }: { locale: AppLocale; share: string | n
   const startLabel = !auth.ready ? copy.go : !auth.authenticated
     ? (trial ? copy.trial : copy.login)
     : free > 0 ? fill(copy.start, { name: names[character], n: free })
-      : copy.extraCta;
+      : <ExtraPlayCta locale={locale} cost={lobby?.extraCost ?? 0} />;
   const spent = Boolean(lobby && free <= 0 && !lobby.extraCost);
   const footer = [lobby && lobby.players > 0 ? fill(copy.players, { n: number.format(lobby.players) }) : "",
     lobby?.previous ? fill(copy.lastWeek, { n: lobby.previous.place }) : ""].filter(Boolean).join(" · ");
@@ -291,7 +292,7 @@ function Session({ locale, share, auth }: { locale: AppLocale; share: string | n
       onStart={() => !pendingStart.current && auth.authenticated && free <= 0 ? setPaying(true) : void begin()} onAllRanks={() => setAllRanks(true)}
       errorLine={errorLine} reminder={reminder} />}
     {stage === "result" && <ResultStage character={character} copy={copy} locale={locale} names={names} rows={rows} loaded={loaded} stats={stats} result={result}
-      before={before} saving={busy && !result} trial={Boolean(ticket?.trial)} member={auth.authenticated} spent={spent} free={free}
+      before={before} saving={busy && !result} trial={Boolean(ticket?.trial)} member={auth.authenticated} spent={spent} free={free} cost={lobby?.extraCost}
       busy={busy} copied={copied} onAgain={again} onLogin={() => auth.login()} onShare={() => void shareResult()}
       onAllRanks={() => setAllRanks(true)} errorLine={errorLine} reminder={reminder} />}
     <ExtraPlayDialog open={paying} onOpenChange={setPaying} onConfirm={() => void begin(true)}

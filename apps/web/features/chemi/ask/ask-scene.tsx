@@ -8,10 +8,10 @@
  * 남은 질문 수·차감·한도는 서버(/api/chemi/ask)가 정하고, 이 화면은 받은 값만 그린다.
  * 유료 구매 자리는 결제 수단이 붙기 전이라 두지 않는다.
  */
-import { formatMileage } from "@/i18n/format-mileage";
+import { MileageText } from "@/components/fan-ui/mileage-amount";
 import { SceneSound } from "@/features/chemi/ui/scene-sound";
 import { expressionFor, SceneExpression } from "@/features/chemi/ui/scene-expression";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { ReadingCreatorPicker } from "@/features/chemi/ui/reading-creator-picker";
 import { FanAction } from "@/components/fan-ui/fan-action";
@@ -407,7 +407,7 @@ function AskConversation({ locale, content, character, readingId, at, result }: 
   const extraCost = state?.extraCost ?? 0;
   const extraMain = () =>
     state && (state.extraLeft ?? 0) > 0 && extraCost > 0
-      ? { label: text("askExtraCta", { cost: formatMileage(extraCost, locale) }), icon: Coins, onClick: () => setSheet("extra") }
+      ? { label: <MileageText template={text("askExtraCta")} locale={locale} amounts={{ cost: { value: extraCost } }} />, icon: Coins, onClick: () => setSheet("extra") }
       : null;
   const restMain = () =>
     state?.reminded
@@ -497,7 +497,7 @@ function AskConversation({ locale, content, character, readingId, at, result }: 
 
   let panel: React.ReactNode;
   // 화면의 주 버튼은 하나: 상태마다 내용만 바꿔 한 자리에 그린다.
-  let main: { label: string; onClick: () => void; icon?: typeof Mail; tag?: string; loading?: boolean } | null = null;
+  let main: { label: ReactNode; onClick: () => void; icon?: typeof Mail; tag?: string; loading?: boolean } | null = null;
   let below: React.ReactNode = null;
   // 최애가 말을 마쳐야 선택지가 보인다. 자리는 미리 잡아 두어 대화 상자가 밀리지 않는다.
   let spoken = true;
@@ -1018,7 +1018,7 @@ function AskConversation({ locale, content, character, readingId, at, result }: 
         points={state?.points}
         cost={extraCost}
         extraRemaining={state?.extraLeft ?? 0}
-        labels={{ title: text("askExtraTitle", { cost: formatMileage(extraCost, locale) }), extra: text("askExtraLabel"), pay: text("askExtraPay", { cost: formatMileage(extraCost, locale) }) }}
+        labels={{ title: text("askExtraTitle"), extra: text("askExtraLabel"), pay: text("askExtraPay") }}
       />
       <FanSheet
         open={sheet === "share"}

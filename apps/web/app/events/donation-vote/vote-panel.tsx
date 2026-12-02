@@ -1,6 +1,5 @@
 "use client";
 
-import { formatMileage } from "@/i18n/format-mileage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PublishedCelebrity } from "@/server/content/content-domain";
 import { CreatorAvatar } from "@/components/fan-ui/creator-avatar";
@@ -11,6 +10,7 @@ import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { fanLoginHref } from "@/components/login-href";
 import styles from "./vote-panel.module.css";
 import { voteCopy } from "./copy";
+import { MileageAmount } from "@/components/fan-ui/mileage-amount";
 
 type Snapshot = { remaining?: number; startsAt: string | null; endsAt: string; ranking: { id: string; slug: string; fandom_name: string | null; votes: number }[] };
 const endpoint = "/api/events/donation-vote";
@@ -75,8 +75,8 @@ function MemberPanel({ locale, profiles, auth }: PanelProps & { auth: ReturnType
     <FanHeading as="h1">{title}</FanHeading><p>{donation}</p>
     {state && <>
       <FanHeading>{closed ? results : days ? "D−" + days : "D-day"}</FanHeading>
-      {authenticated && <p>{allowance} · {formatMileage(remaining, locale)}</p>}
-      {authenticated && open && <label>{vote} ({formatMileage(1, locale)} = 1) <input type="number" min={1} max={remaining} value={quantity || ""} onChange={e => setQuantity(Number(e.target.value))} /></label>}
+      {authenticated && <p>{allowance} · <MileageAmount value={remaining} locale={locale} /></p>}
+      {authenticated && open && <label>{vote} (<MileageAmount value={1} locale={locale} /> = 1) <input type="number" min={1} max={remaining} value={quantity || ""} onChange={e => setQuantity(Number(e.target.value))} /></label>}
       <ol className={styles.ranking} role="list">{state.ranking.map((row, index, ranking) => {
         const profile = profiles[row.slug];
         const ranked = row.votes > 0 && row.votes !== ranking[index - 1]?.votes && row.votes !== ranking[index + 1]?.votes;
@@ -91,7 +91,7 @@ function MemberPanel({ locale, profiles, auth }: PanelProps & { auth: ReturnType
               <FanNumber value={row.votes} locale={locale} countUp />
               {guest && !closed
                 ? <FanAction size="sm" href={loginHref}>{vote}</FanAction>
-                : open && <FanAction size="sm" disabled={busy || !Number.isInteger(quantity) || quantity < 1 || quantity > remaining} onClick={() => void submit(row.id)}>{vote} · {formatMileage(quantity, locale)}</FanAction>}
+                : open && <FanAction size="sm" disabled={busy || !Number.isInteger(quantity) || quantity < 1 || quantity > remaining} onClick={() => void submit(row.id)}>{vote} · <MileageAmount value={quantity} locale={locale} /></FanAction>}
             </div>
           </li>
         );
