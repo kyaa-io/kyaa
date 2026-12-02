@@ -19,6 +19,7 @@ import { buildGuideModel } from "@/features/dukjil-guide/domain/guide-model";
 import { passportRoadmapSchema, type PassportRoadmapPage, type PassportRoadmapSlot } from "../domain/dukjil-types";
 import { SNS_POST_PROOF, proofMissionListSchema, type ProofMissionList } from "../domain/proof-types";
 import { passportBookText } from "./passport-book-copy";
+import { claimAutoModalSlot } from "@/features/notice/auto-modal-policy";
 import { MISSION_STAMP } from "./passport-book-source";
 import styles from "./passport-mission-book.module.css";
 
@@ -116,6 +117,7 @@ function MissionOnboarding({ page, locale, hrefFor }: { page: PassportRoadmapPag
   useEffect(() => {
     if (!available) return;
     try { if (localStorage.getItem(ONBOARDING_KEY)) return; } catch { /* 저장소가 없으면 띄우지 않는다. */ return; }
+    if (!claimAutoModalSlot(ONBOARDING_KEY)) return;
     setOpen(true);
   }, [available]);
   const close = () => { setOpen(false); try { localStorage.setItem(ONBOARDING_KEY, "1"); } catch { /* 다시 떠도 무방하다. */ } };

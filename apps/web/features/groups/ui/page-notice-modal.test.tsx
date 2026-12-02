@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PageNoticeDialog, PageNoticeModal } from "./page-notice-modal";
+import { resetAutoModalSlotForTests } from "@/features/notice/auto-modal-policy";
 
 const props = { locale: "ko" as const, storageKey: "raffle-results:elina:1", title: "래플 결과가 발표됐어요", description: "응모한 선물의 당첨 여부를 확인해 보세요.", actionLabel: "내 결과 확인", actionHref: "/my/raffles?locale=ko" };
 const session=vi.hoisted(()=>({ready:true,authenticated:false,ownerKey:'guest:1',request:vi.fn(async()=>({seen:false}))}));
@@ -20,7 +21,8 @@ describe('page notice modal',()=>{
   expect(localStorage.getItem('kyaa:page-notice:guest:'+props.storageKey)).toBe('seen');
   first.unmount();const second=render(<PageNoticeModal {...props}/>);
   await act(async()=>{await Promise.resolve();});expect(screen.queryByRole('dialog')).toBeNull();
-  second.rerender(<PageNoticeModal {...props} storageKey='raffle-results:elina:2'/>);
+  second.unmount();resetAutoModalSlotForTests();
+  render(<PageNoticeModal {...props} storageKey='raffle-results:elina:2'/>);
   expect(await screen.findByRole('dialog')).toBeInTheDocument();
   expect(session.request).not.toHaveBeenCalled();
  });
@@ -39,6 +41,15 @@ describe('page notice modal',()=>{
   expect(localStorage.getItem('kyaa:page-notice:owner-b:'+props.storageKey)).toBe('seen');
   expect(session.request).toHaveBeenLastCalledWith(expect.any(String),{method:'POST'});
  });
+  it("opens only one auto notice per session; a second round waits for the next session", async () => {
+    const first = render(<PageNoticeModal {...props} />);
+    await screen.findByRole("dialog");
+    fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+    first.unmount();
+    render(<PageNoticeModal {...props} storageKey="raffle-results:elina:2" />);
+    await act(async () => { await Promise.resolve(); });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
   it("does not open while disabled or while another dialog is open", async () => {
     const view = render(<PageNoticeModal {...props} enabled={false} />);
     await act(async () => { await Promise.resolve(); });
