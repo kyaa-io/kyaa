@@ -28,6 +28,8 @@ export type FanPostRowProps = Readonly<{
   href: string;
   locale: AppLocale;
   title: string;
+  /** `title` 이 글 제목이 아니라 화면 문구(제목 없는 글의 대신 글)일 때. 그때는 원문 표식을 달지 않는다. */
+  titleIsUiCopy?: boolean;
   /** 글의 첫 사진·영상 표지. 없으면 사진 칸 없이 글자만 보인다. */
   thumbnail?: string | null;
   notice?: boolean;
@@ -35,6 +37,8 @@ export type FanPostRowProps = Readonly<{
   /** 홈에서만 넘긴다. 누르면 그 페이지 게시판으로 간다. */
   source?: Readonly<{ label: string; href: string }>;
   author?: ReactNode;
+  /** `author` 문자열에 화면 문구가 섞였을 때(`닉네임 · 아티스트`) 그중 사용자가 쓴 이름. 없으면 `author` 전체가 이름이다. */
+  authorSource?: string;
   authorTier?: PublicAuthorTier;
   authorStage?: FanStageKey;
   /** 인증 아티스트가 쓴 글이면 작성자 이름 옆에 태그를 둔다. */
@@ -62,7 +66,7 @@ export function FanPostCounts({ locale, comments, likes }: { locale: AppLocale; 
 }
 
 /** 게시판 목록 한 줄. 댓글·좋아요 수는 제목 옆(0이면 뺌, 공지 행도 같음). 값이 없는 열은 빼고 `—`를 쓰지 않는다. 사진 칸은 글에 사진·영상이 있을 때만 두고, 로고·프로필 사진·아이콘으로 채우지 않는다. */
-export function FanPostRow({ href, locale, title, thumbnail, notice = false, commentCount, source, author, authorTier, authorStage, authorArtist = false, time, edited = false, views, likes, reactedBy, current = false, density = "board", columns = "default" }: FanPostRowProps) {
+export function FanPostRow({ href, locale, title, thumbnail, notice = false, commentCount, source, author, authorTier, authorStage, authorArtist = false, authorSource, titleIsUiCopy = false, time, edited = false, views, likes, reactedBy, current = false, density = "board", columns = "default" }: FanPostRowProps) {
   const count = (value: number) => value.toLocaleString(locale);
   const timeLabel = time === undefined ? "" : fanPostTimeLabel(time);
   const isoTime = time === undefined ? undefined : time instanceof Date ? time.toISOString() : time;
@@ -70,13 +74,13 @@ export function FanPostRow({ href, locale, title, thumbnail, notice = false, com
     <FanPostThumb src={thumbnail} className={styles.thumb} />
     <div className={styles.head}>
       {notice && <FanTag tone="notice" size="sm">{fanUiText(locale, "noticeTag")}</FanTag>}
-      <Link href={href as Route} className={styles.title} aria-current={current ? "page" : undefined}>{title}</Link>
+      <Link href={href as Route} className={styles.title} aria-current={current ? "page" : undefined} data-source-text={titleIsUiCopy ? undefined : ""}>{title}</Link>
       {reactedBy && <span className={styles.reacted} role="img" aria-label={fanUiText(locale, "artistReacted", [reactedBy])} data-artist-reacted><Star size={16} aria-hidden="true" /></span>}
       <FanPostCounts locale={locale} comments={commentCount} likes={likes} />
     </div>
     <div className={styles.meta}>
-      {source && <Link href={source.href as Route} className={styles.source} title={source.label}>{source.label}</Link>}
-      {author && <span className={styles.authorCell}><span className={styles.author} title={typeof author === "string" ? author : undefined}>{author}</span><AuthorTierBadge tier={authorTier} stageKey={authorStage} locale={locale} />{authorArtist && <FanTag tone="artist" size="sm">{fanUiText(locale, "artistTag")}</FanTag>}</span>}
+      {source && <Link href={source.href as Route} className={styles.source} title={source.label} data-source-text="">{source.label}</Link>}
+      {author && <span className={styles.authorCell}><span className={styles.author} title={typeof author === "string" ? author : undefined} data-source-text={authorSource === undefined ? "" : undefined} data-source-part={authorSource}>{author}</span><AuthorTierBadge tier={authorTier} stageKey={authorStage} locale={locale} />{authorArtist && <FanTag tone="artist" size="sm">{fanUiText(locale, "artistTag")}</FanTag>}</span>}
       {timeLabel && <time className={styles.time} dateTime={isoTime} suppressHydrationWarning>{timeLabel}</time>}
       {timeLabel && edited && <EditedMark locale={locale} />}
       {density === "board" && (typeof views === "number" && visiblePostViews(views, likes) !== undefined ? <span className={styles.number}>{fanUiText(locale, "viewsLabel", [count(views)])}</span> : <span className={styles.number} data-blank aria-hidden="true" />)}

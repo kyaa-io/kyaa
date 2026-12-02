@@ -47,8 +47,8 @@ function ShortCard({ item, locale, grid, onOpen, onUncovered }: { item: HomeShor
     <span className={styles.details}>{title(styles.title!)}<span className={styles.metaLine}><FanText role="meta" className={styles.meta}><span translate="no" data-user-content="">{name}</span> · {platformName(item)}</FanText>{mark}</span></span>
   </span>;
   return <li className={styles.item} data-row="short" data-original-scope="">
-    {!grid ? <FanDocumentLink href={`/shorts?locale=${locale}&video=${encodeURIComponent(item.videoId)}`} className={styles.card} ariaLabel={caption.value}>{cover}{body}</FanDocumentLink>
-      : <FanAction variant="text" type="button" className={styles.card} ariaLabel={caption.value} onClick={onOpen}>{cover}{body}</FanAction>}
+    {!grid ? <FanDocumentLink href={`/shorts?locale=${locale}&video=${encodeURIComponent(item.videoId)}`} className={styles.card} ariaLabel={caption.value} sourcePart={caption.value}>{cover}{body}</FanDocumentLink>
+      : <FanAction variant="text" type="button" className={styles.card} ariaLabel={caption.value} sourcePart={caption.value} onClick={onOpen}>{cover}{body}</FanAction>}
     {grid && <CreatorGroupLink item={item} locale={locale} className={styles.creatorLink} source />}
   </li>;
 }

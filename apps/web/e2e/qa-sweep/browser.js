@@ -398,7 +398,15 @@
   }
 
   // 5. 한글 새어 나옴 --------------------------------------------------------
-  // data-original-content 표식 안쪽(외부 원문)과 언어 이름 '한국어' 는 허용한다.
+  // 사용자·크리에이터·외부가 쓴 글은 번역 대상이 아니다. 해시 클래스 대신 화면 코드가 단 속성으로 가른다(언어 이름 '한국어' 도 허용).
+  //   data-source-text(같은 뜻: data-user-content · data-original-content): 그 요소와 안쪽의 글·title·alt·aria-label 전부가 원문(조상까지 따진다).
+  //   data-source-part="원문 조각": 고정 문구와 원문이 한 문자열일 때('Play · 제목', '#2 닉네임'). 그 요소 자신의 글(직속 글자)과 이름표에서
+  //     조각을 한 번만 지우고 남은 고정 문구를 검사한다. 조각이 비었거나 문자열에 없으면 아무것도 안 지운다(검사가 남는 쪽).
+  const SOURCE_SELECTOR = "[data-source-text],[data-user-content],[data-original-content]";
+  const uiPart = (el, value) => {
+    const part = (el.getAttribute("data-source-part") || "").trim();
+    return part ? value.replace(part, () => " ") : value;
+  };
   const ENDONYM_ALLOW = new Set(["한국어"]);
   function hangulLeaks() {
     const out = [];
@@ -408,17 +416,17 @@
       const text = (n.nodeValue || "").trim();
       if (!text || !HANGUL.test(text)) continue;
       const el = n.parentElement;
-      if (!el || el.closest("script,style,noscript,template,[data-original-content]")) continue;
-      if (ENDONYM_ALLOW.has(text) || !isVisible(el) || hiddenByAncestor(el)) continue;
+      if (!el || el.closest(`script,style,noscript,template,${SOURCE_SELECTOR}`)) continue;
+      if (!HANGUL.test(uiPart(el, text)) || ENDONYM_ALLOW.has(text) || !isVisible(el) || hiddenByAncestor(el)) continue;
       if (seenEls.has(el)) continue;
       seenEls.add(el);
       out.push({ el, text, where: "text" });
     }
     for (const el of document.body.querySelectorAll("[alt],[aria-label],[placeholder],[title]")) {
-      if (el.closest("script,style,[data-original-content]") || !isVisible(el)) continue;
+      if (el.closest(`script,style,${SOURCE_SELECTOR}`) || !isVisible(el)) continue;
       for (const attr of ["alt", "aria-label", "placeholder", "title"]) {
         const v = (el.getAttribute(attr) || "").trim();
-        if (v && HANGUL.test(v) && !ENDONYM_ALLOW.has(v)) out.push({ el, text: v, where: attr });
+        if (v && HANGUL.test(uiPart(el, v)) && !ENDONYM_ALLOW.has(v)) out.push({ el, text: v, where: attr });
       }
     }
     if (HANGUL.test(document.title)) out.push({ el: document.body, text: document.title, where: "document.title" });
