@@ -1,5 +1,8 @@
 "use client";
 
+import { sajuTerms } from "../saju/terms-i18n";
+import { tenGods, elements } from "../saju/chart";
+import koManse from "./manse.ko.json";
 import { FanValueBar } from "@/components/fan-ui/fan-value-bar";
 import { CheckLabel } from "@/features/chemi/ui/frame/birth-fields";
 import { contextLabels, questionContext, questionContextCopy, type ContextValue } from "@/features/chemi/domain/question-context";
@@ -394,11 +397,13 @@ export function FortuneResult({
     );
   const { result } = reading;
   const korean = locale === "ko";
+  const english = locale === "en";
+  const terms = korean || english ? null : sajuTerms(locale);
   const grade = korean ? result.grade.name : uiText(gradeKey(result.score));
   // 한 줄 제목: 말투로 다시 쓴 제목 → 오늘 일진 한 줄(04-3 · 01) → 등급 이름.
   const headline =
     (korean ? reading.styled?.headline || dayHeadline(result.evidence.tenGod, result.grade.name)
-      : englishHeadline(result.score, result.evidence.tenGod)) || grade;
+      : english ? englishHeadline(result.score, result.evidence.tenGod) : grade) || grade;
   const fields = [
     [korean ? "일·학업" : uiText("work"), "work", result.fields.work],
     [uiText("money"), "money", result.fields.money],
@@ -423,7 +428,15 @@ export function FortuneResult({
   );
   const stage = (korean ? stageNotes : englishStages)[result.evidence.stage];
   const spirit = (korean ? spiritNotes : englishSpirits)[result.evidence.spirit];
-  const sayLine = !korean ? englishFortuneVoice[character] :
+  const useful = elements[koManse.elementCodes.indexOf(result.evidence.useful)];
+  const todayGod = tenGods.find((god) => god === result.evidence.tenGod);
+  const localizedBasis = terms ? [
+    { term: uiText("today"), value: localizedDayPillar(locale, result.evidence.dayPillar), plain: "" },
+    { term: uiText("tenGodTitle"), value: todayGod ? terms.god(todayGod) : "", plain: "" },
+    { term: uiText("elements"), value: useful ? terms.element(useful) : "", plain: "" },
+    { term: uiText("yearFlow"), value: localizedDayPillar(locale, result.evidence.yearPillar), plain: "" },
+  ].filter((row) => row.value) : [];
+  const sayLine = !korean ? (english ? englishFortuneVoice[character] : uiText(flowKey(result.score))) :
     reading.styled?.share?.line ??
     fortuneTalkLine(character, 4, {
       score: result.score,
@@ -606,7 +619,7 @@ export function FortuneResult({
         </FanSheet>}
         <section id="fortune-flow" className={`${styles.section} ${styles.flowSec}`}>
           <FanHeading><ReadingText id="todayFlow" /></FanHeading>
-          <FanText as="p" role="body">{korean ? fortuneFlow(result.grade.name, { ...result.evidence, voice: character }) : englishFortuneFlow(uiText(flowKey(result.score)), result.evidence)}</FanText>
+          <FanText as="p" role="body">{korean ? fortuneFlow(result.grade.name, { ...result.evidence, voice: character }) : english ? englishFortuneFlow(uiText(flowKey(result.score)), result.evidence) : uiText(flowKey(result.score))}</FanText>
           <FanText as="p" role="body">{korean ? fortuneOverview(result.fields, result.luck, character) : localizedOverview(result.fields, result.luck, say)}</FanText>
         </section>
         <section id="fortune-times" className={`${styles.section} ${styles.timesSec}`}>
@@ -652,11 +665,11 @@ export function FortuneResult({
                   </FanText>
                   <dd>
                     <FanText as="strong" role="item">
-                      {stage[0]}
+                      {terms?.stage(result.evidence.stage) ?? stage[0]}
                     </FanText>
-                    <FanText as="p" role="meta">
+                    {!terms && <FanText as="p" role="meta">
                       {korean ? stageLine(result.evidence.stage, character) : stage[1]}
-                    </FanText>
+                    </FanText>}
                   </dd>
                 </div>
               )}
@@ -667,11 +680,11 @@ export function FortuneResult({
                   </FanText>
                   <dd>
                     <FanText as="strong" role="item">
-                      {spirit[0]}
+                      {terms?.spirit(result.evidence.spirit) ?? spirit[0]}
                     </FanText>
-                    <FanText as="p" role="meta">
+                    {!terms && <FanText as="p" role="meta">
                       {korean ? spiritLine(result.evidence.spirit, character) : spirit[1]}
-                    </FanText>
+                    </FanText>}
                   </dd>
                 </div>
               )}
@@ -712,7 +725,7 @@ export function FortuneResult({
         </section>
         <section className={`${styles.panel} ${styles.whyPanel}`}>
           <FanDisclosure label={uiText("whyScore")}>
-            <ReadingBasisRows rows={korean ? fortuneBasis(result.evidence) : englishFortuneBasis(result.evidence)} />
+            <ReadingBasisRows rows={korean ? fortuneBasis(result.evidence) : english ? englishFortuneBasis(result.evidence) : localizedBasis} />
           </FanDisclosure>
         </section>
         <div className={styles.mobileActions}>{actions}</div>
