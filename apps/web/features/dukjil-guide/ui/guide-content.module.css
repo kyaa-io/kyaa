@@ -769,6 +769,12 @@
   height: 56px;
 }
 
+/* The postmark ring fills its square; inset it so it paints about as much as the ticket beside it. */
+.rewards img[data-reward-kind="stamp"] {
+  box-sizing: border-box;
+  padding: var(--space-2);
+}
+
 .rewards p {
   margin: 0;
   color: var(--color-muted);
