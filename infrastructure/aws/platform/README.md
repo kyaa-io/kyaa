@@ -41,9 +41,9 @@
 
 | kind | 필수 추가 파라미터 | 선택 파라미터 |
 | --- | --- | --- |
-| network | `NetworkTier` (`prod`/`nonprod`), `AlbCertificateArn`, `CloudFrontPrefixListId` | `VpcCidr` (기본 `10.40.0.0/16`, 필요하면 별도 사설 대역 지정) |
-| edge-security | `Environment` | `RateLimitMode`(`off`·`count`·`block`, 기본 `off`. `off`이면 IP 요청량 규칙을 템플릿에서 뺀다), `RateLimitPerFiveMinutes`(IP당 5분 요청 한도, 템플릿 기본 2000, 100~2000000. 모드가 `off`면 쓰이지 않는다). 아래 절 참고 |
-| environment | `Environment`, `NetworkStackName`, `WebImageUri`, `WebDomainName`, `OriginDomainName`, `InternalApiDomainName`, `CloudFrontCertificateArn`, `WebAclArn`, `RuntimeConfigSecretArn`, `ListenerPriority`, `WebCallbackUrls`, `WebLogoutUrls`, `MobileCallbackUrls`, `MobileLogoutUrls` | `WebDomainAliases`, `EnableDatabase`, `EnablePostgrest`, `PostgrestImageUri`, `PostgrestSecretArn`, `PostgresEngineVersion`, `SecretKmsKeyArn`, `AlarmEmail`, `Route53HostedZoneId`, `WebHeapLimitMb` |
+| network | `NetworkTier` (`prod`/`nonprod`), `AlbCertificateArn`, `CloudFrontPrefixListId` | `VpcCidr` (기본 `10.40.0.0/16`, 필요하면 별도 사설 대역 지정), `EnableAlbAccessLogs`(기본 `true`), `AlbAccessLogRetentionDays`(기본 30, 1~365) |
+| edge-security | `Environment` | `RateLimitMode`(`off`·`count`·`block`, 기본 `off`. `off`이면 IP 요청량 규칙을 템플릿에서 뺀다), `RateLimitPerFiveMinutes`(IP당 5분 요청 한도, 템플릿 기본 2000, 100~2000000. 모드가 `off`면 쓰이지 않는다). 아래 절 참고. `EnableWafLogs`(기본 `true`), `WafLogRetentionDays`(기본 30, 7·14·30·60·90) |
+| environment | `Environment`, `NetworkStackName`, `WebImageUri`, `WebDomainName`, `OriginDomainName`, `InternalApiDomainName`, `CloudFrontCertificateArn`, `WebAclArn`, `RuntimeConfigSecretArn`, `ListenerPriority`, `WebCallbackUrls`, `WebLogoutUrls`, `MobileCallbackUrls`, `MobileLogoutUrls` | `WebDomainAliases`, `EnableDatabase`, `EnablePostgrest`, `PostgrestImageUri`, `PostgrestSecretArn`, `PostgresEngineVersion`, `SecretKmsKeyArn`, `AlarmEmail`, `Route53HostedZoneId`, `WebHeapLimitMb`, `PostgrestPoolAcquisitionTimeoutSeconds`(기본 0 = 변수를 넣지 않음) |
 
 `WebHeapLimitMb`(environment)는 웹 컨테이너의 Node 힙 상한(MB)이며 `NODE_OPTIONS`를 넣는 유일한 경로다. 설정에서 생략하면 dev·staging은 0, prod는 3072(배포 스크립트의 운영 기본값)로 정해진다. 0이면 `NODE_OPTIONS`를 넣지 않고, 512 이상이면 `NODE_OPTIONS=--max-old-space-size=<값>`을 넣는다. 작업 메모리보다 작게 잡아 V8이 컨테이너 한도 전에 GC를 세게 돌리게 한다: dev·staging(2048MB)은 최대 1792, prod(4096MB)는 최대 3072. `runtimeEnvironment`로는 `NODE_OPTIONS`를 넣을 수 없다.
 
@@ -97,6 +97,22 @@ aws --profile kyaa-readonly --region us-east-1 --no-cli-pager cloudwatch get-met
   --start-time 2026-11-05T06:35:00Z --end-time 2026-11-05T09:00:00Z --period 300 --statistics Sum
 ```
 `Rule` 값을 `ALL`로 바꾸고 `--metric-name`을 `AllowedRequests`로 바꾸면 전체 요청 수가 된다. 데이터 포인트가 없는 구간은 요청이나 차단이 없던 구간이다. 지표는 1~2분 늦게 반영될 수 있다. `kyaa-readonly`로는 `wafv2:GetWebACL`·샘플 요청 조회가 막혀 있어 IP별 요청 수는 볼 수 없다.
+
+## 관측 설정: 접근 로그·DB 관측·풀 대기 시간
+
+2026-12-02 06:09~06:28 인도발 자동 요청이 홈 문서를 초당 약 2회 불러 DB가 포화됐을 때 ALB·CloudFront·WAF 로그가 모두 꺼져 있어 IP·UA를 확인하지 못했다(WAF 표본도 꺼져 있어 0건). 아래는 손 설정이 아니라 템플릿 매개변수로 켠다.
+
+| 대상 | 스택 | 매개변수 | 기본 | 결과 |
+| --- | --- | --- | --- | --- |
+| 공개 ALB 접근 로그 | `network` (서울, prod 1개·nonprod 1개) | `EnableAlbAccessLogs`, `AlbAccessLogRetentionDays` | `true`, 30일 | 스택이 항상 만드는 S3 버킷(SSE-S3·공개 차단·TLS 강제·수명 주기 삭제)에 `public-alb/` 접두사로 기록. 버킷 정책은 `logdelivery.elasticloadbalancing.amazonaws.com`에 이 계정·이 리전의 ALB만 허용. 내부 ALB는 켜지 않는다. `false`는 ALB 속성만 끄고 버킷과 기존 객체는 보존 기간까지 남는다 |
+| WAF 요청 로그 | `edge-security` (`us-east-1`, dev/staging/prod 각각) | `EnableWafLogs`, `WafLogRetentionDays` | `true`, 30일 | CloudWatch Logs 로그 그룹 `aws-waf-logs-byus-<환경>`. 쿠키·`authorization` 헤더와 쿼리 문자열은 가린다(`RedactedFields`). 규칙·ACL의 `SampledRequestsEnabled`는 모두 `true`(3시간 표본, 추가 비용 없음) |
+| RDS 느린 쿼리·성능 | `environment` | (고정) | | 파라미터 그룹 `log_min_duration_statement=1000`(ms, 동적 값, 재부팅 없음, 이미 내보내는 `postgresql` 로그로 CloudWatch에 들어감). `EnablePerformanceInsights=true`, 보존 7일(무료 구간, 재부팅·다운타임 없음) |
+| PostgREST 풀 대기 | `environment` | `PostgrestPoolAcquisitionTimeoutSeconds` | `0` | `0`이면 `PGRST_DB_POOL_ACQUISITION_TIMEOUT`을 넣지 않아 PostgREST 기본 10초를 유지(머지만으로 실행 중 작업이 바뀌지 않음). `1~10`이면 그 값을 넣는다 |
+
+- `pg_stat_statements`는 RDS 기본 `shared_preload_libraries`(`pg_stat_statements,pg_tle`)에 이미 들어 있어 재부팅이 필요 없다. 쿼리 통계는 DB 안에서 `create extension pg_stat_statements`를 한 번 해야 보이며 템플릿이 아니라 migration으로 한다.
+- 풀 대기를 3초로 낮추는 값은 홈 공개 읽기가 지난 값(stale)으로 응답하게 만드는 웹 변경(INCIDENT-HOME-OUTAGE-1202)이 운영에 올라간 뒤에 설정한다. 그 전에 3초로 낮추면 풀이 찰 때 지금보다 빨리 504가 난다.
+- `network`·`edge-security` 스택은 CI가 갱신하지 않으므로 운영자가 `scripts/aws-platform-deploy.mjs`로 직접 배포한다. `environment`는 기존 릴리스 경로로 배포한다. CloudFormation 실행 역할(`byus-<env>-cfn-platform-N`)은 이 저장소에 없다. 새 리소스를 만드는 `network`(S3 버킷·정책)와 `edge-security`(로그 그룹·`wafv2:PutLoggingConfiguration`·`logs:PutResourcePolicy`·`logs:CreateLogDelivery`) 배포 전에 배포 주체의 권한을 확인하고, `environment`의 RDS 변경(`rds:ModifyDBInstance`, `rds:ModifyDBParameterGroup`)은 DEV에서 먼저 성공을 확인한다.
+- 로그에는 클라이언트 IP가 들어 있으므로 보존 기간을 늘릴 때는 개인정보 처리 방침과 함께 검토한다.
 
 ## 명령
 
