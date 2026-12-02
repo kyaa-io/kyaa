@@ -94,10 +94,12 @@ function voicedReading(reading: FortuneReading, character: FortuneCharacterId): 
 export function FortuneFlow({
   locale,
   restoring: restoringFromUrl = false,
+  askEnabled = false,
   paidPreview = false,
 }: {
   locale: AppLocale;
   /** DEV 시험 모드에서만 결과의 날짜 지정(포인트)을 보인다. */
+  askEnabled?: boolean;
   paidPreview?: boolean;
   /** 주소에 단계와 결과가 있어 저장된 결과를 불러오는 중이면 입장 화면 대신 불러오는 모양을 그린다. */
   restoring?: boolean;
@@ -310,7 +312,7 @@ export function FortuneFlow({
   if (restoring)
     return <FortuneResult pending locale={locale} character={character} backHref={`/chemi?locale=${locale}`} />;
 
-  if (step === "result" && reading && ask)
+  if (step === "result" && reading && askEnabled && ask)
     return (
       <AskScene
         locale={locale}
@@ -330,11 +332,11 @@ export function FortuneFlow({
         initial={voiced}
         character={character}
         backHref={`/chemi?locale=${locale}`}
-        onAsk={() => askGo({ step: "result" })}
-        onFieldAsk={(topic, question, useContext) => {
+        onAsk={askEnabled ? () => askGo({ step: "result" }) : undefined}
+        onFieldAsk={askEnabled ? (topic, question, useContext) => {
           setQuestionSeed({ text: question, contextTopic: useContext ? topic : undefined });
           askGo({ step: "write", topic });
-        }}
+        } : undefined}
         paidPreview={paidPreview}
       />
     );

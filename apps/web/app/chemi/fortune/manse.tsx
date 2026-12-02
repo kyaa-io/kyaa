@@ -13,6 +13,7 @@ import {
 } from "../saju/chart";
 import { sajuTerms } from "../saju/terms-i18n";
 import type { FortuneReading } from "./reading";
+import pillarGuidance from "./manse-pillar-copy.json";
 import intro from "./manse-intro.json";
 import { fortuneBasis } from "./depth";
 import { gradeKey } from "./deep/copy";
@@ -20,10 +21,11 @@ import styles from "./manse.module.css";
 
 type Explanation = { title: string; meaning: string; evidence: string; use: string };
 
-export function FortuneManse({ locale, result, name }: {
+export function FortuneManse({ locale, result, name, character }: {
   locale: AppLocale;
   result: FortuneReading["result"];
   name: string;
+  character: keyof typeof pillarGuidance.ko;
 }) {
   const copy = useReadingCopy();
   const [selected, select] = useState<Explanation | null>(null);
@@ -104,7 +106,7 @@ export function FortuneManse({ locale, result, name }: {
                   ? (ko ? "일간은 사주에서 나를 뜻하는 글자야." : "The day stem represents you in this chart.")
                   : (ko ? "이 글자는 기둥을 이루는 두 글자 중 하나야." : "This sign is one of the two parts of its pillar."),
                 evidence: `${sign} · ${elementLabel(element)}${index === 0 && stem && !result.locked ? ` · ${basis[0]?.value ?? result.evidence.tenGod}` : ""}`,
-                use: ko ? "오늘 열과 내 원국을 나란히 놓고 어떤 기운이 있는지 살펴봐." : "Compare today’s column with your natal pillars to see which elements appear.",
+                use: pillarGuidance[locale][character],
               };
               return (
                 <td key={index} data-today={index === 0 || undefined} data-element={element} data-seen={seen.has(item.title) || undefined}>

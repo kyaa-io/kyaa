@@ -381,7 +381,7 @@ export function FortuneResult({
     );
   }
   if (reading?.result.locked && reading.result.chart)
-    return <article className={styles.layout} data-fortune-result="">{toolbar}<div className={styles.main}><FortuneManse locale={locale} result={reading.result} name={name} /></div></article>;
+    return <article className={styles.layout} data-fortune-result="">{toolbar}<div className={styles.main}><FortuneManse locale={locale} result={reading.result} name={name} character={character} /></div></article>;
   if (status === "empty" || !reading || reading.result.locked)
     return (
       <FanState
@@ -506,7 +506,7 @@ export function FortuneResult({
             }))}
           />
         )}
-        <FortuneManse key={reading.readingId} locale={locale} result={result} name={name} />
+        <FortuneManse key={reading.readingId} locale={locale} result={result} name={name} character={character} />
         <header className={styles.head}>
           <FanText as="p" role="meta">
             {uiText("todayBy", { pillar: localizedDayPillar(locale, result.evidence.dayPillar), name })}

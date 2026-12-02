@@ -7,7 +7,7 @@ import {
   FanAppFrame,
   FanContentContainer,
 } from "@/components/fan-shell/fan-app-shell";
-import { chemiEnabled } from "@/features/chemi/domain/availability";
+import { chemiEnabled, chemiFeatures } from "@/features/chemi/domain/availability";
 import { parseFortuneStep } from "@/features/chemi/domain/step";
 import { parseAppLocale } from "@/i18n/locales";
 import { FortuneFlow } from "./flow";
@@ -35,7 +35,7 @@ export default async function FortunePage({
           ) : needsCreatorChoice(params.c, restoring) ? (
             <ReadingCreatorPicker content="fortune" locale={locale} />
           ) : (
-            <FortuneFlow locale={locale} restoring={restoring} paidPreview />
+            <FortuneFlow locale={locale} restoring={restoring} askEnabled={chemiFeatures().ask} paidPreview />
           )}
         </FanContentContainer>
       </ReadingCopyProvider>

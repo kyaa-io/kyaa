@@ -1,0 +1,9 @@
+{
+  "changes": [
+    "만세력 표에서 같은 칸을 눌러도 선택한 캐릭터에 따라 살펴볼 부분을 다르게 짚어줘요. 사진은 로컬 시험 계정의 화면이에요."
+  ],
+  "path": "/chemi/fortune",
+  "images": [
+    "release-notes/images/2026-12-03-chemi-manse-voice.png"
+  ]
+}
