@@ -584,9 +584,9 @@
   --fan-action-emphasis-size: var(--fan-body-size);
 }
 @media (min-width: 64rem) {
-  .layout { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .layout > .main { display: contents; }
-  .main > * { grid-column: span 6; }
+  .layout:has(.topMain) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .layout > .main:has(.topMain) { display: contents; }
+  .main:has(.topMain) > * { grid-column: span 6; }
   .main > .topMain {
     display: grid;
     gap: var(--space-6);
