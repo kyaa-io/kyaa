@@ -1,0 +1,9 @@
+{
+  "changes": [
+    "홈 찐팬 랭킹에서 행을 펼치면 등급, 최애, 응모권 수를 한 줄로 볼 수 있어요.",
+    "아이디를 누르면 누적 출석일과 게시글 수도 확인할 수 있어요. 오늘과 최근 스탬프 수, 1위까지 남은 수는 본인에게만 보여요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/",
+  "images": ["release-notes/images/2026-12-03-rank-fan-summary.png", "release-notes/images/2026-12-03-rank-fan-profile.png"]
+}

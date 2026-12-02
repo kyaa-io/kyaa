@@ -130,7 +130,7 @@ export const HOME_RANKING_LIMIT = 50;
 export const HOME_RANKING_DEFAULT_LIMIT = 20;
 export const HOME_GUEST_LIMIT = 5;
 /** The creator this fan named on MY (when that page can be named), else the one given the most hearts, named in the viewer's language. */
-const favorite = z.object({ slug: z.string(), name: z.string() }).nullable();
+const favorite = z.object({ slug: z.string(), name: z.string(), imageUrl: z.string().nullable().optional() }).nullable();
 const count = z.number().int().min(0);
 /** Counted hearts minus the preceding KST calendar day's snapshot, independent of the sort metric.
  * null when that exact day's build is missing; optional only for responses from an older server. */
@@ -150,12 +150,12 @@ export const homeFanRankingSchema = z.object({
   /** Days the fan weekGain comparison spans (20261217010000). Optional: absent before that migration. */
   weekGainDays: z.number().int().min(1).max(7).nullable().optional(),
   /** score is the metric's value; hearts and points name the values (both values independent of the sort metric; points null only when that day has no points build). */
-  rows: z.array(platformFanRankingRowSchema.extend({ delta, favorite, fans: count.optional(), isNew: z.boolean().optional(), weekGain: z.number().int().nullable().optional(), dayGain, profileRef: homeFanProfileRefSchema.optional(), hearts: count.optional(), points: count.nullable().optional(),
+  rows: z.array(platformFanRankingRowSchema.extend({ score: count.nullable(), delta, favorite, fans: count.optional(), isNew: z.boolean().optional(), weekGain: z.number().int().nullable().optional(), dayGain, profileRef: homeFanProfileRefSchema.optional(), hearts: count.optional(), points: count.nullable().optional(),
     /** points list only: tickets held now and points earned all time (the row's points are the period's). */
     tickets: count.optional(), totalPoints: count.optional(),
     /** points list only: the fan's check-in dates counted once each, and public posts still visible (read live). */
     attendanceDays: count.optional(), posts: count.optional() })).max(HOME_RANKING_LIMIT),
-  me: z.object({ rank: z.number().int().min(1), score: count, inTop: z.boolean(), hearts: count.optional(), points: count.nullable().optional(), delta: delta.optional() }).nullable(),
+  me: z.object({ rank: z.number().int().min(1), score: count, gapToFirst: count.optional(), inTop: z.boolean(), hearts: count.optional(), points: count.nullable().optional(), delta: delta.optional() }).nullable(),
 });
 export type HomeFanRanking = z.infer<typeof homeFanRankingSchema>;
 export type HomeFanRankingRow = HomeFanRanking["rows"][number];

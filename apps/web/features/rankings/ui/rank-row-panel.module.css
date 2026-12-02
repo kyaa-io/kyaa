@@ -20,3 +20,5 @@
 /* 공통 text·sm 의 ::after(안쪽 여백 기준 -4)는 테두리 1 때문에 42로 끝나므로 44(--min-target)가 되게 -5로 둔다. */
 .platforms .link::after { inset: -5px 0; }
 .plain { display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); }
+.panel[data-compact] .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.panel[data-compact] .stat { display: grid; gap: var(--space-1); }

@@ -410,7 +410,7 @@ const OnlineMark = ({ locale }: { locale: AppLocale }) => <FanTag tone="fan" ico
 const LiveMark = ({ locale, name }: { locale: AppLocale; name: string }) => <span className={styles.live} role="img" aria-label={rankingsText(locale, "rkCreatorLive", [name])} data-source-part={name}><span className={styles.liveDot} aria-hidden="true" />LIVE</span>;
 
 
-const fanValue = (row: HomeFanRankingRow, metric: RankingMetric) => metric === "stamps" ? row.score : metric === "points" ? row.points ?? row.score : row.hearts ?? row.score;
+const fanValue = (row: HomeFanRankingRow, metric: RankingMetric) => (metric === "stamps" ? row.score : metric === "points" ? row.points ?? row.score : row.hearts ?? row.score) ?? 0;
 /** Places in list order, 1, 2, 3 … with no shared place (대표 11/13 04:34: "1, 2, 2, 2" read as broken). The server already orders equal scores (who reached the score first, then id); the list keeps that order. */
 export const listPlaces = (count: number): number[] => Array.from({ length: count }, (_, index) => index + 1);
 const fanKey = (row: HomeFanRankingRow, index: number, rows: readonly HomeFanRankingRow[]) =>
@@ -434,6 +434,23 @@ export function FanRows({ locale, ranking, metric, show, fill, scope, guest = fa
     const value = fanValue(row, metric);
     const displayRank = ranks[i]!;
     const ref = row.profileRef;
+    const totals = fanStats(locale, row, metric);
+    const gap = row.isMe && i > 0 ? ranking.me?.gapToFirst ?? gapToFirst(false, value, top) : null;
+    const summary = metric === "stamps" ? [
+      totals.find(cell => cell.key === "tier") ?? { key: "tier", label: rankingsText(locale, "rkPanelTier"), value: "—" },
+      { key: "favorite", label: rankingsText(locale, "rkPanelFavorite"), value: row.favorite?.name ?? "—", icon: row.favorite && <CreatorAvatar slug={row.favorite.slug} src={row.favorite.imageUrl} photos={undefined} size={16}/> },
+      { key: "tickets", label: rankingsText(locale, "rkPanelTickets"), value: row.tickets?.toLocaleString(locale) ?? "—", unit: "tickets" as const },
+    ] : totals;
+    const detail = metric === "stamps" ? [
+      ...summary,
+      { key: "attendance", label: rankingsText(locale, "rkPanelAttendance"), value: row.attendanceDays?.toLocaleString(locale) ?? "—" },
+      { key: "posts", label: rankingsText(locale, "rkPanelPosts"), value: row.posts?.toLocaleString(locale) ?? "—" },
+      ...(row.isMe ? [
+        { key: "today", label: rankingsText(locale, "rkPanelToday"), value: row.dayGain },
+        { key: "week", label: rankingsText(locale, "rkPanelRecent", [days]), value: row.weekGain },
+        { key: "gap", label: rankingsText(locale, "rkPanelGap"), value: gap },
+      ].flatMap(cell => typeof cell.value === "number" ? [{ ...cell, value: cell.value.toLocaleString(locale) }] : []) : []),
+    ] : undefined;
     return <li key={keys[i]} ref={place(keys[i]!)} id={id} className={styles.item} data-row="fan-rank" data-kind="fans" data-tint={((accentFirst && i === 0) || row.isMe || open) || undefined} data-me={row.isMe || undefined} aria-current={row.isMe || undefined}>
       <RowToggle label={`${rankingsText(locale, "rkRank", [displayRank.toLocaleString(locale)])} ${row.nickname}`} name={row.nickname} panelId={`${id}-panel`} open={open} onToggle={() => toggle(keys[i]!)} />
       <RowFace open={open} me={row.isMe} kind="fans">
@@ -443,15 +460,15 @@ export function FanRows({ locale, ranking, metric, show, fill, scope, guest = fa
           name={row.nickname}
           label={`${row.nickname}, ${rankingsText(locale, guest ? "rkLoginProfile" : "rkViewProfile")}`}
           href={loginHref}
-          onOpen={!guest && ref ? () => setPerson({ ref, nickname: row.nickname, avatarUrl: null, tier: row.tier }) : undefined}>
+          onOpen={!guest && ref ? () => setPerson({ ref, nickname: row.nickname, avatarUrl: null, tier: row.tier, rankingStats: detail }) : undefined}>
           <span className={styles.avatar} data-first={(accentFirst && i === 0) || undefined}><Avatar tier={row.tier} avatar={fanAvatar(row.characterId)} imageUrl={null} label="" size={28} /></span>
           <span className={styles.body}>
             <span className={styles.nameLine}><span className={styles.name} title={row.nickname} data-source-text="">{row.nickname}</span><AuthorTierBadge tier={row.tier} stageKey={row.stage} locale={locale} /></span>
           </span>
         </NameTarget>
-        <span className={styles.value}><Main locale={locale} metric={metric} value={value} delay={rowDelay(i)} gain={dayGainMark(period, row.dayGain)} /></span>
+        <span className={styles.value}>{metric === "stamps" && !row.isMe && (period !== "all" || row.score === null) ? null : <Main locale={locale} metric={metric} value={value} delay={rowDelay(i)} gain={dayGainMark(period, metric === "stamps" && !row.isMe ? null : row.dayGain)} />}</span>
       </RowFace>
-      {open ? <RankRowPanel id={`${id}-panel`} kind="fan" row={row} days={days} locale={locale} gap={gapToFirst(i === 0 && ranking.rows[0] === row, value, top)} unit={metric === "stamps" || metric === "points" ? metric : "hearts"} extra={fanStats(locale, row, metric)} /> : null}
+      {open ? <RankRowPanel id={`${id}-panel`} kind="fan" row={row} days={days} locale={locale} gap={gapToFirst(i === 0 && ranking.rows[0] === row, value, top)} unit={metric === "stamps" || metric === "points" ? metric : "hearts"} extra={summary} /> : null}
     </li>;
   })}{fill ? <Placeholders from={shown.length} to={fill} /> : null}</ol>{person && !guest ? <ProfileModal person={person} locale={locale} onClose={() => setPerson(null)} /> : null}</>;
 }
@@ -529,7 +546,7 @@ export function MyRank({ locale, ranking, metric }: { locale: AppLocale; ranking
   const listed = ranking.rows.findIndex(row => row.isMe);
   const displayRank = listed >= 0 ? listed + 1 : me.rank;
   const first = ranking.rows[0];
-  const gap = first ? fanValue(first, metric) - value : 0;
+  const gap = me.gapToFirst ?? (first ? fanValue(first, metric) - value : 0);
   return <p className={styles.me} role="status"><span className={styles.meLabel}>{rankingsText(locale, "rkMyRank")}</span>
     <>
       <strong className={styles.meRank}>{rankingsText(locale, "rkRank", [displayRank.toLocaleString(locale)])}</strong>
