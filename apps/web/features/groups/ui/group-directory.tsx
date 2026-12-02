@@ -51,7 +51,6 @@ import {GroupApplicationDialog} from "./group-application-dialog";
 const eventBoundaries = Object.values(pageLikeEventWindows).flatMap(({ from, to }) => [Date.parse(from), Date.parse(to)]).sort((a, b) => a - b);
 const parseChallenges=(value:unknown)=>activeJjinfanChallengesSchema.parse(value);
 export const seeAllLabel:Record<AppLocale,string>={ko:'전체 보기',get mn() { return this.en; }, en:'View all',ja:'すべて見る','zh-Hans':'查看全部','zh-Hant':'查看全部',es:'Ver todo',id:'Lihat semua',vi:'Xem tất cả',th:'ดูทั้งหมด',pt:'Ver tudo',fr:'Tout voir',ru:'Все страницы'};
-const fanpageLabel:Record<AppLocale,string>={ko:'팬페이지',get mn() { return this.en; }, en:'Fan pages',ja:'ファンページ','zh-Hans':'粉丝主页','zh-Hant':'粉絲專頁',es:'Páginas de fans',id:'Halaman penggemar',vi:'Trang người hâm mộ',th:'แฟนเพจ',pt:'Páginas de fãs',fr:'Pages de fans',ru:'Фан-страницы'};
 const resetFiltersLabel:Record<AppLocale,string>={ko:'필터 초기화',get mn() { return this.en; }, en:'Reset filters',ja:'フィルターをリセット','zh-Hans':'重置筛选','zh-Hant':'重設篩選',es:'Restablecer filtros',id:'Atur ulang filter',vi:'Đặt lại bộ lọc',th:'รีเซ็ตตัวกรอง',pt:'Redefinir filtros',fr:'Réinitialiser les filtres',ru:'Сбросить фильтры'};
 function DirectorySkeleton({label}:{label:string}) {
  return <FanSkeletonRows rows={6} variant="tile" ariaLabel={label} className={directoryStyles.list}/>;
@@ -95,7 +94,7 @@ export function GroupDirectory({locale,initialOwned=false,banners=[],sidebarBann
   const requestedType=query.get("type"),type=requestedType==="fan"||requestedType==="brand"?requestedType:"all",search=query.get("search")??"",sort=query.get("sort")??"recent",mine=query.get("mine")??undefined,requestedRole=query.get("artistRole"),artistRole=ROLE_FILTERS.find(role=>role!=='all'&&role===requestedRole);
   const [searchTab,setSearchTab]=useState<'artists'|'posts'|'users'>('artists');
   const nonFanType=type==='brand';
-  const activeRole=!nonFanType?ROLE_FILTERS.find(role=>role!=='all'&&role===artistRole):undefined;
+  const activeRole=nonFanType?'brand':artistRole??(type==='all'?'all':undefined);
   const [draftState,setDraftState]=useState({search,value:search}),[composing,setComposing]=useState(false);
   const [application,setApplication]=useState<{kind:"fan"|"brand";name?:string}|null>(null);
   const openApplication=(event:MouseEvent<HTMLAnchorElement>,kind:"fan"|"brand")=>{if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();setApplication({kind});};
@@ -104,7 +103,18 @@ export function GroupDirectory({locale,initialOwned=false,banners=[],sidebarBann
   const draft=draftState.value;
   const setDraft=(value:string)=>setDraftState({search,value});
   const updateQuery=(key:string,value:string|undefined)=>{const url=new URL(window.location.href);if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);window.history.replaceState(null,'',url.pathname+url.search+url.hash);};
-  const setType=(value:string)=>updateQuery('type',value),setSearch=(value:string)=>updateQuery('search',value),setSort=(value:string)=>updateQuery('sort',value),setMine=(value:string|undefined)=>updateQuery('mine',value);
+  const selectFilter=(role:typeof ROLE_FILTERS[number])=>{
+    const url=new URL(window.location.href);
+    url.searchParams.delete('artistRole');
+    if(role==='all')url.searchParams.delete('type');
+    else if(role==='brand')url.searchParams.set('type','brand');
+    else {
+      url.searchParams.set('type','fan');
+      url.searchParams.set('artistRole',role);
+    }
+    window.history.replaceState(null,'',url.pathname+url.search+url.hash);
+  };
+  const setSearch=(value:string)=>updateQuery('search',value),setSort=(value:string)=>updateQuery('sort',value),setMine=(value:string|undefined)=>updateQuery('mine',value);
   const [cursor,setCursor]=useState<string>(),[previous,setPrevious]=useState<{ownerKey:string;items:GroupList["items"]}>({ownerKey:"",items:[]});
   // A role filters fan pages, so choosing one on the all tab reads the fan list.
   const listType=type==='all'&&artistRole?'fan':type;
@@ -162,14 +172,14 @@ export function GroupDirectory({locale,initialOwned=false,banners=[],sidebarBann
     const badge = event
       ? <FanTag tone="fan" className={motionStyles.eventBlink}>{liveEventLabel(locale)}</FanTag>
       : challenge ? <FanTag tone="fan"><span aria-label={rankingsText(locale, "jjTag")}>{challengeBadge[locale]}</span></FanTag> : undefined;
-    return <FanEntityCard key={page.id} size="tile" href={groupHref(page, locale)} image={{ src: page.imageUrl, slug: page.slug }} name={page.name} kind={page.kind} locale={locale} newBadge={isFan && page.isNew === true && !badge} badge={badge} verified={verified}/>;
+    return <FanEntityCard key={page.id} size="tile" href={groupHref(page, locale)} image={{ src: page.imageUrl, slug: page.slug }} name={page.name} kind={page.kind} locale={locale} newBadge={isFan && page.isNew === true} badge={badge} verified={verified}/>;
   };
   const applyKind=nonFanType?'brand':'fan';
-  const applyLabel=nonFanType?t.apply:groupApplyText(locale,'fanPageApply');
+  const applyLabel=nonFanType?groupApplyText(locale,'brandPageApply'):t.apply;
   const attendanceAction=!resource.authenticated?<FanAction className={styles.discoveryAttendanceGuest} variant="neutral" href={directoryLogin}><span className={directoryStyles.attendanceIcon} aria-hidden="true"/><span className={directoryStyles.attendanceLabel}>{w.attendance}</span></FanAction>:<FanAction href={`/my/wallet?view=attendance&locale=${locale}`} onClick={event=>{if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.currentTarget.target||event.currentTarget.hasAttribute('download'))return;event.preventDefault();attendanceTrigger.current=event.currentTarget;setAttendanceOpen(true);}} variant="primary"><span className={directoryStyles.attendanceIcon} aria-hidden="true"/><span className={directoryStyles.attendanceLabel}>{w.attendance}</span></FanAction>;
   const artists = <MyArtists locale={locale} loginPath={`/pages/groups?${directoryLoginQuery}`}/>;
   return <GroupShell locale={locale}>
-    <header className={styles.discoveryIntro}><FanHeading as="h1">{c.title}</FanHeading></header>
+    <header className={styles.discoveryIntro}><FanHeading as="h1">{t.groups}</FanHeading></header>
     <CreatorPromoBanners locale={locale} order={promoOrder}/>
     {!desktop && artists}
     <div className={`${styles.layout} ${styles.discoveryLayout}`}><section className={styles.main} aria-label={t.explore} id="directory-explore" data-directory-explore="" data-filtered={holdHeight||undefined}>
@@ -179,8 +189,9 @@ export function GroupDirectory({locale,initialOwned=false,banners=[],sidebarBann
       <div className={directoryStyles.controls}>
       <form className={`${styles.search} ${directoryStyles.search}`} onSubmit={submit}><input className={`${styles.input} ${directoryStyles.searchInput}`} aria-label={t.searchPlaceholder} placeholder={t.searchPlaceholder} value={draft} onChange={e=>setDraft(e.target.value)} onCompositionStart={()=>setComposing(true)} onCompositionEnd={()=>setComposing(false)} maxLength={100}/><button className={directoryStyles.searchIcon} aria-label={t.search}><Search size={18}/></button></form>
       <FanSelectMenu label={t.popular} accessibleName={sort==='popular'?t.popular:c.defaultSort} value={sort==='popular'?'popular':'recent'} onValueChange={value=>{if(value==='recent'||value==='popular')setSort(value);}} options={[{value:'recent',label:c.defaultSort},{value:'popular',label:t.popular}]} active={sort==='popular'} icon={ArrowDownUp} collapseNarrow align='end'/>
-      {!search.trim()&&<div ref={filterBar} className={directoryStyles.filterBar} aria-label={t.explore}><button className={`${styles.chip} ${directoryStyles.chip}`} aria-pressed={type==='all'} onClick={()=>setType('all')}>{t.all}</button><button className={`${styles.chip} ${directoryStyles.chip}`} aria-pressed={type==='fan'} onClick={()=>setType('fan')}>{fanpageLabel[locale]}</button><button className={`${styles.chip} ${directoryStyles.chip}`} aria-pressed={type==='brand'} onClick={()=>{if(artistRole)updateQuery('artistRole',undefined);setType('brand');}}>{t.brand}</button>
-<FanSelectMenu label={groupApplyText(locale,'roleFilter')} triggerLabel={activeRole?creatorRoleFilterLabel(activeRole,locale):groupApplyText(locale,'roleFilter')} accessibleName={`${groupApplyText(locale,'roleFilter')}: ${creatorRoleFilterLabel(activeRole??'all',locale)}`} value={activeRole??'all'} onValueChange={value=>updateQuery('artistRole',value==='all'?undefined:String(value))} options={ROLE_FILTERS.map(role=>({value:role,label:creatorRoleFilterLabel(role,locale)}))} active={Boolean(activeRole)} disabled={nonFanType}/></div>}
+      {!search.trim()&&<div ref={filterBar} className={directoryStyles.filterBar} role="group" aria-label={t.explore}>
+        {ROLE_FILTERS.map(role=><button key={role} type="button" className={`${styles.chip} ${directoryStyles.chip}`} aria-pressed={activeRole===role} onClick={()=>selectFilter(role)}>{creatorRoleFilterLabel(role,locale)}</button>)}
+      </div>}
       </div>
       {search.trim()&&<FanTabs variant="segment" label={t.search} current={searchTab} items={[{key:'artists',label:t.explore,onSelect:()=>setSearchTab('artists')},{key:'posts',label:searchTabs[locale].posts,onSelect:()=>setSearchTab('posts')},{key:'users',label:userSearchLabels[locale],onSelect:()=>setSearchTab('users')}]} />}
       {searchTab==='users'&&search.trim()?<DirectorySearchUsers locale={locale} search={search}/>:searchTab==='posts'&&search.trim()?<DirectorySearchPosts locale={locale} search={search}/>:<>
@@ -202,7 +213,7 @@ export function GroupDirectory({locale,initialOwned=false,banners=[],sidebarBann
       </div>
       <div className={creationStyles.creation}>
         {(['fan', 'brand'] as const).map(kind => {
-          const title=groupApplyText(locale,kind==='fan'?'fanPageApply':'brandPageApply');
+          const title=kind==='fan'?t.apply:groupApplyText(locale,'brandPageApply');
           return <Link key={kind} className={creationStyles.banner} href={`/pages/groups/apply?locale=${locale}&kind=${kind}` as Route} onClick={event=>openApplication(event,kind)} aria-label={title}>
             <img className={creationStyles.art} src={creationArt[kind]} alt="" width={144} height={144}/>
             <span className={creationStyles.copy}><strong>{title}</strong></span>
