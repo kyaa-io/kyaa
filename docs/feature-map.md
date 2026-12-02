@@ -4,7 +4,7 @@
 
 kyaa 웹 화면 지도. 사진 한 장으로 어느 화면·상태인지 찾고, 같은 상태를 로컬·DEV 에서 다시 만들어 캡처하기 위한 기계용 표. 사람이 읽는 판은 docs/feature-map.md(스크립트가 이 파일에서 만든다).
 
-사용자 화면 144개. 관리자(`/admin`)는 제외한다: 관리자 화면은 사용자 화면이 아니라 이 지도에서 제외한다. 관리자 화면 지도는 별도 작업(범위 밖).
+사용자 화면 147개. 관리자(`/admin`)는 제외한다: 관리자 화면은 사용자 화면이 아니라 이 지도에서 제외한다. 관리자 화면 지도는 별도 작업(범위 밖).
 
 ## 사진 한 장으로 화면 찾기 (초안)
 
@@ -84,6 +84,7 @@ DEV: DEV 는 kyaa-t3 devstate 로 저장한 로그인 상태(devshot.py --state)
 | `/about` | `about` | 서비스 소개 / About | 공개 |  | guest |  |
 | `/account-deletion` | `account-deletion` | 계정 삭제 안내 / Account deletion | 공개 |  | guest |  |
 | `/terms` | `terms` | 이용약관 / Terms of service | 공개 |  | guest |  |
+| `/terms/2026-11-23` | `terms-2026-11-23` | 이용약관(2026-11-23 보관본) / Terms of service (2026-11-23 archive) | 공개 |  | guest |  |
 | `/privacy` | `privacy` | 개인정보처리방침 / Privacy policy | 공개 |  | guest |  |
 | `/refund` | `refund` | 환불 규정 / Refund policy | 공개 |  | guest |  |
 | `/pricing` | `pricing` | 요금·결제 안내 / Pricing | 공개 |  | guest |  |
@@ -95,7 +96,6 @@ DEV: DEV 는 kyaa-t3 devstate 로 저장한 로그인 상태(devshot.py --state)
 | `/login` | `login` | 로그인 / Log in | 공개 |  | guest · native-return |  |
 | `/onboarding` | `onboarding` | 처음 시작하기 / Getting started | 열림·로그인 안내 |  | guest · member |  |
 | `/onboarding/profile` | `onboarding-profile` | 프로필 만들기 / Create profile | 로그인 필요 |  | member |  |
-| `/open-app` → openAppWebPath(쿼리) 가 정한 웹 주소 | `open-app` | 옛 앱 열기 링크 / Old open-in-app link | 이동 |  |  |  |
 | `/auth/cognito/link` → /login?... | `auth-cognito-link` | 로그인 연결(되돌아오기) / Auth link | 이동 |  |  |  |
 | `/auth/cognito/native/finish` | `auth-cognito-native-finish` | 앱 로그인 마무리 / Native login finish | 되돌아오기 | AUTH_PROVIDER=cognito |  |  |
 | `/settings/kakao/callback` | `settings-kakao-callback` | 카카오 연결 되돌아오기 / Kakao callback | 되돌아오기 |  |  |  |
@@ -192,6 +192,8 @@ DEV: DEV 는 kyaa-t3 devstate 로 저장한 로그인 상태(devshot.py --state)
 | `/c/[slug]` → /[slug] (영구 이동) | `c-slug` | 크리에이터 팬페이지(옛 주소) / Creator fan page (legacy) | 이동 |  |  |  |
 | `/c/[slug]/certifications` | `c-slug-certifications` | 팬 인증 목록 / Certifications | 열림·로그인 안내 |  | guest · member | 인증 종류 격자: `[data-certification-grid="kinds"]`<br>인증 항목: `[data-certification-grid="items"]` |
 | `/c/[slug]/certifications/[id]` | `c-slug-certifications-id` | 팬 인증 상세 / Certification detail | 열림·로그인 안내 |  | guest · member |  |
+| `/c/[slug]/brands` | `c-slug-brands` | 크리에이터 브랜드 목록 / Creator brands | 공개 |  | guest |  |
+| `/c/[slug]/brands/[brand]` | `c-slug-brands-brand` | 크리에이터 브랜드 상세 / Creator brand detail | 공개 |  | guest |  |
 | `/c/[slug]/community/[postId]` | `c-slug-community-postid` | 팬게시판 글 / Fan board post | 공개 | KYAA_GROUPS_ENABLED=true | guest |  |
 | `/c/[slug]/leaderboard` → /[slug]?tab=leaderboard#celebrity-content | `c-slug-leaderboard` | 멤버 랭킹(옛 주소) / Leaderboard (legacy) | 이동 |  |  |  |
 | `/c/[slug]/lounge` → 팬페이지 게시판(source=fans) | `c-slug-lounge` | 팬 라운지(옛 주소) / Fan lounge (legacy) | 이동 |  |  |  |
@@ -214,7 +216,6 @@ DEV: DEV 는 kyaa-t3 devstate 로 저장한 로그인 상태(devshot.py --state)
 | `/follow` | `follow` | 팔로우 미션북 / Follow mission book | 열림·로그인 안내 |  | guest · member · stamped | 팔로우 미션: `[data-block="follow-missions"]`<br>Gleam 위젯: `[data-block="gleam-widget"]` |
 | `/events` | `events` | 이벤트 목록 / Events | 공개 |  | guest · donation-vote | 본문: `#events-content` |
 | `/events/donation-vote` | `events-donation-vote` | 후원 투표 / Donation vote | 열림·로그인 안내 | DONATION_VOTE_ENABLED=true | guest · member |  |
-| `/events/heart-donation` | `events-heart-donation` | 찐팬 하트 후원 / Heart donation | 열림·로그인 안내 | KYAA_FEATURE_JJINFAN_GAUGE=true | guest · member | 참여 단계: `[data-block="heart-steps"]` |
 | `/s/raffle` | `s-raffle` | 가입 래플 / Sign-up raffle | 열림·로그인 안내 | KYAA_FEATURE_SIGNUP_RAFFLE=true | guest · member · invited | 응모: `[data-block="raffle-enter"]`<br>경품: `[data-block="raffle-prize"]`<br>보너스 기회: `[data-block="raffle-bonus"]`<br>유의사항: `[data-block="raffle-foot"]` |
 | `/s/raffle/rules` → /s/raffle#rules | `s-raffle-rules` | 가입 래플 규정(옛 주소) / Sign-up raffle rules | 이동 |  |  |  |
 | `/s/x` | `s-x` | X 미션 / X mission | 열림·로그인 안내 |  | guest · member | 미션: `[data-block="x-mission"]`<br>도장: `[data-block="x-mission-stamp"]` |
@@ -233,10 +234,12 @@ DEV: DEV 는 kyaa-t3 devstate 로 저장한 로그인 상태(devshot.py --state)
 | `/chemi` | `chemi` | 케미 입구 / Chemi home | 열림·로그인 안내 | CHEMI_TAB=true | guest · member · weekly-rankings · flag-off | 케미 홈: `[data-chemi-hide-dm]` |
 | `/chemi/christmas` | `chemi-christmas` | 케미 크리스마스 / Chemi Christmas | 열림·로그인 안내 | CHEMI_TAB=true, 크리스마스 시즌 | guest · member |  |
 | `/chemi/fortune` | `chemi-fortune` | 오늘의 운세 / Daily fortune | 열림·로그인 안내 | CHEMI_TAB=true | guest · member |  |
+| `/chemi/newyear` | `chemi-newyear` | 신년 운세 / New Year fortune | 열림·로그인 안내 | CHEMI_TAB=true | guest · member |  |
 | `/chemi/fortune/card` | `chemi-fortune-card` | 운세 카드 / Fortune card | 로그인 필요 | CHEMI_TAB=true | guest · member |  |
 | `/chemi/fortune/deep` | `chemi-fortune-deep` | 깊은 운세 / Deep fortune | 로그인 필요 | CHEMI_TAB=true | guest · member |  |
 | `/chemi/games/match` | `chemi-games-match` | 케미 짝 맞추기 게임 / Chemi match game | 열림·로그인 안내 | CHEMI_TAB=true | guest · member |  |
 | `/chemi/games/run` | `chemi-games-run` | 최애 런 게임 / Chemi run game | 열림·로그인 안내 | CHEMI_TAB=true | guest · member |  |
+| `/chemi/games/run/map/[course]` | `chemi-games-run-map-course` | 최애 런 콘텐츠 맵(코스) / Chemi run content map | 열림·로그인 안내 | CHEMI_TAB=true | guest · member |  |
 | `/chemi/moabogi` | `chemi-moabogi` | 모아보기 / Chemi moabogi | 열림·로그인 안내 | CHEMI_TAB=true | guest · member |  |
 | `/chemi/points/topup` → /chemi (스위치가 꺼져 있으면) | `chemi-points-topup` | 케미 포인트 충전 / Chemi points top-up | 이동 | CHEMI_TAB=true, APP_ENV=dev, CHEMI_TOPUP_ENABLED=true |  |  |
 | `/chemi/saju` | `chemi-saju` | 사주 / Saju | 열림·로그인 안내 | CHEMI_TAB=true | guest · member |  |
@@ -307,13 +310,13 @@ DEV: DEV 는 kyaa-t3 devstate 로 저장한 로그인 상태(devshot.py --state)
   - banner-load-error(배너 읽기 실패(재시도 안내 role=alert)): 미검증: 로컬 PostgREST 를 끊거나 home_banners 조회를 실패시켜야 한다.
   - gallery-empty(갤러리 비어 있음): 로컬 DB 에 공개 갤러리 글이 없으면 빈 상태(미검증).
   - jjinfan-strip(찐팬 하트 후원 띠): KYAA_FEATURE_JJINFAN_GAUGE=true (BYUS_DATA_ENVIRONMENT=development 면 기본 켜짐)
+- `terms-2026-11-23` 이용약관(2026-11-23 보관본)
+  - 검색 결과에는 올리지 않고 지금 약관(/terms)으로 안내한다.
 - `login` 로그인
   - 같은 화면이 모달로도 뜬다: /@modal/(.)login.
   - native-return(앱 복귀 주소가 있으면 그 주소로 보냄): 쿼리에 앱 복귀 주소(nativeReturn)를 붙여 연다. 미검증.
 - `onboarding-profile` 프로필 만들기
   - 엔터티·셀럽이 없으면 홈으로 보낸다(page.tsx).
-- `open-app` 옛 앱 열기 링크
-  - 앱이 없으면 proxy 가 웹 주소로 보낸다.
 - `auth-cognito-link` 로그인 연결(되돌아오기)
   - noindex
 - `auth-cognito-native-finish` 앱 로그인 마무리
@@ -367,6 +370,10 @@ DEV: DEV 는 kyaa-t3 devstate 로 저장한 로그인 상태(devshot.py --state)
   - 예시 주소: 상위 목록 화면의 카드·링크 주소를 가져온다.
 - `c-slug-certifications-id` 팬 인증 상세
   - 예시 주소: 상위 목록 화면의 카드·링크 주소를 가져온다.
+- `c-slug-brands` 크리에이터 브랜드 목록
+  - 예시 주소: 브랜드가 있는 공개 크리에이터의 팬페이지 주소 뒤에 /brands. 브랜드가 없으면 404.
+- `c-slug-brands-brand` 크리에이터 브랜드 상세
+  - 예시 주소: 브랜드 목록의 카드 주소. 없는 브랜드면 404.
 - `c-slug-community-postid` 팬게시판 글
   - 예시 주소: 팬페이지 게시판의 글 주소.
 - `c-slug-leaderboard` 멤버 랭킹(옛 주소)
@@ -402,8 +409,12 @@ DEV: DEV 는 kyaa-t3 devstate 로 저장한 로그인 상태(devshot.py --state)
   - flag-off(스위치 꺼짐(404)): CHEMI_TAB 를 켜지 않고 연다.
 - `chemi-christmas` 케미 크리스마스
   - 시즌 밖이면 비어 있을 수 있다(christmasAvailable).
+- `chemi-newyear` 신년 운세
+  - 운영은 2026-12-26~2027-02-08 에만 열리고 DEV·미리보기는 늘 열린다. 닫히면 404.
 - `chemi-fortune-deep` 깊은 운세
   - 다른 날짜 운세 구매(10P).
+- `chemi-games-run-map-course` 최애 런 콘텐츠 맵(코스)
+  - 코스 id 가 andong 이 아니면 404.
 - `my-birth` 내 생일 설정
   - 만 14세 미만은 저장 거절.
 - `benefits` 덕질(굿즈·미션·럭키드로우)

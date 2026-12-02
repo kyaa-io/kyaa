@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const state = vi.hoisted(() => ({ rpc: vi.fn(), authorize: vi.fn() }));
+vi.mock("@/server/config/env", () => ({ loadServerEnv: () => ({ PRIVY_APP_SECRET: "ranking-route-test-secret" }) }));
 vi.mock("@/server/fanpage/dependencies", () => ({ createFanpageDependencies: () => state }));
 vi.mock("@/server/dukjil/creator-id", () => ({ resolveCreatorId: vi.fn(async () => null) }));
 import { GET } from "./route";

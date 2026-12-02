@@ -187,7 +187,17 @@ describe("server environment", () => {
       .map((line) => line.split("=", 1)[0])
       .sort();
 
-    expect(Object.keys(validEnv).sort()).toEqual(exampleKeys);
+    // 11/21 에 들어온 키: 검증 스키마(env.ts)를 거치지 않고 해당 모듈이 process.env 에서 바로 읽는다.
+    const readDirectly = [
+      "CHEMI_ASK_AI", // server/chemi-ask/ai-provider.ts
+      "CHEMI_ASK_AI_GCP_KEY", // server/chemi-ask/ai-provider.ts
+      "TELEGRAM_DEV_CERTIFICATION_ADMIN_MAP", // app/api/telegram/certification/webhook/route.ts
+      "TELEGRAM_DEV_CERTIFICATION_BOT_TOKEN",
+      "TELEGRAM_DEV_CERTIFICATION_CHAT_ID",
+      "TELEGRAM_DEV_CERTIFICATION_WEBHOOK_SECRET",
+    ];
+    expect(readDirectly.filter((key) => !exampleKeys.includes(key))).toEqual([]);
+    expect(Object.keys(validEnv).sort()).toEqual(exampleKeys.filter((key) => !readDirectly.includes(key)));
   });
 
   it("parses every canonical value and coerces the fixed GIWA chain ID", () => {

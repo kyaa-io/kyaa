@@ -71,7 +71,7 @@ export function useLikeMission({ locale, auth, slug, path, attributionKey, scrol
   finally { setPending(false); }
  }
  const returnTo = typeof window === 'undefined' ? `${path}?locale=${locale}` : `${path}${window.location.search}${window.location.hash}`;
- // 운영 로그인(Privy)은 /login 한 곳에서 시작한다. 로그인 뒤 이 화면으로 돌아오고, 유입 시각(x_started)을 붙인다
+ // 운영 로그인(Privy)은 /login 에서만 시작한다. 로그인 뒤 이 화면으로 돌아오고, 유입 시각(x_started)을 붙인다
  function beginLogin(event: MouseEvent<HTMLAnchorElement>) {
   const target = new URL(returnTo, window.location.origin); target.searchParams.set('x_started', new Date().toISOString());
   event.currentTarget.href = fanLoginHref(locale, target.pathname + target.search + target.hash);

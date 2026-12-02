@@ -116,7 +116,8 @@ describe("creator news", () => {
     expect(screen.getByText("중요 공지")).toBeInTheDocument();
     fail=false;fireEvent.click(screen.getByRole("button",{name:"Retry"}));
     await screen.findByText(/alert/);
-    expect(fetcher.mock.calls.filter(([url])=>url.includes("/notices"))).toHaveLength(1);
+    // 공지 목록 읽기만 센다. 공지 반응(/notices/<slug>/reaction)은 따로 읽는다.
+    expect(fetcher.mock.calls.filter(([url])=>url.includes("/notices?"))).toHaveLength(1);
   });
   it("does not render late posts from a previous creator",async()=>{
     let resolve!: (value:Response)=>void;
