@@ -1,0 +1,18 @@
+.bar {
+  display: block;
+  height: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--value-bar-track, var(--color-accent-soft));
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--value-bar-fill, color-mix(in srgb, var(--color-ink) 70%, transparent));
+}
+
+.bar[data-highlighted] > span {
+  background: var(--color-accent);
+}

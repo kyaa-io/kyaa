@@ -1,6 +1,8 @@
 "use client";
 
-import { contextLabels, questionContext, type ContextValue } from "@/features/chemi/domain/question-context";
+import { FanValueBar } from "@/components/fan-ui/fan-value-bar";
+import { CheckLabel } from "@/features/chemi/ui/frame/birth-fields";
+import { contextLabels, questionContext, questionContextCopy, type ContextValue } from "@/features/chemi/domain/question-context";
 import { FanSheet } from "@/components/fan-ui/fan-dialog";
 import { askExamples, type AskTopic } from "@/features/chemi/ask/lines";
 import { FortuneManse } from "./manse";
@@ -392,7 +394,7 @@ export function FortuneResult({
     );
   const { result } = reading;
   const korean = locale === "ko";
-  const grade = korean && result.grade.name !== "아주 좋은 날" ? result.grade.name : uiText(gradeKey(result.score));
+  const grade = korean ? result.grade.name : uiText(gradeKey(result.score));
   // 한 줄 제목: 말투로 다시 쓴 제목 → 오늘 일진 한 줄(04-3 · 01) → 등급 이름.
   const headline =
     (korean ? reading.styled?.headline || dayHeadline(result.evidence.tenGod, result.grade.name)
@@ -416,17 +418,7 @@ export function FortuneResult({
     <div className={styles.barRow} key={key ?? label}>
       <FanText role="meta">{label}</FanText>
       <FanNumber locale={locale} value={value} />
-      <span
-        className={styles.bar}
-        role="progressbar"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={value}
-        data-top={value === best || undefined}
-      >
-        <i style={{ width: `${value}%` }} />
-      </span>
+      <FanValueBar label={label} value={value} highlighted={value === best} />
     </div>
   );
   const stage = (korean ? stageNotes : englishStages)[result.evidence.stage];
@@ -554,9 +546,7 @@ export function FortuneResult({
                   <div className={styles.fieldRow}>
                     <FanText role="label">{label}</FanText>
                     <FanNumber locale={locale} value={value} />
-                    <span className={styles.bar} data-top={key === highest || undefined} aria-hidden="true">
-                      <i style={{ width: `${value}%` }} />
-                    </span>
+                    <FanValueBar value={value} highlighted={key === highest} />
                   </div>
                   <div className={styles.fieldMore}>
                     <FanText as="p" role="body">{localizedFieldNote(key, value, say)}</FanText>
@@ -588,24 +578,23 @@ export function FortuneResult({
           closeLabel={uiText("close")}
           trackHistory={false}
         >
-          {korean && <FanText as="p" role="meta">질문 1개 사용</FanText>}
-          {askLeft !== null && <FanText as="p" role="meta">{uiText("askCount", { count: askLeft })}</FanText>}
-          {(questionField === "work" || questionField === "love") && <fieldset disabled={contextBusy} className={styles.section}>
-            <legend>{questionField === "work" ? (korean ? "직업 형태 (선택)" : "Work status (optional)") : (korean ? "연애 상태 (선택)" : "Relationship status (optional)")}</legend>
+          <FanText as="p" role="meta">{questionContextCopy[locale].cost}</FanText>
+          {askLeft !== null && <FanText as="p" role="item">{uiText("askCount", { count: askLeft })}</FanText>}
+          {(questionField === "work" || questionField === "love") && <fieldset disabled={contextBusy} className={styles.contextFields}>
+            <legend>{questionContextCopy[locale][questionField]}</legend>
             <div className={styles.contextChips}>
               {questionContext[questionField].map((value) => (
                 <FanAction key={value} variant="neutral" size="sm" aria-pressed={contextValue === value} onClick={() => { setContextValue(value); setContextConsent(false); }}>
-                  {contextLabels[value][korean ? "ko" : "en"]}
+                  {contextLabels[value][locale]}
                 </FanAction>
               ))}
               <FanAction variant="neutral" size="sm" aria-pressed={!contextValue} onClick={() => { setContextValue(""); setContextConsent(false); }}>
-                {korean ? "말하지 않을래" : "Prefer not to say"}
+                {questionContextCopy[locale].skip}
               </FanAction>
             </div>
-            {contextValue && <label>
-              <input type="checkbox" checked={contextConsent} onChange={(event) => setContextConsent(event.target.checked)} />
-              {korean ? "질문 풀이에만 사용하도록 저장하는 데 동의해요. MY에서 언제든 지울 수 있어요." : "I agree to save this for question readings. I can delete it in MY."}
-            </label>}
+            {contextValue && <CheckLabel checked={contextConsent} onChange={setContextConsent}>
+              {questionContextCopy[locale].consent}
+            </CheckLabel>}
           </fieldset>}
           {contextError && <p role="alert">{uiText("saveFailed")}</p>}
           <div className={styles.section}>

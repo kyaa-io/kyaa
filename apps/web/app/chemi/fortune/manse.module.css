@@ -54,20 +54,21 @@
   content: "";
 }
 
-.chart td[data-element="wood"] { --manse-element: var(--color-chemi-wood-surface); --manse-ink: var(--color-chemi-wood-ink); }
-.chart td[data-element="fire"] { --manse-element: var(--color-chemi-fire-surface); --manse-ink: var(--color-chemi-fire-ink); }
-.chart td[data-element="earth"] { --manse-element: var(--color-chemi-earth-surface); --manse-ink: var(--color-chemi-earth-ink); }
-.chart td[data-element="metal"] { --manse-element: var(--color-chemi-metal-surface); --manse-ink: var(--color-chemi-metal-ink); }
-.chart td[data-element="water"] { --manse-element: var(--color-chemi-water-surface); --manse-ink: var(--color-chemi-water-ink); }
+.chart td[data-element="wood"], .metric[data-element="wood"] { --manse-element: var(--color-chemi-wood-surface); --manse-ink: var(--color-chemi-wood-ink); }
+.chart td[data-element="fire"], .metric[data-element="fire"] { --manse-element: var(--color-chemi-fire-surface); --manse-ink: var(--color-chemi-fire-ink); }
+.chart td[data-element="earth"], .metric[data-element="earth"] { --manse-element: var(--color-chemi-earth-surface); --manse-ink: var(--color-chemi-earth-ink); }
+.chart td[data-element="metal"], .metric[data-element="metal"] { --manse-element: var(--color-chemi-metal-surface); --manse-ink: var(--color-chemi-metal-ink); }
+.chart td[data-element="water"], .metric[data-element="water"] { --manse-element: var(--color-chemi-water-surface); --manse-ink: var(--color-chemi-water-ink); }
 
 .metrics {
+  inline-size: min(100%, 24rem);
   display: grid;
   gap: var(--space-1);
 }
 
 .metric {
   display: grid;
-  grid-template-columns: minmax(4rem, auto) minmax(0, 1fr) 2rem;
+  grid-template-columns: minmax(6rem, 1fr) 2rem minmax(0, 1fr);
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
@@ -87,10 +88,6 @@
   display: block;
 }
 
-.metrics meter {
-  width: 100%;
-}
-
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -99,4 +96,10 @@
 
 .controls button {
   padding: var(--space-1) var(--space-3);
+}
+
+.self {
+  position: absolute;
+  inset-block-end: 2px;
+  inset-inline: 0;
 }

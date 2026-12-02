@@ -184,22 +184,6 @@
   align-items: center;
   gap: var(--space-3);
 }
-.bar {
-  display: block;
-  height: var(--space-2);
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
-}
-.bar i {
-  display: block;
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-ink) 70%, transparent);
-}
-.bar[data-top] i {
-  background: var(--color-accent);
-}
 .times > div {
   display: grid;
   align-content: start;
@@ -541,4 +525,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+.contextFields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.contextFields legend {
+  padding: 0;
+  margin-block-end: var(--space-2);
 }
