@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => ({ value: { ready: true, authenticated: false, user: null as null | { id: string }, getAccessToken: async () => "t" } }));
@@ -54,6 +54,30 @@ it("is the shared ranking board under one heading: ten heart rows per group, no 
   expect(screen.queryByText("전체 보기")).toBeNull();
   expect(container.querySelector("a[href*='/rankings']")).toBeNull();
   for (const [url] of fetcher.mock.calls.filter(([url]) => !String(url).startsWith("/api/groups/online-creators?"))) expect(String(url)).toMatch(/metric=(stamps|likes).*limit=10/);
+});
+
+it("the new creator row has no heading, sits under the plus button in the same slot as my rank, and follows the ninth row when opened", async () => {
+  auth.value = { ...auth.value, authenticated: true, user: { id: "viewer" } };
+  stub(fans(Array.from({ length: 10 }, (_, i) => fanRow(i + 1)), { rank: 22, score: 5, inTop: false, hearts: 5, points: null }), creators({ rows: Array.from({ length: 10 }, (_, i) => creatorRow(i + 1)), newCreators: [{ slug: "elle", name: "Elle", imageUrl: null }] }));
+  const { container } = render(<HomeRankingCard locale="ko" />);
+  await screen.findByText("팬5");
+  expect(screen.queryByText("새 크리에이터")).toBeNull();
+  expect(container.querySelector("[data-column='creators'] h4")).toBeNull();
+  const creatorBoard = container.querySelector("[data-column='creators'] > div:last-child")!;
+  const [plus] = within(creatorBoard as HTMLElement).getAllByRole("button", { name: "더 보기" });
+  expect(plus.querySelector("[data-icon='plus']")).not.toBeNull();
+  const intro = container.querySelector("[data-row='new-creator']")!;
+  expect(intro.textContent).toContain("NEW");
+  expect(intro.closest("[data-ranking-foot]")).not.toBeNull();
+  expect(plus.compareDocumentPosition(intro) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const mine = container.querySelector("[data-column='fans'] [data-ranking-foot]");
+  expect(mine).not.toBeNull();
+  fireEvent.click(plus);
+  expect(plus).toHaveAccessibleName("접기");
+  expect(plus.querySelector("[data-icon='minus']")).not.toBeNull();
+  expect(container.querySelectorAll("[data-column='creators'] [data-row='creator-rank']")).toHaveLength(9);
+  expect(container.querySelector("[data-row='new-creator']")!.closest("[data-ranking-foot]")).toBeNull();
+  expect(plus.compareDocumentPosition(container.querySelector("[data-row='new-creator']")!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
 });
 
 it("signed out: five rows per group, an opened row's picture and name lead to sign-in, and no sign-in button under the list", async () => {

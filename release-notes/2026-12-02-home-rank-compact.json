@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "홈 오늘의 랭킹에서 '새 크리에이터' 제목과 구분선을 없애고 NEW 표시만 남겼어요.",
+    "더 보기 버튼을 작은 + 버튼으로 바꾸고, 목록과 NEW 줄 사이 간격을 줄였어요.",
+    "PC에서는 왼쪽 찐팬의 내 순위 줄과 오른쪽 크리에이터의 NEW 줄이 같은 높이에 놓여요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/",
+  "images": [
+    "release-notes/images/2026-12-02-home-rank-compact-390.png",
+    "release-notes/images/2026-12-02-home-rank-compact-1440.png"
+  ]
+}

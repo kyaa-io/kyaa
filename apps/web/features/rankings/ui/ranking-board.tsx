@@ -5,8 +5,10 @@ import { Suspense, use, useEffect, useRef, useState, type ReactNode } from "reac
 import { CreatorAvatar } from "@/components/fan-ui/creator-avatar";
 import { HOME_CREATOR_SLOTS } from "../domain/new-creators";
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
-import { FanAction } from "@/components/fan-ui/fan-action";
 import { fanUiText } from "@/components/fan-ui/fan-ui-copy";
+import { FanIcon } from "@/components/fan-ui/fan-icon";
+import { FanIconButton } from "@/components/fan-ui/fan-icon-button";
+import { Minus, Plus } from "@/components/fan-ui/fan-icons";
 import { FanTag } from "@/components/fan-ui/fan-tag";
 import { FanText } from "@/components/fan-ui/fan-text";
 import row from "./ranking-rows.module.css";
@@ -27,6 +29,13 @@ const LIST_ROWS = HOME_LIST_ROWS;
 export type HomeRankingReader = { fanSeed?: Promise<RankingSeed | null>; signInCookie?: boolean };
 const parseFans = (value: unknown) => homeFanRankingSchema.parse(value);
 const parseCreators = (value: unknown) => homeCreatorRankingSchema.parse(value);
+
+/** 목록 아래 펼침 버튼: 보이는 원은 28, 누르는 영역은 44(위아래 8은 옆 줄과의 간격 안). 이름은 '더 보기'·'접기'. */
+function MoreToggle({ locale, expanded, onToggle }: { locale: AppLocale; expanded: boolean; onToggle: () => void }) {
+  return <FanIconButton className={styles.more} aria-label={fanUiText(locale, expanded ? "collapse" : "showMore")} aria-expanded={expanded} onClick={onToggle}>
+    <span className={styles.moreMark}><FanIcon icon={expanded ? Minus : Plus} size={16} /></span>
+  </FanIconButton>;
+}
 
 function List<T extends { computedAt: string | null; rows: readonly unknown[] }>({ locale, live, children }: { locale: AppLocale; live: Live<T>; children: (data: T) => ReactNode }) {
   if (live.state.status === "loading") return <LoadingRows count={LIST_ROWS} />;
@@ -99,7 +108,7 @@ function FanPanel({ locale, guest, scope, period, seed, signInCookie }: FanPanel
     <MetricLine locale={locale} period={period} metric="stamps" computedAt={data?.computedAt ?? null} stale={data?.state === "stale"} />
     <div className={styles.board}>
       <List locale={locale} live={live}>{(ranking) => <FanRows key={period} entryRef={entryRef} locale={locale} ranking={ranking} metric="stamps" scope={scope} guest={guest} period={period} show={visible} />}</List>
-      {data && data.rows.length > 5 && <FanAction variant="text" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{fanUiText(locale, expanded ? "collapse" : "showMore")}</FanAction>}
+      {data && data.rows.length > 5 && <MoreToggle locale={locale} expanded={expanded} onToggle={() => setExpanded(!expanded)} />}
       {!guest && data?.me ? <Foot><MyRank locale={locale} ranking={data} metric="stamps" /></Foot> : null}
     </div>
   </>;
@@ -113,30 +122,30 @@ function CreatorPanel({ locale, guest, scope, period, includeNewCreators }: { in
   const data = live.state.status === "ready" ? live.state.data : null;
   const introductions = includeNewCreators ? data?.newCreators ?? [] : [];
   const slots = Math.min(visible, HOME_CREATOR_SLOTS - introductions.length);
+  /** 접힌 목록에서는 더 보기 아래, 내 순위 줄과 같은 층에 놓인다. 펼치면 9번째 순위 다음 줄이다(찐팬 10번째 줄과 같은 층). */
+  const introduced = introductions.length > 0 && (
+    <ul className={`${row.rows} ${styles.introductions}`} data-in-list={expanded ? "" : undefined}>
+      {introductions.map(({ slug, name, imageUrl }) => (
+        <li key={slug} className={row.item} data-row="new-creator">
+          <RowFace href={creatorHomeHref(slug, locale)}>
+            <FanTag tone="fan" className={styles.newBadge}>NEW</FanTag>
+            <CreatorAvatar slug={slug} size={28} src={imageUrl} photos={{ profile: null }} />
+            <span className={row.name} title={name}>{name}</span>
+            <FanText role="meta" className={styles.destination}>{rankingsText(locale, "rkGoFanpage")} ›</FanText>
+          </RowFace>
+        </li>
+      ))}
+    </ul>
+  );
   return <>
     <MetricLine locale={locale} period={period} metric="likes" computedAt={data?.computedAt ?? null} stale={data?.state === "stale"} />
     <div className={styles.board}>
       {data && introductions.length > 0 && data.rows.length === 0 ? null : (
         <List locale={locale} live={live}>{(ranking) => <CreatorRows key={period} entryRef={entryRef} locale={locale} ranking={ranking} metric="likes" scope={scope} challengeTag guest={guest} period={period} show={slots} />}</List>
       )}
-      {data && data.rows.length > 5 && <FanAction variant="text" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{fanUiText(locale, expanded ? "collapse" : "showMore")}</FanAction>}
-      {introductions.length > 0 && (
-        <section className={styles.introductions} aria-labelledby={`${scope}-new-creators`}>
-          <h4 className={row.caption} id={`${scope}-new-creators`}>{rankingsText(locale, "rkNewCreators")}</h4>
-          <ul className={row.rows}>
-            {introductions.map(({ slug, name, imageUrl }) => (
-              <li key={slug} className={row.item} data-row="new-creator">
-                <RowFace href={creatorHomeHref(slug, locale)}>
-                  <FanTag tone="fan" className={styles.newBadge}>NEW</FanTag>
-                  <CreatorAvatar slug={slug} size={28} src={imageUrl} photos={{ profile: null }} />
-                  <span className={row.name} title={name}>{name}</span>
-                  <FanText role="meta" className={styles.destination}>{rankingsText(locale, "rkGoFanpage")} ›</FanText>
-                </RowFace>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {expanded && introduced}
+      {data && data.rows.length > 5 && <MoreToggle locale={locale} expanded={expanded} onToggle={() => setExpanded(!expanded)} />}
+      {!expanded && introduced ? <Foot>{introduced}</Foot> : null}
     </div>
   </>;
 }
