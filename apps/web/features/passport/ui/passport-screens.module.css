@@ -1020,3 +1020,7 @@
   .recordColumns > [id="tier-history"] li { grid-template-columns: 32px minmax(0, 1fr); row-gap: 0; }
   .recordColumns > [id="tier-history"] li > time { grid-column: 2; }
 }
+/* 휴대폰 상세 머리에는 공유만 둔다(최애 찾기는 아래 메뉴로 간다): 어느 언어든 제목과 한 줄. */
+@media (width < 48rem) {
+  .headingActions > :first-child:not(:last-child) { display: none; }
+}

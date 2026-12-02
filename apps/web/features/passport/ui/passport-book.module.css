@@ -8,7 +8,7 @@
 /* 제본선: 표지에 붙은 쪽에 짙은 종이 띠. */
 .stampLeaf { position: relative; isolation: isolate; overflow: hidden; min-width: 0; padding: var(--space-4) var(--space-3); border-top: var(--space-1) solid var(--passport-paper-deep); }
 /* 종이 오른쪽 위, 쪽 번호 줄 끝에 kyaa 직인이 온전히 하나 찍혀 있다. */
-.watermark { position: absolute; z-index: -1; top: var(--space-2); right: var(--space-3); width: 56px; height: 56px; opacity: .35; rotate: -8deg; pointer-events: none; }
+.watermark { position: absolute; z-index: -1; top: var(--space-3); right: var(--space-3); width: 56px; height: 56px; opacity: .35; rotate: -8deg; pointer-events: none; }
 
 @media (min-width: 768px) {
   .stampLeaf { padding: var(--space-5); }
