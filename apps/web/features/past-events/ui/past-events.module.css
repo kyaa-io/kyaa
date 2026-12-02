@@ -21,16 +21,8 @@ a.main:focus-visible { outline: var(--focus-width) solid var(--color-focus); out
 :lang(ko) .panel { word-break: keep-all; }
 .metrics { display: grid; gap: var(--space-1); margin-top: var(--space-1); }
 .primary { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-1); }
-/* 바이럴 숏츠 보기: 카드 맨 아래 한 줄(44). '광고' 표시가 옆에 안 들어가는 좁은 칸에서는 아래 줄로 내려간다. */
-.viral { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-3); border-top: 1px solid var(--color-line-subtle); color: var(--color-ink); text-decoration: none; }
-.viralMain { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-.viralMain > svg { flex: none; color: var(--color-accent); }
-.viral:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
-.viralLabel { min-width: 0; white-space: normal; overflow-wrap: break-word; }
-.adMark { flex: none; }
-@media (hover: hover) and (pointer: fine) {
-  .viral:hover { background: var(--color-line-subtle); }
-}
+/* 날짜 옆에 진행 상태(완료·Live)를 붙인다. 좁으면 아래 줄로 내려간다. */
+.when { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .asOf { margin: 0; }
 
 .railSection { display: grid; gap: var(--space-4); min-width: 0; }
@@ -44,14 +36,12 @@ a.main:focus-visible { outline: var(--focus-width) solid var(--color-focus); out
 @media (width >= 48rem) {
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
   .panel { padding: var(--space-4); }
-  .viral { padding-inline: var(--space-4); }
   .eventRail ul > li { width: 240px; }
 }
 /* 굿즈 탭 PC(대표 11/30 "-20%"): 3열 대신 4열, 카드 안쪽 12. 1440 카드 폭 312 → 248. 글자 크기는 그대로. */
 @media (width >= 64rem) {
   .section[data-compact] .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .section[data-compact] .panel { padding: var(--space-3); }
-  .section[data-compact] .viral { padding-inline: var(--space-3); }
 }
 
 @keyframes enter { from { opacity: 0; transform: translateY(var(--space-2)); } to { opacity: 1; transform: none; } }

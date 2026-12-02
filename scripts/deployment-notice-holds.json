@@ -181,7 +181,8 @@
     "release-notes/2026-11-28-goods-header.json",
     "release-notes/2026-11-28-past-draws-archive.json",
     "release-notes/2026-11-28-lucky-raffle-cleanup.json",
-    "release-notes/2026-11-29-past-events.json"
+    "release-notes/2026-11-29-past-events.json",
+    "release-notes/2026-12-02-goods-page.json"
   ],
   "verified-pages": [
     "release-notes/2026-11-25-verified-pages.json",

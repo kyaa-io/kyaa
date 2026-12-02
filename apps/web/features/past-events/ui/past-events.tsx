@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import type { Route } from "next";
-import { ArrowRight, SquarePlay } from "@/components/fan-ui/fan-icons";
+import { ArrowRight } from "@/components/fan-ui/fan-icons";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanSectionHeader } from "@/components/fan-ui/fan-heading";
@@ -11,6 +11,7 @@ import { FanScrollRow } from "@/components/fan-ui/fan-scroll-row";
 import { FanNumber } from "@/components/fan-ui/fan-number";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { FanState } from "@/components/fan-ui/fan-state";
+import { FanTag } from "@/components/fan-ui/fan-tag";
 import { FanSurface } from "@/components/fan-ui/fan-surface";
 import { MediaFill } from "@/components/fan-ui/media-fill";
 import { FanText } from "@/components/fan-ui/fan-text";
@@ -23,7 +24,7 @@ import { useGroupResource } from "@/features/groups/ui/use-group-resource";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import {
   INSTAGRAM_COUNTS_AS_OF, PAST_EVENT_AD_IDS, PAST_EVENTS, pastEventsResponseSchema,
-  type PastEventMetric, type PastEventViral, type PastEventsResponse,
+  type PastEventMetric, type PastEventStatus, type PastEventsResponse,
 } from "../domain";
 import {
   pastEventDates, pastEventDetail, pastEventMetricParts,
@@ -41,10 +42,10 @@ type CardView = {
   href: string | null;
   title: string;
   date: string;
+  status: PastEventStatus;
   metrics: readonly PastEventMetric[];
   detail: string | null;
   cover: ReactNode;
-  viral: PastEventViral | null;
 };
 
 function catalogCards(locale: AppLocale, data: PastEventsResponse): CardView[] {
@@ -58,13 +59,13 @@ function catalogCards(locale: AppLocale, data: PastEventsResponse): CardView[] {
       href: `${current.href}?locale=${locale}`,
       title: pastEventTitle(locale, event.key),
       date: pastEventDates(event.startsOn, event.endsOn),
+      status: current.status,
       // 서버가 센 참여 수를 가장 크게, 공개 공지·게시물의 수치를 그 뒤에 둔다.
       metrics: current.count ? [current.count, ...event.facts] : event.facts,
       detail: pastEventDetail(locale, event.key),
       cover: <span className={styles.cover} data-count={event.images.length}>
         {event.images.map(image => <img key={image.src} src={image.src} alt="" width={640} height={480} loading="lazy" style={image.position ? { objectPosition: image.position } : undefined} />)}
       </span>,
-      viral: event.viral ?? null,
     }];
   });
 }
@@ -79,13 +80,13 @@ function otherCards(locale: AppLocale, data: PastEventsResponse): CardView[] {
       href: item.resultPath ? `${item.resultPath}?locale=${locale}` : null,
       title: item.title,
       date: dukjilText(locale, "luckyClosesAt", [endsAt.replaceAll("-", ".")]),
+      status: "done",
       metrics: [],
       detail: item.resultPath ? dukjilText(locale, "luckyResults") : null,
       // 등록한 경품 사진은 통째로 보이게(contain) 하고 남는 곳은 그 사진을 흐리게 깐다(MediaFill). 사진이 없으면 티켓 아이콘.
       cover: item.image
         ? <MediaFill src={item.image} className={styles.cover}><img src={item.image} alt="" width={640} height={480} loading="lazy" /></MediaFill>
         : <span className={`${styles.cover} ${styles.noPhoto}`}><RewardIcon kind="ticket" size={64} /></span>,
-      viral: null,
     };
   });
 }
@@ -110,40 +111,27 @@ function Metrics({ locale, metrics }: { locale: AppLocale; metrics: readonly Pas
   </span>;
 }
 
-/** 지난 이벤트 카드(사용자 11/29 "캐릭터 빼고 실제 이미지"): 위에 실제 사진·포스터 4:3, 아래 이름 → 날짜 → 대표 수 → 나머지. 숏츠가 있는 행사는 맨 아래 한 줄로 이어진다. */
+/** 지난 이벤트 카드(사용자 11/29 "캐릭터 빼고 실제 이미지"): 위에 실제 사진·포스터 4:3, 아래 이름 → 날짜와 진행 상태(제보 196513 완료·Live) → 대표 수 → 나머지. */
 function EventCard({ locale, card, index }: { locale: AppLocale; card: CardView; index: number }) {
   const body = <>
     {card.cover}
     <span className={styles.panel}>
       <FanText as="strong" role="item" className={styles.title}>{card.title}</FanText>
-      <FanText as="span" role="meta">{card.date}</FanText>
+      <span className={styles.when}>
+        <FanText as="span" role="meta">{card.date}</FanText>
+        <FanTag tone={card.status === "live" ? "fan" : "neutral"} size="sm">{pastEventsText(locale, card.status)}</FanTag>
+      </span>
       <Metrics locale={locale} metrics={card.metrics} />
       {card.detail ? <FanText as="span" role="meta" className={styles.detail}>{card.detail}</FanText> : null}
     </span>
   </>;
   return <li data-row className={styles.item} style={{ "--enter-index": Math.min(index, 8) } as CSSProperties}>
-    <FanSurface as="div" appearance="list" className={styles.card} data-past-event={card.key}>
+    <FanSurface as="div" appearance="list" className={styles.card} data-past-event={card.key} data-past-event-status={card.status}>
       {card.href
         ? <Link className={styles.main} href={card.href as Route} data-past-event-link={card.key}>{body}</Link>
         : <div className={styles.main}>{body}</div>}
-      {card.viral ? <ViralLink locale={locale} eventKey={card.key} viral={card.viral} /> : null}
     </FanSurface>
   </li>;
-}
-
-/** 그 이벤트의 바이럴 숏츠 보기. 숏츠 보기 화면의 영상이면 그 화면으로, 아니면 원본 게시물을 새 창으로(외부 링크의 UTM·클릭 집계는 공통 추적기가 붙인다). */
-function ViralLink({ locale, eventKey, viral }: { locale: AppLocale; eventKey: string; viral: PastEventViral }) {
-  const viewer = viral.viewerVideoId !== undefined;
-  const href = viewer ? `/shorts?video=${encodeURIComponent(viral.viewerVideoId!)}&locale=${locale}` : viral.href;
-  return <Link className={styles.viral} href={href as Route} data-past-event-viral={eventKey}
-    {...(viral.ad ? { "data-ad-banner": viral.ad.id, "data-ad-advertiser": viral.ad.advertiser, "data-ad-placement": "past_events_video" } : {})}
-    {...(viewer ? {} : { target: "_blank", rel: "noopener noreferrer", "data-outbound-placement": "content", "data-outbound-kind": "social" })}>
-    <span className={styles.viralMain}>
-      <FanIcon icon={SquarePlay} size={16} />
-      <FanText as="span" role="label" className={styles.viralLabel}>{pastEventsText(locale, "watchViral")}</FanText>
-    </span>
-    {viral.ad ? <FanText as="span" role="meta" className={styles.adMark}>{pastEventsText(locale, "ad")}</FanText> : null}
-  </Link>;
 }
 
 function Failure({ locale, retry }: { locale: AppLocale; retry: () => void }) {
