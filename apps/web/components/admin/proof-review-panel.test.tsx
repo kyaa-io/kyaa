@@ -26,7 +26,7 @@ describe("ProofReviewPanel", () => {
     await waitFor(() => expect(request).toHaveBeenCalledWith(`/api/admin/proof-submissions/${id}/review`, "POST", { expectedRevision: 2, decision: "approved" }));
   });
 
-  it.each([["membership", "멤버십"], ["ticket", "티켓"], ["sns_post", "SNS 올리기"]])("localizes proof kind %s consistently", async (proofType, label) => {
+  it.each([["membership", "멤버십"], ["ticket", "티켓"], ["sns_post", "SNS 올리기"], ["live_purchase", "라이브쇼핑 구매"]])("localizes proof kind %s consistently", async (proofType, label) => {
     const request = vi.fn(async () => ({ ok: true, status: 200, data: { submissions: [{ ...row, proofType }] } }));
     render(<ProofReviewPanel locale="ko" request={request} canWrite />);
     expect(await screen.findByText(label)).toBeTruthy();

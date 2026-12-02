@@ -10,6 +10,7 @@ export const proofsSource = {
   pfTypeDonation: { ko: "기부", en: "Donation" },
   pfTypeFunding: { ko: "펀딩", en: "Funding" },
   pfTypeKyaaPayment: { ko: "kyaa 결제", en: "kyaa payment" },
+  pfTypeLive: { ko: "라이브쇼핑 구매", en: "Live shopping purchase" },
   pfTypeSns: { ko: "SNS 올리기", en: "SNS post" },
   pfImages: { ko: "이미지 (최대 3장)", en: "Images (up to 3)" },
   pfAddImage: { ko: "이미지 추가", en: "Add image" },
@@ -56,5 +57,6 @@ export const proofsSource = {
   pfLeadSns: { ko: "내 SNS에 최애 관련 글을 쓰고, 그 글을 캡처해 올려요. 승인되면 찐팬 덕질 기록의 'SNS 올리기' 칸이 채워져요.", en: "Post about your favorite on your own social account, then upload a screenshot of that post. Once approved, the “SNS post” slot in your true-fan mission book is filled." },
   pfLeadMembership: { ko: "가입한 유료 멤버십 정보 화면을 캡처해 올려요. 승인되면 찐팬 덕질 기록의 '덕후인증 도장' 칸이 채워져요.", en: "Upload a screenshot of your paid membership details. Once approved, the “Fan proof stamp” slot in your true-fan mission book is filled." },
   pfLeadPurchase: { ko: "구매·결제 내역 화면을 캡처해 올려요. 승인되면 찐팬 덕질 기록의 '덕후인증 도장' 칸이 채워져요.", en: "Upload a screenshot of your purchase or payment record. Once approved, the “Fan proof stamp” slot in your true-fan mission book is filled." },
+  pfLeadLive: { ko: "라이브 방송에서 산 주문 내역이나 영수증 화면을 캡처해 올려요. 승인되면 찐팬 덕질 기록의 '덕후인증 도장' 칸이 채워져요.", en: "Upload a screenshot of the order or receipt for something you bought in a live shopping broadcast. Once approved, the “Fan proof stamp” slot in your true-fan mission book is filled." },
   pfMaskConfirm: { ko: "개인정보를 모두 가렸어요 (필수)", en: "I covered all personal data (required)" },
 } as const;

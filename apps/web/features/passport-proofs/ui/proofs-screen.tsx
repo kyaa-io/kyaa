@@ -10,7 +10,7 @@ import { FanLockedRows } from "@/components/fan-ui/fan-locked-value";
 import { GuestLoginAction } from "@/features/my/ui/guest-login";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { ContentActions } from "@/features/content-safety/ui/content-actions";
-import { PROOF_NOTE_MAX, SNS_POST_PROOF, SUBMITTABLE_PROOF_TYPES, proofTypeSchema, type MyProofItem, type ProofBoardItem, type ProofType } from "@/features/passport/domain/proof-types";
+import { LIVE_PURCHASE_PROOF, PROOF_NOTE_MAX, SNS_POST_PROOF, SUBMITTABLE_PROOF_TYPES, proofTypeSchema, type MyProofItem, type ProofBoardItem, type ProofType } from "@/features/passport/domain/proof-types";
 import type { AppLocale } from "@/i18n/locales";
 import { ProofImageMask } from "./proof-image-mask";
 import { maskAndEncode, PROOF_MAX_IMAGES, type MaskRect } from "./proof-image";
@@ -20,7 +20,7 @@ import styles from "./proofs.module.css";
 
 export const PROOF_TYPE_KEY: Record<ProofType, ProofsCopyKey> = {
   membership: "pfTypeMembership", purchase: "pfTypePurchase", receipt: "pfTypeReceipt", ticket: "pfTypeTicket",
-  donation: "pfTypeDonation", funding: "pfTypeFunding", kyaa_payment: "pfTypeKyaaPayment", sns_post: "pfTypeSns",
+  donation: "pfTypeDonation", funding: "pfTypeFunding", kyaa_payment: "pfTypeKyaaPayment", sns_post: "pfTypeSns", live_purchase: "pfTypeLive",
 };
 export const PROOF_STATUS_KEY: Record<MyProofItem["status"], ProofsCopyKey> = {
   pending: "pfStatusPending", in_review: "pfStatusPending", approved: "pfStatusApproved",
@@ -205,7 +205,7 @@ export function ProofsScreen({ locale, slug }: Props) {
             </label>
           ))}
         </fieldset>
-        {proofType ? <p className={styles.body} data-proof-lead>{proofsText(locale, proofType === SNS_POST_PROOF ? "pfLeadSns" : proofType === "membership" ? "pfLeadMembership" : "pfLeadPurchase")}</p> : null}
+        {proofType ? <p className={styles.body} data-proof-lead>{proofsText(locale, proofType === SNS_POST_PROOF ? "pfLeadSns" : proofType === "membership" ? "pfLeadMembership" : proofType === LIVE_PURCHASE_PROOF ? "pfLeadLive" : "pfLeadPurchase")}</p> : null}
         <div className={styles.field}>
           <span className={styles.label}>{proofsText(locale, "pfImages")}</span>
           <p className={styles.notice} role="note" data-proof-privacy-notice>{proofsText(locale, proofType === SNS_POST_PROOF ? "pfMaskNoticeSns" : "pfMaskNotice")}</p>

@@ -1,0 +1,1 @@
+{"tool": "local-login", "mode": "login", "url": "http://localhost:3441/elina", "capturedAt": "2026-12-02T06:51:51.000Z", "sha256": "2c241d2497fa82913bba171c88c941b0d1905a93e58f1a79c78985cc07ef4f28", "captureMethod": "Playwright full-page screenshot using local-login storageState", "fixture": false}

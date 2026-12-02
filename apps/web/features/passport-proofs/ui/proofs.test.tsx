@@ -8,6 +8,7 @@ import { proofsSource } from "./proofs-source";
 import { proofsText } from "./proofs-copy";
 import { JjinfanTitle, ProofBoardList, ProofHistory, ProofsScreen } from "./proofs-screen";
 import { MyProofRows, ProofMethods, ProofPhotoFeed, ProofReward, PublicProofsTab } from "./proofs-tab";
+import { proofSubmitBodySchema } from "@/features/passport/domain/proof-types";
 import { APP_LOCALES } from "@/i18n/locales";
 
 const authState = vi.hoisted(() => ({ authenticated: false, user: { id: "member-a" } as { id: string } | null, getAccessToken: async () => "session-token" as string | null }));
@@ -158,6 +159,21 @@ describe("ProofsScreen mission entry", () => {
     expect(((await screen.findByRole("radio", { name: "멤버십" })) as HTMLInputElement).checked).toBe(true);
     expect(screen.getByRole("heading", { level: 1, name: "멤버십·구매 인증" })).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: "인증했어요 게시판에 공개" })).toBeTruthy();
+  });
+  it("opens on the live shopping purchase kind when the page offers it, with its own lead and the personal-data notice (FB-1202-YOONMI-LIVE-PROOF)", async () => {
+    stub(() => Response.json({ items: [mission({ proofType: "membership" }), mission({ missionId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", proofType: "live_purchase", platform: "live_shopping" })] }));
+    render(<ProofsScreen locale="ko" slug="leeyoonmi" />);
+    expect(((await screen.findByRole("radio", { name: "라이브쇼핑 구매" })) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByRole("radio", { name: "멤버십" })).toBeTruthy();
+    expect(screen.getByText("라이브 방송에서 산 주문 내역이나 영수증 화면을 캡처해 올려요. 승인되면 찐팬 덕질 기록의 '덕후인증 도장' 칸이 채워져요.")).toBeTruthy();
+    expect(screen.getByText("운영자가 캡처를 확인해요. 이름·주소·카드번호·이메일은 가려서 올려 주세요")).toBeTruthy();
+    expect(screen.getByRole("checkbox", { name: "인증했어요 게시판에 공개" })).toBeTruthy();
+  });
+  it("a page without a live shopping mission still opens on membership", async () => {
+    stub(() => Response.json({ items: [mission({ proofType: "membership" })] }));
+    render(<ProofsScreen locale="ko" slug="mina" />);
+    expect(((await screen.findByRole("radio", { name: "멤버십" })) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByRole("radio", { name: "라이브쇼핑 구매" })).toBeNull();
   });
   it("shows the existing error text and disables submit when the mission is not submittable", async () => {
     stub(() => Response.json({ items: [mission({ submittable: false, unavailableReason: "PROOF_MONTHLY_LIMIT" })] }));
@@ -510,6 +526,18 @@ describe("proof tab (FB-N21)", () => {
     expect(screen.getByText("+173")).toBeTruthy();
     expect(screen.getByText("+31")).toBeTruthy();
     expect(screen.queryByText("영수증")).toBeNull();
+  });
+  it("lists the live shopping purchase first with the policy points of the proof action, not a fixed amount", () => {
+    render(<ProofMethods locale="ko" slug="leeyoonmi" types={["membership", "live_purchase"]} pointsOf={(type) => (type === "live_purchase" ? 1000 : 100)} />);
+    expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/c/leeyoonmi/proofs?locale=ko&type=live_purchase", "/c/leeyoonmi/proofs?locale=ko&type=membership"]);
+    expect(screen.getByText("라이브쇼핑 구매")).toBeTruthy();
+    expect(screen.getByText("+1,000")).toBeTruthy();
+    expect(screen.getByText("+100")).toBeTruthy();
+  });
+  it("accepts the live shopping purchase kind in a submit body and refuses an unknown kind", () => {
+    const body = { requestKey: "11111111-1111-4111-8111-111111111111", creator: "leeyoonmi", proofType: "live_purchase", uploadId: "22222222-2222-4222-8222-222222222222", publishConsent: true, amountVisible: false, imagePhash: ["0123456789abcdef"] };
+    expect(proofSubmitBodySchema.safeParse(body).success).toBe(true);
+    expect(proofSubmitBodySchema.safeParse({ ...body, proofType: "live" }).success).toBe(false);
   });
   it("my rows show state and day, the reason when one was given, and resubmit only for changes_requested", () => {
     render(<MyProofRows locale="ko" slug="mina" items={[item({ status: "changes_requested", reason: "금액이 안 보여요" }), item({ submissionId: "22222222-2222-4222-8222-222222222222", status: "approved", proofType: "membership" })]} />);

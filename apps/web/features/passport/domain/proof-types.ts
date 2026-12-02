@@ -6,7 +6,11 @@ import { APP_LOCALES } from "@/i18n/locales";
 // paid as the subscription action, never published on the proof board.
 export const PROOF_TYPES = ["membership", "purchase", "receipt", "ticket", "donation", "funding", "kyaa_payment"] as const;
 export const SNS_POST_PROOF = "sns_post";
-export const SUBMITTABLE_PROOF_TYPES = [...PROOF_TYPES, SNS_POST_PROOF] as const;
+// live_purchase: an order screen or receipt of something bought in a live shopping broadcast. It follows the slot 09 path of the other
+// purchase kinds; a creator offers it only while an active mission of this kind exists. It is listed first so a page that offers it
+// opens the submit screen on it (the screen picks the first listed kind).
+export const LIVE_PURCHASE_PROOF = "live_purchase";
+export const SUBMITTABLE_PROOF_TYPES = [LIVE_PURCHASE_PROOF, ...PROOF_TYPES, SNS_POST_PROOF] as const;
 export const SNS_POST_PLATFORMS = ["instagram", "tiktok", "x", "threads", "youtube"] as const;
 export const proofTypeSchema = z.enum(SUBMITTABLE_PROOF_TYPES);
 export type ProofType = z.infer<typeof proofTypeSchema>;

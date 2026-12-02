@@ -8,7 +8,7 @@ import { useState } from "react";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanSectionHeader } from "@/components/fan-ui/fan-heading";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
-import { BadgeCheck, CreditCard, HandCoins, HeartHandshake, Receipt, Share2, ShoppingBag, Ticket } from "@/components/fan-ui/fan-icons";
+import { BadgeCheck, CreditCard, HandCoins, HeartHandshake, Receipt, Share2, ShoppingBag, SquarePlay, Ticket } from "@/components/fan-ui/fan-icons";
 import { FanLockedRows } from "@/components/fan-ui/fan-locked-value";
 import { FanNumber } from "@/components/fan-ui/fan-number";
 import { FanSkeletonRows } from "@/components/fan-ui/fan-skeleton";
@@ -32,7 +32,7 @@ import styles from "./proofs-tab.module.css";
 
 const TYPE_ICON: Record<ProofType, typeof Receipt> = {
   membership: BadgeCheck, purchase: ShoppingBag, receipt: Receipt, ticket: Ticket,
-  donation: HeartHandshake, funding: HandCoins, kyaa_payment: CreditCard, sns_post: Share2,
+  donation: HeartHandshake, funding: HandCoins, kyaa_payment: CreditCard, sns_post: Share2, live_purchase: SquarePlay,
 };
 const MY_ROWS = 5;
 
