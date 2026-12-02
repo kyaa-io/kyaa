@@ -60,6 +60,7 @@ import { WaveLivePanel } from "@/features/fanpage/ui/wave-live";
 import { WaveDraw } from "@/features/fanpage/ui/wave-draw";
 import { WaveMediaFeed } from "@/features/fanpage/ui/wave-media";
 import { PageNoticeModal } from "@/features/groups/ui/page-notice-modal";
+import { announcementActive } from "@/features/notice/auto-modal-policy";
 import { raffleDiscoveryCopy } from "@/i18n/catalogs/features__benefit__ui__raffle-discovery";
 import { CreatorFanIdentity } from "@/features/fanpage/ui/creator-fan-identity";
 import { creatorIdentity } from "@/features/fanpage/domain/creator-identities";
@@ -130,8 +131,8 @@ function CelebrityFanPageBody({ celebrity, locale, upcomingLive, initialCheerEve
   const my = framePage?.summary ?? ownSummary;
   const avatar = useAvatar();
   const raffles = useCreatorRaffles(celebrity.slug, locale);
-  // The latest published round is announced once per signed-in reader; visitors who are not signed in never entered, so the modal would only cover the page (11/17 Elina event).
-  const latestResult = raffles.state.status === "ready" ? raffles.state.data.filter(raffle => raffle.resultsPublishedAt && raffle.status !== "cancelled").sort((a,b)=>(a.resultsPublishedAt as string).localeCompare(b.resultsPublishedAt as string)||a.id.localeCompare(b.id)).at(-1) : undefined;
+  // The latest published round is announced once per signed-in reader, and only for 3 days after the results go out (FB-1202-MODAL-AUDIT); visitors who are not signed in never entered, so the modal would only cover the page (11/17 Elina event).
+  const latestResult = raffles.state.status === "ready" ? raffles.state.data.filter(raffle => announcementActive(raffle.resultsPublishedAt, Date.now()) && raffle.status !== "cancelled").sort((a,b)=>(a.resultsPublishedAt as string).localeCompare(b.resultsPublishedAt as string)||a.id.localeCompare(b.id)).at(-1) : undefined;
   const resultNotice = latestResult ? { id: `raffle-results-${latestResult.id}`, title: raffleDiscoveryCopy[locale].title, author: "kyaa", date: latestResult.resultsPublishedAt as string, href: `/my/raffles?locale=${locale}` } : null;
   const cheerEvent = useCheerEvent(celebrity.slug, locale, initialCheerEvent);
   const eventProps = cheerEvent.event ? { event: cheerEvent.event, slug: celebrity.slug, name: celebrity.name, locale } : null;

@@ -449,6 +449,7 @@ describe("approved fanpage", () => {
     expect(screen.queryByRole("link", { name: "내 패스포트" })).not.toBeInTheDocument();
   });
   it.each([[null, true], ["2026-10-09T00:00:00Z", true], ["2026-10-09T00:00:00Z", false]] as const)("announces a raffle result in a dismissible modal to signed-in readers, never as a page band (%s, signed in %s)", async (resultsPublishedAt, signedIn) => {
+    vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-10-10T00:00:00Z")); onTestFinished(() => { vi.useRealTimers(); });
     window.localStorage.clear();
     authenticated = signedIn; if (signedIn) Object.assign(session, { ownerId });
     stubHubFetch({ raffles: [{
@@ -472,6 +473,20 @@ describe("approved fanpage", () => {
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
       // Signed-in readers keep the seen mark on the server (PageNoticeModal → /api/me/page-notices).
     } else expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("stops announcing a raffle result three days after the results went out (FB-1202-MODAL-AUDIT)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-02T00:00:00Z")); onTestFinished(() => { vi.useRealTimers(); });
+    window.localStorage.clear(); authenticated = true; Object.assign(session, { ownerId });
+    stubHubFetch({ raffles: [{
+      id: "22222222-2222-4222-8222-222222222222", benefitId: "44444444-4444-4444-8444-444444444444",
+      title: "전시 티켓", summary: "전시에서 함께해요.", imageUrl: null, winnerQuantity: 50,
+      status: "closed", entryOpensAt: null, entryClosesAt: "2026-10-08T00:00:00Z", resultsPublishedAt: "2026-10-09T11:56:37.466+00:00",
+      fulfillmentMethod: "digital", perFanTicketLimit: null,
+    }] });
+    render(<CelebrityFanPage celebrity={kara} locale="ko" upcomingLive={null} />);
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("shows all open gifts with one shared deadline and one request, retaining the full legacy catalog", async () => {

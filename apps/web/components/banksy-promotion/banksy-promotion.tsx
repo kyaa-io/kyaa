@@ -15,6 +15,7 @@ import { creatorRafflesHref } from "@/features/benefit/domain/raffle-navigation"
 import type { RaffleList } from "@/features/benefit/domain/raffle";
 import { formatRaffleDateTime } from "@/features/benefit/ui/benefit-presentation";
 import { useCreatorRaffles } from "@/features/fanpage/ui/home-panels";
+import { claimAutoModalSlot } from "@/features/notice/auto-modal-policy";
 import styles from "./banksy-promotion.module.css";
 
 type Raffle = RaffleList["raffles"][number];
@@ -73,6 +74,7 @@ function BanksyEntryPrompt({ locale }: { locale: AppLocale }) {
       if (hasSeen() || document.visibilityState === "hidden") return;
       if (document.querySelector('[role="dialog"], [role="alertdialog"], [data-overlay-host], dialog[open]')) return;
       if (document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) return;
+      if (!claimAutoModalSlot(seenKey)) return;
       markSeen();
       setOpen(true);
     };

@@ -19,6 +19,7 @@ import { cheerEventCopy, eventText } from "../domain/cheer-event-copy";
 import { fanPageHref } from "../domain/board-navigation";
 import { PhotocardReward } from "./cheer-event-photocard";
 import { CheerComments } from "./cheer-comments";
+import { claimAutoModalSlot } from "@/features/notice/auto-modal-policy";
 import { useCommunityResource } from "./use-community-resource";
 import styles from "./cheer-event.module.css";
 
@@ -114,6 +115,7 @@ function ModalForCampaign(props: EventProps & { enabled: boolean }) {
       if (!props.enabled || !auth.ready || !session.ready || props.event.status !== "open" || openRef.current || shown.current.has(key)) return;
       if (document.querySelector('[role="dialog"], [role="alertdialog"], [data-overlay-host]') || document.activeElement?.matches('input,textarea,select,[contenteditable="true"]')) return;
       try { if (localStorage.getItem(key) === "hidden") return; } catch { /* Storage is optional; closing and navigation always work. */ }
+      if (!claimAutoModalSlot(key)) return;
       shown.current.add(key); openRef.current = true; setChecked(false); setOpen(true);
     };
     check();

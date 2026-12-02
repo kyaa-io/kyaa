@@ -4,6 +4,7 @@ import {useGroupRequest} from './use-group-resource';
 import {FanDialog} from '@/components/fan-ui/fan-dialog';
 import {FanText} from '@/components/fan-ui/fan-text';
 import {cheerEventCopy} from '@/features/fanpage/domain/cheer-event-copy';
+import {claimAutoModalSlot} from '@/features/notice/auto-modal-policy';
 import type {AppLocale} from '@/i18n/locales';
 import styles from './page-notice-modal.module.css';
 
@@ -39,7 +40,7 @@ export function PageNoticeModal({locale,storageKey,title,description,actionLabel
   if(!enabled||!ready||verified!==key||shown.current===key)return;
   const check=()=>{
    if(shown.current===key||remembered(key)||document.visibilityState==='hidden')return;
-   if(pageNoticeBlocked())return;
+   if(pageNoticeBlocked()||!claimAutoModalSlot(key))return;
    shown.current=key;setOpen(true);
   };
   check();
