@@ -5,7 +5,7 @@ import { HomeNoticeDetailScreen, homeNoticePageCopy } from "@/features/home/ui/h
 import { MISSIONBOOK_NOTICE_SLUG } from "@/features/home/domain/missionbook-likes";
 import { followEventPath } from "@/app/follow/follow-event";
 import { parseAppLocale, toContentLocale } from "@/i18n/locales";
-import { contentPageMetadata, isIndexableHomeNotice } from "@/seo/metadata";
+import { contentPageMetadata, isIndexableHomeNotice, isSearchableNoticeCategory } from "@/seo/metadata";
 import { noticeStructuredData } from "@/seo/structured-data";
 import { StructuredDataScript } from "@/seo/structured-data-script";
 import { addViewLinkCards, createPublicHomeNoticeRepository } from "@/server/home-notice/home-notice-dependencies";
@@ -23,7 +23,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const locale = parseAppLocale(query.locale);
   const notice = await load(slug, toContentLocale(locale)).catch(() => null);
   const title = notice?.title ?? homeNoticePageCopy[locale].title;
-  return contentPageMetadata({ path: `/notices/${slug}`, locale, title: `${title} | kyaa`, description: title, indexable: notice != null && isIndexableHomeNotice(slug) });
+  return contentPageMetadata({ path: `/notices/${slug}`, locale, title: `${title} | kyaa`, description: title, indexable: notice != null && isIndexableHomeNotice(slug) && isSearchableNoticeCategory(notice.category) });
 }
 
 export default async function HomeNoticeDetailPage({ params, searchParams }: Props) {
@@ -44,5 +44,5 @@ export default async function HomeNoticeDetailPage({ params, searchParams }: Pro
       <HomeNoticeDetailScreen locale={locale} notice={{ ...notice, body }} others={others} />
     </FanContentContainer>
   </FanAppFrame>
-  {isIndexableHomeNotice(slug) && <StructuredDataScript id="byus-notice-structured-data" data={noticeStructuredData({ slug, locale: contentLocale, title: notice.title, publishedAt: notice.publishedAt })} />}</>;
+  {isIndexableHomeNotice(slug) && isSearchableNoticeCategory(notice.category) && <StructuredDataScript id="byus-notice-structured-data" data={noticeStructuredData({ slug, locale: contentLocale, title: notice.title, publishedAt: notice.publishedAt })} />}</>;
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/server/data/client";
 import { creatorHomeHref, isCreatorHandle } from "@/features/creator/domain/creator-navigation";
 import { raffleListSchema } from "@/features/benefit/domain/raffle";
-import { canonicalUrl, isEndedRegularLive, isRehearsalPath, type SeoLocale } from "@/seo/metadata";
+import { canonicalUrl, isScheduleOnlyLive, isRehearsalPath, isSearchableNoticeCategory, type SeoLocale } from "@/seo/metadata";
 import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
 import { MISSIONBOOK_NOTICE_SLUG } from "@/features/home/domain/missionbook-likes";
 import { createHomeNoticeRepository } from "../home-notice/home-notice-repository";
@@ -82,7 +82,7 @@ export async function loadPublicationContent(): Promise<PublicationPage[]> {
     const lives = liveRows.filter(row => {
       const brand = first(row.brands);
       return !isRehearsalPath(`/live/${row.slug}`) && first(row.celebrities)?.slug !== WAVE_FANPAGE_SLUG
-        && !isEndedRegularLive({ liveType: row.live_type, startsAt: row.starts_at, endsAt: row.ends_at, replay: row.replay_published === true && row.replay_url !== null }, now)
+        && !isScheduleOnlyLive({ liveType: row.live_type, startsAt: row.starts_at, endsAt: row.ends_at, replay: row.replay_published === true && row.replay_url !== null }, now)
         && ((row.live_type === "recurring" && row.brand_id === null) || (brand != null && brand.status === "published" && brand.archived_at === null));
     });
     const [creatorPhotos, livePhotos] = await Promise.all([
@@ -115,8 +115,8 @@ export async function loadPublicationContent(): Promise<PublicationPage[]> {
     const seenCursors = new Set<string>();
     for (let cursor: string | null = null;;) {
       const page = await notices.listPublished(locale, { limit: 20, cursor });
-      // The mission book notice opens the X event page instead of a page of its own.
-      for (const notice of page.items) if (notice.slug !== MISSIONBOOK_NOTICE_SLUG) pages.push({ path: `/notices/${notice.slug}`, locale, content: notice });
+      // The mission book notice opens the X event page instead of a page of its own; release notes are not search pages.
+      for (const notice of page.items) if (notice.slug !== MISSIONBOOK_NOTICE_SLUG && isSearchableNoticeCategory(notice.category)) pages.push({ path: `/notices/${notice.slug}`, locale, content: notice });
       cursor = page.nextCursor;
       if (!cursor) break;
       if (seenCursors.has(cursor)) throw new Error("Sitemap notice query repeated");

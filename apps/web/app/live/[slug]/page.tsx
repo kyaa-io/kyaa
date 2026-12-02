@@ -4,7 +4,7 @@ import { toContentLocale, parseAppLocale } from "@/i18n/locales";
 import { notFound } from "next/navigation";
 import { LiveEventScreen } from "@/features/live/ui/live-event-screen";
 import { loadSeoLive, loadStructuredDataPerformer } from "@/server/seo/public-content";
-import { isEndedRegularLive, isRehearsalPath, publicMetadata } from "@/seo/metadata";
+import { isScheduleOnlyLive, isRehearsalPath, publicMetadata } from "@/seo/metadata";
 import { resolvePhoto } from "@/features/media/domain/public-image";
 import { liveEventStructuredData } from "@/seo/structured-data";
 import { StructuredDataScript } from "@/seo/structured-data-script";
@@ -31,11 +31,11 @@ export async function generateMetadata({ params, searchParams }: Props) {
     description: `${live.celebrity.name} · ${schedule} KST · ${live.watch.provider}. ${live.description}`,
     image: photo.src, imageAlt: photo.alt ?? live.heroImage.alt,
     locales: translated ? ["ko", "en"] : [toContentLocale(locale)],
-    indexable: !isEndedRegularLive({ liveType: live.liveType, startsAt: live.startsAt, endsAt: live.endsAt, replay: live.watch.mode === "replay" }, Date.now()) });
+    indexable: !isScheduleOnlyNow(live) });
 }
 
-function isEndedNow(live: NonNullable<Awaited<ReturnType<typeof loadSeoLive>>>["live"]) {
-  return isEndedRegularLive({ liveType: live.liveType, startsAt: live.startsAt, endsAt: live.endsAt, replay: live.watch.mode === "replay" }, Date.now());
+function isScheduleOnlyNow(live: NonNullable<Awaited<ReturnType<typeof loadSeoLive>>>["live"]) {
+  return isScheduleOnlyLive({ liveType: live.liveType, startsAt: live.startsAt, endsAt: live.endsAt, replay: live.watch.mode === "replay" }, Date.now());
 }
 
 export default async function LiveEventPage({ params, searchParams }: Props) {
@@ -45,7 +45,7 @@ export default async function LiveEventPage({ params, searchParams }: Props) {
   if (!data) notFound();
   if (data.live.celebrity.slug === WAVE_FANPAGE_SLUG) return <WaveAccessBoundary locale={locale}><LiveEventScreen key={`${slug}:${locale}`} slug={slug} locale={locale} /></WaveAccessBoundary>;
   const { live } = data;
-  const offered = !isRehearsalPath(`/live/${slug}`) && !isEndedNow(live);
+  const offered = !isRehearsalPath(`/live/${slug}`) && !isScheduleOnlyNow(live);
   const performer = offered ? await loadStructuredDataPerformer(live.celebrity.slug, locale) : null;
   return <>
     {performer && <StructuredDataScript id="byus-live-structured-data" data={liveEventStructuredData({
