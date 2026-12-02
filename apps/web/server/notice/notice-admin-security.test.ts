@@ -7,7 +7,7 @@ const { authorize, listAdmin, save, state, upload } = vi.hoisted(() => ({
   authorize: vi.fn(), listAdmin: vi.fn(), save: vi.fn(), state: vi.fn(), upload: vi.fn(),
 }));
 vi.mock("./notice-dependencies", () => ({
-  createNoticeDependencies: () => ({ authorize, repository: { listAdmin, save, state, upload } }),
+  createNoticeDependencies: () => ({ authorize, attachLinkCards: async (bodies: unknown[]) => bodies, repository: { listAdmin, save, state, upload } }),
 }));
 import { GET, POST } from "../../app/api/admin/celebrities/[id]/notices/route";
 import { POST as uploadAsset } from "../../app/api/admin/celebrities/[id]/notices/[noticeId]/assets/route";

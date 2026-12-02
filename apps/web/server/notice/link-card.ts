@@ -36,8 +36,11 @@ export async function readLinkCard(href: string, deps: LinkCardDependencies): Pr
     const contentType = page.headers["content-type"] ?? "";
     if (!/^text\/html\b/i.test(contentType)) throw new ImportError("INVALID_CONTENT");
     const html = decodeHtml(page.bytes, contentType);
-    const { title, imageUrl } = productMetadata(html, page.url);
-    const siteName = (pageMeta(html)["og:site_name"]?.trim() || page.url.hostname.replace(/^www\./, "")).slice(0, 80);
+    // A short video link whose page the site answers with its own front page is not that video's page.
+    if (page.url.pathname === "/" && new URL(href).pathname !== "/") throw new ImportError("INVALID_CONTENT");
+    const meta = pageMeta(html);
+    const { title, imageUrl } = productMetadata(html, page.url, meta["twitter:title"]);
+    const siteName = (meta["og:site_name"]?.trim() || page.url.hostname.replace(/^www\./, "")).slice(0, 80);
     const picture = await fetch(imageUrl, MAX_PUBLIC_IMAGE_BYTES, { signal });
     const source = sharp(picture.bytes, { failOn: "error", limitInputPixels: MAX_PUBLIC_IMAGE_PIXELS });
     const { width = 0, height = 0 } = await source.metadata();

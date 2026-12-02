@@ -9,7 +9,7 @@ const NOTICE = "20000000-0000-4000-8000-000000000001";
 const state = vi.hoisted(() => ({
   identities: {} as Record<string, { privyUserId: string; verifiedEmail: string; googleLinked: boolean }>,
   grants: {} as Record<string, string[]>,
-  save: vi.fn(), listAdmin: vi.fn(), noticeBelongsToChannel: vi.fn(), stateFn: vi.fn(), audit: vi.fn(), upsertSchedule: vi.fn(),
+  readCard: vi.fn(), save: vi.fn(), listAdmin: vi.fn(), noticeBelongsToChannel: vi.fn(), stateFn: vi.fn(), audit: vi.fn(), upsertSchedule: vi.fn(),
 }));
 
 vi.mock("../config/env", () => ({ loadServerEnv: () => ({ PRIVY_APP_ID: "x", PRIVY_APP_SECRET: "x", PRIVY_APP_ENVIRONMENT: "test", SUPABASE_URL: "https://db.test", SUPABASE_SERVICE_ROLE_KEY: "x" }) }));
@@ -29,6 +29,8 @@ vi.mock("./supabase-channel-operator-repository", () => ({
 vi.mock("../notice/notice-repository", () => ({
   createNoticeRepository: () => ({ save: state.save, listAdmin: state.listAdmin, noticeBelongsToChannel: state.noticeBelongsToChannel, state: state.stateFn, upload: vi.fn() }),
 }));
+
+vi.mock("../notice/link-card", async importOriginal => ({ ...await importOriginal<typeof import("../notice/link-card")>(), readLinkCard: state.readCard }));
 
 import { GET, POST } from "../../app/api/operator/channels/[id]/notices/route";
 
@@ -52,6 +54,7 @@ beforeEach(() => {
   state.grants = { "user:opA": [CH_A], "user:opB": [CH_B], "user:viewA": [CH_A] };
   state.listAdmin.mockResolvedValue({ notices: [] });
   state.save.mockResolvedValue({ id: NOTICE });
+  state.readCard.mockResolvedValue(null);
   state.noticeBelongsToChannel.mockResolvedValue(true);
 });
 
@@ -85,6 +88,30 @@ describe("channel operator notice API boundary", () => {
     expect(write.status).toBe(200);
     expect(state.save).toHaveBeenCalledWith(expect.objectContaining({ allowlistId: null }), expect.any(String), expect.objectContaining({ celebrityId: CH_A }));
     expect(state.audit).toHaveBeenCalledWith(expect.objectContaining({ actorAdminAllowlistId: null, summary: expect.objectContaining({ kind: "operator" }) }));
+  });
+
+  it("saves an Instagram reel or TikTok address line with the cover card the server read", async () => {
+    const reel = "https://www.instagram.com/reel/DgAVk8STg50/";
+    const card = { href: reel, title: "Aya Mohammed (@aya40099) • Instagram reel", siteName: "Instagram", image: "https://assets.test/cms-assets/public-image-assets/a.webp" };
+    state.readCard.mockResolvedValue(card);
+    const forged = { href: reel, title: "forged", siteName: "x", image: "https://evil.test/a.png" };
+    const line = (attrs?: Record<string, unknown>) => ({ type: "paragraph", ...(attrs ? { attrs } : {}), content: [{ type: "text", text: reel }] });
+    const body = { type: "doc", content: [line({ linkCard: forged })] };
+    const write = await POST(req("opA", { ...saveBody, localizations: { ko: { title: "공지", body }, en: { title: "Notice", body } } }), ctx(CH_A));
+    expect(write.status).toBe(200);
+    expect(state.readCard).toHaveBeenCalledTimes(1);
+    expect(state.readCard.mock.calls[0]![0]).toBe(reel);
+    const saved = state.save.mock.calls[0]![2].localizations;
+    expect(saved.ko.body).toEqual({ type: "doc", content: [line({ linkCard: card })] });
+    expect(saved.en.body).toEqual(saved.ko.body);
+  });
+
+  it("reads no address for a body the save refuses", async () => {
+    const body = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "https://www.instagram.com/reel/DgAVk8STg50/", marks: [{ type: "link", attrs: { href: "http://insecure.test/" } }] }] }] };
+    const write = await POST(req("opA", { ...saveBody, localizations: { ko: { title: "공지", body }, en: { title: "Notice", body } } }), ctx(CH_A));
+    expect(write.status).toBe(409);
+    expect(state.readCard).not.toHaveBeenCalled();
+    expect(state.save).not.toHaveBeenCalled();
   });
 
   it("blocks a state change on a notice that belongs to another channel", async () => {
