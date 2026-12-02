@@ -7,7 +7,6 @@ import { FortuneFlow } from "./flow";
 import { ReadingCopyProvider } from "@/features/chemi/i18n/reading-ui";
 import en from "@/features/chemi/i18n/locales/en/chemi.json";
 import { todayKst } from "./reading";
-import { fortuneChoiceLabel } from "./lines";
 import ko from "@/features/chemi/i18n/locales/ko/chemi.json";
 
 const { session, login, getAccessToken } = vi.hoisted(() => ({
@@ -37,6 +36,7 @@ const reading = {
   reward: { points: 3 },
   result: {
     locked: false,
+    chart: { pillars: { year: { heavenlyStem: "병", earthlyBranch: "오" }, month: { heavenlyStem: "경", earthlyBranch: "자" }, day: { heavenlyStem: "을", earthlyBranch: "유" }, hour: null }, timeKnown: false, termBoundary: false, locked: [], lockReason: null, solarTerm: null },
     score: 82,
     grade: { name: "좋은 날" },
     fields: { fandom: 91, people: 88, money: 71, rest: 80, work: 85, love: 78 },
@@ -79,7 +79,7 @@ it("asks guests to log in instead of requesting a reading", async () => {
   expect(request.mock.calls.flat()).not.toContain("/api/chemi/readings");
 });
 
-it("saves the reading once, then walks the four talk steps", async () => {
+it("saves the reading once and opens the interactive natal chart", async () => {
   const request = vi.fn(async (path: string) =>
     path === "/api/chemi/readings"
       ? Response.json(reading)
@@ -90,14 +90,15 @@ it("saves the reading once, then walks the four talk steps", async () => {
   expect(await screen.findByText("오늘 128명이 봤어요")).toBeVisible();
   const entryCount = window.history.length;
   fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
-  expect(await screen.findByText("도와줄 사람도 있어?", {}, { timeout: 3000 })).toBeVisible();
-  expect(window.location.search).toContain("step=talk-1");
+  expect(await screen.findByText("내 만세력과 오늘", {}, { timeout: 3000 })).toBeVisible();
+  expect(window.location.search).toContain("step=result");
   expect(window.location.search).toContain("r=reading");
   expect(request.mock.calls.filter(([path]) => path === "/api/chemi/readings")).toHaveLength(1);
-  fireEvent.click(screen.getByRole("button", { name: "도와줄 사람도 있어?" }));
-  expect(await screen.findByText("일이랑 돈은?")).toBeVisible();
-  expect(window.location.search).toContain("step=talk-2");
   expect(window.history.length).toBe(entryCount);
+  fireEvent.click(screen.getByRole("button", { name: "을 (乙) · 일간" }));
+  expect(await screen.findByRole("dialog", { name: "을 (乙) · 일간" })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });
 
 it("opens the birth sheet when the profile has no birth yet", async () => {
@@ -134,7 +135,7 @@ it("opens the result straight from a restored talk address without history entri
   vi.stubGlobal("fetch", restoreFetch(() => Response.json(stored())));
   const go = vi.spyOn(window.history, "go");
   render(<FortuneFlow locale="ko" />);
-  fireEvent.click(await screen.findByRole("button", { name: "건너뛰기" }));
+  expect(await screen.findByText("내 만세력과 오늘")).toBeVisible();
   await waitFor(() => expect(window.location.search).toContain("step=result"));
   expect(go).not.toHaveBeenCalled();
   go.mockRestore();
@@ -323,7 +324,7 @@ it("shows the saved date of a new reading, not the time it was drawn", async () 
   );
   render(<FortuneFlow locale="ko" />);
   fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
-  expect(await screen.findByText("2030.01.02", {}, { timeout: 3000 })).toBeVisible();
+  expect(await screen.findByText(/^2030\.01\.02/, {}, { timeout: 3000 })).toBeVisible();
 });
 
 it("rejects a new reading that has no saved date", async () => {
@@ -355,8 +356,8 @@ it("resumes the calculation when the member goes back and then forward during it
   window.dispatchEvent(new PopStateEvent("popstate"));
   window.history.replaceState({ fortuneDepth: 1 }, "", "/chemi/fortune?step=calc&c=changha");
   window.dispatchEvent(new PopStateEvent("popstate"));
-  expect(await screen.findByText("도와줄 사람도 있어?", {}, { timeout: 4000 })).toBeVisible();
-  expect(window.location.search).toContain("step=talk-1");
+  expect(await screen.findByText("내 만세력과 오늘", {}, { timeout: 4000 })).toBeVisible();
+  expect(window.location.search).toContain("step=result");
   expect(request.mock.calls.filter(([path]) => path === "/api/chemi/readings").length).toBeGreaterThanOrEqual(2);
 });
 
@@ -374,7 +375,7 @@ it("does not turn a new calculation for another character into the earlier resul
   window.history.replaceState(null, "", "/chemi/fortune?c=changha");
   render(<FortuneFlow locale="ko" />);
   fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
-  expect(await screen.findByText("도와줄 사람도 있어?", {}, { timeout: 3000 })).toBeVisible();
+  expect(await screen.findByText("내 만세력과 오늘", {}, { timeout: 3000 })).toBeVisible();
   // 다른 최애로 바꿔 새 계산을 시작한다. 응답은 아직 오지 않았다.
   window.history.replaceState(null, "", "/chemi/fortune?c=changha");
   window.dispatchEvent(new PopStateEvent("popstate"));
@@ -411,7 +412,7 @@ it("shows a loading shape, not the entrance, while a restored address loads", as
   expect(screen.queryByRole("button", { name: "응, 봐 줘" })).toBeNull();
   await waitFor(() => expect(finish).not.toBe(undefined));
   await waitFor(() => finish(Response.json(stored())));
-  expect(await screen.findByText("일이랑 돈은?")).toBeVisible();
+  expect(await screen.findByText("내 만세력과 오늘")).toBeVisible();
   expect(screen.queryByRole("button", { name: "응, 봐 줘" })).toBeNull();
 });
 
@@ -478,45 +479,4 @@ it("lays each creator's photo-to-character video, shipped as an MP4 and WebM pai
     view.unmount();
   }
   vi.restoreAllMocks();
-});
-
-it("asks the same follow-up in other languages instead of the fixed three buttons (CHEMI-FORTUNE-CHOICE-CONTEXT-1126)", async () => {
-  vi.stubGlobal("fetch", vi.fn(async (path: string) => (path === "/api/chemi/readings" ? Response.json(reading) : Response.json({}))));
-  render(
-    <ReadingCopyProvider value={en}>
-      <FortuneFlow locale="en" />
-    </ReadingCopyProvider>,
-  );
-  fireEvent.click(screen.getByRole("button", { name: en.readingUi.readFortune }));
-  // 좋은 날·사람 88: 1/4 '도와줄 사람', 2/4 '윗사람' 뒤 '일이랑 돈'·'좋은 시간은 언제'.
-  fireEvent.click(await screen.findByRole("button", { name: "Who will help me?" }, { timeout: 3000 }));
-  expect(await screen.findByRole("button", { name: "What about work and money?" })).toBeVisible();
-  expect(screen.getByRole("button", { name: "When is my good time?" })).toBeVisible();
-  expect(screen.queryByText(en.readingUi.whatFandom)).toBeNull();
-});
-
-it("starts page four with the item after a 챙길 것 choice and with the hour after a 언제 choice (CHEMI-FORTUNE-TALK4-1126)", async () => {
-  vi.stubGlobal("fetch", vi.fn(async (path: string) => (path === "/api/chemi/readings" ? Response.json(reading) : Response.json({}))));
-  const input = {
-    score: reading.result.score, grade: reading.result.grade.name, work: reading.result.fields.work,
-    money: reading.result.fields.money, people: reading.result.fields.people,
-    luckyHour: reading.result.luck.luckyHour, color: reading.result.luck.color,
-  };
-  const press = async (talk: 1 | 2 | 3, slot: "next" | "skip") =>
-    fireEvent.click(await screen.findByRole("button", { name: fortuneChoiceLabel("changha", talk, slot, input)! }, { timeout: 3000 }));
-  for (const route of ["bring", "when"] as const) {
-    window.history.replaceState(null, "", "/chemi/fortune");
-    const view = render(<FortuneFlow locale="ko" />);
-    fireEvent.click(screen.getByRole("button", { name: ko.readingUi.readFortune }));
-    await press(1, "next");
-    if (route === "bring") {
-      await press(2, "next");
-      await press(3, "next");
-      expect(await screen.findByText(new RegExp(`^${input.color}은 너한테 힘이 되는 .+ 기운 색이야\\. ${input.color}색 물건 하나 챙겨\\.`))).toBeVisible();
-    } else {
-      await press(2, "skip");
-      expect(await screen.findByText(/^\d+시에서 \d+시 사이는 네 사주랑 짝이 맞는 시간이야\. 중요한 건 그때 해\./)).toBeVisible();
-    }
-    view.unmount();
-  }
 });

@@ -1,10 +1,11 @@
+import { isChart, type Chart } from "../saju/chart";
 import type { computeDailyFortune } from "@/server/chemi-engine/fortune";
 import type { FortuneCharacterId } from "./lines";
 import { spiritNotes, stageNotes } from "./result-copy";
 
 export type FortuneReading = {
   readingId: string;
-  result: ReturnType<typeof computeDailyFortune>;
+  result: ReturnType<typeof computeDailyFortune> & { chart?: Chart };
   styled?: { headline?: string; share?: { line?: string } } | null;
   reward?: { points?: number; stamp?: boolean; exp?: number };
   replayed?: boolean;
@@ -104,7 +105,7 @@ export function parseNewFortune(data: unknown): FortuneReading | null {
   if (
     typeof value?.readingId !== "string" ||
     typeof value.kstDate !== "string" ||
-    !isFortuneResult(value.result) ||
+    !(isFortuneResult(value.result) || (value.result?.locked === true && isText(value.result.dayPillar) && isChart(value.result.chart))) ||
     !isFortuneExtras(value)
   )
     return null;

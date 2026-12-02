@@ -36,6 +36,17 @@
   --color-chemi-pick-yuna: #5fd3a6;
   --color-chemi-run-boost: #eba90f;
   --color-chemi-run-shield: #2c63a3;
+  /* Five-element chart cells. */
+  --color-chemi-wood-surface: rgb(228 242 230);
+  --color-chemi-wood-ink: rgb(24 61 42);
+  --color-chemi-fire-surface: rgb(251 232 230);
+  --color-chemi-fire-ink: rgb(105 44 44);
+  --color-chemi-earth-surface: rgb(251 240 213);
+  --color-chemi-earth-ink: rgb(80 56 22);
+  --color-chemi-metal-surface: rgb(238 240 244);
+  --color-chemi-metal-ink: rgb(48 54 68);
+  --color-chemi-water-surface: rgb(230 239 249);
+  --color-chemi-water-ink: rgb(36 69 101);
   --color-shortform-canvas: #111;
   --color-shortform-control: #333;
   --color-shortform-meta: #ddd;

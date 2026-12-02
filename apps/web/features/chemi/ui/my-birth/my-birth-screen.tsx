@@ -3,6 +3,7 @@ import { untypedRouter } from "@/lib/navigation/untyped";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
+import { contextLabels, questionContext } from "@/features/chemi/domain/question-context";
 import Link from "@/components/fan-ui/hover-prefetch-link";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
@@ -45,7 +46,7 @@ type FlashKey = "date" | "time" | "gender" | "place" | "saju" | "fortune";
  * MY › 내 생일 정보(시안 11-2 7차). 내 정보 카드(생일 표지·고치기 또는 30일 잠금) · 궁합 상대 · 동의 · 모두 지우기와 '쓰는 곳' 레일.
  * `launch`(운영 조합)는 궁합 상대 카드와 별자리 운세를 두지 않고, 지우기 확인에서 남는 것을 보이지 않는다.
  */
-export function MyBirthScreen({ locale, copy, uses, launch }: Readonly<{ locale: AppLocale; copy: MyBirthCopy; uses: MyBirthUses; launch: boolean }>) {
+export function MyBirthScreen({ locale, copy, uses, launch, questionContextEnabled = false }: Readonly<{ locale: AppLocale; copy: MyBirthCopy; uses: MyBirthUses; launch: boolean; questionContextEnabled?: boolean }>) {
   const router = useRouter();
   const auth = useByUsAuth();
   const { state, retry } = useOwnedFanResource("/api/chemi/profile", parseProfile, auth);
@@ -228,6 +229,7 @@ export function MyBirthScreen({ locale, copy, uses, launch }: Readonly<{ locale:
         {meCard}
         {partnerCard}
         {consentCard}
+        {birth && questionContextEnabled && <QuestionContextCard locale={locale} copy={copy} />}
         {birth ? <FanAction variant="text" className={`${styles.wipeButton} ${styles.flushStart}`} onClick={() => setOverlay({ kind: "wipe" })}>{copy.wipe}</FanAction> : null}
       </div>
       <UsesRail copy={copy} uses={uses} status={status} />
@@ -238,6 +240,50 @@ export function MyBirthScreen({ locale, copy, uses, launch }: Readonly<{ locale:
     {overlay?.kind === "partner-wipe" ? <PartnerWipeDialog copy={copy} name={partners.find((partner) => partner.id === overlay.id)?.nickname ?? ""} busy={busy} onConfirm={() => wipe("DELETE", "/api/chemi/partners", { partnerId: overlay.id }, copy.partnerDeletedToast, () => undefined)} onClose={() => setOverlay(null)} /> : null}
     {consentOpen ? <ConsentDialog copy={copy} onClose={() => setConsentOpen(false)} /> : null}
   </div>;
+}
+
+const contextPath = "/api/chemi/profile/question-context";
+function parseQuestionContext(value: unknown) {
+  if (!value || typeof value !== "object") throw Error("Invalid question context");
+  const entry = value as Record<string, unknown>;
+  return [...questionContext.work, ...questionContext.love].filter((status) =>
+    status === entry.work || status === entry.love,
+  );
+}
+
+function QuestionContextCard({ locale, copy }: { locale: AppLocale; copy: MyBirthCopy }) {
+  const auth = useByUsAuth();
+  const { state, retry } = useOwnedFanResource(contextPath, parseQuestionContext, auth);
+  const [busy, setBusy] = useState(false);
+  const ko = locale === "ko";
+  if (state.status === "loading") return null;
+  if (state.status === "error") return <FanAction variant="text" onClick={retry}>
+    {ko ? "질문에 쓰는 정보 다시 불러오기" : "Reload question details"}
+  </FanAction>;
+  if (!state.data.length) return null;
+  async function remove() {
+    setBusy(true);
+    try {
+      const response = await fetch(contextPath, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${await auth.getAccessToken()}` },
+      });
+      if (!response.ok) throw Error();
+      retry();
+      showFanToast({ title: copy.deletedToast, tone: "success" });
+    } catch {
+      showFanToast({ title: copy.saveFailed, tone: "error" });
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <FanSurface as="section" className={styles.card} aria-labelledby="my-question-context">
+    <FanHeading id="my-question-context">{ko ? "질문에 쓰는 선택 정보" : "Optional question details"}</FanHeading>
+    <FanText as="p" role="body">{state.data.map((value) => contextLabels[value][ko ? "ko" : "en"]).join(" · ")}</FanText>
+    <FanAction variant="neutral" size="sm" loading={busy} onClick={() => void remove()}>
+      {ko ? "선택 정보 지우기" : "Delete optional details"}
+    </FanAction>
+  </FanSurface>;
 }
 
 /** 쓰는 곳: 고정 링크라 읽기에 실패해도 그대로 보인다. 상태 줄만 읽은 값에서 온다. */
@@ -266,7 +312,7 @@ function BirthMark({ mark, copy }: Readonly<{ mark: NonNullable<ChemiBirthMark>;
 }
 
 /** 읽는 동안: 실제와 같은 칸·높이의 핑크 틴트 막대(FanSkeleton). */
-function BirthSkeleton({ locale, copy, uses, launch }: Readonly<{ locale: AppLocale; copy: MyBirthCopy; uses: MyBirthUses; launch: boolean }>) {
+function BirthSkeleton({ locale, copy, uses, launch, questionContextEnabled = false }: Readonly<{ locale: AppLocale; copy: MyBirthCopy; uses: MyBirthUses; launch: boolean; questionContextEnabled?: boolean }>) {
   return <div className={styles.columns} aria-busy="true">
     <FanSkeletonStatus locale={locale} />
     <div className={styles.maincol}>

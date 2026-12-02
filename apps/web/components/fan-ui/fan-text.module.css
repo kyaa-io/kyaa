@@ -10,3 +10,5 @@
   .banner-label { font-size:var(--fan-heading-size); }
   .banner-action { font-size:var(--fan-item-title-size); }
 }
+
+.chart-symbol { font-size: var(--fan-heading-size-wide); font-weight: var(--fan-item-title-weight); }

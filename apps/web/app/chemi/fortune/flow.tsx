@@ -1,40 +1,30 @@
 "use client";
 
-import { preload } from "react-dom";
-import { pillarLabel } from "@/app/chemi/saju/terms-i18n";
 import { landscapeSrcSet } from "@/features/chemi/ui/scene-art";
 import { SceneSound } from "@/features/chemi/ui/scene-sound";
-import { expressionFor, SceneExpression } from "@/features/chemi/ui/scene-expression";
 import { SceneVideo } from "@/features/chemi/ui/scene-video";
 import { useReadingCopy, ReadingText, ReadingTitle } from "@/features/chemi/i18n/reading-ui";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft } from "@/components/fan-ui/fan-icons";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanDialog } from "@/components/fan-ui/fan-dialog";
 import { FanState } from "@/components/fan-ui/fan-state";
-import { FanNumber } from "@/components/fan-ui/fan-number";
 import { showFanToast } from "@/components/fan-ui/fan-toast";
 import { FanText } from "@/components/fan-ui/fan-text";
-import { FanGauge } from "@/components/fan-ui/fan-number";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import {
-  nextFortuneStep,
   parseFortuneStep,
   reachableFortuneStep,
-  talkNumber,
   type FortuneStep,
 } from "@/features/chemi/domain/step";
 import type { AppLocale } from "@/i18n/locales";
 import { BirthSheet, type BirthInput } from "./birth-sheet";
 import {
   fortuneCalcLine,
-  fortuneChoiceKey,
-  fortuneChoiceLabel,
   fortuneCharacters,
   fortuneEnterLine,
-  fortuneTalkLine,
   type FortuneCharacterId,
 } from "./lines";
 import {
@@ -47,8 +37,8 @@ import {
   type FortuneReading,
   type Participation,
 } from "./reading";
-import { kstDate, kstDayStart } from "./result-copy";
-import { gradeKey, luckValue } from "./deep/copy";
+import { gradeKey } from "./deep/copy";
+import type { AskTopic } from "@/features/chemi/ask/lines";
 import { AskScene } from "@/features/chemi/ask/ask-scene";
 import { exitFortune } from "./exit";
 import { askGo, useAskLocation } from "@/features/chemi/ask/location";
@@ -59,18 +49,6 @@ import { creatorName } from "@/features/fanpage/domain/creator-names";
 import { useChemiNickname } from "@/features/chemi/use-chemi-nickname";
 
 const art = "/chemi/fortune";
-const luckColors: Record<string, string> = {
-  초록: "#38734e", 빨강: "#b43d47", 노랑: "#e4ad39", 하양: "#fff8ea", 검정: "#242424",
-};
-const luckAssets = ["color", "number", "direction", "time"] as const;
-const luckAngles: Record<string, number> = { 북: 0, 동: 90, 남: 180, 서: 270 };
-const talkChoice = [
-  "tellMore",
-  "whatFandom",
-  "whatBring",
-  "dailySummary",
-] as const;
-const mobileTalkArt = ["portrait", "calm", "laugh", "care"] as const;
 /**
  * 입장 화면의 사진 → 캐릭터 변신 영상 판(`<최애>-photo-to-character-<판>`, 휴대폰 첫 입장에 한 번). 끝 프레임이 지금 입장 그림과 같은 것만 넣는다.
  * 영상은 세로 원화와 같은 2:3 이라 정지 그림과 같은 자리에 겹친다. 도사는 사진이 없어 비운다.
@@ -107,15 +85,6 @@ function writeUrl(patch: Record<string, string | null>) {
 
 
 
-function seoulDate(
-  locale: AppLocale,
-  options: Intl.DateTimeFormatOptions,
-  at: number,
-) {
-  return new Intl.DateTimeFormat(locale, { timeZone: "Asia/Seoul", ...options }).format(at);
-}
-
-/** 결과 본문(오늘의 흐름·분야 풀이)을 고른 최애 말투로 쓰도록 근거에 최애를 붙인다(fortune/depth.ts). */
 function voicedReading(reading: FortuneReading, character: FortuneCharacterId): FortuneReading {
   if (reading.result.locked) return reading;
   const evidence = { ...reading.result.evidence, voice: character };
@@ -140,7 +109,7 @@ export function FortuneFlow({
   // 대화 줄은 한국어 표라 별명도 한국어 화면에서만 부른다(다른 언어는 공통 글자).
   const koNickname = locale === "ko" ? nickname : null;
   const [step, setStep] = useState<FortuneStep>("enter");
-  const [picked, setPicked] = useState<"work" | "luck" | null>(null);
+  const [questionSeed, setQuestionSeed] = useState<{ text: string; contextTopic?: AskTopic }>({ text: "" });
   const [character, setCharacter] = useState<FortuneCharacterId>("changha");
   const [reading, setReading] = useState<FortuneReading>();
   const [phase, setPhase] = useState<Phase>("idle");
@@ -158,7 +127,6 @@ export function FortuneFlow({
   // 결과 화면은 받은 풀이가 바뀔 때만 다시 그리므로 같은 객체를 넘긴다.
   const voiced = useMemo(() => reading && voicedReading(reading, character), [reading, character]);
 
-  const day = kstDayStart(reading?.kstDate);
   const name = creatorName(character, locale);
 
   // 첫 진입: 주소의 단계·최애를 읽는다. 결과가 없으면 입장으로 돌린다.
@@ -183,7 +151,12 @@ export function FortuneFlow({
         if (!response.ok || !data) throw Error();
         readingOf.current = id;
         setReading({ ...data, readingId, replayed: true });
-        setStep(reachableFortuneStep(target, true));
+        if (target !== "result") {
+          const url = new URL(window.location.href);
+          url.searchParams.set("step", "result");
+          history.replaceState(history.state, "", url);
+        }
+        setStep("result");
       } catch {
         writeUrl({ step: null, r: null });
         setStep("enter");
@@ -239,8 +212,8 @@ export function FortuneFlow({
         setReading(data);
         setPhase("idle");
         setNeedBirth(false);
-        writeUrl({ step: "talk-1", r: data.readingId });
-        setStep("talk-1");
+        writeUrl({ step: "result", r: data.readingId });
+        setStep("result");
       } catch (error) {
         // 다른 단계로 떠났거나 새 요청이 이어받은 요청의 끝은 화면에 반영하지 않는다.
         if (abort.current !== controller) return;
@@ -289,7 +262,7 @@ export function FortuneFlow({
         void run(url.character);
         return;
       }
-      const next = reachableFortuneStep(url.step, Boolean(shown));
+      const next = url.step !== "enter" && shown ? "result" : reachableFortuneStep(url.step, false);
       // 주소가 가리키는 단계와 보이는 단계가 다르면 주소를 보이는 단계에 맞춘다.
       if (next !== url.step)
         writeUrl({ step: next === "enter" ? null : next, r: shown?.readingId ?? null });
@@ -332,30 +305,6 @@ export function FortuneFlow({
     writeUrl({ c: id });
   }
 
-  function openResult() {
-    writeUrl({ step: "result", r: reading?.readingId ?? null, c: character });
-    setStep("result");
-  }
-
-  function advance() {
-    const talk = talkNumber(step);
-    if (talk === 4) return openResult();
-    const next = nextFortuneStep(step);
-    writeUrl({ step: next });
-    setStep(next);
-  }
-
-  /** 대화의 두 번째 선택지: 바로 다음 이야기를 건너뛰고 그다음 이야기를 먼저 듣는다(마지막 앞에서는 정리로 간다). */
-  function skipAhead() {
-    const talk = talkNumber(step);
-    if (!talk || talk >= 3) return openResult();
-    // 고른 이야기를 기억한다: 최애가 그 선택을 받아 말하고, 결과에서 그 칸이 펼쳐진 채 열린다.
-    setPicked(talk === 1 ? "work" : "luck");
-    const next = `talk-${talk + 2}` as FortuneStep;
-    writeUrl({ step: next });
-    setStep(next);
-  }
-
   if (under14) return <Under14 locale={locale} />;
 
   if (restoring)
@@ -369,6 +318,8 @@ export function FortuneFlow({
         character={character}
         readingId={reading.readingId}
         at={ask}
+        useQuestionContext={questionSeed.contextTopic}
+        initialQuestion={ask.step === "write" ? questionSeed.text : undefined}
         result={reading.result.locked ? undefined : text("scoreGrade", { score: reading.result.score, grade: locale === "ko" ? reading.result.grade.name : text(gradeKey(reading.result.score)) })}
       />
     );
@@ -380,72 +331,21 @@ export function FortuneFlow({
         character={character}
         backHref={`/chemi?locale=${locale}`}
         onAsk={() => askGo({ step: "result" })}
+        onFieldAsk={(topic, question, useContext) => {
+          setQuestionSeed({ text: question, contextTopic: useContext ? topic : undefined });
+          askGo({ step: "write", topic });
+        }}
         paidPreview={paidPreview}
-        focus={picked}
       />
     );
 
-  const talk = talkNumber(step);
-  const result = reading && !reading.result.locked ? reading.result : null;
-  // 4/4 행운 칸 그림(색·숫자·방향·시간 틀)은 그 단계에서야 그려져, 늦게 받으면 틀 없이 숫자·바늘만 보였다(12/02 사용자 캡처).
-  // 결과가 나온 첫 단계부터 미리 받아 둔다.
-  if (result) for (const asset of luckAssets) preload(`/images/chemi/fortune-luck/${asset}.webp`, { as: "image" });
-  // 창하는 2~4단계마다 다른 원화(차분·웃음·챙김)가 이미 있어, 같은 구도의 원화를 쓰는 첫 단계에만 표정을 겹친다.
-  const expression = !talk || !result || (character === "changha" && talk > 1) ? null
-    : talk === 1 ? expressionFor.firstReveal
-    : talk === 2 ? (result.fields.people >= 80 ? expressionFor.good : expressionFor.low)
-    : talk === 3 ? (result.fields.work >= 80 ? expressionFor.good : expressionFor.low)
-    : expressionFor.luck;
-  const lineInput = result && {
-    score: result.score,
-    grade: result.grade.name,
-    work: result.fields.work,
-    money: result.fields.money,
-    people: result.fields.people,
-    luckyHour: result.luck.luckyHour,
-    color: result.luck.color,
-  };
-  // 4/4 는 2/4 에서 건너뛰어 왔으면 그때의 보조 선택지, 아니면 3/4 의 강조 선택지를 누르고 온 장면이다.
-  const lastAsk = talk === 4 && lineInput
-    ? picked === "luck" ? fortuneChoiceKey(2, "skip", lineInput) : fortuneChoiceKey(3, "next", lineInput)
-    : null;
   const entering = step === "enter" && !needBirth;
-  const line =
-    step === "calc"
-      ? fortuneCalcLine(character)
-      : talk && lineInput
-        ? fortuneTalkLine(character, talk, lineInput, reading?.styled?.headline, picked, lastAsk)
-        : needBirth
-          ? fortuneEnterLine(character, koNickname, "birth")
-          : koNickname
-            ? fortuneEnterLine(character, koNickname)
-            : text(`fortuneEnter_${character}`);
-
-  const wideArt =
-    character === "changha"
-      ? `${art}/${talk ? "fortune-v1" : "fortune-changha-banner-v2"}.webp`
-      : `${art}/fortune-${character}-wide-v2.webp`;
-  const mobileArt =
-    character === "changha"
-      ? `${art}/${talk ? `fortune-${mobileTalkArt[talk - 1]}-v1` : "fortune-portrait-v2"}.webp`
-      : `${art}/fortune-${character}-v2.webp`;
-  const face =
-    character === "changha" && talk && talk > 1
-      ? `${art}/fortune-${mobileTalkArt[talk - 1]}-v1.webp`
-      : null;
-
-  // 입장에서는 '응, 봐 줘', 대화에서는 다음 말로 가는 강조 버튼 하나만 둔다.
-  // 대화 선택지는 바로 앞 대사를 받아 묻는 말이고, 다음 대사가 그 답이 되도록 등급·점수 구간을 보고 고른다(lines.ts).
-  // 한국어는 최애마다 다른 글자, 다른 언어는 같은 질문의 공통 글자(fortuneAsk_*)를 쓴다.
-  const choiceLabel = (slot: "next" | "skip", key: (typeof talkChoice)[number]) => {
-    const ask = talk && lineInput ? fortuneChoiceKey(talk, slot, lineInput) : null;
-    if (!ask || !talk || !lineInput) return text(key);
-    return locale === "ko" ? fortuneChoiceLabel(character, talk, slot, lineInput) ?? text(key) : text(`fortuneAsk_${ask}`);
-  };
-  const primaryLabel = entering ? text("readFortune") : talk ? choiceLabel("next", talkChoice[talk - 1]) : null;
-
-
-
+  const line = step === "calc" ? fortuneCalcLine(character)
+    : needBirth ? fortuneEnterLine(character, koNickname, "birth")
+    : koNickname ? fortuneEnterLine(character, koNickname)
+    : text(`fortuneEnter_${character}`);
+  const wideArt = character === "changha" ? `${art}/fortune-changha-banner-v2.webp` : `${art}/fortune-${character}-wide-v2.webp`;
+  const mobileArt = character === "changha" ? `${art}/fortune-portrait-v2.webp` : `${art}/fortune-${character}-v2.webp`;
   return (
     <div className={styles.page} data-fortune-flow={step}>
       <div className={styles.chips}>
@@ -457,7 +357,7 @@ export function FortuneFlow({
           className={styles.round}
           onClick={exitFortune}
         />
-        <SceneSound content="fortune" locale={locale} reveal={talk === 1 && expression !== null} />
+        <SceneSound content="fortune" locale={locale} reveal={false} />
         {step === "enter" ? (
           <>
             <div className={styles.pick} role="group" aria-label={text("favorite")}>
@@ -482,20 +382,6 @@ export function FortuneFlow({
             <FanText role="label" className={styles.nameChip}>
               {name}
             </FanText>
-            {talk && (
-              <FanText as="time" role="meta">
-                {kstDate(day)}
-              </FanText>
-            )}
-            {talk && (
-              <FanAction
-                variant="text"
-                className={styles.skip}
-                onClick={openResult}
-              >
-                <ReadingText id="skip" />
-              </FanAction>
-            )}
           </>
         )}
       </div>
@@ -505,12 +391,6 @@ export function FortuneFlow({
             <source media="(min-width: 48rem)" srcSet={landscapeSrcSet(wideArt)} />
             <img src={mobileArt} alt={text("cloudArt", { name })} />
           </picture>
-          <SceneExpression
-            scene="fortune"
-            character={character}
-            portrait={character === "changha" ? `${art}/fortune-portrait-v1.webp` : mobileArt}
-            expression={expression}
-          />
           {step === "enter" && photoToCharacter[character] && (
             <SceneVideo src={`/public-assets/cms-assets/chemi/video/${character}-photo-to-character-${photoToCharacter[character]}`} once mobileOnly objectPosition="center 25%" />
           )}
@@ -533,7 +413,7 @@ export function FortuneFlow({
             }
           />
         ) : (
-          <div className={styles.controls} data-luck={talk === 4 && result ? "" : undefined}>
+          <div className={styles.controls}>
             {entering && (
               <div className={styles.title}>
                 <FanHeading as="h1"><ReadingTitle id="fortune" /></FanHeading>
@@ -546,44 +426,11 @@ export function FortuneFlow({
             {step === "calc" && participation && (
               <FanText role="meta">{text(`${participation.period}Views`, { count: participation.count.toLocaleString(locale) })}</FanText>
             )}
-            {talk === 1 && result && (
-              <div className={styles.card}>
-                <div className={styles.score}>
-                  <FanNumber size="xl" locale={locale} value={result.score} />
-                  <FanHeading as="h2">{result.grade.name}</FanHeading>
-                </div>
-                <FanText role="meta">
-                  {seoulDate(locale, { month: "long", day: "numeric", weekday: "long" }, day)}{" "}
-                  · {text("pillarDay", { pillar: pillarLabel(result.evidence.dayPillar, locale) })}
-                </FanText>
-                {reading?.styled?.headline && (
-                  <FanText role="item">{reading.styled.headline}</FanText>
-                )}
-              </div>
-            )}
-            {talk === 3 && result && (
-              <div className={styles.rows}>
-                {(
-                  [
-                    [text("work"), result.fields.work],
-                    [text("money"), result.fields.money],
-                  ] as const
-                ).map(([label, value]) => (
-                  <div className={styles.row} key={label}>
-                    <FanText role="meta">{label}</FanText>
-                    <FanNumber locale={locale} value={value} />
-                    <FanGauge label={label} max={100} value={value} />
-                  </div>
-                ))}
-              </div>
-            )}
             <section className={styles.dialog} aria-live="polite">
-              <p className={styles.who} data-face={face ? "" : undefined}>
-                {face && <img className={styles.face} src={face} alt="" />}
+              <p className={styles.who}>
                 <FanText as="strong" role="item">
                   {name}
                 </FanText>
-                {talk && <FanText role="meta">{talk}/4</FanText>}
               </p>
               <FanText as="p" role="body">
                 {line}
@@ -596,49 +443,7 @@ export function FortuneFlow({
                 )}
               </FanText>
             </section>
-            {talk === 4 && result && (
-              <dl className={styles.luck}>
-                {(
-                  [
-                    ["color", text("color"), luckValue(result.luck.color, locale)],
-                    ["number", text("number"), result.luck.number],
-                    ["direction", text("direction"), luckValue(result.luck.direction, locale)],
-                    [
-                      "time",
-                      text("luckyTime"),
-                      result.luck.luckyHour &&
-                        text("hourRange", { start: result.luck.luckyHour.start, end: result.luck.luckyHour.end }),
-                    ],
-                  ] as const
-                ).map(
-                  ([asset, label, value]) =>
-                    value != null && (
-                      <div key={asset}>
-                        <div className={styles.luckArt} aria-hidden="true">
-                          <img src={`/images/chemi/fortune-luck/${asset}.webp`} alt="" />
-                          {asset === "color" && Object.hasOwn(luckColors, result.luck.color) && (
-                            <span className={styles.gem} style={{ "--gem-color": luckColors[result.luck.color] } as CSSProperties} />
-                          )}
-                          {asset === "number" && <FanNumber className={styles.luckDigit} locale={locale} value={result.luck.number} />}
-                          {asset === "direction" && Object.hasOwn(luckAngles, result.luck.direction) && (
-                            <span className={styles.needle} style={{ "--luck-angle": `${luckAngles[result.luck.direction]}deg` } as CSSProperties} />
-                          )}
-                          {asset === "time" && result.luck.luckyHour && (
-                            <span className={styles.hand} style={{ "--luck-angle": `${result.luck.luckyHour.start * 30}deg` } as CSSProperties} />
-                          )}
-                        </div>
-                        <FanText as="dt" role="meta">
-                          {label}
-                        </FanText>
-                        <FanText as="dd" role="item">
-                          {value}
-                        </FanText>
-                      </div>
-                    ),
-                )}
-              </dl>
-            )}
-            {primaryLabel && (
+            {entering && (
               <div className={styles.choices}>
                 {entering && (
                   <FanAction variant="neutral" href={`/chemi?locale=${locale}`}>
@@ -647,15 +452,10 @@ export function FortuneFlow({
                 <FanAction
                   variant="primary"
                   disabled={entering && !ready}
-                  onClick={() => (entering ? start() : advance())}
+                  onClick={start}
                 >
-                  {primaryLabel}
+                  {text("readFortune")}
                 </FanAction>
-                {talk && talk < 4 && (
-                  <FanAction variant="neutral" onClick={skipAhead}>
-                    {choiceLabel("skip", talkChoice[talk as 1 | 2 | 3])}
-                  </FanAction>
-                )}
               </div>
             )}
           </div>

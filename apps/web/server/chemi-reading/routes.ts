@@ -502,7 +502,18 @@ export async function rewardRoute(
                   day,
                 ),
               }
-            : self;
+            : {
+                ...self,
+                // Keep the chart used for this reading, independently of later profile edits.
+                chart: {
+                  pillars: chart.pillars,
+                  timeKnown: chart.timeKnown,
+                  locked: chart.locked,
+                  lockReason: chart.lockReason,
+                  termBoundary: chart.termBoundary,
+                  solarTerm: null,
+                },
+              };
           version = FORTUNE_TABLE_VERSION;
         } else if (input.content === "star") {
           if (partner) {

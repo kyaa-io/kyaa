@@ -123,6 +123,8 @@ type AskSceneProps = {
   at: AskLocation;
   /** 결과 화면에서 온 질문의 '이 결과' 칩 뒤에 붙는 결과 이름(예: 82점). */
   result?: string;
+  initialQuestion?: string;
+  useQuestionContext?: AskTopic;
 };
 
 export function AskScene(props: AskSceneProps) {
@@ -132,7 +134,7 @@ export function AskScene(props: AskSceneProps) {
   return <AskConversation {...props} character={chosen ?? props.character} />;
 }
 
-function AskConversation({ locale, content, character, readingId, at, result }: AskSceneProps) {
+function AskConversation({ locale, content, character, readingId, at, result, initialQuestion, useQuestionContext }: AskSceneProps) {
   const text = useReadingCopy();
   const { ready, getAccessToken } = useByUsAuth();
   const [state, setState] = useState<AskState | null>(null);
@@ -147,7 +149,7 @@ function AskConversation({ locale, content, character, readingId, at, result }: 
     return () => window.clearTimeout(timer);
   }, [draft]);
   const [blocked, setBlocked] = useState<Thread | null>(null);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialQuestion ?? "");
   const [sheet, setSheet] = useState<"history" | "share" | "extra" | null>(null);
   // 포인트로 하나 더 묻기로 한 뒤 다음 질문 하나에만 켠다. 답을 받거나 실패하면 끈다.
   const [extra, setExtra] = useState(false);
@@ -227,7 +229,7 @@ function AskConversation({ locale, content, character, readingId, at, result }: 
         body: JSON.stringify(
           next.followOf
             ? { threadId: next.followOf, question: next.question }
-            : { threadId: next.threadId, readingId, character, content, topic: next.topic, question: next.question, ...(extra ? { extra: true } : {}) },
+            : { threadId: next.threadId, readingId, character, content, topic: next.topic, question: next.question, ...(useQuestionContext && next.topic === useQuestionContext ? { useQuestionContext: true } : {}), ...(extra ? { extra: true } : {}) },
         ),
       });
       const body = (await response.json()) as { thread?: Thread; state?: AskState; blocked?: { klass: string; answer: string }; error?: { code: string } };

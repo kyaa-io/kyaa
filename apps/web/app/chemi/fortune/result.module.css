@@ -135,7 +135,7 @@
   display: grid;
   gap: var(--space-3);
 }
-/* 분야 점수: 한 판에 6줄(이름 · 점수 · 막대 · 펼침). 줄 높이 48, 줄 사이는 구분선. */
+/* 분야 카드의 점수 열과 막대를 정렬한다. */
 .fields {
   display: grid;
   margin: 0;
@@ -148,7 +148,7 @@
 }
 .fieldRow {
   display: grid;
-  grid-template-columns: 4rem 2.5rem minmax(0, 1fr) auto;
+  grid-template-columns: minmax(5rem, 1fr) 2.5rem minmax(0, 2fr);
   align-items: center;
   gap: var(--space-1) var(--space-3);
   box-sizing: border-box;
@@ -160,24 +160,14 @@
   color: var(--color-ink);
   font: inherit;
   text-align: start;
-  cursor: pointer;
-}
-.fieldRow:focus-visible {
-  outline: var(--focus-width) solid var(--color-focus);
-  outline-offset: var(--focus-offset);
-  border-radius: var(--radius-small);
-}
-.fieldChevron {
-  color: var(--color-muted);
-  transition: transform var(--motion-control) var(--motion-easing);
-}
-.fieldRow[aria-expanded="true"] .fieldChevron {
-  transform: rotate(180deg);
 }
 .fieldMore {
   display: grid;
   gap: var(--space-1);
   padding-bottom: var(--space-3);
+}
+.fieldMore button {
+  justify-self: start;
 }
 .fieldMore p {
   margin: 0;
@@ -545,4 +535,10 @@
 }
 .mobileCta {
   composes: mobileDock from "../../../features/chemi/ui/result/result-actions.module.css";
+}
+
+.contextChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }

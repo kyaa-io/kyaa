@@ -1,5 +1,9 @@
 "use client";
 
+import { contextLabels, questionContext, type ContextValue } from "@/features/chemi/domain/question-context";
+import { FanSheet } from "@/components/fan-ui/fan-dialog";
+import { askExamples, type AskTopic } from "@/features/chemi/ask/lines";
+import { FortuneManse } from "./manse";
 import { FortuneHero } from "./hero";
 import { exitFortune } from "./exit";
 import { AffinityBadge } from "@/features/chemi/ui/affinity-badge";
@@ -7,10 +11,11 @@ import { useReadingCopy } from "@/features/chemi/i18n/reading-ui";
 import { ReadingText } from "@/features/chemi/i18n/reading-ui";
 import { useEffect, useRef, useState } from "react";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
-import { ChevronDown, ChevronLeft, ChevronRight } from "@/components/fan-ui/fan-icons";
+import { ChevronLeft, ChevronRight, LockKeyhole } from "@/components/fan-ui/fan-icons";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
-import { FanCollapsible, FanCollapsibleTrigger, FanDisclosure } from "@/components/fan-ui/fan-collapsible";
+import { FanDisclosure } from "@/components/fan-ui/fan-collapsible";
 import { FanState } from "@/components/fan-ui/fan-state";
+import { FanAvatarRail } from "@/components/fan-ui/fan-avatar-rail";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanNumber } from "@/components/fan-ui/fan-number";
 import { FanText } from "@/components/fan-ui/fan-text";
@@ -35,8 +40,8 @@ import { sendGa4EventSoon } from "@/features/analytics/client/ga4-client";
 import { daypartKey, daypartLine } from "./daypart-copy";
 import { flowKey, gradeKey, luckValue, periodKey } from "./deep/copy";
 import { englishFortuneBasis, englishFortuneFlow, englishFortuneVoice, englishHeadline, englishSpirits, englishStages } from "./result.en";
-import { fortuneBasis, fortuneFieldDetail, fortuneFieldNote, fortuneFlow } from "./depth";
-import { fortuneCoordi, fortuneOverview, fortunePeriodHours, localizedCoordi, localizedFieldNote, localizedFieldTip, localizedOverview, localizedPeriodHours, localizedRankLine } from "./more";
+import { fortuneBasis, fortuneFieldDetail, fortuneFlow } from "./depth";
+import { fortuneCoordi, fortuneOverview, fortunePeriodHours, localizedCoordi, localizedFieldNote, localizedOverview, localizedPeriodHours } from "./more";
 import { SaveResultImage } from "@/features/chemi/ui/result/save-result-image";
 import { fortuneCharacters, fortuneTalkLine, type FortuneCharacterId } from "./lines";
 import { parseNewFortune, todayKst, type FortuneReading as Reading } from "./reading";
@@ -64,15 +69,16 @@ import { useChemiFeatures } from "@/features/chemi/domain/features";
 import { creatorName } from "@/features/fanpage/domain/creator-names";
 import { MileageText } from "@/components/fan-ui/mileage-amount";
 
-const exampleKeys = {
-  fandom: ["depthFandomA", "depthFandomB"],
-  people: ["depthPeopleA", "depthPeopleB"],
-  work: ["depthWorkA", "depthWorkB"],
-  rest: ["depthRestA", "depthRestB"],
-  love: ["depthLoveA", "depthLoveB"],
-  money: ["depthMoneyA", "depthMoneyB"],
-} as const;
-const voiceKeys = { changha: "depthChangha", elina: "depthElina", yuna: "depthYuna", dosa: "depthDosa" } as const;
+const topics = { work: "work", money: "money", love: "love", rest: "free", people: "people" } as const;
+type Field = keyof typeof topics;
+
+const premiumExamplesKo: Record<Field, readonly string[]> = {
+  work: ["이번 달 일을 바꿔도 될까?", "시험이나 마감 앞두고 뭘 챙길까?", "윗사람과 어떻게 이야기할까?"],
+  money: ["이번 달 큰 지출 괜찮을까?", "돈의 흐름이 좋은 때는 언제일까?", "부업을 시작하기 전에 뭘 살필까?"],
+  love: ["먼저 연락해도 될까?", "지금 만나는 사람과 어떤 점을 살필까?", "새 인연을 만나려면 뭘 돌아볼까?"],
+  rest: ["이번 주 힘을 어디에 아낄까?", "쉬기 좋은 날은 언제일까?", "잠들기 전 어떻게 쉬어 볼까?"],
+  people: ["이 사람과 어느 정도 거리를 둘까?", "다툰 친구에게 어떻게 말을 걸까?", "새 모임에서 어떻게 어울릴까?"],
+};
 
 export function FortuneResult({
   locale,
@@ -81,6 +87,7 @@ export function FortuneResult({
   pending = false,
   backHref,
   onAsk: askHandler,
+  onFieldAsk,
   character = "changha",
   paidPreview = false,
   focus = null,
@@ -100,6 +107,7 @@ export function FortuneResult({
   pending?: boolean;
   /** 내 풀이를 볼 때만 준다: 주 버튼이 이 결과로 질문하기가 된다. */
   onAsk?: () => void;
+  onFieldAsk?: (topic: AskTopic, question: string, useContext: boolean) => void;
 }) {
   const uiText = useReadingCopy();
   const mobileAction = useMobileResultAction();
@@ -115,6 +123,41 @@ export function FortuneResult({
   /** 오늘 이 최애의 3P 가 패스포트가 없어 보류됐는지(chemi_rewards_today.pending). */
   const [passportPending, setPassportPending] = useState(false);
   /** 남은 질문 수. 못 읽었으면 null 이고 배지를 그리지 않는다. */
+  const [questionField, setQuestionField] = useState<Field | null>(null);
+  const [contextValue, setContextValue] = useState<ContextValue | "">("");
+  const [contextConsent, setContextConsent] = useState(false);
+  const [contextBusy, setContextBusy] = useState(false);
+  const [contextError, setContextError] = useState(false);
+  const [suggestion, setSuggestion] = useState("");
+  function openQuestion(field: Field, example = "") {
+    setQuestionField(field);
+    setSuggestion(example);
+    setContextValue("");
+    setContextConsent(false);
+    setContextError(false);
+  }
+  async function continueQuestion(field: Field, question: string) {
+    if (!onFieldAsk || contextBusy || (contextValue && !contextConsent)) return;
+    if ((field === "work" || field === "love") && contextValue) {
+      setContextBusy(true);
+      setContextError(false);
+      try {
+        const response = await fetch("/api/chemi/profile/question-context", {
+          method: "PUT",
+          headers: { Authorization: `Bearer ${await getAccessToken()}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ topic: field, value: contextValue, consent: true }),
+        });
+        if (!response.ok) throw Error();
+      } catch {
+        setContextError(true);
+        return;
+      } finally {
+        setContextBusy(false);
+      }
+    }
+    setQuestionField(null);
+    onFieldAsk(topics[field], question, Boolean(contextValue));
+  }
   const [askLeft, setAskLeft] = useState<number | null>(null);
   const name = creatorName(character, locale);
   useEffect(() => {
@@ -337,6 +380,8 @@ export function FortuneResult({
       </section>
     );
   }
+  if (reading?.result.locked && reading.result.chart)
+    return <article className={styles.layout} data-fortune-result="">{toolbar}<div className={styles.main}><FortuneManse locale={locale} result={reading.result} name={name} /></div></article>;
   if (status === "empty" || !reading || reading.result.locked)
     return (
       <FanState
@@ -353,13 +398,17 @@ export function FortuneResult({
     (korean ? reading.styled?.headline || dayHeadline(result.evidence.tenGod, result.grade.name)
       : englishHeadline(result.score, result.evidence.tenGod)) || grade;
   const fields = [
-    [uiText("people"), "people", result.fields.people],
-    [uiText("work"), "work", result.fields.work],
-    [uiText("health"), "rest", result.fields.rest],
-    [uiText("love"), "love", result.fields.love],
+    [korean ? "일·학업" : uiText("work"), "work", result.fields.work],
     [uiText("money"), "money", result.fields.money],
+    [uiText("love"), "love", result.fields.love],
+    [korean ? "건강·쉼" : uiText("health"), "rest", result.fields.rest],
+    [uiText("people"), "people", result.fields.people],
   ] as const;
-  // 요약 한 줄은 가장 높은 분야와 가장 낮은 분야에만 단다(점수가 같으면 앞 분야 하나).
+  const premium = Boolean(onAsk && onFieldAsk);
+  const premiumLabel = korean ? "프리미엄 질문" : uiText("askFromResult");
+  const examplesFor = (field: Field) => korean
+    ? premiumExamplesKo[field]
+    : askExamples(topics[field], character, locale).slice(0, 3);
   const highest = fields.reduce((a, b) => (b[2] > a[2] ? b : a))[1];
   const lowest = fields.reduce((a, b) => (b[2] < a[2] ? b : a))[1];
   const best = Math.max(...Object.values(result.periods));
@@ -433,7 +482,7 @@ export function FortuneResult({
       {...(onAsk ? { onClick: onAsk } : { href: `/chemi?locale=${locale}` })}
     >
       <ReadingText id={onAsk ? "askFromResult" : "otherFortunes"} />
-      {onAsk && askLeft ? <FanText role="meta" className={styles.askCount}>{uiText("askCount", { count: askLeft })}</FanText> : null}
+      {onAsk && askLeft !== null ? <FanText role="meta" className={styles.askCount}>{uiText("askCount", { count: askLeft })}</FanText> : null}
     </FanAction>
   );
 
@@ -444,6 +493,20 @@ export function FortuneResult({
     <article data-fortune-result="" className={styles.layout}>
       {toolbar}
       <div className={styles.main}>
+        {result.chart && (
+          <FanAvatarRail
+            locale={locale}
+            label={uiText("favorite")}
+            current={character}
+            items={fortuneCharacters.filter(({ id }) => id !== "dosa").map(({ id }) => ({
+              key: id,
+              name: creatorName(id, locale),
+              image: { src: `/chemi/fortune/avatar-${id}-v1.jpg` },
+              href: `/chemi/fortune?locale=${locale}&c=${id}`,
+            }))}
+          />
+        )}
+        <FortuneManse key={reading.readingId} locale={locale} result={result} name={name} />
         <header className={styles.head}>
           <FanText as="p" role="meta">
             {uiText("todayBy", { pillar: localizedDayPillar(locale, result.evidence.dayPillar), name })}
@@ -452,7 +515,7 @@ export function FortuneResult({
           {merged ? (
             <div className={styles.headScore}>
               {!rest && <FanNumber size="xl" locale={locale} value={result.score} />}
-              <FanHeading as="h1">{headline}</FanHeading>
+              <FanHeading as={result.chart ? "h2" : "h1"}>{headline}</FanHeading>
             </div>
           ) : (
             <>
@@ -460,7 +523,7 @@ export function FortuneResult({
                 {!rest && <FanNumber size="xl" locale={locale} value={result.score} />}
                 <FanText as="p" role="item" className={styles.grade}>{grade}</FanText>
               </div>
-              <FanHeading as="h1">{headline}</FanHeading>
+              <FanHeading as={result.chart ? "h2" : "h1"}>{headline}</FanHeading>
             </>
           )}
           <FortuneHero character={character} />
@@ -480,6 +543,78 @@ export function FortuneResult({
             )}
           </div>}
         </section>}
+        <section className={`${styles.section} ${styles.fieldsSec}`}>
+          <FanHeading><ReadingText id="areas" /></FanHeading>
+          <ul className={styles.fields}>
+            {fields.map(([label, key, value]) => {
+              const rank = key === highest ? "highest" : key === lowest ? "lowest" : null;
+              const detail = fortuneFieldDetail(key, value, { ...result.evidence, voice: character }, rank, false);
+              return (
+                <li data-row="" id={`fortune-${key}`} key={key}>
+                  <div className={styles.fieldRow}>
+                    <FanText role="label">{label}</FanText>
+                    <FanNumber locale={locale} value={value} />
+                    <span className={styles.bar} data-top={key === highest || undefined} aria-hidden="true">
+                      <i style={{ width: `${value}%` }} />
+                    </span>
+                  </div>
+                  <div className={styles.fieldMore}>
+                    <FanText as="p" role="body">{localizedFieldNote(key, value, say)}</FanText>
+                    {korean && detail.basis && <details>
+                      <summary>풀이 근거</summary>
+                      <FanText as="p" role="meta">{detail.basis}</FanText>
+                    </details>}
+                    {premium && <FanAction variant="neutral" size="sm" onClick={() => openQuestion(key)}>{premiumLabel}</FanAction>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          {premium && (
+            <section className={styles.section}>
+              <FanHeading>{korean ? "이어서 물어볼 질문" : uiText("askFromResult")}</FanHeading>
+              {examplesFor("love").map((example) => (
+                <FanAction key={example} variant="neutral" leadingIcon={<FanIcon icon={LockKeyhole} />} onClick={() => openQuestion("love", example)}>
+                  {example}
+                </FanAction>
+              ))}
+            </section>
+          )}
+        </section>
+        {premium && questionField && <FanSheet
+          open
+          onOpenChange={(open) => { if (!open && !contextBusy) setQuestionField(null); }}
+          title={`${fields.find(([, key]) => key === questionField)?.[0]} · ${premiumLabel}`}
+          closeLabel={uiText("close")}
+          trackHistory={false}
+        >
+          {korean && <FanText as="p" role="meta">질문 1개 사용</FanText>}
+          {askLeft !== null && <FanText as="p" role="meta">{uiText("askCount", { count: askLeft })}</FanText>}
+          {(questionField === "work" || questionField === "love") && <fieldset disabled={contextBusy} className={styles.section}>
+            <legend>{questionField === "work" ? (korean ? "직업 형태 (선택)" : "Work status (optional)") : (korean ? "연애 상태 (선택)" : "Relationship status (optional)")}</legend>
+            <div className={styles.contextChips}>
+              {questionContext[questionField].map((value) => (
+                <FanAction key={value} variant="neutral" size="sm" aria-pressed={contextValue === value} onClick={() => { setContextValue(value); setContextConsent(false); }}>
+                  {contextLabels[value][korean ? "ko" : "en"]}
+                </FanAction>
+              ))}
+              <FanAction variant="neutral" size="sm" aria-pressed={!contextValue} onClick={() => { setContextValue(""); setContextConsent(false); }}>
+                {korean ? "말하지 않을래" : "Prefer not to say"}
+              </FanAction>
+            </div>
+            {contextValue && <label>
+              <input type="checkbox" checked={contextConsent} onChange={(event) => setContextConsent(event.target.checked)} />
+              {korean ? "질문 풀이에만 사용하도록 저장하는 데 동의해요. MY에서 언제든 지울 수 있어요." : "I agree to save this for question readings. I can delete it in MY."}
+            </label>}
+          </fieldset>}
+          {contextError && <p role="alert">{uiText("saveFailed")}</p>}
+          <div className={styles.section}>
+            {(suggestion ? [suggestion] : examplesFor(questionField)).map((example) => (
+              <FanAction key={example} variant="neutral" disabled={contextBusy || Boolean(contextValue && !contextConsent)} onClick={() => void continueQuestion(questionField, example)}>{example}</FanAction>
+            ))}
+            <FanAction disabled={contextBusy || Boolean(contextValue && !contextConsent)} onClick={() => void continueQuestion(questionField, "")}>{uiText("askTopicFree")}</FanAction>
+          </div>
+        </FanSheet>}
         <section id="fortune-flow" className={`${styles.section} ${styles.flowSec}`}>
           <FanHeading><ReadingText id="todayFlow" /></FanHeading>
           <FanText as="p" role="body">{korean ? fortuneFlow(result.grade.name, { ...result.evidence, voice: character }) : englishFortuneFlow(uiText(flowKey(result.score)), result.evidence)}</FanText>
@@ -604,51 +739,6 @@ export function FortuneResult({
           </FanText>
           {!mobileAction && <div className={styles.cta}>{primaryAction}</div>}
           <div className={styles.desktopOnly}>{actions}</div>
-        </section>
-        <section className={`${styles.section} ${styles.fieldsSec}`}>
-          <FanHeading><ReadingText id="areas" /></FanHeading>
-          <ul className={styles.fields}>
-            {fields.map(([label, key, value]) => {
-              const [first, second] = exampleKeys[key];
-              const rank = key === highest ? "highest" : key === lowest ? "lowest" : null;
-              const fieldNote = korean ? fortuneFieldNote(key, value, character) : localizedFieldNote(key, value, say);
-              const detail = korean ? fortuneFieldDetail(key, value, { ...result.evidence, voice: character }, rank, false) : {
-                basis: null,
-                text: [
-                  fieldNote,
-                  localizedFieldTip(key, value, say),
-                  rank && localizedRankLine(rank, say),
-                ].filter(Boolean).join(" "),
-              };
-              return (
-                <li data-row="" id={`fortune-${key}`} key={key}>
-                  <FanCollapsible
-                    defaultOpen
-                    trigger={({ triggerProps }) => (
-                      <FanCollapsibleTrigger className={styles.fieldRow} {...triggerProps}>
-                        <FanText role="label">{label}</FanText>
-                        <FanNumber locale={locale} value={value} />
-                        <span className={styles.bar} data-top={key === highest || undefined} aria-hidden="true">
-                          <i style={{ width: `${value}%` }} />
-                        </span>
-                        <FanIcon icon={ChevronDown} size={16} className={styles.fieldChevron} />
-                      </FanCollapsibleTrigger>
-                    )}
-                  >
-                    <div className={styles.fieldMore}>
-                      {detail.basis && <FanText as="p" role="meta">{detail.basis}</FanText>}
-                      <FanText as="p" role="body">{detail.text}</FanText>
-                      <FanText as="p" role="label">{uiText(voiceKeys[character])}</FanText>
-                      <ul>
-                        <li data-row=""><FanText role="body">{uiText(first)}</FanText></li>
-                        <li data-row=""><FanText role="body">{uiText(second)}</FanText></li>
-                      </ul>
-                    </div>
-                  </FanCollapsible>
-                </li>
-              );
-            })}
-          </ul>
         </section>
         {paidPreview && <DatePurchase key={character} character={character} locale={locale} />}
         {isToday && (
