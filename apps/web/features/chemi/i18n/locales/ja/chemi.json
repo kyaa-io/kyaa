@@ -507,7 +507,7 @@
     "todayPair": "今日の{name}と私",
     "weekDays": "今週の日：{days}",
     "receivedToday": "{name} · 今日受け取り済み",
-    "passportReward": "{points}のパスポートとスタンプをもらう",
+    "passportReward": "パスポートを受け取って、{points}とスタンプを獲得",
     "candleRoom": "ろうそくの灯る部屋でテーブルの向こうに座る{name}",
     "nthCard": "{slot}枚目のカード",
     "deckSlot": "全{total}枚のうち{slot}枚目",

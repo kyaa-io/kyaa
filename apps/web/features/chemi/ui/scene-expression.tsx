@@ -25,7 +25,9 @@ export const expressionFor = {
 } as const satisfies Record<string, Expression>;
 
 const art: Record<ExpressionScene, (character: string, variant: Exclude<Expression, "neutral">) => string> = {
-  fortune: (character, variant) => `/chemi/fortune/fortune-${character}-${variant}-v2.webp`,
+  fortune: (character, variant) => character === "changha"
+    ? `/chemi/fortune/fortune-changha-gat-expression-${variant === "smile" ? "0" : "1"}-v3.webp`
+    : `/chemi/fortune/fortune-${character}-${variant}-v2.webp`,
   saju: (character, variant) => `/chemi/saju/saju-${character}-${variant}-v1.webp`,
   star: (character, variant) => `/chemi/star/hero-${character}-${variant}-p-v1.webp`,
   tarot: (character, variant) => `/chemi/tarot/scene-${character}-${variant}-p-v1.webp`,

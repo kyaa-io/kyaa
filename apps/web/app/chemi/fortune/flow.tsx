@@ -111,7 +111,7 @@ export function FortuneFlow({
   // 대화 줄은 한국어 표라 별명도 한국어 화면에서만 부른다(다른 언어는 공통 글자).
   const koNickname = locale === "ko" ? nickname : null;
   const [step, setStep] = useState<FortuneStep>("enter");
-  const [questionSeed, setQuestionSeed] = useState<{ text: string; contextTopic?: AskTopic }>({ text: "" });
+  const [questionSeed, setQuestionSeed] = useState<{ text: string; contextTopic?: AskTopic; contextLabel?: string }>({ text: "" });
   const [character, setCharacter] = useState<FortuneCharacterId>("changha");
   const [reading, setReading] = useState<FortuneReading>();
   const [phase, setPhase] = useState<Phase>("idle");
@@ -321,6 +321,7 @@ export function FortuneFlow({
         readingId={reading.readingId}
         at={ask}
         useQuestionContext={questionSeed.contextTopic}
+        questionContextLabel={questionSeed.contextLabel}
         initialQuestion={ask.step === "write" ? questionSeed.text : undefined}
         result={reading.result.locked ? undefined : text("scoreGrade", { score: reading.result.score, grade: locale === "ko" ? reading.result.grade.name : text(gradeKey(reading.result.score)) })}
       />
@@ -333,8 +334,8 @@ export function FortuneFlow({
         character={character}
         backHref={`/chemi?locale=${locale}`}
         onAsk={askEnabled ? () => askGo({ step: "result" }) : undefined}
-        onFieldAsk={askEnabled ? (topic, question, useContext) => {
-          setQuestionSeed({ text: question, contextTopic: useContext ? topic : undefined });
+        onFieldAsk={askEnabled ? (topic, question, useContext, contextLabel) => {
+          setQuestionSeed({ text: question, contextTopic: useContext ? topic : undefined, contextLabel });
           askGo({ step: "write", topic });
         } : undefined}
         paidPreview={paidPreview}
@@ -346,8 +347,8 @@ export function FortuneFlow({
     : needBirth ? fortuneEnterLine(character, koNickname, "birth")
     : koNickname ? fortuneEnterLine(character, koNickname)
     : text(`fortuneEnter_${character}`);
-  const wideArt = character === "changha" ? `${art}/fortune-changha-banner-v2.webp` : `${art}/fortune-${character}-wide-v2.webp`;
-  const mobileArt = character === "changha" ? `${art}/fortune-portrait-v2.webp` : `${art}/fortune-${character}-v2.webp`;
+  const wideArt = character === "changha" ? `${art}/fortune-changha-gat-v3.webp` : `${art}/fortune-${character}-wide-v2.webp`;
+  const mobileArt = character === "changha" ? `${art}/fortune-changha-gat-v3.webp` : `${art}/fortune-${character}-v2.webp`;
   return (
     <div className={styles.page} data-fortune-flow={step}>
       <div className={styles.chips}>

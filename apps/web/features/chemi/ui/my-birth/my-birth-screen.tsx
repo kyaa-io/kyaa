@@ -98,7 +98,7 @@ export function MyBirthScreen({ locale, copy, uses, launch, questionContextEnabl
             <div className={styles.sechead}><FanHeading id="my-birth-partners">{copy.partnersTitle}</FanHeading></div>
             <div className={styles.cardState}>{failLine}</div>
           </FanSurface>}
-          <FanSurface as="section" className={`${styles.card} ${styles.agreed}`} aria-labelledby="my-birth-consent">
+          <FanSurface as="section" className={`${styles.card} ${styles.agreed}`} data-floating-dm-avoid="" aria-labelledby="my-birth-consent">
             <div className={styles.sechead}><FanHeading id="my-birth-consent">{copy.consentTitle}</FanHeading></div>
             <div className={styles.cardState}>{failLine}</div>
           </FanSurface>
@@ -209,7 +209,7 @@ export function MyBirthScreen({ locale, copy, uses, launch, questionContextEnabl
     </ul>
   </FanSurface> : null;
 
-  const consentCard = birth && profile.consent ? <FanSurface as="section" className={`${styles.card} ${styles.agreed}`} aria-labelledby="my-birth-consent">
+  const consentCard = birth && profile.consent ? <FanSurface as="section" className={`${styles.card} ${styles.agreed}`} data-floating-dm-avoid="" aria-labelledby="my-birth-consent">
     <div className={styles.sechead}>
       <FanHeading id="my-birth-consent">{copy.consentTitle}</FanHeading>
       <FanText role="meta" className={styles.push}>{fillCopy(copy.consentDate, { date: kstParts(profile.consent.at).text })}</FanText>
@@ -339,7 +339,7 @@ function BirthSkeleton({ locale, copy, uses, launch, questionContextEnabled = fa
         <div className={styles.sechead}><FanHeading>{copy.partnersTitle}</FanHeading></div>
         <ul className={styles.people}>{[0, 1].map((index) => <li key={index} data-row=""><span className={styles.who}><FanSkeleton width={56} height={24} /><FanSkeleton width={176} height={18} /></span></li>)}</ul>
       </FanSurface>}
-      <FanSurface as="section" className={`${styles.card} ${styles.agreed}`}>
+      <FanSurface as="section" className={`${styles.card} ${styles.agreed}`} data-floating-dm-avoid="">
         <div className={styles.sechead}><FanHeading>{copy.consentTitle}</FanHeading></div>
         <div className={styles.consent}><FanSkeleton width={200} height={20} /></div>
       </FanSurface>

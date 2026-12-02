@@ -46,7 +46,7 @@ import { daypartKey, daypartLine } from "./daypart-copy";
 import { flowKey, gradeKey, luckValue, periodKey } from "./deep/copy";
 import { englishFortuneBasis, englishFortuneFlow, englishFortuneVoice, englishHeadline, englishSpirits, englishStages } from "./result.en";
 import { fortuneBasis, fortuneFieldDetail, fortuneFlow } from "./depth";
-import { fortuneCoordi, fortuneOverview, fortunePeriodHours, localizedCoordi, localizedFieldNote, localizedOverview, localizedPeriodHours } from "./more";
+import { fortuneOverview, localizedFieldNote, localizedOverview } from "./more";
 import { SaveResultImage } from "@/features/chemi/ui/result/save-result-image";
 import { fortuneCharacters, fortuneTalkLine, type FortuneCharacterId } from "./lines";
 import { parseNewFortune, todayKst, type FortuneReading as Reading } from "./reading";
@@ -112,7 +112,7 @@ export function FortuneResult({
   pending?: boolean;
   /** 내 풀이를 볼 때만 준다: 주 버튼이 이 결과로 질문하기가 된다. */
   onAsk?: () => void;
-  onFieldAsk?: (topic: AskTopic, question: string, useContext: boolean) => void;
+  onFieldAsk?: (topic: AskTopic, question: string, useContext: boolean, contextLabel?: string) => void;
 }) {
   const uiText = useReadingCopy();
   const mobileAction = useMobileResultAction();
@@ -161,7 +161,7 @@ export function FortuneResult({
       }
     }
     setQuestionField(null);
-    onFieldAsk(topics[field], question, Boolean(contextValue));
+    onFieldAsk(topics[field], question, Boolean(contextValue), contextValue ? contextLabels[contextValue][locale] : undefined);
   }
   const [askLeft, setAskLeft] = useState<number | null>(null);
   const name = creatorName(character, locale);
@@ -444,7 +444,7 @@ export function FortuneResult({
       work: result.fields.work,
       money: result.fields.money,
       people: result.fields.people,
-      luckyHour: result.luck.luckyHour,
+      luckyHour: null,
       color: result.luck.color,
     });
   // 오늘 날짜의 결과에만 그날의 카드(기념 카드·응원 부적)와 내일·이번 주 줄을 건다.
@@ -492,12 +492,11 @@ export function FortuneResult({
   );
 
   const say = (key: string, values?: Record<string, string | number>) => uiText(key as Parameters<typeof uiText>[0], values);
-  const hoursNote = (key: "morning" | "afternoon" | "night") =>
-    korean ? fortunePeriodHours(key, result.luck, character) : localizedPeriodHours(key, result.luck, say);
   return (
     <article data-fortune-result="" className={styles.layout}>
       {toolbar}
       <div className={styles.main}>
+        <div className={styles.topMain}>
         {result.chart && (
           <FanAvatarRail
             locale={locale}
@@ -548,6 +547,7 @@ export function FortuneResult({
             )}
           </div>}
         </section>}
+        </div>
         <section className={`${styles.section} ${styles.fieldsSec}`}>
           <FanHeading><ReadingText id="areas" /></FanHeading>
           <ul className={styles.fields}>
@@ -567,7 +567,7 @@ export function FortuneResult({
                       <summary>풀이 근거</summary>
                       <FanText as="p" role="meta">{detail.basis}</FanText>
                     </details>}
-                    {premium && <FanAction variant="neutral" size="sm" onClick={() => openQuestion(key)}>{premiumLabel}</FanAction>}
+                    {premium && <FanAction variant="text" size="sm" onClick={() => openQuestion(key)}>{premiumLabel}</FanAction>}
                   </div>
                 </li>
               );
@@ -577,7 +577,7 @@ export function FortuneResult({
             <section className={styles.section}>
               <FanHeading>{korean ? "이어서 물어볼 질문" : uiText("askFromResult")}</FanHeading>
               {examplesFor("love").map((example) => (
-                <FanAction key={example} variant="neutral" leadingIcon={<FanIcon icon={LockKeyhole} />} onClick={() => openQuestion("love", example)}>
+                <FanAction key={example} variant="text" leadingIcon={<FanIcon icon={LockKeyhole} />} onClick={() => openQuestion("love", example)}>
                   {example}
                 </FanAction>
               ))}
@@ -612,7 +612,7 @@ export function FortuneResult({
           {contextError && <p role="alert">{uiText("saveFailed")}</p>}
           <div className={styles.section}>
             {(suggestion ? [suggestion] : examplesFor(questionField)).map((example) => (
-              <FanAction key={example} variant="neutral" disabled={contextBusy || Boolean(contextValue && !contextConsent)} onClick={() => void continueQuestion(questionField, example)}>{example}</FanAction>
+              <FanAction key={example} variant="text" disabled={contextBusy || Boolean(contextValue && !contextConsent)} onClick={() => void continueQuestion(questionField, example)}>{example}</FanAction>
             ))}
             <FanAction disabled={contextBusy || Boolean(contextValue && !contextConsent)} onClick={() => void continueQuestion(questionField, "")}>{uiText("askTopicFree")}</FanAction>
           </div>
@@ -620,7 +620,7 @@ export function FortuneResult({
         <section id="fortune-flow" className={`${styles.section} ${styles.flowSec}`}>
           <FanHeading><ReadingText id="todayFlow" /></FanHeading>
           <FanText as="p" role="body">{korean ? fortuneFlow(result.grade.name, { ...result.evidence, voice: character }) : english ? englishFortuneFlow(uiText(flowKey(result.score)), result.evidence) : uiText(flowKey(result.score))}</FanText>
-          <FanText as="p" role="body">{korean ? fortuneOverview(result.fields, result.luck, character) : localizedOverview(result.fields, result.luck, say)}</FanText>
+          <FanText as="p" role="body">{korean ? fortuneOverview(result.fields, { luckyHour: null, restHour: null }, character) : localizedOverview(result.fields, { luckyHour: null, restHour: null }, say)}</FanText>
         </section>
         <section id="fortune-times" className={`${styles.section} ${styles.timesSec}`}>
           <FanHeading><ReadingText id="timeWindow" /></FanHeading>
@@ -645,11 +645,6 @@ export function FortuneResult({
                   open={openDayparts[key]}
                   text={korean ? daypartLine(key, result.periods[key], character) : uiText(daypartKey(key, result.periods[key]))}
                 />
-                {hoursNote(key) && (
-                  <FanText as="p" role="body">
-                    {hoursNote(key)}
-                  </FanText>
-                )}
               </div>
             ))}
           </div>
@@ -717,11 +712,6 @@ export function FortuneResult({
                 ),
             )}
           </dl>
-          <FanText as="p" role="body">
-            {korean
-              ? fortuneCoordi(result.luck, character)
-              : localizedCoordi(luckValue(result.luck.color, locale), luckValue(result.luck.item, locale), luckValue(result.luck.direction, locale), say)}
-          </FanText>
         </section>
         <section className={`${styles.panel} ${styles.whyPanel}`}>
           <FanDisclosure label={uiText("whyScore")}>
@@ -732,7 +722,6 @@ export function FortuneResult({
       </div>
       <aside className={styles.side}>
         <section className={styles.reaction}>
-          <img src={`/chemi/fortune/avatar-${character}-v1.jpg`} alt="" />
           <FanText as="strong" role="item" className={styles.said}>
             {uiText("theirWords", { name })}
           </FanText>
