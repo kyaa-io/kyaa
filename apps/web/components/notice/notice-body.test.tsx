@@ -9,6 +9,26 @@ vi.mock("@/components/byus-session-provider", () => ({ useByUsSession: () => ({ 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("NoticeBody", () => {
+  it("opens a post brought over from Instagram with its mirrored cover and shows the address as the source card", () => {
+    const reel = "https://www.instagram.com/aya40099/p/DgAVk8STg50/", image = "/api/public/notice-media/d8722660-c4ad-44e2-8625-580c44080075";
+    const document = { type: "doc" as const, content: [
+      { type: "paragraph", content: [{ type: "text", text: "انتو بتستخدمو اي 😊" }] },
+      { type: "paragraph", attrs: { sourceCover: { href: reel, image } }, content: [{ type: "text", text: reel, marks: [{ type: "link", attrs: { href: reel } }] }] },
+    ] };
+    const shown = render(<NoticeBody locale="ko" document={document} />);
+    const cover = screen.getByRole("link", { name: "Instagram에서 보기, 새 창" });
+    expect(cover).toHaveAttribute("href", reel);
+    expect(cover.querySelector("img")).toHaveAttribute("src", image);
+    const source = screen.getByRole("link", { name: "@aya40099, Instagram에서 보기, 새 창" });
+    expect(source).toHaveAttribute("href", reel);
+    expect(source.querySelector("img")).toHaveAttribute("src", "/images/guest-home/instagram.svg");
+    expect(cover.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(shown.container).not.toHaveTextContent(reel);
+    shown.unmount();
+    render(<NoticeBody locale="ja" document={document} />);
+    expect(screen.getByRole("link", { name: "@aya40099, Instagramで見る, 新しいウィンドウで開く" })).toBeTruthy();
+  });
+
   it("draws an address line that carries a saved preview as one article card, and a plain line otherwise", () => {
     const href = "https://news.example/article/1";
     const card = { href, title: "팬덤 플랫폼 꺄, 'KYAA WAVE' 개최", siteName: "한국경제", image: "https://assets.example/a.webp" };

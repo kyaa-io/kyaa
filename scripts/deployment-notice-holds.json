@@ -242,5 +242,8 @@
   ],
   "wave7-fanpage-header": [
     "release-notes/2026-12-02-fanpage-header-photo-height.json"
+  ],
+  "instagram-post-cover": [
+    "release-notes/2026-12-04-instagram-post-cover.json"
   ]
 }

@@ -17,6 +17,10 @@ import { isPrivateNoticeImage } from "@/server/notice/notice-domain";
 import { BodyLink } from "@/features/content-safety/ui/linkified-text";
 import { linkifyDocument } from "@/features/content-safety/domain/linkify";
 import { LINK_CARD_NODE, showLinkCards, type LinkCard } from "./link-card";
+import { SOURCE_COVER_NODE, SOURCE_LINK_NODE, showSourceCovers, sourceHandle, sourcePlatform } from "./source-cover";
+import { FanIcon } from "../fan-ui/fan-icon";
+import { FanSurface } from "../fan-ui/fan-surface";
+import { ArrowUpRight, Play } from "../fan-ui/fan-icons";
 import Link from "../fan-ui/hover-prefetch-link";
 import { FanText } from "../fan-ui/fan-text";
 import { RichIsland, stableTree } from "@/components/editor/stable-tree";
@@ -93,7 +97,29 @@ function TranslatedNoticeBody({ document, locale }: { document: TiptapDocument; 
 
 /** Only the reader's copy holds this node (`showLinkCards`); the editor and the stored document never do. */
 const linkCardNode = Node.create({ name: LINK_CARD_NODE, group: "block", atom: true, addAttributes: () => ({ href: { default: "" }, title: { default: "" }, siteName: { default: "" }, image: { default: "" } }) });
-const readerExtensions = [...noticeExtensions, linkCardNode];
+const sourceCoverNode = Node.create({ name: SOURCE_COVER_NODE, group: "block", atom: true, addAttributes: () => ({ href: { default: "" }, image: { default: "" } }) });
+const sourceLinkNode = Node.create({ name: SOURCE_LINK_NODE, group: "block", atom: true, addAttributes: () => ({ href: { default: "" } }) });
+const readerExtensions = [...noticeExtensions, linkCardNode, sourceCoverNode, sourceLinkNode];
+
+const viewOnLabel = (locale: AppLocale, platform: string) => locale === "ko" ? `${platform}에서 보기` : locale === "mn" ? `${platform} дээр үзэх` : translate(locale, localizedMessages.mSourceViewOn, "View on {0}", [platform]);
+
+/** The cover kyaa mirrored from the post, at the top of a post that has no picture of its own. The video plays on the source site. */
+function SourceCover({ href, image, label }: { href: string; image: string; label: string }) {
+  return <Link className={styles.sourceCover} href={href} prefetch={false} target="_blank" rel="noopener noreferrer" aria-label={label} data-source-cover="" data-outbound-placement="content" data-outbound-kind="external">
+    <img src={image} alt="" width={1080} height={1920} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+    <span className={styles.sourcePlay} aria-hidden="true"><FanIcon icon={Play} size={20} filled /></span>
+  </Link>;
+}
+
+/** The post's address line as its source: platform mark, account, where the link goes. One link. */
+function SourceLink({ href, locale, newWindowLabel }: { href: string; locale: AppLocale; newWindowLabel: string }) {
+  const platform = sourcePlatform(href)!, handle = sourceHandle(href), action = viewOnLabel(locale, platform);
+  return <FanSurface as="div" appearance="list" className={styles.sourceCard}><Link className={styles.sourceLink} href={href} prefetch={false} target="_blank" rel="noopener noreferrer" aria-label={[handle, action, newWindowLabel].filter(Boolean).join(", ")} data-source-link="" data-outbound-placement="content" data-outbound-kind="external">
+    <img src={`/images/guest-home/${platform.toLowerCase()}.svg`} alt="" width={24} height={24} />
+    <span className={styles.sourceLinkText}><FanText role="item" className={styles.sourceLinkName}>{handle ?? platform}</FanText><FanText role="meta">{action}</FanText></span>
+    <FanIcon icon={ArrowUpRight} size={20} />
+  </Link></FanSurface>;
+}
 
 /** An article address line as a preview: picture in a fixed 1200:630 frame, two-line title, source name. One link. */
 function ArticleCard({ card, newWindowLabel }: { card: LinkCard; newWindowLabel: string }) {
@@ -104,18 +130,20 @@ function ArticleCard({ card, newWindowLabel }: { card: LinkCard; newWindowLabel:
 }
 
 /** `BodyLink` receives the renderer's children, so it stays a component and its children are flattened. `ArticleCard` holds a link with state. */
-const KEPT = [BodyLink, ArticleCard];
+const KEPT = [BodyLink, ArticleCard, SourceCover, SourceLink];
 function RenderedNoticeBody({ document, locale, adminPreview = false, operatorChannelId }: { document: TiptapDocument; locale: AppLocale; adminPreview?: boolean; operatorChannelId?: string }) {
   const newWindowLabel = locale === "ko" ? "새 창" : translate(locale, localizedMessages.m78f7fe6d9b7c, "opens in a new window");
   // `stableTree`: the renderer's wrappers become plain tags, so a later render (a translation switch, a reaction, a re-read) keeps every
   // image node mounted and changes only the text that differs.
   const tree = useMemo(() => stableTree(renderToReactElement({
-    content: linkifyDocument(showLinkCards(document as JSONContent)),
+    content: linkifyDocument(showSourceCovers(showLinkCards(document as JSONContent))),
     extensions: readerExtensions,
     options: {
       nodeMapping: {
         // The shared catalog answers English for Mongolian; the card's spoken name is written for all 13 languages.
         [LINK_CARD_NODE]: ({ node }) => <ArticleCard card={node.attrs as LinkCard} newWindowLabel={locale === "mn" ? "шинэ цонхонд нээгдэнэ" : newWindowLabel} />,
+        [SOURCE_COVER_NODE]: ({ node }) => <SourceCover href={node.attrs.href} image={node.attrs.image} label={[viewOnLabel(locale, sourcePlatform(node.attrs.href)!), locale === "mn" ? "шинэ цонхонд нээгдэнэ" : newWindowLabel].join(", ")} />,
+        [SOURCE_LINK_NODE]: ({ node }) => <SourceLink href={node.attrs.href} locale={locale} newWindowLabel={locale === "mn" ? "шинэ цонхонд нээгдэнэ" : newWindowLabel} />,
         noticeMedia: ({ node }) => {
           const media = noticeMedia(node.attrs.src);
           if (!media) return null;
