@@ -2,6 +2,7 @@
 .value { display: inline-block; text-align: end; }
 .unit { font-weight: 700; }
 .icon { display: inline-grid; flex: none; place-items: center; align-self: center; margin-inline-end: 2px; }
+.sm { font-size: var(--fan-metadata-size); font-weight: var(--fan-item-title-weight); }
 .md { font-size: var(--fan-item-title-size); font-weight: 700; }
 .lg { font-size: var(--fan-number-size); font-weight: var(--fan-number-weight); }
 .lg .unit { font-size: var(--fan-item-title-size); }

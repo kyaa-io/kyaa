@@ -55,8 +55,8 @@ export type FanNumberProps = Readonly<{
   unit?: ReactNode;
   /** 숫자 옆에 동전 같은 단위 그림이 이미 있을 때: 단위 글자는 화면에 그리지 않고 화면 읽기에만 남긴다(대표 11/29 195363). `unit`이 있으면 쓰지 않는다. */
   spokenUnit?: string;
-  /** md 16/700 · lg 24/850 · xl 24(390)/32(768+)/850 */
-  size?: "md" | "lg" | "xl";
+  /** sm 13/700 · md 16/700 · lg 24/850 · xl 24(390)/32(768+)/850 */
+  size?: "sm" | "md" | "lg" | "xl";
   signDisplay?: "auto" | "always";
   countUp?: boolean;
   pulseOnChange?: boolean;

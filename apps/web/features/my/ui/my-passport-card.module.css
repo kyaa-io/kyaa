@@ -131,3 +131,12 @@
   .myCard[data-passport-book-card] > .body { align-items:center; }
   .myCard[data-passport-book-card] .facts { align-content:center; }
 }
+
+[data-my-passport-card] .facts { gap:var(--space-1); }
+[data-my-passport-card] .tier img { inline-size:var(--space-6); block-size:var(--space-6); }
+[data-my-passport-card] .progress { min-block-size:0; }
+[data-my-passport-card] .progress:empty { display:none; }
+@media (width < 64rem) {
+  .myCard[data-my-passport-card] > .body { gap:var(--space-2); }
+  [data-my-passport-card] .switcher { row-gap:var(--space-1); }
+}

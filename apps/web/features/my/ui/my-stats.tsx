@@ -17,9 +17,9 @@ type Slot = "loading" | "missing" | number;
 const parseWallet = (value: unknown) => walletSchema.parse(value);
 
 function Value({ locale, slot }: { locale: AppLocale; slot: Slot }) {
-  if (slot === "loading") return <FanSkeleton width={48} height={20} />;
+  if (slot === "loading") return <FanSkeleton width={48} height={16} />;
   if (slot === "missing") return <FanText role="item" className={styles.muted}>—</FanText>;
-  return <FanNumber size="md" value={slot} countUp locale={locale} />;
+  return <FanNumber size="sm" value={slot} countUp locale={locale} />;
 }
 
 export function MyStats({ locale }: { locale: AppLocale }) {
