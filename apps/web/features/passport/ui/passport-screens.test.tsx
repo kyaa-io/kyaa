@@ -171,7 +171,6 @@ describe("passport fan screens", () => {
     expect(screen.queryByText("다음 순간을 기다리는 중")).not.toBeInTheDocument();
     expect(screen.getAllByRole("link").filter(link => link.getAttribute("href")?.startsWith("/stamps/"))).toHaveLength(2);
     expect(container.querySelectorAll("[data-stamp-type]")).toHaveLength(2);
-    expect(screen.getByLabelText("STAR: KARA")).toHaveTextContent("KARA");
     expect(screen.getByLabelText(`FAN ID: ${passport.id.slice(0, 8).toUpperCase()}`)).toHaveTextContent(passport.id.slice(0, 8).toUpperCase());
     expect(container.textContent).not.toContain(passport.id);
     expect(screen.getByLabelText("FAN NAME: 닉네임 없음")).toHaveTextContent("닉네임 없음");
@@ -416,7 +415,6 @@ describe("passport fan screens", () => {
     render(<PassportDetailScreen id={passport.id} explorerBaseUrl={explorerBaseUrl} />);
 
     expect(await screen.findByLabelText("FAN NAME: 눈부신팬")).toHaveTextContent("눈부신팬");
-    expect(await screen.findByRole("img", { name: "눈부신팬 프로필 아바타" })).toHaveAttribute("src", "/images/avatars/heart-pink.webp");
     expect(screen.getByRole("link", { name: "KARA 최애 페이지 보기" })).toHaveAttribute("href", "/kara?locale=ko");
     expect(fetcher).toHaveBeenCalledWith("/api/me/avatar", expect.objectContaining({ cache: "no-store" }));
     // No stage projection: the card names the tier only and draws no next-step bar (BUGS-1846: no point fallback).
@@ -487,11 +485,28 @@ describe("passport fan screens", () => {
     vi.stubGlobal("fetch", fetcher);
     const { container } = render(<PassportDetailScreen id={passport.id} explorerBaseUrl={explorerBaseUrl} />);
 
-    expect(await screen.findByText("내 팬 등급 골드 Ⅱ")).toBeInTheDocument();
-    expect(screen.getByText("골드 Ⅲ까지 15점")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: "다음 등급: 골드 Ⅲ" })).toHaveAttribute("value", "40");
+    // 지금 등급과 다음 단계는 위 여권 카드 한 곳에만 있다(아래 등급 여정은 길과 숫자만).
+    expect(await screen.findByText("골드 Ⅱ")).toBeInTheDocument();
+    expect(screen.getAllByText("골드 Ⅲ까지 15점")).toHaveLength(1);
+    expect(screen.queryByText("내 팬 등급 골드 Ⅱ")).not.toBeInTheDocument();
     expect([...container.querySelectorAll("img")].some((image) => decodeURIComponent(image.src).includes("/emblem-v2/badge/gold-2.webp"))).toBe(true);
     expect(fetcher.mock.calls.some(([url]) => String(url) === `/api/passports/${passport.id}?locale=ko&tierStages=1`)).toBe(true);
+  });
+
+  it("opens Passport details as the MY passport card with the paper mission book right below it", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => String(input) === "/api/me/avatar"
+      ? new Response(null, { status: 503 })
+      : Response.json({ passport: { ...passport, mint: { status: "queued", txHash: null, tokenId: null }, stamps: [], activities: [], nextBenefit: null } })));
+    const { container } = render(<PassportDetailScreen id={passport.id} explorerBaseUrl={explorerBaseUrl} />);
+
+    await waitFor(() => expect(container.querySelector("[data-passport-book-card]")).not.toBeNull());
+    const card = container.querySelector("[data-passport-book-card]")!;
+    const book = container.querySelector("[data-passport-book]");
+    // 대표 제보 196837: 상세 맨 위는 MY 여권 카드 하나, 바로 다음 형제가 종이 덕질 기록 장이다.
+    expect(container.querySelectorAll("[data-passport-book-card]")).toHaveLength(1);
+    expect(card.nextElementSibling).toBe(book);
+    expect(card.querySelector("[data-passport-data]")).not.toBeNull();
+    expect(screen.queryByText("기록 등록 정보")).not.toBeInTheDocument();
   });
 
   it("links the masked Stamp transaction to the validated GIWA Sepolia Explorer URL", async () => {

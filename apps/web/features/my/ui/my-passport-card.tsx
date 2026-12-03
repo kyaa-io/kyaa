@@ -32,6 +32,7 @@ import { fanTierBadgeSrc } from "@/features/rewards/ui/fan-tier-badge";
 import type { AppLocale } from "@/i18n/locales";
 import type { MySummary } from "../domain/my-summary";
 import { myHomeText } from "./my-home-copy";
+import paper from "@/components/fan-ui/passport-paper.module.css";
 import styles from "./my-passport-card.module.css";
 
 type Creator = MySummary["creators"][number];
@@ -65,7 +66,7 @@ export function stageGaugeCells(stage: Pick<FanStageProgress, "next" | "remainin
 const GAUGE_ICON = { ink: "/images/passport/gauge/ink.webp", stamp: "/images/passport/gauge/stamp.webp" } as const;
 
 /** 다음 단계까지: 서버의 단계 진행(stageProgress)만 읽는다(BUGS-1846). 없거나, 남은 수를 없어진 하트로 세면 다음 단계를 말하지 않는다. */
-export function nextTierStep(locale: AppLocale, passport: NonNullable<Creator["passport"]>) {
+export function nextTierStep(locale: AppLocale, passport: Pick<NonNullable<Creator["passport"]>, "stageProgress">) {
   const stage = passport.stageProgress;
   if (!stage) return null;
   const text = stage.next ? fanStageNextText(locale, stage) : myHomeText(locale, "topTier");
@@ -108,10 +109,14 @@ type BookBodyProps = {
   /** Wraps the passport picture with the controls that change whose passport it is (MY). */
   switcher?: (art: ReactNode) => ReactNode;
   fallback?: ReactNode; fallbackCount?: number; error?: { message: string; retryLabel: string; onRetry: () => void } | null;
+  /** 활동 기록 끝에 붙는 여권 정보 줄(패스포트 상세). */
+  details?: ReactNode;
+  /** false: 아래에 같은 쪽의 9칸과 칸 수를 자세히 펼치는 화면(패스포트 상세)이라 도장 줄과 이번 쪽 칸 게이지를 그리지 않는다. */
+  slots?: boolean;
 };
 
 /** 여권 그림 · 등급 · 스탬프 게이지 · 미션북 9칸. MY의 패스포트 카드와 덕질 탭의 덕질 기록이 같은 부품을 쓴다. 카드 외곽(`.card`)은 부르는 쪽이 둔다. */
-export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierName, tierStep, book, href, bookLabel, locale, switcher, fallback = null, fallbackCount = 0, error = null }: BookBodyProps) {
+export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierName, tierStep, book, href, bookLabel, locale, switcher, fallback = null, fallbackCount = 0, error = null, details = null, slots = true }: BookBodyProps) {
   const filled = book.page?.filled ?? null;
   const total = book.page?.slots.length ?? 9;
   const filledArt = filledSlotArt(book.page);
@@ -127,13 +132,14 @@ export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierNa
           <Image unoptimized src={fanTierBadgeSrc(stageKey ?? `${tier.toLowerCase()}-1`)} width={32} height={32} alt="" aria-hidden="true" />
           <strong>{tierName}</strong><TierGuideInfo locale={locale}/>
         </p>
-        <div className={styles.progress}>
+        {slots ? <div className={styles.progress}>
           {book.status === "ready" && filled !== null ? <FanCellGauge icon={GAUGE_ICON.ink} text={myHomeText(locale, "stampProgress", [filled, total])} label={myHomeText(locale, "stampProgressFull", [filled, total])} cells={total} filled={filled} /> : book.status === "loading" ? <FanSkeleton width="100%" height={52} /> : null}
-        </div>
+        </div> : null}
         {tierStep ? <div className={styles.progress}><FanCellGauge icon={tierStep.icon} text={tierStep.text} label={tierStep.text} cells={tierStep.cells} filled={tierStep.filled} /></div> : null}
+        {details}
       </div>
     </div>
-    {book.status === "ready" && book.page ? <ul className={styles.slots} data-passport-slots="">{book.page.slots.map((slot) => <SlotItem key={slot.slotNo} slot={slot} locale={locale} />)}</ul>
+    {!slots ? null : book.status === "ready" && book.page ? <ul className={styles.slots} data-passport-slots="">{book.page.slots.map((slot) => <SlotItem key={slot.slotNo} slot={slot} locale={locale} />)}</ul>
       : book.status === "loading" ? <div className={styles.slots} data-passport-slots="" aria-hidden="true">{Array.from({ length: 9 }, (_, index) => <span className={styles.slot} key={index}><FanSkeleton shape="circle" width={48} height={48} /><FanSkeleton width={40} height={12} /></span>)}</div>
       : fallback}
     {error ? <div className={styles.state} role="alert"><p>{error.message}</p><FanAction onClick={error.onRetry}>{error.retryLabel}</FanAction></div> : null}
@@ -155,10 +161,11 @@ type CardProps = {
 
 /** 패스포트가 둘 이상일 때 이 카드의 패스포트를 바꾸는 한 묶음: 그림 양옆의 이전·다음, 그림 아래의 최애 메뉴와 순서.
  * 휴대폰에서는 이전·다음이 메뉴 줄 양끝에 서서 도장 칸을 가리지 않는다. 끝에서 넘기면 처음으로 돌아간다. */
-function PassportSwitcher({ creators, index, labels, onSelect, children }: { creators: Creator[]; index: number; labels: Pick<MyPassportLabels, "title" | "creators">; onSelect: (slug: string) => void; children: ReactNode }) {
-  const current = creators[index].celebrity;
+export type PassportSwitchItem = Pick<Creator["celebrity"], "slug" | "name" | "image" | "photos" | "imagePosition">;
+export function PassportSwitcher({ creators, index, labels, onSelect, children }: { creators: PassportSwitchItem[]; index: number; labels: Pick<MyPassportLabels, "title" | "creators">; onSelect: (slug: string) => void; children: ReactNode }) {
+  const current = creators[index];
   const arrow = (step: -1 | 1) => {
-    const target = creators[(index + step + creators.length) % creators.length].celebrity;
+    const target = creators[(index + step + creators.length) % creators.length];
     return <FanIconButton className={`${styles.arrow} ${step < 0 ? styles.previous : styles.next}`} aria-label={`${target.name} · ${labels.title}`} onClick={() => onSelect(target.slug)}>
       <FanIcon icon={step < 0 ? ChevronLeft : ChevronRight} />
     </FanIconButton>;
@@ -168,7 +175,7 @@ function PassportSwitcher({ creators, index, labels, onSelect, children }: { cre
     <div className={styles.switcherBook}>{children}</div>
     {arrow(1)}
     <div className={styles.pick}>
-      <FanSelectMenu className={styles.creatorPick} label={labels.creators} value={current.slug} onValueChange={onSelect} options={creators.map(({ celebrity }) => ({
+      <FanSelectMenu className={styles.creatorPick} label={labels.creators} value={current.slug} onValueChange={onSelect} options={creators.map((celebrity) => ({
         value: celebrity.slug, label: celebrity.name,
         leading: <CreatorAvatar slug={celebrity.slug} src={celebrity.image} photos={celebrity.photos} position={celebrity.imagePosition} size={24} />,
       }))} />
@@ -197,11 +204,21 @@ export function MyPassportCard({ creators, selectedSlug, onSelect, communityStam
     <header><FanHeading>{labels.title}</FanHeading><FanSectionLink href={manyPassports ? `/passports?locale=${locale}` : href}>{labels.detail}</FanSectionLink></header>
     {!selected || !passport ? <div className={styles.empty}><p>{labels.noCreators}</p><FanAction href={`/celebrities?locale=${locale}`}>{labels.findCreator}</FanAction></div> : <>
       <PassportBookBody passportId={passport.id} celebrity={selected.celebrity} tier={passport.tier} stageKey={stage?.current.key ?? null} tierName={tierName} tierStep={tierStep} book={book} href={href} bookLabel={`${selected.celebrity.name} · ${labels.detail}`} locale={locale} fallbackCount={fallbackStamps.length}
-        switcher={manyPassports ? (art) => <PassportSwitcher creators={eligible} index={eligible.indexOf(selected)} labels={labels} onSelect={onSelect}>{art}</PassportSwitcher> : undefined}
+        switcher={manyPassports ? (art) => <PassportSwitcher creators={eligible.map((creator) => creator.celebrity)} index={eligible.indexOf(selected)} labels={labels} onSelect={onSelect}>{art}</PassportSwitcher> : undefined}
         fallback={fallbackStamps.length > 0 ? <ul className={styles.slots}>{fallbackStamps.map((stamp) => <li className={styles.slot} data-state="filled" key={stamp.id}><span className={styles.slotArt}><img src={communityStampThumb(stamp.kind)} alt="" width={56} height={56} /></span><span className={styles.slotName}>{communityStampLabel(stamp.kind, locale)}</span></li>)}</ul> : null}
         error={book.status === "error" || (book.status === "off" && stampsError) ? { message: labels.loadError, retryLabel: labels.retry, onRetry: () => { book.retry(); retryStamps(); } } : null} />
     </>}
   </section>;
+}
+
+/** MY 패스포트 카드와 같은 외곽. 패스포트 상세가 제목 줄 없이 같은 몸통을 담는다. */
+export function PassportBookCard({ label, children }: { label: string; children: ReactNode }) {
+  return <section className={`${paper.palette} ${styles.card} ${styles.myCard}`} aria-label={label} data-passport-book-card="">{children}</section>;
+}
+
+/** 여권 정보 한 줄: 이름표(라벨)와 값을 칸마다 쌓는다. */
+export function PassportDataLine({ items }: { items: ReadonlyArray<{ label: string; value: string; tabular?: boolean }> }) {
+  return <dl className={styles.dataLine} data-passport-data="">{items.map((item) => <div key={item.label}><FanText as="dt" role="meta">{item.label}</FanText><FanText as="dd" role="item" aria-label={`${item.label}: ${item.value}`} title={item.value} data-tabular={item.tabular || undefined} dir="auto">{item.value}</FanText></div>)}</dl>;
 }
 
 /** 패스포트를 읽는 동안의 카드. 실제 카드와 같은 외곽·순서이고 제목만 글자로 둔다. */
