@@ -194,10 +194,21 @@ test('optimized public images cache by source, width, quality and accepted forma
   assert.deepEqual(key.CookiesConfig, { CookieBehavior: 'none' });
 });
 
+test('Next static files move to the public bucket only when NextStaticAssets is serve, after the CDN update', async () => {
+  const t = await loadTemplate('environment');
+  assert.equal(t.Parameters.NextStaticAssets.Default, 'off');
+  assert.deepEqual(t.Parameters.NextStaticAssets.AllowedValues, ['off', 'upload', 'serve']);
+  assert.deepEqual(t.Conditions.ServeNextStaticFromAssets, { 'Fn::Equals': [{ Ref: 'NextStaticAssets' }, 'serve'] });
+  const behavior = t.Resources.Distribution.Properties.DistributionConfig.CacheBehaviors.find((b) => b.PathPattern === '/_next/static/*');
+  assert.deepEqual(behavior.TargetOriginId, { 'Fn::If': ['ServeNextStaticFromAssets', 'assets', 'app'] });
+  assert.deepEqual(behavior.AllowedMethods, ['GET', 'HEAD']);
+  assert.deepEqual(t.Resources.Service.DependsOn, ['WebListenerRule', 'Distribution', 'PublicAssetsPolicy']);
+});
+
 test('private proof objects cannot enter OAC policy and OAuth has no client secrets', async () => {
   const t = await loadTemplate('environment');
   const statement = t.Resources.PublicAssetsPolicy.Properties.PolicyDocument.Statement.find((s) => s.Sid === 'CloudFrontReadPublicAssetsOnly');
-  assert.equal(statement.Resource['Fn::Sub'], '${PublicAssetsBucket.Arn}/public-assets/*');
+  assert.deepEqual(statement.Resource.map((r) => r['Fn::Sub']), ['${PublicAssetsBucket.Arn}/public-assets/*', '${PublicAssetsBucket.Arn}/_next/static/*']);
   assert.equal(t.Resources.PrivateProofsPolicy.Properties.PolicyDocument.Statement.length, 1);
   for (const bucket of ['PublicAssetsBucket', 'PrivateProofsBucket']) {
     assert(Object.values(t.Resources[bucket].Properties.PublicAccessBlockConfiguration).every(Boolean));
@@ -381,7 +392,7 @@ test('CI can upload public assets to its own bucket prefix but never delete them
   const statements=template.Resources.ReleaseRole.Properties.Policies.flatMap(p=>p.PolicyDocument.Statement);
   const text=JSON.stringify(statements.filter(s=>JSON.stringify(s).includes('PublicAssetsBucketArn')));
   assert.deepEqual(statements.find(s=>s.Action==='s3:ListBucket'&&JSON.stringify(s).includes('PublicAssetsBucketArn')).Resource,{Ref:'PublicAssetsBucketArn'});
-  assert.ok(statements.some(s=>JSON.stringify(s.Action)===JSON.stringify(['s3:GetObject','s3:PutObject'])&&s.Resource?.['Fn::Sub']==='${PublicAssetsBucketArn}/public-assets/*'));
+  assert.ok(statements.some(s=>JSON.stringify(s.Action)===JSON.stringify(['s3:GetObject','s3:PutObject'])&&JSON.stringify(s.Resource)===JSON.stringify([{'Fn::Sub':'${PublicAssetsBucketArn}/public-assets/*'},{'Fn::Sub':'${PublicAssetsBucketArn}/_next/static/*'}])));
   assert.doesNotMatch(text,/Delete/);
   assert.equal(template.Parameters.PublicAssetsBucketArn.Default,undefined);
 });

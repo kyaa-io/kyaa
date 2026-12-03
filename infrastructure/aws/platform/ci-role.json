@@ -49,7 +49,7 @@
     "PublicAssetsBucketArn": {
       "Type": "String",
       "AllowedPattern": "arn:aws:s3:::[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]",
-      "Description": "Web stack output PublicAssetsBucketName as an ARN; the release uploads tracked public-assets files without delete"
+      "Description": "Web stack output PublicAssetsBucketName as an ARN; the release uploads tracked public-assets files without delete; also Get/PutObject on _next/static/* for Next build files kept across releases"
     },
     "CloudFrontCertificateArn": {
       "Type": "String",
@@ -261,9 +261,14 @@
                     "s3:GetObject",
                     "s3:PutObject"
                   ],
-                  "Resource": {
-                    "Fn::Sub": "${PublicAssetsBucketArn}/public-assets/*"
-                  }
+                  "Resource": [
+                    {
+                      "Fn::Sub": "${PublicAssetsBucketArn}/public-assets/*"
+                    },
+                    {
+                      "Fn::Sub": "${PublicAssetsBucketArn}/_next/static/*"
+                    }
+                  ]
                 },
                 {
                   "Effect": "Allow",
