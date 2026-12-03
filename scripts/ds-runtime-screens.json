@@ -1,0 +1,35 @@
+{
+ "version": 1,
+ "note": "화면 린트(ds-runtime-lint)가 여는 화면. sources 는 그 화면을 그리는 코드 경로(접두사). 바뀐 파일이 sources 에 걸리면 그 화면만, shared 에 걸리면 전체를 연다.",
+ "shared": [
+  "apps/web/app/globals.css",
+  "apps/web/app/layout.tsx",
+  "apps/web/components/fan-ui/",
+  "apps/web/components/fan-shell/",
+  "apps/web/i18n/source-messages.json",
+  "scripts/ds-runtime-lint"
+ ],
+ "widths": [390, 1440],
+ "screens": [
+  { "id": "home", "path": "/", "label": "홈", "sources": ["apps/web/app/page.tsx", "apps/web/features/home/"] },
+  { "id": "groups", "path": "/pages/groups", "label": "모임", "sources": ["apps/web/app/pages/", "apps/web/features/groups/", "apps/web/features/group-"] },
+  { "id": "fanpage", "path": "/yuna", "label": "팬페이지 홈", "sources": ["apps/web/app/[slug]/", "apps/web/features/fanpage/", "apps/web/features/creator/", "apps/web/features/fan-posts/"] },
+  { "id": "benefits", "path": "/benefits", "label": "굿즈·덕질", "sources": ["apps/web/app/benefits/", "apps/web/features/benefit/", "apps/web/features/dukjil/"] },
+  { "id": "chemi", "path": "/chemi", "label": "케미", "sources": ["apps/web/app/chemi/", "apps/web/features/chemi/"] },
+  { "id": "my", "path": "/my", "label": "MY", "sources": ["apps/web/app/my/", "apps/web/features/my/", "apps/web/features/profile/"] },
+  { "id": "passports", "path": "/passports", "label": "패스포트", "sources": ["apps/web/app/passports/", "apps/web/features/passport/"] },
+  { "id": "rankings", "path": "/rankings", "label": "랭킹", "sources": ["apps/web/app/rankings/", "apps/web/features/rankings/"] },
+  { "id": "login", "path": "/login", "label": "로그인", "sources": ["apps/web/app/login/", "apps/web/features/auth/"] },
+  { "id": "community", "path": "/community", "label": "커뮤니티", "sources": ["apps/web/app/community/", "apps/web/features/community/"] },
+  { "id": "events", "path": "/events", "label": "이벤트", "sources": ["apps/web/app/events/", "apps/web/features/past-events/"] },
+  { "id": "gallery", "path": "/gallery", "label": "갤러리", "sources": ["apps/web/app/gallery/", "apps/web/features/media/"] },
+  { "id": "shorts", "path": "/shorts", "label": "숏폼", "sources": ["apps/web/app/shorts/"] },
+  { "id": "notices", "path": "/notices", "label": "공지", "sources": ["apps/web/app/notices/", "apps/web/features/notice/"] },
+  { "id": "celebrities", "path": "/celebrities", "label": "아티스트", "sources": ["apps/web/app/celebrities/"] },
+  { "id": "follow", "path": "/follow", "label": "팔로우", "sources": ["apps/web/app/follow/", "apps/web/features/community-stamps/"] },
+  { "id": "guide", "path": "/guide", "label": "가이드", "sources": ["apps/web/app/guide/", "apps/web/features/dukjil-guide/"] },
+  { "id": "pricing", "path": "/pricing", "label": "요금", "sources": ["apps/web/app/pricing/"] },
+  { "id": "about", "path": "/about", "label": "소개", "sources": ["apps/web/app/about/"] },
+  { "id": "notifications", "path": "/notifications", "label": "알림", "sources": ["apps/web/app/notifications/", "apps/web/features/notification/"] }
+ ]
+}
