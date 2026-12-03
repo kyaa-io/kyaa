@@ -1,4 +1,4 @@
-.like { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.like { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; min-width: 44px; padding: 0 var(--space-2); border: 0; background: transparent; color: inherit; cursor: pointer; }
 .like[aria-pressed="true"] { color: #d92354; }
 .like:disabled { cursor: default; }
 .like svg { transition: transform 0.16s ease; }

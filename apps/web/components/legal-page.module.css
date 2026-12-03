@@ -1,7 +1,7 @@
 .headerActions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .homeLink {
@@ -32,12 +32,12 @@
 }
 
 .intro {
-  padding-bottom: 32px;
+  padding-bottom: var(--space-8);
   border-bottom: 1px solid var(--color-line);
 }
 
 .intro > p:first-child {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   color: var(--color-ink);
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-item-title-weight);
@@ -48,19 +48,19 @@
   font-size: 32px;
   font-weight: 800;
   letter-spacing: -.035em;
-  line-height: 1.2;
+  line-height: var(--fan-heading-leading);
 }
 
 .intro span {
   display: block;
-  margin-top: 12px;
+  margin-top: var(--space-3);
   color: var(--color-ink);
   font-size: var(--fan-metadata-size);
 }
 
 .intro > p:last-child {
   max-width: 65ch;
-  margin: 20px 0 0;
+  margin: var(--space-5) 0 0;
   color: var(--color-ink);
   font-size: 15px;
   line-height: 1.7;
@@ -82,13 +82,13 @@
 
 .document {
   display: grid;
-  gap: 40px;
-  padding-top: 40px;
+  gap: var(--space-10);
+  padding-top: var(--space-10);
 }
 
 .document section {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .document h2 {
@@ -100,7 +100,7 @@
 }
 
 .document h3 {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   font-size: 15px;
   font-weight: 800;
 }
@@ -118,7 +118,7 @@
 .document ul,
 .document ol {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
   padding-left: 22px;
 }
@@ -139,7 +139,7 @@
   }
 
   .document {
-    gap: 32px;
+    gap: var(--space-8);
   }
 }
 

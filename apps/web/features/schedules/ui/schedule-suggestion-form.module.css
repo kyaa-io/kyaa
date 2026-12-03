@@ -1,11 +1,11 @@
 .surface {
-  padding: 24px;
+  padding: var(--space-6);
   border: 1px solid var(--color-line);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--color-paper, #fff);
   box-shadow: var(--shadow-subtle, 0 8px 24px rgba(26, 21, 18, .06));
 }
 
 @media (max-width: 479px) {
-  .surface { padding: 20px 16px; }
+  .surface { padding: var(--space-5) var(--space-4); }
 }

@@ -26,7 +26,7 @@
 }
 .heading p,
 .result > p {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   color: oklch(42% 0 0);
   line-height: 1.6;
 }
@@ -54,12 +54,12 @@
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: var(--space-5);
 }
 .field {
   min-width: 0;
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
   color: oklch(24% 0 0);
   font-size: 14px;
   font-weight: var(--fan-item-title-weight);
@@ -71,7 +71,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .field small {
   color: oklch(45% 0 0);
@@ -84,7 +84,7 @@
   min-height: 48px;
   padding: 0 14px;
   border: 1px solid oklch(80% 0 0);
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: #fff;
   color: oklch(18% 0 0);
   font: inherit;
@@ -114,7 +114,7 @@
   gap: 5px 16px;
   padding: 15px 16px;
   border: 1px solid oklch(88% 0 0);
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: oklch(98% 0 0);
   color: oklch(30% 0 0);
   font-size: 14px;
@@ -129,7 +129,7 @@
   line-height: var(--fan-body-leading);
 }
 .review {
-  margin-top: 24px;
+  margin-top: var(--space-6);
   padding: 18px;
   border: 1px solid oklch(88% 0 0);
   border-radius: 14px;
@@ -141,13 +141,13 @@
 }
 .review dl {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 14px 0 0;
 }
 .review dl > div {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   font-size: 14px;
 }
 .review dt {
@@ -194,7 +194,7 @@
 .consent {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--space-3);
   margin-top: 22px;
   min-height: 44px;
   color: oklch(26% 0 0);
@@ -209,13 +209,13 @@
   accent-color: oklch(25% 0.03 264);
 }
 .error {
-  margin: 8px 0 0 32px;
+  margin: var(--space-2) 0 0 var(--space-8);
 }
 .message,
 .warning {
   margin: 18px 0 0;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: oklch(96% 0.02 150);
   color: oklch(30% 0.08 150);
   font-size: 14px;
@@ -223,19 +223,19 @@
 }
 .warning {
   display: grid;
-  gap: 4px;
+  gap: var(--space-1);
   background: oklch(96% 0.025 80);
   color: oklch(32% 0.08 65);
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--space-3);
   margin-top: 28px;
 }
 .result {
   width: min(100%, 640px);
-  margin: 40px auto 0;
+  margin: var(--space-10) auto 0;
   text-align: center;
 }
 .result > svg {
@@ -244,12 +244,12 @@
   margin-bottom: 18px;
 }
 .result dl {
-  margin: 24px 0 0;
+  margin: var(--space-6) 0 0;
 }
 .result dl > div {
   display: flex;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-5);
   padding: 14px 0;
   border-block: 1px solid oklch(88% 0 0);
 }
@@ -265,7 +265,7 @@
 }
 @media (max-width: 640px) {
   .main {
-    padding-top: 40px;
+    padding-top: var(--space-10);
     padding-bottom: 72px;
   }
   .fields {

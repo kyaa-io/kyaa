@@ -1,5 +1,5 @@
 .panel {
-  margin-top: 32px;
+  margin-top: var(--space-8);
   padding: clamp(20px, 4vw, 28px);
   border: 1px solid var(--color-muted);
   border-radius: 18px;
@@ -13,7 +13,7 @@
 @media (min-width: 768px) { .status h2 { font-size: var(--fan-heading-size-wide); } }
 .status p { margin: 7px 0 0; color: var(--color-ink); line-height: 1.55; }
 .revealPanel { padding: 0; overflow: hidden; container-type: inline-size; background: var(--color-surface); }
-.revealPanel .actions { margin: 20px 0 24px; }
+.revealPanel .actions { margin: var(--space-5) 0 var(--space-6); }
 .revealPanel .actions > * { width: 100%; }
 .prizeTitle { margin: 26px 0 10px; font-size: 16px; }
 .facts { margin: 0; border-top: 1px solid var(--color-muted); }
@@ -21,10 +21,10 @@
 .facts dt { color: var(--color-ink); font-size: var(--fan-metadata-size); }
 .facts dd { min-width: 0; margin: 0; text-align: right; font-size: 14px; font-weight: var(--fan-item-title-weight); overflow-wrap: anywhere; }
 .facts time { white-space: nowrap; }
-.instructions { margin: 18px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--color-accent-soft); color: var(--color-ink); font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+.instructions { margin: 18px 0 0; padding: 14px 16px; border-radius: var(--radius-media); background: var(--color-accent-soft); color: var(--color-ink); font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 @media (max-width: 480px) {
-  .facts div { align-items: flex-start; flex-direction: column; gap: 5px; padding: 12px 0; }
+  .facts div { align-items: flex-start; flex-direction: column; gap: 5px; padding: var(--space-3) 0; }
   .facts dd { text-align: left; }
   .facts time { white-space: normal; }
   .actions > * { width: 100%; }
@@ -32,6 +32,6 @@
 
 .embedded { margin: 0; background: var(--color-surface); border-color: var(--color-muted); }
 .embedded .status h2 { font-size: 20px; }
-.embedded .facts { margin-top: 20px; }
-.emptySummary { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--color-ink); font-size: 14px; line-height: var(--fan-body-leading); }
+.embedded .facts { margin-top: var(--space-5); }
+.emptySummary { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-ink); font-size: 14px; line-height: var(--fan-body-leading); }
 .emptySummary svg { width: 18px; height: 18px; flex: 0 0 auto; }

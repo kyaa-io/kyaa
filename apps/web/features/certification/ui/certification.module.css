@@ -6,18 +6,18 @@
 .panel {
   display: grid;
   width: min(100%, 1120px);
-  gap: 24px;
+  gap: var(--space-6);
   margin-inline: auto;
-  padding-block: 24px;
+  padding-block: var(--space-6);
 }
 .panelHeading h2 {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
   font-size: 24px;
   font-weight: var(--fan-item-title-weight);
-  line-height: 1.3;
+  line-height: var(--fan-item-compact-leading);
   letter-spacing: -0.035em;
 }
 .panelHeading h2 svg {
@@ -27,7 +27,7 @@
 }
 .tabs {
   display: flex;
-  gap: 24px;
+  gap: var(--space-6);
   border-bottom: 1px solid var(--color-line-subtle);
 }
 .tabs button {
@@ -36,8 +36,8 @@
   min-height: 48px;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 0 0 12px;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-3);
   border: 0;
   background: transparent;
   color: var(--color-muted);
@@ -65,7 +65,7 @@
 }
 .missions {
   display: grid;
-  gap: 16px;
+  gap: var(--space-4);
 }
 .list {
   border-top: 1px solid var(--color-line);
@@ -74,7 +74,7 @@
   display: flex;
   overflow-x: auto;
   gap: 7px;
-  padding: 0 0 4px;
+  padding: 0 0 var(--space-1);
 }
 .categories button {
   min-width: 44px;
@@ -82,7 +82,7 @@
   flex: none;
   padding: 0 13px;
   border: 1px solid var(--color-muted);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--color-muted);
   font: inherit;
@@ -101,7 +101,7 @@
   grid-template-columns: minmax(0, 1fr) auto 20px;
   align-items: center;
   gap: 14px;
-  padding: 16px 4px;
+  padding: var(--space-4) var(--space-1);
   border-bottom: 1px solid var(--color-line);
   color: inherit;
   text-decoration: none;
@@ -117,7 +117,7 @@
 .missionGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -130,10 +130,10 @@
   display: flex;
   height: 100%;
   flex-direction: column;
-  gap: 16px;
-  padding: 20px;
+  gap: var(--space-4);
+  padding: var(--space-5);
   border: 1px solid var(--color-line-subtle);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--color-surface);
   color: inherit;
   text-decoration: none;
@@ -154,7 +154,7 @@ a.card:active {
 .cardHeading {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .kind {
   display: grid;
@@ -163,7 +163,7 @@ a.card:active {
   flex-shrink: 0;
   place-items: center;
   border: 1px solid var(--color-line-subtle);
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: var(--color-soft);
   color: var(--color-ink);
 }
@@ -176,7 +176,7 @@ a.card:active {
 .cardIdentity {
   display: grid;
   min-width: 0;
-  gap: 4px;
+  gap: var(--space-1);
 }
 .cardCategory {
   color: var(--color-muted);
@@ -203,16 +203,16 @@ a.card:active {
   min-height: 44px;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: var(--space-4);
   border-top: 1px solid var(--color-line-subtle);
 }
 .cardAction {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   font-size: 14px;
   font-weight: var(--fan-item-title-weight);
   line-height: var(--fan-body-leading);
@@ -238,24 +238,24 @@ a.card:active {
 .rowCopy {
   display: grid;
   min-width: 0;
-  gap: 4px;
+  gap: var(--space-1);
 }
 .rowCopy strong {
   font-size: 16px;
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
 }
 .rowCopy small {
   overflow: hidden;
   color: var(--color-muted);
   font-size: var(--fan-metadata-size);
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .reward {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
   min-width: 0;
   color: var(--color-service-ink, var(--color-accent));
   font-size: 12px;
@@ -264,7 +264,7 @@ a.card:active {
 .reward > span {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   line-height: var(--fan-body-leading);
 }
 .reward svg {
@@ -280,7 +280,7 @@ a.card:active {
 }
 .status {
   padding: 6px 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-soft);
   color: var(--color-muted);
   font-size: 11px;
@@ -306,7 +306,7 @@ a.card:active {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   color: var(--color-muted);
   text-align: center;
 }
@@ -319,7 +319,7 @@ a.card:active {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   color: var(--color-muted);
   font-size: 14px;
   font-weight: var(--fan-item-title-weight);
@@ -338,7 +338,7 @@ a.card:active {
   font-weight: 800;
 }
 .hero h1 {
-  margin: 8px 0 12px;
+  margin: var(--space-2) 0 var(--space-3);
   font-size: clamp(30px, 7vw, 52px);
   line-height: 1.08;
   letter-spacing: -0.05em;
@@ -355,9 +355,9 @@ a.card:active {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 18px;
-  margin-top: 24px;
+  margin-top: var(--space-6);
   padding: 16px 18px;
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: var(--color-accent-soft);
   color: var(--color-accent);
 }
@@ -380,7 +380,7 @@ a.card:active {
 .formArea h2,
 .submissionDetail h2,
 .submissionState h2 {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   font-size: 20px;
   letter-spacing: -0.025em;
 }
@@ -407,8 +407,8 @@ a.card:active {
 }
 .membershipGuide ul {
   display: grid;
-  gap: 4px;
-  padding-left: 20px;
+  gap: var(--space-1);
+  padding-left: var(--space-5);
 }
 .membershipGuide a {
   display: inline-flex;
@@ -429,7 +429,7 @@ a.card:active {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
 }
 .submissionDetail dl {
   display: grid;
@@ -439,7 +439,7 @@ a.card:active {
 .submissionDetail dl div {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--space-3);
   font-size: 14px;
   line-height: var(--fan-body-leading);
 }
@@ -450,7 +450,7 @@ a.card:active {
   margin: 0;
 }
 .submissionCopy {
-  margin-top: 20px;
+  margin-top: var(--space-5);
 }
 .submissionCopy strong {
   font-size: var(--fan-metadata-size);
@@ -465,18 +465,18 @@ a.card:active {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
   gap: 10px;
-  margin-top: 20px;
+  margin-top: var(--space-5);
 }
 .proofs img {
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   object-fit: cover;
 }
 .requiredFieldHeading {
   display: grid;
-  gap: 4px;
-  margin-bottom: 12px;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
 }
 .requiredFieldHeading strong {
   font-size: 15px;
@@ -565,7 +565,7 @@ a.card:active {
   white-space: pre-line;
   overflow-wrap: anywhere;
   min-height: 20px;
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--color-accent-ink);
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-item-title-weight);
@@ -573,23 +573,23 @@ a.card:active {
 }
 .note {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 18px 0;
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-item-title-weight);
 }
 .note textarea {
   min-height: 92px;
-  padding: 12px;
+  padding: var(--space-3);
   border: 1px solid var(--color-muted);
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   resize: vertical;
   font: inherit;
 }
 .rejection {
   display: grid;
   gap: 5px;
-  margin-top: 20px;
+  margin-top: var(--space-5);
   padding: 14px;
   border-radius: 10px;
   background: var(--color-accent-soft);
@@ -610,7 +610,7 @@ a.card:active {
   color: var(--color-muted);
 }
 .approvedNext {
-  gap: 12px;
+  gap: var(--space-3);
 }
 .approvedNext h2 {
   margin-bottom: 0;
@@ -622,7 +622,7 @@ a.card:active {
 }
 .approvedNext a {
   min-height: 44px;
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 .message {
   min-height: 24px;
@@ -642,10 +642,10 @@ a.card:active {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .card {
-    padding: 24px;
+    padding: var(--space-6);
   }
   .row {
-    padding-inline: 12px;
+    padding-inline: var(--space-3);
   }
   .detail {
     padding-block-start: 44px;
@@ -654,7 +654,7 @@ a.card:active {
 @media (max-width: 30rem) {
   .row {
     grid-template-columns: minmax(0, 1fr) 20px;
-    gap: 8px 12px;
+    gap: var(--space-2) var(--space-3);
   }
   .rowCopy {
     grid-column: 1 / -1;
@@ -685,13 +685,13 @@ a.card:active {
 }
 @media (max-width: 30rem) {
   .panel {
-    gap: 20px;
+    gap: var(--space-5);
   }
   .tabs {
-    gap: 20px;
+    gap: var(--space-5);
   }
   .card {
-    padding: 16px;
+    padding: var(--space-4);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -709,9 +709,9 @@ a.card:focus-visible{outline:3px solid var(--color-accent);outline-offset:3px}.c
 .missionGrid:has(>:only-child){grid-template-columns:minmax(0,1fr)}
 
 /* 2026-11-05 D5 F10: compact stamp-circle tiles replace the long mission cards (existing ink-v1 stamps, no new artwork). */
-.missionGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.missionGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .missionGrid:has(>:only-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tile { box-sizing: border-box; display: flex; height: 100%; min-height: 0; flex-direction: column; align-items: center; gap: 8px; padding: 16px 12px; border: 1px solid var(--color-line-subtle); border-radius: 16px; background: var(--color-surface); color: inherit; text-align: center; text-decoration: none; transition: border-color 160ms ease, background-color 160ms ease; }
+.tile { box-sizing: border-box; display: flex; height: 100%; min-height: 0; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-3); border: 1px solid var(--color-line-subtle); border-radius: var(--radius-card); background: var(--color-surface); color: inherit; text-align: center; text-decoration: none; transition: border-color 160ms ease, background-color 160ms ease; }
 a.tile:hover { border-color: var(--color-muted); background: var(--color-surface); }
 a.tile:active { background: var(--color-soft); }
 a.tile:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
@@ -720,13 +720,13 @@ a.tile:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3
 .stamp img { display: block; width: 100%; height: 100%; object-fit: contain; }
 /* R5: only an approved certification keeps color; every other state stays gray so an unclaimed item never reads as completed. */
 .stamp:not([data-state="approved"]) { filter: grayscale(1); opacity: .55; }
-.tileTitle { display: -webkit-box; min-width: 0; max-width: 100%; overflow: hidden; font-size: 14px; font-weight: var(--fan-item-title-weight); letter-spacing: -.02em; line-height: 1.4; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.tileMeta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; min-width: 0; color: var(--color-service-ink, var(--color-accent)); font-size: 12px; font-weight: var(--fan-item-title-weight); line-height: var(--fan-body-leading); }
-.tileMeta > span { display: inline-flex; align-items: center; gap: 4px; }
+.tileTitle { display: -webkit-box; min-width: 0; max-width: 100%; overflow: hidden; font-size: 14px; font-weight: var(--fan-item-title-weight); letter-spacing: -.02em; line-height: var(--fan-metadata-leading); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.tileMeta { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-2); min-width: 0; color: var(--color-service-ink, var(--color-accent)); font-size: 12px; font-weight: var(--fan-item-title-weight); line-height: var(--fan-body-leading); }
+.tileMeta > span { display: inline-flex; align-items: center; gap: var(--space-1); }
 .tileMeta svg { width: 14px; height: 14px; flex: none; }
 .tile .cardAction, .tile .status { margin-top: auto; }
-@media (min-width: 48rem) { .missionGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .missionGrid:has(>:only-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tile { padding: 20px 14px; } }
-.hero > .stamp { width: 96px; height: 96px; margin-bottom: 4px; }
+@media (min-width: 48rem) { .missionGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); } .missionGrid:has(>:only-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tile { padding: 20px 14px; } }
+.hero > .stamp { width: 96px; height: 96px; margin-bottom: var(--space-1); }
 
 .guestStack{display:grid;gap:var(--space-5);padding-block:var(--space-4)}
 /* The panel sits under a tab bar that already gives 24px; its own top padding doubled that once the ticket guide above it was removed. */

@@ -17,8 +17,8 @@ describe("fan page main top padding owner", () => {
   });
 
   it("keeps the creator page top padding at 32 (1440) and 16 (below 768)", () => {
-    expect(groups).toMatch(/\.creatorPage \{[^}]*padding-top:32px/);
-    expect(groups).toMatch(/@media\s*\(max-width:\s*767px\)\s*\{[^@]*\.creatorPage\{padding-top:16px\}/);
+    expect(groups).toMatch(/\.creatorPage \{[^}]*padding-top:var\(--space-8\)/);
+    expect(groups).toMatch(/@media\s*\(max-width:\s*767px\)\s*\{[^@]*\.creatorPage\{padding-top:var\(--space-4\)\}/);
   });
 
   it("uses fanpage .page and a groups class on the same main in both frames", () => {

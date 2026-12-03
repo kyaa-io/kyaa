@@ -20,7 +20,7 @@
 .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--color-service-ink); }
 .live[data-status="readonly"] { color: var(--color-muted); }
 .live[data-status="readonly"] i { background: var(--color-muted); }
-.featuredName { margin: 0; overflow-wrap: anywhere; font-size: var(--fan-heading-size); font-weight: var(--fan-heading-weight); letter-spacing: var(--fan-heading-tracking); line-height: 1.2; }
+.featuredName { margin: 0; overflow-wrap: anywhere; font-size: var(--fan-heading-size); font-weight: var(--fan-heading-weight); letter-spacing: var(--fan-heading-tracking); line-height: var(--fan-heading-leading); }
 .featuredLast { display: -webkit-box; margin: 0; overflow: hidden; color: var(--color-muted); font-size: var(--fan-description-size); line-height: 21px; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .featuredAction { align-self: stretch; }
 .skeletonAction { align-self: flex-end; }

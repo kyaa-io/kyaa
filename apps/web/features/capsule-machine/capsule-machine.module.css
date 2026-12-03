@@ -26,7 +26,7 @@
 
 /* card-layout.md: tiles fill the row to the same end line as the facts and buttons (auto-fit, no empty tracks) and share three rows
    (art, name, probability) through subgrid, so probabilities line up and a placeholder tile is exactly as tall as a loaded one (up to two name lines). */
-.prizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); grid-auto-rows: auto minmax(2.8em, auto) 1.4em; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--fan-metadata-size); line-height: 1.4; }
+.prizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); grid-auto-rows: auto minmax(2.8em, auto) 1.4em; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
 .prize { box-sizing: border-box; display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--space-1); justify-items: center; min-width: 0; padding: var(--space-2); border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface); text-align: center; }
 .prizeArt { display: grid; place-items: center; width: 56px; height: 56px; color: var(--color-accent); }
 .prizeArt img { width: 56px; height: 56px; object-fit: contain; }

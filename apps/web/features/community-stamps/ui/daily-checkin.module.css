@@ -23,7 +23,7 @@
   gap: 7px;
   padding: 0 14px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: var(--fanpage-action-solid, var(--color-accent));
   color: var(--color-surface);
   font: inherit;
@@ -39,7 +39,7 @@
 .primary svg, .retry svg { width: 15px; height: 15px; stroke-width: 2; }
 
 .retry { display: inline-flex; min-height: 44px; align-items: center; gap: 5px; padding: 0 6px; border: 0; background: transparent; color: var(--fanpage-action-solid, var(--color-accent)); font: inherit; font-weight: 800; cursor: pointer; }
-.message { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--color-accent-line) 70%, transparent); }
+.message { grid-column: 1 / -1; padding-top: var(--space-2); border-top: 1px solid color-mix(in srgb, var(--color-accent-line) 70%, transparent); }
 .message.error { color: var(--color-accent-ink); }
 
 .checkinMark {

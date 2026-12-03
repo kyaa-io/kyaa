@@ -13,7 +13,7 @@ describe("celebrity home aside layout contract", () => {
 
     expect(baseAsideRule).toContain("display:grid");
     expect(baseAsideRule).toContain("align-content:start");
-    expect(baseAsideRule).toContain("gap:16px");
+    expect(baseAsideRule).toContain("gap:var(--space-4)");
   });
 
   it("places Passport below the calendar without sticky overlap", () => {

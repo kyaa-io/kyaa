@@ -9,10 +9,10 @@
   overflow: hidden;
   padding: 5px 10px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: var(--fan-item-title-weight);
-  line-height: 1.2;
+  line-height: var(--fan-heading-leading);
   white-space: nowrap;
 }
 .status[data-density="compact"] { min-height: 0; }
@@ -30,7 +30,7 @@
   width: 7px;
   height: 7px;
   flex: 0 0 auto;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: currentColor;
 }
 .status[data-live-status="scheduled"]::after {

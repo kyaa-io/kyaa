@@ -43,11 +43,11 @@ describe("LIVE detail information hierarchy contract", () => {
 
   it("aligns the Calendar icon wrapper and label on a stable baseline", () => {
     expect(declarations(".calendarActionIcon")).toMatchObject({ display: "grid", width: "18px", height: "18px", flex: "none", "place-items": "center", "line-height": "0" });
-    expect(declarations(".calendarActionLabel")).toMatchObject({ "line-height": "1.2" });
+    expect(declarations(".calendarActionLabel")).toMatchObject({ "line-height": "var(--fan-heading-leading)" });
   });
 
   it("keeps the Fan Code card padded and its notice quiet", () => {
-    expect(declarations(".fanCode")).toMatchObject({ padding: "20px" });
+    expect(declarations(".fanCode")).toMatchObject({ padding: "var(--space-5)" });
     expect(declarations(".fanCodeIntro")).toMatchObject({ "align-items": "flex-start", "justify-content": "space-between" });
     expect(declarations('.attendanceNotice[data-before-live]')).toMatchObject({ color: "var(--color-muted)", "font-size": "12px !important", "font-weight": "400 !important", "line-height": "var(--fan-body-leading)" });
     expect(css).not.toContain(".fanCode:has([data-before-live]) { padding:");

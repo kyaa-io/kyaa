@@ -11,12 +11,12 @@
 .identity { display: grid; align-content: center; gap: var(--space-1); flex: 1; min-width: 0; min-height: 72px; }
 .nameLine { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
 .nameLine h2 { min-width: 0; margin: 0; font-size: var(--fan-heading-size); font-weight: var(--fan-heading-weight); line-height: var(--fan-heading-leading); overflow-wrap: anywhere; }
-.grade { margin: 0; font-size: var(--fan-metadata-size); line-height: 1.4; color: var(--color-muted); }
+.grade { margin: 0; font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); color: var(--color-muted); }
 .close { flex: none; margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0; }
 .actionsArea { display: grid; gap: var(--space-2); }
 .actions { display: flex; gap: var(--space-2); align-items: stretch; }
 .actions > * { flex: 1 1 0; min-width: 0; max-width: none; }
-.reason, .error { margin: 0; font-size: var(--fan-metadata-size); line-height: 1.4; color: var(--color-muted); }
+.reason, .error { margin: 0; font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); color: var(--color-muted); }
 .error { color: var(--color-error); }
 .failure { display: grid; justify-items: start; gap: var(--space-2); font-size: var(--fan-description-size); }
 .failure p { margin: 0; }
@@ -29,9 +29,9 @@
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border: 1px solid var(--color-line); border-radius: var(--radius-media); }
 .stat { display: grid; justify-items: start; align-content: start; gap: var(--space-1); min-width: 0; min-height: 72px; box-sizing: border-box; padding: var(--space-3); }
 .stat + .stat { border-inline-start: 1px solid var(--color-line); }
-.rankStats dt, .stat dt { font-size: var(--fan-metadata-size); line-height: 1.4; color: var(--color-muted); }
+.rankStats dt, .stat dt { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); color: var(--color-muted); }
 .stat dd { margin: 0; min-width: 0; }
-.statsError { margin: 0; font-size: var(--fan-metadata-size); line-height: 1.4; color: var(--color-muted); }
+.statsError { margin: 0; font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); color: var(--color-muted); }
 .links { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: calc(var(--space-3) * -1) 0 0 calc(var(--space-3) * -1); padding: 0; list-style: none; }
 .links a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: var(--color-ink); }
 .links a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
