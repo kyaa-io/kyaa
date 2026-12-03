@@ -10,6 +10,7 @@ vi.mock("@/features/auth/client/cognito-auth", () => ({
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
   history.replaceState({}, "", "/");
 });
 
@@ -118,4 +119,14 @@ it("takes the date as eight digits with a wheel, never the browser date input", 
   const dialog = await screen.findByRole("dialog");
   expect(dialog).toHaveTextContent("운세를 볼 날짜");
   expect(screen.getByRole("spinbutton", { name: "년" })).toHaveAttribute("aria-valuemax", "3");
+});
+
+it("starts at tomorrow in Korea across a year boundary without birthday autofill", () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-30T15:00:00Z"));
+  vi.stubGlobal("fetch", () => new Promise(() => {}));
+  render(<DatePurchase character="elina" locale="ko" />);
+  const input = screen.getByLabelText("운세를 볼 날짜");
+  expect(input).toHaveValue("2027.01.01");
+  expect(input).toHaveAttribute("autocomplete", "off");
 });

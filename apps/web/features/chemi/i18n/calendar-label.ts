@@ -4,6 +4,7 @@ export function calendarLabel(locale: string, day: string, options: Intl.DateTim
   if (locale === "mn") {
     const weekdays = ["Ням", "Даваа", "Мягмар", "Лхагва", "Пүрэв", "Баасан", "Бямба"];
     return [
+      options.year && `${date.getUTCFullYear()} он`,
       options.month && `${date.getUTCMonth() + 1}-р сарын ${date.getUTCDate()}`,
       options.weekday && weekdays[date.getUTCDay()],
     ].filter(Boolean).join(", ");
