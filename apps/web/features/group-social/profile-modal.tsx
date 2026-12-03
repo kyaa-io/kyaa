@@ -60,7 +60,7 @@ const reasonKey = { spam: "reasonSpam", harassment: "reasonHarassment", sexual: 
 
 /** `pageId`: the page the card was opened from, so the numbers are that page's. Without it, the fan's chosen favorite's. */
 /** `ref`: opened from content ("the author of this post"), which also works signed out. Without it, from a member id (signed in only). */
-export type ProfileModalPerson = { rankingStats?: readonly { key: string; label: string; value: string; icon?: ReactNode }[]; profileId?: string; ref?: ProfileRef; nickname: string; avatarUrl: string | null; tier?: string | null; pageId?: string };
+export type ProfileModalPerson = { rankingStats?: readonly { key: string; label: string; value: string; icon?: ReactNode; href?: string }[]; profileId?: string; ref?: ProfileRef; nickname: string; avatarUrl: string | null; tier?: string | null; pageId?: string };
 
 /** Points and stamps: label above, number below, a line between cells. Fixed height while loading. */
 function ProfileStats({ card, loading, locale }: { card: SocialProfileCard | null | undefined; loading: boolean; locale: AppLocale }) {
@@ -105,6 +105,14 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
   const dmState = closed ? "blocked" : d ? dmStateOf(d) : undefined;
   const canModerate = Boolean(d && !closed && dmState !== "self");
   const dmReasonText = dmState ? dmReason(locale, dmState) : null;
+  // Opened from a ranking row (제보 197327·197328): the cells already say the grade and the favorite, so the line under the name carries the SNS links instead and the sheet ends at the buttons.
+  const compact = Boolean(person.rankingStats);
+  const cellKeys = new Set(person.rankingStats?.map(cell => cell.key));
+  const subtitle = [cellKeys.has("tier") ? null : gradeLabel, cellKeys.has("favorite") ? null : favorite].filter(Boolean).join(" · ");
+  const links = card && card.links.length > 0 ? <ul className={styles.links} aria-label={fanProfileText(locale, "profLinks")}>{card.links.map(link => {
+    const icon = fanSnsIcon(link), label = fanSnsLabel(link);
+    return <li key={link}><a href={link} target="_blank" rel="noopener noreferrer nofollow ugc" aria-label={label} title={label} data-outbound-placement="content" data-outbound-kind="social">{icon ? <img src={icon} width={20} height={20} alt=""/> : <Link2 size={20} aria-hidden="true"/>}</a></li>;
+  })}</ul> : null;
 
   async function friendAction() {
     if (!d || pending) return;
@@ -168,16 +176,17 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
     return d.capabilities.canRequestFriend ? addFriend(<FanAction size={person.rankingStats ? "sm" : undefined} disabled={pending} ariaBusy={pending} onClick={() => void friendAction()}>{t.add}</FanAction>) : null;
   };
 
-  return <AccessibleOverlay open onClose={onClose} labelledBy={title} backdropClassName={styles.backdrop} contentClassName={`${styles.panel}${person.ref?.kind === "home_ranking" ? ` ${styles.rankingPanel}` : ""}`} contentAs="section" initialFocusRef={closeRef}>
+  return <AccessibleOverlay open onClose={onClose} labelledBy={title} backdropClassName={styles.backdrop} contentClassName={`${styles.panel}${compact || person.ref?.kind === "home_ranking" ? ` ${styles.rankingPanel}` : ""}${compact ? ` ${styles.compact}` : ""}`} contentAs="section" initialFocusRef={closeRef}>
     <div className={styles.handle} aria-hidden="true"/>
     <header className={styles.header}>
-      {avatarUrl ? <MemberAvatar src={avatarUrl} size={72} className={styles.avatar} tier={publicAuthorTierSchema.safeParse(closed ? null : person.tier ?? shown?.card?.stats?.tier).data} member={!closed && person.profileId ? { kind: "profile", id: person.profileId } : undefined}/> : <span className={styles.avatar}><UserRound size={36} aria-hidden="true"/></span>}
+      {avatarUrl ? <MemberAvatar src={avatarUrl} size={compact ? 56 : 72} className={styles.avatar} tier={publicAuthorTierSchema.safeParse(closed ? null : person.tier ?? shown?.card?.stats?.tier).data} member={!closed && person.profileId ? { kind: "profile", id: person.profileId } : undefined}/> : <span className={styles.avatar}><UserRound size={compact ? 28 : 36} aria-hidden="true"/></span>}
       <div className={styles.identity}>
         <div className={styles.nameLine}>
           <h2 id={title}>{nickname || <FanSkeleton width={96} height={24}/>}</h2>
           {d?.reach?.artist && <FanTag tone="artist">{fanUiText(locale, "artistTag")}</FanTag>}
         </div>
-        {r.loading && !grade ? <FanSkeleton width={72} height={16}/> : (gradeLabel || favorite) && <p className={styles.grade}>{[gradeLabel, favorite].filter(Boolean).join(" · ")}</p>}
+        {!compact && r.loading && !grade ? <FanSkeleton width={72} height={16}/> : subtitle && <p className={styles.grade}>{subtitle}</p>}
+        {compact && links}
       </div>
       {canModerate && view === "profile" && <FanAction variant="text" className={styles.close} ariaLabel={c.more} aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)} leadingIcon={<Ellipsis size={20} aria-hidden="true"/>}/>}
       <span className={styles.closeSlot} ref={slot => { closeRef.current = slot?.querySelector("button") ?? null; }}><FanAction variant="text" className={styles.close} onClick={onClose} ariaLabel={profileConnectionCopy(locale).close} leadingIcon={<X size={20} aria-hidden="true"/>}/></span>
@@ -201,12 +210,9 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
     </form>}
     {view === "profile" && <>
     {sent && <p className={styles.reason} role="status">{c.reportSent}</p>}
-    {!closed && !r.error && (person.rankingStats ? <dl className={styles.rankStats}>{person.rankingStats.map(cell => <div key={cell.key}><dt>{cell.label}</dt><dd>{cell.icon}{cell.value}</dd></div>)}</dl> : <ProfileStats card={card} loading={r.loading && !shown} locale={locale}/>)}
-    {card && card.links.length > 0 && <ul className={styles.links} aria-label={fanProfileText(locale, "profLinks")}>{card.links.map(link => {
-      const icon = fanSnsIcon(link), label = fanSnsLabel(link);
-      return <li key={link}><a href={link} target="_blank" rel="noopener noreferrer nofollow ugc" aria-label={label} title={label} data-outbound-placement="content" data-outbound-kind="social">{icon ? <img src={icon} width={20} height={20} alt=""/> : <Link2 size={20} aria-hidden="true"/>}</a></li>;
-    })}</ul>}
-    {person.ref?.kind === "home_ranking" && card?.stats?.creator ? <Link className={styles.grade} href={creatorHomeHref(card.stats.creator.slug, locale)}>{card.stats.creator.name} <span aria-hidden="true">›</span></Link> : null}
+    {!closed && !r.error && (person.rankingStats ? <dl className={styles.rankStats}>{person.rankingStats.map(cell => <div key={cell.key}><dt>{cell.label}</dt><dd>{cell.href ? <Link className={styles.cellLink} href={cell.href}>{cell.icon}{cell.value}<span aria-hidden="true">›</span></Link> : <>{cell.icon}{cell.value}</>}</dd></div>)}</dl> : <ProfileStats card={card} loading={r.loading && !shown} locale={locale}/>)}
+    {!compact && links}
+    {!compact && person.ref?.kind === "home_ranking" && card?.stats?.creator ? <Link className={styles.grade} href={creatorHomeHref(card.stats.creator.slug, locale)}>{card.stats.creator.name} <span aria-hidden="true">›</span></Link> : null}
     {card?.bio && <p className={styles.bio}>{card.bio}</p>}
     {closed ? <p className={styles.reason} role="status">{s.cannotSend}</p>
       : r.error ? <div className={styles.failure} role="alert"><p>{t.error}</p><FanAction onClick={r.retry}>{t.retry}</FanAction></div>
