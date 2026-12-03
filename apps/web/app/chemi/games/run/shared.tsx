@@ -23,7 +23,7 @@ export type Challenge = { score: number; avatarUrl?: string | null; nickname: st
 export type Stage = "select" | "run" | "result";
 export const SELECT_PROPS: readonly (readonly [PropName, number])[] = [["leaves", 0.04], ["cone", 0.7], ["mailbox", 0.82]];
 
-/** `street`: a content course's street picture. The scene then uses the run field's dot size (3 wide, 2 narrow) so it matches the run. */
+/** `street`: a content course's street picture drawn behind the runner instead of the far street. */
 export function Scene({ resultScene = false, character, pose, props = [], floor, label, street }: { resultScene?: boolean; character: Character; pose: keyof typeof POSE; props?: readonly (readonly [PropName, number])[]; floor: number; label: string; street?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -39,7 +39,7 @@ export function Scene({ resultScene = false, character, pose, props = [], floor,
     function paint() {
       void Promise.all([loadArt(character), backdrop]).then(([art, image]) => {
         if (!active) return;
-        const scale = pixelScale(innerWidth >= 1024 ? (street ? 3 : resultScene ? 2 : 4) : 2);
+        const scale = pixelScale(innerWidth >= 1024 && !resultScene ? 4 : 2);
         node.width = Math.ceil(box.clientWidth / scale);
         node.height = Math.ceil(box.clientHeight / scale);
         node.style.width = `${node.width * scale}px`;
