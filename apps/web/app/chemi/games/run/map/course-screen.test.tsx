@@ -92,3 +92,45 @@ it("offers no paid run once the three extra runs of the day are used (previous t
   expect(await screen.findByText("오늘 추가 판 3번을 모두 썼어요")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /마일리지|달리기 시작/ })).toBeNull();
 });
+
+it("keeps the reason on screen when the server refuses a signed-in start, and the next press starts", async () => {
+  auth.value = { ...auth.value, authenticated: true, user: { id: "u1" } };
+  api({ sound: false, freeRemaining: 5, extraCost: 20, points: 0, rewardOpen: false, stamp: null, open });
+  const answer = vi.mocked(fetch).getMockImplementation()!;
+  let refused = false;
+  vi.mocked(fetch).mockImplementation(async (url, init) => {
+    const body = JSON.parse(String((init as RequestInit).body));
+    if (body.action === "start" && !refused) { refused = true; calls.push({ action: "start", body }); return Response.json({ error: "CHEMI_INVALID" }, { status: 409 }); }
+    return answer(url, init);
+  });
+  render(<CourseScreen locale="ko" />);
+  const button = await screen.findByRole("button", { name: "달리기 시작" });
+  await waitFor(() => expect(button).toBeEnabled());
+  await act(async () => { button.click(); });
+  expect(await screen.findByRole("alert")).toHaveTextContent("달리기 시작 · ");
+  // the lobby reload after the refusal must not wipe the line
+  await waitFor(() => expect(calls.filter((call) => call.action === "lobby")).toHaveLength(2));
+  expect(screen.getByRole("alert")).toBeInTheDocument();
+  await act(async () => { screen.getByRole("button", { name: "달리기 시작" }).click(); });
+  await waitFor(() => expect(document.querySelector("main[data-stage='run']")).not.toBeNull());
+});
+
+it("starts from the beginning in the same press when the stored guest run no longer replays", async () => {
+  localStorage.setItem(GUEST_KEY, JSON.stringify({ inputs: [[1, 1]], ticks: ANDONG_COURSE.sections[1].endTick, score: 0, elapsed: 61000, at: Date.now() }));
+  auth.value = { ...auth.value, authenticated: true, user: { id: "u1" } };
+  api({ sound: false, freeRemaining: 5, extraCost: 20, points: 0, rewardOpen: false, stamp: null, open });
+  const answer = vi.mocked(fetch).getMockImplementation()!;
+  vi.mocked(fetch).mockImplementation(async (url, init) => {
+    const body = JSON.parse(String((init as RequestInit).body));
+    if (body.action === "start" && body.prefix) { calls.push({ action: "start", body }); return Response.json({ error: "INVALID_REPLAY" }, { status: 422 }); }
+    return answer(url, init);
+  });
+  render(<CourseScreen locale="ko" />);
+  await waitFor(() => expect(document.querySelector("main[data-stage='run']")).not.toBeNull());
+  const starts = calls.filter((call) => call.action === "start").map((call) => call.body);
+  expect(starts).toHaveLength(2);
+  expect(starts[0].prefix).toBeTruthy();
+  expect(starts[1].prefix).toBeFalsy();
+  expect(starts[1].key).not.toBe(starts[0].key);
+  expect(localStorage.getItem(GUEST_KEY)).toBeNull();
+});

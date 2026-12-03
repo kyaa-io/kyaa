@@ -11,19 +11,20 @@ import { FanText } from "@/components/fan-ui/fan-text";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { ANDONG_COURSE, cardCount, COURSE_SECTIONS } from "@/features/chemi/games/content-course";
 import { ChemiSoundButton } from "@/features/chemi/ui/chemi-sound-button";
+import { useEntryBackstop } from "@/features/chemi/ui/entry-backstop";
 import { ExtraPlayDialog } from "@/features/chemi/ui/extra-play-dialog";
 import { getExtraPlayCopy } from "@/features/chemi/ui/extra-play-copy";
 import { GROUP_WALLET_CHANGED_EVENT } from "@/features/groups/ui/wallet-events";
 import type { AppLocale } from "@/i18n/locales";
 import { fill, getRunCopy } from "../copy";
 import { loadArt } from "../render";
-import { Ranking, type Character, type Rank } from "../shared";
+import { Ranking, Scene, type Character, type Rank } from "../shared";
 import { createSound } from "../sound";
 import { Track, type CourseCheckpoint, type CourseView, type RunStats, type Submission, type Ticket } from "../track";
 import { useSoundBlocked } from "../use-sound-blocked";
 import runStyles from "../run.module.css";
 import { coursePlaces, fillCourse, getCourseCopy } from "./course-copy";
-import { cardArt, clock, COURSE_HERO, COURSE_ID, COURSE_STAMP, COURSE_STAMP_GOLD, GUEST_KEEP_MS, GUEST_KEY, SECTIONS, sceneLink, streetArt } from "./course-data";
+import { cardArt, clock, COURSE_ID, COURSE_STAMP, COURSE_STAMP_GOLD, GUEST_KEEP_MS, GUEST_KEY, SECTIONS, sceneLink, streetArt } from "./course-data";
 import { StopPanel } from "./stop-panel";
 import { CourseResultActions } from "./result-actions";
 import styles from "./course.module.css";
@@ -60,6 +61,7 @@ const clearSaved = () => { try { localStorage.removeItem(GUEST_KEY); } catch { /
 
 export function CourseScreen({ locale }: { locale: AppLocale }) {
   const auth = useByUsAuth();
+  useEntryBackstop(`/chemi/games/run?locale=${encodeURIComponent(locale)}`);
   return <Session key={auth.user?.id ?? "guest"} locale={locale} auth={auth} />;
 }
 
@@ -95,9 +97,9 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
   const submission = useRef<Submission | null>(null);
   const autoResumed = useRef(false);
   const getter = useRef(auth.getAccessToken);
-  getter.current = auth.getAccessToken;
+  useEffect(() => { getter.current = auth.getAccessToken; });
   const runCopy = useMemo(() => getRunCopy(locale, lobby?.extraCost, CHARACTER), [locale, lobby?.extraCost]);
-  const sound = useMemo(createSound, []);
+  const sound = useMemo(() => createSound(), []);
   const soundBlocked = useSoundBlocked(sound, soundOn);
   const names: Record<Character, string> = { changha: runCopy.changha, elina: runCopy.elina, yuna: runCopy.yuna };
   const number = new Intl.NumberFormat(locale);
@@ -119,9 +121,9 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
   const loadRanks = useCallback(() => Promise.all((["week", "all"] as const).map((value) =>
     call<{ ranking: Rank[] }>({ action: "ranking", course: COURSE_ID, period: value }, auth.authenticated)
       .then((data) => setRanks((now) => ({ ...now, [value]: data.ranking }))))), [auth.authenticated, call]);
-  const load = useCallback(async () => {
+  const load = useCallback(async (clearError = true) => {
     if (!auth.ready) return;
-    setFailed(null);
+    if (clearError) setFailed(null);
     try {
       const ranking = loadRanks();
       if (auth.authenticated) {
@@ -178,23 +180,28 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
     if (!member) return startGuest();
     if (busy || starting.current || !lobby) return;
     if (!pending.current) pending.current = { key: crypto.randomUUID(), extra: paid, cost: paid ? lobby.extraCost : undefined };
-    const start = pending.current;
-    const resume = saved;
+    let start = pending.current;
+    let resume = saved;
     starting.current = true;
     setBusy(true);
     setFailed(null);
     setPaying(false);
+    const request = () => call<Ticket & { issuedAt: string }>({
+      action: "start", course: COURSE_ID, key: start.key, extra: start.extra, expectedCost: start.cost,
+      prefix: resume && { inputs: resume.inputs, ticks: resume.ticks, score: resume.score, elapsed: resume.elapsed },
+    }, true);
     try {
       let issued: Ticket & { issuedAt: string };
       try {
-        issued = await call({
-          action: "start", course: COURSE_ID, key: start.key, extra: start.extra, expectedCost: start.cost,
-          prefix: resume && { inputs: resume.inputs, ticks: resume.ticks, score: resume.score, elapsed: resume.elapsed },
-        }, true);
+        issued = await request();
       } catch (error) {
-        // A stored guest run that no longer replays is dropped; the run starts from the beginning instead.
-        if (resume && error instanceof RequestError && error.status === 422) { clearSaved(); setSaved(null); pending.current = null; return void begin(paid); }
-        throw error;
+        if (!(resume && error instanceof RequestError && error.status === 422)) throw error;
+        // A stored guest run that no longer replays is dropped and this press starts from the beginning
+        // (a new key, since the key is bound to the dropped prefix).
+        clearSaved(); setSaved(null);
+        resume = null;
+        start = pending.current = { ...start, key: crypto.randomUUID() };
+        issued = await request();
       }
       if (!issued?.playId || !issued.issuedAt) throw new Error("Invalid course ticket");
       pending.current = null;
@@ -212,7 +219,8 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
       setFailed(error instanceof RequestError && error.message === "CHEMI_LIMIT" ? null : "start");
       if (error instanceof RequestError && error.status >= 400 && error.status < 500 && error.status !== 408 && error.status !== 429) {
         pending.current = null;
-        void load();
+        // Keep the error line: reloading the lobby must not wipe why the press did not start a run.
+        void load(false);
       }
     } finally {
       starting.current = false;
@@ -290,7 +298,7 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
   const rows = ranks[period];
   const rankCopy = { ...runCopy, ranking: period === "week" ? runCopy.ranking : copy.rankAllTitle };
   const retry = failed && <div className={runStyles.error} role="alert">
-    <FanText role="meta">{runCopy.error}</FanText>
+    <FanText role="meta">{failed === "start" ? `${runCopy.go} · ${runCopy.error}` : runCopy.error}</FanText>
     <FanAction size="sm" disabled={busy} onClick={() => failed === "finish" && submission.current ? void finish(submission.current) : failed === "start" ? again() : void load()}>{runCopy.retry}</FanAction>
   </div>;
   const ranking = <div className={styles.rankBox}>
@@ -307,7 +315,7 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
       <ChemiSoundButton locale={locale} label={runCopy.sound} enabled={soundOn} blocked={soundBlocked} onToggle={toggleSound} onRetry={sound.unlock} />
     </header>
     {stage === "intro" && <div className={styles.intro}>
-      <div className={styles.hero}><img src={COURSE_HERO} alt="" /></div>
+      <div className={styles.hero}><Scene character={CHARACTER} pose="ready" floor={40} street={streetArt(0)} label={`${names[CHARACTER]} · ${copy.title}`} /></div>
       <div className={styles.info}>
         <FanText role="label" className={styles.kicker}>{copy.kind} / {fillCourse(copy.sections, { n: COURSE_SECTIONS })}</FanText>
         <FanHeading as="h1">{copy.title}</FanHeading>

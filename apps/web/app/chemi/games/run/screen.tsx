@@ -29,6 +29,7 @@ import { Track, type RunStats, type Submission, type Ticket } from "./track";
 import styles from "./run.module.css";
 import { useChemiFeatures } from "@/features/chemi/domain/features";
 import { ExtraPlayCta } from "@/features/chemi/ui/extra-play-cta";
+import { useEntryBackstop } from "@/features/chemi/ui/entry-backstop";
 
 class RunRequestError extends Error {
   constructor(readonly status: number, code: string) {
@@ -38,6 +39,7 @@ class RunRequestError extends Error {
 
 export function RunScreen(props: { locale: AppLocale; share: string | null }) {
   const auth = useByUsAuth();
+  useEntryBackstop(`/chemi?locale=${encodeURIComponent(props.locale)}`);
   return <Session key={auth.user?.id ?? "guest"} {...props} auth={auth} />;
 }
 
