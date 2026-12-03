@@ -12,3 +12,23 @@ describe("RewardIcon", () => {
     expect(image.getAttribute("alt")).toBe("reward");
   });
 });
+
+// 대표 12/03 196847: the pink 3D rubber stamp was rejected as the stamp-count mark. Every stamp count goes through RewardIcon's flat
+// postmark; no screen may point at the old glyph again.
+describe("stamp-count mark", () => {
+  it("is the flat postmark, and no source file uses the rejected 3D rubber stamp", async () => {
+    const { readFileSync, readdirSync, statSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    expect(REWARD_ICON_SRC.stamp).toBe("/images/stamps/stamp-count-v1.svg");
+    const root = join(__dirname, "..", "..");
+    const hits: string[] = [];
+    const walk = (dir: string) => { for (const name of readdirSync(dir)) {
+      if (name === "node_modules" || name === "public" || name.startsWith(".")) continue;
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (/\.(tsx?|css)$/.test(name) && !name.endsWith(".test.tsx") && readFileSync(path, "utf8").includes("glyph-stamp-")) hits.push(path);
+    } };
+    for (const dir of ["app", "components", "features"]) walk(join(root, dir));
+    expect(hits).toEqual([]);
+  });
+});

@@ -62,7 +62,7 @@ function favoriteIn(value: unknown, lang: string) {
   if (typeof f.slug !== "string") return null;
   const names = obj(f.names);
   const name = [names[lang], ...(lang === "ko" ? [names.ko, names.en] : [names.en, names.ko])].find((n): n is string => typeof n === "string" && n.trim() !== "");
-  return { slug: f.slug, name: creatorName(f.slug, parseAppLocale(lang), name) };
+  return { slug: f.slug, ...(typeof f.imageUrl === "string" ? { imageUrl: f.imageUrl } : {}), name: creatorName(f.slug, parseAppLocale(lang), name) };
 }
 
 /** A creator row's name in the viewer's language: the stored name of a missing English entry is Korean. */
@@ -268,17 +268,25 @@ export function createRankingsHandlers(deps: RankingsDependencies) {
         ? await readHome("read_home_fan_ranking_v2", { p_viewer: appUserId, p_metric: metric, p_limit: fanLimit })
         : await readHome("read_home_fan_ranking_period", { p_viewer: appUserId, p_period: period, p_limit: fanLimit }));
       const me = obj(raw.me);
-      const rows = arr(raw.rows).map((row) => {
+      const rawRows = arr(raw.rows);
+      const firstScore = obj(rawRows[0]).score;
+      const myGap = metric === "stamps" && typeof firstScore === "number" && typeof me.score === "number"
+        ? Math.max(0, firstScore - me.score) : undefined;
+      const rows = rawRows.map((row) => {
         const r = obj(row);
-        return { rank: r.rank, score: r.score, hearts: r.hearts, points: r.points ?? null, fans: r.fans, isNew: r.isNew === true, nickname: r.nickname, characterId: r.characterId, tier: r.tier ?? null, stage: r.stage,
-          isMe: appUserId !== null && r.isMe === true, delta: r.delta ?? null, favorite: favoriteIn(r.favorite, lang), weekGain: r.weekGain ?? null, dayGain: r.dayGain ?? null,
+        const isMe = appUserId !== null && r.isMe === true;
+        const privateStampRow = metric === "stamps" && !isMe;
+        return { rank: r.rank, score: privateStampRow && period !== "all" ? null : r.score, hearts: r.hearts, points: r.points ?? null, fans: r.fans, isNew: r.isNew === true, nickname: r.nickname, characterId: r.characterId, tier: r.tier ?? null, stage: r.stage,
+          isMe, delta: r.delta ?? null, favorite: favoriteIn(r.favorite, lang),
+          weekGain: privateStampRow ? null : r.weekGain ?? null,
+          dayGain: privateStampRow ? null : r.dayGain ?? null,
           ...(metric === "points" ? { tickets: r.tickets, totalPoints: r.totalPoints, attendanceDays: r.attendanceDays, posts: r.posts } : {}),
           ...(metric === "stamps" ? { tickets: r.tickets, attendanceDays: r.attendanceDays, posts: r.posts } : {}),
           ...(appUserId ? { profileRef: signHomeProfileRef(checked(homeFanProfileLocatorSchema, r.profileRef), appUserId, deps.profileRefSecret) } : {}) };
       });
       const body = checked(homeFanRankingSchema, {
         ...head(raw, metric), weekGainDays: raw.weekGainDays ?? null, rows,
-        me: appUserId && raw.me ? { rank: me.rank, score: me.score, hearts: me.hearts, points: me.points ?? null, inTop: me.inTop === true, delta: me.delta ?? null } : null,
+        me: appUserId && raw.me ? { gapToFirst: myGap, rank: me.rank, score: me.score, hearts: me.hearts, points: me.points ?? null, inTop: me.inTop === true, delta: me.delta ?? null } : null,
       });
       return Response.json(body, { headers: listHeaders(request, appUserId) });
     }),

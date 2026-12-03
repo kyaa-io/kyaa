@@ -31,10 +31,6 @@
 }
 .headingRow { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); min-height:44px; }
 .heading h1 {
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .back {
@@ -417,10 +413,11 @@
 .heroFacts strong {
   font-size: 26px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 .heroFacts small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fan-metadata-size);
 }
 /* Keep the original book, replacing its printed three-row form with real text. */
 .nextBenefit {
@@ -494,11 +491,6 @@
 .sectionHeading h2,
 .sectionHeading p {
   margin: 0;
-}
-.sectionHeading h2 {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
 }
 .sectionHeading p {
   color: var(--muted);
@@ -588,17 +580,18 @@
 .timeline b {
   font-size: var(--fan-metadata-size);
 }
+/* 빈 기록은 한 줄(대표 제보 196837 2차 판정: 빈 상자가 화면을 차지하지 않게). */
 .inlineEmpty {
   display: flex;
-  min-height: 140px;
+  min-height: var(--min-target);
   align-items: center;
-  gap: 18px;
-  padding: 24px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--micro);
   border-radius: 12px;
 }
 .inlineEmpty svg {
-  width: 32px;
+  width: var(--space-6);
   flex: none;
   stroke-width: 1.5;
 }
@@ -815,9 +808,6 @@
   .heading {
     margin-bottom: 28px;
   }
-  .heading h1 {
-    font-size: 20px;
-  }
   .collection {
     grid-template-columns: 1fr;
   }
@@ -997,3 +987,40 @@
 @media (min-width:1024px) { .stampGrid .stampSlot { grid-template-columns:48px minmax(0,1fr) auto auto; } .stampGrid .stampArtwork { width:48px; height:48px; } }
 
 .collectionHeading .issuedCount { grid-column:1 / -1; grid-row:2; color:var(--color-muted); }
+
+/* 패스포트 상세 제목 줄: 최애 찾기와 X 공유를 오른쪽에 나란히 두고, 여권 카드가 첫 화면에 들도록 제목 아래를 16으로 줄인다(대표 제보 196837). */
+.headingActions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:var(--space-2); margin-inline-start:auto; }
+.heading:has(.headingActions) .headingRow { flex-wrap:wrap; row-gap:var(--space-2); }
+.heading:has(.headingActions) { margin-bottom:var(--space-4); }
+.main:has(.headingActions) { padding-top:var(--space-6); }
+.main:has(.headingActions) [data-passport-book] { margin-top:0; }
+/* 1024px부터 왼쪽에 등급 기록·스탬프 모음, 오른쪽에 최근 활동을 둔다. 1280px부터는 세 기록을 세 칸에 나란히(행 끝까지 늘어진 빈 띠 없이). */
+@media (min-width:1024px) {
+  .recordColumns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; column-gap:var(--space-8); }
+  .recordColumns > * { grid-column:1; }
+  .recordColumns > [id="activity"] { grid-column:2; grid-row:1 / span 2; }
+  .recordColumns { margin-top:var(--space-12); row-gap:var(--space-10); }
+  .recordColumns > .section { margin-top:0; }
+}
+/* 상세의 등급 길 카드: 팬 점수는 카드 제목 줄 오른쪽에 작게 붙는다(아래 빈 줄 없이). */
+[data-fan-tier-journey] .heroFacts { grid-template-columns:none; grid-auto-flow:column; border-block:0; }
+[data-fan-tier-journey] .heroFacts a { min-height:var(--min-target); padding:0 var(--space-2); justify-items:end; }
+@media (width >= 80rem) {
+  .recordColumns { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .recordColumns > * { grid-column:auto; }
+  .recordColumns > [id="activity"] { grid-column:auto; grid-row:auto; }
+}
+@media (min-width: 1024px) {
+  .recordColumns > [id="stamp-book"] > section:first-child { padding-block-start: 0; }
+  .recordColumns > [id="stamp-book"] > section:first-child > :first-child { align-items: center; }
+  .recordColumns .sectionHeading { min-height: var(--min-target); align-items: center; }
+}
+/* 1024px부터 여러 칸에서는 등급 기록의 날짜를 이름 아래 줄에 둔다(이름과 날짜가 칸 양 끝으로 떨어지지 않게). */
+@media (min-width: 1024px) {
+  .recordColumns > [id="tier-history"] li { grid-template-columns: 32px minmax(0, 1fr); row-gap: 0; }
+  .recordColumns > [id="tier-history"] li > time { grid-column: 2; }
+}
+/* 휴대폰 상세 머리에는 공유만 둔다(최애 찾기는 아래 메뉴로 간다): 어느 언어든 제목과 한 줄. */
+@media (width < 48rem) {
+  .headingActions > :first-child:not(:last-child) { display: none; }
+}

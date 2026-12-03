@@ -221,8 +221,6 @@ section.pWallet{position:relative;box-sizing:border-box}
 @media (width >= 80rem) and (height < 47.5rem){.pSide:has(> :only-child){position:static}}
 
 .page[data-goods-menu]{--side-rail:var(--rail-narrow);padding-top:var(--space-3)}
-.goodsHeader{display:grid;gap:var(--space-1)}
-.goodsHeader > h1{margin:0}
-.goodsMileage{margin:0}
 .pSide:empty,.sponsorBand:empty{display:none}
 @media (width >= 80rem){.sponsorBand[data-side-ad],.page:has(> .pSide [data-ad-placement="dukjil_side"]) .sponsorBand{display:none}}
+.walletError{margin:0}

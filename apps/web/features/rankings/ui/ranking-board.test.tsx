@@ -423,7 +423,7 @@ it("opens a fan row with entry tickets and no heart cell, a creator row with pas
   expect(fan.querySelector("[data-rank-panel] [data-unit='hearts']")).toBeNull();
   const empty = view.container.querySelector("li[data-row='fan-rank']:has([title='빈팬'])") as HTMLElement;
   fireEvent.click(empty.querySelector("button")!);
-  expect(empty.querySelector("[data-rank-panel]")!.textContent).not.toMatch(/하트|응모권/);
+  expect(empty.querySelector("[data-rank-panel]")!.textContent).toContain("응모권0");
   const creator = view.container.querySelector("li[data-row='creator-rank']:has([title='좋아요일등'])") as HTMLElement;
   expect(creator.querySelector("[data-metric='likes']")).toHaveAttribute("aria-label", "별점수 50");
   fireEvent.click(creator.querySelector("button")!);

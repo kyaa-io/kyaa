@@ -32,6 +32,13 @@ import { settleAccountSwitch } from '@/features/auth/client/account-switch';
 import { useByUsAuth } from '@/features/auth/client/cognito-auth';
 import { useAccountSwitchRelease } from '@/features/auth/client/account-switch-release';
 import { showFanToast } from '@/components/fan-ui/fan-toast';
+import { FanSheet } from '@/components/fan-ui/fan-dialog';
+import { FanDot } from '@/components/fan-ui/fan-dot';
+import { FanIconButton } from '@/components/fan-ui/fan-icon-button';
+import { NotificationPreview } from '@/features/notification/ui/notification-inbox';
+import { inboxCopy } from '@/features/notification/ui/notification-inbox-copy';
+import { unreadLabel, useHeaderUnreadCount } from '@/features/notification/ui/header-notification-link';
+import { mobileSettingsCopy } from './mobile-settings-copy';
 import styles from './group-header-account.module.css';
 const parse=(value:unknown)=>walletSchema.parse(value);
 const parseProfile=(value:unknown)=>z.object({profile:z.object({nickname:z.string().nullable()})}).parse(value);
@@ -39,6 +46,14 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
  const auth=useGroupRequest(),wallet=useGroupResource(auth.authenticated?'/api/me/wallet':null,parse),avatar=useAvatar();
  const profile=useGroupResource(auth.authenticated?'/api/me/profile':null,parseProfile);
  const [languageOpen,setLanguageOpen]=useState(false),[logoutOpen,setLogoutOpen]=useState(false),trigger=useRef<HTMLButtonElement>(null);
+ const [mobileOpen, setMobileOpen] = useState(false);
+ const unread = useHeaderUnreadCount(locale);
+ useEffect(() => {
+  const desktop = window.matchMedia?.('(min-width: 48rem)');
+  const onResize = () => { if (desktop?.matches) setMobileOpen(false); };
+  desktop?.addEventListener?.('change', onResize);
+  return () => desktop?.removeEventListener?.('change', onResize);
+ }, []);
  const [profileOwner,setProfileOwner]=useState<string|null>(null),[switchOpen,setSwitchOpen]=useState(false);
  const memberId=useByUsAuth().user?.id??null,switchOn=useAccountSwitchRelease();
  const openProfile=()=>{if(trigger.current)rememberOverlayTrigger(trigger.current);setProfileOwner(auth.ownerKey);};
@@ -62,7 +77,30 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
  const links=[{href:'/my',label:ko?'MY · 패스포트':'MY · Passport',icon:'my' as const},{href:'/my/friends',label:ko?'친구·메시지':'Friends · Messages',icon:'message' as const},{href:'/settings',label:ko?'개인 설정':'Settings',icon:'settings' as const}];
  // Only while dukjil is off; the amount is the server's to say, so the label names no number. Hidden once today's share is received.
  const attendance=auth.authenticated?wallet.data?.attendance:undefined,canCheckIn=Boolean(attendance&&!attendance.checkedIn&&!wallet.data?.writeFenced&&!(wallet.data?.rewardsStartOn&&attendance.date<wallet.data.rewardsStartOn));
+ const [settingsLabel, languageLabel, viewAll] = mobileSettingsCopy[locale];
+ const notification = inboxCopy(locale);
  return <>
+  <FanIconButton className={styles.mobileTrigger} aria-label={unreadLabel(locale, settingsLabel, unread)}
+    aria-haspopup="dialog" aria-expanded={mobileOpen} onClick={(event) => { rememberOverlayTrigger(event.currentTarget); setMobileOpen(true); }}>
+    <PencilHeaderIcon name="settings" size={20} />
+    {unread > 0 && <FanDot className={styles.mobileUnread} />}
+  </FanIconButton>
+  <FanSheet open={mobileOpen} onOpenChange={setMobileOpen} title={settingsLabel} closeLabel={notification.close} side="bottom">
+    <div className={styles.mobileSettings}>
+      <FanAction variant="text" className={styles.menuItem} leadingIcon={<PencilHeaderIcon name="languages" size={20} />} onClick={(event) => { rememberOverlayTrigger(event.currentTarget); setLanguageOpen(true); }}>
+        <span className={styles.mobileLanguageLabel}>{languageLabel}<small>{APP_LOCALE_NATIVE_NAMES[locale]}</small></span>
+      </FanAction>
+      {auth.authenticated && mobileOpen && <NotificationPreview locale={locale} viewAll={viewAll} onNavigate={() => setMobileOpen(false)} />}
+      {auth.authenticated
+        ? <FanAction variant="text" className={`${styles.menuItem} ${styles.divided}`} leadingIcon={<PencilHeaderIcon name="logout" size={20} />} onClick={(event) => { rememberOverlayTrigger(event.currentTarget); setLogoutOpen(true); }}>
+            {logoutCopy(locale).logout}
+          </FanAction>
+        : !auth.ownerKey.startsWith('pending:') && <Link className={`${styles.menuItem} ${styles.divided}`} href={loginHref} onClick={() => setMobileOpen(false)}>
+            <PencilHeaderIcon name="login" size={20} />{walletCopy(locale).login}
+          </Link>}
+    </div>
+  </FanSheet>
+  <div className={styles.desktopAccount}>
   {auth.authenticated&&!actionsAreIdentity&&actions}
   {/* Feedback F: signed in, the avatar is the menu trigger (one control, not avatar + ☰); signed out it is ☰. */}
   <Menu.Root><Menu.Trigger ref={trigger} className={`${styles.menuTrigger} ${auth.authenticated?styles.avatarTrigger:''}`} data-account-trigger={auth.authenticated?'avatar':'menu'} aria-label={ko?'계정 메뉴':'Account menu'}>{auth.authenticated?(avatar.state.status==='ready'?<Avatar avatar={avatar.state.avatar} imageUrl={avatar.state.imageUrl} label='' size={emblem.tier?36:44} {...emblem}/>:<AvatarPlaceholder size={44}/>):<PencilHeaderIcon name="menu" size={20}/>}</Menu.Trigger><Menu.Portal><Menu.Positioner className={styles.positioner} sideOffset={8} align='end'><Menu.Popup className={styles.menu}>
@@ -77,6 +115,7 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
    ?<Menu.Item className={`${styles.menuItem} ${styles.divided}`} data-account-action='logout' onClick={()=>{if(trigger.current)rememberOverlayTrigger(trigger.current);setLogoutOpen(true);}}><PencilHeaderIcon name="logout" size={20}/>{logoutCopy(locale).logout}</Menu.Item>
    :<Menu.Item className={`${styles.menuItem} ${styles.divided}`} data-account-action='login' render={<Link href={loginHref}/>}><PencilHeaderIcon name="login" size={20}/>{walletCopy(locale).login}</Menu.Item>}
   </Menu.Popup></Menu.Positioner></Menu.Portal></Menu.Root>
+  </div>
   {auth.authenticated&&profileOwner===auth.ownerKey&&<ProfileConnectionPanel key={auth.ownerKey} locale={locale} identity={identity} onClose={()=>setProfileOwner(null)}/>}
   {switchOpen&&auth.authenticated&&<AccountSwitchDialog locale={locale} avatar={avatar.state.status==='ready'?<Avatar avatar={avatar.state.avatar} imageUrl={avatar.state.imageUrl} label='' size={48} {...emblem}/>:<AvatarPlaceholder size={48}/>} name={nickname??profileLabel} path={here} onClose={()=>setSwitchOpen(false)}/>}
   {logoutOpen&&auth.authenticated&&<LogoutConfirmDialog locale={locale} onClose={()=>setLogoutOpen(false)}/>}

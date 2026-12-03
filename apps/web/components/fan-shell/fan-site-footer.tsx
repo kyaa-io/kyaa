@@ -186,9 +186,10 @@ function FanFooterLegalLinks({ locale }: { locale: FanLocale }) {
       <Link href={fanHref("/about", locale)} aria-label={b.aboutAria}>{b.about}</Link>
       <Link className={styles.privacyLink} href={fanHref("/privacy", locale)} aria-label={locale === "ko" ? "개인정보처리방침 열기" : translate(locale, localizedMessages.mc2da954c6e18, "Open Privacy Policy")}>{t.privacy}</Link>
       <Link href={fanHref("/terms", locale)} aria-label={locale === "ko" ? "이용약관 열기" : translate(locale, localizedMessages.m9083a379799f, "Open Terms of Use")}>{t.terms}</Link>
+      <AnalyticsConsentLink locale={locale} className={styles.consentSettings} />
       <Link href={fanHref("/pricing", locale)} aria-label={b.pricingAria}>{b.pricing}</Link>
       <Link href={fanHref("/refund", locale)} aria-label={b.refundAria}>{b.refund}</Link>
-      <AnalyticsConsentLink locale={locale} />
+      <AnalyticsConsentLink locale={locale} className={styles.desktopConsentSettings} separatorClassName={styles.consentSeparator} />
     </div>
   );
 }
@@ -203,39 +204,51 @@ function FanFooterBusinessInfo({ locale }: { locale: FanLocale }) {
   const t = copy[locale];
   const b = businessCopy[locale === "ko" ? "ko" : "en"];
   const info = KOREA_BUSINESS_INFO;
+  const [expanded, setExpanded] = useState(false);
+  const infoId = useId();
   return (
-    <div className={styles.businessInfo} role="group" aria-label={t.businessInfo}>
-      <div className={styles.companyGroups}>
-        <div className={styles.company} role="group" aria-label={t.headquarters}>
-          <p className={styles.companyLabel}><strong>{t.headquarters}</strong></p>
-          <p><span lang="en">{HQ_NAME}</span>{DOT}<span>{t.representative} <span lang="en">{HQ_REPRESENTATIVE}</span></span></p>
-          <p><span>{t.corporateNumber}</span> <span>{HQ_CORPORATE_NUMBER}</span></p>
-          <p lang="en">{HQ_PLACE}</p>
+    <>
+      <FanAction
+        variant="text"
+        className={styles.businessToggle}
+        aria-expanded={expanded}
+        aria-controls={infoId}
+        onClick={() => setExpanded(open => !open)}
+        trailingIcon={<FanIcon icon={ChevronDown} size={16} />}
+      >{t.businessInfo}</FanAction>
+      <div id={infoId} className={styles.businessInfo} data-expanded={expanded} role="group" aria-label={t.businessInfo}>
+        <div className={styles.companyGroups}>
+          <div className={styles.company} role="group" aria-label={t.headquarters}>
+            <p className={styles.companyLabel}><strong>{t.headquarters}</strong></p>
+            <p><span lang="en">{HQ_NAME}</span>{DOT}<span>{t.representative} <span lang="en">{HQ_REPRESENTATIVE}</span></span></p>
+            <p><span>{t.corporateNumber}</span> <span>{HQ_CORPORATE_NUMBER}</span></p>
+            <p lang="en">{HQ_PLACE}</p>
+          </div>
+          <div className={styles.company} role="group" aria-label={t.operator} data-hangul-ok="legal-business-info">
+            <p className={styles.companyLabel}><strong>{t.operator}</strong></p>
+            <p><span lang="ko">{info.companyName}</span>{DOT}<span>{t.representative} <span lang="ko">{info.representative}</span></span></p>
+            <p>
+              <span>{t.registrationNumber}</span> <span>{info.registrationNumber}</span>{DOT}
+              <a
+                href={info.lookupUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={b.verifyAria}
+                data-outbound-placement="footer"
+                data-outbound-kind="website"
+              >{b.verify}</a>
+            </p>
+            <p lang="ko">{info.address}</p>
+          </div>
         </div>
-        <div className={styles.company} role="group" aria-label={t.operator} data-hangul-ok="legal-business-info">
-          <p className={styles.companyLabel}><strong>{t.operator}</strong></p>
-          <p><span lang="ko">{info.companyName}</span>{DOT}<span>{t.representative} <span lang="ko">{info.representative}</span></span></p>
-          <p>
-            <span>{t.registrationNumber}</span> <span>{info.registrationNumber}</span>{DOT}
-            <a
-              href={info.lookupUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={b.verifyAria}
-              data-outbound-placement="footer"
-              data-outbound-kind="website"
-            >{b.verify}</a>
-          </p>
-          <p lang="ko">{info.address}</p>
-        </div>
+        <dl className={styles.companyMore}>
+          <div><dt>{b.mailOrderNumber}</dt><dd data-hangul-ok="legal-business-info">{info.mailOrderNumber}</dd></div>
+          <div><dt>{b.phone}</dt><dd>{info.phone}</dd></div>
+          <div><dt>{b.email}</dt><dd>{info.email}</dd></div>
+          <div><dt>{b.hosting}</dt><dd lang="en">{info.hostingProvider}</dd></div>
+        </dl>
       </div>
-      <dl className={styles.companyMore}>
-        <div><dt>{b.mailOrderNumber}</dt><dd data-hangul-ok="legal-business-info">{info.mailOrderNumber}</dd></div>
-        <div><dt>{b.phone}</dt><dd>{info.phone}</dd></div>
-        <div><dt>{b.email}</dt><dd>{info.email}</dd></div>
-        <div><dt>{b.hosting}</dt><dd lang="en">{info.hostingProvider}</dd></div>
-      </dl>
-    </div>
+    </>
   );
 }
 

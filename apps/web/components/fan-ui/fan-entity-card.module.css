@@ -48,4 +48,4 @@
 .tile .tileBadge { position: absolute; top: var(--space-1); right: var(--space-1); display: flex; max-width: calc(100% - 2 * var(--space-1)); }
 .tile .tileBadge > * { height: auto; min-height: 22px; max-width: 100%; padding: 2px var(--space-2); border-radius: var(--radius-small); white-space: normal; line-height: 1.35; overflow-wrap: anywhere; }
 
-.tileNew { position:absolute; top:var(--space-1); right:var(--space-1); padding:2px var(--space-2); border-radius:var(--radius-small); background:color-mix(in srgb,var(--color-success) 12%,white); color:var(--color-success); font-size:var(--fan-badge-size); font-weight:700; line-height:18px; }
+.tileNew { flex: 0 0 auto; padding-inline: var(--space-1); border-radius:var(--radius-small); background:color-mix(in srgb,var(--color-success) 12%,white); color:var(--color-success); font-size:var(--fan-badge-size); font-weight:700; line-height: 14px; }

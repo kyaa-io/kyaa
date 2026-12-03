@@ -17094,14 +17094,14 @@
     "id": "features/notification/ui/header-notification-link:headerUnreadNotifications"
   },
   "analyticsConsentQuestion": {
-    "en": "Can we use Google Analytics for visit statistics?",
-    "ko": "방문 통계에 Google 애널리틱스를 써도 될까요?",
+    "en": "Allow visit stats (GA)?",
+    "ko": "방문 통계(GA) 허용할까요?",
     "source": "features/analytics/client/analytics-consent",
     "id": "features/analytics/client/analytics-consent:analyticsConsentQuestion"
   },
   "analyticsConsentPolicy": {
-    "en": "Privacy Policy",
-    "ko": "개인정보처리방침",
+    "en": "Privacy",
+    "ko": "방침",
     "source": "features/analytics/client/analytics-consent",
     "id": "features/analytics/client/analytics-consent:analyticsConsentPolicy"
   },

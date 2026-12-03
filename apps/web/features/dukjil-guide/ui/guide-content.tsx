@@ -18,6 +18,7 @@ import styles from "./guide-content.module.css";
 import { FanSectionHeader } from "@/components/fan-ui/fan-heading";
 import { FanSectionLink } from "@/components/fan-ui/fan-section-link";
 import { FanText } from "@/components/fan-ui/fan-text";
+import { RewardIcon } from "@/components/fan-ui/reward-icon";
 import { DukjilProvider } from "@/features/dukjil/ui/dukjil-provider";
 import { GuestMissionBook } from "@/features/passport/ui/passport-mission-book";
 import { HomeNoticeParticipation } from "@/features/home/ui/home-notice-participation";
@@ -371,7 +372,7 @@ export function DukjilGuideContent({ locale, model }: { locale: AppLocale; model
             <FanSectionHeader id="dukjil-reward" title={guideDetailText(locale, "dkgMbRewardTitle")} />
             <ul className={styles.rewards} aria-labelledby="dukjil-reward">
               <li id="dukjil-jjinfan" data-row="guide-reward">
-                <img src="/images/dukjil-duo/glyph-stamp-160.webp" alt="" width={56} height={56} />
+                <RewardIcon kind="stamp" size={56} />
                 <div>
                   <FanText role="item" as="strong">{guideDetailText(locale, "dkgMbHeart")}</FanText>
                   <FanText role="body" as="p">{guideDetailText(locale, "dkgMbHeartDesc", [model.slots.length])}</FanText>

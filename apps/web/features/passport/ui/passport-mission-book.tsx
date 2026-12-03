@@ -69,7 +69,7 @@ export function missionHref(kind: string | null | undefined, slug: string, passp
 const slotDate = (value: string, locale: AppLocale) => new Intl.DateTimeFormat(locale, { calendar: "gregory", timeZone: "Asia/Seoul", month: "numeric", day: "numeric" }).format(new Date(value));
 
 /** `sheet`가 있으면 칸을 누를 때 설명 창(좁은 화면 바닥 시트, 1024+ 가운데 모달)이 열리고, 그 안 버튼이 미션 화면으로 간다. 없으면(비로그인) 칸 전체가 `href` 링크다. */
-function Slot({ slot, locale, stampSrc, href, sheet = false }: { slot: PassportRoadmapSlot; locale: AppLocale; stampSrc?: string; href?: string | null; sheet?: boolean }) {
+function Slot({ slot, locale, stampSrc, href, sheet = false, latest = false }: { slot: PassportRoadmapSlot; locale: AppLocale; stampSrc?: string; href?: string | null; sheet?: boolean; latest?: boolean }) {
   const dukjil = useDukjil();
   const meta = slot.kind ? SLOT[slot.kind] : undefined;
   const number = String(slot.slotNo);
@@ -88,7 +88,7 @@ function Slot({ slot, locale, stampSrc, href, sheet = false }: { slot: PassportR
   useEffect(() => { if (filled && !before.current) setPressing(true); before.current = filled; }, [filled]);
   const labelNode = meta ? <span className={styles.slotLabel} aria-hidden={href || sheet ? undefined : "true"} data-wrap-anywhere>{label}</span> : null;
   // Read-only checkbox semantics: the screen reader says filled or empty in the reader's own language. The link or button beside it stretches over the whole card.
-  return <li className={styles.slot} data-state={slot.state} data-kind={slot.kind} data-frame={meta?.frame ?? "round"} style={{ "--stamp-tilt": `${(slot.slotNo % 5 - 2) * 3}deg` } as CSSProperties}>
+  return <li className={styles.slot} data-state={slot.state} data-kind={slot.kind} data-frame={meta?.frame ?? "round"} data-latest={latest || undefined} style={{ "--stamp-tilt": `${(slot.slotNo % 5 - 2) * 3}deg` } as CSSProperties}>
     {meta ? <span className={styles.number} aria-hidden="true">{number.padStart(2, "0")}</span> : null}
     <span className={styles.art} role="checkbox" aria-checked={filled} aria-disabled="true" aria-label={label}>
       {src ? <img src={src} alt="" width={88} height={88} loading="lazy" /> : null}
@@ -151,15 +151,22 @@ export const openingPage = (pages: readonly PassportRoadmapPage[]) => {
   return filling >= 0 ? filling : Math.max(0, pages.length - 1);
 };
 
+const STAMP_SEEN_KEY = "kyaa:passport:stamp-seen:v1";
+
 function Page({ page, locale, proofHref, pager, stampSrc, hrefFor }: { page: PassportRoadmapPage; locale: AppLocale; proofHref: string; pager: ReactNode; stampSrc?: (stampId: string) => string | undefined; hrefFor: (kind: string | null | undefined) => string | null }) {
   const locked = page.locked && !page.claimed;
+  const newest = page.slots.reduce<PassportRoadmapSlot | null>((best, slot) => slot.state === "filled" && slot.clearedAt && (!best?.clearedAt || slot.clearedAt > best.clearedAt) ? slot : best, null);
+  // 이 브라우저에서 아직 보지 못한 새 도장 하나만 처음 그릴 때 한 번 내려앉는다(다시 들르면 찍히지 않는다).
+  const [seenAt] = useState(() => { try { return localStorage.getItem(STAMP_SEEN_KEY) ?? ""; } catch { return ""; } });
+  const latest = newest?.clearedAt && newest.clearedAt > seenAt ? newest : null;
+  useEffect(() => { if (!newest?.clearedAt || newest.clearedAt <= seenAt) return; try { localStorage.setItem(STAMP_SEEN_KEY, newest.clearedAt); } catch {} }, [newest?.clearedAt, seenAt]);
   return <section className={styles.page} aria-labelledby={`mission-page-${page.pageNo}`} data-claimed={page.claimed} data-locked={locked}>
     <header className={styles.pageHead}>
       <h3 id={`mission-page-${page.pageNo}`}>{dukjilText(locale, "missionPage", [page.pageNo])}</h3>
       <span id={`mission-page-${page.pageNo}-count`} className={styles.count}>{page.filled}/{page.slots.length}</span>
       {pager}
     </header>
-    <ol className={styles.slots}>{page.slots.map(slot => <Slot key={slot.slotNo} slot={slot} locale={locale} stampSrc={slot.stampId ? stampSrc?.(slot.stampId) : undefined} href={locked || slot.state === "filled" ? null : hrefFor(slot.kind)} sheet />)}</ol>
+    <ol className={styles.slots}>{page.slots.map(slot => <Slot key={slot.slotNo} slot={slot} locale={locale} stampSrc={slot.stampId ? stampSrc?.(slot.stampId) : undefined} href={locked || slot.state === "filled" ? null : hrefFor(slot.kind)} sheet latest={slot === latest} />)}</ol>
     {locked ? <FanAction className={styles.lockedAction} variant="neutral" href={proofHref}>{dukjilText(locale, "missionLocked")}</FanAction> : null}
   </section>;
 }

@@ -40,7 +40,7 @@ try {
         arrowsBesideBook: previous.right <= book.left && next.left >= book.right && Math.abs((previous.top + previous.bottom) / 2 - (book.top + book.bottom) / 2) <= 1,
         arrowsBesidePick: previous.top >= book.bottom && next.top >= book.bottom && previous.right <= pick.left && next.left >= pick.right,
         bookWidth: book.width, bookHeight: book.height, cardHeight: card.getBoundingClientRect().height,
-        bookBottom: book.bottom, factsTop: facts.top, bookTop: book.top, slotsGap: slots.top - switcher.bottom, factsBelowSwitcher: facts.top - switcher.bottom,
+        factsBottom: facts.bottom, bookBottom: book.bottom, factsTop: facts.top, bookTop: book.top, slotsGap: slots.top - switcher.bottom, factsBelowSwitcher: facts.top - switcher.bottom,
         pageWidth: document.documentElement.scrollWidth,
         cardBottom: card.getBoundingClientRect().bottom,
       };
@@ -57,8 +57,8 @@ try {
       assert.equal(geometry.slotsGap, 16);
       assert.ok(geometry.cardBottom <= page.viewportSize().height);
     } else {
-      assert.equal(geometry.factsBelowSwitcher, 16);
-      assert.ok(geometry.bookBottom <= 844);
+      assert.equal(geometry.factsBelowSwitcher, 8);
+      assert.ok(geometry.factsBottom <= 779, "팬 활동 기록까지 MY 하단 탭 위에 보인다");
     }
 
     const pick = page.locator('[data-fan-select-pill]');

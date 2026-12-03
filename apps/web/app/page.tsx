@@ -7,8 +7,7 @@ import { contentPageMetadata, pageCopy } from "@/seo/metadata";
 import { homeStructuredData, serializeStructuredData } from "@/seo/structured-data";
 import { StreamingGuestHome } from "../components/guest-home";
 import { loadServerEnv } from "../server/config/env";
-import { readEntrantCount } from "../server/signup-event/entrant-count";
-import { SIGNUP_RAFFLE_BANNER_ID } from "../features/home/domain/signup-raffle-home-banner";
+import { readHomeCarouselBanners, signupRaffleBanner } from "@/server/home/home-carousel-banners";
 import { signupRaffleEnabled, jjinfanGaugeEnabled } from "../server/config/feature-flags";
 import { homeTopBanner } from "../server/config/home-top-banner";
 import { createHomeGalleryRepository } from "../server/home-gallery/home-gallery-repository";
@@ -20,8 +19,6 @@ import { EVENT_STRIP_COOKIE } from "../features/home/domain/event-day";
 import { readHomePublic } from "../server/home/home-public-reads";
 
 export const dynamic = "force-dynamic";
-
-const signupRaffleBanner = (banner: { id: string; href?: string }) => banner.id === SIGNUP_RAFFLE_BANNER_ID || banner.href?.split("?")[0] === "/s/raffle";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ locale?: string | string[] }> }) {
   const locale = parseAppLocale((await searchParams).locale);
@@ -50,14 +47,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const groups = String(process.env.KYAA_GROUPS_ENABLED === "true");
   // Every visitor of a locale gets the same public reads: one task reads each once per 30 s and keeps the last good answer when the database fails (12/02 incident).
   const queries = {
-    homeBanners: settleHomeQuery(measureHomeQuery("homeBanners", () => readHomePublic("homeBanners", contentLocale, raffle, async () => {
-      const banners = await bannerRepository.list(contentLocale);
-      // A raffle banner points at /s/raffle, which is closed while the server flag is off.
-      if (!signupRaffleEnabled()) return banners.filter(banner => !signupRaffleBanner(banner));
-      if (!banners.some(signupRaffleBanner)) return banners;
-      const entrantCount = await readEntrantCount();
-      return banners.map(banner => signupRaffleBanner(banner) ? { ...banner, entrantCount } : banner);
-    }))),
+    homeBanners: settleHomeQuery(measureHomeQuery("homeBanners", () => readHomeCarouselBanners(contentLocale, () => bannerRepository.list(contentLocale)))),
     homeSlots: settleHomeQuery(measureHomeQuery("homeSlots", () => readHomePublic("homeSlots", contentLocale, raffle, async () => {
       const slots = await bannerRepository.listSlots(contentLocale, "home");
       if (signupRaffleEnabled()) return slots;

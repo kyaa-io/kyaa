@@ -12,9 +12,11 @@ import paper from "@/components/fan-ui/passport-paper.module.css";
 import styles from "./fan-tier-journey.module.css";
 
 /** The way from the fan to the creator: the attained tier fills the line, the large seal and the bar show the current step. Thresholds are never computed here. */
-export function FanTierJourney({ locale, tier, stage, creatorName, currentLabel, topLabel, nextAria, me, creator, children }: {
+export function FanTierJourney({ locale, tier, stage, creatorName, currentLabel, topLabel, nextAria, me, creator, children, summary = true }: {
   locale: AppLocale; tier: FanTier; stage?: FanStageProgress | null; creatorName: string;
   currentLabel: string; topLabel: string; nextAria: string; me: ReactNode; creator: ReactNode; children?: ReactNode;
+  /** false: 같은 화면 위 여권 카드가 지금 등급·다음 단계를 이미 보여 주므로, 등급 길과 숫자 칸만 둔다. */
+  summary?: boolean;
 }) {
   const reached = FAN_TIERS.indexOf(tier);
   const fill = `${(reached / (FAN_TIERS.length - 1)) * 100}%`;
@@ -23,8 +25,9 @@ export function FanTierJourney({ locale, tier, stage, creatorName, currentLabel,
   const top = Boolean(stage && !stage.next);
   const percent = stage?.progressPercent ?? 0;
   const nextTier = stage?.next?.tier ?? null;
+  const title = <h2 id="fan-tier-title">{passportBookText(locale, "tierJourneyTitle", [creatorName])}</h2>;
   return <section className={`${paper.palette} ${styles.card}`} aria-labelledby="fan-tier-title" data-fan-tier-journey>
-    <h2 id="fan-tier-title">{passportBookText(locale, "tierJourneyTitle", [creatorName])}</h2>
+    {summary ? title : <div className={styles.head}>{title}{children}</div>}
     <div className={styles.path}>
       <span className={styles.end} data-fan-avatar>{me}</span>
       <ol className={styles.stops} style={{ "--tier-fill": fill } as React.CSSProperties}>
@@ -35,7 +38,7 @@ export function FanTierJourney({ locale, tier, stage, creatorName, currentLabel,
       </ol>
       <span className={styles.end}>{creator}</span>
     </div>
-    <div className={styles.now}>
+    {summary ? <div className={styles.now}>
       <FanTierBadge className={styles.seal} tier={tier} stageKey={stage?.current.key} locale={locale} size={88} />
       <div className={styles.nowText}>
         <strong>{passportBookText(locale, "tierNow", [currentLabel])}<TierGuideInfo locale={locale}/></strong>
@@ -43,6 +46,6 @@ export function FanTierJourney({ locale, tier, stage, creatorName, currentLabel,
         {nextText || top ? <progress aria-label={nextText ? nextAria : topLabel} max={100} value={percent} /> : null}
       </div>
       {children ? <div className={styles.facts}>{children}</div> : null}
-    </div>
+    </div> : null}
   </section>;
 }

@@ -16,27 +16,25 @@ beforeEach(()=>{state.urls.length=0;state.loading.clear();state.empty=false;stat
 afterEach(cleanup);
 it.each(['?search=Ru','?type=fan','?type=hobby','?type=fan&artistRole=idol&search=Ru','?mine=joined','?type=brand&search=없음'])('keeps the area above the list for %s',query=>{
  history.replaceState(null,'',`/pages/groups${query}`);render(<GroupDirectory locale='ko'/>);
- expect(screen.getByRole('heading',{level:1,name:'팬페이지와 모임 찾기'})).toBeInTheDocument();
+ expect(screen.getByRole('heading',{level:1,name:'모임'})).toBeInTheDocument();
  expect(screen.getByTestId('banners')).toBeInTheDocument();
- // 순서: 오늘의 팬페이지 → 내 아티스트 → Hot 게시글 → 케미 광고 → 페이지 둘러보기.
- const order=[screen.getByRole('heading',{name:'오늘의 팬페이지'}),screen.getByTestId('my-artists'),screen.getByTestId('hot-posts'),screen.getByTestId('banners'),screen.getByRole('heading',{level:2,name:'페이지 둘러보기'})];
+ // 순서: 내 아티스트 → Hot 게시글 → 케미 광고 → 페이지 둘러보기.
+ const order=[screen.getByTestId('my-artists'),screen.getByTestId('hot-posts'),screen.getByTestId('banners'),screen.getByRole('heading',{level:2,name:'페이지 둘러보기'})];
  order.slice(1).forEach((node,i)=>expect(order[i]!.compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
  expect(screen.getByRole('heading',{level:2,name:'페이지 둘러보기'})).toBeInTheDocument();
  // The type and role filters only exist while no search is typed; a search swaps them for the artists/posts tabs.
- if(query.includes('search=')){expect(screen.queryByRole('button',{name:/^활동 분야/})).toBeNull();expect(screen.getByText('게시글')).toBeInTheDocument();}
- else expect(screen.getByRole('button',{name:/^활동 분야/})).toBeInTheDocument();
+ if(query.includes('search=')){expect(screen.queryByRole('button',{name:'아이돌'})).toBeNull();expect(screen.getByText('게시글')).toBeInTheDocument();}
+ else expect(screen.getByRole('button',{name:'아이돌'})).toBeInTheDocument();
 });
-it('leaves 언더아이돌 out of the role menu and reads an old artistRole=underground_idol link as 전체',async()=>{
+it('leaves 언더아이돌 out of the role menu and reads an old artistRole=underground_idol link as 전체',()=>{
  history.replaceState(null,'','/pages/groups?artistRole=underground_idol');render(<GroupDirectory locale='ko'/>);
- expect(screen.getByRole('button',{name:'활동 분야: 전체'})).toBeInTheDocument();
+ expect(screen.getByRole('button',{name:'전체'})).toHaveAttribute('aria-pressed','true');
  expect(state.urls.some(url=>url.includes('underground_idol'))).toBe(false);
- fireEvent.click(screen.getByRole('button',{name:'활동 분야: 전체'}));
- const labels=(await screen.findAllByRole('menuitemradio')).map(item=>item.textContent);
- expect(labels).toEqual(['전체','아이돌','크리에이터','브랜드']);
+ expect(screen.queryByRole('button',{name:'언더아이돌'})).toBeNull();
 });
 it('draws the h1 with FanHeading so the one page-title size (26/800) applies',()=>{
  render(<GroupDirectory locale='ko'/>);
- const h1=screen.getByRole('heading',{level:1,name:'팬페이지와 모임 찾기'});
+ const h1=screen.getByRole('heading',{level:1,name:'모임'});
  expect(h1).toHaveAttribute('data-fan-heading','standard');
 });
 it('reads the list only, so filtering re-reads one list and asks for no spotlight pages',()=>{
@@ -54,28 +52,29 @@ it('keeps the previous cards busy at 0.6 while another filter loads, with no ske
  expect(list).toHaveAttribute('aria-busy');expect(within(list as HTMLElement).getAllByRole('link')).toHaveLength(3);
  expect(screen.queryByRole('status',{name:'불러오는 중'})).toBeNull();
 });
-it('keeps search, sort and every filter in two rows: the roles sit in one menu chip at the end of the filter row',()=>{
+it('keeps search, sort and every filter in two rows: the categories share a filter row',()=>{
  const {container}=render(<GroupDirectory locale='ko'/>);
  const bar=container.querySelector('[aria-label="페이지 둘러보기"]:not(section)')!;
- expect([...bar.querySelectorAll('button')].map(button=>button.textContent)).toEqual(['전체','팬페이지','브랜드','활동 분야']);
+ expect([...bar.querySelectorAll('button')].map(button=>button.textContent)).toEqual(['전체','아이돌','크리에이터','브랜드']);
 });
 it('reads an old hobby filter link as the all tab',()=>{
  history.replaceState(null,'','/pages/groups?type=hobby');render(<GroupDirectory locale='ko'/>);
  expect(screen.getByRole('button',{name:'전체'})).toHaveAttribute('aria-pressed','true');
  expect(state.urls.some(url=>url.includes('type=hobby'))).toBe(false);
- expect(screen.getByRole('button',{name:'활동 분야: 전체'})).toBeEnabled();
+ expect(screen.getByRole('button',{name:'아이돌'})).toBeEnabled();
 });
-it('filters by role from the all tab through the role menu, and disables it for brand',async()=>{
+it('filters by role and clears it when switching to brand or all',()=>{
  render(<GroupDirectory locale='ko'/>);
- fireEvent.click(screen.getByRole('button',{name:'활동 분야: 전체'}));
- fireEvent.click(await screen.findByRole('menuitemradio',{name:'아이돌'}));
- await waitFor(()=>expect(screen.queryByRole('menuitemradio',{name:'아이돌'})).not.toBeInTheDocument());
+ fireEvent.click(screen.getByRole('button',{name:'아이돌'}));
  expect(new URLSearchParams(location.search).get('artistRole')).toBe('idol');
  expect(state.urls.some(url=>url.includes('type=fan')&&url.includes('artistRole=idol')&&url.includes('limit=20'))).toBe(true);
- const trigger=screen.getByRole('button',{name:'활동 분야: 아이돌'});expect(trigger).toHaveTextContent('아이돌');expect(trigger).toHaveAttribute('data-active');
+ expect(screen.getByRole('button',{name:'아이돌'})).toHaveAttribute('aria-pressed','true');
  fireEvent.click(screen.getByRole('button',{name:'브랜드'}));
  expect(new URLSearchParams(location.search).get('artistRole')).toBeNull();
- expect(screen.getByRole('button',{name:'활동 분야: 전체'})).toBeDisabled();
+ expect(screen.getByRole('button',{name:'브랜드'})).toHaveAttribute('aria-pressed','true');
+ fireEvent.click(screen.getByRole('button',{name:'전체'}));
+ expect(location.search).toBe('');
+ expect(screen.getByRole('button',{name:'전체'})).toHaveAttribute('aria-pressed','true');
 });
 it('uses the common card with a kind tag and two lines',()=>{
  const {container}=render(<GroupDirectory locale='ko'/>);
@@ -89,7 +88,7 @@ it('offers the fan page application for an empty result, with no favorite reques
  expect(screen.getByRole('heading',{name:'검색 결과가 없어요'})).toBeInTheDocument();
  expect(screen.queryByText('최애 요청')).toBeNull();expect(screen.queryByRole('link',{name:'최애 요청'})).toBeNull();
  expect(screen.getByRole('button',{name:'필터 초기화'})).toBeInTheDocument();
- fireEvent.click(screen.getByRole('button',{name:'팬페이지 개설 신청'}));
+ fireEvent.click(screen.getByRole('button',{name:'페이지 개설 신청'}));
  expect(screen.getByRole('dialog')).toBeInTheDocument();
  expect(state.dialog.at(-1)).toMatchObject({initialKind:'fan',initialName:'Ru'});
 });
@@ -98,10 +97,10 @@ it('offers two illustrated application banners with their existing destinations'
  const area=container.getElementsByClassName(creationStyles.creation)[0] as HTMLElement;
  const rows=within(area).getAllByRole('link');
  expect(rows.map(row=>row.querySelector('img')?.getAttribute('src'))).toEqual(['/images/groups/create-fan.webp','/images/groups/create-hobby.webp']);
- expect(within(area).getByRole('link',{name:'팬페이지 개설 신청'})).toBe(rows[0]);expect(within(area).getByRole('link',{name:'브랜드 페이지 개설 신청'})).toBe(rows[1]);
+ expect(within(area).getByRole('link',{name:'페이지 개설 신청'})).toBe(rows[0]);expect(within(area).getByRole('link',{name:'브랜드 페이지 개설 신청'})).toBe(rows[1]);
  expect(rows[0]).toHaveAttribute('href','/pages/groups/apply?locale=ko&kind=fan');
  expect(rows[1]).toHaveAttribute('href','/pages/groups/apply?locale=ko&kind=brand');
- expect(area.textContent).toContain('팬페이지 개설 신청');
+ expect(area.textContent).toContain('페이지 개설 신청');
  expect(area.textContent).not.toContain('신청해요');
  expect(within(area).queryByRole('heading')).toBeNull();
  expect(screen.queryByRole('button',{name:/^자세히/})).toBeNull();

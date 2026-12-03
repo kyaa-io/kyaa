@@ -3,6 +3,7 @@ import {clearResources} from "@/components/fan-ui/resource-cache";
 
 import {beforeEach,expect,it,vi} from 'vitest';
 import {APP_LOCALES} from '@/i18n/locales';
+import {signupRaffleHomeBanner} from '@/features/home/domain/signup-raffle-home-banner';
 import {GoodsMenuProvider} from '@/features/groups/goods-menu';
 import {MyHeartExchange,GroupBenefitsScreen,BenefitsCatalog,BenefitsComingSoon} from './group-benefits-screen';
 import {useGroupRequest} from './use-group-resource';
@@ -86,12 +87,19 @@ function duoData() {
  }));
 }
 it.each([true,false])('사용자 11/30 23:1x: 덕질 탭 지갑 칸은 마일리지 응모 하나이고 응모권 교환이 없다. 보유 응모권은 장수만 적고 응모 내역으로 간다(굿즈 메뉴 켜짐 %s)',async(goods)=>{
- duoData();const view=render(<GoodsMenuProvider enabled={goods}><GroupBenefitsScreen locale='ko'/></GoodsMenuProvider>);
- await screen.findByText(goodsMileageBalance('ko',137),{selector:'[data-wallet-card] *, [class*="goodsMileage"]'});
+ duoData();const view=render(<GoodsMenuProvider enabled={goods}><GroupBenefitsScreen locale='ko' hotBanner={signupRaffleHomeBanner('ko')}/></GoodsMenuProvider>);
+ await screen.findByText(goods ? '137' : goodsMileageBalance('ko',137),{selector:'[data-wallet-card] *'});
  const lucky=view.container.querySelector('[data-lucky-section]') as HTMLElement,text=luckyEntryText('ko');
  expect(lucky).toHaveTextContent(text.entry);expect(lucky).toHaveTextContent(text.earn);
+ const hero=view.container.querySelector('[data-home-hero-banner][data-full-bleed]');
+ if(goods) expect(hero!.compareDocumentPosition(lucky)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ else expect(hero).toBeNull();
  const held=lucky.querySelector('[data-held-tickets]')!;
- expect(held.querySelector('a')).toHaveAttribute('href','/my/raffles?locale=ko');expect(held).toHaveTextContent(/^보유 응모권 7장›$/);
+ expect(goods ? held : held.querySelector('a')).toHaveAttribute('href','/my/raffles?locale=ko');
+ if(goods) {
+  expect(within(lucky).getByRole('heading',{name:'럭키드로우'})).toBeVisible();
+  expect(lucky.querySelectorAll('[data-wallet-card="goods"] dd')[1]).toHaveTextContent(/^7장$/);
+ } else expect(held).toHaveTextContent(/^보유 응모권 7장›$/);
  expect(lucky.textContent).not.toMatch(/교환|획득|응모권 1장|100 ?마일리지 ?사용/);
  expect(within(lucky).queryByRole('button',{name:/교환/})).toBeNull();
  expect(view.container.querySelector('[data-column="tickets"]')).toBeNull();

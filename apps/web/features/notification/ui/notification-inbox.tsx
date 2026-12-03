@@ -22,7 +22,7 @@ import {
   attachHonorific, limitInbox, type InboxEntry, type NotificationChip,
 } from "../domain/notification-inbox";
 import { actorSentence, inboxCopy } from "./notification-inbox-copy";
-import type { useNotificationInbox } from "./use-notification-inbox";
+import { useNotificationInbox } from "./use-notification-inbox";
 import styles from "./notification-inbox.module.css";
 
 type Inbox = ReturnType<typeof useNotificationInbox>;
@@ -92,6 +92,25 @@ export function NotificationInbox({ locale, inbox, favoriteName = null, headingL
         {total > limit ? <FanAction variant="text" size="sm" className={styles.more} onClick={() => setLimit((value) => value + PAGE)}>{c.more}</FanAction> : null}
       </>}
   </div>;
+}
+
+export function NotificationPreview({ locale, viewAll, onNavigate }: { locale: AppLocale; viewAll: string; onNavigate: () => void }) {
+  const inbox = useNotificationInbox(locale);
+  const c = inboxCopy(locale);
+  const { state } = inbox;
+  const entries = state.kind === "ready" ? groupInbox(state.items).flatMap(({ entries }) => entries).slice(0, 3) : [];
+  return <section aria-label={c.title}>
+    <FanHeading as="h3">{c.title}</FanHeading>
+    {state.kind === "loading" && <FanSkeletonRows rows={3} variant="entity" ariaLabel={c.title} />}
+    {state.kind === "error" && <div className={styles.stateRow} role="alert">
+      <span>{c.loadError}</span>
+      <FanAction variant="text" size="sm" onClick={() => void inbox.reload()}>{c.retry}</FanAction>
+    </div>}
+    {state.kind === "ready" && (entries.length ? <ul className={styles.rows}>
+      {entries.map((entry) => <Entry key={entryKey(entry)} entry={entry} locale={locale} favoriteName={null} inbox={inbox} onNavigate={onNavigate} />)}
+    </ul> : <p className={styles.state} role="status">{c.empty}</p>)}
+    <FanAction variant="text" size="sm" href={`/notifications?locale=${locale}`} onClick={onNavigate}>{viewAll}</FanAction>
+  </section>;
 }
 
 /** 칩 줄이 오른쪽으로 더 있을 때 끝에 › 버튼을 두어 가로로 밀 수 있음을 보인다(검토 VISUAL-K ① 낮음; 그라데이션 금지 S1이라 흐림 대신).

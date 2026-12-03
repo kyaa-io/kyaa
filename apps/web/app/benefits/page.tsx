@@ -1,3 +1,5 @@
+import { inRaffleWindow, rafflePolicySchema } from "@/features/benefit/domain/signup-event";
+import { readHomeCarouselBanners, signupRaffleBanner } from "@/server/home/home-carousel-banners";
 import { GroupBenefitsScreen } from "@/features/groups/ui/group-benefits-screen";
 import { parseAppLocale, toContentLocale } from "@/i18n/locales";
 import { BenefitsScreen, type BenefitLocale } from "@/features/benefit/ui/benefit-screen";
@@ -25,10 +27,25 @@ async function goodsNotices(locale: BenefitLocale) {
     return await repository.withThumbnails(toContentLocale(locale), page.items);
   } catch { return []; }
 }
+async function goodsHotBanner(locale: BenefitLocale) {
+  if (process.env.KYAA_GOODS_MENU !== "true") return undefined;
+  try {
+    const environment = loadServerEnv();
+    const repository = createHomeBannerRepository({ url: environment.SUPABASE_URL, serviceRoleKey: environment.SUPABASE_SERVICE_ROLE_KEY });
+    const contentLocale = toContentLocale(locale);
+    const banners = await readHomeCarouselBanners(contentLocale, () => repository.list(contentLocale));
+    const now = new Date();
+    const rafflePolicy = rafflePolicySchema.parse({});
+    return banners.find(banner => banner.category === "event"
+      && (!banner.startsAt || Date.parse(banner.startsAt) <= now.getTime())
+      && (!banner.endsAt || Date.parse(banner.endsAt) > now.getTime())
+      && (!signupRaffleBanner(banner) || inRaffleWindow(now.toISOString(), rafflePolicy)));
+  } catch { return undefined; }
+}
 function slug(value: string | string[] | undefined) { return typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) ? value : undefined; }
 
 export default async function BenefitsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query = await searchParams;
-  if(process.env.KYAA_GROUPS_ENABLED === "true") { const appLocale = locale(query.locale); const [initialHeart, banners, notices] = await Promise.all([loadServerSelectedBias(appLocale), dukjilBanners(appLocale), goodsNotices(appLocale)]); return <GroupBenefitsScreen locale={appLocale} initialHeart={initialHeart} signedOut={!(await cookies()).has("privy-session")} banner={banners.dukjil_mid} sideBanner={banners.dukjil_side} additionalSideBanners={[banners.dukjil_side_2, banners.dukjil_side_3]} notices={notices} />; }
+  if(process.env.KYAA_GROUPS_ENABLED === "true") { const appLocale = locale(query.locale); const [initialHeart, banners, notices, hotBanner] = await Promise.all([loadServerSelectedBias(appLocale), dukjilBanners(appLocale), goodsNotices(appLocale), goodsHotBanner(appLocale)]); return <GroupBenefitsScreen locale={appLocale} initialHeart={initialHeart} signedOut={!(await cookies()).has("privy-session")} banner={banners.dukjil_mid} sideBanner={banners.dukjil_side} additionalSideBanners={[banners.dukjil_side_2, banners.dukjil_side_3]} notices={notices} hotBanner={hotBanner} />; }
   return <BenefitsScreen locale={locale(query.locale)} initialCelebrity={slug(query.celebrity)} />;
 }
