@@ -134,7 +134,7 @@ describe("FanSiteFooter", () => {
       expect(hq.lines[2]).toHaveAttribute("lang", "en");
       expect(operator.lines[0]).toHaveTextContent(/^주식회사 셀리랩 · .+ 김보석$/);
       expect(operator.lines[1]).toHaveTextContent("736-86-03473");
-      expect(operator.lines[2]).toHaveTextContent("서울특별시 강남구 도산대로28길 46, 6층 및 7층 전체(논현동)");
+      expect(operator.lines[2].textContent).toBe("서울특별시 강남구 도산대로28길 46, 6층");
       const lookup = operator.lines[1].querySelector("a");
       expect(lookup).toHaveAttribute("href", "https://www.ftc.go.kr/bizCommPop.do?wrkr_no=7368603473");
       expect(lookup).toHaveAttribute("target", "_blank");
