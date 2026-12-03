@@ -27,6 +27,14 @@ export function fortuneFieldTip(field: FortuneField, score: number, voice: Voice
   return fieldTipTable[voice === "plain" ? "elina" : voice][field][bandOf(score)];
 }
 
+/** 가장 낮은 분야에서 피할 행동 한 줄. 다른 날짜 결과의 '안 할 것'에 쓴다. 분야 5개 × 최애 말투 4개, 안내 말투(plain)는 해요체인 엘리나 표를 쓴다. */
+export type AvoidField = Exclude<FortuneField, "fandom">;
+const avoidTipTable: Record<FortuneCharacterId, Record<AvoidField, string>> = pack.avoidTip;
+
+export function fortuneAvoidTip(field: AvoidField, voice: Voice) {
+  return avoidTipTable[voice === "plain" ? "elina" : voice][field];
+}
+
 export const periodRanges: Record<Period, [number, number]> = { morning: [5, 11], afternoon: [11, 17], night: [17, 23] };
 const inPeriod = (period: Period, hour: Hour) =>
   Boolean(hour) && hour!.start >= periodRanges[period][0] && hour!.start < periodRanges[period][1];
@@ -99,6 +107,8 @@ export function localizedFieldNote(field: FortuneField, score: number, say: Say)
   if (field === "fandom" && level !== "mid") return say(level === "high" ? "fieldFandomHigh" : "fieldFandomLow");
   return say(`fortuneNote${areaWord[field]}${bandWord[level]}`);
 }
+
+export const localizedAvoidTip = (field: AvoidField, say: Say) => say(`fortuneAvoid${areaWord[field]}`);
 
 export const localizedRankLine = (rank: "highest" | "lowest", say: Say) => say(rank === "highest" ? "fortuneRankHigh" : "fortuneRankLow");
 

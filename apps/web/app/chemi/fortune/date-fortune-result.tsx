@@ -12,7 +12,8 @@ import { tenGodPlain } from "../saju/terms";
 import { sajuTerms } from "../saju/terms-i18n";
 import { fortuneBasis, fortuneFlow } from "./depth";
 import { flowKey, gradeKey, luckValue } from "./deep/copy";
-import { fortuneFieldTip, localizedFieldTip, localizedRankLine } from "./more";
+import { fortuneAvoidTip, fortuneFieldTip, localizedAvoidTip, localizedFieldTip } from "./more";
+import { selectedDayWording } from "./date-wording";
 import { localizedDayPillar } from "./result-copy";
 import { englishFortuneBasis } from "./result.en";
 import { fortuneCharacters, type FortuneCharacterId } from "./lines";
@@ -39,9 +40,10 @@ export function DateFortuneResult({ result, date, character, locale }: {
   const best = areas.reduce((a, b) => fields[b[0]] > fields[a[0]] ? b : a);
   const lowest = areas.reduce((a, b) => fields[b[0]] < fields[a[0]] ? b : a);
   const advice = locale === "ko"
-    ? fortuneFieldTip(best[0], fields[best[0]], voice)
+    ? selectedDayWording(fortuneFieldTip(best[0], fields[best[0]], voice))
     : localizedFieldTip(best[0], fields[best[0]], say);
-  const rows = locale === "ko" ? fortuneBasis(evidence) : locale === "en" ? englishFortuneBasis(evidence) : [
+  const avoid = locale === "ko" ? fortuneAvoidTip(lowest[0], voice) : localizedAvoidTip(lowest[0], say);
+  const rows = locale === "ko" ? fortuneBasis(evidence).map(row => ({ ...row, plain: selectedDayWording(row.plain) })) : locale === "en" ? englishFortuneBasis(evidence) : [
     { term: t("tableTengod"), value: relation, plain: "" },
     { term: t("tableStage"), value: terms!.stage(evidence.stage), plain: "" },
     { term: t("tableYearpillar"), value: localizedDayPillar(locale, evidence.yearPillar), plain: "" },
@@ -57,7 +59,7 @@ export function DateFortuneResult({ result, date, character, locale }: {
       </FanHeading>
       <FanText as="p" role="item">{t("fortuneScore", { score: result.score })}</FanText>
       <FanText as="p" role="body">
-        {locale === "ko" ? fortuneFlow(result.grade.name, { ...evidence, voice: voice === "plain" ? undefined : voice }) : t(flowKey(result.score))}
+        {locale === "ko" ? selectedDayWording(fortuneFlow(result.grade.name, { ...evidence, voice: voice === "plain" ? undefined : voice })) : t(flowKey(result.score))}
       </FanText>
       <dl className={styles.facts}>
         <div>
@@ -94,9 +96,7 @@ export function DateFortuneResult({ result, date, character, locale }: {
         </div>
         {fields[best[0]] !== fields[lowest[0]] && <div>
           <FanText as="dt" role="meta">{t("avoid")} · {t(lowest[1])}</FanText>
-          <FanText as="dd" role="body">{locale === "ko" && voice === "elina"
-            ? "여기선 힘을 덜 써도 괜찮아."
-            : localizedRankLine("lowest", say)}</FanText>
+          <FanText as="dd" role="body">{avoid}</FanText>
         </div>}
       </dl>
       <FanText as="p" role="body">{t("luckyPair", { color: luckValue(luck.color, locale), number: luck.number })}</FanText>
