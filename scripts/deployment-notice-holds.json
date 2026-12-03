@@ -235,5 +235,8 @@
   ],
   "sponsor-ads": [
     "release-notes/2026-12-02-sponsor-ads.json"
+  ],
+  "wave7-fanpage-header": [
+    "release-notes/2026-12-02-fanpage-header-photo-height.json"
   ]
 }
