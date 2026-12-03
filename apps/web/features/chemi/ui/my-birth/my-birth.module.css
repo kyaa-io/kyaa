@@ -78,6 +78,7 @@ a.tile:focus-visible { outline: var(--focus-width) solid var(--color-ink); outli
   .me { order: 1; }
   .partners { order: 3; }
   .agreed { order: 4; }
+  .questionContext { order: 4; }
   .uses { order: 5; }
   .wipeButton { order: 6; }
 }
@@ -104,3 +105,11 @@ a.tile:focus-visible { outline: var(--focus-width) solid var(--color-ink); outli
 .gone { display: grid; margin: 0; padding: 0; list-style: none; }
 .gone li { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-line-subtle); }
 .warn { margin: 0; color: var(--color-error); }
+
+/* 1024+: 쓰는 곳은 오른쪽 좁은 레일(결과 화면 레일과 같은 22.5rem)에 64px 그림 + 이름 행으로 쌓는다. */
+@media (width >= 64rem) {
+  .columns { grid-template-columns: minmax(0, 1fr) 22.5rem; }
+  .tiles, .tiles:has(> :last-child:nth-child(2)) { grid-template-columns: minmax(0, 1fr); }
+  .tile { display: flex; align-items: center; gap: var(--space-3); }
+  .pic { width: 64px; height: 64px; aspect-ratio: 1; border-radius: var(--radius-small); }
+}

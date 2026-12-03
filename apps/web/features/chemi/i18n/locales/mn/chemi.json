@@ -437,6 +437,8 @@
     "sajuSceneAlt": "{name}-тай сажүгийн үзэгдэл",
     "shareQuestionBonus": "+1 асуулт",
     "askFromResult": "Энэ үр дүнгийн талаар асуух",
+    "askAboutField": "{field}-ын талаар асуух",
+    "fieldBasis": "Тайлбарын үндэс",
     "askLeft": "Асуулт",
     "askDays": "{count} дэх өдөр",
     "askLeftLabel": "{count} асуулт үлдсэн",

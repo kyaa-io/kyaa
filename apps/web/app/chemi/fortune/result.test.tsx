@@ -87,8 +87,8 @@ it("copies the public share URL and records completion only after a successful c
   const rows = [...document.querySelectorAll("ul > li[id^=\"fortune-\"] > div:first-child")];
   expect(rows.map((row) => row.textContent)).toEqual(["일·학업80", "금전79", "애정75", "건강·쉼83", "사람81"]);
   expect(document.getElementById("fortune-fandom")).toBeNull();
-  // 총운 뒤 두 줄, 행운 구역과 코디가 접히지 않고 보인다.
-  expect(screen.getByText(/오늘 제일 잘 풀리는 건 건강·쉼이야\. 애정은 힘 빼고 가자\./)).toBeVisible();
+  // 오늘의 흐름은 한 단락이다. 분야 1·꼴찌를 되풀이하는 둘째 단락은 막대가 이미 보여 뺐다(R5 A7·A9). 행운 구역은 접히지 않고 보인다.
+  expect(screen.queryByText(/오늘 제일 잘 풀리는 건/)).toBeNull();
   expect(document.getElementById("fortune-luck")!.textContent).toContain("나무 연필");
   expect(document.getElementById("fortune-luck")!.textContent).toContain("초록");
   expect(screen.queryByText("한 걸음 먼저")).toBeNull();

@@ -90,7 +90,8 @@ export function FortuneManse({ locale, result, name, character }: {
     controls.push({
       title: ko ? koCopy.hoursTitle : copy("luckyTime"),
       meaning: ko ? koCopy.hoursMeaning : localizedDetails?.hours ?? "This period corresponds to the branch that forms a six-harmony pair with your natal day branch.",
-      evidence: `${displayBranch(dayBranch)} · ${start}:00–${end}:00 (KST)`,
+      // 일지와 육합을 이루는 시진(예: 申 ↔ 巳 9~11시). 일지 글자만 시간 옆에 두면 그 시진으로 잘못 읽힌다.
+      evidence: `${displayBranch(dayBranch)} ↔ ${displayBranch(branches[Math.floor(((start + 1) % 24) / 2)])} · ${start}:00–${end}:00 (KST)`,
       use: ko ? koCopy.hoursUse : locale === "en" ? "Use it as a reference when reflecting on the day’s rhythm." : "",
     });
   }

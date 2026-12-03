@@ -437,6 +437,8 @@
     "sajuSceneAlt": "Cena de Saju com {name}",
     "shareQuestionBonus": "+1 pergunta",
     "askFromResult": "Perguntar sobre este resultado",
+    "askAboutField": "Perguntar sobre {field}",
+    "fieldBasis": "Base da leitura",
     "askLeft": "Perguntas",
     "askDays": "Dia {count}",
     "askLeftLabel": "Restam {count} perguntas",

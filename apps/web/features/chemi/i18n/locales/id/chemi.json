@@ -437,6 +437,8 @@
     "sajuSceneAlt": "Adegan Saju bersama {name}",
     "shareQuestionBonus": "+1 pertanyaan",
     "askFromResult": "Tanya tentang hasil ini",
+    "askAboutField": "Tanya soal {field}",
+    "fieldBasis": "Dasar bacaan",
     "askLeft": "Pertanyaan",
     "askDays": "Hari ke-{count}",
     "askLeftLabel": "Sisa {count} pertanyaan",

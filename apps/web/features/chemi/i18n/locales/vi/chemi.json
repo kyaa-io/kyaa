@@ -437,6 +437,8 @@
     "sajuSceneAlt": "Cảnh Tứ trụ cùng {name}",
     "shareQuestionBonus": "+1 lượt hỏi",
     "askFromResult": "Hỏi về kết quả này",
+    "askAboutField": "Hỏi về {field}",
+    "fieldBasis": "Cơ sở luận giải",
     "askLeft": "Câu hỏi",
     "askDays": "Ngày {count}",
     "askLeftLabel": "Còn {count} câu hỏi",
