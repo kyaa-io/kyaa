@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+// 디자인 린트 기존 위반 줄이기: 값이 토큰과 정확히 같은 선언만 토큰 var() 로 바꾼다(화면 변화 0).
+//   node scripts/design-lint-codemod.mjs --area apps/web/features/fanpage [--write]
+// 기본은 미리보기(파일을 쓰지 않고 바뀔 선언 수만 센다). --write 면 파일을 고친다.
+// 바꾸는 것: gap·padding·margin 의 4·8·12·16·20·24·32·40·48px, 값이 하나뿐인 border-radius 의 16·12·8·999px, 단위 없는 line-height 1.2·1.3·1.4·1.5.
+// 건드리지 않는 것: 토큰에 없는 값(6·10·14·28px 등), 음수 값, calc()·var() 안, 글자 크기·굵기·색(역할을 사람이 골라야 함).
+// 토큰 값은 apps/web/app/globals.css 에서 읽어 와서 상수 값인지(:root 에서 한 번만 정의) 확인한 뒤에만 쓴다.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import postcss from 'postcss';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SKIP_RE = /(^apps\/web\/components\/fan-ui\/|^apps\/web\/app\/globals\.css$|\/e2e\/|\.test\.)/;
+
+const SPACE_PROPS = ['padding', 'margin', 'gap', 'row-gap', 'column-gap'].flatMap((p) => [p, ...['top', 'right', 'bottom', 'left', 'inline', 'block', 'inline-start', 'inline-end', 'block-start', 'block-end'].map((s) => `${p}-${s}`)]);
+const RADIUS_PROPS = ['border-radius', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius'];
+const LEADING_VAR = { 1.2: '--fan-heading-leading', 1.3: '--fan-item-compact-leading', 1.4: '--fan-metadata-leading', 1.5: '--fan-body-leading' };
+
+export function readTokens(globalsCss) {
+  const tokens = new Map();
+  for (const m of globalsCss.matchAll(/^\s*(--[\w-]+)\s*:\s*([^;]+);/gm)) if (!tokens.has(m[1])) tokens.set(m[1], m[2].trim());
+  return tokens;
+}
+
+export function buildMaps(tokens) {
+  const space = new Map();
+  const radius = new Map();
+  for (const n of [1, 2, 3, 4, 5, 6, 8, 10, 12]) { // 64px(--space-16)는 N4 규칙이 원시 64px 선언 문장을 기준선 키로 잡고 있어 바꾸지 않는다
+    const v = tokens.get(`--space-${n}`);
+    if (/^\d+px$/.test(v ?? '')) space.set(v, `var(--space-${n})`);
+  }
+  for (const [name, v] of [['--radius-card', tokens.get('--radius-card')], ['--radius-media', tokens.get('--radius-media')], ['--radius-small', tokens.get('--radius-small')], ['--radius-pill', tokens.get('--radius-pill')]]) {
+    if (/^\d+px$/.test(v ?? '')) radius.set(v, `var(${name})`);
+  }
+  const leading = new Map();
+  for (const [num, name] of Object.entries(LEADING_VAR)) if (Number(tokens.get(name)) === Number(num)) leading.set(num, `var(${name})`);
+  return { space, radius, leading };
+}
+
+// 최상위(괄호 밖) 공백·슬래시로 나눠 토큰 하나씩 바꾼다. 토큰이 없는 길이 값이 하나라도 섞여 있으면 선언 전체를 그대로 둔다
+// (일부만 바꾸면 기준선의 "선언 문장" 키가 새 문장이 되어 새 위반으로 보이고, 위반 수도 줄지 않는다).
+export function mapValue(value, table) {
+  let depth = 0;
+  let out = '';
+  let word = '';
+  let changed = 0;
+  let leftover = 0;
+  const flush = () => {
+    if (word && table.has(word)) { out += table.get(word); changed += 1; } else {
+      out += word;
+      if (/^-?\d*\.?\d+(px|rem|em)$/.test(word) || /\d(px|rem|em)\b/.test(word)) leftover += 1; // 0px 처럼 단위가 붙은 영과 calc()·max() 안의 px 도 토큰 없는 값이다
+    }
+    word = '';
+  };
+  for (const ch of value) {
+    if (ch === '(') depth += 1;
+    if (ch === ')') depth -= 1;
+    if (depth === 0 && /[\s/,]/.test(ch)) { flush(); out += ch; } else word += ch;
+  }
+  flush();
+  return leftover ? { value, changed: 0 } : { value: out, changed };
+}
+
+export function transform(css, maps) {
+  const root = postcss.parse(css);
+  let changed = 0;
+  root.walkDecls((decl) => {
+    const p = decl.prop.toLowerCase();
+    if (decl.prop.startsWith('--')) return;
+    const table = SPACE_PROPS.includes(p) ? maps.space : RADIUS_PROPS.includes(p) ? maps.radius : p === 'line-height' ? maps.leading : null;
+    if (!table) return;
+    if (table === maps.radius && /[\s/]/.test(decl.value.trim())) return; // 모서리마다 다른 반경은 D3 가 선언 문장으로 따로 잡는다
+    const r = mapValue(decl.value, table);
+    if (r.changed) { decl.value = r.value; changed += r.changed; }
+  });
+  return { css: root.toString(), changed };
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  const write = args.includes('--write');
+  const areas = args.flatMap((a, i) => (args[i - 1] === '--area' ? [a] : []));
+  if (!areas.length) { console.error('usage: design-lint-codemod.mjs --area <경로 접두> [--write]'); process.exit(2); }
+  const maps = buildMaps(readTokens(readFileSync(resolve(ROOT, 'apps/web/app/globals.css'), 'utf8')));
+  const files = execFileSync('git', ['ls-files', '*.css'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter((f) => f && !SKIP_RE.test(f) && areas.some((a) => f.startsWith(a)));
+  let total = 0;
+  let touched = 0;
+  for (const f of files) {
+    const text = readFileSync(resolve(ROOT, f), 'utf8');
+    const r = transform(text, maps);
+    if (!r.changed) continue;
+    touched += 1;
+    total += r.changed;
+    if (write) writeFileSync(resolve(ROOT, f), r.css);
+  }
+  console.log(`${write ? '고침' : '미리보기'}: 파일 ${touched}개, 값 ${total}개`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
