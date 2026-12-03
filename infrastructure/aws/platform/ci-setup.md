@@ -19,7 +19,7 @@ Provision `ci-role.json` once through the administrator bootstrap with
 `CAPABILITY_NAMED_IAM` (the role name is explicit). Supply the exact
 web/scheduler stack names, source and target ECR repository ARNs, code bucket ARN,
 public assets bucket ARN (web stack output `PublicAssetsBucketName`; ListBucket so a
-missing key reads 404, Get/PutObject on `public-assets/*` only, no delete),
+missing key reads 404, Get/PutObject on `public-assets/*` and `_next/static/*` only, no delete),
 runtime secret ARN, and an existing CloudFormation service execution role ARN.
 That execution role must trust CloudFormation and have reviewed permissions for
 these stack resources. GitHub's role can pass only that role, change the two named
@@ -40,6 +40,13 @@ webhook resources needed by the update. Scope `PutRolePolicy`, `DeleteRolePolicy
 `PutRolePermissionsBoundary` to the exact roles with `iam:PermissionsBoundary` equal
 to the corresponding policy ARN. The CloudFormation execution role must not be able
 to remove or change those boundary policies.
+`NextStaticAssets` (web stack parameter, default `off`) keeps each release's `/_next/static/*`
+in the public bucket so CSS/JS stays reachable while ECS swaps tasks. Before setting it to
+`upload` in an environment, re-apply `ci-role.json` there so the release role can write
+`_next/static/*`. `upload` copies the live and new images' files before CloudFormation and
+still serves them from the tasks; `serve` also points the CloudFront `/_next/static/*`
+behavior at the bucket. The ECS service waits for that CloudFront change. Old builds are
+never deleted. To undo, set `off` (CloudFront reads the tasks again; bucket objects stay).
 `CronSecretArn`, when supplied, must be a **dedicated** secret containing only the
 same `CRON_SECRET` used by the application, not the complete web runtime secret.
 The `AwsRoleArn` output becomes the Environment's `AWS_ROLE_ARN` variable.
