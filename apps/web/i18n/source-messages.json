@@ -3143,6 +3143,12 @@
     "source": "components/notice/notice-body",
     "id": "components/notice/notice-body:inline.m77524fe15bc5"
   },
+  "mSourceViewOn": {
+    "en": "View on {0}",
+    "ko": "{0}에서 보기",
+    "source": "components/notice/notice-body",
+    "id": "components/notice/notice-body:inline.mSourceViewOn"
+  },
   "m96ab9ba3d597": {
     "en": "Link copied.",
     "ko": "링크를 복사했어요.",

@@ -13,6 +13,7 @@ import { MAX_PUBLIC_IMAGE_BYTES, MAX_PUBLIC_IMAGE_MULTIPART_BYTES, PublicImageEr
 import type { FanpageDependencies } from "@/server/fanpage/routes";
 import type { AppLocale } from "@/i18n/locales";
 import { parseNoticeDocument } from "@/server/notice/notice-domain";
+import { attachSourceCovers } from "@/server/notice/source-cover";
 import { awardSocialEarn, readCommentEarnOffers } from "@/server/dukjil/social-earn";
 import { awardDukjilAction, awardDukjilActionDetailed, dukjilBodyParams, dukjilSkipReason, type DukjilSkip } from "@/server/dukjil/award";
 import type { DukjilActionResult } from "@/features/passport/domain/dukjil-types";
@@ -223,7 +224,8 @@ export function createContentHandlers(deps: ContentDependencies) {
       const raw = await deps.rpc("read_fan_notice", { p_app_user_id, p_slug: slug, p_notice_slug: noticeSlug, p_locale: pageParams(request).p_locale });
       if (raw === null) throw new Error("FAN_WEB_NOT_FOUND");
       const notice = checked(noticeSchema, raw);
-      return json({ ...notice, body: parseNoticeDocument(notice.body) });
+      const [body] = await attachSourceCovers([parseNoticeDocument(notice.body)], (name, args) => deps.rpc(name, args));
+      return json({ ...notice, body });
     }),
     attachmentPolicy: (request: Request, slug: string) => run(async () => { celebritySlugSchema.parse(slug); return json(checked(postAttachmentPolicySchema,await deps.rpc('read_fan_post_attachment_policy',{p_app_user_id:await owner(request),p_slug:slug}))); }),
     posts: (request: Request, slug: string) => run(async () => {

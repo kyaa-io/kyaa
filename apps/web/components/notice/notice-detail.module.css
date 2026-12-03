@@ -68,3 +68,16 @@
 .linkCardTitle { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
 .linkCardSite { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @media (hover: hover) and (pointer: fine) { .body .linkCard:hover { border-color:var(--color-accent-line); background:var(--color-accent-soft); } }
+
+/* FB-1203-INSTA-POST-THUMB(197252 "인스타그램도 썸네일 임베딩이 있어야함"): 인스타그램·틱톡에서 가져온 글. 사진이 없는 글은 가져올 때 받은 표지를 글 맨 위에 원본 비율로 두고(세로 영상과 같은 규칙),
+   주소 줄은 출처 카드(로고·계정·'…에서 보기')가 된다. 둘 다 원문으로 가는 링크 하나다. */
+.body .sourceCover { position:relative; display:block; width:fit-content; max-width:100%; margin:0 0 var(--space-5); }
+.body .sourceCover img { width:auto; max-width:100%; max-height:70vh; margin:0; border-radius:var(--radius-card); background:var(--color-accent-soft); }
+.sourcePlay { position:absolute; inset:0; display:grid; width:44px; height:44px; margin:auto; place-items:center; border-radius:50%; background:var(--color-shortform-play); color:var(--color-surface); }
+.body .sourceCard { max-width:420px; margin:0 0 var(--space-5); overflow:hidden; }
+.body .sourceLink { display:grid; grid-template-columns:24px minmax(0,1fr) 20px; align-items:center; gap:var(--space-3); min-height:44px; padding:var(--space-3) var(--space-4); color:var(--color-ink); text-decoration:none; }
+.body .sourceLink img { width:24px; height:24px; margin:0; border-radius:0; }
+.sourceLinkText { display:grid; min-width:0; }
+.sourceLinkName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (min-width:48rem) { .body .sourceCover img { max-width:420px; } }
+@media (hover: hover) and (pointer: fine) { .body .sourceLink:hover { background:var(--color-accent-soft); } }

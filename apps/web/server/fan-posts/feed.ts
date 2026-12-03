@@ -13,6 +13,7 @@ import {
 import type { ChzzkCheckpoint, ChzzkWindow } from "@/server/chzzk/community";
 import type { FanpageDependencies } from "@/server/fanpage/routes";
 import { parseNoticeDocument } from "@/server/notice/notice-domain";
+import { attachSourceCovers } from "@/server/notice/source-cover";
 
 const contentLocaleSchema = z.enum(["ko", "en"]);
 const newsSchema = z.enum(["notice", "artist_post", "chzzk"]);
@@ -228,11 +229,15 @@ export function createFeedHandler(dependencies: FeedDependencies) {
         v: 1, slug, source, news, locale, mediaOnly, search, db: nextDbCursor, dbDone,
         chzzk: nextChzzkCursor, chzzkDone,
       });
-      const [reacted, artists] = await Promise.all([
+      const notices = selected.flatMap(entry => entry.item.kind === "notice" ? [entry.item] : []);
+      const [reacted, artists, noticeBodies] = await Promise.all([
         artistReactedPosts(dependencies, selected.flatMap(entry => entry.item.kind === "fan_post" ? [entry.item.id] : [])),
         artistAuthoredItems(dependencies, selected.flatMap(entry => entry.item.kind === "fan_post" || entry.item.kind === "cheer" ? [entry.item.id] : [])),
+        attachSourceCovers(notices.map(notice => notice.body), (name, args) => dependencies.rpc(name, args)),
       ]);
-      const items = [...selected].sort(compareByTime).map(({ item }) => {
+      const shownBodies = new Map(notices.map((notice, index) => [notice, noticeBodies[index]]));
+      const items = [...selected].sort(compareByTime).map(({ item: selectedItem }) => {
+        const item = selectedItem.kind === "notice" ? { ...selectedItem, body: shownBodies.get(selectedItem) } : selectedItem;
         const marked = (item.kind === "fan_post" || item.kind === "cheer") && artists.has(item.id) ? { ...item, artist: true } : item;
         return marked.kind === "fan_post" && reacted.has(marked.id) ? { ...marked, artistReacted: true } : marked;
       });
