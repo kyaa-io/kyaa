@@ -1,6 +1,6 @@
 .main { padding-top: 32px; padding-bottom: 48px; }
 .past { margin-top: var(--fan-section-gap); }
-.list { display: grid; gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
+.list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .item, .campaign { min-width: 0; }
 .card { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: start; gap: 16px; padding: 20px; border: 1px solid var(--fan-line); border-radius: 16px; background: #fff; color: var(--fan-ink); text-decoration: none; }
 .card[data-text-only] { grid-template-columns: minmax(0, 1fr); }
@@ -19,6 +19,5 @@
 .state p { margin: 0 0 8px; }
 @media (min-width: 768px) {
   .main { padding-top: 64px; padding-bottom: 64px; }
-  .list { margin-top: 32px; }
   .card { grid-template-columns: minmax(0, 1fr) 180px; align-items: center; gap: 32px; padding: 24px; }
 }

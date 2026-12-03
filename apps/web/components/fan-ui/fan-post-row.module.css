@@ -42,7 +42,7 @@
 /* 지금 읽는 글(글 상세의 게시판 목록): 연한 강조 면 + 굵은 강조 글자. 바탕만이 아니라 굵기로도 구별한다. */
 .row[data-current] { background: var(--color-accent-soft); }
 .row[data-current] .title { color: var(--color-accent-ink); font-weight: var(--fan-item-title-weight); }
-.count { display: inline-flex; flex: none; align-items: center; gap: 2px; color: var(--color-accent-ink); font-size: var(--fan-metadata-size); font-weight: var(--fan-body-weight); line-height: 22px; font-variant-numeric: tabular-nums; }
+.count { display: inline-flex; flex: none; align-items: center; gap: var(--space-1); color: var(--color-accent-ink); font-size: var(--fan-metadata-size); font-weight: var(--fan-body-weight); line-height: 22px; font-variant-numeric: tabular-nums; }
 .count + .count { margin-left: var(--space-1); }
 .count[data-count="likes"] svg { color: var(--color-reaction-like); }
 /* 아티스트 반응 별(기능색 --color-artist-reaction): 금색 면 + 갈색 선. 행의 다른 것은 움직이지 않는다. */
