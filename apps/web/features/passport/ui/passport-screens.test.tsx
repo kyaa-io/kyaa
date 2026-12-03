@@ -493,6 +493,22 @@ describe("passport fan screens", () => {
     expect(fetcher.mock.calls.some(([url]) => String(url) === `/api/passports/${passport.id}?locale=ko&tierStages=1`)).toBe(true);
   });
 
+  it("opens Passport details as the MY passport card with the paper mission book right below it", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => String(input) === "/api/me/avatar"
+      ? new Response(null, { status: 503 })
+      : Response.json({ passport: { ...passport, mint: { status: "queued", txHash: null, tokenId: null }, stamps: [], activities: [], nextBenefit: null } })));
+    const { container } = render(<PassportDetailScreen id={passport.id} explorerBaseUrl={explorerBaseUrl} />);
+
+    await waitFor(() => expect(container.querySelector("[data-passport-book-card]")).not.toBeNull());
+    const card = container.querySelector("[data-passport-book-card]")!;
+    const book = container.querySelector("[data-passport-book]");
+    // 대표 제보 196837: 상세 맨 위는 MY 여권 카드 하나, 바로 다음 형제가 종이 덕질 기록 장이다.
+    expect(container.querySelectorAll("[data-passport-book-card]")).toHaveLength(1);
+    expect(card.nextElementSibling).toBe(book);
+    expect(card.querySelector("[data-passport-data]")).not.toBeNull();
+    expect(screen.queryByText("기록 등록 정보")).not.toBeInTheDocument();
+  });
+
   it("links the masked Stamp transaction to the validated GIWA Sepolia Explorer URL", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ stamp: stampDetail }), { status: 200 })));
     render(<StampDetailScreen id={stampDetail.id} explorerBaseUrl={explorerBaseUrl} />);
