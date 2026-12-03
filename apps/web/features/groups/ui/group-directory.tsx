@@ -1,4 +1,5 @@
 "use client";
+import { SponsorFallback } from "@/components/banner-slot/sponsor-fallback";
 import { useRankingResource } from "@/features/rankings/ui/use-ranking-resource";
 import { rankingsText } from "@/features/rankings/ui/rankings-copy";
 import { activeJjinfanChallengesSchema } from "@/features/rankings/domain/types";
@@ -197,7 +198,7 @@ export function GroupDirectory({locale,initialOwned=false,banners=[],sidebarBann
       <div className={styles.discoveryRailZone}>
       {desktop && artists}
       <section className={styles.discoveryAttendance}><div><h3>{c.attendance}</h3></div><DukjilProvider locale={locale}><CheckinCorner locale={locale}>{attendanceAction}</CheckinCorner></DukjilProvider></section>
-      {sidebarBanner && <div className={directoryStyles.sidebarAd}><ThinBanner locale={locale} banner={sidebarBanner} sponsored size="sidebar-ad" adPlacement="groups_sidebar" /></div>}
+      {sidebarBanner ? <div className={directoryStyles.sidebarAd}><ThinBanner locale={locale} banner={sidebarBanner} sponsored size="sidebar-ad" adPlacement="groups_sidebar" /></div> : <SponsorFallback locale={locale} placement="groups_sidebar" exclude={banners} />}
       </div>
       <div className={creationStyles.creation}>
         {(['fan', 'brand'] as const).map(kind => {

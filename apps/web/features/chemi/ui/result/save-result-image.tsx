@@ -5,7 +5,10 @@ import { FanAction } from "@/components/fan-ui/fan-action";
 import { showFanToast } from "@/components/fan-ui/fan-toast";
 import { useReadingCopy } from "@/features/chemi/i18n/reading-ui";
 
-export async function renderResultImage(title: string, detail: string, art?: string, reversed = false, frame: boolean | "poster" = false) {
+/** frame 카드 그림의 빈 칸에 적는 글: 본문 아래 이름표 한 줄, 작은 칸 둘(날짜), 아래 큰 칸 한 줄. */
+export type CardExtras = { label?: string; boxes?: readonly string[]; footer?: string };
+
+export async function renderResultImage(title: string, detail: string, art?: string, reversed = false, frame: boolean | "poster" = false, extras?: CardExtras) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1920;
@@ -44,8 +47,8 @@ export async function renderResultImage(title: string, detail: string, art?: str
   ctx.fillStyle = "#1c1c1c";
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
-  function write(value: string, font: string, lineHeight: number, maxLines: number) {
-    if (!ctx) return;
+  function wrap(value: string, font: string) {
+    if (!ctx) return [];
     ctx.font = font;
     const lines: string[] = [];
     for (const paragraph of value.split("\n")) {
@@ -65,6 +68,11 @@ export async function renderResultImage(title: string, detail: string, art?: str
       }
       lines.push(line.trim());
     }
+    return lines;
+  }
+  function write(value: string, font: string, lineHeight: number, maxLines: number) {
+    if (!ctx) return;
+    const lines = wrap(value, font);
     lines.slice(0, maxLines).forEach((line, index) => {
       ctx.fillText(index === maxLines - 1 && lines.length > maxLines ? line.trimEnd() + "…" : line, 540, top, frame ? 610 : 900);
       top += lineHeight;
@@ -83,6 +91,19 @@ export async function renderResultImage(title: string, detail: string, art?: str
       top = 1249;
       write(dates, "36px system-ui", 46, 3);
     }
+    if (frame === true && extras) {
+      // 본문이 두 줄 안이면 이름표를 한 줄 더 놓는다(세 줄이면 본문 칸이 가득 차 이름표는 뺀다).
+      if (extras.label && top <= 945 + 2 * 48) write(extras.label, "34px system-ui", 44, 1);
+      extras.boxes?.slice(0, 2).forEach((text, index) => {
+        ctx.font = "bold 40px system-ui";
+        ctx.fillText(text, [367, 712][index]!, 1139, 290);
+      });
+      if (extras.footer) {
+        const lines = wrap(extras.footer, "36px system-ui").slice(0, 3);
+        top = 1302 - lines.length * 23;
+        write(extras.footer, "36px system-ui", 46, 3);
+      }
+    }
   } else write(detail, "44px system-ui", 60, Math.min(art ? 7 : Infinity, Math.floor((1710 - top) / 60)));
   const logo = new Image();
   logo.src = "/images/guest-home/kyaa-wordmark.svg";
@@ -96,11 +117,13 @@ export async function renderResultImage(title: string, detail: string, art?: str
   return new File([blob], "kyaa-chemi.png", { type: "image/png" });
 }
 
-export function SaveResultImage({ title = "", detail = "", art, reversed, frame = false, primary = false, prepared: given }: {
+export function SaveResultImage({ title = "", detail = "", extras, art, reversed, frame = false, primary = false, prepared: given }: {
   title?: string;
   /** 화면에 이미 그린 카드를 그대로 저장한다(몰아보기). file 이 undefined 면 그리는 중, null 이면 그리기 실패. */
   prepared?: { file: File | null | undefined; retry: () => void };
   detail?: string;
+  /** frame 카드 그림의 작은 칸·아래 칸에 적는 글(크리스마스 날짜·가까운 달). */
+  extras?: CardExtras;
   art?: string;
   reversed?: boolean;
   primary?: boolean;
@@ -110,17 +133,18 @@ export function SaveResultImage({ title = "", detail = "", art, reversed, frame 
   const [prepared, setPrepared] = useState<{ key: string; file: File | null }>();
   const [retry, setRetry] = useState(0);
   const [saving, setSaving] = useState(false);
-  const key = JSON.stringify([title, detail, art, reversed, frame, retry]);
+  const extrasKey = JSON.stringify(extras ?? null);
+  const key = JSON.stringify([title, detail, extrasKey, art, reversed, frame, retry]);
   const external = Boolean(given);
   const ready = given ? given.file : prepared?.key === key ? prepared.file : undefined;
   useEffect(() => {
     if (external) return;
     let current = true;
-    renderResultImage(title, detail, art, reversed, frame)
+    renderResultImage(title, detail, art, reversed, frame, (JSON.parse(extrasKey) as CardExtras | null) ?? undefined)
       .then((file) => { if (current) setPrepared({ key, file }); })
       .catch(() => { if (current) setPrepared({ key, file: null }); });
     return () => { current = false; };
-  }, [external, key, title, detail, art, reversed, frame]);
+  }, [external, key, title, detail, extrasKey, art, reversed, frame]);
 
   async function save() {
     const file = ready;

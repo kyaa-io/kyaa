@@ -1,4 +1,10 @@
 {
+  "sponsor-ads": [
+    "release-notes/2026-12-02-sponsor-ads.json"
+  ],
+  "wave7-fanpage-header": [
+    "release-notes/2026-12-02-fanpage-header-photo-height.json"
+  ],
   "adsense-display": [
     "release-notes/2026-11-26-adsense-units.json"
   ],
@@ -136,7 +142,8 @@
     "release-notes/2026-12-02-consent-bar-two-lines.json",
     "release-notes/2026-12-02-mileage-icon-all.json",
     "release-notes/2026-12-02-fortune-saju-wording.json",
-    "release-notes/2026-12-02-chemi-face-art-fix.json"
+    "release-notes/2026-12-02-chemi-face-art-fix.json",
+    "release-notes/2026-12-02-chemi-christmas-next-month.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

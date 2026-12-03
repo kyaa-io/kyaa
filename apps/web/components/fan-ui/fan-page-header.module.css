@@ -1,22 +1,23 @@
 /* 소개와 탭 사이 8px, 탭 아래 16px. 밀도 조정(대표 제보 194456): 첫 화면에 갤러리와 첫 글이 들어오도록 16·24→8·16으로 줄였다. */
-.header { display: grid; gap: var(--space-2); min-width: 0; margin-bottom: var(--space-4); }
+/* --fan-header-photo: 사진 한 변이자 사진 옆 정보 묶음의 높이(390 116, 768+ 128). 정보 네 줄(이름 31 · SNS 20 · 수치 20 · 버튼 32 + 줄 사이 4×3)이 116 안에 들어 사진 아랫선과 버튼 줄 아랫선이 같다(제보 196777). */
+.header { --fan-header-photo: 116px; --header-row: 20px; display: grid; gap: var(--space-2); min-width: 0; margin-bottom: var(--space-4); }
 /* 사진 | 이름·인증 / 작은 SNS 줄 / 수치 한 줄 / 행동 버튼. 그 아래 전폭으로 소개(FB-1129). 팬페이지·모임·취미·브랜드가 같다. */
 .identity {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: var(--fan-header-photo) minmax(0, 1fr);
   align-items: start;
   column-gap: var(--space-4);
   row-gap: var(--space-2);
   min-width: 0;
 }
 /* 이름·수치는 위에 붙여 읽고, 행동 줄은 사진 아랫선에 맞춘다. */
-.body { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; align-self: stretch; gap: var(--space-1); min-height: 96px; min-width: 0; }
+.body { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; align-self: stretch; gap: var(--space-1); min-height: var(--fan-header-photo); min-width: 0; }
 .image {
   grid-column: 1;
   grid-row: 1;
   display: block;
-  width: 96px;
-  height: 96px;
+  width: var(--fan-header-photo);
+  height: var(--fan-header-photo);
   overflow: hidden;
   border-radius: var(--radius-card);
   object-fit: cover;
@@ -44,7 +45,7 @@
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; margin-top: auto; padding-top: var(--space-1); }
 .star { flex: none; }
 /* 작은 SNS 줄(대표 11/18 승인 자리: 이름 바로 아래): 로고 16, 보통 한 줄(여섯 개를 넘으면 줄바꿈). 누름 영역 44px는 그대로, 위아래를 겹쳐 줄 높이(24)를 늘리지 않고 첫 로고 그림은 글 왼쪽 끝에 맞춘다. */
-.links { flex: none; display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: calc((24px - var(--min-target)) / 2) 0 calc((24px - var(--min-target)) / 2) calc((16px - var(--min-target)) / 2); }
+.links { flex: none; display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: calc((var(--header-row) - var(--min-target)) / 2) 0 calc((var(--header-row) - var(--min-target)) / 2) calc((16px - var(--min-target)) / 2); }
 .links a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; }
 .links a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .links img { display: block; width: var(--space-4); height: var(--space-4); object-fit: contain; }
@@ -84,7 +85,10 @@
 /* 원문 보기는 펼침 버튼과 같은 줄·같은 크기다(번역 공용 버튼의 44px 높이를 이 줄에서만 맞춘다). */
 .descriptionActions > button:not([data-translation-control]) { min-height: 32px; padding: 0; font-weight: 700; }
 .more:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.stats { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; min-height: 24px; }
+.stats { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; min-height: var(--header-row); }
+/* 이름 26 > 팬 수 16 > 나머지 수치·버튼 13: 팬 수는 본문 크기로 읽히고 버튼 글자는 그 아래다. */
+.header .stats > * { min-height: var(--header-row); }
+.stats [data-fan-count] { font-size: var(--fan-body-size); line-height: 20px; }
 .tabs { min-width: 0; }
 .nameSkeleton { width: 60%; height: 28px; }
 .header[aria-busy="true"] .titleRow { min-height: calc(var(--fan-h1-size) * var(--fan-heading-leading)); }
@@ -92,8 +96,8 @@
 
 /* 768+: 사진 128. 이름 윗선과 행동 줄 아랫선을 사진의 위아래에 맞춘다(네 줄이 사진 높이 안에 들도록 줄 사이는 4). ⋯ 메뉴는 화면 오른쪽 끝이 아니라 이름 바로 뒤에 둔다. */
 @media (min-width: 48rem) {
-  .identity { grid-template-columns: 128px minmax(0, 1fr); column-gap: var(--space-5); }
-  .image { width: 128px; height: 128px; }
+  .header { --fan-header-photo: 128px; --header-row: 24px; }
+  .identity { column-gap: var(--space-5); }
   .headline { display: flex; align-items: center; gap: var(--space-2); }
   .headline:has(.menu) { --menu-space: 0px; }
   .menu { position: static; flex: none; margin-block: calc(-1 * var(--space-2)); }

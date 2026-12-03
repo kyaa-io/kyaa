@@ -2,7 +2,7 @@ import reference from "./reference.json";
 import { computeDailyFortune } from "../fortune";
 import { scoreDay } from "../star/score";
 
-import { christmasSeason } from "@/features/chemi/domain/christmas-season";
+import { christmasSeason, nextMonths } from "@/features/chemi/domain/christmas-season";
 
 export function christmasRank(score: number) {
   const higher = reference.histogram.slice(score + 1).reduce((sum, count) => sum + count, 0);
@@ -55,4 +55,37 @@ export function computeChristmasReading(
     fortune: bestFortune, star: bestStar,
     opportunityDates: remaining.sort((a, b) => b.love - a.love).slice(0, 2).map(day => day.date),
   } as const;
+}
+
+/**
+ * 12월 뒤에 연애 점수가 가장 높은 달(2027-01~06). 같은 날 점수(computeDailyFortune 의 love)를 달마다 평균 내고,
+ * 같으면 이른 달을 고른다. 입력이 같으면 늘 같은 달이다.
+ */
+export function nextChristmasMonth(chart: Parameters<typeof computeDailyFortune>[0]) {
+  let best: { month: string; mean: number } | null = null;
+  for (const month of nextMonths) {
+    const [year, number] = month.split("-").map(Number) as [number, number];
+    const days = new Date(Date.UTC(year, number, 0)).getUTCDate();
+    let sum = 0;
+    for (let day = 1; day <= days; day++) {
+      const fortune = computeDailyFortune(chart, `${month}-${String(day).padStart(2, "0")}`);
+      if (fortune.locked) return null;
+      sum += fortune.fields.love;
+    }
+    const mean = sum / days;
+    if (!best || mean > best.mean) best = { month, mean };
+  }
+  return best?.month ?? null;
+}
+
+/** API 응답: 풀이에 '가까운 달'과 사주 근거에 쓰는 내 여덟 글자(원국)를 더한다. 점수 계산은 건드리지 않는다. */
+export function computeChristmasResult(
+  chart: Parameters<typeof computeDailyFortune>[0],
+  natal: Parameters<typeof scoreDay>[0],
+  now: Date,
+) {
+  const reading = computeChristmasReading(chart, natal, now);
+  if (reading.locked) return reading;
+  const { year, month, day, hour } = chart.pillars;
+  return { ...reading, nextMonth: nextChristmasMonth(chart), pillars: { year, month, day, hour } } as const;
 }
