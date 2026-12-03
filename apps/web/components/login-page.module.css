@@ -14,7 +14,7 @@
 .passportVisual::before { width: 320px; height: 320px; top: -160px; left: -104px; }
 .passportVisual::after { width: 240px; height: 240px; right: -112px; bottom: -88px; }
 .passportArtwork { display: grid; min-width: 0; place-items: center; }
-.passportImage { display: block; width: 100%; height: auto; max-width: 480px; max-height: 420px; object-fit: contain; filter: drop-shadow(0 8px 14px color-mix(in srgb, var(--color-ink) 7%, transparent)); animation: passport-enter var(--motion-slow) var(--motion-easing) both; }
+.passportImage { display: block; width: 100%; height: auto; max-width: 480px; max-height: 420px; object-fit: contain; animation: passport-enter var(--motion-slow) var(--motion-easing) both; }
 @keyframes passport-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .loginColumn { display: grid; min-width: 0; align-content: center; justify-items: center; padding: var(--space-12) var(--space-12); }
 .loginColumn .contents { max-width: 360px; }

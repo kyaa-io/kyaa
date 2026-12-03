@@ -9,7 +9,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: #686873;
+  color: var(--color-muted);
   font: inherit;
   font-size: 14px;
   font-weight: var(--fan-item-title-weight);
