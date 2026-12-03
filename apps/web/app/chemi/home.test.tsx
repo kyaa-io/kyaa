@@ -62,7 +62,7 @@ it("drops my record row when I am already in the top three", () => {
   expect(screen.getByRole("link", { name: `짝 맞추기 랭킹 ${copy.thisWeek}` })).toHaveAttribute("href", "/chemi/games/match");
   view.rerender(<GameRankings label={copy.rankings} weekLabel={copy.thisWeek} mineLabel={copy.myRecord}
     games={[{ ...game, leaders: [row(1, "별"), row(2, "달"), row(3, "해")], mine: row(8, "나", true) }]} />);
-  expect(screen.getByText(copy.myRecord).parentElement).toHaveTextContent("8나내 기록0:48");
+  expect(screen.getByText(copy.myRecord).parentElement).toHaveTextContent("8내 기록0:48");
 });
 
 it("pauses and resumes the banner from the button inside it", () => {
@@ -113,7 +113,7 @@ it("opens the enabled match game from the games tab and the runner", () => {
   }
 });
 
-it("keeps ranking nicknames and initials in their original language", () => {
+it("keeps ranking nicknames in their original language and draws the default Kyaa avatar without a photo", () => {
   const game: GameRanking = {
     game: "run",
     title: "최애 런 랭킹",
@@ -122,11 +122,14 @@ it("keeps ranking nicknames and initials in their original language", () => {
     mine: { id: "me", name: "星明り", place: 4, change: 0, record: "600" },
   };
 
-  render(<GameRankings label={copy.rankings} games={[game]} mineLabel="내 기록" />);
+  const view = render(<GameRankings label={copy.rankings} games={[game]} mineLabel="내 기록" />);
 
   expect(screen.getByText("Étoile")).toHaveAttribute("translate", "no");
-  expect(screen.getByText("É")).toHaveAttribute("translate", "no");
-  expect(screen.getByText("星")).toHaveAttribute("translate", "no");
+  expect(screen.queryByText("É")).toBeNull();
+  expect(screen.queryByText("星")).toBeNull();
+  const avatars = view.container.querySelectorAll("img[data-rank-avatar]");
+  expect(avatars).toHaveLength(2);
+  avatars.forEach((avatar) => expect(avatar).toHaveAttribute("src", "/images/avatars/star-pink.webp"));
   expect(screen.getByText("내 기록")).not.toHaveAttribute("translate");
 });
 

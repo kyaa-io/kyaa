@@ -1,14 +1,15 @@
-import { FanIcon } from "@/components/fan-ui/fan-icon";
-import { CircleUserRound } from "@/components/fan-ui/fan-icons";
+"use client";
 
-/** 랭킹 원 안의 첫 글자. 닉네임이 없어 이름이 '팬'으로 대신 적히면 원 안은 사람 모양으로 둔다('팬 팬' 겹침 방지). */
-export function RankInitial({ nickname }: { nickname: string | null | undefined }) {
-  const name = nickname?.trim();
-  return name ? <>{Array.from(name)[0]}</> : <FanIcon icon={CircleUserRound} size={16} />;
-}
+import { useState } from "react";
+import { avatarAssetPath } from "@/features/profile/domain/avatar";
 
-export function RankAvatar({ nickname, url }: { nickname?: string | null; url?: string | null }) {
-  return url
-    ? <img src={url} alt="" style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} />
-    : <RankInitial nickname={nickname} />;
+/** 사진을 올리지 않은 팬은 다른 랭킹(덕질 리더보드·순위 탭)과 같은 기본 Kyaa 캐릭터(star-pink)로 그린다. */
+const DEFAULT_AVATAR = avatarAssetPath("star-pink");
+
+export function RankAvatar({ url }: { url?: string | null }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const photo = url && url !== failedUrl ? url : null;
+  return <img src={photo ?? DEFAULT_AVATAR} alt="" data-rank-avatar={photo ? "photo" : "default"}
+    onError={() => { if (photo) setFailedUrl(photo); }}
+    style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} />;
 }

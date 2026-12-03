@@ -23,28 +23,35 @@ export type Challenge = { score: number; avatarUrl?: string | null; nickname: st
 export type Stage = "select" | "run" | "result";
 export const SELECT_PROPS: readonly (readonly [PropName, number])[] = [["leaves", 0.04], ["cone", 0.7], ["mailbox", 0.82]];
 
-export function Scene({ resultScene = false, character, pose, props = [], floor, label }: { resultScene?: boolean; character: Character; pose: keyof typeof POSE; props?: readonly (readonly [PropName, number])[]; floor: number; label: string }) {
+/** `street`: a content course's street picture. The scene then uses the run field's dot size (3 wide, 2 narrow) so it matches the run. */
+export function Scene({ resultScene = false, character, pose, props = [], floor, label, street }: { resultScene?: boolean; character: Character; pose: keyof typeof POSE; props?: readonly (readonly [PropName, number])[]; floor: number; label: string; street?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const node = canvas.current!;
     const box = node.parentElement!;
     let active = true;
+    const backdrop = street ? new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(Error("RUN_ART"));
+      image.src = street;
+    }) : Promise.resolve(undefined);
     function paint() {
-      void loadArt(character).then((art) => {
+      void Promise.all([loadArt(character), backdrop]).then(([art, image]) => {
         if (!active) return;
-        const scale = pixelScale(innerWidth >= 1024 && !resultScene ? 4 : 2);
+        const scale = pixelScale(innerWidth >= 1024 ? (street ? 3 : resultScene ? 2 : 4) : 2);
         node.width = Math.ceil(box.clientWidth / scale);
         node.height = Math.ceil(box.clientHeight / scale);
         node.style.width = `${node.width * scale}px`;
         node.style.height = `${node.height * scale}px`;
-        drawScene(node.getContext("2d")!, art, node, pose, props, floor, resultScene);
+        drawScene(node.getContext("2d")!, art, node, pose, props, floor, resultScene, image);
         node.dataset.painted = "true";
       }).catch(() => {});
     }
     const observer = new ResizeObserver(paint);
     observer.observe(box);
     return () => { active = false; observer.disconnect(); };
-  }, [character, pose, props, floor, resultScene]);
+  }, [character, pose, props, floor, resultScene, street]);
   return <canvas ref={canvas} role="img" aria-label={label} />;
 }
 
@@ -60,7 +67,7 @@ export function Ranking({ rows, loaded, loading = false, copy, locale, names, ne
   const line = (row: Rank | undefined, key: string, slot?: "near", place?: number) => row ? (
     <li data-row="" key={key} data-me={row.isMe} data-slot={slot && !row.isMe ? "near" : undefined} data-top={row.place <= 3}>
       <FanText role="label" className={styles.place}>{row.place}</FanText>
-      <FanText role="label" className={styles.avatar} aria-hidden="true"><RankAvatar nickname={row.nickname} url={row.avatarUrl} /></FanText>
+      <FanText role="label" className={styles.avatar} aria-hidden="true"><RankAvatar url={row.avatarUrl} /></FanText>
       <FanText role="item" className={styles.who}>{rankName(row.nickname, locale, row.place)}{row.isMe && ` (${copy.me})`}</FanText>
       <FanText role="meta">{names[row.character]}</FanText>
       <FanText role="item">{number.format(row.score)}</FanText>
