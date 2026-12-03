@@ -38,7 +38,7 @@ function Description({ children, labels, action }: Readonly<{ children: ReactNod
 
 /**
  * 팬페이지·모임·취미·브랜드가 함께 쓰는 머리(261107-2 U1). 사진이 주인공이다(390 116px, 768+ 128px, 사진 옆 정보 묶음과 높이가 같다).
- * 순서는 이름·인증 → 작은 SNS 줄 → 수치 한 줄 → 행동 버튼 → 소개(FB-1129 R2, SNS 자리는 대표 11/18 승인). 앞의 넷은 사진 옆, 소개는 사진 아래 전폭이다.
+ * 순서는 이름·인증 → SNS 줄 → 수치 한 줄 → 행동 버튼 → 소개(FB-1129 R2, SNS 자리는 대표 11/18 승인). 앞의 넷은 사진 옆, 소개는 사진 아래 전폭이다.
  */
 /** 팬이 신청해 연 페이지(Unverified)의 이름 줄 표지. kyaa official 표시 대신 붙는다. */
 const unofficialLabels: Record<AppLocale, string> = {
@@ -80,7 +80,7 @@ export function FanPageHeader({ image, name, kind, fanLayout = kind === "fan", l
 }>) {
   const plainName = typeof name === "string" ? name : "";
   const actions = Boolean(grade || star || utility);
-  const linkNav = links.length > 0 ? <nav className={styles.links} aria-label={plainName || undefined}>{links.map((link) => <a key={`${link.kind}:${link.href}`} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.kind} data-platform={link.kind} data-outbound-kind={link.kind === "website" ? "website" : "social"}><img src={iconOf(link.kind)} width={16} height={16} alt="" /></a>)}</nav> : null;
+  const linkNav = links.length > 0 ? <nav className={styles.links} aria-label={plainName || undefined}>{links.map((link) => <a key={`${link.kind}:${link.href}`} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.kind} data-platform={link.kind} data-outbound-kind={link.kind === "website" ? "website" : "social"}><img src={iconOf(link.kind)} width={24} height={24} alt="" /></a>)}</nav> : null;
   return <header className={styles.header} data-fan-page-header={kind} data-fan-layout={fanLayout || undefined} data-frame-id={frameId}>
     <div className={styles.identity}>
       <FanPageImageSlot image={image} name={plainName} locale={locale} size={{ mobile: 116, desktop: 128 }} className={styles.image} priority />
