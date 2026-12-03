@@ -73,8 +73,10 @@ describe("POST/DELETE /api/auth/fan-session", () => {
   it("issues an httpOnly, Strict, 30-day cookie for a real Privy token from our own origin", async () => {
     const response = await make().POST(request("POST", { origin: "https://kyaa.io", authorization: "Bearer privy-jwt" }));
     expect(response.status).toBe(200);
-    const setCookie = response.headers.get("set-cookie")!;
+    const [setCookie, presence] = response.headers.getSetCookie();
     expect(setCookie).toMatch(/^__Host-kyaa-fan-session=[A-Za-z0-9_-]+; Path=\/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict$/);
+    // The marker a page can read when Safari has cleared its own storage: no secret, same lifetime, not HttpOnly.
+    expect(presence).toBe("__Host-kyaa-fan-session-present=1; Path=/; Max-Age=2592000; Secure; SameSite=Strict");
     const value = setCookie.split(";")[0].split("=")[1];
     expect(openFanSession(value, KEY, NOW)).toMatchObject({ pid: "did:privy:user-1", sid: "privy-session-1", uid: UID, em: "fan@example.com" });
   });
@@ -117,7 +119,10 @@ describe("POST/DELETE /api/auth/fan-session", () => {
   it("clears the cookie on sign-out", async () => {
     const response = await make().DELETE(request("DELETE", { origin: "https://kyaa.io" }));
     expect(response.status).toBe(204);
-    expect(response.headers.get("set-cookie")).toBe("__Host-kyaa-fan-session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict");
+    expect(response.headers.getSetCookie()).toEqual([
+      "__Host-kyaa-fan-session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict",
+      "__Host-kyaa-fan-session-present=; Path=/; Max-Age=0; Secure; SameSite=Strict",
+    ]);
   });
 });
 
@@ -217,6 +222,19 @@ describe("sliding fan session security", () => {
     expect(opened).toMatchObject({ sat: NOW, iat: Math.floor((NOW + 29 * DAY) / 1000), exp: Math.floor((NOW + 59 * DAY) / 1000) });
     expect(resolve).not.toHaveBeenCalled(); expect(verifyCookie).toHaveBeenCalledOnce();
     expect(openFanSession(sealFanSession(fresh(), KEY), KEY, NOW + 30 * DAY)).toBeNull();
+  });
+  it("tells a page that lost its own storage whose session the cookie is, and slides the cookie and its marker together", async () => {
+    const { route } = setup(NOW + 10 * DAY);
+    const response = await route.POST(req(fresh()));
+    expect(await response.json()).toEqual({ session: true, exp: (Math.floor((NOW + 10 * DAY) / 1000) + 30 * 86400) * 1000, authenticatedAt: NOW, pid: "did:privy:user-1" });
+    expect(response.headers.getSetCookie().map((cookie) => cookie.split("=")[0])).toEqual(["__Host-kyaa-fan-session", "__Host-kyaa-fan-session-present"]);
+    expect(response.headers.getSetCookie()[1]).toContain(`Max-Age=${30 * 86400};`);
+  });
+  it("answers a visitor without a cookie with 401 and clears the marker, which nobody else can have set", async () => {
+    const { route } = setup();
+    const response = await route.POST(new Request("https://kyaa.io/api/auth/fan-session", { method: "POST", headers: { origin: "https://kyaa.io", authorization: "Bearer kyaa-session" } }));
+    expect(response.status).toBe(401);
+    expect(response.headers.getSetCookie()[1]).toContain("__Host-kyaa-fan-session-present=; Path=/; Max-Age=0");
   });
   it("requires fresh proof after 90 days but leaves the still-valid cookie intact", async () => {
     const clock = NOW + 91 * DAY;

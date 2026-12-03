@@ -2,6 +2,7 @@
 // Privy sign-in for AUTH_PROVIDER=privy (PRIVY-RESTORE-1115). auth-root.tsx loads this file as its own chunk only in
 // privy mode, so Cognito pages never download Privy. PrivyProvider holds only the island mirrors beside the page
 // (the 57c922b24 island); the page reads Privy through PrivyBridgeContext, which useByUsAuth() turns into ByUsAuth.
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, useMemo, useRef, type ReactNode } from "react";
 import type { PrivyClientConfig } from "@privy-io/react-auth";
 import { useAppLocale } from "@/components/locale-provider";
@@ -14,7 +15,7 @@ import { PrivyAvatarSessionBridge } from "./privy-avatar-session-bridge";
 import { IslandPrivyProvider } from "@/features/auth/client/privy-provider-boundary"; // exact name: the island Vitest project swaps it
 import { PRIVY_APP_ID_REQUIRED, privyProviderConfig } from "./privy-provider-config";
 
-import { clearFanSession, FAN_SESSION_BEARER, readFanSessionHint } from "./fan-session";
+import { clearFanSession, FAN_SESSION_BEARER, fanSessionCookiePresent, readFanSessionHint, restoreFanSession } from "./fan-session";
 import { FanSessionKeeper } from "./fan-session-keeper";
 
 /** PrivyProvider with the mirrors only. Exported for the island test root. */
@@ -36,6 +37,8 @@ function privyLoginMethods(appId: string): Promise<PrivyLoginMethods> {
   }
   return setting;
 }
+
+const NO_PRIVY_TOKEN = async () => null;
 
 /** null: nothing ended. A mistyped email code stays inside Privy's window, which says so and waits for another one. */
 function oauthFailure(code: string): "cancelled" | "provider_error" | null {
@@ -79,10 +82,9 @@ function PrivyBridgeProvider({ appId, children }: { appId: string; children: Rea
     flushOAuthError();
     return () => { listeners.current.delete(listener); };
   }, [flushOAuthError]);
-  const { ready, authenticated, user, getAccessToken, logout, linkEmail } = privy;
-  const userId = authenticated ? user?.id ?? null : null;
+  const { ready: privyReady, authenticated: privyAuthenticated, user, getAccessToken, logout, linkEmail } = privy;
+  const privyUserId = privyAuthenticated ? user?.id ?? null : null;
   const linkedAccounts = user?.linkedAccounts;
-  const authUser = useMemo(() => userId ? { id: userId, linkedAccounts: linkedAccounts ?? [] } : null, [linkedAccounts, userId]);
   const [, setHintRevision] = useState(0);
   useEffect(() => {
     const changed = () => setHintRevision((value) => value + 1);
@@ -90,10 +92,30 @@ function PrivyBridgeProvider({ appId, children }: { appId: string; children: Rea
     window.addEventListener("storage", changed);
     return () => { window.removeEventListener("kyaa:fan-session-changed", changed); window.removeEventListener("storage", changed); };
   }, []);
+  // Privy's own sign-in can end while kyaa's server cookie is still good: its refresh token runs out, or Safari clears its script-written
+  // storage after 7 days without a visit. The cookie (30 days, renewed on every visit) then keeps the person signed in. The login page is
+  // left out: a sign-in in progress there belongs to Privy and needs its token.
+  const pathname = usePathname() ?? "";
+  const onLoginPage = pathname === "/login" || pathname.startsWith("/login/");
+  const [restored, setRestored] = useState<{ settled: boolean; pid: string | null }>({ settled: false, pid: null });
+  const restoreWanted = privyReady && !privyAuthenticated && !onLoginPage && fanSessionCookiePresent();
+  useEffect(() => {
+    if (!restoreWanted || restored.settled) return;
+    let alive = true;
+    void restoreFanSession().then((pid) => { if (alive) setRestored({ settled: true, pid }); });
+    return () => { alive = false; };
+  }, [restoreWanted, restored.settled]);
+  const restoredUserId = !privyAuthenticated && !onLoginPage && restored.pid && readFanSessionHint()?.pid === restored.pid ? restored.pid : null;
+  const userId = privyUserId ?? restoredUserId;
+  const authenticated = userId !== null;
+  // A page that may restore a session is not ready until the server has answered, so it never flashes the signed-out screen first.
+  const ready = privyReady && !(restoreWanted && !restored.settled);
+  const authUser = useMemo(() => userId ? { id: userId, linkedAccounts: privyUserId ? linkedAccounts ?? [] : [] } : null, [linkedAccounts, privyUserId, userId]);
   const hasSession = Boolean(userId && readFanSessionHint()?.pid === userId);
   const fanToken = useCallback(async () => userId && readFanSessionHint()?.pid === userId ? FAN_SESSION_BEARER : getAccessToken(), [getAccessToken, userId]);
-  const signOut = useCallback(async () => { await clearFanSession(); await logout(); }, [logout]);
-  const auth = useMemo<ByUsAuth>(() => ({ ready, authenticated, user: authUser, getPrivyAccessToken: getAccessToken, getAccessToken: hasSession ? fanToken : getAccessToken, logout: signOut, login: openLoginPage }), [authUser, authenticated, fanToken, getAccessToken, hasSession, signOut, ready]);
+  const signOut = useCallback(async () => { await clearFanSession(); setRestored({ settled: false, pid: null }); await logout(); }, [logout]);
+  // A restored session holds no Privy token. What needs one (account deletion, the sign-in synchronization) asks for a fresh sign-in.
+  const auth = useMemo<ByUsAuth>(() => ({ ready, authenticated, user: authUser, getPrivyAccessToken: privyUserId || !restoredUserId ? getAccessToken : NO_PRIVY_TOKEN, getAccessToken: hasSession ? fanToken : getAccessToken, logout: signOut, login: openLoginPage }), [authUser, authenticated, fanToken, getAccessToken, hasSession, privyUserId, restoredUserId, signOut, ready]);
   const value = useMemo<PrivyBridge>(() => ({
     auth,
     oauthLoading,
