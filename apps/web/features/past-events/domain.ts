@@ -77,20 +77,25 @@ export const SHOWCASE_SHORTS: readonly ShowcaseShort[] = [
 
 /**
  * 협찬 브랜드. 공개 공지나 광고 게시물에 이름이 나온 브랜드만, 저장소에 있는 그 브랜드의 로고·공식 그림으로 둔다.
- * `role`: `prize`는 크리에이터 행사의 경품 협찬, `appeared`는 크리에이터가 출연한 광고.
+ * `role`: `prize`는 크리에이터 행사의 경품 협찬, `appeared`는 크리에이터가 출연한 광고,
+ * `advertiser`는 홈 광고 자리에 나온 브랜드(한 줄은 그 광고와 같은 브랜드 원문, copy.ts `sponsorBrandLine`).
  */
-export type SponsorBrand = Readonly<{
+type SponsorBrandBase = Readonly<{
   key: string;
   name: string;
   /** 사이트 안 주소면 그대로, https 면 새 창(외부 링크). */
   href: string;
   logo: string;
-  role: "prize" | "appeared";
-  creator: Readonly<{ slug: string }>;
 }>;
+export type SponsorBrand = SponsorBrandBase & (
+  | Readonly<{ role: "prize" | "appeared"; creator: Readonly<{ slug: string }> }>
+  | Readonly<{ role: "advertiser" }>
+);
 export const SPONSOR_BRANDS: readonly SponsorBrand[] = [
   { key: "beepio", name: "beepio", href: "https://beepio.cc/", logo: `${IMG}raffles/beepio-wordmark.svg`, role: "prize", creator: { slug: "elina" } },
   { key: "runmusic", name: "RUN&MUSIC", href: "/connect/runmusic", logo: `${IMG}runmusic/official-brand.webp`, role: "appeared", creator: { slug: "changha" } },
+  // 로고: 칠사 공식 사이트 원본 PNG(홈 광고 배너와 같은 출처, FB-1710-AD-BANNERS). 주소도 홈 광고와 같다.
+  { key: "chillsa", name: "CHILLSA", href: "https://chillsa.co.kr/", logo: `${IMG}brands/chillsa-wordmark.png`, role: "advertiser" },
 ];
 
 export const PAST_EVENT_STATUSES = ["live", "done"] as const;

@@ -60,6 +60,10 @@ it("제보 196513: 협찬 브랜드는 로고와 이름, 어떤 크리에이터�
   }
   expect(within(container.querySelector('[data-sponsor-brand="beepio"]') as HTMLElement).getByText("엘리나 이벤트 경품 협찬")).toBeTruthy();
   expect(within(container.querySelector('[data-sponsor-brand="runmusic"]') as HTMLElement).getByText("창하 출연 광고")).toBeTruthy();
+  // 제보 197250: 홈 광고에 나온 칠사도 같은 줄에 있다. 한 줄은 홈 광고와 같은 브랜드 원문.
+  const chillsa = container.querySelector('[data-sponsor-brand="chillsa"]') as HTMLAnchorElement;
+  expect(chillsa).toHaveAttribute("href", "https://chillsa.co.kr/");
+  expect(within(chillsa).getByText("깊게 쓰는 시그니처 볼캡")).toBeTruthy();
 });
 
 it("사용자 11/29: 브랜드 협업은 제목 없는 '광고·협업 문의' 한 줄 띠다", () => {
