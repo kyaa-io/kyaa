@@ -23,7 +23,7 @@ describe("quiz ready-content top alignment contract", () => {
         /\.shell\s*\{[^}]*place-items:center;[^}]*\}/,
       );
       expect(css).toMatch(
-        /\.shellTopAligned\s*\{[^}]*align-content:start;[^}]*align-items:start;[^}]*padding-top:32px;[^}]*\}/,
+        /\.shellTopAligned\s*\{[^}]*align-content:start;[^}]*align-items:start;[^}]*padding-top:var\(--space-8\);[^}]*\}/,
       );
       expect(css).toMatch(
         /@media\s*\(min-width:48rem\)\s*\{[\s\S]*?\.shellTopAligned\s*\{\s*padding-top:64px;\s*\}/,

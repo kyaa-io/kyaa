@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildMaps, readTokens, transform } from './design-lint-codemod.mjs';
+import { buildMaps, readTokens, selectFiles, transform } from './design-lint-codemod.mjs';
 
 const tokens = readTokens(readFileSync(new URL('../apps/web/app/globals.css', import.meta.url), 'utf8'));
 const maps = buildMaps(tokens);
@@ -43,4 +43,10 @@ test('바꾼 값을 토큰 값으로 되돌리면 원본과 같다(화면 변화
   const back = run(css).css.replace(/var\((--[\w-]+)\)/g, (_, name) => tokens.get(name));
   const norm = (s) => s.replace(/\s+/g, '');
   assert.equal(norm(back), norm(css));
+});
+
+test('--except 로 지정한 경로는 변환 대상에서 빠진다', () => {
+  const files = ['apps/web/components/admin/a.module.css', 'apps/web/components/fan-shell/b.module.css', 'apps/web/components/fan-ui/c.module.css', 'apps/web/features/x/d.css'];
+  assert.deepEqual(selectFiles(files, ['apps/web/components/']), ['apps/web/components/admin/a.module.css', 'apps/web/components/fan-shell/b.module.css']);
+  assert.deepEqual(selectFiles(files, ['apps/web/components/'], ['apps/web/components/fan-shell/']), ['apps/web/components/admin/a.module.css']);
 });

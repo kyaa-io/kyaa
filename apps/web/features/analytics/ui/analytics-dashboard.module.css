@@ -1,6 +1,6 @@
 .dashboard {
   display: grid;
-  gap: 24px;
+  gap: var(--space-6);
   min-width: 0;
   color: var(--color-ink);
   font-family:inherit;
@@ -10,7 +10,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-5);
 }
 .hero p,
 .hero h1 {
@@ -24,25 +24,25 @@
   text-transform: uppercase;
 }
 .hero h1 {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-size: 28px;
-  line-height: 1.2;
+  line-height: var(--fan-heading-leading);
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 .hero > div > p:last-child {
   max-width: 65ch;
-  margin-top: 8px;
+  margin-top: var(--space-2);
   color: var(--color-muted);
   font-size: 14px;
   line-height: 1.6;
 }
 .windowControl {
   display: grid;
-  gap: 12px;
-  padding: 16px;
+  gap: var(--space-3);
+  padding: var(--space-4);
   border: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: var(--color-surface);
 }
 .windowControl h2 {
@@ -52,7 +52,7 @@
 .presets {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .presets button,
 .customWindow button {
@@ -109,17 +109,17 @@
   color: var(--color-accent-ink);
 }
 .status p { margin: 0; }
-.status button { min-height: 44px; margin-top: 12px; padding: 0 14px; border: 1px solid var(--color-accent); border-radius: 10px; background: var(--color-surface); color: var(--color-accent-ink); cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; }
+.status button { min-height: 44px; margin-top: var(--space-3); padding: 0 14px; border: 1px solid var(--color-accent); border-radius: 10px; background: var(--color-surface); color: var(--color-accent-ink); cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; }
 .metricGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 .metric {
   min-width: 0;
-  padding: 16px;
+  padding: var(--space-4);
   border: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: var(--color-surface);
 }
 .metric h3,
@@ -142,7 +142,7 @@
   overflow-wrap: anywhere;
   color: var(--color-muted);
   font-size: 11px;
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
 }
 .metric[data-state="suppressed"],
 .metric[data-state="unavailable"] {
@@ -150,9 +150,9 @@
 }
 .section {
   min-width: 0;
-  padding: 20px;
+  padding: var(--space-5);
   border: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--color-surface);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink) 4%, transparent);
 }
@@ -160,15 +160,15 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 .sectionHeading h2,
 .sectionHeading p {
   margin: 0;
 }
 .section > h2 {
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-4);
   font-size: 18px;
   letter-spacing: -.02em;
 }
@@ -177,10 +177,10 @@
   letter-spacing: -.02em;
 }
 .sectionHeading p {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   color: var(--color-muted);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: var(--fan-body-leading);
 }
 .tableWrap {
   max-width: 100%;
@@ -195,7 +195,7 @@
 .table th,
 .table td {
   height: 48px;
-  padding: 8px 12px;
+  padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--color-line-subtle);
   text-align: left;
   white-space: nowrap;
@@ -214,8 +214,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 .searchField {
   position: relative;
@@ -245,7 +245,7 @@
 .exportButton,
 .pagination button {
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
   border-radius: 10px;
   background: var(--color-surface);
@@ -264,7 +264,7 @@
 .exportButton:disabled,
 .pagination button:disabled { cursor: not-allowed; opacity: .42; }
 .resultCount {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
   color: var(--color-muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -273,8 +273,8 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
-  margin-top: 12px;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
 }
 .pagination span { color: var(--color-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .tableEmpty,
@@ -285,7 +285,7 @@
   align-content: center;
   justify-items: center;
   gap: 6px;
-  padding: 20px;
+  padding: var(--space-5);
   border-radius: 10px;
   background: var(--color-soft);
   text-align: center;
@@ -295,16 +295,16 @@
 .chartEmpty strong { font-size: 14px; }
 .tableEmpty p,
 .dataState p,
-.chartEmpty p { margin: 0; color: var(--color-muted); font-size: 12px; line-height: 1.5; }
+.chartEmpty p { margin: 0; color: var(--color-muted); font-size: 12px; line-height: var(--fan-body-leading); }
 .metricTabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 16px;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
 }
 .metricTabs button {
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border: 0;
   border-radius: 9px;
   background: transparent;
@@ -322,7 +322,7 @@
 .chartLine { fill: none; stroke: var(--color-accent); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .chartPoint { fill: var(--color-surface); stroke: var(--color-accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .zeroNote { margin: -28px 0 8px; color: var(--color-muted); font-size: 12px; text-align: center; }
-.chartData { margin-top: 4px; }
+.chartData { margin-top: var(--space-1); }
 .chartData summary {
   display: inline-flex;
   min-height: 44px;
@@ -333,7 +333,7 @@
   font-weight: 700;
 }
 .chartData table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
-.chartData th, .chartData td { padding: 8px; border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent); text-align: left; }
+.chartData th, .chartData td { padding: var(--space-2); border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent); text-align: left; }
 .technicalDetails {
   border-top: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
   color: var(--color-muted);
@@ -348,14 +348,14 @@
 }
 .technicalDetails dl {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
-  padding: 4px 0 16px;
+  padding: var(--space-1) 0 var(--space-4);
 }
 .technicalDetails dl div {
   display: grid;
   grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
-  gap: 12px;
+  gap: var(--space-3);
 }
 .technicalDetails dt { color: var(--color-muted); font-size: 12px; font-weight: 700; }
 .technicalDetails dd { margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
@@ -387,7 +387,7 @@
 }
 .split {
   display: grid;
-  gap: 16px;
+  gap: var(--space-4);
 }
 .missionGrid {
   display: grid;
@@ -395,7 +395,7 @@
 }
 .mission {
   padding: 15px;
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: var(--color-soft);
 }
 .mission h3,
@@ -415,14 +415,14 @@
 .chainLinks {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 .chainLinks a {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border-radius: 9px;
   background: var(--color-ink);
   color: var(--color-surface);
@@ -464,7 +464,7 @@
     justify-self: center;
   }
   .section {
-    padding: 16px;
+    padding: var(--space-4);
   }
   .sortDirection, .exportButton { flex: 1 1 0; justify-content: center; }
 }

@@ -17,8 +17,8 @@
 .visualLabels {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 20px 0 0;
+  gap: var(--space-3);
+  padding: var(--space-5) 0 0;
   border-top: 1px solid var(--color-accent-line);
   list-style: none;
 }
@@ -29,7 +29,7 @@
   gap: 10px;
   color: var(--color-accent);
   font-size: 15px;
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
   font-weight: var(--fan-item-title-weight);
 }
 
@@ -37,14 +37,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 32px;
-  padding-top: 20px;
+  gap: var(--space-8);
+  padding-top: var(--space-5);
 }
 
 .partnerVisual ul {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
   width: 100%;
   padding: 28px 0 0;
   border-top: 1px solid var(--color-accent-line);
@@ -55,11 +55,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   color: var(--color-accent);
   text-align: center;
   font-size: 14px;
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
   font-weight: var(--fan-item-title-weight);
 }
 
@@ -72,9 +72,9 @@
 .prepare {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
-  gap: 48px;
+  gap: var(--space-12);
   align-items: center;
-  padding: 40px;
+  padding: var(--space-10);
   border-radius: 20px;
   background: var(--color-soft);
 }
@@ -87,7 +87,7 @@
 .prepare ul {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-5);
   padding: 0;
   list-style: none;
 }
@@ -95,7 +95,7 @@
 .prepare li {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--space-3);
   font-size: 16px;
   line-height: var(--fan-body-leading);
 }
@@ -109,7 +109,7 @@
 .related {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   min-height: 44px;
   width: fit-content;
   color: var(--fanmeeting-ink);
@@ -128,15 +128,15 @@
   min-height: 56px;
   width: 320px;
   max-width: 100%;
-  padding: 16px 24px;
+  padding: var(--space-4) var(--space-6);
   border: 1px solid var(--fanmeeting-pink);
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: var(--color-surface);
   color: var(--color-accent);
   font-family: inherit;
   font-size: 16px;
   font-weight: var(--fan-item-title-weight);
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
   cursor: pointer;
 }
 

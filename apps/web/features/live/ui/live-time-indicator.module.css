@@ -9,7 +9,7 @@
   font-size:12px;
   font-weight:var(--fan-item-title-weight);
   font-variant-numeric:tabular-nums;
-  line-height:1.4;
+  line-height:var(--fan-metadata-leading);
   white-space:nowrap;
   color:var(--color-service-ink);
 }
@@ -36,7 +36,7 @@
 .emphasis[data-tone="on-image"][data-status="scheduled"] {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   padding: 5px 10px;
   border: 1px solid rgb(255 190 221 / 65%);
   border-radius: var(--radius-pill);

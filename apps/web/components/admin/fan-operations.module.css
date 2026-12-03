@@ -1,12 +1,12 @@
 .privacyNote {
-  margin-bottom: 16px;
-  padding: 0 16px;
+  margin-bottom: var(--space-4);
+  padding: 0 var(--space-4);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: #fafafa;
   color: #45464c;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: var(--fan-body-leading);
 }
 .privacyNote summary {
   display: flex;
@@ -32,8 +32,8 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
-  margin: 20px 0 12px;
+  gap: var(--space-4);
+  margin: var(--space-5) 0 var(--space-3);
 }
 .resultSummary {
   display: grid;
@@ -56,7 +56,7 @@
 .resultActions {
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .resultToolbar select {
   min-height: 40px;
@@ -93,7 +93,7 @@
 .memberName {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .memberEmail {
   display: block;
@@ -139,7 +139,7 @@
 .journeySwitcher {
   width: 100%;
   height: 44px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--strong-line);
   border-radius: 10px;
   background: #fff;
@@ -148,19 +148,19 @@
 .summaryRail {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
 .summaryRail span {
   padding: 7px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--soft);
   font-size: 12px;
   font-weight: 700;
 }
 .sectionList {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -184,10 +184,10 @@
 .correction {
   display: grid;
   gap: 14px;
-  margin-top: 12px;
-  padding: 16px;
+  margin-top: var(--space-3);
+  padding: var(--space-4);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: #fafafa;
 }
 .correction label {
@@ -210,17 +210,17 @@
 .correction select,
 .correction input {
   height: 44px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
 }
 .correction textarea {
   min-height: 88px;
-  padding: 12px;
+  padding: var(--space-3);
   resize: vertical;
 }
 .confirmCheck {
   display: flex !important;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .confirmCheck input {
   width: 18px;
@@ -230,7 +230,7 @@
 .correctionActions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .deltaPositive {
   color: var(--success) !important;

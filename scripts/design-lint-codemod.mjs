@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 디자인 린트 기존 위반 줄이기: 값이 토큰과 정확히 같은 선언만 토큰 var() 로 바꾼다(화면 변화 0).
-//   node scripts/design-lint-codemod.mjs --area apps/web/features/fanpage [--write]
+//   node scripts/design-lint-codemod.mjs --area apps/web/features/fanpage [--except <경로 접두>] [--write]
 // 기본은 미리보기(파일을 쓰지 않고 바뀔 선언 수만 센다). --write 면 파일을 고친다.
 // 바꾸는 것: gap·padding·margin 의 4·8·12·16·20·24·32·40·48px, 값이 하나뿐인 border-radius 의 16·12·8·999px, 단위 없는 line-height 1.2·1.3·1.4·1.5.
 // 건드리지 않는 것: 토큰에 없는 값(6·10·14·28px 등), 음수 값, calc()·var() 안, 글자 크기·굵기·색(역할을 사람이 골라야 함).
@@ -78,13 +78,19 @@ export function transform(css, maps) {
   return { css: root.toString(), changed };
 }
 
+export function selectFiles(files, areas, excepts = []) {
+  return files.filter((f) => f && !SKIP_RE.test(f) && areas.some((a) => f.startsWith(a)) && !excepts.some((x) => f.startsWith(x)));
+}
+
 function main() {
   const args = process.argv.slice(2);
   const write = args.includes('--write');
   const areas = args.flatMap((a, i) => (args[i - 1] === '--area' ? [a] : []));
-  if (!areas.length) { console.error('usage: design-lint-codemod.mjs --area <경로 접두> [--write]'); process.exit(2); }
+  const excepts = args.flatMap((a, i) => (args[i - 1] === '--except' ? [a] : [])); // 같은 파일을 다른 가지가 고칠 때 그 경로만 빼기
+  if (!areas.length) { console.error('usage: design-lint-codemod.mjs --area <경로 접두> [--except <경로 접두>] [--write]'); process.exit(2); }
   const maps = buildMaps(readTokens(readFileSync(resolve(ROOT, 'apps/web/app/globals.css'), 'utf8')));
-  const files = execFileSync('git', ['ls-files', '*.css'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter((f) => f && !SKIP_RE.test(f) && areas.some((a) => f.startsWith(a)));
+  const listed = execFileSync('git', ['ls-files', '*.css'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n');
+  const files = selectFiles(listed, areas, excepts);
   let total = 0;
   let touched = 0;
   for (const f of files) {

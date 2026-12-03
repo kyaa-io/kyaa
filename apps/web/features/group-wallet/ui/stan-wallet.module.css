@@ -95,7 +95,7 @@
 .exchangeRate { display:flex; align-items:center; justify-content:center; gap:var(--space-3); margin-bottom:var(--space-2); font-size:var(--fan-description-size); font-weight:var(--fan-body-weight); }
 .exchangeTicket { display:inline-flex; align-items:center; gap:var(--space-1); }
 .exchangeTicket img { object-fit:contain; }
-.quantityLabel { font-size:var(--fan-description-size); font-weight:var(--fan-item-title-weight); line-height:1.4; }
+.quantityLabel { font-size:var(--fan-description-size); font-weight:var(--fan-item-title-weight); line-height:var(--fan-metadata-leading); }
 .stepper { display:flex; flex:none; align-items:center; width:100%; min-height:52px; padding:var(--space-1); border:1px solid var(--color-line); border-radius:var(--radius-pill); }
 .stepper output { flex:1; min-width:56px; font-size:var(--fan-item-title-size); font-weight:var(--fan-item-title-weight); line-height:24px; text-align:center; font-variant-numeric:tabular-nums; font-feature-settings:"tnum"; white-space:nowrap; }
 .stepper button { border:0; border-radius:var(--radius-pill); }

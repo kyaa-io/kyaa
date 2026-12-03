@@ -69,7 +69,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 24px;
+  gap: var(--space-6);
   min-width: 0;
 }
 .eyebrow {
@@ -77,14 +77,14 @@
   font-size: 12px;
   font-weight: var(--fan-item-title-weight);
   letter-spacing: 1.5px;
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
 }
 .heroCopy > .eyebrow {
   font-size: var(--fan-metadata-size);
   letter-spacing: 1px;
 }
 .heroCopy > .eyebrow span {
-  margin-inline: 8px;
+  margin-inline: var(--space-2);
 }
 .hero h1 {
   font-size: 64px;
@@ -111,12 +111,12 @@
   max-width: 100%;
   padding: 17px 24px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: var(--fanmeeting-pink);
   color: var(--color-surface);
   font-size: 16px;
   font-family: inherit;
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
   font-weight: var(--fan-item-title-weight);
   cursor: pointer;
   transition: background 150ms ease;
@@ -127,7 +127,7 @@
 .supportLink {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-height: 44px;
   color: var(--fanmeeting-ink);
   font-size: 14px;
@@ -139,8 +139,8 @@
 .heroVisual {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 32px;
+  gap: var(--space-6);
+  padding: var(--space-8);
   background: var(--color-soft);
   border-radius: 24px;
   min-width: 0;
@@ -148,7 +148,7 @@
 .visualTitle {
   font-size: 34px;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: var(--fan-heading-leading);
   letter-spacing: -1px;
   color: var(--color-accent-ink);
   white-space: pre-line;
@@ -177,7 +177,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: var(--space-3);
   border-radius: 16px 16px 0 0;
   background:var(--color-accent-ink);
 }
@@ -204,7 +204,7 @@
   inset: auto 0 0;
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .fanRow > span {
   position: relative;
@@ -231,8 +231,8 @@
 .visualServices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding: 20px 0 0;
+  gap: var(--space-2);
+  padding: var(--space-5) 0 0;
   border-top: 1px solid var(--color-accent-line);
   list-style: none;
 }
@@ -240,11 +240,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   color: var(--color-accent);
   font-size: 12px;
   font-weight: var(--fan-item-title-weight);
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
   text-align: center;
 }
 .audience {
@@ -254,18 +254,18 @@
   font-weight: var(--fan-item-title-weight);
   letter-spacing: 0.7px;
   color: var(--fanmeeting-muted);
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
 }
 .section {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: var(--space-8);
   scroll-margin-top: 24px;
 }
 .sectionHeading {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 .sectionHeading h2 {
   font-size: 40px;
@@ -277,16 +277,16 @@
 .serviceGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  gap: var(--space-6);
 }
 .partnerGrid {
-  gap: 20px;
+  gap: var(--space-5);
 }
 .partnerCard {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 32px;
+  gap: var(--space-6);
+  padding: var(--space-8);
   background: var(--color-soft);
   border-radius: 20px;
 }
@@ -296,7 +296,7 @@
 .partnerHeading {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .partnerHeading p {
   color: var(--fanmeeting-muted);
@@ -306,19 +306,19 @@
 .partnerCard h3 {
   font-size: 26px;
   font-weight: var(--fan-item-title-weight);
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
 }
 .partnerCard ul {
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--space-6);
 }
 .partnerCard li {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--space-3);
   color: var(--fanmeeting-muted);
   font-size: 17px;
   line-height: var(--fan-body-leading);
@@ -342,30 +342,30 @@
 .journeyGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: var(--space-6);
 }
 .stage {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-block: 24px;
+  gap: var(--space-4);
+  padding-block: var(--space-6);
   border-top: 1px solid var(--fanmeeting-line);
 }
 .stage h3 {
   font-size: 24px;
   font-weight: var(--fan-item-title-weight);
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
 }
 .stage > p:last-child {
   font-size: var(--fan-metadata-size);
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
   color: var(--fanmeeting-muted);
 }
 .passportBand {
   display: flex;
-  gap: 24px;
+  gap: var(--space-6);
   align-items: center;
-  padding: 32px;
+  padding: var(--space-8);
   border-radius: 20px;
   background: var(--color-soft);
 }
@@ -376,7 +376,7 @@
 }
 .passportBand h3 {
   font-size: 28px;
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
   font-weight: var(--fan-item-title-weight);
   margin-bottom: 10px;
 }
@@ -396,20 +396,20 @@
   gap: 18px;
   padding: 28px;
   border: 1px solid var(--fanmeeting-line);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
 }
 .service > svg {
   color: var(--fanmeeting-pink);
 }
 .service h3 {
   font-size: 26px;
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
   font-weight: var(--fan-item-title-weight);
 }
 .processGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
+  gap: var(--space-6);
   list-style: none;
   padding: 0;
 }
@@ -420,32 +420,32 @@
 }
 .stepNumber {
   font-size: 36px;
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
   font-weight: var(--fan-item-title-weight);
   color: var(--color-accent);
 }
 .processGrid h3 {
   font-size: 23px;
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
   font-weight: var(--fan-item-title-weight);
 }
 .faq {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding-block: 24px;
+  padding-block: var(--space-6);
   border-top: 1px solid var(--fanmeeting-line);
 }
 .faq h3 {
   font-size: 21px;
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
   font-weight: var(--fan-item-title-weight);
 }
 .inquiry {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 400px;
   align-items: center;
-  gap: 40px;
+  gap: var(--space-10);
   padding: 56px 48px;
   border-radius: 24px;
   background: var(--color-soft);
@@ -463,7 +463,7 @@
 .inquiry h2 {
   font-size: 42px;
   font-weight: var(--fan-item-title-weight);
-  line-height: 1.2;
+  line-height: var(--fan-heading-leading);
 }
 .email {
   min-height: 44px;
@@ -472,7 +472,7 @@
   background: transparent;
   font-family: inherit;
   font-size: 32px;
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
   font-weight: var(--fan-item-title-weight);
   color: var(--fanmeeting-ink);
   overflow-wrap: anywhere;
@@ -488,14 +488,14 @@
 @media (max-width: 1199px) {
   .hero {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 32px;
+    gap: var(--space-8);
   }
   .hero h1 {
     font-size: 48px;
   }
   .inquiry {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 40px;
+    padding: var(--space-10);
   }
   .email {
     font-size: 27px;
@@ -504,7 +504,7 @@
 @media (max-width: 767px) {
   .headerInner,
   .main {
-    padding-inline: 20px;
+    padding-inline: var(--space-5);
   }
   .page > header,
   .headerInner {
@@ -512,11 +512,11 @@
   }
   .main {
     gap: 64px;
-    padding-block: 32px 48px;
+    padding-block: var(--space-8) var(--space-12);
   }
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    gap: var(--space-8);
   }
   .hero h1 {
     font-size: 38px;
@@ -530,7 +530,7 @@
     width: 100%;
   }
   .heroVisual {
-    padding: 24px;
+    padding: var(--space-6);
   }
   .visualTitle {
     font-size: 30px;
@@ -540,7 +540,7 @@
     letter-spacing: 0;
   }
   .section {
-    gap: 24px;
+    gap: var(--space-6);
   }
   .sectionHeading h2 {
     font-size: 28px;
@@ -553,7 +553,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .partnerCard {
-    padding: 24px;
+    padding: var(--space-6);
   }
   .partnerCard h3 {
     font-size: 21px;
@@ -569,7 +569,7 @@
   .passportBand {
     flex-direction: column;
     align-items: flex-start;
-    padding: 24px;
+    padding: var(--space-6);
   }
   .passportBand > img {
     align-self: center;
@@ -586,8 +586,8 @@
   }
   .inquiry {
     grid-template-columns: minmax(0, 1fr);
-    padding: 32px 24px;
-    gap: 24px;
+    padding: var(--space-8) var(--space-6);
+    gap: var(--space-6);
   }
   .inquiry h2 {
     font-size: 30px;

@@ -7,7 +7,7 @@
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  gap: 12px;
+  gap: var(--space-3);
   height: fit-content;
   justify-content: flex-start;
   width: 100%;
@@ -19,7 +19,7 @@
   display: flex;
   flex-direction: row;
   flex-shrink: 0;
-  gap: 24px;
+  gap: var(--space-6);
   height: 480px;
   justify-content: flex-start;
   overflow: hidden;
@@ -40,7 +40,7 @@
   height: 480px;
   justify-content: flex-end;
   overflow: hidden;
-  padding: 32px;
+  padding: var(--space-8);
   width: 960px;
 }
 /* Pencil w0sKM */
@@ -50,7 +50,7 @@
   display: flex;
   flex-direction: row;
   flex-shrink: 0;
-  gap: 32px;
+  gap: var(--space-8);
   height: fit-content;
   justify-content: space-between;
   width: 100%;
@@ -62,7 +62,7 @@
   display: flex;
   flex-direction: column;
   flex: 1 1 0;
-  gap: 8px;
+  gap: var(--space-2);
   height: fit-content;
   justify-content: flex-start;
 }
@@ -121,7 +121,7 @@
   display: flex;
   flex-direction: row;
   flex-shrink: 0;
-  gap: 8px;
+  gap: var(--space-2);
   height: fit-content;
   justify-content: flex-start;
   width: fit-content;
@@ -130,7 +130,7 @@
 .arrows button {
   align-items: center;
   background-color: var(--color-soft);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   box-sizing: border-box;
   display: flex;
   flex-direction: row;
@@ -144,7 +144,7 @@
 .copy a {
   align-items: center;
   background-color: var(--color-surface);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   box-sizing: border-box;
   display: flex;
   flex-direction: row;
@@ -164,7 +164,7 @@
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  gap: 12px;
+  gap: var(--space-3);
   height: fit-content;
   justify-content: flex-start;
   width: 100%;
@@ -176,7 +176,7 @@
   display: flex;
   flex-direction: row;
   flex-shrink: 0;
-  gap: 12px;
+  gap: var(--space-3);
   height: 349px;
   justify-content: flex-start;
   overflow: hidden;
@@ -186,7 +186,7 @@
 .slide {
   align-items: flex-start;
   background-color: var(--color-ink);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -219,10 +219,10 @@
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  gap: 12px;
+  gap: var(--space-3);
   height: fit-content;
   justify-content: space-between;
-  padding: 16px;
+  padding: var(--space-4);
   width: 100%;
 }
 /* Pencil D0JzBV */
@@ -232,7 +232,7 @@
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  gap: 8px;
+  gap: var(--space-2);
   height: fit-content;
   justify-content: flex-start;
   width: 100%;
@@ -240,7 +240,7 @@
 .slide{background-image:none;width:min(300px,calc(100% - 58px));height:auto;min-height:349px}.viewport{height:auto}.photograph{background-image:var(--slide-image)}.copy h2{font-size:20px!important;line-height:24px}.copy>div{flex:initial}.copy a{max-width:100%;height:auto;min-height:48px}.copy{flex:1}.balance{width:96px}
 }
 /* HTML export uses standalone frames; reset desktop-only values at the mobile boundary. */
-.copy a[data-has-trailing="true"]{padding-inline:16px}.copy a>span:last-child{position:static;transform:none}.copy a svg{width:16px;height:16px}
+.copy a[data-has-trailing="true"]{padding-inline:var(--space-4)}.copy a>span:last-child{position:static;transform:none}.copy a svg{width:16px;height:16px}
 @media(max-width:1023px){.slide{padding:0}.copy>div{width:100%;min-width:0}}
 /* Translated actions may be wider than the Korean export. */
 /* V15: one gradient per screen, kept for the check-in action; the banner link is a plain white button on the photo. */
@@ -249,8 +249,8 @@
 @media(prefers-reduced-motion:no-preference){.slide{animation:carousel-enter 480ms cubic-bezier(.22,1,.36,1) both}@keyframes carousel-enter{from{opacity:.7;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}}
 .pause{width:44px;height:44px;border:0;border-radius:50%;background:var(--color-soft);color:var(--color-ink);cursor:pointer;font-size:15px}
 /* Keep slides mounted so the visible track moves continuously between positions. */
-.viewport{display:block}.track{display:flex;gap:24px;width:max-content;transform:translateX(0);transition:transform 480ms cubic-bezier(.22,1,.36,1)}.track[data-active="1"]{transform:translateX(-984px)}.track .slide{animation:none}
-@media(max-width:1023px){.viewport{height:auto}.track{gap:12px}.track .slide{width:300px;flex:none}.track[data-active="1"]{transform:translateX(-312px)}}
+.viewport{display:block}.track{display:flex;gap:var(--space-6);width:max-content;transform:translateX(0);transition:transform 480ms cubic-bezier(.22,1,.36,1)}.track[data-active="1"]{transform:translateX(-984px)}.track .slide{animation:none}
+@media(max-width:1023px){.viewport{height:auto}.track{gap:var(--space-3)}.track .slide{width:300px;flex:none}.track[data-active="1"]{transform:translateX(-312px)}}
 @media(prefers-reduced-motion:reduce){.track{transition:none}}
 @media(max-width:357px){.track .slide{width:calc(100vw - 90px)}.track[data-active="1"]{transform:translateX(calc(-100vw + 78px))}}
 
@@ -269,9 +269,9 @@
 .track .slide::before{content:"";grid-area:1/1;padding-top:50%}
 .slide .photograph{display:block;position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;background:none}
 .photograph img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
-.slide .copy{grid-area:1/1;position:relative;align-self:end;min-width:0;width:100%;box-sizing:border-box;display:flex;align-items:end;justify-content:space-between;gap:16px;padding:32px;background:color-mix(in srgb, var(--color-ink) 80%, transparent)}
+.slide .copy{grid-area:1/1;position:relative;align-self:end;min-width:0;width:100%;box-sizing:border-box;display:flex;align-items:end;justify-content:space-between;gap:var(--space-4);padding:var(--space-8);background:color-mix(in srgb, var(--color-ink) 80%, transparent)}
 .slide .copy h2,.slide .copy p,.slide .category{color:var(--color-surface)!important}
-@media(max-width:1023px){.track .slide::before{padding-top:83.333333%}.slide .copy{padding:12px;gap:8px;flex-wrap:wrap}.slide .copy h2{font-size:20px!important;line-height:24px}.slide .copy p{font-size:var(--fan-metadata-size);line-height:18px}.slide .copy a{min-height:44px}}
+@media(max-width:1023px){.track .slide::before{padding-top:83.333333%}.slide .copy{padding:var(--space-3);gap:var(--space-2);flex-wrap:wrap}.slide .copy h2{font-size:20px!important;line-height:24px}.slide .copy p{font-size:var(--fan-metadata-size);line-height:18px}.slide .copy a{min-height:44px}}
 
 .track .slide{outline:1px solid var(--color-line);outline-offset:-1px}
 

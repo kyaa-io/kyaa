@@ -1,4 +1,4 @@
-.lead{margin:0 0 var(--space-4);font-size:var(--fan-description-size);line-height:1.5;color:var(--color-muted)}
+.lead{margin:0 0 var(--space-4);font-size:var(--fan-description-size);line-height:var(--fan-body-leading);color:var(--color-muted)}
 .list{display:grid;gap:var(--space-3);margin:0;padding:0;list-style:none}
 .row{padding:var(--space-4);border:1px solid var(--color-line);border-radius:var(--radius-card);background:var(--color-surface)}
 .row form{display:grid;gap:var(--space-3)}

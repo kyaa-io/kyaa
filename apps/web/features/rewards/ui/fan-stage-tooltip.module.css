@@ -64,7 +64,7 @@
   justify-content: center;
   gap: 6px;
   padding: 2px 0;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   background: transparent;
   text-align: start;
 }
@@ -74,7 +74,7 @@
 .inlineCopy {
   display: grid;
   min-width: 0;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .inlineCopy strong {
@@ -95,15 +95,15 @@
   min-height: 44px;
   max-width: 100%;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   padding: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   background: transparent;
   color: #816342;
   text-align: start;
 }
 .compactTrigger:hover { background: #f7f5f1; }
-.compactLabel { min-width: 0; overflow-wrap: anywhere; font-size: 11px; font-weight: var(--fan-item-title-weight); line-height: 1.4; }
+.compactLabel { min-width: 0; overflow-wrap: anywhere; font-size: 11px; font-weight: var(--fan-item-title-weight); line-height: var(--fan-metadata-leading); }
 
 .tooltip {
   position: fixed;
@@ -111,10 +111,10 @@
   display: grid;
   width: max-content;
   max-width: min(300px, calc(100vw - 24px));
-  gap: 8px;
+  gap: var(--space-2);
   padding: 14px 16px;
   border: 1px solid #e9e2d6;
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: #fffefa;
   color: #5f584d;
   box-shadow: 0 10px 30px rgb(47 37 25 / 16%);
@@ -130,7 +130,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 5px;
-  padding-bottom: 8px;
+  padding-bottom: var(--space-2);
   border-bottom: 1px solid #eee8dd;
   color: #29251f;
   font-size: 14px;
@@ -142,7 +142,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: baseline;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .detail > span { color: #7b746a; }

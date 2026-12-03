@@ -5,8 +5,8 @@
 
 @media (min-width: 48rem) {
   .page article {
-    gap: 48px;
-    padding-top: 48px;
+    gap: var(--space-12);
+    padding-top: var(--space-12);
   }
 
   .page h2 {

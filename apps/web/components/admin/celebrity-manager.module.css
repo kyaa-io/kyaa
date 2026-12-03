@@ -2,8 +2,8 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
 .listHeading strong {
@@ -19,7 +19,7 @@
 .listFilters {
   display: grid;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .searchField {
@@ -36,7 +36,7 @@
 
 .statusField select {
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--line);
   border-radius: 10px;
   background: #fff;
@@ -60,8 +60,8 @@
 
 .editorIdentity {
   display: grid;
-  gap: 4px;
-  margin-bottom: 16px;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
 }
 
 .editorIdentity p,
@@ -74,7 +74,7 @@
   color: var(--muted);
   font-size: 12px;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: var(--fan-body-leading);
 }
 
 .validationNote {
@@ -94,7 +94,7 @@
 }
 
 .editorIdentity span {
-  line-height: 1.5;
+  line-height: var(--fan-body-leading);
   text-wrap: pretty;
 }
 
@@ -109,17 +109,17 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin: 16px 0;
-  padding: 16px 0;
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+  padding: var(--space-4) 0;
   border-block: 1px solid var(--line);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: var(--fan-body-leading);
 }
 
 .registration > div { flex: 1 1 240px; }
 .registration strong { font-weight: 700; }
-.registration p { margin: 4px 0 0; color: var(--muted); }
+.registration p { margin: var(--space-1) 0 0; color: var(--muted); }
 .registration button { min-height: 44px; }
 .registration button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 

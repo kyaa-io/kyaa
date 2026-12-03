@@ -88,14 +88,14 @@
 
 @media (max-width: 767px) {
   .artwork {
-    border-radius: 12px;
+    border-radius: var(--radius-media);
   }
 
   .large {
     width: 100%;
     height: clamp(180px, 55vw, 220px);
     margin-bottom: 0;
-    border-radius: 16px;
+    border-radius: var(--radius-card);
   }
 
   .wordmark {

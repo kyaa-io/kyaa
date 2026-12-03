@@ -1,50 +1,50 @@
 .page { min-height:calc(100svh - 68px); background:var(--color-surface); color:var(--color-ink); font-family:inherit; }
 .page *,.page *::before,.page *::after { box-sizing:border-box; }
-.shell { display:grid; width:min(100%,760px); min-height:calc(100svh - 68px); margin-inline:auto; padding:40px 16px; place-items:center; }
-.shellTopAligned { align-content:start; align-items:start; padding-top:32px; }
+.shell { display:grid; width:min(100%,760px); min-height:calc(100svh - 68px); margin-inline:auto; padding:var(--space-10) var(--space-4); place-items:center; }
+.shellTopAligned { align-content:start; align-items:start; padding-top:var(--space-8); }
 .entry { width:100%; }
-.returnLink { display:inline-flex; min-height:44px; align-items:center; gap:8px; margin-bottom:28px; color:var(--color-muted); font-size:14px; font-weight:var(--fan-item-title-weight); text-decoration:none; }
+.returnLink { display:inline-flex; min-height:44px; align-items:center; gap:var(--space-2); margin-bottom:28px; color:var(--color-muted); font-size:14px; font-weight:var(--fan-item-title-weight); text-decoration:none; }
 .returnLink svg { width:18px; height:18px; }
 .entry header p,.entry header h1,.description,.facts,.note,.message h1,.message p,.loading p,.inlineError { margin:0; }
 .entry header p { margin-bottom:10px; color:var(--color-accent-ink); font-size:var(--fan-metadata-size); font-weight:800; }
 .entry header h1 { max-width:18ch; font-size:32px; font-weight:800; letter-spacing:-.035em; line-height:1.18; text-wrap:balance; }
-.description { max-width:52ch; margin-top:20px; color:var(--color-muted); font-size:15px; font-weight:var(--fan-body-weight); line-height:1.65; text-wrap:pretty; }
-.facts { display:grid; gap:12px; margin-top:36px; padding:0; list-style:none; }
-.facts li { display:flex; min-height:44px; align-items:center; gap:12px; font-size:15px; line-height:var(--fan-body-leading); }
+.description { max-width:52ch; margin-top:var(--space-5); color:var(--color-muted); font-size:15px; font-weight:var(--fan-body-weight); line-height:1.65; text-wrap:pretty; }
+.facts { display:grid; gap:var(--space-3); margin-top:36px; padding:0; list-style:none; }
+.facts li { display:flex; min-height:44px; align-items:center; gap:var(--space-3); font-size:15px; line-height:var(--fan-body-leading); }
 .facts svg { flex:none; width:24px; height:24px; padding:5px; border-radius:50%; background:var(--color-accent-soft); color:var(--color-accent-ink); stroke-width:2.5; }
 .facts strong { font-weight:800; }
-.secondaryAction { display:inline-flex; min-height:52px; align-items:center; justify-content:center; gap:8px; margin-top:36px; padding-inline:24px; border-radius:12px; font-size:15px; font-weight:800; text-decoration:none; }
+.secondaryAction { display:inline-flex; min-height:52px; align-items:center; justify-content:center; gap:var(--space-2); margin-top:36px; padding-inline:var(--space-6); border-radius:var(--radius-media); font-size:15px; font-weight:800; text-decoration:none; }
 .secondaryAction svg { width:18px; height:18px; }
 .secondaryAction { border:1px solid var(--color-line); background:var(--color-surface); color:var(--color-ink); cursor:pointer; }
 .actionStatus { display:flex; min-height:52px; margin:36px 0 0; align-items:center; color:var(--color-ink); font-size:14px; font-weight:var(--fan-item-title-weight); }
 .entryAction { margin-top:36px; }
 .note { margin-top:14px; color:var(--color-muted); font-size:var(--fan-metadata-size); line-height:var(--fan-body-leading); }
-.inlineError { width:min(100%,520px); margin-top:16px; padding:12px 16px; border-radius:12px; background:var(--color-accent-soft); color:var(--color-accent-ink); font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); }
-.message { display:grid; width:min(100%,520px); justify-items:start; gap:12px; padding:32px 24px; border:1px solid var(--color-line-subtle); border-radius:16px; }
-.message h1 { font-size:24px; font-weight:800; letter-spacing:-.03em; line-height:1.2; text-wrap:balance; }
+.inlineError { width:min(100%,520px); margin-top:var(--space-4); padding:var(--space-3) var(--space-4); border-radius:var(--radius-media); background:var(--color-accent-soft); color:var(--color-accent-ink); font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); }
+.message { display:grid; width:min(100%,520px); justify-items:start; gap:var(--space-3); padding:var(--space-8) var(--space-6); border:1px solid var(--color-line-subtle); border-radius:var(--radius-card); }
+.message h1 { font-size:24px; font-weight:800; letter-spacing:-.03em; line-height:var(--fan-heading-leading); text-wrap:balance; }
 .message p { max-width:48ch; color:var(--color-muted); font-size:14px; line-height:1.6; }
-.message .secondaryAction { margin-top:8px; }
-.loading { display:grid; width:min(100%,520px); grid-template-columns:repeat(3,1fr); gap:8px; }
-.loading span { height:56px; border-radius:12px; background:var(--color-accent-soft); animation:pulse 1.2s ease-in-out infinite alternate; }
-.loading p { grid-column:1/-1; margin-top:8px; color:var(--color-muted); font-size:14px; text-align:center; }
+.message .secondaryAction { margin-top:var(--space-2); }
+.loading { display:grid; width:min(100%,520px); grid-template-columns:repeat(3,1fr); gap:var(--space-2); }
+.loading span { height:56px; border-radius:var(--radius-media); background:var(--color-accent-soft); animation:pulse 1.2s ease-in-out infinite alternate; }
+.loading p { grid-column:1/-1; margin-top:var(--space-2); color:var(--color-muted); font-size:14px; text-align:center; }
 .page :is(a,button):focus-visible { outline:3px solid var(--color-ink); outline-offset:3px; }
 @keyframes pulse { to { opacity:.5; } }
-@media (min-width:48rem) { .shell { padding-inline:32px; } .shellTopAligned { padding-top:64px; } .entry header h1 { font-size:44px; } }
+@media (min-width:48rem) { .shell { padding-inline:var(--space-8); } .shellTopAligned { padding-top:64px; } .entry header h1 { font-size:44px; } }
 @media (hover:hover) and (pointer:fine) { .secondaryAction:hover { background:var(--color-soft); } }
 @media (prefers-reduced-motion:reduce) { .page * { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
 
 /* 2026-11-05 UI-R11 MG-04: profile error uses the error surface with an icon (DESIGN error rule). */
-.inlineError { display:flex; align-items:center; gap:8px; }
+.inlineError { display:flex; align-items:center; gap:var(--space-2); }
 .inlineError svg { flex:none; width:18px; height:18px; }
 .entry .inlineError { margin-top:36px; }
 
 /* 2026-11-05 D5 F11: the start screen is a role=dialog modal on the same /c/<slug>/verify URL. */
-.backdrop { position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:16px; overflow-y:auto; background:color-mix(in srgb, var(--color-ink) 45%, transparent); }
-.backdrop .entry { position:relative; width:min(100%,520px); max-height:calc(100svh - 32px); overflow-y:auto; padding:32px 24px 24px; border-radius:20px; background:var(--color-surface); box-shadow:0 24px 64px color-mix(in srgb, var(--color-ink) 28%, transparent); }
+.backdrop { position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:var(--space-4); overflow-y:auto; background:color-mix(in srgb, var(--color-ink) 45%, transparent); }
+.backdrop .entry { position:relative; width:min(100%,520px); max-height:calc(100svh - 32px); overflow-y:auto; padding:var(--space-8) var(--space-6) var(--space-6); border-radius:20px; background:var(--color-surface); box-shadow:0 24px 64px color-mix(in srgb, var(--color-ink) 28%, transparent); }
 .backdrop .entry:focus { outline:none; }
 .dialogActions { position:absolute; top:8px; right:8px; display:flex; align-items:center; }
 .closeButton { display:grid; width:44px; height:44px; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--color-ink); cursor:pointer; }
 .closeButton svg { width:20px; height:20px; }
 .backdrop .entry header h1 { font-size:26px; }
 @media (min-width:48rem) { .backdrop .entry header h1 { font-size:30px; } .backdrop .entry { padding:40px 36px 32px; } }
-.backdrop .returnLink { margin:12px 0 0; }
+.backdrop .returnLink { margin:var(--space-3) 0 0; }
