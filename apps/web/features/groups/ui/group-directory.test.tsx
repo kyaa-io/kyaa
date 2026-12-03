@@ -8,8 +8,8 @@ vi.mock('@/features/dukjil/ui/dukjil-provider',()=>({DukjilProvider:({children}:
 vi.mock('./group-shell',()=>({GroupShell:({children}:any)=><main>{children}</main>,GroupAvatar:()=>null}));
 vi.mock('./directory-top',()=>({MyArtists:()=>null,ThinCarousel:()=>null,HotPosts:()=>null}));
 vi.mock('@/features/rankings/ui/use-ranking-resource',()=>({useRankingResource:()=>({state:{status:'ready',data:{items:state.challenges.map(slug=>({slug,name:slug,imageUrl:null,title:'t',description:'',endsOn:null,count:1,target:100}))}},retry:()=>undefined})}));
-vi.mock('./use-group-resource',()=>({useGroupResource:(url:string)=>{state.urls.push(url);if(url?.includes('/applications/status'))return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:false,retry:state.retry,data:{items:[]}};if(state.allLoading)return {ready:true,authenticated:true,ownerKey:state.owner,loading:true,error:false,retry:state.retry};if(state.listEmpty&&!url?.includes('mine=joined'))return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:false,retry:state.retry,data:{items:[],totalCount:0,nextCursor:null}};if(url?.includes('mine=joined')&&state.joinedMode==='empty')return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:false,retry:state.retry,data:{items:[],totalCount:0,nextCursor:null}};if(url?.includes('mine=joined')&&state.joinedMode!=='ready')return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:state.joinedMode==='error',retry:state.retry,data:undefined};const joined=state.pagination&&url?.includes('mine=joined');const cursor=joined&&url.includes('cursor=');return {ready:true,authenticated:true,ownerKey:state.owner,loading:state.withDataLoading,data:joined?{items:[{id:cursor?'next':'first',kind:'hobby',name:cursor?'Next page':'First page',memberCount:1}],totalCount:4,nextCursor:cursor?null:'eyJ2IjoxLCJzb3J0IjoidmlzaXRlZCJ9'}:{items:[{id:'brand',kind:'brand',name:'Original brand',memberCount:30},{id:'fan',kind:'fan',slug:'nchive',celebrityId:'verified-fixture',name:'Original artist',memberCount:20,...(state.unverifiedFan?{unverified:true}:{}),...(state.noMarkFan?{noOfficialMark:true}:{})},{id:'hobby',kind:'hobby',name:'Original hobby',memberCount:10}],totalCount:3,nextCursor:null}};}}));
-it('offers fan page and brand filters with no 취미 filter, without changing list order or identity links',()=>{
+vi.mock('./use-group-resource',()=>({useGroupResource:(url:string)=>{state.urls.push(url);if(url?.includes('/applications/status'))return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:false,retry:state.retry,data:{items:[]}};if(state.allLoading)return {ready:true,authenticated:true,ownerKey:state.owner,loading:true,error:false,retry:state.retry};if(state.listEmpty&&!url?.includes('mine=joined'))return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:false,retry:state.retry,data:{items:[],totalCount:0,nextCursor:null}};if(url?.includes('mine=joined')&&state.joinedMode==='empty')return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:false,retry:state.retry,data:{items:[],totalCount:0,nextCursor:null}};if(url?.includes('mine=joined')&&state.joinedMode!=='ready')return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:state.joinedMode==='error',retry:state.retry,data:undefined};const joined=state.pagination&&url?.includes('mine=joined');const cursor=joined&&url.includes('cursor=');return {ready:true,authenticated:true,ownerKey:state.owner,loading:state.withDataLoading,data:joined?{items:[{id:cursor?'next':'first',kind:'hobby',name:cursor?'Next page':'First page',memberCount:1}],totalCount:4,nextCursor:cursor?null:'eyJ2IjoxLCJzb3J0IjoidmlzaXRlZCJ9'}:{items:[{id:'brand',kind:'brand',name:'Original brand',memberCount:30},{id:'fan',kind:'fan',slug:'nchive',celebrityId:'verified-fixture',name:'Original artist',isNew:true,memberCount:20,...(state.unverifiedFan?{unverified:true}:{}),...(state.noMarkFan?{noOfficialMark:true}:{})},{id:'hobby',kind:'hobby',name:'Original hobby',memberCount:10}],totalCount:3,nextCursor:null}};}}));
+it('offers idol and brand filters with no 취미 filter, without changing list order or identity links',()=>{
  history.replaceState(null,'','/pages/groups?type=all');
  render(<GroupDirectory locale='ko'/>);
  const [artist]=screen.getAllByRole('link',{name:/Original artist/});
@@ -18,7 +18,7 @@ it('offers fan page and brand filters with no 취미 filter, without changing li
  expect(screen.queryByRole('button',{name:'취미'})).toBeNull();
  expect(screen.queryByRole('group',{name:'모임'})).toBeNull();
  expect(screen.getByRole('button',{name:'브랜드'})).toBeInTheDocument();
- fireEvent.click(screen.getByRole('button',{name:'팬페이지'}));
+ fireEvent.click(screen.getByRole('button',{name:'아이돌'}));
  expect(new URLSearchParams(location.search).get('type')).toBe('fan');
 });
 
@@ -46,7 +46,7 @@ it('offers no favorite request anywhere',()=>{
  first.unmount();state.listEmpty=true;
  render(<GroupDirectory locale='ko'/>);
  expect(screen.queryByText('최애 요청')).toBeNull();
- expect(screen.getAllByRole('button',{name:'팬페이지 개설 신청'})).toHaveLength(1);
+ expect(screen.getAllByRole('button',{name:'페이지 개설 신청'})).toHaveLength(1);
  state.listEmpty=false;
 });
 
@@ -97,7 +97,7 @@ it('updates filters with a null history state so Next re-reads the query',()=>{
  history.replaceState({__NA:true},'','/pages/groups?type=all');
  const spy=vi.spyOn(window.history,'replaceState');
  render(<GroupDirectory locale='ko'/>);
- fireEvent.click(screen.getByRole('button',{name:'팬페이지'}));
+ fireEvent.click(screen.getByRole('button',{name:'아이돌'}));
  expect(spy).toHaveBeenCalledTimes(1);
  expect(spy.mock.calls[0][0]).toBeNull();
  expect(location.search).toContain('type=fan');
@@ -109,7 +109,7 @@ it('reports a re-read to Next only when the filter write passes a state without 
  const native=window.history.replaceState.bind(window.history);let synced=0,skipped=0;
  const wrapper=vi.spyOn(window.history,'replaceState').mockImplementation((data:any,unused:string,url?:string|URL|null)=>{native(data,unused,url);if(data&&data.__NA)skipped++;else synced++;});
  render(<GroupDirectory locale='ko'/>);
- fireEvent.click(screen.getByRole('button',{name:'팬페이지'}));
+ fireEvent.click(screen.getByRole('button',{name:'아이돌'}));
  expect({synced,skipped}).toEqual({synced:1,skipped:0});
  wrapper.mockRestore();
 });
@@ -119,7 +119,8 @@ it('puts the kyaa official mark after the name of a page tied to a registered cr
  render(<GroupDirectory locale='ko'/>);
  const list=screen.getByRole('region',{name:'페이지 둘러보기'});
  const artist=within(list).getByRole('link',{name:/Original artist/});
- expect(artist).toHaveAccessibleName(/Original artist kyaa official/);
+ expect(artist).toHaveAccessibleName(/Original artist kyaa official NEW/);
+ expect(artist.querySelector('[data-tile-media]')).not.toHaveTextContent('NEW');
  expect(artist.querySelector('[data-tile-media] [data-verified-mark]')).toBeNull();
  expect(within(list).getAllByRole('img',{name:'kyaa official'})).toHaveLength(1);
  expect(within(list).getByRole('link',{name:/Original hobby/}).querySelector('[data-verified-mark]')).toBeNull();

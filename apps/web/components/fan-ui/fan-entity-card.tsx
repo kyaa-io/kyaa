@@ -84,9 +84,8 @@ function FanEntityTile({ href, image, name, kind, locale, badge, newBadge, verif
         ? <CreatorImage slug={creatorSlug} src={image.src} photos={image.photos} position={image.position} presentation="portrait" alt="" width={336} height={336} sizes={sizes} fallback={<span className={styles.tileInitials} aria-hidden="true" data-source-text="">{initials}</span>} />
         : tileSource ? <GroupImage locale={locale} src={tileSource} alt="" width={336} height={336} className={styles.tileLogo} backdrop={!waveLogo} /> : <span className={styles.tileInitials} aria-hidden="true" data-source-text="">{initials}</span>}
       {badge && <span className={styles.tileBadge}>{badge}</span>}
-      {newBadge && <span className={styles.tileNew}>NEW</span>}
     </span>
-    <span className={styles.tileInfo}><strong className={styles.tileName}><span className={styles.tileNameText} data-source-text="">{name}</span>{verified && <VerifiedMark />}</strong>{kind !== "fan" && kind !== "brand" && <span className={styles.tileMeta}>{fanPageKindLabel(locale, kind)}</span>}</span>
+    <span className={styles.tileInfo}><strong className={styles.tileName}><span className={styles.tileNameText} data-source-text="">{name}</span>{verified && <VerifiedMark />}{newBadge && <>{" "}<span className={styles.tileNew}>NEW</span></>}</strong>{kind !== "fan" && kind !== "brand" && <span className={styles.tileMeta}>{fanPageKindLabel(locale, kind)}</span>}</span>
   </>;
   const tileProps = { className: [styles.tile, className ?? ""].filter(Boolean).join(" "), "data-fan-entity": kind };
   return disabled ? <span {...tileProps}>{content}</span> : <Link href={href as Route} {...tileProps}>{content}</Link>;

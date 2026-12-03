@@ -126,7 +126,7 @@ const items=names.map((name,i)=>({id:`e9200000-0000-4000-8000-${String(i+1).padS
 // Explicit local preview state; SQL tests verify the production ordering separately.
 if(state==='discovery-priority'){
  const seeds=[['elina','엘리나','/images/groups/elina-pencil.jpg'],['yuna','유나','/images/groups/source-calendar/f9c838570dbcfc33.jpg'],['changha','창하','/images/celebrities/changha/gggi-20261030.jpg']];
- items.splice(0,2,...seeds.map(([slug,name,imageUrl],i)=>({...items[0]!,id:`e9300000-0000-4000-8000-${String(i+1).padStart(12,'0')}`,celebrityId:`e9300000-0000-4000-8000-${String(i+1).padStart(12,'0')}`,kind:'fan',slug,name,imageUrl})));
+ items.splice(0,2,...seeds.map(([slug,name,imageUrl],i)=>({...items[0]!,id:`e9300000-0000-4000-8000-${String(i+1).padStart(12,'0')}`,celebrityId:`e9300000-0000-4000-8000-${String(i+1).padStart(12,'0')}`,kind:'fan',slug,name,imageUrl,isNew:i===1})));
 }
 
 let settingsNickname='별빛';
