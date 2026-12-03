@@ -9,7 +9,7 @@
   "C5": 47,
   "C7": 5,
   "C8": 1180,
-  "D1": 3962,
+  "D1": 3963,
   "D2": 1914,
   "D3": 478,
   "D4": 915,
@@ -51,7 +51,7 @@
   "T1": 488,
   "T10": 21,
   "T11": 134,
-  "T2": 917,
+  "T2": 918,
   "T3": 277,
   "T4": 172,
   "T5": 20,
@@ -3016,8 +3016,10 @@
   "apps/web/components/admin/jjinfan-challenge-manager.module.css": {
    "D1|font-weight: 400": 1,
    "D1|font-weight: 700": 2,
+   "D1|line-height: 1.5": 1,
    "T1|: font-weight:400": 1,
    "T1|: font-weight:700": 2,
+   "T2|line-height: 1.5": 1,
    "T9|min-height: 44px": 1
   },
   "apps/web/components/admin/jjinfan-challenge-manager.tsx": {
