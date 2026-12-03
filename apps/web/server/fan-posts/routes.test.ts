@@ -438,6 +438,25 @@ describe("granted point result on post and comment creation", () => {
     expect(response.status).toBe(201);
     expect(d.rpc).toHaveBeenCalledWith("post_fan_post_comment", { p_app_user_id: owner, p_post_id: id, p_parent_id: parent, p_body: "nice", p_idempotency_key: id });
   });
+  it("lists comments with the +1 offers the database still pays for a signed-in reader, and none for a guest or a failed read", async () => {
+    const other = "30000000-0000-4000-8000-000000000003", url = `https://byus.test/api/posts/${id}/comments?locale=ko`;
+    const item = { id: other, postId: id, parentId: null, body: "hi", revision: 1, author: { nickname: "Fan", avatarUrl: "/images/avatars/star-pink.webp" },
+      createdAt: "2026-09-26T00:00:00Z", isOwner: false, reactions: [] };
+    const d = dependencies();
+    d.rpc.mockImplementation(async (name: string) => name === "read_fan_post_comments" ? { items: [item], hasMore: false }
+      : name === "read_social_earn_comment_offers" ? { like: [other], reply: [] } : null);
+    const signedIn = await (await createContentHandlers(d).comments(request("GET", undefined, url), id)).json();
+    expect(signedIn.earn).toEqual({ like: [other], reply: [] });
+    expect(d.rpc).toHaveBeenCalledWith("read_social_earn_comment_offers", { p_actor: owner, p_comment_ids: [other] });
+    d.rpc.mockClear();
+    const guest = await (await createContentHandlers(d).comments(request("GET", undefined, url, false), id)).json();
+    expect(guest.earn).toBeUndefined();
+    expect(d.rpc).not.toHaveBeenCalledWith("read_social_earn_comment_offers", expect.anything());
+    d.rpc.mockImplementation(async (name: string) => { if (name === "read_fan_post_comments") return { items: [item], hasMore: false }; throw new Error("down"); });
+    const failed = await createContentHandlers(d).comments(request("GET", undefined, url), id);
+    expect(failed.status).toBe(200);
+    expect((await failed.json()).earn).toBeUndefined();
+  });
   it("pays the reply point when the comment reward paid nothing, and says so in the response", async () => {
     const d = dependencies(), parent = "92820000-0000-4000-8000-0000000000aa";
     d.rpc.mockImplementation(async (name: string) => name === "post_fan_post_comment" ? { id, revision: 1, replayed: false }

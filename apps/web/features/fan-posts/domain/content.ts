@@ -42,7 +42,11 @@ export const postPageSchema = z.object({ items: z.array(postSchema).max(50), nex
 export const postNeighborsSchema = z.object({ newer: postSchema.nullable(), older: postSchema.nullable() }).strict();
 /** How many rows of the post's fan board (fan posts and cheers, newest first) come before it for this viewer. */
 export const postBoardPositionSchema = z.object({ before: z.number().int().nonnegative() }).strict();
-export const commentPageSchema = z.object({ items: z.array(commentSchema).max(50), nextCursor: z.string().nullable() }).strict();
+/** For a signed-in reader: the comments on this page whose heart and whose reply would still pay now (read_social_earn_comment_offers).
+ * The +1 badges are drawn from this alone; a page without it draws none for a signed-in reader. */
+export const commentEarnOffersSchema = z.object({ like: z.array(z.uuid()).max(50), reply: z.array(z.uuid()).max(50) }).strict();
+export type CommentEarnOffers = z.infer<typeof commentEarnOffersSchema>;
+export const commentPageSchema = z.object({ items: z.array(commentSchema).max(50), nextCursor: z.string().nullable(), earn: commentEarnOffersSchema.optional() }).strict();
 export const savePostSchema = z.object({ body: z.string().trim().max(5000), visibility: visibilitySchema, assetIds: z.array(z.uuid()).max(4) }).strict()
   .refine(value => value.body.length > 0 || value.assetIds.length > 0, "Content required")
   .refine(value => new Set(value.assetIds).size === value.assetIds.length, "Duplicate asset");

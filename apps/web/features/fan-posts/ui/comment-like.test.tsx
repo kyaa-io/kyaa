@@ -51,24 +51,15 @@ it('celebrates only what the server paid, so the header balance is read again, a
  await waitFor(()=>expect(button).toHaveAttribute('aria-pressed','false'));
  expect(container.querySelector('[data-earn-badge]')).toBeNull();
 });
-it('celebrates nothing when the server paid nothing (an earlier heart on this comment), and the badge does not come back',async()=>{
- const closed=vi.fn();
- state.result={commentId:'c1',reactions:[{emoji:'❤',count:1,selected:true}]};
- const {container}=render(<CommentLike commentId='c1' locale='ko' reactions={[]} reward={1} onEarnClosed={closed}/>);
+it('celebrates nothing when the server paid nothing (today\'s limit), and the badge does not come back',async()=>{
+ state.result={commentId:'c1',reactions:[{emoji:'❤',count:1,selected:true},],reward:{points:0,stamps:0,skippedReason:'daily_limit'}};
+ const {container}=render(<CommentLike commentId='c1' locale='ko' reactions={[]} reward={1}/>);
  const button=screen.getByRole('button',{name:'좋아요'});
  fireEvent.click(button);
  await waitFor(()=>expect(state.calls).toHaveLength(1));
  state.result={commentId:'c1',reactions:[{emoji:'❤',count:0,selected:false}]};
  fireEvent.click(button);
  await waitFor(()=>expect(button).toHaveAttribute('aria-pressed','false'));
- expect(state.celebrated).toEqual([]); expect(closed).not.toHaveBeenCalled();
- expect(container.querySelector('[data-earn-badge]')).toBeNull();
-});
-it.each(['daily_limit','passport_required'])('tells the post that no comment heart pays when the server answers %s',async skippedReason=>{
- const closed=vi.fn();
- state.result={commentId:'c1',reactions:[{emoji:'❤',count:1,selected:true}],reward:{points:0,stamps:0,skippedReason}};
- render(<CommentLike commentId='c1' locale='ko' reactions={[]} reward={1} onEarnClosed={closed}/>);
- fireEvent.click(screen.getByRole('button',{name:'좋아요'}));
- await waitFor(()=>expect(closed).toHaveBeenCalledTimes(1));
  expect(state.celebrated).toEqual([]);
+ expect(container.querySelector('[data-earn-badge]')).toBeNull();
 });

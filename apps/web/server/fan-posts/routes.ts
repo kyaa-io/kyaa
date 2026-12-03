@@ -13,7 +13,7 @@ import { MAX_PUBLIC_IMAGE_BYTES, MAX_PUBLIC_IMAGE_MULTIPART_BYTES, PublicImageEr
 import type { FanpageDependencies } from "@/server/fanpage/routes";
 import type { AppLocale } from "@/i18n/locales";
 import { parseNoticeDocument } from "@/server/notice/notice-domain";
-import { awardSocialEarn } from "@/server/dukjil/social-earn";
+import { awardSocialEarn, readCommentEarnOffers } from "@/server/dukjil/social-earn";
 import { awardDukjilAction, awardDukjilActionDetailed, dukjilBodyParams, dukjilSkipReason, type DukjilSkip } from "@/server/dukjil/award";
 import type { DukjilActionResult } from "@/features/passport/domain/dukjil-types";
 
@@ -291,7 +291,11 @@ export function createContentHandlers(deps: ContentDependencies) {
         const replies = z.enum(["replies"]).optional().parse(one(new URL(request.url), "fields")) === "replies";
         const raw = await deps.rpc(replies ? "read_fan_post_comments_replies" : "read_fan_post_comments", { p_app_user_id, p_post_id: id, ...pageParams(request) });
         if (raw === null) throw new Error("FAN_WEB_NOT_FOUND");
-        return json(page(commentSchema, raw));
+        const comments = page(commentSchema, raw);
+        if (!p_app_user_id || !comments.items.length) return json(comments);
+        // The +1 on a comment heart or reply is drawn only where the database says it would still pay (제보 197332).
+        const earn = await readCommentEarnOffers(deps, p_app_user_id, comments.items.map(item => item.id));
+        return json(earn ? { ...comments, earn } : comments);
       }
       const value = createCommentSchema.parse(await boundedJson(request, 8192));
       const written = checked(writeSchema, await deps.rpc("post_fan_post_comment", { p_app_user_id, p_post_id: id, p_parent_id: value.parentId, p_body: value.body, p_idempotency_key: value.idempotencyKey }));
