@@ -143,7 +143,9 @@
     "release-notes/2026-12-02-mileage-icon-all.json",
     "release-notes/2026-12-02-fortune-saju-wording.json",
     "release-notes/2026-12-02-chemi-face-art-fix.json",
-    "release-notes/2026-12-02-chemi-christmas-next-month.json"
+    "release-notes/2026-12-02-chemi-christmas-next-month.json",
+    "release-notes/2026-12-03-other-date-fortune.json",
+    "release-notes/2026-12-03-other-date-fortune-copy.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

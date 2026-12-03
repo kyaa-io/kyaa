@@ -11,9 +11,7 @@ import { birthIsoToText, birthTextToIso, daysInMonth } from "@/features/chemi/do
 import { BirthDateField } from "@/features/chemi/ui/frame/birth-fields";
 import { DateShortage } from "./date-shortage";
 import { parseNewFortune, todayKst, type FortuneReading } from "./reading";
-import { flowNotes } from "./result-copy";
-import { gradeKey, luckValue } from "./deep/copy";
-import { calendarLabel } from "@/features/chemi/i18n/calendar-label";
+import { DateFortuneResult } from "./date-fortune-result";
 import type { AppLocale } from "@/i18n/locales";
 import styles from "./result.module.css";
 
@@ -55,8 +53,9 @@ export function DatePurchase({
       .then(data => {
         if (!controller.signal.aborted && Number.isSafeInteger(data?.price) && data.price >= 0) setStandardPrice(data.price);
       }).catch(() => {});
-    const day = new URLSearchParams(window.location.search).get("date");
-    if (day && /^\d{4}-\d{2}-\d{2}$/.test(day)) setText(birthIsoToText(day));
+    const restored = new URLSearchParams(window.location.search).get("date");
+    const tomorrow = new Date(Date.parse(todayKst()) + 86_400_000).toISOString().slice(0, 10);
+    setText(birthIsoToText(restored && dayOf(birthIsoToText(restored)) === restored ? restored : tomorrow));
     return () => controller.abort();
   }, []);
   function topupHref(path: string) {
@@ -131,17 +130,7 @@ export function DatePurchase({
       {saved && !saved.result.locked ? (
         revisit ? (
           <FanAction onClick={() => setRevisit(false)}><ReadingText id="readDateAgain" /></FanAction>
-        ) : <div aria-live="polite">
-          <FanText role="item">
-            {uiText("dateGrade", {
-              date: calendarLabel(locale, saved.kstDate, { month: "long", day: "numeric" }),
-              grade: locale === "ko" ? saved.result.grade.name : uiText(gradeKey(saved.result.score)),
-            })}
-          </FanText>
-          <p>{flowNotes[saved.result.grade.name]}</p>
-          <p>{uiText("fortuneScore", { score: saved.result.score })}</p>
-          <p>{uiText("luckyPair", { color: luckValue(saved.result.luck.color, locale as AppLocale), number: saved.result.luck.number })}</p>
-        </div>
+        ) : <DateFortuneResult result={saved.result} date={saved.kstDate} character={character} locale={locale as AppLocale} />
       ) : quote ? (
         <div aria-live="polite">
           <p>

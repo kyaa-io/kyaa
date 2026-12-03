@@ -546,3 +546,13 @@
 .mobileCta {
   composes: mobileDock from "../../../features/chemi/ui/result/result-actions.module.css";
 }
+
+.dateResult {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.dateResult .facts {
+  grid-template-columns: minmax(0, 1fr);
+}
