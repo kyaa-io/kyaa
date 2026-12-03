@@ -1,0 +1,12 @@
+{
+  "path": "/benefits",
+  "changes": [
+    "굿즈의 협찬 브랜드에 칠사(CHILLSA)를 넣었어요.",
+    "칠사 카드는 칠사 공식 로고와 홈 광고와 같은 소개 한 줄을 보이고, 누르면 칠사 사이트가 새 창으로 열려요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "images": [
+    "release-notes/images/2026-12-03-sponsor-brand-chillsa-390.png",
+    "release-notes/images/2026-12-03-sponsor-brand-chillsa-1440.png"
+  ]
+}

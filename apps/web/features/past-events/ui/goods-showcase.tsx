@@ -12,7 +12,7 @@ import Link from "@/components/fan-ui/hover-prefetch-link";
 import { creatorName } from "@/features/fanpage/domain/creator-names";
 import type { AppLocale } from "@/i18n/locales";
 import { SHOWCASE_SHORTS, SPONSOR_BRANDS } from "../domain";
-import { pastEventsText, pastEventTitle, sponsorBrandRole } from "../copy";
+import { pastEventsText, pastEventTitle, sponsorBrandLine, sponsorBrandRole } from "../copy";
 import styles from "./goods-showcase.module.css";
 
 const enter = (index: number) => ({ "--enter-index": Math.min(index, 8) }) as CSSProperties;
@@ -66,7 +66,7 @@ export function SponsorBrands({ locale }: { locale: AppLocale }) {
         <span className={styles.logo}><img src={brand.logo} alt="" width={320} height={200} loading="lazy" /></span>
         <span className={styles.panel}>
           <FanText as="strong" role="item" className={styles.name}>{brand.name}</FanText>
-          <FanText as="span" role="meta">{sponsorBrandRole(locale, brand.role, creatorName(brand.creator.slug, locale))}</FanText>
+          <FanText as="span" role="meta">{brand.role === "advertiser" ? sponsorBrandLine(locale, brand.key) : sponsorBrandRole(locale, brand.role, creatorName(brand.creator.slug, locale))}</FanText>
         </span>
       </>;
       return <li key={brand.key} data-row className={styles.item} style={enter(index)}>
