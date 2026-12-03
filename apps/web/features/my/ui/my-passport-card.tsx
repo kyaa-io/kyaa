@@ -107,6 +107,7 @@ type BookBodyProps = {
   passportId: string; celebrity: Parameters<typeof PassportIdentityArtwork>[0]["celebrity"]; tier: NonNullable<Creator["passport"]>["tier"]; stageKey: string | null; tierName: string;
   tierStep: ReturnType<typeof nextTierStep>; book: ReturnType<typeof usePassportBook>; href: string; bookLabel: string; locale: AppLocale;
   /** Wraps the passport picture with the controls that change whose passport it is (MY). */
+  compactProgress?: boolean;
   switcher?: (art: ReactNode) => ReactNode;
   fallback?: ReactNode; fallbackCount?: number; error?: { message: string; retryLabel: string; onRetry: () => void } | null;
   /** 활동 기록 끝에 붙는 여권 정보 줄(패스포트 상세). */
@@ -116,7 +117,7 @@ type BookBodyProps = {
 };
 
 /** 여권 그림 · 등급 · 스탬프 게이지 · 미션북 9칸. MY의 패스포트 카드와 덕질 탭의 덕질 기록이 같은 부품을 쓴다. 카드 외곽(`.card`)은 부르는 쪽이 둔다. */
-export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierName, tierStep, book, href, bookLabel, locale, switcher, fallback = null, fallbackCount = 0, error = null, details = null, slots = true }: BookBodyProps) {
+export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierName, tierStep, book, href, bookLabel, locale, switcher, fallback = null, fallbackCount = 0, error = null, details = null, slots = true, compactProgress = false }: BookBodyProps) {
   const filled = book.page?.filled ?? null;
   const total = book.page?.slots.length ?? 9;
   const filledArt = filledSlotArt(book.page);
@@ -133,9 +134,9 @@ export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierNa
           <strong>{tierName}</strong><TierGuideInfo locale={locale}/>
         </p>
         {slots ? <div className={styles.progress}>
-          {book.status === "ready" && filled !== null ? <FanCellGauge icon={GAUGE_ICON.ink} text={myHomeText(locale, "stampProgress", [filled, total])} label={myHomeText(locale, "stampProgressFull", [filled, total])} cells={total} filled={filled} /> : book.status === "loading" ? <FanSkeleton width="100%" height={52} /> : null}
+          {book.status === "ready" && filled !== null ? <FanCellGauge compact={compactProgress} icon={GAUGE_ICON.ink} text={myHomeText(locale, "stampProgress", [filled, total])} label={myHomeText(locale, "stampProgressFull", [filled, total])} cells={total} filled={filled} /> : book.status === "loading" ? <FanSkeleton width="100%" height={compactProgress ? 36 : 52} /> : null}
         </div> : null}
-        {tierStep ? <div className={styles.progress}><FanCellGauge icon={tierStep.icon} text={tierStep.text} label={tierStep.text} cells={tierStep.cells} filled={tierStep.filled} /></div> : null}
+        {tierStep ? <div className={styles.progress}><FanCellGauge compact={compactProgress} icon={tierStep.icon} text={tierStep.text} label={tierStep.text} cells={tierStep.cells} filled={tierStep.filled} /></div> : null}
         {details}
       </div>
     </div>
@@ -200,10 +201,10 @@ export function MyPassportCard({ creators, selectedSlug, onSelect, communityStam
   });
   const tierStep = passport ? nextTierStep(locale, passport) : null;
   const manyPassports = eligible.length > 1;
-  return <section className={`${styles.card} ${styles.myCard}`} aria-label={labels.title}>
+  return <section className={`${styles.card} ${styles.myCard}`} aria-label={labels.title} data-my-passport-card="">
     <header><FanHeading>{labels.title}</FanHeading><FanSectionLink href={manyPassports ? `/passports?locale=${locale}` : href}>{labels.detail}</FanSectionLink></header>
     {!selected || !passport ? <div className={styles.empty}><p>{labels.noCreators}</p><FanAction href={`/celebrities?locale=${locale}`}>{labels.findCreator}</FanAction></div> : <>
-      <PassportBookBody passportId={passport.id} celebrity={selected.celebrity} tier={passport.tier} stageKey={stage?.current.key ?? null} tierName={tierName} tierStep={tierStep} book={book} href={href} bookLabel={`${selected.celebrity.name} · ${labels.detail}`} locale={locale} fallbackCount={fallbackStamps.length}
+      <PassportBookBody compactProgress passportId={passport.id} celebrity={selected.celebrity} tier={passport.tier} stageKey={stage?.current.key ?? null} tierName={tierName} tierStep={tierStep} book={book} href={href} bookLabel={`${selected.celebrity.name} · ${labels.detail}`} locale={locale} fallbackCount={fallbackStamps.length}
         switcher={manyPassports ? (art) => <PassportSwitcher creators={eligible.map((creator) => creator.celebrity)} index={eligible.indexOf(selected)} labels={labels} onSelect={onSelect}>{art}</PassportSwitcher> : undefined}
         fallback={fallbackStamps.length > 0 ? <ul className={styles.slots}>{fallbackStamps.map((stamp) => <li className={styles.slot} data-state="filled" key={stamp.id}><span className={styles.slotArt}><img src={communityStampThumb(stamp.kind)} alt="" width={56} height={56} /></span><span className={styles.slotName}>{communityStampLabel(stamp.kind, locale)}</span></li>)}</ul> : null}
         error={book.status === "error" || (book.status === "off" && stampsError) ? { message: labels.loadError, retryLabel: labels.retry, onRetry: () => { book.retry(); retryStamps(); } } : null} />

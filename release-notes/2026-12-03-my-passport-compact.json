@@ -1,0 +1,8 @@
+{
+  "changes": [
+    "MY에서 이름과 마일리지 줄을 줄이고, 펼친 패스포트와 최애 선택, 이번 쪽과 다음 등급까지의 진행을 첫 화면에 모았어요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/my",
+  "images": ["release-notes/images/2026-12-03-my-passport-compact.png"]
+}

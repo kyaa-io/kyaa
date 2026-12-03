@@ -423,3 +423,7 @@
 }
 
 .homeRow[id] { scroll-margin-top: var(--fan-header-height); }
+
+@media (width < 600px) {
+  .pencilSummary .pencilProfile > :is(a, nav) { grid-row:1 / span 2; }
+}
