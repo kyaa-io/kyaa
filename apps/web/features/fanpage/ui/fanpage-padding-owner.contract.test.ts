@@ -12,8 +12,8 @@ const groups = read("features/groups/ui/groups.module.css");
 describe("fan page main top padding owner", () => {
   it("keeps fanpage .page padding at zero specificity so the groups module always wins", () => {
     for (const [, body] of fanpage.matchAll(/(?:^|[}\s])\.page\s*\{([^}]*)\}/g)) expect(body).not.toMatch(/padding(-top|-block)?\s*:/);
-    expect(fanpage).toContain(":where(.page){padding-top:8px;padding-bottom:64px}");
-    expect(fanpage).toContain(":where(.page){padding-top:4px;padding-bottom:40px}");
+    expect(fanpage).toContain(":where(.page){padding-top:var(--space-2);padding-bottom:64px}");
+    expect(fanpage).toContain(":where(.page){padding-top:var(--space-1);padding-bottom:var(--space-10)}");
   });
 
   it("keeps the creator page top padding at 32 (1440) and 16 (below 768)", () => {

@@ -182,6 +182,17 @@ describe("public card (261107-2 C2)", () => {
     expect(seen[0]).toBe(`/api/me/social/profiles/${id}?locale=ko&pageId=20000000-0000-4000-8000-000000000002`);
     spy.mockRestore();
   });
+  it("from a ranking row (제보 197327): grade and favorite once in the cells, the favorite cell links to the page, SNS logos under the name, no separate page link", () => {
+    mock.data = profile({ card });
+    const rankingStats = [{ key: "tier", label: "등급", value: "골드 I" }, { key: "favorite", label: "최애", value: "엘리나", href: "/elina?locale=ko" }, { key: "tickets", label: "응모권", value: "86" }, { key: "attendance", label: "출석일", value: "21" }, { key: "posts", label: "게시글", value: "102" }];
+    render(<ProfileModal person={{ ...person, tier: "Gold", rankingStats }} locale="ko" onClose={vi.fn()}/>);
+    expect(screen.queryByText("골드 · 최애 엘리나")).toBeNull();
+    expect(screen.getAllByText("엘리나")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: /엘리나/ })).toHaveAttribute("href", "/elina?locale=ko");
+    const header = screen.getByRole("heading", { name: "별빛" }).closest("header")!;
+    expect(header).toContainElement(screen.getByRole("list", { name: "SNS 링크" }));
+    expect(screen.getByRole("link", { name: "Instagram @star_fan" })).toHaveAttribute("target", "_blank");
+  });
   it("hides everything from a closed profile", () => {
     mock.data = undefined; mock.error = true; mock.failure = { status: 404 }; open();
     expect(screen.queryByText("누적 스탬프")).toBeNull(); expect(screen.queryByRole("list", { name: "SNS 링크" })).toBeNull();

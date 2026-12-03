@@ -7,7 +7,7 @@
 .link { display: flex; flex: 1; flex-direction: column; min-width: 0; color: inherit; text-decoration: none; }
 .link:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
 /* 게시물 썸네일 4:5(세로 영상). 재생 표시는 가운데 44. */
-.reel { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; min-width: 0; overflow: hidden; background: var(--color-line-subtle); }
+.reel { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; min-width: 0; overflow: hidden; background: var(--color-surface); }
 .reel > img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; }
 .play { grid-area: 1 / 1; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; background: var(--color-shortform-play); color: var(--color-surface); }
 /* 브랜드 로고 칸 16:10. 로고는 잘리지 않게 통째로 보인다. */

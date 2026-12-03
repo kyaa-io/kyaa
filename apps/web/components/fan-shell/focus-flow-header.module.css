@@ -5,6 +5,9 @@
   background: var(--focus-flow-header-background, #fff);
 }
 
+/* 1024px부터 사이트 헤더(fan-app-shell)와 같은 72. */
+@media (min-width: 64rem) { .header { height: 72px; } }
+
 .sticky {
   position: sticky;
   z-index: var(--z-sticky-header);

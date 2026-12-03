@@ -203,14 +203,15 @@ export function drawField(ctx: CanvasRenderingContext2D, art: Art, view: FieldVi
   if (shield.gained > 0) fx(ctx, art, FX_FRAMES.pickup + step(shield.gained), left, top);
 }
 
-/** Still picture for the choose and result screens: the far street, one pose, a few props. */
-export function drawScene(ctx: CanvasRenderingContext2D, art: Art, view: FieldView, pose: keyof typeof POSE, props: readonly (readonly [PropName, number])[], floor: number, resultScene: boolean) {
+/** Still picture for the choose and result screens: the far street, one pose, a few props.
+ * A content course passes its own street picture (`street`), placed on the ground line like the run field. */
+export function drawScene(ctx: CanvasRenderingContext2D, art: Art, view: FieldView, pose: keyof typeof POSE, props: readonly (readonly [PropName, number])[], floor: number, resultScene: boolean, street?: HTMLImageElement) {
   const { width, height } = view;
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = "#e9a03b";
   ctx.fillRect(0, 0, width, height);
-  const backdrop = resultScene ? art.street : art.far;
-  tile(ctx, backdrop, 40, width, height - backdrop.height + ((resultScene ? GROUND : 20) - floor));
+  const backdrop = street ?? (resultScene ? art.street : art.far);
+  tile(ctx, backdrop, 40, width, height - backdrop.height + ((street || resultScene ? GROUND : 20) - floor));
   const ground = height - floor;
   for (const [name, at] of props) prop(ctx, art, name, Math.round(width * at), ground + 1);
   ctx.drawImage(art.runner, POSE[pose] * FRAME, 0, FRAME, FRAME, Math.round(width * 0.46 - FRAME / 2), ground - FRAME + 1, FRAME, FRAME);

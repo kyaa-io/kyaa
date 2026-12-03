@@ -27,6 +27,18 @@ export function sponsorBrandRole(locale: AppLocale, role: "prize" | "appeared", 
   return brandRoles[role][locale].replace("{name}", name);
 }
 
+/**
+ * 홈 광고와 같은 브랜드 원문 한 줄(칠사 공식 사이트 상품명 '깊은 볼캡'·구역 제목 'SIGNATURE BALL CAP').
+ * 한국어 밖은 홈 광고 영어판과 같은 브랜드 영어 원문을 그대로 둔다.
+ */
+const signatureBallCaps = "Signature Ball Caps";
+const brandLines: Record<"chillsa", Record<AppLocale, string>> = {
+  chillsa: { ko: "깊게 쓰는 시그니처 볼캡", en: signatureBallCaps, ja: signatureBallCaps, "zh-Hans": signatureBallCaps, "zh-Hant": signatureBallCaps, es: signatureBallCaps, id: signatureBallCaps, vi: signatureBallCaps, th: signatureBallCaps, pt: signatureBallCaps, fr: signatureBallCaps, ru: signatureBallCaps, mn: signatureBallCaps },
+};
+export function sponsorBrandLine(locale: AppLocale, key: string) {
+  return key in brandLines ? brandLines[key as keyof typeof brandLines][locale] : null;
+}
+
 export function pastEventsText(locale: AppLocale, key: Section) {
   return sections[key][locale];
 }

@@ -71,7 +71,6 @@ function RankingSession({ auth, copy, locale, matchAvailable }: Props & { auth: 
       place: row.place,
       name: rankName(row.nickname, locale),
       avatar: row.avatarUrl ?? undefined,
-      initial: row.nickname?.trim() ? undefined : null,
       change: 0,
       record: typeof row.score === "number" ? points.format(row.score) : [Math.floor(row.ticks / FPS / 60), Math.floor(row.ticks / FPS) % 60]
         .map((part) => String(part).padStart(2, "0")).join(":"),

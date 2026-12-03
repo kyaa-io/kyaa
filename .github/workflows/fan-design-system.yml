@@ -11,6 +11,7 @@ on:
       - "scripts/ci-workflows.test.mjs"
       - "scripts/ci-test-scope*.mjs"
       - "scripts/design-lint*.mjs"
+      - "scripts/ds-runtime-*"
       - "scripts/hangul-lint*"
       - "stylelint.config.mjs"
       - ".github/workflows/fan-design-system.yml"
@@ -79,7 +80,7 @@ jobs:
       - run: npm run security:patch
       - name: Verify parallel CI contracts
         if: matrix.group == 'unit'
-        run: node --test scripts/ci-test-scope.test.mjs scripts/ci-workflows.test.mjs scripts/design-lint.test.mjs
+        run: node --test scripts/ci-test-scope.test.mjs scripts/ci-workflows.test.mjs scripts/design-lint.test.mjs scripts/ds-runtime-lint.test.mjs
       - name: Design token and shared component lint (new violations only)
         if: matrix.group == 'unit'
         env:

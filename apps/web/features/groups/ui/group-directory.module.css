@@ -9,7 +9,7 @@
 .myApplicationCopy strong { font-weight: var(--fan-item-title-weight); }
 .myApplicationCopy span { overflow: hidden; color: var(--color-muted); text-overflow: ellipsis; white-space: nowrap; }
 /* L5 directory grid (2026-11-09, Weverse artist picker on Mobbin: 3 square tiles a row, 12px apart). 4 from 600px, 5 from 768px, about 168px tiles beside the side column from 1024px. */
-.list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-3); row-gap: var(--space-5); min-width: 0; }
+.list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); min-width: 0; }
 @media (min-width: 600px) { .list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 768px) { .list { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .list { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); } }
@@ -17,8 +17,8 @@
    From 1280px, the category filters, search and sort share a row. */
 .controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; margin-bottom: var(--space-4); }
 .search { position: relative; flex: none; min-width: 0; }
-.search .searchInput { height: 44px; min-height: 44px; padding-inline-end: calc(var(--space-10) + var(--space-1)); }
-.searchIcon { position: absolute; inset-inline-end: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--color-muted); cursor: pointer; }
+.search .searchInput { height: 44px; min-height: 44px; padding-block: var(--space-2); padding-inline-end: var(--space-10); }
+.searchIcon { position: absolute; inset-inline-end: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--color-muted); cursor: pointer; }
 .filterBar { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-2); min-width: 0; margin-block: calc(-1 * var(--space-1)); padding-block: var(--space-1); overflow-x: auto; scrollbar-width: none; }
 .filterBar::-webkit-scrollbar { display: none; }
 /* At 380px and below the chips sit 4px apart so the Korean row fits 360. A longer translated row scrolls: the cut chip at the edge is the hint, and the end keeps 16px after the last chip. */

@@ -14,7 +14,6 @@
   "chemi-tab": [
     "release-notes/2026-12-03-other-date-fortune.json",
     "release-notes/2026-12-03-other-date-fortune-copy.json",
-
     "release-notes/2026-12-03-chemi-manse-qa.json",
     "release-notes/2026-12-03-chemi-manse-voice.json",
     "release-notes/2026-12-02-chemi-manse.json",
@@ -145,7 +144,8 @@
     "release-notes/2026-12-02-fortune-saju-wording.json",
     "release-notes/2026-12-02-chemi-face-art-fix.json",
     "release-notes/2026-12-03-chemi-manse-recheck.json",
-    "release-notes/2026-12-03-chemi-manse-r5.json"
+    "release-notes/2026-12-03-chemi-manse-r5.json",
+    "release-notes/2026-12-03-chemi-run-back-avatar-course.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

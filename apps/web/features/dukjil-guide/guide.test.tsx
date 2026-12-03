@@ -187,7 +187,7 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
       const html = renderToStaticMarkup(<DukjilGuideContent locale={locale} model={model} />);
       expect(html).toContain('id="dukjil-jjinfan"');
       // 운영과 같은 표기(마일리지 표기를 켜지 않은 환경)에서도 하트 낱말과 하트 그림이 없다.
-      expect(html, locale).toContain("/images/stamps/stamp-count-v1.svg");
+      expect(html, locale).toContain("/images/stamps/stamp-count-v2.svg");
       expect(html, locale).not.toMatch(HEART_WORDS);
       expect(html).toContain('id="dukjil-exchange"');
       expect(html).not.toMatch(/\{\d\}/);
