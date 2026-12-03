@@ -3,27 +3,27 @@ import type { TranslatedMessage } from "../messages";
 /** GA4 consent bar. Legal wording is not final: only the policy link carries legal weight (user decision pending). */
 export const messages = {
   "analyticsConsentQuestion": {
-    "ja": "訪問統計にGoogle Analyticsを使ってもよいですか？",
-    "zh-Hans": "可以使用 Google Analytics 统计访问数据吗？",
-    "zh-Hant": "可以使用 Google Analytics 統計造訪資料嗎？",
-    "es": "¿Usar Google Analytics para estadísticas de visitas?",
-    "id": "Pakai Google Analytics untuk statistik kunjungan?",
-    "vi": "Dùng Google Analytics để thống kê lượt truy cập?",
-    "th": "ใช้ Google Analytics เพื่อสถิติการเข้าชมได้ไหม",
-    "pt": "Usar o Google Analytics para estatísticas de visitas?",
-    "fr": "Google Analytics pour les statistiques de visite ?",
-    "ru": "Google Analytics для статистики посещений?"
+    "ja": "訪問統計（GA）を許可？",
+    "zh-Hans": "允许访问统计（GA）？",
+    "zh-Hant": "允許造訪統計（GA）？",
+    "es": "¿Estadísticas (GA)?",
+    "id": "Izinkan statistik (GA)?",
+    "vi": "Thống kê (GA)?",
+    "th": "อนุญาตสถิติ (GA)?",
+    "pt": "Estatísticas (GA)?",
+    "fr": "Autoriser les stats (GA) ?",
+    "ru": "Статистика (GA)?"
   },
   "analyticsConsentPolicy": {
-    "ja": "プライバシーポリシー",
+    "ja": "プライバシー",
     "zh-Hans": "隐私政策",
     "zh-Hant": "隱私權政策",
     "es": "Privacidad",
-    "id": "Kebijakan Privasi",
+    "id": "Privasi",
     "vi": "Quyền riêng tư",
-    "th": "นโยบายความเป็นส่วนตัว",
+    "th": "ความเป็นส่วนตัว",
     "pt": "Privacidade",
-    "fr": "Confidentialité",
+    "fr": "Vie privée",
     "ru": "Приватность"
   },
   "analyticsConsentDecline": {
@@ -36,7 +36,7 @@ export const messages = {
     "th": "ปฏิเสธ",
     "pt": "Recusar",
     "fr": "Refuser",
-    "ru": "Отклонить"
+    "ru": "Нет"
   },
   "analyticsConsentAllow": {
     "ja": "許可",
@@ -48,7 +48,7 @@ export const messages = {
     "th": "อนุญาต",
     "pt": "Permitir",
     "fr": "Autoriser",
-    "ru": "Разрешить"
+    "ru": "Да"
   },
   "analyticsConsentSettings": {
     "ja": "訪問統計の設定",
@@ -77,8 +77,8 @@ export const messages = {
 } satisfies Record<string, TranslatedMessage>;
 
 export const analyticsConsentSource = {
-  question: { ko: "방문 통계에 Google 애널리틱스를 써도 될까요?", en: "Can we use Google Analytics for visit statistics?", key: "analyticsConsentQuestion" },
-  policy: { ko: "개인정보처리방침", en: "Privacy Policy", key: "analyticsConsentPolicy" },
+  question: { ko: "방문 통계(GA) 허용할까요?", en: "Allow visit stats (GA)?", key: "analyticsConsentQuestion" },
+  policy: { ko: "방침", en: "Privacy", key: "analyticsConsentPolicy" },
   decline: { ko: "거부", en: "Decline", key: "analyticsConsentDecline" },
   allow: { ko: "허용", en: "Allow", key: "analyticsConsentAllow" },
   settings: { ko: "방문 통계 설정", en: "Visit statistics settings", key: "analyticsConsentSettings" },
