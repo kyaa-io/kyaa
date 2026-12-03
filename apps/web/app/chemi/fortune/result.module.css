@@ -661,3 +661,13 @@
 @media (min-width: 64rem) {
   .main:has(.topMain) > .whyPanel { grid-column: 1 / -1; }
 }
+
+.dateResult {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.dateResult .facts {
+  grid-template-columns: minmax(0, 1fr);
+}
