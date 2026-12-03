@@ -13,6 +13,8 @@
 }
 
 .block[data-home-block="gallery"] > .photoColumns { grid-template-columns: repeat(var(--preview-columns), minmax(0, 1fr)); }
+/* 구역 제목 줄 아래는 제목 줄의 12(--fan-section-head-gap)만. */
+.block[data-home-block="gallery"] > :is(.photos, .photoColumns) { margin-top: 0; }
 .photoColumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-4); }
 .photoColumn { display: flex; min-width: 0; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .photo { flex: none; }
