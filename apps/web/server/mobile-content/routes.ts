@@ -7,6 +7,7 @@ import { celebritySlugSchema } from "@/features/fanpage/domain/community";
 import { boundedJson, json } from "@/server/certification/certification-http";
 import { contentFailure } from "@/server/fan-posts/routes";
 import { awardSocialEarn } from "@/server/dukjil/social-earn";
+import { dukjilWriteReward } from "@/server/dukjil/award";
 import { noticeSlugSchema } from "@/server/notice/notice-domain";
 import {
   clipWriteResultSchema, commentReactionResultSchema, createClipCommentSchema, createFanClipSchema,
@@ -171,7 +172,11 @@ export function createMobileContentHandlers(deps: MobileContentDependencies) {
       const p_app_user_id = await owner(request), p_target_id = z.uuid().parse(id);
       const result = checked(commentReactionResultSchema, await deps.rpc("set_mobile_content_comment_reaction", { p_app_user_id, p_target_type: targetType, p_target_id, p_emoji: value.emoji }));
       // A heart on someone else's fan post comment pays once per comment; cancel and re-like never pays again (the database decides).
-      if (targetType === "fan_post_comment" && value.emoji !== null && p_app_user_id) await awardSocialEarn(deps, p_app_user_id, "comment_like", p_target_id);
+      // The answer says what was paid (or why not), so the screen moves the balance and drops the +1 badge on the database's word.
+      if (targetType === "fan_post_comment" && value.emoji !== null && p_app_user_id) {
+        const earned = await awardSocialEarn(deps, p_app_user_id, "comment_like", p_target_id);
+        return json({ ...result, ...dukjilWriteReward({ result: earned }) }, 200, headers);
+      }
       return json(result, 200, headers);
     }),
   };

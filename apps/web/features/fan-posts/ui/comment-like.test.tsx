@@ -1,9 +1,10 @@
 import {fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {beforeEach,expect,it,vi} from 'vitest';
 import {CommentLike} from './comment-like';
-const state=vi.hoisted(()=>({calls:[] as unknown[][],result:null as unknown}));
+const state=vi.hoisted(()=>({calls:[] as unknown[][],result:null as unknown,celebrated:[] as unknown[]}));
+vi.mock('@/components/fan-ui/reward-celebration',()=>({celebrateReward:(value:unknown)=>{state.celebrated.push(value);}}));
 vi.mock('@/features/content-safety/ui/use-content-mutation',()=>({useContentMutation:()=>({busy:false,error:'',request:async(...args:unknown[])=>{state.calls.push(args);return state.result;}})}));
-beforeEach(()=>{state.calls=[];state.result=null;});
+beforeEach(()=>{state.calls=[];state.result=null;state.celebrated=[];});
 it('saves the heart through the comment reaction API and keeps the server count',async()=>{
  state.result={commentId:'c1',reactions:[{emoji:'❤',count:3,selected:true}]};
  render(<CommentLike commentId='c1' locale='ko' reactions={[{emoji:'❤',count:2,selected:false}]}/>);
@@ -36,4 +37,29 @@ it('draws no badge on one\'s own comment (no reward) or on a heart already given
  own.unmount();
  const given=render(<CommentLike commentId='c1' locale='ko' reactions={[{emoji:'❤',count:1,selected:true}]} reward={1}/>);
  expect(given.container.querySelector('[data-earn-badge]')).toBeNull();
+});
+it('celebrates only what the server paid, so the header balance is read again, and keeps the badge off after a cancel',async()=>{
+ const hearts=(selected:boolean)=>[{emoji:'❤',count:selected?1:0,selected}];
+ state.result={commentId:'c1',reactions:hearts(true),reward:{points:1,stamps:0}};
+ const {container}=render(<CommentLike commentId='c1' locale='ko' reactions={[]} reward={1}/>);
+ const button=screen.getByRole('button',{name:'좋아요'});
+ fireEvent.click(button);
+ await waitFor(()=>expect(state.celebrated).toHaveLength(1));
+ expect(state.celebrated[0]).toMatchObject({locale:'ko',points:1,stamps:0,anchor:button});
+ state.result={commentId:'c1',reactions:hearts(false)};
+ fireEvent.click(button);
+ await waitFor(()=>expect(button).toHaveAttribute('aria-pressed','false'));
+ expect(container.querySelector('[data-earn-badge]')).toBeNull();
+});
+it('celebrates nothing when the server paid nothing (today\'s limit), and the badge does not come back',async()=>{
+ state.result={commentId:'c1',reactions:[{emoji:'❤',count:1,selected:true},],reward:{points:0,stamps:0,skippedReason:'daily_limit'}};
+ const {container}=render(<CommentLike commentId='c1' locale='ko' reactions={[]} reward={1}/>);
+ const button=screen.getByRole('button',{name:'좋아요'});
+ fireEvent.click(button);
+ await waitFor(()=>expect(state.calls).toHaveLength(1));
+ state.result={commentId:'c1',reactions:[{emoji:'❤',count:0,selected:false}]};
+ fireEvent.click(button);
+ await waitFor(()=>expect(button).toHaveAttribute('aria-pressed','false'));
+ expect(state.celebrated).toEqual([]);
+ expect(container.querySelector('[data-earn-badge]')).toBeNull();
 });

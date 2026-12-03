@@ -161,6 +161,23 @@ describe("mobile content trust boundary", () => {
     }
   });
 
+  it("answers what the comment heart paid, or why it paid nothing, and nothing for a replay", async () => {
+    const stored = { commentId: id, reactions: [{ emoji: "❤", count: 1, selected: true }, { emoji: "👏", count: 0, selected: false }, { emoji: "✨", count: 0, selected: false }] };
+    const earn = (value: object) => ({ points: 0, stampId: null, capped: false, reason: null, replayed: false, ...value });
+    for (const [paid, expected] of [
+      [earn({ points: 1 }), { points: 1, stamps: 0 }],
+      [earn({ capped: true, reason: "POINT_CAP" }), { points: 0, stamps: 0, skippedReason: "daily_limit" }],
+      [earn({ reason: "PASSPORT_REQUIRED" }), { points: 0, stamps: 0, skippedReason: "passport_required" }],
+      [earn({ points: 1, replayed: true }), undefined],
+      [earn({ reason: "SELF_ACTION" }), undefined],
+    ] as const) {
+      const d = dependencies(); d.rpc.mockResolvedValueOnce(stored).mockResolvedValueOnce(paid);
+      const body = await (await createMobileContentHandlers(d).commentReaction(request("PUT", { emoji: "❤" }), "fan_post_comment", id)).json();
+      expect(body.reactions).toEqual(stored.reactions);
+      expect(body.reward).toEqual(expected);
+    }
+  });
+
   it("rejects a heart from a signed-out caller before touching the database", async () => {
     const d = dependencies(); d.authorize.mockRejectedValueOnce(new AuthError("AUTHENTICATION_REQUIRED", 401, "invalid"));
     expect((await createMobileContentHandlers(d).commentReaction(request("PUT", { emoji: "❤" }), "fan_post_comment", id)).status).toBe(401);
