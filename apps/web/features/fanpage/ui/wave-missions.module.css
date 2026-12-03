@@ -1,21 +1,21 @@
 .section { min-width: 0; margin-block: 0 var(--fan-section-gap); }
-.summary { display: grid; gap: 8px; margin-block: 16px 24px; }
+.summary { display: grid; gap: var(--space-2); margin-block: var(--space-4) var(--space-6); }
 .count { margin: 0; font-size: 16px; font-weight: var(--fan-item-title-weight); line-height: var(--fan-body-leading); font-variant-numeric: tabular-nums; }
-.progress { display: block; width: 100%; height: 8px; accent-color: var(--color-ink); border: 0; border-radius: 999px; overflow: hidden; background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px var(--color-line); }
+.progress { display: block; width: 100%; height: 8px; accent-color: var(--color-ink); border: 0; border-radius: var(--radius-pill); overflow: hidden; background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px var(--color-line); }
 .progress::-webkit-progress-bar { background: var(--color-accent-soft); }
-.progress::-webkit-progress-value { background: var(--color-accent); border-radius: 999px; }
-.progress::-moz-progress-bar { background: var(--color-accent); border-radius: 999px; }
-.list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding: 8px; list-style: none; border: 1px solid var(--color-line); border-radius: 20px; background: var(--color-surface, var(--color-surface)); }
-.mission { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 12px; min-width: 0; text-align: center; border-bottom: 1px dashed var(--color-line); }
+.progress::-webkit-progress-value { background: var(--color-accent); border-radius: var(--radius-pill); }
+.progress::-moz-progress-bar { background: var(--color-accent); border-radius: var(--radius-pill); }
+.list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding: var(--space-2); list-style: none; border: 1px solid var(--color-line); border-radius: 20px; background: var(--color-surface, var(--color-surface)); }
+.mission { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-6) var(--space-3); min-width: 0; text-align: center; border-bottom: 1px dashed var(--color-line); }
 .mission:nth-child(odd) { border-right: 1px dashed var(--color-line); }
 .mission:nth-last-child(-n+2) { border-bottom: 0; }
 .number { color: var(--color-muted); font-size: var(--fan-metadata-size); font-weight: var(--fan-item-title-weight); font-variant-numeric: tabular-nums; }
 .marker { position: relative; display: grid; place-items: center; width: 76px; height: 76px; border: 1px solid var(--color-line); border-radius: 50%; background: var(--color-surface); color: var(--color-muted); }
 .mission[data-status="completed"] .marker { color: var(--color-brand-primary, var(--color-accent)); border: 3px double currentColor; background: var(--color-brand-soft, var(--color-accent-soft)); }
 .check { position: absolute; right: -3px; bottom: 0; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--color-ink); color: white; }
-.content { min-width: 0; display: grid; gap: 8px; }
+.content { min-width: 0; display: grid; gap: var(--space-2); }
 .name { font-size: 16px; font-weight: var(--fan-item-title-weight); line-height: var(--fan-body-leading); overflow-wrap: anywhere; }
-.link::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-media); }
 .mission:has(.link):hover { background: var(--color-accent-soft); }
 .link:focus-visible::after { outline: 3px solid var(--color-ink); outline-offset: -4px; }
 .name a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
