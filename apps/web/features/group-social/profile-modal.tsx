@@ -210,7 +210,7 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
     </form>}
     {view === "profile" && <>
     {sent && <p className={styles.reason} role="status">{c.reportSent}</p>}
-    {!closed && !r.error && (person.rankingStats ? <dl className={styles.rankStats}>{person.rankingStats.map(cell => <div key={cell.key}><dt>{cell.label}</dt><dd>{cell.href ? <Link className={styles.cellLink} href={cell.href}>{cell.icon}{cell.value}<span aria-hidden="true">›</span></Link> : <>{cell.icon}{cell.value}</>}</dd></div>)}</dl> : <ProfileStats card={card} loading={r.loading && !shown} locale={locale}/>)}
+    {!closed && !r.error && (person.rankingStats ? <dl className={styles.rankStats}>{person.rankingStats.map(cell => <div key={cell.key}><dt>{cell.label}</dt><dd>{cell.href ? <Link className={styles.cellLink} href={cell.href}>{cell.icon}<span>{cell.value} <span aria-hidden="true">›</span></span></Link> : <>{cell.icon}{cell.value}</>}</dd></div>)}</dl> : <ProfileStats card={card} loading={r.loading && !shown} locale={locale}/>)}
     {!compact && links}
     {!compact && person.ref?.kind === "home_ranking" && card?.stats?.creator ? <Link className={styles.grade} href={creatorHomeHref(card.stats.creator.slug, locale)}>{card.stats.creator.name} <span aria-hidden="true">›</span></Link> : null}
     {card?.bio && <p className={styles.bio}>{card.bio}</p>}
