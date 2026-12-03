@@ -41,13 +41,15 @@
   width: 100%;
   min-height: 104px;
   padding-inline: 0;
-  border-color: transparent;
+  /* 누르는 칸의 경계가 흰 바탕에서 3:1 이상 보이도록 그 칸 글자색을 섞는다(A2 비텍스트 대비). */
+  border-color: color-mix(in srgb, var(--manse-ink, currentColor) 60%, var(--manse-element, transparent));
   background: var(--manse-element, transparent);
   color: var(--manse-ink, currentColor);
 }
 
 .chart td[data-today] button {
   border-color: currentColor;
+  border-width: 2px;
 }
 
 .chart td[data-seen] button::after {
@@ -102,6 +104,7 @@
 }
 
 .controls button {
+  min-width: var(--min-target);
   padding: var(--space-1) var(--space-3);
 }
 

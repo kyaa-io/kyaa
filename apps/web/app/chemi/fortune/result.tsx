@@ -16,7 +16,7 @@ import { useReadingCopy } from "@/features/chemi/i18n/reading-ui";
 import { ReadingText } from "@/features/chemi/i18n/reading-ui";
 import { useEffect, useRef, useState } from "react";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
-import { ChevronLeft, ChevronRight, LockKeyhole } from "@/components/fan-ui/fan-icons";
+import { ChevronDown, ChevronLeft, CircleAlert, ChevronRight, LockKeyhole } from "@/components/fan-ui/fan-icons";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { FanDisclosure } from "@/components/fan-ui/fan-collapsible";
 import { FanState } from "@/components/fan-ui/fan-state";
@@ -437,7 +437,8 @@ export function FortuneResult({
   ].filter((row) => row.value) : [];
   const sayLine = !korean ? (english ? englishFortuneVoice[character] : uiText(flowKey(result.score))) :
     reading.styled?.share?.line ??
-    fortuneTalkLine(character, 4, {
+    // 행운색·시간은 아래 '오늘의 행운'이 보여 주므로, 한마디는 등급에 맞춘 최애의 말(talk 1)로 한다(A9).
+    fortuneTalkLine(character, 1, {
       score: result.score,
       grade: result.grade.name,
       work: result.fields.work,
@@ -569,7 +570,7 @@ export function FortuneResult({
                   <div className={styles.fieldMore}>
                     <FanText as="p" role="body">{localizedFieldNote(key, value, say)}</FanText>
                     {basis && <details>
-                      <summary><ReadingText id="fieldBasis" /></summary>
+                      <summary><ReadingText id="fieldBasis" /><FanIcon icon={ChevronDown} size={16} /></summary>
                       <FanText as="p" role="meta">{basis}</FanText>
                     </details>}
                     {premium && <FanAction variant="text" size="sm" onClick={() => openQuestion(key)}>{askField(label)}</FanAction>}
@@ -579,7 +580,7 @@ export function FortuneResult({
             })}
           </ul>
           {premium && (
-            <section className={styles.section}>
+            <section className={`${styles.section} ${styles.nextAskSec}`}>
               <FanHeading>{korean ? "이어서 물어볼 질문" : uiText("askExamples")}</FanHeading>
               {examplesFor("love").map((example) => (
                 <FanAction key={example} variant="text" className={styles.nextAsk} leadingIcon={<FanIcon icon={LockKeyhole} />} onClick={() => openQuestion("love", example)}>
@@ -594,7 +595,6 @@ export function FortuneResult({
           onOpenChange={(open) => { if (!open && !contextBusy) setQuestionField(null); }}
           title={askField(fields.find(([, key]) => key === questionField)?.[0] ?? "")}
           closeLabel={uiText("close")}
-          trackHistory={false}
         >
           <FanText as="p" role="meta">
             {[questionContextCopy[locale].cost, askLeft !== null && questionContextCopy[locale].remaining.replace("{count}", new Intl.NumberFormat(locale).format(askLeft))].filter(Boolean).join(" · ")}
@@ -615,7 +615,7 @@ export function FortuneResult({
               {questionContextCopy[locale].consent}
             </CheckLabel>}
           </fieldset>}
-          {contextError && <p role="alert">{uiText("saveFailed")}</p>}
+          {contextError && <div role="alert" className={styles.saveError}><FanIcon icon={CircleAlert} size={16} /><FanText as="p" role="meta">{uiText("saveFailed")}</FanText></div>}
           <div className={styles.section}>
             {(suggestion ? [suggestion] : examplesFor(questionField)).map((example) => (
               <FanAction key={example} variant="text" className={styles.nextAsk} disabled={contextBusy || Boolean(contextValue && !contextConsent)} onClick={() => void continueQuestion(questionField, example)}>{example}</FanAction>
@@ -719,12 +719,12 @@ export function FortuneResult({
             )}
           </dl>
         </section>
+        </div>
         <section className={`${styles.panel} ${styles.whyPanel}`}>
           <FanDisclosure label={uiText("whyScore")}>
-            <ReadingBasisRows rows={korean ? fortuneBasis(result.evidence) : english ? englishFortuneBasis(result.evidence) : localizedBasis} />
+            <ReadingBasisRows rows={korean ? fortuneBasis(result.evidence).filter((row) => row.term !== "12운성") /* 12운성은 위 '오늘 내 기운'이 이미 보여 준다(A9). */ : english ? englishFortuneBasis(result.evidence) : localizedBasis} />
           </FanDisclosure>
         </section>
-        </div>
         <div className={styles.mobileActions}>{actions}</div>
       </div>
       <aside className={styles.side}>
