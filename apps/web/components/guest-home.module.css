@@ -57,7 +57,7 @@
 .heroCarousel { position: relative; color: var(--color-surface); }
 .heroCarousel[data-has-controls="true"] { margin-bottom: 44px; }
 /* 홈 배너 규격(2026-11-09 사용자 피드백): 본문 폭 안, 390 높이 200, 768+ 폭의 28%(380 상한). 왼쪽 글·오른쪽 그림은 home-hero-banner.module.css. */
-.heroViewport { position: relative; isolation: isolate; width: 100%; overflow: hidden; height: 200px; border-radius: 20px; background: var(--ink); touch-action: pan-y pinch-zoom; }
+.heroViewport { position: relative; isolation: isolate; width: 100%; overflow: hidden; height: 200px; border-radius: var(--radius-card); background: var(--ink); touch-action: pan-y pinch-zoom; }
 .heroShine { position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--color-line); pointer-events: none; }
 .heroShine::before { content: none; }
 .heroCarousel[data-motion-visible="true"][data-shine-paused="false"] .heroShine::before { animation-play-state: running; }
@@ -65,7 +65,7 @@
 @media (prefers-reduced-motion: reduce) { .heroShine::before { animation: none; display: none; } }
 .heroTrack { display: flex; width: 100%; height: 100%; }
 .heroCarousel .heroCard { flex: 0 0 100%; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
-.heroCard { position: relative; display: flex; aspect-ratio: 4 / 5; overflow: hidden; align-items: flex-end; border-radius: 20px; background: var(--ink); color: var(--color-surface); }
+.heroCard { position: relative; display: flex; aspect-ratio: 4 / 5; overflow: hidden; align-items: flex-end; border-radius: var(--radius-card); background: var(--ink); color: var(--color-surface); }
 .heroCard > img { object-fit: cover; object-position: 51% center; }
 .heroCreatorPicture { position:absolute; inset:0; }
 .heroCreatorPicture img { object-fit:cover; object-position:var(--creator-hero-mobile-position); }

@@ -62,3 +62,11 @@
 }
 .borrowedAd .adCopy { box-sizing: border-box; inline-size: 100%; }
 .borrowedAd .link picture img { height: auto; }
+/* 768+ 은 얇은 띠(높이 136): 세로 원본이 오른쪽 144 칸에 서면 카드가 240까지 커져 큰 흰 상자가 된다(HOTFIX-HOME-SPONSOR-PC-1203).
+   그림 칸은 위 이벤트 배너와 같은 40%로 넓히고 칸 높이에 맞춰 cover — 원본 안의 상품(가로 가운데·세로 52%, 칠사 캡 로고 줄)을 남기고 그림 속 문구·버튼 줄은 잘라 HTML 제목과 겹치지 않게 한다. */
+@media (min-width: 48rem) {
+  .borrowedAd .link { grid-template-columns: minmax(0, 1fr) 40%; grid-template-rows: minmax(0, 1fr); block-size: 8.5rem; align-items: stretch; }
+  .borrowedAd .adCopy { align-content: center; padding-inline: var(--space-8); }
+  .borrowedAd .link picture, .borrowedAd .link picture img { block-size: 100%; }
+  .borrowedAd .link picture img { object-fit: cover; object-position: center 52%; }
+}

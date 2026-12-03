@@ -179,6 +179,16 @@
       "MinValue": 0,
       "MaxValue": 10,
       "Description": "Seconds a request waits for a free PostgREST database connection before it fails (PGRST_DB_POOL_ACQUISITION_TIMEOUT). 0 leaves the variable out, so PostgREST keeps its own default of 10 seconds. Set 3 only after the web release that serves cached/stale home reads is live."
+    },
+    "NextStaticAssets": {
+      "Type": "String",
+      "Default": "off",
+      "AllowedValues": [
+        "off",
+        "upload",
+        "serve"
+      ],
+      "Description": "Where CloudFront reads /_next/static/*. off: the web tasks (no upload). upload: the release also copies the live and new images' .next/static into the public bucket under _next/static/ before replacing tasks, while CloudFront still reads the tasks. serve: same upload, and CloudFront reads the bucket so every kept build answers during a rolling update. Move off -> upload -> serve with at least one release in between; the CI role must allow Get/PutObject on _next/static/* first."
     }
   },
   "Rules": {
@@ -330,6 +340,14 @@
     }
   },
   "Conditions": {
+    "ServeNextStaticFromAssets": {
+      "Fn::Equals": [
+        {
+          "Ref": "NextStaticAssets"
+        },
+        "serve"
+      ]
+    },
     "IsProduction": {
       "Fn::Equals": [
         {
@@ -1508,7 +1526,9 @@
         ]
       },
       "DependsOn": [
-        "WebListenerRule"
+        "WebListenerRule",
+        "Distribution",
+        "PublicAssetsPolicy"
       ]
     },
     "DatabaseSecurityGroup": {
@@ -1970,7 +1990,13 @@
           "CacheBehaviors": [
             {
               "PathPattern": "/_next/static/*",
-              "TargetOriginId": "app",
+              "TargetOriginId": {
+                "Fn::If": [
+                  "ServeNextStaticFromAssets",
+                  "assets",
+                  "app"
+                ]
+              },
               "ViewerProtocolPolicy": "redirect-to-https",
               "AllowedMethods": [
                 "GET",
@@ -2122,9 +2148,14 @@
                 "Service": "cloudfront.amazonaws.com"
               },
               "Action": "s3:GetObject",
-              "Resource": {
-                "Fn::Sub": "${PublicAssetsBucket.Arn}/public-assets/*"
-              },
+              "Resource": [
+                {
+                  "Fn::Sub": "${PublicAssetsBucket.Arn}/public-assets/*"
+                },
+                {
+                  "Fn::Sub": "${PublicAssetsBucket.Arn}/_next/static/*"
+                }
+              ],
               "Condition": {
                 "StringEquals": {
                   "AWS:SourceArn": {

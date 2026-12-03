@@ -210,7 +210,7 @@
   gap: var(--space-5);
   padding: 32px 36px;
   border: 1px solid var(--fan-line);
-  border-radius: 20px;
+  border-radius: var(--radius-card);
 }
 
 .contact > svg {

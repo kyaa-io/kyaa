@@ -380,8 +380,9 @@
   .discoveryAside .discoveryRailZone .discoveryAttendance { margin-top: 0; padding-block: var(--space-3); grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); }
   .discoveryAside .discoveryRailZone .discoveryAttendance h3 { margin: 0; }
   .discoveryAside .discoveryRailZone .discoveryAttendance a { width: auto; }
-  .discoveryAside [data-directory-block="my-artists"] > h2 { display: flex; align-items: center; min-height: calc(var(--space-8) + var(--space-1)); }
+  .discoveryAside [data-directory-block="my-artists"] > h2 { display: flex; align-items: center; min-height: calc(var(--space-8) + var(--space-1)); margin: 0; line-height: var(--fan-heading-leading); }
   .discoveryAside [data-directory-block="my-artists"] .row { margin-top: 0; }
+  .discoveryAside [data-directory-block="my-artists"]:not([data-compact]) { display: grid; gap: var(--space-2); }
 }
 @media (width < 64rem) { .discoveryRailZone { display: none; } }
 .boardAdRail:empty { display: none; }

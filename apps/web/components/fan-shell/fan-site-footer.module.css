@@ -41,7 +41,7 @@
   color: var(--footer-muted);
   font-size: 14px;
   font-weight: var(--fan-body-weight);
-  line-height: 1.55;
+  line-height: var(--fan-body-leading);
   text-wrap: pretty;
 }
 
@@ -62,7 +62,7 @@
   margin: 0 0 4px;
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-item-title-weight);
-  line-height: 1.35;
+  line-height: var(--fan-metadata-leading);
   letter-spacing: -.01em;
 }
 
@@ -74,7 +74,7 @@
   color: var(--footer-muted);
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-body-weight);
-  line-height: 1.35;
+  line-height: var(--fan-metadata-leading);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -99,7 +99,7 @@
   margin: 0 0 var(--space-1);
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-item-title-weight);
-  line-height: 1.35;
+  line-height: var(--fan-metadata-leading);
 }
 
 .socialLinks {
@@ -135,7 +135,7 @@
   color: var(--footer-muted);
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-body-weight);
-  line-height: 1.6;
+  line-height: var(--fan-metadata-leading);
 }
 
 .businessInfo {
@@ -207,6 +207,7 @@
   color: var(--footer-muted);
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-body-weight);
+  line-height: var(--fan-metadata-leading);
 }
 
 .legalLinks {
@@ -214,7 +215,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 var(--space-6);
-  line-height: 1.35;
 }
 
 .legalLinks a {

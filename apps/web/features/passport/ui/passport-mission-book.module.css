@@ -55,7 +55,7 @@
 .pagerValue { min-width: 32px; font-size: var(--fan-metadata-size); font-weight: var(--fan-item-title-weight); font-variant-numeric: tabular-nums; text-align: center; }
 .pageHead h3 { margin: 0; font-size: var(--fan-item-title-size); font-weight: var(--fan-item-title-weight); }
 .count { color: var(--passport-muted); font-size: var(--fan-metadata-size); font-variant-numeric: tabular-nums; }
-.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-2); margin: 0; padding: 0; list-style: none; }
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .slot { position: relative; display: grid; min-width: 0; justify-items: center; align-content: start; gap: var(--space-1); padding: var(--space-2) var(--space-1); border: 1px solid var(--passport-line); border-radius: var(--passport-radius); background: var(--passport-cell); text-align: center; }
 .number { position: absolute; top: var(--space-1); inset-inline-start: var(--space-2); color: var(--passport-muted); font-size: var(--passport-micro); font-weight: var(--fan-item-title-weight); font-variant-numeric: tabular-nums; }
 .art { position: relative; display: grid; box-sizing: border-box; width: 64px; height: 64px; place-items: center; pointer-events: none; }

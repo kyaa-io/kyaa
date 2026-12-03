@@ -23,7 +23,7 @@
 }
 
 .creation.creation .banner:nth-child(2) {
-  background: color-mix(in srgb, var(--color-accent-soft) 65%, var(--color-surface));
+  background: var(--color-accent-soft);
 }
 
 .art {

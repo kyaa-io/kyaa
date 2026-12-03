@@ -338,6 +338,41 @@ jobs:
         run: |
           cd "$PUBLIC_ASSET_SOURCE"
           python3 "$GITHUB_WORKSPACE/scripts/check_public_assets.py" --strict "$GITHUB_WORKSPACE/work/aws-release/aws-release-config.json"
+      # With NextStaticAssets upload/serve, keep every build's /_next/static/* in the public bucket so a page
+      # rendered by the old task still finds its CSS/JS while ECS swaps tasks. Runs before any task changes;
+      # a conflicting key or a failed check stops the release. Never deletes older builds.
+      - name: Publish live and release Next static files to target bucket
+        shell: bash
+        run: |
+          set -euo pipefail
+          config=work/aws-release/aws-release-config.json
+          mode=$(jq -r '.parameters.NextStaticAssets // "off"' "$config")
+          if [[ "$mode" == off ]]; then echo 'NextStaticAssets=off: skipped'; exit 0; fi
+          [[ "$mode" == upload || "$mode" == serve ]] || { echo "::error::NextStaticAssets=$mode"; exit 1; }
+          python3 -m unittest discover -s scripts -p 'test_sync_next_static.py'
+          started=$SECONDS
+          release_image=$(jq -er '.parameters.WebImageUri' "$config")
+          live_image=$(aws cloudformation describe-stacks --stack-name "$(jq -er .stackName "$config")" \
+            --query "Stacks[0].Parameters[?ParameterKey=='WebImageUri'].ParameterValue | [0]" --output text)
+          [[ "$live_image" == *@sha256:* ]] || { echo "::error::현재 스택의 WebImageUri 를 읽지 못함: $live_image"; exit 1; }
+          aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin "${release_image%%/*}"
+          extract() {
+            docker pull --platform linux/amd64 -q "$1" >/dev/null
+            local container
+            container=$(docker create --platform linux/amd64 "$1")
+            docker cp "$container:/app/apps/web/.next/static" "$2"
+            docker rm "$container" >/dev/null
+          }
+          roots=()
+          if [[ "$live_image" != "$release_image" ]]; then
+            extract "$live_image" "$RUNNER_TEMP/next-static-live"
+            roots+=("$RUNNER_TEMP/next-static-live")
+          fi
+          extract "$release_image" "$RUNNER_TEMP/next-static-release"
+          roots+=("$RUNNER_TEMP/next-static-release")
+          extracted=$SECONDS
+          python3 scripts/sync_next_static.py "$config" "${roots[@]}"
+          echo "::notice title=Next static publish time::mode=$mode extract=$((extracted - started))s upload=$((SECONDS - extracted))s total=$((SECONDS - started))s"
       - name: Prepare all worker code updates
         if: env.PROMOTE_WORKERS == 'true'
         run: node scripts/aws-release-workers.mjs prepare
