@@ -12,7 +12,22 @@ it.each(["7690854938997558549", "7689367463607192852"])("uses the verified local
 
 it.each(["https://youtu.be/abcdefghijk", "https://www.youtube.com/shorts/abcdefghijk", "https://www.youtube.com/live/abcdefghijk"])("recovers a missing cover for the specific recording %s", href => {
   const { container } = render(<MediaThumbnail preferHighResolution image={null} href={href} kind="videos" source="kyaa" locale="ko" />);
+  expect(container.querySelector("img")).toHaveAttribute("src", "https://i.ytimg.com/vi/abcdefghijk/oardefault.jpg");
+  // A wide video has no original-ratio cover.
+  fireEvent.error(container.querySelector("img")!);
   expect(container.querySelector("img")).toHaveAttribute("src", "https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg");
+});
+it("marks a YouTube Shorts cover read at its original 9:16 ratio as portrait (제보 197372)", async () => {
+  const { container } = render(<MediaThumbnail preferHighResolution image={null} href="https://www.youtube.com/watch?v=abcdefghijk" kind="videos" source="YouTube" locale="ko" />);
+  const image = container.querySelector("img")!;
+  Object.defineProperties(image, { naturalWidth: { value: 1080 }, naturalHeight: { value: 1920 } });
+  fireEvent.load(image);
+  await waitFor(() => expect(image).toHaveAttribute("data-media-portrait", "true"));
+  expect(image).not.toHaveAttribute("data-media-landscape");
+});
+it("leaves the home shorts frame (backdrop) on its existing covers", () => {
+  const { container } = render(<MediaThumbnail preferHighResolution backdrop image={null} href="https://www.youtube.com/shorts/abcdefghijk" kind="videos" locale="ko" />);
+  expect(container.querySelector("img:not([data-media-backdrop])")).toHaveAttribute("src", "https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg");
 });
 it("preserves the complete portrait cover and replaces a decode failure with its actual provider", async () => {
   const { container } = render(<MediaThumbnail preferHighResolution image="/cover.jpg" href="https://www.instagram.com/reel/DeRosgtTOQo/" kind="videos" source="kyaa" locale="ko" />);
@@ -39,6 +54,7 @@ it("shows the platform and title when a compact gallery thumbnail fails", () => 
 
 it.each(["hqdefault", "sddefault"])("skips the letterboxed %s in the gallery", async variant => {
   const { container } = render(<MediaThumbnail preferHighResolution image={`https://i.ytimg.com/vi/abcdefghijk/${variant}.jpg`} href="https://www.youtube.com/watch?v=abcdefghijk" kind="videos" source="kyaa" locale="ko" title="원문 제목" />);
+  fireEvent.error(container.querySelector("img")!);
   const img = container.querySelector("img")!;
   expect(img).toHaveAttribute("src", "https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg");
   // YouTube's 120×90 placeholder for a missing size counts as a failure; next/image reports the load after decoding.
@@ -88,5 +104,5 @@ it("tries the stored YouTube original before the provider and skips it if unders
   expect(new URL(img.src, location.href).pathname).toBe(original);
   Object.defineProperty(img, "naturalWidth", { value: 135 });
   fireEvent.load(img);
-  await waitFor(() => expect(container.querySelector("img")).toHaveAttribute("src", "https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg"));
+  await waitFor(() => expect(container.querySelector("img")).toHaveAttribute("src", "https://i.ytimg.com/vi/abcdefghijk/oardefault.jpg"));
 });

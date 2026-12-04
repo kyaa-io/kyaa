@@ -19,3 +19,9 @@ export function youtubeVideoId(href: string): string | null {
   const url = new URL(href);
   return url.hostname === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v") ?? url.pathname.split("/").at(-1)!;
 }
+
+/** Short-form by platform, for a cover whose own size is unknown: YouTube Shorts, TikTok, and Instagram videos (reels). */
+export function isShortformVideoUrl(href: string): boolean {
+  if (isRecordedReplayUrl("youtube", href)) return new URL(href).pathname.startsWith("/shorts/");
+  return isRecordedReplayUrl("tiktok", href) || isRecordedReplayUrl("instagram", href);
+}

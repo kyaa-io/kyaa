@@ -187,3 +187,16 @@ a:has(> [data-video-fallback]) > .playIcon,button:has(> [data-video-fallback]) >
     width:calc((100% - 6 * var(--space-2)) / 7);
   }
 }
+
+/* 숏폼 칸 9:16 cover(5-3, 제보 197372 "좌우 여백"): 불러온 표지의 모양이 정하고, 모르면 플랫폼(data-shortform)이 정한다. 줄은 높이가 같고 폭만 좁다, 모자이크는 9:16으로 쌓는다. 폭은 사진 칸(96·132·104~188)의 9/16. */
+.galleryRail li:is([data-shortform], :has(img[data-media-portrait])):not(:has(img[data-media-landscape])) { width:54px; aspect-ratio:9 / 16; }
+@media(min-width:768px) { .galleryRail li:is([data-shortform], :has(img[data-media-portrait])):not(:has(img[data-media-landscape])) { width:74px; } }
+@media (min-width:1024px) {
+  .galleryRail li:is([data-shortform], :has(img[data-media-portrait])):not(:has(img[data-media-landscape])):is(:only-child, :first-child:nth-last-child(2), :first-child:nth-last-child(2) + li) { width:calc(min(100%, 12rem) * 9 / 16); }
+  .galleryRail li:is([data-shortform], :has(img[data-media-portrait])):not(:has(img[data-media-landscape])):is(:nth-last-child(n+3), :nth-last-child(n+3) ~ li) {
+    min-width:59px;
+    max-width:106px;
+    width:calc((100% - 6 * var(--space-2)) / 7 * 9 / 16);
+  }
+}
+.mosaic > li:is([data-shortform], :has(img[data-media-portrait])):not(:has(img[data-media-landscape])) :is(img, .thumbnailFallback) { aspect-ratio:9 / 16 !important; }
