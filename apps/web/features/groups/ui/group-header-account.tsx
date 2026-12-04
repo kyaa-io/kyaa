@@ -35,6 +35,8 @@ import { showFanToast } from '@/components/fan-ui/fan-toast';
 import { FanSheet } from '@/components/fan-ui/fan-dialog';
 import { FanDot } from '@/components/fan-ui/fan-dot';
 import { FanIconButton } from '@/components/fan-ui/fan-icon-button';
+import { HeaderPopover } from '@/components/fan-ui/header-popover';
+import { useFanFinePointer } from '@/components/fan-ui/fan-tooltip';
 import { NotificationPreview } from '@/features/notification/ui/notification-inbox';
 import { inboxCopy } from '@/features/notification/ui/notification-inbox-copy';
 import { unreadLabel, useHeaderUnreadCount } from '@/features/notification/ui/header-notification-link';
@@ -46,7 +48,7 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
  const auth=useGroupRequest(),wallet=useGroupResource(auth.authenticated?'/api/me/wallet':null,parse),avatar=useAvatar();
  const profile=useGroupResource(auth.authenticated?'/api/me/profile':null,parseProfile);
  const [languageOpen,setLanguageOpen]=useState(false),[logoutOpen,setLogoutOpen]=useState(false),trigger=useRef<HTMLButtonElement>(null);
- const [mobileOpen, setMobileOpen] = useState(false);
+ const [mobileOpen, setMobileOpen] = useState(false), settingsTrigger = useRef<HTMLButtonElement>(null), finePointer = useFanFinePointer();
  const unread = useHeaderUnreadCount(locale);
  useEffect(() => {
   const desktop = window.matchMedia?.('(min-width: 48rem)');
@@ -79,27 +81,39 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
  const attendance=auth.authenticated?wallet.data?.attendance:undefined,canCheckIn=Boolean(attendance&&!attendance.checkedIn&&!wallet.data?.writeFenced&&!(wallet.data?.rewardsStartOn&&attendance.date<wallet.data.rewardsStartOn));
  const [settingsLabel, languageLabel, viewAll] = mobileSettingsCopy[locale];
  const notification = inboxCopy(locale);
- return <>
-  <FanIconButton className={styles.mobileTrigger} aria-label={unreadLabel(locale, settingsLabel, unread)}
-    aria-haspopup="dialog" aria-expanded={mobileOpen} onClick={(event) => { rememberOverlayTrigger(event.currentTarget); setMobileOpen(true); }}>
-    <PencilHeaderIcon name="settings" size={20} />
-    {unread > 0 && <FanDot className={styles.mobileUnread} />}
-  </FanIconButton>
-  <FanSheet open={mobileOpen} onOpenChange={setMobileOpen} title={settingsLabel} closeLabel={notification.close} side="bottom">
-    <div className={styles.mobileSettings}>
-      <FanAction variant="text" className={styles.menuItem} leadingIcon={<PencilHeaderIcon name="languages" size={20} />} onClick={(event) => { rememberOverlayTrigger(event.currentTarget); setLanguageOpen(true); }}>
+ // 마우스로 쓰는 좁은 창(PC)에서는 톱니 바로 아래 드롭다운, 터치 휴대폰은 바닥 시트(대표 제보 197428).
+ const settingsItems = (close: () => void, divided: string) => <>
+      <FanAction variant="text" className={styles.menuItem} leadingIcon={<PencilHeaderIcon name="languages" size={20} />} onClick={(event) => { rememberOverlayTrigger(finePointer && settingsTrigger.current ? settingsTrigger.current : event.currentTarget); if (finePointer) close(); setLanguageOpen(true); }}>
         <span className={styles.mobileLanguageLabel}>{languageLabel}<small>{APP_LOCALE_NATIVE_NAMES[locale]}</small></span>
       </FanAction>
-      {auth.authenticated && mobileOpen && <NotificationPreview locale={locale} viewAll={viewAll} onNavigate={() => setMobileOpen(false)} />}
+      {auth.authenticated && mobileOpen && <div className={divided}><NotificationPreview locale={locale} viewAll={viewAll} onNavigate={close} /></div>}
       {auth.authenticated
-        ? <FanAction variant="text" className={`${styles.menuItem} ${styles.divided}`} leadingIcon={<PencilHeaderIcon name="logout" size={20} />} onClick={(event) => { rememberOverlayTrigger(event.currentTarget); setLogoutOpen(true); }}>
+        ? <FanAction variant="text" className={`${styles.menuItem} ${styles.divided}`} leadingIcon={<PencilHeaderIcon name="logout" size={20} />} onClick={(event) => { rememberOverlayTrigger(finePointer && settingsTrigger.current ? settingsTrigger.current : event.currentTarget); if (finePointer) close(); setLogoutOpen(true); }}>
             {logoutCopy(locale).logout}
           </FanAction>
-        : !auth.ownerKey.startsWith('pending:') && <Link className={`${styles.menuItem} ${styles.divided}`} href={loginHref} onClick={() => setMobileOpen(false)}>
+        : !auth.ownerKey.startsWith('pending:') && <Link className={`${styles.menuItem} ${styles.divided}`} href={loginHref} onClick={close}>
             <PencilHeaderIcon name="login" size={20} />{walletCopy(locale).login}
           </Link>}
-    </div>
-  </FanSheet>
+ </>;
+ const closeSettings = () => setMobileOpen(false);
+ const settingsButton = (props: Record<string, unknown>) => <FanIconButton ref={settingsTrigger} className={styles.mobileTrigger} aria-label={unreadLabel(locale, settingsLabel, unread)} {...props}>
+    <PencilHeaderIcon name="settings" size={20} />
+    {unread > 0 && <FanDot className={styles.mobileUnread} />}
+  </FanIconButton>;
+ return <>
+  {finePointer
+    ? <HeaderPopover.Root open={mobileOpen} onOpenChange={setMobileOpen}>
+        <HeaderPopover.Trigger asChild>{settingsButton({})}</HeaderPopover.Trigger>
+        <HeaderPopover.Content label={settingsLabel} className={styles.settingsDropdown} data-settings-dropdown="">
+          {settingsItems(closeSettings, styles.dropdownSection)}
+        </HeaderPopover.Content>
+      </HeaderPopover.Root>
+    : <>
+      {settingsButton({ 'aria-haspopup': 'dialog', 'aria-expanded': mobileOpen, onClick: (event: React.MouseEvent<HTMLButtonElement>) => { rememberOverlayTrigger(event.currentTarget); setMobileOpen(true); } })}
+      <FanSheet open={mobileOpen} onOpenChange={setMobileOpen} title={settingsLabel} closeLabel={notification.close} side="bottom">
+        <div className={styles.mobileSettings}>{settingsItems(closeSettings, '')}</div>
+      </FanSheet>
+    </>}
   <div className={styles.desktopAccount}>
   {auth.authenticated&&!actionsAreIdentity&&actions}
   {/* Feedback F: signed in, the avatar is the menu trigger (one control, not avatar + ☰); signed out it is ☰. */}

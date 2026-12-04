@@ -171,3 +171,37 @@ it('account switch stays out of the menu where the release is off (production)',
  await screen.findByRole('menuitem',{name:'로그아웃'});
  expect(screen.queryByRole('menuitem',{name:'계정 전환'})).toBeNull();
 });
+
+vi.mock('@/features/notification/ui/notification-inbox',()=>({NotificationPreview:({viewAll}:{viewAll:string})=><section aria-label='알림'><a href='/notifications?locale=ko'>{viewAll}</a></section>}));
+vi.mock('@/features/notification/ui/header-notification-link',()=>({useHeaderUnreadCount:()=>0,unreadLabel:(_:string,label:string)=>label}));
+const pointer=(fine:boolean)=>Object.defineProperty(window,'matchMedia',{configurable:true,value:(query:string)=>({matches:fine&&query.includes('pointer: fine'),media:query,onchange:null,addListener:()=>{},removeListener:()=>{},addEventListener:()=>{},removeEventListener:()=>{},dispatchEvent:()=>true})});
+it('197428: with a mouse the settings gear opens a dropdown below it (no sheet); Esc closes it and focus goes back to the gear',async()=>{
+ pointer(true);state.wallet=wallet(true);render(<GroupHeaderAccount locale='ko' languageHref='/'/>);
+ const gear=screen.getByRole('button',{name:'설정'});
+ await waitFor(()=>expect(gear).toHaveAttribute('aria-haspopup','dialog'));
+ fireEvent.click(gear);
+ const panel=await screen.findByRole('dialog',{name:'설정'});
+ expect(panel).toHaveAttribute('data-settings-dropdown');
+ expect(panel.closest('[data-fan-overlay-body]')).toBeNull();
+ const texts=[...panel.querySelectorAll('button,a')].map(n=>n.textContent);
+ expect(texts).toEqual([expect.stringContaining('언어 설정'),'전체 보기','로그아웃']);
+ fireEvent.keyDown(panel,{key:'Escape'});
+ await waitFor(()=>expect(screen.queryByRole('dialog',{name:'설정'})).toBeNull());
+ expect(gear).toHaveAttribute('aria-expanded','false');
+});
+it('197428: from the dropdown, logout closes the dropdown and opens the confirm dialog',async()=>{
+ pointer(true);state.wallet=wallet(true);render(<GroupHeaderAccount locale='ko' languageHref='/'/>);
+ const gear=screen.getByRole('button',{name:'설정'});
+ await waitFor(()=>expect(gear).toHaveAttribute('aria-haspopup','dialog'));
+ fireEvent.click(gear);
+ fireEvent.click(within(await screen.findByRole('dialog',{name:'설정'})).getByRole('button',{name:'로그아웃'}));
+ expect(await screen.findByRole('dialog',{name:'로그아웃'})).toBeInTheDocument();
+ expect(screen.queryByRole('dialog',{name:'설정'})).toBeNull();
+});
+it('197428: on a touch phone the settings gear keeps the bottom sheet',async()=>{
+ pointer(false);state.wallet=wallet(true);render(<GroupHeaderAccount locale='ko' languageHref='/'/>);
+ fireEvent.click(screen.getByRole('button',{name:'설정'}));
+ const sheet=await screen.findByRole('dialog',{name:'설정'});
+ expect(sheet).not.toHaveAttribute('data-settings-dropdown');
+ expect(within(sheet).getByRole('button',{name:'로그아웃'})).toBeInTheDocument();
+});
