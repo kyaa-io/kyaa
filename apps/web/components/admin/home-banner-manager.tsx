@@ -23,12 +23,12 @@ import styles from "./home-banner-manager.module.css";
 type Asset = BannerLocalization["desktopImage"];
 type DraftLocalization = BannerLocalization;
 type Draft = Omit<AdminHomeBanner, "id"> & { id: string };
-type ImageField = "desktopImage" | "mobileImage";
+type ImageField = "desktopImage" | "mobileImage" | "squareImage" | "portraitImage";
 type VideoField = "desktopVideo" | "mobileVideo";
 type SaveCommand = Extract<HomeBannerCommand, { action: "save" }>;
 
 const emptyLocalization = (): DraftLocalization => ({
-  title: "", description: "", ctaLabel: "", href: "", alt: "", desktopImage: null, mobileImage: null, desktopVideo: null, mobileVideo: null,
+  title: "", description: "", ctaLabel: "", href: "", alt: "", desktopImage: null, mobileImage: null, squareImage: null, portraitImage: null, desktopVideo: null, mobileVideo: null,
 });
 const emptyDraft = (): Draft => ({
   id: "", placement: "home", category: "event", kind: "announcement", celebrityId: null, publicationStatus: "draft", sortOrder: 0, revision: 0,
@@ -44,6 +44,8 @@ const copy = {
     save: "초안 저장", saveChanges: "저장", publish: "공개", unpublish: "비공개로", up: "위로", down: "아래로",
     readonly: "조회 전용 계정은 볼 수만 있어요.", ko: "한국어", en: "English", titleField: "제목", descriptionField: "설명",
     cta: "버튼 문구", href: "이동 링크", alt: "이미지 대체 텍스트", desktop: "데스크톱 이미지", mobile: "모바일 이미지 (선택)",
+    adDesktop: "넓은 가로 이미지 · PC (2720 x 384)", adMobile: "가로 이미지 · 모바일 (선택 · 1432 x 640)",
+    square: "정사각 이미지 (선택 · 1200 x 1200, 글자 없이)", portrait: "세로 이미지 (선택 · 720 x 1200 · 3:5, 글자 없이 위쪽 1/3은 밝은 배경)",
     upload: "이미지 업로드", remove: "이미지 제거", noImage: "등록된 이미지 없음", saved: "배너를 저장했습니다.",
     reordered: "배너 순서를 변경했습니다.", publicationChanged: "공개 상태를 변경했습니다.", failure: "배너 데이터를 처리하지 못했습니다.",
     desktopVideo: "넓은 영상", mobileVideo: "정사각 영상 (선택)", uploadVideo: "MP4·WebM 올리기", removeVideo: "영상 제거", noVideo: "등록된 영상 없음",
@@ -58,6 +60,8 @@ const copy = {
     save: "Save draft", saveChanges: "Save changes", publish: "Publish", unpublish: "Unpublish", up: "Move up", down: "Move down",
     readonly: "Viewer access is read-only.", ko: "한국어", en: "English", titleField: "Title", descriptionField: "Description",
     cta: "Button label", href: "Destination link", alt: "Image alternative text", desktop: "Desktop image", mobile: "Mobile image (optional · desktop image is used when empty)",
+    adDesktop: "Wide image · PC (2720 x 384)", adMobile: "Landscape image · mobile (optional · 1432 x 640)",
+    square: "Square image (optional · 1200 x 1200, no words)", portrait: "Portrait image (optional · 720 x 1200 · 3:5, no words, light plain top third)",
     upload: "Upload image", remove: "Remove image", noImage: "No image selected", saved: "Banner saved.",
     reordered: "Banner order updated.", publicationChanged: "Publication status updated.", failure: "Banner data could not be processed.",
     desktopVideo: "Wide video", mobileVideo: "Square video (optional)", uploadVideo: "Upload MP4 + WebM", removeVideo: "Remove video", noVideo: "No video",
@@ -83,7 +87,7 @@ const placementOptions: readonly (readonly [NonNullable<Draft["placement"]>, str
   ["chemi_promo_popup", "케미 홍보 팝업", "Chemi promotion popup"],
   ["member_event_popup", "회원 이벤트 팝업", "Member event popup"],
   ["home", "홈", "Home"], ["groups", "모임 탐색", "Group discovery"], ["both", "홈과 모임 탐색", "Home and group discovery"],
-  ["home_below_board", "홈 슬롯 · 랭킹 아래 · 공지 위 (광고: 모바일 716 x 320 · PC 2720 x 320, 상품은 그림 오른쪽 끝 모바일 320·PC 540 안, 왼쪽은 한 가지 배경)", "Home slot · below rankings, above notices (ad: mobile 716 x 320 · PC 2720 x 320, product inside the right-hand 320 (mobile) / 540 (PC), plain background on the left)"], ["home_between_events", "홈 슬롯 · 이벤트 카드 사이", "Home slot · between event cards"],
+  ["home_below_board", "홈 슬롯 · 랭킹 아래 · 공지 위 (광고: 모바일 1432 x 640 · PC 2720 x 384, 상품은 그림 오른쪽 45% 안, 왼쪽은 한 가지 배경)", "Home slot · below rankings, above notices (ad: mobile 1432 x 640 · PC 2720 x 384, product inside the right-hand 45%, plain background on the left)"], ["home_between_events", "홈 슬롯 · 이벤트 카드 사이", "Home slot · between event cards"],
   ["home_mid", "홈배너2 · 랭킹 위 (외부 광고, 모바일 716 x 320, PC 2720 x 480)", "Home banner 2 · above the ranking (external ad, mobile 716 x 320, PC 2720 x 480)"],
   ["fanpage_below_gallery", "팬페이지 슬롯 · 갤러리 아래", "Fan page slot · below the gallery"], ["fanpage_second", "팬페이지 슬롯 · 팬들의 이야기 아래", "Fan page slot · below fan stories"],
   ["dukjil_mid", "덕질배너1 · 덕질 탭 가운데 (같은 크기)", "Dukjil banner 1 · middle of the Dukjil tab (same size)"],
@@ -169,6 +173,7 @@ export function HomeBannerManager({ locale, role }: { locale: AdminLocale; role:
       return [language, {
         title: item.title, description: item.description, ctaLabel: item.ctaLabel, href: isScheduledPopup(value.placement) ? value.localizations.ko.href : item.href, alt: item.alt,
         desktopAssetId: item.desktopImage?.id ?? null, mobileAssetId: item.mobileImage?.id ?? null,
+        squareAssetId: item.squareImage?.id ?? null, portraitAssetId: item.portraitImage?.id ?? null,
         desktopVideo: item.desktopVideo, mobileVideo: item.desktopVideo ? item.mobileVideo : null,
       }];
     })) as SaveCommand["localizations"];
@@ -322,10 +327,12 @@ export function HomeBannerManager({ locale, role }: { locale: AdminLocale; role:
                   </div>
                   {/* Pictures, then the loops over the same scene (an MP4 + WebM pair each); one card layout for both. */}
                   <div className={styles.images}>{[
-                    ...(["desktopImage", "mobileImage"] as const).map((field) => {
+                    // An ad keeps one picture per ratio, and every slot shows the one closest to its box (bannerArtFor).
+                    ...(draft.category === "ad" ? ["desktopImage", "mobileImage", "squareImage", "portraitImage"] as const : ["desktopImage", "mobileImage"] as const).map((field) => {
                       const asset = localized[field];
-                      return { field, title: field === "desktopImage" ? t.desktop : t.mobile, filled: !!asset, locked: false, multiple: false, accept: "image/*",
-                        previewClass: isScheduledPopup(draft.placement) && asset ? styles.popupPreview : field === "mobileImage" ? styles.mobile : "",
+                      const ad = draft.category === "ad";
+                      return { field, title: { desktopImage: ad ? t.adDesktop : t.desktop, mobileImage: ad ? t.adMobile : t.mobile, squareImage: t.square, portraitImage: t.portrait }[field], filled: !!asset, locked: false, multiple: false, accept: "image/*",
+                        previewClass: isScheduledPopup(draft.placement) && asset ? styles.popupPreview : { desktopImage: "", mobileImage: ad ? "" : styles.mobile, squareImage: styles.square, portraitImage: styles.portrait }[field],
                         preview: asset ? <img src={asset.url} alt={localized.alt || ""} /> : <span>{t.noImage}</span>,
                         icon: <ImagePlus aria-hidden="true" />, uploadText: t.upload, removeText: t.remove,
                         onUpload: (event: ChangeEvent<HTMLInputElement>) => void upload(language, field, event),

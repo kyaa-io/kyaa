@@ -76,11 +76,14 @@ const copyFields = {
 export const HOME_BANNER_VIDEO_PREFIX = "/public-assets/cms-assets/home-banners/video/";
 const videoPathSchema = z.string().regex(/^\/public-assets\/cms-assets\/home-banners\/video\/[a-z0-9][a-z0-9-]{0,118}$/);
 const videoFields = { desktopVideo: videoPathSchema.nullable(), mobileVideo: videoPathSchema.nullable() };
+/** Ratio pictures beside the wide (desktop) and landscape (mobile) ones: square 1:1 and portrait 3:5, both without words (the copy is HTML). */
+const ratioImages = { squareImage: assetSchema.nullish(), portraitImage: assetSchema.nullish() };
 export const bannerLocalizationSchema = z.object({
-  ...copyFields, desktopImage: assetSchema.nullable(), mobileImage: assetSchema.nullable(), ...videoFields,
+  ...copyFields, desktopImage: assetSchema.nullable(), mobileImage: assetSchema.nullable(), ...ratioImages, ...videoFields,
 }).strict();
 const writeLocalizationSchema = z.object({
-  ...copyFields, desktopAssetId: z.uuid().nullable(), mobileAssetId: z.uuid().nullable(), ...videoFields,
+  ...copyFields, desktopAssetId: z.uuid().nullable(), mobileAssetId: z.uuid().nullable(),
+  squareAssetId: z.uuid().nullable().optional(), portraitAssetId: z.uuid().nullable().optional(), ...videoFields,
 }).strict().refine(v => v.mobileVideo === null || v.desktopVideo !== null, "WIDE_VIDEO_REQUIRED");
 export const adminHomeBannerSchema = z.object({
   ...bannerMetadata, ...popupSchedule, id: z.uuid(), kind: bannerKindSchema, celebrityId: z.uuid().nullable(),
@@ -96,7 +99,7 @@ export const homeBannerSchema = z.object({
   ...bannerMetadata, ...popupSchedule, id: z.uuid(), kind: bannerKindSchema, celebrityId: z.uuid().nullable(),
   title: z.string().trim().min(1).max(160), description: copyFields.description,
   ctaLabel: z.string().trim().min(1).max(80), href: z.string().max(2048).refine(isBannerHref),
-  alt: z.string().trim().min(1).max(300), desktopImage: assetSchema, mobileImage: assetSchema.nullable(),
+  alt: z.string().trim().min(1).max(300), desktopImage: assetSchema, mobileImage: assetSchema.nullable(), ...ratioImages,
   // Muted loop over the same scene, as extensionless MP4/WebM pairs (SceneVideo). The images stay as the poster and the fallback.
   video: z.object({ desktop: z.string().startsWith("/public-assets/"), mobile: z.string().startsWith("/public-assets/").nullable() }).strict().optional(),
 }).strict();
@@ -123,6 +126,28 @@ export type AdminHomeBanner = z.infer<typeof adminHomeBannerSchema>;
 export type HomeBannerManagerData = z.infer<typeof homeBannerManagerDataSchema>;
 export type HomeBannerCommand = z.infer<typeof homeBannerCommandSchema>;
 export type BannerLocalization = z.infer<typeof bannerLocalizationSchema>;
+export type BannerArt = z.infer<typeof assetSchema>;
+
+/**
+ * The banner picture whose ratio is closest to a box of `ratio` (width / height), so the box crops it the least.
+ * Ratio set (HOME-SPONSOR-ASSETS-BY-RATIO-1204): wide ≈7:1 `desktopImage`, landscape ≈2.24:1 `mobileImage`, square 1:1, portrait 3:5.
+ * On a tie the earlier picture of that order wins.
+ */
+export function bannerArtFor(banner: Pick<HomeBanner, "desktopImage" | "mobileImage" | "squareImage" | "portraitImage">, ratio: number): BannerArt {
+  let best = banner.desktopImage;
+  let distance = Infinity;
+  for (const art of [banner.desktopImage, banner.mobileImage, banner.squareImage, banner.portraitImage]) {
+    if (!art) continue;
+    const next = Math.abs(Math.log(art.width / art.height / ratio));
+    if (next < distance) { best = art; distance = next; }
+  }
+  return best;
+}
+
+/** Square and portrait pictures carry no words, so the card lays the HTML copy over them. */
+export function isWordlessBannerArt(banner: Pick<HomeBanner, "squareImage" | "portraitImage">, art: BannerArt): boolean {
+  return art.id === banner.squareImage?.id || art.id === banner.portraitImage?.id;
+}
 
 export function bannerPublicationIssues(banner: Pick<AdminHomeBanner, "kind" | "celebrityId" | "localizations">): string[] {
   const issues: string[] = [];
