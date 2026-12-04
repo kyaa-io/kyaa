@@ -46,3 +46,12 @@
   .desktopAccount { display: none; }
   .mobileTrigger.mobileTrigger { display: inline-grid; }
 }
+
+/* 197428: 마우스로 쓰는 좁은 창에서 톱니 아래 오른쪽 정렬 드롭다운. 언어 · 알림(최근 3 + 전체 보기) · 로그아웃을 1px 선으로 나눈다. */
+.settingsDropdown.settingsDropdown { width: 360px; display: grid; padding: var(--space-2); }
+.settingsDropdown > .menuItem { min-height: 48px; width: 100%; margin: 0; background: transparent; border: 0; text-align: start; }
+.settingsDropdown > .menuItem > span:last-child { flex: 1; text-align: start; }
+.settingsDropdown > .menuItem:hover { background: var(--color-accent-soft); }
+.settingsDropdown > .menuItem:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.settingsDropdown > .divided { margin-top: var(--space-2); border-top: 1px solid var(--color-line-subtle); }
+.dropdownSection { margin-top: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-2); border-top: 1px solid var(--color-line-subtle); }

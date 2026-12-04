@@ -86,6 +86,34 @@ describe("HomeBannerManager", () => {
     expect(body.localizations.en.desktopAssetId).toBeNull();
   });
 
+  it("gives an ad one upload card per ratio and saves the square and portrait asset ids", async () => {
+    const data = fixture();
+    const square = { ...asset("77777777-7777-4777-8777-777777777777"), width: 1200, height: 1200 };
+    const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input) === "/api/admin/image-assets") return Response.json({ asset: square }, { status: 201 });
+      if (init?.method === "POST") return Response.json({ ...data, items: [{ ...data.items[0], revision: 2 }, data.items[1]] });
+      return Response.json(data);
+    });
+    vi.stubGlobal("fetch", fetcher);
+    render(<HomeBannerManager locale="ko" role="operator" />);
+    await screen.findByDisplayValue("카라 LIVE");
+    expect(screen.queryByRole("region", { name: /정사각 이미지/ })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole("combobox", { name: "분류" }), { target: { value: "ad" } });
+    expect(screen.getAllByRole("region", { name: "넓은 가로 이미지 · PC (2720 x 384)" })).toHaveLength(2);
+    expect(screen.getAllByRole("region", { name: /세로 이미지 \(선택 · 720 x 1200/ })).toHaveLength(2);
+    const squareCards = screen.getAllByRole("region", { name: /정사각 이미지/ });
+    fireEvent.change(within(squareCards[0]).getByLabelText("이미지 업로드"), { target: { files: [new File(["image"], "square.jpg", { type: "image/jpeg" })] } });
+    await within(squareCards[0]).findByRole("img");
+    fireEvent.click(screen.getByRole("button", { name: "초안 저장" }));
+    await waitFor(() => expect(fetcher.mock.calls.some(([input, init]) => init?.method === "POST" && String(input) === "/api/admin/home-banners")).toBe(true));
+    const saveCall = fetcher.mock.calls.find(([input, init]) => init?.method === "POST" && String(input) === "/api/admin/home-banners");
+    const body = JSON.parse(String(saveCall?.[1]?.body));
+    expect(body.category).toBe("ad");
+    expect(body.localizations.ko.squareAssetId).toBe(square.id);
+    expect(body.localizations.ko.portraitAssetId).toBeNull();
+    expect(body.localizations.en.squareAssetId).toBeNull();
+  });
+
   it("uploads an MP4 + WebM pair as the wide loop, keeps the square loop locked until then, and saves both paths", async () => {
     const data = fixture();
     const loop = "/public-assets/cms-assets/home-banners/video/admin-0123456789abcdef0123456789abcdef";

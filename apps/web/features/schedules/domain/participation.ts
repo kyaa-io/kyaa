@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { songSelectionSchema } from "@/features/live-submissions/domain/song";
 import { scheduleInstant } from "./schedule-time";
+import { commerceBroadcastSchema } from "@/features/commerce/domain/commerce";
 
 export const uuid = z.string().uuid();
 export const instant = z.iso.datetime({ offset: true });
@@ -49,6 +50,10 @@ export const artistLinkSchema = z.object({ slug: creatorSlug, name: z.string(), 
 export const scheduleSchema = z.object({ ...common, endsAt: instant, id: uuid, celebrityId: uuid, celebritySlug: creatorSlug, celebrityName: z.string(),
   title, description: z.string(), officialSourceUrl: httpsUrl, status: z.enum(["published", "cancelled"]), revision: z.number().int().positive(),
   subscribed: z.boolean().nullable(), detailHref: z.string().startsWith("/live/calendar/schedules/") }).strict();
+/** The detail page's schedule: the imported live-commerce broadcast it came from, if any, and that creator's other broadcasts. */
+export const scheduleDetailSchema = scheduleSchema.safeExtend({ creatorImageUrl: z.string().regex(/^(\/images\/[A-Za-z0-9_./-]+|https:\/\/\S+)$/).nullable().catch(null),
+  broadcast: commerceBroadcastSchema.nullable(), otherBroadcasts: z.array(commerceBroadcastSchema).max(4) }).strict();
+export type ScheduleDetail = z.infer<typeof scheduleDetailSchema>;
 export const officialScheduleImportSchema = scheduleSchema.pick({
   kind: true, title: true, startsAt: true, endsAt: true, timeZone: true,
   location: true, participationInstructions: true, description: true,

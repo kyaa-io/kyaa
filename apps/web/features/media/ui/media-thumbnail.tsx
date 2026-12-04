@@ -28,9 +28,12 @@ export function MediaThumbnail({ image, href, kind, source, locale, priority = f
   const legacyCandidates = barFree
     ? [image && !LETTERBOXED_YOUTUBE_COVER.test(image) ? image : null, `${youtubeCover}/hq720.jpg`, `${youtubeCover}/mqdefault.jpg`]
     : [image, videoThumbnailUrl(href), youtubeCover ? `${youtubeCover}/mqdefault.jpg` : null];
+  // Shorts: the wide covers carry the vertical frame between blurred bars; oardefault is the original 9:16 cover (404 for wide videos).
+  const originalRatioCover = youtubeCover && !backdrop ? `${youtubeCover}/oardefault.jpg` : null;
   const galleryCandidates = youtubeCover
     ? [
       preferredStored,
+      originalRatioCover,
       `${youtubeCover}/maxresdefault.jpg`,
       `${youtubeCover}/hq720.jpg`,
       `${youtubeCover}/mqdefault.jpg`,
@@ -46,6 +49,7 @@ export function MediaThumbnail({ image, href, kind, source, locale, priority = f
   const local = src.startsWith("/") && !src.startsWith("//") && !src.startsWith("/api/");
   const picture = <Image src={src} width={640} height={360} alt="" unoptimized={!local} sizes={local ? "(max-width: 767px) 50vw, 320px" : undefined} referrerPolicy="no-referrer" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined}
     data-media-portrait={dimensions && dimensions.height > dimensions.width || undefined}
+    data-media-landscape={dimensions && dimensions.width > dimensions.height || undefined}
     style={dimensions ? { aspectRatio: `${dimensions.width} / ${dimensions.height}` } : undefined}
     // YouTube answers a missing size with a 120×90 grey placeholder; treat it as a failure and try the next cover.
     onLoad={event => {
@@ -56,7 +60,7 @@ export function MediaThumbnail({ image, href, kind, source, locale, priority = f
         setFailed(previous => [...previous, src]);
         return;
       }
-      if (kind !== "photos" && !id && naturalWidth > 0) setDimensions({ width: naturalWidth, height: naturalHeight });
+      if (kind !== "photos" && (!id || src === originalRatioCover) && naturalWidth > 0) setDimensions({ width: naturalWidth, height: naturalHeight });
     }}
     onError={() => { setDimensions(undefined); setFailed(previous => [...previous, src]); }} />;
   return backdrop ? <><MediaBackdrop src={src} />{picture}</> : picture;

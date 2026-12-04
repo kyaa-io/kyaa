@@ -1,0 +1,49 @@
+/* Live schedule detail (LIVE-SCHEDULE-DETAIL-IMPL-1204). 390: picture, body, creator in one column.
+   1024+: picture and creator in a 360 column on the left, the body on the right in the 720 reading band. */
+.page { display: grid; gap: var(--space-3); width: min(calc(var(--rail-md) + var(--col-gap) + var(--band-read)), calc(100% - 2 * var(--shell-inset))); margin: 0 auto; padding: var(--fan-page-top) 0 var(--space-12); color: var(--color-ink); }
+.page > a:first-child { justify-self: start; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "body" "creator" "others"; gap: var(--fan-section-gap); align-items: start; }
+.layout:not([data-hero]) { grid-template-areas: "body" "creator" "others"; }
+/* 390: the two columns dissolve so the order is picture, body, creator, other broadcasts. */
+.side, .main { display: contents; }
+.page:has(> .layout:not([data-hero])) { width: min(var(--band-read), calc(100% - 2 * var(--shell-inset))); }
+.hero { grid-area: hero; display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius-card); }
+.hero > img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; }
+.body { grid-area: body; display: grid; gap: var(--space-4); min-width: 0; }
+.body > h1 { margin: 0; overflow-wrap: anywhere; word-break: keep-all; }
+
+.source { display: flex; align-items: center; gap: var(--space-2); min-height: var(--min-target); }
+.logo { flex: none; width: 24px; height: 24px; border-radius: 50%; object-fit: contain; }
+.sourceText { display: flex; align-items: center; gap: var(--space-2); min-width: 0; white-space: nowrap; }
+.sourceText > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sourceText > * + *::before { content: "·"; margin-right: var(--space-2); }
+.brand { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-ink); text-decoration: none; }
+.share { margin-left: auto; }
+
+.when { display: flex; align-items: center; gap: var(--space-3); }
+.tile { flex: none; display: grid; justify-items: center; padding: var(--space-1) var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius-small); }
+.tileDay { font-variant-numeric: tabular-nums; }
+.whenText { display: grid; gap: var(--space-1); min-width: 0; }
+.countdown { color: var(--color-accent-ink); font-variant-numeric: tabular-nums; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); margin: 0; }
+.facts dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.description { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.others { grid-area: others; display: grid; min-width: 0; }
+
+.creator { grid-area: creator; display: flex; align-items: center; gap: var(--space-3); min-height: var(--min-target); padding: var(--space-3) 0; border-top: 1px solid var(--color-line); color: var(--color-ink); text-decoration: none; }
+.creatorName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.creatorLink { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-muted); }
+.page :is(a, button):focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .brand:hover, .creator:hover .creatorName { color: var(--color-accent-ink); } }
+
+@media (min-width: 64rem) {
+  .layout[data-hero] { grid-template-columns: var(--rail-md) minmax(0, 1fr); grid-template-areas: none; column-gap: var(--col-gap); }
+  .layout[data-hero] > :is(.side, .main) { display: grid; align-content: start; min-width: 0; }
+  .layout[data-hero] > .side { gap: var(--space-4); }
+  .layout[data-hero] > .main { gap: var(--fan-section-gap); }
+  .layout[data-hero] :is(.hero, .body, .creator, .others) { grid-area: auto; }
+  .hero { aspect-ratio: 1; }
+}

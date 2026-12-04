@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { StrictMode, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AccessibleOverlay } from "./accessible-overlay";
@@ -257,5 +257,261 @@ describe("AccessibleOverlay history", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     await waitFor(() => expect(back).toHaveBeenCalledTimes(1));
     back.mockRestore();
+  });
+});
+
+describe("BottomSheet wheel pull-down", () => {
+  function Sheet({ onClose, variant = "bottom-sheet", busy = false }: { onClose: () => void; variant?: "bottom-sheet" | "drawer"; busy?: boolean }) {
+    return <AccessibleOverlay open onClose={onClose} labelledBy="sheet-title" backdropClassName="backdrop" contentClassName="sheet" variant={variant} contentAs="section" trackHistory={false} busy={busy}>
+      <h2 id="sheet-title">Settings</h2>
+      <div data-testid="scroller" style={{ overflowY: "auto" }}><p>Row</p></div>
+    </AccessibleOverlay>;
+  }
+
+  async function openSheet(props: Parameters<typeof Sheet>[0]) {
+    render(<Sheet {...props} />);
+    const sheet = await screen.findByRole("dialog", { name: "Settings" });
+    sheet.getBoundingClientRect = () => ({ height: 400, width: 390, top: 400, left: 0, bottom: 800, right: 390, x: 0, y: 400, toJSON: () => ({}) });
+    return sheet;
+  }
+
+  beforeEach(() => {
+    Object.defineProperty(window, "scrollTo", { configurable: true, value: vi.fn() });
+  });
+
+  it("follows an upward wheel (pull down) at the top and closes past a quarter of its height", async () => {
+    const onClose = vi.fn();
+    const sheet = await openSheet({ onClose });
+    vi.useFakeTimers();
+    try {
+      fireEvent.wheel(screen.getByText("Row"), { deltaY: -60 });
+      expect(sheet.style.transform).toBe("translateY(60px)");
+      fireEvent.wheel(screen.getByText("Row"), { deltaY: -60 });
+      expect(sheet.style.transform).toBe("translateY(120px)");
+      vi.advanceTimersByTime(160);
+      expect(sheet.style.transform).toBe("translateY(400px)");
+      expect(onClose).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(200);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("springs back without closing when pulled less than a quarter, and a downward wheel takes the pull back first", async () => {
+    const onClose = vi.fn();
+    const sheet = await openSheet({ onClose });
+    vi.useFakeTimers();
+    try {
+      fireEvent.wheel(sheet, { deltaY: -80 });
+      fireEvent.wheel(sheet, { deltaY: 30 });
+      expect(sheet.style.transform).toBe("translateY(50px)");
+      vi.advanceTimersByTime(600);
+      expect(sheet.style.transform).toBe("");
+      expect(onClose).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("leaves the wheel to the content while it can still scroll up, for the whole gesture", async () => {
+    const onClose = vi.fn();
+    const sheet = await openSheet({ onClose });
+    const scroller = screen.getByTestId("scroller");
+    scroller.scrollTop = 40;
+    vi.useFakeTimers();
+    try {
+      const notCancelled = fireEvent.wheel(scroller, { deltaY: -40 });
+      expect(notCancelled).toBe(true);
+      // The momentum reaches the top inside the same gesture: the sheet still stays put.
+      scroller.scrollTop = 0;
+      fireEvent.wheel(scroller, { deltaY: -40 });
+      expect(sheet.style.transform).toBe("");
+      // A new gesture starting at the top pulls.
+      vi.advanceTimersByTime(200);
+      fireEvent.wheel(scroller, { deltaY: -40 });
+      expect(sheet.style.transform).toBe("translateY(40px)");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("ignores the wheel on a drawer and while busy", async () => {
+    const onClose = vi.fn();
+    const drawer = await openSheet({ onClose, variant: "drawer" });
+    fireEvent.wheel(drawer, { deltaY: -300 });
+    expect(drawer.style.transform).toBe("");
+    cleanup();
+    const busy = await openSheet({ onClose, busy: true });
+    fireEvent.wheel(busy, { deltaY: -300 });
+    expect(busy.style.transform).toBe("");
+  });
+
+  it("still closes on Escape", async () => {
+    const onClose = vi.fn();
+    await openSheet({ onClose });
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("BottomSheet touch pull-down", () => {
+  function Sheet({ onClose, onRow = () => {} }: { onClose: () => void; onRow?: () => void }) {
+    return <AccessibleOverlay open onClose={onClose} labelledBy="sheet-title" backdropClassName="backdrop" contentClassName="sheet" variant="bottom-sheet" contentAs="section" trackHistory={false}>
+      <header data-testid="head"><h2 id="sheet-title">Settings</h2></header>
+      <div data-testid="scroller" style={{ overflowY: "auto" }}><button type="button" onClick={onRow}>Row</button><input aria-label="Name" /></div>
+    </AccessibleOverlay>;
+  }
+
+  async function openSheet(props: Parameters<typeof Sheet>[0]) {
+    render(<Sheet {...props} />);
+    const sheet = await screen.findByRole("dialog", { name: "Settings" });
+    sheet.getBoundingClientRect = () => ({ height: 400, width: 390, top: 400, left: 0, bottom: 800, right: 390, x: 0, y: 400, toJSON: () => ({}) });
+    return sheet;
+  }
+
+  /** jsdom has no PointerEvent: build one with the fields the sheet reads, including a controllable time stamp. */
+  function pointer(target: Element, type: string, y: number, t: number, pointerType = "touch") {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperties(event, {
+      pointerId: { value: 1 },
+      pointerType: { value: pointerType },
+      clientY: { value: y },
+      timeStamp: { value: t },
+    });
+    target.dispatchEvent(event);
+  }
+
+  beforeEach(() => {
+    Object.defineProperty(window, "scrollTo", { configurable: true, value: vi.fn() });
+  });
+
+  it("follows the finger 1:1 from the head, dims the backdrop in step, and closes past a quarter of its height", async () => {
+    const onClose = vi.fn();
+    const sheet = await openSheet({ onClose });
+    const head = screen.getByTestId("head");
+    vi.useFakeTimers();
+    try {
+      pointer(head, "pointerdown", 100, 0);
+      pointer(head, "pointermove", 110, 200);
+      pointer(head, "pointermove", 160, 400);
+      expect(sheet.style.transform).toBe("translateY(60px)");
+      expect(sheet.parentElement!.style.backgroundColor).toContain("85%");
+      pointer(head, "pointermove", 220, 800);
+      expect(sheet.style.transform).toBe("translateY(120px)");
+      pointer(head, "pointerup", 230, 1000);
+      expect(sheet.style.transform).toBe("translateY(400px)");
+      vi.advanceTimersByTime(200);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("springs back on a slow short pull, but a quick flick closes", async () => {
+    const onClose = vi.fn();
+    const sheet = await openSheet({ onClose });
+    const head = screen.getByTestId("head");
+    vi.useFakeTimers();
+    try {
+      pointer(head, "pointerdown", 100, 0);
+      pointer(head, "pointermove", 110, 100);
+      pointer(head, "pointermove", 150, 600);
+      pointer(head, "pointerup", 150, 900);
+      expect(sheet.style.transform).toBe("");
+      expect(sheet.parentElement!.style.backgroundColor).toBe("");
+      vi.advanceTimersByTime(600);
+      expect(onClose).not.toHaveBeenCalled();
+
+      // A flick whose lift lands a moment after the last move still counts.
+      pointer(head, "pointerdown", 100, 2000);
+      pointer(head, "pointermove", 125, 2010);
+      pointer(head, "pointermove", 150, 2045);
+      pointer(head, "pointerup", 150, 2105);
+      expect(sheet.style.transform).toBe("translateY(400px)");
+      vi.advanceTimersByTime(200);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not count a pull that stopped before the lift as a flick", async () => {
+    const onClose = vi.fn();
+    const sheet = await openSheet({ onClose });
+    const head = screen.getByTestId("head");
+    pointer(head, "pointerdown", 100, 0);
+    pointer(head, "pointermove", 125, 20);
+    pointer(head, "pointermove", 150, 40);
+    pointer(head, "pointerup", 150, 400);
+    expect(sheet.style.transform).toBe("");
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("can be caught again while springing back", async () => {
+    const onClose = vi.fn();
+    const sheet = await openSheet({ onClose });
+    const head = screen.getByTestId("head");
+    pointer(head, "pointerdown", 100, 0);
+    pointer(head, "pointermove", 110, 100);
+    pointer(head, "pointermove", 170, 600);
+    pointer(head, "pointerup", 170, 900);
+    expect(sheet.style.transform).toBe("");
+    // Caught right away: the finger keeps the sheet from where it is and moves it with no new slop.
+    const computed = window.getComputedStyle;
+    const midFlight = vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => element === sheet
+      ? { ...computed(element, pseudo), transform: "matrix(1, 0, 0, 1, 0, 40)" } as CSSStyleDeclaration
+      : computed(element, pseudo));
+    pointer(head, "pointerdown", 180, 1000);
+    midFlight.mockRestore();
+    expect(sheet.style.transform).toBe("translateY(40px)");
+    pointer(head, "pointermove", 183, 1100);
+    expect(sheet.style.transform).toBe("translateY(43px)");
+    pointer(head, "pointerup", 183, 1500);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("pulls from the content only when it is at the top, and leaves upward swipes and fields alone", async () => {
+    const onClose = vi.fn();
+    const onRow = vi.fn();
+    const sheet = await openSheet({ onClose, onRow });
+    const scroller = screen.getByTestId("scroller");
+    const row = screen.getByRole("button", { name: "Row" });
+    scroller.scrollTop = 40;
+    pointer(row, "pointerdown", 100, 0);
+    pointer(row, "pointermove", 200, 100);
+    expect(sheet.style.transform).toBe("");
+    pointer(row, "pointerup", 200, 200);
+
+    scroller.scrollTop = 0;
+    pointer(row, "pointerdown", 300, 300);
+    pointer(row, "pointermove", 250, 400);
+    expect(sheet.style.transform).toBe("");
+    pointer(row, "pointerup", 250, 500);
+
+    pointer(screen.getByRole("textbox", { name: "Name" }), "pointerdown", 100, 600);
+    pointer(screen.getByRole("textbox", { name: "Name" }), "pointermove", 200, 700);
+    expect(sheet.style.transform).toBe("");
+    pointer(screen.getByRole("textbox", { name: "Name" }), "pointerup", 200, 800);
+
+    pointer(row, "pointerdown", 100, 900);
+    pointer(row, "pointermove", 104, 950);
+    expect(sheet.style.transform).toBe("");
+    pointer(row, "pointermove", 130, 1000);
+    expect(sheet.style.transform).toBe("translateY(30px)");
+    pointer(row, "pointerup", 130, 1500);
+    // The lift after a drag is not a tap on the row.
+    fireEvent.click(row);
+    expect(onRow).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("does not drag with the mouse", async () => {
+    const onClose = vi.fn();
+    const sheet = await openSheet({ onClose });
+    const head = screen.getByTestId("head");
+    pointer(head, "pointerdown", 100, 0, "mouse");
+    pointer(head, "pointermove", 300, 100, "mouse");
+    expect(sheet.style.transform).toBe("");
   });
 });
