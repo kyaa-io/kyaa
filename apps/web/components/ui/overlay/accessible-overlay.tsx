@@ -153,6 +153,98 @@ function isTopOverlay(host: HTMLElement) {
   return overlayHosts.at(-1) === host;
 }
 
+// 휠로 끌어내리기: 이만큼(시트 높이 비율) 내려간 채 휠이 멈추면 닫는다(Vaul과 같은 25%). 휠 사이 간격이 이보다 길면 한 동작이 끝난 것으로 본다.
+const WHEEL_CLOSE_RATIO = 0.25;
+const WHEEL_IDLE_MS = 160;
+const WHEEL_SETTLE_MS = 240;
+
+/** 대상에서 시트까지 올라가며, 위로 더 스크롤할 수 있는 칸이 하나라도 있으면 true. */
+function canScrollUp(target: EventTarget | null, content: HTMLElement) {
+  for (let node = target instanceof Element ? target : null; node; node = node.parentElement) {
+    if (node instanceof HTMLElement && node.scrollTop > 0) {
+      const overflowY = window.getComputedStyle(node).overflowY;
+      if (overflowY === "auto" || overflowY === "scroll") return true;
+    }
+    if (node === content) break;
+  }
+  return false;
+}
+
+/**
+ * 바닥 시트를 PC의 휠·트랙패드로 끌어내린다. 내용이 맨 위일 때 아래로 당기면(deltaY < 0, 손가락으로 끌어내리는 방향) 시트가 그만큼 따라 내려가고,
+ * 휠이 멈췄을 때 높이의 25% 넘게 내려가 있으면 닫고, 아니면 제자리로 돌아간다. 내용이 스크롤되는 동안은 손대지 않는다.
+ */
+function useWheelPullDown(contentRef: RefObject<HTMLElement | null>, host: HTMLElement | null, enabled: boolean, closeRef: RefObject<() => void>) {
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content || !host || !enabled) return;
+    const sheet = content;
+    const activeHost = host;
+    let offset = 0;
+    let gestureCanPull = true;
+    let idle: number | undefined;
+    let settle: number | undefined;
+    let closing = false;
+
+    function place(next: number, animate: boolean) {
+      offset = next;
+      sheet.style.transition = animate ? `transform ${WHEEL_SETTLE_MS}ms cubic-bezier(.2, .8, .2, 1)` : "none";
+      sheet.style.transform = next > 0 ? `translateY(${next}px)` : "";
+      if (next > 0) sheet.dataset.wheelPull = "";
+      else delete sheet.dataset.wheelPull;
+    }
+
+    function release() {
+      idle = undefined;
+      gestureCanPull = true;
+      if (offset <= 0) return;
+      const height = sheet.getBoundingClientRect().height;
+      if (offset >= height * WHEEL_CLOSE_RATIO) {
+        closing = true;
+        place(Math.max(height, offset), true);
+        settle = window.setTimeout(() => {
+          closeRef.current();
+          // 부모가 닫지 않았으면(바쁨 등) 시트를 제자리로 돌려 화면 밖에 남지 않게 한다.
+          closing = false;
+          if (sheet.isConnected) place(0, false);
+        }, WHEEL_SETTLE_MS);
+        return;
+      }
+      place(0, true);
+    }
+
+    function handleWheel(event: WheelEvent) {
+      if (closing) {
+        event.preventDefault();
+        return;
+      }
+      if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || !isTopOverlay(activeHost)) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? sheet.clientHeight : 1;
+      const delta = event.deltaY * unit;
+      window.clearTimeout(idle);
+      idle = window.setTimeout(release, WHEEL_IDLE_MS);
+      if (offset === 0) {
+        // 이번 동작에서 내용이 먼저 스크롤됐으면(위로 올리다 맨 위에 닿은 관성 포함) 시트를 끌지 않는다.
+        if (delta >= 0 || canScrollUp(event.target, sheet)) {
+          if (delta !== 0) gestureCanPull = false;
+          return;
+        }
+        if (!gestureCanPull) return;
+      }
+      event.preventDefault();
+      const height = sheet.getBoundingClientRect().height;
+      place(Math.min(height, Math.max(0, offset - delta)), false);
+    }
+
+    sheet.addEventListener("wheel", handleWheel, { passive: false });
+    return () => {
+      sheet.removeEventListener("wheel", handleWheel);
+      window.clearTimeout(idle);
+      window.clearTimeout(settle);
+    };
+  }, [closeRef, contentRef, enabled, host]);
+}
+
 function isVisibleFocusable(element: HTMLElement) {
   if (element.hidden || element.closest("[hidden], [aria-hidden=\"true\"], [inert]")) return false;
   const style = window.getComputedStyle(element);
@@ -217,6 +309,7 @@ export function AccessibleOverlay({
   }, [onClose]);
 
   useOverlayHistoryEntry(open && trackHistory, closeRef, navigatingRef);
+  useWheelPullDown(contentRef, host, variant === "bottom-sheet" && !busy, closeRef);
 
   useLayoutEffect(() => {
     if (!open) return;
