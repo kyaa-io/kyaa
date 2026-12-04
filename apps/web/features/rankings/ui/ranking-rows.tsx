@@ -432,14 +432,17 @@ export function FanRows({ locale, ranking, metric, show, fill, scope, guest = fa
     const id = `rank-${scope}-fans-${row.rank}`;
     const open = openKey === keys[i];
     const value = fanValue(row, metric);
+    const hidesValue = metric === "stamps" && !row.isMe && (period !== "all" || row.score === null);
     const displayRank = ranks[i]!;
     const ref = row.profileRef;
     const totals = fanStats(locale, row, metric);
     const gap = row.isMe && i > 0 ? ranking.me?.gapToFirst ?? gapToFirst(false, value, top) : null;
     const summary = metric === "stamps" ? [
       totals.find(cell => cell.key === "tier") ?? { key: "tier", label: rankingsText(locale, "rkPanelTier"), value: "—" },
-      { key: "favorite", label: rankingsText(locale, "rkPanelFavorite"), value: row.favorite?.name ?? "—", icon: row.favorite && <CreatorAvatar slug={row.favorite.slug} src={row.favorite.imageUrl} photos={undefined} size={16}/> },
+      { key: "favorite", label: rankingsText(locale, "rkPanelFavorite"), value: row.favorite?.name ?? "—", icon: row.favorite && <CreatorAvatar slug={row.favorite.slug} src={row.favorite.imageUrl} photos={undefined} size={16}/>, ...(row.favorite ? { href: creatorHomeHref(row.favorite.slug, locale) } : {}) },
       { key: "tickets", label: rankingsText(locale, "rkPanelTickets"), value: row.tickets?.toLocaleString(locale) ?? "—", unit: "tickets" as const },
+      // 제보 197331: the row's number again under a word, so the stamp mark is named once. Same value and same hiding as the row (12/03 196844: another fan's count shows only on the all-time list).
+      { key: "stamps", label: rankingsText(locale, "rkPanelFanStamps"), value: hidesValue ? "—" : value.toLocaleString(locale), unit: "stamps" as const },
     ] : totals;
     const detail = metric === "stamps" ? [
       ...summary,
@@ -466,7 +469,7 @@ export function FanRows({ locale, ranking, metric, show, fill, scope, guest = fa
             <span className={styles.nameLine}><span className={styles.name} title={row.nickname} data-source-text="">{row.nickname}</span><AuthorTierBadge tier={row.tier} stageKey={row.stage} locale={locale} /></span>
           </span>
         </NameTarget>
-        <span className={styles.value}>{metric === "stamps" && !row.isMe && (period !== "all" || row.score === null) ? null : <Main locale={locale} metric={metric} value={value} delay={rowDelay(i)} gain={dayGainMark(period, metric === "stamps" && !row.isMe ? null : row.dayGain)} />}</span>
+        <span className={styles.value}>{hidesValue ? null : <Main locale={locale} metric={metric} value={value} delay={rowDelay(i)} gain={dayGainMark(period, metric === "stamps" && !row.isMe ? null : row.dayGain)} />}</span>
       </RowFace>
       {open ? <RankRowPanel id={`${id}-panel`} kind="fan" row={row} days={days} locale={locale} gap={gapToFirst(i === 0 && ranking.rows[0] === row, value, top)} unit={metric === "stamps" || metric === "points" ? metric : "hearts"} extra={summary} /> : null}
     </li>;

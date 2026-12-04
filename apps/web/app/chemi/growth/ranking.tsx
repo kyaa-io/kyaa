@@ -69,7 +69,7 @@ function Results({character,locale,period,terms}: {character:string; locale:stri
   function entry(place:number,row?:Row) {
     return <RankingRow key={place} vacantLabel={terms[5]!} row={{
       id:String(place),place,name:row?.name || terms[6]!,avatar:row?.avatar ?? undefined,
-      initial:row?.name ? undefined : null,change:0,isMe:row?.mine,vacant:row ? undefined : true,
+      change:0,isMe:row?.mine,vacant:row ? undefined : true,
       record:row ? growthStep(row.total,locale).chip + " · " + row.score.toLocaleString(locale) + " EXP" : "",
     }} />;
   }

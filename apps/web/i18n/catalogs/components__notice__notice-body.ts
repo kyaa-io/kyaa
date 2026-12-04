@@ -13,5 +13,17 @@ export const messages = {
     "fr": "s’ouvre dans une nouvelle fenêtre",
     ru: "открывается в новом окне"
 
+  },
+  "mSourceViewOn": {
+    "ja": "{0}で見る",
+    "zh-Hans": "在 {0} 上查看",
+    "zh-Hant": "在 {0} 上查看",
+    "es": "Ver en {0}",
+    "id": "Lihat di {0}",
+    "vi": "Xem trên {0}",
+    "th": "ดูบน {0}",
+    "pt": "Ver no {0}",
+    "fr": "Voir sur {0}",
+    ru: "Смотреть в {0}"
   }
 } satisfies Record<string, TranslatedMessage>;

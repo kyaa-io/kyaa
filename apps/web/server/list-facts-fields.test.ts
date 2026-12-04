@@ -75,7 +75,7 @@ describe("comment reply counts", () => {
     const api = createContentHandlers(deps);
     const response = await api.comments(req(`/api/posts/${post}/comments?fields=replies`), post);
     expect(response.status).toBe(200);
-    expect(rpc).toHaveBeenLastCalledWith("read_fan_post_comments_replies", expect.objectContaining({ p_app_user_id: me, p_post_id: post }));
+    expect(rpc).toHaveBeenCalledWith("read_fan_post_comments_replies", expect.objectContaining({ p_app_user_id: me, p_post_id: post }));
     expect((await response.json()).items[0].replyCount).toBe(2);
     rpc.mockResolvedValue({ items: [], hasMore: false });
     await api.comments(req(`/api/posts/${post}/comments`), post);

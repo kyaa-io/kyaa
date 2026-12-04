@@ -339,7 +339,7 @@ function Rankings({
           >
             <b>{row.place}</b>
             <span className={styles.avatar} aria-hidden="true">
-              <RankAvatar nickname={row.nickname} url={row.avatarUrl} />
+              <RankAvatar url={row.avatarUrl} />
             </span>
             <span>
               {lobby ? <FanText role="item">{rankName(row.nickname, locale)}</FanText> : rankName(row.nickname, locale)}

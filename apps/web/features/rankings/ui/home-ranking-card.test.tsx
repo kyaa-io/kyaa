@@ -94,7 +94,7 @@ it("signed out: five rows per group, an opened row's picture and name lead to si
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-it("shows movement as a triangle right after the rank number on one line, no 신규 mark, no weekly column; another fan's open panel contains only the three public fields", async () => {
+it("shows movement as a triangle right after the rank number on one line, no 신규 mark, no weekly column; another fan's open panel contains only the four public fields", async () => {
   stub(fans([fanRow(1, { dayGain: 0, weekGain: 999, delta: 2 }), fanRow(2, { dayGain: -3 }), fanRow(3, { dayGain: null, isNew: true })]));
   const { container } = render(<HomeRankingCard locale="ko" />);
   await screen.findAllByText("팬1");
@@ -107,7 +107,12 @@ it("shows movement as a triangle right after the rank number on one line, no 신
   expect(rows[2]!.querySelector("[data-delta-cell]")).toBeNull();
   expect(rows[0]!.textContent).not.toContain("999");
   fireEvent.click(rows[1]!.querySelector("button")!);
-  expect(Array.from(rows[1]!.querySelectorAll("[data-rank-panel] dt"), cell => cell.textContent)).toEqual(["등급", "최애", "응모권"]);
+  expect(Array.from(rows[1]!.querySelectorAll("[data-rank-panel] dt"), cell => cell.textContent)).toEqual(["등급", "최애", "응모권", "스탬프"]);
+  // 제보 197331: the stamp cell names the row's mark and repeats the row's own number — or "—" where the row hides another fan's count (12/03 196844).
+  const stampCell = rows[1]!.querySelectorAll("[data-rank-panel] dd")[3]!;
+  expect(stampCell.querySelector("img[data-unit='stamps']")).not.toBeNull();
+  expect(Array.from(rows[1]!.querySelectorAll("img[data-unit='stamps']")).some(img => !img.closest("[data-rank-panel]"))).toBe(true);
+  expect(stampCell.textContent).toBe("28");
 });
 
 it("passes the original signed profile reference without replacing its stored rank", async () => {
@@ -235,6 +240,19 @@ it("highlights only a changed score once for 480ms and skips reduced motion", as
   }
 });
 
+it("제보 197331: on the today list another fan's stamp cell is a dash, like the row's hidden number (12/03 196844); my own row shows mine", async () => {
+  const answers = { all: fans([fanRow(1, { nickname: "가" }), fanRow(2, { nickname: "나", isMe: true })]), day: fans([fanRow(1, { nickname: "가", score: 5 }), fanRow(2, { nickname: "나", isMe: true, score: 3 })]) };
+  vi.stubGlobal("fetch", vi.fn(async (url: RequestInfo | URL) => Response.json(String(url).includes("kind=fans") ? (String(url).includes("period=day") ? answers.day : answers.all) : creators())));
+  const { container } = render(<HomeRankingCard locale="ko" />);
+  await screen.findByText("가");
+  fireEvent.click(screen.getAllByRole("button", { name: "오늘" }).find((b) => b.closest("nav"))!);
+  await waitFor(() => expect(container.querySelector("[data-column='fans'] [data-me] img[data-unit='stamps']")).not.toBeNull());
+  const stampCell = (row: Element) => { fireEvent.click(row.querySelector("button")!); return row.querySelectorAll("[data-rank-panel] dd")[3]!.textContent; };
+  const rows = container.querySelectorAll("[data-column='fans'] [data-row='fan-rank']");
+  expect(stampCell(rows[0]!)).toBe("—");
+  expect(stampCell(rows[1]!)).toBe("3");
+});
+
 it("a period change is not a value change: no flash (and no move) when the tabs switch to an answer the cache already holds", async () => {
   auth.value = { ...auth.value, authenticated: true, user: { id: "viewer" } };
   const animate = vi.fn(() => ({ cancel() {} }) as unknown as Animation);
@@ -309,7 +327,7 @@ it("shows stamps as the stamp asset and likes as the outlined star (never a hear
   const { container } = render(<HomeRankingCard locale="ko" />);
   await screen.findByText("가");
   const main = (kind: string) => container.querySelector(`li[data-row='${kind}-rank'] [data-metric]`) as HTMLElement;
-  expect(main("fan").querySelector("img[data-unit='stamps']")).toHaveAttribute("src", expect.stringContaining("/images/stamps/stamp-count-v1.svg"));
+  expect(main("fan").querySelector("img[data-unit='stamps']")).toHaveAttribute("src", expect.stringContaining("/images/stamps/stamp-count-v2.svg"));
   expect(main("fan")).toHaveAttribute("aria-label", "스탬프 7,480개");
   expect(main("fan").textContent).toBe("7,480");
   expect(main("creator").querySelector("[data-unit='likes'][data-icon='star']")).not.toBeNull();

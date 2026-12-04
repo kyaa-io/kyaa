@@ -17,8 +17,6 @@ type RecordRow = {
   place: number;
   name: string;
   avatar?: string;
-  /** null 이면 닉네임이 없어 이름이 대체 이름이다: 원 안에 첫 글자 대신 사람 모양. */
-  initial?: null;
   change: number;
   record: string;
   isMe?: boolean;
@@ -55,7 +53,7 @@ export function RankingRow({ row, vacantLabel }: { row: RecordRow; vacantLabel: 
     <div className={styles.rankRow} ref={ref} data-me={row.isMe || undefined}>
       {row.vacant ? <VacantRank place={row.place} label={vacantLabel} avatarClassName={styles.rankAvatar} /> : <>
         <FanText role="body" data-flash-target="gain">{row.place}</FanText>
-        <span className={styles.rankAvatar} aria-hidden="true" translate="no"><RankAvatar nickname={row.initial === null ? null : row.name} url={row.avatar} /></span>
+        <span className={styles.rankAvatar} aria-hidden="true" translate="no"><RankAvatar url={row.avatar} /></span>
         <div>
           <FanText role="item" translate="no">{row.name}</FanText>
           {row.change !== 0 && (
@@ -137,7 +135,7 @@ function RankCard({ game, weekLabel, mineLabel, vacantLabel, empty, mineEmpty, s
           {game.mine && (mineIndex === -1 || mineInCollapsedOverflow) && (
             <div className={styles.rankMine}>
               <FanText role="body" data-flash-target="gain">{game.mine.place}</FanText>
-              <span className={styles.rankAvatar} aria-hidden="true" translate="no"><RankAvatar nickname={game.mine.initial === null ? null : game.mine.name} url={game.mine.avatar} /></span>
+              <span className={styles.rankAvatar} aria-hidden="true" translate="no"><RankAvatar url={game.mine.avatar} /></span>
               <FanText role="body">{mineLabel}</FanText>
               <FanText role="item" data-flash-target="value">{game.mine.record}</FanText>
             </div>

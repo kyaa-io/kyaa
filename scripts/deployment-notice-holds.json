@@ -18,6 +18,7 @@
     "release-notes/2026-11-28-home-head-donation-ad.json"
   ],
   "chemi-tab": [
+    "release-notes/2026-12-03-chemi-run-back-avatar-course.json",
     "release-notes/2026-12-02-extra-play-previous-terms.json",
     "release-notes/2026-12-01-terms-miles-revision.json",
     "release-notes/2026-11-30-mileage-name-everywhere.json",
@@ -236,5 +237,8 @@
     "release-notes/2026-12-01-pricing-tier-free-plays.json",
     "release-notes/2026-12-01-my-passport-switcher.json",
     "release-notes/2026-12-01-fan-score-one-unit.json"
+  ],
+  "instagram-post-cover": [
+    "release-notes/2026-12-04-instagram-post-cover.json"
   ]
 }

@@ -1,5 +1,7 @@
 import { z } from "zod";
+import type { JSONContent } from "@tiptap/core";
 import { noticeMedia, noticePoster } from "@/components/notice/notice-media";
+import { paragraphSourceCover } from "@/components/notice/source-cover";
 import { isPrivateNoticeImage, isStaticNoticeImage } from "@/server/notice/notice-domain";
 import type { PopularPost } from "@/features/popular-board/domain/popular-posts";
 import type { FeedItem } from "./feed";
@@ -41,6 +43,9 @@ function nodeThumbnail(node: Readonly<Record<string, unknown>>, privateImages: b
     if (isPrivateNoticeImage(src)) return privateImages ? `${src}?size=thumbnail` : null;
     return typeof src === "string" && publicNoticeMedia.test(src) ? `${src}?variant=thumbnail` : null;
   }
+  // A post brought over from Instagram or TikTok: the cover the server added to its address line (`source-cover.ts`).
+  const sourceCover = node.type === "paragraph" ? paragraphSourceCover(node as JSONContent) : null;
+  if (sourceCover) return videoCover(`${sourceCover.image}?variant=thumbnail`);
   const cover = videoNodeCover(node.type, attrs);
   return cover ? videoCover(cover) : null;
 }

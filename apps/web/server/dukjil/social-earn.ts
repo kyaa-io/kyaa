@@ -1,5 +1,6 @@
 import "server-only";
 import { dukjilActionResultSchema, type DukjilActionResult } from "@/features/passport/domain/dukjil-types";
+import { commentEarnOffersSchema, type CommentEarnOffers } from "@/features/fan-posts/domain/content";
 
 /** The four social actions that pay 1 point (EARN-SOCIAL-ACTIONS-1126). */
 export type SocialEarnAction = "comment_like" | "comment_reply" | "friend_add" | "chat";
@@ -16,6 +17,17 @@ export function awardSocialEarn(deps: EarnDependencies, actor: string, action: S
 /** The same for a chat room message the member just sent (VIEW-ROOM-EARN-1130). Opening a post or a room has its own route. */
 export function awardRoomChatEarn(deps: EarnDependencies, actor: string, messageId: string): Promise<DukjilActionResult | null> {
   return award(deps, "record_view_room_earn", actor, "room_chat", messageId);
+}
+
+/** Which of these fan post comments a heart and a reply from the actor would still pay now. Never throws; null when the read failed. */
+export async function readCommentEarnOffers(deps: EarnDependencies, actor: string, commentIds: readonly string[]): Promise<CommentEarnOffers | null> {
+  try {
+    const parsed = commentEarnOffersSchema.safeParse(await deps.rpc("read_social_earn_comment_offers", { p_actor: actor, p_comment_ids: commentIds }));
+    return parsed.success ? parsed.data : null;
+  } catch (error) {
+    console.error("social_earn_offers_failed", error instanceof Error ? error.message : "unknown");
+    return null;
+  }
 }
 
 type EarnDependencies = { rpc(name: string, args: Record<string, unknown>): Promise<unknown> };
