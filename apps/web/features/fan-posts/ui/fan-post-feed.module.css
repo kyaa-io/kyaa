@@ -1,4 +1,4 @@
-.feed { width:100%; min-width:0; scroll-margin-top:calc(var(--fan-header-height,64px) + 24px); }
+.feed { width:100%; min-width:0; scroll-margin-top:calc(var(--fan-header-height,64px) + var(--space-6)); }
 .passThrough:not([hidden]) { display:contents; }
 .toolbar { scroll-margin-top:112px; display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2) var(--space-4); }
 .filters { display:flex; gap:var(--space-2); min-width:0; max-width:100%; overflow-x:auto; padding:var(--space-1); margin:-4px; }

@@ -59,7 +59,7 @@
 }
 
 .navigation h2 {
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-1);
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-item-title-weight);
   line-height: var(--fan-metadata-leading);

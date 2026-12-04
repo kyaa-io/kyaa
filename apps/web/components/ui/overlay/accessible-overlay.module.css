@@ -37,7 +37,7 @@
   width: 100%;
   max-height: min(100dvh, 100%);
   overflow: auto;
-  padding-bottom: max(env(safe-area-inset-bottom), 16px);
+  padding-bottom: max(env(safe-area-inset-bottom), var(--space-4));
 }
 
 @keyframes overlay-fade-in {

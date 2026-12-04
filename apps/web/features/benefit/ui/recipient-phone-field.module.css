@@ -80,7 +80,7 @@
 .countryPopup {
   position: absolute;
   z-index: var(--z-dropdown, 35);
-  top: calc(100% + 8px);
+  top: calc(100% + var(--space-2));
   left: 0;
   width: min(360px, calc(100vw - 64px));
   padding: 10px;

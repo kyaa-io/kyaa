@@ -8,7 +8,7 @@
 .surface li > :is(a,button) { margin:var(--space-2) var(--space-2) var(--space-3) 0; }
 .surface form { max-width:720px; margin-block:var(--space-4); }
 .surface fieldset { gap:var(--space-4); }
-.surface label:has(input[type="checkbox"]) { display:flex; align-items:center; gap:10px; min-height:44px; font-weight:400; }
+.surface label:has(input[type="checkbox"]) { display:flex; align-items:center; gap:10px; min-height:44px; font-weight:var(--fan-body-weight); }
 .surface input[type="checkbox"] { flex:none; width:20px; height:20px; min-height:20px; margin:0; accent-color:var(--color-accent); }
 .surface :is(select,input,textarea):focus-visible { outline:2px solid var(--color-accent); outline-offset:3px; }
 .surface button[type="submit"] { justify-self:start; min-width:120px; width:auto; }
@@ -66,7 +66,7 @@
 @media(max-width:1023px){.applicationActions{grid-template-columns:1fr 1fr}.applicationFacts>div{grid-template-columns:120px minmax(0,1fr)}}
 @media(max-width:767px){.applicationFacts{gap:var(--space-2)}.applicationFacts>div{grid-template-columns:100px minmax(0,1fr);gap:var(--space-3)}.applicationActions{grid-template-columns:1fr 1fr}}
 
-.applicationDetail textarea{font-size:16px;font-weight:400;line-height:22px;padding:var(--space-4);border-color:var(--color-muted)}
+.applicationDetail textarea{font-size:16px;font-weight:var(--fan-body-weight);line-height:22px;padding:var(--space-4);border-color:var(--color-muted)}
 
 .overviewLayout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:var(--space-6);align-items:start}
 .overviewNav{display:grid;gap:var(--space-3)}
@@ -80,7 +80,7 @@
 .overviewCards a{outline:1px solid var(--color-line-subtle);outline-offset:-.5px}
 .overviewCards a>span{display:grid;gap:var(--space-1)}
 .overviewCards strong{font:inherit}
-.overviewCards small{font-size:13px;line-height:18px;font-weight:400;color:var(--color-muted)}
+.overviewCards small{font-size:13px;line-height:18px;font-weight:var(--fan-body-weight);color:var(--color-muted)}
 .overviewLayout a:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
 @media(max-width:767px){.overviewLayout{grid-template-columns:minmax(0,1fr);gap:var(--space-6)}.overviewNav{grid-template-columns:1fr 1fr;gap:var(--space-2)}.overviewNav a{padding:var(--space-2);font-size:14px;gap:var(--space-2)}.overviewNav a>svg:first-child{padding:0;width:20px}.overviewCards{gap:var(--space-3)}.overviewCards li{padding:0}.overviewCards a{padding:var(--space-3)}}
 /* jzqEs/kITlr queue pills + selected review geometry. */

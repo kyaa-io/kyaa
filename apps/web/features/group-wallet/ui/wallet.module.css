@@ -63,7 +63,7 @@
 
 /* Support reuses the wallet transaction form inside the common accessible Dialog. */
 .supportBackdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;justify-content:center;padding:var(--space-4);background:color-mix(in srgb, var(--color-ink) 40%, transparent)}
-.supportDialog{box-sizing:border-box;width:min(100%,560px);max-height:calc(100dvh - 32px);overflow:auto;background:var(--color-surface);border-radius:var(--radius-card);padding:var(--space-6);color:var(--color-ink);font-family:inherit}
+.supportDialog{box-sizing:border-box;width:min(100%,560px);max-height:calc(100dvh - var(--space-8));overflow:auto;background:var(--color-surface);border-radius:var(--radius-card);padding:var(--space-6);color:var(--color-ink);font-family:inherit}
 .supportDialogHeader{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-6)}.supportDialogHeader h2{margin:0;font-size:24px;line-height:var(--fan-metadata-leading)}.supportDialog :focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
 .embeddedSupport{display:block;padding:0}.embeddedSupport .layout{min-width:0}.embeddedSupport .panel{padding:0;border:0}.embeddedSupport .panel>h2{display:none}
 @media(max-width:767px){.supportDialog{padding:var(--space-4)}.supportDialogHeader h2{font-size:20px}}
@@ -123,7 +123,7 @@
 .historyPreview{min-width:0}
 /* 덕질 탭 내역 머리: 44 줄 안에 제목이 세로 가운데라 아래 여백을 따로 두지 않는다(제목 글자 → 카드 11, 구역 안 간격 12와 같은 눈높이). */
 .historyPreview .historyHead{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:44px;margin:0}
-.historyPreview .historyHead h2{margin:0;scroll-margin-top:calc(var(--fan-header-height,68px) + 16px);font-size:var(--fan-section-size);font-weight:var(--fan-section-weight);letter-spacing:var(--fan-heading-tracking);line-height:var(--fan-heading-leading);overflow-wrap:anywhere}
+.historyPreview .historyHead h2{margin:0;scroll-margin-top:calc(var(--fan-header-height,68px) + var(--space-4));font-size:var(--fan-section-size);font-weight:var(--fan-section-weight);letter-spacing:var(--fan-heading-tracking);line-height:var(--fan-heading-leading);overflow-wrap:anywhere}
 .historyPreview .historyHead>a,.historyPreview .historyHead>button{flex:none;margin-inline-end:calc(var(--space-2) * -1)}
 .historyPreview ul{list-style:none;padding:0;margin:0}
 .historyPreview li:last-child{border-bottom:0}

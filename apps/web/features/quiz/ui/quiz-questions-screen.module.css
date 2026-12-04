@@ -10,7 +10,7 @@
 .quizHeader p { margin-bottom:6px; color:var(--color-accent-ink); font-size:var(--fan-metadata-size); font-weight:800; }
 .quizHeader h1 { font-size:20px; font-weight:800; letter-spacing:-.03em; line-height:var(--fan-heading-leading); text-wrap:balance; }
 .quizHeader strong { flex:none; color:var(--color-muted); font-size:14px; font-variant-numeric:tabular-nums; }
-.progress { height:4px; overflow:hidden; margin-top:var(--space-5); border-radius:999rem; background:var(--color-line-subtle); }
+.progress { height:4px; overflow:hidden; margin-top:var(--space-5); border-radius:var(--radius-pill); background:var(--color-line-subtle); }
 .progress span { display:block; width:100%; height:100%; border-radius:inherit; background:var(--color-accent-ink); transform-origin:left center; transition:transform 240ms cubic-bezier(.2,0,0,1); }
 .question { margin-top:var(--space-12); }
 .question fieldset { min-width:0; margin:0; padding:0; border:0; }

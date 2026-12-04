@@ -4,7 +4,7 @@
   max-inline-size: min(42vw, 184px);
   min-height: var(--min-target);
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   padding-inline: 10px;
   border: 0;
   border-radius: var(--radius-pill);
@@ -13,7 +13,7 @@
   font: inherit;
   font-size: 14px;
   font-weight: var(--fan-item-title-weight);
-  line-height: 1.4;
+  line-height: var(--fan-metadata-leading);
   cursor: pointer;
 }
 
@@ -78,7 +78,7 @@
   min-height: 42px;
   grid-template-columns: minmax(0, 1fr) 18px;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   padding: 9px 10px;
   border-radius: var(--radius-small);
   font-size: 14px;

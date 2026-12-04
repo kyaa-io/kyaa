@@ -23,7 +23,7 @@
 .back svg { width: var(--fan-action-icon-size); }
 .surface :is(a, button, input):focus-visible { outline: 3px solid var(--color-ink, var(--color-ink)); outline-offset: 3px; }
 @media (max-width: 640px) {
-  .page { width: calc(100% - 32px); padding-top: var(--space-5); }
+  .page { width: calc(100% - var(--space-8)); padding-top: var(--space-5); }
   .card { padding: var(--space-5) var(--space-4); }
   .card button, .page > button { width: 100%; }
 }

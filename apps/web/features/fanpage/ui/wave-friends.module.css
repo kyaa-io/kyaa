@@ -23,7 +23,7 @@
 .problem { font-size: 16px; line-height: 1.6; }
 .state { display: grid; gap: var(--space-4); justify-items: start; padding-block: var(--space-4); }
 .backdrop { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: var(--space-4); background: color-mix(in srgb, var(--color-ink) 40%, transparent); }
-.dialog { font-family:inherit; width: min(100%, 480px); min-width: 0; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; border-radius: 20px; background: white; color: var(--color-ink); padding: var(--space-6); box-shadow: 0 20px 70px color-mix(in srgb, var(--color-ink) 16%, transparent); }
+.dialog { font-family:inherit; width: min(100%, 480px); min-width: 0; max-height: calc(100dvh - var(--space-8)); overflow-y: auto; overscroll-behavior: contain; border-radius: 20px; background: white; color: var(--color-ink); padding: var(--space-6); box-shadow: 0 20px 70px color-mix(in srgb, var(--color-ink) 16%, transparent); }
 .dialogHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-5); }
 .dialogHeader h2 { min-width: 0; margin: 6px 0 0; font-size: 20px; line-height: var(--fan-body-leading); font-weight: var(--fan-item-title-weight); overflow-wrap: anywhere; }
 .close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--color-soft); color: inherit; cursor: pointer; }

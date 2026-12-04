@@ -21,7 +21,7 @@
 .eyebrow{color:var(--color-text-muted,var(--color-muted));font-size:var(--fan-metadata-size);font-weight:var(--fan-item-title-weight);letter-spacing:.06em}
 .eventActions{grid-template-columns:1fr;gap:var(--space-1)}
 .backdrop{position:fixed;inset:0;z-index:var(--z-backdrop);display:grid;place-items:center;padding:var(--space-6);background:color-mix(in srgb, var(--color-ink) 48%, transparent)}
-.modal{position:relative;width:min(440px,100%);max-height:calc(100dvh - 48px);overflow:auto;border-radius:20px;background:var(--color-surface);color:var(--color-text,var(--color-ink));box-shadow:0 16px 64px color-mix(in srgb, var(--color-ink) 20%, transparent);font-family:inherit}
+.modal{position:relative;width:min(440px,100%);max-height:calc(100dvh - var(--space-12));overflow:auto;border-radius:20px;background:var(--color-surface);color:var(--color-text,var(--color-ink));box-shadow:0 16px 64px color-mix(in srgb, var(--color-ink) 20%, transparent);font-family:inherit}
 .campaignArt{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:50% 28%}
 .modalCopy{display:grid;gap:var(--space-3);padding:var(--space-6)}
 .modalCopy h2{margin:0;font-size:24px;line-height:var(--fan-metadata-leading);letter-spacing:-.02em;text-wrap:balance}

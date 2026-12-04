@@ -22,7 +22,7 @@
   min-height: 44px;
   padding: 11px 16px;
   transform: translateY(-200px);
-  border-radius: 12px;
+  border-radius: var(--radius-media);
   background: var(--color-ink);
   color: #fff;
   font-size: 14px;

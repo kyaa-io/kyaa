@@ -20,7 +20,7 @@
 .presentationTools button { min-height: 44px; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-media); background: var(--color-surface); color: var(--color-muted); font-size: 13px; }
 .presentationTools button:hover { background: var(--color-soft); color: var(--color-ink); }
 .sceneNumber { color: var(--color-ink); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sceneNumber small { color: var(--color-muted); font-size: 14px; font-weight: 400; }
+.sceneNumber small { color: var(--color-muted); font-size: 14px; font-weight: var(--fan-body-weight); }
 .scopeRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .scopeRow .views button { padding-inline: var(--space-4); font-size: 14px; }
 .scopeRow time, .observed { color: var(--color-muted); font-size: 12px; }
@@ -86,7 +86,7 @@
 .prize header p { color: var(--color-muted); font-size: 14px; }
 .prize h3 { margin-top: var(--space-1); font-size: clamp(18px, 1.35vw, 26px); font-weight: 700; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .prize header strong { margin-top: auto; padding-top: var(--space-2); font-size: 24px; font-weight: 800; }
-.prize header strong span { margin-left: var(--space-1); color: var(--color-muted); font-size: 14px; font-weight: 400; }
+.prize header strong span { margin-left: var(--space-1); color: var(--color-muted); font-size: 14px; font-weight: var(--fan-body-weight); }
 .winners { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 16px; padding: var(--space-4) 0 0; list-style: none; }
 .screen[data-view="results"] .prize header { min-height: 100px; }
 .screen[data-view="results"] .winners { row-gap: var(--space-1); }
@@ -95,7 +95,7 @@
 .winnerName { font-size: clamp(16px, 1.25vw, 24px); line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
 .winnerCode { color: var(--color-muted); font-size: 13px; line-height: var(--fan-heading-leading); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .backdrop[data-overlay-root] { z-index: 61; display: grid; place-items: center; padding: var(--space-6); background: color-mix(in srgb, var(--color-ink) 65%, transparent); }
-.confirm { width: min(100%, 640px); max-height: calc(100dvh - 48px); overflow: auto; padding: var(--space-8); border-radius: 20px; background: var(--color-surface); color: var(--color-ink); font-family:inherit; font-size: 16px; line-height: 1.6; }
+.confirm { width: min(100%, 640px); max-height: calc(100dvh - var(--space-12)); overflow: auto; padding: var(--space-8); border-radius: 20px; background: var(--color-surface); color: var(--color-ink); font-family:inherit; font-size: 16px; line-height: 1.6; }
 .confirm h2 { margin: 0 0 var(--space-4); font-size: 24px; line-height: 1.35; letter-spacing: -.03em; }
 .confirm p { margin: 0 0 var(--space-4); }
 .confirmPrizes { display: grid; gap: var(--space-3); margin: var(--space-6) 0; padding: 0; list-style: none; }
@@ -162,7 +162,7 @@
   .confirmPrizes li { flex-wrap: wrap; gap: var(--space-1); }
 }
 
-.recordReference { margin-top: 6px !important; color: var(--color-muted); font-size: 13px; line-height: var(--fan-body-leading); font-weight: 400; letter-spacing: normal; }
+.recordReference { margin-top: 6px !important; color: var(--color-muted); font-size: 13px; line-height: var(--fan-body-leading); font-weight: var(--fan-body-weight); letter-spacing: normal; }
 .recordQueue { margin-top: var(--space-5) !important; color: var(--color-muted); font-size: 14px; }
 .recordsCreators .fanTotal { margin-bottom: var(--space-2); }
 .recordsCreators .engagementMetrics { margin-top: var(--space-4) !important; padding-top: var(--space-4); row-gap: var(--space-4); }

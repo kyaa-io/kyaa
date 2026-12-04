@@ -40,8 +40,8 @@
 .receipt { display: grid; gap: var(--space-1); overflow-wrap: anywhere; background: var(--color-soft); padding: var(--space-4); border-radius: var(--radius-media); }
 .receipt span { font-size: var(--fan-metadata-size); }
 .receipt strong { font-size: 16px; }
-.backdrop { padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); align-items: center; justify-content: center; }
-.dialog { position: relative; box-sizing: border-box; width: min(100%, 440px); max-height: calc(100dvh - 40px); overflow-y: auto; padding: var(--space-6); border-radius: 20px; background: white; color: var(--color-ink); font-family:inherit; font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
+.backdrop { padding: max(var(--space-5), env(safe-area-inset-top)) max(var(--space-5), env(safe-area-inset-right)) max(var(--space-5), env(safe-area-inset-bottom)) max(var(--space-5), env(safe-area-inset-left)); align-items: center; justify-content: center; }
+.dialog { position: relative; box-sizing: border-box; width: min(100%, 440px); max-height: calc(100dvh - var(--space-10)); overflow-y: auto; padding: var(--space-6); border-radius: 20px; background: white; color: var(--color-ink); font-family:inherit; font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
 .dialogHeader { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
 .close { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; background: transparent; border: 0; border-radius: var(--radius-media); color: inherit; cursor: pointer; }
 .completionClose { position: absolute; top: 12px; right: 12px; z-index: 2; }

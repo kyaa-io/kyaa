@@ -24,7 +24,7 @@
 .description { font-size:14px; line-height:1.6; color:var(--connect-muted); white-space:pre-line; word-break:keep-all; }
 .description { margin:var(--space-3) 0 0; }
 .immersive { position:relative; isolation:isolate; height:100svh; height:100dvh; min-height:360px; padding:0; --intro-gutter:24px; }
-.immersive .header { position:relative; z-index:2; max-width:none; min-height:92px; padding:calc(24px + env(safe-area-inset-top)) var(--intro-gutter) 12px; }
+.immersive .header { position:relative; z-index:2; max-width:none; min-height:92px; padding:calc(var(--space-6) + env(safe-area-inset-top)) var(--intro-gutter) var(--space-3); }
 .immersive .skip { padding:0 var(--space-4); border-radius:24px; background:color-mix(in srgb, var(--color-surface) 92%, transparent); color:var(--connect-ink); }
 .introActions { display:flex; align-items:center; gap:var(--space-2); }
 .playback { display:grid; place-items:center; flex:none; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:color-mix(in srgb, var(--color-surface) 92%, transparent); color:var(--connect-ink); }
@@ -60,7 +60,7 @@
 .replay { grid-area:replay; display:flex; justify-content:center; align-items:center; gap:var(--space-2); min-height:44px; padding:0 var(--space-3); border:0; background:transparent; color:var(--color-muted); font-size:13px !important; font-weight:700 !important; }
 .credit { grid-area:credit; margin:0; text-align:center; font-size:11px; line-height:var(--fan-body-leading); color:var(--color-muted); }
 .backdrop { align-items:flex-end; padding:0; background:color-mix(in srgb, var(--color-ink) 40%, transparent); }
-.sheet { width:100%; max-width:540px; max-height:90svh; overflow-y:auto; overscroll-behavior:contain; background:var(--connect-paper); border-radius:24px 24px 0 0; padding:12px 24px calc(24px + env(safe-area-inset-bottom)); }
+.sheet { width:100%; max-width:540px; max-height:90svh; overflow-y:auto; overscroll-behavior:contain; background:var(--connect-paper); border-radius:24px 24px 0 0; padding:var(--space-3) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom)); }
 .handle { width:32px; height:4px; border-radius:4px; background:var(--color-accent-line); margin:0 auto var(--space-4); }
 .sheetHeader { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); margin-bottom:14px; }
 .sheetHeader h2 { margin:0; font-size:22px; line-height:1.35; letter-spacing:-.5px; font-weight:var(--fan-item-title-weight); }

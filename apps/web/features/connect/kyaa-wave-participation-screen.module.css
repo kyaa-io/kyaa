@@ -1,4 +1,4 @@
-.main { width: 100%; max-width: 640px; margin: 0 auto; padding: 32px 16px calc(48px + env(safe-area-inset-bottom)); color: var(--fan-ink, #1c1d25); }
+.main { width: 100%; max-width: 640px; margin: 0 auto; padding: var(--space-8) var(--space-4) calc(var(--space-12) + env(safe-area-inset-bottom)); color: var(--fan-ink, #1c1d25); }
 .program { display: flex; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); font-size: var(--fan-metadata-size); color: var(--fan-muted, #666873); }
 .program span:first-child { color: var(--fan-ink, #1c1d25); font-weight: var(--fan-item-title-weight); }
 .card { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-6); background: #fff; }

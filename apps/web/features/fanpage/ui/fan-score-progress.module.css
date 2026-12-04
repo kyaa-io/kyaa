@@ -4,7 +4,7 @@
 .trigger progress::-webkit-progress-bar { background: #f6daea; }
 .trigger progress::-webkit-progress-value { background: #ff0080; border-radius: 20px; }
 .trigger progress::-moz-progress-bar { background: #ff0080; border-radius: 20px; }
-.tooltip { position: absolute; z-index: var(--z-tooltip); bottom: calc(100% - 4px); left: 50%; display: grid; width: max-content; max-width: 100%; gap: var(--space-1); padding: var(--space-3) var(--space-4); border: 1px solid #eee5eb; border-radius: var(--radius-media); background: #fff; color: #77616c; box-shadow: 0 4px 16px #47233414; text-align: center; font-size: 11px; line-height: var(--fan-body-leading); transform: translateX(-50%); }
+.tooltip { position: absolute; z-index: var(--z-tooltip); bottom: calc(100% - var(--space-1)); left: 50%; display: grid; width: max-content; max-width: 100%; gap: var(--space-1); padding: var(--space-3) var(--space-4); border: 1px solid #eee5eb; border-radius: var(--radius-media); background: #fff; color: #77616c; box-shadow: 0 4px 16px #47233414; text-align: center; font-size: 11px; line-height: var(--fan-body-leading); transform: translateX(-50%); }
 .tooltip[hidden] { display: none; }
 .tooltip::after { position: absolute; top: 100%; left: calc(50% - 5px); width: 10px; height: 10px; border-right: 1px solid #eee5eb; border-bottom: 1px solid #eee5eb; background: #fff; content: ""; transform: translateY(-5px) rotate(45deg); }
 .tooltip strong { color: #d90065; font-size: 18px; font-weight: var(--fan-item-title-weight); font-variant-numeric: tabular-nums; }
