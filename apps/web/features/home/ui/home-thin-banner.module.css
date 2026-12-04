@@ -14,6 +14,9 @@
 /* 세로 배너(덕질배너2): 덕질 탭 PC 오른쪽 칸 360×600(3:5, 원본 720×1200), 모서리 16. 그림 한 장이 통째로 링크. */
 .stripSide { margin-top: 0; }
 .stripSide .link { aspect-ratio: 3 / 5; border-radius: var(--radius-card); }
+/* 글자 없는 세로(3:5)·정사각 그림이면 그림 위쪽에 광고 표시·제목·행동 문구를 HTML로 얹는다. 그림은 위쪽 약 1/3을 밝은 한 가지 배경으로 비워 둔다(HOME-SPONSOR-ASSETS-BY-RATIO-1204). */
+.sideCopy { position: absolute; inset: 0 0 auto; box-sizing: border-box; inline-size: 100%; padding: var(--space-5); }
+.sideCopy > strong { display: block; }
 
 /* 광고 가로 배너(홈 랭킹 아래 등): 왼쪽 글(태그→2줄 제목→설명) · 오른쪽 상품 그림 한 장, 배경은 그림과 이어진다(레퍼런스 쇼핑몰 가로 배너, FB-1129-AD-BANNER-B3).
    그림은 칸 전체에 오른쪽 기준 cover 한 장이라 균등 비율로만 줄고 늘리거나 가장자리를 복제하지 않는다. 390 358×160(최소 160), 768+ 최소 192(1440은 1360×192). 글자 크기는 모든 폭에서 같은 단계(제목 16/700·설명 13/400·태그 12). */
@@ -52,6 +55,11 @@
 .sidebarAd .adCopy > strong { display: block; }
 
 /* Borrowed artwork keeps its intrinsic proportions in the image column. */
+/* 가로 규격 그림(넓은 가로·가로)이 있는 협찬 광고를 빌려 올 때: 랭킹 아래 광고 띠(.stripAd)와 같은 꽉 찬 그림 띠, 바깥 간격만 놓는 쪽이 정한다. */
+.borrowedBand { margin-top: 0; }
+/* 협찬사 그림은 흰 배경이 많아 화면 바탕과 붙지 않게 1px 선으로 칸을 잡는다. */
+.borrowedBand .link, .stripSide[data-banner-art] .link { border: 1px solid var(--color-line); }
+.adCopy > .adDescription { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-inline-size: 100%; overflow: hidden; }
 .borrowedAd { margin-top: 0; }
 .borrowedAd .link {
   display: grid;

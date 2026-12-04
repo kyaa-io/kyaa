@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bannerFixture } from "../../../e2e/banner-local/fixture";
-import { bannerPublicationIssues, bannerSlotsByArea, homeBannerCommandSchema, homeBannerSchema, isBannerHref, localizedBannerHref, withHomeGuideBanners, withoutGuideBanners } from "./home-banner";
+import { bannerArtFor, bannerPublicationIssues, bannerSlotsByArea, homeBannerCommandSchema, homeBannerSchema, isBannerHref, localizedBannerHref, withHomeGuideBanners, withoutGuideBanners } from "./home-banner";
 
 describe("independent home banner contract", () => {
   it("appends the home guide banners to the discovery slides without repeating any", () => {
@@ -57,4 +57,23 @@ it('accepts the mid slots and the side slot as placements and keeps them in thei
  expect(bannerSlotsByArea.fanpage).not.toContain('dukjil_mid');
  expect(bannerSlotsByArea.fanpage).not.toContain('dukjil_side');
  expect(bannerSlotsByArea.home).not.toContain('dukjil_side');
+});
+
+describe("bannerArtFor", () => {
+  const art = (id: string, w: number, h: number) => ({ id, url: `/${id}`, width: w, height: h, mimeType: "image/jpeg", revision: 1 });
+  const wide = art("00000000-0000-4000-8000-000000000001", 2720, 384);
+  const landscape = art("00000000-0000-4000-8000-000000000002", 1432, 640);
+  const square = art("00000000-0000-4000-8000-000000000003", 1200, 1200);
+  const portrait = art("00000000-0000-4000-8000-000000000004", 720, 1200);
+  it("picks the picture closest to the box ratio", () => {
+    const all = { desktopImage: wide, mobileImage: landscape, squareImage: square, portraitImage: portrait };
+    expect(bannerArtFor(all, 1360 / 192)).toBe(wide);
+    expect(bannerArtFor(all, 358 / 160)).toBe(landscape);
+    expect(bannerArtFor(all, 1)).toBe(square);
+    expect(bannerArtFor(all, 3 / 5)).toBe(portrait);
+  });
+  it("falls back to the nearest picture there is", () => {
+    expect(bannerArtFor({ desktopImage: portrait, mobileImage: null }, 7)).toBe(portrait);
+    expect(bannerArtFor({ desktopImage: wide, mobileImage: landscape, squareImage: null, portraitImage: null }, 3 / 5)).toBe(landscape);
+  });
 });

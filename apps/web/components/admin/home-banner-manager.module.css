@@ -32,6 +32,7 @@
 .preview.mobile { aspect-ratio: 4 / 5; max-height: 260px; }
 .preview img, .preview video { width: 100%; height: 100%; object-fit: cover; }
 .preview.square { aspect-ratio: 1; max-height: 260px; }
+.preview.portrait { aspect-ratio: 3 / 5; max-height: 260px; }
 .imageActions, .actions, .orderActions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .uploadLabel input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
 .issues, .message, .conflict { border-radius: var(--radius-media); padding: 12px 14px; line-height: var(--fan-body-leading); }
