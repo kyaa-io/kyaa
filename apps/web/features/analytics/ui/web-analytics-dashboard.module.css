@@ -62,7 +62,7 @@
 .acquisitionScroll:focus-visible { outline: 3px solid var(--overview-accent); outline-offset: 3px; border-radius: var(--radius-small); }
 .acquisitionHint { display: none; }
 @media (max-width: 64rem) { .acquisitionHint { display: block; } }
-.funnelSince { display: block; color: var(--overview-muted); font-size: var(--fan-metadata-size); font-weight: 400; }
+.funnelSince { display: block; color: var(--overview-muted); font-size: var(--fan-metadata-size); font-weight: var(--fan-body-weight); }
 /* Admin panel titles stay at the sibling panels' size; FanHeading's wide fan size does not apply here. */
 .funnelHeading h2[data-fan-heading] { font-size: var(--fan-item-title-size); line-height: normal; }
 .weeklyTable { min-width: 760px; }

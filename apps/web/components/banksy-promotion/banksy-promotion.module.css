@@ -15,7 +15,7 @@
 .bannerAction:hover { background: hsl(38 30% 88%); }
 .bannerAction svg, .primaryAction svg { width: 20px; height: 20px; flex-shrink: 0; }
 .backdrop { align-items: center; justify-content: center; padding: var(--space-6); background: hsl(30 8% 6% / .7); backdrop-filter: blur(6px); }
-.backdrop .dialog { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: min(840px, 100%); max-height: calc(100dvh - 48px); overflow: auto; overscroll-behavior: contain; border-radius: 24px; background: var(--campaign-paper); box-shadow: 0 15px 35px hsl(0 0% 0% / .2); }
+.backdrop .dialog { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: min(840px, 100%); max-height: calc(100dvh - var(--space-12)); overflow: auto; overscroll-behavior: contain; border-radius: 24px; background: var(--campaign-paper); box-shadow: 0 15px 35px hsl(0 0% 0% / .2); }
 .close { position: absolute; top: 12px; right: 12px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid hsl(30 8% 10% / .2); border-radius: 50%; background: var(--campaign-paper); color: var(--campaign-ink); cursor: pointer; }
 .cover { position: relative; min-height: 480px; overflow: hidden; background: var(--campaign-ink); color: var(--campaign-paper); }
 .cover > img { object-fit: cover; object-position: 72% 50%; }
@@ -44,7 +44,7 @@
   .bannerAction { justify-content: space-between; min-height: 48px; margin-top: var(--space-6); padding: var(--space-3) var(--space-4); font-size: 14px; }
   .bannerAction > svg:first-child { display: none; }
   .backdrop { padding: var(--space-4); }
-  .backdrop .dialog { grid-template-columns: 1fr; width: min(420px, 100%); max-height: calc(100dvh - 32px); border-radius: 20px; }
+  .backdrop .dialog { grid-template-columns: 1fr; width: min(420px, 100%); max-height: calc(100dvh - var(--space-8)); border-radius: 20px; }
   .cover { min-height: 192px; }
   .cover > img { object-position: 70% 55%; }
   .coverType { padding: var(--space-6); gap: var(--space-1); }

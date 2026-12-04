@@ -19,7 +19,7 @@
 .ticketBottom { bottom: 0; height: 34%; border-top: 0; border-radius: 0 0 14px 14px; display: flex; flex-direction: column; justify-content: center; gap: 7px; font-size: 16px; font-weight: var(--fan-item-title-weight); }
 .ticketBottom > span:nth-child(2) { font-size: var(--fan-metadata-size); font-weight: var(--fan-body-weight); color: var(--color-muted); }
 .ticketBottom i { position: absolute; bottom: 30px; right: 24px; width: 64px; height: 16px; opacity: .6; background: repeating-linear-gradient(90deg,#ccc 0 1px,transparent 1px 4px,#ccc 4px 6px,transparent 6px 8px); }
-.seal { position: absolute; top: calc(66% - 24px); right: 28px; width: 48px; height: 48px; display: grid; place-items: center; color: #fff; background: #202020; border-radius: 50%; box-shadow: 0 0 0 6px #fff; }
+.seal { position: absolute; top: calc(66% - var(--space-6)); right: 28px; width: 48px; height: 48px; display: grid; place-items: center; color: #fff; background: #202020; border-radius: 50%; box-shadow: 0 0 0 6px #fff; }
 .seal svg { width: 24px; height: 24px; }
 .stage[data-phase="anticipating"] .media { background: #fcf3f7; }
 .stage:is([data-phase="revealing"], [data-phase="revealed"]) .art { opacity: 1; }
@@ -53,7 +53,7 @@
   .ticketBottom { height: 32%; padding-block: 10px; font-size: var(--fan-metadata-size); gap: 3px; }
   .ticketBottom > span:nth-child(2) { font-size: 11px; }
   .ticketBottom i { bottom: 18px; width: 48px; height: 14px; }
-  .seal { top: calc(68% - 20px); right: 24px; width: 40px; height: 40px; }
+  .seal { top: calc(68% - var(--space-5)); right: 24px; width: 40px; height: 40px; }
   .stage[data-outcome="not_won"] .art { padding: 18px 28px; }
   .thankYou { display: grid; grid-template-columns: 1fr 64px; grid-template-rows: auto 1fr auto; padding: var(--space-4) var(--space-5); gap: var(--space-2); text-align: left; }
   .thankYou > span { grid-column: 1 / -1; font-size: 11px; }

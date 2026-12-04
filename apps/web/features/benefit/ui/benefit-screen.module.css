@@ -75,7 +75,7 @@
   gap: 6px;
   padding: 0 10px;
   border: 1px solid var(--color-muted);
-  border-radius: 999rem;
+  border-radius: var(--radius-pill);
   color: var(--color-ink);
   font-size: 12px;
   font-weight: 800;

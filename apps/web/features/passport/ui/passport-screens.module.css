@@ -307,7 +307,7 @@
   margin-top: var(--space-6);
   padding: 0 var(--space-5);
   border: 0;
-  border-radius: 999rem;
+  border-radius: var(--radius-pill);
   background: var(--ink);
   color: var(--color-surface) !important;
   font-size: 14px;
@@ -790,10 +790,10 @@
     border-radius: 20px 20px 0 0;
   }
   .overlayMain {
-    padding: 24px 16px max(32px, env(safe-area-inset-bottom));
+    padding: var(--space-6) var(--space-4) max(var(--space-8), env(safe-area-inset-bottom));
   }
   .headerInner {
-    width: calc(100% - 24px);
+    width: calc(100% - var(--space-6));
   }
   .header nav {
     display: none;
@@ -802,7 +802,7 @@
     margin-inline-start: auto;
   }
   .main {
-    width: calc(100% - 32px);
+    width: calc(100% - var(--space-8));
     padding: 36px 0 88px;
   }
   .heading {

@@ -32,7 +32,7 @@
 .evidence { min-width: 0; }
 .evidenceHeading { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; align-items: center; margin-bottom: var(--space-3); }
 .detail h3 { margin: 0; font-size: 14px; font-weight: 700; }
-.evidenceHeading h3 span { margin-left: 6px; color: var(--color-muted); font-weight: 400; }
+.evidenceHeading h3 span { margin-left: 6px; color: var(--color-muted); font-weight: var(--fan-body-weight); }
 .evidenceHeading button, .imageState button, .zoomToolbar button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 var(--space-3); border: 1px solid var(--color-line); border-radius: 10px; background: var(--color-surface); color: var(--color-ink); }
 .review button svg { width: 18px; height: 18px; flex: none; }
 .imageStage { display: flex; justify-content: center; align-items: center; height: 500px; padding: var(--space-3); overflow: hidden; border-radius: var(--radius-media); background: var(--color-soft); }
@@ -56,8 +56,8 @@
 .reward { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-weight: 700; }
 .decision { display: grid; gap: var(--space-2); border-top: 1px solid var(--color-accent-soft); padding-top: var(--space-5); }
 .decision label { display: grid; gap: 10px; font-size: 13px; font-weight: 700; }
-.decision textarea { width: 100%; min-height: 100px; resize: vertical; box-sizing: border-box; font-weight: 400; }
-.decision select { min-width: 0; width: 100%; font-size: 12px; font-weight: 400; }
+.decision textarea { width: 100%; min-height: 100px; resize: vertical; box-sizing: border-box; font-weight: var(--fan-body-weight); }
+.decision select { min-width: 0; width: 100%; font-size: 12px; font-weight: var(--fan-body-weight); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 .actions button { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--color-accent-line); border-radius: 10px; background: var(--color-surface); color: var(--color-ink); font-weight: 700; }
 .actions .approve { border: 0; background: var(--color-accent); color: var(--color-surface); }
@@ -77,4 +77,4 @@
 .confirmDialog h2 { margin: 0 0 var(--space-3); font-size: 22px; }
 .confirmDialog p { line-height: 1.6; font-size: 14px; }
 @media (max-width: 1279px) { .workspace { grid-template-columns: 210px minmax(0, 1fr); gap: var(--space-4); } .reviewBody { grid-template-columns: minmax(0, 1fr); } .context { grid-template-columns: repeat(2, minmax(0, 1fr)); } .decision, .metadata { grid-column: 1 / -1; } }
-@media (max-width: 767px) { .filters { gap: var(--space-2); } .search { flex-basis: 100%; } .filters select { width: 100%; } .filters > label:not(.search) { flex: 1 1 130px; } .workspace { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); } .list { display: flex; overflow-x: auto; max-height: none; padding-bottom: var(--space-2); } .list > button { flex: 0 0 230px; } .imageStage { height: 390px; } .context { grid-template-columns: minmax(0, 1fr); } .detailHeader h2 { font-size: 20px; } .zoomDialog { width: calc(100vw - 32px); padding: var(--space-3); } .zoomToolbar { flex-wrap: wrap; top: -12px; } }
+@media (max-width: 767px) { .filters { gap: var(--space-2); } .search { flex-basis: 100%; } .filters select { width: 100%; } .filters > label:not(.search) { flex: 1 1 130px; } .workspace { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); } .list { display: flex; overflow-x: auto; max-height: none; padding-bottom: var(--space-2); } .list > button { flex: 0 0 230px; } .imageStage { height: 390px; } .context { grid-template-columns: minmax(0, 1fr); } .detailHeader h2 { font-size: 20px; } .zoomDialog { width: calc(100vw - var(--space-8)); padding: var(--space-3); } .zoomToolbar { flex-wrap: wrap; top: -12px; } }

@@ -435,7 +435,7 @@
 @media (max-width: 767px) {
   .header > div,
   .main {
-    width: calc(100% - 32px);
+    width: calc(100% - var(--space-8));
   }
   .settingsRows > button { grid-template-columns:44px minmax(0,1fr) minmax(0,38%) 24px; padding-inline:var(--space-3); }
   .main {

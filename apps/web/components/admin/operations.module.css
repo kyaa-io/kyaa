@@ -12,7 +12,7 @@
 .languageButton { padding: 0 10px; }
 .menuButton, .iconButton { display: inline-grid; width: 44px; padding: 0; place-items: center; border-radius: 10px; }
 .menuButton svg, .iconButton svg { width: 19px; }
-.mobileNav { position: sticky; z-index: 19; top: 64px; max-height: calc(100svh - 64px); padding: var(--space-3) var(--space-4) var(--space-5); overflow-y: auto; border-bottom: 1px solid var(--line); background: var(--color-surface); box-shadow: 0 12px 24px color-mix(in srgb, var(--color-ink) 7%, transparent); }
+.mobileNav { position: sticky; z-index: 19; top: 64px; max-height: calc(100svh - var(--space-16)); padding: var(--space-3) var(--space-4) var(--space-5); overflow-y: auto; border-bottom: 1px solid var(--line); background: var(--color-surface); box-shadow: 0 12px 24px color-mix(in srgb, var(--color-ink) 7%, transparent); }
 .adminNav { display: grid; gap: var(--space-5); }
 .navGroup { display: grid; gap: 2px; }
 .navGroup > p { margin: 0 12px 6px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }

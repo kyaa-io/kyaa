@@ -49,7 +49,7 @@ describe("LIVE detail information hierarchy contract", () => {
   it("keeps the Fan Code card padded and its notice quiet", () => {
     expect(declarations(".fanCode")).toMatchObject({ padding: "var(--space-5)" });
     expect(declarations(".fanCodeIntro")).toMatchObject({ "align-items": "flex-start", "justify-content": "space-between" });
-    expect(declarations('.attendanceNotice[data-before-live]')).toMatchObject({ color: "var(--color-muted)", "font-size": "12px !important", "font-weight": "400 !important", "line-height": "var(--fan-body-leading)" });
+    expect(declarations('.attendanceNotice[data-before-live]')).toMatchObject({ color: "var(--color-muted)", "font-size": "12px !important", "font-weight": "var(--fan-body-weight) !important", "line-height": "var(--fan-body-leading)" });
     expect(css).not.toContain(".fanCode:has([data-before-live]) { padding:");
   });
 });

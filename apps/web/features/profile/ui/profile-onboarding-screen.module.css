@@ -20,7 +20,7 @@
 .celebrityContext div:nth-child(2) { display:grid; min-width:0; gap:3px; }
 .celebrityContext span { color:var(--color-accent-ink); font-size:11px; font-weight:800; letter-spacing:.06em; }
 .celebrityContext strong { overflow:hidden; font-size:17px; font-weight:800; letter-spacing:-.02em; text-overflow:ellipsis; white-space:nowrap; }
-.celebrityContext em { padding:6px 9px; border:1px solid var(--color-accent); border-radius:999rem; color:var(--color-accent-ink); font-size:11px; font-style:normal; font-weight:800; white-space:nowrap; }
+.celebrityContext em { padding:6px 9px; border:1px solid var(--color-accent); border-radius:var(--radius-pill); color:var(--color-accent-ink); font-size:11px; font-style:normal; font-weight:800; white-space:nowrap; }
 .passportArtwork { display:grid; min-height:220px; place-items:center; padding:24px 28px 8px; }
 .passportArtwork img { display:block; width:100%; height:auto; max-height:260px; object-fit:contain; filter:drop-shadow(0 8px 14px color-mix(in srgb, var(--color-ink) 7%, transparent)); }
 .preview dl { display:grid; gap:0; margin:0 var(--space-6) var(--space-6); padding:0 var(--space-4); border:1px solid var(--color-line); border-radius:var(--radius-media); background:color-mix(in srgb, var(--color-surface) 88%, transparent); }

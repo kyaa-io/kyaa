@@ -14,7 +14,7 @@
 .prizeHeading h2 { margin: 0 0 var(--space-2); font-size: 20px; overflow-wrap: anywhere; }
 .prizeHeading p { margin: 0; color: var(--color-ink); }
 .backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: var(--space-6); background: color-mix(in srgb, var(--color-ink) 50%, transparent); }
-.dialog { background: white; color: var(--color-ink); border-radius: var(--radius-card); padding: var(--space-6); width: min(100%, 520px); max-height: calc(100dvh - 48px); overflow: auto; }
+.dialog { background: white; color: var(--color-ink); border-radius: var(--radius-card); padding: var(--space-6); width: min(100%, 520px); max-height: calc(100dvh - var(--space-12)); overflow: auto; }
 .dialog h2 { margin: 0 0 var(--space-4); font-size: 24px; }
 .dialog p { line-height: 1.6; }
 .dialog label { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; line-height: var(--fan-body-leading); }

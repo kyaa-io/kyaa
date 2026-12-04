@@ -59,7 +59,7 @@
 @media (max-width: 767px) {
   .settingsRow { margin-left: 0; }
   .backdrop { align-items: end; padding: 0; }
-  .dialog { max-height: 94vh; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; }
+  .dialog { max-height: 94vh; padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; }
   .editorBody { grid-template-columns: 1fr; gap: 26px; }
   .characterGrid { grid-template-columns: repeat(4, 1fr); }
   .currentPreview { min-height: 220px; }

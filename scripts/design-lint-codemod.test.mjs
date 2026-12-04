@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildMaps, readTokens, selectFiles, transform } from './design-lint-codemod.mjs';
+import { buildMaps, lintKeys, mapMath, readTokens, selectFiles, transform, transformDeep } from './design-lint-codemod.mjs';
 
 const tokens = readTokens(readFileSync(new URL('../apps/web/app/globals.css', import.meta.url), 'utf8'));
 const maps = buildMaps(tokens);
@@ -49,4 +49,27 @@ test('--except 로 지정한 경로는 변환 대상에서 빠진다', () => {
   const files = ['apps/web/components/admin/a.module.css', 'apps/web/components/fan-shell/b.module.css', 'apps/web/components/fan-ui/c.module.css', 'apps/web/features/x/d.css'];
   assert.deepEqual(selectFiles(files, ['apps/web/components/']), ['apps/web/components/admin/a.module.css', 'apps/web/components/fan-shell/b.module.css']);
   assert.deepEqual(selectFiles(files, ['apps/web/components/'], ['apps/web/components/fan-shell/']), ['apps/web/components/admin/a.module.css']);
+});
+
+const deep = (css) => transformDeep(css, maps, lintKeys);
+
+test('--deep: 수학 함수 안의 토큰 값 px 를 바꾸고, 음수·소수·var() 대체값·calc 안 0px 는 그대로 둔다', () => {
+  assert.equal(mapMath('calc(100vw - 32px)', maps.space), 'calc(100vw - var(--space-8))');
+  assert.equal(mapMath('max(24px, env(safe-area-inset-bottom))', maps.space), 'max(var(--space-6), env(safe-area-inset-bottom))');
+  assert.equal(mapMath('calc(-8px + 1.5px + var(--x, 16px) + 0px)', maps.space), 'calc(-8px + 1.5px + var(--x, 16px) + 0px)');
+  assert.equal(mapMath('translateY(16px) calc((100% - 16px) / 2)', maps.space), 'translateY(16px) calc((100% - var(--space-4)) / 2)');
+});
+
+test('--deep: 선언이 린트에 하나도 안 걸리게 될 때만 바꾼다', () => {
+  const r = deep('.a{max-width:calc(100vw - 32px);padding-bottom:max(24px, env(safe-area-inset-bottom));top:calc(var(--h) + 64px)}');
+  assert.equal(r.css, '.a{max-width:calc(100vw - var(--space-8));padding-bottom:max(var(--space-6), env(safe-area-inset-bottom));top:calc(var(--h) + var(--space-16))}');
+  assert.equal(r.changed, 3);
+  const kept = '.a{max-height:calc(100dvh - 128px - 16px);padding:10px calc(8px + 16px);margin-top:calc(var(--h) + 64px);gap:calc(8px * 2);font-size:calc(16px + 1vw)}';
+  assert.equal(deep(kept).css, kept); // 토큰 없는 값이 남음 · 여백의 64px(N4) · 숫자 곱셈(D2) · 글자 크기
+});
+
+test('--deep: 999rem 알약 반경과 font-weight 400 은 토큰으로, 짝이 안 맞는 굵기는 그대로', () => {
+  assert.equal(deep('.a{border-radius:999rem;font-weight:400}').css, '.a{border-radius:var(--radius-pill);font-weight:var(--fan-body-weight)}');
+  const kept = '.a{font-size:var(--fan-section-size);font-weight:400}.b{border-radius:999rem 999rem 0 0;font-weight:700}';
+  assert.equal(deep(kept).css, kept);
 });

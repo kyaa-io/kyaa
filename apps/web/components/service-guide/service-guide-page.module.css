@@ -54,7 +54,7 @@
   justify-content: center;
   gap: 10px;
   padding-inline: 22px;
-  border-radius: 999rem;
+  border-radius: var(--radius-pill);
   font-size: 15px;
   font-weight: var(--fan-item-title-weight);
 }

@@ -69,8 +69,8 @@
 .eventComments form small { max-width:none; font-size:12px; }
 .eventComments form button[type="submit"] { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:var(--space-3); width:100%; min-height:56px; border-radius:var(--radius-media); background:var(--color-accent); font-size:16px; }
 .eventComments form textarea { min-height:140px; background:var(--color-soft); }
-.backdrop { z-index:var(--z-dialog); display:grid; place-items:center; padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); background:color-mix(in srgb, var(--color-ink) 58%, transparent); }
-.modal { width:min(600px,100%); max-height:calc(100dvh - 32px); overflow:auto; border:0; border-radius:24px; background:var(--color-surface); box-shadow:0 16px 64px color-mix(in srgb, var(--color-ink) 13%, transparent); }
+.backdrop { z-index:var(--z-dialog); display:grid; place-items:center; padding:max(var(--space-4),env(safe-area-inset-top)) max(var(--space-4),env(safe-area-inset-right)) max(var(--space-4),env(safe-area-inset-bottom)) max(var(--space-4),env(safe-area-inset-left)); background:color-mix(in srgb, var(--color-ink) 58%, transparent); }
+.modal { width:min(600px,100%); max-height:calc(100dvh - var(--space-8)); overflow:auto; border:0; border-radius:24px; background:var(--color-surface); box-shadow:0 16px 64px color-mix(in srgb, var(--color-ink) 13%, transparent); }
 .modalHeader { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); min-height:68px; padding:var(--space-3) var(--space-4); }
 .modalHeader h2 { font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); color:var(--color-muted); }
 .modalHeader button { display:grid; place-items:center; flex:none; width:44px; height:44px; border:0; border-radius:50%; background:var(--color-soft); color:var(--color-ink); cursor:pointer; }
@@ -98,10 +98,10 @@
 }
 
 .doubleReward:lang(th) > strong,.reservation:lang(th) .double { font-size:56px; }
-.backdrop .modal { max-height:calc(100dvh - 32px); }
+.backdrop .modal { max-height:calc(100dvh - var(--space-8)); }
 .rewardArtwork { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-2); width:100%; aspect-ratio:1400 / 580; padding:var(--space-3); background:var(--color-line-subtle); color:var(--color-accent); font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); }
 .rewardArtwork svg { width:32px; height:32px; }
-.photocardViewer { width:min(640px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:var(--space-5); border-radius:20px; background:var(--color-surface); color:var(--color-ink); font-family:inherit; }
+.photocardViewer { width:min(640px,calc(100vw - 32px)); max-height:calc(100dvh - var(--space-8)); overflow:auto; padding:var(--space-5); border-radius:20px; background:var(--color-surface); color:var(--color-ink); font-family:inherit; }
 .photocardImage { display:block; width:100%; height:auto; margin-top:var(--space-4); user-select:none; }
 .photocardAction { display:inline-flex; align-items:center; min-height:44px; color:var(--color-ink); }
 .photocardClaim { display:grid; gap:var(--space-4); margin-top:var(--space-4); }

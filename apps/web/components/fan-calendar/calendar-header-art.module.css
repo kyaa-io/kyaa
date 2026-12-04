@@ -1,5 +1,5 @@
 /* 달력 머리 그림. 크기는 머리 줄의 폭(container query)을 따라가고, 390과 1440이 같은 구성이다. */
-@font-face { font-family:'ByUs Calendar Bodoni'; src:url('/fonts/bodoni-moda-regular.ttf') format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:'ByUs Calendar Bodoni'; src:url('/fonts/bodoni-moda-regular.ttf') format('truetype'); font-weight:var(--fan-body-weight); font-style:normal; font-display:swap; }
 
 .month { --number: clamp(64px, 9cqw, 120px); position:relative; display:inline-flex; align-items:center; height:calc(var(--number) * 1.1); pointer-events:none; user-select:none; }
 .number { font-family:'ByUs Calendar Bodoni',Didot,Georgia,serif; font-size:var(--number); font-weight:var(--fan-body-weight); line-height:1; letter-spacing:-.04em; color:var(--color-ink); }

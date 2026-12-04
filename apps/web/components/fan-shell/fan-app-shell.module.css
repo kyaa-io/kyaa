@@ -26,20 +26,20 @@
   :global(:root):has(.groupsNavigation.header) { --fan-site-header-block: 72px; }
 }
 .frame :is(input, textarea, select) {
-  scroll-margin-top: calc(var(--fan-header-height) + 16px);
+  scroll-margin-top: calc(var(--fan-header-height) + var(--space-4));
   scroll-margin-bottom: calc(80px + env(safe-area-inset-bottom));
 }
 :where(.frame) a { color: inherit; text-decoration: none; }
 .frame :is(a, button):focus-visible { outline: 3px solid var(--fan-ink); outline-offset: 3px; }
 :where(.header, .bottomNavigation) a { color: inherit; text-decoration: none; }
 :is(.header, .bottomNavigation) :is(a, button):focus-visible { outline: 3px solid var(--fan-ink, var(--color-ink)); outline-offset: 3px; }
-.skipLink { position:fixed; z-index:var(--z-tooltip); top:76px; left:16px; display:inline-flex; align-items:center; box-sizing:border-box; height:44px; min-height:44px; padding:0 16px; line-height:1.2; text-decoration:none; transform:translateY(-200px); border-radius:12px; background:var(--fan-ink); color:var(--color-surface) !important; font-size:14px; font-weight:var(--fan-item-title-weight); }
+.skipLink { position:fixed; z-index:var(--z-tooltip); top:76px; left:16px; display:inline-flex; align-items:center; box-sizing:border-box; height:44px; min-height:44px; padding:0 var(--space-4); line-height:var(--fan-heading-leading); text-decoration:none; transform:translateY(-200px); border-radius:var(--radius-media); background:var(--fan-ink); color:var(--color-surface) !important; font-size:14px; font-weight:var(--fan-item-title-weight); }
 .skipLink:focus-visible { transform:translateY(0); outline:3px solid var(--fan-ink, var(--color-ink)); outline-offset:3px; }
 @media (min-width:1024px){ .skipLink { top:10px; left:144px; } }
 .frame > * { flex-shrink: 0; }
 .frame > [data-fan-site-footer] { margin-top: auto; }
 
-.header { position: sticky; z-index: var(--z-sticky-header); top: 0; height: var(--fan-header-box, 68px); margin-bottom: var(--analytics-consent-under-header, 0px); padding-block: 12px; background: var(--color-surface); border-bottom: 1px solid var(--color-line); }
+.header { position: sticky; z-index: var(--z-sticky-header); top: 0; height: var(--fan-header-box, 68px); margin-bottom: var(--analytics-consent-under-header, 0px); padding-block: var(--space-3); background: var(--color-surface); border-bottom: 1px solid var(--color-line); }
 /* Paint the area above the sticky edge when mobile Safari retracts its toolbar. */
 .header::before {
   position: absolute;
@@ -60,18 +60,18 @@
 .bottomNavigation {
   position: fixed; z-index: var(--z-bottom-nav); right: 0; bottom: 0; left: 0;
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr);
-  min-height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+  min-height: calc(var(--space-16) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
   border-top: 1px solid var(--fan-line); background: var(--color-surface);
 }
-.bottomNavigationItem { position: relative; display: flex; min-height: 64px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--fan-muted); font-size: 11px; font-weight: var(--fan-item-title-weight); }
+.bottomNavigationItem { position: relative; display: flex; min-height: 64px; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); color: var(--fan-muted); font-size: 11px; font-weight: var(--fan-item-title-weight); }
 .bottomNavigationItem svg { width: 20px; height: 20px; stroke-width: 1.8; }
 .activeBottomItem { color: var(--fan-ink); font-weight: 800; }
-.activeBottomItem::before { position: absolute; top: 0; left: 50%; width: 32px; height: 2px; transform: translateX(-50%); border-radius: 999rem; background: var(--fan-ink); content: ""; }
+.activeBottomItem::before { position: absolute; top: 0; left: 50%; width: 32px; height: 2px; transform: translateX(-50%); border-radius: var(--radius-pill); background: var(--fan-ink); content: ""; }
 @media (min-width:64rem) {
   .frame { --fan-header-box: 88px; }
-  .headerInner { grid-template-columns: auto minmax(0,1fr) auto; column-gap: 16px; }
-  .desktopNav { display: flex; justify-self: center; min-height: 44px; align-items: center; gap: 4px; padding: 0; border: 1px solid var(--fan-line); border-radius: 999rem; }
-  .desktopNavItem { display: flex; min-width: 88px; min-height: 44px; align-items: center; justify-content: center; padding-inline: 16px; border-radius: 999rem; color: var(--fan-muted); font-size: 14px; font-weight: var(--fan-item-title-weight); }
+  .headerInner { grid-template-columns: auto minmax(0,1fr) auto; column-gap: var(--space-4); }
+  .desktopNav { display: flex; justify-self: center; min-height: 44px; align-items: center; gap: var(--space-1); padding: 0; border: 1px solid var(--fan-line); border-radius: var(--radius-pill); }
+  .desktopNavItem { display: flex; min-width: 88px; min-height: 44px; align-items: center; justify-content: center; padding-inline: var(--space-4); border-radius: var(--radius-pill); color: var(--fan-muted); font-size: 14px; font-weight: var(--fan-item-title-weight); }
   .activeNav { color: var(--fan-ink); font-weight: 800; }
   .actions { justify-self: end; }
 }
@@ -91,7 +91,7 @@
 
 :is(.desktopNavItem,.bottomNavigationItem,.utilityLink){text-decoration:none;}
 
-.bottomNavigation{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.bottomNavigationItem{min-width:0;padding:8px 4px;line-height:1.25;text-align:center}.bottomNavigationItem>span{max-width:100%;white-space:normal;overflow-wrap:anywhere}.bottomNavigationItem svg{flex-shrink:0}@media(max-width:63.999rem){.frame{padding-bottom:calc(32px + 3em + env(safe-area-inset-bottom))}}
+.bottomNavigation{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.bottomNavigationItem{min-width:0;padding:var(--space-2) var(--space-1);line-height:1.25;text-align:center}.bottomNavigationItem>span{max-width:100%;white-space:normal;overflow-wrap:anywhere}.bottomNavigationItem svg{flex-shrink:0}@media(max-width:63.999rem){.frame{padding-bottom:calc(32px + 3em + env(safe-area-inset-bottom))}}
 
 /* The released groups shell follows the shared Pencil header and navigation. */
 .groupsNavigation.header { box-sizing: border-box; height: 68px; color: var(--color-ink); }
@@ -102,31 +102,31 @@
 .groupsNavigation [data-fan-language-action] > svg:first-child { display: none; }
 .groupsNavigation .utilityLink { order: -1; }
 .groupsNavigation.bottomNavigation { min-height: calc(65px + env(safe-area-inset-bottom)); border-top-color: var(--color-line); }
-.groupsNavigation .bottomNavigationItem { min-height: 64px; justify-content: flex-end; padding: 0 4px 12px; color: var(--color-muted); line-height: var(--fan-metadata-leading); }
+.groupsNavigation .bottomNavigationItem { min-height: 64px; justify-content: flex-end; padding: 0 var(--space-1) var(--space-3); color: var(--color-muted); line-height: var(--fan-metadata-leading); }
 .groupsNavigation .activeBottomItem { color: var(--color-accent-ink); }
 @media (max-width: 63.999rem) {
   .groupsNavigation.frame { padding-bottom: calc(65px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 64rem) {
-  .groupsNavigation .headerInner { column-gap: 16px; }
+  .groupsNavigation .headerInner { column-gap: var(--space-4); }
   .groupsNavigation.header { height: 88px; }
   .groupsNavigation .desktopNav { width: 366px; min-height: 46px; border-color: var(--color-line); }
   .groupsNavigation .desktopNavItem { width: 88px; min-width: 88px; flex-shrink: 0; color: var(--color-muted); line-height: 17px; text-align: center; overflow-wrap: anywhere; }
   .groupsNavigation .activeNav { color: var(--color-accent-ink); }
-  .groupsNavigation .actions { gap: 12px; }
-  .groupsNavigation [data-fan-language-action] { width: 96px; max-inline-size: 96px; padding-inline: 4px; }
+  .groupsNavigation .actions { gap: var(--space-3); }
+  .groupsNavigation [data-fan-language-action] { width: 96px; max-inline-size: 96px; padding-inline: var(--space-1); }
   .groupsNavigation [data-fan-language-action] > svg:first-child { display: block; }
   .groupsNavigation .utilityLink { order: 0; }
 }
 
 /* Approved 2026-11-02 Pencil header: icon tabs and a compact account menu. */
 @media(min-width:64rem){
- .groupsNavigation .headerInner{gap:16px}
- .groupsNavigation .desktopNav{width:488px;height:64px;min-height:64px;gap:16px;border:0;border-radius:0}
- .groupsNavigation .desktopNavItem{width:110px;min-width:110px;height:64px;gap:var(--space-2);padding:0 4px;border-radius:0;border-bottom:2px solid transparent}
+ .groupsNavigation .headerInner{gap:var(--space-4)}
+ .groupsNavigation .desktopNav{width:488px;height:64px;min-height:64px;gap:var(--space-4);border:0;border-radius:0}
+ .groupsNavigation .desktopNavItem{width:110px;min-width:110px;height:64px;gap:var(--space-2);padding:0 var(--space-1);border-radius:0;border-bottom:2px solid transparent}
  .groupsNavigation .desktopNavItem svg{width:20px;height:20px;flex-shrink:0}
  .groupsNavigation .activeNav{border-bottom-color:var(--color-accent)}
- .groupsNavigation .actions{gap:16px;width:240px;justify-content:flex-end}
+ .groupsNavigation .actions{gap:var(--space-4);width:240px;justify-content:flex-end}
 }
 .groupsNavigation .desktopNavItem{font-family:inherit;font-weight:var(--fan-item-title-weight);font-synthesis:none}
 .groupsNavigation .activeNav{font-family:inherit;font-weight:800;border-bottom-color:var(--color-accent)}
@@ -135,7 +135,7 @@
 .groupsNavigation .desktopNavItem svg:global(.lucide){stroke:currentColor;stroke-width:1.8}
 .groupsNavigation .bottomNavigationItem{font-family:inherit;font-weight:var(--fan-item-title-weight);font-synthesis:none}.groupsNavigation .activeBottomItem{font-family:inherit;font-weight:800}
 /* Preserve exported Korean tab widths; translated labels may grow without splitting words. */
-@media(min-width:64rem){.groupsNavigation .desktopNav{width:max-content;max-width:100%;gap:16px}.groupsNavigation .desktopNavItem{width:auto;min-width:110px;white-space:nowrap;overflow-wrap:normal;flex-shrink:0}.groupsNavigation .desktopNavItem svg{flex-shrink:0}}
+@media(min-width:64rem){.groupsNavigation .desktopNav{width:max-content;max-width:100%;gap:var(--space-4)}.groupsNavigation .desktopNavItem{width:auto;min-width:110px;white-space:nowrap;overflow-wrap:normal;flex-shrink:0}.groupsNavigation .desktopNavItem svg{flex-shrink:0}}
 
 
 /* Short pages: the footer starts below the first screen, not behind the fixed bottom tab, so it is never on screen while

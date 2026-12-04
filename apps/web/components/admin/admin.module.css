@@ -69,11 +69,11 @@
 .editorForm input:disabled { background: var(--soft); color: var(--color-muted); }
 .fieldGrid { display: grid; gap: var(--space-4); }
 .slugField { display: flex; align-items: center; overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-media); background: var(--soft); }
-.slugField span { padding-left: 14px; color: var(--muted); font-weight: 400; white-space: nowrap; }
+.slugField span { padding-left: 14px; color: var(--muted); font-weight: var(--fan-body-weight); white-space: nowrap; }
 .slugField input { min-width: 0; flex: 1; border: 0; border-radius: 0; }
 .imageDrop { min-height: 144px; align-content: center; justify-items: center; padding: var(--space-5); border: 1px dashed var(--color-muted); border-radius: var(--radius-media); background: var(--soft); text-align: center; }
 .imageDrop svg { width: 24px; }
-.imageDrop span { color: var(--muted); font-weight: 400; }
+.imageDrop span { color: var(--muted); font-weight: var(--fan-body-weight); }
 .fileInput { position: absolute; width: 1px; height: 1px !important; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .publishRule { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; color: var(--muted); font-size: 13px; line-height: var(--fan-body-leading); }
 .publishRule svg { width: 17px; flex: none; }

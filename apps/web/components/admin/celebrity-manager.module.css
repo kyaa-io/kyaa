@@ -73,7 +73,7 @@
 .fieldHelp {
   color: var(--muted);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: var(--fan-body-weight);
   line-height: var(--fan-body-leading);
 }
 

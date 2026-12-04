@@ -47,4 +47,4 @@
 @media (min-width: 768px) { .program { padding: var(--space-6); } .liveRow { padding-inline: var(--space-6); } }
 
 .missionState { margin-bottom: var(--fan-section-gap); }
-.missionAnchor { scroll-margin-top: calc(var(--fan-header-height, 68px) + 16px); }
+.missionAnchor { scroll-margin-top: calc(var(--fan-header-height, 68px) + var(--space-4)); }

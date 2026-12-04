@@ -574,7 +574,7 @@
 }
 .picker {
   width: 720px;
-  max-height: calc(100dvh - 48px);
+  max-height: calc(100dvh - var(--space-12));
   background: white;
   border-radius: 24px;
   padding: var(--space-8);
@@ -952,7 +952,7 @@
     height: 100dvh;
     max-height: 100dvh;
     border-radius: 0;
-    padding: 24px 20px max(24px, env(safe-area-inset-bottom));
+    padding: var(--space-6) var(--space-5) max(var(--space-6), env(safe-area-inset-bottom));
     overscroll-behavior: contain;
   }
   .pickerHeader {

@@ -1,5 +1,5 @@
 .backdrop { align-items: center; justify-content: center; padding: var(--space-6); background: color-mix(in srgb, var(--color-ink) 64%, transparent); }
-.dialog { position: relative; width: min(100%, 680px); max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-10); border-radius: 24px; background: var(--color-surface); color: var(--color-ink); box-shadow: 0 24px 80px color-mix(in srgb, var(--color-ink) 24%, transparent); font-family:inherit; }
+.dialog { position: relative; width: min(100%, 680px); max-height: calc(100dvh - var(--space-12)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-10); border-radius: 24px; background: var(--color-surface); color: var(--color-ink); box-shadow: 0 24px 80px color-mix(in srgb, var(--color-ink) 24%, transparent); font-family:inherit; }
 .dialog h2, .dialog p { margin: 0; }
 .dialog p { word-break: keep-all; text-wrap: pretty; }
 .close { position: absolute; top: 20px; right: 20px; display: grid; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 50%; background: var(--color-soft); color: var(--color-ink); cursor: pointer; }
@@ -32,7 +32,7 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 600px) {
   .backdrop { align-items: flex-end; padding: 0; }
-  .dialog { width: 100%; max-height: calc(100dvh - 24px); padding: 28px 20px max(24px, env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; }
+  .dialog { width: 100%; max-height: calc(100dvh - var(--space-6)); padding: 28px 20px max(24px, env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; }
   .close { top: 16px; right: 16px; }
   .heading { padding-right: var(--space-12); }
   .heading h2, .success h2 { font-size: 26px; }

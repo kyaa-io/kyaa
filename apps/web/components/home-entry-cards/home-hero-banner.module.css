@@ -52,7 +52,7 @@
   -webkit-line-clamp: 3;
   overflow: hidden;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: var(--fan-heading-leading);
   letter-spacing: var(--fan-heading-tracking);
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -119,7 +119,7 @@
   .copy { inset: auto 0 0; width: 100%; align-items: center; gap: var(--space-1); padding: var(--space-4); text-align: center; }
   .eyebrow, .banner:is([data-kind="campaign"], [data-kind="art"]) .eyebrow { min-height: 18px; justify-content: center; color: var(--color-surface); font-size: var(--fan-metadata-size); }
   .copy h2 { display: block; overflow: visible; font-size: var(--fan-section-size); line-height: 1.25; }
-  .description, .banner:is([data-kind="campaign"], [data-kind="art"]) .description { display: block; overflow: visible; color: var(--color-surface); font-size: var(--fan-description-size); line-height: 1.4; }
+  .description, .banner:is([data-kind="campaign"], [data-kind="art"]) .description { display: block; overflow: visible; color: var(--color-surface); font-size: var(--fan-description-size); line-height: var(--fan-metadata-leading); }
   .action { margin-top: 0; }
   .action > .cta, .banner:is([data-kind="campaign"], [data-kind="art"]) .action > .cta { min-height: 44px; padding: 0; background: transparent; color: var(--color-surface) !important; font-size: var(--fan-description-size); }
   .banner :is(a, button):focus-visible { outline-color: var(--color-surface); }
