@@ -9,6 +9,8 @@ import { getLiveCalendarUtcBounds, liveCalendarMonthValueSchema } from "../../fe
 import * as s from "../../features/schedules/domain/participation";
 import { createOperatorAuthorizer } from "../operator/operator-dependencies";
 import { importOfficialSchedule } from "./official-import";
+import { creatorCommerceSchema } from "../../features/commerce/domain/commerce";
+import { createPublishedContentRepositoryFromEnvironment } from "../content/published-content-repository";
 
 export type ParticipationOperation = "schedules" | "schedule" | "subscription" | "suggestions" | "suggestion-options" | "suggestion-import" | "place-search" | "requests" | "request-check" | "live-submissions" | "live-submission"
   | "admin-schedules" | "operator-schedules" | "admin-suggestions" | "admin-suggestion" | "admin-requests" | "admin-request" | "admin-page-verification" | "admin-live-submissions" | "admin-live-settings" | "admin-live-submission" | "admin-replay";
@@ -42,7 +44,23 @@ function encodePage<T extends { nextCursor: z.infer<typeof s.cursorSchema> | nul
 type ParticipationDependencies = Pick<FanpageDependencies, "rpc" | "authorize" | "authorizeAdmin"> & {
   authorizeOperator?: (authorization: string | null, correlationId: string, celebrityId: string) => Promise<{ role: "admin" | "operator" | "viewer"; appUserId: string; allowlistId: string | null }>;
   importOfficialSchedule?: (sourceUrl: string) => Promise<unknown>;
+  /** The creator's published profile picture for the detail page, or null. */
+  creatorImage?: (slug: string, locale: z.infer<typeof s.contentLocale>) => Promise<string | null>;
 };
+
+/** What the detail page adds to a schedule: the imported broadcast behind it and up to four other broadcasts of the same creator.
+ * The schedule itself is the page; when the broadcast read fails the page still opens without them. */
+async function scheduleDetail(deps: ParticipationDependencies, item: z.infer<typeof s.scheduleSchema>, locale: z.infer<typeof s.contentLocale>) {
+  const [commerce, creatorImageUrl] = await Promise.all([
+    deps.rpc("read_creator_commerce", { p_slug: item.celebritySlug, p_locale: locale, p_actor: null })
+      .then(value => creatorCommerceSchema.parse(value)).catch(() => null),
+    (deps.creatorImage?.(item.celebritySlug, locale) ?? Promise.resolve(null)).catch(() => null),
+  ]);
+  const all = commerce ? [...commerce.upcoming, ...commerce.past] : [];
+  return s.scheduleDetailSchema.parse({ ...item, creatorImageUrl,
+    broadcast: all.find(broadcast => broadcast.id === item.id) ?? null,
+    otherBroadcasts: all.filter(broadcast => broadcast.id !== item.id).slice(0, 4) });
+}
 
 export function createParticipationHandler(deps: ParticipationDependencies) {
   return async function handle(operation: ParticipationOperation, request: Request, params: Params = {}): Promise<Response> {
@@ -82,7 +100,7 @@ export function createParticipationHandler(deps: ParticipationDependencies) {
         }
         case "schedule": {
           const item = await rpc("fan_web_get_schedule", { ...owner, p_schedule_id: id(), p_locale: locale });
-          return item === null ? json({ error: { code: "FAN_WEB_NOT_FOUND" } }, 404) : json(s.scheduleSchema.parse(item));
+          return item === null ? json({ error: { code: "FAN_WEB_NOT_FOUND" } }, 404) : json(await scheduleDetail(deps, s.scheduleSchema.parse(item), locale));
         }
         case "subscription": {
           const input = z.object({ subscribed: z.boolean() }).strict().parse(body);
@@ -171,5 +189,6 @@ export function createParticipationHandler(deps: ParticipationDependencies) {
   };
 }
 export async function participationRoute(operation: ParticipationOperation, request: Request, params?: Params) {
-  try { return await createParticipationHandler({ ...createFanpageDependencies(), authorizeOperator: operation === "operator-schedules" ? createOperatorAuthorizer().authorize : undefined, importOfficialSchedule })(operation, request, params); } catch (error) { return failure(error); }
+  try { return await createParticipationHandler({ ...createFanpageDependencies(), authorizeOperator: operation === "operator-schedules" ? createOperatorAuthorizer().authorize : undefined, importOfficialSchedule,
+    creatorImage: operation === "schedule" ? async (slug, locale) => (await createPublishedContentRepositoryFromEnvironment().findBySlug(locale, slug))?.image.url ?? null : undefined })(operation, request, params); } catch (error) { return failure(error); }
 }

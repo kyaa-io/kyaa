@@ -80,7 +80,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | 캘린더 | 월 20(압축 16)·날짜 14·메타 12·일정 14 | 부품 | — | `--fan-calendar-*` | 캘린더 부품 |
 
 - 위계는 4단: 화면 제목 26 > 구역 제목 18 > 카드·행 제목 16 > 라벨·메타 13·12. 한 부품 안 글자 크기는 3단까지.
-- 숫자는 모두 `tabular-nums`. 참여 수는 1만 이상 `12K`, 내 자산·금액은 전체 자릿수. 날짜는 `11. 08. 13:47`(피드) / `2026.11.08`(거래·공지), 상대 시간 금지.
+- 숫자는 모두 `tabular-nums`. 참여 수는 1만 이상 `12K`, 내 자산·금액은 전체 자릿수. 날짜는 `11. 08. 13:47`(피드) / `2026.11.08`(거래·공지), 상대 시간 금지. 예외: 라이브 일정 상세의 시작 전 남은 시간(`시작까지 2일 4시간`, 마지막 하루는 `03:12:45` 초 단위)은 시작 시각 아래 한 줄로 둔다(LIVE-SCHEDULE-DETAIL 시안 기준, 12/04).
 - 폐기(새로 쓰지 않음): `--fan-heading-size(-wide)` 20/24, `--fan-description-leading/-weight`, `--fan-aside-title-*`, `--fan-personal-section-*`, `--fan-event-catalog-title-size`, `--fan-heading-editorial-weight`. 굵기 500·550·650·850, 정적 글꼴 `Pretendard UI *`.
 
 ## 2. 간격·패딩·마진

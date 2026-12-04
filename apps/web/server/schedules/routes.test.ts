@@ -161,3 +161,38 @@ it("passes the database's own approval answer (local DB, 20270116070200) through
   expect(result.status).toBe(200);
   expect((await result.json()).item).toMatchObject({ status: "approved", pageVerification: "unverified" });
 });
+describe("schedule detail", () => {
+  const schedule = { kind: "broadcast", startsAt: "2026-12-06T11:30:00Z", endsAt: "2026-12-06T12:30:00Z", timeZone: "Asia/Seoul", location: "카카오 쇼핑라이브", participationInstructions: "",
+    id, celebrityId: owner, celebritySlug: "leeyoonmi", celebrityName: "이윤미", title: "이윤미PICK 바르도 특가", description: "", officialSourceUrl: "https://shoppinglive.kakao.com/live/62577",
+    status: "published", revision: 1, subscribed: null, detailHref: `/live/calendar/schedules/${id}` };
+  const broadcast = (scheduleId: string, startsAt: string) => ({ id: scheduleId, platform: "kakao", title: "바르도 라이브", startsAt, endsAt: startsAt.replace("T11", "T12"), url: "https://shoppinglive.kakao.com/live/62577",
+    thumbnailUrl: "https://example.test/thumb.jpg", brandSlug: "bardot", brandName: "바르도", brandLogoUrl: "/images/brands/bardot.png" });
+  const others = ["30000000-0000-4000-8000-000000000003", "30000000-0000-4000-8000-000000000004", "30000000-0000-4000-8000-000000000005", "30000000-0000-4000-8000-000000000006", "30000000-0000-4000-8000-000000000007"];
+  const commerce = { youtubeLive: false, reward: { points: 5, dailyLimit: 5, remaining: null }, brands: [],
+    upcoming: [broadcast(others[0]!, "2026-12-05T11:00:00Z"), broadcast(id, "2026-12-06T11:30:00Z"), broadcast(others[1]!, "2026-12-08T11:00:00Z")],
+    past: others.slice(2).map((other, index) => broadcast(other, `2026-11-2${index}T11:00:00Z`)) };
+  it("adds the imported broadcast behind the schedule and four other broadcasts of the creator", async () => {
+    rpc.mockImplementation(async (name: string) => name === "fan_web_get_schedule" ? schedule : commerce);
+    const creatorImage = vi.fn(async () => "/images/celebrities/leeyoonmi/profile.webp");
+    const result = await createParticipationHandler({ rpc, authorize, authorizeAdmin, creatorImage })("schedule", request("/api?locale=ko"), { id });
+    expect(result.status).toBe(200);
+    const body = await result.json();
+    expect(body.broadcast).toEqual(expect.objectContaining({ id, platform: "kakao", thumbnailUrl: "https://example.test/thumb.jpg", brandName: "바르도", brandLogoUrl: "/images/brands/bardot.png" }));
+    expect(body.otherBroadcasts.map((item: { id: string }) => item.id)).toEqual(others.slice(0, 4));
+    expect(body.creatorImageUrl).toBe("/images/celebrities/leeyoonmi/profile.webp");
+    expect(rpc).toHaveBeenCalledWith("read_creator_commerce", { p_slug: "leeyoonmi", p_locale: "ko", p_actor: null });
+    expect(creatorImage).toHaveBeenCalledWith("leeyoonmi", "ko");
+  });
+  it("still opens the schedule when the broadcast read fails or the schedule was not imported", async () => {
+    rpc.mockImplementation(async (name: string) => { if (name === "fan_web_get_schedule") return schedule; throw new Error("down"); });
+    const failed = await run("schedule", request("/api"), { id });
+    expect(failed.status).toBe(200); expect(await failed.json()).toEqual(expect.objectContaining({ id, broadcast: null, otherBroadcasts: [], creatorImageUrl: null }));
+    rpc.mockImplementation(async (name: string) => name === "fan_web_get_schedule" ? schedule : { ...commerce, upcoming: [], past: [] });
+    expect(await (await run("schedule", request("/api"), { id })).json()).toEqual(expect.objectContaining({ broadcast: null, otherBroadcasts: [] }));
+  });
+  it("answers 404 for a missing schedule without reading broadcasts", async () => {
+    rpc.mockResolvedValueOnce(null);
+    expect((await run("schedule", request("/api"), { id })).status).toBe(404);
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
+});
