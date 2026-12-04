@@ -14,7 +14,7 @@ import styles from "./home-thin-banner.module.css";
  * One picture, no words laid over it, the whole strip is the link. 358×90 on 390, 1360×120 on 1440 (artwork 716×180 and 2720×240).
  * `size="mid"` is the 홈배너2 / 덕질배너1 row: the 찐팬100 row's box, 358×160 on 390 and 1360×240 from 768 (artwork 716×320 and 2720×480), no margin of its own.
  * `size="side"` is the 덕질배너2 column of the 덕질 tab on PC: 360×600 (artwork 720×1200, one image, no phone artwork), drawn only by a parent that shows it from 1280.
- * Ad sizes pick the banner picture closest to their box (`bannerArtFor`): side 3:5, sidebar 1:1, a borrowed band wide ≈7:1 from 768 and landscape ≈2.24:1 below.
+ * Ad sizes pick the banner picture closest to their box (`bannerArtFor`): side 3:5, sidebar 1:1, a borrowed band wide ≈7:1 from 1024 and landscape ≈2.24:1 below.
  * A borrowed ad with landscape pictures fills the band like `below-ranking-ad`; one with only a tall picture keeps the words-left, picture-right card.
  */
 const isLandscape = (art: BannerArt) => art.width >= art.height * 1.5;
@@ -32,14 +32,14 @@ export function ThinBanner({ banner, locale, sponsored = false, size = "thin", a
     : size === "borrowed-ad" ? [bannerArtFor(banner, 4), bannerArtFor(banner, 1)]
     : [banner.desktopImage, banner.mobileImage ?? banner.desktopImage];
   const picture = <picture>
-    {size !== "sidebar-ad" && <source media={size === "side" ? "(min-width: 80rem)" : size === "thin" ? "(min-width: 64rem)" : "(min-width: 48rem)"} srcSet={wide.url} width={wide.width} height={wide.height} />}
+    {size !== "sidebar-ad" && <source media={size === "side" ? "(min-width: 80rem)" : size === "thin" || band ? "(min-width: 64rem)" : "(min-width: 48rem)"} srcSet={wide.url} width={wide.width} height={wide.height} />}
     <img src={size === "side" ? undefined : narrow.url} width={narrow.width} height={narrow.height} alt={banner.alt || banner.title} loading="lazy" decoding="async" />
   </picture>;
   const reward = useAdReward(banner);
   const tag = ad ? <FanTag tone="neutral">{bannerCategoryLabel("ad", locale)}</FanTag> : null;
   const mark = tag || reward.mark ? <span className={styles.marks}><AdRewardBadge mark={reward.mark} locale={locale} />{tag}</span> : null;
   const compactAd = size === "below-ranking-ad" || size === "sidebar-ad" || size === "borrowed-ad";
-  // A side picture without words (the portrait or square one) carries the copy at its top; the older side pictures have their words drawn in.
+  // A side picture without words (the portrait or square one) fills the column and carries the copy at its bottom on a dark shade; the older side pictures have their words drawn in.
   const sideCopy = size === "side" && isWordlessBannerArt(banner, wide);
   const content = compactAd || sideCopy ? <>
     <span className={sideCopy ? `${styles.adCopy} ${styles.sideCopy}` : styles.adCopy}>
