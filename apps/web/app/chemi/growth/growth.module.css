@@ -587,3 +587,35 @@
     position: relative;
   }
 }
+
+.bed {
+  position: absolute;
+  left: var(--bed-left);
+  top: var(--bed-top);
+  width: var(--bed-width);
+  height: var(--bed-height);
+  pointer-events: none;
+}
+
+.floor .bed button,
+.floor .bed button:is(:hover, :active):not(:disabled) {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-small);
+  background: transparent;
+  touch-action: manipulation;
+  pointer-events: auto;
+}
+
+.floor .bed button:is(:hover, [aria-pressed="true"]):not([aria-disabled="true"]) {
+  border-color: var(--color-surface);
+}
+
+.floor .bed button:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.floor > [hidden] {
+  display: none;
+}

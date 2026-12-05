@@ -6,10 +6,11 @@ import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { getRoomLines } from "./room-lines";
+import { bedLabel, getBabyBed } from "./room-bed";
 import styles from "./growth.module.css";
 
 /** 미니 최애가 지금 하는 일. stand 에서만 다음 행동을 무작위로 고른다. */
-type Mode = "stand" | "walk" | "look" | "sit" | "hop" | "pet" | "dizzy";
+type Mode = "stand" | "walk" | "look" | "sit" | "hop" | "pet" | "dizzy" | "approach" | "lie" | "rise";
 type Prop = "cat" | "tea" | "lamp";
 
 /** 위치는 모두 방 폭에 대한 %. 미니 최애는 방 폭의 36%이고 x 는 그 왼쪽 끝이다. */
@@ -50,6 +51,13 @@ export function RoomStage({
   celebration?: string;
 }) {
   const lines = getRoomLines(locale, character);
+  const bed = getBabyBed(character, stage);
+  const [bedRequested, setBedRequested] = useState(false);
+  const [arrived, setArrived] = useState(false);
+  const [lieReady, setLieReady] = useState(false);
+  const [frontReady, setFrontReady] = useState(false);
+  const [sideReady, setSideReady] = useState(false);
+  const [bedFailed, setBedFailed] = useState(false);
   const room = useRef<HTMLDivElement>(null);
   const walker = useRef<HTMLDivElement>(null);
   const timer = useRef<number>(undefined);
@@ -81,6 +89,7 @@ export function RoomStage({
 
   useEffect(() => {
     const update = () => setVisible(document.visibilityState === "visible");
+    update();
     document.addEventListener("visibilitychange", update);
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
@@ -109,9 +118,10 @@ export function RoomStage({
     if (celebration === previousCelebration.current) return;
     previousCelebration.current = celebration;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!visible || !onScreen || mode === "approach" || mode === "lie" || mode === "rise") return;
     setMode("hop");
     after(420, () => setMode("stand"));
-  }, [celebration, after]);
+  }, [celebration, after, mode, visible, onScreen]);
 
   /** 걷는 도중에 멈추면 지금 보이는 자리에 세운다. */
   const stopHere = useCallback(() => {
@@ -123,6 +133,75 @@ export function RoomStage({
     setX(shown);
     return shown;
   }, []);
+
+  const inView = visible && onScreen;
+  useEffect(() => {
+    if (inView) return;
+    window.clearTimeout(timer.current);
+    window.clearTimeout(press.current.timer);
+    press.current.petted = false;
+    taps.current = [];
+    setWalkMs(0);
+    setX(HOME_X);
+    setMode("stand");
+    setEffect(undefined);
+  }, [inView]);
+
+  const bedTravel = mode === "approach" || mode === "rise";
+  const lying = mode === "lie" || (calm && mode === "approach" && !bedFailed);
+  const showLie = lying && lieReady && frontReady && !bedFailed;
+
+  useEffect(() => {
+    if (mode !== "approach" && mode !== "lie") return;
+    if (bedFailed) {
+      window.clearTimeout(timer.current);
+      stopHere();
+      setMode("stand");
+    } else if (mode === "approach" && (arrived || calm) && lieReady && frontReady) {
+      window.clearTimeout(timer.current);
+      setWalkMs(0);
+      setMode("lie");
+    }
+  }, [mode, arrived, calm, lieReady, frontReady, bedFailed, stopHere]);
+
+  const toggleBed = () => {
+    if (!bed || !inView || bedFailed) return;
+    window.clearTimeout(timer.current);
+    window.clearTimeout(idle.current);
+    window.clearTimeout(press.current.timer);
+    press.current.petted = false;
+
+    if (bedTravel) {
+      stopHere();
+      setMode("stand");
+      return;
+    }
+
+    const [left, , width] = bed.mattress;
+    const entrance = clamp(left + width + 4 - MINI / 2);
+    const gettingUp = mode === "lie";
+    const from = gettingUp ? entrance : (stopHere() ?? x);
+    const target = gettingUp ? HOME_X : entrance;
+    const ms = calm ? 0 : Math.round(Math.abs(target - from) * WALK_MS_PER_UNIT);
+    setBedRequested(true);
+    setArrived(false);
+    setFace(target < from ? "left" : "right");
+    setMode(gettingUp ? (calm ? "stand" : "rise") : "approach");
+
+    if (!calm) {
+      // Commit the current position before assigning a new transition target.
+      after(24, () => {
+        setWalkMs(ms);
+        setX(target);
+        after(ms, () => {
+          if (gettingUp) setMode("stand");
+          else setArrived(true);
+        });
+      });
+    } else {
+      setX(target);
+    }
+  };
 
   const walkTo = useCallback(
     (target: number, then?: () => void, from = x) => {
@@ -174,7 +253,7 @@ export function RoomStage({
       press.current.petted = false;
       return;
     }
-    if (mode === "walk") stopHere();
+    if (mode === "walk" || bedTravel) stopHere();
     const now = performance.now();
     taps.current = [...taps.current.filter((time) => now - time < DIZZY_WINDOW_MS), now];
     if (taps.current.length >= DIZZY_TAPS) {
@@ -197,7 +276,7 @@ export function RoomStage({
     press.current.petted = false;
     window.clearTimeout(press.current.timer);
     press.current.timer = window.setTimeout(() => {
-      if (mode === "walk") stopHere();
+      if (mode === "walk" || bedTravel) stopHere();
       window.clearTimeout(timer.current);
       press.current.petted = true;
       setMode("pet");
@@ -213,6 +292,13 @@ export function RoomStage({
   // 방을 누르면: 소품이면 그 옆으로 가서 반응, 바닥이면 그쪽으로 걸어온다.
   const callTo = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || (event.target as HTMLElement).closest("button")) return;
+    if (mode === "lie") return;
+    if (bedTravel) {
+      window.clearTimeout(timer.current);
+      stopHere();
+      setMode("stand");
+      return;
+    }
     const box = event.currentTarget.getBoundingClientRect();
     const px = ((event.clientX - box.left) / box.width) * 100;
     const py = ((event.clientY - box.top) / box.height) * 100;
@@ -246,10 +332,33 @@ export function RoomStage({
       onPointerMove={follow}
       data-moving={active || undefined}
     >
+      {bedRequested && (
+        <>
+          {(["lie", "bedfront"] as const).map((layer) => (
+            <img
+              key={layer}
+              className={styles.roomImage}
+              hidden={!showLie}
+              src={`/chemi/grow/${layer}-${character}-baby-720.webp`}
+              srcSet={`/chemi/grow/${layer}-${character}-baby-720.webp 720w, /chemi/grow/${layer}-${character}-baby-1280.webp 1280w`}
+              sizes="(min-width: 64rem) min(48vw, 68svh), 100vw"
+              alt=""
+              width={1280}
+              height={1280}
+              onLoad={() => (layer === "lie" ? setLieReady(true) : setFrontReady(true))}
+              onError={() => setBedFailed(true)}
+            />
+          ))}
+          <img hidden src={`/chemi/grow/mini-${character}-baby-side-400.webp`} alt=""
+            onLoad={() => setSideReady(true)} onError={() => setSideReady(false)} />
+        </>
+      )}
       <div
         ref={walker}
+        hidden={showLie}
+
         className={styles.walker}
-        data-mode={mode}
+        data-mode={bedTravel && !calm && !arrived && sideReady ? "walk" : mode}
         data-face={face}
         data-stage={stage}
         style={{ "--x": x, "--walk": `${walkMs}ms` } as CSSProperties}
@@ -261,7 +370,7 @@ export function RoomStage({
       >
         <FanAction key={`${character}-${stage}`} variant="text" className={styles.mini} ariaLabel={label} onClick={tap}>
           <span className={styles.body}>
-            <img src={`/chemi/grow/mini-${character}-${stage}-v1.webp`} alt="" width={400} height={580} draggable={false} />
+            <img src={`/chemi/grow/mini-${character}-${stage}-${bedTravel && !calm && !arrived && sideReady ? "side-400" : "v1"}.webp`} alt="" width={400} height={580} draggable={false} />
           </span>
         </FanAction>
         {mode === "pet" && (
@@ -271,6 +380,25 @@ export function RoomStage({
           </span>
         )}
       </div>
+      {bed && (
+        <div
+          className={styles.bed}
+          style={{
+            "--bed-left": `${bed.mattress[0]}%`,
+            "--bed-top": `${Math.min(bed.mattress[1], bed.head[1] - 6)}%`,
+            "--bed-width": `${bed.mattress[2]}%`,
+            "--bed-height": `${bed.mattress[3]}%`,
+          } as CSSProperties}
+        >
+          <FanAction
+            variant="text"
+            ariaLabel={bedLabel(locale)}
+            aria-pressed={lying}
+            aria-disabled={bedFailed || undefined}
+            onClick={toggleBed}
+          />
+        </div>
+      )}
       {effect && (
         <span
           key={effect.key}
