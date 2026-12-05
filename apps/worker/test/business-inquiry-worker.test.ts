@@ -46,7 +46,7 @@ describe("SES inquiry envelope", () => {
     await new SesInquirySender({ send }).send(job);
     const input = send.mock.calls[0]![0].input;
     expect(input.FromEmailAddress).toBe("notifications@byus.kr");
-    expect(input.Destination).toEqual({ ToAddresses: ["biz@sallylab.io"], CcAddresses: ["jongho@sallylab.io", "jaeyeong@sallylab.io"] });
+    expect(input.Destination).toEqual({ ToAddresses: ["biz@kyaa.io"], CcAddresses: ["biz@sallylab.io", "jongho@sallylab.io", "jaeyeong@sallylab.io"] });
     expect(input.ReplyToAddresses).toEqual([job.email]);
     expect(input.Content.Simple.Subject.Data).toBe("[kyaa 미국 팬미팅 문의] 미국 팬미팅 문의 일정을 상담하고 싶어요.");
     expect(input.Content.Simple.Body.Text.Data).toContain("미국 팬미팅 문의");
@@ -82,7 +82,7 @@ describe("SES inquiry envelope", () => {
     await new SesInquirySender({ send }, "notifications@kyaa.io").send(job);
     const input = send.mock.calls[0]![0].input;
     expect(input.FromEmailAddress).toBe("notifications@kyaa.io");
-    expect(input.Destination).toEqual({ ToAddresses: ["biz@sallylab.io"], CcAddresses: ["jongho@sallylab.io", "jaeyeong@sallylab.io"] });
+    expect(input.Destination).toEqual({ ToAddresses: ["biz@kyaa.io"], CcAddresses: ["biz@sallylab.io", "jongho@sallylab.io", "jaeyeong@sallylab.io"] });
     expect(input.ReplyToAddresses).toEqual([job.email]);
   });
   it.each(["TimeoutError", "InternalServerError", "RequestTimeout", "Error"])("classifies %s as ambiguous without logging provider detail", async (name) => {
@@ -111,6 +111,18 @@ it("queue treats a legacy row without inquiry_type as fanmeeting", async () => {
   await expect(new SupabaseInquiryQueue({ rpc }).claim()).resolves.toMatchObject({ inquiry_type: "fanmeeting" });
 });
 
+describe("two-domain delivery", () => {
+  it.each(["fanmeeting", "creator", "partner", "wave_creator", "wave_partner"] as const)("sends %s to the kyaa.io mailbox and keeps every sallylab.io mailbox on copy", async inquiry_type => {
+    const send = vi.fn().mockResolvedValue({ MessageId: "dual" });
+    await new SesInquirySender({ send }).send({ ...job, inquiry_type });
+    const { Destination } = send.mock.calls[0]![0].input;
+    expect(Destination.ToAddresses).toEqual(["biz@kyaa.io"]);
+    expect(Destination.CcAddresses).toEqual(["biz@sallylab.io", "jongho@sallylab.io", "jaeyeong@sallylab.io"]);
+    const domains = new Set([...Destination.ToAddresses, ...Destination.CcAddresses].map((a: string) => a.split("@")[1]));
+    expect(domains).toEqual(new Set(["kyaa.io", "sallylab.io"]));
+  });
+});
+
 describe("wave category routing", () => {
   it.each(["wave_creator", "wave_partner"] as const)("routes %s to the wave mailbox and brands its body", async inquiry_type => {
     const send = vi.fn().mockResolvedValue({ MessageId: "wave-ses" });
@@ -123,10 +135,10 @@ describe("wave category routing", () => {
     expect(input.Content.Simple.Body.Html.Data).toContain(">kyaa wave</p>");
     expect(input.Content.Simple.Body.Html.Data).not.toContain("By<span");
   });
-  it("does not select routing from a user-supplied company", async () => {
+  it("does not select branding from a user-supplied company", async () => {
     const send = vi.fn().mockResolvedValue({ MessageId: "legacy-ses" });
     await new SesInquirySender({ send }).send({ ...job, company: "kyaa wave", inquiry_type: "creator" });
-    expect(send.mock.calls[0]![0].input.Destination.ToAddresses).toEqual(["biz@sallylab.io"]);
+    expect(send.mock.calls[0]![0].input.Content.Simple.Subject.Data).toContain("[kyaa 팬 활동 문의]");
   });
   it.each(["wave_creator", "wave_partner"])("accepts durable category %s from the queue", async inquiry_type => {
     const rpc = vi.fn().mockResolvedValue({ data: [{ ...job, inquiry_type }], error: null });

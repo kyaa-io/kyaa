@@ -32,6 +32,12 @@
 4. `configure_telegram_alerts(chat_id, true)`로 수집을 켜고 `telegram_alert_health()`로 상태를 확인한다.
 5. 연결 완료 안내 1건을 전송한다. 안내 메시지와 실제 회원 이벤트 수신 검증을 구분해 보고한다.
 
+## 사업 문의 알림
+
+`business_inquiries`에 새 행이 생기면 `business_received`, 메일 전송이 거절되거나 결과 불명이 되면 `business_failed`가 같은 운영 방으로 간다. 두 알림의 `activity_context`에는 문의 종류 · 회사명(30자) · 문의 앞부분(80자, 이메일·전화번호는 `[이메일]`·`[번호]`로 가림, 접수 알림만)이 들어가며 연락처 원문은 보내지 않는다. 링크는 관리자 `system` 화면이다. 발송 성공 행은 연락처·본문을 지우므로 이 알림이 접수 흔적의 전부다.
+
+SES 피드백 경로(구성 세트 이벤트 → SNS → `ses-feedback` Lambda → `record_ses_email_event`)가 켜져 있어야 이 경고가 동작한다. 2026-12-06 운영 확인 시 `email_delivery_events`가 비어 있고 피드백 Lambda·SNS 주제가 없었으므로 그때까지 경고는 대기 상태다. SES가 문의 메일(`business_inquiries.provider_message_id`가 같은 메일)에 반송·지연·수신자 신고·거부 이벤트를 보내면 `email_delivery_events` 트리거가 `business_failed`를 한 번 더 만든다(메일 하나·이벤트 종류 하나당 1건). 알림을 쓰지 못해도 SES 이벤트 기록은 그대로 저장된다. 문의 메일은 모든 종류가 `biz@kyaa.io`(수신)와 `biz@sallylab.io`·`jongho@sallylab.io`·`jaeyeong@sallylab.io`(참조)로 함께 가므로 한 도메인의 메일 장애로 문의를 전부 잃지 않는다.
+
 ## 실패와 재설정
 
 기존 봇의 API 장애로 활동 알림만 우회할 때는 대체 봇을 같은 운영 방에 초대하고 `getMe`와 `getChat` 응답을 확인한 뒤 `TELEGRAM_ALERT_BOT_TOKEN`만 설정한다. 기존 `TELEGRAM_BOT_TOKEN`·CS 설정·명령 수신 offset·인증 검토 설정은 변경하지 않는다. 별도 키는 활동 알림 워커에서만 사용하며 명령·인증·직접 발송에는 적용되지 않는다. 원래 봇으로 복귀할 때는 이 필드를 삭제한다(빈 문자열은 설정 오류). 전송 결과 불명 기록은 봇 변경으로 재시도하지 않으며 실제 방과 대조하기 전에는 대기 상태로 되돌리지 않는다.

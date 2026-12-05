@@ -83,7 +83,7 @@ const activityLabels = {
     "benefits"
   ],
   "business_received": [
-    "사업 문의 접수 · 담당 메일함 확인",
+    "새 문의 접수 · biz@kyaa.io 메일함 확인",
     "system"
   ],
   "business_failed": [

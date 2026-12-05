@@ -1,0 +1,5 @@
+{
+  "changes": ["케미에서 놀기와 성장 탭을 오갈 때 화면 전체를 다시 불러오는 대신 탭 내용만 바뀌어요.", "예시 데이터로 만든 확인용 화면입니다."],
+  "path": "/chemi",
+  "images": ["release-notes/images/2026-12-06-header-persist-390.png"]
+}
