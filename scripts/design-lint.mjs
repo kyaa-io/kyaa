@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // 디자인 린트 이행 모드: "새로 생긴" 위반만 실패시키고, 기존 위반은 집계만 한다.
-//   node scripts/design-lint.mjs [--base <sha>] [--report <out.json>] [--all] [--update-baseline]
+//   node scripts/design-lint.mjs [--base <sha>] [--report <out.json>] [--all] [--update-baseline [--seed-rule <규칙>]]
 // 기본(scripts/design-lint-baseline.json 이 있을 때): 작업 트리 전체를 기준선 파일과 비교한다. 파일·규칙·선언 문장별 개수가 기준선보다 늘면 새 위반이다.
-// 기준선을 다시 만들 때: npm run design-lint -- --update-baseline  (합침 뒤 묶음 담당이 실행하고, 줄어든 숫자만 커밋한다)
+// 기준선을 낮출 때: npm run design-lint -- --update-baseline  (줄거나 사라진 키만 반영한다. 올려야 하는 키가 있으면 올리지 않고 종료 코드 1)
+// 새로 만든 규칙의 기존 위반을 처음 한 번 동결할 때만 --seed-rule <규칙 ID> (기준선에 그 규칙이 이미 있으면 막힌다)
 // --base <sha> 를 직접 주거나 기준선 파일이 없으면 예전 방식(기준 커밋과 변경된 파일만 비교)을 쓴다.
 // 종료 코드: 0 통과, 1 새 위반, 2 도구 오류(기준 커밋 없음, stylelint 실패 등. 조용히 통과시키지 않는다).
 // 비교 방식: 기준 커밋의 같은 파일과 작업 트리를 같은 규칙으로 린트하고 "규칙|선언 문장" 별 개수를 비교한다.
@@ -14,6 +15,7 @@ import { RULES as RULES_TCS, scanCss, scanTsx, scanSourceTs, scanSourceJson } fr
 import { RULES_N, scanNFile, scanNAll, nEligible } from './design-lint-n-rules.mjs';
 import { ALLOW_PATH as HANGUL_ALLOW, HOW_TO_FIX as HANGUL_FIX, checkTree as checkHangul, formatViolations as formatHangul } from './hangul-lint.mjs';
 import { dirname, resolve } from 'node:path';
+import { lowerOnlyFiles } from './ds-runtime-lint-guard.mjs';
 
 const RULES = { ...RULES_TCS, ...RULES_N };
 const SCRIPT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -209,9 +211,17 @@ async function main() {
   const all = process.argv.includes('--all');
   if (process.argv.includes('--update-baseline')) {
     const stylelint = (await import('stylelint')).default;
-    const json = toBaselineJson(await scanTree(stylelint));
+    const seedRules = process.argv.flatMap((a, i) => (a === '--seed-rule' ? [process.argv[i + 1]] : []));
+    const oldBaseline = existsSync(BASELINE_PATH) ? JSON.parse(readFileSync(BASELINE_PATH, 'utf8')) : null;
+    const lowered = lowerOnlyFiles(oldBaseline, await scanTree(stylelint), seedRules);
+    if (lowered.raised.length) {
+      for (const r of lowered.raised.slice(0, 30)) console.error(`design-lint: 기준선을 올릴 수 없다 ${r.file} ${r.key} ${r.was} → ${r.now}`);
+      console.error('design-lint: 기준선은 줄이기만 한다. 새 위반은 토큰·공통 컴포넌트로 고친다. 새로 만든 규칙의 처음 동결만 --seed-rule <규칙 ID>.');
+      process.exit(1);
+    }
+    const json = toBaselineJson(Object.fromEntries(Object.entries(lowered.files).map(([f, m]) => [f, new Map(Object.entries(m))])));
     writeFileSync(BASELINE_PATH, JSON.stringify(json, null, 1) + '\n');
-    console.log(`design-lint: baseline written ${BASELINE_PATH} (${Object.keys(json.files).length} files). per rule: ${JSON.stringify(json.rules)}`);
+    console.log(`design-lint: baseline written ${BASELINE_PATH} (${Object.keys(json.files).length} files, ${lowered.lowered} keys lowered, never raised). per rule: ${JSON.stringify(json.rules)}`);
     return;
   }
   const explicitBase = arg('--base');

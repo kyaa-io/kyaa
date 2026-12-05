@@ -12,6 +12,7 @@ on:
       - "scripts/ci-test-scope*.mjs"
       - "scripts/design-lint*.mjs"
       - "scripts/ds-runtime-*"
+      - "scripts/baseline-freeze*"
       - "scripts/hangul-lint*"
       - "stylelint.config.mjs"
       - ".github/workflows/fan-design-system.yml"
@@ -86,6 +87,24 @@ jobs:
         env:
           DESIGN_LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/design-lint.mjs --report "$RUNNER_TEMP/design-lint-report.json"
+      - name: Lint baselines only go down (frozen debt, no auto raise)
+        if: matrix.group == 'unit'
+        env:
+          DESIGN_LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git fetch --no-tags --depth=200 origin main || true
+          if [ -n "$DESIGN_LINT_BASE" ]; then git fetch --no-tags --depth=1 origin "$DESIGN_LINT_BASE" || true; fi
+          node scripts/baseline-freeze.mjs
+      - name: Screen lint registry matches the code (missing paths fail) and list the screens this change opens
+        if: matrix.group == 'unit'
+        env:
+          DESIGN_LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$DESIGN_LINT_BASE" ] && git rev-parse --verify --quiet "$DESIGN_LINT_BASE^{commit}" >/dev/null; then
+            node scripts/ds-runtime-lint.mjs --check-config --changed-from "$DESIGN_LINT_BASE"
+          else
+            node scripts/ds-runtime-lint.mjs --check-config
+          fi
       - name: Verify shared roles and migrated screens
         if: matrix.group == 'unit'
         run: >-

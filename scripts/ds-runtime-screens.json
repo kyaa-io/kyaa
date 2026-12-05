@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "화면 린트(ds-runtime-lint)가 여는 화면. sources 는 그 화면을 그리는 코드 경로(접두사). 바뀐 파일이 sources 에 걸리면 그 화면만, shared 에 걸리면 전체를 연다.",
+ "note": "화면 린트(ds-runtime-lint)가 여는 화면. sources 는 그 화면을 그리는 코드 경로(접두사). 바뀐 파일이 sources 에 걸리면 그 화면만, shared 에 걸리면 전체를 연다. 화면에 widths 를 적으면 실행 옵션으로 줄이지 못한다. strict 는 열리지 않으면 실패, expect 는 그 화면에만 있는 요소가 떴는지(없으면 실패), auth 는 \"session\" 이면 DEV 전용 세션(--storage-state)으로만 연다.",
  "shared": [
   "apps/web/app/globals.css",
   "apps/web/app/layout.tsx",
@@ -16,6 +16,8 @@
   { "id": "fanpage", "path": "/yuna", "label": "팬페이지 홈", "sources": ["apps/web/app/[slug]/", "apps/web/features/fanpage/", "apps/web/features/creator/", "apps/web/features/fan-posts/"] },
   { "id": "benefits", "path": "/benefits", "label": "굿즈·덕질", "sources": ["apps/web/app/benefits/", "apps/web/features/benefit/", "apps/web/features/dukjil/"] },
   { "id": "chemi", "path": "/chemi", "label": "케미", "sources": ["apps/web/app/chemi/", "apps/web/features/chemi/"] },
+  { "id": "chemi-growth", "path": "/chemi?tab=growth", "label": "케미 성장(비로그인 예시 방)", "widths": [390, 1440], "strict": true, "sources": ["apps/web/app/chemi/growth/", "apps/web/app/chemi/page.tsx", "apps/web/app/chemi/contents.ts", "apps/web/features/chemi/ui/", "apps/web/features/chemi/i18n/", "apps/web/public/chemi/grow/"], "expect": [{ "selector": "[data-chemi-hide-dm] [data-stage][data-mode]", "min": 1, "label": "방 안의 미니 최애" }, { "selector": "[data-chemi-hide-dm] ol > li[data-row]", "min": 6, "label": "성장 앨범 6칸" }] },
+  { "id": "chemi-growth-session", "path": "/chemi?tab=growth", "label": "케미 성장(로그인 회원의 방·앨범)", "widths": [390, 1440], "strict": true, "auth": "session", "sources": ["apps/web/app/chemi/growth/", "apps/web/app/chemi/page.tsx", "apps/web/features/chemi/ui/", "apps/web/public/chemi/grow/"], "expect": [{ "selector": "[data-chemi-hide-dm] [data-stage][data-mode]", "min": 1, "label": "방 안의 미니 최애" }, { "selector": "[data-chemi-hide-dm] ol > li[data-row]", "min": 6, "label": "성장 앨범 6칸" }], "expectText": ["\\d+ / 6"] },
   { "id": "my", "path": "/my", "label": "MY", "sources": ["apps/web/app/my/", "apps/web/features/my/", "apps/web/features/profile/"] },
   { "id": "passports", "path": "/passports", "label": "패스포트", "sources": ["apps/web/app/passports/", "apps/web/features/passport/"] },
   { "id": "rankings", "path": "/rankings", "label": "랭킹", "sources": ["apps/web/app/rankings/", "apps/web/features/rankings/"] },

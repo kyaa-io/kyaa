@@ -1,8 +1,8 @@
 {
  "version": 1,
- "generatedAt": "2026-12-03T13:06:39.318Z",
+ "generatedAt": "2026-12-05T16:59:25.855Z",
  "baseUrl": "https://dev.kyaa.io",
- "total": 3183,
+ "total": 3228,
  "consensus": {
   "390|button:action:default/action.neutral.sm|font-size": {
    "mode": "14",
@@ -1013,6 +1013,18 @@
    "screens": 3
   }
  },
+ "seeded": {
+  "chemi-growth": {
+   "from": "http://localhost:3427",
+   "at": "2026-12-05T16:52:25.233Z",
+   "head": "9e79b0cec3b9071a5948bd7a6bdedda8b1f148f8"
+  },
+  "chemi-growth-session": {
+   "from": "http://localhost:3427",
+   "at": "2026-12-05T16:59:25.855Z",
+   "head": "9e79b0cec3b9071a5948bd7a6bdedda8b1f148f8"
+  }
+ },
  "keys": {
   "about|1440|RC1|header[site-header].header.header|header:site-header · height|68": 1,
   "about|1440|RT3|a.homeLink|line-height|normal": 1,
@@ -1192,6 +1204,22 @@
   "celebrities|390|RT4|input.input.searchInput|padding-top|10px": 1,
   "celebrities|390|RT4|span.count|gap|2px": 5,
   "celebrities|390|RT6|span.tileNew|background-color|#e3ece8": 8,
+  "chemi-growth-session|1440|RC1|a[action:primary].action.primary|a:action:primary/action.primary.fullWidth · padding-x|16 16": 1,
+  "chemi-growth-session|1440|RT3|span.still|line-height|normal": 1,
+  "chemi-growth-session|1440|RT3|span|line-height|16px (1.45)": 6,
+  "chemi-growth-session|1440|RT4|span.number.lg|gap|2px": 1,
+  "chemi-growth-session|1440|RT4|span.pill.affinity|gap|1px": 6,
+  "chemi-growth-session|1440|RT4|span.track|gap|2px": 1,
+  "chemi-growth-session|1440|RT8|img.silhouette|filter|filter:brightness(0)": 5,
+  "chemi-growth-session|390|RC1|a[action:primary].action.primary|a:action:primary/action.primary.fullWidth · padding-x|16 16": 1,
+  "chemi-growth-session|390|RT3|span.still|line-height|normal": 1,
+  "chemi-growth-session|390|RT3|span|line-height|16px (1.45)": 6,
+  "chemi-growth-session|390|RT4|div.frame.routeFrame|padding-bottom|65px": 1,
+  "chemi-growth-session|390|RT4|span.number.lg|gap|2px": 1,
+  "chemi-growth-session|390|RT4|span.pill.affinity|gap|1px": 6,
+  "chemi-growth-session|390|RT4|span.track|gap|2px": 1,
+  "chemi-growth|1440|RT8|img.silhouette|filter|filter:brightness(0)": 6,
+  "chemi-growth|390|RT4|div.frame.routeFrame|padding-bottom|65px": 1,
   "chemi|1440|RC1|a[action:default].action.text|a:action:default/action.text · font-size|13": 2,
   "chemi|1440|RC1|a[action:default].action.text|a:action:default/action.text · font-weight|400": 2,
   "chemi|1440|RC1|button[action:default].action.neutral|button:action:default/action.neutral.sm · padding-x|0 0": 8,
