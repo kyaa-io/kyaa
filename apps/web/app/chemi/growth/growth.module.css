@@ -621,3 +621,24 @@
 .floor > [hidden] {
   display: none;
 }
+
+.name[data-saved="true"] {
+  isolation: isolate;
+}
+.name[data-saved="true"]::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-accent-soft);
+  pointer-events: none;
+  content: "";
+  animation: growth-saved var(--motion-control) var(--motion-easing) both;
+}
+@keyframes growth-saved {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .name[data-saved="true"]::before { animation: none; }
+}

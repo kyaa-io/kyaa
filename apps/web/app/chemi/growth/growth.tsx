@@ -1,10 +1,10 @@
 "use client";
 
 import { EARN } from "../contents";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, LockKeyhole } from "@/components/fan-ui/fan-icons";
 import { FanAction } from "@/components/fan-ui/fan-action";
-import { showFanToast } from "@/components/fan-ui/fan-toast";
+import { closeFanToast, showFanToast } from "@/components/fan-ui/fan-toast";
 import { FanDialog } from "@/components/fan-ui/fan-dialog";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
@@ -96,6 +96,21 @@ export function ChemiGrowth({ locale, home, matchAvailable }: { locale: string; 
     setPicked(CHARACTERS.find(character => character === requested));
   }, []);
   const [busy, setBusy] = useState(false);
+  const saving = useRef(false);
+  const saveError = useRef<string>(undefined);
+  const [saved, setSaved] = useState<Character>();
+  useEffect(() => {
+    if (!saved) return;
+    const clear = () => setSaved(undefined);
+    window.addEventListener("click", clear, true);
+    window.addEventListener("keydown", clear, true);
+    window.addEventListener("pagehide", clear);
+    return () => {
+      window.removeEventListener("click", clear, true);
+      window.removeEventListener("keydown", clear, true);
+      window.removeEventListener("pagehide", clear);
+    };
+  }, [saved]);
   const [celebration, setCelebration] = useState("");
   const [viewing, setViewing] = useState<number>();
 
@@ -108,9 +123,11 @@ export function ChemiGrowth({ locale, home, matchAvailable }: { locale: string; 
         body: character ? JSON.stringify({ action: "adopt", character }) : undefined,
       });
       if (!response.ok) throw new Error(String(response.status));
-      setState(await response.json());
+      const result: GrowthState = await response.json();
+      setState(result);
+      return result;
     } catch {
-      setFailed(true);
+      if (!character) setFailed(true);
     }
   }, [getAccessToken]);
 
@@ -157,14 +174,26 @@ export function ChemiGrowth({ locale, home, matchAvailable }: { locale: string; 
   });
   const todo = [...rows].sort((a, b) => b.exp - a.exp).find((row) => !row.got && !row.full);
   const adopt = async () => {
+    if (saving.current) return;
+    saving.current = true;
     setBusy(true);
-    await call(mini.character);
-    setBusy(false);
+    if (saveError.current) closeFanToast(saveError.current);
+    try {
+      const result = await call(mini.character);
+      if (result?.minis.some((item) => item.character === mini.character && raised(item))) {
+        setSaved(mini.character);
+      } else {
+        saveError.current = showFanToast({ title: copy.error, tone: "error" });
+      }
+    } finally {
+      saving.current = false;
+      setBusy(false);
+    }
   };
-  const primary: { label: string; props: { href: string } | { onClick: () => void; loading?: boolean } } | null = guest
+  const primary: { label: string; props: { href: string } | { onClick: () => void; ariaBusy?: boolean; "aria-disabled"?: boolean } } | null = guest
     ? { label: copy.login, props: { onClick: () => login() } }
     : !raised(mini)
-      ? { label: fill(copy.adopt, { name }), props: { onClick: () => void adopt(), loading: busy } }
+      ? { label: fill(copy.adopt, { name }), props: { onClick: () => void adopt(), ariaBusy: busy, "aria-disabled": busy } }
       : todo
         ? { label: fill(todo.game ? copy.play : copy.go, { content: home[todo.id] }), props: { href: todo.href } }
         : null;
@@ -186,6 +215,7 @@ export function ChemiGrowth({ locale, home, matchAvailable }: { locale: string; 
         current={mini.character}
         items={data.minis.map((item) => ({
           key: item.character,
+          immediate: true,
           onSelect: () => setPicked(item.character),
           label: (
             <span className={styles.chip}>
@@ -214,7 +244,7 @@ export function ChemiGrowth({ locale, home, matchAvailable }: { locale: string; 
             label={fill(copy.mini, { name })}
             line={lines[lineKey] ?? copy[lineKey]}
           />
-          <div className={styles.name}>
+          <div className={styles.name} data-saved={saved === mini.character || undefined}>
             <FanText role="label">{fill(copy.mini, { name })}</FanText>
             <FanTag tone="neutral">{step.chip}</FanTag>
           </div>
