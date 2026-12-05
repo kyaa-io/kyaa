@@ -69,6 +69,11 @@ export class SupabaseInquiryQueue implements InquiryQueue {
   }
 }
 
+// Every inquiry type goes to two mail domains. One domain's DNS or mail outage must not lose an inquiry (sallylab.io MX
+// failed from 12/04 to 12/06 00:10 KST), so the kyaa.io mailbox is the primary and the sallylab.io mailboxes stay on copy.
+export const INQUIRY_TO_ADDRESSES = ["biz@kyaa.io"] as const;
+export const INQUIRY_CC_ADDRESSES = ["biz@sallylab.io", "jongho@sallylab.io", "jaeyeong@sallylab.io"] as const;
+
 interface SesClient { send(command: SendEmailCommand): Promise<{ MessageId?: string }> }
 export class SesInquirySender implements InquirySender {
   constructor(private readonly client: SesClient = new SESv2Client({
@@ -87,9 +92,7 @@ export class SesInquirySender implements InquirySender {
     try {
       result = await this.client.send(new SendEmailCommand({
         FromEmailAddress: this.fromEmail,
-        Destination: inquiryType.startsWith("wave_")
-          ? { ToAddresses: ["biz@kyaa.io"], CcAddresses: ["biz@sallylab.io", "jongho@sallylab.io", "jaeyeong@sallylab.io"] }
-          : { ToAddresses: ["biz@sallylab.io"], CcAddresses: ["jongho@sallylab.io", "jaeyeong@sallylab.io"] },
+        Destination: { ToAddresses: [...INQUIRY_TO_ADDRESSES], CcAddresses: [...INQUIRY_CC_ADDRESSES] },
         ReplyToAddresses: [job.email],
         ...feedbackFields,
         Content: { Simple: {

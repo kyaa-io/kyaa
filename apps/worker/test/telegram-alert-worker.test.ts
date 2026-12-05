@@ -123,6 +123,16 @@ describe("renderTelegramAlertMessage", () => {
       if (value.length === 120) expect(longMessage).toContain(`  소속: ${value}\n  직책: ${value}`);
     }
   });
+  it("shows an inquiry's type, company and excerpt with the admin link, and the mail warning reasons", () => {
+    const base = { creator_name: null, live_title: null, actor_name: null, actor_email: null, winner_count: null, occurred_at: "2026-12-06T00:00:00Z", activity_quantity: null };
+    const received = renderTelegramAlertMessage([{ ...base, kind: "business_received", activity_context: "파트너 협업 · Acme Studio · 안녕하세요 [이메일] 입니다.\u202e" }]);
+    expect(received).toContain("• 새 문의 접수 · biz@kyaa.io 메일함 확인\n  파트너 협업 · Acme Studio · 안녕하세요 [이메일] 입니다.\n");
+    expect(received).toContain("https://kyaa.io/admin/system");
+    expect(received).not.toContain("\u202e");
+    const bounced = renderTelegramAlertMessage([{ ...base, kind: "business_failed", activity_context: "메일 반송 · 팬 활동 · 12/05 03:04 접수" }]);
+    expect(bounced).toContain("⚠️ 사업 문의 메일 전송 실패/결과 불명\n  메일 반송 · 팬 활동 · 12/05 03:04 접수\n");
+    expect(bounced).toContain("https://kyaa.io/admin/system");
+  });
   it("renders campaign visits without identities and validates the claim context", async () => {
     const campaign = { kind: "campaign_visited" as const, creator_name: null, live_title: null, actor_name: null, actor_email: null, winner_count: null, occurred_at: "2026-09-21T00:00:00Z", campaign_name: "Mirrorworld · 뱅크시 이벤트", campaign_channel: "mirrorworld" };
     const rpc = vi.fn().mockResolvedValue({ data: { batch_id: "8f34398c-0c7a-4de0-8ca8-4c6aa2c2de19", alerts: [campaign] }, error: null });
