@@ -206,7 +206,7 @@ export function ChemiGrowth({ locale, home, matchAvailable }: { locale: string; 
             from={fresh.has(4) ? "kid" : fresh.has(2) ? "baby" : undefined}
           />
           <RoomStage
-            key={mini.character}
+            key={`${mini.character}-${stage}`}
             character={mini.character}
             stage={stage}
             celebration={celebration}
