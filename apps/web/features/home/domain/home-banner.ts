@@ -42,7 +42,7 @@ export const bannerKindSchema = z.enum(["regular_live", "announcement"]);
 export function isBannerHref(value: string): boolean {
   if (!value || /[\\\u0000-\u0020\u007f]/.test(value) || value.startsWith("//")) return false;
   try {
-    const url = new URL(value, "https://byus.kr");
+    const url = new URL(value, "https://kyaa.io");
     return !url.username && !url.password && (value.startsWith("/") || (/^https:\/\//i.test(value) && url.protocol === "https:"));
   } catch { return false; }
 }
@@ -50,7 +50,7 @@ export function isBannerHref(value: string): boolean {
 export function localizedBannerHref(href: string, locale: AppLocale): string {
   if (!isBannerHref(href)) throw new Error("Invalid banner link");
   if (!href.startsWith("/")) return href;
-  const url = new URL(href, "https://byus.kr");
+  const url = new URL(href, "https://kyaa.io");
   url.searchParams.set("locale", locale);
   return `${url.pathname}${url.search}${url.hash}`;
 }

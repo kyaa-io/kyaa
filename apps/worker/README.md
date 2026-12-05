@@ -137,7 +137,7 @@ uncorrelated results never retry or fall back to Email.
 
 `NOTIFICATION_EXTERNAL_MODE=ses_email` uses the email-only, consent-aware
 `claim_email_notification_deliveries` RPC. Region and sender are fixed to
-`ap-northeast-2` and `notifications@byus.kr`; batch size must be at most 2.
+`ap-northeast-2` and `notifications@kyaa.io` (`notifications@byus.kr` is still accepted only during the byus.kr retirement window); batch size must be at most 2.
 Deploying code does not enable external delivery: preserve `disabled` until the
 real-recipient automatic delivery is explicitly activated.
 

@@ -45,7 +45,7 @@ describe("SES inquiry envelope", () => {
     const send = vi.fn().mockResolvedValue({ MessageId: "ses-id" });
     await new SesInquirySender({ send }).send(job);
     const input = send.mock.calls[0]![0].input;
-    expect(input.FromEmailAddress).toBe("notifications@byus.kr");
+    expect(input.FromEmailAddress).toBe("notifications@kyaa.io");
     expect(input.Destination).toEqual({ ToAddresses: ["biz@kyaa.io"], CcAddresses: ["biz@sallylab.io", "jongho@sallylab.io", "jaeyeong@sallylab.io"] });
     expect(input.ReplyToAddresses).toEqual([job.email]);
     expect(input.Content.Simple.Subject.Data).toBe("[kyaa 미국 팬미팅 문의] 미국 팬미팅 문의 일정을 상담하고 싶어요.");

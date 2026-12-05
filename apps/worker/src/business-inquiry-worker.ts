@@ -79,7 +79,7 @@ export class SesInquirySender implements InquirySender {
   constructor(private readonly client: SesClient = new SESv2Client({
     region: "ap-northeast-2", maxAttempts: 1,
     requestHandler: { connectionTimeout: 2000, requestTimeout: 8000, throwOnRequestTimeout: true },
-  }), private readonly fromEmail = "notifications@byus.kr", private readonly feedback?: SesFeedbackConfig) {
+  }), private readonly fromEmail = "notifications@kyaa.io", private readonly feedback?: SesFeedbackConfig) {
     if (!["notifications@byus.kr", "notifications@kyaa.io"].includes(fromEmail)) throw new InquirySendError("rejected");
   }
   async send(job: BusinessInquiry) {
