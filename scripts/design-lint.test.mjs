@@ -206,13 +206,22 @@ test('baseline mode: only violations beyond the baseline fail, count-only rules 
     const warn = run(dir, []);
     assert.equal(warn.status, 0, warn.stderr);
     assert.match(warn.stderr, /warning.*T7/);
-    // regenerating accepts the new file; fixing a violation lowers the baseline
+    // regenerating never raises the baseline: a new violation is refused and the file stays as it was
     write(dir, 'apps/web/features/home/new.module.css', '.n { z-index: 777; }\n');
-    assert.equal(run(dir, ['--update-baseline']).status, 0);
-    assert.equal(run(dir, []).status, 0);
+    const before = readFileSync(bl, 'utf8');
+    const refused = run(dir, ['--update-baseline']);
+    assert.equal(refused.status, 1, refused.stdout);
+    assert.match(refused.stderr, /기준선을 올릴 수 없다.*new\.module\.css/);
+    assert.equal(readFileSync(bl, 'utf8'), before);
+    assert.equal(run(dir, []).status, 1, 'the new violation still fails');
+    // fixing a violation lowers the baseline
+    write(dir, 'apps/web/features/home/old.module.css', OLD_CSS.replace('color: #ff0000;', '').replace('padding: 13px;', '') + '.t { line-height: 1.37; }\n');
     write(dir, 'apps/web/features/home/new.module.css', '.n { z-index: 1; }\n');
     assert.equal(run(dir, ['--update-baseline']).status, 0);
-    assert.ok(!JSON.parse(readFileSync(bl, 'utf8')).files['apps/web/features/home/new.module.css']);
+    const lowered = JSON.parse(readFileSync(bl, 'utf8'));
+    assert.ok(!lowered.files['apps/web/features/home/new.module.css']);
+    assert.ok(!Object.keys(lowered.files['apps/web/features/home/old.module.css'] ?? {}).some((k) => /color-no-hex|strict-value/.test(k)), 'fixed keys leave the baseline');
+    assert.equal(run(dir, []).status, 0);
     // a TSX rule and a copy rule go through the same baseline
     write(dir, 'apps/web/features/home/new.tsx', 'export const A = () => <h2>x</h2>;\n');
     assert.equal(run(dir, []).status, 1);
@@ -221,5 +230,80 @@ test('baseline mode: only violations beyond the baseline fail, count-only rules 
     const copy = run(dir, []);
     assert.equal(copy.status, 1);
     assert.match(copy.stderr, /S12/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// ---- W3(CHEMI-GROW-W3-LINT-1206): 성장 탭 CSS fixture. 역할 밖 크기·간격은 실패, 정상 토큰과 의도된 도트 픽셀 경계는 통과 ----
+const GROWTH = 'apps/web/app/chemi/growth';
+function growthRepo() {
+  const r = repo();
+  mkdirSync(join(r.dir, GROWTH), { recursive: true });
+  return r;
+}
+
+// 역할 밖 값(글자 스케일·간격 격자·반경에 없는 raw px). 각각 신규 위반이다.
+const OUT_OF_ROLE = [
+  ['font-size 17px (글자 스케일 밖)', '.a { font-size: 17px; }', /declaration-strict-value.*font-size/],
+  ['gap 7px (간격 격자 밖)', '.a { display: flex; gap: 7px; }', /declaration-strict-value.*gap/],
+  ['padding 6px 10px', '.a { padding: 6px 10px; }', /declaration-strict-value.*padding/],
+  ['margin-top 28px (폐기된 --space-7 값을 직접 씀)', '.a { margin-top: 28px; }', /declaration-strict-value.*margin-top/],
+  ['border-radius 6px', '.a { border-radius: 6px; }', /declaration-strict-value.*border-radius/],
+  ['line-height 1.37 (행간 스케일 밖)', '.a { line-height: 1.37; }', /T9|line-height/],
+  ['calc 안 px 우회', '.a { padding: calc(10px + var(--space-1)); }', /T4/],
+  ['모듈 지역 변수로 px 우회', '.a { --gap: 7px; gap: var(--gap); }', /T5/],
+];
+for (const [name, css, expected] of OUT_OF_ROLE) {
+  test(`growth fixture fails: ${name}`, () => {
+    const { dir, base } = growthRepo();
+    try {
+      write(dir, `${GROWTH}/new.module.css`, `${css}\n`);
+      const bad = run(dir, ['--base', base]);
+      assert.equal(bad.status, 1, bad.stderr + bad.stdout);
+      assert.match(bad.stderr, expected);
+      assert.match(bad.stderr, new RegExp(`${GROWTH}/new\\.module\\.css`), '실패 줄에 파일이 적힌다');
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+}
+
+test('growth fixture passes: 정상 토큰과 의도된 도트 픽셀 경계', () => {
+  const { dir, base } = growthRepo();
+  try {
+    write(dir, `${GROWTH}/new.module.css`, [
+      '.room { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-3); border-radius: var(--radius-card); }',
+      '.name { margin: 0 auto; color: var(--color-ink); }', // 글자 크기·굵기는 화면 CSS 에 쓰지 않는다(N33, FanText·FanHeading 로)
+      // 도트 방: 1px 헤어라인 경계, 도트를 번지지 않게 그리는 선언, 좌표는 퍼센트·토큰 곱, 한 칸은 토큰 크기
+      '.sprite { image-rendering: pixelated; border: 1px solid var(--color-line); width: var(--space-12); height: var(--space-12); }',
+      '.effect { position: absolute; left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); translate: -50% -100%; }',
+      '.heart { transform: translateY(calc(var(--space-6) * -1)); }',
+      '.floor { width: 100%; padding-bottom: 0; }',
+    ].join('\n') + '\n');
+    const ok = run(dir, ['--base', base]);
+    assert.equal(ok.status, 0, ok.stderr + ok.stdout);
+    assert.match(ok.stdout, /no new violations/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('growth baseline: 기존 위반은 파일별 키로 동결되고 한 건 더 생기면 실패, 고치면 기준선이 낮아진다', () => {
+  const { dir, g } = growthRepo();
+  const bl = join(dir, 'scripts/design-lint-baseline.json');
+  try {
+    mkdirSync(join(dir, 'scripts'), { recursive: true });
+    const file = `${GROWTH}/growth.module.css`;
+    write(dir, file, '.photo { padding: 7px; }\n');
+    g('add', '-A'); g('commit', '-qm', 'growth debt');
+    assert.equal(run(dir, ['--update-baseline']).status, 0);
+    const keys = JSON.parse(readFileSync(bl, 'utf8')).files[file];
+    assert.ok(Object.keys(keys).some((k) => /declaration-strict-value/.test(k)) && Object.values(keys).every((n) => n === 1), '기존 부채는 이 파일의 키로 동결');
+    assert.equal(run(dir, []).status, 0, '같은 상태는 통과');
+    write(dir, file, '.photo { padding: 7px; }\n.other { padding: 7px; }\n');
+    assert.equal(run(dir, []).status, 1, '같은 키가 하나 더 생기면 실패');
+    // 기준선을 올려서 가릴 수 없다
+    const refused = run(dir, ['--update-baseline']);
+    assert.equal(refused.status, 1);
+    assert.deepEqual(JSON.parse(readFileSync(bl, 'utf8')).files[file], keys, '기준선은 그대로');
+    // 고치면 낮아진다
+    write(dir, file, '.photo { padding: var(--space-2); }\n');
+    assert.equal(run(dir, ['--update-baseline']).status, 0);
+    assert.equal(JSON.parse(readFileSync(bl, 'utf8')).files[file], undefined);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

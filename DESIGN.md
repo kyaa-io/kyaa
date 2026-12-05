@@ -947,7 +947,7 @@ node apps/web/scripts/measure-r3.mjs --base http://127.0.0.1:3001 --out <dir> [-
 
 정규식 규칙은 파일 단위라 화면 단위 결함(구역을 합친 강조 버튼 수, 한 화면의 카드 무게)을 모른다. 통과해도 V 목록과 실제 화면 확인을 대신하지 못한다.
 
-**기준선(`scripts/design-lint-baseline.json`) 다시 만들기**: 다른 묶음의 큰 화면 변경이 합쳐진 뒤 한 번만 `node scripts/design-lint.mjs --update-baseline`을 실행하고, **줄어든 숫자만** 커밋한다. 새 위반을 가리려고 올리지 않는다. 오탐이면 기준선을 올리지 말고 규칙을 고치거나 해당 줄 위에 `/* design-lint-disable N4 */`(N4에 한함, 지금은 히어로 배너 1곳)를 쓴다. 규칙 추가·수정 절차는 `docs/design/review-rules-261107.md` 끝 절.
+**기준선(`scripts/design-lint-baseline.json`) 낮추기**: 위반을 고친 뒤 `node scripts/design-lint.mjs --update-baseline`을 실행하면 **줄거나 사라진 키만** 반영한다. 올려야 하는 키가 있으면 올리지 않고 실패하며, CI `scripts/baseline-freeze.mjs` 도 두 기준선이 기준 커밋보다 올라갔는지 본다(2026-12-06). 새로 만든 규칙의 처음 동결만 `--seed-rule <규칙 ID>`. 새 위반을 가리려고 올리지 않는다. 오탐이면 기준선을 올리지 말고 규칙을 고치거나 해당 줄 위에 `/* design-lint-disable N4 */`(N4에 한함, 지금은 히어로 배너 1곳)를 쓴다. 규칙 추가·수정 절차는 `docs/design/review-rules-261107.md` 끝 절.
 
 ### 6. 설계와 다르게 한 것
 

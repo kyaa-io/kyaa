@@ -199,14 +199,14 @@ test('기준선 병합: 실행한 화면·폭만 바꾸고 나머지는 보존�
 
 test('화면 선택: 공통 파일이 바뀌면 전체, 화면 코드만 바뀌면 그 화면만, 무관하면 건너뜀', () => {
   const config = loadScreens();
-  assert.equal(config.screens.length, 20);
+  assert.equal(config.screens.length, 22); // 20 + 케미 성장 2(비로그인·세션)
   assert.deepEqual(config.widths, [390, 1440]);
-  assert.equal(screensForChanges(config, ['apps/web/components/fan-ui/fan-surface.module.css']).ids.length, 20);
+  assert.equal(screensForChanges(config, ['apps/web/components/fan-ui/fan-surface.module.css']).ids.length, 22);
   assert.equal(screensForChanges(config, ['apps/web/app/globals.css']).why, 'shared');
   assert.deepEqual(screensForChanges(config, ['apps/web/features/chemi/x.tsx', 'apps/web/app/benefits/page.tsx']).ids.sort(), ['benefits', 'chemi']);
   assert.deepEqual(screensForChanges(config, ['apps/web/server/a.ts', 'README.md']), { ids: [], why: 'none' });
   const ids = new Set(config.screens.map((s) => s.id));
-  assert.equal(ids.size, 20, '화면 id 가 겹치지 않는다');
+  assert.equal(ids.size, 22, '화면 id 가 겹치지 않는다');
 });
 
 test('인자 해석', () => {
@@ -226,7 +226,7 @@ test('심볼릭 링크 경로로 실행해도 main 이 돈다(예전엔 아무 �
     symlinkSync(resolve(fileURLToPath(import.meta.url), '../ds-runtime-lint.mjs'), link);
     const out = execFileSync(process.execPath, [link, '--list-screens'], { encoding: 'utf8' });
     assert.match(out, /^home\t\/\t홈/m);
-    assert.equal(out.trim().split('\n').length, 20);
+    assert.equal(out.trim().split('\n').length, 22);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -338,4 +338,170 @@ test('실제 크로미움: 수집기가 계산된 스타일·토큰을 읽고 �
     await pw.b.close();
     server.close();
   }
+});
+
+// ---- W3(CHEMI-GROW-W3-LINT-1206): 성장 탭 등록, 경로 누락·인증 우회·측정 0개·낮추기 전용 기준선 ----
+import { validateScreenConfig, judgeCapture, splitByAuth, widthsFor, lowerOnlyKeys, lowerOnlyFiles, raisedKeys } from './ds-runtime-lint-guard.mjs';
+import { lowerBaseline, trackedFiles } from './ds-runtime-lint.mjs';
+import { designRaised, runtimeRaised } from './baseline-freeze.mjs';
+
+const growth = (id) => loadScreens().screens.find((s) => s.id === id);
+
+test('성장 탭: /chemi?tab=growth 가 두 폭 엄격 화면으로 등록되고 성장 소스 변경이 그 화면을 연다', () => {
+  const config = loadScreens();
+  const g = growth('chemi-growth');
+  assert.equal(g.path, '/chemi?tab=growth');
+  assert.deepEqual(g.widths, [390, 1440]);
+  assert.equal(g.strict, true);
+  assert.ok(g.expect.length >= 2, '방과 앨범의 고유 요소를 둘 다 확인한다');
+  const s = growth('chemi-growth-session');
+  assert.equal(s.auth, 'session');
+  assert.equal(s.path, g.path);
+  for (const f of ['apps/web/app/chemi/growth/growth.module.css', 'apps/web/app/chemi/growth/room-stage.tsx', 'apps/web/public/chemi/grow/album-yuna-2-v1.webp']) {
+    const ids = screensForChanges(config, [f]).ids;
+    assert.ok(ids.includes('chemi-growth') && ids.includes('chemi-growth-session'), f);
+  }
+  assert.equal(screensForChanges(config, ['apps/web/app/benefits/page.tsx']).ids.includes('chemi-growth'), false);
+  // 화면이 폭을 정했으면 실행 옵션으로 줄이지 못한다
+  assert.deepEqual(widthsFor(g, [390], [390, 1440]), [390, 1440]);
+  assert.deepEqual(widthsFor({ id: 'x' }, [390], [390, 1440]), [390]);
+});
+
+test('경로 누락: 실제 저장소의 화면 목록은 모든 sources·shared 경로에 파일이 있다', () => {
+  assert.deepEqual(validateScreenConfig(loadScreens(), trackedFiles()), []);
+});
+
+test('경로 누락: 없는 폴더·겹친 id·잘못된 auth·expect 없는 strict 화면은 실패', () => {
+  const files = ['apps/web/app/chemi/growth/growth.tsx'];
+  const ok = { id: 'a', path: '/a?tab=x', sources: ['apps/web/app/chemi/'], strict: true, expect: [{ selector: 'main' }] };
+  const base = { widths: [390, 1440], shared: [], screens: [ok] };
+  assert.deepEqual(validateScreenConfig(base, files), []);
+  const kinds = (screens, extra = {}) => validateScreenConfig({ ...base, ...extra, screens }, files).map((p) => p.kind);
+  assert.deepEqual(kinds([{ ...ok, sources: ['apps/web/app/chemi/grwoth/'] }]), ['missing-path']);
+  assert.deepEqual(kinds([ok, ok]), ['config']);
+  assert.deepEqual(kinds([{ ...ok, auth: 'cookie' }]), ['config']);
+  assert.deepEqual(kinds([{ ...ok, expect: [] }]), ['config']);
+  assert.deepEqual(kinds([{ ...ok, path: 'chemi' }]), ['config']);
+  assert.deepEqual(kinds([ok], { shared: ['apps/web/app/gone.css'] }), ['missing-path']);
+});
+
+const good = { finalUrl: 'http://x/chemi?tab=growth', status: 200, nodeCount: 120, expectFound: [{ selector: 'a', min: 1, found: 1 }, { selector: 'b', min: 6, found: 6 }], textMissing: [] };
+const S = { id: 'chemi-growth', path: '/chemi?tab=growth', strict: true };
+
+test('화면 판정: 정상은 통과, 방·앨범 요소가 안 뜨면 expect-missing', () => {
+  assert.deepEqual(judgeCapture(S, 390, good), { problems: [], measurable: true });
+  const noAlbum = judgeCapture(S, 390, { ...good, expectFound: [good.expectFound[0], { selector: 'b', label: '성장 앨범 6칸', min: 6, found: 2 }] });
+  assert.deepEqual(noAlbum.problems.map((p) => p.kind), ['expect-missing']);
+  assert.match(noAlbum.problems[0].msg, /성장 앨범 6칸/);
+  assert.equal(noAlbum.measurable, true);
+  assert.deepEqual(judgeCapture(S, 1440, { ...good, textMissing: ['\\d+ / 6'] }).problems.map((p) => p.kind), ['expect-missing']);
+});
+
+test('화면 판정: 측정 0개와 로그인 화면으로 넘어간 화면(인증 우회)은 실패하고 값을 재지 않는다', () => {
+  const zero = judgeCapture(S, 390, { ...good, nodeCount: 0 });
+  assert.deepEqual(zero.problems.map((p) => p.kind), ['zero-measure']);
+  assert.equal(zero.measurable, false);
+  const bypass = judgeCapture({ id: 'my', path: '/my' }, 390, { ...good, finalUrl: 'http://x/login?returnTo=%2Fmy' });
+  assert.deepEqual(bypass.problems.map((p) => p.kind), ['auth-bypass']);
+  assert.equal(bypass.measurable, false);
+  assert.match(bypass.problems[0].msg, /auth: "session"/);
+  // 로그인 화면 자체를 여는 화면은 해당 없음
+  assert.equal(judgeCapture({ id: 'login', path: '/login' }, 390, { ...good, finalUrl: 'http://x/login' }).problems.length, 0);
+});
+
+test('화면 판정: 정해진 폭이 열리지 않으면 strict 화면만 실패, 나머지는 보고만', () => {
+  assert.deepEqual(judgeCapture(S, 1440, { skipped: '상태 404' }).problems.map((p) => p.kind), ['not-opened']);
+  assert.equal(judgeCapture({ id: 'home', path: '/' }, 390, { skipped: '상태 404' }).problems.length, 0);
+});
+
+test('세션 화면: 세션이 없으면 열지 않고(로그인 화면을 재지 않는다), 있으면 연다', () => {
+  const screens = [{ id: 'a' }, { id: 'b', auth: 'session' }];
+  assert.deepEqual(splitByAuth(screens, false).authSkipped.map((s) => s.id), ['b']);
+  assert.deepEqual(splitByAuth(screens, false).runnable.map((s) => s.id), ['a']);
+  assert.deepEqual(splitByAuth(screens, true).authSkipped, []);
+});
+
+test('run: 세션 없이 세션 화면을 직접 고르면 session-missing, 화면 안 열고 건너뛴 것은 authSkipped 로 남는다', async () => {
+  const io = { loadPlaywright: () => { throw new Error('열면 안 된다'); } };
+  const r = await run({ baseUrl: 'http://x', screens: ['chemi-growth-session'], requireSession: false }, io);
+  assert.deepEqual(r.failures.map((f) => f.kind), ['session-missing']);
+  assert.deepEqual(r.authSkipped, ['chemi-growth-session']);
+  assert.equal(r.none, false);
+});
+
+test('run: 가짜 브라우저로 두 폭을 모두 열고 잰 주소·요소 수를 남긴다. 한 폭이 안 열리면 실패', async () => {
+  const fakePw = { chromium: { launch: async () => ({ newContext: async () => ({ close: async () => {} }), close: async () => {} }) } };
+  const page = (finalUrl) => ({ collected: { nodes: [node({ txt: '글자', col: [17, 17, 17, 1] })], tokens: TOKENS, viewport: { w: 390 } }, finalUrl, status: 200, nodeCount: 1, expectFound: [{ selector: 'a', min: 1, found: 1 }], textMissing: [] });
+  const opened = [];
+  const okIo = { loadPlaywright: async () => fakePw, capturePage: async (c, url, width) => { opened.push(width); return page('http://x/chemi?tab=growth'); } };
+  const r = await run({ baseUrl: 'http://x', screens: ['chemi-growth'], widths: [390] }, okIo);
+  assert.deepEqual(opened.sort((a, b) => a - b), [390, 1440], '--widths 390 으로도 성장 탭은 두 폭을 연다');
+  assert.deepEqual(Object.keys(r.measured).sort(), ['chemi-growth@1440', 'chemi-growth@390']);
+  assert.deepEqual(r.failures, []);
+  const halfIo = { loadPlaywright: async () => fakePw, capturePage: async (c, url, width) => (width === 1440 ? { skipped: '상태 500', finalUrl: url } : page('http://x/chemi?tab=growth')) };
+  const half = await run({ baseUrl: 'http://x', screens: ['chemi-growth'] }, halfIo);
+  assert.deepEqual(half.failures.map((f) => `${f.kind}@${f.width}`), ['not-opened@1440']);
+  const loginIo = { loadPlaywright: async () => fakePw, capturePage: async () => page('http://x/login') };
+  const bypass = await run({ baseUrl: 'http://x', screens: ['chemi-growth'] }, loginIo);
+  assert.deepEqual(bypass.failures.map((f) => f.kind), ['auth-bypass', 'auth-bypass']);
+  assert.equal(bypass.pages.length, 0);
+});
+
+test('기준선 낮추기: 줄거나 사라진 키만 반영하고 올릴 키는 올리지 않는다', () => {
+  const old = { 'chemi-growth|390|RT4|a|padding|65px': 2, 'chemi-growth|1440|RT8|b|filter|x': 6, 'home|390|RT4|c|gap|7px': 1 };
+  const r = lowerOnlyKeys(old, { 'chemi-growth|390|RT4|a|padding|65px': 1, 'chemi-growth|390|RT1|n|font-size|17px': 1 }, ['chemi-growth'], [390]);
+  assert.equal(r.keys['chemi-growth|390|RT4|a|padding|65px'], 1);
+  assert.equal(r.keys['chemi-growth|1440|RT8|b|filter|x'], 6, '실행하지 않은 폭은 그대로');
+  assert.equal(r.keys['home|390|RT4|c|gap|7px'], 1, '실행하지 않은 화면은 그대로');
+  assert.equal(r.keys['chemi-growth|390|RT1|n|font-size|17px'], undefined, '새 키는 올리지 않는다');
+  assert.deepEqual(r.raised.map((x) => x.key), ['chemi-growth|390|RT1|n|font-size|17px']);
+  const up = lowerOnlyKeys({ 'a|390|r': 1 }, { 'a|390|r': 3 }, ['a'], [390]);
+  assert.equal(up.keys['a|390|r'], 1);
+  assert.equal(up.raised[0].now, 3);
+  assert.equal(lowerOnlyKeys({ 'a|390|r': 1 }, {}, ['a'], [390]).dropped, 1);
+});
+
+test('기준선 처음 동결: 키가 없는 새 화면만, --seed-screen 으로 고른 것만', () => {
+  const fresh = { 'chemi-growth|390|RT4|a|p|65px': 1 };
+  assert.equal(lowerOnlyKeys({}, fresh, ['chemi-growth'], [390]).raised.length, 1, '고르지 않으면 올림으로 막힌다');
+  const seeded = lowerOnlyKeys({}, fresh, ['chemi-growth'], [390], ['chemi-growth']);
+  assert.deepEqual(seeded.raised, []);
+  assert.equal(seeded.seeded, 1);
+  assert.deepEqual(seeded.seededScreens, ['chemi-growth']);
+  const again = lowerOnlyKeys({ 'chemi-growth|1440|RT8|b|f|x': 1 }, fresh, ['chemi-growth'], [390], ['chemi-growth']);
+  assert.equal(again.raised.length, 1, '이미 기준선에 키가 있는 화면은 다시 동결할 수 없다');
+  const lb = lowerBaseline({ version: 1, baseUrl: 'https://dev.kyaa.io', consensus: { k: 1 }, keys: {} }, [{ screen: 'chemi-growth', width: 390, rule: 'RT4', key: 'a', prop: 'p', value: '65px' }], ['chemi-growth'], [390], { generatedAt: 't', baseUrl: 'http://localhost:3427', head: 'abc' }, null, ['chemi-growth']);
+  assert.equal(lb.baseline.baseUrl, 'https://dev.kyaa.io');
+  assert.equal(lb.baseline.seeded['chemi-growth'].from, 'http://localhost:3427');
+  assert.deepEqual(lb.baseline.consensus, { k: 1 });
+});
+
+test('design-lint 기준선 낮추기: 파일별 키가 줄면 반영, 늘면 막고, 새 규칙만 --seed-rule 로 동결', () => {
+  const old = { rules: { N35: 1 }, files: { 'apps/web/app/chemi/growth/growth.module.css': { 'N35|.photo': 1 } } };
+  const scan = (o) => Object.fromEntries(Object.entries(o).map(([f, m]) => [f, new Map(Object.entries(m))]));
+  assert.deepEqual(lowerOnlyFiles(old, scan({ 'apps/web/app/chemi/growth/growth.module.css': { 'N35|.photo': 1 } })).raised, []);
+  const more = lowerOnlyFiles(old, scan({ 'apps/web/app/chemi/growth/growth.module.css': { 'N35|.photo': 2, 'N27|.x': 1 } }));
+  assert.equal(more.raised.length, 2);
+  assert.equal(more.files['apps/web/app/chemi/growth/growth.module.css']['N35|.photo'], 1);
+  const fixed = lowerOnlyFiles(old, scan({}));
+  assert.deepEqual(fixed.files, {});
+  assert.equal(fixed.lowered, 1);
+  assert.deepEqual(lowerOnlyFiles(old, scan({ 'a.css': { 'N99|.n': 3 } }), ['N99']).raised, [], '기준선에 없는 새 규칙은 처음 한 번 동결');
+  assert.equal(lowerOnlyFiles(old, scan({ 'a.css': { 'N35|.n': 3 } }), ['N35']).raised.length > 0, true, '이미 있는 규칙은 --seed-rule 로도 못 올린다');
+});
+
+test('CI 기준선 동결 검사: 늘거나 새로 생긴 키는 실패, 줄거나 같은 키가 파일 사이로 옮겨 간 것은 통과', () => {
+  const base = { rules: { N35: 3 }, files: { 'a.css': { 'N35|.p': 2 }, 'b.css': { 'N35|.q': 1 } } };
+  assert.deepEqual(designRaised(base, base), []);
+  assert.deepEqual(designRaised(base, { rules: { N35: 2 }, files: { 'a.css': { 'N35|.p': 1 }, 'b.css': { 'N35|.q': 1 } } }), []);
+  assert.equal(designRaised(base, { rules: { N35: 4 }, files: { 'a.css': { 'N35|.p': 3 }, 'b.css': { 'N35|.q': 1 } } }).length, 1);
+  assert.equal(designRaised(base, { rules: { N35: 3 }, files: { 'a.css': { 'N35|.p': 2 }, 'b.css': { 'N35|.q': 1 }, 'c.css': { 'N35|.p': 1 } } }).length, 1, '새 파일에 같은 키가 생기면 총합이 늘어난 것');
+  assert.deepEqual(designRaised(base, { rules: { N35: 3 }, files: { 'a.css': { 'N35|.p': 1 }, 'c.css': { 'N35|.p': 1 }, 'b.css': { 'N35|.q': 1 } } }), [], '파일 이동은 총합이 같다');
+  assert.deepEqual(designRaised(base, { rules: { N35: 3, N99: 2 }, files: { ...base.files, 'd.css': { 'N99|.z': 2 } } }), [], '기준 커밋에 없던 새 규칙의 처음 동결');
+  const rtBase = { keys: { 'home|390|RT4|a|p|7px': 1 } };
+  assert.deepEqual(runtimeRaised(rtBase, rtBase, ['home']), []);
+  assert.equal(runtimeRaised(rtBase, { keys: { 'home|390|RT4|a|p|7px': 2 } }, ['home']).length, 1);
+  assert.equal(runtimeRaised(rtBase, { keys: { ...rtBase.keys, 'home|390|RT1|z|fs|17px': 1 } }, ['home']).length, 1);
+  assert.deepEqual(runtimeRaised(rtBase, { keys: { ...rtBase.keys, 'chemi-growth|390|RT4|z|p|65px': 1 } }, ['home']), [], '기준 커밋에 없던 새 화면의 처음 동결');
+  assert.equal(raisedKeys({}, { k: 1 }).length, 1);
 });

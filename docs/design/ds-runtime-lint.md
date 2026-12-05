@@ -6,14 +6,17 @@
 ## 실행
 
 ```
-node scripts/ds-runtime-lint.mjs --base-url https://dev.kyaa.io            # DEV 20개 화면 × 390·1440
+node scripts/ds-runtime-lint.mjs --base-url https://dev.kyaa.io            # DEV 22개 화면(세션 화면은 --storage-state 가 있을 때만) × 390·1440
 node scripts/ds-runtime-lint.mjs --base-url http://localhost:3000 --changed-from <기준 sha> --report-json out.json
 node scripts/ds-runtime-lint.mjs --screens home,groups --report-md out.md
-node scripts/ds-runtime-lint.mjs --update-baseline                          # 지금 위반을 기준선으로 저장(실행한 화면만)
+node scripts/ds-runtime-lint.mjs --update-baseline                          # 기준선을 낮춘다(줄거나 사라진 키만. 올릴 키가 있으면 올리지 않고 실패)
 node scripts/ds-runtime-lint.mjs --list-screens
+node scripts/ds-runtime-lint.mjs --check-config [--changed-from <sha>]       # 브라우저 없이 화면 목록을 코드와 대조하고, 바뀐 파일이 여는 화면을 보인다
+node scripts/ds-runtime-lint.mjs --screens chemi-growth-session --storage-state <DEV 세션 파일> --require-session   # 로그인 필수 화면
+node scripts/ds-runtime-lint.mjs --shots-dir <폴더>                          # 잰 화면의 스크린샷을 <화면>-<폭>.png 로 저장
 ```
 
-종료 코드 0 통과 · 1 기준선보다 새로 늘어난 위반 · 2 도구 오류(열린 화면 0개 등). `--warn-only`는 새 위반이 있어도 0으로 끝낸다.
+종료 코드 0 통과 · 1 기준선보다 새로 늘어난 위반 또는 아래 "실패로 세는 것" · 2 도구 오류(측정한 화면 0개 등). `--warn-only`는 새 위반이 있어도 0으로 끝낸다.
 화면 목록과 화면별 코드 경로는 `scripts/ds-runtime-screens.json`. `--changed-from`은 바뀐 파일이 닿는 화면만 연다(공통 파일이 바뀌면 전체).
 로그인한 화면은 `--storage-state <playwright storageState.json>`.
 
@@ -45,3 +48,34 @@ node scripts/ds-runtime-lint.mjs --list-screens
 ## 못 잡는 것
 
 클릭해야 열리는 시트·모달, 데이터가 없는 빈 상태, 로그인 뒤 화면(`--storage-state` 없이), 390·1440 밖의 폭, 사진 안의 모양, 그림 자체의 색.
+
+## 실패로 세는 것 (2026-12-06, CHEMI-GROW-W3-LINT-1206)
+
+값이 기준선 안이어도 아래는 실패(종료 코드 1)다. 화면을 잰 것이 아닌데 통과로 보이는 일을 막는다.
+
+| 종류 | 뜻 |
+|---|---|
+| `missing-path` | 화면 목록의 `sources`·`shared` 경로에 해당하는 파일이 없다(폴더를 옮겼거나 오타). 어떤 화면도 열기 전에 실패 |
+| `not-opened` | `strict` 화면이 정해진 폭에서 열리지 않았다(404·시간 초과). 성장 탭은 항상 390·1440 둘 다 |
+| `zero-measure` | 화면을 열었는데 잰 요소가 0개다 |
+| `expect-missing` | 그 화면에만 있는 고유 요소(`expect`)가 안 떴거나 `expectText` 글이 없다. 성장 탭은 방 안의 미니 최애 1개와 앨범 6칸 |
+| `auth-bypass` | 로그인 화면으로 넘어갔다. 그 화면의 값을 로그인 화면에서 재지 않는다(`auth: "session"` 으로 분리) |
+| `session-missing` | 세션 화면을 직접 골랐거나 `--require-session` 인데 `--storage-state` 가 없다 |
+
+세션이 필요한 화면(`auth: "session"`)은 `--storage-state` 가 없으면 열지 않고 "세션이 필요해 열지 않은 화면(미검증)"으로 남긴다. DEV 전용 세션(하네스 `kyaa-t3 local-login` 또는 DEV 로그인 상태 파일)으로 따로 연다.
+화면 목록 항목의 선택 필드: `widths`(화면이 정한 폭, 실행 옵션으로 줄이지 못함) · `strict` · `expect`(`selector`·`min`·`label`) · `expectText`(정규식) · `auth`.
+
+## 기준선은 낮추기만 한다
+
+- `--update-baseline`(화면 린트·`design-lint.mjs` 모두)은 기준선보다 줄거나 사라진 키만 반영한다. 늘거나 새로 생긴 키가 있으면 파일을 쓰지 않고 실패한다.
+- 처음 한 번의 동결만 예외다: 화면 린트의 `--seed-screen <id>`(기준선에 그 화면 키가 하나도 없을 때), design-lint 의 `--seed-rule <규칙>`(기준선에 그 규칙이 아직 없을 때). 기준선에는 `seeded` 로 어디서 잰 값인지 남는다.
+- CI 의 `scripts/baseline-freeze.mjs` 가 기준 커밋과 견줘 두 기준선이 올라갔는지 본다. 같은 키가 다른 파일로 옮겨 간 것은 총합이 같아 통과하고, 기준 커밋에 없던 규칙·화면의 처음 동결만 예외다.
+- 기존 부채는 파일별(design-lint) · 화면·폭별(화면 린트) 키로 동결되어 있다. 한 건이라도 더 생기면 새 위반이다.
+
+## 어디서 무엇을 돌리나
+
+| 단계 | 명령 | 브라우저 |
+|---|---|---|
+| 로컬 커밋 전 · CI | `npm run lint:design` (= `design-lint` → `baseline-freeze` → `ds-runtime-lint --check-config`). CI 는 같은 명령을 단계로 나눠 돌린다 | 없음 |
+| 화면이 바뀐 변경 | `node scripts/ds-runtime-lint.mjs --base-url <로컬 앱 또는 DEV> --changed-from <기준 sha>` — 바뀐 파일이 닿는 화면만 연다(공통 파일이면 전체). 성장 탭 소스(`app/chemi/growth/`·`features/chemi/ui/`·`public/chemi/grow/`)는 두 폭을 모두 연다 | 있음 |
+| 로그인 필수 상태 | 위 명령에 DEV 전용 세션 `--storage-state` 와 `--require-session` | 있음 |
