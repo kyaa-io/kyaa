@@ -11,6 +11,8 @@ export type FanTabItem = Readonly<{
   key: string;
   label: ReactNode;
   href?: string;
+  /** 같은 페이지의 쿼리 탭을 서버 이동 없이 바꾼다. */
+  shallowReplace?: boolean;
   /** 누른 즉시 부른다. `href`와 함께 쓰면 이동 전에 화면을 먼저 바꿀 수 있다. */
   onSelect?: () => void;
   /** 누르기 직전(포인터 진입·터치 시작)에 그 탭의 첫 호출을 미리 읽는다. */
@@ -100,8 +102,15 @@ function FanNavTabs({ variant, label, current, items, id, className }: Readonly<
   return <nav id={id} ref={ref} className={cls} aria-label={label} data-fan-tabs={variant} data-items={items.length}>
     {items.map((item) => {
       const preload = item.onPreload ? { onPointerEnter: item.onPreload, onTouchStart: item.onPreload } : {};
-      return item.href
-        ? <Link key={item.key} className={styles.tab} href={item.href as Route} scroll={false} prefetch={item.prefetch ? true : undefined} aria-current={selected === item.key ? "page" : undefined} onNavigate={() => choose(item)} {...preload}><TabLabel item={item} /></Link>
+      const href = item.href;
+      return href
+        ? <Link key={item.key} className={styles.tab} href={href as Route} scroll={false} prefetch={item.shallowReplace ? false : item.prefetch ? true : undefined} aria-current={selected === item.key ? "page" : undefined} onNavigate={(event) => {
+            if (item.shallowReplace) {
+              event.preventDefault();
+              window.history.replaceState(null, "", href + window.location.hash);
+            }
+            choose(item);
+          }} {...preload}><TabLabel item={item} /></Link>
         : <button key={item.key} type="button" className={styles.tab} aria-pressed={selected === item.key} onClick={() => choose(item)} {...preload}><TabLabel item={item} /></button>;
     })}
   </nav>;
