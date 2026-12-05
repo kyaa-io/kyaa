@@ -8,10 +8,8 @@ import {
 import { chemiEnabled, chemiPreview, chemiWeeklyRankingsEnabled } from "@/features/chemi/domain/availability";
 import { parseAppLocale } from "@/i18n/locales";
 
-import { chemiTabLabel } from "@/features/chemi/ui/copy";
-import { FanTabs } from "@/components/fan-ui/fan-tabs";
 import { getMatchPhotos } from "./games/match/photos";
-import { ChemiHome } from "./home";
+import { ChemiHomeTabs } from "./home-tabs";
 
 export const dynamic = "force-dynamic";
 export default async function ChemiPage({
@@ -26,7 +24,6 @@ export default async function ChemiPage({
     await import(`@/features/chemi/i18n/locales/${locale}/chemi.json`)
   ).default;
   const preview = chemiPreview();
-  const growth = params.tab === "growth";
   return (
     <FanAppFrame locale={locale} currentPath="/chemi" mainId="chemi-main">
       <FanContentContainer
@@ -35,19 +32,16 @@ export default async function ChemiPage({
         tabIndex={-1}
         data-chemi-tab=""
       >
-        <FanTabs
-          label={chemiTabLabel(locale)}
-          current={growth ? "growth" : "play"}
-          items={[
-            { key: "play", label: copy.play, href: `/chemi?locale=${locale}` },
-            {
-              key: "growth",
-              label: <><img alt="" width={24} height={24} src="/chemi/grow/mini-changha-baby-v1.webp" />{copy.growth}</>,
-              href: `/chemi?tab=growth&locale=${locale}`,
-            },
-          ]}
+        <ChemiHomeTabs
+          seasonalTitle={newYearAvailable(preview) ? newyear.title : undefined}
+          christmas={christmasAvailable(preview)}
+          matchAvailable={Boolean(getMatchPhotos())}
+          preview={preview}
+          weeklyRankings={chemiWeeklyRankingsEnabled()}
+          copy={copy}
+          choiceLabels={{ todayFortune: readingUi.todayFortune, favorite: readingUi.favorite, close: readingUi.close }}
+          locale={locale}
         />
-        <ChemiHome seasonalTitle={newYearAvailable(preview) ? newyear.title : undefined} christmas={christmasAvailable(preview)} matchAvailable={Boolean(getMatchPhotos())} preview={preview} weeklyRankings={chemiWeeklyRankingsEnabled()} copy={copy} choiceLabels={{ todayFortune: readingUi.todayFortune, favorite: readingUi.favorite, close: readingUi.close }} locale={locale} growth={growth} />
       </FanContentContainer>
     </FanAppFrame>
   );
