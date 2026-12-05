@@ -15,6 +15,8 @@ export type FanTabItem = Readonly<{
   shallowReplace?: boolean;
   /** 누른 즉시 부른다. `href`와 함께 쓰면 이동 전에 화면을 먼저 바꿀 수 있다. */
   onSelect?: () => void;
+  /** 로컬 선택은 전환을 기다리지 않고 적용할 수 있다. */
+  immediate?: boolean;
   /** 누르기 직전(포인터 진입·터치 시작)에 그 탭의 첫 호출을 미리 읽는다. */
   onPreload?: () => void;
   /** 링크 탭의 다음 화면을 보이는 즉시 미리 받는다(동적 화면은 기본값이 틀만 받는다). */
@@ -111,7 +113,7 @@ function FanNavTabs({ variant, label, current, items, id, className }: Readonly<
             }
             choose(item);
           }} {...preload}><TabLabel item={item} /></Link>
-        : <button key={item.key} type="button" className={styles.tab} aria-pressed={selected === item.key} onClick={() => choose(item)} {...preload}><TabLabel item={item} /></button>;
+        : <button key={item.key} type="button" className={styles.tab} aria-pressed={selected === item.key} onClick={item.immediate ? item.onSelect : () => choose(item)} {...preload}><TabLabel item={item} /></button>;
     })}
   </nav>;
 }

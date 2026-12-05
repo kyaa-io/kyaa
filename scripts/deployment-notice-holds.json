@@ -150,7 +150,8 @@
     "release-notes/2026-12-03-chemi-run-back-avatar-course.json",
     "release-notes/2026-12-06-chemi-grow-bed-art.json",
     "release-notes/2026-12-06-chemi-grow-bed.json",
-    "release-notes/2026-12-06-chemi-growth-lint.json"
+    "release-notes/2026-12-06-chemi-growth-lint.json",
+    "release-notes/2026-12-06-chemi-growth-save.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

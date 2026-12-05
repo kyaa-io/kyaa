@@ -438,3 +438,8 @@
 }
 .midBanner:empty { display: none; }
 .midBanner:empty + .contentSection { margin-top: var(--fan-section-gap-compact); }
+
+.carouselControls > button:active::before {
+  background: var(--color-ink);
+  transition: none;
+}
