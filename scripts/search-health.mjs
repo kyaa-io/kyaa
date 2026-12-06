@@ -64,13 +64,16 @@ export async function verifySearchHealth({ transport = fetch } = {}) {
     if (!['ko','en'].includes(locale)) continue;
     const path = parsed.pathname;
     const kind = path === '/' ? 'home' : /^\/c\/[^/]+\/raffles\/[^/]+$/.test(path) ? 'gift'
-      : /^\/c\/[^/]+\/raffles$/.test(path) ? 'raffles' : /^\/live\//.test(path) ? 'live'
+      : /^\/c\/[^/]+\/raffles$/.test(path) ? 'raffles' : path === '/live' ? 'liveindex' : /^\/live\//.test(path) ? 'live'
       : isCreatorHandle(path.slice(1)) ? 'creator' : null;
     if (kind && !selected.has(`${kind}:${locale}`)) selected.set(`${kind}:${locale}`, url);
   }
-  for (const kind of ['home','creator','live','raffles','gift']) {
+  // Regular LIVE pages without a replay are kept out of the sitemap on purpose (a11c6908e), so a LIVE page is
+  // checked only while one is offered; the /live list is always offered.
+  for (const kind of ['home','creator','liveindex','raffles','gift']) {
     for (const locale of ['ko','en']) assert(selected.has(`${kind}:${locale}`), `SITEMAP_MISSING_${kind}_${locale}`);
   }
+  for (const locale of ['ko','en']) assert(selected.has(`live:${locale}`) === selected.has('live:ko'), `SITEMAP_LIVE_LOCALE_MISMATCH_${locale}`);
   const pages = [], images = new Set();
   for (const [kind,url] of selected) {
     const { response, body } = await text(url);
@@ -86,6 +89,7 @@ export async function verifySearchHealth({ transport = fetch } = {}) {
   }
   for (const kind of ['creator','live','gift']) {
     const canonical = selected.get(`${kind}:en`);
+    if (!canonical) continue;
     const fallback = canonical.replace('locale=en','locale=ja');
     const { body } = await text(fallback);
     const head = extractHead(body);
