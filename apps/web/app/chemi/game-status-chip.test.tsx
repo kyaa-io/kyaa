@@ -3,12 +3,13 @@ import { afterEach, expect, it, vi } from "vitest";
 import { home as copy } from "@/features/chemi/i18n/locales/ko/chemi.json";
 import { GameStatusChip } from "./game-status-chip";
 import { spoken } from "@/components/fan-ui/spoken-text";
+import { clearResources } from "@/components/fan-ui/resource-cache";
 
 vi.mock("@/features/auth/client/cognito-auth", () => ({
   useByUsAuth: () => ({ ready: true, authenticated: true, user: { id: "fan" }, getAccessToken: async () => "token" }),
 }));
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); clearResources(); });
 
 it.each([
   [{ freeRemaining: 2, extraRemaining: 3, extraCost: 20 }, "무료 2판 남음"],
@@ -19,4 +20,15 @@ it.each([
   vi.stubGlobal("fetch", vi.fn(async () => Response.json(lobby)));
   render(<GameStatusChip game="pair" locale="ko" copy={copy} />);
   expect(await screen.findByText(spoken(label))).toBeVisible();
+});
+
+it("reuses the lobby it already read when the chip is mounted again", async () => {
+  const fetcher = vi.fn(async () => Response.json({ freeRemaining: 2, extraCost: 20 }));
+  vi.stubGlobal("fetch", fetcher);
+  const first = render(<GameStatusChip game="pair" locale="ko" copy={copy} />);
+  expect(await screen.findByText(spoken("무료 2판 남음"))).toBeVisible();
+  first.unmount();
+  render(<GameStatusChip game="pair" locale="ko" copy={copy} />);
+  expect(screen.getByText(spoken("무료 2판 남음"))).toBeVisible();
+  expect(fetcher).toHaveBeenCalledTimes(1);
 });
