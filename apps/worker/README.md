@@ -136,8 +136,15 @@ uncorrelated results never retry or fall back to Email.
 ## SES notification email
 
 `NOTIFICATION_EXTERNAL_MODE=ses_email` uses the email-only, consent-aware
-`claim_email_notification_deliveries` RPC. Region and sender are fixed to
-`ap-northeast-2` and `notifications@kyaa.io` (`notifications@byus.kr` is still accepted only during the byus.kr retirement window); batch size must be at most 2.
+`claim_email_notification_deliveries` RPC. Region is fixed to `ap-northeast-2`.
+The sender is not hard-coded: this path, like the other SES mail paths, passes
+the explicit `SES_FROM_EMAIL` setting, which is required in this mode. The
+environment schema accepts only `notifications@kyaa.io` or
+`notifications@byus.kr` (the latter only during the byus.kr retirement window).
+When the legacy-account bridge (`SES_ROLE_ARN`) is set, the schema also requires
+production and `notifications@kyaa.io`. The SES send policies in
+`infrastructure/aws/worker/` allow only `notifications@kyaa.io`. Batch size must
+be at most 2.
 Deploying code does not enable external delivery: preserve `disabled` until the
 real-recipient automatic delivery is explicitly activated.
 
