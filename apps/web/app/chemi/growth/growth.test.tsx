@@ -5,7 +5,7 @@ import { APP_LOCALES } from "@/i18n/locales";
 import { getGrowthCopy } from "./copy";
 import { ChemiGrowth, type GrowthState } from "./growth";
 import { getRoomLines } from "./room-lines";
-import { clearResources } from "@/components/fan-ui/resource-cache";
+import { clearResources, installResourceWriteWatch } from "@/components/fan-ui/resource-cache";
 
 const auth = vi.hoisted(() => ({ ready: true, authenticated: true, getAccessToken: async () => "token", login: vi.fn() }));
 vi.mock("@/features/auth/client/cognito-auth", () => ({ useByUsAuth: () => auth }));
@@ -86,6 +86,34 @@ it("starts raising a creator that is not raised yet", async () => {
   fireEvent.click(screen.getByRole("button", { name: "유나 키우기" }));
   await waitFor(() => expect(screen.getByText("1 / 6")).toBeTruthy());
   expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({ action: "adopt", character: "yuna" });
+});
+
+it("shows the saved value, not the old one, when the tab comes back after a save", async () => {
+  const adopted = { ...state, minis: state.minis.map((mini) => mini.character === "yuna" ? { ...mini, album: [{ slot: 1, date: "2026-11-21" }] } : mini) };
+  const calls: string[] = [];
+  // 실제 앱처럼 쓰기 감시를 켠다: 저장(POST)이 끝나면 저장소를 비우고, 그 뒤에 저장 응답을 담는다. 읽기(GET)는 일부러 옛 값을 돌려 준다.
+  vi.stubGlobal("fetch", async (url: string, options?: RequestInit) => {
+    calls.push(`${options?.method ?? "GET"} ${url}`);
+    if (url.startsWith("/api/chemi/grow?")) return { ok: true, status: 200, json: async () => [] };
+    return { ok: true, status: 200, json: async () => (options?.method === "POST" ? adopted : state) };
+  });
+  const stopWatching = installResourceWriteWatch();
+  try {
+    const first = show();
+    fireEvent.click(await screen.findByRole("button", { name: "유나" }));
+    fireEvent.click(screen.getByRole("button", { name: "유나 키우기" }));
+    await waitFor(() => expect(screen.getByText("1 / 6")).toBeTruthy());
+    first.unmount();
+    // 쓰기 뒤 비움 알림(50ms)이 지나도 저장된 값이 남아 있어야 한다.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: /^유나/ }));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(screen.queryByRole("button", { name: "유나 키우기" })).toBeNull();
+    expect(calls.filter((call) => call === "GET /api/chemi/grow")).toHaveLength(1);
+  } finally {
+    stopWatching();
+  }
 });
 
 it("shows a signed-out visitor the room without values", () => {
