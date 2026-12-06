@@ -8,6 +8,7 @@ import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { RankingRow } from "../game-rankings";
+import { chemiKey, freshChemiRead, readChemi } from "../chemi-read";
 import { getGrowthCopy } from "./copy";
 import { growthStep } from "./ladder";
 
@@ -39,8 +40,11 @@ export function GrowthRanking({ character, locale }: { character: string; locale
 }
 
 function Results({character,locale,period,terms}: {character:string; locale:string; period:string; terms:string[]}) {
-  const { ready, authenticated, getAccessToken } = useByUsAuth();
-  const [rows,setRows] = useState<Row[]>();
+  const { ready, authenticated, user, getAccessToken } = useByUsAuth();
+  const key = chemiKey(authenticated ? user?.id ?? "member" : "guest", "grow-ranking", character, period);
+  const [fetched,setRows] = useState<Row[]>();
+  // 놀기 탭에서 돌아온 때: 새 값이 저장소에 있으면 그 줄을 바로 보여 주고 다시 읽지 않는다.
+  const rows = (ready ? freshChemiRead<Row[]>(key) : undefined) ?? fetched;
   const [failed,setFailed] = useState(false);
   const [attempt,retry] = useState(0);
   useEffect(() => {
@@ -49,11 +53,13 @@ function Results({character,locale,period,terms}: {character:string; locale:stri
     async function read() {
       setFailed(false);
       try {
-        const headers = new Headers();
-        if (authenticated) headers.set("authorization","Bearer " + await getAccessToken());
-        const response = await fetch("/api/chemi/grow?" + new URLSearchParams({character,period}), {headers,signal:controller.signal});
-        if (!response.ok) throw new Error();
-        const result: Row[] = await response.json();
+        const result = await readChemi<Row[]>(key, async (signal) => {
+          const headers = new Headers();
+          if (authenticated) headers.set("authorization","Bearer " + await getAccessToken());
+          const response = await fetch("/api/chemi/grow?" + new URLSearchParams({character,period}), {headers,signal});
+          if (!response.ok) throw new Error();
+          return await response.json() as Row[];
+        }, controller.signal);
         if (!controller.signal.aborted) setRows(result);
       } catch {
         if (!controller.signal.aborted) setFailed(true);
@@ -61,7 +67,7 @@ function Results({character,locale,period,terms}: {character:string; locale:stri
     }
     void read();
     return () => controller.abort();
-  },[ready,authenticated,getAccessToken,attempt,character,period]);
+  },[ready,authenticated,key,getAccessToken,attempt,character,period]);
   const copy = getGrowthCopy(locale);
   if (failed) return <><FanText role="meta">{copy.error}</FanText><FanAction size="sm" onClick={()=>retry(attempt+1)}>{copy.retry}</FanAction></>;
   if (!rows) return <FanSkeleton height={52} />;

@@ -2,6 +2,7 @@
 
 import { EARN } from "../contents";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { storeResource } from "@/components/fan-ui/resource-cache";
 import { Check, LockKeyhole } from "@/components/fan-ui/fan-icons";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { closeFanToast, showFanToast } from "@/components/fan-ui/fan-toast";
@@ -18,6 +19,7 @@ import Link from "@/components/fan-ui/hover-prefetch-link";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { getMatchCopy } from "../games/match/copy";
 import { entries } from "../contents";
+import { chemiKey, freshChemiRead, readChemi } from "../chemi-read";
 import type { HomeCopy } from "../home";
 import { getGrowthCopy } from "./copy";
 import { AffinityBadge } from "@/features/chemi/ui/affinity-badge";
@@ -114,22 +116,35 @@ export function ChemiGrowth({ locale, home, matchAvailable }: { locale: string; 
   const [celebration, setCelebration] = useState("");
   const [viewing, setViewing] = useState<number>();
 
+  const growKey = chemiKey(authenticated ? user?.id ?? "member" : "guest", "grow");
   const call = useCallback(async (character?: Character) => {
     setFailed(false);
     try {
+      if (!character) {
+        // 놀기 탭에서 돌아온 때: 새 값이 있으면 다시 읽지 않는다.
+        const result = await readChemi<GrowthState>(growKey, async () => {
+          const response = await fetch("/api/chemi/grow", { headers: { authorization: `Bearer ${await getAccessToken()}` } });
+          if (!response.ok) throw new Error(String(response.status));
+          return await response.json() as GrowthState;
+        });
+        setState(result);
+        return result;
+      }
       const response = await fetch("/api/chemi/grow", {
-        method: character ? "POST" : "GET",
-        headers: { authorization: `Bearer ${await getAccessToken()}`, ...(character ? { "content-type": "application/json" } : {}) },
-        body: character ? JSON.stringify({ action: "adopt", character }) : undefined,
+        method: "POST",
+        headers: { authorization: `Bearer ${await getAccessToken()}`, "content-type": "application/json" },
+        body: JSON.stringify({ action: "adopt", character }),
       });
       if (!response.ok) throw new Error(String(response.status));
       const result: GrowthState = await response.json();
+      // 쓰기 뒤에는 저장소가 비워진다. 응답이 전체 상태이므로 돌아왔을 때 다시 읽지 않게 담아 둔다.
+      storeResource(growKey, result);
       setState(result);
       return result;
     } catch {
       if (!character) setFailed(true);
     }
-  }, [getAccessToken]);
+  }, [getAccessToken, growKey]);
 
   useEffect(() => {
     if (ready && authenticated) void call();
@@ -142,7 +157,7 @@ export function ChemiGrowth({ locale, home, matchAvailable }: { locale: string; 
       </div>
     );
   const guest = ready && !authenticated;
-  const data = guest ? sample : state;
+  const data = guest ? sample : state ?? (ready && authenticated ? freshChemiRead<GrowthState>(growKey) : undefined);
   if (!data)
     return (
       <div className={styles.grow} data-chemi-hide-dm="" aria-busy="true">

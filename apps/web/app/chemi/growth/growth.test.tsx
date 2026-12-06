@@ -5,6 +5,7 @@ import { APP_LOCALES } from "@/i18n/locales";
 import { getGrowthCopy } from "./copy";
 import { ChemiGrowth, type GrowthState } from "./growth";
 import { getRoomLines } from "./room-lines";
+import { clearResources } from "@/components/fan-ui/resource-cache";
 
 const auth = vi.hoisted(() => ({ ready: true, authenticated: true, getAccessToken: async () => "token", login: vi.fn() }));
 vi.mock("@/features/auth/client/cognito-auth", () => ({ useByUsAuth: () => auth }));
@@ -28,6 +29,7 @@ const show = () => render(<ChemiGrowth locale="ko" home={ko.home} matchAvailable
 
 afterEach(() => {
   cleanup();
+  clearResources();
   vi.unstubAllGlobals();
   vi.useRealTimers();
   auth.authenticated = true;
@@ -47,6 +49,29 @@ it("shows the raised mini, its level and today's remaining contents", async () =
   expect(screen.getByRole("link", { name: "최애 사주 보기" }).getAttribute("href")).toBe("/chemi/saju?locale=ko");
   // 최애 런도 하루 친밀을 준다(chemi_run_finish).
   expect(screen.getByRole("link", { name: /최애 런/ }).getAttribute("href")).toBe("/chemi/games/run?locale=ko");
+});
+
+it("does not read the growth state again when the tab comes back within the fresh window", async () => {
+  const fetcher = respond(state);
+  stubGrowth(fetcher);
+  const first = show();
+  expect(await screen.findByText("창하 친밀 Lv")).toBeTruthy();
+  first.unmount();
+  show();
+  // 저장소의 값으로 첫 그림부터 채워지고(스켈레톤 없음) 서버에는 가지 않는다.
+  expect(screen.getByText("창하 친밀 Lv")).toBeTruthy();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+it("reads again after a write cleared the store", async () => {
+  const fetcher = respond(state);
+  stubGrowth(fetcher);
+  const first = show();
+  expect(await screen.findByText("창하 친밀 Lv")).toBeTruthy();
+  first.unmount();
+  clearResources();
+  show();
+  await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
 });
 
 it("starts raising a creator that is not raised yet", async () => {
