@@ -4,7 +4,7 @@ import { extractHead, parsePublicSitemap, verifySearchHealth } from './search-he
 
 const base = 'https://kyaa.io';
 const home = `${base}/?locale=ko`;
-const paths = ['/','/elina','/live/public-event','/c/elina/raffles','/c/elina/raffles/fff318a6-24c7-4012-8290-3494a55e287c'];
+const paths = ['/','/elina','/live','/live/public-event','/c/elina/raffles','/c/elina/raffles/fff318a6-24c7-4012-8290-3494a55e287c'];
 const urls = paths.flatMap(path => ['ko','en'].map(locale=>`${base}${path}?locale=${locale}`));
 const sitemap = `<urlset>${urls.map(url=>`<url><loc>${url}</loc></url>`).join('')}</urlset>`;
 const head = (canonical = home) => `<html><head><title>kyaa</title><meta content="Public page" name="description"><meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:locale" content="en_US"><meta property="og:title" content="kyaa"><meta property="og:description" content="Public page"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${base}/share/default.png"><meta name="twitter:card" content="summary_large_image"><link href="${canonical}" rel="canonical"></head></html>`;
@@ -56,8 +56,8 @@ test('accepts Russian and Mongolian canonicals and rejects extra locale paramete
 test('checks public crawler metadata, real image, missing page and anonymous authorization without credentials', async () => {
   const f = fixture();
   const report = await verifySearchHealth({ transport: f.transport });
-  assert.equal(report.ok, true); assert.equal(report.sitemapUrls, 10);
-  assert.equal(report.pages.length, 13);
+  assert.equal(report.ok, true); assert.equal(report.sitemapUrls, 12);
+  assert.equal(report.pages.length, 15);
   for (const [url, opts] of f.calls) {
     assert.equal(new URL(url).origin, base); assert.equal(opts.redirect, 'error');
     assert.equal(opts.headers.authorization, undefined);
@@ -93,10 +93,19 @@ test('fails on changed noindex, canonical, blocked/corrupt image or public priva
 });
 
 test('requires every representative public type/language and validates fallback', async () => {
-  for(const kind of paths){
+  for(const kind of paths.filter(path=>path!=='/live/public-event')){
     const f=fixture();
     await assert.rejects(()=>verifySearchHealth({transport:(url,opts)=>new URL(url).pathname==='/sitemap.xml'?new Response(`<urlset>${urls.filter(u=>new URL(u).pathname!==kind).map(u=>`<loc>${u}</loc>`).join('')}</urlset>`):f.transport(url,opts)}));
   }
   const f=fixture();
   await assert.rejects(()=>verifySearchHealth({transport:(url,opts)=>url.includes('locale=ja')?new Response(head(url)):f.transport(url,opts)}));
+});
+
+test('checks a LIVE page only while the sitemap offers one', async () => {
+  const without = (keep) => { const f=fixture(); return verifySearchHealth({transport:(url,opts)=>new URL(url).pathname==='/sitemap.xml'?new Response(`<urlset>${urls.filter(keep).map(u=>`<loc>${u}</loc>`).join('')}</urlset>`):f.transport(url,opts)}); };
+  const report = await without(u=>!new URL(u).pathname.startsWith('/live/'));
+  assert.equal(report.ok, true);
+  assert.deepEqual(report.pages.filter(page=>page.kind.startsWith('live:')), []);
+  assert.equal(report.pages.filter(page=>page.kind.startsWith('liveindex:')).length, 2);
+  await assert.rejects(()=>without(u=>u!==`${base}/live/public-event?locale=en`), /SITEMAP_LIVE_LOCALE_MISMATCH_en/);
 });
