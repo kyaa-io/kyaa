@@ -6,6 +6,8 @@ const read = (file: string) => readFileSync(resolve(process.cwd(), file), "utf8"
 const detailCss = read("features/fan-posts/ui/post-detail.module.css");
 const headerCss = read("features/fan-posts/ui/post-comments.module.css");
 const noticeCss = read("features/fanpage/ui/notice-comments.module.css");
+const markCss = read("features/groups/ui/group-artist-mark.module.css");
+const markTsx = read("features/groups/ui/group-artist-mark.tsx");
 
 function block(css: string, selector: string): string {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -38,5 +40,16 @@ describe("comment name row stays as high as the name text", () => {
     expect(name).toMatch(/min-width:\s*0/);
     expect(name).toMatch(/max-width:\s*max-content/);
     expect(block(detailCss, ".commentIdentity > strong")).toMatch(/flex:\s*0 1 auto/);
+  });
+  // FB-1207 R5: on a narrow indented reply the artist tag (97-109px) pushed the time to a second line 25px under the name.
+  it("turns the artist tag into the check icon alone when the name row is too narrow, words kept for screen readers", () => {
+    expect(block(detailCss, ".commentMeta")).toMatch(/container-type:\s*inline-size/);
+    expect(block(detailCss, ".commentMeta")).toMatch(/flex:\s*1 1 0/);
+    const narrow = markCss.match(/@container \(max-width:\s*(\d+)px\) \{([\s\S]*)\}\s*$/);
+    if (!narrow) throw new Error("Missing @container block in group-artist-mark.module.css");
+    expect(Number(narrow[1])).toBeGreaterThanOrEqual(240);
+    expect(narrow[2]).toMatch(/\.mark\[data-fan-tag\] \{[^}]*width:\s*22px;[^}]*padding:\s*0/);
+    expect(narrow[2]).toMatch(/\.label \{[^}]*clip-path:\s*inset\(50%\)/);
+    expect(markTsx).toMatch(/<span className=\{markStyles\.label\}>\{fanUiText\(locale, "artistTag"\)\}<\/span>/);
   });
 });
