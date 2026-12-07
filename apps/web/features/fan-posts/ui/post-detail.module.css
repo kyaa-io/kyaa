@@ -68,9 +68,15 @@
 .commentActions :is(button, a) { position: relative; min-height: 32px; min-width: 0; padding-block: 0; padding-inline: var(--space-2); }
 .commentActions :is(button, a)::after { content: ""; position: absolute; inset: -6px 0; }
 /* 12/07 R3: the name row is as high as the name text (20), so the body sits about 4px under the name like Threads. The 32 avatar hangs from the row top beside the body instead of setting the row height. The 44 press area of the menu trigger overflows the row by 12 above and below through the negative margin (44 - 2 * 16 = 12 <= 20). */
-.commentMeta { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); min-height: 20px; min-width: 0; color: var(--color-muted); font-size: var(--fan-metadata-size); line-height: 20px; }
+/* 12/07 R5: the row is a width container so the artist tag can shrink to its check icon when the name, the tag and the time do not fit one line (group-artist-mark.module.css). Its width comes from the header, not from its content. */
+.commentMeta { container-type: inline-size; flex: 1 1 0; position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); min-height: 20px; min-width: 0; color: var(--color-muted); font-size: var(--fan-metadata-size); line-height: 20px; }
 .commentMeta > :is([class*="contentActions"], [class*="moreTrigger"]) { margin-block: calc(var(--space-8) - var(--space-12)); }
+/* 12/07 R4: a long name gives way with an ellipsis instead of pushing the tag and the time to a second line. The name's flex basis is its 3em floor (12/08 R7: 5em left no room for the check and "28.11.25" beside a 113px Russian report button in a 390 reply), so the row only wraps when even that floor does not fit; with room, it grows up to its own text width and the time stays right beside it. */
+.commentMeta > * { flex: none; }
+.commentMeta > :is(strong, .commentIdentity) { flex: 1 1 3em; min-width: 0; max-width: max-content; }
 .commentIdentity { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.commentIdentity > * { flex: none; }
+.commentIdentity > strong { flex: 0 1 auto; }
 .commentMeta strong { min-width: 0; overflow: hidden; color: var(--color-ink); font-size: var(--fan-description-size); font-weight: var(--fan-item-title-weight); text-overflow: ellipsis; white-space: nowrap; }
 :is(.author, .commentIdentity) strong > button, :is(.author, .commentIdentity) strong > button > span { display: block; vertical-align: top; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-wrap: nowrap; }
 .editedMark { flex: none; }

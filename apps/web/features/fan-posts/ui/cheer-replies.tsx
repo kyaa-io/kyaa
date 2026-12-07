@@ -11,7 +11,7 @@ import { useId, useRef, useState } from "react";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { notifyFanActivityUpdated } from "@/components/fan-ui/fan-activity-updates";
 import { ActivityPointHint } from "./activity-point-hint";
-import { RelativeTime } from "@/components/relative-time";
+import { CommentTime } from "@/components/relative-time";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { ContentActions, ContentTranslation } from "@/features/content-safety/ui/content-actions";
 import { useContentMutation } from "@/features/content-safety/ui/use-content-mutation";
@@ -57,7 +57,7 @@ export function CheerReplies({ detail = false, cheerId, slug, locale, returnTo, 
     {replies.state.status === "ready" ? <>
       {replies.refreshFailed && <p role="status" className={styles.status}>{copy.failed}<button className={styles.button} onClick={replies.retry}>{copy.retry}</button></p>}
       <ul className={detail ? `${commentStyles.list} ${detailStyles.commentList}` : `${styles.list} ${commentStyles.list}`}>{replies.state.data.replies.map(reply => <li key={reply.id} className={detail ? undefined : styles.card}>
-        <div className={detail ? detailStyles.commentMeta : `${styles.meta} ${commentStyles.metaRow}`}><MemberAvatar src={reply.avatarUrl} size={detail ? 32 : 28} data-artist-avatar={reply.artist || undefined} member={{ kind: "cheer", id: reply.id }} /><strong>{reply.nickname}</strong>{reply.artist && <GroupArtistMark locale={locale} />}<RelativeTime value={reply.createdAt} locale={locale} />{!reply.isOwner && <ContentActions targetType="cheer" targetId={reply.id} locale={locale} onChanged={refresh} />}</div>
+        <div className={detail ? detailStyles.commentMeta : `${styles.meta} ${commentStyles.metaRow}`}><MemberAvatar src={reply.avatarUrl} size={detail ? 32 : 28} data-artist-avatar={reply.artist || undefined} member={{ kind: "cheer", id: reply.id }} /><strong>{reply.nickname}</strong>{reply.artist && <GroupArtistMark locale={locale} />}<CommentTime value={reply.createdAt} locale={locale} />{!reply.isOwner && <ContentActions targetType="cheer" targetId={reply.id} locale={locale} onChanged={refresh} />}</div>
         <ContentTranslation sourceText={reply.body} targetType="cheer" targetId={reply.id} locale={locale}><p className={styles.body}><LinkifiedText text={reply.body} locale={locale} /></p></ContentTranslation>
         {reply.isOwner && <div className={styles.actions}><button type="button" disabled={mutation.busy} onClick={() => void remove(reply.id)}>{copy.delete}</button></div>}
       </li>)}</ul>

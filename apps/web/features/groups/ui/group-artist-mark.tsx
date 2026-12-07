@@ -5,5 +5,5 @@ import markStyles from "./group-artist-mark.module.css";
 
 // The verified-artist mark next to an author name. It never shrinks, so a long name has to be ellipsized by its own element.
 export function GroupArtistMark({ locale }: { locale: AppLocale }) {
-  return <FanTag tone="artist" className={markStyles.mark}>{fanUiText(locale, "artistTag")}</FanTag>;
+  return <FanTag tone="artist" className={markStyles.mark}><span className={markStyles.label}>{fanUiText(locale, "artistTag")}</span></FanTag>;
 }
