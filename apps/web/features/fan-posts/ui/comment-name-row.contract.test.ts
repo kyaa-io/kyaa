@@ -14,11 +14,15 @@ function block(css: string, selector: string): string {
   return match[1].replace(/\s+/g, " ");
 }
 
-// FB-1207: the name row must not take the 44 press size, or the comment body sits too far under the name.
-describe("comment name row stays as high as the avatar", () => {
-  it("keeps the name row at 32 in fan post, group and notice comments", () => {
-    expect(block(detailCss, ".commentMeta")).toMatch(/min-height:\s*32px/);
-    expect(block(noticeCss, ".commentMeta")).toMatch(/min-height:\s*32px/);
+// FB-1207 R3: the name row must not take the 44 press size or the 32 avatar height, or the comment body sits too far under the name.
+describe("comment name row stays as high as the name text", () => {
+  it("keeps the name row at 20 (notice 18) in fan post, group and notice comments", () => {
+    expect(block(detailCss, ".commentMeta")).toMatch(/min-height:\s*20px/);
+    expect(block(noticeCss, ".commentMeta")).toMatch(/min-height:\s*18px/);
+  });
+
+  it("hangs the avatar from the row top so it does not set the row height", () => {
+    expect(detailCss).toMatch(/\.commentList > li \.commentMeta > :is\(img, \[data-member-avatar\]\) \{[^}]*top:\s*0;/);
   });
 
   it("keeps the 44 press area of the menu through a negative margin, not through the row height", () => {
