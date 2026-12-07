@@ -67,7 +67,9 @@
 /* Small visible rows; the press area stays 44 through the pseudo element. */
 .commentActions :is(button, a) { position: relative; min-height: 32px; min-width: 0; padding-block: 0; padding-inline: var(--space-2); }
 .commentActions :is(button, a)::after { content: ""; position: absolute; inset: -6px 0; }
-.commentMeta { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); min-height: 44px; min-width: 0; color: var(--color-muted); font-size: var(--fan-metadata-size); line-height: 20px; }
+/* 12/07: the name row is 32 (the avatar's own height), not 44, so the body sits right under the name. The 44 press area of the menu trigger stays: it overflows the row by 6 above and below (32 - 48 = -16 each side keeps it centred on the row) instead of stretching it. */
+.commentMeta { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); min-height: 32px; min-width: 0; color: var(--color-muted); font-size: var(--fan-metadata-size); line-height: 20px; }
+.commentMeta > :is([class*="contentActions"], [class*="moreTrigger"]) { margin-block: calc(var(--space-8) - var(--space-12)); }
 .commentIdentity { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; }
 .commentMeta strong { min-width: 0; overflow: hidden; color: var(--color-ink); font-size: var(--fan-description-size); font-weight: var(--fan-item-title-weight); text-overflow: ellipsis; white-space: nowrap; }
 :is(.author, .commentIdentity) strong > button, :is(.author, .commentIdentity) strong > button > span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-wrap: nowrap; }
