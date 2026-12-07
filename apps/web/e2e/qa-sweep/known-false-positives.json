@@ -23,5 +23,10 @@
   "detector": "hangul-leak",
   "keyIncludes": "꺄(Kyaa)",
   "reason": "문서 제목의 서비스 이름 '꺄(Kyaa)' — 브랜드 이름 표기. 감독 확인 필요"
+ },
+ {
+  "detector": "media-ratio",
+  "keyIncludes": "e21c755bba891836bc698f8d019722294fdb9f31f913caacaf327dd6359e50f5",
+  "reason": "비피오 폰케이스 넓은 소재 — 아래쪽은 케이스의 곧은 옆면·평평한 뒷판(늘이기 아님: 바닥과 같은 줄 1/384, 원본 3000x2200 을 같은 배율로 축소). 감독 12/08"
  }
 ]
