@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import {readFileSync} from "node:fs";
+import {resolve} from "node:path";
 import {renderToString} from "react-dom/server";
 import {render, screen} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
@@ -34,13 +36,16 @@ describe("CommentTime", () => {
   afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
   const full = (value: string, locale: string) => new Intl.DateTimeFormat(locale, {calendar: "gregory", dateStyle: "medium", timeStyle: "short", timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone}).format(new Date(value));
   const lastYear = "2025-11-28T06:30:00Z", thisYear = "2026-11-28T06:30:00Z", recent = "2026-12-08T01:00:00Z";
-  const text = (html: string) => html.replace(/<[^>]+>/g, "");
+  // 보이는 글자: aria-hidden 짧은 글자. 읽히는 글자: 숨긴 전체 시각.
+  const shown = (root: ParentNode) => root.querySelector("time > [aria-hidden=true]")!.textContent;
+  const spoken = (root: ParentNode) => root.querySelector("time > :not([aria-hidden])")!.textContent;
+  const text = (html: string) => { const box = document.createElement("div"); box.innerHTML = html; return shown(box); };
 
   it("shows the right label on the very first render of a list drawn in the browser", () => {
     for (const [value, label] of [[lastYear, "25.11.28"], [thisYear, "11/28"], [recent, "2시간"]]) {
       const {container, unmount} = render(<CommentTime value={value} locale="ko" />);
       const node = container.querySelector("time")!;
-      expect(node.textContent).toBe(label);
+      expect(shown(container)).toBe(label);
       expect(node.getAttribute("datetime")).toBe(value);
       expect(node.getAttribute("title")).toBe(full(value, "ko"));
       unmount();
@@ -58,12 +63,33 @@ describe("CommentTime", () => {
     for (const [value, first, after] of [[lastYear, "25.11.28", "25.11.28"], [thisYear, "26.11.28", "11/28"], [recent, "26.12.08", "2시간"]]) {
       const container = document.body.appendChild(document.createElement("div"));
       container.innerHTML = renderToString(<CommentTime value={value} locale="ko" />);
-      expect(container.textContent).toBe(first);
+      expect(shown(container)).toBe(first);
       const {unmount} = render(<CommentTime value={value} locale="ko" />, {container, hydrate: true});
-      expect(container.textContent).toBe(after);
+      expect(shown(container)).toBe(after);
+      expect(spoken(container)).toBe(full(value, "ko"));
       expect(container.querySelector("time")!.getAttribute("title")).toBe(full(value, "ko"));
       unmount(); container.remove();
     }
     expect(errors).not.toHaveBeenCalled();
+  });
+  // FB-1207 R9: 화면 읽기는 "25.11.28" 대신 전체 시각을 한 번만 읽는다. 숨긴 글자는 이름 줄 폭을 늘리지 않는 공용 srOnly 를 쓴다.
+  it("reads the full time to a screen reader once and hides the short label from it", () => {
+    for (const locale of ["ko", "en", "ru"] as const) {
+      for (const value of [lastYear, thisYear, recent]) {
+        const {container, unmount} = render(<CommentTime value={value} locale={locale} />);
+        const time = container.querySelector("time")!;
+        expect(time.children).toHaveLength(2);
+        const [short, long] = [...time.children];
+        expect(short.getAttribute("aria-hidden")).toBe("true");
+        expect(short.textContent).not.toBe(full(value, locale));
+        expect(long.hasAttribute("aria-hidden")).toBe(false);
+        expect(long.className).toContain("srOnly");
+        expect(long.textContent).toBe(full(value, locale));
+        expect(screen.getByText(full(value, locale))).toBe(long);
+        unmount();
+      }
+    }
+    const css = readFileSync(resolve(process.cwd(), "components/fan-ui/fan-number.module.css"), "utf8");
+    expect(css).toMatch(/\.srOnly \{[^}]*position:\s*absolute;[^}]*width:\s*1px;[^}]*overflow:\s*hidden;[^}]*clip:\s*rect\(0 0 0 0\)/);
   });
 });
