@@ -29,4 +29,14 @@ describe("comment name row stays as high as the name text", () => {
     expect(block(headerCss, ".headerAction")).toMatch(/margin-block:\s*calc\(var\(--space-8\) - var\(--space-12\)\)/);
     expect(block(headerCss, ".headerAction > button")).toMatch(/min-height:\s*44px/);
   });
+
+  // FB-1207 R4: a long name must not push the tag and the time to a second line 20px under it.
+  it("lets only the name shrink (ellipsis) and wrap only when its 5em floor does not fit", () => {
+    expect(block(detailCss, ".commentMeta > *")).toMatch(/flex:\s*none/);
+    const name = block(detailCss, ".commentMeta > :is(strong, .commentIdentity)");
+    expect(name).toMatch(/flex:\s*1 1 5em/);
+    expect(name).toMatch(/min-width:\s*0/);
+    expect(name).toMatch(/max-width:\s*max-content/);
+    expect(block(detailCss, ".commentIdentity > strong")).toMatch(/flex:\s*0 1 auto/);
+  });
 });
