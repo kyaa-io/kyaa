@@ -1,4 +1,4 @@
-import {describe, expect, it} from "vitest";
+import {describe, expect, it, vi} from "vitest";
 import {APP_LOCALES} from "./locales";
 import {RELATIVE_TIME_MAX_DAYS, compactDateLabel, compactTimeLabel, exactTimeLabel, formatRelativeTime} from "./relative-time";
 
@@ -48,6 +48,18 @@ describe("formatRelativeTime", () => {
     expect(exactTimeLabel("2026-11-04T03:00:00Z", "en")).toContain("12:00");
     expect(exactTimeLabel("2026-11-04T03:00:00Z", "en", "America/Los_Angeles")).toContain("7:00");
     expect(exactTimeLabel("2026-11-04T03:00:00Z", "en", "America/New_York")).toContain("10:00");
+  });
+  it("writes the full time in English when the browser has no date data for the chosen language", () => {
+    const at = "2025-11-28T06:30:00Z";
+    const supported = vi.spyOn(Intl.DateTimeFormat, "supportedLocalesOf").mockReturnValue([]);
+    try {
+      expect(exactTimeLabel(at, "mn")).toMatch(/^Nov 28, 2025, 3:30\sPM$/);
+      expect(exactTimeLabel(at, "mn")).not.toMatch(/[가-힣]/);
+    } finally {
+      supported.mockRestore();
+    }
+    expect(exactTimeLabel(at, "ko")).toBe("2025. 11. 28. 오후 3:30");
+    expect(exactTimeLabel(at, "mn")).toBe(new Intl.DateTimeFormat("mn", {calendar: "gregory", dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul"}).format(new Date(at)));
   });
 });
 

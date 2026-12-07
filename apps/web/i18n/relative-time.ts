@@ -7,10 +7,13 @@ export const RELATIVE_TIME_MAX_DAYS = 7;
 const FUTURE_TOLERANCE_MS = 60_000;
 const SECOND = 1000, MINUTE = 60 * SECOND, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 
+/** 브라우저에 그 언어의 날짜 자료가 없으면(Chromium 의 몽골어) Intl 이 브라우저 기본 언어로 떨어지므로 영어 형식으로 고정한다. */
+const dateFormatLocale = (locale: AppLocale) => (Intl.DateTimeFormat.supportedLocalesOf([locale]).length ? locale : "en");
+
 export const exactTimeLabel = (value: string | Date, locale: AppLocale, timeZone = "Asia/Seoul") => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(locale, {calendar: "gregory", dateStyle: "medium", timeStyle: "short", timeZone}).format(date);
+  return new Intl.DateTimeFormat(dateFormatLocale(locale), {calendar: "gregory", dateStyle: "medium", timeStyle: "short", timeZone}).format(date);
 };
 
 /** 상대 표기를 쓸 수 없으면(7일 이상, 먼 미래, 잘못된 값) null을 돌려 호출부가 절대 날짜를 쓰게 한다. */
