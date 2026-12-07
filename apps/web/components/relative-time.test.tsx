@@ -26,4 +26,12 @@ describe("RelativeTime", () => {
     const expected = new Intl.DateTimeFormat("en", {calendar: "gregory", dateStyle: "medium", timeStyle: "short", timeZone: zone}).format(new Date("2026-10-27T03:00:00Z"));
     expect(screen.getByText(expected).getAttribute("title")).toBe(expected);
   });
+  it("shows the compact label and keeps the full time in title", () => {
+    const value = "2025-11-28T06:30:00Z";
+    render(<RelativeTime value={value} locale="ko" compact />);
+    const node = screen.getByText("2025.11.28");
+    expect(node.tagName).toBe("TIME");
+    expect(node.getAttribute("datetime")).toBe(value);
+    expect(node.getAttribute("title")).toBe(new Intl.DateTimeFormat("ko", {calendar: "gregory", dateStyle: "medium", timeStyle: "short", timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone}).format(new Date(value)));
+  });
 });

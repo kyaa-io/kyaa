@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 import {APP_LOCALES} from "./locales";
-import {RELATIVE_TIME_MAX_DAYS, exactTimeLabel, formatRelativeTime} from "./relative-time";
+import {RELATIVE_TIME_MAX_DAYS, compactDateLabel, compactTimeLabel, exactTimeLabel, formatRelativeTime} from "./relative-time";
 
 const now = Date.parse("2026-11-04T03:00:00Z");
 const ago = (ms: number) => new Date(now - ms).toISOString();
@@ -48,5 +48,40 @@ describe("formatRelativeTime", () => {
     expect(exactTimeLabel("2026-11-04T03:00:00Z", "en")).toContain("12:00");
     expect(exactTimeLabel("2026-11-04T03:00:00Z", "en", "America/Los_Angeles")).toContain("7:00");
     expect(exactTimeLabel("2026-11-04T03:00:00Z", "en", "America/New_York")).toContain("10:00");
+  });
+});
+
+describe("compactTimeLabel", () => {
+  it("drops the ago suffix within seven days", () => {
+    expect(compactTimeLabel(ago(30 * S), "ko", now)).toBe("방금 전");
+    expect(compactTimeLabel(ago(3 * M), "ko", now)).toBe("3분");
+    expect(compactTimeLabel(ago(2 * H), "ko", now)).toBe("2시간");
+    expect(compactTimeLabel(ago(3 * D), "ko", now)).toBe("3일");
+    expect(compactTimeLabel(ago(2 * D), "en", now)).toBe("2d");
+    expect(compactTimeLabel(ago(2 * H), "mn", now)).toBe("2h");
+    expect(compactTimeLabel(ago(3 * M), "ja", now)).toBe(new Intl.NumberFormat("ja", {style: "unit", unit: "minute", unitDisplay: "short"}).format(3));
+  });
+  it("uses month/day in the same year and the full date in another year", () => {
+    expect(compactTimeLabel("2026-10-18T06:30:00Z", "ko", now)).toBe("10/18");
+    expect(compactTimeLabel("2025-03-05T06:30:00Z", "ko", now)).toBe("2025.03.05");
+    expect(compactTimeLabel("2026-10-18T06:30:00Z", "en", now)).toBe("Oct 18");
+    expect(compactTimeLabel("2025-11-28T06:30:00Z", "en", now)).toBe("Nov 28, 2025");
+    expect(compactTimeLabel("2025-11-28T06:30:00Z", "ja", now)).toBe("2025/11/28");
+    expect(compactTimeLabel("2026-10-18T06:30:00Z", "ja", now)).toBe("10/18");
+    expect(compactTimeLabel("2025-11-28T06:30:00Z", "fr", now)).toBe("28/11/25");
+  });
+  it("stays short in every app locale for an old comment", () => {
+    for (const locale of APP_LOCALES) {
+      const label = compactTimeLabel("2025-11-28T06:30:00Z", locale, now);
+      expect(label.length).toBeGreaterThan(0);
+      expect(label).not.toContain(":");
+      expect(label.length).toBeLessThanOrEqual(12);
+    }
+    expect(compactTimeLabel("not-a-date", "ko", now)).toBe("");
+    expect(compactDateLabel("not-a-date", "ko", now)).toBe("");
+  });
+  it("gives only the date for a recent notice comment", () => {
+    expect(compactDateLabel(ago(2 * H), "ko", now)).toBe("11/4");
+    expect(compactDateLabel(ago(2 * H), "en", now)).toBe("Nov 4");
   });
 });

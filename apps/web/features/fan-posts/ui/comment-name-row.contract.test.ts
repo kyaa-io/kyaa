@@ -52,4 +52,12 @@ describe("comment name row stays as high as the name text", () => {
     expect(narrow[2]).toMatch(/\.label \{[^}]*clip-path:\s*inset\(50%\)/);
     expect(markTsx).toMatch(/<span className=\{markStyles\.label\}>\{fanUiText\(locale, "artistTag"\)\}<\/span>/);
   });
+  // FB-1207 R6: an old comment's full time ("2026. 11. 20. 오전 10:00", ~134px) did not fit a narrow reply row and dropped to a second line 25px under the name.
+  it("writes the short comment time in every comment and reply name row", () => {
+    for (const file of ["features/fan-posts/ui/fan-post-detail.tsx", "features/fan-posts/ui/cheer-replies.tsx", "features/groups/ui/group-post-comments.tsx"]) {
+      expect(read(file), file).toMatch(/<RelativeTime value=\{(comment|reply)\.createdAt\} locale=\{locale\} compact \/>/);
+    }
+    // Notice comments keep DESIGN's absolute date (no relative time, design-lint N23) in the same short form.
+    expect(read("features/fanpage/ui/notice-comments.tsx")).toMatch(/<AbsoluteTime value=\{comment\.createdAt\} locale=\{locale\} format=\{\(value, language, timeZone\) => compactDateLabel\(value, language, Date\.now\(\), timeZone\)\} exactTitle \/>/);
+  });
 });
