@@ -49,12 +49,13 @@ export function compactTimeLabel(value: string | Date, locale: AppLocale, now: n
 /**
  * 숫자로만 쓴 짧은 날짜. 같은 해는 월·일("11/28", 러시아어 "28.11"), 다른 해는 두 자리 연도를 붙인다("25.11.28", 영어 "11/28/25", 러시아어 "28.11.25").
  * 순서와 구분 기호는 그 언어의 Intl 을 따르고, 월 이름 글자("Nov", "нояб.")는 좁은 답글 줄에 안 들어가 쓰지 않는다.
+ * 지금 시각을 모르면(now 가 null, 서버 HTML) 틀린 해로 읽히지 않게 항상 연도를 붙인다.
  */
-export function compactDateLabel(value: string | Date, locale: AppLocale, now: number = Date.now(), timeZone = "Asia/Seoul"): string {
+export function compactDateLabel(value: string | Date, locale: AppLocale, now: number | null = Date.now(), timeZone = "Asia/Seoul"): string {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime()) || !Number.isFinite(now)) return "";
+  if (Number.isNaN(date.getTime()) || (now !== null && !Number.isFinite(now))) return "";
   const year = (at: Date) => new Intl.DateTimeFormat("en", {calendar: "gregory", year: "numeric", timeZone}).format(at);
-  const sameYear = year(date) === year(new Date(now));
+  const sameYear = now !== null && year(date) === year(new Date(now));
   if (locale === "ko") {
     // Intl 의 한국어 숫자 날짜는 "11. 28."처럼 점과 빈칸이 붙어 길다.
     const parts = Object.fromEntries(new Intl.DateTimeFormat("en", {calendar: "gregory", year: "2-digit", month: "2-digit", day: "2-digit", timeZone}).formatToParts(date).map(part => [part.type, part.value]));

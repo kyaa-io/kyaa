@@ -29,21 +29,41 @@ describe("RelativeTime", () => {
 });
 
 describe("CommentTime", () => {
-  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2026-11-04T03:00:00Z")); });
-  afterEach(() => vi.useRealTimers());
+  // 판정 예: 2025-11-28 댓글을 2026-12-08 에 연다.
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-08T03:00:00Z")); });
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
   const full = (value: string, locale: string) => new Intl.DateTimeFormat(locale, {calendar: "gregory", dateStyle: "medium", timeStyle: "short", timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone}).format(new Date(value));
-  it("shows the short numeric date of an old comment and keeps the full time in title", () => {
-    const value = "2025-11-28T06:30:00Z";
-    render(<CommentTime value={value} locale="ko" />);
-    const node = screen.getByText("25.11.28");
-    expect(node.tagName).toBe("TIME");
-    expect(node.getAttribute("datetime")).toBe(value);
-    expect(node.getAttribute("title")).toBe(full(value, "ko"));
+  const lastYear = "2025-11-28T06:30:00Z", thisYear = "2026-11-28T06:30:00Z", recent = "2026-12-08T01:00:00Z";
+  const text = (html: string) => html.replace(/<[^>]+>/g, "");
+
+  it("shows the right label on the very first render of a list drawn in the browser", () => {
+    for (const [value, label] of [[lastYear, "25.11.28"], [thisYear, "11/28"], [recent, "2시간"]]) {
+      const {container, unmount} = render(<CommentTime value={value} locale="ko" />);
+      const node = container.querySelector("time")!;
+      expect(node.textContent).toBe(label);
+      expect(node.getAttribute("datetime")).toBe(value);
+      expect(node.getAttribute("title")).toBe(full(value, "ko"));
+      unmount();
+    }
   });
-  it("renders the date on the server and the short relative time after mount within seven days", () => {
-    const value = "2026-11-04T01:00:00Z";
-    expect(renderToString(<CommentTime value={value} locale="ko" />)).toContain("11/4");
-    render(<CommentTime value={value} locale="ko" />);
-    expect(screen.getByText("2시간").getAttribute("title")).toBe(full(value, "ko"));
+  it("never writes a date without its year into server HTML", () => {
+    expect(text(renderToString(<CommentTime value={lastYear} locale="ko" />))).toBe("25.11.28");
+    expect(text(renderToString(<CommentTime value={thisYear} locale="ko" />))).toBe("26.11.28");
+    expect(text(renderToString(<CommentTime value={recent} locale="ko" />))).toBe("26.12.08");
+    expect(text(renderToString(<CommentTime value={lastYear} locale="en" />))).toBe("11/28/25");
+    expect(text(renderToString(<CommentTime value={lastYear} locale="ru" />))).toBe("28.11.25");
+  });
+  it("takes over server HTML without a hydration mismatch and then shortens the label", () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    for (const [value, first, after] of [[lastYear, "25.11.28", "25.11.28"], [thisYear, "26.11.28", "11/28"], [recent, "26.12.08", "2시간"]]) {
+      const container = document.body.appendChild(document.createElement("div"));
+      container.innerHTML = renderToString(<CommentTime value={value} locale="ko" />);
+      expect(container.textContent).toBe(first);
+      const {unmount} = render(<CommentTime value={value} locale="ko" />, {container, hydrate: true});
+      expect(container.textContent).toBe(after);
+      expect(container.querySelector("time")!.getAttribute("title")).toBe(full(value, "ko"));
+      unmount(); container.remove();
+    }
+    expect(errors).not.toHaveBeenCalled();
   });
 });

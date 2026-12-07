@@ -81,5 +81,9 @@ describe("compactTimeLabel", () => {
   it("returns nothing for a value that is not a date", () => {
     expect(compactTimeLabel("not-a-date", "ko", now)).toBe("");
     expect(compactDateLabel("not-a-date", "ko", now)).toBe("");
+    // 지금 시각을 모르면 같은 해라도 연도를 붙인다.
+    expect(compactDateLabel("2026-10-28T03:00:00Z", "ko", null)).toBe("26.10.28");
+    expect(compactDateLabel("2026-10-28T03:00:00Z", "en", null)).toBe("10/28/26");
+    expect(compactDateLabel("2026-10-28T03:00:00Z", "ko", Number.NaN)).toBe("");
   });
 });
