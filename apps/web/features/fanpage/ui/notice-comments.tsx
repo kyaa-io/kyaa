@@ -1,8 +1,7 @@
 "use client";
 import { MemberAvatar } from "@/features/profile/ui/avatar";
 import { EditedMark } from "@/features/fan-posts/ui/edited-mark";
-import { AbsoluteTime } from "@/components/relative-time";
-import { compactDateLabel } from "@/i18n/relative-time";
+import { CommentTime } from "@/components/relative-time";
 import type { ReactNode } from "react";
 import commentStyles from "@/features/fan-posts/ui/post-comments.module.css";
 import { OwnedCommentActions } from "@/features/fan-posts/ui/owned-comment-actions";
@@ -83,7 +82,7 @@ function CommentsForOwner({ slug, noticeSlug, locale, preview, welcome, returnTo
     <div id={preview ? undefined : "comments"}>
       {resource.state.status === "loading" ? <FanSkeletonRows rows={2} variant="member" /> : resource.state.status === "error" ? <p role="alert">{locale === "ko" ? "댓글을 불러오지 못했어요." : translate(locale, localizedMessages.m75ec2fbb186d, "Couldn't load comments.")} <button onClick={resource.retry}>{locale === "ko" ? "다시 시도" : translate(locale, localizedMessages.m7be9e2b0e04a, "Retry")}</button></p> : <>
         {resource.state.data.comments.length > 0 && <ul className={styles.commentList}>{resource.state.data.comments.map((comment) => {
-          const header = (action: ReactNode) => <div className={commentStyles.header}><div className={styles.commentMeta}><strong>{comment.nickname}</strong>{(comment.artist || comment.isOfficial) && <GroupArtistMark locale={locale} />}<AbsoluteTime value={comment.createdAt} locale={locale} format={(value, language, timeZone) => compactDateLabel(value, language, Date.now(), timeZone)} exactTitle />{comment.editedAt && <EditedMark locale={locale} />}</div><div className={commentStyles.headerAction}>{action}</div></div>;
+          const header = (action: ReactNode) => <div className={commentStyles.header}><div className={styles.commentMeta}><strong>{comment.nickname}</strong>{(comment.artist || comment.isOfficial) && <GroupArtistMark locale={locale} />}<CommentTime value={comment.createdAt} locale={locale} />{comment.editedAt && <EditedMark locale={locale} />}</div><div className={commentStyles.headerAction}>{action}</div></div>;
           const body = <ContentTranslation sourceText={comment.body} targetType="notice_comment" targetId={comment.id} locale={locale}><p>{comment.body}</p></ContentTranslation>;
           return <li key={comment.id}><MemberAvatar src={comment.avatarUrl} size={preview ? 32 : 40} data-artist-avatar={comment.artist || comment.isOfficial || undefined} member={{ kind: "notice_comment", id: comment.id }} /><div>
           {comment.isOwner ? <OwnedCommentActions renderHeader={header} url={`/api/notice-comments/${comment.id}`} body={comment.body} locale={locale} refresh={() => { onChanged?.(); resource.retry(); }}>{body}</OwnedCommentActions> : <>{header(<ContentActions directReport targetType="notice_comment" targetId={comment.id} locale={locale} onChanged={resource.retry} />)}{body}</>}</div></li>;

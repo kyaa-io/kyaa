@@ -2,7 +2,7 @@
 import {renderToString} from "react-dom/server";
 import {render, screen} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {RelativeTime} from "./relative-time";
+import {CommentTime, RelativeTime} from "./relative-time";
 
 describe("RelativeTime", () => {
   beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2026-11-04T03:00:00Z")); });
@@ -26,12 +26,24 @@ describe("RelativeTime", () => {
     const expected = new Intl.DateTimeFormat("en", {calendar: "gregory", dateStyle: "medium", timeStyle: "short", timeZone: zone}).format(new Date("2026-10-27T03:00:00Z"));
     expect(screen.getByText(expected).getAttribute("title")).toBe(expected);
   });
-  it("shows the compact label and keeps the full time in title", () => {
+});
+
+describe("CommentTime", () => {
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2026-11-04T03:00:00Z")); });
+  afterEach(() => vi.useRealTimers());
+  const full = (value: string, locale: string) => new Intl.DateTimeFormat(locale, {calendar: "gregory", dateStyle: "medium", timeStyle: "short", timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone}).format(new Date(value));
+  it("shows the short numeric date of an old comment and keeps the full time in title", () => {
     const value = "2025-11-28T06:30:00Z";
-    render(<RelativeTime value={value} locale="ko" compact />);
-    const node = screen.getByText("2025.11.28");
+    render(<CommentTime value={value} locale="ko" />);
+    const node = screen.getByText("25.11.28");
     expect(node.tagName).toBe("TIME");
     expect(node.getAttribute("datetime")).toBe(value);
-    expect(node.getAttribute("title")).toBe(new Intl.DateTimeFormat("ko", {calendar: "gregory", dateStyle: "medium", timeStyle: "short", timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone}).format(new Date(value)));
+    expect(node.getAttribute("title")).toBe(full(value, "ko"));
+  });
+  it("renders the date on the server and the short relative time after mount within seven days", () => {
+    const value = "2026-11-04T01:00:00Z";
+    expect(renderToString(<CommentTime value={value} locale="ko" />)).toContain("11/4");
+    render(<CommentTime value={value} locale="ko" />);
+    expect(screen.getByText("2시간").getAttribute("title")).toBe(full(value, "ko"));
   });
 });

@@ -30,8 +30,8 @@ export function formatRelativeTime(value: string | Date, locale: AppLocale, now:
 const compactUnitDisplay = (locale: AppLocale) => (locale === "ja" ? "short" : "narrow");
 
 /**
- * 댓글·답글 이름 줄의 짧은 시각. 7일 안은 "3분"·"2시간"·"3일", 그 뒤 같은 해는 "11/28"(영어 "Nov 28"),
- * 다른 해는 "2025.11.28"(영어 "Nov 28, 2025", 일본어 "2025/11/28"). 전체 시각은 호출부가 title 로 남긴다.
+ * 댓글·답글 이름 줄의 짧은 시각. 7일 안은 "3분"·"2시간"·"3일", 그 뒤는 숫자 날짜만 쓴다(compactDateLabel).
+ * 전체 시각은 호출부(CommentTime)가 title 로 남긴다.
  */
 export function compactTimeLabel(value: string | Date, locale: AppLocale, now: number = Date.now(), timeZone = "Asia/Seoul"): string {
   const date = new Date(value);
@@ -46,19 +46,20 @@ export function compactTimeLabel(value: string | Date, locale: AppLocale, now: n
   return compactDateLabel(date, locale, now, timeZone);
 }
 
-/** 짧은 날짜만: 같은 해 "11/28"(영어 "Nov 28"), 다른 해 "2025.11.28"(영어 "Nov 28, 2025"). 상대 시간을 쓰지 않는 공지 댓글도 이것을 쓴다. */
+/**
+ * 숫자로만 쓴 짧은 날짜. 같은 해는 월·일("11/28", 러시아어 "28.11"), 다른 해는 두 자리 연도를 붙인다("25.11.28", 영어 "11/28/25", 러시아어 "28.11.25").
+ * 순서와 구분 기호는 그 언어의 Intl 을 따르고, 월 이름 글자("Nov", "нояб.")는 좁은 답글 줄에 안 들어가 쓰지 않는다.
+ */
 export function compactDateLabel(value: string | Date, locale: AppLocale, now: number = Date.now(), timeZone = "Asia/Seoul"): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime()) || !Number.isFinite(now)) return "";
   const year = (at: Date) => new Intl.DateTimeFormat("en", {calendar: "gregory", year: "numeric", timeZone}).format(at);
   const sameYear = year(date) === year(new Date(now));
   if (locale === "ko") {
-    const parts = Object.fromEntries(new Intl.DateTimeFormat("en", {calendar: "gregory", year: "numeric", month: "2-digit", day: "2-digit", timeZone}).formatToParts(date).map(part => [part.type, part.value]));
+    // Intl 의 한국어 숫자 날짜는 "11. 28."처럼 점과 빈칸이 붙어 길다.
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en", {calendar: "gregory", year: "2-digit", month: "2-digit", day: "2-digit", timeZone}).formatToParts(date).map(part => [part.type, part.value]));
     return sameYear ? `${Number(parts.month)}/${Number(parts.day)}` : `${parts.year}.${parts.month}.${parts.day}`;
   }
-  // 영어(몽골어 beta 는 위 justNow 처럼 영어를 따른다)는 "Nov 28", 나머지는 그 언어 순서의 숫자 날짜("11/28"·"28/11/25")로 좁은 답글 줄에 맞춘다.
-  // 다른 해의 연도는 신고 버튼 글자가 긴 언어(es·pt·id 등)에서도 390 들여쓴 답글 한 줄에 들도록 두 자리로 쓴다. 중국어·일본어는 연-월-일 순서라 두 자리면 헷갈려 네 자리를 둔다.
-  const english = locale === "en" || locale === "mn";
-  const fullYear = english || locale === "ja" || locale === "zh-Hans" || locale === "zh-Hant";
-  return new Intl.DateTimeFormat(english ? "en" : locale, {calendar: "gregory", ...(sameYear ? {} : {year: fullYear ? "numeric" : "2-digit"}), month: english ? "short" : "numeric", day: "numeric", timeZone}).format(date);
+  // 몽골어(beta)는 위 justNow 처럼 영어를 따른다.
+  return new Intl.DateTimeFormat(locale === "mn" ? "en" : locale, {calendar: "gregory", ...(sameYear ? {} : {year: "2-digit"}), month: "numeric", day: "numeric", timeZone}).format(date);
 }

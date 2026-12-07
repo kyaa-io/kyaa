@@ -14,7 +14,7 @@ import { showFanToast } from "@/components/fan-ui/fan-toast";
 import { fanUiText } from "@/components/fan-ui/fan-ui-copy";
 import { FanSkeletonRows } from "@/components/fan-ui/fan-skeleton";
 import { fanLoginHref } from "@/components/login-href";
-import { RelativeTime } from "@/components/relative-time";
+import { CommentTime } from "@/components/relative-time";
 import { useWaveMediaUpload } from "@/features/content-safety/ui/use-wave-media-upload";
 import { EarnBadgeCorner } from "@/features/dukjil/ui/earn-badge";
 import { threadComments } from "@/features/fan-posts/domain/comment-thread";
@@ -112,7 +112,7 @@ export function GroupPostComments({ pageId, postId, locale, commentCount, canWri
     {r.error ? <SourceStatePanel fill sourceId="CqipF" title={locale === "ko" ? "댓글을 불러오지 못했어요" : t.error} description={t.error} role="alert" actions={[{ label: t.retry, onClick: r.retry, variant: "primary" }]} />
       : r.loading && !comments.length ? <FanSkeletonRows rows={2} variant="member" />
       : ordered.length > 0 && <ul className={detailStyles.commentList}>{ordered.map(comment => {
-          const header = (action: ReactNode) => <div className={commentStyles.header}><div className={detailStyles.commentMeta}><MemberAvatar src={comment.avatarUrl ?? "/images/avatars/star-pink.webp"} size={32} data-artist-avatar={comment.artist || undefined} member={comment.anonymous || comment.operator ? undefined : { kind: "group_comment", id: comment.id }} /><strong>{comment.nickname}</strong>{comment.artist ? <GroupArtistMark locale={locale} /> : comment.operator ? <GroupOperatorMark locale={locale} /> : null}<RelativeTime value={comment.createdAt} locale={locale} compact />{comment.editedAt && <EditedMark locale={locale} />}</div><div className={commentStyles.headerAction}>{action}</div></div>;
+          const header = (action: ReactNode) => <div className={commentStyles.header}><div className={detailStyles.commentMeta}><MemberAvatar src={comment.avatarUrl ?? "/images/avatars/star-pink.webp"} size={32} data-artist-avatar={comment.artist || undefined} member={comment.anonymous || comment.operator ? undefined : { kind: "group_comment", id: comment.id }} /><strong>{comment.nickname}</strong>{comment.artist ? <GroupArtistMark locale={locale} /> : comment.operator ? <GroupOperatorMark locale={locale} /> : null}<CommentTime value={comment.createdAt} locale={locale} />{comment.editedAt && <EditedMark locale={locale} />}</div><div className={commentStyles.headerAction}>{action}</div></div>;
           const body = <p>{comment.body}</p>;
           return <li key={comment.id} id={`comment-${comment.id}`} data-reply={comment.parentId ? "" : undefined}>
           {comment.isOwner ? <OwnedCommentActions renderHeader={header} url={`${base}/${comment.id}`} body={comment.body} locale={locale} refresh={refresh} maxLength={2000}>{body}</OwnedCommentActions> : <>{header(r.authenticated && <FanAction variant="text" onClick={() => setReporting({ id: comment.id, reason: "" })}>{b.report}</FanAction>)}{body}</>}

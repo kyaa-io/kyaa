@@ -33,10 +33,10 @@ describe("comment name row stays as high as the name text", () => {
   });
 
   // FB-1207 R4: a long name must not push the tag and the time to a second line 20px under it.
-  it("lets only the name shrink (ellipsis) and wrap only when its 5em floor does not fit", () => {
+  it("lets only the name shrink (ellipsis) and wrap only when its 3em floor does not fit", () => {
     expect(block(detailCss, ".commentMeta > *")).toMatch(/flex:\s*none/);
     const name = block(detailCss, ".commentMeta > :is(strong, .commentIdentity)");
-    expect(name).toMatch(/flex:\s*1 1 5em/);
+    expect(name).toMatch(/flex:\s*1 1 3em/);
     expect(name).toMatch(/min-width:\s*0/);
     expect(name).toMatch(/max-width:\s*max-content/);
     expect(block(detailCss, ".commentIdentity > strong")).toMatch(/flex:\s*0 1 auto/);
@@ -53,11 +53,10 @@ describe("comment name row stays as high as the name text", () => {
     expect(markTsx).toMatch(/<span className=\{markStyles\.label\}>\{fanUiText\(locale, "artistTag"\)\}<\/span>/);
   });
   // FB-1207 R6: an old comment's full time ("2026. 11. 20. 오전 10:00", ~134px) did not fit a narrow reply row and dropped to a second line 25px under the name.
+  // FB-1207 R7: notice comments follow the same rule (relative within seven days), so all four screens share one component.
   it("writes the short comment time in every comment and reply name row", () => {
-    for (const file of ["features/fan-posts/ui/fan-post-detail.tsx", "features/fan-posts/ui/cheer-replies.tsx", "features/groups/ui/group-post-comments.tsx"]) {
-      expect(read(file), file).toMatch(/<RelativeTime value=\{(comment|reply)\.createdAt\} locale=\{locale\} compact \/>/);
+    for (const file of ["features/fan-posts/ui/fan-post-detail.tsx", "features/fan-posts/ui/cheer-replies.tsx", "features/groups/ui/group-post-comments.tsx", "features/fanpage/ui/notice-comments.tsx"]) {
+      expect(read(file), file).toMatch(/<CommentTime value=\{(comment|reply)\.createdAt\} locale=\{locale\} \/>/);
     }
-    // Notice comments keep DESIGN's absolute date (no relative time, design-lint N23) in the same short form.
-    expect(read("features/fanpage/ui/notice-comments.tsx")).toMatch(/<AbsoluteTime value=\{comment\.createdAt\} locale=\{locale\} format=\{\(value, language, timeZone\) => compactDateLabel\(value, language, Date\.now\(\), timeZone\)\} exactTitle \/>/);
   });
 });

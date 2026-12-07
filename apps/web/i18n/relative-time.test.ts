@@ -61,27 +61,25 @@ describe("compactTimeLabel", () => {
     expect(compactTimeLabel(ago(2 * H), "mn", now)).toBe("2h");
     expect(compactTimeLabel(ago(3 * M), "ja", now)).toBe(new Intl.NumberFormat("ja", {style: "unit", unit: "minute", unitDisplay: "short"}).format(3));
   });
-  it("uses month/day in the same year and the full date in another year", () => {
-    expect(compactTimeLabel("2026-10-18T06:30:00Z", "ko", now)).toBe("10/18");
-    expect(compactTimeLabel("2025-03-05T06:30:00Z", "ko", now)).toBe("2025.03.05");
-    expect(compactTimeLabel("2026-10-18T06:30:00Z", "en", now)).toBe("Oct 18");
-    expect(compactTimeLabel("2025-11-28T06:30:00Z", "en", now)).toBe("Nov 28, 2025");
-    expect(compactTimeLabel("2025-11-28T06:30:00Z", "ja", now)).toBe("2025/11/28");
-    expect(compactTimeLabel("2026-10-18T06:30:00Z", "ja", now)).toBe("10/18");
-    expect(compactTimeLabel("2025-11-28T06:30:00Z", "fr", now)).toBe("28/11/25");
+  // FB-1207 R7: 월 이름 글자("Nov 28, 2025", "28 нояб.")는 390 들여쓴 답글 줄에 안 들어가 모든 언어가 숫자 날짜만 쓴다.
+  it("uses a numeric month/day in the same year and a two-digit year in another year", () => {
+    const sameYear = {ko: "10/18", en: "10/18", mn: "10/18", ja: "10/18", "zh-Hans": "10/18", "zh-Hant": "10/18", es: "18/10", id: "18/10", vi: "18/10", th: "18/10", pt: "18/10", fr: "18/10", ru: "18.10"};
+    const otherYear = {ko: "25.11.28", en: "11/28/25", mn: "11/28/25", ja: "25/11/28", "zh-Hans": "25/11/28", "zh-Hant": "25/11/28", es: "28/11/25", id: "28/11/25", vi: "28/11/25", th: "28/11/25", pt: "28/11/25", fr: "28/11/25", ru: "28.11.25"};
+    for (const locale of APP_LOCALES) {
+      expect(compactTimeLabel("2026-10-18T06:30:00Z", locale, now), locale).toBe(sameYear[locale]);
+      expect(compactTimeLabel("2025-11-28T06:30:00Z", locale, now), locale).toBe(otherYear[locale]);
+    }
+    expect(compactTimeLabel("2025-03-05T06:30:00Z", "ko", now)).toBe("25.03.05");
   });
   it("stays short in every app locale for an old comment", () => {
     for (const locale of APP_LOCALES) {
       const label = compactTimeLabel("2025-11-28T06:30:00Z", locale, now);
       expect(label.length).toBeGreaterThan(0);
-      expect(label).not.toContain(":");
-      expect(label.length).toBeLessThanOrEqual(12);
+      expect(label).toMatch(/^[0-9./]{8}$/);
     }
+  });
+  it("returns nothing for a value that is not a date", () => {
     expect(compactTimeLabel("not-a-date", "ko", now)).toBe("");
     expect(compactDateLabel("not-a-date", "ko", now)).toBe("");
-  });
-  it("gives only the date for a recent notice comment", () => {
-    expect(compactDateLabel(ago(2 * H), "ko", now)).toBe("11/4");
-    expect(compactDateLabel(ago(2 * H), "en", now)).toBe("Nov 4");
   });
 });
