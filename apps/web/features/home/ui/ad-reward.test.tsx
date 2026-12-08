@@ -86,7 +86,7 @@ it("draws nothing on a banner that is neither an ad nor in the home_mid slot", (
   expect(mid.container.querySelector("[data-ad-reward=points]")).toBeInTheDocument();
 });
 
-it.each([false, true])("with the switch off shows no reward and calls nothing (logged in: %s)", async authenticated => {
+it.each([false, true])("with the switch off shows no reward and calls nothing (signed in: %s)", async authenticated => {
   state.authenticated = authenticated; state.today = today([AD]);
   // No provider and enabled={false} are both off: the +5 pill, the received pill, the day read and the payment all stay away.
   for (const ui of [<ThinBanner key="none" banner={banner()} locale="ko" />, <AdRewardReleaseProvider key="off" enabled={false}><ThinBanner banner={banner()} locale="ko" /></AdRewardReleaseProvider>]) {
