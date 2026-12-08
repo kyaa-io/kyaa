@@ -79,7 +79,7 @@ describe("Google login plan", () => {
       url: `intent://kyaa.io/login?returnTo=%2Fko%2Fc%2Felina&locale=ko&intent=reserve#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(loginUrl)};end`,
     });
   });
-  it("detects Threads (Barcelona) and returns to the same https sign-in page when no handler opens", () => {
+  it("detects Threads (Barcelona) and returns to the same https login page when no handler opens", () => {
     const threads = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/22B83 Barcelona 350.0.0.10.80 (iPhone15,2; iOS 18_1)";
     expect(requiresGoogleBrowserHandoff(threads)).toBe(true);
     expect(planGoogleLogin(threads, loginUrl).kind).toBe("external");
@@ -116,11 +116,11 @@ describe("embedded browsers without a dedicated rule", () => {
     expect(plan.kind).toBe("external");
     if (plan.kind === "external") expect(plan.url.startsWith(name.startsWith("ios") ? "x-safari-https://kyaa.io/login?" : "intent://kyaa.io/login?")).toBe(true);
   });
-  it("keeps Google sign-in in a page opened from the iOS home screen", () => {
+  it("keeps Google login in a page opened from the iOS home screen", () => {
     expect(requiresGoogleBrowserHandoff(embedded.iosUnknownApp, true)).toBe(false);
     expect(planGoogleLogin(embedded.iosUnknownApp, loginUrl, true)).toEqual({ kind: "continue" });
   });
-  it.each(["iosSafari", "iosChrome", "androidChrome"] as const)("keeps Google sign-in in %s", (name) => {
+  it.each(["iosSafari", "iosChrome", "androidChrome"] as const)("keeps Google login in %s", (name) => {
     expect(planGoogleLogin(agents[name], loginUrl)).toEqual({ kind: "continue" });
   });
   it.each([
@@ -128,7 +128,7 @@ describe("embedded browsers without a dedicated rule", () => {
     "Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-S921N) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36",
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
     "Mozilla/5.0 (Android 14; Mobile; rv:131.0) Gecko/131.0 Firefox/131.0",
-  ])("keeps Google sign-in in an ordinary browser: %s", (agent) => {
+  ])("keeps Google login in an ordinary browser: %s", (agent) => {
     expect(requiresGoogleBrowserHandoff(agent)).toBe(false);
   });
 });

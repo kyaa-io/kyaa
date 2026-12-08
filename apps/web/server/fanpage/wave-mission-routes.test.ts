@@ -24,7 +24,7 @@ describe("Wave mission owned read", () => {
   });
   it("rejects missing authentication and other fan pages without querying", async () => {
     const { deps, handlers } = setup();
-    deps.authorize.mockRejectedValueOnce(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in required"));
+    deps.authorize.mockRejectedValueOnce(new AuthError("AUTHENTICATION_REQUIRED", 401, "Login required"));
     expect((await handlers.progress(new Request("https://kyaa.test"), slug)).status).toBe(401);
     expect((await handlers.progress(request(), "other-fanpage")).status).toBe(404);
     expect(deps.rpc).not.toHaveBeenCalled();

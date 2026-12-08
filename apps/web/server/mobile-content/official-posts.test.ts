@@ -25,7 +25,7 @@ describe("official author routes", () => {
     const d = setup(); expect((await d.api.officialPosts(request(undefined, "?locale=en&locale=ko"), "artist")).status).toBe(400);
   });
   it("keeps authentication and revoked author failures closed", async () => {
-    const d = setup(); d.authorize.mockRejectedValueOnce(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"));
+    const d = setup(); d.authorize.mockRejectedValueOnce(new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"));
     expect((await d.api.officialPosts(request(), "artist")).status).toBe(401);
     d.rpc.mockRejectedValueOnce(new Error("FAN_WEB_FORBIDDEN"));
     expect((await d.api.officialPosts(request({ body: "Message", assetIds: [], idempotencyKey: requestId }), "artist")).status).toBe(403);

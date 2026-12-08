@@ -25,7 +25,7 @@ const message = {
 const rpc = vi.fn();
 const authorize = vi.fn(async (authorization: string | null) => {
   if (authorization !== "Bearer valid") {
-    throw new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in");
+    throw new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in");
   }
   return { appUserId: owner };
 });

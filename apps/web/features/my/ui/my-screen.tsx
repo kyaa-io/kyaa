@@ -104,7 +104,7 @@ const copy = {
   en: {
     title: "MY", profileSummary: "My fan activity",
     
-    login: "Sign in", loading: "Loading your fan activity.", error: "We couldn’t load your fan activity.", retry: "Try again",
+    login: "Log in", loading: "Loading your fan activity.", error: "We couldn’t load your fan activity.", retry: "Try again",
     creators: "My favorites", cardCreator: "Change creator for this card",
     noCreators: "No favorites added yet.", findCreator: "Find favorites", live: "My reserved LIVE", upcoming: "Reserved",
     history: "Past LIVE", noLive: "No reserved LIVE events.", browseLive: "Browse LIVE", rewards: "My rewards",

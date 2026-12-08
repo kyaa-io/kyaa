@@ -34,7 +34,7 @@ describe("PostReactions", () => {
     render(<PostReactions reaction={null} likeCount={2} dislikeCount={4} locale="ko" onChange={() => undefined} />);
     expect(screen.getByRole("button", { name: "싫어요 4" })).toHaveTextContent("4");
   });
-  it("keeps both thumbs for a signed-out reader and sends both to sign-in", () => {
+  it("keeps both thumbs for a signed-out reader and sends both to login", () => {
     render(<PostReactions reaction={null} likeCount={1} dislikeCount={null} locale="en" loginHref="/login?next=x" onChange={() => undefined} />);
     expect(screen.getByRole("link", { name: /Like 1/ })).toHaveAttribute("href", "/login?next=x");
     expect(screen.getByRole("link", { name: "Dislike" })).toHaveAttribute("href", "/login?next=x");

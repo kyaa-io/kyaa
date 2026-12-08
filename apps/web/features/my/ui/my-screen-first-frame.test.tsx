@@ -21,7 +21,7 @@ const view = (signedOutHint: boolean) => {
 };
 const cover = (container: HTMLElement) => container.querySelector('img[src="/images/passport/passport-cover-closed.webp"]');
 
-it("draws the signed-out view before the sign-in check and keeps the same elements after it", () => {
+it("draws the signed-out view before the login check and keeps the same elements after it", () => {
   const { container, again } = view(true);
   const before = cover(container);
   expect(before).not.toBeNull();
@@ -31,7 +31,7 @@ it("draws the signed-out view before the sign-in check and keeps the same elemen
   expect(cover(container)).toBe(before);
 });
 
-it("keeps the member skeleton before the check when the server saw a sign-in cookie", () => {
+it("keeps the member skeleton before the check when the server saw a login cookie", () => {
   const { container } = view(false);
   expect(cover(container)).toBeNull();
   expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();

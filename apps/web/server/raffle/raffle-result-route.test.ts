@@ -24,7 +24,7 @@ describe("owner raffle routes", () => {
     expect(await response.json()).toEqual({ error: { code: "RAFFLE_RESULT_UNAVAILABLE" } });
   });
   it("never calls the repository on an authentication failure", async () => {
-    const d = deps(); vi.mocked(d.authorize).mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in required"));
+    const d = deps(); vi.mocked(d.authorize).mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Login required"));
     const response = await createGetOwnedRafflesHandler(d)(new Request("https://byus.test/api/me/raffles"));
     expect(response.status).toBe(401); expect(d.repository.list).not.toHaveBeenCalled();
   });

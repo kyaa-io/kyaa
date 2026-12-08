@@ -143,7 +143,7 @@ it("opens one row at a time, the opened row's picture and name lead to the page,
   expect(view.container.querySelectorAll("[data-rank-panel]")).toHaveLength(0);
 });
 
-it("a signed-in fan row opens the profile window; a signed-out one leads to sign-in", async () => {
+it("a signed-in fan row opens the profile window; a signed-out one leads to login", async () => {
   stubRows([fanRow(1, { profileRef: { kind: "home_ranking", day: "2026-11-09", computedAt: "2026-11-09T00:00:00Z", metric: "hearts", rank: 1, signature: "s" } })], []);
   const view = render(<RankingBoard locale="ko" />);
   await screen.findByText("하트팬1");
@@ -161,7 +161,7 @@ it("a signed-in fan row opens the profile window; a signed-out one leads to sign
   expect(decodeURIComponent(login.getAttribute("href")!)).toContain("/?locale=ko");
 });
 
-it("signed out: the rows the API gives, no placeholders, and no sign-in button under the lists (사용자 11/14 PifBetter 01:44)", async () => {
+it("signed out: the rows the API gives, no placeholders, and no login button under the lists (사용자 11/14 PifBetter 01:44)", async () => {
   auth.value = { ...auth.value, authenticated: false, user: null };
   stub((_, limit) => Math.min(limit, 5));
   const { container } = render(<RankingBoard locale="ko" />);

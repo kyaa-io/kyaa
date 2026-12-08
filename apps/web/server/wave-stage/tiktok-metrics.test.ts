@@ -30,7 +30,7 @@ describe("Wave stage TikTok admin metrics", () => {
   });
   it("never fetches on rejected authentication and does not expose errors", async () => {
     const { deps, observe, handler } = setup();
-    for (const error of [new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"), new Error("private credential")]) {
+    for (const error of [new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"), new Error("private credential")]) {
       deps.authorizeAdmin.mockRejectedValue(error);
       const response = await handler(request);
       expect(response.status).toBe(error instanceof AuthError ? 401 : 503);

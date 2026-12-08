@@ -5,7 +5,7 @@ import { createMobileMediaHandlers } from "./routes";
 
 const me = "11111111-1111-4111-8111-111111111111", asset = "22222222-2222-4222-8222-222222222222", requestId = "33333333-3333-4333-8333-333333333333";
 const rpc = vi.fn(), signUpload = vi.fn(), process = vi.fn(), cleanup = vi.fn(), stream = vi.fn();
-const authorize = vi.fn(async (value: string | null) => { if (value !== "Bearer valid") throw new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"); return { appUserId: me }; });
+const authorize = vi.fn(async (value: string | null) => { if (value !== "Bearer valid") throw new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"); return { appUserId: me }; });
 const api = createMobileMediaHandlers({ authorize, rpc, signUpload, process, cleanup, stream });
 const state = { assetId: asset, state: "ready", kind: "image", purpose: "dm", contentType: "image/jpeg", byteSize: 100, assetVersion: 1, width: 10, height: 20, durationSeconds: null, failureCode: null, retryAt: null, expiresAt: "2026-10-12T00:00:00Z" };
 const request = (path: string, body?: unknown, method = "GET") => new Request(`https://byus.test${path}`, { method, headers: { authorization: "Bearer valid", "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });

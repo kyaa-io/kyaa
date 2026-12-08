@@ -66,7 +66,7 @@ const copy = {
     empty: "No notifications yet.", today: "Today", previous: "Earlier notifications",
     enable: "Enable browser notifications", enabling: "Enabling notifications…", enabled: "On", permission: "We only request permission after a reservation, when you select this button.",
     subscribed: "Browser notifications are on.", denied: "Allow notifications in your browser settings.", unsupported: "This browser does not support push notifications.", failed: "We couldn't save your notification settings.",
-    readAllFailed: "We couldn't mark all notifications as read. Please try again.", readFailed: "We couldn't mark this notification as read. Try again or continue to the notification.", continueToNotification: "Continue to notification", signIn: "Sign in to view notifications.", 
+    readAllFailed: "We couldn't mark all notifications as read. Please try again.", readFailed: "We couldn't mark this notification as read. Try again or continue to the notification.", continueToNotification: "Continue to notification", signIn: "Log in to view notifications.", 
     google: "Continue with Google", retry: "Try again", load: "Loading notifications.", loadError: "We couldn't load notifications.", loadErrorHelp: "Check your connection and try again.",
     upcoming: "View upcoming LIVE", settings: "Open notification settings", read: "Read", unread: "Unread", readLabel: "Read notification", unreadLabel: "Unread notification",
     summary: "Notification summary", unreadSummary: "Unread notifications", notifications: "", browser: "Browser notifications", choose: "Action needed",

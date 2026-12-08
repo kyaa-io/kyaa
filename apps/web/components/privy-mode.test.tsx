@@ -140,7 +140,7 @@ describe("privy mode", () => {
       expect(bridge.openEmailLogin).not.toHaveBeenCalled(); // the X start is under way
     } finally { agent.mockRestore(); }
   });
-  it("asks an X account with no email for an email code, then retries the same sign-in once the address is linked", async () => {
+  it("asks an X account with no email for an email code, then retries the same login once the address is linked", async () => {
     state = { ready: true, authenticated: true, userId: "did:privy:x-fan", linkedAccounts: [{ type: "twitter_oauth" }] };
     const refreshUser = vi.fn(async () => ({ id: "did:privy:x-fan", linkedAccounts: [wallet] }));
     bridge = { ...makeBridge(), refreshUser };
@@ -175,8 +175,8 @@ describe("privy mode", () => {
     try {
       render(withBridge(<ByUsSessionProvider><LoginPage appleLoginEnabled /></ByUsSessionProvider>));
       expect(screen.queryByRole("button", { name: /Safari/ })).toBeNull();
-      expect(screen.getByRole("status")).toHaveTextContent("Open in your browser to sign in with Google.");
-      fireEvent.click(screen.getByRole("button", { name: "Copy sign-in link" }));
+      expect(screen.getByRole("status")).toHaveTextContent("Open in your browser to log in with Google.");
+      fireEvent.click(screen.getByRole("button", { name: "Copy login link" }));
       await waitFor(() => expect(writeText).toHaveBeenCalledOnce());
       const link = new URL(String(writeText.mock.calls[0]?.[0]));
       expect(link.origin + link.pathname).toBe("https://kyaa.io/login");
@@ -186,7 +186,7 @@ describe("privy mode", () => {
       expect(assign).not.toHaveBeenCalled();
     } finally { agent.mockRestore(); }
   });
-  it("copies the raffle link with its campaign tag on the sign-in address too", async () => {
+  it("copies the raffle link with its campaign tag on the login address too", async () => {
     vi.stubGlobal("location", { ...window.location, assign: vi.fn(), origin: "https://kyaa.io", href: "https://kyaa.io/login" });
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(window.navigator, "clipboard", { configurable: true, value: { writeText } });
@@ -194,7 +194,7 @@ describe("privy mode", () => {
     const agent = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83 Twitter for iPhone");
     try {
       render(withBridge(<ByUsSessionProvider><LoginPage appleLoginEnabled /></ByUsSessionProvider>));
-      fireEvent.click(screen.getByRole("button", { name: "Copy sign-in link" }));
+      fireEvent.click(screen.getByRole("button", { name: "Copy login link" }));
       await waitFor(() => expect(writeText).toHaveBeenCalledOnce());
       const link = new URL(String(writeText.mock.calls[0]?.[0]));
       expect(Object.fromEntries([...link.searchParams].filter(([key]) => key.startsWith("utm_")))).toEqual({ utm_source: "x", utm_medium: "paid", utm_campaign: "raffle-1125", utm_content: "x-ad-1" });
@@ -222,14 +222,14 @@ describe("privy mode", () => {
     await waitFor(() => expect(bridge.startOAuth).toHaveBeenCalledWith("apple"));
   });
 
-  it("shows the sign-in error when Privy reports an OAuth failure", async () => {
+  it("shows the login error when Privy reports an OAuth failure", async () => {
     render(withBridge(<ByUsSessionProvider><LoginPage /></ByUsSessionProvider>));
     await waitFor(() => expect(listeners.size).toBe(1));
     act(() => { for (const listener of listeners) listener.onError(); });
     expect(await screen.findByRole("alert")).toHaveTextContent("로그인을 마치지 못했어요. 다시 시도해 주세요.");
   });
 
-  it("shows no error when the fan closes the sign-in window", async () => {
+  it("shows no error when the fan closes the login window", async () => {
     render(withBridge(<ByUsSessionProvider><LoginPage appleLoginEnabled /></ByUsSessionProvider>));
     await waitFor(() => expect(listeners.size).toBe(1));
     act(() => { for (const listener of listeners) listener.onError("provider_error"); });
@@ -264,7 +264,7 @@ describe("privy mode", () => {
     act(() => { for (const listener of listeners) listener.onComplete("did:privy:fan"); });
   };
 
-  it("finishes the sign-in when the browser wallet never arrives: the server creates it, and a new page drops Privy's stuck window", async () => {
+  it("finishes the login when the browser wallet never arrives: the server creates it, and a new page drops Privy's stuck window", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const replace = vi.fn();
     vi.stubGlobal("location", { ...window.location, pathname: "/login", search: "?returnTo=%2Fmy&locale=ko", hash: "", replace, assign: vi.fn(), origin: "http://localhost", href: "http://localhost/login?returnTo=%2Fmy&locale=ko" });
@@ -318,7 +318,7 @@ describe("privy mode", () => {
 
   // The other ways in: a failure that is not a step keeps its own screen, and the session provider must not stack a
   // second login over the one already on /login (the move would be taken by @modal/(.)login).
-  it.each(["google", "apple", "email"] as const)("a failed %s sign-in still on /login does not move to /login again", async (provider) => {
+  it.each(["google", "apple", "email"] as const)("a failed %s login still on /login does not move to /login again", async (provider) => {
     signupFunnelTracker.beginLogin(provider, "provider", "ko");
     vi.stubGlobal("location", { ...window.location, pathname: "/login", search: "?returnTo=%2Fmy&locale=ko", hash: "", replace: vi.fn(), assign: vi.fn(), origin: "http://localhost", href: "http://localhost/login?returnTo=%2Fmy&locale=ko" });
     state = { ready: true, authenticated: true, userId: "did:privy:fan" };
@@ -346,7 +346,7 @@ describe("privy mode", () => {
     await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/my?locale=ko"));
   });
 
-  it("keeps the way in on a retry after the redirect, so an X sign-in that adds its email still counts as X", async () => {
+  it("keeps the way in on a retry after the redirect, so an X login that adds its email still counts as X", async () => {
     signupFunnelTracker.beginLogin("twitter", "provider", "ko");
     state = { ready: true, authenticated: true, userId: "did:privy:x-fan", linkedAccounts: [{ type: "twitter_oauth" }] };
     const refreshUser = vi.fn(async () => ({ id: "did:privy:x-fan", linkedAccounts: [wallet] }));
@@ -367,7 +367,7 @@ describe("privy mode", () => {
     ["apple", "", 1],
     ["email", "", 0],
     ["apple", "&privy_oauth_code=c&privy_oauth_state=s&privy_oauth_provider=apple", 0],
-  ] as const)("ends an abandoned %s sign-in when the fan is back on the page (query %s)", async (provider, extra, ended) => {
+  ] as const)("ends an abandoned %s login when the fan is back on the page (query %s)", async (provider, extra, ended) => {
     signupFunnelTracker.beginLogin(provider, "provider", "ko");
     navigation.query = `returnTo=%2Fmy&locale=ko${extra}`;
     const result = vi.spyOn(signupFunnelTracker, "result");
@@ -390,7 +390,7 @@ describe("privy mode", () => {
     await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/my?locale=ko"));
   });
 
-  it("opens Privy's Google sign-in for the operator login", () => {
+  it("opens Privy's Google login for the operator login", () => {
     render(withBridge(<AdminLogin />));
     fireEvent.click(screen.getByRole("button", { name: /Google로 관리자 로그인/ }));
     expect(bridge.openGoogleLogin).toHaveBeenCalledTimes(1);

@@ -28,7 +28,7 @@ const dimensionLabels: Record<string, Record<string, readonly [string, string]>>
   pages: {
     home: ["홈", "Home"], creator_directory: ["팬페이지 목록", "Fan page directory"], creator: ["팬페이지", "Fan page"],
     live_directory: ["LIVE 목록", "LIVE directory"], live: ["LIVE", "LIVE"], benefit: ["혜택·선물", "Benefits & gifts"],
-    fan_guide: ["팬 가이드", "Fan guide"], community: ["팬게시판·응원", "Fan board & cheers"], login: ["로그인", "Sign-in"],
+    fan_guide: ["팬 가이드", "Fan guide"], community: ["팬게시판·응원", "Fan board & cheers"], login: ["로그인", "Login"],
     onboarding: ["닉네임 설정", "Nickname setup"], my: ["MY", "MY"], passport: ["패스포트", "Passports"],
     verification: ["팬 인증", "Fan verification"], other: ["기타", "Other"],
   },

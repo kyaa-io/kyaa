@@ -858,7 +858,7 @@ describe("benefit screens", () => {
   });
   it.each([
     ["ko", "로그인하고 응모하기"],
-    ["en", "Sign in to enter"],
+    ["en", "Log in to enter"],
   ] as const)("shows the open guest raffle entry CTA in %s and preserves the exact return path", async (locale, label) => {
     authenticated = false;
     const guestRaffle = {
@@ -885,7 +885,7 @@ describe("benefit screens", () => {
     expect(screen.queryByRole("link", { name: /응모 결과|raffle result/i })).not.toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([input]) => String(input).endsWith("/entries"))).toBe(false);
   });
-  it("retains the results sign-in intent when a guest raffle is closed", async () => {
+  it("retains the results login intent when a guest raffle is closed", async () => {
     authenticated = false;
     const closedRaffle = {
       ...ifewBenefit,
@@ -1220,7 +1220,7 @@ describe("benefit screens", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ benefit: { ...benefit, entrySource: "cheer", creatorSlug: "wena", entry: ifewBenefit.entry } }));
     render(<BenefitDetailScreen benefitId={benefit.id} locale="en" />);
     expect(await screen.findByRole("link", { name: "Leave a cheer" })).toHaveAttribute("href", "/wena?tab=events&locale=en#celebrity-content");
-    expect(screen.queryByRole("link", { name: "Sign in to enter" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Log in to enter" })).not.toBeInTheDocument();
     expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
   });
   it.each(["CLAIM_BENEFIT", "APPLY_BENEFIT"] as const)("does not resume %s for a cheer prize when entry metadata is missing", async (actionType) => {

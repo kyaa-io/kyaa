@@ -10,7 +10,7 @@ export const raffleDiscoveryCopy = {
   en: {
     cancelledTitle: "This raffle was cancelled",
     announced: "Results announced", title: "Raffle results are here", description: "Check whether you won a prize you entered for.", action: "Check my results",
-    myTitle: "Raffle results", myDescription: "Results and entry history", pendingTitle: "Entries have closed", pendingDescription: "You can review your entries while waiting for the results.", historyAction: "View my entries", loginAction: "Sign in to check my results",
+    myTitle: "Raffle results", myDescription: "Results and entry history", pendingTitle: "Entries have closed", pendingDescription: "You can review your entries while waiting for the results.", historyAction: "View my entries", loginAction: "Log in to check my results",
   },
   ja: {
     cancelledTitle: "抽選は中止されました",

@@ -117,7 +117,7 @@ describe("ProofsScreen mission entry", () => {
   beforeEach(() => { authState.authenticated = true; });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("asks for the board with the session token and no caching when signed in, and without when not", async () => {
+  it("asks for the board with the session token and no caching when logged in, and without when not", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => String(input).includes("/posts") ? Response.json({ items: [], nextBefore: null }) : Response.json({ items: [] }));
     vi.stubGlobal("fetch", fetchMock);
     authState.authenticated = true;
@@ -411,7 +411,7 @@ describe("a lost resubmit response (PROOF-RESUBMIT-IDEMP-1117)", () => {
     expect(seen.requests[1].requestKey).not.toBe(seen.requests[0].requestKey);
     expect(seen.uploadCount()).toBe(4);
   });
-  it("starts a new draft when another member is signed in", async () => {
+  it("starts a new draft when another member is logged in", async () => {
     const seen = setup();
     const { container, rerender } = render(<ProofsScreen locale="ko" slug="mina" />);
     await open(container);
@@ -572,7 +572,7 @@ describe("proof tab (FB-N21)", () => {
     expect(calls(fetchMock).some(([url]) => url.includes("/api/me/proofs"))).toBe(false);
     expect(calls(fetchMock).find(([url]) => url.includes("/proofs/summary"))?.[1]?.headers).toBeUndefined();
   });
-  it("signed in: my submissions come with the session token; a page with nothing open hides the methods block", async () => {
+  it("logged in: my submissions come with the session token; a page with nothing open hides the methods block", async () => {
     const fetchMock = tabFetch({ summary: { approvedCount: 0, monthFanCount: 0, proofTypes: [] }, mine: [item({ status: "rejected", reason: "다른 사람 영수증" })] });
     vi.stubGlobal("fetch", fetchMock);
     authState.authenticated = true;

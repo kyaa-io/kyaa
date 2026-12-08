@@ -7,7 +7,7 @@ import { StanWallet } from "./stan-wallet";
 
 afterEach(cleanup);
 
-it("signed out (대표 11/13 09:39): each swap line keeps its cells with locked values, and the sign-in action takes the button's place", () => {
+it("signed out (대표 11/13 09:39): each swap line keeps its cells with locked values, and the login action takes the button's place", () => {
   const { container } = render(<StanWallet locale="ko" part="tickets" state={{ kind: "guest", action: <a href="/login">로그인</a> }} stamps="locked" hearts="locked" links={{ hearts: "#" }} />);
   expect([...container.querySelectorAll("[data-cell]")].map((n) => n.getAttribute("data-cell"))).toEqual(["points", "tickets"]);
   expect(screen.getByRole("link", { name: "로그인" })).toBeTruthy();
@@ -32,7 +32,7 @@ it("대표 11/28 195099: signed out, each cell is one line — a small lock foll
   expect(screen.getByRole("link", { name: "광고보기 교환" })).toBeTruthy();
 });
 
-it("signed in: the balance keeps its own line and there is no lock", () => {
+it("logged in: the balance keeps its own line and there is no lock", () => {
   const { container } = render(<StanWallet locale="ko" part="tickets" state={{ kind: "ready", points: 137, tickets: 4, pointCost: 100 }} stamps={4} hearts={0} links={{ hearts: "#" }} />);
   expect(container.querySelector('[data-cell="points"]')?.hasAttribute("data-locked")).toBe(false);
   expect(container.querySelector('[role="img"][aria-label="로그인 후 확인"]')).toBeNull();

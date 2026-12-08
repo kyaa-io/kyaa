@@ -80,7 +80,7 @@ it("the new creator row has no heading, sits under the plus button in the same s
   expect(plus.compareDocumentPosition(container.querySelector("[data-row='new-creator']")!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
 });
 
-it("signed out: five rows per group, an opened row's picture and name lead to sign-in, and no sign-in button under the list", async () => {
+it("signed out: five rows per group, an opened row's picture and name lead to login, and no login button under the list", async () => {
   stub(fans(Array.from({ length: 10 }, (_, i) => fanRow(i + 1))), creators({ rows: Array.from({ length: 10 }, (_, i) => creatorRow(i + 1)) }));
   const { container } = render(<HomeRankingCard locale="ko" />);
   await screen.findByText("팬1");

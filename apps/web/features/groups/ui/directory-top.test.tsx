@@ -27,7 +27,7 @@ const banner = (strip: boolean, id = "11111111-1111-4111-8111-111111111111"): Ho
 beforeEach(() => { state.authenticated = false; state.joined = []; state.joinedFails = false; state.joinedLoading = false; state.posts = []; state.weekPosts = null; state.monthPosts = null; state.postsFail = false; state.postsLoading = false; });
 afterEach(cleanup);
 
-it("my artists: a titled card with one row holding the add circle and no other labels; a guest gets the sign-in button on the same row", () => {
+it("my artists: a titled card with one row holding the add circle and no other labels; a guest gets the login button on the same row", () => {
   const { container } = render(<MyArtists locale="ko" loginPath="/pages/groups" />);
   expect(screen.getByRole("heading", { level: 2, name: "내 아티스트" })).toBeInTheDocument();
   expect(screen.getByRole("region", { name: "내 아티스트" })).not.toHaveAttribute("data-fan-surface-card");
@@ -39,7 +39,7 @@ it("my artists: a titled card with one row holding the add circle and no other l
   expect(screen.getByRole("link", { name: "로그인" }).getAttribute("href")).toContain("/login");
 });
 
-it("my artists: joined pages follow the add circle as named picture links; a signed-in viewer has no sign-in button", () => {
+it("my artists: joined pages follow the add circle as named picture links; a signed-in viewer has no login button", () => {
   state.authenticated = true; state.joined = [page(1), page(2)];
   const first = render(<MyArtists locale="ko" loginPath="/pages/groups" />);
   const items = [...first.container.querySelectorAll("li")];

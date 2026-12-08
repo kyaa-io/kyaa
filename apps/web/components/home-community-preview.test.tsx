@@ -60,7 +60,7 @@ const anonymousRead = expect.objectContaining({ headers: undefined });
 const viewerRead = expect.objectContaining({ headers: { Authorization: "Bearer token-a" } });
 const popular = "/api/public/popular-posts?locale=ko&page=1";
 
-it("replaces the public rows with the viewer read on sign-in, so a blocked author leaves, and refreshes on activity", async () => {
+it("replaces the public rows with the viewer read on login, so a blocked author leaves, and refreshes on activity", async () => {
   let blocked = false;
   const fetcher = vi.fn(async (_url: string, init?: RequestInit) => page(init?.headers ? blocked ? [] : [post(2, "차단 전 공개 글")] : [post(1, "로그인 전 공개 글")]));
   vi.stubGlobal("fetch", fetcher);
@@ -124,7 +124,7 @@ it("shows a visitor with no session mark the public rows without waiting for aut
   expect(fetcher).toHaveBeenCalledExactlyOnceWith(popular, anonymousRead);
 });
 
-it("hides public rows the moment auth turns out signed in, before the viewer read answers", async () => {
+it("hides public rows the moment auth turns out logged in, before the viewer read answers", async () => {
   auth.ready = false;
   let finish!: (r: Response) => void;
   const fetcher = vi.fn((_url: string, init?: RequestInit) => init?.headers ? new Promise<Response>(done => { finish = done; }) : Promise.resolve(page([post(1, "차단한 작성자의 공개 글")])));

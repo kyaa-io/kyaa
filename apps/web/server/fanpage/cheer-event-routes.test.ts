@@ -52,7 +52,7 @@ describe("cheer event reads", () => {
   });
   it("rejects invalid credentials and duplicate locale before reading", async () => {
     const { api, authorize, rpc } = setup();
-    authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"));
+    authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"));
     expect((await api.event(new Request("https://byus.kr/api", { headers: { authorization: "invalid" } }), "wena")).status).toBe(401);
     expect((await api.event(new Request("https://byus.kr/api?locale=ko&locale=en"), "wena")).status).toBe(400);
     expect(rpc).not.toHaveBeenCalled();

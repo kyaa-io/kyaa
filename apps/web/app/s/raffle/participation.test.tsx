@@ -140,7 +140,7 @@ it('tells an invited friend who invited them and that the inviter gets +3, with 
   expect(document.querySelector('[data-raffle-invited="friend"]')?.textContent).toBe('A friend invited youSign up and enter, and your friend gets 3 extra chances');
 });
 
-it('keeps a friend\'s invite code through sign-in and sends it with the entry once', async () => {
+it('keeps a friend\'s invite code through login and sends it with the entry once', async () => {
   // 비로그인으로 초대 주소에 들어옴: 코드를 적어 두고 로그인으로 보낸다
   const first = render(<RaffleProvider locale="ko" closed={false} closesAt={closesAt} now={now} invite={friendCode}><RaffleHeroEnter /><RaffleEnterBlock /></RaffleProvider>);
   expect(screen.getByText(/친구가 초대했어요/)).toBeTruthy();
@@ -159,7 +159,7 @@ it('keeps a friend\'s invite code through sign-in and sends it with the entry on
   expect(window.localStorage.getItem('kyaa:raffle:invite')).toBeNull();
 });
 
-it('sends a signed-out fan to sign in instead of sharing a link without a code', () => {
+it('sends a signed-out fan to log in instead of sharing a link without a code', () => {
   const share = vi.fn(async () => {});
   vi.stubGlobal('navigator', { ...navigator, share });
   auth.login.mockClear();
@@ -195,7 +195,7 @@ describe('result after the draw', () => {
     expect(screen.queryByRole('button', { name: '결과 확인' }) === null).toBe(hidden);
     expect(vi.mocked(fetch).mock.calls[0]![0]).toBe('/api/signup-event/result');
   });
-  it('asks nothing before the close or without sign-in, and hides the entry when the result cannot be read', async () => {
+  it('asks nothing before the close or without login, and hides the entry when the result cannot be read', async () => {
     answer({ state: 'won', usd: 10 });
     render(<RaffleProvider locale="ko" closed closesAt={closesAt} now={closedAt}><RaffleHeroEnter /><RaffleEnterBlock /></RaffleProvider>);
     await settle();
@@ -250,7 +250,7 @@ it('shows a signed-out fan the two steps: enter, then sign up or log in', () => 
   const view = render(<RaffleProvider locale="en" closed={false} closesAt={closesAt} now={now}><RaffleHeroEnter /><RaffleEnterBlock /></RaffleProvider>);
   expect([...view.container.querySelectorAll('[data-row="raffle-step"]')].map(step => step.textContent)).toEqual(['1Tap Enter free', "2Sign up or log in and you're entered"]);
   expect(view.container.querySelector('button.lg, button')?.textContent).toBe('Enter free');
-  expect(screen.getByText('Sign in to enter the draw').previousElementSibling?.textContent).toBe('Enter free');
+  expect(screen.getByText('Log in to enter the draw').previousElementSibling?.textContent).toBe('Enter free');
 });
 
 it('enters right after coming back from sign-up when the fan tapped Enter signed out', async () => {
@@ -326,7 +326,7 @@ describe('in-app browser and entry intent in the address (?enter=1)', () => {
     expect((screen.getByRole('textbox', { name: 'Copy link' }) as HTMLInputElement).value).toMatch(/\/s\/raffle\?enter=1$/);
   });
 
-  it('shows the Korean guide too, and nothing in an ordinary browser or once signed in', async () => {
+  it('shows the Korean guide too, and nothing in an ordinary browser or once logged in', async () => {
     asAgent(xApp);
     const ko = block('ko');
     expect(ko.container.querySelector('[data-raffle-inapp]')?.textContent).toContain('오른쪽 위 ··· → 브라우저에서 열기');
@@ -343,7 +343,7 @@ describe('in-app browser and entry intent in the address (?enter=1)', () => {
     expect(signedIn.container.querySelector('[data-raffle-inapp]')).toBeNull();
   });
 
-  it('puts ?enter=1 in the address before sending a signed-out fan to sign in, so the login return carries it', () => {
+  it('puts ?enter=1 in the address before sending a signed-out fan to log in, so the login return carries it', () => {
     at('/s/raffle?locale=en');
     block();
     fireEvent.click(screen.getByRole('button', { name: 'Enter free' }));
@@ -379,7 +379,7 @@ describe('in-app browser and entry intent in the address (?enter=1)', () => {
     expect(window.location.search).toBe('');
   });
 
-  it('does nothing for a signed-out visitor with ?enter=1 and keeps the param for after sign-in', async () => {
+  it('does nothing for a signed-out visitor with ?enter=1 and keeps the param for after login', async () => {
     at('/s/raffle?enter=1');
     const calls = server({ entered: false });
     block();

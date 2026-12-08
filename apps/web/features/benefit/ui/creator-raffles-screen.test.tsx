@@ -379,7 +379,7 @@ describe("creator raffle catalog and entry integration", () => {
 
     renderDetail({ locale: "en" });
     expect(screen.getByRole("heading", { name: "How many tickets for this gift?" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Sign in to enter" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Log in to enter" })).toHaveAttribute(
       "href",
       expect.stringContaining("locale=en"),
     );

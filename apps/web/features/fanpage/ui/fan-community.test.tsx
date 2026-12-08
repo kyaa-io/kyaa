@@ -50,7 +50,7 @@ it("shows guest login returning to cheers without reply or reaction controls", a
   authenticated = false; vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...empty, total: 1, comments: [{ ...comment, isOwner: false }] })));
   render(<CheerComments slug="elina" name="Elina" locale="en" />);
   await screen.findByText("늘 응원해요");
-  expect(screen.getByRole("link", { name: "Sign in to leave a cheer" })).toHaveAttribute("href", "/login?locale=en&returnTo=%2Felina%3Ftab%3Dcommunity%26locale%3Den%23cheers");
+  expect(screen.getByRole("link", { name: "Log in to leave a cheer" })).toHaveAttribute("href", "/login?locale=en&returnTo=%2Felina%3Ftab%3Dcommunity%26locale%3Den%23cheers");
   expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   // A signed-out viewer keeps the comment ⋯ menu (it leads to sign-in); there is still no reply or reaction control.
   expect(screen.getAllByRole("button")).toEqual([screen.getByRole("button", { name: "More" }), screen.getByRole("button", { name: "Translate" })]);

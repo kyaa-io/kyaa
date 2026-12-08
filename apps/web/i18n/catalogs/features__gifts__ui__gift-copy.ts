@@ -17,7 +17,7 @@ export const giftCopy = {
   en: {
     title: "Gifts", history: "Raffle history", sectionNew: "New gifts", sectionProgress: "In progress", sectionReceived: "Received",
     loading: "Loading your gifts.", error: "We couldn’t load your gifts.", retry: "Try again",
-    empty: "No gifts yet", browse: "Browse raffles", login: "Sign in to see gifts",
+    empty: "No gifts yet", browse: "Browse raffles", login: "Log in to see gifts",
     notFound: "We couldn’t find this gift", toList: "Back to gifts",
     iconLabel: "Gifts", iconLabelUnread: "Gifts, {0} unread",
     bannerTitle: "A prize you won has arrived", bannerAction: "Open gift",

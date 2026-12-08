@@ -80,7 +80,7 @@ const STEP_TITLE = "이메일을 확인해 주세요.";
 const BANNER = /로그인 연결을 마치지 못했어요/;
 const settle = (ms: number) => act(() => new Promise<void>((resolve) => { setTimeout(resolve, ms); }));
 
-describe("an X sign-in with no email, with the app's routing", () => {
+describe("an X login with no email, with the app's routing", () => {
   // The table below composes the gate itself, so the app's own wiring is pinned here: outside the page chrome, around the route.
   it("has the step's owner around the whole route in the root layout", () => {
     expect(readFileSync(resolvePath(__dirname, "../app/layout.tsx"), "utf8"))

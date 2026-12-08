@@ -28,7 +28,7 @@ export const supportCopy = {
     submit: "Send inquiry", reply: "Message", send: "Send message", sending: "Sending…", sent: "Message sent.",
     loading: "Loading inquiries…", empty: "You haven’t sent any inquiries yet.", adminEmpty: "No matching inquiries.",
     error: "We couldn’t load your inquiries.", retry: "Try again", refresh: "Refresh", refreshError: "We couldn’t check for updates. Please refresh.",
-    loginTitle: "Sign in to contact us.", loginHelp: "Sign in to securely view your inquiries and our replies.", login: "Sign in",
+    loginTitle: "Log in to contact us.", loginHelp: "Log in to securely view your inquiries and our replies.", login: "Log in",
     missing: "Inquiry not found.", back: "All inquiries", all: "All", statusFilter: "Inquiry status", next: "Next inquiries", previous: "Previous inquiries",
     earlier: "Load earlier messages", team: "kyaa support", me: "You", fan: "Customer", resolved: "Resolved", resolve: "Mark as resolved", resolving: "Resolving…",
     resolvedHelp: "This inquiry is resolved. Send another message if you still need help.", resolvedNotice: "Inquiry marked as resolved.",
@@ -37,7 +37,7 @@ export const supportCopy = {
     sendError: "We couldn’t confirm delivery. Your draft is saved here. Please try again.", rateError: "You’ve sent several inquiries recently. Please try again shortly.",
     conflictError: "We couldn’t confirm your message. Refresh the conversation before trying again.",
     staleError: "There is a new message or status update. Review the latest conversation before resolving it.",
-    forbiddenError: "Check your sign-in status and permission to access this inquiry.",
+    forbiddenError: "Check your login status and permission to access this inquiry.",
     status: { open: "Received", answered: "Answered", resolved: "Resolved" },
   },
 

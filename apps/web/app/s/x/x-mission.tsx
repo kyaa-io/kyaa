@@ -28,7 +28,7 @@ export const xLikeMission: LikeMissionConfig = {
  progress: 'login',
  copy: {
   ko: { title: '좋아요 미션', subtitle: 'Like Mission', how: '참여 방법', once: '1인 1회', stamped: '도장 쾅! 좋아요 미션 완료', event: 'KYAA × X 좋아요 미션', steps: ['이벤트 페이지 접속', 'Google로 로그인', '좋아요 누르기'], login: 'Google로 로그인', like: '좋아요', done: '미션 완료', count: '좋아요', error: '이벤트를 불러오지 못했어요. 다시 시도해 주세요.', retry: '다시 시도', saveError: '좋아요를 저장하지 못했어요. 다시 시도해 주세요.' },
-  en: { title: 'Like Mission', subtitle: '좋아요 미션', how: 'How to join', once: 'Once per account', stamped: 'Stamped! Mission complete', event: 'KYAA × X Like Mission', steps: ['Visit this event page', 'Sign in with Google', 'Like this page'], login: 'Continue with Google', like: 'Like', done: 'Mission complete', count: 'Likes', error: 'Couldn’t load the event. Please try again.', retry: 'Try again', saveError: 'Couldn’t save your like. Please try again.' }, // hangul-ok: 의도된 두 언어 병기(11/30 감독 승인, FB-1129-I18N-LEAK-LINT R2)
+  en: { title: 'Like Mission', subtitle: '좋아요 미션', how: 'How to join', once: 'Once per account', stamped: 'Stamped! Mission complete', event: 'KYAA × X Like Mission', steps: ['Visit this event page', 'Log in with Google', 'Like this page'], login: 'Continue with Google', like: 'Like', done: 'Mission complete', count: 'Likes', error: 'Couldn’t load the event. Please try again.', retry: 'Try again', saveError: 'Couldn’t save your like. Please try again.' }, // hangul-ok: 의도된 두 언어 병기(11/30 감독 승인, FB-1129-I18N-LEAK-LINT R2)
  },
 };
 export function XMission({ locale, mission = xLikeMission }: { locale: 'ko' | 'en'; mission?: LikeMissionConfig }) {

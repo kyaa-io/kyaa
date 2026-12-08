@@ -67,7 +67,7 @@ describe("the server-read home fan list", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it("stays through a slow sign-in: the signed-out list is not asked for after the wait", async () => {
+  it("stays through a slow login: the signed-out list is not asked for after the wait", async () => {
     vi.useFakeTimers();
     const { names, seen } = render(seedFor());
     await act(async () => { await vi.advanceTimersByTimeAsync(AUTH_READY_DEADLINE_MS + 1_000); });
@@ -87,7 +87,7 @@ describe("the server-read home fan list", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
-  it("is dropped when sign-in answers signed out, and the signed-out list is read then", async () => {
+  it("is dropped when login answers signed out, and the signed-out list is read then", async () => {
     const { hook, names } = render(seedFor());
     signIn("out");
     await act(async () => { hook.rerender({ at: URL_ALL }); });
@@ -118,7 +118,7 @@ describe("the server-read home fan list", () => {
     expect(names()).toBe("loading");
   });
 
-  it("without a server list, a request with a sign-in cookie still never shows the signed-out list before sign-in answers", async () => {
+  it("without a server list, a request with a login cookie still never shows the signed-out list before login answers", async () => {
     vi.useFakeTimers();
     const { names, hook } = render(null, true);
     await act(async () => { await vi.advanceTimersByTimeAsync(AUTH_READY_DEADLINE_MS + 1_000); });
@@ -130,7 +130,7 @@ describe("the server-read home fan list", () => {
     await waitFor(() => expect(names()).toEqual(["other", "fresh"]));
   });
 
-  it("without a sign-in cookie keeps the old fallback to the signed-out list", async () => {
+  it("without a login cookie keeps the old fallback to the signed-out list", async () => {
     vi.useFakeTimers();
     render(null, false);
     await act(async () => { await vi.advanceTimersByTimeAsync(AUTH_READY_DEADLINE_MS + 1_000); });

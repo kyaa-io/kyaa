@@ -15,7 +15,7 @@ it("sends reactions and comments to the selected video", async () => {
   fireEvent.click(screen.getByRole("button", { name: "등록" }));
   await waitFor(() => expect(mocks.request).toHaveBeenCalledWith("/api/shorts/abc/comments", "POST", expect.objectContaining({ body: "안녕하세요", idempotencyKey: expect.any(String) })));
 });
-it("sends signed-out reactions and comment writers to sign in", () => {
+it("sends signed-out reactions and comment writers to log in", () => {
   mocks.authenticated = false;
   render(<ShortsEngagement videoId="abc" locale="ko" offset={12} />);
   expect(screen.getByRole("link", { name: /좋아요/ }).getAttribute("href")).toContain("login");

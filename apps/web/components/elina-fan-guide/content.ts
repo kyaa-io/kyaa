@@ -82,7 +82,7 @@ export const elinaFanGuideContent = {
       {
         label: "01  /  BEFORE THE LIVE",
         title: "Verify your fandom.\nEarn your first ticket.",
-        body: "Sign in and answer at least 2 of Elina’s 3 quiz questions correctly to receive your Fan Passport and 1 raffle ticket. Then continue to the LIVE reservation page.",
+        body: "Log in and answer at least 2 of Elina’s 3 quiz questions correctly to receive your Fan Passport and 1 raffle ticket. Then continue to the LIVE reservation page.",
         actions: ["Verify your fandom"],
         note: "Already verified? Continue to the LIVE reservation. Verification does not grant another ticket when repeated.",
       },

@@ -199,7 +199,7 @@ describe("public card (261107-2 C2)", () => {
   });
 });
 
-describe("B6: opened from content, the menu, and signing in", () => {
+describe("B6: opened from content, the menu, and logging in", () => {
   const ref = { kind: "fan_post" as const, id: "20000000-0000-4000-8000-000000000002" };
   it("reads the profile from the content ref, never from a member id", () => {
     render(<ProfileModal person={{ ref, nickname: "별빛", avatarUrl: null }} locale="ko" onClose={vi.fn()}/>);
@@ -233,7 +233,7 @@ describe("B6: opened from content, the menu, and signing in", () => {
     mock.data = profile({ isSelf: true, reach: { dmState: "self", artist: false } }); open();
     expect(screen.queryByRole("button", { name: "더 보기" })).toBeNull();
   });
-  it("signed out: shows the public card, and Message asks for a return ref and goes to sign-in with it", async () => {
+  it("signed out: shows the public card, and Message asks for a return ref and goes to login with it", async () => {
     mock.authenticated = false;
     mock.data = { profile: { nickname: "별빛", avatarUrl: null, accountLevel: { tier: "Gold" } }, card: { favorite: null, links: [], bio: "한 줄 소개", stats: null } };
     mock.request.mockResolvedValue({ returnRef: "30000000-0000-4000-8000-000000000003" });

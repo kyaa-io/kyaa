@@ -9,7 +9,7 @@ const inquiry = { id, subject: "예약 문의", locale: "ko", status: "open", ve
 const message = { id: other, body: "예약을 확인해주세요", sender: "fan", createdAt: now };
 const rpc = vi.fn();
 const authorize = vi.fn(async (header: string | null) => {
-  if (header !== "Bearer fan") throw new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in");
+  if (header !== "Bearer fan") throw new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in");
   return { appUserId: owner };
 });
 const authorizeAdmin = vi.fn(async (header: string | null) => {

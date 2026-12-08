@@ -23,7 +23,7 @@ describe("event source tag recording", () => {
     expect(record.mock.calls[0][0]).toMatchObject({ eventName: "creator_page_view", source: "fan_event_source.identified", properties });
     expect(record.mock.calls[0][1]).toBe("token");
   });
-  it("records nothing for a visitor who is not signed in, or for an untagged or invalid link", async () => {
+  it("records nothing for a visitor who is not logged in, or for an untagged or invalid link", async () => {
     window.history.replaceState(null, "", `/elina${tagged}`);
     renderHook(() => useEventSourceTag(props({ authenticated: false })));
     window.history.replaceState(null, "", "/elina?locale=en&utm_source=telegram&utm_campaign=elina-onboarding-1117&utm_content=Kim%20Minsu");
@@ -34,7 +34,7 @@ describe("event source tag recording", () => {
     await new Promise(resolve => setTimeout(resolve, 20));
     expect(record).not.toHaveBeenCalled();
   });
-  it("keeps the tag across the sign-in round trip, where the address has lost its UTM, and records it once", async () => {
+  it("keeps the tag across the login round trip, where the address has lost its UTM, and records it once", async () => {
     window.history.replaceState(null, "", `/elina${tagged}`);
     const signedOut = renderHook(() => useEventSourceTag(props({ authenticated: false, ownerId: null })));
     signedOut.unmount();

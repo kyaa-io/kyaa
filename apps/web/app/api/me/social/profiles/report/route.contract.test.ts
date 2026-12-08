@@ -22,7 +22,7 @@ it("refuses an unknown reason or long details before SQL, and maps the daily lim
   expect(state.rpc).not.toHaveBeenCalled();
   state.rpc.mockRejectedValue(new Error("SOCIAL_RATE_LIMITED")); expect((await POST(post({ ref, reason: "spam", requestId }))).status).toBe(429);
 });
-it("asks a signed-out caller to sign in", async () => {
-  state.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"));
+it("asks a signed-out caller to log in", async () => {
+  state.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"));
   expect((await POST(post({ ref, reason: "spam", requestId }))).status).toBe(401);
 });

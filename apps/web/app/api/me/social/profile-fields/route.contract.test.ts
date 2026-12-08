@@ -33,7 +33,7 @@ it("saves checked fields and refuses a bad link before SQL", async () => {
   expect(state.rpc).not.toHaveBeenCalled();
 });
 
-it("asks a signed-out caller to sign in", async () => {
-  state.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"));
+it("asks a signed-out caller to log in", async () => {
+  state.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"));
   expect((await GET(request("GET"))).status).toBe(401);
 });

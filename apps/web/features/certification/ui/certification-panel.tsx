@@ -78,7 +78,7 @@ const copy = {
     error: "We couldn’t load verification missions.",
     empty: "No verification is available.",
     historyEmpty: "You have no submissions yet.",
-    login: "Sign in to see your submission history.",
+    login: "Log in to see your submission history.",
     available: "Available",
     preparing: "Preparing",
     closed: "Closed",

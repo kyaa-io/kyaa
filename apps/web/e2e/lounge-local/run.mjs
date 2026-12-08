@@ -116,7 +116,7 @@ try {
   await expect(fan.getByRole("button", { name: "삭제", exact: true })).toHaveCount(0);
   check("account switch clears private composer and ownership without reloading");
   await pages.guest.goto(baseURL + "/c/elina/lounge?locale=en");
-  await expect(pages.guest.getByRole("link", { name: "Sign in to join the conversation" })).toBeVisible();
+  await expect(pages.guest.getByRole("link", { name: "Log in to join the conversation" })).toBeVisible();
   await expect(pages.guest.getByRole("textbox")).toHaveCount(0);
   await snap(pages.guest, "lounge-english-guest.png");
   await pages.admin.goto(baseURL + "/admin/lounge-messages");

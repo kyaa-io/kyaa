@@ -14,8 +14,8 @@ export function AdminAccessState({ status, locale }: { status: "loading" | "unau
   const content = status === "loading"
     ? { icon: <LoaderCircle className={styles.spin} aria-hidden="true" />, title: ko ? "권한 확인 중" : "Checking admin access", body: ko ? "잠시만 기다려 주세요." : "We are verifying your secure operations session." }
     : status === "unauthenticated"
-      ? { icon: <ShieldAlert aria-hidden="true" />, title: ko ? "관리자 로그인이 필요해요" : "Admin sign-in required", body: ko ? "로그인하면 관리자 화면이 열려요." : "Operations data is available only to verified administrators." }
+      ? { icon: <ShieldAlert aria-hidden="true" />, title: ko ? "관리자 로그인이 필요해요" : "Admin login required", body: ko ? "로그인하면 관리자 화면이 열려요." : "Operations data is available only to verified administrators." }
       : { icon: <AlertCircle aria-hidden="true" />, title: ko ? "권한을 확인할 수 없어요" : "Access could not be verified", body: ko ? "다시 로그인해 주세요." : "Confirm your active admin access and try again." };
-  return <main className={styles.accessPage}><section className={styles.accessPanel} aria-live="polite">{content.icon}<h1>{content.title}</h1><p>{content.body}</p>{status !== "loading" && <Link className={styles.primaryLink} href={login as Route}>{ko ? "관리자 로그인" : "Admin sign in"}</Link>}</section></main>;
+  return <main className={styles.accessPage}><section className={styles.accessPanel} aria-live="polite">{content.icon}<h1>{content.title}</h1><p>{content.body}</p>{status !== "loading" && <Link className={styles.primaryLink} href={login as Route}>{ko ? "관리자 로그인" : "Admin log in"}</Link>}</section></main>;
 }
 

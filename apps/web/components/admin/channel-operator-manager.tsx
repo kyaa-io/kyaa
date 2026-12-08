@@ -52,7 +52,7 @@ const copy = {
     errors: {
       INVALID_INPUT: "Check the email address.", CHANNEL_OPERATOR_INVITATION_EXISTS: "This email has already been invited.", CHANNEL_OPERATOR_INVITATION_NOT_PENDING: "Only pending invitations can be cancelled.", CHANNEL_OPERATOR_INVITATION_RATE_LIMITED: "Too many invitations. Try again in an hour.", CHANNEL_OPERATOR_CANDIDATE_NOT_FOUND: "No registered member has this email.", CHANNEL_OPERATOR_CANDIDATE_AMBIGUOUS: "More than one account uses this email, so it cannot be assigned.",
       CHANNEL_OPERATOR_NOT_FOUND: "The channel or assignment could not be found.", CHANNEL_OPERATOR_UNAVAILABLE: "Unavailable right now. Try again later.",
-      FORBIDDEN: "Only full administrators can use this.", UNAUTHENTICATED: "Admin sign-in is required.",
+      FORBIDDEN: "Only full administrators can use this.", UNAUTHENTICATED: "Admin login is required.",
     },
   },
 } as const;

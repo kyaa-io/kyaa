@@ -2,7 +2,7 @@ import type { AppLocale } from "./locales";
 
 export const growthSignupCopy = {
   ko: { google: "브라우저에서 Google로 계속", hint: "로그인하면 추첨에 응모할 수 있어요", enter: "무료 응모하기" },
-  en: { google: "Continue with Google in browser", hint: "Sign in to enter the draw", enter: "Enter free" },
+  en: { google: "Continue with Google in browser", hint: "Log in to enter the draw", enter: "Enter free" },
   ja: { google: "ブラウザで Google で続ける", hint: "ログインして抽選に応募", enter: "無料で応募" },
   "zh-Hans": { google: "在浏览器中使用 Google 继续", hint: "登录即可参加抽奖", enter: "免费参加抽奖" },
   "zh-Hant": { google: "在瀏覽器中使用 Google 繼續", hint: "登入即可參加抽獎", enter: "免費參加抽獎" },

@@ -84,10 +84,10 @@ function loginSessionCopy({
   error: string | null;
 }): { title: string; description?: string } {
   if (error === LOGIN_READINESS_TIMEOUT) {
-    return ({ ko: { title: "로그인 준비가 오래 걸리고 있어요.", description: "다시 확인하면 이 화면에서 로그인을 이어갈 수 있어요." }, mn: { title: "Sign-in is taking longer than expected.", description: "Check again to continue signing in from this screen." }, en: { title: "Sign-in is taking longer than expected.", description: "Check again to continue signing in from this screen." }, ...additionalLocales((translationLocale) => ({ title: localizedMessages.mbca39c0aeeae[translationLocale], description: localizedMessages.ma8df20d6ade0[translationLocale] })) })[locale];
+    return ({ ko: { title: "로그인 준비가 오래 걸리고 있어요.", description: "다시 확인하면 이 화면에서 로그인을 이어갈 수 있어요." }, mn: { title: "Login is taking longer than expected.", description: "Check again to continue logging in from this screen." }, en: { title: "Login is taking longer than expected.", description: "Check again to continue logging in from this screen." }, ...additionalLocales((translationLocale) => ({ title: localizedMessages.mbca39c0aeeae[translationLocale], description: localizedMessages.ma8df20d6ade0[translationLocale] })) })[locale];
   }
   if (error === SESSION_SYNCHRONIZATION_TIMEOUT) {
-    return ({ ko: { title: "로그인 연결이 오래 걸리고 있어요.", description: "현재 계정을 유지한 채 다시 시도해 주세요." }, mn: { title: "Finishing sign-in is taking longer than expected.", description: "Try again with the account you’re currently using." }, en: { title: "Finishing sign-in is taking longer than expected.", description: "Try again with the account you’re currently using." }, ...additionalLocales((translationLocale) => ({ title: localizedMessages.m3f9f50c0c146[translationLocale], description: localizedMessages.m3e60a6698eaa[translationLocale] })) })[locale];
+    return ({ ko: { title: "로그인 연결이 오래 걸리고 있어요.", description: "현재 계정을 유지한 채 다시 시도해 주세요." }, mn: { title: "Finishing login is taking longer than expected.", description: "Try again with the account you’re currently using." }, en: { title: "Finishing login is taking longer than expected.", description: "Try again with the account you’re currently using." }, ...additionalLocales((translationLocale) => ({ title: localizedMessages.m3f9f50c0c146[translationLocale], description: localizedMessages.m3e60a6698eaa[translationLocale] })) })[locale];
   }
   if (error) {
     return ({ ko: {
@@ -106,11 +106,11 @@ function loginSessionCopy({
   }
   if (!ready) {
     return {
-      title: locale === "ko" ? "로그인 상태를 확인하고 있어요." : translate(locale, localizedMessages.m995f202408b2, "Checking your sign-in."),
+      title: locale === "ko" ? "로그인 상태를 확인하고 있어요." : translate(locale, localizedMessages.m995f202408b2, "Checking your login."),
     };
   }
   return {
-    title: locale === "ko" ? "로그인 상태를 연결하고 있어요." : translate(locale, localizedMessages.m91f394c1ddcb, "Finishing sign-in."),
+    title: locale === "ko" ? "로그인 상태를 연결하고 있어요." : translate(locale, localizedMessages.m91f394c1ddcb, "Finishing login."),
   };
 }
 
@@ -130,7 +130,7 @@ function useMobileLoginPresentation() {
 
 /** Reasons the server refused a Cognito sign-in (server/auth/cognito/kyaa-identity.ts). No session was created. */
 function blockedSignInMessage(locale: AppLocale, reason: string | null): string | null {
-  if (reason === "email_in_use") return locale === "ko" ? "이 이메일을 쓰는 kyaa 계정이 이미 있어요. 처음 가입할 때 쓴 방법으로 로그인해 주세요." : translate(locale, localizedMessages.mkyaaEmailInUse, "A kyaa account already uses this email. Sign in with the method you used when you joined.");
+  if (reason === "email_in_use") return locale === "ko" ? "이 이메일을 쓰는 kyaa 계정이 이미 있어요. 처음 가입할 때 쓴 방법으로 로그인해 주세요." : translate(locale, localizedMessages.mkyaaEmailInUse, "A kyaa account already uses this email. Log in with the method you used when you joined.");
   if (reason === "inactive") return locale === "ko" ? "이용이 중지된 계정이에요." : translate(locale, localizedMessages.mkyaaAccountInactive, "This account is no longer active.");
   if (reason === "callback_failed") return locale === "ko" ? "로그인을 마치지 못했어요. 다시 시도해 주세요." : translate(locale, localizedMessages.mkyaaCallbackFailed, "We couldn't finish signing you in. Please try again.");
   if (reason === "ambiguous" || reason === "wallet_missing" || reason === "provider_required") return locale === "ko" ? "계정을 확인하지 못했어요. 이용 안내의 문의하기로 kyaa 운영팀에 알려 주세요." : translate(locale, localizedMessages.mkyaaAccountReview, "We couldn't verify your account. Let us know through support.");
@@ -193,7 +193,7 @@ export function LoginPage({
     setError(null);
   }, [authIntent, byUsSession, entity, intent, locale, privyUserId, returnTo]);
   const loginError = (iosInstagram && !ready && !oauthStarting && error === LOGIN_READINESS_TIMEOUT ? null : error) ?? blockedSignInMessage(locale, searchParams.get("authError")) ?? (searchParams.get("reauth") === "failed"
-      ? locale === "ko" ? "계정을 확인하지 못했어요. 다시 로그인해 주세요." : translate(locale, localizedMessages.m944ca3336d23, "We couldn't verify your account. Please sign in again.")
+      ? locale === "ko" ? "계정을 확인하지 못했어요. 다시 로그인해 주세요." : translate(locale, localizedMessages.m944ca3336d23, "We couldn't verify your account. Please log in again.")
       : null);
   const restartOAuthPath = appendLoginContext("/login", { returnTo, locale, intent, entity, authIntent });
   // The sign-in address handed to another browser. Session storage stays behind, so the event tag travels in returnTo.
@@ -438,10 +438,10 @@ export function LoginPage({
       </Link>}
       <p className={styles.error} role="status">
         {inAppPrivy
-          ? locale === "ko" ? "브라우저에서 열면 Google 로그인도 할 수 있어요." : translate(locale, localizedMessages.mbrowserGoogle, "Open in your browser to sign in with Google.")
+          ? locale === "ko" ? "브라우저에서 열면 Google 로그인도 할 수 있어요." : translate(locale, localizedMessages.mbrowserGoogle, "Open in your browser to log in with Google.")
           : appleLoginEnabled
-          ? locale === "ko" ? "앱 메뉴에서 ‘브라우저에서 열기’를 선택해 Google 로그인을 계속하거나, 아래 ‘Apple로 계속하기’를 눌러 주세요. 또는 로그인 링크를 복사해 Safari나 Chrome에서 열어 주세요." : translate(locale, localizedMessages.mbrowserHandoffApple, "Choose ‘Open in browser’ in the app menu to continue with Google, or tap Continue with Apple below. Or copy the sign-in link and open it in Safari or Chrome.")
-          : locale === "ko" ? "앱 메뉴에서 ‘브라우저에서 열기’를 선택해 Google 로그인을 계속해 주세요. 또는 로그인 링크를 복사해 Safari나 Chrome에서 열어 주세요." : translate(locale, localizedMessages.mbrowserHandoff, "Choose ‘Open in browser’ in the app menu to continue with Google. Or copy the sign-in link and open it in Safari or Chrome.")}
+          ? locale === "ko" ? "앱 메뉴에서 ‘브라우저에서 열기’를 선택해 Google 로그인을 계속하거나, 아래 ‘Apple로 계속하기’를 눌러 주세요. 또는 로그인 링크를 복사해 Safari나 Chrome에서 열어 주세요." : translate(locale, localizedMessages.mbrowserHandoffApple, "Choose ‘Open in browser’ in the app menu to continue with Google, or tap Continue with Apple below. Or copy the login link and open it in Safari or Chrome.")
+          : locale === "ko" ? "앱 메뉴에서 ‘브라우저에서 열기’를 선택해 Google 로그인을 계속해 주세요. 또는 로그인 링크를 복사해 Safari나 Chrome에서 열어 주세요." : translate(locale, localizedMessages.mbrowserHandoff, "Choose ‘Open in browser’ in the app menu to continue with Google. Or copy the login link and open it in Safari or Chrome.")}
       </p>
       <button className={styles.emailButton} type="button" onClick={async () => {
         try {
@@ -451,7 +451,7 @@ export function LoginPage({
           setLinkCopyState("failed");
         }
       }}>
-        {locale === "ko" ? "로그인 링크 복사" : translate(locale, localizedMessages.mbrowserCopy, "Copy sign-in link")}
+        {locale === "ko" ? "로그인 링크 복사" : translate(locale, localizedMessages.mbrowserCopy, "Copy login link")}
       </button>
       {linkCopyState !== "idle" && <p className={styles.error} role="status">
         {linkCopyState === "copied"
@@ -459,7 +459,7 @@ export function LoginPage({
           : locale === "ko" ? "복사하지 못했어요. 아래 링크를 선택해 직접 복사해 주세요." : translate(locale, localizedMessages.mbrowserCopyFailed, "Couldn't copy the link. Select the link below and copy it manually.")}
       </p>}
       {linkCopyState === "failed" && <label className={styles.browserLink}>
-        <span>{locale === "ko" ? "로그인 링크" : translate(locale, localizedMessages.mbrowserLink, "Sign-in link")}</span>
+        <span>{locale === "ko" ? "로그인 링크" : translate(locale, localizedMessages.mbrowserLink, "Login link")}</span>
         <input readOnly value={handoffLoginUrl()} onFocus={(event) => event.currentTarget.select()} />
       </label>}
     </div>
@@ -473,7 +473,7 @@ export function LoginPage({
             ref={closeButtonRef}
             className={styles.closeButton}
             type="button"
-            aria-label={locale === "ko" ? "로그인 창 닫기" : translate(locale, localizedMessages.m7c0a77cfcd61, "Close sign-in")}
+            aria-label={locale === "ko" ? "로그인 창 닫기" : translate(locale, localizedMessages.m7c0a77cfcd61, "Close login")}
             onClick={() => router.back()}
           >
             <X aria-hidden="true" />
@@ -554,7 +554,7 @@ export function LoginPage({
               ref={closeButtonRef}
               className={styles.closeButton}
               type="button"
-              aria-label={locale === "ko" ? "로그인 창 닫기" : translate(locale, localizedMessages.m7c0a77cfcd61, "Close sign-in")}
+              aria-label={locale === "ko" ? "로그인 창 닫기" : translate(locale, localizedMessages.m7c0a77cfcd61, "Close login")}
               onClick={() => router.back()}
             >
               <X aria-hidden="true" />
@@ -572,7 +572,7 @@ export function LoginPage({
           onClick={() => startOAuthLogin("google")}
         >
           <GoogleMark />
-          <span>{ready || waitingForSdk ? locale === "ko" ? "Google로 계속하기" : translate(locale, localizedMessages.m6655518973dd, "Continue with Google") : locale === "ko" ? "로그인 준비 중" : translate(locale, localizedMessages.mc34b01c121dc, "Preparing sign-in")}</span>
+          <span>{ready || waitingForSdk ? locale === "ko" ? "Google로 계속하기" : translate(locale, localizedMessages.m6655518973dd, "Continue with Google") : locale === "ko" ? "로그인 준비 중" : translate(locale, localizedMessages.mc34b01c121dc, "Preparing login")}</span>
           <ArrowRight />
         </button>}
         {!inAppPrivy && browserHandoffNotice}
@@ -594,7 +594,7 @@ export function LoginPage({
             onClick={() => startOAuthLogin("apple")}
           >
             <AppleMark />
-            <span>{ready ? locale === "ko" ? "Apple로 계속하기" : translate(locale, localizedMessages.m1841b9ffa3a5, "Continue with Apple") : locale === "ko" ? "로그인 준비 중" : translate(locale, localizedMessages.mc34b01c121dc, "Preparing sign-in")}</span>
+            <span>{ready ? locale === "ko" ? "Apple로 계속하기" : translate(locale, localizedMessages.m1841b9ffa3a5, "Continue with Apple") : locale === "ko" ? "로그인 준비 중" : translate(locale, localizedMessages.mc34b01c121dc, "Preparing login")}</span>
             <ArrowRight />
           </button>
         )}

@@ -324,15 +324,15 @@ describe("fan post UI navigation and context", () => {
     expect(screen.getByText(`${typed.length} / 1,000`)).toBeTruthy();
   });
 
-  it("offers a way back to sign in when a comment fails on an expired sign-in", () => {
-    state.mutationError = "Your sign-in has expired. Please sign in again."; state.mutationFailure = "auth";
+  it("offers a way back to log in when a comment fails on an expired login", () => {
+    state.mutationError = "Your login has expired. Please log in again."; state.mutationFailure = "auth";
     render(<FanPostDetail postId={state.post.id as string} locale="en" />);
     const alert = within(document.querySelector("[data-post-comments]") as HTMLElement).getByRole("alert");
-    expect(alert).toHaveTextContent("Your sign-in has expired. Please sign in again.");
-    expect(within(alert).getByRole("link", { name: "Sign in again" }).getAttribute("href")).toContain(encodeURIComponent(`/c/artist/community/${state.post.id as string}`));
+    expect(alert).toHaveTextContent("Your login has expired. Please log in again.");
+    expect(within(alert).getByRole("link", { name: "Log in again" }).getAttribute("href")).toContain(encodeURIComponent(`/c/artist/community/${state.post.id as string}`));
   });
 
-  it("keeps an offline comment failure to its reason without a sign-in link", () => {
+  it("keeps an offline comment failure to its reason without a login link", () => {
     state.mutationError = "You're offline, so this didn't go through. Check your connection and try again."; state.mutationFailure = "offline";
     render(<FanPostDetail postId={state.post.id as string} locale="en" />);
     const alert = within(document.querySelector("[data-post-comments]") as HTMLElement).getByRole("alert");
@@ -593,7 +593,7 @@ describe("from a feed card to the comment box", () => {
     state.authenticated = false;
     state.post = post("Title\\nBody");
     render(<FanPostDetail postId={String(state.post.id)} locale="en" presentation="board" />);
-    expect(within(document.getElementById("comments") as HTMLElement).getByRole("link", { name: /log in|sign in|login/i })).toBeInTheDocument();
+    expect(within(document.getElementById("comments") as HTMLElement).getByRole("link", { name: /log in|log in|login/i })).toBeInTheDocument();
     expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalled();
   });
 });

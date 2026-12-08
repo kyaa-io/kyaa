@@ -31,7 +31,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 const settle = async (ms: number) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); };
 
-it("shows the public ranking as a guest within 6 seconds when sign-in never becomes ready", async () => {
+it("shows the public ranking as a guest within 6 seconds when login never becomes ready", async () => {
   const hook = renderHook(() => useRankingResource("/api/rankings/home", parse));
   expect(hook.result.current.state.status).toBe("loading");
   await settle(6_000);
@@ -62,7 +62,7 @@ it("never shows another member's ranking rows to a new owner", async () => {
   expect(hook.result.current.state).toEqual({ status: "loading" });
 });
 
-it("reads a public group page as a guest within 6 seconds when sign-in never becomes ready", async () => {
+it("reads a public group page as a guest within 6 seconds when login never becomes ready", async () => {
   const hook = renderHook(() => useGroupResource("/api/groups/resolve/kyaa", parse));
   expect(hook.result.current.loading).toBe(true);
   await settle(6_000);
@@ -81,7 +81,7 @@ it("ends a member group read in the error state within 6 seconds when the token 
 });
 
 // prod 2026-11-12 13:11: Privy signed in long before our session exchange finished; the home ranking ended in its error state.
-it("reads the public ranking as a guest while a new sign-in is still being exchanged, then re-reads it as the member", async () => {
+it("reads the public ranking as a guest while a new login is still being exchanged, then re-reads it as the member", async () => {
   Object.assign(auth, { ready: true, authenticated: true, user: { id: "member-1" }, getAccessToken: async () => "token" });
   Object.assign(session, { ready: false, ownerId: "member-1", generation: 1 });
   const hook = renderHook(() => useRankingResource("/api/rankings/home", parse));

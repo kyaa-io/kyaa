@@ -79,7 +79,7 @@ const copy = {
   en: {
     passports: "My Passports", discover: "Discover artists", open: "Open Passport",
     emptyTitle: "No Passports yet", emptyAction: "Find artists to verify",
-    retry: "Try again", loadError: "We couldn’t load your records.", loadErrorBody: "Please try again shortly. Your saved records are safe.", login: "Sign in to view my records",
+    retry: "Try again", loadError: "We couldn’t load your records.", loadErrorBody: "Please try again shortly. Your saved records are safe.", login: "Log in to view my records",
     issued: "Issued", score: "Fan Score", stamps: "Stamps", digital: "Record registration status", pending: "Registering your record", complete: "Record registration is complete", needsHelp: "Check the record registration status",
     stampBook: "Stamp Book", activity: "Recent activity", noActivity: "No activity yet", 
     emptySlot: "Waiting for your next moment", earned: "View earned Stamp",

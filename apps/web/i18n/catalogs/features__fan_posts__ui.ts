@@ -78,7 +78,7 @@ export const contentMessages = {
     "comments": "Comments",
     "reply": "Reply",
     "send": "Post",
-    "login": "Sign in to join",
+    "login": "Log in to join",
     "loading": "Loading…",
     "retry": "Retry",
     "failed": "Could not complete this. Please try again.",
@@ -114,9 +114,9 @@ export const contentMessages = {
     "memberRequired": "An issued Passport for this artist is required.",
     "photoUploading": "Uploading photos…",
     "photoUploadFailed": "Could not upload the photos. Please try again.",
-    "sessionExpired": "Your sign-in has expired. Please sign in again.",
+    "sessionExpired": "Your login has expired. Please log in again.",
     "offline": "You're offline, so this didn't go through. Check your connection and try again.",
-    "signInAgain": "Sign in again"
+    "signInAgain": "Log in again"
   },
   "ja": {
     "community": "ファンコミュニティ",
