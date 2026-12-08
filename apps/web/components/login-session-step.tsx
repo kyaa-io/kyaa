@@ -34,10 +34,10 @@ function stepCopy(locale: AppLocale, error: string): { title: string; descriptio
         description: "로그아웃한 뒤 이메일 공유가 가능한 계정으로 다시 로그인해 주세요.",
       }, mn: {
         title: "We couldn't find a verified email for this account.",
-        description: "Sign out, then choose an account that can share a verified email.",
+        description: "Log out, then choose an account that can share a verified email.",
       }, en: {
         title: "We couldn't find a verified email for this account.",
-        description: "Sign out, then choose an account that can share a verified email.",
+        description: "Log out, then choose an account that can share a verified email.",
       }, ...additionalLocales((translationLocale) => ({
         title: localizedMessages.mf07a6ae0e0e2[translationLocale],
         description: localizedMessages.mb087ac335c7a[translationLocale],

@@ -2958,7 +2958,7 @@
     "id": "components/login-page:inline.mdf0d2498232a.title"
   },
   "mb087ac335c7a": {
-    "en": "Sign out, then choose an account that can share a verified email.",
+    "en": "Log out, then choose an account that can share a verified email.",
     "ko": "로그아웃한 뒤 이메일 공유가 가능한 계정으로 다시 로그인해 주세요.",
     "source": "components/login-page",
     "id": "components/login-page:inline.mdf0d2498232a.description"
@@ -17244,7 +17244,7 @@
     "id": "features/groups/ui/group-header-account:accountOpenPage"
   },
   "accountLogout": {
-    "en": "Sign out",
+    "en": "Log out",
     "ko": "로그아웃",
     "source": "features/groups/ui/group-header-account",
     "id": "features/groups/ui/group-header-account:accountLogout"
