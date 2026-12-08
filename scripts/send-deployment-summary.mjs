@@ -7,7 +7,8 @@ export const hash = value => createHash('sha256').update(JSON.stringify(value)).
 const manifestHashes = {
   "deployment-notice-summary-1113.json": "25831c5f084a72adf8e5741b022b9645b02fc71671ea59cd0fc4b43e36eb5013",
   "deployment-notice-summary-1116.json": "54579b4aff5106da322654c256c67caa685e488c4d66468262d7388fafa018f9",
-  "deployment-notice-summary-1124.json": "bf1228d53a04807019d8f73b5543d0db71193e1f3b6e86da0bd4973dfd5133f1"
+  "deployment-notice-summary-1124.json": "bf1228d53a04807019d8f73b5543d0db71193e1f3b6e86da0bd4973dfd5133f1",
+  "deployment-notice-summary-1202.json": "6c72286729d72b3a5b5fe00a370f05f0b29f55e5914e3744024b90ec3ca2ef39"
 };
 export function loadSummaryManifest(name = 'deployment-notice-summary-1113.json') {
  if(!Object.hasOwn(manifestHashes,name))throw new Error('UNKNOWN_SUMMARY_MANIFEST');
