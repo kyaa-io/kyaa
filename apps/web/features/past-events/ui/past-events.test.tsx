@@ -29,7 +29,7 @@ it("제보 196513: 지난 이벤트 카드는 실제 사진만 쓰고 진행 상
   expect(container.querySelectorAll("[data-past-event-viral]")).toHaveLength(0);
 });
 
-it("제보 196513·196554: 출연 숏츠·릴스는 크리에이터가 모델로 나온 광고 게시물만, 실제 주소와 썸네일로 새 창에 잇는다", () => {
+it("제보 196513·196554: 출연 숏츠·릴스는 광고 릴스와 지정된 행사 게시물을 실제 주소와 썸네일로 새 창에 잇는다", () => {
   const { container } = render(<GoodsShorts locale="ko" />);
   expect(screen.getByRole("region", { name: "출연 숏츠·릴스" })).toBeTruthy();
   for (const short of SHOWCASE_SHORTS) {
@@ -43,8 +43,9 @@ it("제보 196513·196554: 출연 숏츠·릴스는 크리에이터가 모델로
     expect(link.getAttribute("data-ad-placement")).toBe(short.ad ? "past_events_video" : null);
     expect(Boolean(within(link).queryByText("광고"))).toBe(Boolean(short.ad));
   }
-  // 광고 게시물만 둔다(후기·경품 안내 같은 일반 게시물은 넣지 않는다).
-  expect(SHOWCASE_SHORTS.every(short => short.ad !== null)).toBe(true);
+  const banksy = container.querySelector('[data-showcase-short="elina-banksy"]');
+  expect(banksy).toHaveAttribute("href", "https://www.instagram.com/p/Ddg0BMWky_q/?img_index=1");
+  expect(banksy).not.toHaveAttribute("data-ad-banner");
   expect(SHOWCASE_SHORTS.map(short => short.href).every(href => /^https:\/\/www\.instagram\.com\//.test(href))).toBe(true);
 });
 

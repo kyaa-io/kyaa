@@ -27,7 +27,8 @@ export function GoodsShorts({ locale }: { locale: AppLocale }) {
   return <section className={styles.section} aria-label={title} data-goods-shorts>
     <FanSectionHeader title={title} />
     <ul className={styles.grid}>{SHOWCASE_SHORTS.map((short, index) => {
-      const name = creatorName(short.creator.slug, locale);
+      const eventTitle = pastEventTitle(locale, short.eventKey);
+      const title = short.eventKey === "elina-banksy" ? eventTitle : `${creatorName(short.creator.slug, locale)} · ${eventTitle}`;
       return <li key={short.key} data-row className={styles.item} style={enter(index)}>
         <FanSurface as="div" appearance="list" className={styles.card}>
           <Link className={styles.link} href={short.href as Route} target="_blank" rel="noopener noreferrer" data-showcase-short={short.key}
@@ -35,10 +36,10 @@ export function GoodsShorts({ locale }: { locale: AppLocale }) {
             {...(short.ad ? { "data-ad-banner": short.ad.id, "data-ad-advertiser": short.ad.advertiser, "data-ad-placement": "past_events_video" } : {})}>
             <span className={styles.reel}>
               <img src={short.image} alt="" width={640} height={800} loading="lazy" />
-              <span className={styles.play} aria-hidden="true"><FanIcon icon={Play} filled /></span>
+              {short.format !== "carousel" ? <span className={styles.play} aria-hidden="true"><FanIcon icon={Play} filled /></span> : null}
             </span>
             <span className={styles.panel}>
-              <FanText as="strong" role="item" className={styles.name}>{`${name} · ${pastEventTitle(locale, short.eventKey)}`}</FanText>
+              <FanText as="strong" role="item" className={styles.name}>{title}</FanText>
               <span className={styles.meta}>
                 <FanText as="span" role="meta">Instagram</FanText>
                 {short.ad ? <FanTag tone="neutral" size="sm">{pastEventsText(locale, "ad")}</FanTag> : null}

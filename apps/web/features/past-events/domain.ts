@@ -26,7 +26,7 @@ export type PastEvent = Readonly<{
   endsOn: string;
   /** 이 행사의 실제 사진·포스터·화면(캐릭터·일러스트 금지, DESIGN.md "실제 이미지가 먼저"). */
   images: readonly PastEventImage[];
-  /** 공개 공지·보도에서 확인한 수치. */
+  /** 공개 자료 또는 행사 기록에서 확인한 수치. */
   facts: readonly PastEventMetric[];
 }>;
 
@@ -50,15 +50,14 @@ export const PAST_EVENTS: readonly PastEvent[] = [
   { key: "x-open", startsOn: "2026-11-16", endsOn: "2026-11-17", images: [{ src: `${IMG}x-mission/key-visual.webp` }], facts: [] },
   // 당첨 104명 = 공개 당첨 공지(2026.10.30): 스타벅스 1만원 89명 + 안동참마요거트 15명.
   { key: "runmusic", startsOn: "2026-10-24", endsOn: "2026-10-24", images: [{ src: `${IMG}runmusic/official-brand.webp` }], facts: [{ kind: "winners", value: 104 }, CHANGHA_RUNMUSIC_INSTAGRAM[0]] },
-  // 업계 관계자 70여 명 = 공개 보도(한국경제 2026.10.29, 공지 kyaa-wave-bloomingbit-1029).
-  { key: "kyaa-wave", startsOn: "2026-10-22", endsOn: "2026-10-22", images: [{ src: `${IMG}kyaa-wave/dragon-hill-lodge-exterior.jpg` }], facts: [{ kind: "guests", value: 70 }] },
+  // RSVP 참석 84명(2026.12.08 사용자 확정).
+  { key: "kyaa-wave", startsOn: "2026-10-22", endsOn: "2026-10-22", images: [{ src: `${IMG}kyaa-wave/dragon-hill-lodge-exterior.jpg` }], facts: [{ kind: "guests", value: 84 }] },
   { key: "kyaa-wave-fanpage", startsOn: "2026-10-21", endsOn: "2026-10-22", images: [{ src: `${IMG}kyaa-wave/changha-landscape.webp`, position: "30% 40%" }], facts: [] },
   { key: "elina-banksy", startsOn: "2026-09-18", endsOn: "2026-10-07", images: [{ src: `${IMG}raffles/elina-prize-collection-20260912.webp` }], facts: [ELINA_BANKSY_INSTAGRAM[0]] },
 ];
 
 /**
- * 굿즈 탭의 '출연 숏츠·릴스'(제보 196513, 196554 "크리에이터가 모델로서 인스타나 유튜브로 광고하는 숏츠·릴스"). 크리에이터가 브랜드 모델로 나온 광고 게시물만, 실제 게시물 주소와 그 게시물의 공개 썸네일이 있는 것만 둔다.
- * 후기·경품 안내 같은 일반 게시물(엘리나 × 뱅크시 등)은 넣지 않는다.
+ * 굿즈 탭의 '출연 숏츠·릴스'(제보 196513, 196554 "크리에이터가 모델로서 인스타나 유튜브로 광고하는 숏츠·릴스"). 크리에이터의 브랜드 광고 및 제보 #731에서 지정한 뱅크시 행사 게시물을 공개 썸네일과 함께 둔다.
  * 썸네일은 크리에이터 본인 인스타 게시물의 공개 화면이다(JKENT 계약, 결정 L143). 광고(#광고) 게시물은 측정 ID와 광고주를 함께 둔다.
  */
 export type ShowcaseShort = Readonly<{
@@ -69,10 +68,12 @@ export type ShowcaseShort = Readonly<{
   eventKey: PastEventKey;
   href: string;
   image: string;
+  format?: "carousel";
   ad: Readonly<{ id: string; advertiser: string }> | null;
 }>;
 export const SHOWCASE_SHORTS: readonly ShowcaseShort[] = [
   { key: "changha-runmusic", creator: { slug: "changha" }, eventKey: "runmusic", href: "https://www.instagram.com/reel/DebwTL8JOgz/", image: `${IMG}past-events/reel-changha-runmusic-20261202.webp`, ad: { id: PAST_EVENT_AD_IDS.runmusicVideo, advertiser: "runmusic" } },
+  { key: "elina-banksy", creator: { slug: "elina" }, eventKey: "elina-banksy", href: "https://www.instagram.com/p/Ddg0BMWky_q/?img_index=1", image: `${IMG}past-events/elina-banksy-instagram-20261208.webp`, format: "carousel", ad: null },
 ];
 
 /**
