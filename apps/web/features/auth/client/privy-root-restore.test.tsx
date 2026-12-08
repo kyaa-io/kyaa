@@ -33,7 +33,7 @@ beforeEach(async () => {
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-it("keeps a visitor signed in from the server cookie, and is not ready until the server has answered", async () => {
+it("keeps a visitor logged in from the server cookie, and is not ready until the server has answered", async () => {
   fetcher.mockImplementation(async () => answer());
   mount();
   expect(auth().ready).toBe(false);
@@ -61,14 +61,14 @@ it("stays signed out when the server refuses the cookie", async () => {
   expect(readFanSessionHint()).toBeNull();
 });
 
-it("does not restore on the login page, where a sign-in in progress needs Privy's token", () => {
+it("does not restore on the login page, where a login in progress needs Privy's token", () => {
   nav.path = "/login";
   mount();
   expect(auth()).toMatchObject({ ready: true, authenticated: false });
   expect(fetcher).not.toHaveBeenCalled();
 });
 
-it("leaves a live Privy sign-in alone", () => {
+it("leaves a live Privy login alone", () => {
   sdk.authenticated = true; sdk.user = { id: "did:privy:other", linkedAccounts: [] };
   try { mount(); expect(auth()).toMatchObject({ ready: true, authenticated: true, user: { id: "did:privy:other" } }); expect(fetcher).not.toHaveBeenCalled(); }
   finally { sdk.authenticated = false; sdk.user = null; }

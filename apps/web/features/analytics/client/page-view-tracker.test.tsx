@@ -49,7 +49,7 @@ describe("PageViewTracker", () => {
     expect(calls()[0][0].properties).toMatchObject({ entry: false, channel: "internal" });
   });
 
-  it("waits for the session, then records a signed-in screen as the member's, and signing in keeps the tab one visit", async () => {
+  it("waits for the session, then records a signed-in screen as the member's, and logging in keeps the tab one visit", async () => {
     auth.ready = false;
     const view = render(<PageViewTracker />);
     expect(record).not.toHaveBeenCalled();

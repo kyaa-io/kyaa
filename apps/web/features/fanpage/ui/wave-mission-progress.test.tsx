@@ -37,7 +37,7 @@ describe("Wave mission progress integration", () => {
     screen.getByRole("button", { name: "Post cheer" }).click();
     expect(state.retry).toHaveBeenCalledOnce();
   });
-  it("offers sign-in with the original locale and never fetches as a guest", () => {
+  it("offers login with the original locale and never fetches as a guest", () => {
     state.authenticated = false;
     render(<WaveMissionProgress locale="ja" />);
     expect(state.read).toHaveBeenCalledWith(null);

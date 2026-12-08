@@ -215,7 +215,7 @@ const copy = {
 
       submit: "Verify attendance",
       pending: "Checking attendance",
-      signIn: "Sign in to verify attendance",
+      signIn: "Log in to verify attendance",
       passport: "Create a Fan Passport before joining.",
       issuePassport: "Get your Fan Passport",
       beforeLive: "You can enter the Fan Code once the LIVE starts.",
@@ -227,7 +227,7 @@ const copy = {
       rateLimited: "Too many attempts. Try again in {time}.",
       unavailable: "Attendance can’t be verified right now. Try again shortly.",
       wallet: "Your Passport is still getting ready. Try again shortly.",
-      authenticationRequired: "Your sign-in expired. Please sign in again.",
+      authenticationRequired: "Your login expired. Please log in again.",
       successTitle: "Your LIVE attendance is recorded",
       successHelper: "You earned an Attendance Stamp, +3 Fan Score, and 2 raffle tickets.",
       replay: "Your completed attendance record was safely retrieved.",
@@ -236,7 +236,7 @@ const copy = {
     steps: ["Reserve", "Watch LIVE", "Fan Code", "Survey", "Stamp"],
     action: {
       reservation_upcoming: "Reservations open soon",
-      sign_in_to_reserve: "Sign in",
+      sign_in_to_reserve: "Log in",
       verify_fan: "Verify fan status",
       reserve: "Reserve a spot",
       reserved: "Reserved",
@@ -285,7 +285,7 @@ const copy = {
       
       submit: "Verify attendance",
       pending: "Checking attendance",
-      signIn: "Sign in to verify attendance",
+      signIn: "Log in to verify attendance",
       passport: "Create a Fan Passport before joining.",
       issuePassport: "Get your Fan Passport",
       beforeLive: "You can enter the Fan Code once the LIVE starts.",
@@ -297,7 +297,7 @@ const copy = {
       rateLimited: "Too many attempts. Try again in {time}.",
       unavailable: "Attendance can’t be verified right now. Try again shortly.",
       wallet: "Your Passport is still getting ready. Try again shortly.",
-      authenticationRequired: "Your sign-in expired. Please sign in again.",
+      authenticationRequired: "Your login expired. Please log in again.",
       successTitle: "Your LIVE attendance is recorded",
       successHelper: "You earned an Attendance Stamp, +3 Fan Score, and 2 raffle tickets.",
       replay: "Your completed attendance record was safely retrieved.",
@@ -306,7 +306,7 @@ const copy = {
     steps: ["Reserve", "Watch LIVE", "Fan Code", "Survey", "Stamp"],
     action: {
       reservation_upcoming: "Reservations open soon",
-      sign_in_to_reserve: "Sign in",
+      sign_in_to_reserve: "Log in",
       verify_fan: "Verify fan status",
       reserve: "Reserve a spot",
       reserved: "Reserved",

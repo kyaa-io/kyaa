@@ -176,7 +176,7 @@ describe("account unavailable (403 FAN_ACCOUNT_UNAVAILABLE)", () => {
     expect(readFanSessionHint()?.pid).toBe(pid);
   });
 
-  it("a plain 403 (provider must sign in again) or a 503 does not stop later attempts", async () => {
+  it("a plain 403 (provider must log in again) or a 503 does not stop later attempts", async () => {
     fetcher.mockResolvedValueOnce(new Response(null, { status: 403 }));
     await renewFanSession(async () => "privy", pid);
     fetcher.mockResolvedValueOnce(new Response(null, { status: 503 }));

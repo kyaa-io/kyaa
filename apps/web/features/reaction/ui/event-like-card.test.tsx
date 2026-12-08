@@ -75,7 +75,7 @@ describe("EventLikeCard", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("sends a guest through the same sign-in flow as the chip and returns to the card", async () => {
+  it("sends a guest through the same login flow as the chip and returns to the card", async () => {
     privy.authenticated = false;
     privy.user = undefined;
     stubServer();

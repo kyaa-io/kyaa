@@ -106,7 +106,7 @@ it("audit 8: a signed-in non-member sees the same names and a join action",async
 });
 it("audit 5: my pages holds locked rows, attendance is not a second emphasis, login links keep locale",async()=>{
  render(<GroupDirectory locale="en"/>);
- const links=await screen.findAllByRole("link",{name:"Sign in"});
+ const links=await screen.findAllByRole("link",{name:"Log in"});
  expect(links[0].getAttribute("href")).toContain("locale=en");expect(returnTo(links[0])).toContain("/pages/groups?");
  const attendance=screen.getByRole("link",{name:/attendance|check.?in/i});
  expect(attendance.getAttribute("href")).toContain("/login?");expect(attendance.className).not.toMatch(/primary/);

@@ -33,10 +33,10 @@ export const accountDeletionCopy = {
   get mn() { return this.en; },
   en: {
     title: "Delete your kyaa account",
-    description: "How to request deletion of your account and personal data in kyaa, operated by Sallylab Inc. You can read this page without signing in.",
+    description: "How to request deletion of your account and personal data in kyaa, operated by Sallylab Inc. You can read this page without logging in.",
     requestHeading: "How to request deletion",
-    appRequest: "Sign in to kyaa and open Passport → Settings → Delete account. Read the deletion notice, select the confirmation checkbox, then press Delete account. Your account is disabled when the request is accepted.",
-    emailRequest: "If you cannot sign in, email the address below with your account email address and a request to delete your account. We may ask you to verify ownership. Do not send your password or verification codes.",
+    appRequest: "Log in to kyaa and open Passport → Settings → Delete account. Read the deletion notice, select the confirmation checkbox, then press Delete account. Your account is disabled when the request is accepted.",
+    emailRequest: "If you cannot log in, email the address below with your account email address and a request to delete your account. We may ask you to verify ownership. Do not send your password or verification codes.",
     deletedHeading: "Data deleted or erased",
     deleted: "We delete or erase your login account, email, nickname, profile, contact details, connected authentication details, notification subscriptions, private reward recipient details and uploaded files. Your posts, comments, support inquiries, survey free-text answers and DM text are removed or replaced with deleted content.",
     retainedHeading: "Records retained and retention periods",

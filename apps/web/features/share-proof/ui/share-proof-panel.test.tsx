@@ -80,7 +80,7 @@ it("says a repeated own post was already sent", async () => {
   await waitFor(() => expect(h.toast).toHaveBeenCalledWith({ title: "이미 인증한 게시물이에요.", tone: "neutral" }));
 });
 
-it("keeps the dialog for a signed-out fan with a sign-in action and no list read", () => {
+it("keeps the dialog for a signed-out fan with a login action and no list read", () => {
   h.authenticated = false;
   render(<ShareProofTile slug="elina" locale="ko" />);
   expect(screen.getByRole("dialog", { name: "SNS 공유 인증" })).toBeInTheDocument();

@@ -63,7 +63,7 @@ function errorCopy(error: unknown, locale: Locale) {
     COMMUNITY_STAMP_WALLET_NOT_READY: { ko: "스탬프를 받을 준비 중이에요. 잠시 후 다시 시도해 주세요.", get mn() { return this.en; }, en: "Your Stamps are getting ready. Please try again shortly." ,
   ...additionalLocales((translationLocale) => (localizedMessages.mf7203cb5f875[translationLocale]))
 },
-    AUTHENTICATION_REQUIRED: { ko: "다시 로그인해 주세요.", get mn() { return this.en; }, en: "Please sign in again." ,
+    AUTHENTICATION_REQUIRED: { ko: "다시 로그인해 주세요.", get mn() { return this.en; }, en: "Please log in again." ,
   ...additionalLocales((translationLocale) => (localizedMessages.m2de144ed728f[translationLocale]))
 },
   };

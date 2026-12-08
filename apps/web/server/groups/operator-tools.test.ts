@@ -32,7 +32,7 @@ describe("B8 operator members", () => {
     expect((await s.handler("operator-members", get(`/api${query}`), { id: page })).status).toBe(400);
     expect(s.rpc).not.toHaveBeenCalled();
   });
-  it("U1 requires sign-in", async () => { const s = setup(); expect((await s.handler("operator-members", get("/api", null), { id: page })).status).toBe(401); expect(s.rpc).not.toHaveBeenCalled(); });
+  it("U1 requires login", async () => { const s = setup(); expect((await s.handler("operator-members", get("/api", null), { id: page })).status).toBe(401); expect(s.rpc).not.toHaveBeenCalled(); });
   it.each([["GROUPS_FORBIDDEN", 403], ["GROUPS_NOT_FOUND", 404], ["GROUPS_RATE_LIMITED", 429]])("maps %s", async (code, status) => {
     const s = setup(); s.rpc.mockRejectedValue(new Error(code));
     const r = await s.handler("operator-members", get("/api"), { id: page });

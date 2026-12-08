@@ -78,7 +78,7 @@ const copy = {
       ADMIN_DIRECTORY_LAST_ADMIN: "The last active admin cannot be demoted or have access revoked.",
       ADMIN_DIRECTORY_CONFLICT: "Another administrator updated this record first. Refresh the list and try again.",
       ADMIN_DIRECTORY_UNAVAILABLE: "Admin management is unavailable. Try again later.",
-      FORBIDDEN: "You do not have permission to manage administrators.", UNAUTHENTICATED: "Admin sign-in is required.",
+      FORBIDDEN: "You do not have permission to manage administrators.", UNAUTHENTICATED: "Admin login is required.",
     },
   },
 } as const;

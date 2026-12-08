@@ -52,7 +52,7 @@ const copy = {
     empty: "No raffle entries yet",
     emptyHelp: "After you use raffle tickets, results and collection status will appear here.",
     browse: "Browse raffles",
-    login: "Sign in to view raffle history",
+    login: "Log in to view raffle history",
     more: "Load earlier entries",
     moreError: "We couldn’t load earlier entries.",
   },

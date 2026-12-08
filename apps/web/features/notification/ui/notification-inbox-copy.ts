@@ -38,7 +38,7 @@ const copy: Record<AppLocale, Copy> = {
     title: "Notifications", readAll: "Mark all read", settings: "Notification settings", close: "Close", filter: "Notification type",
     chips: { all: "All", favorite: "Favorite", stamp: "Stamps & points", friend: "Friends", system: "System" },
     today: "Today", empty: "No notifications yet.", chipEmpty: "No notifications of this type.", loadError: "We couldn't load notifications.", retry: "Try again", readFailed: "Couldn't mark it as read",
-    action: "Enter", expand: "Expand", collapse: "Collapse", unread: (n) => `Unread ${n}`, signIn: "Sign in to see your notifications here.", more: "Show more",
+    action: "Enter", expand: "Expand", collapse: "Collapse", unread: (n) => `Unread ${n}`, signIn: "Log in to see your notifications here.", more: "Show more",
     stampBundle: (n) => `You received ${n} stamps`, bundle: (t, n) => `${t} and ${n} more`,
     said: {
       reply: "{a} commented on “{t}”", replyNoTarget: "{a} commented on your post",

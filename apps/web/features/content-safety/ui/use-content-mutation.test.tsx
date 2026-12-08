@@ -28,7 +28,7 @@ it("posts a comment without throwIfAborted and still stops after unmount", async
   }
 });
 
-it("tells an expired sign-in apart and asks to sign in again", async () => {
+it("tells an expired login apart and asks to log in again", async () => {
   const fetcher = vi.fn().mockResolvedValue(Response.json({ error: { code: "UNAUTHENTICATED" } }, { status: 401 }));
   vi.stubGlobal("fetch", fetcher);
   try {

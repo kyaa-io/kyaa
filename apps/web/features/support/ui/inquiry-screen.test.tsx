@@ -38,7 +38,7 @@ describe("CS inquiry screens", () => {
   it("returns a guest to their exact inquiry after login and never loads private data", () => {
     auth.authenticated = false;
     render(<InquiryScreen locale="en" id={id} />);
-    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", expect.stringContaining(encodeURIComponent(`/my/inquiries/${id}?locale=en`)));
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", expect.stringContaining(encodeURIComponent(`/my/inquiries/${id}?locale=en`)));
     expect(fetcher).not.toHaveBeenCalled();
   });
   it("shows the inquiry list heading without a description under it", async () => {

@@ -39,7 +39,7 @@ const copy = {
     "community": "Join the community",
     "complete": "You have completed all participation requirements.",
     "entered": "You entered. Get a Fan Passport and join the community.",
-    "error": "Could not enter. Check the entry period and your sign-in status.",
+    "error": "Could not enter. Check the entry period and your login status.",
     "art": "Pink hearts and ribbons"
   },
   "ja": {

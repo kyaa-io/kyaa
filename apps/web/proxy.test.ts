@@ -326,7 +326,7 @@ describe("storage upload CSP outside AWS hosting", () => {
     expect(response.headers.get("Content-Security-Policy")).toContain("https://byus-dev-private.s3.ap-northeast-2.amazonaws.com/mobile-media/");
     expect(response.headers.get("Content-Security-Policy")).not.toContain("https://*.s3");
   });
-  it.each([["cognito", false], ["privy", true]] as const)("opens the Privy sign-in origins only in privy mode (AUTH_PROVIDER=%s)", (authProvider, opened) => {
+  it.each([["cognito", false], ["privy", true]] as const)("opens the Privy login origins only in privy mode (AUTH_PROVIDER=%s)", (authProvider, opened) => {
     vi.stubEnv("HOSTING_PROVIDER", "");
     vi.stubEnv("AWS_STORAGE_ENABLED", "true");
     vi.stubEnv("AUTH_PROVIDER", authProvider);

@@ -131,8 +131,8 @@ try {
 
   const guest = await contexts.guest.newPage();
   await guest.goto(`${baseURL}/my/inquiries?locale=en`);
-  await expect(guest.getByRole("heading", { name: "Sign in to contact us." })).toBeVisible();
-  await expect(guest.getByRole("link", { name: "Sign in", exact: true })).toHaveAttribute("href", /returnTo=/);
+  await expect(guest.getByRole("heading", { name: "Log in to contact us." })).toBeVisible();
+  await expect(guest.getByRole("link", { name: "Log in", exact: true })).toHaveAttribute("href", /returnTo=/);
   const other = await contexts.other.newPage();
   await other.goto(`${baseURL}/my/inquiries/${id}?locale=en`);
   await expect(other.getByText("Inquiry not found.")).toBeVisible();

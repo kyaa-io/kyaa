@@ -47,7 +47,7 @@ const copy = {
     loading: "Checking your attendance.",
     loadError: "We couldn’t load your check-ins.",
     retry: "Try again",
-    login: "Sign in to check in",
+    login: "Log in to check in",
     action: "Check in today",
     pending: "Checking in…",
     earned: "Checked in today",
@@ -55,7 +55,7 @@ const copy = {
     already: "You’ve already checked in today.",
     failed: "We couldn’t check you in. Please try again.",
     wallet: "Your check-in Stamp is getting ready. Please try again shortly.",
-    auth: "Please check your sign-in and try again.",
+    auth: "Please check your login and try again.",
     count: (value: number) => `${value} check-in${value === 1 ? "" : "s"} this month`,
   },
 

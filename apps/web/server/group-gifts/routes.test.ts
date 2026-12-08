@@ -3,7 +3,7 @@ vi.mock("server-only", () => ({}));
 import { AuthError } from "@/features/auth/domain/auth-errors";
 import { createGroupGiftHandler } from "./routes";
 const actor="e9200000-0000-4000-8000-000000000001", page="e9200000-0000-4000-8000-000000000002", application="e9200000-0000-4000-8000-000000000003";
-const rpc=vi.fn(), authorize=vi.fn(async(token:string|null)=>{if(token!=="Bearer valid")throw new AuthError("AUTHENTICATION_REQUIRED",401,"Sign in");return {appUserId:actor};});
+const rpc=vi.fn(), authorize=vi.fn(async(token:string|null)=>{if(token!=="Bearer valid")throw new AuthError("AUTHENTICATION_REQUIRED",401,"Log in");return {appUserId:actor};});
 const authorizeAdmin=vi.fn(async()=>({appUserId:actor,allowlistId:page,email:"reviewer@example.test",role:"viewer" as const}));
 const handle=createGroupGiftHandler({rpc,authorize,authorizeAdmin});
 const fields={requestId:application,name:"Gift",imageAssetId:application,quantity:10,providerName:"Provider",fulfillmentMethod:"on_site_pickup",fulfillmentDescription:"At venue",conditions:""};

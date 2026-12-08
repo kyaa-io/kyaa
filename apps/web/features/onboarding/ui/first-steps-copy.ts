@@ -23,7 +23,7 @@ const en: typeof ko = {
   bannerTitle: "First steps on kyaa",
   start: "Start",
   resume: "Continue",
-  login: "Sign in",
+  login: "Log in",
   allDone: "Go to Fan activity",
   progressLabel: "First steps progress",
   done: "Done",

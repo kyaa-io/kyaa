@@ -73,7 +73,7 @@ const copy = {
     error: "We couldn’t load your raffle result.",
     errorHelp: "Try checking again. A failed request does not mean you were not selected.",
     retry: "Check again",
-    login: "Sign in to check my raffle result",
+    login: "Log in to check my raffle result",
     notEntered: "No entry found",
     notEnteredHelp: "You did not use any raffle tickets for this benefit.",
     cheerNotEnteredHelp: "You have not entered yet. Post a cheer during the event to enter automatically. No tickets are used.",

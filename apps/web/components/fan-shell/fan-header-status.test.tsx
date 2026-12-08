@@ -109,7 +109,7 @@ describe("header capsule", () => {
     expect(screen.queryByText(/1,260|Current favorite/)).not.toBeInTheDocument();
   });
 
-  it("signed in without a favorite keeps the compact capsule with points only — no illustration, no join prompt", () => {
+  it("logged in without a favorite keeps the compact capsule with points only — no illustration, no join prompt", () => {
     state.bias = { status: "empty", selected: null, unverified: null, options: [], select: vi.fn(), retry: vi.fn() };
     render(<FanHeaderStatus locale="ko" />);
     expect(milesLink()).toHaveAttribute("href", "/benefits?locale=ko");

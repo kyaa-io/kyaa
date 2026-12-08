@@ -45,9 +45,9 @@ export function OperatorAccessState({ status, locale, channelId }: { status: "lo
   const returnQuery = returnParams.size ? `?${returnParams}` : "";
   const actionHref: string = status === "unauthenticated" ? String(fanLoginHref(locale, `${pathname}${returnQuery}`)) : "/";
   const title = status === "loading" ? (ko ? "채널 운영 권한 확인 중" : "Checking channel access")
-    : status === "unauthenticated" ? (ko ? "로그인이 필요합니다" : "Sign-in required")
+    : status === "unauthenticated" ? (ko ? "로그인이 필요합니다" : "Login required")
       : (ko ? "채널 운영 권한이 없습니다" : "No channel operator access");
-  return <main className={styles.accessPage}><section className={styles.accessPanel} aria-live="polite"><h1>{title}</h1>{status !== "loading" && <Link className={styles.primaryLink} href={actionHref as Route}>{status === "unauthenticated" ? (ko ? "로그인" : "Sign in") : (ko ? "홈으로" : "Home")}</Link>}</section></main>;
+  return <main className={styles.accessPage}><section className={styles.accessPanel} aria-live="polite"><h1>{title}</h1>{status !== "loading" && <Link className={styles.primaryLink} href={actionHref as Route}>{status === "unauthenticated" ? (ko ? "로그인" : "Log in") : (ko ? "홈으로" : "Home")}</Link>}</section></main>;
 }
 
 export function OperatorHome({ locale, channelId }: { locale: Locale; channelId?: string }) {

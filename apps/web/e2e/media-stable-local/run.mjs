@@ -123,6 +123,6 @@ try {
   }
   // The same notice as a Korean reader sees it (no translation), for the point badges alone.
   { Object.assign(state, { noticeReaction: null, noticeLikes: 2 }); const { context, page } = await open(browser, 'notice&locale=ko', 390); await assertEventually(async () => (await page.locator('[data-earn-badge="corner"]').count()) === 3, 'ko notice: three point badges'); await page.waitForFunction(() => [...document.querySelectorAll('article img[width="960"]')].every(node => node.complete && node.naturalWidth > 0)); await page.screenshot({ path: path.join(out, 'notice-points-ko-390.png'), fullPage: true }); await context.close(); }
-  await writeFile(path.join(out, 'evidence.json'), JSON.stringify({ scope: 'Real post detail and notice detail in Chromium; synthetic sign-in and API answers', checks: evidence }, null, 2));
+  await writeFile(path.join(out, 'evidence.json'), JSON.stringify({ scope: 'Real post detail and notice detail in Chromium; synthetic login and API answers', checks: evidence }, null, 2));
   console.log('PASS post detail and notice detail at 390/1440: click, focus re-read, original/translation switch, like, dislike keep the same photo nodes with 0 new media requests');
 } finally { await browser.close(); await server.close(); }

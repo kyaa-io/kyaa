@@ -9,7 +9,7 @@ import tierMarksSqlAnswer from "./stamp-tier-marks-sql-response.json";
 const owner = "11111111-1111-4111-8111-111111111111";
 const rpc = vi.fn();
 const authorize = vi.fn(async (header: string | null) => {
-  if (header !== "Bearer valid") throw new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in");
+  if (header !== "Bearer valid") throw new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in");
   return { appUserId: owner };
 });
 const api = createCommunityStampHandlers({ rpc, authorize });

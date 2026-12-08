@@ -56,7 +56,7 @@ describe("login page (Cognito)", () => {
     expect(switches).toHaveLength(1);
     expect(switches[0]).toHaveAccessibleName("언어 선택, 현재 한국어");
   });
-  it("keeps the first screen for sign-in with the compact footer (login-space-1113)", () => {
+  it("keeps the first screen for login with the compact footer (login-space-1113)", () => {
     render(<LoginPage />);
     const footer = screen.getByRole("contentinfo");
     expect(footer).toHaveAttribute("data-footer-variant", "compact");
@@ -99,7 +99,7 @@ describe("login page (Cognito)", () => {
     ["returnTo=%2Fc%2Fkara%2Fverify&intent=passport&entity=kara&locale=ko", false, "/onboarding/profile"],
     ["returnTo=%2Fc%2Fkara%2Fverify&intent=passport&entity=kara&locale=ko", true, "/c/kara/verify?locale=ko"],
     ["returnTo=%2Fmy&intent=reserve&locale=ko", false, "/my?locale=ko"],
-  ])("after a Cognito sign-in returns to the page or to profile onboarding only for fan verification (%s, completed=%s)", async (nextQuery, completed, path) => {
+  ])("after a Cognito login returns to the page or to profile onboarding only for fan verification (%s, completed=%s)", async (nextQuery, completed, path) => {
     query = nextQuery;
     authenticated = true;
     currentUserId = "kyaa:7c9e6679-7425-40de-944b-e07fc1f90ae7";
@@ -160,7 +160,7 @@ describe("login page (Cognito)", () => {
     ["inactive", "이용이 중지된 계정이에요."],
     ["ambiguous", "계정을 확인하지 못했어요. 이용 안내의 문의하기로 kyaa 운영팀에 알려 주세요."],
     ["callback_failed", "로그인을 마치지 못했어요. 다시 시도해 주세요."],
-  ])("explains a sign-in the server refused (%s)", async (reason, message) => {
+  ])("explains a login the server refused (%s)", async (reason, message) => {
     authenticated = false;
     query = `returnTo=%2Fmy&locale=ko&authError=${reason}`;
     render(<LoginPage />);
@@ -221,7 +221,7 @@ describe("login page (Cognito)", () => {
   it("shows safe reauthentication recovery to a signed-out English user", () => {
     query = "locale=en&reauth=failed";
     render(<LoginPage appleLoginEnabled />);
-    expect(screen.getByRole("alert")).toHaveTextContent("We couldn't verify your account. Please sign in again.");
+    expect(screen.getByRole("alert")).toHaveTextContent("We couldn't verify your account. Please log in again.");
     expect(screen.getByRole("button", { name: "Continue with Apple" })).toBeEnabled();
   });
 
@@ -232,7 +232,7 @@ describe("login page (Cognito)", () => {
     expect(screen.getByRole("button", { name: "Continue with Apple" })).toBeInTheDocument();
   });
 
-  it("returns an English direct sign-in to the English home", async () => {
+  it("returns an English direct login to the English home", async () => {
     query = "locale=en";
     authenticated = true;
     render(<LoginPage />);
@@ -344,7 +344,7 @@ describe("login page (Cognito)", () => {
   });
 
   it.each([
-    ["on the destination LoginPage left for, opens the sign-in once", "/c/kara/verify", 1],
+    ["on the destination LoginPage left for, opens the login once", "/c/kara/verify", 1],
     ["still on /login, stays: the buttons are already there", "/login", 0],
   ])("lets an authenticated Apple user without email log out and reselect an account (%s)", async (_case, at, opened) => {
     authenticated = true;
@@ -413,7 +413,7 @@ describe("login page (Cognito)", () => {
       expect(assign).not.toHaveBeenCalled();
     });
 
-    it("shows the notice in every in-app browser and points to Apple when Apple sign-in is on", () => {
+    it("shows the notice in every in-app browser and points to Apple when Apple login is on", () => {
       const iosX = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83 Twitter for iPhone";
       stubHttps(iosX);
       const first = render(<LoginPage appleLoginEnabled />);
@@ -434,7 +434,7 @@ describe("login page (Cognito)", () => {
       expect(screen.getByRole("button", { name: "로그인 링크 복사" })).toBeEnabled();
     });
 
-    it("keeps the event tag in the sign-in link handed to another browser", async () => {
+    it("keeps the event tag in the login link handed to another browser", async () => {
       const iosX = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83 Twitter for iPhone";
       stubHttps(iosX);
       window.sessionStorage.setItem("byus.event-source.v1", JSON.stringify({ slug: "changha", tag: { source: "x", campaign: "changha-onboarding-1118", content: "official" }, recorded: false }));

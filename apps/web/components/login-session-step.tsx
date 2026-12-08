@@ -34,10 +34,10 @@ function stepCopy(locale: AppLocale, error: string): { title: string; descriptio
         description: "로그아웃한 뒤 이메일 공유가 가능한 계정으로 다시 로그인해 주세요.",
       }, mn: {
         title: "We couldn't find a verified email for this account.",
-        description: "Sign out, then choose an account that can share a verified email.",
+        description: "Log out, then choose an account that can share a verified email.",
       }, en: {
         title: "We couldn't find a verified email for this account.",
-        description: "Sign out, then choose an account that can share a verified email.",
+        description: "Log out, then choose an account that can share a verified email.",
       }, ...additionalLocales((translationLocale) => ({
         title: localizedMessages.mf07a6ae0e0e2[translationLocale],
         description: localizedMessages.mb087ac335c7a[translationLocale],
@@ -148,13 +148,13 @@ export default function LoginSessionStep({ emailRetryRef }: {
   const reauthentication = error === APPLE_REAUTHENTICATION_REQUIRED;
   const providers = session.reauthenticationProviders;
   const copy = stepCopy(locale, error);
-  const otherAccount = locale === "ko" ? "다른 계정으로 로그인" : translate(locale, localizedMessages.m65e665466264, "Sign in with another account");
+  const otherAccount = locale === "ko" ? "다른 계정으로 로그인" : translate(locale, localizedMessages.m65e665466264, "Log in with another account");
 
   return (
     <main className={styles.sessionPage} data-fan-surface lang={locale}>
       <div className={styles.sessionContents} data-fan-surface lang={locale}>
         <div id="login-session-heading" className={styles.stepAnnouncement} ref={headingRef} tabIndex={-1}>
-          {checkingEmailMethod ? <FanSkeletonPage locale={locale} layout="center" label={locale === "ko" ? "로그인 상태를 연결하고 있어요." : translate(locale, localizedMessages.m91f394c1ddcb, "Finishing sign-in.")} />
+          {checkingEmailMethod ? <FanSkeletonPage locale={locale} layout="center" label={locale === "ko" ? "로그인 상태를 연결하고 있어요." : translate(locale, localizedMessages.m91f394c1ddcb, "Finishing login.")} />
             : <FanState
               kind={xAccountNeedsEmail ? "info" : "error"}
               title={xAccountNeedsEmail
@@ -163,7 +163,7 @@ export default function LoginSessionStep({ emailRetryRef }: {
               description={xAccountNeedsEmail
                 ? locale === "ko" ? "X 계정에는 이메일이 없어요. 이메일로 받은 코드를 넣으면 이 X 계정으로 가입을 마칠 수 있어요." : translate(locale, localizedMessages.mxEmailRequired, "Your X account has no email. Enter the code we email you to finish joining with this X account.")
                 : reauthentication && providers.length === 0
-                  ? locale === "ko" ? "연결된 로그인 수단을 사용할 수 없어 현재 이 계정으로 로그인할 수 없어요." : translate(locale, localizedMessages.m69fd6f288ef3, "The linked sign-in methods are unavailable, so this account cannot sign in right now.")
+                  ? locale === "ko" ? "연결된 로그인 수단을 사용할 수 없어 현재 이 계정으로 로그인할 수 없어요." : translate(locale, localizedMessages.m69fd6f288ef3, "The linked login methods are unavailable, so this account cannot log in right now.")
                   : reauthentication && (reauthenticationFailed || reauthenticationReturnedFailed)
                     ? locale === "ko" ? "인증을 완료하지 못했어요. 기존 계정으로 다시 인증해 주세요." : translate(locale, localizedMessages.ma29b99f941ec, "Verification wasn't completed. Please verify with your existing account again.")
                     : copy.description}

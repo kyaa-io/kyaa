@@ -116,7 +116,7 @@ it("a pending download with no viewer is aborted by the purge, and a late answer
   expect(document.querySelector("video")).toBeNull();
 });
 
-it("the session provider purges the blob cache on every owner, generation and sign-in change", async () => {
+it("the session provider purges the blob cache on every owner, generation and login change", async () => {
   const { readFileSync } = await import("node:fs");
   const provider = readFileSync("components/byus-session-provider.tsx", "utf8");
   expect(provider).toContain('import { purgeVideoBlobs } from "@/features/content-safety/ui/video-blob-cache"');

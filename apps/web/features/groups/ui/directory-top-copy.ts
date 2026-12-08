@@ -4,7 +4,7 @@ import type { AppLocale } from "@/i18n/locales";
 const values: Record<AppLocale, readonly string[]> = {
   ko: ["내 아티스트", "모임 찾기", "로그인", "Hot 게시글", "좋아요순", "펼치기", "접기", "아직 Hot 게시글 없음", "게시글을 불러오지 못했어요", "다시 시도", "좋아요 {0}", "댓글 {0}", "모임 배너", "이전 배너", "다음 배너"],
   get mn() { return this.en; },
-  en: ["My artists", "Find groups", "Sign in", "Hot posts", "Most liked", "Show more", "Show less", "No hot posts yet", "Couldn’t load posts", "Retry", "{0} likes", "{0} comments", "Group banners", "Previous banner", "Next banner"],
+  en: ["My artists", "Find groups", "Log in", "Hot posts", "Most liked", "Show more", "Show less", "No hot posts yet", "Couldn’t load posts", "Retry", "{0} likes", "{0} comments", "Group banners", "Previous banner", "Next banner"],
   ja: ["マイアーティスト", "グループを探す", "ログイン", "Hot投稿", "いいね順", "もっと見る", "閉じる", "Hot投稿はまだありません", "投稿を読み込めませんでした", "再試行", "いいね {0}", "コメント {0}", "グループのバナー", "前のバナー", "次のバナー"],
   "zh-Hans": ["我的艺人", "查找群组", "登录", "热门帖子", "按点赞数排序", "展开", "收起", "暂无热门帖子", "无法加载帖子", "重试", "点赞 {0}", "评论 {0}", "群组横幅", "上一个横幅", "下一个横幅"],
   "zh-Hant": ["我的藝人", "尋找群組", "登入", "熱門貼文", "依按讚數排序", "展開", "收合", "目前沒有熱門貼文", "無法載入貼文", "重試", "按讚 {0}", "留言 {0}", "群組橫幅", "上一個橫幅", "下一個橫幅"],

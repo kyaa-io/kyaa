@@ -56,7 +56,7 @@ export function CreatorInstagramPage({ locale }: { locale: "ko" | "en" }) {
   const showFailure = useCallback((failure: unknown) => {
     if (failure instanceof ConnectionRequestError && failure.status === 401) {
       setAccount(null); setAccounts([]); setDataOwner(currentOwner.current); setScreen("intro"); setReauth(true);
-      setError(t("kyaa 로그인이 만료됐어요. 다시 로그인한 뒤 연결을 이어가 주세요.", "Your kyaa session expired. Sign in again to continue."));
+      setError(t("kyaa 로그인이 만료됐어요. 다시 로그인한 뒤 연결을 이어가 주세요.", "Your kyaa session expired. Log in again to continue."));
     } else if (failure instanceof ConnectionRequestError && failure.status === 409) {
       setError(t("연결 상태가 변경됐어요. 새로고침한 뒤 다시 확인해 주세요.", "The connection changed. Reload this page and try again."));
     } else {

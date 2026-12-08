@@ -21,7 +21,7 @@ it('points header link goes to the benefits page, not My',()=>{
  state.wallet=wallet(true);render(<GroupHeaderPoints locale='ko'/>);
  expect(screen.getByRole('link',{name:/500/})).toHaveAttribute('href','/benefits?locale=ko');
 });
-it('an expired session turns the points slot into a sign-in link instead of a dash',()=>{
+it('an expired session turns the points slot into a login link instead of a dash',()=>{
  state.wallet=undefined;state.failure={status:401,code:'AUTH_REQUIRED'};render(<GroupHeaderPoints locale='ko'/>);
  const link=screen.getByRole('link',{name:'로그인'});
  expect(link.getAttribute('href')).toContain('/login');
@@ -72,7 +72,7 @@ it('while the policy is still loading neither the legacy payout nor the new atte
  expect(screen.queryByRole('menuitem',{name:/출석하고/})).toBeNull();
  expect(screen.queryByRole('menuitem',{name:/출석체크/})).toBeNull();
 });
-it('signed in, the avatar is the one account-menu trigger and the menu has no 알림 item (feedback F)',async()=>{
+it('logged in, the avatar is the one account-menu trigger and the menu has no 알림 item (feedback F)',async()=>{
  state.wallet=wallet(true);const {container}=render(<GroupHeaderAccount locale='ko' languageHref='/'/>);
  const trigger=screen.getByRole('button',{name:'계정 메뉴'});
  expect(trigger).toHaveAttribute('data-account-trigger','avatar');
@@ -99,7 +99,7 @@ it('shows the full nickname accessibly in the truncated account menu and profile
  expect(await screen.findByRole('dialog')).toHaveTextContent('아리가또아리가또아리가또아리가또');
 });
 
-it('signed in, the last menu row logs out after one confirmation and returns to login',async()=>{
+it('logged in, the last menu row logs out after one confirmation and returns to login',async()=>{
  state.wallet=wallet(true);render(<GroupHeaderAccount locale='ko' languageHref='/'/>);open();
  fireEvent.click(await screen.findByRole('menuitem',{name:'로그아웃'}));
  const dialog=await screen.findByRole('dialog',{name:'로그아웃'});
@@ -157,7 +157,7 @@ it('account switch: the result shows only after the signed-in member is confirme
  await waitFor(()=>expect(state.toast).toHaveBeenCalledWith({title:'아리가또아리가또아리가또아리가또 계정으로 전환했어요',tone:'success'}));
  expect(window.sessionStorage.getItem('kyaa:account-switch')).toBeNull();
 });
-it('account switch: the same member signing back in, or nobody signed in yet, shows no result',async()=>{
+it('account switch: the same member signing back in, or nobody logged in yet, shows no result',async()=>{
  window.sessionStorage.setItem('kyaa:account-switch',JSON.stringify({from:'u',returnTo:'/?locale=ko',at:Date.now()}));
  state.authenticated=false;state.wallet=undefined;const first=render(<GroupHeaderAccount locale='ko' languageHref='/'/>);
  await new Promise(r=>setTimeout(r,20));

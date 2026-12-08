@@ -228,8 +228,8 @@ describe("CertificationPanel", () => {
     const history = screen.getByRole("tab", { name: "My history" });
     expect(history).toHaveFocus();
     expect(history).toHaveAttribute("aria-selected", "true");
-    expect(await screen.findByRole("link", { name: "Sign in" })).toHaveAttribute("href", expect.stringContaining("/login?returnTo="));
-    expect(screen.queryByText("Sign in to see your submission history.")).not.toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Log in" })).toHaveAttribute("href", expect.stringContaining("/login?returnTo="));
+    expect(screen.queryByText("Log in to see your submission history.")).not.toBeInTheDocument();
     expect(
       screen.getByRole("tabpanel", { name: "My history" }),
     ).toHaveAttribute("id", history.getAttribute("aria-controls"));

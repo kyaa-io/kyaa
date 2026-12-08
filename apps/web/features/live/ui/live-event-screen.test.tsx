@@ -1058,7 +1058,7 @@ describe("LiveEventScreen", () => {
     const attendanceSection = await screen.findByRole("region", { name: locale === "ko" ? "출석 코드" : "Attendance code" });
     expect(within(attendanceSection).queryByRole("textbox")).not.toBeInTheDocument();
     expect(attendanceSection.querySelector("[data-before-live]")).toBeVisible();
-    expect(screen.getByRole("link", { name: locale === "ko" ? "로그인하기" : "Sign in" })).toBeVisible();
+    expect(screen.getByRole("link", { name: locale === "ko" ? "로그인하기" : "Log in" })).toBeVisible();
   });
 
   it("separates IfeW reservation confirmation from the single prize entry action", async () => {

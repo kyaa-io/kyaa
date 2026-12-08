@@ -44,7 +44,7 @@ describe("Home server content isolation", () => {
     fanSeed.mockClear();
   });
 
-  it("reads the member's fan list only for a document load that carries a sign-in cookie", async () => {
+  it("reads the member's fan list only for a document load that carries a login cookie", async () => {
     const reader = async () => props(await HomePage({ searchParams: Promise.resolve({ locale: "ja" }) })).reader as { signInCookie: boolean; fanSeed?: Promise<unknown> };
     expect(await reader()).toEqual({ signInCookie: false, fanSeed: undefined });
     requestHeaders.set("cookie", "__Host-kyaa-cognito=key");

@@ -91,7 +91,7 @@ try {
 
   await pages.guest.goto(baseURL + "/c/elina?locale=en");
   await expect(pages.guest.getByRole("button", { name: "View 3 fans", exact: true })).toBeVisible();
-  await expect(pages.guest.getByRole("link", { name: "Sign in to leave a cheer" })).toBeVisible();
+  await expect(pages.guest.getByRole("link", { name: "Log in to leave a cheer" })).toBeVisible();
   await expect(pages.guest.getByRole("textbox", { name: "Leave a cheer" })).toHaveCount(0);
   await snapVisibleSections(pages.guest, "community-en-1440");
   await snap(pages.guest, "community-en-1440.png");

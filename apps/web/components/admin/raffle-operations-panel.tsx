@@ -28,7 +28,7 @@ const copy = {
     accountId: "계정 번호", winnerId: "당첨 번호", digitalReady: "전달 대기",
   },
   en: {
-    auth: "Sign-in is required.", conflict: "The status changed or the operation is no longer allowed. Refresh and try again.", failed: "We couldn’t complete the operation. Try again.",
+    auth: "Login is required.", conflict: "The status changed or the operation is no longer allowed. Refresh and try again.", failed: "We couldn’t complete the operation. Try again.",
     policyOpen: "View or configure collection policy", version: "Policy version", shipping: "Ships to Korean addresses only · confirmation required before entry", pickup: "On-site pickup · verify name and last four phone digits", digital: "Digital delivery",
     policyHelp: "Recipients can submit details for seven days after the result is published. A policy cannot change after entries begin.", pickupEnd: "Pickup end date (KST)", venue: "Pickup venue", instructions: "Pickup instructions", policySave: "Save collection policy",
     roster: "Pickup roster", rosterHelp: "Includes only the prize, name, last four phone digits, and collection status.", purpose: "Purpose of use", purposeHelp: "Enter at least 10 characters explaining why this roster is needed.", rosterDownload: "Download roster CSV", rosterDone: "Roster downloaded. The purpose and roster version were recorded in the audit log.",

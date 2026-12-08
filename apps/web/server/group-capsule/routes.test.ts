@@ -3,7 +3,7 @@ vi.mock("server-only", () => ({}));
 import { AuthError } from "@/features/auth/domain/auth-errors";
 import { createCapsuleHandler } from "./routes";
 const owner = "11111111-1111-4111-8111-111111111111", key = "22222222-2222-4222-8222-222222222222";
-const rpc = vi.fn(), authorize = vi.fn(async (token: string | null) => { if (token !== "Bearer valid") throw new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"); return { appUserId: owner }; });
+const rpc = vi.fn(), authorize = vi.fn(async (token: string | null) => { if (token !== "Bearer valid") throw new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"); return { appUserId: owner }; });
 const authorizeAdmin = vi.fn(async () => ({ appUserId: owner, allowlistId: key, email: "test@example.test", role: "admin" as "admin" | "viewer" }));
 const handle = createCapsuleHandler({ rpc, authorize, authorizeAdmin });
 const request = (input: unknown, token = "valid") => new Request("https://kyaa.io/api", { method: "POST", headers: { authorization: `Bearer ${token}` }, body: JSON.stringify(input) });

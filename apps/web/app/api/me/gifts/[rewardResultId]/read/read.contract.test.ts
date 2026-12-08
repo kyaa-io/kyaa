@@ -31,7 +31,7 @@ describe("POST /api/me/gifts/[rewardResultId]/read", () => {
     expect(response.status).toBe(404);
   });
   it("never writes for a signed-out request", async () => {
-    vi.mocked(dependencies.current.authorize).mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in required"));
+    vi.mocked(dependencies.current.authorize).mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Login required"));
     const response = await POST(new Request(`https://byus.test/api/me/gifts/${id}/read`, { method: "POST" }), context(id));
     expect(response.status).toBe(401);
     expect(dependencies.current.repository.markRead).not.toHaveBeenCalled();
