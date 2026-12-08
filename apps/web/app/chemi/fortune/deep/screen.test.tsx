@@ -128,7 +128,7 @@ it("같은 등급의 날짜에도 서로 다른 조언을 보여 준다", async 
   expect(new Set([...advice].map(item => item.textContent)).size).toBe(3);
 });
 
-it("asks a guest to log in instead of loading", async () => {
+it("asks a guest to sign in instead of loading", async () => {
   session.authenticated = false;
   const fetcher = serve([]);
   render(<FortuneDeep view="week" character="changha" locale="ko" paidPreview={false} />);

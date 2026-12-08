@@ -18,7 +18,7 @@ it("claims pending grants only for the signed-in account", async () => {
 
 it("requires authentication before inspecting grants", async () => {
   vi.stubEnv("CHEMI_TAB", "true");
-  deps.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"));
+  deps.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"));
   expect((await GET(request())).status).toBe(401);
   expect(deps.rpc).not.toHaveBeenCalled();
 });

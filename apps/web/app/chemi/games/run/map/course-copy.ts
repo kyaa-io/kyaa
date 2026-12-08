@@ -15,7 +15,7 @@ const table: Record<AppLocale, readonly string[]> = {
     "장면 카드", "영상에서 보기", "첫 클리어", "{title} 완주", "{n}구간에서 멈췄어요", "{title} 도장", "금테 도장", "별 {n} / 3", "장면 카드 {n} / 5",
     "다시 달리기", "다시 달리기 · 남은 판 {n}", "{cost}로 1판 더", "이번 주", "전체", "전체 랭킹", "최애 런 · {title}", "이 영상 달리기", "콘텐츠 맵 도장", "맵 열기", "콘텐츠 맵"],
   en: ["Andong Trip", "Content map", "{n} sections", "{n} free runs today", "Clear it first for a stamp and {m} · D-{d}", "Clear it first for a stamp · D-{d}", "Start running",
-    "{title}: get ready", "Pick up right here", "Continue running", "Section {n} done", "Log in to keep running from here", "Log in and continue", "Try again from the start",
+    "{title}: get ready", "Pick up right here", "Continue running", "Section {n} done", "Sign in to keep running from here", "Sign in and continue", "Try again from the start",
     "Scene card", "Watch in the video", "First clear", "{title} cleared", "Stopped in section {n}", "{title} stamp", "Gold-rim stamp", "{n} / 3 stars", "Scene cards {n} / 5",
     "Run again", "Run again · {n} left", "1 more run for {cost}", "This week", "All time", "All-time ranking", "Favorite Run · {title}", "Run this video", "Content map stamp", "Open map", "Content map"],
   ja: ["安東編", "コンテンツマップ", "{n}区間", "今日の無料{n}回", "初完走でスタンプと{m} · D-{d}", "初完走でスタンプ · D-{d}", "走り始める",

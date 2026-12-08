@@ -40,7 +40,7 @@ it("hides the reward in the public open answer while the mileage switch is off",
   expect(authorize).not.toHaveBeenCalled();
 });
 
-it("answers the weekly and all-time rankings without a login and with the viewer when logged in", async () => {
+it("answers the weekly and all-time rankings without a login and with the viewer when signed in", async () => {
   rpc.mockResolvedValue([]);
   expect((await post({ action: "ranking", course, period: "all" }, false)).status).toBe(200);
   expect(rpc).toHaveBeenLastCalledWith("chemi_course_ranking", { p_viewer: null, p_course: course, p_period: "all" });

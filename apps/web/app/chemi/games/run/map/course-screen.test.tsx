@@ -59,7 +59,7 @@ it("shows place names in the viewer's language beside the video's Korean origina
   expect(screen.getByText("하회마을")).toBeInTheDocument();
 });
 
-it("continues a stored guest run after login by sending its presses with the start request", async () => {
+it("continues a stored guest run after sign-in by sending its presses with the start request", async () => {
   const sim = runRound(0, ANDONG_COURSE);
   const stop = ANDONG_COURSE.sections[1].endTick;
   const { inputs } = play(0, stop, sim);

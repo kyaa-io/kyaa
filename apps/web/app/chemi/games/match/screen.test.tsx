@@ -276,7 +276,7 @@ it("remembers the start key until the game arrives, then the game itself", async
   await waitFor(() => expect(JSON.parse(sessionStorage.getItem("chemi.match.pending") ?? "{}")).toEqual({ playId: "local-round" }));
 });
 
-it("tells an expired login apart from a server error in the lobby (DF-STATE-008)", async () => {
+it("tells an expired sign-in apart from a server error in the lobby (DF-STATE-008)", async () => {
   vi.stubGlobal("fetch", async () => Response.json({ error: "AUTH_REQUIRED" }, { status: 401 }));
   render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
   const alert = await screen.findByRole("alert");

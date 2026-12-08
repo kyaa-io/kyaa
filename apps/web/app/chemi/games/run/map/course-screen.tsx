@@ -51,7 +51,7 @@ function readSaved(): Saved | null {
     const value = JSON.parse(localStorage.getItem(GUEST_KEY) ?? "null") as Saved | null;
     if (value && Date.now() - value.at < GUEST_KEEP_MS && value.ticks === GUEST_STOP) return value;
     localStorage.removeItem(GUEST_KEY);
-  } catch { /* Storage can be unavailable; the guest simply starts over after logging in. */ }
+  } catch { /* Storage can be unavailable; the guest simply starts over after signing in. */ }
   return null;
 }
 const writeSaved = (recording: CourseCheckpoint) => {

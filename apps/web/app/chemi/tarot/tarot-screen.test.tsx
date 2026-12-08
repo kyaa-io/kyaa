@@ -265,7 +265,7 @@ it("speaks English from entry to result for an English guest, with no Korean lef
   expect(document.querySelector("[data-result]")!.textContent).not.toMatch(hangul);
 });
 
-it("keeps the guest's card through login: the return address carries the card's claim", async () => {
+it("keeps the guest's card through sign-in: the return address carries the card's claim", async () => {
   open("pick");
   fireEvent.click(await screen.findByRole("button", { name: "아무거나 뽑기" }));
   fireEvent.click(await screen.findByRole("button", { name: "건너뛰기" }, { timeout: 4000 }));
@@ -277,7 +277,7 @@ it("keeps the guest's card through login: the return address carries the card's 
   expect(url.searchParams.get("claim")).toBe("25.0.20261123.signed");
 });
 
-it("saves the claimed card as the member's first card of the day after login", async () => {
+it("saves the claimed card as the member's first card of the day after sign-in", async () => {
   auth.authenticated = true;
   history.replaceState(null, "", "/chemi/tarot?locale=ko&c=changha&step=result&claim=40.0.20261123.signed");
   open("result", null, "40.0.20261123.signed");
@@ -288,7 +288,7 @@ it("saves the claimed card as the member's first card of the day after login", a
   expect(screen.queryByText("저장 안 됨")).toBeNull();
 });
 
-it("asks to log in again when the session has expired instead of a retry loop", async () => {
+it("asks to sign in again when the session has expired instead of a retry loop", async () => {
   auth.authenticated = true;
   listStatus = 401;
   open();
