@@ -17,7 +17,7 @@ const elina = { slug: "elina", name: "엘리나" };
 describe("FirstStepsScreen", () => {
   beforeEach(() => { state.slam.mockClear(); window.sessionStorage.clear(); });
 
-  it("shows three steps and a sign-in action to guests", () => {
+  it("shows three steps and a login action to guests", () => {
     state.view = { status: "guest" };
     render(<FirstStepsScreen locale="ko" />);
     expect(screen.getByRole("heading", { level: 1, name: "첫 걸음" })).toBeTruthy();

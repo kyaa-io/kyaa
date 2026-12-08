@@ -40,7 +40,7 @@ try {
   assert(await page.evaluate(()=>[...document.querySelectorAll('input,button,section')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;})),'controls and card remain inside viewport even with overflow clipping');
   await page.screenshot({path:`${out}/${locale}-${width}-sender.png`,fullPage:true});
   await page.goto(`${harness.baseURL}/?view=recipient&locale=${locale}&auth=off`);
-  const login=page.getByRole('link',{name:locale==='ko'?'로그인하고 최애 보기':'Sign in to view favorite'});
+  const login=page.getByRole('link',{name:locale==='ko'?'로그인하고 최애 보기':'Log in to view favorite'});
   await expect(login).toBeVisible();
   assert((await login.getAttribute('href')).includes(encodeURIComponent(`/s/${'a'.repeat(32)}?locale=${locale}`)));
   assert.deepEqual(actions.map(a=>a.action),['share-link'],'anonymous page view never awards');

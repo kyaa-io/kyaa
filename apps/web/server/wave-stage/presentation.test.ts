@@ -41,7 +41,7 @@ describe("Wave presentation read", () => {
   });
   it("does no work for unauthenticated requests", async () => {
     const { deps, read } = setup();
-    deps.authorizeAdmin.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"));
+    deps.authorizeAdmin.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"));
     expect((await read(request())).status).toBe(401);
     expect(deps.rpc).not.toHaveBeenCalled();
   });

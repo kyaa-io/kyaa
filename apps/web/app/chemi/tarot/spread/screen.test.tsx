@@ -72,14 +72,14 @@ it("reopens the saved spread without drawing again", async () => {
   expect(posts).toEqual([]);
 });
 
-it("asks a guest to sign in", async () => {
+it("asks a guest to log in", async () => {
   session.authenticated = false;
   render(<TarotSpread locale="ko" character="changha" />);
   fireEvent.click(await screen.findByRole("button", { name: "로그인" }));
   expect(session.login).toHaveBeenCalled();
 });
 
-it("asks to sign in again when the session has expired", async () => {
+it("asks to log in again when the session has expired", async () => {
   state = "expired";
   render(<TarotSpread locale="ko" character="changha" />);
   expect(await screen.findByText("로그인이 만료됐어요.")).toBeVisible();

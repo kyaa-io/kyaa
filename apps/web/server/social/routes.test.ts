@@ -6,7 +6,7 @@ import { createSocialHandlers } from "./routes";
 const me = "11111111-1111-4111-8111-111111111111";
 const other = "22222222-2222-4222-8222-222222222222";
 const rpc = vi.fn();
-const authorize = vi.fn(async (value: string | null) => { if (value !== "Bearer valid") throw new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"); return { appUserId: me }; });
+const authorize = vi.fn(async (value: string | null) => { if (value !== "Bearer valid") throw new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"); return { appUserId: me }; });
 const api = createSocialHandlers({ rpc, authorize });
 const request = (path: string, value?: unknown, method = "GET") => new Request(`https://byus.test${path}`, { method, headers: { authorization: "Bearer valid", "content-type": "application/json" }, body: value === undefined ? undefined : JSON.stringify(value) });
 

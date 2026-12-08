@@ -98,7 +98,7 @@ const copy = {
     "error": "Could not complete the action. Please try again.",
     "loading": "Loading…",
     "retry": "Try again",
-    "login": "Sign in to continue",
+    "login": "Log in to continue",
     "more": "Show more",
     "empty": "No items yet.",
     "pending": "Under review",

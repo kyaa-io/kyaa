@@ -59,7 +59,7 @@ it("below 1024px reads no comments until asked, and the bottom bar opens the she
   await waitFor(() => expect(within(sheet).getByRole("textbox", { name: "댓글 쓰기" })).toHaveFocus());
 });
 
-it("shows the empty line and sends a signed-out reader to sign in from the column", () => {
+it("shows the empty line and sends a signed-out reader to log in from the column", () => {
   width(true);
   mocks.items = []; mocks.authenticated = false;
   render(<ShortsFeed items={items} locale="ko" onClose={() => {}} />);

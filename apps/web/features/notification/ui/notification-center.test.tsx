@@ -170,7 +170,7 @@ describe("FAN-019 Notification Center", () => {
     authState.ready = true;
     authState.authenticated = false;
     view.rerender(<NotificationCenter />);
-    expect(await screen.findByRole("link", { name: "Sign in" })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "Log in" })).toHaveAttribute(
       "href",
       "/login?returnTo=%2Fnotifications%3Flocale%3Den&locale=en",
     );
@@ -236,7 +236,7 @@ describe("FAN-019 Notification Center", () => {
     expect(screen.queryByRole("link", { name: "다가오는 LIVE 보기" })).toBeNull();
   });
 
-  it("exposes a useful sign-in state without requesting notification data", async () => {
+  it("exposes a useful login state without requesting notification data", async () => {
     authState.authenticated = false;
     render(<NotificationCenter />);
     expect(await screen.findByRole("link", { name: "로그인" })).toHaveAttribute(

@@ -5,7 +5,7 @@ import { createSocialHandlers } from "@/server/social/routes";
 describe("nickname search boundary", () => {
  const actor="11111111-1111-4111-8111-111111111111";
  it("rejects signed out search without calling SQL",async()=>{
-  const rpc=vi.fn();const api=createSocialHandlers({rpc,authorize:async()=>{throw new AuthError("AUTHENTICATION_REQUIRED",401,"Sign in");}});
+  const rpc=vi.fn();const api=createSocialHandlers({rpc,authorize:async()=>{throw new AuthError("AUTHENTICATION_REQUIRED",401,"Log in");}});
   expect((await api.searchProfiles(new Request("https://test/api?q=nickname"))).status).toBe(401);
   expect(rpc).not.toHaveBeenCalled();
  });

@@ -20,7 +20,7 @@ const ready = {
 
 describe("FanTicketGuide", () => {
   beforeEach(() => { mocks.authenticated = true; mocks.state = { status: "loading" }; mocks.retry.mockClear(); });
-  it("shows a generic sign-in invitation to guests only for enabled campaign creators", () => {
+  it("shows a generic login invitation to guests only for enabled campaign creators", () => {
     mocks.authenticated = false;
     const { rerender } = render(<FanTicketGuide creatorSlug="elina" creatorName="엘리나" locale="ko" />);
     expect(screen.getByRole("heading", { name: "응모권 모으기" })).toBeInTheDocument();

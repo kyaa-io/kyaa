@@ -78,13 +78,13 @@
     "id": "app/settings/kakao/callback/page:inline.mb2d81dc262ad"
   },
   "mba7f1533e68f": {
-    "en": "We couldn't finish sign-in.",
+    "en": "We couldn't finish login.",
     "ko": "로그인 연결을 마치지 못했어요.",
     "source": "components/auth-transition-boundary",
     "id": "components/auth-transition-boundary:inline.mdac4fb30771e"
   },
   "m4851f6cbdcd0": {
-    "en": "Finishing sign-in.",
+    "en": "Finishing login.",
     "ko": "로그인을 마무리하고 있어요.",
     "source": "components/auth-transition-boundary",
     "id": "components/auth-transition-boundary:inline.m6b6368edbbc0"
@@ -96,7 +96,7 @@
     "id": "components/auth-transition-boundary:inline.m06bf4d8c89ab"
   },
   "meee354602b88": {
-    "en": "Try again from sign-in",
+    "en": "Try again from login",
     "ko": "로그인 화면에서 다시 시도",
     "source": "components/auth-transition-boundary",
     "id": "components/auth-transition-boundary:inline.m7bc8bf09719d"
@@ -732,13 +732,13 @@
     "id": "components/celebrity-directory:copy.liveSort"
   },
   "mc875440f4085": {
-    "en": "Sign in to see your favorites.",
+    "en": "Log in to see your favorites.",
     "ko": "내 최애를 보려면 로그인해 주세요.",
     "source": "components/celebrity-directory",
     "id": "components/celebrity-directory:copy.guestFilter"
   },
   "m58cff46ab67f": {
-    "en": "Sign in",
+    "en": "Log in",
     "ko": "로그인하기",
     "source": "components/celebrity-directory",
     "id": "components/celebrity-directory:copy.signIn"
@@ -882,7 +882,7 @@
     "id": "components/celebrity-fan-page:inline.mc64d88e571e2"
   },
   "m4ec129dd4b3e": {
-    "en": "Sign in",
+    "en": "Log in",
     "ko": "로그인",
     "source": "components/celebrity-fan-page",
     "id": "components/celebrity-fan-page:inline.m06ea9cefe24e"
@@ -1062,7 +1062,7 @@
     "id": "components/elina-fan-guide/content:elinaFanGuideContent.steps.0.title"
   },
   "m9d1ca2ea6a0d": {
-    "en": "Sign in and answer at least 2 of Elina’s 3 quiz questions correctly to receive your Fan Passport and 1 raffle ticket. Then continue to the LIVE reservation page.",
+    "en": "Log in and answer at least 2 of Elina’s 3 quiz questions correctly to receive your Fan Passport and 1 raffle ticket. Then continue to the LIVE reservation page.",
     "ko": "로그인 후 엘리나 퀴즈 3문항 중 2문항 이상을 맞히면 팬 패스포트와 응모권 1장을 받아요. 인증이 끝나면 LIVE 예약 화면으로 이어져요.",
     "source": "components/elina-fan-guide/content",
     "id": "components/elina-fan-guide/content:elinaFanGuideContent.steps.0.body"
@@ -1716,7 +1716,7 @@
     "id": "components/guest-home:copy.details"
   },
   "mb486d46ca0ac": {
-    "en": "Sign in and start a Fan Passport",
+    "en": "Log in and start a Fan Passport",
     "ko": "로그인 및 팬 패스포트 시작",
     "source": "components/guest-home",
     "id": "components/guest-home:copy.context"
@@ -1776,7 +1776,7 @@
     "id": "components/guest-home:copy.noCelebrities"
   },
   "m4b15ddf79f44": {
-    "en": "Sign in to see your favorites.",
+    "en": "Log in to see your favorites.",
     "ko": "내 최애를 보려면 로그인해 주세요.",
     "source": "components/guest-home",
     "id": "components/guest-home:copy.myFavoritesGuest"
@@ -1818,7 +1818,7 @@
     "id": "components/guest-home:copy.myFavoritesHelp"
   },
   "m07e0a9e48bd0": {
-    "en": "Sign in",
+    "en": "Log in",
     "ko": "로그인하기",
     "source": "components/guest-home",
     "id": "components/guest-home:copy.signIn"
@@ -1836,7 +1836,7 @@
     "id": "components/guest-home:copy.soon"
   },
   "m6bb68c22ac32": {
-    "en": "Sign in to see the LIVE events you reserved.",
+    "en": "Log in to see the LIVE events you reserved.",
     "ko": "로그인하고 예약한 최애의 LIVE를 확인해 보세요.",
     "source": "components/guest-home",
     "id": "components/guest-home:copy.loginHint"
@@ -2964,19 +2964,19 @@
     "id": "components/login-page:inline.mdf0d2498232a.description"
   },
   "mbca39c0aeeae": {
-    "en": "Sign-in is taking longer than expected.",
+    "en": "Login is taking longer than expected.",
     "ko": "로그인 준비가 오래 걸리고 있어요.",
     "source": "components/login-page",
     "id": "components/login-page:inline.m1777201cdf3b.title"
   },
   "ma8df20d6ade0": {
-    "en": "Check again to continue signing in from this screen.",
+    "en": "Check again to continue logging in from this screen.",
     "ko": "다시 확인하면 이 화면에서 로그인을 이어갈 수 있어요.",
     "source": "components/login-page",
     "id": "components/login-page:inline.m1777201cdf3b.description"
   },
   "m3f9f50c0c146": {
-    "en": "Finishing sign-in is taking longer than expected.",
+    "en": "Finishing login is taking longer than expected.",
     "ko": "로그인 연결이 오래 걸리고 있어요.",
     "source": "components/login-page",
     "id": "components/login-page:inline.m57f0638c2dcf.title"
@@ -3000,37 +3000,37 @@
     "id": "components/login-page:inline.m0e16508c2b29.description"
   },
   "m995f202408b2": {
-    "en": "Checking your sign-in.",
+    "en": "Checking your login.",
     "ko": "로그인 상태를 확인하고 있어요.",
     "source": "components/login-page",
     "id": "components/login-page:inline.m3521642aed77"
   },
   "m91f394c1ddcb": {
-    "en": "Finishing sign-in.",
+    "en": "Finishing login.",
     "ko": "로그인 상태를 연결하고 있어요.",
     "source": "components/login-page",
     "id": "components/login-page:inline.m69c17226f0c0"
   },
   "m62059f56445b": {
-    "en": "Sign-in is taking longer than expected. Reopen the sign-in page to try again.",
+    "en": "Login is taking longer than expected. Reopen the login page to try again.",
     "ko": "로그인 연결이 오래 걸리고 있어요. 로그인 화면을 새로 열어 다시 시도해 주세요.",
     "source": "components/login-page",
     "id": "components/login-page:inline.m13e37027805c"
   },
   "m944ca3336d23": {
-    "en": "We couldn't verify your account. Please sign in again.",
+    "en": "We couldn't verify your account. Please log in again.",
     "ko": "계정을 확인하지 못했어요. 다시 로그인해 주세요.",
     "source": "components/login-page",
     "id": "components/login-page:inline.m4360909466f3"
   },
   "m7c0a77cfcd61": {
-    "en": "Close sign-in",
+    "en": "Close login",
     "ko": "로그인 창 닫기",
     "source": "components/login-page",
     "id": "components/login-page:inline.m289fb35887bc"
   },
   "m69fd6f288ef3": {
-    "en": "The linked sign-in methods are unavailable, so this account cannot sign in right now.",
+    "en": "The linked login methods are unavailable, so this account cannot log in right now.",
     "ko": "연결된 로그인 수단을 사용할 수 없어 현재 이 계정으로 로그인할 수 없어요.",
     "source": "components/login-page",
     "id": "components/login-page:inline.m05f6695c9ffe"
@@ -3048,7 +3048,7 @@
     "id": "components/login-page:inline.m54f748aa3cae"
   },
   "m65e665466264": {
-    "en": "Sign in with another account",
+    "en": "Log in with another account",
     "ko": "다른 계정으로 로그인",
     "source": "components/login-page",
     "id": "components/login-page:inline.mb6e09fa2c40e"
@@ -3084,7 +3084,7 @@
     "id": "components/login-page:inline.m2d1bda28acf3"
   },
   "mc34b01c121dc": {
-    "en": "Preparing sign-in",
+    "en": "Preparing login",
     "ko": "로그인 준비 중",
     "source": "components/login-page",
     "id": "components/login-page:inline.md1e3a8825b0a"
@@ -3096,7 +3096,7 @@
     "id": "components/login-page:inline.m04e49c7dbc3e"
   },
   "m8b0d27e1a222": {
-    "en": "Development Test Account sign-in",
+    "en": "Development Test Account login",
     "ko": "개발 환경 Test Account 로그인",
     "source": "components/login-page",
     "id": "components/login-page:inline.m07ed58ce7356"
@@ -3120,7 +3120,7 @@
     "id": "components/login-page:inline.md07b5f86ec4c"
   },
   "mcd64f8604d89": {
-    "en": "Restart sign-in",
+    "en": "Restart login",
     "ko": "로그인 다시 시작",
     "source": "components/login-page",
     "id": "components/login-page:inline.mfb54d5932eff"
@@ -3132,7 +3132,7 @@
     "id": "components/login-page:inline.m73bb7b4510c3"
   },
   "m3fa6fe428a6a": {
-    "en": "We couldn't complete sign-in. Check your account and verification code, then try again.",
+    "en": "We couldn't complete login. Check your account and verification code, then try again.",
     "ko": "로그인을 완료하지 못했어요. 계정 정보와 인증 코드를 확인한 뒤 다시 시도해 주세요.",
     "source": "components/login-page",
     "id": "components/login-page:inline.m019bdaaf5210"
@@ -3678,25 +3678,25 @@
     "id": "components/privy-provider:inline.m69a40db27f3a"
   },
   "m9bbd915ffa25": {
-    "en": "Sign in with Google, Apple or your Privy Test Account email.",
+    "en": "Log in with Google, Apple or your Privy Test Account email.",
     "ko": "Google, Apple 또는 Privy Test Account 이메일로 로그인하세요.",
     "source": "components/privy-provider",
     "id": "components/privy-provider:inline.m80571d72902c"
   },
   "m842d64f75fa5": {
-    "en": "Sign in with Google or your Privy Test Account email.",
+    "en": "Log in with Google or your Privy Test Account email.",
     "ko": "Google 계정 또는 Privy Test Account 이메일로 로그인하세요.",
     "source": "components/privy-provider",
     "id": "components/privy-provider:inline.m9ed6346a704d"
   },
   "mfad7525856e8": {
-    "en": "Sign in with Google or Apple to keep a record of moments with your favorites.",
+    "en": "Log in with Google or Apple to keep a record of moments with your favorites.",
     "ko": "Google 또는 Apple 계정으로 로그인하고 최애와 함께한 순간을 기록하세요.",
     "source": "components/privy-provider",
     "id": "components/privy-provider:inline.m43673af8019e"
   },
   "mfaf03be529aa": {
-    "en": "Sign in with Google to keep a record of moments with your favorites.",
+    "en": "Log in with Google to keep a record of moments with your favorites.",
     "ko": "Google 계정으로 로그인하고 최애와 함께한 순간을 기록하세요.",
     "source": "components/privy-provider",
     "id": "components/privy-provider:inline.me5b828a6602f"
@@ -4806,19 +4806,19 @@
     "id": "features/benefit/ui/benefit-recipient-presentation:recipientCopy.unavailable"
   },
   "ma461593a3c30": {
-    "en": "Sign in required",
+    "en": "Login required",
     "ko": "로그인이 필요해요.",
     "source": "features/benefit/ui/benefit-recipient-presentation",
     "id": "features/benefit/ui/benefit-recipient-presentation:recipientCopy.session"
   },
   "m95b1bd01daaa": {
-    "en": "Sign in to enter recipient details for your reward.",
+    "en": "Log in to enter recipient details for your reward.",
     "ko": "로그인한 뒤 내 혜택의 수령 정보를 입력할 수 있어요.",
     "source": "features/benefit/ui/benefit-recipient-presentation",
     "id": "features/benefit/ui/benefit-recipient-presentation:recipientCopy.sessionBody"
   },
   "m4500526a115a": {
-    "en": "Sign in to continue",
+    "en": "Log in to continue",
     "ko": "로그인하고 계속하기",
     "source": "features/benefit/ui/benefit-recipient-presentation",
     "id": "features/benefit/ui/benefit-recipient-presentation:recipientCopy.login"
@@ -5178,13 +5178,13 @@
     "id": "features/benefit/ui/benefit-screen:copy.claim"
   },
   "mff15b83e8a39": {
-    "en": "Sign in to continue",
+    "en": "Log in to continue",
     "ko": "로그인하고 혜택 이어받기",
     "source": "features/benefit/ui/benefit-screen",
     "id": "features/benefit/ui/benefit-screen:copy.signIn"
   },
   "m00b6362bbb46": {
-    "en": "Sign in to enter",
+    "en": "Log in to enter",
     "ko": "로그인하고 응모하기",
     "source": "features/benefit/ui/benefit-screen",
     "id": "features/benefit/ui/benefit-screen:copy.signInToEnter"
@@ -5700,7 +5700,7 @@
     "id": "features/benefit/ui/creator-raffles-screen:inline.m5298481bccbd"
   },
   "m7d4eef12b8d3": {
-    "en": "Sign in to check",
+    "en": "Log in to check",
     "ko": "로그인 후 확인",
     "source": "features/benefit/ui/creator-raffles-screen",
     "id": "features/benefit/ui/creator-raffles-screen:inline.md0d702be792e"
@@ -5874,7 +5874,7 @@
     "id": "features/benefit/ui/my-raffles-screen:copy.browse"
   },
   "m43e37be1dcda": {
-    "en": "Sign in to view raffle history",
+    "en": "Log in to view raffle history",
     "ko": "로그인하고 응모 내역 보기",
     "source": "features/benefit/ui/my-raffles-screen",
     "id": "features/benefit/ui/my-raffles-screen:copy.login"
@@ -5922,7 +5922,7 @@
     "id": "features/benefit/ui/raffle-result-panel:copy.retry"
   },
   "m5df388dceb96": {
-    "en": "Sign in to check my raffle result",
+    "en": "Log in to check my raffle result",
     "ko": "로그인하고 내 응모 결과 확인하기",
     "source": "features/benefit/ui/raffle-result-panel",
     "id": "features/benefit/ui/raffle-result-panel:copy.login"
@@ -6450,7 +6450,7 @@
     "id": "features/certification/ui/certification-detail-screen:inline.md2a6021ad80d"
   },
   "m7cb28315fd68": {
-    "en": "Sign in to submit",
+    "en": "Log in to submit",
     "ko": "로그인하고 제출하기",
     "source": "features/certification/ui/certification-detail-screen",
     "id": "features/certification/ui/certification-detail-screen:inline.m4455660cd14a"
@@ -6630,7 +6630,7 @@
     "id": "features/certification/ui/certification-panel:copy.historyEmpty"
   },
   "m79fd84b32847": {
-    "en": "Sign in to see your submission history.",
+    "en": "Log in to see your submission history.",
     "ko": "로그인하면 내 인증 내역을 확인할 수 있어요.",
     "source": "features/certification/ui/certification-panel",
     "id": "features/certification/ui/certification-panel:copy.login"
@@ -6840,7 +6840,7 @@
     "id": "features/community-stamps/ui/daily-checkin:copy.retry"
   },
   "mc2c7e20f07af": {
-    "en": "Sign in to check in",
+    "en": "Log in to check in",
     "ko": "로그인하고 출석하기",
     "source": "features/community-stamps/ui/daily-checkin",
     "id": "features/community-stamps/ui/daily-checkin:copy.login"
@@ -6888,7 +6888,7 @@
     "id": "features/community-stamps/ui/daily-checkin:copy.wallet"
   },
   "m7e8a55c5e6d8": {
-    "en": "Please check your sign-in and try again.",
+    "en": "Please check your login and try again.",
     "ko": "로그인 정보를 다시 확인해 주세요.",
     "source": "features/community-stamps/ui/daily-checkin",
     "id": "features/community-stamps/ui/daily-checkin:copy.auth"
@@ -6978,7 +6978,7 @@
     "id": "features/community-stamps/ui/shared-passport-landing:inline.m25392b9251ce.signing"
   },
   "m39775c2edd89": {
-    "en": "Sign in to view favorite",
+    "en": "Log in to view favorite",
     "ko": "로그인하고 최애 보기",
     "source": "features/community-stamps/ui/shared-passport-landing",
     "id": "features/community-stamps/ui/shared-passport-landing:inline.m25392b9251ce.signIn"
@@ -7422,7 +7422,7 @@
     "id": "features/fanpage/ui/home-panels:inline.me216aff945f0"
   },
   "mc4f406571c84": {
-    "en": "Sign in to check your tickets",
+    "en": "Log in to check your tickets",
     "ko": "로그인하고 내 응모권 확인",
     "source": "features/fanpage/ui/home-panels",
     "id": "features/fanpage/ui/home-panels:inline.mf8a2fea7074e"
@@ -7950,7 +7950,7 @@
     "id": "features/live/ui/live-event-screen:copy.attendance.pending"
   },
   "m651b2dba01e4": {
-    "en": "Sign in to verify attendance",
+    "en": "Log in to verify attendance",
     "ko": "로그인하고 출석 인증하기",
     "source": "features/live/ui/live-event-screen",
     "id": "features/live/ui/live-event-screen:copy.attendance.signIn"
@@ -8016,7 +8016,7 @@
     "id": "features/live/ui/live-event-screen:copy.attendance.wallet"
   },
   "md5369fc54b47": {
-    "en": "Your sign-in expired. Please sign in again.",
+    "en": "Your login expired. Please log in again.",
     "ko": "로그인이 만료됐어요. 다시 로그인해 주세요.",
     "source": "features/live/ui/live-event-screen",
     "id": "features/live/ui/live-event-screen:copy.attendance.authenticationRequired"
@@ -8070,7 +8070,7 @@
     "id": "features/live/ui/live-event-screen:copy.action.reservation_upcoming"
   },
   "m41236d922737": {
-    "en": "Sign in",
+    "en": "Log in",
     "ko": "로그인하기",
     "source": "features/live/ui/live-event-screen",
     "id": "features/live/ui/live-event-screen:copy.action.sign_in_to_reserve"
@@ -8118,7 +8118,7 @@
     "id": "features/live/ui/live-event-screen:copy.action.live_cancelled"
   },
   "m941b88c1ccf4": {
-    "en": "Sign in first to reserve this LIVE.",
+    "en": "Log in first to reserve this LIVE.",
     "ko": "LIVE를 예약하려면 먼저 로그인해 주세요.",
     "source": "features/live/ui/live-event-screen",
     "id": "features/live/ui/live-event-screen:copy.actionHelper.signIn"
@@ -8634,7 +8634,7 @@
     "id": "features/live/ui/live-mission-screen:inline.mb28c9c0b3b7a"
   },
   "mb3747fde918f": {
-    "en": "Sign in to join",
+    "en": "Log in to join",
     "ko": "로그인하고 참여하기",
     "source": "features/live/ui/live-mission-screen",
     "id": "features/live/ui/live-mission-screen:inline.m467fcac2e81f"
@@ -8790,7 +8790,7 @@
     "id": "features/live/ui/live-survey-screen:copy.retry"
   },
   "m0542a396bb6a": {
-    "en": "Sign in to continue",
+    "en": "Log in to continue",
     "ko": "로그인하고 설문 이어가기",
     "source": "features/live/ui/live-survey-screen",
     "id": "features/live/ui/live-survey-screen:copy.signIn"
@@ -9774,7 +9774,7 @@
     "id": "features/notification/ui/notification-center:copy.readAllFailed"
   },
   "m765c2ab5d16d": {
-    "en": "Sign in to view notifications.",
+    "en": "Log in to view notifications.",
     "ko": "로그인 후 알림을 확인해 주세요.",
     "source": "features/notification/ui/notification-center",
     "id": "features/notification/ui/notification-center:copy.signIn"
@@ -10122,19 +10122,19 @@
     "id": "features/passport/ui/passport-issuance-dialog:copy.loadingBody"
   },
   "m10190edd8f4f": {
-    "en": "Sign in required",
+    "en": "Login required",
     "ko": "로그인이 필요해요.",
     "source": "features/passport/ui/passport-issuance-dialog",
     "id": "features/passport/ui/passport-issuance-dialog:copy.authTitle"
   },
   "m40c4986c3cc7": {
-    "en": "Sign in to view the Passport already issued to your account.",
+    "en": "Log in to view the Passport already issued to your account.",
     "ko": "내 계정에 이미 발급된 패스포트를 확인하려면 로그인해 주세요.",
     "source": "features/passport/ui/passport-issuance-dialog",
     "id": "features/passport/ui/passport-issuance-dialog:copy.authBody"
   },
   "m91f83a83225d": {
-    "en": "Sign in and view issuance",
+    "en": "Log in and view issuance",
     "ko": "로그인하고 발급 결과 확인하기",
     "source": "features/passport/ui/passport-issuance-dialog",
     "id": "features/passport/ui/passport-issuance-dialog:copy.authAction"
@@ -10218,7 +10218,7 @@
     "id": "features/passport/ui/passport-screens:copy.loadErrorBody"
   },
   "mb23955ded091": {
-    "en": "Sign in to view my records",
+    "en": "Log in to view my records",
     "ko": "로그인하고 내 기록 보기",
     "source": "features/passport/ui/passport-screens",
     "id": "features/passport/ui/passport-screens:copy.login"
@@ -10476,7 +10476,7 @@
     "id": "features/passport/ui/passport-screens:inline.m2581a4d0a70d"
   },
   "mf8911ff69073": {
-    "en": "Sign in to view your Passports.",
+    "en": "Log in to view your Passports.",
     "ko": "로그인하고 내 패스포트를 확인하세요.",
     "source": "features/passport/ui/passport-screens",
     "id": "features/passport/ui/passport-screens:inline.mccb02f5cc644"
@@ -11142,7 +11142,7 @@
     "id": "features/profile/ui/settings-screen:copy.connections"
   },
   "mdbcc9163726d": {
-    "en": "Google · verified at sign-in (read-only)",
+    "en": "Google · verified at login (read-only)",
     "ko": "Google · 로그인에서 확인됨 (읽기 전용)",
     "source": "features/profile/ui/settings-screen",
     "id": "features/profile/ui/settings-screen:copy.googleReadOnly"
@@ -11508,7 +11508,7 @@
     "id": "features/profile/ui/settings-screen:inline.m0059663588b3"
   },
   "m8583f735760a": {
-    "en": "Your sign-in expired. Sign in again to continue.",
+    "en": "Your login expired. Log in again to continue.",
     "ko": "로그인이 만료되었어요. 다시 로그인한 뒤 참여해 주세요.",
     "source": "features/quiz/ui/quiz-entry-screen",
     "id": "features/quiz/ui/quiz-entry-screen:copy.sessionExpired"
@@ -11604,7 +11604,7 @@
     "id": "features/quiz/ui/quiz-entry-screen:copy.passThresholdTail"
   },
   "mfa2e863970e4": {
-    "en": "Checking sign-in…",
+    "en": "Checking login…",
     "ko": "로그인 확인 중…",
     "source": "features/quiz/ui/quiz-entry-screen",
     "id": "features/quiz/ui/quiz-entry-screen:copy.authChecking"
@@ -11640,13 +11640,13 @@
     "id": "features/quiz/ui/quiz-entry-screen:copy.start"
   },
   "m1fccdbe4af58": {
-    "en": "Sign in to start",
+    "en": "Log in to start",
     "ko": "로그인하고 시작하기",
     "source": "features/quiz/ui/quiz-entry-screen",
     "id": "features/quiz/ui/quiz-entry-screen:copy.login"
   },
   "m56ef76018c22": {
-    "en": "Your sign-in expired. Sign in again to continue.",
+    "en": "Your login expired. Log in again to continue.",
     "ko": "로그인이 만료되었어요. 다시 로그인한 뒤 이어서 참여해 주세요.",
     "source": "features/quiz/ui/quiz-questions-screen",
     "id": "features/quiz/ui/quiz-questions-screen:copy.sessionExpired"
@@ -11694,19 +11694,19 @@
     "id": "features/quiz/ui/quiz-questions-screen:copy.loading"
   },
   "m30cb700f641f": {
-    "en": "Sign in required",
+    "en": "Login required",
     "ko": "로그인이 필요해요.",
     "source": "features/quiz/ui/quiz-questions-screen",
     "id": "features/quiz/ui/quiz-questions-screen:copy.loginTitle"
   },
   "ma4cb6f21402b": {
-    "en": "Sign in to save your fan verification answers and continue securely.",
+    "en": "Log in to save your fan verification answers and continue securely.",
     "ko": "팬 인증 답변을 안전하게 저장하고 이어서 참여하려면 로그인해 주세요.",
     "source": "features/quiz/ui/quiz-questions-screen",
     "id": "features/quiz/ui/quiz-questions-screen:copy.loginBody"
   },
   "m366bfb834fc0": {
-    "en": "Sign in to continue",
+    "en": "Log in to continue",
     "ko": "로그인하고 계속하기",
     "source": "features/quiz/ui/quiz-questions-screen",
     "id": "features/quiz/ui/quiz-questions-screen:copy.login"
@@ -11826,19 +11826,19 @@
     "id": "features/quiz/ui/quiz-result-screen:copy.favorite"
   },
   "m1108eed43f73": {
-    "en": "Sign in required",
+    "en": "Login required",
     "ko": "로그인이 필요해요.",
     "source": "features/quiz/ui/quiz-result-screen",
     "id": "features/quiz/ui/quiz-result-screen:copy.loginTitle"
   },
   "mb4249e42aaee": {
-    "en": "Sign in to securely view your fan verification result and issued Passport.",
+    "en": "Log in to securely view your fan verification result and issued Passport.",
     "ko": "팬 인증 결과와 발급된 패스포트를 안전하게 확인하려면 로그인해 주세요.",
     "source": "features/quiz/ui/quiz-result-screen",
     "id": "features/quiz/ui/quiz-result-screen:copy.loginBody"
   },
   "md7ddedc5ef2a": {
-    "en": "Sign in to view result",
+    "en": "Log in to view result",
     "ko": "로그인하고 결과 확인하기",
     "source": "features/quiz/ui/quiz-result-screen",
     "id": "features/quiz/ui/quiz-result-screen:copy.login"
@@ -12180,19 +12180,19 @@
     "id": "features/support/ui/copy:supportCopy.refreshError"
   },
   "m540a46d58c0e": {
-    "en": "Sign in to contact us.",
+    "en": "Log in to contact us.",
     "ko": "로그인하고 문의를 남겨주세요.",
     "source": "features/support/ui/copy",
     "id": "features/support/ui/copy:supportCopy.loginTitle"
   },
   "me204bcaba09f": {
-    "en": "Sign in to securely view your inquiries and our replies.",
+    "en": "Log in to securely view your inquiries and our replies.",
     "ko": "내 문의와 답변을 안전하게 확인하려면 로그인이 필요해요.",
     "source": "features/support/ui/copy",
     "id": "features/support/ui/copy:supportCopy.loginHelp"
   },
   "m38fb3b0f129e": {
-    "en": "Sign in",
+    "en": "Log in",
     "ko": "로그인하기",
     "source": "features/support/ui/copy",
     "id": "features/support/ui/copy:supportCopy.login"
@@ -12330,7 +12330,7 @@
     "id": "features/support/ui/copy:supportCopy.staleError"
   },
   "m6bb4671da9e7": {
-    "en": "Check your sign-in status and permission to access this inquiry.",
+    "en": "Check your login status and permission to access this inquiry.",
     "ko": "로그인 상태와 문의 접근 권한을 확인해 주세요.",
     "source": "features/support/ui/copy",
     "id": "features/support/ui/copy:supportCopy.forbiddenError"
@@ -12498,7 +12498,7 @@
     "id": "features/tickets/ui/fan-ticket-guide:inline.mb261095aefb4"
   },
   "m3f853b289735": {
-    "en": "Sign in to check",
+    "en": "Log in to check",
     "ko": "로그인하고 확인",
     "source": "features/tickets/ui/fan-ticket-guide",
     "id": "features/tickets/ui/fan-ticket-guide:inline.m5e425673b30e"
@@ -12510,7 +12510,7 @@
     "id": "features/tickets/ui/fan-ticket-guide:inline.m911a76043f0f"
   },
   "m8c95f9ced217": {
-    "en": "Sign in to collect tickets through {0} fan activities.",
+    "en": "Log in to collect tickets through {0} fan activities.",
     "ko": "{0} 팬 활동으로 응모권을 모을 수 있어요.",
     "source": "features/tickets/ui/fan-ticket-guide",
     "id": "features/tickets/ui/fan-ticket-guide:inline.m83c7e85a723c"
@@ -12720,13 +12720,13 @@
     "id": "features/tickets/ui/fan-ticket-history-screen:inline.mc589434a0fb8"
   },
   "m871039fccd8f": {
-    "en": "Sign in required",
+    "en": "Login required",
     "ko": "로그인이 필요해요",
     "source": "features/tickets/ui/fan-ticket-history-screen",
     "id": "features/tickets/ui/fan-ticket-history-screen:inline.m96552c4a8039"
   },
   "m28a5a63237a6": {
-    "en": "Sign in",
+    "en": "Log in",
     "ko": "로그인",
     "source": "features/tickets/ui/fan-ticket-history-screen",
     "id": "features/tickets/ui/fan-ticket-history-screen:inline.m06ea9cefe24e"
@@ -12894,7 +12894,7 @@
     "id": "features/benefit/ui/raffle-entry-panel:inline.m6cc56053acfd"
   },
   "m240f0f9ec45b": {
-    "en": "Check your sign-in status and try again.",
+    "en": "Check your login status and try again.",
     "ko": "로그인 상태를 확인한 뒤 다시 시도해 주세요.",
     "source": "features/benefit/ui/raffle-entry-panel",
     "id": "features/benefit/ui/raffle-entry-panel:inline.mf794de060138"
@@ -13020,13 +13020,13 @@
     "id": "features/benefit/ui/raffle-entry-panel:inline.mdc7c4842bf2b"
   },
   "m7613043ebbf0": {
-    "en": "Sign in to check your available tickets.",
+    "en": "Log in to check your available tickets.",
     "ko": "로그인하고 보유 응모권을 확인해 주세요.",
     "source": "features/benefit/ui/raffle-entry-panel",
     "id": "features/benefit/ui/raffle-entry-panel:inline.m23cb267f99ff"
   },
   "m67a4375e9d22": {
-    "en": "Sign in to enter",
+    "en": "Log in to enter",
     "ko": "로그인하고 응모하기",
     "source": "features/benefit/ui/raffle-entry-panel",
     "id": "features/benefit/ui/raffle-entry-panel:inline.mfaabdf84ddff"
@@ -13542,7 +13542,7 @@
     "id": "features/community-stamps/ui/community-stamp-collection:messages.COMMUNITY_STAMP_WALLET_NOT_READY"
   },
   "m2de144ed728f": {
-    "en": "Please sign in again.",
+    "en": "Please log in again.",
     "ko": "다시 로그인해 주세요.",
     "source": "features/community-stamps/ui/community-stamp-collection",
     "id": "features/community-stamps/ui/community-stamp-collection:messages.AUTHENTICATION_REQUIRED"
@@ -13602,7 +13602,7 @@
     "id": "features/fanpage/ui/cheer-comments:inline.md1f30e868bf3"
   },
   "m23512c505644": {
-    "en": "Sign in to leave a cheer",
+    "en": "Log in to leave a cheer",
     "ko": "로그인하고 응원 남기기",
     "source": "features/fanpage/ui/cheer-comments",
     "id": "features/fanpage/ui/cheer-comments:inline.m21e14e96e9ae"
@@ -14118,7 +14118,7 @@
     "id": "features/fanpage/ui/notice-comments:inline.mc39b051813e9"
   },
   "ma981a032c0ac": {
-    "en": "Sign in to comment",
+    "en": "Log in to comment",
     "ko": "로그인하고 댓글 남기기",
     "source": "features/fanpage/ui/notice-comments",
     "id": "features/fanpage/ui/notice-comments:inline.m07f28c8ba778"
@@ -14598,7 +14598,7 @@
     "id": "features/lounge/ui/lounge-screen:inline.m4af633680b9e"
   },
   "m4bf364149fc6": {
-    "en": "Sign in to join the conversation",
+    "en": "Log in to join the conversation",
     "ko": "로그인하고 대화에 참여하기",
     "source": "features/lounge/ui/lounge-screen",
     "id": "features/lounge/ui/lounge-screen:inline.m16464959402b"
@@ -15426,25 +15426,25 @@
     "id": "features/profile/ui/settings-screen:copy.backToSettings"
   },
   "mbrowserHandoff": {
-    "en": "Choose ‘Open in browser’ in the app menu to continue with Google. Or copy the sign-in link and open it in Safari or Chrome.",
+    "en": "Choose ‘Open in browser’ in the app menu to continue with Google. Or copy the login link and open it in Safari or Chrome.",
     "ko": "앱 메뉴에서 ‘브라우저에서 열기’를 선택해 Google 로그인을 계속해 주세요. 또는 로그인 링크를 복사해 Safari나 Chrome에서 열어 주세요.",
     "source": "components/login-page",
     "id": "components/login-page:inline.mbrowserHandoff"
   },
   "mbrowserGoogle": {
-    "en": "Open in your browser to sign in with Google.",
+    "en": "Open in your browser to log in with Google.",
     "ko": "브라우저에서 열면 Google 로그인도 할 수 있어요.",
     "source": "components/login-page",
     "id": "components/login-page:inline.mbrowserGoogle"
   },
   "mbrowserHandoffApple": {
-    "en": "Choose ‘Open in browser’ in the app menu to continue with Google, or tap Continue with Apple below. Or copy the sign-in link and open it in Safari or Chrome.",
+    "en": "Choose ‘Open in browser’ in the app menu to continue with Google, or tap Continue with Apple below. Or copy the login link and open it in Safari or Chrome.",
     "ko": "앱 메뉴에서 ‘브라우저에서 열기’를 선택해 Google 로그인을 계속하거나, 아래 ‘Apple로 계속하기’를 눌러 주세요. 또는 로그인 링크를 복사해 Safari나 Chrome에서 열어 주세요.",
     "source": "components/login-page",
     "id": "components/login-page:inline.mbrowserHandoffApple"
   },
   "mbrowserCopy": {
-    "en": "Copy sign-in link",
+    "en": "Copy login link",
     "ko": "로그인 링크 복사",
     "source": "components/login-page",
     "id": "components/login-page:inline.mbrowserCopy"
@@ -15462,7 +15462,7 @@
     "id": "components/login-page:inline.mbrowserCopyFailed"
   },
   "mbrowserLink": {
-    "en": "Sign-in link",
+    "en": "Login link",
     "ko": "로그인 링크",
     "source": "components/login-page",
     "id": "components/login-page:inline.mbrowserLink"
@@ -16740,7 +16740,7 @@
     "id": "features/dukjil-guide/ui/guide-copy:dkgFaqPrivacyA"
   },
   "m1dcdb3d77594": {
-    "en": "Sign in to view",
+    "en": "Log in to view",
     "ko": "로그인 후 확인",
     "source": "components/fan-ui/fan-locked-value",
     "id": "components/fan-ui/fan-locked-value:inline.m1dcdb3d77594"
@@ -17196,7 +17196,7 @@
     "id": "components/guest-home:homeFanPage"
   },
   "homeLoginChoose": {
-    "en": "Sign in to choose a favorite",
+    "en": "Log in to choose a favorite",
     "ko": "로그인하고 최애 고르기",
     "source": "components/guest-home",
     "id": "components/guest-home:homeLoginChoose"
@@ -17280,7 +17280,7 @@
     "id": "features/fanpage/ui/celebrity-calendar:inline.calendarKeyCheckin"
   },
   "mkyaaEmailInUse": {
-    "en": "A kyaa account already uses this email. Sign in with the method you used when you joined.",
+    "en": "A kyaa account already uses this email. Log in with the method you used when you joined.",
     "ko": "이 이메일을 쓰는 kyaa 계정이 이미 있어요. 처음 가입할 때 쓴 방법으로 로그인해 주세요.",
     "source": "components/login-page",
     "id": "components/login-page:mkyaaEmailInUse"

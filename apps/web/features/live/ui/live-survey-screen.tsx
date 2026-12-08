@@ -88,7 +88,7 @@ const copy = {
     loadError: "We couldn’t load this survey.",
     notFound: "There is no survey available right now.",
     retry: "Try again",
-    signIn: "Sign in to continue",
+    signIn: "Log in to continue",
     saving: "Saving draft",
     saved: "Draft saved",
     saveError: "We couldn’t save the draft. Your answers remain on this screen.",

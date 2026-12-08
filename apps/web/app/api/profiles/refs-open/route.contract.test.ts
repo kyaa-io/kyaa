@@ -10,7 +10,7 @@ const id = "22222222-2222-4222-8222-222222222222";
 const get = (body: { refs: unknown }, headers: Record<string, string> = {}) => new Request(`https://byus.test/api/profiles/refs-open?refs=${Buffer.from(JSON.stringify(body.refs)).toString("base64url")}`, { headers });
 beforeEach(() => { vi.clearAllMocks(); state.authorize.mockResolvedValue({ appUserId: "11111111-1111-4111-8111-111111111111" }); });
 
-it("asks for content refs only, signed in or out", async () => {
+it("asks for content refs only, logged in or out", async () => {
   state.rpc.mockResolvedValue({ open: [{ kind: "fan_post", id }] });
   expect((await GET(get({ refs: [{ kind: "fan_post", id }] }))).status).toBe(200);
   expect(state.rpc).toHaveBeenLastCalledWith("read_social_profile_refs_open", { p_viewer: null, p_refs: [{ kind: "fan_post", id }] });

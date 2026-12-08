@@ -3,7 +3,7 @@ vi.mock("server-only", () => ({}));
 import { AuthError } from "@/features/auth/domain/auth-errors";
 import { createGroupRaffleHandler } from "./routes";
 const id="e9200000-0000-4000-8000-000000000001",other="e9200000-0000-4000-8000-000000000002";
-const rpc=vi.fn(),authorize=vi.fn(async(token:string|null)=>{if(token!=="Bearer valid")throw new AuthError("AUTHENTICATION_REQUIRED",401,"Sign in");return {appUserId:id};}),authorizeAdmin=vi.fn(async()=>({appUserId:id,allowlistId:other,email:"test@example.test",role:"viewer" as const}));
+const rpc=vi.fn(),authorize=vi.fn(async(token:string|null)=>{if(token!=="Bearer valid")throw new AuthError("AUTHENTICATION_REQUIRED",401,"Log in");return {appUserId:id};}),authorizeAdmin=vi.fn(async()=>({appUserId:id,allowlistId:other,email:"test@example.test",role:"viewer" as const}));
 const handle=createGroupRaffleHandler({rpc,authorize,authorizeAdmin});
 const request=(body:unknown)=>new Request("https://kyaa.io/api",{method:"POST",headers:{authorization:"Bearer valid"},body:JSON.stringify(body)});
 beforeEach(()=>{vi.clearAllMocks();rpc.mockResolvedValue({});});

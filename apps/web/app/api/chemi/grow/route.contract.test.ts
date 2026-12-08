@@ -21,9 +21,9 @@ it("reads growth only for the signed-in account", async () => {
   expect(deps.rpc).toHaveBeenCalledWith("chemi_grow_state", { p_user: "member" });
 });
 
-it("requires sign-in", async () => {
+it("requires login", async () => {
   vi.stubEnv("CHEMI_TAB", "true");
-  deps.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"));
+  deps.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"));
   expect((await GET(new Request("https://example.test/api/chemi/grow"))).status).toBe(401);
   expect(deps.rpc).not.toHaveBeenCalled();
 });

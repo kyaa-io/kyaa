@@ -235,7 +235,7 @@ const copy = {
     notifications: "Notifications",
     
     connections: "Connections and delivery channels",
-    googleReadOnly: "Google · verified at sign-in (read-only)",
+    googleReadOnly: "Google · verified at login (read-only)",
     kakaoConnect: "Connect Kakao",
     kakaoDisconnect: "Disconnect Kakao",
     kakaoConnecting: "Connecting Kakao…",

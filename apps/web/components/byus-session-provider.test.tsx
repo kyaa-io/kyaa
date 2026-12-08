@@ -260,7 +260,7 @@ describe("root-owned ByUs session transition", () => {
   });
 });
 
-describe("a slow sign-in SDK (prod 2026-11-12 13:11: the Privy token came after the deadline)", () => {
+describe("a slow login SDK (prod 2026-11-12 13:11: the Privy token came after the deadline)", () => {
   const advance = async (ms: number) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); };
   const sessionState = () => JSON.parse(screen.getByTestId("session").textContent!);
 

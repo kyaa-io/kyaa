@@ -17,7 +17,7 @@ const second = { id: secondId, body: "함께해요", nickname: "달빛팬", avat
 const reply = { id: secondId, body: "저도 응원해요", nickname: "달빛팬", avatarUrl: "/images/avatars/heart-lavender.webp", createdAt: older, isOwner: false, clapCount: 1, viewerClapped: false };
 const rpc = vi.fn();
 const authorize = vi.fn(async (authorization: string | null) => {
-  if (authorization !== "Bearer valid") throw new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in");
+  if (authorization !== "Bearer valid") throw new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in");
   return { appUserId: owner };
 });
 const authorizeAdmin = vi.fn();

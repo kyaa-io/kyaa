@@ -57,7 +57,7 @@ export function WeeklyMetricsContent({ data, locale }: { data: WeeklyMetricsData
     <details className={base.definitions}><summary>{ko ? "주간 지표 집계 기준" : "How weekly metrics are measured"}</summary><div>
       <p>{ko
         ? "주는 한국 시간 월요일 0시부터 일요일 24시까지이고 이번 주는 집계 중입니다. 가입은 계정이 만들어진 수, 주간 활성은 로그인한 상태에서 화면을 보거나 출석·글·댓글·응원 등을 한 번 이상 한 회원 수입니다. 글과 댓글은 지금 숨김·삭제되지 않은 팬게시판과 모임 글·댓글, 포인트와 하트 지급은 원장에 쌓인 지급 합계이며 차감·정정은 빼지 않습니다. 누적 가입은 그 주 끝까지 만들어진 계정 수이고 시험 계정과 목록에서 내린 시험 페이지의 활동은 모두 뺍니다."
-        : "Weeks run Monday 00:00 to Sunday 24:00 Korea time, and the current week is still counting. Sign-ups are accounts created; weekly active is members who, while signed in, viewed a screen or checked in, posted, commented or cheered at least once. Posts and comments are fan board and group posts and comments that are not hidden or removed now. Points and hearts granted are ledger credits; deductions and corrections are not netted. Total sign-ups is accounts created up to the end of that week. Test accounts and activity on unlisted test pages are left out."}</p>
+        : "Weeks run Monday 00:00 to Sunday 24:00 Korea time, and the current week is still counting. Sign-ups are accounts created; weekly active is members who, while logged in, viewed a screen or checked in, posted, commented or cheered at least once. Posts and comments are fan board and group posts and comments that are not hidden or removed now. Points and hearts granted are ledger credits; deductions and corrections are not netted. Total sign-ups is accounts created up to the end of that week. Test accounts and activity on unlisted test pages are left out."}</p>
     </div></details>
   </section>;
 }

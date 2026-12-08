@@ -6,7 +6,7 @@ import { ProfileWindowHost } from "./profile-window-host";
 import { closeProfileWindow } from "./profile-window";
 afterEach(() => { cleanup(); closeProfileWindow(); });
 
-it("opens the same window after sign-in from ?profile= and removes only that from the address", async () => {
+it("opens the same window after login from ?profile= and removes only that from the address", async () => {
   const token = "30000000-0000-4000-8000-000000000003";
   history.replaceState(null, "", `/c/x/community/1?locale=ko&profile=${token}#c`);
   const view = render(<ProfileWindowHost/>);

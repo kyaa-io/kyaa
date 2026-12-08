@@ -65,7 +65,7 @@ describe("in-app browser strip", () => {
     } finally { document.cookie = "kyaa_carry=; max-age=0; path=/"; }
   });
 
-  it("takes the carried value off the address in the browser it arrives in, and never marks private or sign-in return pages", () => {
+  it("takes the carried value off the address in the browser it arrives in, and never marks private or login return pages", () => {
     document.cookie = "kyaa_carry=abc.1790000000; path=/";
     try {
       for (const path of ["/my/invitations", "/login?privy_oauth_code=c", "/auth?code=1&state=2", "/elina#top"]) {

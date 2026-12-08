@@ -40,7 +40,7 @@ it('does not read the catalog before the session is known, so the status never f
  expect(seen[0]).toBe('loading');
  expect(seen.slice(0,-1)).not.toContain('off');
 });
-it('a catalog read cut off by the sign-in handoff is read again and never shows as off', async () => {
+it('a catalog read cut off by the login handoff is read again and never shows as off', async () => {
  state.ready=true;
  const seen: string[] = [];
  function Track(){const s=useDukjilStatus('ko');seen.push(s);return <p data-testid='s'>{s}</p>;}

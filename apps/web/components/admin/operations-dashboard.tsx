@@ -151,9 +151,9 @@ const copy = {
     dashboardHeading: "Detailed analytics",
     dashboardBody:
       "Review scope and source together. Zero is measured; N/A and unavailable are distinct states.",
-    loginTitle: "Admin sign-in required",
+    loginTitle: "Admin login required",
     loginBody: "Operations data is visible only to verified administrators.",
-    login: "Admin sign in",
+    login: "Admin log in",
     refreshing: "Loading",
     refresh: "Refresh",
     updated: "Last checked",

@@ -17,8 +17,8 @@ function credentials(provider: "privy" | "cognito"): HomeFanCredentialDependenci
   return { provider, authCookieSecret: secret, emailToken: vi.fn(async () => "kyaa-email:e"), cognitoToken: vi.fn(async () => "kyaa-cognito:c") };
 }
 
-describe("home fan list sign-in cookies", () => {
-  it("sees a sign-in cookie of the running provider only", () => {
+describe("home fan list login cookies", () => {
+  it("sees a login cookie of the running provider only", () => {
     expect(hasSignInCookie(null, "cognito")).toBe(false);
     expect(hasSignInCookie("byus_locale=ko; __Host-kyaa-cognito=", "cognito")).toBe(false);
     expect(hasSignInCookie("__Host-kyaa-cognito=abc", "cognito")).toBe(true);
@@ -27,7 +27,7 @@ describe("home fan list sign-in cookies", () => {
     expect(hasSignInCookie(`${FAN_SESSION_COOKIE}=x`, "privy")).toBe(true);
   });
 
-  it("takes the email sign-in first in cognito mode, as the session read does", async () => {
+  it("takes the email login first in cognito mode, as the session read does", async () => {
     const deps = credentials("cognito");
     expect(await homeFanAuthorization("__Host-kyaa-cognito=a; __Host-kyaa-email=b", deps)).toBe("Bearer kyaa-email:e");
     expect(deps.cognitoToken).not.toHaveBeenCalled();
@@ -73,7 +73,7 @@ describe("home fan list read for the page", () => {
     expect(JSON.stringify(body)).not.toContain(MEMBER);
   });
 
-  it("never hands over the signed-out list when the sign-in is refused", async () => {
+  it("never hands over the signed-out list when the login is refused", async () => {
     // The route itself answers 200 with the guest list here; that list hides no blocked fan.
     const seed = await readHomeFanSeed(deps(async () => { throw new AuthError("AUTHENTICATION_REQUIRED", 401, "no"); }), "ko", "Bearer old");
     expect(rpc).toHaveBeenCalledWith("read_home_fan_ranking_stamps", { p_viewer: null, p_period: "all", p_limit: 10 });

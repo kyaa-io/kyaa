@@ -205,7 +205,7 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     expect(jj).toContain("35 마일리지");
   });
 
-  it("renders the sticky CTA by sign-in state and hides it while loading", async () => {
+  it("renders the sticky CTA by login state and hides it while loading", async () => {
     const model = buildGuideModel(await fetchCatalog(rawPolicy()));
     const id = "11111111-1111-4111-8111-111111111111";
     const cta = (kind: "jjinfan" | "dukjil") => renderToStaticMarkup(kind === "jjinfan" ? <JjinfanGuideContent locale="ko" model={model} /> : <DukjilGuideContent locale="ko" model={model} />);
@@ -354,7 +354,7 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     expect(en).toContain("Enter with 10 miles per draw (100 miles for 10 in a row). You can earn miles through check-ins, posts, cheers, watching ads and more.");
     expect(en).not.toContain("raffle ticket");
     expect(en).toContain("Slot 5 takes a fan proof.");
-    expect(en).toContain("Sign in to start");
+    expect(en).toContain("Log in to start");
     for (const locale of APP_LOCALES) {
       const html = renderToStaticMarkup(<DukjilGuideContent locale={locale} model={model} />);
       expect(html).not.toMatch(/dkg[A-Z]|\{\d\}/);

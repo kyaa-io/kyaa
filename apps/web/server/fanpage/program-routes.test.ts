@@ -65,7 +65,7 @@ describe("Wave program trust boundary", () => {
   });
   it("requires authentication for owned stamps and never accepts a requested owner", async () => {
     const { deps, handlers } = setup();
-    deps.authorize.mockRejectedValueOnce(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in required"));
+    deps.authorize.mockRejectedValueOnce(new AuthError("AUTHENTICATION_REQUIRED", 401, "Login required"));
     expect((await handlers.stamps(request(), slug)).status).toBe(401); expect(deps.rpc).not.toHaveBeenCalled();
     const stamps = { stamps: [{ program: "wave-quiz", earnedAt: "2026-10-20T00:00:00Z" }] };
     deps.rpc.mockResolvedValue(stamps);

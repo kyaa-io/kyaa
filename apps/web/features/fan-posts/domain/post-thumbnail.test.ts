@@ -17,7 +17,7 @@ describe("post list thumbnails", () => {
     expect(fanPostThumbnail({ visibility: "public", assets: [], video: { id: "v" } })).toBe("/api/fan-posts/media/v?variant=thumbnail#video");
     expect(fanPostThumbnail({ visibility: "public", assets: [] })).toBeNull();
   });
-  it("answers no address for members-only posts, because a list <img> carries no sign-in", () => {
+  it("answers no address for members-only posts, because a list <img> carries no login", () => {
     expect(fanPostThumbnail({ visibility: "members", assets: [{ id: "a" }] })).toBeNull();
     expect(groupPostThumbnail({ visibility: "members", assets: [{ id: "a" }] })).toBeNull();
     expect(groupPostThumbnail({ visibility: "public", assets: [{ id: "a" }] })).toBe("/api/groups/media/a?variant=thumbnail");

@@ -85,9 +85,9 @@ const copy = {
   get mn() { return this.en; },
   en: {
     favorite: "your favorite creator",
-    loginTitle: "Sign in required",
-    loginBody: "Sign in to securely view your fan verification result and issued Passport.",
-    login: "Sign in to view result",
+    loginTitle: "Login required",
+    loginBody: "Log in to securely view your fan verification result and issued Passport.",
+    login: "Log in to view result",
     errorTitle: "We couldn't verify this result.",
     errorBody: "Check the quiz result link or start again from the fan page.",
     fanPage: (name: string) => `Back to ${name} fan page`,

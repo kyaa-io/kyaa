@@ -44,7 +44,7 @@ describe("popular posts route", () => {
     expect((await handler(new Request("http://x/api/public/popular-posts?period=today&period=week"))).status).toBe(400);
   });
 
-  it("reads the shared list with the flag for signed-in readers and checks the sign-in", async () => {
+  it("reads the shared list with the flag for signed-in readers and checks the login", async () => {
     const { rpc, authorize, handler } = make(false);
     await handler(new Request("http://x/api/public/popular-posts?locale=en", { headers: { authorization: "Bearer t" } }));
     expect(authorize).toHaveBeenCalledWith("Bearer t");

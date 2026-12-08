@@ -39,7 +39,7 @@ describe("Wave event draw boundary",()=>{
   expect(deps.rpc).toHaveBeenLastCalledWith("reveal_admin_kyaa_wave_draw",{p_actor_app_user_id:owner,p_actor_admin_allowlist_id:allowlist,p_correlation_id:requestId,p_request_id:requestId,p_draw_id:owner,p_prize_index:1});
  });
  it("requires the appropriate session for all handlers",async()=>{
-  const{deps,h}=setup();deps.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED",401,"Sign in"));deps.authorizeAdmin.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED",401,"Sign in"));
+  const{deps,h}=setup();deps.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED",401,"Log in"));deps.authorizeAdmin.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED",401,"Log in"));
   for(const response of [await h.read(req()),await h.save(req({})),await h.adminRead(req()),await h.execute(req({})),await h.reveal(req({}))])expect(response.status).toBe(401);
   expect(deps.rpc).not.toHaveBeenCalled();
  });

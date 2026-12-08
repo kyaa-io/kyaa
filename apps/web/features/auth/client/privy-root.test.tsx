@@ -49,7 +49,7 @@ it("reports a failed provider return that only shows in the OAuth state, once, e
   expect(second).not.toHaveBeenCalled();
 });
 
-it("reports email and X sign-in only when the Privy app has them switched on, and treats a failed lookup as off", async () => {
+it("reports email and X login only when the Privy app has them switched on, and treats a failed lookup as off", async () => {
   const answers: Record<string, Response | Error> = { "on-app": Response.json({ email_auth: true, twitter_oauth: true }), "off-app": Response.json({ email_auth: false, twitter_oauth: false }), "email-app": Response.json({ email_auth: true }), "down-app": new Error("offline"), "denied-app": new Response(null, { status: 403 }) };
   const fetchMock = vi.fn(async (url: string) => { const answer = answers[new URL(url).pathname.split("/").at(-1)!]!; if (answer instanceof Error) throw answer; return answer; });
   vi.stubGlobal("fetch", fetchMock);

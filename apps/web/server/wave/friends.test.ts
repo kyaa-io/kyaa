@@ -52,7 +52,7 @@ describe("Wave friends server boundary", () => {
   });
   it("requires authentication for every action", async () => {
     const { deps, handlers } = setup();
-    deps.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"));
+    deps.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"));
     const actions = [handlers.members(req()), handlers.list(req()), handlers.link(req()), handlers.profile(req(), target), handlers.request(req({ profileId: target, requestId })), handlers.resolve(req({ action: "accept", requestId }), target), handlers.messages(req(), target), handlers.send(req({ text: "hi", requestId }), target)];
     for (const action of actions) expect((await action).status).toBe(401);
     expect(deps.rpc).not.toHaveBeenCalled();

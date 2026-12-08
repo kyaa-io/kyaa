@@ -97,7 +97,7 @@ describe("response security headers", () => {
     expect(awsStorageContentSecurityPolicy({ privy: true })).not.toContain("gleam");
   });
 
-  it("opens no third-party auth origin in Cognito mode: sign-in is a top-level Cognito navigation", () => {
+  it("opens no third-party auth origin in Cognito mode: login is a top-level Cognito navigation", () => {
     const csp = awsStorageContentSecurityPolicy({});
 
     for (const origin of ["privy", "walletconnect", "walletlink", "child-src"]) expect(csp).not.toContain(origin);

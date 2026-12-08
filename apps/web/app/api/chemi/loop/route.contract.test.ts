@@ -42,7 +42,7 @@ it("gives a guest only the open contents without reading any record", async () =
 });
 
 it("rejects a bad login, hides a broken answer and stays closed with the tab", async () => {
-  deps.authorize.mockRejectedValueOnce(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"));
+  deps.authorize.mockRejectedValueOnce(new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"));
   expect((await GET(request())).status).toBe(401);
   deps.authorize.mockResolvedValue({ appUserId: "member" });
   deps.rpc.mockResolvedValue({ readings: [{ content: "other" }] });

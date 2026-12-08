@@ -258,11 +258,11 @@ describe("Benefit recipient screen", () => {
     expect(screen.queryByDisplayValue("Other owner")).not.toBeInTheDocument();
   });
 
-  it("keeps the locale-bearing recipient route through sign-in", async () => {
+  it("keeps the locale-bearing recipient route through login", async () => {
     authState.authenticated = false;
     vi.stubGlobal("fetch", vi.fn());
     render(<BenefitRecipientScreen winnerId={winnerId} locale="en" />);
-    const link = await screen.findByRole("link", { name: "Sign in to continue" });
+    const link = await screen.findByRole("link", { name: "Log in to continue" });
     expect(decodeURIComponent(link.getAttribute("href") ?? "")).toContain(`/my/rewards/${winnerId}/recipient?locale=en`);
   });
 });

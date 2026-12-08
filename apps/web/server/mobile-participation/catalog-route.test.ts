@@ -38,7 +38,7 @@ describe("participation catalog", () => {
 
   it("requires authentication", async () => {
     const rpc = vi.fn();
-    const api = createMobileParticipationHandlers({ authorize: vi.fn().mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in")), rpc });
+    const api = createMobileParticipationHandlers({ authorize: vi.fn().mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in")), rpc });
     expect((await api.catalog(new Request("https://fixture.invalid/api/me/participation/catalog"))).status).toBe(401);
     expect(rpc).not.toHaveBeenCalled();
   });

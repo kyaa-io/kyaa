@@ -32,7 +32,7 @@ describe("Wave stage admin boundary", () => {
     const { deps, h } = setup("viewer");
     expect((await h.read(request())).status).toBe(200);
     expect((await h.draw(request({}))).status).toBe(403);
-    deps.authorizeAdmin.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"));
+    deps.authorizeAdmin.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"));
     expect((await h.read(request())).status).toBe(401);
     expect(deps.rpc).toHaveBeenCalledTimes(1);
   });

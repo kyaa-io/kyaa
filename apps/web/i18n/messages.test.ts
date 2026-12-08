@@ -84,7 +84,7 @@ const fanWebCatalogs = new Set([
 ]);
 
 describe("localized messages", () => {
-  it("includes every custom social sign-in label and preserves provider placeholders in every locale", () => {
+  it("includes every custom social login label and preserves provider placeholders in every locale", () => {
     const source = customSocialCopy("en");
     for (const locale of APP_LOCALES) {
       const copy = customSocialCopy(locale);

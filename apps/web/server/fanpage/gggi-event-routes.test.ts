@@ -88,7 +88,7 @@ describe("GGGI event entry", () => {
   });
   it.each(["GET", "POST"])("rejects invalid authentication for %s", async method => {
     const { api, rpc, authorize } = setup();
-    authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"));
+    authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"));
     expect((await api.event(request(method), "gggi")).status).toBe(401);
     expect(rpc).not.toHaveBeenCalled();
   });

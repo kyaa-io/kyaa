@@ -10,7 +10,7 @@ const ref = { kind: "fan_post", id: "22222222-2222-4222-8222-222222222222" };
 const post = (body: unknown) => new Request("https://byus.test/api/profiles/return-ref", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 beforeEach(() => vi.clearAllMocks());
 
-it("issues a return ref without sign-in", async () => {
+it("issues a return ref without login", async () => {
   state.rpc.mockResolvedValue({ returnRef: "33333333-3333-4333-8333-333333333333" });
   const res = await POST(post({ ref }));
   expect(res.status).toBe(200); expect(await res.json()).toEqual({ returnRef: "33333333-3333-4333-8333-333333333333" });

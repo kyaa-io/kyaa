@@ -370,9 +370,9 @@ describe("approved fanpage", () => {
     expect(table.querySelector("img")).toHaveAttribute("src", leaderboardRow.avatarUrl);
     expect(table).not.toHaveTextContent(leaderboardRow.profileId);
   });
-  it("returns header sign-in to the same creator board and language", async () => {
+  it("returns header login to the same creator board and language", async () => {
     render(<CelebrityFanPage celebrity={kara} locale="en" upcomingLive={null} initialTab="community" />);
-    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login?locale=en&returnTo=%2Fkara%3Ftab%3Dboard%26source%3Dfans%26locale%3Den%23celebrity-content");
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login?locale=en&returnTo=%2Fkara%3Ftab%3Dboard%26source%3Dfans%26locale%3Den%23celebrity-content");
     await waitFor(() => expect(fetch).toHaveBeenCalled());
   });
   it("moves a stored cheers anchor to the fan feed", () => {
@@ -448,7 +448,7 @@ describe("approved fanpage", () => {
     expect(screen.queryByText("별빛팬")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "내 패스포트" })).not.toBeInTheDocument();
   });
-  it.each([[null, true], ["2026-10-09T00:00:00Z", true], ["2026-10-09T00:00:00Z", false]] as const)("announces a raffle result in a dismissible modal to signed-in readers, never as a page band (%s, signed in %s)", async (resultsPublishedAt, signedIn) => {
+  it.each([[null, true], ["2026-10-09T00:00:00Z", true], ["2026-10-09T00:00:00Z", false]] as const)("announces a raffle result in a dismissible modal to signed-in readers, never as a page band (%s, logged in %s)", async (resultsPublishedAt, signedIn) => {
     vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-10-10T00:00:00Z")); onTestFinished(() => { vi.useRealTimers(); });
     window.localStorage.clear();
     authenticated = signedIn; if (signedIn) Object.assign(session, { ownerId });

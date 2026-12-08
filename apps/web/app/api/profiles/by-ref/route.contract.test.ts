@@ -31,8 +31,8 @@ it("refuses a bad ref before SQL, answers a closed profile with 404 and a moved 
   state.rpc.mockResolvedValue(null); expect((await GET(new Request(url()))).status).toBe(404);
   state.rpc.mockRejectedValue(new Error("SOCIAL_STALE")); expect((await GET(new Request(url()))).status).toBe(409);
 });
-it("a header that fails asks to sign in", async () => {
+it("a header that fails asks to log in", async () => {
   const { AuthError } = await import("@/features/auth/domain/auth-errors");
-  state.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Sign in"));
+  state.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "Log in"));
   expect((await GET(new Request(url(), { headers: { authorization: "Bearer bad" } }))).status).toBe(401);
 });

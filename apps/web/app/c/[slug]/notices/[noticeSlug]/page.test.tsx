@@ -25,7 +25,7 @@ describe("brand notice detail route", () => {
     expect(screen.getByText("none")).toBeInTheDocument();
   });
 
-  it("puts a public notice, read without a sign-in, in the server HTML and names its own canonical address", async () => {
+  it("puts a public notice, read without a login, in the server HTML and names its own canonical address", async () => {
     mocks.rpc.mockResolvedValue(notice());
     render(await NoticeDetailPage(props()));
     expect(screen.getByText("당첨자 발표")).toBeInTheDocument();

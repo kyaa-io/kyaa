@@ -91,7 +91,7 @@ describe("QuizEntryScreen", () => {
     expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining("/quiz/attempts"), expect.anything());
   });
 
-  it("BUGS-1846 T8: holds the start while the ownership read is pending, for the button and the resumed sign-in action", async () => {
+  it("BUGS-1846 T8: holds the start while the ownership read is pending, for the button and the resumed login action", async () => {
     const intent = createAuthIntent({ sourcePath: "/c/kara/verify", sourceQuery: "", actionType: "START_FAN_VERIFICATION", targetType: "celebrity", targetId: "kara" });
     persistAuthIntent(sessionStorage, intent);
     window.history.replaceState({}, "", `/c/kara/verify?authIntent=${intent.id}`);
@@ -113,7 +113,7 @@ describe("QuizEntryScreen", () => {
     expect(sessionStorage.getItem(`byus:auth-intent:v1:${intent.id}`)).not.toBeNull();
   });
 
-  it("BUGS-1846 T8: a holder's resumed sign-in action lands on the passport without opening an attempt", async () => {
+  it("BUGS-1846 T8: a holder's resumed login action lands on the passport without opening an attempt", async () => {
     const intent = createAuthIntent({ sourcePath: "/c/kara/verify", sourceQuery: "", actionType: "START_FAN_VERIFICATION", targetType: "celebrity", targetId: "kara" });
     persistAuthIntent(sessionStorage, intent);
     window.history.replaceState({}, "", `/c/kara/verify?authIntent=${intent.id}`);
@@ -340,7 +340,7 @@ describe("QuizEntryScreen", () => {
       "href",
       "/katseye?locale=en",
     );
-    expect(screen.getByRole("link", { name: "Sign in to start" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Log in to start" })).toHaveAttribute(
       "href",
       `/login?returnTo=${encodeURIComponent("/c/katseye/verify?locale=en")}&locale=en&intent=passport&entity=katseye`,
     );

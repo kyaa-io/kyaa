@@ -54,7 +54,7 @@ export const dukjilGuideSource = {
   dkgLinkDukjil: { ko: "덕질하는 법 보기", en: "See how to earn as a fan" },
   dkgMyProgress: { ko: "덕질 기록 {0}/{1}", en: "Mission book {0}/{1}" },
   dkgCtaMyBook: { ko: "내 덕질 기록 보기", en: "View my mission book" },
-  dkgCtaLogin: { ko: "로그인하고 시작하기", en: "Sign in to start" },
+  dkgCtaLogin: { ko: "로그인하고 시작하기", en: "Log in to start" },
   dkgCtaStartToday: { ko: "오늘의 덕질 시작하기", en: "Start today's fan activity" },
   dkgRankTitle: { ko: "랭킹", en: "Rankings" },
   dkgRankChallenge: { ko: "팬페이지마다 찐팬 {0}명을 모으는 챌린지가 있어요.", en: "Each fan page has a challenge to gather {0} true fans." },
