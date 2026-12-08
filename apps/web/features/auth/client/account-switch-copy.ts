@@ -5,7 +5,7 @@ type Copy = Readonly<{ switchAccount: string; current: string; signsOut: string;
 /** ACCOUNT-SWITCH-PLAN-1124 12-language draft (switch / current), plus the confirm button, the sign-out line and the result toast. */
 const COPY: Record<AppLocale, Copy> = {
   ko: { switchAccount: "계정 전환", current: "현재 계정", signsOut: "이 계정은 로그아웃돼요.", otherAccount: "다른 계정으로 로그인", switchedTo: name => `${name} 계정으로 전환했어요`, switched: "계정을 전환했어요" },
-  en: { switchAccount: "Switch account", current: "Current account", signsOut: "You'll be logged out of this account.", otherAccount: "Log in with another account", switchedTo: name => `Switched to ${name}`, switched: "Switched accounts" },
+  en: { switchAccount: "Switch account", current: "Current account", signsOut: "You'll be signed out of this account.", otherAccount: "Log in with another account", switchedTo: name => `Switched to ${name}`, switched: "Switched accounts" },
   ja: { switchAccount: "アカウントを切り替える", current: "現在のアカウント", signsOut: "このアカウントからログアウトします。", otherAccount: "別のアカウントでログイン", switchedTo: name => `${name}に切り替えました`, switched: "アカウントを切り替えました" },
   "zh-Hans": { switchAccount: "切换账号", current: "当前账号", signsOut: "将退出此账号。", otherAccount: "使用其他账号登录", switchedTo: name => `已切换到 ${name}`, switched: "已切换账号" },
   "zh-Hant": { switchAccount: "切換帳號", current: "目前帳號", signsOut: "將登出此帳號。", otherAccount: "使用其他帳號登入", switchedTo: name => `已切換為 ${name}`, switched: "已切換帳號" },
