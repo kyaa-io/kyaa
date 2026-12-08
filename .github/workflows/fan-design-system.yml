@@ -81,7 +81,7 @@ jobs:
       - run: npm run security:patch
       - name: Verify parallel CI contracts
         if: matrix.group == 'unit'
-        run: node --test scripts/ci-test-scope.test.mjs scripts/ci-workflows.test.mjs scripts/design-lint.test.mjs scripts/ds-runtime-lint.test.mjs
+        run: node --test scripts/ci-test-scope.test.mjs scripts/ci-workflows.test.mjs scripts/design-lint.test.mjs scripts/ds-runtime-lint.test.mjs scripts/baseline-freeze.test.mjs
       - name: Design token and shared component lint (new violations only)
         if: matrix.group == 'unit'
         env:
@@ -92,7 +92,7 @@ jobs:
         env:
           DESIGN_LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          git fetch --no-tags --depth=200 origin main || true
+          git fetch --no-tags --depth=200 origin +refs/heads/main:refs/remotes/origin/main || true
           if [ -n "$DESIGN_LINT_BASE" ]; then git fetch --no-tags --depth=1 origin "$DESIGN_LINT_BASE" || true; fi
           node scripts/baseline-freeze.mjs
       - name: Screen lint registry matches the code (missing paths fail) and list the screens this change opens
