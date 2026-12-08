@@ -277,3 +277,57 @@ test('every pinned summary manifest is a workflow choice',async()=>{
  assert.deepEqual([...options].sort(),files);
  for(const name of options)loadSummaryManifest(name);
 });
+
+// 1202: one of three batches reached the room before Telegram rejected the next request; the other two are replaced by this summary.
+const summary1202=loadSummaryManifest('deployment-notice-summary-1202.json');
+test('1202 accepts the real partial receipt with one confirmed and two replaced batches',async()=>{
+ const source=await readFixture('deployment-notice-summary-1202-source.json');
+ assert.deepEqual([summary1202.sourceReceiptId,summary1202.targetDeploymentId],[143246795781,8378620313]);
+ assert.deepEqual([summary1202.confirmedBatches,summary1202.suppressedBatches,summary1202.originalBatchHashes.length],[1,2,3]);
+ assert.equal(validateSource(source,summary1202).delivered.length,1);
+ const {sourceHeadSha,...withoutSourceHead}=summary1202;
+ assert.throws(()=>validateSource(source,withoutSourceHead),/INVALID_SOURCE_RECEIPT/);
+ const prior=JSON.parse(source.output.summary);
+ assert.throws(()=>validateSource({...source,output:{summary:JSON.stringify({...prior,batchCount:2})}},summary1202),/SOURCE_RECEIPT_CHANGED/);
+ assert.throws(()=>validateSource({...source,conclusion:'success'},summary1202),/SOURCE_RECEIPT_CHANGED/);
+});
+test('1202 counts as delivered exactly the changes in the confirmed batch and nothing it still owes',async()=>{
+ const{readFileSync}=await import('node:fs');
+ const source=await readFixture('deployment-notice-summary-1202-source.json');
+ const normalise=line=>line.replace('예시 데이터로 만든 확인용 화면입니다.','예시 데이터로 만든 로컬 화면입니다.');
+ const changes=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url))).changes.map(normalise);
+ const sent=new Set(JSON.parse(source.output.summary).delivered.flatMap(batch=>batch.text.split('\n').filter(line=>line.startsWith('• ')).map(line=>normalise(line.slice(2)))));
+ assert.deepEqual(new Set(summary1202.deliveredNotes.flatMap(changes)),sent);
+ const owed=summary1202.notes.map(note=>note.path);
+ assert.equal(new Set(owed).size,owed.length);
+ assert.ok(owed.every(path=>!summary1202.deliveredNotes.includes(path)&&changes(path).some(line=>!sent.has(line))));
+ assert.deepEqual([summary1202.deliveredNotes.length,owed.length],[16,41]);
+ const messages=summaryMessages(summary1202);
+ assert.equal(messages.length,12);
+ assert.equal(messages[0].text,'12/02~12/08 변경 안내');
+ assert.equal(messages.at(-1).text,'외 13건의 변경도 반영됐어요. (변경 안내 파일 기준)');
+});
+test('1202 sends the summary once and closes the old action_required receipt as superseded',async()=>{
+ const source=await readFixture('deployment-notice-summary-1202-source.json');
+ const target={id:summary1202.targetDeploymentId,sha:summary1202.headSha},db=new Map([[source.id,structuredClone(source)]]),sent=[];
+ const github=async(path,init)=>{
+  if(!init)return path.startsWith('/check-runs/')?structuredClone(db.get(Number(path.split('/').at(-1)))):{check_runs:[...db.values()].filter(r=>r.id!==source.id)};
+  const id=path==='/check-runs'?20:Number(path.split('/').at(-1));
+  db.set(id,{...db.get(id),...structuredClone(init.body),id,app:{slug:'github-actions'}});return structuredClone(db.get(id));
+ };
+ let next=9000;
+ const options={github,target,manifest:summary1202,expectedHash:summaryPlanHash(summary1202),send:async body=>{sent.push(body);return {chatId:-5187701508,messageId:next++};}};
+ assert.equal(receiptState(db.get(source.id)),'uncertain');
+ await sendSummaryMessages(options);
+ assert.equal(sent.length,12);
+ assert.equal(sent.filter(body=>body.photo).length,10);
+ assert.equal(sent[0].text,summary1202.title);
+ const old=db.get(source.id);
+ assert.equal(old.conclusion,'neutral');
+ assert.equal(receiptState(old),'superseded');
+ assert.equal(JSON.parse(old.output.summary).replacedBySummary.suppressedBatches,2);
+ assert.equal(db.get(20).conclusion,'success');
+ await sendSummaryMessages(options);
+ assert.equal(sent.length,12);
+ await assert.rejects(sendSummaryMessages({...options,expectedHash:'0'.repeat(64)}),/SUMMARY_PLAN_MISMATCH/);
+});
