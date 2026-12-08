@@ -28,7 +28,7 @@ export function GoodsShorts({ locale }: { locale: AppLocale }) {
     <FanSectionHeader title={title} />
     <ul className={styles.grid}>{SHOWCASE_SHORTS.map((short, index) => {
       const eventTitle = pastEventTitle(locale, short.eventKey);
-      const title = short.format === "carousel" ? eventTitle : `${creatorName(short.creator.slug, locale)} · ${eventTitle}`;
+      const title = short.eventKey === "elina-banksy" ? eventTitle : `${creatorName(short.creator.slug, locale)} · ${eventTitle}`;
       return <li key={short.key} data-row className={styles.item} style={enter(index)}>
         <FanSurface as="div" appearance="list" className={styles.card}>
           <Link className={styles.link} href={short.href as Route} target="_blank" rel="noopener noreferrer" data-showcase-short={short.key}
