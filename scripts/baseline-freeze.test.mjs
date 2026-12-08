@@ -59,3 +59,29 @@ test('PR·push 처럼 기준 값이 주어지면 그 값이 먼저다', () => {
   assert.equal(r.status, 1);
   assert.match(r.stdout, new RegExp(`기준 ${base.slice(0, 12)}`));
 });
+
+test('기준 값을 받았는데 로컬에 없고 main 끝이면 첫 부모로 대신하지 않고 도구 오류(2) — 앞 커밋이 올린 기준선을 놓치지 않는다', () => {
+  // c1 → c2(올림) → c3(유지). 첫 부모(c2)만 보면 통과하지만 push 의 before(c1)를 못 구했으면 막아야 한다.
+  const dir = repoWith([1, 2, 2]);
+  const missing = 'a'.repeat(40);
+  const r = run(dir, { DESIGN_LINT_BASE: missing });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /기준 커밋을 찾지 못했다/);
+});
+
+test('새 가지 push 의 0 기준(before=000…)도 main 끝이면 첫 부모로 대신하지 않는다', () => {
+  const r = run(repoWith([1, 2, 2]), { DESIGN_LINT_BASE: '0'.repeat(40) });
+  assert.equal(r.status, 2);
+});
+
+test('기준 값을 받았는데 로컬에 없어도 HEAD 가 main 끝이 아니면 merge-base 를 기준으로 쓴다', () => {
+  const dir = repoWith([1, 1]);
+  const mb = git(dir, 'rev-parse', 'HEAD');
+  git(dir, 'checkout', '-q', '-b', 'topic');
+  writeFileSync(join(dir, DESIGN), designBaseline(3));
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-q', '-m', 'raise');
+  const r = run(dir, { DESIGN_LINT_BASE: 'b'.repeat(40) });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, new RegExp(`기준 ${mb.slice(0, 12)}`));
+});

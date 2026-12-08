@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 린트 기준선 동결 검사: 기준선 파일이 기준 커밋보다 "올라갔으면"(키가 새로 생기거나 개수가 늘었으면) 실패한다.
-//   node scripts/baseline-freeze.mjs [--base <sha>]       기준 커밋은 --base, 없으면 DESIGN_LINT_BASE, 그다음 origin/main 과의 merge-base, HEAD 가 main 끝이면 첫 부모
+//   node scripts/baseline-freeze.mjs [--base <sha>]       기준 커밋은 --base, 없으면 DESIGN_LINT_BASE, 그다음 origin/main 과의 merge-base, 기준 값을 아예 안 받은 실행(예약·수동)에서 HEAD 가 main 끝이면 첫 부모
 // 두 기준선을 본다: scripts/design-lint-baseline.json(파일별 키) · scripts/ds-runtime-lint-baseline.json(화면·폭별 키).
 // 같은 키가 다른 파일에서 그만큼 줄었으면(파일 이동·이름 바꿈) 총합이 같으므로 허용한다.
 // 예외는 둘뿐이다: 기준 커밋에 없던 규칙(design-lint 에 새로 만든 규칙의 처음 동결), 기준 커밋의 화면 목록에 없던 화면(ds-runtime 에 새로 등록한 화면의 처음 동결).
@@ -23,8 +23,9 @@ const hasCommit = (sha) => !!sha && !ZERO.test(sha) && !!tryGit(['rev-parse', '-
 const baseJson = (base, file) => { try { return JSON.parse(git(['show', `${base}:${file}`])); } catch { return null; } };
 const headJson = (file) => (existsSync(resolve(ROOT, file)) ? JSON.parse(readFileSync(resolve(ROOT, file), 'utf8')) : null);
 
-// 기준 커밋 순서: ① 주어진 값(PR 기준·push 직전) ② origin/main 과의 merge-base ③ HEAD 가 main 끝이면(예약·수동 실행) 첫 부모.
+// 기준 커밋 순서: ① 주어진 값(PR 기준·push 직전) ② origin/main 과의 merge-base ③ 기준 값을 받지 않은 실행(예약·수동)이고 HEAD 가 main 끝이면 첫 부모.
 // ③ 이 없으면 main 끝에서는 merge-base 가 HEAD 자신이라 기준이 비어 버린다(12/06~12/08 Daily critical functions).
+// 기준 값을 받았는데 로컬에 없으면(push 의 before 를 못 가져온 경우) ③ 으로 대신하지 않는다: 첫 부모만 보면 그 앞 커밋들이 올린 기준선을 놓치므로 도구 오류(2)로 멈춘다.
 export function resolveFreezeBase(given) {
   if (hasCommit(given)) return given;
   tryGit(['fetch', '--no-tags', '--depth=200', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
@@ -32,6 +33,7 @@ export function resolveFreezeBase(given) {
   const mb = tryGit(['merge-base', 'HEAD', 'origin/main']);
   if (!hasCommit(mb)) return '';
   if (mb !== head) return mb;
+  if (given) return '';
   const parent = tryGit(['rev-parse', '--verify', '--quiet', 'HEAD^1^{commit}']);
   return hasCommit(parent) ? parent : '';
 }
