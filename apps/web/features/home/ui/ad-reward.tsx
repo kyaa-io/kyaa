@@ -64,14 +64,15 @@ export function useAdReward(banner: Pick<HomeBanner, "id" | "category" | "placem
       : received !== null ? { kind: "received", points: received }
         : todayData && todayData.remaining > 0 ? { kind: "points", points: todayData.points } : null;
   const claim = useCallback((event?: React.MouseEvent<HTMLAnchorElement>) => {
-    if (navigating.current && event && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    const plainClick = event && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+    if (navigating.current && plainClick) {
       event.preventDefault();
       return;
     }
     if (!rewarded || !ready || !authenticated || received !== null || sending.current) return;
     sending.current = true;
     const anchor = event?.currentTarget;
-    const defer = anchor && event && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && /^https?:$/.test(anchor.protocol) && todayData && todayData.remaining > 0;
+    const defer = anchor && plainClick && !event.defaultPrevented && event.button === 0 && /^https?:$/.test(anchor.protocol) && todayData && todayData.remaining > 0;
     const reduced = defer && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
     // 키보드로 누르면 좌표가 없다(0, 0). 그때는 카드 가운데에서 시작한다.
     const origin = event && (event.clientX || event.clientY) ? { x: event.clientX, y: event.clientY } : null;
