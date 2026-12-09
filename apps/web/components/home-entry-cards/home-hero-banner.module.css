@@ -200,7 +200,8 @@
   }
 }
 
-.banner[data-kind="photo"] .fullImage img { object-fit: cover; object-position: center bottom; }
+.banner[data-kind="photo"] .fullImage img { object-fit: contain; object-position: center; }
+.banner[data-kind="photo"] .mobileBackdrop { position: absolute; inset: 0; display: block; overflow: hidden; pointer-events: none; }
 
 /* 1024px부터 낮아진 칸에 맞춰 안쪽도 작게(대표 11/30): 버튼 48→44·좌우 24→20, 위아래 여백 24→16. 제목 크기는 fan-ui/fan-hero-title 이 가진다. */
 @media (width >= 64rem) {
