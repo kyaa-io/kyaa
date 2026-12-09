@@ -23,7 +23,7 @@ import { seeAllLabel } from "@/features/groups/ui/group-directory";
 import { useGroupResource } from "@/features/groups/ui/use-group-resource";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import {
-  INSTAGRAM_COUNTS_AS_OF, PAST_EVENT_AD_IDS, PAST_EVENTS, pastEventsResponseSchema,
+  INSTAGRAM_COUNTS_AS_OF, PAST_EVENT_AD_IDS, SHOWCASE_SHORTS, PAST_EVENTS, pastEventsResponseSchema,
   type PastEventMetric, type PastEventStatus, type PastEventsResponse,
 } from "../domain";
 import {
@@ -113,6 +113,8 @@ function Metrics({ locale, metrics }: { locale: AppLocale; metrics: readonly Pas
 
 /** 지난 이벤트 카드(사용자 11/29 "캐릭터 빼고 실제 이미지"): 위에 실제 사진·포스터 4:3, 아래 이름 → 날짜와 진행 상태(제보 196513 완료·Live) → 대표 수 → 나머지. */
 function EventCard({ locale, card, index }: { locale: AppLocale; card: CardView; index: number }) {
+  const reel = SHOWCASE_SHORTS.find(short => short.eventKey === card.key && short.format !== "carousel");
+  const viralHref = reel?.href ?? (card.key === "kyaa-wave" ? "https://x.com/kyaa_app/status/2122644458340745250" : null);
   const body = <>
     {card.cover}
     <span className={styles.panel}>
@@ -130,6 +132,12 @@ function EventCard({ locale, card, index }: { locale: AppLocale; card: CardView;
       {card.href
         ? <Link className={styles.main} href={card.href as Route} data-past-event-link={card.key}>{body}</Link>
         : <div className={styles.main}>{body}</div>}
+      {viralHref && <Link className={styles.viral} href={viralHref as Route} target="_blank" rel="noopener noreferrer"
+        data-past-event-viral={card.key} data-outbound-kind="social" data-outbound-placement="content"
+        {...(reel?.ad && { "data-ad-banner": reel.ad.id, "data-ad-advertiser": reel.ad.advertiser, "data-ad-placement": "past_events_video" })}>
+        <FanText role="label">{pastEventsText(locale, "watchViral")}</FanText>
+        {reel?.ad && <FanText role="meta">{pastEventsText(locale, "ad")}</FanText>}
+      </Link>}
     </FanSurface>
   </li>;
 }

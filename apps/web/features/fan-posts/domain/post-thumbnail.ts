@@ -26,7 +26,8 @@ export function fanPostThumbnail(post: Readonly<{ visibility: string; assets?: r
 }
 
 export function groupPostThumbnail(post: Readonly<{ visibility: string; assets?: readonly Readonly<{ id: string; kind?: string }>[] }>): string | null {
-  const first = post.visibility === "public" ? post.assets?.[0] : undefined;
+  if (post.visibility !== "public") return null;
+  const first = post.assets?.find(asset => asset.kind !== "video") ?? post.assets?.[0];
   if (!first) return null;
   return first.kind === "video" ? videoCover(groupMediaThumbnail(first.id)) : groupMediaThumbnail(first.id);
 }
@@ -72,11 +73,13 @@ function videoNodeCover(type: unknown, attrs: Readonly<Record<string, unknown>>)
  * `privateImages`는 누구나 읽는 공개 공지의 첨부 사진(`/api/content-assets/<id>`)에만 켠다. */
 export function noticeThumbnail(body: unknown, { privateImages = false }: { privateImages?: boolean } = {}): string | null {
   if (Array.isArray(body)) {
+    let video: string | null = null;
     for (const child of body) {
       const found = noticeThumbnail(child, { privateImages });
-      if (found) return found;
+      if (found && !isVideoCover(found)) return found;
+      video ??= found;
     }
-    return null;
+    return video;
   }
   if (!body || typeof body !== "object") return null;
   const node = body as Record<string, unknown>;

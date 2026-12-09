@@ -36,9 +36,9 @@ it("'#광고' 숏츠 줄과 문의 띠는 1초 보이면 노출 1번, 누르면 
   const stop = trackOutboundLinks(document, "/benefits");
   const video = document.querySelector<HTMLAnchorElement>(`[data-ad-banner="${PAST_EVENT_AD_IDS.runmusicVideo}"]`)!;
   const strip = document.querySelector<HTMLAnchorElement>(`[data-ad-banner="${PAST_EVENT_AD_IDS.inquiryStrip}"]`)!;
-  // 광고 표시가 있는 칸은 이 둘뿐이다('#광고'가 아닌 숏츠 줄은 세지 않는다).
+  const showcase = document.querySelector("[data-showcase-short=changha-runmusic]")!;
   const adObserver = observers.find(observer => observer.nodes.size > 0 && [...observer.nodes].every(node => node.hasAttribute("data-ad-banner")))!;
-  expect([...adObserver.nodes]).toEqual([video, strip]);
+  expect([...adObserver.nodes]).toEqual([video, showcase, strip]);
   adObserver.callback([video, strip].map(target => ({ target, isIntersecting: true, intersectionRatio: 0.6 }) as unknown as IntersectionObserverEntry), {} as IntersectionObserver);
   await act(() => vi.advanceTimersByTimeAsync(1000));
   const videoAd = { adId: PAST_EVENT_AD_IDS.runmusicVideo, advertiser: "runmusic", adSlot: "past_events_video" };
