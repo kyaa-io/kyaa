@@ -1,12 +1,16 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { HomeBanner } from "@/features/home/domain/home-banner";
 
+import { AdRewardReleaseProvider } from "@/features/home/ui/ad-reward-release";
+import { resetAdRewardReads } from "@/features/home/ui/ad-reward";
+
+const request = vi.hoisted(() => vi.fn());
 const state = vi.hoisted(() => ({ authenticated: false, joined: [] as unknown[], joinedFails: false, joinedLoading: false, posts: [] as unknown[], weekPosts: null as unknown[] | null, monthPosts: null as unknown[] | null, postsFail: false, postsLoading: false, urls: [] as string[] }));
 vi.mock("@/features/auth/client/cognito-auth", () => ({ useByUsAuth: () => ({ ready: true, authenticated: state.authenticated, user: null, getAccessToken: async () => "t" }) }));
 vi.mock("./use-group-resource", () => ({
-  useGroupRequest: () => ({ ready: true, authenticated: state.authenticated, ownerKey: "o", request: vi.fn() }),
+  useGroupRequest: () => ({ ready: true, authenticated: state.authenticated, ownerKey: "o", request }),
   useGroupResource: (url: string | null) => url === null ? { ready: true, authenticated: state.authenticated, loading: false, error: false, data: null }
     : { ready: true, authenticated: state.authenticated, loading: state.joinedLoading, error: state.joinedFails, data: state.joinedLoading ? null : { items: state.joined, nextCursor: null } },
 }));
@@ -267,3 +271,22 @@ it("mobile Hot last page shows two real rows from seven, without filler", () => 
 });
 
 it("keeps loading skeletons separate from the settled empty rail", () => { state.authenticated = true; state.joinedLoading = true; const view = render(<MyArtists locale="ko" loginPath="/pages/groups"/>); expect(view.container.querySelectorAll("[data-row=artist-loading]").length).toBeGreaterThan(0); expect(view.container.querySelectorAll("[data-row=artist-ghost]")).toHaveLength(0); });
+
+it.each([true, false])("claims a sponsored directory banner only after click (strip=%s)", async (strip) => {
+  resetAdRewardReads();
+  state.authenticated = true;
+  request.mockReset().mockResolvedValueOnce({
+    kstDate: "2026-12-10", points: 5, dailyLimit: 10, remaining: 10, claimed: [],
+  }).mockResolvedValueOnce({ points: 5, replayed: false, capped: false, reason: null });
+  const ad = { ...banner(strip), category: "ad" as const };
+  render(<AdRewardReleaseProvider enabled><ThinCarousel locale="ko" banners={[ad]} /></AdRewardReleaseProvider>);
+  const link = screen.getByRole("link");
+  expect(await within(link).findByRole("status")).toHaveAttribute("data-ad-reward", "points");
+  expect(request.mock.calls).toEqual([["/api/me/dukjil/ad-reward"]]);
+  link.addEventListener("click", event => event.preventDefault(), { once: true });
+  fireEvent.click(link);
+  expect(request).toHaveBeenLastCalledWith("/api/me/dukjil/ad-reward", {
+    method: "POST", body: JSON.stringify({ bannerId: ad.id }), keepalive: true,
+  });
+  await waitFor(() => expect(within(link).getByRole("status")).toHaveAttribute("data-ad-reward", "received"));
+});
