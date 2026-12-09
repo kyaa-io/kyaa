@@ -1,10 +1,10 @@
 {
  "sourceReceiptId": 143246795781,
  "sourceDeploymentId": 8217675526,
- "targetDeploymentId": 8378620313,
+ "targetDeploymentId": 8400374939,
  "baseSha": "aea9a7126efae27477cd97bb3c92df812a346bc5",
  "sourceHeadSha": "584bbcfd8f389dc9930f8f02c54587948efdbf68",
- "headSha": "b1f85e11176ce297b96b161f3e5b281800bb860f",
+ "headSha": "228bf1705afd0bda595a5f77a65ffe555ae8d149",
  "sourceReceiptHash": "def49e80e44cbd6aefc399ab2ccf40b824a4b2c16f17cdf80fcee7eccc43b79e",
  "originalBatchHashes": [
   "cafe9e456e2c2dc2078d0df5809125a8c4bd151debeff76cfbc6bd7236ab69f5",
@@ -13,7 +13,7 @@
  ],
  "confirmedBatches": 1,
  "suppressedBatches": 2,
- "decision": "확정 1묶음(안내 16건) 보존, 남은 2묶음 재전송 없이 아직 알리지 않은 안내를 머리말·변경 10건·나머지 건수의 메시지 12건 요약 한 번으로 대체. 보류 중 안내는 제외. 대상은 운영 b1f85e111 배포. 사용자 승인 후 감독 실행.",
+ "decision": "확정 1묶음(안내 16건) 보존, 남은 2묶음 재전송 없이 아직 알리지 않은 안내를 머리말·변경 10건·나머지 건수의 메시지 12건 요약 한 번으로 대체. 보류 중 안내는 제외. 대상은 운영 228bf1705 배포. 사용자 승인 후 감독 실행.",
  "deliveredNotes": [
   "release-notes/2026-11-30-public-asset-upload.json",
   "release-notes/2026-12-01-ga4-ad-source-sign-in-return.json",
@@ -196,10 +196,14 @@
   {
    "path": "release-notes/2026-12-08-login-wording.json",
    "sha256": "fc5c6c0a302d7e3c236c29e1bec15fc1c88ffd71755071402490527b6eeef711"
+  },
+  {
+   "path": "release-notes/2026-12-09-home-profile.json",
+   "sha256": "1b2696cc448623825078681df7b96de3171476abcdb2545cd59c4e805dbe51b1"
   }
  ],
  "delivery": "per-change",
- "title": "12/02~12/08 변경 안내",
+ "title": "12/02~12/09 변경 안내",
  "highlights": [
   {
    "paths": [

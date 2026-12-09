@@ -282,7 +282,7 @@ test('every pinned summary manifest is a workflow choice',async()=>{
 const summary1202=loadSummaryManifest('deployment-notice-summary-1202.json');
 test('1202 accepts the real partial receipt with one confirmed and two replaced batches',async()=>{
  const source=await readFixture('deployment-notice-summary-1202-source.json');
- assert.deepEqual([summary1202.sourceReceiptId,summary1202.targetDeploymentId],[143246795781,8378620313]);
+ assert.deepEqual([summary1202.sourceReceiptId,summary1202.targetDeploymentId],[143246795781,8400374939]);
  assert.deepEqual([summary1202.confirmedBatches,summary1202.suppressedBatches,summary1202.originalBatchHashes.length],[1,2,3]);
  assert.equal(validateSource(source,summary1202).delivered.length,1);
  const {sourceHeadSha,...withoutSourceHead}=summary1202;
@@ -301,11 +301,11 @@ test('1202 counts as delivered exactly the changes in the confirmed batch and no
  const owed=summary1202.notes.map(note=>note.path);
  assert.equal(new Set(owed).size,owed.length);
  assert.ok(owed.every(path=>!summary1202.deliveredNotes.includes(path)&&changes(path).some(line=>!sent.has(line))));
- assert.deepEqual([summary1202.deliveredNotes.length,owed.length],[16,41]);
+ assert.deepEqual([summary1202.deliveredNotes.length,owed.length],[16,42]);
  const messages=summaryMessages(summary1202);
  assert.equal(messages.length,12);
- assert.equal(messages[0].text,'12/02~12/08 변경 안내');
- assert.equal(messages.at(-1).text,'외 13건의 변경도 반영됐어요. (변경 안내 파일 기준)');
+ assert.equal(messages[0].text,'12/02~12/09 변경 안내');
+ assert.equal(messages.at(-1).text,'외 14건의 변경도 반영됐어요. (변경 안내 파일 기준)');
 });
 test('1202 sends the summary once and closes the old action_required receipt as superseded',async()=>{
  const source=await readFixture('deployment-notice-summary-1202-source.json');
