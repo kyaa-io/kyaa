@@ -21,17 +21,18 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 /** 화면 폭에 비례한 코인 지름: 390 → 22px, 1440 → 35px(모바일 20~24, 데스크톱 28~36). */
 export const coinSize = (viewportWidth: number) => Math.round(clamp(17 + viewportWidth / 80, 20, 36));
 
-/** 코인마다 튀어 오를 자리와 모일 때의 포물선 꼭짓점을 정한다. 좌표는 화면 픽셀(y 아래로). */
-export function planCoins(start: Point, target: Point, viewport: { width: number; height: number }): CoinPlan {
+/** 코인마다 튀어 오를 자리와 모일 때의 포물선 꼭짓점을 정한다. 좌표는 화면 픽셀(y 아래로). `ceiling`은 코인이 넘지 않을 위 끝(광고 카드 윗변). */
+export function planCoins(start: Point, target: Point, viewport: { width: number; height: number }, ceiling = 0): CoinPlan {
   const size = coinSize(viewport.width);
+  const roof = ceiling + size / 2;
   const radius = size * 2.8;
   const coins = FAN_DEG.map((deg, index) => {
     const angle = (deg * Math.PI) / 180;
     const burst = {
       x: clamp(start.x + Math.cos(angle) * radius * REACH[index]!, size / 2, viewport.width - size / 2),
-      y: clamp(start.y + Math.sin(angle) * radius * REACH[index]!, size / 2, viewport.height - size / 2),
+      y: clamp(start.y + Math.sin(angle) * radius * REACH[index]!, roof, viewport.height - size / 2),
     };
-    const control = { x: burst.x + (target.x - burst.x) * 0.35, y: Math.max(size / 2, Math.min(burst.y, target.y) - size * LIFT[index]!) };
+    const control = { x: burst.x + (target.x - burst.x) * 0.35, y: Math.max(roof, Math.min(burst.y, target.y) - size * LIFT[index]!) };
     return { burst, control };
   });
   // 배지에 가까운 코인부터 출발한다. 먼 코인이 가까운 코인들을 가로질러 겹치지 않는다.
@@ -118,7 +119,7 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
     const icon = anchor.querySelector("[data-earn-badge] img")?.getBoundingClientRect();
     return icon ? { target: { x: icon.left + icon.width / 2, y: icon.top + icon.height / 2 }, size: Math.max(12, icon.width) } : { target: { x: right - 24, y: top + 24 }, size: 16 };
   };
-  const plan = planCoins(start, aim().target, { width, height });
+  const plan = planCoins(start, aim().target, { width, height }, top);
 
   const THREE = await import("three");
   const coin = new Image();
@@ -169,10 +170,11 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
           let landed = elapsed >= BURST_MS + GATHER_MS;
           coins.forEach(({ holder, body, shadow, phase }, index) => {
             const state = coinAt(plan, index, start, target, size, elapsed);
-            holder.visible = shadow.visible = state !== null;
-            if (!state) return;
-            // 모이는 중인 코인이 배지 동전과 겹치기 시작하면 도착으로 본다.
-            if (elapsed - plan.coins[index]!.delay > BURST_MS && Math.hypot(state.x - target.x, state.y - target.y) < (state.size + size) / 2) landed = true;
+            // 모이는 중인 코인이 배지 동전과 겹치기 시작하면 도착이다. 그 코인은 바로 사라져 배지 동전 하나만 남는다.
+            const arrived = state !== null && elapsed - plan.coins[index]!.delay > BURST_MS && Math.hypot(state.x - target.x, state.y - target.y) < (state.size + size) / 2;
+            if (arrived) landed = true;
+            holder.visible = shadow.visible = state !== null && !arrived;
+            if (!state || arrived) return;
             holder.position.set(state.x, height - state.y, 0);
             holder.scale.setScalar(state.size);
             // 날아가는 동안 좌우로 한 번 반 기울었다 돌아온다(옆으로 완전히 눕지는 않는다).
