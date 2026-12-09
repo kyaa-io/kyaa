@@ -196,6 +196,13 @@ test('baseline mode: only violations beyond the baseline fail, count-only rules 
     const same = run(dir, [], { DESIGN_LINT_BASE: 'f'.repeat(40) });
     assert.equal(same.status, 0, same.stderr + same.stdout);
     assert.match(same.stdout, /baseline/);
+    const spacing = 'apps/web/features/home/new.module.css';
+    write(dir, spacing, '.n { inset-inline-end: calc(var(--space-2) + .5rem); }');
+    const addedSpacing = run(dir, []);
+    assert.equal(addedSpacing.status, 1);
+    assert.match(addedSpacing.stderr, /N40.*inset-inline-end/);
+    write(dir, spacing, '.n { inset-inline-end: var(--space-2); }');
+    assert.equal(run(dir, []).status, 0);
     // a new fail-level violation in any file fails even though the file is not changed in git terms
     write(dir, 'apps/web/features/home/new.module.css', '.n { z-index: 777; }\n');
     const bad = run(dir, []);

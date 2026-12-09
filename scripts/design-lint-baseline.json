@@ -62,7 +62,8 @@
   "color-named": 91,
   "color-no-hex": 801,
   "function-disallowed-list": 146,
-  "scale-unlimited/declaration-strict-value": 4295
+  "scale-unlimited/declaration-strict-value": 4295,
+  "N40": 1986
  },
  "files": {
   "apps/web/app/account-deletion/page.module.css": {
@@ -1776,7 +1777,8 @@
    "C8|locale === \"ko\" ? \"팬페이지 홍보 안내 | kyaa": 1
   },
   "apps/web/app/c/[slug]/community/[postId]/page.tsx": {
-   "C4|style={{ paddingBlock: 32": 1
+   "C4|style={{ paddingBlock: 32": 1,
+   "N40|padding-block: 32px": 1
   },
   "apps/web/app/c/[slug]/raffles/[benefitId]/page.tsx": {
    "C8|locale === \"ko\" ? \"en": 1
@@ -1804,7 +1806,8 @@
   "apps/web/app/chemi/fortune/deep/deep.module.css": {
    "N35|.cta": 1,
    "N35|.say": 1,
-   "N35|.time": 1
+   "N35|.time": 1,
+   "N40|bottom: calc(var(--fan-bottom-nav-height, 4rem) + env(safe-area-inset-bottom) + var(--space-16) + var(--space-16) + var(--space-6))": 1
   },
   "apps/web/app/chemi/fortune/result.module.css": {
    "N35|.panel": 1,
@@ -1813,13 +1816,19 @@
   "apps/web/app/chemi/games/match/match.module.css": {
    "N35|.card": 1,
    "N35|.middle": 1,
-   "N35|.ranking": 1
+   "N35|.ranking": 1,
+   "N40|padding-block-start: var(--analytics-consent-height, 0px)": 1,
+   "N40|padding-top: var(--analytics-consent-height, 0px)": 1,
+   "N40|padding-block-start: calc(var(--space-4) + var(--analytics-consent-height, 0px))": 1,
+   "N40|bottom: 4px": 1,
+   "N40|right: 6px": 1
   },
   "apps/web/app/chemi/games/run/run.module.css": {
    "N35|.controls > div": 1,
    "N35|.field": 1,
    "N35|.picks li": 1,
-   "N35|.rank": 1
+   "N35|.rank": 1,
+   "N40|padding-block-start: var(--analytics-consent-height, 0px)": 1
   },
   "apps/web/app/chemi/growth/growth.module.css": {
    "N35|.photo": 1
@@ -1831,7 +1840,12 @@
    "N35|.panel": 1
   },
   "apps/web/app/chemi/saju/first-blocks.module.css": {
-   "N35|.panel": 1
+   "N35|.panel": 1,
+   "N40|inset: -10px 0": 1,
+   "N40|inset: 14px 0 auto": 1,
+   "N40|top: 10px": 1,
+   "N40|top: 9px": 1,
+   "N40|top: 30px": 1
   },
   "apps/web/app/chemi/saju/result.module.css": {
    "N35|.dock": 1,
@@ -1845,7 +1859,9 @@
   "apps/web/app/chemi/star/result.module.css": {
    "N35|.card": 1,
    "N35|.panel": 1,
-   "N35|.reaction": 1
+   "N35|.reaction": 1,
+   "N40|bottom: calc(var(--fan-bottom-nav-height, 64px) + env(safe-area-inset-bottom))": 2,
+   "N40|bottom: calc( var(--fan-bottom-nav-height, 64px) + env(safe-area-inset-bottom) + var(--space-3) * 2 + var(--min-target) )": 1
   },
   "apps/web/app/chemi/star/scene.module.css": {
    "N35|.pair": 1,
@@ -1863,11 +1879,13 @@
    "N35|.retry": 1,
    "N35|.said": 1,
    "N35|.sym": 1,
-   "N36|.rail": 1
+   "N36|.rail": 1,
+   "N40|bottom: calc( var(--fan-bottom-nav-height, 64px) + env(safe-area-inset-bottom) + var(--space-3) * 2 + var(--min-target) )": 1
   },
   "apps/web/app/chemi/type/type-screen.module.css": {
    "N35|.cards > .line": 1,
-   "N35|.tile": 1
+   "N35|.tile": 1,
+   "N40|top: calc(var(--fan-header-height, 68px) + var(--space-4))": 1
   },
   "apps/web/app/connect/kyaa-wave/page.tsx": {
    "C8|locale === \"ko\" ? \"kyaa wave | 참가 신청 마감": 1
@@ -1917,7 +1935,9 @@
    "color-no-hex|color: #fff": 1,
    "function-disallowed-list|background: rgb": 2,
    "function-disallowed-list|border: rgb": 1,
-   "function-disallowed-list|outline: oklch": 1
+   "function-disallowed-list|outline: oklch": 1,
+   "N40|right: 12px": 1,
+   "N40|bottom: 12px": 1
   },
   "apps/web/components/active-preview-video.tsx": {
    "C1|<button>": 1,
@@ -1989,7 +2009,22 @@
    "scale-unlimited/declaration-strict-value|: padding: 10px 0": 1,
    "scale-unlimited/declaration-strict-value|: padding: 10px 14px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 12px 14px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 6px 12px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 6px 12px": 1,
+   "N40|gap: 7px": 3,
+   "N40|top: 13px": 1,
+   "N40|left: 12px": 1,
+   "N40|padding: 0 12px 0 38px": 1,
+   "N40|padding: 12px 14px": 1,
+   "N40|gap: 6px": 1,
+   "N40|padding: 0 10px": 2,
+   "N40|padding: 0 14px": 1,
+   "N40|padding: 10px 14px": 1,
+   "N40|margin-top: 5px": 1,
+   "N40|padding: 0 9px": 1,
+   "N40|gap: 1px": 1,
+   "N40|margin: 10px 0 0": 1,
+   "N40|padding: 6px 12px": 1,
+   "N40|padding: 10px 0": 1
   },
   "apps/web/components/admin/admin-directory-manager.tsx": {
    "C1|<button>": 7,
@@ -2032,7 +2067,13 @@
    "scale-unlimited/declaration-strict-value|: margin: 10px 0": 1,
    "scale-unlimited/declaration-strict-value|: padding: 10px 12px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 14px 0": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 4px 6px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 4px 6px": 1,
+   "N40|gap: 10px": 1,
+   "N40|padding: 14px 0": 1,
+   "N40|padding: 4px 6px": 1,
+   "N40|gap: 6px": 1,
+   "N40|margin: 10px 0": 1,
+   "N40|padding: 10px 12px": 1
   },
   "apps/web/components/admin/admin-pagination.tsx": {
    "C1|<button>": 5,
@@ -2132,7 +2173,25 @@
    "scale-unlimited/declaration-strict-value|: padding:18px": 2,
    "scale-unlimited/declaration-strict-value|: padding:28px": 1,
    "scale-unlimited/declaration-strict-value|: padding:3px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:6px 10px": 1
+   "scale-unlimited/declaration-strict-value|: padding:6px 10px": 1,
+   "N40|gap: 28px": 1,
+   "N40|padding: 6px 10px": 2,
+   "N40|padding: 28px 16px 64px": 1,
+   "N40|gap: 10px": 1,
+   "N40|padding: 0 14px": 2,
+   "N40|gap: 6px": 5,
+   "N40|padding-left: 14px": 1,
+   "N40|padding: 40px 32px 72px": 1,
+   "N40|gap: 3px": 1,
+   "N40|padding: 3px": 1,
+   "N40|gap: 14px": 2,
+   "N40|margin: 0 0 2px": 1,
+   "N40|gap: 7px": 1,
+   "N40|padding: 0 13px": 3,
+   "N40|padding: 18px": 2,
+   "N40|margin: 14px 0 4px": 1,
+   "N40|padding: 28px": 1,
+   "N40|gap: 5px": 1
   },
   "apps/web/components/admin/audit-log-manager.tsx": {
    "C1|<button>": 6,
@@ -2203,7 +2262,14 @@
    "scale-unlimited/declaration-strict-value|: margin-top:28px": 1,
    "scale-unlimited/declaration-strict-value|: padding:0 0 14px": 1,
    "scale-unlimited/declaration-strict-value|: padding:10px 12px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:10px 14px": 1
+   "scale-unlimited/declaration-strict-value|: padding:10px 14px": 1,
+   "N40|padding: 0 0 14px": 1,
+   "N40|gap: 7px": 1,
+   "N40|padding: 10px 12px": 1,
+   "N40|gap: 10px": 1,
+   "N40|margin-top: 28px": 1,
+   "N40|gap: 14px": 1,
+   "N40|padding: 10px 14px": 1
   },
   "apps/web/components/admin/benefit-manager.tsx": {
    "C1|<button>": 18,
@@ -2264,7 +2330,8 @@
    "scale-unlimited/declaration-strict-value|: font-size: 20px": 2,
    "scale-unlimited/declaration-strict-value|: font-size: 24px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 36px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 64px 16px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 64px 16px": 1,
+   "N40|padding: 64px 16px": 1
   },
   "apps/web/components/admin/byus-day-rsvp-manager.tsx": {
    "C1|<button>": 9,
@@ -2298,7 +2365,9 @@
    "scale-unlimited/declaration-strict-value|: font-size: 16px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 20px": 1,
    "scale-unlimited/declaration-strict-value|: gap: 10px": 1,
-   "scale-unlimited/declaration-strict-value|: gap: 6px": 1
+   "scale-unlimited/declaration-strict-value|: gap: 6px": 1,
+   "N40|gap: 10px": 1,
+   "N40|gap: 6px": 1
   },
   "apps/web/components/admin/celebrity-manager.tsx": {
    "C1|<button>": 10,
@@ -2410,7 +2479,28 @@
    "scale-unlimited/declaration-strict-value|: padding: 32px 16px 72px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 40px 32px 80px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 5px 8px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 64px 16px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 64px 16px": 1,
+   "N40|padding: 32px 16px 72px": 1,
+   "N40|margin-top: 5px": 1,
+   "N40|padding: 10px 16px": 1,
+   "N40|padding: 64px 16px": 1,
+   "N40|padding: 18px": 1,
+   "N40|gap: 7px": 2,
+   "N40|padding: 0 13px": 1,
+   "N40|padding: 10px": 2,
+   "N40|gap: 3px": 1,
+   "N40|padding: 5px 8px": 1,
+   "N40|padding: 0 36px 0 12px": 1,
+   "N40|padding: 11px": 1,
+   "N40|gap: 14px": 2,
+   "N40|margin-top: 28px": 1,
+   "N40|padding: 18px 0": 1,
+   "N40|gap: 6px 12px": 1,
+   "N40|gap: 5px": 1,
+   "N40|padding: 0 14px": 1,
+   "N40|gap: 6px": 1,
+   "N40|padding: 40px 32px 80px": 1,
+   "N40|padding: 28px": 1
   },
   "apps/web/components/admin/certification-manager.tsx": {
    "C1|<button>": 9,
@@ -2518,7 +2608,20 @@
    "scale-unlimited/declaration-strict-value|: padding: 0 10px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 10px 12px": 2,
    "scale-unlimited/declaration-strict-value|: padding: 2px 5px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 72px 20px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 72px 20px": 1,
+   "N40|padding: 10px 12px": 2,
+   "N40|margin: 6px 0": 1,
+   "N40|padding: 0 10px": 1,
+   "N40|margin-left: 6px": 1,
+   "N40|gap: 6px": 2,
+   "N40|right: 4px": 1,
+   "N40|bottom: 4px": 1,
+   "N40|padding: 2px 5px": 1,
+   "N40|gap: 10px": 2,
+   "N40|margin: 14px 0 0": 1,
+   "N40|padding: 72px 20px": 1,
+   "N40|top: -20px": 1,
+   "N40|top: -12px": 1
   },
   "apps/web/components/admin/certification-review-workspace.tsx": {
    "C1|<button>": 11,
@@ -2658,7 +2761,16 @@
    "scale-unlimited/declaration-strict-value|: padding: 0 28px 14px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 0 36px 0 12px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 10px 0": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 7px 10px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 7px 10px": 1,
+   "N40|gap: 10px": 2,
+   "N40|padding: 0 28px 14px": 1,
+   "N40|gap: 3px": 3,
+   "N40|gap: 6px": 1,
+   "N40|padding: 0 36px 0 12px": 1,
+   "N40|padding: 7px 10px": 1,
+   "N40|padding: 10px 0": 1,
+   "N40|gap: 14px": 1,
+   "N40|gap: 7px": 1
   },
   "apps/web/components/admin/fan-operations.tsx": {
    "C1|<button>": 7,
@@ -2737,7 +2849,11 @@
    "scale-unlimited/declaration-strict-value|: gap:10px": 2,
    "scale-unlimited/declaration-strict-value|: margin:-16px -16px 16px": 1,
    "scale-unlimited/declaration-strict-value|: margin:-24px -24px 24px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:10px": 4
+   "scale-unlimited/declaration-strict-value|: padding:10px": 4,
+   "N40|margin: -24px -24px 24px": 1,
+   "N40|gap: 10px": 2,
+   "N40|margin: -16px -16px 16px": 1,
+   "N40|padding: 10px": 4
   },
   "apps/web/components/admin/group-application-manager.tsx": {
    "C1|<button>": 5,
@@ -2765,7 +2881,8 @@
    "C4|style={{ display: \"block\", width: \"100%\", maxWidt…": 1,
    "C4|style={{ flexShrink: 0": 1,
    "C4|style={{ gridTemplateColumns: \"1fr 1fr\"": 1,
-   "C4|style={{ whiteSpace: \"pre-wrap\"": 1
+   "C4|style={{ whiteSpace: \"pre-wrap\"": 1,
+   "N40|margin: 12px 0": 1
   },
   "apps/web/components/admin/group-operations-manager.tsx": {
    "C1|<button>": 3,
@@ -2884,7 +3001,19 @@
    "scale-unlimited/declaration-strict-value|: padding: 12px 14px": 2,
    "scale-unlimited/declaration-strict-value|: padding: 18px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 18px 0 0": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 9px 14px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 9px 14px": 1,
+   "N40|margin: 0 0 6px": 1,
+   "N40|padding: 9px 14px": 1,
+   "N40|gap: 7px": 2,
+   "N40|padding: 18px": 1,
+   "N40|margin: 0 0 14px": 1,
+   "N40|gap: 14px": 3,
+   "N40|padding: 10px 12px": 1,
+   "N40|padding: 18px 0 0": 1,
+   "N40|padding: 0 10px 0 0": 1,
+   "N40|gap: 10px": 1,
+   "N40|padding: 12px 14px": 2,
+   "N40|margin: 7px 0 0": 1
   },
   "apps/web/components/admin/home-banner-manager.tsx": {
    "C1|<button>": 9,
@@ -2981,7 +3110,19 @@
    "scale-unlimited/declaration-strict-value|: padding:0 13px": 1,
    "scale-unlimited/declaration-strict-value|: padding:14px": 2,
    "scale-unlimited/declaration-strict-value|: padding:18px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:8px 10px": 1
+   "scale-unlimited/declaration-strict-value|: padding:8px 10px": 1,
+   "N40|gap: 18px": 2,
+   "N40|padding-top: 28px": 1,
+   "N40|margin-top: 7px": 1,
+   "N40|padding: 8px 10px": 1,
+   "N40|padding: 18px": 1,
+   "N40|gap: 7px": 2,
+   "N40|padding: 0 13px": 1,
+   "N40|padding: 0 11px": 1,
+   "N40|padding: 14px": 2,
+   "N40|gap: 14px": 1,
+   "N40|margin-left: 10px": 1,
+   "N40|gap: 9px": 1
   },
   "apps/web/components/admin/image-role-editor.tsx": {
    "C1|<button>": 4,
@@ -3130,7 +3271,21 @@
    "scale-unlimited/declaration-strict-value|: padding:10px 12px": 1,
    "scale-unlimited/declaration-strict-value|: padding:14px 16px": 1,
    "scale-unlimited/declaration-strict-value|: padding:28px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:5px 8px": 3
+   "scale-unlimited/declaration-strict-value|: padding:5px 8px": 3,
+   "N40|padding: 14px 16px": 1,
+   "N40|gap: 6px": 1,
+   "N40|padding: 10px 12px": 1,
+   "N40|padding: 5px 8px": 3,
+   "N40|gap: 28px": 1,
+   "N40|margin-bottom: 14px": 1,
+   "N40|gap: 14px": 3,
+   "N40|gap: 7px": 1,
+   "N40|padding-block: 10px": 1,
+   "N40|padding-top: 14px": 1,
+   "N40|gap: 18px": 1,
+   "N40|margin-top: 6px": 1,
+   "N40|gap: 10px": 1,
+   "N40|padding: 28px": 1
   },
   "apps/web/components/admin/live-manager.tsx": {
    "C1|<button>": 16,
@@ -3217,7 +3372,13 @@
    "scale-unlimited/declaration-strict-value|: gap: 7px": 1,
    "scale-unlimited/declaration-strict-value|: margin-top: 14px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 0 14px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 12px 14px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 12px 14px": 1,
+   "N40|padding: 12px 14px": 1,
+   "N40|gap: 14px": 2,
+   "N40|gap: 7px": 1,
+   "N40|padding: 0 14px": 1,
+   "N40|gap: 10px": 2,
+   "N40|margin-top: 14px": 1
   },
   "apps/web/components/admin/mission-builder.tsx": {
    "C1|<button>": 9,
@@ -3249,7 +3410,10 @@
    "scale-unlimited/declaration-strict-value|: font-size:15px": 1,
    "scale-unlimited/declaration-strict-value|: gap:10px": 2,
    "scale-unlimited/declaration-strict-value|: gap:6px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:18px": 1
+   "scale-unlimited/declaration-strict-value|: padding:18px": 1,
+   "N40|gap: 10px": 2,
+   "N40|padding: 18px": 1,
+   "N40|gap: 6px": 1
   },
   "apps/web/components/admin/notice-comment-manager.tsx": {
    "C1|<button>": 6,
@@ -3318,7 +3482,12 @@
    "scale-unlimited/declaration-strict-value|: padding: 8px 10px": 1,
    "scale-unlimited/declaration-strict-value|: padding:0 14px": 1,
    "scale-unlimited/declaration-strict-value|: padding:10px 12px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:28px": 1
+   "scale-unlimited/declaration-strict-value|: padding:28px": 1,
+   "N40|padding: 28px": 1,
+   "N40|padding: 10px 12px": 1,
+   "N40|gap: 6px": 1,
+   "N40|padding: 0 14px": 1,
+   "N40|padding: 8px 10px": 1
   },
   "apps/web/components/admin/notice-manager.tsx": {
    "C1|<button>": 16,
@@ -3483,7 +3652,21 @@
    "scale-unlimited/declaration-strict-value|: margin:3px 0 0": 1,
    "scale-unlimited/declaration-strict-value|: margin:5px 0 16px": 1,
    "scale-unlimited/declaration-strict-value|: padding:18px": 2,
-   "scale-unlimited/declaration-strict-value|: padding:9px": 1
+   "scale-unlimited/declaration-strict-value|: padding:9px": 1,
+   "N40|margin-bottom: 5px": 1,
+   "N40|gap: 7px": 3,
+   "N40|gap: 14px": 2,
+   "N40|padding: 9px": 1,
+   "N40|margin: 5px 0 16px": 1,
+   "N40|margin: 0 0 14px": 2,
+   "N40|gap: 5px": 1,
+   "N40|margin: 10px 0 0": 1,
+   "N40|padding: 18px": 2,
+   "N40|gap: 18px": 1,
+   "N40|margin-top: 5px": 1,
+   "N40|gap: 10px": 1,
+   "N40|margin: 22px 0 12px": 1,
+   "N40|margin: 3px 0 0": 1
   },
   "apps/web/components/admin/operations-dashboard.tsx": {
    "C1|<button>": 4,
@@ -3639,7 +3822,32 @@
    "scale-unlimited/declaration-strict-value|: padding: 28px 32px 72px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 28px 40px 80px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 6px 10px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 8px 14px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 8px 14px": 1,
+   "N40|padding: 6px 10px": 1,
+   "N40|gap: 6px": 1,
+   "N40|padding: 0 10px": 2,
+   "N40|top: 64px": 1,
+   "N40|gap: 2px": 1,
+   "N40|margin: 0 12px 6px": 1,
+   "N40|gap: 10px": 3,
+   "N40|padding: 20px 16px 64px": 1,
+   "N40|padding: 14px 16px": 1,
+   "N40|padding: 12px 14px": 1,
+   "N40|gap: 7px": 1,
+   "N40|padding: 0 14px": 1,
+   "N40|padding: 8px 14px": 1,
+   "N40|padding: 0 9px": 1,
+   "N40|gap: 1px": 1,
+   "N40|padding-bottom: 14px": 1,
+   "N40|margin: 6px 0 0": 2,
+   "N40|margin-top: 28px": 1,
+   "N40|margin: 0 0 10px": 2,
+   "N40|margin-top: 5px": 1,
+   "N40|margin-top: 10px": 1,
+   "N40|margin: 0 0 6px": 1,
+   "N40|padding: 0 18px": 1,
+   "N40|padding: 28px 32px 72px": 1,
+   "N40|padding: 28px 40px 80px": 1
   },
   "apps/web/components/admin/participation-controls.tsx": {
    "C2|<h1>": 1,
@@ -3661,7 +3869,9 @@
   "apps/web/components/admin/proof-review-screen.tsx": {
    "C2|<h1>": 1,
    "C4|style={{ display: \"grid\", gap: 16, padding: 16": 1,
-   "C8|locale === \"ko\" ? \"인증 증빙 검토": 1
+   "C8|locale === \"ko\" ? \"인증 증빙 검토": 1,
+   "N40|gap: 16px": 1,
+   "N40|padding: 16px": 1
   },
   "apps/web/components/admin/quiz-manager.tsx": {
    "C1|<button>": 10,
@@ -3720,7 +3930,14 @@
    "scale-unlimited/declaration-strict-value|: padding:10px 12px": 1,
    "scale-unlimited/declaration-strict-value|: padding:14px": 1,
    "scale-unlimited/declaration-strict-value|: padding:18px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:9px 14px": 1
+   "scale-unlimited/declaration-strict-value|: padding:9px 14px": 1,
+   "N40|padding: 18px": 1,
+   "N40|gap: 14px": 1,
+   "N40|gap: 6px": 1,
+   "N40|padding: 10px 12px": 1,
+   "N40|padding: 9px 14px": 1,
+   "N40|gap: 10px": 1,
+   "N40|padding: 14px": 1
   },
   "apps/web/components/admin/raffle-operations-panel.tsx": {
    "C1|<button>": 10,
@@ -3778,7 +3995,22 @@
    "scale-unlimited/declaration-strict-value|: padding: .5rem 1rem": 1,
    "scale-unlimited/declaration-strict-value|: padding: .75rem": 1,
    "scale-unlimited/declaration-strict-value|: padding: 1.5rem": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 1rem": 2
+   "scale-unlimited/declaration-strict-value|: padding: 1rem": 2,
+   "N40|margin-block: 2rem": 1,
+   "N40|padding: 1.5rem": 1,
+   "N40|gap: 1rem": 2,
+   "N40|margin: 0 0 .5rem": 1,
+   "N40|padding: .5rem .75rem": 1,
+   "N40|gap: .75rem": 3,
+   "N40|gap: .3rem": 1,
+   "N40|padding: .75rem": 1,
+   "N40|padding-block: 1rem": 1,
+   "N40|padding: .5rem 1rem": 1,
+   "N40|gap: .25rem": 1,
+   "N40|padding: 1rem": 2,
+   "N40|margin-top: 1rem": 1,
+   "N40|margin-bottom: .75rem": 1,
+   "N40|gap: .5rem": 1
   },
   "apps/web/components/admin/recurring-live-panel.tsx": {
    "C1|<button>": 7,
@@ -3927,7 +4159,17 @@
    "scale-unlimited/declaration-strict-value|: padding: 10px 12px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 12px 14px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 14px 0": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 18px": 2
+   "scale-unlimited/declaration-strict-value|: padding: 18px": 2,
+   "N40|padding: 12px 14px": 1,
+   "N40|padding: 18px": 2,
+   "N40|gap: 7px": 2,
+   "N40|margin-top: 6px": 1,
+   "N40|gap: 14px": 1,
+   "N40|gap: 6px": 2,
+   "N40|padding: 10px 12px": 1,
+   "N40|padding: 14px 0": 1,
+   "N40|margin-left: 3px": 1,
+   "N40|margin-top: 10px": 3
   },
   "apps/web/components/admin/survey-builder.tsx": {
    "C1|<button>": 16,
@@ -3958,7 +4200,8 @@
    "scale-unlimited/declaration-strict-value|: font-size: 20px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 24px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 28px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 10px 16px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 10px 16px": 1,
+   "N40|padding: 10px 16px": 1
   },
   "apps/web/components/admin/wave-draw-manager.tsx": {
    "C1|<button>": 5,
@@ -3983,7 +4226,10 @@
    "scale-unlimited/declaration-strict-value|: font-size: 14px": 1,
    "scale-unlimited/declaration-strict-value|: gap: 10px": 1,
    "scale-unlimited/declaration-strict-value|: gap: 9px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 9px 14px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 9px 14px": 1,
+   "N40|gap: 9px": 1,
+   "N40|padding: 9px 14px": 1,
+   "N40|gap: 10px": 1
   },
   "apps/web/components/auth-transition-boundary.tsx": {
    "C8|locale === \"ko\" ? \"다시 시도": 1,
@@ -4065,7 +4311,11 @@
    "scale-unlimited/declaration-strict-value|: font-size: 60px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 8px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 64px 32px 24px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 6px 8px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 6px 8px": 1,
+   "N40|padding: 6px 8px": 1,
+   "N40|top: 12px": 1,
+   "N40|right: 12px": 1,
+   "N40|padding: 64px 32px 24px": 1
   },
   "apps/web/components/banksy-promotion/banksy-promotion.tsx": {
    "C1|<button>": 2,
@@ -4120,7 +4370,13 @@
    "scale-unlimited/declaration-strict-value|: gap: 28px": 2,
    "scale-unlimited/declaration-strict-value|: margin-top: 3px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 28px 0 0": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 28px 24px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 28px 24px": 1,
+   "N40|gap: 28px": 2,
+   "N40|gap: 10px": 1,
+   "N40|padding: 28px 0 0": 1,
+   "N40|margin-top: 3px": 1,
+   "N40|gap: 14px": 1,
+   "N40|padding: 28px 24px": 1
   },
   "apps/web/components/business-inquiries/business-inquiry-page.tsx": {
    "C2|<h1>": 1,
@@ -4148,7 +4404,8 @@
    "T9|min-height: 44px": 1,
    "T9|min-width: 44px": 1,
    "T9|width: 48px": 1,
-   "scale-unlimited/declaration-strict-value|: margin:-1px": 1
+   "scale-unlimited/declaration-strict-value|: margin:-1px": 1,
+   "N40|margin: -1px": 1
   },
   "apps/web/components/celebrity-directory.tsx": {
    "C3|<input>": 1,
@@ -4270,7 +4527,27 @@
    "scale-unlimited/declaration-strict-value|: padding:4px 6px 4px 16px": 1,
    "scale-unlimited/declaration-strict-value|: padding:5px 2px 3px": 1,
    "scale-unlimited/declaration-strict-value|: padding:8px 10px": 1,
-   "scale-unlimited/declaration-strict-value|: row-gap:6px": 1
+   "scale-unlimited/declaration-strict-value|: row-gap:6px": 1,
+   "N40|padding: 4px 6px 4px 16px": 1,
+   "N40|padding: 0 14px": 2,
+   "N40|padding: 5px 2px 3px": 1,
+   "N40|padding: 8px 10px": 1,
+   "N40|gap: 5px": 6,
+   "N40|bottom: -1px": 1,
+   "N40|padding-block: 48px 88px": 1,
+   "N40|gap: 6px": 3,
+   "N40|padding: 3px 7px": 1,
+   "N40|gap: 9px": 1,
+   "N40|padding: 22px": 1,
+   "N40|right: 20px": 1,
+   "N40|bottom: 20px": 1,
+   "N40|padding: 20px 22px": 1,
+   "N40|padding: 14px 8px": 1,
+   "N40|gap: 10px": 1,
+   "N40|padding: 0 10px": 1,
+   "N40|padding: 24px 28px": 1,
+   "N40|top: calc(var(--fan-header-height) + 72px)": 2,
+   "N40|row-gap: 6px": 1
   },
   "apps/web/components/celebrity-fan-page.tsx": {
    "C8|locale === \"ko\" ? \"내 패스포트": 1,
@@ -4305,7 +4582,8 @@
    "scale-unlimited/declaration-strict-value|: font-size: 16px": 3,
    "scale-unlimited/declaration-strict-value|: font-size: 20px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 24px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 10px 12px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 10px 12px": 1,
+   "N40|padding: 10px 12px": 1
   },
   "apps/web/components/editor/rich-editor.tsx": {
    "C3|<input>": 1,
@@ -4417,7 +4695,39 @@
    "scale-unlimited/declaration-strict-value|: font-size:8px": 2,
    "scale-unlimited/declaration-strict-value|: margin-left:-12px": 1,
    "scale-unlimited/declaration-strict-value|: margin-left:-8px": 1,
-   "scale-unlimited/declaration-strict-value|: margin-top:-17px": 1
+   "scale-unlimited/declaration-strict-value|: margin-top:-17px": 1,
+   "N40|bottom: 45px": 1,
+   "N40|bottom: 9px": 1,
+   "N40|top: 28px": 1,
+   "N40|right: 3px": 1,
+   "N40|top: 49px": 1,
+   "N40|top: 39px": 2,
+   "N40|top: 38px": 2,
+   "N40|top: 83px": 1,
+   "N40|bottom: 29px": 1,
+   "N40|bottom: 12px": 1,
+   "N40|top: 23px": 1,
+   "N40|top: 20px": 1,
+   "N40|top: 58px": 1,
+   "N40|top: 77px": 1,
+   "N40|top: 94px": 1,
+   "N40|margin-top: -17px": 1,
+   "N40|top: 18px": 1,
+   "N40|top: 5px": 1,
+   "N40|top: 65px": 1,
+   "N40|left: -40px": 1,
+   "N40|top: 44px": 1,
+   "N40|top: 25px": 1,
+   "N40|top: 105px": 1,
+   "N40|top: -4px": 1,
+   "N40|top: 72px": 1,
+   "N40|left: -54px": 1,
+   "N40|margin-left: -8px": 1,
+   "N40|margin-left: -12px": 1,
+   "N40|left: 175px": 1,
+   "N40|bottom: 20px": 1,
+   "N40|bottom: 4px": 1,
+   "N40|top: 10px": 1
   },
   "apps/web/components/fan-calendar/calendar-header-art.module.css": {
    "D1|font-family: 'ByUs Calendar Bodoni'": 1,
@@ -4546,7 +4856,27 @@
    "scale-unlimited/declaration-strict-value|: padding: 14px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 18px 0": 1,
    "scale-unlimited/declaration-strict-value|: padding: 22px": 2,
-   "scale-unlimited/declaration-strict-value|: padding: 36px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 36px": 1,
+   "N40|gap: 80px": 2,
+   "N40|padding-block: 40px 80px": 1,
+   "N40|gap: 10px": 4,
+   "N40|padding: 0 22px": 1,
+   "N40|gap: 96px": 1,
+   "N40|padding: 22px": 2,
+   "N40|gap: 5px": 1,
+   "N40|gap: 18px": 2,
+   "N40|padding: 36px": 1,
+   "N40|padding-block: 20px 56px": 1,
+   "N40|gap: 14px": 2,
+   "N40|padding-inline: 18px": 1,
+   "N40|gap: 12px 18px": 1,
+   "N40|padding: 18px 0": 1,
+   "N40|gap: 56px": 1,
+   "N40|gap: 22px": 1,
+   "N40|padding: 14px": 1,
+   "N40|margin-left: 42px": 1,
+   "N40|gap: 7px": 1,
+   "N40|padding-inline: 14px": 1
   },
   "apps/web/components/fan-participation-guide/fan-participation-guide.tsx": {
    "C2|<h1>": 1,
@@ -4595,7 +4925,17 @@
    "scale-unlimited/declaration-strict-value|: font-size: 11px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 14px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:14px": 1,
-   "scale-unlimited/declaration-strict-value|: padding-inline: 10px": 1
+   "scale-unlimited/declaration-strict-value|: padding-inline: 10px": 1,
+   "N40|padding-bottom: calc(64px + env(safe-area-inset-bottom))": 1,
+   "N40|top: 76px": 1,
+   "N40|left: 16px": 1,
+   "N40|top: 10px": 1,
+   "N40|left: 144px": 1,
+   "N40|margin-bottom: var(--analytics-consent-under-header, 0px)": 1,
+   "N40|padding-bottom: calc(32px + 3em + env(safe-area-inset-bottom))": 1,
+   "N40|padding-inline: 10px": 1,
+   "N40|padding-bottom: calc(65px + env(safe-area-inset-bottom))": 1,
+   "N40|column-gap: var(--space-6, 24px)": 1
   },
   "apps/web/components/fan-shell/fan-app-shell.tsx": {
    "C8|locale === \"ko\" ? \"en": 1,
@@ -4646,7 +4986,10 @@
    "scale-unlimited/declaration-strict-value|: font-size: 14px": 2,
    "scale-unlimited/declaration-strict-value|: padding-inline: 10px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 6px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 9px 10px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 9px 10px": 1,
+   "N40|padding-inline: 10px": 1,
+   "N40|padding: 6px": 1,
+   "N40|padding: 9px 10px": 1
   },
   "apps/web/components/fan-shell/fan-language-switch.tsx": {
    "C1|<button>": 1,
@@ -4684,7 +5027,11 @@
   },
   "apps/web/components/fan-shell/focus-flow-brand.module.css": {
    "T9|min-height: 44px": 1,
-   "function-disallowed-list|outline: oklch": 1
+   "function-disallowed-list|outline: oklch": 1,
+   "N40|top: 16px": 1,
+   "N40|left: 16px": 1,
+   "N40|top: 20px": 1,
+   "N40|left: 32px": 1
   },
   "apps/web/components/fan-shell/focus-flow-frame.module.css": {
    "D1|font-size: 14px": 1,
@@ -4692,7 +5039,12 @@
    "N33|font-size/weight/line-height declarations": 2,
    "T9|min-height: 44px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 14px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 11px 16px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 11px 16px": 1,
+   "N40|top: 76px": 1,
+   "N40|left: 16px": 1,
+   "N40|padding: 11px 16px": 1,
+   "N40|top: 10px": 1,
+   "N40|left: 144px": 1
   },
   "apps/web/components/fan-shell/focus-flow-frame.tsx": {
    "C8|locale === \"ko\" ? \"본문으로 바로가기": 1,
@@ -4709,7 +5061,13 @@
    "color-no-hex|outline: #fff": 1,
    "function-disallowed-list|outline: oklch": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 14px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 11px 16px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 11px 16px": 1,
+   "N40|margin-bottom: var(--analytics-consent-under-header, 0px)": 1,
+   "N40|top: 76px": 1,
+   "N40|left: 16px": 1,
+   "N40|padding: 11px 16px": 1,
+   "N40|top: 10px": 1,
+   "N40|left: 144px": 1
   },
   "apps/web/components/fan-shell/focus-flow-header.tsx": {
    "C8|locale === \"ko\" ? \"본문으로 바로가기": 1,
@@ -4719,10 +5077,18 @@
    "N27|border-radius: 4px": 1
   },
   "apps/web/components/fan-ui/earn-corner.module.css": {
-   "N27|border-radius: 999px": 1
+   "N27|border-radius: 999px": 1,
+   "N40|gap: 2px": 2,
+   "N40|padding: 0 6px 0 2px": 1,
+   "N40|gap: 1px": 1,
+   "N40|top: -8px": 1,
+   "N40|right: -8px": 1
   },
   "apps/web/components/fan-ui/fan-cell-gauge.module.css": {
-   "N27|border-radius: 4px": 1
+   "N27|border-radius: 4px": 1,
+   "N40|gap: 3px": 1,
+   "N40|padding: 4px": 1,
+   "N40|padding: 2px": 1
   },
   "apps/web/components/fan-ui/fan-post-row.module.css": {
    "N27|border-radius: 6px": 1
@@ -4734,10 +5100,20 @@
    "N27|border-radius: 12px": 1,
    "N27|border-radius: 4px": 1,
    "N27|border-radius: 6px": 1,
-   "N27|border-radius: 999px": 1
+   "N27|border-radius: 999px": 1,
+   "N40|margin: -1px": 1
   },
   "apps/web/components/fan-ui/fan-state.module.css": {
-   "N27|border-radius: 999rem": 1
+   "N27|border-radius: 999rem": 1,
+   "N40|gap: 12px": 1,
+   "N40|padding: 32px 20px": 1,
+   "N40|padding: 16px 12px": 1,
+   "N40|margin-bottom: 8px": 1,
+   "N40|gap: 8px": 1,
+   "N40|margin-top: 12px": 2,
+   "N40|gap: 4px 12px": 1,
+   "N40|padding: 12px 0": 1,
+   "N40|margin: -1px": 1
   },
   "apps/web/components/fan-ui/reward-celebration.module.css": {
    "N27|border-radius: 999px": 1
@@ -4856,7 +5232,24 @@
    "scale-unlimited/declaration-strict-value|: margin:-1px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 28px 16px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 48px 48px 48px 64px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 6px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 6px": 1,
+   "N40|margin-bottom: 44px": 1,
+   "N40|inset: .8px": 1,
+   "N40|inset: -1px": 1,
+   "N40|bottom: -22px": 1,
+   "N40|gap: 10px": 2,
+   "N40|padding: 28px 16px": 1,
+   "N40|margin: 14px auto 0": 1,
+   "N40|gap: 6px": 1,
+   "N40|margin: -4px -8px": 1,
+   "N40|gap: 4px 10px": 1,
+   "N40|margin-top: 6px": 1,
+   "N40|padding: 48px 48px 48px 64px": 1,
+   "N40|padding: 6px": 1,
+   "N40|inset: 6px": 1,
+   "N40|margin: -1px": 1,
+   "N40|top: 12px": 1,
+   "N40|right: 12px": 1
   },
   "apps/web/components/guest-home.tsx": {
    "C5|불러오는 중": 1
@@ -4920,7 +5313,16 @@
    "scale-unlimited/declaration-strict-value|: gap: 10px": 1,
    "scale-unlimited/declaration-strict-value|: gap: 5px": 2,
    "scale-unlimited/declaration-strict-value|: padding: 14px 16px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 22px 16px 20px 20px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 22px 16px 20px 20px": 1,
+   "N40|top: 8px": 1,
+   "N40|right: 8px": 1,
+   "N40|padding: 14px 16px": 1,
+   "N40|gap: 5px": 2,
+   "N40|padding: 22px 16px 20px 20px": 1,
+   "N40|gap: 10px": 1,
+   "N40|left: 4px": 1,
+   "N40|right: 4px": 1,
+   "N40|inset: 6px": 1
   },
   "apps/web/components/home-entry-cards/home-entry-cards.tsx": {
    "C2|<h2>": 1,
@@ -4976,7 +5378,8 @@
    "color-named|fill: white": 1,
    "function-disallowed-list|background: rgb": 1,
    "scale-unlimited/declaration-strict-value|: font-size:22px": 1,
-   "scale-unlimited/declaration-strict-value|: margin:-4px": 1
+   "scale-unlimited/declaration-strict-value|: margin:-4px": 1,
+   "N40|margin: -4px": 1
   },
   "apps/web/components/instagram-recent-activity.tsx": {
    "C2|<h2>": 1,
@@ -5015,7 +5418,11 @@
    "scale-unlimited/declaration-strict-value|: gap: 6px": 1,
    "scale-unlimited/declaration-strict-value|: padding-block: 40px 56px": 1,
    "scale-unlimited/declaration-strict-value|: padding-block: 64px 80px": 1,
-   "scale-unlimited/declaration-strict-value|: padding-left: 22px": 1
+   "scale-unlimited/declaration-strict-value|: padding-left: 22px": 1,
+   "N40|gap: 6px": 1,
+   "N40|padding-block: 64px 80px": 1,
+   "N40|padding-left: 22px": 1,
+   "N40|padding-block: 40px 56px": 1
   },
   "apps/web/components/legal-page.tsx": {
    "C2|<h1>": 1,
@@ -5054,7 +5461,9 @@
    "function-disallowed-list|box-shadow: rgb": 2,
    "scale-unlimited/declaration-strict-value|: font-size: 12px": 1,
    "scale-unlimited/declaration-strict-value|: gap: 7px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 5px 10px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 5px 10px": 1,
+   "N40|gap: 7px": 1,
+   "N40|padding: 5px 10px": 1
   },
   "apps/web/components/login-page.module.css": {
    "D1|font-family: \"Google Sans\", Roboto, Arial, sans-serif": 1,
@@ -5102,7 +5511,15 @@
    "scale-unlimited/declaration-strict-value|: font-size: 36px": 1,
    "scale-unlimited/declaration-strict-value|: gap: 10px": 1,
    "scale-unlimited/declaration-strict-value|: gap: 28px": 2,
-   "scale-unlimited/declaration-strict-value|: padding: 28px 24px max(24px, env(safe-area-inset-bottom))": 1
+   "scale-unlimited/declaration-strict-value|: padding: 28px 24px max(24px, env(safe-area-inset-bottom))": 1,
+   "N40|gap: 28px": 2,
+   "N40|top: -160px": 1,
+   "N40|left: -104px": 1,
+   "N40|right: -112px": 1,
+   "N40|bottom: -88px": 1,
+   "N40|right: 44px": 1,
+   "N40|gap: 10px": 1,
+   "N40|padding: 28px 24px max(24px, env(safe-area-inset-bottom))": 1
   },
   "apps/web/components/login-page.tsx": {
    "C1|<button>": 6,
@@ -5161,7 +5578,11 @@
    "scale-unlimited/declaration-strict-value|: font-size:14px": 3,
    "scale-unlimited/declaration-strict-value|: font-size:18px": 1,
    "scale-unlimited/declaration-strict-value|: margin:28px 0 12px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:0 14px": 1
+   "scale-unlimited/declaration-strict-value|: padding:0 14px": 1,
+   "N40|inset: -6px 0": 1,
+   "N40|padding: 0 14px": 1,
+   "N40|margin: 28px 0 12px": 1,
+   "N40|top: 96px": 1
   },
   "apps/web/components/notice/notice-detail.tsx": {
    "C2|<h2>": 1,
@@ -5259,7 +5680,29 @@
    "scale-unlimited/declaration-strict-value|: padding: 22px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 3px 7px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 4px 9px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 72px 0 64px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 72px 0 64px": 1,
+   "N40|padding: 72px 0 64px": 1,
+   "N40|margin: 28px 0 0": 1,
+   "N40|gap: 5px": 1,
+   "N40|padding: 18px 20px": 1,
+   "N40|margin-top: 28px": 1,
+   "N40|padding-block: 72px": 1,
+   "N40|margin: 14px 0 0": 1,
+   "N40|margin: 22px 0 16px": 1,
+   "N40|padding: 18px 16px": 3,
+   "N40|padding: 4px 9px": 1,
+   "N40|margin: -16px 0 20px": 1,
+   "N40|padding: 22px": 1,
+   "N40|gap: 10px": 2,
+   "N40|gap: 6px": 1,
+   "N40|padding-top: 14px": 1,
+   "N40|margin: 10px 0 0": 1,
+   "N40|margin-top: 18px": 1,
+   "N40|padding: 14px 0": 1,
+   "N40|padding: 3px 7px": 1,
+   "N40|padding: 18px 0": 1,
+   "N40|padding-block: 52px": 1,
+   "N40|margin-block: 18px 12px": 1
   },
   "apps/web/components/onchain/onchain-public-page.tsx": {
    "C2|<h3>": 2,
@@ -5288,7 +5731,13 @@
    "N22|<li> without data-row": 1,
    "N25|import lucide-react": 1,
    "N35|style={{…}} border-radius: 12px": 1,
-   "N3|pageHeading": 1
+   "N3|pageHeading": 1,
+   "N40|gap: 8px": 2,
+   "N40|margin-bottom: 20px": 1,
+   "N40|gap: 16px": 1,
+   "N40|padding: 16px": 1,
+   "N40|margin: 0 0 12px": 1,
+   "N40|margin-right: 8px": 1
   },
   "apps/web/components/public-content-state.module.css": {
    "D1|font-size: 15px": 1,
@@ -5308,7 +5757,8 @@
    "T9|min-height: 44px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 15px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 24px": 2,
-   "scale-unlimited/declaration-strict-value|: padding: 0 18px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 0 18px": 1,
+   "N40|padding: 0 18px": 1
   },
   "apps/web/components/public-content-state.tsx": {
    "C2|<h1>": 1
@@ -5378,7 +5828,19 @@
    "scale-unlimited/declaration-strict-value|: padding-inline: 22px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 28px 24px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 28px 32px 28px 0": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 32px 36px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 32px 36px": 1,
+   "N40|gap: 64px": 2,
+   "N40|padding-block: 64px 80px": 1,
+   "N40|gap: 10px": 1,
+   "N40|padding-inline: 22px": 1,
+   "N40|margin-top: 3px": 1,
+   "N40|padding: 28px 32px 28px 0": 1,
+   "N40|margin: 10px 0 0": 1,
+   "N40|column-gap: 64px": 1,
+   "N40|padding: 32px 36px": 1,
+   "N40|padding-block: 32px 56px": 1,
+   "N40|gap: 28px": 1,
+   "N40|padding: 28px 24px": 1
   },
   "apps/web/components/service-guide/service-guide-page.tsx": {
    "C2|<h1>": 1,
@@ -5390,7 +5852,8 @@
   "apps/web/components/ui/overlay/accessible-overlay.module.css": {
    "D2|padding-bottom: max(env(safe-area-inset-bottom), 0px)": 1,
    "T7|animation-duration: 0.01ms": 1,
-   "T7|transition-duration: 0.01ms": 1
+   "T7|transition-duration: 0.01ms": 1,
+   "N40|padding-bottom: max(env(safe-area-inset-bottom), 0px)": 1
   },
   "apps/web/components/ui/overlay/accessible-overlay.tsx": {
    "N15|role=\"alertdialog\"": 1,
@@ -5458,7 +5921,19 @@
    "scale-unlimited/declaration-strict-value|: padding: 12px 14px": 2,
    "scale-unlimited/declaration-strict-value|: padding: 14px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 14px 22px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 28px 20px max(24px, env(safe-area-inset-bottom))": 1
+   "scale-unlimited/declaration-strict-value|: padding: 28px 20px max(24px, env(safe-area-inset-bottom))": 1,
+   "N40|top: 20px": 1,
+   "N40|right: 20px": 1,
+   "N40|padding-right: 52px": 1,
+   "N40|margin-top: 28px": 1,
+   "N40|padding: 12px 14px": 2,
+   "N40|padding: 14px": 1,
+   "N40|gap: 10px": 2,
+   "N40|padding: 14px 22px": 1,
+   "N40|padding: 28px 20px max(24px, env(safe-area-inset-bottom))": 1,
+   "N40|top: 16px": 1,
+   "N40|right: 16px": 1,
+   "N40|margin-top: 22px": 1
   },
   "apps/web/components/us-fanmeetings/inquiry-dialog.tsx": {
    "C1|<button>": 4,
@@ -5581,7 +6056,22 @@
    "scale-unlimited/declaration-strict-value|: padding-block: 56px 80px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 17px 24px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 28px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 56px 48px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 56px 48px": 1,
+   "N40|gap: 96px": 1,
+   "N40|padding-block: 56px 80px": 1,
+   "N40|gap: 64px": 2,
+   "N40|gap: 14px": 3,
+   "N40|padding: 17px 24px": 1,
+   "N40|inset: 5px 16% auto": 1,
+   "N40|inset: 8px 20px 46px": 1,
+   "N40|inset: auto 8px 34px": 1,
+   "N40|top: -14px": 1,
+   "N40|padding-block: 22px": 1,
+   "N40|margin-top: 3px": 1,
+   "N40|margin-bottom: 10px": 1,
+   "N40|gap: 18px": 2,
+   "N40|padding: 28px": 1,
+   "N40|padding: 56px 48px": 1
   },
   "apps/web/components/us-fanmeetings/us-fanmeetings-page.tsx": {
    "C2|<h1>": 1,
@@ -5735,7 +6225,27 @@
    "scale-unlimited/declaration-strict-value|: padding: 18px 0": 1,
    "scale-unlimited/declaration-strict-value|: padding: 18px 16px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 3px 6px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 64px 24px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 64px 24px": 1,
+   "N40|padding: 0 14px": 2,
+   "N40|gap: 6px": 3,
+   "N40|margin: 10px 0 16px": 1,
+   "N40|margin-bottom: 10px": 2,
+   "N40|margin: 5px 0 0": 1,
+   "N40|gap: 10px": 3,
+   "N40|margin-top: 5px": 1,
+   "N40|gap: 3px": 1,
+   "N40|margin: 7px 0 0": 1,
+   "N40|gap: 26px": 1,
+   "N40|padding: 18px 0": 1,
+   "N40|gap: 7px": 1,
+   "N40|padding: 3px 6px": 1,
+   "N40|margin: 7px 0 5px": 1,
+   "N40|gap: 5px": 1,
+   "N40|gap: 14px": 1,
+   "N40|padding: 14px 0": 1,
+   "N40|padding: 64px 24px": 1,
+   "N40|padding: 0 10px": 1,
+   "N40|padding: 18px 16px": 1
   },
   "apps/web/features/analytics/ui/admin-overview-dashboard.tsx": {
    "C1|<button>": 4,
@@ -5822,7 +6332,23 @@
    "scale-unlimited/declaration-strict-value|: padding: 0 12px 0 38px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 0 14px": 2,
    "scale-unlimited/declaration-strict-value|: padding: 15px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 22px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 22px": 1,
+   "N40|padding: 0 14px": 2,
+   "N40|gap: 10px": 2,
+   "N40|gap: 5px": 2,
+   "N40|padding: 0 10px": 1,
+   "N40|padding: 22px": 1,
+   "N40|margin: 13px 0 10px": 1,
+   "N40|top: 13px": 1,
+   "N40|left: 12px": 1,
+   "N40|padding: 0 12px 0 38px": 1,
+   "N40|gap: 6px": 2,
+   "N40|margin: -28px 0 8px": 1,
+   "N40|margin-bottom: 14px": 1,
+   "N40|gap: 9px": 1,
+   "N40|padding: 15px": 1,
+   "N40|margin-top: 7px": 1,
+   "N40|margin: 10px 0 0": 1
   },
   "apps/web/features/analytics/ui/analytics-window-control.tsx": {
    "C1|<button>": 2,
@@ -5897,7 +6423,25 @@
    "scale-unlimited/declaration-strict-value|: padding: 0 18px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 14px 16px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 18px 0": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 3px 7px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 3px 7px": 1,
+   "N40|padding: 0 18px": 1,
+   "N40|padding: 14px 16px": 1,
+   "N40|gap: 6px": 1,
+   "N40|padding: 18px 0": 1,
+   "N40|margin: 7px 0 0": 1,
+   "N40|margin-top: 5px": 1,
+   "N40|padding: 3px 7px": 1,
+   "N40|gap: 7px": 1,
+   "N40|gap: 1px": 1,
+   "N40|margin-bottom: 28px": 1,
+   "N40|gap: 10px": 1,
+   "N40|gap: 28px": 1,
+   "N40|padding-left: 14px": 1,
+   "N40|padding-bottom: 10px": 1,
+   "N40|padding-top: 13px": 1,
+   "N40|padding-bottom: 13px": 1,
+   "N40|margin: 14px 0 0": 1,
+   "N40|gap: 5px": 1
   },
   "apps/web/features/analytics/ui/banksy-campaign-dashboard.tsx": {
    "C1|<button>": 6,
@@ -5999,7 +6543,17 @@
    "scale-unlimited/declaration-strict-value|: padding-bottom: 14px": 1,
    "scale-unlimited/declaration-strict-value|: padding-left: 10px": 1,
    "scale-unlimited/declaration-strict-value|: padding-top: 14px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 18px 20px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 18px 20px": 1,
+   "N40|margin: 0 -24px 24px": 1,
+   "N40|padding-top: 14px": 1,
+   "N40|padding-bottom: 14px": 1,
+   "N40|gap: 1px": 1,
+   "N40|padding: 18px 20px": 1,
+   "N40|margin: 14px 0 0": 1,
+   "N40|gap: 14px": 1,
+   "N40|margin-top: 6px": 1,
+   "N40|margin: 0 -16px 20px": 1,
+   "N40|padding-left: 10px": 1
   },
   "apps/web/features/analytics/ui/web-analytics-dashboard.tsx": {
    "C1|<button>": 4,
@@ -6036,7 +6590,15 @@
    "function-disallowed-list|background: oklch": 2,
    "function-disallowed-list|color: oklch": 1,
    "scale-unlimited/declaration-strict-value|: border-radius: 14px": 1,
-   "scale-unlimited/declaration-strict-value|: border-radius: 18px": 1
+   "scale-unlimited/declaration-strict-value|: border-radius: 18px": 1,
+   "N40|top: 14px": 1,
+   "N40|left: 14px": 1,
+   "N40|top: 24px": 1,
+   "N40|left: 24px": 1,
+   "N40|top: 10px": 1,
+   "N40|left: 10px": 1,
+   "N40|top: 20px": 1,
+   "N40|left: 20px": 1
   },
   "apps/web/features/benefit/ui/benefit-artwork.tsx": {
    "N25|import lucide-react": 1
@@ -6141,7 +6703,30 @@
    "scale-unlimited/declaration-strict-value|: padding: 14px 16px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 15px 16px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 18px": 2,
-   "scale-unlimited/declaration-strict-value|: padding: 22px 18px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 22px 18px": 1,
+   "N40|padding-top: 64px": 1,
+   "N40|padding-bottom: 96px": 1,
+   "N40|margin-bottom: 28px": 1,
+   "N40|margin-top: 14px": 2,
+   "N40|gap: 6px 12px": 1,
+   "N40|padding-top: 14px": 1,
+   "N40|padding: clamp(24px, 5vw, 40px)": 1,
+   "N40|padding: 0 14px": 1,
+   "N40|gap: 5px 16px": 1,
+   "N40|padding: 15px 16px": 1,
+   "N40|padding: 18px": 2,
+   "N40|margin: 14px 0 0": 1,
+   "N40|gap: 14px": 1,
+   "N40|margin-top: 28px": 2,
+   "N40|margin: 6px 0 0": 1,
+   "N40|margin-top: 22px": 1,
+   "N40|margin-top: 1px": 1,
+   "N40|margin: 18px 0 0": 1,
+   "N40|padding: 14px 16px": 1,
+   "N40|margin-bottom: 18px": 1,
+   "N40|padding: 14px 0": 1,
+   "N40|padding-bottom: 72px": 1,
+   "N40|padding: 22px 18px": 1
   },
   "apps/web/features/benefit/ui/benefit-recipient-screen.tsx": {
    "C2|<h2>": 2,
@@ -6307,7 +6892,43 @@
    "scale-unlimited/declaration-strict-value|: padding: 18px 0 0": 1,
    "scale-unlimited/declaration-strict-value|: padding: 28px 32px 56px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 30px 4px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 44px 16px 88px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 44px 16px 88px": 1,
+   "N40|padding-top: 72px": 1,
+   "N40|padding-bottom: 96px": 1,
+   "N40|margin: 10px 0 0": 1,
+   "N40|padding: 0 40px 0 14px": 1,
+   "N40|gap: 18px": 1,
+   "N40|gap: 6px": 2,
+   "N40|padding: 0 10px": 1,
+   "N40|margin: 64px auto": 1,
+   "N40|padding: 30px 4px": 1,
+   "N40|margin: 10px 0": 1,
+   "N40|padding: 0 28px": 1,
+   "N40|padding: 28px 32px 56px": 1,
+   "N40|margin-bottom: 14px": 1,
+   "N40|margin: 0 0 18px": 1,
+   "N40|gap: 10px": 6,
+   "N40|padding: 0 18px": 1,
+   "N40|margin: 14px 0 0": 1,
+   "N40|margin: 1px 0 16px": 1,
+   "N40|margin: 18px 0 12px": 1,
+   "N40|padding: 0 14px": 1,
+   "N40|margin-top: 18px": 2,
+   "N40|padding: 18px": 2,
+   "N40|margin-top: 2px": 1,
+   "N40|gap: 5px": 1,
+   "N40|padding: 14px 16px": 1,
+   "N40|margin: -4px 0 22px": 1,
+   "N40|margin: 0 0 13px": 1,
+   "N40|padding: 10px 12px": 1,
+   "N40|gap: 7px": 1,
+   "N40|padding: 44px 16px 88px": 1,
+   "N40|gap: 28px": 1,
+   "N40|margin-bottom: 28px": 1,
+   "N40|padding-top: 30px": 1,
+   "N40|gap: 3px": 1,
+   "N40|padding: 18px 0 0": 1,
+   "N40|margin: 12px 0 18px": 1
   },
   "apps/web/features/benefit/ui/benefit-screen.tsx": {
    "C1|<button>": 3,
@@ -6528,7 +7149,62 @@
    "scale-unlimited/declaration-strict-value|: padding:44px 0 76px": 1,
    "scale-unlimited/declaration-strict-value|: padding:5px 10px": 1,
    "scale-unlimited/declaration-strict-value|: padding:6px 12px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:7px": 1
+   "scale-unlimited/declaration-strict-value|: padding:7px": 1,
+   "N40|padding: 44px 0 76px": 1,
+   "N40|margin-bottom: 28px": 1,
+   "N40|gap: 44px": 1,
+   "N40|margin-bottom: 34px": 1,
+   "N40|gap: 10px": 7,
+   "N40|margin: 18px 0": 2,
+   "N40|margin: 18px 0 14px": 1,
+   "N40|margin: 28px 0": 1,
+   "N40|left: 24px": 1,
+   "N40|top: 24px": 1,
+   "N40|padding: 14px 0 12px": 1,
+   "N40|gap: 14px": 4,
+   "N40|margin-top: 28px": 4,
+   "N40|gap: 36px": 3,
+   "N40|margin-top: 34px": 2,
+   "N40|padding: 10px 0": 1,
+   "N40|margin-top: 6px": 2,
+   "N40|margin: 8px 0 34px": 1,
+   "N40|padding: 6px 12px": 1,
+   "N40|margin: 24px 0 18px": 2,
+   "N40|margin: 22px 0 18px": 1,
+   "N40|padding: 30px": 2,
+   "N40|gap: 18px": 2,
+   "N40|margin-left: 6px": 1,
+   "N40|margin-bottom: 14px": 3,
+   "N40|padding: 18px": 1,
+   "N40|padding: 7px": 1,
+   "N40|margin: 14px 0": 2,
+   "N40|margin-top: 2px": 1,
+   "N40|padding: 14px": 1,
+   "N40|margin: 10px 0": 1,
+   "N40|padding: 10px 0 18px": 1,
+   "N40|gap: 42px": 1,
+   "N40|margin: 28px auto": 1,
+   "N40|margin: 10px 0 0": 1,
+   "N40|margin: 0 auto 18px": 1,
+   "N40|left: 52px": 1,
+   "N40|top: 16px": 2,
+   "N40|left: 18px": 1,
+   "N40|top: 8px": 1,
+   "N40|left: 128px": 1,
+   "N40|top: 22px": 1,
+   "N40|padding: 16px 20px 36px": 1,
+   "N40|margin-bottom: 26px": 1,
+   "N40|margin-top: 10px": 1,
+   "N40|left: 20px": 1,
+   "N40|top: 20px": 1,
+   "N40|padding: 12px 0 10px": 1,
+   "N40|margin: 20px 0 14px": 1,
+   "N40|padding: 5px 10px": 1,
+   "N40|padding: 14px 12px": 1,
+   "N40|margin-top: 22px": 2,
+   "N40|padding-top: 14px": 1,
+   "N40|margin: 22px 0": 1,
+   "N40|left: 16px": 1
   },
   "apps/web/features/benefit/ui/creator-raffles-screen.tsx": {
    "C2|<h1>": 2,
@@ -6581,7 +7257,13 @@
    "scale-unlimited/declaration-strict-value|: padding-bottom: 76px": 1,
    "scale-unlimited/declaration-strict-value|: padding-bottom: 96px": 1,
    "scale-unlimited/declaration-strict-value|: padding-top: 36px": 1,
-   "scale-unlimited/declaration-strict-value|: padding-top: 56px": 1
+   "scale-unlimited/declaration-strict-value|: padding-top: 56px": 1,
+   "N40|padding-top: 56px": 1,
+   "N40|padding-bottom: 96px": 1,
+   "N40|margin-top: 28px": 1,
+   "N40|padding-top: 36px": 1,
+   "N40|padding-bottom: 76px": 1,
+   "N40|margin-bottom: 22px": 1
   },
   "apps/web/features/benefit/ui/my-raffles-screen.tsx": {
    "C5|불러오는 중": 1,
@@ -6707,7 +7389,18 @@
    "scale-unlimited/declaration-strict-value|: margin: 18px 0 0": 1,
    "scale-unlimited/declaration-strict-value|: margin: 26px 0 10px": 1,
    "scale-unlimited/declaration-strict-value|: margin: 7px 0 0": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 14px 16px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 14px 16px": 1,
+   "N40|padding: clamp(20px, 4vw, 28px)": 1,
+   "N40|gap: 14px": 1,
+   "N40|margin-top: 14px": 1,
+   "N40|margin: 7px 0 0": 1,
+   "N40|margin: 26px 0 10px": 1,
+   "N40|gap: 18px": 1,
+   "N40|margin: 18px 0 0": 1,
+   "N40|padding: 14px 16px": 1,
+   "N40|gap: 10px": 1,
+   "N40|margin-top: 22px": 1,
+   "N40|gap: 5px": 1
   },
   "apps/web/features/benefit/ui/raffle-result-panel.tsx": {
    "C2|<h2>": 1,
@@ -6817,7 +7510,24 @@
    "scale-unlimited/declaration-strict-value|: padding-block: 10px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 18px 28px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 28px": 2,
-   "scale-unlimited/declaration-strict-value|: padding: 28px 20px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 28px 20px": 1,
+   "N40|margin: 0 0 28px": 1,
+   "N40|inset: 28px": 1,
+   "N40|padding: 28px": 2,
+   "N40|top: 56px": 1,
+   "N40|right: 24px": 3,
+   "N40|gap: 7px": 1,
+   "N40|bottom: 30px": 1,
+   "N40|right: 28px": 1,
+   "N40|padding: 28px 20px": 1,
+   "N40|margin: 12px auto -8px": 1,
+   "N40|inset: 18px 28px": 1,
+   "N40|top: 22px": 1,
+   "N40|right: 20px": 1,
+   "N40|padding-block: 10px": 1,
+   "N40|gap: 3px": 1,
+   "N40|bottom: 18px": 1,
+   "N40|padding: 18px 28px": 1
   },
   "apps/web/features/benefit/ui/raffle-result-reveal.tsx": {
    "C2|<h2>": 1,
@@ -6903,7 +7613,15 @@
    "scale-unlimited/declaration-strict-value|: padding: 0 14px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 10px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 20px 10px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 8px 10px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 8px 10px": 1,
+   "N40|padding: 0 14px": 1,
+   "N40|gap: 6px": 1,
+   "N40|padding: 10px": 1,
+   "N40|gap: 10px": 1,
+   "N40|padding: 8px 10px": 1,
+   "N40|padding: 20px 10px": 1,
+   "N40|margin: -1px": 1,
+   "N40|padding-inline: 10px": 1
   },
   "apps/web/features/benefit/ui/recipient-phone-field.tsx": {
    "C1|<button>": 2,
@@ -7047,7 +7765,38 @@
    "scale-unlimited/declaration-strict-value|: padding: 28px 20px 40px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 2px 9px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 48px 48px 64px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 8px 10px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 8px 10px": 1,
+   "N40|gap: 28px": 2,
+   "N40|padding: 48px 48px 64px": 1,
+   "N40|gap: 44px": 1,
+   "N40|margin-top: -20px": 1,
+   "N40|padding: 28px": 2,
+   "N40|gap: 10px": 2,
+   "N40|padding: 10px 18px": 1,
+   "N40|gap: 36px": 1,
+   "N40|margin-top: 10px": 4,
+   "N40|margin: 14px 0 28px": 1,
+   "N40|gap: 64px": 1,
+   "N40|margin-top: 14px": 2,
+   "N40|margin-top: 3px": 1,
+   "N40|left: 14px": 1,
+   "N40|top: 14px": 1,
+   "N40|bottom: 24px": 1,
+   "N40|left: 12px": 3,
+   "N40|right: 12px": 2,
+   "N40|top: 12px": 1,
+   "N40|padding: 2px 9px": 1,
+   "N40|bottom: 12px": 1,
+   "N40|padding-top: 36px": 1,
+   "N40|margin: 28px 0": 1,
+   "N40|gap: 28px 16px": 1,
+   "N40|padding: 28px 20px 40px": 1,
+   "N40|margin-top: -12px": 1,
+   "N40|padding: 10px 15px": 1,
+   "N40|padding-top: 28px": 2,
+   "N40|margin-top: 6px": 1,
+   "N40|gap: 14px": 1,
+   "N40|padding: 8px 10px": 1
   },
   "apps/web/features/bias/ui/promotion-page.tsx": {
    "C1|<button>": 10,
@@ -7378,11 +8127,39 @@
    "scale-unlimited/declaration-strict-value|: padding: 20px 14px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 36px 0 28px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 6px 9px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 8px 10px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 8px 10px": 1,
+   "N40|inset: auto 0 -1px": 1,
+   "N40|gap: 7px": 1,
+   "N40|padding: 0 13px": 1,
+   "N40|gap: 14px": 1,
+   "N40|padding: 6px 9px": 1,
+   "N40|padding-block: 28px 110px": 1,
+   "N40|padding: 36px 0 28px": 1,
+   "N40|gap: 10px 18px": 1,
+   "N40|padding: 16px 18px": 1,
+   "N40|gap: 6px": 3,
+   "N40|padding-block: 28px": 1,
+   "N40|gap: 10px": 4,
+   "N40|margin-bottom: 22px": 1,
+   "N40|padding: 18px": 2,
+   "N40|gap: 9px": 1,
+   "N40|margin: 7px 0 0": 1,
+   "N40|margin: 10px 0": 1,
+   "N40|padding: 8px 10px": 1,
+   "N40|gap: 3px": 1,
+   "N40|margin: 10px 0 0": 1,
+   "N40|margin: 18px 0": 1,
+   "N40|gap: 5px": 1,
+   "N40|padding: 14px": 1,
+   "N40|padding-block: 36px": 1,
+   "N40|padding-block-start: 44px": 1,
+   "N40|padding: 20px 14px": 1
   },
   "apps/web/features/chemi/ask/ask.module.css": {
    "N35|.composer": 1,
-   "N35|.mine": 1
+   "N35|.mine": 1,
+   "N40|inset: var(--analytics-consent-height, 0px) 0 0": 1,
+   "N40|padding-top: max(var(--space-3), calc(var(--space-3) + env(safe-area-inset-top) - var(--analytics-consent-height, 0px)))": 1
   },
   "apps/web/features/chemi/ui/result/share-landing.module.css": {
    "N35|.card": 1,
@@ -7485,7 +8262,16 @@
    "scale-unlimited/declaration-strict-value|: margin:6px 0 0": 1,
    "scale-unlimited/declaration-strict-value|: padding:10px 12px": 1,
    "scale-unlimited/declaration-strict-value|: padding:28px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:9px 14px": 2
+   "scale-unlimited/declaration-strict-value|: padding:9px 14px": 2,
+   "N40|margin: 6px 0 0": 1,
+   "N40|padding: 9px 14px": 2,
+   "N40|gap: 6px": 1,
+   "N40|margin-top: 10px": 1,
+   "N40|padding: 10px 12px": 1,
+   "N40|padding: 28px": 1,
+   "N40|margin: -12px -12px 0 auto": 1,
+   "N40|bottom: 2px": 1,
+   "N40|right: 3px": 1
   },
   "apps/web/features/community-stamps/ui/daily-checkin.module.css": {
    "D1|font-size: 11px": 1,
@@ -7520,7 +8306,16 @@
    "scale-unlimited/declaration-strict-value|: margin-top: 3px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 0 14px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 0 6px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 14px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 14px": 1,
+   "N40|gap: 10px 14px": 1,
+   "N40|padding: 14px": 1,
+   "N40|margin-top: 3px": 1,
+   "N40|gap: 7px": 1,
+   "N40|padding: 0 14px": 1,
+   "N40|gap: 5px": 1,
+   "N40|padding: 0 6px": 1,
+   "N40|right: 1px": 1,
+   "N40|bottom: 1px": 1
   },
   "apps/web/features/community-stamps/ui/daily-checkin.tsx": {
    "C1|<button>": 2,
@@ -7584,7 +8379,17 @@
    "scale-unlimited/declaration-strict-value|: padding:10px 12px": 1,
    "scale-unlimited/declaration-strict-value|: padding:10px 14px": 2,
    "scale-unlimited/declaration-strict-value|: padding:24px 18px 20px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:30px 24px 24px": 1
+   "scale-unlimited/declaration-strict-value|: padding:30px 24px 24px": 1,
+   "N40|padding: 10px 14px": 2,
+   "N40|padding: 10px 12px": 1,
+   "N40|padding-inline: 10px": 1,
+   "N40|margin: -1px": 1,
+   "N40|padding: 30px 24px 24px": 1,
+   "N40|gap: 6px": 1,
+   "N40|margin: 14px auto 24px": 1,
+   "N40|margin: -14px auto 10px": 1,
+   "N40|margin: 10px auto 0": 1,
+   "N40|padding: 24px 18px 20px": 1
   },
   "apps/web/features/community-stamps/ui/share-passport.tsx": {
    "C1|<button>": 3,
@@ -7747,7 +8552,36 @@
    "scale-unlimited/declaration-strict-value|: padding:28px 32px calc(28px + env(safe-area-inset-bottom))": 1,
    "scale-unlimited/declaration-strict-value|: padding:36px 0 8px": 1,
    "scale-unlimited/declaration-strict-value|: padding:56px 32px 64px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:6px 0": 1
+   "scale-unlimited/declaration-strict-value|: padding:6px 0": 1,
+   "N40|padding: 14px 16px": 1,
+   "N40|gap: 6px": 4,
+   "N40|column-gap: clamp(40px,6vw,88px)": 1,
+   "N40|padding: 56px 32px 64px": 1,
+   "N40|padding: 6px 0": 1,
+   "N40|gap: 10px": 4,
+   "N40|margin: 0 0 10px": 1,
+   "N40|margin: 6px 0 0": 3,
+   "N40|margin: 14px 0 0": 2,
+   "N40|padding: 10px 14px": 1,
+   "N40|margin: 18px 0": 1,
+   "N40|margin: 1px 0 0": 1,
+   "N40|padding: 10px 0": 1,
+   "N40|padding: 0 4px 0 10px": 1,
+   "N40|margin-inline: 3px": 1,
+   "N40|margin-top: 2px": 1,
+   "N40|padding: 36px 0 8px": 1,
+   "N40|padding: 28px 32px calc(28px + env(safe-area-inset-bottom))": 1,
+   "N40|top: 8px": 1,
+   "N40|left: 16px": 1,
+   "N40|padding: 12px 18px": 1,
+   "N40|padding: 28px": 1,
+   "N40|padding: 28px 20px 36px": 1,
+   "N40|gap: clamp(40px,6vw,88px)": 1,
+   "N40|margin-top: 6px": 1,
+   "N40|gap: clamp(32px,6vw,88px)": 1,
+   "N40|padding-left: 10px": 1,
+   "N40|padding-left: 22px": 1,
+   "N40|padding-left: 2px": 1
   },
   "apps/web/features/connect/byus-day-screen.tsx": {
    "C2|<h1>": 1,
@@ -7911,7 +8745,30 @@
    "scale-unlimited/declaration-strict-value|: padding:14px 16px": 1,
    "scale-unlimited/declaration-strict-value|: padding:24px clamp(64px,7.78vw,112px)": 1,
    "scale-unlimited/declaration-strict-value|: padding:30px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:48px clamp(64px,7.78vw,112px) 96px": 1
+   "scale-unlimited/declaration-strict-value|: padding:48px clamp(64px,7.78vw,112px) 96px": 1,
+   "N40|top: 8px": 1,
+   "N40|left: 16px": 1,
+   "N40|padding: 12px 18px": 1,
+   "N40|gap: 5px": 1,
+   "N40|padding-top: 10px": 1,
+   "N40|top: calc(108px + env(safe-area-inset-top))": 1,
+   "N40|gap: 10px": 1,
+   "N40|padding: 13px 18px": 1,
+   "N40|padding: 10px 16px 10px 12px": 1,
+   "N40|margin-bottom: 14px": 1,
+   "N40|margin-right: -8px": 1,
+   "N40|padding: 14px 16px": 1,
+   "N40|margin-bottom: 5px": 1,
+   "N40|gap: 14px": 1,
+   "N40|margin-top: 3px": 1,
+   "N40|margin: 18px 0 0": 1,
+   "N40|padding: 24px clamp(64px,7.78vw,112px)": 1,
+   "N40|padding: 48px clamp(64px,7.78vw,112px) 96px": 1,
+   "N40|column-gap: clamp(48px,6.67vw,96px)": 1,
+   "N40|margin-bottom: 18px": 1,
+   "N40|margin-bottom: 22px": 1,
+   "N40|padding: 30px": 1,
+   "N40|top: calc(84px + env(safe-area-inset-top))": 1
   },
   "apps/web/features/connect/connect-screen.tsx": {
    "C1|<button>": 8,
@@ -7975,7 +8832,10 @@
    "scale-unlimited/declaration-strict-value|: font-size: 16px": 6,
    "scale-unlimited/declaration-strict-value|: margin-bottom: -16px": 1,
    "scale-unlimited/declaration-strict-value|: margin-bottom: -24px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 64px 40px calc(64px + env(safe-area-inset-bottom))": 1
+   "scale-unlimited/declaration-strict-value|: padding: 64px 40px calc(64px + env(safe-area-inset-bottom))": 1,
+   "N40|margin-bottom: -16px": 1,
+   "N40|padding: 64px 40px calc(64px + env(safe-area-inset-bottom))": 1,
+   "N40|margin-bottom: -24px": 1
   },
   "apps/web/features/connect/kyaa-wave-participation-screen.tsx": {
    "C3|<input>": 2,
@@ -8030,7 +8890,12 @@
    "scale-unlimited/declaration-strict-value|: font-size: 20px": 2,
    "scale-unlimited/declaration-strict-value|: font-size: 24px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 10px 12px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 3px 10px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 3px 10px": 1,
+   "N40|padding: 3px 10px": 1,
+   "N40|padding: 10px 12px": 1,
+   "N40|top: 12px": 1,
+   "N40|right: 12px": 1,
+   "N40|top: 64px": 1
   },
   "apps/web/features/connect/runmusic-screen.tsx": {
    "C1|<button>": 2,
@@ -8145,7 +9010,19 @@
    "scale-unlimited/declaration-strict-value|: padding:44px 24px": 1,
    "scale-unlimited/declaration-strict-value|: padding:6px": 1,
    "scale-unlimited/declaration-strict-value|: padding:8px 10px": 2,
-   "scale-unlimited/declaration-strict-value|: padding:8px 14px": 1
+   "scale-unlimited/declaration-strict-value|: padding:8px 14px": 1,
+   "N40|margin-right: 10px": 1,
+   "N40|padding: 10px 12px": 2,
+   "N40|padding: 3px 8px": 1,
+   "N40|gap: 10px": 2,
+   "N40|padding: 6px": 1,
+   "N40|padding: 8px 10px": 2,
+   "N40|padding: 44px 24px": 1,
+   "N40|gap: 6px": 1,
+   "N40|padding: 10px 14px": 1,
+   "N40|padding: 8px 14px": 1,
+   "N40|margin-left: -10px": 1,
+   "N40|margin-top: 6px": 1
   },
   "apps/web/features/content-safety/ui/linkified-text.tsx": {
    "C8|locale === \"ko\" ? \"새 창": 1,
@@ -8210,7 +9087,18 @@
    "scale-unlimited/declaration-strict-value|: padding-top: 56px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 32px 20px 64px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 3px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 4px 10px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 4px 10px": 1,
+   "N40|padding: 32px 20px 64px": 1,
+   "N40|margin-bottom: 28px": 1,
+   "N40|padding: 4px 10px": 1,
+   "N40|margin-top: 2px": 1,
+   "N40|margin-top: 6px": 1,
+   "N40|padding-top: 28px": 1,
+   "N40|margin-top: 36px": 1,
+   "N40|padding: 3px": 1,
+   "N40|padding-top: 56px": 1,
+   "N40|padding-bottom: 72px": 1,
+   "N40|gap: 72px": 2
   },
   "apps/web/features/creator-instagram/ui/connection-screen.tsx": {
    "C1|<button>": 5,
@@ -8320,7 +9208,9 @@
    "scale-unlimited/declaration-strict-value|: font-size:15px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:16px": 1,
    "scale-unlimited/declaration-strict-value|: gap:2px": 2,
-   "scale-unlimited/declaration-strict-value|: margin:-1px": 1
+   "scale-unlimited/declaration-strict-value|: margin:-1px": 1,
+   "N40|margin: -1px": 1,
+   "N40|gap: 2px": 2
   },
   "apps/web/features/dukjil/ui/earn-badge.tsx": {
    "N25|import lucide-react": 1,
@@ -8394,7 +9284,8 @@
    "N33|font-size/weight/line-height declarations": 2,
    "T2|line-height: 26px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:16px": 1,
-   "scale-unlimited/declaration-strict-value|: margin-inline-start:-12px": 1
+   "scale-unlimited/declaration-strict-value|: margin-inline-start:-12px": 1,
+   "N40|margin-inline-start: -12px": 1
   },
   "apps/web/features/fan-posts/ui/cheer-replies.tsx": {
    "C1|<button>": 5,
@@ -8479,7 +9370,14 @@
    "scale-unlimited/declaration-strict-value|: margin:-1px": 1,
    "scale-unlimited/declaration-strict-value|: margin:-4px": 1,
    "scale-unlimited/declaration-strict-value|: padding-inline:14px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:10px 18px": 1
+   "scale-unlimited/declaration-strict-value|: padding:10px 18px": 1,
+   "N40|margin: -4px": 1,
+   "N40|padding: 10px 18px": 1,
+   "N40|margin: -1px": 1,
+   "N40|gap: 5px": 1,
+   "N40|padding-inline: 14px": 1,
+   "N40|gap: 10px": 1,
+   "N40|margin-inline-start: -10px": 1
   },
   "apps/web/features/fan-posts/ui/fan-post-feed.tsx": {
    "C1|<button>": 10,
@@ -8557,7 +9455,17 @@
    "scale-unlimited/declaration-strict-value|: font-size:20px": 1,
    "scale-unlimited/declaration-strict-value|: padding:1px": 1,
    "scale-unlimited/declaration-strict-value|: padding:3px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:6px 10px": 1
+   "scale-unlimited/declaration-strict-value|: padding:6px 10px": 1,
+   "N40|top: 16px": 1,
+   "N40|right: 16px": 2,
+   "N40|padding: 6px 10px": 1,
+   "N40|top: calc(50% - 22px)": 1,
+   "N40|left: 16px": 1,
+   "N40|padding: 1px": 1,
+   "N40|padding: 3px": 1,
+   "N40|top: 8px": 1,
+   "N40|right: 8px": 2,
+   "N40|left: 8px": 1
   },
   "apps/web/features/fan-posts/ui/post-attachment-viewer.tsx": {
    "C1|<button>": 5,
@@ -8581,7 +9489,8 @@
    "T9|min-height: 44px": 1,
    "T9|min-width: 44px": 1,
    "color-no-hex|background: #fff": 1,
-   "scale-unlimited/declaration-strict-value|: margin-inline-end:-10px": 1
+   "scale-unlimited/declaration-strict-value|: margin-inline-end:-10px": 1,
+   "N40|margin-inline-end: -10px": 1
   },
   "apps/web/features/fan-posts/ui/post-composer.tsx": {
    "C1|<button>": 9,
@@ -8609,7 +9518,11 @@
    "T7|animation: reactionPop 0.32s cubic-bezier(0.2, 1.6, 0.4, 1)": 1,
    "T7|transition: height .12s ease-out": 1,
    "T7|transition: transform 0.16s ease": 1,
-   "T9|min-width: 52px": 1
+   "T9|min-width: 52px": 1,
+   "N40|inset: -4px 0": 2,
+   "N40|inset: -6px 0": 2,
+   "N40|top: -12px": 1,
+   "N40|right: -4px": 1
   },
   "apps/web/features/fan-posts/ui/post-editor-form.module.css": {
    "D1|line-height: 20px": 1,
@@ -8716,7 +9629,17 @@
    "scale-unlimited/declaration-strict-value|: gap:6px": 1,
    "scale-unlimited/declaration-strict-value|: padding:5px 2px 3px": 1,
    "scale-unlimited/declaration-strict-value|: padding:8px 10px": 1,
-   "scale-unlimited/declaration-strict-value|: row-gap:6px": 1
+   "scale-unlimited/declaration-strict-value|: row-gap:6px": 1,
+   "N40|padding: 5px 2px 3px": 1,
+   "N40|padding: 8px 10px": 1,
+   "N40|gap: 5px": 1,
+   "N40|row-gap: 6px": 1,
+   "N40|gap: 6px": 1,
+   "N40|gap: 14px": 1,
+   "N40|gap: 10px": 1,
+   "N40|padding: calc(var(--space-1) + 1px) calc(var(--space-1) / 2) calc(var(--space-1) - 1px)": 1,
+   "N40|top: 2px": 1,
+   "N40|left: calc(50% + var(--space-2) - 1px)": 1
   },
   "apps/web/features/fanpage/ui/celebrity-calendar.tsx": {
    "C1|<button>": 2,
@@ -8863,7 +9786,14 @@
    "scale-unlimited/declaration-strict-value|: gap:6px": 1,
    "scale-unlimited/declaration-strict-value|: padding:10px 12px": 1,
    "scale-unlimited/declaration-strict-value|: padding:5px 10px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:5px 8px": 2
+   "scale-unlimited/declaration-strict-value|: padding:5px 8px": 2,
+   "N40|gap: 20px 28px": 1,
+   "N40|padding: 5px 8px": 2,
+   "N40|gap: 6px": 1,
+   "N40|padding: 5px 10px": 1,
+   "N40|gap: 10px": 1,
+   "N40|gap: 28px": 2,
+   "N40|padding: 10px 12px": 1
   },
   "apps/web/features/fanpage/ui/cheer-event.tsx": {
    "C1|<button>": 2,
@@ -8913,7 +9843,13 @@
    "scale-unlimited/declaration-strict-value|: gap: 7px": 1,
    "scale-unlimited/declaration-strict-value|: margin: -4px 0 12px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 14px 16px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 14px 20px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 14px 20px": 1,
+   "N40|gap: 6px": 1,
+   "N40|padding: 14px 20px": 1,
+   "N40|gap: 7px": 1,
+   "N40|gap: 5px": 1,
+   "N40|padding: 14px 16px": 1,
+   "N40|margin: -4px 0 12px": 1
   },
   "apps/web/features/fanpage/ui/chzzk-posts.tsx": {
    "C1|<button>": 3,
@@ -9023,7 +9959,15 @@
    "scale-unlimited/declaration-strict-value|: margin-left:-8px": 1,
    "scale-unlimited/declaration-strict-value|: padding-left:6px": 1,
    "scale-unlimited/declaration-strict-value|: padding:10px 16px": 2,
-   "scale-unlimited/declaration-strict-value|: padding:12px 14px": 1
+   "scale-unlimited/declaration-strict-value|: padding:12px 14px": 1,
+   "N40|gap: 8px 10px": 1,
+   "N40|margin-left: -8px": 1,
+   "N40|gap: 10px": 2,
+   "N40|padding: 12px 14px": 1,
+   "N40|padding: 10px 16px": 2,
+   "N40|gap: 6px 8px": 1,
+   "N40|padding-left: 6px": 1,
+   "N40|margin-left: -6px": 1
   },
   "apps/web/features/fanpage/ui/fan-community.tsx": {
    "C1|<button>": 2,
@@ -9069,7 +10013,9 @@
    "scale-unlimited/declaration-strict-value|: font-size: 15px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 18px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:16px": 1,
-   "scale-unlimited/declaration-strict-value|: gap: 2px": 1
+   "scale-unlimited/declaration-strict-value|: gap: 2px": 1,
+   "N40|left: calc(50% - 5px)": 1,
+   "N40|gap: 2px": 1
   },
   "apps/web/features/fanpage/ui/fan-score-progress.tsx": {
    "C1|<button>": 1,
@@ -9283,7 +10229,54 @@
    "scale-unlimited/declaration-strict-value|: padding:4px 6px 10px": 1,
    "scale-unlimited/declaration-strict-value|: padding:6px 18px": 1,
    "scale-unlimited/declaration-strict-value|: padding:6px 8px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:8px 14px": 1
+   "scale-unlimited/declaration-strict-value|: padding:8px 14px": 1,
+   "N40|padding-bottom: 64px": 1,
+   "N40|gap: 10px": 8,
+   "N40|padding: 36px 40px": 2,
+   "N40|margin: 22px 0 20px": 1,
+   "N40|gap: 7px": 2,
+   "N40|bottom: -1px": 1,
+   "N40|margin: -8px 0 28px": 1,
+   "N40|gap: 28px": 2,
+   "N40|padding: 14px 24px": 1,
+   "N40|margin: 5px 0 0": 1,
+   "N40|gap: 14px": 2,
+   "N40|gap: 16px 28px": 1,
+   "N40|gap: 6px": 3,
+   "N40|padding: 10px 22px": 1,
+   "N40|margin-bottom: 18px": 1,
+   "N40|padding: 28px": 3,
+   "N40|padding-top: 18px": 2,
+   "N40|margin-top: 18px": 2,
+   "N40|margin: 0 0 6px": 1,
+   "N40|margin-bottom: 10px": 1,
+   "N40|margin-top: 22px": 1,
+   "N40|padding: 6px 18px": 1,
+   "N40|margin-top: 10px": 1,
+   "N40|gap: 18px": 3,
+   "N40|gap: 22px": 1,
+   "N40|padding: 2px 0": 1,
+   "N40|padding: 22px 6px": 1,
+   "N40|margin: -1px": 1,
+   "N40|padding: 10px 16px": 2,
+   "N40|margin: 14px 0 16px": 1,
+   "N40|padding: 18px": 1,
+   "N40|margin-bottom: 14px": 1,
+   "N40|padding: 14px": 1,
+   "N40|padding: 4px 6px 10px": 1,
+   "N40|padding: 22px": 1,
+   "N40|padding: 36px 22px": 1,
+   "N40|padding: 2px": 1,
+   "N40|padding: 28px 32px": 1,
+   "N40|margin: 6px 0 0 36px": 1,
+   "N40|padding: 8px 14px": 1,
+   "N40|padding: 0 6px": 1,
+   "N40|gap: 6px 12px": 1,
+   "N40|margin-bottom: 28px": 1,
+   "N40|padding: 6px 8px": 1,
+   "N40|gap: 5px": 1,
+   "N40|margin: -4px 0 24px": 1,
+   "N40|padding-inline: 14px": 1
   },
   "apps/web/features/fanpage/ui/gggi-event-entry.tsx": {
    "C1|<button>": 1,
@@ -9316,7 +10309,10 @@
    "scale-unlimited/declaration-strict-value|: font-size:16px": 5,
    "scale-unlimited/declaration-strict-value|: font-size:20px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:24px": 2,
-   "scale-unlimited/declaration-strict-value|: padding:28px": 1
+   "scale-unlimited/declaration-strict-value|: padding:28px": 1,
+   "N40|top: 12px": 1,
+   "N40|right: 12px": 1,
+   "N40|padding: 28px": 1
   },
   "apps/web/features/fanpage/ui/gggi-participation-entry.tsx": {
    "C2|<h2>": 1,
@@ -9359,7 +10355,13 @@
    "scale-unlimited/declaration-strict-value|: margin-top: 2px": 2,
    "scale-unlimited/declaration-strict-value|: margin: 0 0 5px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 18px": 2,
-   "scale-unlimited/declaration-strict-value|: padding: 5px 9px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 5px 9px": 1,
+   "N40|gap: 7px": 1,
+   "N40|padding: 5px 9px": 1,
+   "N40|margin-top: 2px": 2,
+   "N40|margin: 0 0 5px": 1,
+   "N40|padding: 18px": 2,
+   "N40|gap: 10px": 1
   },
   "apps/web/features/fanpage/ui/home-panels.tsx": {
    "C1|<button>": 1,
@@ -9434,7 +10436,14 @@
    "scale-unlimited/declaration-strict-value|: padding-top: 5px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 10px 18px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 14px 16px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 14px 8px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 14px 8px": 1,
+   "N40|margin-inline-end: 10px": 1,
+   "N40|padding-top: 5px": 1,
+   "N40|padding: 10px 18px": 1,
+   "N40|margin-inline-start: 3px": 1,
+   "N40|padding: 14px 16px": 1,
+   "N40|padding: 14px 8px": 1,
+   "N40|gap: 10px": 1
   },
   "apps/web/features/fanpage/ui/leaderboard-panel.tsx": {
    "C1|<button>": 1,
@@ -9473,7 +10482,9 @@
    "scale-unlimited/declaration-strict-value|: font-size: 16px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 18px": 1,
    "scale-unlimited/declaration-strict-value|: margin-top: 28px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 10px 20px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 10px 20px": 1,
+   "N40|padding: 10px 20px": 1,
+   "N40|margin-top: 28px": 1
   },
   "apps/web/features/fanpage/ui/notice-comments.tsx": {
    "C1|<button>": 6,
@@ -9508,7 +10519,8 @@
    "T2|line-height: 1.7": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 16px": 2,
    "scale-unlimited/declaration-strict-value|: font-size: 18px": 1,
-   "scale-unlimited/declaration-strict-value|: padding-block: 72px": 1
+   "scale-unlimited/declaration-strict-value|: padding-block: 72px": 1,
+   "N40|padding-block: 72px": 1
   },
   "apps/web/features/fanpage/ui/wave-access-boundary.tsx": {
    "S8|primary FanAction": 2
@@ -9531,7 +10543,9 @@
    "color-named|color: white": 2,
    "scale-unlimited/declaration-strict-value|: font-size: 16px": 7,
    "scale-unlimited/declaration-strict-value|: font-size: 20px": 1,
-   "scale-unlimited/declaration-strict-value|: font-size: 32px": 1
+   "scale-unlimited/declaration-strict-value|: font-size: 32px": 1,
+   "N40|inset: 8px auto auto 8px": 1,
+   "N40|top: 96px": 1
   },
   "apps/web/features/fanpage/ui/wave-draw.tsx": {
    "C1|<button>": 3,
@@ -9581,7 +10595,9 @@
    "scale-unlimited/declaration-strict-value|: font-size: 20px": 3,
    "scale-unlimited/declaration-strict-value|: font-size: 24px": 1,
    "scale-unlimited/declaration-strict-value|: margin: 6px 0 0": 1,
-   "scale-unlimited/declaration-strict-value|: padding-block: 56px": 1
+   "scale-unlimited/declaration-strict-value|: padding-block: 56px": 1,
+   "N40|margin: 6px 0 0": 1,
+   "N40|padding-block: 56px": 1
   },
   "apps/web/features/fanpage/ui/wave-friends.tsx": {
    "C1|<button>": 1,
@@ -9628,7 +10644,12 @@
    "scale-unlimited/declaration-strict-value|: font-size: 24px": 1,
    "scale-unlimited/declaration-strict-value|: gap: 6px": 1,
    "scale-unlimited/declaration-strict-value|: padding-bottom: 80px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 6px 10px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 6px 10px": 1,
+   "N40|padding-bottom: 80px": 1,
+   "N40|inset-inline-end: 8px": 1,
+   "N40|bottom: 8px": 1,
+   "N40|padding: 6px 10px": 1,
+   "N40|gap: 6px": 1
   },
   "apps/web/features/fanpage/ui/wave-media.tsx": {
    "C10|✓": 1,
@@ -9659,7 +10680,8 @@
    "color-named|color: white": 1,
    "scale-unlimited/declaration-strict-value|: border-radius: 20px": 1,
    "scale-unlimited/declaration-strict-value|: border-radius: 4px": 1,
-   "scale-unlimited/declaration-strict-value|: font-size: 16px": 3
+   "scale-unlimited/declaration-strict-value|: font-size: 16px": 3,
+   "N40|right: -3px": 1
   },
   "apps/web/features/fanpage/ui/wave-missions.tsx": {
    "N22|<li> without data-row": 1,
@@ -9680,7 +10702,10 @@
    "T9|width: 48px": 1,
    "scale-unlimited/declaration-strict-value|: border-radius:3px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:16px": 2,
-   "scale-unlimited/declaration-strict-value|: padding:4px 2px": 1
+   "scale-unlimited/declaration-strict-value|: padding:4px 2px": 1,
+   "N40|padding: 4px 2px": 1,
+   "N40|left: 16px": 1,
+   "N40|right: 16px": 1
   },
   "apps/web/features/fanpage/ui/wave-privacy.module.css": {
    "D1|font-size: 16px": 1,
@@ -9692,7 +10717,8 @@
    "T2|line-height: 1.6": 1,
    "scale-unlimited/declaration-strict-value|: border-radius: 0 12px 12px 0": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 16px": 1,
-   "scale-unlimited/declaration-strict-value|: margin: -1px": 1
+   "scale-unlimited/declaration-strict-value|: margin: -1px": 1,
+   "N40|margin: -1px": 1
   },
   "apps/web/features/fanpage/ui/wave-privacy.tsx": {
    "N25|import lucide-react": 1
@@ -9740,7 +10766,8 @@
   "apps/web/features/gifts/ui/gifts-screen.module.css": {
    "N33|font-size/weight/line-height declarations": 4,
    "N37|font-size: var(--fan-badge-size)": 1,
-   "T11|font-size: var(--fan-badge-size)": 1
+   "T11|font-size: var(--fan-badge-size)": 1,
+   "N40|left: 68px": 1
   },
   "apps/web/features/gifts/ui/gifts-screen.tsx": {
    "N3|<header>": 1
@@ -9826,7 +10853,10 @@
    "scale-unlimited/declaration-strict-value|: font-size:20px": 11,
    "scale-unlimited/declaration-strict-value|: font-size:24px": 5,
    "scale-unlimited/declaration-strict-value|: gap:10px": 2,
-   "scale-unlimited/declaration-strict-value|: gap:28px": 2
+   "scale-unlimited/declaration-strict-value|: gap:28px": 2,
+   "N40|gap: 10px": 2,
+   "N40|gap: 28px": 2,
+   "N40|inset: -4px 0 0": 1
   },
   "apps/web/features/group-event-approval/event-approval-status.tsx": {
    "C4|style={{ margin:0": 1,
@@ -9910,7 +10940,11 @@
    "scale-unlimited/declaration-strict-value|: margin-top:-12px": 1,
    "scale-unlimited/declaration-strict-value|: margin-top:-4px": 1,
    "scale-unlimited/declaration-strict-value|: margin-top:-8px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:16px 0 17px": 1
+   "scale-unlimited/declaration-strict-value|: padding:16px 0 17px": 1,
+   "N40|padding: 16px 0 17px": 1,
+   "N40|margin-top: -12px": 1,
+   "N40|margin-top: -8px": 1,
+   "N40|margin-top: -4px": 1
   },
   "apps/web/features/group-social/chat-dock.module.css": {
    "D5|box-shadow: 0 var(--space-2) var(--space-6) var(--color-line)": 1,
@@ -9992,7 +11026,9 @@
    "scale-unlimited/declaration-strict-value|: font-size:20px": 2,
    "scale-unlimited/declaration-strict-value|: font-size:24px": 2,
    "scale-unlimited/declaration-strict-value|: gap:10px": 2,
-   "scale-unlimited/declaration-strict-value|: padding:6px": 1
+   "scale-unlimited/declaration-strict-value|: padding:6px": 1,
+   "N40|padding: 6px": 1,
+   "N40|gap: 10px": 2
   },
   "apps/web/features/group-social/profile-connection.tsx": {
    "C1|<button>": 2,
@@ -10137,7 +11173,19 @@
    "scale-unlimited/declaration-strict-value|: margin:-1px": 1,
    "scale-unlimited/declaration-strict-value|: margin:0 0 -16px": 1,
    "scale-unlimited/declaration-strict-value|: padding:0 44px 0 16px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:14px 18px": 1
+   "scale-unlimited/declaration-strict-value|: padding:14px 18px": 1,
+   "N40|margin-inline-start: 56px": 1,
+   "N40|padding: 0 44px 0 16px": 1,
+   "N40|right: 16px": 1,
+   "N40|margin: -16px 0 -8px": 1,
+   "N40|margin: 0 0 -16px": 1,
+   "N40|gap: 6px": 1,
+   "N40|margin-top: -12px": 1,
+   "N40|top: 44px": 1,
+   "N40|padding: 14px 18px": 1,
+   "N40|margin: -1px": 1,
+   "N40|gap: 10px": 1,
+   "N40|gap: 2px": 1
   },
   "apps/web/features/group-wallet/ui/help-hint.module.css": {
    "D1|line-height: 20px": 1,
@@ -10158,7 +11206,11 @@
    "color-no-hex|color: #5d5d5d": 1,
    "color-no-hex|outline: #1a1a1a": 1,
    "function-disallowed-list|box-shadow: rgba": 1,
-   "scale-unlimited/declaration-strict-value|: padding:12px 14px": 1
+   "scale-unlimited/declaration-strict-value|: padding:12px 14px": 1,
+   "N40|inset: -10px": 1,
+   "N40|left: 12px": 1,
+   "N40|right: 12px": 1,
+   "N40|padding: 12px 14px": 1
   },
   "apps/web/features/group-wallet/ui/help-hint.tsx": {
    "C1|<button>": 1,
@@ -10192,7 +11244,8 @@
    "T9|height: 44px": 1,
    "T9|min-height: 48px": 2,
    "T9|min-height: 52px": 1,
-   "T9|width: 44px": 1
+   "T9|width: 44px": 1,
+   "N40|inset: -6px": 1
   },
   "apps/web/features/group-wallet/ui/stan-wallet.tsx": {
    "C8|locale === \"ko\" ? \"개": 1,
@@ -10408,7 +11461,36 @@
    "scale-unlimited/declaration-strict-value|: padding:28px": 1,
    "scale-unlimited/declaration-strict-value|: padding:6px 10px": 1,
    "scale-unlimited/declaration-strict-value|: padding:8px 0 9px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:9px 0": 1
+   "scale-unlimited/declaration-strict-value|: padding:9px 0": 1,
+   "N40|padding-block: 32px 64px": 1,
+   "N40|gap: 3px": 1,
+   "N40|gap: 2px": 1,
+   "N40|gap: 6px": 1,
+   "N40|gap: 56px": 1,
+   "N40|padding-top: 52px": 1,
+   "N40|padding-inline: 28px": 1,
+   "N40|gap: 10px": 1,
+   "N40|gap: 10px 8px": 1,
+   "N40|padding: 28px": 1,
+   "N40|margin: -8px 0 0": 1,
+   "N40|gap: 10.5px": 1,
+   "N40|padding: 10px": 1,
+   "N40|padding: 12px 0 11px": 1,
+   "N40|padding-bottom: 11px": 1,
+   "N40|margin-left: 6px": 1,
+   "N40|margin-bottom: 10px": 1,
+   "N40|padding: 8px 0 9px": 1,
+   "N40|padding-bottom: 9px": 1,
+   "N40|padding: 6px 10px": 1,
+   "N40|margin-bottom: -10px": 1,
+   "N40|padding: 12px 2px": 1,
+   "N40|padding: 11px 1px": 1,
+   "N40|padding: 10px 0": 1,
+   "N40|padding: 9px 0": 1,
+   "N40|gap: 4px 10px": 1,
+   "N40|padding: 14px 16px": 1,
+   "N40|padding-inline-start: 30px": 1,
+   "N40|margin: -1px": 1
   },
   "apps/web/features/groups/ui/activity-evidence-task.tsx": {
    "C1|<button>": 1,
@@ -10484,7 +11566,9 @@
    "scale-unlimited/declaration-strict-value|: font-size:20px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:24px": 1,
    "scale-unlimited/declaration-strict-value|: padding:10px 0": 1,
-   "scale-unlimited/declaration-strict-value|: padding:16px 22px": 1
+   "scale-unlimited/declaration-strict-value|: padding:16px 22px": 1,
+   "N40|padding: 16px 22px": 1,
+   "N40|padding: 10px 0": 1
   },
   "apps/web/features/groups/ui/artist-presence-dialog.module.css": {
    "D1|font-size: 14px": 1,
@@ -10536,7 +11620,14 @@
    "scale-unlimited/declaration-strict-value|: padding:11px": 1,
    "scale-unlimited/declaration-strict-value|: padding:160px 16px 32px": 1,
    "scale-unlimited/declaration-strict-value|: padding:1px 6px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:3px": 1
+   "scale-unlimited/declaration-strict-value|: padding:3px": 1,
+   "N40|padding: 160px 16px 32px": 1,
+   "N40|gap: 10px": 1,
+   "N40|gap: 6px": 1,
+   "N40|padding: 1px 6px": 1,
+   "N40|padding: 3px": 1,
+   "N40|gap: 5.4px": 1,
+   "N40|padding: 11px": 1
   },
   "apps/web/features/groups/ui/artist-presence-dialog.tsx": {
    "C1|<button>": 2,
@@ -10641,7 +11732,8 @@
    "color-no-hex|color: #be123c": 1,
    "color-no-hex|outline: #e4e1e6": 1,
    "scale-unlimited/declaration-strict-value|: font-size:14px": 1,
-   "scale-unlimited/declaration-strict-value|: gap:2px": 1
+   "scale-unlimited/declaration-strict-value|: gap:2px": 1,
+   "N40|gap: 2px": 1
   },
   "apps/web/features/groups/ui/directory-area-error.tsx": {
    "N25|import lucide-react": 1
@@ -10718,7 +11810,10 @@
    "scale-unlimited/declaration-strict-value|: font-size:20px!important": 2,
    "scale-unlimited/declaration-strict-value|: font-size:32px!important": 1,
    "scale-unlimited/declaration-strict-value|: gap: 10px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 0px 16px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 0px 16px": 1,
+   "N40|gap: 0px": 8,
+   "N40|gap: 10px": 1,
+   "N40|padding: 0px 16px": 1
   },
   "apps/web/features/groups/ui/discovery-carousel.tsx": {
    "C1|<button>": 4,
@@ -10744,7 +11839,11 @@
    "T11|min-height: var(--fan-action-primary-height)": 1,
    "T1|: font-weight:800": 1,
    "T2|line-height: 17px": 1,
-   "T2|line-height: 22px": 3
+   "T2|line-height: 22px": 3,
+   "N40|left: -9.5px": 1,
+   "N40|top: -9px": 1,
+   "N40|inset: -4px 0": 1,
+   "N40|left: -5.5px": 1
   },
   "apps/web/features/groups/ui/duo-profile.module.css": {
    "D1|font-weight: 800": 2,
@@ -10762,7 +11861,9 @@
    "T2|line-height: 17px": 1,
    "T2|line-height: 23px": 3,
    "T9|height: 44px": 3,
-   "T9|min-height: 44px": 1
+   "T9|min-height: 44px": 1,
+   "N40|top: -28px": 1,
+   "N40|top: -48px": 1
   },
   "apps/web/features/groups/ui/duo-profile.tsx": {
    "C8|locale === \"ko\" ? \"명": 1,
@@ -11061,7 +12162,19 @@
    "scale-unlimited/declaration-strict-value|: padding:10px 8px": 1,
    "scale-unlimited/declaration-strict-value|: padding:11px": 1,
    "scale-unlimited/declaration-strict-value|: padding:13px 21px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:18px 28px": 1
+   "scale-unlimited/declaration-strict-value|: padding:18px 28px": 1,
+   "N40|padding: 11px": 1,
+   "N40|padding-bottom: 80px": 1,
+   "N40|padding: 10px 8px": 1,
+   "N40|gap: 6px": 3,
+   "N40|padding: 18px 28px": 1,
+   "N40|padding: 13px 21px": 1,
+   "N40|margin: -1px": 1,
+   "N40|padding-inline: 6px": 1,
+   "N40|gap: 10px": 1,
+   "N40|right: -4px": 1,
+   "N40|bottom: -4px": 1,
+   "N40|bottom: 44px": 1
   },
   "apps/web/features/groups/ui/group-board.module.css": {
    "N34|max-width:767px": 1
@@ -11145,7 +12258,11 @@
    "scale-unlimited/declaration-strict-value|: gap:10px": 1,
    "scale-unlimited/declaration-strict-value|: margin:13px 0 12px": 1,
    "scale-unlimited/declaration-strict-value|: padding-top:6px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:9px 13px": 1
+   "scale-unlimited/declaration-strict-value|: padding:9px 13px": 1,
+   "N40|padding-top: 6px": 1,
+   "N40|padding: 9px 13px": 1,
+   "N40|margin: 13px 0 12px": 1,
+   "N40|gap: 10px": 1
   },
   "apps/web/features/groups/ui/group-creation-banner.module.css": {
    "D1|line-height: 1.35": 1,
@@ -11233,7 +12350,10 @@
    "scale-unlimited/declaration-strict-value|: font-size:14px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:24px": 1,
    "scale-unlimited/declaration-strict-value|: gap:6px": 2,
-   "scale-unlimited/declaration-strict-value|: padding:10px 20px": 1
+   "scale-unlimited/declaration-strict-value|: padding:10px 20px": 1,
+   "N40|gap: 6px": 2,
+   "N40|padding: 10px 20px": 1,
+   "N40|margin-bottom: calc(64px + env(safe-area-inset-bottom))": 1
   },
   "apps/web/features/groups/ui/group-event-form.module.css": {
    "D1|line-height: 21px": 9,
@@ -11252,7 +12372,9 @@
    "T9|min-height: 44px": 6,
    "T9|min-height: 48px": 1,
    "T9|min-height: 52px": 2,
-   "T9|width: 44px": 2
+   "T9|width: 44px": 2,
+   "N40|top: 2px": 1,
+   "N40|left: 2px": 1
   },
   "apps/web/features/groups/ui/group-event-form.tsx": {
    "C2|<h3>": 1,
@@ -11370,7 +12492,9 @@
    "scale-unlimited/declaration-strict-value|: font-size:24px": 3,
    "scale-unlimited/declaration-strict-value|: font-size:28px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:32px": 2,
-   "scale-unlimited/declaration-strict-value|: gap:6px": 2
+   "scale-unlimited/declaration-strict-value|: gap:6px": 2,
+   "N40|gap: 6px": 2,
+   "N40|padding-inline: max(40px,calc((100% - 1360px)/2))": 1
   },
   "apps/web/features/groups/ui/group-gifts.module.css": {
    "D1|font-size: 14px": 3,
@@ -11408,7 +12532,8 @@
    "scale-unlimited/declaration-strict-value|: font-size:18px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:20px": 3,
    "scale-unlimited/declaration-strict-value|: font-size:24px": 4,
-   "scale-unlimited/declaration-strict-value|: font-size:32px": 1
+   "scale-unlimited/declaration-strict-value|: font-size:32px": 1,
+   "N40|padding-inline: max(40px,calc((100% - 1360px)/2))": 1
   },
   "apps/web/features/groups/ui/group-gifts.tsx": {
    "C2|<h2>": 5,
@@ -11476,7 +12601,11 @@
    "scale-unlimited/declaration-strict-value|: gap: 28px": 1,
    "scale-unlimited/declaration-strict-value|: margin-bottom:28px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 0px 12px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:64px": 1
+   "scale-unlimited/declaration-strict-value|: padding:64px": 1,
+   "N40|padding: 64px": 1,
+   "N40|margin-bottom: 28px": 1,
+   "N40|padding: 0px 12px": 1,
+   "N40|gap: 28px": 1
   },
   "apps/web/features/groups/ui/group-header-account.tsx": {
    "N15b|@base-ui/react/menu": 1,
@@ -11602,7 +12731,11 @@
    "scale-unlimited/declaration-strict-value|: font-size:24px": 2,
    "scale-unlimited/declaration-strict-value|: padding:10px 0": 1,
    "scale-unlimited/declaration-strict-value|: padding:10px 8px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:44px 20px 20px": 1
+   "scale-unlimited/declaration-strict-value|: padding:44px 20px 20px": 1,
+   "N40|padding: 10px 8px": 1,
+   "N40|padding: 44px 20px 20px": 1,
+   "N40|padding: 10px 0": 1,
+   "N40|padding-bottom: calc(32px + 3em + env(safe-area-inset-bottom))": 1
   },
   "apps/web/features/groups/ui/group-management-members.tsx": {
    "C2|<h2>": 1,
@@ -11690,7 +12823,10 @@
    "scale-unlimited/declaration-strict-value|: font-size:16px": 1,
    "scale-unlimited/declaration-strict-value|: gap:10px": 2,
    "scale-unlimited/declaration-strict-value|: padding:11.5px 0": 1,
-   "scale-unlimited/declaration-strict-value|: padding:3.5px 0": 1
+   "scale-unlimited/declaration-strict-value|: padding:3.5px 0": 1,
+   "N40|padding: 3.5px 0": 1,
+   "N40|gap: 10px": 2,
+   "N40|padding: 11.5px 0": 1
   },
   "apps/web/features/groups/ui/group-membership-invitation.tsx": {
    "C3|<input>": 2,
@@ -11779,7 +12915,11 @@
    "scale-unlimited/declaration-strict-value|: gap:6px": 1,
    "scale-unlimited/declaration-strict-value|: margin-bottom:-.5px": 2,
    "scale-unlimited/declaration-strict-value|: margin:12px 0 9px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:10px": 1
+   "scale-unlimited/declaration-strict-value|: padding:10px": 1,
+   "N40|margin: 12px 0 9px": 1,
+   "N40|padding: 10px": 1,
+   "N40|gap: 6px": 1,
+   "N40|margin-bottom: -.5px": 2
   },
   "apps/web/features/groups/ui/group-mission-screen.tsx": {
    "C2|<h1>": 2,
@@ -11830,7 +12970,8 @@
    "color-no-hex|color: #9f1239": 1,
    "scale-unlimited/declaration-strict-value|: font-size:14px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:15px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:3.5px 0": 1
+   "scale-unlimited/declaration-strict-value|: padding:3.5px 0": 1,
+   "N40|padding: 3.5px 0": 1
   },
   "apps/web/features/groups/ui/group-notification-settings.tsx": {
    "C3|<input>": 1,
@@ -11883,7 +13024,9 @@
    "scale-unlimited/declaration-strict-value|: font-size:20px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:24px": 2,
    "scale-unlimited/declaration-strict-value|: gap:2px": 1,
-   "scale-unlimited/declaration-strict-value|: margin:-1px": 1
+   "scale-unlimited/declaration-strict-value|: margin:-1px": 1,
+   "N40|gap: 2px": 1,
+   "N40|margin: -1px": 1
   },
   "apps/web/features/groups/ui/group-operator-stats.tsx": {
    "C1|<button>": 2,
@@ -11930,7 +13073,8 @@
    "C4|style={{ paddingTop: 16": 1,
    "N15b|@base-ui/react/menu": 1,
    "N15|import @base-ui/react/menu": 1,
-   "N25|import lucide-react": 1
+   "N25|import lucide-react": 1,
+   "N40|padding-top: 16px": 1
   },
   "apps/web/features/groups/ui/group-post-asset.tsx": {
    "C1|<button>": 1,
@@ -11941,7 +13085,8 @@
    "C4|style={{ maxWidth:'calc(100vw - 32px)',maxHeight:…": 1,
    "N25|import lucide-react": 1,
    "N25|strokeWidth 1.75": 1,
-   "N35|style={{…}} border-radius: 16px": 1
+   "N35|style={{…}} border-radius: 16px": 1,
+   "N40|padding: 16px": 1
   },
   "apps/web/features/groups/ui/group-post-body.tsx": {
    "C4|style={{ margin: 0, color: \"var(--color-error)\", …": 3
@@ -11965,7 +13110,8 @@
    "T2|line-height: 18px": 1,
    "T2|line-height: 20px": 1,
    "T7|animation: presencePulse 1.6s var(--motion-easing) .6s 3": 1,
-   "T9|min-width: 48px": 1
+   "T9|min-width: 48px": 1,
+   "N40|inset: -13px -4px": 1
   },
   "apps/web/features/groups/ui/group-presence.tsx": {
    "C1|<button>": 1,
@@ -12021,7 +13167,10 @@
    "scale-unlimited/declaration-strict-value|: font-size:24px": 3,
    "scale-unlimited/declaration-strict-value|: font-size:32px": 1,
    "scale-unlimited/declaration-strict-value|: gap:6px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:28px": 1
+   "scale-unlimited/declaration-strict-value|: padding:28px": 1,
+   "N40|padding: 28px": 1,
+   "N40|padding-bottom: calc(64px + env(safe-area-inset-bottom))": 1,
+   "N40|gap: 6px": 1
   },
   "apps/web/features/groups/ui/group-qualification.tsx": {
    "C1|<button>": 1,
@@ -12114,7 +13263,8 @@
    "T9|height: 48px": 1,
    "T9|min-height: 48px": 2,
    "T9|width: 48px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 0 6px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 0 6px": 1,
+   "N40|padding: 0 6px": 1
   },
   "apps/web/features/groups/ui/group-room-list.tsx": {
    "C1|<button>": 1,
@@ -12185,7 +13335,10 @@
    "scale-unlimited/declaration-strict-value|: font-size:20px": 1,
    "scale-unlimited/declaration-strict-value|: gap:6px": 3,
    "scale-unlimited/declaration-strict-value|: margin:-1px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:14px 18px": 1
+   "scale-unlimited/declaration-strict-value|: padding:14px 18px": 1,
+   "N40|gap: 6px": 3,
+   "N40|padding: 14px 18px": 1,
+   "N40|margin: -1px": 1
   },
   "apps/web/features/groups/ui/group-schedule-card.tsx": {
    "C2|<h2>": 1,
@@ -12404,7 +13557,31 @@
    "scale-unlimited/declaration-strict-value|: padding-top:17px": 1,
    "scale-unlimited/declaration-strict-value|: padding:10px 12px": 1,
    "scale-unlimited/declaration-strict-value|: padding:28px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:2px": 1
+   "scale-unlimited/declaration-strict-value|: padding:2px": 1,
+   "N40|padding: 2px": 1,
+   "N40|padding: 10px 12px": 1,
+   "N40|padding-inline: 16px 44px": 1,
+   "N40|padding-bottom: calc(96px + env(safe-area-inset-bottom))": 1,
+   "N40|margin: -12px 0 24px": 1,
+   "N40|margin: -1px": 1,
+   "N40|inset: -4px 0": 1,
+   "N40|padding: 28px": 1,
+   "N40|padding-bottom: calc(32px + 3em + env(safe-area-inset-bottom))": 1,
+   "N40|gap: 2px": 1,
+   "N40|gap: 6px": 4,
+   "N40|padding-top: 17px": 1,
+   "N40|padding-right: 190px": 1,
+   "N40|margin: 13px 0 0": 1,
+   "N40|margin: 9px 0 0": 1,
+   "N40|padding-top: 13px": 1,
+   "N40|margin-right: 10px": 1,
+   "N40|margin-bottom: -1px": 5,
+   "N40|padding-inline: 2px": 1,
+   "N40|margin-left: 6px": 1,
+   "N40|gap: 10px": 1,
+   "N40|inset: -8px 0": 1,
+   "N40|padding-bottom: 1px": 1,
+   "N40|padding-inline: 10px": 1
   },
   "apps/web/features/groups/ui/my-group-destinations.module.css": {
    "D1|font-size: 14px": 2,
@@ -12437,7 +13614,8 @@
    "scale-unlimited/declaration-strict-value|: font-size:24px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:28px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:32px": 1,
-   "scale-unlimited/declaration-strict-value|: gap:6px": 1
+   "scale-unlimited/declaration-strict-value|: gap:6px": 1,
+   "N40|gap: 6px": 1
   },
   "apps/web/features/groups/ui/my-group-destinations.tsx": {
    "C2|<h2>": 1,
@@ -12484,7 +13662,12 @@
    "scale-unlimited/declaration-strict-value|: gap:6px": 1,
    "scale-unlimited/declaration-strict-value|: padding:11px": 1,
    "scale-unlimited/declaration-strict-value|: padding:2px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:6px 12px": 1
+   "scale-unlimited/declaration-strict-value|: padding:6px 12px": 1,
+   "N40|padding: 2px": 1,
+   "N40|padding: 6px 12px": 1,
+   "N40|gap: 2px": 1,
+   "N40|gap: 6px": 1,
+   "N40|padding: 11px": 1
   },
   "apps/web/features/groups/ui/my-passport-hero.tsx": {
    "C1|<button>": 1,
@@ -12622,7 +13805,8 @@
    "scale-unlimited/declaration-strict-value|: font-size:16px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:20px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:24px": 1,
-   "scale-unlimited/declaration-strict-value|: gap:10px": 1
+   "scale-unlimited/declaration-strict-value|: gap:10px": 1,
+   "N40|gap: 10px": 1
   },
   "apps/web/features/groups/ui/source-confirm-dialog.tsx": {
    "C1|<button>": 2
@@ -12725,7 +13909,9 @@
    "color-no-hex|background: #fff": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 16px": 3,
    "scale-unlimited/declaration-strict-value|: padding-bottom: 64px": 1,
-   "scale-unlimited/declaration-strict-value|: padding-top: 64px": 1
+   "scale-unlimited/declaration-strict-value|: padding-top: 64px": 1,
+   "N40|padding-top: 64px": 1,
+   "N40|padding-bottom: 64px": 1
   },
   "apps/web/features/home/ui/events-catalog-screen.tsx": {
    "C2|<h2>": 1,
@@ -12806,7 +13992,9 @@
    "T9|min-height: 44px": 2,
    "T9|min-height: 52px": 1,
    "T9|min-width: 44px": 1,
-   "T9|width: 44px": 2
+   "T9|width: 44px": 2,
+   "N40|bottom: max(3rem,env(safe-area-inset-bottom))": 1,
+   "N40|inset: auto 5rem max(1rem,env(safe-area-inset-bottom)) var(--space-3)": 1
   },
   "apps/web/features/home/ui/home-shorts.tsx": {
    "N11|disabled without reason": 2
@@ -13046,7 +14234,44 @@
    "scale-unlimited/declaration-strict-value|: padding: 14px 16px": 2,
    "scale-unlimited/declaration-strict-value|: padding: 14px 8px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 26px 0 max(32px, env(safe-area-inset-bottom))": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 7px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 7px": 1,
+   "N40|gap: 2px": 1,
+   "N40|top: 8px": 1,
+   "N40|left: 16px": 1,
+   "N40|margin-bottom: 18px": 2,
+   "N40|padding: 10px 12px": 1,
+   "N40|margin: 14px 0 0": 1,
+   "N40|padding: 10px": 2,
+   "N40|gap: 10px": 4,
+   "N40|padding: 7px": 1,
+   "N40|margin: -1px": 2,
+   "N40|margin-top: 7px": 1,
+   "N40|top: 4px": 1,
+   "N40|right: 4px": 1,
+   "N40|padding: 14px": 1,
+   "N40|padding: 12px 14px": 1,
+   "N40|margin: 18px 0": 1,
+   "N40|padding: 14px 16px": 2,
+   "N40|padding: 26px 0 max(32px, env(safe-area-inset-bottom))": 1,
+   "N40|margin: 18px 0 0": 1,
+   "N40|margin: 24px 0 30px": 1,
+   "N40|margin-bottom: 10px": 1,
+   "N40|padding: 12px 1px 1px": 1,
+   "N40|right: max(0px, calc(50% - 164px))": 1,
+   "N40|bottom: -6px": 1,
+   "N40|margin: 0 0 18px": 2,
+   "N40|gap: 6px": 3,
+   "N40|padding: 10px 8px": 1,
+   "N40|gap: 28px 40px": 1,
+   "N40|padding-top: 36px": 1,
+   "N40|margin-top: 10px": 1,
+   "N40|gap: 30px": 1,
+   "N40|gap: 18px": 1,
+   "N40|padding: 14px 8px": 1,
+   "N40|margin: 2px 0 0": 1,
+   "N40|padding-left: 6px": 1,
+   "N40|margin-top: 2px": 1,
+   "N40|padding: 0 6px 6px": 1
   },
   "apps/web/features/live/ui/art-mission-play.tsx": {
    "C1|<button>": 2,
@@ -13173,7 +14398,20 @@
    "scale-unlimited/declaration-strict-value|: padding: 14px 24px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 18px 10px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 22px 14px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 28px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 28px": 1,
+   "N40|gap: 28px": 1,
+   "N40|right: -120px": 1,
+   "N40|top: -200px": 1,
+   "N40|padding: 22px 14px": 1,
+   "N40|top: -17px": 1,
+   "N40|right: -15px": 1,
+   "N40|gap: 6px": 2,
+   "N40|gap: 7px": 1,
+   "N40|margin-top: 10px": 1,
+   "N40|padding: 14px 24px": 1,
+   "N40|padding: 28px": 1,
+   "N40|padding: 18px 10px": 1,
+   "N40|gap: 9px": 1
   },
   "apps/web/features/live/ui/attendance-spotlight.tsx": {
    "C2|<h2>": 1,
@@ -13245,7 +14483,11 @@
    "scale-unlimited/declaration-strict-value|: gap: 10px": 3,
    "scale-unlimited/declaration-strict-value|: margin-top: 2px": 1,
    "scale-unlimited/declaration-strict-value|: margin: 10px 0 2px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 10px 24px 12px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 10px 24px 12px": 1,
+   "N40|gap: 10px": 3,
+   "N40|margin-top: 2px": 1,
+   "N40|padding: 10px 24px 12px": 1,
+   "N40|margin: 10px 0 2px": 1
   },
   "apps/web/features/live/ui/elina-mission-entry.tsx": {
    "C2|<h2>": 1
@@ -13413,7 +14655,58 @@
    "scale-unlimited/declaration-strict-value|: padding:4px 9px": 1,
    "scale-unlimited/declaration-strict-value|: padding:6px 10px": 1,
    "scale-unlimited/declaration-strict-value|: padding:7px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:9px 9px 8px": 1
+   "scale-unlimited/declaration-strict-value|: padding:9px 9px 8px": 1,
+   "N40|padding-bottom: 96px": 1,
+   "N40|margin-top: 3px": 1,
+   "N40|padding: 0 2px 6px": 1,
+   "N40|padding: 0 14px": 1,
+   "N40|gap: 3px": 6,
+   "N40|margin-inline: -12px": 1,
+   "N40|padding: 14px 16px": 1,
+   "N40|gap: 10px": 2,
+   "N40|padding: 10px 12px": 1,
+   "N40|gap: 6px": 7,
+   "N40|padding: 0 6px": 1,
+   "N40|margin-right: 6px": 1,
+   "N40|padding-top: 64px": 1,
+   "N40|padding-block: 2px": 1,
+   "N40|padding: 10px 8px": 1,
+   "N40|padding: 10px 8px 12px": 2,
+   "N40|margin: -1px": 3,
+   "N40|padding-inline: 5px": 2,
+   "N40|margin-inline: -16px": 1,
+   "N40|padding: 4px 2px 8px": 1,
+   "N40|gap: 2px": 1,
+   "N40|margin-bottom: 10px": 1,
+   "N40|padding: 12px 10px": 1,
+   "N40|padding-bottom: 70px": 1,
+   "N40|padding: 0 3px 3px 0": 1,
+   "N40|padding: 0 17px": 1,
+   "N40|padding: 10px 12px 14px": 1,
+   "N40|padding: 10px 12px 10px": 1,
+   "N40|margin-bottom: 6px": 1,
+   "N40|padding: 7px": 1,
+   "N40|top: 397px": 1,
+   "N40|padding: 6px 10px": 1,
+   "N40|padding-inline: 10px": 1,
+   "N40|padding-left: 80px": 1,
+   "N40|top: 8px": 1,
+   "N40|left: 8px": 1,
+   "N40|padding-left: 7px": 1,
+   "N40|padding: 9px 9px 8px": 1,
+   "N40|margin-bottom: 5px": 1,
+   "N40|padding-top: 1px": 1,
+   "N40|padding-left: 78px": 1,
+   "N40|gap: 5px": 1,
+   "N40|top: 1px": 1,
+   "N40|padding: 4px 9px": 1,
+   "N40|padding-bottom: 44px": 1,
+   "N40|padding: 3px 5px": 1,
+   "N40|left: -8px": 1,
+   "N40|right: -8px": 1,
+   "N40|padding: 16px 0 16px 88px": 1,
+   "N40|top: 16px": 1,
+   "N40|gap: 4px 6px": 1
   },
   "apps/web/features/live/ui/live-calendar-screen.tsx": {
    "C1|<button>": 8,
@@ -13470,7 +14763,17 @@
    "scale-unlimited/declaration-strict-value|: padding-inline:6px": 1,
    "scale-unlimited/declaration-strict-value|: padding-top:64px": 1,
    "scale-unlimited/declaration-strict-value|: padding:0 14px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:14px 20px": 1
+   "scale-unlimited/declaration-strict-value|: padding:14px 20px": 1,
+   "N40|padding-bottom: 96px": 1,
+   "N40|padding-inline: 6px": 1,
+   "N40|gap: 10px": 2,
+   "N40|gap: 2px": 1,
+   "N40|gap: 6px 10px": 1,
+   "N40|padding-inline: 11px": 1,
+   "N40|margin: -1px": 1,
+   "N40|padding: 0 14px": 1,
+   "N40|padding-top: 64px": 1,
+   "N40|padding: 14px 20px": 1
   },
   "apps/web/features/live/ui/live-catalog-screen.tsx": {
    "C1|<button>": 3,
@@ -13600,7 +14903,28 @@
    "scale-unlimited/declaration-strict-value|: padding: 0 22px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 28px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 36px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:14px 16px": 1
+   "scale-unlimited/declaration-strict-value|: padding:14px 16px": 1,
+   "N40|top: 8px": 1,
+   "N40|left: 8px": 1,
+   "N40|padding-top: 28px": 2,
+   "N40|padding-bottom: 96px": 1,
+   "N40|top: 88px": 1,
+   "N40|gap: 10px": 3,
+   "N40|inset-inline-start: 18px": 1,
+   "N40|inset-inline-end: 18px": 1,
+   "N40|padding: 28px": 1,
+   "N40|gap: 6px": 3,
+   "N40|margin: 0 0 10px": 2,
+   "N40|gap: 1px": 1,
+   "N40|padding: 0 22px": 1,
+   "N40|padding: 36px": 1,
+   "N40|top: 16px": 1,
+   "N40|right: 16px": 1,
+   "N40|margin-bottom: 10px": 1,
+   "N40|padding-bottom: 112px": 1,
+   "N40|padding: 14px 16px": 1,
+   "N40|gap: 6px 12px": 1,
+   "N40|margin: -1px": 1
   },
   "apps/web/features/live/ui/live-event-screen.tsx": {
    "C1|<button>": 4,
@@ -13674,7 +14998,10 @@
    "scale-unlimited/declaration-strict-value|: border-radius: 20px": 1,
    "scale-unlimited/declaration-strict-value|: margin-bottom: 28px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 14px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 28px 0 max(64px, env(safe-area-inset-bottom))": 1
+   "scale-unlimited/declaration-strict-value|: padding: 28px 0 max(64px, env(safe-area-inset-bottom))": 1,
+   "N40|padding: 28px 0 max(64px, env(safe-area-inset-bottom))": 1,
+   "N40|margin-bottom: 28px": 1,
+   "N40|padding: 14px": 1
   },
   "apps/web/features/live/ui/live-mission-screen.tsx": {
    "C2|<h1>": 2,
@@ -13707,7 +15034,9 @@
    "N33|font-size/weight/line-height declarations": 2,
    "scale-unlimited/declaration-strict-value|: font-size:12px": 1,
    "scale-unlimited/declaration-strict-value|: gap:6px": 1,
-   "scale-unlimited/declaration-strict-value|: margin:-1px": 1
+   "scale-unlimited/declaration-strict-value|: margin:-1px": 1,
+   "N40|gap: 6px": 1,
+   "N40|margin: -1px": 1
   },
   "apps/web/features/live/ui/live-reservation-mark.tsx": {
    "C8|locale === \"ko\" ? \"내 예약": 1,
@@ -13804,7 +15133,20 @@
    "scale-unlimited/declaration-strict-value|: padding: 0 14px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 28px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 28px 0 112px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 48px 0 80px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 48px 0 80px": 1,
+   "N40|padding: 28px 0 112px": 1,
+   "N40|margin-bottom: 28px": 2,
+   "N40|margin: 10px 0 0": 2,
+   "N40|gap: 6px": 3,
+   "N40|padding: 28px": 1,
+   "N40|margin: 10px 0 20px 40px": 1,
+   "N40|gap: 10px": 2,
+   "N40|left: 17px": 1,
+   "N40|margin: 6px 0 0": 1,
+   "N40|padding: 48px 0 80px": 1,
+   "N40|padding: 0 14px": 1,
+   "N40|padding-bottom: 80px": 1,
+   "N40|padding-top: 5px": 1
   },
   "apps/web/features/live/ui/live-survey-screen.tsx": {
    "C2|<h1>": 3,
@@ -13843,7 +15185,11 @@
    "scale-unlimited/declaration-strict-value|: font-size:12px": 1,
    "scale-unlimited/declaration-strict-value|: gap:5px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 5px 10px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:3px 9px": 1
+   "scale-unlimited/declaration-strict-value|: padding:3px 9px": 1,
+   "N40|gap: 5px": 1,
+   "N40|padding: 3px 9px": 1,
+   "N40|padding: 5px 10px": 1,
+   "N40|inset: -3px": 1
   },
   "apps/web/features/live/ui/observed-live-strip.module.css": {
    "D1|font-size: 12px": 2,
@@ -13870,7 +15216,11 @@
    "scale-unlimited/declaration-strict-value|: font-size:17px": 1,
    "scale-unlimited/declaration-strict-value|: margin-bottom:6px": 1,
    "scale-unlimited/declaration-strict-value|: margin-inline:-8px": 1,
-   "scale-unlimited/declaration-strict-value|: padding-inline:6px": 1
+   "scale-unlimited/declaration-strict-value|: padding-inline:6px": 1,
+   "N40|margin-bottom: 6px": 1,
+   "N40|padding-inline: 6px": 1,
+   "N40|margin-inline: -8px": 1,
+   "N40|inset: 12px auto auto 12px": 1
   },
   "apps/web/features/live/ui/observed-live-strip.tsx": {
    "C1|<button>": 2,
@@ -13927,7 +15277,18 @@
    "scale-unlimited/declaration-strict-value|: margin: 2px 0 0": 1,
    "scale-unlimited/declaration-strict-value|: padding-inline: 3px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 10px 16px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 6px 9px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 6px 9px": 1,
+   "N40|margin: 2px 0 0": 1,
+   "N40|padding-inline: 3px": 1,
+   "N40|top: 16px": 2,
+   "N40|left: 20px": 1,
+   "N40|gap: 6px": 2,
+   "N40|padding: 6px 9px": 1,
+   "N40|padding: 10px 16px": 1,
+   "N40|right: 20px": 1,
+   "N40|bottom: 64px": 2,
+   "N40|left: 16px": 1,
+   "N40|right: 16px": 1
   },
   "apps/web/features/live/ui/tiktok-live-player.tsx": {
    "C1|<button>": 4,
@@ -14128,7 +15489,39 @@
    "scale-unlimited/declaration-strict-value|: padding:4px 16px 66px": 1,
    "scale-unlimited/declaration-strict-value|: padding:6px 10px": 1,
    "scale-unlimited/declaration-strict-value|: padding:8px 14px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:8px 28px 64px": 1
+   "scale-unlimited/declaration-strict-value|: padding:8px 28px 64px": 1,
+   "N40|padding-top: 18px": 1,
+   "N40|margin-top: 6px": 1,
+   "N40|padding: 24px 28px": 1,
+   "N40|margin: 0 0 6px": 1,
+   "N40|padding: 16px 28px": 1,
+   "N40|padding: 8px 28px 64px": 1,
+   "N40|gap: 18px": 1,
+   "N40|margin: 18px 0 24px": 1,
+   "N40|gap: 10px": 5,
+   "N40|margin-top: 2px": 2,
+   "N40|margin: 0 0 7px": 1,
+   "N40|padding-left: 10px": 1,
+   "N40|padding: 6px 10px": 1,
+   "N40|bottom: 14px": 1,
+   "N40|padding: 10px 16px": 1,
+   "N40|padding: 11px 6px": 1,
+   "N40|margin: 9px 2px 0": 1,
+   "N40|margin: 6px 0 0": 1,
+   "N40|margin: 10px 0 0": 1,
+   "N40|gap: 6px": 1,
+   "N40|gap: 9px": 2,
+   "N40|margin: 8px 0 18px": 1,
+   "N40|margin: 3px 0 0": 1,
+   "N40|padding: 8px 14px": 1,
+   "N40|padding: 22px": 1,
+   "N40|margin-bottom: 5px": 1,
+   "N40|padding: 13px 20px": 1,
+   "N40|padding: 4px 16px 66px": 1,
+   "N40|padding: 10px 12px": 1,
+   "N40|gap: 14px": 1,
+   "N40|padding: 12px 14px": 1,
+   "N40|gap: 6px 14px": 1
   },
   "apps/web/features/media/ui/creator-media-panel.module.css": {
    "D1|font-size: 12px": 3,
@@ -14171,7 +15564,15 @@
    "scale-unlimited/declaration-strict-value|: gap:5px": 1,
    "scale-unlimited/declaration-strict-value|: gap:6px": 1,
    "scale-unlimited/declaration-strict-value|: padding:4px 10px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:6px 10px": 1
+   "scale-unlimited/declaration-strict-value|: padding:6px 10px": 1,
+   "N40|gap: 5px": 1,
+   "N40|gap: 6px": 1,
+   "N40|top: 12px": 2,
+   "N40|left: 12px": 2,
+   "N40|padding: 6px 10px": 1,
+   "N40|bottom: 12px": 2,
+   "N40|padding: 4px 10px": 1,
+   "N40|padding: calc(var(--space-2) - 1px)": 2
   },
   "apps/web/features/media/ui/creator-media-panel.tsx": {
    "C1|<button>": 2,
@@ -14213,7 +15614,9 @@
    "scale-unlimited/declaration-strict-value|: font-size:14px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:20px": 1,
    "scale-unlimited/declaration-strict-value|: padding:15px 16px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:24px 80px 32px": 1
+   "scale-unlimited/declaration-strict-value|: padding:24px 80px 32px": 1,
+   "N40|padding: 24px 80px 32px": 1,
+   "N40|padding: 15px 16px": 1
   },
   "apps/web/features/media/ui/creator-video-detail.tsx": {
    "C2|<h1>": 1,
@@ -14244,7 +15647,8 @@
    "scale-unlimited/declaration-strict-value|: font-size:12px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:20px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:24px": 1,
-   "scale-unlimited/declaration-strict-value|: padding-block:24px 64px": 1
+   "scale-unlimited/declaration-strict-value|: padding-block:24px 64px": 1,
+   "N40|padding-block: 24px 64px": 1
   },
   "apps/web/features/my/ui/fan-history-screen.tsx": {
    "C2|<h1>": 1,
@@ -14278,7 +15682,9 @@
    "scale-unlimited/declaration-strict-value|: font-size:16px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:18px": 2,
    "scale-unlimited/declaration-strict-value|: gap:6px": 1,
-   "scale-unlimited/declaration-strict-value|: padding-inline-start:18px": 1
+   "scale-unlimited/declaration-strict-value|: padding-inline-start:18px": 1,
+   "N40|padding-inline-start: 18px": 1,
+   "N40|gap: 6px": 1
   },
   "apps/web/features/my/ui/my-benefit-progress.tsx": {
    "C2|<h3>": 1,
@@ -14300,7 +15706,8 @@
    "N33|font-size/weight/line-height declarations": 4,
    "color-no-hex|color: #b91c1c": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 12px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 3px 9px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 3px 9px": 1,
+   "N40|padding: 3px 9px": 1
   },
   "apps/web/features/my/ui/my-live-countdown.tsx": {
    "C8|locale === \"ko\" ? \"LIVE 예정": 1,
@@ -14330,7 +15737,9 @@
    "T11|font-size: var(--fan-calendar-meta-size)": 1,
    "T2|line-height: 1.35": 1,
    "T9|block-size: 48px": 1,
-   "T9|inline-size: 48px": 1
+   "T9|inline-size: 48px": 1,
+   "N40|inset-inline-end: 2px": 1,
+   "N40|inset-block-end: 2px": 1
   },
   "apps/web/features/my/ui/my-passport-card.tsx": {
    "C2|<h3>": 1,
@@ -14427,7 +15836,19 @@
    "scale-unlimited/declaration-strict-value|: padding-bottom:5px": 1,
    "scale-unlimited/declaration-strict-value|: padding-top:28px": 1,
    "scale-unlimited/declaration-strict-value|: padding:11px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:2px": 1
+   "scale-unlimited/declaration-strict-value|: padding:2px": 1,
+   "N40|right: -3px": 1,
+   "N40|bottom: -3px": 1,
+   "N40|gap: 6px": 4,
+   "N40|margin: 2px 0 0": 1,
+   "N40|padding-bottom: 5px": 1,
+   "N40|inset-inline-end: -4px": 1,
+   "N40|bottom: -4px": 1,
+   "N40|padding: 2px": 1,
+   "N40|padding-top: 28px": 1,
+   "N40|margin-block: -8px var(--space-2)": 1,
+   "N40|column-gap: 56px": 1,
+   "N40|padding: 11px": 1
   },
   "apps/web/features/my/ui/my-screen.tsx": {
    "C1|<button>": 1,
@@ -14485,7 +15906,9 @@
    "N33|font-size/weight/line-height declarations": 3,
    "N37|font-size: var(--fan-badge-size)": 1,
    "T11|font-size: var(--fan-badge-size)": 1,
-   "T1|: font-weight: 800": 1
+   "T1|: font-weight: 800": 1,
+   "N40|top: 6px": 1,
+   "N40|left: 24px": 1
   },
   "apps/web/features/notification/ui/header-notification-link.tsx": {
    "N25|import lucide-react": 1
@@ -14513,7 +15936,9 @@
    "scale-unlimited/declaration-strict-value|: border-radius: 20px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 20px": 1,
    "scale-unlimited/declaration-strict-value|: padding-block: 56px 96px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 36px 16px 88px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 36px 16px 88px": 1,
+   "N40|padding-block: 56px 96px": 1,
+   "N40|padding: 36px 16px 88px": 1
   },
   "apps/web/features/notification/ui/kakao-callback-screen.tsx": {
    "C2|<h1>": 1,
@@ -14591,14 +16016,31 @@
    "scale-unlimited/declaration-strict-value|: padding: 14px 18px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 28px 20px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 32px 0 104px": 1,
-   "scale-unlimited/declaration-strict-value|: row-gap: 7px": 1
+   "scale-unlimited/declaration-strict-value|: row-gap: 7px": 1,
+   "N40|top: 8px": 1,
+   "N40|left: 8px": 1,
+   "N40|padding-top: 56px": 1,
+   "N40|padding-bottom: 96px": 1,
+   "N40|gap: 10px": 2,
+   "N40|padding-inline: 7px": 1,
+   "N40|margin: -16px 0 24px": 1,
+   "N40|padding: 0 18px": 1,
+   "N40|gap: 14px": 1,
+   "N40|margin-bottom: 28px": 1,
+   "N40|padding: 14px 16px": 2,
+   "N40|padding: 14px 18px": 1,
+   "N40|padding: 11px 18px": 1,
+   "N40|row-gap: 7px": 1,
+   "N40|padding: 32px 0 104px": 1,
+   "N40|padding: 28px 20px": 1
   },
   "apps/web/features/notification/ui/notification-center.tsx": {
    "C2|<h2>": 2,
    "C5|불러오는 중": 1,
    "N11|disabled without reason": 2,
    "N25|import lucide-react": 1,
-   "N3|pageHeading": 1
+   "N3|pageHeading": 1,
+   "N40|padding: 32px 16px": 1
   },
   "apps/web/features/notification/ui/notification-inbox.module.css": {
    "D1|line-height: 16px": 1,
@@ -14738,7 +16180,13 @@
    "scale-unlimited/declaration-strict-value|: margin-top:28px": 1,
    "scale-unlimited/declaration-strict-value|: margin:-1px": 1,
    "scale-unlimited/declaration-strict-value|: padding-inline:18px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:12px 44px": 1
+   "scale-unlimited/declaration-strict-value|: padding:12px 44px": 1,
+   "N40|gap: 6px": 2,
+   "N40|padding-inline: 18px": 1,
+   "N40|margin-top: 28px": 1,
+   "N40|margin: -1px": 1,
+   "N40|padding: 12px 44px": 1,
+   "N40|right: 16px": 1
   },
   "apps/web/features/passport/ui/passport-issuance-dialog.tsx": {
    "C1|<button>": 2,
@@ -14905,7 +16353,31 @@
    "scale-unlimited/declaration-strict-value|: padding: 28px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 36px 0 88px": 1,
    "scale-unlimited/declaration-strict-value|: padding:12px 16px 14px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:15px 16px 0": 1
+   "scale-unlimited/declaration-strict-value|: padding:15px 16px 0": 1,
+   "N40|padding-top: 56px": 1,
+   "N40|padding-bottom: 96px": 1,
+   "N40|margin-top: 5px": 2,
+   "N40|padding-top: 10px": 1,
+   "N40|margin-top: 10px": 1,
+   "N40|gap: 10px": 1,
+   "N40|margin-top: 28px": 2,
+   "N40|gap: 5px": 1,
+   "N40|gap: 3px": 2,
+   "N40|padding: 18px 8px": 1,
+   "N40|margin-top: 6px": 2,
+   "N40|gap: 6px 12px": 1,
+   "N40|margin: 10px 0 0": 1,
+   "N40|margin-top: 64px": 1,
+   "N40|margin-top: 14px": 1,
+   "N40|gap: 14px": 1,
+   "N40|padding: 0 0 18px": 1,
+   "N40|padding: 28px": 1,
+   "N40|padding: 36px 0 88px": 1,
+   "N40|margin-bottom: 28px": 1,
+   "N40|padding: 10px": 1,
+   "N40|padding: 15px 16px 0": 1,
+   "N40|padding: 12px 16px 14px": 1,
+   "N40|padding-inline: 13px": 1
   },
   "apps/web/features/passport/ui/passport-screens.tsx": {
    "C1|<button>": 5,
@@ -15025,7 +16497,19 @@
    "scale-unlimited/declaration-strict-value|: margin-top: 5px": 1,
    "scale-unlimited/declaration-strict-value|: margin: 20px 0 0 58px": 1,
    "scale-unlimited/declaration-strict-value|: padding-top: 18px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 0 14px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 0 14px": 1,
+   "N40|margin: 20px 0 0 58px": 1,
+   "N40|gap: 14px": 1,
+   "N40|gap: 3px": 1,
+   "N40|margin-top: 5px": 1,
+   "N40|gap: 28px": 1,
+   "N40|margin-top: 26px": 1,
+   "N40|gap: 7px": 2,
+   "N40|gap: 10px": 2,
+   "N40|margin-top: 14px": 1,
+   "N40|padding-top: 18px": 1,
+   "N40|padding: 0 14px": 1,
+   "N40|gap: 26px": 1
   },
   "apps/web/features/profile/ui/avatar-editor.tsx": {
    "C1|<button>": 5,
@@ -15093,7 +16577,10 @@
    "scale-unlimited/declaration-strict-value|: gap:10px": 1,
    "scale-unlimited/declaration-strict-value|: gap:10px!important": 1,
    "scale-unlimited/declaration-strict-value|: margin:2px 0 0": 1,
-   "scale-unlimited/declaration-strict-value|: padding:10px 12px": 1
+   "scale-unlimited/declaration-strict-value|: padding:10px 12px": 1,
+   "N40|gap: 10px": 2,
+   "N40|padding: 10px 12px": 1,
+   "N40|margin: 2px 0 0": 1
   },
   "apps/web/features/profile/ui/phone-sms-enrollment.tsx": {
    "C3|<input>": 3,
@@ -15167,7 +16654,19 @@
    "scale-unlimited/declaration-strict-value|: padding-top:64px": 1,
    "scale-unlimited/declaration-strict-value|: padding:24px 28px 8px": 1,
    "scale-unlimited/declaration-strict-value|: padding:48px 0 120px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:6px 9px": 1
+   "scale-unlimited/declaration-strict-value|: padding:6px 9px": 1,
+   "N40|gap: 10px": 3,
+   "N40|padding: 48px 0 120px": 1,
+   "N40|gap: 3px": 1,
+   "N40|padding: 6px 9px": 1,
+   "N40|padding: 24px 28px 8px": 1,
+   "N40|gap: 14px": 1,
+   "N40|padding-top: 14px": 1,
+   "N40|margin: 10px -16px -16px": 1,
+   "N40|padding-top: 64px": 1,
+   "N40|margin: 18px 0 0": 1,
+   "N40|padding-inline: 18px": 2,
+   "N40|margin-inline: 18px": 1
   },
   "apps/web/features/profile/ui/profile-onboarding-screen.tsx": {
    "C2|<h1>": 1,
@@ -15288,7 +16787,29 @@
    "scale-unlimited/declaration-strict-value|: padding: 22px 0": 1,
    "scale-unlimited/declaration-strict-value|: padding: 36px 0 88px": 1,
    "scale-unlimited/declaration-strict-value|: padding:0 14px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:14px": 1
+   "scale-unlimited/declaration-strict-value|: padding:14px": 1,
+   "N40|padding-top: 56px": 1,
+   "N40|padding-bottom: 96px": 1,
+   "N40|margin: 0 0 10px": 2,
+   "N40|gap: 14px": 1,
+   "N40|margin: 20px 0 0 58px": 5,
+   "N40|padding: 0 14px": 2,
+   "N40|margin: 10px 0 0 58px": 3,
+   "N40|margin: 3px": 2,
+   "N40|margin: 14px 0 0 58px": 1,
+   "N40|gap: 2px": 2,
+   "N40|padding: 0 18px": 1,
+   "N40|gap: 9px": 1,
+   "N40|margin: 12px 0 0 58px": 1,
+   "N40|margin: 18px 0 0 58px": 1,
+   "N40|gap: 10px": 2,
+   "N40|padding: 36px 0 88px": 1,
+   "N40|margin-bottom: 36px": 1,
+   "N40|padding: 22px 0": 1,
+   "N40|gap: 3px": 1,
+   "N40|margin-top: 14px": 1,
+   "N40|padding: 14px": 1,
+   "N40|margin: 1px 0 0": 1
   },
   "apps/web/features/profile/ui/settings-screen.tsx": {
    "C1|<button>": 9,
@@ -15330,7 +16851,9 @@
    "scale-unlimited/declaration-strict-value|: font-size: 36px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 40px": 1,
    "scale-unlimited/declaration-strict-value|: margin: -1px": 1,
-   "scale-unlimited/declaration-strict-value|: padding-block: 48px 64px": 1
+   "scale-unlimited/declaration-strict-value|: padding-block: 48px 64px": 1,
+   "N40|margin: -1px": 1,
+   "N40|padding-block: 48px 64px": 1
   },
   "apps/web/features/public-live-dashboard/ui/public-live-dashboard.tsx": {
    "C2|<h1>": 1,
@@ -15399,7 +16922,17 @@
    "scale-unlimited/declaration-strict-value|: margin:36px 0 0": 1,
    "scale-unlimited/declaration-strict-value|: padding-top:64px": 1,
    "scale-unlimited/declaration-strict-value|: padding:40px 36px 32px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:5px": 1
+   "scale-unlimited/declaration-strict-value|: padding:5px": 1,
+   "N40|margin-bottom: 28px": 1,
+   "N40|margin-bottom: 10px": 1,
+   "N40|margin-top: 36px": 4,
+   "N40|padding: 5px": 1,
+   "N40|margin: 36px 0 0": 1,
+   "N40|margin-top: 14px": 1,
+   "N40|padding-top: 64px": 1,
+   "N40|top: 8px": 1,
+   "N40|right: 8px": 1,
+   "N40|padding: 40px 36px 32px": 1
   },
   "apps/web/features/quiz/ui/quiz-entry-screen.tsx": {
    "C1|<button>": 1,
@@ -15450,7 +16983,9 @@
    "scale-unlimited/declaration-strict-value|: font-size:28px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:36px": 1,
    "scale-unlimited/declaration-strict-value|: margin-bottom:6px": 1,
-   "scale-unlimited/declaration-strict-value|: padding-top:64px": 1
+   "scale-unlimited/declaration-strict-value|: padding-top:64px": 1,
+   "N40|margin-bottom: 6px": 1,
+   "N40|padding-top: 64px": 1
   },
   "apps/web/features/quiz/ui/quiz-questions-screen.tsx": {
    "C1|<button>": 2,
@@ -15497,7 +17032,11 @@
    "scale-unlimited/declaration-strict-value|: margin-top:28px": 2,
    "scale-unlimited/declaration-strict-value|: margin-top:2px": 1,
    "scale-unlimited/declaration-strict-value|: margin:28px 0 0": 1,
-   "scale-unlimited/declaration-strict-value|: padding:28px 20px": 1
+   "scale-unlimited/declaration-strict-value|: padding:28px 20px": 1,
+   "N40|margin: 28px 0 0": 1,
+   "N40|margin-top: 28px": 2,
+   "N40|margin-top: 2px": 1,
+   "N40|padding: 28px 20px": 1
   },
   "apps/web/features/quiz/ui/quiz-result-screen.tsx": {
    "C2|<h1>": 4,
@@ -15576,7 +17115,8 @@
   "apps/web/features/rankings/ui/rank-row-panel.module.css": {
    "N33|font-size/weight/line-height declarations": 5,
    "N37|font-size: var(--fan-badge-size)": 1,
-   "T11|font-size: var(--fan-badge-size)": 1
+   "T11|font-size: var(--fan-badge-size)": 1,
+   "N40|inset: -5px 0": 1
   },
   "apps/web/features/rankings/ui/rank-unit.tsx": {
    "S4|styles.mark x3": 1
@@ -15604,7 +17144,9 @@
    "T11|font-size: var(--fan-action-label-size)": 1,
    "T1|: font-weight: 800": 1,
    "T9|height: 48px": 4,
-   "T9|min-height: 48px": 4
+   "T9|min-height: 48px": 4,
+   "N40|inset: min(0px, calc((var(--rank-row-height, 48px) - var(--min-target)) / 2)) 0": 1,
+   "N40|inset: 0 -2px": 1
   },
   "apps/web/features/rankings/ui/rankings-content.tsx": {
    "N11|disabled without reason": 1,
@@ -15666,7 +17208,13 @@
    "scale-unlimited/declaration-strict-value|: margin-top:2px": 1,
    "scale-unlimited/declaration-strict-value|: padding:0 18px": 1,
    "scale-unlimited/declaration-strict-value|: padding:18px 20px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:28px": 1
+   "scale-unlimited/declaration-strict-value|: padding:28px": 1,
+   "N40|padding: 18px 20px": 1,
+   "N40|gap: 9px": 1,
+   "N40|padding: 0 18px": 1,
+   "N40|padding: 28px": 1,
+   "N40|margin-top: 2px": 1,
+   "N40|inset: -8px 0": 1
   },
   "apps/web/features/reaction/ui/reaction-action.tsx": {
    "C1|<button>": 4,
@@ -15753,7 +17301,12 @@
    "scale-unlimited/declaration-strict-value|: gap: 5px": 1,
    "scale-unlimited/declaration-strict-value|: gap: 6px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 14px 16px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 2px 0": 1
+   "scale-unlimited/declaration-strict-value|: padding: 2px 0": 1,
+   "N40|inset: 3px": 1,
+   "N40|gap: 6px": 1,
+   "N40|padding: 2px 0": 1,
+   "N40|padding: 14px 16px": 1,
+   "N40|gap: 5px": 1
   },
   "apps/web/features/rewards/ui/fan-stage-tooltip.tsx": {
    "C1|<button>": 1,
@@ -15776,7 +17329,9 @@
    "T1|: font-weight: 800": 2,
    "T2|line-height: 1.25": 1,
    "T9|height: 44px": 1,
-   "T9|width: 44px": 1
+   "T9|width: 44px": 1,
+   "N40|top: 21px": 1,
+   "N40|top: 25px": 1
   },
   "apps/web/features/rewards/ui/fan-tier-journey.tsx": {
    "C2|<h2>": 1,
@@ -15843,7 +17398,11 @@
    "scale-unlimited/declaration-strict-value|: gap:6px": 1,
    "scale-unlimited/declaration-strict-value|: padding:10px 0": 1,
    "scale-unlimited/declaration-strict-value|: padding:28px 32px 40px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:8px 14px": 1
+   "scale-unlimited/declaration-strict-value|: padding:8px 14px": 1,
+   "N40|padding: 28px 32px 40px": 1,
+   "N40|padding: 8px 14px": 1,
+   "N40|padding: 10px 0": 1,
+   "N40|gap: 6px": 1
   },
   "apps/web/features/runmusic/winner-notice.tsx": {
    "C1|<button>": 3,
@@ -15910,7 +17469,9 @@
    "scale-unlimited/declaration-strict-value|: font-size: 28px": 1,
    "scale-unlimited/declaration-strict-value|: font-size: 32px": 1,
    "scale-unlimited/declaration-strict-value|: margin: -12px 0 12px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 32px 0 96px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 32px 0 96px": 1,
+   "N40|padding: 32px 0 96px": 1,
+   "N40|margin: -12px 0 12px": 1
   },
   "apps/web/features/schedules/ui/schedule-detail.tsx": {
    "N11|disabled without reason": 1,
@@ -16030,7 +17591,18 @@
    "scale-unlimited/declaration-strict-value|: padding: 14px 16px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 22px 8px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 3px 10px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 56px 24px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 56px 24px": 1,
+   "N40|padding-block: 36px 56px": 1,
+   "N40|margin-bottom: 28px": 1,
+   "N40|margin: 10px 0 0": 1,
+   "N40|padding: 22px 8px": 1,
+   "N40|padding: 3px 10px": 1,
+   "N40|padding: 56px 24px": 1,
+   "N40|padding: 12px 14px": 1,
+   "N40|margin-top: 14px": 1,
+   "N40|gap: 10px": 1,
+   "N40|padding-block: 24px 36px": 1,
+   "N40|padding: 14px 16px": 1
   },
   "apps/web/features/tickets/ui/fan-ticket-guide.module.css": {
    "D1|font-size: 10px": 2,
@@ -16098,7 +17670,18 @@
    "scale-unlimited/declaration-strict-value|: margin-top:-10px": 1,
    "scale-unlimited/declaration-strict-value|: padding-top:14px": 1,
    "scale-unlimited/declaration-strict-value|: padding:14px 20px": 2,
-   "scale-unlimited/declaration-strict-value|: padding:9px 12px": 1
+   "scale-unlimited/declaration-strict-value|: padding:9px 12px": 1,
+   "N40|gap: 18px": 2,
+   "N40|gap: 14px": 1,
+   "N40|gap: 10px": 2,
+   "N40|padding: 9px 12px": 1,
+   "N40|gap: 2px": 1,
+   "N40|padding-top: 14px": 1,
+   "N40|gap: 6px": 4,
+   "N40|margin-left: 58px": 1,
+   "N40|margin-top: -10px": 1,
+   "N40|margin-left: 2px": 1,
+   "N40|padding: 14px 20px": 2
   },
   "apps/web/features/tickets/ui/fan-ticket-guide.tsx": {
    "C2|<h2>": 3,
@@ -16182,7 +17765,21 @@
    "scale-unlimited/declaration-strict-value|: padding-top:42px": 1,
    "scale-unlimited/declaration-strict-value|: padding:0 22px": 1,
    "scale-unlimited/declaration-strict-value|: padding:18px 14px": 1,
-   "scale-unlimited/declaration-strict-value|: padding:18px 20px": 1
+   "scale-unlimited/declaration-strict-value|: padding:18px 20px": 1,
+   "N40|padding-top: 42px": 1,
+   "N40|padding-bottom: 72px": 1,
+   "N40|gap: 7px": 1,
+   "N40|margin: 26px 0 34px": 1,
+   "N40|gap: 2px 10px": 1,
+   "N40|padding: 18px 20px": 1,
+   "N40|padding-bottom: 18px": 1,
+   "N40|gap: 14px": 1,
+   "N40|padding: 0 22px": 1,
+   "N40|padding-top: 18px": 1,
+   "N40|gap: 22px": 1,
+   "N40|margin: 18px 0 24px": 1,
+   "N40|padding: 18px 14px": 1,
+   "N40|gap: 10px": 1
   },
   "apps/web/features/tickets/ui/fan-ticket-history-screen.tsx": {
    "C1|<button>": 1,
@@ -16363,7 +17960,20 @@
    "scale-unlimited/declaration-strict-value|: margin-top: 6px !important": 1,
    "scale-unlimited/declaration-strict-value|: margin: 6px 0 16px": 1,
    "scale-unlimited/declaration-strict-value|: padding: 20px 28px 16px": 1,
-   "scale-unlimited/declaration-strict-value|: padding: 28px 36px 20px": 1
+   "scale-unlimited/declaration-strict-value|: padding: 28px 36px 20px": 1,
+   "N40|padding: 28px 36px 20px": 1,
+   "N40|margin-top: -16px": 1,
+   "N40|margin-bottom: -12px": 1,
+   "N40|gap: clamp(16px, 2.1vh, 24px)": 1,
+   "N40|margin: 6px 0 16px": 1,
+   "N40|gap: 6px": 1,
+   "N40|gap: 10px 16px": 1,
+   "N40|gap: 2px": 1,
+   "N40|margin-top: 3px": 1,
+   "N40|padding: 20px 28px 16px": 1,
+   "N40|gap: 28px": 1,
+   "N40|margin-block: -16px": 1,
+   "N40|margin-top: 6px": 1
   },
   "apps/web/i18n/source-messages.json": {
    "C10|features/bias/domain/promotion:copy.general: 여러분, 제 라이브 팬페이지가 kyaa에 오픈되었어요!…": 1,
@@ -16423,6 +18033,101 @@
    "N39|mascot art /images/past-events/runmusic.webp": 1,
    "N39|mascot art /images/past-events/wave-fanpage.webp": 1,
    "N39|mascot art /images/past-events/x-open.webp": 1
+  },
+  "apps/web/app/chemi/fortune/manse.module.css": {
+   "N40|top: 6px": 1,
+   "N40|right: 6px": 1
+  },
+  "apps/web/app/chemi/moabogi/page.module.css": {
+   "N40|bottom: calc(var(--chemi-result-nav-height, var(--fan-bottom-nav-height, 64px)) + env(safe-area-inset-bottom))": 1
+  },
+  "apps/web/app/s/raffle/raffle.module.css": {
+   "N40|bottom: calc(var(--fan-bottom-nav-height) + env(safe-area-inset-bottom, 0px))": 1
+  },
+  "apps/web/components/fan-ui/creator-roles.module.css": {
+   "N40|padding: 6px": 1,
+   "N40|margin: -6px -6px calc(var(--space-4) - 6px)": 1,
+   "N40|gap: 8px": 1,
+   "N40|padding: 6px 12px": 1,
+   "N40|inset: -4px 0": 1,
+   "N40|margin: 4px 0 0": 1
+  },
+  "apps/web/components/fan-ui/fan-action.module.css": {
+   "N40|gap: var(--fan-action-icon-gap, 8px)": 1,
+   "N40|inset: -5px 0": 1,
+   "N40|padding-inline: 8px": 1,
+   "N40|margin: 8px 0 0": 1
+  },
+  "apps/web/components/fan-ui/fan-activity-completion-summary.module.css": {
+   "N40|gap: 32px": 1,
+   "N40|gap: 12px": 1,
+   "N40|margin: 4px 0 0": 1,
+   "N40|gap: 4px": 1,
+   "N40|padding: 12px 16px 12px 0": 1,
+   "N40|gap: 8px": 1,
+   "N40|margin-top: 4px": 1,
+   "N40|gap: 24px": 1,
+   "N40|padding-inline: 8px": 1
+  },
+  "apps/web/components/fan-ui/fan-avatar-rail.module.css": {
+   "N40|top: calc(48px - 18px)": 1
+  },
+  "apps/web/components/fan-ui/fan-entity-card.module.css": {
+   "N40|inset-inline: calc(48px + var(--space-3)) 0": 1,
+   "N40|padding: 2px var(--space-2)": 1
+  },
+  "apps/web/components/fan-ui/fan-help-tip.module.css": {
+   "N40|gap: 2px": 1,
+   "N40|inset: -12px -8px": 1
+  },
+  "apps/web/components/fan-ui/fan-menu.module.css": {
+   "N40|gap: 2px": 1
+  },
+  "apps/web/components/fan-ui/fan-number.module.css": {
+   "N40|gap: 2px": 2,
+   "N40|margin-inline-end: 2px": 1
+  },
+  "apps/web/components/fan-ui/fan-route-loading.module.css": {
+   "N40|padding: 32px 16px": 1,
+   "N40|padding: 24px": 1,
+   "N40|gap: 12px": 1,
+   "N40|margin-bottom: 12px": 1,
+   "N40|margin-top: 8px": 1
+  },
+  "apps/web/components/fan-ui/fan-scroll-row.module.css": {
+   "N40|inset: calc((var(--min-target) - 32px) / 2)": 1,
+   "N40|inset-inline-start: calc(var(--space-2) - 6px)": 1,
+   "N40|inset-inline-end: calc(var(--space-2) - 6px)": 1
+  },
+  "apps/web/components/fan-ui/fan-select-menu.module.css": {
+   "N40|inset: -4px 0": 1
+  },
+  "apps/web/components/fan-ui/fan-star-action.module.css": {
+   "N40|inset: -8px 0": 1
+  },
+  "apps/web/components/fan-ui/fan-tabs.module.css": {
+   "N40|inset: -4px 0": 1,
+   "N40|gap: 2px": 1,
+   "N40|padding: 3px": 1,
+   "N40|inset: -7px 0": 1
+  },
+  "apps/web/components/fan-ui/fan-toast.module.css": {
+   "N40|bottom: calc(64px + var(--space-4) + env(safe-area-inset-bottom))": 1,
+   "N40|gap: 2px": 1
+  },
+  "apps/web/components/fan-ui/mileage-amount.module.css": {
+   "N40|gap: 2px": 1,
+   "N40|padding: 0 6px 0 2px": 1
+  },
+  "apps/web/features/chemi/ask/deep-result-ask.module.css": {
+   "N40|bottom: calc(var(--fan-bottom-nav-height, 4rem) + env(safe-area-inset-bottom))": 1
+  },
+  "apps/web/features/chemi/ui/result/result-actions.module.css": {
+   "N40|bottom: calc(var(--chemi-result-nav-height, var(--fan-bottom-nav-height, 64px)) + env(safe-area-inset-bottom))": 1
+  },
+  "apps/web/features/groups/ui/group-chat-room.module.css": {
+   "N40|bottom: 136px": 1,
+   "N40|bottom: 96px": 1
   }
  }
 }
