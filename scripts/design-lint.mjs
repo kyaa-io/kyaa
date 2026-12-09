@@ -17,7 +17,9 @@ import { ALLOW_PATH as HANGUL_ALLOW, HOW_TO_FIX as HANGUL_FIX, checkTree as chec
 import { dirname, resolve } from 'node:path';
 import { lowerOnlyFiles } from './ds-runtime-lint-guard.mjs';
 
-const RULES = { ...RULES_TCS, ...RULES_N };
+import { spacingEligible, scanSpacing } from "./design-lint-spacing.mjs";
+
+const RULES = { N40: { sev: "fail", note: "간격 직접값 대신 DESIGN.md 간격 토큰을 사용한다" }, ...RULES_TCS, ...RULES_N };
 const SCRIPT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = process.env.DESIGN_LINT_ROOT ? resolve(process.env.DESIGN_LINT_ROOT) : SCRIPT_ROOT; // 시험용으로만 바꾼다
 const ZERO = /^0+$/;
@@ -92,18 +94,22 @@ async function lintCss(stylelint, code, file) {
 const baseText = (base, file) => { try { return git(['show', `${base}:${file}`]); } catch { return null; } };
 const sum = (m) => [...m.values()].reduce((a, b) => a + b, 0);
 const kindOf = (file) => (CSS_RE.test(file) ? 'css' : TSX_RE.test(file) ? 'tsx' : SRC_RE.test(file) ? 'src' : JSON_RE.test(file) ? 'json' : '');
-const lintable = (f) => { const k = kindOf(f); if (!k) return false; return k === 'json' || k === 'src' ? !/(\.test\.|\/e2e\/|\/__tests__\/)/.test(f) : !SKIP_RE.test(f); };
+const legacyLintable = (f) => { const k = kindOf(f); if (!k) return false; return k === 'json' || k === 'src' ? !/(\.test\.|\/e2e\/|\/__tests__\/)/.test(f) : !SKIP_RE.test(f); };
+
+const lintable = (file) => legacyLintable(file) || spacingEligible(file);
 
 // 한 파일의 위반을 "규칙|세부" -> 개수 Map 으로 센다. 규칙 정의는 design-lint-rules.mjs 와 stylelint.config.mjs.
 export async function scanFile(stylelint, file, text) {
   const kind = kindOf(file);
   try {
+    const spacing = spacingEligible(file) ? scanSpacing(file, text) : new Map();
+    if (!legacyLintable(file)) return spacing;
     if (kind === 'css') {
       const m = await lintCss(stylelint, text, file);
       for (const [k, n] of scanCss(text, file)) m.set(k, (m.get(k) ?? 0) + n);
-      return m;
+      return new Map([...m, ...spacing]);
     }
-    if (kind === 'tsx') return scanTsx(text, file);
+    if (kind === 'tsx') return new Map([...scanTsx(text, file), ...spacing]);
     if (kind === 'src') return scanSourceTs(text);
     if (kind === 'json') return scanSourceJson(text);
   } catch (e) { throw new Error(`${file}: ${e.message}`); }

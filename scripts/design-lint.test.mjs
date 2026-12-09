@@ -196,6 +196,13 @@ test('baseline mode: only violations beyond the baseline fail, count-only rules 
     const same = run(dir, [], { DESIGN_LINT_BASE: 'f'.repeat(40) });
     assert.equal(same.status, 0, same.stderr + same.stdout);
     assert.match(same.stdout, /baseline/);
+    const spacing = 'apps/web/features/home/new.module.css';
+    write(dir, spacing, '.n { inset-inline-end: calc(var(--space-2) + .5rem); }');
+    const addedSpacing = run(dir, []);
+    assert.equal(addedSpacing.status, 1);
+    assert.match(addedSpacing.stderr, /N40.*inset-inline-end/);
+    write(dir, spacing, '.n { inset-inline-end: var(--space-2); }');
+    assert.equal(run(dir, []).status, 0);
     // a new fail-level violation in any file fails even though the file is not changed in git terms
     write(dir, 'apps/web/features/home/new.module.css', '.n { z-index: 777; }\n');
     const bad = run(dir, []);
@@ -306,4 +313,25 @@ test('growth baseline: 기존 위반은 파일별 키로 동결되고 한 건 �
     assert.equal(run(dir, ['--update-baseline']).status, 0);
     assert.equal(JSON.parse(readFileSync(bl, 'utf8')).files[file], undefined);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('N40 scopes TS styles and reads exceptions at the property declaration', async () => {
+  const { scanSpacing, spacingEligible } = await import('./design-lint-spacing.mjs');
+  const file = 'apps/web/features/home/styles.ts';
+  assert.ok(spacingEligible(file));
+  assert.equal(spacingEligible(file.replace('.ts', '.d.ts')), false);
+  const code = [
+    'type Layout = { padding: "20px" };',
+    'const serverOptions = { margin: 4 };',
+    'const style: React.CSSProperties = {',
+    '  /* spacing-allow: align icon */',
+    '  padding:',
+    '    "8px",',
+    '  ["marginTop"]: "12px",',
+    '  gap:',
+    '    /* spacing-allow: misplaced */',
+    '    6,',
+    '};',
+  ].join('\n');
+  assert.deepEqual([...scanSpacing(file, code)], [['N40|margin-top: 12px', 1], ['N40|gap: 6px', 1]]);
 });
