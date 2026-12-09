@@ -237,6 +237,13 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 
 가져오는 곳은 `components/fan-ui`(파일 경로로 직접 import 가능). 화면은 원시 `<button>`·`<h1>`~`<h3>`·수동 `role="dialog"`·`@base-ui/react`·`lucide-react`를 직접 쓰지 않는다. 표에 없는 부품을 새로 만들면 이 표에 등록한다.
 
+### 12/09 회원 프로필과 사람 팬페이지
+
+랭킹·게시글에서 연 회원 시트는 사진·이름·SNS 아래에 등급·최애·응모권 한 줄만 둔다. 정보는 13px, 구역 간격은 8px, 상하 안쪽 여백은 12px이며 모바일 하단 안전 영역을 확보한다. 친구 추가는 강조 버튼, 대화는 보조 버튼이다.
+사람 팬페이지에서는 이름 20px, SNS 그림 32px, 누름 영역 44px를 쓴다. 사진 줄에서 소개까지 20px, 머리 아래 여백은 12px다.
+
+
+
 | 부품 | 쓰는 경우 | 주요 props | 쓰지 않는 경우 |
 |---|---|---|---|
 | `FanAction` | 글자가 있는 모든 버튼·링크 버튼 | `variant` primary·secondary(=neutral)·text·danger, `size` md·sm·lg, `href`/`onClick`, `leadingIcon`, `loading`, `fullWidth`, `helperText` | primary는 화면당 1. `danger`는 모달 안 확인만. `service`·`passport`·`trailingIcon` 화살표는 폐기 |

@@ -103,3 +103,7 @@
   .menu { position: static; flex: none; margin-block: calc(-1 * var(--space-2)); }
   .name { display: block; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+.header[data-fan-page-header="fan"] { --header-sns-row: var(--space-8); margin-bottom: var(--space-3); }
+.header[data-fan-page-header="fan"] .name { font-size: var(--fan-heading-size); }
+.header[data-fan-page-header="fan"] .identity { row-gap: var(--space-5); }

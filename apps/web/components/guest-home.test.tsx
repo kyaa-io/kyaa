@@ -150,11 +150,10 @@ describe("canonical 03 guest home", () => {
     expect(jjinfan.container.querySelector("[class*=midBanner]")).toBeNull();
     order(jjinfan.container, ['[aria-labelledby="live-heading"]', "#home-ranking", '[data-banner-slot="home_top"]']);
   });
-  it("puts an AdSense unit in the empty ad slot only when its unit ID is set, and keeps the external ad when one is registered", () => {
-    const withUnit = render(<AdsenseUnitsProvider units={{ home_mid: "1234567890" }}><GuestHome {...defaultProps} jjinfanGauge /></AdsenseUnitsProvider>);
-    order(withUnit.container, ['[aria-labelledby="live-heading"]', '[data-adsense-placement="home_mid"]', "#home-ranking"]);
-    expect(withUnit.container.querySelector('[data-adsense-placement="home_mid"] ins.adsbygoogle')).toHaveAttribute("data-ad-slot", "1234567890");
-    expect(withUnit.container.querySelector('[data-adsense-placement="home_mid"]')?.textContent).toBe("광고");
+  it("collapses the empty slot even with sponsor rewards and an AdSense ID, and keeps a registered banner", () => {
+    const withUnit = render(<AdsenseUnitsProvider units={{ home_mid: "1234567890" }}><AdRewardReleaseProvider enabled><GuestHome {...defaultProps} jjinfanGauge /></AdRewardReleaseProvider></AdsenseUnitsProvider>);
+    expect(withUnit.container.querySelector("[class*=midBanner], [data-adsense-placement=home_mid]")).toBeNull();
+    order(withUnit.container, ['[aria-labelledby="live-heading"]', "#home-ranking"]);
     withUnit.unmount();
     const external = render(<AdsenseUnitsProvider units={{ home_mid: "1234567890" }}><GuestHome {...defaultProps} homeSlots={{ home_mid: adBanner }} /></AdsenseUnitsProvider>);
     expect(external.container.querySelector("[data-adsense-placement]")).toBeNull();
