@@ -1,7 +1,7 @@
 import { REWARD_ICON_SRC } from "@/components/fan-ui/reward-icon";
 import styles from "./ad-reward-motion.module.css";
 
-// 코인 5개가 눌린 자리에서 튀어 올라 광고 카드의 보상 배지로 모인다. 전체 600ms(--motion-reward), 첫 코인은 바로 출발해 마지막 코인이 도착할 때까지.
+// 코인 5개가 눌린 자리에서 튀어 올라 광고 카드의 보상 배지로 모인다. 전체 600ms(= --motion-reward), 코인은 40ms 간격으로 출발해 각자 440ms 날고, 닿으면 배지가 --motion-slow 동안 한 번 커졌다 돌아온다.
 const COINS = 5;
 const FLIGHT_MS = 440;
 const STAGGER_MS = 40;
@@ -82,8 +82,8 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
           });
           if (!badgePulsed && elapsed >= FLIGHT_MS) {
             badgePulsed = true;
-            const easing = getComputedStyle(document.documentElement).getPropertyValue("--motion-easing").trim();
-            badge?.animate([{ transform: "scale(1)" }, { transform: "scale(1.16)" }, { transform: "scale(1)" }], { duration: 200, easing });
+            const tokens = getComputedStyle(document.documentElement);
+            badge?.animate([{ transform: "scale(1)" }, { transform: "scale(1.16)" }, { transform: "scale(1)" }], { duration: parseFloat(tokens.getPropertyValue("--motion-slow")), easing: tokens.getPropertyValue("--motion-easing").trim() });
           }
           renderer.render(scene, camera);
           if (elapsed < TOTAL_MS) requestAnimationFrame(frame);
