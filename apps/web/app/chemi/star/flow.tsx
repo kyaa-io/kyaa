@@ -523,7 +523,7 @@ export function StarFlow({
                   ? starEnterLine(character, "enter", koNickname)
                   : text(`starEnter_${character}`);
 
-  const primaryLabel = entering ? text("readHoroscope") : talk ? text(talkChoice[talk - 1]) : null;
+  const primaryLabel = entering ? text(ready && !authenticated ? "loginContinue" : "readHoroscope") : talk ? text(talkChoice[talk - 1]) : null;
 
 
 

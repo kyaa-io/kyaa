@@ -128,14 +128,15 @@ function subscribeUrl(update: () => void) {
 }
 
 const currentSearch = () => window.location.search;
-const serverSearch = () => "";
 
 export function SajuFlow({
   locale,
   birthCopy,
+  initialCharacter,
   restoring: restoringFromUrl = false,
 }: {
   locale: AppLocale;
+  initialCharacter?: string;
   /** 생일 입력 시트의 글. MY 생일 정보와 같은 글을 쓴다. */
   birthCopy: MyBirthCopy;
   /** 주소에 단계와 결과가 있어 저장된 결과를 불러오는 중이면 입장 화면 대신 불러오는 모양을 그린다. */
@@ -147,7 +148,7 @@ export function SajuFlow({
   const ask = useAskLocation();
   const askOpen = useChemiFeatures().ask;
   const { ready, authenticated, getAccessToken, login } = useByUsAuth();
-  const nav = readUrl(useSyncExternalStore(subscribeUrl, currentSearch, serverSearch));
+  const nav = readUrl(useSyncExternalStore(subscribeUrl, currentSearch, () => new URLSearchParams({ c: initialCharacter ?? "" }).toString()));
   const [reading, setReading] = useState<SajuReading>();
   const [firsts, setFirsts] = useState<Partial<Record<SajuCharacterId, string>> | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -1032,7 +1033,7 @@ export function SajuFlow({
                   disabled={entering && (!ready || (authenticated && firsts === null))}
                   onClick={() => (entering ? (again ? (askOpen ? openAsk() : openView("first")) : start()) : advance())}
                 >
-                  {primaryLabel}
+                  {entering && !again && ready && !authenticated ? text("loginContinue") : primaryLabel}
                 </FanAction>
               </div>
             )}

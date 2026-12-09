@@ -35,7 +35,7 @@ export default async function FortunePage({
           ) : needsCreatorChoice(params.c, restoring) ? (
             <ReadingCreatorPicker content="fortune" locale={locale} />
           ) : (
-            <FortuneFlow locale={locale} restoring={restoring} askEnabled={chemiFeatures().ask} paidPreview />
+            <FortuneFlow initialCharacter={params.c} locale={locale} restoring={restoring} askEnabled={chemiFeatures().ask} paidPreview />
           )}
         </FanContentContainer>
       </ReadingCopyProvider>
