@@ -11,6 +11,10 @@ import { useAdRewardRelease } from "./ad-reward-release";
 import { formatMileage } from "@/i18n/format-mileage";
 
 const TODAY_PATH = "/api/me/dukjil/ad-reward";
+// 보상 확인 뒤 이동하기까지 기다리는 상한. 응답이 늦으면 코인 없이 이동한다.
+export const MOTION_CAP_MS = 1150;
+export const REDUCED_CAP_MS = 290;
+const REDUCED_HOLD_MS = 190;
 
 // One read of today's ad rewards per signed-in owner, shared by every ad banner on the page. It is never cancelled by one banner
 // re-rendering (a shared, abortable read left the other banners waiting); a failure is forgotten so the next mount reads again.
@@ -69,6 +73,10 @@ export function useAdReward(banner: Pick<HomeBanner, "id" | "category" | "placem
     const anchor = event?.currentTarget;
     const defer = anchor && event && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && /^https?:$/.test(anchor.protocol) && todayData && todayData.remaining > 0;
     const reduced = defer && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    // 키보드로 누르면 좌표가 없다(0, 0). 그때는 카드 가운데에서 시작한다.
+    const origin = event && (event.clientX || event.clientY) ? { x: event.clientX, y: event.clientY } : null;
+    // 코인 그림 묶음은 클릭 때만 받되, 지급 응답을 기다리는 동안 미리 받는다.
+    const motion = defer && !reduced ? import("./ad-reward-motion").catch(() => null) : null;
 
     let finished = false;
     let timer: number;
@@ -83,7 +91,7 @@ export function useAdReward(banner: Pick<HomeBanner, "id" | "category" | "placem
       navigating.current = true;
       deferredNavigations.add(event.nativeEvent);
       event.preventDefault();
-      timer = window.setTimeout(leave, reduced ? 290 : 1150);
+      timer = window.setTimeout(leave, reduced ? REDUCED_CAP_MS : MOTION_CAP_MS);
     }
     void request(TODAY_PATH, { method: "POST", body: JSON.stringify({ bannerId: banner.id }), keepalive: true })
       .then(async value => {
@@ -91,10 +99,10 @@ export function useAdReward(banner: Pick<HomeBanner, "id" | "category" | "placem
         if (!result.success || result.data.points <= 0) return;
         todayReads.delete(ownerKey);
         setPaid({ ownerKey, bannerId: banner.id, points: result.data.points });
-        if (defer && !result.data.replayed && !result.data.capped) {
-          const module = await import("./ad-reward-motion");
-          if (!finished) await module.showReward(result.data.points, Boolean(reduced), anchor!);
-        }
+        if (!defer || result.data.replayed || result.data.capped) return;
+        // 동작 줄이기: 코인 없이 배지가 '받음'으로 바뀐 채 잠깐 보인 뒤 이동한다.
+        if (reduced) await new Promise(resolve => setTimeout(resolve, REDUCED_HOLD_MS));
+        else if (!finished) await (await motion)?.showReward(origin, anchor!);
       })
       .catch(() => undefined)
       .finally(() => { sending.current = false; leave(); });

@@ -1,15 +1,17 @@
 import { cleanup, fireEvent, render as renderPlain, screen, waitFor } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import "@testing-library/jest-dom/vitest";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HomeBanner } from "@/features/home/domain/home-banner";
 
 const state = vi.hoisted(() => ({ authenticated: false, ready: true, today: undefined as unknown, post: vi.fn(), request: vi.fn() }));
 vi.mock("@/features/groups/ui/use-group-resource", () => ({
   useGroupRequest: () => ({ request: state.request, authenticated: state.authenticated, ready: state.ready, ownerKey: "member:0" }),
 }));
+vi.mock("./ad-reward-motion", () => ({ showReward: vi.fn(() => Promise.resolve()) }));
 import { ThinBanner } from "./home-thin-banner";
-import { resetAdRewardReads } from "./ad-reward";
+import { MOTION_CAP_MS, REDUCED_CAP_MS, resetAdRewardReads } from "./ad-reward";
+import { showReward } from "./ad-reward-motion";
 import { AdRewardReleaseProvider } from "./ad-reward-release";
 
 const switchedOn = ({ children }: { children: ReactNode }) => <AdRewardReleaseProvider enabled>{children}</AdRewardReleaseProvider>;
@@ -109,4 +111,118 @@ it("leaves a modified eligible click to the browser", async () => {
   await waitFor(() => expect(container.querySelector("[data-ad-reward=points]")).toBeTruthy());
   expect(fireEvent.click(screen.getByRole("link"), { ctrlKey: true })).toBe(true);
   expect(posts()).toHaveLength(1);
+});
+
+describe("leaving for the ad after a paid click", () => {
+  const assign = vi.fn();
+  const realLocation = window.location;
+  const reducedMotion = (matches: boolean) => Object.defineProperty(window, "matchMedia", { configurable: true, value: () => ({ matches }) });
+  beforeEach(() => {
+    assign.mockReset(); vi.mocked(showReward).mockReset(); vi.mocked(showReward).mockResolvedValue(undefined);
+    Object.defineProperty(window, "location", { configurable: true, value: { assign, origin: "http://localhost" } });
+    state.authenticated = true; state.today = today([]);
+    reducedMotion(false);
+  });
+  afterEach(() => { Object.defineProperty(window, "location", { configurable: true, value: realLocation }); reducedMotion(false); });
+  const open = async () => {
+    const view = render(<ThinBanner banner={banner()} locale="ko" />);
+    await waitFor(() => expect(view.container.querySelector("[data-ad-reward=points]")).toBeInTheDocument());
+    return view;
+  };
+
+  it("plays the coins from the pressed spot and then goes to the ad in the same tab", async () => {
+    state.post.mockResolvedValue({ points: 5, capped: false, reason: null, replayed: false });
+    await open();
+    expect(fireEvent.click(screen.getByRole("link"), { clientX: 120, clientY: 80 })).toBe(false);
+    expect(assign).not.toHaveBeenCalled();
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://shop.example/"));
+    expect(showReward).toHaveBeenCalledWith({ x: 120, y: 80 }, screen.getByRole("link"));
+    expect(assign).toHaveBeenCalledTimes(1);
+    expect(posts()).toHaveLength(1);
+  });
+
+  it("starts the coins at the card centre when the link is pressed from the keyboard", async () => {
+    state.post.mockResolvedValue({ points: 5, capped: false, reason: null, replayed: false });
+    await open();
+    fireEvent.click(screen.getByRole("link"), { clientX: 0, clientY: 0 });
+    await waitFor(() => expect(assign).toHaveBeenCalled());
+    expect(showReward).toHaveBeenCalledWith(null, screen.getByRole("link"));
+  });
+
+  it("ignores a second click while the first is still on its way", async () => {
+    let finish: () => void = () => undefined;
+    vi.mocked(showReward).mockReturnValue(new Promise<void>(resolve => { finish = resolve; }));
+    state.post.mockResolvedValue({ points: 5, capped: false, reason: null, replayed: false });
+    await open();
+    fireEvent.click(screen.getByRole("link"));
+    await waitFor(() => expect(showReward).toHaveBeenCalled());
+    expect(fireEvent.click(screen.getByRole("link"))).toBe(false);
+    expect(posts()).toHaveLength(1);
+    expect(assign).not.toHaveBeenCalled();
+    finish();
+    await waitFor(() => expect(assign).toHaveBeenCalledTimes(1));
+  });
+
+  it("goes to the ad without the coins when the motion takes longer than the cap", async () => {
+    vi.mocked(showReward).mockReturnValue(new Promise<void>(() => undefined));
+    state.post.mockResolvedValue({ points: 5, capped: false, reason: null, replayed: false });
+    await open();
+    const clicked = performance.now();
+    fireEvent.click(screen.getByRole("link"));
+    await waitFor(() => expect(assign).toHaveBeenCalledTimes(1), { timeout: MOTION_CAP_MS + 1500 });
+    expect(performance.now() - clicked).toBeGreaterThanOrEqual(MOTION_CAP_MS - 50);
+  });
+
+  it.each([{ capped: true, replayed: false }, { capped: false, replayed: true }])("skips the coins and leaves at once when the server says %j", async flags => {
+    state.post.mockResolvedValue({ points: 5, reason: null, ...flags });
+    await open();
+    fireEvent.click(screen.getByRole("link"));
+    await waitFor(() => expect(assign).toHaveBeenCalledTimes(1));
+    expect(showReward).not.toHaveBeenCalled();
+  });
+
+  it("with reduced motion shows no coins, keeps the badge change for a moment and then leaves", async () => {
+    reducedMotion(true);
+    state.post.mockResolvedValue({ points: 5, capped: false, reason: null, replayed: false });
+    const { container } = await open();
+    const clicked = performance.now();
+    fireEvent.click(screen.getByRole("link"));
+    await waitFor(() => expect(container.querySelector("[data-ad-reward=received]")).toHaveTextContent("+5 받음"));
+    expect(assign).not.toHaveBeenCalled();
+    await waitFor(() => expect(assign).toHaveBeenCalledTimes(1), { timeout: REDUCED_CAP_MS + 1000 });
+    expect(performance.now() - clicked).toBeLessThan(MOTION_CAP_MS);
+    expect(showReward).not.toHaveBeenCalled();
+  });
+
+  it("with reduced motion leaves by the cap when the server is slow", async () => {
+    reducedMotion(true);
+    state.post.mockReturnValue(new Promise(() => undefined));
+    await open();
+    const clicked = performance.now();
+    fireEvent.click(screen.getByRole("link"));
+    await waitFor(() => expect(assign).toHaveBeenCalledTimes(1), { timeout: 1500 });
+    expect(performance.now() - clicked).toBeGreaterThanOrEqual(REDUCED_CAP_MS - 50);
+    expect(performance.now() - clicked).toBeLessThan(MOTION_CAP_MS);
+  });
+
+  it("never holds the link for a signed-out viewer, an ad already paid or the daily limit", async () => {
+    state.authenticated = false;
+    const out = render(<ThinBanner banner={banner()} locale="ko" />);
+    expect(fireEvent.click(screen.getByRole("link"))).toBe(true);
+    out.unmount();
+    state.authenticated = true; resetAdRewardReads(); state.today = today([AD]);
+    const paid = render(<ThinBanner banner={banner()} locale="ko" />);
+    await waitFor(() => expect(paid.container.querySelector("[data-ad-reward=received]")).toBeInTheDocument());
+    expect(fireEvent.click(screen.getByRole("link"))).toBe(true);
+    paid.unmount();
+    expect(posts()).toHaveLength(0);
+    resetAdRewardReads(); state.today = today([], 0);
+    state.post.mockResolvedValue({ points: 0, capped: true, reason: null, replayed: false });
+    const limit = render(<ThinBanner banner={banner()} locale="ko" />);
+    await waitFor(() => expect(state.request).toHaveBeenCalled());
+    expect(fireEvent.click(screen.getByRole("link"))).toBe(true);
+    limit.unmount();
+    expect(showReward).not.toHaveBeenCalled();
+    expect(assign).not.toHaveBeenCalled();
+  });
 });
