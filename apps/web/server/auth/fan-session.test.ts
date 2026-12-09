@@ -101,7 +101,7 @@ describe("POST/DELETE /api/auth/fan-session", () => {
     // 200 { session: false } with no sign-out signal, so a new Google sign-up can finish (11/20 signup logout fix).
     for (const [user, status, body] of [
       [{ ...active, status: "disabled" as const }, 403, { error: { code: "FAN_ACCOUNT_UNAVAILABLE" } }],
-      [null, 200, { session: false }],
+      [null, 200, { session: false, reason: "account_missing" }],
     ] as const) {
       const response = await make({ repository: { findUserByPrivyId: vi.fn(async () => user) } })
         .POST(request("POST", { origin: "https://kyaa.io", authorization: "Bearer privy-jwt" }));

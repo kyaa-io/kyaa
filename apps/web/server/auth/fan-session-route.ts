@@ -94,7 +94,8 @@ export function createFanSessionRoute(deps: FanSessionRouteDependencies) {
         // A new Privy user whose account row the session sync (POST /api/auth/session) has not created yet.
         // No session now and no sign-out signal: the client asks again after kyaa:login-synchronized (same reply as the FAN_SESSION_ISSUE=off switch).
         recordAuthDeniedReason("user_missing");
-        return Response.json({ session: false }, { headers: headers(cleared()) });
+        console.info(JSON.stringify({ event: "fan_session_pending", reason: "user_missing" }));
+        return Response.json({ session: false, reason: "account_missing" }, { headers: headers(cleared()) });
       }
       if (user.status !== "active") {
         recordAuthDeniedReason("user_inactive");
