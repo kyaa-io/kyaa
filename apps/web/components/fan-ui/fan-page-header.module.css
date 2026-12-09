@@ -1,5 +1,5 @@
-/* 사진 줄과 소개 사이 16(제보 197329: 소개를 조금 아래로), 소개와 탭 사이 8px, 탭 아래 16px. 밀도 조정(대표 제보 194456): 첫 화면에 갤러리와 첫 글이 들어오도록 16·24→8·16으로 줄였다. */
-/* --fan-header-photo: 사진 한 변이자 사진 옆 정보 묶음의 높이(390 116, 768+ 128). 정보 네 줄(이름 28.8 · SNS 24 · 수치 20 · 버튼 28 + 줄 사이 4×3 = 112.8)이 116 안에 들고, 남는 높이는 버튼 줄 위로 가서 사진 아랫선과 버튼 줄 아랫선이 같다(제보 196777·197329). */
+/* 사람 팬페이지의 사진 줄↔소개는 20px, 머리 아래는 12px다. 다른 머리는 각각 16px다. */
+/* 사진은 모바일 116px, 768px 이상에서 128px 정사각형이다. */
 .header { --fan-header-photo: 116px; --header-row: 20px; --header-sns-row: var(--space-6); display: grid; gap: var(--space-2); min-width: 0; margin-bottom: var(--space-4); }
 /* 사진 | 이름·인증 / 작은 SNS 줄 / 수치 한 줄 / 행동 버튼. 그 아래 전폭으로 소개(FB-1129). 팬페이지·모임·취미·브랜드가 같다. */
 .identity {
@@ -44,7 +44,7 @@
 }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; margin-top: auto; }
 .star { flex: none; }
-/* SNS 줄(대표 11/18 승인 자리: 이름 바로 아래): 로고 24(제보 197329 "너무 작음"), 보통 한 줄(여섯 개를 넘으면 줄바꿈). 누름 영역 44px는 그대로, 위아래를 겹쳐 줄 높이(24)를 늘리지 않고 첫 로고 그림은 글 왼쪽 끝에 맞춘다. */
+/* 이름 아래 SNS 로고는 사람 팬페이지에서 32px, 그 외 24px이며 누름 영역은 44px다. */
 .links { flex: none; display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: calc((var(--header-sns-row) - var(--min-target)) / 2) 0 calc((var(--header-sns-row) - var(--min-target)) / 2) calc((var(--header-sns-row) - var(--min-target)) / 2); }
 .links a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; }
 .links a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
@@ -86,7 +86,7 @@
 .descriptionActions > button:not([data-translation-control]) { min-height: 32px; padding: 0; font-weight: 700; }
 .more:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .stats { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; min-height: var(--header-row); }
-/* 이름 24 > 팬 수 16 > 나머지 수치·버튼 13: 팬 수는 본문 크기로 읽히고 버튼 글자는 그 아래다. */
+/* 이름은 사람 팬페이지 20px, 그 외 24px다. 팬 수는 16px, 보조 수치는 13px다. */
 .header .stats > * { min-height: var(--header-row); }
 .stats [data-fan-count] { font-size: var(--fan-body-size); line-height: 20px; }
 .tabs { min-width: 0; }
