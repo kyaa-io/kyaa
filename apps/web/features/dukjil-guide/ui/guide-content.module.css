@@ -400,7 +400,7 @@
 @media (min-width: 48rem) {
   .kinds li {
     grid-template-columns: minmax(0, 160px) minmax(0, 1fr);
-    align-items: start;
+    align-items: baseline;
     gap: var(--space-4);
   }
 }
@@ -420,6 +420,13 @@
   display: grid;
   min-width: 0;
   margin: 0;
+  gap: var(--space-2);
+}
+
+.kinds dl > div,
+.paymentNote {
+  display: grid;
+  justify-items: start;
   gap: var(--space-1);
 }
 
@@ -429,13 +436,15 @@
     gap: var(--space-1) var(--space-4);
   }
 
-  .kinds dt {
-    margin-top: 0;
+  .kinds dl > div {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    column-gap: inherit;
+    align-items: baseline;
   }
 }
 
 .kinds dt {
-  margin-top: var(--space-2);
   color: var(--color-muted);
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-action-weight);
