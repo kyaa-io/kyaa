@@ -314,3 +314,24 @@ test('growth baseline: 기존 위반은 파일별 키로 동결되고 한 건 �
     assert.equal(JSON.parse(readFileSync(bl, 'utf8')).files[file], undefined);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('N40 scopes TS styles and reads exceptions at the property declaration', async () => {
+  const { scanSpacing, spacingEligible } = await import('./design-lint-spacing.mjs');
+  const file = 'apps/web/features/home/styles.ts';
+  assert.ok(spacingEligible(file));
+  assert.equal(spacingEligible(file.replace('.ts', '.d.ts')), false);
+  const code = [
+    'type Layout = { padding: "20px" };',
+    'const serverOptions = { margin: 4 };',
+    'const style: React.CSSProperties = {',
+    '  /* spacing-allow: align icon */',
+    '  padding:',
+    '    "8px",',
+    '  ["marginTop"]: "12px",',
+    '  gap:',
+    '    /* spacing-allow: misplaced */',
+    '    6,',
+    '};',
+  ].join('\n');
+  assert.deepEqual([...scanSpacing(file, code)], [['N40|margin-top: 12px', 1], ['N40|gap: 6px', 1]]);
+});

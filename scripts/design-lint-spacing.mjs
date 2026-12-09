@@ -11,9 +11,9 @@ export const groupOf = (prop) => GROUPS.find(([, re]) => re.test(prop.toLowerCas
 
 // ---------- 파일 대상 ----------
 const SKIP = /(?:^|\/)(?:node_modules|\.next|e2e|e2e-q|q-contract|__tests__|scripts)\/|\.(?:test|spec|island-test|qc)\.tsx?$|\.d\.ts$/;
-export const spacingEligible = (file) => /^apps\/web\/.+\.(?:css|tsx)$/.test(file) && !SKIP.test(file);
+export const spacingEligible = (file) => /^apps\/web\/.+\.(?:css|tsx?)$/.test(file) && !SKIP.test(file);
 // next/og 이미지 생성 파일은 화면 CSS 가 아니고 satori 가 var() 를 읽지 못한다. 라우트·메타데이터 그림 파일 이름일 때만 뺀다.
-export const isOgImageFile = (file, text) => /\/(?:route|opengraph-image|twitter-image|icon|apple-icon)\.tsx$/.test(file) && /from\s+['"]next\/og['"]/.test(text);
+export const isOgImageFile = (file, text) => /\/(?:route|opengraph-image|twitter-image|icon|apple-icon)\.tsx?$/.test(file) && /from\s+['"]next\/og['"]/.test(text);
 
 // ---------- 수집 ----------
 // 한 파일에서 { uses: [{prop, group, value, line}], defs: [{name, value, line}] } 를 모은다.
@@ -36,10 +36,10 @@ const kebab = (name) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 // 그 밖의 객체(예: QR 코드의 { margin: 4 })는 스타일이 아니라서 보지 않는다.
 export function collectTsx(code, file) {
   const uses = []; const defs = [];
-  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, file.endsWith(".ts") ? ts.ScriptKind.TS : ts.ScriptKind.TSX);
   const declared = new Map(); // 이름 -> 초기값 노드들
   const roots = [];
-  const typedStyle = (type) => Boolean(type) && /CSSProperties/.test(type.getText(source));
+  const typedStyle = (type) => Boolean(type) && /\bCSSProperties\b/.test(type.getText(source));
   const index = (n) => {
     if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer) {
       if (!declared.has(n.name.text)) declared.set(n.name.text, []);
@@ -87,15 +87,16 @@ export function collectTsx(code, file) {
         if (ts.isSpreadAssignment(p)) { visitStyle(p.expression); continue; }
         if (ts.isShorthandPropertyAssignment(p)) {
           const name = p.name.text; const group = groupOf(kebab(name));
-          if (group) for (const init of declared.get(name) ?? []) for (const lit of literals(init)) push(kebab(name), group, lit);
+          if (group) for (const init of declared.get(name) ?? []) for (const lit of literals(init)) push(kebab(name), group, lit, p);
           continue;
         }
         if (!ts.isPropertyAssignment(p)) continue;
-        if (ts.isComputedPropertyName(p.name)) { visitStyle(p.initializer); continue; }
-        const raw = p.name.text ?? p.name.getText(source);
+        const key = ts.isComputedPropertyName(p.name) ? p.name.expression : p.name;
+        if (ts.isComputedPropertyName(p.name) && !ts.isStringLiteralLike(key)) { visitStyle(p.initializer); continue; }
+        const raw = key.text ?? key.getText(source);
         if (raw.startsWith('--')) { for (const lit of literals(p.initializer)) if (lit.text !== undefined) defs.push({ name: raw, value: lit.text, line: lineOf(lit.node), node: lit.node }); continue; }
         const prop = kebab(raw); const group = groupOf(prop);
-        if (group) for (const lit of literals(p.initializer)) push(prop, group, lit);
+        if (group) for (const lit of literals(p.initializer)) push(prop, group, lit, p);
         else if (ts.isObjectLiteralExpression(p.initializer)) visitStyle(p.initializer);
       }
       return;
@@ -108,10 +109,10 @@ export function collectTsx(code, file) {
     if (ts.isCallExpression(n)) { if (ts.isIdentifier(n.expression)) visitStyle(n.expression); for (const a of n.arguments) visitStyle(a); return; }
     if (ts.isFunctionLike(n)) for (const body of returnsOf(n)) visitStyle(body);
   };
-  function push(prop, group, lit) {
+  function push(prop, group, lit, declaration) {
     // React 는 단위 없는 숫자를 px 로 쓴다.
     const value = lit.text !== undefined ? lit.text : lit.number === 0 ? '0' : `${lit.number}px`;
-    uses.push({ prop, group, value, line: lineOf(lit.node), node: lit.node });
+    uses.push({ prop, group, value, line: lineOf(declaration), node: lit.node });
   }
   for (const root of roots) visitStyle(root);
   return { uses, defs };
@@ -120,6 +121,7 @@ export function collectTsx(code, file) {
 export function collect(file, code) {
   if (file.endsWith('.css')) return collectCss(code, file);
   if (isOgImageFile(file, code)) return { uses: [], defs: [] };
+  if (file.endsWith('.ts') && !/\bCSSProperties\b/.test(code)) return { uses: [], defs: [] };
   return collectTsx(code, file);
 }
 
