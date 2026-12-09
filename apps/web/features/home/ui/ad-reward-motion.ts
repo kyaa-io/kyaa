@@ -43,14 +43,14 @@ export function planCoins(start: Point, target: Point, viewport: { width: number
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const easeIn = (t: number) => 1 - Math.cos((t * Math.PI) / 2);
 
-/** 코인 하나의 `elapsed` 시점 위치·크기·불투명도. 아직 출발 전이거나 이미 닿았으면 null. */
+/** 코인 하나의 `elapsed` 시점 위치·크기·기울기 배율. 아직 출발 전이거나 비행이 끝났으면 null. */
 export function coinAt(plan: CoinPlan, index: number, start: Point, target: Point, targetSize: number, elapsed: number) {
   const { delay, burst, control } = plan.coins[index]!;
   const local = elapsed - delay;
   if (local < 0 || local >= BURST_MS + GATHER_MS) return null;
   if (local < BURST_MS) {
     const t = easeOut(local / BURST_MS);
-    return { x: start.x + (burst.x - start.x) * t, y: start.y + (burst.y - start.y) * t, size: plan.size * (0.45 + 0.55 * t), opacity: 1, progress: local / (BURST_MS + GATHER_MS) };
+    return { x: start.x + (burst.x - start.x) * t, y: start.y + (burst.y - start.y) * t, size: plan.size * (0.45 + 0.55 * t), tilt: 1, progress: local / (BURST_MS + GATHER_MS) };
   }
   const g = (local - BURST_MS) / GATHER_MS;
   const t = easeIn(g);
@@ -60,8 +60,8 @@ export function coinAt(plan: CoinPlan, index: number, start: Point, target: Poin
     y: u * u * burst.y + 2 * u * t * control.y + t * t * target.y,
     // 배지에 다가가는 만큼 배지 동전 크기로 줄어, 겹치는 순간에는 같은 크기다.
     size: plan.size + (targetSize - plan.size) * t,
-    // 배지 동전 크기로 줄어든 마지막 10%에만 사라진다. 그 전까지는 윤곽이 그대로 보인다.
-    opacity: g < 0.9 ? 1 : (1 - g) / 0.1,
+    // 배지에 다가갈수록 기울기가 0으로 줄어 앞면 그대로 배지 동전에 겹친다(겹치면 바로 감춘다).
+    tilt: 1 - t,
     progress: local / (BURST_MS + GATHER_MS),
   };
 }
@@ -135,7 +135,7 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
   const edgeColor = new THREE.Color(tokens.getPropertyValue("--color-coin").trim() || "#ffc83d").convertSRGBToLinear().multiplyScalar(0.45);
   const geometry = new THREE.CylinderGeometry(0.5, 0.5, 0.1, 40);
   const faceMaterial = new THREE.MeshBasicMaterial({ map: face, transparent: true });
-  const edgeMaterial = new THREE.MeshBasicMaterial({ color: edgeColor, transparent: true });
+  const edgeMaterial = new THREE.MeshBasicMaterial({ color: edgeColor });
   const shadowMaterial = new THREE.SpriteMaterial({ map: shade, transparent: true, depthWrite: false });
   try {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -151,15 +151,15 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
       const scene = new THREE.Scene();
       const coins = plan.coins.map((_, index) => {
         // 원기둥을 눕혀 앞면이 화면을 보게 한다. 흔들림(y축 기울기)에 옆면 두께가 드러난다.
-        const body = new THREE.Mesh(geometry, [edgeMaterial.clone(), faceMaterial.clone(), faceMaterial.clone()]);
+        const body = new THREE.Mesh(geometry, [edgeMaterial, faceMaterial, faceMaterial]);
         body.rotation.x = Math.PI / 2;
         const holder = new THREE.Group();
         holder.add(body);
-        const shadow = new THREE.Sprite(shadowMaterial.clone());
+        const shadow = new THREE.Sprite(shadowMaterial);
         shadow.renderOrder = -1;
         holder.visible = shadow.visible = false;
         scene.add(shadow, holder);
-        return { holder, body, shadow, phase: index * 0.9 };
+        return { holder, shadow, phase: index * 0.9 };
       });
       let badgePulsed = false;
       const startedAt = performance.now();
@@ -168,7 +168,7 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
           const elapsed = now - startedAt;
           const { target, size } = aim();
           let landed = elapsed >= BURST_MS + GATHER_MS;
-          coins.forEach(({ holder, body, shadow, phase }, index) => {
+          coins.forEach(({ holder, shadow, phase }, index) => {
             const state = coinAt(plan, index, start, target, size, elapsed);
             // 모이는 중인 코인이 배지 동전과 겹치기 시작하면 도착이다. 그 코인은 바로 사라져 배지 동전 하나만 남는다.
             const arrived = state !== null && elapsed - plan.coins[index]!.delay > BURST_MS && Math.hypot(state.x - target.x, state.y - target.y) < (state.size + size) / 2;
@@ -178,11 +178,9 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
             holder.position.set(state.x, height - state.y, 0);
             holder.scale.setScalar(state.size);
             // 날아가는 동안 좌우로 한 번 반 기울었다 돌아온다(옆으로 완전히 눕지는 않는다).
-            holder.rotation.set(0, 0.85 * Math.sin(Math.PI * 3 * state.progress + phase), 0.18 * Math.sin(phase));
+            holder.rotation.set(0, 0.85 * state.tilt * Math.sin(Math.PI * 3 * state.progress + phase), 0.18 * state.tilt * Math.sin(phase));
             shadow.position.set(state.x, height - state.y - state.size * 0.18, -50);
             shadow.scale.setScalar(state.size * 1.25);
-            (body.material as InstanceType<typeof THREE.MeshBasicMaterial>[]).forEach(material => { material.opacity = state.opacity; });
-            shadow.material.opacity = state.opacity;
           });
           if (!badgePulsed && landed) {
             badgePulsed = true;
@@ -194,10 +192,6 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
           else resolve();
         }
         frame(startedAt);
-      });
-      coins.forEach(({ body, shadow }) => {
-        (body.material as InstanceType<typeof THREE.MeshBasicMaterial>[]).forEach(material => material.dispose());
-        shadow.material.dispose();
       });
     } finally {
       canvas.remove();
