@@ -218,6 +218,18 @@ export function LiveHeroCarousel({
   }, []);
 
   useEffect(() => {
+    if (compact) return;
+    const restoreFirstSlide = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      emblaApi?.scrollTo(0, true);
+      setActiveIndex(0);
+      setTimerRevision(revision => revision + 1);
+    };
+    window.addEventListener("pageshow", restoreFirstSlide);
+    return () => window.removeEventListener("pageshow", restoreFirstSlide);
+  }, [compact, emblaApi]);
+
+  useEffect(() => {
     if (firstScreenSettled) return;
     return whenFirstScreenSettled(() => setFirstScreenSettled(true));
   }, [firstScreenSettled]);

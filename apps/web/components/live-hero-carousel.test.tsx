@@ -20,6 +20,15 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("hero visibility and independent pause reasons", () => {
+  it("returns to the first home banner when history restores the page", () => {
+    render(<LiveHeroCarousel homeBanners={[banner]} locale="ko" />);
+    expect(activeSlide()).toBe("1 / 2");
+    fireEvent.click(screen.getByRole("button", { name: "다음 배너" }));
+    expect(activeSlide()).toBe("2 / 2");
+    fireEvent(window, new PageTransitionEvent("pageshow", { persisted: true }));
+    expect(activeSlide()).toBe("1 / 2");
+  });
+
   it("stops autoplay after manual navigation", () => {
     render(<LiveHeroCarousel homeBanners={[banner]} locale="ko" />);
     fireEvent.click(screen.getByRole("button", { name: "다음 배너" }));
