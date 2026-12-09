@@ -1,0 +1,5 @@
+{
+  "path": "/pages/groups",
+  "changes": ["모임 목록의 긴 광고 배너에서 동전과 받을 포인트가 온전히 보입니다. 배너가 여러 개일 때는 보상 표시와 넘김 버튼을 양쪽에 나눠 배치했습니다.", "예시 데이터로 만든 확인용 화면입니다."],
+  "images": ["release-notes/images/2026-12-10-group-banner-badge.png"]
+}

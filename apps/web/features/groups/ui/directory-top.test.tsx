@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -289,4 +290,18 @@ it.each([true, false])("claims a sponsored directory banner only after click (st
     method: "POST", body: JSON.stringify({ bannerId: ad.id }), keepalive: true,
   });
   await waitFor(() => expect(within(link).getByRole("status")).toHaveAttribute("data-ad-reward", "received"));
+});
+
+it("keeps strip artwork sizing off the reward coin", async () => {
+  const ad = { ...banner(true), category: "ad" as const };
+  render(<AdRewardReleaseProvider enabled><ThinCarousel locale="ko" banners={[ad]} /></AdRewardReleaseProvider>);
+  const coin = (await screen.findByRole("status")).querySelector("img")!;
+  const link = screen.getByRole("link");
+  link.classList.add("thinFull");
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(readFileSync("features/groups/ui/directory-top.module.css", "utf8"));
+  const fillRules = Array.from(sheet.cssRules).filter((rule): rule is CSSStyleRule =>
+    rule instanceof CSSStyleRule && rule.style.width === "100%" && rule.style.height === "100%");
+  expect(fillRules.some(rule => link.querySelector("picture img")!.matches(rule.selectorText))).toBe(true);
+  expect(fillRules.some(rule => coin.matches(rule.selectorText))).toBe(false);
 });
