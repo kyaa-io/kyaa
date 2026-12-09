@@ -74,7 +74,7 @@ it("keeps the link working when the reward call fails", async () => {
   const { container } = render(<ThinBanner banner={banner()} locale="ko" />);
   await waitFor(() => expect(container.querySelector("[data-ad-reward=points]")).toBeInTheDocument());
   const link = screen.getByRole("link");
-  expect(fireEvent.click(link)).toBe(true);
+  expect(fireEvent.click(link)).toBe(false);
   await waitFor(() => expect(posts()).toHaveLength(1));
   expect(container.querySelector("[data-ad-reward=points]")).toBeInTheDocument();
 });

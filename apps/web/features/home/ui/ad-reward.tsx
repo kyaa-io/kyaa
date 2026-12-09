@@ -30,7 +30,7 @@ type AdRewardMark = { kind: "points" | "received"; points: number } | null;
 
 /**
  * The reward of one ad banner. `claim` is the banner link's click handler: a signed-in member's first click of the day asks the server
- * to pay; it never stops the link, and a failed call leaves the badge as it was. A signed-out viewer is shown the reward and earns nothing.
+ * to pay; eligible external navigation waits briefly for a confirmed award. A signed-out viewer is shown the reward and earns nothing.
  */
 export function useAdReward(banner: Pick<HomeBanner, "id" | "category" | "placement">) {
   const released = useAdRewardRelease();
@@ -51,6 +51,7 @@ export function useAdReward(banner: Pick<HomeBanner, "id" | "category" | "placem
   const todayData = today?.ownerKey === ownerKey ? today.data : null;
   const [paid, setPaid] = useState<{ ownerKey: string; bannerId: string; points: number }>();
   const sending = useRef(false);
+  const navigating = useRef(false);
   const received = paid?.ownerKey === ownerKey && paid.bannerId === banner.id
     ? paid.points
     : todayData?.claimed.includes(banner.id) ? todayData.points : null;
@@ -59,32 +60,42 @@ export function useAdReward(banner: Pick<HomeBanner, "id" | "category" | "placem
       : received !== null ? { kind: "received", points: received }
         : todayData && todayData.remaining > 0 ? { kind: "points", points: todayData.points } : null;
   const claim = useCallback((event?: React.MouseEvent<HTMLAnchorElement>) => {
+    if (navigating.current && event && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      return;
+    }
     if (!rewarded || !ready || !authenticated || received !== null || sending.current) return;
     sending.current = true;
     const anchor = event?.currentTarget;
     const defer = anchor && event && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && /^https?:$/.test(anchor.protocol) && anchor.origin !== location.origin && todayData && todayData.remaining > 0;
-    const reduced = defer && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const motion = defer ? import("./ad-reward-motion") : null;
+    const reduced = defer && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
     let finished = false;
     let timer: number;
     function leave() {
       if (!defer || finished) return;
       finished = true;
+      navigating.current = false;
       window.clearTimeout(timer);
       location.assign(anchor.href);
     }
     if (defer) {
+      navigating.current = true;
       deferredNavigations.add(event.nativeEvent);
       event.preventDefault();
       timer = window.setTimeout(leave, reduced ? 290 : 1150);
     }
     void request(TODAY_PATH, { method: "POST", body: JSON.stringify({ bannerId: banner.id }), keepalive: true })
-      .then(async value => { const result = adRewardResultSchema.safeParse(value); if (result.success && result.data.points > 0) { todayReads.delete(ownerKey); setPaid({ ownerKey, bannerId: banner.id, points: result.data.points });
-        if (motion && !result.data.replayed && !result.data.capped) {
-          const module = await motion;
+      .then(async value => {
+        const result = adRewardResultSchema.safeParse(value);
+        if (!result.success || result.data.points <= 0) return;
+        todayReads.delete(ownerKey);
+        setPaid({ ownerKey, bannerId: banner.id, points: result.data.points });
+        if (defer && !result.data.replayed && !result.data.capped) {
+          const module = await import("./ad-reward-motion");
           if (!finished) await module.showReward(result.data.points, Boolean(reduced), anchor!);
         }
-      } })
+      })
       .catch(() => undefined)
       .finally(() => { sending.current = false; leave(); });
   }, [authenticated, banner.id, received, ownerKey, ready, request, rewarded, todayData]);

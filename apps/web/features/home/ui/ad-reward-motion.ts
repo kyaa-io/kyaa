@@ -4,7 +4,7 @@ export async function showReward(points: number, reduced: boolean, anchor: HTMLA
   const box = anchor.getBoundingClientRect();
   const group = document.createElement("div");
   group.setAttribute("role", "status");
-  group.style.cssText = "position:fixed;z-index:9999;pointer-events:none;display:flex;align-items:center;gap:4px;font-weight:700;background:var(--color-surface,white);border-radius:24px;padding:6px 12px;transform:translate(-50%,-50%)";
+  group.style.cssText = "position:fixed;z-index:9999;pointer-events:none;display:flex;align-items:center;gap:4px;font-weight:700;background:var(--color-coin);color:var(--color-coin-ink);border-radius:24px;padding:6px 12px;transform:translate(-50%,-50%)";
   group.style.left = Math.max(60, Math.min(innerWidth - 60, box.left + box.width / 2)) + "px";
   group.style.top = Math.max(68, Math.min(innerHeight - 32, box.top + box.height / 2)) + "px";
   const coin = new Image(28, 28);
