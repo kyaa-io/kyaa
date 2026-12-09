@@ -27,7 +27,7 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
   const badgeBox = badge?.getBoundingClientRect();
   const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
   const target = badgeBox
-    ? { x: clamp(badgeBox.left + badgeBox.width / 2, left, left + width), y: clamp(badgeBox.top + badgeBox.height / 2, top, top + height) }
+    ? { x: clamp(badgeBox.left - left > left + width - badgeBox.right ? badgeBox.left - COIN_PX / 2 : badgeBox.right + COIN_PX / 2, left, left + width), y: clamp(badgeBox.top + badgeBox.height / 2, top, top + height) }
     : { x: left + COIN_PX, y: top + COIN_PX };
 
   const THREE = await import("three");
@@ -54,7 +54,8 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
       camera.position.z = 2;
       const scene = new THREE.Scene();
       const local = (p: Point) => ({ x: p.x - left, y: height - (p.y - top) });
-      const from = local(start);
+      const side = badgeBox && target.x < badgeBox.left ? -1 : 1;
+      const from = local({ x: target.x + side * clamp((start.x - target.x) * side, 0, 112), y: clamp(start.y, target.y, target.y + 64) });
       const to = local(target);
       const mid = Math.min(height - COIN_PX, Math.max(from.y, to.y) + 48);
       const coins = Array.from({ length: COINS }, (_, index) => {
@@ -63,7 +64,7 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
         scene.add(sprite);
         // 가운데 코인이 가장 높이 오르고 양옆 코인은 좌우로 벌어졌다가 모인다.
         const spread = (index - (COINS - 1) / 2) * 34;
-        return { sprite, delay: index * STAGGER_MS, control: { x: from.x + spread, y: mid + (index % 2) * 18 } };
+        return { sprite, delay: index * STAGGER_MS, control: { x: to.x + side * Math.max(0, (from.x + spread - to.x) * side), y: mid + (index % 2) * 18 } };
       });
       let badgePulsed = false;
       const startedAt = performance.now();
