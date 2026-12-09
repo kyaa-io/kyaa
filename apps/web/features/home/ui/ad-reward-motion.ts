@@ -57,23 +57,28 @@ export function coinAt(plan: CoinPlan, index: number, start: Point, target: Poin
   return {
     x: u * u * burst.x + 2 * u * t * control.x + t * t * target.x,
     y: u * u * burst.y + 2 * u * t * control.y + t * t * target.y,
-    size: plan.size + (targetSize - plan.size) * t * t,
+    // 배지에 다가가는 만큼 배지 동전 크기로 줄어, 겹치는 순간에는 같은 크기다.
+    size: plan.size + (targetSize - plan.size) * t,
     // 배지 동전 크기로 줄어든 마지막 10%에만 사라진다. 그 전까지는 윤곽이 그대로 보인다.
     opacity: g < 0.9 ? 1 : (1 - g) / 0.1,
     progress: local / (BURST_MS + GATHER_MS),
   };
 }
 
-/** 동전 앞면: 얇은 흰 테두리 안에 마일리지 동전 그림. 노란 광고 사진 위에서도 동전 가장자리가 보인다. */
-function faceCanvas(coin: HTMLImageElement) {
+/** 동전 앞면: 짙은 동전 잉크 외곽선 → 얇은 흰 테두리 → 마일리지 동전 그림. 노란·흰 바탕 어디서나 동전 가장자리가 보인다. */
+function faceCanvas(coin: HTMLImageElement, ink: string) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 256;
   const context = canvas.getContext("2d")!;
-  context.fillStyle = "#fff";
+  context.fillStyle = ink;
   context.beginPath();
   context.arc(128, 128, 128, 0, Math.PI * 2);
   context.fill();
-  const inset = 16;
+  context.fillStyle = "#fff";
+  context.beginPath();
+  context.arc(128, 128, 116, 0, Math.PI * 2);
+  context.fill();
+  const inset = 24;
   // 원기둥 윗면의 UV는 그림을 시계 방향으로 90° 돌려 붙인다. 미리 반대로 돌려 M이 바로 선다.
   context.translate(128, 128);
   context.rotate(-Math.PI / 2);
@@ -121,7 +126,7 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
   await coin.decode();
   const tokens = getComputedStyle(document.documentElement);
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-  const face = new THREE.CanvasTexture(faceCanvas(coin));
+  const face = new THREE.CanvasTexture(faceCanvas(coin, tokens.getPropertyValue("--color-coin-ink").trim() || "#4a3500"));
   face.colorSpace = THREE.SRGBColorSpace;
   face.anisotropy = 4;
   const shade = new THREE.CanvasTexture(shadowCanvas());
@@ -161,10 +166,13 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
         function frame(now: number) {
           const elapsed = now - startedAt;
           const { target, size } = aim();
+          let landed = elapsed >= BURST_MS + GATHER_MS;
           coins.forEach(({ holder, body, shadow, phase }, index) => {
             const state = coinAt(plan, index, start, target, size, elapsed);
             holder.visible = shadow.visible = state !== null;
             if (!state) return;
+            // 모이는 중인 코인이 배지 동전과 겹치기 시작하면 도착으로 본다.
+            if (elapsed - plan.coins[index]!.delay > BURST_MS && Math.hypot(state.x - target.x, state.y - target.y) < (state.size + size) / 2) landed = true;
             holder.position.set(state.x, height - state.y, 0);
             holder.scale.setScalar(state.size);
             // 날아가는 동안 좌우로 한 번 반 기울었다 돌아온다(옆으로 완전히 눕지는 않는다).
@@ -174,7 +182,7 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
             (body.material as InstanceType<typeof THREE.MeshBasicMaterial>[]).forEach(material => { material.opacity = state.opacity; });
             shadow.material.opacity = state.opacity;
           });
-          if (!badgePulsed && elapsed >= BURST_MS + GATHER_MS) {
+          if (!badgePulsed && landed) {
             badgePulsed = true;
             onArrive?.();
             badge?.animate([{ transform: "scale(1)" }, { transform: "scale(1.16)" }, { transform: "scale(1)" }], { duration: parseFloat(tokens.getPropertyValue("--motion-slow")), easing: tokens.getPropertyValue("--motion-easing").trim() });
