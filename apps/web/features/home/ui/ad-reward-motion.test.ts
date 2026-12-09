@@ -14,8 +14,8 @@ describe("ad reward coin plan", () => {
     expect(coinSize(1440)).toBeLessThanOrEqual(36);
   });
 
-  it("keeps the whole flight within 1.2 seconds with a 40–70ms stagger", () => {
-    expect(TOTAL_MS).toBeLessThanOrEqual(1200);
+  it("keeps the whole flight within the 600ms reward token with a 40–70ms stagger", () => {
+    expect(TOTAL_MS).toBeLessThanOrEqual(600);
     expect(STAGGER_MS).toBeGreaterThanOrEqual(40);
     expect(STAGGER_MS).toBeLessThanOrEqual(70);
   });
@@ -38,9 +38,9 @@ describe("ad reward coin plan", () => {
     const plan = planCoins(start, target, viewport);
     plan.coins.forEach((coin, index) => {
       expect(coinAt(plan, index, start, target, 16, coin.delay)).toMatchObject({ x: start.x, y: start.y });
-      const last = coinAt(plan, index, start, target, 16, coin.delay + 519.9)!;
+      const last = coinAt(plan, index, start, target, 16, coin.delay + 439.9)!;
       expect(Math.hypot(last.x - target.x, last.y - target.y)).toBeLessThan(1);
-      expect(coinAt(plan, index, start, target, 16, coin.delay + 520)).toBeNull();
+      expect(coinAt(plan, index, start, target, 16, coin.delay + 440)).toBeNull();
     });
   });
 });

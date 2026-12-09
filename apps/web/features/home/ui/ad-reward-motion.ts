@@ -2,11 +2,11 @@ import { REWARD_ICON_SRC } from "@/components/fan-ui/reward-icon";
 import styles from "./ad-reward-motion.module.css";
 
 // 코인 5개가 눌린 자리에서 부채꼴로 튀어 올랐다가 각자 다른 포물선으로 광고 카드의 보상 배지 동전에 빨려 든다.
-// 코인은 50ms 간격으로 출발해 200ms 오르고 320ms 모인다(전체 720ms). 첫 코인이 닿으면 배지가 --motion-slow 동안 한 번 커졌다 돌아온다.
+// 코인은 40ms 간격으로 출발해 160ms 오르고 280ms 모인다(전체 600ms = --motion-reward). 첫 코인이 닿으면 배지가 --motion-slow 동안 한 번 커졌다 돌아온다.
 const COINS = 5;
-export const BURST_MS = 200;
-export const GATHER_MS = 320;
-export const STAGGER_MS = 50;
+export const BURST_MS = 160;
+export const GATHER_MS = 280;
+export const STAGGER_MS = 40;
 export const TOTAL_MS = BURST_MS + GATHER_MS + STAGGER_MS * (COINS - 1);
 // 위로 펼치는 각도(화면 좌표, -90°가 정위), 반지름 배율, 모일 때 솟는 높이(코인 지름 배수). 코인마다 달라 궤적이 겹치지 않는다.
 const FAN_DEG = [-155, -122, -90, -58, -25];
