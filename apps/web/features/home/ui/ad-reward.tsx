@@ -99,11 +99,14 @@ export function useAdReward(banner: Pick<HomeBanner, "id" | "category" | "placem
         const result = adRewardResultSchema.safeParse(value);
         if (!result.success || result.data.points <= 0) return;
         todayReads.delete(ownerKey);
-        setPaid({ ownerKey, bannerId: banner.id, points: result.data.points });
+        const award = () => setPaid({ ownerKey, bannerId: banner.id, points: result.data.points });
+        // 코인이 날아가는 동안 배지는 '광고 +N'을 유지하고, 첫 코인이 배지 동전에 닿을 때 '+N 받음'으로 바뀐다.
+        const coins = defer && !reduced && !finished && !result.data.replayed && !result.data.capped ? await motion : null;
+        if (!coins) award();
         if (!defer || result.data.replayed || result.data.capped) return;
         // 동작 줄이기: 코인 없이 배지가 '받음'으로 바뀐 채 잠깐 보인 뒤 이동한다.
         if (reduced) await new Promise(resolve => setTimeout(resolve, REDUCED_HOLD_MS));
-        else if (!finished) await (await motion)?.showReward(origin, anchor!);
+        else if (coins) await coins.showReward(origin, anchor!, award).finally(award);
       })
       .catch(() => undefined)
       .finally(() => { sending.current = false; leave(); });

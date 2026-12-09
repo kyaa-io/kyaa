@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render as renderPlain, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as renderPlain, screen, waitFor } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -136,7 +136,7 @@ describe("leaving for the ad after a paid click", () => {
     expect(fireEvent.click(screen.getByRole("link"), { clientX: 120, clientY: 80 })).toBe(false);
     expect(assign).not.toHaveBeenCalled();
     await waitFor(() => expect(assign).toHaveBeenCalledWith("https://shop.example/"));
-    expect(showReward).toHaveBeenCalledWith({ x: 120, y: 80 }, screen.getByRole("link"));
+    expect(showReward).toHaveBeenCalledWith({ x: 120, y: 80 }, screen.getByRole("link"), expect.any(Function));
     expect(assign).toHaveBeenCalledTimes(1);
     expect(posts()).toHaveLength(1);
   });
@@ -146,7 +146,7 @@ describe("leaving for the ad after a paid click", () => {
     await open();
     fireEvent.click(screen.getByRole("link"), { clientX: 0, clientY: 0 });
     await waitFor(() => expect(assign).toHaveBeenCalled());
-    expect(showReward).toHaveBeenCalledWith(null, screen.getByRole("link"));
+    expect(showReward).toHaveBeenCalledWith(null, screen.getByRole("link"), expect.any(Function));
   });
 
   it("ignores a second click while the first is still on its way", async () => {
@@ -159,6 +159,21 @@ describe("leaving for the ad after a paid click", () => {
     expect(fireEvent.click(screen.getByRole("link"))).toBe(false);
     expect(posts()).toHaveLength(1);
     expect(assign).not.toHaveBeenCalled();
+    finish();
+    await waitFor(() => expect(assign).toHaveBeenCalledTimes(1));
+  });
+
+  it("keeps the offer on the badge while the coins fly and shows it received when the first coin lands", async () => {
+    let land: () => void = () => undefined;
+    let finish: () => void = () => undefined;
+    vi.mocked(showReward).mockImplementation((_origin, _anchor, onArrive) => new Promise<void>(resolve => { land = onArrive!; finish = resolve; }));
+    state.post.mockResolvedValue({ points: 5, capped: false, reason: null, replayed: false });
+    const { container } = await open();
+    fireEvent.click(screen.getByRole("link"));
+    await waitFor(() => expect(showReward).toHaveBeenCalled());
+    expect(container.querySelector("[data-ad-reward=points]")).toBeInTheDocument();
+    act(() => land());
+    await waitFor(() => expect(container.querySelector("[data-ad-reward=received]")).toHaveTextContent("+5 받음"));
     finish();
     await waitFor(() => expect(assign).toHaveBeenCalledTimes(1));
   });

@@ -38,9 +38,9 @@ describe("ad reward coin plan", () => {
     const plan = planCoins(start, target, viewport);
     plan.coins.forEach((coin, index) => {
       expect(coinAt(plan, index, start, target, 16, coin.delay)).toMatchObject({ x: start.x, y: start.y });
-      const last = coinAt(plan, index, start, target, 16, coin.delay + 439.9)!;
+      const last = coinAt(plan, index, start, target, 16, coin.delay + 399.9)!;
       expect(Math.hypot(last.x - target.x, last.y - target.y)).toBeLessThan(1);
-      expect(coinAt(plan, index, start, target, 16, coin.delay + 440)).toBeNull();
+      expect(coinAt(plan, index, start, target, 16, coin.delay + 400)).toBeNull();
     });
   });
 });

@@ -2,11 +2,11 @@ import { REWARD_ICON_SRC } from "@/components/fan-ui/reward-icon";
 import styles from "./ad-reward-motion.module.css";
 
 // 코인 5개가 눌린 자리에서 부채꼴로 튀어 올랐다가 각자 다른 포물선으로 광고 카드의 보상 배지 동전에 빨려 든다.
-// 코인은 40ms 간격으로 출발해 160ms 오르고 280ms 모인다(전체 600ms = --motion-reward). 첫 코인이 닿으면 배지가 --motion-slow 동안 한 번 커졌다 돌아온다.
+// 코인은 50ms 간격으로 출발해 160ms 오르고 240ms 모인다(전체 600ms = --motion-reward). 첫 코인이 닿으면 배지가 '받음'으로 바뀌고 --motion-slow 동안 한 번 커졌다 돌아온다.
 const COINS = 5;
 export const BURST_MS = 160;
-export const GATHER_MS = 280;
-export const STAGGER_MS = 40;
+export const GATHER_MS = 240;
+export const STAGGER_MS = 50;
 export const TOTAL_MS = BURST_MS + GATHER_MS + STAGGER_MS * (COINS - 1);
 // 위로 펼치는 각도(화면 좌표, -90°가 정위), 반지름 배율, 모일 때 솟는 높이(코인 지름 배수). 코인마다 달라 궤적이 겹치지 않는다.
 const FAN_DEG = [-155, -122, -90, -58, -25];
@@ -58,7 +58,8 @@ export function coinAt(plan: CoinPlan, index: number, start: Point, target: Poin
     x: u * u * burst.x + 2 * u * t * control.x + t * t * target.x,
     y: u * u * burst.y + 2 * u * t * control.y + t * t * target.y,
     size: plan.size + (targetSize - plan.size) * t * t,
-    opacity: g < 0.8 ? 1 : (1 - g) / 0.2,
+    // 배지 동전 크기로 줄어든 마지막 10%에만 사라진다. 그 전까지는 윤곽이 그대로 보인다.
+    opacity: g < 0.9 ? 1 : (1 - g) / 0.1,
     progress: local / (BURST_MS + GATHER_MS),
   };
 }
@@ -93,8 +94,8 @@ function shadowCanvas() {
   return canvas;
 }
 
-/** `origin`은 눌린 화면 좌표다. 키보드로 눌렀거나 카드 밖이면 카드 가운데에서 시작한다. */
-export async function showReward(origin: Point | null, anchor: HTMLAnchorElement) {
+/** `origin`은 눌린 화면 좌표다. 키보드로 눌렀거나 카드 밖이면 카드 가운데에서 시작한다. `onArrive`는 첫 코인이 배지 동전에 닿을 때 한 번 불린다. */
+export async function showReward(origin: Point | null, anchor: HTMLAnchorElement, onArrive?: () => void) {
   const box = anchor.getBoundingClientRect();
   const width = innerWidth;
   const height = innerHeight;
@@ -106,11 +107,13 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
   const inside = (p: Point) => p.x >= left && p.x <= right && p.y >= top && p.y <= bottom;
   const start = origin && inside(origin) ? origin : { x: (left + right) / 2, y: (top + bottom) / 2 };
   const badge = anchor.querySelector<HTMLElement>("[data-earn-badge]");
-  // 도착점은 '+N 받음' 배지의 동전 그림이다. 코인은 그 크기로 줄며 동전 속으로 사라진다.
-  const icon = (badge?.querySelector("img") ?? badge)?.getBoundingClientRect();
-  const target = icon ? { x: icon.left + icon.width / 2, y: icon.top + icon.height / 2 } : { x: right - 24, y: top + 24 };
-  const targetSize = icon ? Math.max(12, icon.width) : 16;
-  const plan = planCoins(start, target, { width, height });
+  // 도착점은 배지의 동전 그림이다. 코인은 그 크기로 줄며 동전 속으로 사라진다.
+  // 첫 코인이 닿으면 글자가 '+N 받음'으로 바뀌며 배지 폭이 달라지므로 매 프레임 다시 읽는다.
+  const aim = () => {
+    const icon = anchor.querySelector("[data-earn-badge] img")?.getBoundingClientRect();
+    return icon ? { target: { x: icon.left + icon.width / 2, y: icon.top + icon.height / 2 }, size: Math.max(12, icon.width) } : { target: { x: right - 24, y: top + 24 }, size: 16 };
+  };
+  const plan = planCoins(start, aim().target, { width, height });
 
   const THREE = await import("three");
   const coin = new Image();
@@ -123,7 +126,7 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
   face.anisotropy = 4;
   const shade = new THREE.CanvasTexture(shadowCanvas());
   // 옆면은 디자인 토큰 동전색을 한 단계 어둡게 해 두께가 보이게 한다.
-  const edgeColor = new THREE.Color(tokens.getPropertyValue("--color-coin").trim() || "#ffc83d").convertSRGBToLinear().multiplyScalar(0.62);
+  const edgeColor = new THREE.Color(tokens.getPropertyValue("--color-coin").trim() || "#ffc83d").convertSRGBToLinear().multiplyScalar(0.45);
   const geometry = new THREE.CylinderGeometry(0.5, 0.5, 0.1, 40);
   const faceMaterial = new THREE.MeshBasicMaterial({ map: face, transparent: true });
   const edgeMaterial = new THREE.MeshBasicMaterial({ color: edgeColor, transparent: true });
@@ -157,8 +160,9 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
       await new Promise<void>(resolve => {
         function frame(now: number) {
           const elapsed = now - startedAt;
+          const { target, size } = aim();
           coins.forEach(({ holder, body, shadow, phase }, index) => {
-            const state = coinAt(plan, index, start, target, targetSize, elapsed);
+            const state = coinAt(plan, index, start, target, size, elapsed);
             holder.visible = shadow.visible = state !== null;
             if (!state) return;
             holder.position.set(state.x, height - state.y, 0);
@@ -172,6 +176,7 @@ export async function showReward(origin: Point | null, anchor: HTMLAnchorElement
           });
           if (!badgePulsed && elapsed >= BURST_MS + GATHER_MS) {
             badgePulsed = true;
+            onArrive?.();
             badge?.animate([{ transform: "scale(1)" }, { transform: "scale(1.16)" }, { transform: "scale(1)" }], { duration: parseFloat(tokens.getPropertyValue("--motion-slow")), easing: tokens.getPropertyValue("--motion-easing").trim() });
           }
           renderer.render(scene, camera);
