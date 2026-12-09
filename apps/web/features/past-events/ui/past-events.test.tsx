@@ -21,12 +21,12 @@ it("제보 196513: 지난 이벤트 카드는 실제 사진만 쓰고 진행 상
     const sources = [...card.querySelectorAll("img")].map(img => img.getAttribute("src"));
     expect(sources).toEqual(event.images.map(image => image.src));
     expect(sources.join(" ")).not.toContain("/images/past-events/");
-    // 신규 가입 래플만 Live, 나머지는 완료. 숏츠 줄은 더 이상 카드 안에 없다.
+    // 신규 가입 래플만 Live, 나머지는 완료.
     expect(card.getAttribute("data-past-event-status")).toBe(event.key === "signup-raffle" ? "live" : "done");
     expect(within(card).getByText(event.key === "signup-raffle" ? "Live" : "완료")).toBeTruthy();
-    expect(within(card).queryByRole("link", { name: /숏츠/ })).toBeNull();
+    expect(Boolean(within(card).queryByRole("link", { name: /바이럴 숏츠 보기/ }))).toBe(["runmusic", "kyaa-wave"].includes(event.key));
   }
-  expect(container.querySelectorAll("[data-past-event-viral]")).toHaveLength(0);
+  expect(container.querySelectorAll("[data-past-event-viral]")).toHaveLength(2);
 });
 
 it("제보 196513·196554: 출연 숏츠·릴스는 광고 릴스와 지정된 행사 게시물을 실제 주소와 썸네일로 새 창에 잇는다", () => {

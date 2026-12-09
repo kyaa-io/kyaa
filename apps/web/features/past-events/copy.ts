@@ -1,9 +1,10 @@
 import type { AppLocale } from "@/i18n/locales";
 import type { PastEventKey, PastEventMetricKind } from "./domain";
 
-type Section = "past" | "done" | "live" | "shorts" | "brands" | "inquire" | "ad" | "loadError" | "retry" | "showLess" | "instagramAsOf";
+type Section = "past" | "watchViral" | "done" | "live" | "shorts" | "brands" | "inquire" | "ad" | "loadError" | "retry" | "showLess" | "instagramAsOf";
 
 const sections: Record<Section, Record<AppLocale, string>> = {
+  watchViral: { ko: "바이럴 숏츠 보기", en: "Watch viral shorts", ja: "バイラルショートを見る", "zh-Hans": "观看热门短视频", "zh-Hant": "觀看熱門短影音", es: "Ver shorts virales", id: "Lihat shorts viral", vi: "Xem Shorts lan truyền", th: "ดูคลิปไวรัล", pt: "Ver shorts virais", fr: "Voir les shorts viraux", ru: "Смотреть вирусные шортсы", mn: "Вирал богино бичлэг үзэх" },
   past: { ko: "지난 이벤트", en: "Past events", ja: "過去のイベント", "zh-Hans": "往期活动", "zh-Hant": "往期活動", es: "Eventos anteriores", id: "Event sebelumnya", vi: "Sự kiện đã qua", th: "กิจกรรมที่ผ่านมา", pt: "Eventos anteriores", fr: "Événements passés", ru: "Прошедшие события", mn: "Өмнөх арга хэмжээ" },
   done: { ko: "완료", en: "Ended", ja: "終了", "zh-Hans": "已结束", "zh-Hant": "已結束", es: "Finalizado", id: "Selesai", vi: "Đã kết thúc", th: "สิ้นสุดแล้ว", pt: "Encerrado", fr: "Terminé", ru: "Завершено", mn: "Дууссан" },
   live: { ko: "Live", en: "Live", ja: "Live", "zh-Hans": "Live", "zh-Hant": "Live", es: "Live", id: "Live", vi: "Live", th: "Live", pt: "Live", fr: "Live", ru: "Live", mn: "Live" },

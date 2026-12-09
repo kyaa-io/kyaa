@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { withPostThumbnails } from "@/server/search/post-thumbnails";
 import { HomeNoticeRepository } from "@/server/home-notice/home-notice-repository";
-import { fanPostThumbnail, feedItemThumbnail, groupPostThumbnail, isVideoCover, noticeThumbnail, popularPostThumbnail, postMediaSchema, postMediaThumbnail } from "./post-thumbnail";
+import { fanPostThumbnail, feedItemThumbnail, groupMediaThumbnail, groupPostThumbnail, isVideoCover, noticeThumbnail, popularPostThumbnail, postMediaSchema, postMediaThumbnail } from "./post-thumbnail";
 import type { FeedItem } from "./feed";
 
 vi.mock("server-only", () => ({}));
@@ -21,6 +21,11 @@ describe("post list thumbnails", () => {
     expect(fanPostThumbnail({ visibility: "members", assets: [{ id: "a" }] })).toBeNull();
     expect(groupPostThumbnail({ visibility: "members", assets: [{ id: "a" }] })).toBeNull();
     expect(groupPostThumbnail({ visibility: "public", assets: [{ id: "a" }] })).toBe("/api/groups/media/a?variant=thumbnail");
+  });
+  it("prefers an attached photo when a video appears earlier in a group or notice", () => {
+    expect(groupPostThumbnail({ visibility: "public", assets: [{ id: "v", kind: "video" }, { id: "a", kind: "image" }] })).toBe(groupMediaThumbnail("a"));
+    const photo = "/images/notices/notice-winner.webp";
+    expect(noticeThumbnail(doc({ type: "noticeMedia", attrs: { src: "https://youtu.be/abcdefghijk" } }, image(photo)))).toBe(photo);
   });
   it("takes the first media of a notice body in reading order", () => {
     const body = doc(

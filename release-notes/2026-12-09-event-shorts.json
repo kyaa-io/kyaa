@@ -1,0 +1,10 @@
+{
+  "path": "/benefits",
+  "changes": [
+    "런앤뮤직과 KYAA WAVE의 지난 이벤트 카드에서 행사 영상을 바로 열 수 있어요.",
+    "홈 배너의 좌우 끝을 누르면 배너 링크가 열려요. 화살표를 누르면 배너만 바뀌어요.",
+    "사진과 영상이 함께 있는 모임 글과 공지에서는 목록에 사진을 먼저 보여줘요.",
+    "사진은 예시 데이터로 확인한 로컬 굿즈 화면이에요."
+  ],
+  "images": ["release-notes/images/2026-12-09-event-shorts-390.png", "release-notes/images/2026-12-09-event-shorts-1440.png"]
+}
