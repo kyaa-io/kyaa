@@ -1,5 +1,6 @@
 "use client";
 
+import { deferredNavigations } from "./deferred-navigation";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { decorateOutboundUrl, outboundCampaign, outboundKindSchema, outboundPlacementSchema, outboundTrackingAllowed } from "../domain/outbound-link";
@@ -80,7 +81,7 @@ export function trackOutboundLinks(root: Document, pathname: string) {
   const observer = new MutationObserver(scan);
   observer.observe(root.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-ad-banner", "href", "download", "data-outbound-campaign", "data-outbound-placement", "data-outbound-kind", "data-outbound-tracking"] });
   function click(event: MouseEvent) {
-    if (event.defaultPrevented || (event.type === "auxclick" ? event.button !== 1 : event.button !== 0)) return;
+    if ((event.defaultPrevented && !deferredNavigations.has(event)) || (event.type === "auxclick" ? event.button !== 1 : event.button !== 0)) return;
     const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
     if (!anchor) return;
     const result = decorate(anchor);
