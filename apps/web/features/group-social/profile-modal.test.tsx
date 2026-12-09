@@ -186,6 +186,8 @@ describe("public card (261107-2 C2)", () => {
     mock.data = profile({ card });
     const rankingStats = [{ key: "tier", label: "등급", value: "골드 I" }, { key: "favorite", label: "최애", value: "엘리나", href: "/elina?locale=ko" }, { key: "tickets", label: "응모권", value: "86" }, { key: "attendance", label: "출석일", value: "21" }, { key: "posts", label: "게시글", value: "102" }];
     render(<ProfileModal person={{ ...person, tier: "Gold", rankingStats }} locale="ko" onClose={vi.fn()}/>);
+    expect(screen.queryByText("출석일")).toBeNull();
+    expect(screen.queryByText("게시글")).toBeNull();
     expect(screen.queryByText("골드 · 최애 엘리나")).toBeNull();
     expect(screen.getAllByText("엘리나")).toHaveLength(1);
     expect(screen.getByRole("link", { name: /엘리나/ })).toHaveAttribute("href", "/elina?locale=ko");
@@ -241,7 +243,7 @@ describe("B6: opened from content, the menu, and logging in", () => {
     Object.defineProperty(window, "location", { configurable: true, value: { ...original, href: "https://kyaa.test/c/x/community/1?locale=ko", assign } });
     try {
       render(<ProfileModal person={{ ref, nickname: "별빛", avatarUrl: null }} locale="ko" onClose={vi.fn()}/>);
-      expect(screen.getByText("한 줄 소개")).toBeVisible();
+      expect(screen.queryByText("한 줄 소개")).toBeNull();
       expect(screen.queryByRole("button", { name: "더 보기" })).toBeNull();
       fireEvent.click(dm());
       await waitFor(() => expect(assign).toHaveBeenCalled());

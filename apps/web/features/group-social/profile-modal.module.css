@@ -29,7 +29,7 @@
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border: 1px solid var(--color-line); border-radius: var(--radius-media); }
 .stat { display: grid; justify-items: start; align-content: start; gap: var(--space-1); min-width: 0; min-height: 72px; box-sizing: border-box; padding: var(--space-3); }
 .stat + .stat { border-inline-start: 1px solid var(--color-line); }
-.rankStats dt, .stat dt { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); color: var(--color-muted); }
+.compact .rankStats, .rankStats dt, .stat dt { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); color: var(--color-muted); }
 .stat dd { margin: 0; min-width: 0; }
 .statsError { margin: 0; font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); color: var(--color-muted); }
 .links { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: calc(var(--space-3) * -1) 0 0 calc(var(--space-3) * -1); padding: 0; list-style: none; }
@@ -55,11 +55,11 @@
 @media (min-width: 768px) {
   .backdrop .panel.rankingPanel[data-overlay-content] { width: 480px; }
 }
-.rankStats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); margin: 0; }
+.rankStats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-2) var(--space-3); margin: 0; }
 .rankStats dd { display: flex; align-items: center; gap: var(--space-1); margin: 0; overflow-wrap: anywhere; }
 /* 제보 197327·197328: from a ranking row the sheet is as tall as its content. The cells hold grade and favorite, the SNS logos sit under the name (16, one line, 44 to press, as FanPageHeader),
  * the favorite cell is the link to the creator's page, and the buttons follow the cells. */
-.backdrop .panel.compact[data-overlay-content] { gap: var(--space-4); }
+.backdrop .panel.compact[data-overlay-content] { padding-block: var(--space-3); gap: var(--space-2); }
 .compact .avatar { width: 56px; height: 56px; }
 .compact .identity { min-height: 56px; }
 .compact .links { flex-wrap: nowrap; gap: calc(var(--min-target) - var(--space-4)); margin: 0; }
@@ -67,9 +67,13 @@
 .compact .links a::after { content: ""; position: absolute; inset: calc((var(--space-4) - var(--min-target)) / 2); }
 .compact .links img, .compact .links svg { width: var(--space-4); height: var(--space-4); }
 .cellLink { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); color: inherit; text-decoration: none; }
+.cellLink { max-width: 100%; }
+.cellLink > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cellLink::after { content: ""; position: absolute; inset-block: calc((100% - var(--min-target)) / 2); inset-inline: 0; }
 .cellLink:hover { text-decoration: underline; }
 .cellLink:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 @media (width < 48rem) {
-  .backdrop .panel.compact[data-overlay-content] { padding-bottom: max(env(safe-area-inset-bottom), var(--space-4)); }
+  .backdrop .panel.compact[data-overlay-content] { padding-bottom: max(env(safe-area-inset-bottom), var(--space-3)); }
 }
+
+.compact .actionsArea .actions > :first-child { flex-grow: 2; }

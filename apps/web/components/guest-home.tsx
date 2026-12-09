@@ -4,8 +4,6 @@ import type { RaffleList } from "@/features/benefit/domain/raffle";
 import type { AppLocale } from "@/i18n/locales";
 import type { BannerSlotMap, HomeBanner } from "../features/home/domain/home-banner";
 import { SponsorFallback } from "./banner-slot/sponsor-fallback";
-import { useAdRewardRelease } from "@/features/home/ui/ad-reward-release";
-import { AdsenseUnit } from "../features/adsense/ui/adsense-unit";
 import type { HomeQueries } from "./home-query-stream";
 import type { PublishedCelebrity, PublishedCelebrityLive } from "../server/content/content-domain";
 
@@ -59,7 +57,7 @@ export function formatPassportTier(tier: PassportLevel, locale: AppLocale) {
 type GuestHomeProps = { elinaRaffles?: RaffleList["raffles"]; homeBanners?: readonly HomeBanner[]; homeSlots?: BannerSlotMap; celebrities: readonly PublishedCelebrity[]; locale: AppLocale; /** 홈배너1(랭킹 바로 아래): 찐팬 100 배너 줄(서버 플래그, 운영 기본 꺼짐). */ jjinfanGauge?: boolean; /** 홈배너1 내용: 기본은 없음, 찐팬 100 이 시작되면 그 배너 줄. */ homeTop?: HomeTopBanner };
 
 export function GuestHome(props: GuestHomeProps) {
-  return <HomeLayout locale={props.locale}><HomeContent locale={props.locale} jjinfanGauge={props.jjinfanGauge} homeTop={props.homeTop} hero={<HomeHero {...props} />} midBanner={<HomeMidBanner banner={props.homeSlots?.home_mid} below={props.homeSlots?.home_below_board} locale={props.locale} />} thinBanner={<HomeThinBanner banner={props.homeSlots?.home_below_board} mid={props.homeSlots?.home_mid} locale={props.locale} />} notices={<HomeNoticesPlaceholder locale={props.locale} />} gallery={<HomeGalleryPlaceholder locale={props.locale} />} /></HomeLayout>;
+  return <HomeLayout locale={props.locale}><HomeContent locale={props.locale} jjinfanGauge={props.jjinfanGauge} homeTop={props.homeTop} hero={<HomeHero {...props} />} midBanner={<HomeMidBanner banner={props.homeSlots?.home_mid} locale={props.locale} />} thinBanner={<HomeThinBanner banner={props.homeSlots?.home_below_board} mid={props.homeSlots?.home_mid} locale={props.locale} />} notices={<HomeNoticesPlaceholder locale={props.locale} />} gallery={<HomeGalleryPlaceholder locale={props.locale} />} /></HomeLayout>;
 }
 
 function HomeLayout({ locale, children }: { locale: AppLocale; children: ReactNode }) {
@@ -132,15 +130,12 @@ function HomeThinBanner({ banner, locale, mid }: { banner: HomeBanner | undefine
   return banner ? <ThinBanner banner={banner} locale={locale} size={banner.category === "ad" ? "below-ranking-ad" : "thin"} /> : <SponsorFallback locale={locale} placement="home_below_board" horizontal minimum={mid ? 1 : 2} exclude={mid ? [mid] : []} />;
 }
 /** 홈배너2(외부 광고 칸): 메인 배너 바로 아래, 랭킹 바로 위(위 16px). 등록·공개된 배너가 없거나 읽기에 실패하면 구역도 간격도 그리지 않는다. */
-function HomeMidBanner({ banner, locale, below }: { banner: HomeBanner | undefined; locale: AppLocale; below?: HomeBanner }) {
-  const sponsorMode = useAdRewardRelease();
-  if (!banner && sponsorMode) return <div className={styles.midBanner}><SponsorFallback locale={locale} placement="home_mid" horizontal exclude={below ? [below] : []} /></div>;
-  // Without a registered banner the space may carry an AdSense unit; with no unit ID it is not drawn either.
-  return banner ? <div className={styles.midBanner}><ThinBanner banner={banner} locale={locale} size="mid" /></div> : <AdsenseUnit placement="home_mid" locale={locale} className={styles.midBanner} />;
+function HomeMidBanner({ banner, locale }: { banner: HomeBanner | undefined; locale: AppLocale }) {
+  return banner ? <div className={styles.midBanner}><ThinBanner banner={banner} locale={locale} size="mid" /></div> : null;
 }
 function StreamHomeMidBanner({ queries, locale }: Pick<StreamingHomeProps, "queries" | "locale">) {
   const result = use(queries.homeSlots);
-  return <HomeMidBanner banner={result.status === "fulfilled" ? result.value.home_mid : undefined} below={result.status === "fulfilled" ? result.value.home_below_board : undefined} locale={locale} />;
+  return <HomeMidBanner banner={result.status === "fulfilled" ? result.value.home_mid : undefined} locale={locale} />;
 }
 function StreamHomeThinBanner({ queries, locale }: Pick<StreamingHomeProps, "queries" | "locale">) {
   const result = use(queries.homeSlots);

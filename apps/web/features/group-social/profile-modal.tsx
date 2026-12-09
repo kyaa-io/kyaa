@@ -34,6 +34,7 @@ import { profileConnectionCopy } from "./profile-copy";
 import { dmEnabled, dmReason, dmStateOf, reachSchema } from "./profile-reach";
 import { reachText } from "./reach-copy";
 import styles from "./profile-modal.module.css";
+import { rankingsText } from "@/features/rankings/ui/rankings-copy";
 import { RewardIcon } from "@/components/fan-ui/reward-icon";
 
 /** Only what the modal shows is read: name, picture, grade and the public card. Activity and anything private stay out of the component. */
@@ -106,8 +107,15 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
   const canModerate = Boolean(d && !closed && dmState !== "self");
   const dmReasonText = dmState ? dmReason(locale, dmState) : null;
   // Opened from a ranking row (제보 197327·197328): the cells already say the grade and the favorite, so the line under the name carries the SNS links instead and the sheet ends at the buttons.
-  const compact = Boolean(person.rankingStats);
-  const cellKeys = new Set(person.rankingStats?.map(cell => cell.key));
+  const compact = Boolean(person.rankingStats || (person.ref && person.ref.kind !== "profile"));
+  const cells: NonNullable<ProfileModalPerson["rankingStats"]> = ["tier", "favorite", "tickets"].map(key => {
+    const supplied = person.rankingStats?.find(cell => cell.key === key);
+    if (supplied) return supplied;
+    if (key === "tier") return { key, label: rankingsText(locale, "rkPanelTier"), value: gradeLabel ?? "—" };
+    if (key === "favorite") return { key, label: rankingsText(locale, "rkPanelFavorite"), value: card?.favorite?.name ?? "—", href: card?.favorite && creatorHomeHref(card.favorite.slug, locale) || undefined };
+    return { key, label: rankingsText(locale, "rkPanelTickets"), value: "—" };
+  });
+  const cellKeys = new Set(compact ? cells.map(cell => cell.key) : []);
   const subtitle = [cellKeys.has("tier") ? null : gradeLabel, cellKeys.has("favorite") ? null : favorite].filter(Boolean).join(" · ");
   const links = card && card.links.length > 0 ? <ul className={styles.links} aria-label={fanProfileText(locale, "profLinks")}>{card.links.map(link => {
     const icon = fanSnsIcon(link), label = fanSnsLabel(link);
@@ -166,14 +174,14 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
   }
 
   // The member who asks is paid when the other accepts (record_social_earn friend_add).
-  const addFriend = (button: ReactNode) => <EarnBadgeCorner points={SOCIAL_EARN_POINTS.friend_add} locale={locale}>{button}</EarnBadgeCorner>;
+  const addFriend = (onClick: () => void) => <EarnBadgeCorner points={SOCIAL_EARN_POINTS.friend_add} locale={locale}><FanAction variant="primary" size={compact ? "sm" : undefined} disabled={pending} ariaBusy={pending} onClick={onClick}>{t.add}</FanAction></EarnBadgeCorner>;
   const friendButton = () => {
-    if (guest) return publicCard ? addFriend(<FanAction size={person.rankingStats ? "sm" : undefined} disabled={pending} ariaBusy={pending} onClick={() => void signInFirst()}>{t.add}</FanAction>) : null;
+    if (guest) return publicCard ? addFriend(() => void signInFirst()) : null;
     if (!d) return null;
-    if (d.relationship.status === "friends") return <FanAction size={person.rankingStats ? "sm" : undefined} disabled>{t.title}</FanAction>;
-    if (d.relationship.status === "outgoing") return <FanAction size={person.rankingStats ? "sm" : undefined} disabled>{t.pending}</FanAction>;
-    if (d.relationship.status === "incoming") return <FanAction size={person.rankingStats ? "sm" : undefined} disabled={pending} ariaBusy={pending} onClick={() => void friendAction()}>{reachText(locale, "acceptFriend")}</FanAction>;
-    return d.capabilities.canRequestFriend ? addFriend(<FanAction size={person.rankingStats ? "sm" : undefined} disabled={pending} ariaBusy={pending} onClick={() => void friendAction()}>{t.add}</FanAction>) : null;
+    if (d.relationship.status === "friends") return <FanAction size={compact ? "sm" : undefined} disabled>{t.title}</FanAction>;
+    if (d.relationship.status === "outgoing") return <FanAction size={compact ? "sm" : undefined} disabled>{t.pending}</FanAction>;
+    if (d.relationship.status === "incoming") return <FanAction size={compact ? "sm" : undefined} disabled={pending} ariaBusy={pending} onClick={() => void friendAction()}>{reachText(locale, "acceptFriend")}</FanAction>;
+    return d.capabilities.canRequestFriend ? addFriend(() => void friendAction()) : null;
   };
 
   return <AccessibleOverlay open onClose={onClose} labelledBy={title} backdropClassName={styles.backdrop} contentClassName={`${styles.panel}${compact || person.ref?.kind === "home_ranking" ? ` ${styles.rankingPanel}` : ""}${compact ? ` ${styles.compact}` : ""}`} contentAs="section" initialFocusRef={closeRef}>
@@ -210,10 +218,10 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
     </form>}
     {view === "profile" && <>
     {sent && <p className={styles.reason} role="status">{c.reportSent}</p>}
-    {!closed && !r.error && (person.rankingStats ? <dl className={styles.rankStats}>{person.rankingStats.map(cell => <div key={cell.key}><dt>{cell.label}</dt><dd>{cell.href ? <Link className={styles.cellLink} href={cell.href}>{cell.icon}<span>{cell.value} <span aria-hidden="true">›</span></span></Link> : <>{cell.icon}{cell.value}</>}</dd></div>)}</dl> : <ProfileStats card={card} loading={r.loading && !shown} locale={locale}/>)}
+    {!closed && !r.error && (compact ? <dl className={styles.rankStats}>{cells.map(cell => <div key={cell.key}><dt>{cell.label}</dt><dd>{cell.href ? <Link className={styles.cellLink} href={cell.href}>{cell.icon}<span>{cell.value} <span aria-hidden="true">›</span></span></Link> : <>{cell.icon}{cell.value}</>}</dd></div>)}</dl> : <ProfileStats card={card} loading={r.loading && !shown} locale={locale}/>)}
     {!compact && links}
     {!compact && person.ref?.kind === "home_ranking" && card?.stats?.creator ? <Link className={styles.grade} href={creatorHomeHref(card.stats.creator.slug, locale)}>{card.stats.creator.name} <span aria-hidden="true">›</span></Link> : null}
-    {card?.bio && <p className={styles.bio}>{card.bio}</p>}
+    {!compact && card?.bio && <p className={styles.bio}>{card.bio}</p>}
     {closed ? <p className={styles.reason} role="status">{s.cannotSend}</p>
       : r.error ? <div className={styles.failure} role="alert"><p>{t.error}</p><FanAction onClick={r.retry}>{t.retry}</FanAction></div>
       : dmState === "self" ? <FanAction className={styles.editProfile} href={`/settings?locale=${locale}&section=profile`} trailingIcon={<ArrowRight size={18} aria-hidden="true"/>}>{fanProfileText(locale, "profEdit")}</FanAction>
@@ -221,7 +229,7 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
         <div className={styles.actions} aria-busy={r.loading || undefined}>
           {r.loading ? <><FanSkeleton shape="block" height={44}/><FanSkeleton shape="block" height={44}/></> : <>
             {friendButton()}
-            <FanAction size={person.rankingStats ? "sm" : undefined} variant="primary" disabled={guest ? !publicCard || pending : !dmState || !dmEnabled(dmState)} ariaDescribedBy={!guest && dmReasonText ? reasonId : undefined} onClick={guest ? () => void signInFirst() : startChat}>{t.dm}</FanAction>
+            <FanAction size={compact ? "sm" : undefined} variant="secondary" disabled={guest ? !publicCard || pending : !dmState || !dmEnabled(dmState)} ariaDescribedBy={!guest && dmReasonText ? reasonId : undefined} onClick={guest ? () => void signInFirst() : startChat}>{t.dm}</FanAction>
           </>}
         </div>
         {dmReasonText && <p id={reasonId} className={styles.reason}>{dmReasonText}</p>}
