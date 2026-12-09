@@ -67,7 +67,7 @@ export function useAdReward(banner: Pick<HomeBanner, "id" | "category" | "placem
     if (!rewarded || !ready || !authenticated || received !== null || sending.current) return;
     sending.current = true;
     const anchor = event?.currentTarget;
-    const defer = anchor && event && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && /^https?:$/.test(anchor.protocol) && anchor.origin !== location.origin && todayData && todayData.remaining > 0;
+    const defer = anchor && event && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && /^https?:$/.test(anchor.protocol) && todayData && todayData.remaining > 0;
     const reduced = defer && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
     let finished = false;

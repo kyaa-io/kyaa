@@ -1,12 +1,13 @@
 import { REWARD_ICON_SRC } from "@/components/fan-ui/reward-icon";
+import styles from "./ad-reward-motion.module.css";
 
 export async function showReward(points: number, reduced: boolean, anchor: HTMLAnchorElement) {
   const box = anchor.getBoundingClientRect();
   const group = document.createElement("div");
   group.setAttribute("role", "status");
-  group.style.cssText = "position:fixed;z-index:9999;pointer-events:none;display:flex;align-items:center;gap:4px;font-weight:700;background:var(--color-coin);color:var(--color-coin-ink);border-radius:24px;padding:6px 12px;transform:translate(-50%,-50%)";
-  group.style.left = Math.max(60, Math.min(innerWidth - 60, box.left + box.width / 2)) + "px";
-  group.style.top = Math.max(68, Math.min(innerHeight - 32, box.top + box.height / 2)) + "px";
+  group.className = styles.reward;
+  group.style.left = Math.max(90, Math.min(innerWidth - 90, box.left + box.width / 2)) + "px";
+  group.style.top = Math.max(128, Math.min(innerHeight - 100, box.top > 172 ? box.top - 48 : box.bottom + 100)) + "px";
   const coin = new Image(28, 28);
   coin.alt = "";
   coin.src = REWARD_ICON_SRC.point;
@@ -17,17 +18,48 @@ export async function showReward(points: number, reduced: boolean, anchor: HTMLA
       await new Promise(resolve => setTimeout(resolve, 190));
       return;
     }
-    const { QuadraticBezierCurve, Vector2 } = await import("three");
-    const animations = [-1, 0, 1].map(direction => {
-      const sprite = coin.cloneNode() as HTMLImageElement;
-      sprite.style.cssText = "position:absolute;left:12px;width:18px;height:18px";
-      group.append(sprite);
-      const curve = new QuadraticBezierCurve(new Vector2(direction * 32, 12), new Vector2(direction * 48, -76), new Vector2(0, 0));
-      return sprite.animate(curve.getPoints(24).map(({ x, y }, i) => ({
-        transform: `translate(${x}px,${y}px) scale(${1 - i / 40})`, opacity: Math.min(1, (24 - i) / 4)
-      })), { duration: 640, fill: "both" }).finished;
-    });
-    await Promise.all(animations);
+    const THREE = await import("three");
+    await coin.decode();
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    const texture = new THREE.Texture(coin);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.needsUpdate = true;
+    const material = new THREE.SpriteMaterial({ map: texture, transparent: true });
+    try {
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(180, 100);
+      renderer.domElement.className = styles.scene;
+      renderer.domElement.setAttribute("aria-hidden", "true");
+      group.append(renderer.domElement);
+      const camera = new THREE.OrthographicCamera(-90, 90, 100, 0, 0.1, 10);
+      camera.position.z = 2;
+      const scene = new THREE.Scene();
+      const coins = [-1, 0, 1].map(() => {
+        const sprite = new THREE.Sprite(material);
+        scene.add(sprite);
+        return sprite;
+      });
+      const start = performance.now();
+      await new Promise<void>(resolve => {
+        function frame(now: number) {
+          const t = Math.min(1, (now - start) / 620);
+          coins.forEach((sprite, index) => {
+            const arc = Math.sin(Math.PI * t);
+            sprite.position.set((index - 1) * 64 * arc - 18 * t, 8 + arc * (index === 1 ? 76 : 52), 0);
+            sprite.scale.setScalar(26 - 8 * t);
+          });
+          renderer.render(scene, camera);
+          if (t < 1) requestAnimationFrame(frame);
+          else resolve();
+        }
+        frame(start);
+      });
+    } finally {
+      material.dispose();
+      texture.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    }
   } finally {
     group.remove();
   }

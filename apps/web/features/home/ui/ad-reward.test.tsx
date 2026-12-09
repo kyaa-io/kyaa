@@ -100,3 +100,13 @@ it.each([false, true])("with the switch off shows no reward and calls nothing (s
   }
   expect(state.request).not.toHaveBeenCalled();
 });
+
+it("leaves a modified eligible click to the browser", async () => {
+  state.authenticated = true;
+  state.today = today([]);
+  state.post.mockResolvedValue({ points: 0, capped: true, reason: null, replayed: false });
+  const { container } = render(<ThinBanner banner={banner()} locale="ko" />);
+  await waitFor(() => expect(container.querySelector("[data-ad-reward=points]")).toBeTruthy());
+  expect(fireEvent.click(screen.getByRole("link"), { ctrlKey: true })).toBe(true);
+  expect(posts()).toHaveLength(1);
+});
