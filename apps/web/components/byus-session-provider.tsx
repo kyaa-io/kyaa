@@ -16,6 +16,7 @@ import { signupStageSchema, type SignupReason, type WalletDiagnostic } from "../
 import { RequestTimeoutError, reportRecoveryFailure, withOperationDeadline, withRequestDeadline } from "../features/reliability/client/request-deadline";
 import { getSessionStorage } from "../features/reliability/client/session-storage";
 
+export const permanentSignupErrors = ["ACCOUNT_UNAVAILABLE", "IDENTITY_LINK_CONFLICT", "WALLET_ALREADY_LINKED", "WALLET_RELINK_REQUIRES_REVIEW"];
 export const VERIFIED_EMAIL_REQUIRED = "VERIFIED_EMAIL_REQUIRED";
 export const APPLE_REAUTHENTICATION_REQUIRED = "APPLE_REAUTHENTICATION_REQUIRED";
 export const SESSION_SYNCHRONIZATION_TIMEOUT = "SESSION_SYNCHRONIZATION_TIMEOUT";
@@ -137,6 +138,25 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
     const active = activeRef.current;
     if (active && sdkOwnerId === active.ownerId) active.seenSdkOwner = true;
   }, [sdkOwnerId]);
+
+  useEffect(() => {
+    const recover = (event: Event) => {
+      const owner = (event as CustomEvent<string>).detail;
+      if (!owner || owner !== latestSdkOwnerRef.current || synchronizationRef.current || /^\/login\/?$/.test(window.location.pathname)) return;
+      const key = `kyaa:signup-recovery:${owner}`;
+      try {
+        const storage = getSessionStorage();
+        if (!storage || storage.getItem(key)) return;
+        storage.setItem(key, "1");
+      } catch { return; }
+      const params = new URLSearchParams({ returnTo: browserLocation()! });
+      const locale = new URLSearchParams(window.location.search).get("locale");
+      if (locale) params.set("locale", locale);
+      router.replace(`/login?${params}`);
+    };
+    window.addEventListener("kyaa:fan-account-missing", recover);
+    return () => window.removeEventListener("kyaa:fan-account-missing", recover);
+  }, [router]);
 
   const invalidate = useCallback(() => {
     generationRef.current += 1;
@@ -265,6 +285,7 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
             throw new Error(APPLE_REAUTHENTICATION_REQUIRED);
           }
           if (response.status === 403 && body?.error?.code === VERIFIED_EMAIL_REQUIRED) throw new Error(VERIFIED_EMAIL_REQUIRED);
+          if (body?.error?.code && permanentSignupErrors.includes(body.error.code)) throw new Error(body.error.code);
           throw new Error("Session synchronization failed");
         }
         assertCurrent(ownerId, generation);
@@ -308,7 +329,7 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
           setTimeout(() => resumeRef.current(generation), 0);
           return;
         }
-        const nextError = caught instanceof Error && [VERIFIED_EMAIL_REQUIRED, APPLE_REAUTHENTICATION_REQUIRED].includes(caught.message)
+        const nextError = caught instanceof Error && [...permanentSignupErrors, VERIFIED_EMAIL_REQUIRED, APPLE_REAUTHENTICATION_REQUIRED].includes(caught.message)
           ? caught.message : caught instanceof RequestTimeoutError ? SESSION_SYNCHRONIZATION_TIMEOUT : SESSION_SYNCHRONIZATION_FAILED;
         setError(nextError);
         setSnapshot({ ready: false, pending: false, ownerId, generation, destination: null });

@@ -104,7 +104,7 @@ describe("auth denied reason: /api/auth/fan-session", () => {
     expect(await reasonOf(() => route({ ...active, status: "disabled" }).POST(post("https://kyaa.io")))).toBe("user_inactive");
     // A new Privy user before the session sync created the account row: no session, no sign-out signal (11/20 signup logout fix).
     const missing = await route(null).POST(post("https://kyaa.io"));
-    expect([missing.status, await missing.json()]).toEqual([200, { session: false }]);
+    expect([missing.status, await missing.json()]).toEqual([200, { session: false, reason: "account_missing" }]);
     expect(missing.headers.get("set-cookie")).toContain("Max-Age=0");
     const inactive = await route({ ...active, status: "disabled" }).POST(post("https://kyaa.io"));
     expect([inactive.status, await inactive.json()]).toEqual([403, { error: { code: "FAN_ACCOUNT_UNAVAILABLE" } }]);

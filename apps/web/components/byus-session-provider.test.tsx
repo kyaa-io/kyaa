@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ByUsSessionProvider, useByUsSession } from "./byus-session-provider";
 
+import { FanSessionKeeper } from "../features/auth/client/fan-session-keeper";
+import { readFanSessionHint } from "../features/auth/client/fan-session";
+
 const mocks = vi.hoisted(() => ({
   auth: { ready: true, authenticated: false, user: null as { id: string } | null, getAccessToken: vi.fn() },
   // The first awaited step of a transition is the access token read; tests hold a transition open through it.
@@ -72,6 +75,50 @@ beforeEach(() => {
 });
 
 describe("root-owned ByUs session transition", () => {
+  it("exchanges the fan session again after recovering a missing draw entrant", async () => {
+    const ownerId = "draw-recovery-owner";
+    const returnTo = "/draw/test?locale=ko&authIntent=enter#entry";
+    window.history.replaceState({}, "", returnTo);
+    mocks.auth = { ...mocks.auth, authenticated: true, user: { id: ownerId } };
+    const requests: string[] = [];
+    vi.mocked(fetch).mockImplementation(async (url) => {
+      requests.push(String(url));
+      if (url === "/api/auth/session") return Response.json({ profile: { completed: true } });
+      return Response.json(requests.length === 1
+        ? { session: false, reason: "account_missing" }
+        : { session: true, exp: Date.now() + 60000, authenticatedAt: Date.now() });
+    });
+    render(tree(<><CaptureBegin /><FanSessionKeeper ownerId={ownerId} getPrivyAccessToken={mocks.token} /></>));
+    await waitFor(() => expect(window.location.pathname).toBe("/login"));
+    const destination = new URLSearchParams(window.location.search).get("returnTo");
+    expect(destination).toBe(returnTo);
+    await act(async () => {
+      captureBegin.mock.lastCall![0]({ ...context, ownerId, returnTo: destination });
+    });
+    await waitFor(() => expect(readFanSessionHint()?.pid).toBe(ownerId));
+    expect(requests).toEqual(["/api/auth/fan-session", "/api/auth/session", "/api/auth/fan-session"]);
+    expect(mocks.replace.mock.calls.filter(([url]) => url.startsWith("/login"))).toHaveLength(1);
+    expect(JSON.parse(screen.getByTestId("session").textContent!).destination).toBe(returnTo);
+  });
+
+  it("returns a missing member to login once with their full destination", () => {
+    const id = "missing-owner";
+    mocks.auth.authenticated = true;
+    mocks.auth.user = { id };
+    const destination = "/my?locale=en&tab=about#profile";
+    window.history.replaceState({}, "", destination);
+    render(tree());
+    const notify = (owner: string) => window.dispatchEvent(new CustomEvent("kyaa:fan-account-missing", { detail: owner }));
+    notify("previous-owner");
+    expect(mocks.replace).not.toHaveBeenCalled();
+    notify(id);
+    expect(window.location.pathname).toBe("/login");
+    expect(new URLSearchParams(window.location.search).get("returnTo")).toBe(destination);
+    window.history.replaceState({}, "", destination);
+    notify(id);
+    expect(mocks.replace).toHaveBeenCalledTimes(1);
+  });
+
   it("preserves the UI locale in navigation while sending the existing content locale", async () => {
     function FrenchStarter() {
       const session = useByUsSession();

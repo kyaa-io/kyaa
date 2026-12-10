@@ -4,6 +4,8 @@ import type { PrivySessionResolver, SessionSyncRepository } from "./session-sync
 
 const AUTH_ERROR_CODES = new Set<AuthErrorCode>([
   "AUTHENTICATION_REQUIRED",
+  "ACCOUNT_UNAVAILABLE",
+  "IDENTITY_LINK_CONFLICT",
   "INVALID_PRIVY_IDENTITY",
   "VERIFIED_EMAIL_REQUIRED",
   "APPLE_REAUTHENTICATION_REQUIRED",

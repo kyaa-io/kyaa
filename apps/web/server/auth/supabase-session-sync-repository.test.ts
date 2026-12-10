@@ -11,6 +11,20 @@ describe("SupabaseSessionSyncRepository profile state", () => {
     vi.restoreAllMocks();
   });
 
+  it.each([
+    ["ACCOUNT_DELETED", "ACCOUNT_UNAVAILABLE", 403],
+    ["FAN_WEB_ACTIVE_ACCOUNT_REQUIRED", "ACCOUNT_UNAVAILABLE", 403],
+    ["user disabled", "ACCOUNT_UNAVAILABLE", 403],
+    ["VERIFIED_PROVIDER_OWNER_CONFLICT", "IDENTITY_LINK_CONFLICT", 409],
+    ["wallet already linked", "WALLET_ALREADY_LINKED", 409],
+    ["wallet relink requires review", "WALLET_RELINK_REQUIRES_REVIEW", 409],
+  ])("maps identity RPC error %s to %s (%i)", async (message, code, status) => {
+    const rpc = vi.fn().mockResolvedValue({ data: null, error: { message } });
+    const repository = new SupabaseSessionSyncRepository({ rpc });
+    await expect(repository.sync(identity, wallet, "ko")).rejects.toMatchObject({ code, status });
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
+
   it("returns profile completion after atomic identity synchronization", async () => {
     const rpc = vi.fn()
       .mockResolvedValueOnce({ data: [{ app_user_id: "user-1", wallet_id: "wallet-1" }], error: null })

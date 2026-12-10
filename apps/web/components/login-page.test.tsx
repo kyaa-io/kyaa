@@ -111,6 +111,15 @@ describe("login page (Cognito)", () => {
     expect(markAvatarSessionReady).toHaveBeenCalledWith("kyaa:7c9e6679-7425-40de-944b-e07fc1f90ae7");
   });
 
+  it("offers account switching for an already linked sign-in method", async () => {
+    authenticated = true;
+    vi.mocked(globalThis.fetch).mockResolvedValue(Response.json({ error: { code: "IDENTITY_LINK_CONFLICT" } }, { status: 409 }));
+    render(<LoginPage />);
+    expect(await screen.findByText("이미 연결된 로그인 계정이에요.")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "다른 계정으로 로그인" }));
+    expect(logout).toHaveBeenCalled();
+  });
+
   it("keeps a failed session sync recoverable and retries it", async () => {
     authenticated = true;
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(new Response(null, { status: 503 })).mockResolvedValue(Response.json({ profile: { completed: true } }));

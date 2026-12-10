@@ -43,13 +43,16 @@ async function exchange(token: string, pid: string, ownerGeneration: number, pre
     const response = await fetch("/api/auth/fan-session", { method: "POST", headers: { authorization: `Bearer ${token}` }, cache: "no-store", credentials: "same-origin", signal: controller.signal });
     if (generation !== ownerGeneration) return false;
     if (response.ok) {
-      const body = await response.json() as { session?: boolean; exp?: number; authenticatedAt?: number };
+      const body = await response.json() as { reason?: string; session?: boolean; exp?: number; authenticatedAt?: number };
       if (generation !== ownerGeneration) return false;
       if (body.session && typeof body.exp === "number" && typeof body.authenticatedAt === "number") {
         writeHint({ pid, exp: body.exp, at: body.authenticatedAt });
         return true;
       }
       writeHint(null);
+      if (body.session === false && body.reason === "account_missing" && token !== FAN_SESSION_BEARER) {
+        window.dispatchEvent(new CustomEvent("kyaa:fan-account-missing", { detail: pid }));
+      }
     } else if (response.status === 401 || response.status === 403) {
       const body = await response.json().catch(() => null) as { error?: { code?: string } } | null;
       // A body that stalled or was aborted says nothing about the verdict, so the hint stays.
