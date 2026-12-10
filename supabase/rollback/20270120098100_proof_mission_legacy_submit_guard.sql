@@ -1,4 +1,4 @@
--- Rollback of 20270120096100_proof_mission_legacy_submit_guard.sql: the certification list links every mission to the old submit screen
+-- Rollback of 20270120098100_proof_mission_legacy_submit_guard.sql: the certification list links every mission to the old submit screen
 -- again, and that screen can store a proof mission's row without a proof_type (approved with no points). No data is changed.
 begin;
 set local lock_timeout = '5s';

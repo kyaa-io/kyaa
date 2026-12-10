@@ -1,4 +1,4 @@
--- Rollback of 20270120096000_friend_request_earn.sql (web first: without the read the profile window draws no +1 on "친구 추가하기"
+-- Rollback of 20270120098000_friend_request_earn.sql (web first: without the read the profile window draws no +1 on "친구 추가하기"
 -- for a signed-in member, and a request pays again only when it is accepted). Points already paid for a request stay paid.
 begin;
 set local lock_timeout = '5s';

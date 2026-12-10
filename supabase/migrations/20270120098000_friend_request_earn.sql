@@ -11,7 +11,7 @@
 -- 3. read_social_earn_friend_offer(actor, profile) answers whether a request to that member would pay now, by the same checks
 --    (active policy, payable account, pair not paid, fewer than 5 paid today), so the profile window draws +1 only when it is true.
 --    Read only.
--- Rollback: supabase/rollback/20270120096000_friend_request_earn.sql
+-- Rollback: supabase/rollback/20270120098000_friend_request_earn.sql
 begin;
 set local lock_timeout = '5s';
 

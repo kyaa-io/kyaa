@@ -1,4 +1,4 @@
--- Local disposable-database contract test for 20270120096100_proof_mission_legacy_submit_guard. Every change rolls back.
+-- Local disposable-database contract test for 20270120098100_proof_mission_legacy_submit_guard. Every change rolls back.
 -- Needs one open proof mission without a membership platform (sns_post preferred) whose creator has a passport holder who never submitted it.
 \set ON_ERROR_STOP on
 begin;

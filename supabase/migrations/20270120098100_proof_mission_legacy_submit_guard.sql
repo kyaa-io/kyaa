@@ -15,7 +15,7 @@
 --    network), and the screen uploads to the one that was pressed.
 --
 -- Rows already stored are left as they are (no payout here).
--- Rollback: supabase/rollback/20270120096100_proof_mission_legacy_submit_guard.sql
+-- Rollback: supabase/rollback/20270120098100_proof_mission_legacy_submit_guard.sql
 
 begin;
 set local lock_timeout = '5s';
