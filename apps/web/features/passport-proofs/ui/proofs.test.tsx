@@ -286,6 +286,8 @@ describe("ProofsScreen mission entry", () => {
       ["a kind-only link (passport 07 card), the page has no mission of the kind", "type=sns_post&locale=ko", [membership], { kind: null, mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
       ["a kind-only link, the kind is open", "type=sns_post&locale=ko", [instagram, membership, x], { kind: "sns_post", mission: INSTAGRAM, submittable: true, blocked: null, title: "SNS 글 인증" }],
       ["a mission link without a kind, the mission left the list", `mission=${X}&platform=x&locale=ko`, [instagram, membership], { kind: null, mission: null, submittable: false, blocked: none, title: "멤버십·구매 인증" }],
+      // FB-1210-FRIEND-ADD-POINT-R8: a closed mission whose link names no kind has no known kind, so no other mission stands in for it.
+      ["a mission link without a kind or network, the mission left the list, only another kind is open", `mission=${X}&locale=ko`, [membership], { kind: null, mission: null, submittable: false, blocked: none, title: "멤버십·구매 인증" }],
       ["no link: the first kind the page offers, as before", "locale=ko", [instagram, membership, x], { kind: "membership", mission: MEMBERSHIP, submittable: true, blocked: null, title: "멤버십·구매 인증" }],
     ])("%s", async (_name, search, list, expected) => {
       expect(await (await open(search, list)).state()).toEqual(expected);

@@ -157,11 +157,12 @@ export function ProofsScreen({ locale, slug }: Props) {
   // The pictures are uploaded to one mission and the server stores the proof on it, so a link is followed to the letter: its kind stays
   // chosen even when the page has no mission of that kind left, and a mission is sent to only when it is of the link's kind, on the
   // link's network if it names one, the link's own mission if it names one, and open to this member. A named mission that left the list
-  // (closed) is stood in for by the others that pass the rest. Nothing outside the link is picked; another kind opens when its chip is pressed.
+  // (closed) is stood in for by the others that pass the rest, and by none when the link names no kind: its kind is then unknown.
+  // Nothing outside the link is picked; another kind opens when its chip is pressed.
   const onLink = !resubmitting && Boolean(linkedType || linkedMission || linkedPlatform) && (chosenType === null || chosenType === linkedType);
   const linkedGone = Boolean(linkedMission) && !missionList.some((item) => item.missionId === linkedMission);
   const linkTargets = !onLink ? null : missionList.filter((item) => (!linkedType || item.proofType === linkedType)
-    && (!linkedPlatform || item.platform === linkedPlatform) && (!linkedMission || linkedGone || item.missionId === linkedMission));
+    && (!linkedPlatform || item.platform === linkedPlatform) && (!linkedMission || (linkedGone ? Boolean(linkedType) : item.missionId === linkedMission)));
   const proofType = (resubmitting?.proofType ?? (linkTargets ? linkedType ?? linkTargets[0]?.proofType : chosenType ?? types[0])) as ProofType | undefined;
   const candidates = linkTargets ?? missionList.filter((item) => item.proofType === proofType);
   const mission = candidates.find((item) => item.submittable) ?? (linkTargets ? undefined : candidates[0]);
