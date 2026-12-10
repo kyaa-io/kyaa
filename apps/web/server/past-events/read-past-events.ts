@@ -17,7 +17,8 @@ const statsSchema = z.object({
 const SOURCES: Record<PastEventKey, { notices: string[]; fallback: string; stat: { name: keyof z.infer<typeof statsSchema>["counts"]; kind: PastEventMetricKind } | null }> = {
   "signup-raffle": { notices: [], fallback: "/s/raffle", stat: null },
   "fanpage-likes": { notices: [], fallback: "/pages/groups", stat: { name: "fanpageLikes", kind: "participants" } },
-  "x-open": { notices: [], fallback: "/x-opening-1116", stat: { name: "xOpen", kind: "likes" } },
+  // X 오픈의 공개 화면은 `/follow`다(`x-opening-1116`은 참여 기록 이름이고 그 주소의 화면은 없다).
+  "x-open": { notices: [], fallback: "/follow", stat: { name: "xOpen", kind: "likes" } },
   runmusic: { notices: ["event-runmusic-winners", "runmusic-winner-notice"], fallback: "/connect/runmusic", stat: { name: "runmusic", kind: "entrants" } },
   "kyaa-wave": { notices: ["kyaa-wave-bloomingbit-1029", "event-kyaa-wave-rsvp-closed"], fallback: "/kyaa-wave-fanpage", stat: null },
   "kyaa-wave-fanpage": { notices: ["event-kyaa-wave-fanpage"], fallback: "/kyaa-wave-fanpage", stat: { name: "waveFanpage", kind: "participants" } },

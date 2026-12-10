@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { PAST_EVENT_AD_IDS, PAST_EVENT_KEYS, PAST_EVENTS, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "../domain";
@@ -39,6 +41,16 @@ it("제보 199410: 카드에는 대표 수 한 줄만 있고 경품·방식 상�
   expect(container.textContent).not.toMatch(/스타벅스|안동참마요거트|로컬바이브|인스타|팔로우 · 리포스트/);
   // 인스타 수치가 화면에 없으면 그 기준일도 적지 않는다.
   expect(screen.queryByText(/인스타그램 .* 기준/)).toBeNull();
+});
+
+it("제보 199410: 같은 줄 카드는 다섯 행을 함께 써서 대표 수와 숏츠 링크가 같은 높이에 선다", () => {
+  // 화면 측정(390·1440, 13개 언어)은 브라우저에서 하고, 여기서는 그 정렬을 만드는 규칙이 빠지지 않았는지만 본다.
+  const css = readFileSync(join(process.cwd(), "features/past-events/ui/past-events.module.css"), "utf8");
+  const rule = (selector: string) => css.split("\n").find(line => line.startsWith(`${selector} {`)) ?? "";
+  for (const selector of [".item", ".card", ".main", ".panel"]) expect(rule(selector), selector).toContain("grid-template-rows: subgrid");
+  expect(rule(".item")).toContain("grid-row: span 5");
+  expect(rule(".viral")).toContain("grid-row: 5");
+  expect(css).toMatch(/\.eventRail ul \{[^}]*grid-template-rows: repeat\(5, auto\)/);
 });
 
 it("제보 196513·196554: 출연 숏츠·릴스는 광고 릴스와 지정된 행사 게시물을 실제 주소와 썸네일로 새 창에 잇는다", () => {

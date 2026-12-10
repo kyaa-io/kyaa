@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { beforeEach, expect, it, vi } from "vitest";
 import { PAST_EVENT_METRICS, PAST_EVENTS, pastEventsResponseSchema, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "@/features/past-events/domain";
 import { pastEventMetricParts, pastEventTitle, pastEventsText, sponsorBrandLine, sponsorBrandRole } from "@/features/past-events/copy";
+import { followEventPath } from "@/app/follow/follow-event";
 import { APP_LOCALES } from "@/i18n/locales";
 import { readPastDrawArchive } from "@/server/raffle/past-draw-archive";
 import { readPastEvents } from "./read-past-events";
@@ -57,6 +58,19 @@ it("links the notice that is published here and falls back to the event screen",
   const hrefs = Object.fromEntries(result.events.map(event => [event.key, event.href]));
   expect(hrefs.runmusic).toBe("/notices/runmusic-winner-notice");
   expect(hrefs["elina-banksy"]).toBe("/pages/elina-fan-guide");
+});
+
+it("제보 199410: 공지가 없을 때 여는 행사 화면은 모두 실제로 있는 화면이다", async () => {
+  source.published = [];
+  const result = await readPastEvents("ko", new Date());
+  const hrefs = Object.fromEntries(result.events.map(event => [event.key, event.href]));
+  // X 오픈은 `/follow` 화면이다. 참여 기록 이름 `/x-opening-1116`은 화면이 없어 404였다.
+  expect(hrefs["x-open"]).toBe(followEventPath);
+  for (const [key, href] of Object.entries(hrefs)) {
+    // 팬페이지 주소(`/kyaa-wave-fanpage`)만 `app/[slug]`가 받고, 나머지는 같은 이름의 화면 파일이 있어야 한다.
+    const page = href === "/kyaa-wave-fanpage" ? "[slug]/(page)/page.tsx" : `${href.slice(1)}/page.tsx`;
+    expect(existsSync(join(process.cwd(), "app", page)), `${key} → ${href}`).toBe(true);
+  }
 });
 
 it("does not repeat draws the event cards already cover", async () => {
