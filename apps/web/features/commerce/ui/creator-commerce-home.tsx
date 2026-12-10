@@ -2,6 +2,7 @@
 import Link from "@/components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import { FanSectionHeader } from "@/components/fan-ui/fan-heading";
+import { FanSurface } from "@/components/fan-ui/fan-surface";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { viewAllText } from "@/features/media/ui/gallery-copy";
 import type { AppLocale } from "@/i18n/locales";
@@ -24,12 +25,14 @@ export function CreatorCommerceHome({ slug, locale }: { slug: string; locale: Ap
   return <>
     {data.brands.length > 0 && <section className={styles.homeSection} data-creator-brands={slug}>
       <FanSectionHeader title={t.brands} action={{ label: viewAllText(locale), href: brandsHref(slug, locale) }} />
-      <ul className={styles.brandRail}>{data.brands.map(brand => <li key={brand.slug} data-row>
-        <Link className={styles.brandTile} href={brandHref(slug, brand.slug, locale) as Route}>
-          <BrandLogo src={brand.logoUrl} name={brand.name} size={48} />
-          <FanText role="row-title">{brand.name}</FanText>
-        </Link>
-      </li>)}</ul>
+      <FanSurface as="div" appearance="list">
+        <ul>{data.brands.map(brand => <li key={brand.slug} data-row>
+          <Link className={styles.brandTile} href={brandHref(slug, brand.slug, locale) as Route}>
+            <BrandLogo src={brand.logoUrl} name={brand.name} size={48} />
+            <FanText role="row-title">{brand.name}</FanText>
+          </Link>
+        </li>)}</ul>
+      </FanSurface>
     </section>}
     {shows.length > 0 && <section className={styles.homeSection} data-creator-broadcasts={slug} data-outbound-campaign={slug} data-outbound-placement="content">
       <FanSectionHeader title={data.upcoming.length ? t.live : t.pastLive} action={{ label: t.calendar, href: `/${slug}?tab=calendar&locale=${locale}` }} />
