@@ -1,8 +1,9 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, expect, it, vi } from "vitest";
-import { PAST_EVENTS, pastEventsResponseSchema, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "@/features/past-events/domain";
-import { pastEventDetail, pastEventMetricText, pastEventTitle, pastEventsText, sponsorBrandLine, sponsorBrandRole } from "@/features/past-events/copy";
+import { PAST_EVENT_METRICS, PAST_EVENTS, pastEventsResponseSchema, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "@/features/past-events/domain";
+import { pastEventMetricParts, pastEventTitle, pastEventsText, sponsorBrandLine, sponsorBrandRole } from "@/features/past-events/copy";
+import { followEventPath } from "@/app/follow/follow-event";
 import { APP_LOCALES } from "@/i18n/locales";
 import { readPastDrawArchive } from "@/server/raffle/past-draw-archive";
 import { readPastEvents } from "./read-past-events";
@@ -59,6 +60,19 @@ it("links the notice that is published here and falls back to the event screen",
   expect(hrefs["elina-banksy"]).toBe("/pages/elina-fan-guide");
 });
 
+it("제보 199410: 공지가 없을 때 여는 행사 화면은 모두 실제로 있는 화면이다", async () => {
+  source.published = [];
+  const result = await readPastEvents("ko", new Date());
+  const hrefs = Object.fromEntries(result.events.map(event => [event.key, event.href]));
+  // X 오픈은 `/follow` 화면이다. 참여 기록 이름 `/x-opening-1116`은 화면이 없어 404였다.
+  expect(hrefs["x-open"]).toBe(followEventPath);
+  for (const [key, href] of Object.entries(hrefs)) {
+    // 팬페이지 주소(`/kyaa-wave-fanpage`)만 `app/[slug]`가 받고, 나머지는 같은 이름의 화면 파일이 있어야 한다.
+    const page = href === "/kyaa-wave-fanpage" ? "[slug]/(page)/page.tsx" : `${href.slice(1)}/page.tsx`;
+    expect(existsSync(join(process.cwd(), "app", page)), `${key} → ${href}`).toBe(true);
+  }
+});
+
 it("does not repeat draws the event cards already cover", async () => {
   const result = await readPastEvents("ko", new Date());
   expect(result.others.map(item => item.key)).toEqual(["campaign-other"]);
@@ -80,15 +94,11 @@ it("fails instead of showing guessed numbers when the counts cannot be read", as
 
 it("has every event, video and label in all 13 languages with its artwork on disk", () => {
   for (const locale of APP_LOCALES) {
-    for (const event of PAST_EVENTS) {
-      expect(pastEventTitle(locale, event.key)).toBeTruthy();
-      if (event.key !== "fanpage-likes") expect(pastEventDetail(locale, event.key)).toBeTruthy();
-    }
+    for (const event of PAST_EVENTS) expect(pastEventTitle(locale, event.key)).toBeTruthy();
     for (const key of ["past", "done", "live", "shorts", "brands", "inquire", "ad", "loadError", "retry", "showLess", "instagramAsOf"] as const) expect(pastEventsText(locale, key)).toBeTruthy();
-    expect(pastEventMetricText(locale, "instagramLikes", 16000)).toContain("16K");
+    for (const kind of PAST_EVENT_METRICS) expect(pastEventMetricParts(locale, kind).join("").trim()).toBeTruthy();
     for (const role of ["prize", "appeared"] as const) expect(sponsorBrandRole(locale, role, "X")).toContain("X");
     for (const brand of SPONSOR_BRANDS) if (brand.role === "advertiser") expect(sponsorBrandLine(locale, brand.key)).toBeTruthy();
-    expect(pastEventMetricText(locale, "entrants", 298)).toContain("298");
   }
   for (const image of [...PAST_EVENTS.flatMap(event => event.images.map(item => item.src)), ...SHOWCASE_SHORTS.map(short => short.image), ...SPONSOR_BRANDS.map(brand => brand.logo)]) {
     expect(existsSync(join(process.cwd(), "public", image)), image).toBe(true);

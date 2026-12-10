@@ -16,6 +16,7 @@ import { OriginalMark } from "@/features/content-safety/ui/original-content";
 import { originalContentProps } from "@/i18n/hangul";
 import { HomeNoticeParticipation } from "./home-notice-participation";
 import { OpenEarn } from "@/features/dukjil/ui/use-open-earn";
+import { PastEventFacts } from "@/features/past-events/ui/past-event-facts";
 import styles from "./home-notice-pages.module.css";
 
 export const homeNoticePageCopy: Record<AppLocale, { title: string; empty: string; newsEmpty: string; more: string; recent: string; others: string }> = {
@@ -64,6 +65,7 @@ export function HomeNoticeDetailScreen({ locale, notice, others }: { locale: App
     <article className={styles.article}>
       <div className={styles.meta}><strong>{homeNoticeCategoryLabels[locale][notice.category]}</strong><time dateTime={notice.publishedAt}>{formatHomeNoticeDate(notice.publishedAt, locale)}</time></div>
       {originalTitle ? <div className={styles.originalHeading} data-original-scope=""><FanHeading as="h1"><span translate="no" lang="ko" data-original-content="">{notice.title}</span></FanHeading><FanTag tone="neutral"><OriginalMark kind="original" locale={locale} bare /></FanTag></div> : <FanHeading as="h1">{notice.title}</FanHeading>}
+      <PastEventFacts locale={locale} noticeSlug={notice.slug} />
       {notice.slug === "service-guide" ? <FanActivityGuide locale={locale} /> : <NoticeBody document={notice.body} locale={locale} />}
     </article>
     <HomeNoticeParticipation slug={notice.slug} title={notice.title} locale={locale} />

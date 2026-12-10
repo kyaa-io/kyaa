@@ -11,6 +11,20 @@ export const PAST_EVENT_METRICS = ["entrants", "participants", "likes", "winners
 export type PastEventMetricKind = (typeof PAST_EVENT_METRICS)[number];
 export type PastEventMetric = Readonly<{ kind: PastEventMetricKind; value: number }>;
 
+/**
+ * 행사의 공지 주소 이름. 공지는 환경마다 이름이 달라 카드는 공개된 첫 공지를 연다.
+ * 카드에서 뺀 것 가운데 공지 본문에 없는 것(티켓 판매처·장소·인스타 좋아요 수)은 이 공지 화면이 제목 아래에 적는다(제보 199410, `PastEventFacts`).
+ */
+export const PAST_EVENT_NOTICES: Readonly<Record<PastEventKey, readonly string[]>> = {
+  "signup-raffle": [],
+  "fanpage-likes": [],
+  "x-open": [],
+  runmusic: ["event-runmusic-winners", "runmusic-winner-notice"],
+  "kyaa-wave": ["kyaa-wave-bloomingbit-1029", "event-kyaa-wave-rsvp-closed"],
+  "kyaa-wave-fanpage": ["event-kyaa-wave-fanpage"],
+  "elina-banksy": ["event-elina-banksy"],
+};
+
 /** 인스타 게시물의 좋아요·댓글 수를 공개 페이지에서 확인한 날. 화면에 기준일로 함께 적는다. */
 export const INSTAGRAM_COUNTS_AS_OF = "2026.11.28";
 const ELINA_BANKSY_INSTAGRAM = [{ kind: "instagramLikes", value: 16000 }, { kind: "instagramComments", value: 152 }] as const;
