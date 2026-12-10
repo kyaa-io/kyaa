@@ -237,7 +237,7 @@ describe("ProofsScreen mission entry", () => {
   });
   // A link is followed to the letter: the screen never picks a kind, a mission or a network the link did not name (FB-1210-FRIEND-ADD-POINT-R6).
   describe("what a link opens", () => {
-    const X = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", X2 = "dddddddd-dddd-4ddd-8ddd-dddddddddddd", INSTAGRAM = "cccccccc-cccc-4ccc-8ccc-cccccccccccc", MEMBERSHIP = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const X = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", X2 = "dddddddd-dddd-4ddd-8ddd-dddddddddddd", X3 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", INSTAGRAM = "cccccccc-cccc-4ccc-8ccc-cccccccccccc", MEMBERSHIP = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
     const x = mission({ missionId: X, proofType: "sns_post", platform: "x" }), x2 = mission({ missionId: X2, proofType: "sns_post", platform: "x" });
     const instagram = mission({ missionId: INSTAGRAM, proofType: "sns_post", platform: "instagram" }), membership = mission({ missionId: MEMBERSHIP, proofType: "membership" });
     const pressedX = `type=sns_post&mission=${X}&platform=x&locale=ko`;
@@ -278,6 +278,10 @@ describe("ProofsScreen mission entry", () => {
       ["the linked mission is open", pressedX, [instagram, membership, x], { kind: "sns_post", mission: X, submittable: true, blocked: null, title: "SNS 글 인증" }],
       ["the linked mission closed, another of its network is open", pressedX, [instagram, membership, x2], { kind: "sns_post", mission: X2, submittable: true, blocked: null, title: "SNS 글 인증" }],
       ["the linked mission closed, only another network's mission of the kind is open", pressedX, [instagram, membership], { kind: "sns_post", mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
+      // FB-1210-FRIEND-ADD-POINT-R7: the link's id and network must both hold, and a stand-in for a closed mission must itself be open to the member.
+      ["the link's id names a mission of another network than the link's", `type=sns_post&mission=${INSTAGRAM}&platform=x&locale=ko`, [instagram, membership, x], { kind: "sns_post", mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
+      ["the linked mission closed, every other mission of its network is approved or in review", pressedX, [instagram, membership, { ...x2, submittable: false, unavailableReason: "PROOF_ALREADY_APPROVED" }, mission({ missionId: X3, proofType: "sns_post", platform: "x", submittable: false, unavailableReason: "PROOF_ALREADY_OPEN" })], { kind: "sns_post", mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
+      ["the linked mission closed, the first of its network is approved, the next is open", pressedX, [instagram, membership, { ...x2, submittable: false, unavailableReason: "PROOF_ALREADY_APPROVED" }, mission({ missionId: X3, proofType: "sns_post", platform: "x" })], { kind: "sns_post", mission: X3, submittable: true, blocked: null, title: "SNS 글 인증" }],
       ["the linked mission closed, the page has no mission of the kind, only other kinds", pressedX, [membership], { kind: null, mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
       ["a kind-only link (passport 07 card), the page has no mission of the kind", "type=sns_post&locale=ko", [membership], { kind: null, mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
       ["a kind-only link, the kind is open", "type=sns_post&locale=ko", [instagram, membership, x], { kind: "sns_post", mission: INSTAGRAM, submittable: true, blocked: null, title: "SNS 글 인증" }],

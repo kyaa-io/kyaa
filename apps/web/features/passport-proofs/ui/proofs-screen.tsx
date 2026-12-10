@@ -155,17 +155,18 @@ export function ProofsScreen({ locale, slug }: Props) {
   const missionList = missions.state.status === "ready" ? missions.state.data : [];
   const types = SUBMITTABLE_PROOF_TYPES.filter((type) => missionList.some((item) => item.proofType === type));
   // The pictures are uploaded to one mission and the server stores the proof on it, so a link is followed to the letter: its kind stays
-  // chosen even when the page has no mission of that kind left, and its mission is that mission, else (it left the list) one of the same
-  // kind and network, else none. Nothing outside the link is picked for the member; another kind opens only when they press its chip.
+  // chosen even when the page has no mission of that kind left, and a mission is sent to only when it is of the link's kind, on the
+  // link's network if it names one, the link's own mission if it names one, and open to this member. A named mission that left the list
+  // (closed) is stood in for by the others that pass the rest. Nothing outside the link is picked; another kind opens when its chip is pressed.
   const onLink = !resubmitting && Boolean(linkedType || linkedMission || linkedPlatform) && (chosenType === null || chosenType === linkedType);
-  const ofLinkedType = missionList.filter((item) => !linkedType || item.proofType === linkedType);
-  const linkTargets = !onLink ? null
-    : !(linkedMission || linkedPlatform) ? ofLinkedType
-    : [ofLinkedType.filter((item) => item.missionId === linkedMission), linkedType ? ofLinkedType.filter((item) => item.platform === linkedPlatform) : []].find((list) => list.length) ?? [];
+  const linkedGone = Boolean(linkedMission) && !missionList.some((item) => item.missionId === linkedMission);
+  const linkTargets = !onLink ? null : missionList.filter((item) => (!linkedType || item.proofType === linkedType)
+    && (!linkedPlatform || item.platform === linkedPlatform) && (!linkedMission || linkedGone || item.missionId === linkedMission));
   const proofType = (resubmitting?.proofType ?? (linkTargets ? linkedType ?? linkTargets[0]?.proofType : chosenType ?? types[0])) as ProofType | undefined;
   const candidates = linkTargets ?? missionList.filter((item) => item.proofType === proofType);
-  const mission = candidates.find((item) => item.submittable) ?? candidates[0];
-  const blocked = resubmitting ? null : !mission ? "NO_MISSION" : !mission.submittable ? mission.unavailableReason : null;
+  const mission = candidates.find((item) => item.submittable) ?? (linkTargets ? undefined : candidates[0]);
+  // Why nothing can be sent: the state of a mission the link itself names, never the state of a stand-in.
+  const blocked = resubmitting || mission?.submittable ? null : (!onLink || !linkedGone ? candidates[0]?.unavailableReason : null) ?? "NO_MISSION";
   // An SNS post screenshot fills slot 07 only; it is never shown on the verified board.
   const publishable = proofType !== SNS_POST_PROOF;
   const canSubmit = !busy && Boolean(mission) && !blocked && picked.length > 0 && covered && (resubmitting || privacy);
