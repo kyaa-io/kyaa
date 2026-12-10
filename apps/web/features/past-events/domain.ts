@@ -25,6 +25,9 @@ export const PAST_EVENT_NOTICES: Readonly<Record<PastEventKey, readonly string[]
   "elina-banksy": ["event-elina-banksy"],
 };
 
+/** 서버가 참여 수를 세는 행사. 카드 대표 수가 그 참여 수라서 `facts`는 카드에 없고, 나머지 행사는 `facts`의 첫 수치가 카드 대표 수다. */
+export const SERVER_COUNTED_EVENTS: readonly PastEventKey[] = ["fanpage-likes", "x-open", "runmusic", "kyaa-wave-fanpage", "elina-banksy"];
+
 /** 인스타 게시물의 좋아요·댓글 수를 공개 페이지에서 확인한 날. 화면에 기준일로 함께 적는다. */
 export const INSTAGRAM_COUNTS_AS_OF = "2026.11.28";
 const ELINA_BANKSY_INSTAGRAM = [{ kind: "instagramLikes", value: 16000 }, { kind: "instagramComments", value: 152 }] as const;

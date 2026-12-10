@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, expect, it, vi } from "vitest";
-import { PAST_EVENT_METRICS, PAST_EVENTS, pastEventsResponseSchema, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "@/features/past-events/domain";
+import { PAST_EVENT_METRICS, PAST_EVENTS, pastEventsResponseSchema, SERVER_COUNTED_EVENTS, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "@/features/past-events/domain";
 import { pastEventMetricParts, pastEventTitle, pastEventsText, sponsorBrandLine, sponsorBrandRole } from "@/features/past-events/copy";
 import { followEventPath } from "@/app/follow/follow-event";
 import { APP_LOCALES } from "@/i18n/locales";
@@ -44,6 +44,12 @@ it("sends only counted participants and keeps events without a count", async () 
     "elina-banksy": { kind: "entrants", value: 298 }, runmusic: { kind: "entrants", value: 187 }, "x-open": { kind: "likes", value: 12 },
     "kyaa-wave": null, "kyaa-wave-fanpage": null, "fanpage-likes": null, "signup-raffle": null,
   });
+});
+
+it("제보 199410: 서버가 세는 행사 목록은 공지 화면이 수치를 고르는 목록과 같다", async () => {
+  source.stats = { banksyCampaignIds: [], counts: { elinaBanksy: 1, runmusic: 1, waveFanpage: 1, xOpen: 1, fanpageLikes: 1 } };
+  const result = await readPastEvents("ko", new Date());
+  expect(result.events.filter(event => event.count).map(event => event.key).sort()).toEqual([...SERVER_COUNTED_EVENTS].sort());
 });
 
 it("marks an event live until its last day in Korea ends and done after", async () => {

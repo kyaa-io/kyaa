@@ -1,6 +1,6 @@
 import { FanText } from "@/components/fan-ui/fan-text";
 import type { AppLocale } from "@/i18n/locales";
-import { INSTAGRAM_COUNTS_AS_OF, PAST_EVENT_KEYS, PAST_EVENT_NOTICES, PAST_EVENTS } from "../domain";
+import { INSTAGRAM_COUNTS_AS_OF, PAST_EVENT_KEYS, PAST_EVENT_NOTICES, PAST_EVENTS, SERVER_COUNTED_EVENTS } from "../domain";
 import { pastEventDetail, pastEventMetricText, pastEventsText } from "../copy";
 import styles from "./past-events.module.css";
 
@@ -12,7 +12,8 @@ export function PastEventFacts({ locale, noticeSlug }: { locale: AppLocale; noti
   const key = PAST_EVENT_KEYS.find(item => PAST_EVENT_NOTICES[item].includes(noticeSlug));
   if (!key) return null;
   const detail = pastEventDetail(locale, key);
-  const facts = PAST_EVENTS.find(event => event.key === key)!.facts;
+  // 카드에 이미 대표 수로 나온 수치는 다시 적지 않는다.
+  const facts = PAST_EVENTS.find(event => event.key === key)!.facts.slice(SERVER_COUNTED_EVENTS.includes(key) ? 0 : 1);
   if (!detail && facts.length === 0) return null;
   return <div className={styles.facts} data-past-event-facts={key}>
     {detail ? <FanText as="p" role="body">{detail}</FanText> : null}

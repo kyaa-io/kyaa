@@ -65,7 +65,8 @@ it("제보 199410: 카드에서 뺀 경품·방식·수치는 카드가 여는 �
   };
   // 공지 본문에 없던 세 가지: 로컬바이브 티켓·인스타 좋아요 수(RUN&MUSIC), 장소(kyaa wave), 인스타 좋아요 수(뱅크시).
   expect(facts("event-runmusic-winners")).toEqual(["스타벅스 1만원 89 · 안동참마요거트 15 · 티켓 로컬바이브", "당첨 104명 · 인스타 좋아요 14K", "인스타그램 2026.11.28 기준"]);
-  expect(facts("kyaa-wave-bloomingbit-1029")).toEqual(["서울 용산 Dragon Hill Lodge", "참석 84명"]);
+  // 참석 84명은 카드의 대표 수라 공지에 다시 적지 않는다.
+  expect(facts("kyaa-wave-bloomingbit-1029")).toEqual(["서울 용산 Dragon Hill Lodge"]);
   expect(facts("event-elina-banksy")).toEqual(["관람권 60 · 비피오 케이스 10 · 스태츄 3", "인스타 좋아요 16K", "인스타그램 2026.11.28 기준"]);
   expect(facts("event-kyaa-wave-fanpage")).toEqual(["창하 커피챗 20 · 호텔 커피 10"]);
   expect(facts("kyaa-wave-bloomingbit-1029", "ru")[0]).toBe("Dragon Hill Lodge, Йонсан, Сеул");
