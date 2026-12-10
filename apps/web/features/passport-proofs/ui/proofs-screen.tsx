@@ -156,11 +156,12 @@ export function ProofsScreen({ locale, slug }: Props) {
   const proofType = (resubmitting?.proofType ?? (chosenType && types.includes(chosenType) ? chosenType : types[0])) as ProofType | undefined;
   const ofType = missionList.filter((item) => item.proofType === proofType);
   // The pictures are uploaded to this mission and the server stores the proof on it. A mission picked in the certification list is that
-  // mission even when the page has another of the same kind (an SNS post per network); a mission that left the list falls back to its network.
-  const linked = !resubmitting && proofType === linkedType ? [ofType.filter((item) => item.missionId === linkedMission), ofType.filter((item) => item.platform === linkedPlatform)].find((list) => list.length) : undefined;
-  const candidates = linked ?? ofType;
+  // mission even when the page has another of the same kind (an SNS post per network); a mission that left the list falls back to its network,
+  // and with no mission of that network left nothing can be sent: a proof for one network is never stored on another network's mission.
+  const pressed = !resubmitting && proofType === linkedType && Boolean(linkedMission || linkedPlatform);
+  const candidates = pressed ? [ofType.filter((item) => item.missionId === linkedMission), ofType.filter((item) => item.platform === linkedPlatform)].find((list) => list.length) ?? [] : ofType;
   const mission = candidates.find((item) => item.submittable) ?? candidates[0];
-  const blocked = !resubmitting && mission && !mission.submittable ? mission.unavailableReason : null;
+  const blocked = resubmitting ? null : !mission ? "NO_MISSION" : !mission.submittable ? mission.unavailableReason : null;
   // An SNS post screenshot fills slot 07 only; it is never shown on the verified board.
   const publishable = proofType !== SNS_POST_PROOF;
   const canSubmit = !busy && Boolean(mission) && !blocked && picked.length > 0 && covered && (resubmitting || privacy);
@@ -245,7 +246,7 @@ export function ProofsScreen({ locale, slug }: Props) {
             <label className={styles.check}><input type="checkbox" checked={privacy} onChange={(event) => setPrivacy(event.target.checked)} required />{proofsText(locale, "pfPrivacy")}</label>
           </>
         ) : null}
-        {blocked ? <p className={styles.error} role="alert">{proofsText(locale, blocked === "PROOF_MONTHLY_LIMIT" ? "pfErrLimit" : blocked === "PROOF_ALREADY_APPROVED" ? "pfErrApproved" : "pfErrOpen")}</p> : null}
+        {blocked ? <p className={styles.error} role="alert">{proofsText(locale, blocked === "NO_MISSION" ? "pfNoMission" : blocked === "PROOF_MONTHLY_LIMIT" ? "pfErrLimit" : blocked === "PROOF_ALREADY_APPROVED" ? "pfErrApproved" : "pfErrOpen")}</p> : null}
         {failure ? <p className={styles.error} role="alert">{proofsText(locale, FAILURE_KEY[failure])}</p> : null}
         <FanAction variant="primary" disabled={!canSubmit} onClick={submit}>
           {busy ? proofsText(locale, "pfSubmitting") : proofsText(locale, resubmitting ? "pfResubmit" : "pfSubmit")}

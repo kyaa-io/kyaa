@@ -206,6 +206,35 @@ describe("ProofsScreen mission entry", () => {
       expect((screen.getByRole("button", { name: "제출" }) as HTMLButtonElement).disabled).toBe(true);
     } finally { query.value = ""; }
   });
+  it("never sends a pressed mission's proof to another network's mission (FB-1210-FRIEND-ADD-POINT-R5)", async () => {
+    const uploads: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/uploads")) { uploads.push(url); return Response.json({ uploadId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1" }); }
+      // the pressed X mission closed and the page has no other X mission; only the Instagram one is open
+      if (url.includes("/missions")) return Response.json({ items: [mission({ missionId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", proofType: "sns_post", platform: "instagram" }), mission({ proofType: "membership" })] });
+      if (url.includes("/posts")) return Response.json({ items: [], nextBefore: null });
+      return Response.json({ items: [] });
+    }));
+    Object.assign(URL, { createObjectURL: () => "blob:proof", revokeObjectURL: () => {} });
+    query.value = "type=sns_post&mission=eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee&platform=x&locale=ko";
+    try {
+      const view = render(<ProofsScreen locale="ko" slug="mina" />);
+      expect(((await screen.findByRole("radio", { name: "SNS 올리기" })) as HTMLInputElement).checked).toBe(true);
+      expect(screen.getByRole("alert").textContent).toBe("지금 제출할 수 있는 인증이 없어요");
+      fireEvent.change(view.container.querySelector("input[type=file]")!, { target: { files: [new File(["x"], "a.png", { type: "image/png" })] } });
+      fireEvent.click(screen.getByLabelText("개인정보 처리에 동의합니다 (필수)"));
+      fireEvent.click(screen.getByLabelText("개인정보를 모두 가렸어요 (필수)"));
+      const button = screen.getByRole("button", { name: "제출" }) as HTMLButtonElement;
+      expect(button.disabled).toBe(true);
+      fireEvent.click(button);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(uploads).toEqual([]);
+      // the member can still choose another kind the page offers
+      fireEvent.click(screen.getByRole("radio", { name: "멤버십" }));
+      expect(screen.queryByRole("alert")).toBeNull();
+    } finally { query.value = ""; }
+  });
   it("opens on the live shopping purchase kind when the page offers it, with its own lead and the personal-data notice (FB-1202-YOONMI-LIVE-PROOF)", async () => {
     stub(() => Response.json({ items: [mission({ proofType: "membership" }), mission({ missionId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", proofType: "live_purchase", platform: "live_shopping" })] }));
     render(<ProofsScreen locale="ko" slug="leeyoonmi" />);
