@@ -18,20 +18,20 @@ import { HomeNoticeParticipation } from "./home-notice-participation";
 import { OpenEarn } from "@/features/dukjil/ui/use-open-earn";
 import styles from "./home-notice-pages.module.css";
 
-export const homeNoticePageCopy: Record<AppLocale, { title: string; empty: string; more: string; recent: string; others: string }> = {
-  ko: { title: "공지사항", empty: "아직 공지 없음", more: "더 보기", recent: "최근 공지사항", others: "다른 공지" },
+export const homeNoticePageCopy: Record<AppLocale, { title: string; empty: string; newsEmpty: string; more: string; recent: string; others: string }> = {
+  ko: { title: "공지사항", empty: "아직 공지 없음", newsEmpty: "아직 뉴스 없음", more: "더 보기", recent: "최근 공지사항", others: "다른 공지" },
   get mn() { return this.en; },
-  en: { title: "Notices", empty: "No notices yet", more: "Show more", recent: "Recent notices", others: "Other notices" },
-  ja: { title: "お知らせ", empty: "お知らせはまだありません", more: "もっと見る", recent: "最近のお知らせ", others: "ほかのお知らせ" },
-  "zh-Hans": { title: "公告", empty: "暂无公告", more: "查看更多", recent: "最新公告", others: "其他公告" },
-  "zh-Hant": { title: "公告", empty: "目前沒有公告", more: "查看更多", recent: "最新公告", others: "其他公告" },
-  es: { title: "Avisos", empty: "Aún no hay avisos", more: "Ver más", recent: "Avisos recientes", others: "Otros avisos" },
-  id: { title: "Pengumuman", empty: "Belum ada pengumuman", more: "Lihat lainnya", recent: "Pengumuman terbaru", others: "Pengumuman lain" },
-  vi: { title: "Thông báo", empty: "Chưa có thông báo", more: "Xem thêm", recent: "Thông báo gần đây", others: "Thông báo khác" },
-  th: { title: "ประกาศ", empty: "ยังไม่มีประกาศ", more: "ดูเพิ่มเติม", recent: "ประกาศล่าสุด", others: "ประกาศอื่น ๆ" },
-  pt: { title: "Avisos", empty: "Ainda não há avisos", more: "Ver mais", recent: "Avisos recentes", others: "Outros avisos" },
-  fr: { title: "Annonces", empty: "Aucune annonce pour l’instant", more: "Voir plus", recent: "Annonces récentes", others: "Autres annonces" },
-  ru: { title: "Объявления", empty: "Пока нет объявлений", more: "Показать ещё", recent: "Последние объявления", others: "Другие объявления" },
+  en: { title: "Notices", empty: "No notices yet", newsEmpty: "No news yet", more: "Show more", recent: "Recent notices", others: "Other notices" },
+  ja: { title: "お知らせ", empty: "お知らせはまだありません", newsEmpty: "ニュースはまだありません", more: "もっと見る", recent: "最近のお知らせ", others: "ほかのお知らせ" },
+  "zh-Hans": { title: "公告", empty: "暂无公告", newsEmpty: "暂无新闻", more: "查看更多", recent: "最新公告", others: "其他公告" },
+  "zh-Hant": { title: "公告", empty: "目前沒有公告", newsEmpty: "暫無新聞", more: "查看更多", recent: "最新公告", others: "其他公告" },
+  es: { title: "Avisos", empty: "Aún no hay avisos", newsEmpty: "Aún no hay noticias", more: "Ver más", recent: "Avisos recientes", others: "Otros avisos" },
+  id: { title: "Pengumuman", empty: "Belum ada pengumuman", newsEmpty: "Belum ada berita", more: "Lihat lainnya", recent: "Pengumuman terbaru", others: "Pengumuman lain" },
+  vi: { title: "Thông báo", empty: "Chưa có thông báo", newsEmpty: "Chưa có tin tức", more: "Xem thêm", recent: "Thông báo gần đây", others: "Thông báo khác" },
+  th: { title: "ประกาศ", empty: "ยังไม่มีประกาศ", newsEmpty: "ยังไม่มีข่าว", more: "ดูเพิ่มเติม", recent: "ประกาศล่าสุด", others: "ประกาศอื่น ๆ" },
+  pt: { title: "Avisos", empty: "Ainda não há avisos", newsEmpty: "Ainda não há notícias", more: "Ver mais", recent: "Avisos recentes", others: "Outros avisos" },
+  fr: { title: "Annonces", empty: "Aucune annonce pour l’instant", newsEmpty: "Aucune actualité pour l’instant", more: "Voir plus", recent: "Annonces récentes", others: "Autres annonces" },
+  ru: { title: "Объявления", empty: "Пока нет объявлений", newsEmpty: "Пока нет новостей", more: "Показать ещё", recent: "Последние объявления", others: "Другие объявления" },
 };
 
 /** 10개씩 표시하고 이전·다음 페이지로 이동한다. */
@@ -46,7 +46,7 @@ export function HomeNoticeListScreen({ locale, items, nextCursor, page = 1, page
   return <div className={`${styles.page} ${styles.listPage}`}>
     <div className={styles.listHeading}><FanBackAction locale={locale} fallbackHref={`/?locale=${locale}`} className={styles.listBack} /><FanHeading as="h1">{title}</FanHeading></div>
     <NoticeCard locale={locale} items={items} blockName={news ? "news" : undefined} soft>
-    {items.length === 0 && <p className={styles.empty}>{copy.empty}</p>}
+    {items.length === 0 && <p className={styles.empty}>{news ? copy.newsEmpty : copy.empty}</p>}
     {(pageCount > 1 || legacyCursor) && <nav className={styles.listPagination} aria-label={title}>
       {page > 1 || legacyCursor ? <Link href={href(legacyCursor ? 1 : page - 1)} aria-label={pagination.previous}><ChevronLeft aria-hidden="true" /></Link> : <span aria-disabled="true"><ChevronLeft aria-hidden="true" /></span>}
       {!legacyCursor && numbers.map(number => number === page ? <span key={number} aria-current="page">{new Intl.NumberFormat(locale).format(number)}</span> : <Link key={number} href={href(number)} aria-label={`${title} ${new Intl.NumberFormat(locale).format(number)}`}>{new Intl.NumberFormat(locale).format(number)}</Link>)}
