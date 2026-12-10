@@ -42,7 +42,7 @@ assertSourceOnlyLocalizations(input, cmsReadbackLocalizations);
 
 브라우저 관리자 세션 없이 공식 Instagram·TikTok 게시물을 등록하는 경로다. 전용 비밀 `SNS_INGEST_SECRET`(32자 이상, `CRON_SECRET`과 별개)이 없으면 503으로 꺼진다.
 
-- 입력은 원문뿐이다: `celebritySlug`, `platform`, 게시물마다 `sourceId`·`sourceUrl`·`sourcePublishedAt`·`text`·`images[{url}]`(최대 2). 제목·본문·대체 설명 필드는 받지 않는다(400). 캡션 없는 사진 글의 제목 `@계정`은 서버가 CMS 등록 계정 URL에서 만든다.
+- 입력은 원문뿐이다: `celebritySlug`, `platform`, 게시물마다 `sourceId`·`sourceUrl`·`sourcePublishedAt`·`text`·`images[{url}]`(최대 2). 제목·본문·대체 설명 필드는 받지 않는다(400). 캡션 없는 사진·영상 글의 제목 `@계정`은 서버가 CMS 등록 계정 URL에서 만든다(영상은 2026-12-10부터 — 그 전에는 캡션 없는 영상을 `SOURCE_TEXT_MISSING`으로 받지 않았다).
 - 서버가 `buildSourceOnlyLocalizations`로 만들어 초안 저장 → 이미지 저장 → 재조회 결과를 `assertSourceOnlyLocalizations`로 대조하고, 같을 때만 공개한다. 대조·이미지 실패는 비공개 초안으로 남긴다.
 - CMS에 등록된 활성 공식 계정 URL과 게시물 URL의 핸들이 같아야 한다. 게시물 URL은 핸들이 들어간 형태(`instagram.com/<계정>/p/<코드>/`, `tiktok.com/@<계정>/video/<ID>`)만 받는다.
 - slug는 `<platform>-<sha256(sourceId) 앞 16자>`다. 같은 slug의 공개 글은 `duplicate`, 한 번이라도 공개됐거나 관리자가 만든 글은 `blocked`로 두고 바꾸지 않는다. 이 수집 경로가 만든 미공개 초안도 이전 실행에서 생성됐거나 검수자가 수정했으면 제목·본문·미디어를 덮어쓰지 않는다. 같은 실행의 초기 사진 저장만 machine_revision이 일치할 때 허용한다.

@@ -217,6 +217,13 @@ describe("sns ingest service", () => {
     expect(() => request([post("DQabc123xyz", { title: "새 제목" })])).toThrow();
   });
 
+  it("titles a caption-less video post with the registered account only", async () => {
+    const { deps, notices } = fakeDatabase();
+    const result = await createSnsIngestService(deps).ingest(request([post("DQabc123xyz", { text: "", videoThumbnail: { url: "https://scontent.cdninstagram.com/cover.jpg" } })]), "c");
+    expect(result.items[0]).not.toMatchObject({ status: "rejected" });
+    expect([...notices.values()][0]!.title).toBe("@wena");
+  });
+
   it("holds a caption-less post with no original text", async () => {
     const { deps, notices } = fakeDatabase();
     const result = await createSnsIngestService(deps).ingest(request([post("DQabc123xyz", { text: "  " })]), "c");

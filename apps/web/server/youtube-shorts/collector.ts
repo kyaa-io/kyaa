@@ -21,22 +21,34 @@ export type Db = {
   save(id: string, url: string, video: Video, checkedAt: string): Promise<void>;
   check(videoId: string, unavailable: boolean, checkedAt: string): Promise<void>;
 };
+/** One line per registered channel, so a single failing channel is visible next to the ones that worked. */
+export type ChannelResult = { url: string; status: "ok" | "failed" | "skipped"; saved: number; reason?: string };
+function reasonOf(error: unknown) {
+  if (error instanceof z.ZodError) return "RESPONSE_SHAPE";
+  if (error instanceof Error && /^(YOUTUBE_API_\d{3}_\w+|CHANNEL_NOT_FOUND|CHANNEL_MISMATCH)$/.test(error.message)) return error.message;
+  if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) return "TIMEOUT";
+  return "UNEXPECTED";
+}
 export async function collectYouTubeShorts(db: Db, key: string, fetcher: typeof fetch = fetch, now = () => new Date()) {
   async function get(path: string, params: Record<string, string>) {
     const url = new URL(`https://www.googleapis.com/youtube/v3/${path}`);
     url.search = new URLSearchParams({ ...params, key }).toString();
     const response = await fetcher(url, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error("YOUTUBE_API_FAILED");
+    if (!response.ok) throw new Error(`YOUTUBE_API_${response.status}_${path}`);
     return response.json();
   }
   const checkedAt = now().toISOString();
   let saved = 0, failed = 0, checked = 0;
   const channels = new Map<string, string>();
+  const results: ChannelResult[] = [];
   for (const source of await db.sources()) {
+    const result: ChannelResult = { url: source.url, status: "ok", saved: 0 };
+    results.push(result);
     try {
       const target = parseYouTubeChannelUrl(source.url);
-      if (!target) continue;
-      const payload = z.object({ items: z.array(z.object({ id: z.string().regex(/^UC[\w-]{22}$/) })).length(1) }).parse(await get("channels", { part: "id", [target.kind === "id" ? "id" : "forHandle"]: target.value }));
+      if (!target) { result.status = "skipped"; result.reason = "URL_UNSUPPORTED"; continue; }
+      const payload = z.object({ items: z.array(z.object({ id: z.string().regex(/^UC[\w-]{22}$/) })).max(1).optional() }).parse(await get("channels", { part: "id", [target.kind === "id" ? "id" : "forHandle"]: target.value }));
+      if (payload.items?.length !== 1) throw new Error("CHANNEL_NOT_FOUND");
       const channel = payload.items[0].id;
       if (target.kind === "id" && channel !== target.value) throw new Error("CHANNEL_MISMATCH");
       channels.set(source.celebrity_id, channel);
@@ -45,9 +57,9 @@ export async function collectYouTubeShorts(db: Db, key: string, fetcher: typeof 
       if (!ids.length) continue;
       const videos = z.object({ items: z.array(videoSchema).max(10) }).parse(await get("videos", { part: "snippet,status,contentDetails,liveStreamingDetails", id: ids.join(",") }));
       for (const video of videos.items) if (ids.includes(video.id) && eligible(video, channel)) {
-        await db.save(source.celebrity_id, source.url, video, checkedAt); saved++;
+        await db.save(source.celebrity_id, source.url, video, checkedAt); saved++; result.saved++;
       }
-    } catch { failed++; }
+    } catch (error) { failed++; result.status = "failed"; result.reason = reasonOf(error); }
   }
   const stale = await db.stale(new Date(now().getTime() - 7 * 86400000).toISOString());
   for (let start = 0; start < stale.length; start += 50) {
@@ -62,5 +74,5 @@ export async function collectYouTubeShorts(db: Db, key: string, fetcher: typeof 
       }
     } catch { failed++; }
   }
-  return { saved, checked, failed };
+  return { saved, checked, failed, channels: results };
 }
