@@ -74,6 +74,7 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
 
     for (const locale of APP_LOCALES) {
       const html = renderToStaticMarkup(<DukjilGuideContent locale={locale} model={model} />);
+      expect(html.match(/<h1\b/g)).toHaveLength(1);
       const text = (key: string) => ruleBlock(html, key);
       const rules = catalog.rules as Record<string, Record<string, unknown>>;
       expect(text("post")).toContain(`${rules.post.points}`);
@@ -334,7 +335,11 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     viewerState.current = { status: "guest" };
     const model = buildGuideModel(await fetchCatalog(rawPolicy()));
     const ko = renderToStaticMarkup(<DukjilGuideContent locale="ko" model={model} />);
-    expect(ko).not.toContain("<h1");
+    expect(ko).toContain('<h1 id="dukjil-guide-title"');
+    expect(ko).toContain('id="first-reaction"');
+    const embedded = renderToStaticMarkup(<DukjilGuideContent embedded locale="ko" model={model} />);
+    expect(embedded).toContain('<h2 id="dukjil-guide-title"');
+    expect(embedded).not.toContain('id="first-reaction"');
     expect(ko).toContain("<h2");
     expect(ko).toContain("덕질미션북");
     expect(ko).toContain("1회 10 마일리지(10연속 100 마일리지)로 응모해요. 마일리지는 출석·글·응원·광고 시청 등으로 모을 수 있어요.");
@@ -359,7 +364,7 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     for (const locale of APP_LOCALES) {
       const html = renderToStaticMarkup(<DukjilGuideContent locale={locale} model={model} />);
       expect(html).not.toMatch(/dkg[A-Z]|\{\d\}/);
-      expect(html).not.toContain("<h1");
+      expect(html).toContain('<h1 id="dukjil-guide-title"');
       expect(html).not.toMatch(/step-[a-z]+\.webp/);
       expect(html).toContain(formatMileage(10, locale));
       expect(html).toContain(formatMileage(100, locale));

@@ -22,6 +22,8 @@ import { RewardIcon } from "@/components/fan-ui/reward-icon";
 import { DukjilProvider } from "@/features/dukjil/ui/dukjil-provider";
 import { GuestMissionBook } from "@/features/passport/ui/passport-mission-book";
 import { HomeNoticeParticipation } from "@/features/home/ui/home-notice-participation";
+import { followEventSlug } from "@/app/follow/follow-event";
+import { ReactionAction } from "@/features/reaction/ui/reaction-action";
 import { MissionbookLikeCount } from "@/features/home/ui/missionbook-like-count";
 import { MISSIONBOOK_NOTICE_SLUG } from "@/features/home/domain/missionbook-likes";
 
@@ -344,10 +346,7 @@ export function JjinfanGuideContent({ locale, model, challenge = false }: { loca
   );
 }
 
-/** 덕질미션북 (/follow 이벤트 화면 아래, `embedded`): what the book is, the real page of slots, what a full page and the points become, then every activity's points.
- * The like count in the hero is the X Opening event like count (the like button is the event card above); share and comments at the very bottom belong to one 안내 게시판 notice (user 11/16). */
-export function DukjilGuideContent({ locale, model, returnPath = "/guide/dukjil" }: { locale: AppLocale; model: GuideModel; returnPath?: string }) {
-  const embedded = true;
+export function DukjilGuideContent({ locale, model, embedded = false, returnPath = "/guide/dukjil" }: { locale: AppLocale; model: GuideModel; embedded?: boolean; returnPath?: string }) {
   const proofSlot = model?.slots.find((slot) => slot.required);
   const title = guideDetailText(locale, "dkgMbTitle");
   const lucky = luckyEntryText(locale);
@@ -362,6 +361,7 @@ export function DukjilGuideContent({ locale, model, returnPath = "/guide/dukjil"
         actions={<><GuideCta locale={locale} target="mission-book" returnPath={returnPath} /><Link className={styles.secondary} href={localeHref("/guide/jjinfan", locale)}>{guideText(locale, "dkgLinkJjinfan")}</Link></>}
       >
         <MissionbookLikeCount locale={locale} />
+        {!embedded && <ReactionAction sourcePath={returnPath} slug={followEventSlug} locale={locale} variant="compact" showRewardDialog={false} />}
         <GuideProgress locale={locale} />
       </GuideHero>
 
