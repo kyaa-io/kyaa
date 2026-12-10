@@ -22,7 +22,7 @@ const state = vi.hoisted(() => ({
   returnTo: null as string | null,
   post: {} as Record<string, unknown>,
   comments: [] as Record<string, unknown>[],
-  commentPages: {} as Record<string, { items: Record<string, unknown>[]; nextCursor: string | null }>,
+  commentPages: {} as Record<string, { items: Record<string, unknown>[]; nextCursor: string | null; earn?: { like: string[]; reply: string[] } }>,
   pages: {} as Record<string, { items: Record<string, unknown>[]; nextCursor: string | null }>,
 }));
 
