@@ -234,7 +234,8 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
       const external = category === "news" && Boolean(sourceUrl || sourceName || sourceTitle);
       if (external) {
         if (!sourceTitle.trim() || !sourceName.trim() || !/^https:\/\//.test(sourceUrl)) throw new Error(locale === "ko" ? "기사 원제목, 매체명과 원문 주소를 입력해 주세요." : "Enter the original title, publisher and HTTPS article URL.");
-        saveTitles = { ko: sourceTitle, en: sourceTitle };
+        const excerpt = sourceTitle.slice(0, 160).replace(/[\uD800-\uDBFF]$/, "");
+        saveTitles = { ko: excerpt, en: excerpt };
       }
       const result = await request("POST", {
         action: "save", id: current?.id, expectedRevision: current?.revision, slug: saveSlug, pinned,
@@ -333,7 +334,10 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
         <div className={styles.language}><button type="button" disabled={interactionLocked} aria-pressed={language === "ko"} onClick={() => setLanguage("ko")}>KO</button><button type="button" disabled={interactionLocked} aria-pressed={language === "en"} onClick={() => setLanguage("en")}>EN</button></div>
         <div className={styles.fields}>{!operatorChannelId && <label><span>{locale === "ko" ? "주소" : "URL name"}</span><input disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} value={slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" onChange={(event) => setSlug(event.target.value)} /></label>}<label><span>{locale === "ko" ? "제목" : "Title"}</span><input disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} value={titles[language]} onChange={(event) => setTitles((value) => ({ ...value, [language]: event.target.value }))} /></label><label className={styles.pin}><input type="checkbox" disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} checked={pinned} onChange={(event) => setPinned(event.target.checked)} /><Pin />{locale === "ko" ? "상단 고정" : "Pin Notice"}</label></div>
         {categories ? <div className={styles.fields}>
-          <label><span>{locale === "ko" ? "종류" : "Category"}</span><select disabled={toolbarDisabled} value={category} onChange={event => setCategory(event.target.value)}>{!category && <option value="" disabled>{locale === "ko" ? "선택" : "Choose"}</option>}{categories.map(value => <option key={value} value={value}>{categoryLabels?.[value] ?? value}</option>)}</select></label>
+          <label><span>{locale === "ko" ? "종류" : "Category"}</span><select disabled={toolbarDisabled} value={category} onChange={event => {
+            if (category === "news" || event.target.value === "news") setLinkedPageId(null);
+            setCategory(event.target.value);
+          }}>{!category && <option value="" disabled>{locale === "ko" ? "선택" : "Choose"}</option>}{categories.map(value => <option key={value} value={value}>{categoryLabels?.[value] ?? value}</option>)}</select></label>
           {category === "news" && <>
             <label>{locale === "ko" ? "기사 원제목" : "Original article title"}<input disabled={toolbarDisabled} value={sourceTitle} onChange={event => setSourceTitle(event.target.value)} /></label>
             <label>{locale === "ko" ? "매체명" : "Publisher"}<input disabled={toolbarDisabled} value={sourceName} onChange={event => setSourceName(event.target.value)} /></label>

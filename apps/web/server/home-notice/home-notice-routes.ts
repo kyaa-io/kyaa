@@ -23,7 +23,7 @@ const saveSchema = z.object({
   pinned: z.boolean(),
   news: z.object({
     creatorPageId: z.uuid().nullable(),
-    source: z.object({ title: z.string().min(1).max(160), name: z.string().trim().min(1), url: z.url({ protocol: /^https$/ }) }).strict().nullable(),
+    source: z.object({ title: z.string().refine(value => value.trim().length > 0), name: z.string().trim().min(1), url: z.url({ protocol: /^https$/ }) }).strict().nullable(),
   }).strict().optional(),
   linkedGroupPageId: z.uuid().nullable().optional(),
   localizations: z.object({ ko: localization, en: localization }).strict(),
@@ -93,8 +93,8 @@ export function createHomeNoticeAdminHandlers(getDeps: () => HomeNoticeAdminDepe
           if (input.news && input.category !== "news") return json({ error: "INVALID_REQUEST" }, 400);
           const source = input.news?.source;
           if (source) {
-            const body = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: source.name, marks: [{ type: "link", attrs: { href: source.url } }] }] }] };
-            const original = { title: source.title, body };
+            const body = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: source.title }] }, { type: "paragraph", content: [{ type: "text", text: source.name, marks: [{ type: "link", attrs: { href: source.url } }] }] }] };
+            const original = { title: source.title.slice(0, 160).replace(/[\uD800-\uDBFF]$/, ""), body };
             result = await deps.repository.save(session, c, { ...input, localizations: { ko: original, en: original } });
             deps.invalidatePublicContent();
             return json(result);
