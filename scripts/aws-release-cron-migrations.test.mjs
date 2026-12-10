@@ -29,6 +29,9 @@ const legacyPlatformFiles = [
 // "cron" . "schedule"(job_name => 'job', …), cron.schedule_in_database('job', …). Group 1 is the job name when it is a literal.
 const cronScheduleMention = /"?\bcron\b"?\s*\.\s*"?schedule(?:_in_database)?\b"?/gi;
 const cronScheduleCall = new RegExp(`${cronScheduleMention.source}\\s*\\(\\s*(?:job_name\\s*=>\\s*)?(?:'([^']+)'(?=\\s*,))?`, 'gi');
+// pg_net and Vault references, read the same way as the pg_cron calls above: any case, quoted identifiers, and white space or
+// line breaks around the dot and before the parenthesis (net . http_post (…), "vault" ."decrypted_secrets", NET.HTTP_GET(…)).
+const platformCall = /"?\bnet\b"?\s*\.\s*"?http_[a-z_]+\b"?\s*\(|"?\bvault\b"?\s*\.\s*"?(?:secrets|decrypted_secrets|create_secret|update_secret)\b"?/i;
 
 test('every pg_cron job a migration registers has an AWS schedule that runs it', () => {
   const scheduled = new Map(Object.values(template.Resources).filter(resource => resource.Type === 'AWS::Scheduler::Schedule')
@@ -66,6 +69,6 @@ test('migrations use only what the AWS databases have', () => {
         `EXTENSION_NOT_ON_AWS_DATABASE ${name} (${file}): install it on RDS first, then list it in this check`);
     }
     if (legacyPlatformFiles.includes(file)) continue;
-    assert(!/\bnet\.http_[a-z]+\s*\(|\bvault\.(?:secrets|decrypted_secrets|create_secret|update_secret)\b/i.test(sql), `SUPABASE_PLATFORM_CALL ${file}: pg_net and Vault do not exist on RDS`);
+    assert(!platformCall.test(sql), `SUPABASE_PLATFORM_CALL ${file}: pg_net and Vault do not exist on RDS`);
   }
 });
