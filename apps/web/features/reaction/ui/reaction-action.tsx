@@ -49,13 +49,14 @@ type ActionState = "idle" | "working" | "done" | "error";
  * Each Privy owner and creator gets a separate stateful instance. This prevents
  * a completed CTA or an in-flight response from a prior account being reused.
  */
-export function ReactionAction({ slug, locale, variant = "card", showRewardDialog = true }: { slug: string; locale: AppLocale; variant?: "card" | "compact" | "header" | "event"; showRewardDialog?: boolean }) {
+export function ReactionAction({ slug, locale, variant = "card", sourcePath = creatorHomeHref(slug), showRewardDialog = true }: { slug: string; locale: AppLocale; variant?: "card" | "compact" | "header" | "event"; sourcePath?: string; showRewardDialog?: boolean }) {
   const { ready, authenticated, getAccessToken, user } = usePrivy();
   const ownerId = user?.id;
-  return <ReactionActionForOwner key={`${ready ? "ready" : "loading"}:${authenticated ? "authenticated" : "guest"}:${ownerId ?? "unknown"}:${slug}`} slug={slug} locale={locale} variant={variant} showRewardDialog={showRewardDialog} ready={ready} authenticated={authenticated} ownerId={ownerId} getAccessToken={getAccessToken} />;
+  return <ReactionActionForOwner key={`${ready ? "ready" : "loading"}:${authenticated ? "authenticated" : "guest"}:${ownerId ?? "unknown"}:${slug}`} slug={slug} locale={locale} variant={variant} sourcePath={sourcePath} showRewardDialog={showRewardDialog} ready={ready} authenticated={authenticated} ownerId={ownerId} getAccessToken={getAccessToken} />;
 }
 
-function ReactionActionForOwner({ slug, locale, variant, showRewardDialog, ready, authenticated, ownerId, getAccessToken }: {
+function ReactionActionForOwner({ slug, locale, variant, sourcePath, showRewardDialog, ready, authenticated, ownerId, getAccessToken }: {
+  sourcePath: string;
   showRewardDialog: boolean;
   variant: "card" | "compact" | "header" | "event";
   slug: string;
@@ -210,7 +211,7 @@ function ReactionActionForOwner({ slug, locale, variant, showRewardDialog, ready
     const star = <Star strokeWidth={1.5} />;
     const doneLabel = locale === "ko" ? "좋아요 완료" : translate(locale, localizedMessages.reactionEventLiked, "Liked");
     return <div className={sectionClass} id="event-like" data-reaction-complete={actionState === "done" ? "true" : undefined}>
-      {ready && !authenticated ? <AuthIntentLink emphasis="primary" className={fanActionClassName("primary", { fullWidth: true, size: "lg" })} focusKey="event-like" locale={locale} input={{ sourcePath: creatorHomeHref(slug), sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: "#event-like" }}>{star}{t.action}</AuthIntentLink>
+      {ready && !authenticated ? <AuthIntentLink emphasis="primary" className={fanActionClassName("primary", { fullWidth: true, size: "lg" })} focusKey="event-like" locale={locale} input={{ sourcePath, sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: "#event-like" }}>{star}{t.action}</AuthIntentLink>
         : ready && actionState === "done" ? <FanActionStatus size="lg" leadingIcon={star}>{doneLabel}</FanActionStatus>
         : <FanAction variant="primary" size="lg" fullWidth leadingIcon={star} onClick={() => void (checkState === "error" ? readExisting() : postReaction())} disabled={!ready || checking || working} loading={!ready || checking || working}>{!ready || working ? t.working : checking ? t.checking : checkState === "error" ? t.retry : t.action}</FanAction>}
       {checkState === "error" ? <p role="alert" className={styles.error}>{t.statusError}</p> : null}
@@ -227,7 +228,7 @@ function ReactionActionForOwner({ slug, locale, variant, showRewardDialog, ready
     {variant === "card" && <><span className={styles.icon} aria-hidden="true"><Star strokeWidth={1.5} /></span>
     <div className={styles.copy}><h2 id="first-reaction-title">{t.title}</h2><span>{t.body}</span></div></>}
     {!ready ? <button disabled><Star strokeWidth={1.5} />{t.working}</button>
-      : !authenticated ? <AuthIntentLink focusKey="first-reaction" locale={locale} input={{ sourcePath: creatorHomeHref(slug), sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: "#first-reaction" }}><Star strokeWidth={1.5} />{actionLabel}<ArrowRight /></AuthIntentLink>
+      : !authenticated ? <AuthIntentLink focusKey="first-reaction" locale={locale} input={{ sourcePath, sourceQuery: `?locale=${locale}`, actionType: "CREATE_REACTION", targetType: "celebrity", targetId: slug, returnAnchor: "#first-reaction" }}><Star strokeWidth={1.5} />{actionLabel}<ArrowRight /></AuthIntentLink>
       : checkState === "error" && actionState !== "done" ? <button type="button" onClick={() => void readExisting()}><Star strokeWidth={1.5} />{t.retry}<ArrowRight /></button>
       : <button type="button" onClick={() => void postReaction()} disabled={checking || working || actionState === "done"}><Star strokeWidth={1.5} />{actionState === "done" ? completedLabel : checking ? t.checking : working ? t.working : actionLabel}<ArrowRight /></button>}
     {!showRewardDialog && <span role="status">{actionState === "done" ? t.done : ""}</span>}
