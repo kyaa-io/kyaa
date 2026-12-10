@@ -24,6 +24,39 @@ describe("global web wallet trust boundary", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(wallet);
   });
+  describe("pointsDelta24h (report 199427)", () => {
+    const wallet = { sequence: 1, points: 100, tickets: 3, policyVersion: "group-wallet-v1", pointCost: 100, writeFenced: false, attendance: { date: "2026-11-01", checkedIn: false, streak: 6, nextBonusIn: 1, days: [] } };
+    const reply = (delta: unknown, left: unknown = null) => vi.mocked(deps.rpc).mockImplementation(async (name: string) => (name === "read_owned_group_wallet" ? wallet : name === "read_owned_group_wallet_points_delta_24h" ? delta : left));
+    it("adds the signed net change only when the card asks with ?delta=24h", async () => {
+      for (const value of [27, -1200, 0]) {
+        reply({ pointsDelta24h: value });
+        expect(await (await api.wallet(request("/wallet?delta=24h"))).json()).toEqual({ ...wallet, pointsDelta24h: value });
+        expect(deps.rpc).toHaveBeenCalledWith("read_owned_group_wallet_points_delta_24h", { p_app_user_id: owner });
+      }
+      vi.mocked(deps.rpc).mockClear();
+      expect(await (await api.wallet(request("/wallet"))).json()).toEqual(wallet);
+      expect(deps.rpc).toHaveBeenCalledTimes(1);
+    });
+    it("keeps the balances and omits the field when the function is missing or returns a bad value", async () => {
+      for (const bad of [{ pointsDelta24h: 1.5 }, { pointsDelta24h: "3" }, { pointsDelta24h: 1, other: 1 }, null]) { reply(bad); expect(await (await api.wallet(request("/wallet?delta=24h"))).json()).toEqual(wallet); }
+      vi.mocked(deps.rpc).mockImplementation(async (name: string) => { if (name === "read_owned_group_wallet") return wallet; throw new Error("function does not exist"); });
+      expect(await (await api.wallet(request("/wallet?delta=24h"))).json()).toEqual(wallet);
+    });
+    it("comes with the remaining exchange count, and either one survives the other failing", async () => {
+      const open = createGroupWalletHandlers({ ...deps, rewardedExchange: openDecision });
+      reply({ pointsDelta24h: -5 }, { exchangesRemainingToday: 4 });
+      expect(await (await open.wallet(request("/wallet?delta=24h"))).json()).toEqual({ ...wallet, exchangesRemainingToday: 4, pointsDelta24h: -5 });
+      reply(null, { exchangesRemainingToday: 4 });
+      expect(await (await open.wallet(request("/wallet?delta=24h"))).json()).toEqual({ ...wallet, exchangesRemainingToday: 4 });
+      reply({ pointsDelta24h: -5 }, null);
+      expect(await (await open.wallet(request("/wallet?delta=24h"))).json()).toEqual({ ...wallet, pointsDelta24h: -5 });
+    });
+    it("is not read when the wallet itself fails", async () => {
+      vi.mocked(deps.rpc).mockRejectedValue(new Error("GROUP_WALLET_UNAVAILABLE"));
+      expect((await api.wallet(request("/wallet?delta=24h"))).status).toBe(503);
+      expect(deps.rpc).toHaveBeenCalledTimes(1);
+    });
+  });
   describe("exchangesRemainingToday", () => {
     const wallet = { sequence: 1, points: 100, tickets: 3, policyVersion: "group-wallet-v1", pointCost: 100, writeFenced: false, attendance: { date: "2026-11-01", checkedIn: false, streak: 6, nextBonusIn: 1, days: [] } };
     const reply = (left: unknown) => vi.mocked(deps.rpc).mockImplementation(async (name: string) => (name === "read_owned_group_wallet" ? wallet : left));

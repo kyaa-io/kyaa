@@ -3,7 +3,7 @@ import { z } from "zod";
 import { AuthError } from "@/features/auth/domain/auth-errors";
 import { boundedText } from "@/server/auth/apple-notifications/reauthentication-provider";
 import type { RewardedExchangeDecision } from "@/features/group-wallet/rewarded-config";
-import { walletSchema, remainingSchema, exchangeInputSchema, exchangeSchema, adSessionInputSchema, adSessionReportInputSchema, adSessionSchema, checkInSchema, requestSchema, historySchema } from "./domain";
+import { walletSchema, remainingSchema, pointsDeltaSchema, exchangeInputSchema, exchangeSchema, adSessionInputSchema, adSessionReportInputSchema, adSessionSchema, checkInSchema, requestSchema, historySchema } from "./domain";
 
 export interface GroupWalletDependencies {
   authorize(authorization: string | null): Promise<{ appUserId: string }>;
@@ -42,14 +42,19 @@ export function createGroupWalletHandlers(deps: GroupWalletDependencies) {
   return {
     wallet: async (r: Request) => {
       const response = await run(r, walletSchema, "read_owned_group_wallet", () => ({}));
-      const decision = deps.rewardedExchange;
-      if (!response.ok || decision?.enabled !== true) return response;
-      // Display only. The exchange keeps its own daily-cap check. Any failure leaves the field out.
+      const decision = deps.rewardedExchange, wantsDelta = new URL(r.url).searchParams.get("delta") === "24h";
+      if (!response.ok || (decision?.enabled !== true && !wantsDelta)) return response;
+      // Display only. The exchange keeps its own daily-cap check. Any failure leaves that field out.
       try {
         const owner = await deps.authorize(r.headers.get("authorization"));
-        const left = remainingSchema.safeParse(await deps.rpc("read_owned_group_wallet_exchanges_remaining", { p_app_user_id: owner.appUserId, p_daily_cap: decision.session.dailyCap }));
-        if (!left.success) return response;
-        return Response.json({ ...(await response.json()), ...left.data }, { headers });
+        const read = async <T>(schema: z.ZodType<T>, name: string, args: Record<string, unknown>) => {
+          try { const result = schema.safeParse(await deps.rpc(name, { p_app_user_id: owner.appUserId, ...args })); return result.success ? result.data : null; } catch { return null; }
+        };
+        const left = decision?.enabled === true ? await read(remainingSchema, "read_owned_group_wallet_exchanges_remaining", { p_daily_cap: decision.session.dailyCap }) : null;
+        // Asked for only by the goods tab balance card (?delta=24h), so other wallet reads make no extra database call.
+        const delta = wantsDelta ? await read(pointsDeltaSchema, "read_owned_group_wallet_points_delta_24h", {}) : null;
+        if (!left && !delta) return response;
+        return Response.json({ ...(await response.json()), ...left, ...delta }, { headers });
       } catch { return response; }
     },
     exchange: (r: Request) => run(r, exchangeSchema, "exchange_owned_group_wallet", async () => {
