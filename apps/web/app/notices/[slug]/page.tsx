@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation";
 import { FanAppFrame, FanContentContainer } from "@/components/fan-shell/fan-app-shell";
 import { HomeNoticeDetailScreen, homeNoticePageCopy } from "@/features/home/ui/home-notice-pages";
 import { MISSIONBOOK_NOTICE_SLUG } from "@/features/home/domain/missionbook-likes";
-import { followEventPath } from "@/app/follow/follow-event";
 import { parseAppLocale, toContentLocale } from "@/i18n/locales";
 import { contentPageMetadata, isIndexableHomeNotice, isSearchableNoticeCategory } from "@/seo/metadata";
 import { noticeStructuredData } from "@/seo/structured-data";
@@ -29,8 +28,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function HomeNoticeDetailPage({ params, searchParams }: Props) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const locale = parseAppLocale(query.locale);
-  // The mission book notice is shown under the X Opening event on /follow; its board row opens that page (user 11/16).
-  if (slug === MISSIONBOOK_NOTICE_SLUG) redirect(`${followEventPath}?locale=${locale}`);
+  if (slug === MISSIONBOOK_NOTICE_SLUG) redirect(`/guide/dukjil?locale=${locale}`);
   const contentLocale = toContentLocale(locale);
   const repository = createPublicHomeNoticeRepository();
   const [notice, recent] = await Promise.all([load(slug, contentLocale), repository.listPublished(contentLocale, { limit: 6 }).catch(() => null)]);

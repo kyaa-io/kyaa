@@ -216,7 +216,7 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     viewerState.current = { status: "guest" };
     expect(cta("jjinfan")).toContain("로그인하고 시작하기");
     expect(cta("jjinfan")).toContain("returnTo=%2Fguide%2Fjjinfan%3Flocale%3Dko");
-    expect(cta("dukjil")).toContain("returnTo=%2Ffollow%3Flocale%3Dko");
+    expect(cta("dukjil")).toContain("returnTo=%2Fguide%2Fdukjil%3Flocale%3Dko");
     viewerState.current = { status: "member", creator: null, progress: null };
     expect(cta("jjinfan")).toContain('data-guide-cta="mission-book" href="/celebrities?locale=ko"');
     viewerState.current = { status: "member", creator: { slug: "kyaa-star", name: "카야", passportId: id }, progress: { filled: 6, total: 9 } };

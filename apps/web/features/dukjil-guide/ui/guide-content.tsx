@@ -24,7 +24,6 @@ import { GuestMissionBook } from "@/features/passport/ui/passport-mission-book";
 import { HomeNoticeParticipation } from "@/features/home/ui/home-notice-participation";
 import { MissionbookLikeCount } from "@/features/home/ui/missionbook-like-count";
 import { MISSIONBOOK_NOTICE_SLUG } from "@/features/home/domain/missionbook-likes";
-import { followEventPath } from "@/app/follow/follow-event";
 
 
 function localeHref(path: string, locale: AppLocale): Route {
@@ -347,7 +346,7 @@ export function JjinfanGuideContent({ locale, model, challenge = false }: { loca
 
 /** 덕질미션북 (/follow 이벤트 화면 아래, `embedded`): what the book is, the real page of slots, what a full page and the points become, then every activity's points.
  * The like count in the hero is the X Opening event like count (the like button is the event card above); share and comments at the very bottom belong to one 안내 게시판 notice (user 11/16). */
-export function DukjilGuideContent({ locale, model }: { locale: AppLocale; model: GuideModel }) {
+export function DukjilGuideContent({ locale, model, returnPath = "/guide/dukjil" }: { locale: AppLocale; model: GuideModel; returnPath?: string }) {
   const embedded = true;
   const proofSlot = model?.slots.find((slot) => slot.required);
   const title = guideDetailText(locale, "dkgMbTitle");
@@ -360,7 +359,7 @@ export function DukjilGuideContent({ locale, model }: { locale: AppLocale; model
         art={MISSIONBOOK_ART}
         title={title}
         lead={model ? guideDetailText(locale, "dkgMbLead", [model.slots.length]) : undefined}
-        actions={<><GuideCta locale={locale} target="mission-book" returnPath={followEventPath} /><Link className={styles.secondary} href={localeHref("/guide/jjinfan", locale)}>{guideText(locale, "dkgLinkJjinfan")}</Link></>}
+        actions={<><GuideCta locale={locale} target="mission-book" returnPath={returnPath} /><Link className={styles.secondary} href={localeHref("/guide/jjinfan", locale)}>{guideText(locale, "dkgLinkJjinfan")}</Link></>}
       >
         <MissionbookLikeCount locale={locale} />
         <GuideProgress locale={locale} />
@@ -408,12 +407,12 @@ export function DukjilGuideContent({ locale, model }: { locale: AppLocale; model
       ) : null}
 
       <GuideClosing title={model ? guideDetailText(locale, "dkgDkCloseTitle", [model.activities.length]) : guideText(locale, "dkgDkMetaTitle")}>
-        <GuideCta locale={locale} target="mission-book" returnPath={followEventPath} />
+        <GuideCta locale={locale} target="mission-book" returnPath={returnPath} />
         <GuideFansLink locale={locale} />
       </GuideClosing>
 
       <div id="dukjil-likes" className={styles.participation}>
-        <HomeNoticeParticipation slug={MISSIONBOOK_NOTICE_SLUG} title={title} locale={locale} returnPath={followEventPath} reactions={false} />
+        <HomeNoticeParticipation slug={MISSIONBOOK_NOTICE_SLUG} title={title} locale={locale} returnPath={returnPath} reactions={false} />
       </div>
     </>
   );
