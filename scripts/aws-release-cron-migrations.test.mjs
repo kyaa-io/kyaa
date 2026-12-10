@@ -12,7 +12,7 @@ const manifest = JSON.parse(await read('infrastructure/aws/platform/cron-ownersh
 const template = JSON.parse(await read('infrastructure/aws/platform/scheduled-workers.json'));
 const migrations = [];
 for (const file of (await readdir(new URL('supabase/migrations/', root))).filter(name => name.endsWith('.sql')).sort()) {
-  migrations.push({ file, sql: (await read(`supabase/migrations/${file}`)).replace(/--[^\n]*/g, '') });
+  migrations.push({ file, sql: (await read(`supabase/migrations/${file}`)).replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/--[^\n]*/g, '') });
 }
 
 // Extensions installed on the AWS databases (pg_extension on prod and dev, 2026-12-10).
@@ -25,19 +25,27 @@ const legacyPlatformFiles = [
   '20260721020000_worker_invocation_bootstrap.sql', '20260721021500_secure_worker_invocation_jwt.sql',
 ];
 
+// pg_cron registration in any spelling PostgreSQL accepts: cron.schedule('job', …), CRON.SCHEDULE ('job', …),
+// "cron" . "schedule"(job_name => 'job', …), cron.schedule_in_database('job', …). Group 1 is the job name when it is a literal.
+const cronScheduleMention = /"?\bcron\b"?\s*\.\s*"?schedule(?:_in_database)?\b"?/gi;
+const cronScheduleCall = new RegExp(`${cronScheduleMention.source}\\s*\\(\\s*(?:job_name\\s*=>\\s*)?(?:'([^']+)'(?=\\s*,))?`, 'gi');
+
 test('every pg_cron job a migration registers has an AWS schedule that runs it', () => {
   const scheduled = new Map(Object.values(template.Resources).filter(resource => resource.Type === 'AWS::Scheduler::Schedule')
     .map(resource => [JSON.parse(resource.Properties.Target.Input['Fn::Sub']).task ?? 'mint-worker', resource.Properties.ScheduleExpression]));
-  const jobs = migrations.flatMap(({ file, sql }) => [...sql.matchAll(/cron\.schedule\(\s*'([^']+)'/g)].map(match => ({ file, name: match[1] })));
+  const jobs = migrations.flatMap(({ file, sql }) => [...sql.matchAll(cronScheduleCall)].map(match => ({ file, name: match[1] })));
   assert(jobs.length >= 17);
   for (const { file, name } of jobs) {
+    // A job name must be a literal so this check can read it.
+    assert(name, `PG_CRON_JOB_NAME_NOT_LITERAL ${file}`);
     const replacement = manifest.legacyPgJobs.find(job => job.name === name)?.replacement;
     assert(replacement, `PG_CRON_JOB_WITHOUT_AWS_SCHEDULE ${name} (${file}): add it to cron-ownership.json legacyPgJobs and maintenanceTasks, scheduled-workers.json and maintenanceRpcs`);
     assert(scheduled.has(replacement), `AWS_SCHEDULE_MISSING ${replacement} for ${name} (${file})`);
   }
-  // A job name must be a literal so this check can read it.
+  // Every mention of a pg_cron scheduling function must be one of the calls read above: a spelling this check cannot parse
+  // (a name built at run time, a function reference passed around) fails instead of passing unseen.
   for (const { file, sql } of migrations) {
-    assert.equal([...sql.matchAll(/cron\.schedule\(/g)].length, [...sql.matchAll(/cron\.schedule\(\s*'[^']+'/g)].length, `PG_CRON_JOB_NAME_NOT_LITERAL ${file}`);
+    assert.equal([...sql.matchAll(cronScheduleMention)].length, jobs.filter(job => job.file === file).length, `PG_CRON_JOB_NAME_NOT_LITERAL ${file}`);
   }
 });
 

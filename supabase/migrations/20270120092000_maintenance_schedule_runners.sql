@@ -6,7 +6,7 @@
 --   request_share_proof_capture_cleanup(): queues decided repost captures for deletion after the retention period.
 -- The retry functions pay up to 50 rows in one call; one slow row under the 8 s request limit of service_role would cancel the
 -- whole call and no attempt would be counted, so each gets its own limit (PostgREST hoists a called function's statement_timeout
--- into the request transaction, as in 20270119900000). Rollback: supabase/rollback/20270120087000_maintenance_schedule_runners.sql.
+-- into the request transaction, as in 20270119900000). Rollback: supabase/rollback/20270120092000_maintenance_schedule_runners.sql.
 begin;
 set local lock_timeout = '5s';
 

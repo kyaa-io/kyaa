@@ -1,4 +1,4 @@
--- Rollback of 20270120087000 (schedules first: disable or remove the fan-tier-bonus-retry and share-proof-capture-cleanup AWS
+-- Rollback of 20270120092000 (schedules first: disable or remove the fan-tier-bonus-retry and share-proof-capture-cleanup AWS
 -- schedules, otherwise their calls fail with 42501 every run).
 begin;
 set local lock_timeout = '5s';
