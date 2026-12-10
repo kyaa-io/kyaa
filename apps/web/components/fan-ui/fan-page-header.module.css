@@ -44,9 +44,9 @@
 }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; margin-top: auto; }
 .star { flex: none; }
-/* 이름 아래 SNS 로고는 사람 팬페이지에서 20px, 그 외 24px이며 누름 영역은 44px다. */
+/* 이름 아래 SNS 로고는 사람 팬페이지에서 20px, 그 외 24px이며 누름 영역은 44px다. 링크는 위아래 글자 줄(이름·수치)보다 위 층이라 44px 전부를 링크가 받는다. */
 .links { flex: none; display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: calc((var(--header-sns-row) - var(--min-target)) / 2) 0 calc((var(--header-sns-row) - var(--min-target)) / 2) calc((var(--header-sns-row) - var(--min-target)) / 2); }
-.links a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; }
+.links a { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; }
 .links a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .links img { display: block; width: var(--header-sns-row); height: var(--header-sns-row); object-fit: contain; }
 .headline:has(.menu) { --menu-space: 44px; }
@@ -104,27 +104,40 @@
   .name { display: block; text-overflow: ellipsis; white-space: nowrap; }
 }
 
+/* 모든 머리: 알약의 넓힌 영역(공통 위아래 8px)은 아래로만 둔다. 알약 윗선에서 시작해 44px다(테두리 1px 안쪽 기준이라 아래 16px + 1px, 1px는 간격 4의 1/4로 적는다). 알약이 두 줄이 되면 줄 사이를 16px로 벌려 윗줄의 넓힌 영역이 아랫줄에 닿지 않는다. 가입한 멤버에게 보이는 별 표시(링크 아님)도 같은 넓힌 영역을 써서 같이 옮긴다. */
+.header[data-fan-page-header] .actions { row-gap: var(--space-4); }
+.header[data-fan-page-header] .actions > :is(a, button, [data-fan-star])::after, .header[data-fan-page-header] .actions > * > :is(a, button)::after { inset-block: 0 calc(-1 * var(--space-4) - var(--space-1) / 4); }
+/* 브랜드·모임·취미 머리: SNS 누름 영역은 6px 올려 수치 줄 윗선에서 끝난다(로고 자리는 그대로이고, 위쪽은 이름 줄에 얹힌다 — 이름 줄 글자는 링크가 아니다).
+   로그인한 멤버에게 링크가 되는 `팬 N`의 넓힌 영역(공통 위아래 13px)은 글자 윗선에서 시작해 아래로만 둔다(글자 20px + 24px = 44px). */
+.header:not([data-fan-page-header="fan"]) .links a { top: calc(var(--space-3) / -2); padding-top: var(--space-3); }
+.header:not([data-fan-page-header="fan"]) .stats a[data-fan-count]::after { inset-block: 0 calc(-1 * var(--space-6)); }
+
 .header[data-fan-page-header="fan"] { --header-sns-row: var(--space-5); margin-bottom: var(--space-3); }
 .header[data-fan-page-header="fan"] .name { font-size: var(--fan-heading-size); }
 .header[data-fan-page-header="fan"] .identity { row-gap: var(--space-5); }
 
-/* SNS 링크·`팬 N` 링크·행동 알약의 누름 영역(각 44px)은 위에서부터 맞닿고 서로 가로채지 않는다.
+/* ⋯ 메뉴·SNS 링크·`팬 N` 링크·행동 알약의 누름 영역(각 44px)은 위에서부터 맞닿고 서로 겹치지 않는다.
    SNS 줄은 390에서 32px, 768px 이상에서 40px부터 시작해 남는 높이를 받는다(네 줄이 사진 높이를 채운다. 줄 상자는 공통 여백 때문에 위아래로 12px씩 더 크다).
    링크는 줄 상자 아랫선에 붙인 뒤 12px(390은 14px) 올려, 누름 영역이 `팬 N` 글자 6px 위에서 끝난다. 390에서는 위쪽이 이름 줄에 얹힌다(이름은 링크가 아니다).
    로고는 안쪽 위 여백으로 줄 가운데에 둔다. */
 .header[data-fan-page-header="fan"] .links { flex: 1 0 auto; align-items: flex-end; align-content: flex-end; min-height: calc(var(--space-10) + var(--min-target) - var(--header-sns-row)); }
-.header[data-fan-page-header="fan"] .links a { position: relative; top: calc(-1 * var(--space-3)); padding-top: var(--space-1); }
+.header[data-fan-page-header="fan"] .links a { top: calc(-1 * var(--space-3)); padding-top: var(--space-1); }
 /* `팬 N`의 넓힌 영역(공통 위아래 13px)은 위 6px·아래 18px로 옮긴다. 알약 윗선까지 `팬 N`이 혼자 받는 높이는 390에서 30px, 768px 이상에서 32px다. */
 .header[data-fan-page-header="fan"] .stats a[data-fan-count]::after { inset-block: calc(var(--space-3) / -2) calc(var(--space-3) * -1.5); }
-/* 알약의 넓힌 영역(공통 위아래 8px)은 아래로만 둔다. 알약 윗선에서 시작해 44px다(테두리 1px 안쪽 기준이라 아래 16px + 1px, 1px는 간격 4의 1/4로 적는다). 알약이 두 줄이 되면 줄 사이를 16px로 벌려 윗줄의 넓힌 영역이 아랫줄에 닿지 않는다. */
-.header[data-fan-page-header="fan"] .actions { row-gap: var(--space-4); }
-.header[data-fan-page-header="fan"] .actions > :is(a, button)::after, .header[data-fan-page-header="fan"] .actions > * > :is(a, button)::after { inset-block: 0 calc(-1 * var(--space-4) - var(--space-1) / 4); }
-/* ⋯ 메뉴는 SNS 누름 영역보다 위에 남는다(둥근 버튼 밖 귀퉁이는 아래 SNS 링크가 받는다). 768px 이상에서는 메뉴가 이름 줄 높이(24px)를 늘리지 않게 한다. */
+/* ⋯ 메뉴 칸의 빈 자리는 누름을 받지 않는다. 768px 이상에서 메뉴 단추(44px)는 이름 줄 아랫선에서 끝나 바로 아래 SNS 누름 영역과 맞닿고, 이름 줄 높이(24px)를 늘리지 않는다.
+   ⋯ 와 눌림·열림·초점 표시는 이름 줄 가운데 그대로다: ⋯ 는 단추 안 위 여백 20px로 내리고, 표시는 10px 내린 ::before 가 그린다(누름을 받지 않고, 초점 테의 색·간격은 그 화면의 규칙을 물려받는다). */
 .header[data-fan-page-header="fan"] .menu { z-index: 1; pointer-events: none; }
 .header[data-fan-page-header="fan"] .menu > * { pointer-events: auto; }
 @media (min-width: 48rem) {
-  .header[data-fan-page-header="fan"] .menu { position: relative; margin-block: calc((var(--header-row) - var(--min-target)) / 2); }
+  .header[data-fan-page-header="fan"] .menu { position: relative; align-self: flex-end; margin-block: calc(var(--header-row) - var(--min-target)) 0; }
+  .header[data-fan-page-header="fan"] .menu > button { position: relative; padding-top: calc(var(--min-target) - var(--header-row)); background: transparent; }
+  .header[data-fan-page-header="fan"] .menu > button::before { position: absolute; inset-block: calc((var(--min-target) - var(--header-row)) / 2) calc((var(--header-row) - var(--min-target)) / 2); inset-inline: 0; z-index: -1; border-radius: inherit; content: ""; pointer-events: none; transition: inherit; }
+  .header[data-fan-page-header="fan"] .menu > button[data-popup-open]::before { background: var(--color-accent-soft); }
+  .header[data-fan-page-header="fan"] .menu > button:active::before { background: var(--fan-action-neutral-active-bg); }
+  .header[data-fan-page-header="fan"] .menu > button:focus-visible { outline-style: none; }
+  .header[data-fan-page-header="fan"] .menu > button:focus-visible::before { outline: var(--focus-width) solid; outline-color: inherit; outline-offset: inherit; }
 }
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) { .header[data-fan-page-header="fan"] .menu > button:hover::before { background: var(--color-accent-soft); } }
 @media (width < 48rem) {
   .header[data-fan-page-header="fan"] .links { min-height: calc(var(--space-8) + var(--min-target) - var(--header-sns-row)); }
   .header[data-fan-page-header="fan"] .links a { top: calc(var(--space-7) / -2); padding-top: var(--space-4); }
