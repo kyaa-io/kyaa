@@ -225,7 +225,8 @@
     "release-notes/2026-11-26-ad-click-reward.json",
     "release-notes/2026-11-28-ad-reward-switch.json",
     "release-notes/2026-11-29-ad-reward-adsense-separation.json",
-    "release-notes/2026-11-28-exchange-ad-label.json"
+    "release-notes/2026-11-28-exchange-ad-label.json",
+    "release-notes/2026-12-10-home-banner-news-ad-reward.json"
   ],
   "prod-hotfix-announced": [
     "release-notes/2026-11-28-raffle-enter-main.json"
