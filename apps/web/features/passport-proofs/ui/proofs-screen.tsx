@@ -118,13 +118,14 @@ export function ProofsScreen({ locale, slug }: Props) {
     return listProofBoard(slug, undefined, token);
   }, [slug, auth.ready, auth.authenticated]);
   const missions = useProofResource(() => (auth.ready ? listProofMissions(getToken, slug) : new Promise<never>(() => {})), [slug, auth.ready, getToken]);
-  // The passport 07 card links here with ?type=sns_post; an unknown value falls back to the first listed type.
+  // A link names what to open: the passport 07 card a kind (?type=sns_post), the page's certification list one mission
+  // (?type=sns_post&mission=<id>&platform=<network>). An unknown kind is no link.
   const params = useSearchParams();
   const linkedType = proofTypeSchema.safeParse(params?.get("type")).data ?? null;
-  // The page's certification list links one mission: ?type=sns_post&mission=<id>&platform=<network>.
   const linkedMission = params?.get("mission") ?? null;
   const linkedPlatform = params?.get("platform") ?? null;
-  const [chosenType, setChosenType] = useState<ProofType | null>(linkedType);
+  // Only a kind chip the member pressed; the link's kind is never stored here.
+  const [chosenType, setChosenType] = useState<ProofType | null>(null);
   const [picked, setPicked] = useState<Picked[]>([]);
   const [note, setNote] = useState("");
   const [publish, setPublish] = useState(false);
@@ -153,13 +154,16 @@ export function ProofsScreen({ locale, slug }: Props) {
   };
   const missionList = missions.state.status === "ready" ? missions.state.data : [];
   const types = SUBMITTABLE_PROOF_TYPES.filter((type) => missionList.some((item) => item.proofType === type));
-  const proofType = (resubmitting?.proofType ?? (chosenType && types.includes(chosenType) ? chosenType : types[0])) as ProofType | undefined;
-  const ofType = missionList.filter((item) => item.proofType === proofType);
-  // The pictures are uploaded to this mission and the server stores the proof on it. A mission picked in the certification list is that
-  // mission even when the page has another of the same kind (an SNS post per network); a mission that left the list falls back to its network,
-  // and with no mission of that network left nothing can be sent: a proof for one network is never stored on another network's mission.
-  const pressed = !resubmitting && proofType === linkedType && Boolean(linkedMission || linkedPlatform);
-  const candidates = pressed ? [ofType.filter((item) => item.missionId === linkedMission), ofType.filter((item) => item.platform === linkedPlatform)].find((list) => list.length) ?? [] : ofType;
+  // The pictures are uploaded to one mission and the server stores the proof on it, so a link is followed to the letter: its kind stays
+  // chosen even when the page has no mission of that kind left, and its mission is that mission, else (it left the list) one of the same
+  // kind and network, else none. Nothing outside the link is picked for the member; another kind opens only when they press its chip.
+  const onLink = !resubmitting && Boolean(linkedType || linkedMission || linkedPlatform) && (chosenType === null || chosenType === linkedType);
+  const ofLinkedType = missionList.filter((item) => !linkedType || item.proofType === linkedType);
+  const linkTargets = !onLink ? null
+    : !(linkedMission || linkedPlatform) ? ofLinkedType
+    : [ofLinkedType.filter((item) => item.missionId === linkedMission), linkedType ? ofLinkedType.filter((item) => item.platform === linkedPlatform) : []].find((list) => list.length) ?? [];
+  const proofType = (resubmitting?.proofType ?? (linkTargets ? linkedType ?? linkTargets[0]?.proofType : chosenType ?? types[0])) as ProofType | undefined;
+  const candidates = linkTargets ?? missionList.filter((item) => item.proofType === proofType);
   const mission = candidates.find((item) => item.submittable) ?? candidates[0];
   const blocked = resubmitting ? null : !mission ? "NO_MISSION" : !mission.submittable ? mission.unavailableReason : null;
   // An SNS post screenshot fills slot 07 only; it is never shown on the verified board.
