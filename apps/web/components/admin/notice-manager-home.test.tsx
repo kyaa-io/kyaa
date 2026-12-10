@@ -55,7 +55,7 @@ describe("NoticeManager for home notices", () => {
     expect(screen.getByRole("combobox", { name: "종류" })).toHaveValue("");
     expect(screen.queryByRole("combobox", { name: "글 종류" })).not.toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "공개 범위" })).not.toBeInTheDocument();
-    expect(within(screen.getByRole("combobox", { name: "종류" })).getAllByRole("option").map(option => option.textContent)).toEqual(["선택", "안내", "크리에이터", "이벤트", "업데이트"]);
+    expect(within(screen.getByRole("combobox", { name: "종류" })).getAllByRole("option").map(option => option.textContent)).toEqual(["선택", "안내", "크리에이터", "이벤트", "업데이트", "뉴스"]);
   });
 
   it("restores each notice's category on selection and leaves a new notice's category unchosen", async () => {
