@@ -36,8 +36,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
+      # The second file fails when a migration needs pg_cron or an extension the AWS databases do not have.
       - name: Verify conservative test selection
-        run: node --test scripts/ci-test-scope.test.mjs
+        run: node --test scripts/ci-test-scope.test.mjs scripts/aws-release-cron-migrations.test.mjs
       - name: Select database checks from changed inputs
         id: scope
         run: node scripts/ci-test-scope.mjs
