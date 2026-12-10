@@ -1,7 +1,6 @@
 "use client";
 
 import { FanTabs } from "@/components/fan-ui/fan-tabs";
-import { NoticeCard } from "@/features/home/ui/notice-card";
 import { homeNoticeCategoryLabels } from "@/features/home/domain/home-notice";
 import { homeNoticeHeading } from "@/features/home/ui/home-placeholder-blocks";
 import type { RaffleList } from "@/features/benefit/domain/raffle";
@@ -151,10 +150,16 @@ function StreamHomeNotices({ queries, locale }: Pick<StreamingHomeProps, "querie
   const result = use(queries.homeNotices);
   const notice = homeNoticeHeading(locale);
   const news = homeNoticeCategoryLabels[locale].news;
-  return <FanTabs panels label={notice} current="notices" items={[
-    { key: "notices", label: notice, panel: <HomeNotices locale={locale} notices={result.status === "fulfilled" ? result.value.items : "error"} /> },
-    { key: "news", label: news, panel: <NoticeCard locale={locale} items={result.status === "fulfilled" ? result.value.news ?? [] : []} blockName="news" /> },
-  ]} />;
+  if (result.status !== "fulfilled") return <HomeNoticesPlaceholder locale={locale} state="error" />;
+  const tabs = [
+    { key: "notices", label: notice, rows: result.value.items },
+    { key: "news", label: news, rows: result.value.news ?? [] },
+  ].filter(tab => tab.rows.length);
+  if (!tabs.length) return null;
+  return <FanTabs panels label={notice} current={tabs[0]!.key} items={tabs.map(tab => ({
+    key: tab.key, label: tab.label,
+    panel: <HomeNotices locale={locale} notices={tab.rows} tabTitle={tab.label} news={tab.key === "news"} />,
+  }))} />;
 }
 
 /** 정상 0건만 빈 상태 글을 보이고, 실패는 같은 자리표시를 글 없이 둔다(로딩도 같다). */
