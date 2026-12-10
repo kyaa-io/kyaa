@@ -1,5 +1,9 @@
 "use client";
 
+import { FanTabs } from "@/components/fan-ui/fan-tabs";
+import { NoticeCard } from "@/features/home/ui/notice-card";
+import { homeNoticeCategoryLabels } from "@/features/home/domain/home-notice";
+import { homeNoticeHeading } from "@/features/home/ui/home-placeholder-blocks";
 import type { RaffleList } from "@/features/benefit/domain/raffle";
 import type { AppLocale } from "@/i18n/locales";
 import type { BannerSlotMap, HomeBanner } from "../features/home/domain/home-banner";
@@ -145,7 +149,12 @@ function StreamHomeThinBanner({ queries, locale }: Pick<StreamingHomeProps, "que
 /** 정상 0건만 "아직 공지 없음", 실패는 글 없는 자리표시 5행(20:52 결정): 블록 높이가 같다. */
 function StreamHomeNotices({ queries, locale }: Pick<StreamingHomeProps, "queries" | "locale">) {
   const result = use(queries.homeNotices);
-  return <HomeNotices locale={locale} notices={result.status === "fulfilled" ? result.value.items : "error"} />;
+  const notice = homeNoticeHeading(locale);
+  const news = homeNoticeCategoryLabels[locale].news;
+  return <FanTabs panels label={notice} current="notices" items={[
+    { key: "notices", label: notice, panel: <HomeNotices locale={locale} notices={result.status === "fulfilled" ? result.value.items : "error"} /> },
+    { key: "news", label: news, panel: <NoticeCard locale={locale} items={result.status === "fulfilled" ? result.value.news ?? [] : []} blockName="news" /> },
+  ]} />;
 }
 
 /** 정상 0건만 빈 상태 글을 보이고, 실패는 같은 자리표시를 글 없이 둔다(로딩도 같다). */

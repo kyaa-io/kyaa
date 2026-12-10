@@ -37,6 +37,7 @@ const viewAll: Record<AppLocale, string> = {
 };
 
 export { formatHomeNoticeDate };
+export const homeNoticeHeading = (locale: AppLocale) => values[locale][0]!;
 
 /** 최대 5개의 공지를 표시한다. `flush`는 구역 간격을 놓는 쪽이 정할 때 위 여백을 두지 않는다(굿즈 탭). */
 export function HomeNotices({ locale, notices, flush = false }: { locale: AppLocale; notices: readonly HomeNoticeSummary[] | "loading" | "error"; flush?: boolean }) {

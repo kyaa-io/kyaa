@@ -53,10 +53,10 @@ export function decodeHomeNoticeCursor(value: string): { pinned: boolean; publis
 export class HomeNoticeRepository {
   constructor(private readonly db: Db) {}
 
-  async listPublished(locale: "ko" | "en", input: { limit: number; cursor?: string | null }): Promise<HomeNoticePage> {
+  async listPublished(locale: "ko" | "en", input: { limit: number; cursor?: string | null; news?: boolean }): Promise<HomeNoticePage> {
     const before = input.cursor ? decodeHomeNoticeCursor(input.cursor) : null;
     if (input.cursor && !before) throw new HomeNoticeRepositoryError("Invalid home notice cursor");
-    const { data, error } = await this.db.rpc("read_public_home_notices", {
+    const { data, error } = await this.db.rpc(input.news ? "read_public_home_news" : "read_public_home_notices", {
       p_locale: locale,
       p_before_pinned: before?.pinned ?? null,
       p_before: before?.publishedAt ?? null,
