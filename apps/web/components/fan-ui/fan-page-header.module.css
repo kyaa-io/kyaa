@@ -110,3 +110,10 @@
 
 /* SNS 줄이 남는 높이를 받아 네 줄이 사진 높이를 채운다(390에서 32px, 768px 이상에서 40px). 로고는 그 가운데에 둔다. */
 .header[data-fan-page-header="fan"] .links { flex: 1 0 auto; }
+/* SNS 링크와 `팬 N` 링크의 누름 영역은 겹치지 않는다. `팬 N`의 넓힌 영역(공통 위아래 13px)을 위 4px·아래 20px로 옮겨 SNS 링크 아랫선에서 시작하게 한다(높이 44px 유지). */
+.header[data-fan-page-header="fan"] .stats a[data-fan-count]::after { inset-block: calc(-1 * var(--space-1)) calc(-1 * var(--space-5)); }
+/* 390은 이름과 수치 줄 사이가 40px라 SNS 누름 영역(44px)을 8px 올려 이름 줄 위에 얹고(이름은 링크가 아니다) 로고는 줄 가운데에 그대로 둔다. ⋯ 메뉴는 그 위에 남는다. */
+@media (width < 48rem) {
+  .header[data-fan-page-header="fan"] .links a { position: relative; margin-bottom: var(--space-3); padding-top: var(--space-3); }
+  .header[data-fan-page-header="fan"] .menu { z-index: 1; }
+}

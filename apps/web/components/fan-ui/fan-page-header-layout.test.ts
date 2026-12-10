@@ -47,4 +47,13 @@ describe("FanPageHeader photo and text column heights", () => {
     expect(token("--fan-number-size")).toBeGreaterThan(token("--fan-body-size"));
     expect(token("--fan-body-size")).toBeGreaterThan(token("--fan-metadata-size"));
   });
+  it("keeps the SNS tap targets and the fan count tap target apart on creator fan pages (FB-1210 R5)", () => {
+    // 팬 수 링크의 넓힌 영역은 위 4·아래 20(높이 44)이라 SNS 링크 아랫선에서 시작한다.
+    expect(css).toMatch(/\[data-fan-page-header="fan"\] \.stats a\[data-fan-count\]::after\s*\{\s*inset-block:\s*calc\(-1 \* var\(--space-1\)\) calc\(-1 \* var\(--space-5\)\)/);
+    expect(token("--space-1") + 20 + token("--space-5")).toBe(44);
+    // 390: SNS 누름 영역을 8 올리고(아래 여백 12) 로고는 줄 가운데에 둔다(위 안쪽 여백 12).
+    const narrow = /@media \(width < 48rem\)\s*\{([\s\S]*?)\n\}/.exec(css)![1];
+    expect(narrow).toMatch(/\[data-fan-page-header="fan"\] \.links a\s*\{\s*position:\s*relative;\s*margin-bottom:\s*var\(--space-3\);\s*padding-top:\s*var\(--space-3\)/);
+    expect(narrow).toMatch(/\[data-fan-page-header="fan"\] \.menu\s*\{\s*z-index:\s*1/);
+  });
 });
