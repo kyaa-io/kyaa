@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { PAST_EVENT_AD_IDS, PAST_EVENT_KEYS, PAST_EVENT_NOTICES, PAST_EVENTS, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "../domain";
-import { pastEventDetail } from "../copy";
 import { APP_LOCALES } from "@/i18n/locales";
 
 const data = {
@@ -56,27 +55,26 @@ it("제보 199410: 같은 줄 카드는 다섯 행을 함께 써서 대표 수�
   expect(css).toMatch(/\.eventRail ul \{[^}]*grid-template-rows: repeat\(5, auto\)/);
 });
 
-it("제보 199410: 카드에서 뺀 경품·방식·수치는 카드가 여는 공지 화면에 선택 언어로 나온다", () => {
+it("제보 199410: 카드가 여는 공지 화면에는 공지 본문에 없는 것만 선택 언어로 나온다", () => {
   const facts = (noticeSlug: string, locale: "ko" | "ru" = "ko") => {
     const { container, unmount } = render(<PastEventFacts locale={locale} noticeSlug={noticeSlug} />);
     const text = [...container.querySelectorAll("p")].map(line => line.textContent);
     unmount();
     return text;
   };
-  // 공지 본문에 없던 세 가지: 로컬바이브 티켓·인스타 좋아요 수(RUN&MUSIC), 장소(kyaa wave), 인스타 좋아요 수(뱅크시).
-  expect(facts("event-runmusic-winners")).toEqual(["스타벅스 1만원 89 · 안동참마요거트 15 · 티켓 로컬바이브", "당첨 104명 · 인스타 좋아요 14K", "인스타그램 2026.11.28 기준"]);
-  // 참석 84명은 카드의 대표 수라 공지에 다시 적지 않는다.
+  // 공지 본문에 없는 것: 로컬바이브 티켓·인스타 좋아요 수(RUN&MUSIC), 장소(kyaa wave), 인스타 좋아요 수(뱅크시).
+  expect(facts("event-runmusic-winners")).toEqual(["티켓 로컬바이브", "인스타 좋아요 14K", "인스타그램 2026.11.28 기준"]);
   expect(facts("kyaa-wave-bloomingbit-1029")).toEqual(["서울 용산 Dragon Hill Lodge"]);
-  expect(facts("event-elina-banksy")).toEqual(["관람권 60 · 비피오 케이스 10 · 스태츄 3", "인스타 좋아요 16K", "인스타그램 2026.11.28 기준"]);
-  expect(facts("event-kyaa-wave-fanpage")).toEqual(["창하 커피챗 20 · 호텔 커피 10"]);
+  expect(facts("event-elina-banksy")).toEqual(["인스타 좋아요 16K", "인스타그램 2026.11.28 기준"]);
   expect(facts("kyaa-wave-bloomingbit-1029", "ru")[0]).toBe("Dragon Hill Lodge, Йонсан, Сеул");
+  // 경품 수량이 본문에 다 있는 공지와 행사와 무관한 공지에는 줄이 없다.
+  expect(facts("event-kyaa-wave-fanpage")).toEqual([]);
   expect(facts("another-notice")).toEqual([]);
-  // 상세 줄이나 공개 수치가 있는 행사는 공지가 있거나, 행사 화면이 그 내용을 직접 보여 주는 두 곳(`/s/raffle`, `/follow`)이다.
-  for (const event of PAST_EVENTS) {
-    const hasMore = APP_LOCALES.some(locale => pastEventDetail(locale, event.key)) || event.facts.length > 0;
-    if (!hasMore || ["signup-raffle", "x-open"].includes(event.key)) continue;
-    expect(PAST_EVENT_NOTICES[event.key].length, event.key).toBeGreaterThan(0);
-    for (const slug of PAST_EVENT_NOTICES[event.key]) expect(facts(slug).length, slug).toBeGreaterThan(0);
+  // 본문이 이미 적는 경품 수량·당첨 수·참석 수는 어느 공지의 줄에도 다시 나오지 않는다(4회차 감독 결정).
+  for (const slug of Object.values(PAST_EVENT_NOTICES).flat()) for (const locale of APP_LOCALES) {
+    const { container, unmount } = render(<PastEventFacts locale={locale} noticeSlug={slug} />);
+    expect(container.textContent, `${slug} ${locale}`).not.toMatch(/89|104|60|\b1[05]\b|\b20\b|84|\b3\b/);
+    unmount();
   }
 });
 

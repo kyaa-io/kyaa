@@ -13,7 +13,7 @@ export type PastEventMetric = Readonly<{ kind: PastEventMetricKind; value: numbe
 
 /**
  * 행사의 공지 주소 이름. 공지는 환경마다 이름이 달라 카드는 공개된 첫 공지를 연다.
- * 카드에서 뺀 경품·방식·나머지 수는 이 공지 화면이 보여 준다(제보 199410, `PastEventFacts`).
+ * 카드에서 뺀 것 가운데 공지 본문에 없는 것(티켓 판매처·장소·인스타 좋아요 수)은 이 공지 화면이 제목 아래에 적는다(제보 199410, `PastEventFacts`).
  */
 export const PAST_EVENT_NOTICES: Readonly<Record<PastEventKey, readonly string[]>> = {
   "signup-raffle": [],
@@ -24,9 +24,6 @@ export const PAST_EVENT_NOTICES: Readonly<Record<PastEventKey, readonly string[]
   "kyaa-wave-fanpage": ["event-kyaa-wave-fanpage"],
   "elina-banksy": ["event-elina-banksy"],
 };
-
-/** 서버가 참여 수를 세는 행사. 카드 대표 수가 그 참여 수라서 `facts`는 카드에 없고, 나머지 행사는 `facts`의 첫 수치가 카드 대표 수다. */
-export const SERVER_COUNTED_EVENTS: readonly PastEventKey[] = ["fanpage-likes", "x-open", "runmusic", "kyaa-wave-fanpage", "elina-banksy"];
 
 /** 인스타 게시물의 좋아요·댓글 수를 공개 페이지에서 확인한 날. 화면에 기준일로 함께 적는다. */
 export const INSTAGRAM_COUNTS_AS_OF = "2026.11.28";
