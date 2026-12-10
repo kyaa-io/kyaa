@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, expect, it, vi } from "vitest";
-import { PAST_EVENTS, pastEventsResponseSchema, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "@/features/past-events/domain";
-import { pastEventDetail, pastEventMetricText, pastEventTitle, pastEventsText, sponsorBrandLine, sponsorBrandRole } from "@/features/past-events/copy";
+import { PAST_EVENT_METRICS, PAST_EVENTS, pastEventsResponseSchema, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "@/features/past-events/domain";
+import { pastEventMetricParts, pastEventTitle, pastEventsText, sponsorBrandLine, sponsorBrandRole } from "@/features/past-events/copy";
 import { APP_LOCALES } from "@/i18n/locales";
 import { readPastDrawArchive } from "@/server/raffle/past-draw-archive";
 import { readPastEvents } from "./read-past-events";
@@ -80,15 +80,11 @@ it("fails instead of showing guessed numbers when the counts cannot be read", as
 
 it("has every event, video and label in all 13 languages with its artwork on disk", () => {
   for (const locale of APP_LOCALES) {
-    for (const event of PAST_EVENTS) {
-      expect(pastEventTitle(locale, event.key)).toBeTruthy();
-      if (event.key !== "fanpage-likes") expect(pastEventDetail(locale, event.key)).toBeTruthy();
-    }
+    for (const event of PAST_EVENTS) expect(pastEventTitle(locale, event.key)).toBeTruthy();
     for (const key of ["past", "done", "live", "shorts", "brands", "inquire", "ad", "loadError", "retry", "showLess", "instagramAsOf"] as const) expect(pastEventsText(locale, key)).toBeTruthy();
-    expect(pastEventMetricText(locale, "instagramLikes", 16000)).toContain("16K");
+    for (const kind of PAST_EVENT_METRICS) expect(pastEventMetricParts(locale, kind).join("").trim()).toBeTruthy();
     for (const role of ["prize", "appeared"] as const) expect(sponsorBrandRole(locale, role, "X")).toContain("X");
     for (const brand of SPONSOR_BRANDS) if (brand.role === "advertiser") expect(sponsorBrandLine(locale, brand.key)).toBeTruthy();
-    expect(pastEventMetricText(locale, "entrants", 298)).toContain("298");
   }
   for (const image of [...PAST_EVENTS.flatMap(event => event.images.map(item => item.src)), ...SHOWCASE_SHORTS.map(short => short.image), ...SPONSOR_BRANDS.map(brand => brand.logo)]) {
     expect(existsSync(join(process.cwd(), "public", image)), image).toBe(true);

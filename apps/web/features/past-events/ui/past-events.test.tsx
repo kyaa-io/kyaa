@@ -29,6 +29,18 @@ it("제보 196513: 지난 이벤트 카드는 실제 사진만 쓰고 진행 상
   expect(container.querySelectorAll("[data-past-event-viral]")).toHaveLength(2);
 });
 
+it("제보 199410: 카드에는 대표 수 한 줄만 있고 경품·방식 상세와 나머지 수는 없다", () => {
+  const { container } = render(<PastEventsGrid locale="ko" />);
+  for (const event of PAST_EVENTS) {
+    const card = container.querySelector(`[data-past-event="${event.key}"]`) as HTMLElement;
+    expect(card.querySelectorAll("[data-event-metric]")).toHaveLength(1);
+    expect(card.querySelector("[data-event-metric]")).toHaveAttribute("data-event-metric", "participants");
+  }
+  expect(container.textContent).not.toMatch(/스타벅스|안동참마요거트|로컬바이브|인스타|팔로우 · 리포스트/);
+  // 인스타 수치가 화면에 없으면 그 기준일도 적지 않는다.
+  expect(screen.queryByText(/인스타그램 .* 기준/)).toBeNull();
+});
+
 it("제보 196513·196554: 출연 숏츠·릴스는 광고 릴스와 지정된 행사 게시물을 실제 주소와 썸네일로 새 창에 잇는다", () => {
   const { container } = render(<GoodsShorts locale="ko" />);
   expect(screen.getByRole("region", { name: "출연 숏츠·릴스" })).toBeTruthy();

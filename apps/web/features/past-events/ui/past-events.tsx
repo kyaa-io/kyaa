@@ -26,10 +26,7 @@ import {
   INSTAGRAM_COUNTS_AS_OF, PAST_EVENT_AD_IDS, SHOWCASE_SHORTS, PAST_EVENTS, pastEventsResponseSchema,
   type PastEventMetric, type PastEventStatus, type PastEventsResponse,
 } from "../domain";
-import {
-  pastEventDates, pastEventDetail, pastEventMetricParts,
-  pastEventMetricText, pastEventTitle, pastEventsText,
-} from "../copy";
+import { pastEventDates, pastEventMetricParts, pastEventTitle, pastEventsText } from "../copy";
 import styles from "./past-events.module.css";
 
 const parse = (value: unknown) => pastEventsResponseSchema.parse(value);
@@ -43,7 +40,9 @@ type CardView = {
   title: string;
   date: string;
   status: PastEventStatus;
-  metrics: readonly PastEventMetric[];
+  /** 카드에 크게 적는 수 하나. 경품·방식 같은 상세는 카드가 여는 공지·행사 화면에 있다(제보 199410). */
+  metric: PastEventMetric | null;
+  /** 목록 밖 마감 회차의 '결과 보기'. */
   detail: string | null;
   cover: ReactNode;
 };
@@ -60,9 +59,9 @@ function catalogCards(locale: AppLocale, data: PastEventsResponse): CardView[] {
       title: pastEventTitle(locale, event.key),
       date: pastEventDates(event.startsOn, event.endsOn),
       status: current.status,
-      // 서버가 센 참여 수를 가장 크게, 공개 공지·게시물의 수치를 그 뒤에 둔다.
-      metrics: current.count ? [current.count, ...event.facts] : event.facts,
-      detail: pastEventDetail(locale, event.key),
+      // 서버가 센 참여 수가 먼저, 없으면 공개 공지·게시물의 첫 수치.
+      metric: current.count ?? event.facts[0] ?? null,
+      detail: null,
       cover: <span className={styles.cover} data-count={event.images.length}>
         {event.images.map(image => <img key={image.src} src={image.src} alt="" width={640} height={480} loading="lazy" style={image.position ? { objectPosition: image.position } : undefined} />)}
       </span>,
@@ -81,7 +80,7 @@ function otherCards(locale: AppLocale, data: PastEventsResponse): CardView[] {
       title: item.title,
       date: dukjilText(locale, "luckyClosesAt", [endsAt.replaceAll("-", ".")]),
       status: "done",
-      metrics: [],
+      metric: null,
       detail: item.resultPath ? dukjilText(locale, "luckyResults") : null,
       // 등록한 경품 사진은 통째로 보이게(contain) 하고 남는 곳은 그 사진을 흐리게 깐다(MediaFill). 사진이 없으면 티켓 아이콘.
       cover: item.image
@@ -97,21 +96,16 @@ function numberParts(value: number, after: string) {
   return { value: compact ? Math.round(value / 100) / 10 : value, unit: `${compact ? "K" : ""}${after}` || undefined };
 }
 
-/** 가장 큰 수 하나(24/800)와 나머지 수(13)를 그린다. */
-function Metrics({ locale, metrics }: { locale: AppLocale; metrics: readonly PastEventMetric[] }) {
-  const [first, ...rest] = metrics;
-  if (!first) return null;
-  const [before, after] = pastEventMetricParts(locale, first.kind);
-  return <span className={styles.metrics}>
-    <span className={styles.primary} data-event-metric={first.kind}>
-      {before.trim() ? <FanText role="label">{before.trim()}</FanText> : null}
-      <FanNumber size="lg" locale={locale} {...numberParts(first.value, after.trim())} />
-    </span>
-    {rest.length ? <FanText role="meta" as="span">{rest.map(metric => pastEventMetricText(locale, metric.kind, metric.value)).join(" · ")}</FanText> : null}
+/** 대표 수 하나(24/800)를 그린다. */
+function Metric({ locale, metric }: { locale: AppLocale; metric: PastEventMetric }) {
+  const [before, after] = pastEventMetricParts(locale, metric.kind);
+  return <span className={styles.primary} data-event-metric={metric.kind}>
+    {before.trim() ? <FanText role="label">{before.trim()}</FanText> : null}
+    <FanNumber size="lg" locale={locale} {...numberParts(metric.value, after.trim())} />
   </span>;
 }
 
-/** 지난 이벤트 카드(사용자 11/29 "캐릭터 빼고 실제 이미지"): 위에 실제 사진·포스터 4:3, 아래 이름 → 날짜와 진행 상태(제보 196513 완료·Live) → 대표 수 → 나머지. */
+/** 지난 이벤트 카드(사용자 11/29 "캐릭터 빼고 실제 이미지"): 위에 실제 사진·포스터 4:3, 아래 이름 → 날짜와 진행 상태(제보 196513 완료·Live) → 대표 수 한 줄(제보 199410). */
 function EventCard({ locale, card, index }: { locale: AppLocale; card: CardView; index: number }) {
   const reel = SHOWCASE_SHORTS.find(short => short.eventKey === card.key && short.format !== "carousel");
   const viralHref = reel?.href ?? (card.key === "kyaa-wave" ? "https://x.com/kyaa_app/status/2122644458340745250" : null);
@@ -123,7 +117,7 @@ function EventCard({ locale, card, index }: { locale: AppLocale; card: CardView;
         <FanText as="span" role="meta">{card.date}</FanText>
         <FanTag tone={card.status === "live" ? "fan" : "neutral"} size="sm">{pastEventsText(locale, card.status)}</FanTag>
       </span>
-      <Metrics locale={locale} metrics={card.metrics} />
+      {card.metric ? <Metric locale={locale} metric={card.metric} /> : null}
       {card.detail ? <FanText as="span" role="meta" className={styles.detail}>{card.detail}</FanText> : null}
     </span>
   </>;
@@ -147,7 +141,11 @@ function Failure({ locale, retry }: { locale: AppLocale; retry: () => void }) {
     actions={<FanAction variant="text" onClick={retry}>{pastEventsText(locale, "retry")}</FanAction>} />;
 }
 
-const asOfNote = (locale: AppLocale) => pastEventsText(locale, "instagramAsOf").replace("{date}", INSTAGRAM_COUNTS_AS_OF);
+/** 인스타 수치가 화면에 있을 때만 그 기준일을 적는다. */
+function AsOfNote({ locale, cards }: { locale: AppLocale; cards: readonly CardView[] }) {
+  if (!cards.some(card => card.metric?.kind.startsWith("instagram"))) return null;
+  return <FanText as="p" role="meta" className={styles.asOf}>{pastEventsText(locale, "instagramAsOf").replace("{date}", INSTAGRAM_COUNTS_AS_OF)}</FanText>;
+}
 
 /** 지난 이벤트 전체 격자(굿즈 탭·전체 이벤트). 목록의 행사는 늘 모두 보이고, 그 밖의 마감 회차는 전체 보기에서 편다. `compact`(굿즈 탭, 대표 11/30 "-20%")는 1024+ 에서 카드를 한 열 더 놓아 작게 한다. */
 export function PastEventsGrid({ locale, compact = false }: { locale: AppLocale; compact?: boolean }) {
@@ -166,7 +164,7 @@ export function PastEventsGrid({ locale, compact = false }: { locale: AppLocale;
     {events.error ? <Failure locale={locale} retry={events.retry} />
       : !events.data ? <ul className={styles.grid} aria-busy="true">{PAST_EVENTS.map(event => <li data-row key={event.key}><FanSkeleton shape="block" width="100%" height={320} /></li>)}</ul>
       : <ul className={styles.grid}>{cards.map((card, index) => <EventCard key={card.key} locale={locale} card={card} index={index} />)}</ul>}
-    {events.data ? <FanText as="p" role="meta" className={styles.asOf}>{asOfNote(locale)}</FanText> : null}
+    <AsOfNote locale={locale} cards={cards} />
   </section>;
 }
 
@@ -178,14 +176,15 @@ export function HomePastEvents({ locale }: { locale: AppLocale }) {
 function PastEventsRail({ locale }: { locale: AppLocale }) {
   const events = usePastEvents(locale);
   const title = pastEventsText(locale, "past");
+  const cards = events.data ? catalogCards(locale, events.data) : [];
   return <section className={styles.railSection} aria-label={title} data-home-past-events>
     <FanSectionHeader title={title} action={{ href: `/events?locale=${locale}`, label: seeAllLabel[locale] }} />
     {events.error ? <Failure locale={locale} retry={events.retry} />
       : !events.data ? <FanSkeleton shape="block" width="100%" height={320} />
       : <FanScrollRow locale={locale} label={title} className={styles.eventRail}>
-        {catalogCards(locale, events.data).map((card, index) => <EventCard key={card.key} locale={locale} card={card} index={index} />)}
+        {cards.map((card, index) => <EventCard key={card.key} locale={locale} card={card} index={index} />)}
       </FanScrollRow>}
-    {events.data ? <FanText as="p" role="meta" className={styles.asOf}>{asOfNote(locale)}</FanText> : null}
+    <AsOfNote locale={locale} cards={cards} />
   </section>;
 }
 

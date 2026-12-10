@@ -60,15 +60,6 @@ export function pastEventMetricParts(locale: AppLocale, kind: PastEventMetricKin
   return [before, after];
 }
 
-/** 1만 이상은 `16K` (DESIGN.md 참여 수). */
-export function formatEventCount(value: number) {
-  return new Intl.NumberFormat("en", value >= 10_000 ? { notation: "compact", maximumFractionDigits: 1 } : {}).format(value);
-}
-
-export function pastEventMetricText(locale: AppLocale, kind: PastEventMetricKind, value: number) {
-  return metrics[kind][locale].replace("{n}", formatEventCount(value));
-}
-
 const eventTitles: Record<PastEventKey, Record<AppLocale, string>> = {
   "signup-raffle": { ko: "신규 가입 US$400 이벤트", en: "New member US$400 giveaway", ja: "新規登録 US$400イベント", "zh-Hans": "新会员 US$400 活动", "zh-Hant": "新會員 US$400 活動", es: "Sorteo de US$400 para nuevos miembros", id: "Event US$400 untuk anggota baru", vi: "Sự kiện US$400 cho thành viên mới", th: "กิจกรรมสมาชิกใหม่ US$400", pt: "Sorteio de US$400 para novos membros", fr: "Tirage de US$400 pour les nouveaux membres", ru: "Розыгрыш US$400 для новых участников", mn: "Шинэ гишүүдийн US$400 тэмцээн" },
   "elina-banksy": { ko: "엘리나 × 뱅크시", en: "Elina × Banksy", ja: "エリナ × バンクシー", "zh-Hans": "Elina × Banksy", "zh-Hant": "Elina × Banksy", es: "Elina × Banksy", id: "Elina × Banksy", vi: "Elina × Banksy", th: "Elina × Banksy", pt: "Elina × Banksy", fr: "Elina × Banksy", ru: "Elina × Banksy", mn: "Elina × Banksy" },
@@ -79,21 +70,8 @@ const eventTitles: Record<PastEventKey, Record<AppLocale, string>> = {
   "fanpage-likes": { ko: "창하·엘리나·유나 좋아요", en: "Likes for Changha, Elina & Yuna", ja: "チャンハ・エリナ・ユナにいいね", "zh-Hans": "为 Changha、Elina、Yuna 点赞", "zh-Hant": "為 Changha、Elina、Yuna 按讚", es: "Likes a Changha, Elina y Yuna", id: "Suka untuk Changha, Elina & Yuna", vi: "Thả tim Changha, Elina và Yuna", th: "ถูกใจ Changha, Elina และ Yuna", pt: "Curtidas para Changha, Elina e Yuna", fr: "J’aime pour Changha, Elina et Yuna", ru: "Лайки для Changha, Elina и Yuna", mn: "Changha, Elina, Yuna-д таалагдсан" },
 };
 
-/** 경품·방식 한 줄(공개 공지의 수량 그대로). */
-const eventDetails: Partial<Record<PastEventKey, Record<AppLocale, string>>> = {
-  "signup-raffle": { ko: "Visa 기프트카드 17명 · 1인 1응모", en: "17 Visa gift cards · 1 entry each", ja: "Visaギフトカード17名 · 1人1回応募", "zh-Hans": "Visa礼品卡17人 · 每人1次", "zh-Hant": "Visa禮品卡17人 · 每人1次", es: "17 tarjetas regalo Visa · 1 participación", id: "17 kartu hadiah Visa · 1 entri per orang", vi: "17 thẻ quà tặng Visa · 1 lượt mỗi người", th: "บัตรของขวัญ Visa 17 คน · คนละ 1 สิทธิ์", pt: "17 vale-presentes Visa · 1 participação", fr: "17 cartes cadeaux Visa · 1 participation", ru: "17 подарочных карт Visa · 1 участие", mn: "Visa бэлгийн карт 17 · нэг хүнд 1 оролцоо" },
-  "elina-banksy": { ko: "관람권 60 · 비피오 케이스 10 · 스태츄 3", en: "60 tickets · 10 BPO cases · 3 statues", ja: "観覧券60 · BPOケース10 · スタチュー3", "zh-Hans": "门票60 · BPO手机壳10 · 雕像3", "zh-Hant": "門票60 · BPO手機殼10 · 雕像3", es: "60 entradas · 10 fundas BPO · 3 estatuas", id: "60 tiket · 10 casing BPO · 3 patung", vi: "60 vé · 10 ốp BPO · 3 tượng", th: "บัตร 60 · เคส BPO 10 · รูปปั้น 3", pt: "60 ingressos · 10 capas BPO · 3 estátuas", fr: "60 billets · 10 coques BPO · 3 statues", ru: "60 билетов · 10 чехлов BPO · 3 статуэтки", mn: "60 тасалбар · 10 BPO гэр · 3 баримал" },
-  runmusic: { ko: "스타벅스 1만원 89 · 안동참마요거트 15 · 티켓 로컬바이브", en: "89 Starbucks ₩10,000 · 15 Andong yam yogurts · tickets by Local Vibe", ja: "スタバ1万ウォン89 · 安東山芋ヨーグルト15 · チケットLocal Vibe", "zh-Hans": "星巴克1万韩元89 · 安东山药酸奶15 · 售票 Local Vibe", "zh-Hant": "星巴克1萬韓元89 · 安東山藥優格15 · 售票 Local Vibe", es: "89 Starbucks de ₩10.000 · 15 yogures de Andong · entradas con Local Vibe", id: "89 Starbucks ₩10.000 · 15 yogurt Andong · tiket oleh Local Vibe", vi: "89 Starbucks ₩10.000 · 15 sữa chua Andong · vé qua Local Vibe", th: "สตาร์บัคส์ ₩10,000 89 · โยเกิร์ตอันดง 15 · บัตรโดย Local Vibe", pt: "89 Starbucks de ₩10.000 · 15 iogurtes de Andong · ingressos Local Vibe", fr: "89 cartes Starbucks ₩10 000 · 15 yaourts d’Andong · billets Local Vibe", ru: "89 карт Starbucks на ₩10 000 · 15 йогуртов из Андона · билеты Local Vibe", mn: "Starbucks ₩10,000 89 · Андоны тараг 15 · тасалбар Local Vibe" },
-  "kyaa-wave": { ko: "서울 용산 Dragon Hill Lodge", en: "Dragon Hill Lodge, Yongsan, Seoul", ja: "ソウル龍山 Dragon Hill Lodge", "zh-Hans": "首尔龙山 Dragon Hill Lodge", "zh-Hant": "首爾龍山 Dragon Hill Lodge", es: "Dragon Hill Lodge, Yongsan, Seúl", id: "Dragon Hill Lodge, Yongsan, Seoul", vi: "Dragon Hill Lodge, Yongsan, Seoul", th: "Dragon Hill Lodge ยงซาน โซล", pt: "Dragon Hill Lodge, Yongsan, Seul", fr: "Dragon Hill Lodge, Yongsan, Séoul", ru: "Dragon Hill Lodge, Йонсан, Сеул", mn: "Dragon Hill Lodge, Ёнсан, Сөүл" },
-  "kyaa-wave-fanpage": { ko: "창하 커피챗 20 · 호텔 커피 10", en: "20 coffee chats with Changha · 10 hotel coffees", ja: "チャンハのコーヒーチャット20 · ホテルコーヒー10", "zh-Hans": "Changha 咖啡聊天20 · 酒店咖啡10", "zh-Hant": "Changha 咖啡聊天20 · 飯店咖啡10", es: "20 charlas de café con Changha · 10 cafés de hotel", id: "20 coffee chat Changha · 10 kopi hotel", vi: "20 buổi cà phê với Changha · 10 cà phê khách sạn", th: "คอฟฟี่แชทกับ Changha 20 · กาแฟโรงแรม 10", pt: "20 cafés com Changha · 10 cafés de hotel", fr: "20 cafés-rencontres avec Changha · 10 cafés à l’hôtel", ru: "20 встреч за кофе с Changha · 10 кофе в отеле", mn: "Changha-тай кофе 20 · зочид буудлын кофе 10" },
-  "x-open": { ko: "팔로우 · 리포스트 · 좋아요", en: "Follow · Repost · Like", ja: "フォロー · リポスト · いいね", "zh-Hans": "关注 · 转发 · 点赞", "zh-Hant": "追蹤 · 轉發 · 按讚", es: "Seguir · Repostear · Me gusta", id: "Ikuti · Repost · Suka", vi: "Theo dõi · Đăng lại · Thích", th: "ติดตาม · รีโพสต์ · ถูกใจ", pt: "Seguir · Repostar · Curtir", fr: "Suivre · Reposter · Aimer", ru: "Подписка · Репост · Лайк", mn: "Дагах · Дахин нийтлэх · Таалагдсан" },
-};
-
 export function pastEventTitle(locale: AppLocale, key: PastEventKey) {
   return eventTitles[key][locale];
-}
-export function pastEventDetail(locale: AppLocale, key: PastEventKey) {
-  return eventDetails[key]?.[locale] ?? null;
 }
 
 /** `2026.10.22` 또는 `2026.09.18 – 10.07`. */

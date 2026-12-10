@@ -19,8 +19,7 @@ a.main:focus-visible { outline: var(--focus-width) solid var(--color-focus); out
 .title { text-wrap: pretty; }
 /* 한국어는 띄어쓰기에서만 줄을 바꿔 이름이 가운데서 끊기지 않게 한다. */
 :lang(ko) .panel { word-break: keep-all; }
-.metrics { display: grid; gap: var(--space-1); margin-top: var(--space-1); }
-.primary { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-1); }
+.primary { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-1); margin-top: var(--space-1); }
 /* 날짜 옆에 진행 상태(완료·Live)를 붙인다. 좁으면 아래 줄로 내려간다. */
 .when { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .asOf { margin: 0; }
