@@ -54,7 +54,7 @@ it("shows the entrance with the participation count and asks guests to log in", 
   render(<StarFlow locale="ko" />);
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("별자리 운세");
   expect(await screen.findByText("오늘 128명이 봤어요")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "별자리 운세 보기" }));
+  fireEvent.click(screen.getByRole("button", { name: "로그인 후 계속" }));
   expect(await screen.findByText("별자리 운세를 보려면 로그인해 주세요.")).toBeTruthy();
 });
 

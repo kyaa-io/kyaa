@@ -93,11 +93,13 @@ function voicedReading(reading: FortuneReading, character: FortuneCharacterId): 
 
 export function FortuneFlow({
   locale,
+  initialCharacter,
   restoring: restoringFromUrl = false,
   askEnabled = false,
   paidPreview = false,
 }: {
   locale: AppLocale;
+  initialCharacter?: string;
   /** DEV 시험 모드에서만 결과의 날짜 지정(포인트)을 보인다. */
   askEnabled?: boolean;
   paidPreview?: boolean;
@@ -112,7 +114,7 @@ export function FortuneFlow({
   const koNickname = locale === "ko" ? nickname : null;
   const [step, setStep] = useState<FortuneStep>("enter");
   const [questionSeed, setQuestionSeed] = useState<{ text: string; contextTopic?: AskTopic; contextLabel?: string }>({ text: "" });
-  const [character, setCharacter] = useState<FortuneCharacterId>("changha");
+  const [character, setCharacter] = useState<FortuneCharacterId>(() => fortuneCharacters.find(({ id }) => id === initialCharacter)?.id ?? "changha");
   const [reading, setReading] = useState<FortuneReading>();
   const [phase, setPhase] = useState<Phase>("idle");
   const [failure, setFailure] = useState<Failure>("network");
@@ -458,7 +460,7 @@ export function FortuneFlow({
                   disabled={entering && !ready}
                   onClick={start}
                 >
-                  {text("readFortune")}
+                  {text(ready && !authenticated ? "loginContinue" : "readFortune")}
                 </FanAction>
               </div>
             )}
