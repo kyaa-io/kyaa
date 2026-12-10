@@ -36,6 +36,8 @@ import { reachText } from "./reach-copy";
 import styles from "./profile-modal.module.css";
 import { rankingsText } from "@/features/rankings/ui/rankings-copy";
 import { RewardIcon } from "@/components/fan-ui/reward-icon";
+import { celebrateReward } from "@/components/fan-ui/reward-celebration";
+import { registrationReward } from "@/features/fan-posts/domain/registration-reward";
 
 /** Only what the modal shows is read: name, picture, grade and the public card. Activity and anything private stay out of the component. */
 const profileSchema = z.object({
@@ -44,6 +46,8 @@ const profileSchema = z.object({
   dm: z.object({ conversationId: z.uuid().nullable(), status: z.string(), canSend: z.boolean() }),
   capabilities: z.object({ canRequestFriend: z.boolean(), canRequestDm: z.boolean(), canBlock: z.boolean() }),
   isSelf: z.boolean(),
+  // Whether a friend request to this member would pay now (the pair unpaid, today's limit open). Older servers answer without it.
+  friendEarn: z.boolean().optional().catch(undefined),
   reach: reachSchema,
   // Older servers answer without it; a card that breaks the contract is null too, and the numbers show their error.
   card: socialProfileCardSchema.nullable().optional().catch(null),
@@ -122,14 +126,17 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
     return <li key={link}><a href={link} target="_blank" rel="noopener noreferrer nofollow ugc" aria-label={label} title={label} data-outbound-placement="content" data-outbound-kind="social">{icon ? <img src={icon} width={20} height={20} alt=""/> : <Link2 size={20} aria-hidden="true"/>}</a></li>;
   })}</ul> : null;
 
-  async function friendAction() {
+  async function friendAction(anchor?: Element) {
     if (!d || pending) return;
     const incoming = d.relationship.status === "incoming" && d.relationship.friendshipId;
     attempt.current ??= crypto.randomUUID();
     setPending(true); setFailed(undefined);
     try {
-      await r.request(incoming ? `/api/me/social/friends/${d.relationship.friendshipId}` : "/api/me/social/friends", { method: incoming ? "PATCH" : "POST", body: JSON.stringify({ ...(incoming ? { action: "accept" } : { profileId: d.profile.id }), requestId: attempt.current }) });
+      const value = await r.request(incoming ? `/api/me/social/friends/${d.relationship.friendshipId}` : "/api/me/social/friends", { method: incoming ? "PATCH" : "POST", body: JSON.stringify({ ...(incoming ? { action: "accept" } : { profileId: d.profile.id }), requestId: attempt.current }) });
       attempt.current = null;
+      // Only what the server paid is celebrated; celebrateReward also tells the header to read the balance again.
+      const paid = registrationReward(value);
+      if (paid) celebrateReward({ locale, points: paid.points, stamps: paid.stamps, anchor });
       if (active.current) r.retry();
     } catch (error) {
       if (active.current) setFailed(error instanceof GroupRequestError && error.status === 429 ? groupInvitationCopy(locale).limited : t.error);
@@ -173,15 +180,15 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
     openChatDock({ owner: chatDockOwner(r.ownerKey), profileId: d.profile.id, nickname: d.profile.nickname, avatarUrl: d.profile.avatarUrl, conversationId: d.dm.conversationId });
   }
 
-  // The member who asks is paid when the other accepts (record_social_earn friend_add).
-  const addFriend = (onClick: () => void) => <EarnBadgeCorner points={SOCIAL_EARN_POINTS.friend_add} locale={locale}><FanAction variant="primary" size={compact ? "sm" : undefined} disabled={pending} ariaBusy={pending} onClick={onClick}>{t.add}</FanAction></EarnBadgeCorner>;
+  // The member who asks is paid when the request is sent (record_social_earn friend_add). Signed in, the badge is drawn only while the server says this request would pay.
+  const addFriend = (onClick: (anchor: Element) => void, offered = true) => <EarnBadgeCorner points={offered ? SOCIAL_EARN_POINTS.friend_add : undefined} locale={locale}><FanAction variant="primary" size={compact ? "sm" : undefined} disabled={pending} ariaBusy={pending} onClick={event => onClick(event.currentTarget)}>{t.add}</FanAction></EarnBadgeCorner>;
   const friendButton = () => {
     if (guest) return publicCard ? addFriend(() => void signInFirst()) : null;
     if (!d) return null;
     if (d.relationship.status === "friends") return <FanAction size={compact ? "sm" : undefined} disabled>{t.title}</FanAction>;
     if (d.relationship.status === "outgoing") return <FanAction size={compact ? "sm" : undefined} disabled>{t.pending}</FanAction>;
     if (d.relationship.status === "incoming") return <FanAction size={compact ? "sm" : undefined} disabled={pending} ariaBusy={pending} onClick={() => void friendAction()}>{reachText(locale, "acceptFriend")}</FanAction>;
-    return d.capabilities.canRequestFriend ? addFriend(() => void friendAction()) : null;
+    return d.capabilities.canRequestFriend ? addFriend(anchor => void friendAction(anchor), d.friendEarn === true) : null;
   };
 
   return <AccessibleOverlay open onClose={onClose} labelledBy={title} backdropClassName={styles.backdrop} contentClassName={`${styles.panel}${compact || person.ref?.kind === "home_ranking" ? ` ${styles.rankingPanel}` : ""}${compact ? ` ${styles.compact}` : ""}`} contentAs="section" initialFocusRef={closeRef}>
