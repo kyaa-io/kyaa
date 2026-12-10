@@ -1,0 +1,5 @@
+{
+  "path": "/",
+  "changes": ["뒤로가기로 홈 화면이 복원되면 상단 배너가 01번으로 돌아옵니다.", "예시 데이터로 만든 확인용 화면입니다."],
+  "images": ["release-notes/images/2026-12-10-home-banner-first-live.png"]
+}
