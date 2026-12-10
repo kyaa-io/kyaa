@@ -47,13 +47,25 @@ describe("FanPageHeader photo and text column heights", () => {
     expect(token("--fan-number-size")).toBeGreaterThan(token("--fan-body-size"));
     expect(token("--fan-body-size")).toBeGreaterThan(token("--fan-metadata-size"));
   });
-  it("keeps the SNS tap targets and the fan count tap target apart on creator fan pages (FB-1210 R5)", () => {
-    // 팬 수 링크의 넓힌 영역은 위 4·아래 20(높이 44)이라 SNS 링크 아랫선에서 시작한다.
-    expect(css).toMatch(/\[data-fan-page-header="fan"\] \.stats a\[data-fan-count\]::after\s*\{\s*inset-block:\s*calc\(-1 \* var\(--space-1\)\) calc\(-1 \* var\(--space-5\)\)/);
-    expect(token("--space-1") + 20 + token("--space-5")).toBe(44);
-    // 390: SNS 누름 영역을 8 올리고(아래 여백 12) 로고는 줄 가운데에 둔다(위 안쪽 여백 12).
+  it("stacks the SNS, fan count and action pill tap targets without one taking another's taps on creator fan pages (FB-1210 R6)", () => {
+    const fan = '\\[data-fan-page-header="fan"\\]';
+    // 팬 수 링크의 넓힌 영역은 위 6·아래 18(글자 20과 합쳐 44). 알약 윗선까지 혼자 받는 높이는 390에서 6+20+4=30, 768 이상에서 6+20+2+4=32다.
+    expect(css).toMatch(new RegExp(`${fan} \\.stats a\\[data-fan-count\\]::after\\s*\\{\\s*inset-block:\\s*calc\\(var\\(--space-3\\) / -2\\) calc\\(var\\(--space-3\\) \\* -1\\.5\\)`));
+    expect(token("--space-3") / 2 + 20 + token("--space-3") * 1.5).toBe(44);
+    // 알약의 넓힌 영역은 알약 윗선에서 시작해 아래로만 둔다(테두리 안쪽 기준 16 + 1, 알약 28과 합쳐 44). 알약이 두 줄이면 줄 사이 16.
+    expect(css).toMatch(new RegExp(`${fan} \\.actions > :is\\(a, button\\)::after, \\.header${fan} \\.actions > \\* > :is\\(a, button\\)::after\\s*\\{\\s*inset-block:\\s*0 calc\\(-1 \\* var\\(--space-4\\) - var\\(--space-1\\) / 4\\)`));
+    expect(28 - 1 + token("--space-4") + token("--space-1") / 4).toBe(44);
+    expect(css).toMatch(new RegExp(`${fan} \\.actions\\s*\\{\\s*row-gap:\\s*var\\(--space-4\\)`));
+    // SNS 줄: 링크(44)를 줄 아랫선에 맞추고 위 여백 -4로 줄 높이 40(768 이상), 위 -14·아래 2로 줄 높이 32(390)에서 시작한다. 로고는 안쪽 위 여백 4·16으로 줄 가운데.
+    expect(css).toMatch(new RegExp(`${fan} \\.links\\s*\\{\\s*flex:\\s*1 0 auto;\\s*align-items:\\s*flex-end;\\s*align-content:\\s*flex-end;\\s*margin-block:\\s*calc\\(-1 \\* var\\(--space-1\\)\\) 0`));
+    expect(css).toMatch(new RegExp(`${fan} \\.links a\\s*\\{\\s*position:\\s*relative;\\s*padding-top:\\s*var\\(--space-1\\)`));
+    expect(44 - token("--space-1")).toBe(40);
     const narrow = /@media \(width < 48rem\)\s*\{([\s\S]*?)\n\}/.exec(css)![1];
-    expect(narrow).toMatch(/\[data-fan-page-header="fan"\] \.links a\s*\{\s*position:\s*relative;\s*margin-bottom:\s*var\(--space-3\);\s*padding-top:\s*var\(--space-3\)/);
-    expect(narrow).toMatch(/\[data-fan-page-header="fan"\] \.menu\s*\{\s*z-index:\s*1/);
+    expect(narrow).toMatch(new RegExp(`${fan} \\.links\\s*\\{\\s*margin-block:\\s*calc\\(var\\(--space-7\\) / -2\\) calc\\(var\\(--space-1\\) / 2\\)`));
+    expect(narrow).toMatch(new RegExp(`${fan} \\.links a\\s*\\{\\s*padding-top:\\s*var\\(--space-4\\)`));
+    expect(44 - token("--space-7") / 2 + token("--space-1") / 2).toBe(32);
+    // ⋯ 메뉴는 SNS 누름 영역보다 위에 남고, 메뉴 칸의 빈 귀퉁이는 누름을 가로채지 않는다.
+    expect(css).toMatch(new RegExp(`${fan} \\.menu\\s*\\{\\s*z-index:\\s*1;\\s*pointer-events:\\s*none`));
+    expect(css).toMatch(new RegExp(`${fan} \\.menu > \\*\\s*\\{\\s*pointer-events:\\s*auto`));
   });
 });

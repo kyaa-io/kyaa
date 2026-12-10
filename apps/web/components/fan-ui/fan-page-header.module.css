@@ -108,12 +108,23 @@
 .header[data-fan-page-header="fan"] .name { font-size: var(--fan-heading-size); }
 .header[data-fan-page-header="fan"] .identity { row-gap: var(--space-5); }
 
-/* SNS 줄이 남는 높이를 받아 네 줄이 사진 높이를 채운다(390에서 32px, 768px 이상에서 40px). 로고는 그 가운데에 둔다. */
-.header[data-fan-page-header="fan"] .links { flex: 1 0 auto; }
-/* SNS 링크와 `팬 N` 링크의 누름 영역은 겹치지 않는다. `팬 N`의 넓힌 영역(공통 위아래 13px)을 위 4px·아래 20px로 옮겨 SNS 링크 아랫선에서 시작하게 한다(높이 44px 유지). */
-.header[data-fan-page-header="fan"] .stats a[data-fan-count]::after { inset-block: calc(-1 * var(--space-1)) calc(-1 * var(--space-5)); }
-/* 390은 이름과 수치 줄 사이가 40px라 SNS 누름 영역(44px)을 8px 올려 이름 줄 위에 얹고(이름은 링크가 아니다) 로고는 줄 가운데에 그대로 둔다. ⋯ 메뉴는 그 위에 남는다. */
+/* SNS 링크·`팬 N` 링크·행동 알약의 누름 영역(각 44px)은 위에서부터 맞닿고 서로 가로채지 않는다.
+   SNS 줄은 390에서 32px, 768px 이상에서 40px부터 시작해 남는 높이를 받는다(네 줄이 사진 높이를 채운다). 링크는 줄 아랫선에 맞춰(390은 2px 위)
+   누름 영역이 `팬 N` 글자 6px 위에서 끝나고, 390에서는 위쪽이 이름 줄에 얹힌다(이름은 링크가 아니다). 로고는 안쪽 위 여백으로 줄 가운데에 둔다. */
+.header[data-fan-page-header="fan"] .links { flex: 1 0 auto; align-items: flex-end; align-content: flex-end; margin-block: calc(-1 * var(--space-1)) 0; }
+.header[data-fan-page-header="fan"] .links a { position: relative; padding-top: var(--space-1); }
+/* `팬 N`의 넓힌 영역(공통 위아래 13px)은 위 6px·아래 18px로 옮긴다. 알약 윗선까지 `팬 N`이 혼자 받는 높이는 390에서 30px, 768px 이상에서 32px다. */
+.header[data-fan-page-header="fan"] .stats a[data-fan-count]::after { inset-block: calc(var(--space-3) / -2) calc(var(--space-3) * -1.5); }
+/* 알약의 넓힌 영역(공통 위아래 8px)은 아래로만 둔다. 알약 윗선에서 시작해 44px다(테두리 1px 안쪽 기준이라 아래 16px + 1px, 1px는 간격 4의 1/4로 적는다). 알약이 두 줄이 되면 줄 사이를 16px로 벌려 윗줄의 넓힌 영역이 아랫줄에 닿지 않는다. */
+.header[data-fan-page-header="fan"] .actions { row-gap: var(--space-4); }
+.header[data-fan-page-header="fan"] .actions > :is(a, button)::after, .header[data-fan-page-header="fan"] .actions > * > :is(a, button)::after { inset-block: 0 calc(-1 * var(--space-4) - var(--space-1) / 4); }
+/* ⋯ 메뉴는 SNS 누름 영역보다 위에 남는다(둥근 버튼 밖 귀퉁이는 아래 SNS 링크가 받는다). 768px 이상에서는 메뉴가 이름 줄 높이(24px)를 늘리지 않게 한다. */
+.header[data-fan-page-header="fan"] .menu { z-index: 1; pointer-events: none; }
+.header[data-fan-page-header="fan"] .menu > * { pointer-events: auto; }
+@media (min-width: 48rem) {
+  .header[data-fan-page-header="fan"] .menu { position: relative; margin-block: calc((var(--header-row) - var(--min-target)) / 2); }
+}
 @media (width < 48rem) {
-  .header[data-fan-page-header="fan"] .links a { position: relative; margin-bottom: var(--space-3); padding-top: var(--space-3); }
-  .header[data-fan-page-header="fan"] .menu { z-index: 1; }
+  .header[data-fan-page-header="fan"] .links { margin-block: calc(var(--space-7) / -2) calc(var(--space-1) / 2); }
+  .header[data-fan-page-header="fan"] .links a { padding-top: var(--space-4); }
 }
