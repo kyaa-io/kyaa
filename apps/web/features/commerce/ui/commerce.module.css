@@ -42,7 +42,9 @@
   .brandTile .logo, .broadcastImage { width:48px; height:36px; }
   .brandTile, .broadcast > a { min-height:44px; }
   .broadcastText { flex-direction:row; align-items:center; justify-content:space-between; gap:var(--space-3); }
-  .broadcastMeta { max-width:55%; }
+  /* 긴 제목이 날짜·방송처를 밀어내지 않게 보조 줄은 제 너비(최대 55%)를 지키고 제목이 먼저 줄어든다. */
+  .broadcastText > .clamp { flex:1 1 0; min-width:0; }
+  .broadcastMeta { flex:none; max-width:55%; }
 }
 .clamp { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
 
