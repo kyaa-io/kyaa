@@ -233,9 +233,9 @@ test('dev delegates shared script tests to required notices and retains its AWS-
  const steps=workflow.jobs.release.steps;
  const shared=steps.find(s=>s.name==='Test release and notice safeguards');
  assert.equal(shared.if,"env.RELEASE_ENV != 'dev'");
- assert.equal(shared.run,'node --test scripts/aws-release*.test.mjs scripts/deployment-notices.test.mjs scripts/dev-deployment-notices.test.mjs scripts/aws-wave-release.test.mjs');
+ assert.equal(shared.run,'node --test scripts/aws-release*.test.mjs scripts/deployment-notices.test.mjs scripts/dev-deployment-notices.test.mjs scripts/hotfix-record-only.test.mjs scripts/aws-wave-release.test.mjs');
  const dev=steps.find(s=>s.name==='Test dev deployment safeguards');
- assert.equal(dev.if,"env.RELEASE_ENV == 'dev'");assert.equal(dev.run,'node --test scripts/dev-deployment-notices.test.mjs');
+ assert.equal(dev.if,"env.RELEASE_ENV == 'dev'");assert.equal(dev.run,'node --test scripts/dev-deployment-notices.test.mjs scripts/hotfix-record-only.test.mjs');
  const notices=load(readFileSync('.github/workflows/deployment-notices.yml','utf8')).jobs['validate-notice'];
  assert.match(notices.if,/github.event_name == 'push'/);assert.equal(notices['runs-on'],'ubuntu-24.04');
  assert.ok(notices.steps.some(s=>s.run?.includes('scripts/aws-release*.test.mjs')&&s.run.includes('scripts/deployment-notices.test.mjs')&&s.run.includes('scripts/aws-wave-release.test.mjs')));
