@@ -119,7 +119,11 @@ export function ProofsScreen({ locale, slug }: Props) {
   }, [slug, auth.ready, auth.authenticated]);
   const missions = useProofResource(() => (auth.ready ? listProofMissions(getToken, slug) : new Promise<never>(() => {})), [slug, auth.ready, getToken]);
   // The passport 07 card links here with ?type=sns_post; an unknown value falls back to the first listed type.
-  const linkedType = proofTypeSchema.safeParse(useSearchParams()?.get("type")).data ?? null;
+  const params = useSearchParams();
+  const linkedType = proofTypeSchema.safeParse(params?.get("type")).data ?? null;
+  // The page's certification list links one mission: ?type=sns_post&mission=<id>&platform=<network>.
+  const linkedMission = params?.get("mission") ?? null;
+  const linkedPlatform = params?.get("platform") ?? null;
   const [chosenType, setChosenType] = useState<ProofType | null>(linkedType);
   const [picked, setPicked] = useState<Picked[]>([]);
   const [note, setNote] = useState("");
@@ -151,7 +155,11 @@ export function ProofsScreen({ locale, slug }: Props) {
   const types = SUBMITTABLE_PROOF_TYPES.filter((type) => missionList.some((item) => item.proofType === type));
   const proofType = (resubmitting?.proofType ?? (chosenType && types.includes(chosenType) ? chosenType : types[0])) as ProofType | undefined;
   const ofType = missionList.filter((item) => item.proofType === proofType);
-  const mission = ofType.find((item) => item.submittable) ?? ofType[0];
+  // The pictures are uploaded to this mission and the server stores the proof on it. A mission picked in the certification list is that
+  // mission even when the page has another of the same kind (an SNS post per network); a mission that left the list falls back to its network.
+  const linked = !resubmitting && proofType === linkedType ? [ofType.filter((item) => item.missionId === linkedMission), ofType.filter((item) => item.platform === linkedPlatform)].find((list) => list.length) : undefined;
+  const candidates = linked ?? ofType;
+  const mission = candidates.find((item) => item.submittable) ?? candidates[0];
   const blocked = !resubmitting && mission && !mission.submittable ? mission.unavailableReason : null;
   // An SNS post screenshot fills slot 07 only; it is never shown on the verified board.
   const publishable = proofType !== SNS_POST_PROOF;
@@ -191,7 +199,7 @@ export function ProofsScreen({ locale, slug }: Props) {
     <div className={styles.page}>
       <h1>{proofsText(locale, (proofType ?? linkedType) === SNS_POST_PROOF ? "pfTitleSns" : "pfTitle")}</h1>
       {missions.state.status === "loading" ? <p className={styles.state}>{proofsText(locale, "pfLoading")}</p> : null}
-      {missions.state.status === "error" && missions.state.auth ? <p className={styles.state}><GuestLoginAction locale={locale} returnTo={`/c/${slug}/proofs?locale=${locale}`} variant="primary" /></p> : null}
+      {missions.state.status === "error" && missions.state.auth ? <p className={styles.state}><GuestLoginAction locale={locale} returnTo={`/c/${slug}/proofs?${new URLSearchParams({ ...Object.fromEntries(params ?? []), locale })}`} variant="primary" /></p> : null}
       {missions.state.status === "error" && !missions.state.auth ? <Failure locale={locale} retry={missions.retry} /> : null}
       {missions.state.status === "ready" && !types.length ? <p className={styles.state}>{proofsText(locale, "pfNoMission")}</p> : null}
       {missions.state.status === "ready" && types.length ? (

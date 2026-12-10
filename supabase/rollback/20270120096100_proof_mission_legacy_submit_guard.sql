@@ -8,7 +8,7 @@ do $$
 declare
   definition text;
   original constant text := $n$'/c/'||c.slug||'/certifications/'||m.id::text||'?locale='||p_locale::text$n$;
-  patched constant text := $r$case when m.proof_type is not null and m.membership_platform is null then '/c/'||c.slug||'/proofs?type='||m.proof_type||'&locale='||p_locale::text else '/c/'||c.slug||'/certifications/'||m.id::text||'?locale='||p_locale::text end$r$;
+  patched constant text := $r$case when m.proof_type is not null and m.membership_platform is null then '/c/'||c.slug||'/proofs?type='||m.proof_type||'&mission='||m.id::text||coalesce('&platform='||m.proof_platform,'')||'&locale='||p_locale::text else '/c/'||c.slug||'/certifications/'||m.id::text||'?locale='||p_locale::text end$r$;
 begin
   definition := pg_catalog.pg_get_functiondef('public.get_public_certifications_before_membership(text,public.content_locale)'::regprocedure);
   if position(patched in definition) > 0 then execute replace(definition, patched, original); end if;

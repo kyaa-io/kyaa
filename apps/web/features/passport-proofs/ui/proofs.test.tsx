@@ -160,6 +160,52 @@ describe("ProofsScreen mission entry", () => {
     expect(screen.getByRole("heading", { level: 1, name: "멤버십·구매 인증" })).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: "인증했어요 게시판에 공개" })).toBeTruthy();
   });
+  it("submits to the mission pressed in the certification list when the page has two SNS post missions (FB-1210-FRIEND-ADD-POINT-R4)", async () => {
+    const instagram = "cccccccc-cccc-4ccc-8ccc-cccccccccccc", x = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+    const uploads: string[] = [];
+    const submits: Array<Record<string, unknown>> = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith("/uploads")) { uploads.push(url); return Response.json({ uploadId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1" }); }
+      // the server lists by closing time and id: the Instagram mission comes first
+      if (url.includes("/missions")) return Response.json({ items: [mission({ missionId: instagram, proofType: "sns_post", platform: "instagram" }), mission({ missionId: x, proofType: "sns_post", platform: "x" }), mission({ proofType: "membership" })] });
+      if (url.includes("/posts")) return Response.json({ items: [], nextBefore: null });
+      if (url.endsWith("/api/me/proofs") && init?.method === "POST") { submits.push(JSON.parse(String(init.body))); return Response.json({ submissionId: x, status: "pending", revision: 0, replayed: false }); }
+      return Response.json({ items: [] });
+    }));
+    Object.assign(URL, { createObjectURL: () => "blob:proof", revokeObjectURL: () => {} });
+    const send = async (search: string) => {
+      query.value = search;
+      const view = render(<ProofsScreen locale="ko" slug="mina" />);
+      expect(((await screen.findByRole("radio", { name: "SNS 올리기" })) as HTMLInputElement).checked).toBe(true);
+      fireEvent.change(view.container.querySelector("input[type=file]")!, { target: { files: [new File(["x"], "a.png", { type: "image/png" })] } });
+      fireEvent.click(screen.getByLabelText("개인정보 처리에 동의합니다 (필수)"));
+      fireEvent.click(screen.getByLabelText("개인정보를 모두 가렸어요 (필수)"));
+      const before = submits.length;
+      fireEvent.click(screen.getByRole("button", { name: "제출" }));
+      await waitFor(() => expect(submits).toHaveLength(before + 1));
+      view.unmount();
+      return uploads.at(-1);
+    };
+    try {
+      expect(await send(`type=sns_post&mission=${x}&platform=x&locale=ko`)).toBe(`/api/certifications/${x}/uploads`);
+      expect(submits[0]).toMatchObject({ creator: "mina", proofType: "sns_post", publishConsent: false });
+      // the pressed mission is gone from the list (closed, replaced): the same network's mission, never another network's
+      expect(await send("type=sns_post&mission=ffffffff-ffff-4fff-8fff-ffffffffffff&platform=x&locale=ko")).toBe(`/api/certifications/${x}/uploads`);
+      // a link without a mission (passport 07 card) keeps the first one that can be sent
+      expect(await send("type=sns_post&locale=ko")).toBe(`/api/certifications/${instagram}/uploads`);
+    } finally { query.value = ""; }
+  });
+  it("shows the pressed mission's own state, not another mission of the same kind", async () => {
+    const x = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+    stub(() => Response.json({ items: [mission({ missionId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", proofType: "sns_post", platform: "instagram" }), mission({ missionId: x, proofType: "sns_post", platform: "x", submittable: false, unavailableReason: "PROOF_ALREADY_APPROVED" })] }));
+    query.value = `type=sns_post&mission=${x}&platform=x&locale=ko`;
+    try {
+      render(<ProofsScreen locale="ko" slug="mina" />);
+      expect(await screen.findByText("이미 인증을 받았어요")).toBeTruthy();
+      expect((screen.getByRole("button", { name: "제출" }) as HTMLButtonElement).disabled).toBe(true);
+    } finally { query.value = ""; }
+  });
   it("opens on the live shopping purchase kind when the page offers it, with its own lead and the personal-data notice (FB-1202-YOONMI-LIVE-PROOF)", async () => {
     stub(() => Response.json({ items: [mission({ proofType: "membership" }), mission({ missionId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", proofType: "live_purchase", platform: "live_shopping" })] }));
     render(<ProofsScreen locale="ko" slug="leeyoonmi" />);

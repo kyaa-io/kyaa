@@ -10,7 +10,9 @@
 -- 1. A row without a proof_type is refused for such a mission (CERTIFICATION_MISSION_UNAVAILABLE, the old flow's own code for a mission
 --    that cannot be submitted). A before-insert trigger, so every old entry point (web, mobile media, live participation) is covered.
 --    Membership missions keep the old flow (their rows are paid by it), and proof rows (submit_certification_proof) are untouched.
--- 2. The list links such a mission to the proof screen (/c/<slug>/proofs?type=<proof_type>), where the submit records the type.
+-- 2. The list links such a mission to the proof screen (/c/<slug>/proofs?type=<proof_type>&mission=<id>[&platform=<network>]), where the
+--    submit records the type. The mission id travels with the link: a page can have several missions of one kind (an SNS post per
+--    network), and the screen uploads to the one that was pressed.
 --
 -- Rows already stored are left as they are (no payout here).
 -- Rollback: supabase/rollback/20270120096100_proof_mission_legacy_submit_guard.sql
@@ -36,7 +38,7 @@ do $migration$
 declare
   definition text;
   needle constant text := $n$'/c/'||c.slug||'/certifications/'||m.id::text||'?locale='||p_locale::text$n$;
-  patched constant text := $r$case when m.proof_type is not null and m.membership_platform is null then '/c/'||c.slug||'/proofs?type='||m.proof_type||'&locale='||p_locale::text else '/c/'||c.slug||'/certifications/'||m.id::text||'?locale='||p_locale::text end$r$;
+  patched constant text := $r$case when m.proof_type is not null and m.membership_platform is null then '/c/'||c.slug||'/proofs?type='||m.proof_type||'&mission='||m.id::text||coalesce('&platform='||m.proof_platform,'')||'&locale='||p_locale::text else '/c/'||c.slug||'/certifications/'||m.id::text||'?locale='||p_locale::text end$r$;
 begin
   definition := pg_catalog.pg_get_functiondef('public.get_public_certifications_before_membership(text,public.content_locale)'::regprocedure);
   if position(patched in definition) = 0 then
