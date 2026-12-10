@@ -129,7 +129,7 @@ test('legacy pg_cron and Edge replacement cannot enable without fresh pinned sou
   const changed={...proof,...patch},changedConfig={...config,legacyPgCronProofSha256:createHash('sha256').update(JSON.stringify(changed)).digest('hex')};
   assert.throws(()=>assertLegacyPgRetired(changed,changedConfig,Date.now(),true));
  }
- assert.equal(manifest.legacyPgJobs.length,10);assert.equal(manifest.maintenanceTasks.length,8);
+ assert.equal(manifest.legacyPgJobs.length,16);assert.equal(manifest.maintenanceTasks.length,14);
 });
 
 test('the original synchronous five-second mint cadence keeps its target single writer',async()=>{

@@ -7,6 +7,10 @@ export const maintenanceRpcs = {
   "telegram-alerts":"maintain_telegram_alerts", "telegram-commands":"maintain_telegram_command_receipts",
   "kakao-deliveries":"maintain_kakao_notification_deliveries", "certification-reviews":"maintain_telegram_certification_reviews",
   "banksy-campaign":"maintain_banksy_campaign", "wave-engagements":"maintain_wave_engagements",
+  // Retry and retention jobs that migrations registered with pg_cron only. RDS has no pg_cron, so these schedules are their only runner.
+  "dukjil-wire-retry":"retry_dukjil_wire_failures", "dukjil-content-corrections":"retry_dukjil_content_corrections",
+  "fan-tier-bonus-retry":"retry_fan_tier_bonus_grants", "home-rankings":"ensure_home_rankings",
+  "share-proof-capture-cleanup":"request_share_proof_capture_cleanup", "ad-click-id-retention":"purge_expired_ad_click_ids",
 } as const;
 type Invocation = { source?: string; environment?: string; task?: string; assetId?: string };
 function createRuntimeHandler(expected: string, deps: { loadSecret(id: string): Promise<string>; run(input: Invocation): Promise<Record<string,unknown>> }, source: Record<string,string|undefined>) {
