@@ -44,7 +44,7 @@
 }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; margin-top: auto; }
 .star { flex: none; }
-/* 이름 아래 SNS 로고는 사람 팬페이지에서 32px, 그 외 24px이며 누름 영역은 44px다. */
+/* 이름 아래 SNS 로고는 사람·브랜드 페이지에서 20px, 그 외 24px이며 누름 영역은 44px다. */
 .links { flex: none; display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: calc((var(--header-sns-row) - var(--min-target)) / 2) 0 calc((var(--header-sns-row) - var(--min-target)) / 2) calc((var(--header-sns-row) - var(--min-target)) / 2); }
 .links a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; }
 .links a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
@@ -104,8 +104,8 @@
   .name { display: block; text-overflow: ellipsis; white-space: nowrap; }
 }
 
-.header[data-fan-page-header="fan"] { --header-sns-row: var(--space-5); margin-bottom: var(--space-3); }
-.header[data-fan-page-header="fan"] .name { font-size: var(--fan-heading-size); }
-.header[data-fan-page-header="fan"] .identity { row-gap: var(--space-5); }
+.header:is([data-fan-page-header="fan"], [data-fan-page-header="brand"]) { --header-sns-row: var(--space-5); margin-bottom: var(--space-3); }
+.header:is([data-fan-page-header="fan"], [data-fan-page-header="brand"]) .name { font-size: var(--fan-heading-size); }
+.header:is([data-fan-page-header="fan"], [data-fan-page-header="brand"]) .identity { row-gap: var(--space-5); }
 
-.header[data-fan-page-header="fan"] .links { margin-block:0; }
+.header:is([data-fan-page-header="fan"], [data-fan-page-header="brand"]) .links { margin-block:0; }
