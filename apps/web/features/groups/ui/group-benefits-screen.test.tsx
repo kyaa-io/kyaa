@@ -50,6 +50,8 @@ beforeEach(()=>{capsule.open=false;homeComparable=true;creatorRaffles=allRaffles
    return Response.json({benefits:[]});
   }
   if(url==='/api/me/wallet')return Response.json(wallet);
+  // 굿즈 탭 요약 카드만 24시간 증감을 함께 묻는다(제보 199427).
+  if(url==='/api/me/wallet?delta=24h')return Response.json({...wallet,pointsDelta24h:27});
   if(url.startsWith('/api/me/dukjil/today'))return Response.json({kstDate:'2026-11-06',policyActive:true,totalPoints:0,actions:{},attendance:null,hasPassport:null});
   if(url.startsWith('/api/dukjil/catalog'))return Response.json(catalogOn?{version:1,rules:{checkin:{points:2},post:{points:20},comment:{points:3},share:{points:10}},missionBook:null}:{version:null,rules:{},missionBook:null});
   if(url.startsWith('/api/groups?limit=4&type=fan&sort=today'))return spotlightFails?Response.json({error:{code:'X'}},{status:500}):Response.json({items:joined(spotlightCount).map(page=>({...page,memberCount:1200000})),nextCursor:null});
@@ -99,6 +101,8 @@ it.each([true,false])('사용자 11/30 23:1x: 덕질 탭 지갑 칸은 마일리
  if(goods) {
   expect(within(lucky).getByRole('heading',{name:'럭키드로우'})).toBeVisible();
   expect(lucky.querySelectorAll('[data-wallet-card="goods"] dd')[1]).toHaveTextContent(/^7장$/);
+  expect(lucky.querySelector('[data-wallet-card="goods"] [data-summary="points"] [data-points-delta="up"]')).toHaveTextContent(/^27$/);
+  expect(requests).toContain('/api/me/wallet?delta=24h');
  } else expect(held).toHaveTextContent(/^보유 응모권 7장›$/);
  expect(lucky.textContent).not.toMatch(/교환|획득|응모권 1장|100 ?마일리지 ?사용/);
  expect(within(lucky).queryByRole('button',{name:/교환/})).toBeNull();

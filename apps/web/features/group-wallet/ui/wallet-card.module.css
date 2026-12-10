@@ -15,10 +15,21 @@
 .ticketHistory::after { content:""; position:absolute; inset:calc(-1 * var(--space-3)) 0; }
 .value { display:flex; min-height:32px; align-items:center; gap:var(--space-1); margin:0; font-size:var(--fan-heading-size-wide); line-height:32px; font-weight:var(--fan-heading-weight); font-variant-numeric:tabular-nums; white-space:nowrap; }
 .value img { display:block; flex:none; }
+/* 제보 199427: 24시간 순증감. 랭킹 등락과 같은 삼각형(7×6)과 색(올라감 --color-rank-up, 내려감 --color-rank-down), 숫자는 보조 글자. */
+.delta { display:inline-flex; flex:none; align-self:flex-end; align-items:center; gap:var(--space-1); margin-inline-start:var(--space-1); color:var(--color-muted); font-size:var(--fan-metadata-size); line-height:24px; font-weight:var(--fan-body-weight); }
+.delta svg { flex:none; width:7px; height:6px; }
+.delta[data-points-delta="up"] svg { color:var(--color-rank-up); }
+.delta[data-points-delta="down"] svg { color:var(--color-rank-down); }
 .unit { align-self:flex-end; font-size:var(--fan-metadata-size); line-height:24px; font-weight:var(--fan-item-title-weight); }
 @media (max-width:767px) {
   .balance { padding-inline:var(--space-4); }
+  /* 굿즈 탭 요약 카드: 응모권 칸은 제 내용만큼만, 남는 폭은 마일리지 칸이 받는다. 4자리 잔액 옆에 4자리 증감이 한 줄에 들어가야 한다(제보 199427). */
+  .balances[data-summary] { grid-template-columns:minmax(0,1fr) auto; }
   .my { padding-inline:var(--space-4); }
+}
+/* 360폭 ko("보유 응모권" 이 가장 긴 라벨)에서도 4자리 + 4자리가 칸 안에 들어가게 요약 카드 칸 여백만 12로 줄인다. */
+@media (max-width:374px) {
+  .balances[data-summary] .balance { padding-inline:var(--space-3); }
 }
 
 .value .mileageCoin, .myValue .mileageCoin { width: 1em; height: 1em; flex: none; margin-inline-end: var(--space-1); }
