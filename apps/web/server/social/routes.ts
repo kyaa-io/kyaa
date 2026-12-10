@@ -154,12 +154,15 @@ export function createSocialHandlers(deps: SocialDependencies) {
     async requestFriend(request: Request) { try { const input = friendInput.parse(await body(request)); const appUserId = await owner(request, deps);
       const result = await deps.rpc("request_social_friend", { p_app_user_id: appUserId, p_profile_id: input.profileId, p_celebrity_slug: input.celebritySlug ?? null, p_request_id: input.requestId });
       // A sent request pays the member who asked, once per pair (the database reads the friendship). The answer says what was paid.
-      const sent = z.object({ id: uuid, replayed: z.boolean() }).safeParse(result);
-      if (!sent.success || sent.data.replayed || !result || typeof result !== "object") return json(result);
-      return json({ ...result, ...dukjilWriteReward({ result: await awardSocialEarn(deps, appUserId, "friend_add", sent.data.id) }) }); } catch (error) { return failure(error); } },
+      // A repeated request asks again, so a saved request whose payout call failed is paid then; a paid pair replays and says nothing.
+      const sent = z.object({ id: uuid }).safeParse(result);
+      if (!sent.success || !result || typeof result !== "object") return json(result);
+      const earned = await awardSocialEarn(deps, appUserId, "friend_add", sent.data.id);
+      return json({ ...result, ...(earned ? dukjilWriteReward({ result: earned }) : { rewardUnsettled: true }) }); } catch (error) { return failure(error); } },
     async resolveFriend(request: Request, id: string) { try { const input = resolveInput.parse(await body(request)); const appUserId = await owner(request, deps), friendshipId = uuid.parse(id);
       const result = await deps.rpc("resolve_social_friend", { p_app_user_id: appUserId, p_friendship_id: friendshipId, p_action: input.action, p_request_id: input.requestId });
-      // A request sent before requests paid (FB-1210-FRIEND-ADD-POINT) pays the member who asked now; a paid pair replays.
+      // A request whose point was never settled (sent before requests paid, or its payout call failed) pays the member who asked now.
+      // A paid pair replays, and one refused for its own day's five stays unpaid (the database decides: REQUEST_DAY_CAP).
       if (input.action === "accept") await awardSocialEarn(deps, appUserId, "friend_add", friendshipId);
       return json(result); } catch (error) { return failure(error); } },
     async listBlocks(request: Request) { try { const url = new URL(request.url); const closed = z.enum(["closed"]).optional().parse(one(url, "fields") ?? undefined) === "closed"; const appUserId = await owner(request, deps); return json(closed ? checked(closedBlocksSchema, await deps.rpc("read_owned_social_blocks_closed", { p_app_user_id: appUserId })) : await deps.rpc("read_owned_social_blocks", { p_app_user_id: appUserId })); } catch (error) { return failure(error); } },

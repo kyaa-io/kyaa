@@ -122,19 +122,32 @@ describe("settings after profiles became public",()=>{
  it("saves without the old field",async()=>{const s=setup();expect((await s.handlers.setSettings(put({favoriteSlugs:[],dmPolicy:"requests"}))).status).toBe(200);expect(s.rpc).toHaveBeenCalledWith("set_owned_social_settings",expect.objectContaining({p_dm_policy:"requests",p_profile_visible:true}));});
  it("accepts an old client that still sends false, and does not pass it on",async()=>{const s=setup();expect((await s.handlers.setSettings(put({profileVisible:false,favoriteSlugs:[],dmPolicy:"friends"}))).status).toBe(200);expect(s.rpc).toHaveBeenCalledWith("set_owned_social_settings",expect.objectContaining({p_profile_visible:true}));});
  it("still rejects a wrong type and unknown fields",async()=>{for(const body of [{profileVisible:"no",favoriteSlugs:[],dmPolicy:"friends"},{favoriteSlugs:[],dmPolicy:"friends",extra:1}]){const s=setup();expect((await s.handlers.setSettings(put(body))).status).toBe(400);expect(s.rpc).not.toHaveBeenCalled();}});
-  it("pays the member who asks when the request is sent, says what was paid, and never pays a replayed request", async () => {
+  it("pays the member who asks when the request is sent and says what was paid", async () => {
     rpc.mockImplementation(async (name: string) => name === "request_social_friend" ? { id: other, status: "pending", replayed: false } : { points: 1, stampId: null, capped: false, reason: null, replayed: false });
     const sent = await api.requestFriend(request("/api", { profileId: other, requestId: me }, "POST"));
     expect(await sent.json()).toEqual({ id: other, status: "pending", replayed: false, reward: { points: 1, stamps: 0 } });
     expect(rpc).toHaveBeenLastCalledWith("record_social_earn", { p_actor: me, p_action: "friend_add", p_source: other });
     rpc.mockReset(); rpc.mockResolvedValueOnce({ id: other, status: "pending", replayed: false }).mockResolvedValueOnce({ points: 0, stampId: null, capped: true, reason: "POINT_CAP", replayed: false });
     expect((await (await api.requestFriend(request("/api", { profileId: other, requestId: me }, "POST"))).json()).reward).toEqual({ points: 0, stamps: 0, skippedReason: "daily_limit" });
-    rpc.mockReset(); rpc.mockResolvedValueOnce({ id: other, status: "pending", replayed: false }).mockRejectedValueOnce(new Error("down"));
+  });
+  it("settles the point on the repeated request when the first payout call failed, and never pays twice", async () => {
+    // The request is saved, the payout call fails: the answer says the point is not settled.
+    rpc.mockResolvedValueOnce({ id: other, status: "pending", replayed: false }).mockRejectedValueOnce(new Error("down"));
     const unpaid = await api.requestFriend(request("/api", { profileId: other, requestId: me }, "POST"));
-    expect(unpaid.status).toBe(200); expect(await unpaid.json()).toEqual({ id: other, status: "pending", replayed: false });
-    rpc.mockReset(); rpc.mockResolvedValue({ id: other, status: "pending", replayed: true });
-    await api.requestFriend(request("/api", { profileId: other, requestId: me }, "POST"));
-    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(unpaid.status).toBe(200); expect(await unpaid.json()).toEqual({ id: other, status: "pending", replayed: false, rewardUnsettled: true });
+    // The same request again: the friendship replays, the payout is asked again and pays now.
+    rpc.mockReset(); rpc.mockResolvedValueOnce({ id: other, status: "pending", replayed: true }).mockResolvedValueOnce({ points: 1, stampId: other, capped: false, reason: null, replayed: false });
+    expect(await (await api.requestFriend(request("/api", { profileId: other, requestId: me }, "POST"))).json()).toEqual({ id: other, status: "pending", replayed: true, reward: { points: 1, stamps: 1 } });
+    expect(rpc).toHaveBeenLastCalledWith("record_social_earn", { p_actor: me, p_action: "friend_add", p_source: other });
+    // Once more after it was paid: the database replays its row, so nothing is announced and nothing is left to settle.
+    rpc.mockReset(); rpc.mockResolvedValueOnce({ id: other, status: "pending", replayed: true }).mockResolvedValueOnce({ points: 1, stampId: other, capped: false, reason: null, replayed: true });
+    expect(await (await api.requestFriend(request("/api", { profileId: other, requestId: me }, "POST"))).json()).toEqual({ id: other, status: "pending", replayed: true });
+  });
+  it("leaves a request refused for its own day's five unpaid when it is accepted later", async () => {
+    rpc.mockResolvedValueOnce({ id: other, status: "accepted", requestId: me }).mockResolvedValueOnce({ points: 0, stampId: null, capped: false, reason: "REQUEST_DAY_CAP", replayed: false });
+    const accepted = await api.resolveFriend(request("/api", { action: "accept", requestId: me }, "PATCH"), other);
+    expect(accepted.status).toBe(200); expect(await accepted.json()).toEqual({ id: other, status: "accepted", requestId: me });
+    expect(rpc).toHaveBeenLastCalledWith("record_social_earn", { p_actor: me, p_action: "friend_add", p_source: other });
   });
   it("says whether a friend request to the profile would pay, and promises nothing when that read fails", async () => {
     const profile = await minimalProfile();

@@ -39,6 +39,8 @@ import { RewardIcon } from "@/components/fan-ui/reward-icon";
 import { celebrateReward } from "@/components/fan-ui/reward-celebration";
 import { registrationReward } from "@/features/fan-posts/domain/registration-reward";
 
+const unsettled = (value: unknown) => z.object({ rewardUnsettled: z.literal(true) }).safeParse(value).success;
+
 /** Only what the modal shows is read: name, picture, grade and the public card. Activity and anything private stay out of the component. */
 const profileSchema = z.object({
   profile: z.object({ id: z.uuid(), nickname: z.string(), avatarUrl: z.string().nullable(), accountLevel: z.object({ tier: z.string() }).optional() }),
@@ -132,7 +134,10 @@ export function ProfileModal({ person, locale, onClose }: { person: ProfileModal
     attempt.current ??= crypto.randomUUID();
     setPending(true); setFailed(undefined);
     try {
-      const value = await r.request(incoming ? `/api/me/social/friends/${d.relationship.friendshipId}` : "/api/me/social/friends", { method: incoming ? "PATCH" : "POST", body: JSON.stringify({ ...(incoming ? { action: "accept" } : { profileId: d.profile.id }), requestId: attempt.current }) });
+      const send = () => r.request(incoming ? `/api/me/social/friends/${d.relationship.friendshipId}` : "/api/me/social/friends", { method: incoming ? "PATCH" : "POST", body: JSON.stringify({ ...(incoming ? { action: "accept" } : { profileId: d.profile.id }), requestId: attempt.current }) });
+      let value = await send();
+      // The request is saved but its point could not be settled: the same request once more settles it, and can never pay twice.
+      if (unsettled(value)) value = await send().catch(() => value);
       attempt.current = null;
       // Only what the server paid is celebrated; celebrateReward also tells the header to read the balance again.
       const paid = registrationReward(value);
