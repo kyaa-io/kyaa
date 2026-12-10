@@ -1,0 +1,5 @@
+{
+  "changes": ["뉴스 목록에 기사가 없으면 ‘아직 뉴스 없음’으로 표시해요.", "첨부 화면은 로컬에서 빈 목록으로 확인한 예시예요."],
+  "path": "/notices",
+  "images": ["release-notes/images/2026-12-10-news-empty.png"]
+}
