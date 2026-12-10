@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "팬페이지 브랜드 목록에 게시판과 같은 테두리를 적용했어요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/elina",
+  "images": [
+    "release-notes/images/2026-12-10-fanpage-brand-frame-r2.png"
+  ]
+}
