@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { PAST_EVENTS, type PastEventKey, type PastEventMetricKind, type PastEventsResponse } from "@/features/past-events/domain";
+import { PAST_EVENT_NOTICES, PAST_EVENTS, type PastEventKey, type PastEventMetricKind, type PastEventsResponse } from "@/features/past-events/domain";
 import { createPublicHomeNoticeRepository } from "@/server/home-notice/home-notice-dependencies";
 import { archiveDatabase, readPastDrawArchive } from "@/server/raffle/past-draw-archive";
 
@@ -14,15 +14,15 @@ const statsSchema = z.object({
  * 행사별 이동 주소와 참여 수 이름. 공지는 환경마다 주소 이름이 달라 공개된 첫 공지를 쓰고,
  * 없으면 그 행사의 공개 화면으로 보낸다.
  */
-const SOURCES: Record<PastEventKey, { notices: string[]; fallback: string; stat: { name: keyof z.infer<typeof statsSchema>["counts"]; kind: PastEventMetricKind } | null }> = {
-  "signup-raffle": { notices: [], fallback: "/s/raffle", stat: null },
-  "fanpage-likes": { notices: [], fallback: "/pages/groups", stat: { name: "fanpageLikes", kind: "participants" } },
+const SOURCES: Record<PastEventKey, { fallback: string; stat: { name: keyof z.infer<typeof statsSchema>["counts"]; kind: PastEventMetricKind } | null }> = {
+  "signup-raffle": { fallback: "/s/raffle", stat: null },
+  "fanpage-likes": { fallback: "/pages/groups", stat: { name: "fanpageLikes", kind: "participants" } },
   // X 오픈의 공개 화면은 `/follow`다(`x-opening-1116`은 참여 기록 이름이고 그 주소의 화면은 없다).
-  "x-open": { notices: [], fallback: "/follow", stat: { name: "xOpen", kind: "likes" } },
-  runmusic: { notices: ["event-runmusic-winners", "runmusic-winner-notice"], fallback: "/connect/runmusic", stat: { name: "runmusic", kind: "entrants" } },
-  "kyaa-wave": { notices: ["kyaa-wave-bloomingbit-1029", "event-kyaa-wave-rsvp-closed"], fallback: "/kyaa-wave-fanpage", stat: null },
-  "kyaa-wave-fanpage": { notices: ["event-kyaa-wave-fanpage"], fallback: "/kyaa-wave-fanpage", stat: { name: "waveFanpage", kind: "participants" } },
-  "elina-banksy": { notices: ["event-elina-banksy"], fallback: "/pages/elina-fan-guide", stat: { name: "elinaBanksy", kind: "entrants" } },
+  "x-open": { fallback: "/follow", stat: { name: "xOpen", kind: "likes" } },
+  runmusic: { fallback: "/connect/runmusic", stat: { name: "runmusic", kind: "entrants" } },
+  "kyaa-wave": { fallback: "/kyaa-wave-fanpage", stat: null },
+  "kyaa-wave-fanpage": { fallback: "/kyaa-wave-fanpage", stat: { name: "waveFanpage", kind: "participants" } },
+  "elina-banksy": { fallback: "/pages/elina-fan-guide", stat: { name: "elinaBanksy", kind: "entrants" } },
 };
 
 const KST_DAY = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Seoul" });
@@ -34,9 +34,10 @@ export async function readPastEvents(locale: "ko" | "en", now: Date): Promise<Pa
     readPastDrawArchive(locale, now),
     Promise.all(PAST_EVENTS.map(async event => {
       const source = SOURCES[event.key];
-      const found = await Promise.all(source.notices.map(slug => notices.findPublished(locale, slug)));
+      const noticeSlugs = PAST_EVENT_NOTICES[event.key];
+      const found = await Promise.all(noticeSlugs.map(slug => notices.findPublished(locale, slug)));
       const notice = found.find(item => item !== null);
-      return { key: event.key, source, href: notice ? `/notices/${notice.slug}` : source.fallback, noticeSlugs: source.notices };
+      return { key: event.key, source, href: notice ? `/notices/${notice.slug}` : source.fallback, noticeSlugs };
     })),
   ]);
   if (stats.error) throw stats.error;

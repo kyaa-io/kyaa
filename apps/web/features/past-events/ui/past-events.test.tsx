@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { PAST_EVENT_AD_IDS, PAST_EVENT_KEYS, PAST_EVENTS, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "../domain";
+import { PAST_EVENT_AD_IDS, PAST_EVENT_KEYS, PAST_EVENT_NOTICES, PAST_EVENTS, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "../domain";
+import { pastEventDetail } from "../copy";
+import { APP_LOCALES } from "@/i18n/locales";
 
 const data = {
   events: PAST_EVENT_KEYS.map(key => ({ key, href: `/e/${key}`, status: key === "signup-raffle" ? "live" as const : "done" as const, count: { kind: "participants" as const, value: 58 } })),
@@ -13,6 +15,7 @@ vi.mock("@/features/groups/goods-menu", () => ({ useGoodsMenu: () => true }));
 
 const { PartnerStrip, PastEventsGrid } = await import("./past-events");
 const { GoodsShorts, SponsorBrands } = await import("./goods-showcase");
+const { PastEventFacts } = await import("./past-event-facts");
 
 it("제보 196513: 지난 이벤트 카드는 실제 사진만 쓰고 진행 상태(완료·Live)를 단다", () => {
   const { container } = render(<PastEventsGrid locale="ko" />);
@@ -51,6 +54,29 @@ it("제보 199410: 같은 줄 카드는 다섯 행을 함께 써서 대표 수�
   expect(rule(".item")).toContain("grid-row: span 5");
   expect(rule(".viral")).toContain("grid-row: 5");
   expect(css).toMatch(/\.eventRail ul \{[^}]*grid-template-rows: repeat\(5, auto\)/);
+});
+
+it("제보 199410: 카드에서 뺀 경품·방식·수치는 카드가 여는 공지 화면에 선택 언어로 나온다", () => {
+  const facts = (noticeSlug: string, locale: "ko" | "ru" = "ko") => {
+    const { container, unmount } = render(<PastEventFacts locale={locale} noticeSlug={noticeSlug} />);
+    const text = [...container.querySelectorAll("p")].map(line => line.textContent);
+    unmount();
+    return text;
+  };
+  // 공지 본문에 없던 세 가지: 로컬바이브 티켓·인스타 좋아요 수(RUN&MUSIC), 장소(kyaa wave), 인스타 좋아요 수(뱅크시).
+  expect(facts("event-runmusic-winners")).toEqual(["스타벅스 1만원 89 · 안동참마요거트 15 · 티켓 로컬바이브", "당첨 104명 · 인스타 좋아요 14K", "인스타그램 2026.11.28 기준"]);
+  expect(facts("kyaa-wave-bloomingbit-1029")).toEqual(["서울 용산 Dragon Hill Lodge", "참석 84명"]);
+  expect(facts("event-elina-banksy")).toEqual(["관람권 60 · 비피오 케이스 10 · 스태츄 3", "인스타 좋아요 16K", "인스타그램 2026.11.28 기준"]);
+  expect(facts("event-kyaa-wave-fanpage")).toEqual(["창하 커피챗 20 · 호텔 커피 10"]);
+  expect(facts("kyaa-wave-bloomingbit-1029", "ru")[0]).toBe("Dragon Hill Lodge, Йонсан, Сеул");
+  expect(facts("another-notice")).toEqual([]);
+  // 상세 줄이나 공개 수치가 있는 행사는 공지가 있거나, 행사 화면이 그 내용을 직접 보여 주는 두 곳(`/s/raffle`, `/follow`)이다.
+  for (const event of PAST_EVENTS) {
+    const hasMore = APP_LOCALES.some(locale => pastEventDetail(locale, event.key)) || event.facts.length > 0;
+    if (!hasMore || ["signup-raffle", "x-open"].includes(event.key)) continue;
+    expect(PAST_EVENT_NOTICES[event.key].length, event.key).toBeGreaterThan(0);
+    for (const slug of PAST_EVENT_NOTICES[event.key]) expect(facts(slug).length, slug).toBeGreaterThan(0);
+  }
 });
 
 it("제보 196513·196554: 출연 숏츠·릴스는 광고 릴스와 지정된 행사 게시물을 실제 주소와 썸네일로 새 창에 잇는다", () => {

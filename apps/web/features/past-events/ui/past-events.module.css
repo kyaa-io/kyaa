@@ -28,6 +28,9 @@ a.main:focus-visible { outline: var(--focus-width) solid var(--color-focus); out
 /* 날짜 옆에 진행 상태(완료·Live)를 붙인다. 좁으면 아래 줄로 내려간다. */
 .when { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .asOf { margin: 0; }
+/* 공지 화면의 행사 정보(카드에서 뺀 경품·방식·수치). */
+.facts { display: grid; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
+.facts > p { margin: 0; }
 
 .railSection { display: grid; gap: var(--space-4); min-width: 0; }
 /* 홈 줄: 카드가 옆으로 놓이는 격자. 일곱 장이 같은 다섯 행을 쓴다. */
