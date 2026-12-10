@@ -56,14 +56,15 @@ describe("FanPageHeader photo and text column heights", () => {
     expect(css).toMatch(new RegExp(`${fan} \\.actions > :is\\(a, button\\)::after, \\.header${fan} \\.actions > \\* > :is\\(a, button\\)::after\\s*\\{\\s*inset-block:\\s*0 calc\\(-1 \\* var\\(--space-4\\) - var\\(--space-1\\) / 4\\)`));
     expect(28 - 1 + token("--space-4") + token("--space-1") / 4).toBe(44);
     expect(css).toMatch(new RegExp(`${fan} \\.actions\\s*\\{\\s*row-gap:\\s*var\\(--space-4\\)`));
-    // SNS 줄: 링크(44)를 줄 아랫선에 맞추고 위 여백 -4로 줄 높이 40(768 이상), 위 -14·아래 2로 줄 높이 32(390)에서 시작한다. 로고는 안쪽 위 여백 4·16으로 줄 가운데.
-    expect(css).toMatch(new RegExp(`${fan} \\.links\\s*\\{\\s*flex:\\s*1 0 auto;\\s*align-items:\\s*flex-end;\\s*align-content:\\s*flex-end;\\s*margin-block:\\s*calc\\(-1 \\* var\\(--space-1\\)\\) 0`));
-    expect(css).toMatch(new RegExp(`${fan} \\.links a\\s*\\{\\s*position:\\s*relative;\\s*padding-top:\\s*var\\(--space-1\\)`));
-    expect(44 - token("--space-1")).toBe(40);
+    // SNS 줄: 줄 높이는 40(768 이상)·32(390)부터(줄 상자는 공통 여백 -12씩이라 64·56). 링크(44)는 줄 상자 아랫선에서 12·14 올리고, 로고는 안쪽 위 여백 4·16으로 줄 가운데.
+    expect(css).toMatch(new RegExp(`${fan} \\.links\\s*\\{\\s*flex:\\s*1 0 auto;\\s*align-items:\\s*flex-end;\\s*align-content:\\s*flex-end;\\s*min-height:\\s*calc\\(var\\(--space-10\\) \\+ var\\(--min-target\\) - var\\(--header-sns-row\\)\\)`));
+    expect(css).toMatch(new RegExp(`${fan} \\.links a\\s*\\{\\s*position:\\s*relative;\\s*top:\\s*calc\\(-1 \\* var\\(--space-3\\)\\);\\s*padding-top:\\s*var\\(--space-1\\)`));
     const narrow = /@media \(width < 48rem\)\s*\{([\s\S]*?)\n\}/.exec(css)![1];
-    expect(narrow).toMatch(new RegExp(`${fan} \\.links\\s*\\{\\s*margin-block:\\s*calc\\(var\\(--space-7\\) / -2\\) calc\\(var\\(--space-1\\) / 2\\)`));
-    expect(narrow).toMatch(new RegExp(`${fan} \\.links a\\s*\\{\\s*padding-top:\\s*var\\(--space-4\\)`));
-    expect(44 - token("--space-7") / 2 + token("--space-1") / 2).toBe(32);
+    expect(narrow).toMatch(new RegExp(`${fan} \\.links\\s*\\{\\s*min-height:\\s*calc\\(var\\(--space-8\\) \\+ var\\(--min-target\\) - var\\(--header-sns-row\\)\\)`));
+    expect(narrow).toMatch(new RegExp(`${fan} \\.links a\\s*\\{\\s*top:\\s*calc\\(var\\(--space-7\\) / -2\\);\\s*padding-top:\\s*var\\(--space-4\\)`));
+    // 누름 영역 아랫선 = 줄 아랫선(390은 2 위): 줄 상자 아래 여백 12 - 올린 값.
+    expect(12 - token("--space-3")).toBe(0);
+    expect(12 - token("--space-7") / 2).toBe(-2);
     // ⋯ 메뉴는 SNS 누름 영역보다 위에 남고, 메뉴 칸의 빈 귀퉁이는 누름을 가로채지 않는다.
     expect(css).toMatch(new RegExp(`${fan} \\.menu\\s*\\{\\s*z-index:\\s*1;\\s*pointer-events:\\s*none`));
     expect(css).toMatch(new RegExp(`${fan} \\.menu > \\*\\s*\\{\\s*pointer-events:\\s*auto`));
