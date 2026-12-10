@@ -25,6 +25,7 @@ import { fanLoginHref } from "@/components/login-href";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { mayHaveSession } from "@/features/auth/client/session-hint";
 import { useCommunityResource } from "@/features/fanpage/ui/use-community-resource";
+import { AdRewardBadge, useAdReward } from "@/features/home/ui/ad-reward";
 import { localizedBannerHref, type HomeBanner } from "@/features/home/domain/home-banner";
 import { popularPostsPageSchema, type PopularPost } from "@/features/popular-board/domain/popular-posts";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
@@ -116,11 +117,16 @@ export function HotPosts({ locale }: { locale: AppLocale }) {
 const isStrip = (banner: HomeBanner) => banner.desktopImage.width / banner.desktopImage.height >= 8;
 
 export function ThinCarousel({ banners, locale }: { banners: readonly HomeBanner[]; locale: AppLocale }) {
+  return banners.length ? <DirectoryBannerCarousel banners={banners} locale={locale} /> : null;
+}
+
+function DirectoryBannerCarousel({ banners, locale }: { banners: readonly HomeBanner[]; locale: AppLocale }) {
   const c = directoryTopCopy(locale);
   const [index, setIndex] = useState(0);
   const drag = useHorizontalDrag<HTMLAnchorElement>("banner", (step) => setIndex((value) => (value + step + banners.length) % banners.length));
-  if (!banners.length) return null;
   const banner = banners[index % banners.length]!;
+  const reward = useAdReward(banner);
+  const badge = <AdRewardBadge mark={reward.mark} locale={locale} />;
   const mobile = banner.mobileImage ?? banner.desktopImage;
   const href = localizedBannerHref(banner.href, locale);
   const fill = isStrip(banner);
@@ -128,12 +134,14 @@ export function ThinCarousel({ banners, locale }: { banners: readonly HomeBanner
   const move = (step: number) => setIndex((value) => (value + step + banners.length) % banners.length);
   return <section className={styles.thin} data-fill={fill || undefined} aria-roledescription="carousel" aria-label={c.bannerLabel} data-directory-block="thin-banner">
     {fill
-      ? <a {...ad} className={styles.thinFull} href={href} aria-label={banner.title} {...drag}>
+      ? <a {...ad} className={styles.thinFull} href={href} aria-label={banner.title} {...drag} onClick={reward.claim}>
         <picture><source media="(min-width: 64rem)" srcSet={banner.desktopImage.url} width={banner.desktopImage.width} height={banner.desktopImage.height} /><img src={mobile.url} width={mobile.width} height={mobile.height} alt="" /></picture>
+        {badge}
       </a>
-      : <a {...ad} className={styles.thinSlide} href={href} {...drag}>
+      : <a {...ad} className={styles.thinSlide} href={href} {...drag} onClick={reward.claim}>
         <picture className={styles.thinImage}><source media="(min-width: 64rem)" srcSet={banner.desktopImage.url} width={banner.desktopImage.width} height={banner.desktopImage.height} /><img src={mobile.url} width={mobile.width} height={mobile.height} alt="" /></picture>
         <span className={styles.thinCopy}><span className={styles.thinTitle}>{banner.title}</span><span className={styles.thinAction}>{banner.ctaLabel}</span></span>
+        {badge}
       </a>}
     {banners.length > 1 ? <div className={styles.thinControls}>
       <FanAction variant="text" size="sm" ariaLabel={c.previousBanner} onClick={() => move(-1)} leadingIcon={<ChevronLeft aria-hidden="true" />} />

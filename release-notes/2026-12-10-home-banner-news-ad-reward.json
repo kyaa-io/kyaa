@@ -1,0 +1,5 @@
+{
+  "path": "/",
+  "changes": ["홈으로 돌아오면 첫 번째 배너부터 볼 수 있습니다.", "모임의 긴 광고 배너에서도 받을 포인트를 확인할 수 있고, 보상이 지급되면 동전이 배지로 모입니다.", "홈과 공지 목록의 뉴스 탭에서 기사 제목을 보고 원문으로 이동할 수 있습니다.", "예시 데이터로 만든 확인용 화면입니다."],
+  "images": ["release-notes/images/2026-12-10-group-banner-badge.png", "release-notes/images/2026-12-10-news-row-spacing.png", "release-notes/images/2026-12-09-ad-reward-coin-burst.png"]
+}

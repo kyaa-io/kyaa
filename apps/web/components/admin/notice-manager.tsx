@@ -20,6 +20,9 @@ type Document = Record<string, unknown>;
 type Category = string;
 type Notice = {
   category?: Category;
+  sourceTitle?: string;
+  sourceName?: string;
+  sourceUrl?: string;
   linkedGroupPageId?: string | null;
   id: string;
   slug: string;
@@ -61,7 +64,7 @@ function normalize(row: any): Notice {
     id: row.id, slug: row.slug, publicationStatus: row.publication_status, pinned: row.pinned,
     postType: row.post_type ?? "notice", visibility: row.visibility ?? "public",
     publishedAt: row.published_at, archivedAt: row.archived_at, archiveReason: row.archive_reason,
-    revision: row.revision, localizations: { ko: loc("ko"), en: loc("en") }, category: row.category ?? undefined, linkedGroupPageId: row.linked_group_page_id ?? null,
+    revision: row.revision, localizations: { ko: loc("ko"), en: loc("en") }, category: row.category ?? undefined, sourceTitle: row.source_title, sourceName: row.source_name, sourceUrl: row.source_url, linkedGroupPageId: row.creator_page_id ?? row.linked_group_page_id ?? null,
   };
 }
 
@@ -91,6 +94,9 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
   const [visibility, setVisibility] = useState<Notice["visibility"]>("public");
   const [category, setCategory] = useState<Category | undefined>(defaultCategory);
   const [linkTargets, setLinkTargets] = useState<{ id: string; name: string; slug: string }[]>([]);
+  const [sourceTitle, setSourceTitle] = useState("");
+  const [sourceName, setSourceName] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
   const [linkedPageId, setLinkedPageId] = useState<string | null>(null);
   const [titles, setTitles] = useState({ ko: "", en: "" });
   const [bodies, setBodies] = useState<{ ko: Document; en: Document }>({ ko: emptyDocument, en: emptyDocument });
@@ -135,6 +141,7 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
   useEffect(() => {
     if (!current) return;
     setSlug(current.slug); setPinned(current.pinned); setPostType(current.postType); setVisibility(current.visibility); setCategory(current.category ?? defaultCategory); setLinkedPageId(current.linkedGroupPageId ?? null);
+    setSourceTitle(current.sourceTitle ?? ""); setSourceName(current.sourceName ?? ""); setSourceUrl(current.sourceUrl ?? "");
     setTitles({ ko: current.localizations.ko.title, en: current.localizations.en.title });
     setBodies({ ko: current.localizations.ko.body, en: current.localizations.en.body });
   }, [current, defaultCategory]);
@@ -174,7 +181,7 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
     }
   }, [bodies, editor, language]);
 
-  const dirty = slug !== (current?.slug ?? "") || pinned !== (current?.pinned ?? false)
+  const dirty = sourceTitle !== (current?.sourceTitle ?? "") || sourceName !== (current?.sourceName ?? "") || sourceUrl !== (current?.sourceUrl ?? "") || slug !== (current?.slug ?? "") || pinned !== (current?.pinned ?? false)
     || postType !== (current?.postType ?? defaultPostType) || visibility !== (current?.visibility ?? "public")
     || (categories ? category !== (current?.category ?? defaultCategory) : false)
     || (linkable ? linkedPageId !== (current?.linkedGroupPageId ?? null) : false)
@@ -191,6 +198,7 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
   }
   function reset() {
     if (!confirmDiscard()) return;
+    setSourceTitle(""); setSourceName(""); setSourceUrl("");
     setSelectedId(null); setSlug(""); setPinned(false); setPostType(defaultPostType); setVisibility("public"); setCategory(defaultCategory); setLinkedPageId(null); setTitles({ ko: "", en: "" });
     setBodies({ ko: emptyDocument, en: emptyDocument }); setMessage("");
   }
@@ -223,10 +231,16 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
         saveBodies = { ko: isEmptyBody(bodies.ko) ? bodies.en : bodies.ko, en: isEmptyBody(bodies.en) ? bodies.ko : bodies.en };
         if (!current) saveSlug = makeSlug(saveTitles.en);
       }
+      const external = category === "news" && Boolean(sourceUrl || sourceName || sourceTitle);
+      if (external) {
+        if (!sourceTitle.trim() || !sourceName.trim() || !/^https:\/\//.test(sourceUrl)) throw new Error(locale === "ko" ? "기사 원제목, 매체명과 원문 주소를 입력해 주세요." : "Enter the original title, publisher and HTTPS article URL.");
+        const excerpt = sourceTitle.slice(0, 160).replace(/[\uD800-\uDBFF]$/, "");
+        saveTitles = { ko: excerpt, en: excerpt };
+      }
       const result = await request("POST", {
         action: "save", id: current?.id, expectedRevision: current?.revision, slug: saveSlug, pinned,
         ...(categories ? { category } : { postType, visibility: isBrand ? "public" : visibility }),
-        ...(linkable ? { linkedGroupPageId: linkedPageId } : {}),
+        ...(linkable && category === "news" ? { news: { creatorPageId: linkedPageId, source: external ? { title: sourceTitle, name: sourceName, url: sourceUrl } : null } } : linkable ? { linkedGroupPageId: linkedPageId } : {}),
         localizations: {
           ko: { title: saveTitles.ko, body: saveBodies.ko },
           en: { title: saveTitles.en, body: saveBodies.en },
@@ -320,8 +334,16 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
         <div className={styles.language}><button type="button" disabled={interactionLocked} aria-pressed={language === "ko"} onClick={() => setLanguage("ko")}>KO</button><button type="button" disabled={interactionLocked} aria-pressed={language === "en"} onClick={() => setLanguage("en")}>EN</button></div>
         <div className={styles.fields}>{!operatorChannelId && <label><span>{locale === "ko" ? "주소" : "URL name"}</span><input disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} value={slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" onChange={(event) => setSlug(event.target.value)} /></label>}<label><span>{locale === "ko" ? "제목" : "Title"}</span><input disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} value={titles[language]} onChange={(event) => setTitles((value) => ({ ...value, [language]: event.target.value }))} /></label><label className={styles.pin}><input type="checkbox" disabled={!canEdit || interactionLocked || !!current?.archivedAt || current?.publicationStatus === "published"} checked={pinned} onChange={(event) => setPinned(event.target.checked)} /><Pin />{locale === "ko" ? "상단 고정" : "Pin Notice"}</label></div>
         {categories ? <div className={styles.fields}>
-          <label><span>{locale === "ko" ? "종류" : "Category"}</span><select disabled={toolbarDisabled} value={category} onChange={event => setCategory(event.target.value)}>{!category && <option value="" disabled>{locale === "ko" ? "선택" : "Choose"}</option>}{categories.map(value => <option key={value} value={value}>{categoryLabels?.[value] ?? value}</option>)}</select></label>
-          {linkable && <label><span>{locale === "ko" ? "연결할 팬페이지" : "Linked fan page"}</span><select disabled={toolbarDisabled} value={linkedPageId ?? ""} onChange={event => setLinkedPageId(event.target.value || null)}>
+          <label><span>{locale === "ko" ? "종류" : "Category"}</span><select disabled={toolbarDisabled} value={category} onChange={event => {
+            if (category === "news" || event.target.value === "news") setLinkedPageId(null);
+            setCategory(event.target.value);
+          }}>{!category && <option value="" disabled>{locale === "ko" ? "선택" : "Choose"}</option>}{categories.map(value => <option key={value} value={value}>{categoryLabels?.[value] ?? value}</option>)}</select></label>
+          {category === "news" && <>
+            <label>{locale === "ko" ? "기사 원제목" : "Original article title"}<input disabled={toolbarDisabled} value={sourceTitle} onChange={event => setSourceTitle(event.target.value)} /></label>
+            <label>{locale === "ko" ? "매체명" : "Publisher"}<input disabled={toolbarDisabled} value={sourceName} onChange={event => setSourceName(event.target.value)} /></label>
+            <label>{locale === "ko" ? "원문 주소" : "Original article URL"}<input type="url" disabled={toolbarDisabled} value={sourceUrl} onChange={event => setSourceUrl(event.target.value)} /></label>
+          </>}
+          {linkable && <label><span>{category === "news" ? (locale === "ko" ? "관련 크리에이터" : "Related creator") : (locale === "ko" ? "연결할 팬페이지" : "Linked fan page")}</span><select disabled={toolbarDisabled} value={linkedPageId ?? ""} onChange={event => setLinkedPageId(event.target.value || null)}>
             <option value="">{locale === "ko" ? "연결 안 함(공지 상세로 이동)" : "None (opens the notice)"}</option>
             {linkedPageId && !linkTargets.some(target => target.id === linkedPageId) && <option value={linkedPageId}>{locale === "ko" ? "지금 연결할 수 없는 팬페이지" : "Fan page not linkable now"}</option>}
             {linkTargets.map(target => <option key={target.id} value={target.id}>{target.name} (/{target.slug})</option>)}
@@ -344,8 +366,8 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
         <EditorContent editor={editor} className={styles.body} />
         <section className={styles.preview} aria-labelledby="notice-preview-title">
           <h3 id="notice-preview-title">{locale === "ko" ? "미리보기" : "Public preview"}</h3>
-          <h4>{titles[language] || (language === "ko" ? "공지 제목" : "Notice title")}</h4>
-          <NoticeBody document={bodies[language] as TiptapDocument} locale={language} adminPreview operatorChannelId={operatorChannelId} />
+          <h4>{(category === "news" && sourceTitle) || titles[language] || (language === "ko" ? "공지 제목" : "Notice title")}</h4>
+          {category === "news" && sourceUrl ? <p>{sourceName} · {sourceUrl}</p> : <NoticeBody document={bodies[language] as TiptapDocument} locale={language} adminPreview operatorChannelId={operatorChannelId} />}
         </section>
         {message && <p role={messageIsError ? "alert" : "status"} className={styles.message}>{message}</p>}
         <div className={styles.actions}>{needsRefresh && <button type="button" disabled={pending} onClick={() => void recoverLatest()}>{locale === "ko" ? "최신 상태 불러오기" : "Load latest state"}</button>}{canEdit && !current?.archivedAt && current?.publicationStatus !== "published" && <button type="button" disabled={interactionLocked} onClick={() => void save()}><Save />{pending ? (locale === "ko" ? "처리 중" : "Processing") : (locale === "ko" ? "저장" : "Save")}</button>}{canEdit && current && !current.archivedAt && <button type="button" disabled={interactionLocked} onClick={() => void state(current.publicationStatus === "published" ? "unpublish" : "publish")}>{current.publicationStatus === "published" ? (locale === "ko" ? "공개 중지" : "Unpublish") : (locale === "ko" ? "공개" : "Publish")}</button>}{canEdit && current && !current.archivedAt && <button type="button" disabled={interactionLocked} onClick={() => void state("archive")}><Archive />{locale === "ko" ? "보관" : "Archive"}</button>}</div>
