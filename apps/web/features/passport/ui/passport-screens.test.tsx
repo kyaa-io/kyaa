@@ -416,7 +416,9 @@ describe("passport fan screens", () => {
 
     expect(await screen.findByLabelText("FAN NAME: 눈부신팬")).toHaveTextContent("눈부신팬");
     expect(screen.getByRole("link", { name: "KARA 최애 페이지 보기" })).toHaveAttribute("href", "/kara?locale=ko");
-    expect(fetcher).toHaveBeenCalledWith("/api/me/avatar", expect.objectContaining({ cache: "no-store" }));
+    await waitFor(() => {
+      expect(fetcher).toHaveBeenCalledWith("/api/me/avatar", expect.objectContaining({ cache: "no-store" }));
+    });
     // No stage projection: the card names the tier only and draws no next-step bar (BUGS-1846: no point fallback).
     expect(screen.queryByRole("progressbar", { name: /다음 등급/ })).toBeNull();
     expect(screen.getByRole("heading", { name: "다음 혜택: 스페셜 디지털 배경화면" })).toBeInTheDocument();
