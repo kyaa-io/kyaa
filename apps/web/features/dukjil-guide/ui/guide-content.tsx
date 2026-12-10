@@ -214,16 +214,20 @@ function ProofKinds({ locale, open }: { locale: AppLocale; open: boolean }) {
             <span className={styles.ruleName}>{proofsText(locale, PROOF_NAME[type])}</span>
             {lists ? (
               <dl>
-                <dt>{guideText(locale, "dkgPfShow")}</dt>
-                <dd>{guideText(locale, lists.show)}</dd>
-                <dt>{guideText(locale, "dkgPfHide")}</dt>
-                <dd>{guideText(locale, lists.hide)}</dd>
+                <div>
+                  <dt>{guideText(locale, "dkgPfShow")}</dt>
+                  <dd>{guideText(locale, lists.show)}</dd>
+                </div>
+                <div>
+                  <dt>{guideText(locale, "dkgPfHide")}</dt>
+                  <dd>{guideText(locale, lists.hide)}</dd>
+                </div>
               </dl>
             ) : (
-              <>
+              <div className={styles.paymentNote}>
                 <p className={styles.sub}>{guideText(locale, "dkgPfAuto")}</p>
                 <SoonBadge locale={locale} />
-              </>
+              </div>
             )}
           </li>
         );

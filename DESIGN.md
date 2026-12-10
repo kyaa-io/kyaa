@@ -2657,6 +2657,7 @@ At the user's request, registered Changha identity and hero images use the unedi
 - 글 행에 쓸 사진이 없거나 못 불러오면 글 아이콘 대신 페이지 이미지를 쓴다(팬페이지, 게시판, 홈). 홈의 모임 글 행은 값이 없어 아이콘이 남는다.
 - 게시판은 공지를 맨 위에 두고 쪽 번호를 항상 보이며 검색은 가운데에 둔다. 팬페이지 인기글은 반응이 없어도 최신 글로 채운다. 결과 띠와 배너 띠는 없애고 공지 행과 하루 한 번 뜨는 모달로 대신한다.
 - 안내 페이지(`features/dukjil-guide`): 제목은 `--fan-heading-size-wide`·`--fan-heading-tracking`·`--fan-heading-leading`, 본문은 `--fan-body-size`·`--fan-body-leading`이다. 화면 폭에 따라 커지는 전용 크기를 쓰지 않는다. 핵심 수치는 위아래 선이 있는 한 줄 3칸이고, 수치는 `--fan-heading-size-wide`, 이름은 `--fan-description-size`(768 이상 `--fan-body-size`)다.
+- 인증 종류 표는 48rem부터 종류명·라벨·설명의 첫 기준선을 맞춘다. 좁은 화면에서는 라벨 바로 아래에 해당 설명을 놓는다.
 - 달력 머리 간격: 그림 달력 머리의 월 이동 버튼과 월 제목 사이는 1023 이하 `--space-6`, 1024 이상 `--space-12`다.
 - 패스포트 신분면의 워터마크는 `images/passport/kyaa-seal.png`다. 1024 이상에서 220px, 불투명도 .45이고 390에서는 보이지 않는다.
 - 끝이 잘리는 가로 탭·카드 줄은 오른쪽 페이드로 더 있음을 알린다.

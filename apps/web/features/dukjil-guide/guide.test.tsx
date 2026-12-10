@@ -125,6 +125,7 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
 
   it("marks the stamp step as coming soon only while the active policy has no proof rule", async () => {
     const open = renderToStaticMarkup(<JjinfanGuideContent locale="ko" model={buildGuideModel(await fetchCatalog(rawPolicy()))} />);
+    expect(open.match(/<div><dt>[^<]+<\/dt><dd>[^<]+<\/dd><\/div>/g)).toHaveLength(12);
     // Only the kyaa_payment card is marked while proof is open (its sentence plus its badge); the stamp step and the proof section are not.
     expect(open.split("준비 중").length - 1).toBe(2);
     const withoutProof = rawPolicy();
