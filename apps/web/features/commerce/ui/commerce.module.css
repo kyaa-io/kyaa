@@ -10,8 +10,12 @@
 .logo[data-size="96"] { width:96px; height:96px; }
 .logo img { display:block; width:100%; height:100%; object-fit:contain; }
 
-.brandRail li { flex:none; width:96px; }
-.brandTile { display:flex; flex-direction:column; gap:var(--space-2); color:var(--color-ink); text-align:center; text-decoration:none; }
+.homeSection { min-width:0; }
+.brandRail { margin:0; padding:0; list-style:none; }
+.brandTile { display:flex; align-items:center; gap:var(--space-3); min-height:52px; padding:var(--space-1) var(--space-4); border-bottom:1px solid var(--color-line); color:var(--color-ink); text-decoration:none; }
+.brandTile .logo, .broadcastImage { width:56px; height:42px; border-radius:var(--radius-small); }
+.brandTile .logo { grid-template: minmax(0,1fr) / minmax(0,1fr); }
+.brandTile > :last-child { --fan-body-leading:22px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 
 .brandRow { display:flex; align-items:center; gap:var(--space-3); min-height:var(--min-target); padding:var(--space-3) var(--space-4); border-bottom:1px solid var(--color-line); color:var(--color-ink); text-decoration:none; }
 .brandRowText { display:flex; flex:1; flex-direction:column; gap:var(--space-1); min-width:0; overflow-wrap:anywhere; }
@@ -29,11 +33,18 @@
 .photos img { display:block; width:100%; aspect-ratio:1; border-radius:var(--radius-card); object-fit:cover; }
 
 .broadcast { border-bottom:1px solid var(--color-line); }
-.broadcast > a { display:flex; align-items:center; gap:var(--space-3); min-height:var(--min-target); padding:var(--space-3) var(--space-4); color:var(--color-ink); text-decoration:none; }
-.broadcastImage { flex:none; width:64px; height:64px; border-radius:var(--radius-small); object-fit:cover; }
+.broadcast > a { display:flex; align-items:center; gap:var(--space-3); min-height:51px; padding:var(--space-1) var(--space-4); color:var(--color-ink); text-decoration:none; }
+.broadcastImage { flex:none; border-radius:var(--radius-small); object-fit:cover; }
 .broadcastImage[data-logo] { object-fit:contain; }
 .broadcastText { display:flex; flex:1; flex-direction:column; gap:var(--space-1); min-width:0; overflow-wrap:anywhere; }
-.broadcastMeta { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-1) var(--space-2); }
+.broadcastMeta, .broadcastText > .clamp { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.broadcastText > .clamp { --fan-body-leading:22px; }
+@media (min-width:48rem) {
+  .brandTile .logo, .broadcastImage { width:48px; height:36px; }
+  .brandTile, .broadcast > a { min-height:44px; }
+  .broadcastText { flex-direction:row; align-items:center; justify-content:space-between; gap:var(--space-3); }
+  .broadcastMeta { max-width:55%; }
+}
 .clamp { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
 
 .live { min-width:0; }
@@ -45,3 +56,6 @@
 .brandTile:focus-visible, .brandRow:focus-visible, .broadcast > a:focus-visible { outline:2px solid var(--color-ink); outline-offset:-2px; }
 @media (hover:hover) and (pointer:fine) { .brandRow:hover, .broadcast > a:hover { background:var(--color-accent-soft); } }
 .srOnly { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+.homeSection > [data-fan-section-header] { min-height:36px; margin-bottom:var(--space-2); }
+.homeSection > [data-fan-section-header] a { margin-block:var(--fan-compact-row-bleed); }
