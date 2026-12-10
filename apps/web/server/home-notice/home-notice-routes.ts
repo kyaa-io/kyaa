@@ -21,6 +21,10 @@ const saveSchema = z.object({
   slug: noticeSlugSchema,
   category: z.enum(homeNoticeCategories),
   pinned: z.boolean(),
+  news: z.object({
+    creatorPageId: z.uuid().nullable(),
+    source: z.object({ title: z.string().min(1).max(160), name: z.string().trim().min(1), url: z.url({ protocol: /^https$/ }) }).strict().nullable(),
+  }).strict().optional(),
   linkedGroupPageId: z.uuid().nullable().optional(),
   localizations: z.object({ ko: localization, en: localization }).strict(),
 }).strict();
@@ -86,6 +90,15 @@ export function createHomeNoticeAdminHandlers(getDeps: () => HomeNoticeAdminDepe
         let result;
         if (value && typeof value === "object" && "action" in value && value.action === "save") {
           const input = saveSchema.parse(value), { ko, en } = input.localizations;
+          if (input.news && input.category !== "news") return json({ error: "INVALID_REQUEST" }, 400);
+          const source = input.news?.source;
+          if (source) {
+            const body = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: source.name, marks: [{ type: "link", attrs: { href: source.url } }] }] }] };
+            const original = { title: source.title, body };
+            result = await deps.repository.save(session, c, { ...input, localizations: { ko: original, en: original } });
+            deps.invalidatePublicContent();
+            return json(result);
+          }
           // A body the save would refuse must not make the server call any address first.
           for (const body of [ko.body, en.body]) parseNoticeDocument(body, { privateImages: "reject" });
           const [koBody, enBody] = await deps.attachLinkCards(session, c, [ko.body, en.body]);
@@ -117,7 +130,7 @@ export function createHomeNoticeAdminHandlers(getDeps: () => HomeNoticeAdminDepe
   };
 }
 
-const publicQuerySchema = z.object({ locale: z.enum(["ko", "en"]).default("ko"), cursor: z.string().min(1).max(256).optional() }).strict();
+const publicQuerySchema = z.object({ locale: z.enum(["ko", "en"]).default("ko"), section: z.literal("news").optional(), creator: z.uuid().optional(), cursor: z.string().min(1).max(256).optional() }).strict();
 
 /** GET /api/public/notices?locale=&cursor= — 20 per page, a repeated or unknown key is refused. */
 export function createPublicHomeNoticesHandler(getRepository: () => Pick<HomeNoticeRepository, "listPublished">) {
@@ -125,9 +138,9 @@ export function createPublicHomeNoticesHandler(getRepository: () => Pick<HomeNot
     const params = new URL(request.url).searchParams;
     const keys = [...params.keys()];
     const query = new Set(keys).size === keys.length ? publicQuerySchema.safeParse(Object.fromEntries(params)) : null;
-    if (!query?.success) return Response.json({ error: { code: "INVALID_REQUEST" } }, { status: 400 });
+    if (!query?.success || (query.data.creator && !query.data.section)) return Response.json({ error: { code: "INVALID_REQUEST" } }, { status: 400 });
     try {
-      const page = await getRepository().listPublished(query.data.locale, { limit: 20, cursor: query.data.cursor ?? null });
+      const page = await getRepository().listPublished(query.data.locale, { limit: 20, cursor: query.data.cursor ?? null, ...(query.data.section ? { news: true, creatorId: query.data.creator } : {}) });
       return Response.json(page, { headers: publicContentCacheHeaders() });
     } catch (error) {
       if (error instanceof HomeNoticeRepositoryError && /cursor/.test(error.message)) return Response.json({ error: { code: "INVALID_CURSOR" } }, { status: 400 });

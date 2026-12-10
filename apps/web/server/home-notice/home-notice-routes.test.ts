@@ -37,6 +37,19 @@ describe("home notice admin route", () => {
     expect(deps.invalidatePublicContent).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps an external news headline and publisher without copying the submitted body or fetching a card", async () => {
+    const { rpc, deps, handlers } = setup();
+    const source = { title: "원문 제목", name: "예시 매체", url: "https://news.example/article" };
+    const response = await handlers.POST(post(save({ category: "news", news: { creatorPageId: null, source } })));
+    expect(response.status).toBe(200);
+    expect(deps.attachLinkCards).not.toHaveBeenCalled();
+    expect(rpc).toHaveBeenCalledWith("save_admin_home_news", expect.objectContaining({
+      p_source_title: source.title, p_source_name: source.name, p_source_url: source.url,
+      p_title_en: source.title, p_title_ko: source.title, p_linked_group_page_id: null,
+      p_body_ko: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: source.name, marks: [{ type: "link", attrs: { href: source.url } }] }] }] },
+    }));
+  });
+
   it("saves the bodies the link-card step returns, and reads no address for a body the save refuses", async () => {
     const { rpc, deps, handlers } = setup();
     const carded = { type: "doc", content: [{ type: "paragraph", attrs: { linkCard: { href: "https://news.example/a" } }, content: [{ type: "text", text: "https://news.example/a" }] }] };
@@ -52,7 +65,7 @@ describe("home notice admin route", () => {
   it.each([
     ["postType", save({ postType: "notice" })],
     ["visibility", save({ visibility: "public" })],
-    ["unknown category", save({ category: "news" })],
+    ["unknown category", save({ category: "unrecognized" })],
     ["extra localization key", save({ localizations: { ko: { title: "a", body: doc("b"), alt: "x" }, en: { title: "a", body: doc("b") } } })],
     ["state with extra key", { action: "publish", id: "b0000000-0000-4000-8000-000000000001", expectedRevision: 1, category: "event" }],
     ["short archive reason", { action: "archive", id: "b0000000-0000-4000-8000-000000000001", expectedRevision: 1, reason: "short" }],

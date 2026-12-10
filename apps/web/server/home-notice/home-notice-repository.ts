@@ -23,6 +23,7 @@ export type HomeNoticeSaveInput = Readonly<{
   slug: string;
   category: HomeNoticeCategory;
   pinned: boolean;
+  news?: { creatorPageId: string | null; source: { title: string; name: string; url: string } | null };
   linkedGroupPageId?: string | null;
   localizations: Readonly<{ ko: Readonly<{ title: string; body: unknown }>; en: Readonly<{ title: string; body: unknown }> }>;
 }>;
@@ -53,7 +54,7 @@ export function decodeHomeNoticeCursor(value: string): { pinned: boolean; publis
 export class HomeNoticeRepository {
   constructor(private readonly db: Db) {}
 
-  async listPublished(locale: "ko" | "en", input: { limit: number; cursor?: string | null; news?: boolean }): Promise<HomeNoticePage> {
+  async listPublished(locale: "ko" | "en", input: { limit: number; cursor?: string | null; news?: boolean; creatorId?: string }): Promise<HomeNoticePage> {
     const before = input.cursor ? decodeHomeNoticeCursor(input.cursor) : null;
     if (input.cursor && !before) throw new HomeNoticeRepositoryError("Invalid home notice cursor");
     const { data, error } = await this.db.rpc(input.news ? "read_public_home_news" : "read_public_home_notices", {
@@ -62,6 +63,7 @@ export class HomeNoticeRepository {
       p_before: before?.publishedAt ?? null,
       p_before_id: before?.id ?? null,
       p_limit: input.limit,
+      ...(input.news ? { p_creator_id: input.creatorId ?? null } : {}),
     });
     if (error) throw new HomeNoticeRepositoryError(error.message, error.code);
     const page = homeNoticePageSchema.parse(data);
@@ -110,7 +112,7 @@ export class HomeNoticeRepository {
     if (!(homeNoticeCategories as readonly string[]).includes(input.category)) throw new HomeNoticeRepositoryError("Invalid category");
     const ko = parseNoticeDocument(input.localizations.ko.body, { privateImages: "reject" });
     const en = parseNoticeDocument(input.localizations.en.body, { privateImages: "reject" });
-    const { data, error } = await this.db.rpc("save_admin_home_notice", {
+    const { data, error } = await this.db.rpc(input.news ? "save_admin_home_news" : "save_admin_home_notice", {
       p_actor_app_user_id: actor.appUserId,
       p_actor_admin_allowlist_id: actor.allowlistId,
       p_correlation_id: correlationId,
@@ -123,7 +125,8 @@ export class HomeNoticeRepository {
       p_body_ko: ko,
       p_title_en: input.localizations.en.title.trim(),
       p_body_en: en,
-      p_linked_group_page_id: input.linkedGroupPageId ?? null,
+      p_linked_group_page_id: input.news ? null : input.linkedGroupPageId ?? null,
+      ...(input.news ? { p_creator_page_id: input.news.creatorPageId, p_source_title: input.news.source?.title ?? null, p_source_name: input.news.source?.name ?? null, p_source_url: input.news.source?.url ?? null } : {}),
     });
     if (error) throw new HomeNoticeRepositoryError(error.message, error.code);
     return { id: z.uuid().parse(data) };

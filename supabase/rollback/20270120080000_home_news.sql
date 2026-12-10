@@ -38,5 +38,20 @@ begin
     'items', coalesce((select jsonb_agg(e.value order by e.ordinality) from jsonb_array_elements(v_rows) with ordinality e where e.ordinality <= p_limit), '[]'::jsonb),
     'hasMore', jsonb_array_length(v_rows) > p_limit);
 end $$;
-drop function public.read_public_home_news(public.content_locale,boolean,timestamptz,uuid,integer);
+drop function public.read_public_home_news(public.content_locale,boolean,timestamptz,uuid,integer,uuid);
+create or replace function public.list_admin_home_notices(p_actor_app_user_id uuid, p_actor_admin_allowlist_id uuid)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.assert_active_admin(p_actor_app_user_id, p_actor_admin_allowlist_id, false);
+  return coalesce((select jsonb_agg(jsonb_build_object(
+      'id', n.id, 'slug', n.slug, 'category', n.category, 'publication_status', n.publication_status, 'pinned', n.pinned,
+      'published_at', n.published_at, 'archived_at', n.archived_at, 'archive_reason', n.archive_reason,
+      'revision', n.revision, 'created_at', n.created_at, 'linked_group_page_id', n.linked_group_page_id,
+      'home_notice_localizations', coalesce((select jsonb_agg(jsonb_build_object('locale', l.locale, 'title', l.title, 'body_json', l.body_json) order by l.locale)
+        from public.home_notice_localizations l where l.notice_id = n.id), '[]'::jsonb))
+    order by n.created_at desc, n.id desc) from public.home_notices n), '[]'::jsonb);
+end $$;
+
+
+drop function public.save_admin_home_news(uuid,uuid,uuid,uuid,integer,text,text,boolean,text,jsonb,text,jsonb,uuid,uuid,text,text,text);
 commit;
