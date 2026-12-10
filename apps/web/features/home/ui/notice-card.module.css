@@ -40,10 +40,7 @@
 }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (width < 48rem) {
-  .card[data-home-block="news"] .link { min-height: calc(var(--fan-body-size) * var(--fan-body-leading) + var(--fan-notice-meta-leading) + var(--space-1) + var(--space-2) * 2); padding-block: 0; row-gap: 0; }
-  .card[data-home-block="news"] .title { line-height: var(--fan-item-compact-leading); }
-}
 @media (width >= 48rem) {
-  .card[data-home-block="news"] .link { padding-block: 0; }
+  /* 공지 한 줄을 가운데 놓았을 때의 여백을 두 줄 뉴스에도 유지한다. */
+  .card[data-home-block="news"] .link:not(:has(> [data-fan-post-thumb])) { --fan-news-row-inset: calc((var(--space-12) + var(--space-1) - var(--fan-body-size) * var(--fan-body-leading)) / 2); padding-block: var(--fan-news-row-inset); }
 }
