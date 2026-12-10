@@ -2,7 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 import { AuthError } from "@/features/auth/domain/auth-errors";
-import { awardSocialEarn } from "@/server/dukjil/social-earn";
+import { awardSocialEarn, readFriendEarnOffer } from "@/server/dukjil/social-earn";
+import { dukjilWriteReward } from "@/server/dukjil/award";
 import { celebritySlugSchema } from "@/features/fanpage/domain/community";
 import { publicAvatarUrlSchema } from "@/features/profile/domain/avatar";
 import { mobileAccountLevelSchema, mobileActivityCursorSchema, mobileActivitySchema } from "@/server/mobile-profile/domain";
@@ -139,8 +140,8 @@ export function createSocialHandlers(deps: SocialDependencies) {
       const result = await deps.rpc("read_social_fan_profile", { p_app_user_id: appUserId, p_profile_id: uuid.parse(profileId), p_celebrity_slug: selectedSlug === null ? null : celebritySlugSchema.parse(selectedSlug), p_locale: locale.parse(one(url, "locale") ?? "ko"), p_before: activityCursor?.at ?? null, p_before_id: activityCursor?.id ?? null, p_before_kind: activityCursor?.kind ?? null, p_limit: z.coerce.number().int().min(1).max(30).parse(one(url, "activityLimit") ?? 12) });
       if (result === null) return json({ error: { code: "SOCIAL_NOT_FOUND" } }, 404);
       const pageId = one(url, "pageId"), id = uuid.parse(profileId);
-      const [reachValue, cardValue] = await Promise.all([reach(deps, appUserId, id), card(deps, appUserId, id, pageId === null ? null : uuid.parse(pageId), locale.parse(one(url, "locale") ?? "ko"))]);
-      return json({ ...publicProfile(result), reach: reachValue, card: cardValue });
+      const [reachValue, cardValue, friendEarn] = await Promise.all([reach(deps, appUserId, id), card(deps, appUserId, id, pageId === null ? null : uuid.parse(pageId), locale.parse(one(url, "locale") ?? "ko")), readFriendEarnOffer(deps, appUserId, id)]);
+      return json({ ...publicProfile(result), reach: reachValue, card: cardValue, friendEarn });
     } catch (error) { return failure(error); } },
     async readPublicFields(request: Request) { try { const url = new URL(request.url); return json(ownedFields(await deps.rpc("read_owned_fan_profile_public", { p_app_user_id: await owner(request, deps), p_locale: locale.parse(one(url, "locale") ?? "ko") }))); } catch (error) { return failure(error); } },
     async setPublicFields(request: Request) { try { const appUserId = await owner(request, deps); const url = new URL(request.url); const input = ownedFanProfilePublicInputSchema.parse(await body(request)); return json(ownedFields(await deps.rpc("set_owned_fan_profile_public", { p_app_user_id: appUserId, p_favorite_slug: input.favoriteSlug, p_links: input.links, p_bio: input.bio, p_locale: locale.parse(one(url, "locale") ?? "ko") }))); } catch (error) { return failure(error); } },
@@ -150,10 +151,18 @@ export function createSocialHandlers(deps: SocialDependencies) {
     async requestStatus(request: Request, id: string) { try { return json(await deps.rpc("read_owned_social_request_status", { p_app_user_id: await owner(request, deps), p_request_id: requestId.parse(id) })); } catch (error) { return failure(error); } },
     async setSettings(request: Request) { try { const appUserId = await owner(request, deps); const input = privacyInput.parse(await body(request)); return json(await deps.rpc("set_owned_social_settings", { p_app_user_id: appUserId, p_profile_visible: true, p_favorite_slugs: input.favoriteSlugs, p_dm_policy: input.dmPolicy })); } catch (error) { return failure(error); } },
     async listFriends(request: Request) { try { const url = new URL(request.url); const facts = z.enum(["facts"]).optional().parse(one(url, "fields") ?? undefined) === "facts"; return json(await deps.rpc(facts ? "read_owned_social_friends_facts" : "read_owned_social_friends", { p_app_user_id: await owner(request, deps), p_locale: locale.parse(one(url, "locale") ?? "ko") })); } catch (error) { return failure(error); } },
-    async requestFriend(request: Request) { try { const input = friendInput.parse(await body(request)); return json(await deps.rpc("request_social_friend", { p_app_user_id: await owner(request, deps), p_profile_id: input.profileId, p_celebrity_slug: input.celebritySlug ?? null, p_request_id: input.requestId })); } catch (error) { return failure(error); } },
+    async requestFriend(request: Request) { try { const input = friendInput.parse(await body(request)); const appUserId = await owner(request, deps);
+      const result = await deps.rpc("request_social_friend", { p_app_user_id: appUserId, p_profile_id: input.profileId, p_celebrity_slug: input.celebritySlug ?? null, p_request_id: input.requestId });
+      // A sent request pays the member who asked, once per pair (the database reads the friendship). The answer says what was paid.
+      // A repeated request asks again, so a saved request whose payout call failed is paid then; a paid pair replays and says nothing.
+      const sent = z.object({ id: uuid }).safeParse(result);
+      if (!sent.success || !result || typeof result !== "object") return json(result);
+      const earned = await awardSocialEarn(deps, appUserId, "friend_add", sent.data.id);
+      return json({ ...result, ...(earned ? dukjilWriteReward({ result: earned }) : { rewardUnsettled: true }) }); } catch (error) { return failure(error); } },
     async resolveFriend(request: Request, id: string) { try { const input = resolveInput.parse(await body(request)); const appUserId = await owner(request, deps), friendshipId = uuid.parse(id);
       const result = await deps.rpc("resolve_social_friend", { p_app_user_id: appUserId, p_friendship_id: friendshipId, p_action: input.action, p_request_id: input.requestId });
-      // An accepted request pays the member who asked, once per pair (the database reads the friendship).
+      // A request whose point was never settled (sent before requests paid, or its payout call failed) pays the member who asked now.
+      // A paid pair replays, and one refused for its own day's five stays unpaid (the database decides: REQUEST_DAY_CAP).
       if (input.action === "accept") await awardSocialEarn(deps, appUserId, "friend_add", friendshipId);
       return json(result); } catch (error) { return failure(error); } },
     async listBlocks(request: Request) { try { const url = new URL(request.url); const closed = z.enum(["closed"]).optional().parse(one(url, "fields") ?? undefined) === "closed"; const appUserId = await owner(request, deps); return json(closed ? checked(closedBlocksSchema, await deps.rpc("read_owned_social_blocks_closed", { p_app_user_id: appUserId })) : await deps.rpc("read_owned_social_blocks", { p_app_user_id: appUserId })); } catch (error) { return failure(error); } },
@@ -165,7 +174,7 @@ export function createSocialHandlers(deps: SocialDependencies) {
       if (result === null) return json({ error: { code: "SOCIAL_NOT_FOUND" } }, 404);
       if (viewer === null) return json(checked(publicProfileByRefSchema, result));
       const parsed = checked(signedInByRefSchema, result);
-      return json({ ...parsed, activityNextCursor: parsed.activityNextCursor ? Buffer.from(JSON.stringify(parsed.activityNextCursor)).toString("base64url") : null });
+      return json({ ...parsed, activityNextCursor: parsed.activityNextCursor ? Buffer.from(JSON.stringify(parsed.activityNextCursor)).toString("base64url") : null, friendEarn: await readFriendEarnOffer(deps, viewer, parsed.profile.id) });
     } catch (error) { return failure(error); } },
     /** POST /api/profiles/return-ref: signed out, before sign-in, so the same window opens afterwards. */
     async issueReturnRef(request: Request) { try { const input = returnRefInput.parse(await body(request)); if (input.ref.kind === "home_ranking") throw new Error("SOCIAL_FORBIDDEN"); return json(checked(returnRefSchema, await deps.rpc("issue_social_profile_return_ref", { p_ref: input.ref }))); } catch (error) { return failure(error); } },

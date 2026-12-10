@@ -118,9 +118,14 @@ export function ProofsScreen({ locale, slug }: Props) {
     return listProofBoard(slug, undefined, token);
   }, [slug, auth.ready, auth.authenticated]);
   const missions = useProofResource(() => (auth.ready ? listProofMissions(getToken, slug) : new Promise<never>(() => {})), [slug, auth.ready, getToken]);
-  // The passport 07 card links here with ?type=sns_post; an unknown value falls back to the first listed type.
-  const linkedType = proofTypeSchema.safeParse(useSearchParams()?.get("type")).data ?? null;
-  const [chosenType, setChosenType] = useState<ProofType | null>(linkedType);
+  // A link names what to open: the passport 07 card a kind (?type=sns_post), the page's certification list one mission
+  // (?type=sns_post&mission=<id>&platform=<network>). An unknown kind is no link.
+  const params = useSearchParams();
+  const linkedType = proofTypeSchema.safeParse(params?.get("type")).data ?? null;
+  const linkedMission = params?.get("mission") ?? null;
+  const linkedPlatform = params?.get("platform") ?? null;
+  // Only a kind chip the member pressed; the link's kind is never stored here.
+  const [chosenType, setChosenType] = useState<ProofType | null>(null);
   const [picked, setPicked] = useState<Picked[]>([]);
   const [note, setNote] = useState("");
   const [publish, setPublish] = useState(false);
@@ -149,10 +154,20 @@ export function ProofsScreen({ locale, slug }: Props) {
   };
   const missionList = missions.state.status === "ready" ? missions.state.data : [];
   const types = SUBMITTABLE_PROOF_TYPES.filter((type) => missionList.some((item) => item.proofType === type));
-  const proofType = (resubmitting?.proofType ?? (chosenType && types.includes(chosenType) ? chosenType : types[0])) as ProofType | undefined;
-  const ofType = missionList.filter((item) => item.proofType === proofType);
-  const mission = ofType.find((item) => item.submittable) ?? ofType[0];
-  const blocked = !resubmitting && mission && !mission.submittable ? mission.unavailableReason : null;
+  // The pictures are uploaded to one mission and the server stores the proof on it, so a link is followed to the letter: its kind stays
+  // chosen even when the page has no mission of that kind left, and a mission is sent to only when it is of the link's kind, on the
+  // link's network if it names one, the link's own mission if it names one, and open to this member. A named mission that left the list
+  // (closed) is stood in for by the others that pass the rest, and by none when the link names no kind: its kind is then unknown.
+  // Nothing outside the link is picked; another kind opens when its chip is pressed.
+  const onLink = !resubmitting && Boolean(linkedType || linkedMission || linkedPlatform) && (chosenType === null || chosenType === linkedType);
+  const linkedGone = Boolean(linkedMission) && !missionList.some((item) => item.missionId === linkedMission);
+  const linkTargets = !onLink ? null : missionList.filter((item) => (!linkedType || item.proofType === linkedType)
+    && (!linkedPlatform || item.platform === linkedPlatform) && (!linkedMission || (linkedGone ? Boolean(linkedType) : item.missionId === linkedMission)));
+  const proofType = (resubmitting?.proofType ?? (linkTargets ? linkedType ?? linkTargets[0]?.proofType : chosenType ?? types[0])) as ProofType | undefined;
+  const candidates = linkTargets ?? missionList.filter((item) => item.proofType === proofType);
+  const mission = candidates.find((item) => item.submittable) ?? (linkTargets ? undefined : candidates[0]);
+  // Why nothing can be sent: the state of a mission the link itself names, never the state of a stand-in.
+  const blocked = resubmitting || mission?.submittable ? null : (!onLink || !linkedGone ? candidates[0]?.unavailableReason : null) ?? "NO_MISSION";
   // An SNS post screenshot fills slot 07 only; it is never shown on the verified board.
   const publishable = proofType !== SNS_POST_PROOF;
   const canSubmit = !busy && Boolean(mission) && !blocked && picked.length > 0 && covered && (resubmitting || privacy);
@@ -191,7 +206,7 @@ export function ProofsScreen({ locale, slug }: Props) {
     <div className={styles.page}>
       <h1>{proofsText(locale, (proofType ?? linkedType) === SNS_POST_PROOF ? "pfTitleSns" : "pfTitle")}</h1>
       {missions.state.status === "loading" ? <p className={styles.state}>{proofsText(locale, "pfLoading")}</p> : null}
-      {missions.state.status === "error" && missions.state.auth ? <p className={styles.state}><GuestLoginAction locale={locale} returnTo={`/c/${slug}/proofs?locale=${locale}`} variant="primary" /></p> : null}
+      {missions.state.status === "error" && missions.state.auth ? <p className={styles.state}><GuestLoginAction locale={locale} returnTo={`/c/${slug}/proofs?${new URLSearchParams({ ...Object.fromEntries(params ?? []), locale })}`} variant="primary" /></p> : null}
       {missions.state.status === "error" && !missions.state.auth ? <Failure locale={locale} retry={missions.retry} /> : null}
       {missions.state.status === "ready" && !types.length ? <p className={styles.state}>{proofsText(locale, "pfNoMission")}</p> : null}
       {missions.state.status === "ready" && types.length ? (
@@ -237,7 +252,7 @@ export function ProofsScreen({ locale, slug }: Props) {
             <label className={styles.check}><input type="checkbox" checked={privacy} onChange={(event) => setPrivacy(event.target.checked)} required />{proofsText(locale, "pfPrivacy")}</label>
           </>
         ) : null}
-        {blocked ? <p className={styles.error} role="alert">{proofsText(locale, blocked === "PROOF_MONTHLY_LIMIT" ? "pfErrLimit" : blocked === "PROOF_ALREADY_APPROVED" ? "pfErrApproved" : "pfErrOpen")}</p> : null}
+        {blocked ? <p className={styles.error} role="alert">{proofsText(locale, blocked === "NO_MISSION" ? "pfNoMission" : blocked === "PROOF_MONTHLY_LIMIT" ? "pfErrLimit" : blocked === "PROOF_ALREADY_APPROVED" ? "pfErrApproved" : "pfErrOpen")}</p> : null}
         {failure ? <p className={styles.error} role="alert">{proofsText(locale, FAILURE_KEY[failure])}</p> : null}
         <FanAction variant="primary" disabled={!canSubmit} onClick={submit}>
           {busy ? proofsText(locale, "pfSubmitting") : proofsText(locale, resubmitting ? "pfResubmit" : "pfSubmit")}

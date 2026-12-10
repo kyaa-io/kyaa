@@ -98,20 +98,23 @@ begin
   r := public.record_social_earn(b, 'comment_reply', id);
   perform pg_temp.assert(r ->> 'reason' = 'SELF_ACTION', 'reply to own comment');
 
-  -- friend_add: the requester is paid on acceptance, 5 a day, a pair pays once whoever asks later.
+  -- friend_add: the requester is paid when the request is sent, 5 a day, a pair pays once whoever asks later.
   for i in 2..7 loop
     insert into public.social_friendships(requester_id, addressee_id, status, request_id, payload_hash, accepted_at)
       values (a, fans[i], case when i = 2 then 'pending' else 'accepted' end, extensions.gen_random_uuid(), repeat('0', 64), case when i > 2 then now() end)
       returning social_friendships.id into id;
     if i = 2 then friendship := id; end if;
   end loop;
-  r := public.record_social_earn(b, 'friend_add', friendship);
-  perform pg_temp.assert(r ->> 'reason' = 'SOCIAL_EARN_NOT_FOUND', 'pending friendship pays nothing');
-  update public.social_friendships set status = 'accepted', accepted_at = now() where social_friendships.id = friendship;
+  perform pg_temp.assert(public.read_social_earn_friend_offer(a, b), 'a request to a new member is offered the point');
+  perform pg_temp.assert(not public.read_social_earn_friend_offer(a, a), 'no offer on oneself');
   balance_before := public.group_wallet_balance(a, 'fan_point');
-  r := public.record_social_earn(b, 'friend_add', friendship);
-  perform pg_temp.assert((r ->> 'points')::integer = 1, 'acceptance pays');
+  r := public.record_social_earn(a, 'friend_add', friendship);
+  perform pg_temp.assert((r ->> 'points')::integer = 1 and not (r ->> 'replayed')::boolean, 'the request pays while it waits (FB-1210-FRIEND-ADD-POINT)');
   friend_stamp := (r ->> 'stampId')::uuid;
+  perform pg_temp.assert(not public.read_social_earn_friend_offer(a, b) and not public.read_social_earn_friend_offer(b, a), 'a paid pair is offered nothing, either way');
+  update public.social_friendships set status = 'accepted', accepted_at = now() where social_friendships.id = friendship;
+  r := public.record_social_earn(b, 'friend_add', friendship);
+  perform pg_temp.assert((r ->> 'points')::integer = 1 and (r ->> 'replayed')::boolean, 'acceptance replays the request''s row');
   perform pg_temp.assert(friend_stamp is not null, 'the first friend reward issues a social_friend stamp');
   perform pg_temp.assert(exists(select 1 from public.community_stamps s where s.id = friend_stamp and s.kind = 'social_friend' and s.celebrity_id = creator
     and s.app_user_id = a and s.source_key = 'social:friend:' || least(a, b)::text || ':' || greatest(a, b)::text
@@ -126,6 +129,7 @@ begin
     r := public.record_social_earn(a, 'friend_add', id); n := n + (r ->> 'points')::integer;
   end loop;
   perform pg_temp.assert(n = 4 and (r ->> 'capped')::boolean, 'five friend rewards a day');
+  perform pg_temp.assert(not public.read_social_earn_friend_offer(a, fans[8]), 'no offer after five paid today');
   select count(*) into n from public.community_stamps s where s.app_user_id = a and s.kind = 'social_friend' and s.issued_at >= day_start;
   perform pg_temp.assert(n = 1, 'one friend stamp a creator a day');
   -- unfriend, then the other side asks: the pair was paid already
@@ -202,6 +206,48 @@ begin
   exception when raise_exception then
     if sqlerrm not like '%UNKNOWN_ACTION%' then raise; end if;
   end;
+end $$;
+-- FB-1210-FRIEND-ADD-POINT-R2: a request is settled by its own day. One refused for the day's five stays unpaid when it is accepted
+-- on a later day; one from a day with room (sent before requests paid, or its payout call failed) is paid when it is accepted.
+do $$
+declare
+  today date := public.dukjil_kst_date(public.dukjil_now());
+  users uuid[]; c uuid; id uuid; sixth uuid; older uuid; r jsonb; i integer; n integer; balance_before bigint;
+begin
+  select array_agg(u) into users from (select u.id u from public.app_users u where public.dukjil_b3_payable(u.id)
+      and not exists(select 1 from public.social_friendships f where u.id in (f.requester_id, f.addressee_id))
+      and not exists(select 1 from public.dukjil_action_log l where l.app_user_id = u.id and l.action_key = 'friend_add')
+    order by u.id limit 8) picked;
+  perform pg_temp.assert(cardinality(users) = 8, 'fixture users for the request-day rule');
+  c := users[1];
+  -- six requests sent yesterday, their points settled then: five paid, the sixth refused for the day
+  for i in 2..7 loop
+    insert into public.social_friendships(requester_id, addressee_id, status, request_id, payload_hash, created_at)
+      values (c, users[i], 'pending', extensions.gen_random_uuid(), repeat('5', 64), now() - interval '1 day') returning social_friendships.id into id;
+    r := public.record_social_earn(c, 'friend_add', id);
+    if i = 7 then sixth := id; end if;
+  end loop;
+  perform pg_temp.assert((r ->> 'capped')::boolean and (r ->> 'points')::integer = 0, 'the sixth request of a day is refused');
+  set local session_replication_role = replica;
+  update public.dukjil_action_log set kst_date = today - 1 where app_user_id = c and action_key = 'friend_add';
+  set local session_replication_role = origin;
+  balance_before := public.group_wallet_balance(c, 'fan_point');
+  r := public.record_social_earn(c, 'friend_add', sixth);
+  perform pg_temp.assert(r ->> 'reason' = 'REQUEST_DAY_CAP' and (r ->> 'points')::integer = 0, 'a repeated call the next day does not pay the refused request');
+  update public.social_friendships set status = 'accepted', accepted_at = now() where social_friendships.id = sixth;
+  r := public.record_social_earn(users[7], 'friend_add', sixth);
+  perform pg_temp.assert(r ->> 'reason' = 'REQUEST_DAY_CAP' and (r ->> 'points')::integer = 0, 'accepting it the next day pays nothing');
+  perform pg_temp.assert(public.group_wallet_balance(c, 'fan_point') = balance_before, 'the refused request moved no point');
+  select count(*) into n from public.dukjil_action_log l where l.app_user_id = c and l.action_key = 'friend_add' and l.kst_date = today;
+  perform pg_temp.assert(n = 0, 'and it used none of the next day''s five');
+  -- a request from a day with room, never settled: accepted now, it pays the member who asked
+  insert into public.social_friendships(requester_id, addressee_id, status, request_id, payload_hash, created_at, accepted_at)
+    values (c, users[8], 'accepted', extensions.gen_random_uuid(), repeat('6', 64), now() - interval '3 days', now()) returning social_friendships.id into older;
+  r := public.record_social_earn(users[8], 'friend_add', older);
+  perform pg_temp.assert((r ->> 'points')::integer = 1 and not (r ->> 'replayed')::boolean, 'an unsettled request from a day with room is paid on acceptance');
+  perform pg_temp.assert(public.group_wallet_balance(c, 'fan_point') = balance_before + 1, 'to the member who asked');
+  r := public.record_social_earn(c, 'friend_add', older);
+  perform pg_temp.assert((r ->> 'points')::integer = 1 and (r ->> 'replayed')::boolean, 'and only once');
 end $$;
 select 'SOCIAL_EARN_TEST PASS' as result;
 rollback;

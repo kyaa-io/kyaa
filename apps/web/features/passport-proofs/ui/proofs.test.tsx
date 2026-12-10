@@ -160,6 +160,145 @@ describe("ProofsScreen mission entry", () => {
     expect(screen.getByRole("heading", { level: 1, name: "멤버십·구매 인증" })).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: "인증했어요 게시판에 공개" })).toBeTruthy();
   });
+  it("submits to the mission pressed in the certification list when the page has two SNS post missions (FB-1210-FRIEND-ADD-POINT-R4)", async () => {
+    const instagram = "cccccccc-cccc-4ccc-8ccc-cccccccccccc", x = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+    const uploads: string[] = [];
+    const submits: Array<Record<string, unknown>> = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith("/uploads")) { uploads.push(url); return Response.json({ uploadId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1" }); }
+      // the server lists by closing time and id: the Instagram mission comes first
+      if (url.includes("/missions")) return Response.json({ items: [mission({ missionId: instagram, proofType: "sns_post", platform: "instagram" }), mission({ missionId: x, proofType: "sns_post", platform: "x" }), mission({ proofType: "membership" })] });
+      if (url.includes("/posts")) return Response.json({ items: [], nextBefore: null });
+      if (url.endsWith("/api/me/proofs") && init?.method === "POST") { submits.push(JSON.parse(String(init.body))); return Response.json({ submissionId: x, status: "pending", revision: 0, replayed: false }); }
+      return Response.json({ items: [] });
+    }));
+    Object.assign(URL, { createObjectURL: () => "blob:proof", revokeObjectURL: () => {} });
+    const send = async (search: string) => {
+      query.value = search;
+      const view = render(<ProofsScreen locale="ko" slug="mina" />);
+      expect(((await screen.findByRole("radio", { name: "SNS 올리기" })) as HTMLInputElement).checked).toBe(true);
+      fireEvent.change(view.container.querySelector("input[type=file]")!, { target: { files: [new File(["x"], "a.png", { type: "image/png" })] } });
+      fireEvent.click(screen.getByLabelText("개인정보 처리에 동의합니다 (필수)"));
+      fireEvent.click(screen.getByLabelText("개인정보를 모두 가렸어요 (필수)"));
+      const before = submits.length;
+      fireEvent.click(screen.getByRole("button", { name: "제출" }));
+      await waitFor(() => expect(submits).toHaveLength(before + 1));
+      view.unmount();
+      return uploads.at(-1);
+    };
+    try {
+      expect(await send(`type=sns_post&mission=${x}&platform=x&locale=ko`)).toBe(`/api/certifications/${x}/uploads`);
+      expect(submits[0]).toMatchObject({ creator: "mina", proofType: "sns_post", publishConsent: false });
+      // the pressed mission is gone from the list (closed, replaced): the same network's mission, never another network's
+      expect(await send("type=sns_post&mission=ffffffff-ffff-4fff-8fff-ffffffffffff&platform=x&locale=ko")).toBe(`/api/certifications/${x}/uploads`);
+      // a link without a mission (passport 07 card) keeps the first one that can be sent
+      expect(await send("type=sns_post&locale=ko")).toBe(`/api/certifications/${instagram}/uploads`);
+    } finally { query.value = ""; }
+  });
+  it("shows the pressed mission's own state, not another mission of the same kind", async () => {
+    const x = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+    stub(() => Response.json({ items: [mission({ missionId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", proofType: "sns_post", platform: "instagram" }), mission({ missionId: x, proofType: "sns_post", platform: "x", submittable: false, unavailableReason: "PROOF_ALREADY_APPROVED" })] }));
+    query.value = `type=sns_post&mission=${x}&platform=x&locale=ko`;
+    try {
+      render(<ProofsScreen locale="ko" slug="mina" />);
+      expect(await screen.findByText("이미 인증을 받았어요")).toBeTruthy();
+      expect((screen.getByRole("button", { name: "제출" }) as HTMLButtonElement).disabled).toBe(true);
+    } finally { query.value = ""; }
+  });
+  it("never sends a pressed mission's proof to another network's mission (FB-1210-FRIEND-ADD-POINT-R5)", async () => {
+    const uploads: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/uploads")) { uploads.push(url); return Response.json({ uploadId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1" }); }
+      // the pressed X mission closed and the page has no other X mission; only the Instagram one is open
+      if (url.includes("/missions")) return Response.json({ items: [mission({ missionId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", proofType: "sns_post", platform: "instagram" }), mission({ proofType: "membership" })] });
+      if (url.includes("/posts")) return Response.json({ items: [], nextBefore: null });
+      return Response.json({ items: [] });
+    }));
+    Object.assign(URL, { createObjectURL: () => "blob:proof", revokeObjectURL: () => {} });
+    query.value = "type=sns_post&mission=eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee&platform=x&locale=ko";
+    try {
+      const view = render(<ProofsScreen locale="ko" slug="mina" />);
+      expect(((await screen.findByRole("radio", { name: "SNS 올리기" })) as HTMLInputElement).checked).toBe(true);
+      expect(screen.getByRole("alert").textContent).toBe("지금 제출할 수 있는 인증이 없어요");
+      fireEvent.change(view.container.querySelector("input[type=file]")!, { target: { files: [new File(["x"], "a.png", { type: "image/png" })] } });
+      fireEvent.click(screen.getByLabelText("개인정보 처리에 동의합니다 (필수)"));
+      fireEvent.click(screen.getByLabelText("개인정보를 모두 가렸어요 (필수)"));
+      const button = screen.getByRole("button", { name: "제출" }) as HTMLButtonElement;
+      expect(button.disabled).toBe(true);
+      fireEvent.click(button);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(uploads).toEqual([]);
+      // the member can still choose another kind the page offers
+      fireEvent.click(screen.getByRole("radio", { name: "멤버십" }));
+      expect(screen.queryByRole("alert")).toBeNull();
+    } finally { query.value = ""; }
+  });
+  // A link is followed to the letter: the screen never picks a kind, a mission or a network the link did not name (FB-1210-FRIEND-ADD-POINT-R6).
+  describe("what a link opens", () => {
+    const X = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", X2 = "dddddddd-dddd-4ddd-8ddd-dddddddddddd", X3 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", INSTAGRAM = "cccccccc-cccc-4ccc-8ccc-cccccccccccc", MEMBERSHIP = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const x = mission({ missionId: X, proofType: "sns_post", platform: "x" }), x2 = mission({ missionId: X2, proofType: "sns_post", platform: "x" });
+    const instagram = mission({ missionId: INSTAGRAM, proofType: "sns_post", platform: "instagram" }), membership = mission({ missionId: MEMBERSHIP, proofType: "membership" });
+    const pressedX = `type=sns_post&mission=${X}&platform=x&locale=ko`;
+    // The server lists by closing time and id, so the Instagram mission and the membership come before the X ones.
+    const open = async (search: string, list: unknown[]) => {
+      const uploads: string[] = [];
+      vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.endsWith("/uploads")) { uploads.push(url); return Response.json({ uploadId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1" }); }
+        if (url.includes("/missions")) return Response.json({ items: list });
+        if (url.includes("/posts")) return Response.json({ items: [], nextBefore: null });
+        if (url.endsWith("/api/me/proofs") && init?.method === "POST") return Response.json({ submissionId: X, status: "pending", revision: 0, replayed: false });
+        return Response.json({ items: [] });
+      }));
+      Object.assign(URL, { createObjectURL: () => "blob:proof", revokeObjectURL: () => {} });
+      query.value = search;
+      const view = render(<ProofsScreen locale="ko" slug="mina" />);
+      await screen.findByRole("button", { name: "제출" });
+      // Everything the member has to fill is filled, then submit is pressed: the upload address is the mission the screen chose.
+      const state = async () => {
+        const kind = (screen.getAllByRole("radio") as HTMLInputElement[]).find((radio) => radio.checked)?.value ?? null;
+        fireEvent.change(view.container.querySelector("input[type=file]")!, { target: { files: [new File(["x"], "a.png", { type: "image/png" })] } });
+        fireEvent.click(screen.getByLabelText("개인정보 처리에 동의합니다 (필수)"));
+        fireEvent.click(screen.getByLabelText("개인정보를 모두 가렸어요 (필수)"));
+        const button = screen.getByRole("button", { name: "제출" }) as HTMLButtonElement;
+        const submittable = !button.disabled;
+        const blocked = screen.queryByRole("alert")?.textContent ?? null;
+        fireEvent.click(button);
+        if (submittable) await waitFor(() => expect(uploads).toHaveLength(1));
+        else await new Promise((resolve) => setTimeout(resolve, 50));
+        return { kind, mission: uploads[0]?.split("/").at(-2) ?? null, submittable, blocked, title: screen.getByRole("heading", { level: 1 }).textContent };
+      };
+      return { state };
+    };
+    afterEach(() => { query.value = ""; });
+    const none = "지금 제출할 수 있는 인증이 없어요";
+    it.each([
+      ["the linked mission is open", pressedX, [instagram, membership, x], { kind: "sns_post", mission: X, submittable: true, blocked: null, title: "SNS 글 인증" }],
+      ["the linked mission closed, another of its network is open", pressedX, [instagram, membership, x2], { kind: "sns_post", mission: X2, submittable: true, blocked: null, title: "SNS 글 인증" }],
+      ["the linked mission closed, only another network's mission of the kind is open", pressedX, [instagram, membership], { kind: "sns_post", mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
+      // FB-1210-FRIEND-ADD-POINT-R7: the link's id and network must both hold, and a stand-in for a closed mission must itself be open to the member.
+      ["the link's id names a mission of another network than the link's", `type=sns_post&mission=${INSTAGRAM}&platform=x&locale=ko`, [instagram, membership, x], { kind: "sns_post", mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
+      ["the linked mission closed, every other mission of its network is approved or in review", pressedX, [instagram, membership, { ...x2, submittable: false, unavailableReason: "PROOF_ALREADY_APPROVED" }, mission({ missionId: X3, proofType: "sns_post", platform: "x", submittable: false, unavailableReason: "PROOF_ALREADY_OPEN" })], { kind: "sns_post", mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
+      ["the linked mission closed, the first of its network is approved, the next is open", pressedX, [instagram, membership, { ...x2, submittable: false, unavailableReason: "PROOF_ALREADY_APPROVED" }, mission({ missionId: X3, proofType: "sns_post", platform: "x" })], { kind: "sns_post", mission: X3, submittable: true, blocked: null, title: "SNS 글 인증" }],
+      ["the linked mission closed, the page has no mission of the kind, only other kinds", pressedX, [membership], { kind: null, mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
+      ["a kind-only link (passport 07 card), the page has no mission of the kind", "type=sns_post&locale=ko", [membership], { kind: null, mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
+      ["a kind-only link, the kind is open", "type=sns_post&locale=ko", [instagram, membership, x], { kind: "sns_post", mission: INSTAGRAM, submittable: true, blocked: null, title: "SNS 글 인증" }],
+      ["a mission link without a kind, the mission left the list", `mission=${X}&platform=x&locale=ko`, [instagram, membership], { kind: null, mission: null, submittable: false, blocked: none, title: "멤버십·구매 인증" }],
+      // FB-1210-FRIEND-ADD-POINT-R8: a closed mission whose link names no kind has no known kind, so no other mission stands in for it.
+      ["a mission link without a kind or network, the mission left the list, only another kind is open", `mission=${X}&locale=ko`, [membership], { kind: null, mission: null, submittable: false, blocked: none, title: "멤버십·구매 인증" }],
+      ["no link: the first kind the page offers, as before", "locale=ko", [instagram, membership, x], { kind: "membership", mission: MEMBERSHIP, submittable: true, blocked: null, title: "멤버십·구매 인증" }],
+    ])("%s", async (_name, search, list, expected) => {
+      expect(await (await open(search, list)).state()).toEqual(expected);
+    });
+    it("moves to another kind only after the member presses its chip", async () => {
+      const view = await open(pressedX, [membership]);
+      expect((screen.getByRole("radio", { name: "멤버십" }) as HTMLInputElement).checked).toBe(false);
+      fireEvent.click(screen.getByRole("radio", { name: "멤버십" }));
+      expect(await view.state()).toEqual({ kind: "membership", mission: MEMBERSHIP, submittable: true, blocked: null, title: "멤버십·구매 인증" });
+    });
+  });
   it("opens on the live shopping purchase kind when the page offers it, with its own lead and the personal-data notice (FB-1202-YOONMI-LIVE-PROOF)", async () => {
     stub(() => Response.json({ items: [mission({ proofType: "membership" }), mission({ missionId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", proofType: "live_purchase", platform: "live_shopping" })] }));
     render(<ProofsScreen locale="ko" slug="leeyoonmi" />);

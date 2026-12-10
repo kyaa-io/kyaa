@@ -13,6 +13,8 @@ vi.mock("@/features/groups/ui/use-group-resource", () => {
   class GroupRequestError extends Error { constructor(readonly status: number, readonly code: string) { super(code); } }
   return { GroupRequestError, useGroupRequest: () => ({ request: mock.request, ready: true, authenticated: mock.authenticated, ownerKey: "did:privy:me:3" }), useGroupResource: (url: string, parse: (value: unknown) => unknown) => { mock.url = url; return { ...mock, url, ownerKey: "did:privy:me:3", data: mock.data === undefined ? undefined : parse(mock.data) }; } };
 });
+const celebrate = vi.hoisted(() => vi.fn());
+vi.mock("@/components/fan-ui/reward-celebration", () => ({ celebrateReward: celebrate }));
 vi.mock("@/features/groups/ui/groups-release", () => ({ useGroupsRelease: () => true }));
 
 const id = "10000000-0000-4000-8000-000000000001";
@@ -114,6 +116,34 @@ describe("the message button says why before it is pressed", () => {
 });
 
 describe("friend action", () => {
+  it("draws +1 only while the server says the request would pay, and celebrates what the request paid", async () => {
+    const corner = () => screen.getByRole("button", { name: "친구 추가하기" }).parentElement!;
+    const closed = render(<ProfileModal person={person} locale="ko" onClose={vi.fn()}/>);
+    expect(corner().textContent).not.toContain("+1"); closed.unmount();
+    mock.data = profile({ friendEarn: true }); mock.request.mockResolvedValue({ id, status: "pending", replayed: false, reward: { points: 1, stamps: 0 } });
+    open(); expect(corner().textContent).toContain("+1");
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "친구 추가하기" })); });
+    await waitFor(() => expect(mock.retry).toHaveBeenCalledOnce());
+    expect(celebrate).toHaveBeenCalledWith(expect.objectContaining({ points: 1, stamps: 0 }));
+  });
+  it("sends the same request once more when its point was not settled, and celebrates what that paid", async () => {
+    mock.data = profile({ friendEarn: true });
+    mock.request.mockResolvedValueOnce({ id, status: "pending", replayed: false, rewardUnsettled: true }).mockResolvedValueOnce({ id, status: "pending", replayed: true, reward: { points: 1, stamps: 0 } });
+    open();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "친구 추가하기" })); });
+    await waitFor(() => expect(mock.retry).toHaveBeenCalledOnce());
+    expect(mock.request).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(mock.request.mock.calls[1]![1].body).requestId).toBe(JSON.parse(mock.request.mock.calls[0]![1].body).requestId);
+    expect(celebrate).toHaveBeenCalledOnce(); expect(celebrate).toHaveBeenCalledWith(expect.objectContaining({ points: 1 }));
+  });
+  it("stops after one more try: still unsettled, the request stays sent and nothing is celebrated", async () => {
+    mock.data = profile({ friendEarn: true });
+    mock.request.mockResolvedValueOnce({ id, status: "pending", replayed: false, rewardUnsettled: true }).mockRejectedValueOnce(new Error("network"));
+    open();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "친구 추가하기" })); });
+    await waitFor(() => expect(mock.retry).toHaveBeenCalledOnce());
+    expect(mock.request).toHaveBeenCalledTimes(2); expect(celebrate).not.toHaveBeenCalled(); expect(screen.queryByRole("alert")).toBeNull();
+  });
   it("sends one request, keeps its identity on retry, and rereads", async () => {
     mock.request.mockRejectedValueOnce(new Error("network")); open();
     const add = screen.getByRole("button", { name: "친구 추가하기" }); fireEvent.click(add);
