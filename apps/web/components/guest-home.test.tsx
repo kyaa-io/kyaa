@@ -507,7 +507,7 @@ describe("streamed Home sections", () => {
     await act(async () => { home.pending.homeBanners.resolve([bannerFixture]); });
     // The gallery is unresolved, but independent queries may render immediately.
     expect(view.container.querySelector('[data-home-measure="photos"][data-home-state="loading"]')).not.toBeNull();
-    expect(screen.getByText("아직 공지 없음")).toBeInTheDocument();
+    expect(view.container.querySelector('[data-home-block="notices"]')).toBeNull();
     expect(view.container.querySelector(`[data-managed-home-banner="${bannerFixture.id}"]`)).not.toBeNull();
     expect(view.container.querySelector('[data-gallery-layout]')).toBeNull();
     await act(async () => { gallery.resolve({ items: photos as never, nextCursor: null }); });

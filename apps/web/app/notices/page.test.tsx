@@ -33,6 +33,14 @@ describe("/notices page", () => {
     expect(screen.queryByRole("link", { name: "다음" })).not.toBeInTheDocument();
     expect(screen.getByText("2")).toHaveAttribute("aria-current", "page");
   });
+  it("keeps the news filter when paging through news", async () => {
+    const items = Array.from({ length: 11 }, (_, i) => ({ ...fixture.items[0]!, slug: `news-${i}`, id: `10000000-0000-4000-8000-${String(i).padStart(12, "0")}` }));
+    state.rpc.mockResolvedValue({ data: { items, hasMore: false }, error: null });
+    render(await open({ locale: "ko", section: "news" }));
+    expect(state.rpc.mock.calls[0]![0]).toBe("read_public_home_news");
+    expect(screen.getByRole("heading", { name: "뉴스" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "다음" })).toHaveAttribute("href", "/notices?locale=ko&section=news&page=2");
+  });
   it("counts every cursor batch before showing numbered pages", async () => {
     const items = Array.from({ length: 21 }, (_, i) => ({ ...fixture.items[0]!, id: `10000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`, slug: `notice-${i + 1}`, title: `공지 ${i + 1}` }));
     state.rpc.mockResolvedValueOnce({ data: { items: items.slice(0, 20), hasMore: true }, error: null }).mockResolvedValueOnce({ data: { items: items.slice(20), hasMore: false }, error: null });

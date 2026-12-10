@@ -212,6 +212,7 @@
     "release-notes/2026-11-27-operator-my-link.json"
   ],
   "ad-reward": [
+    "release-notes/2026-12-10-home-banner-news-ad-reward.json",
     "release-notes/2026-11-28-ad-reward-label.json",
     "release-notes/2026-11-28-ad-reward-short.json",
     "release-notes/2026-11-26-ad-click-reward.json",

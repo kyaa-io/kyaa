@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { AppLocale } from "@/i18n/locales";
 
 /** kyaa's own notices (home_notices, plan R8-DATA §3). Everything published is public; there is no visibility or post type. */
-export const homeNoticeCategories = ["guide", "creator", "event", "update"] as const;
+export const homeNoticeCategories = ["guide", "creator", "event", "update", "news"] as const;
 export type HomeNoticeCategory = (typeof homeNoticeCategories)[number];
 
 export const homeNoticeSummarySchema = z.object({
@@ -27,22 +27,22 @@ export const homeNoticePageSchema = z.object({
   hasMore: z.boolean(),
 }).strict();
 
-export type HomeNoticePage = Readonly<{ items: readonly HomeNoticeSummary[]; nextCursor: string | null }>;
+export type HomeNoticePage = Readonly<{ items: readonly HomeNoticeSummary[]; nextCursor: string | null; news?: readonly HomeNoticeSummary[] }>;
 
 export const homeNoticeCategoryLabels: Record<AppLocale, Record<HomeNoticeCategory, string>> = {
-  ko: { guide: "안내", creator: "크리에이터", event: "이벤트", update: "업데이트" },
+  ko: { guide: "안내", creator: "크리에이터", event: "이벤트", update: "업데이트", news: "뉴스" },
   get mn() { return this.en; },
-  en: { guide: "Guide", creator: "Creators", event: "Event", update: "Update" },
-  ja: { guide: "ご案内", creator: "クリエイター", event: "イベント", update: "アップデート" },
-  "zh-Hans": { guide: "指南", creator: "创作者", event: "活动", update: "更新" },
-  "zh-Hant": { guide: "指南", creator: "創作者", event: "活動", update: "更新" },
-  es: { guide: "Guía", creator: "Creadores", event: "Evento", update: "Novedad" },
-  id: { guide: "Panduan", creator: "Kreator", event: "Acara", update: "Pembaruan" },
-  vi: { guide: "Hướng dẫn", creator: "Nhà sáng tạo", event: "Sự kiện", update: "Cập nhật" },
-  th: { guide: "คู่มือ", creator: "ครีเอเตอร์", event: "กิจกรรม", update: "อัปเดต" },
-  pt: { guide: "Guia", creator: "Criadores", event: "Evento", update: "Novidade" },
-  fr: { guide: "Guide", creator: "Créateurs", event: "Événement", update: "Mise à jour" },
-  ru: { guide: "Справка", creator: "Авторы", event: "Событие", update: "Обновление" },
+  en: { guide: "Guide", creator: "Creators", event: "Event", update: "Update", news: "News" },
+  ja: { guide: "ご案内", creator: "クリエイター", event: "イベント", update: "アップデート", news: "ニュース" },
+  "zh-Hans": { guide: "指南", creator: "创作者", event: "活动", update: "更新", news: "新闻" },
+  "zh-Hant": { guide: "指南", creator: "創作者", event: "活動", update: "更新", news: "新聞" },
+  es: { guide: "Guía", creator: "Creadores", event: "Evento", update: "Novedad", news: "Noticias" },
+  id: { guide: "Panduan", creator: "Kreator", event: "Acara", update: "Pembaruan", news: "Berita" },
+  vi: { guide: "Hướng dẫn", creator: "Nhà sáng tạo", event: "Sự kiện", update: "Cập nhật", news: "Tin tức" },
+  th: { guide: "คู่มือ", creator: "ครีเอเตอร์", event: "กิจกรรม", update: "อัปเดต", news: "ข่าว" },
+  pt: { guide: "Guia", creator: "Criadores", event: "Evento", update: "Novidade", news: "Notícias" },
+  fr: { guide: "Guide", creator: "Créateurs", event: "Événement", update: "Mise à jour", news: "Actualités" },
+  ru: { guide: "Справка", creator: "Авторы", event: "Событие", update: "Обновление", news: "Новости" },
 };
 
 /** Error codes the home notice admin route answers with; the admin screen shows the matching message. */

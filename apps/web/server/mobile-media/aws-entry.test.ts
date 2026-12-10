@@ -21,10 +21,10 @@ it("forwards only validated asset IDs and removes stale secret keys between warm
  await handler(event);expect(runMedia).toHaveBeenCalledWith(event.assetId);await handler(event);expect(source.POSTGREST_URL).toBeUndefined();
  await expect(handler({...event,assetId:"../private"})).rejects.toThrow("Invalid media asset");
 });
-it("runs only the eight existing service-role maintenance RPCs and no arbitrary routine",async()=>{
+it("runs only the listed service-role maintenance RPCs and no arbitrary routine",async()=>{
  const runRpc=vi.fn(async()=>0),handler=createMaintenanceHandler({loadSecret:async()=>"{}",runRpc},{WORKER_ENVIRONMENT:"prod",WORKER_ENABLED:"true",MEDIA_RUNTIME_SECRET_ID:"secret"});
  for(const[task,rpc]of Object.entries(maintenanceRpcs)){await handler({source:"byus.aws-maintenance",environment:"prod",task});expect(runRpc).toHaveBeenLastCalledWith(rpc);}
- await expect(handler({source:"byus.aws-maintenance",environment:"prod",task:"delete_all_users"})).rejects.toThrow();expect(runRpc).toHaveBeenCalledTimes(8);
+ await expect(handler({source:"byus.aws-maintenance",environment:"prod",task:"delete_all_users"})).rejects.toThrow();expect(runRpc).toHaveBeenCalledTimes(14);
 });
 
 it("uses the canonical production origin shared by callback configuration",async()=>{

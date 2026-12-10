@@ -26,8 +26,8 @@
 /* 얇은 배너 캐러셀: 390 90px, 1440 120px. 띠 그림(원본 716×180 / 2720×240)이 있으면 꽉 채우고, 없으면 흰 바탕과 헤어라인에 썸네일. */
 .thin { position: relative; display: flex; height: 90px; box-sizing: border-box; align-items: stretch; margin-bottom: var(--fan-section-gap); overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-card, 12px); background: var(--color-canvas); }
 .thinFull { display: block; flex: 1; min-width: 0; height: 100%; }
-.thinFull picture, .thinFull img { display: block; width: 100%; height: 100%; }
-.thinFull img { object-fit: cover; object-position: center; }
+.thinFull > picture, .thinFull > picture > img { display: block; width: 100%; height: 100%; }
+.thinFull > picture > img { object-fit: cover; object-position: center; }
 .thinSlide { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--space-3); color: inherit; text-decoration: none; }
 .thinFull, .thinSlide { touch-action: pan-y pinch-zoom; }
 .thinImage { display: block; flex: none; height: 100%; }
@@ -51,3 +51,6 @@
 
 
 .more nav{display:flex;align-items:center;justify-content:center;gap:var(--space-3)}
+.thinFull { position: relative; }
+.thinFull [data-ad-reward] { position: absolute; inset-block-end: var(--space-2); inset-inline-end: var(--space-2); }
+.thin[data-fill]:has(.thinControls) [data-ad-reward] { inset-inline: var(--space-2) auto; }

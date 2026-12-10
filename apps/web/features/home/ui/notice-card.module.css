@@ -1,5 +1,5 @@
 /* 공지 카드: 랭킹 카드(home-ranking-card)와 같은 외곽. 행은 분류·제목·날짜 순서. */
-.card { display: grid; align-content: start; min-width: 0; border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--color-line); background: var(--color-surface); }
+.card { --fan-notice-meta-leading: 18px; display: grid; align-content: start; min-width: 0; border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--color-line); background: var(--color-surface); }
 /* 공지 목록 페이지만: 선 둘레에 아주 약한 그림자(사용자 2026-11-10 18:09). */
 .soft { box-shadow: inset 0 0 0 1px var(--color-line), var(--shadow-card-soft); }
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 44px; padding: var(--space-3) var(--space-4) 0; }
@@ -19,7 +19,8 @@
 .titleLine > span > svg { flex: none; width: 13px; height: 13px; }
 .title { overflow: hidden; min-width: 0; color: var(--color-ink); font-size: var(--fan-body-size); font-weight: 700; line-height: var(--fan-body-leading); text-overflow: ellipsis; white-space: nowrap; }
 .originalTag { flex: none; }
-.meta { grid-area: meta; display: flex; align-items: center; gap: var(--space-1); min-width: 0; color: var(--color-muted); font-size: var(--fan-metadata-size); font-variant-numeric: tabular-nums; line-height: 18px; }
+.meta { grid-area: meta; display: flex; align-items: center; gap: var(--space-1); min-width: 0; color: var(--color-muted); font-size: var(--fan-metadata-size); font-variant-numeric: tabular-nums; line-height: var(--fan-notice-meta-leading); }
+.card[data-home-block="news"] .title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; overflow-wrap: anywhere; }
 .category { overflow: hidden; min-width: 0; color: var(--color-accent-ink); text-overflow: ellipsis; white-space: nowrap; }
 .date, .date > span { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 /* 조회 칸은 inline-flex(간격 4)라 점 뒤 여백을 따로 두지 않는다. 게시판 메타 줄과 같은 4·4. */
@@ -36,4 +37,10 @@
   .category { width: calc(var(--space-16) + var(--space-8)); }
   .date { justify-content: flex-end; min-width: calc(var(--space-16) * 3); }
   .date::before { content: none; }
+}
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (width >= 48rem) {
+  /* 공지 한 줄을 가운데 놓았을 때의 여백을 두 줄 뉴스에도 유지한다. */
+  .card[data-home-block="news"] .link:not(:has(> [data-fan-post-thumb])) { --fan-news-row-inset: calc((var(--space-12) + var(--space-1) - var(--fan-body-size) * var(--fan-body-leading)) / 2); padding-block: var(--fan-news-row-inset); }
 }
