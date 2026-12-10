@@ -97,10 +97,12 @@ describe("Home server content isolation", () => {
 
   it("reads five home notices with the page and settles to rejected when the read fails", async () => {
     const page = { items: [{ id: "n1", slug: "first" }], nextCursor: null };
-    repositories.homeNotices.mockResolvedValue(page);
+    const article = { id: "news-1", slug: "article" };
+    repositories.homeNotices.mockResolvedValueOnce(page).mockResolvedValueOnce({ items: [article], nextCursor: null });
     const result = await HomePage({ searchParams: Promise.resolve({ locale: "ja" }) });
     expect(repositories.homeNotices).toHaveBeenCalledWith("en", { limit: 5 });
-    expect(await props(result).queries.homeNotices).toEqual({ status: "fulfilled", value: page });
+    expect(await props(result).queries.homeNotices).toEqual({ status: "fulfilled", value: { ...page, news: [article] } });
+    expect(repositories.homeNotices).toHaveBeenCalledWith("en", { limit: 5, news: true });
     repositories.homeNotices.mockRejectedValue(new Error("notices unavailable"));
     const failed = await HomePage({ searchParams: Promise.resolve({}) });
     expect(await props(failed).queries.homeNotices).toEqual({ status: "rejected" });
@@ -115,7 +117,7 @@ describe("Home server content isolation", () => {
     const rendering = HomePage({ searchParams: Promise.resolve({ locale: "ko" }) }).then(value => { result = value; });
     try {
       await vi.waitFor(() => expect(result).toBeDefined());
-      expect(await props(result!).queries.homeNotices).toEqual({ status: "fulfilled", value: empty });
+      expect(await props(result!).queries.homeNotices).toEqual({ status: "fulfilled", value: { ...empty, news: [] } });
       expect(await props(result!).queries.homeBanners).toEqual({ status: "fulfilled", value: [] });
     } finally {
       resolveGallery(empty);
@@ -133,7 +135,7 @@ describe("Home server content isolation", () => {
     repositories.homeGallery.mockRejectedValue(new Error("gallery unavailable"));
     const failed = await HomePage({ searchParams: Promise.resolve({}) });
     expect(await props(failed).queries.homeGallery).toEqual({ status: "rejected" });
-    expect(await props(failed).queries.homeNotices).toEqual({ status: "fulfilled", value: { items: [], nextCursor: null } });
+    expect(await props(failed).queries.homeNotices).toEqual({ status: "fulfilled", value: { items: [], nextCursor: null, news: [] } });
   });
 
   it("reads up to twelve LIVE YouTube videos for the Shorts shelf and settles to rejected when the read fails", async () => {
