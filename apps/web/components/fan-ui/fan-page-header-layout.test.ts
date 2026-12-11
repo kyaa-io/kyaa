@@ -88,4 +88,22 @@ describe("FanPageHeader photo and text column heights", () => {
     expect(wide).toMatch(new RegExp(`${fan} \\.menu > button::before\\s*\\{[^}]*inset-block:\\s*calc\\(\\(var\\(--min-target\\) - var\\(--header-row\\)\\) / 2\\) calc\\(\\(var\\(--header-row\\) - var\\(--min-target\\)\\) / 2\\);[^}]*pointer-events:\\s*none`));
     expect(wide).toMatch(new RegExp(`${fan} \\.menu > button:focus-visible::before\\s*\\{[^}]*outline-color:\\s*inherit;\\s*outline-offset:\\s*inherit`));
   });
+  it("leaves the menu's width free at the end of the SNS row and wraps the links that do not fit, on every header kind (FB-1210 R8)", () => {
+    const fan = '\\[data-fan-page-header="fan"\\]';
+    const rest = ':not\\(\\[data-fan-page-header="fan"\\]\\)';
+    // ⋯ 메뉴가 있으면 SNS 줄 끝을 메뉴 폭(44)만큼 비운다. 변수 하나를 모든 머리가 같이 쓴다.
+    expect(css).toMatch(/\.header:has\(\.menu\)\s*\{\s*--header-menu-space:\s*var\(--min-target\)/);
+    expect(css).toMatch(/\.links\s*\{[^}]*flex-wrap:\s*wrap;[^}]*row-gap:\s*var\(--space-1\);[^}]*margin:\s*calc\([^;]*\) var\(--header-menu-space\) calc\(/);
+    expect(css).toMatch(/\.header\s*\{[^}]*--header-menu-space:\s*0px/);
+    expect(token("--min-target")).toBe(44);
+    // 링크 개수를 자르거나 숨기는 규칙은 없다.
+    expect(css).not.toMatch(/\.links a:nth-child/);
+    // 768 이상 브랜드·모임·취미: 메뉴는 이름 줄 오른쪽 끝(SNS 줄의 빈 끝 위)이다. 사람 팬페이지는 이름 바로 뒤 그대로다(메뉴가 SNS 누름 영역 위에서 끝난다).
+    const wide = /@media \(min-width: 48rem\)\s*\{([\s\S]*?)\n\}/.exec(css)![1];
+    expect(wide).toMatch(new RegExp(`\\.header${rest} \\.menu\\s*\\{\\s*margin-inline-start:\\s*auto`));
+    // 사람 팬페이지: 줄의 위 여백 = 최소 높이 - 44. 링크가 여러 줄이 되어도 첫 줄은 한 줄일 때와 같은 자리다.
+    expect(css).toMatch(new RegExp(`${fan} \\.links\\s*\\{[^}]*min-height:\\s*calc\\(var\\(--space-10\\) \\+ var\\(--min-target\\) - var\\(--header-sns-row\\)\\);\\s*padding-top:\\s*calc\\(var\\(--space-10\\) - var\\(--header-sns-row\\)\\)`));
+    const narrow = /@media \(width < 48rem\)\s*\{([\s\S]*?)\n\}/.exec(css)![1];
+    expect(narrow).toMatch(new RegExp(`${fan} \\.links\\s*\\{\\s*min-height:\\s*calc\\(var\\(--space-8\\) \\+ var\\(--min-target\\) - var\\(--header-sns-row\\)\\);\\s*padding-top:\\s*calc\\(var\\(--space-8\\) - var\\(--header-sns-row\\)\\)`));
+  });
 });
