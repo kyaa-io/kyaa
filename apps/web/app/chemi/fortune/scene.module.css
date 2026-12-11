@@ -143,6 +143,18 @@
 .controls h1 {
   margin: 0;
 }
+/* 휴대폰 첫 입장의 변신 영상이 도는 동안 카드는 자리만 두고 숨긴다. 영상이 끝나면 부드럽게 나온다. */
+@media (prefers-reduced-motion: no-preference) {
+  .controls {
+    transition: opacity var(--motion-fast) var(--motion-easing);
+  }
+}
+@media (max-width: 47.999rem) and (prefers-reduced-motion: no-preference) {
+  .controls[data-intro-hold] {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
 /* 날짜처럼 가운데에서 갈라지면 안 읽히는 말 묶음. */
 .keepTogether {
   white-space: nowrap;

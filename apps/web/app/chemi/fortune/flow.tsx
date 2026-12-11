@@ -2,6 +2,7 @@
 
 import { landscapeSrcSet } from "@/features/chemi/ui/scene-art";
 import { SceneSound } from "@/features/chemi/ui/scene-sound";
+import { SceneVideo } from "@/features/chemi/ui/scene-video";
 import { useReadingCopy, ReadingText, ReadingTitle } from "@/features/chemi/i18n/reading-ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft } from "@/components/fan-ui/fan-icons";
@@ -48,6 +49,12 @@ import { creatorName } from "@/features/fanpage/domain/creator-names";
 import { useChemiNickname } from "@/features/chemi/use-chemi-nickname";
 
 const art = "/chemi/fortune";
+/**
+ * 입장 화면의 사진 → 캐릭터 변신 영상 판(`<최애>-photo-to-character-<판>`, 휴대폰 첫 입장에 한 번). 끝 프레임이 지금 입장 그림과 같은 것만 넣는다.
+ * 영상은 세로 원화와 같은 2:3 이라 정지 그림과 같은 자리에 겹친다. 도사는 사진이 없어 비운다.
+ */
+const photoToCharacter: Partial<Record<FortuneCharacterId, string>> = { changha: "v1", elina: "v2", yuna: "v2" };
+
 type Phase = "idle" | "calc" | "error";
 /** 오류 안내를 가른다: 로그인 만료, 서비스 거절, 연결 끊김. */
 type Failure = "auth" | "service" | "network";
@@ -106,6 +113,8 @@ export function FortuneFlow({
   // 대화 줄은 한국어 표라 별명도 한국어 화면에서만 부른다(다른 언어는 공통 글자).
   const koNickname = locale === "ko" ? nickname : null;
   const [step, setStep] = useState<FortuneStep>("enter");
+  /** 변신 영상이 끝났거나 건너뛰어 대사 카드를 보여도 되는 영상 주소. */
+  const [introDone, setIntroDone] = useState<string | null>(null);
   const [questionSeed, setQuestionSeed] = useState<{ text: string; contextTopic?: AskTopic; contextLabel?: string }>({ text: "" });
   const [character, setCharacter] = useState<FortuneCharacterId>(() => fortuneCharacters.find(({ id }) => id === initialCharacter)?.id ?? "changha");
   const [reading, setReading] = useState<FortuneReading>();
@@ -338,6 +347,12 @@ export function FortuneFlow({
     );
 
   const entering = step === "enter" && !needBirth;
+  // 영상 앞 2초는 실제 사진이라 '구름에 올라왔다' 대사가 먼저 뜨면 어긋난다. 영상이 끝나거나 건너뛰기 전까지 대사 카드를 자리만 둔 채 숨긴다.
+  const introSrc = step === "enter" && photoToCharacter[character]
+    ? `/public-assets/cms-assets/chemi/video/${character}-photo-to-character-${photoToCharacter[character]}`
+    : undefined;
+  const holdIntro = introSrc !== undefined && introDone !== introSrc;
+  const settleIntro = () => setIntroDone(introSrc ?? null);
   const line = step === "calc" ? fortuneCalcLine(character)
     : needBirth ? fortuneEnterLine(character, koNickname, "birth")
     : koNickname ? fortuneEnterLine(character, koNickname)
@@ -390,6 +405,9 @@ export function FortuneFlow({
             <source media="(min-width: 48rem)" srcSet={landscapeSrcSet(wideArt)} />
             <img src={mobileArt} alt={text("cloudArt", { name })} />
           </picture>
+          {introSrc && (
+            <SceneVideo src={introSrc!} once mobileOnly objectPosition="center 25%" onSettle={settleIntro} />
+          )}
         </div>}
         {phase === "error" ? (
           <FanState
@@ -409,7 +427,7 @@ export function FortuneFlow({
             }
           />
         ) : (
-          <div className={styles.controls}>
+          <div className={styles.controls} data-intro-hold={holdIntro || undefined}>
             {entering && (
               <div className={styles.title}>
                 <FanHeading as="h1"><ReadingTitle id="fortune" /></FanHeading>

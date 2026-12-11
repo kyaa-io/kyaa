@@ -1,4 +1,6 @@
 import { renderToString } from "react-dom/server";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { showFanToast } from "@/components/fan-ui/fan-toast";
@@ -456,23 +458,96 @@ it("writes the result body in the chosen favorite's voice (DF-FORT-001)", async 
   for (const line of lines) expect(line).not.toMatch(/일진|일간|식신/);
 });
 
-it("shows only the cloud illustration on the entrance, never the creator's photo, for every creator", async () => {
-  // 사진에서 그림으로 바뀌는 영상은 첫 몇 초 동안 실내 사진을 보여 '구름에 올라왔다' 대사와 어긋났다. 입장 화면에는 영상을 두지 않는다.
+const introFiles = [["changha", "changha-photo-to-character-v1"], ["elina", "elina-photo-to-character-v2"], ["yuna", "yuna-photo-to-character-v2"]];
+/** 입장 화면의 변신 영상 시험용 환경. reduce 는 동작 줄이기, wide 는 1440 같은 넓은 화면. */
+function stubIntroEnvironment(options: { reduce?: boolean; wide?: boolean; autoplay?: boolean } = {}) {
+  sessionStorage.clear();
   vi.stubGlobal("IntersectionObserver", class {
     constructor(private callback: IntersectionObserverCallback) {}
     observe() { this.callback([{ isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver); }
     disconnect() {}
     unobserve() {}
   });
-  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("reduce") ? Boolean(options.reduce) : query.includes("min-width") ? Boolean(options.wide) : false,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  vi.spyOn(HTMLMediaElement.prototype, "canPlayType").mockReturnValue("maybe");
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (this: HTMLMediaElement) {
+    if (options.autoplay !== false) queueMicrotask(() => this.dispatchEvent(new Event("playing")));
+    return Promise.resolve();
+  });
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ participation: null })));
-  for (const [character, art] of [["changha", "fortune-changha-gat-v3.webp"], ["elina", "fortune-elina-v2.webp"], ["yuna", "fortune-yuna-v2.webp"]]) {
+}
+const introCard = (view: ReturnType<typeof render>) => view.container.querySelector("[data-fortune-flow] section")!.parentElement!;
+
+it("lays each creator's photo-to-character video, shipped as an MP4 and WebM pair, over the entrance art", async () => {
+  // SceneVideo 는 보일 때만 주소를 싣는다.
+  stubIntroEnvironment({ autoplay: false });
+  for (const [character, file] of introFiles) {
     window.history.replaceState(null, "", `/chemi/fortune?c=${character}`);
     const view = render(<FortuneFlow locale="ko" />);
-    await waitFor(() => expect(view.container.querySelector(`picture img[src="/chemi/fortune/${art}"]`)).not.toBeNull());
-    expect(view.container.querySelector("video")).toBeNull();
+    const base = `/public-assets/cms-assets/chemi/video/${file}`;
+    await waitFor(() => expect(view.container.querySelector("video[data-once]")?.getAttribute("src")).toBe(`${base}.mp4`));
+    for (const ext of [".mp4", ".webm"]) expect(existsSync(join(__dirname, "../../../public", base + ext)), base + ext).toBe(true);
     view.unmount();
   }
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+it("shows the entrance line at once under reduced motion and on a wide screen, for every creator", async () => {
+  for (const options of [{ reduce: true }, { wide: true }]) {
+    stubIntroEnvironment(options);
+    for (const [character] of introFiles) {
+      window.history.replaceState(null, "", `/chemi/fortune?c=${character}`);
+      const view = render(<FortuneFlow locale="ko" />);
+      await waitFor(() => expect(introCard(view)).not.toHaveAttribute("data-intro-hold"));
+      expect(view.container.querySelector("video[data-playing]")).toBeNull();
+      view.unmount();
+    }
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  }
+});
+
+it("shows the entrance line when the video fails to load", async () => {
+  stubIntroEnvironment();
+  window.history.replaceState(null, "", "/chemi/fortune?c=changha");
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (this: HTMLMediaElement) {
+    queueMicrotask(() => this.dispatchEvent(new Event("error")));
+    return Promise.resolve();
+  });
+  const view = render(<FortuneFlow locale="ko" />);
+  await waitFor(() => expect(introCard(view)).not.toHaveAttribute("data-intro-hold"));
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+it("keeps the entrance line hidden while the photo-to-character video plays, then shows it once the video ends", async () => {
+  // 영상 앞 2초는 실제 사진이라 '구름에 올라왔다' 대사가 먼저 뜨면 어긋난다.
+  stubIntroEnvironment();
+  for (const [character] of introFiles) {
+    window.history.replaceState(null, "", `/chemi/fortune?c=${character}`);
+    const view = render(<FortuneFlow locale="ko" />);
+    const video = await waitFor(() => {
+      const found = view.container.querySelector("video[data-once][data-playing]");
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    expect(introCard(view)).toHaveAttribute("data-intro-hold");
+    expect(introCard(view).querySelector("section")).not.toBeNull();
+    fireEvent(video, new Event("ended"));
+    await waitFor(() => expect(introCard(view)).not.toHaveAttribute("data-intro-hold"));
+    // 두 번째 방문: 영상을 건너뛰고 바로 보인다.
+    view.unmount();
+    const again = render(<FortuneFlow locale="ko" />);
+    await waitFor(() => expect(introCard(again)).not.toHaveAttribute("data-intro-hold"));
+    again.unmount();
+  }
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
