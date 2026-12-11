@@ -201,7 +201,7 @@
     "keepLegal": "Purchased readings stay in your purchase history and are not refunded.",
     "warn": "This can't be undone.",
     "loginTitle": "Sign in to see your birth info",
-    "login": "Sign in"
+    "login": "Log in"
   },
   "sajuScene": {
     "history": "Past reading",
@@ -230,7 +230,7 @@
     "moon": "Moon",
     "moonMood": "Moon · Emotions",
     "together": "Together",
-    "login": "Sign in",
+    "login": "Log in",
     "loginSave": "Sign in and save",
     "saveHint": "Sign in to save today's card",
     "age": "Available to ages 14 and up",

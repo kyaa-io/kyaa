@@ -1,0 +1,9 @@
+{
+  "changes": [
+    "영어로 보는 케미 화면의 로그인 버튼 문구를 ‘Sign in’에서 ‘Log in’으로 바꿨어요.",
+    "사이트 머리의 로그인 버튼과 같은 문구가 되어 화면마다 말이 달라 보이던 점이 없어져요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/chemi/moabogi",
+  "images": ["release-notes/images/2026-12-11-chemi-login-copy.png"]
+}

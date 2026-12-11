@@ -238,7 +238,7 @@ const copy = {
     matched: "Matched card",
     openCard: "Face-up card",
     closedCard: "Face-down card",
-    signIn: "Sign in",
+    signIn: "Log in",
     noMore: "You've used all your extra games for today.",
     insufficient: "Not enough mileage.",
     rank: "Weekly rank",
