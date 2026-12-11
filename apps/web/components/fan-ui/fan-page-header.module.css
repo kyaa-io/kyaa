@@ -1,6 +1,6 @@
 /* 사람 팬페이지의 사진 줄↔소개는 20px, 머리 아래는 12px다. 다른 머리는 각각 16px다. */
 /* 사진은 모바일 116px, 768px 이상에서 128px 정사각형이다. */
-.header { --fan-header-photo: 116px; --header-row: 20px; --header-sns-row: var(--space-6); display: grid; gap: var(--space-2); min-width: 0; margin-bottom: var(--space-4); }
+.header { --fan-header-photo: 116px; --header-row: 20px; --header-sns-row: var(--space-6); --header-menu-space: 0px; display: grid; gap: var(--space-2); min-width: 0; margin-bottom: var(--space-4); }
 /* 사진 | 이름·인증 / 작은 SNS 줄 / 수치 한 줄 / 행동 버튼. 그 아래 전폭으로 소개(FB-1129). 팬페이지·모임·취미·브랜드가 같다. */
 .identity {
   display: grid;
@@ -44,9 +44,11 @@
 }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; margin-top: auto; }
 .star { flex: none; }
-/* 이름 아래 SNS 로고는 사람·브랜드 페이지에서 20px, 그 외 24px이며 누름 영역은 44px다. */
-.links { flex: none; display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: calc((var(--header-sns-row) - var(--min-target)) / 2) 0 calc((var(--header-sns-row) - var(--min-target)) / 2) calc((var(--header-sns-row) - var(--min-target)) / 2); }
-.links a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; }
+/* 이름 아래 SNS 로고는 사람·브랜드 페이지에서 20px, 그 외 24px이며 누름 영역은 44px다. 링크는 위아래 글자 줄(이름·수치)보다 위 층이라 44px 전부를 링크가 받는다. */
+/* ⋯ 메뉴가 있는 머리는 SNS 줄 끝을 메뉴 폭만큼 비운다(--header-menu-space, 모든 머리 공통). 링크가 그 안에 다 들어가지 않으면 다음 줄로 넘기고(개수 제한·숨김 없음) 줄 사이는 4px다. */
+.header:has(.menu) { --header-menu-space: var(--min-target); }
+.links { flex: none; display: flex; flex-wrap: wrap; align-items: center; row-gap: var(--space-1); min-width: 0; margin: calc((var(--header-sns-row) - var(--min-target)) / 2) var(--header-menu-space) calc((var(--header-sns-row) - var(--min-target)) / 2) calc((var(--header-sns-row) - var(--min-target)) / 2); }
+.links a { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; }
 .links a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .links img { display: block; width: var(--header-sns-row); height: var(--header-sns-row); object-fit: contain; }
 .headline:has(.menu) { --menu-space: 44px; }
@@ -102,10 +104,53 @@
   .headline:has(.menu) { --menu-space: 0px; }
   .menu { position: static; flex: none; margin-block: calc(-1 * var(--space-2)); }
   .name { display: block; text-overflow: ellipsis; white-space: nowrap; }
+  /* 브랜드·모임·취미 머리의 ⋯ 메뉴는 이름 줄 오른쪽 끝에 둔다. SNS 누름 영역이 이름 줄로 12px 올라와 있어, 이름 바로 뒤에 두면 이름이 짧을 때 SNS 링크와 겹친다. */
+  .header:not([data-fan-page-header="fan"]) .menu { margin-inline-start: auto; }
 }
+
+/* 모든 머리: 알약의 넓힌 영역(공통 위아래 8px)은 아래로만 둔다. 알약 윗선에서 시작해 44px다(테두리 1px 안쪽 기준이라 아래 16px + 1px, 1px는 간격 4의 1/4로 적는다). 알약이 두 줄이 되면 줄 사이를 16px로 벌려 윗줄의 넓힌 영역이 아랫줄에 닿지 않는다. 가입한 멤버에게 보이는 별 표시(링크 아님)도 같은 넓힌 영역을 써서 같이 옮긴다. */
+.header[data-fan-page-header] .actions { row-gap: var(--space-4); }
+.header[data-fan-page-header] .actions > :is(a, button, [data-fan-star])::after, .header[data-fan-page-header] .actions > * > :is(a, button)::after { inset-block: 0 calc(-1 * var(--space-4) - var(--space-1) / 4); }
+/* 브랜드·모임·취미 머리: SNS 누름 영역은 6px 올려 수치 줄 윗선에서 끝난다(로고 자리는 그대로이고, 위쪽은 이름 줄에 얹힌다 — 이름 줄 글자는 링크가 아니다).
+   로그인한 멤버에게 링크가 되는 `팬 N`의 넓힌 영역(공통 위아래 13px)은 글자 윗선에서 시작해 아래로만 둔다(글자 20px + 24px = 44px). */
+.header:not([data-fan-page-header="fan"]) .links a { top: calc(var(--space-3) / -2); padding-top: var(--space-3); }
+.header:not([data-fan-page-header="fan"]) .stats a[data-fan-count]::after { inset-block: 0 calc(-1 * var(--space-6)); }
 
 .header:is([data-fan-page-header="fan"], [data-fan-page-header="brand"]) { --header-sns-row: var(--space-5); margin-bottom: var(--space-3); }
 .header:is([data-fan-page-header="fan"], [data-fan-page-header="brand"]) .name { font-size: var(--fan-heading-size); }
 .header:is([data-fan-page-header="fan"], [data-fan-page-header="brand"]) .identity { row-gap: var(--space-5); }
+/* 브랜드 머리의 SNS 줄은 공통 음수 여백 없이 44px 그대로 둔다(로고 20px는 줄 가운데). 6px 올린 누름 영역은 수치 줄 10px 위에서 끝난다. */
+.header[data-fan-page-header="brand"] .links { margin-block: 0; }
+/* 768px 이상의 브랜드 머리: 네 줄(이름 24 · SNS 40 · 수치 24 · 알약 28, 줄 사이 4)이 사진 128px를 채워 행동 줄 아랫선이 사진 아랫선에 닿는다.
+   SNS 줄은 위아래 2px씩 줄여 40px로 두고(로고·누름 영역 44px는 그대로, 누름 영역은 수치 줄 8px 위에서 끝난다), ⋯ 메뉴 단추(44px)는 이름 줄 높이(24px)를 늘리지 않는다. */
+@media (min-width: 48rem) {
+  .header[data-fan-page-header="brand"] .links { margin-block: calc(var(--space-1) / -2); }
+  .header[data-fan-page-header="brand"] .menu { margin-block: calc((var(--header-row) - var(--min-target)) / 2); }
+}
 
-.header:is([data-fan-page-header="fan"], [data-fan-page-header="brand"]) .links { margin-block:0; }
+/* ⋯ 메뉴·SNS 링크·`팬 N` 링크·행동 알약의 누름 영역(각 44px)은 위에서부터 맞닿고 서로 겹치지 않는다.
+   SNS 줄은 390에서 32px, 768px 이상에서 40px부터 시작해 남는 높이를 받는다(네 줄이 사진 높이를 채운다. 줄 상자는 공통 여백 때문에 위아래로 12px씩 더 크다).
+   링크는 줄 상자 아랫선에 붙인 뒤 12px(390은 14px) 올려, 누름 영역이 `팬 N` 글자 6px 위에서 끝난다. 390에서는 위쪽이 이름 줄에 얹힌다(이름은 링크가 아니다).
+   로고는 안쪽 위 여백으로 줄 가운데에 둔다. 줄의 위 여백(최소 높이 - 44px)은 링크가 두 줄 이상이 되어도 첫 줄이 한 줄일 때와 같은 자리에서 시작하게 한다. */
+.header[data-fan-page-header="fan"] .links { flex: 1 0 auto; align-items: flex-end; align-content: flex-end; min-height: calc(var(--space-10) + var(--min-target) - var(--header-sns-row)); padding-top: calc(var(--space-10) - var(--header-sns-row)); }
+.header[data-fan-page-header="fan"] .links a { top: calc(-1 * var(--space-3)); padding-top: var(--space-1); }
+/* `팬 N`의 넓힌 영역(공통 위아래 13px)은 위 6px·아래 18px로 옮긴다. 알약 윗선까지 `팬 N`이 혼자 받는 높이는 390에서 30px, 768px 이상에서 32px다. */
+.header[data-fan-page-header="fan"] .stats a[data-fan-count]::after { inset-block: calc(var(--space-3) / -2) calc(var(--space-3) * -1.5); }
+/* ⋯ 메뉴 칸의 빈 자리는 누름을 받지 않는다. 768px 이상에서 메뉴 단추(44px)는 이름 줄 아랫선에서 끝나 바로 아래 SNS 누름 영역과 맞닿고, 이름 줄 높이(24px)를 늘리지 않는다.
+   ⋯ 와 눌림·열림·초점 표시는 이름 줄 가운데 그대로다: ⋯ 는 단추 안 위 여백 20px로 내리고, 표시는 10px 내린 ::before 가 그린다(누름을 받지 않고, 초점 테의 색·간격은 그 화면의 규칙을 물려받는다). */
+.header[data-fan-page-header="fan"] .menu { z-index: 1; pointer-events: none; }
+.header[data-fan-page-header="fan"] .menu > * { pointer-events: auto; }
+@media (min-width: 48rem) {
+  .header[data-fan-page-header="fan"] .menu { position: relative; align-self: flex-end; margin-block: calc(var(--header-row) - var(--min-target)) 0; }
+  .header[data-fan-page-header="fan"] .menu > button { position: relative; padding-top: calc(var(--min-target) - var(--header-row)); background: transparent; }
+  .header[data-fan-page-header="fan"] .menu > button::before { position: absolute; inset-block: calc((var(--min-target) - var(--header-row)) / 2) calc((var(--header-row) - var(--min-target)) / 2); inset-inline: 0; z-index: -1; border-radius: inherit; content: ""; pointer-events: none; transition: inherit; }
+  .header[data-fan-page-header="fan"] .menu > button[data-popup-open]::before { background: var(--color-accent-soft); }
+  .header[data-fan-page-header="fan"] .menu > button:active::before { background: var(--fan-action-neutral-active-bg); }
+  .header[data-fan-page-header="fan"] .menu > button:focus-visible { outline-style: none; }
+  .header[data-fan-page-header="fan"] .menu > button:focus-visible::before { outline: var(--focus-width) solid; outline-color: inherit; outline-offset: inherit; }
+}
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) { .header[data-fan-page-header="fan"] .menu > button:hover::before { background: var(--color-accent-soft); } }
+@media (width < 48rem) {
+  .header[data-fan-page-header="fan"] .links { min-height: calc(var(--space-8) + var(--min-target) - var(--header-sns-row)); padding-top: calc(var(--space-8) - var(--header-sns-row)); }
+  .header[data-fan-page-header="fan"] .links a { top: calc(var(--space-7) / -2); padding-top: var(--space-4); }
+}
