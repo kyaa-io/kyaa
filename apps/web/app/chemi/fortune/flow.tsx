@@ -113,6 +113,8 @@ export function FortuneFlow({
   // 대화 줄은 한국어 표라 별명도 한국어 화면에서만 부른다(다른 언어는 공통 글자).
   const koNickname = locale === "ko" ? nickname : null;
   const [step, setStep] = useState<FortuneStep>("enter");
+  /** 변신 영상이 끝났거나 건너뛰어 대사 카드를 보여도 되는 영상 주소. */
+  const [introDone, setIntroDone] = useState<string | null>(null);
   const [questionSeed, setQuestionSeed] = useState<{ text: string; contextTopic?: AskTopic; contextLabel?: string }>({ text: "" });
   const [character, setCharacter] = useState<FortuneCharacterId>(() => fortuneCharacters.find(({ id }) => id === initialCharacter)?.id ?? "changha");
   const [reading, setReading] = useState<FortuneReading>();
@@ -345,6 +347,12 @@ export function FortuneFlow({
     );
 
   const entering = step === "enter" && !needBirth;
+  // 영상 앞 2초는 실제 사진이라 '구름에 올라왔다' 대사가 먼저 뜨면 어긋난다. 영상이 끝나거나 건너뛰기 전까지 대사 카드를 자리만 둔 채 숨긴다.
+  const introSrc = step === "enter" && photoToCharacter[character]
+    ? `/public-assets/cms-assets/chemi/video/${character}-photo-to-character-${photoToCharacter[character]}`
+    : undefined;
+  const holdIntro = introSrc !== undefined && introDone !== introSrc;
+  const settleIntro = () => setIntroDone(introSrc ?? null);
   const line = step === "calc" ? fortuneCalcLine(character)
     : needBirth ? fortuneEnterLine(character, koNickname, "birth")
     : koNickname ? fortuneEnterLine(character, koNickname)
@@ -397,8 +405,8 @@ export function FortuneFlow({
             <source media="(min-width: 48rem)" srcSet={landscapeSrcSet(wideArt)} />
             <img src={mobileArt} alt={text("cloudArt", { name })} />
           </picture>
-          {step === "enter" && photoToCharacter[character] && (
-            <SceneVideo src={`/public-assets/cms-assets/chemi/video/${character}-photo-to-character-${photoToCharacter[character]}`} once mobileOnly objectPosition="center 25%" />
+          {introSrc && (
+            <SceneVideo src={introSrc!} once mobileOnly objectPosition="center 25%" onSettle={settleIntro} />
           )}
         </div>}
         {phase === "error" ? (
@@ -419,7 +427,7 @@ export function FortuneFlow({
             }
           />
         ) : (
-          <div className={styles.controls}>
+          <div className={styles.controls} data-intro-hold={holdIntro || undefined}>
             {entering && (
               <div className={styles.title}>
                 <FanHeading as="h1"><ReadingTitle id="fortune" /></FanHeading>

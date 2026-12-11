@@ -37,8 +37,9 @@
 .head picture {
   margin-top: var(--space-2);
 }
+/* 3:2 원화의 오른쪽 셋째에 세 최애의 얼굴이 있다. 정사각 틀은 오른쪽 끝에 맞춰야 얼굴이 잘리지 않는다. */
 .heroArt img {
-  object-position: 50% 14%;
+  object-position: 100% 50%;
 }
 
 /* ── 카드 */
