@@ -3,7 +3,7 @@
   "guide": {
     "intro": "Read fortunes and play mini-games with your bias to raise your Mini Bias in Chemi.",
     "growth": "Raise your Mini Bias",
-    "growthDetail": "Sign in and finish a reading or game to earn bond EXP for the bias you chose. You can earn it once a day per activity and bias. Each kind of reading awards EXP to up to three biases per day."
+    "growthDetail": "Log in and finish a reading or game to earn bond EXP for the bias you chose. You can earn it once a day per activity and bias. Each kind of reading awards EXP to up to three biases per day."
   },
   "menu": {
     "home": "HOME",
@@ -200,8 +200,8 @@
     "keepPassesValue": "{count} questions",
     "keepLegal": "Purchased readings stay in your purchase history and are not refunded.",
     "warn": "This can't be undone.",
-    "loginTitle": "Sign in to see your birth info",
-    "login": "Sign in"
+    "loginTitle": "Log in to see your birth info",
+    "login": "Log in"
   },
   "sajuScene": {
     "history": "Past reading",
@@ -230,13 +230,13 @@
     "moon": "Moon",
     "moonMood": "Moon · Emotions",
     "together": "Together",
-    "login": "Sign in",
-    "loginSave": "Sign in and save",
-    "saveHint": "Sign in to save today's card",
+    "login": "Log in",
+    "loginSave": "Log in and save",
+    "saveHint": "Log in to save today's card",
     "age": "Available to ages 14 and up",
     "free": "Free",
-    "starLogin": "Sign in to see your horoscope.",
-    "sajuLogin": "Sign in for your Saju reading.",
+    "starLogin": "Log in to see your horoscope.",
+    "sajuLogin": "Log in for your Saju reading.",
     "newEntry": "Add someone new",
     "stamp": "1 stamp",
     "timeWindow": "Time window",
@@ -253,7 +253,7 @@
     "todayFlow": "Today's outlook",
     "year": "This year",
     "why": "What shapes your reading",
-    "fortuneLogin": "Sign in to see your fortune.",
+    "fortuneLogin": "Log in to see your fortune.",
     "date": "Reading date",
     "dateFailure": "Your fortune could not be loaded. Try this date again.",
     "outlookNote": "Use this reading for reflection. Your future is open.",
@@ -288,7 +288,7 @@
     "nextStar": "Next favorite",
     "prevStar": "Previous favorite",
     "favorite": "Favorite",
-    "loginContinue": "Sign in to continue",
+    "loginContinue": "Log in to continue",
     "pairPartner": "Compatibility partner",
     "helloChangha": "Here for your Saju? I'll make it fun.",
     "againChangha": "Back again? Missed me, huh? What's on your mind today?",
@@ -370,7 +370,7 @@
     "more": "View more",
     "fandom": "Fan life",
     "whatFandom": "What about fan life?",
-    "signInFortune": "Sign in to see today's fortune",
+    "signInFortune": "Log in to see today's fortune",
     "night": "Night",
     "direction": "Direction",
     "areas": "Reading by area",
