@@ -106,4 +106,16 @@ describe("FanPageHeader photo and text column heights", () => {
     const narrow = /@media \(width < 48rem\)\s*\{([\s\S]*?)\n\}/.exec(css)![1];
     expect(narrow).toMatch(new RegExp(`${fan} \\.links\\s*\\{\\s*min-height:\\s*calc\\(var\\(--space-8\\) \\+ var\\(--min-target\\) - var\\(--header-sns-row\\)\\);\\s*padding-top:\\s*calc\\(var\\(--space-8\\) - var\\(--header-sns-row\\)\\)`));
   });
+  it("fills the 128px photo with the four brand header rows from 768px so the action row ends on the photo's bottom edge (FB-1210 R8 merge R2)", () => {
+    const brand = '\\[data-fan-page-header="brand"\\]';
+    const wide = /@media \(min-width: 48rem\)\s*\{\s*\.header\[data-fan-page-header="brand"\] \.links([\s\S]*?)\n\}/.exec(css)![0];
+    // SNS 줄은 위아래 2씩 줄여 40, ⋯ 메뉴 단추(44)는 위아래 -10 으로 이름 줄(24)을 늘리지 않는다.
+    expect(wide).toMatch(new RegExp(`${brand} \\.links\\s*\\{\\s*margin-block:\\s*calc\\(var\\(--space-1\\) / -2\\)`));
+    expect(wide).toMatch(new RegExp(`${brand} \\.menu\\s*\\{\\s*margin-block:\\s*calc\\(\\(var\\(--header-row\\) - var\\(--min-target\\)\\) / 2\\)`));
+    // 이름 24 + SNS 40 + 수치 24 + 알약 28 + 줄 사이 4 × 3 = 사진 128.
+    const { photo, row } = header("768");
+    const sns = token("--min-target") - token("--space-1");
+    expect(row + sns + row + 28 + token("--space-1") * 3).toBe(photo);
+    expect(row + (row - token("--min-target"))).toBe(4);
+  });
 });

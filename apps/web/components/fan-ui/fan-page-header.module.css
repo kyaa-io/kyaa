@@ -121,6 +121,12 @@
 .header:is([data-fan-page-header="fan"], [data-fan-page-header="brand"]) .identity { row-gap: var(--space-5); }
 /* 브랜드 머리의 SNS 줄은 공통 음수 여백 없이 44px 그대로 둔다(로고 20px는 줄 가운데). 6px 올린 누름 영역은 수치 줄 10px 위에서 끝난다. */
 .header[data-fan-page-header="brand"] .links { margin-block: 0; }
+/* 768px 이상의 브랜드 머리: 네 줄(이름 24 · SNS 40 · 수치 24 · 알약 28, 줄 사이 4)이 사진 128px를 채워 행동 줄 아랫선이 사진 아랫선에 닿는다.
+   SNS 줄은 위아래 2px씩 줄여 40px로 두고(로고·누름 영역 44px는 그대로, 누름 영역은 수치 줄 8px 위에서 끝난다), ⋯ 메뉴 단추(44px)는 이름 줄 높이(24px)를 늘리지 않는다. */
+@media (min-width: 48rem) {
+  .header[data-fan-page-header="brand"] .links { margin-block: calc(var(--space-1) / -2); }
+  .header[data-fan-page-header="brand"] .menu { margin-block: calc((var(--header-row) - var(--min-target)) / 2); }
+}
 
 /* ⋯ 메뉴·SNS 링크·`팬 N` 링크·행동 알약의 누름 영역(각 44px)은 위에서부터 맞닿고 서로 겹치지 않는다.
    SNS 줄은 390에서 32px, 768px 이상에서 40px부터 시작해 남는 높이를 받는다(네 줄이 사진 높이를 채운다. 줄 상자는 공통 여백 때문에 위아래로 12px씩 더 크다).
