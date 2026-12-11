@@ -1,6 +1,6 @@
 export const voteCopy = {
   ko: ["새해맞이 기부 투표", "내 남은 한도", "투표", "결과", "1월 10일, 1위와 팬덤 이름으로 초록우산에 100만원을 기부합니다.", "로그인하고 투표하기", "다시 시도", "투표 완료"],
-  en: ["New Year donation vote", "Daily allowance left", "Vote", "Results", "On January 10, ₩1 million will go to ChildFund Korea in the winner’s and fandom’s names.", "Sign in to vote.", "Retry", "Vote recorded"],
+  en: ["New Year donation vote", "Daily allowance left", "Vote", "Results", "On January 10, ₩1 million will go to ChildFund Korea in the winner’s and fandom’s names.", "Log in to vote.", "Retry", "Vote recorded"],
   ja: ["新春寄付投票", "本日の残り枠", "投票", "結果", "1月10日、1位とファンダムの名前で緑の傘子ども財団に100万ウォンを寄付します。", "ログインして投票してください。", "再試行", "投票しました"],
   "zh-Hans": ["新年公益投票", "今日剩余额度", "投票", "结果", "1月10日将以第一名和粉丝团的名义向绿伞儿童基金会捐赠100万韩元。", "请登录后投票。", "重试", "投票成功"],
   "zh-Hant": ["新年公益投票", "今日剩餘額度", "投票", "結果", "1月10日將以第一名和粉絲團的名義向綠傘兒童基金會捐贈100萬韓元。", "請登入後投票。", "重試", "投票成功"],
