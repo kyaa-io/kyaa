@@ -37,8 +37,9 @@
 .head picture {
   margin-top: var(--space-2);
 }
-/* 3:2 원화의 오른쪽 셋째에 세 최애의 얼굴이 있다. 정사각 틀은 오른쪽 끝에 맞춰야 얼굴이 잘리지 않는다. */
-.heroArt img {
+/* 3:2 원화의 오른쪽 셋째에 세 최애의 얼굴이 있다. 정사각 틀은 오른쪽 끝에 맞춰야 얼굴이 잘리지 않는다.
+   공통 .hero img(center 25%)와 우선순위가 같으면 배포 빌드의 CSS 순서에 따라 지므로 .head 를 앞에 붙여 항상 이긴다. */
+.head .heroArt img {
   object-position: 100% 50%;
 }
 
