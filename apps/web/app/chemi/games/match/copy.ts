@@ -273,7 +273,7 @@ const copy = {
     roomOf: "See {name}'s room",
     clearBonus: "Clear bonus",
     saveFailed: "Your record isn't saved yet.",
-    authExpired: "Your sign-in has expired.",
+    authExpired: "Your login has expired.",
     goal: "Find {n} pairs in {s} s",
     nextGoal: "Next round: {n} pairs · {s} s",
     prevEnded: "Your last game ended",
