@@ -36,7 +36,7 @@ const table: Record<AppLocale, readonly string[]> = {
     "{n}P дутуу байна", "Фэн даалгавраас оноо цуглуулах", "Маргааш сануулах", "Маргааш имэйлээр мэдэгдэнэ", "Ачаалж чадсангүй.", "Давах амжилт", "Хаах", "{n} сек", "Өнгөрсөн долоо хоногт {n}-р байр", "Тоглолт дууслаа", "Дээд амжилт", "Шинэ зам · {date}", "Өнөөдөр авсан"],
   en: ["Favorite Run", "Back", "Sound", "Pause", "Changha", "Elina", "Yuna", "Autumn city street",
     "Jump", "Low things", "Double jump", "Tall things · pits", "Slide", "Overhead", "20 notes = Fever", "2× score for 7 s",
-    "This week's ranking", "Full ranking", "me", "No records yet.", "{n} ran today", "Start with {name} · {n} runs left", "Sign in to start", "Start 1 trial run",
+    "This week's ranking", "Full ranking", "me", "No records yet.", "{n} ran today", "Start with {name} · {n} runs left", "Log in to start", "Start 1 trial run",
     "{name} is ready", "Start running", "Score", "Fever", "Next title", "Press again to double jump", "Stay low while held",
     "{n} dodges in a row!", "Ouch!", "Boost!", "Shield!", "Paused", "Keep running", "Stop", "Rotate to portrait",
     "{n} pts", "{m} m · {n} notes · {c} dodges in a row · {f} fevers", "New best · was {n} pts", "This week's rank", "#{n}", "{n} places", "New title", "Broke {n} points",
