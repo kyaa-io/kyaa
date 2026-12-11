@@ -32,6 +32,7 @@ import {
   SESSION_SYNCHRONIZATION_FAILED,
   SESSION_SYNCHRONIZATION_TIMEOUT,
   useByUsSession,
+  permanentSignupErrors,
 } from "./byus-session-provider";
 import {
   RequestTimeoutError,
@@ -83,6 +84,15 @@ function loginSessionCopy({
   ready: boolean;
   error: string | null;
 }): { title: string; description?: string } {
+  if (error && permanentSignupErrors.includes(error)) {
+    const ko = locale === "ko";
+    if (error === "ACCOUNT_UNAVAILABLE") return { title: ko ? "이 계정으로 로그인할 수 없어요." : "This account is unavailable." };
+    if (error === "IDENTITY_LINK_CONFLICT") return {
+      title: ko ? "이미 연결된 로그인 계정이에요." : "This sign-in method is already linked.",
+      description: ko ? "기존 회원 정보에 연결되어 있어 같은 계정으로 새로 가입할 수 없어요." : "This sign-in method is linked to an existing membership and cannot be used for a new sign-up.",
+    };
+    return { title: ko ? "이 지갑을 연결할 수 없어요." : "This wallet cannot be linked.", description: ko ? "지갑 연결 정보를 확인하려면 고객 지원에 문의해 주세요." : "Contact support to review your wallet connection." };
+  }
   if (error === LOGIN_READINESS_TIMEOUT) {
     return ({ ko: { title: "로그인 준비가 오래 걸리고 있어요.", description: "다시 확인하면 이 화면에서 로그인을 이어갈 수 있어요." }, mn: { title: "Login is taking longer than expected.", description: "Check again to continue logging in from this screen." }, en: { title: "Login is taking longer than expected.", description: "Check again to continue logging in from this screen." }, ...additionalLocales((translationLocale) => ({ title: localizedMessages.mbca39c0aeeae[translationLocale], description: localizedMessages.ma8df20d6ade0[translationLocale] })) })[locale];
   }
@@ -144,7 +154,7 @@ export function LoginPage({
 }: LoginPageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { ready, authenticated, user } = useByUsAuth();
+  const { ready, authenticated, user, logout } = useByUsAuth();
   const privyUserId = user?.id;
   // Privy mode only (AUTH_PROVIDER=privy): Google and Apple start in Privy and return here with privy_oauth_* parameters.
   const privy = usePrivyBridge();
@@ -403,6 +413,11 @@ export function LoginPage({
     SESSION_SYNCHRONIZATION_TIMEOUT,
     SESSION_SYNCHRONIZATION_FAILED,
   ].includes(sessionStateError ?? "");
+  const switchAccount = permanentSignupErrors.includes(sessionStateError ?? "");
+  const restartLogin = async () => {
+    try { await logout(); } catch { return; }
+    byUsSession.resetTransition();
+  };
   const sessionCopy = loginSessionCopy({
     locale,
     ready,
@@ -490,8 +505,8 @@ export function LoginPage({
           title={sessionCopy.title}
           description={sessionCopy.description}
           actions={sessionStateError ? (
-            <FanAction variant="neutral" onClick={sessionStateError === LOGIN_READINESS_TIMEOUT ? retryLoginReadiness : retrySessionSynchronization}>
-              {sessionStateError === LOGIN_READINESS_TIMEOUT
+            <FanAction variant="neutral" onClick={switchAccount ? restartLogin : sessionStateError === LOGIN_READINESS_TIMEOUT ? retryLoginReadiness : retrySessionSynchronization}>
+              {switchAccount ? locale === "ko" ? "다른 계정으로 로그인" : translate(locale, localizedMessages.m65e665466264, "Sign in with another account") : sessionStateError === LOGIN_READINESS_TIMEOUT
                 ? locale === "ko" ? "다시 확인" : translate(locale, localizedMessages.m4d9899fc905b, "Check again")
                 : locale === "ko" ? "다시 시도" : translate(locale, localizedMessages.m29ac680649cc, "Try again")}
             </FanAction>

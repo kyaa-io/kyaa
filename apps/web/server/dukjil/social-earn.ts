@@ -6,7 +6,7 @@ import { commentEarnOffersSchema, type CommentEarnOffers } from "@/features/fan-
 export type SocialEarnAction = "comment_like" | "comment_reply" | "friend_add" | "chat";
 
 /**
- * Asks the database to pay one social action. The database reads the fact itself (the like row, the reply, the accepted
+ * Asks the database to pay one social action. The database reads the fact itself (the like row, the reply, the requested
  * friendship, the sent message) and decides who is paid, the limits and the duplicates; this only names what just happened.
  * Never throws: the action already happened, so a payout failure must not fail it. Null when the call failed.
  */
@@ -27,6 +27,16 @@ export async function readCommentEarnOffers(deps: EarnDependencies, actor: strin
   } catch (error) {
     console.error("social_earn_offers_failed", error instanceof Error ? error.message : "unknown");
     return null;
+  }
+}
+
+/** Whether a friend request from the actor to that member would pay now. Never throws; false when the read failed, so the screen promises nothing. */
+export async function readFriendEarnOffer(deps: EarnDependencies, actor: string, profileId: string): Promise<boolean> {
+  try {
+    return (await deps.rpc("read_social_earn_friend_offer", { p_actor: actor, p_profile: profileId })) === true;
+  } catch (error) {
+    console.error("social_earn_offers_failed", error instanceof Error ? error.message : "unknown");
+    return false;
   }
 }
 

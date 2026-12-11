@@ -1,0 +1,15 @@
+{
+  "changes": [
+    "인증 목록에서 SNS 글 인증을 누르면 'SNS 글 인증' 화면이 열리고, 누른 그 인증으로 제출돼요.",
+    "전에는 옛 제출 화면이 열려, 거기서 올린 SNS 글 인증은 승인돼도 포인트를 받지 못했어요.",
+    "구매·영수증 인증도 목록에서 누르면 '멤버십·구매 인증' 화면이 열려요.",
+    "사진은 인증 목록과, 목록에서 인스타그램 글 인증을 눌러 열린 화면이에요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/benefits",
+  "images": [
+    "release-notes/images/2026-12-11-sns-post-proof-list-1440.png",
+    "release-notes/images/2026-12-11-sns-post-proof-screen-390.png",
+    "release-notes/images/2026-12-11-sns-post-proof-screen-1440.png"
+  ]
+}

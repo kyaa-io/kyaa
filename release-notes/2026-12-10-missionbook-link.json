@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "홈에서 미션북 보기를 누르거나 미션북 공지를 열면 덕질미션북 안내가 바로 열려요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/guide/dukjil",
+  "images": [
+    "release-notes/images/2026-12-10-missionbook-link.png"
+  ]
+}

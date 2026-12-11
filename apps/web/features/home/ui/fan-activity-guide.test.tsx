@@ -43,4 +43,10 @@ it("shows the guide on the special notice, the body on other notices, and partic
   expect(screen.getByText("원문 본문")).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: /최근 공지사항/ })).not.toBeInTheDocument();
   expect(document.querySelector("[data-home-notice-participation]")).toHaveAttribute("data-home-notice-participation", "another-notice");
+  expect(document.querySelector("[data-past-event-facts]")).toBeNull();
+  // 제보 199410: 지난 이벤트 카드가 여는 공지에는 카드에서 뺀 행사 정보가 제목과 본문 사이에 나온다.
+  rerender(<HomeNoticeDetailScreen locale="ko" notice={{ ...notice, slug: "kyaa-wave-bloomingbit-1029" }} others={[]} />);
+  const eventFacts = document.querySelector('[data-past-event-facts="kyaa-wave"]') as HTMLElement;
+  expect(eventFacts).toHaveTextContent("서울 용산 Dragon Hill Lodge");
+  expect((eventFacts.compareDocumentPosition(screen.getByText("원문 본문")) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
 });

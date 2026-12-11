@@ -98,6 +98,30 @@
     {
       "name": "wave-engagement-retention",
       "replacement": "wave-engagements"
+    },
+    {
+      "name": "dukjil-wire-retry",
+      "replacement": "dukjil-wire-retry"
+    },
+    {
+      "name": "dukjil-content-correction-retry",
+      "replacement": "dukjil-content-corrections"
+    },
+    {
+      "name": "fan-tier-bonus-retry",
+      "replacement": "fan-tier-bonus-retry"
+    },
+    {
+      "name": "home-ranking-daily",
+      "replacement": "home-rankings"
+    },
+    {
+      "name": "share-proof-capture-cleanup",
+      "replacement": "share-proof-capture-cleanup"
+    },
+    {
+      "name": "ad-click-id-retention",
+      "replacement": "ad-click-id-retention"
     }
   ],
   "maintenanceTasks": [
@@ -140,6 +164,36 @@
       "name": "wave-engagements",
       "rpc": "maintain_wave_engagements",
       "awsSchedule": "cron(23 * * * ? *)"
+    },
+    {
+      "name": "dukjil-wire-retry",
+      "rpc": "retry_dukjil_wire_failures",
+      "awsSchedule": "cron(1/5 * * * ? *)"
+    },
+    {
+      "name": "dukjil-content-corrections",
+      "rpc": "retry_dukjil_content_corrections",
+      "awsSchedule": "cron(2/5 * * * ? *)"
+    },
+    {
+      "name": "fan-tier-bonus-retry",
+      "rpc": "retry_fan_tier_bonus_grants",
+      "awsSchedule": "cron(3/5 * * * ? *)"
+    },
+    {
+      "name": "home-rankings",
+      "rpc": "ensure_home_rankings",
+      "awsSchedule": "cron(4/10 * * * ? *)"
+    },
+    {
+      "name": "share-proof-capture-cleanup",
+      "rpc": "request_share_proof_capture_cleanup",
+      "awsSchedule": "cron(19 4 * * ? *)"
+    },
+    {
+      "name": "ad-click-id-retention",
+      "rpc": "purge_expired_ad_click_ids",
+      "awsSchedule": "cron(39 * * * ? *)"
     }
   ]
 }

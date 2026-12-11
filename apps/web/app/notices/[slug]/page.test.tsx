@@ -25,7 +25,7 @@ beforeEach(() => { state.rpc.mockReset(); state.redirect.mockClear(); });
 
 describe("/notices/[slug]", () => {
   it("sends the mission book notice row to the mission book page, which carries its share and comments", async () => {
-    await expect(open("dukjil-missionbook", "en")).rejects.toThrow("NEXT_REDIRECT /follow?locale=en");
+    await expect(open("dukjil-missionbook", "en")).rejects.toThrow("NEXT_REDIRECT /guide/dukjil?locale=en");
     expect(state.rpc).not.toHaveBeenCalled();
   });
   it("shows an article card on a notice saved without one, with the same publish date and no write", async () => {

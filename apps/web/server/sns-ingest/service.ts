@@ -54,8 +54,8 @@ export function createSnsIngestService(deps: SnsIngestDeps) {
     if (post.videoThumbnail && !cover) return item("rejected", "IMAGE_HOST_NOT_ALLOWED");
     const images = post.images.map(image => allowedImageUrl(image.url));
     if (images.some(image => image === null)) return item("rejected", "IMAGE_HOST_NOT_ALLOWED");
-    // A photo post without a caption is titled with the source account only (source-only-content.md).
-    const source = { url: post.sourceUrl, title: !post.text.trim() && post.images.length ? `@${handle}` : "", text: post.text };
+    // A photo or video post without a caption is titled with the source account only (source-only-content.md).
+    const source = { url: post.sourceUrl, title: !post.text.trim() && (post.images.length || cover) ? `@${handle}` : "", text: post.text };
     let draft: ReturnType<typeof buildSourceOnlyLocalizations>;
     try { draft = buildSourceOnlyLocalizations({ source, images: [] }); } catch { return item("rejected", "SOURCE_TEXT_MISSING"); }
     const save = async (localizations: typeof draft) => savedSchema.parse(await deps.rpc("sns_ingest_save_draft", {

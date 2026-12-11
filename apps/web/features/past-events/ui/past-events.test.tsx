@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { PAST_EVENT_AD_IDS, PAST_EVENT_KEYS, PAST_EVENTS, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "../domain";
+import { PAST_EVENT_AD_IDS, PAST_EVENT_KEYS, PAST_EVENT_NOTICES, PAST_EVENTS, SHOWCASE_SHORTS, SPONSOR_BRANDS } from "../domain";
+import { APP_LOCALES } from "@/i18n/locales";
 
 const data = {
   events: PAST_EVENT_KEYS.map(key => ({ key, href: `/e/${key}`, status: key === "signup-raffle" ? "live" as const : "done" as const, count: { kind: "participants" as const, value: 58 } })),
@@ -11,6 +14,7 @@ vi.mock("@/features/groups/goods-menu", () => ({ useGoodsMenu: () => true }));
 
 const { PartnerStrip, PastEventsGrid } = await import("./past-events");
 const { GoodsShorts, SponsorBrands } = await import("./goods-showcase");
+const { PastEventFacts } = await import("./past-event-facts");
 
 it("제보 196513: 지난 이벤트 카드는 실제 사진만 쓰고 진행 상태(완료·Live)를 단다", () => {
   const { container } = render(<PastEventsGrid locale="ko" />);
@@ -27,6 +31,51 @@ it("제보 196513: 지난 이벤트 카드는 실제 사진만 쓰고 진행 상
     expect(Boolean(within(card).queryByRole("link", { name: /바이럴 숏츠 보기/ }))).toBe(["runmusic", "kyaa-wave"].includes(event.key));
   }
   expect(container.querySelectorAll("[data-past-event-viral]")).toHaveLength(2);
+});
+
+it("제보 199410: 카드에는 대표 수 한 줄만 있고 경품·방식 상세와 나머지 수는 없다", () => {
+  const { container } = render(<PastEventsGrid locale="ko" />);
+  for (const event of PAST_EVENTS) {
+    const card = container.querySelector(`[data-past-event="${event.key}"]`) as HTMLElement;
+    expect(card.querySelectorAll("[data-event-metric]")).toHaveLength(1);
+    expect(card.querySelector("[data-event-metric]")).toHaveAttribute("data-event-metric", "participants");
+  }
+  expect(container.textContent).not.toMatch(/스타벅스|안동참마요거트|로컬바이브|인스타|팔로우 · 리포스트/);
+  // 인스타 수치가 화면에 없으면 그 기준일도 적지 않는다.
+  expect(screen.queryByText(/인스타그램 .* 기준/)).toBeNull();
+});
+
+it("제보 199410: 같은 줄 카드는 다섯 행을 함께 써서 대표 수와 숏츠 링크가 같은 높이에 선다", () => {
+  // 화면 측정(390·1440, 13개 언어)은 브라우저에서 하고, 여기서는 그 정렬을 만드는 규칙이 빠지지 않았는지만 본다.
+  const css = readFileSync(join(process.cwd(), "features/past-events/ui/past-events.module.css"), "utf8");
+  const rule = (selector: string) => css.split("\n").find(line => line.startsWith(`${selector} {`)) ?? "";
+  for (const selector of [".item", ".card", ".main", ".panel"]) expect(rule(selector), selector).toContain("grid-template-rows: subgrid");
+  expect(rule(".item")).toContain("grid-row: span 5");
+  expect(rule(".viral")).toContain("grid-row: 5");
+  expect(css).toMatch(/\.eventRail ul \{[^}]*grid-template-rows: repeat\(5, auto\)/);
+});
+
+it("제보 199410: 카드가 여는 공지 화면에는 공지 본문에 없는 것만 선택 언어로 나온다", () => {
+  const facts = (noticeSlug: string, locale: "ko" | "ru" = "ko") => {
+    const { container, unmount } = render(<PastEventFacts locale={locale} noticeSlug={noticeSlug} />);
+    const text = [...container.querySelectorAll("p")].map(line => line.textContent);
+    unmount();
+    return text;
+  };
+  // 공지 본문에 없는 것: 로컬바이브 티켓·인스타 좋아요 수(RUN&MUSIC), 장소(kyaa wave), 인스타 좋아요 수(뱅크시).
+  expect(facts("event-runmusic-winners")).toEqual(["티켓 로컬바이브", "인스타 좋아요 14K", "인스타그램 2026.11.28 기준"]);
+  expect(facts("kyaa-wave-bloomingbit-1029")).toEqual(["서울 용산 Dragon Hill Lodge"]);
+  expect(facts("event-elina-banksy")).toEqual(["인스타 좋아요 16K", "인스타그램 2026.11.28 기준"]);
+  expect(facts("kyaa-wave-bloomingbit-1029", "ru")[0]).toBe("Dragon Hill Lodge, Йонсан, Сеул");
+  // 경품 수량이 본문에 다 있는 공지와 행사와 무관한 공지에는 줄이 없다.
+  expect(facts("event-kyaa-wave-fanpage")).toEqual([]);
+  expect(facts("another-notice")).toEqual([]);
+  // 본문이 이미 적는 경품 수량·당첨 수·참석 수는 어느 공지의 줄에도 다시 나오지 않는다(4회차 감독 결정).
+  for (const slug of Object.values(PAST_EVENT_NOTICES).flat()) for (const locale of APP_LOCALES) {
+    const { container, unmount } = render(<PastEventFacts locale={locale} noticeSlug={slug} />);
+    expect(container.textContent, `${slug} ${locale}`).not.toMatch(/89|104|60|\b1[05]\b|\b20\b|84|\b3\b/);
+    unmount();
+  }
 });
 
 it("제보 196513·196554: 출연 숏츠·릴스는 광고 릴스와 지정된 행사 게시물을 실제 주소와 썸네일로 새 창에 잇는다", () => {

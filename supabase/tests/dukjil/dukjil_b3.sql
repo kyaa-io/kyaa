@@ -660,7 +660,8 @@ declare f text; fns text[] := array['public.cheer_dukjil_favorite(uuid)', 'publi
   'public.authorize_share_proof_image_read(uuid,uuid,uuid,text)', 'public.read_page_insta_repost_queue(uuid,uuid,text,timestamp with time zone,integer)', 'public.record_dukjil_action(uuid,uuid,text,text,uuid,jsonb)', 'public.observe_fan_tiers(uuid,public.content_locale)',
   'public.submit_fan_share_proof(uuid,uuid,text,text,text,boolean)', 'public.pay_fan_share_proof(uuid,uuid,uuid,jsonb)', 'public.list_fan_share_proofs(uuid,uuid)',
   'public.revoke_fan_share_proof(uuid,uuid,uuid,text)', 'public.read_owned_group_wallet_history(uuid,integer)', 'public.read_dukjil_today(uuid,uuid)',
-  'public.read_admin_share_proofs(uuid,uuid,text,timestamp with time zone,integer)'];
+  'public.read_admin_share_proofs(uuid,uuid,text,timestamp with time zone,integer)',
+  'public.retry_fan_tier_bonus_grants(integer)', 'public.request_share_proof_capture_cleanup()'];
   p record; caught boolean;
 begin
   foreach f in array fns loop

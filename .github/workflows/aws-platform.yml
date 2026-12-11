@@ -135,10 +135,10 @@ jobs:
           cfn-lint --region us-east-1 --template infrastructure/aws/platform/edge-security.json
       - name: Test release and notice safeguards
         if: env.RELEASE_ENV != 'dev'
-        run: node --test scripts/aws-release*.test.mjs scripts/deployment-notices.test.mjs scripts/dev-deployment-notices.test.mjs scripts/aws-wave-release.test.mjs
+        run: node --test scripts/aws-release*.test.mjs scripts/deployment-notices.test.mjs scripts/dev-deployment-notices.test.mjs scripts/hotfix-record-only.test.mjs scripts/aws-wave-release.test.mjs
       - name: Test dev deployment safeguards
         if: env.RELEASE_ENV == 'dev'
-        run: node --test scripts/dev-deployment-notices.test.mjs
+        run: node --test scripts/dev-deployment-notices.test.mjs scripts/hotfix-record-only.test.mjs
       - name: Validate promotion run sources
         if: env.RELEASE_ENV != 'dev'
         run: |

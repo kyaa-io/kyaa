@@ -74,6 +74,7 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
 
     for (const locale of APP_LOCALES) {
       const html = renderToStaticMarkup(<DukjilGuideContent locale={locale} model={model} />);
+      expect(html.match(/<h1\b/g)).toHaveLength(1);
       const text = (key: string) => ruleBlock(html, key);
       const rules = catalog.rules as Record<string, Record<string, unknown>>;
       expect(text("post")).toContain(`${rules.post.points}`);
@@ -125,6 +126,7 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
 
   it("marks the stamp step as coming soon only while the active policy has no proof rule", async () => {
     const open = renderToStaticMarkup(<JjinfanGuideContent locale="ko" model={buildGuideModel(await fetchCatalog(rawPolicy()))} />);
+    expect(open.match(/<div><dt>[^<]+<\/dt><dd>[^<]+<\/dd><\/div>/g)).toHaveLength(12);
     // Only the kyaa_payment card is marked while proof is open (its sentence plus its badge); the stamp step and the proof section are not.
     expect(open.split("준비 중").length - 1).toBe(2);
     const withoutProof = rawPolicy();
@@ -215,7 +217,7 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     viewerState.current = { status: "guest" };
     expect(cta("jjinfan")).toContain("로그인하고 시작하기");
     expect(cta("jjinfan")).toContain("returnTo=%2Fguide%2Fjjinfan%3Flocale%3Dko");
-    expect(cta("dukjil")).toContain("returnTo=%2Ffollow%3Flocale%3Dko");
+    expect(cta("dukjil")).toContain("returnTo=%2Fguide%2Fdukjil%3Flocale%3Dko");
     viewerState.current = { status: "member", creator: null, progress: null };
     expect(cta("jjinfan")).toContain('data-guide-cta="mission-book" href="/celebrities?locale=ko"');
     viewerState.current = { status: "member", creator: { slug: "kyaa-star", name: "카야", passportId: id }, progress: { filled: 6, total: 9 } };
@@ -333,7 +335,11 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     viewerState.current = { status: "guest" };
     const model = buildGuideModel(await fetchCatalog(rawPolicy()));
     const ko = renderToStaticMarkup(<DukjilGuideContent locale="ko" model={model} />);
-    expect(ko).not.toContain("<h1");
+    expect(ko).toContain('<h1 id="dukjil-guide-title"');
+    expect(ko).toContain('id="first-reaction"');
+    const embedded = renderToStaticMarkup(<DukjilGuideContent embedded locale="ko" model={model} />);
+    expect(embedded).toContain('<h2 id="dukjil-guide-title"');
+    expect(embedded).not.toContain('id="first-reaction"');
     expect(ko).toContain("<h2");
     expect(ko).toContain("덕질미션북");
     expect(ko).toContain("1회 10 마일리지(10연속 100 마일리지)로 응모해요. 마일리지는 출석·글·응원·광고 시청 등으로 모을 수 있어요.");
@@ -358,7 +364,7 @@ describe("dukjil guide figures match /api/dukjil/catalog", () => {
     for (const locale of APP_LOCALES) {
       const html = renderToStaticMarkup(<DukjilGuideContent locale={locale} model={model} />);
       expect(html).not.toMatch(/dkg[A-Z]|\{\d\}/);
-      expect(html).not.toContain("<h1");
+      expect(html).toContain('<h1 id="dukjil-guide-title"');
       expect(html).not.toMatch(/step-[a-z]+\.webp/);
       expect(html).toContain(formatMileage(10, locale));
       expect(html).toContain(formatMileage(100, locale));

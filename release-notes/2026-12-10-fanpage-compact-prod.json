@@ -1,0 +1,5 @@
+{
+  "changes": ["팬페이지에서 SNS 아이콘이 작아졌고, 브랜드와 방송을 게시판처럼 한 줄씩 살펴볼 수 있어요.", "예시 데이터로 만든 확인용 화면입니다."],
+  "path": "/leeyoonmi",
+  "images": ["release-notes/images/2026-12-10-fanpage-compact-prod.png"]
+}

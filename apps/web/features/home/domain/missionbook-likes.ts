@@ -1,6 +1,5 @@
 /**
- * 덕질미션북은 /follow 이벤트 화면 아래에 붙는다(/guide/dukjil 은 /follow 로 넘긴다). 미션북의 공유·댓글은 안내 게시판 글 하나(home_notices.slug)에 붙는다.
- * 같은 글이 안내 게시판 목록에도 보이고, 그 상세 주소도 /follow 로 보낸다(app/notices/[slug]/page.tsx).
+ * 미션북 공지는 /guide/dukjil에서 열리고 공유·댓글은 같은 공지에 기록한다.
  * 좋아요는 안내 글이 아니라 X 오픈 이벤트의 좋아요 하나다(followEventSlug 크리에이터 좋아요, 1인 1회). 싫어요는 없다.
  */
 export const MISSIONBOOK_NOTICE_SLUG = "dukjil-missionbook";

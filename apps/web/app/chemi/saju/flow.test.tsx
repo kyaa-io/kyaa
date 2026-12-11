@@ -1,3 +1,4 @@
+import { renderToString } from "react-dom/server";
 import { act, cleanup, fireEvent, render, waitFor, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { showFanToast } from "@/components/fan-ui/fan-toast";
@@ -382,4 +383,9 @@ it("잠긴 시주에서 자정을 입력하면 기존 출생 정보를 보존하
     expect(screen.getByText("사주 여덟 글자")).toBeVisible();
     expect(screen.queryByRole("button", { name: "태어난 시간 넣기" })).toBeNull();
   }, { timeout: 4000 });
+});
+
+it("renders the selected favorite before hydration", () => {
+  const html = renderToString(<SajuFlow locale="ko" initialCharacter="yuna" birthCopy={koCatalog.myBirth} />);
+  expect(html).toContain("saju-yuna-v1.webp");
 });

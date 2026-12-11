@@ -20,7 +20,7 @@ export type Slot = "loading" | "locked" | "missing" | number;
 
 /** From 10,000 the MY card shows the short form (1.2만, 12K; exact numbers stay in 덕질) so three numbers fit one line at 390. */
 const COMPACT_FROM = 10_000;
-function Value({ locale, slot, unit, coin = false, mileage = false, compact = false, className = styles.value }: { locale: AppLocale; slot: Slot; unit?: string; coin?: boolean; mileage?: boolean; compact?: boolean; className?: string }) {
+function Value({ locale, slot, unit, coin = false, mileage = false, compact = false, delta = 0, className = styles.value }: { locale: AppLocale; slot: Slot; unit?: string; coin?: boolean; mileage?: boolean; compact?: boolean; delta?: number; className?: string }) {
   const showMileageCoin = useMileageDisplay() && mileage;
   if (slot === "loading") return <dd className={className}><FanSkeleton width={72} height={32} /></dd>;
   if (slot === "locked") return <dd className={className}><FanLockedValue locale={locale} /></dd>;
@@ -32,22 +32,30 @@ function Value({ locale, slot, unit, coin = false, mileage = false, compact = fa
   // 대표 11/29 195363: beside the coin only the number shows; the unit stays in the spoken name.
   const withCoin = coin || showMileageCoin;
   const spokenAmount = mileage && (withCoin || isCompact) ? formatMileage(slot, locale) : undefined;
-  return <dd className={className} aria-label={spokenAmount}>
+  // 제보 199427: the net change over the last 24 hours, as the rankings' triangle and a small number. Nothing when it is 0 or unknown.
+  // The spoken name carries the exact signed number; from 10,000 the shown number takes the short form so it stays on the number's line at 390.
+  const signedDelta = delta ? `${delta > 0 ? "+" : "−"}${Math.abs(delta).toLocaleString(locale)}` : undefined;
+  const shownDelta = Math.abs(delta) >= COMPACT_FROM ? new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(Math.abs(delta)) : Math.abs(delta).toLocaleString(locale);
+  return <dd className={className} aria-label={spokenAmount && signedDelta ? `${spokenAmount}, ${signedDelta}` : spokenAmount}>
     {withCoin && <img className={showMileageCoin ? styles.mileageCoin : undefined} src={POINT_COIN_SRC} width={20} height={20} alt="" aria-hidden="true" />}
     {number}
     {mileage
       ? !withCoin && <span className={styles.unit}>{formatMileage(slot, locale, "auto", "unit")}</span>
       : unit && <span className={styles.unit}>{unit}</span>}
+    {signedDelta && <span className={styles.delta} data-points-delta={delta > 0 ? "up" : "down"}>
+      <svg aria-hidden="true" width="7" height="6" viewBox="0 0 10 8"><path d={delta > 0 ? "M5 0 10 8H0z" : "M5 8 0 0h10z"} fill="currentColor" /></svg>
+      {shownDelta}
+    </span>}
   </dd>;
 }
 
 /** Two balance cells: points with the coin, group tickets. */
-export function WalletBalances({ locale, points, tickets, summary = false }: { locale: AppLocale; points: Slot; tickets: Slot; summary?: boolean }) {
+export function WalletBalances({ locale, points, tickets, summary = false, pointsDelta }: { locale: AppLocale; points: Slot; tickets: Slot; summary?: boolean; pointsDelta?: number }) {
   const w = walletCopy(locale), h = walletHelpCopy(locale, useMileageDisplay());
   const ticketLabel = locale === "ko" ? (summary ? "보유 응모권" : "응모권") : w.tickets;
   const showTicketHistory = summary && typeof tickets === "number" && tickets > 0;
-  return <dl className={styles.balances}>
-    <div className={styles.balance} data-summary="points"><dt className={styles.label}><span>{w.points}</span>{!summary && <HelpHint label={h.label} text={h.points} />}</dt><Value locale={locale} slot={points} mileage coin /></div>
+  return <dl className={styles.balances} data-summary={summary || undefined}>
+    <div className={styles.balance} data-summary="points"><dt className={styles.label}><span>{w.points}</span>{!summary && <HelpHint label={h.label} text={h.points} />}</dt><Value locale={locale} slot={points} mileage coin delta={pointsDelta} /></div>
     <div className={styles.balance}><dt className={styles.label}><RewardIcon kind="ticket" alt="" width={20} height={20} />{showTicketHistory ? <Link className={styles.ticketHistory} data-held-tickets href={`/my/raffles?locale=${locale}`}>{ticketLabel}</Link> : <span>{ticketLabel}</span>}{!summary && <HelpHint label={h.label} text={h.tickets} />}</dt><Value locale={locale} slot={tickets} unit={locale === "ko" ? "장" : undefined} /></div>
   </dl>;
 }

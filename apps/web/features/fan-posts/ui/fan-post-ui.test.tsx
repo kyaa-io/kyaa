@@ -22,7 +22,7 @@ const state = vi.hoisted(() => ({
   returnTo: null as string | null,
   post: {} as Record<string, unknown>,
   comments: [] as Record<string, unknown>[],
-  commentPages: {} as Record<string, { items: Record<string, unknown>[]; nextCursor: string | null }>,
+  commentPages: {} as Record<string, { items: Record<string, unknown>[]; nextCursor: string | null; earn?: { like: string[]; reply: string[] } }>,
   pages: {} as Record<string, { items: Record<string, unknown>[]; nextCursor: string | null }>,
 }));
 
@@ -382,6 +382,19 @@ describe("fan post UI navigation and context", () => {
     expect(state.request).toHaveBeenCalledWith(`/api/posts/${state.post.id}`, "DELETE");
   });
 
+  it("draws the reply +1 only where the server said a reply would pay; with no answer (the read failed) it promises nothing", () => {
+    const comment = { id: "20000000-0000-4000-8000-000000000002", postId: state.post.id, parentId: null, body: "Another member's comment", revision: 1, author: { nickname: "Alex", avatarUrl: "/images/avatars/heart-pink.webp" }, createdAt: "2026-09-26T01:00:00Z", isOwner: false };
+    const badge = () => document.getElementById(`comment-${comment.id}`)!.querySelector("[data-earn-badge]");
+    state.commentPages = { first: { items: [comment], nextCursor: null, earn: { like: [], reply: [comment.id] } } };
+    const offered = render(<FanPostDetail postId={state.post.id as string} locale="en" />);
+    expect(badge()).toHaveTextContent("+1"); offered.unmount();
+    state.commentPages = { first: { items: [comment], nextCursor: null } };
+    const unanswered = render(<FanPostDetail postId={state.post.id as string} locale="en" />);
+    expect(badge()).toBeNull(); unanswered.unmount();
+    state.commentPages = { first: { items: [comment], nextCursor: null, earn: { like: [], reply: [] } } };
+    render(<FanPostDetail postId={state.post.id as string} locale="en" />);
+    expect(badge()).toBeNull();
+  });
   it("describes the reply target and restores focus when reply is cancelled", async () => {
     state.comments = [{
       id: "20000000-0000-4000-8000-000000000002",

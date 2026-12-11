@@ -12,5 +12,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
  const { locale } = await searchParams;
  const resolved = missionLocale(locale, (await headers()).get('accept-language') ?? '');
  const model = await loadGuideModel(resolved);
- return <FanAppFrame locale={resolved} currentPath={followEventPath} mainId="x-mission-main"><FollowMission locale={resolved} event={followEvent} below={<div className={guideStyles.page}><DukjilGuideContent locale={resolved} model={model} /></div>} /></FanAppFrame>;
+ return <FanAppFrame locale={resolved} currentPath={followEventPath} mainId="x-mission-main"><FollowMission locale={resolved} event={followEvent} below={<div className={guideStyles.page}><DukjilGuideContent embedded locale={resolved} model={model} returnPath={followEventPath} /></div>} /></FanAppFrame>;
 }

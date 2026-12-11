@@ -104,7 +104,7 @@ export function GroupBenefitsScreen({locale,initialHeart=null,signedOut=false,ba
 }
 function GoodsMileage({locale,signedOut}:{locale:AppLocale;signedOut:boolean}){
  const auth=useGroupRequest();
- const wallet=useGroupResource(auth.ready&&auth.authenticated?'/api/me/wallet':null,parseWallet);
+ const wallet=useGroupResource(auth.ready&&auth.authenticated?'/api/me/wallet?delta=24h':null,parseWallet);
  useEffect(()=>{
    window.addEventListener(GROUP_WALLET_CHANGED_EVENT,wallet.retry);
    return ()=>window.removeEventListener(GROUP_WALLET_CHANGED_EVENT,wallet.retry);
@@ -114,7 +114,7 @@ function GoodsMileage({locale,signedOut}:{locale:AppLocale;signedOut:boolean}){
  const copy=walletCopy(locale);
  return <FanSurface as="div" data-wallet-card="goods" aria-busy={state==='loading'&&!wallet.data}>
    {state==='missing'&&!wallet.data&&<p role="status" className={styles.walletError}>{copy.error} <FanAction variant="text" onClick={wallet.retry}>{copy.retry}</FanAction></p>}
-   <WalletBalances locale={locale} points={wallet.data?.points??state} tickets={wallet.data?.tickets??state} summary/>
+   <WalletBalances locale={locale} points={wallet.data?.points??state} tickets={wallet.data?.tickets??state} pointsDelta={wallet.data?.pointsDelta24h} summary/>
  </FanSurface>;
 }
 /** Where every signed-out action goes: the app's login (the /login modal route), back to this tab. */

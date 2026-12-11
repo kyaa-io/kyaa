@@ -1,0 +1,8 @@
+{
+  "changes": [
+    "덕질미션북에서 바로 좋아요를 누를 수 있어요. X 오픈 이벤트에서 이미 누른 좋아요도 함께 반영돼요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/guide/dukjil",
+  "images": ["release-notes/images/2026-12-10-missionbook-guide.png"]
+}

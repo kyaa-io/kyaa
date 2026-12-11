@@ -41,7 +41,7 @@ export default async function SajuPage({
             <ReadingCreatorPicker content="saju" locale={locale} />
           ) : (
             <SajuTxProvider locale={locale} pack={sajuPack}>
-              <SajuFlow locale={locale} birthCopy={birthCopy} restoring={restoring} />
+              <SajuFlow initialCharacter={params.c} locale={locale} birthCopy={birthCopy} restoring={restoring} />
             </SajuTxProvider>
           )}
         </FanContentContainer>

@@ -1,3 +1,4 @@
+import { renderToString } from "react-dom/server";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -74,7 +75,7 @@ it("asks guests to log in instead of requesting a reading", async () => {
   const request = vi.fn(async () => Response.json({ participation: null }));
   vi.stubGlobal("fetch", request);
   render(<FortuneFlow locale="ko" />);
-  fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
+  fireEvent.click(screen.getByRole("button", { name: "로그인 후 계속" }));
   expect(await screen.findByText("운세를 보려면 로그인해 주세요.")).toBeVisible();
   expect(request.mock.calls.flat()).not.toContain("/api/chemi/readings");
 });
@@ -479,4 +480,9 @@ it("lays each creator's photo-to-character video, shipped as an MP4 and WebM pai
     view.unmount();
   }
   vi.restoreAllMocks();
+});
+
+it("renders the selected favorite before hydration", () => {
+  const html = renderToString(<FortuneFlow locale="ko" initialCharacter="yuna" />);
+  expect(html).toContain("fortune-yuna-v2.webp");
 });
