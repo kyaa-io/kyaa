@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { showFanToast } from "@/components/fan-ui/fan-toast";
 import { FortuneFlow } from "./flow";
@@ -524,6 +524,42 @@ it("shows the entrance line when the video fails to load", async () => {
   await waitFor(() => expect(introCard(view)).not.toHaveAttribute("data-intro-hold"));
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+it("shows the entrance line at once when play() is refused, and never lets a late video cover the art afterwards", async () => {
+  stubIntroEnvironment();
+  window.history.replaceState(null, "", "/chemi/fortune?c=elina");
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.reject(new DOMException("blocked", "NotAllowedError")));
+  const view = render(<FortuneFlow locale="ko" />);
+  await waitFor(() => expect(introCard(view)).not.toHaveAttribute("data-intro-hold"));
+  const video = view.container.querySelector("video[data-once]")!;
+  fireEvent(video, new Event("playing"));
+  expect(video).not.toHaveAttribute("data-playing");
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+it("shows the entrance line after the start wait when the video is slow, and a late playing event does not bring the photo back", async () => {
+  stubIntroEnvironment({ autoplay: false });
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => new Promise(() => {}));
+  vi.useFakeTimers({ shouldAdvanceTime: false });
+  try {
+    window.history.replaceState(null, "", "/chemi/fortune?c=yuna");
+    const view = render(<FortuneFlow locale="ko" />);
+    await act(async () => {});
+    expect(introCard(view)).toHaveAttribute("data-intro-hold");
+    await act(async () => { vi.advanceTimersByTime(2400); });
+    expect(introCard(view)).toHaveAttribute("data-intro-hold");
+    await act(async () => { vi.advanceTimersByTime(200); });
+    expect(introCard(view)).not.toHaveAttribute("data-intro-hold");
+    const video = view.container.querySelector("video[data-once]")!;
+    await act(async () => { video.dispatchEvent(new Event("playing")); });
+    expect(video).not.toHaveAttribute("data-playing");
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  }
 });
 
 it("keeps the entrance line hidden while the photo-to-character video plays, then shows it once the video ends", async () => {

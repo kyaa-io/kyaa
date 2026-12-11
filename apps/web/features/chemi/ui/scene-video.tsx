@@ -42,6 +42,15 @@ function Playback({ src, mobileOnly, once, paused, freezeFrame, objectPosition, 
     let visible = false;
     let failed = false;
     let revision = 0;
+    let startTimer: number | undefined;
+    // 이 영상이 더는 그림을 덮지 않기로 한 상태. 멈추고, 뒤늦게 오는 `playing` 도 받지 않는다.
+    const giveUp = () => {
+      failed = true;
+      window.clearTimeout(startTimer);
+      video.pause();
+      setPlaying(false);
+      settle();
+    };
     const update = () => {
       const attempt = ++revision;
       const skipped = failed || (motion.matches && freezeFrame === undefined) || (mobileOnly && wide.matches) ||
@@ -60,7 +69,12 @@ function Playback({ src, mobileOnly, once, paused, freezeFrame, objectPosition, 
         if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) setPlaying(true);
         return;
       }
-      video.play()?.catch(() => { if (revision === attempt) setPlaying(false); });
+      video.play()?.catch(() => {
+        if (revision !== attempt) return;
+        setPlaying(false);
+        // 재생을 거절당했으면 타이머까지 기다리지 않고 바로 알린다.
+        if (settleRef.current) giveUp();
+      });
     };
     const sizeLoop = () => {
       if (!video.videoWidth || !src.startsWith("/chemi/video/")) return;
@@ -69,8 +83,9 @@ function Playback({ src, mobileOnly, once, paused, freezeFrame, objectPosition, 
       video.style.setProperty("--loop-height", `${video.videoHeight * scale}px`);
     };
     window.addEventListener("resize", sizeLoop);
-    const startTimer = once && onSettle ? window.setTimeout(settle, startWaitMs) : undefined;
+    if (once && onSettle) startTimer = window.setTimeout(giveUp, startWaitMs);
     const start = () => {
+      if (failed) return;
       window.clearTimeout(startTimer);
       sizeLoop();
       setPlaying(true);
