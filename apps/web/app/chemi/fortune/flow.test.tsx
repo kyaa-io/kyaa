@@ -1,6 +1,4 @@
 import { renderToString } from "react-dom/server";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { showFanToast } from "@/components/fan-ui/fan-toast";
@@ -458,8 +456,8 @@ it("writes the result body in the chosen favorite's voice (DF-FORT-001)", async 
   for (const line of lines) expect(line).not.toMatch(/일진|일간|식신/);
 });
 
-it("lays each creator's photo-to-character video, shipped as an MP4 and WebM pair, over the entrance art", async () => {
-  // SceneVideo 는 보일 때만 주소를 싣는다.
+it("shows only the cloud illustration on the entrance, never the creator's photo, for every creator", async () => {
+  // 사진에서 그림으로 바뀌는 영상은 첫 몇 초 동안 실내 사진을 보여 '구름에 올라왔다' 대사와 어긋났다. 입장 화면에는 영상을 두지 않는다.
   vi.stubGlobal("IntersectionObserver", class {
     constructor(private callback: IntersectionObserverCallback) {}
     observe() { this.callback([{ isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver); }
@@ -467,16 +465,12 @@ it("lays each creator's photo-to-character video, shipped as an MP4 and WebM pai
     unobserve() {}
   });
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
-  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
-  vi.spyOn(HTMLMediaElement.prototype, "canPlayType").mockReturnValue("maybe");
-  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ participation: null })));
-  for (const [character, file] of [["changha", "changha-photo-to-character-v1"], ["elina", "elina-photo-to-character-v2"], ["yuna", "yuna-photo-to-character-v2"]]) {
+  for (const [character, art] of [["changha", "fortune-changha-gat-v3.webp"], ["elina", "fortune-elina-v2.webp"], ["yuna", "fortune-yuna-v2.webp"]]) {
     window.history.replaceState(null, "", `/chemi/fortune?c=${character}`);
     const view = render(<FortuneFlow locale="ko" />);
-    const base = `/public-assets/cms-assets/chemi/video/${file}`;
-    await waitFor(() => expect(view.container.querySelector("video[data-once]")?.getAttribute("src")).toBe(`${base}.mp4`));
-    for (const ext of [".mp4", ".webm"]) expect(existsSync(join(__dirname, "../../../public", base + ext)), base + ext).toBe(true);
+    await waitFor(() => expect(view.container.querySelector(`picture img[src="/chemi/fortune/${art}"]`)).not.toBeNull());
+    expect(view.container.querySelector("video")).toBeNull();
     view.unmount();
   }
   vi.restoreAllMocks();

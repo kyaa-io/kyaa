@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "휴대폰에서 오늘의 운세 첫 화면을 열면 처음 몇 초 동안 실내 인물 사진이 나오던 것을 없앴어요.",
+    "이제 ‘구름에 올라왔다’는 대사와 맞게 구름 위 원화가 처음부터 보여요.",
+    "내일 운세 제목 아래 그림에서 창하의 얼굴 오른쪽이 잘리던 것을 고쳤어요. 창하·엘리나·유나 모두 얼굴이 전부 보여요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/fortune",
+  "images": [
+    "release-notes/images/2026-12-11-chemi-fortune-enter-390.png",
+    "release-notes/images/2026-12-11-chemi-fortune-tomorrow-1440.png"
+  ]
+}
