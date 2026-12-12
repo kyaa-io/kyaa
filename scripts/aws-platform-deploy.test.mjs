@@ -715,11 +715,11 @@ test('web heap limit is one NODE_OPTIONS entry driven by WebHeapLimitMb, never t
   for (const ok of [0, 512, 1536, 1792]) { c.parameters.WebHeapLimitMb = ok; validateConfig(c, t); }
   for (const bad of [100, 511, 1793, 3072, 'abc']) { c.parameters.WebHeapLimitMb = bad; assert.throws(() => validateConfig(c, t), /WebHeapLimitMb|Invalid WebHeapLimitMb/); }
   const p = config('environment', 'prod');
-  for (const ok of [0, 512, 3072]) { p.parameters.WebHeapLimitMb = ok; validateConfig(p, t); }
-  for (const bad of [511, 3073]) { p.parameters.WebHeapLimitMb = bad; assert.throws(() => validateConfig(p, t), /WebHeapLimitMb|Invalid WebHeapLimitMb/); }
+  for (const ok of [0, 512, 1792, 2048]) { p.parameters.WebHeapLimitMb = ok; validateConfig(p, t); }
+  for (const bad of [511, 2049, 3072]) { p.parameters.WebHeapLimitMb = bad; assert.throws(() => validateConfig(p, t), /WebHeapLimitMb|Invalid WebHeapLimitMb/); }
 });
 
-test('next formal deploy renders the live production web task: 4096 MB memory and NODE_OPTIONS max-old-space-size 3072, dev without NODE_OPTIONS', async () => {
+test('next formal deploy renders the live production web task: 4096 MB memory and NODE_OPTIONS max-old-space-size 1792, dev without NODE_OPTIONS', async () => {
   const t = await loadTemplate('environment');
   const resolved = (environment, mutate = () => {}) => {
     const c = config('environment', environment);
@@ -729,10 +729,10 @@ test('next formal deploy renders the live production web task: 4096 MB memory an
     return { values, memory: resolveTemplate(renderTemplate(c, t), values).Memory, options: task.Environment.filter((e) => e.Name === 'NODE_OPTIONS') };
   };
   const prod = resolved('prod');
-  assert.equal(prod.values.WebHeapLimitMb, '3072');
+  assert.equal(prod.values.WebHeapLimitMb, '1792');
   assert.equal(prod.memory, '4096');
-  assert.deepEqual(prod.options, [{ Name: 'NODE_OPTIONS', Value: '--max-old-space-size=3072' }]);
-  const prodExplicit = resolved('prod', (c) => { c.parameters.WebHeapLimitMb = 3072; });
+  assert.deepEqual(prod.options, [{ Name: 'NODE_OPTIONS', Value: '--max-old-space-size=1792' }]);
+  const prodExplicit = resolved('prod', (c) => { c.parameters.WebHeapLimitMb = 1792; });
   assert.deepEqual(prodExplicit.options, prod.options);
   assert.deepEqual(resolved('prod', (c) => { c.parameters.WebHeapLimitMb = 2048; }).options, [{ Name: 'NODE_OPTIONS', Value: '--max-old-space-size=2048' }]);
   for (const environment of ['dev', 'staging']) {
