@@ -10,7 +10,8 @@
 [data-passport-book] .head, [data-passport-book] .pageHead h3 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [data-passport-book] .pageTitle { display: block; min-width: 0; overflow-wrap: anywhere; }
 [data-passport-book] .pageHead { min-height: 0; }
-[data-passport-book] .pageHead:has(nav) { min-height: var(--min-target); }
+/* 쪽 넘김 단추는 누르는 면 44px 그대로, 머리 줄은 28px로 두고 단추가 위아래 8px씩 줄 밖(칸 사이 여백)으로 걸친다. */
+[data-passport-book] .pageHead:has(nav) { min-height: 0; block-size: calc(var(--space-6) + var(--space-1)); }
 [data-passport-book] .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); }
 /* 768px부터 아홉 칸 한 줄로 한 쪽을 한눈에. */
 @media (min-width: 768px) { [data-passport-book] .slots { grid-template-columns: repeat(9, minmax(0, 1fr)); column-gap: var(--space-1); } }
@@ -29,6 +30,8 @@
 [data-passport-book] .check svg { width: 9px; height: 9px; }
 [data-passport-book] .slotDate { --passport-micro: var(--fan-metadata-size); color: var(--color-muted); }
 @media (width < 48rem) {
+  [data-passport-book] .page { gap: var(--space-3); }
+  [data-passport-book] .slots { row-gap: var(--space-1); }
   [data-passport-book] .slot { padding-block: 0; }
   [data-passport-book] .slot[data-kind] { grid-row: span 2; row-gap: var(--space-1); }
   [data-passport-book] .slotDate { position: absolute; top: 0; inset-inline-end: 0; grid-row: auto; }

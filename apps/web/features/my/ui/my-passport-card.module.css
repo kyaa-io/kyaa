@@ -126,11 +126,25 @@
 .myCard[data-passport-book-card] .progress { min-block-size:0; }
 .myCard[data-passport-book-card] .progress:empty { display:none; }
 .myCard[data-passport-book-card] .dataLine { gap:var(--space-1) var(--space-4); padding-block-start:var(--space-2); border-top-color:var(--color-line-subtle); }
-/* 휴대폰: 열린 여권은 카드 가운데에 두고, 패스포트를 바꾸는 묶음이 있으면 한 줄만큼 작게 해 첫 화면에 덕질 기록 아홉 칸이 든다. */
+/* 휴대폰(FB-1212-MY-PASSPORT-COMPACT-IMPL-R3, 시안 A): 다음 등급 막대가 있는 실제 계정·긴 이름·두 쪽 기록에서도 아홉 칸이 메시지 단추(716px) 위에 들게 줄인다.
+   - 패스포트를 바꾸는 줄(◀ 최애 4/14 ▶)은 시안 A처럼 여권 위에 두고, 그 줄의 알약이 이름을 말하므로 같은 이름의 제목 줄은 읽기 프로그램에만 남긴다.
+   - 등급 이름과 다음 등급 막대는 한 줄에 나란히 둔다(막대 글자가 길면 막대 칸 안에서 줄바꿈).
+   - 등급 이름과 막대가 나란히 서도록 막대 앞 장식 그림은 휴대폰에서 뺀다. 열린 여권은 카드 가운데 240px(바꾸는 줄이 있으면 200px). */
 @media (width < 48rem) {
-  .myCard[data-passport-book-card] .book { inline-size:min(100%, 280px); }
-  .myCard[data-passport-book-card] .switcher .book { inline-size:min(100%, 184px); }
+  .myCard[data-passport-book-card] .book { inline-size:min(100%, 240px); }
+  .myCard[data-passport-book-card] .switcher { grid-template-areas:"previous pick next" "book book book"; }
+  .myCard[data-passport-book-card] .switcher .book { inline-size:min(100%, 200px); }
+  .myCard[data-passport-book-card] .body:has([data-passport-switcher]) .facts h3 { position:absolute; inline-size:1px; block-size:1px; margin:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .myCard[data-passport-book-card] .facts h3 { flex-basis:100%; }
+  .myCard[data-passport-book-card] .facts > .progress { flex:1 1 calc(var(--space-12) * 3); min-width:0; align-self:center; }
+  .myCard[data-passport-book-card] .progress > * { grid-template-columns:minmax(0,1fr); }
+  .myCard[data-passport-book-card] .progress img { display:none; }
+  .myCard[data-passport-book-card] .dataLine { padding-block-start:var(--space-1); }
+  .myCard[data-passport-book-card] .dataLine > div { gap:0; }
 }
+/* 최애 알약: 줄이 좁으면 이름만 줄임표로 줄고(이전·다음 단추를 덮지 않음), 누르는 높이는 이 카드에서 44px을 넘긴다. */
+.pick > .creatorPick { flex:0 1 auto; }
+.pick > .creatorPick::after { inset-block:calc((100% - var(--min-target)) / 2 - var(--space-1) / 2); }
 @media (min-width:768px) {
   .myCard[data-passport-book-card] { padding:var(--space-5); }
   .myCard[data-passport-book-card] .dataLine { grid-template-columns:repeat(3,minmax(0,1fr)); }
