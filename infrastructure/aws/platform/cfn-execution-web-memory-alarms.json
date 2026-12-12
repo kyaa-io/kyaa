@@ -1,0 +1,205 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Lets the CloudFormation execution role manage the web memory metric filters and alarms (WebRss/WebHeapUsed) of one environment platform stack; administrator bootstrap, never run by CI",
+  "Rules": {
+    "SallylabOnly": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Equals": [
+              {
+                "Ref": "AWS::AccountId"
+              },
+              "996702758024"
+            ]
+          },
+          "AssertDescription": "Only the user-approved Sallylab account."
+        },
+        {
+          "Assert": {
+            "Fn::Equals": [
+              {
+                "Ref": "AWS::Region"
+              },
+              "ap-northeast-2"
+            ]
+          },
+          "AssertDescription": "Only Seoul."
+        }
+      ]
+    }
+  },
+  "Parameters": {
+    "Environment": {
+      "Type": "String",
+      "AllowedValues": [
+        "dev",
+        "staging",
+        "prod"
+      ]
+    },
+    "ExecutionRoleName": {
+      "Type": "String",
+      "Default": "",
+      "Description": "Existing CloudFormation execution role name; empty means byus-<Environment>-cfn-execution.",
+      "AllowedPattern": "(|[A-Za-z0-9+=,.@_-]{1,64})"
+    },
+    "PlatformStackName": {
+      "Type": "String",
+      "Default": "",
+      "Description": "Environment stack covered; empty means byus-<Environment>-platform.",
+      "AllowedPattern": "(|[A-Za-z][A-Za-z0-9-]{0,100})"
+    }
+  },
+  "Conditions": {
+    "CustomRoleName": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "ExecutionRoleName"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "CustomStackName": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "PlatformStackName"
+            },
+            ""
+          ]
+        }
+      ]
+    }
+  },
+  "Resources": {
+    "WebMemoryAlarmPolicy": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyName": {
+          "Fn::Sub": "byus-${Environment}-cfn-web-memory-alarms"
+        },
+        "Roles": [
+          {
+            "Fn::If": [
+              "CustomRoleName",
+              {
+                "Ref": "ExecutionRoleName"
+              },
+              {
+                "Fn::Sub": "byus-${Environment}-cfn-execution"
+              }
+            ]
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "WebLogsMetricFilters",
+              "Effect": "Allow",
+              "Action": [
+                "logs:PutMetricFilter",
+                "logs:DeleteMetricFilter",
+                "logs:DescribeMetricFilters"
+              ],
+              "Resource": [
+                {
+                  "Fn::Sub": [
+                    "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${Stack}-WebLogs-*",
+                    {
+                      "Stack": {
+                        "Fn::If": [
+                          "CustomStackName",
+                          {
+                            "Ref": "PlatformStackName"
+                          },
+                          {
+                            "Fn::Sub": "byus-${Environment}-platform"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "Fn::Sub": [
+                    "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${Stack}-WebLogs-*:*",
+                    {
+                      "Stack": {
+                        "Fn::If": [
+                          "CustomStackName",
+                          {
+                            "Ref": "PlatformStackName"
+                          },
+                          {
+                            "Fn::Sub": "byus-${Environment}-platform"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "Sid": "WebMemoryAlarms",
+              "Effect": "Allow",
+              "Action": [
+                "cloudwatch:DescribeAlarms",
+                "cloudwatch:PutMetricAlarm",
+                "cloudwatch:DeleteAlarms",
+                "cloudwatch:ListTagsForResource",
+                "cloudwatch:TagResource",
+                "cloudwatch:UntagResource"
+              ],
+              "Resource": [
+                {
+                  "Fn::Sub": [
+                    "arn:${AWS::Partition}:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:${Stack}-WebRssAlarm-*",
+                    {
+                      "Stack": {
+                        "Fn::If": [
+                          "CustomStackName",
+                          {
+                            "Ref": "PlatformStackName"
+                          },
+                          {
+                            "Fn::Sub": "byus-${Environment}-platform"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "Fn::Sub": [
+                    "arn:${AWS::Partition}:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:${Stack}-WebHeapUsedAlarm-*",
+                    {
+                      "Stack": {
+                        "Fn::If": [
+                          "CustomStackName",
+                          {
+                            "Ref": "PlatformStackName"
+                          },
+                          {
+                            "Fn::Sub": "byus-${Environment}-platform"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

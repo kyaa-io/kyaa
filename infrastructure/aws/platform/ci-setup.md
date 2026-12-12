@@ -353,3 +353,28 @@ aws cloudformation deploy --stack-name byus-<env>-cfn-alarm-sns \
 It attaches one inline policy to `byus-<env>-cfn-execution`, limited to topics named
 `byus-<env>-platform-AlarmTopic-*` in this account and region. CI never updates it.
 
+
+## Web memory alarms
+
+The environment stack publishes the web container's `memory_sample` log lines as
+CloudWatch metrics (`WebRssMetricFilter` for `rssMb`, `WebHeapUsedMetricFilter` for
+`heapUsedMb`) and alarms on them (`WebRssAlarm`, `WebHeapUsedAlarm`), so a filling web
+container is noticed before the task is killed. The CloudFormation execution role
+(`byus-<env>-cfn-execution`) lists only the resources that existed when it was created, so
+the first deploy that adds these four resources fails without `logs:PutMetricFilter`,
+`logs:DeleteMetricFilter`, `logs:DescribeMetricFilters` and the alarm actions including
+`cloudwatch:DeleteAlarms` (dev AWS platform release 48957909215, 2026-12-12).
+
+Before the release that carries them reaches an environment, the administrator applies
+`cfn-execution-web-memory-alarms.json` for that environment, in dev before prod (prod before
+the production rollout), for example:
+
+```sh
+aws cloudformation deploy --stack-name byus-<env>-cfn-web-memory-alarms \
+  --template-file infrastructure/aws/platform/cfn-execution-web-memory-alarms.json \
+  --parameter-overrides Environment=<env> --capabilities CAPABILITY_NAMED_IAM
+```
+
+It attaches one inline policy to `byus-<env>-cfn-execution`, limited to the log groups named
+`byus-<env>-platform-WebLogs-*` and the alarms named `byus-<env>-platform-WebRssAlarm-*` and
+`byus-<env>-platform-WebHeapUsedAlarm-*` in this account and region. CI never updates it.
