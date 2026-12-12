@@ -171,7 +171,7 @@
       "Default": 0,
       "MinValue": 0,
       "MaxValue": 2048,
-      "Description": "Node old-space heap limit in MB for the web container (NODE_OPTIONS --max-old-space-size). 0 keeps the Node default; otherwise 512 or more and below the task memory (dev/staging 2048 MB: at most 1792, prod 4096 MB shared with postgrest: at most 2048). The deploy script defaults prod to 1792."
+      "Description": "Node old-space heap limit in MB for the web container (NODE_OPTIONS --max-old-space-size). 0 keeps the Node default; otherwise 512 or more and below the task memory (dev/staging 2048 MB: at most 1792, prod 8192 MB shared with postgrest: at most 2048). The deploy script defaults prod to 1792."
     },
     "PostgrestPoolAcquisitionTimeoutSeconds": {
       "Type": "Number",
@@ -1065,7 +1065,7 @@
         "Memory": {
           "Fn::If": [
             "IsProduction",
-            "4096",
+            "8192",
             "2048"
           ]
         },
