@@ -2520,6 +2520,106 @@
         ]
       }
     },
+    "WebRssMetricFilter": {
+      "Type": "AWS::Logs::MetricFilter",
+      "Properties": {
+        "LogGroupName": {
+          "Ref": "WebLogs"
+        },
+        "FilterPattern": "{ $.event = \"memory_sample\" && $.rssMb = * }",
+        "MetricTransformations": [
+          {
+            "MetricNamespace": {
+              "Fn::Sub": "Byus/${Environment}/Web"
+            },
+            "MetricName": "WebRssMb",
+            "MetricValue": "$.rssMb",
+            "Unit": "Megabytes"
+          }
+        ]
+      }
+    },
+    "WebHeapUsedMetricFilter": {
+      "Type": "AWS::Logs::MetricFilter",
+      "Properties": {
+        "LogGroupName": {
+          "Ref": "WebLogs"
+        },
+        "FilterPattern": "{ $.event = \"memory_sample\" && $.heapUsedMb = * }",
+        "MetricTransformations": [
+          {
+            "MetricNamespace": {
+              "Fn::Sub": "Byus/${Environment}/Web"
+            },
+            "MetricName": "WebHeapUsedMb",
+            "MetricValue": "$.heapUsedMb",
+            "Unit": "Megabytes"
+          }
+        ]
+      }
+    },
+    "WebRssAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": {
+          "Fn::Sub": "Byus/${Environment}/Web"
+        },
+        "MetricName": "WebRssMb",
+        "Statistic": "Maximum",
+        "Period": 300,
+        "EvaluationPeriods": 2,
+        "Threshold": {
+          "Fn::If": [
+            "IsProduction",
+            6000,
+            1600
+          ]
+        },
+        "ComparisonOperator": "GreaterThanThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": [
+          {
+            "Ref": "AlarmTopic"
+          }
+        ],
+        "OKActions": [
+          {
+            "Ref": "AlarmTopic"
+          }
+        ]
+      }
+    },
+    "WebHeapUsedAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": {
+          "Fn::Sub": "Byus/${Environment}/Web"
+        },
+        "MetricName": "WebHeapUsedMb",
+        "Statistic": "Maximum",
+        "Period": 300,
+        "EvaluationPeriods": 2,
+        "Threshold": {
+          "Fn::If": [
+            "IsProduction",
+            1600,
+            1500
+          ]
+        },
+        "ComparisonOperator": "GreaterThanThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": [
+          {
+            "Ref": "AlarmTopic"
+          }
+        ],
+        "OKActions": [
+          {
+            "Ref": "AlarmTopic"
+          }
+        ]
+      }
+    },
     "UnhealthyTasksAlarm": {
       "Type": "AWS::CloudWatch::Alarm",
       "Properties": {
