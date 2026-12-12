@@ -114,10 +114,12 @@ type BookBodyProps = {
   details?: ReactNode;
   /** false: 아래에 같은 쪽의 9칸과 칸 수를 자세히 펼치는 화면(패스포트 상세)이라 도장 줄과 이번 쪽 칸 게이지를 그리지 않는다. */
   slots?: boolean;
+  /** 같은 카드 안에서 여권 그림·등급 정보 다음에 이어지는 덩어리(패스포트 상세의 덕질 기록). 1024px부터 정보 아래 오른쪽 칸에 선다. */
+  after?: ReactNode;
 };
 
 /** 여권 그림 · 등급 · 스탬프 게이지 · 미션북 9칸. MY의 패스포트 카드와 덕질 탭의 덕질 기록이 같은 부품을 쓴다. 카드 외곽(`.card`)은 부르는 쪽이 둔다. */
-export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierName, tierStep, book, href, bookLabel, locale, switcher, fallback = null, fallbackCount = 0, error = null, details = null, slots = true, compactProgress = false }: BookBodyProps) {
+export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierName, tierStep, book, href, bookLabel, locale, switcher, fallback = null, fallbackCount = 0, error = null, details = null, slots = true, compactProgress = false, after = null }: BookBodyProps) {
   const filled = book.page?.filled ?? null;
   const total = book.page?.slots.length ?? 9;
   const filledArt = filledSlotArt(book.page);
@@ -139,6 +141,7 @@ export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierNa
         {tierStep ? <div className={styles.progress}><FanCellGauge compact={compactProgress} icon={tierStep.icon} text={tierStep.text} label={tierStep.text} cells={tierStep.cells} filled={tierStep.filled} /></div> : null}
         {details}
       </div>
+      {after}
     </div>
     {!slots ? null : book.status === "ready" && book.page ? <ul className={styles.slots} data-passport-slots="">{book.page.slots.map((slot) => <SlotItem key={slot.slotNo} slot={slot} locale={locale} />)}</ul>
       : book.status === "loading" ? <div className={styles.slots} data-passport-slots="" aria-hidden="true">{Array.from({ length: 9 }, (_, index) => <span className={styles.slot} key={index}><FanSkeleton shape="circle" width={48} height={48} /><FanSkeleton width={40} height={12} /></span>)}</div>

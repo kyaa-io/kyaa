@@ -68,6 +68,17 @@ const detailPassport = {
   nextBenefit: null, display: { level: "브론즈", mintStatus: "대기" },
 };
 const scenario = view === "detail" ? "detail" : params.get("scenario") ?? "locked";
+const summaryWith = (count: number) => ({
+  profile: { nickname: fanName },
+  creators: Array.from({ length: count }, (_, index) => ({
+    celebrity: { slug: index === 0 ? "elina" : `creator-${index + 1}`, name: index === 0 ? creatorName : `크리에이터 ${index + 1}`, image: "/images/guest-home/kara-card.jpg", isPublic: true },
+    relationship: "passport" as const,
+    passport: { id: index === 0 ? detailPassport.id : id(200 + index), tier: "Bronze" as const, score: 0, remainingToNextTier: 10 },
+    ticketBalance: 0, firstReaction: null,
+  })),
+  live: { upcoming: [], history: [] }, rewards: { availableCount: 0, entries: 0, items: [] },
+  collection: { passportCount: count, stampCount: 0, collectibleCount: 0, recent: [] }, unreadNotificationCount: 0,
+});
 const proofItems = [
   { submissionId: id(50), proofType: "receipt", status: "rejected", revision: 2, reason: "0원 결제 내역은 대상이 아닙니다", publishConsent: false, amountVisible: false, submittedAt: "2026-11-01T00:00:00.000Z", reviewedAt: "2026-11-02T00:00:00.000Z" },
   { submissionId: id(51), proofType: "membership", status: "changes_requested", revision: 2, reason: "금액이 보이게 다시 올려 주세요", publishConsent: true, amountVisible: true, submittedAt: "2026-11-03T00:00:00.000Z", reviewedAt: "2026-11-04T00:00:00.000Z" },
@@ -77,6 +88,8 @@ const realFetch = window.fetch.bind(window);
 window.fetch = (input, init) => {
   const url = new URL(input instanceof Request ? input.url : String(input), location.href);
   if (view === "detail" && url.pathname === `/api/passports/${detailPassport.id}`) return Promise.resolve(Response.json({ passport: detailPassport }));
+  // passports=N: the viewer holds N passports (the first is the one shown), so the detail card draws the switcher. Synthetic values only.
+  if (view === "detail" && url.pathname === "/api/me/summary") return Promise.resolve(Response.json({ summary: summaryWith(Number(params.get("passports") ?? 1)) }));
   if (view === "detail" && url.pathname === "/api/me/avatar") return Promise.resolve(Response.json(detailAvatar));
   if (url.pathname.endsWith("/roadmap")) return Promise.resolve(Response.json({ passportId: id(1), celebrityId: id(2), hearts: scenario === "open" ? 1 : 0, jjinfan: scenario === "open", pages: SCENARIOS[scenario] }));
   if (url.pathname === "/api/me/proofs/missions") return Promise.resolve(Response.json({ items: [{ missionId: id(60), proofType: "receipt", platform: null, submittable: true, unavailableReason: null, closesAt: "2026-12-01T00:00:00.000Z" }] }));

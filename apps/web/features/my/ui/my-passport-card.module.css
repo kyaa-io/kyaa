@@ -111,25 +111,35 @@
   .myCard > .body { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; column-gap:var(--space-8); }
   .myCard .facts { align-content:start; }
 }
-/* 패스포트 상세 카드: 아래 덕질 기록 장과 같은 종이, 아래 모서리는 다음 장에 붙는다(한 권으로 읽히게). */
-.myCard[data-passport-book-card] { border-color:var(--passport-line); border-end-start-radius:0; border-end-end-radius:0; background:var(--passport-paper); }
-.myCard[data-passport-book-card] .facts h3 { word-break:keep-all; }
-/* 1024px 미만 상세 카드는 비로그인 MY 카드처럼 그림 옆에 제목·등급, 그 아래 여권 정보 줄을 두어 아래 덕질 기록 장이 첫 화면에 들게 한다(대표 제보 196837). 패스포트를 바꾸는 묶음이 있으면 MY와 같은 한 칸 배치를 쓴다. */
-@media (width < 64rem) {
-  .myCard[data-passport-book-card] > .body:not(:has([data-passport-switcher])) { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:var(--space-2) var(--space-3); }
-  .myCard[data-passport-book-card] > .body:not(:has([data-passport-switcher])) > :first-child { grid-row:1 / span 2; }
-  .myCard[data-passport-book-card] > .body:not(:has([data-passport-switcher])) > .facts { display:contents; }
-  .myCard[data-passport-book-card] .facts > h3 { align-self:end; }
-  .myCard[data-passport-book-card] .facts > .tier { align-self:start; }
-  .myCard[data-passport-book-card] .facts > :is(.progress, [data-passport-data]) { grid-column:1 / -1; }
+/* 패스포트 상세 카드: 여권 그림 · 등급 · 여권 정보 · 덕질 기록이 흰 카드 한 장 안에 이어진다(종이 색 면은 그림 안에만 둔다, FB-1212-MY-PASSPORT-COMPACT-IMPL).
+   휴대폰은 그림 → 등급·진행 → 여권 정보 줄 → 덕질 기록 순의 한 열, 1024px부터 왼쪽 그림·오른쪽 정보와 덕질 기록. */
+.myCard[data-passport-book-card] { gap:0; padding:var(--space-4); }
+.myCard[data-passport-book-card] > .body { align-items:start; gap:var(--space-2); }
+.myCard[data-passport-book-card] .facts { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-1) var(--space-3); }
+.myCard[data-passport-book-card] .facts h3 { flex:1 1 auto; min-width:0; word-break:keep-all; }
+.myCard[data-passport-book-card] .facts .tier { flex:none; }
+.myCard[data-passport-book-card] .facts > :is(.progress, [data-passport-data]) { flex:0 0 100%; min-width:0; }
+.myCard[data-passport-book-card] .progress > * { max-inline-size:none; }
+.myCard[data-passport-book-card] .tier img { inline-size:var(--space-6); block-size:var(--space-6); }
+.myCard[data-passport-book-card] .progress { min-block-size:0; }
+.myCard[data-passport-book-card] .progress:empty { display:none; }
+.myCard[data-passport-book-card] .dataLine { gap:var(--space-1) var(--space-3); padding-block-start:var(--space-2); border-top-color:var(--color-line-subtle); }
+/* 휴대폰: 열린 여권은 카드 가운데에 두고, 패스포트를 바꾸는 묶음이 있으면 한 줄만큼 작게 해 첫 화면에 덕질 기록 아홉 칸이 든다. */
+@media (width < 48rem) {
+  .myCard[data-passport-book-card] .book { inline-size:min(100%, 280px); }
+  .myCard[data-passport-book-card] .switcher .book { inline-size:min(100%, 220px); }
 }
-/* 패스포트 상세 카드는 도장 줄이 없어 활동 기록이 짧다: PC에서 그림 옆 가운데에 두고, 여권 정보 줄은 세 칸을 고르게 편다. */
 @media (min-width:768px) {
+  .myCard[data-passport-book-card] { padding:var(--space-5); }
   .myCard[data-passport-book-card] .dataLine { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 @media (min-width:1024px) {
-  .myCard[data-passport-book-card] > .body { align-items:center; }
-  .myCard[data-passport-book-card] .facts { align-content:center; }
+  .myCard[data-passport-book-card] > .body { grid-template-columns:minmax(0,5fr) minmax(0,7fr); grid-template-rows:auto 1fr; grid-template-areas:"art facts" "art after"; column-gap:var(--space-8); row-gap:var(--space-4); }
+  .myCard[data-passport-book-card] > .body > :first-child { grid-area:art; }
+  .myCard[data-passport-book-card] > .body > .facts { grid-area:facts; }
+  .myCard[data-passport-book-card] > .body > [data-passport-book] { grid-area:after; }
+  .myCard[data-passport-book-card] .book { max-inline-size:none; margin-inline:0; }
+  .myCard[data-passport-book-card] .switcher { grid-template-columns:var(--min-target) minmax(0,1fr) var(--min-target); }
 }
 
 [data-my-passport-card] .facts { gap:var(--space-1); }

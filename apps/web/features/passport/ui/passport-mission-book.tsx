@@ -5,6 +5,7 @@ import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import paper from "@/components/fan-ui/passport-paper.module.css";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
+import { FanText } from "@/components/fan-ui/fan-text";
 import { FanSheetTrigger } from "@/components/fan-ui/fan-sheet-trigger";
 import { fanLoginHref } from "@/components/login-href";
 import { Dialog } from "@/components/ui/overlay/accessible-overlay";
@@ -162,6 +163,7 @@ function Page({ page, locale, proofHref, pager, stampSrc, hrefFor }: { page: Pas
   useEffect(() => { if (!newest?.clearedAt || newest.clearedAt <= seenAt) return; try { localStorage.setItem(STAMP_SEEN_KEY, newest.clearedAt); } catch {} }, [newest?.clearedAt, seenAt]);
   return <section className={styles.page} aria-labelledby={`mission-page-${page.pageNo}`} data-claimed={page.claimed} data-locked={locked}>
     <header className={styles.pageHead}>
+      <FanText as="span" role="item" className={styles.pageTitle} aria-hidden="true">{dukjilText(locale, "missionBookTitle")}</FanText>
       <h3 id={`mission-page-${page.pageNo}`}>{dukjilText(locale, "missionPage", [page.pageNo])}</h3>
       <span id={`mission-page-${page.pageNo}-count`} className={styles.count}>{page.filled}/{page.slots.length}</span>
       {pager}
@@ -242,6 +244,7 @@ export function StackedStampPages({ stamps, locale }: { stamps: readonly { id: s
   return <section id="mission-book" className={`${paper.palette} ${styles.book}`}>
     <div ref={pagesRef} className={styles.pages}><section className={styles.page}>
       <header className={styles.pageHead}>
+        <FanText as="span" role="item" className={styles.pageTitle} aria-hidden="true">{dukjilText(locale, "missionBookTitle")}</FanText>
         <h3>{dukjilText(locale, "missionPage", [index + 1])}</h3>
         <span className={styles.count}>{onPage.length}/{STACK}</span>
         <Pager index={index} total={total} locale={locale} onChange={setPicked} />

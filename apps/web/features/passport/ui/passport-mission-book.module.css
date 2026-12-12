@@ -1,32 +1,44 @@
 .book { margin-top: var(--space-16); scroll-margin-top: 96px; color: var(--color-ink); }
-/* Inside the passport book the leaf is the paper. */
-[data-passport-book] .book { margin-top: 0; color: var(--passport-ink); }
-[data-passport-book] .page { padding: 0; border: 0; background: transparent; }
-/* 여권 종이 위의 칸은 카드가 아니라 도장 자리다(레퍼런스 passport-my 1·2): 선·면 없이 도장과 이름·날짜만. 포인트는 칸을 누르면 뜨는 설명 창에 있다. */
+/* 패스포트 상세의 덕질 기록: 여권 카드 안 한 구역이다. 종이 색 면 없이 흰 바탕에 도장과 이름만 놓는다. */
+[data-passport-book] .book { --stamp-art: var(--space-8); margin-top: 0; color: var(--color-ink); }
+[data-passport-book] .page { padding: 0; border: 0; background: transparent; color: var(--color-ink); }
+[data-passport-book] .count { color: var(--color-muted); }
+/* 칸은 카드가 아니라 도장 자리다(레퍼런스 passport-my 1·2): 선·면 없이 도장과 이름만. 포인트는 칸을 누르면 뜨는 설명 창에 있다. */
 [data-passport-book] .slot { border: 0; background: transparent; }
 [data-passport-book] .slot > .points { display: none; }
-/* 장 이름은 표지 띠에 찍혀 있으므로 제목 줄은 읽기 프로그램과 #mission-book 이동에만 남긴다. 쪽이 하나면 넘김 단추가 없어 쪽 머리를 낮춘다. */
-[data-passport-book] .head { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-[data-passport-book] .pageHead:not(:has(nav)) { min-height: 0; }
-/* 태블릿은 다섯 칸·네 칸 두 줄(아랫줄은 가운데), 1024px부터 아홉 칸 한 줄로 한 쪽을 한눈에. */
-@media (min-width: 768px) and (width < 64rem) {
-  [data-passport-book] .slots { display: flex; flex-wrap: wrap; justify-content: center; }
-  [data-passport-book] .slot { flex: 0 0 calc((100% - var(--space-2) * 4) / 5); }
-}
-@media (min-width: 1024px) { [data-passport-book] .slots { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
-[data-passport-book] .slot[data-state="empty"] .slotLabel { --fan-item-title-weight: var(--fan-description-weight); color: var(--passport-muted); }
-/* 휴대폰은 칸 이름을 한 줄(긴 이름은 말줄임, 누르면 전체 이름), 768px부터는 두 줄까지. */
+/* 장 이름은 쪽 머리 줄에 한 번 보이므로 제목 줄은 읽기 프로그램과 #mission-book 이동에만 남기고, 쪽 이름은 읽기 프로그램에만 남긴다(쪽 번호는 넘김 단추 옆 1/2가 말한다). */
+[data-passport-book] .head, [data-passport-book] .pageHead h3 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-passport-book] .pageTitle { display: block; min-width: 0; overflow-wrap: anywhere; }
+[data-passport-book] .pageHead { min-height: 0; }
+[data-passport-book] .pageHead:has(nav) { min-height: var(--min-target); }
+[data-passport-book] .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1) var(--space-3); }
+/* 768px부터 아홉 칸 한 줄로 한 쪽을 한눈에. */
+@media (min-width: 768px) { [data-passport-book] .slots { grid-template-columns: repeat(9, minmax(0, 1fr)); column-gap: var(--space-1); } }
+[data-passport-book] .slot[data-state="empty"] .slotLabel { --fan-item-title-weight: var(--fan-description-weight); color: var(--color-muted); }
+/* 칸 이름은 메타 크기. 휴대폰은 한 줄(긴 이름은 말줄임, 누르면 전체 이름), 768px부터는 두 줄까지. */
+[data-passport-book] .slotLabel { --fan-item-title-size: var(--fan-metadata-size); --fan-item-compact-leading: var(--fan-metadata-leading); }
 @media (width < 48rem) { [data-passport-book] .slotLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 @media (min-width: 768px) { [data-passport-book] .slotLabel { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; } }
-/* 누를 수 있는 칸: 마우스를 올리면 종이가 한 톤 짙어지고, 키보드 초점은 칸 테두리 한 겹만. */
-@media (hover: hover) and (pointer: fine) { [data-passport-book] .slot:has(.slotLink):hover { background: var(--passport-paper-deep); } [data-passport-book] .slot:has(.slotLink):hover :is(.slotLabel, .number, .slotDate) { color: var(--passport-ink); } }
+/* 누를 수 있는 칸: 마우스를 올리면 옅은 핑크 판이 깔리고, 키보드 초점은 칸 테두리 한 겹만. */
+@media (hover: hover) and (pointer: fine) { [data-passport-book] .slot:has(.slotLink):hover { background: var(--color-accent-soft); } [data-passport-book] .slot:has(.slotLink):hover :is(.slotLabel, .number, .slotDate) { color: var(--color-ink); } }
 [data-passport-book] .slotLink:focus-visible { outline: 0; }
-/* 받은 날짜는 공통 메타 크기로 읽힌다. */
-[data-passport-book] .slotDate { --passport-micro: var(--fan-metadata-size); }
+/* 칸 번호는 도장 왼쪽 위 모서리에 붙고, 받은 날짜는 휴대폰에서 도장 오른쪽 위(높이를 늘리지 않음), 768px부터 이름 아래 줄이다. */
+[data-passport-book] .number { top: 0; inset-inline-start: auto; inset-inline-end: calc(50% + var(--stamp-art) / 2 + var(--space-1)); color: var(--color-muted); }
+[data-passport-book] .art { width: var(--stamp-art); height: var(--stamp-art); }
+[data-passport-book] .check { width: 14px; height: 14px; }
+[data-passport-book] .check svg { width: 9px; height: 9px; }
+[data-passport-book] .slotDate { --passport-micro: var(--fan-metadata-size); color: var(--color-muted); }
 @media (width < 48rem) {
-  [data-passport-book] .slots { row-gap: var(--space-1); }
+  [data-passport-book] .slot { padding-block: 0; }
+  [data-passport-book] .slot[data-kind] { grid-row: span 2; row-gap: var(--space-1); }
+  [data-passport-book] .slotDate { position: absolute; top: 0; inset-inline-end: 0; grid-row: auto; }
+}
+@media (min-width: 768px) {
+  [data-passport-book] .book { --stamp-art: var(--space-10); }
+  [data-passport-book] .pageHead { margin-block-end: var(--space-2); }
   [data-passport-book] .slot { padding-block: var(--space-1); }
-  [data-passport-book] .art { width: 56px; height: 56px; }
+  [data-passport-book] .slot[data-kind] { grid-row: span 3; }
+  [data-passport-book] .slot[data-kind] > .slotDate { grid-row: 3; }
 }
 /* 가장 최근 도장이 처음 그려질 때 한 번 찍힌다. 움직임 줄이기에서는 없다. */
 @media (prefers-reduced-motion: no-preference) {
@@ -52,7 +64,9 @@
 .pageHead { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; }
 .pager { display: flex; align-items: center; gap: var(--space-1); margin-inline-start: auto; }
 .pagerButton { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; background: transparent; }
+[data-passport-book] .pagerButton { border-color: transparent; }
 .pagerValue { min-width: 32px; font-size: var(--fan-metadata-size); font-weight: var(--fan-item-title-weight); font-variant-numeric: tabular-nums; text-align: center; }
+.pageTitle { display: none; }
 .pageHead h3 { margin: 0; font-size: var(--fan-item-title-size); font-weight: var(--fan-item-title-weight); }
 .count { color: var(--passport-muted); font-size: var(--fan-metadata-size); font-variant-numeric: tabular-nums; }
 .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
@@ -112,8 +126,6 @@
 .sheetTask { margin: 0; font-size: var(--fan-description-size); line-height: var(--fan-description-leading); overflow-wrap: anywhere; word-break: keep-all; }
 .slotDate { grid-row: 6; }
 .slotDate { color: var(--passport-muted); font-size: var(--passport-micro); font-variant-numeric: tabular-nums; }
-@media (min-width: 1024px) { [data-passport-book] .art { width: 64px; height: 64px; } }
-@media (min-width: 1280px) { [data-passport-book] .art { width: 88px; height: 88px; } }
 
 .onboardingBackdrop { position: fixed; inset: 0; z-index: var(--z-dialog); display: grid; place-items: center; padding: var(--space-4); background: var(--color-backdrop); }
 .onboarding { display: grid; box-sizing: border-box; width: min(400px, 100%); height: fit-content; max-height: 100%; overflow-y: auto; align-content: start; gap: var(--space-4); padding: var(--space-5); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); }
