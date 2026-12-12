@@ -495,7 +495,7 @@ describe("passport fan screens", () => {
     expect(fetcher.mock.calls.some(([url]) => String(url) === `/api/passports/${passport.id}?locale=ko&tierStages=1`)).toBe(true);
   });
 
-  it("opens Passport details as the MY passport card with the paper mission book right below it", async () => {
+  it("opens Passport details as one MY passport card that holds the mission book after the passport facts", async () => {
     vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => String(input) === "/api/me/avatar"
       ? new Response(null, { status: 503 })
       : Response.json({ passport: { ...passport, mint: { status: "queued", txHash: null, tokenId: null }, stamps: [], activities: [], nextBenefit: null } })));
@@ -504,9 +504,11 @@ describe("passport fan screens", () => {
     await waitFor(() => expect(container.querySelector("[data-passport-book-card]")).not.toBeNull());
     const card = container.querySelector("[data-passport-book-card]")!;
     const book = container.querySelector("[data-passport-book]");
-    // 대표 제보 196837: 상세 맨 위는 MY 여권 카드 하나, 바로 다음 형제가 종이 덕질 기록 장이다.
+    // 12/12 한 화면 요약: 상세 맨 위는 여권 카드 하나이고, 덕질 기록 장은 그 카드 안 여권 정보 줄 다음에 이어진다(카드 안 카드 없음).
     expect(container.querySelectorAll("[data-passport-book-card]")).toHaveLength(1);
-    expect(card.nextElementSibling).toBe(book);
+    expect(book).not.toBeNull();
+    expect(card.contains(book)).toBe(true);
+    expect(card.querySelector("[data-passport-data]")!.compareDocumentPosition(book!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(card.querySelector("[data-passport-data]")).not.toBeNull();
     expect(screen.queryByText("기록 등록 정보")).not.toBeInTheDocument();
   });

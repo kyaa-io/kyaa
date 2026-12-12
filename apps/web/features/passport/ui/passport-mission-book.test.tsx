@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({ status: "on" as "on" | "off" | "loading", catalog: undefined as unknown, resource: {} as Record<string, unknown>, proofs: undefined as unknown, request: vi.fn() }));
@@ -19,7 +19,21 @@ const data = (pages: unknown[], hearts = 0) => ({ passportId: "00000000-0000-400
 const ui = (locale: "ko" | "en" | "ru" = "ko") => render(<PassportMissionBook passportId="p1" creatorSlug="c1" locale={locale} />);
 
 beforeEach(() => { state.proofs = undefined; state.catalog = undefined; localStorage.setItem("kyaa:passport:mission-onboarding:v1", "1"); state.status = "on"; state.request = vi.fn().mockResolvedValue({ hearts: 1, pageNo: 1, jjinfanConfirmed: false, cheerStampId: null, replayed: false }); });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+function observeStamps() {
+  const observed = new Map<Element, (ratio: number) => void>();
+  vi.stubGlobal("IntersectionObserver", class {
+    constructor(private callback: (entries: object[]) => void) {}
+    observe(target: Element) {
+      const image = target.querySelector("img")!;
+      Object.defineProperties(image, { complete: { configurable: true, value: true }, naturalWidth: { configurable: true, value: 88 } });
+      observed.set(target, ratio => this.callback([{ isIntersecting: ratio > 0, intersectionRatio: ratio }]));
+    }
+    disconnect() {}
+  });
+  return (ratio = 1) => act(() => { for (const notify of observed.values()) notify(ratio); });
+}
 
 describe("PassportMissionBook", () => {
   it("DS-D 9/9: arriving with #mission-book moves to the book title once the pages are drawn and focuses it", () => {
@@ -117,6 +131,16 @@ describe("PassportMissionBook", () => {
     fireEvent.click(screen.getByRole("button", { name: "이전 쪽" }));
     expect(screen.queryByText("하트 받음")).toBeNull();
   });
+  it("keeps the keyboard focus on a pager button of the new page after turning", () => {
+    state.resource = { loading: false, error: false, data: data([page({ slots: slots(4), filled: 4, claimable: false }), page({ pageNo: 2, slots: slots(3), filled: 3, claimable: false })]), retry: vi.fn() };
+    ui();
+    const next = screen.getByRole("button", { name: "다음 쪽" });
+    next.focus();
+    fireEvent.click(next);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("이전 쪽");
+    fireEvent.click(document.activeElement as HTMLElement);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("다음 쪽");
+  });
   it("locks the second page until the jjinfan title and links to certifications", () => {
     state.resource = { loading: false, error: false, data: data([page({ claimed: true, claimable: false }), page({ pageNo: 2, slots: slots(3), filled: 3, claimable: false, locked: true, lockedReason: "jjinfan_required" })], 1), retry: vi.fn() };
     ui("en");
@@ -204,13 +228,57 @@ describe("PassportMissionBook", () => {
     expect(done.querySelector("img")?.getAttribute("src")).toBe("/images/stamps/ink-v1/daily-checkin.webp");
     expect(done.querySelector("[data-earn-badge]")).toBeNull();
   });
+  it("presses only the stamps this browser has not seen on this passport, and none on the first visit", () => {
+    // The roadmap never carries a stamped time (clearedAt is the void time, null on a filled slot), so new stamps are told apart by id.
+    const show = observeStamps();
+    const four = slots(4).map(slot => ({ ...slot, clearedAt: null })), five = slots(5).map(slot => ({ ...slot, clearedAt: null }));
+    localStorage.removeItem("kyaa:passport:stamp-seen:v2");
+    state.resource = { loading: false, error: false, data: data([page({ slots: four, filled: 4, claimable: false })]), retry: vi.fn() };
+    const first = ui();
+    expect(first.container.querySelectorAll("[data-latest]")).toHaveLength(0);
+    first.unmount();
+    state.resource = { loading: false, error: false, data: data([page({ slots: five, filled: 5, claimable: false })]), retry: vi.fn() };
+    const second = ui();
+    show();
+    expect(Array.from(second.container.querySelectorAll("[data-latest]"), item => item.getAttribute("data-kind"))).toEqual(["share"]);
+    second.unmount();
+    expect(ui().container.querySelectorAll("[data-latest]")).toHaveLength(0);
+  });
+  it("waits for the visible page and keeps unseen stamps pending across visits", () => {
+    const show = observeStamps();
+    const key = "kyaa:passport:stamp-seen:v2";
+    localStorage.setItem(key, JSON.stringify({ p1: [] }));
+    const second = slots(2).map(slot => ({ ...slot, stampId: slot.stampId && "second-" + slot.stampId }));
+    state.resource = { data: data([page({}), page({ pageNo: 2, slots: second, filled: 2 })]) };
+    const first = ui();
+    show(0);
+    expect(JSON.parse(localStorage.getItem(key)!).p1).toHaveLength(0);
+    show();
+    expect(first.container.querySelectorAll("[data-latest]")).toHaveLength(2);
+    expect(JSON.parse(localStorage.getItem(key)!).p1).toHaveLength(2);
+    first.unmount();
+    const { container } = ui();
+    const turn = () => fireEvent.click(container.querySelector("[data-current] nav button:not(:disabled)")!);
+    show();
+    expect(container.querySelectorAll("[data-latest]")).toHaveLength(0);
+    turn();
+    show();
+    expect(container.querySelectorAll("[data-latest]")).toHaveLength(9);
+    turn();
+    turn();
+    show();
+    expect(container.querySelectorAll("[data-latest]")).toHaveLength(0);
+    expect(JSON.parse(localStorage.getItem(key)!).p1).toHaveLength(11);
+  });
   it("sends each open mission to where it can be done, and leaves filled slots still", () => {
     const open = slots(0);
     state.resource = { loading: false, error: false, data: data([page({ slots: open, filled: 0, claimable: false })]), retry: vi.fn() };
     const { container } = render(<PassportMissionBook passportId="p" creatorSlug="elina" locale="ko" />);
-    // 받지 않은 칸은 받은 칸과 같은 그림을 흐린 회색(ghost-v1)으로 놓는다.
-    const ghosts = container.querySelectorAll<HTMLImageElement>('[data-state="empty"] img');
-    expect(ghosts.length).toBeGreaterThan(0);
+    // 받지 않은 칸은 받은 칸과 같은 그림을 흐린 회색(ghost-v1)으로 놓는다. 다음에 채울 첫 칸만 받을 도장 그림(ink-v1)을 미리 놓는다.
+    expect(container.querySelector<HTMLImageElement>('[data-next] img')?.getAttribute("src")).toBe("/images/stamps/ink-v1/survey.webp");
+    expect(container.querySelectorAll("[data-next]")).toHaveLength(1);
+    const ghosts = container.querySelectorAll<HTMLImageElement>('[data-state="empty"]:not([data-next]) img');
+    expect(ghosts).toHaveLength(8);
     ghosts.forEach(image => expect(image.getAttribute("src")).toMatch(/^\/images\/stamps\/ghost-v1\/[a-z-]+\.webp$/));
     fireEvent.click(screen.getByRole("button", { name: "글쓰기" }));
     expect(screen.getByRole("link", { name: "미션 하러 가기" }).getAttribute("href")).toBe("/elina?tab=board&source=fans&compose=1&locale=ko");

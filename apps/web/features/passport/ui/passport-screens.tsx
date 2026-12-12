@@ -271,7 +271,7 @@ function PassportCollectionCard({ passport, locale, single, communityCount }: { 
 }
 
 /** 상세 맨 위: MY 패스포트 카드와 같은 여권 그림·등급·스탬프 진행·9칸, 그리고 여권 정보 줄. 패스포트가 둘 이상이면 MY와 같은 이전·다음·최애 메뉴로 다른 패스포트 상세를 연다. */
-function PassportDetailCard({ passport, locale, fanName, fallbackCount, starLabel }: { passport: PassportDetail; locale: AppLocale; fanName: string; fallbackCount: number; starLabel: string }) {
+function PassportDetailCard({ passport, locale, fanName, fallbackCount, starLabel, children }: { passport: PassportDetail; locale: AppLocale; fanName: string; fallbackCount: number; starLabel: string; children: React.ReactNode }) {
   const c = copy[locale];
   const router = useRouter();
   const bias = useSelectedBias(locale);
@@ -289,7 +289,7 @@ function PassportDetailCard({ passport, locale, fanName, fallbackCount, starLabe
   return <PassportBookCard label={`${passport.celebrity.name} Fan Passport`}>
     <PassportBookBody passportId={passport.id} celebrity={celebrity} tier={passport.score.level} stageKey={stage?.current.key ?? null}
       tierName={stage ? fanStageLabel(locale, stage.current) : passport.display.level} tierStep={nextTierStep(locale, { stageProgress: stage })} book={book}
-      href={creatorHomeHref(passport.celebrity.slug) + `?locale=${locale}`} bookLabel={starLabel} locale={locale} fallbackCount={fallbackCount} slots={false}
+      href={creatorHomeHref(passport.celebrity.slug) + `?locale=${locale}`} bookLabel={starLabel} locale={locale} fallbackCount={fallbackCount} slots={false} compactProgress after={children}
       switcher={options.length > 1 && index >= 0 ? (art) => <PassportSwitcher creators={[...options]} index={index} labels={{ title: c.passports, creators: passportBookText(locale, "switcherLabel") }} onSelect={open}>{art}</PassportSwitcher> : undefined}
       error={book.status === "error" ? { message: c.loadError, retryLabel: c.retry, onRetry: book.retry } : null}
       details={<PassportDataLine items={[
@@ -415,10 +415,11 @@ function PassportDetailView({ passport, locale, explorerBaseUrl }: { passport: P
   const fanName = passport.owner.nickname?.trim() || passportBookText(locale, "noNickname");
   const creatorLinkLabel = locale === "ko" ? `${passport.celebrity.name} 최애 페이지 보기` : translate(locale, localizedMessages.m6c1e7c1ea0c2, "View {0} creator page", [passport.celebrity.name]);
   return <DukjilProvider slug={passport.celebrity.slug} locale={locale} hasPassport><PageHeading title={c.passports} action={<div className={styles.headingActions}><FanAction variant="secondary" href={withLocale("/celebrities", locale)}>{c.discover}</FanAction><PassportXShare creator={passport.celebrity} locale={locale} /></div>} />
-    <PassportDetailCard passport={passport} locale={locale} fanName={fanName} fallbackCount={totalStamps} starLabel={creatorLinkLabel} />
-    <PassportBook label={dukjilText(locale, "missionBookTitle")}>
-      <PassportStampFace passport={passport} locale={locale} stamps={stampDisplay.stamps} community={communityStamps.state} />
-    </PassportBook>
+    <PassportDetailCard passport={passport} locale={locale} fanName={fanName} fallbackCount={totalStamps} starLabel={creatorLinkLabel}>
+      <PassportBook label={dukjilText(locale, "missionBookTitle")}>
+        <PassportStampFace passport={passport} locale={locale} stamps={stampDisplay.stamps} community={communityStamps.state} />
+      </PassportBook>
+    </PassportDetailCard>
     <FanTierJourney locale={locale} tier={passport.score.level} stage={stage} creatorName={passport.celebrity.name} currentLabel={currentStageLabel}
       topLabel={c.levelMax} nextAria={`${c.nextLevel}: ${nextStageLabel ?? ""}`}
       me={avatarResource.state.status === "ready" ? <Avatar avatar={avatarResource.state.avatar} imageUrl={avatarResource.state.imageUrl} label="" size={64} tier={passport.score.level} stageKey={stage?.current.key} /> : <AvatarPlaceholder size={64} />}

@@ -114,15 +114,17 @@ type BookBodyProps = {
   details?: ReactNode;
   /** false: 아래에 같은 쪽의 9칸과 칸 수를 자세히 펼치는 화면(패스포트 상세)이라 도장 줄과 이번 쪽 칸 게이지를 그리지 않는다. */
   slots?: boolean;
+  /** 같은 카드 안에서 여권 그림·등급 정보 다음에 이어지는 덩어리(패스포트 상세의 덕질 기록). 1024px부터 정보 아래 오른쪽 칸에 선다. */
+  after?: ReactNode;
 };
 
 /** 여권 그림 · 등급 · 스탬프 게이지 · 미션북 9칸. MY의 패스포트 카드와 덕질 탭의 덕질 기록이 같은 부품을 쓴다. 카드 외곽(`.card`)은 부르는 쪽이 둔다. */
-export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierName, tierStep, book, href, bookLabel, locale, switcher, fallback = null, fallbackCount = 0, error = null, details = null, slots = true, compactProgress = false }: BookBodyProps) {
+export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierName, tierStep, book, href, bookLabel, locale, switcher, fallback = null, fallbackCount = 0, error = null, details = null, slots = true, compactProgress = false, after = null }: BookBodyProps) {
   const filled = book.page?.filled ?? null;
   const total = book.page?.slots.length ?? 9;
   const filledArt = filledSlotArt(book.page);
   const art = <Link href={href as Route} className={styles.book} data-my-passport-book={passportId} aria-label={bookLabel}>
-    <PassportIdentityArtwork celebrity={celebrity} locale={locale} level={tier} stamps={[]} slotArt={filledArt} totalCount={filled ?? fallbackCount} priority />
+    <PassportIdentityArtwork celebrity={celebrity} locale={locale} level={tier} stamps={[]} slotArt={filledArt} totalCount={filled ?? fallbackCount} photoSizes="(min-width: 1024px) 160px, 96px" priority />
   </Link>;
   return <>
     <div className={styles.body} data-passport-book-body="">
@@ -139,6 +141,7 @@ export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierNa
         {tierStep ? <div className={styles.progress}><FanCellGauge compact={compactProgress} icon={tierStep.icon} text={tierStep.text} label={tierStep.text} cells={tierStep.cells} filled={tierStep.filled} /></div> : null}
         {details}
       </div>
+      {after}
     </div>
     {!slots ? null : book.status === "ready" && book.page ? <ul className={styles.slots} data-passport-slots="">{book.page.slots.map((slot) => <SlotItem key={slot.slotNo} slot={slot} locale={locale} />)}</ul>
       : book.status === "loading" ? <div className={styles.slots} data-passport-slots="" aria-hidden="true">{Array.from({ length: 9 }, (_, index) => <span className={styles.slot} key={index}><FanSkeleton shape="circle" width={48} height={48} /><FanSkeleton width={40} height={12} /></span>)}</div>
@@ -163,20 +166,32 @@ type CardProps = {
 /** 패스포트가 둘 이상일 때 이 카드의 패스포트를 바꾸는 한 묶음: 그림 양옆의 이전·다음, 그림 아래의 최애 메뉴와 순서.
  * 휴대폰에서는 이전·다음이 메뉴 줄 양끝에 서서 도장 칸을 가리지 않는다. 끝에서 넘기면 처음으로 돌아간다. */
 export type PassportSwitchItem = Pick<Creator["celebrity"], "slug" | "name" | "image" | "photos" | "imagePosition">;
+export type SwitchControl = "previous" | "next" | "pick";
+/** On the passport detail the switch is a route change, which rebuilds the switcher; the control that was used gets the keyboard focus back when the new one mounts. */
+let pendingFocus: { control: SwitchControl; at: number } | null = null;
 export function PassportSwitcher({ creators, index, labels, onSelect, children }: { creators: PassportSwitchItem[]; index: number; labels: Pick<MyPassportLabels, "title" | "creators">; onSelect: (slug: string) => void; children: ReactNode }) {
   const current = creators[index];
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const pending = pendingFocus;
+    pendingFocus = null;
+    if (!pending || Date.now() - pending.at > 5000) return;
+    root.current?.querySelector<HTMLElement>(pending.control === "pick" ? "button[aria-haspopup]" : `[data-switch="${pending.control}"]`)?.focus();
+  }, [index]);
+  const choose = (slug: string, control: SwitchControl) => { pendingFocus = { control, at: Date.now() }; onSelect(slug); };
   const arrow = (step: -1 | 1) => {
     const target = creators[(index + step + creators.length) % creators.length];
-    return <FanIconButton className={`${styles.arrow} ${step < 0 ? styles.previous : styles.next}`} aria-label={`${target.name} · ${labels.title}`} onClick={() => onSelect(target.slug)}>
+    const control = step < 0 ? "previous" : "next";
+    return <FanIconButton className={`${styles.arrow} ${step < 0 ? styles.previous : styles.next}`} aria-label={`${target.name} · ${labels.title}`} data-switch={control} onClick={() => choose(target.slug, control)}>
       <FanIcon icon={step < 0 ? ChevronLeft : ChevronRight} />
     </FanIconButton>;
   };
-  return <div className={styles.switcher} data-passport-switcher="">
+  return <div ref={root} className={styles.switcher} data-passport-switcher="">
     {arrow(-1)}
     <div className={styles.switcherBook}>{children}</div>
     {arrow(1)}
     <div className={styles.pick}>
-      <FanSelectMenu className={styles.creatorPick} label={labels.creators} value={current.slug} onValueChange={onSelect} options={creators.map((celebrity) => ({
+      <FanSelectMenu className={styles.creatorPick} label={labels.creators} value={current.slug} onValueChange={(slug) => choose(slug, "pick")} options={creators.map((celebrity) => ({
         value: celebrity.slug, label: celebrity.name,
         leading: <CreatorAvatar slug={celebrity.slug} src={celebrity.image} photos={celebrity.photos} position={celebrity.imagePosition} size={24} />,
       }))} />

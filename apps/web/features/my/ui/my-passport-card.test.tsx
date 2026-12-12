@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resetDukjilCatalogCache } from "@/features/dukjil/ui/dukjil-provider";
-import { MyGuestPassportCard } from "./my-passport-card";
+import { MyGuestPassportCard, PassportSwitcher } from "./my-passport-card";
 
 const labels = { title: "내 패스포트", detail: "자세히 보기" };
 const css = readFileSync("features/my/ui/my-passport-card.module.css", "utf8");
@@ -47,5 +47,23 @@ describe("guest passport card keeps its places while loading", () => {
     expect(css).toMatch(/\.guestBookSkeleton \{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\); grid-auto-rows:136\.8px;/);
     expect(css).toMatch(/min-width:768px\) \{ \.guestBookSkeleton \{ grid-template-columns:repeat\(3,minmax\(0,1fr\)\); grid-auto-rows:138\.8px;/);
     expect(css).toMatch(/min-width:1024px\) \{ \.guestBookSkeleton \{ grid-template-columns:repeat\(5,minmax\(0,1fr\)\); \}/);
+  });
+});
+
+describe("passport switcher keeps the keyboard focus across a switch that rebuilds it", () => {
+  const creators = ["a", "b", "c"].map((slug) => ({ slug, name: `크리에이터 ${slug}`, image: `/${slug}.webp`, photos: {}, imagePosition: undefined }));
+  const view = (index: number) => <PassportSwitcher creators={creators} index={index} labels={{ title: "내 패스포트", creators: "최애" }} onSelect={() => {}}><span /></PassportSwitcher>;
+
+  it.each(["previous", "next"] as const)("returns the focus to the %s arrow of the new switcher", (control) => {
+    const first = render(view(0));
+    fireEvent.click(first.container.querySelector(`[data-switch="${control}"]`) as HTMLElement);
+    first.unmount();
+    const second = render(view(control === "next" ? 1 : 2));
+    expect(second.container.querySelector(`[data-switch="${control}"]`)).toBe(document.activeElement);
+  });
+
+  it("leaves the focus alone when the switcher is built without a switch", () => {
+    const { container } = render(view(0));
+    expect(container.contains(document.activeElement)).toBe(false);
   });
 });
