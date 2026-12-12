@@ -192,10 +192,20 @@ export function PassportMissionBook({ passportId, creatorSlug, locale, stampSrc 
     target?.scrollIntoView?.({ block: "center" });
     target?.focus({ preventScroll: true });
   }, [roadmap.data]);
-  if (!on) return null;
-  const proofHref = withLocale(`/c/${encodeURIComponent(creatorSlug)}/certifications`, locale);
   const pages = roadmap.data?.pages ?? [];
   const index = Math.min(picked ?? openingPage(pages), Math.max(0, pages.length - 1));
+  // Turning a page makes the old page inert, which drops the keyboard focus; it goes to the same-direction button of the new page (the other one at an end).
+  const turnSide = useRef<"prev" | "next" | null>(null);
+  useEffect(() => {
+    const side = turnSide.current;
+    turnSide.current = null;
+    const [prev, next] = Array.from(bookRef.current?.querySelectorAll<HTMLElement>("[data-current] nav button") ?? []);
+    const wanted = side === "next" ? next : prev, other = side === "next" ? prev : next;
+    if (side) (wanted?.matches(":not(:disabled)") ? wanted : other)?.focus();
+  }, [index]);
+  const turn = (to: number) => { turnSide.current = to > index ? "next" : "prev"; setPicked(to); };
+  if (!on) return null;
+  const proofHref = withLocale(`/c/${encodeURIComponent(creatorSlug)}/certifications`, locale);
   const page = pages[index];
   const hrefFor = (kind: string | null | undefined) => proofSlotOpen(kind, proofMissions.data) ? missionHref(kind, creatorSlug, passportId, locale) : null;
   return <section ref={bookRef} id="mission-book" className={`${paper.palette} ${styles.book}`} aria-labelledby="mission-book-title" aria-busy={roadmap.loading}>
@@ -205,7 +215,7 @@ export function PassportMissionBook({ passportId, creatorSlug, locale, stampSrc 
     {roadmap.loading ? <div className={styles.skeleton} aria-hidden="true"><i /><i /></div>
       : roadmap.error || !roadmap.data ? <div className={styles.errorBox} role="alert"><p>{dukjilText(locale, "missionLoadError")}</p><FanAction variant="neutral" onClick={retry}>{dukjilText(locale, "missionRetry")}</FanAction></div>
       : page ? <div className={styles.pages} data-stacked="">{pages.map((each, i) => <div key={each.pageNo} className={styles.bookPage} data-current={i === index || undefined} inert={i !== index} aria-hidden={i !== index || undefined}>
-        <Page page={each} locale={locale} proofHref={proofHref} stampSrc={stampSrc} hrefFor={hrefFor} pager={<Pager index={i} total={pages.length} locale={locale} onChange={setPicked} />} />
+        <Page page={each} locale={locale} proofHref={proofHref} stampSrc={stampSrc} hrefFor={hrefFor} pager={<Pager index={i} total={pages.length} locale={locale} onChange={turn} />} />
       </div>)}<MissionOnboarding page={page} locale={locale} hrefFor={hrefFor} /></div> : null}
   </section>;
 }

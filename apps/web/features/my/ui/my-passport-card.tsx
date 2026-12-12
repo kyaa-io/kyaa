@@ -166,20 +166,32 @@ type CardProps = {
 /** 패스포트가 둘 이상일 때 이 카드의 패스포트를 바꾸는 한 묶음: 그림 양옆의 이전·다음, 그림 아래의 최애 메뉴와 순서.
  * 휴대폰에서는 이전·다음이 메뉴 줄 양끝에 서서 도장 칸을 가리지 않는다. 끝에서 넘기면 처음으로 돌아간다. */
 export type PassportSwitchItem = Pick<Creator["celebrity"], "slug" | "name" | "image" | "photos" | "imagePosition">;
+export type SwitchControl = "previous" | "next" | "pick";
+/** On the passport detail the switch is a route change, which rebuilds the switcher; the control that was used gets the keyboard focus back when the new one mounts. */
+let pendingFocus: { control: SwitchControl; at: number } | null = null;
 export function PassportSwitcher({ creators, index, labels, onSelect, children }: { creators: PassportSwitchItem[]; index: number; labels: Pick<MyPassportLabels, "title" | "creators">; onSelect: (slug: string) => void; children: ReactNode }) {
   const current = creators[index];
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const pending = pendingFocus;
+    pendingFocus = null;
+    if (!pending || Date.now() - pending.at > 5000) return;
+    root.current?.querySelector<HTMLElement>(pending.control === "pick" ? "button[aria-haspopup]" : `[data-switch="${pending.control}"]`)?.focus();
+  }, [index]);
+  const choose = (slug: string, control: SwitchControl) => { pendingFocus = { control, at: Date.now() }; onSelect(slug); };
   const arrow = (step: -1 | 1) => {
     const target = creators[(index + step + creators.length) % creators.length];
-    return <FanIconButton className={`${styles.arrow} ${step < 0 ? styles.previous : styles.next}`} aria-label={`${target.name} · ${labels.title}`} onClick={() => onSelect(target.slug)}>
+    const control = step < 0 ? "previous" : "next";
+    return <FanIconButton className={`${styles.arrow} ${step < 0 ? styles.previous : styles.next}`} aria-label={`${target.name} · ${labels.title}`} data-switch={control} onClick={() => choose(target.slug, control)}>
       <FanIcon icon={step < 0 ? ChevronLeft : ChevronRight} />
     </FanIconButton>;
   };
-  return <div className={styles.switcher} data-passport-switcher="">
+  return <div ref={root} className={styles.switcher} data-passport-switcher="">
     {arrow(-1)}
     <div className={styles.switcherBook}>{children}</div>
     {arrow(1)}
     <div className={styles.pick}>
-      <FanSelectMenu className={styles.creatorPick} label={labels.creators} value={current.slug} onValueChange={onSelect} options={creators.map((celebrity) => ({
+      <FanSelectMenu className={styles.creatorPick} label={labels.creators} value={current.slug} onValueChange={(slug) => choose(slug, "pick")} options={creators.map((celebrity) => ({
         value: celebrity.slug, label: celebrity.name,
         leading: <CreatorAvatar slug={celebrity.slug} src={celebrity.image} photos={celebrity.photos} position={celebrity.imagePosition} size={24} />,
       }))} />

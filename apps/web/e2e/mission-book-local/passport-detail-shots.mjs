@@ -11,13 +11,15 @@ const problems = [];
 try {
   for (const width of [320, 390, 768, 1024, 1440]) for (const [name, query] of cases) {
     if ((width === 320 || width === 768 || width === 1024) && !['1', 'long-en', 'ru', 'th'].includes(name)) continue;
-    const page = await browser.newPage({ viewport: { width, height: 1000 } });
+    const page = await browser.newPage({ viewport: { width, height: width < 500 ? 844 : 900 } });
     const errors = []; page.on('pageerror', error => errors.push(error.message));
     await page.goto(`${harness.baseURL}/?view=detail&${query}`);
     await page.waitForSelector('[data-passport-book]', { timeout: 60000 });
     await page.waitForFunction(() => document.querySelector('[data-passport-book] ol li'), null, { timeout: 15000 }).catch(() => problems.push(`${name}/${width}: no slots`));
     await page.waitForTimeout(300);
-    const m = await page.evaluate(() => ({ book: document.querySelector('[data-passport-book]').scrollWidth, bookClient: document.querySelector('[data-passport-book]').clientWidth, scroll: document.documentElement.scrollWidth, inner: innerWidth, clipped: [...document.querySelectorAll('[data-passport-book] :is(dd,strong,span,h3), [data-fan-tier-journey] :is(strong,span,h2)')].filter(el => el.textContent.trim() && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline' && getComputedStyle(el).clipPath === 'none' && !el.hasAttribute('aria-hidden')).slice(0, 4).map(el => el.textContent.slice(0, 24)), small: [...document.querySelectorAll('[data-passport-book] button')].filter(el => el.getBoundingClientRect().height < 44 || el.getBoundingClientRect().width < 44).length, fill: getComputedStyle(document.querySelector('[data-fan-tier-journey] ol')).getPropertyValue('--tier-fill') }));
+    const m = await page.evaluate(() => ({ book: document.querySelector('[data-passport-book]').scrollWidth, bookClient: document.querySelector('[data-passport-book]').clientWidth, scroll: document.documentElement.scrollWidth, inner: innerWidth, clipped: [...document.querySelectorAll('[data-passport-book] :is(dd,strong,span,h3), [data-fan-tier-journey] :is(strong,span,h2)')].filter(el => el.textContent.trim() && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline' && getComputedStyle(el).clipPath === 'none' && !el.hasAttribute('aria-hidden')).slice(0, 4).map(el => el.textContent.slice(0, 24)), small: [...document.querySelectorAll('[data-passport-book] button')].filter(el => el.getBoundingClientRect().height < 44 || el.getBoundingClientRect().width < 44).length, fill: getComputedStyle(document.querySelector('[data-fan-tier-journey] ol')).getPropertyValue('--tier-fill'), lastSlotBottom: Math.round(Math.max(...[...document.querySelectorAll('#mission-book ol li')].map(li => li.getBoundingClientRect().bottom + scrollY))) }));
+    // The real bottom tab bar starts at 844 - 65 = 779 on a phone; the nine slots must end above it.
+    if (width === 390 && m.lastSlotBottom > 779) problems.push(`${name}/${width}: last slot row ends at ${m.lastSlotBottom}, below the tab bar (779)`);
     if (m.scroll > m.inner) problems.push(`${name}/${width}: page overflow ${m.scroll}`);
     if (m.book > m.bookClient) problems.push(`${name}/${width}: book scrolls sideways ${m.book}`);
     if (m.clipped.length) problems.push(`${name}/${width}: clipped ${m.clipped.join('|')}`);

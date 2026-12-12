@@ -11,7 +11,7 @@
 [data-passport-book] .pageTitle { display: block; min-width: 0; overflow-wrap: anywhere; }
 [data-passport-book] .pageHead { min-height: 0; }
 [data-passport-book] .pageHead:has(nav) { min-height: var(--min-target); }
-[data-passport-book] .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1) var(--space-3); }
+[data-passport-book] .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); }
 /* 768px부터 아홉 칸 한 줄로 한 쪽을 한눈에. */
 @media (min-width: 768px) { [data-passport-book] .slots { grid-template-columns: repeat(9, minmax(0, 1fr)); column-gap: var(--space-1); } }
 [data-passport-book] .slot[data-state="empty"] .slotLabel { --fan-item-title-weight: var(--fan-description-weight); color: var(--color-muted); }

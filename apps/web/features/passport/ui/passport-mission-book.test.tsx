@@ -117,6 +117,16 @@ describe("PassportMissionBook", () => {
     fireEvent.click(screen.getByRole("button", { name: "이전 쪽" }));
     expect(screen.queryByText("하트 받음")).toBeNull();
   });
+  it("keeps the keyboard focus on a pager button of the new page after turning", () => {
+    state.resource = { loading: false, error: false, data: data([page({ slots: slots(4), filled: 4, claimable: false }), page({ pageNo: 2, slots: slots(3), filled: 3, claimable: false })]), retry: vi.fn() };
+    ui();
+    const next = screen.getByRole("button", { name: "다음 쪽" });
+    next.focus();
+    fireEvent.click(next);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("이전 쪽");
+    fireEvent.click(document.activeElement as HTMLElement);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("다음 쪽");
+  });
   it("locks the second page until the jjinfan title and links to certifications", () => {
     state.resource = { loading: false, error: false, data: data([page({ claimed: true, claimable: false }), page({ pageNo: 2, slots: slots(3), filled: 3, claimable: false, locked: true, lockedReason: "jjinfan_required" })], 1), retry: vi.fn() };
     ui("en");
