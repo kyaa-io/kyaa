@@ -214,13 +214,29 @@ describe("PassportMissionBook", () => {
     expect(done.querySelector("img")?.getAttribute("src")).toBe("/images/stamps/ink-v1/daily-checkin.webp");
     expect(done.querySelector("[data-earn-badge]")).toBeNull();
   });
+  it("presses only the stamps this browser has not seen on this passport, and none on the first visit", () => {
+    // The roadmap never carries a stamped time (clearedAt is the void time, null on a filled slot), so new stamps are told apart by id.
+    const four = slots(4).map(slot => ({ ...slot, clearedAt: null })), five = slots(5).map(slot => ({ ...slot, clearedAt: null }));
+    localStorage.removeItem("kyaa:passport:stamp-seen:v2");
+    state.resource = { loading: false, error: false, data: data([page({ slots: four, filled: 4, claimable: false })]), retry: vi.fn() };
+    const first = ui();
+    expect(first.container.querySelectorAll("[data-latest]")).toHaveLength(0);
+    first.unmount();
+    state.resource = { loading: false, error: false, data: data([page({ slots: five, filled: 5, claimable: false })]), retry: vi.fn() };
+    const second = ui();
+    expect(Array.from(second.container.querySelectorAll("[data-latest]"), item => item.getAttribute("data-kind"))).toEqual(["share"]);
+    second.unmount();
+    expect(ui().container.querySelectorAll("[data-latest]")).toHaveLength(0);
+  });
   it("sends each open mission to where it can be done, and leaves filled slots still", () => {
     const open = slots(0);
     state.resource = { loading: false, error: false, data: data([page({ slots: open, filled: 0, claimable: false })]), retry: vi.fn() };
     const { container } = render(<PassportMissionBook passportId="p" creatorSlug="elina" locale="ko" />);
-    // 받지 않은 칸은 받은 칸과 같은 그림을 흐린 회색(ghost-v1)으로 놓는다.
-    const ghosts = container.querySelectorAll<HTMLImageElement>('[data-state="empty"] img');
-    expect(ghosts.length).toBeGreaterThan(0);
+    // 받지 않은 칸은 받은 칸과 같은 그림을 흐린 회색(ghost-v1)으로 놓는다. 다음에 채울 첫 칸만 받을 도장 그림(ink-v1)을 미리 놓는다.
+    expect(container.querySelector<HTMLImageElement>('[data-next] img')?.getAttribute("src")).toBe("/images/stamps/ink-v1/survey.webp");
+    expect(container.querySelectorAll("[data-next]")).toHaveLength(1);
+    const ghosts = container.querySelectorAll<HTMLImageElement>('[data-state="empty"]:not([data-next]) img');
+    expect(ghosts).toHaveLength(8);
     ghosts.forEach(image => expect(image.getAttribute("src")).toMatch(/^\/images\/stamps\/ghost-v1\/[a-z-]+\.webp$/));
     fireEvent.click(screen.getByRole("button", { name: "글쓰기" }));
     expect(screen.getByRole("link", { name: "미션 하러 가기" }).getAttribute("href")).toBe("/elina?tab=board&source=fans&compose=1&locale=ko");

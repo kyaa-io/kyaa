@@ -1,6 +1,6 @@
 "use client";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import paper from "@/components/fan-ui/passport-paper.module.css";
 import { FanAction } from "@/components/fan-ui/fan-action";
@@ -69,8 +69,9 @@ export function missionHref(kind: string | null | undefined, slug: string, passp
 
 const slotDate = (value: string, locale: AppLocale) => new Intl.DateTimeFormat(locale, { calendar: "gregory", timeZone: "Asia/Seoul", month: "numeric", day: "numeric" }).format(new Date(value));
 
+/** `next`: 다음에 채울 칸. 받을 도장 그림을 제 색 그대로 흐리게 미리 놓는다(나머지 빈 칸은 회색 ghost-v1). */
 /** `sheet`가 있으면 칸을 누를 때 설명 창(좁은 화면 바닥 시트, 1024+ 가운데 모달)이 열리고, 그 안 버튼이 미션 화면으로 간다. 없으면(비로그인) 칸 전체가 `href` 링크다. */
-function Slot({ slot, locale, stampSrc, href, sheet = false, latest = false }: { slot: PassportRoadmapSlot; locale: AppLocale; stampSrc?: string; href?: string | null; sheet?: boolean; latest?: boolean }) {
+function Slot({ slot, locale, stampSrc, href, sheet = false, latest = false, next = false }: { slot: PassportRoadmapSlot; locale: AppLocale; stampSrc?: string; href?: string | null; sheet?: boolean; latest?: boolean; next?: boolean }) {
   const dukjil = useDukjil();
   const meta = slot.kind ? SLOT[slot.kind] : undefined;
   const number = String(slot.slotNo);
@@ -82,15 +83,15 @@ function Slot({ slot, locale, stampSrc, href, sheet = false, latest = false }: {
   const rule = slot.kind ? dukjil?.catalog?.rules[slot.kind] as { points?: unknown } | undefined : undefined;
   const points = typeof rule?.points === "number" && rule.points > 0 ? rule.points : null;
   // 받지 않은 칸은 받은 칸과 같은 그림을 흐린 회색으로 놓는다(ghost-v1). 그림이 없는 옛 칸은 회색 틀만 놓는다.
-  const src = filled ? meta ? `/images/stamps/ink-v1/${meta.art}.webp` : stampSrc : `/images/stamps/ghost-v1/${meta ? meta.art : "frame"}.webp`;
+  const src = meta && (filled || next) ? `/images/stamps/ink-v1/${meta.art}.webp` : filled ? stampSrc : `/images/stamps/ghost-v1/${meta ? meta.art : "frame"}.webp`;
   // A slot that fills while the page is open gets the stamp press once; a slot already filled on arrival stays still.
   const before = useRef(filled);
   const [pressing, setPressing] = useState(false);
   useEffect(() => { if (filled && !before.current) setPressing(true); before.current = filled; }, [filled]);
-  const labelNode = meta ? <span className={styles.slotLabel} aria-hidden={href || sheet ? undefined : "true"} data-wrap-anywhere>{label}</span> : null;
+  // 칸 번호는 이름과 같은 덩어리에 넣어 칸 가운데선을 같이 쓴다(이름을 읽는 프로그램에는 번호를 읽히지 않는다).
+  const labelNode = meta ? <span className={styles.slotLabel} aria-hidden={href || sheet ? undefined : "true"} data-wrap-anywhere><span className={styles.number} aria-hidden="true">{number.padStart(2, "0")}</span>{label}</span> : null;
   // Read-only checkbox semantics: the screen reader says filled or empty in the reader's own language. The link or button beside it stretches over the whole card.
-  return <li className={styles.slot} data-state={slot.state} data-kind={slot.kind} data-frame={meta?.frame ?? "round"} data-latest={latest || undefined} style={{ "--stamp-tilt": `${(slot.slotNo % 5 - 2) * 3}deg` } as CSSProperties}>
-    {meta ? <span className={styles.number} aria-hidden="true">{number.padStart(2, "0")}</span> : null}
+  return <li className={styles.slot} data-state={slot.state} data-kind={slot.kind} data-frame={meta?.frame ?? "round"} data-latest={latest || undefined} data-next={next || undefined} style={{ "--stamp-tilt": `${(slot.slotNo % 5 - 2) * 3}deg` } as CSSProperties}>
     <span className={styles.art} role="checkbox" aria-checked={filled} aria-disabled="true" aria-label={label}>
       {src ? <img src={src} alt="" width={88} height={88} loading="lazy" /> : null}
       {!filled && !meta ? <span className={styles.emptyNumber} aria-hidden="true">{number}</span> : null}
@@ -152,15 +153,13 @@ export const openingPage = (pages: readonly PassportRoadmapPage[]) => {
   return filling >= 0 ? filling : Math.max(0, pages.length - 1);
 };
 
-const STAMP_SEEN_KEY = "kyaa:passport:stamp-seen:v1";
+// 이 브라우저가 이미 본 도장(패스포트별 도장 id). 서버는 찍힌 시각을 주지 않으므로(roadmap 의 clearedAt 은 도장이 취소된 시각이라 찍힌 칸에서는 늘 비어 있다) id 로 새 도장을 가린다.
+const STAMP_SEEN_KEY = "kyaa:passport:stamp-seen:v2";
+const readSeenStamps = (): Record<string, string[]> => { try { return JSON.parse(localStorage.getItem(STAMP_SEEN_KEY) ?? "{}") as Record<string, string[]>; } catch { return {}; } };
 
-function Page({ page, locale, proofHref, pager, stampSrc, hrefFor }: { page: PassportRoadmapPage; locale: AppLocale; proofHref: string; pager: ReactNode; stampSrc?: (stampId: string) => string | undefined; hrefFor: (kind: string | null | undefined) => string | null }) {
+function Page({ page, locale, proofHref, pager, stampSrc, hrefFor, fresh }: { page: PassportRoadmapPage; locale: AppLocale; proofHref: string; pager: ReactNode; stampSrc?: (stampId: string) => string | undefined; hrefFor: (kind: string | null | undefined) => string | null; fresh: ReadonlySet<string> }) {
   const locked = page.locked && !page.claimed;
-  const newest = page.slots.reduce<PassportRoadmapSlot | null>((best, slot) => slot.state === "filled" && slot.clearedAt && (!best?.clearedAt || slot.clearedAt > best.clearedAt) ? slot : best, null);
-  // 이 브라우저에서 아직 보지 못한 새 도장 하나만 처음 그릴 때 한 번 내려앉는다(다시 들르면 찍히지 않는다).
-  const [seenAt] = useState(() => { try { return localStorage.getItem(STAMP_SEEN_KEY) ?? ""; } catch { return ""; } });
-  const latest = newest?.clearedAt && newest.clearedAt > seenAt ? newest : null;
-  useEffect(() => { if (!newest?.clearedAt || newest.clearedAt <= seenAt) return; try { localStorage.setItem(STAMP_SEEN_KEY, newest.clearedAt); } catch {} }, [newest?.clearedAt, seenAt]);
+  const next = locked ? undefined : page.slots.find(slot => slot.state !== "filled" && slot.kind && SLOT[slot.kind] && hrefFor(slot.kind));
   return <section className={styles.page} aria-labelledby={`mission-page-${page.pageNo}`} data-claimed={page.claimed} data-locked={locked}>
     <header className={styles.pageHead}>
       <FanText as="span" role="item" className={styles.pageTitle} aria-hidden="true">{dukjilText(locale, "missionBookTitle")}</FanText>
@@ -168,7 +167,7 @@ function Page({ page, locale, proofHref, pager, stampSrc, hrefFor }: { page: Pas
       <span id={`mission-page-${page.pageNo}-count`} className={styles.count}>{page.filled}/{page.slots.length}</span>
       {pager}
     </header>
-    <ol className={styles.slots}>{page.slots.map(slot => <Slot key={slot.slotNo} slot={slot} locale={locale} stampSrc={slot.stampId ? stampSrc?.(slot.stampId) : undefined} href={locked || slot.state === "filled" ? null : hrefFor(slot.kind)} sheet latest={slot === latest} />)}</ol>
+    <ol className={styles.slots}>{page.slots.map(slot => <Slot key={slot.slotNo} slot={slot} locale={locale} stampSrc={slot.stampId ? stampSrc?.(slot.stampId) : undefined} href={locked || slot.state === "filled" ? null : hrefFor(slot.kind)} sheet latest={Boolean(slot.stampId && fresh.has(slot.stampId))} next={slot === next} />)}</ol>
     {locked ? <FanAction className={styles.lockedAction} variant="neutral" href={proofHref}>{dukjilText(locale, "missionLocked")}</FanAction> : null}
   </section>;
 }
@@ -193,6 +192,14 @@ export function PassportMissionBook({ passportId, creatorSlug, locale, stampSrc 
     target?.focus({ preventScroll: true });
   }, [roadmap.data]);
   const pages = roadmap.data?.pages ?? [];
+  // 지난번에 이 패스포트를 본 뒤 새로 찍힌 도장만 처음 그릴 때 한 번 내려앉는다. 처음 여는 브라우저에서는 찍혀 있던 도장이 움직이지 않는다.
+  const seen = useMemo(() => readSeenStamps()[passportId], [passportId]);
+  const stamped = useMemo(() => (roadmap.data?.pages ?? []).flatMap(each => each.slots.flatMap(slot => slot.stampId ? [slot.stampId] : [])), [roadmap.data]);
+  const fresh = useMemo(() => new Set(seen ? stamped.filter(id => !seen.includes(id)) : []), [seen, stamped]);
+  useEffect(() => {
+    if (!roadmap.data) return;
+    try { localStorage.setItem(STAMP_SEEN_KEY, JSON.stringify({ ...readSeenStamps(), [passportId]: stamped })); } catch { /* 저장하지 못하면 다음에 한 번 더 찍힌다. */ }
+  }, [roadmap.data, passportId, stamped]);
   const index = Math.min(picked ?? openingPage(pages), Math.max(0, pages.length - 1));
   // Turning a page makes the old page inert, which drops the keyboard focus; it goes to the same-direction button of the new page (the other one at an end).
   const turnSide = useRef<"prev" | "next" | null>(null);
@@ -215,7 +222,7 @@ export function PassportMissionBook({ passportId, creatorSlug, locale, stampSrc 
     {roadmap.loading ? <div className={styles.skeleton} aria-hidden="true"><i /><i /></div>
       : roadmap.error || !roadmap.data ? <div className={styles.errorBox} role="alert"><p>{dukjilText(locale, "missionLoadError")}</p><FanAction variant="neutral" onClick={retry}>{dukjilText(locale, "missionRetry")}</FanAction></div>
       : page ? <div className={styles.pages} data-stacked="">{pages.map((each, i) => <div key={each.pageNo} className={styles.bookPage} data-current={i === index || undefined} inert={i !== index} aria-hidden={i !== index || undefined}>
-        <Page page={each} locale={locale} proofHref={proofHref} stampSrc={stampSrc} hrefFor={hrefFor} pager={<Pager index={i} total={pages.length} locale={locale} onChange={turn} />} />
+        <Page page={each} locale={locale} proofHref={proofHref} stampSrc={stampSrc} hrefFor={hrefFor} fresh={fresh} pager={<Pager index={i} total={pages.length} locale={locale} onChange={turn} />} />
       </div>)}<MissionOnboarding page={page} locale={locale} hrefFor={hrefFor} /></div> : null}
   </section>;
 }

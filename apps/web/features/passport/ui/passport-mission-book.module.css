@@ -23,8 +23,11 @@
 /* 누를 수 있는 칸: 마우스를 올리면 옅은 핑크 판이 깔리고, 키보드 초점은 칸 테두리 한 겹만. */
 @media (hover: hover) and (pointer: fine) { [data-passport-book] .slot:has(.slotLink):hover { background: var(--color-accent-soft); } [data-passport-book] .slot:has(.slotLink):hover :is(.slotLabel, .number, .slotDate) { color: var(--color-ink); } }
 [data-passport-book] .slotLink:focus-visible { outline: 0; }
-/* 칸 번호는 도장 왼쪽 위 모서리에 붙고, 받은 날짜는 휴대폰에서 도장 오른쪽 위(높이를 늘리지 않음), 768px부터 이름 아래 줄이다. */
-[data-passport-book] .number { top: 0; inset-inline-start: auto; inset-inline-end: calc(50% + var(--stamp-art) / 2 + var(--space-1)); color: var(--color-muted); }
+/* 칸 번호는 칸 가운데선 위에 놓는다: 휴대폰은 이름 줄 앞머리(높이를 늘리지 않음), 768px부터 도장 위 가운데. 받은 날짜는 휴대폰에서 도장 오른쪽 위, 768px부터 이름 아래 줄이다. */
+[data-passport-book] .number { color: var(--color-muted); }
+/* 다음에 채울 칸: 받을 도장을 제 색 그대로 흐리게 미리 놓고 이름은 본문 색으로 둔다. 나머지 빈 칸은 회색 그림 그대로다. */
+[data-passport-book] .slot[data-next] .art img { opacity: 0.6; }
+[data-passport-book] .slot[data-next] .slotLabel { color: var(--color-ink); }
 [data-passport-book] .art { width: var(--stamp-art); height: var(--stamp-art); }
 [data-passport-book] .check { width: 14px; height: 14px; }
 [data-passport-book] .check svg { width: 9px; height: 9px; }
@@ -36,11 +39,13 @@
   [data-passport-book] .slot { padding-block: 0; }
   [data-passport-book] .slot[data-kind] { grid-row: span 2; row-gap: var(--space-1); }
   [data-passport-book] .slotDate { position: absolute; top: 0; inset-inline-end: 0; grid-row: auto; }
+  [data-passport-book] .number { position: static; margin-inline-end: var(--space-1); }
 }
 @media (min-width: 768px) {
   [data-passport-book] .book { --stamp-art: var(--space-10); }
   [data-passport-book] .pageHead { margin-block-end: var(--space-2); }
-  [data-passport-book] .slot { padding-block: var(--space-1); }
+  [data-passport-book] .slot { padding-block: calc(var(--space-4) + var(--space-1)) var(--space-1); }
+  [data-passport-book] .number { top: var(--space-1); inset-inline: 0; display: grid; block-size: var(--space-4); place-items: center; }
   [data-passport-book] .slot[data-kind] { grid-row: span 3; }
   [data-passport-book] .slot[data-kind] > .slotDate { grid-row: 3; }
 }
