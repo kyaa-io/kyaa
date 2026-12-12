@@ -277,6 +277,10 @@ function PassportDetailCard({ passport, locale, fanName, fallbackCount, starLabe
   const bias = useSelectedBias(locale);
   const book = usePassportBook(passport.id);
   const stage = passport.score.stageProgress ?? null;
+  const continuousTierPercent = stage?.next && stage.unit === "stamps"
+    && Math.max(stage.remaining, stage.next.minimumScore - stage.current.minimumScore) > 10
+    ? stage.progressPercent
+    : undefined;
   const celebrity = { slug: passport.celebrity.slug, name: passport.celebrity.name, image: passport.celebrity.image.url, imagePosition: passport.celebrity.image.position, photos: passport.celebrity.photos };
   const options = bias.options;
   const index = options.findIndex(option => option.passportId === passport.id);
@@ -289,7 +293,7 @@ function PassportDetailCard({ passport, locale, fanName, fallbackCount, starLabe
   return <PassportBookCard label={`${passport.celebrity.name} Fan Passport`}>
     <PassportBookBody passportId={passport.id} celebrity={celebrity} tier={passport.score.level} stageKey={stage?.current.key ?? null}
       tierName={stage ? fanStageLabel(locale, stage.current) : passport.display.level} tierStep={nextTierStep(locale, { stageProgress: stage })} book={book}
-      href={creatorHomeHref(passport.celebrity.slug) + `?locale=${locale}`} bookLabel={starLabel} locale={locale} fallbackCount={fallbackCount} slots={false} compactProgress after={children}
+      href={creatorHomeHref(passport.celebrity.slug) + `?locale=${locale}`} bookLabel={starLabel} locale={locale} fallbackCount={fallbackCount} slots={false} compactProgress continuousTierPercent={continuousTierPercent} after={children}
       switcher={options.length > 1 && index >= 0 ? (art) => <PassportSwitcher creators={[...options]} index={index} labels={{ title: c.passports, creators: passportBookText(locale, "switcherLabel") }} onSelect={open}>{art}</PassportSwitcher> : undefined}
       error={book.status === "error" ? { message: c.loadError, retryLabel: c.retry, onRetry: book.retry } : null}
       details={<PassportDataLine items={[

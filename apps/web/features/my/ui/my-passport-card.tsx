@@ -108,6 +108,7 @@ type BookBodyProps = {
   tierStep: ReturnType<typeof nextTierStep>; book: ReturnType<typeof usePassportBook>; href: string; bookLabel: string; locale: AppLocale;
   /** Wraps the passport picture with the controls that change whose passport it is (MY). */
   compactProgress?: boolean;
+  continuousTierPercent?: number;
   switcher?: (art: ReactNode) => ReactNode;
   fallback?: ReactNode; fallbackCount?: number; error?: { message: string; retryLabel: string; onRetry: () => void } | null;
   /** 활동 기록 끝에 붙는 여권 정보 줄(패스포트 상세). */
@@ -119,7 +120,7 @@ type BookBodyProps = {
 };
 
 /** 여권 그림 · 등급 · 스탬프 게이지 · 미션북 9칸. MY의 패스포트 카드와 덕질 탭의 덕질 기록이 같은 부품을 쓴다. 카드 외곽(`.card`)은 부르는 쪽이 둔다. */
-export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierName, tierStep, book, href, bookLabel, locale, switcher, fallback = null, fallbackCount = 0, error = null, details = null, slots = true, compactProgress = false, after = null }: BookBodyProps) {
+export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierName, tierStep, book, href, bookLabel, locale, switcher, fallback = null, fallbackCount = 0, error = null, details = null, slots = true, compactProgress = false, continuousTierPercent, after = null }: BookBodyProps) {
   const filled = book.page?.filled ?? null;
   const total = book.page?.slots.length ?? 9;
   const filledArt = filledSlotArt(book.page);
@@ -138,7 +139,7 @@ export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierNa
         {slots ? <div className={styles.progress}>
           {book.status === "ready" && filled !== null ? <FanCellGauge compact={compactProgress} icon={GAUGE_ICON.ink} text={myHomeText(locale, "stampProgress", [filled, total])} label={myHomeText(locale, "stampProgressFull", [filled, total])} cells={total} filled={filled} /> : book.status === "loading" ? <FanSkeleton width="100%" height={compactProgress ? 36 : 52} /> : null}
         </div> : null}
-        {tierStep ? <div className={styles.progress}><FanCellGauge compact={compactProgress} icon={tierStep.icon} text={tierStep.text} label={tierStep.text} cells={tierStep.cells} filled={tierStep.filled} /></div> : null}
+        {tierStep ? <div className={styles.progress}><FanCellGauge compact={compactProgress} icon={tierStep.icon} text={tierStep.text} label={tierStep.text} cells={tierStep.cells} filled={tierStep.filled} continuousPercent={continuousTierPercent} /></div> : null}
         {details}
       </div>
       {after}
