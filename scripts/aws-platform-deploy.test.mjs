@@ -744,6 +744,40 @@ test('next formal deploy renders the live production web task: 8192 MB memory an
   assert.deepEqual(resolved('dev', (c) => { c.parameters.WebHeapLimitMb = 1536; }).options, [{ Name: 'NODE_OPTIONS', Value: '--max-old-space-size=1536' }]);
 });
 
+test('web memory_sample log lines become two metrics with alarms on the same SNS topic as MemoryAlarm', async () => {
+  const t = await loadTemplate('environment');
+  const r = t.Resources;
+  const namespace = { 'Fn::Sub': 'Byus/${Environment}/Web' };
+  for (const [filter, metric, field] of [['WebRssMetricFilter', 'WebRssMb', 'rssMb'], ['WebHeapUsedMetricFilter', 'WebHeapUsedMb', 'heapUsedMb']]) {
+    assert.equal(r[filter].Type, 'AWS::Logs::MetricFilter');
+    assert.deepEqual(r[filter].Properties.LogGroupName, { Ref: 'WebLogs' });
+    assert.equal(r[filter].Properties.FilterPattern, `{ $.event = "memory_sample" && $.${field} = * }`);
+    assert.deepEqual(r[filter].Properties.MetricTransformations, [{ MetricNamespace: namespace, MetricName: metric, MetricValue: `$.${field}`, Unit: 'Megabytes' }]);
+  }
+  for (const [alarm, metric, prod, nonprod] of [['WebRssAlarm', 'WebRssMb', 6000, 1600], ['WebHeapUsedAlarm', 'WebHeapUsedMb', 1600, 1500]]) {
+    const a = r[alarm].Properties;
+    assert.equal(r[alarm].Type, 'AWS::CloudWatch::Alarm');
+    assert.deepEqual(a.Namespace, namespace);
+    assert.equal(a.MetricName, metric);
+    assert.equal(a.Statistic, 'Maximum');
+    assert.equal(a.Period, 300);
+    assert.equal(a.EvaluationPeriods, 2);
+    assert.equal(a.ComparisonOperator, 'GreaterThanThreshold');
+    assert.equal(a.TreatMissingData, 'notBreaching');
+    assert.deepEqual(a.Threshold, { 'Fn::If': ['IsProduction', prod, nonprod] });
+    assert.deepEqual(a.AlarmActions, r.MemoryAlarm.Properties.AlarmActions);
+    assert.deepEqual(a.OKActions, r.MemoryAlarm.Properties.OKActions);
+  }
+  assert(6000 < Number(r.TaskDefinition.Properties.Memory['Fn::If'][1]) && 1600 < 1792 && 1600 < 2048 && 1500 < 2048);
+  const thresholds = (environment) => {
+    const values = validateConfig(config('environment', environment), t);
+    return ['WebRssAlarm', 'WebHeapUsedAlarm'].map((name) => resolveTemplate({ Conditions: t.Conditions, Resources: { TaskDefinition: { Properties: r[name].Properties.Threshold } } }, values));
+  };
+  assert.deepEqual(thresholds('prod'), [6000, 1600]);
+  assert.deepEqual(thresholds('dev'), [1600, 1500]);
+  assert.deepEqual(thresholds('staging'), [1600, 1500]);
+});
+
 test('incident observability: ALB access log bucket, WAF request log and sampled requests are template parameters, never hand-set', async () => {
   const n = await loadTemplate('network');
   assert.equal(n.Parameters.EnableAlbAccessLogs.Default, 'true');
