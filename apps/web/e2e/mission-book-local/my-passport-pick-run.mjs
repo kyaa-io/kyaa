@@ -87,7 +87,8 @@ const ready = async (page, tag = null) => { await page.waitForSelector("#mission
   if (tag && await dialog.count()) { const heading = (await dialog.first().innerText()).split("\n")[0]; notices.push(`${tag}: ${heading}`); await page.screenshot({ path: `${out}/${tag}-notice.png` });
     await dialog.first().getByRole("button", { name: /닫기|Close/i }).first().click(); await page.waitForTimeout(600); } };
 
-const browser = await chromium.launch();
+// A production build behind the local TLS front has a self-signed certificate; without this the service worker cannot register there.
+const browser = await chromium.launch({ args: origin.startsWith("https://localhost:") ? ["--ignore-certificate-errors"] : [] });
 try {
   for (const [name, spec] of Object.entries(CASES)) {
     if (only?.length && !only.includes(name)) continue;
