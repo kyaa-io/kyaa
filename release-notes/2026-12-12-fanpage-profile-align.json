@@ -1,12 +1,13 @@
 {
   "changes": [
     "팬페이지 맨 위 프로필에서 SNS 아이콘 위아래 빈 공간을 조금 줄였어요.",
-    "줄인 만큼은 팬 수와 팬 인증·좋아요 버튼 사이로 옮겨, 프로필 사진의 위·아래 끝선과 이름·맨 아래 버튼 줄이 나란히 맞아요.",
+    "프로필 사진의 위·아래 끝선이 이름 줄과 맨 아래 팬 인증·좋아요 버튼 줄에 나란히 맞아요.",
+    "접속·방문 수가 두 줄로 접히거나 이름이 두 줄이 되면, 사진은 같은 너비로 세로만 늘어나 버튼 줄 아랫선에 맞춰져요(390 화면은 두 줄로 접힌 모습).",
     "예시 데이터로 만든 로컬 화면입니다."
   ],
   "path": "/elina",
   "images": [
-    "release-notes/images/2026-12-12-fanpage-profile-align-390.png",
-    "release-notes/images/2026-12-12-fanpage-profile-align-1440.png"
+    "release-notes/images/2026-12-12-fanpage-profile-align-r2-390.png",
+    "release-notes/images/2026-12-12-fanpage-profile-align-r2-1440.png"
   ]
 }

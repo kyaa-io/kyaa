@@ -134,6 +134,10 @@
    링크는 줄 상자 아랫선에 붙인 뒤 12px(390은 14px) 올려, 누름 영역이 `팬 N` 글자 6px 위에서 끝난다. 390에서는 위쪽이 이름 줄에 얹힌다(이름은 링크가 아니다).
    로고는 안쪽 위 여백(390 20, 768px 이상 8)으로 줄 가운데에 둔다. 줄의 위 여백(최소 높이 - 44px)은 링크가 두 줄 이상이 되어도 첫 줄이 한 줄일 때와 같은 자리에서 시작하게 한다. */
 .header[data-fan-page-header="fan"] { --fan-sns-row: calc(var(--space-8) + var(--space-1)); }
+/* 사람 팬페이지의 사진은 정사각형(116·128)이 바닥이고, 수치가 두 줄로 접혀 오른쪽 묶음이 사진보다 길어지면 같은 폭으로 세로만 늘려 사진 아랫선이 행동 줄 아랫선에 닿게 한다(FB-1212-R2). 늘어난 만큼은 같은 폭 안에서 가로가 잘려 보이는 채움(cover)이다. */
+.header[data-fan-page-header="fan"] .image { align-self: stretch; height: auto; min-height: var(--fan-header-photo); }
+.header[data-fan-page-header="fan"] .image [data-creator-avatar] { display: flex; width: 100%; height: 100%; min-height: var(--fan-header-photo); }
+.header[data-fan-page-header="fan"] .image > img { height: 100%; min-height: var(--fan-header-photo); }
 .header[data-fan-page-header="fan"] .links { flex: none; align-items: flex-end; align-content: flex-end; min-height: calc(var(--fan-sns-row) + var(--min-target) - var(--header-sns-row)); padding-top: calc(var(--fan-sns-row) - var(--header-sns-row)); }
 .header[data-fan-page-header="fan"] .links a { top: calc(-1 * var(--space-3)); padding-top: var(--space-2); }
 /* `팬 N`의 넓힌 영역(공통 위아래 13px)은 위 6px·아래 18px로 옮긴다. 알약 윗선까지 `팬 N`이 혼자 받는 높이는 390에서 30px, 768px 이상에서 32px다. */
