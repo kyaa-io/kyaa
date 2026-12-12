@@ -31,7 +31,8 @@
 [data-passport-book] .slotDate { --passport-micro: var(--fan-metadata-size); color: var(--color-muted); }
 @media (width < 48rem) {
   [data-passport-book] .page { gap: var(--space-3); }
-  [data-passport-book] .slots { row-gap: var(--space-1); }
+  /* 도장과 그 이름 사이(4px)보다 줄과 줄 사이(12px)를 넓혀, 이름이 아래 줄 도장이 아니라 제 도장에 붙어 보이게 한다. */
+  [data-passport-book] .slots { row-gap: var(--space-3); }
   [data-passport-book] .slot { padding-block: 0; }
   [data-passport-book] .slot[data-kind] { grid-row: span 2; row-gap: var(--space-1); }
   [data-passport-book] .slotDate { position: absolute; top: 0; inset-inline-end: 0; grid-row: auto; }

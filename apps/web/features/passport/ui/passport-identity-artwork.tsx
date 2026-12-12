@@ -8,16 +8,18 @@ import styles from "./passport-identity-artwork.module.css";
 
 type Props = Omit<ComponentProps<typeof PassportStampCanvas>, "celebrityName"> & {
   celebrity: Pick<MySummary["creators"][number]["celebrity"], "slug" | "name" | "image" | "imagePosition" | "photos">;
+  /** 사진 칸이 실제로 그려지는 폭. 여권 그림이 넓게 서는 화면은 그 폭을 알려 흐린 사진을 받지 않는다. */
+  photoSizes?: string;
 };
 
 /** Compact Home identity layer. Detail and issuance keep the original canvas. */
-export function PassportIdentityArtwork({ celebrity, ...canvas }: Props) {
+export function PassportIdentityArtwork({ celebrity, photoSizes = "96px", ...canvas }: Props) {
   return <div className={styles.artwork} data-passport-identity={celebrity.slug}>
     <PassportStampCanvas {...canvas} celebrityName={celebrity.name} />
     <span className={styles.portrait} aria-hidden="true">
       <span className={styles.photo} data-creator={celebrity.slug}>
         <CreatorImage slug={celebrity.slug} src={celebrity.image} photos={celebrity.photos} position={celebrity.imagePosition} presentation="passport"
-          alt="" width={440} height={354} sizes="96px"
+          alt="" width={440} height={354} sizes={photoSizes}
           fallback={<span className={styles.fallback}>{celebrity.name}</span>} />
       </span>
       <svg className={styles.frame} viewBox="0 0 440 354" fill="none" aria-hidden="true">

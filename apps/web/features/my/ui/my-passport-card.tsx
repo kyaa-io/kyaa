@@ -124,7 +124,7 @@ export function PassportBookBody({ passportId, celebrity, tier, stageKey, tierNa
   const total = book.page?.slots.length ?? 9;
   const filledArt = filledSlotArt(book.page);
   const art = <Link href={href as Route} className={styles.book} data-my-passport-book={passportId} aria-label={bookLabel}>
-    <PassportIdentityArtwork celebrity={celebrity} locale={locale} level={tier} stamps={[]} slotArt={filledArt} totalCount={filled ?? fallbackCount} priority />
+    <PassportIdentityArtwork celebrity={celebrity} locale={locale} level={tier} stamps={[]} slotArt={filledArt} totalCount={filled ?? fallbackCount} photoSizes="(min-width: 1024px) 160px, 96px" priority />
   </Link>;
   return <>
     <div className={styles.body} data-passport-book-body="">

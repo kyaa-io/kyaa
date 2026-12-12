@@ -1,7 +1,7 @@
 // Real-app run of the passport detail (/passports/[id]) against a logged-in local app and its database. Every answer comes from the
 // server: there is no synthetic data and no recorded replay. The account state (passport count, stamps, nickname, tier policy) is set in
-// the database by the caller; --db only names it in the output. --origin may point at a proxy that serves a production build's pages
-// and sends /api/* to the login-patched dev server (a production build refuses the local test login by design).
+// the database by the caller; --db only names it in the output. --origin is either the login-patched dev server, or a production build
+// (next start behind a local TLS front) that signed the --storage session in through its own /api/auth/cognito routes.
 // It asserts the first-screen contract at 390x844 and 1440x900: no sideways scroll, no clipped text, every control reaching 44px, all nine
 // slots above the bottom tab bar and clear of the floating message button, and keyboard focus coming back after a sheet, a page turn
 // or a passport switch.
@@ -30,7 +30,7 @@ const CASES = {
 };
 for (const locale of LOCALES) CASES[`locale-${locale}`] = { passport: PID, locale, viewports: [390] };
 
-const newContext = (browser, width, height) => browser.newContext({ viewport: { width, height }, deviceScaleFactor: width < 500 ? 2 : 1, storageState: storage });
+const newContext = (browser, width, height) => browser.newContext({ viewport: { width, height }, deviceScaleFactor: width < 500 ? 2 : 1, storageState: storage, ignoreHTTPSErrors: origin.startsWith("https://localhost:") });
 
 async function measure(page) {
   return page.evaluate(() => {
