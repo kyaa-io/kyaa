@@ -1,0 +1,8 @@
+{
+  "changes": [
+    "패스포트에 새로 받은 도장은 해당 쪽을 펼쳐 도장이 보일 때 한 번만 움직여요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/passports",
+  "images": ["release-notes/images/2026-12-12-passport-stamp-visible-390.png"]
+}

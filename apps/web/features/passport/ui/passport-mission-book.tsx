@@ -71,7 +71,7 @@ const slotDate = (value: string, locale: AppLocale) => new Intl.DateTimeFormat(l
 
 /** `next`: 다음에 채울 칸. 받을 도장 그림을 제 색 그대로 흐리게 미리 놓는다(나머지 빈 칸은 회색 ghost-v1). */
 /** `sheet`가 있으면 칸을 누를 때 설명 창(좁은 화면 바닥 시트, 1024+ 가운데 모달)이 열리고, 그 안 버튼이 미션 화면으로 간다. 없으면(비로그인) 칸 전체가 `href` 링크다. */
-function Slot({ slot, locale, stampSrc, href, sheet = false, latest = false, next = false }: { slot: PassportRoadmapSlot; locale: AppLocale; stampSrc?: string; href?: string | null; sheet?: boolean; latest?: boolean; next?: boolean }) {
+function Slot({ slot, locale, stampSrc, href, sheet = false, tracker, next = false }: { slot: PassportRoadmapSlot; locale: AppLocale; stampSrc?: string; href?: string | null; sheet?: boolean; tracker?: StampTracker | null; next?: boolean }) {
   const dukjil = useDukjil();
   const meta = slot.kind ? SLOT[slot.kind] : undefined;
   const number = String(slot.slotNo);
@@ -84,15 +84,45 @@ function Slot({ slot, locale, stampSrc, href, sheet = false, latest = false, nex
   const points = typeof rule?.points === "number" && rule.points > 0 ? rule.points : null;
   // 받지 않은 칸은 받은 칸과 같은 그림을 흐린 회색으로 놓는다(ghost-v1). 그림이 없는 옛 칸은 회색 틀만 놓는다.
   const src = meta && (filled || next) ? `/images/stamps/ink-v1/${meta.art}.webp` : filled ? stampSrc : `/images/stamps/ghost-v1/${meta ? meta.art : "frame"}.webp`;
-  // A slot that fills while the page is open gets the stamp press once; a slot already filled on arrival stays still.
+  // Only the stacked book uses the legacy press. Mission pages share the visibility tracker.
   const before = useRef(filled);
   const [pressing, setPressing] = useState(false);
-  useEffect(() => { if (filled && !before.current) setPressing(true); before.current = filled; }, [filled]);
+  useEffect(() => { if (!sheet && filled && !before.current) setPressing(true); before.current = filled; }, [filled, sheet]);
+  const art = useRef<HTMLSpanElement>(null);
+  const [animated, setAnimated] = useState<string | null>(null);
+  const stampId = filled ? slot.stampId : null;
+  useEffect(() => {
+    setAnimated(null);
+    const target = art.current;
+    if (!tracker || !stampId || !target || tracker.seen.has(stampId) || typeof IntersectionObserver === "undefined") return;
+    const image = target.querySelector("img");
+    let visible = false, active = true;
+    const show = () => {
+      if (!active || !visible || document.hidden || !image?.complete || !image.naturalWidth || !target.closest("[data-current]")) return;
+      stop();
+      if (tracker.consume(stampId) && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) setAnimated(stampId);
+    };
+    const observer = new IntersectionObserver(entries => {
+      const entry = entries[entries.length - 1];
+      visible = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+      show();
+    }, { threshold: 0.5 });
+    observer.observe(target);
+    image?.addEventListener("load", show);
+    document.addEventListener("visibilitychange", show);
+    return stop;
+    function stop() {
+      active = false;
+      observer.disconnect();
+      image?.removeEventListener("load", show);
+      document.removeEventListener("visibilitychange", show);
+    }
+  }, [tracker, stampId, src]);
   // 칸 번호는 이름과 같은 덩어리에 넣어 칸 가운데선을 같이 쓴다(이름을 읽는 프로그램에는 번호를 읽히지 않는다).
   const labelNode = meta ? <span className={styles.slotLabel} aria-hidden={href || sheet ? undefined : "true"} data-wrap-anywhere><span className={styles.number} aria-hidden="true">{number.padStart(2, "0")}</span>{label}</span> : null;
   // Read-only checkbox semantics: the screen reader says filled or empty in the reader's own language. The link or button beside it stretches over the whole card.
-  return <li className={styles.slot} data-state={slot.state} data-kind={slot.kind} data-frame={meta?.frame ?? "round"} data-latest={latest || undefined} data-next={next || undefined} style={{ "--stamp-tilt": `${(slot.slotNo % 5 - 2) * 3}deg` } as CSSProperties}>
-    <span className={styles.art} role="checkbox" aria-checked={filled} aria-disabled="true" aria-label={label}>
+  return <li className={styles.slot} data-state={slot.state} data-kind={slot.kind} data-frame={meta?.frame ?? "round"} data-latest={Boolean(tracker && animated && animated === stampId) || undefined} data-next={next || undefined} style={{ "--stamp-tilt": `${(slot.slotNo % 5 - 2) * 3}deg` } as CSSProperties}>
+    <span ref={art} onAnimationEnd={() => setAnimated(null)} className={styles.art} role="checkbox" aria-checked={filled} aria-disabled="true" aria-label={label}>
       {src ? <img src={src} alt="" width={88} height={88} loading="lazy" /> : null}
       {!filled && !meta ? <span className={styles.emptyNumber} aria-hidden="true">{number}</span> : null}
       {filled ? <span className={styles.check}><Check aria-hidden="true" size={12} strokeWidth={3} /></span> : null}
@@ -157,7 +187,36 @@ export const openingPage = (pages: readonly PassportRoadmapPage[]) => {
 const STAMP_SEEN_KEY = "kyaa:passport:stamp-seen:v2";
 const readSeenStamps = (): Record<string, string[]> => { try { return JSON.parse(localStorage.getItem(STAMP_SEEN_KEY) ?? "{}") as Record<string, string[]>; } catch { return {}; } };
 
-function Page({ page, locale, proofHref, pager, stampSrc, hrefFor, fresh }: { page: PassportRoadmapPage; locale: AppLocale; proofHref: string; pager: ReactNode; stampSrc?: (stampId: string) => string | undefined; hrefFor: (kind: string | null | undefined) => string | null; fresh: ReadonlySet<string> }) {
+// 첫 방문만 전체를 기준으로 삼는다. 그 뒤에는 실제로 보인 칸만 저장해 다른 쪽은 다음 방문까지 남긴다.
+function createStampTracker(passportId: string) {
+  const previous = readSeenStamps()?.[passportId];
+  const seen = new Set<string>(Array.isArray(previous) ? previous : []);
+  let initialized = Array.isArray(previous);
+  const save = () => {
+    const records = readSeenStamps();
+    const stored = records?.[passportId];
+    if (Array.isArray(stored)) for (const id of stored) seen.add(id);
+    try { localStorage.setItem(STAMP_SEEN_KEY, JSON.stringify({ ...records, [passportId]: [...seen] })); } catch { /* 현재 방문에서는 메모리로 중복 방지 */ }
+  };
+  return {
+    seen,
+    initialize(pages: readonly PassportRoadmapPage[]) {
+      if (initialized) return;
+      initialized = true;
+      for (const page of pages) for (const slot of page.slots) if (slot.stampId) seen.add(slot.stampId);
+      save();
+    },
+    consume(id: string) {
+      if (seen.has(id)) return false;
+      seen.add(id);
+      save();
+      return true;
+    },
+  };
+}
+type StampTracker = ReturnType<typeof createStampTracker>;
+
+function Page({ page, locale, proofHref, pager, stampSrc, hrefFor, tracker }: { page: PassportRoadmapPage; locale: AppLocale; proofHref: string; pager: ReactNode; stampSrc?: (stampId: string) => string | undefined; hrefFor: (kind: string | null | undefined) => string | null; tracker: StampTracker | null }) {
   const locked = page.locked && !page.claimed;
   const next = locked ? undefined : page.slots.find(slot => slot.state !== "filled" && slot.kind && SLOT[slot.kind] && hrefFor(slot.kind));
   return <section className={styles.page} aria-labelledby={`mission-page-${page.pageNo}`} data-claimed={page.claimed} data-locked={locked}>
@@ -167,7 +226,7 @@ function Page({ page, locale, proofHref, pager, stampSrc, hrefFor, fresh }: { pa
       <span id={`mission-page-${page.pageNo}-count`} className={styles.count}>{page.filled}/{page.slots.length}</span>
       {pager}
     </header>
-    <ol className={styles.slots}>{page.slots.map(slot => <Slot key={slot.slotNo} slot={slot} locale={locale} stampSrc={slot.stampId ? stampSrc?.(slot.stampId) : undefined} href={locked || slot.state === "filled" ? null : hrefFor(slot.kind)} sheet latest={Boolean(slot.stampId && fresh.has(slot.stampId))} next={slot === next} />)}</ol>
+    <ol className={styles.slots}>{page.slots.map(slot => <Slot key={slot.slotNo} slot={slot} locale={locale} stampSrc={slot.stampId ? stampSrc?.(slot.stampId) : undefined} href={locked || slot.state === "filled" ? null : hrefFor(slot.kind)} sheet tracker={tracker} next={slot === next} />)}</ol>
     {locked ? <FanAction className={styles.lockedAction} variant="neutral" href={proofHref}>{dukjilText(locale, "missionLocked")}</FanAction> : null}
   </section>;
 }
@@ -192,14 +251,10 @@ export function PassportMissionBook({ passportId, creatorSlug, locale, stampSrc 
     target?.focus({ preventScroll: true });
   }, [roadmap.data]);
   const pages = roadmap.data?.pages ?? [];
-  // 지난번에 이 패스포트를 본 뒤 새로 찍힌 도장만 처음 그릴 때 한 번 내려앉는다. 처음 여는 브라우저에서는 찍혀 있던 도장이 움직이지 않는다.
-  const seen = useMemo(() => readSeenStamps()[passportId], [passportId]);
-  const stamped = useMemo(() => (roadmap.data?.pages ?? []).flatMap(each => each.slots.flatMap(slot => slot.stampId ? [slot.stampId] : [])), [roadmap.data]);
-  const fresh = useMemo(() => new Set(seen ? stamped.filter(id => !seen.includes(id)) : []), [seen, stamped]);
-  useEffect(() => {
-    if (!roadmap.data) return;
-    try { localStorage.setItem(STAMP_SEEN_KEY, JSON.stringify({ ...readSeenStamps(), [passportId]: stamped })); } catch { /* 저장하지 못하면 다음에 한 번 더 찍힌다. */ }
-  }, [roadmap.data, passportId, stamped]);
+  const tracker = useMemo(() => createStampTracker(passportId), [passportId]);
+  useLayoutEffect(() => {
+    if (roadmap.data) tracker.initialize(roadmap.data.pages);
+  }, [tracker, roadmap.data]);
   const index = Math.min(picked ?? openingPage(pages), Math.max(0, pages.length - 1));
   // Turning a page makes the old page inert, which drops the keyboard focus; it goes to the same-direction button of the new page (the other one at an end).
   const turnSide = useRef<"prev" | "next" | null>(null);
@@ -222,7 +277,7 @@ export function PassportMissionBook({ passportId, creatorSlug, locale, stampSrc 
     {roadmap.loading ? <div className={styles.skeleton} aria-hidden="true"><i /><i /></div>
       : roadmap.error || !roadmap.data ? <div className={styles.errorBox} role="alert"><p>{dukjilText(locale, "missionLoadError")}</p><FanAction variant="neutral" onClick={retry}>{dukjilText(locale, "missionRetry")}</FanAction></div>
       : page ? <div className={styles.pages} data-stacked="">{pages.map((each, i) => <div key={each.pageNo} className={styles.bookPage} data-current={i === index || undefined} inert={i !== index} aria-hidden={i !== index || undefined}>
-        <Page page={each} locale={locale} proofHref={proofHref} stampSrc={stampSrc} hrefFor={hrefFor} fresh={fresh} pager={<Pager index={i} total={pages.length} locale={locale} onChange={turn} />} />
+        <Page page={each} locale={locale} proofHref={proofHref} stampSrc={stampSrc} hrefFor={hrefFor} tracker={i === index ? tracker : null} pager={<Pager index={i} total={pages.length} locale={locale} onChange={turn} />} />
       </div>)}<MissionOnboarding page={page} locale={locale} hrefFor={hrefFor} /></div> : null}
   </section>;
 }
