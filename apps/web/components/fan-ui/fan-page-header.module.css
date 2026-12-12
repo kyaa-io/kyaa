@@ -129,11 +129,13 @@
 }
 
 /* ⋯ 메뉴·SNS 링크·`팬 N` 링크·행동 알약의 누름 영역(각 44px)은 위에서부터 맞닿고 서로 겹치지 않는다.
-   SNS 줄은 390에서 32px, 768px 이상에서 40px부터 시작해 남는 높이를 받는다(네 줄이 사진 높이를 채운다. 줄 상자는 공통 여백 때문에 위아래로 12px씩 더 크다).
+   SNS 줄(--fan-sns-row)은 로고(20) 위아래에 4(390)·8(768px 이상)씩만 두어 390에서 28px, 768px 이상에서 36px다(FB-1212: 이전 32·40). 줄 상자는 공통 여백 때문에 위아래로 12px씩 더 크다.
+   SNS 줄은 남는 높이를 받지 않는다. 사진보다 정보가 짧을 때 남는 높이는 수치 줄과 행동 줄 사이에 두어, 이름 윗선과 행동 줄 아랫선이 사진 윗변·아랫변에 닿는다.
    링크는 줄 상자 아랫선에 붙인 뒤 12px(390은 14px) 올려, 누름 영역이 `팬 N` 글자 6px 위에서 끝난다. 390에서는 위쪽이 이름 줄에 얹힌다(이름은 링크가 아니다).
-   로고는 안쪽 위 여백으로 줄 가운데에 둔다. 줄의 위 여백(최소 높이 - 44px)은 링크가 두 줄 이상이 되어도 첫 줄이 한 줄일 때와 같은 자리에서 시작하게 한다. */
-.header[data-fan-page-header="fan"] .links { flex: 1 0 auto; align-items: flex-end; align-content: flex-end; min-height: calc(var(--space-10) + var(--min-target) - var(--header-sns-row)); padding-top: calc(var(--space-10) - var(--header-sns-row)); }
-.header[data-fan-page-header="fan"] .links a { top: calc(-1 * var(--space-3)); padding-top: var(--space-1); }
+   로고는 안쪽 위 여백(390 20, 768px 이상 8)으로 줄 가운데에 둔다. 줄의 위 여백(최소 높이 - 44px)은 링크가 두 줄 이상이 되어도 첫 줄이 한 줄일 때와 같은 자리에서 시작하게 한다. */
+.header[data-fan-page-header="fan"] { --fan-sns-row: calc(var(--space-8) + var(--space-1)); }
+.header[data-fan-page-header="fan"] .links { flex: none; align-items: flex-end; align-content: flex-end; min-height: calc(var(--fan-sns-row) + var(--min-target) - var(--header-sns-row)); padding-top: calc(var(--fan-sns-row) - var(--header-sns-row)); }
+.header[data-fan-page-header="fan"] .links a { top: calc(-1 * var(--space-3)); padding-top: var(--space-2); }
 /* `팬 N`의 넓힌 영역(공통 위아래 13px)은 위 6px·아래 18px로 옮긴다. 알약 윗선까지 `팬 N`이 혼자 받는 높이는 390에서 30px, 768px 이상에서 32px다. */
 .header[data-fan-page-header="fan"] .stats a[data-fan-count]::after { inset-block: calc(var(--space-3) / -2) calc(var(--space-3) * -1.5); }
 /* ⋯ 메뉴 칸의 빈 자리는 누름을 받지 않는다. 768px 이상에서 메뉴 단추(44px)는 이름 줄 아랫선에서 끝나 바로 아래 SNS 누름 영역과 맞닿고, 이름 줄 높이(24px)를 늘리지 않는다.
@@ -151,6 +153,6 @@
 }
 @media (min-width: 48rem) and (hover: hover) and (pointer: fine) { .header[data-fan-page-header="fan"] .menu > button:hover::before { background: var(--color-accent-soft); } }
 @media (width < 48rem) {
-  .header[data-fan-page-header="fan"] .links { min-height: calc(var(--space-8) + var(--min-target) - var(--header-sns-row)); padding-top: calc(var(--space-8) - var(--header-sns-row)); }
-  .header[data-fan-page-header="fan"] .links a { top: calc(var(--space-7) / -2); padding-top: var(--space-4); }
+  .header[data-fan-page-header="fan"] { --fan-sns-row: var(--space-7); }
+  .header[data-fan-page-header="fan"] .links a { top: calc(var(--space-7) / -2); padding-top: var(--space-5); }
 }
