@@ -57,12 +57,16 @@ describe("FanPageHeader photo and text column heights", () => {
     expect(css).toMatch(new RegExp(`${any} \\.actions > :is\\(a, button, \\[data-fan-star\\]\\)::after, \\.header${any} \\.actions > \\* > :is\\(a, button\\)::after\\s*\\{\\s*inset-block:\\s*0 calc\\(-1 \\* var\\(--space-4\\) - var\\(--space-1\\) / 4\\)`));
     expect(28 - 1 + token("--space-4") + token("--space-1") / 4).toBe(44);
     expect(css).toMatch(new RegExp(`${any} \\.actions\\s*\\{\\s*row-gap:\\s*var\\(--space-4\\)`));
-    // SNS 줄: 줄 높이는 40(768 이상)·32(390)부터(줄 상자는 공통 여백 -12씩이라 64·56). 링크(44)는 줄 상자 아랫선에서 12·14 올리고, 로고는 안쪽 위 여백 4·16으로 줄 가운데.
-    expect(css).toMatch(new RegExp(`${fan} \\.links\\s*\\{\\s*flex:\\s*1 0 auto;\\s*align-items:\\s*flex-end;\\s*align-content:\\s*flex-end;\\s*min-height:\\s*calc\\(var\\(--space-10\\) \\+ var\\(--min-target\\) - var\\(--header-sns-row\\)\\)`));
-    expect(css).toMatch(new RegExp(`${fan} \\.links a\\s*\\{\\s*top:\\s*calc\\(-1 \\* var\\(--space-3\\)\\);\\s*padding-top:\\s*var\\(--space-1\\)`));
+    // SNS 줄: 줄 높이는 36(768 이상)·28(390, FB-1212)이고 남는 높이를 받지 않는다(줄 상자는 공통 여백 -12씩이라 60·52). 링크(44)는 줄 상자 아랫선에서 12·14 올리고, 로고는 안쪽 위 여백 8·20으로 줄 가운데.
+    expect(css).toMatch(new RegExp(`${fan} \\.links\\s*\\{\\s*flex:\\s*none;\\s*align-items:\\s*flex-end;\\s*align-content:\\s*flex-end;\\s*min-height:\\s*calc\\(var\\(--fan-sns-row\\) \\+ var\\(--min-target\\) - var\\(--header-sns-row\\)\\)`));
+    expect(css).toMatch(new RegExp(`${fan} \\.links a\\s*\\{\\s*top:\\s*calc\\(-1 \\* var\\(--space-3\\)\\);\\s*padding-top:\\s*var\\(--space-2\\)`));
     const narrow = /@media \(width < 48rem\)\s*\{([\s\S]*?)\n\}/.exec(css)![1];
-    expect(narrow).toMatch(new RegExp(`${fan} \\.links\\s*\\{\\s*min-height:\\s*calc\\(var\\(--space-8\\) \\+ var\\(--min-target\\) - var\\(--header-sns-row\\)\\)`));
-    expect(narrow).toMatch(new RegExp(`${fan} \\.links a\\s*\\{\\s*top:\\s*calc\\(var\\(--space-7\\) / -2\\);\\s*padding-top:\\s*var\\(--space-4\\)`));
+    expect(css).toMatch(new RegExp(`${fan}\\s*\\{\\s*--fan-sns-row:\\s*calc\\(var\\(--space-8\\) \\+ var\\(--space-1\\)\\)`));
+    expect(narrow).toMatch(new RegExp(`${fan}\\s*\\{\\s*--fan-sns-row:\\s*var\\(--space-7\\)`));
+    expect(narrow).toMatch(new RegExp(`${fan} \\.links a\\s*\\{\\s*top:\\s*calc\\(var\\(--space-7\\) / -2\\);\\s*padding-top:\\s*var\\(--space-5\\)`));
+    // 로고(20)는 줄 가운데: 링크 윗선에서 로고 가운데까지 = 안쪽 위 여백 + (44 - 여백) / 2 = 올린 값 + 줄 높이 / 2.
+    expect(token("--space-5") + (44 - token("--space-5")) / 2).toBe(token("--space-7") / 2 + token("--space-7") / 2 + 4);
+    expect(token("--space-2") + (44 - token("--space-2")) / 2).toBe(token("--space-3") + (token("--space-8") + token("--space-1")) / 2 - 4);
     // 누름 영역 아랫선 = 줄 아랫선(390은 2 위): 줄 상자 아래 여백 12 - 올린 값.
     expect(12 - token("--space-3")).toBe(0);
     expect(12 - token("--space-7") / 2).toBe(-2);
@@ -102,9 +106,20 @@ describe("FanPageHeader photo and text column heights", () => {
     const wide = /@media \(min-width: 48rem\)\s*\{([\s\S]*?)\n\}/.exec(css)![1];
     expect(wide).toMatch(new RegExp(`\\.header${rest} \\.menu\\s*\\{\\s*margin-inline-start:\\s*auto`));
     // 사람 팬페이지: 줄의 위 여백 = 최소 높이 - 44. 링크가 여러 줄이 되어도 첫 줄은 한 줄일 때와 같은 자리다.
-    expect(css).toMatch(new RegExp(`${fan} \\.links\\s*\\{[^}]*min-height:\\s*calc\\(var\\(--space-10\\) \\+ var\\(--min-target\\) - var\\(--header-sns-row\\)\\);\\s*padding-top:\\s*calc\\(var\\(--space-10\\) - var\\(--header-sns-row\\)\\)`));
+    expect(css).toMatch(new RegExp(`${fan} \\.links\\s*\\{[^}]*min-height:\\s*calc\\(var\\(--fan-sns-row\\) \\+ var\\(--min-target\\) - var\\(--header-sns-row\\)\\);\\s*padding-top:\\s*calc\\(var\\(--fan-sns-row\\) - var\\(--header-sns-row\\)\\)`));
     const narrow = /@media \(width < 48rem\)\s*\{([\s\S]*?)\n\}/.exec(css)![1];
-    expect(narrow).toMatch(new RegExp(`${fan} \\.links\\s*\\{\\s*min-height:\\s*calc\\(var\\(--space-8\\) \\+ var\\(--min-target\\) - var\\(--header-sns-row\\)\\);\\s*padding-top:\\s*calc\\(var\\(--space-8\\) - var\\(--header-sns-row\\)\\)`));
+  });
+  it("keeps the person fan page SNS row from taking the spare height, so the action row ends on the photo's bottom edge (FB-1212)", () => {
+    const fan = '\\[data-fan-page-header="fan"\\]';
+    // 이름 24 + SNS 28(390)·36(768 이상) + 수치 20·24 + 알약 28 + 줄 사이 4 × 3 은 사진(116·128)보다 낮고, 남는 높이는 수치 줄과 알약 줄 사이로 간다(알약 줄은 margin-top:auto).
+    expect(css).toMatch(new RegExp(`${fan} \\.links\\s*\\{\\s*flex:\\s*none;`));
+    expect(24 + token("--space-7") + 20 + 28 + token("--space-1") * 3).toBeLessThanOrEqual(116);
+    expect(116 - (24 + token("--space-7") + 20 + 28 + token("--space-1") * 3)).toBeLessThanOrEqual(token("--space-1"));
+    expect(24 + token("--space-8") + token("--space-1") + 24 + 28 + token("--space-1") * 3).toBeLessThanOrEqual(128);
+    expect(128 - (24 + token("--space-8") + token("--space-1") + 24 + 28 + token("--space-1") * 3)).toBeLessThanOrEqual(token("--space-1"));
+    // 수치·이름이 두 줄로 접히는 상태는 정렬 예외다: 사진은 정사각형 그대로 두고 늘려 맞추지 않는다(12/12 감독 결정, FB-1212 R3).
+    expect(css).toMatch(/\n\.image\s*\{[^}]*width:\s*var\(--fan-header-photo\);\s*height:\s*var\(--fan-header-photo\)/);
+    expect(css).not.toMatch(new RegExp(`${fan} \\.image[^{]*\\{[^}]*(stretch|min-height|height:\\s*(auto|100%))`));
   });
   it("fills the 128px photo with the four brand header rows from 768px so the action row ends on the photo's bottom edge (FB-1210 R8 merge R2)", () => {
     const brand = '\\[data-fan-page-header="brand"\\]';
