@@ -117,15 +117,9 @@ describe("FanPageHeader photo and text column heights", () => {
     expect(116 - (24 + token("--space-7") + 20 + 28 + token("--space-1") * 3)).toBeLessThanOrEqual(token("--space-1"));
     expect(24 + token("--space-8") + token("--space-1") + 24 + 28 + token("--space-1") * 3).toBeLessThanOrEqual(128);
     expect(128 - (24 + token("--space-8") + token("--space-1") + 24 + 28 + token("--space-1") * 3)).toBeLessThanOrEqual(token("--space-1"));
-  });
-  it("stretches only the person fan page photo downwards when the info column is taller than the square, so both columns still end together (FB-1212 R2)", () => {
-    const fan = '\\[data-fan-page-header="fan"\\]';
-    // 사진은 정사각형(--fan-header-photo)이 바닥이고, 오른쪽 묶음이 더 길어지면 칸 높이를 따라 세로만 늘어난다. 사진 칸은 같은 폭이다.
-    expect(css).toMatch(new RegExp(`${fan} \\.image\\s*\\{\\s*align-self:\\s*stretch;\\s*height:\\s*auto;\\s*min-height:\\s*var\\(--fan-header-photo\\)`));
-    expect(css).toMatch(new RegExp(`${fan} \\.image \\[data-creator-avatar\\]\\s*\\{\\s*display:\\s*flex;\\s*width:\\s*100%;\\s*height:\\s*100%;\\s*min-height:\\s*var\\(--fan-header-photo\\)`));
-    // 브랜드·모임·취미 머리의 사진 규칙은 건드리지 않는다.
-    expect(css).not.toMatch(/\[data-fan-page-header="brand"\] \.image\s*\{[^}]*stretch/);
-    expect(css).not.toMatch(/\.header:not\(\[data-fan-page-header="fan"\]\) \.image/);
+    // 수치·이름이 두 줄로 접히는 상태는 정렬 예외다: 사진은 정사각형 그대로 두고 늘려 맞추지 않는다(12/12 감독 결정, FB-1212 R3).
+    expect(css).toMatch(/\n\.image\s*\{[^}]*width:\s*var\(--fan-header-photo\);\s*height:\s*var\(--fan-header-photo\)/);
+    expect(css).not.toMatch(new RegExp(`${fan} \\.image[^{]*\\{[^}]*(stretch|min-height|height:\\s*(auto|100%))`));
   });
   it("fills the 128px photo with the four brand header rows from 768px so the action row ends on the photo's bottom edge (FB-1210 R8 merge R2)", () => {
     const brand = '\\[data-fan-page-header="brand"\\]';
