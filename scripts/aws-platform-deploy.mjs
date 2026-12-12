@@ -18,9 +18,11 @@ const DEV_CERTIFICATION_SECRET_KEYS = [
   'TELEGRAM_DEV_CERTIFICATION_ADMIN_MAP',
 ];
 // Parameters whose default differs by environment; the template Default (0) stays the non-production value.
-const PROD_PARAMETER_DEFAULTS = { WebHeapLimitMb: 3072 };
+const PROD_PARAMETER_DEFAULTS = { WebHeapLimitMb: 1792 };
 // Node heap ceiling per environment: the web task memory (dev/staging 2048 MB, prod 4096 MB) minus room outside the V8 heap.
-const WEB_HEAP_LIMIT_MAX_MB = { prod: 3072, dev: 1792, staging: 1792 };
+// In prod the postgrest container shares the 4096 MB and was seen at 1.17 GB, and the web container adds about 0.6 GB outside the heap
+// (sharp, buffers, code), so 4096 - 1200 - 600 leaves at most 2048 MB for the heap. 3072 let web reach 3.4 GB and the kernel killed it (exit 137, 2026-12-12).
+const WEB_HEAP_LIMIT_MAX_MB = { prod: 2048, dev: 1792, staging: 1792 };
 const RESERVED_ENV = ['PORT', 'HOSTNAME', 'NODE_ENV', 'APP_ENV', 'APP_URL', 'HOSTING_PROVIDER'];
 const FORBIDDEN_ENV = /^(AWS_|NEXT_PUBLIC_|NODE_|LD_|PATH$|HOME$|SHELL$|SUPABASE_ANON_KEY$)/;
 // Google's public sample network; its units never earn real rewards.

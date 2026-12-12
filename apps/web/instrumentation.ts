@@ -6,6 +6,8 @@ export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     const { installHttp5xxLog } = await import("./server/observability/http-5xx-log");
     installHttp5xxLog();
+    const { installMemorySampleLog } = await import("./server/observability/memory-sample-log");
+    installMemorySampleLog();
   }
 }
 
