@@ -2526,7 +2526,7 @@
         "LogGroupName": {
           "Ref": "WebLogs"
         },
-        "FilterPattern": "{ $.event = \"memory_sample\" }",
+        "FilterPattern": "{ $.event = \"memory_sample\" && $.rssMb = * }",
         "MetricTransformations": [
           {
             "MetricNamespace": {
@@ -2545,7 +2545,7 @@
         "LogGroupName": {
           "Ref": "WebLogs"
         },
-        "FilterPattern": "{ $.event = \"memory_sample\" }",
+        "FilterPattern": "{ $.event = \"memory_sample\" && $.heapUsedMb = * }",
         "MetricTransformations": [
           {
             "MetricNamespace": {

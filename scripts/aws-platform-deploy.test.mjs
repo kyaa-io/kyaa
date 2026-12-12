@@ -751,7 +751,7 @@ test('web memory_sample log lines become two metrics with alarms on the same SNS
   for (const [filter, metric, field] of [['WebRssMetricFilter', 'WebRssMb', 'rssMb'], ['WebHeapUsedMetricFilter', 'WebHeapUsedMb', 'heapUsedMb']]) {
     assert.equal(r[filter].Type, 'AWS::Logs::MetricFilter');
     assert.deepEqual(r[filter].Properties.LogGroupName, { Ref: 'WebLogs' });
-    assert.equal(r[filter].Properties.FilterPattern, '{ $.event = "memory_sample" }');
+    assert.equal(r[filter].Properties.FilterPattern, `{ $.event = "memory_sample" && $.${field} = * }`);
     assert.deepEqual(r[filter].Properties.MetricTransformations, [{ MetricNamespace: namespace, MetricName: metric, MetricValue: `$.${field}`, Unit: 'Megabytes' }]);
   }
   for (const [alarm, metric, prod, nonprod] of [['WebRssAlarm', 'WebRssMb', 6000, 1600], ['WebHeapUsedAlarm', 'WebHeapUsedMb', 1600, 1500]]) {
