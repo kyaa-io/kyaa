@@ -147,7 +147,7 @@ test('production HA, private routing and nonproduction NAT sharing remain explic
   assert.deepEqual(t.Resources.Service.Properties.DesiredCount['Fn::If'], ['IsProduction', 3, 1]);
   assert.deepEqual(t.Resources.Service.Properties.DeploymentConfiguration, { MinimumHealthyPercent: 100, MaximumPercent: 200, DeploymentCircuitBreaker: { Enable: true, Rollback: true } });
   assert.deepEqual(t.Resources.TaskDefinition.Properties.Cpu['Fn::If'], ['IsProduction', '1024', '512']);
-  assert.deepEqual(t.Resources.TaskDefinition.Properties.Memory['Fn::If'], ['IsProduction', '4096', '2048']);
+  assert.deepEqual(t.Resources.TaskDefinition.Properties.Memory['Fn::If'], ['IsProduction', '8192', '2048']);
   assert.deepEqual(t.Resources.Database.Properties.MultiAZ['Fn::If'], ['IsProduction', true, false]);
   assert.deepEqual(t.Resources.Database.Properties.BackupRetentionPeriod['Fn::If'], ['IsProduction', 14, 7]);
   assert.equal(t.Resources.Database.Properties.PubliclyAccessible, false);
@@ -710,7 +710,7 @@ test('web heap limit is one NODE_OPTIONS entry driven by WebHeapLimitMb, never t
   assert.equal(options(rendered).length, 1);
   const entry = web(rendered).Environment.find((x) => x['Fn::If']?.[1]?.Name === 'NODE_OPTIONS');
   assert.deepEqual(entry['Fn::If'], ['HasWebHeapLimit', { Name: 'NODE_OPTIONS', Value: { 'Fn::Sub': '--max-old-space-size=${WebHeapLimitMb}' } }, { Ref: 'AWS::NoValue' }]);
-  assert.deepEqual(t.Resources.TaskDefinition.Properties.Memory['Fn::If'], ['IsProduction', '4096', '2048']);
+  assert.deepEqual(t.Resources.TaskDefinition.Properties.Memory['Fn::If'], ['IsProduction', '8192', '2048']);
   assert(2048 > t.Parameters.WebHeapLimitMb.Default && Number(t.Resources.TaskDefinition.Properties.Memory['Fn::If'][1]) > t.Parameters.WebHeapLimitMb.MaxValue);
   for (const ok of [0, 512, 1536, 1792]) { c.parameters.WebHeapLimitMb = ok; validateConfig(c, t); }
   for (const bad of [100, 511, 1793, 3072, 'abc']) { c.parameters.WebHeapLimitMb = bad; assert.throws(() => validateConfig(c, t), /WebHeapLimitMb|Invalid WebHeapLimitMb/); }
@@ -719,7 +719,7 @@ test('web heap limit is one NODE_OPTIONS entry driven by WebHeapLimitMb, never t
   for (const bad of [511, 2049, 3072]) { p.parameters.WebHeapLimitMb = bad; assert.throws(() => validateConfig(p, t), /WebHeapLimitMb|Invalid WebHeapLimitMb/); }
 });
 
-test('next formal deploy renders the live production web task: 4096 MB memory and NODE_OPTIONS max-old-space-size 1792, dev without NODE_OPTIONS', async () => {
+test('next formal deploy renders the live production web task: 8192 MB memory and NODE_OPTIONS max-old-space-size 1792, dev without NODE_OPTIONS', async () => {
   const t = await loadTemplate('environment');
   const resolved = (environment, mutate = () => {}) => {
     const c = config('environment', environment);
@@ -730,7 +730,7 @@ test('next formal deploy renders the live production web task: 4096 MB memory an
   };
   const prod = resolved('prod');
   assert.equal(prod.values.WebHeapLimitMb, '1792');
-  assert.equal(prod.memory, '4096');
+  assert.equal(prod.memory, '8192');
   assert.deepEqual(prod.options, [{ Name: 'NODE_OPTIONS', Value: '--max-old-space-size=1792' }]);
   const prodExplicit = resolved('prod', (c) => { c.parameters.WebHeapLimitMb = 1792; });
   assert.deepEqual(prodExplicit.options, prod.options);

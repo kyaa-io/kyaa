@@ -19,9 +19,9 @@ const DEV_CERTIFICATION_SECRET_KEYS = [
 ];
 // Parameters whose default differs by environment; the template Default (0) stays the non-production value.
 const PROD_PARAMETER_DEFAULTS = { WebHeapLimitMb: 1792 };
-// Node heap ceiling per environment: the web task memory (dev/staging 2048 MB, prod 4096 MB) minus room outside the V8 heap.
-// In prod the postgrest container shares the 4096 MB and was seen at 1.17 GB, and the web container adds about 0.6 GB outside the heap
-// (sharp, buffers, code), so 4096 - 1200 - 600 leaves at most 2048 MB for the heap. 3072 let web reach 3.4 GB and the kernel killed it (exit 137, 2026-12-12).
+// Node heap ceiling per environment: the web task memory (dev/staging 2048 MB, prod 8192 MB since 2026-12-12) minus room outside the V8 heap.
+// In prod the postgrest container shares the task and was seen at 1.17 GB, and the web container adds about 0.6 GB outside the heap
+// (sharp, buffers, code), so the 2048 MB cap was sized for the old 4096 MB task (4096 - 1200 - 600); the task is now 8192 MB for headroom and the cap stays. 3072 let web reach 3.4 GB and the kernel killed it (exit 137, 2026-12-12).
 const WEB_HEAP_LIMIT_MAX_MB = { prod: 2048, dev: 1792, staging: 1792 };
 const RESERVED_ENV = ['PORT', 'HOSTNAME', 'NODE_ENV', 'APP_ENV', 'APP_URL', 'HOSTING_PROVIDER'];
 const FORBIDDEN_ENV = /^(AWS_|NEXT_PUBLIC_|NODE_|LD_|PATH$|HOME$|SHELL$|SUPABASE_ANON_KEY$)/;
