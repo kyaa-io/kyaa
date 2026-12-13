@@ -37,7 +37,7 @@ it("keeps the ranking card inside one fixed lobby slot whether the ranking is lo
 
 it("keeps the remaining-runs line's place for a label without a count, and drops it where the language writes the count inside the label (CHEMI-DOGFOOD-FIX-R3-1213)", () => {
   const lines = (c: Element) => [...c.querySelector("[class*='cta']")!.querySelectorAll("p")].length;
-  const { container, unmount } = render(<SelectStage character="changha" pickDisabled={false} onPick={() => {}} copy={copy} locale="ko" names={names} rows={[]} loaded footer="" spent={false}
+  const { container, unmount } = render(<SelectStage character="changha" pickDisabled={false} onPick={() => {}} copy={copy} locale="ko" names={names} rows={[]} loaded loading={false} footer="" spent={false}
     startLabel={copy.login} startDisabled={false} onStart={() => {}} onAllRanks={() => {}} reminder={null} waiting={false} errorLine={false} freeLimit={3} />);
   expect(lines(container)).toBe(2);
   unmount();
