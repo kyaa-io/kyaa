@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 import { readSignupRaffleDraw, recordSignupRaffleDraw } from './database';
+import type { DataClient } from '../data/client';
 import { signupRaffleResultFor } from './result';
 
 // The route GET /api/signup-event/result reads the stored draw with readSignupRaffleDraw and answers with signupRaffleResultFor.
@@ -17,8 +18,8 @@ function serviceRoleDatabase() {
   const run = (sql: string) => execFileSync('psql', ['-X', '-A', '-t', '-q', '-v', 'ON_ERROR_STOP=1', '-c', sql], {
     encoding: 'utf8', env: { ...process.env, PGOPTIONS: '-c role=service_role' }, stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
-  return {
-    run,
+  // The code under test only calls rpc(name, args) and reads { data, error }; the stand-in is typed as the client's rpc pick.
+  const database = {
     rpc: async (name: string, args: Record<string, unknown>) => {
       try {
         if (name === 'read_signup_raffle_draw') return { data: JSON.parse(run(`select public.read_signup_raffle_draw(${text(String(args.p_event_id))})::text`) || 'null'), error: null };
@@ -31,7 +32,8 @@ function serviceRoleDatabase() {
         return { data: null, error: { message: String((error as { stderr?: unknown }).stderr ?? (error as Error).message) } };
       }
     },
-  };
+  } as unknown as Pick<DataClient, 'rpc'>;
+  return { run, database };
 }
 
 const [alice, bob, carol, dan, erin] = [1, 2, 3, 4, 5].map(n => `ab260500-0000-4000-8000-00000000010${n}`);
@@ -39,8 +41,8 @@ const admin = 'ab260500-0000-4000-8000-0000000001a1', allowlist = 'ab260500-0000
 
 describe.skipIf(!live)('a stored signup raffle draw and what each member sees (real SQL functions)', () => {
   it('answers pending before any draw, then won / lost / not-entered from the stored draw only', async () => {
-    const database = serviceRoleDatabase();
-    expect(database.run('select current_user')).toBe('service_role');
+    const { run, database } = serviceRoleDatabase();
+    expect(run('select current_user')).toBe('service_role');
     const entered = (...ids: string[]) => async () => ids.length > 0;
 
     // 1. nothing stored yet: the stored-draw read is null and every member sees pending.
