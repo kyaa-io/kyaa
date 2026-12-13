@@ -15,11 +15,14 @@ import { Legend } from "./track";
 import { CourseEntry } from "./map/course-entry";
 import styles from "./run.module.css";
 
+/** 숫자를 모르는 동안 같은 줄 높이만 지킨다(보이지 않는 공백 한 칸). */
+const PENDING_LINE = "\u00a0";
+
 /** Choose screen: roster, map preview, this week's ranking and the one start button. */
-export function SelectStage({ character, pickDisabled, onPick, copy, locale, names, rows, loaded, loading, footer, challenge, waiting, spent, startLabel, startDisabled, onStart, onAllRanks, errorLine, reminder, freeLimit }: {
+export function SelectStage({ character, pickDisabled, onPick, copy, locale, names, rows, loaded, loading, footer, challenge, waiting, spent, startLabel, startDisabled, onStart, onAllRanks, errorLine, reminder, freeLimit, limitPending }: {
   character: Character; pickDisabled: boolean; onPick: (who: Character) => void; copy: RunCopy; locale: string; names: Record<Character, string>; rows: Rank[]; loaded: boolean; loading: boolean; footer: string;
   challenge?: Challenge; waiting: boolean; spent: boolean; startLabel: ReactNode; startDisabled: boolean; onStart: () => void; onAllRanks: () => void;
-  errorLine: ReactNode; reminder: ReactNode; freeLimit?: number;
+  errorLine: ReactNode; reminder: ReactNode; freeLimit?: number; /** 로비 조회가 끝나기 전: 하루 무료 판 수를 아직 모른다. 자리만 지킨다. */ limitPending?: boolean;
 }) {
   const [action, remaining] = typeof startLabel === "string" ? startLabel.split(" · ") : [startLabel, undefined];
   const number = new Intl.NumberFormat(locale);
@@ -50,7 +53,7 @@ export function SelectStage({ character, pickDisabled, onPick, copy, locale, nam
       <Ranking lobby rows={rows} loaded={loaded} loading={loading} copy={copy} locale={locale} names={names} near onAll={onAllRanks} footer={footer} />
       <div className={styles.sideLegend}><Legend copy={copy} layout="list" /></div>
       <div className={styles.cta}>
-        <FanText as="p" role="meta">{dailyGameLimit(locale, freeLimit)}</FanText>
+        <FanText as="p" role="meta">{limitPending ? PENDING_LINE : dailyGameLimit(locale, freeLimit)}</FanText>
         {errorLine}
         {waiting ? !errorLine && <FanSkeleton shape="block" className={styles.ctaSkeleton} /> : spent ? <>
           <FanText as="p" role="item">{copy.done}</FanText>

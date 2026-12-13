@@ -9,7 +9,7 @@ vi.mock("./render", async (load) => ({ ...await load<typeof import("./render")>(
 
 const copy = getRunCopy("ko");
 const names = { changha: copy.changha, elina: copy.elina, yuna: copy.yuna };
-const select = (props: { waiting: boolean; loading: boolean; errorLine: React.ReactNode }) => <SelectStage character="changha" pickDisabled={false} onPick={() => {}}
+const select = (props: { waiting: boolean; loading: boolean; errorLine: React.ReactNode; limitPending?: boolean; freeLimit?: number }) => <SelectStage character="changha" pickDisabled={false} onPick={() => {}}
   copy={copy} locale="ko" names={names} rows={[]} loaded={false} footer="" spent={false} startLabel="—P로 1판 더 · 오늘 0번 남음" startDisabled
   onStart={() => {}} onAllRanks={() => {}} reminder={null} {...props} />;
 
@@ -18,6 +18,13 @@ it("holds the start button's place without a count while the lobby is loading", 
   expect(screen.queryByText(/0번 남음/)).toBeNull();
   expect(screen.queryByRole("button", { name: /1판 더|시작/ })).toBeNull();
   expect(container.querySelectorAll("[aria-hidden='true'][class*='bar']").length).toBeGreaterThanOrEqual(4);
+});
+
+it("hides the daily free count until the lobby has answered and then shows the lobby's number", () => {
+  const { rerender } = render(select({ waiting: true, loading: true, errorLine: false, limitPending: true, freeLimit: undefined }));
+  expect(screen.queryByText("하루 무료 3판")).toBeNull();
+  rerender(select({ waiting: false, loading: false, errorLine: false, limitPending: false, freeLimit: 4 }));
+  expect(screen.getByText("하루 무료 4판")).not.toHaveAttribute("aria-hidden");
 });
 
 it("shows only the error line and its retry when the lobby failed", () => {

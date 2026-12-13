@@ -286,6 +286,23 @@ it("tells an expired sign-in apart from a server error in the lobby (DF-STATE-00
   expect(screen.queryByRole("button", { name: copy.retry })).toBeNull();
 });
 
+it("keeps the daily free count hidden until the lobby answers, then shows the server's number (CHEMI-DOGFOOD-FIX-1213)", async () => {
+  let answer: (response: Response) => void = () => {};
+  vi.stubGlobal("fetch", (_path: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    if (body.action === "lobby") return new Promise<Response>((resolve) => { answer = resolve; });
+    throw Error(body.action);
+  });
+  render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
+  await waitFor(() => expect(answer).not.toBe(undefined));
+  // 조회 전에는 3도 4도 읽히거나 보이지 않는다(자리만 남는다).
+  expect(screen.queryByText("하루 무료 3판")).toBeNull();
+  expect(screen.queryByText("하루 무료 4판")).toBeNull();
+  await act(async () => { answer(Response.json({ sound: false, freeRemaining: 4, freeLimit: 4, extraRemaining: 3, points: 0, extraCost: 100, ranking: [] })); });
+  const line = await screen.findByText("하루 무료 4판");
+  expect(line).not.toHaveAttribute("aria-hidden");
+});
+
 it("gives up on a silent lobby after 20 seconds and offers a retry (DF-STATE-007)", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   try {

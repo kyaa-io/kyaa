@@ -947,7 +947,7 @@ function Session({
                 <section className={styles.roundTable}><FanHeading as="h2">{locale === "ko" ? `${LEVELS.length}라운드` : `${copy.round} · ${LEVELS.length}`}</FanHeading>
                 {levelList}</section>
                 <div className={styles.startAction}>
-                  <FanText as="p" role="meta">{dailyGameLimit(locale, lobby?.freeLimit)}</FanText>
+                  <FanText as="p" role="meta">{!auth.ready || (auth.authenticated && !lobby) ? "\u00a0" : dailyGameLimit(locale, lobby?.freeLimit)}</FanText>
                   {lobby && !ended && <FanText role="meta" className={styles.freeCount}>{copy.freePlays} {lobby.freeRemaining}</FanText>}
                   {exhausted && lobby?.extraRemaining === 0 && <FanText as="p" role="meta">{extraCopy.allUsed}</FanText>}
                   {exhausted && <FanText role="meta">{copy.nextFree.replace("{n}", String(lobby?.freeLimit ?? BASE_FREE_GAMES))} {hms(untilKstMidnight(now))}</FanText>}
