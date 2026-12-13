@@ -1,0 +1,11 @@
+{
+  "changes": [
+    "응모가 끝난 가입 래플 화면에서 '당첨 확률 올리기' 칸이 사라졌어요. 마감 뒤에는 Fan Passport를 받거나 커뮤니티에 가입해도 당첨 기회가 늘지 않는데 '+1'과 '받기'·'가입' 버튼이 남아 있던 것을 바로잡았어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/s/raffle",
+  "images": [
+    "release-notes/images/raffle-ended-bonus-1214-390.png",
+    "release-notes/images/raffle-ended-bonus-1214-1440.png"
+  ]
+}
