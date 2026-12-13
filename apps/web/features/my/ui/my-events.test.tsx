@@ -9,7 +9,7 @@ vi.mock("@/features/auth/client/cognito-auth", () => ({ useByUsAuth: () => auth 
 const closesAt = Date.parse("2026-11-30T23:59:59.999+09:00");
 const fetchMock = vi.fn();
 beforeEach(() => { auth.authenticated = true; fetchMock.mockReset(); vi.stubGlobal("fetch", fetchMock); });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe("MY event status", () => {
   it("counts days to the Korea-time deadline", () => {
@@ -39,6 +39,9 @@ describe("MY event status", () => {
   });
 
   it("shows not-entered without inventing a chance count", async () => {
+    // 응모 중인 날로 시계를 고정한다(마감 뒤에는 응모하지 않은 회원의 줄이 없다).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.parse("2026-12-01T12:00:00+09:00"));
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ entered: false, chances: 0 }), { status: 200 }));
     render(<MyEventsSection locale="ko" />);
     const link = await screen.findByRole("link", { name: /KYAA 래플/ });
