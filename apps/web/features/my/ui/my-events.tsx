@@ -10,6 +10,7 @@ import { ChevronRight } from "@/components/fan-ui/fan-icons";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { rafflePolicySchema, signupEvent } from "@/features/benefit/domain/signup-event";
 import { signupRaffleText } from "@/i18n/catalogs/signup-raffle";
+import { raffleAftercareText, raffleAnnounceShort } from "@/i18n/catalogs/raffle-aftercare";
 import type { AppLocale } from "@/i18n/locales";
 import { myHomeText } from "./my-home-copy";
 import styles from "./my-events.module.css";
@@ -23,6 +24,8 @@ export type MyEventRow = {
   /** 서버가 센 내 기회 수. 받지 못했으면 없다(화면이 지어내지 않는다). */
   chances?: number;
   closesAt: number;
+  /** 결과 발표 시각. 마감~발표 전에는 '발표 12.18', 발표 뒤 응모자에게는 '결과 확인'. */
+  announcesAt: number;
 };
 
 const dayMs = 86_400_000;
@@ -53,10 +56,10 @@ export function useMyEventRows(locale: AppLocale): MyEventRow[] {
         const response = await fetch("/api/signup-event/entry", { headers: { authorization: `Bearer ${token}` } });
         if (!response.ok) return;
         const status = await response.json() as EntryStatus;
-        const closesAt = Date.parse(rafflePolicySchema.parse({}).closesAt);
+        const policy = rafflePolicySchema.parse({}), closesAt = Date.parse(policy.closesAt);
         const entered = status.entered === true;
         if (!live || (!entered && Date.now() > closesAt)) return;
-        setRows([{ key: signupEvent.id, href: signupEvent.href, title: signupRaffleText(locale, "title"), entered, chances: entered ? count(status.chances) : undefined, closesAt }]);
+        setRows([{ key: signupEvent.id, href: signupEvent.href, title: signupRaffleText(locale, "title"), entered, chances: entered ? count(status.chances) : undefined, closesAt, announcesAt: Date.parse(policy.announcesAt) }]);
       } catch { /* 못 읽으면 구역을 그리지 않는다 */ }
     })();
     return () => { live = false; };
@@ -66,6 +69,8 @@ export function useMyEventRows(locale: AppLocale): MyEventRow[] {
 
 export function MyEventRowLink({ row, locale, now }: { row: MyEventRow; locale: AppLocale; now: number }) {
   const dday = eventDday(row.closesAt, now);
+  // 마감 뒤: 발표 전에는 발표 날짜, 발표 뒤 응모자에게는 결과 확인(RAFFLE-AFTERCARE-1129). 그 밖에는 '마감'.
+  const after = dday ? null : now < row.announcesAt ? raffleAftercareText(locale, "myAnnounce", { date: raffleAnnounceShort(locale, row.announcesAt) }) : row.entered ? raffleAftercareText(locale, "check") : null;
   const status = row.entered ? myHomeText(locale, "eventEntered") : myHomeText(locale, "eventNotEntered");
   return <Link className={styles.row} href={`${row.href}?locale=${locale}` as Route} data-event={row.key} data-entered={row.entered}>
     <span className={styles.mark}>
@@ -77,7 +82,7 @@ export function MyEventRowLink({ row, locale, now }: { row: MyEventRow; locale: 
       <FanText role="item">{row.title}</FanText>
       <FanText role="meta">{status}{row.chances ? <> · <span className={styles.chances}>{myHomeText(locale, "eventChances", [row.chances])}</span></> : null}</FanText>
     </span>
-    <FanText role="meta" className={styles.dday} data-closed={!dday || undefined}>{dday ?? myHomeText(locale, "eventClosed")}</FanText>
+    <FanText role="meta" className={styles.dday} data-closed={(!dday && !after) || undefined}>{dday ?? after ?? myHomeText(locale, "eventClosed")}</FanText>
     <FanIcon icon={ChevronRight} className={styles.chevron} />
   </Link>;
 }

@@ -193,7 +193,29 @@ describe('result after the draw', () => {
     await settle();
     expect(screen.getByText('응모가 마감됐어요')).toBeTruthy();
     expect(screen.queryByRole('button', { name: '결과 확인' }) === null).toBe(hidden);
-    expect(vi.mocked(fetch).mock.calls[0]![0]).toBe('/api/signup-event/result');
+    expect(vi.mocked(fetch).mock.calls.map(call => call[0])).toEqual(['/api/signup-event/entry', '/api/signup-event/result']);
+  });
+  const announcesAt = closesAt + 5 * 86_400_000;
+  it('between the close and the announcement shows the announcement time, counts down to it and never asks for the result', async () => {
+    auth.authenticated = true;
+    answer({ entered: true, chances: 3 });
+    const view = render(<RaffleProvider locale="ko" closed announced={false} closesAt={closesAt} announcesAt={announcesAt} now={closedAt}><RaffleHeroEnter /><RaffleCountdown hero /><RaffleEnterBlock /></RaffleProvider>);
+    await settle();
+    expect(view.container.querySelector('[data-raffle-announce]')?.textContent).toMatch(/^결과 발표\d+월 \d+일 \d\d:\d\d KST$/);
+    expect(view.container.querySelector('[data-raffle-countdown]')?.getAttribute('aria-label')).toBe('결과 발표');
+    expect(view.container.querySelector('[data-raffle-countdown]')?.textContent).toMatch(/^D-\d+\d\d:\d\d:\d\d$/);
+    expect(view.container.querySelector('[data-raffle-mine]')?.textContent).toContain('3회');
+    expect(screen.queryByRole('button', { name: '결과 확인' })).toBeNull();
+    expect(vi.mocked(fetch).mock.calls.map(call => call[0])).toEqual(['/api/signup-event/entry']);
+  });
+  it('after the announcement an entrant gets one primary 결과 확인 and the countdown is gone', async () => {
+    auth.authenticated = true;
+    answer({ state: 'lost' });
+    const view = render(<RaffleProvider locale="ko" closed announced closesAt={closesAt} announcesAt={announcesAt} now={announcesAt + 1000}><RaffleHeroEnter /><RaffleCountdown hero /><RaffleEnterBlock /></RaffleProvider>);
+    await settle();
+    expect(screen.getAllByRole('button', { name: '결과 확인' })).toHaveLength(1);
+    expect(view.container.querySelector('[data-raffle-countdown]')).toBeNull();
+    expect(view.container.querySelector('[data-raffle-announce]')).toBeNull();
   });
   it('asks nothing before the close or without login, and hides the entry when the result cannot be read', async () => {
     answer({ state: 'won', usd: 10 });

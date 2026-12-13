@@ -33,8 +33,10 @@ function useReducedMotion() {
 
 /** 서버가 정한 래플 결과를 캡슐 기계로 한 번 보여 준다. 기계는 결과를 정하지 않고 받은 결과만 연출한다(럭키드로우와 같은 엔진).
  * 움직임 줄이기·GPU 없음·장면 실패·지연은 연출 없이 결과만. */
-export function RaffleResultCapsule({ open, onOpenChange, result, locale, labels, onClaim }: {
+export function RaffleResultCapsule({ open, onOpenChange, result, locale, labels, onClaim, next }: {
   open: boolean; onOpenChange: (open: boolean) => void; result: RaffleCapsuleResult; locale: AppLocale; labels: RaffleCapsuleLabels; onClaim: () => void;
+  /** 미당첨일 때 막다른 '닫기' 대신 다음 행동 하나(최애 고르기 또는 럭키드로우). 없으면 지금처럼 응모 감사 줄과 닫기. */
+  next?: { label: string; href: string };
 }) {
   const c = capsuleMachineCopy(locale);
   const reduced = useReducedMotion();
@@ -102,10 +104,13 @@ export function RaffleResultCapsule({ open, onOpenChange, result, locale, labels
           ? <div className={styles.prize}><FanPrintGiftCard className={styles.card} label="GIFT CARD" amount={`US$${usd}`} note="KYAA RAFFLE 2026" material={`/images/raffle/v4/mat-card-${usd}.webp`} /></div>
           : <span className={styles.blank}><CapsuleArt colorIndex={color} imageUrl={null} big delay={0} /></span>}
         <FanDisplay role="heading" as="p" id="raffle-capsule-result" className={styles.title}>{won ? labels.won : labels.lost}</FanDisplay>
-        <FanDisplay role="caption" as="p" className={styles.note}>{won ? labels.claim : labels.thanks}</FanDisplay>
+        {!won && next ? null : <FanDisplay role="caption" as="p" className={styles.note}>{won ? labels.claim : labels.thanks}</FanDisplay>}
         <div className={styles.actions}>
-          {won ? <FanAction variant="primary" fullWidth onClick={() => { change(false); onClaim(); }}>{labels.claimCta}</FanAction> : null}
-          <FanAction variant={won ? "text" : "secondary"} fullWidth onClick={() => change(false)}>{c.text("close")}</FanAction>
+          {/* primary는 하나: 당첨은 수령 안내, 미당첨은 다음 행동(있을 때). 닫기는 다음 행동이 없을 때와 당첨 때만 */}
+          {won || next
+            ? <FanAction variant="primary" fullWidth href={won ? undefined : next?.href} onClick={won ? () => { change(false); onClaim(); } : undefined}>{won ? labels.claimCta : next?.label}</FanAction>
+            : null}
+          {won || !next ? <FanAction variant={won ? "text" : "secondary"} fullWidth onClick={() => change(false)}>{c.text("close")}</FanAction> : null}
         </div>
       </section>}
     </div>

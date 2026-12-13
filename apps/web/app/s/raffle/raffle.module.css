@@ -18,6 +18,8 @@
 .keyText { display: grid; align-content: start; justify-items: start; gap: var(--space-3); min-width: 0; }
 .keyText h1 { display: grid; gap: var(--space-2); text-wrap: balance; }
 .signInHint { margin: 0; text-align: center; }
+.announceRow { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin-top: var(--space-2); }
+.announceRow > span + span { padding-inline-start: var(--space-3); border-inline-start: 1px solid var(--color-muted); }
 .heroEnter { display: grid; gap: var(--space-2); justify-self: stretch; margin-top: var(--space-2); }
 .keyVisual { aspect-ratio: 1131 / 760; border-radius: var(--radius-card); min-width: 0; }
 .hero .keyVisual img { object-position: 50% 100%; }
@@ -66,6 +68,9 @@
 /* 추첨 뒤(응모자만): 마감 줄 아래 결과 확인 버튼 하나. 폭은 응모 버튼과 같다 */
 .enterClosed { display: grid; justify-items: center; gap: var(--space-3); }
 .enterClosed > .enterCta { width: 100%; max-width: calc(var(--rail-narrow) + var(--space-8)); }
+/* 첫 화면에서는 제목과 같은 왼쪽 줄에 선다(결과 확인은 마감 뒤 첫 화면의 primary) */
+.heroEnter .enterClosed { justify-items: stretch; }
+.heroEnter .enterClosed > .enterCta { max-width: none; }
 .enterError { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--space-1); color: var(--color-error); }
 /* 응모 뒤 선택 동의(이벤트·혜택 메일): 응모 결과 아래 선 하나로 갈라 둔다. 체크 줄은 44, 설명은 체크 글자 선에 맞춘다 */
 .consent { display: grid; gap: var(--space-1); width: 100%; max-width: calc(var(--rail-narrow) + var(--space-8)); margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--color-line-subtle); text-align: start; word-break: keep-all; }

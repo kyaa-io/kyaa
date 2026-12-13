@@ -84,6 +84,6 @@ export function ManagedHomeBanner({ banner, locale, priority = false, liveEvent 
       eyebrow={chemi ? (locale === "ko" ? "케미 베타" : "Chemi beta") : isAdminEventBanner(banner) ? <EventDayEyebrow locale={locale} /> : banner.category && ['event','group','fanpage','ad'].includes(banner.category) || guideArt ? bannerCategoryLabel(banner.category ?? "guide", locale) : gggiCampaign ? "GGGI × CHANGHA" : banner.kind === "regular_live" ? (locale === "ko" ? "정기 방송" : translate(locale, localizedMessages.me0d4dde550fa, "Regular LIVE")) : (locale === "ko" ? "kyaa 소식" : translate(locale, localizedMessages.m11331552a52b, "kyaa news"))}
       title={banner.title} description={missionbook ? <MissionbookLikeCount locale={locale} tone="banner" /> : banner.description}
       eyebrowBadge={<AdRewardBadge mark={reward.mark} locale={locale} />} href={pdAction?.href ?? localizedBannerHref(banner.href, locale)} onClick={reward.claim}
-      actionLabel={pdAction?.label ?? (banner.href.split(/[?#]/)[0] === "/s/raffle" ? growthSignupCopy[locale].enter : banner.ctaLabel)} />
+      actionLabel={pdAction?.label ?? (banner.href.split(/[?#]/)[0] === "/s/raffle" && !banner.aftercare ? growthSignupCopy[locale].enter : banner.ctaLabel)} />
   </div>;
 }

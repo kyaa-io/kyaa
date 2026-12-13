@@ -5,7 +5,7 @@ import { FanContentContainer } from '@/components/fan-shell/fan-content-containe
 import { parseAppLocale } from '@/i18n/locales';
 import { signupRaffleText } from '@/i18n/catalogs/signup-raffle';
 import { localSignupEnabled } from '@/server/signup-event/local';
-import { raffleInviteCode, rafflePolicySchema } from '@/features/benefit/domain/signup-event';
+import { raffleInviteCode, rafflePolicySchema, raffleStage } from '@/features/benefit/domain/signup-event';
 import type { RafflePreview } from './participation';
 import { createSignupRaffleDatabase, readRaffleInviterName } from '@/server/signup-event/database';
 import { raffleDescription, raffleSearchMetadata, raffleStructuredData } from '@/seo/raffle';
@@ -21,17 +21,20 @@ export async function generateMetadata({ searchParams }: Props) {
 async function inviterNameOf(code: string) {
   try { return await readRaffleInviterName(createSignupRaffleDatabase(), code) ?? undefined; } catch { return undefined; }
 }
-const previews = ['in', 'entered', 'passport', 'done', 'error', 'won', 'lost'] as const;
+const previews = ['in', 'entered', 'passport', 'done', 'error', 'won', 'lost', 'waiting'] as const;
 export default async function RafflePage({ searchParams }: Props) {
   if (!localSignupEnabled()) notFound();
   const query = await searchParams;
   const locale = parseAppLocale(query.locale);
   const now = Date.now();
-  const closesAt = Date.parse(rafflePolicySchema.parse({}).closesAt);
-  // 개발 서버에서만: 상태별 화면 확인용(?preview=in|entered|passport|done|error|closed|won|lost). won·lost는 추첨 뒤 결과 팝업. 운영 빌드에서는 무시한다.
+  const policy = rafflePolicySchema.parse({});
+  const closesAt = Date.parse(policy.closesAt), announcesAt = Date.parse(policy.announcesAt);
+  const stage = raffleStage(now, policy);
+  // 개발 서버에서만: 상태별 화면 확인용(?preview=in|entered|passport|done|error|waiting|closed|won|lost). waiting은 마감 뒤 발표 전(기다림), closed·won·lost는 발표 뒤. won·lost는 결과 팝업. 운영 빌드에서는 무시한다.
   const requested = process.env.NODE_ENV === 'production' ? undefined : query.preview;
   const preview = previews.find(value => value === requested) as RafflePreview;
-  const closed = now > closesAt || requested === 'closed' || preview === 'won' || preview === 'lost';
+  const closed = stage !== 'open' || requested === 'closed' || preview === 'won' || preview === 'lost' || preview === 'waiting';
+  const announced = preview === 'waiting' ? false : stage === 'announced' || requested === 'closed' || preview === 'won' || preview === 'lost';
   const invite = raffleInviteCode(query.invite);
   // 초대 링크로 들어온 친구: 초대한 사람의 닉네임(못 읽으면 일반 문구). 마감 뒤에는 묻지 않는다
   const inviterName = invite && !closed ? await inviterNameOf(invite) : undefined;
@@ -39,7 +42,7 @@ export default async function RafflePage({ searchParams }: Props) {
     <StructuredDataScript id="raffle-structured-data" data={raffleStructuredData(locale, now)} />
     <div className={styles.stage}>
       <FanContentContainer as="main" id="raffle-main" className={styles.column}>
-        <RaffleContent locale={locale} closesAt={closesAt} now={now} closed={closed} preview={preview} invite={invite} inviterName={inviterName} />
+        <RaffleContent locale={locale} closesAt={closesAt} announcesAt={announcesAt} announced={announced} luckyDrawOpen={policy.luckyDrawOpen} now={now} closed={closed} preview={preview} invite={invite} inviterName={inviterName} />
       </FanContentContainer>
     </div>
   </FanAppFrame>;
