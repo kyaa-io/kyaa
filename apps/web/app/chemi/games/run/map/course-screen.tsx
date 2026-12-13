@@ -28,6 +28,7 @@ import { cardArt, clock, COURSE_ID, COURSE_STAMP, COURSE_STAMP_GOLD, GUEST_KEEP_
 import { StopPanel } from "./stop-panel";
 import { CourseResultActions } from "./result-actions";
 import styles from "./course.module.css";
+import { useResultBack } from "../../use-result-back";
 import { MileageAmount, MileageText } from "@/components/fan-ui/mileage-amount";
 
 const API = "/api/chemi/course";
@@ -148,7 +149,7 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
   useEffect(() => { void loadArt(CHARACTER).catch(() => {}); }, []);
   useEffect(() => {
     if (stage !== "run") return;
-    history.pushState({ ...history.state, runGuard: true }, "", location.href);
+    if (!history.state?.runGuard) history.pushState({ ...history.state, runGuard: true }, "", location.href);
     const back = () => {
       history.pushState({ ...history.state, runGuard: true }, "", location.href);
       setPauseRequest((value) => value + 1);
@@ -156,6 +157,8 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
     addEventListener("popstate", back);
     return () => removeEventListener("popstate", back);
   }, [stage]);
+
+  useResultBack(stage === "result", busy && !result, () => { setTicket(undefined); setStage("intro"); }, "runGuard");
 
   const free = lobby?.freeRemaining ?? 0;
   const member = auth.authenticated;

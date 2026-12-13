@@ -30,6 +30,7 @@ import styles from "./run.module.css";
 import { useChemiFeatures } from "@/features/chemi/domain/features";
 import { ExtraPlayCta } from "@/features/chemi/ui/extra-play-cta";
 import { useEntryBackstop } from "@/features/chemi/ui/entry-backstop";
+import { useResultBack } from "../use-result-back";
 
 class RunRequestError extends Error {
   constructor(readonly status: number, code: string) {
@@ -133,7 +134,7 @@ function Session({ locale, share, auth }: { locale: AppLocale; share: string | n
   // Back during a run opens the pause veil instead of leaving the page.
   useEffect(() => {
     if (stage !== "run") return;
-    history.pushState({ ...history.state, runGuard: true }, "", location.href);
+    if (!history.state?.runGuard) history.pushState({ ...history.state, runGuard: true }, "", location.href);
     const back = () => {
       history.pushState({ ...history.state, runGuard: true }, "", location.href);
       setPauseRequest((value) => value + 1);
@@ -141,6 +142,9 @@ function Session({ locale, share, auth }: { locale: AppLocale; share: string | n
     addEventListener("popstate", back);
     return () => removeEventListener("popstate", back);
   }, [stage]);
+
+  // Back on the result goes to the choose screen; while the score is being saved it stays.
+  useResultBack(stage === "result", busy && !result, () => { setTicket(undefined); setStage("select"); }, "runGuard");
 
   const rows = lobby?.ranking ?? publicRows ?? challenge?.ranking ?? [];
   const loaded = Boolean(lobby || publicRows);

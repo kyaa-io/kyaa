@@ -39,6 +39,7 @@ import { getExtraPlayCopy } from "@/features/chemi/ui/extra-play-copy";
 import type { MatchCopy } from "./copy";
 import { useMatchRound, type Submission, type Ticket } from "./use-match-round";
 import styles from "./match.module.css";
+import { useResultBack } from "../use-result-back";
 import { ExtraPlayCta } from "@/features/chemi/ui/extra-play-cta";
 
 const characters = ["changha", "elina", "yuna"] as const;
@@ -704,6 +705,8 @@ function Session({
       window.removeEventListener("pageshow", restore);
     };
   }, [ticket, stage]);
+  // 결과에서 뒤로 = 고르기 화면(K-7578e3). 점수를 저장하는 중에는 화면에 머문다.
+  useResultBack(stage === "result", working, () => { setTicket(null); setStage("start"); }, "matchGuard");
   // 고르기 화면부터 고른 최애의 곡이 흐르고 판까지 이어진다. 멈춤에서는 곡도 멈춘다.
   const music = useLoopMusic(`/chemi/match/${character}.mp3`, sound && stage !== "pause", 0.35);
   function ring(enable: boolean, frequency = 440) {
