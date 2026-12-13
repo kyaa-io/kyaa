@@ -25,6 +25,9 @@ export function SelectStage({ character, pickDisabled, onPick, copy, locale, nam
   errorLine: ReactNode; reminder: ReactNode; freeLimit?: number; /** 로비 조회가 끝나기 전: 하루 무료 판 수를 아직 모른다. 자리만 지킨다. */ limitPending?: boolean;
 }) {
   const [action, remaining] = typeof startLabel === "string" ? startLabel.split(" · ") : [startLabel, undefined];
+  // 시작 문구가 '남은 판'을 따로 한 줄로 내는 언어는 그 줄 자리를 늘 둔다(로그인 확인 전·응답 전·추가 판 버튼에도). 이어 쓰는 언어(ja '・')는 두지 않는다.
+  const holdsRemaining = copy.start.includes(" · ");
+  const remainingLine = (text?: string) => (text || holdsRemaining) && <FanText as="p" role="meta" aria-hidden={text ? undefined : true}>{text || PENDING_LINE}</FanText>;
   const number = new Intl.NumberFormat(locale);
   // One course a day, the same for everyone, changing at midnight in Korea.
   const today = runDateLabel(locale, new Date());
@@ -56,10 +59,10 @@ export function SelectStage({ character, pickDisabled, onPick, copy, locale, nam
       <div className={styles.cta}>
         <FanText as="p" role="meta">{limitPending ? PENDING_LINE : dailyGameLimit(locale, freeLimit)}</FanText>
         {errorLine}
-        {waiting ? !errorLine && <><FanText as="p" role="meta">{PENDING_LINE}</FanText><FanSkeleton shape="block" className={styles.ctaSkeleton} /></> : spent ? <>
+        {waiting ? !errorLine && <>{remainingLine()}<FanSkeleton shape="block" className={styles.ctaSkeleton} /></> : spent ? <>
           <FanText as="p" role="item">{copy.done}</FanText>
           {reminder}
-        </> : <>{remaining && <FanText as="p" role="meta">{remaining}</FanText>}<FanAction variant="primary" fullWidth disabled={startDisabled} onClick={onStart}>{action}</FanAction></>}
+        </> : <>{remainingLine(remaining)}<FanAction variant="primary" fullWidth disabled={startDisabled} onClick={onStart}>{action}</FanAction></>}
       </div>
       <CourseEntry locale={locale} />
     </div>

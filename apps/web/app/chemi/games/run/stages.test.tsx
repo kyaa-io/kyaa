@@ -35,6 +35,18 @@ it("keeps the ranking card inside one fixed lobby slot whether the ranking is lo
   expect(slot.nextElementSibling?.className).toMatch(/sideLegend/);
 });
 
+it("keeps the remaining-runs line's place for a label without a count, and drops it where the language writes the count inside the label (CHEMI-DOGFOOD-FIX-R3-1213)", () => {
+  const lines = (c: Element) => [...c.querySelector("[class*='cta']")!.querySelectorAll("p")].length;
+  const { container, unmount } = render(<SelectStage character="changha" pickDisabled={false} onPick={() => {}} copy={copy} locale="ko" names={names} rows={[]} loaded footer="" spent={false}
+    startLabel={copy.login} startDisabled={false} onStart={() => {}} onAllRanks={() => {}} reminder={null} waiting={false} errorLine={false} freeLimit={3} />);
+  expect(lines(container)).toBe(2);
+  unmount();
+  const ja = getRunCopy("ja");
+  const waitingJa = render(<SelectStage character="changha" pickDisabled={false} onPick={() => {}} copy={ja} locale="ja" names={names} rows={[]} loaded={false} footer="" spent={false}
+    startLabel={ja.go} startDisabled onStart={() => {}} onAllRanks={() => {}} reminder={null} waiting loading errorLine={false} limitPending />);
+  expect(lines(waitingJa.container)).toBe(1);
+});
+
 it("hides the daily free count until the lobby has answered and then shows the lobby's number", () => {
   const { rerender } = render(select({ waiting: true, loading: true, errorLine: false, limitPending: true, freeLimit: undefined }));
   expect(screen.queryByText("하루 무료 3판")).toBeNull();
