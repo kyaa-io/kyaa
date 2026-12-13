@@ -1,6 +1,6 @@
 # 지갑 상태 머신 — 포인트·스탬프·하트·응모권·래플·인증·게임 판
 
-2026-12-13 감사(WALLET-STATE-MACHINE-AUDIT-1213)와 2차(…-R2-1213) 기준. 상태·불변량·전이는 `supabase/migrations`를 끝까지 적용한 뒤의 실제 함수 본문을 읽어 적었다. 화면·API가 어느 전이를 부르는지는 §10, 시나리오별 시험은 §11이다. 시험은 `supabase/tests/wallet_state_machine.sql`(순서대로), `wallet_state_machine_race.sh`(동시 요청), `wallet_state_machine_scenarios.sh`(두 탭 인증 승인·래플 추첨·중간 끊김·주/자정 경계), `chemi/finish_cancel_lock_order.sh`(잠금 순서)이고, 모두 `scripts/verify-clean-migration-chain.sh`가 만든 일회용 DB에서만 돈다.
+2026-12-13 감사(WALLET-STATE-MACHINE-AUDIT-1213)와 2차(…-R2-1213) 기준. 상태·불변량·전이는 `supabase/migrations`를 끝까지 적용한 뒤의 실제 함수 본문을 읽어 적었다. 화면·API가 어느 전이를 부르는지는 §10, 시나리오별 시험은 §11이다. 시험은 `supabase/tests/wallet_state_machine.sql`(순서대로), `wallet_state_machine_race.sh`(동시 요청), `wallet_state_machine_scenarios.sh`(두 탭 인증 승인·래플 추첨·중간 끊김·주/자정 경계), `chemi/finish_cancel_lock_order.sh`(잠금 순서), `signup_raffle_draw_evidence.sh`(가입 래플 저장된 추첨·사용자 결과)이고, 모두 `scripts/verify-clean-migration-chain.sh`가 만든 일회용 DB에서만 돈다.
 
 고치면 이 문서도 같이 고친다. 표의 "시험" 칸이 비어 있으면 그 줄은 코드를 읽어 확인했지만 이 감사에서 만든 시험이 없다는 뜻이다(기존 시험이 있으면 이름을 적었다).
 
@@ -56,6 +56,26 @@
 
 시험: 기존 `dukjil/dukjil_p1.sql`, `dukjil_concurrency.sh`, `dukjil_b3_concurrency.sh`.
 
+### 2-1. 화면 → API → 함수 → 응답 (행동별)
+
+서버는 모든 행동을 `awardDukjilActionDetailed`(`apps/web/server/dukjil/award.ts:58`) 하나로 `record_dukjil_action`에 보낸다. 요청 키는 회원·행동·출처로 정해 같은 행동은 다시 보내도 같은 키가 된다(`award.ts:25`). 지급이 실패해도 본 동작(글·댓글·좋아요)은 되돌리지 않는다: 이 호출은 예외를 던지지 않고 `null`을 돌려준다(`award.ts:34`). 조용히 넘기는 코드는 `award.ts:32`의 목록(정책 꺼짐·일일 한도·패스포트 없음·같은 출처·너무 짧은 글·같은 본문 등)이다. DB 답은 `{points, stampId, capped, reason, replayed}`(`features/passport/domain/dukjil-types.ts:44`)이고, 글·댓글·좋아요 응답은 이것을 `reward` 키로 줄여 싣는다(`dukjilWriteReward`, `award.ts:50`): 새로 지급했으면 `{reward:{points, stamps}}`, 한도·짧은 글·같은 본문·패스포트 없음이면 `{reward:{points:0, stamps:0, skippedReason}}`, 다시 보낸 요청이거나 알릴 것이 없으면 `reward` 키 자체가 없다.
+
+| 행동(action) | 화면 | API | 서버가 지급을 부르는 곳 | 출처 키(D1) | 응답 |
+|---|---|---|---|---|---|
+| `post` 팬 게시판 글 | `features/fan-posts/ui/post-composer.tsx:167` | `POST /api/celebrities/[slug]/posts`(`app/api/celebrities/[slug]/posts/route.ts:17`, 프로그램 글은 `…/programs/[program]/posts`) | `server/fan-posts/routes.ts:246` — 새로 쓴 글만(`written.replayed`면 부르지 않음) | 글 id | 201, 글 + `reward`(`missionReward`, `routes.ts:89`) |
+| `post` 그룹 글 | 화면 파일은 확인하지 않음 | `POST /api/groups/[id]/posts`(`app/api/groups/[id]/posts/route.ts:4`) | `server/groups/routes.ts:230` → `awardGroupPost`(`routes.ts:21`) | 글 id | 글 + `reward` |
+| `comment` 댓글·답글 | `features/fan-posts/ui/fan-post-detail.tsx:121` | `POST /api/posts/[id]/comments`(`app/api/posts/[id]/comments/route.ts:17`) | `server/fan-posts/routes.ts:304`. 답글인데 이 지급이 0이면 같은 응답 안에서 `record_social_earn('comment_reply')`로 한 번 더(`routes.ts:305`~309) | 댓글 id | 201, 댓글 + `reward`. 화면은 토스트(`fan-post-detail.tsx:123`) |
+| `reaction` 글 좋아요 | `features/fan-posts/ui/post-card.tsx:78` | `PUT /api/posts/[id]/like`(`app/api/posts/[id]/like/route.ts:15`) | `server/fan-posts/routes.ts:329`(`liked`)·`:335`(`reaction=like`) | `post-like:<글 id>`(취소 뒤 다시 눌러도 한 번) | 새 지급이면 `reward`, 아니면 키 없음. 화면은 `celebrateReward`(`post-card.tsx:81`) |
+| `reaction` 크리에이터 반응 | `features/reaction/ui/reaction-action.tsx:108`·`:155`, `app/s/x/use-like-mission.ts:62` | `POST /api/celebrities/[slug]/reactions`(`app/api/celebrities/[slug]/reactions/route.ts:25`) | `server/reaction/reaction-route.ts:30` | `creator-reaction:<slug>:<KST 날짜>`(크리에이터·하루 한 번) | 반응 결과만. 지급 결과는 응답에 싣지 않는다(호출이 결과를 버림) |
+| `comment`·`reaction` 아티스트 소식 | 화면 파일은 확인하지 않음 | `POST /api/celebrities/[slug]/notices/[noticeSlug]/comments`, `PUT …/reaction` | `server/fanpage/routes.ts:155`·`:181`(`noticeAward`, `routes.ts:25`) | 댓글 id / `notice-reaction:<소식 id>` | `reward` |
+| `share` 공유 증빙 | 운영 심사 | `POST /api/admin/share-proofs/[id]/review` | `server/share-proof/admin.ts:61` → `payShareProof`(`server/share-proof/pay.ts:14`, 안에서 `pay_fan_share_proof`) | `share-proof:<증빙 id>` | 심사 응답의 지급 결과 |
+| `cheer` 응원 | 화면에서 부르는 곳을 코드 검색으로 찾지 못함 | `POST /api/me/dukjil/cheer`(`app/api/me/dukjil/cheer/route.ts:4`) | `server/dukjil/routes.ts:122` → `cheer_dukjil_favorite` → `record_dukjil_action('cheer')`(`20261220032000_b3_cheer.sql:24`, 키는 회원·KST 날로 바뀜) | 회원·KST 날 | `{earned, stamped, replayed, celebrity:{slug}}`, 같은 날 두 번째는 `earned:0` |
+| `proof` 인증 승인 | §10-1 | §10-1 | `review_certification_proof` 안 | 인증 id | §10-1 |
+
+오늘 얼마나 받을 수 있는지 읽는 길: `GET /api/me/dukjil/today`(`server/dukjil/routes.ts:89`, `read_dukjil_today`), 화면 쪽 읽기는 `features/dukjil/ui/dukjil-provider.tsx:93`.
+
+한계: 위 줄은 코드를 읽어 연결했다. 브라우저에서 눌러 보거나 API를 실제로 부른 기록은 없다(§7). `invite`·`quiz`·`subscription`·`live_*`·`survey`·`mission`·`event_*` 행동은 이 서버 코드의 호출처를 이번에 따라가지 않았다.
+
 ## 3. 응모권(티켓)
 
 저장: `fan_ticket_ledger`(회원 지갑은 `celebrity_id is null`). 100P → 응모권은 `exchange_owned_group_wallet`.
@@ -89,7 +109,7 @@
 | 참가 | 새로고침마다 활동 줄(출석·댓글·여권·커뮤니티·친구)을 다시 계산한다. 기간 밖에서 일어난 활동은 세지 않는다 |
 | 마감 후 | 추첨은 한 번만 저장한다. 두 번째 호출은 첫 당첨자를 돌려준다. 마감 전 첫 추첨은 DB 시계로 거절 |
 
-불변량: 회원당 참가 한 줄, 이벤트당 추첨 한 줄. 시험: `wallet_state_machine_race.sh` 8, 기존 `server/signup-event/*.test.ts`.
+불변량: 회원당 참가 한 줄, 이벤트당 추첨 한 줄. 시험: `wallet_state_machine_race.sh` 8, 기존 `server/signup-event/*.test.ts`, 저장된 추첨과 사용자 결과 읽기는 `signup_raffle_draw_evidence.sh`(§11, 일회용 DB에서 성공 실행).
 
 ### 4-2. 그룹 래플(group_raffles)
 
@@ -134,6 +154,14 @@ pending ──▶ in_review ──▶ approved            (끝)
 |---|---|
 | H1 | 하트 ≥ 0, 변환 하트 = ⌊세어진 스탬프 ÷ 9⌋ |
 | H2 | 변환을 다시 돌려도 이미 변환된 쌍은 바뀌지 않는다 |
+
+### 6-1. 변환은 누가 어떻게 부르나, 사용자는 어디서 보나
+
+- **사용자 화면·API 진입점이 없다.** 변환(9스탬프 = 하트 1)은 운영자가 한 번 돌리는 DB 함수 `heart_conversion_apply(기준 시각)`다(`supabase/migrations/20261211040000_heart_conversion_skip_unowned.sql:23`). `anon`·`authenticated`·`service_role`의 실행 권한을 모두 회수했고(`20261210136000_heart_conversion.sql:29`), 권한이 새어 나가 있으면 마이그레이션이 `HEART_CONVERSION_GRANT_EXPOSED`로 멈춘다(`20261211040000_heart_conversion_skip_unowned.sql` 끝의 검사). 그래서 앱 서버(`service_role`)도 부를 수 없다. 저장소에서 이 함수를 부르는 앱 코드·워커·스크립트를 찾지 못했다(검색: `heart_conversion_apply`·`heart_conversion_dry_run`; 호출은 시험 `supabase/tests/passport/passport_p2.sql:466`의 미리보기뿐).
+- 응답: 운영자에게 `{inserted, totalRows, totalHearts, skippedUnownedUsers, skippedUnownedStamps}`가 돌아온다. 크리에이터가 없는 스탬프(환영·초대)는 변환하지 않고 건너뛴 수만 센다. 같은 `(회원, 크리에이터)`를 다시 돌려도 `on conflict do nothing`이라 행이 늘지 않는다(H2).
+- 변환 결과를 **읽는** 길(화면): `passport_hearts(회원, 크리에이터)` = 페이지 청구 원장 합 + 변환 하트(`20261210134000_heart_tier_v3.sql:80`) → `read_owned_passport_hearts` → `server/my/my-summary-repository.ts:58` → `GET /api/me/summary?hearts=1`(`app/api/me/summary/route.ts:25`, 화면 경로 `features/my/domain/my-summary.ts:85`) → 응답 `passport.hearts`(`my-summary.ts:36`) → 지갑 카드 `features/my/ui/my-wallet-card.tsx:25`.
+- 찐팬 100 게이지는 `creator_heart_total`(청구 + 변환 하트의 합, 활성 회원만; `20261223120000_jjinfan_heart_total.sql:11`) → `GET /api/rankings/challenges`(`server/rankings/routes.ts:294`)의 `hearts`로 나간다. 찐팬 판정(`jjinfan_pairs`, `20270117930000_stamp_tier_calculation.sql:34`)은 "변환 하트가 0보다 큰 회원"을 옛 하트 보유자로 센다.
+- 이 문서가 닫은 것은 "누가 부르나"이고, 변환 실행 자체를 새로 시험하지는 않았다(§11의 스탬프·하트 줄은 기존 시험).
 
 ## 7. 게임 판(chemi_game_plays)
 
@@ -234,7 +262,7 @@ pending ──▶ in_review ──▶ approved            (끝)
 | `issued` | `finish` — 점수를 내는 때. 런은 탭이 숨겨지거나 앱을 나가면 그 자리에서 끝내고 점수를 낸다(`track.tsx`의 `leave`) | `chemi_match_finish_stages` / `chemi_run_finish` (먼저 API가 `*_info`로 시드를 읽어 입력 기록을 다시 재생) | 재생 시간이 실제 경과 시간을 넘지 않음, 재생 점수 일치 | `verified`, 점수는 낸 시각의 주에 들어감. 같은 점수·기록 → 첫 결과. `void`·`refunded` 판 → 409 `CHEMI_INVALID` |
 | `issued` | (아무것도 안 함) | — | — | **만료 없음**(G9): 계속 `issued`로 남고 무료 칸 하나를 차지한 채 나중에 낼 수 있다(가7) |
 
-랭킹·로비는 `action: "lobby" | "ranking"`이 읽기만 한다. 월요일 첫 로비가 지난주 최종 순위를 한 번 확정해 돌려준다(`previous`, 시험 C).
+`ranking`은 읽기만 한다(`chemi_*_ranking`). **`lobby`는 읽기만 하지 않는다.** 로비를 열면 두 가지를 쓴다. ① 소리 설정을 보낸 경우 `chemi_user_state.sound_on`을 저장한다. ② 지난주(이번 주 월요일 −7일, 최고 점수가 0보다 큰 줄)의 `chemi_game_weeks` 행에 아직 결과 확인 시각이 없으면, 그 행을 `status='final'`·`final_rank`(그 주 등수)로 확정하고 결과 확인 시각(`run_result_seen_at`/`match_result_seen_at`)을 찍은 뒤 응답 `previous`에 `{place, score}`를 한 번 싣는다(런 `20270115020400_chemi_extra_play_price.sql:89`의 로비, 짝 맞추기는 같은 파일 `:62`의 로비). 같은 회원이 이어서 로비를 다시 열면 확인 시각이 이미 있어 `previous`는 `null`이다 — 화면에서 지난주 결과는 첫 로비에서 한 번만 보인다. 그 주에 점수가 없던 회원은 확정할 줄이 없어 `null`이다. 회원 잠금을 먼저 잡으므로(`chemi_lock_user`) 두 탭이 동시에 열어도 한 쪽만 `previous`를 받는다고 코드에서 읽을 수 있으나, 이 동시 열기는 시험하지 않았다. 시험 C: 월요일 00:00:01 첫 로비 → `{"place": 1, "score": 100}`, 00:00:02 두 번째 → `null`(`wallet_state_machine_scenarios.sh:262`~263). 화면 호출은 런 `app/chemi/games/run/screen.tsx:112`, 짝 맞추기 `match/screen.tsx:486`·`:587`·`:635`이고 API는 `app/api/chemi/games/route.ts:57`(`chemi_${mode}_lobby`)이다. 한 번도 열지 않고 다음 주를 넘긴 지난주는 확정되지 않는다(§9 가9).
 
 ## 11. 시나리오 시험표
 
@@ -252,6 +280,11 @@ pending ──▶ in_review ──▶ approved            (끝)
 | 그룹 래플 응모 ↔ 취소, 취소 ×6, 추첨 ×8, 마감 뒤 응모, 당첨 기한 만료 | D1~D5 | 응모권 정확히 복원·한 번 환불, 후보·당첨자 한 번, 마감 뒤 응모 무료, 자리 수만큼만 교체 |
 | 일요일 23:59:59 ↔ 월요일 00:00:00, 무료 3판, 지난주 결과 | C | 점수 주·랭킹 주·무료 칸 날·`previous` 한 번 |
 | 자정 요금표(2026-12-31→2027-01-01) | 기존 `chemi/extra_play_price.sql` | 20P·하루 3판 → 10→30→50→100·상한 없음 |
+| 가입 래플 저장된 추첨 + 사용자 결과 | `signup_raffle_draw.sql`(그대로) + `apps/web/server/signup-event/result.live-db.test.ts`, 둘을 `signup_raffle_draw_evidence.sh`가 일회용 DB에서 실행 | 첫 추첨 저장·마감 전 거절·두 번째 호출은 첫 당첨자·직접 읽기/쓰기 거부(SQL). 앱 코드 `recordSignupRaffleDraw`·`readSignupRaffleDraw`·`signupRaffleResultFor`가 진짜 SQL 응답으로 추첨 전 `pending` → 저장 → 당첨 1등 `won` US$100·2·3등 US$50·낙첨 `lost`·미응모 `not-entered`, 응답에 다른 회원 id·씨앗 없음. 이 시험은 일회용 DB에서 `service_role`에 `extensions` 스키마 사용 권한을 줘야 돈다(아래 "로컬 설정") |
 | 스탬프·하트 | 기존 `community_stamps_behavior.sql`, `group_people_hearts.sql`, `passport/passport_stacking_concurrency.sh` | 스탬프 출처 한 장, 하트는 변환 1회 |
 
 C 시험의 "바뀐 시계" 방식: 서버 시계는 시험이 움직일 수 없고 게임 함수가 `now()`·`clock_timestamp()`를 직접 읽는다. 그래서 실제 함수 정의를 카탈로그에서 읽어 두 호출만 설정값 `wk.now`로 바꾼 사본을 `wk` 스키마에 만들고(`wallet_state_machine_scenarios_clock.sql`, 형제 함수 호출도 사본으로 연결), 그 사본을 시각을 바꿔 가며 부른다. 본문은 다른 곳을 건드리지 않으므로 날짜·주 계산과 전이는 실제와 같다.
+
+### 로컬 설정: `permission denied for schema extensions`
+
+`scripts/verify-clean-migration-chain.sh`가 만드는 일회용 DB는 `extensions` 스키마와 `pgcrypto`만 만들고 `service_role`에 그 스키마의 사용 권한을 주지 않는다(Supabase 플랫폼은 준다). 그래서 `signup_raffle_draw.sql`이 `service_role`로 바꾼 뒤 시험 파일 44줄에서 `extensions.digest(...)`를 직접 부를 때만 막힌다. 마이그레이션의 `record_signup_raffle_draw`는 보안 정의자 함수라 소유자 권한으로 같은 함수를 불러 정상이다(`signup_raffle_draw_evidence.sh` 3단계가 보임). 일회용 DB에서만 `grant usage on schema extensions to service_role`을 주고 시험 파일을 고치지 않은 채 다시 돌리면 통과한다. 실행: `BYUS_CLEAN_DB_SHELL_ASSERTION_FILE=supabase/tests/signup_raffle_draw_evidence.sh scripts/verify-clean-migration-chain.sh`. 마이그레이션·앱 코드·DEV·운영 DB는 바뀌지 않는다.
