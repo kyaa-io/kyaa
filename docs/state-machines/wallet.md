@@ -215,7 +215,8 @@ pending ──▶ in_review ──▶ approved            (끝)
 | 4 | 응모 → 취소(관리자) | 래플 관리 | `POST /api/groups/[id]/raffles/[raffleId]/cancel` | `group_raffle_dispatch('cancel')` | 추첨 전 | 환불은 응모 행당 한 번(D1·D2) |
 | 5 | 마감 → 추첨 | (사람이 누르지 않음) 워커 `apps/worker/src/group-raffles-due.ts`가 주기적으로 부른다 | — | `process_due_group_raffles` → `group_raffle_advance` | 승인됨, 취소 안 됨, 마감 지남 | 추첨은 한 번만(후보 스냅샷 + `drawn_at`), 워커·직접 호출 8개가 동시에 와도 당첨자 수는 상품 수(D3) |
 | 6 | 당첨 → 알림 | 회원 알림 | — | 트리거 `group_raffle_notify_winner`/`group_raffle_notify_result` | 당첨자에게만 | 당첨자당 한 건(D3) |
-| 7 | 당첨자 확인·정보 제출 | 래플 상세 | `GET /api/groups/[id]/raffles/[raffleId]`, `POST …/recipient` | `group_raffle_dispatch('detail'/'recipient')` | 본인이 당첨자일 때만 수령 정보 | 기한 지나면 `expired`, 다음 순번이 채움(D5: 동시 워커 4개가 와도 자리 수만큼만) |
+| 7 | 사용자가 결과 확인 | 래플 상세 | `GET /api/groups/[id]/raffles/[raffleId]` | `group_raffle_dispatch('detail')` | 응답의 `winner`는 **본인 행만**(`id`·`status`·`submitBy`), 당첨이 아니면 비어 있음. 결과 공개가 켜지면 `winnersMasked`(가린 이름)가 같이 옴 | D3: 당첨 둘은 `information_required`, 나머지 둘은 빈 값 |
+| 7b | 당첨자 정보 제출 | 같은 화면 | `POST …/recipient` | `group_raffle_dispatch('recipient')` | 본인이 당첨자이고 기한 안 | 기한이 지나면 `expired`, 다음 순번이 채움(D5: 동시 워커 4개가 와도 자리 수만큼만, 만료된 사람은 `expired`·새 당첨자는 `information_required`로 보임) |
 | 8 | 처리 완료 | 관리자 | `PATCH /api/admin/groups/[id]/raffles/[raffleId]/recipients` | `group_raffle_dispatch('fulfill')` | 제출됨 | — |
 
 가입 이벤트(`signup_raffle_*`): 화면 `app/s/raffle/participation.tsx` → `POST /api/signup-event/entry` → `server/signup-event/refresh.ts` → `enter_signup_raffle`(참가 한 줄, 기간 밖 거절). 추첨은 사람이 한다: 운영 화면 `app/admin/signup-event/exports.tsx` → `POST /api/admin/signup-event` → `record_signup_raffle_draw`(한 번만 저장, 마감 전 `SIGNUP_RAFFLE_NOT_CLOSED`, 두 번째는 첫 결과). 내 결과는 `GET /api/signup-event/result`가 저장된 추첨이 있을 때만 `won`/`lost`, 없으면 `pending`, 응모하지 않았으면 `not-entered`로 돌려준다(`server/signup-event/result.ts`).

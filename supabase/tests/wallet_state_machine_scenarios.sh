@@ -220,6 +220,9 @@ hash1=$(sql "select seed_hash from public.group_raffles where id='$r'")
 sql "select public.group_raffle_advance('$r')" >/dev/null
 expect "D3 a later run does not draw again" "$(sql "select seed_hash from public.group_raffles where id='$r'")" "$hash1"
 expect "D3 one 'won' notification per winner" "$(sql "select count(*) from public.fan_notifications n join public.group_raffle_winners w on w.app_user_id=n.app_user_id and w.raffle_id='$r' where n.kind='group_raffle_won'")" 2
+# What each member sees afterwards (the detail answer of the raffle screen): the two winners see their own status, the other two see nothing.
+mine() { local i out=""; for i in 1 2 3 4; do out+="$(sql "select coalesce(public.group_raffle_dispatch('detail','${rm_[$i]}','$page','$r')->'winner'->>'status','-')")," ; done; echo "$out" | tr ',' '\n' | grep -v '^$' | sort | uniq -c | awk '{printf "%s:%s ", $2, $1}'; }
+expect "D3 what the four members see (information_required:2 -:2)" "$(mine)" "-:2 information_required:2 "
 # D4. After the deadline an entry is refused and costs nothing.
 loser=$(sql "select app_user_id from public.group_raffle_candidates where raffle_id='$r' and app_user_id not in (select app_user_id from public.group_raffle_winners where raffle_id='$r') limit 1")
 before=$(tickets "$loser")
@@ -231,6 +234,7 @@ sql "update public.group_raffle_winners set submit_by=clock_timestamp()-interval
 conc "select public.process_due_group_raffles()" "select public.process_due_group_raffles()" "select public.process_due_group_raffles()" "select public.process_due_group_raffles()"
 expect "D5 expired" "$(sql "select count(*) from public.group_raffle_winners where raffle_id='$r' and status='expired'")" 2
 expect "D5 active replacements" "$(sql "select count(*) from public.group_raffle_winners where raffle_id='$r' and status<>'expired'")" 2
+expect "D5 what the four members see now (expired:2 information_required:2)" "$(mine)" "expired:2 information_required:2 "
 expect "D5 nobody wins twice" "$(sql "select count(distinct app_user_id) from public.group_raffle_winners where raffle_id='$r'")" 4
 
 # ---- C. Boundaries. The day and week of a game are read from the clock inside the function bodies, and a test cannot move the server clock.
