@@ -8,6 +8,7 @@ import { homeStructuredData, serializeStructuredData } from "@/seo/structured-da
 import { StreamingGuestHome } from "../components/guest-home";
 import { loadServerEnv } from "../server/config/env";
 import { readHomeCarouselBanners, signupRaffleBanner } from "@/server/home/home-carousel-banners";
+import { signupRaffleBannerAt } from "../features/home/domain/signup-raffle-home-banner";
 import { signupRaffleEnabled, jjinfanGaugeEnabled } from "../server/config/feature-flags";
 import { homeTopBanner } from "../server/config/home-top-banner";
 import { createHomeGalleryRepository } from "../server/home-gallery/home-gallery-repository";
@@ -47,12 +48,17 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const groups = String(process.env.KYAA_GROUPS_ENABLED === "true");
   // Every visitor of a locale gets the same public reads: one task reads each once per 30 s and keeps the last good answer when the database fails (12/02 incident).
   const queries = {
-    homeBanners: settleHomeQuery(measureHomeQuery("homeBanners", () => readHomeCarouselBanners(contentLocale, () => bannerRepository.list(contentLocale)))),
-    homeSlots: settleHomeQuery(measureHomeQuery("homeSlots", () => readHomePublic("homeSlots", contentLocale, raffle, async () => {
-      const slots = await bannerRepository.listSlots(contentLocale, "home");
-      if (signupRaffleEnabled()) return slots;
-      return Object.fromEntries(Object.entries(slots).filter(([, banner]) => !banner || !signupRaffleBanner(banner)));
-    }))),
+    // The stage of the raffle (open, waiting for the announcement, announced) is applied after the 30 s shared read, so a banner never lags the clock.
+    homeBanners: settleHomeQuery(measureHomeQuery("homeBanners", async () => (await readHomeCarouselBanners(contentLocale, () => bannerRepository.list(contentLocale)))
+      .flatMap(banner => { const shown = signupRaffleBannerAt(banner, locale); return shown ? [shown] : []; }))),
+    homeSlots: settleHomeQuery(measureHomeQuery("homeSlots", async () => {
+      const slots = await readHomePublic("homeSlots", contentLocale, raffle, async () => {
+        const slots = await bannerRepository.listSlots(contentLocale, "home");
+        if (signupRaffleEnabled()) return slots;
+        return Object.fromEntries(Object.entries(slots).filter(([, banner]) => !banner || !signupRaffleBanner(banner)));
+      });
+      return Object.fromEntries(Object.entries(slots).flatMap(([slot, banner]) => { const shown = banner ? signupRaffleBannerAt(banner, locale) : banner; return shown === null ? [] : [[slot, shown]]; }));
+    })),
     homeNotices: settleHomeQuery(measureHomeQuery("homeNotices", () => readHomePublic("homeNotices", contentLocale, "", async () => {
       const page = await noticeRepository.listPublished(contentLocale, { limit: 5 });
       const [items, news] = await Promise.all([noticeRepository.withThumbnails(contentLocale, page.items), noticeRepository.listPublished(contentLocale, { limit: 5, news: true }).catch(() => null)]);

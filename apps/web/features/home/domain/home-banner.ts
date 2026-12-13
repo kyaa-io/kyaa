@@ -96,6 +96,8 @@ export const homeBannerManagerDataSchema = z.object({
 }).strict();
 export const homeBannerSchema = z.object({
   entrantCount: z.number().int().nonnegative().nullish(),
+  /** 래플 마감 뒤 글만 날짜로 바꾼 배너(signupRaffleBannerAt). 등록·저장하는 값이 아니다. */
+  aftercare: z.boolean().optional(),
   ...bannerMetadata, ...popupSchedule, id: z.uuid(), kind: bannerKindSchema, celebrityId: z.uuid().nullable(),
   title: z.string().trim().min(1).max(160), description: copyFields.description,
   ctaLabel: z.string().trim().min(1).max(80), href: z.string().max(2048).refine(isBannerHref),

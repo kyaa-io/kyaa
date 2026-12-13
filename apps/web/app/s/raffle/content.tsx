@@ -26,10 +26,10 @@ const boosts = [
   { kind: 'invite', stamp: 'invite', label: 'bonusInvite', plus: 'plusThree', facts: ['bonusInviteRule'] },
 ] as const;
 
-export function RaffleContent({ locale, closesAt, now, closed, preview, invite, inviterName }: { locale: AppLocale; closesAt: number; now: number; closed: boolean; preview?: RafflePreview; invite?: string; inviterName?: string }) {
+export function RaffleContent({ locale, closesAt, announcesAt, announced, luckyDrawOpen, now, closed, preview, invite, inviterName }: { locale: AppLocale; closesAt: number; announcesAt: number; announced: boolean; luckyDrawOpen: boolean; now: number; closed: boolean; preview?: RafflePreview; invite?: string; inviterName?: string }) {
   const text = (key: Parameters<typeof signupRaffleText>[1], count?: number) => signupRaffleText(locale, key, count);
   const t = (key: SignupRaffleLongformKey, count?: number) => raffleLongformText(locale, key, count);
-  return <RaffleProvider locale={locale} closed={closed} closesAt={closesAt} now={now} preview={preview} invite={invite} inviterName={inviterName}>
+  return <RaffleProvider locale={locale} closed={closed} closesAt={closesAt} announcesAt={announcesAt} announced={announced} luckyDrawOpen={luckyDrawOpen} now={now} preview={preview} invite={invite} inviterName={inviterName}>
     {/* v6 첫 화면(2026-11-26 광고 착지, 유료 도착 92%가 첫 화면만 보고 나감): 광고와 같은 제목(인원·금액 한 줄) → 무엇을·언제 → 응모 버튼 → 남은 시간 → 경품 사진.
      * 390은 글자와 버튼이 사진 위가 아니라 흰 바탕 위, 사진은 봉투·카드가 있는 아래쪽만 짧게. 48rem부터는 가로 사진을 사용하고, 80rem부터 글자를 사진 왼쪽에 놓는다 */}
     <div className={styles.hero}>
@@ -66,8 +66,8 @@ export function RaffleContent({ locale, closesAt, now, closed, preview, invite, 
         </FanPrintDesk>
       </section>
 
-      {/* 당첨 확률 올리기: 페이지에서 하나뿐인 옅은 분홍 면. 행마다 그 행동의 스탬프 그림 */}
-      <FanSurface tone="focus" className={styles.bonus} data-block="raffle-bonus" aria-labelledby="raffle-bonus">
+      {/* 당첨 확률 올리기: 페이지에서 하나뿐인 옅은 분홍 면. 행마다 그 행동의 스탬프 그림. 마감 뒤에는 기회가 늘지 않으므로 칸째 내린다(+n·확률 식·받기·가입) */}
+      {!closed && <FanSurface tone="focus" className={styles.bonus} data-block="raffle-bonus" aria-labelledby="raffle-bonus">
         <div className={styles.sectionHead}>
           <FanHeading as="h2" id="raffle-bonus"><FanDisplay role="heading">{t('bonusTitle')}</FanDisplay></FanHeading>
           <FanDisplay role="caption" as="p" className={styles.muted}>{t('optional')}</FanDisplay>
@@ -81,7 +81,7 @@ export function RaffleContent({ locale, closesAt, now, closed, preview, invite, 
           </div>
           {row.kind === 'passport' || row.kind === 'community' ? <RaffleMoreAction kind={row.kind} short /> : <RaffleBoostAction kind={row.kind} />}
         </li>)}</ul>
-      </FanSurface>
+      </FanSurface>}
 
       <section id="rules" className={styles.foot} data-block="raffle-foot" aria-labelledby="raffle-notice">
         <div className={styles.sectionHead}>

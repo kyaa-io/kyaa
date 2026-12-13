@@ -64,3 +64,16 @@ it("stops a machine that never finishes and shows the result after the cap", asy
   expect(screen.getByText("이번에는 당첨되지 않았어요")).toBeTruthy();
   vi.useRealTimers();
 });
+
+it("replaces the dead-end close with one next action for a loss, and leaves a win untouched", async () => {
+  const next = { label: "최애 고르기", href: "/passports?locale=ko" };
+  render(<RaffleResultCapsule open onOpenChange={vi.fn()} result={{ state: "lost" }} locale="ko" labels={labels} onClaim={vi.fn()} next={next} />);
+  await settle();
+  expect(screen.getByRole("link", { name: "최애 고르기" }).getAttribute("href")).toBe("/passports?locale=ko");
+  expect(screen.queryByText("응모해 주셔서 고마워요")).toBeNull();
+  document.body.innerHTML = "";
+  render(<RaffleResultCapsule open onOpenChange={vi.fn()} result={{ state: "won", usd: 50 }} locale="ko" labels={labels} onClaim={vi.fn()} next={next} />);
+  await settle();
+  expect(screen.queryByRole("link", { name: "최애 고르기" })).toBeNull();
+  expect(screen.getByRole("button", { name: "수령 안내 보기" })).toBeTruthy();
+});

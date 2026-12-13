@@ -81,8 +81,24 @@ describe("Home server content isolation", () => {
     const off = props(await HomePage({ searchParams: Promise.resolve({}) }));
     expect(await off.queries.homeBanners).toEqual({ status: "fulfilled", value: [other] });
     vi.stubEnv("KYAA_FEATURE_SIGNUP_RAFFLE", "true");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.parse("2026-12-13T23:00:00+09:00"));
     const on = props(await HomePage({ searchParams: Promise.resolve({}) }));
     expect(await on.queries.homeBanners).toEqual({ status: "fulfilled", value: [{ ...raffle, entrantCount: 1520 }, other] });
+    vi.useRealTimers();
+  });
+
+  it("shows the raffle banner as closed after the close and takes it down a week after the announcement", async () => {
+    const raffle = { id: "cms-raffle", href: "/s/raffle?utm_source=home" };
+    repositories.homeBanners.mockResolvedValue([raffle]);
+    vi.stubEnv("KYAA_FEATURE_SIGNUP_RAFFLE", "true");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.parse("2026-12-14T01:00:00+09:00"));
+    const waiting = await props(await HomePage({ searchParams: Promise.resolve({ locale: "en" }) })).queries.homeBanners;
+    expect(waiting).toMatchObject({ status: "fulfilled", value: [{ aftercare: true, ctaLabel: "Results December 18" }] });
+    vi.setSystemTime(Date.parse("2026-12-26T00:00:00+09:00"));
+    expect(await props(await HomePage({ searchParams: Promise.resolve({ locale: "en" }) })).queries.homeBanners).toEqual({ status: "fulfilled", value: [] });
+    vi.useRealTimers();
   });
 
   it("reads the thin banner slot with the page and keeps the page when the slot read fails", async () => {
