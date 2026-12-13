@@ -8,7 +8,7 @@ import { chromium } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DETECTORS, captureFinding, detectorOf, injectDetectors, judgeFontJitter, runPageDetectors, settlePage } from "./core.mjs";
+import { DETECTORS, captureFinding, detectorOf, injectDetectors, judgeFontJitter, matchFp, runPageDetectors, settlePage } from "./core.mjs";
 import { FONT_ROLES, FONT_WIDTHS, LANGS, SCREENS, WIDTHS } from "./screens.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -40,10 +40,6 @@ function loadFalsePositives(file) {
   const f = file || path.join(here, "known-false-positives.json");
   return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : [];
 }
-function matchFp(fps, row) {
-  return fps.find((p) => p.detector === row.detector && (!p.screen || p.screen === row.screen) && (!p.lang || p.lang === row.lang) && (!p.width || p.width === row.width) && (!p.keyIncludes || (row.key || "").includes(p.keyIncludes) || (row.detail || "").includes(p.keyIncludes)));
-}
-
 const esc = (s) => String(s).replace(/\|/g, "\\|").replace(/\n/g, " ");
 
 async function main() {

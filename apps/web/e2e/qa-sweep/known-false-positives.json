@@ -28,5 +28,20 @@
   "detector": "media-ratio",
   "keyIncludes": "e21c755bba891836bc698f8d019722294fdb9f31f913caacaf327dd6359e50f5",
   "reason": "비피오 폰케이스 넓은 소재 — 아래쪽은 케이스의 곧은 옆면·평평한 뒷판(늘이기 아님: 바닥과 같은 줄 1/384, 원본 3000x2200 을 같은 배율로 축소). 감독 12/08"
+ },
+ {
+  "detector": "hangul-leak",
+  "keyEquals": "hangul:모임",
+  "reason": "공통 주요 메뉴 이름 — 모든 언어에서 번역하지 않음(DESIGN.md 공통 주요 메뉴, f000ecc5c, 사용자 결정)"
+ },
+ {
+  "detector": "hangul-leak",
+  "keyEquals": "hangul:케미",
+  "reason": "공통 주요 메뉴 이름 — 모든 언어에서 번역하지 않음(DESIGN.md 공통 주요 메뉴, f000ecc5c, 사용자 결정)"
+ },
+ {
+  "detector": "hangul-leak",
+  "keyEquals": "hangul:굿즈",
+  "reason": "공통 주요 메뉴 이름 — 모든 언어에서 번역하지 않음(DESIGN.md 공통 주요 메뉴, f000ecc5c, 사용자 결정)"
  }
 ]

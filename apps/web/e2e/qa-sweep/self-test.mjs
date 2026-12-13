@@ -5,7 +5,7 @@
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 import { deflateSync } from "node:zlib";
-import { judgeFontJitter, runPageDetectors, settlePage } from "./core.mjs";
+import { judgeFontJitter, matchFp, runPageDetectors, settlePage } from "./core.mjs";
 import { MISSED_TRANSLATIONS, UGC_SCREENS, ugcBody } from "./ugc-fixture.mjs";
 
 // ---- 시험용 PNG(사진처럼 결이 있는 그림) -----------------------------------
@@ -177,6 +177,11 @@ const fluid = judgeFontJitter({ 390: 22, 1024: 28.6, 1440: 40 });
 const stepped = judgeFontJitter({ 390: 24, 1024: 24, 1440: 40 });
 results.push({ name: "글자 크기 vw 로 흐름(22→28.6→40px)", ok: !!fluid, why: fluid ? fluid.text : "못 잡음" });
 results.push({ name: "오탐 확인: 폭 구간별 계단 크기(24→24→40px)는 안 잡음", ok: stepped === null, why: stepped ? "오탐" : "(없음)" });
+
+// 오탐 대조: keyEquals 는 정확히 같은 키만 거른다
+const menuFp = [{ detector: "hangul-leak", keyEquals: "hangul:모임", reason: "시험" }];
+results.push({ name: "오탐 대조 keyEquals: 'hangul:모임' 은 걸러짐", ok: !!matchFp(menuFp, { detector: "hangul-leak", key: "hangul:모임", detail: "span · text · \"모임\"" }), why: "정확히 같은 키" });
+results.push({ name: "오탐 대조 keyEquals: 'hangul:모임 만들기' 는 안 걸러짐", ok: !matchFp(menuFp, { detector: "hangul-leak", key: "hangul:모임 만들기", detail: "span · text · \"모임 만들기\"" }), why: "부분 일치는 가리지 않음" });
 
 for (const r of results) console.log(`${r.ok ? "PASS" : "FAIL"}  ${r.name}  — ${r.why}`);
 const failed = results.filter((r) => !r.ok);

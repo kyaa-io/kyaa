@@ -44,7 +44,7 @@ node apps/web/e2e/qa-sweep/dev-proof.mjs --base https://dev.kyaa.io --out <폴�
 
 ## 오탐 관리
 
-오탐은 `known-false-positives.json` 에 `{ detector, screen?, lang?, width?, keyIncludes, reason }` 로 적는다. 결과표에서는 '오탐' 절에 따로 나오고 새 문제로 세지 않는다. 이유 없이 넣지 않는다.
+오탐은 `known-false-positives.json` 에 `{ detector, screen?, lang?, width?, keyIncludes | keyEquals, reason }` 로 적는다. `keyIncludes` 는 키·상세에 부분 포함, `keyEquals` 는 키와 정확히 같을 때만 맞는다(짧은 낱말이 긴 문구까지 가리지 않게 `hangul:모임` 처럼 쓴다). 결과표에서는 '오탐' 절에 따로 나오고 새 문제로 세지 않는다. 이유 없이 넣지 않는다.
 
 ## 새 화면·역할 추가
 

@@ -219,3 +219,16 @@ export function judgeFontJitter(sizes) {
   const spread = (Math.max(...perVw) - Math.min(...perVw)) / Math.max(...perVw);
   return { distinct, spread: Math.round(spread * 100), text: vals.map((v, i) => `${ws[i]}→${Math.round(v * 10) / 10}px`).join(" · ") };
 }
+
+// 오탐 목록 대조 — keyIncludes 는 key·detail 에 부분 포함, keyEquals 는 key 와 정확히 같을 때만 맞는다(둘 다 있으면 둘 다 맞아야 한다).
+export function matchFp(fps, row) {
+  return fps.find(
+    (p) =>
+      p.detector === row.detector &&
+      (!p.screen || p.screen === row.screen) &&
+      (!p.lang || p.lang === row.lang) &&
+      (!p.width || p.width === row.width) &&
+      (!p.keyIncludes || (row.key || "").includes(p.keyIncludes) || (row.detail || "").includes(p.keyIncludes)) &&
+      (!p.keyEquals || row.key === p.keyEquals),
+  );
+}
