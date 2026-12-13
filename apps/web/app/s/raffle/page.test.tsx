@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 vi.mock('@/server/signup-event/local', () => ({ localSignupEnabled: () => true }));
 vi.mock('@/server/signup-event/database', () => ({ createSignupRaffleDatabase: () => ({}), readRaffleInviterName: async () => null }));
@@ -10,6 +10,9 @@ vi.mock('./participation', () => {
 vi.mock('@/features/raffle-cards/card-float', () => ({ RaffleCardFloat: () => null }));
 vi.mock('@/components/fan-shell/fan-app-shell', () => ({ FanAppFrame: ({ children }: { children: ReactNode }) => children }));
 import Page from './page';
+// 응모 중(12/1)과 마감 뒤(12/14)를 시계로 고정한다. 실제 시각에 기대면 마감 뒤에 응모 중 시험이 깨진다
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-01T12:00:00+09:00')); });
+afterEach(() => { vi.useRealTimers(); });
 it('matches approved prizes, steps and date without unconfirmed time or rewards', async () => {
   const view = render(await Page({ searchParams: Promise.resolve({ locale: 'ko' }) }));
   expect(screen.getByRole('link', { name: '공식 규칙' }).getAttribute('href')).toBe('#rules');
@@ -41,4 +44,13 @@ it('matches approved prizes, steps and date without unconfirmed time or rewards'
   expect(screen.getByText(/친구 1명당 당첨 기회 \+3\(인원 제한 없음/)).toBeTruthy();
   // 대표 2026-11-23(X 홍보): 참여 방법이 키 비주얼 바로 아래 첫 구역이다
   expect(view.container.querySelector('[data-block]')?.getAttribute('data-block')).toBe('raffle-enter');
+});
+
+it('takes the boost block down after the raffle closes', async () => {
+  vi.setSystemTime(new Date('2026-12-14T01:00:00+09:00'));
+  const view = render(await Page({ searchParams: Promise.resolve({ locale: 'ko' }) }));
+  expect(view.container.querySelector('[data-block="raffle-bonus"]')).toBeNull();
+  expect(screen.queryByText('당첨 확률 올리기')).toBeNull();
+  expect(view.container.querySelector('[data-raffle-plus]')).toBeNull();
+  expect(view.container.querySelector('#rules')).toBeTruthy();
 });

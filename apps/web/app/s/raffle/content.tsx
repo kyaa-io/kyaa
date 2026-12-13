@@ -66,8 +66,8 @@ export function RaffleContent({ locale, closesAt, announcesAt, announced, luckyD
         </FanPrintDesk>
       </section>
 
-      {/* 당첨 확률 올리기: 페이지에서 하나뿐인 옅은 분홍 면. 행마다 그 행동의 스탬프 그림 */}
-      <FanSurface tone="focus" className={styles.bonus} data-block="raffle-bonus" aria-labelledby="raffle-bonus">
+      {/* 당첨 확률 올리기: 페이지에서 하나뿐인 옅은 분홍 면. 행마다 그 행동의 스탬프 그림. 마감 뒤에는 기회가 늘지 않으므로 칸째 내린다(+n·확률 식·받기·가입) */}
+      {!closed && <FanSurface tone="focus" className={styles.bonus} data-block="raffle-bonus" aria-labelledby="raffle-bonus">
         <div className={styles.sectionHead}>
           <FanHeading as="h2" id="raffle-bonus"><FanDisplay role="heading">{t('bonusTitle')}</FanDisplay></FanHeading>
           <FanDisplay role="caption" as="p" className={styles.muted}>{t('optional')}</FanDisplay>
@@ -81,7 +81,7 @@ export function RaffleContent({ locale, closesAt, announcesAt, announced, luckyD
           </div>
           {row.kind === 'passport' || row.kind === 'community' ? <RaffleMoreAction kind={row.kind} short /> : <RaffleBoostAction kind={row.kind} />}
         </li>)}</ul>
-      </FanSurface>
+      </FanSurface>}
 
       <section id="rules" className={styles.foot} data-block="raffle-foot" aria-labelledby="raffle-notice">
         <div className={styles.sectionHead}>
