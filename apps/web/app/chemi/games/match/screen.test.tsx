@@ -306,6 +306,22 @@ it("keeps the daily free count hidden until the lobby answers, then shows the se
   expect(line).not.toHaveAttribute("aria-hidden");
 });
 
+it("holds the lobby ranking in one fixed slot before and after the lobby answers, even when the ranking comes back empty (CHEMI-DOGFOOD-FIX-R3-1213)", async () => {
+  let answer: (response: Response) => void = () => {};
+  vi.stubGlobal("fetch", (_path: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    if (body.action === "lobby") return new Promise<Response>((resolve) => { answer = resolve; });
+    throw Error(body.action);
+  });
+  render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
+  await waitFor(() => expect(document.querySelector("[class*='rankSlot'] section")).not.toBeNull());
+  const slot = document.querySelector("[class*='rankSlot']");
+  await act(async () => { answer(Response.json({ sound: false, freeRemaining: 4, freeLimit: 4, extraRemaining: 3, points: 0, extraCost: 100, ranking: [] })); });
+  await screen.findByText("하루 무료 4판");
+  expect(document.querySelector("[class*='rankSlot']")).toBe(slot);
+  expect(slot!.querySelector("section")).not.toBeNull();
+});
+
 it("gives up on a silent lobby after 20 seconds and offers a retry (DF-STATE-007)", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   try {

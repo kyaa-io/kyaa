@@ -50,7 +50,8 @@ export function SelectStage({ character, pickDisabled, onPick, copy, locale, nam
       <div className={styles.how}><Legend copy={copy} layout="list" /></div>
     </section>
     <div className={styles.side}>
-      <Ranking lobby rows={rows} loaded={loaded} loading={loading} copy={copy} locale={locale} names={names} near onAll={onAllRanks} footer={footer} />
+      {/* 랭킹 자리는 가장 긴 경우(상위 5 + 내 줄 묶음 + 아래 두 줄) 높이로 지켜, 빈 랭킹이 오든 내 줄이 붙든 시작 버튼이 움직이지 않는다. */}
+      <div className={styles.rankSlot}><Ranking lobby rows={rows} loaded={loaded} loading={loading} copy={copy} locale={locale} names={names} near onAll={onAllRanks} footer={footer} /></div>
       <div className={styles.sideLegend}><Legend copy={copy} layout="list" /></div>
       <div className={styles.cta}>
         <FanText as="p" role="meta">{limitPending ? PENDING_LINE : dailyGameLimit(locale, freeLimit)}</FanText>

@@ -26,6 +26,15 @@ it("keeps a blank meta line above the waiting button so the button does not move
   expect([...cta.querySelectorAll("p")].map((p) => p.textContent)).toEqual(["\u00a0", "\u00a0"]);
 });
 
+it("keeps the ranking card inside one fixed lobby slot whether the ranking is loading, empty or full (CHEMI-DOGFOOD-FIX-R3-1213)", () => {
+  const { container, rerender } = render(select({ waiting: true, loading: true, errorLine: false, limitPending: true }));
+  const slot = container.querySelector("[class*='rankSlot']")!;
+  expect(slot.querySelector("section")).not.toBeNull();
+  rerender(select({ waiting: false, loading: false, errorLine: false, limitPending: false, freeLimit: 4 }));
+  expect(container.querySelector("[class*='rankSlot']")).toBe(slot);
+  expect(slot.nextElementSibling?.className).toMatch(/sideLegend/);
+});
+
 it("hides the daily free count until the lobby has answered and then shows the lobby's number", () => {
   const { rerender } = render(select({ waiting: true, loading: true, errorLine: false, limitPending: true, freeLimit: undefined }));
   expect(screen.queryByText("하루 무료 3판")).toBeNull();

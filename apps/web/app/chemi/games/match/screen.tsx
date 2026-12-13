@@ -1268,14 +1268,18 @@ function Session({
         </section>
         {stage !== "empty" && stage !== "pause" &&
           stage !== "reminder" && stage !== "guide" &&
-          (rankingLoaded ? (
-            <Rankings rows={rows} copy={copy} full={Boolean(active)} lobby={stage === "start" && !share} locale={locale} />
-          ) : (
-            <section aria-busy={!error} className={styles.ranking}>
-              <FanHeading as="h2">{copy.ranking}</FanHeading>
-              {!error && <FanSkeletonRows rows={3} ariaLabel={copy.loading} />}
-            </section>
-          ))}
+          (() => {
+            const ranking = rankingLoaded ? (
+              <Rankings rows={rows} copy={copy} full={Boolean(active)} lobby={stage === "start" && !share} locale={locale} />
+            ) : (
+              <section aria-busy={!error} className={styles.ranking}>
+                <FanHeading as="h2">{copy.ranking}</FanHeading>
+                {!error && <FanSkeletonRows rows={3} ariaLabel={copy.loading} />}
+              </section>
+            );
+            // 로비는 랭킹 자리를 가장 긴 경우(상위 5 + 5위 밖 내 줄) 높이로 지킨다: 빈 랭킹이 오든 내 줄이 붙든 시작 버튼이 움직이지 않는다.
+            return stage === "start" && !share ? <div className={styles.rankSlot}>{ranking}</div> : ranking;
+          })()}
         {stage === "result" && view && <ResultLoop locale={parseAppLocale(locale)} content="match" character={character} />}
       </div>
     </main>
