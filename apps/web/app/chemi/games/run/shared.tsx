@@ -61,7 +61,7 @@ export function Ranking({ rows, loaded, loading = false, copy, locale, names, ne
   const number = new Intl.NumberFormat(locale);
   const me = rows.find((row) => row.isMe);
   const limit = lobby ? 5 : 3;
-  const places = loaded ? rows.filter((row) => row.place <= limit).map((row) => row.place) : loading ? [1, 2, 3] : [];
+  const places = loaded ? rows.filter((row) => row.place <= limit).map((row) => row.place) : loading ? Array.from({ length: limit }, (_, i) => i + 1) : [];
   const around = me && me.place > limit ? rows.filter((row) => row.place > limit && Math.abs(row.place - me.place) <= 1) : [];
   const above = me && rows.find((row) => row.place === me.place - 1);
   const line = (row: Rank | undefined, key: string, slot?: "near", place?: number) => row ? (

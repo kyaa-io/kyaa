@@ -323,7 +323,7 @@ function Rankings({
   return (
     <section className={styles.ranking} aria-label={copy.ranking}>
       <FanHeading as="h2">{copy.ranking}</FanHeading>
-      {full && !rows.length && <p>{copy.emptyRanking}</p>}
+      {(full || lobby) && !rows.length && <FanText as="p" role="meta">{copy.emptyRanking}</FanText>}
       <ol data-lobby={full ? undefined : ""}>
         {[...displayed, ...(mineOutside ? [me] : [])].map((row, i) => (
           <li
@@ -947,20 +947,28 @@ function Session({
                 <section className={styles.roundTable}><FanHeading as="h2">{locale === "ko" ? `${LEVELS.length}라운드` : `${copy.round} · ${LEVELS.length}`}</FanHeading>
                 {levelList}</section>
                 <div className={styles.startAction}>
-                  <FanText as="p" role="meta">{dailyGameLimit(locale, lobby?.freeLimit)}</FanText>
-                  {lobby && !ended && <FanText role="meta" className={styles.freeCount}>{copy.freePlays} {lobby.freeRemaining}</FanText>}
-                  {exhausted && lobby?.extraRemaining === 0 && <FanText as="p" role="meta">{extraCopy.allUsed}</FanText>}
-                  {exhausted && <FanText role="meta">{copy.nextFree.replace("{n}", String(lobby?.freeLimit ?? BASE_FREE_GAMES))} {hms(untilKstMidnight(now))}</FanText>}
+                  {/* 768px부터 시작 버튼 아래 끝이 대표 사진 아래 끝에 서도록 버튼까지(startMain)와 그 아래(startMore)를 나눈다. 390 에서는 두 묶음 모두 상자 없이 그대로 흐른다. */}
+                  <div className={styles.startMain}>
+                  {/* 버튼 위 두 줄은 어느 상태에서도 두 줄이다: 로그인 확인 전·응답 전·비회원은 빈 줄, 무료·추가 판을 다 쓰면 같은 두 줄에 추가 판 소진과 남은 시간을 적는다. 그래서 시작 버튼이 밀리지 않는다. */}
+                  <FanText as="p" role="meta" className={styles.startLine}>{!auth.ready || (auth.authenticated && !lobby) ? "\u00a0" : exhausted && lobby?.extraRemaining === 0 ? extraCopy.allUsed : dailyGameLimit(locale, lobby?.freeLimit)}</FanText>
+                  <FanText role="meta" className={styles.freeCount} aria-hidden={lobby && !(ended && !exhausted) ? undefined : true}>
+                    {exhausted ? <>{copy.nextFree.replace("{n}", String(lobby?.freeLimit ?? BASE_FREE_GAMES))} {hms(untilKstMidnight(now))}</>
+                      : lobby && !ended ? <>{copy.freePlays} {lobby.freeRemaining}</> : "\u00a0"}
+                  </FanText>
                   <StageAction disabled={exhausted || working || !auth.ready || (auth.authenticated && !lobby)} loading={working} onClick={() => paidStart ? setPaying(true) : void start(character)}>
                     {exhausted ? copy.playsDone : paidStart ? <ExtraPlayCta locale={locale} cost={lobby.extraCost} /> : copy.start}
                   </StageAction>
+                  </div>
+                  <div className={styles.startMore}>
                   <FanAction variant="secondary" onClick={() => { setPracticed(false); setStage("guide"); }}>{copy.howTo}</FanAction>
+                  {/* 지난주 내 순위는 응답 뒤에만 생기는 줄이라 시작 영역 맨 아래에 둔다: 위의 시작 버튼을 밀지 않는다. */}
+                  {lobby?.previous && (
+                    <p className={styles.detail}>
+                      {copy.lastWeek} <b>{lobby.previous.place}</b>
+                    </p>
+                  )}
+                  </div>
                 </div>
-                {lobby?.previous && (
-                  <p className={styles.detail}>
-                    {copy.lastWeek} <b>{lobby.previous.place}</b>
-                  </p>
-                )}
               </>
             ))}
           {stage === "guide" && (
@@ -1266,14 +1274,18 @@ function Session({
         </section>
         {stage !== "empty" && stage !== "pause" &&
           stage !== "reminder" && stage !== "guide" &&
-          (rankingLoaded ? (
-            <Rankings rows={rows} copy={copy} full={Boolean(active)} lobby={stage === "start" && !share} locale={locale} />
-          ) : (
-            <section aria-busy={!error} className={styles.ranking}>
-              <FanHeading as="h2">{copy.ranking}</FanHeading>
-              {!error && <FanSkeletonRows rows={3} ariaLabel={copy.loading} />}
-            </section>
-          ))}
+          (() => {
+            const ranking = rankingLoaded ? (
+              <Rankings rows={rows} copy={copy} full={Boolean(active)} lobby={stage === "start" && !share} locale={locale} />
+            ) : (
+              <section aria-busy={!error} className={styles.ranking}>
+                <FanHeading as="h2">{copy.ranking}</FanHeading>
+                {!error && <FanSkeletonRows rows={3} ariaLabel={copy.loading} />}
+              </section>
+            );
+            // 로비는 랭킹 자리를 가장 긴 경우(상위 5 + 5위 밖 내 줄) 높이로 지킨다: 빈 랭킹이 오든 내 줄이 붙든 시작 버튼이 움직이지 않는다.
+            return stage === "start" && !share ? <div className={styles.rankSlot}>{ranking}</div> : ranking;
+          })()}
         {stage === "result" && view && <ResultLoop locale={parseAppLocale(locale)} content="match" character={character} />}
       </div>
     </main>

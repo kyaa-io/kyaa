@@ -1,6 +1,7 @@
 import { APP_LOCALES } from "@/i18n/locales";
 import styles from "./fan-app-shell.module.css";
 import { PersistentFanLayout, usesPersistentFanLayout } from "./persistent-fan-layout";
+import { GoodsMenuProvider } from "@/features/groups/goods-menu";
 import { GroupsReleaseProvider } from "@/features/groups/ui/groups-release";
 import { ChemiReleaseProvider } from "@/features/chemi/ui/chemi-release";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -90,7 +91,7 @@ describe("fan app shell navigation", () => {
     expect(fanNavigationItems("ko", "/", true, true).map((item) => item.id)).toEqual(["home", "community", "chemi", "favorites", "my"]);
     expect(fanNavigationItems("ko", "/", false, true).map((item) => item.id)).toEqual(["home", "community", "chemi", "favorites", "my"]);
     expect(fanNavigationItems("ko", "/chemi", true, true).find((item) => item.id === "chemi")).toMatchObject({ label: "케미", isCurrent: true });
-    expect(fanNavigationItems("ja", "/", true, true).find((item) => item.id === "chemi")).toMatchObject({ label: "ケミ", href: "/chemi?locale=ja" });
+    expect(fanNavigationItems("ja", "/", true, true).find((item) => item.id === "chemi")).toMatchObject({ label: "케미", href: "/chemi?locale=ja" });
   });
   it("marks only the chemi tab current on /chemi and keeps home out of it", () => {
     expect(activeFanSection("/chemi")).toBe("chemi");
@@ -103,43 +104,32 @@ describe("fan app shell navigation", () => {
     expect(ids).toEqual(["home", "community", "chemi", "favorites", "my", "home", "community", "chemi", "favorites", "my"]);
   });
 
-  it("uses English navigation on the English raffle landing", () => {
-    expect(fanNavigationItems("en", "/s/raffle", true, true).map((item) => item.label))
-      .toEqual(["HOME", "Groups", "Chemi", "Stan", "MY"]);
-  });
-
-  it("reads the 덕질 tab name from the Stan dictionary in every language, with no Korean outside ko", () => {
-    const stan = { ko: "덕질", en: "Stan", mn: "Stan", ja: "推し活", "zh-Hans": "追星", "zh-Hant": "追星", es: "Stan",
-      id: "Stan", vi: "Stan", th: "แฟนคลับ", pt: "Stan", fr: "Stan", ru: "Стэн" };
+  it("keeps the five menu names fixed in every language, without translating them", () => {
     for (const locale of APP_LOCALES) {
-      for (const groups of [false, true]) for (const chemi of [false, true]) for (const goods of [false, true]) {
-        for (const path of ["/", "/benefits", "/s/raffle", "/my"]) {
-          const items = fanNavigationItems(locale, path, groups, chemi, goods);
-          if (groups && !goods) expect(items.find((item) => item.id === "favorites")?.label, `${locale} ${path}`).toBe(stan[locale]);
-          if (locale === "ko") continue;
-          for (const item of items) expect(String(item.label), `${locale} ${path} ${item.id}`).not.toMatch(/[가-힣]/);
-        }
+      for (const path of ["/", "/benefits", "/s/raffle", "/my"]) {
+        expect(fanNavigationItems(locale, path, true, true, true).map((item) => item.label), `${locale} ${path}`)
+          .toEqual(["HOME", "모임", "케미", "굿즈", "MY"]);
+        expect(fanNavigationItems(locale, path, true, true, false).map((item) => item.label), `${locale} ${path}`)
+          .toEqual(["HOME", "모임", "케미", "덕질", "MY"]);
       }
     }
   });
 
-  it("uses the same localized desktop and mobile menu labels in every supported language", () => {
-    const groups = { ko: "모임", en: "Groups", ja: "グループ", mn: "Groups", "zh-Hans": "群组",
-      "zh-Hant": "群組", es: "Grupos", id: "Grup", vi: "Nhóm", th: "กลุ่ม", pt: "Grupos", fr: "Groupes", ru: "Группы" };
-    const stan = { ko: "덕질", en: "Stan", mn: "Stan", ja: "推し活", "zh-Hans": "追星", "zh-Hant": "追星", es: "Stan",
-      id: "Stan", vi: "Stan", th: "แฟนคลับ", pt: "Stan", fr: "Stan", ru: "Стэн" };
+  it("draws the same fixed menu names in the header and the bottom bar in every language", () => {
     for (const locale of APP_LOCALES) {
       render(
-        <GroupsReleaseProvider enabled>
-          <ChemiReleaseProvider enabled>
-            <FanAppFrame locale={locale}><main /></FanAppFrame>
-          </ChemiReleaseProvider>
-        </GroupsReleaseProvider>,
+        <GoodsMenuProvider enabled>
+          <GroupsReleaseProvider enabled>
+            <ChemiReleaseProvider enabled>
+              <FanAppFrame locale={locale}><main /></FanAppFrame>
+            </ChemiReleaseProvider>
+          </GroupsReleaseProvider>
+        </GoodsMenuProvider>,
       );
       const menus = screen.getAllByRole("navigation").filter((menu) =>
         menu.querySelector("[data-fan-navigation-id]"),
       );
-      const expected = ["HOME", groups[locale], { ko: "케미", ja: "ケミ" }[locale as "ko" | "ja"] ?? "Chemi", stan[locale], "MY"];
+      const expected = ["HOME", "모임", "케미", "굿즈", "MY"];
       expect(menus.map((menu) => within(menu).getAllByRole("link").map((link) => link.textContent)), locale)
         .toEqual([expected, expected]);
       cleanup();

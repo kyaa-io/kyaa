@@ -9,7 +9,7 @@ vi.mock("./render", async (load) => ({ ...await load<typeof import("./render")>(
 
 const copy = getRunCopy("ko");
 const names = { changha: copy.changha, elina: copy.elina, yuna: copy.yuna };
-const select = (props: { waiting: boolean; loading: boolean; errorLine: React.ReactNode }) => <SelectStage character="changha" pickDisabled={false} onPick={() => {}}
+const select = (props: { waiting: boolean; loading: boolean; errorLine: React.ReactNode; limitPending?: boolean; freeLimit?: number }) => <SelectStage character="changha" pickDisabled={false} onPick={() => {}}
   copy={copy} locale="ko" names={names} rows={[]} loaded={false} footer="" spent={false} startLabel="—P로 1판 더 · 오늘 0번 남음" startDisabled
   onStart={() => {}} onAllRanks={() => {}} reminder={null} {...props} />;
 
@@ -18,6 +18,55 @@ it("holds the start button's place without a count while the lobby is loading", 
   expect(screen.queryByText(/0번 남음/)).toBeNull();
   expect(screen.queryByRole("button", { name: /1판 더|시작/ })).toBeNull();
   expect(container.querySelectorAll("[aria-hidden='true'][class*='bar']").length).toBeGreaterThanOrEqual(4);
+});
+
+it("keeps a blank meta line above the waiting button so the button does not move when the lobby answers", () => {
+  const { container } = render(select({ waiting: true, loading: true, errorLine: false, limitPending: true }));
+  const cta = container.querySelector("[class*='cta']")!;
+  expect([...cta.querySelectorAll("p")].map((p) => p.textContent)).toEqual(["\u00a0", "\u00a0"]);
+});
+
+it("keeps the ranking card inside one fixed lobby slot whether the ranking is loading, empty or full (CHEMI-DOGFOOD-FIX-R3-1213)", () => {
+  const { container, rerender } = render(select({ waiting: true, loading: true, errorLine: false, limitPending: true }));
+  const slot = container.querySelector("[class*='rankSlot']")!;
+  expect(slot.querySelector("section")).not.toBeNull();
+  rerender(select({ waiting: false, loading: false, errorLine: false, limitPending: false, freeLimit: 4 }));
+  expect(container.querySelector("[class*='rankSlot']")).toBe(slot);
+  expect(slot.nextElementSibling?.className).toMatch(/sideLegend/);
+});
+
+it("keeps the remaining-runs line's place in every state and language, including ja whose label joins the count with '・' (CHEMI-DOGFOOD-FIX-R4-1213)", () => {
+  const lines = (c: Element) => [...c.querySelector("[class*='cta']")!.querySelectorAll("p")].map((p) => p.textContent);
+  const { container, unmount } = render(<SelectStage character="changha" pickDisabled={false} onPick={() => {}} copy={copy} locale="ko" names={names} rows={[]} loaded loading={false} footer="" spent={false}
+    startLabel={copy.login} startDisabled={false} onStart={() => {}} onAllRanks={() => {}} reminder={null} waiting={false} errorLine={false} freeLimit={3} />);
+  expect(lines(container)).toEqual(["하루 무료 3판", "\u00a0"]);
+  unmount();
+  const ja = getRunCopy("ja");
+  const jaStage = (props: { waiting: boolean; startLabel: string }) => <SelectStage character="changha" pickDisabled={false} onPick={() => {}} copy={ja} locale="ja" names={names} rows={[]} loaded={!props.waiting} footer="" spent={false}
+    startDisabled={props.waiting} onStart={() => {}} onAllRanks={() => {}} reminder={null} loading={props.waiting} errorLine={false} limitPending={props.waiting} freeLimit={3} {...props} />;
+  const view = render(jaStage({ waiting: true, startLabel: ja.go }));
+  expect(lines(view.container)).toEqual(["\u00a0", "\u00a0"]);
+  view.rerender(jaStage({ waiting: false, startLabel: ja.start.replace("{name}", "チャンハ").replace("{n}", "3") }));
+  expect(lines(view.container)).toEqual(["1日3回無料", "残り3回"]);
+  expect(screen.getByRole("button", { name: "チャンハでスタート" })).toBeInTheDocument();
+});
+
+it("keeps the same two lines and a button-high place when every game of the day is spent, with or without the reminder button (CHEMI-DOGFOOD-FIX-R4-1213)", () => {
+  const spent = (reminder: React.ReactNode) => <SelectStage character="changha" pickDisabled={false} onPick={() => {}} copy={copy} locale="ko" names={names} rows={[]} loaded loading={false} footer="" spent
+    startLabel="" startDisabled onStart={() => {}} onAllRanks={() => {}} reminder={reminder} waiting={false} errorLine={false} freeLimit={3} />;
+  const { container, rerender } = render(spent(false));
+  const cta = container.querySelector("[class*='cta']")!;
+  expect([...cta.querySelectorAll("p")].map((p) => p.textContent)).toEqual(["하루 무료 3판", copy.done]);
+  expect(cta.querySelector("[class*='ctaHold']")).toBeEmptyDOMElement();
+  rerender(spent(<button type="button">{copy.remind}</button>));
+  expect(cta.querySelector("[class*='ctaHold']")).toContainElement(screen.getByRole("button", { name: copy.remind }));
+});
+
+it("hides the daily free count until the lobby has answered and then shows the lobby's number", () => {
+  const { rerender } = render(select({ waiting: true, loading: true, errorLine: false, limitPending: true, freeLimit: undefined }));
+  expect(screen.queryByText("하루 무료 3판")).toBeNull();
+  rerender(select({ waiting: false, loading: false, errorLine: false, limitPending: false, freeLimit: 4 }));
+  expect(screen.getByText("하루 무료 4판")).not.toHaveAttribute("aria-hidden");
 });
 
 it("shows only the error line and its retry when the lobby failed", () => {

@@ -1,5 +1,4 @@
 "use client";
-import { groupBenefitsCopy } from "@/features/groups/ui/group-benefits-copy";
 import { useGoodsMenu } from "@/features/groups/goods-menu";
 import { HeaderDmLink } from "@/features/group-social/header-dm-link";
 import { GiftTabDot } from "@/features/gifts/ui/gift-tab-dot";
@@ -11,7 +10,6 @@ import { translate } from "@/i18n/messages";
 import { creatorSlugFromHomePath } from "@/features/creator/domain/creator-navigation";
 import { useGroupsRelease } from "@/features/groups/ui/groups-release";
 import { useChemiRelease } from "@/features/chemi/ui/chemi-release";
-import { chemiTabLabel } from "@/features/chemi/ui/copy";
 import { GroupHeaderAccount } from "@/features/groups/ui/group-header-account";
 import { FanHeaderStatus } from "./fan-header-status";
 import { useGroupRequest } from "@/features/groups/ui/use-group-resource";
@@ -43,6 +41,9 @@ import { createPortal } from "react-dom";
 import { FanHeaderActionContext, FanLayoutContext } from "./fan-layout-context";
 
 export type FanLocale = AppLocale;
+/** 사용자 결정(11/24 MENU-LANG-1124·11/25): 메뉴 이름은 모든 언어에서 HOME·모임·케미·굿즈·MY 그대로 쓴다. 언어마다 번역하지 않는다. */
+// hangul-ok: 메뉴 이름은 모든 언어에서 한국어 낱말로 고정한다(사용자 결정 MENU-LANG-1124)
+const fixedMenuLabel = { community: "모임", chemi: "케미", stan: "덕질", goods: "굿즈" } as const;
 export type FanSection = "home" | "community" | "chemi" | "favorites" | "my";
 
 function useBrowserHash(pathname: string, query: string) {
@@ -97,7 +98,7 @@ export function fanNavigationItems(
   const items = baseNavigationItems(locale, pathname, groupsEnabled, goodsMenu);
   if (!chemiEnabled) return items;
   // 케미 sits right after the community tab (HOME · 모임 · 케미 · 덕질 · MY).
-  const chemi: FanNavigationItem = { id: "chemi", href: `/chemi?locale=${locale}` as Route, label: chemiTabLabel(locale), icon: groupsEnabled ? <PencilHeaderIcon name="chemi" /> : undefined, isCurrent: activeFanSection(pathname) === "chemi" };
+  const chemi: FanNavigationItem = { id: "chemi", href: `/chemi?locale=${locale}` as Route, label: fixedMenuLabel.chemi, icon: groupsEnabled ? <PencilHeaderIcon name="chemi" /> : undefined, isCurrent: activeFanSection(pathname) === "chemi" };
   const at = items.findIndex((item) => item.id === "community") + 1;
   return [...items.slice(0, at), chemi, ...items.slice(at)];
 }
@@ -110,8 +111,8 @@ function baseNavigationItems(locale: FanLocale, pathname: string, groupsEnabled:
   const rankings = pathname === '/rankings' || pathname.startsWith('/rankings/');
   if(groupsEnabled)return [
     {id:"home",href:`/${query}` as Route,label:"HOME",icon:<PencilHeaderIcon name="home"/>,isCurrent:(current==="home"&&!rankings)||(goodsMenu&&rankings)},
-    {id:"community",href:`/pages/groups${query}` as Route,label:groupsCopy(locale).groups,icon:<PencilHeaderIcon name="groups"/>,isCurrent:pathname.startsWith('/pages/groups')||current==='community'},
-    {id:"favorites",href:`/benefits${query}` as Route,label:groupBenefitsCopy(locale,goodsMenu).title,icon:goodsMenu?<Gift aria-hidden="true"/>:<PencilHeaderIcon name="favorites"/>,isCurrent:globalBenefits||(!goodsMenu&&rankings)},
+    {id:"community",href:`/pages/groups${query}` as Route,label:fixedMenuLabel.community,icon:<PencilHeaderIcon name="groups"/>,isCurrent:pathname.startsWith('/pages/groups')||current==='community'},
+    {id:"favorites",href:`/benefits${query}` as Route,label:goodsMenu?fixedMenuLabel.goods:fixedMenuLabel.stan,icon:goodsMenu?<Gift aria-hidden="true"/>:<PencilHeaderIcon name="favorites"/>,isCurrent:globalBenefits||(!goodsMenu&&rankings)},
     {id:"my",href:`/my${query}` as Route,label:"MY",icon:<PencilHeaderIcon name="my"/>,isCurrent:current==='my'&&!globalBenefits},
   ];
   return [
@@ -143,7 +144,7 @@ const icons: Record<FanSection, ReactNode> = {
 function mobileLabel(section: FanSection, locale: FanLocale, groupsEnabled = false) {
   if (section === "home") return locale === "ko" ? "홈" : translate(locale, localizedMessages.m8082d5c40271, "Home");
   if (section === "community") return communityCopy(locale).title;
-  if (section === "chemi") return chemiTabLabel(locale);
+  if (section === "chemi") return fixedMenuLabel.chemi;
   if (section === "favorites") return groupsEnabled ? groupsCopy(locale).groups : locale === "ko" ? "최애" : translate(locale, localizedMessages.m7a1e6f7131e7, "Favorites");
   return "MY";
 }

@@ -286,6 +286,75 @@ it("tells an expired sign-in apart from a server error in the lobby (DF-STATE-00
   expect(screen.queryByRole("button", { name: copy.retry })).toBeNull();
 });
 
+it("keeps the daily free count hidden until the lobby answers, then shows the server's number (CHEMI-DOGFOOD-FIX-1213)", async () => {
+  let answer: (response: Response) => void = () => {};
+  vi.stubGlobal("fetch", (_path: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    if (body.action === "lobby") return new Promise<Response>((resolve) => { answer = resolve; });
+    throw Error(body.action);
+  });
+  render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
+  await waitFor(() => expect(answer).not.toBe(undefined));
+  // 조회 전에는 3도 4도 읽히거나 보이지 않는다(자리만 남는다).
+  expect(screen.queryByText("하루 무료 3판")).toBeNull();
+  expect(screen.queryByText("하루 무료 4판")).toBeNull();
+  // 회원은 응답 전에도 '남은 무료 판' 줄 자리를 같은 높이로 지켜 시작 버튼이 밀리지 않는다.
+  expect(document.querySelectorAll("[class*='freeCount']").length).toBe(1);
+  await act(async () => { answer(Response.json({ sound: false, freeRemaining: 4, freeLimit: 4, extraRemaining: 3, points: 0, extraCost: 100, ranking: [] })); });
+  const line = await screen.findByText("하루 무료 4판");
+  expect(document.querySelectorAll("[class*='freeCount']").length).toBe(1);
+  expect(line).not.toHaveAttribute("aria-hidden");
+});
+
+it("holds the lobby ranking in one fixed slot before and after the lobby answers, even when the ranking comes back empty (CHEMI-DOGFOOD-FIX-R3-1213)", async () => {
+  let answer: (response: Response) => void = () => {};
+  vi.stubGlobal("fetch", (_path: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    if (body.action === "lobby") return new Promise<Response>((resolve) => { answer = resolve; });
+    throw Error(body.action);
+  });
+  render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
+  await waitFor(() => expect(document.querySelector("[class*='rankSlot'] section")).not.toBeNull());
+  const slot = document.querySelector("[class*='rankSlot']");
+  await act(async () => { answer(Response.json({ sound: false, freeRemaining: 4, freeLimit: 4, extraRemaining: 3, points: 0, extraCost: 100, ranking: [] })); });
+  await screen.findByText("하루 무료 4판");
+  expect(document.querySelector("[class*='rankSlot']")).toBe(slot);
+  expect(slot!.querySelector("section")).not.toBeNull();
+});
+
+it("says the lobby ranking is empty inside the slot, and keeps two lines above the button when every game is spent (CHEMI-DOGFOOD-FIX-R4-1213)", async () => {
+  const lobby = (extra: object) => vi.stubGlobal("fetch", (_path: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    if (body.action === "lobby") return Promise.resolve(Response.json({ sound: false, freeRemaining: 0, freeLimit: 3, points: 0, extraCost: 0, ranking: [], ...extra }));
+    throw Error(body.action);
+  });
+  const lines = () => [...document.querySelector("[class*='startAction']")!.querySelectorAll("[class*='startLine'], [class*='freeCount']")].map((line) => line.textContent);
+  lobby({ extraRemaining: null, previous: { place: 7, score: 1200 } });
+  const first = render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
+  expect(await screen.findByText(copy.emptyRanking)).toBeInTheDocument();
+  expect(document.querySelector("[class*='rankSlot']")).toContainElement(screen.getByText(copy.emptyRanking));
+  // 지난주 순위는 시작 영역 맨 아래(방법 버튼 뒤)에 적는다: 응답 뒤에 생겨도 위의 시작 버튼을 밀지 않는다.
+  // 시작 버튼까지는 startMain, 방법 버튼과 지난주 순위는 그 아래 startMore 에 있다(768px부터 시작 버튼 아래 끝 = 대표 사진 아래 끝, CHEMI-DOGFOOD-FIX-R5-1213).
+  const startArea = document.querySelector("[class*='startAction']")!;
+  const [startMain, startMore] = [...startArea.children];
+  expect(startMain.className).toMatch(/startMain/);
+  expect(startMain.lastElementChild?.tagName).toBe("BUTTON");
+  expect(startMore.className).toMatch(/startMore/);
+  expect(startMore.lastElementChild).toHaveTextContent(`${copy.lastWeek} 7`);
+  expect(startMore.lastElementChild?.previousElementSibling).toHaveTextContent(copy.howTo);
+  expect(lines()).toHaveLength(2);
+  expect(lines()[0]).toBe("하루 무료 3판");
+  expect(lines()[1]).toMatch(/^다음 무료 3판까지 \d\d:\d\d:\d\d$/);
+  expect(screen.getByRole("button", { name: copy.playsDone })).toBeDisabled();
+  first.unmount();
+  // 추가 판 상한이 있는 날 추가 판까지 다 쓰면 첫 줄이 그 사실을 적는다(줄 수는 그대로 둘).
+  lobby({ extraRemaining: 0 });
+  render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
+  await screen.findByRole("button", { name: copy.playsDone });
+  expect(lines()).toHaveLength(2);
+  expect(lines()[0]).toBe("오늘 추가 판 3번을 모두 썼어요");
+});
+
 it("gives up on a silent lobby after 20 seconds and offers a retry (DF-STATE-007)", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   try {

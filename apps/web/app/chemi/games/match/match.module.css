@@ -86,6 +86,8 @@
 }
 .choices button[data-fan-action] {
   display: grid;
+  /* 사진을 받기 전에도 칸 폭을 지킨다(버튼의 가운데 정렬이 칸을 폭 0 으로 줄여 사진 높이가 0 이었다가, 받은 뒤 펴지며 아래를 밀지 않게). */
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   padding: 0;
   border: 0;
@@ -627,13 +629,15 @@
 }
 
 .startAction { --fan-action-max-width: none; }
-.startAction > button { width: 100%; }
+.startAction > button, .startMain > button, .startMore > button { width: 100%; }
+/* 시작 버튼까지와 그 아래 묶음: 768px 미만에서는 상자 없이 시작 영역 안에서 그대로 흐른다. */
+.startMain, .startMore { display: contents; }
 .layout[data-lobby="true"] .content { display: contents; }
 .layout[data-lobby="true"] .choices [aria-pressed="true"] img {
   outline: 2px solid var(--color-accent);
   outline-offset: -2px;
 }
-.layout[data-lobby="true"] .ranking { order: 1; }
+.layout[data-lobby="true"] .rankSlot { order: 1; }
 .layout[data-lobby="true"] .startAction { order: 2; }
 .souvenir img { width: 18%; }
 @media (width >= 48rem) {
@@ -649,10 +653,9 @@
     height: clamp(480px, 78dvh, 784px);
   }
   .layout[data-lobby="true"] .ended { grid-column: 3; grid-row: 1; }
-  .layout[data-lobby="true"] .ranking { grid-column: 3; grid-row: 3; }
+  .layout[data-lobby="true"] .rankSlot { grid-column: 3; grid-row: 3; }
   .layout[data-lobby="true"] .levelList { grid-column: 3; grid-row: 2; grid-template-columns: 1fr; }
   .layout[data-lobby="true"] .levelList li { display: flex; justify-content: space-between; }
-  .layout[data-lobby="true"] .detail { grid-column: 3; }
   .layout[data-lobby="true"] .startAction { grid-column: 3; }
 }
 .hud[data-urgent="true"] > :first-child { color: var(--color-error); }
@@ -665,10 +668,21 @@
 /* 로비 랭킹의 빈 순위: 순위 숫자만 흐리게 */
 @media (width >= 48rem) {
   /* 오른쪽 열은 대표 사진과 위아래 끝이 같다: 다섯 단계 표가 남는 높이를 나눠 갖고, 시작 버튼이 사진 아래 끝에 선다. */
-  .layout[data-lobby="true"] { grid-template-rows: auto minmax(0, 1fr) auto auto auto; }
+  /* 5행 = 사진 아래 끝 = 시작 버튼 아래 끝. 6행은 사진 아래 곡 줄과 시작 버튼 아래 방법 버튼(→ 지난주 내 순위)이 나란히 쓴다.
+     5행과 6행 사이는 붙어야 해서 행 간격을 0 으로 두고, 오른쪽 열의 간격(16 · 16 · 빈 4행 포함 32)은 각 칸의 위 여백으로 같게 둔다. */
+  .layout[data-lobby="true"] { grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; row-gap: 0; }
+  .layout[data-lobby="true"] .roundTable,
+  .layout[data-lobby="true"] .rankSlot { margin-top: var(--space-4); }
   .layout[data-lobby="true"] .levelList { align-self: stretch; grid-auto-rows: minmax(0, 1fr); }
   .layout[data-lobby="true"] .levelList li { align-items: center; }
-  .layout[data-lobby="true"] .startAction { grid-row: 5; align-self: end; }
+  .layout[data-lobby="true"] .startAction,
+  .layout[data-lobby="true"] .lobbyHero { display: contents; }
+  .layout[data-lobby="true"] .startMain { display: block; grid-column: 3; grid-row: 5; align-self: end; margin-top: var(--space-8); }
+  .layout[data-lobby="true"] .startMore { display: block; grid-column: 3; grid-row: 6; }
+  /* 사진은 1~5행을 채운다: 오른쪽 열이 더 길면(낮은 화면) 사진이 그만큼 늘어난다. 사진 원본 비율이 행 높이를 키우지 않게 사진은 칸 안에 띄운다. */
+  .layout[data-lobby="true"] .lobbyHero .scene { grid-column: 2; grid-row: 1 / span 5; align-self: stretch; position: relative; height: auto; min-height: clamp(480px, 78dvh, 784px); }
+  .layout[data-lobby="true"] .lobbyHero .scene img { position: absolute; inset: 0; }
+  .layout[data-lobby="true"] .lobbyHero > p { grid-column: 2; grid-row: 6; align-self: start; }
 }
 /* PC 플레이: 기록 이름표와 값을 붙여 둔다(360px 줄 양끝으로 벌어지지 않게). */
 @media (width >= 48rem) {
@@ -839,6 +853,8 @@
 .roundTable .levelList li { min-width: 0; padding-inline: 0; }
 
 .freeCount { display: block; margin-bottom: var(--space-2); }
+/* 시작 버튼 위 두 줄은 늘 한 줄씩이다(긴 번역은 말줄임): 줄이 접혀 버튼이 밀리지 않는다. */
+.startLine, .freeCount { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .resultActions { display: flex; align-items: center; gap: var(--space-2); }
 .resultActions > * { min-width: 0; flex: 0 1 auto; }
 .resultActions > :first-child { flex: 1 1 0; }
@@ -876,7 +892,18 @@
   --fan-item-title-weight: var(--fan-body-weight);
 }
 .layout[data-lobby="true"] .ranking li > :last-child { text-align: end; }
+/* 로비 랭킹 줄은 늘 한 줄이다: 긴 닉네임은 말줄임으로 자르고 줄 높이를 지킨다(랭킹 자리 높이가 넘치지 않게). */
+.layout[data-lobby="true"] .ranking li { white-space: nowrap; overflow-wrap: normal; }
+.layout[data-lobby="true"] .ranking li > :nth-child(3) { overflow: hidden; text-overflow: ellipsis; }
 .layout[data-lobby="true"] .ranking .avatar { width: var(--space-6); height: var(--space-6); }
+/* 조회 중 골격은 실제 상위 5줄과 같은 높이라, 응답이 와도 아래 시작 영역이 밀리지 않는다. */
+.layout[data-lobby="true"] .ranking > [data-fan-skeleton] { box-sizing: border-box; height: calc((var(--space-6) + var(--space-1)) * 5); padding-bottom: 0; overflow: hidden; align-content: start; }
+/* 로비 랭킹 자리: 머리 48 + 줄 6개(상위 5 + 내 줄) + 내 줄 위 띄움 12 + 테두리 여유 4. 카드는 위에 붙고 남는 높이는 카드 아래에 남는다. */
+.rankSlot { display: grid; align-content: start; min-height: calc(var(--space-12) + (var(--space-6) + var(--space-1)) * 6 + var(--space-3) + var(--space-1)); }
 @media (min-width: 1024px) {
+  .rankSlot { min-height: calc(var(--space-12) + var(--space-8) * 6 + var(--space-3) + var(--space-1)); }
   .layout[data-lobby="true"] .ranking li:not([data-gap]) { min-height: var(--space-8); }
+  .layout[data-lobby="true"] .ranking > [data-fan-skeleton] { height: calc(var(--space-8) * 5); }
 }
+/* 지난주 내 순위: 시작 영역 맨 아래 한 줄(방법 버튼 아래). */
+.startMore > .detail { margin-top: var(--space-2); padding-bottom: 0; white-space: nowrap; }
