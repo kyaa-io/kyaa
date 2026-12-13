@@ -334,9 +334,14 @@ it("says the lobby ranking is empty inside the slot, and keeps two lines above t
   expect(await screen.findByText(copy.emptyRanking)).toBeInTheDocument();
   expect(document.querySelector("[class*='rankSlot']")).toContainElement(screen.getByText(copy.emptyRanking));
   // 지난주 순위는 시작 영역 맨 아래(방법 버튼 뒤)에 적는다: 응답 뒤에 생겨도 위의 시작 버튼을 밀지 않는다.
+  // 시작 버튼까지는 startMain, 방법 버튼과 지난주 순위는 그 아래 startMore 에 있다(768px부터 시작 버튼 아래 끝 = 대표 사진 아래 끝, CHEMI-DOGFOOD-FIX-R5-1213).
   const startArea = document.querySelector("[class*='startAction']")!;
-  expect(startArea.lastElementChild).toHaveTextContent(`${copy.lastWeek} 7`);
-  expect(startArea.lastElementChild?.previousElementSibling).toHaveTextContent(copy.howTo);
+  const [startMain, startMore] = [...startArea.children];
+  expect(startMain.className).toMatch(/startMain/);
+  expect(startMain.lastElementChild?.tagName).toBe("BUTTON");
+  expect(startMore.className).toMatch(/startMore/);
+  expect(startMore.lastElementChild).toHaveTextContent(`${copy.lastWeek} 7`);
+  expect(startMore.lastElementChild?.previousElementSibling).toHaveTextContent(copy.howTo);
   expect(lines()).toHaveLength(2);
   expect(lines()[0]).toBe("하루 무료 3판");
   expect(lines()[1]).toMatch(/^다음 무료 3판까지 \d\d:\d\d:\d\d$/);

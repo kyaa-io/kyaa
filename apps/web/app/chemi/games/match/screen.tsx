@@ -947,6 +947,8 @@ function Session({
                 <section className={styles.roundTable}><FanHeading as="h2">{locale === "ko" ? `${LEVELS.length}라운드` : `${copy.round} · ${LEVELS.length}`}</FanHeading>
                 {levelList}</section>
                 <div className={styles.startAction}>
+                  {/* 768px부터 시작 버튼 아래 끝이 대표 사진 아래 끝에 서도록 버튼까지(startMain)와 그 아래(startMore)를 나눈다. 390 에서는 두 묶음 모두 상자 없이 그대로 흐른다. */}
+                  <div className={styles.startMain}>
                   {/* 버튼 위 두 줄은 어느 상태에서도 두 줄이다: 로그인 확인 전·응답 전·비회원은 빈 줄, 무료·추가 판을 다 쓰면 같은 두 줄에 추가 판 소진과 남은 시간을 적는다. 그래서 시작 버튼이 밀리지 않는다. */}
                   <FanText as="p" role="meta" className={styles.startLine}>{!auth.ready || (auth.authenticated && !lobby) ? "\u00a0" : exhausted && lobby?.extraRemaining === 0 ? extraCopy.allUsed : dailyGameLimit(locale, lobby?.freeLimit)}</FanText>
                   <FanText role="meta" className={styles.freeCount} aria-hidden={lobby && !(ended && !exhausted) ? undefined : true}>
@@ -956,6 +958,8 @@ function Session({
                   <StageAction disabled={exhausted || working || !auth.ready || (auth.authenticated && !lobby)} loading={working} onClick={() => paidStart ? setPaying(true) : void start(character)}>
                     {exhausted ? copy.playsDone : paidStart ? <ExtraPlayCta locale={locale} cost={lobby.extraCost} /> : copy.start}
                   </StageAction>
+                  </div>
+                  <div className={styles.startMore}>
                   <FanAction variant="secondary" onClick={() => { setPracticed(false); setStage("guide"); }}>{copy.howTo}</FanAction>
                   {/* 지난주 내 순위는 응답 뒤에만 생기는 줄이라 시작 영역 맨 아래에 둔다: 위의 시작 버튼을 밀지 않는다. */}
                   {lobby?.previous && (
@@ -963,6 +967,7 @@ function Session({
                       {copy.lastWeek} <b>{lobby.previous.place}</b>
                     </p>
                   )}
+                  </div>
                 </div>
               </>
             ))}
