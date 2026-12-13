@@ -146,6 +146,15 @@ it("plays all five seeded boards, reveals a miss, pauses and submits exactly one
   expect(requests.filter((r) => r.action === "finish")).toHaveLength(1);
   expect(screen.getByText(copy.care.replace("{name}", copy.elina))).toBeInTheDocument();
   expect(screen.getByText("+10")).toBeInTheDocument();
+  // 결과에서 브라우저 뒤로 = 최애 고르기 화면. 끝내기 요청은 다시 나가지 않는다(K-7578e3, CHEMI-GAME-RESULT-BACK-1213).
+  const before = requests.length;
+  const popped = new Promise<void>((done) => window.addEventListener("popstate", () => done(), { once: true }));
+  history.back();
+  await act(async () => { await popped; });
+  await waitFor(() => expect(screen.queryByRole("button", { name: copy.share })).toBeNull());
+  expect(screen.getByRole("button", { name: copy.elina })).toBeInTheDocument();
+  expect(requests.slice(before).filter((r) => r.action === "finish")).toHaveLength(0);
+  expect(requests.filter((r) => r.action === "finish")).toHaveLength(1);
 }, 20000);
 
 it("waits for explicit 100 마일리지 confirmation after the free games run out", async () => {
