@@ -323,7 +323,7 @@ function Rankings({
   return (
     <section className={styles.ranking} aria-label={copy.ranking}>
       <FanHeading as="h2">{copy.ranking}</FanHeading>
-      {full && !rows.length && <p>{copy.emptyRanking}</p>}
+      {(full || lobby) && !rows.length && <FanText as="p" role="meta">{copy.emptyRanking}</FanText>}
       <ol data-lobby={full ? undefined : ""}>
         {[...displayed, ...(mineOutside ? [me] : [])].map((row, i) => (
           <li
@@ -947,21 +947,23 @@ function Session({
                 <section className={styles.roundTable}><FanHeading as="h2">{locale === "ko" ? `${LEVELS.length}라운드` : `${copy.round} · ${LEVELS.length}`}</FanHeading>
                 {levelList}</section>
                 <div className={styles.startAction}>
-                  <FanText as="p" role="meta">{!auth.ready || (auth.authenticated && !lobby) ? "\u00a0" : dailyGameLimit(locale, lobby?.freeLimit)}</FanText>
-                  {/* '남은 무료 판' 줄 자리는 로그인 확인 전·응답 전·비회원에도 같은 높이로 둔다: 어느 상태에서 바뀌어도 시작 버튼이 밀리지 않는다. */}
-                  {!ended && <FanText role="meta" className={styles.freeCount} aria-hidden={lobby ? undefined : true}>{lobby ? <>{copy.freePlays} {lobby.freeRemaining}</> : "\u00a0"}</FanText>}
-                  {exhausted && lobby?.extraRemaining === 0 && <FanText as="p" role="meta">{extraCopy.allUsed}</FanText>}
-                  {exhausted && <FanText role="meta">{copy.nextFree.replace("{n}", String(lobby?.freeLimit ?? BASE_FREE_GAMES))} {hms(untilKstMidnight(now))}</FanText>}
+                  {/* 버튼 위 두 줄은 어느 상태에서도 두 줄이다: 로그인 확인 전·응답 전·비회원은 빈 줄, 무료·추가 판을 다 쓰면 같은 두 줄에 추가 판 소진과 남은 시간을 적는다. 그래서 시작 버튼이 밀리지 않는다. */}
+                  <FanText as="p" role="meta" className={styles.startLine}>{!auth.ready || (auth.authenticated && !lobby) ? "\u00a0" : exhausted && lobby?.extraRemaining === 0 ? extraCopy.allUsed : dailyGameLimit(locale, lobby?.freeLimit)}</FanText>
+                  <FanText role="meta" className={styles.freeCount} aria-hidden={lobby && !(ended && !exhausted) ? undefined : true}>
+                    {exhausted ? <>{copy.nextFree.replace("{n}", String(lobby?.freeLimit ?? BASE_FREE_GAMES))} {hms(untilKstMidnight(now))}</>
+                      : lobby && !ended ? <>{copy.freePlays} {lobby.freeRemaining}</> : "\u00a0"}
+                  </FanText>
                   <StageAction disabled={exhausted || working || !auth.ready || (auth.authenticated && !lobby)} loading={working} onClick={() => paidStart ? setPaying(true) : void start(character)}>
                     {exhausted ? copy.playsDone : paidStart ? <ExtraPlayCta locale={locale} cost={lobby.extraCost} /> : copy.start}
                   </StageAction>
                   <FanAction variant="secondary" onClick={() => { setPracticed(false); setStage("guide"); }}>{copy.howTo}</FanAction>
+                  {/* 지난주 내 순위는 응답 뒤에만 생기는 줄이라 시작 영역 맨 아래에 둔다: 위의 시작 버튼을 밀지 않는다. */}
+                  {lobby?.previous && (
+                    <p className={styles.detail}>
+                      {copy.lastWeek} <b>{lobby.previous.place}</b>
+                    </p>
+                  )}
                 </div>
-                {lobby?.previous && (
-                  <p className={styles.detail}>
-                    {copy.lastWeek} <b>{lobby.previous.place}</b>
-                  </p>
-                )}
               </>
             ))}
           {stage === "guide" && (

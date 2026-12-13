@@ -24,10 +24,9 @@ export function SelectStage({ character, pickDisabled, onPick, copy, locale, nam
   challenge?: Challenge; waiting: boolean; spent: boolean; startLabel: ReactNode; startDisabled: boolean; onStart: () => void; onAllRanks: () => void;
   errorLine: ReactNode; reminder: ReactNode; freeLimit?: number; /** 로비 조회가 끝나기 전: 하루 무료 판 수를 아직 모른다. 자리만 지킨다. */ limitPending?: boolean;
 }) {
-  const [action, remaining] = typeof startLabel === "string" ? startLabel.split(" · ") : [startLabel, undefined];
-  // 시작 문구가 '남은 판'을 따로 한 줄로 내는 언어는 그 줄 자리를 늘 둔다(로그인 확인 전·응답 전·추가 판 버튼에도). 이어 쓰는 언어(ja '・')는 두지 않는다.
-  const holdsRemaining = copy.start.includes(" · ");
-  const remainingLine = (text?: string) => (text || holdsRemaining) && <FanText as="p" role="meta" aria-hidden={text ? undefined : true}>{text || PENDING_LINE}</FanText>;
+  // 시작 문구의 '남은 판'은 버튼 위 한 줄로 따로 낸다(ja 는 가운뎃점 '・'로 잇는다). 그 줄 자리는 로그인 확인 전·응답 전·추가 판 버튼·판을 다 쓴 뒤에도 늘 둔다.
+  const [action, remaining] = typeof startLabel === "string" ? startLabel.split(/ · |・/) : [startLabel, undefined];
+  const remainingLine = (text?: string) => <FanText as="p" role="meta" className={styles.ctaLine} aria-hidden={text ? undefined : true}>{text || PENDING_LINE}</FanText>;
   const number = new Intl.NumberFormat(locale);
   // One course a day, the same for everyone, changing at midnight in Korea.
   const today = runDateLabel(locale, new Date());
@@ -57,11 +56,12 @@ export function SelectStage({ character, pickDisabled, onPick, copy, locale, nam
       <div className={styles.rankSlot}><Ranking lobby rows={rows} loaded={loaded} loading={loading} copy={copy} locale={locale} names={names} near onAll={onAllRanks} footer={footer} /></div>
       <div className={styles.sideLegend}><Legend copy={copy} layout="list" /></div>
       <div className={styles.cta}>
-        <FanText as="p" role="meta">{limitPending ? PENDING_LINE : dailyGameLimit(locale, freeLimit)}</FanText>
+        <FanText as="p" role="meta" className={styles.ctaLine}>{limitPending ? PENDING_LINE : dailyGameLimit(locale, freeLimit)}</FanText>
         {errorLine}
         {waiting ? !errorLine && <>{remainingLine()}<FanSkeleton shape="block" className={styles.ctaSkeleton} /></> : spent ? <>
-          <FanText as="p" role="item">{copy.done}</FanText>
-          {reminder}
+          {/* 판을 다 쓰면 '남은 판' 줄 자리에 그 사실을 적고, 버튼 자리는 알림 버튼이 없어도 같은 높이로 둔다. */}
+          <FanText as="p" role="item" className={styles.ctaDone}>{copy.done}</FanText>
+          <div className={styles.ctaHold}>{reminder}</div>
         </> : <>{remainingLine(remaining)}<FanAction variant="primary" fullWidth disabled={startDisabled} onClick={onStart}>{action}</FanAction></>}
       </div>
       <CourseEntry locale={locale} />

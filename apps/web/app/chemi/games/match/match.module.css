@@ -86,6 +86,8 @@
 }
 .choices button[data-fan-action] {
   display: grid;
+  /* 사진을 받기 전에도 칸 폭을 지킨다(버튼의 가운데 정렬이 칸을 폭 0 으로 줄여 사진 높이가 0 이었다가, 받은 뒤 펴지며 아래를 밀지 않게). */
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   padding: 0;
   border: 0;
@@ -652,7 +654,6 @@
   .layout[data-lobby="true"] .rankSlot { grid-column: 3; grid-row: 3; }
   .layout[data-lobby="true"] .levelList { grid-column: 3; grid-row: 2; grid-template-columns: 1fr; }
   .layout[data-lobby="true"] .levelList li { display: flex; justify-content: space-between; }
-  .layout[data-lobby="true"] .detail { grid-column: 3; }
   .layout[data-lobby="true"] .startAction { grid-column: 3; }
 }
 .hud[data-urgent="true"] > :first-child { color: var(--color-error); }
@@ -669,6 +670,11 @@
   .layout[data-lobby="true"] .levelList { align-self: stretch; grid-auto-rows: minmax(0, 1fr); }
   .layout[data-lobby="true"] .levelList li { align-items: center; }
   .layout[data-lobby="true"] .startAction { grid-row: 5; align-self: end; }
+  /* 오른쪽 열이 사진보다 길면(랭킹 자리를 가장 긴 경우로 잡아 둔 낮은 화면) 사진이 그만큼 늘어나 아래 끝을 맞춘다. */
+  .layout[data-lobby="true"] .lobbyHero { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: auto; min-height: clamp(480px, 78dvh, 784px); align-self: stretch; }
+  /* 사진은 칸 높이를 따르기만 한다(사진 원본 비율이 열 높이를 키우지 않게). */
+  .layout[data-lobby="true"] .lobbyHero .scene { position: relative; height: auto; min-height: 0; }
+  .layout[data-lobby="true"] .lobbyHero .scene img { position: absolute; inset: 0; }
 }
 /* PC 플레이: 기록 이름표와 값을 붙여 둔다(360px 줄 양끝으로 벌어지지 않게). */
 @media (width >= 48rem) {
@@ -839,6 +845,8 @@
 .roundTable .levelList li { min-width: 0; padding-inline: 0; }
 
 .freeCount { display: block; margin-bottom: var(--space-2); }
+/* 시작 버튼 위 두 줄은 늘 한 줄씩이다(긴 번역은 말줄임): 줄이 접혀 버튼이 밀리지 않는다. */
+.startLine, .freeCount { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .resultActions { display: flex; align-items: center; gap: var(--space-2); }
 .resultActions > * { min-width: 0; flex: 0 1 auto; }
 .resultActions > :first-child { flex: 1 1 0; }
@@ -876,6 +884,9 @@
   --fan-item-title-weight: var(--fan-body-weight);
 }
 .layout[data-lobby="true"] .ranking li > :last-child { text-align: end; }
+/* 로비 랭킹 줄은 늘 한 줄이다: 긴 닉네임은 말줄임으로 자르고 줄 높이를 지킨다(랭킹 자리 높이가 넘치지 않게). */
+.layout[data-lobby="true"] .ranking li { white-space: nowrap; overflow-wrap: normal; }
+.layout[data-lobby="true"] .ranking li > :nth-child(3) { overflow: hidden; text-overflow: ellipsis; }
 .layout[data-lobby="true"] .ranking .avatar { width: var(--space-6); height: var(--space-6); }
 /* 조회 중 골격은 실제 상위 5줄과 같은 높이라, 응답이 와도 아래 시작 영역이 밀리지 않는다. */
 .layout[data-lobby="true"] .ranking > [data-fan-skeleton] { box-sizing: border-box; height: calc((var(--space-6) + var(--space-1)) * 5); padding-bottom: 0; overflow: hidden; align-content: start; }
@@ -886,3 +897,5 @@
   .layout[data-lobby="true"] .ranking li:not([data-gap]) { min-height: var(--space-8); }
   .layout[data-lobby="true"] .ranking > [data-fan-skeleton] { height: calc(var(--space-8) * 5); }
 }
+/* 지난주 내 순위: 시작 영역 맨 아래 한 줄(방법 버튼 아래). */
+.startAction > .detail { margin-top: var(--space-2); padding-bottom: 0; white-space: nowrap; }

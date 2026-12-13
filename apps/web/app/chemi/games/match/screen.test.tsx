@@ -322,6 +322,34 @@ it("holds the lobby ranking in one fixed slot before and after the lobby answers
   expect(slot!.querySelector("section")).not.toBeNull();
 });
 
+it("says the lobby ranking is empty inside the slot, and keeps two lines above the button when every game is spent (CHEMI-DOGFOOD-FIX-R4-1213)", async () => {
+  const lobby = (extra: object) => vi.stubGlobal("fetch", (_path: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    if (body.action === "lobby") return Promise.resolve(Response.json({ sound: false, freeRemaining: 0, freeLimit: 3, points: 0, extraCost: 0, ranking: [], ...extra }));
+    throw Error(body.action);
+  });
+  const lines = () => [...document.querySelector("[class*='startAction']")!.querySelectorAll("[class*='startLine'], [class*='freeCount']")].map((line) => line.textContent);
+  lobby({ extraRemaining: null, previous: { place: 7, score: 1200 } });
+  const first = render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
+  expect(await screen.findByText(copy.emptyRanking)).toBeInTheDocument();
+  expect(document.querySelector("[class*='rankSlot']")).toContainElement(screen.getByText(copy.emptyRanking));
+  // 지난주 순위는 시작 영역 맨 아래(방법 버튼 뒤)에 적는다: 응답 뒤에 생겨도 위의 시작 버튼을 밀지 않는다.
+  const startArea = document.querySelector("[class*='startAction']")!;
+  expect(startArea.lastElementChild).toHaveTextContent(`${copy.lastWeek} 7`);
+  expect(startArea.lastElementChild?.previousElementSibling).toHaveTextContent(copy.howTo);
+  expect(lines()).toHaveLength(2);
+  expect(lines()[0]).toBe("하루 무료 3판");
+  expect(lines()[1]).toMatch(/^다음 무료 3판까지 \d\d:\d\d:\d\d$/);
+  expect(screen.getByRole("button", { name: copy.playsDone })).toBeDisabled();
+  first.unmount();
+  // 추가 판 상한이 있는 날 추가 판까지 다 쓰면 첫 줄이 그 사실을 적는다(줄 수는 그대로 둘).
+  lobby({ extraRemaining: 0 });
+  render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
+  await screen.findByRole("button", { name: copy.playsDone });
+  expect(lines()).toHaveLength(2);
+  expect(lines()[0]).toBe("오늘 추가 판 3번을 모두 썼어요");
+});
+
 it("gives up on a silent lobby after 20 seconds and offers a retry (DF-STATE-007)", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   try {
