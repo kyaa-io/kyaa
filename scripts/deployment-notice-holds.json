@@ -157,7 +157,8 @@
     "release-notes/2026-12-06-chemi-grow-bed-art.json",
     "release-notes/2026-12-06-chemi-grow-bed.json",
     "release-notes/2026-12-06-chemi-growth-lint.json",
-    "release-notes/2026-12-06-chemi-growth-save.json"
+    "release-notes/2026-12-06-chemi-growth-save.json",
+    "release-notes/2026-12-13-menu-names-and-game-free-count.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
