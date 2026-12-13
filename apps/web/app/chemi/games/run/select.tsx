@@ -55,7 +55,7 @@ export function SelectStage({ character, pickDisabled, onPick, copy, locale, nam
       <div className={styles.cta}>
         <FanText as="p" role="meta">{limitPending ? PENDING_LINE : dailyGameLimit(locale, freeLimit)}</FanText>
         {errorLine}
-        {waiting ? !errorLine && <FanSkeleton shape="block" className={styles.ctaSkeleton} /> : spent ? <>
+        {waiting ? !errorLine && <><FanText as="p" role="meta">{PENDING_LINE}</FanText><FanSkeleton shape="block" className={styles.ctaSkeleton} /></> : spent ? <>
           <FanText as="p" role="item">{copy.done}</FanText>
           {reminder}
         </> : <>{remaining && <FanText as="p" role="meta">{remaining}</FanText>}<FanAction variant="primary" fullWidth disabled={startDisabled} onClick={onStart}>{action}</FanAction></>}

@@ -949,6 +949,8 @@ function Session({
                 <div className={styles.startAction}>
                   <FanText as="p" role="meta">{!auth.ready || (auth.authenticated && !lobby) ? "\u00a0" : dailyGameLimit(locale, lobby?.freeLimit)}</FanText>
                   {lobby && !ended && <FanText role="meta" className={styles.freeCount}>{copy.freePlays} {lobby.freeRemaining}</FanText>}
+                  {/* 회원의 로비 응답을 기다리는 동안 '남은 무료 판' 줄 자리를 같은 높이로 지켜 시작 버튼이 밀리지 않게 한다. */}
+                  {auth.authenticated && !lobby && !ended && <FanText role="meta" className={styles.freeCount}>{"\u00a0"}</FanText>}
                   {exhausted && lobby?.extraRemaining === 0 && <FanText as="p" role="meta">{extraCopy.allUsed}</FanText>}
                   {exhausted && <FanText role="meta">{copy.nextFree.replace("{n}", String(lobby?.freeLimit ?? BASE_FREE_GAMES))} {hms(untilKstMidnight(now))}</FanText>}
                   <StageAction disabled={exhausted || working || !auth.ready || (auth.authenticated && !lobby)} loading={working} onClick={() => paidStart ? setPaying(true) : void start(character)}>

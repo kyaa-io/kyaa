@@ -298,8 +298,11 @@ it("keeps the daily free count hidden until the lobby answers, then shows the se
   // 조회 전에는 3도 4도 읽히거나 보이지 않는다(자리만 남는다).
   expect(screen.queryByText("하루 무료 3판")).toBeNull();
   expect(screen.queryByText("하루 무료 4판")).toBeNull();
+  // 회원은 응답 전에도 '남은 무료 판' 줄 자리를 같은 높이로 지켜 시작 버튼이 밀리지 않는다.
+  expect(document.querySelectorAll("[class*='freeCount']").length).toBe(1);
   await act(async () => { answer(Response.json({ sound: false, freeRemaining: 4, freeLimit: 4, extraRemaining: 3, points: 0, extraCost: 100, ranking: [] })); });
   const line = await screen.findByText("하루 무료 4판");
+  expect(document.querySelectorAll("[class*='freeCount']").length).toBe(1);
   expect(line).not.toHaveAttribute("aria-hidden");
 });
 

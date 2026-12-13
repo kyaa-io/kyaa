@@ -877,6 +877,9 @@
 }
 .layout[data-lobby="true"] .ranking li > :last-child { text-align: end; }
 .layout[data-lobby="true"] .ranking .avatar { width: var(--space-6); height: var(--space-6); }
+/* 조회 중 골격은 실제 상위 5줄과 같은 높이라, 응답이 와도 아래 시작 영역이 밀리지 않는다. */
+.layout[data-lobby="true"] .ranking > [data-fan-skeleton] { box-sizing: border-box; height: calc((var(--space-6) + var(--space-1)) * 5); padding-bottom: 0; overflow: hidden; align-content: start; }
 @media (min-width: 1024px) {
   .layout[data-lobby="true"] .ranking li:not([data-gap]) { min-height: var(--space-8); }
+  .layout[data-lobby="true"] .ranking > [data-fan-skeleton] { height: calc(var(--space-8) * 5); }
 }
