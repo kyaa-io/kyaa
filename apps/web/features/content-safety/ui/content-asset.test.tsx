@@ -117,3 +117,10 @@ it("shows a failed thumbnail as an icon with the failure named for screen reader
   expect(status.textContent).toBe("");
   expect(screen.queryByRole("button")).toBeNull();
 });
+
+it("marks the alt text as untranslated source text only when sourceAlt is set", async () => {
+  const { rerender } = render(<ContentAssetImage asset={photo} locale="en" alt="이제 영하야? Weather in Korea" sourceAlt />);
+  expect(await screen.findByRole("img", { name: "이제 영하야? Weather in Korea" })).toHaveAttribute("data-source-text");
+  rerender(<ContentAssetImage asset={photo} locale="en" alt="Photo" />);
+  expect(await screen.findByRole("img", { name: "Photo" })).not.toHaveAttribute("data-source-text");
+});

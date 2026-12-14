@@ -12,7 +12,7 @@ import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import styles from "./content.module.css";
 
-export function ContentAssetImage({ asset, locale, alt, adminPreview = false, href, loading = "eager", anonymousPreview = false, noticeMedia = false, thumbnail = false, operatorChannelId, groupMedia = false, failure = "text" }: { asset: ContentAsset; locale: AppLocale; alt: string; adminPreview?: boolean; href?: string; loading?: "eager" | "lazy"; anonymousPreview?: boolean; noticeMedia?: boolean; thumbnail?: boolean; operatorChannelId?: string; failure?: "text" | "frame" | "icon"; groupMedia?: boolean }) {
+export function ContentAssetImage({ asset, locale, alt, adminPreview = false, href, loading = "eager", anonymousPreview = false, noticeMedia = false, thumbnail = false, operatorChannelId, groupMedia = false, failure = "text", sourceAlt = false }: { asset: ContentAsset; locale: AppLocale; alt: string; /** alt 가 크리에이터·외부가 쓴 원문(캡션·제목)이면 켠다. 번역하지 않는 원문임을 표식(data-source-text)으로 남긴다. */ sourceAlt?: boolean; adminPreview?: boolean; href?: string; loading?: "eager" | "lazy"; anonymousPreview?: boolean; noticeMedia?: boolean; thumbnail?: boolean; operatorChannelId?: string; failure?: "text" | "frame" | "icon"; groupMedia?: boolean }) {
   const auth = usePrivy(), session = useByUsSession(), copy = contentCopy(locale);
   const { ready, authenticated, getAccessToken } = auth;
   const tokenProvider = useRef(getAccessToken);
@@ -60,7 +60,7 @@ export function ContentAssetImage({ asset, locale, alt, adminPreview = false, hr
   }, [key, asset.id, thumbnail, noticeMedia, adminPreview, operatorChannelId, groupMedia, anonymousPreview, authenticated, canRead, visible]);
   const current = snapshot?.key === key ? snapshot : null;
   if (current?.url) {
-    const image = <img className={styles.photo} src={current.url} alt={alt} width={asset.width} height={asset.height} data-shape={bodyImageShape(asset.width, asset.height)} onError={() => setSnapshot({ key, failed: true })} />;
+    const image = <img className={styles.photo} src={current.url} alt={alt} data-source-text={sourceAlt ? "" : undefined} width={asset.width} height={asset.height} data-shape={bodyImageShape(asset.width, asset.height)} onError={() => setSnapshot({ key, failed: true })} />;
     return href ? <a href={href}>{image}</a> : image;
   }
   // 261107-2 9.2: inside a photo frame the failure fills the frame (icon, one line, retry) so arrows and counters never sit on text;
