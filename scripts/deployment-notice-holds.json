@@ -162,7 +162,8 @@
     "release-notes/2026-12-06-chemi-growth-lint.json",
     "release-notes/2026-12-06-chemi-growth-save.json",
     "release-notes/2026-12-13-menu-names-and-game-free-count.json",
-    "release-notes/2026-12-13-chemi-game-result-back.json"
+    "release-notes/2026-12-13-chemi-game-result-back.json",
+    "release-notes/2026-12-14-chemi-course-start-400-prod.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
