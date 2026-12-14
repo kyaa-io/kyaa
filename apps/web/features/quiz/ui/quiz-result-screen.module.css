@@ -5,7 +5,7 @@
 .resultIcon { display:grid; width:64px; height:64px; place-items:center; margin-bottom:var(--space-6); border:1.5px solid currentColor; border-radius:50%; }
 .result[data-result="passed"] .resultIcon { color:var(--color-success); }
 .resultIcon svg { width:32px; height:32px; stroke-width:2; }
-.result h1,.error h1 { max-width:24ch; margin:0; font-size:28px; font-weight:800; letter-spacing:-.035em; line-height:var(--fan-item-compact-leading); text-wrap:balance; overflow-wrap:anywhere; word-break:keep-all; }
+.result h1,.error h1 { max-width:24ch; margin:0; overflow-wrap:anywhere; word-break:keep-all; }
 .score { margin:var(--space-3) 0 0; color:var(--color-muted); font-size:14px; font-weight:var(--fan-body-weight); line-height:var(--fan-body-leading); }
 .helper { max-width:42ch; margin:var(--space-2) 0 0; color:var(--color-muted); font-size:14px; line-height:1.6; text-wrap:pretty; word-break:keep-all; overflow-wrap:anywhere; }
 .rewards { display:grid; width:100%; margin:28px 0 0; padding:0; border-block:1px solid var(--color-line-subtle); text-align:left; }
@@ -30,7 +30,6 @@
   .completion { margin-bottom:var(--space-4); }
   .resultIcon { width:56px; height:56px; margin-bottom:var(--space-5); }
   .resultIcon svg { width:28px; height:28px; }
-  .result h1,.error h1 { font-size:24px; }
   .rewards { margin-top:var(--space-6); }
   .rewards > div { grid-template-columns:64px minmax(0,1fr); gap:var(--space-3); }
   .actions { margin-top:var(--space-6); }

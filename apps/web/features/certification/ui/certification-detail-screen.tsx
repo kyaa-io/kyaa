@@ -10,6 +10,7 @@ import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
 
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
 import { FanBackAction } from "@/components/fan-ui/fan-back-action";
+import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { ArrowRight, CheckCircle2, Crown, ExternalLink, ImagePlus, Ticket, X } from "lucide-react";
 import Image from "next/image";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
@@ -339,7 +340,7 @@ function CertificationDetailForOwner({
             <header className={styles.hero}>
               <span className={styles.stamp} data-state={submission?.status ?? mission?.status ?? "available"} aria-hidden="true"><Image src={certificationStampSrc({ kind: mission?.kind ?? "manual", membershipPlatform })} alt="" width={96} height={96} /></span>
               <span>{mission?.category ?? (locale === "ko" ? "내 인증 기록" : translate(locale, localizedMessages.mde69a148dc22, "My certification"))}</span>
-              <h1><TranslatedText text={title} locale={locale} controls={false} /></h1>
+              <FanHeading as="h1"><TranslatedText text={title} locale={locale} controls={false} /></FanHeading>
               {mission?.description ? <TranslatedText as="p" text={mission.description} locale={locale} /> : null}
               {reward.scorePoints > 0 || reward.ticketAmount > 0 || reward.stampCount ? <div className={styles.rewardCard}>
                 {reward.scorePoints > 0 ? <strong>+{reward.scorePoints} {locale === "ko" ? "팬 점수" : translate(locale, localizedMessages.mf5f0dc89bb4b, "fan score")}</strong> : null}

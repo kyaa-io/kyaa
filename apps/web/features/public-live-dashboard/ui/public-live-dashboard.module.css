@@ -10,8 +10,9 @@
 .metrics, .chainMetrics { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; }
 .metric { min-width: 0; padding: var(--space-6); background: var(--color-soft); }
 .metric dt { color: var(--color-muted); font-size: var(--fan-metadata-size); font-weight: var(--fan-item-title-weight); line-height: var(--fan-body-leading); overflow-wrap: anywhere; }
-.metric dd { margin: var(--space-3) 0 0; color: var(--color-ink); font-size: 36px; line-height: var(--fan-heading-leading); font-weight: var(--fan-item-title-weight); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; letter-spacing: -.03em; }
-.metricHelp { display: block; font-weight: var(--fan-body-weight); letter-spacing: normal; margin: var(--space-3) 0 0; color: var(--color-muted); font-size: var(--fan-metadata-size); line-height: 1.6; }
+.metric dd { margin: var(--space-3) 0 0; color: var(--color-ink); overflow-wrap: anywhere; }
+.noValue { color: var(--color-muted); }
+.metricHelp { display: block; font-weight: var(--fan-body-weight); margin: var(--space-3) 0 0; color: var(--color-muted); font-size: var(--fan-metadata-size); line-height: 1.6; }
 .records { display: grid; gap: var(--space-6); min-width: 0; }
 .sectionHeader { display: grid; gap: var(--space-4); }
 .sectionHeader h2 { margin: 0; font-size: 20px; line-height: var(--fan-metadata-leading); letter-spacing: -.02em; overflow-wrap: anywhere; }
@@ -32,10 +33,9 @@
 .process { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding-top: var(--space-4); border-top: 1px solid var(--color-line-subtle); }
 .process .metric { padding: 0; background: transparent; }
 .process .metric dt { font-weight: var(--fan-body-weight); }
-.process .metric dd { margin-top: var(--space-2); font-size: 24px; }
+.process .metric dd { margin-top: var(--space-2); }
 .chainMetrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .chainMetrics .metric { padding: var(--space-5); }
-.chainMetrics .metric dd { font-size: 28px; }
 .privacy { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-6); background: var(--color-soft); }
 .privacy h2 { margin: 0; font-size: 16px; font-weight: var(--fan-item-title-weight); line-height: var(--fan-body-leading); }
 .privacy p { max-width: 90ch; margin: 0; font-size: var(--fan-metadata-size); line-height: 1.65; color: var(--color-muted); }

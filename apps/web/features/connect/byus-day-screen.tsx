@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, MapPin } from "lucide-react";
 import { useAppLocale } from "@/components/locale-provider";
 import { FanAction } from "@/components/fan-ui/fan-action";
+import { FanNumber } from "@/components/fan-ui/fan-number";
 import { StaffRsvpForm } from "./staff-rsvp-form";
 import styles from "./byus-day-screen.module.css";
 
@@ -99,7 +100,7 @@ export function ByusDayScreen({ staffCountries }: { staffCountries?: readonly { 
         <h1 id="event-title" className={styles.title}>kyaa wave</h1>
         <p className={styles.headline}>{t.headline}</p>
         <p className={styles.introduction}>{t.introduction}</p>
-        <div className={styles.dateRow}><div><p className={styles.eyebrow}>{t.timezone}</p><time dateTime="2026-10-22" className={styles.date}>2026.10.22</time></div><span className={styles.seal} aria-hidden="true">kyaa<br /><b>22</b><br />OCTOBER</span></div>
+        <div className={styles.dateRow}><div><p className={styles.eyebrow}>{t.timezone}</p><time dateTime="2026-10-22" className={styles.date}>2026.10.22</time></div><span className={styles.seal} aria-hidden="true">kyaa<br /><FanNumber className={styles.sealNumber} value={22} size="xl" locale={locale} /><br />OCTOBER</span></div>
         <div className={styles.eventSummary}><p className={styles.day}>{t.date}</p><p>{locale === "ko" ? "장소: 용산미군기지 • 드래곤힐로지(DHL)" : "Venue: Yongsan Garrison • Dragon Hill Lodge (DHL)"}</p><p className={styles.parkingSummary}>{t.parkingTitle}</p></div>
         <nav className={styles.sectionLinks} aria-label={locale === "ko" ? "행사 안내" : "Event information"}>
           <a href="#schedule-title">{t.programTitle}<ArrowRight size={16} aria-hidden="true" /></a>

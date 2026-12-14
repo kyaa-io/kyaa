@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "퀴즈 시작·결과 화면, 인증 상세, 내 문의 화면의 제목 글자 크기를 화면 폭과 상관없이 다른 화면 제목과 같은 크기로 맞췄어요.",
+    "공개 라이브 기록의 큰 숫자와 kyaa wave 행사 안내의 날짜 도장 숫자를 다른 화면의 숫자와 같은 크기로 바꿨어요.",
+    "인증 상세의 긴 제목이 단어 중간에서 끊기지 않고 단어 단위로 줄바꿈돼요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/pages/live-dashboard",
+  "images": [
+    "release-notes/images/spec-audit-font-b1-1214-livedash-390.png",
+    "release-notes/images/spec-audit-font-b1-1214-inquiries-1440.png"
+  ]
+}

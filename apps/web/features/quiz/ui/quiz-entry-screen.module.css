@@ -7,7 +7,6 @@
 .returnLink svg { width:18px; height:18px; }
 .entry header p,.entry header h1,.description,.facts,.note,.message h1,.message p,.loading p,.inlineError { margin:0; }
 .entry header p { margin-bottom:10px; color:var(--color-accent-ink); font-size:var(--fan-metadata-size); font-weight:800; }
-.entry header h1 { max-width:18ch; font-size:32px; font-weight:800; letter-spacing:-.035em; line-height:1.18; text-wrap:balance; }
 .description { max-width:52ch; margin-top:var(--space-5); color:var(--color-muted); font-size:15px; font-weight:var(--fan-body-weight); line-height:1.65; text-wrap:pretty; }
 .facts { display:grid; gap:var(--space-3); margin-top:36px; padding:0; list-style:none; }
 .facts li { display:flex; min-height:44px; align-items:center; gap:var(--space-3); font-size:15px; line-height:var(--fan-body-leading); }
@@ -29,7 +28,7 @@
 .loading p { grid-column:1/-1; margin-top:var(--space-2); color:var(--color-muted); font-size:14px; text-align:center; }
 .page :is(a,button):focus-visible { outline:3px solid var(--color-ink); outline-offset:3px; }
 @keyframes pulse { to { opacity:.5; } }
-@media (min-width:48rem) { .shell { padding-inline:var(--space-8); } .shellTopAligned { padding-top:64px; } .entry header h1 { font-size:44px; } }
+@media (min-width:48rem) { .shell { padding-inline:var(--space-8); } .shellTopAligned { padding-top:64px; } }
 @media (hover:hover) and (pointer:fine) { .secondaryAction:hover { background:var(--color-soft); } }
 @media (prefers-reduced-motion:reduce) { .page * { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
 
@@ -45,6 +44,5 @@
 .dialogActions { position:absolute; top:8px; right:8px; display:flex; align-items:center; }
 .closeButton { display:grid; width:44px; height:44px; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--color-ink); cursor:pointer; }
 .closeButton svg { width:20px; height:20px; }
-.backdrop .entry header h1 { font-size:26px; }
-@media (min-width:48rem) { .backdrop .entry header h1 { font-size:30px; } .backdrop .entry { padding:40px 36px 32px; } }
+@media (min-width:48rem) { .backdrop .entry { padding:40px 36px 32px; } }
 .backdrop .returnLink { margin:var(--space-3) 0 0; }
