@@ -69,3 +69,18 @@ test('DEV recovery accepts only the DEV receipt of the same commit created by gi
 test('production receipt name is rejected for a DEV-named receipt and unknown environments stay refused',async()=>{
  const {options,writes}=harness({...check,name:'Telegram deployment notice · DEV'}); await assert.rejects(reconcileUnsentReceipt(options),/INVALID_RECEIPT/); assert.equal(writes.length,0);
 });
+
+test('resume-partial runs through the recover job with the typed message IDs, never inline in shell code', async () => {
+  const {readFileSync} = await import('node:fs'); const {load} = await import('js-yaml');
+  const workflow = load(readFileSync('.github/workflows/deployment-notices.yml','utf8'));
+  const inputs = workflow.on.workflow_dispatch.inputs;
+  assert.ok(inputs.operation.options.includes('resume-partial'));
+  const job = workflow.jobs.recover;
+  assert.match(job.if, /inputs\.operation == 'resume-partial'/);
+  const step = job.steps.at(-1);
+  assert.equal(step.run,'node scripts/recover-deployment-notice.mjs');
+  assert.equal(step.env.NOTICE_OPERATION,'${{ inputs.operation }}');
+  assert.equal(step.env.NOTICE_MESSAGE_IDS,'${{ inputs.message_ids }}');
+  // Other jobs must not pick the new operation up.
+  for (const name of ['resolve-receipt','summary-recovery']) assert.doesNotMatch(workflow.jobs[name].if, /resume-partial/);
+});

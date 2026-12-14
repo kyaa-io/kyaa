@@ -139,19 +139,40 @@ export function createDeploymentNoticeHandler({ secret, botToken, fetcher = tele
 
     // The globally serialized CI sender owns the receipt. Never retry a POST with an uncertain result.
     try {
-      const photos = input.images?.map(path => `https://raw.githubusercontent.com/${deployedRepository}/${deployedSha}/${path}`) ?? [];
-      const method = photos.length > 1 ? "sendMediaGroup" : photos.length ? "sendPhoto" : "sendMessage";
-      const content = photos.length > 1
-        ? { media: photos.map((media, i) => ({ type: "photo", media, show_caption_above_media: true, ...(captions[i] !== undefined ? { caption: captions[i] } : {}) })) }
-        : photos.length ? { photo: photos[0], caption: input.text, show_caption_above_media: true }
-          : { text: input.text, link_preview_options: { is_disabled: true } };
-      // One Telegram request keeps text and screenshots together; never fall back to a second send.
-      const response = await fetcher(`https://api.telegram.org/bot${botToken}/${method}`, {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ chat_id: SALLY_BUG_REPORT_CHAT_ID, ...content }),
-        redirect: "error", signal: AbortSignal.timeout(20_000),
-      });
-      const payload = await response.json();
+      let photos = input.images?.map(path => `https://raw.githubusercontent.com/${deployedRepository}/${deployedSha}/${path}`) ?? [];
+      const post = async () => {
+        const method = photos.length > 1 ? "sendMediaGroup" : photos.length ? "sendPhoto" : "sendMessage";
+        const content = photos.length > 1
+          ? { media: photos.map((media, i) => ({ type: "photo", media, show_caption_above_media: true, ...(captions[i] !== undefined ? { caption: captions[i] } : {}) })) }
+          : photos.length ? { photo: photos[0], caption: input.text, show_caption_above_media: true }
+            : { text: input.text, link_preview_options: { is_disabled: true } };
+        // One Telegram request keeps text and screenshots together.
+        const response = await fetcher(`https://api.telegram.org/bot${botToken}/${method}`, {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ chat_id: SALLY_BUG_REPORT_CHAT_ID, ...content }),
+          redirect: "error", signal: AbortSignal.timeout(20_000),
+        });
+        return { response, payload: await response.json() };
+      };
+      let { response, payload } = await post();
+      // Telegram names the one album photo it could not download and, for that answer, sent nothing. Retry once without that photo
+      // and report it, so a single unreachable screenshot does not block the whole notice. Any other rejection stays final.
+      const skippedImages: string[] = [];
+      const failedPhoto = payload?.ok === false && payload.error_code === 400 && photos.length > 1
+        ? Number(/failed to send message #(\d+) with the error message "(?:WEBPAGE_CURL_FAILED|WEBPAGE_MEDIA_EMPTY)"/.exec(String(payload.description ?? ""))?.[1])
+        : NaN;
+      if (Number.isInteger(failedPhoto) && failedPhoto >= 1 && failedPhoto <= photos.length) {
+        try {
+          const remaining = albumCaptions(input.text, photos.length - 1);
+          skippedImages.push(input.images![failedPhoto - 1]);
+          photos = photos.filter((_, i) => i !== failedPhoto - 1);
+          captions = remaining;
+          ({ response, payload } = await post());
+        } catch (error) {
+          // A caption that no longer fits is a final rejection of the first answer; a failed second POST is uncertain.
+          if (skippedImages.length) throw error;
+        }
+      }
       if (payload?.ok === false) {
         console.warn("TELEGRAM_NOTICE_REJECTED", {
           code: payload.error_code,
@@ -163,7 +184,8 @@ export function createDeploymentNoticeHandler({ secret, botToken, fetcher = tele
       if (!response.ok || payload?.ok !== true || !Array.isArray(messages) || messages.length !== Math.max(photos.length, 1) ||
           messages.some(message => !Number.isSafeInteger(message?.message_id) || message?.chat?.id !== SALLY_BUG_REPORT_CHAT_ID)) return fail("TELEGRAM_NOTICE_UNCERTAIN", 503);
       return Response.json({ ok: true, messageId: messages[0].message_id, chatId: SALLY_BUG_REPORT_CHAT_ID,
-        ...(photos.length ? { messageIds: messages.map(message => message.message_id) } : {}) }, { headers: HEADERS });
+        ...(photos.length ? { messageIds: messages.map(message => message.message_id) } : {}),
+        ...(skippedImages.length ? { skippedImages } : {}) }, { headers: HEADERS });
     } catch { return fail("TELEGRAM_NOTICE_UNCERTAIN", 503); }
   };
 }

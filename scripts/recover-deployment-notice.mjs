@@ -33,14 +33,17 @@ async function main() {
   // The workflow picks the GitHub Environment (and its secret) from this input; never send a production secret to the DEV endpoint or the reverse.
   if (dev !== (process.env.NOTICE_ENVIRONMENT === 'dev')) throw new Error('NOTICE_ENVIRONMENT_MISMATCH');
   if (dev) { if (!eligibleDevDeployment(deployment, status)) throw new Error('UNTRUSTED_DEV_DEPLOYMENT'); } else await verifyAwsNotice(deployment, status, github);
+  // Continue after an inspected partial delivery: the sender re-checks the receipt, so this only passes along what the operator typed.
+  const resume = process.env.NOTICE_OPERATION === 'resume-partial' ? { messageIds: process.env.NOTICE_MESSAGE_IDS, evidence: process.env.NOTICE_INSPECTION_EVIDENCE } : undefined;
+  if (resume && process.env.NOTICE_UNSENT_RECEIPT_ID) throw new Error('RESUME_CANNOT_COMBINE_WITH_UNSENT_RECEIPT');
   if (process.env.NOTICE_UNSENT_RECEIPT_ID) await reconcileUnsentReceipt({ github, receiptId: Number(process.env.NOTICE_UNSENT_RECEIPT_ID), evidence: process.env.NOTICE_INSPECTION_EVIDENCE, head: deployment.sha });
   const event = { repository: { id: REPOSITORY_ID, full_name: REPOSITORY }, deployment, deployment_status: status };
   if (dev) {
-    console.log(JSON.stringify(await notifyDevDeployment({ event, github, send: body => sendNoticeRequest(body, process.env.TELEGRAM_BUG_REPORT_OPERATOR_SECRET, fetch, DEV_ORIGIN) })));
+    console.log(JSON.stringify(await notifyDevDeployment({ event, github, resume, send: body => sendNoticeRequest(body, process.env.TELEGRAM_BUG_REPORT_OPERATOR_SECRET, fetch, DEV_ORIGIN) })));
     return;
   }
   console.log(JSON.stringify(await notifyDeployment({
-    event, github,
+    event, github, resume,
     runUrl: `https://github.com/${REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
     send: body => sendNoticeRequest(body, process.env.TELEGRAM_BUG_REPORT_OPERATOR_SECRET),
   })));
