@@ -36,6 +36,7 @@ import {
   Drawer,
 } from "@/components/ui/overlay/accessible-overlay";
 import { FanAction, fanActionClassName } from "@/components/fan-ui/fan-action";
+import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanMotionIcon } from "@/components/fan-ui/fan-motion-icon";
 
 import {
@@ -575,7 +576,7 @@ export function BenefitsScreen({
         >
         <div className={styles.listHeading}>
           <div>
-            <h1>{c.title}</h1>
+            <FanHeading as="h1">{c.title}</FanHeading>
           </div>
           {celebrities.length > 0 && <label>
             {c.filter}
@@ -1242,7 +1243,7 @@ function BenefitDetailOwnerScreen({
         {benefitArtworkSource(benefit) ? <div className={styles.detailArtwork}><BenefitArtwork benefit={benefit} large /></div> : null}
         <div className={styles.detailIntro}>
           <StateBadge benefit={benefit} locale={locale} />
-          <h1><TranslatedText text={detailTitle} locale={locale} controls={false} /></h1>
+          <FanHeading as="h1"><TranslatedText text={detailTitle} locale={locale} controls={false} /></FanHeading>
           <TranslatedText as="p" text={detailSummary} locale={locale} />
           {benefit.entry ? <p className={styles.deadline}>
             <span>{locale === "ko" ? "응모 마감" : translate(locale, localizedMessages.m73ec246630c6, "Entries close")}</span>

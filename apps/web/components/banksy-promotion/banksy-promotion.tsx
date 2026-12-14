@@ -5,6 +5,8 @@ import type { AppLocale } from "@/i18n/locales";
 
 import Image from "next/image";
 import Link from "../fan-ui/hover-prefetch-link";
+import { FanDisplay } from "../fan-ui/fan-display";
+import { FanHeading } from "../fan-ui/fan-heading";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Ticket, X } from "lucide-react";
@@ -44,7 +46,7 @@ function CampaignCopy({ raffle, locale, modal = false }: { raffle: Raffle; local
   const ko = locale === "ko";
   return <>
     <span className={styles.eyebrow}><span className={styles.status}>{ko ? "응모 진행 중" : translate(locale, messages.banksy_status, "GIVEAWAY OPEN")}</span><span>ELINA × BANKSY</span></span>
-    <h2 id={modal ? "banksy-promotion-title" : undefined}>{ko ? <>뱅크시를 만나는{" "}<br />특별한 기회.</> : <>{translate(locale, messages.banksy_titleStart, "Your chance")}{" "}<br />{translate(locale, messages.banksy_titleEnd, "to see Banksy.")}</>}</h2>
+    <FanHeading as="h2" id={modal ? "banksy-promotion-title" : undefined}><FanDisplay role="title">{ko ? <>뱅크시를 만나는{" "}<br />특별한 기회.</> : <>{translate(locale, messages.banksy_titleStart, "Your chance")}{" "}<br />{translate(locale, messages.banksy_titleEnd, "to see Banksy.")}</>}</FanDisplay></FanHeading>
     <p className={styles.description}>{ko ? <>더현대 서울 뱅크시 전시 관람권<br /><strong>{raffle.winnerQuantity}명 추첨</strong> · 엘리나와 함께하는 이벤트</> : <>{translate(locale, messages.banksy_venue, "Banksy exhibition at The Hyundai Seoul")}<br /><strong>{translate(locale, messages.banksy_winners, "{0} winners", [raffle.winnerQuantity])}</strong> · {translate(locale, messages.banksy_event, "A giveaway with Elina")}</>}</p>
     {raffle.entryClosesAt && <p className={styles.deadline}><time dateTime={raffle.entryClosesAt}>{formatRaffleDateTime(raffle.entryClosesAt, locale)}</time> {ko ? "마감" : translate(locale, messages.banksy_closes, "closes")}</p>}
   </>;

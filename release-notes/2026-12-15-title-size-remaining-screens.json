@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "응원 이벤트·뱅크시 이벤트 배너의 큰 제목을 이벤트 화면과 같은 크기로 맞췄어요.",
+    "LIVE 출석 안내 띠, 응모권 내역, 혜택 목록·상세, 공유 패스포트 안내의 제목을 다른 화면 제목과 같은 크기로 바꿨어요.",
+    "모임 지갑·행사 지원 화면의 큰 숫자와 MY 예약 LIVE의 날짜 숫자를 다른 화면의 숫자와 같은 크기로 바꿨어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/",
+  "images": [
+    "release-notes/images/spec-audit-font-b6-1215-banners-390.png",
+    "release-notes/images/spec-audit-font-b6-1215-banners-1440.png"
+  ]
+}
