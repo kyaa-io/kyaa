@@ -1,0 +1,57 @@
+# UI 규격 자동 계측 점검 (spec-audit)
+
+DEV 의 모든 공개·회원 화면을 실제로 열어 **계산된 스타일**을 재고 DESIGN.md 규격 밖인 것을 표로 낸다. 고치지 않고 목록·증거(캡처)만 남긴다. 코드 검사(UI-SPEC-LINT)와 겹치지 않게 렌더된 화면만 잰다. 8개 주요 화면을 훑는 `e2e/qa-sweep`(탐지기 8개)과는 별개다.
+
+## 실행
+
+```bash
+# DEV 대상(읽기 전용: 이동·스크롤만, 클릭·입력·전송 없음. 운영 kyaa.io 는 열지 않는다)
+node apps/web/e2e/spec-audit/audit.mjs --base https://dev.kyaa.io --out <폴더> \
+  --storage "$(python3 ~/.local/share/kyaa-t3/hooks/devstate.py path)" --prev <지난 spec-audit.json>
+node apps/web/e2e/spec-audit/self-test.mjs      # 측정 규칙 시험(서버·DB 불필요)
+node --test apps/web/e2e/spec-audit/unit-test.mjs   # 경로 수집·늘어난 위반 비교 시험
+```
+
+옵션: `--widths 390,1440` `--states guest,member` `--jobs 3` `--routes <정규식>` `--no-capture` `--captures-per-page 3` `--max-captures 400`. 종료 코드: 0 늘어난 위반 없음(첫 회차 포함) · 1 늘어난 위반 있음 · 2 실행 실패.
+
+브라우저는 Playwright 가 받아 둔 **chrome-headless-shell** 만 쓴다(`browser.mjs`, 없으면 실패. 시스템 Chrome 은 쓰지 않는다). 화면 390×844·1440×900, 비회원·회원(`--storage` 가 없으면 회원은 건너뜀).
+
+## 경로 목록 (자동)
+
+`apps/web/app` 의 `page.*` 파일에서 경로 패턴을 모은다(`routes.mjs`). 라우트 그룹 `(x)` 는 주소에서 빼고 `@slot`·가로채기 `(.)` 는 제외한다. **새 page 가 생기면 설정을 고치지 않아도 다음 실행에 들어온다.**
+
+- 제외 목록·시드: `route-config.json`. 관리자(`/admin`)·운영자 콘솔·토큰/콜백 화면은 제외하고 이유를 적는다.
+- 동적 경로(`[slug]` 등)는 ① `seeds` ② 같은 첫 경로 조각의 이미 풀린 파라미터(`/c/[slug]` → `/c/[slug]/brands`) ③ 1단계에서 본 DEV 링크 중 패턴에 맞는 첫 번째 순서로 DEV 의 실제 값을 채운다. 값을 못 찾으면 결과의 `routes.json` 에 `unresolved` 로 남는다.
+- 한 회차의 목록은 `<out>/routes.json`(패턴·상태·실제 경로·제외 이유)이다.
+
+## 규칙 (`measure.js`, 기준값은 `spec.mjs`)
+
+| 규칙 | 무엇을 잡나 |
+|---|---|
+| font-size | 직접 글자가 있는 요소의 계산된 크기가 DESIGN.md 1절 위계(11·12·13·14·15·16·18·20·24·26·32) 밖. 제목·히어로여도 목록 밖이면 위반(연속 허용 없음) |
+| icon-gap | 아이콘(svg·아이콘 img·`[data-icon]`)과 같은 줄 옆 글자 사이 간격이 4px 단위 목록(4~24) 밖. 붙음(0px) 포함 |
+| icon-gap-mixed | 같은 컴포넌트(부모·아이콘 클래스 서명이 같음) 안에서 아이콘 간격이 서로 다름 |
+| icon-align | 아이콘과 옆 글자 한 줄의 세로 중심이 2px 이상 어긋남 |
+| touch-target | 눌리는 요소의 실제 눌리는 크기가 44×44 미만. 보이는 크기가 작아도 `::after` 로 늘린 영역은 `elementFromPoint` 로 재서 인정한다. 문장 속 글자 링크는 면제 |
+| h-overflow | 페이지·요소가 화면 폭 밖으로 나감(overflow 가 잘라 주는 캐러셀·접힌 패널 제외) |
+| text-clipped | overflow hidden 인데 글자가 잘림(말줄임·line-clamp 는 의도로 보고 제외) |
+| overlap-ui / overlap-text | 눌리는 요소끼리 · 글자 줄끼리 겹침. 고정·sticky 층, 일부러 얹은(absolute) 요소, overflow 로 잘린 부분은 제외 |
+| role-mismatch | 같은 역할 부품(`FanAction` 변형별 · `FanSurface` · `FanHeading` · `FanSectionHeader`)끼리 높이·패딩·반경·글자·간격이 한 화면 안에서 서로 다름 |
+
+같은 규칙·같은 부품(CSS 모듈 해시를 뗀 클래스 서명)이 한 화면에서 반복되면 위반 **한 건**이고 반복 수는 `인스턴스`로 센다. `font-size: 0` 으로 숨긴 글자와 1px 로 접은 sr-only 글자는 화면에 없으므로 재지 않는다.
+
+## 결과
+
+`<out>/spec-audit.md`(규칙별·화면별 위반표, 많은 순) · `spec-audit.json` · `diff.json`(지난 회차 대비) · `routes.json` · `captures/`(위반 요소를 빨간 선으로 표시해 잘라 붙임). 회원 상태 캡처는 머리의 계정 영역·아바타·닉네임·잔액을 가리고(`maskMember`), `/my`·`/settings`·`/notifications`·`/onboarding` 은 글자와 그림을 모두 흐리게 만든 뒤 찍는다(위치·모양만 보인다).
+
+## 정기 실행 (하네스)
+
+`tools/spec-audit/nightly.sh` 를 LaunchAgent `io.kyaa.spec-audit` 이 매일 03:20 에 돈다(DEV 전용, 120분 제한, 14일 지난 결과 폴더 정리). 결과는 하네스 `board/spec-audit/<날짜>/`, 요약은 `latest.json`, 다음 회차의 비교 기준은 `prev.txt` 다. `board/assist/spec_audit_flag.py` 가 a1-extra 에서 `latest.json` 을 읽어 **지난 회차보다 늘어난 (화면·규칙)이 있을 때만** `SPEC_AUDIT_INCREASED`, 실행이 깨졌거나 06:00 까지 결과가 없으면 `SPEC_AUDIT_BROKEN` 을 낸다. 첫 회차는 기준선이라 깃발이 없다. 설치는 감독이 `staging/UI-SPEC-AUDIT-1214` 로 한다.
+
+## 한계
+
+- DEV 의 데이터 상태에 따라 보이는 화면이 달라진다(목록이 비면 그 줄의 위반도 없다). 값을 못 찾은 동적 화면은 `unresolved`.
+- 로그인 상태 파일은 시험 계정 하나다. 권한이 다른 화면(운영자·크리에이터 전용)은 리다이렉트되어 `건너뜀`으로 남는다.
+- 아이콘↔글자 규칙은 같은 줄·인접 형제 관계만 본다. 글자 없는 아이콘 버튼은 touch-target 만 본다.
+- 클릭해야 열리는 메뉴·시트·모달 안은 보지 않는다(읽기 전용 원칙).
+- 거짓 양성은 `spec.mjs`(기준값)나 `measure.js`(제외 조건)에서 고치고 `self-test.mjs` 에 잡아야 할 것·안 잡아야 할 것을 함께 넣는다.
