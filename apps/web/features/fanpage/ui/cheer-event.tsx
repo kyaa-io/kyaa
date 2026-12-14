@@ -7,7 +7,6 @@ import Image from "next/image";
 import { bypassImageOptimization } from "@/components/fan-ui/public-image-policy";
 import { FanState } from "@/components/fan-ui/fan-state";
 import { FanAction } from "@/components/fan-ui/fan-action";
-import { FanDisplay } from "@/components/fan-ui/fan-display";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import type { Route } from "next";
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
@@ -78,7 +77,7 @@ function Prizes({ event, locale, name, compact = false }: Pick<EventProps, "even
 }
 function PromotionContent(props: EventProps & { onClick?: () => void }) {
   const copy = cheerEventCopy(props.locale, Boolean(props.event.photocard));
-  return <><div className={styles.promotionHeading}><p className={styles.eyebrow}>KYAA WAVE · {copy.deadline} · <time dateTime={props.event.entryClosesAt}>{new Intl.DateTimeFormat(props.locale, { calendar: "gregory", year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Seoul" }).format(new Date(props.event.entryClosesAt))}</time></p><FanHeading as="h2"><FanDisplay role="title">{eventText(copy.title, props.name)}</FanDisplay></FanHeading></div><div className={styles.promotionRewards}><DoubleReward locale={props.locale} event={props.event} /><Prizes {...props} compact /></div><div className={styles.promotionAction}><EntryAction {...props} onClick={props.onClick} /></div></>;
+  return <><div className={styles.promotionHeading}><p className={styles.eyebrow}>KYAA WAVE · {copy.deadline} · <time dateTime={props.event.entryClosesAt}>{new Intl.DateTimeFormat(props.locale, { calendar: "gregory", year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Seoul" }).format(new Date(props.event.entryClosesAt))}</time></p><FanHeading as="h2" variant="personal-page">{eventText(copy.title, props.name)}</FanHeading></div><div className={styles.promotionRewards}><DoubleReward locale={props.locale} event={props.event} /><Prizes {...props} compact /></div><div className={styles.promotionAction}><EntryAction {...props} onClick={props.onClick} /></div></>;
 }
 export function CheerEventBanner(props: EventProps) {
   if (props.event.status !== "open") return null;
