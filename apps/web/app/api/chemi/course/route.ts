@@ -18,7 +18,7 @@ const command = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("start"), course, key: z.uuid(), extra: z.boolean(), expectedCost: z.int().optional(),
     // 로그인 전에 달린 앞 두 구간. 서버가 다시 재생해 맞는지 본 뒤 판에 붙인다.
-    prefix: z.object({ inputs, ticks: z.int(), score: z.int(), elapsed: z.int() }).optional(),
+    prefix: z.object({ inputs, ticks: z.int(), score: z.int(), elapsed: z.int() }).nullish(),
   }),
   z.object({ action: z.literal("cancel"), key: z.uuid() }),
   z.object({ action: z.literal("leave"), playId: z.uuid() }),

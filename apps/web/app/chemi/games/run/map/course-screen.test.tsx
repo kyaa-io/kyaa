@@ -74,6 +74,19 @@ it("continues a stored guest run after sign-in by sending its presses with the s
   await act(async () => {});
 });
 
+it("sends no prefix key when a signed-in member has no stored guest run to continue", async () => {
+  auth.value = { ...auth.value, authenticated: true, user: { id: "u1" } };
+  api({ sound: false, freeRemaining: 3, extraCost: 10, points: 0, rewardOpen: true, stamp: null, open });
+  render(<CourseScreen locale="ko" />);
+  const button = await screen.findByRole("button", { name: "달리기 시작" });
+  await waitFor(() => expect(button).toBeEnabled());
+  await act(async () => { button.click(); });
+  await waitFor(() => expect(calls.some((call) => call.action === "start")).toBe(true));
+  const start = calls.find((call) => call.action === "start")!.body;
+  expect(start).toMatchObject({ action: "start", course: "andong", extra: false });
+  expect("prefix" in start).toBe(false);
+});
+
 it("ignores a stored guest run older than 30 minutes", async () => {
   localStorage.setItem(GUEST_KEY, JSON.stringify({ inputs: [], ticks: 3600, score: 0, elapsed: 61000, at: Date.now() - 31 * 60_000 }));
   auth.value = { ...auth.value, authenticated: true, user: { id: "u1" } };
