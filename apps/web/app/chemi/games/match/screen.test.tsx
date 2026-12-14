@@ -146,6 +146,8 @@ it("plays all five seeded boards, reveals a miss, pauses and submits exactly one
   expect(requests.filter((r) => r.action === "finish")).toHaveLength(1);
   expect(screen.getByText(copy.care.replace("{name}", copy.elina))).toBeInTheDocument();
   expect(screen.getByText("+10")).toBeInTheDocument();
+  // 결과 화면의 이번 주 랭킹도 비었으면 고르기 화면과 같은 문장을 쓴다(빈 상자로 두지 않는다).
+  expect(screen.getByText(copy.emptyRanking)).toBeInTheDocument();
   // 결과에서 브라우저 뒤로 = 최애 고르기 화면. 끝내기 요청은 다시 나가지 않는다(K-7578e3, CHEMI-GAME-RESULT-BACK-1213).
   const before = requests.length;
   const popped = new Promise<void>((done) => window.addEventListener("popstate", () => done(), { once: true }));
@@ -222,6 +224,37 @@ it("shows the rules and a free 2x2 practice before the first game", async () => 
   fireEvent.click(card(3));
   expect(await screen.findByRole("button", { name: copy.start, description: copy.freePlays + " 3" })).toBeEnabled();
   expect(requests.some(r => r.action === "start")).toBe(false);
+});
+
+it("goes back from the rules to the choose screen with one browser back, and leaves no stray history entry after the on-screen back (K-7578e3)", async () => {
+  localStorage.clear();
+  history.replaceState(null, "", location.href);
+  vi.stubGlobal("fetch", async (_path: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    if (body.action === "lobby")
+      return Response.json({ sound: false, freeRemaining: 3, extraRemaining: 3, points: 0, extraCost: 100, ranking: [] });
+    throw Error(body.action);
+  });
+  render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
+  await waitFor(() => expect(screen.getByRole("button", { name: copy.start })).toBeEnabled());
+  const entries = history.length;
+  fireEvent.click(screen.getByRole("button", { name: copy.start }));
+  expect(await screen.findByText(copy.rulePreview)).toBeInTheDocument();
+  expect(history.length).toBe(entries + 1);
+  const popped = new Promise<void>((done) => window.addEventListener("popstate", () => done(), { once: true }));
+  history.back();
+  await act(async () => { await popped; });
+  await waitFor(() => expect(screen.queryByText(copy.rulePreview)).toBeNull());
+  expect(screen.getByRole("button", { name: copy.start })).toBeEnabled();
+  // the on-screen back also takes the entry it pushed, so the next browser back is not a no-op
+  fireEvent.click(screen.getByRole("button", { name: copy.start }));
+  expect(await screen.findByText(copy.rulePreview)).toBeInTheDocument();
+  expect(history.state?.matchGuard).toBe(true);
+  const settled = new Promise<void>((done) => window.addEventListener("popstate", () => done(), { once: true }));
+  fireEvent.click(screen.getAllByRole("button", { name: copy.back })[0]);
+  await act(async () => { await settled; });
+  await waitFor(() => expect(screen.queryByText(copy.rulePreview)).toBeNull());
+  expect(history.state?.matchGuard).toBeFalsy();
 });
 
 it("gives back a game that was issued but never received when the page reloads (DF-GAME-009)", async () => {

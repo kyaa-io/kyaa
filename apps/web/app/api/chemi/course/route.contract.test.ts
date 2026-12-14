@@ -69,6 +69,17 @@ it("binds a guest's first two sections to the new play only after replaying them
   });
 });
 
+it("starts a plain run when prefix is left out or null, as a member with nothing to continue sends it", async () => {
+  for (const extra of [{}, { prefix: null }]) {
+    rpc.mockReset();
+    rpc.mockResolvedValueOnce({ playId: id }).mockResolvedValueOnce({ playId: id, seed: 1125, issuedAt: new Date().toISOString(), status: "issued", prefix: null });
+    expect((await post({ action: "start", course, key: id, extra: false, ...extra })).status).toBe(200);
+    expect(rpc).toHaveBeenNthCalledWith(1, "chemi_course_issue_play", {
+      p_user: id, p_course: course, p_request_key: id, p_extra: false, p_expected_cost: null, p_prefix: null,
+    });
+  }
+});
+
 it("stores a finished course with the stars its replay earns", async () => {
   const sim = runRound(0, ANDONG_COURSE);
   const { inputs } = play(0, FPS * 151, sim);

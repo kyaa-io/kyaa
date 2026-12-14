@@ -324,7 +324,7 @@ function Rankings({
   return (
     <section className={styles.ranking} aria-label={copy.ranking}>
       <FanHeading as="h2">{copy.ranking}</FanHeading>
-      {(full || lobby) && !rows.length && <FanText as="p" role="meta">{copy.emptyRanking}</FanText>}
+      {!rows.length && <FanText as="p" role="meta">{copy.emptyRanking}</FanText>}
       <ol data-lobby={full ? undefined : ""}>
         {[...displayed, ...(mineOutside ? [me] : [])].map((row, i) => (
           <li
@@ -705,6 +705,22 @@ function Session({
       window.removeEventListener("pageshow", restore);
     };
   }, [ticket, stage]);
+  // 게임 방법에서 뒤로 = 최애 고르기(K-7578e3, 한 단계 뒤로만). 방법 화면은 기록이 없어 뒤로가 케미 탭까지 나갔다.
+  // 한 칸을 쌓아 두고, 판이 시작되면 그 칸을 판 가드로 이어 쓴다. 판이 아닌 곳으로 나가면 남은 칸을 걷는다.
+  const stageBefore = useRef(stage);
+  useEffect(() => {
+    if (stage !== "guide") return;
+    if (!history.state?.matchGuard)
+      history.pushState({ ...history.state, matchGuard: true }, "", location.href);
+    const back = () => setStage("start");
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, [stage]);
+  useEffect(() => {
+    const was = stageBefore.current;
+    stageBefore.current = stage;
+    if (was === "guide" && stage !== "guide" && stage !== "play" && history.state?.matchGuard) history.back();
+  }, [stage]);
   // 결과에서 뒤로 = 고르기 화면(K-7578e3). 점수를 저장하는 중에는 화면에 머문다.
   useResultBack(stage === "result", working, () => { setTicket(null); setStage("start"); }, "matchGuard");
   // 고르기 화면부터 고른 최애의 곡이 흐르고 판까지 이어진다. 멈춤에서는 곡도 멈춘다.
