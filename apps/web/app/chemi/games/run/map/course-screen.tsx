@@ -188,7 +188,7 @@ function Session({ locale, auth }: { locale: AppLocale; auth: ReturnType<typeof 
     setPaying(false);
     const request = () => call<Ticket & { issuedAt: string }>({
       action: "start", course: COURSE_ID, key: start.key, extra: start.extra, expectedCost: start.cost,
-      prefix: resume && { inputs: resume.inputs, ticks: resume.ticks, score: resume.score, elapsed: resume.elapsed },
+      prefix: resume ? { inputs: resume.inputs, ticks: resume.ticks, score: resume.score, elapsed: resume.elapsed } : undefined,
     }, true);
     try {
       let issued: Ticket & { issuedAt: string };
