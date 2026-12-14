@@ -75,9 +75,9 @@ function Prizes({ event, locale, name, compact = false }: Pick<EventProps, "even
     <div className={styles.prizeText}><h3>{prize.kind === "coffee_chat" ? copy.coffeeChat : prize.kind === "hotel_coffee" ? copy.eliena : prize.title}</h3><p>{copy.winners.replace("{count}", String(prize.winnerQuantity))}</p>{!compact && prize.kind === "coffee_chat" && <p>{copy.coffeeChatSchedule}</p>}</div>
   </article>)}</div>;
 }
-function PromotionContent(props: EventProps & { onClick?: () => void }) {
+function PromotionContent(props: EventProps & { onClick?: () => void; modal?: boolean }) {
   const copy = cheerEventCopy(props.locale, Boolean(props.event.photocard));
-  return <><div className={styles.promotionHeading}><p className={styles.eyebrow}>KYAA WAVE · {copy.deadline} · <time dateTime={props.event.entryClosesAt}>{new Intl.DateTimeFormat(props.locale, { calendar: "gregory", year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Seoul" }).format(new Date(props.event.entryClosesAt))}</time></p><FanHeading as="h2" variant="personal-page">{eventText(copy.title, props.name)}</FanHeading></div><div className={styles.promotionRewards}><DoubleReward locale={props.locale} event={props.event} /><Prizes {...props} compact /></div><div className={styles.promotionAction}><EntryAction {...props} onClick={props.onClick} /></div></>;
+  return <><div className={styles.promotionHeading}><p className={styles.eyebrow}>KYAA WAVE · {copy.deadline} · <time dateTime={props.event.entryClosesAt}>{new Intl.DateTimeFormat(props.locale, { calendar: "gregory", year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Seoul" }).format(new Date(props.event.entryClosesAt))}</time></p><FanHeading as="h2" variant={props.modal ? "standard" : "personal-page"}>{eventText(copy.title, props.name)}</FanHeading></div><div className={styles.promotionRewards}><DoubleReward locale={props.locale} event={props.event} /><Prizes {...props} compact /></div><div className={styles.promotionAction}><EntryAction {...props} onClick={props.onClick} /></div></>;
 }
 export function CheerEventBanner(props: EventProps) {
   if (props.event.status !== "open") return null;
@@ -133,7 +133,7 @@ function ModalForCampaign(props: EventProps & { enabled: boolean }) {
   if (!props.enabled || props.event.status !== "open") return null;
   return <AccessibleOverlay open={open} onClose={close} labelledBy={titleId} backdropClassName={styles.backdrop} contentClassName={styles.modal}>
     <header className={styles.modalHeader}><h2 id={titleId}>{eventText(copy.modalTitle, props.name)}</h2><button type="button" aria-label={copy.close} onClick={close}><X aria-hidden="true" /></button></header>
-    <div className={styles.modalPromotion}><PromotionContent {...props} onClick={close} /></div>
+    <div className={styles.modalPromotion}><PromotionContent {...props} onClick={close} modal /></div>
     <footer className={styles.modalFooter}><label><input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)} />{copy.hideToday}</label><button type="button" onClick={close}>{copy.close}</button></footer>
   </AccessibleOverlay>;
 }

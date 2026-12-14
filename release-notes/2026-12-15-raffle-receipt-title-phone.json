@@ -1,8 +1,15 @@
 {
   "changes": [
     "래플 응모 완료 화면의 제목이 휴대폰 화면에서도 다른 구역 제목과 같은 크기로 보여요.",
-    "응원 이벤트 배너와 뱅크시 이벤트 배너의 제목이 다른 화면 제목과 같은 크기로 보여요.",
-    "뱅크시 이벤트 안내창의 제목이 다른 안내창 제목과 같은 크기로 보여요."
+    "응원 이벤트와 뱅크시 이벤트 배너의 큰 제목이 다른 화면의 큰 제목과 같은 크기로 보여요.",
+    "응원 이벤트와 뱅크시 이벤트 안내창 안의 제목은 다른 안내창 제목과 같은 크기로 보여요.",
+    "예시 데이터로 만든 로컬 화면입니다."
   ],
-  "path": "/"
+  "path": "/",
+  "images": [
+    "release-notes/images/spec-audit-font-b6-r5-cheer-banner-390.png",
+    "release-notes/images/spec-audit-font-b6-r5-cheer-banner-1440.png",
+    "release-notes/images/spec-audit-font-b6-r5-cheer-popup-390.png",
+    "release-notes/images/spec-audit-font-b6-r5-cheer-popup-1440.png"
+  ]
 }
