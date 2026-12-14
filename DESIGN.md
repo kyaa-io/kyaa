@@ -114,6 +114,14 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | 카드 안쪽 | `--fan-card-pad` | 16 | 20 | `FanSurface` |
 | 헤더 아래→첫 구역 | `--fan-page-top` | 16 | 32 | 화면의 `main` (8-1) |
 
+### 2-2. 자동 검사 (간격·글자 크기 직접값, 2026-12-14)
+
+`node scripts/design-lint.mjs`(`npm run lint:design`)가 PR·main CI(`fan-design-system.yml`)와 푸시 게이트에서 간격·글자 크기 직접값을 막는다. 값이 위 목록에 있어도 토큰이 아니면 직접값이다.
+- 막는 것: `padding`·`margin`·`gap`·`inset`·`top`·`left` 계열의 `px`·`rem`·`em`(N40, `calc()`·`min()`·`max()` 안과 TSX `style` 객체 포함), 같은 속성의 숫자 직접값(D2), `calc()` 안 원시 px(T4, 1px 헤어라인 제외), 모듈 안 `--지역변수`에 둔 원시 px(T5), `font-size`·`font`의 직접값과 `clamp()`(D1), 화면 CSS가 고르는 글자 크기 토큰(N37), 화면 CSS의 글자 선언 수(N33), 인라인 `style`(C4). `0`·`auto`·`%`·`var()`와 1~2px 테두리 보정은 통과한다. `rem`·`em`은 px로 환산하지 않고 직접값으로 센다.
+- 래칫: 지금 있는 직접값은 `scripts/design-lint-baseline.json`에 파일·규칙·선언 문장별 개수로 적혀 있다. 새 선언, 같은 선언의 개수 증가만 실패한다. 지우거나 토큰으로 고쳐 기준보다 줄면 통과하며 기준선을 낮추라는 안내가 나온다. 낮추기: `npm run design-lint -- --update-baseline`(줄이기만 하고 올릴 수 없다, 결과 파일을 같은 커밋에 넣는다). 올리는 변경은 `baseline-freeze`가 막는다.
+- 예외 표식: TSX `style`의 N40만 선언 바로 위 한 줄 `/* spacing-allow: 사유 */`(사유 필수)로 끌 수 있다. CSS 직접값에는 줄 주석 예외가 없다 — 토큰으로 고치거나, 값 자체가 필요하면 이 절의 목록을 먼저 바꾼다.
+- 못 잡는 것: `scroll-margin-*`·`scroll-padding-*`·`text-indent`·`border-spacing`(스크롤 위치·표 간격이라 간격 목록에서 뺀다), 실행 중 계산되는 값(TSX 변수·수식), 다른 파일에서 가져온 스타일 객체, 실제 브라우저에서 보이는 간격.
+
 ## 3. 반경
 
 | 토큰 | 값 | 쓰는 곳 |

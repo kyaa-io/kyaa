@@ -315,6 +315,43 @@ test('growth baseline: 기존 위반은 파일별 키로 동결되고 한 건 �
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('ratchet: a fixed violation prints the baseline-lowering notice, and a count-only increase does not block lowering (UI-SPEC-LINT-1214)', () => {
+  const { dir, g } = repo();
+  const bl = join(dir, 'scripts/design-lint-baseline.json');
+  const file = 'apps/web/features/home/spec.module.css';
+  try {
+    mkdirSync(join(dir, 'scripts'), { recursive: true });
+    // 규격 밖 간격 2개·글자 크기 1개, 집계 전용 T7 1개를 기준선에 동결한다
+    write(dir, file, '.a { padding: 10px; }\n.b { padding: 10px; }\n.c { font-size: 11px; }\n.d { transition: opacity 180ms ease; }\n');
+    g('add', '-A'); g('commit', '-qm', 'spec');
+    assert.equal(run(dir, ['--update-baseline']).status, 0);
+    const frozen = JSON.parse(readFileSync(bl, 'utf8')).files[file];
+    assert.equal(frozen['N40|padding: 10px'], 2);
+    assert.equal(frozen['D1|font-size: 11px'], 1);
+    assert.equal(run(dir, []).status, 0, '동결한 값은 통과');
+    // 개수 증가는 실패, 새 값도 실패
+    write(dir, file, '.a { padding: 10px; }\n.b { padding: 10px; }\n.e { padding: 10px; }\n.c { font-size: 11px; }\n.d { transition: opacity 180ms ease; }\n');
+    const more = run(dir, []);
+    assert.equal(more.status, 1, more.stderr);
+    assert.match(more.stderr, /N40.*padding: 10px/);
+    write(dir, file, '.a { padding: 10px; }\n.b { padding: 10px; }\n.c { font-size: 12px; }\n.d { transition: opacity 180ms ease; }\n');
+    assert.equal(run(dir, []).status, 1, '다른 규격 밖 글자 크기도 새 위반');
+    // 하나 고치면 통과하고 기준선을 낮추라고 알린다. 집계 전용 T7 이 하나 늘어도 낮추기는 막히지 않는다.
+    write(dir, file, '.a { padding: 10px; }\n.b { padding: var(--space-3); }\n.c { font-size: 11px; }\n.d { transition: opacity 180ms ease; }\n.f { transition: opacity 240ms ease; }\n');
+    const fixed = run(dir, []);
+    assert.equal(fixed.status, 0, fixed.stderr);
+    assert.match(fixed.stderr, /기준선보다 줄어든 키 3개/);
+    assert.match(fixed.stderr, /--update-baseline/);
+    const lowered = run(dir, ['--update-baseline']);
+    assert.equal(lowered.status, 0, lowered.stderr);
+    assert.equal(JSON.parse(readFileSync(bl, 'utf8')).files[file]['N40|padding: 10px'], 1);
+    assert.doesNotMatch(run(dir, []).stderr, /기준선보다 줄어든 키/);
+    // 낮춘 뒤 줄어든 만큼 다시 넣으면 실패한다(여유 없음)
+    write(dir, file, '.a { padding: 10px; }\n.b { padding: 10px; }\n.c { font-size: 11px; }\n.d { transition: opacity 180ms ease; }\n');
+    assert.equal(run(dir, []).status, 1);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('N40 scopes TS styles and reads exceptions at the property declaration', async () => {
   const { scanSpacing, spacingEligible } = await import('./design-lint-spacing.mjs');
   const file = 'apps/web/features/home/styles.ts';

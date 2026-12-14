@@ -132,6 +132,8 @@ function compare(file, head, old, out) {
     const v = violation(file, key, extra);
     (v.sev === 'fail' ? out.newViolations : out.warnings).push(v);
   }
+  // 고쳐서 기준선보다 줄어든 키. 기준선을 낮추지 않으면 줄어든 만큼 같은 위반이 다시 들어와도 통과하므로 알린다(실패는 아니다).
+  for (const [key, n] of old) if ((head.get(key) ?? 0) < n && violation(file, key, 1).sev === 'fail') out.lowerable.push({ file, key, from: n, to: head.get(key) ?? 0 });
 }
 
 const areaTally = (out, file, map) => {
@@ -172,7 +174,7 @@ async function scanTree(stylelint) {
 
 export async function analyze({ base, all = false, baseline = null }) {
   const stylelint = (await import('stylelint')).default;
-  const out = { base, files: 0, newViolations: [], warnings: [], existing: {}, rawButtons: {} };
+  const out = { base, files: 0, newViolations: [], warnings: [], lowerable: [], existing: {}, rawButtons: {} };
   if (all || baseline) {
     const scanned = await scanTree(stylelint);
     out.files = Object.keys(scanned).length;
@@ -220,6 +222,8 @@ async function main() {
     const seedRules = process.argv.flatMap((a, i) => (a === '--seed-rule' ? [process.argv[i + 1]] : []));
     const oldBaseline = existsSync(BASELINE_PATH) ? JSON.parse(readFileSync(BASELINE_PATH, 'utf8')) : null;
     const lowered = lowerOnlyFiles(oldBaseline, await scanTree(stylelint), seedRules);
+    // 집계 전용 키(T7·T9·C8 등 경고만 하는 것)는 늘어도 실패하지 않으므로 낮추기를 막지 않는다. 기준선에는 낮아진 값만 쓰이고 올라간 값은 쓰이지 않는다.
+    lowered.raised = lowered.raised.filter((r) => violation(r.file, r.key, 1).sev !== 'count');
     if (lowered.raised.length) {
       for (const r of lowered.raised.slice(0, 30)) console.error(`design-lint: 기준선을 올릴 수 없다 ${r.file} ${r.key} ${r.was} → ${r.now}`);
       console.error('design-lint: 기준선은 줄이기만 한다. 새 위반은 토큰·공통 컴포넌트로 고친다. 새로 만든 규칙의 처음 동결만 --seed-rule <규칙 ID>.');
@@ -255,6 +259,7 @@ async function main() {
     for (const v of result.newViolations) console.error(`::error file=${v.file},title=design-lint::new ${v.kind} violation x${v.added}: ${v.rule} -> ${v.decl}`);
     console.error('design-lint: new violations found. Use the tokens in apps/web/app/globals.css and the shared components in apps/web/components/fan-ui. If a rule is wrong for this case, report it instead of editing the baseline.');
   }
+  if (result.lowerable.length) console.warn(`::notice title=design-lint::기준선보다 줄어든 키 ${result.lowerable.length}개(${result.lowerable.slice(0, 3).map((l) => `${l.file} ${l.key} ${l.from}→${l.to}`).join(' · ')}${result.lowerable.length > 3 ? ' …' : ''}). 낮추려면 npm run design-lint -- --update-baseline 을 돌려 scripts/design-lint-baseline.json 을 같은 커밋에 넣는다. 줄이기만 하고 올릴 수 없다.`);
   if (result.newViolations.length || hangul.length) process.exit(1);
   console.log('design-lint: no new violations');
 }
