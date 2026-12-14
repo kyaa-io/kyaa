@@ -18,7 +18,7 @@ import { ArrowRight, Check, CircleAlert, RotateCcw, X } from "lucide-react";
 import type { Route } from "next";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 
 import { parseQuizStartProjection } from "../domain/quiz-attempt";
 import { parsePublicQuizIntro, type PublicQuizIntro } from "../domain/quiz-intro";
@@ -425,14 +425,11 @@ export function QuizEntryScreen({
             ) : <>
             <header>
               <p>{t.eyebrow}</p>
-              <h1
-                id="quiz-entry-heading"
-                aria-label={t.title(screen.intro.celebrity.name).replace("\n", " ")}
-              >
+              <FanHeading as="h1" id="quiz-entry-heading">
                 {t.title(screen.intro.celebrity.name).split("\n").map((line, index) => (
-                  <span key={line}>{index > 0 ? <br /> : null}{line}</span>
+                  <Fragment key={line}>{index > 0 ? <><br />{" "}</> : null}{line}</Fragment>
                 ))}
-              </h1>
+              </FanHeading>
             </header>
             <ul className={styles.facts}>
               <li><Check aria-hidden="true" /><span><strong>{t.questionCount(screen.intro.quiz.totalQuestions)}</strong></span></li>

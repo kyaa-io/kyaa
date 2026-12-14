@@ -13,6 +13,7 @@ import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { FanAction } from "@/components/fan-ui/fan-action";
+import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanState } from "@/components/fan-ui/fan-state";
 import { useOwnedFanResource } from "@/components/fan-ui/use-owned-fan-resource";
 import { inquiryDetailSchema, inquiryListSchema, mutationSchema, type Inquiry, type SupportMessage } from "../domain/inquiry";
@@ -67,7 +68,7 @@ function InquiryList({ locale, admin = false }: Props) {
   const api = `/api/${admin ? "admin" : "me"}/inquiries`;
   const resource = useOwnedFanResource(`${api}?${query}`, parseList, auth, poll);
   return <>
-    <header className={styles.heading}><div><h1>{admin ? t.adminTitle : t.title}</h1>{admin && <p>{t.adminIntro}</p>}</div>
+    <header className={styles.heading}><div><FanHeading as="h1">{admin ? t.adminTitle : t.title}</FanHeading>{admin && <p>{t.adminIntro}</p>}</div>
       {!admin && !compose && <FanAction variant="primary" onClick={() => setCompose(true)} leadingIcon={<Plus />}>{t.new}</FanAction>}
     </header>
     {compose && <section className={styles.compose} aria-labelledby="new-inquiry-title"><div className={styles.sectionHeading}><h2 id="new-inquiry-title">{t.new}</h2><FanAction variant="text" onClick={() => setCompose(false)}>{t.cancel}</FanAction></div>
@@ -147,7 +148,7 @@ function Conversation({ locale, id, admin = false, readonly = false }: Props & {
     {resource.state.status === "loading" ? <FanSkeletonRows rows={3} ariaLabel={t.loading} />
       : resource.state.status === "error" ? <FanState kind="error" title={resource.state.kind === "missing" ? t.missing : t.error} actions={<FanAction onClick={resource.retry}>{t.retry}</FanAction>} />
         : read && <>
-          <header className={styles.conversationHeading}><div className={styles.rowMeta}><Status inquiry={read.inquiry} locale={locale} />{admin && <span>{read.inquiry.requesterName}</span>}<time dateTime={read.inquiry.createdAt}>{date(read.inquiry.createdAt, locale)} KST</time></div><h1>{read.inquiry.subject}</h1></header>
+          <header className={styles.conversationHeading}><div className={styles.rowMeta}><Status inquiry={read.inquiry} locale={locale} />{admin && <span>{read.inquiry.requesterName}</span>}<time dateTime={read.inquiry.createdAt}>{date(read.inquiry.createdAt, locale)} KST</time></div><FanHeading as="h1">{read.inquiry.subject}</FanHeading></header>
           <div className={styles.toolbar}><FanAction variant="text" onClick={resource.retry} leadingIcon={<RefreshCw />}>{t.refresh}</FanAction>
             {admin && !readonly && read.inquiry.status !== "resolved" && <FanAction disabled={resolving} onClick={resolve} leadingIcon={<Check />}>{resolving ? t.resolving : t.resolve}</FanAction>}
           </div>

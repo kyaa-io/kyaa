@@ -254,7 +254,7 @@ export function QuizResultScreen({
     return (
       <ResultFrame locale={locale}>
         <section className={styles.error}>
-          <h1>{t.loginTitle}</h1>
+          <FanHeading as="h1">{t.loginTitle}</FanHeading>
           <p>{t.loginBody}</p>
           <FanAction className={styles.resultAction} variant="primary" href={`/login?returnTo=${encodeURIComponent(resultReturnTo)}&locale=${locale}&intent=passport` as Route}>
             {t.login}
@@ -267,7 +267,7 @@ export function QuizResultScreen({
     return (
       <ResultFrame locale={locale}>
         <section className={styles.error} role="alert">
-          <h1>{t.errorTitle}</h1>
+          <FanHeading as="h1">{t.errorTitle}</FanHeading>
           <p>{t.errorBody}</p>
           <FanAction className={styles.resultAction} variant="neutral" href={withLocale(creatorHomeHref(celebritySlug), locale)}>{t.fanPage(displayName)}</FanAction>
         </section>
@@ -280,7 +280,7 @@ export function QuizResultScreen({
     return (
       <ResultFrame locale={locale}>
         <section className={styles.error} role="alert">
-          <h1>{t.errorTitle}</h1>
+          <FanHeading as="h1">{t.errorTitle}</FanHeading>
           <p>{t.errorBody}</p>
           <FanAction className={styles.resultAction} variant="neutral" href={withLocale(creatorHomeHref(celebritySlug), locale)}>{t.fanPage(displayName)}</FanAction>
         </section>
@@ -295,7 +295,7 @@ export function QuizResultScreen({
         <div className={styles.resultIcon} aria-hidden="true">
           {passed ? <Check /> : <RefreshCw />}
         </div>
-        <h1>{passed ? t.passed(displayName) : t.failed}</h1>
+        <FanHeading as="h1">{passed ? t.passed(displayName) : t.failed}</FanHeading>
         <p className={styles.score}>{t.score(attempt.score)}</p>
         <p className={styles.helper}>{passed ? passportBookText(locale, "quizPassedHelper") : t.failedHelper}</p>
         {passed && (
