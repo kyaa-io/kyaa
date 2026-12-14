@@ -649,3 +649,110 @@ test('DEV and production use the same disclosure for old and new notes', async (
     assert.ok(!message.includes(legacy));
   }
 });
+
+// Resuming a partially delivered notice: the operator names the messages that reached the room, only the rest is sent.
+const resumeNotes = Array.from({ length: 25 }, (_, i) => ({ changes: [`이어 보내기 시험 ${i}번 화면의 여백을 맞췄어요.`], path: `/resume-${i}`, images: [`release-notes/images/resume-${i}.png`] }));
+const resumeEvidence = 'Inspected room -5187701508 at 16:20. Messages 5886-5909 are the first two notice albums; nothing newer is from this deployment.';
+async function resumeCase({ summary, conclusion = 'action_required', notes = resumeNotes, sendError, messageIds = '5886-5909', evidence = resumeEvidence, base } = {}) {
+  const { noticeBatches } = await import('./deployment-notices.mjs');
+  const planned = noticeBatches(resumeNotes, status.created_at, 'kyaa');
+  assert.equal(planned.length, 3);
+  const deliveredFirstTwo = [
+    { ...planned[0], messageId: 5886, messageIds: Array.from({ length: 10 }, (_, i) => 5886 + i) },
+    { ...planned[1], messageId: 5900, messageIds: Array.from({ length: 10 }, (_, i) => 5900 + i) },
+  ];
+  const prior = { deploymentId: deployment.id, ...(base ? { base } : {}), delivered: deliveredFirstTwo, batchCount: 3, reason: 'TELEGRAM_NOTICE_REJECTED' };
+  const existing = { ...receipt(deployment, conclusion), output: { summary: summary ?? JSON.stringify(prior) } };
+  const { options, records } = harness({ existing });
+  options.notes = () => notes;
+  if (sendError) options.send = async body => { records.sent.push(body); throw sendError; };
+  else options.send = async body => { records.sent.push(body); return { messageId: 6000, messageIds: Array.from({ length: body.images.length }, (_, i) => 6000 + i), chatId: -5187701508 }; };
+  options.resume = { messageIds, evidence };
+  return { options, records, planned, deliveredFirstTwo };
+}
+
+test('resume sends only the batches after the inspected delivered ones and keeps their message IDs', async () => {
+  const { options, records, planned } = await resumeCase();
+  const result = await notifyDeployment(options);
+  assert.equal(result.sent, true);
+  assert.deepEqual(records.sent.map(body => body.text), [planned[2].text]);
+  assert.deepEqual(records.sent[0].images, planned[2].images);
+  assert.equal(records.writes[0].status, 'in_progress');
+  assert.equal(JSON.parse(records.writes[0].output.summary).delivered.length, 2);
+  const done = records.writes.at(-1);
+  assert.equal(done.conclusion, 'success');
+  const summary = JSON.parse(done.output.summary);
+  assert.equal(summary.delivered.length, 3);
+  assert.equal(summary.messageIds.length, 25);
+  assert.deepEqual(summary.messageIds.slice(0, 2), [5886, 5887]);
+  assert.equal(summary.resumedAfter, 2);
+  assert.equal(summary.inspectionEvidence, resumeEvidence);
+  // The same receipt is now a normal sent receipt: a repeat event neither resends nor resumes.
+  assert.equal(records.sent.length, 1);
+});
+
+test('resume accepts single IDs and several ranges when they cover every recorded message', async () => {
+  const ids = ['5886-5895 5900-5909', '5886, 5887, 5888, 5889, 5890, 5891, 5892, 5893, 5894, 5895, 5900-5909'];
+  for (const messageIds of ids) {
+    const { options, records } = await resumeCase({ messageIds });
+    await notifyDeployment(options);
+    assert.equal(records.sent.length, 1);
+  }
+});
+
+test('resume refuses message IDs that do not match the receipt before any write or send', async () => {
+  for (const messageIds of ['5886-5895', '5886-5910', '5885-5909', '5886-5909 7000', '5900-5909 5886', '', 'abc', '5909-5886', '1-99999']) {
+    const { options, records } = await resumeCase({ messageIds });
+    await assert.rejects(notifyDeployment(options), /RESUME_MESSAGE_IDS/);
+    assert.equal(records.sent.length, 0); assert.equal(records.writes.length, 0);
+  }
+});
+
+test('resume needs inspection evidence and a partial action_required receipt for the same plan', async () => {
+  const cases = [
+    [{ evidence: 'short' }, /ROOM_INSPECTION_EVIDENCE_REQUIRED/],
+    [{ conclusion: 'failure' }, /RESUME_RECEIPT_NOT_PARTIAL/],
+    [{ summary: 'Inspect the room' }, /RESUME_RECEIPT_NOT_PARTIAL/],
+    [{ summary: JSON.stringify({ delivered: [], batchCount: 3 }) }, /RESUME_RECEIPT_NOT_PARTIAL/],
+    [{ base: 'd'.repeat(40) }, /RESUME_BASE_CHANGED/],
+    [{ notes: resumeNotes.map((n, i) => (i === 0 ? { ...n, changes: ['바뀐 첫 번째 안내 문장이에요, 다시 확인해 주세요.'] } : n)) }, /RESUME_BATCHES_CHANGED/],
+    [{ notes: resumeNotes.slice(0, 20) }, /RESUME_RECEIPT_NOT_PARTIAL/],
+  ];
+  for (const [config, error] of cases) {
+    const { options, records } = await resumeCase(config);
+    await assert.rejects(notifyDeployment(options), error);
+    assert.equal(records.sent.length, 0); assert.equal(records.writes.length, 0);
+  }
+});
+
+test('resume does nothing for a sent or missing receipt and never turns a plain uncertain receipt into a resend', async () => {
+  const sent = await resumeCase({ conclusion: 'success' });
+  assert.equal((await notifyDeployment(sent.options)).skipped, 'already_sent');
+  assert.equal(sent.records.sent.length, 0);
+  const fresh = harness();
+  fresh.options.resume = { messageIds: '5886', evidence: resumeEvidence };
+  await assert.rejects(notifyDeployment(fresh.options), /RESUME_RECEIPT_NOT_PARTIAL/);
+  assert.equal(fresh.records.sent.length, 0);
+  // Without `resume` the same receipt still blocks.
+  const blocked = await resumeCase();
+  delete blocked.options.resume;
+  await assert.rejects(notifyDeployment(blocked.options), /NOTICE_DELIVERY_UNCERTAIN/);
+  assert.equal(blocked.records.sent.length, 0);
+});
+
+test('a resumed send that fails again keeps every delivered batch and blocks retries', async () => {
+  const { options, records } = await resumeCase({ sendError: Object.assign(new Error('rejected'), { definitelyNotSent: true, noticeCode: 'TELEGRAM_NOTICE_REJECTED' }) });
+  await assert.rejects(notifyDeployment(options), /NOTICE_DELIVERY_UNCERTAIN/);
+  assert.equal(records.sent.length, 1);
+  const last = records.writes.at(-1);
+  assert.equal(last.conclusion, 'action_required');
+  assert.equal(JSON.parse(last.output.summary).delivered.length, 2);
+});
+
+test('an album photo the route skipped is recorded in the receipt', async () => {
+  const { options, records } = await resumeCase();
+  options.send = async body => { records.sent.push(body); return { messageId: 6000, messageIds: [6000, 6001, 6002, 6003, 6004], skippedImages: [body.images[4]], chatId: -5187701508 }; };
+  await notifyDeployment(options);
+  const summary = JSON.parse(records.writes.at(-1).output.summary);
+  assert.deepEqual(summary.delivered[2].skippedImages, [records.sent[0].images[4]]);
+});

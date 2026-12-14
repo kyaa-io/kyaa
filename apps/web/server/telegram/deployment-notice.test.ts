@@ -7,11 +7,12 @@ const deployment = { id: 100, sha: "a".repeat(40), environment: "Production", cr
 const status = { environment_url: "https://kyaa-test-sallylab.vercel.app", state: "success", environment: "Production", creator: deployment.creator };
 const receipt = { id: 200, head_sha: deployment.sha, name: "Telegram deployment notice", external_id: "100", app: { slug: "github-actions" }, status: "in_progress" };
 const repository = { id: 1307387500, full_name: "kyaa-io/kyaa" };
-function setup({ deploymentValue = deployment, statusValue = status, receiptValue = receipt, repositoryValue = repository, githubRedirect = false, telegram = { ok: true, result: { message_id: 321, chat: { id: -5187701508 } } } as { ok: boolean; result: unknown }, timeout = false } = {}) {
+function setup({ deploymentValue = deployment, statusValue = status, receiptValue = receipt, repositoryValue = repository, githubRedirect = false, telegram = { ok: true, result: { message_id: 321, chat: { id: -5187701508 } } } as { ok: boolean; result: unknown }, timeout = false, telegramQueue = [] as unknown[] } = {}) {
   let renamed = false;
+  const queue = [...telegramQueue];
   const fetcher = vi.fn(async (url: string | URL | Request) => {
     const path = String(url);
-    if (path.includes("api.telegram.org")) { if (timeout) throw new Error("secret URL must not leak"); return Response.json(telegram); }
+    if (path.includes("api.telegram.org")) { if (timeout) throw new Error("secret URL must not leak"); return Response.json(queue.length ? queue.shift() : telegram); }
     if (path === `https://api.github.com/repositories/${repository.id}`) return Response.json(renamed ? { ...repositoryValue, full_name: "kyaa-io/kyaa" } : repositoryValue);
     if (githubRedirect && !renamed && path.includes("/repos/kyaa-io/kyaa/")) { renamed = true; return new Response(null, { status: 301, headers: { location: "https://evil.test/redirect" } }); }
     if (path.includes("/statuses?")) return Response.json([statusValue]);
@@ -114,6 +115,63 @@ describe("deployment notice boundary", () => {
     const { call, fetcher } = setup({ timeout: true }); const response = await call();
     expect(await response.json()).toEqual({ error: { code: "TELEGRAM_NOTICE_UNCERTAIN" } });
     expect(fetcher.mock.calls.filter(([url]) => String(url).includes("api.telegram.org"))).toHaveLength(1);
+  });
+  describe("an album photo Telegram cannot download", () => {
+    const images = ["release-notes/images/a.png", "release-notes/images/b.png", "release-notes/images/c.png"];
+    const rejection = (n: number, code = "WEBPAGE_CURL_FAILED") => ({ ok: false, error_code: 400, description: `Bad Request: failed to send message #${n} with the error message "${code}"` });
+    const album = (ids: number[]) => ({ ok: true, result: ids.map(message_id => ({ message_id, chat: { id: -5187701508 } })) });
+    const telegramCalls = (fetcher: { mock: { calls: unknown[][] } }) => fetcher.mock.calls.filter(([url]) => String(url).includes("api.telegram.org")) as unknown as [string, RequestInit][];
+    it("retries once without the named photo and reports it", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      try {
+        const { call, fetcher } = setup({ telegramQueue: [rejection(2), album([401, 402])] });
+        const response = await call({ ...input, images });
+        expect(await response.json()).toEqual({ ok: true, messageId: 401, chatId: -5187701508, messageIds: [401, 402], skippedImages: ["release-notes/images/b.png"] });
+        const sends = telegramCalls(fetcher);
+        expect(sends).toHaveLength(2);
+        const retried = JSON.parse(String(sends[1][1].body));
+        expect(retried.media.map((item: { media: string }) => item.media.split("/").at(-1))).toEqual(["a.png", "c.png"]);
+        expect(retried.media[0].caption).toBe(input.text);
+        expect(warn).not.toHaveBeenCalled();
+      } finally { warn.mockRestore(); }
+    });
+    it("continues as a single photo when only one remains", async () => {
+      const { call, fetcher } = setup({ telegramQueue: [rejection(1, "WEBPAGE_MEDIA_EMPTY"), { ok: true, result: { message_id: 500, chat: { id: -5187701508 } } }] });
+      expect(await (await call({ ...input, images: images.slice(0, 2) })).json()).toMatchObject({ messageId: 500, messageIds: [500], skippedImages: [images[0]] });
+      const sends = telegramCalls(fetcher);
+      expect(String(sends[1][0])).toMatch(/\/sendPhoto$/);
+      expect(JSON.parse(String(sends[1][1].body)).photo).toMatch(/b\.png$/);
+    });
+    it("retries at most once, and a lost second answer stays uncertain", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      try {
+        const twice = setup({ telegramQueue: [rejection(2), rejection(1)] });
+        expect(await (await twice.call({ ...input, images })).json()).toEqual({ error: { code: "TELEGRAM_NOTICE_REJECTED" } });
+        expect(telegramCalls(twice.fetcher)).toHaveLength(2);
+        const lost = setup({ telegramQueue: [rejection(3)] });
+        const original = lost.fetcher.getMockImplementation()!;
+        let telegram = 0;
+        lost.fetcher.mockImplementation(async (url: string | URL | Request) => { if (String(url).includes("api.telegram.org") && ++telegram === 2) throw new Error("timeout"); return original(url); });
+        expect(await (await lost.call({ ...input, images })).json()).toEqual({ error: { code: "TELEGRAM_NOTICE_UNCERTAIN" } });
+        expect(telegramCalls(lost.fetcher)).toHaveLength(2);
+      } finally { warn.mockRestore(); }
+    });
+    it("never retries other rejections, an unnamed photo, a single photo or a bad index", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      try {
+        for (const [telegram, imageList] of [
+          [{ ok: false, error_code: 400, description: "Bad Request: wrong file identifier/HTTP URL specified" }, images],
+          [{ ok: false, error_code: 400, description: 'Bad Request: failed to send message #2 with the error message "PHOTO_INVALID_DIMENSIONS"' }, images],
+          [{ ok: false, error_code: 400, description: 'Bad Request: failed to send message #9 with the error message "WEBPAGE_CURL_FAILED"' }, images],
+          [{ ok: false, error_code: 429, description: 'Bad Request: failed to send message #2 with the error message "WEBPAGE_CURL_FAILED"' }, images],
+          [{ ok: false, error_code: 400, description: "Bad Request: WEBPAGE_CURL_FAILED" }, images.slice(0, 1)],
+        ] as [Record<string, unknown>, string[]][]) {
+          const { call, fetcher } = setup({ telegram: telegram as { ok: boolean; result: unknown } });
+          expect(await (await call({ ...input, images: imageList })).json()).toEqual({ error: { code: "TELEGRAM_NOTICE_REJECTED" } });
+          expect(telegramCalls(fetcher)).toHaveLength(1);
+        }
+      } finally { warn.mockRestore(); }
+    });
   });
   it("marks a Telegram negative response as a definitive rejection", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});

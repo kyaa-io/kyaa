@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {createGithubClient, noticeBatches, noticeImages, receiptState, REPOSITORY, REPOSITORY_ID, sendNoticeRequest, readNotes} from './deployment-notices.mjs';
+import {createGithubClient, noticeBatches, noticeImages, receiptState, resumeDeliveredBatches, REPOSITORY, REPOSITORY_ID, sendNoticeRequest, readNotes} from './deployment-notices.mjs';
 export const DEV_CHECK_NAME='Telegram deployment notice · DEV';
 export const DEV_ORIGIN='https://dev.kyaa.io';
 export function eligibleDevDeployment(deployment,status){
@@ -33,7 +33,7 @@ export function devNoticeBatches(notes,completedAt){
   return formatDevNotice(batch,completedAt,limit);
  });
 }
-export async function notifyDevDeployment({event,github,send,fetcher=fetch,notes=readNotes}){
+export async function notifyDevDeployment({event,github,send,fetcher=fetch,notes=readNotes,resume}){
  if(event.repository?.id!==REPOSITORY_ID||event.repository.full_name!==REPOSITORY||!eligibleDevDeployment(event.deployment,event.deployment_status))throw new Error('UNTRUSTED_DEV_DEPLOYMENT');
  const d=await github(`/deployments/${event.deployment.id}`),[status]=await github(`/deployments/${event.deployment.id}/statuses?per_page=1`);
  if(!eligibleDevDeployment(d,status)||d.sha!==event.deployment.sha)throw new Error('DEV_DEPLOYMENT_NO_LONGER_SUCCESSFUL');
@@ -46,7 +46,9 @@ export async function notifyDevDeployment({event,github,send,fetcher=fetch,notes
  if(matches.length>1)throw new Error('MULTIPLE_DEV_NOTICE_RECEIPTS_REQUIRE_REVIEW');
  const existing=matches[0],state=receiptState(existing);
  if(state==='sent')return {skipped:'already_sent'};
- if(state==='uncertain')throw new Error('NOTICE_DELIVERY_UNCERTAIN');
+ // Only a named, inspected partial delivery may continue; every other uncertain receipt still blocks.
+ if(state==='uncertain'&&!resume)throw new Error('NOTICE_DELIVERY_UNCERTAIN');
+ if(resume&&state!=='uncertain')throw new Error('RESUME_RECEIPT_NOT_PARTIAL');
  // Compare deployments, not individual commits: a single release may contain many commits.
  let base;
  for(let page=1;!base;page++){
@@ -59,18 +61,19 @@ export async function notifyDevDeployment({event,github,send,fetcher=fetch,notes
   }
  }
  const batches=devNoticeBatches(notes(base,d.sha),status.created_at);
- const claim={name:DEV_CHECK_NAME,head_sha:d.sha,external_id:String(d.id),status:'in_progress',details_url:status.log_url,output:{title:'DEV Telegram delivery reserved',summary:'Do not retry an uncertain delivery.'}};
+ const delivered=resume?[...resumeDeliveredBatches({receipt:existing,batches,inspection:resume})]:[],resumedAfter=delivered.length;
+ const claim={name:DEV_CHECK_NAME,head_sha:d.sha,external_id:String(d.id),status:'in_progress',details_url:status.log_url,output:resume?{title:'DEV Telegram delivery resumed',summary:JSON.stringify({deploymentId:d.id,delivered,batchCount:batches.length,resumedAfter})}:{title:'DEV Telegram delivery reserved',summary:'Do not retry an uncertain delivery.'}};
  const receipt=existing?await github(`/check-runs/${existing.id}`,{method:'PATCH',body:{status:claim.status,output:claim.output}}):await github('/check-runs',{method:'POST',body:claim});
- const delivered=[];let chatId;
+ let chatId;
  try{
-  for(const {text,images} of batches){
+  for(const {text,images} of batches.slice(resumedAfter)){
    const result=await send({site:'dev',deploymentId:d.id,receiptId:receipt.id,text,...(images.length?{images}:{})});
    chatId=result.chatId;
-   delivered.push({text,images,messageId:result.messageId,messageIds:result.messageIds??[result.messageId]});
+   delivered.push({text,images,messageId:result.messageId,messageIds:result.messageIds??[result.messageId],...(result.skippedImages?.length?{skippedImages:result.skippedImages}:{})});
    // Keep confirmed message IDs before the next batch so an uncertain later batch never resends them.
    if(delivered.length<batches.length)await github(`/check-runs/${receipt.id}`,{method:'PATCH',body:{output:{title:'DEV notice partially delivered',summary:JSON.stringify({deploymentId:d.id,delivered,batchCount:batches.length})}}});
   }
-  await github(`/check-runs/${receipt.id}`,{method:'PATCH',body:{status:'completed',conclusion:'success',output:{title:'DEV notice delivered',summary:JSON.stringify({deploymentId:d.id,messageId:delivered[0].messageId,messageIds:delivered.flatMap(b=>b.messageIds),chatId,text:delivered.map(b=>b.text).join('\n\n'),images:delivered.flatMap(b=>b.images),delivered})}}});
+  await github(`/check-runs/${receipt.id}`,{method:'PATCH',body:{status:'completed',conclusion:'success',output:{title:'DEV notice delivered',summary:JSON.stringify({deploymentId:d.id,messageId:delivered[0].messageId,messageIds:delivered.flatMap(b=>b.messageIds),chatId,text:delivered.map(b=>b.text).join('\n\n'),images:delivered.flatMap(b=>b.images),delivered,...(resume?{resumedAfter,inspectedMessageIds:resume.messageIds,inspectionEvidence:resume.evidence}:{})})}}});
   return {sent:true,deploymentId:d.id,messageId:delivered[0].messageId};
  }catch(error){
   const safeToRetry=error.definitelyNotSent&&delivered.length===0;

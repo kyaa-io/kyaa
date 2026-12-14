@@ -187,6 +187,44 @@ export function noticeBatches(notes, completedAt, site = 'kyaa', format = batch 
   return batches.map(batch => ({ text: format(batch), images: noticeImages(batch) }));
 }
 
+/** Operator-typed message IDs: single IDs and `first-last` ranges. A range spans room messages that are not ours, so only its two ends are checked. */
+export function parseInspectedMessageIds(value) {
+  const tokens = String(value ?? '').split(/[\s,]+/).filter(Boolean);
+  if (!tokens.length || tokens.length > 100) throw new Error('RESUME_MESSAGE_IDS_REQUIRED');
+  return tokens.map(token => {
+    const match = /^(\d{1,15})(?:-(\d{1,15}))?$/.exec(token);
+    const first = Number(match?.[1]), last = Number(match?.[2] ?? match?.[1]);
+    if (!match || !Number.isSafeInteger(first) || first <= 0 || last < first || last - first > 1000) throw new Error('RESUME_MESSAGE_IDS_INVALID');
+    return { first, last };
+  });
+}
+
+/**
+ * Batches that already reached the room, taken from a partially delivered receipt, once the operator names the same message IDs.
+ * The planned batches must start with exactly those texts and images, so a resume sends only what follows and never one batch twice.
+ */
+export function resumeDeliveredBatches({ receipt, batches, base, inspection }) {
+  const { messageIds, evidence } = inspection ?? {};
+  if (typeof evidence !== 'string' || evidence.length < 40 || evidence.length > 2000) throw new Error('ROOM_INSPECTION_EVIDENCE_REQUIRED');
+  if (receipt?.status !== 'completed' || receipt.conclusion !== 'action_required') throw new Error('RESUME_RECEIPT_NOT_PARTIAL');
+  let prior;
+  try { prior = JSON.parse(receipt.output?.summary); } catch { prior = null; }
+  const delivered = prior?.delivered;
+  if (!Array.isArray(delivered) || !delivered.length || delivered.length >= batches.length || prior.batchCount !== batches.length) throw new Error('RESUME_RECEIPT_NOT_PARTIAL');
+  if (prior.base !== undefined && prior.base !== base) throw new Error('RESUME_BASE_CHANGED');
+  const confirmed = delivered.map(batch => batch.messageIds ?? [batch.messageId]);
+  const receiptIds = confirmed.flat();
+  if (receiptIds.some(id => !Number.isSafeInteger(id) || id <= 0)) throw new Error('RESUME_RECEIPT_NOT_PARTIAL');
+  const typed = parseInspectedMessageIds(messageIds);
+  const covered = id => typed.some(({ first, last }) => id >= first && id <= last);
+  // Everything the receipt recorded must be confirmed, and every typed entry must start and end on a recorded message.
+  if (!receiptIds.every(covered) || typed.some(({ first, last }) => !receiptIds.includes(first) || !receiptIds.includes(last))) throw new Error('RESUME_MESSAGE_IDS_MISMATCH');
+  delivered.forEach((batch, index) => {
+    if (batch.text !== batches[index].text || JSON.stringify(batch.images ?? []) !== JSON.stringify(batches[index].images)) throw new Error('RESUME_BATCHES_CHANGED');
+  });
+  return delivered;
+}
+
 export async function sendNoticeRequest(body, secret, fetcher = fetch, origin = 'https://kyaa.io') {
   if (!['https://kyaa.io', 'https://dev.kyaa.io'].includes(origin)) throw new Error('UNTRUSTED_NOTICE_ORIGIN');
   let response;
@@ -280,7 +318,7 @@ export function createGithubClient({ token, fetcher = fetch }) {
   };
 }
 
-export async function notifyDeployment({ event, github, send, notes = productionNotes, assertOnMain = sha => git('merge-base', '--is-ancestor', sha, 'origin/main'), fetcher = fetch, assertOnWave = sha => git('merge-base', '--is-ancestor', sha, `origin/${WAVE_BRANCH}`), runUrl }) {
+export async function notifyDeployment({ event, github, send, notes = productionNotes, assertOnMain = sha => git('merge-base', '--is-ancestor', sha, 'origin/main'), fetcher = fetch, assertOnWave = sha => git('merge-base', '--is-ancestor', sha, `origin/${WAVE_BRANCH}`), runUrl, resume }) {
   if (event.repository?.id !== REPOSITORY_ID || !REPOSITORY_PATHS.includes(event.repository.full_name)) return { skipped: 'not_production_success' };
   if (!eligibleNoticeDeployment(event.deployment, event.deployment_status)) {
     if (['AWS production', 'AWS wave production'].includes(event.deployment?.environment)) throw new Error('UNTRUSTED_AWS_DEPLOYMENT');
@@ -327,7 +365,9 @@ export async function notifyDeployment({ event, github, send, notes = production
   const existing = await receiptFor(deployment);
   if (receiptState(existing) === 'superseded') return { skipped: 'already_superseded_by_summary' };
   if (receiptState(existing) === 'sent') return { skipped: 'already_sent' };
-  if (receiptState(existing) === 'uncertain') throw new Error('NOTICE_DELIVERY_UNCERTAIN: inspect the Telegram room before retrying');
+  // Only a named, inspected partial delivery may continue; every other uncertain receipt still blocks.
+  if (receiptState(existing) === 'uncertain' && !resume) throw new Error('NOTICE_DELIVERY_UNCERTAIN: inspect the Telegram room before retrying');
+  if (resume && receiptState(existing) !== 'uncertain') throw new Error('RESUME_RECEIPT_NOT_PARTIAL');
 
   let base;
   for (let page = 1; !base; page++) {
@@ -346,16 +386,18 @@ export async function notifyDeployment({ event, github, send, notes = production
   const pendingNotes = notes(base, deployment.sha);
   if (!pendingNotes.length) return { skipped: 'no_new_changes_to_announce' };
   const batches = noticeBatches(pendingNotes, status.created_at, wave ? 'wave' : 'kyaa');
+  const delivered = resume ? [...resumeDeliveredBatches({ receipt: existing, batches, base, inspection: resume })] : [];
+  const resumedAfter = delivered.length;
   const claim = { name: checkName, head_sha: deployment.sha, external_id: String(deployment.id), status: 'in_progress', details_url: runUrl,
-    output: { title: 'Telegram delivery reserved', summary: 'Automatic retry is blocked until this receipt has a definitive outcome.' } };
+    output: resume ? { title: 'Telegram delivery resumed', summary: JSON.stringify({ deploymentId: deployment.id, base, delivered, batchCount: batches.length, resumedAfter }) }
+      : { title: 'Telegram delivery reserved', summary: 'Automatic retry is blocked until this receipt has a definitive outcome.' } };
   const receipt = existing
     ? await github(`/check-runs/${existing.id}`, { method: 'PATCH', body: { status: claim.status, details_url: claim.details_url, output: claim.output } })
     : await github('/check-runs', { method: 'POST', body: claim });
-  const delivered = [];
   try {
-    for (const { text, images } of batches) {
+    for (const { text, images } of batches.slice(resumedAfter)) {
       const result = await send({ ...(wave ? { site: 'wave' } : {}), deploymentId: deployment.id, receiptId: receipt.id, text, ...(images.length ? { images } : {}) });
-      delivered.push({ text, images, messageId: result.messageId, messageIds: result.messageIds ?? [result.messageId] });
+      delivered.push({ text, images, messageId: result.messageId, messageIds: result.messageIds ?? [result.messageId], ...(result.skippedImages?.length ? { skippedImages: result.skippedImages } : {}) });
       // Preserve confirmed message IDs before attempting another batch.
       if (delivered.length < batches.length) await github(`/check-runs/${receipt.id}`, { method: 'PATCH', body: {
         output: { title: 'Telegram notice partially delivered', summary: JSON.stringify({ deploymentId: deployment.id, base, delivered, batchCount: batches.length }) } } });
@@ -363,7 +405,8 @@ export async function notifyDeployment({ event, github, send, notes = production
     await github(`/check-runs/${receipt.id}`, { method: 'PATCH', body: { status: 'completed', conclusion: 'success',
       output: { title: 'Telegram notice delivered', summary: JSON.stringify({ messageId: delivered[0].messageId,
         messageIds: delivered.flatMap(batch => batch.messageIds), chatId: -5187701508, deploymentId: deployment.id, base,
-        text: delivered.map(batch => batch.text).join('\n\n'), images: delivered.flatMap(batch => batch.images), delivered }) } } });
+        text: delivered.map(batch => batch.text).join('\n\n'), images: delivered.flatMap(batch => batch.images), delivered,
+        ...(resume ? { resumedAfter, inspectedMessageIds: resume.messageIds, inspectionEvidence: resume.evidence } : {}) }) } } });
     return { sent: true, deploymentId: deployment.id, messageId: delivered[0].messageId };
   } catch (error) {
     const safeToRetry = error.definitelyNotSent && delivered.length === 0;
