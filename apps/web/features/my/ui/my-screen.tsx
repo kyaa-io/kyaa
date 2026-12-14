@@ -59,6 +59,7 @@ import { useFanpageResource } from "../../fanpage/ui/use-fanpage-resource";
 import { levelLabel } from "../../passport/domain/passport-read-model";
 import { mySummaryPath, mySummarySchema, prioritizeReservedLives, type MySummary } from "../domain/my-summary";
 import { FanHeading, FanSectionHeader } from "../../../components/fan-ui/fan-heading";
+import { FanNumber } from "../../../components/fan-ui/fan-number";
 
 import { fanStageLabel } from "../../rewards/domain/fan-stage";
 import { FAN_TICKET_CREATOR_SLUGS } from "@/features/tickets/domain/fan-ticket-activity";
@@ -512,7 +513,7 @@ function FanGrade({ creator, locale }: { creator: PassportCreator; locale: FanLo
   const stage = creator.passport.stageProgress;
   const currentLabel = stage ? fanStageLabel(locale, stage.current) : levelLabel(locale, creator.passport.tier);
   return <div className={styles.fanGrade}>
-    <div className={styles.gradeIdentity}><FanTierBadge tier={creator.passport.tier} stageKey={stage?.current.key} locale={locale} size={88}/><div><strong>{currentLabel}</strong><TierGuideInfo locale={locale}/></div></div>
+    <div className={styles.gradeIdentity}><FanTierBadge tier={creator.passport.tier} stageKey={stage?.current.key} locale={locale} size={88}/><div><FanHeading as="h2">{currentLabel}</FanHeading><TierGuideInfo locale={locale}/></div></div>
 
   </div>;
 }
@@ -555,7 +556,7 @@ function ReservedLiveSection({events,history,locale,onStartReached}:{events:MySu
  const t=copy[locale];
  const [otherOpen,setOtherOpen]=useState(false);
  const formatDate=(value:string)=>new Intl.DateTimeFormat(locale,{ calendar: "gregory",dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Seoul"}).format(new Date(value));
- const row=(event:MySummary["live"]["upcoming"][number],active=true)=><Link href={`/live/${event.slug}?locale=${locale}` as Route} key={event.id}><time className={styles.liveDate} dateTime={event.startsAt}><span>{new Intl.DateTimeFormat(locale, { calendar: "gregory", month:"short", timeZone:"Asia/Seoul" }).format(new Date(event.startsAt))}</span><b>{new Intl.DateTimeFormat("en-US", { calendar: "gregory", day:"numeric", timeZone:"Asia/Seoul" }).format(new Date(event.startsAt))}</b></time><div><strong>{event.title}</strong><span>{formatDate(event.startsAt)} KST</span><MyLiveCountdown event={event} locale={locale} active={active} onStartReached={onStartReached}/></div><ArrowRight/></Link>;
+ const row=(event:MySummary["live"]["upcoming"][number],active=true)=><Link href={`/live/${event.slug}?locale=${locale}` as Route} key={event.id}><time className={styles.liveDate} dateTime={event.startsAt}><span>{new Intl.DateTimeFormat(locale, { calendar: "gregory", month:"short", timeZone:"Asia/Seoul" }).format(new Date(event.startsAt))}</span><FanNumber value={Number(new Intl.DateTimeFormat("en-US", { calendar: "gregory", day:"numeric", timeZone:"Asia/Seoul" }).format(new Date(event.startsAt)))} size="lg" locale="en-US"/></time><div><strong>{event.title}</strong><span>{formatDate(event.startsAt)} KST</span><MyLiveCountdown event={event} locale={locale} active={active} onStartReached={onStartReached}/></div><ArrowRight/></Link>;
  return <FanSurface appearance="plain" className={styles.section} id="my-reserved-live" tabIndex={-1} aria-label={t.live}>
   <SectionTitle title={t.live} href={`/live?locale=${locale}`} action={t.allLive}/>
   {events.length?<div className={`${styles.rows} ${styles.reservedRows}`}>{row(events[0])}</div>:<Empty text={t.noLive} href={`/live?locale=${locale}`} action={t.browseLive}/>}

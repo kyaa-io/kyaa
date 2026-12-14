@@ -119,8 +119,7 @@
 .creator > div > span:last-child > span { display:inline-flex; flex:none; align-items:center; justify-content:center; padding:0; line-height:0; }
 .reservedRows>a { grid-template-columns:64px minmax(0,1fr) 24px; gap:var(--space-4); }
 .liveDate { display:grid; align-content:center; justify-items:center; gap:var(--space-1); width:64px; min-height:76px; border:1px solid var(--color-line); border-radius:var(--radius-media); font-variant-numeric:tabular-nums; }
-.liveDate span { color:var(--color-muted); font-size:12px; }
-.liveDate b { font-size:28px; line-height:1; }
+.liveDate>span:first-child { color:var(--color-muted); font-size:12px; }
 .activityMark { border-radius:10px; display:grid; place-items:center; width:32px; height:40px; color:var(--color-muted); }
 .activityMark svg { width:20px; height:20px; }
 .activityMark > span { color:inherit; }
@@ -212,7 +211,6 @@
 .gradeIcon[data-tier="Diamond"] { color:var(--color-accent); }
 .gradeIdentity>div { display:grid; gap:var(--space-1); }
 .gradeIdentity span { color:var(--color-muted); font-size:var(--fan-metadata-size); }
-.gradeIdentity strong { font-size:30px; line-height:1.15; letter-spacing:-.04em; }
 .gradeIdentity p { margin:0; color:var(--color-muted); font-size:var(--fan-metadata-size); line-height:var(--fan-body-leading); }
 .majorGoal { margin:2px 0 0; color:var(--color-muted); font-size:12px; line-height:1.45; text-align:right; overflow-wrap:anywhere; }
 .nextAction button { width:fit-content; min-height:44px; padding:0; border:0; background:transparent; color:var(--my-accent-ink); font:inherit; font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); text-decoration:underline; cursor:pointer; }
@@ -241,7 +239,6 @@
   .favoriteSelector :is(img,[data-creator-image-frame]) { width:40px; height:40px; }
   .gradeIdentity { grid-template-columns:76px minmax(0,1fr); }
   .gradeIdentity>img,.gradeIcon { width:76px; height:76px; }
-  .gradeIdentity strong { font-size:27px; }
 }
 
 /* MY: account shortcuts, then one selected-favorite surface, then owner-wide records. */

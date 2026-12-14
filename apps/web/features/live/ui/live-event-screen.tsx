@@ -75,6 +75,7 @@ import {
 } from "@/components/fan-ui/fan-action";
 import { FanActivityCompletionSummary } from "@/components/fan-ui/fan-activity-completion-summary";
 import { EventPhoto } from "@/components/fan-ui/event-photo";
+import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { CreatorAvatar } from "@/components/fan-ui/creator-avatar";
 import { FanMotionIcon } from "@/components/fan-ui/fan-motion-icon";
 import { ActivePreviewVideo } from "@/components/active-preview-video";
@@ -1286,7 +1287,7 @@ export function LiveEventScreen({
         <div className={styles.page}>
         <FanContentContainer as="main" id="live-detail-main" className={styles.error} tabIndex={-1} role="alert">
           <Radio aria-hidden="true" />
-          <h1>{view.notFound ? c.notFound : c.loadError}</h1>
+          <FanHeading as="h1">{view.notFound ? c.notFound : c.loadError}</FanHeading>
           <p>{c.loadErrorHelper}</p>
           {!view.notFound && (
             <button type="button" onClick={() => void load()}>

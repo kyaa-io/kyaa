@@ -11,6 +11,7 @@ import { RotateCcw, Ticket } from "lucide-react";
 import { FanBackAction } from "@/components/fan-ui/fan-back-action";
 import { FanAppFrame, FanContentContainer, type FanLocale } from "@/components/fan-shell/fan-app-shell";
 import { FanAction } from "@/components/fan-ui/fan-action";
+import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { useByUsSession } from "@/components/byus-session-provider";
 import { useOwnedFanResource } from "@/components/fan-ui/use-owned-fan-resource";
 import { parseFanTicketActivity, type FanTicketActivity } from "../domain/fan-ticket-activity";
@@ -83,7 +84,7 @@ export function FanTicketHistoryScreen({ creatorSlug, creatorName, locale }: { c
   const ko = locale === "ko";
   return <FanAppFrame locale={locale} mainId="ticket-history-main"><FanContentContainer as="main" id="ticket-history-main" className={styles.page} tabIndex={-1}>
     <FanBackAction locale={locale} fallbackHref={`/${creatorSlug}?locale=${locale}`} className={styles.back} />
-    <header className={styles.header}><div><p>KYAA RAFFLE TICKETS</p><h1>{locale === "ko" ? "내 응모권 내역" : translate(locale, localizedMessages.m3a9cb21c4224, "My ticket history")}</h1></div><div className={styles.balance}><Ticket aria-hidden="true" /><span>{locale === "ko" ? "보유 응모권" : translate(locale, localizedMessages.m9b707fe509da, "Available tickets")}</span><strong>{auth.ready && !auth.authenticated ? <FanLockedValue locale={locale} /> : <>{current?.balance.toLocaleString(locale) ?? "—"}{ko && current ? "장" : ""}</>}</strong></div></header>
+    <header className={styles.header}><div><p>KYAA RAFFLE TICKETS</p><FanHeading as="h1">{locale === "ko" ? "내 응모권 내역" : translate(locale, localizedMessages.m3a9cb21c4224, "My ticket history")}</FanHeading></div><div className={styles.balance}><Ticket aria-hidden="true" /><span>{locale === "ko" ? "보유 응모권" : translate(locale, localizedMessages.m9b707fe509da, "Available tickets")}</span><strong>{auth.ready && !auth.authenticated ? <FanLockedValue locale={locale} /> : <>{current?.balance.toLocaleString(locale) ?? "—"}{ko && current ? "장" : ""}</>}</strong></div></header>
     {auth.ready && auth.authenticated ? <FanTicketGuide creatorSlug={creatorSlug} creatorName={creatorName} locale={locale} /> : null}
     {!auth.ready || !session.ready || (auth.authenticated && (!identityStable || (resource.state.status === "loading" && safePages.length === 0))) ? <p className={styles.state} role="status">{locale === "ko" ? "응모권 내역을 확인하고 있어요." : translate(locale, localizedMessages.m1fefe326893c, "Loading ticket history.")}</p>
       : !auth.authenticated ? <section className={styles.history} aria-labelledby="ticket-history-heading"><div className={styles.sectionHeading}><h2 id="ticket-history-heading">{locale === "ko" ? "활동 내역" : translate(locale, localizedMessages.m7548b482da0c, "Activity")}</h2><FanSectionLink href={`/c/${creatorSlug}/raffles?locale=${locale}`}>{locale === "ko" ? "래플 보러 가기" : translate(locale, localizedMessages.mc36e041e627b, "Browse raffles")}</FanSectionLink></div><div className={styles.guestStack}><FanLockedRows rows={3} /><GuestLoginAction locale={locale} returnTo={`/c/${creatorSlug}/tickets?locale=${locale}`} variant="primary" fullWidth /></div></section>

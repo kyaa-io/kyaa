@@ -65,6 +65,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | 화면 제목 h1 | 26 / 26 | 800 | 1.2, 자간 -.03em | `--fan-h1-size` `--fan-heading-weight` `--fan-heading-leading` `--fan-heading-tracking` | `FanHeading as="h1"` |
 | 구역 제목 h2·h3 | 18 / 18 | 700 | 1.2 | `--fan-section-size` `--fan-section-weight` | `FanHeading` |
 | 글 상세 제목·대화상자 제목 | 18 | 700 | 1.2 | 구역 제목과 같음 | `FanHeading`, `FanDialog` |
+| 캠페인 배너 제목(팬페이지 응원 이벤트 `.promotionHeading`, 뱅크시 `.banner`, 모임 `today-fanpage-banner`) | 26 / 26 | 800 | 1.2, 자간 -.03em | 화면 제목과 같음 | `FanHeading variant="personal-page"` |
 | 카드·행 제목, 항목 이름 | 16 | 700 | 1.5 | `--fan-item-title-size` `--fan-item-title-weight` | `FanText role="item"` |
 | 글 행 제목(사람이 쓴 글) | 16 | 400(공지 행 700) | 1.5 | `--fan-item-title-size` `--fan-body-weight` | `FanPostRow`, `FanText role="row-title"` |
 | 본문 | 16 | 400 | 1.5 | `--fan-body-size` | `FanText role="body"` |
@@ -80,6 +81,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | 캘린더 | 월 20(압축 16)·날짜 14·메타 12·일정 14 | 부품 | — | `--fan-calendar-*` | 캘린더 부품 |
 
 - 위계는 4단: 화면 제목 26 > 구역 제목 18 > 카드·행 제목 16 > 라벨·메타 13·12. 한 부품 안 글자 크기는 3단까지.
+- 캠페인 배너 제목(감독 12/15)은 앱 탭 화면에 `FanDisplay`를 쓰지 못하는 규칙(7절 `FanDisplay`) 때문에 `FanHeading variant="personal-page"` 26/800을 쓴다. 팬페이지 응원 이벤트·뱅크시 배너 제목은 화면 제목 단계이며, 같은 패턴이 `features/groups/ui/today-fanpage-banner.tsx`에 있다. 같은 `PromotionContent`가 안내창(`role="dialog"`) 안에 놓이면 대화상자 규칙에 따라 `variant="standard"` 18/700이다(응원 이벤트 `modal`, 뱅크시 `CampaignCopy modal`). 새 크기·토큰은 없다.
 - 숫자는 모두 `tabular-nums`. 참여 수는 1만 이상 `12K`, 내 자산·금액은 전체 자릿수. 날짜는 `11. 08. 13:47`(피드) / `2026.11.08`(거래·공지), 상대 시간 금지. 예외: 팬 글 댓글·응원 답글·모임 댓글·공지 댓글 이름 줄의 짧은 시각(7일 안 "3분"·"2시간"·"3일", 그 뒤 숫자 날짜 "11/28"·"25.11.28", `CommentTime` 한 곳, 아래 `댓글 이름 줄` 행, FB-1207 12/08). 예외: 라이브 일정 상세의 시작 전 남은 시간(`시작까지 2일 4시간`, 마지막 하루는 `03:12:45` 초 단위)은 시작 시각 아래 한 줄로 둔다(LIVE-SCHEDULE-DETAIL 시안 기준, 12/04).
 - 폐기(새로 쓰지 않음): `--fan-heading-size(-wide)` 20/24, `--fan-description-leading/-weight`, `--fan-aside-title-*`, `--fan-personal-section-*`, `--fan-event-catalog-title-size`, `--fan-heading-editorial-weight`. 굵기 500·550·650·850, 정적 글꼴 `Pretendard UI *`.
 

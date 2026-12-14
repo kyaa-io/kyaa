@@ -285,7 +285,7 @@ describe("unified MY hub", () => {
     const { container } = render(<MyScreen locale="ko" />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Elina" }));
-    expect(screen.getByText("골드 Ⅱ", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByText("골드 Ⅱ", { selector: "h2" })).toBeInTheDocument();
     expect([...container.querySelectorAll("img")].some((image) => decodeURIComponent(image.src).includes("/emblem-v2/badge/gold-2.webp"))).toBe(true);
     expect(fetcher.mock.calls.some(([url]) => String(url) === "/api/me/summary?locale=ko&tierStages=1&hearts=1&gifts=1&operator=1")).toBe(true);
   });
