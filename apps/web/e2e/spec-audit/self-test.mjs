@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+// UI-SPEC-AUDIT-1214 — 측정 규칙 시험: 서버·DB 없이 시험 화면(setContent)에 잡아야 할 것과 잡지 말아야 할 것을 넣고 확인한다.
+//   node apps/web/e2e/spec-audit/self-test.mjs
+import { chromium } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { findHeadlessShell } from "./browser.mjs";
+import { SPEC } from "./spec.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const MEASURE = readFileSync(path.join(here, "measure.js"), "utf8");
+const ICON = (c = "") => `<svg class="${c}" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg>`;
+
+const HTML = `<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;font:16px/1.5 sans-serif}
+.row{display:flex;align-items:center;margin:8px}
+.ok4 svg{margin-right:4px}.ok8 svg{margin-right:8px}.bad6 svg{margin-right:6px}.touch svg{margin-right:0}.mixA svg{margin-right:4px}.mixB svg{margin-right:8px}
+.off{align-items:flex-start}.off svg{margin-top:6px;margin-right:4px}
+.btn{display:inline-block;height:36px;width:80px;border:0;font-size:14px;padding:0}
+.btn44{height:44px;width:80px}
+.btn36hit{position:relative;height:36px;width:80px;border:0;font-size:14px;padding:0}
+.btn36hit::after{content:"";position:absolute;inset:-4px 0}
+.clip{width:60px;overflow:hidden;white-space:nowrap;font-size:16px}
+.ellipsis{width:60px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px}
+.clamp{width:120px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px}
+.stack{position:relative;height:40px}.stack span{position:absolute;left:0;top:0}.stack span+span{top:6px}
+.wide{width:600px;height:10px;background:#ccc}
+.carousel{position:relative;width:200px}.carousel a{position:relative;display:inline-block;width:100px;height:44px}.carousel button{position:absolute;right:0;top:0;width:44px;height:44px}
+.card{padding:16px;border:1px solid #ddd;margin:4px}
+.card.odd{padding:12px}
+.fixed{position:fixed;bottom:0;left:0;right:0;height:40px;background:#fff}
+</style></head><body>
+<div class="row ok4" id="ok4">${ICON()}<span>4px 정상</span></div>
+<div class="row ok8" id="ok8">${ICON()}<span>8px 정상</span></div>
+<div class="row bad6" id="bad6">${ICON()}<span>6px 위반</span></div>
+<div class="row touch" id="touch0">${ICON()}<span>붙음</span></div>
+<div class="row mixA"><i class="grp">${ICON()}<span>같은 묶음 4</span></i></div>
+<div class="row mixB"><i class="grp">${ICON()}<span>같은 묶음 8</span></i></div>
+<div class="row off" id="off">${ICON()}<span>세로 어긋남</span></div>
+<div style="font-size:17px" id="font17">17px 글자</div>
+<div style="font-size:16px" id="font16">16px 글자</div>
+<h2 style="font-size:29px" id="hero">히어로 제목 29px</h2>
+<div><button class="btn" id="b36">36 버튼</button> <button class="btn btn44" id="b44">44 버튼</button> <button class="btn36hit" id="b36hit">늘림 버튼</button></div>
+<p>문장 속 <a href="#x" id="inline">글자 링크</a> 는 면제</p>
+<div class="clip" id="clip">이 글자는 잘려서 보이지 않는 긴 글</div>
+<div class="ellipsis" id="ell">이 글자는 말줄임으로 줄어드는 긴 글</div>
+<div class="clamp" id="clamp">두 줄까지만 보이고 나머지는 줄임표로 접히는 아주 긴 문장이 여기 있습니다 계속 길게 이어집니다 정말로 길게</div>
+<div class="stack"><span id="t1">겹치는 글자 하나</span><span id="t2">겹치는 글자 둘</span></div>
+<div class="carousel"><a href="#a" id="slide">슬라이드</a><button id="arrow" aria-label="다음">›</button></div>
+<div class="card" data-fan-surface-card data-tone="plain" data-appearance="list">카드</div>
+<div class="card" data-fan-surface-card data-tone="plain" data-appearance="list">카드</div>
+<div class="card odd" data-fan-surface-card data-tone="plain" data-appearance="list" id="oddcard">카드(안쪽 12)</div>
+<div class="wide" id="over"></div>
+<div class="fixed">고정 바</div>
+</body></html>`;
+
+const checks = [];
+const expect = (name, cond, extra = "") => checks.push({ name, ok: !!cond, extra });
+
+const browser = await chromium.launch({ executablePath: findHeadlessShell() });
+const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+await page.setContent(HTML);
+await page.addScriptTag({ content: MEASURE });
+const found = await page.evaluate((o) => window.__specAudit.run(o), SPEC);
+found.push(...(await page.evaluate((o) => window.__specAudit.touchTargets(o), SPEC)));
+const has = (rule, re) => found.some((f) => f.rule === rule && re.test(`${f.summary} ${f.detail}`));
+const hasNot = (rule, re) => !has(rule, re);
+
+expect("글자 17px 는 위계 밖으로 잡힌다", has("font-size", /17px/));
+expect("글자 16px·히어로 29px 는 잡지 않는다", hasNot("font-size", /\b16px/) && hasNot("font-size", /29px/));
+expect("아이콘 간격 6px 는 4px 단위 밖으로 잡힌다", has("icon-gap", /6px/));
+expect("아이콘이 글자에 붙으면(0px) 잡힌다", has("icon-gap", /붙음/));
+expect("4px·8px 간격은 잡지 않는다", hasNot("icon-gap", /(^|[^0-9.])(4|8)px \(/));
+expect("같은 컴포넌트에서 4px·8px 가 섞이면 잡힌다", found.some((f) => f.rule === "icon-gap-mixed"));
+expect("아이콘-글자 세로 중심이 2px 이상 어긋나면 잡힌다", found.some((f) => f.rule === "icon-align"));
+expect("36×80 버튼은 누르는 영역 미달로 잡힌다", has("touch-target", /36 버튼/));
+expect("44 버튼은 잡지 않는다", hasNot("touch-target", /44 버튼/));
+expect("::after 로 44 까지 늘린 36 버튼은 잡지 않는다", hasNot("touch-target", /늘림 버튼/));
+expect("문장 속 글자 링크는 잡지 않는다", hasNot("touch-target", /글자 링크/));
+expect("잘린 글자(overflow hidden, 말줄임 아님)는 잡힌다", has("text-clipped", /이 글자는 잘려서/));
+expect("말줄임·line-clamp 는 잡지 않는다", hasNot("text-clipped", /말줄임으로|두 줄까지만/));
+expect("글자끼리 겹치면 잡힌다", has("overlap-text", /겹치는 글자/));
+expect("캐러셀 화살표(absolute)는 겹침으로 잡지 않는다", hasNot("overlap-ui", /슬라이드|다음/));
+expect("고정 바는 겹침 대상이 아니다", hasNot("overlap-text", /고정 바/));
+expect("페이지 가로 넘침(600px 상자)이 잡힌다", found.some((f) => f.rule === "h-overflow"));
+expect("같은 카드인데 안쪽 여백이 다르면 잡힌다", has("role-mismatch", /card.*padding/));
+const ok = checks.every((c) => c.ok);
+for (const c of checks) console.log(`${c.ok ? "통과" : "실패"} — ${c.name}${c.ok ? "" : ` ${c.extra}`}`);
+if (!ok) console.log(JSON.stringify(found.map((f) => `${f.rule}: ${f.summary} [${f.detail}]`), null, 1));
+await browser.close();
+console.log(`self-test: ${checks.filter((c) => c.ok).length}/${checks.length} 통과`);
+process.exit(ok ? 0 : 1);
