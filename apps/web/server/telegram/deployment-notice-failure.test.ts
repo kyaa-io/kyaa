@@ -14,7 +14,7 @@ const receipt = { id: 200, head_sha: SHA, external_id: "100", app: { slug: "gith
 
 type Failure = Response | Error | "not-json";
 // Every lookup answers correctly unless `fail` names that lookup: a path fragment mapped to the failure to inject.
-function setup({ site = "dev", fail = {} as Record<string, Failure | ((call: number) => Failure | undefined)>, githubToken = undefined as string | undefined } = {}) {
+function setup({ site = "dev", fail = {} as Record<string, Failure | ((call: number) => Failure | undefined)>, githubToken = undefined as string | undefined, notFoundRetryDelayMs = 0 } = {}) {
   const calls: Record<string, number> = {};
   const dev = site === "dev";
   const fetcher = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
@@ -43,7 +43,7 @@ function setup({ site = "dev", fail = {} as Record<string, Failure | ((call: num
     if (path.includes("/api/health/live")) return Response.json({ status: "ok", revision: SHA });
     return Response.json({ id: 100, sha: SHA, environment: dev ? "AWS dev" : "AWS production", creator: { login: "github-actions[bot]" }, payload: dev ? devPayload : prodPayload });
   });
-  const handler = createDeploymentNoticeHandler({ secret: "operator", botToken: BOT, githubToken, fetcher: fetcher as typeof fetch });
+  const handler = createDeploymentNoticeHandler({ secret: "operator", botToken: BOT, githubToken, fetcher: fetcher as typeof fetch, notFoundRetryDelayMs });
   const call = async (images?: string[]) => {
     const response = await handler(new Request("https://dev.kyaa.io/api/internal/telegram/deployment-notices", {
       method: "POST", headers: { authorization: "Bearer operator", "content-type": "application/json" },
@@ -83,10 +83,10 @@ describe("DEPLOYMENT_VERIFICATION_UNAVAILABLE names the failed lookup", () => {
   afterEach(() => vi.restoreAllMocks());
   const cases: Array<[string, Parameters<typeof setup>[0], Record<string, unknown>]> = [
     ["repository 404", { fail: { "/repositories/": new Response("{}", { status: 404 }) } }, { step: "repository", kind: "http", status: 404, rateLimited: false }],
-    ["deployment 404", { fail: { "=/deployments/100": new Response("{}", { status: 404 }) } }, { step: "deployment", kind: "http", status: 404, rateLimited: false }],
+    ["deployment 404", { fail: { "=/deployments/100": new Response("{}", { status: 404 }) } }, { step: "deployment", kind: "http", status: 404, rateLimited: false, retried: true }],
     ["statuses rate limit 403", { fail: { "/statuses?": new Response("{}", { status: 403, headers: { "x-ratelimit-remaining": "0" } }) } }, { step: "statuses", kind: "http", status: 403, rateLimited: true }],
     ["statuses 429 rate limit", { fail: { "/statuses?": new Response("{}", { status: 429, headers: { "x-ratelimit-remaining": "0" } }) } }, { step: "statuses", kind: "http", status: 429, rateLimited: true }],
-    ["receipt 404", { fail: { "/check-runs/": new Response("{}", { status: 404 }) } }, { step: "receipt", kind: "http", status: 404, rateLimited: false }],
+    ["receipt 404", { fail: { "/check-runs/": new Response("{}", { status: 404 }) } }, { step: "receipt", kind: "http", status: 404, rateLimited: false, retried: true }],
     ["403 that is not a rate limit", { fail: { "/check-runs/": new Response("{}", { status: 403, headers: { "x-ratelimit-remaining": "42" } }) } }, { step: "receipt", kind: "http", status: 403, rateLimited: false }],
     ["receipt timeout", { fail: { "/check-runs/": new DOMException("signal timed out", "TimeoutError") } }, { step: "receipt", kind: "timeout", rateLimited: false }],
     ["receipt network error", { fail: { "/check-runs/": new TypeError("fetch failed") } }, { step: "receipt", kind: "network", rateLimited: false }],
@@ -94,6 +94,7 @@ describe("DEPLOYMENT_VERIFICATION_UNAVAILABLE names the failed lookup", () => {
     ["run 502", { fail: { "/actions/runs/": new Response("{}", { status: 502 }) } }, { step: "run", kind: "http", status: 502, rateLimited: false }],
     ["health timeout", { fail: { "/api/health/live": new DOMException("signal timed out", "TimeoutError") } }, { step: "health", kind: "timeout", rateLimited: false }],
     ["health broken JSON", { fail: { "/api/health/live": "not-json" } }, { step: "health", kind: "json", status: 200, rateLimited: false }],
+    ["statuses 404 twice", { fail: { "/statuses?": new Response("{}", { status: 404 }) } }, { step: "statuses", kind: "http", status: 404, rateLimited: false, retried: true }],
     ["compare 404", { site: "kyaa", fail: { "/compare/": new Response("{}", { status: 404 }) } }, { step: "compare", kind: "http", status: 404, rateLimited: false }],
   ];
   for (const [label, config, expected] of cases) {
@@ -143,5 +144,102 @@ describe("DEPLOYMENT_VERIFICATION_UNAVAILABLE names the failed lookup", () => {
     expect(result.status).toBe(409);
     expect(result.body).toEqual({ error: { code: "DEPLOYMENT_NOT_READY" } });
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe("one second lookup after a 404 for the deployment, its statuses and the receipt", () => {
+  afterEach(() => vi.useRealTimers());
+  const lookupsOf = (fetcher: ReturnType<typeof setup>["fetcher"], fragment: string) =>
+    github(fetcher).filter(([url]) => (fragment.startsWith("=") ? String(url).endsWith(fragment.slice(1)) : String(url).includes(fragment))).length;
+
+  it("passes when the first read is 404 and the second is 200, and records the second lookup in the response and the log", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { call, fetcher } = setup({ githubToken: TOKEN, fail: { "/check-runs/": call => call === 1 ? new Response("{}", { status: 404 }) : undefined } });
+    const result = await call() as { status: number; body: Record<string, unknown> };
+    expect(result.status).toBe(200);
+    expect(result.body).toMatchObject({ ok: true, messageId: 321, lookupRetried: [{ step: "receipt", status: 404 }] });
+    expect(lookupsOf(fetcher, "/check-runs/")).toBe(2);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith("DEPLOYMENT_VERIFICATION_RETRIED", { retried: [{ step: "receipt", status: 404 }] });
+    expect(JSON.stringify([result.body, warn.mock.calls])).not.toContain(TOKEN);
+  });
+
+  it("retries the deployment and its statuses the same way and records each", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { call, fetcher } = setup({ fail: {
+      "=/deployments/100": call => call === 1 ? new Response("{}", { status: 404 }) : undefined,
+      "/statuses?": call => call === 1 ? new Response("{}", { status: 404 }) : undefined,
+    } });
+    const result = await call() as { status: number; body: Record<string, unknown> };
+    expect(result.status).toBe(200);
+    expect(result.body.lookupRetried).toEqual([{ step: "deployment", status: 404 }, { step: "statuses", status: 404 }]);
+    expect(lookupsOf(fetcher, "=/deployments/100")).toBe(2);
+    expect(lookupsOf(fetcher, "/statuses?")).toBe(2);
+  });
+
+  it("answers 503 with step, status and retried after two 404s, and asks exactly twice", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { call, fetcher } = setup({ fail: { "/check-runs/": new Response("{}", { status: 404 }) } });
+    const result = await call();
+    expect(result.status).toBe(503);
+    expect(result.body).toEqual({ error: { code: "DEPLOYMENT_VERIFICATION_UNAVAILABLE", step: "receipt", kind: "http", status: 404, rateLimited: false, retried: true } });
+    expect(lookupsOf(fetcher, "/check-runs/")).toBe(2);
+    expect(warn).toHaveBeenCalledWith("DEPLOYMENT_VERIFICATION_UNAVAILABLE", { step: "receipt", kind: "http", status: 404, rateLimited: false, retried: true });
+    expect(fetcher.mock.calls.some(([url]) => String(url).includes("api.telegram.org"))).toBe(false);
+  });
+
+  for (const [label, failure, expected] of [
+    ["403 rate limit", new Response("{}", { status: 403, headers: { "x-ratelimit-remaining": "0" } }), { status: 403, rateLimited: true }],
+    ["429", new Response("{}", { status: 429, headers: { "x-ratelimit-remaining": "0" } }), { status: 429, rateLimited: true }],
+    ["500", new Response("{}", { status: 500 }), { status: 500, rateLimited: false }],
+    ["502", new Response("{}", { status: 502 }), { status: 502, rateLimited: false }],
+  ] as const) {
+    it(`does not look again after a ${label}`, async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const { call, fetcher } = setup({ fail: { "/check-runs/": failure } });
+      const result = await call();
+      expect(result.status).toBe(503);
+      expect(result.body.error).toEqual({ code: "DEPLOYMENT_VERIFICATION_UNAVAILABLE", step: "receipt", kind: "http", ...expected });
+      expect(lookupsOf(fetcher, "/check-runs/")).toBe(1);
+    });
+  }
+
+  it("does not look again after a timeout, a network error or broken JSON", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    for (const failure of [new DOMException("signal timed out", "TimeoutError"), new TypeError("fetch failed"), "not-json" as const]) {
+      const { call, fetcher } = setup({ fail: { "/check-runs/": failure } });
+      expect((await call()).status).toBe(503);
+      expect(lookupsOf(fetcher, "/check-runs/")).toBe(1);
+    }
+  });
+
+  it("does not look again after a 404 from any other lookup (repository, run, compare, health)", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const cases: Array<[string, Parameters<typeof setup>[0], string]> = [
+      ["repository", { fail: { "/repositories/": new Response("{}", { status: 404 }) } }, "/repositories/"],
+      ["run", { fail: { "/actions/runs/": new Response("{}", { status: 404 }) } }, "/actions/runs/"],
+      ["compare", { site: "kyaa", fail: { "/compare/": new Response("{}", { status: 404 }) } }, "/compare/"],
+      ["health", { fail: { "/api/health/live": new Response("{}", { status: 404 }) } }, "/api/health/live"],
+    ];
+    for (const [step, config, fragment] of cases) {
+      const { call, fetcher } = setup(config);
+      const result = await call();
+      expect(result.status, step).toBe(step === "health" ? 409 : 503);
+      if (step !== "health") expect(result.body.error, step).toMatchObject({ step, status: 404 });
+      if (step !== "health") expect(result.body.error, step).not.toHaveProperty("retried");
+      expect(fetcher.mock.calls.filter(([url]) => String(url).includes(fragment)).length, step).toBe(1);
+    }
+  });
+
+  it("waits the configured delay once before the second lookup, using a fake clock", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { call, fetcher } = setup({ notFoundRetryDelayMs: 1500, fail: { "/check-runs/": call => call === 1 ? new Response("{}", { status: 404 }) : undefined } });
+    const pending = call();
+    await vi.advanceTimersByTimeAsync(1499);
+    expect(lookupsOf(fetcher, "/check-runs/")).toBe(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect((await pending).status).toBe(200);
+    expect(lookupsOf(fetcher, "/check-runs/")).toBe(2);
   });
 });

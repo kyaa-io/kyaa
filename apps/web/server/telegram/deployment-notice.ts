@@ -33,20 +33,24 @@ type VerificationKind = "http" | "timeout" | "network" | "json" | "untrusted";
 
 // Which read-only lookup failed and how, without any response body, URL or token.
 class VerificationFailure extends Error {
-  constructor(readonly step: VerificationStep, readonly kind: VerificationKind, readonly status?: number, readonly rateLimited = false) {
+  constructor(readonly step: VerificationStep, readonly kind: VerificationKind, readonly status?: number, readonly rateLimited = false, readonly retried = false) {
     super(`${step}:${kind}`);
   }
 }
 
 // 403/429 with no quota left is a rate limit, which a retry cannot fix.
-const httpFailure = (step: VerificationStep, response: Response) =>
-  new VerificationFailure(step, "http", response.status, [403, 429].includes(response.status) && response.headers.get("x-ratelimit-remaining") === "0");
+const httpFailure = (step: VerificationStep, response: Response, retried = false) =>
+  new VerificationFailure(step, "http", response.status, [403, 429].includes(response.status) && response.headers.get("x-ratelimit-remaining") === "0", retried);
+
+// A receipt or deployment created moments ago can read 404 for a second. Only these lookups get one more try, and only on a 404.
+const NOT_FOUND_RETRY_STEPS: readonly VerificationStep[] = ["deployment", "statuses", "receipt"];
+const NOT_FOUND_RETRY_DELAY_MS = 1500;
 
 const isTimeout = (error: unknown) => (error as { name?: unknown } | null)?.name === "TimeoutError";
 
 export function describeVerificationFailure(error: unknown) {
   if (error instanceof VerificationFailure) {
-    return { step: error.step, kind: error.kind, ...(error.status === undefined ? {} : { status: error.status }), rateLimited: error.rateLimited };
+    return { step: error.step, kind: error.kind, ...(error.status === undefined ? {} : { status: error.status }), rateLimited: error.rateLimited, ...(error.retried ? { retried: true } : {}) };
   }
   const name = typeof (error as { name?: unknown } | null)?.name === "string" ? String((error as { name: string }).name).slice(0, 40) : "unknown";
   return { step: "unexpected", kind: "unexpected", errorName: name, rateLimited: false };
@@ -65,8 +69,8 @@ function albumCaptions(text: string, imageCount: number) {
   return captions;
 }
 
-export function createDeploymentNoticeHandler({ secret, botToken, githubToken, fetcher = telegramNoticeFetch }: {
-  secret?: string; botToken?: string; githubToken?: string; fetcher?: typeof fetch;
+export function createDeploymentNoticeHandler({ secret, botToken, githubToken, fetcher = telegramNoticeFetch, notFoundRetryDelayMs = NOT_FOUND_RETRY_DELAY_MS }: {
+  secret?: string; botToken?: string; githubToken?: string; fetcher?: typeof fetch; notFoundRetryDelayMs?: number;
 }) {
   // The token goes only to api.github.com; the health and Telegram calls never carry it.
   const githubHeaders: Record<string, string> = { accept: "application/vnd.github+json", ...(githubToken ? { authorization: `Bearer ${githubToken}` } : {}) };
@@ -83,6 +87,8 @@ export function createDeploymentNoticeHandler({ secret, botToken, githubToken, f
     catch { return fail("INVALID_REQUEST", 400); }
     let deployedSha: string;
     let deployedRepository: string;
+    // Lookups that read 404 first and were asked again; reported even when the second answer is good.
+    const lookupRetried: Array<{ step: VerificationStep; status: number }> = [];
     try {
       async function lookup(step: VerificationStep, url: string, redirect: RequestRedirect) {
         let response: Response;
@@ -107,10 +113,18 @@ export function createDeploymentNoticeHandler({ secret, botToken, githubToken, f
       }
       let repository = await canonicalRepository("repository");
       async function github(step: VerificationStep, path: string) {
-        for (let attempt = 0; ; attempt++) {
+        let redirected = false;
+        let retried = false;
+        for (;;) {
           const response = await lookup(step, `https://api.github.com/repos/${repository}${path}`, "manual");
-          if (response.status === 301 && attempt === 0) { repository = await canonicalRepository(); continue; }
-          if (!response.ok) throw httpFailure(step, response);
+          if (response.status === 301 && !redirected) { redirected = true; repository = await canonicalRepository(); continue; }
+          if (response.status === 404 && !retried && NOT_FOUND_RETRY_STEPS.includes(step)) {
+            retried = true;
+            lookupRetried.push({ step, status: 404 });
+            await new Promise(resolve => setTimeout(resolve, notFoundRetryDelayMs));
+            continue;
+          }
+          if (!response.ok) throw httpFailure(step, response, retried);
           return readJson(step, response);
         }
       }
@@ -175,6 +189,7 @@ export function createDeploymentNoticeHandler({ secret, botToken, githubToken, f
           receipt.head_sha !== deployment.sha || receipt.external_id !== String(deployment.id) || receipt.status !== "in_progress") return fail("RECEIPT_NOT_RESERVED", 409);
       deployedSha = deployment.sha;
       deployedRepository = input.images?.length ? await canonicalRepository() : repository;
+      if (lookupRetried.length) console.warn("DEPLOYMENT_VERIFICATION_RETRIED", { retried: lookupRetried });
     } catch (error) {
       const detail = describeVerificationFailure(error);
       console.warn("DEPLOYMENT_VERIFICATION_UNAVAILABLE", detail);
@@ -229,7 +244,8 @@ export function createDeploymentNoticeHandler({ secret, botToken, githubToken, f
           messages.some(message => !Number.isSafeInteger(message?.message_id) || message?.chat?.id !== SALLY_BUG_REPORT_CHAT_ID)) return fail("TELEGRAM_NOTICE_UNCERTAIN", 503);
       return Response.json({ ok: true, messageId: messages[0].message_id, chatId: SALLY_BUG_REPORT_CHAT_ID,
         ...(photos.length ? { messageIds: messages.map(message => message.message_id) } : {}),
-        ...(skippedImages.length ? { skippedImages } : {}) }, { headers: HEADERS });
+        ...(skippedImages.length ? { skippedImages } : {}),
+        ...(lookupRetried.length ? { lookupRetried } : {}) }, { headers: HEADERS });
     } catch { return fail("TELEGRAM_NOTICE_UNCERTAIN", 503); }
   };
 }

@@ -531,6 +531,22 @@ test('a verification failure keeps its step and status, sanitized, and still cou
   await assert.rejects(failure({ code: 'TELEGRAM_NOTICE_REJECTED', step: 'receipt' }), error => error.noticeDetail === undefined);
 });
 
+test('a second lookup after a 404 is kept in the failure detail and in the delivered summary, sanitized', async () => {
+  const { sendNoticeRequest } = await import('./deployment-notices.mjs');
+  await assert.rejects(sendNoticeRequest({}, 'secret', async () => Response.json({ error: { code: 'DEPLOYMENT_VERIFICATION_UNAVAILABLE', step: 'receipt', kind: 'http', status: 404, rateLimited: false, retried: true } }, { status: 503 })),
+    error => JSON.stringify(error.noticeDetail) === JSON.stringify({ step: 'receipt', kind: 'http', status: 404, rateLimited: false, retried: true }));
+  await assert.rejects(sendNoticeRequest({}, 'secret', async () => Response.json({ error: { code: 'DEPLOYMENT_VERIFICATION_UNAVAILABLE', step: 'receipt', retried: 'yes' } }, { status: 503 })),
+    error => JSON.stringify(error.noticeDetail) === JSON.stringify({ step: 'receipt' }));
+  const sent = await sendNoticeRequest({}, 'secret', async () => Response.json({ ok: true, messageId: 5, chatId: -5187701508, lookupRetried: [{ step: 'receipt', status: 404, url: 'https://x' }, { step: 'Bearer x y', status: 404 }, { step: 'deployment', status: 9999 }] }));
+  assert.deepEqual(sent.lookupRetried, [{ step: 'receipt', status: 404 }]);
+  assert.equal((await sendNoticeRequest({}, 'secret', async () => Response.json({ ok: true, messageId: 5, chatId: -5187701508 }))).lookupRetried, undefined);
+  const { options, records } = harness();
+  options.send = async () => ({ messageId: 5, chatId: -5187701508, lookupRetried: [{ step: 'receipt', status: 404 }] });
+  await notifyDeployment(options);
+  const summary = JSON.parse(records.writes.at(-1).output.summary);
+  assert.deepEqual(summary.delivered[0].lookupRetried, [{ step: 'receipt', status: 404 }]);
+});
+
 test('the receipt summary of a not-sent verification failure carries the detail', async () => {
   const detail = { step: 'receipt', kind: 'http', status: 404, rateLimited: false };
   const { options, records } = harness({ sendError: Object.assign(new Error('rejected'), { definitelyNotSent: true, noticeCode: 'DEPLOYMENT_VERIFICATION_UNAVAILABLE', noticeDetail: detail }) });

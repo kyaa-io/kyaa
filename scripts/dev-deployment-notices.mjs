@@ -69,7 +69,7 @@ export async function notifyDevDeployment({event,github,send,fetcher=fetch,notes
   for(const {text,images} of batches.slice(resumedAfter)){
    const result=await send({site:'dev',deploymentId:d.id,receiptId:receipt.id,text,...(images.length?{images}:{})});
    chatId=result.chatId;
-   delivered.push({text,images,messageId:result.messageId,messageIds:result.messageIds??[result.messageId],...(result.skippedImages?.length?{skippedImages:result.skippedImages}:{})});
+   delivered.push({text,images,messageId:result.messageId,messageIds:result.messageIds??[result.messageId],...(result.skippedImages?.length?{skippedImages:result.skippedImages}:{}),...(result.lookupRetried?.length?{lookupRetried:result.lookupRetried}:{})});
    // Keep confirmed message IDs before the next batch so an uncertain later batch never resends them.
    if(delivered.length<batches.length)await github(`/check-runs/${receipt.id}`,{method:'PATCH',body:{output:{title:'DEV notice partially delivered',summary:JSON.stringify({deploymentId:d.id,delivered,batchCount:batches.length})}}});
   }

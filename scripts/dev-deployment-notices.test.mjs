@@ -76,3 +76,5 @@ test('a DEV resume that fails again keeps the earlier batches and records a skip
  const ok=resumeSetup();const original=ok.h.args.send;ok.h.args.send=async body=>({...await original(body),skippedImages:[body.images[4]]});
  await notifyDevDeployment(ok.h.args);assert.deepEqual(JSON.parse(ok.h.writes.at(-1).output.summary).delivered[2].skippedImages,[img(24)]);
 });
+
+test('a lookup the server asked twice after a 404 is kept in the DEV receipt summary',async()=>{const h=setup({});const send=h.args.send;h.args.send=async body=>({...await send(body),lookupRetried:[{step:'receipt',status:404}]});await notifyDevDeployment(h.args);const summary=JSON.parse(h.writes.at(-1).output.summary);assert.deepEqual(summary.delivered[0].lookupRetried,[{step:'receipt',status:404}]);});
