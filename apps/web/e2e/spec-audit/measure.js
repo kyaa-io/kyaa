@@ -125,7 +125,6 @@
   function run(opt) {
     const out = Collector();
     const allowedFont = new Set(opt.allowedFontSizes);
-    const heroRange = opt.heroFontRange || [26, 32];
     const doc = document.documentElement;
     const vw = doc.clientWidth;
 
@@ -141,8 +140,6 @@
       const size = round1(num(cs(el).fontSize));
       if (size === 0) continue; // font-size:0 은 글자를 숨기는 기법
       if (allowedFont.has(Math.round(size)) && Math.abs(size - Math.round(size)) < 0.06) continue;
-      const heading = /^H[1-6]$/.test(el.tagName) || !!el.closest('[class*="hero" i]');
-      if (heading && size >= heroRange[0] - 0.05 && size <= heroRange[1] + 0.05) continue;
       out.add({ rule: "font-size", key: `${sig(el)}|${size}`, summary: `글자 크기 ${size}px (위계 값 밖)`, detail: label(el), value: size, ids: [idOf(el)] });
     }
 

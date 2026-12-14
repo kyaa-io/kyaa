@@ -40,7 +40,12 @@ body{margin:0;font:16px/1.5 sans-serif}
 <div class="row off" id="off">${ICON()}<span>세로 어긋남</span></div>
 <div style="font-size:17px" id="font17">17px 글자</div>
 <div style="font-size:16px" id="font16">16px 글자</div>
-<h2 style="font-size:29px" id="hero">히어로 제목 29px</h2>
+<h2 style="font-size:29px" id="hero">제목 h2 29px</h2>
+<h2 style="font-size:28px">제목 h2 28px</h2>
+<section class="hero"><h1 style="font-size:30px">히어로 h1 30px</h1></section>
+<h1 style="font-size:26px">화면 제목 26px</h1>
+<h2 style="font-size:18px">구역 제목 18px</h2>
+<div style="font-size:32px">숫자 32px</div>
 <div><button class="btn" id="b36">36 버튼</button> <button class="btn btn44" id="b44">44 버튼</button> <button class="btn36hit" id="b36hit">늘림 버튼</button></div>
 <p>문장 속 <a href="#x" id="inline">글자 링크</a> 는 면제</p>
 <div class="clip" id="clip">이 글자는 잘려서 보이지 않는 긴 글</div>
@@ -68,7 +73,9 @@ const has = (rule, re) => found.some((f) => f.rule === rule && re.test(`${f.summ
 const hasNot = (rule, re) => !has(rule, re);
 
 expect("글자 17px 는 위계 밖으로 잡힌다", has("font-size", /17px/));
-expect("글자 16px·히어로 29px 는 잡지 않는다", hasNot("font-size", /\b16px/) && hasNot("font-size", /29px/));
+expect("글자 16px 는 잡지 않는다", hasNot("font-size", /(^|[^0-9.])16px/));
+expect("h2 29px·h2 28px·히어로 h1 30px 는 제목이어도 위계 밖으로 잡는다", has("font-size", /29px/) && has("font-size", /28px/) && has("font-size", /30px/));
+expect("h1 26px·h2 18px·숫자 32px 는 위계 값이라 잡지 않는다", hasNot("font-size", /(^|[^0-9.])(26|18|32)px/));
 expect("아이콘 간격 6px 는 4px 단위 밖으로 잡힌다", has("icon-gap", /6px/));
 expect("아이콘이 글자에 붙으면(0px) 잡힌다", has("icon-gap", /붙음/));
 expect("4px·8px 간격은 잡지 않는다", hasNot("icon-gap", /(^|[^0-9.])(4|8)px \(/));

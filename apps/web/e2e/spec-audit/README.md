@@ -8,7 +8,7 @@ DEV 의 모든 공개·회원 화면을 실제로 열어 **계산된 스타일**
 # DEV 대상(읽기 전용: 이동·스크롤만, 클릭·입력·전송 없음. 운영 kyaa.io 는 열지 않는다)
 node apps/web/e2e/spec-audit/audit.mjs --base https://dev.kyaa.io --out <폴더> \
   --storage "$(python3 ~/.local/share/kyaa-t3/hooks/devstate.py path)" --prev <지난 spec-audit.json>
-node apps/web/e2e/spec-audit/self-test.mjs      # 측정 규칙 시험(서버·DB 불필요, 18건)
+node apps/web/e2e/spec-audit/self-test.mjs      # 측정 규칙 시험(서버·DB 불필요)
 node --test apps/web/e2e/spec-audit/unit-test.mjs   # 경로 수집·늘어난 위반 비교 시험
 ```
 
@@ -28,7 +28,7 @@ node --test apps/web/e2e/spec-audit/unit-test.mjs   # 경로 수집·늘어난 �
 
 | 규칙 | 무엇을 잡나 |
 |---|---|
-| font-size | 직접 글자가 있는 요소의 계산된 크기가 DESIGN.md 1절 위계(11·12·13·14·15·16·18·20·24·26·32, 히어로 제목 26~32) 밖 |
+| font-size | 직접 글자가 있는 요소의 계산된 크기가 DESIGN.md 1절 위계(11·12·13·14·15·16·18·20·24·26·32) 밖. 제목·히어로여도 목록 밖이면 위반(연속 허용 없음) |
 | icon-gap | 아이콘(svg·아이콘 img·`[data-icon]`)과 같은 줄 옆 글자 사이 간격이 4px 단위 목록(4~24) 밖. 붙음(0px) 포함 |
 | icon-gap-mixed | 같은 컴포넌트(부모·아이콘 클래스 서명이 같음) 안에서 아이콘 간격이 서로 다름 |
 | icon-align | 아이콘과 옆 글자 한 줄의 세로 중심이 2px 이상 어긋남 |

@@ -80,6 +80,8 @@ async function main() {
     console.log(readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 8).join("\n"));
     return 0;
   }
+  // 읽기 전용 DEV 점검 도구다: 운영·그 밖 주소는 손으로 돌려도 거부한다(nightly.sh 와 같은 기준).
+  if (!/^https?:\/\/(dev\.kyaa\.io|localhost|127\.0\.0\.1)(:\d+)?$/.test(args.base)) throw new Error(`DEV(dev.kyaa.io) 또는 로컬 주소만 점검한다: ${args.base}`);
   mkdirSync(args.out, { recursive: true });
   const capDir = path.join(args.out, "captures");
   if (args.capture) mkdirSync(capDir, { recursive: true });
