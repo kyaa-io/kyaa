@@ -77,7 +77,7 @@ export async function notifyDevDeployment({event,github,send,fetcher=fetch,notes
   return {sent:true,deploymentId:d.id,messageId:delivered[0].messageId};
  }catch(error){
   const safeToRetry=error.definitelyNotSent&&delivered.length===0;
-  await github(`/check-runs/${receipt.id}`,{method:'PATCH',body:{status:'completed',conclusion:safeToRetry?'failure':'action_required',output:{title:'DEV notice requires inspection',summary:JSON.stringify({deploymentId:d.id,delivered,batchCount:batches.length,reason:error.noticeCode??'NOTICE_DELIVERY_UNCERTAIN'})}}}).catch(()=>{});
+  await github(`/check-runs/${receipt.id}`,{method:'PATCH',body:{status:'completed',conclusion:safeToRetry?'failure':'action_required',output:{title:'DEV notice requires inspection',summary:JSON.stringify({deploymentId:d.id,delivered,batchCount:batches.length,reason:error.noticeCode??'NOTICE_DELIVERY_UNCERTAIN',...(error.noticeDetail?{detail:error.noticeDetail}:{})})}}}).catch(()=>{});
   throw new Error(safeToRetry?(error.noticeCode??'NOTICE_REJECTED'):'NOTICE_DELIVERY_UNCERTAIN');
  }
 }

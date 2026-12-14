@@ -518,6 +518,29 @@ test('transport diagnostics retain safe codes without assuming an HTML error is 
   await assert.rejects(sendNoticeRequest({}, 'secret', async () => { throw new Error('token=secret'); }), error => error.noticeCode === 'NOTICE_TRANSPORT_FAILED' && !error.message.includes('secret'));
 });
 
+test('a verification failure keeps its step and status, sanitized, and still counts as not sent', async () => {
+  const { sendNoticeRequest } = await import('./deployment-notices.mjs');
+  const failure = error => sendNoticeRequest({}, 'secret', async () => Response.json({ error }, { status: 503 }));
+  await assert.rejects(failure({ code: 'DEPLOYMENT_VERIFICATION_UNAVAILABLE', step: 'receipt', kind: 'http', status: 404, rateLimited: false }),
+    error => error.noticeCode === 'DEPLOYMENT_VERIFICATION_UNAVAILABLE' && error.definitelyNotSent === true &&
+      JSON.stringify(error.noticeDetail) === JSON.stringify({ step: 'receipt', kind: 'http', status: 404, rateLimited: false }));
+  await assert.rejects(failure({ code: 'TELEGRAM_OPERATOR_UNAVAILABLE', step: 'env', errorName: 'EnvironmentValidationError' }),
+    error => error.definitelyNotSent === true && JSON.stringify(error.noticeDetail) === JSON.stringify({ step: 'env', errorName: 'EnvironmentValidationError' }));
+  // Anything that is not a short word or a plausible HTTP status is dropped; other codes carry no detail.
+  await assert.rejects(failure({ code: 'DEPLOYMENT_VERIFICATION_UNAVAILABLE', step: 'Bearer ghp_x y', kind: { a: 1 }, status: 9999, rateLimited: 'yes', url: 'https://x' }), error => error.noticeDetail === undefined);
+  await assert.rejects(failure({ code: 'TELEGRAM_NOTICE_REJECTED', step: 'receipt' }), error => error.noticeDetail === undefined);
+});
+
+test('the receipt summary of a not-sent verification failure carries the detail', async () => {
+  const detail = { step: 'receipt', kind: 'http', status: 404, rateLimited: false };
+  const { options, records } = harness({ sendError: Object.assign(new Error('rejected'), { definitelyNotSent: true, noticeCode: 'DEPLOYMENT_VERIFICATION_UNAVAILABLE', noticeDetail: detail }) });
+  await assert.rejects(notifyDeployment(options), /DEPLOYMENT_VERIFICATION_UNAVAILABLE/);
+  const summary = JSON.parse(records.writes.at(-1).output.summary);
+  assert.equal(records.writes.at(-1).conclusion, 'failure');
+  assert.equal(summary.reason, 'DEPLOYMENT_VERIFICATION_UNAVAILABLE');
+  assert.deepEqual(summary.detail, detail);
+});
+
 const waveAws = { ...deployment, id: WAVE_BOOTSTRAP.id + 10, environment: 'AWS wave production', creator: { login: 'github-actions[bot]' }, payload: { provider:'aws',schemaVersion:1,environment:'prod',site:'wave',sourceSha:sha,artifactDigest:`sha256:${'a'.repeat(64)}`,workflowRunId:125,workflowPath:'.github/workflows/kyaawave-aws.yml',publicLive:true } };
 const waveAwsStatus = { ...status, environment:waveAws.environment,creator:waveAws.creator,environment_url:'https://kyaawave.com',log_url:`https://github.com/${REPOSITORY}/actions/runs/125` };
 const waveAwsRun = {id:125,repository:{id:REPOSITORY_ID,full_name:REPOSITORY},path:waveAws.payload.workflowPath,head_branch:'codex/kyaawave-homepage-20261018',head_sha:sha,event:'push',status:'in_progress'};
