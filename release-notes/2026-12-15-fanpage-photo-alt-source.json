@@ -1,0 +1,11 @@
+{
+  "changes": [
+    "팬페이지 갤러리 사진의 대체 글(스크린 리더가 읽는 글)이 크리에이터가 쓴 원문 그대로의 글임을 화면 검사가 알 수 있게 표시했어요. 화면 모양과 동작은 달라지지 않아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/c/elina",
+  "images": [
+    "release-notes/images/fanpage-photo-alt-source-1215-390.png",
+    "release-notes/images/fanpage-photo-alt-source-1215-1440.png"
+  ]
+}
