@@ -9,7 +9,7 @@
   "C5": 47,
   "C7": 5,
   "C8": 1061,
-  "D1": 3800,
+  "D1": 3799,
   "D2": 1661,
   "D3": 387,
   "D4": 914,
@@ -31,7 +31,7 @@
   "N3": 44,
   "N30": 2,
   "N32": 4,
-  "N33": 5692,
+  "N33": 5691,
   "N34": 281,
   "N35": 402,
   "N36": 12,
@@ -62,7 +62,7 @@
   "color-named": 91,
   "color-no-hex": 801,
   "function-disallowed-list": 146,
-  "scale-unlimited/declaration-strict-value": 4229
+  "scale-unlimited/declaration-strict-value": 4228
  },
  "files": {
   "apps/web/app/account-deletion/page.module.css": {
@@ -6949,7 +6949,7 @@
    "D1|font-size: 20px": 2,
    "D1|font-size: 22px": 1,
    "D1|font-size: 23px": 1,
-   "D1|font-size: 24px": 3,
+   "D1|font-size: 24px": 2,
    "D1|font-size: 26px": 3,
    "D1|font-size: 34px": 1,
    "D1|font-size: 9px": 1,
@@ -7018,7 +7018,7 @@
    "N27|border-radius: 24px": 1,
    "N27|border-radius: 99px": 1,
    "N27|border-radius: 9px": 1,
-   "N33|font-size/weight/line-height declarations": 86,
+   "N33|font-size/weight/line-height declarations": 85,
    "N34|max-width:767px": 2,
    "N35|.card": 1,
    "N35|.entryPanel": 1,
@@ -7117,7 +7117,7 @@
    "scale-unlimited/declaration-strict-value|: font-size:20px": 2,
    "scale-unlimited/declaration-strict-value|: font-size:22px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:23px": 1,
-   "scale-unlimited/declaration-strict-value|: font-size:24px": 3,
+   "scale-unlimited/declaration-strict-value|: font-size:24px": 2,
    "scale-unlimited/declaration-strict-value|: font-size:26px": 3,
    "scale-unlimited/declaration-strict-value|: font-size:34px": 1,
    "scale-unlimited/declaration-strict-value|: font-size:9px": 1,
