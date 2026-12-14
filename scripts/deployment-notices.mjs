@@ -225,6 +225,25 @@ export function resumeDeliveredBatches({ receipt, batches, base, inspection }) {
   return delivered;
 }
 
+// The server says which read-only lookup failed; keep only short, well-formed fields for the receipt summary.
+function noticeFailureDetail(error) {
+  if (!['DEPLOYMENT_VERIFICATION_UNAVAILABLE', 'TELEGRAM_OPERATOR_UNAVAILABLE'].includes(error?.code)) return undefined;
+  const word = value => typeof value === 'string' && /^[A-Za-z]{1,40}$/.test(value) ? value : undefined;
+  const detail = { step: word(error.step), kind: word(error.kind), errorName: word(error.errorName),
+    status: Number.isSafeInteger(error.status) && error.status >= 100 && error.status <= 599 ? error.status : undefined,
+    rateLimited: typeof error.rateLimited === 'boolean' ? error.rateLimited : undefined, retried: error.retried === true ? true : undefined };
+  const kept = Object.fromEntries(Object.entries(detail).filter(([, value]) => value !== undefined));
+  return Object.keys(kept).length ? kept : undefined;
+}
+
+// Lookups the server asked a second time after a 404, kept as short step/status pairs for the receipt.
+function lookupRetriedDetail(value) {
+  if (!Array.isArray(value)) return undefined;
+  const kept = value.slice(0, 8).filter(item => /^[A-Za-z]{1,40}$/.test(item?.step) && Number.isSafeInteger(item?.status) && item.status >= 100 && item.status <= 599)
+    .map(item => ({ step: item.step, status: item.status }));
+  return kept.length ? kept : undefined;
+}
+
 export async function sendNoticeRequest(body, secret, fetcher = fetch, origin = 'https://kyaa.io') {
   if (!['https://kyaa.io', 'https://dev.kyaa.io'].includes(origin)) throw new Error('UNTRUSTED_NOTICE_ORIGIN');
   let response;
@@ -237,10 +256,11 @@ export async function sendNoticeRequest(body, secret, fetcher = fetch, origin = 
   if (!response.ok || !result.ok || !Number.isSafeInteger(result.messageId) || result.chatId !== -5187701508) {
     const code = result.error?.code;
     const definitelyNotSent = ['UNAUTHORIZED', 'INVALID_REQUEST', 'DEPLOYMENT_NOT_READY', 'DEPLOYMENT_VERIFICATION_UNAVAILABLE', 'TELEGRAM_OPERATOR_UNAVAILABLE', 'RECEIPT_NOT_RESERVED', 'TELEGRAM_NOTICE_REJECTED'].includes(code);
-    throw Object.assign(new Error('NOTICE_ENDPOINT_FAILED'), { definitelyNotSent,
+    throw Object.assign(new Error('NOTICE_ENDPOINT_FAILED'), { definitelyNotSent, noticeDetail: noticeFailureDetail(result.error),
       noticeCode: typeof code === 'string' && /^[A-Z_]{1,80}$/.test(code) ? code : `NOTICE_HTTP_${response.status}_INVALID_RESPONSE` });
   }
-  return result;
+  const lookupRetried = lookupRetriedDetail(result.lookupRetried);
+  return { ...result, lookupRetried };
 }
 
 export function eligibleDeployment(deployment, status) {
@@ -397,7 +417,7 @@ export async function notifyDeployment({ event, github, send, notes = production
   try {
     for (const { text, images } of batches.slice(resumedAfter)) {
       const result = await send({ ...(wave ? { site: 'wave' } : {}), deploymentId: deployment.id, receiptId: receipt.id, text, ...(images.length ? { images } : {}) });
-      delivered.push({ text, images, messageId: result.messageId, messageIds: result.messageIds ?? [result.messageId], ...(result.skippedImages?.length ? { skippedImages: result.skippedImages } : {}) });
+      delivered.push({ text, images, messageId: result.messageId, messageIds: result.messageIds ?? [result.messageId], ...(result.skippedImages?.length ? { skippedImages: result.skippedImages } : {}), ...(result.lookupRetried?.length ? { lookupRetried: result.lookupRetried } : {}) });
       // Preserve confirmed message IDs before attempting another batch.
       if (delivered.length < batches.length) await github(`/check-runs/${receipt.id}`, { method: 'PATCH', body: {
         output: { title: 'Telegram notice partially delivered', summary: JSON.stringify({ deploymentId: deployment.id, base, delivered, batchCount: batches.length }) } } });
@@ -413,7 +433,7 @@ export async function notifyDeployment({ event, github, send, notes = production
     await github(`/check-runs/${receipt.id}`, { method: 'PATCH', body: { status: 'completed', conclusion: safeToRetry ? 'failure' : 'action_required',
       output: { title: safeToRetry ? 'Notice was not sent' : 'Telegram delivery needs manual inspection',
         summary: JSON.stringify({ deploymentId: deployment.id, base, delivered, batchCount: batches.length,
-          reason: error.noticeCode ?? 'NOTICE_DELIVERY_UNCERTAIN',
+          reason: error.noticeCode ?? 'NOTICE_DELIVERY_UNCERTAIN', ...(error.noticeDetail ? { detail: error.noticeDetail } : {}),
           instruction: safeToRetry ? 'No message was accepted; rerunning is safe.' : 'Inspect the room before retrying. Confirmed batches must not be resent.' }) } } }).catch(() => {});
     throw new Error(safeToRetry ? (error.noticeCode ?? 'NOTICE_REJECTED') : 'NOTICE_DELIVERY_UNCERTAIN');
   }

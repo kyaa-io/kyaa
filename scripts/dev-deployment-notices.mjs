@@ -69,7 +69,7 @@ export async function notifyDevDeployment({event,github,send,fetcher=fetch,notes
   for(const {text,images} of batches.slice(resumedAfter)){
    const result=await send({site:'dev',deploymentId:d.id,receiptId:receipt.id,text,...(images.length?{images}:{})});
    chatId=result.chatId;
-   delivered.push({text,images,messageId:result.messageId,messageIds:result.messageIds??[result.messageId],...(result.skippedImages?.length?{skippedImages:result.skippedImages}:{})});
+   delivered.push({text,images,messageId:result.messageId,messageIds:result.messageIds??[result.messageId],...(result.skippedImages?.length?{skippedImages:result.skippedImages}:{}),...(result.lookupRetried?.length?{lookupRetried:result.lookupRetried}:{})});
    // Keep confirmed message IDs before the next batch so an uncertain later batch never resends them.
    if(delivered.length<batches.length)await github(`/check-runs/${receipt.id}`,{method:'PATCH',body:{output:{title:'DEV notice partially delivered',summary:JSON.stringify({deploymentId:d.id,delivered,batchCount:batches.length})}}});
   }
@@ -77,7 +77,7 @@ export async function notifyDevDeployment({event,github,send,fetcher=fetch,notes
   return {sent:true,deploymentId:d.id,messageId:delivered[0].messageId};
  }catch(error){
   const safeToRetry=error.definitelyNotSent&&delivered.length===0;
-  await github(`/check-runs/${receipt.id}`,{method:'PATCH',body:{status:'completed',conclusion:safeToRetry?'failure':'action_required',output:{title:'DEV notice requires inspection',summary:JSON.stringify({deploymentId:d.id,delivered,batchCount:batches.length,reason:error.noticeCode??'NOTICE_DELIVERY_UNCERTAIN'})}}}).catch(()=>{});
+  await github(`/check-runs/${receipt.id}`,{method:'PATCH',body:{status:'completed',conclusion:safeToRetry?'failure':'action_required',output:{title:'DEV notice requires inspection',summary:JSON.stringify({deploymentId:d.id,delivered,batchCount:batches.length,reason:error.noticeCode??'NOTICE_DELIVERY_UNCERTAIN',...(error.noticeDetail?{detail:error.noticeDetail}:{})})}}}).catch(()=>{});
   throw new Error(safeToRetry?(error.noticeCode??'NOTICE_REJECTED'):'NOTICE_DELIVERY_UNCERTAIN');
  }
 }

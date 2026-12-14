@@ -28,6 +28,34 @@ const requestSchema = z.object({
       (input.text.match(/https?:\/\/\S+/g) ?? []).every(link => link.startsWith("https://kyaawave.com/") === wave);
   });
 
+type VerificationStep = "repository" | "canonicalRepository" | "deployment" | "statuses" | "receipt" | "run" | "compare" | "health";
+type VerificationKind = "http" | "timeout" | "network" | "json" | "untrusted";
+
+// Which read-only lookup failed and how, without any response body, URL or token.
+class VerificationFailure extends Error {
+  constructor(readonly step: VerificationStep, readonly kind: VerificationKind, readonly status?: number, readonly rateLimited = false, readonly retried = false) {
+    super(`${step}:${kind}`);
+  }
+}
+
+// 403/429 with no quota left is a rate limit, which a retry cannot fix.
+const httpFailure = (step: VerificationStep, response: Response, retried = false) =>
+  new VerificationFailure(step, "http", response.status, [403, 429].includes(response.status) && response.headers.get("x-ratelimit-remaining") === "0", retried);
+
+// A receipt or deployment created moments ago can read 404 for a second. Only these lookups get one more try, and only on a 404.
+const NOT_FOUND_RETRY_STEPS: readonly VerificationStep[] = ["deployment", "statuses", "receipt"];
+const NOT_FOUND_RETRY_DELAY_MS = 1500;
+
+const isTimeout = (error: unknown) => (error as { name?: unknown } | null)?.name === "TimeoutError";
+
+export function describeVerificationFailure(error: unknown) {
+  if (error instanceof VerificationFailure) {
+    return { step: error.step, kind: error.kind, ...(error.status === undefined ? {} : { status: error.status }), rateLimited: error.rateLimited, ...(error.retried ? { retried: true } : {}) };
+  }
+  const name = typeof (error as { name?: unknown } | null)?.name === "string" ? String((error as { name: string }).name).slice(0, 40) : "unknown";
+  return { step: "unexpected", kind: "unexpected", errorName: name, rateLimited: false };
+}
+
 function albumCaptions(text: string, imageCount: number) {
   const captions: string[] = [];
   for (const line of text.split("\n")) {
@@ -41,11 +69,13 @@ function albumCaptions(text: string, imageCount: number) {
   return captions;
 }
 
-export function createDeploymentNoticeHandler({ secret, botToken, fetcher = telegramNoticeFetch }: {
-  secret?: string; botToken?: string; fetcher?: typeof fetch;
+export function createDeploymentNoticeHandler({ secret, botToken, githubToken, fetcher = telegramNoticeFetch, notFoundRetryDelayMs = NOT_FOUND_RETRY_DELAY_MS }: {
+  secret?: string; botToken?: string; githubToken?: string; fetcher?: typeof fetch; notFoundRetryDelayMs?: number;
 }) {
+  // The token goes only to api.github.com; the health and Telegram calls never carry it.
+  const githubHeaders: Record<string, string> = { accept: "application/vnd.github+json", ...(githubToken ? { authorization: `Bearer ${githubToken}` } : {}) };
   return async (request: Request): Promise<Response> => {
-    const fail = (code: string, status: number) => Response.json({ error: { code } }, { status, headers: HEADERS });
+    const fail = (code: string, status: number, detail: Record<string, unknown> = {}) => Response.json({ error: { code, ...detail } }, { status, headers: HEADERS });
     if (!secret || !botToken) return fail("TELEGRAM_OPERATOR_UNAVAILABLE", 503);
     if (!operatorAuthorized(request, secret)) return fail("UNAUTHORIZED", 401);
     let input: z.infer<typeof requestSchema>;
@@ -57,27 +87,51 @@ export function createDeploymentNoticeHandler({ secret, botToken, fetcher = tele
     catch { return fail("INVALID_REQUEST", 400); }
     let deployedSha: string;
     let deployedRepository: string;
+    // Lookups that read 404 first and were asked again; reported even when the second answer is good.
+    const lookupRetried: Array<{ step: VerificationStep; status: number }> = [];
     try {
-      async function canonicalRepository(): Promise<string> {
-        const response = await fetcher(`https://api.github.com/repositories/${REPOSITORY_ID}`, { headers: { accept: "application/vnd.github+json" }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10_000) });
-        if (!response.ok) throw new Error("GITHUB_UNAVAILABLE");
-        const repository = await response.json();
-        if (repository.id !== REPOSITORY_ID || repository.full_name !== REPOSITORY) throw new Error("UNTRUSTED_REPOSITORY");
+      async function lookup(step: VerificationStep, url: string, redirect: RequestRedirect) {
+        let response: Response;
+        try { response = await fetcher(url, { headers: githubHeaders, cache: "no-store", redirect, signal: AbortSignal.timeout(10_000) }); }
+        catch (error) { throw new VerificationFailure(step, isTimeout(error) ? "timeout" : "network"); }
+        return response;
+      }
+      async function readJson(step: VerificationStep, response: Response) {
+        try { return await response.json(); }
+        catch (error) { throw new VerificationFailure(step, isTimeout(error) ? "timeout" : "json", response.status); }
+      }
+      async function liveFetch(url: string) {
+        try { return await fetcher(url, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10_000) }); }
+        catch (error) { throw new VerificationFailure("health", isTimeout(error) ? "timeout" : "network"); }
+      }
+      async function canonicalRepository(step: VerificationStep = "canonicalRepository"): Promise<string> {
+        const response = await lookup(step, `https://api.github.com/repositories/${REPOSITORY_ID}`, "error");
+        if (!response.ok) throw httpFailure(step, response);
+        const repository = await readJson(step, response);
+        if (repository.id !== REPOSITORY_ID || repository.full_name !== REPOSITORY) throw new VerificationFailure(step, "untrusted", response.status);
         return repository.full_name;
       }
-      let repository = await canonicalRepository();
-      async function github(path: string) {
-        for (let attempt = 0; ; attempt++) {
-          const response = await fetcher(`https://api.github.com/repos/${repository}${path}`, { headers: { accept: "application/vnd.github+json" }, cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(10_000) });
-          if (response.status === 301 && attempt === 0) { repository = await canonicalRepository(); continue; }
-          if (!response.ok) throw new Error("GITHUB_UNAVAILABLE");
-          return response.json();
+      let repository = await canonicalRepository("repository");
+      async function github(step: VerificationStep, path: string) {
+        let redirected = false;
+        let retried = false;
+        for (;;) {
+          const response = await lookup(step, `https://api.github.com/repos/${repository}${path}`, "manual");
+          if (response.status === 301 && !redirected) { redirected = true; repository = await canonicalRepository(); continue; }
+          if (response.status === 404 && !retried && NOT_FOUND_RETRY_STEPS.includes(step)) {
+            retried = true;
+            lookupRetried.push({ step, status: 404 });
+            await new Promise(resolve => setTimeout(resolve, notFoundRetryDelayMs));
+            continue;
+          }
+          if (!response.ok) throw httpFailure(step, response, retried);
+          return readJson(step, response);
         }
       }
       const [deployment, statuses, receipt] = await Promise.all([
-        github(`/deployments/${input.deploymentId}`),
-        github(`/deployments/${input.deploymentId}/statuses?per_page=1`),
-        github(`/check-runs/${input.receiptId}`),
+        github("deployment", `/deployments/${input.deploymentId}`),
+        github("statuses", `/deployments/${input.deploymentId}/statuses?per_page=1`),
+        github("receipt", `/check-runs/${input.receiptId}`),
       ]);
       const status = statuses[0];
       const vercel = PRODUCTION_ENVIRONMENTS.includes(deployment.environment) && deployment.creator?.login === "vercel[bot]" && status?.creator?.login === "vercel[bot]";
@@ -104,28 +158,28 @@ export function createDeploymentNoticeHandler({ secret, botToken, fetcher = tele
       if (deployment.id !== input.deploymentId || !/^[0-9a-f]{40}$/.test(deployment.sha ?? "") ||
           status?.state !== "success" || status.environment !== deployment.environment || (!vercel && !aws && !awsWave && !dev)) return fail("DEPLOYMENT_NOT_READY", 409);
       if (dev) {
-        const run = await github(`/actions/runs/${payload.workflowRunId}`);
+        const run = await github("run", `/actions/runs/${payload.workflowRunId}`);
         if (run.id !== payload.workflowRunId || run.repository?.id !== REPOSITORY_ID || run.repository?.full_name !== REPOSITORY || run.path !== payload.workflowPath || run.head_branch !== "main" || run.head_sha !== deployment.sha || !["push","workflow_dispatch"].includes(run.event) || !["in_progress","completed"].includes(run.status) || (run.status === "completed" && run.conclusion !== "success")) return fail("DEPLOYMENT_NOT_READY", 409);
-        const health = await fetcher("https://dev.kyaa.io/api/health/live", { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10_000) });
-        const live = await health.json();
+        const health = await liveFetch("https://dev.kyaa.io/api/health/live");
+        const live = await readJson("health", health);
         if (!health.ok || live.status !== "ok" || live.revision !== deployment.sha) return fail("DEPLOYMENT_NOT_READY", 409);
       }
       if (aws) {
-        const run = await github(`/actions/runs/${payload.workflowRunId}`);
+        const run = await github("run", `/actions/runs/${payload.workflowRunId}`);
         if (run.id !== payload.workflowRunId || run.repository?.id !== REPOSITORY_ID || run.repository?.full_name !== REPOSITORY || run.path !== payload.workflowPath || run.head_branch !== "main" || !/^[a-f0-9]{40}$/.test(run.head_sha ?? "") || !["push","workflow_dispatch"].includes(run.event) || !["in_progress","completed"].includes(run.status) || (run.status === "completed" && run.conclusion !== "success")) return fail("DEPLOYMENT_NOT_READY", 409);
-        const comparison = await github(`/compare/${deployment.sha}...${run.head_sha}`);
+        const comparison = await github("compare", `/compare/${deployment.sha}...${run.head_sha}`);
         if (!["ahead","identical"].includes(comparison.status)) return fail("DEPLOYMENT_NOT_READY", 409);
-        const health = await fetcher("https://kyaa.io/api/health/live", { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10_000) });
-        const live = await health.json();
+        const health = await liveFetch("https://kyaa.io/api/health/live");
+        const live = await readJson("health", health);
         if (!health.ok || live.status !== "ok" || live.revision !== deployment.sha) return fail("DEPLOYMENT_NOT_READY", 409);
       }
       if (awsWave) {
-        const run = await github(`/actions/runs/${payload.workflowRunId}`);
+        const run = await github("run", `/actions/runs/${payload.workflowRunId}`);
         if (run.id !== payload.workflowRunId || run.repository?.id !== REPOSITORY_ID || run.repository?.full_name !== REPOSITORY ||
             run.path !== payload.workflowPath || run.head_branch !== "codex/kyaawave-homepage-20261018" || run.head_sha !== deployment.sha ||
             !["push","workflow_dispatch"].includes(run.event) || !["in_progress","completed"].includes(run.status) || (run.status === "completed" && run.conclusion !== "success")) return fail("DEPLOYMENT_NOT_READY", 409);
-        const response = await fetcher("https://kyaawave.com/.well-known/kyaa-wave-release.json", { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10_000) });
-        const live = await response.json();
+        const response = await liveFetch("https://kyaawave.com/.well-known/kyaa-wave-release.json");
+        const live = await readJson("health", response);
         if (!response.ok || live.schemaVersion !== 1 || live.sourceSha !== deployment.sha || live.artifactDigest !== payload.artifactDigest) return fail("DEPLOYMENT_NOT_READY", 409);
       }
       const wave = awsWave || /^https:\/\/kyaawave-[a-z0-9]+-sallylab\.vercel\.app\/?$/.test(status.environment_url ?? "");
@@ -135,7 +189,12 @@ export function createDeploymentNoticeHandler({ secret, botToken, fetcher = tele
           receipt.head_sha !== deployment.sha || receipt.external_id !== String(deployment.id) || receipt.status !== "in_progress") return fail("RECEIPT_NOT_RESERVED", 409);
       deployedSha = deployment.sha;
       deployedRepository = input.images?.length ? await canonicalRepository() : repository;
-    } catch { return fail("DEPLOYMENT_VERIFICATION_UNAVAILABLE", 503); }
+      if (lookupRetried.length) console.warn("DEPLOYMENT_VERIFICATION_RETRIED", { retried: lookupRetried });
+    } catch (error) {
+      const detail = describeVerificationFailure(error);
+      console.warn("DEPLOYMENT_VERIFICATION_UNAVAILABLE", detail);
+      return fail("DEPLOYMENT_VERIFICATION_UNAVAILABLE", 503, detail);
+    }
 
     // The globally serialized CI sender owns the receipt. Never retry a POST with an uncertain result.
     try {
@@ -185,7 +244,8 @@ export function createDeploymentNoticeHandler({ secret, botToken, fetcher = tele
           messages.some(message => !Number.isSafeInteger(message?.message_id) || message?.chat?.id !== SALLY_BUG_REPORT_CHAT_ID)) return fail("TELEGRAM_NOTICE_UNCERTAIN", 503);
       return Response.json({ ok: true, messageId: messages[0].message_id, chatId: SALLY_BUG_REPORT_CHAT_ID,
         ...(photos.length ? { messageIds: messages.map(message => message.message_id) } : {}),
-        ...(skippedImages.length ? { skippedImages } : {}) }, { headers: HEADERS });
+        ...(skippedImages.length ? { skippedImages } : {}),
+        ...(lookupRetried.length ? { lookupRetried } : {}) }, { headers: HEADERS });
     } catch { return fail("TELEGRAM_NOTICE_UNCERTAIN", 503); }
   };
 }
