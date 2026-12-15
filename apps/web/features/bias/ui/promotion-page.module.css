@@ -788,7 +788,7 @@
     padding-top: var(--space-5);
   }
   .url {
-    font-size: 27px;
+    font-size: var(--fan-section-size);
     line-height: var(--fan-body-leading);
     margin-top: var(--space-1);
     letter-spacing: -0.8px;
