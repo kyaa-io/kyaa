@@ -745,7 +745,7 @@
     margin-top: -12px;
   }
   .hero h1 {
-    font-size: 30px;
+    font-size: var(--fan-h1-size);
     line-height: var(--fan-body-leading);
     letter-spacing: -0.9px;
   }

@@ -8,7 +8,7 @@
 .myAccount img { border-radius: 50%; }
 .myAccount:has(img) span { display: none; }
 .main { padding: 32px 20px 64px; margin: 0 auto; }
-.main h1 { margin: 0; font-size: 28px; font-weight: var(--fan-item-title-weight); line-height: var(--fan-item-compact-leading); letter-spacing: -.035em; white-space: pre-line; }
+.main h1 { margin: 0; font-size: var(--fan-h1-size); font-weight: var(--fan-heading-weight); line-height: var(--fan-item-compact-leading); letter-spacing: -.035em; white-space: pre-line; }
 .main h1:focus { outline: none; }
 .main h2 { margin: 0; font-size: 16px; font-weight: var(--fan-item-title-weight); line-height: var(--fan-body-leading); }
 .main p { margin: 0; color: var(--color-muted); font-size: 14px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
@@ -40,7 +40,7 @@
 .main .hint { font-size: 12px; text-align: center; margin-top: var(--space-3); }
 .main :is(a, button)[data-fan-action-emphasis="primary"] { min-height: 52px; border-radius: 99px; background: var(--color-accent); box-shadow: none; }
 .notes { display: grid; gap: var(--space-6); padding-top: 28px; margin-top: var(--space-8); border-top: 1px solid var(--color-line-subtle); }
-.notes h2 { font-size: 14px; }
+.notes h2, .mediaRow h2 { font-size: 14px; }
 .notes p { font-size: var(--fan-metadata-size); margin-top: var(--space-2); }
 .footer { display: flex; flex-wrap: wrap; column-gap: var(--space-6); margin-top: 36px; padding-top: var(--space-4); border-top: 1px solid var(--color-line-subtle); }
 .footer :is(a, button), .textButton { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: var(--space-2) 0; border: 0; background: transparent; color: var(--color-muted); font: inherit; font-size: var(--fan-metadata-size); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
@@ -56,7 +56,6 @@
 .toggleButton[aria-checked="true"] .switch { background: var(--color-accent); }
 .toggleButton[aria-checked="true"] .switch::after { transform: translateX(18px); }
 .mediaRow { display: flex; justify-content: space-between; gap: var(--space-4); align-items: center; }
-.mediaRow h2 { font-size: 14px; }
 .mediaRow > span { color: var(--color-accent); font-size: 12px; text-align: right; }
 .disconnectArea { padding-top: var(--space-5); border-top: 1px solid var(--color-line-subtle); }
 .alternative { padding: var(--space-5); border-radius: var(--radius-media); background: var(--color-soft); }
@@ -70,7 +69,7 @@
   .headerInner { padding: 0 var(--space-12); gap: var(--space-5); }
   .myAccount:has(img) span { display: inline; }
   .main { padding-top: 56px; padding-bottom: 72px; }
-  .main h1 { font-size: 36px; }
+  .main h1 { font-size: 36px; font-weight: var(--fan-item-title-weight); }
   .intro { max-width: 1160px; }
   .management { max-width: 1080px; }
   .narrow { max-width: 600px; }
