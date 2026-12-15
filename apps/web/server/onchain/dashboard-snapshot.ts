@@ -39,11 +39,25 @@ function* sanitizeDashboardSteps(source: PublicOnchainSnapshot): Generator<void,
 export function sanitizeDashboardSnapshot(source: PublicOnchainSnapshot): DashboardSnapshot {
   return finishOnchainWork(sanitizeDashboardSteps(source));
 }
+// Why the dashboard shows no on-chain figures: one fixed word per kind of failure, nothing from the stored row.
+function unavailableReason(error: unknown): string {
+  if (error instanceof Error && error.message === "DASHBOARD_READ_UNAVAILABLE") return "read_failed";
+  if (error instanceof Error && error.message === "DASHBOARD_SNAPSHOT_INVALID" && typeof error.cause === "string") return error.cause;
+  return "invalid";
+}
 export async function getDashboardOnchainResult(read = readVerifiedDashboardSnapshot): Promise<DashboardOnchainResult> {
   try {
-    const snapshot = parseDashboardSnapshot(await read());
+    const stored = await read();
+    if (stored === undefined) {
+      console.warn("onchain_dashboard_read", { state: "unavailable", reason: "no_row" });
+      return { state: "unavailable" };
+    }
+    const snapshot = parseDashboardSnapshot(stored);
     return { state: "available", data: { asOf: snapshot.verifiedAt, blockTimestamp: snapshot.blockTimestamp, metrics: snapshot.metrics, proof: snapshot.proof } };
-  } catch { return { state: "unavailable" }; }
+  } catch (error) {
+    console.warn("onchain_dashboard_read", { state: "unavailable", reason: unavailableReason(error) });
+    return { state: "unavailable" };
+  }
 }
 export function createDashboardLogScan(signal: AbortSignal): SnapshotLogScan {
   let nextRequest = 0;
