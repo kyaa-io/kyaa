@@ -33,7 +33,9 @@ export async function GET(request: Request) {
         try {
           const result = await refreshDashboardSnapshot(undefined, signal);
           if (!signal.aborted) stream.enqueue(encoder.encode(JSON.stringify(result)));
-        } catch {
+        } catch (error) {
+          // The verification and the save log their own phase; this line covers a run that ends outside both (deadline, disconnect).
+          console.warn("onchain_dashboard_refresh", { state: "failed", code: error instanceof Error && /^DASHBOARD_[A-Z_]+$/.test(error.message) ? error.message : "REFRESH_FAILED" });
           if (!signal.aborted) stream.enqueue(encoder.encode(JSON.stringify({ error: { code: "ONCHAIN_DASHBOARD_UNAVAILABLE" } })));
         } finally {
           clearInterval(heartbeat);

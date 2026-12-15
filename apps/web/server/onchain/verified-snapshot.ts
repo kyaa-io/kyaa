@@ -44,7 +44,8 @@ export function parseDashboardSnapshot(value: unknown, now = Date.now()): Dashbo
     || verifiedAt > now || now - verifiedAt > 15 * 60_000 || blockTime > verifiedAt
     || (snapshot.proof && (BigInt(snapshot.proof.blockNumber) > BigInt(snapshot.blockNumber)
       || !snapshot.deployments.some((deployment) => deployment.hubAddress.toLowerCase() === snapshot.proof!.hubAddress.toLowerCase())))) {
-    throw new Error("DASHBOARD_SNAPSHOT_INVALID");
+    throw new Error("DASHBOARD_SNAPSHOT_INVALID", { cause: snapshot.configFingerprint !== dashboardConfigFingerprint() ? "fingerprint_mismatch"
+      : verifiedAt > now || now - verifiedAt > 15 * 60_000 ? "outside_15_minutes" : "mismatch" });
   }
   return snapshot;
 }
@@ -199,10 +200,26 @@ export async function readStoredActionFacts(signal?: AbortSignal): Promise<Verif
   try { assertStoredMetadata(data, String(snapshot?.blockNumber), String(snapshot?.blockHash), String(snapshot?.generatedAt)); } catch { return new Map(); }
   return storedActionFacts(data.public_payload, signal);
 }
+// Same value as the statement_timeout of replace_onchain_verified_snapshot (20270120152000): the database ends the call at 30 s.
+export const SNAPSHOT_SAVE_TIMEOUT_MS = 30_000;
+// Only fixed codes reach the log: no payload, row content or database message.
+function publishFailureCode(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  return /^VERIFIED_SNAPSHOT_[A-Z_]+$/.test(message) ? message : "PUBLISH_FAILED";
+}
 export async function publishVerifiedSnapshot(source: PublicOnchainSnapshot, dashboard: DashboardSnapshot | null, signal?: AbortSignal): Promise<boolean> {
-  const { publicPayload, dashboardPayload } = await validatePublicationAsync(source, dashboard, signal);
-  signal?.throwIfAborted();
-  const { data, error } = await database().rpc("replace_onchain_verified_snapshot", { p_public_payload: publicPayload, p_dashboard_payload: dashboardPayload }).abortSignal(signal ? AbortSignal.any([signal, AbortSignal.timeout(8000)]) : AbortSignal.timeout(8000));
-  if (error) throw new Error("VERIFIED_SNAPSHOT_WRITE_UNAVAILABLE");
-  return data === true;
+  const started = Date.now();
+  try {
+    const { publicPayload, dashboardPayload } = await validatePublicationAsync(source, dashboard, signal);
+    signal?.throwIfAborted();
+    const timeout = AbortSignal.timeout(SNAPSHOT_SAVE_TIMEOUT_MS);
+    const { data, error } = await database().rpc("replace_onchain_verified_snapshot", { p_public_payload: publicPayload, p_dashboard_payload: dashboardPayload }).abortSignal(signal ? AbortSignal.any([signal, timeout]) : timeout);
+    // 57014 is PostgreSQL's query_canceled: the statement_timeout of the function was reached.
+    if (error) throw new Error(error.code === "57014" ? "VERIFIED_SNAPSHOT_WRITE_TIMEOUT" : "VERIFIED_SNAPSHOT_WRITE_UNAVAILABLE");
+    return data === true;
+  } catch (error) {
+    console.warn("onchain_dashboard_verification", { state: "failed", phase: "publish", elapsedMs: Date.now() - started,
+      code: signal?.aborted ? "CANCELLED_OR_TIMEOUT" : publishFailureCode(error) });
+    throw error;
+  }
 }

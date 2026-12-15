@@ -43,6 +43,14 @@ it("returns a redacted body error after streaming headers and cleans up", async 
   expect(result.status).toBe(200); expect(await result.json()).toEqual({ error: { code: "ONCHAIN_DASHBOARD_UNAVAILABLE" } });
   expect(vi.getTimerCount()).toBe(0);
 });
+it("logs one fixed line for a refresh that fails and never the error text", async () => {
+  vi.stubEnv("CRON_SECRET", "s".repeat(32)); const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  refresh.mockRejectedValueOnce(new Error("DASHBOARD_REFRESH_TIMEOUT")).mockRejectedValueOnce(new Error("private RPC URL"));
+  await (await GET(request())).text(); await (await GET(request())).text();
+  expect(warn.mock.calls).toEqual([["onchain_dashboard_refresh", { state: "failed", code: "DASHBOARD_REFRESH_TIMEOUT" }],
+    ["onchain_dashboard_refresh", { state: "failed", code: "REFRESH_FAILED" }]]);
+  warn.mockRestore();
+});
 it("aborts verification and stops heartbeats when the consumer cancels", async () => {
   vi.useFakeTimers(); vi.stubEnv("CRON_SECRET", "s".repeat(32)); let signal: AbortSignal | undefined;
   refresh.mockImplementation((_deps, s: AbortSignal) => { signal = s; return new Promise((_resolve,reject) => s.addEventListener("abort", () => reject(new Error("cancelled")), { once: true })); });

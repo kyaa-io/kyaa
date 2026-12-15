@@ -51,6 +51,27 @@ it("fails closed for missing, future, stale, malformed and changed-config projec
   }
   expect(() => parseDashboardSnapshot(safe)).not.toThrow();
 });
+it("logs one fixed reason line for each way the dashboard figures become unavailable, without row content", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const safe = sanitizeDashboardSnapshot(source());
+  const cases: Array<[() => Promise<unknown>, string]> = [
+    [async () => undefined, "no_row"],
+    [async () => { throw new Error("DASHBOARD_READ_UNAVAILABLE"); }, "read_failed"],
+    [async () => ({ ...safe, configFingerprint: "0".repeat(64) }), "fingerprint_mismatch"],
+    [async () => ({ ...safe, verifiedAt: new Date(Date.now() - 900001).toISOString() }), "outside_15_minutes"],
+    [async () => ({ ...safe, extra: "private" }), "invalid"],
+  ];
+  for (const [read, reason] of cases) {
+    warn.mockClear();
+    expect(await getDashboardOnchainResult(read)).toEqual({ state: "unavailable" });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith("onchain_dashboard_read", { state: "unavailable", reason });
+  }
+  warn.mockClear();
+  expect(await getDashboardOnchainResult(async () => safe)).toMatchObject({ state: "available" });
+  expect(warn).not.toHaveBeenCalled();
+  warn.mockRestore();
+});
 it("fingerprints every verification input and namespace", () => {
   for (const key of ["rpcUrl", "chainId", "network", "environmentId", "deployments", "schemaUid", "easAddress", "assetBindings", "credentialReplacement", "qaWallets"]) {
     expect(dashboardConfigFingerprint({ ...onchainConfig, [key]: "changed" })).not.toBe(dashboardConfigFingerprint(onchainConfig));
