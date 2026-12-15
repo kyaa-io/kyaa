@@ -4,7 +4,7 @@
 .brand { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); font-size: 20px; font-weight: var(--fan-item-title-weight); }
 .brand img { width: 56px; height: auto; display: block; border-radius: var(--radius-media); }
 .eyebrow { font-size: var(--fan-metadata-size); font-weight: var(--fan-item-title-weight); letter-spacing: .05em; color: var(--color-muted); }
-.hero h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.24; font-weight: 800; letter-spacing: -.035em; margin-top: var(--space-2); text-wrap: balance; }
+.hero h1 { font-size: var(--fan-h1-size); line-height: 1.24; font-weight: 800; letter-spacing: -.035em; margin-top: var(--space-2); text-wrap: balance; }
 .intro { margin-top: var(--space-2) !important; }
 .entryAction { display: flex; justify-content: center; margin-bottom: var(--space-4); }
 .entryStatus { margin: 0; font-size: 16px; line-height: 24px; font-weight: var(--fan-item-title-weight); color: var(--color-muted); text-align: center; }
@@ -67,4 +67,4 @@
 .steps { display: grid; gap: var(--space-4); margin-top: var(--space-6); }
 .error { color: var(--color-error); margin-top: var(--space-4) !important; }
 .main :focus-visible,.dialog :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
-@media (min-width:768px) { .main { padding-top: var(--space-6); } .hero { margin-bottom: var(--space-6); } .prizes { gap: var(--space-5); } .prizeImage { height: 160px; padding: var(--space-4); } .prizeCopy { padding: 0 var(--space-4) var(--space-4); } .contact { margin-top: var(--space-12); } .main h2,.dialog h2 { font-size: 24px; } .main .prize h2 { font-size: 16px; } }
+@media (min-width:768px) { .main { padding-top: var(--space-6); } .hero { margin-bottom: var(--space-6); } .hero h1 { font-size: clamp(30px, 5vw, 44px); } .prizes { gap: var(--space-5); } .prizeImage { height: 160px; padding: var(--space-4); } .prizeCopy { padding: 0 var(--space-4) var(--space-4); } .contact { margin-top: var(--space-12); } .main h2,.dialog h2 { font-size: 24px; } }

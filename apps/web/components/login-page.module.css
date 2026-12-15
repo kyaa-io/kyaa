@@ -26,7 +26,7 @@
 .closeButton { position: absolute; right: 0; display: inline-flex; width: 44px; height: 44px; flex: none; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-media); background: transparent; color: var(--color-ink); cursor: pointer; transition: background-color 160ms cubic-bezier(.2,0,0,1); }
 .closeButton svg { width: 22px; height: 22px; }
 .copy { display: grid; justify-items: center; text-align: center; }
-.copy h1 { max-width: 13ch; margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.035em; line-height: 1.12; text-wrap: balance; }
+.copy h1 { max-width: 13ch; margin: 0; font-size: var(--fan-h1-size); font-weight: 800; letter-spacing: -.035em; line-height: 1.12; text-wrap: balance; }
 .error { margin: 0; font-size: 14px; line-height: 1.6; text-wrap: pretty; }
 .googleButton { display: flex; width: 90%; min-height: 52px; align-items: center; justify-content: space-between; justify-self: center; gap: var(--space-3); padding-inline: var(--space-5); border: 1px solid transparent; border-radius: var(--radius-pill); background: var(--color-surface); border-color: var(--color-accent); color: var(--color-accent-ink); cursor: pointer; font-family: "Google Sans", Roboto, Arial, sans-serif; font-size: 15px; font-weight: var(--fan-item-title-weight); }
 .googleButton span { flex: 1; text-align: center; }

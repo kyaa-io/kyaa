@@ -5,7 +5,7 @@
   color: var(--fan-text-primary, var(--color-ink));
 }
 .header { display: grid; gap: var(--space-4); }
-.header h1 { margin: 0; max-width: 26ch; font-size: 28px; line-height: var(--fan-item-compact-leading); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.header h1 { margin: 0; max-width: 26ch; font-size: var(--fan-h1-size); line-height: var(--fan-item-compact-leading); letter-spacing: -.035em; overflow-wrap: anywhere; }
 .header p, .sectionHeader p { margin: 0; max-width: 78ch; color: var(--color-muted); font-size: 16px; line-height: 1.65; }
 .metrics, .chainMetrics { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; }
 .metric { min-width: 0; padding: var(--space-6); background: var(--color-soft); }
