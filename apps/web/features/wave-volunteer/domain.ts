@@ -3,7 +3,7 @@ import { z } from "zod";
 /** kyaa wave round 2: the volunteer visit. Round 1 is the checked-in fan page of the 2026-10-22 event. */
 export const WAVE_VOLUNTEER_NOTICE_SLUG = "kyaa-wave-volunteer-2";
 
-/** Queries that open round 1 (the checked-in fan page) instead of the round hub. Links inside round 1 always carry `tab`,
+/** Queries that open round 1 (the checked-in fan page) instead of the round hub. Links inside round 1 carry `tab` or `round=1` (`waveRoundOneHref`),
  * QR links carry `code`, and the check-in return address carries `round=1`. */
 const ROUND_ONE_KEYS = ["tab", "section", "source", "news", "media", "month", "code", "friend", "authIntent"] as const;
 export function opensWaveRoundOne(query: Readonly<Record<string, string | string[] | undefined>>): boolean {

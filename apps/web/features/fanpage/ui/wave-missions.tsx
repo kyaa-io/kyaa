@@ -2,7 +2,7 @@ import { TranslatedText } from "@/features/content-safety/ui/use-automatic-trans
 import { Check, Camera, Heart, PenLine, Users, MessageCircle, Radio, Mic, Trophy, Globe, Flag } from "lucide-react";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
-import { waveProgramHref, WAVE_FANPAGE_SLUG } from "../domain/wave-programs";
+import { waveProgramHref, waveRoundOneHref } from "../domain/wave-programs";
 import { waveSectionHref } from "./wave-navigation";
 import { FanSectionHeader } from "@/components/fan-ui/fan-heading";
 import type { AppLocale } from "@/i18n/locales";
@@ -21,14 +21,14 @@ export function WaveMissionsHome({ locale, progress = [], stamps = [] }: {
 }) {
   const destinations = {
     "event-photo": waveSectionHref("media", locale),
-    "fanpage-like": `/${WAVE_FANPAGE_SLUG}?locale=${locale}#first-reaction`,
+    "fanpage-like": waveRoundOneHref(locale, "#first-reaction"),
     introduction: waveSectionHref("introductions", locale),
     friendship: waveSectionHref("friends", locale),
     "dm-greeting": waveSectionHref("friends", locale),
     "live-cheer": waveSectionHref("live", locale),
     "insight-review": waveSectionHref("insight", locale),
     "quiz-correct": waveProgramHref("wave-quiz", locale),
-    "website-cheer": `/${WAVE_FANPAGE_SLUG}?locale=${locale}#wave-home-cheer`,
+    "website-cheer": waveRoundOneHref(locale, "#wave-home-cheer"),
   };
   const copy = waveMissionsCopy(locale);
   const missions = WAVE_MISSIONS.map(mission => ({ ...mission, status: progress.find(item => item.key === mission.key)?.status ?? "unverified" }));

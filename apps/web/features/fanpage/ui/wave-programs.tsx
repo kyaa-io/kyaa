@@ -20,7 +20,7 @@ import { waveProgramsCopy } from "@/i18n/catalogs/features__fanpage__wave-progra
 import { waveHomeCheerCopy } from "@/i18n/catalogs/features__fanpage__wave-home-cheer";
 import { waveMissionsCopy } from "@/i18n/catalogs/features__fanpage__wave-missions";
 import { OriginalAwareText } from "@/features/content-safety/ui/original-content";
-import { WAVE_FANPAGE_SLUG, WAVE_PROGRAMS, waveProgramHref, waveProgramStampsSchema, type WaveProgramKey } from "../domain/wave-programs";
+import { WAVE_FANPAGE_SLUG, WAVE_PROGRAMS, waveProgramHref, waveProgramStampsSchema, waveRoundOneHref, type WaveProgramKey } from "../domain/wave-programs";
 import { waveMissionProgressSchema } from "../domain/wave-missions";
 import { useFanpageResource } from "./use-fanpage-resource";
 import { useCommunityResource } from "./use-community-resource";
@@ -37,7 +37,7 @@ export function WaveProgramStamps({ locale, program, revision = 0 }: { locale: A
   const auth = usePrivy(), session = useByUsSession(), copy = waveProgramsCopy(locale);
   const resource = useFanpageResource(auth.ready && auth.authenticated ? `/api/celebrities/${WAVE_FANPAGE_SLUG}/programs/stamps?revision=${revision}` : null, parseStamps);
   const ready = auth.ready && (!auth.authenticated || session.ready || Boolean(session.error));
-  const returnTo = program ? waveProgramHref(program, locale) : `/${WAVE_FANPAGE_SLUG}?locale=${locale}`;
+  const returnTo = program ? waveProgramHref(program, locale) : waveRoundOneHref(locale);
   const entries = program ? WAVE_PROGRAMS.filter(item => item.key === program) : WAVE_PROGRAMS;
   return <aside className={styles.panel} aria-label={copy.stamps}>
     <h2 className={styles.heading}>{copy.stamps}</h2>
@@ -69,7 +69,7 @@ export function WaveMissionProgress({ locale }: { locale: AppLocale }) {
   return <section className={styles.missionState} aria-label={copy.title}>
     <FanSectionHeader title={copy.title} />
     {!auth.ready || auth.authenticated && state.status === "loading" ? <p role="status">{programCopy.loading}</p>
-      : !auth.authenticated ? <FanAction href={`/login?locale=${locale}&returnTo=${encodeURIComponent(`/${WAVE_FANPAGE_SLUG}?locale=${locale}`)}`}>{programCopy.login}</FanAction>
+      : !auth.authenticated ? <FanAction href={`/login?locale=${locale}&returnTo=${encodeURIComponent(waveRoundOneHref(locale))}`}>{programCopy.login}</FanAction>
       : state.status === "error" ? <p role="alert">{["FAN_WEB_FORBIDDEN", "WAVE_CHECKIN_REQUIRED"].includes(state.code) ? copy.participationRequired : copy.error} <FanAction variant="text" onClick={retry}>{programCopy.retry}</FanAction></p> : null}
   </section>;
 }
@@ -82,7 +82,7 @@ export function WaveProgramsHome({ locale }: { locale: AppLocale }) {
 }
 function WaveHomeCheer({ locale }: { locale: AppLocale }) {
   const auth = usePrivy(), session = useByUsSession(), copy = waveHomeCheerCopy(locale);
-  const returnTo = `/${WAVE_FANPAGE_SLUG}?locale=${locale}#wave-home-cheer`;
+  const returnTo = waveRoundOneHref(locale, "#wave-home-cheer");
   return <section id="wave-home-cheer" className={styles.cheer} aria-label={copy.title}>
     <FanSectionHeader title={copy.title} description={copy.description} />
     <NoticeComments slug={WAVE_FANPAGE_SLUG} noticeSlug="wave-home-cheer" locale={locale} returnTo={returnTo} onChanged={() => notifyFanActivityUpdated(session.ownerId ?? auth.user?.id)} />
@@ -96,7 +96,7 @@ export function WaveProgramPage({ locale, program }: { locale: AppLocale; progra
   // External program copy stays in its original language across locales.
   const notice = useCommunityResource(`/api/celebrities/${WAVE_FANPAGE_SLUG}/notices/${program}?locale=ko`, parseNotice);
   return <FanAppFrame locale={locale} mainId="wave-program-main"><FanContentContainer as="main" id="wave-program-main" className={styles.detail} tabIndex={-1}>
-    <Link className={styles.back} href={`/${WAVE_FANPAGE_SLUG}?locale=${locale}`}><ArrowLeft size={18} aria-hidden="true" />{copy.back}</Link>
+    <Link className={styles.back} href={waveRoundOneHref(locale) as Route}><ArrowLeft size={18} aria-hidden="true" />{copy.back}</Link>
     <WaveNavigation locale={locale} active={program === "live-insight" ? "insight" : undefined} />
     <h1 className={styles.title}><OriginalAwareText text={selected.name} locale={locale} /></h1><p className={styles.intro}><time dateTime="2026-10-22">2026. 10. 22.</time> · Dragon Hill Lodge</p>
     <div className={styles.home}><div className={styles.main}>
