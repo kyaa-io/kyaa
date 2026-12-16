@@ -46,7 +46,8 @@ function Participation({ slug, title, locale, returnPath, reactions = true }: Pr
   const [invalidResponse, setInvalidResponse] = useState(false);
   const draft = useRef("");
   const attempt = useRef<{ body: string; key: string } | null>(null);
-  const returnTo = `${returnPath ?? `/notices/${slug}`}?locale=${locale}`;
+  const returnBase = returnPath ?? `/notices/${slug}`;
+  const returnTo = `${returnBase}${returnBase.includes("?") ? "&" : "?"}locale=${locale}`;
   const loginHref: string = fanLoginHref(locale, returnTo);
   const data = participation.state.status === "ready" ? participation.state.data : null;
   const reaction = optimistic?.base === data ? optimistic.state : data;

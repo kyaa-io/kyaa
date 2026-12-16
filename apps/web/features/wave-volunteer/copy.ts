@@ -33,6 +33,16 @@ export const volunteerCopy = {
     invalid: "입력한 내용을 확인해 주세요.", rateLimited: "신청이 많아 잠시 뒤에 다시 보내 주세요.", unavailable: "신청을 보내지 못했어요. 잠시 뒤 다시 보내 주세요.", closed: "신청이 마감됐어요.",
     soon: "신청은 곧 열려요", success: "신청을 받았어요", successBody: "시간은 남겨 주신 연락처로 알려 드릴게요.",
     round1Title: "kyaa wave 엔터테크", round1Date: "2026.10.22", round1Place: "용산 드래곤힐로지", round1Open: "참가자 페이지", round1Alt: "kyaa wave 엔터테크 행사 안내 그림",
+    noticeTag: "공지", noticeTitle: "kyaa wave 2회 모임 안내", noticeDate: "2026.12.16",
+    noticeSections: [
+      { heading: "왜 모이나요", lines: ["1회 엔터테크에 이어, 2회는 장애인 단기보호센터의 아이들과 함께 시간을 보내는 봉사로 모여요.", "이벤트 페이지의 좋아요 수만큼 Kyaa 이름으로 센터에 후원해요."] },
+      { heading: "누가 함께하나요", lines: ["연예인과 크리에이터가 함께해요."] },
+      { heading: "언제, 어디로 가나요", lines: ["2026년 12월 26일 토요일", "재단법인 주사랑공동체 주사랑장애인단기보호센터(서울시 금천구 독산로 165-1)", "자세한 시간은 참여하는 분께 따로 알려 드려요."] },
+      { heading: "가서 무엇을 하나요", lines: ["센터를 방문해 아이들과 놀이를 하며 함께 시간을 보내요.", "움직이는 놀이에 함께할 수 있는 아이는 6~7명, 이동에 도움이 필요한 아이까지 모두 8~9명이에요. 센터 담당자와 상의해 아이마다 편하게 참여할 수 있는 놀이를 준비해요."] },
+    ],
+    bannerMeta: "12월 26일 토 · 주사랑장애인단기보호센터", bannerAction: "좋아요로 후원하기",
+    likes: "좋아요", like: "좋아요", likeCount: "좋아요 {0}개", likeFailed: "좋아요 수를 불러오지 못했어요.", retry: "다시 불러오기",
+    donation: "좋아요 수만큼 Kyaa 이름으로 주사랑장애인단기보호센터에 후원합니다.",
   },
   en: {
     metaTitle: "kyaa wave Round 2 · Volunteer sign-up",
@@ -66,5 +76,15 @@ export const volunteerCopy = {
     invalid: "Please check your details.", rateLimited: "Too many applications right now. Please try again later.", unavailable: "We couldn't send your application. Please try again shortly.", closed: "Applications are closed.",
     soon: "Applications open soon", success: "Application received", successBody: "We'll send the time to the contact you left.",
     round1Title: "kyaa wave Enter × Tech", round1Date: "2026.10.22", round1Place: "Dragon Hill Lodge, Yongsan", round1Open: "Participant page", round1Alt: "kyaa wave Enter × Tech event artwork",
+    noticeTag: "Notice", noticeTitle: "kyaa wave Round 2 gathering", noticeDate: "2026.12.16",
+    noticeSections: [
+      { heading: "Why we gather", lines: ["After Round 1, Enter × Tech, Round 2 brings us together to volunteer and spend time with the children at a short-term care center for children with disabilities.", "For every like on the event page, Kyaa makes a donation to the center in its name."] },
+      { heading: "Who joins", lines: ["Entertainers and creators take part."] },
+      { heading: "When and where", lines: ["Saturday, December 26, 2026", "Jusarang Community Foundation, Jusarang Short-term Care Center for the Disabled (165-1 Doksan-ro, Geumcheon-gu, Seoul)", "We'll send the exact time to participants."] },
+      { heading: "What we do", lines: ["We visit the center and spend time playing with the children.", "Six or seven children can join active play, eight or nine in all including those who need help moving. We prepare play that suits each child together with the center staff."] },
+    ],
+    bannerMeta: "Sat, Dec 26 · Jusarang Short-term Care Center", bannerAction: "Like to donate",
+    likes: "Likes", like: "Like", likeCount: "{0} likes", likeFailed: "We couldn't load the likes.", retry: "Try again",
+    donation: "For every like, Kyaa makes a donation to the Jusarang Short-term Care Center in its name.",
   },
 } as const;

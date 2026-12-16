@@ -31,8 +31,8 @@ export default async function HomeNoticeDetailPage({ params, searchParams }: Pro
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const locale = parseAppLocale(query.locale);
   if (slug === MISSIONBOOK_NOTICE_SLUG) redirect(`/guide/dukjil?locale=${locale}`);
-  // The kyaa wave round-2 notice only carries the likes and comments shown on the round hub.
-  if (slug === WAVE_VOLUNTEER_NOTICE_SLUG) redirect(`/${WAVE_FANPAGE_SLUG}?locale=${locale}`);
+  // The kyaa wave round-2 notice carries the likes and comments of the round-2 event page.
+  if (slug === WAVE_VOLUNTEER_NOTICE_SLUG) redirect(`/${WAVE_FANPAGE_SLUG}?round=2&locale=${locale}`);
   const contentLocale = toContentLocale(locale);
   const repository = createPublicHomeNoticeRepository();
   const [notice, recent] = await Promise.all([load(slug, contentLocale), repository.listPublished(contentLocale, { limit: 6 }).catch(() => null)]);

@@ -26,6 +26,12 @@ it("shows no like or dislike buttons on the mission book (its like is the event 
   const login = screen.getByRole("link", { name: "로그인하고 참여하기" });
   expect(new URL(login.getAttribute("href")!, "https://kyaa.test").searchParams.get("returnTo")).toBe("/follow?locale=ko");
 });
+it("adds the locale to a return address that already has a query", () => {
+  state.authenticated = false;
+  render(<HomeNoticeParticipation slug="kyaa-wave-volunteer-2" title="kyaa wave" locale="en" returnPath="/kyaa-wave-fanpage?round=2" reactions={false} />);
+  const login = screen.getAllByRole("link").find(link => link.getAttribute("href")?.includes("returnTo"))!;
+  expect(new URL(login.getAttribute("href")!, "https://kyaa.test").searchParams.get("returnTo")).toBe("/kyaa-wave-fanpage?round=2&locale=en");
+});
 it("switches and cancels reactions using the server result", async () => {
   const fetch = vi.fn(async (_url: string, init: RequestInit) => {
     const choice = JSON.parse(String(init.body)).reaction;

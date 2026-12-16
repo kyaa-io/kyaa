@@ -10,6 +10,11 @@ export function opensWaveRoundOne(query: Readonly<Record<string, string | string
   return query.round === "1" || ROUND_ONE_KEYS.some(key => query[key] !== undefined);
 }
 
+/** `round=2` opens the round-2 event page (details, likes, sign-up) that the hub's banner leads to. The bare address is the hub. */
+export function opensWaveRoundTwo(query: Readonly<Record<string, string | string[] | undefined>>): boolean {
+  return query.round === "2";
+}
+
 const singleLine = (max: number) => z.string().trim().min(1).max(max).refine(value => !/[\x00-\x1f\x7f]/u.test(value));
 export const volunteerInputSchema = z.object({
   idempotencyKey: z.uuid().transform(value => value.toLowerCase()),

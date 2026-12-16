@@ -15,7 +15,7 @@ vi.mock("@/server/config/env", () => ({ loadServerEnv: () => ({ SUPABASE_URL: "h
 vi.mock("@/server/data/client", () => ({ createClient: () => ({}) }));
 vi.mock("@/server/wave-volunteer/volunteer-route", () => ({ readVolunteerFormState: mocks.formState }));
 vi.mock("@/server/home-notice/home-notice-dependencies", () => ({ createPublicHomeNoticeRepository: () => ({ findPublished: mocks.findNotice }) }));
-vi.mock("@/features/wave-volunteer/ui/wave-round-hub", () => ({ WaveRoundHub: function WaveRoundHub() { return <div>Round hub</div>; } }));
+vi.mock("@/features/wave-volunteer/ui/wave-round-hub", () => ({ WaveRoundHub: function WaveRoundHub() { return <div>Round hub</div>; }, WaveVolunteerDetail: function WaveVolunteerDetail() { return <div>Round 2</div>; } }));
 vi.mock("@/server/fanpage/public-cheer-event", () => ({readPublicCheerEvent:vi.fn(async()=>null)}));
 vi.mock("@/server/seo/public-content", () => ({ loadSeoCreator: vi.fn(async () => mocks.creator), offersCreatorStructuredData: mocks.offered }));
 vi.mock("@/server/content/published-content-repository", () => ({ createPublishedContentRepositoryFromEnvironment: () => ({ listPrimaryLives: mocks.listPrimaryLives }) }));
@@ -69,11 +69,17 @@ it("does not load private Wave lives or cheers into the server payload", async (
 
 it("opens the public round hub on the bare Wave address without mounting round 1", async () => {
   mocks.listPrimaryLives.mockClear();
+  mocks.findNotice.mockClear(); mocks.formState.mockClear();
+  const hub = await CelebrityPage({ params: Promise.resolve({ slug: "kyaa-wave-fanpage" }), searchParams: Promise.resolve({ locale: "en", utm_source: "kakao" }) });
+  expect(hub.type.name).toBe("WaveRoundHub");
+  expect(hub.props).toEqual({ locale: "en" });
+  expect(mocks.findNotice).not.toHaveBeenCalled();
   mocks.findNotice.mockResolvedValueOnce({ slug: "kyaa-wave-volunteer-2" });
   mocks.formState.mockResolvedValueOnce("open");
-  const page = await CelebrityPage({ params: Promise.resolve({ slug: "kyaa-wave-fanpage" }), searchParams: Promise.resolve({ locale: "en", utm_source: "kakao" }) });
-  expect(page.type.name).toBe("WaveRoundHub");
+  const page = await CelebrityPage({ params: Promise.resolve({ slug: "kyaa-wave-fanpage" }), searchParams: Promise.resolve({ locale: "en", round: "2" }) });
+  expect(page.type.name).toBe("WaveVolunteerDetail");
   expect(page.props).toEqual({ locale: "en", formState: "open", participation: true });
+  expect(mocks.findNotice).toHaveBeenCalledWith("en", "kyaa-wave-volunteer-2");
   expect(mocks.listPrimaryLives).not.toHaveBeenCalled();
   for (const query of [{ tab: "friends" }, { code: "ABCD2345" }, { tab: "board", section: "media" }]) {
     const roundOne = await CelebrityPage({ params: Promise.resolve({ slug: "kyaa-wave-fanpage" }), searchParams: Promise.resolve({ locale: "ko", ...query }) });
