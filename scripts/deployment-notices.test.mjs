@@ -10,7 +10,7 @@ import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { AWS_BOOTSTRAP, BOOTSTRAP, CHECK_NAME, WAVE_BOOTSTRAP, WAVE_CHECK_NAME, isWaveDeployment, eligibleDeployment, REPOSITORY, REPOSITORY_ID, createGithubClient, formatNotice, readNotes, checkNotes, validateNote, notifyDeployment, noticeImages, productionNotes, heldNoteFiles, NOTICE_HOLDS_PATH } from './deployment-notices.mjs';
+import { AWS_BOOTSTRAP, BOOTSTRAP, CHECK_NAME, noticeBatches, sendNoticeRequest,WAVE_BOOTSTRAP, WAVE_CHECK_NAME, isWaveDeployment, eligibleDeployment, REPOSITORY, REPOSITORY_ID, createGithubClient, formatNotice, readNotes, checkNotes, validateNote, notifyDeployment, noticeImages, productionNotes, heldNoteFiles, NOTICE_HOLDS_PATH } from './deployment-notices.mjs';
 
 const note = { changes: ['알림 목록의 점을 굵은 제목과 같은 높이에 맞췄어요.'], path: '/notifications' };
 const sha = 'c'.repeat(40), priorSha = 'b'.repeat(40);
@@ -794,4 +794,116 @@ test('an album photo the route skipped is recorded in the receipt', async () => 
   await notifyDeployment(options);
   const summary = JSON.parse(records.writes.at(-1).output.summary);
   assert.deepEqual(summary.delivered[2].skippedImages, [records.sent[0].images[4]]);
+});
+
+// A GitHub request limit hit while the server verifies the deployment is waited out, and only the unsent batch is sent again.
+const limitNotes = Array.from({ length: 100 }, (_, i) => ({ changes: [`요청 제한 시험 ${i}번 화면의 여백을 맞췄어요.`], path: `/limit-${i}`, images: [`release-notes/images/limit-${i}.png`] }));
+const verificationFailure = (status, detail, code = 'DEPLOYMENT_VERIFICATION_UNAVAILABLE', httpStatus = 503) =>
+  Response.json({ error: { code, ...(code === 'DEPLOYMENT_VERIFICATION_UNAVAILABLE' ? { step: 'deployment', kind: 'http', status, ...detail } : {}) } }, { status: httpStatus });
+// A fake endpoint through the real sendNoticeRequest: `script[n]` answers the n-th request (0-based) with a failure, every other request is accepted by Telegram.
+function limitedEndpoint(script) {
+  const accepted = [], requests = [];
+  const fetcher = async (url, init) => {
+    const body = JSON.parse(init.body);
+    const failure = script[requests.length];
+    requests.push(body.text);
+    if (failure) return failure;
+    accepted.push(body.text);
+    const first = 8000 + accepted.length * 20;
+    return Response.json({ ok: true, messageId: first, messageIds: body.images.map((_, i) => first + i), chatId: -5187701508 });
+  };
+  return { accepted, requests, send: body => sendNoticeRequest(body, 'secret', fetcher) };
+}
+async function limitCase(script, { rateLimitWaitSeconds } = {}) {
+  const planned = noticeBatches(limitNotes, status.created_at, 'kyaa');
+  assert.equal(planned.length, 10);
+  const endpoint = limitedEndpoint(script);
+  const { options, records } = harness();
+  const sleeps = [];
+  options.notes = () => limitNotes;
+  options.send = endpoint.send;
+  options.sleep = async ms => { sleeps.push(ms); };
+  if (rateLimitWaitSeconds !== undefined) options.rateLimitWaitSeconds = rateLimitWaitSeconds;
+  return { options, records, planned, endpoint, sleeps };
+}
+
+test('a request limit on the 10th batch is waited out and only that batch is sent, once', async () => {
+  const { options, records, planned, endpoint, sleeps } = await limitCase({ 9: verificationFailure(403, { rateLimited: true, retryAfterSeconds: 90 }) });
+  const result = await notifyDeployment(options);
+  assert.equal(result.sent, true);
+  assert.deepEqual(sleeps, [91_000]);
+  assert.deepEqual(endpoint.accepted, planned.map(batch => batch.text), 'every batch reaches the room exactly once, in order');
+  assert.equal(endpoint.requests.length, 11);
+  assert.equal(endpoint.requests[9], endpoint.requests[10]);
+  const done = records.writes.at(-1);
+  assert.equal(done.conclusion, 'success');
+  const summary = JSON.parse(done.output.summary);
+  assert.equal(summary.delivered.length, 10);
+  assert.equal(new Set(summary.messageIds).size, summary.messageIds.length);
+});
+
+test('a deployment that stops being live while waiting sends nothing more and leaves the receipt for inspection', async () => {
+  const notLive = verificationFailure(undefined, {}, 'DEPLOYMENT_NOT_READY', 409);
+  const { options, records, endpoint, sleeps } = await limitCase({ 9: verificationFailure(403, { rateLimited: true, retryAfterSeconds: 30 }), 10: notLive });
+  await assert.rejects(notifyDeployment(options), /NOTICE_DELIVERY_UNCERTAIN/);
+  assert.deepEqual(sleeps, [31_000]);
+  assert.equal(endpoint.accepted.length, 9);
+  assert.equal(endpoint.requests.length, 11, 'no request after the verification said the deployment is not live');
+  const last = records.writes.at(-1);
+  assert.equal(last.conclusion, 'action_required');
+  const summary = JSON.parse(last.output.summary);
+  assert.equal(summary.delivered.length, 9);
+  assert.equal(summary.reason, 'DEPLOYMENT_NOT_READY');
+});
+
+test('a permission 403 fails at once with no wait and no second request', async () => {
+  const { options, records, endpoint, sleeps } = await limitCase({ 9: verificationFailure(403, { rateLimited: false }) });
+  await assert.rejects(notifyDeployment(options), /NOTICE_DELIVERY_UNCERTAIN/);
+  assert.deepEqual(sleeps, []);
+  assert.equal(endpoint.requests.length, 10);
+  const last = records.writes.at(-1);
+  assert.equal(last.conclusion, 'action_required');
+  const summary = JSON.parse(last.output.summary);
+  assert.equal(summary.delivered.length, 9);
+  assert.deepEqual(summary.detail, { step: 'deployment', kind: 'http', status: 403, rateLimited: false });
+});
+
+test('waiting stops at the budget and the receipt records how long it waited', async () => {
+  const limited = () => verificationFailure(403, { rateLimited: true, retryAfterSeconds: 300 });
+  const { options, records, endpoint, sleeps } = await limitCase({ 9: limited(), 10: limited(), 11: limited() });
+  await assert.rejects(notifyDeployment(options), /NOTICE_DELIVERY_UNCERTAIN/);
+  assert.deepEqual(sleeps, [301_000]);
+  assert.equal(endpoint.accepted.length, 9);
+  assert.equal(endpoint.requests.length, 11);
+  const summary = JSON.parse(records.writes.at(-1).output.summary);
+  assert.equal(records.writes.at(-1).conclusion, 'action_required');
+  assert.deepEqual(summary.detail, { step: 'deployment', kind: 'http', status: 403, rateLimited: true, retryAfterSeconds: 300, waitedSeconds: 301 });
+});
+
+test('a limit that asks for longer than the whole budget is not waited for', async () => {
+  const { options, endpoint, sleeps } = await limitCase({ 9: verificationFailure(403, { rateLimited: true, retryAfterSeconds: 3600 }) });
+  await assert.rejects(notifyDeployment(options), /NOTICE_DELIVERY_UNCERTAIN/);
+  assert.deepEqual(sleeps, []);
+  assert.equal(endpoint.requests.length, 10);
+});
+
+test('a limit with no hint waits a default minute, and a 429 counts the same as a 403', async () => {
+  const { options, endpoint, sleeps } = await limitCase({ 3: verificationFailure(429, { rateLimited: true }) });
+  const result = await notifyDeployment(options);
+  assert.equal(result.sent, true);
+  assert.deepEqual(sleeps, [61_000]);
+  assert.equal(endpoint.accepted.length, 10);
+});
+
+test('the wait wrapper retries nothing that may already have reached Telegram', async () => {
+  const { withRateLimitWait } = await import('./deployment-notices.mjs');
+  const limited = { definitelyNotSent: true, noticeCode: 'DEPLOYMENT_VERIFICATION_UNAVAILABLE', noticeDetail: { step: 'deployment', kind: 'http', status: 403, rateLimited: true, retryAfterSeconds: 1 } };
+  for (const error of [new Error('timeout'), { ...limited, definitelyNotSent: false }, { ...limited, noticeCode: 'TELEGRAM_NOTICE_REJECTED' }, { ...limited, noticeDetail: { ...limited.noticeDetail, status: 502 } }]) {
+    let calls = 0;
+    const sleeps = [];
+    const send = withRateLimitWait(async () => { calls++; throw error; }, { sleep: async ms => { sleeps.push(ms); }, log: () => {} });
+    await assert.rejects(send({}), thrown => thrown === error);
+    assert.equal(calls, 1);
+    assert.deepEqual(sleeps, []);
+  }
 });

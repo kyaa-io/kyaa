@@ -111,6 +111,49 @@ describe("DEPLOYMENT_VERIFICATION_UNAVAILABLE names the failed lookup", () => {
     });
   }
 
+  describe("a rate limit says how long GitHub asked to wait", () => {
+    const limited = (status: number, headers: Record<string, string>) => new Response("{}", { status, headers });
+    const detail = async (response: Response, step = "/statuses?") => {
+      vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const { call } = setup({ fail: { [step]: response } });
+      const result = await call();
+      expect(result.status).toBe(503);
+      return result.body.error;
+    };
+
+    it("takes Retry-After seconds, and prefers it over x-ratelimit-reset", async () => {
+      const reset = String(Math.floor(Date.now() / 1000) + 900);
+      expect(await detail(limited(403, { "x-ratelimit-remaining": "0", "x-ratelimit-reset": reset, "retry-after": "45" })))
+        .toEqual({ code: "DEPLOYMENT_VERIFICATION_UNAVAILABLE", step: "statuses", kind: "http", status: 403, rateLimited: true, retryAfterSeconds: 45 });
+    });
+
+    it("counts the seconds left until x-ratelimit-reset, never below zero and never above an hour", async () => {
+      const now = Math.floor(Date.now() / 1000);
+      const seconds = async (reset: number) => (await detail(limited(403, { "x-ratelimit-remaining": "0", "x-ratelimit-reset": String(reset) })))?.retryAfterSeconds;
+      const soon = await seconds(now + 120) as number;
+      expect(soon).toBeGreaterThanOrEqual(119);
+      expect(soon).toBeLessThanOrEqual(121);
+      expect(await seconds(now - 500)).toBe(0);
+      expect(await seconds(now + 86_400)).toBe(3600);
+    });
+
+    it("treats a 429 or 403 with Retry-After as rate limited, and leaves out a hint it cannot read", async () => {
+      expect(await detail(limited(429, { "retry-after": "30" }))).toMatchObject({ status: 429, rateLimited: true, retryAfterSeconds: 30 });
+      const unreadable = await detail(limited(403, { "x-ratelimit-remaining": "0", "retry-after": "soon", "x-ratelimit-reset": "tomorrow" }));
+      expect(unreadable).toMatchObject({ rateLimited: true });
+      expect(unreadable).not.toHaveProperty("retryAfterSeconds");
+    });
+
+    it("gives a permission 403, or a 5xx with a rate-limit header, no wait", async () => {
+      const permission = await detail(limited(403, { "x-ratelimit-remaining": "42", "x-ratelimit-reset": String(Math.floor(Date.now() / 1000) + 60) }));
+      expect(permission).toMatchObject({ status: 403, rateLimited: false });
+      expect(permission).not.toHaveProperty("retryAfterSeconds");
+      const server = await detail(limited(502, { "retry-after": "30", "x-ratelimit-remaining": "0" }));
+      expect(server).toMatchObject({ status: 502, rateLimited: false });
+      expect(server).not.toHaveProperty("retryAfterSeconds");
+    });
+  });
+
   it("names canonicalRepository when the second repository lookup (photo path) fails", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { call } = setup({ fail: { "/repositories/": call => call === 2 ? new Response("{}", { status: 500 }) : undefined } });

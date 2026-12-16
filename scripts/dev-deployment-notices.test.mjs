@@ -78,3 +78,34 @@ test('a DEV resume that fails again keeps the earlier batches and records a skip
 });
 
 test('a lookup the server asked twice after a 404 is kept in the DEV receipt summary',async()=>{const h=setup({});const send=h.args.send;h.args.send=async body=>({...await send(body),lookupRetried:[{step:'receipt',status:404}]});await notifyDevDeployment(h.args);const summary=JSON.parse(h.writes.at(-1).output.summary);assert.deepEqual(summary.delivered[0].lookupRetried,[{step:'receipt',status:404}]);});
+
+// A GitHub request limit hit while the server verifies the DEV deployment is waited out, and only the unsent batch is sent again.
+const limitNotes=Array.from({length:100},(_,i)=>({changes:[`요청 제한 시험 ${i}번 화면의 여백을 맞췄어요.`],path:'/limit-'+i,images:[img(i)]}));
+const unavailable=(detail)=>Response.json({error:{code:'DEPLOYMENT_VERIFICATION_UNAVAILABLE',step:'deployment',kind:'http',status:403,...detail}},{status:503});
+const notLive=()=>Response.json({error:{code:'DEPLOYMENT_NOT_READY'}},{status:409});
+function limitCase(script){
+ const planned=devNoticeBatches(limitNotes,status.created_at);assert.equal(planned.length,10);
+ const h=setup({notes:limitNotes}),accepted=[],requests=[],sleeps=[];
+ const fetcher=async(url,init)=>{const body=JSON.parse(init.body),failure=script[requests.length];assert.equal(url,DEV_ORIGIN+'/api/internal/telegram/deployment-notices');requests.push(body.text);if(failure)return failure;accepted.push(body.text);const first=8000+accepted.length*20;return Response.json({ok:true,messageId:first,messageIds:body.images.map((_,i)=>first+i),chatId:-5187701508});};
+ h.args.send=body=>sendNoticeRequest(body,'secret',fetcher,DEV_ORIGIN);
+ h.args.sleep=async ms=>{sleeps.push(ms);};
+ return {h,planned,accepted,requests,sleeps};
+}
+test('DEV: a request limit on the 10th batch is waited out and only that batch is sent, once',async()=>{
+ const {h,planned,accepted,requests,sleeps}=limitCase({9:unavailable({rateLimited:true,retryAfterSeconds:90})});
+ const result=await notifyDevDeployment(h.args);
+ assert.equal(result.sent,true);assert.deepEqual(sleeps,[91000]);assert.deepEqual(accepted,planned.map(b=>b.text));assert.equal(requests.length,11);
+ const done=JSON.parse(h.writes.at(-1).output.summary);assert.equal(h.writes.at(-1).conclusion,'success');assert.equal(done.delivered.length,10);assert.equal(new Set(done.messageIds).size,done.messageIds.length);
+});
+test('DEV: a release that stops being live while waiting sends nothing more and keeps the receipt for inspection',async()=>{
+ const {h,accepted,requests,sleeps}=limitCase({9:unavailable({rateLimited:true,retryAfterSeconds:30}),10:notLive()});
+ await assert.rejects(notifyDevDeployment(h.args),/NOTICE_DELIVERY_UNCERTAIN/);
+ assert.deepEqual(sleeps,[31000]);assert.equal(accepted.length,9);assert.equal(requests.length,11);
+ const last=h.writes.at(-1),summary=JSON.parse(last.output.summary);assert.equal(last.conclusion,'action_required');assert.equal(summary.delivered.length,9);assert.equal(summary.reason,'DEPLOYMENT_NOT_READY');
+});
+test('DEV: a permission 403 fails at once with no wait and no second request',async()=>{
+ const {h,accepted,requests,sleeps}=limitCase({9:unavailable({rateLimited:false})});
+ await assert.rejects(notifyDevDeployment(h.args),/NOTICE_DELIVERY_UNCERTAIN/);
+ assert.deepEqual(sleeps,[]);assert.equal(accepted.length,9);assert.equal(requests.length,10);
+ const last=h.writes.at(-1),summary=JSON.parse(last.output.summary);assert.equal(last.conclusion,'action_required');assert.deepEqual(summary.detail,{step:'deployment',kind:'http',status:403,rateLimited:false});
+});

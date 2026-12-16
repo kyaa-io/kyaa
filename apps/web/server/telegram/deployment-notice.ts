@@ -33,14 +33,28 @@ type VerificationKind = "http" | "timeout" | "network" | "json" | "untrusted";
 
 // Which read-only lookup failed and how, without any response body, URL or token.
 class VerificationFailure extends Error {
-  constructor(readonly step: VerificationStep, readonly kind: VerificationKind, readonly status?: number, readonly rateLimited = false, readonly retried = false) {
+  constructor(readonly step: VerificationStep, readonly kind: VerificationKind, readonly status?: number, readonly rateLimited = false, readonly retried = false, readonly retryAfterSeconds?: number) {
     super(`${step}:${kind}`);
   }
 }
 
-// 403/429 with no quota left is a rate limit, which a retry cannot fix.
-const httpFailure = (step: VerificationStep, response: Response, retried = false) =>
-  new VerificationFailure(step, "http", response.status, [403, 429].includes(response.status) && response.headers.get("x-ratelimit-remaining") === "0", retried);
+// How long GitHub asks the caller to stay away, from Retry-After (seconds) or else the x-ratelimit-reset time (epoch seconds).
+// Capped at an hour so a bad header cannot ask the sender to wait for ever; absent when GitHub gave no usable hint.
+const MAX_RETRY_AFTER_SECONDS = 3600;
+function retryAfterSeconds(headers: Headers, nowMs: number) {
+  const retryAfter = headers.get("retry-after");
+  const reset = headers.get("x-ratelimit-reset");
+  const seconds = retryAfter !== null && /^\d{1,6}$/.test(retryAfter.trim()) ? Number(retryAfter)
+    : reset !== null && /^\d{1,12}$/.test(reset.trim()) ? Math.ceil(Number(reset) - nowMs / 1000)
+    : undefined;
+  return seconds === undefined ? undefined : Math.min(Math.max(seconds, 0), MAX_RETRY_AFTER_SECONDS);
+}
+
+// 403/429 with no quota left, or with a Retry-After (GitHub's secondary limit), is a rate limit. Any other 403 is a permission problem.
+const httpFailure = (step: VerificationStep, response: Response, retried = false) => {
+  const limited = [403, 429].includes(response.status) && (response.headers.get("x-ratelimit-remaining") === "0" || response.headers.get("retry-after") !== null);
+  return new VerificationFailure(step, "http", response.status, limited, retried, limited ? retryAfterSeconds(response.headers, Date.now()) : undefined);
+};
 
 // A receipt or deployment created moments ago can read 404 for a second. Only these lookups get one more try, and only on a 404.
 const NOT_FOUND_RETRY_STEPS: readonly VerificationStep[] = ["deployment", "statuses", "receipt"];
@@ -50,7 +64,7 @@ const isTimeout = (error: unknown) => (error as { name?: unknown } | null)?.name
 
 export function describeVerificationFailure(error: unknown) {
   if (error instanceof VerificationFailure) {
-    return { step: error.step, kind: error.kind, ...(error.status === undefined ? {} : { status: error.status }), rateLimited: error.rateLimited, ...(error.retried ? { retried: true } : {}) };
+    return { step: error.step, kind: error.kind, ...(error.status === undefined ? {} : { status: error.status }), rateLimited: error.rateLimited, ...(error.retried ? { retried: true } : {}), ...(error.retryAfterSeconds === undefined ? {} : { retryAfterSeconds: error.retryAfterSeconds }) };
   }
   const name = typeof (error as { name?: unknown } | null)?.name === "string" ? String((error as { name: string }).name).slice(0, 40) : "unknown";
   return { step: "unexpected", kind: "unexpected", errorName: name, rateLimited: false };
