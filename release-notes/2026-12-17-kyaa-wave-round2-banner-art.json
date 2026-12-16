@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "kyaa wave 2회 배너에 블록, 크레용, 하트 풍선이 놓인 그림이 배너 전체에 들어가고, 제목과 날짜, 좋아요로 후원하기 버튼이 그 위에 보여요.",
+    "배너 그림은 새로 만든 이미지이고 실제 센터 사진이 아니에요.",
+    "참가 신청을 아직 받을 수 없을 때는 제목 아래에 모집 중 표시가 나오지 않아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/kyaa-wave-fanpage",
+  "images": [
+    "release-notes/images/2026-12-17-kyaa-wave-round2-banner-art-390.png",
+    "release-notes/images/2026-12-17-kyaa-wave-round2-banner-art-1440.png"
+  ]
+}

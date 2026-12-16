@@ -50,7 +50,7 @@ it("preserves a QR code through login and removes it from the final fanpage URL"
   const login = new URL(state.replace.mock.calls[0][0], "https://kyaa.test");
   const checkin = new URL(login.searchParams.get("returnTo")!, login.origin);
   expect(checkin.searchParams.get("code")).toBe("ABCD2345");
-  expect(checkin.searchParams.get("returnTo")).toBe("/kyaa-wave-fanpage?locale=ko");
+  expect(checkin.searchParams.get("returnTo")).toBe("/kyaa-wave-fanpage?locale=ko&round=1");
 });
 
 it("provides the check-in name only inside an authorized Wave boundary", () => {
@@ -89,5 +89,5 @@ it("sends a guest to login once and returns to the page it left", () => {
   expect(decodeURIComponent(decodeURIComponent(login.search))).not.toMatch(/returnTo=[^&]*login/);
   expect(login.searchParams.getAll("returnTo")).toHaveLength(1);
   expect(checkin.pathname).toBe("/connect/kyaa-wave/participate");
-  expect(checkin.searchParams.get("returnTo")).toBe("/kyaa-wave-fanpage");
+  expect(checkin.searchParams.get("returnTo")).toBe("/kyaa-wave-fanpage?round=1");
 });

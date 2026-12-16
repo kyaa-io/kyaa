@@ -19,7 +19,7 @@ try {
   await page.goto(`${harness.baseURL}/kyaa-wave-fanpage?locale=ko&polling=1`);
   await expect(page.getByRole('link', { name: '덕질 진행', exact: true })).toBeVisible();
   await page.getByRole('link', { name: '덕질 진행', exact: true }).click();
-  await expect(page).toHaveURL(/\/kyaa-wave-fanpage\?locale=ko#wave-missions$/);
+  await expect(page).toHaveURL((url) => url.pathname === '/kyaa-wave-fanpage' && url.searchParams.get('round') === '1' && url.searchParams.get('locale') === 'ko' && url.hash === '#wave-missions');
   const section = page.locator('#wave-missions');
   await expect(section.getByRole('heading', { name: '덕질 진행', exact: true })).toBeVisible();
   const quiz = section.locator('li').filter({ has: page.getByText('퀴즈 정답 보너스', { exact: true }) });
@@ -59,7 +59,7 @@ try {
   await expect(section.getByRole('link', { name: '로그인', exact: true })).toBeVisible();
   await expect(section.getByText('덕질 스탬프 · 발급 완료', { exact: true })).toHaveCount(0);
   assert.deepEqual(errors, []);
-  checks.push({ width, participantName: '김지민', grants: minted.grants, queuedPollMs: queuedRead.at - queued.reads[0].at, mintedPollMs: mintedRead.at - queuedRead.at, reads: minted.reads, homeMissionDestination: '/kyaa-wave-fanpage?locale=ko#wave-missions', logoutClearsPreviousStamp: true, blockedExternalOrigins: [...new Set(externalRequests)] });
+  checks.push({ width, participantName: '김지민', grants: minted.grants, queuedPollMs: queuedRead.at - queued.reads[0].at, mintedPollMs: mintedRead.at - queuedRead.at, reads: minted.reads, homeMissionDestination: '/kyaa-wave-fanpage?round=1&locale=ko#wave-missions', logoutClearsPreviousStamp: true, blockedExternalOrigins: [...new Set(externalRequests)] });
   console.log(`PASS ${width}px: one quiz grant → queued → minted via real 10s polling; home destination and logout isolation`);
   await context.close();
  }
