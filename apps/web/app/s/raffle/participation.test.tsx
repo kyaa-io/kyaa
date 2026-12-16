@@ -217,6 +217,33 @@ describe('result after the draw', () => {
     expect(view.container.querySelector('[data-raffle-countdown]')).toBeNull();
     expect(view.container.querySelector('[data-raffle-announce]')).toBeNull();
   });
+  it('after the announcement without a stored draw says the result is being prepared instead of leaving the spot empty', async () => {
+    const preparing = (root: HTMLElement) => root.querySelector('[data-raffle-announce="preparing"]')?.textContent;
+    const out = render(<RaffleProvider locale="ko" closed announced drawn={false} closesAt={closesAt} announcesAt={announcesAt} now={announcesAt + 1000}><RaffleHeroEnter /><RaffleEnterBlock /></RaffleProvider>);
+    await settle();
+    expect(preparing(out.container)).toBe('결과를 준비하고 있어요');
+    expect(screen.getByText('응모가 마감됐어요')).toBeTruthy();
+    cleanup();
+    const en = render(<RaffleProvider locale="en" closed announced drawn={false} closesAt={closesAt} announcesAt={announcesAt} now={announcesAt + 1000}><RaffleHeroEnter /></RaffleProvider>);
+    expect(preparing(en.container)).toBe('Results are being prepared');
+    cleanup();
+    // 서버 확인을 못 해도(drawn 없음) 로그인한 응모자의 결과가 pending 이면 같은 한 줄
+    auth.authenticated = true;
+    answer({ state: 'pending' });
+    const signedIn = render(<RaffleProvider locale="ko" closed announced closesAt={closesAt} announcesAt={announcesAt} now={announcesAt + 1000}><RaffleHeroEnter /></RaffleProvider>);
+    await settle();
+    expect(preparing(signedIn.container)).toBe('결과를 준비하고 있어요');
+    expect(screen.queryByRole('button', { name: '결과 확인' })).toBeNull();
+  });
+  it('drops the preparing line once a draw is stored, and never shows it before the announcement', async () => {
+    const drawn = render(<RaffleProvider locale="ko" closed announced drawn closesAt={closesAt} announcesAt={announcesAt} now={announcesAt + 1000}><RaffleHeroEnter /></RaffleProvider>);
+    await settle();
+    expect(drawn.container.querySelector('[data-raffle-announce]')).toBeNull();
+    cleanup();
+    const waiting = render(<RaffleProvider locale="ko" closed announced={false} drawn={false} closesAt={closesAt} announcesAt={announcesAt} now={closedAt}><RaffleHeroEnter /></RaffleProvider>);
+    expect(waiting.container.querySelector('[data-raffle-announce="preparing"]')).toBeNull();
+    expect(waiting.container.querySelector('[data-raffle-announce]')?.textContent).toMatch(/^결과 발표/);
+  });
   it('asks nothing before the close or without login, and hides the entry when the result cannot be read', async () => {
     answer({ state: 'won', usd: 10 });
     render(<RaffleProvider locale="ko" closed closesAt={closesAt} now={closedAt}><RaffleHeroEnter /><RaffleEnterBlock /></RaffleProvider>);

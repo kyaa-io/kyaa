@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "래플 결과 발표 시각이 지났는데 추첨이 아직 없으면 래플 화면 첫머리에 '결과를 준비하고 있어요' 한 줄이 나와요.",
+    "결과 발표 시각 전에는 추첨을 미리 해 두어도 누구도 자기 당첨 여부를 볼 수 없어요.",
+    "관리자 화면에서 '17명 추첨 명단 내려받기'를 처음 누르면 되돌릴 수 없다는 확인 창이 먼저 떠요. 이미 추첨한 뒤에는 같은 명단을 확인 창 없이 다시 받아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/s/raffle",
+  "images": [
+    "release-notes/images/raffle-result-safety-1217-preparing-390.png",
+    "release-notes/images/raffle-result-safety-1217-preparing-1440.png"
+  ]
+}

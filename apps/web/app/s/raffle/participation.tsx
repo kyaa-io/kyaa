@@ -35,7 +35,7 @@ import styles from './raffle.module.css';
 export type RafflePreview = 'in' | 'entered' | 'passport' | 'done' | 'error' | 'won' | 'lost' | 'waiting' | undefined;
 
 type Ctx = {
-  locale: AppLocale; closed: boolean; closesAt: number; /** 결과 발표 시각(공식 규칙 12/18 20:00 KST)과 지났는지. 마감 뒤 발표 전이 기다림 구간이다. */ announcesAt: number; announced: boolean; luckyDrawOpen: boolean; now: number; ready: boolean; signedIn: boolean; pending: boolean; entered: boolean;
+  locale: AppLocale; closed: boolean; closesAt: number; /** 결과 발표 시각(공식 규칙 12/18 20:00 KST)과 지났는지. 마감 뒤 발표 전이 기다림 구간이다. */ announcesAt: number; announced: boolean; /** 발표 뒤인데 추첨이 아직 저장되지 않음 */ preparing: boolean; luckyDrawOpen: boolean; now: number; ready: boolean; signedIn: boolean; pending: boolean; entered: boolean;
   passport: boolean; community: boolean; error: boolean;
   /** 서버가 센 내 당첨 기회 수와 내 링크로 가입·응모한 친구 수. 서버 값을 받기 전에는 없다(화면이 지어내지 않는다). */
   chances?: number; friends?: number;
@@ -124,12 +124,13 @@ const count = (value: unknown) => typeof value === 'number' && Number.isSafeInte
 
 type EntryResult = { newEntry?: boolean; entered?: boolean; passportReceived?: boolean; communityJoined?: boolean; chances?: number; friends?: number; totalChances?: number; winChance?: number; attendedToday?: number; streak?: number; nextDayAt?: number; daysSinceEntry?: number; invite?: 'registered' | 'refused' | 'pending' };
 
-export function RaffleProvider({ locale, closed, closesAt, announcesAt = closesAt, announced = closed, luckyDrawOpen = false, now, preview, invite, inviterName, children }: { locale: AppLocale; closed: boolean; closesAt: number; /** 결과 발표 시각(공식 규칙 12/18 20:00 KST)·지났는지·운영 럭키드로우가 열렸는지. 마감 뒤 발표 전이 기다림 구간이다. 안 주면 마감 시각에 바로 발표. */ announcesAt?: number; announced?: boolean; luckyDrawOpen?: boolean; now: number; preview?: RafflePreview; /** 주소의 ?invite= 로 받은 친구의 초대 코드 */ invite?: string; inviterName?: string; children: ReactNode }) {
+export function RaffleProvider({ locale, closed, closesAt, announcesAt = closesAt, announced = closed, drawn, luckyDrawOpen = false, now, preview, invite, inviterName, children }: { locale: AppLocale; closed: boolean; closesAt: number; /** 결과 발표 시각(공식 규칙 12/18 20:00 KST)·지났는지·운영 럭키드로우가 열렸는지. 마감 뒤 발표 전이 기다림 구간이다. 안 주면 마감 시각에 바로 발표. */ announcesAt?: number; announced?: boolean; /** 발표 뒤 서버에 추첨이 저장돼 있는지(못 읽으면 undefined) */ drawn?: boolean; luckyDrawOpen?: boolean; now: number; preview?: RafflePreview; /** 주소의 ?invite= 로 받은 친구의 초대 코드 */ invite?: string; inviterName?: string; children: ReactNode }) {
   const auth = useByUsAuth(), { getAccessToken } = auth;
   const [pending, setPending] = useState(false);
   const [entered, setEntered] = useState(false), [passport, setPassport] = useState(false), [community, setCommunity] = useState(false), [error, setError] = useState(false);
   const [chances, setChances] = useState<number>(), [friends, setFriends] = useState<number>(), [totalChances, setTotalChances] = useState<number>(), [winChance, setWinChance] = useState<number>(), [inviteCode, setInviteCode] = useState<string>();
   const [result, setResult] = useState<RaffleCapsuleResult>();
+  const [drawPending, setDrawPending] = useState(false);
   const [daily, setDaily] = useState<Pick<Ctx, 'attendedToday' | 'streak' | 'nextDayAt' | 'daysSinceEntry'>>({});
   const received = useRef<string | undefined>(undefined);
   const p = preview;
@@ -194,6 +195,7 @@ export function RaffleProvider({ locale, closed, closesAt, announcesAt = closesA
         if (!response.ok) return;
         const mine = signupRaffleResultSchema.parse(await response.json());
         if (live && (mine.state === 'won' || mine.state === 'lost')) setResult(mine);
+        if (live && mine.state === 'pending') setDrawPending(true);
       } catch { /* 결과 확인 버튼 없이 마감 줄만 */ }
     })();
     return () => { live = false; };
@@ -228,7 +230,9 @@ export function RaffleProvider({ locale, closed, closesAt, announcesAt = closesA
   }
   // 개발 미리보기 won·lost: 로그인·API 없이 결과 팝업만 본다(US$100 당첨 / 미당첨). 운영 빌드에는 preview 값이 오지 않는다.
   const shown = p === 'won' ? { state: 'won' as const, usd: 100 } : p === 'lost' ? { state: 'lost' as const } : result;
-  const value: Ctx = { locale, closed, closesAt, announcesAt, announced, luckyDrawOpen, now, ready: auth.ready || !!p, inviteCodeForEntry: raffleInviteCode(invite), pending, ...view, invited: !!raffleInviteCode(invite), inviterName, chances, friends, totalChances, winChance, ...daily, inviteCode, result: shown, enter, login: auth.login, t: (key, count) => raffleLongformText(locale, key, count), s: (key) => signupRaffleText(locale, key) };
+  // 발표 시각이 지났는데 추첨이 저장되지 않았으면(서버 확인 또는 내 결과가 pending) 결과 자리에 준비 중 한 줄
+  const preparing = announced && !shown && (drawn === false || drawPending);
+  const value: Ctx = { locale, closed, closesAt, announcesAt, announced, preparing, luckyDrawOpen, now, ready: auth.ready || !!p, inviteCodeForEntry: raffleInviteCode(invite), pending, ...view, invited: !!raffleInviteCode(invite), inviterName, chances, friends, totalChances, winChance, ...daily, inviteCode, result: shown, enter, login: auth.login, t: (key, count) => raffleLongformText(locale, key, count), s: (key) => signupRaffleText(locale, key) };
   return <RaffleContext.Provider value={value}>{children}</RaffleContext.Provider>;
 }
 
@@ -296,10 +300,14 @@ export function RaffleHeroEnter() {
 }
 
 /** 마감 뒤 첫 화면(RAFFLE-AFTERCARE-1129). 기다림(마감~발표): 결과 발표 일시 줄 — 남은 시간은 아래 히어로 카운트다운이 발표 시각까지 센다.
- * 발표 뒤: 응모자에게는 결과 확인(이 화면의 primary 하나), 그 밖에는 이 자리에 아무것도 두지 않고 참여 방법 칸이 마감 줄을 맡는다. */
+ * 발표 뒤: 응모자에게는 결과 확인(이 화면의 primary 하나), 추첨이 아직 저장되지 않았으면 준비 중 한 줄, 그 밖에는 이 자리에 아무것도 두지 않고 참여 방법 칸이 마감 줄을 맡는다. */
 function RaffleHeroClosed() {
   const r = useRaffle();
-  if (r.announced) return r.result ? <div className={styles.heroEnter} data-raffle-hero-action="result"><RaffleResultEntry locale={r.locale} result={r.result} luckyDrawOpen={r.luckyDrawOpen} /></div> : null;
+  if (r.announced) {
+    if (r.result) return <div className={styles.heroEnter} data-raffle-hero-action="result"><RaffleResultEntry locale={r.locale} result={r.result} luckyDrawOpen={r.luckyDrawOpen} /></div>;
+    // 발표 시각이 지났는데 추첨이 아직 없으면: 홈·MY 의 '결과 확인'으로 들어온 사람에게 빈자리 대신 상태 한 줄
+    return r.preparing ? <p className={styles.announceRow} data-raffle-announce="preparing" role="status"><FanDisplay role="lead" optical>{raffleAftercareText(r.locale, 'preparing')}</FanDisplay></p> : null;
+  }
   return <p className={styles.announceRow} data-raffle-announce>
     <FanDisplay role="lead" optical>{raffleAftercareText(r.locale, 'announce')}</FanDisplay>
     <FanDisplay role="lead">{raffleAnnounceMoment(r.locale, r.announcesAt)}</FanDisplay>

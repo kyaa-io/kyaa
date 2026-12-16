@@ -110,3 +110,13 @@ it('fails closed when the stored draw cannot be looked up',async()=>{
  expect((await draw('00000000-0000-4000-8000-000000000002')).status).toBe(503);
  expect(read).not.toHaveBeenCalled();expect(record).not.toHaveBeenCalled();
 });
+it('tells an admin whether a draw is stored without reading participants or naming winners',async()=>{
+ authorize.mockResolvedValue({...admin,role:'viewer'});
+ const status=async()=>{const response=await GET(new Request('http://localhost/api/admin/signup-event?kind=draw'));return{status:response.status,body:await response.json()};};
+ expect(await status()).toEqual({status:200,body:{drawn:false}});
+ lookup.mockResolvedValue({created:false,seedSha256:'0'.repeat(64),drawnAt:'2026-12-01T00:00:00Z',winners:seventeen().map(user=>({userId:user.id,entries:1}))});
+ expect(await status()).toEqual({status:200,body:{drawn:true}});
+ expect(read).not.toHaveBeenCalled();expect(record).not.toHaveBeenCalled();
+ authorize.mockRejectedValue(new AuthError('AUTHENTICATION_REQUIRED',401,'required'));
+ expect((await GET(new Request('http://localhost/api/admin/signup-event?kind=draw'))).status).toBe(401);
+});

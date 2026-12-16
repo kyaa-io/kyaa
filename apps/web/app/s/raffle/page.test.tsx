@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 vi.mock('@/server/signup-event/local', () => ({ localSignupEnabled: () => true }));
-vi.mock('@/server/signup-event/database', () => ({ createSignupRaffleDatabase: () => ({}), readRaffleInviterName: async () => null }));
+vi.mock('@/server/signup-event/database', () => ({ createSignupRaffleDatabase: () => ({}), readRaffleInviterName: async () => null, readSignupRaffleDraw: async () => null }));
 vi.mock('./participation', () => {
   const Null = () => null;
   return { RaffleProvider: ({ children }: { children: ReactNode }) => children, RaffleEnterBlock: Null, RaffleHeroEnter: () => <button type="button">무료로 응모하기</button>, RaffleBoostAction: Null, RaffleMoreAction: Null, RaffleStickyCta: Null, RaffleShare: Null, RaffleInviteCard: Null, RaffleCountdown: Null, RaffleOdds: Null };
