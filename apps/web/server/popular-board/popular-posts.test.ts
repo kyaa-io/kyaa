@@ -20,8 +20,8 @@ describe("popular posts route", () => {
 
   it("excludes group posts in the query itself when the groups feature is off", async () => {
     const { rpc, handler } = make(false);
-    expect((await handler(new Request("http://x/api/public/popular-posts"))).status).toBe(200);
-    expect(rpc).toHaveBeenCalledExactlyOnceWith("read_public_popular_posts_period", { p_app_user_id: null, p_locale: "ko", p_page: 1, p_include_groups: false, p_sort: "likes", p_period: "week" });
+    expect((await handler(new Request("http://x/api/public/popular-posts?period=month"))).status).toBe(200);
+    expect(rpc).toHaveBeenCalledExactlyOnceWith("read_public_popular_posts_period", { p_app_user_id: null, p_locale: "ko", p_page: 1, p_include_groups: false, p_sort: "likes", p_period: "month" });
   });
 
   it("passes the selected sort to the database and rejects invalid sorts", async () => {
@@ -36,8 +36,8 @@ describe("popular posts route", () => {
 
   it("passes and validates the selected time window", async () => {
     const { rpc, handler } = make(true);
-    expect((await handler(new Request("http://x/api/public/popular-posts?period=today"))).status).toBe(200);
-    expect(rpc).toHaveBeenCalledWith("read_public_popular_posts_period", expect.objectContaining({ p_period: "today" }));
+    expect((await handler(new Request("http://x/api/public/popular-posts?period=today&page=2"))).status).toBe(200);
+    expect(rpc).toHaveBeenLastCalledWith("read_public_popular_posts_period", expect.objectContaining({ p_period: "today" }));
     expect((await handler(new Request("http://x/api/public/popular-posts?period=month"))).status).toBe(200);
     expect(rpc).toHaveBeenLastCalledWith("read_public_popular_posts_period", expect.objectContaining({ p_period: "month" }));
     expect((await handler(new Request("http://x/api/public/popular-posts?period=bad"))).status).toBe(400);
@@ -78,7 +78,7 @@ describe("popular posts page pictures", () => {
     const rpc = vi.fn(async () => ({ hasMore: false, items: [row("fan", "elina"), row("fan", "elina"), row("group", "g1")] }));
     const pageImage = vi.fn(async (_source: string, ref: string) => ref === "elina" ? "https://x/elina.webp" : null);
     const handler = createGetPublicPopularPosts({ rpc, authorize: vi.fn() } as never, { groupsEnabled: true, pageImage });
-    const body = await (await handler(new Request("http://x/api/public/popular-posts"))).json();
+    const body = await (await handler(new Request("http://x/api/public/popular-posts?period=month"))).json();
     expect(pageImage).toHaveBeenCalledTimes(2);
     expect(body.items.map((item: { pageImageUrl?: string }) => item.pageImageUrl)).toEqual(["https://x/elina.webp", undefined]);
   });
@@ -104,5 +104,55 @@ describe("fan-made (Unverified) pages on the home board", () => {
     const handler = createGetPublicPopularPosts({ rpc, authorize: vi.fn(), unverifiedCreators: async () => ({ ids: new Set<string>(), slugs: new Set(["fan-made"]) }) } as never, { groupsEnabled: true });
     const body = await (await handler(new Request("http://x/api/public/popular-posts"))).json();
     expect(body.items.map((item: { source: string; pageRef: string }) => `${item.source}:${item.pageRef}`)).toEqual(["fan:elina", "group:fan-made"]);
+  });
+});
+
+describe("a period with fewer than five posts", () => {
+  const id = (n: number) => `a9600000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const row = (n: number, title = `글 ${n}`) => ({ source: "fan" as const, id: id(n), pageRef: "elina", pageName: "엘리나", title, nickname: "팬", createdAt: "2026-12-16T05:25:00Z", likeCount: 0, commentCount: 0, viewCount: 0, asset: null });
+  const make = (lists: Record<string, number[]>, blocked: number[] = []) => {
+    const rpc = vi.fn(async (name: string, args: Record<string, unknown>) => {
+      if (name === "read_public_popular_posts_period") return { hasMore: false, items: args.p_page === 1 ? lists[args.p_period as string]!.map(n => row(n, n <= 2 ? "cute" : undefined)) : [] };
+      if (name === "popular_post_blocked_keys") return blocked.map(n => `fan:${id(n)}`).filter(key => (args.p_fan_post_ids as string[]).includes(key.slice(4)));
+      return {};
+    });
+    const handler = createGetPublicPopularPosts({ rpc, authorize: vi.fn(async () => ({ appUserId: "11111111-1111-4111-8111-111111111111" })) } as never, { groupsEnabled: true });
+    const read = async (query: string, signedIn = false) => (await handler(new Request(`http://x/api/public/popular-posts?${query}`, signedIn ? { headers: { authorization: "Bearer t" } } : {}))).json() as Promise<{ hasMore: boolean; items: { id: string }[] }>;
+    const periods = () => rpc.mock.calls.filter(([name]) => name === "read_public_popular_posts_period").map(([, args]) => args.p_period);
+    return { read, periods };
+  };
+  const numbers = (body: { items: { id: string }[] }) => body.items.map(item => Number(item.id.slice(-12)));
+
+  it("keeps today's two posts first and fills up to five from the last 7 days, each post once", async () => {
+    // The 7-day list holds today's two posts as well; they are not repeated.
+    const { read, periods } = make({ today: [1, 2], week: [3, 1, 4, 2, 5, 6, 7], month: [8] });
+    const body = await read("period=today");
+    expect(numbers(body)).toEqual([1, 2, 3, 4, 5]);
+    expect(new Set(numbers(body)).size).toBe(5);
+    expect(body.hasMore).toBe(false);
+    expect(periods()).toEqual(["today", "week"]);
+  });
+
+  it("goes on to the last 30 days when 7 days are still short, and shows what there is when all are short", async () => {
+    expect(numbers(await make({ today: [], week: [1, 2], month: [9, 2, 8, 1, 7, 6] }).read("period=today"))).toEqual([1, 2, 9, 8, 7]);
+    expect(numbers(await make({ today: [1], week: [1, 2], month: [2, 1, 3] }).read("period=today"))).toEqual([1, 2, 3]);
+    expect(numbers(await make({ today: [], week: [1, 2], month: [2, 3, 1, 4, 5, 6] }).read("period=week"))).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("leaves a period with five or more posts, the 30-day list and later pages as they are", async () => {
+    const full = make({ today: [1, 2, 3, 4, 5], week: [6], month: [7] });
+    expect(numbers(await full.read("period=today"))).toEqual([1, 2, 3, 4, 5]);
+    expect(full.periods()).toEqual(["today"]);
+    const month = make({ today: [], week: [], month: [1] });
+    expect(numbers(await month.read("period=month"))).toEqual([1]);
+    expect(month.periods()).toEqual(["month"]);
+    const later = make({ today: [1], week: [2, 3, 4, 5, 6], month: [] });
+    expect(numbers(await later.read("period=today&page=2"))).toEqual([]);
+    expect(later.periods()).toEqual(["today"]);
+  });
+
+  it("fills a signed-in reader's list without posts of blocked writers", async () => {
+    const { read } = make({ today: [1, 2], week: [3, 1, 4, 2, 5, 6, 7], month: [] }, [2, 4]);
+    expect(numbers(await read("period=today", true))).toEqual([1, 3, 5, 6, 7]);
   });
 });

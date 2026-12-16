@@ -22,6 +22,10 @@ const PAGE_SIZE = 10;
 const SHARED_PAGE_LIMIT = 5;
 /** Shared pages read past the requested one to refill rows removed by blocks, before reading the reader's own list. */
 const REFILL_PAGES = 2;
+/** A period with fewer posts than this is filled up to it from the next wider periods (today, then 7 days, then 30 days). */
+const MIN_ROWS = 5;
+type Period = "today" | "week" | "month";
+const WIDER_PERIODS: Record<Period, readonly Period[]> = { today: ["week", "month"], week: ["month"], month: [] };
 
 const postKey = (item: PopularPost) => `${item.source}:${item.id}`;
 const postIds = (items: PopularPost[], source: "fan" | "group") => items.flatMap(item => item.source === source ? [item.id] : []);
@@ -39,8 +43,8 @@ export function createGetPublicPopularPosts(dependencies: Pick<FanpageDependenci
     const locale = z.enum(["ko", "en"]).safeParse(locales[0] ?? "ko");
     if (locales.length > 1 || !locale.success || pages.length > 1 || !page.success || sorts.length > 1 || !sort.success || periods.length > 1 || !period.success) return json({ error: { code: "FAN_WEB_INVALID_INPUT" } }, 400);
 
-    const readPage = async (owner: string | null, pageNo: number): Promise<PublicPage> => {
-      const data = popularPostsPageSchema.safeParse(await dependencies.rpc("read_public_popular_posts_period", { p_app_user_id: owner, p_locale: locale.data, p_page: pageNo, p_include_groups: options.groupsEnabled, p_sort: sort.data, p_period: period.data }));
+    const readPage = async (owner: string | null, pageNo: number, periodName: Period): Promise<PublicPage> => {
+      const data = popularPostsPageSchema.safeParse(await dependencies.rpc("read_public_popular_posts_period", { p_app_user_id: owner, p_locale: locale.data, p_page: pageNo, p_include_groups: options.groupsEnabled, p_sort: sort.data, p_period: periodName }));
       if (!data.success) throw new Error("FAN_WEB_UNAVAILABLE");
       // RPC joins can repeat a post; preserve the first ranked row by its stable source and ID.
       const seen = new Set<string>();
@@ -73,12 +77,12 @@ export function createGetPublicPopularPosts(dependencies: Pick<FanpageDependenci
     };
 
     // The list everyone sees, kept 60 seconds per server process. It has no reader-specific rows.
-    const sharedPage = async (pageNo: number): Promise<PublicPage> => {
+    const sharedPage = async (pageNo: number, periodName: Period): Promise<PublicPage> => {
       const cache = options.publicCache;
-      const key = [options.groupsEnabled, locale.data, sort.data, period.data, pageNo].join(":");
+      const key = [options.groupsEnabled, locale.data, sort.data, periodName, pageNo].join(":");
       const hit = cache?.get(key);
       if (hit && hit.expires > Date.now()) return hit.page;
-      const result = await readPage(null, pageNo);
+      const result = await readPage(null, pageNo, periodName);
       if (cache) {
         cache.delete(key);
         if (cache.size >= 128) cache.delete(cache.keys().next().value!);
@@ -88,8 +92,8 @@ export function createGetPublicPopularPosts(dependencies: Pick<FanpageDependenci
     };
 
     // A signed-in reader's page is the shared list without posts of writers blocked either way, paged after removal.
-    const readerPage = async (owner: string, pending: Promise<PublicPage[]>): Promise<PublicPage> => {
-      const wanted = page.data * PAGE_SIZE;
+    const readerPage = async (owner: string, pending: Promise<PublicPage[]>, pageNo: number, periodName: Period): Promise<PublicPage> => {
+      const wanted = pageNo * PAGE_SIZE;
       const items: PopularPost[] = [];
       const seen = new Set<string>();
       let hasMore = true;
@@ -105,23 +109,35 @@ export function createGetPublicPopularPosts(dependencies: Pick<FanpageDependenci
         hasMore = list[list.length - 1].hasMore;
       };
       await take(await pending);
-      for (let next = page.data + 1; items.length < wanted && hasMore && next <= page.data + REFILL_PAGES; next++) await take([await sharedPage(next)]);
-      if (items.length < wanted && hasMore) return readPage(owner, page.data);
+      for (let next = pageNo + 1; items.length < wanted && hasMore && next <= pageNo + REFILL_PAGES; next++) await take([await sharedPage(next, periodName)]);
+      if (items.length < wanted && hasMore) return readPage(owner, pageNo, periodName);
       // A full page with more shared rows left reports more, even when every remaining row turns out blocked.
       return { hasMore: items.length > wanted || hasMore, items: items.slice(wanted - PAGE_SIZE, wanted) };
     };
 
     try {
       const authorization = request.headers.get("authorization");
-      if (authorization === null) return json(await sharedPage(page.data));
-      const viewer = dependencies.authorize(authorization);
-      if (page.data > SHARED_PAGE_LIMIT) return json(await readPage((await viewer).appUserId, page.data));
-      // Read the shared pages while the sign-in is checked; nothing is answered before it passes.
-      const pending = Promise.all(Array.from({ length: page.data }, (_, index) => sharedPage(index + 1)));
-      pending.catch(() => undefined);
-      const owner = (await viewer).appUserId;
-      // Until the block read exists (the app is deployed before the function), answer from the reader's own ranked list.
-      return json(await readerPage(owner, pending).catch(() => readPage(owner, page.data)));
+      const viewer = authorization === null ? null : dependencies.authorize(authorization);
+      viewer?.catch(() => undefined);
+      const pageOf = async (pageNo: number, periodName: Period): Promise<PublicPage> => {
+        if (!viewer) return sharedPage(pageNo, periodName);
+        if (pageNo > SHARED_PAGE_LIMIT) return readPage((await viewer).appUserId, pageNo, periodName);
+        // Read the shared pages while the sign-in is checked; nothing is answered before it passes.
+        const pending = Promise.all(Array.from({ length: pageNo }, (_, index) => sharedPage(index + 1, periodName)));
+        pending.catch(() => undefined);
+        const owner = (await viewer).appUserId;
+        // Until the block read exists (the app is deployed before the function), answer from the reader's own ranked list.
+        return readerPage(owner, pending, pageNo, periodName).catch(() => readPage(owner, pageNo, periodName));
+      };
+      let result = await pageOf(page.data, period.data);
+      // A period whose whole list is shorter than MIN_ROWS keeps its own rows first, then takes the top rows of the wider periods, each post once.
+      if (page.data === 1) for (const wider of WIDER_PERIODS[period.data]) {
+        if (result.items.length >= MIN_ROWS || result.hasMore) break;
+        const shown = new Set(result.items.map(postKey));
+        const extra = (await pageOf(1, wider)).items.filter(item => !shown.has(postKey(item)));
+        result = { hasMore: false, items: [...result.items, ...extra.slice(0, MIN_ROWS - result.items.length)] };
+      }
+      return json(result);
     } catch (error) {
       return feedFailure(error);
     }

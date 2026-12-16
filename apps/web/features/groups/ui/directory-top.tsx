@@ -85,23 +85,15 @@ export function HotPosts({ locale }: { locale: AppLocale }) {
   const [sort, setSort] = useState<"likes" | "comments" | "views" | "latest">("likes");
   const [period, setPeriod] = useState<"today" | "week" | "month">("today");
   const [picked, setPicked] = useState(false);
-  const listUrl = (value: "today" | "week" | "month") => `/api/public/popular-posts?locale=${toContentLocale(locale)}&page=1&sort=${sort}&period=${value}`;
-  const isEmpty = (list: ReturnType<typeof useHotList>) => list.state.status === "ready" && list.state.data.items.length === 0;
-  const primary = useHotList(listUrl(period));
-  // 기간을 직접 고르지 않은 첫 화면에서 오늘 글이 없으면 구역을 비우지 않고 7일, 그것도 없으면 30일 목록을 보여 주며,
-  // 기간 칸에는 실제로 보여 주는 기간을 적는다. 사용자가 고른 기간은 넓히지 않는다.
-  const widen = !picked && period === "today";
-  const week = useHotList(widen && isEmpty(primary) ? listUrl("week") : null);
-  const month = useHotList(widen && isEmpty(primary) && isEmpty(week) ? listUrl("month") : null);
-  const shownPeriod = widen && isEmpty(primary) ? (isEmpty(week) ? "month" : "week") : period;
-  const { state, retry } = shownPeriod === "month" && widen ? month : shownPeriod === "week" && widen ? week : primary;
+  // 고른 기간의 글이 5개 미만이면 서버가 더 넓은 기간(7일, 30일)의 글로 5개까지 채워 준다. 기간 칸은 고른 기간 그대로다.
+  const { state, retry } = useHotList(`/api/public/popular-posts?locale=${toContentLocale(locale)}&page=1&sort=${sort}&period=${period}`);
   const ready = state.status === "ready";
   const total = ready ? state.data.items.length : 0;
   const items = ready ? state.data.items.slice(page * ROWS, (page + 1) * ROWS) : [];
-  if (ready && total === 0 && widen && sort === "likes") return null;
+  if (ready && total === 0 && !picked && sort === "likes") return null;
   return <section className={styles.hot} aria-labelledby="directory-hot-posts" data-directory-block="hot-posts">
     <div className={styles.hotHead}><FanHeading id="directory-hot-posts">{c.hotTitle}</FanHeading><div className={styles.hotFilters}>
-      <FanSelectMenu label={c.periodLabel} value={shownPeriod} align="end" onValueChange={value => { if (value === "today" || value === "week" || value === "month") { setPeriod(value); setPicked(true); setPage(0); } }} options={(["today", "week", "month"] as const).map(value => ({ value, label: c.period[value] }))} />
+      <FanSelectMenu label={c.periodLabel} value={period} align="end" onValueChange={value => { if (value === "today" || value === "week" || value === "month") { setPeriod(value); setPicked(true); setPage(0); } }} options={(["today", "week", "month"] as const).map(value => ({ value, label: c.period[value] }))} />
       <FanSelectMenu label={c.hotTitle} accessibleName={c.hotSort[sort]} value={sort} align="end" onValueChange={value => { if (value === "likes" || value === "comments" || value === "views" || value === "latest") { setSort(value); setPage(0); } }} options={(["likes", "comments", "views", "latest"] as const).map(value => ({ value, label: c.hotSort[value] }))} /></div></div>
     {state.status === "error" ? <div className={styles.state}><FanState inline compact kind="error" title={c.hotError} actions={<FanAction variant="text" size="sm" onClick={retry}>{c.retry}</FanAction>} /></div>
       : <ul className={styles.posts}>{!ready ? Array.from({ length: ROWS }, (_, i) => <li key={i} className={styles.post} data-row="hot-loading" aria-hidden="true"><FanSkeleton shape="circle" width={32} height={32} /><FanSkeleton width="70%" height={16} /><FanSkeleton width="40%" height={12} /></li>)
