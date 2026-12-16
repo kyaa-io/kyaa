@@ -231,7 +231,8 @@ function noticeFailureDetail(error) {
   const word = value => typeof value === 'string' && /^[A-Za-z]{1,40}$/.test(value) ? value : undefined;
   const detail = { step: word(error.step), kind: word(error.kind), errorName: word(error.errorName),
     status: Number.isSafeInteger(error.status) && error.status >= 100 && error.status <= 599 ? error.status : undefined,
-    rateLimited: typeof error.rateLimited === 'boolean' ? error.rateLimited : undefined, retried: error.retried === true ? true : undefined };
+    rateLimited: typeof error.rateLimited === 'boolean' ? error.rateLimited : undefined, retried: error.retried === true ? true : undefined,
+    retryAfterSeconds: Number.isSafeInteger(error.retryAfterSeconds) && error.retryAfterSeconds >= 0 && error.retryAfterSeconds <= 3600 ? error.retryAfterSeconds : undefined };
   const kept = Object.fromEntries(Object.entries(detail).filter(([, value]) => value !== undefined));
   return Object.keys(kept).length ? kept : undefined;
 }
@@ -261,6 +262,41 @@ export async function sendNoticeRequest(body, secret, fetcher = fetch, origin = 
   }
   const lookupRetried = lookupRetriedDetail(result.lookupRetried);
   return { ...result, lookupRetried };
+}
+
+// Total time one run may spend waiting out GitHub request limits. The notice jobs run with a 20 minute timeout.
+export const RATE_LIMIT_WAIT_BUDGET_SECONDS = 600;
+const RATE_LIMIT_DEFAULT_WAIT_SECONDS = 60;
+const RATE_LIMIT_MIN_WAIT_SECONDS = 5;
+
+/**
+ * Wraps one batch send so a GitHub request limit hit while the server verifies the deployment is waited out and the same batch is sent again.
+ * Only DEPLOYMENT_VERIFICATION_UNAVAILABLE with rateLimited on a 403/429 qualifies: the server stops before Telegram, so nothing was sent and the retry cannot repeat a batch.
+ * Every retry is verified again by the server, so a deployment that is no longer live fails with its own code instead of sending.
+ * A permission 403, any other error, or a wait that would exceed the budget is thrown unchanged.
+ */
+export function withRateLimitWait(send, { sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), budgetSeconds = RATE_LIMIT_WAIT_BUDGET_SECONDS, log = console.log } = {}) {
+  let remaining = budgetSeconds, waited = 0;
+  return async body => {
+    for (;;) {
+      try { return await send(body); }
+      catch (error) {
+        const detail = error?.noticeDetail;
+        const rateLimited = error?.noticeCode === 'DEPLOYMENT_VERIFICATION_UNAVAILABLE' && error.definitelyNotSent === true &&
+          detail?.rateLimited === true && [403, 429].includes(detail.status);
+        if (!rateLimited) throw error;
+        // One extra second so the retry lands after the limit is lifted, never a tight loop.
+        const seconds = Math.max(RATE_LIMIT_MIN_WAIT_SECONDS, (detail.retryAfterSeconds ?? RATE_LIMIT_DEFAULT_WAIT_SECONDS) + 1);
+        if (seconds > remaining) {
+          if (waited) error.noticeDetail = { ...detail, waitedSeconds: waited };
+          throw error;
+        }
+        remaining -= seconds; waited += seconds;
+        log(`NOTICE_RATE_LIMIT_WAIT step=${detail.step ?? 'unknown'} status=${detail.status} seconds=${seconds} waited=${waited} budgetLeft=${remaining}`);
+        await sleep(seconds * 1000);
+      }
+    }
+  };
 }
 
 export function eligibleDeployment(deployment, status) {
@@ -338,7 +374,7 @@ export function createGithubClient({ token, fetcher = fetch }) {
   };
 }
 
-export async function notifyDeployment({ event, github, send, notes = productionNotes, assertOnMain = sha => git('merge-base', '--is-ancestor', sha, 'origin/main'), fetcher = fetch, assertOnWave = sha => git('merge-base', '--is-ancestor', sha, `origin/${WAVE_BRANCH}`), runUrl, resume }) {
+export async function notifyDeployment({ event, github, send, notes = productionNotes, assertOnMain = sha => git('merge-base', '--is-ancestor', sha, 'origin/main'), fetcher = fetch, assertOnWave = sha => git('merge-base', '--is-ancestor', sha, `origin/${WAVE_BRANCH}`), runUrl, resume, sleep, rateLimitWaitSeconds }) {
   if (event.repository?.id !== REPOSITORY_ID || !REPOSITORY_PATHS.includes(event.repository.full_name)) return { skipped: 'not_production_success' };
   if (!eligibleNoticeDeployment(event.deployment, event.deployment_status)) {
     if (['AWS production', 'AWS wave production'].includes(event.deployment?.environment)) throw new Error('UNTRUSTED_AWS_DEPLOYMENT');
@@ -414,9 +450,10 @@ export async function notifyDeployment({ event, github, send, notes = production
   const receipt = existing
     ? await github(`/check-runs/${existing.id}`, { method: 'PATCH', body: { status: claim.status, details_url: claim.details_url, output: claim.output } })
     : await github('/check-runs', { method: 'POST', body: claim });
+  const sendBatch = withRateLimitWait(send, { sleep, budgetSeconds: rateLimitWaitSeconds });
   try {
     for (const { text, images } of batches.slice(resumedAfter)) {
-      const result = await send({ ...(wave ? { site: 'wave' } : {}), deploymentId: deployment.id, receiptId: receipt.id, text, ...(images.length ? { images } : {}) });
+      const result = await sendBatch({ ...(wave ? { site: 'wave' } : {}), deploymentId: deployment.id, receiptId: receipt.id, text, ...(images.length ? { images } : {}) });
       delivered.push({ text, images, messageId: result.messageId, messageIds: result.messageIds ?? [result.messageId], ...(result.skippedImages?.length ? { skippedImages: result.skippedImages } : {}), ...(result.lookupRetried?.length ? { lookupRetried: result.lookupRetried } : {}) });
       // Preserve confirmed message IDs before attempting another batch.
       if (delivered.length < batches.length) await github(`/check-runs/${receipt.id}`, { method: 'PATCH', body: {

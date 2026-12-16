@@ -480,7 +480,8 @@ jobs:
     continue-on-error: true
     # Pinned to match the release job's runner image instead of the moving ubuntu-latest.
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    # Room for waiting out a GitHub request limit (up to 10 minutes) before the same batch is sent again.
+    timeout-minutes: 20
     environment: prod
     permissions:
       contents: read
