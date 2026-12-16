@@ -23,6 +23,8 @@ describe("kyaa wave round hub", () => {
     expect(banner.getAttribute("href")).toBe(`/kyaa-wave-fanpage?round=2&locale=${locale}`);
     expect(banner.querySelectorAll("a, button")).toHaveLength(0);
     expect(banner.textContent).toContain(t.bannerAction);
+    expect(banner.querySelector("source")?.getAttribute("srcset")).toContain("round2-play-table-wide");
+    expect(banner.querySelector("img")?.getAttribute("src")).toContain("round2-play-table-tall");
     expect(container.querySelector("[data-form]")).toBeNull();
     expect(screen.getAllByRole("link").filter(link => link.getAttribute("href")?.includes("round=1"))).not.toHaveLength(0);
   });
@@ -41,6 +43,10 @@ describe("kyaa wave round-2 event page", () => {
     const participation = container.querySelector("[data-participation]")!;
     expect(participation.getAttribute("data-return")).toBe("/kyaa-wave-fanpage?round=2");
     expect(participation.getAttribute("data-reactions")).toBe("false");
+  });
+  it.each([["open", volunteerCopy.ko.open], ["closed", volunteerCopy.ko.closedTag], ["soon", null]] as const)("matches the status tag to the form state %s", (state, tag) => {
+    render(<WaveVolunteerDetail locale="ko" formState={state} participation={false} />);
+    for (const label of [volunteerCopy.ko.open, volunteerCopy.ko.closedTag]) expect(screen.queryAllByText(label)).toHaveLength(label === tag ? 1 : 0);
   });
   it("hides likes and comments until the round-2 notice is published", () => {
     const { container } = render(<WaveVolunteerDetail locale="ko" formState="soon" participation={false} />);

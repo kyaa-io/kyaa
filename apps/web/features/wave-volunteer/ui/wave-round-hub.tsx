@@ -1,6 +1,4 @@
 import Image from "next/image";
-import type { Route } from "next";
-import Link from "@/components/fan-ui/hover-prefetch-link";
 import { FanAppFrame, FanContentContainer } from "@/components/fan-shell/fan-app-shell";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
@@ -15,6 +13,7 @@ import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
 import type { AppLocale } from "@/i18n/locales";
 import { WAVE_VOLUNTEER_NOTICE_SLUG, type VolunteerFormState } from "../domain";
 import { WaveLikeDonation } from "./wave-like-donation";
+import { WaveRoundBanner } from "./wave-round-banner";
 import { volunteerCopy } from "../copy";
 import { VolunteerForm } from "./volunteer-form";
 import styles from "./wave-volunteer.module.css";
@@ -35,18 +34,7 @@ export function WaveRoundHub({ locale }: { locale: AppLocale }) {
   return <FanAppFrame locale={locale} mainId="wave-round-main" currentPath={BASE}>
     <FanContentContainer as="main" band="list" id="wave-round-main" className={styles.page} tabIndex={-1} lang={contentLocale}>
       <RoundTabs locale={locale} />
-      <section className={styles.banner} aria-label={t.round2} data-wave-banner="">
-        <Link className={styles.bannerLink} href={`${BASE}?round=2&locale=${locale}` as Route}>
-          <span className={styles.bannerText}>
-            <FanHeading as="h2" variant="personal-page">{t.title}</FanHeading>
-            <FanText role="meta">{t.bannerMeta}</FanText>
-            <FanText role="banner-action" className={styles.bannerAction}>{t.bannerAction}</FanText>
-          </span>
-          <span className={styles.bannerArt}>
-            <Image src="/images/connect/kyaa-wave/logo.svg" alt="" width={1164} height={563} sizes="(min-width: 1024px) 320px, 40vw" unoptimized />
-          </span>
-        </Link>
-      </section>
+      <WaveRoundBanner href={`${BASE}?round=2&locale=${locale}`} label={t.round2} title={t.title} meta={t.bannerMeta} action={t.bannerAction} />
       <article className={styles.notice} aria-labelledby="wave-round-notice">
         <header className={styles.noticeHead}>
           <FanTag tone="neutral">{t.noticeTag}</FanTag>
@@ -90,7 +78,7 @@ export function WaveVolunteerDetail({ locale, formState, participation }: { loca
       <div className={styles.layout}>
         <header className={styles.head}>
           <FanHeading as="h1">{t.title}</FanHeading>
-          <div className={styles.status}><FanTag tone={formState === "closed" ? "neutral" : "fan"}>{formState === "closed" ? t.closedTag : t.open}</FanTag></div>
+          {formState !== "soon" && <div className={styles.status}><FanTag tone={formState === "closed" ? "neutral" : "fan"}>{formState === "closed" ? t.closedTag : t.open}</FanTag></div>}
           <dl className={styles.facts}>{facts.map(fact => <div key={fact.label} className={styles.fact}>
             <dt><FanIcon icon={fact.icon} size={20} /><span className={styles.srOnly}>{fact.label}</span></dt>
             <dd><FanText role={fact.role ?? "item"}>{fact.value}</FanText></dd>

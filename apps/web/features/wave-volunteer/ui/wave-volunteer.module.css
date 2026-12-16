@@ -58,15 +58,15 @@
 .roundOneText { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; }
 .roundOneText > :last-child { margin-top: var(--space-2); }
 
-/* Hub banner (DESIGN.md 배너 3규칙): the whole card is one link to the round-2 event page; the words are HTML, the art is the kyaa
-   wordmark on the same accent face, so nothing is cropped. Same accent card as the groups' today-fanpage banner. */
-.bannerLink { /* design-lint-disable N35 -- the whole banner card is one link (DESIGN.md 배너 3규칙 ①), FanSurface cannot be a link; same face as today-fanpage-banner */ display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-5); border: 1px solid var(--color-accent-line); border-radius: var(--radius-card); background: var(--color-accent-soft); color: var(--color-ink); text-decoration: none; }
+/* Hub banner (DESIGN.md 배너 3규칙): one picture fills the card and the HTML words sit on its empty side. The phone art keeps its
+   objects in the top 76% of the card width and runs on as plain tabletop, so longer words only show more table and never crop an object. */
+.bannerLink { /* design-lint-disable N35 -- the whole banner card is one link (DESIGN.md 배너 3규칙 ①), FanSurface cannot be a link */ position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-card); color: var(--color-ink); text-decoration: none; isolation: isolate; }
+.bannerLink::before { content: ""; width: 100%; aspect-ratio: 100 / 76; }
 .bannerLink:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.bannerText { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; overflow-wrap: anywhere; }
-.bannerAction { margin-top: var(--space-2); color: var(--color-accent-ink); }
-.bannerArt { display: flex; align-items: center; justify-content: flex-end; order: -1; }
-.bannerArt img { display: block; width: auto; height: 64px; }
-@media (hover: hover) and (pointer: fine) { .bannerLink:hover .bannerAction { text-decoration: underline; text-underline-offset: 3px; } }
+.bannerArt { position: absolute; inset: 0; z-index: -1; }
+.bannerArt img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.bannerText { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; padding: var(--space-4) var(--space-5) var(--space-5); overflow-wrap: anywhere; }
+.bannerText .bannerAction { width: auto; min-width: 0; margin-top: var(--space-2); }
 
 .notice { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
 .noticeHead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
@@ -89,7 +89,12 @@
   .participation { grid-area: participation; }
   .roundOneImage { width: 200px; }
   .notice { max-width: 720px; }
-  .bannerLink { grid-template-columns: minmax(0, 1fr) 320px; align-items: center; column-gap: var(--space-8); padding: var(--space-6) var(--space-8); }
-  .bannerArt { order: 0; justify-content: center; }
-  .bannerArt img { height: 120px; }
+}
+
+/* 768+: the wide art is 3:1 with its objects on the right, so the words keep to the left half. */
+@media (min-width: 768px) {
+  .bannerLink { justify-content: center; aspect-ratio: 3 / 1; }
+  .bannerLink::before { content: none; }
+  .bannerArt img { object-position: right center; }
+  .bannerText { box-sizing: border-box; width: 52%; padding: var(--space-5) 0 var(--space-5) var(--space-8); }
 }
