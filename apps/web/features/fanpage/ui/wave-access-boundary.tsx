@@ -52,6 +52,8 @@ export function WaveAccessBoundary({ locale, children }: { locale: AppLocale; ch
   const resource = useFanpageResource(auth.ready && auth.authenticated ? "/api/kyaa-wave/participation" : null, parse);
   const destinationQuery = new URLSearchParams(query.toString());
   destinationQuery.delete("code");
+  // Without a round-1 query the address opens the round hub, so the way back after check-in names round 1.
+  if (!destinationQuery.has("tab") && !destinationQuery.has("round")) destinationQuery.set("round", "1");
   const returnTo = sanitizeReturnTo(`${path}${destinationQuery.size ? `?${destinationQuery}` : ""}`);
   const overlay = isOverlayPath(path);
   const code = query.getAll("code").length === 1 ? query.get("code") : null;

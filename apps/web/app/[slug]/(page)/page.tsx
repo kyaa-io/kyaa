@@ -25,16 +25,28 @@ import { JjinfanSeed } from "@/features/rankings/ui/jjinfan-seed";
 import { jjinfanGaugeEnabled } from "@/server/config/feature-flags";
 import { readCreatorCommerceSeed } from "@/server/commerce/seed";
 import { CreatorCommerceSeed } from "@/features/commerce/ui/use-creator-commerce";
+import { opensWaveRoundOne, WAVE_VOLUNTEER_NOTICE_SLUG } from "@/features/wave-volunteer/domain";
+import { volunteerCopy } from "@/features/wave-volunteer/copy";
+import { WaveRoundHub } from "@/features/wave-volunteer/ui/wave-round-hub";
+import { readVolunteerFormState } from "@/server/wave-volunteer/volunteer-route";
+import { createClient } from "@/server/data/client";
+import { loadServerEnv } from "@/server/config/env";
+import { createPublicHomeNoticeRepository } from "@/server/home-notice/home-notice-dependencies";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ locale?: string; share?: string; tab?: string | string[] }> }) {
+export async function generateMetadata({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined> & { locale?: string; share?: string; tab?: string | string[] }> }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   if (!isCreatorHandle(slug)) notFound();
   const locale = toContentLocale(parseAppLocale(query.locale));
   const celebrity = await loadSeoCreator(slug, locale);
   if (!celebrity) notFound();
-  if (slug === WAVE_FANPAGE_SLUG) return { title: `${celebrity.name} | kyaa`, robots: { index: false, follow: false } };
+  if (slug === WAVE_FANPAGE_SLUG) {
+    // Round 1 is the checked-in fan page and stays out of search. The round hub is the public round-2 sign-up.
+    if (opensWaveRoundOne(query)) return { title: `${celebrity.name} | kyaa`, robots: { index: false, follow: false } };
+    const copy = volunteerCopy[toContentLocale(locale) === "ko" ? "ko" : "en"];
+    return publicMetadata({ path: creatorHomeHref(slug), locale, title: `${copy.metaTitle} | kyaa`, description: copy.metaDescription, locales: ["ko", "en"] });
+  }
   const otherLocale = toContentLocale(locale) === "en" ? "ko" : "en";
   const translated = await loadSeoCreator(slug, otherLocale);
   const fallbackImage = slug === "changha" ? resolveCreatorHeroImage(slug, celebrity.image)?.src ?? celebrity.image.url : celebrity.image.url;
@@ -49,13 +61,24 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
     locales: translated ? ["ko", "en"] : [toContentLocale(locale)] });
 }
 
-export default async function CelebrityPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ locale?: string; tab?: string; month?: string; section?: string; source?: string; news?: string; media?: string; authIntent?: string }> }) {
+export default async function CelebrityPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined> & { locale?: string; tab?: string; month?: string; section?: string; source?: string; news?: string; media?: string; authIntent?: string }> }) {
   const { slug } = await params;
   if (!isCreatorHandle(slug)) notFound();
-  const { locale: requestedLocale, tab: requestedTab, section: requestedSection, source: requestedSource, news: requestedNews, media: requestedMedia, month: requestedMonth, authIntent: requestedAuthIntent } = await searchParams;
+  const query = await searchParams;
+  const { locale: requestedLocale, tab: requestedTab, section: requestedSection, source: requestedSource, news: requestedNews, media: requestedMedia, month: requestedMonth, authIntent: requestedAuthIntent } = query;
   const locale = parseAppLocale(requestedLocale);
   const celebrity = await loadSeoCreator(slug, locale);
   if (!celebrity) notFound();
+  // kyaa wave: the bare address is the round hub (round 2, open to everyone). Round-1 queries keep the checked-in fan page below.
+  if (slug === WAVE_FANPAGE_SLUG && !opensWaveRoundOne(query)) {
+    const env = loadServerEnv();
+    const database = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+    const [formState, notice] = await Promise.all([
+      readVolunteerFormState(database).catch(error => { console.error("wave volunteer form state failed", error); return "soon" as const; }),
+      createPublicHomeNoticeRepository().findPublished(toContentLocale(locale), WAVE_VOLUNTEER_NOTICE_SLUG).catch(() => null),
+    ]);
+    return <WaveRoundHub locale={locale} formState={formState} participation={notice !== null} />;
+  }
   if (requestedTab === "raffles" || requestedTab === "benefits") {
     const authIntent = sanitizeAuthIntentId(requestedAuthIntent);
     redirectTo(`${creatorRafflesHref(slug, locale)}${authIntent ? `&authIntent=${authIntent}` : ""}` as Route);

@@ -22,11 +22,13 @@ const attendees = Array.from({ length: 21 }, (_, index) => ({
 }));
 const rsvpFetchMock = vi.fn();
 const participationFetchMock = vi.fn();
+const volunteerFetchMock = vi.fn();
 beforeEach(() => {
   session.status = "authorized"; session.admin.role = "viewer"; auth.user = { id: "owner" }; auth.getAccessToken.mockResolvedValue("token");
   rsvpFetchMock.mockReset().mockImplementation(async () => Response.json({ attendees }));
   participationFetchMock.mockReset().mockImplementation(async () => Response.json({ participants: [], nextCursor: null }));
-  vi.stubGlobal("fetch", (url: string, options: RequestInit) => url.startsWith("/api/admin/kyaa-wave-participants") ? participationFetchMock(url, options) : rsvpFetchMock(url, options));
+  volunteerFetchMock.mockReset().mockImplementation(async () => Response.json({ applicants: [] }));
+  vi.stubGlobal("fetch", (url: string, options: RequestInit) => url.startsWith("/api/admin/kyaa-wave-participants") ? participationFetchMock(url, options) : url.startsWith("/api/admin/kyaa-wave-volunteers") ? volunteerFetchMock(url, options) : rsvpFetchMock(url, options));
   vi.mocked(downloadCsv).mockClear();
 });
 
@@ -182,4 +184,24 @@ describe("admin quiz stamps", () => {
   await screen.findByText("지급하지 못했어요. 다시 시도해 주세요."); expect(screen.getByText("김테스트")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "김테스트 퀴즈 정답 스탬프 지급" })); await screen.findByText("지급 완료");
  });
+});
+
+describe("round 2 volunteer list", () => {
+  it.each(["ko", "en"] as const)("lists round 2 applicants with the donation answer and exports them in %s", async locale => {
+    volunteerFetchMock.mockResolvedValueOnce(Response.json({ applicants: [
+      { id: "20000000-0000-4000-8000-000000000001", round: 2, name: "시험 신청자", affiliation: "시험 소속", phone: "+821000000002", email: "volunteer@example.com", sponsorIntent: true, createdAt: "2026-12-16T11:00:00+00:00" },
+    ] }));
+    render(<ByusDayRsvpManager locale={locale} />);
+    const panel = (await screen.findByText("시험 신청자")).closest("section")!;
+    expect(within(panel).getByText(locale === "ko" ? "예" : "Yes")).toBeInTheDocument();
+    expect(volunteerFetchMock).toHaveBeenCalledWith("/api/admin/kyaa-wave-volunteers", expect.objectContaining({ headers: { authorization: "Bearer token" } }));
+    fireEvent.click(within(panel).getByRole("button", { name: locale === "ko" ? "2회 명단 CSV" : "Round 2 CSV" }));
+    const [filename, csv] = vi.mocked(downloadCsv).mock.calls.at(-1)!;
+    expect(filename).toBe("kyaa-wave-round2-volunteers.csv");
+    expect(csv).toContain('"시험 신청자"');
+  });
+  it("shows an empty round 2 list", async () => {
+    render(<ByusDayRsvpManager locale="ko" />);
+    expect(await screen.findByText("아직 2회 신청이 없어요.")).toBeInTheDocument();
+  });
 });

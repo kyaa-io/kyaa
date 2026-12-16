@@ -1,0 +1,70 @@
+.page { display: flex; flex-direction: column; gap: var(--space-6); padding-block: var(--fan-page-top) var(--space-12); color: var(--color-ink); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--fan-section-gap); min-width: 0; }
+.head, .about, .notices, .roundOne { display: flex; flex-direction: column; min-width: 0; }
+.head { gap: var(--space-3); }
+.about { gap: var(--fan-section-head-gap); }
+.about p { margin: 0; overflow-wrap: anywhere; }
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--color-muted); }
+
+.facts { display: flex; flex-direction: column; margin: var(--space-2) 0 0; border-top: 1px solid var(--color-line-subtle); }
+.fact { display: flex; align-items: flex-start; gap: var(--space-3); padding-block: var(--space-3); border-bottom: 1px solid var(--color-line-subtle); }
+.fact dt { display: flex; flex: none; padding-top: var(--space-1); color: var(--color-muted); }
+.fact dd { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.address { display: block; margin-top: var(--space-1); }
+
+/* The one accent panel on this screen: the three notices the organizers asked to show before the form. */
+.apply { display: flex; flex-direction: column; gap: var(--fan-section-gap); min-width: 0; }
+.notices { display: flex; flex-direction: column; gap: var(--fan-section-head-gap); border-color: var(--color-accent-line); background: var(--color-accent-soft); }
+.notices ol { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-5); }
+.notices li { overflow-wrap: anywhere; }
+
+.form { display: flex; flex-direction: column; gap: var(--fan-section-head-gap); min-width: 0; }
+.formBody { display: flex; flex-direction: column; gap: var(--space-4); }
+.fieldset { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; margin: 0; padding: 0; border: 0; }
+.rows { display: flex; flex-direction: column; }
+.row { display: flex; align-items: flex-start; gap: var(--space-3); min-width: 0; padding: var(--space-1) var(--space-4); }
+.row + .row { border-top: 1px solid var(--color-line-subtle); }
+.row:focus-within { outline: 2px solid var(--color-focus); outline-offset: -2px; border-radius: var(--radius-small); }
+.rowLabel { flex: none; width: 72px; padding-block: var(--space-3); color: var(--color-muted); overflow-wrap: anywhere; }
+.rowField { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.rowInput { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+.rowInput:focus, .rowInput:focus-visible { outline: 0; }
+.choices { display: flex; gap: var(--space-2); min-height: 44px; align-items: center; }
+.choice { position: relative; display: inline-flex; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span { display: inline-flex; align-items: center; min-height: 36px; padding-inline: var(--space-4); border: 1px solid var(--color-line); border-radius: var(--radius-pill); }
+.choice input:checked + span { border-color: var(--color-accent-line); background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.choice input:focus-visible + span { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.fieldError { margin: 0 0 var(--space-2); color: var(--color-error); }
+
+.consent { display: flex; flex-direction: column; gap: var(--space-1); }
+.consentLabel { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
+.consentLabel input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--color-ink); }
+.privacy summary { display: flex; align-items: center; min-height: 44px; color: var(--color-muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.privacy ul { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding-inline-start: var(--space-4); color: var(--color-muted); }
+.failure { color: var(--color-error); }
+.failure p { margin: 0; }
+
+.formState { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.formState p { margin: 0; }
+.done:focus { outline: 0; }
+.doneMark { color: var(--color-success); }
+
+.roundOne { gap: var(--fan-section-head-gap); }
+.roundOneCard { display: flex; align-items: center; gap: var(--space-4); }
+.roundOneImage { flex: none; width: 120px; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-media); }
+.roundOneText { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; }
+.roundOneText > :last-child { margin-top: var(--space-2); }
+
+/* 1024+: the notices and the form sit in a rail beside the reading column, as in the event-detail reference (RF-live-schedule-9c89ab). */
+@media (min-width: 1024px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "head apply" "about apply" "participation apply" "roundOne apply"; column-gap: var(--space-10); align-items: start; }
+  .head { grid-area: head; }
+  .about { grid-area: about; }
+  .apply { grid-area: apply; gap: var(--space-6); }
+  .participation { grid-area: participation; }
+  .roundOne { grid-area: roundOne; }
+  .roundOneImage { width: 200px; }
+}

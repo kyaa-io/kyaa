@@ -6,6 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { createCsv, downloadCsv } from "@/features/analytics/ui/performance-table";
 import { participationAdminPageSchema } from "@/features/connect/kyaa-wave-participation";
 import { rsvpAttendeesSchema, type RsvpAttendee } from "@/features/connect/rsvp-admin";
+import { volunteerApplicantsSchema, type VolunteerApplicant } from "@/features/wave-volunteer/domain";
+import { FanAction } from "@/components/fan-ui/fan-action";
+import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { AdminAccessState } from "./admin-access-state";
 import { AdminListSearch, AdminPagination, useAdminPagination } from "./admin-pagination";
 import { AdminOperationsShell, type AdminLocale } from "./operations-shell";
@@ -137,10 +140,72 @@ function Attendees({ locale, adminRole, getAccessToken }: {
               <AdminPagination {...pagination} locale={locale} />
             </>}
     </section>
+    <VolunteerList locale={locale} getAccessToken={getAccessToken} />
     <ParticipationList locale={locale} adminRole={adminRole} getAccessToken={getAccessToken} />
   </AdminOperationsShell>;
 }
 
+
+/** Round 2 (2026-12-26 volunteer visit) applicants. Round 1 is the RSVP list above. */
+function VolunteerList({ locale, getAccessToken }: { locale: AdminLocale; getAccessToken: () => Promise<string | null> }) {
+  const t = copy[locale];
+  const labels = locale === "ko"
+    ? { title: "2회 봉사활동 신청", loading: "2회 신청 명단을 불러오고 있어요.", error: "2회 신청 명단을 불러오지 못했어요.", empty: "아직 2회 신청이 없어요.", sponsor: "후원 의사", yes: "예", no: "아니오", name: "이름", csv: "2회 명단 CSV", refresh: "2회 명단 새로고침" }
+    : { title: "Round 2 volunteer applications", loading: "Loading round 2 applications.", error: "Round 2 applications could not be loaded.", empty: "No round 2 applications yet.", sponsor: "Donation", yes: "Yes", no: "No", name: "Name", csv: "Round 2 CSV", refresh: "Refresh round 2" };
+  const [state, setState] = useState<{ status: "ready"; applicants: VolunteerApplicant[] } | { status: "loading" | "error" | "unauthenticated" | "denied" }>({ status: "loading" });
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setState({ status: "loading" });
+    void (async () => {
+      try {
+        const token = await getAccessToken();
+        if (controller.signal.aborted) return;
+        if (!token) { setState({ status: "unauthenticated" }); return; }
+        const response = await fetch("/api/admin/kyaa-wave-volunteers", { headers: { authorization: `Bearer ${token}` }, cache: "no-store", signal: controller.signal });
+        if (controller.signal.aborted) return;
+        if (response.status === 401 || response.status === 403) { setState({ status: response.status === 401 ? "unauthenticated" : "denied" }); return; }
+        if (!response.ok) throw new Error("VOLUNTEER_ADMIN_UNAVAILABLE");
+        const result = volunteerApplicantsSchema.parse(await response.json());
+        if (!controller.signal.aborted) setState({ status: "ready", applicants: result.applicants });
+      } catch { if (!controller.signal.aborted) setState({ status: "error" }); }
+    })();
+    return () => controller.abort();
+  }, [getAccessToken, revision]);
+  const applicants = state.status === "ready" ? state.applicants : [];
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" });
+  const exportCsv = () => downloadCsv("kyaa-wave-round2-volunteers.csv", createCsv<VolunteerApplicant>([
+    { key: "name", label: labels.name, value: item => item.name },
+    { key: "affiliation", label: t.affiliation, value: item => item.affiliation },
+    { key: "phone", label: t.phone, value: item => item.phone },
+    { key: "email", label: t.email, value: item => item.email },
+    { key: "sponsorIntent", label: labels.sponsor, value: item => item.sponsorIntent ? labels.yes : labels.no },
+    { key: "createdAt", label: t.date, value: item => date.format(new Date(item.createdAt)) },
+  ], applicants));
+  return <section className={`${styles.panel} ${styles.participationPanel}`} aria-labelledby="volunteer-list-heading" data-volunteer-admin="">
+    <div className={styles.panelHeading}>
+      <div><FanHeading as="h2" id="volunteer-list-heading">{labels.title}</FanHeading><span>{state.status === "ready" ? `${applicants.length.toLocaleString(locale)}${t.unit}` : "—"}</span></div>
+      <div className={styles.actions}>
+        <FanAction variant="secondary" size="sm" onClick={exportCsv} disabled={state.status !== "ready" || applicants.length === 0} leadingIcon={<Download aria-hidden="true" />}>{labels.csv}</FanAction>
+        <FanAction variant="secondary" size="sm" onClick={() => setRevision(value => value + 1)} disabled={state.status === "loading"} leadingIcon={<RefreshCw aria-hidden="true" />}>{labels.refresh}</FanAction>
+      </div>
+    </div>
+    {state.status === "unauthenticated" || state.status === "denied" ? <AdminAccessState status={state.status} locale={locale} />
+      : state.status === "loading" ? <p className={styles.message} role="status">{labels.loading}</p>
+        : state.status === "error" ? <div className={shared.stateMessage} role="alert"><p>{labels.error}</p><FanAction variant="text" onClick={() => setRevision(value => value + 1)}>{t.retry}</FanAction></div>
+          : applicants.length === 0 ? <p className={styles.message} role="status">{labels.empty}</p>
+            : <div className={styles.tableScroll} role="region" aria-label={labels.title} tabIndex={0}><table className={styles.table}>
+              <caption className={shared.srOnly}>{labels.title}</caption>
+              <thead><tr>{[labels.name, t.affiliation, t.contact, labels.sponsor, t.date].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+              <tbody>{applicants.map(item => <tr key={item.id}>
+                <th scope="row"><strong>{item.name}</strong></th><td>{item.affiliation}</td>
+                <td><span>{item.phone}</span><span className={styles.secondary}>{item.email}</span></td>
+                <td>{item.sponsorIntent ? labels.yes : labels.no}</td>
+                <td><time dateTime={item.createdAt}>{date.format(new Date(item.createdAt))}</time></td>
+              </tr>)}</tbody>
+            </table></div>}
+  </section>;
+}
 
 function ParticipationList({ locale, adminRole, getAccessToken }: { locale: AdminLocale; adminRole: string; getAccessToken: () => Promise<string | null> }) {
   const t = copy[locale];
