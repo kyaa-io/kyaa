@@ -155,30 +155,20 @@ it("hot posts: six answers show only six real rows when opened, without filler",
   expect(container.querySelector("[data-row=hot-placeholder]")).toBeNull();
 });
 
-it("hot posts: with no post today the section shows the seven-day list and says 7일 instead of disappearing", () => {
-  state.posts = []; state.weekPosts = [post(1), post(2)]; state.urls = [];
+it("hot posts: the first view reads today only and keeps 오늘 on the chip; the server fills a short day", () => {
+  state.posts = [post(1), post(2), post(3), post(4), post(5)]; state.weekPosts = [post(6)]; state.urls = [];
   const view = render(<HotPosts locale="ko" />);
-  expect(state.urls.some((url) => url.includes("period=today"))).toBe(true);
-  expect(state.urls.at(-1)).toContain("period=week");
-  expect(view.container.querySelectorAll("[data-row=hot-post]")).toHaveLength(2);
-  expect(screen.getByRole("button", { name: /기간: 7일/ })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /기간: 오늘/ })).toBeNull();
-});
-
-it("hot posts: with nothing today or this week the section widens to 30 days and the chip says 한 달", () => {
-  state.posts = []; state.weekPosts = []; state.monthPosts = [post(1)]; state.urls = [];
-  const view = render(<HotPosts locale="ko" />);
-  expect(state.urls.filter((url) => url.includes("period="))).toEqual(expect.arrayContaining([expect.stringContaining("period=today"), expect.stringContaining("period=week"), expect.stringContaining("period=month")]));
-  expect(view.container.querySelectorAll("[data-row=hot-post]")).toHaveLength(1);
-  expect(screen.getByRole("button", { name: /기간: 한 달/ })).toBeInTheDocument();
-});
-
-it("hot posts: a period the reader picked is never widened, even when it is empty", async () => {
-  state.posts = []; state.weekPosts = []; state.monthPosts = [post(1)]; state.urls = [];
-  render(<HotPosts locale="ko" />);
-  fireEvent.click(screen.getByRole("button", { name: /기간: 한 달/ }));
-  fireEvent.click(await screen.findByRole("menuitemradio", { name: "오늘" }));
+  expect(state.urls.filter((url) => url.includes("period=")).every((url) => url.includes("period=today"))).toBe(true);
+  expect(view.container.querySelectorAll("[data-row=hot-post]")).toHaveLength(5);
   expect(screen.getByRole("button", { name: /기간: 오늘/ })).toBeInTheDocument();
+});
+
+it("hot posts: a picked period with no post at all shows the empty row", async () => {
+  state.posts = [post(1)]; state.weekPosts = []; state.urls = [];
+  render(<HotPosts locale="ko" />);
+  fireEvent.click(screen.getByRole("button", { name: /기간: 오늘/ }));
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "7일" }));
+  expect(screen.getByRole("button", { name: /기간: 7일/ })).toBeInTheDocument();
   expect(document.querySelector("[data-row=hot-empty]")).not.toBeNull();
   expect(document.querySelector("[data-row=hot-post]")).toBeNull();
 });
