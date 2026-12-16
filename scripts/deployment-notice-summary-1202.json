@@ -1,10 +1,10 @@
 {
  "sourceReceiptId": 143246795781,
  "sourceDeploymentId": 8217675526,
- "targetDeploymentId": 8400374939,
+ "targetDeploymentId": 8602745809,
  "baseSha": "aea9a7126efae27477cd97bb3c92df812a346bc5",
  "sourceHeadSha": "584bbcfd8f389dc9930f8f02c54587948efdbf68",
- "headSha": "228bf1705afd0bda595a5f77a65ffe555ae8d149",
+ "headSha": "9d557b37a9f9f6d24b465f2791613f195f619deb",
  "sourceReceiptHash": "def49e80e44cbd6aefc399ab2ccf40b824a4b2c16f17cdf80fcee7eccc43b79e",
  "originalBatchHashes": [
   "cafe9e456e2c2dc2078d0df5809125a8c4bd151debeff76cfbc6bd7236ab69f5",
@@ -13,7 +13,7 @@
  ],
  "confirmedBatches": 1,
  "suppressedBatches": 2,
- "decision": "확정 1묶음(안내 16건) 보존, 남은 2묶음 재전송 없이 아직 알리지 않은 안내를 머리말·변경 10건·나머지 건수의 메시지 12건 요약 한 번으로 대체. 보류 중 안내는 제외. 대상은 운영 228bf1705 배포. 사용자 승인 후 감독 실행.",
+ "decision": "확정 1묶음(안내 16건) 보존, 남은 2묶음 재전송 없이 아직 알리지 않은 안내 120건을 머리말·변경 10건·나머지 건수의 메시지 12건 요약 한 번으로 대체. 보류 중 안내는 제외. 대상은 운영 9d557b37a 배포(8602745809). 사용자 승인 후 감독 실행.",
  "deliveredNotes": [
   "release-notes/2026-11-30-public-asset-upload.json",
   "release-notes/2026-12-01-ga4-ad-source-sign-in-return.json",
@@ -90,6 +90,10 @@
    "sha256": "400d92865916a9a1c4b1213ab4250db10b6da5bc57a92c197fe7728e16ae3c72"
   },
   {
+   "path": "release-notes/2026-12-03-fanpage-spacing-tokens.json",
+   "sha256": "12269337dc41bb016ce283394aeeeb4fb227dd35092abc44409073205ba46217"
+  },
+  {
    "path": "release-notes/2026-12-03-footer-compact.json",
    "sha256": "a4e2068e653cfdb0fbd17396990ef4ceed858512a843e1e634b0c19ac5542ebc"
   },
@@ -108,6 +112,10 @@
   {
    "path": "release-notes/2026-12-03-home-sponsor-pc-strip.json",
    "sha256": "2faf0a4fad94c100b1ec4c2cbed2e82ad13bcb815181b95f4a75ea941ab5d7b8"
+  },
+  {
+   "path": "release-notes/2026-12-03-login-session-restore.json",
+   "sha256": "eba6545ca06569c496065ff3705b868a6f8983ac908e5a491cbad555045aad0c"
   },
   {
    "path": "release-notes/2026-12-03-mobile-header-settings.json",
@@ -130,12 +138,28 @@
    "sha256": "eedf94d5e810f01719ec89398494ff9e8e9e520273dbf032224a8753992bdbc9"
   },
   {
+   "path": "release-notes/2026-12-03-release-ci-lookup.json",
+   "sha256": "81eb03b08aa85957864b06e631378db7024084cb0adbbf88e9f262c6c2fc4507"
+  },
+  {
+   "path": "release-notes/2026-12-03-screen-lint.json",
+   "sha256": "667e7cc498b0713ea38f804b8e384325a35965eb8760500fcf512f2d82550f0a"
+  },
+  {
+   "path": "release-notes/2026-12-03-shared-spacing.json",
+   "sha256": "4a1a02aa5c9e2a34b843eb7b6634e4855b3b3c3d17cd430d38592deb67b802ca"
+  },
+  {
    "path": "release-notes/2026-12-03-sponsor-brand-chillsa.json",
    "sha256": "8455486929ba89e512f4d41f84105bc958c03b6fc9354c82859fa1a37616c188"
   },
   {
    "path": "release-notes/2026-12-03-stamp-icon.json",
    "sha256": "1afd4e0c6e39f69c35b2b6104a46e8c57381339889236f72c776ce60cef7d387"
+  },
+  {
+   "path": "release-notes/2026-12-03-token-color.json",
+   "sha256": "8d0a961839d7a0f315abd893a5684d2393690940e0083b940b033ace9efa2ca8"
   },
   {
    "path": "release-notes/2026-12-04-comment-like-mileage.json",
@@ -162,6 +186,14 @@
    "sha256": "b977369844a16e6c569bdc7d0542fbcac63c5e1d0298efc1c8d8b8801e645543"
   },
   {
+   "path": "release-notes/2026-12-04-screen-spacing-tokens-r3.json",
+   "sha256": "f46c15052cca699643e45365f3018c164b61acee70541c0205a5e503153f4adf"
+  },
+  {
+   "path": "release-notes/2026-12-04-screen-spacing-tokens.json",
+   "sha256": "566f35994f696de8fd87899d29bb18aaa6ce5e3e33ef34881424a808ae06f671"
+  },
+  {
    "path": "release-notes/2026-12-04-settings-dropdown.json",
    "sha256": "320ccb5c3f9b1651f7568133204e7fa909c28a1d75f9705cd269d23f8f0e9a57"
   },
@@ -186,141 +218,418 @@
    "sha256": "1961f636728bd6814526b51b72c14b3a8dd18bcf4f41189a5d793d8306d206fb"
   },
   {
+   "path": "release-notes/2026-12-06-search-health-live-sitemap.json",
+   "sha256": "18fc0b5dfcc0b9bf447772fe5ba10bdfb9037c637fb1258c4b179380d9e2d705"
+  },
+  {
+   "path": "release-notes/2026-12-06-sender-default-kyaa-io.json",
+   "sha256": "624486fb4d9d1648252edf6a6bfe45d791372697900cec6b506446f0a171dfdb"
+  },
+  {
    "path": "release-notes/2026-12-07-comment-name-gap.json",
    "sha256": "ecb568470a0ddf407e8dcc4be0834d6e833914644811f48a940711bc12895fd4"
+  },
+  {
+   "path": "release-notes/2026-12-08-ci-baseline-freeze-schedule.json",
+   "sha256": "dda24efd5f8b4fd35c6737d5ac14ed53ee4c73133ec6c6c84abfbd4a39ba2cb3"
   },
   {
    "path": "release-notes/2026-12-08-comment-name-gap.json",
    "sha256": "80e4c272e0f8f13cf1ebd94a8d35d50db62b4d80c6adcbb88fc5bd34e87d4142"
   },
   {
+   "path": "release-notes/2026-12-08-goods-archive-fix.json",
+   "sha256": "927ba2c007235358fc51e1cc4dc7c03e49687d7f2bef63c544868985abe2abe4"
+  },
+  {
    "path": "release-notes/2026-12-08-login-wording.json",
    "sha256": "fc5c6c0a302d7e3c236c29e1bec15fc1c88ffd71755071402490527b6eeef711"
   },
   {
+   "path": "release-notes/2026-12-08-notice-summary-1202.json",
+   "sha256": "71bc21514ac65620368489d051fa388b1c696f07ea5aac9a0d6a03170ed5076c"
+  },
+  {
+   "path": "release-notes/2026-12-09-event-shorts.json",
+   "sha256": "ef4226456b00ac249af872f22949040d1bec672dfdfa143427d78fc5b08bc80c"
+  },
+  {
    "path": "release-notes/2026-12-09-home-profile.json",
    "sha256": "1b2696cc448623825078681df7b96de3171476abcdb2545cd59c4e805dbe51b1"
+  },
+  {
+   "path": "release-notes/2026-12-09-notice-summary-refresh.json",
+   "sha256": "ba4c23e8e67dce92693a22a2c6b32a1561aa71f4ed3abbdae3c9d630eed8afae"
+  },
+  {
+   "path": "release-notes/2026-12-09-pd-photo-r3.json",
+   "sha256": "dea34720daf1ae16598a9af244fc9934ddf3884d211ef56bae020e74ea7c3983"
+  },
+  {
+   "path": "release-notes/2026-12-09-spacing-lint.json",
+   "sha256": "9de201abb95000cc9b8fbb4022f881168b7b747d054f174cfba384050bd845a7"
+  },
+  {
+   "path": "release-notes/2026-12-09-wave-photo-edges.json",
+   "sha256": "6957cc7b465e04f8ee29b4656aa69cbcb729bb9ca543882abf23974f065e6156"
+  },
+  {
+   "path": "release-notes/2026-12-10-fanpage-brand-frame-r2-prod.json",
+   "sha256": "03a073bfce9efe431c066bb7b0929ebb08f6b6ac47cbc5cdb5d6f8e50be825dc"
+  },
+  {
+   "path": "release-notes/2026-12-10-fanpage-brand-frame-r2.json",
+   "sha256": "d74f7b4806eaefada8dfbd873c074167b87134d8b494ef42ede1b11a0848cc24"
+  },
+  {
+   "path": "release-notes/2026-12-10-fanpage-compact-prod.json",
+   "sha256": "243f9a9b0074ce4cbfb2aadcd220cd43199aa38433946f08241e1a7e8ae91305"
+  },
+  {
+   "path": "release-notes/2026-12-10-fanpage-compact.json",
+   "sha256": "875aedf2ecb62f3781a26fc2b85b7da96faae19940900f9690477a5c01350ca8"
+  },
+  {
+   "path": "release-notes/2026-12-10-friend-request-point.json",
+   "sha256": "e9420984a8195dc075c387cf1c1d035f3d5aac219797e8cfc317ece845474a1a"
+  },
+  {
+   "path": "release-notes/2026-12-10-group-banner-badge.json",
+   "sha256": "4461d33db65bdaa1b719488d90ee469e16b928020337050ac406b31b400783ff"
+  },
+  {
+   "path": "release-notes/2026-12-10-group-head.json",
+   "sha256": "26d63c0ca549a4bc8a67b211812a510cd2882b34424a59441f8a59ccc2bcd449"
+  },
+  {
+   "path": "release-notes/2026-12-10-home-banner-first-live.json",
+   "sha256": "f379becc2aac07284df49a6df5b4c2a0525f6ab7f91d3de35185db2e0f572484"
+  },
+  {
+   "path": "release-notes/2026-12-10-home-banner-first.json",
+   "sha256": "9395c2d95ee5e8671fdc5d00b4a06cfad33300021d7388f18089afffae93bd9c"
+  },
+  {
+   "path": "release-notes/2026-12-10-home-news-panel.json",
+   "sha256": "f01dd2f8d74909f8d82750daf3c4505606c61b9f4b130d8a737b4c8a74db60ac"
+  },
+  {
+   "path": "release-notes/2026-12-10-home-news-tabs.json",
+   "sha256": "2ca2047c18e8a6da51715d6efb54c012959ecda2b10c8fa7a4060b83cff2dfa7"
+  },
+  {
+   "path": "release-notes/2026-12-10-hotfix-record-dev.json",
+   "sha256": "031221acfedc60b4143e72282fb372dde0dd2cdb7c02f8eeec4338e02d0ebe5c"
+  },
+  {
+   "path": "release-notes/2026-12-10-missionbook-guide.json",
+   "sha256": "2c66b0313c06edd7593fb9ebdeac612f1a72478056f3bffbfc6cf4dc7c2a7be1"
+  },
+  {
+   "path": "release-notes/2026-12-10-missionbook-link.json",
+   "sha256": "b43b72f4a4502fdc30f047da1144e31cdaf7ed3fd243eedb69aa7382b193d604"
+  },
+  {
+   "path": "release-notes/2026-12-10-news-empty.json",
+   "sha256": "8defd3d1c95d1373913f3abc4498cda5b840c66b418c789360fab3cc95a9ab34"
+  },
+  {
+   "path": "release-notes/2026-12-10-news-original-title.json",
+   "sha256": "826badc910db9e061576f8ecdb73b5d4e3d6687778f12df74b0f73dbf0274f46"
+  },
+  {
+   "path": "release-notes/2026-12-10-news-row-spacing.json",
+   "sha256": "7fec91e8c972263f54046bfd78f7782b1da1f2b5c6e2ef3cd1044d094da83e8d"
+  },
+  {
+   "path": "release-notes/2026-12-10-past-events-height.json",
+   "sha256": "35f10a80a889dcb6340c8f766ba77ac39ad972c08b142be87f678f964b5a1a78"
+  },
+  {
+   "path": "release-notes/2026-12-10-reward-retry-schedules.json",
+   "sha256": "7a1b33f47737291fce6f0b0dbd72b195b3583117b5a96b58b69aef3dc04db185"
+  },
+  {
+   "path": "release-notes/2026-12-10-signup-selfheal.json",
+   "sha256": "f57cc4106a9a8b6aed3391bfd5aa2097e84225aeaf702cd86496f6a6909fda35"
+  },
+  {
+   "path": "release-notes/2026-12-10-sns-captionless-video.json",
+   "sha256": "3f33f427d91b8832c9558b21d348f945b841c140a8845cd7414162970902db35"
+  },
+  {
+   "path": "release-notes/2026-12-10-youtube-shorts-channel-result.json",
+   "sha256": "a8d9f2e1e0da3f16c53fc22676188287b966bf63a3327cb67c1ac9e5ea23cd1f"
+  },
+  {
+   "path": "release-notes/2026-12-11-brand-header-photo-bottom.json",
+   "sha256": "5323b23dceb0f8fda55795007f4f47f9f6c7aacb4e6e10d7225021ac39df1c06"
+  },
+  {
+   "path": "release-notes/2026-12-11-fanpage-header-rows.json",
+   "sha256": "e7c3d811c88e5e6079da4e985bc5b8c98450c504d9ba1299d8401d285a3e320a"
+  },
+  {
+   "path": "release-notes/2026-12-11-fanpage-sns-tap.json",
+   "sha256": "b74c7f7aa684a5d03b617d51df9409d37b65dc4fb09372df0370da709ccc54c3"
+  },
+  {
+   "path": "release-notes/2026-12-11-fanpage-tap-areas.json",
+   "sha256": "6609617fedf5e0b9391c98103e59e4670b543dd7a9df72d662afad7f503d2b92"
+  },
+  {
+   "path": "release-notes/2026-12-11-header-sns-links-wrap-prod.json",
+   "sha256": "e8c92013cb539ccb89f426ea633729b8ff36c235e16880fc7cf3647273cf4fd4"
+  },
+  {
+   "path": "release-notes/2026-12-11-header-sns-links-wrap.json",
+   "sha256": "b36870ac863f8df29a6893bb7f085d9845209c8e397710612ab6f4ee49d2dea8"
+  },
+  {
+   "path": "release-notes/2026-12-11-header-sns-menu-taps-prod.json",
+   "sha256": "cd0464428112924b04bc1bb8af036c5b4d626c645bca91c3ee08007c1d7f9ded"
+  },
+  {
+   "path": "release-notes/2026-12-11-header-sns-menu-taps.json",
+   "sha256": "0eda034ae812697490808adb6a1750af764406bc010798ed912647f8cebbb016"
+  },
+  {
+   "path": "release-notes/2026-12-11-mileage-24h-delta.json",
+   "sha256": "929a584b8565eeec51439e59eea74f5b92b275e9d10cbb2009b4ffe751dd9a0b"
+  },
+  {
+   "path": "release-notes/2026-12-11-sns-post-proof-closed.json",
+   "sha256": "ad65694af585a6028b22dead388c26ada26c3e5366f237c7ce77cc632dbfa81d"
+  },
+  {
+   "path": "release-notes/2026-12-11-sns-post-proof-kind-gone.json",
+   "sha256": "e7699636ba42f55e600596686ae8c683140343f6090ca91ee34db94f094f10ec"
+  },
+  {
+   "path": "release-notes/2026-12-11-sns-post-proof-link-mismatch.json",
+   "sha256": "e22ad091ed253bb748248b8e4c78999a57229cb2ca4b4ed51891665f23a9f47f"
+  },
+  {
+   "path": "release-notes/2026-12-11-sns-post-proof-link-no-kind.json",
+   "sha256": "faf8e2949a7ef175852f8993bdc5a07b83612550a0068f0dcc708621b2311c69"
+  },
+  {
+   "path": "release-notes/2026-12-11-sns-post-proof-submit.json",
+   "sha256": "9570f86240b406fe30e326938ca6dd371bd34027da6fd71a244696dd28ef42a3"
+  },
+  {
+   "path": "release-notes/2026-12-12-fanpage-profile-align.json",
+   "sha256": "2936266e308772888a3aa8c038fe9fd14827b047eda4a0fbf9978147ac9e2dd9"
+  },
+  {
+   "path": "release-notes/2026-12-12-my-passport-compact.json",
+   "sha256": "f7a819aad53678ad276601fa0c30e8a7d900ea15ab835125c2f4864361c442b2"
+  },
+  {
+   "path": "release-notes/2026-12-12-passport-stamp-visible.json",
+   "sha256": "b916bdc30e56a3e5599d525538f18d3b119a3aaa275ba6cd1f703aefdba8723e"
+  },
+  {
+   "path": "release-notes/2026-12-12-web-memory-8gb-keep.json",
+   "sha256": "d42b6dc3d4d9482794d2cdfd4cbcc14b96cb4dac350cc196e947fc8c7f5af9f5"
+  },
+  {
+   "path": "release-notes/2026-12-12-web-memory-8gb.json",
+   "sha256": "ec3a9d1fef45debf966c6ee8c6b1a19a1704d5c47d8536af6a56a80f0622c389"
+  },
+  {
+   "path": "release-notes/2026-12-12-web-memory-alarm.json",
+   "sha256": "491bd09e17a807875099a01014959b97b6ad4922f43183a52c4cfbb79cc70056"
+  },
+  {
+   "path": "release-notes/2026-12-12-web-memory-ceiling.json",
+   "sha256": "3c6cdd21148694899a48577a0ca4b431f6e7fe6f496f8751fab44f36542828e7"
+  },
+  {
+   "path": "release-notes/2026-12-13-my-passport-compact-polish.json",
+   "sha256": "17f47244a0cca1c11d7e382072bd73016e717fc94ba39dd5ba9b924c747ea1d8"
+  },
+  {
+   "path": "release-notes/2026-12-13-web-memory-alarm-permissions.json",
+   "sha256": "e1602a8bc4036a7bc9ea956a6418bc03d6d8ecf16cf5268b80e95b2790afeb8e"
+  },
+  {
+   "path": "release-notes/2026-12-14-design-lint-baseline-notice.json",
+   "sha256": "b2481885812cc8a1f6b8e35647562007d232c9da3170425643e154d7cdd8891a"
+  },
+  {
+   "path": "release-notes/2026-12-14-notice-partial-resume.json",
+   "sha256": "5ffdbb984ee85e10141a589f68d016a43ced1e271239c20813ab870b63796d96"
+  },
+  {
+   "path": "release-notes/2026-12-14-notice-verify-failure-cause.json",
+   "sha256": "75dd3303a0030457c963176fb301661dbbd84222347c6a53ae5b5326b8bdd3ed"
+  },
+  {
+   "path": "release-notes/2026-12-14-notice-verify-retry-404.json",
+   "sha256": "abc64c8191a1cd05ae475dc1c36235a9b3790b2b8622b6aac0be6f41130de4e5"
+  },
+  {
+   "path": "release-notes/2026-12-14-raffle-ended-bonus.json",
+   "sha256": "2725810007886d590acb0d5eb64dcac14afb7a862df4462ef29a1e4789cdd187"
+  },
+  {
+   "path": "release-notes/2026-12-14-raffle-ended-home.json",
+   "sha256": "0096a9e2f5dfaa8c187d432065c3a79091c93b0ad9d663f9b659d679621dc63d"
+  },
+  {
+   "path": "release-notes/2026-12-14-title-size-app-screens.json",
+   "sha256": "0e4619d5b66f01d035921d2846192f0168b56faaa87ac2485154e8f91c9301d8"
+  },
+  {
+   "path": "release-notes/2026-12-15-fanpage-photo-alt-source.json",
+   "sha256": "8797597cc129e1c74a2b3b9b936be7a9e3431d7394625570727e385436d17308"
+  },
+  {
+   "path": "release-notes/2026-12-15-onchain-snapshot-save.json",
+   "sha256": "3a73314a9098cc05143d07304d7128f05c6d6f64dd6b95264c0fc2ac53f09a0b"
+  },
+  {
+   "path": "release-notes/2026-12-15-raffle-receipt-title-phone.json",
+   "sha256": "1f857a373db0249d48469937c6522dabf76ce1ff814e737eb8ba699867aa591c"
+  },
+  {
+   "path": "release-notes/2026-12-15-title-size-phone-landing.json",
+   "sha256": "add34d0d515800686e5f827b2c85f8267be3865c60be85355a9486e832db3492"
+  },
+  {
+   "path": "release-notes/2026-12-15-title-size-remaining-screens.json",
+   "sha256": "514d812cc60d298605d61990a8454640ca605bf5d3c01a6986546e8a9fccb90c"
+  },
+  {
+   "path": "release-notes/2026-12-16-hot-posts-min5.json",
+   "sha256": "f6de51db6080f894a6541648f4626c1a459481c25941dbf72b4f3c21ef7e6367"
+  },
+  {
+   "path": "release-notes/2026-12-16-notice-rate-limit-wait.json",
+   "sha256": "5dce33e4ee058ad0a54eb17dca1af582480264523ba900ea58ec49060642c6d6"
+  },
+  {
+   "path": "release-notes/2026-12-16-semver-redos-patch.json",
+   "sha256": "2b9d2a604fd669b38a64b6980c2d7c3230e0da0442a3ce763577b237a2db2553"
   }
  ],
  "delivery": "per-change",
- "title": "12/02~12/09 변경 안내",
+ "title": "12/02~12/16 변경 안내",
  "highlights": [
   {
    "paths": [
-    "release-notes/2026-12-02-home-rank-compact.json",
-    "release-notes/2026-12-03-rank-fan-stats.json",
-    "release-notes/2026-12-03-stamp-icon.json",
-    "release-notes/2026-12-04-ranking-stamp-ink-count.json",
-    "release-notes/2026-12-04-ranking-profile-sheet.json"
+    "release-notes/2026-12-03-login-session-restore.json",
+    "release-notes/2026-12-10-signup-selfheal.json"
    ],
-   "text": "홈 랭킹을 펼치면 등급·최애·응모권 수와 스탬프 수가 한 줄에 보여요. 아이디를 누르면 뜨는 프로필 창은 빈 공간을 줄였고, 스탬프 아이콘은 잉크 도장 자국 모양으로 바꿨어요. ‘새 크리에이터’ 제목은 없애고 NEW 표시만 남겼어요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "text": "휴대폰 Safari에서 일주일쯤 들어오지 않으면 로그인이 풀리던 문제를 바로잡았어요. 로그인은 마지막으로 방문한 뒤 30일까지 이어지고, 직접 로그인한 지 90일이 지나면 한 번 다시 로그인해요. 로그인 후 가입이 끝나지 않았다면 원래 보던 페이지로 돌아갈 수 있도록 한 번 더 연결해요."
+  },
+  {
+   "paths": [
+    "release-notes/2026-12-10-home-news-tabs.json",
+    "release-notes/2026-12-10-home-news-panel.json",
+    "release-notes/2026-12-10-news-original-title.json",
+    "release-notes/2026-12-10-news-row-spacing.json",
+    "release-notes/2026-12-10-news-empty.json"
+   ],
+   "text": "홈에서 공지사항 옆의 뉴스 탭을 눌러 소식을 볼 수 있어요. 탭을 바꿔도 목록이 같은 자리에 보이고, 뉴스 제목은 두 줄까지 보이며 기사를 열면 원제목 전체를 읽을 수 있어요. 전체 보기를 누르면 뉴스만 모아 볼 수 있어요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
    "image": {
-    "path": "release-notes/images/2026-12-03-rank-fan-summary.png",
-    "sha256": "677c38278b26fb199eadbb661461e921dc28e67be7aeb76bfb1c8d69205ad475"
+    "path": "release-notes/images/2026-12-10-home-news-panel.png",
+    "sha256": "2f6f59a6f917cd083b4a982f523811a23d30c1c8df467ec01676c7cb914fbcd1"
    }
   },
   {
    "paths": [
-    "release-notes/2026-12-03-mobile-header-settings.json",
-    "release-notes/2026-12-04-settings-dropdown.json",
-    "release-notes/2026-12-04-sheet-touch-drag.json",
-    "release-notes/2026-12-04-sheet-wheel-dismiss.json"
+    "release-notes/2026-12-10-missionbook-link.json",
+    "release-notes/2026-12-10-missionbook-guide.json"
    ],
-   "text": "휴대폰 상단에는 등급·마일리지·설정만 남기고, 설정에서 로그인·로그아웃, 언어 선택, 최근 알림을 쓸 수 있어요. PC 브라우저 창이 좁을 때는 설정이 버튼 아래 목록으로 펼쳐져요. 아래에서 올라오는 창은 손가락이나 마우스 휠로 끌어내려 닫을 수 있어요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "text": "홈에서 미션북 보기를 누르거나 미션북 공지를 열면 덕질미션북 안내가 바로 열려요. 덕질미션북에서 바로 좋아요를 누를 수 있고, X 오픈 이벤트에서 이미 누른 좋아요도 함께 반영돼요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
    "image": {
-    "path": "release-notes/images/2026-12-04-settings-dropdown-390.png",
-    "sha256": "43d0554d452cd7125d73d9428d99208407b962ffe7c2fd0f74f3fb02715a69d2"
+    "path": "release-notes/images/2026-12-10-missionbook-link.png",
+    "sha256": "dbde5674c7e85d8f1e4b10bd5fc27aa32f46b901124d7c5c972ba8db2ee0d742"
    }
   },
   {
    "paths": [
+    "release-notes/2026-12-10-friend-request-point.json"
+   ],
+   "text": "친구 추가하기를 누르면 바로 1포인트를 받아요. 전에는 상대가 수락해야 받았어요. 같은 회원에게는 한 번만, 하루 5번까지 받고, 받을 수 없을 때는 친구 추가하기 버튼에 +1 표시가 나오지 않아요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "image": {
+    "path": "release-notes/images/2026-12-10-friend-request-before.png",
+    "sha256": "b832bb52410578baf8950a0da3b27b26cf9be4f799e783877a79b24dad441b86"
+   }
+  },
+  {
+   "paths": [
+    "release-notes/2026-12-11-sns-post-proof-submit.json",
+    "release-notes/2026-12-11-sns-post-proof-closed.json",
+    "release-notes/2026-12-11-sns-post-proof-kind-gone.json",
+    "release-notes/2026-12-11-sns-post-proof-link-mismatch.json",
+    "release-notes/2026-12-11-sns-post-proof-link-no-kind.json"
+   ],
+   "text": "인증 목록에서 SNS 글 인증을 누르면 'SNS 글 인증' 화면이 열리고, 누른 그 인증으로 제출돼요. 전에는 옛 제출 화면이 열려, 거기서 올린 SNS 글 인증은 승인돼도 포인트를 받지 못했어요. 끝난 인증이나 주소가 맞지 않는 인증을 열면 '지금 제출할 수 있는 인증이 없어요'가 보이고 제출 버튼이 꺼져, 다른 인증으로 잘못 제출되지 않아요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "image": {
+    "path": "release-notes/images/2026-12-11-sns-post-proof-screen-390.png",
+    "sha256": "3664fc7db93d33b9888fd2e758d10900464b9f84e6c7a0bee4e173023219dd7b"
+   }
+  },
+  {
+   "paths": [
+    "release-notes/2026-12-09-event-shorts.json",
+    "release-notes/2026-12-10-past-events-height.json"
+   ],
+   "text": "런앤뮤직과 KYAA WAVE의 지난 이벤트 카드에서 행사 영상을 바로 열 수 있어요. 지난 이벤트 카드는 이름과 날짜, 대표 숫자 한 줄만 보여 높이가 낮아졌고, 카드를 누르면 열리는 공지 제목 아래에 티켓 판매처·장소가 나와요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "image": {
+    "path": "release-notes/images/2026-12-10-past-events-height.png",
+    "sha256": "48520a1ca71527ac524609d78a5816711556d736910a604d591b9aa6f433c42c"
+   }
+  },
+  {
+   "paths": [
+    "release-notes/2026-12-11-mileage-24h-delta.json",
+    "release-notes/2026-12-03-goods-top-banner.json"
+   ],
+   "text": "굿즈 탭 위쪽 카드에서 마일리지와 보유 응모권 수를 한눈에 볼 수 있어요. 마일리지 숫자 옆에는 최근 24시간 동안 늘거나 줄어든 양이 작은 화살표와 숫자로 보이고, 변동이 없으면 아무것도 표시하지 않아요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "image": {
+    "path": "release-notes/images/2026-12-11-mileage-24h-delta-390.png",
+    "sha256": "63328adea54cbbec2c93dbbddf6d8cf67cf7369cc21e66f1dab069ad0d8d279b"
+   }
+  },
+  {
+   "paths": [
+    "release-notes/2026-12-12-my-passport-compact.json",
+    "release-notes/2026-12-12-passport-stamp-visible.json",
+    "release-notes/2026-12-13-my-passport-compact-polish.json",
     "release-notes/2026-12-03-passport-detail-book.json",
-    "release-notes/2026-12-03-my-passport-compact.json",
-    "release-notes/2026-12-02-my-guest-steady.json"
+    "release-notes/2026-12-03-my-passport-compact.json"
    ],
-   "text": "패스포트 상세 맨 위를 MY의 여권 카드와 같은 모양으로 바꾸고, 바로 아래에 이번 쪽 도장 9칸을 스크롤 없이 볼 수 있게 붙였어요. MY도 이름과 마일리지 줄을 줄여 패스포트와 최애 선택, 다음 등급까지의 진행을 첫 화면에 모았어요. 로그인하지 않고 MY를 열 때 로그인 버튼이 아래로 밀리던 문제도 바로잡았어요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "text": "패스포트 상세 화면을 흰 카드 하나로 정리해, 휴대폰에서도 여권 그림과 등급, 덕질 기록 9칸을 첫 화면에서 볼 수 있어요. 새로 받은 도장은 그 쪽이 화면에 보일 때 한 번만 움직여요. MY에서도 패스포트와 최애 선택, 다음 등급까지의 진행을 첫 화면에 모았어요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
    "image": {
-    "path": "release-notes/images/2026-12-03-passport-detail-book-v2-390.png",
-    "sha256": "390285d6f97f9fcf037fe4660dac88067e645be660ea2795d5148ade91a83fc6"
+    "path": "release-notes/images/2026-12-12-my-passport-compact-r5-390.png",
+    "sha256": "37b5a8790d6616b292cba2dde3f347ab9772c4a065c1f9bc1507bf0bc3c165f6"
    }
   },
   {
    "paths": [
-    "release-notes/2026-12-03-goods-top-banner.json",
-    "release-notes/2026-12-03-sponsor-brand-chillsa.json",
-    "release-notes/2026-12-04-sponsor-assets-by-ratio.json",
-    "release-notes/2026-12-04-sponsor-side-full-bleed.json",
-    "release-notes/2026-12-03-home-sponsor-pc-strip.json"
+    "release-notes/2026-12-16-hot-posts-min5.json",
+    "release-notes/2026-12-03-groups-filter-new.json"
    ],
-   "text": "굿즈 탭 맨 위에서 진행 중인 주요 이벤트를 바로 열 수 있고, 아래 카드에서 마일리지와 보유 응모권 수를 한눈에 볼 수 있어요. 협찬 브랜드에 칠사(CHILLSA)가 들어갔고, 협찬 광고는 칸 모양에 맞는 그림으로 칸을 꽉 채워 보여요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "text": "모임 화면의 Hot 게시글에서 고른 기간의 글이 5개보다 적으면 7일, 30일 순서로 기간을 넓혀 5개까지 채워 보여 줘요. 홈의 인기글 목록도 같은 방식으로 채워져요. 페이지 둘러보기에서는 전체·아이돌·크리에이터·브랜드를 한 줄에서 바로 고를 수 있어요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
    "image": {
-    "path": "release-notes/images/2026-12-03-goods-top-banner.png",
-    "sha256": "edc285abcb2e71c13199ca7687de2d10dcc4e9d2b454635f55d3ae07dc7fdedf"
+    "path": "release-notes/images/2026-12-16-hot-posts-min5-390.png",
+    "sha256": "0942e02470a029c7b24fe813b7a0f6f8584360997fc04223cad8032484367a41"
    }
   },
   {
    "paths": [
-    "release-notes/2026-12-03-groups-filter-new.json",
-    "release-notes/2026-12-02-page-apply-guest.json"
+    "release-notes/2026-12-14-raffle-ended-home.json",
+    "release-notes/2026-12-14-raffle-ended-bonus.json",
+    "release-notes/2026-12-02-auto-popup-rules.json"
    ],
-   "text": "모임의 페이지 둘러보기에서 전체·아이돌·크리에이터·브랜드를 한 줄에서 바로 고를 수 있고, 새 페이지의 NEW 표시는 이름 옆으로 옮겨 사진을 가리지 않아요. 로그인하기 전에도 페이지 개설 신청 화면을 볼 수 있어요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
+   "text": "응모가 끝난 가입 래플을 홈 배너가 계속 응모하라고 권하던 것을 바로잡았어요. 마감 뒤에는 '응모 마감'과 결과 발표 일시, 발표까지 남은 시간을 보여 주고, '당첨 확률 올리기' 칸은 사라져요. 래플 결과 안내 창은 결과가 나온 날부터 3일까지만 떠요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
    "image": {
-    "path": "release-notes/images/2026-12-03-groups-filter-new.png",
-    "sha256": "320672e41da1df611a29e7993b48cc60a4a4ffe54d77f1c32966083025066ef6"
-   }
-  },
-  {
-   "paths": [
-    "release-notes/2026-12-02-live-purchase-proof.json"
-   ],
-   "text": "덕후인증에 ‘라이브쇼핑 구매’ 종류가 생겼어요. 라이브 방송에서 산 주문 내역이나 영수증 화면을 캡처해 올리면 운영자가 확인해요. 이윤미 팬페이지부터 켰어요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
-   "image": {
-    "path": "release-notes/images/2026-12-02-live-purchase-proof-submit-390.png",
-    "sha256": "1e311d661d8fd60235de2814a401d8a2b6668c5b47fa241a2a92fb63c117f577"
-   }
-  },
-  {
-   "paths": [
-    "release-notes/2026-12-02-operator-notice-easy.json",
-    "release-notes/2026-12-02-notice-reel-card.json"
-   ],
-   "text": "페이지 운영자는 공지를 한 언어로만 써도 저장할 수 있고, 공지 주소는 제목에서 자동으로 만들어져요. 인스타그램 릴스 주소를 붙여 넣으면 공개 화면에서 표지 그림과 제목이 있는 카드로 보여요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
-   "image": {
-    "path": "release-notes/images/2026-12-02-operator-notice-easy-390.png",
-    "sha256": "609e1eaf87ddd88a6032a3f921d6d9e5c2664cb76c743c445f27743c071f6914"
-   }
-  },
-  {
-   "paths": [
-    "release-notes/2026-12-04-comment-like-mileage.json",
-    "release-notes/2026-12-07-comment-name-gap.json",
-    "release-notes/2026-12-08-comment-name-gap.json"
-   ],
-   "text": "댓글 하트의 +1 마일리지를 누르면 위쪽 마일리지 숫자가 바로 올라가요. 이미 받은 댓글, 하루 20번을 다 채운 경우, 그 크리에이터 패스포트가 없는 경우에는 +1 표시가 보이지 않아요. 댓글과 답글에서는 이름이 길어도 이름·인증 표시·시간이 한 줄에 놓이고 내용이 이름 바로 아래에 붙어요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
-   "image": {
-    "path": "release-notes/images/2026-12-04-comment-like-mileage-390.png",
-    "sha256": "0eaf553dd65ea2d296c6367e3aa88c2173995b329572ae744e5ca84dd942729d"
-   }
-  },
-  {
-   "paths": [
-    "release-notes/2026-12-04-live-schedule-detail.json"
-   ],
-   "text": "라이브 일정 상세 화면을 방송 전·방송 중·방송 끝남에 맞게 새로 꾸몄어요. 방송 전에는 시작까지 남은 시간과 알림 받기·캘린더에 추가를, 방송 중에는 방송 보기를, 끝난 뒤에는 다시보기를 가장 먼저 보여 줘요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
-   "image": {
-    "path": "release-notes/images/2026-12-04-live-schedule-detail-390.png",
-    "sha256": "7604992bc3b39e88558a7aa007662bdec749507a60e65e060333401d6f5aeb71"
-   }
-  },
-  {
-   "paths": [
-    "release-notes/2026-12-04-fanpage-header-sns-icons.json",
-    "release-notes/2026-12-04-gallery-shorts-ratio.json"
-   ],
-   "text": "팬페이지 맨 위 인스타·유튜브·틱톡 아이콘을 키우고 프로필 소개 글을 사진 아래로 내렸어요. 갤러리의 숏폼 영상은 좌우 흐린 여백 없이 세로 카드로 보여요. 사진은 예시 데이터로 만든 확인용 화면이에요.",
-   "image": {
-    "path": "release-notes/images/2026-12-04-fanpage-header-sns-icons-390.png",
-    "sha256": "4e3a9dbfc909b3ec65969fff858b97fc36bbd11b70d616ed14490c922c92be97"
+    "path": "release-notes/images/raffle-ended-home-1214-waiting-390.png",
+    "sha256": "905e2687f55967006c056e205489842f94fd21250599aa12ce0670def825da1d"
    }
   }
  ]
