@@ -16,6 +16,8 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     if ([...params.keys()].some(key => key !== 'kind') || params.getAll('kind').length > 1) return new Response(null, { status: 400, headers });
     const kind = params.get('kind') ?? 'participants';
+    // 추첨 버튼의 확인 창: 이미 저장된 추첨이 있으면 같은 명단을 다시 받는 것이라 묻지 않는다. 당첨자는 담지 않는다.
+    if (kind === 'draw') return Response.json({ drawn: !!await readSignupRaffleDraw(createSignupRaffleDatabase()) }, { headers });
     if (kind !== 'participants') return new Response(null, { status: 400, headers });
     return new Response(maskedCsv(candidates(await readLocalSnapshot()), signupRaffleAliasKey()), { headers: { ...headers, 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="signup-participants.csv"' } });
   } catch (error) {
