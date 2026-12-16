@@ -6,6 +6,9 @@ import { APP_LOCALES } from '../../i18n/locales.ts';
 import { participationCopy } from '../../features/connect/kyaa-wave-participation-copy.ts';
 import { startHarness } from './server.mjs';
 
+// The bare fan page address is the round-2 hub; the check-in destination is round 1. Query order is not part of the contract.
+const isRoundOneFanpage = (url) => url.pathname === '/kyaa-wave-fanpage' && url.searchParams.get('round') === '1' && url.searchParams.has('locale');
+
 const output = process.env.KYAA_PARTICIPATION_QA_OUTPUT ?? path.resolve('test-results/kyaa-wave-participation');
 await mkdir(output, { recursive: true });
 const harness = await startHarness(4198);
@@ -39,7 +42,7 @@ try {
    }
    await page.locator('button[type="submit"]').click();
    await expect(page.locator('input[name="name"]')).toHaveCount(0);
-   await expect(page).toHaveURL(/\/kyaa-wave-fanpage\?locale=/);
+   await expect(page).toHaveURL(isRoundOneFanpage);
    if (locale === 'ko') await page.screenshot({ path: path.join(output, `completed-${width}.png`), fullPage: true });
    results.push({ locale, width, scenario: 'direct-name-code-save-redirect', pass: true });
   }
@@ -52,7 +55,7 @@ try {
    await expect(page.getByRole('alert')).toContainText(message);
    if (scenario === 'retry') {
     await page.locator('button[type="submit"]').click();
-    await expect(page).toHaveURL(/\/kyaa-wave-fanpage\?locale=/);
+    await expect(page).toHaveURL(isRoundOneFanpage);
    }
    results.push({ width, scenario, messageChecked: message, pass: true });
   }
@@ -92,7 +95,7 @@ try {
    }
   }
   await page.goto(url({ scenario: 'already' }));
-  await expect(page).toHaveURL(/\/kyaa-wave-fanpage\?locale=/, { timeout: 20_000 /* authenticated request deadline */ });
+  await expect(page).toHaveURL(isRoundOneFanpage, { timeout: 20_000 /* authenticated request deadline */ });
   await expect(page.locator('input')).toHaveCount(0);
   await page.goto(url({ scenario: 'restoring' }));
   await expect(page.getByRole('status')).toBeVisible();
@@ -111,7 +114,7 @@ try {
   await page.locator('input[name="name"]').fill('테스트 참여자');
   await page.locator('#participation-code').fill('ABCD23');
   await page.locator('button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/kyaa-wave-fanpage\?locale=/);
+  await expect(page).toHaveURL(isRoundOneFanpage);
   results.push({ width, scenario: 'existing-restoring-QR-login-manual-login', pass: true });
   await page.goto(url({ view: 'admin' }));
   await expect(page.getByText('테스트 참여자', { exact: true })).toBeVisible();
