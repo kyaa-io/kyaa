@@ -60,8 +60,8 @@ function LikeDonation({ slug, locale, returnPath }: { slug: string; locale: AppL
       </> : participation.state.status === "error" ? <FanText role="meta">{t.likeFailed} <FanAction variant="text" onClick={participation.retry}>{t.retry}</FanAction></FanText> : null}
     </div>
     {auth.ready && !auth.authenticated
-      ? <FanAction href={loginHref} variant="neutral" className={detailStyles.reactionLike} leadingIcon={<FanIcon icon={ThumbsUp} size={18} />}>{t.like}</FanAction>
-      : <FanAction variant="neutral" className={detailStyles.reactionLike} aria-pressed={liked} disabled={!current || mutation.busy || !auth.ready} onClick={() => void toggle()} leadingIcon={<FanIcon icon={ThumbsUp} size={18} />}>{t.like}</FanAction>}
+      ? <FanAction href={loginHref} variant="neutral" className={detailStyles.reactionLike} leadingIcon={<FanIcon icon={ThumbsUp} size={16} />}>{t.like}</FanAction>
+      : <FanAction variant="neutral" className={detailStyles.reactionLike} aria-pressed={liked} disabled={!current || mutation.busy || !auth.ready} onClick={() => void toggle()} leadingIcon={<FanIcon icon={ThumbsUp} size={16} />}>{t.like}</FanAction>}
     {mutation.error && <FanText role="meta" className={styles.likeError}>{mutation.error}</FanText>}
     <FanText role="body" className={styles.donation}>{t.donation}</FanText>
   </FanSurface>;
