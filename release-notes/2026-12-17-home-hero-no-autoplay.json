@@ -3,7 +3,12 @@
     "PC 홈 맨 위 큰 배너가 저절로 넘어가지 않고 첫 배너에 머물러요.",
     "배너 양옆 화살표를 누르면 옆 배너로 넘어가요.",
     "휴대폰에서는 전처럼 배너를 옆으로 밀어서 넘겨요.",
-    "배너 모양과 순서는 달라지지 않아요."
+    "배너 모양과 순서는 달라지지 않아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
   ],
-  "path": "/"
+  "path": "/",
+  "images": [
+    "release-notes/images/home-hero-no-autoplay-1217-1440.png",
+    "release-notes/images/home-hero-no-autoplay-1217-390.png"
+  ]
 }
