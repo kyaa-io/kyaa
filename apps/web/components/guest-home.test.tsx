@@ -331,19 +331,21 @@ describe("canonical 03 guest home", () => {
     expect(screen.getByRole("combobox", { name: "Choose language, currently English" })).toHaveValue("en");
   });
 
-  it("auto-advances on desktop and stays manual after arrow navigation", () => {
+  it("keeps the first banner in place and moves only by arrow navigation", () => {
     vi.useFakeTimers();
     // jsdom never finishes loading pictures; the carousel waits for the next slide's picture in a browser.
     vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
     render(<GuestHome {...defaultProps} homeBanners={[bannerFixture, { ...bannerFixture, id: "second", title: "다음 정기 방송" }]} />);
 
     expect(screen.getByRole("heading", { name: "엘리나의 정기 LIVE", level: 2 })).toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(6_000));
-    expect(screen.getByRole("heading", { name: "다음 정기 방송", level: 2 })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(60_000));
+    const carousel = screen.getByRole("region", { name: "홈 배너" });
+    expect(within(carousel).getByText("01 | 03")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "다음 배너" }));
+    expect(within(carousel).getByText("02 | 03")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "이전 배너" }));
     expect(screen.getByRole("heading", { name: "엘리나의 정기 LIVE", level: 2 })).toBeInTheDocument();
-    const carousel = screen.getByRole("region", { name: "홈 배너" });
     expect(within(carousel).getByText("01 | 03")).toBeInTheDocument();
     expect(carousel).toHaveAttribute("data-shine-paused", "true");
     expect(within(carousel).queryByRole("button", { name: /번째 배너 보기|자동 재생 정지/ })).not.toBeInTheDocument();
