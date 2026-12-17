@@ -66,7 +66,7 @@ export function HomeNoticeDetailScreen({ locale, notice, others }: { locale: App
       <div className={styles.meta}><strong>{homeNoticeCategoryLabels[locale][notice.category]}</strong><time dateTime={notice.publishedAt}>{formatHomeNoticeDate(notice.publishedAt, locale)}</time></div>
       {originalTitle ? <div className={styles.originalHeading} data-original-scope=""><FanHeading as="h1"><span translate="no" lang="ko" data-original-content="">{notice.title}</span></FanHeading><FanTag tone="neutral"><OriginalMark kind="original" locale={locale} bare /></FanTag></div> : <FanHeading as="h1">{notice.title}</FanHeading>}
       <PastEventFacts locale={locale} noticeSlug={notice.slug} />
-      {notice.slug === "service-guide" ? <FanActivityGuide locale={locale} /> : <NoticeBody document={notice.body} locale={locale} />}
+      {notice.slug === "service-guide" ? <FanActivityGuide locale={locale} /> : <div className={styles.bodyText}><NoticeBody document={notice.body} locale={locale} /></div>}
     </article>
     <HomeNoticeParticipation slug={notice.slug} title={notice.title} locale={locale} />
     <OpenEarn kind="home_notice" id={notice.id} locale={locale} />

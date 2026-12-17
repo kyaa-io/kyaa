@@ -1,0 +1,14 @@
+{
+  "changes": [
+    "PC에서 공지 글의 그림이 화면 전체 폭으로 커지던 것을 줄여, 제목과 그림, 본문 첫머리가 한 화면에 보여요.",
+    "가로로 긴 그림은 위아래가 잘리지 않고 전체가 나와요. 휴대폰 화면은 그대로예요.",
+    "사진은 수정 전 PC, 수정 후 PC, 수정 후 휴대폰 순서예요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/notices",
+  "images": [
+    "release-notes/images/notice-hero-size-1217-before-1440.png",
+    "release-notes/images/notice-hero-size-1217-after-1440.png",
+    "release-notes/images/notice-hero-size-1217-after-390.png"
+  ]
+}
