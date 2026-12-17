@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "팬페이지 맨 위의 좋아요 버튼을 분홍색으로 채워, 아직 좋아요를 누르지 않았을 때 한눈에 보이게 했어요(첨부 사진은 이윤미 팬페이지).",
+    "좋아요를 누른 뒤에는 지금처럼 옅은 분홍 바탕의 좋아요 완료로 바뀌고, 버튼 크기와 자리는 그대로예요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/elina",
+  "images": [
+    "release-notes/images/2026-12-17-fanpage-like-button-390.png",
+    "release-notes/images/2026-12-17-fanpage-like-button-1440.png"
+  ]
+}
