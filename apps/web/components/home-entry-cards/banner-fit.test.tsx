@@ -48,7 +48,8 @@ describe("home banner fills its frame", () => {
     expect(vars).toContain("container-type: size");
     expect(heroCss).toContain(`${kinds} :is(.image, .fullImage) { inset: var(--art-band) var(--art-gutter) auto auto; width: var(--art-w); height: var(--art-h); }`);
     const fill = heroCss.split("}").find((part) => part.includes(`${kinds} .mobileBackdrop::before {`))!;
-    expect(fill).toMatch(/border-image: var\(--art-edge\) 1 fill/);
+    expect(fill).toMatch(/border-image: var\(--art-src\) 1 fill/);
+    expect(vars).toContain("--art-src: var(--art-edge)");
     expect(heroCss).toMatch(/@media \(48rem <= width < 64rem\) \{\n {2}\.banner:is\([^)]*\)\)?:not\(\[data-full-bleed\]\) \{ --pic-w: 56%; --art-share: \.56; \}/);
     // GGGI keeps its green frame around the photo.
     expect(kinds).not.toContain("campaign");

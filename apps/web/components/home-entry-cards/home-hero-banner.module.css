@@ -132,9 +132,11 @@
 @media (width >= 48rem) {
   .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) {
     --art-share: .5;
+    --art-r: var(--art-ratio, 2 / 1);
+    --art-src: var(--art-edge);
     --art-gutter: calc(var(--space-12) + var(--space-2));
-    --art-w: min(calc(100cqw * var(--art-share) - var(--art-gutter)), calc(100cqh * (var(--art-ratio, 2 / 1))));
-    --art-h: calc(var(--art-w) / (var(--art-ratio, 2 / 1)));
+    --art-w: min(calc(100cqw * var(--art-share) - var(--art-gutter)), calc(100cqh * (var(--art-r))));
+    --art-h: calc(var(--art-w) / (var(--art-r)));
     --art-band: calc((100cqh - var(--art-h)) / 2);
     container-type: size;
   }
@@ -147,13 +149,17 @@
     right: var(--art-gutter);
     left: 0;
     height: var(--art-h);
-    border-image: var(--art-edge) 1 fill / calc(var(--art-band) + var(--space-12)) calc(var(--art-gutter) + var(--space-12)) calc(var(--art-band) + var(--space-12)) var(--space-12) / calc(var(--art-band) + var(--space-12)) calc(var(--art-gutter) + var(--space-12)) calc(var(--art-band) + var(--space-12)) var(--space-12) stretch;
+    border-image: var(--art-src) 1 fill / calc(var(--art-band) + var(--space-12)) calc(var(--art-gutter) + var(--space-12)) calc(var(--art-band) + var(--space-12)) var(--space-12) / calc(var(--art-band) + var(--space-12)) calc(var(--art-gutter) + var(--space-12)) calc(var(--art-band) + var(--space-12)) var(--space-12) stretch;
     filter: blur(24px); /* design-lint-disable S2 -- 그림 가장자리 줄을 늘린 면을 부드럽게 잇는 받침(사진 자체는 흐리지 않음, docs/design/image-framing.md 홈 배너 행). */
     content: "";
   }
 }
 @media (48rem <= width < 64rem) {
   .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) { --pic-w: 56%; --art-share: .56; }
+}
+/* 환영 배너는 1024~1199에서 모바일 원본(4:3)을 쓴다(managed-home-banner.tsx desktopMedia): 상자 비율과 가장자리도 그 원본으로. */
+@media (64rem <= width < 75rem) {
+  .banner[data-kind="welcome"]:not([data-full-bleed]) { --art-r: var(--art-ratio-alt, var(--art-ratio, 2 / 1)); --art-src: var(--art-edge-alt, var(--art-edge)); }
 }
 
 /* 안내 그림의 데스크톱 원본은 2:1이다. 슬롯을 원본에 맞춰 빈 띠를 막는다. */
