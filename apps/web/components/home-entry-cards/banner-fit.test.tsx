@@ -40,12 +40,18 @@ describe("home banner fills its frame", () => {
     expect(rule).not.toMatch(/border-radius|--pic-gap/);
   });
 
-  it("frames the right picture column to the artwork ratio from 768px and fills what is left with its blurred copy", () => {
-    const rule = heroCss.split("}").find((part) => part.includes(":not([data-full-bleed]) :is(.image, .fullImage, .mobileBackdrop) {"))!;
-    expect(rule).toContain("max-width: var(--pic-w)");
-    expect(rule).toContain("aspect-ratio: var(--art-ratio, 2 / 1)");
-    expect(heroCss).toMatch(/:not\(\[data-full-bleed\]\) \.mobileBackdrop \{ position: absolute; display: block;/);
-    expect(heroCss).toMatch(/@media \(48rem <= width < 64rem\) \{\n {2}\.banner:is\([^)]*\)\)?:not\(\[data-full-bleed\]\) \{ --pic-w: 56%; \}/);
+  it("keeps the right picture whole and clear of the next arrow from 768px, filling what is left with its stretched edge", () => {
+    const kinds = '.banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed])';
+    const vars = heroCss.split("}").find((part) => part.includes(`${kinds} {`) && part.includes("--art-gutter"))!;
+    // 56 = next-arrow circle (14~46 from the edge) + 10, so the circle never lands on the artwork.
+    expect(vars).toContain("--art-gutter: calc(var(--space-12) + var(--space-2))");
+    expect(vars).toContain("container-type: size");
+    expect(heroCss).toContain(`${kinds} :is(.image, .fullImage) { inset: var(--art-band) var(--art-gutter) auto auto; width: var(--art-w); height: var(--art-h); }`);
+    const fill = heroCss.split("}").find((part) => part.includes(`${kinds} .mobileBackdrop::before {`))!;
+    expect(fill).toMatch(/border-image: var\(--art-edge\) 1 fill/);
+    expect(heroCss).toMatch(/@media \(48rem <= width < 64rem\) \{\n {2}\.banner:is\([^)]*\)\)?:not\(\[data-full-bleed\]\) \{ --pic-w: 56%; --art-share: \.56; \}/);
+    // GGGI keeps its green frame around the photo.
+    expect(kinds).not.toContain("campaign");
   });
 
   it("draws one neutral hairline instead of the accent ring", () => {

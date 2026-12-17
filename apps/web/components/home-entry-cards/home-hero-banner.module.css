@@ -125,23 +125,35 @@
   .banner :is(a, button):focus-visible { outline-color: var(--color-surface); }
 }
 
-/* 768px부터 오른쪽 그림 열(소식·환영·캠페인·X·가입 이벤트): 칸을 원본 비율(칸 높이 × --art-ratio)로 두고, 글 열 몫(--pic-w)을 넘으면 그 폭에서 멈춘다.
-   그림은 자르지 않고(contain) 통째로 두며, 멈춘 칸의 위아래 남는 면은 같은 그림의 흐린 복사본이 채운다(docs/design/image-framing.md R5) — 12/17 768에서 크림색 그림이 흰 바탕에 띠처럼 뜸.
-   768~1023은 칸이 낮아 그림 열을 56%로 넓혀 그림을 키우고 오른쪽 넘김 버튼 아래로 그림 끝 여백이 오게 한다. */
+/* 768px부터 오른쪽 그림 열(소식·환영·X·가입 이벤트). 그림 상자는 원본 비율 그대로(자르지 않음), 크기는 그림 열 몫 − 오른쪽 넘김 버튼 몫과 칸 높이 중 작은 쪽에 맞춘다.
+   오른쪽 56(버튼 원 14~46 + 10)은 그림을 두지 않아 버튼이 그림을 덮지 않는다(12/18 X 오픈 체크·위나·엔카이브 멤버가 버튼 밑). 그림이 칸을 못 채운 위아래·오른쪽 면은 그림의 맨 바깥 한 줄을 늘려 흐리게 이어
+   (같은 장면의 가장자리색이 끊김 없이 이어짐, docs/design/image-framing.md) 흰 띠도, 그림 안쪽 무늬가 번진 줄무늬도 만들지 않는다. 가장자리 그림(--art-edge)이 없으면 배너 바탕색.
+   GGGI 캠페인은 초록 바탕 안 사진 구성을 그대로 둔다(이 규칙 밖). */
 @media (width >= 48rem) {
-  .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="campaign"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) :is(.image, .fullImage, .mobileBackdrop) {
-    inset: 0 0 0 auto;
-    width: auto;
-    max-width: var(--pic-w);
-    height: 100%;
-    aspect-ratio: var(--art-ratio, 2 / 1);
+  .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) {
+    --art-share: .5;
+    --art-gutter: calc(var(--space-12) + var(--space-2));
+    --art-w: min(calc(100cqw * var(--art-share) - var(--art-gutter)), calc(100cqh * (var(--art-ratio, 2 / 1))));
+    --art-h: calc(var(--art-w) / (var(--art-ratio, 2 / 1)));
+    --art-band: calc((100cqh - var(--art-h)) / 2);
+    container-type: size;
   }
-  .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="campaign"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) .mobileBackdrop { position: absolute; display: block; overflow: hidden; pointer-events: none; }
-  /* 겹침형과 같이 그림 왼쪽 배경을 크게 흐려 쓴다: 가운데 소품·인물이 위아래 면에 번져 비치지 않게. */
-  .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="campaign"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) .mobileBackdrop img { object-position: left center !important; /* design-lint-disable S2 -- 흐린 복사본은 그림 왼쪽 배경부터 쓴다(기본 규칙의 center !important 를 이 칸에서만 바꿈). */ transform: scale(3.2); transform-origin: left center; }
+  .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) :is(.image, .fullImage) { inset: var(--art-band) var(--art-gutter) auto auto; width: var(--art-w); height: var(--art-h); }
+  .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) .mobileBackdrop { position: absolute; inset: 0 0 0 auto; display: block; width: calc(var(--art-w) + var(--art-gutter)); overflow: hidden; pointer-events: none; }
+  .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) .mobileBackdrop > * { display: none; }
+  .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) .mobileBackdrop::before {
+    position: absolute;
+    top: var(--art-band);
+    right: var(--art-gutter);
+    left: 0;
+    height: var(--art-h);
+    border-image: var(--art-edge) 1 fill / calc(var(--art-band) + var(--space-12)) calc(var(--art-gutter) + var(--space-12)) calc(var(--art-band) + var(--space-12)) var(--space-12) / calc(var(--art-band) + var(--space-12)) calc(var(--art-gutter) + var(--space-12)) calc(var(--art-band) + var(--space-12)) var(--space-12) stretch;
+    filter: blur(24px); /* design-lint-disable S2 -- 그림 가장자리 줄을 늘린 면을 부드럽게 잇는 받침(사진 자체는 흐리지 않음, docs/design/image-framing.md 홈 배너 행). */
+    content: "";
+  }
 }
 @media (48rem <= width < 64rem) {
-  .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="campaign"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) { --pic-w: 56%; }
+  .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) { --pic-w: 56%; --art-share: .56; }
 }
 
 /* 안내 그림의 데스크톱 원본은 2:1이다. 슬롯을 원본에 맞춰 빈 띠를 막는다. */

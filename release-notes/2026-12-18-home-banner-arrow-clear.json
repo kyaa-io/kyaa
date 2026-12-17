@@ -1,0 +1,14 @@
+{
+  "changes": [
+    "태블릿과 PC 홈 배너에서 오른쪽 넘김 버튼이 그림 위의 인물이나 체크 표시를 가리지 않게 그림 오른쪽에 버튼 자리를 두었어요.",
+    "그림이 칸을 다 채우지 못한 위아래와 오른쪽은 그림 가장자리 색이 부드럽게 이어지고, 줄무늬처럼 보이던 흐린 띠를 없앴어요.",
+    "GGGI 배너는 초록 바탕 안에 사진이 놓인 원래 모습으로 되돌렸어요.",
+    "첫 장은 수정 전, 둘째 장은 수정 후 모습이에요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/",
+  "images": [
+    "release-notes/images/home-banner-arrow-clear-1218-before-768.png",
+    "release-notes/images/home-banner-arrow-clear-1218-after-768.png"
+  ]
+}
