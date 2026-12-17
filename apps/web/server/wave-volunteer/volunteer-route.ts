@@ -54,7 +54,7 @@ async function readBody(request: Request) {
 }
 
 /** Same origin, size and hashing rules as the byus-day RSVP route. No login: the event is open to anyone. */
-export function createVolunteerHandler(deps: { repository: Pick<VolunteerRepository, "submit">; secret: string; vercel: boolean; aws?: boolean; appOrigin?: string; localDevelopment?: boolean }) {
+export function createVolunteerHandler(deps: { repository: Pick<VolunteerRepository, "submit">; secret: string; vercel: boolean; aws?: boolean; appOrigin?: string; localDevelopment?: boolean; afterAccepted?: () => void }) {
   return async (request: Request): Promise<Response> => {
     try {
       const origin = request.headers.get("origin");
@@ -76,6 +76,7 @@ export function createVolunteerHandler(deps: { repository: Pick<VolunteerReposit
         p_ip_hash: hash("ip", normalizedClientIp(request, deps.vercel, deps.aws)),
         p_payload_hash: hash("payload", JSON.stringify([input.locale, input.name, input.phone, input.email, input.affiliation, input.sponsorIntent, input.consent])),
       });
+      deps.afterAccepted?.();
       return Response.json({ status: "accepted" }, { status: 202, headers: { "cache-control": "no-store" } });
     } catch (error) {
       if (error instanceof VolunteerError) return volunteerFailure(error.code);
