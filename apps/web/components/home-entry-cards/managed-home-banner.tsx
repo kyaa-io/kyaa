@@ -36,7 +36,7 @@ const entrantLabels: Record<AppLocale, string> = {
   mn: "Одоогийн оролцогчдын тоо: #",
 };
 
-function BannerArtwork({ banner, priority, creatorWelcome, campaign }: { banner: HomeBanner; priority: boolean; creatorWelcome: boolean; campaign: boolean }) {
+function BannerArtwork({ banner, priority, creatorWelcome, campaign, tabletMobile }: { banner: HomeBanner; priority: boolean; creatorWelcome: boolean; campaign: boolean; tabletMobile: boolean }) {
   const [failed, setFailed] = useState(false);
   const mobile = banner.mobileImage ?? banner.desktopImage;
   const propsFor = (asset: typeof mobile) => getImageProps({
@@ -46,12 +46,12 @@ function BannerArtwork({ banner, priority, creatorWelcome, campaign }: { banner:
   }).props;
   const desktopProps = propsFor(banner.desktopImage);
   const mobileProps = propsFor(mobile);
-  const desktopMedia = creatorWelcome ? "(min-width: 768px) and (max-width: 1023px), (min-width: 1200px)" : "(min-width: 768px)";
+  const desktopMedia = creatorWelcome ? "(min-width: 768px) and (max-width: 1023px), (min-width: 1200px)" : tabletMobile ? "(min-width: 1024px)" : "(min-width: 768px)";
   if (priority) {
     // PERF-r5: the first slide's image is requested from the head, before the stylesheets and scripts. One asset (no mobile original) needs one
     // hint, its sizes covering every width; two assets get one hint per <picture> source, the mobile media the exact complement of the source's.
     preload(desktopProps.src, { as: "image", fetchPriority: "high", imageSrcSet: desktopProps.srcSet, imageSizes: desktopProps.sizes, ...(banner.mobileImage ? { media: desktopMedia } : {}) });
-    if (banner.mobileImage) preload(mobileProps.src, { as: "image", fetchPriority: "high", imageSrcSet: mobileProps.srcSet, imageSizes: mobileProps.sizes, media: creatorWelcome ? "(max-width: 767px), (min-width: 1024px) and (max-width: 1199px)" : "(max-width: 767px)" });
+    if (banner.mobileImage) preload(mobileProps.src, { as: "image", fetchPriority: "high", imageSrcSet: mobileProps.srcSet, imageSizes: mobileProps.sizes, media: creatorWelcome ? "(max-width: 767px), (min-width: 1024px) and (max-width: 1199px)" : tabletMobile ? "(max-width: 1023px)" : "(max-width: 767px)" });
   }
   if (failed) return <div className={styles.unavailable} data-banner-image-unavailable />;
   const { video } = banner;
@@ -77,10 +77,19 @@ export function ManagedHomeBanner({ banner, locale, priority = false, liveEvent 
   const creatorWelcome = banner.kind === "announcement" && banner.celebrityId !== null && banner.desktopImage.width === banner.desktopImage.height;
   const pdAction = banner.id === PD_SHORTS_BANNER_ID ? getPdNoticeAction(locale) : undefined;
   const reward = useAdReward(banner);
-  const artwork = <BannerArtwork key={`${banner.desktopImage.id}:${banner.mobileImage?.id ?? ""}`} banner={banner} priority={priority} creatorWelcome={creatorWelcome} campaign={gggiCampaign} />;
-  return <div className={styles.root} style={{ "--art-ratio": `${banner.desktopImage.width} / ${banner.desktopImage.height}` } as CSSProperties} data-managed-home-banner={banner.id} data-ad-banner={banner.category === "ad" ? banner.id : undefined} data-ad-placement={banner.category === "ad" ? "home_hero" : undefined} data-signup-raffle={raffle || undefined} data-creator-welcome={creatorWelcome} data-guide-art={guideArt && !chemi || undefined} data-chemi-art={chemi || undefined} data-missionbook={missionbook || undefined} data-first-steps={banner.id === FIRST_STEPS_BANNER_ID || undefined} data-gggi-campaign={gggiCampaign || undefined}>
+  const kind = banner.id === PD_SHORTS_BANNER_ID ? "photo" : chemi ? "chemi" : raffle ? "raffle" : missionbook ? "missionbook" : ["/s/x", "/follow"].includes(banner.href.split("?")[0]) ? "mission" : gggiCampaign ? "campaign" : creatorWelcome ? "welcome" : guideArt ? "art" : "live";
+  // 768-1023 right column (about 1.1~1.6:1 at 300px tall): a wide desktop original leaves 40% of the column as edge fill (12/18 NCHIVE 338x169 in 338x300).
+  // A portrait mobile original keeps its subject in the upper part (its lower part sits under the mobile caption), so it fills the box there instead.
+  const mobileAsset = banner.mobileImage;
+  const tabletMobile = !fullBleed && !banner.video && ["live", "mission", "raffle"].includes(kind) && !!mobileAsset && mobileAsset.height > mobileAsset.width && banner.desktopImage.width > banner.desktopImage.height;
+  const artwork = <BannerArtwork key={`${banner.desktopImage.id}:${banner.mobileImage?.id ?? ""}`} banner={banner} priority={priority} creatorWelcome={creatorWelcome} campaign={gggiCampaign} tabletMobile={tabletMobile} />;
+  // 768px+ right column: a 16px copy of the artwork (each edge pixel averages a wide strip, so the stretched band reads as soft colour, not stripes) whose outer row and column are stretched to fill what the picture box leaves (home-hero-banner.module.css).
+  const edgeOf = (asset: HomeBanner["desktopImage"]) => `url(${JSON.stringify(getImageProps({ src: asset.url, alt: "", unoptimized: bypassImageOptimization(asset.url), width: 16, height: Math.max(1, Math.round(16 * asset.height / asset.width)) }).props.src)})`;
+  // The creator welcome shows its mobile original at 1024-1199, a tablet-mobile banner at 768-1023 (BannerArtwork desktopMedia), so that range takes the mobile ratio and edge.
+  const welcomeMobile: Record<string, string> = (creatorWelcome || tabletMobile) && banner.mobileImage ? { "--art-ratio-alt": `${banner.mobileImage.width} / ${banner.mobileImage.height}`, "--art-edge-alt": edgeOf(banner.mobileImage) } : {};
+  return <div className={styles.root} style={{ "--art-ratio": `${banner.desktopImage.width} / ${banner.desktopImage.height}`, "--art-edge": edgeOf(banner.desktopImage), ...welcomeMobile } as CSSProperties} data-managed-home-banner={banner.id} data-ad-banner={banner.category === "ad" ? banner.id : undefined} data-ad-placement={banner.category === "ad" ? "home_hero" : undefined} data-signup-raffle={raffle || undefined} data-creator-welcome={creatorWelcome} data-guide-art={guideArt && !chemi || undefined} data-chemi-art={chemi || undefined} data-missionbook={missionbook || undefined} data-first-steps={banner.id === FIRST_STEPS_BANNER_ID || undefined} data-gggi-campaign={gggiCampaign || undefined} data-tablet-mobile={tabletMobile || undefined}>
     {banner.entrantCount != null && (raffle || banner.href.split("?")[0] === "/s/raffle") && <FanText role="meta" className={styles.entrantBadge}>{beforeCount}<FanText role="label" as="strong">{banner.entrantCount.toLocaleString(locale)}</FanText>{afterCount}</FanText>}
-    <HomeHeroBanner fullBleed={fullBleed} imageBadge={liveEvent ? <span className={`${carouselStyles.carouselPill} ${styles.liveEvent} ${motionStyles.eventBlink}`} data-motion="home-live-event">{liveEventLabel(locale)}</span> : undefined} kind={banner.id === PD_SHORTS_BANNER_ID ? "photo" : chemi ? "chemi" : raffle ? "raffle" : missionbook ? "missionbook" : ["/s/x", "/follow"].includes(banner.href.split("?")[0]) ? "mission" : gggiCampaign ? "campaign" : creatorWelcome ? "welcome" : guideArt ? "art" : "live"} image={creatorWelcome && !fullBleed ? artwork : null} fullImage={creatorWelcome && !fullBleed ? undefined : artwork}
+    <HomeHeroBanner fullBleed={fullBleed} imageBadge={liveEvent ? <span className={`${carouselStyles.carouselPill} ${styles.liveEvent} ${motionStyles.eventBlink}`} data-motion="home-live-event">{liveEventLabel(locale)}</span> : undefined} kind={kind} image={creatorWelcome && !fullBleed ? artwork : null} fullImage={creatorWelcome && !fullBleed ? undefined : artwork}
       eyebrow={chemi ? (locale === "ko" ? "케미 베타" : "Chemi beta") : isAdminEventBanner(banner) ? <EventDayEyebrow locale={locale} /> : banner.category && ['event','group','fanpage','ad'].includes(banner.category) || guideArt ? bannerCategoryLabel(banner.category ?? "guide", locale) : gggiCampaign ? "GGGI × CHANGHA" : banner.kind === "regular_live" ? (locale === "ko" ? "정기 방송" : translate(locale, localizedMessages.me0d4dde550fa, "Regular LIVE")) : (locale === "ko" ? "kyaa 소식" : translate(locale, localizedMessages.m11331552a52b, "kyaa news"))}
       title={banner.title} description={missionbook ? <MissionbookLikeCount locale={locale} tone="banner" /> : banner.description}
       eyebrowBadge={<AdRewardBadge mark={reward.mark} locale={locale} />} href={pdAction?.href ?? localizedBannerHref(banner.href, locale)} onClick={reward.claim}

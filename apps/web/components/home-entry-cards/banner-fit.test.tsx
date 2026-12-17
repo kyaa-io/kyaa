@@ -40,6 +40,30 @@ describe("home banner fills its frame", () => {
     expect(rule).not.toMatch(/border-radius|--pic-gap/);
   });
 
+  it("keeps the right picture whole and clear of the next arrow from 768px, filling what is left with its stretched edge", () => {
+    const kinds = '.banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed])';
+    const vars = heroCss.split("}").find((part) => part.includes(`${kinds} {`) && part.includes("--art-gutter"))!;
+    // 56 = next-arrow circle (14~46 from the edge) + 10, so the circle never lands on the artwork.
+    expect(vars).toContain("--art-gutter: calc(var(--space-12) + var(--space-2))");
+    expect(vars).toContain("container-type: size");
+    expect(heroCss).toContain(`${kinds} :is(.image, .fullImage) { inset: var(--art-band) var(--art-gutter) auto auto; width: var(--art-w); height: var(--art-h); }`);
+    const fill = heroCss.split("}").find((part) => part.includes(`${kinds} .mobileBackdrop::before {`))!;
+    expect(fill).toMatch(/border-image: var\(--art-src\) 1 fill/);
+    expect(vars).toContain("--art-src: var(--art-edge)");
+    expect(heroCss).toMatch(/@media \(48rem <= width < 64rem\) \{\n {2}\.banner:is\([^)]*\)\)?:not\(\[data-full-bleed\]\) \{ --pic-w: 56%; --art-share: \.56; \}/);
+    // GGGI keeps its green frame around the photo.
+    expect(kinds).not.toContain("campaign");
+  });
+
+  it("fills the 768-1023 box with a portrait mobile original, sized in container units the stretched-edge border-image can use", () => {
+    const tablet = css.split("@media (48rem <= width < 64rem) {")[1]!.split("\n}")[0]!;
+    expect(tablet).toContain(".root[data-tablet-mobile] [data-home-hero-banner]:not([data-full-bleed]) { --art-w: calc(100cqw * var(--art-share) - var(--art-gutter)); --art-h: calc(100cqh);");
+    expect(tablet).toContain("--art-src: var(--art-edge-alt, var(--art-edge))");
+    expect(tablet).toMatch(/object-fit: cover; object-position: 50% 20%;/);
+    // --art-h feeds border-image-outset, which rejects percentages: 100% there silently drops the edge fill.
+    expect(tablet).not.toMatch(/--art-(h|band): [^;]*%/);
+  });
+
   it("draws one neutral hairline instead of the accent ring", () => {
     const shine = frameCss.split("\n").find((line) => line.startsWith(".heroShine {"))!;
     expect(shine).toContain("var(--color-line)");

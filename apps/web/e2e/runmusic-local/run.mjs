@@ -169,6 +169,7 @@ try {
   }
   for(const locale of ['ko','en']){
    await page.goto(url('existing',locale,{view:'banner'}));await expect(page.locator('[data-managed-home-banner]').getByRole('img', { name: '러닝 트랙과 음악 파형을 표현한 RUN&MUSIC 이벤트 이미지', exact: true })).toBeVisible();
+   expect(await page.locator('[data-managed-home-banner]').getByRole('img', { name: '러닝 트랙과 음악 파형을 표현한 RUN&MUSIC 이벤트 이미지', exact: true }).evaluate(image=>image.currentSrc)).toContain(`/images/runmusic/${width<1024?'banner-mobile':'banner-desktop'}.png`);
    await check('banner',locale,{audit:true});
    await page.getByRole('link',{name:locale==='ko'?'이벤트 보기':'View event',exact:true}).click();
    await expect(page).toHaveURL(new RegExp(`/connect/runmusic\\?locale=${locale}$`));
@@ -176,24 +177,25 @@ try {
   }
   await context.close();
  }
- {
-  const context=await browser.newContext({viewport:{width:768,height:1000},reducedMotion:'reduce'}),page=await context.newPage();
+ // A portrait mobile original fills the picture box below 1024px (ManagedHomeBanner tabletMobile: desktop source media "(min-width: 1024px)").
+ for(const [width,asset] of [[768,'banner-mobile'],[1023,'banner-mobile'],[1024,'banner-desktop']]){
+  const context=await browser.newContext({viewport:{width,height:1000},reducedMotion:'reduce'}),page=await context.newPage();
   await context.route('**/*',route=>new URL(route.request().url()).origin===harness.baseURL?route.continue():route.abort('blockedbyclient'));
-  page.on('pageerror',error=>errors.push({width:768,type:'pageerror',message:error.message}));
-  page.on('console',message=>{if(message.type()==='error')errors.push({width:768,type:'console',message:message.text()});});
+  page.on('pageerror',error=>errors.push({width,type:'pageerror',message:error.message}));
+  page.on('console',message=>{if(message.type()==='error')errors.push({width,type:'console',message:message.text()});});
   for(const locale of ['ko','en']){
    await page.goto(`${harness.baseURL}/connect/runmusic?scenario=existing&view=banner&locale=${locale}`);
    await expect(page.locator('[data-managed-home-banner]').getByRole('img', { name: '러닝 트랙과 음악 파형을 표현한 RUN&MUSIC 이벤트 이미지', exact: true })).toBeVisible();
    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all(Array.from(document.images).map(image=>image.decode()));});
    expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
-   expect(await page.locator('[data-managed-home-banner]').getByRole('img', { name: '러닝 트랙과 음악 파형을 표현한 RUN&MUSIC 이벤트 이미지', exact: true }).evaluate(image=>image.currentSrc)).toContain('/images/runmusic/banner-desktop.png');
-   await page.screenshot({path:path.join(output,`banner-${locale}-768.png`),fullPage:true});
-   results.push({width:768,locale,scenario:'banner',pass:true});
+   expect(await page.locator('[data-managed-home-banner]').getByRole('img', { name: '러닝 트랙과 음악 파형을 표현한 RUN&MUSIC 이벤트 이미지', exact: true }).evaluate(image=>image.currentSrc)).toContain(`/images/runmusic/${asset}.png`);
+   await page.screenshot({path:path.join(output,`banner-${locale}-${width}.png`),fullPage:true});
+   results.push({width,locale,scenario:'banner',pass:true});
   }
   await context.close();
  }
  expect(accessibility).toEqual([]);expect(errors).toEqual([]);expect(blockedExternal).toEqual([]);
- console.log(`PASS ${results.length} RUNMUSIC browser checks; ${APP_LOCALES.length} locales; 390/1440. ${output}`);
+ console.log(`PASS ${results.length} RUNMUSIC browser checks; ${APP_LOCALES.length} locales; 390/1440, banner 768/1023/1024. ${output}`);
 }catch(error){failure=error;report.failure=String(error.stack??error);console.error(report.failure);}
 finally{await writeFile(path.join(output,'results.json'),JSON.stringify(report,null,2));await browser.close();await harness.server.close();}
 if(failure)process.exitCode=1;

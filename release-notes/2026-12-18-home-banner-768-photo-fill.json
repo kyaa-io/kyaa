@@ -1,0 +1,14 @@
+{
+  "changes": [
+    "태블릿 폭 홈 배너에서 세로 모바일 사진이 있는 배너는 그 사진으로 그림 칸을 위아래 끝까지 채워요.",
+    "엔카이브 배너처럼 사진 위아래에 흐린 면이 크게 남던 모습이 사라지고, 멤버 전원이 머리부터 발까지 보여요.",
+    "휴대폰과 PC 화면, 다른 배너의 모습은 달라지지 않아요.",
+    "첫 장은 수정 전, 둘째 장은 수정 후 모습이에요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/",
+  "images": [
+    "release-notes/images/home-banner-768-photo-fill-1218-before-768.png",
+    "release-notes/images/home-banner-768-photo-fill-1218-after-768.png"
+  ]
+}
