@@ -37,17 +37,28 @@ describe("home notice admin route", () => {
     expect(deps.invalidatePublicContent).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps an external news headline and publisher without copying the submitted body or fetching a card", async () => {
+  it("keeps an external news headline and publisher without copying the submitted body, and saves the publisher line with the article card", async () => {
     const { rpc, deps, handlers } = setup();
     const source = { title: "원문 제목".repeat(45), name: "예시 매체", url: "https://news.example/article" };
+    const written = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: source.title }] }, { type: "paragraph", content: [{ type: "text", text: source.name, marks: [{ type: "link", attrs: { href: source.url } }] }] }] };
+    const carded = { ...written, content: [written.content[0], { ...written.content[1], attrs: { linkCard: { href: source.url, title: "원문 제목", siteName: source.name, image: "https://assets.example/a.webp" } } }] };
+    vi.mocked(deps.attachLinkCards).mockResolvedValueOnce([carded]);
     const response = await handlers.POST(post(save({ category: "news", news: { creatorPageId: null, source } })));
     expect(response.status).toBe(200);
-    expect(deps.attachLinkCards).not.toHaveBeenCalled();
+    expect(deps.attachLinkCards).toHaveBeenCalledExactlyOnceWith(expect.anything(), expect.any(String), [written], { labelled: true });
     expect(rpc).toHaveBeenCalledWith("save_admin_home_news", expect.objectContaining({
       p_source_title: source.title, p_source_name: source.name, p_source_url: source.url,
       p_title_en: source.title.slice(0, 160), p_title_ko: source.title.slice(0, 160), p_linked_group_page_id: null,
-      p_body_ko: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: source.title }] }, { type: "paragraph", content: [{ type: "text", text: source.name, marks: [{ type: "link", attrs: { href: source.url } }] }] }] },
+      p_body_ko: carded, p_body_en: carded,
     }));
+  });
+
+  it("reads a card for a labelled link line only when the notice is news", async () => {
+    const { deps, handlers } = setup();
+    await handlers.POST(post(save()));
+    expect(vi.mocked(deps.attachLinkCards).mock.calls[0]![3]).toEqual({ labelled: false });
+    await handlers.POST(post(save({ category: "news", news: { creatorPageId: null, source: null } })));
+    expect(vi.mocked(deps.attachLinkCards).mock.calls[1]![3]).toEqual({ labelled: true });
   });
 
   it("saves the bodies the link-card step returns, and reads no address for a body the save refuses", async () => {

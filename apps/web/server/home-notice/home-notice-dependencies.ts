@@ -35,7 +35,7 @@ export function createHomeNoticeAdminDependencies(): HomeNoticeAdminDependencies
     authorize: (input) => authorizeAdminSession({ ...input, verifier, repository: sessions }),
     repository: createHomeNoticeRepository({ url: env.SUPABASE_URL, serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY }, database),
     registerImage: (actor, correlationId, bytes) => images.normalizeAndRegister(actor, correlationId, bytes),
-    attachLinkCards: (actor, correlationId, bodies) => attachLinkCards(bodies, href => readLinkCard(href, { registerImage: bytes => images.normalizeAndRegister(actor, correlationId, bytes) })),
+    attachLinkCards: (actor, correlationId, bodies, lines) => attachLinkCards(bodies, href => readLinkCard(href, { registerImage: bytes => images.normalizeAndRegister(actor, correlationId, bytes) }), lines),
     invalidatePublicContent: invalidatePublicContentCache,
   };
 }
