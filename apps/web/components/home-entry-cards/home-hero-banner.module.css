@@ -39,8 +39,8 @@
   justify-content: center;
   gap: var(--space-3);
   width: calc(100% - var(--pic-w));
-  /* 왼쪽 48: 이전 버튼 원(왼쪽 끝에서 6~38)의 오른쪽 끝 뒤로 10 이상 비워 글자가 버튼과 겹치지 않게 한다(2026-11-16 사용자 "글자가 살짝 우측으로"). 종류와 폭이 달라도 시작선은 같다. 모바일은 아래 규칙이 따로 정한다. */
-  padding: var(--space-6) var(--space-4) var(--space-6) var(--space-12);
+  /* 왼쪽 56: 이전 버튼 원(왼쪽 끝에서 14~46, 버튼은 끝에서 8 안쪽)의 오른쪽 끝 뒤로 10을 비워 글자가 버튼에 붙지 않게 한다(2026-11-16 사용자 "글자가 살짝 우측으로", 12/17 768·1440 원과 2px). 종류와 폭이 달라도 시작선은 같다. 모바일은 아래 규칙이 따로 정한다. */
+  padding: var(--space-6) var(--space-4) var(--space-6) calc(var(--space-12) + var(--space-2));
 }
 .eyebrow { display: flex; align-items: center; gap: var(--space-2); min-height: 20px; color: var(--color-accent); font-size: var(--fan-metadata-size); font-weight: var(--fan-item-title-weight); }
 .eyebrow > span { display: inline-flex; align-items: center; gap: var(--space-2); }
@@ -123,6 +123,25 @@
   .action { margin-top: 0; }
   .action > .cta, .banner:is([data-kind="campaign"], [data-kind="art"]) .action > .cta { min-height: 44px; padding: 0; background: transparent; color: var(--color-surface) !important; font-size: var(--fan-description-size); }
   .banner :is(a, button):focus-visible { outline-color: var(--color-surface); }
+}
+
+/* 768px부터 오른쪽 그림 열(소식·환영·캠페인·X·가입 이벤트): 칸을 원본 비율(칸 높이 × --art-ratio)로 두고, 글 열 몫(--pic-w)을 넘으면 그 폭에서 멈춘다.
+   그림은 자르지 않고(contain) 통째로 두며, 멈춘 칸의 위아래 남는 면은 같은 그림의 흐린 복사본이 채운다(docs/design/image-framing.md R5) — 12/17 768에서 크림색 그림이 흰 바탕에 띠처럼 뜸.
+   768~1023은 칸이 낮아 그림 열을 56%로 넓혀 그림을 키우고 오른쪽 넘김 버튼 아래로 그림 끝 여백이 오게 한다. */
+@media (width >= 48rem) {
+  .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="campaign"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) :is(.image, .fullImage, .mobileBackdrop) {
+    inset: 0 0 0 auto;
+    width: auto;
+    max-width: var(--pic-w);
+    height: 100%;
+    aspect-ratio: var(--art-ratio, 2 / 1);
+  }
+  .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="campaign"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) .mobileBackdrop { position: absolute; display: block; overflow: hidden; pointer-events: none; }
+  /* 겹침형과 같이 그림 왼쪽 배경을 크게 흐려 쓴다: 가운데 소품·인물이 위아래 면에 번져 비치지 않게. */
+  .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="campaign"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) .mobileBackdrop img { object-position: left center !important; /* design-lint-disable S2 -- 흐린 복사본은 그림 왼쪽 배경부터 쓴다(기본 규칙의 center !important 를 이 칸에서만 바꿈). */ transform: scale(3.2); transform-origin: left center; }
+}
+@media (48rem <= width < 64rem) {
+  .banner:is([data-kind="live"], [data-kind="welcome"], [data-kind="campaign"], [data-kind="mission"], [data-kind="raffle"]):not([data-full-bleed]) { --pic-w: 56%; }
 }
 
 /* 안내 그림의 데스크톱 원본은 2:1이다. 슬롯을 원본에 맞춰 빈 띠를 막는다. */

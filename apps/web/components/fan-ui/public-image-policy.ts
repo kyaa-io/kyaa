@@ -23,9 +23,9 @@ export function creatorCropScale(slug: string): number {
   return resolveCreatorImage({ slug, src: undefined }).crop.scale;
 }
 
-/** 홈 배너 그림 칸(2026-11-09 규격): 배너 안쪽 오른쪽, 1440+에서 약 572px, 768~1439에서 배너 폭의 40~42%, 모바일은 166px(home-hero-banner.module.css). */
+/** 홈 배너 그림 칸(home-hero-banner.module.css): 1440+ 680px(배너 1360의 50%), 1024~1439 배너 폭의 50%, 768~1023 56%, 모바일은 배너 전체(정사각, 좌우 16). */
 export function homeHeroSizes(): string {
-  return "(min-width: 1440px) 572px, (min-width: 1024px) calc((100vw - 80px) * 0.42), (min-width: 768px) calc((100vw - 64px) * 0.4), 166px";
+  return "(min-width: 1440px) 680px, (min-width: 1024px) calc((100vw - 64px) * 0.5), (min-width: 768px) calc((100vw - 64px) * 0.56), calc(100vw - 32px)";
 }
 
 /** GGGI 캠페인 그림도 같은 칸이다. */

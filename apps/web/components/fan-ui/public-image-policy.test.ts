@@ -32,6 +32,7 @@ describe("public image delivery boundary", () => {
     expect(creatorImageSizes("100px", creatorCropScale("ifewknow"))).toBe("100px");
     expect(creatorImageSizes("100px", creatorCropScale("xin"))).toBe("160px");
     expect(creatorCropScale("jenny-jeong")).toBe(1);
-    expect(homeHeroSizes()).toContain("572px");
+    expect(homeHeroSizes()).toContain("680px");
+    expect(homeHeroSizes()).toMatch(/calc\(100vw - 32px\)$/);
   });
 });

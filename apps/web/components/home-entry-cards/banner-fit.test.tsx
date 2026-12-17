@@ -40,6 +40,14 @@ describe("home banner fills its frame", () => {
     expect(rule).not.toMatch(/border-radius|--pic-gap/);
   });
 
+  it("frames the right picture column to the artwork ratio from 768px and fills what is left with its blurred copy", () => {
+    const rule = heroCss.split("}").find((part) => part.includes(":not([data-full-bleed]) :is(.image, .fullImage, .mobileBackdrop) {"))!;
+    expect(rule).toContain("max-width: var(--pic-w)");
+    expect(rule).toContain("aspect-ratio: var(--art-ratio, 2 / 1)");
+    expect(heroCss).toMatch(/:not\(\[data-full-bleed\]\) \.mobileBackdrop \{ position: absolute; display: block;/);
+    expect(heroCss).toMatch(/@media \(48rem <= width < 64rem\) \{\n {2}\.banner:is\([^)]*\)\)?:not\(\[data-full-bleed\]\) \{ --pic-w: 56%; \}/);
+  });
+
   it("draws one neutral hairline instead of the accent ring", () => {
     const shine = frameCss.split("\n").find((line) => line.startsWith(".heroShine {"))!;
     expect(shine).toContain("var(--color-line)");

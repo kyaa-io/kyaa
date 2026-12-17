@@ -67,7 +67,7 @@ describe("managed home banner", () => {
     const twoAssets = renderToString(<ManagedHomeBanner banner={guide({ category: "announcement", mobileImage: { ...bannerFixture.desktopImage, id: "99999999-0000-4000-8000-000000000001", url: "/images/groups/nchive-group.webp" } })} locale="ko" priority />);
     const media = [...twoAssets.matchAll(/<link rel="preload"[^>]*media="([^"]*)"/g)].map(match => match[1]);
     expect(media).toEqual(["(min-width: 768px)", "(max-width: 767px)"]);
-    expect(html).toContain("(min-width: 1440px) 572px");
+    expect(html).toContain("(min-width: 1440px) 680px");
     expect(renderToString(<ManagedHomeBanner banner={gggiHomeBanner("ko")} locale="ko" />)).not.toContain('rel="preload"');
   });
 });
