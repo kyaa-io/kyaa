@@ -30,7 +30,7 @@ describe("hero visibility and independent pause reasons", () => {
   });
 
   it("stops autoplay after manual navigation", () => {
-    render(<LiveHeroCarousel homeBanners={[banner]} locale="ko" />);
+    render(<LiveHeroCarousel autoAdvance homeBanners={[banner]} locale="ko" />);
     fireEvent.click(screen.getByRole("button", { name: "다음 배너" }));
     advance(12_000);
     expect(activeSlide()).toBe("2 / 2");
@@ -40,7 +40,7 @@ describe("hero visibility and independent pause reasons", () => {
 
   it("does not autoplay on mobile and keeps manual navigation", () => {
     vi.stubGlobal("matchMedia", vi.fn((query: string) => ({ matches: query === "(max-width: 767px)", addEventListener: vi.fn(), removeEventListener: vi.fn() })));
-    render(<LiveHeroCarousel homeBanners={[banner]} locale="ko" />);
+    render(<LiveHeroCarousel autoAdvance homeBanners={[banner]} locale="ko" />);
     advance(12_000);
     expect(activeSlide()).toBe("1 / 2");
     expect(screen.getByText("01 | 02")).toBeInTheDocument();
@@ -50,7 +50,7 @@ describe("hero visibility and independent pause reasons", () => {
   });
 
   it("does not clear keyboard pause when hover ends", () => {
-    render(<LiveHeroCarousel homeBanners={[banner]} locale="en" />);
+    render(<LiveHeroCarousel autoAdvance homeBanners={[banner]} locale="en" />);
     const root = screen.getByRole("region");
     fireEvent.focus(root); fireEvent.mouseEnter(root); fireEvent.mouseLeave(root);
     advance(); expect(activeSlide()).toBe("1 of 2");
@@ -66,7 +66,7 @@ describe("hero visibility and independent pause reasons", () => {
       disconnect = disconnect;
     });
     const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
-    const view = render(<LiveHeroCarousel homeBanners={[banner]} locale="en" />);
+    const view = render(<LiveHeroCarousel autoAdvance homeBanners={[banner]} locale="en" />);
     act(() => intersect([{ isIntersecting: false }]));
     expect(screen.getByRole("region")).toHaveAttribute("data-shine-paused", "true");
     expect(vi.getTimerCount()).toBe(0);
@@ -85,7 +85,7 @@ describe("hero visibility and independent pause reasons", () => {
     const readyState = vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
     vi.stubGlobal("requestIdleCallback", (callback: () => void) => window.setTimeout(callback, 300));
     vi.stubGlobal("cancelIdleCallback", (id: number) => window.clearTimeout(id));
-    render(<LiveHeroCarousel homeBanners={[banner]} locale="en" />);
+    render(<LiveHeroCarousel autoAdvance homeBanners={[banner]} locale="en" />);
     advance(19_000);
     expect(activeSlide()).toBe("1 of 2");
     expect(screen.getByRole("region")).toHaveAttribute("data-shine-paused", "false");
@@ -99,7 +99,7 @@ describe("hero visibility and independent pause reasons", () => {
   it("starts after load without requestIdleCallback on the next task", () => {
     const readyState = vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
     vi.stubGlobal("requestIdleCallback", undefined);
-    render(<LiveHeroCarousel homeBanners={[banner]} locale="en" />);
+    render(<LiveHeroCarousel autoAdvance homeBanners={[banner]} locale="en" />);
     advance(10_000); expect(activeSlide()).toBe("1 of 2");
     readyState.mockReturnValue("complete");
     act(() => { window.dispatchEvent(new Event("load")); });
@@ -110,7 +110,7 @@ describe("hero visibility and independent pause reasons", () => {
 
   it("stops waiting for a load that never comes 20 seconds after mount", () => {
     vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
-    render(<LiveHeroCarousel homeBanners={[banner]} locale="en" />);
+    render(<LiveHeroCarousel autoAdvance homeBanners={[banner]} locale="en" />);
     advance(19_999); expect(activeSlide()).toBe("1 of 2");
     advance(1);
     advance(5_999); expect(activeSlide()).toBe("1 of 2");
@@ -119,7 +119,7 @@ describe("hero visibility and independent pause reasons", () => {
 
   it("keeps the autoplay schedule once the visitor has moved a slide before the page finished loading", () => {
     vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
-    render(<LiveHeroCarousel homeBanners={[banner]} locale="en" />);
+    render(<LiveHeroCarousel autoAdvance homeBanners={[banner]} locale="en" />);
     fireEvent.click(screen.getByRole("button", { name: "Next banner" }));
     expect(activeSlide()).toBe("2 of 2");
     advance(); expect(activeSlide()).toBe("2 of 2");
@@ -135,7 +135,7 @@ describe("autoplay waits for the next slide's picture", () => {
     vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockImplementation(function (this: HTMLImageElement) {
       return !this.src.includes("kara-second") || ready.has(this);
     });
-    const view = render(<LiveHeroCarousel homeBanners={[banner, second]} elinaGuide={null} locale="en" />);
+    const view = render(<LiveHeroCarousel autoAdvance homeBanners={[banner, second]} elinaGuide={null} locale="en" />);
     const picture = [...view.container.querySelectorAll("img")].find((image) => !image.closest("[data-hero-backdrop]") && image.src.includes("kara-second"))!;
     return { view, picture, finish: (event: "load" | "error") => { ready.add(picture); act(() => { fireEvent[event](picture); }); } };
   };
@@ -160,7 +160,7 @@ describe("autoplay waits for the next slide's picture", () => {
     vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockImplementation(function (this: HTMLImageElement) {
       return !/kara-(second|third)/.test(this.src) || this.dataset.ready === "1";
     });
-    const { container } = render(<LiveHeroCarousel homeBanners={[banner, second, third]} elinaGuide={null} locale="en" />);
+    const { container } = render(<LiveHeroCarousel autoAdvance homeBanners={[banner, second, third]} elinaGuide={null} locale="en" />);
     const [next, later] = ["kara-second", "kara-third"].map((name) => [...container.querySelectorAll("img")].find((image) => !image.closest("[data-hero-backdrop]") && image.src.includes(name))!);
     expect(next).toHaveAttribute("loading", "eager");
     expect(later).toHaveAttribute("loading", "lazy");
@@ -203,6 +203,34 @@ describe("autoplay waits for the next slide's picture", () => {
     expect(vi.getTimerCount()).toBe(0);
     finish("load");
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe("home hero without auto-advance", () => {
+  const second = { ...banner, id: "90000000-0000-4000-8000-000000000031", title: "두 번째 배너",
+    mobileImage: { ...banner.mobileImage!, id: "90000000-0000-4000-8000-000000000034", url: "/images/guest-home/kara-second.jpg" } };
+
+  it("stays on the first banner until the visitor presses an arrow", () => {
+    render(<LiveHeroCarousel homeBanners={[banner, second]} elinaGuide={null} locale="ko" />);
+    advance(60_000);
+    expect(activeSlide()).toBe("1 / 2");
+    expect(vi.getTimerCount()).toBe(0);
+    expect(screen.getByRole("region")).toHaveAttribute("data-shine-paused", "false");
+    fireEvent.click(screen.getByRole("button", { name: "다음 배너" }));
+    expect(activeSlide()).toBe("2 / 2");
+    fireEvent.click(screen.getByRole("button", { name: "이전 배너" }));
+    expect(activeSlide()).toBe("1 / 2");
+  });
+
+  it("still gets the next banner's picture ready on desktop so the arrow shows it at once", () => {
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockImplementation(function (this: HTMLImageElement) {
+      return !this.src.includes("kara-second");
+    });
+    const { container } = render(<LiveHeroCarousel homeBanners={[banner, second]} elinaGuide={null} locale="ko" />);
+    const picture = [...container.querySelectorAll("img")].find((image) => !image.closest("[data-hero-backdrop]") && image.src.includes("kara-second"))!;
+    expect(picture).toHaveAttribute("loading", "eager");
+    advance(60_000);
+    expect(activeSlide()).toBe("1 / 2");
   });
 });
 
