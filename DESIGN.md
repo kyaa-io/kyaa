@@ -237,7 +237,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | 작은 버튼 `size="sm"` | 보이는 36, 누르는 영역 44 | `FanAction` |
 | 큰 주 버튼 `size="lg"` | 높이 56, 글자 16, 아이콘 22, 폭 상한 없이 부모 폭을 채움. 화면 첫 행동인 이벤트 좋아요 카드(11/19 사용자 "좋아요 버튼 크게")와 래플 응모 버튼(`/s/raffle` 참여 방법, 대표 11/23 "버튼을 크게")에만 | `--fan-action-lg-height` `--fan-action-lg-icon-size` |
 | 칩 | 보이는 36, 누르는 영역 44(::after) | `--fan-chip-height` |
-| 머리 칩(팬 인증·좋아요·별) | 28, 누르는 영역 44 | `FanStarAction` |
+| 머리 칩(팬 인증·좋아요·별). 아직 누르지 않은 팬페이지 좋아요만 `--color-accent` 채움·흰 글자·흰 별이고(제보 12/17 "버튼이 눈에 안 들어온다", 호버·눌림은 `--color-accent-ink`), 읽는 중·누른 뒤와 다른 칩은 흰 면 또는 `--color-accent-soft` 그대로 | 28, 누르는 영역 44 | `FanStarAction`, 좋아요는 `ReactionAction variant="header"` |
 | 밑줄 탭 / 세그먼트 / 태그 | 48 / 40 / 22 | `FanTabs`, `FanTag` |
 | 아이콘 | 16·20·24(기본 20, 버튼 안 18), lucide 선 1.5 | `FanIcon`, `--fan-icon-size` |
 | 셸 | 헤더 56, 컨텍스트 탭바 44, 390 하단 탭바 56 | |
