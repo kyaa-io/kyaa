@@ -55,6 +55,15 @@ describe("home banner fills its frame", () => {
     expect(kinds).not.toContain("campaign");
   });
 
+  it("fills the 768-1023 box with a portrait mobile original, sized in container units the stretched-edge border-image can use", () => {
+    const tablet = css.split("@media (48rem <= width < 64rem) {")[1]!.split("\n}")[0]!;
+    expect(tablet).toContain(".root[data-tablet-mobile] [data-home-hero-banner]:not([data-full-bleed]) { --art-w: calc(100cqw * var(--art-share) - var(--art-gutter)); --art-h: calc(100cqh);");
+    expect(tablet).toContain("--art-src: var(--art-edge-alt, var(--art-edge))");
+    expect(tablet).toMatch(/object-fit: cover; object-position: 50% 20%;/);
+    // --art-h feeds border-image-outset, which rejects percentages: 100% there silently drops the edge fill.
+    expect(tablet).not.toMatch(/--art-(h|band): [^;]*%/);
+  });
+
   it("draws one neutral hairline instead of the accent ring", () => {
     const shine = frameCss.split("\n").find((line) => line.startsWith(".heroShine {"))!;
     expect(shine).toContain("var(--color-line)");
