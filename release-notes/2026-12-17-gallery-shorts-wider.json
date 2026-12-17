@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "팬페이지 홈 갤러리 줄에서 숏폼 영상 칸이 1.5배 넓어졌어요.",
+    "숏폼 칸 높이는 사진 칸과 같고, 가로로 넘겨 보기와 전체 보기는 그대로예요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/leeyoonmi",
+  "images": [
+    "release-notes/images/2026-12-17-gallery-shorts-wider-390.png",
+    "release-notes/images/2026-12-17-gallery-shorts-wider-1440.png"
+  ]
+}
