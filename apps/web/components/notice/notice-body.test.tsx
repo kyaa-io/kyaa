@@ -37,7 +37,10 @@ describe("NoticeBody", () => {
     const link = screen.getByRole("link", { name: `${card.title}, 한국경제, 새 창` });
     expect(link).toHaveAttribute("href", href);
     expect(link).toHaveAttribute("target", "_blank");
+    // A card saved before the size was kept is the old fixed 960×504 copy.
     expect(link.querySelector("img")).toHaveAttribute("src", card.image);
+    expect(link.querySelector("img")).toHaveAttribute("alt", card.title);
+    expect(link.querySelector("img")).toHaveAttribute("height", "504");
     expect(link).toHaveTextContent("한국경제");
     expect(shown.container).not.toHaveTextContent(href);
     shown.unmount();
@@ -46,6 +49,25 @@ describe("NoticeBody", () => {
     mongolian.unmount();
     render(<NoticeBody locale="ko" document={{ type: "doc", content: [line()] }} />);
     expect(screen.getByRole("link")).toHaveTextContent(href);
+    expect(screen.getByRole("link").querySelector("img")).toBeNull();
+  });
+
+  it("draws a news notice's publisher line as the article card when it carries one, and as the written link otherwise", () => {
+    const href = "https://www.hankyung.example/article/1";
+    const card = { href, title: "글로벌 크리에이터 전창하, GGGI 글로벌 캠페인 활동증서 수령", siteName: "한국경제 · 원문", image: "https://assets.example/a.webp", width: 720, height: 720 };
+    const publisher = (attrs?: Record<string, unknown>) => ({ type: "paragraph", ...(attrs ? { attrs } : {}), content: [{ type: "text", text: "한국경제 · 원문", marks: [{ type: "link", attrs: { href } }] }] });
+    const shown = render(<NoticeBody locale="ko" document={{ type: "doc", content: [publisher({ linkCard: card })] }} />);
+    const link = screen.getByRole("link", { name: `${card.title}, 한국경제 · 원문, 새 창` });
+    expect(link).toHaveAttribute("href", href);
+    expect(link).toHaveAttribute("data-outbound-kind", "external");
+    expect(link.querySelector("img")).toHaveAttribute("alt", card.title);
+    // The frame takes the shape of our copy (a portrait is kept as a square) before the picture loads.
+    expect(link.querySelector("img")).toHaveAttribute("width", "720");
+    expect(link.querySelector("img")).toHaveAttribute("height", "720");
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    shown.unmount();
+    render(<NoticeBody locale="ko" document={{ type: "doc", content: [publisher()] }} />);
+    expect(screen.getByRole("link")).toHaveTextContent("한국경제 · 원문");
     expect(screen.getByRole("link").querySelector("img")).toBeNull();
   });
 

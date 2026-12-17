@@ -40,6 +40,18 @@ describe("/notices/[slug]", () => {
     expect(screen.body.content).toEqual([{ type: "paragraph", attrs: { linkCard: { href: article, title: "기사 제목", siteName: "한국경제", image: picture } }, content: [{ type: "text", text: article }] }]);
     expect(state.rpc.mock.calls.map(call => call[0]).every(name => String(name).startsWith("read_"))).toBe(true);
   });
+  it("shows a news notice's publisher line as the article card, and leaves the same line of another notice as written", async () => {
+    const article = "https://news.example/article/2";
+    const line = { type: "paragraph", content: [{ type: "text", text: "한국경제 · 원문", marks: [{ type: "link", attrs: { href: article } }] }] };
+    const notice = { id: "3f1d2c4b-5a6e-4f70-8b91-0c2d3e4f5a6c", slug: "news-article", category: "news", title: "기사 원제목", pinned: false, publishedAt: "2026-12-10T00:00:00+00:00", body: { type: "doc", content: [line] } };
+    let category = "news";
+    state.rpc.mockImplementation(async (name: string) => name === "read_public_home_notice" ? { data: { ...notice, category }, error: null }
+      : name === "read_public_home_notices" ? { data: { items: [], hasMore: false }, error: null } : { data: {}, error: null });
+    expect(findNotice(await open("news-article", "ko")).body.content).toEqual([{ ...line, attrs: { linkCard: { href: article, title: "기사 제목", siteName: "한국경제 · 원문", image: picture } } }]);
+    category = "event";
+    expect(findNotice(await open("news-article", "ko")).body.content).toEqual([line]);
+    expect(state.rpc.mock.calls.map(call => call[0]).every(name => String(name).startsWith("read_"))).toBe(true);
+  });
   it("reads every other notice as before", async () => {
     state.rpc.mockResolvedValue({ data: null, error: null });
     await expect(open("service-guide", "ko")).rejects.toThrow("NEXT_NOT_FOUND");
