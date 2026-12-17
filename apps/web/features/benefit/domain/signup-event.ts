@@ -7,7 +7,7 @@ const timeZone = z.string().refine(value => { try { new Intl.DateTimeFormat('en'
 export const rafflePolicySchema = z.object({
   startsAt: z.iso.datetime({ offset: true }).default('2026-11-10T15:00:00.000Z'),
   closesAt: z.iso.datetime({ offset: true }).default('2026-12-13T23:59:59.999+09:00'),
-  // announcesAt: 공식 규칙의 결과 발표 시각(추첨은 12/15, 발표는 12/18). 이 시각 전에는 저장된 추첨이 있어도 결과를 알리지 않는다(RAFFLE-AFTERCARE-1129 D1).
+  // announcesAt: 공식 규칙의 결과 발표 시각(추첨과 발표는 12/18). 이 시각 전에는 저장된 추첨이 있어도 결과를 알리지 않는다(RAFFLE-AFTERCARE-1129 D1).
   // aftercareEndsAt: 홈 배너의 결과 발표 문구를 내리는 시각(발표 뒤 7일).
   announcesAt: z.iso.datetime({ offset: true }).default('2026-12-18T20:00:00.000+09:00'),
   aftercareEndsAt: z.iso.datetime({ offset: true }).default('2026-12-25T23:59:59.999+09:00'),
