@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "래플 공식 규칙의 추첨일을 12월 15일에서 12월 18일로 바로잡았어요.",
+    "결과는 같은 날 래플 화면에서 발표하고 당첨자에게는 가입 이메일로 연락해요. 추첨 방식과 연락 방법은 그대로예요.",
+    "13개 언어의 규칙 문구를 모두 같은 날짜로 맞췄어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/s/raffle",
+  "images": [
+    "release-notes/images/raffle-rules-draw-date-1217-ko-390.png",
+    "release-notes/images/raffle-rules-draw-date-1217-en-390.png"
+  ]
+}
