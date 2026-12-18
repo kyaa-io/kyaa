@@ -5,10 +5,21 @@ import { createSignupRaffleDatabase, readSignupRaffleDraw, recordSignupRaffleDra
 import { z } from "zod";
 import { authorizeLocalAdmin } from '@/server/signup-event/local-admin';
 import { AuthError } from '@/features/auth/domain/auth-errors';
+import { recordRequestError } from '@/server/observability/http-5xx-log';
 import { candidates, drawLocal, localSignupEnabled, maskedCsv, readLocalSnapshot } from '@/server/signup-event/local';
 const drawInput = z.object({ quantity: z.literal(17), requestId: z.uuid() }).strict();
 export const dynamic = 'force-dynamic';
+/** The 503 body stays empty; the log line gets the error's name and, for this feature's own fixed codes, the code. Never the message of anything else. */
+function recordFailure(error: unknown) {
+  const message = error instanceof Error ? error.message : '';
+  recordRequestError({ name: error instanceof Error ? error.name : 'NonError', code: /^[A-Z][A-Z0-9_]{2,63}$/.test(message) ? message : null }, { routePath: '/api/admin/signup-event', handled: true });
+}
 const headers = { 'cache-control': 'private, no-store', vary: 'Authorization' };
+function failure(error: unknown) {
+  const status = error instanceof AuthError ? error.status : error instanceof SyntaxError || (error instanceof Error && error.message === "INVALID_WINNER_QUANTITY") ? 400 : 503;
+  if (status === 503) recordFailure(error);
+  return new Response(null, { status, headers });
+}
 export async function GET(request: Request) {
   if (!localSignupEnabled()) return new Response(null, { status: 404, headers });
   try {
@@ -21,7 +32,7 @@ export async function GET(request: Request) {
     if (kind !== 'participants') return new Response(null, { status: 400, headers });
     return new Response(maskedCsv(candidates(await readLocalSnapshot()), signupRaffleAliasKey()), { headers: { ...headers, 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="signup-participants.csv"' } });
   } catch (error) {
-    return new Response(null, { status: error instanceof AuthError ? error.status : error instanceof SyntaxError || (error instanceof Error && error.message === "INVALID_WINNER_QUANTITY") ? 400 : 503, headers });
+    return failure(error);
   }
 }
 
@@ -51,7 +62,7 @@ export async function POST(request: Request) {
     return new Response(maskedCsv(winners, signupRaffleAliasKey()), { headers: { ...headers, 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="signup-winners.csv"' } });
   } catch (error) {
     if (error instanceof Error && error.message === 'SIGNUP_RAFFLE_NOT_CLOSED') return new Response(null, { status: 409, headers });
-    return new Response(null, { status: error instanceof AuthError ? error.status : error instanceof SyntaxError || (error instanceof Error && error.message === "INVALID_WINNER_QUANTITY") ? 400 : 503, headers });
+    return failure(error);
   }
 }
 

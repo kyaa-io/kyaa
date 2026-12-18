@@ -1,17 +1,18 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 import { AuthError } from '@/features/auth/domain/auth-errors';
-const { authorize, read, record, lookup } = vi.hoisted(() => ({ authorize: vi.fn(), read: vi.fn(), record: vi.fn(), lookup: vi.fn() }));
+const { authorize, read, record, lookup, aliasKey, logError } = vi.hoisted(() => ({ authorize: vi.fn(), read: vi.fn(), record: vi.fn(), lookup: vi.fn(), aliasKey: vi.fn(), logError: vi.fn() }));
+vi.mock('@/server/observability/http-5xx-log', () => ({recordRequestError:logError}));
 vi.mock('@/server/signup-event/local-admin', () => ({authorizeLocalAdmin:authorize}));
 vi.mock('@/server/signup-event/local', async importOriginal => ({...await importOriginal<typeof import('@/server/signup-event/local')>(),readLocalSnapshot:read}));
-vi.mock('@/server/signup-event/database', () => ({createSignupRaffleDatabase:()=>({}),recordSignupRaffleDraw:record,readSignupRaffleDraw:lookup,signupRaffleAliasKey:()=>Buffer.alloc(32,7)}));
+vi.mock('@/server/signup-event/database', () => ({createSignupRaffleDatabase:()=>({}),recordSignupRaffleDraw:record,readSignupRaffleDraw:lookup,signupRaffleAliasKey:aliasKey}));
 import { GET, POST } from './route';
 const afterClose=new Date('2026-12-14T00:00:00+09:00'),beforeClose=new Date('2026-12-13T23:59:00+09:00');
 const admin={role:'admin',appUserId:'00000000-0000-4000-8000-0000000000a1',allowlistId:'00000000-0000-4000-8000-0000000000a2'};
 const seventeen=()=>Array.from({length:17},(_,i)=>({id:`00000000-0000-4000-8000-${String(i+1).padStart(12,'0')}`,createdAt:'2025-01-01T00:00:00Z',passportReceived:true,communityJoined:true}));
 const draw=(requestId:string)=>POST(new Request('http://localhost/api/admin/signup-event',{method:'POST',body:JSON.stringify({quantity:17,requestId})}));
 afterEach(()=>{vi.useRealTimers();});
-beforeEach(()=>{vi.stubEnv('KYAA_FEATURE_SIGNUP_RAFFLE','true');authorize.mockReset();read.mockReset();record.mockReset();lookup.mockReset();lookup.mockResolvedValue(null);});
+beforeEach(()=>{vi.stubEnv('KYAA_FEATURE_SIGNUP_RAFFLE','true');authorize.mockReset();read.mockReset();record.mockReset();lookup.mockReset();lookup.mockResolvedValue(null);aliasKey.mockReset();aliasKey.mockReturnValue(Buffer.alloc(32,7));logError.mockReset();});
 it('requires admin authorization before reading local participant data', async()=>{
  authorize.mockRejectedValue(new AuthError('AUTHENTICATION_REQUIRED',401,'required'));
  expect((await GET(new Request('http://localhost/api/admin/signup-event'))).status).toBe(401);
@@ -119,4 +120,33 @@ it('tells an admin whether a draw is stored without reading participants or nami
  expect(read).not.toHaveBeenCalled();expect(record).not.toHaveBeenCalled();
  authorize.mockRejectedValue(new AuthError('AUTHENTICATION_REQUIRED',401,'required'));
  expect((await GET(new Request('http://localhost/api/admin/signup-event?kind=draw'))).status).toBe(401);
+});
+
+it('logs the failure name and the feature code, never the message or the member data, when the alias key is missing',async()=>{
+ vi.useFakeTimers({toFake:['Date'],now:afterClose});
+ authorize.mockResolvedValue(admin);
+ const users=seventeen();
+ read.mockResolvedValue({users,actions:[],entries:users.map(user=>({userId:user.id,enteredAt:'2026-11-11T01:00:00Z'}))});
+ const missing=Object.assign(new Error('SIGNUP_RAFFLE_ALIAS_KEY_UNAVAILABLE'),{name:'SignupRaffleAliasKeyError'});
+ aliasKey.mockImplementation(()=>{throw missing;});
+ const response=await GET(new Request('http://localhost/api/admin/signup-event'));
+ expect(response.status).toBe(503);expect(await response.text()).toBe('');
+ expect(logError).toHaveBeenCalledExactlyOnceWith({name:'SignupRaffleAliasKeyError',code:'SIGNUP_RAFFLE_ALIAS_KEY_UNAVAILABLE'},{routePath:'/api/admin/signup-event',handled:true});
+ // A draw is stored first and the CSV fails afterwards: the stored winners stay, the failure is logged the same way.
+ logError.mockReset();
+ record.mockImplementation(async(_database,input)=>({created:true,seedSha256:'0'.repeat(64),drawnAt:'2026-12-01T00:00:00Z',winners:input.winners}));
+ expect((await draw('00000000-0000-4000-8000-000000000002')).status).toBe(503);
+ expect(record).toHaveBeenCalledTimes(1);
+ expect(logError).toHaveBeenCalledExactlyOnceWith({name:'SignupRaffleAliasKeyError',code:'SIGNUP_RAFFLE_ALIAS_KEY_UNAVAILABLE'},{routePath:'/api/admin/signup-event',handled:true});
+});
+it('does not put a free-text message into the log, and does not log client or authorization errors',async()=>{
+ authorize.mockResolvedValue(admin);
+ read.mockRejectedValue(new Error('connect ECONNREFUSED 10.0.0.1:5432 for 00000000-0000-4000-8000-000000000001'));
+ expect((await GET(new Request('http://localhost/api/admin/signup-event'))).status).toBe(503);
+ expect(logError).toHaveBeenCalledExactlyOnceWith({name:'Error',code:null},{routePath:'/api/admin/signup-event',handled:true});
+ logError.mockReset();
+ authorize.mockRejectedValue(new AuthError('AUTHENTICATION_REQUIRED',401,'required'));
+ expect((await GET(new Request('http://localhost/api/admin/signup-event'))).status).toBe(401);
+ expect((await GET(new Request('http://localhost/api/admin/signup-event?extra=1'))).status).toBe(401);
+ expect(logError).not.toHaveBeenCalled();
 });
