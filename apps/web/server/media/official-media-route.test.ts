@@ -58,3 +58,33 @@ it.each([true, false])("continues a media page with the notice pinned boundary %
   expect(rpc).toHaveBeenNthCalledWith(3, "read_fan_notices", { p_app_user_id: id, p_slug: "artist", p_locale: "en", p_before: firstNotice.publishedAt, p_before_id: id, p_limit: 10, p_before_pinned: pinned });
   expect(await second.json()).toMatchObject({ items: [{ title: "Official", date: nextNotice.publishedAt, href: "/c/artist/notices/next-post" }], nextCursor: null });
 });
+it("lists a photo only when the stored read hands its file to the same reader, so a guest gallery never gets a card it cannot open", async () => {
+  const unreadable = "40000000-0000-4000-8000-000000000004";
+  const body = { type: "doc", content: [
+    { type: "image", attrs: { src: `/api/content-assets/${asset}`, alt: "Open photo" } },
+    { type: "image", attrs: { src: `/api/content-assets/${unreadable}`, alt: "Detached photo" } },
+  ] };
+  rpc.mockImplementation(async (name: string, args: Record<string, unknown>) => {
+    if (name === "read_fan_notices") return { notices: [notice], hasMore: false };
+    if (name === "read_fan_notice") return { ...notice, body };
+    if (name === "read_content_asset") return args.p_asset_id === asset ? { storagePath: "x", mimeType: "image/webp" } : null;
+    return {};
+  });
+  const data = await (await run(new Request("https://byus.test/api?locale=ko"), "artist")).json();
+  expect(data.items.map((item: { asset: { id: string } }) => item.asset.id)).toEqual([asset]);
+  expect(rpc).toHaveBeenCalledWith("read_content_asset", { p_app_user_id: null, p_asset_id: asset });
+  expect(rpc).toHaveBeenCalledWith("read_content_asset", { p_app_user_id: null, p_asset_id: unreadable });
+  const signedIn = await (await run(new Request("https://byus.test/api?locale=ko", { headers: { authorization: "Bearer valid" } }), "artist")).json();
+  expect(signedIn.items).toHaveLength(1);
+  expect(rpc).toHaveBeenCalledWith("read_content_asset", { p_app_user_id: id, p_asset_id: unreadable });
+});
+it("answers an empty list, not an error, when every attached photo is unreadable", async () => {
+  rpc.mockImplementation(async (name: string) => {
+    if (name === "read_fan_notices") return { notices: [notice], hasMore: false };
+    if (name === "read_fan_notice") return { ...notice, body: { type: "doc", content: [{ type: "image", attrs: { src: `/api/content-assets/${asset}`, alt: "Photo" } }] } };
+    return null;
+  });
+  const response = await run(new Request("https://byus.test/api"), "artist");
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ items: [], nextCursor: null });
+});
