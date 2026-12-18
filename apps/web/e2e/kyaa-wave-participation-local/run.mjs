@@ -7,7 +7,7 @@ import { participationCopy } from '../../features/connect/kyaa-wave-participatio
 import { startHarness } from './server.mjs';
 
 // The bare fan page address is the round-2 hub; the check-in destination is round 1. Query order is not part of the contract.
-const isRoundOneFanpage = (url) => url.pathname === '/kyaa-wave-fanpage' && url.searchParams.get('round') === '1' && url.searchParams.has('locale');
+const isRoundOneFanpage = (url) => url.pathname === '/kyaa-wave-fanpage' && url.searchParams.get('tab') === 'home' && url.searchParams.has('locale');
 
 const output = process.env.KYAA_PARTICIPATION_QA_OUTPUT ?? path.resolve('test-results/kyaa-wave-participation');
 await mkdir(output, { recursive: true });
