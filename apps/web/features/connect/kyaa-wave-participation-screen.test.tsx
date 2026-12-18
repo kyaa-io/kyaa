@@ -177,8 +177,8 @@ describe("kyaa wave participation", () => {
     await screen.findByRole("heading", { name: t.done });
     expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: "POST", body: JSON.stringify({ code: "ABCD23", name: "김참여" }) });
     expect(fetchMock.mock.calls[1][1].headers["Idempotency-Key"]).toMatch(/^[0-9a-f-]{36}$/);
-    expect(screen.getByRole("link", { name: "홈" })).toHaveAttribute("href", "/kyaa-wave-fanpage?round=1&locale=ko");
-    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/kyaa-wave-fanpage?round=1&locale=ko"));
+    expect(screen.getByRole("link", { name: "홈" })).toHaveAttribute("href", "/kyaa-wave-fanpage?tab=home&locale=ko");
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/kyaa-wave-fanpage?tab=home&locale=ko"));
     expect(screen.queryByDisplayValue("김참여")).not.toBeInTheDocument();
   });
   it("shows an existing receipt without needing a code or name", async () => {
@@ -215,7 +215,7 @@ describe("kyaa wave participation", () => {
     const url = new URL(navigation.replace.mock.calls[0][0], "https://byus.local");
     expect(url.pathname).toBe("/login"); expect(url.searchParams.get("locale")).toBe("ja");
     const checkin = new URL(url.searchParams.get("returnTo")!, url.origin);
-    expect(checkin.pathname).toBe("/connect/kyaa-wave/participate"); expect(checkin.searchParams.get("code")).toBe("ABCD2345"); expect(checkin.searchParams.get("returnTo")).toBe("/kyaa-wave-fanpage?round=1&locale=ja"); expect(fetchMock).not.toHaveBeenCalled();
+    expect(checkin.pathname).toBe("/connect/kyaa-wave/participate"); expect(checkin.searchParams.get("code")).toBe("ABCD2345"); expect(checkin.searchParams.get("returnTo")).toBe("/kyaa-wave-fanpage?tab=home&locale=ja"); expect(fetchMock).not.toHaveBeenCalled();
   });
   it("asks for login before accepting a manual code", async () => {
     auth.authenticated = false; session.ownerId = null; navigation.params = new URLSearchParams("locale=ko");
@@ -234,7 +234,7 @@ describe("kyaa wave participation", () => {
     fireEvent.change(screen.getByLabelText(t.code), { target: { value: "abcd-23" } });
     fetchMock.mockResolvedValueOnce(Response.json({ participation: receipt }));
     fireEvent.click(screen.getByRole("button", { name: t.save }));
-    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/kyaa-wave-fanpage?round=1&locale=ko"));
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith("/kyaa-wave-fanpage?tab=home&locale=ko"));
     expect(fetchMock.mock.calls[1][1].body).toBe(JSON.stringify({code:"ABCD23",name:"김참여"}));
   });
   it("preserves a name after invalid code and uses a new key when the payload changes", async () => {
@@ -313,5 +313,5 @@ it.each(["/kyaa-wave-fanpage?locale=ko&tab=friends", "https://evil.example/path"
   fetchMock.mockResolvedValueOnce(Response.json({ participation: receipt }));
   render(<KyaaWaveParticipationScreen />);
   await screen.findByRole("heading", { name: t.done });
-  expect(screen.getByRole("link")).toHaveAttribute("href", destination.startsWith("/kyaa-wave-fanpage") ? destination : "/kyaa-wave-fanpage?round=1&locale=ko");
+  expect(screen.getByRole("link")).toHaveAttribute("href", destination.startsWith("/kyaa-wave-fanpage") ? destination : "/kyaa-wave-fanpage?tab=home&locale=ko");
 });

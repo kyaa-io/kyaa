@@ -5,7 +5,7 @@ import { createVolunteerAdminHandler } from "./volunteer-admin-route";
 
 const id = "10000000-0000-4000-8000-000000000001";
 const actor = { appUserId: id, allowlistId: id, email: "admin@example.com", role: "viewer" as const };
-const applicant = { id, round: 2, name: "시험 이름", affiliation: "시험 소속", phone: "+821000000001", email: "test@example.com", sponsorIntent: false, createdAt: "2026-12-16T11:00:00.123456+00:00" };
+const applicant = { id, round: 2, name: "시험 이름", affiliation: "시험 소속", phone: "+821000000001", email: "test@example.com", sponsorIntent: false, sponsorAmount: null, createdAt: "2026-12-16T11:00:00.123456+00:00" };
 const deps = { authorizeAdmin: vi.fn(), rpc: vi.fn() };
 const handler = createVolunteerAdminHandler(deps);
 const request = (url = "https://kyaa.io/api/admin/kyaa-wave-volunteers") => new Request(url, { headers: { authorization: "Bearer token" } });

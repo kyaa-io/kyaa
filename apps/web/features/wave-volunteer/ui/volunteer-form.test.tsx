@@ -15,6 +15,12 @@ describe("volunteer form validation", () => {
   });
   it.each([["010-12ab-5678"], ["12345"]])("rejects phone %s", phone => expect(validateVolunteerForm(data({ ...valid, phone }), ko).phone).toBe(ko.phoneError));
   it("accepts an international number with a plus sign", () => expect(validateVolunteerForm(data({ ...valid, phone: "+1 415 555 0132" }), ko).phone).toBeUndefined());
+  it("needs an amount only when the answer is yes", () => {
+    expect(validateVolunteerForm(data({ ...valid, sponsorIntent: "yes" }), ko).sponsorAmount).toBe(ko.required);
+    expect(validateVolunteerForm(data({ ...valid, sponsorIntent: "yes", sponsorAmount: "0" }), ko).sponsorAmount).toBe(ko.amountError);
+    expect(validateVolunteerForm(data({ ...valid, sponsorIntent: "yes", sponsorAmount: "50,000" }), ko)).toEqual({});
+    expect(validateVolunteerForm(data({ ...valid, sponsorIntent: "no", sponsorAmount: "" }), ko)).toEqual({});
+  });
   it("rejects a bad email", () => expect(validateVolunteerForm(data({ ...valid, email: "a@b" }), ko).email).toBe(ko.emailError));
 });
 
@@ -40,13 +46,26 @@ describe("volunteer form", () => {
     fireEvent.change(screen.getByLabelText(ko.email), { target: { value: valid.email } });
     fireEvent.change(screen.getByLabelText(ko.affiliation), { target: { value: valid.affiliation } });
     fireEvent.click(screen.getByLabelText(ko.yes));
+    fireEvent.change(screen.getByLabelText(ko.sponsorAmount), { target: { value: "50000" } });
+    expect((screen.getByLabelText(ko.sponsorAmount) as HTMLInputElement).value).toBe("50,000");
     fireEvent.click(screen.getByLabelText(ko.consent));
     fireEvent.click(screen.getByRole("button", { name: ko.submit }));
     await waitFor(() => expect(screen.getByText(ko.success)).toBeTruthy());
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("/api/kyaa-wave/volunteer");
-    expect(JSON.parse(init.body)).toMatchObject({ locale: "ko", name: valid.name, phone: valid.phone, email: valid.email, affiliation: valid.affiliation, sponsorIntent: true, consent: true });
+    expect(JSON.parse(init.body)).toMatchObject({ locale: "ko", name: valid.name, phone: valid.phone, email: valid.email, affiliation: valid.affiliation, sponsorIntent: true, sponsorAmount: 50000, consent: true });
+  });
+  it("keeps the amount box off and empty while the answer is no", () => {
+    render(<VolunteerForm locale="ko" state="open" />);
+    const box = screen.getByLabelText(ko.sponsorAmount) as HTMLInputElement;
+    expect(box.disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText(ko.yes));
+    expect(box.disabled).toBe(false);
+    fireEvent.change(box, { target: { value: "1200" } });
+    fireEvent.click(screen.getByLabelText(ko.no));
+    expect(box.disabled).toBe(true);
+    expect(box.value).toBe("");
   });
   it("says applications open soon when the server has no table yet", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: { code: "VOLUNTEER_NOT_OPEN" } }), { status: 503 })));

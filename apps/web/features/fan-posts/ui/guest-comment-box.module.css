@@ -1,0 +1,5 @@
+.box { display: grid; gap: var(--space-2); min-width: 0; }
+/* design-lint-disable N35 -- an input-shaped login link (a comment box), not a card */
+.field { box-sizing: border-box; display: flex; align-items: flex-start; min-height: 88px; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-line); border-radius: var(--radius-media); background: var(--color-canvas); color: var(--color-muted); text-decoration: none; }
+.field:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.action { display: flex; justify-content: flex-end; }

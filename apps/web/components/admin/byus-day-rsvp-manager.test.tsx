@@ -189,7 +189,7 @@ describe("admin quiz stamps", () => {
 describe("round 2 volunteer list", () => {
   it.each(["ko", "en"] as const)("lists round 2 applicants with the donation answer and exports them in %s", async locale => {
     volunteerFetchMock.mockResolvedValueOnce(Response.json({ applicants: [
-      { id: "20000000-0000-4000-8000-000000000001", round: 2, name: "시험 신청자", affiliation: "시험 소속", phone: "+821000000002", email: "volunteer@example.com", sponsorIntent: true, createdAt: "2026-12-16T11:00:00+00:00" },
+      { id: "20000000-0000-4000-8000-000000000001", round: 2, name: "시험 신청자", affiliation: "시험 소속", phone: "+821000000002", email: "volunteer@example.com", sponsorIntent: true, sponsorAmount: 50000, createdAt: "2026-12-16T11:00:00+00:00" },
     ] }));
     render(<ByusDayRsvpManager locale={locale} />);
     const panel = (await screen.findByText("시험 신청자")).closest("section")!;

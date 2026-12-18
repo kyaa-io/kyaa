@@ -79,6 +79,7 @@ psql -X -v ON_ERROR_STOP=1 -f "$root_dir/supabase/tests/public_fan_avatars.sql"
 psql -X -v ON_ERROR_STOP=1 -f "$root_dir/supabase/tests/byus_day_rsvps.sql"
 psql -X -v ON_ERROR_STOP=1 -f "$root_dir/supabase/tests/byus_day_rsvp_admin.sql"
 psql -X -v ON_ERROR_STOP=1 -f "$root_dir/supabase/tests/wave_volunteer_telegram_alert.sql"
+psql -X -v ON_ERROR_STOP=1 -f "$root_dir/supabase/tests/wave_public_notices_and_home_comments.sql"
 
 psql -X -v ON_ERROR_STOP=1 -f "$root_dir/supabase/tests/cognito_identity_bridge.sql"
 psql -X -v ON_ERROR_STOP=1 -f "$root_dir/supabase/tests/cognito_live_inventory.sql"

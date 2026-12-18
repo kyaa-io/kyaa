@@ -69,7 +69,8 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
   const instagram = useNewsSource(socialLinks.some(link => link.platform === "instagram") ? `/api/celebrities/${encodeURIComponent(slug)}/instagram` : null, parseInstagram, key);
   const chzzk = useNewsSource(channelId ? `/api/celebrities/${encodeURIComponent(slug)}/chzzk` : null, parseChzzk, key);
   const creatorCatalog=`/api/live-events?locale=${toContentLocale(locale)}&creator=${encodeURIComponent(slug)}`;
-  const liveNow=useNewsSource(compact?creatorCatalog:null,parseLive,key);
+  // The Wave LIVE catalog is read only by checked-in participants (it is the 'Live 방송' of the participant space), so the public gallery of the Wave page does not read it.
+  const liveNow=useNewsSource(compact&&slug!=="kyaa-wave-fanpage"?creatorCatalog:null,parseLive,key);
   // The panel only shows this creator's replays. The Wave page is read through its own access check, so it stays out of the guest replay read.
   const replay = useNewsSource(slug==="kyaa-wave-fanpage"?`/api/live-events?locale=${toContentLocale(locale)}`:creatorCatalog, parseReplay, key);
   const sources = [

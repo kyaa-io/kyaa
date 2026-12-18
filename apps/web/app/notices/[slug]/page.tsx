@@ -13,7 +13,7 @@ import { addViewLinkCards, createPublicHomeNoticeRepository } from "@/server/hom
 import { noticeSlugSchema } from "@/server/notice/notice-domain";
 
 export const dynamic = "force-dynamic";
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ locale?: string | string[] }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ locale?: string | string[]; view?: string }> };
 
 async function load(slug: string, locale: "ko" | "en") {
   return noticeSlugSchema.safeParse(slug).success ? createPublicHomeNoticeRepository().findPublished(locale, slug) : null;
@@ -31,8 +31,8 @@ export default async function HomeNoticeDetailPage({ params, searchParams }: Pro
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const locale = parseAppLocale(query.locale);
   if (slug === MISSIONBOOK_NOTICE_SLUG) redirect(`/guide/dukjil?locale=${locale}`);
-  // The kyaa wave round-2 notice carries the likes and comments of the round-2 event page.
-  if (slug === WAVE_VOLUNTEER_NOTICE_SLUG) redirect(`/${WAVE_FANPAGE_SLUG}?round=2&locale=${locale}`);
+  // The kyaa wave round-2 notice carries the likes and comments of the round-2 meeting home; the meeting home's 소식 row opens the notice itself with `view=notice`.
+  if (slug === WAVE_VOLUNTEER_NOTICE_SLUG && query.view !== "notice") redirect(`/${WAVE_FANPAGE_SLUG}?round=2&locale=${locale}`);
   const contentLocale = toContentLocale(locale);
   const repository = createPublicHomeNoticeRepository();
   const [notice, recent] = await Promise.all([load(slug, contentLocale), repository.listPublished(contentLocale, { limit: 6 }).catch(() => null)]);

@@ -32,7 +32,7 @@ describe("Wave mission progress integration", () => {
     expect(screen.getByRole("region", { name: "응원하기" })).toHaveAttribute("id", "wave-home-cheer");
     expect(state.comments).toHaveBeenCalledWith(expect.objectContaining({
       slug: "kyaa-wave-fanpage", noticeSlug: "wave-home-cheer", locale: "ko",
-      returnTo: "/kyaa-wave-fanpage?round=1&locale=ko#wave-home-cheer",
+      returnTo: "/kyaa-wave-fanpage?tab=home&locale=ko#wave-home-cheer",
     }));
     screen.getByRole("button", { name: "Post cheer" }).click();
     expect(state.retry).toHaveBeenCalledOnce();
@@ -41,7 +41,7 @@ describe("Wave mission progress integration", () => {
     state.authenticated = false;
     render(<WaveMissionProgress locale="ja" />);
     expect(state.read).toHaveBeenCalledWith(null);
-    expect(screen.getByRole("link")).toHaveAttribute("href", `/login?locale=ja&returnTo=${encodeURIComponent("/kyaa-wave-fanpage?round=1&locale=ja")}`);
+    expect(screen.getByRole("link")).toHaveAttribute("href", `/login?locale=ja&returnTo=${encodeURIComponent("/kyaa-wave-fanpage?tab=home&locale=ja")}`);
     expect(screen.queryByRole("progressbar")).toBeNull();
   });
   it.each(["loading", "error"])("does not display a completed count before a successful read: %s", status => {

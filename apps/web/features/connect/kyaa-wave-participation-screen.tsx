@@ -30,7 +30,7 @@ export function KyaaWaveParticipationScreen() {
   const auth = usePrivy(), session = useByUsSession(), locale = usePageLocale();
   const params = useSearchParams();
   const requestedDestination = params.getAll("returnTo").length === 1 ? sanitizeReturnTo(params.get("returnTo")) : "/";
-  const destination = requestedDestination === "/" ? `/${WAVE_FANPAGE_SLUG}?round=1&locale=${locale}` : requestedDestination;
+  const destination = requestedDestination === "/" ? `/${WAVE_FANPAGE_SLUG}?tab=home&locale=${locale}` : requestedDestination;
   const initialCode = params.getAll("code").length === 1 ? params.get("code") ?? "" : "";
   const [code, setCode] = useState(() => { const parsed = participationInputSchema.shape.code.safeParse(initialCode); return parsed.success ? parsed.data : ""; });
   const restored = auth.ready && session.ready && (!auth.authenticated || !!auth.user?.id && (!session.ownerId || session.ownerId === auth.user.id));
