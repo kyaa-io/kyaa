@@ -4,6 +4,7 @@
 //   node apps/web/e2e/qa-sweep/self-test.mjs
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { judgeFontJitter, matchFp, runPageDetectors, settlePage } from "./core.mjs";
 import { MISSED_TRANSLATIONS, UGC_SCREENS, ugcBody } from "./ugc-fixture.mjs";
@@ -182,6 +183,18 @@ results.push({ name: "오탐 확인: 폭 구간별 계단 크기(24→24→40px)
 const menuFp = [{ detector: "hangul-leak", keyEquals: "hangul:모임", reason: "시험" }];
 results.push({ name: "오탐 대조 keyEquals: 'hangul:모임' 은 걸러짐", ok: !!matchFp(menuFp, { detector: "hangul-leak", key: "hangul:모임", detail: "span · text · \"모임\"" }), why: "정확히 같은 키" });
 results.push({ name: "오탐 대조 keyEquals: 'hangul:모임 만들기' 는 안 걸러짐", ok: !matchFp(menuFp, { detector: "hangul-leak", key: "hangul:모임 만들기", detail: "span · text · \"모임 만들기\"" }), why: "부분 일치는 가리지 않음" });
+
+// 오탐 대조: FLENO 광고 배너 두 소재만 '가장자리 늘이기 흔적' 오탐 — 다른 소재·다른 언어는 계속 오류
+const realFps = JSON.parse(readFileSync(new URL("./known-false-positives.json", import.meta.url), "utf8"));
+const fleno = {
+  ko: "688f2dd42fb2435f02361a90b9f66319ea2aa0692f7e156b986142e48848c4d8",
+  en: "03648fb1cf0e90a5d2f28c5995210adfab72c59b49fca2f946f874b852c7eebc",
+};
+const edgeRow = (lang, sha, extra = {}) => ({ screen: "home", width: 390, lang, detector: "media-ratio", key: `edge:age-assets/${sha}.webp`, detail: `/public-image-assets/${sha}.webp`, ...extra });
+results.push({ name: "오탐 대조: FLENO 배너 ko·en 소재(home·rankings)는 걸러짐", ok: ["home", "rankings"].every((screen) => ["ko", "en"].every((lang) => !!matchFp(realFps, edgeRow(lang, fleno[lang], { screen })))), why: "4건" });
+results.push({ name: "오탐 대조: 다른 소재 sha 의 가장자리 늘이기는 안 걸러짐", ok: !matchFp(realFps, edgeRow("ko", "0".repeat(64))), why: "다른 sha 는 오류 그대로" });
+results.push({ name: "오탐 대조: FLENO 소재라도 다른 언어 짝은 안 걸러짐", ok: !matchFp(realFps, edgeRow("en", fleno.ko)) && !matchFp(realFps, edgeRow("ko", fleno.en)), why: "언어까지 맞아야 함" });
+results.push({ name: "오탐 대조: FLENO 소재의 비율 어긋남(img-ratio)은 안 걸러짐", ok: !matchFp(realFps, edgeRow("ko", fleno.ko, { key: `ratio:age-assets/${fleno.ko}.webp` })), why: "늘이기 흔적 키만 거름" });
 
 for (const r of results) console.log(`${r.ok ? "PASS" : "FAIL"}  ${r.name}  — ${r.why}`);
 const failed = results.filter((r) => !r.ok);
