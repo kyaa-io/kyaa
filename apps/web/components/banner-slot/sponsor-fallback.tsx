@@ -8,6 +8,8 @@ import type { AppLocale } from "@/i18n/locales";
 
 const placements = ["home_mid", "home_below_board", "dukjil_mid", "dukjil_side", "board_side", "groups_sidebar"] as const;
 type Placement = (typeof placements)[number];
+// The mid slots draw no words, so their pictures carry the title, line and button themselves. The borrowed band lays HTML words over its picture, and a picture with words in it would show them twice.
+const wordsInArtPlacements: readonly string[] = ["home_mid", "dukjil_mid"];
 
 export function SponsorFallback({ locale, placement, exclude = [], enabled = true, horizontal = false, minimum = 1 }: {
   locale: AppLocale;
@@ -24,7 +26,7 @@ export function SponsorFallback({ locale, placement, exclude = [], enabled = tru
 
   const pool: HomeBanner[] = [];
   for (const banner of [...Object.values(home), ...Object.values(dukjil)]) {
-    if (banner?.category === "ad" && ![...exclude, ...pool].some(shown => isSameBannerCampaign(shown, banner, locale))) {
+    if (banner?.category === "ad" && !(horizontal && wordsInArtPlacements.includes(banner.placement ?? "")) && ![...exclude, ...pool].some(shown => isSameBannerCampaign(shown, banner, locale))) {
       pool.push(banner);
     }
   }
