@@ -1,14 +1,14 @@
 import {render,screen,within,fireEvent} from '@testing-library/react';
 import {expect,it,vi} from 'vitest';
 import {GroupDirectory} from './group-directory';
-const state=vi.hoisted(()=>({urls:[] as string[],pagination:false,owner:'owner',joinedMode:'ready',allLoading:false,withDataLoading:false,listEmpty:false,retry:vi.fn(),challenges:[] as string[],unverifiedFan:false,noMarkFan:false}));
+const state=vi.hoisted(()=>({urls:[] as string[],pagination:false,owner:'owner',joinedMode:'ready',allLoading:false,withDataLoading:false,listEmpty:false,retry:vi.fn(),challenges:[] as string[],unverifiedFan:false,noMarkFan:false,brandNew:false}));
 vi.mock('@/features/group-wallet/ui/wallet-screen',()=>({WalletAttendanceDialog:({onClose}:{onClose:()=>void})=><div role='dialog'><button onClick={onClose}>닫기</button></div>}));
 vi.mock('next/navigation',()=>({useSearchParams:()=>new URLSearchParams(location.search)}));
 vi.mock('@/features/dukjil/ui/dukjil-provider',()=>({DukjilProvider:({children}:any)=>children,useDukjil:()=>null}));
 vi.mock('./group-shell',()=>({GroupShell:({children}:any)=><main>{children}</main>,GroupAvatar:()=>null}));
 vi.mock('./directory-top',()=>({MyArtists:()=>null,ThinCarousel:()=>null,HotPosts:()=>null}));
 vi.mock('@/features/rankings/ui/use-ranking-resource',()=>({useRankingResource:()=>({state:{status:'ready',data:{items:state.challenges.map(slug=>({slug,name:slug,imageUrl:null,title:'t',description:'',endsOn:null,count:1,target:100}))}},retry:()=>undefined})}));
-vi.mock('./use-group-resource',()=>({useGroupResource:(url:string)=>{state.urls.push(url);if(url?.includes('/applications/status'))return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:false,retry:state.retry,data:{items:[]}};if(state.allLoading)return {ready:true,authenticated:true,ownerKey:state.owner,loading:true,error:false,retry:state.retry};if(state.listEmpty&&!url?.includes('mine=joined'))return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:false,retry:state.retry,data:{items:[],totalCount:0,nextCursor:null}};if(url?.includes('mine=joined')&&state.joinedMode==='empty')return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:false,retry:state.retry,data:{items:[],totalCount:0,nextCursor:null}};if(url?.includes('mine=joined')&&state.joinedMode!=='ready')return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:state.joinedMode==='error',retry:state.retry,data:undefined};const joined=state.pagination&&url?.includes('mine=joined');const cursor=joined&&url.includes('cursor=');return {ready:true,authenticated:true,ownerKey:state.owner,loading:state.withDataLoading,data:joined?{items:[{id:cursor?'next':'first',kind:'hobby',name:cursor?'Next page':'First page',memberCount:1}],totalCount:4,nextCursor:cursor?null:'eyJ2IjoxLCJzb3J0IjoidmlzaXRlZCJ9'}:{items:[{id:'brand',kind:'brand',name:'Original brand',memberCount:30},{id:'fan',kind:'fan',slug:'nchive',celebrityId:'verified-fixture',name:'Original artist',isNew:true,memberCount:20,...(state.unverifiedFan?{unverified:true}:{}),...(state.noMarkFan?{noOfficialMark:true}:{})},{id:'hobby',kind:'hobby',name:'Original hobby',memberCount:10}],totalCount:3,nextCursor:null}};}}));
+vi.mock('./use-group-resource',()=>({useGroupResource:(url:string)=>{state.urls.push(url);if(url?.includes('/applications/status'))return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:false,retry:state.retry,data:{items:[]}};if(state.allLoading)return {ready:true,authenticated:true,ownerKey:state.owner,loading:true,error:false,retry:state.retry};if(state.listEmpty&&!url?.includes('mine=joined'))return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:false,retry:state.retry,data:{items:[],totalCount:0,nextCursor:null}};if(url?.includes('mine=joined')&&state.joinedMode==='empty')return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:false,retry:state.retry,data:{items:[],totalCount:0,nextCursor:null}};if(url?.includes('mine=joined')&&state.joinedMode!=='ready')return {ready:true,authenticated:true,ownerKey:state.owner,loading:false,error:state.joinedMode==='error',retry:state.retry,data:undefined};const joined=state.pagination&&url?.includes('mine=joined');const cursor=joined&&url.includes('cursor=');return {ready:true,authenticated:true,ownerKey:state.owner,loading:state.withDataLoading,data:joined?{items:[{id:cursor?'next':'first',kind:'hobby',name:cursor?'Next page':'First page',memberCount:1}],totalCount:4,nextCursor:cursor?null:'eyJ2IjoxLCJzb3J0IjoidmlzaXRlZCJ9'}:{items:[{id:'brand',kind:'brand',name:'Original brand',memberCount:30,...(state.brandNew?{isNew:true}:{})},{id:'fan',kind:'fan',slug:'nchive',celebrityId:'verified-fixture',name:'Original artist',isNew:true,memberCount:20,...(state.unverifiedFan?{unverified:true}:{}),...(state.noMarkFan?{noOfficialMark:true}:{})},{id:'hobby',kind:'hobby',name:'Original hobby',memberCount:10}],totalCount:3,nextCursor:null}};}}));
 it('offers idol and brand filters with no 취미 filter, without changing list order or identity links',()=>{
  history.replaceState(null,'','/pages/groups?type=all');
  render(<GroupDirectory locale='ko'/>);
@@ -124,6 +124,17 @@ it('puts the kyaa official mark after the name of a page tied to a registered cr
  expect(artist.querySelector('[data-tile-media] [data-verified-mark]')).toBeNull();
  expect(within(list).getAllByRole('img',{name:'kyaa official'})).toHaveLength(1);
  expect(within(list).getByRole('link',{name:/Original hobby/}).querySelector('[data-verified-mark]')).toBeNull();
+});
+
+it('marks a newly opened brand page NEW like a fan page (FLENO-SHOP-MIRROR-1218)',()=>{
+ history.replaceState(null,'','/pages/groups?type=all');
+ state.brandNew=true;
+ try{
+  render(<GroupDirectory locale='ko'/>);
+  const list=screen.getByRole('region',{name:'페이지 둘러보기'});
+  expect(within(list).getByRole('link',{name:/Original brand/})).toHaveAccessibleName(/NEW/);
+  expect(within(list).getByRole('link',{name:/Original hobby/})).not.toHaveAccessibleName(/NEW/);
+ }finally{state.brandNew=false;}
 });
 
 it('tags a fan page whose 찐팬 100 challenge is on, and not the group pages',()=>{
