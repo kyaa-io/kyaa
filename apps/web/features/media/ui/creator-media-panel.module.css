@@ -188,15 +188,15 @@ a:has(> [data-video-fallback]) > .playIcon,button:has(> [data-video-fallback]) >
   }
 }
 
-/* 숏폼 칸 9:16 cover(5-3, 제보 197372 "좌우 여백"): 불러온 표지의 모양이 정하고, 모르면 플랫폼(data-shortform)이 정한다. 줄은 높이가 같고 폭만 좁다, 모자이크는 9:16으로 쌓는다. 폭은 사진 칸(96·132·104~188)의 9/16. */
-.galleryRail li:is([data-shortform], :has(img[data-media-portrait])):not(:has(img[data-media-landscape])) { width:54px; aspect-ratio:9 / 16; }
-@media(min-width:768px) { .galleryRail li:is([data-shortform], :has(img[data-media-portrait])):not(:has(img[data-media-landscape])) { width:74px; } }
+/* 숏폼 칸(5-3 제보 197372, 12/17 제보 201253 "1.5배 이상 넓게"): 불러온 표지의 모양이 정하고, 모르면 플랫폼(data-shortform)이 정한다. 줄은 사진 칸과 높이가 같고, 폭은 사진 칸(96·132·104~188)의 27/32 = 예전 9/16 폭의 1.5배다. 세로 표지는 cover로 위아래를 잘라 채운다(얼굴 쪽 50% 30%). 모자이크는 9:16으로 쌓는다. */
+.galleryRail li:is([data-shortform], :has(img[data-media-portrait])):not(:has(img[data-media-landscape])) { width:81px; aspect-ratio:27 / 32; }
+@media(min-width:768px) { .galleryRail li:is([data-shortform], :has(img[data-media-portrait])):not(:has(img[data-media-landscape])) { width:111.375px; } }
 @media (min-width:1024px) {
-  .galleryRail li:is([data-shortform], :has(img[data-media-portrait])):not(:has(img[data-media-landscape])):is(:only-child, :first-child:nth-last-child(2), :first-child:nth-last-child(2) + li) { width:calc(min(100%, 12rem) * 9 / 16); }
+  .galleryRail li:is([data-shortform], :has(img[data-media-portrait])):not(:has(img[data-media-landscape])):is(:only-child, :first-child:nth-last-child(2), :first-child:nth-last-child(2) + li) { width:calc(min(100%, 12rem) * 27 / 32); }
   .galleryRail li:is([data-shortform], :has(img[data-media-portrait])):not(:has(img[data-media-landscape])):is(:nth-last-child(n+3), :nth-last-child(n+3) ~ li) {
-    min-width:59px;
-    max-width:106px;
-    width:calc((100% - 6 * var(--space-2)) / 7 * 9 / 16);
+    min-width:87.75px;
+    max-width:158.625px;
+    width:calc((100% - 6 * var(--space-2)) / 7 * 27 / 32);
   }
 }
 .mosaic > li:is([data-shortform], :has(img[data-media-portrait])):not(:has(img[data-media-landscape])) :is(img, .thumbnailFallback) { aspect-ratio:9 / 16 !important; }

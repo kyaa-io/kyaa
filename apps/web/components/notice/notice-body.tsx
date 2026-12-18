@@ -96,7 +96,7 @@ function TranslatedNoticeBody({ document, locale }: { document: TiptapDocument; 
 }
 
 /** Only the reader's copy holds this node (`showLinkCards`); the editor and the stored document never do. */
-const linkCardNode = Node.create({ name: LINK_CARD_NODE, group: "block", atom: true, addAttributes: () => ({ href: { default: "" }, title: { default: "" }, siteName: { default: "" }, image: { default: "" } }) });
+const linkCardNode = Node.create({ name: LINK_CARD_NODE, group: "block", atom: true, addAttributes: () => ({ href: { default: "" }, title: { default: "" }, siteName: { default: "" }, image: { default: "" }, width: { default: null }, height: { default: null } }) });
 const sourceCoverNode = Node.create({ name: SOURCE_COVER_NODE, group: "block", atom: true, addAttributes: () => ({ href: { default: "" }, image: { default: "" } }) });
 const sourceLinkNode = Node.create({ name: SOURCE_LINK_NODE, group: "block", atom: true, addAttributes: () => ({ href: { default: "" } }) });
 const readerExtensions = [...noticeExtensions, linkCardNode, sourceCoverNode, sourceLinkNode];
@@ -121,10 +121,10 @@ function SourceLink({ href, locale, newWindowLabel }: { href: string; locale: Ap
   </Link></FanSurface>;
 }
 
-/** An article address line as a preview: picture in a fixed 1200:630 frame, two-line title, source name. One link. */
+/** An article line as a preview: the picture in its own shape (the server keeps it no taller than a square), two-line title, source name. One link. */
 function ArticleCard({ card, newWindowLabel }: { card: LinkCard; newWindowLabel: string }) {
   return <Link className={styles.linkCard} href={card.href} prefetch={false} target="_blank" rel="noopener noreferrer" aria-label={`${card.title}, ${card.siteName}, ${newWindowLabel}`} data-link-card="" data-outbound-placement="content" data-outbound-kind="external">
-    <img src={card.image} alt="" width={960} height={504} loading="lazy" />
+    <img src={card.image} alt={card.title} width={card.width ?? 960} height={card.height ?? 504} loading="lazy" />
     <span className={styles.linkCardText}><FanText role="item" className={styles.linkCardTitle}>{card.title}</FanText><FanText role="meta" className={styles.linkCardSite}>{card.siteName}</FanText></span>
   </Link>;
 }

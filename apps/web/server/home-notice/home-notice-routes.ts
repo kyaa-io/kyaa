@@ -6,6 +6,7 @@ import type { AdminSession } from "../admin/admin-session-gate";
 import { publicContentCacheHeaders } from "../cache/public-content-cache";
 import { boundedJson, boundedMultipart, CertificationBodyError } from "../certification/certification-http";
 import { MAX_PUBLIC_IMAGE_MULTIPART_BYTES } from "../media/public-image-processing";
+import type { LinkCardLines } from "../notice/link-card";
 import { noticeSlugSchema, parseNoticeDocument } from "../notice/notice-domain";
 import type { HomeNoticeRepository } from "./home-notice-repository";
 import { HomeNoticeRepositoryError } from "./home-notice-repository";
@@ -40,7 +41,7 @@ export interface HomeNoticeAdminDependencies {
   repository: Pick<HomeNoticeRepository, "listAdmin" | "save" | "state">;
   registerImage(actor: AdminSession, correlationId: string, bytes: Uint8Array): Promise<{ url: string }>;
   /** Reads each article address line of the bodies once, now, so no view ever calls the source site. */
-  attachLinkCards(actor: AdminSession, correlationId: string, bodies: Record<string, unknown>[]): Promise<Record<string, unknown>[]>;
+  attachLinkCards(actor: AdminSession, correlationId: string, bodies: Record<string, unknown>[], lines?: LinkCardLines): Promise<Record<string, unknown>[]>;
   invalidatePublicContent(): void;
 }
 
@@ -93,7 +94,8 @@ export function createHomeNoticeAdminHandlers(getDeps: () => HomeNoticeAdminDepe
           if (input.news && input.category !== "news") return json({ error: "INVALID_REQUEST" }, 400);
           const source = input.news?.source;
           if (source) {
-            const body = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: source.title }] }, { type: "paragraph", content: [{ type: "text", text: source.name, marks: [{ type: "link", attrs: { href: source.url } }] }] }] };
+            // The article's picture is read once here, so the line that names the publisher is saved with its card.
+            const [body] = await deps.attachLinkCards(session, c, [{ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: source.title }] }, { type: "paragraph", content: [{ type: "text", text: source.name, marks: [{ type: "link", attrs: { href: source.url } }] }] }] }], { labelled: true });
             const original = { title: source.title.slice(0, 160).replace(/[\uD800-\uDBFF]$/, ""), body };
             result = await deps.repository.save(session, c, { ...input, localizations: { ko: original, en: original } });
             deps.invalidatePublicContent();
@@ -101,7 +103,7 @@ export function createHomeNoticeAdminHandlers(getDeps: () => HomeNoticeAdminDepe
           }
           // A body the save would refuse must not make the server call any address first.
           for (const body of [ko.body, en.body]) parseNoticeDocument(body, { privateImages: "reject" });
-          const [koBody, enBody] = await deps.attachLinkCards(session, c, [ko.body, en.body]);
+          const [koBody, enBody] = await deps.attachLinkCards(session, c, [ko.body, en.body], { labelled: input.category === "news" });
           result = await deps.repository.save(session, c, { ...input, localizations: { ko: { ...ko, body: koBody! }, en: { ...en, body: enBody! } } });
         } else result = await deps.repository.state(session, c, stateSchema.parse(value));
         deps.invalidatePublicContent();

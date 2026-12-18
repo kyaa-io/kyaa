@@ -63,7 +63,8 @@
 
 /* FB-1130-POST-DETAIL(195731 "기사 썸네일 및 제목, youtube embedding 하듯이"): 주소만 있는 줄의 기사 카드. 사진이 프레임이고 카드 전체가 링크 하나다. */
 .body .linkCard { display:block; max-width:420px; margin:0 0 var(--space-5); overflow:hidden; border:1px solid var(--color-line); border-radius:var(--radius-card); color:var(--color-ink); text-decoration:none; }
-.body .linkCard img { width:100%; height:auto; aspect-ratio:1200/630; margin:0; border-radius:0; background:var(--color-accent-soft); object-fit:cover; }
+/* FB-1217-NEWS-ARTICLE-IMAGE: 틀은 사진 모양을 따른다(width·height 속성). 가로 사진은 통째로, 세로 사진만 서버가 아래를 잘라 정사각으로 두어 얼굴이 남는다. */
+.body .linkCard img { width:100%; height:auto; margin:0; border-radius:0; background:var(--color-accent-soft); }
 .linkCardText { display:grid; gap:var(--space-1); padding:var(--space-3) var(--space-4); }
 .linkCardTitle { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
 .linkCardSite { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

@@ -139,9 +139,12 @@ export function LiveHeroCarousel({
   elinaGuide,
   renderBanner,
   compact = false,
+  autoAdvance = false,
 }: {
   renderBanner?: (banner: HomeBanner) => ReactNode;
   compact?: boolean;
+  // The home hero stays on its slide until the visitor moves it (report 201259); the banner below the ranking still rotates.
+  autoAdvance?: boolean;
   elinaGuide?: ReactNode;
   elinaRaffles?: RaffleList["raffles"];
   elina?: PublishedCelebrity;
@@ -266,12 +269,13 @@ export function LiveHeroCarousel({
   }, [emblaApi, reducedMotion, t, total]);
 
   const visible = inView && documentVisible;
-  const autoplayPaused = mobile || userPaused || hovered || focusWithin || pointerActive || !visible || reducedMotion;
+  const motionPaused = mobile || userPaused || hovered || focusWithin || pointerActive || !visible || reducedMotion;
 
   useEffect(() => {
-    if (total <= 1 || autoplayPaused || !firstScreenSettled) return;
+    if (total <= 1 || !firstScreenSettled || (autoAdvance ? motionPaused : mobile)) return;
     const next = (activeIndex + 1) % total;
     fetchAhead(trackRef.current?.children[next]);
+    if (!autoAdvance) return;
     let waiting: HTMLImageElement[] = [];
     let fallback: number | undefined;
     const advance = () => goTo(next, false);
@@ -302,7 +306,7 @@ export function LiveHeroCarousel({
       window.clearTimeout(timer);
       stopWaiting();
     };
-  }, [activeIndex, goTo, autoplayPaused, firstScreenSettled, timerRevision, total]);
+  }, [activeIndex, autoAdvance, goTo, mobile, motionPaused, firstScreenSettled, timerRevision, total]);
 
   return (
     <div
@@ -312,7 +316,7 @@ export function LiveHeroCarousel({
       aria-roledescription="carousel"
       aria-label={t.label}
       data-reduced-motion={reducedMotion ? "true" : "false"}
-      data-shine-paused={autoplayPaused ? "true" : "false"}
+      data-shine-paused={motionPaused ? "true" : "false"}
       data-has-controls={hasControls ? "true" : "false"}
       data-compact={compact || undefined}
       onMouseEnter={() => setHovered(true)}

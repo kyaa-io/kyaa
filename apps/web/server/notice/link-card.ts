@@ -1,7 +1,7 @@
 import "server-only";
 import type { JSONContent } from "@tiptap/core";
 import sharp from "sharp";
-import { bareLinkLine, linkCardSchema, type LinkCard } from "../../components/notice/link-card";
+import { bareLinkLine, labelledLinkLine, linkCardSchema, type LinkCard } from "../../components/notice/link-card";
 import { pageMeta, productMetadata } from "../group-collection-import/metadata";
 import { ImportError, safeRemote } from "../group-collection-import/safe-fetch";
 import { MAX_PUBLIC_IMAGE_BYTES, MAX_PUBLIC_IMAGE_PIXELS } from "../media/public-image-processing";
@@ -12,6 +12,8 @@ const TIMEOUT_MS = 8_000;
 export const VIEW_WAIT_MS = 2_500;
 /** A read that failed is tried again after this long, so a short outage at the source does not keep the address line. */
 export const VIEW_RETRY_MS = 10 * 60_000;
+/** The tallest card picture, as height over width: a square. */
+const TALLEST_FRAME = 1;
 /** Saving waits for these reads, so one notice reads at most this many different addresses. */
 export const MAX_LINK_CARDS = 3;
 
@@ -46,10 +48,12 @@ export async function readLinkCard(href: string, deps: LinkCardDependencies): Pr
     const { width = 0, height = 0 } = await source.metadata();
     // A favicon or tracking pixel is not a thumbnail.
     if (width < 200 || height < 100) throw new ImportError("INVALID_CONTENT");
-    // The card frame is 1200:630, the size article pictures are made for.
-    const thumbnail = await source.rotate().resize({ width: 960, height: 504, fit: "cover" }).webp({ quality: 85 }).toBuffer();
+    // The card frame takes the picture's own shape, so a landscape photo is kept whole. Only a photo taller than a square is cut,
+    // from the bottom: a portrait photo keeps its head.
+    const frameWidth = Math.min(width, 960), frameHeight = Math.min(Math.round(frameWidth * height / width), Math.round(frameWidth * TALLEST_FRAME));
+    const thumbnail = await source.rotate().resize({ width: frameWidth, height: frameHeight, fit: "cover", position: "top" }).webp({ quality: 85 }).toBuffer();
     const stored = await deps.registerImage(new Uint8Array(thumbnail));
-    return linkCardSchema.parse({ href, title: title.replace(/\s+/g, " ").trim(), siteName, image: stored.url });
+    return linkCardSchema.parse({ href, title: title.replace(/\s+/g, " ").trim(), siteName, image: stored.url, width: frameWidth, height: frameHeight });
   } catch (error) {
     console.warn("NOTICE_LINK_CARD_UNAVAILABLE", error instanceof ImportError ? error.code : "FAILED");
     return null;
@@ -62,8 +66,19 @@ function withoutCard(node: JSONContent): JSONContent {
   return { ...node, ...(node.attrs ? { attrs } : {}), ...(Array.isArray(node.content) ? { content: node.content.map(withoutCard) } : {}) };
 }
 
+/** `labelled`: a news notice. Its labelled link line (`한국경제 · 원문`) is the article it is about, so that line gets a card too. */
+export type LinkCardLines = { labelled?: boolean };
+
+/** The address a line's card is read from. A labelled line keeps what the operator wrote as the card's source line. */
+function cardLine(node: JSONContent, lines: LinkCardLines) {
+  const address = bareLinkLine(node);
+  if (address) return /^https:\/\//i.test(address) ? { href: address, label: null } : null;
+  return lines.labelled ? labelledLinkLine(node) : null;
+}
+const withLabel = (card: LinkCard, label: string | null): LinkCard => label && label.length <= 80 ? { ...card, siteName: label } : card;
+
 /** Adds a card to each top-level address line of the given documents. One read per address, shared by the languages. */
-export async function attachLinkCards<T extends Record<string, unknown>>(documents: readonly T[], read: (href: string) => Promise<LinkCard | null>): Promise<T[]> {
+export async function attachLinkCards<T extends Record<string, unknown>>(documents: readonly T[], read: (href: string) => Promise<LinkCard | null>, lines: LinkCardLines = {}): Promise<T[]> {
   const reads = new Map<string, Promise<LinkCard | null>>();
   const card = (href: string) => {
     if (!reads.has(href) && reads.size < MAX_LINK_CARDS) reads.set(href, read(href));
@@ -73,9 +88,9 @@ export async function attachLinkCards<T extends Record<string, unknown>>(documen
     const clean = withoutCard(document as JSONContent);
     if (!Array.isArray(clean.content)) return clean as unknown as T;
     const content = await Promise.all(clean.content.map(async node => {
-      const href = bareLinkLine(node);
-      const found = href && /^https:\/\//i.test(href) ? await card(href) : null;
-      return found ? { ...node, attrs: { ...node.attrs, linkCard: found } } : node;
+      const line = cardLine(node, lines);
+      const found = line ? await card(line.href) : null;
+      return found ? { ...node, attrs: { ...node.attrs, linkCard: withLabel(found, line!.label) } } : node;
     }));
     return { ...clean, content } as unknown as T;
   }));
@@ -98,19 +113,20 @@ export function createViewLinkCards(read: (href: string) => Promise<LinkCard | n
     try { return await Promise.race([card, new Promise<null>(resolve => { timer = setTimeout(resolve, VIEW_WAIT_MS, null); })]); }
     finally { clearTimeout(timer); }
   };
-  return async function addViewLinkCards<T extends Record<string, unknown>>(document: T): Promise<T> {
+  return async function addViewLinkCards<T extends Record<string, unknown>>(document: T, lines: LinkCardLines = {}): Promise<T> {
     const { content } = document as JSONContent;
     if (!content) return document;
     // The same addresses a save reads: the first `MAX_LINK_CARDS` different ones of the body.
     const addresses = new Set<string>();
     return { ...document, content: await Promise.all(content.map(async node => {
-      const href = bareLinkLine(node);
-      if (!href || !/^https:\/\//i.test(href) || !addresses.has(href) && addresses.size >= MAX_LINK_CARDS) return node;
+      const line = cardLine(node, lines);
+      if (!line || !addresses.has(line.href) && addresses.size >= MAX_LINK_CARDS) return node;
+      const { href } = line;
       addresses.add(href);
       const saved = linkCardSchema.safeParse(node.attrs?.linkCard);
       if (saved.success && saved.data.href === href) return node;
       const card = await withinWait(cached(href));
-      return card ? { ...node, attrs: { ...node.attrs, linkCard: card } } : node;
+      return card ? { ...node, attrs: { ...node.attrs, linkCard: withLabel(card, line.label) } } : node;
     })) };
   };
 }

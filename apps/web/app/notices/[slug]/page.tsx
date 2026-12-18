@@ -38,7 +38,8 @@ export default async function HomeNoticeDetailPage({ params, searchParams }: Pro
   const [notice, recent] = await Promise.all([load(slug, contentLocale), repository.listPublished(contentLocale, { limit: 6 }).catch(() => null)]);
   if (!notice) notFound();
   const [body, others] = await Promise.all([
-    addViewLinkCards(notice.body),
+    // A news notice is about one article: the line that names its publisher is shown as that article's card.
+    addViewLinkCards(notice.body, { labelled: notice.category === "news" }),
     repository.withThumbnails(contentLocale, (recent?.items ?? []).filter(item => item.slug !== slug).slice(0, 5)),
   ]);
   return <><FanAppFrame locale={locale} currentPath="/notices" mainId="notice-main">

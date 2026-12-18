@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { safeRemote } from "../group-collection-import/safe-fetch";
-import { bareLinkLine, linkCardSchema, showLinkCards } from "../../components/notice/link-card";
+import { bareLinkLine, labelledLinkLine, linkCardSchema, showLinkCards } from "../../components/notice/link-card";
 import { attachLinkCards, createViewLinkCards, MAX_LINK_CARDS, readLinkCard, VIEW_RETRY_MS, VIEW_WAIT_MS } from "./link-card";
 
 vi.mock("server-only", () => ({}));
@@ -43,15 +43,64 @@ describe("address lines", () => {
   });
 });
 
+describe("a news notice's publisher line", () => {
+  const found = { href: article, title: "기사 원제목", siteName: "news.example", image: "https://assets.example/a.webp" };
+  const link = [{ type: "link", attrs: { href: article } }];
+  const publisher = line("한국경제 · 원문", undefined, link);
+
+  it("takes only a line that is one labelled link", () => {
+    expect(labelledLinkLine(publisher)).toEqual({ href: article, label: "한국경제 · 원문" });
+    expect(labelledLinkLine({ type: "paragraph", content: [{ type: "text", text: "한국경제", marks: [{ type: "bold" }, ...link] }, { type: "text", text: " · 원문", marks: link }] })).toEqual({ href: article, label: "한국경제 · 원문" });
+    expect(labelledLinkLine({ type: "paragraph", content: [{ type: "text", text: "출처: " }, { type: "text", text: "한국경제", marks: link }] })).toBeNull();
+    expect(labelledLinkLine({ type: "paragraph", content: [{ type: "text", text: "한국경제", marks: link }, { type: "text", text: "원문", marks: [{ type: "link", attrs: { href: "https://news.example/2" } }] }] })).toBeNull();
+    expect(labelledLinkLine(line("한국경제", undefined, [{ type: "link", attrs: { href: "http://news.example/a" } }]))).toBeNull();
+    expect(labelledLinkLine(line("한국경제"))).toBeNull();
+  });
+
+  it("gets the article card with the written label as its source line, only when the notice is news", async () => {
+    const read = vi.fn(async () => found);
+    const labelled = { ...found, siteName: "한국경제 · 원문" };
+    expect((await attachLinkCards([doc(line("발췌"), publisher)], read))[0]).toEqual(doc(line("발췌"), publisher));
+    expect(read).not.toHaveBeenCalled();
+    expect((await attachLinkCards([doc(line("발췌"), publisher)], read, { labelled: true }))[0]).toEqual(doc(line("발췌"), line("한국경제 · 원문", { linkCard: labelled }, link)));
+    const addCards = createViewLinkCards(read);
+    expect(await addCards(doc(publisher))).toEqual(doc(publisher));
+    const shown = await addCards(doc(line("발췌"), publisher), { labelled: true });
+    expect(shown).toEqual(doc(line("발췌"), line("한국경제 · 원문", { linkCard: labelled }, link)));
+    expect(showLinkCards(shown).content![1]).toEqual({ type: "noticeLinkCard", attrs: labelled });
+    // An address line of the same notice keeps the name the page gives itself.
+    expect((await addCards(doc(line(article)), { labelled: true })).content[0]).toEqual(line(article, { linkCard: found }));
+  });
+
+  it("keeps the labelled link as written when the article has no picture to read", async () => {
+    const addCards = createViewLinkCards(async () => null);
+    const shown = await addCards(doc(publisher), { labelled: true });
+    expect(shown).toEqual(doc(publisher));
+    expect(showLinkCards(shown).content![0]!.type).toBe("paragraph");
+  });
+});
+
 describe("one read at save time", () => {
-  it("reads the title, source name and picture, and keeps our own copy in a fixed 1200:630 frame", async () => {
-    const fetch = network({ body: Buffer.from(html), type: "text/html; charset=utf-8" }, await picture(1600, 1600));
+  it("reads the title, source name and picture, and keeps our own copy in the picture's own shape", async () => {
+    const fetch = network({ body: Buffer.from(html), type: "text/html; charset=utf-8" }, await picture(1500, 1000));
     const stored: Uint8Array[] = [];
     const card = await readLinkCard(article, { fetch: fetch as never, registerImage: async bytes => { stored.push(bytes); return registerImage(); } });
-    expect(card).toEqual({ href: article, title: "팬덤 플랫폼, 'WAVE' 개최", siteName: "한국경제", image: "https://assets.example/cms-assets/public-image-assets/a.webp" });
-    expect(await sharp(stored[0]!).metadata()).toMatchObject({ width: 960, height: 504, format: "webp" });
+    expect(card).toEqual({ href: article, title: "팬덤 플랫폼, 'WAVE' 개최", siteName: "한국경제", image: "https://assets.example/cms-assets/public-image-assets/a.webp", width: 960, height: 640 });
+    expect(await sharp(stored[0]!).metadata()).toMatchObject({ width: 960, height: 640, format: "webp" });
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(fetch.mock.calls[1]![0]).toBe("https://news.example/thumb.jpg");
+  });
+
+  it("keeps the top of a photo taller than a square, where a portrait has its head, and never enlarges a small one", async () => {
+    // Red head over a blue body, 2:3.
+    const portrait = await sharp({ create: { width: 800, height: 1200, channels: 3, background: "#0000ff" } }).composite([{ input: await sharp({ create: { width: 800, height: 300, channels: 3, background: "#ff0000" } }).png().toBuffer(), top: 0, left: 0 }]).jpeg().toBuffer();
+    const stored: Uint8Array[] = [];
+    const read = (image: Buffer) => readLinkCard(article, { fetch: network({ body: Buffer.from(html), type: "text/html" }, image) as never, registerImage: async bytes => { stored.push(bytes); return registerImage(); } });
+    expect(await read(portrait)).toMatchObject({ width: 800, height: 800 });
+    const { data } = await sharp(stored[0]!).extract({ left: 400, top: 10, width: 1, height: 1 }).raw().toBuffer({ resolveWithObject: true });
+    expect(data[0]).toBeGreaterThan(200);
+    expect(data[2]).toBeLessThan(60);
+    expect(await read(await picture(300, 200))).toMatchObject({ width: 300, height: 200 });
   });
 
   it("decodes a Korean page that is not UTF-8 and falls back to the host as the source name", async () => {
@@ -75,7 +124,7 @@ describe("one read at save time", () => {
     const reel = "https://www.instagram.com/reel/DgAVk8STg50/";
     const page = '<meta name="twitter:title" content="Aya Mohammed (&#064;aya40099) &#x2022; Instagram reel"><meta property="og:site_name" content="Instagram"><meta property="og:image" content="https://scontent.cdninstagram.com/v/a.jpg"><title>Instagram</title>';
     const fetch = network({ body: Buffer.from(page), type: "text/html; charset=\"utf-8\"" }, await picture(640, 640));
-    expect(await readLinkCard(reel, { fetch: fetch as never, registerImage })).toEqual({ href: reel, title: "Aya Mohammed (@aya40099) • Instagram reel", siteName: "Instagram", image: "https://assets.example/cms-assets/public-image-assets/a.webp" });
+    expect(await readLinkCard(reel, { fetch: fetch as never, registerImage })).toEqual({ href: reel, title: "Aya Mohammed (@aya40099) • Instagram reel", siteName: "Instagram", image: "https://assets.example/cms-assets/public-image-assets/a.webp", width: 640, height: 640 });
   });
 
   it("reads a TikTok video page, and keeps the address line when a short link ends on the site's front page", async () => {
