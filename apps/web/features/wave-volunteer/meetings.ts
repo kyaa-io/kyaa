@@ -5,14 +5,14 @@ import type { WaveRound } from "./domain";
 const BASE = `/${WAVE_FANPAGE_SLUG}`;
 
 /** The home of one meeting (round). Every meeting has the same page; only the details behind it differ (round 1: programs, round 2: sign-up). */
-export function waveMeetingHref(round: WaveRound, locale: AppLocale, anchor = "") {
+export function waveMeetingHref(round: WaveRound, locale: AppLocale, anchor = ""): string {
   return `${BASE}?round=${round}&locale=${locale}${anchor}`;
 }
 /** Round 2 sign-up, one level below the meeting home. */
-export function waveApplyHref(locale: AppLocale) {
+export function waveApplyHref(locale: AppLocale): string {
   return `${BASE}?round=2&step=apply&locale=${locale}`;
 }
-export function waveBrandHref(locale: AppLocale) {
+export function waveBrandHref(locale: AppLocale): string {
   return `${BASE}?locale=${locale}`;
 }
 

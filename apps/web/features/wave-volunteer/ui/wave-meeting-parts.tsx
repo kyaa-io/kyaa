@@ -111,7 +111,7 @@ export function ParticipantSpace({ round, locale }: { round: WaveRound; locale: 
     <ul className={styles.spaceList}>{rows.map(row => {
       // Round 2 has no space of its own yet: its row is always the lock, and only guests get a link (to log in).
       const open = round === 1 && joined;
-      const href = open ? waveSectionHref(row.section, locale) : round === 2 ? (auth.ready && !auth.authenticated ? fanLoginHref(locale, `/${WAVE_FANPAGE_SLUG}?round=2&locale=${locale}`) : null) : lockedHref(row.section);
+      const href: string | null = open ? waveSectionHref(row.section, locale) : round === 2 ? (auth.ready && !auth.authenticated ? fanLoginHref(locale, `/${WAVE_FANPAGE_SLUG}?round=2&locale=${locale}`) : null) : lockedHref(row.section);
       return <li key={row.section} data-row="space">{href
         ? <Link className={styles.space} href={href as Route} aria-label={open ? row.label : t.spaceLocked.replace("{0}", row.label)}>{content(row, open)}</Link>
         : <div className={styles.space} aria-label={t.spaceLocked.replace("{0}", row.label)}>{content(row, false)}</div>}</li>;
