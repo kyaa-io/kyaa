@@ -169,6 +169,28 @@ describe("Wave public reads for the round 1 meeting home", () => {
     const { handler, run } = setup();
     expect((await run(request(path, ""))).status).toBe(401); expect(handler).not.toHaveBeenCalled();
   });
+  it.each([`/api/content-assets/${user}`, `/api/content-assets/${user}?size=thumbnail`, `/api/public/notice-media/${user}?variant=thumbnail`])("lets a guest and a non-participant reach the stored read of %s", async path => {
+    const { deps, handler, run } = setup();
+    expect((await run(request(path, ""))).status).toBe(200);
+    deps.rpc.mockImplementation(async (name: string) => name === "is_kyaa_wave_resource" ? true : { participation: null });
+    const response = await run(request(path));
+    expect(response.status).toBe(200); expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(handler).toHaveBeenCalledTimes(2);
+  });
+  it("answers an attachment that the stored read refuses with the handler's 404, not with the page", async () => {
+    const { deps } = setup();
+    const handler = vi.fn(async (_request: Request) => Response.json({ error: { code: "FAN_WEB_NOT_FOUND" } }, { status: 404 }));
+    const response = await withWaveAccess(handler, () => deps)(request(`/api/content-assets/${user}`, ""));
+    expect(response.status).toBe(404); expect(await response.json()).toEqual({ error: { code: "FAN_WEB_NOT_FOUND" } });
+  });
+  it.each([
+    ["PUT", `/api/content-assets/${user}`], ["DELETE", `/api/content-assets/${user}`], ["HEAD", `/api/content-assets/${user}`],
+    ["HEAD", `/api/public/notice-media/${user}`], ["POST", `/api/public/notice-media/${user}`], ["GET", `/api/media/${user}`], ["GET", `/api/posts/${user}`],
+    ["GET", `/api/post-comments/${user}`], ["GET", `/api/notice-comments/${user}`], ["GET", `/api/cheers/${user}`], ["GET", `/api/fan-clips/${user}`],
+  ])("keeps %s %s behind check-in", async (method, path) => {
+    const { handler, run } = setup();
+    expect((await run(request(path, "", method))).status).toBe(401); expect(handler).not.toHaveBeenCalled();
+  });
   it.each(["POST", "PUT", "PATCH", "DELETE", "HEAD"])("keeps %s of a public path behind check-in", async method => {
     const { handler, run } = setup();
     expect((await run(request(`${base}/notices/wave-home-cheer/comments`, "", method))).status).toBe(401);

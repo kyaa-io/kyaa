@@ -16,12 +16,16 @@ const resources: Record<string, string> = {
 
 type PublicRead = "open" | "likes-only";
 /** The reads of the Wave fan page that anyone may make, as decided for the round 1 meeting home (12/18: everything public except the participant space):
- * the like count, the official notices, the official photos and videos, and the comments of the home thread. Only exact GET paths qualify. Posts, albums,
+ * the like count, the official notices, the official photos and videos (the list and the files attached to the notices), and the comments of the home thread. Only exact GET paths qualify. Posts, albums,
  * friends, missions and every write stay behind check-in. `fans` also lists the participants' names and photos, so only the like count leaves it. */
 function publicWaveRead(request: Request): PublicRead | null {
   if (request.method !== "GET") return null;
   const url = new URL(request.url);
   const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  // The photos and videos attached to the official notices. The route's own database read still answers 404 for anything that is not an attachment of a
+  // published, visible notice (participant posts, albums, drafts, other creators), so this only lets the request reach that check.
+  if (parts.length === 3 && parts[0] === "api" && parts[1] === "content-assets") return "open";
+  if (parts.length === 4 && parts[0] === "api" && parts[1] === "public" && parts[2] === "notice-media") return "open";
   if (parts[0] !== "api" || parts[1] !== "celebrities" || parts[2] !== WAVE_SLUG) return null;
   const rest = parts.slice(3);
   if (rest.length === 1 && rest[0] === "fans") return "likes-only";
