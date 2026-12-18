@@ -13,7 +13,6 @@ import { NoticeShare } from "@/components/notice/notice-share";
 import { HomeNoticeParticipation } from "@/features/home/ui/home-notice-participation";
 import { NoticeComments } from "@/features/fanpage/ui/notice-comments";
 import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
-import { CreatorMediaPanel } from "@/features/media/ui/creator-media-panel";
 import type { PublishedCelebrity } from "@/server/content/content-domain";
 import type { AppLocale } from "@/i18n/locales";
 import { volunteerCopy } from "../copy";
@@ -23,6 +22,8 @@ import { meetingCopy } from "../meeting-copy";
 import { WAVE_PUBLIC_COMMENT_NOTICE, WAVE_ROUND_ONE_PROGRAMS, WAVE_ROUND_TWO_NOTICE, sectionId, waveApplyHref, waveBrandHref, waveMeeting, waveMeetingHref, waveMeetingOpen } from "../meetings";
 import { WaveLikeCard } from "./wave-like-card";
 import { MeetingNews, MeetingTabs, ParticipantSpace } from "./wave-meeting-parts";
+import { WaveMeetingBody } from "./wave-gallery-state";
+import { WavePhotosSection } from "./wave-photos-section";
 import styles from "./wave-meeting.module.css";
 
 type Props = {
@@ -94,7 +95,7 @@ export function WaveMeetingHome({ locale, round, formState, participation, round
           {showLike && <WaveLikeCard round={round} locale={locale} returnPath={returnPath} />}
           <OtherMeetings round={round} locale={locale} now={now} className={styles.othersRail} />
         </aside>
-        <div className={styles.body}>
+        <WaveMeetingBody>
           <MeetingTabs round={round} locale={locale} />
           <section id={sectionId("info")} className={round === 2 ? `${styles.section} ${styles.stack}` : styles.section} aria-labelledby="wave-info-heading">
             {round === 2 ? <>
@@ -115,9 +116,7 @@ export function WaveMeetingHome({ locale, round, formState, participation, round
               </li>)}</ul></FanSurface>
             </>}
           </section>
-          {round === 1 && <section id={sectionId("photos")} className={styles.section} aria-label={t.media}>
-            <CreatorMediaPanel slug={WAVE_FANPAGE_SLUG} locale={locale} socialLinks={socialLinks} preview />
-          </section>}
+          {round === 1 && <WavePhotosSection locale={locale} label={t.media} socialLinks={socialLinks} />}
           <section id={sectionId("people")} className={styles.section} aria-labelledby="wave-people-heading">
             <FanSectionHeader title={t.people} id="wave-people-heading" />
             <FanSurface as="div" appearance="list"><dl className={styles.table}>{peopleRows.map(([key, role, value]) => <div key={key} className={styles.tableRow}>
@@ -132,7 +131,7 @@ export function WaveMeetingHome({ locale, round, formState, participation, round
             {round === 1 && <FanSectionHeader title={t.space} />}
             <ParticipantSpace round={round} locale={locale} />
           </section>
-        </div>
+        </WaveMeetingBody>
         <OtherMeetings round={round} locale={locale} now={now} className={styles.othersMobile} />
         {round === 2 && participation && <div id={sectionId("comments")} className={styles.comments}>
           <HomeNoticeParticipation slug={WAVE_ROUND_TWO_NOTICE} title={name} locale={locale} returnPath={returnPath} reactions={false} share={false} guestBox />

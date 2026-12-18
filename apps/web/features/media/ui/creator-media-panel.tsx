@@ -50,7 +50,7 @@ const playLabels: Record<AppLocale, string> = { ko: "재생", get mn() { return 
  };
 
 const closeLabels:Record<AppLocale,string>={ko:'닫기',get mn() { return this.en; }, en:'Close',ja:'閉じる','zh-Hans':'关闭','zh-Hant':'關閉',es:'Cerrar',id:'Tutup',vi:'Đóng',th:'ปิด',pt:'Fechar',fr:'Fermer',ru:'Закрыть'};
-export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CREATOR_SLUG ? CHZZK_CHANNEL_ID : null, socialLinks = [], preview = false, onVideoSelect }: { slug: string; locale: AppLocale; channelId?: string | null; socialLinks?: PublishedCelebrity["socialLinks"]; preview?: boolean; onVideoSelect?:(media:CreatorMediaSelection)=>void }) {
+export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CREATOR_SLUG ? CHZZK_CHANNEL_ID : null, socialLinks = [], preview = false, onVideoSelect, onEmptyChange }: { slug: string; locale: AppLocale; channelId?: string | null; socialLinks?: PublishedCelebrity["socialLinks"]; preview?: boolean; onVideoSelect?:(media:CreatorMediaSelection)=>void; onEmptyChange?:(empty:boolean)=>void }) {
   const compact=useGroupsRelease();
   const c = participationCopy(locale), feed = feedCopy(locale), discovery = discoveryCopy(locale), router = useRouter(), pathname = usePathname(), search = useSearchParams();
   const requestedFilter = search.get("media");
@@ -122,12 +122,15 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
       {compact&&item.kind!=="photos"&&!item.live&&!id&&<span className={mediaStyles.videoMark} aria-hidden="true"><Play size={12} fill="currentColor"/>{!thumbnailOnly && c.videos}</span>}
     </li>;
   }
+  // Curated notice videos lead automatic uploads; duplicate recordings remain a single preview.
+  const ordered = preview ? [...items.filter(item=>item.live), ...items.filter(item=>!item.live).filter(item => item.source === "kyaa"), ...items.filter(item => !item.live&&item.source !== "kyaa")].filter(item => !uncovered.has(item.id)) : [];
+  const unique = ordered.filter((item, index) => ordered.findIndex(other => (youtubeVideoId(other.href) || `${other.href}:${other.image ?? other.asset?.id}`) === (youtubeVideoId(item.href) || `${item.href}:${item.image ?? item.asset?.id}`)) === index);
+  // Nothing to show once every source answered (or every cover failed to open): the section is left out, not drawn empty or with an error line.
+  const previewEmpty = preview && !unique.length && sources.every(source => source.resource.state.status === "ready");
+  // The page around the panel owns the section and its tab; it learns here that there is nothing to draw.
+  useEffect(() => { onEmptyChange?.(previewEmpty); }, [previewEmpty, onEmptyChange]);
   if (preview) {
-    // Curated notice videos lead automatic uploads; duplicate recordings remain a single preview.
-    const ordered = [...items.filter(item=>item.live), ...items.filter(item=>!item.live).filter(item => item.source === "kyaa"), ...items.filter(item => !item.live&&item.source !== "kyaa")].filter(item => !uncovered.has(item.id));
-    const unique = ordered.filter((item, index) => ordered.findIndex(other => (youtubeVideoId(other.href) || `${other.href}:${other.image ?? other.asset?.id}`) === (youtubeVideoId(item.href) || `${item.href}:${item.image ?? item.asset?.id}`)) === index);
-    // Nothing to show once every source answered (or every cover failed to open): the section is left out, not drawn empty or with an error line.
-    if (!unique.length && sources.every(source => source.resource.state.status === "ready")) return null;
+    if (previewEmpty) return null;
     // 팬페이지·모임 홈: 사진·영상을 나누지 않는 갤러리 한 줄. 값이 오기 전에도 같은 자리를 차지한다.
     if (gallery) {
       const waiting = !unique.length && sources.some(source => source.resource.state.status === "loading");

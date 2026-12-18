@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "kyaa wave 1회 모임 화면에서 갤러리에 보여 줄 사진이 하나도 없으면 그 자리의 빈 간격이 사라지고, 프로그램·함께하는 사람·소식 구역 사이 간격이 모두 같아져요.",
+    "사진이 없을 때는 위쪽 구역 탭에서도 사진 탭이 빠져서, 눌러도 아무것도 없는 곳으로 이동하지 않아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/kyaa-wave-fanpage",
+  "images": [
+    "release-notes/images/wave-meeting-gallery-empty-1219-r8-390.png",
+    "release-notes/images/wave-meeting-gallery-empty-1219-r8-1440.png"
+  ]
+}

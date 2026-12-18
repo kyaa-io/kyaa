@@ -23,6 +23,7 @@ import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import { meetingCopy } from "../meeting-copy";
 import { WAVE_PUBLIC_COMMENT_NOTICE, WAVE_ROUND_TWO_NOTICE, sectionId, waveMeetingHref, type MeetingSection } from "../meetings";
 import type { WaveRound } from "../domain";
+import { useWaveGalleryState } from "./wave-gallery-state";
 import styles from "./wave-meeting.module.css";
 
 /** Whether the signed-in reader is a checked-in participant of round 1. The fan stories of the brand home are posts by participants and come from APIs that answer only
@@ -47,7 +48,8 @@ export function JoinedOnly({ children }: { children: ReactNode }) {
 /** The anchor tabs under the meeting head. They follow the reader: the tab of the section at the top of the screen is the selected one. */
 export function MeetingTabs({ round, locale }: { round: WaveRound; locale: AppLocale }) {
   const t = meetingCopy[locale === "ko" ? "ko" : "en"];
-  const sections: MeetingSection[] = round === 1 ? ["info", "photos", "people", "news", "comments"] : ["info", "people", "news", "comments"];
+  const { empty: galleryEmpty } = useWaveGalleryState();
+  const sections: MeetingSection[] = round === 1 ? ["info", ...(galleryEmpty ? [] : ["photos" as const]), "people", "news", "comments"] : ["info", "people", "news", "comments"];
   const labels: Record<MeetingSection, string> = { info: t.tabInfo, photos: t.tabPhotos, people: t.tabPeople, news: t.tabNews, comments: t.tabComments };
   const [current, setCurrent] = useState<MeetingSection>("info");
   useEffect(() => {
@@ -65,9 +67,9 @@ export function MeetingTabs({ round, locale }: { round: WaveRound; locale: AppLo
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => { window.removeEventListener("scroll", onScroll); if (frame) cancelAnimationFrame(frame); };
-    // `sections` is rebuilt from `round` on every render; the round is the only input.
+    // `sections` is rebuilt from `round` and the gallery state on every render; those are its only inputs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [round]);
+  }, [round, galleryEmpty]);
   const go = (section: MeetingSection) => () => {
     setCurrent(section);
     document.getElementById(sectionId(section))?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });

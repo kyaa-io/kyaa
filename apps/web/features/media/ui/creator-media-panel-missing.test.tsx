@@ -49,3 +49,16 @@ it("leaves the all-media list without the failed photo as well", async () => {
   expect(screen.getByRole("link", { name: "열리는 사진" })).toBeInTheDocument();
   expect(screen.queryByText("사진을 불러오지 못했어요.")).toBeNull();
 });
+
+it("tells the page around it that the gallery is empty once every photo fails, and not while one is left", async () => {
+  const onEmptyChange = vi.fn();
+  data = [photo(lost, "사라진 사진"), photo(lostToo, "또 사라진 사진")];
+  render(<GroupsReleaseProvider enabled><CreatorMediaPanel slug="kyaa-wave-fanpage" locale="ko" preview onEmptyChange={onEmptyChange} /></GroupsReleaseProvider>);
+  await waitFor(() => expect(onEmptyChange).toHaveBeenLastCalledWith(true));
+  cleanup();
+  const kept = vi.fn();
+  data = [photo(lost, "사라진 사진"), photo(open, "열리는 사진")];
+  render(<GroupsReleaseProvider enabled><CreatorMediaPanel slug="kyaa-wave-fanpage" locale="ko" preview onEmptyChange={kept} /></GroupsReleaseProvider>);
+  await waitFor(() => expect(screen.queryByRole("link", { name: "사라진 사진" })).toBeNull());
+  expect(kept).not.toHaveBeenCalledWith(true);
+});
