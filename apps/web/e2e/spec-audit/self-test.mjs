@@ -21,6 +21,7 @@ body{margin:0;font:16px/1.5 sans-serif}
 .btn44{height:44px;width:80px}
 .btn36hit{position:relative;height:36px;width:80px;border:0;font-size:14px;padding:0}
 .btn36hit::after{content:"";position:absolute;inset:-4px 0}
+.down{display:block;margin-bottom:24px}.btn28down,.btn28short{position:relative;height:28px;width:80px;border:0;font-size:14px;padding:0}.btn28down::after{content:"";position:absolute;inset:0 0 -16px}.btn28short::after{content:"";position:absolute;inset:0 0 -8px}
 .clip{width:60px;overflow:hidden;white-space:nowrap;font-size:16px}
 .ellipsis{width:60px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px}
 .clamp{width:120px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px}
@@ -47,6 +48,7 @@ body{margin:0;font:16px/1.5 sans-serif}
 <h2 style="font-size:18px">구역 제목 18px</h2>
 <div style="font-size:32px">숫자 32px</div>
 <div><button class="btn" id="b36">36 버튼</button> <button class="btn btn44" id="b44">44 버튼</button> <button class="btn36hit" id="b36hit">늘림 버튼</button></div>
+<div class="down"><button class="btn28down" id="b28down">한쪽끝 버튼</button></div><div class="down"><button class="btn28short" id="b28short">한쪽모자람 버튼</button></div>
 <p>문장 속 <a href="#x" id="inline">글자 링크</a> 는 면제</p>
 <div class="clip" id="clip">이 글자는 잘려서 보이지 않는 긴 글</div>
 <div class="ellipsis" id="ell">이 글자는 말줄임으로 줄어드는 긴 글</div>
@@ -84,6 +86,8 @@ expect("아이콘-글자 세로 중심이 2px 이상 어긋나면 잡힌다", fo
 expect("36×80 버튼은 누르는 영역 미달로 잡힌다", has("touch-target", /36 버튼/));
 expect("44 버튼은 잡지 않는다", hasNot("touch-target", /44 버튼/));
 expect("::after 로 44 까지 늘린 36 버튼은 잡지 않는다", hasNot("touch-target", /늘림 버튼/));
+expect("아래로만 44 까지 늘린 28 버튼은 잡지 않는다", hasNot("touch-target", /한쪽끝 버튼/));
+expect("아래로 36 까지만 늘린 28 버튼은 잡는다", has("touch-target", /한쪽모자람 버튼/));
 expect("문장 속 글자 링크는 잡지 않는다", hasNot("touch-target", /글자 링크/));
 expect("잘린 글자(overflow hidden, 말줄임 아님)는 잡힌다", has("text-clipped", /이 글자는 잘려서/));
 expect("말줄임·line-clamp 는 잡지 않는다", hasNot("text-clipped", /말줄임으로|두 줄까지만/));

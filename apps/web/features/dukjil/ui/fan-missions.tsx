@@ -133,7 +133,7 @@ export function FanMissions({ locale, slug, title, titleSuffix, passportHref, pr
   return (
     <section className={`${styles.section} ${all ? styles.full : styles.compact} ${inkStyles.palette}`} aria-labelledby={headingId} data-fan-missions>
       <div className={styles.head}>
-        <div className={styles.headingGroup}><h2 id={headingId}>{title}</h2>{titleSuffix}</div>
+        <div className={styles.headingGroup}><h2 id={headingId}>{title}</h2>{titleSuffix}{guest && state?.status === "on" && !folded && <FanLockedValue locale={locale} size="title" />}</div>
         {!folded && on && today && !guest && (
           <div className={styles.summary}>
             {/* C8: no stamp icon box here. Stamps are counted on the passport (덕질 and MY); a finished mission says what it paid. */}
@@ -141,7 +141,6 @@ export function FanMissions({ locale, slug, title, titleSuffix, passportHref, pr
           </div>
         )}
         {pending && <span className={styles.summary} aria-hidden="true"><FanSkeleton width={96} height={20} /></span>}
-        {guest && state?.status === "on" && !folded && <div className={styles.summary}><FanLockedValue locale={locale} /></div>}
         {capped && <FanSectionLink onClick={() => setShowAll(value => !value)} expanded={showAll} controls={listId}>{fanUiText(locale, showAll ? "collapse" : "viewAll")}</FanSectionLink>}
       </div>
       {folded ? folds : rows}

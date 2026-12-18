@@ -10,6 +10,8 @@
 .underline .tab {
   display: flex;
   align-items: center;
+  justify-content: center;
+  min-width: var(--min-target);
   height: 48px;
   padding: 0 var(--space-4);
   border: 0;

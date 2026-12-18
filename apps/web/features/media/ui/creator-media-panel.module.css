@@ -107,10 +107,6 @@
 
 /* 홈 갤러리 한 줄 [19]: 사진과 영상이 한 구역이고 정사각 칸이다. 1024+ 4칸, 그 아래 2칸 + 가로 넘김. 전체 보기는 원본 비율 격자다. */
 .gallery { display:grid; gap:0; min-width:0; }
-.gallery .previewHeading { margin-bottom:var(--space-2); }
-.gallery .previewHeading [data-fan-section-header] { min-height:36px; margin-bottom:0; }
-/* 제목 줄 36px. 전체 보기 링크는 위아래 4px 밖으로 나가 누르는 영역 44를 지킨다. */
-.gallery .previewHeading [data-fan-section-header] a { margin-block:var(--fan-compact-row-bleed); }
 /* 팬페이지·모임 갤러리 한 줄: FanScrollRow(컨테이너 오른쪽 끝까지 채우고 가로 스크롤). 정사각 카드 96(768 이상 132, 1024 이상은 7칸 채움). */
 .galleryRail li { width:96px; }
 @media(min-width:768px) { .galleryRail li { width:132px; } }

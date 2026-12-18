@@ -37,7 +37,9 @@
   min-width: 44px;
   max-width: 182px;
 }
-.status > .trigger { padding-inline: 0; border-width: 0; }
+.status > .trigger { position: relative; padding-inline: 0; border-width: 0; }
+/* 글자 폭이 44보다 좁은 마일리지 링크는 보이는 모양을 그대로 두고 누르는 영역만 넓힌다. 왼쪽은 등급 링크와의 간격 8까지, 오른쪽은 4(오른쪽 이웃이 바로 붙어 있다). */
+.status > .trigger:not(:has(.grade))::after { content: ""; position: absolute; inset-block: 0; inset-inline: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)); }
 .status > .trigger:has(.grade) { flex: 0 1 auto; min-width: 0; }
 .status > .trigger > .value { flex: none; gap: var(--space-1); }
 .trigger > .grade { flex: 0 1 auto; min-width: 0; }
