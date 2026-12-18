@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "kyaa wave 스태프 신청 주소에 더 이상 신청 양식이 나오지 않고, 일반 신청 페이지와 같은 마감 안내가 나와요.",
+    "행사 스태프 신청에서 받았던 주민등록번호는 동의서에 안내한 대로 파기하고, 이름과 연락처 등 나머지 신청 정보는 그대로 유지해요.",
+    "첨부한 화면은 예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/connect/kyaa-wave/staff",
+  "images": [
+    "release-notes/images/2026-12-18-kyaa-wave-staff-closed-desktop.png",
+    "release-notes/images/2026-12-18-kyaa-wave-staff-closed-mobile.png"
+  ]
+}
