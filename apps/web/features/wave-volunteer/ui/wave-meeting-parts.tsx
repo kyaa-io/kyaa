@@ -21,7 +21,7 @@ import { participationResponseSchema } from "@/features/connect/kyaa-wave-partic
 import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import { meetingCopy } from "../meeting-copy";
-import { WAVE_ROUND_TWO_NOTICE, sectionId, type MeetingSection } from "../meetings";
+import { WAVE_ROUND_TWO_NOTICE, sectionId, waveMeetingHref, type MeetingSection } from "../meetings";
 import type { WaveRound } from "../domain";
 import styles from "./wave-meeting.module.css";
 
@@ -99,7 +99,7 @@ export function ParticipantSpace({ round, locale }: { round: WaveRound; locale: 
   const rows: { section: WaveSection; label: string }[] = round === 1
     ? [{ section: "introductions", label: t.space1.introductions }, { section: "friends", label: t.space1.friends }, { section: "live", label: t.space1.live }, { section: "entries", label: t.space1.entries }, { section: "home", label: t.space1.missions }]
     : [{ section: "home", label: t.space }];
-  const lockedHref = (section: WaveSection) => {
+  const lockedHref = (section: WaveSection): string | null => {
     const destination = waveSectionHref(section, locale);
     if (!auth.ready) return null;
     if (!auth.authenticated) return fanLoginHref(locale, destination);
@@ -111,7 +111,8 @@ export function ParticipantSpace({ round, locale }: { round: WaveRound; locale: 
     <ul className={styles.spaceList}>{rows.map(row => {
       // Round 2 has no space of its own yet: its row is always the lock, and only guests get a link (to log in).
       const open = round === 1 && joined;
-      const href: string | null = open ? waveSectionHref(row.section, locale) : round === 2 ? (auth.ready && !auth.authenticated ? fanLoginHref(locale, `/${WAVE_FANPAGE_SLUG}?round=2&locale=${locale}`) : null) : lockedHref(row.section);
+      const roundTwoHref = (): string | null => (auth.ready && !auth.authenticated ? fanLoginHref(locale, waveMeetingHref(2, locale)) : null);
+      const href: string | null = open ? waveSectionHref(row.section, locale) : round === 2 ? roundTwoHref() : lockedHref(row.section);
       return <li key={row.section} data-row="space">{href
         ? <Link className={styles.space} href={href as Route} aria-label={open ? row.label : t.spaceLocked.replace("{0}", row.label)}>{content(row, open)}</Link>
         : <div className={styles.space} aria-label={t.spaceLocked.replace("{0}", row.label)}>{content(row, false)}</div>}</li>;
