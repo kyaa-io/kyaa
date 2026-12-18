@@ -190,7 +190,11 @@
   overflow-wrap: break-word;
 }
 
+/* 한 줄 글자 링크(사업자정보 확인)는 글줄 높이(17)만 눌려서 누르는 영역을 44로 맞춘다. */
 .company a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-target);
   color: var(--footer-ink);
   text-decoration: underline;
   text-underline-offset: 3px;

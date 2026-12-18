@@ -5,6 +5,8 @@
 .stamp { width: 48px; height: 48px; object-fit: contain; }
 .body { display: grid; min-width: 0; gap: var(--space-2); }
 .head { display: flex; min-width: 0; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
+/* 로그인 전 자물쇠(24)는 글줄 기준선에 맞추면 라벨보다 2px 아래로 처진다. 자물쇠가 있는 줄만 가운데에 맞춘다. */
+.head:has(> strong > [role="img"]) { align-items: center; }
 .head small { color: var(--color-muted); font-size: var(--fan-metadata-size); }
 .head strong { min-width: 0; font-size: var(--fan-item-title-size); font-weight: var(--fan-item-title-weight); overflow-wrap: anywhere; }
 .bar { display: block; height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--color-line-subtle); }

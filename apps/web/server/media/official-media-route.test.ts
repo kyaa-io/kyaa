@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { AuthError } from "@/features/auth/domain/auth-errors";
-import { createOfficialMediaHandler } from "./official-media-route";
+import { createOfficialMediaHandler, createStoredFileCheck } from "./official-media-route";
 import { readExternalVideoThumbnail } from "./external-video-thumbnail";
 vi.mock("./external-video-thumbnail", () => ({ readExternalVideoThumbnail: vi.fn(async () => null) }));
 const id = "10000000-0000-4000-8000-000000000001", asset = "20000000-0000-4000-8000-000000000002";
@@ -87,4 +87,38 @@ it("answers an empty list, not an error, when every attached photo is unreadable
   const response = await run(new Request("https://byus.test/api"), "artist");
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ items: [], nextCursor: null });
+});
+it("leaves out a readable photo whose bytes are not in the file store, and keeps the one that is", async () => {
+  const lost = "50000000-0000-4000-8000-000000000005";
+  const pathOf = (assetId: string) => `${id}/${assetId}.webp`;
+  rpc.mockImplementation(async (name: string, args: Record<string, unknown>) => {
+    if (name === "read_fan_notices") return { notices: [notice], hasMore: false };
+    if (name === "read_fan_notice") return { ...notice, body: { type: "doc", content: [
+      { type: "image", attrs: { src: `/api/content-assets/${asset}`, alt: "Stored photo" } },
+      { type: "image", attrs: { src: `/api/content-assets/${lost}`, alt: "Lost photo" } },
+    ] } };
+    if (name === "read_content_asset") return { storagePath: pathOf(String(args.p_asset_id)), mimeType: "image/webp" };
+    return {};
+  });
+  const storedFileExists = vi.fn(async (storagePath: string) => storagePath !== pathOf(lost));
+  const data = await (await createOfficialMediaHandler({ rpc, authorize, storedFileExists })(new Request("https://byus.test/api"), "artist")).json();
+  expect(data.items.map((item: { asset: { id: string } }) => item.asset.id)).toEqual([asset]);
+  expect(storedFileExists).toHaveBeenCalledWith(pathOf(lost));
+});
+it("answers each stored path once while the answer is fresh, rechecks a missing file sooner, and never hides a photo because storage was unavailable", async () => {
+  let clock = 0; const head = vi.fn(async (_path: string) => 200);
+  const exists = createStoredFileCheck(head, () => clock);
+  expect(await exists("a")).toBe(true); expect(await exists("a")).toBe(true);
+  expect(head).toHaveBeenCalledTimes(1);
+  head.mockResolvedValue(404);
+  expect(await exists("b")).toBe(false); expect(await exists("b")).toBe(false);
+  expect(head).toHaveBeenCalledTimes(2);
+  head.mockResolvedValue(200); clock = 61_000;
+  expect(await exists("b")).toBe(true); expect(await exists("a")).toBe(true);
+  expect(head).toHaveBeenCalledTimes(3);
+  head.mockResolvedValue(503);
+  expect(await exists("c")).toBe(true); expect(await exists("c")).toBe(true);
+  head.mockRejectedValue(new Error("timeout"));
+  expect(await exists("d")).toBe(true);
+  expect(head).toHaveBeenCalledTimes(6);
 });

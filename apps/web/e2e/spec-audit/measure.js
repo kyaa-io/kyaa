@@ -397,6 +397,7 @@
       el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
       const r = el.getBoundingClientRect();
       const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+      // 늘린 영역이 한쪽으로만 나가는 부품(아래로만 16px 등)도 잡도록 방향마다 모자란 만큼 전부를 끝까지 따라간다(반으로 나누지 않는다).
       const reach = (dx, dy, start, limit) => {
         let ext = 0;
         for (let d = 1; d <= limit; d += 1) {
@@ -405,10 +406,10 @@
         }
         return ext;
       };
-      const extL = r.width < min ? reach(-1, 0, { x: r.left, y: cy }, Math.ceil((min - r.width) / 2) + 2) : 0;
-      const extR = r.width < min ? reach(1, 0, { x: r.right - 1, y: cy }, Math.ceil((min - r.width) / 2) + 2) : 0;
-      const extU = r.height < min ? reach(0, -1, { x: cx, y: r.top }, Math.ceil((min - r.height) / 2) + 2) : 0;
-      const extD = r.height < min ? reach(0, 1, { x: cx, y: r.bottom - 1 }, Math.ceil((min - r.height) / 2) + 2) : 0;
+      const extL = r.width < min ? reach(-1, 0, { x: r.left, y: cy }, Math.ceil(min - r.width) + 2) : 0;
+      const extR = r.width < min ? reach(1, 0, { x: r.right - 1, y: cy }, Math.ceil(min - r.width) + 2) : 0;
+      const extU = r.height < min ? reach(0, -1, { x: cx, y: r.top }, Math.ceil(min - r.height) + 2) : 0;
+      const extD = r.height < min ? reach(0, 1, { x: cx, y: r.bottom - 1 }, Math.ceil(min - r.height) + 2) : 0;
       const effW = Math.min(min, r.width + extL + extR);
       const effH = Math.min(min, r.height + extU + extD);
       if (effW >= min - 0.5 && effH >= min - 0.5) continue;
