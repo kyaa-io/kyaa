@@ -59,7 +59,7 @@ try {
   await expect(section.getByRole('link', { name: '로그인', exact: true })).toBeVisible();
   await expect(section.getByText('덕질 스탬프 · 발급 완료', { exact: true })).toHaveCount(0);
   assert.deepEqual(errors, []);
-  checks.push({ width, participantName: '김지민', grants: minted.grants, queuedPollMs: queuedRead.at - queued.reads[0].at, mintedPollMs: mintedRead.at - queuedRead.at, reads: minted.reads, homeMissionDestination: '/kyaa-wave-fanpage?round=1&locale=ko#wave-missions', logoutClearsPreviousStamp: true, blockedExternalOrigins: [...new Set(externalRequests)] });
+  checks.push({ width, participantName: '김지민', grants: minted.grants, queuedPollMs: queuedRead.at - queued.reads[0].at, mintedPollMs: mintedRead.at - queuedRead.at, reads: minted.reads, homeMissionDestination: '/kyaa-wave-fanpage?tab=home&locale=ko#wave-missions', logoutClearsPreviousStamp: true, blockedExternalOrigins: [...new Set(externalRequests)] });
   console.log(`PASS ${width}px: one quiz grant → queued → minted via real 10s polling; home destination and logout isolation`);
   await context.close();
  }
