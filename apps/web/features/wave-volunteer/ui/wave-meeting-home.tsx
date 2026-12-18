@@ -20,9 +20,9 @@ import { volunteerCopy } from "../copy";
 import { VolunteerForm } from "./volunteer-form";
 import type { VolunteerFormState, WaveRound } from "../domain";
 import { meetingCopy } from "../meeting-copy";
-import { WAVE_ROUND_ONE_PROGRAMS, WAVE_ROUND_TWO_NOTICE, sectionId, waveApplyHref, waveBrandHref, waveMeeting, waveMeetingHref, waveMeetingOpen } from "../meetings";
+import { WAVE_PUBLIC_COMMENT_NOTICE, WAVE_ROUND_ONE_PROGRAMS, WAVE_ROUND_TWO_NOTICE, sectionId, waveApplyHref, waveBrandHref, waveMeeting, waveMeetingHref, waveMeetingOpen } from "../meetings";
 import { WaveLikeCard } from "./wave-like-card";
-import { JoinedOnly, MeetingNews, MeetingTabs, ParticipantSpace } from "./wave-meeting-parts";
+import { MeetingNews, MeetingTabs, ParticipantSpace } from "./wave-meeting-parts";
 import styles from "./wave-meeting.module.css";
 
 type Props = {
@@ -91,7 +91,7 @@ export function WaveMeetingHome({ locale, round, formState, participation, round
           </div>
         </header>
         <aside className={styles.rail}>
-          {showLike && (round === 1 ? <JoinedOnly><WaveLikeCard round={1} locale={locale} returnPath={returnPath} /></JoinedOnly> : <WaveLikeCard round={2} locale={locale} returnPath={returnPath} />)}
+          {showLike && <WaveLikeCard round={round} locale={locale} returnPath={returnPath} />}
           <OtherMeetings round={round} locale={locale} now={now} className={styles.othersRail} />
         </aside>
         <div className={styles.body}>
@@ -115,22 +115,19 @@ export function WaveMeetingHome({ locale, round, formState, participation, round
               </li>)}</ul></FanSurface>
             </>}
           </section>
-          {round === 1 && <JoinedOnly><section id={sectionId("photos")} className={styles.section} aria-label={t.media}>
+          {round === 1 && <section id={sectionId("photos")} className={styles.section} aria-label={t.media}>
             <CreatorMediaPanel slug={WAVE_FANPAGE_SLUG} locale={locale} socialLinks={socialLinks} preview />
-          </section></JoinedOnly>}
+          </section>}
           <section id={sectionId("people")} className={styles.section} aria-labelledby="wave-people-heading">
             <FanSectionHeader title={t.people} id="wave-people-heading" />
             <FanSurface as="div" appearance="list"><dl className={styles.table}>{peopleRows.map(([key, role, value]) => <div key={key} className={styles.tableRow}>
               <dt><FanText role="meta">{role}</FanText></dt><dd><FanText role="item">{value}</FanText></dd>
             </div>)}</dl></FanSurface>
           </section>
-          {round === 1 ? <JoinedOnly><section id={sectionId("news")} className={styles.section} aria-labelledby="wave-news-heading">
+          <section id={sectionId("news")} className={styles.section} aria-labelledby="wave-news-heading">
             <FanSectionHeader title={t.news} id="wave-news-heading" />
             <MeetingNews round={round} locale={locale} roundTwoNotice={roundTwoNotice} />
-          </section></JoinedOnly> : <section id={sectionId("news")} className={styles.section} aria-labelledby="wave-news-heading">
-            <FanSectionHeader title={t.news} id="wave-news-heading" />
-            <MeetingNews round={round} locale={locale} roundTwoNotice={roundTwoNotice} />
-          </section>}
+          </section>
           <section className={styles.section} aria-label={t.space}>
             {round === 1 && <FanSectionHeader title={t.space} />}
             <ParticipantSpace round={round} locale={locale} />
@@ -138,11 +135,11 @@ export function WaveMeetingHome({ locale, round, formState, participation, round
         </div>
         <OtherMeetings round={round} locale={locale} now={now} className={styles.othersMobile} />
         {round === 2 && participation && <div id={sectionId("comments")} className={styles.comments}>
-          <HomeNoticeParticipation slug={WAVE_ROUND_TWO_NOTICE} title={name} locale={locale} returnPath={returnPath} reactions={false} share={false} />
+          <HomeNoticeParticipation slug={WAVE_ROUND_TWO_NOTICE} title={name} locale={locale} returnPath={returnPath} reactions={false} share={false} guestBox />
         </div>}
-        {round === 1 && <JoinedOnly><section id={sectionId("comments")} className={styles.comments} aria-label={t.comments}>
-          <NoticeComments slug={WAVE_FANPAGE_SLUG} noticeSlug="wave-home-cheer" locale={locale} returnTo={`${returnPath}&locale=${locale}#${sectionId("comments")}`} />
-        </section></JoinedOnly>}
+        {round === 1 && <section id={sectionId("comments")} className={styles.comments} aria-label={t.comments}>
+          <NoticeComments slug={WAVE_FANPAGE_SLUG} noticeSlug={WAVE_PUBLIC_COMMENT_NOTICE} locale={locale} guestBox returnTo={`${returnPath}&locale=${locale}#${sectionId("comments")}`} />
+        </section>}
       </div>
     </FanContentContainer>
   </FanAppFrame>;

@@ -21,6 +21,7 @@ import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
 import type { AppLocale } from "@/i18n/locales";
 import { meetingCopy } from "../meeting-copy";
 import { WAVE_ROUND_TWO_NOTICE } from "../meetings";
+import { useWaveStanding } from "./wave-meeting-parts";
 import type { WaveRound } from "../domain";
 import styles from "./wave-meeting.module.css";
 
@@ -119,11 +120,16 @@ function RoundOneLike({ locale }: { locale: AppLocale }) {
   useEffect(() => subscribeFanActivityUpdates(session.ownerId ?? undefined, () => { retry(); }), [retry, session.ownerId]);
   const count = fans.state.status === "ready" ? fans.state.data.likeCount : null;
   const returnPath = `/${WAVE_FANPAGE_SLUG}?round=1&locale=${locale}`;
+  // The like itself is for checked-in participants; a signed-in reader who has not checked in is sent to the check-in instead of seeing a failed read.
+  const visitor = useWaveStanding() === "visitor";
+  const checkInHref = `/connect/kyaa-wave/participate?${new URLSearchParams({ locale, returnTo: returnPath })}`;
   return <FanSurface className={styles.like} aria-label={t.roundOneLikes} data-wave-like="">
     <div className={styles.likeCount} data-wave-like-count={count === null ? fans.state.status : "ready"}>
       <FanText role="item">{t.roundOneLikes}</FanText>
       {count !== null ? <span className={`${numberStyles.number} ${numberStyles.xl}`}><RollingNumber value={count} format={value => value.toLocaleString(locale)} initialFromZero /></span> : null}
     </div>
-    <div className={styles.likeAction}><ReactionAction slug={WAVE_FANPAGE_SLUG} locale={locale} variant="event" sourcePath={returnPath} /></div>
+    <div className={styles.likeAction}>{visitor
+      ? <FanAction size="lg" fullWidth variant="primary" href={checkInHref} leadingIcon={<FanIcon icon={ThumbsUp} size={20} />}>{t.like}</FanAction>
+      : <ReactionAction slug={WAVE_FANPAGE_SLUG} locale={locale} variant="event" sourcePath={returnPath} />}</div>
   </FanSurface>;
 }

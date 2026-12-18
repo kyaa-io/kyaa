@@ -45,6 +45,8 @@ export const WAVE_ROUND_ONE_PROGRAMS = WAVE_PROGRAMS.map(program => ({ key: prog
 
 /** The round-2 home notice's slug, used to tell its news row from round 1's. */
 export const WAVE_ROUND_TWO_NOTICE = "kyaa-wave-volunteer-2";
+/** The notice whose comment thread is the comment section of the round 1 meeting home. The Wave API lets anyone read it (server/wave/access.ts). */
+export const WAVE_PUBLIC_COMMENT_NOTICE = "wave-home-cheer";
 
 /** Anchors of the meeting home's sections; the tabs scroll to them. */
 export type MeetingSection = "info" | "photos" | "people" | "news" | "comments";

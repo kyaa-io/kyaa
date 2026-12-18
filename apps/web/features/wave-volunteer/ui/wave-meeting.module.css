@@ -91,7 +91,7 @@
   .join { width: min(100%, 320px); align-self: flex-start; }
 }
 
-/* Sign-up page: head, the "before you apply" box and the form in one column on 390; from 1024 the reading column is 720 wide and the box follows on its right. */
+/* Sign-up page: head, the "before you apply" box and the form in one column on 390; from 1024 the head and the form keep a 720 reading width and the box sits in the right rail (same place as the rail of the meeting home). */
 .apply { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--fan-section-gap); min-width: 0; }
 .applyHead { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .applyForm { min-width: 0; }
@@ -99,9 +99,9 @@
 .notices ol { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-5); }
 .notices li { overflow-wrap: anywhere; }
 @media (min-width: 1024px) {
-  .apply { grid-template-columns: minmax(0, var(--band-read)) var(--rail-md); grid-template-areas: "head notice" "form notice"; column-gap: var(--space-8); align-items: start; }
-  .applyHead { grid-area: head; }
-  .applyForm { grid-area: form; }
+  .apply { grid-template-columns: minmax(0, 1fr) var(--rail-md); grid-template-areas: "head notice" "form notice"; column-gap: var(--space-8); align-items: start; }
+  .applyHead { grid-area: head; max-width: var(--band-read); }
+  .applyForm { grid-area: form; max-width: var(--band-read); }
   .notices { grid-area: notice; position: sticky; top: calc(var(--fan-header-height) + var(--space-6)); }
 }
 

@@ -149,6 +149,52 @@ describe("Wave API access", () => {
   });
 });
 
+describe("Wave public reads for the round 1 meeting home", () => {
+  const base = `/api/celebrities/${WAVE_SLUG}`;
+  const full = { likeCount: 7, fanCount: 40, publicFanCount: 3, fans: [{ profileId: user, nickname: "participant", avatarUrl: null }] };
+  it.each([
+    `${base}/media?locale=ko`, `${base}/youtube`, `${base}/instagram`, `${base}/chzzk`,
+    `${base}/feed?locale=ko&source=official&news=notice&limit=20`, `${base}/notices/wave-home-cheer/comments?locale=ko&limit=20`,
+  ])("lets a guest read %s without touching storage", async path => {
+    const { deps, handler, run } = setup();
+    const response = await run(request(path, ""));
+    expect(response.status).toBe(200); expect(handler).toHaveBeenCalledTimes(1);
+    expect(deps.authorize).not.toHaveBeenCalled();
+  });
+  it.each([
+    `${base}/feed`, `${base}/feed?source=fans&news=notice`, `${base}/feed?source=official`, `${base}/feed?source=official&news=notice&source=fans`,
+    `${base}/posts`, `${base}/cheers`, `${base}/missions`, `${base}/programs/stamps`, `${base}/notices/wave-home-cheer`, `${base}/notices/other-notice/comments`,
+    `${base}/notices/wave-home-cheer/comments/extra`, `${base}/chzzk/post-1`, `${base}/media/extra`,
+  ])("keeps %s behind check-in", async path => {
+    const { handler, run } = setup();
+    expect((await run(request(path, ""))).status).toBe(401); expect(handler).not.toHaveBeenCalled();
+  });
+  it.each(["POST", "PUT", "PATCH", "DELETE", "HEAD"])("keeps %s of a public path behind check-in", async method => {
+    const { handler, run } = setup();
+    expect((await run(request(`${base}/notices/wave-home-cheer/comments`, "", method))).status).toBe(401);
+    expect((await run(request(`${base}/media`, "", method))).status).toBe(401);
+    expect(handler).not.toHaveBeenCalled();
+  });
+  it("gives a guest and a signed-in non-participant only the like count of fans", async () => {
+    const { deps, run } = setup();
+    const handler = vi.fn(async (_request: Request) => Response.json(full, { headers: { "content-length": "999" } }));
+    const guarded = withWaveAccess(handler, () => deps);
+    const guest = await guarded(request(`${base}/fans?locale=ko`, ""));
+    expect(guest.status).toBe(200); expect(await guest.json()).toEqual({ likeCount: 7, fanCount: 0, publicFanCount: 0, fans: [] });
+    expect(guest.headers.get("cache-control")).toBe("private, no-store");
+    deps.rpc.mockImplementation(async (name: string) => name === "is_kyaa_wave_resource" ? true : { participation: null });
+    expect(await (await guarded(request(`${base}/fans`))).json()).toEqual({ likeCount: 7, fanCount: 0, publicFanCount: 0, fans: [] });
+    deps.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "invalid"));
+    expect(await (await guarded(request(`${base}/fans`))).json()).toEqual({ likeCount: 7, fanCount: 0, publicFanCount: 0, fans: [] });
+    void run;
+  });
+  it("gives a checked-in participant the whole fans answer", async () => {
+    const { deps } = setup();
+    const guarded = withWaveAccess(vi.fn(async (_request: Request) => Response.json(full)), () => deps);
+    expect(await (await guarded(request(`${base}/fans`))).json()).toEqual(full);
+  });
+});
+
 it("wraps every exported method in the protected route inventory", () => {
   const api = resolve(process.cwd(), "app/api");
   const directories = ["celebrities/[slug]", "public/celebrities/[slug]/notices", "public/celebrities/[slug]/quiz", "posts", "post-comments", "notice-comments", "content-assets", "cheers", "fan-clips", "fan-clip-comments", "benefits", "quiz-attempts", "live-submissions", "media", "public/notice-media", "live-events/[slug]", "content-translations", "missions"];

@@ -21,16 +21,24 @@ import { participationResponseSchema } from "@/features/connect/kyaa-wave-partic
 import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import { meetingCopy } from "../meeting-copy";
-import { WAVE_ROUND_TWO_NOTICE, sectionId, waveMeetingHref, type MeetingSection } from "../meetings";
+import { WAVE_PUBLIC_COMMENT_NOTICE, WAVE_ROUND_TWO_NOTICE, sectionId, waveMeetingHref, type MeetingSection } from "../meetings";
 import type { WaveRound } from "../domain";
 import styles from "./wave-meeting.module.css";
 
-/** Whether the signed-in reader is a checked-in participant of round 1. Round 1's photos, news and comments come from APIs that answer only to participants
- * (whether other readers may see them is still open), so the meeting home shows those parts to participants only. */
-export function useWaveJoined(): boolean {
+/** Whether the signed-in reader is a checked-in participant of round 1. The fan stories of the brand home are posts by participants and come from APIs that answer only
+ * to participants, so they are drawn for participants only. (The meeting home's like count, photos, notices and comments are public: server/wave/access.ts.) */
+export type WaveStanding = "guest" | "unknown" | "joined" | "visitor";
+/** Where the reader stands: not signed in, signed in but not (yet known to be) checked in, or checked in. `unknown` covers the time the check-in is still being read. */
+export function useWaveStanding(): WaveStanding {
   const auth = useByUsAuth();
   const participation = useFanpageResource(auth.ready && auth.authenticated ? "/api/kyaa-wave/participation" : null, (value: unknown) => participationResponseSchema.parse(value));
-  return auth.authenticated && participation.state.status === "ready" && participation.state.data.participation !== null;
+  if (!auth.ready) return "unknown";
+  if (!auth.authenticated) return "guest";
+  if (participation.state.status !== "ready") return "unknown";
+  return participation.state.data.participation !== null ? "joined" : "visitor";
+}
+export function useWaveJoined(): boolean {
+  return useWaveStanding() === "joined";
 }
 export function JoinedOnly({ children }: { children: ReactNode }) {
   return useWaveJoined() ? <>{children}</> : null;
@@ -39,8 +47,7 @@ export function JoinedOnly({ children }: { children: ReactNode }) {
 /** The anchor tabs under the meeting head. They follow the reader: the tab of the section at the top of the screen is the selected one. */
 export function MeetingTabs({ round, locale }: { round: WaveRound; locale: AppLocale }) {
   const t = meetingCopy[locale === "ko" ? "ko" : "en"];
-  const joined = useWaveJoined();
-  const sections: MeetingSection[] = round === 1 ? joined ? ["info", "photos", "people", "news", "comments"] : ["info", "people"] : ["info", "people", "news", "comments"];
+  const sections: MeetingSection[] = round === 1 ? ["info", "photos", "people", "news", "comments"] : ["info", "people", "news", "comments"];
   const labels: Record<MeetingSection, string> = { info: t.tabInfo, photos: t.tabPhotos, people: t.tabPeople, news: t.tabNews, comments: t.tabComments };
   const [current, setCurrent] = useState<MeetingSection>("info");
   useEffect(() => {
@@ -60,7 +67,7 @@ export function MeetingTabs({ round, locale }: { round: WaveRound; locale: AppLo
     return () => { window.removeEventListener("scroll", onScroll); if (frame) cancelAnimationFrame(frame); };
     // `sections` is rebuilt from `round` on every render; the round is the only input.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [round, joined]);
+  }, [round]);
   const go = (section: MeetingSection) => () => {
     setCurrent(section);
     document.getElementById(sectionId(section))?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
@@ -70,8 +77,7 @@ export function MeetingTabs({ round, locale }: { round: WaveRound; locale: AppLo
 
 const parseFeed = (value: unknown) => feedPageSchema.parse(value);
 
-/** The meeting's announcements. Round 2 shows its own notice, which is public; round 1 shows the other notices of the fan page, which the feed gives only to signed-in readers
- * (a guest sees no 소식 section content: whether non-participants may read round 1's news is still open). */
+/** The meeting's announcements. Round 2 shows its own notice; round 1 shows the official notices of the fan page. Both are public. */
 export function MeetingNews({ round, locale, roundTwoNotice }: { round: WaveRound; locale: AppLocale; roundTwoNotice: { title: string; publishedAt: string; likeCount: number; commentCount: number } | null }) {
   const t = meetingCopy[locale === "ko" ? "ko" : "en"];
   const feed = useCommunityResource(round === 1 ? `/api/celebrities/${WAVE_FANPAGE_SLUG}/feed?locale=${toContentLocale(locale)}&source=official&news=notice&limit=20` : null, parseFeed, true, false, false, true);
@@ -84,7 +90,7 @@ export function MeetingNews({ round, locale, roundTwoNotice }: { round: WaveRoun
   }
   if (feed.state.status === "error") return <FanText role="meta">{feed.state.code === "UNAUTHENTICATED" || feed.state.code === "FAN_WEB_FORBIDDEN" ? t.newsEmpty : t.newsFailed} {feed.state.code === "UNAUTHENTICATED" ? null : <FanAction variant="text" onClick={feed.retry}>{t.retry}</FanAction>}</FanText>;
   if (feed.state.status !== "ready") return null;
-  const items = feed.state.data.items.filter(item => item.kind === "notice");
+  const items = feed.state.data.items.filter(item => item.kind === "notice" && item.slug !== WAVE_PUBLIC_COMMENT_NOTICE);
   if (!items.length) return <FanText role="meta">{t.newsEmpty}</FanText>;
   return <FanSurface as="div" appearance="list" className={styles.newsRows}>
     {items.map(item => item.kind === "notice" ? <FanPostRow key={item.id} href={`/c/${WAVE_FANPAGE_SLUG}/notices/${item.slug}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`} locale={locale} title={item.title} thumbnail={feedItemThumbnail(item)} notice commentCount={item.commentCount} likes={item.likeCount} views={item.viewCount} author="kyaa" time={item.publishedAt} density="home" /> : null)}

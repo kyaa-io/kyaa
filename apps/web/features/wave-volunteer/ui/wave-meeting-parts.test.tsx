@@ -15,27 +15,34 @@ import { JoinedOnly, MeetingTabs, ParticipantSpace } from "./wave-meeting-parts"
 afterEach(() => { cleanup(); mocks.auth = { ready: true, authenticated: false }; mocks.participation = { status: "loading" }; });
 const joined = () => { mocks.auth = { ready: true, authenticated: true }; mocks.participation = { status: "ready", data: { participation: { displayName: "a" } } }; };
 
-describe("round 1 participant-only parts", () => {
+describe("participants-only parts (brand home fan stories)", () => {
   it("hides them from a guest and from a signed-in reader who has not checked in", () => {
-    const { rerender } = render(<JoinedOnly><p>photos</p></JoinedOnly>);
-    expect(screen.queryByText("photos")).toBeNull();
+    const { rerender } = render(<JoinedOnly><p>stories</p></JoinedOnly>);
+    expect(screen.queryByText("stories")).toBeNull();
     mocks.auth = { ready: true, authenticated: true }; mocks.participation = { status: "ready", data: { participation: null } };
-    rerender(<JoinedOnly><p>photos</p></JoinedOnly>);
-    expect(screen.queryByText("photos")).toBeNull();
+    rerender(<JoinedOnly><p>stories</p></JoinedOnly>);
+    expect(screen.queryByText("stories")).toBeNull();
   });
   it("shows them to a checked-in participant", () => {
     joined();
-    render(<JoinedOnly><p>photos</p></JoinedOnly>);
-    expect(screen.getByText("photos")).toBeTruthy();
+    render(<JoinedOnly><p>stories</p></JoinedOnly>);
+    expect(screen.getByText("stories")).toBeTruthy();
   });
-  it("lists only the sections the reader can reach in the tabs", () => {
+});
+
+describe("meeting tabs", () => {
+  it("lists every public section of round 1 to a guest, a non-participant and a participant alike", () => {
+    const all = ["정보", "사진", "함께하는 사람", "소식", "댓글"];
     const { rerender } = render(<MeetingTabs round={1} locale="ko" />);
-    expect(screen.getAllByRole("button").map(button => button.textContent)).toEqual(["정보", "함께하는 사람"]);
+    expect(screen.getAllByRole("button").map(button => button.textContent)).toEqual(all);
+    mocks.auth = { ready: true, authenticated: true }; mocks.participation = { status: "ready", data: { participation: null } };
+    rerender(<MeetingTabs round={1} locale="ko" />);
+    expect(screen.getAllByRole("button").map(button => button.textContent)).toEqual(all);
     joined();
     rerender(<MeetingTabs round={1} locale="ko" />);
-    expect(screen.getAllByRole("button").map(button => button.textContent)).toEqual(["정보", "사진", "함께하는 사람", "소식", "댓글"]);
+    expect(screen.getAllByRole("button").map(button => button.textContent)).toEqual(all);
   });
-  it("keeps round 2's tabs the same for everyone", () => {
+  it("keeps round 2's tabs", () => {
     render(<MeetingTabs round={2} locale="ko" />);
     expect(screen.getAllByRole("button").map(button => button.textContent)).toEqual(["정보", "함께하는 사람", "소식", "댓글"]);
   });
