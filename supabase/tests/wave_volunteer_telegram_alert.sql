@@ -3,9 +3,9 @@ select current_database()='byus_clean' as is_disposable_clean_db \gset
 begin;
 
 -- Sample values only. Three new applications, oldest first.
-select public.submit_wave_volunteer_application('a1000000-0000-4000-8000-000000000001','ko','첫째 시험','+821000000001','alert1@example.com','시험 소속 1',true,true,repeat('1',64),repeat('a',64));
+select public.submit_wave_volunteer_application('a1000000-0000-4000-8000-000000000001','ko','첫째 시험','+821000000001','alert1@example.com','시험 소속 1',true,true,repeat('1',64),repeat('a',64),30000);
 select public.submit_wave_volunteer_application('a1000000-0000-4000-8000-000000000002','ko','둘째 시험','+821000000002','alert2@example.com','시험 소속 2',false,true,repeat('2',64),repeat('b',64));
-select public.submit_wave_volunteer_application('a1000000-0000-4000-8000-000000000003','en','Third Test','+821000000003','alert3@example.com','Test Org 3',true,true,repeat('3',64),repeat('c',64));
+select public.submit_wave_volunteer_application('a1000000-0000-4000-8000-000000000003','en','Third Test','+821000000003','alert3@example.com','Test Org 3',true,true,repeat('3',64),repeat('c',64),50000);
 update public.wave_volunteer_applications set created_at=now()-interval '3 minutes' where id='a1000000-0000-4000-8000-000000000001';
 update public.wave_volunteer_applications set created_at=now()-interval '2 minutes' where id='a1000000-0000-4000-8000-000000000002';
 update public.wave_volunteer_applications set created_at=now()-interval '1 minute' where id='a1000000-0000-4000-8000-000000000003';

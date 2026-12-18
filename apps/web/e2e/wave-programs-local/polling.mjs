@@ -19,7 +19,7 @@ try {
   await page.goto(`${harness.baseURL}/kyaa-wave-fanpage?locale=ko&polling=1`);
   await expect(page.getByRole('link', { name: '덕질 진행', exact: true })).toBeVisible();
   await page.getByRole('link', { name: '덕질 진행', exact: true }).click();
-  await expect(page).toHaveURL((url) => url.pathname === '/kyaa-wave-fanpage' && url.searchParams.get('round') === '1' && url.searchParams.get('locale') === 'ko' && url.hash === '#wave-missions');
+  await expect(page).toHaveURL((url) => url.pathname === '/kyaa-wave-fanpage' && url.searchParams.get('tab') === 'home' && url.searchParams.get('locale') === 'ko' && url.hash === '#wave-missions');
   const section = page.locator('#wave-missions');
   await expect(section.getByRole('heading', { name: '덕질 진행', exact: true })).toBeVisible();
   const quiz = section.locator('li').filter({ has: page.getByText('퀴즈 정답 보너스', { exact: true }) });
