@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import { useEffect, useState, type ReactNode } from "react";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import { FanSectionHeader } from "@/components/fan-ui/fan-heading";
 import { FanSurface } from "@/components/fan-ui/fan-surface";
