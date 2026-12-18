@@ -8,8 +8,13 @@ const wide = css.slice(css.indexOf("@media (min-width:48rem) {\n  .body img:not(
 
 it("caps notice body pictures at the reading width from 768px without cropping", () => {
   expect(wide).toMatch(/\.body img:not\(\[data-shape\], a \*\) \{ width:auto; max-width:min\(100%, var\(--band-read\)\); max-height:70vh; \}/);
-  expect(wide).toMatch(/\.body img\[src\^="\/images\/notices\/"\]:not\(\[data-shape\], a \*\) \{ max-height:calc\(var\(--band-read\) \* 9 \/ 16\); \}/);
+  expect(wide).toMatch(/\.body img\[src\^="\/images\/notices\/"\]:not\(\[src\^="\/images\/notices\/ig-"\], \[data-shape\], a \*\) \{ max-height:calc\(var\(--band-read\) \* 9 \/ 16\); \}/);
   expect(css).not.toMatch(/21 \/ 9|object-fit:\s*cover/);
+});
+
+it("keeps the 405 illustration height off creator Instagram photos (ig-*) saved in the same folder", () => {
+  const rule = wide.split("\n").find(line => line.includes('img[src^="/images/notices/"]'));
+  expect(rule).toContain('[src^="/images/notices/ig-"]');
 });
 
 it("leaves portrait, tall guide and link-card pictures to their own rules", () => {
