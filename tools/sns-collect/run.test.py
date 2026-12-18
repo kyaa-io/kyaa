@@ -11,6 +11,7 @@ class RunnerTest(unittest.TestCase):
             for target in ['dev', 'prod']:
                 (root / (target + '.secret')).write_text('private-test-key-' + target)
                 for name in ['youtube', 'chzzk']: (root / (name + '-followers-' + target + '.last-success')).touch()  # no network call from the test
+                for name in ['youtube-shorts', 'brand-shop']: (root / (name + '-' + target + '.last-success')).touch()
             env = dict(os.environ, HOME=tmp, PATH=str(bin) + ':' + os.environ['PATH'])
             def run(config, **extra):
                 (root / 'config.json').write_text(json.dumps(config))

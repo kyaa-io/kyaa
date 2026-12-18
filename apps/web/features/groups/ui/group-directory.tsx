@@ -172,7 +172,7 @@ export function GroupDirectory({locale,initialOwned=false,banners=[],sidebarBann
     const badge = event
       ? <FanTag tone="fan" className={motionStyles.eventBlink}>{liveEventLabel(locale)}</FanTag>
       : challenge ? <FanTag tone="fan"><span aria-label={rankingsText(locale, "jjTag")}>{challengeBadge[locale]}</span></FanTag> : undefined;
-    return <FanEntityCard key={page.id} size="tile" href={groupHref(page, locale)} image={{ src: page.imageUrl, slug: page.slug }} name={page.name} kind={page.kind} locale={locale} newBadge={isFan && page.isNew === true && !badge} badge={badge} verified={verified}/>;
+    return <FanEntityCard key={page.id} size="tile" href={groupHref(page, locale)} image={{ src: page.imageUrl, slug: page.slug }} name={page.name} kind={page.kind} locale={locale} newBadge={(isFan || page.kind === "brand") && page.isNew === true && !badge} badge={badge} verified={verified}/>;
   };
   const applyKind=nonFanType?'brand':'fan';
   const applyLabel=nonFanType?groupApplyText(locale,'brandPageApply'):t.apply;

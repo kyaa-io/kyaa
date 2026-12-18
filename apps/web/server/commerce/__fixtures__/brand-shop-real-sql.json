@@ -1,0 +1,64 @@
+{
+ "_source": "Real SQL output: local disposable transaction (FLENO-SHOP-MIRROR-1218), supabase/migrations/20270120275000_brand_shop_products.sql, rolled back. Store and names are example data.",
+ "sources": [
+  {
+   "id": "b0000000-0000-4000-8000-000000000001",
+   "listPath": "/category/shop/24/",
+   "platform": "cafe24",
+   "storeUrl": "https://shop.example.com/"
+  }
+ ],
+ "baseline": {
+  "created": 2,
+  "updated": 0,
+  "received": 2,
+  "succeeded": true,
+  "unchanged": 0,
+  "withdrawn": 0
+ },
+ "ingest": {
+  "created": 1,
+  "updated": 2,
+  "received": 3,
+  "succeeded": true,
+  "unchanged": 0,
+  "withdrawn": 0
+ },
+ "shop": {
+  "products": [
+   {
+    "id": "107",
+    "url": "https://shop.example.com/product/item-107/107/",
+    "name": "CASHMERE BLEND KNIT - IVORY",
+    "isNew": true,
+    "price": "289,000원",
+    "soldOut": false,
+    "imageUrl": "https://shop.example.com/web/product/medium/202412/107.jpg"
+   },
+   {
+    "id": "106",
+    "url": "https://shop.example.com/product/item-106/106/",
+    "name": "RWS WOOL ECO CROP JACKET - BLACK",
+    "isNew": false,
+    "price": "765,000원",
+    "soldOut": false,
+    "imageUrl": "https://shop.example.com/web/product/medium/202412/106.jpg"
+   },
+   {
+    "id": "105",
+    "url": "https://shop.example.com/product/item-105/105/",
+    "name": "SIGNATURE WOOL STITCH PIN TUCK FLARE SLACKS -  BROWN",
+    "isNew": false,
+    "price": "812,000원",
+    "soldOut": true,
+    "imageUrl": "https://shop.example.com/web/product/medium/202412/105.jpg"
+   }
+  ],
+  "storeUrl": "https://shop.example.com/",
+  "syncedAt": "2026-12-18T12:23:19.436942+09:00"
+ },
+ "failed": {
+  "succeeded": false
+ },
+ "none": null
+}
