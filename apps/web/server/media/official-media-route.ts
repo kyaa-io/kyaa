@@ -21,7 +21,11 @@ export function createOfficialMediaHandler(deps: Pick<FanpageDependencies, "auth
       const page = checked(z.object({ notices: z.array(noticeSchema.omit({ body: true })), hasMore: z.boolean() }), await deps.rpc("read_fan_notices", { p_app_user_id, p_slug: slug, p_locale, p_before: cursor?.at ?? null, p_before_id: cursor?.id ?? null, p_limit: 10, p_before_pinned: cursor?.pinned ?? null }));
       // Every detail rechecks current membership and visibility; list authorization alone is insufficient.
       const media = await Promise.all(page.notices.map(async summary => { const raw = await deps.rpc("read_fan_notice", { p_app_user_id, p_slug: slug, p_notice_slug: summary.slug, p_locale }); return raw === null ? [] : noticeMedia(checked(noticeSchema, raw), slug); }));
-      const items = media.flat();
+      // A photo is listed only when the file route would hand it to this reader: the same stored read answers 404 for an attachment that was deleted, never
+      // attached to the notice, or hidden from the reader, and a gallery card for it could only show a broken image.
+      const attached = media.flat();
+      const readable = await Promise.all(attached.map(async item => item.asset === null || (await deps.rpc("read_content_asset", { p_app_user_id, p_asset_id: item.asset.id })) !== null));
+      const items = attached.filter((_, index) => readable[index]);
       const videos = items.filter(item => item.kind === "videos");
       const covers = videos.length ? checked(z.record(z.string(), z.string().regex(/^\/api\/public\/notice-media\/[0-9a-f-]{36}\?variant=thumbnail$/)), await deps.rpc("read_public_video_thumbnails", { p_hrefs: videos.map(item => item.href) })) : {};
       for (const item of items) if (item.kind === "videos" && covers[item.href]) item.image = covers[item.href]!;
