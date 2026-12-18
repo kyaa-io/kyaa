@@ -72,9 +72,9 @@ export function createVolunteerHandler(deps: { repository: Pick<VolunteerReposit
       const hash = (purpose: string, value: string) => createHmac("sha256", deps.secret).update(`wave-volunteer-v1:${purpose}:${value}`).digest("hex");
       await deps.repository.submit({
         p_id: input.idempotencyKey, p_locale: input.locale, p_name: input.name, p_phone_e164: input.phone, p_email: input.email,
-        p_affiliation: input.affiliation, p_sponsor_intent: input.sponsorIntent, p_consent: input.consent,
+        p_affiliation: input.affiliation, p_sponsor_intent: input.sponsorIntent, p_sponsor_amount: input.sponsorAmount, p_consent: input.consent,
         p_ip_hash: hash("ip", normalizedClientIp(request, deps.vercel, deps.aws)),
-        p_payload_hash: hash("payload", JSON.stringify([input.locale, input.name, input.phone, input.email, input.affiliation, input.sponsorIntent, input.consent])),
+        p_payload_hash: hash("payload", JSON.stringify([input.locale, input.name, input.phone, input.email, input.affiliation, input.sponsorIntent, input.sponsorAmount, input.consent])),
       });
       deps.afterAccepted?.();
       return Response.json({ status: "accepted" }, { status: 202, headers: { "cache-control": "no-store" } });

@@ -35,7 +35,7 @@ describe("Wave mission progress", () => {
     expect(screen.queryByRole("link", { name: "게시판 자기소개" })).toBeNull();
     expect(screen.queryByRole("link", { name: "체크인 완료" })).toBeNull();
     expect(screen.getByRole("link", { name: "WAVE 홈 응원" })).not.toHaveAttribute("data-outbound-kind");
-    expect(screen.getByRole("link", { name: "WAVE 홈 응원" })).toHaveAttribute("href", "/kyaa-wave-fanpage?round=1&locale=ja#wave-home-cheer");
+    expect(screen.getByRole("link", { name: "WAVE 홈 응원" })).toHaveAttribute("href", "/kyaa-wave-fanpage?tab=home&locale=ja#wave-home-cheer");
   });
   it("counts only catalog missions explicitly completed, without counting duplicate records twice", () => {
     render(<WaveMissionsHome locale="ko" progress={[

@@ -3,7 +3,7 @@ vi.mock("server-only", () => ({}));
 import { createVolunteerHandler, createVolunteerRepository, readVolunteerFormState } from "./volunteer-route";
 
 // Sample values only; no real applicant data.
-const input = { idempotencyKey: "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA", locale: "ko", name: "시험 이름", phone: "010-1234-5678", email: "TEST@example.com", affiliation: "시험 소속", sponsorIntent: true, consent: true };
+const input = { idempotencyKey: "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA", locale: "ko", name: "시험 이름", phone: "010-1234-5678", email: "TEST@example.com", affiliation: "시험 소속", sponsorIntent: true, sponsorAmount: 50000, consent: true };
 const request = (body: unknown = input, headers: Record<string, string> = {}) => new Request("https://kyaa.io/api/kyaa-wave/volunteer", {
   method: "POST", headers: { origin: "https://kyaa.io", "content-type": "application/json", "x-vercel-forwarded-for": "192.0.2.1", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body),
 });
@@ -16,7 +16,7 @@ describe("kyaa wave volunteer application API", () => {
     expect(response.status).toBe(202);
     expect(await response.json()).toEqual({ status: "accepted" });
     const args = submit.mock.calls[0][0];
-    expect(args).toMatchObject({ p_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", p_locale: "ko", p_name: "시험 이름", p_phone_e164: "+821012345678", p_email: "test@example.com", p_affiliation: "시험 소속", p_sponsor_intent: true, p_consent: true });
+    expect(args).toMatchObject({ p_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", p_locale: "ko", p_name: "시험 이름", p_phone_e164: "+821012345678", p_email: "test@example.com", p_affiliation: "시험 소속", p_sponsor_intent: true, p_sponsor_amount: 50000, p_consent: true });
     expect(args.p_ip_hash).toMatch(/^[0-9a-f]{64}$/);
     expect(args.p_payload_hash).toMatch(/^[0-9a-f]{64}$/);
   });
@@ -39,8 +39,8 @@ describe("kyaa wave volunteer application API", () => {
   });
   it("accepts the No answer and an 80-character name", async () => {
     const { submit, handle } = setup();
-    expect((await handle(request({ ...input, sponsorIntent: false, name: "가".repeat(80) }))).status).toBe(202);
-    expect(submit.mock.calls[0][0]).toMatchObject({ p_sponsor_intent: false });
+    expect((await handle(request({ ...input, sponsorIntent: false, sponsorAmount: null, name: "가".repeat(80) }))).status).toBe(202);
+    expect(submit.mock.calls[0][0]).toMatchObject({ p_sponsor_intent: false, p_sponsor_amount: null });
   });
   it("rejects other origins and cross-site posts", async () => {
     const { handle } = setup();

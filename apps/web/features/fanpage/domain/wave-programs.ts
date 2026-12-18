@@ -11,9 +11,9 @@ export const WAVE_PROGRAMS = [
   { key: "community-starts", name: "Community Starts with Kyaa Wave" },
 ] as const;
 export const waveProgramStampsSchema = z.object({ stamps: z.array(z.object({ program: waveProgramKeySchema, earnedAt: z.iso.datetime({ offset: true }) }).strict()).max(3) }).strict().refine(value => new Set(value.stamps.map(stamp => stamp.program)).size === value.stamps.length);
-/** Round 1 home (the checked-in fan page). `/kyaa-wave-fanpage` alone opens the round hub, so links back into round 1 carry `round=1`. */
+/** The participant space (the checked-in fan page of round 1). `/kyaa-wave-fanpage` alone is the brand home and `?round=1` the public meeting home, so the space carries `tab=home`. */
 export function waveRoundOneHref(locale: AppLocale, anchor = "") {
-  return `/${WAVE_FANPAGE_SLUG}?round=1&locale=${locale}${anchor}`;
+  return `/${WAVE_FANPAGE_SLUG}?tab=home&locale=${locale}${anchor}`;
 }
 export function waveProgramHref(program: WaveProgramKey, locale: AppLocale) {
   return `/${WAVE_FANPAGE_SLUG}/programs/${program}?locale=${locale}`;

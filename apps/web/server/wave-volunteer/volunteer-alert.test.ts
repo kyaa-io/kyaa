@@ -100,7 +100,7 @@ describe("kyaa wave volunteer Telegram alert", () => {
 });
 
 describe("volunteer handler alert hook", () => {
-  const input = { idempotencyKey: "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA", locale: "ko", name: "시험 이름", phone: "010-1234-5678", email: "TEST@example.com", affiliation: "시험 소속", sponsorIntent: true, consent: true };
+  const input = { idempotencyKey: "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA", locale: "ko", name: "시험 이름", phone: "010-1234-5678", email: "TEST@example.com", affiliation: "시험 소속", sponsorIntent: true, sponsorAmount: 35000, consent: true };
   const request = (body: unknown) => new Request("https://kyaa.io/api/kyaa-wave/volunteer", { method: "POST", headers: { origin: "https://kyaa.io", "content-type": "application/json", "x-vercel-forwarded-for": "192.0.2.1" }, body: JSON.stringify(body) });
 
   it("runs after an accepted application and not after a refused one", async () => {

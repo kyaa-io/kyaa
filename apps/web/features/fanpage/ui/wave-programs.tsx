@@ -22,6 +22,7 @@ import { waveMissionsCopy } from "@/i18n/catalogs/features__fanpage__wave-missio
 import { OriginalAwareText } from "@/features/content-safety/ui/original-content";
 import { WAVE_FANPAGE_SLUG, WAVE_PROGRAMS, waveProgramHref, waveProgramStampsSchema, waveRoundOneHref, type WaveProgramKey } from "../domain/wave-programs";
 import { waveMissionProgressSchema } from "../domain/wave-missions";
+import { waveMeetingHref } from "@/features/wave-volunteer/meetings";
 import { useFanpageResource } from "./use-fanpage-resource";
 import { useCommunityResource } from "./use-community-resource";
 import { NoticeComments } from "./notice-comments";
@@ -96,7 +97,7 @@ export function WaveProgramPage({ locale, program }: { locale: AppLocale; progra
   // External program copy stays in its original language across locales.
   const notice = useCommunityResource(`/api/celebrities/${WAVE_FANPAGE_SLUG}/notices/${program}?locale=ko`, parseNotice);
   return <FanAppFrame locale={locale} mainId="wave-program-main"><FanContentContainer as="main" id="wave-program-main" className={styles.detail} tabIndex={-1}>
-    <Link className={styles.back} href={waveRoundOneHref(locale) as Route}><ArrowLeft size={18} aria-hidden="true" />{copy.back}</Link>
+    <Link className={styles.back} href={waveMeetingHref(1, locale) as Route}><ArrowLeft size={18} aria-hidden="true" />{copy.back}</Link>
     <WaveNavigation locale={locale} active={program === "live-insight" ? "insight" : undefined} />
     <h1 className={styles.title}><OriginalAwareText text={selected.name} locale={locale} /></h1><p className={styles.intro}><time dateTime="2026-10-22">2026. 10. 22.</time> · Dragon Hill Lodge</p>
     <div className={styles.home}><div className={styles.main}>

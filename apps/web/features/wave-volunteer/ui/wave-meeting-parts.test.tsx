@@ -1,0 +1,73 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  auth: { ready: true, authenticated: false } as { ready: boolean; authenticated: boolean },
+  participation: { status: "loading" } as { status: string; data?: unknown },
+}));
+vi.mock("@/features/auth/client/cognito-auth", () => ({ useByUsAuth: () => mocks.auth }));
+vi.mock("@/features/fanpage/ui/use-fanpage-resource", () => ({ useFanpageResource: () => ({ state: mocks.participation, retry: vi.fn() }) }));
+vi.mock("@/features/fanpage/ui/use-community-resource", () => ({ useCommunityResource: () => ({ state: { status: "loading" }, retry: vi.fn() }) }));
+vi.mock("@/components/login-href", () => ({ fanLoginHref: (_locale: string, returnTo: string) => `/login?returnTo=${encodeURIComponent(returnTo)}` }));
+
+import { JoinedOnly, MeetingTabs, ParticipantSpace } from "./wave-meeting-parts";
+
+afterEach(() => { cleanup(); mocks.auth = { ready: true, authenticated: false }; mocks.participation = { status: "loading" }; });
+const joined = () => { mocks.auth = { ready: true, authenticated: true }; mocks.participation = { status: "ready", data: { participation: { displayName: "a" } } }; };
+
+describe("round 1 participant-only parts", () => {
+  it("hides them from a guest and from a signed-in reader who has not checked in", () => {
+    const { rerender } = render(<JoinedOnly><p>photos</p></JoinedOnly>);
+    expect(screen.queryByText("photos")).toBeNull();
+    mocks.auth = { ready: true, authenticated: true }; mocks.participation = { status: "ready", data: { participation: null } };
+    rerender(<JoinedOnly><p>photos</p></JoinedOnly>);
+    expect(screen.queryByText("photos")).toBeNull();
+  });
+  it("shows them to a checked-in participant", () => {
+    joined();
+    render(<JoinedOnly><p>photos</p></JoinedOnly>);
+    expect(screen.getByText("photos")).toBeTruthy();
+  });
+  it("lists only the sections the reader can reach in the tabs", () => {
+    const { rerender } = render(<MeetingTabs round={1} locale="ko" />);
+    expect(screen.getAllByRole("button").map(button => button.textContent)).toEqual(["정보", "함께하는 사람"]);
+    joined();
+    rerender(<MeetingTabs round={1} locale="ko" />);
+    expect(screen.getAllByRole("button").map(button => button.textContent)).toEqual(["정보", "사진", "함께하는 사람", "소식", "댓글"]);
+  });
+  it("keeps round 2's tabs the same for everyone", () => {
+    render(<MeetingTabs round={2} locale="ko" />);
+    expect(screen.getAllByRole("button").map(button => button.textContent)).toEqual(["정보", "함께하는 사람", "소식", "댓글"]);
+  });
+});
+
+describe("participant space", () => {
+  it("locks every round-1 row for a guest and sends them to log in", () => {
+    render(<ParticipantSpace round={1} locale="ko" />);
+    const rows = screen.getAllByRole("link");
+    expect(rows).toHaveLength(5);
+    expect(rows.every(row => row.getAttribute("href")?.startsWith("/login"))).toBe(true);
+    expect(rows.every(row => row.getAttribute("aria-label")?.endsWith("잠김"))).toBe(true);
+  });
+  it("opens the rows for a participant", () => {
+    joined();
+    render(<ParticipantSpace round={1} locale="ko" />);
+    const rows = screen.getAllByRole("link");
+    expect(rows.map(row => row.getAttribute("aria-label"))).toEqual(["자기소개", "친구", "Live 방송", "응모", "덕질 진행"]);
+    expect(rows.every(row => row.getAttribute("href")?.startsWith("/kyaa-wave-fanpage"))).toBe(true);
+  });
+  it("sends a signed-in reader who has not checked in to the check-in", () => {
+    mocks.auth = { ready: true, authenticated: true }; mocks.participation = { status: "ready", data: { participation: null } };
+    render(<ParticipantSpace round={1} locale="ko" />);
+    expect(screen.getAllByRole("link").every(row => row.getAttribute("href")?.startsWith("/connect/kyaa-wave/participate"))).toBe(true);
+  });
+  it("is one locked row on round 2, a link only for guests", () => {
+    const { unmount } = render(<ParticipantSpace round={2} locale="ko" />);
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    unmount();
+    joined();
+    render(<ParticipantSpace round={2} locale="ko" />);
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByLabelText("참가자 공간, 잠김")).toBeTruthy();
+  });
+});
