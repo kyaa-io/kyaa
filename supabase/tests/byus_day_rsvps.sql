@@ -161,4 +161,16 @@ do $$begin
   if exists(select 1 from public.byus_day_rsvps where id='ba000000-0000-4000-8000-000000000031') or exists(select 1 from public.byus_day_rsvp_idempotency where id='ba000000-0000-4000-8000-000000000031') then raise exception 'submit/outbox was not atomic'; end if;
 end$$;
 
+-- The resident number can be destroyed (set to NULL) while name and phone stay; bad formats are still refused.
+do $$begin
+  update public.byus_day_rsvps set resident_registration_number_encrypted=null where id='ba000000-0000-4000-8000-000000000021';
+  if not exists(select 1 from public.byus_day_rsvps where id='ba000000-0000-4000-8000-000000000021' and resident_registration_number_encrypted is null and korean_name='비활성' and phone_e164='+821000000021') then
+    raise exception 'resident number could not be cleared while keeping name and phone';
+  end if;
+  begin
+    update public.byus_day_rsvps set resident_registration_number_encrypted='not-an-envelope' where id='ba000000-0000-4000-8000-000000000021';
+    raise exception 'malformed resident number envelope was accepted';
+  exception when check_violation then null; end;
+end$$;
+
 rollback;

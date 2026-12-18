@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { getCountries } from "libphonenumber-js";
 import { ByusDayScreen } from "@/features/connect/byus-day-screen";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,10 +17,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function ByusDayPage() {
-  const locale = (await headers()).get("x-byus-locale") === "ko" ? "ko" : "en";
-  // Keep the server's country names: browser ICU versions can use different labels.
-  const names = new Intl.DisplayNames([locale], { type: "region" });
-  const countries = getCountries().map(code => ({ code, name: names.of(code) ?? code })).sort((a, b) => a.name.localeCompare(b.name, locale));
-  return <ByusDayScreen staffCountries={countries} />;
+export default function ByusDayPage() {
+  return <ByusDayScreen staff />;
 }

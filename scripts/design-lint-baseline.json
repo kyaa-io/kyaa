@@ -8785,11 +8785,6 @@
    "N25|import lucide-react": 1,
    "S8|primary FanAction": 6
   },
-  "apps/web/features/connect/resident-registration-number-field.tsx": {
-   "C1|<button>": 1,
-   "C3|<input>": 1,
-   "N25|import lucide-react": 1
-  },
   "apps/web/features/connect/runmusic-screen.module.css": {
    "D1|font-size: 16px": 7,
    "D1|font-size: 20px": 2,
@@ -8849,16 +8844,6 @@
    "N25|import lucide-react": 1,
    "N25|strokeWidth 3": 1,
    "S8|primary FanAction": 6
-  },
-  "apps/web/features/connect/staff-rsvp-form.tsx": {
-   "C1|<button>": 3,
-   "C2|<h2>": 1,
-   "C2|<h3>": 2,
-   "C3|<input>": 2,
-   "C3|<select>": 1,
-   "N11|disabled without reason": 1,
-   "N22|<li> without data-row": 6,
-   "N25|import lucide-react": 1
   },
   "apps/web/features/content-safety/ui/authenticated-media.tsx": {
    "C4|style={{ aspectRatio: `${asset.width": 1
