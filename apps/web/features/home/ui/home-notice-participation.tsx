@@ -16,6 +16,7 @@ import { useContentMutation } from "@/features/content-safety/ui/use-content-mut
 import { CommentComposer } from "@/features/fan-posts/ui/fan-post-detail";
 import { PostReactions, applyReaction, type PostReactionChoice, type PostReactionState } from "@/features/fan-posts/ui/post-reactions";
 import { PostShareAction } from "@/features/fan-posts/ui/post-share-action";
+import { WAVE_ROUND_TWO_NOTICE } from "@/features/wave-volunteer/meetings";
 import { postReactionCopy } from "@/features/fan-posts/ui/post-reaction-copy";
 import { GuestCommentBox } from "@/features/fan-posts/ui/guest-comment-box";
 import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
@@ -79,7 +80,7 @@ function Participation({ slug, title, locale, returnPath, reactions = true, shar
   }
   const error = mutation.error || (invalidResponse ? copy.failed : "");
   const actions = <div className={styles.actions}>
-      {reactions && reaction && <PostReactions {...reaction} locale={locale} busy={mutation.busy || !auth.ready} loginHref={auth.ready && !auth.authenticated ? loginHref : undefined} onChange={choice => void react(choice)} />}
+      {reactions && reaction && <PostReactions {...reaction} likeOnly={slug === WAVE_ROUND_TWO_NOTICE} locale={locale} busy={mutation.busy || !auth.ready} loginHref={auth.ready && !auth.authenticated ? loginHref : undefined} onChange={choice => void react(choice)} />}
       {share && <PostShareAction title={title} locale={locale} contentType="notice" />}
     </div>;
   return <section className={styles.participation} data-home-notice-participation="">

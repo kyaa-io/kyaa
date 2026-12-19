@@ -3,6 +3,7 @@ import { z } from "zod";
 import { celebritySlugSchema } from "@/features/fanpage/domain/community";
 import { postReactionInputSchema } from "@/features/fan-posts/domain/content";
 import { homeNoticeParticipationSchema, homeNoticeCommentSchema, homeNoticeCommentInputSchema, homeNoticeCommentWriteSchema } from "@/features/home/domain/home-notice-participation";
+import { WAVE_ROUND_TWO_NOTICE } from "@/features/wave-volunteer/meetings";
 import { boundedJson } from "@/server/certification/certification-http";
 import { contentFailure } from "@/server/fan-posts/routes";
 import { fanpageJson, type FanpageDependencies } from "@/server/fanpage/routes";
@@ -48,6 +49,8 @@ export function createHomeNoticeParticipationHandlers(deps: Pick<FanpageDependen
       const appUserId = await owner(request);
       const input = postReactionInputSchema.parse(await boundedJson(request, 8192));
       const reaction = "reaction" in input ? input.reaction : input.liked ? "like" : "none";
+      // kyaa wave round 2: one like is one donation degree, so this notice takes a like and never gives it back (or swaps it for a dislike).
+      if (slug === WAVE_ROUND_TWO_NOTICE && reaction !== "like") throw new Error("FAN_WEB_CONFLICT");
       const result = await deps.rpc("set_home_notice_reaction", { p_slug: slug, p_app_user_id: appUserId, p_reaction: reaction });
       return fanpageJson(checked(homeNoticeParticipationSchema, result));
     }),

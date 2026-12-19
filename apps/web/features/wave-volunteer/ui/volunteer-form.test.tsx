@@ -56,16 +56,32 @@ describe("volunteer form", () => {
     expect(url).toBe("/api/kyaa-wave/volunteer");
     expect(JSON.parse(init.body)).toMatchObject({ locale: "ko", name: valid.name, phone: valid.phone, email: valid.email, affiliation: valid.affiliation, sponsorIntent: true, sponsorAmount: 50000, consent: true });
   });
-  it("keeps the amount box off and empty while the answer is no", () => {
+  it("sends no amount when the answer is no", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: "accepted" }), { status: 202 })); vi.stubGlobal("fetch", fetchMock);
     render(<VolunteerForm locale="ko" state="open" />);
-    const box = screen.getByLabelText(ko.sponsorAmount) as HTMLInputElement;
-    expect(box.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText(ko.name), { target: { value: valid.name } });
+    fireEvent.change(screen.getByLabelText(ko.phone), { target: { value: valid.phone } });
+    fireEvent.change(screen.getByLabelText(ko.email), { target: { value: valid.email } });
+    fireEvent.change(screen.getByLabelText(ko.affiliation), { target: { value: valid.affiliation } });
     fireEvent.click(screen.getByLabelText(ko.yes));
-    expect(box.disabled).toBe(false);
-    fireEvent.change(box, { target: { value: "1200" } });
+    fireEvent.change(screen.getByLabelText(ko.sponsorAmount), { target: { value: "50000" } });
     fireEvent.click(screen.getByLabelText(ko.no));
-    expect(box.disabled).toBe(true);
-    expect(box.value).toBe("");
+    fireEvent.click(screen.getByLabelText(ko.consent));
+    fireEvent.click(screen.getByRole("button", { name: ko.submit }));
+    await waitFor(() => expect(screen.getByText(ko.success)).toBeTruthy());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ sponsorIntent: false, sponsorAmount: null });
+  });
+  it("shows the amount box only after yes, and drops what was typed when the answer turns back to no", () => {
+    render(<VolunteerForm locale="ko" state="open" />);
+    expect(screen.queryByLabelText(ko.sponsorAmount)).toBeNull();
+    fireEvent.click(screen.getByLabelText(ko.no));
+    expect(screen.queryByLabelText(ko.sponsorAmount)).toBeNull();
+    fireEvent.click(screen.getByLabelText(ko.yes));
+    fireEvent.change(screen.getByLabelText(ko.sponsorAmount), { target: { value: "1200" } });
+    fireEvent.click(screen.getByLabelText(ko.no));
+    expect(screen.queryByLabelText(ko.sponsorAmount)).toBeNull();
+    fireEvent.click(screen.getByLabelText(ko.yes));
+    expect((screen.getByLabelText(ko.sponsorAmount) as HTMLInputElement).value).toBe("");
   });
   it("says applications open soon when the server has no table yet", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: { code: "VOLUNTEER_NOT_OPEN" } }), { status: 503 })));

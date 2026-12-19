@@ -56,6 +56,18 @@ describe("home CMS notice participation", () => {
     expect(response.status).toBe(503);
     expect(JSON.stringify(await response.json())).not.toContain("dislikeCount");
   });
+  it("never takes a like back on the kyaa wave round 2 notice, whatever the client sends", async () => {
+    const { h, rpc } = setup();
+    for (const body of [{ reaction: "none" }, { reaction: "dislike" }, { liked: false }]) {
+      const response = await h.reaction(request("PUT", body), "kyaa-wave-volunteer-2");
+      expect(response.status).toBe(409);
+    }
+    expect(rpc).not.toHaveBeenCalled();
+    expect((await h.reaction(request("PUT", { reaction: "like" }), "kyaa-wave-volunteer-2")).status).toBe(200);
+    expect((await h.reaction(request("PUT", { liked: true }), "kyaa-wave-volunteer-2")).status).toBe(200);
+    expect(rpc).toHaveBeenCalledWith("set_home_notice_reaction", { p_slug: "kyaa-wave-volunteer-2", p_app_user_id: owner, p_reaction: "like" });
+    expect((await h.reaction(request("PUT", { reaction: "none" }, false), "kyaa-wave-volunteer-2")).status).toBe(401);
+  });
   it("builds and checks the keyset cursor without exposing owner ids", async () => {
     const { h, rpc } = setup({ items: [comment], hasMore: true });
     const response = await h.comments(request(), "service-guide");
