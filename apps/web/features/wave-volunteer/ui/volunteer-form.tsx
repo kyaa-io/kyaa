@@ -128,21 +128,21 @@ export function VolunteerForm({ locale, state }: { locale: VolunteerLocale; stat
             <span className={styles.rowLabel} id={`${id}-sponsor`}><FanText role="label">{t.sponsor}</FanText></span>
             <div className={styles.rowField}>
               <div className={styles.choices}>
-                {(["yes", "no"] as const).map(value => <label key={value} className={styles.choice}><input type="radio" name="sponsorIntent" value={value} checked={intent === value} onChange={() => { setIntent(value); if (value === "no") setAmount(""); }} /><FanText role="body">{t[value]}</FanText></label>)}
+                {(["yes", "no"] as const).map(value => <label key={value} className={styles.choice}><input type="radio" name="sponsorIntent" value={value} checked={intent === value} onChange={() => { setIntent(value); if (value === "no") { setAmount(""); setErrors(({ sponsorAmount: _dropped, ...rest }) => rest); } }} /><FanText role="body">{t[value]}</FanText></label>)}
               </div>
               {error("sponsorIntent")}
             </div>
           </div>
-          <div className={styles.row}>
+          {intent === "yes" && <div className={styles.row}>
             <label className={styles.rowLabel} htmlFor={`${id}-sponsorAmount`}><FanText role="label">{t.sponsorAmount}</FanText></label>
             <div className={styles.rowField}>
               <div className={styles.amount}>
-                <input id={`${id}-sponsorAmount`} name="sponsorAmount" className={`${styles.rowInput} ${styles.amountInput}`} type="text" inputMode="numeric" autoComplete="off" value={amount} disabled={intent !== "yes"} onChange={event => setAmount(formatSponsorAmount(event.target.value))} aria-invalid={errors.sponsorAmount ? true : undefined} aria-describedby={described("sponsorAmount")} />
+                <input id={`${id}-sponsorAmount`} name="sponsorAmount" className={`${styles.rowInput} ${styles.amountInput}`} type="text" inputMode="numeric" autoComplete="off" value={amount} onChange={event => setAmount(formatSponsorAmount(event.target.value))} aria-invalid={errors.sponsorAmount ? true : undefined} aria-describedby={described("sponsorAmount")} />
                 <FanText role="body" as="span">{t.won}</FanText>
               </div>
               {error("sponsorAmount")}
             </div>
-          </div>
+          </div>}
         </FanSurface>
         <div className={styles.consent}>
           <label className={styles.consentLabel}><input type="checkbox" name="consent" aria-invalid={errors.consent ? true : undefined} aria-describedby={described("consent")} /><FanText role="body">{t.consent}</FanText></label>
