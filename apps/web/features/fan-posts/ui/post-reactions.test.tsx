@@ -56,4 +56,18 @@ describe("PostReactions", () => {
     const { container } = render(<PostReactions reaction={null} likeCount={0} dislikeCount={null} locale="ko" onChange={() => undefined} />);
     expect(container.querySelector("[data-earn]")).toBeNull();
   });
+  it("offers only a like that stays set when likeOnly is on", () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<PostReactions reaction={null} likeCount={3} dislikeCount={null} locale="ko" likeOnly onChange={onChange} />);
+    expect(screen.queryByRole("button", { name: "싫어요" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /좋아요 3/ }));
+    expect(onChange).toHaveBeenLastCalledWith("like");
+    onChange.mockClear();
+    rerender(<PostReactions reaction="like" likeCount={4} dislikeCount={null} locale="ko" likeOnly onChange={onChange} />);
+    const kept = screen.getByRole("button", { name: /좋아요 4/ });
+    expect(kept).toHaveAttribute("aria-pressed", "true");
+    expect(kept).toBeDisabled();
+    fireEvent.click(kept);
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });

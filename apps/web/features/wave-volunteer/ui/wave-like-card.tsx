@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { useByUsSession } from "@/components/byus-session-provider";
 import { fanLoginHref } from "@/components/login-href";
-import { FanAction } from "@/components/fan-ui/fan-action";
+import { FanAction, FanActionStatus } from "@/components/fan-ui/fan-action";
 import { FanSurface } from "@/components/fan-ui/fan-surface";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
@@ -73,20 +73,21 @@ function RoundTwoLike({ locale, returnPath }: { locale: AppLocale; returnPath: s
     return () => observer.disconnect();
   }, [current === null]);
 
-  async function toggle() {
-    if (!data || !current || mutation.busy) return;
-    const next = liked ? "none" : "like";
-    setSaved({ base: data, state: { ...current, reaction: liked ? null : "like", likeCount: Math.max(0, current.likeCount + (liked ? -1 : 1)) } });
-    const parsed = homeNoticeParticipationSchema.safeParse(await mutation.request(`${base}/reaction`, "PUT", { reaction: next }));
+  // One like is one degree of the donation, so a like cannot be taken back: once it is saved the button turns into the done mark and the request is never sent again.
+  async function like() {
+    if (!data || !current || liked || mutation.busy) return;
+    setSaved({ base: data, state: { ...current, reaction: "like", likeCount: current.likeCount + 1 } });
+    const parsed = homeNoticeParticipationSchema.safeParse(await mutation.request(`${base}/reaction`, "PUT", { reaction: "like" }));
     setSaved(parsed.success ? { base: data, state: parsed.data } : null);
   }
   const guest = auth.ready && !auth.authenticated;
   const action = (placement: "card" | "bar") => {
-    const common = { size: "lg" as const, fullWidth: true, variant: liked ? "neutral" as const : "primary" as const, leadingIcon: <FanIcon icon={ThumbsUp} size={20} /> };
+    const common = { size: "lg" as const, fullWidth: true, variant: "primary" as const, leadingIcon: <FanIcon icon={ThumbsUp} size={20} /> };
+    if (liked) return <FanActionStatus size="lg" leadingIcon={common.leadingIcon}>{placement === "card" ? t.liked : t.likesDone.replace("{0}", format(count ?? 0))}</FanActionStatus>;
     const label = placement === "card" ? t.like : t.likes.replace("{0}", count === null ? "" : format(count)).trim();
     return guest
       ? <FanAction {...common} href={loginHref}>{label}</FanAction>
-      : <FanAction {...common} aria-pressed={liked} disabled={!current || mutation.busy || !auth.ready} onClick={() => void toggle()}>{label}</FanAction>;
+      : <FanAction {...common} disabled={!current || mutation.busy || !auth.ready} onClick={() => void like()}>{label}</FanAction>;
   };
   return <>
     <FanSurface className={styles.like} aria-label={t.thermometer} data-wave-like="">
