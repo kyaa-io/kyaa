@@ -134,3 +134,7 @@
 @media (min-width: 768px) {
   .meetingCards { gap: var(--space-4); }
 }
+/* Figma 58:1488/58:1489 at 1440: card 476×379 with a 476×274 photo (its own ratio, about 16:9). 390 keeps 4:3 (Figma 58:732, 173×228 card). */
+@media (min-width: 1024px) {
+  .meetingCover { aspect-ratio: 476 / 274; }
+}
