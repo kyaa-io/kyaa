@@ -150,8 +150,8 @@ function Attendees({ locale, adminRole, getAccessToken }: {
 function VolunteerList({ locale, getAccessToken }: { locale: AdminLocale; getAccessToken: () => Promise<string | null> }) {
   const t = copy[locale];
   const labels = locale === "ko"
-    ? { title: "2회 봉사활동 신청", loading: "2회 신청 명단을 불러오고 있어요.", error: "2회 신청 명단을 불러오지 못했어요.", empty: "아직 2회 신청이 없어요.", sponsor: "후원 의사", yes: "예", no: "아니오", name: "이름", csv: "2회 명단 CSV", refresh: "2회 명단 새로고침" }
-    : { title: "Round 2 volunteer applications", loading: "Loading round 2 applications.", error: "Round 2 applications could not be loaded.", empty: "No round 2 applications yet.", sponsor: "Donation", yes: "Yes", no: "No", name: "Name", csv: "Round 2 CSV", refresh: "Refresh round 2" };
+    ? { title: "2회 봉사활동 신청", loading: "2회 신청 명단을 불러오고 있어요.", error: "2회 신청 명단을 불러오지 못했어요.", empty: "아직 2회 신청이 없어요.", sponsor: "후원 의사", amount: "후원 금액(원)", yes: "예", no: "아니오", name: "이름", csv: "2회 명단 CSV", refresh: "2회 명단 새로고침" }
+    : { title: "Round 2 volunteer applications", loading: "Loading round 2 applications.", error: "Round 2 applications could not be loaded.", empty: "No round 2 applications yet.", sponsor: "Donation", amount: "Donation amount (KRW)", yes: "Yes", no: "No", name: "Name", csv: "Round 2 CSV", refresh: "Refresh round 2" };
   const [state, setState] = useState<{ status: "ready"; applicants: VolunteerApplicant[] } | { status: "loading" | "error" | "unauthenticated" | "denied" }>({ status: "loading" });
   const [revision, setRevision] = useState(0);
   useEffect(() => {
@@ -180,6 +180,7 @@ function VolunteerList({ locale, getAccessToken }: { locale: AdminLocale; getAcc
     { key: "phone", label: t.phone, value: item => item.phone },
     { key: "email", label: t.email, value: item => item.email },
     { key: "sponsorIntent", label: labels.sponsor, value: item => item.sponsorIntent ? labels.yes : labels.no },
+    { key: "sponsorAmount", label: labels.amount, value: item => item.sponsorAmount === null ? "" : String(item.sponsorAmount) },
     { key: "createdAt", label: t.date, value: item => date.format(new Date(item.createdAt)) },
   ], applicants));
   return <section className={`${styles.panel} ${styles.participationPanel}`} aria-labelledby="volunteer-list-heading" data-volunteer-admin="">
@@ -200,7 +201,7 @@ function VolunteerList({ locale, getAccessToken }: { locale: AdminLocale; getAcc
               <tbody>{applicants.map(item => <tr key={item.id}>
                 <th scope="row"><strong>{item.name}</strong></th><td>{item.affiliation}</td>
                 <td><span>{item.phone}</span><span className={styles.secondary}>{item.email}</span></td>
-                <td>{item.sponsorIntent ? labels.yes : labels.no}</td>
+                <td>{item.sponsorIntent ? labels.yes : labels.no}{item.sponsorAmount !== null && <span className={styles.secondary}>{item.sponsorAmount.toLocaleString(locale)}</span>}</td>
                 <td><time dateTime={item.createdAt}>{date.format(new Date(item.createdAt))}</time></td>
               </tr>)}</tbody>
             </table></div>}

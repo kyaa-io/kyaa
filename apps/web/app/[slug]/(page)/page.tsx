@@ -25,10 +25,11 @@ import { JjinfanSeed } from "@/features/rankings/ui/jjinfan-seed";
 import { jjinfanGaugeEnabled } from "@/server/config/feature-flags";
 import { readCreatorCommerceSeed } from "@/server/commerce/seed";
 import { CreatorCommerceSeed } from "@/features/commerce/ui/use-creator-commerce";
-import { opensWaveRoundOne, opensWaveRoundTwo, WAVE_VOLUNTEER_NOTICE_SLUG } from "@/features/wave-volunteer/domain";
+import { opensWaveApply, opensWaveParticipantSpace, waveMeetingRound, WAVE_VOLUNTEER_NOTICE_SLUG } from "@/features/wave-volunteer/domain";
 import { volunteerCopy } from "@/features/wave-volunteer/copy";
-import { WaveRoundHub, WaveVolunteerDetail } from "@/features/wave-volunteer/ui/wave-round-hub";
-import { readVolunteerFormState } from "@/server/wave-volunteer/volunteer-route";
+import { meetingCopy } from "@/features/wave-volunteer/meeting-copy";
+import { WaveApply, WaveMeetingHome } from "@/features/wave-volunteer/ui/wave-meeting-home";
+import { readVolunteerFormState, readWaveCheckinCount } from "@/server/wave-volunteer/volunteer-route";
 import { createClient } from "@/server/data/client";
 import { loadServerEnv } from "@/server/config/env";
 import { createPublicHomeNoticeRepository } from "@/server/home-notice/home-notice-dependencies";
@@ -42,12 +43,15 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const celebrity = await loadSeoCreator(slug, locale);
   if (!celebrity) notFound();
   if (slug === WAVE_FANPAGE_SLUG) {
-    // Round 1 is the checked-in fan page and stays out of search. The hub (round-2 notice) and the round-2 event page are public.
-    if (opensWaveRoundOne(query)) return { title: `${celebrity.name} | kyaa`, robots: { index: false, follow: false } };
-    const copy = volunteerCopy[toContentLocale(locale) === "ko" ? "ko" : "en"];
-    // canonicalUrl keeps only `locale`, so the event page points search at the hub that carries its notice.
-    if (opensWaveRoundTwo(query)) return publicMetadata({ path: creatorHomeHref(slug), locale, title: `${copy.metaTitle} | kyaa`, description: copy.metaDescription, locales: ["ko", "en"] });
-    return publicMetadata({ path: creatorHomeHref(slug), locale, title: `${copy.noticeTitle} | kyaa`, description: copy.metaDescription, locales: ["ko", "en"] });
+    // The participant space (checked-in fan page) stays out of search. The meeting homes and the sign-up are public; the bare address is the brand home below.
+    if (opensWaveParticipantSpace(query)) return { title: `${celebrity.name} | kyaa`, robots: { index: false, follow: false } };
+    const round = waveMeetingRound(query);
+    if (round) {
+      const contentLocale = toContentLocale(locale) === "ko" ? "ko" : "en";
+      const copy = volunteerCopy[contentLocale];
+      // canonicalUrl keeps only `locale`, so only round 2 (the one with a notice and a sign-up) points search at the brand address; the others stay out of results.
+      return publicMetadata({ path: creatorHomeHref(slug), locale, title: `${round === 2 ? opensWaveApply(query) ? copy.metaTitle : meetingCopy[contentLocale].names[2] : meetingCopy[contentLocale].names[1]} | kyaa`, description: copy.metaDescription, locales: ["ko", "en"], indexable: round === 2 && !opensWaveApply(query) });
+    }
   }
   const otherLocale = toContentLocale(locale) === "en" ? "ko" : "en";
   const translated = await loadSeoCreator(slug, otherLocale);
@@ -71,17 +75,23 @@ export default async function CelebrityPage({ params, searchParams }: { params: 
   const locale = parseAppLocale(requestedLocale);
   const celebrity = await loadSeoCreator(slug, locale);
   if (!celebrity) notFound();
-  // kyaa wave: the bare address is the round hub (round-2 banner and notice, open to everyone), `round=2` the round-2 event page.
-  // Round-1 queries keep the checked-in fan page below.
-  if (slug === WAVE_FANPAGE_SLUG && !opensWaveRoundOne(query) && !opensWaveRoundTwo(query)) return <WaveRoundHub locale={locale} />;
-  if (slug === WAVE_FANPAGE_SLUG && opensWaveRoundTwo(query)) {
+  // kyaa wave: the bare address is the brand home (a normal brand page with its 모임 section), `round=1|2` a meeting home, `round=2&step=apply` the sign-up.
+  // The participant space (tab, section, source, ...) keeps the checked-in fan page below.
+  const waveSpace = slug === WAVE_FANPAGE_SLUG && opensWaveParticipantSpace(query);
+  const waveRound = slug === WAVE_FANPAGE_SLUG && !waveSpace ? waveMeetingRound(query) : null;
+  const waveBrandHome = slug === WAVE_FANPAGE_SLUG && !waveSpace && waveRound === null;
+  if (waveRound) {
     const env = loadServerEnv();
     const database = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+    if (waveRound === 1) {
+      const checkinCount = await readWaveCheckinCount(database).catch(error => { console.error("wave checkin count failed", error); return null; });
+      return <WaveMeetingHome locale={locale} round={1} formState="closed" participation={false} checkinCount={checkinCount} socialLinks={celebrity.socialLinks} now={Date.now()} />;
+    }
     const [formState, notice] = await Promise.all([
       readVolunteerFormState(database).catch(error => { console.error("wave volunteer form state failed", error); return "soon" as const; }),
       createPublicHomeNoticeRepository().findPublished(toContentLocale(locale), WAVE_VOLUNTEER_NOTICE_SLUG).catch(() => null),
     ]);
-    return <WaveVolunteerDetail locale={locale} formState={formState} participation={notice !== null} />;
+    return opensWaveApply(query) ? <WaveApply locale={locale} formState={formState} /> : <WaveMeetingHome locale={locale} round={2} formState={formState} participation={notice !== null} roundTwoNotice={notice ? { title: notice.title, publishedAt: notice.publishedAt, likeCount: notice.likeCount ?? 0, commentCount: notice.commentCount ?? 0 } : null} socialLinks={celebrity.socialLinks} now={Date.now()} />;
   }
   if (requestedTab === "raffles" || requestedTab === "benefits") {
     const authIntent = sanitizeAuthIntentId(requestedAuthIntent);
@@ -91,14 +101,14 @@ export default async function CelebrityPage({ params, searchParams }: { params: 
   // 261107-2 leaderboard-raffle-slop: with fan pages on the group layout, the old leaderboard tab has no place in the tab strip (the fan list is `members`, opened from the header's 팬 N).
   // An old link lands on that screen, which carries the 찐팬 100 gauge and the fan list.
   if (requestedTab === "leaderboard" && process.env.KYAA_GROUPS_ENABLED === "true" && slug !== WAVE_FANPAGE_SLUG) redirectTo(`${creatorHomeHref(slug)}?tab=members&locale=${locale}` as Route);
-  const initialTab: CelebrityFanTab = slug === WAVE_FANPAGE_SLUG && requestedTab === "friends" ? "friends" : parseFanPageTab(requestedTab);
+  const initialTab: CelebrityFanTab = waveSpace && requestedTab === "friends" ? "friends" : parseFanPageTab(requestedTab);
   const initialBoardSection = resolveBoardSection(requestedTab, requestedSection);
   const initialBoardSource = resolveBoardSource(requestedTab, requestedSource);
   // The 찐팬 100 gauge's answer is read here too, so the card (or its absence) is in the first paint. A failed read leaves it to the client.
-  const [primaryLives, initialCheerEvent, jjinfanSeed, commerceSeed] = slug === WAVE_FANPAGE_SLUG ? [[], null, undefined, undefined] : await Promise.all([createPublishedContentRepositoryFromEnvironment().listPrimaryLives(toContentLocale(locale)), readPublicCheerEvent(slug, toContentLocale(locale)), readJjinfanSeed(slug), initialTab === "home" ? readCreatorCommerceSeed(slug, toContentLocale(locale)) : undefined]);
+  const [primaryLives, initialCheerEvent, jjinfanSeed, commerceSeed] = waveSpace ? [[], null, undefined, undefined] : await Promise.all([createPublishedContentRepositoryFromEnvironment().listPrimaryLives(toContentLocale(locale)), readPublicCheerEvent(slug, toContentLocale(locale)), readJjinfanSeed(slug), initialTab === "home" ? readCreatorCommerceSeed(slug, toContentLocale(locale)) : undefined]);
   const upcomingLive = primaryLives.find((live) => live.celebritySlug === slug) ?? null;
-  const content = <JjinfanSeed slug={slug} value={jjinfanSeed}><CreatorCommerceSeed slug={slug} value={commerceSeed}><CelebrityFanPage groupsEnabled={process.env.KYAA_GROUPS_ENABLED === "true"} celebrity={celebrity} locale={locale} upcomingLive={upcomingLive} initialCheerEvent={initialCheerEvent} initialTab={initialTab} calendarMonth={requestedMonth} initialBoardSection={initialBoardSection} initialBoardSource={initialBoardSource} initialNewsFilter={requestedNews === "artist_post" || requestedNews === "notice" || requestedNews === "chzzk" ? requestedNews : "all"} initialMediaFilter={requestedMedia === "photos" || requestedMedia === "videos" || requestedMedia === "replays" ? requestedMedia : undefined} instagramEnabled={process.env.INSTAGRAM_INTEGRATION_ENABLED === "true"} jjinfanChallengeEnabled={jjinfanGaugeEnabled()} /></CreatorCommerceSeed></JjinfanSeed>;
-  if (slug === WAVE_FANPAGE_SLUG) return <WaveAccessBoundary locale={locale}>{content}</WaveAccessBoundary>;
+  const content = <JjinfanSeed slug={slug} value={jjinfanSeed}><CreatorCommerceSeed slug={slug} value={commerceSeed}><CelebrityFanPage groupsEnabled={process.env.KYAA_GROUPS_ENABLED === "true"} celebrity={celebrity} locale={locale} upcomingLive={upcomingLive} initialCheerEvent={initialCheerEvent} initialTab={initialTab} calendarMonth={requestedMonth} initialBoardSection={initialBoardSection} initialBoardSource={initialBoardSource} initialNewsFilter={requestedNews === "artist_post" || requestedNews === "notice" || requestedNews === "chzzk" ? requestedNews : "all"} initialMediaFilter={requestedMedia === "photos" || requestedMedia === "videos" || requestedMedia === "replays" ? requestedMedia : undefined} instagramEnabled={process.env.INSTAGRAM_INTEGRATION_ENABLED === "true"} jjinfanChallengeEnabled={jjinfanGaugeEnabled()} brandHome={waveBrandHome} /></CreatorCommerceSeed></JjinfanSeed>;
+  if (waveSpace) return <WaveAccessBoundary locale={locale}>{content}</WaveAccessBoundary>;
   // Same indexing rule as the metadata above: the calendar tab is not offered to search, so it carries no profile data either.
   if (initialTab === "calendar" || !await offersCreatorStructuredData(celebrity)) return content;
   const contentLocale = toContentLocale(locale);

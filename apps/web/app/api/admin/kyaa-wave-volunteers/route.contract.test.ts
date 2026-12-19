@@ -9,7 +9,7 @@ beforeEach(() => { vi.resetAllMocks(); authorizeAdmin.mockResolvedValue({ appUse
 
 // The JSON shape list_admin_wave_volunteer_applications builds (timestamps as Postgres prints them).
 it("passes the SQL projection through the admin schema", async () => {
-  rpc.mockResolvedValue({ applicants: [{ id, round: 2, name: "Test Name", affiliation: "Test Org", phone: "+821012345678", email: "test@example.com", sponsorIntent: true, createdAt: "2026-12-16T20:30:00.123456+09:00" }] });
+  rpc.mockResolvedValue({ applicants: [{ id, round: 2, name: "Test Name", affiliation: "Test Org", phone: "+821012345678", email: "test@example.com", sponsorIntent: true, sponsorAmount: 50000, createdAt: "2026-12-16T20:30:00.123456+09:00" }] });
   const response = await GET(new Request("https://kyaa.io/api/admin/kyaa-wave-volunteers", { headers: { authorization: "Bearer fixture" } }));
   expect(response.status).toBe(200);
   expect((await response.json()).applicants).toHaveLength(1);

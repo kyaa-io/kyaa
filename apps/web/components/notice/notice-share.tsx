@@ -10,7 +10,8 @@ import { recordShareCompleted } from "@/features/analytics/client/share-event";
 import styles from "./notice-detail.module.css";
 import { shareTagged } from "@/features/analytics/domain/share-tag";
 
-export function NoticeShare({ title, locale, contentType = "notice", url }: { title: string; locale: AppLocale; contentType?: "notice" | "post"; url?: string }) {
+/** `iconOnly`: a 44×44 icon button with no visible word (Wave meeting title row, Figma 58:1743). The name stays in aria-label. */
+export function NoticeShare({ title, locale, contentType = "notice", url, iconOnly = false }: { title: string; locale: AppLocale; contentType?: "notice" | "post"; url?: string; iconOnly?: boolean }) {
   const [message, setMessage] = useState("");
   const { authenticated, getAccessToken } = useByUsAuth();
   function announce(title: string, tone: "success" | "error") {
@@ -32,5 +33,5 @@ export function NoticeShare({ title, locale, contentType = "notice", url }: { ti
       announce(locale === "ko" ? "링크를 복사하지 못했어요." : translate(locale, localizedMessages.m93c5d18febb9, "Could not copy the link."), "error");
     }
   }
-  return <><button className={styles.share} type="button" onClick={share} aria-label={locale === "ko" ? `공유: ${title}` : translate(locale, localizedMessages.m6e9cac39f17f, "Share: {0}", [title])}><Share2 aria-hidden="true" />{locale === "ko" ? "공유" : translate(locale, localizedMessages.m3327f2162cbe, "Share")}</button><span className={styles.srOnly} aria-live="polite">{message}</span></>;
+  return <><button className={iconOnly ? `${styles.share} ${styles.shareIcon}` : styles.share} type="button" onClick={share} aria-label={locale === "ko" ? `공유: ${title}` : translate(locale, localizedMessages.m6e9cac39f17f, "Share: {0}", [title])}><Share2 aria-hidden="true" />{iconOnly ? null : locale === "ko" ? "공유" : translate(locale, localizedMessages.m3327f2162cbe, "Share")}</button><span className={styles.srOnly} aria-live="polite">{message}</span></>;
 }

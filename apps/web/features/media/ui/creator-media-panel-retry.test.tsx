@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { CreatorMediaPanel } from "./creator-media-panel";
 
@@ -12,12 +12,12 @@ vi.mock("@/features/fanpage/ui/use-news-source", () => ({ useNewsSource: (url: s
 }) }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-it("shows a failed uploaded photo as an icon-only status outside the tile link", async () => {
-  vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));
+it("leaves a photo that cannot be opened out of the list, with no failure icon, link or retry in its place", async () => {
+  const fetchPhoto = vi.fn(async () => new Response("", { status: 500 }));
+  vi.stubGlobal("fetch", fetchPhoto);
   render(<CreatorMediaPanel slug="elina" locale="ko" />);
-  // 2026-11-10 production hotfix: the groups-off gallery tile shows the icon alone and names the failure.
-  const failed = await screen.findByRole("status", { name: "사진을 불러오지 못했어요." });
-  expect(failed.closest("a")).toBeNull();
-  expect(failed).toHaveTextContent("");
-  expect(screen.getByRole("link", { name: "쿠킹 클래스" })).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole("link", { name: "쿠킹 클래스" })).toBeNull());
+  expect(fetchPhoto).toHaveBeenCalled();
+  expect(screen.queryByRole("status", { name: "사진을 불러오지 못했어요." })).toBeNull();
+  expect(screen.queryByText("사진을 불러오지 못했어요.")).toBeNull();
 });

@@ -52,7 +52,13 @@ try {
  }
  for(const program of ['live-insight','wave-quiz','community-starts']) for(const width of [390,1440]) {
   const context=await browser.newContext({viewport:{width,height:1000},reducedMotion:'reduce'}), page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  // Figma 58:665 ⑤: the participant space is public but locked; a visitor sees its three rows locked and none of the participant content.
   await page.goto(`${harness.baseURL}/kyaa-wave-fanpage/programs/${program}?locale=ko`);
+  const space=page.getByRole('region',{name:'참가자 공간',exact:true});await expect(space).toBeVisible();
+  for(const row of ['참가자 글','댓글','참여 스탬프'])await expect(space.getByRole('link',{name:new RegExp(`^${row}, 잠김$`)})).toBeVisible();
+  await expect(page.getByText('함께 나눈 이야기를 사진으로 남겨요.',{exact:true})).toHaveCount(0);
+  // A checked-in participant (the harness answers /api/kyaa-wave/participation) gets the posts, comments and stamp below the space.
+  await page.goto(`${harness.baseURL}/kyaa-wave-fanpage/programs/${program}?locale=ko&checkin=1`);
   await expect(page.getByText('함께 나눈 이야기를 사진으로 남겨요.',{exact:true})).toBeVisible();await page.evaluate(()=>document.fonts.ready);
   await page.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'program overflow');await page.screenshot({path:`${out}/${program}-${width}.png`,fullPage:true});

@@ -190,6 +190,11 @@ const serverEnvSchema = publicEnvSchema
       (value) => typeof value === "string" && value.trim() === "" ? undefined : value,
       z.string().trim().regex(/^\d{8,12}:[A-Za-z0-9_-]{30,}$/).optional(),
     ),
+    // Room for new kyaa wave volunteer applications. Absent means no Telegram alert.
+    TELEGRAM_WAVE_VOLUNTEER_CHAT_ID: z.preprocess(
+      (value) => typeof value === "string" && value.trim() === "" ? undefined : value,
+      z.string().trim().regex(/^-[1-9]\d{5,19}$/).optional(),
+    ),
     TELEGRAM_BUG_REPORT_WEBHOOK_SECRET: telegramSecret,
     TELEGRAM_BUG_REPORT_OPERATOR_SECRET: telegramSecret,
     // Read-only GitHub token for the deployment-notice verification calls. Absent means unauthenticated reads.

@@ -17,6 +17,7 @@ import { CommentComposer } from "@/features/fan-posts/ui/fan-post-detail";
 import { PostReactions, applyReaction, type PostReactionChoice, type PostReactionState } from "@/features/fan-posts/ui/post-reactions";
 import { PostShareAction } from "@/features/fan-posts/ui/post-share-action";
 import { postReactionCopy } from "@/features/fan-posts/ui/post-reaction-copy";
+import { GuestCommentBox } from "@/features/fan-posts/ui/guest-comment-box";
 import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import { homeNoticeParticipationSchema, homeNoticeCommentPageSchema, homeNoticeCommentWriteSchema } from "../domain/home-notice-participation";
@@ -26,8 +27,9 @@ import styles from "./home-notice-participation.module.css";
 const parseParticipation = (value: unknown) => homeNoticeParticipationSchema.parse(value);
 const parseComments = (value: unknown) => homeNoticeCommentPageSchema.parse(value);
 /** `returnPath`: where sign-in comes back to when the block sits outside the notice detail (the mission book on /follow).
- * `reactions={false}`: no like/dislike buttons (the mission book's like is the event like above); share and comments stay. */
-type Props = { slug: string; title: string; locale: AppLocale; returnPath?: string; reactions?: boolean };
+ * `reactions={false}`: no like/dislike buttons (the mission book's like is the event like above); share and comments stay.
+ * `share={false}`: no share button (the meeting home puts it beside the title). */
+type Props = { slug: string; title: string; locale: AppLocale; returnPath?: string; reactions?: boolean; share?: boolean; guestBox?: boolean };
 
 export function HomeNoticeParticipation(props: Props) {
   const auth = useByUsAuth(), session = useByUsSession();
@@ -35,7 +37,7 @@ export function HomeNoticeParticipation(props: Props) {
   return <Participation key={scope} {...props} />;
 }
 
-function Participation({ slug, title, locale, returnPath, reactions = true }: Props) {
+function Participation({ slug, title, locale, returnPath, reactions = true, share = true, guestBox = false }: Props) {
   const auth = useByUsAuth(), copy = contentCopy(locale), rc = postReactionCopy(locale), fieldId = useId();
   const base = `/api/notices/${encodeURIComponent(slug)}`;
   const [cursor, setCursor] = useState<string | null>(null);
@@ -78,15 +80,15 @@ function Participation({ slug, title, locale, returnPath, reactions = true }: Pr
   const error = mutation.error || (invalidResponse ? copy.failed : "");
   const actions = <div className={styles.actions}>
       {reactions && reaction && <PostReactions {...reaction} locale={locale} busy={mutation.busy || !auth.ready} loginHref={auth.ready && !auth.authenticated ? loginHref : undefined} onChange={choice => void react(choice)} />}
-      <PostShareAction title={title} locale={locale} contentType="notice" />
+      {share && <PostShareAction title={title} locale={locale} contentType="notice" />}
     </div>;
   return <section className={styles.participation} data-home-notice-participation="">
-    {actions}
+    {(share || reactions) && actions}
     {participation.state.status === "loading" ? <FanSkeletonRows rows={1} /> : participation.state.status === "error" || participation.refreshFailed ? <p role="status">{copy.failed} <FanAction variant="text" onClick={participation.retry}>{copy.retry}</FanAction></p> : null}
     {error && <p role="alert">{error}{mutation.failure === "auth" && <FanAction href={loginHref} variant="text">{copy.login}</FanAction>}</p>}
     <section id="comments" className={styles.comments} aria-labelledby={`${fieldId}-heading`}>
       <FanHeading as="h2" id={`${fieldId}-heading`}>{copy.comments}{data ? ` ${data.commentCount.toLocaleString(locale)}` : ""}</FanHeading>
-      {auth.ready && (auth.authenticated ? <CommentComposer fieldId={fieldId} locale={locale} readDraft={() => draft.current} onDraft={(_, value) => { draft.current = value; }} replyTarget={null} gated={false} gate={null} busy={mutation.busy} error={null} onGate={() => {}} onSubmit={submit} onCancel={() => {}} showRewards={false} /> : <div className={detailStyles.commentForm}>
+      {auth.ready && (auth.authenticated ? <CommentComposer fieldId={fieldId} locale={locale} readDraft={() => draft.current} onDraft={(_, value) => { draft.current = value; }} replyTarget={null} gated={false} gate={null} busy={mutation.busy} error={null} onGate={() => {}} onSubmit={submit} onCancel={() => {}} showRewards={false} /> : guestBox ? <GuestCommentBox locale={locale} href={loginHref} /> : <div className={detailStyles.commentForm}>
         <Link className={detailStyles.guestField} href={loginHref as Route}>{rc.placeholder}</Link>
         <div className={detailStyles.commentTools}><FanAction href={loginHref} variant="neutral" size="sm">{copy.login}</FanAction></div>
       </div>)}

@@ -130,3 +130,13 @@ it("gives the large primary button and its finished status the same lg size", ()
   expect(screen.getByRole("button", { name: "좋아요 남기기" }).className).toContain(styles.lg);
   expect(screen.getByRole("status").className).toContain(styles.lg);
 });
+
+it("draws a closed action as the grey fill only when asked, and leaves the default status unchanged", () => {
+  render(<><FanActionStatus>응모 완료</FanActionStatus><FanActionStatus tone="closed">모집 마감</FanActionStatus></>);
+  const [plain, closed] = screen.getAllByRole("status");
+  expect(plain!.className).not.toContain(styles.closed);
+  expect(plain!.getAttribute("data-fan-action-status")).toBe("");
+  expect(closed!.className).toContain(styles.closed);
+  expect(closed!.className).toContain(styles.status);
+  expect(closed!.getAttribute("data-fan-action-status")).toBe("closed");
+});

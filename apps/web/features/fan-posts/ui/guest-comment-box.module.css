@@ -1,0 +1,9 @@
+/* Figma 58:665 댓글 쓰기 (58:1747): one radius-12 box, padding 12/16, gap 12, the small outline button inside at the bottom right. */
+/* design-lint-disable N35 -- an input-shaped login link (a comment box), not a card */
+.box { position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-3); min-width: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-line); border-radius: var(--radius-media); background: var(--color-canvas); }
+.field { align-self: stretch; color: var(--color-muted); text-decoration: none; }
+/* The whole box is the field: the link stretches over it, the button sits above. */
+.field::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.field:focus-visible { outline: none; }
+.field:focus-visible::after { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.action { position: relative; z-index: 1; display: flex; }

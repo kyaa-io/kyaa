@@ -27,6 +27,16 @@ export async function readVolunteerFormState(client: RpcClient): Promise<Volunte
   return data === true ? "open" : "closed";
 }
 
+/** How many people checked in to round 1 (Figma 58:665 '참가자 · 체크인 N명'). Null when the database cannot say; the page then leaves the row out instead of guessing. */
+export async function readWaveCheckinCount(client: RpcClient): Promise<number | null> {
+  const { data, error } = await client.rpc("read_kyaa_wave_checkin_count");
+  if (error) {
+    console.error("read_kyaa_wave_checkin_count failed", { code: error.code, message: error.message });
+    return null;
+  }
+  return typeof data === "number" && Number.isInteger(data) && data >= 0 ? data : null;
+}
+
 export function createVolunteerRepository(client: RpcClient) {
   return {
     async submit(args: Record<string, unknown>) {
@@ -54,7 +64,7 @@ async function readBody(request: Request) {
 }
 
 /** Same origin, size and hashing rules as the byus-day RSVP route. No login: the event is open to anyone. */
-export function createVolunteerHandler(deps: { repository: Pick<VolunteerRepository, "submit">; secret: string; vercel: boolean; aws?: boolean; appOrigin?: string; localDevelopment?: boolean }) {
+export function createVolunteerHandler(deps: { repository: Pick<VolunteerRepository, "submit">; secret: string; vercel: boolean; aws?: boolean; appOrigin?: string; localDevelopment?: boolean; afterAccepted?: () => void }) {
   return async (request: Request): Promise<Response> => {
     try {
       const origin = request.headers.get("origin");
@@ -72,10 +82,11 @@ export function createVolunteerHandler(deps: { repository: Pick<VolunteerReposit
       const hash = (purpose: string, value: string) => createHmac("sha256", deps.secret).update(`wave-volunteer-v1:${purpose}:${value}`).digest("hex");
       await deps.repository.submit({
         p_id: input.idempotencyKey, p_locale: input.locale, p_name: input.name, p_phone_e164: input.phone, p_email: input.email,
-        p_affiliation: input.affiliation, p_sponsor_intent: input.sponsorIntent, p_consent: input.consent,
+        p_affiliation: input.affiliation, p_sponsor_intent: input.sponsorIntent, p_sponsor_amount: input.sponsorAmount, p_consent: input.consent,
         p_ip_hash: hash("ip", normalizedClientIp(request, deps.vercel, deps.aws)),
-        p_payload_hash: hash("payload", JSON.stringify([input.locale, input.name, input.phone, input.email, input.affiliation, input.sponsorIntent, input.consent])),
+        p_payload_hash: hash("payload", JSON.stringify([input.locale, input.name, input.phone, input.email, input.affiliation, input.sponsorIntent, input.sponsorAmount, input.consent])),
       });
+      deps.afterAccepted?.();
       return Response.json({ status: "accepted" }, { status: 202, headers: { "cache-control": "no-store" } });
     } catch (error) {
       if (error instanceof VolunteerError) return volunteerFailure(error.code);

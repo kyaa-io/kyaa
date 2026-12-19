@@ -101,16 +101,16 @@ const socialLabels = {
 } as const;
 const parseSummary = (body: unknown) => mySummarySchema.parse((body as { summary: unknown }).summary);
 
-type CelebrityFanPageProps = { celebrity: PublishedCelebrity; locale: AppLocale; upcomingLive: PublishedCelebrityLive | null; initialCheerEvent?: CheerEvent | null; initialTab?: CelebrityFanTab; calendarMonth?: string; initialBoardSection?: BoardSection; initialBoardSource?: BoardFeedSource; initialNewsFilter?: NewsFilter; initialMediaFilter?: "photos" | "videos" | "replays"; instagramEnabled?: boolean; groupsEnabled?: boolean; onVideoSelect?:(media:CreatorMediaSelection)=>void;boardEvent?:CreatorBoardEvent;homeSchedule?:{label:string;note:string};jjinfanChallengeEnabled?:boolean };
+type CelebrityFanPageProps = { /** kyaa wave's bare address: a normal brand home (with its 모임 section) instead of the participant space. */ brandHome?: boolean; celebrity: PublishedCelebrity; locale: AppLocale; upcomingLive: PublishedCelebrityLive | null; initialCheerEvent?: CheerEvent | null; initialTab?: CelebrityFanTab; calendarMonth?: string; initialBoardSection?: BoardSection; initialBoardSource?: BoardFeedSource; initialNewsFilter?: NewsFilter; initialMediaFilter?: "photos" | "videos" | "replays"; instagramEnabled?: boolean; groupsEnabled?: boolean; onVideoSelect?:(media:CreatorMediaSelection)=>void;boardEvent?:CreatorBoardEvent;homeSchedule?:{label:string;note:string};jjinfanChallengeEnabled?:boolean };
 
 /** 모임 기능이 켜진 페이지의 머리·접속 띠·탭은 `(page)/layout.tsx`의 프레임이 그린다. 라우트 밖에서 쓰이면 스스로 프레임을 두른다. wave와 기능이 꺼진 경로는 옛 히어로 그대로다. */
 export function CelebrityFanPage(props: CelebrityFanPageProps) {
   const framed = useOptionalGroupPage();
-  if (props.groupsEnabled && props.celebrity.slug !== WAVE_FANPAGE_SLUG && !framed) return <CreatorPageFrame slug={props.celebrity.slug} celebrity={props.celebrity} locale={props.locale} initialTab={props.initialTab}><CelebrityFanPageBody {...props} /></CreatorPageFrame>;
+  if (props.groupsEnabled && (props.celebrity.slug !== WAVE_FANPAGE_SLUG || props.brandHome) && !framed) return <CreatorPageFrame slug={props.celebrity.slug} celebrity={props.celebrity} locale={props.locale} initialTab={props.initialTab}><CelebrityFanPageBody {...props} /></CreatorPageFrame>;
   return <CelebrityFanPageBody {...props} />;
 }
 
-function CelebrityFanPageBody({ celebrity, locale, upcomingLive, initialCheerEvent, initialTab = "home", calendarMonth, initialBoardSection, initialBoardSource, initialNewsFilter = "all", initialMediaFilter, groupsEnabled = false, onVideoSelect,homeSchedule,jjinfanChallengeEnabled = false }: CelebrityFanPageProps) {
+function CelebrityFanPageBody({ brandHome = false, celebrity, locale, upcomingLive, initialCheerEvent, initialTab = "home", calendarMonth, initialBoardSection, initialBoardSource, initialNewsFilter = "all", initialMediaFilter, groupsEnabled = false, onVideoSelect,homeSchedule,jjinfanChallengeEnabled = false }: CelebrityFanPageProps) {
   const auth = usePrivy();
   const router = useRouter();
   const query = useSearchParams();
@@ -121,7 +121,7 @@ function CelebrityFanPageBody({ celebrity, locale, upcomingLive, initialCheerEve
   const session = useByUsSession();
   const sessionReady = ready && session.ready;
   const requestAuthenticated = sessionReady && authenticated;
-  const isWave = celebrity.slug === WAVE_FANPAGE_SLUG;
+  const isWave = celebrity.slug === WAVE_FANPAGE_SLUG && !brandHome;
   // A board row without a photo shows this page's own image instead of the document icon.
   const waveFriends = isWave && currentTab === "friends";
   const isBrand = celebrity.roles.includes("brand");

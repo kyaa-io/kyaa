@@ -71,6 +71,8 @@ export function MemberEmblem({ children, size, artist = false, className, tier, 
   }, children, <EmblemFrame emblem={emblem} size={size} />);
 }
 
+const FALLBACK_AVATAR = "/images/avatars/star-pink.webp";
+
 /** 서버가 준 프로필 사진 주소를 그리는 공통 부품. `className` 은 휘장이 있으면 틀에, 없으면 `<img>` 에 붙는다. */
 export function MemberAvatar({
   size,
@@ -83,7 +85,11 @@ export function MemberAvatar({
 }: MemberEmblemProps & Omit<ImgHTMLAttributes<HTMLImageElement>, "width" | "height"> & { size: number; "data-artist-avatar"?: boolean }) {
   const artist = Boolean(image["data-artist-avatar"]);
   const emblem = useEmblem(artist ? {} : { tier, stageKey, member });
-  const photo = <img {...image} className={emblem ? undefined : className} alt={alt} width={size} height={size} />;
+  // 주소의 파일이 없으면(404) 깨진 칸 대신 기본 사진을 그린다(12/19 DEV 1회 댓글 /api/fan-avatars/… 404).
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const failed = typeof image.src === "string" && image.src === failedSrc;
+  const { onError, ...rest } = image;
+  const photo = <img {...rest} src={failed ? FALLBACK_AVATAR : image.src} onError={event => { if (typeof image.src === "string" && !failed) setFailedSrc(image.src); onError?.(event); }} className={emblem ? undefined : className} alt={alt} width={size} height={size} />;
   return emblem
     ? <MemberEmblem size={size} className={className} tier={tier} stageKey={stageKey} member={member}>{photo}</MemberEmblem>
     : photo;

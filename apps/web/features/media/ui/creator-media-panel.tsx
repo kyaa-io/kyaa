@@ -50,7 +50,7 @@ const playLabels: Record<AppLocale, string> = { ko: "재생", get mn() { return 
  };
 
 const closeLabels:Record<AppLocale,string>={ko:'닫기',get mn() { return this.en; }, en:'Close',ja:'閉じる','zh-Hans':'关闭','zh-Hant':'關閉',es:'Cerrar',id:'Tutup',vi:'Đóng',th:'ปิด',pt:'Fechar',fr:'Fermer',ru:'Закрыть'};
-export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CREATOR_SLUG ? CHZZK_CHANNEL_ID : null, socialLinks = [], preview = false, onVideoSelect }: { slug: string; locale: AppLocale; channelId?: string | null; socialLinks?: PublishedCelebrity["socialLinks"]; preview?: boolean; onVideoSelect?:(media:CreatorMediaSelection)=>void }) {
+export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CREATOR_SLUG ? CHZZK_CHANNEL_ID : null, socialLinks = [], preview = false, onVideoSelect, onEmptyChange }: { slug: string; locale: AppLocale; channelId?: string | null; socialLinks?: PublishedCelebrity["socialLinks"]; preview?: boolean; onVideoSelect?:(media:CreatorMediaSelection)=>void; onEmptyChange?:(empty:boolean)=>void }) {
   const compact=useGroupsRelease();
   const c = participationCopy(locale), feed = feedCopy(locale), discovery = discoveryCopy(locale), router = useRouter(), pathname = usePathname(), search = useSearchParams();
   const requestedFilter = search.get("media");
@@ -69,7 +69,8 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
   const instagram = useNewsSource(socialLinks.some(link => link.platform === "instagram") ? `/api/celebrities/${encodeURIComponent(slug)}/instagram` : null, parseInstagram, key);
   const chzzk = useNewsSource(channelId ? `/api/celebrities/${encodeURIComponent(slug)}/chzzk` : null, parseChzzk, key);
   const creatorCatalog=`/api/live-events?locale=${toContentLocale(locale)}&creator=${encodeURIComponent(slug)}`;
-  const liveNow=useNewsSource(compact?creatorCatalog:null,parseLive,key);
+  // The Wave LIVE catalog is read only by checked-in participants (it is the 'Live 방송' of the participant space), so the public gallery of the Wave page does not read it.
+  const liveNow=useNewsSource(compact&&slug!=="kyaa-wave-fanpage"?creatorCatalog:null,parseLive,key);
   // The panel only shows this creator's replays. The Wave page is read through its own access check, so it stays out of the guest replay read.
   const replay = useNewsSource(slug==="kyaa-wave-fanpage"?`/api/live-events?locale=${toContentLocale(locale)}`:creatorCatalog, parseReplay, key);
   const sources = [
@@ -91,6 +92,7 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
   const { nextCursor: moreCursor, moreLoading, moreError } = official.state, loadMoreOfficial = official.loadMore;
   const nearEnd = useCallback(() => { if (moreCursor && !moreLoading && !moreError) loadMoreOfficial(); }, [moreCursor, moreLoading, moreError, loadMoreOfficial]);
   const hideUncovered = useCallback((id: string) => setUncovered(current => current.has(id) ? current : new Set(current).add(id)), []);
+  const visibleOverview = overviewItems.filter(item => !uncovered.has(item.id));
   const thumbnailOnly = compact && !preview;
   // Without the groups release the creator galleries are thumbnail-only; titles, URLs and dates stay in the data and the accessible name.
   const plainThumbnails = !compact;
@@ -100,7 +102,7 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
     const href = internal ? `${item.href}?${new URLSearchParams({ locale, returnTo })}` : item.href;
     const id = (preview||compact) && item.kind !== "photos" ? youtubeVideoId(item.href) : null;
     const leadingGalleryItem = gallery && index >= 0 && index < 2;
-    const thumbnail = item.asset ? <ContentAssetImage asset={item.asset} locale={locale} alt={item.title} sourceAlt={Boolean(item.title)} loading={leadingGalleryItem ? "eager" : "lazy"} anonymousPreview={!auth.ready} failure={thumbnailOnly || plainThumbnails ? "icon" : "text"} /> : <MediaThumbnail preferHighResolution title={item.title} key={`${item.image}:${item.href}`} image={item.image} href={item.href} kind={item.kind} source={item.source} locale={locale} priority={leadingGalleryItem} iconOnly={thumbnailOnly || plainThumbnails} onMissing={() => hideUncovered(item.id)} />;
+    const thumbnail = item.asset ? <ContentAssetImage asset={item.asset} locale={locale} alt={item.title} sourceAlt={Boolean(item.title)} loading={leadingGalleryItem ? "eager" : "lazy"} anonymousPreview={!auth.ready} failure={thumbnailOnly || plainThumbnails ? "icon" : "text"} onMissing={() => hideUncovered(item.id)} /> : <MediaThumbnail preferHighResolution title={item.title} key={`${item.image}:${item.href}`} image={item.image} href={item.href} kind={item.kind} source={item.source} locale={locale} priority={leadingGalleryItem} iconOnly={thumbnailOnly || plainThumbnails} onMissing={() => hideUncovered(item.id)} />;
     const captionless = item.kind === "photos" && !item.title;
     const captionlessLabel = thumbnailOnly ? item.title || `${c[item.kind]} · ${new Date(item.date).toLocaleDateString(locale)}` : captionless ? `${c.photos} · ${new Date(item.date).toLocaleDateString(locale)}` : undefined;
     const body = thumbnailOnly || captionless ? null : <span className={mediaStyles.cardBody}><strong>{item.title ? <OriginalAwareText text={item.title.slice(0, 120)} locale={locale} /> : c[item.kind]}</strong>{(!compact||!preview)&&<span className={mediaStyles.meta}>{item.source ? `${item.source} · ` : ""}{c[item.kind]}{!internal && <ArrowUpRight size={12} aria-hidden="true" />} · <time dateTime={item.date}>{new Date(item.date).toLocaleDateString(locale)}</time></span>}</span>;
@@ -120,18 +122,22 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
       {compact&&item.kind!=="photos"&&!item.live&&!id&&<span className={mediaStyles.videoMark} aria-hidden="true"><Play size={12} fill="currentColor"/>{!thumbnailOnly && c.videos}</span>}
     </li>;
   }
+  // Curated notice videos lead automatic uploads; duplicate recordings remain a single preview.
+  const ordered = preview ? [...items.filter(item=>item.live), ...items.filter(item=>!item.live).filter(item => item.source === "kyaa"), ...items.filter(item => !item.live&&item.source !== "kyaa")].filter(item => !uncovered.has(item.id)) : [];
+  const unique = ordered.filter((item, index) => ordered.findIndex(other => (youtubeVideoId(other.href) || `${other.href}:${other.image ?? other.asset?.id}`) === (youtubeVideoId(item.href) || `${item.href}:${item.image ?? item.asset?.id}`)) === index);
+  // Nothing to show once every source answered (or every cover failed to open): the section is left out, not drawn empty or with an error line.
+  const previewEmpty = preview && !unique.length && sources.every(source => source.resource.state.status === "ready");
+  // The page around the panel owns the section and its tab; it learns here that there is nothing to draw.
+  useEffect(() => { onEmptyChange?.(previewEmpty); }, [previewEmpty, onEmptyChange]);
   if (preview) {
-    if (!items.length && sources.every(source => source.resource.state.status === "ready")) return null;
-    // Curated notice videos lead automatic uploads; duplicate recordings remain a single preview.
-    const ordered = [...items.filter(item=>item.live), ...items.filter(item=>!item.live).filter(item => item.source === "kyaa"), ...items.filter(item => !item.live&&item.source !== "kyaa")];
-    const unique = ordered.filter((item, index) => ordered.findIndex(other => (youtubeVideoId(other.href) || `${other.href}:${other.image ?? other.asset?.id}`) === (youtubeVideoId(item.href) || `${item.href}:${item.image ?? item.asset?.id}`)) === index);
+    if (previewEmpty) return null;
     // 팬페이지·모임 홈: 사진·영상을 나누지 않는 갤러리 한 줄. 값이 오기 전에도 같은 자리를 차지한다.
     if (gallery) {
       const waiting = !unique.length && sources.some(source => source.resource.state.status === "loading");
       return <section className={mediaStyles.gallery} data-creator-media-preview={slug} data-outbound-campaign={slug} data-outbound-placement="content" aria-label={galleryTitle(locale)} aria-busy={waiting || undefined}>
         <div className={mediaStyles.previewHeading}><FanSectionHeader title={galleryTitle(locale)} action={{ label: viewAllText(locale), href: boardHref(slug, locale, { section: "media" }) }} /></div>
         {sourceStatus}
-        {waiting ? <><FanScrollRow className={mediaStyles.galleryRail} locale={locale} aria-hidden="true">{[0, 1, 2, 3, 4, 5].map(index => <li key={index}><FanSkeleton shape="block" width="100%" height="100%" /></li>)}</FanScrollRow><FanSkeletonStatus locale={locale} /></> : <FanScrollRow className={mediaStyles.galleryRail} locale={locale} label={galleryTitle(locale)} onNearEnd={nearEnd}>{unique.filter(item => !uncovered.has(item.id)).slice(0, 36).map(mediaCard)}</FanScrollRow>}
+        {waiting ? <><FanScrollRow className={mediaStyles.galleryRail} locale={locale} aria-hidden="true">{[0, 1, 2, 3, 4, 5].map(index => <li key={index}><FanSkeleton shape="block" width="100%" height="100%" /></li>)}</FanScrollRow><FanSkeletonStatus locale={locale} /></> : <FanScrollRow className={mediaStyles.galleryRail} locale={locale} label={galleryTitle(locale)} onNearEnd={nearEnd}>{unique.slice(0, 36).map(mediaCard)}</FanScrollRow>}
         {playerDialog}
       </section>;
     }
@@ -148,8 +154,8 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
     {!compact && socialLinks.length > 0 && <nav className={mediaStyles.channels} aria-label={discovery.officialChannels}><span>{discovery.officialChannels}</span>{socialLinks.map(link => <a key={link.platform} href={link.url} target="_blank" rel="noopener noreferrer" data-outbound-kind="social">{({ youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok", chzzk: "CHZZK" })[link.platform]}<ArrowUpRight size={14} aria-hidden="true" /></a>)}</nav>}
     {!compact&&<div className={`${styles.tabs} ${mediaStyles.filters}`}>{(["all", "photos", "videos", "replays"] as const).map(value => <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{c[value]}</button>)}</div>}
     {sourceStatus}
-    {!items.length && sources.every(source => source.resource.state.status === "ready") && <div className={mediaStyles.empty} role="status"><p>{socialLinks.length ? discovery.emptyMedia : c.empty}</p>{filter === "all" ? <FanAction variant="text" href={boardHref(slug, locale)}>{feed.feed}</FanAction> : <FanAction variant="text" onClick={() => setFilter("all")}>{locale === "ko" ? "전체 보기" : translate(locale, newsMessages.m3e5383762d51, "View all")}</FanAction>}</div>}
-    {compact && !items.length && sources.some(source => source.resource.state.status === "loading") ? <><ul className={mediaStyles.mosaic} aria-hidden="true">{[0, 1, 2, 3].map(index => <li key={index}><FanSkeleton shape="block" width="100%" height="100%" /></li>)}</ul><FanSkeletonStatus locale={locale} /></> : <ul className={mediaStyles.mosaic} data-gallery-mosaic="">{overviewItems.filter(item => !uncovered.has(item.id)).map(mediaCard)}</ul>}
+    {!visibleOverview.length && sources.every(source => source.resource.state.status === "ready") && <div className={mediaStyles.empty} role="status"><p>{socialLinks.length ? discovery.emptyMedia : c.empty}</p>{filter === "all" ? <FanAction variant="text" href={boardHref(slug, locale)}>{feed.feed}</FanAction> : <FanAction variant="text" onClick={() => setFilter("all")}>{locale === "ko" ? "전체 보기" : translate(locale, newsMessages.m3e5383762d51, "View all")}</FanAction>}</div>}
+    {compact && !items.length && sources.some(source => source.resource.state.status === "loading") ? <><ul className={mediaStyles.mosaic} aria-hidden="true">{[0, 1, 2, 3].map(index => <li key={index}><FanSkeleton shape="block" width="100%" height="100%" /></li>)}</ul><FanSkeletonStatus locale={locale} /></> : <ul className={mediaStyles.mosaic} data-gallery-mosaic="">{visibleOverview.map(mediaCard)}</ul>}
     {filter !== "replays" && official.state.nextCursor && <FanAction onClick={official.loadMore} disabled={official.state.moreLoading}>kyaa · {compact || !official.state.moreLoading ? c.more : c.loading}</FanAction>}
     {filter !== "replays" && official.state.moreError && <ParticipationState locale={locale} status="error" retry={official.loadMore} />}
     {(filter === "all" || filter === "photos") && chzzk.state.nextCursor && <FanAction onClick={chzzk.loadMore} disabled={chzzk.state.moreLoading}>CHZZK · {compact || !chzzk.state.moreLoading ? c.more : c.loading}</FanAction>}
