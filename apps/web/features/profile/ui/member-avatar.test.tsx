@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => ({ ready: true, authenticated: false, getAccessToken: async () => "member-token" as string | null }));
@@ -17,6 +17,14 @@ beforeEach(() => { resetMemberTiersForTest(); auth.authenticated = false; });
 afterEach(() => vi.unstubAllGlobals());
 
 describe("profile emblem", () => {
+  it("draws the default photo instead of a broken cell when the photo file is missing", () => {
+    const { container } = render(<MemberAvatar src="/api/fan-avatars/gone?revision=1" size={32} alt="" />);
+    const image = container.querySelector("img")!;
+    expect(image.getAttribute("src")).toBe("/api/fan-avatars/gone?revision=1");
+    fireEvent.error(image);
+    expect(container.querySelector("img")!.getAttribute("src")).toBe("/images/avatars/star-pink.webp");
+  });
+
   it("leaves a photo without a tier as the bare image it was", () => {
     const { container } = render(<MemberAvatar src={photo} size={32} className="parent" alt="팬" />);
     expect(container.firstElementChild?.tagName).toBe("IMG");

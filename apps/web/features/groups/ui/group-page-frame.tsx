@@ -12,7 +12,7 @@ import { FanTabs, type FanTabItem } from "@/components/fan-ui/fan-tabs";
 import { FanAppFrame, FanContentContainer } from "@/components/fan-shell/fan-app-shell";
 import { TranslationControl, useAutomaticTranslation } from "@/features/content-safety/ui/use-automatic-translation";
 import fanpageStyles from "@/features/fanpage/ui/fanpage.module.css";
-import type { AppLocale } from "@/i18n/locales";
+import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import type { PublishedCelebrity } from "@/server/content/content-domain";
 import type { GroupDetail } from "../domain/contracts";
 import { groupsCopy, pageUnavailable } from "./copy";
@@ -28,6 +28,10 @@ import { GroupShell } from "./group-shell";
 import { groupTabItems } from "./group-tab-links";
 import { useChatUnread } from "./use-chat-unread";
 import { useHasBrandShop } from "@/features/commerce/ui/use-brand-shop";
+import { fanCommunitySchema } from "@/features/fanpage/domain/fan-community";
+import { useCommunityResource } from "@/features/fanpage/ui/use-community-resource";
+
+const parseFans = (value: unknown) => fanCommunitySchema.parse(value);
 import { shopCopy } from "@/features/commerce/ui/shop-copy";
 import { proofTab } from "./home-copy";
 import { ProofTabLabel } from "./proof-tab-label";
@@ -75,7 +79,10 @@ export function GroupPageHead() {
   const { observeElement, ...summaryTranslation } = useAutomaticTranslation({ texts: summaryTexts, locale: g.locale, enabled: Boolean(g.celebrity) });
   const tabs = name ? <FanTabs id={g.celebrity ? "celebrity-content" : undefined} label={name} current={g.activeTab} items={items} /> : <FanTabs label={t.groups} current={g.activeTab} items={items} />;
   // 팬페이지의 '팬 N'은 홈 랭킹 크리에이터 누적 하트와 같은 값(좋아요 남긴 사람 수). 그 밖의 페이지는 가입자 수.
-  const memberCount = g.page?.kind === "fan" && g.page.likeCount !== undefined ? g.page.likeCount : g.page?.memberCount;
+  // 모임 기록이 없는 크리에이터 페이지(kyaa wave 브랜드 홈: groups/resolve 가 GROUPS_NOT_FOUND)는 '팬 N'을 그 페이지 좋아요 수(같은 뜻)로 읽는다. 없으면 로딩 자리가 끝나지 않았다.
+  const noPage = !g.loading && !g.page && Boolean(g.celebrity);
+  const pageFans = useCommunityResource(noPage && g.celebrity ? `/api/celebrities/${encodeURIComponent(g.celebrity.slug)}/fans?locale=${toContentLocale(g.locale)}` : null, parseFans);
+  const memberCount = g.page?.kind === "fan" && g.page.likeCount !== undefined ? g.page.likeCount : g.page?.memberCount ?? (noPage && pageFans.state.status === "ready" ? pageFans.state.data.likeCount : undefined);
   const fanNavigation = usesFanPageNavigation(g.kind, g.routeSlug ?? g.page?.slug);
   const stats = <GroupPresence linkMembers={fanNavigation} pageId={g.loading ? null : g.page?.id ?? null} locale={g.locale} member={Boolean(g.membership)} memberCount={memberCount} challengeSlug={g.kind === "fan" ? g.celebrity?.slug : undefined} />;
   const waitingForCreator = g.page?.kind === "fan" && !g.celebrity;

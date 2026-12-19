@@ -8,7 +8,9 @@
 .head { order: 1; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .cover { position: relative; flex: none; align-self: flex-start; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-media); background: var(--color-line-subtle); }
 .cover img { object-fit: cover; }
-.info { display: flex; flex: 1; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.info { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); min-width: 0; }
+/* Figma 58:843 · 58:1636: the status tag and the title row, 8 apart. */
+.titleBlock { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .status { display: flex; align-items: center; gap: var(--space-2); }
 .titleRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .titleRow > :first-child { min-width: 0; overflow-wrap: anywhere; }
@@ -18,6 +20,8 @@
 .fact dd > * > span { display: block; margin-top: var(--space-1); }
 .fact dd { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .join { width: 100%; }
+/* Round 1 (Figma 58:1846, 1440 only): a grey, not pressable "applications closed" in the place of the join button. */
+.closedAction { display: none; }
 
 .rail { display: contents; }
 .like { order: 2; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-4); }
@@ -77,6 +81,9 @@
 .otherText { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
 
 .comments { order: 5; min-width: 0; }
+/* Round 2 comments (Figma 58:1742): the full column width, the box 12 below the heading. */
+.comments [data-home-notice-participation] { max-width: none; }
+.comments [data-home-notice-participation] > section { gap: var(--fan-section-head-gap); }
 
 @media (min-width: 1024px) {
   .meeting { grid-template-columns: minmax(0, 1fr) var(--rail-md); grid-template-areas: "head rail" "body rail" "comments rail"; column-gap: var(--space-8); align-items: start; }
@@ -90,6 +97,13 @@
   .othersRail { display: flex; }
   .likeBar { display: none; }
   .join { width: min(100%, 320px); align-self: flex-start; }
+  .closedAction { display: block; }
+  /* Figma 58:1634 · 58:1826 (1440): the facts are one block without lines, rows 8 apart, 16 below the title. */
+  .info { gap: var(--space-4); }
+  .facts { gap: var(--space-2); border-top: 0; }
+  .fact { gap: var(--space-2); padding-block: 0; border-bottom: 0; }
+  /* Figma 58:1695: the activity paragraphs keep a 720 reading width; the lists below run the full 968. */
+  .group p { max-width: var(--band-read); }
 }
 
 /* Sign-up page: head, the "before you apply" box and the form in one column on 390; from 1024 the head and the form keep a 720 reading width and the box sits in the right rail (same place as the rail of the meeting home). */
@@ -116,6 +130,11 @@
 .meetingCover img { object-fit: cover; }
 .meetingText { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: var(--space-4); overflow-wrap: anywhere; }
 .meetingMeta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+/* Figma 58:1487: the two cards share the full body width (476 + 16 + 476 = 968 at 1440). */
 @media (min-width: 768px) {
-  .meetingCards { grid-template-columns: repeat(2, minmax(0, var(--rail-md))); }
+  .meetingCards { gap: var(--space-4); }
+}
+/* Figma 58:1488/58:1489 at 1440: card 476×379 with a 476×274 photo (its own ratio, about 16:9). 390 keeps 4:3 (Figma 58:732, 173×228 card). */
+@media (min-width: 1024px) {
+  .meetingCover { aspect-ratio: 476 / 274; }
 }

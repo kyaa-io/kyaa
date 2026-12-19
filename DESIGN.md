@@ -251,6 +251,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | 부품 | 쓰는 경우 | 주요 props | 쓰지 않는 경우 |
 |---|---|---|---|
 | `FanAction` | 글자가 있는 모든 버튼·링크 버튼 | `variant` primary·secondary(=neutral)·text·danger, `size` md·sm·lg, `href`/`onClick`, `leadingIcon`, `loading`, `fullWidth`, `helperText` | primary는 화면당 1. `danger`는 모달 안 확인만. `service`·`passport`·`trailingIcon` 화살표는 폐기 |
+| `FanActionStatus` | 끝난 행동의 결과를 그 버튼 자리에(누를 수 없는 `role="status"` 글, primary 자리 크기) | 기본: 흰 면·1px 선·잉크 글자(`응모 완료`·`좋아요 완료`). `tone="closed"`: 회색 채움(`--color-line` 면·선 없음·`--color-muted` 글자 4.9:1) — 모집이 끝나 더는 할 수 없는 행동(kyaa wave 1회 `모집 마감`, Figma 58:665 58:2003, 2026-12-19 감독 결정 "Figma 대로") | 다시 누를 수 있으면 `FanAction`. 직접 만든 회색 알약 금지 |
 | `FanIconButton` | 글자 없는 44 아이콘 버튼 | `aria-label` 필수, 메뉴·툴팁 트리거 | 글자가 있으면 `FanAction` |
 | `FanHeading` · `FanSectionHeader` | 화면 제목·구역 제목, 제목 줄 오른쪽 작은 링크 | `as` h1·h2·h3, `action {label, href}`, `extraAction` | `description`(보조 문구) 쓰지 않음 |
 | `FanSectionLink` | 제목 줄 오른쪽 `전체 보기 ›`. 같은 자리에서 펼치는 목록 미리보기도 이것(`onClick`+`expanded`, 펼친 뒤 `접기 ›`; 예: 팬페이지 390 팬 활동 3행 `FanMissions preview`, 11/13) | `href`/`onClick`, `expanded` | 목록 아래 따로 둔 버튼 줄 |

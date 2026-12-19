@@ -154,7 +154,7 @@ export function VolunteerForm({ locale, state }: { locale: VolunteerLocale; stat
         </div>
       </fieldset>
       {failure && <div role="alert" className={styles.failure}><FanText role="body" as="p">{failure}</FanText></div>}
-      <FanAction type="submit" variant="primary" fullWidth disabled={pending} ariaBusy={pending}>{pending ? t.submitting : t.submit}</FanAction>
+      <FanAction type="submit" variant="primary" fullWidth className={styles.submit} disabled={pending} ariaBusy={pending}>{pending ? t.submitting : t.submit}</FanAction>
     </form>
   </section>;
 }

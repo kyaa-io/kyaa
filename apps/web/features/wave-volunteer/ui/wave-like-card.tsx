@@ -129,7 +129,7 @@ function RoundOneLike({ locale }: { locale: AppLocale }) {
       {count !== null ? <span className={`${numberStyles.number} ${numberStyles.xl}`}><RollingNumber value={count} format={value => value.toLocaleString(locale)} initialFromZero /></span> : null}
     </div>
     <div className={styles.likeAction}>{visitor
-      ? <FanAction size="lg" fullWidth variant="primary" href={checkInHref} leadingIcon={<FanIcon icon={ThumbsUp} size={20} />}>{t.like}</FanAction>
-      : <ReactionAction slug={WAVE_FANPAGE_SLUG} locale={locale} variant="event" sourcePath={returnPath} />}</div>
+      ? <FanAction fullWidth variant="primary" href={checkInHref} leadingIcon={<FanIcon icon={ThumbsUp} size={20} />}>{t.like}</FanAction>
+      : <ReactionAction slug={WAVE_FANPAGE_SLUG} locale={locale} variant="meeting" sourcePath={returnPath} />}</div>
   </FanSurface>;
 }

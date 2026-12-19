@@ -10,23 +10,27 @@ vi.mock("@/features/fanpage/ui/use-fanpage-resource", () => ({ useFanpageResourc
 vi.mock("@/features/fanpage/ui/use-community-resource", () => ({ useCommunityResource: () => ({ state: { status: "loading" }, retry: vi.fn() }) }));
 vi.mock("@/components/login-href", () => ({ fanLoginHref: (_locale: string, returnTo: string) => `/login?returnTo=${encodeURIComponent(returnTo)}` }));
 
-import { JoinedOnly, MeetingTabs, ParticipantSpace } from "./wave-meeting-parts";
+import { MeetingTabs, ParticipantSpace, useWaveStanding } from "./wave-meeting-parts";
+
+function Standing({ enabled }: { enabled?: boolean }) { return <p>{useWaveStanding(enabled)}</p>; }
 
 afterEach(() => { cleanup(); mocks.auth = { ready: true, authenticated: false }; mocks.participation = { status: "loading" }; });
 const joined = () => { mocks.auth = { ready: true, authenticated: true }; mocks.participation = { status: "ready", data: { participation: { displayName: "a" } } }; };
 
-describe("participants-only parts (brand home fan stories)", () => {
-  it("hides them from a guest and from a signed-in reader who has not checked in", () => {
-    const { rerender } = render(<JoinedOnly><p>stories</p></JoinedOnly>);
-    expect(screen.queryByText("stories")).toBeNull();
+describe("wave standing (brand home fan stories: the fans lane is for participants only)", () => {
+  it("is not joined for a guest or for a signed-in reader who has not checked in", () => {
+    const { rerender } = render(<Standing />);
+    expect(screen.getByText("guest")).toBeTruthy();
     mocks.auth = { ready: true, authenticated: true }; mocks.participation = { status: "ready", data: { participation: null } };
-    rerender(<JoinedOnly><p>stories</p></JoinedOnly>);
-    expect(screen.queryByText("stories")).toBeNull();
+    rerender(<Standing />);
+    expect(screen.getByText("visitor")).toBeTruthy();
   });
-  it("shows them to a checked-in participant", () => {
+  it("is joined for a checked-in participant, and never on a page that is not kyaa wave", () => {
     joined();
-    render(<JoinedOnly><p>stories</p></JoinedOnly>);
-    expect(screen.getByText("stories")).toBeTruthy();
+    const { rerender } = render(<Standing />);
+    expect(screen.getByText("joined")).toBeTruthy();
+    rerender(<Standing enabled={false} />);
+    expect(screen.queryByText("joined")).toBeNull();
   });
 });
 

@@ -103,3 +103,6 @@
 .amount { display: flex; align-items: center; gap: var(--space-2); }
 .amountInput { text-align: end; }
 .rowInput:disabled { color: var(--color-muted); }
+
+/* Submit (Figma 58:1020 · 58:1751): the full 358 width on the phone, 320 from 1024. */
+@media (max-width: 63.99rem) { .submit.submit { max-width: none; } }

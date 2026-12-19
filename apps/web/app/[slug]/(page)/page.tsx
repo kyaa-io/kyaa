@@ -29,7 +29,7 @@ import { opensWaveApply, opensWaveParticipantSpace, waveMeetingRound, WAVE_VOLUN
 import { volunteerCopy } from "@/features/wave-volunteer/copy";
 import { meetingCopy } from "@/features/wave-volunteer/meeting-copy";
 import { WaveApply, WaveMeetingHome } from "@/features/wave-volunteer/ui/wave-meeting-home";
-import { readVolunteerFormState } from "@/server/wave-volunteer/volunteer-route";
+import { readVolunteerFormState, readWaveCheckinCount } from "@/server/wave-volunteer/volunteer-route";
 import { createClient } from "@/server/data/client";
 import { loadServerEnv } from "@/server/config/env";
 import { createPublicHomeNoticeRepository } from "@/server/home-notice/home-notice-dependencies";
@@ -81,9 +81,12 @@ export default async function CelebrityPage({ params, searchParams }: { params: 
   const waveRound = slug === WAVE_FANPAGE_SLUG && !waveSpace ? waveMeetingRound(query) : null;
   const waveBrandHome = slug === WAVE_FANPAGE_SLUG && !waveSpace && waveRound === null;
   if (waveRound) {
-    if (waveRound === 1) return <WaveMeetingHome locale={locale} round={1} formState="closed" participation={false} socialLinks={celebrity.socialLinks} now={Date.now()} />;
     const env = loadServerEnv();
     const database = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+    if (waveRound === 1) {
+      const checkinCount = await readWaveCheckinCount(database).catch(error => { console.error("wave checkin count failed", error); return null; });
+      return <WaveMeetingHome locale={locale} round={1} formState="closed" participation={false} checkinCount={checkinCount} socialLinks={celebrity.socialLinks} now={Date.now()} />;
+    }
     const [formState, notice] = await Promise.all([
       readVolunteerFormState(database).catch(error => { console.error("wave volunteer form state failed", error); return "soon" as const; }),
       createPublicHomeNoticeRepository().findPublished(toContentLocale(locale), WAVE_VOLUNTEER_NOTICE_SLUG).catch(() => null),

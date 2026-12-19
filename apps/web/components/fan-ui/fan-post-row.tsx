@@ -54,6 +54,8 @@ export type FanPostRowProps = Readonly<{
   density?: "home" | "board";
   /** `compact`: 768 이상 열 폭을 줄인다(모임 Hot 목록). */
   columns?: "default" | "compact";
+  /** `stacked`: 모든 폭에서 제목 줄 아래에 작성자·날짜를 두고 댓글·좋아요 수를 제목 줄 끝에 붙인다(Wave 모임 홈 소식, Figma 58:665). */
+  layout?: "row" | "stacked";
 }>;
 
 /** 글 행 제목 옆 댓글·좋아요 수(0이면 뺌). 공지 카드(`NoticeCard`)도 제목 옆에 같은 모양으로 쓴다. */
@@ -66,11 +68,11 @@ export function FanPostCounts({ locale, comments, likes }: { locale: AppLocale; 
 }
 
 /** 게시판 목록 한 줄. 댓글·좋아요 수는 제목 옆(0이면 뺌, 공지 행도 같음). 값이 없는 열은 빼고 `—`를 쓰지 않는다. 사진 칸은 글에 사진·영상이 있을 때만 두고, 로고·프로필 사진·아이콘으로 채우지 않는다. */
-export function FanPostRow({ href, locale, title, thumbnail, notice = false, commentCount, source, author, authorTier, authorStage, authorArtist = false, authorSource, titleIsUiCopy = false, time, edited = false, views, likes, reactedBy, current = false, density = "board", columns = "default" }: FanPostRowProps) {
+export function FanPostRow({ href, locale, title, thumbnail, notice = false, commentCount, source, author, authorTier, authorStage, authorArtist = false, authorSource, titleIsUiCopy = false, time, edited = false, views, likes, reactedBy, current = false, density = "board", columns = "default", layout = "row" }: FanPostRowProps) {
   const count = (value: number) => value.toLocaleString(locale);
   const timeLabel = time === undefined ? "" : fanPostTimeLabel(time);
   const isoTime = time === undefined ? undefined : time instanceof Date ? time.toISOString() : time;
-  return <div className={styles.row} data-density={density} data-columns={columns === "compact" ? "compact" : undefined} data-notice={notice || undefined} data-current={current || undefined} data-fan-post-row>
+  return <div className={styles.row} data-density={density} data-columns={columns === "compact" ? "compact" : undefined} data-layout={layout === "stacked" ? "stacked" : undefined} data-notice={notice || undefined} data-current={current || undefined} data-fan-post-row>
     <FanPostThumb src={thumbnail} className={styles.thumb} />
     <div className={styles.head}>
       {notice && <FanTag tone="notice" size="sm">{fanUiText(locale, "noticeTag")}</FanTag>}

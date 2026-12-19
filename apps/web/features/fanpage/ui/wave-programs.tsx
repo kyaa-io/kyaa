@@ -2,13 +2,16 @@
 import { useEffect, useState } from "react";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
-import { ArrowLeft, ArrowUpRight, Check, Lightbulb, MessageCircle, Users } from "lucide-react";
+import { ArrowUpRight, Check, Lightbulb, MessageCircle, Users } from "lucide-react";
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
 import { useByUsSession } from "@/components/byus-session-provider";
 import { FanAppFrame, FanContentContainer } from "@/components/fan-shell/fan-app-shell";
 import { notifyFanActivityUpdated, subscribeFanActivityUpdates } from "@/components/fan-ui/fan-activity-updates";
 import { FanAction } from "@/components/fan-ui/fan-action";
-import { FanSectionHeader } from "@/components/fan-ui/fan-heading";
+import { FanHeading, FanSectionHeader } from "@/components/fan-ui/fan-heading";
+import { FanIcon } from "@/components/fan-ui/fan-icon";
+import { ArrowLeft } from "@/components/fan-ui/fan-icons";
+import { FanText } from "@/components/fan-ui/fan-text";
 import { NoticeBody } from "@/components/notice/notice-body";
 import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
 import { noticeSchema } from "@/features/fan-posts/domain/content";
@@ -23,10 +26,11 @@ import { OriginalAwareText } from "@/features/content-safety/ui/original-content
 import { WAVE_FANPAGE_SLUG, WAVE_PROGRAMS, waveProgramHref, waveProgramStampsSchema, waveRoundOneHref, type WaveProgramKey } from "../domain/wave-programs";
 import { waveMissionProgressSchema } from "../domain/wave-missions";
 import { waveMeetingHref } from "@/features/wave-volunteer/meetings";
+import { meetingCopy } from "@/features/wave-volunteer/meeting-copy";
+import { HomeNoticeRow, ParticipantSpace, useWaveStanding, type WaveHomeNotice } from "@/features/wave-volunteer/ui/wave-meeting-parts";
 import { useFanpageResource } from "./use-fanpage-resource";
 import { useCommunityResource } from "./use-community-resource";
 import { NoticeComments } from "./notice-comments";
-import { WaveNavigation } from "./wave-navigation";
 import { WaveMissionsHome } from "./wave-missions";
 import styles from "./wave-programs.module.css";
 
@@ -51,7 +55,6 @@ export function WaveProgramStamps({ locale, program, revision = 0 }: { locale: A
       const label = !ready || auth.authenticated && resource.state.status === "loading" ? copy.loading : !auth.authenticated ? copy.loginHint : resource.state.status === "error" ? copy.error : earned ? copy.earned : copy.locked;
       return <li className={styles.stamp} key={item.key}><span className={styles.seal} data-earned={earned}><Icon aria-hidden="true" size={28} /></span><div><strong>{item.name}</strong><small>{earned && <Check aria-hidden="true" size={14} />} {label}</small></div></li>;
     })}</ul>
-    <div className={styles.event}><h3>{copy.event}</h3><p><time dateTime="2026-10-22">2026. 10. 22.</time><br />Dragon Hill Lodge</p></div>
   </aside>;
 }
 export function WaveMissionProgress({ locale }: { locale: AppLocale }) {
@@ -89,21 +92,48 @@ function WaveHomeCheer({ locale }: { locale: AppLocale }) {
     <NoticeComments slug={WAVE_FANPAGE_SLUG} noticeSlug="wave-home-cheer" locale={locale} returnTo={returnTo} onChanged={() => notifyFanActivityUpdated(session.ownerId ?? auth.user?.id)} />
   </section>;
 }
-export function WaveProgramPage({ locale, program }: { locale: AppLocale; program: WaveProgramKey }) {
-  const copy = waveProgramsCopy(locale), selected = WAVE_PROGRAMS.find(item => item.key === program)!;
+/** Program anchors: the rows of the participant space lead to these sections of the same page. */
+const PROGRAM_SECTIONS = { posts: "wave-program-posts", comments: "wave-program-comments", stamps: "wave-program-stamps" } as const;
+
+/** `/kyaa-wave-fanpage/programs/<program>` (Figma 58:665 ⑤): the program's title, date and place, its public notice (`notice`, left out when the program has none),
+ * and the participant space in the rail. Everything above is public. A checked-in participant also gets, below, the program's own introduction and its posts
+ * (the thank-you notes), comments and stamp, which the space's rows open; for everyone else those rows stay locked and lead to log in or check in. */
+export function WaveProgramPage({ locale, program, notice = null }: { locale: AppLocale; program: WaveProgramKey; notice?: WaveHomeNotice | null }) {
+  const copy = waveProgramsCopy(locale), t = meetingCopy[locale === "ko" ? "ko" : "en"], selected = WAVE_PROGRAMS.find(item => item.key === program)!;
+  const joined = useWaveStanding() === "joined";
   const [revision, setRevision] = useState(0);
   const refresh = () => setRevision(value => value + 1);
   const returnTo = waveProgramHref(program, locale);
-  // External program copy stays in its original language across locales.
-  const notice = useCommunityResource(`/api/celebrities/${WAVE_FANPAGE_SLUG}/notices/${program}?locale=ko`, parseNotice);
-  return <FanAppFrame locale={locale} mainId="wave-program-main"><FanContentContainer as="main" id="wave-program-main" className={styles.detail} tabIndex={-1}>
-    <Link className={styles.back} href={waveMeetingHref(1, locale) as Route}><ArrowLeft size={18} aria-hidden="true" />{copy.back}</Link>
-    <WaveNavigation locale={locale} active={program === "live-insight" ? "insight" : undefined} />
-    <h1 className={styles.title}><OriginalAwareText text={selected.name} locale={locale} /></h1><p className={styles.intro}><time dateTime="2026-10-22">2026. 10. 22.</time> · Dragon Hill Lodge</p>
-    <div className={styles.home}><div className={styles.main}>
-      {notice.state.status === "ready" ? <div className={program === "live-insight" ? styles.programIntro : undefined}><NoticeBody document={notice.state.data.body} locale={locale} /></div> : notice.state.status === "error" ? <p role="alert">{contentCopy(locale).failed} <FanAction variant="text" onClick={notice.retry}>{copy.retry}</FanAction></p> : <p role="status">{copy.loading}</p>}
-      <FanPostFeed slug={WAVE_FANPAGE_SLUG} creatorName="Kyaa Wave" locale={locale} program={program} returnTo={returnTo} allowMembers={false} hideHeading intro={program === "live-insight" ? waveEngagementCopy(locale).insightIntro : copy.intro} onPosted={refresh} />
-      <NoticeComments slug={WAVE_FANPAGE_SLUG} noticeSlug={program} locale={locale} returnTo={returnTo} onPosted={refresh} />
-    </div><WaveProgramStamps locale={locale} program={program} revision={revision} /></div>
+  // The program's introduction is a notice of the participant space, so only a participant reads it.
+  const intro = useCommunityResource(joined ? `/api/celebrities/${WAVE_FANPAGE_SLUG}/notices/${program}?locale=ko` : null, parseNotice);
+  const spaceRows = (Object.keys(PROGRAM_SECTIONS) as (keyof typeof PROGRAM_SECTIONS)[]).map(key => ({ key, label: t.program1[key], destination: `${returnTo}#${PROGRAM_SECTIONS[key]}` }));
+  return <FanAppFrame locale={locale} mainId="wave-program-main" currentPath={`/${WAVE_FANPAGE_SLUG}`}><FanContentContainer as="main" id="wave-program-main" className={styles.detail} tabIndex={-1}>
+    <FanAction variant="text" href={waveMeetingHref(1, locale)} leadingIcon={<FanIcon icon={ArrowLeft} size={20} />} className={styles.back}>{t.names[1]}</FanAction>
+    <div className={styles.layout} data-wave-program={program}>
+      <div className={styles.reading}>
+        <header className={styles.programHead}>
+          <FanHeading as="h1"><OriginalAwareText text={selected.name} locale={locale} /></FanHeading>
+          <FanText role="meta"><time dateTime="2026-10-22">{t.cardDate[1]}</time> · {t.placeShort[1]}</FanText>
+        </header>
+        {notice && <section className={styles.block} aria-labelledby="wave-program-notices">
+          <FanSectionHeader title={t.notices} id="wave-program-notices" />
+          <HomeNoticeRow notice={notice} locale={locale} />
+        </section>}
+      </div>
+      <section className={`${styles.block} ${styles.space}`} aria-labelledby="wave-program-space">
+        <FanSectionHeader title={t.space} id="wave-program-space" />
+        <ParticipantSpace round={1} locale={locale} rows={spaceRows} />
+      </section>
+      {joined && <div className={styles.participant}>
+        {intro.state.status === "ready" ? <div className={program === "live-insight" ? styles.programIntro : undefined}><NoticeBody document={intro.state.data.body} locale={locale} /></div> : intro.state.status === "error" ? <p role="alert">{contentCopy(locale).failed} <FanAction variant="text" onClick={intro.retry}>{copy.retry}</FanAction></p> : <p role="status">{copy.loading}</p>}
+        <section id={PROGRAM_SECTIONS.posts} className={styles.anchor}>
+          <FanPostFeed slug={WAVE_FANPAGE_SLUG} creatorName="Kyaa Wave" locale={locale} program={program} returnTo={returnTo} allowMembers={false} hideHeading intro={program === "live-insight" ? waveEngagementCopy(locale).insightIntro : copy.intro} onPosted={refresh} />
+        </section>
+        <section id={PROGRAM_SECTIONS.comments} className={styles.anchor}>
+          <NoticeComments slug={WAVE_FANPAGE_SLUG} noticeSlug={program} locale={locale} returnTo={returnTo} onPosted={refresh} />
+        </section>
+        <div id={PROGRAM_SECTIONS.stamps} className={styles.anchor}><WaveProgramStamps locale={locale} program={program} revision={revision} /></div>
+      </div>}
+    </div>
   </FanContentContainer></FanAppFrame>;
 }
