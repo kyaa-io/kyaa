@@ -1,0 +1,15 @@
+{
+  "changes": [
+    "kyaa wave 2회 모임의 좋아요는 한 번 누르면 '좋아요 완료'로 바뀌고, 다시 눌러 취소할 수 없어요. 좋아요 수만큼 후원하기 때문이에요.",
+    "봉사 신청서에서 후원 의사를 '예'로 고를 때만 후원 금액 입력칸이 나타나요.",
+    "후원 의사를 '아니오'로 바꾸면 입력한 금액은 지워지고 신청에 포함되지 않아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/kyaa-wave-fanpage",
+  "images": [
+    "release-notes/images/wave-like-lock-1219-done-1440.png",
+    "release-notes/images/wave-like-lock-1219-done-390.png",
+    "release-notes/images/wave-sponsor-1219-form-1440.png",
+    "release-notes/images/wave-sponsor-1219-form-390.png"
+  ]
+}
