@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/config/env", () => ({ loadServerEnv: () => ({ SUPABASE_URL: "http://db.test", SUPABASE_SERVICE_ROLE_KEY: "service-role-test-key" }) }));
 vi.mock("@/server/data/client", () => ({ createClient: () => ({}) }));
-vi.mock("@/server/wave-volunteer/volunteer-route", () => ({ readVolunteerFormState: mocks.formState }));
+vi.mock("@/server/wave-volunteer/volunteer-route", () => ({ readVolunteerFormState: mocks.formState, readWaveCheckinCount: async () => null }));
 vi.mock("@/server/home-notice/home-notice-dependencies", () => ({ createPublicHomeNoticeRepository: () => ({ findPublished: mocks.findNotice }) }));
 vi.mock("@/features/wave-volunteer/ui/wave-meeting-home", () => ({ WaveMeetingHome: function WaveMeetingHome() { return <div>Meeting home</div>; }, WaveApply: function WaveApply() { return <div>Sign-up</div>; } }));
 vi.mock("@/server/fanpage/public-cheer-event", () => ({readPublicCheerEvent:vi.fn(async()=>null)}));
