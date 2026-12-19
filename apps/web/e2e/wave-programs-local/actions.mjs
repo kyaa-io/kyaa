@@ -34,7 +34,7 @@ try {
  await expect(page.getByRole('button',{name:copy.close,exact:true})).toBeEnabled();await page.keyboard.press('Escape');await expect(chat).toBeFocused();
  console.log('Member directory: 50+2 pagination, preserved page after mutation, invalid cursor back, four relationships, same-ID retry, synthetic request/accept/DM, keyboard focus passed');
  if(process.env.WAVE_MEMBERS_ONLY !== '1') {
- const url=`${harness.baseURL}/kyaa-wave-fanpage/programs/live-insight?locale=ko`;
+ const url=`${harness.baseURL}/kyaa-wave-fanpage/programs/live-insight?locale=ko&checkin=1`;
  await page.goto(url);await page.getByLabel('댓글 남기기',{exact:true}).fill('프로그램 참여 댓글');await page.getByRole('button',{name:'등록',exact:true}).click();
  await expect(page.getByText('프로그램 참여 댓글',{exact:true})).toBeVisible();await expect(page.locator('[data-earned=true]')).toHaveCount(1,{timeout:15000});
  await page.goto(url);await page.getByRole('button',{name:'나영석 PD님께 감사평 남기기',exact:true}).click();await page.getByRole('textbox',{name:'나영석 PD님께 감사평 남기기',exact:true}).fill('사진으로 참여');await page.locator('input[type=file][accept^="image/"]').setInputFiles(fileURLToPath(new URL('../../public/images/kyaa-wave/changha-landscape.webp',import.meta.url)));await expect(page.locator('form').first().getByRole('img')).toHaveCount(1);await page.locator('form').first().locator('button[type=submit]').click();await expect(page.getByRole('textbox',{name:'나영석 PD님께 감사평 남기기',exact:true})).toHaveCount(0,{timeout:15000});await expect(page.getByText('사진으로 참여',{exact:true})).toBeVisible();await expect(page.locator('[data-earned=true]')).toHaveCount(1,{timeout:15000});
