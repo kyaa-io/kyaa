@@ -29,7 +29,10 @@
 .darkButton { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 80px; min-height: 44px; padding: 10px 20px; border: 0; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-canvas); font: inherit; font-size: 14px; font-weight: var(--fan-item-title-weight); cursor: pointer; }
 .darkButton:disabled { opacity: var(--fan-disabled-opacity); cursor: not-allowed; }
 .comments button:not(.darkButton,[data-fan-select-pill]):disabled { opacity: var(--fan-disabled-opacity); cursor: not-allowed; }
-.guestBox { margin-top: var(--space-6); }
+.guestBox { margin-bottom: var(--space-6); }
+/* Wave meeting home (Figma 58:665 58:1967): no line above, heading then the box 12 below. */
+.comments[data-layout="meeting"] { margin-top: 0; padding-top: 0; border-top: 0; }
+.comments[data-layout="meeting"] .sectionHeading { margin-bottom: var(--space-3); }
 .loginComment { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top:var(--space-6); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-line); border-radius: var(--radius-pill); color: var(--color-ink); font-size: 14px; font-weight: var(--fan-item-title-weight); line-height: 1.6; text-align: center; text-decoration: none; }
 .pagination { display: flex; justify-content: space-between; gap: var(--space-3); }
 .pagination:empty { display: none; }

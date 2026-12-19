@@ -386,3 +386,6 @@
 }
 @media (width < 64rem) { .discoveryRailZone { display: none; } }
 .boardAdRail:empty { display: none; }
+
+/* kyaa wave 브랜드 홈(Figma 58:1482): 본문 968 | 레일 360, 사이 32. */
+@media(min-width:1024px){.creatorHomeLayout[data-wave-brand]{grid-template-columns:minmax(0,1fr) var(--rail-md);column-gap:var(--space-8)}}

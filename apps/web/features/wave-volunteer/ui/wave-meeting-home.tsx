@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "@/components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import { FanAppFrame, FanContentContainer } from "@/components/fan-shell/fan-app-shell";
-import { FanAction } from "@/components/fan-ui/fan-action";
+import { FanAction, FanActionStatus } from "@/components/fan-ui/fan-action";
 import { FanHeading, FanSectionHeader } from "@/components/fan-ui/fan-heading";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { ArrowLeft, ArrowUpRight, CalendarDays, Clock, MapPin, Ticket } from "@/components/fan-ui/fan-icons";
@@ -35,6 +35,8 @@ type Props = {
   participation: boolean;
   /** Round 2 only: the notice's own words for the 소식 row. The fan page feed is for checked-in participants, so a guest reads the round-2 notice from here. */
   roundTwoNotice?: { title: string; publishedAt: string; likeCount: number; commentCount: number } | null;
+  /** Round 1 only: how many people checked in. Null or 0 leaves the row out. */
+  checkinCount?: number | null;
   socialLinks: PublishedCelebrity["socialLinks"];
   now: number;
 };
@@ -55,7 +57,7 @@ function OtherMeetings({ round, locale, now, className }: { round: WaveRound; lo
 }
 
 /** `/kyaa-wave-fanpage?round=1|2`: the home of one meeting. Both rounds share one frame; only the details differ. Everything here is public except the participant space. */
-export function WaveMeetingHome({ locale, round, formState, participation, roundTwoNotice = null, socialLinks, now }: Props) {
+export function WaveMeetingHome({ locale, round, formState, participation, roundTwoNotice = null, checkinCount = null, socialLinks, now }: Props) {
   const contentLocale = locale === "ko" ? "ko" : "en";
   const t = meetingCopy[contentLocale], v = volunteerCopy[contentLocale], meeting = waveMeeting(round);
   const name = t.names[round], returnPath = `/${WAVE_FANPAGE_SLUG}?round=${round}`;
@@ -68,9 +70,11 @@ export function WaveMeetingHome({ locale, round, formState, participation, round
     ...(round === 2 ? [{ icon: Ticket, label: t.fee, value: t.feeValue, role: "body" as const }] : []),
     { icon: MapPin, label: v.place, value: <>{t.place[round]}{address && <FanText role="meta" as="span">{address}</FanText>}</>, role: "item" as const },
   ];
+  // Order as in Figma 58:665: round 1 host, guest, live, participants (58:1894); round 2 host, organization, place (58:1702).
   const peopleRows = round === 1
-    ? [["host", t.roles.host, t.peopleValues.host], ["guest", t.roles.guest, t.peopleValues.guest], ["live", t.roles.live, t.peopleValues.live]]
-    : [["host", t.roles.host, t.peopleValues.host], ["partner", t.roles.partner, t.peopleValues.partner], ["organization", t.roles.organization, t.peopleValues.organization]];
+    ? [["host", t.roles.host, t.peopleValues.host], ["guest", t.roles.guest, t.peopleValues.guest], ["live", t.roles.live, t.peopleValues.live],
+      ...(checkinCount ? [["participants", t.roles.participants, t.peopleValues.checkins.replace("{0}", checkinCount.toLocaleString(contentLocale))]] : [])]
+    : [["host", t.roles.host, t.peopleValues.host], ["organization", t.roles.organization, t.peopleValues.organization], ["partner", t.roles.partner, t.peopleValues.partner]];
   const showLike = round === 1 || participation;
   return <FanAppFrame locale={locale} mainId="wave-meeting-main" currentPath={`/${WAVE_FANPAGE_SLUG}`}>
     <FanContentContainer as="main" id="wave-meeting-main" className={styles.page} tabIndex={-1} lang={contentLocale}>
@@ -79,16 +83,19 @@ export function WaveMeetingHome({ locale, round, formState, participation, round
         <header className={styles.head}>
           <div className={styles.cover}><Image src={meeting.cover.src} alt={t.coverAlt[round]} fill sizes="(min-width: 1024px) 480px, calc(100vw - 32px)" priority /></div>
           <div className={styles.info}>
-            {statusTag && <div className={styles.status}><FanTag tone={round === 2 && formState === "open" ? "fan" : "neutral"}>{statusTag}</FanTag></div>}
-            <div className={styles.titleRow}>
-              <FanHeading as="h1">{name}</FanHeading>
-              <NoticeShare title={name} locale={locale} />
+            <div className={styles.titleBlock}>
+              {statusTag && <div className={styles.status}><FanTag tone={round === 2 && formState === "open" ? "fan" : "neutral"}>{statusTag}</FanTag></div>}
+              <div className={styles.titleRow}>
+                <FanHeading as="h1">{name}</FanHeading>
+                <NoticeShare title={name} locale={locale} iconOnly />
+              </div>
             </div>
             <dl className={styles.facts}>{facts.map(fact => <div key={fact.label} className={styles.fact}>
               <dt><FanIcon icon={fact.icon} size={20} /><span className={styles.srOnly}>{fact.label}</span></dt>
               <dd><FanText role={fact.role}>{fact.value}</FanText></dd>
             </div>)}</dl>
             {applying && <FanAction href={waveApplyHref(locale)} variant="secondary" className={styles.join}>{t.join}</FanAction>}
+            {round === 1 && <div className={styles.closedAction}><FanActionStatus>{t.closedAction}</FanActionStatus></div>}
           </div>
         </header>
         <aside className={styles.rail}>

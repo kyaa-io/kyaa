@@ -107,3 +107,14 @@
   .row[data-columns="compact"] .time { width: 48px; }
   .row[data-density="board"][data-columns="compact"] .number { width: 56px; }
 }
+/* 쌓인 행(Wave 모임 홈 소식, Figma 58:665 58:1713): 제목이 줄을 채워 수가 줄 끝에 서고, 작성자·날짜는 모든 폭에서 제목 아래에 둔다. */
+.row[data-layout="stacked"] .title { flex: 1; }
+@media (min-width: 48rem) {
+  .row[data-layout="stacked"] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "meta"; min-height: 52px; }
+  .row[data-layout="stacked"]:has(> [data-fan-post-thumb]) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "thumb head" "thumb meta"; }
+  .row[data-layout="stacked"] .meta { justify-content: flex-start; text-align: left; gap: var(--space-1); max-width: none; }
+  .row[data-layout="stacked"] .meta > * + *::before { content: "·"; margin-right: var(--space-1); color: inherit; }
+  .row[data-layout="stacked"] .meta > * + .time { padding-left: 0; border-left: 0; }
+  .row[data-layout="stacked"] .authorCell { width: auto; }
+  .row[data-layout="stacked"] .time { width: auto; }
+}

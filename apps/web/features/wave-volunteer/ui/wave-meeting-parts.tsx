@@ -2,7 +2,7 @@
 
 import Link from "@/components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { fanLoginHref } from "@/components/login-href";
 import { FanAction } from "@/components/fan-ui/fan-action";
@@ -26,23 +26,22 @@ import type { WaveRound } from "../domain";
 import { useWaveGalleryState } from "./wave-gallery-state";
 import styles from "./wave-meeting.module.css";
 
-/** Whether the signed-in reader is a checked-in participant of round 1. The fan stories of the brand home are posts by participants and come from APIs that answer only
- * to participants, so they are drawn for participants only. (The meeting home's like count, photos, notices and comments are public: server/wave/access.ts.) */
+// One function for every render: useFanpageResource re-reads when `parse` changes, so an inline parser read the participation again on every render (12/19: 394 reads in 10 s on a 503).
+const parseParticipation = (value: unknown) => participationResponseSchema.parse(value);
+
+/** Whether the signed-in reader is a checked-in participant of round 1. The fans' posts on the brand home come from APIs that answer only to participants, so only
+ * participants read that lane; everyone else reads the public notices. (The meeting home's like count, photos, notices and comments are public: server/wave/access.ts.) */
 export type WaveStanding = "guest" | "unknown" | "joined" | "visitor";
-/** Where the reader stands: not signed in, signed in but not (yet known to be) checked in, or checked in. `unknown` covers the time the check-in is still being read. */
-export function useWaveStanding(): WaveStanding {
+/** Where the reader stands: not signed in, signed in but not (yet known to be) checked in, or checked in. `unknown` covers the time the check-in is still being read.
+ * `enabled` false (a page that is not kyaa wave) skips the participation read; the answer is then never `joined`. */
+export function useWaveStanding(enabled = true): WaveStanding {
   const auth = useByUsAuth();
-  const participation = useFanpageResource(auth.ready && auth.authenticated ? "/api/kyaa-wave/participation" : null, (value: unknown) => participationResponseSchema.parse(value));
+  const participation = useFanpageResource(enabled && auth.ready && auth.authenticated ? "/api/kyaa-wave/participation" : null, parseParticipation);
   if (!auth.ready) return "unknown";
   if (!auth.authenticated) return "guest";
+  if (!enabled) return "visitor";
   if (participation.state.status !== "ready") return "unknown";
   return participation.state.data.participation !== null ? "joined" : "visitor";
-}
-export function useWaveJoined(): boolean {
-  return useWaveStanding() === "joined";
-}
-export function JoinedOnly({ children }: { children: ReactNode }) {
-  return useWaveJoined() ? <>{children}</> : null;
 }
 
 /** The anchor tabs under the meeting head. They follow the reader: the tab of the section at the top of the screen is the selected one. */
@@ -87,7 +86,7 @@ export function MeetingNews({ round, locale, roundTwoNotice }: { round: WaveRoun
   if (round === 2) {
     if (!roundTwoNotice) return <FanText role="meta">{t.newsEmpty}</FanText>;
     return <FanSurface as="div" appearance="list" className={styles.newsRows}>
-      <FanPostRow href={`/notices/${WAVE_ROUND_TWO_NOTICE}?view=notice&locale=${locale}`} locale={locale} title={roundTwoNotice.title} notice commentCount={roundTwoNotice.commentCount} likes={roundTwoNotice.likeCount} author="kyaa" time={roundTwoNotice.publishedAt} density="home" />
+      <FanPostRow href={`/notices/${WAVE_ROUND_TWO_NOTICE}?view=notice&locale=${locale}`} locale={locale} title={roundTwoNotice.title} notice commentCount={roundTwoNotice.commentCount} likes={roundTwoNotice.likeCount} author="kyaa" time={roundTwoNotice.publishedAt} density="home" layout="stacked" />
     </FanSurface>;
   }
   if (feed.state.status === "error") return <FanText role="meta">{feed.state.code === "UNAUTHENTICATED" || feed.state.code === "FAN_WEB_FORBIDDEN" ? t.newsEmpty : t.newsFailed} {feed.state.code === "UNAUTHENTICATED" ? null : <FanAction variant="text" onClick={feed.retry}>{t.retry}</FanAction>}</FanText>;
@@ -95,14 +94,14 @@ export function MeetingNews({ round, locale, roundTwoNotice }: { round: WaveRoun
   const items = feed.state.data.items.filter(item => item.kind === "notice" && item.slug !== WAVE_PUBLIC_COMMENT_NOTICE);
   if (!items.length) return <FanText role="meta">{t.newsEmpty}</FanText>;
   return <FanSurface as="div" appearance="list" className={styles.newsRows}>
-    {items.map(item => item.kind === "notice" ? <FanPostRow key={item.id} href={`/c/${WAVE_FANPAGE_SLUG}/notices/${item.slug}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`} locale={locale} title={item.title} thumbnail={feedItemThumbnail(item)} notice commentCount={item.commentCount} likes={item.likeCount} views={item.viewCount} author="kyaa" time={item.publishedAt} density="home" /> : null)}
+    {items.map(item => item.kind === "notice" ? <FanPostRow key={item.id} href={`/c/${WAVE_FANPAGE_SLUG}/notices/${item.slug}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`} locale={locale} title={item.title} thumbnail={feedItemThumbnail(item)} notice commentCount={item.commentCount} likes={item.likeCount} views={item.viewCount} author="kyaa" time={item.publishedAt} density="home" layout="stacked" /> : null)}
   </FanSurface>;
 }
 
 /** The participant space. It opens only for checked-in participants of round 1; everyone else sees it locked, with the way in (log in, then check in). */
 export function ParticipantSpace({ round, locale }: { round: WaveRound; locale: AppLocale }) {
   const t = meetingCopy[locale === "ko" ? "ko" : "en"], auth = useByUsAuth();
-  const participation = useFanpageResource(auth.ready && auth.authenticated ? "/api/kyaa-wave/participation" : null, (value: unknown) => participationResponseSchema.parse(value));
+  const participation = useFanpageResource(auth.ready && auth.authenticated ? "/api/kyaa-wave/participation" : null, parseParticipation);
   const joined = auth.authenticated && participation.state.status === "ready" && participation.state.data.participation !== null;
   const rows: { section: WaveSection; label: string }[] = round === 1
     ? [{ section: "introductions", label: t.space1.introductions }, { section: "friends", label: t.space1.friends }, { section: "live", label: t.space1.live }, { section: "entries", label: t.space1.entries }, { section: "home", label: t.space1.missions }]
