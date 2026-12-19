@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "kyaa wave 1회 모임의 '함께하는 사람'에 '참가자 · 체크인 N명' 줄이 생겼어요.",
+    "체크인한 사람이 아직 없으면 '체크인 0명'으로 보여요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/kyaa-wave-fanpage",
+  "images": [
+    "release-notes/images/wave-people-1219-checkin-1440.png",
+    "release-notes/images/wave-people-1219-checkin-390.png"
+  ]
+}

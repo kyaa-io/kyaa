@@ -18,7 +18,7 @@ import type { AppLocale } from "@/i18n/locales";
 import { volunteerCopy } from "../copy";
 import { VolunteerForm } from "./volunteer-form";
 import type { VolunteerFormState, WaveRound } from "../domain";
-import { meetingCopy } from "../meeting-copy";
+import { meetingCopy, meetingPeopleRows } from "../meeting-copy";
 import { WAVE_PUBLIC_COMMENT_NOTICE, WAVE_ROUND_ONE_PROGRAMS, WAVE_ROUND_TWO_NOTICE, sectionId, waveApplyHref, waveBrandHref, waveMeeting, waveMeetingHref, waveMeetingOpen } from "../meetings";
 import { WaveLikeCard } from "./wave-like-card";
 import { MeetingNews, MeetingTabs, ParticipantSpace } from "./wave-meeting-parts";
@@ -35,7 +35,7 @@ type Props = {
   participation: boolean;
   /** Round 2 only: the notice's own words for the 소식 row. The fan page feed is for checked-in participants, so a guest reads the round-2 notice from here. */
   roundTwoNotice?: { title: string; publishedAt: string; likeCount: number; commentCount: number } | null;
-  /** Round 1 only: how many people checked in. Null or 0 leaves the row out. */
+  /** Round 1 only: how many people checked in. Null (the database could not say) leaves the row out; 0 shows "체크인 0명". */
   checkinCount?: number | null;
   socialLinks: PublishedCelebrity["socialLinks"];
   now: number;
@@ -70,11 +70,7 @@ export function WaveMeetingHome({ locale, round, formState, participation, round
     ...(round === 2 ? [{ icon: Ticket, label: t.fee, value: t.feeValue, role: "body" as const }] : []),
     { icon: MapPin, label: v.place, value: <>{t.place[round]}{address && <FanText role="meta" as="span">{address}</FanText>}</>, role: "item" as const },
   ];
-  // Order as in Figma 58:665: round 1 host, guest, live, participants (58:1894); round 2 host, organization, place (58:1702).
-  const peopleRows = round === 1
-    ? [["host", t.roles.host, t.peopleValues.host], ["guest", t.roles.guest, t.peopleValues.guest], ["live", t.roles.live, t.peopleValues.live],
-      ...(checkinCount ? [["participants", t.roles.participants, t.peopleValues.checkins.replace("{0}", checkinCount.toLocaleString(contentLocale))]] : [])]
-    : [["host", t.roles.host, t.peopleValues.host], ["organization", t.roles.organization, t.peopleValues.organization], ["partner", t.roles.partner, t.peopleValues.partner]];
+  const peopleRows = meetingPeopleRows(round, t, checkinCount, contentLocale);
   const showLike = round === 1 || participation;
   return <FanAppFrame locale={locale} mainId="wave-meeting-main" currentPath={`/${WAVE_FANPAGE_SLUG}`}>
     <FanContentContainer as="main" id="wave-meeting-main" className={styles.page} tabIndex={-1} lang={contentLocale}>

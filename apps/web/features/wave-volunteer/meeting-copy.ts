@@ -58,3 +58,16 @@ export const meetingCopy = {
   },
 } as const;
 export type MeetingCopy = (typeof meetingCopy)[keyof typeof meetingCopy];
+
+type PeopleRow = readonly [key: string, role: string, value: string];
+
+/**
+ * Rows of the 함께하는 사람 table, in the order of Figma 58:665: round 1 host, guest, live, participants; round 2 host, organization, place.
+ * The participants row is round 1 only and is shown whenever the check-in count is known, 0 included; it is left out only when the database could not say (null).
+ */
+export function meetingPeopleRows(round: 1 | 2, t: MeetingCopy, checkinCount: number | null, locale: string): PeopleRow[] {
+  if (round === 2) return [["host", t.roles.host, t.peopleValues.host], ["organization", t.roles.organization, t.peopleValues.organization], ["partner", t.roles.partner, t.peopleValues.partner]];
+  const rows: PeopleRow[] = [["host", t.roles.host, t.peopleValues.host], ["guest", t.roles.guest, t.peopleValues.guest], ["live", t.roles.live, t.peopleValues.live]];
+  if (checkinCount !== null) rows.push(["participants", t.roles.participants, t.peopleValues.checkins.replace("{0}", checkinCount.toLocaleString(locale))]);
+  return rows;
+}
