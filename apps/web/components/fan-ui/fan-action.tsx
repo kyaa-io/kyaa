@@ -184,10 +184,11 @@ export function FanAction({
  * 끝난 행동의 결과(예: `응모 완료`)를 그 행동 버튼 자리에 보여 준다. 누를 수 없으므로 버튼이 아니라 `role="status"` 글이고,
  * 비활성(.4 불투명) 대신 보조 버튼 면(흰 면·1px 선·잉크 글자)을 primary 자리 크기(높이 44/48, 최대 폭 320)로 그린다 —
  * 응모 전후로 줄 높이·폭이 그대로이고 글자 대비는 잉크 그대로다. 아이콘은 `leadingIcon`(간격 8).
+ * `tone="closed"`: 이 화면에서 더는 할 수 없는 행동(모집 마감)을 회색 채움(`--color-line` 면·선 없음·`--color-muted` 글자, 4.9:1)으로. 같은 자리·같은 크기.
  */
-export function FanActionStatus({ children, leadingIcon, className, size }: Readonly<{ children: ReactNode; leadingIcon?: ReactNode; className?: string; size?: "lg" }>) {
+export function FanActionStatus({ children, leadingIcon, className, size, tone }: Readonly<{ children: ReactNode; leadingIcon?: ReactNode; className?: string; size?: "lg"; tone?: "closed" }>) {
   return (
-    <p role="status" className={[styles.action, styles.neutral, styles.status, size === "lg" ? styles.lg : "", className ?? ""].filter(Boolean).join(" ")} data-fan-action-status="">
+    <p role="status" className={[styles.action, styles.neutral, styles.status, tone === "closed" ? styles.closed : "", size === "lg" ? styles.lg : "", className ?? ""].filter(Boolean).join(" ")} data-fan-action-status={tone ?? ""}>
       {leadingIcon ? <span className={styles.leading} aria-hidden="true">{leadingIcon}</span> : null}
       <span className={styles.label}>{children}</span>
     </p>

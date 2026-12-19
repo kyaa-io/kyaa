@@ -78,6 +78,14 @@ export function MeetingTabs({ round, locale }: { round: WaveRound; locale: AppLo
 
 const parseFeed = (value: unknown) => feedPageSchema.parse(value);
 
+/** A public home notice (`/notices/<slug>`) as one row: round 2's own notice, and the notice of a round 1 program. */
+export type WaveHomeNotice = { slug: string; title: string; publishedAt: string; likeCount: number; commentCount: number; thumbnail?: string | null };
+export function HomeNoticeRow({ notice, locale }: { notice: WaveHomeNotice; locale: AppLocale }) {
+  return <FanSurface as="div" appearance="list" className={styles.newsRows}>
+    <FanPostRow href={`/notices/${notice.slug}?view=notice&locale=${locale}`} locale={locale} title={notice.title} thumbnail={notice.thumbnail} notice commentCount={notice.commentCount} likes={notice.likeCount} author="kyaa" time={notice.publishedAt} density="home" layout="stacked" />
+  </FanSurface>;
+}
+
 /** The meeting's announcements. Round 2 shows its own notice; round 1 shows the official notices of the fan page. Both are public. */
 export function MeetingNews({ round, locale, roundTwoNotice }: { round: WaveRound; locale: AppLocale; roundTwoNotice: { title: string; publishedAt: string; likeCount: number; commentCount: number } | null }) {
   const t = meetingCopy[locale === "ko" ? "ko" : "en"];
@@ -85,9 +93,7 @@ export function MeetingNews({ round, locale, roundTwoNotice }: { round: WaveRoun
   const returnTo = `/${WAVE_FANPAGE_SLUG}?round=${round}&locale=${locale}`;
   if (round === 2) {
     if (!roundTwoNotice) return <FanText role="meta">{t.newsEmpty}</FanText>;
-    return <FanSurface as="div" appearance="list" className={styles.newsRows}>
-      <FanPostRow href={`/notices/${WAVE_ROUND_TWO_NOTICE}?view=notice&locale=${locale}`} locale={locale} title={roundTwoNotice.title} notice commentCount={roundTwoNotice.commentCount} likes={roundTwoNotice.likeCount} author="kyaa" time={roundTwoNotice.publishedAt} density="home" layout="stacked" />
-    </FanSurface>;
+    return <HomeNoticeRow notice={{ slug: WAVE_ROUND_TWO_NOTICE, ...roundTwoNotice }} locale={locale} />;
   }
   if (feed.state.status === "error") return <FanText role="meta">{feed.state.code === "UNAUTHENTICATED" || feed.state.code === "FAN_WEB_FORBIDDEN" ? t.newsEmpty : t.newsFailed} {feed.state.code === "UNAUTHENTICATED" ? null : <FanAction variant="text" onClick={feed.retry}>{t.retry}</FanAction>}</FanText>;
   if (feed.state.status !== "ready") return null;
@@ -98,16 +104,20 @@ export function MeetingNews({ round, locale, roundTwoNotice }: { round: WaveRoun
   </FanSurface>;
 }
 
-/** The participant space. It opens only for checked-in participants of round 1; everyone else sees it locked, with the way in (log in, then check in). */
-export function ParticipantSpace({ round, locale }: { round: WaveRound; locale: AppLocale }) {
+/** One row of the participant space: its label and where it leads once open. */
+export type ParticipantSpaceRow = { key: string; label: string; destination: string };
+
+/** The participant space. It opens only for checked-in participants of round 1; everyone else sees it locked, with the way in (log in, then check in).
+ * `rows` replaces round 1's rows (the program page lists its own sections); without it round 1 lists the participant pages of the fan page. */
+export function ParticipantSpace({ round, locale, rows: ownRows }: { round: WaveRound; locale: AppLocale; rows?: ParticipantSpaceRow[] }) {
   const t = meetingCopy[locale === "ko" ? "ko" : "en"], auth = useByUsAuth();
   const participation = useFanpageResource(auth.ready && auth.authenticated ? "/api/kyaa-wave/participation" : null, parseParticipation);
   const joined = auth.authenticated && participation.state.status === "ready" && participation.state.data.participation !== null;
-  const rows: { section: WaveSection; label: string }[] = round === 1
-    ? [{ section: "introductions", label: t.space1.introductions }, { section: "friends", label: t.space1.friends }, { section: "live", label: t.space1.live }, { section: "entries", label: t.space1.entries }, { section: "home", label: t.space1.missions }]
-    : [{ section: "home", label: t.space }];
-  const lockedHref = (section: WaveSection): string | null => {
-    const destination = waveSectionHref(section, locale);
+  const section = (key: WaveSection, label: string): ParticipantSpaceRow => ({ key, label, destination: waveSectionHref(key, locale) });
+  const rows: ParticipantSpaceRow[] = round === 1
+    ? ownRows ?? [section("introductions", t.space1.introductions), section("friends", t.space1.friends), section("live", t.space1.live), section("entries", t.space1.entries), section("home", t.space1.missions)]
+    : [section("home", t.space)];
+  const lockedHref = (destination: string): string | null => {
     if (!auth.ready) return null;
     if (!auth.authenticated) return fanLoginHref(locale, destination);
     if (participation.state.status !== "ready") return null;
@@ -122,8 +132,8 @@ export function ParticipantSpace({ round, locale }: { round: WaveRound; locale: 
         if (!auth.ready || auth.authenticated) return null;
         return fanLoginHref(locale, waveMeetingHref(2, locale));
       };
-      const href: string | null = open ? waveSectionHref(row.section, locale) : round === 2 ? roundTwoHref() : lockedHref(row.section);
-      return <li key={row.section} data-row="space">{href
+      const href: string | null = open ? row.destination : round === 2 ? roundTwoHref() : lockedHref(row.destination);
+      return <li key={row.key} data-row="space">{href
         ? <Link className={styles.space} href={href as Route} aria-label={open ? row.label : t.spaceLocked.replace("{0}", row.label)}>{content(row, open)}</Link>
         : <div className={styles.space} aria-label={t.spaceLocked.replace("{0}", row.label)}>{content(row, false)}</div>}</li>;
     })}</ul>

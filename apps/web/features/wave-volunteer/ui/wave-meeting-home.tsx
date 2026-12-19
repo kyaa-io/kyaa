@@ -95,7 +95,7 @@ export function WaveMeetingHome({ locale, round, formState, participation, round
               <dd><FanText role={fact.role}>{fact.value}</FanText></dd>
             </div>)}</dl>
             {applying && <FanAction href={waveApplyHref(locale)} variant="secondary" className={styles.join}>{t.join}</FanAction>}
-            {round === 1 && <div className={styles.closedAction}><FanActionStatus>{t.closedAction}</FanActionStatus></div>}
+            {round === 1 && <div className={styles.closedAction}><FanActionStatus tone="closed">{t.closedAction}</FanActionStatus></div>}
           </div>
         </header>
         <aside className={styles.rail}>

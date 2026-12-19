@@ -172,6 +172,13 @@
   pointer-events: none;
 }
 
+/* FanActionStatus tone="closed": 끝나서 더는 할 수 없는 행동(모집 마감). 회색 채움, 선 없음, 보조 글자색. */
+.status.closed {
+  border-color: transparent;
+  background: var(--color-line);
+  color: var(--color-muted);
+}
+
 .actionBlock {
   display: flex;
   width: min(100%, var(--fan-action-max-width));
