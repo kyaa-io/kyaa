@@ -95,6 +95,68 @@ describe("IndexNow publication boundary", () => {
   });
 });
 
+describe("IndexNow stale persisted snapshot", () => {
+  const stale = "https://kyaa.io/c/elina/tickets?locale=en";
+  const staleLocale = "https://kyaa.io/elina?locale=xx";
+  const private_ = "https://kyaa.io/admin?locale=ko";
+  const submittedUrls = (deps: ReturnType<typeof dependencies>) =>
+    deps.transport.mock.calls.flatMap(([, request]) => JSON.parse(request.body).urlList as string[]);
+
+  it("drops rejected prior entries, still submits and saves the current snapshot, then reports unchanged", async () => {
+    const deps = dependencies({ [first]: hash, [stale]: hash, [staleLocale]: hash, [private_]: hash }, { [first]: hash, [second]: hash });
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(await runIndexNow(deps)).toEqual({ status: "submitted", submitted: 1 });
+      expect(submittedUrls(deps)).toEqual([second]);
+      expect(deps.store.acknowledge).toHaveBeenCalledWith(expect.any(String), { [first]: hash, [second]: hash });
+      expect(warning).toHaveBeenCalledOnce();
+      expect(warning).toHaveBeenCalledWith({ event: "indexnow_failure", stage: "validate_previous", code: "INVALID_PUBLICATION_SNAPSHOT", retry: false, dropped: 3 });
+      deps.store.claim.mockResolvedValueOnce({ [first]: hash, [second]: hash });
+      expect(await runIndexNow(deps)).toEqual({ status: "unchanged", submitted: 0 });
+    } finally {
+      warning.mockRestore();
+    }
+  });
+  it.each([["a string", "broken"], ["an array", [first]]])("treats %s as an empty prior snapshot", async (_name, previous) => {
+    const deps = dependencies({}, { [first]: hash });
+    deps.store.claim.mockResolvedValue(previous);
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(await runIndexNow(deps)).toEqual({ status: "submitted", submitted: 1 });
+      expect(deps.store.acknowledge).toHaveBeenCalledWith(expect.any(String), { [first]: hash });
+    } finally {
+      warning.mockRestore();
+    }
+  });
+  it("drops entries with a bad digest and never writes dropped addresses to logs or the submission", async () => {
+    const deps = dependencies({ [first]: "raw private text", [private_]: hash }, { [first]: hash });
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(await runIndexNow(deps)).toEqual({ status: "submitted", submitted: 1 });
+      expect(submittedUrls(deps)).toEqual([first]);
+      expect(JSON.stringify(warning.mock.calls)).not.toMatch(/admin|kyaa\.io|raw private/);
+    } finally {
+      warning.mockRestore();
+    }
+  });
+  it("does not log when every prior entry is valid", async () => {
+    const deps = dependencies({ [first]: hash }, { [first]: hash });
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      await runIndexNow(deps);
+      expect(warning).not.toHaveBeenCalled();
+    } finally {
+      warning.mockRestore();
+    }
+  });
+  it("keeps the current snapshot strict: an invalid current address still stops before any submission", async () => {
+    const deps = dependencies({ [first]: hash }, { [first]: hash, [private_]: hash });
+    await expect(runIndexNow(deps)).rejects.toThrow("INVALID_PUBLICATION_SNAPSHOT");
+    expect(deps.transport).not.toHaveBeenCalled();
+    expect(deps.store.acknowledge).not.toHaveBeenCalled();
+  });
+});
+
 describe("IndexNow cron authorization", () => {
   const secret = "x".repeat(32);
   it("checks authorization and production before executing any DB/external work", async () => {

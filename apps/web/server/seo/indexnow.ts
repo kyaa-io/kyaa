@@ -30,6 +30,26 @@ export function validatePublicationSnapshot(value: unknown, allowEmpty = false):
   return value as PublicationSnapshot;
 }
 
+/**
+ * The stored snapshot is only the baseline for "what changed". It was saved by an older validator, so it can hold
+ * addresses today's rules reject. Those entries are left out of the baseline (and never submitted) instead of
+ * stopping every run; a broken whole value counts as an empty baseline.
+ */
+function sanitizePreviousSnapshot(value: unknown): { snapshot: PublicationSnapshot; dropped: number; broken: boolean } {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return { snapshot: {}, dropped: 0, broken: true };
+  const snapshot: PublicationSnapshot = {};
+  let dropped = 0;
+  for (const [address, digest] of Object.entries(value)) {
+    try {
+      validatePublicationSnapshot({ [address]: digest });
+      snapshot[address] = digest as string;
+    } catch {
+      dropped += 1;
+    }
+  }
+  return { snapshot, dropped, broken: false };
+}
+
 const knownCodes = new Set([
   "INDEXNOW_STORE_NOT_CONFIGURED", "INDEXNOW_STORE_UNAVAILABLE",
   "INVALID_PUBLICATION_SNAPSHOT", "INDEXNOW_LEASE_EXPIRED",
@@ -61,11 +81,14 @@ export async function runIndexNow(input: {
   try {
     const store = typeof input.store === "function" ? input.store() : input.store;
     stage = "claim";
-    const previous = await store.claim(token);
-    if (previous === null) return { status: "busy", submitted: 0 };
+    const claimed = await store.claim(token);
+    if (claimed === null) return { status: "busy", submitted: 0 };
     claimedStore = store;
     stage = "validate_previous";
-    validatePublicationSnapshot(previous, true);
+    const { snapshot: previous, dropped, broken } = sanitizePreviousSnapshot(claimed);
+    if (dropped > 0 || broken) {
+      console.warn({ event: "indexnow_failure", stage, code: "INVALID_PUBLICATION_SNAPSHOT", retry: false, dropped });
+    }
     stage = "load_snapshot";
     const snapshot = await input.loadSnapshot();
     stage = "validate_current";
