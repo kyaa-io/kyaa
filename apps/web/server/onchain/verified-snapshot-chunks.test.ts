@@ -8,12 +8,13 @@ const db = vi.hoisted(() => ({
   chunks: new Map<string, { kind: string; items: unknown[] }>(),
   row: null as null | { public_payload: unknown; action_chunks: string[]; fact_chunks: string[]; transaction_chunks: string[]; block_number: string; block_hash: string; verified_at: string },
   inserted: [] as string[][],
+  lookups: [] as number[],
   beforePublish: undefined as undefined | (() => void),
 }));
 vi.mock("@/server/data/client", () => ({ createClient: () => ({
   from: (table: string) => ({ select: () => ({
-    in: (_column: string, digests: string[]) => ({ abortSignal: async () => ({ error: null,
-      data: digests.filter(digest => db.chunks.has(digest)).map(digest => ({ digest, items: db.chunks.get(digest)!.items })) }) }),
+    in: (_column: string, digests: string[]) => { db.lookups.push(digests.length); return { abortSignal: async () => ({ error: null,
+      data: digests.filter(digest => db.chunks.has(digest)).map(digest => ({ digest, items: db.chunks.get(digest)!.items })) }) }; },
     eq: () => ({ abortSignal: () => ({ maybeSingle: async () => {
       if (table !== "onchain_verified_snapshot") throw new Error("unexpected table");
       return { data: db.row, error: null };
@@ -72,7 +73,7 @@ const wholePublicationBytes = (snapshot: PublicOnchainSnapshot) =>
 let info: ReturnType<typeof vi.spyOn>;
 const published = () => info.mock.calls.filter((call: unknown[]) => call[0] === "onchain_dashboard_publish").map((call: unknown[]) => call[1] as { state: string; chunks: number; sentChunks: number; requestBytes: number });
 beforeEach(() => {
-  db.chunks.clear(); db.row = null; db.inserted = []; db.beforePublish = undefined;
+  db.chunks.clear(); db.row = null; db.inserted = []; db.lookups = []; db.beforePublish = undefined;
   info = vi.spyOn(console, "info").mockImplementation(() => undefined);
 });
 afterEach(() => vi.restoreAllMocks());
@@ -115,6 +116,9 @@ it("sends nothing but the header when the facts did not change either", async ()
   expect(same.sentChunks).toBe(0);
   expect(db.inserted[1]).toEqual([]);
   expect(same.requestBytes).toBeLessThan(10_000);
+  // 62 digests are asked in requests of at most 40, so the URL stays short at the 50,000-action cap.
+  expect(Math.max(...db.lookups)).toBeLessThanOrEqual(40);
+  expect(db.lookups.slice(0, 2)).toEqual([40, 22]);
 }, 60_000);
 
 it("serves readers the same publication as before: header, actions and transactions in their order", async () => {

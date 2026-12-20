@@ -177,18 +177,26 @@ export function ledgerChunks(snapshot: PublicOnchainSnapshot): LedgerChunk[] {
 }
 // A publication of the chunked writer keeps empty ledger arrays in public_payload: put its chunks back in their order.
 // Without chunk digests the row comes from the previous writer and public_payload holds the whole ledger.
+// Chunk digests travel in the request URL: 40 of them stay near 2.7 KB, below common 8 KB URL limits at the 50,000-action cap.
+const CHUNKS_PER_READ = 40;
+async function readChunks(db: ReturnType<typeof database>, digests: string[], columns: "digest" | "digest,items", signal: AbortSignal, code: string) {
+  const unique = [...new Set(digests)];
+  const rows: { digest: string; items?: unknown }[] = [];
+  for (let start = 0; start < unique.length; start += CHUNKS_PER_READ) {
+    const { data, error } = await db.from("onchain_verified_snapshot_chunk").select(columns).in("digest", unique.slice(start, start + CHUNKS_PER_READ)).abortSignal(signal);
+    if (error || !data) throw new Error(code);
+    rows.push(...(data as unknown as { digest: string; items?: unknown }[]));
+  }
+  return rows;
+}
 type StoredChunks = { action_chunks?: string[] | null; fact_chunks?: string[] | null; transaction_chunks?: string[] | null };
 async function joinLedgerChunks(payload: unknown, row: StoredChunks, signal: AbortSignal, withTransactions: boolean): Promise<unknown> {
   const envelope = payload as { snapshot?: Record<string, unknown> } | null;
   const { action_chunks: actionChunks, fact_chunks: factChunks, transaction_chunks: transactionChunks } = row;
   if (!actionChunks || !factChunks || !transactionChunks || !envelope?.snapshot) return payload;
-  const wanted = [...new Set([...actionChunks, ...factChunks, ...(withTransactions ? transactionChunks : [])])];
+  const wanted = [...actionChunks, ...factChunks, ...(withTransactions ? transactionChunks : [])];
   const stored = new Map<string, unknown>();
-  if (wanted.length > 0) {
-    const { data, error } = await database().from("onchain_verified_snapshot_chunk").select("digest,items").in("digest", wanted).abortSignal(signal);
-    if (error || !data) throw new Error("VERIFIED_SNAPSHOT_READ_UNAVAILABLE");
-    for (const row of data as { digest: string; items: unknown }[]) stored.set(row.digest, row.items);
-  }
+  for (const row of await readChunks(database(), wanted, "digest,items", signal, "VERIFIED_SNAPSHOT_READ_UNAVAILABLE")) stored.set(row.digest, row.items);
   const join = (digests: string[]) => digests.flatMap(digest => {
     const items = stored.get(digest);
     if (!Array.isArray(items)) throw new Error("VERIFIED_SNAPSHOT_READ_UNAVAILABLE");
@@ -279,12 +287,7 @@ export async function publishVerifiedSnapshot(source: PublicOnchainSnapshot, das
     let sentChunks = 0, requestBytes = 0;
     // A chunk found stored can be removed before the call (unused for an hour); the second attempt sends it.
     for (let attempt = 0; attempt < 2 && state !== "updated" && state !== "stale"; attempt++) {
-      const stored = new Set<string>();
-      if (chunks.length > 0) {
-        const { data, error } = await db.from("onchain_verified_snapshot_chunk").select("digest").in("digest", [...new Set(chunks.map(chunk => chunk.digest))]).abortSignal(callSignal);
-        if (error || !data) throw new Error("VERIFIED_SNAPSHOT_WRITE_UNAVAILABLE");
-        for (const row of data as { digest: string }[]) stored.add(row.digest);
-      }
+      const stored = new Set((await readChunks(db, chunks.map(chunk => chunk.digest), "digest", callSignal, "VERIFIED_SNAPSHOT_WRITE_UNAVAILABLE")).map(row => row.digest));
       const args = { p_public_payload: header, p_action_chunks: digests("actions"), p_fact_chunks: digests("facts"), p_transaction_chunks: digests("transactions"),
         p_new_chunks: chunks.filter(chunk => !stored.has(chunk.digest)), p_dashboard_payload: dashboardPayload };
       sentChunks += args.p_new_chunks.length;
