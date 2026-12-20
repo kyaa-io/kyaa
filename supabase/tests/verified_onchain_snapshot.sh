@@ -27,3 +27,4 @@ do $$begin
 end $$;
 SQL
 wait "$first_pid"
+psql -X -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/onchain_snapshot_chunks.sql"

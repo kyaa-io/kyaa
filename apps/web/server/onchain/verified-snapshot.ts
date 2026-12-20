@@ -147,18 +147,73 @@ function database() {
   const env = loadServerEnv();
   return createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 }
+// The ledger arrays are stored in chunks named by the sha256 of their content (20270120316000). The ledger grows at its end,
+// so a refresh of an unchanged ledger finds every action and transaction chunk stored, and a new action changes only the
+// last chunk of each. The verifier seals every fact to the block of its run, so the facts change every run: they are kept
+// in their own chunks (fact chunk n holds the facts of action chunk n, null for an action without facts).
+export const ACTIONS_PER_CHUNK = 1000;
+export const TRANSACTIONS_PER_CHUNK = 5000;
+type LedgerKind = "actions" | "facts" | "transactions";
+export type LedgerChunk = { digest: string; kind: LedgerKind; items: unknown[] };
+const ledgerChunk = (kind: LedgerKind, items: unknown[]): LedgerChunk =>
+  ({ digest: createHash("sha256").update(kind).update(JSON.stringify(items)).digest("hex"), kind, items });
+function* ledgerChunkSteps(snapshot: PublicOnchainSnapshot): Generator<void, LedgerChunk[]> {
+  const chunks: LedgerChunk[] = [];
+  for (let start = 0; start < snapshot.actions.length; start += ACTIONS_PER_CHUNK) {
+    yield;
+    const part = snapshot.actions.slice(start, start + ACTIONS_PER_CHUNK);
+    chunks.push(ledgerChunk("actions", part.map(({ facts: _facts, ...action }) => action)));
+    yield;
+    chunks.push(ledgerChunk("facts", part.map(action => action.facts ?? null)));
+  }
+  for (let start = 0; start < snapshot.transactions.length; start += TRANSACTIONS_PER_CHUNK) {
+    yield;
+    chunks.push(ledgerChunk("transactions", snapshot.transactions.slice(start, start + TRANSACTIONS_PER_CHUNK)));
+  }
+  return chunks;
+}
+export function ledgerChunks(snapshot: PublicOnchainSnapshot): LedgerChunk[] {
+  return finishOnchainWork(ledgerChunkSteps(snapshot));
+}
+// A publication of the chunked writer keeps empty ledger arrays in public_payload: put its chunks back in their order.
+// Without chunk digests the row comes from the previous writer and public_payload holds the whole ledger.
+type StoredChunks = { action_chunks?: string[] | null; fact_chunks?: string[] | null; transaction_chunks?: string[] | null };
+async function joinLedgerChunks(payload: unknown, row: StoredChunks, signal: AbortSignal, withTransactions: boolean): Promise<unknown> {
+  const envelope = payload as { snapshot?: Record<string, unknown> } | null;
+  const { action_chunks: actionChunks, fact_chunks: factChunks, transaction_chunks: transactionChunks } = row;
+  if (!actionChunks || !factChunks || !transactionChunks || !envelope?.snapshot) return payload;
+  const wanted = [...new Set([...actionChunks, ...factChunks, ...(withTransactions ? transactionChunks : [])])];
+  const stored = new Map<string, unknown>();
+  if (wanted.length > 0) {
+    const { data, error } = await database().from("onchain_verified_snapshot_chunk").select("digest,items").in("digest", wanted).abortSignal(signal);
+    if (error || !data) throw new Error("VERIFIED_SNAPSHOT_READ_UNAVAILABLE");
+    for (const row of data as { digest: string; items: unknown }[]) stored.set(row.digest, row.items);
+  }
+  const join = (digests: string[]) => digests.flatMap(digest => {
+    const items = stored.get(digest);
+    if (!Array.isArray(items)) throw new Error("VERIFIED_SNAPSHOT_READ_UNAVAILABLE");
+    return items as unknown[];
+  });
+  const actions = join(actionChunks), facts = join(factChunks);
+  if (facts.length !== actions.length) throw new Error("VERIFIED_SNAPSHOT_READ_UNAVAILABLE");
+  return { ...envelope, snapshot: { ...envelope.snapshot,
+    actions: actions.map((action, index) => facts[index] === null ? action : { ...(action as object), facts: facts[index] }),
+    transactions: withTransactions ? join(transactionChunks) : [] } };
+}
 function assertStoredMetadata(row: Record<string, unknown>, blockNumber: string, blockHash: string, verifiedAt: string) {
   const meta = z.object({ block_number: z.union([integer, count]), block_hash: hash, verified_at: timestamp }).parse(row);
   if (String(meta.block_number) !== blockNumber || lower(meta.block_hash) !== lower(blockHash)
     || Date.parse(meta.verified_at) !== Date.parse(verifiedAt)) throw new Error("VERIFIED_SNAPSHOT_STORED_METADATA_INVALID");
 }
 export async function readVerifiedPublicSnapshot(): Promise<unknown> {
-  const { data, error } = await database().from("onchain_verified_snapshot").select("public_payload,block_number,block_hash,verified_at").eq("id", true).abortSignal(AbortSignal.timeout(4000)).maybeSingle();
+  const signal = AbortSignal.timeout(4000);
+  const { data, error } = await database().from("onchain_verified_snapshot").select("public_payload,action_chunks,fact_chunks,transaction_chunks,block_number,block_hash,verified_at").eq("id", true).abortSignal(signal).maybeSingle();
   if (error) throw new Error("VERIFIED_SNAPSHOT_READ_UNAVAILABLE");
   if (!data) return undefined;
-  const snapshot = parseVerifiedSnapshot(data.public_payload, Date.parse(data.verified_at));
+  const payload = await joinLedgerChunks(data.public_payload, data, signal, true);
+  const snapshot = parseVerifiedSnapshot(payload, Date.parse(data.verified_at));
   assertStoredMetadata(data, snapshot.blockNumber, snapshot.blockHash, snapshot.generatedAt);
-  return data.public_payload;
+  return payload;
 }
 export async function readVerifiedDashboardSnapshot(): Promise<unknown> {
   const { data, error } = await database().from("onchain_verified_snapshot").select("dashboard_payload,block_number,block_hash,verified_at").eq("id", true).abortSignal(AbortSignal.timeout(4000)).maybeSingle();
@@ -191,16 +246,18 @@ export function storedActionFacts(payload: unknown, signal?: AbortSignal): Promi
   return runOnchainWork(storedActionFactSteps(payload), signal);
 }
 export async function readStoredActionFacts(signal?: AbortSignal): Promise<VerifiedActionFacts> {
-  const { data, error } = await database().from("onchain_verified_snapshot").select("public_payload,block_number,block_hash,verified_at").eq("id", true)
-    .abortSignal(signal ? AbortSignal.any([signal, AbortSignal.timeout(8000)]) : AbortSignal.timeout(8000)).maybeSingle();
+  const readSignal = signal ? AbortSignal.any([signal, AbortSignal.timeout(8000)]) : AbortSignal.timeout(8000);
+  const { data, error } = await database().from("onchain_verified_snapshot").select("public_payload,action_chunks,fact_chunks,transaction_chunks,block_number,block_hash,verified_at").eq("id", true)
+    .abortSignal(readSignal).maybeSingle();
   if (error) throw new Error("VERIFIED_SNAPSHOT_READ_UNAVAILABLE");
   if (!data) return new Map();
   const snapshot = (data.public_payload as { snapshot?: { blockNumber?: unknown; blockHash?: unknown; generatedAt?: unknown } } | null)?.snapshot;
   // A row whose columns disagree with its payload is not a publication this code wrote: verify in full.
   try { assertStoredMetadata(data, String(snapshot?.blockNumber), String(snapshot?.blockHash), String(snapshot?.generatedAt)); } catch { return new Map(); }
-  return storedActionFacts(data.public_payload, signal);
+  // Facts live in the actions only; the transaction chunks are not read.
+  return storedActionFacts(await joinLedgerChunks(data.public_payload, data, readSignal, false), signal);
 }
-// Same value as the statement_timeout of replace_onchain_verified_snapshot (20270120152000): the database ends the call at 30 s.
+// Same value as the statement_timeout of publish_onchain_verified_snapshot (20270120316000): the database ends the call at 30 s.
 export const SNAPSHOT_SAVE_TIMEOUT_MS = 30_000;
 // Only fixed codes reach the log: no payload, row content or database message.
 function publishFailureCode(error: unknown): string {
@@ -211,12 +268,35 @@ export async function publishVerifiedSnapshot(source: PublicOnchainSnapshot, das
   const started = Date.now();
   try {
     const { publicPayload, dashboardPayload } = await validatePublicationAsync(source, dashboard, signal);
+    const chunks = await runOnchainWork(ledgerChunkSteps(publicPayload.snapshot), signal);
     signal?.throwIfAborted();
     const timeout = AbortSignal.timeout(SNAPSHOT_SAVE_TIMEOUT_MS);
-    const { data, error } = await database().rpc("replace_onchain_verified_snapshot", { p_public_payload: publicPayload, p_dashboard_payload: dashboardPayload }).abortSignal(signal ? AbortSignal.any([signal, timeout]) : timeout);
-    // 57014 is PostgreSQL's query_canceled: the statement_timeout of the function was reached.
-    if (error) throw new Error(error.code === "57014" ? "VERIFIED_SNAPSHOT_WRITE_TIMEOUT" : "VERIFIED_SNAPSHOT_WRITE_UNAVAILABLE");
-    return data === true;
+    const callSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+    const db = database();
+    const header = { ...publicPayload, snapshot: { ...publicPayload.snapshot, actions: [], transactions: [] } };
+    const digests = (kind: LedgerKind) => chunks.filter(chunk => chunk.kind === kind).map(chunk => chunk.digest);
+    let state: unknown;
+    let sentChunks = 0, requestBytes = 0;
+    // A chunk found stored can be removed before the call (unused for an hour); the second attempt sends it.
+    for (let attempt = 0; attempt < 2 && state !== "updated" && state !== "stale"; attempt++) {
+      const stored = new Set<string>();
+      if (chunks.length > 0) {
+        const { data, error } = await db.from("onchain_verified_snapshot_chunk").select("digest").in("digest", [...new Set(chunks.map(chunk => chunk.digest))]).abortSignal(callSignal);
+        if (error || !data) throw new Error("VERIFIED_SNAPSHOT_WRITE_UNAVAILABLE");
+        for (const row of data as { digest: string }[]) stored.add(row.digest);
+      }
+      const args = { p_public_payload: header, p_action_chunks: digests("actions"), p_fact_chunks: digests("facts"), p_transaction_chunks: digests("transactions"),
+        p_new_chunks: chunks.filter(chunk => !stored.has(chunk.digest)), p_dashboard_payload: dashboardPayload };
+      sentChunks += args.p_new_chunks.length;
+      requestBytes += Buffer.byteLength(JSON.stringify(args));
+      const { data, error } = await db.rpc("publish_onchain_verified_snapshot", args).abortSignal(callSignal);
+      // 57014 is PostgreSQL's query_canceled: the statement_timeout of the function was reached.
+      if (error) throw new Error(error.code === "57014" ? "VERIFIED_SNAPSHOT_WRITE_TIMEOUT" : "VERIFIED_SNAPSHOT_WRITE_UNAVAILABLE");
+      state = data;
+    }
+    if (state !== "updated" && state !== "stale") throw new Error("VERIFIED_SNAPSHOT_WRITE_UNAVAILABLE");
+    console.info("onchain_dashboard_publish", { state, elapsedMs: Date.now() - started, chunks: chunks.length, sentChunks, requestBytes });
+    return state === "updated";
   } catch (error) {
     console.warn("onchain_dashboard_verification", { state: "failed", phase: "publish", elapsedMs: Date.now() - started,
       code: signal?.aborted ? "CANCELLED_OR_TIMEOUT" : publishFailureCode(error) });
