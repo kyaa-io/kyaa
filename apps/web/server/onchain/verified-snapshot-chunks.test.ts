@@ -10,13 +10,19 @@ const db = vi.hoisted(() => ({
   inserted: [] as string[][],
   lookups: [] as number[],
   beforePublish: undefined as undefined | (() => void),
+  // JSON bytes of what the readers received from the row and the chunk table.
+  readBytes: 0,
 }));
 vi.mock("@/server/data/client", () => ({ createClient: () => ({
   from: (table: string) => ({ select: () => ({
-    in: (_column: string, digests: string[]) => { db.lookups.push(digests.length); return { abortSignal: async () => ({ error: null,
-      data: digests.filter(digest => db.chunks.has(digest)).map(digest => ({ digest, items: db.chunks.get(digest)!.items })) }) }; },
+    in: (_column: string, digests: string[]) => { db.lookups.push(digests.length); return { abortSignal: async () => {
+      const data = digests.filter(digest => db.chunks.has(digest)).map(digest => ({ digest, items: db.chunks.get(digest)!.items }));
+      db.readBytes += Buffer.byteLength(JSON.stringify(data));
+      return { error: null, data };
+    } }; },
     eq: () => ({ abortSignal: () => ({ maybeSingle: async () => {
       if (table !== "onchain_verified_snapshot") throw new Error("unexpected table");
+      db.readBytes += Buffer.byteLength(JSON.stringify(db.row));
       return { data: db.row, error: null };
     } }) }),
   }) }),
@@ -73,7 +79,7 @@ const wholePublicationBytes = (snapshot: PublicOnchainSnapshot) =>
 let info: ReturnType<typeof vi.spyOn>;
 const published = () => info.mock.calls.filter((call: unknown[]) => call[0] === "onchain_dashboard_publish").map((call: unknown[]) => call[1] as { state: string; chunks: number; sentChunks: number; requestBytes: number });
 beforeEach(() => {
-  db.chunks.clear(); db.row = null; db.inserted = []; db.lookups = []; db.beforePublish = undefined;
+  db.chunks.clear(); db.row = null; db.inserted = []; db.lookups = []; db.beforePublish = undefined; db.readBytes = 0;
   info = vi.spyOn(console, "info").mockImplementation(() => undefined);
 });
 afterEach(() => vi.restoreAllMocks());
@@ -137,11 +143,15 @@ it("serves readers the same publication as before: header, actions and transacti
   expect(db.chunks.get(db.row!.action_chunks[0])!.items[0]).not.toHaveProperty("facts");
 });
 
-it("reports the ledger unavailable when a chunk of the stored publication is gone", async () => {
+it("reports the ledger unavailable when a chunk of the stored publication is gone and no earlier publication was read", async () => {
   await publishVerifiedSnapshot(ledger(2_500), null);
   db.chunks.delete(db.row!.action_chunks[1]);
-  await expect(readVerifiedPublicSnapshot()).rejects.toThrow("VERIFIED_SNAPSHOT_READ_UNAVAILABLE");
-  expect(await getPublicOnchainResult()).toEqual({ state: "unavailable" });
+  // A new process: nothing read yet.
+  vi.resetModules();
+  const fresh = await import("./verified-snapshot"), freshResult = await import("./public-snapshot");
+  vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  await expect(fresh.readVerifiedPublicSnapshot()).rejects.toThrow("VERIFIED_SNAPSHOT_READ_UNAVAILABLE");
+  expect(await freshResult.getPublicOnchainResult()).toEqual({ state: "unavailable" });
 });
 
 it("sends a chunk again when it was removed between the lookup and the call", async () => {
@@ -151,4 +161,75 @@ it("sends a chunk again when it was removed between the lookup and the call", as
   expect(await publishVerifiedSnapshot(ledger(2_500), null)).toBe(true);
   expect(db.inserted.slice(1)).toEqual([[], [removed]]);
   expect(await readVerifiedPublicSnapshot()).toMatchObject({ snapshot: { actions: expect.any(Array) } });
+});
+
+// Public reads (FIX-ONCHAIN-PUBLIC-READ-1221): the ledger chunks are read once per publication, not per request.
+// Each test starts as a new process: no publication read yet.
+async function freshReader() {
+  vi.resetModules();
+  return { publish: (await import("./verified-snapshot")).publishVerifiedSnapshot, read: (await import("./public-snapshot")).getPublicOnchainResult };
+}
+// Reads of one publication, told apart by its action count: an earlier test's background read can log during a later test.
+const publicReads = (actions: number) => info.mock.calls.filter((call: unknown[]) => call[0] === "onchain_public_ledger_load"
+  && (call[1] as { actions?: number }).actions === actions).length;
+it("reads the ledger chunks once per publication; later requests read only the header row", async () => {
+  const { publish, read } = await freshReader();
+  const source = ledger(ACTIONS, 1);
+  await publish(source, null);
+  db.readBytes = 0;
+  let started = performance.now();
+  expect(await read()).toEqual({ state: "available", snapshot: source });
+  const firstMs = performance.now() - started, firstBytes = db.readBytes;
+  db.readBytes = 0;
+  started = performance.now();
+  const second = await read();
+  const secondMs = performance.now() - started, secondBytes = db.readBytes;
+  expect(second).toEqual({ state: "available", snapshot: source });
+  console.log(`public read bytes: first request ${firstBytes} (${firstMs.toFixed(0)} ms), next request ${secondBytes} (${secondMs.toFixed(1)} ms)`);
+  expect(firstBytes).toBeGreaterThan(20_000_000);
+  expect(secondBytes).toBeLessThan(10_000);
+  expect(secondMs).toBeLessThan(4000);
+  expect(publicReads(ACTIONS)).toBe(1);
+  // The same order and count the page and the download rely on.
+  if (second.state !== "available") throw new Error("unavailable");
+  expect(second.snapshot.actions).toHaveLength(ACTIONS);
+  expect(second.snapshot.actions.map(entry => entry.actionId)).toEqual(source.actions.map(entry => entry.actionId));
+  expect(second.snapshot.transactions).toHaveLength(ACTIONS);
+}, 60_000);
+
+it("shares one chunk read among concurrent requests", async () => {
+  const { publish, read } = await freshReader();
+  const source = ledger(2_500, 3);
+  await publish(source, null);
+  db.lookups = [];
+  const results = await Promise.all(Array.from({ length: 5 }, () => read()));
+  expect(results.every(result => result.state === "available" && result.snapshot.blockHash === source.blockHash)).toBe(true);
+  // 7 chunks: one lookup of the chunk table for all five requests.
+  expect(db.lookups).toEqual([7]);
+});
+
+it("serves the previous publication while the next one is read, and stops serving it 15 minutes after it was verified", async () => {
+  const { publish, read } = await freshReader();
+  const first = ledger(2_500, 4, Date.now() - 2000);
+  await publish(first, null);
+  expect(await read()).toMatchObject({ state: "available", snapshot: { blockHash: first.blockHash } });
+  const next = ledger(2_501, 5, Date.now() - 1000);
+  next.blockHash = hex(77, 64);
+  await publish(next, null);
+  // The first request after the refresh starts the read and gets the previous publication at once.
+  expect(await read()).toMatchObject({ state: "available", snapshot: { blockHash: first.blockHash } });
+  await vi.waitFor(() => expect(publicReads(2_501)).toBe(1));
+  expect(await read()).toEqual({ state: "available", snapshot: next });
+
+  // A later publication whose chunks cannot be read: the previous one stays only while it is younger than 15 minutes.
+  const broken = ledger(2_502, 6);
+  broken.blockHash = hex(78, 64);
+  await publish(broken, null);
+  db.chunks.delete(db.row!.action_chunks[0]);
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  expect(await read()).toMatchObject({ state: "available", snapshot: { blockHash: next.blockHash } });
+  await vi.waitFor(() => expect(warn).toHaveBeenCalledWith("onchain_public_ledger_load", { state: "failed", code: "VERIFIED_SNAPSHOT_READ_UNAVAILABLE" }));
+  vi.spyOn(Date, "now").mockReturnValue(Date.parse(next.generatedAt) + 15 * 60_000 + 1);
+  expect(await read()).toEqual({ state: "unavailable", lastVerifiedAt: next.generatedAt });
+  expect(warn).toHaveBeenCalledWith("onchain_public_read", expect.objectContaining({ state: "unavailable", code: "VERIFIED_SNAPSHOT_INVALID" }));
 });

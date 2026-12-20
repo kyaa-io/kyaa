@@ -133,7 +133,16 @@ function* validatePublicationSteps(source: PublicOnchainSnapshot, dashboard: unk
     || !same(projection.deployments, snapshot.deployments) || !same(projection.metrics, snapshot.business)) throw new Error("VERIFIED_SNAPSHOT_PROJECTION_INVALID");
   return { publicPayload, dashboardPayload: projection };
 }
+// Publications this process already checked in full (see readVerifiedPublicSnapshot). Every check but the age depends only on
+// the payload and this process's configuration, so a repeated parse checks the age alone.
+const verifiedPublications = new WeakMap<object, PublicOnchainSnapshot>();
 export function parseVerifiedSnapshot(value: unknown, now = Date.now()): PublicOnchainSnapshot {
+  const verified = typeof value === "object" && value !== null ? verifiedPublications.get(value) : undefined;
+  if (verified) {
+    const verifiedAt = Date.parse(verified.generatedAt);
+    if (verifiedAt > now || now - verifiedAt > 15 * 60_000) throw new Error("VERIFIED_SNAPSHOT_INVALID");
+    return verified;
+  }
   return finishOnchainWork(parseVerifiedSnapshotSteps(value, now));
 }
 export function validatePublication(source: PublicOnchainSnapshot, dashboard: unknown): Publication {
@@ -213,15 +222,65 @@ function assertStoredMetadata(row: Record<string, unknown>, blockNumber: string,
   if (String(meta.block_number) !== blockNumber || lower(meta.block_hash) !== lower(blockHash)
     || Date.parse(meta.verified_at) !== Date.parse(verifiedAt)) throw new Error("VERIFIED_SNAPSHOT_STORED_METADATA_INVALID");
 }
+// The public page and API read the header row on every request (about 1.4 KB and the chunk digests) and the ledger chunks
+// (about 39 MB in December 2026) only when the header names a publication this process has not read yet: once per refresh.
+// While that read runs, or after it failed, the previous publication is served; getPublicOnchainResult still rejects it
+// 15 minutes after it was verified. Concurrent requests share the read of one publication.
+const PUBLIC_HEADER_COLUMNS = "public_payload,action_chunks,fact_chunks,transaction_chunks,block_number,block_hash,verified_at";
+export const PUBLIC_LEDGER_LOAD_TIMEOUT_MS = 20_000;
+type PublicRow = StoredChunks & { public_payload: unknown; block_number: unknown; block_hash: unknown; verified_at: string };
+type VerifiedPublication = { configFingerprint: string; snapshot: PublicOnchainSnapshot };
+let servedPublication: { key: string; payload: VerifiedPublication } | undefined;
+let loadingPublication: { key: string; promise: Promise<VerifiedPublication> } | undefined;
+function publicationKey(row: PublicRow): string {
+  return createHash("sha256").update(JSON.stringify([row.public_payload, row.action_chunks, row.fact_chunks, row.transaction_chunks,
+    row.block_number, row.block_hash, row.verified_at])).digest("hex");
+}
+async function loadPublication(row: PublicRow): Promise<VerifiedPublication> {
+  const started = Date.now();
+  const signal = AbortSignal.timeout(PUBLIC_LEDGER_LOAD_TIMEOUT_MS);
+  const payload = await joinLedgerChunks(row.public_payload, row, signal, true);
+  const snapshot = await runOnchainWork(parseVerifiedSnapshotSteps(payload, Date.parse(row.verified_at)), signal);
+  assertStoredMetadata(row, snapshot.blockNumber, snapshot.blockHash, snapshot.generatedAt);
+  // Keep the checked copy only: the joined rows are released.
+  const publication = { configFingerprint: (payload as VerifiedPublication).configFingerprint, snapshot };
+  verifiedPublications.set(publication, snapshot);
+  console.info("onchain_public_ledger_load", { elapsedMs: Date.now() - started, chunks: (row.action_chunks?.length ?? 0) + (row.fact_chunks?.length ?? 0)
+    + (row.transaction_chunks?.length ?? 0), actions: snapshot.actions.length, transactions: snapshot.transactions.length });
+  return publication;
+}
+function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(new Error("VERIFIED_SNAPSHOT_READ_UNAVAILABLE"));
+    if (signal.aborted) return abort();
+    signal.addEventListener("abort", abort, { once: true });
+    promise.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+  });
+}
 export async function readVerifiedPublicSnapshot(): Promise<unknown> {
   const signal = AbortSignal.timeout(4000);
-  const { data, error } = await database().from("onchain_verified_snapshot").select("public_payload,action_chunks,fact_chunks,transaction_chunks,block_number,block_hash,verified_at").eq("id", true).abortSignal(signal).maybeSingle();
+  const { data, error } = await database().from("onchain_verified_snapshot").select(PUBLIC_HEADER_COLUMNS).eq("id", true).abortSignal(signal).maybeSingle();
   if (error) throw new Error("VERIFIED_SNAPSHOT_READ_UNAVAILABLE");
   if (!data) return undefined;
-  const payload = await joinLedgerChunks(data.public_payload, data, signal, true);
-  const snapshot = parseVerifiedSnapshot(payload, Date.parse(data.verified_at));
-  assertStoredMetadata(data, snapshot.blockNumber, snapshot.blockHash, snapshot.generatedAt);
-  return payload;
+  const row = data as PublicRow;
+  // A row of the previous writer holds the whole ledger in public_payload: it is checked as it is, per request.
+  if (!row.action_chunks || !row.fact_chunks || !row.transaction_chunks) {
+    const snapshot = parseVerifiedSnapshot(row.public_payload, Date.parse(row.verified_at));
+    assertStoredMetadata(row, snapshot.blockNumber, snapshot.blockHash, snapshot.generatedAt);
+    return row.public_payload;
+  }
+  const key = publicationKey(row);
+  if (servedPublication?.key === key) return servedPublication.payload;
+  if (loadingPublication?.key !== key) {
+    const promise: Promise<VerifiedPublication> = loadPublication(row).then(payload => {
+      servedPublication = { key, payload };
+      return payload;
+    }).finally(() => { if (loadingPublication?.promise === promise) loadingPublication = undefined; });
+    promise.catch((error: unknown) => console.warn("onchain_public_ledger_load", { state: "failed", code: publishFailureCode(error) }));
+    loadingPublication = { key, promise };
+  }
+  if (servedPublication) return servedPublication.payload;
+  return untilAborted(loadingPublication!.promise, signal);
 }
 export async function readVerifiedDashboardSnapshot(): Promise<unknown> {
   const { data, error } = await database().from("onchain_verified_snapshot").select("dashboard_payload,block_number,block_hash,verified_at").eq("id", true).abortSignal(AbortSignal.timeout(4000)).maybeSingle();
