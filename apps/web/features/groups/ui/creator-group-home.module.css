@@ -14,7 +14,6 @@
 .toolbar { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); min-width:0; }
 .toolbar > :first-child { min-width:0; }
 .rows { display:grid; min-width:0; }
-.rows > * { padding-inline: var(--space-4); }
 .rows > :last-child { border-bottom: 0; }
 .infoAside.infoAside { padding:0; }
 .mobileOnly { display:grid; gap:var(--space-2); }

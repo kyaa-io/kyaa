@@ -7,4 +7,6 @@
 .tabs button[aria-pressed=true]{background:var(--color-accent-soft);color:var(--color-accent-ink)}
 /* 바깥 카드 하나만 테두리를 가진다. 안쪽 목록은 행 구분선만 쓴다. */
 .panel [data-fan-surface-card][data-appearance]{border:0;border-radius:0;background:transparent}
+/* 선이 없는 목록이라 행은 제목과 같은 x에서 시작한다(FanPostRow의 목록 카드 좌우 16을 쓰지 않음). */
+.panel [data-fan-surface-card][data-appearance] [data-fan-post-row]{padding-inline:0}
 @media(max-width:767px){.panel > header > h2{font-size:var(--fan-heading-size);line-height:var(--fan-heading-leading)}}

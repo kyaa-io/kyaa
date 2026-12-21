@@ -64,7 +64,6 @@
 .programs a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 
 .newsRows { display: flex; flex-direction: column; }
-.newsRows > * { padding-inline: var(--space-4); }
 .space { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--min-target); padding: var(--space-3) var(--space-4); color: inherit; text-decoration: none; }
 .space:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .spaceList { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
