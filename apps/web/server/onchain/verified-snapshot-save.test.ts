@@ -26,7 +26,7 @@ afterEach(() => vi.restoreAllMocks());
 
 it("gives the save call 30 seconds, not the 8 seconds of the role default", async () => {
   const timeout = vi.spyOn(AbortSignal, "timeout");
-  mocks.abortSignal.mockResolvedValue({ data: true, error: null });
+  mocks.abortSignal.mockResolvedValue({ data: "updated", error: null });
   expect(SNAPSHOT_SAVE_TIMEOUT_MS).toBe(30_000);
   expect(await publishVerifiedSnapshot(snapshot(), null)).toBe(true);
   expect(timeout).toHaveBeenCalledWith(30_000);
