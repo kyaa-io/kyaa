@@ -195,10 +195,15 @@ const serverEnvSchema = publicEnvSchema
       (value) => typeof value === "string" && value.trim() === "" ? undefined : value,
       z.string().trim().regex(/^-[1-9]\d{5,19}$/).optional(),
     ),
-    // KYAA-ALERT room for the hourly kyaa wave round-2 like summary. Absent means no summary.
+    // KYAA-ALERT room and the bot that is a member of it, for the hourly kyaa wave round-2 like summary.
+    // Either one absent means no summary; there is no fallback to the bug-report bot (it is not in that room).
     TELEGRAM_KYAA_ALERT_CHAT_ID: z.preprocess(
       (value) => typeof value === "string" && value.trim() === "" ? undefined : value,
       z.string().trim().regex(/^-[1-9]\d{5,19}$/).optional(),
+    ),
+    TELEGRAM_KYAA_ALERT_BOT_TOKEN: z.preprocess(
+      (value) => typeof value === "string" && value.trim() === "" ? undefined : value,
+      z.string().trim().regex(/^\d{8,12}:[A-Za-z0-9_-]{30,}$/).optional(),
     ),
     TELEGRAM_BUG_REPORT_WEBHOOK_SECRET: telegramSecret,
     TELEGRAM_BUG_REPORT_OPERATOR_SECRET: telegramSecret,
