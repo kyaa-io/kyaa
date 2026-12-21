@@ -15,6 +15,15 @@ beforeEach(() => { state.participation = { reaction: null, likeCount: 3, dislike
 afterEach(cleanup);
 
 describe("round 2 like card", () => {
+  it("fills the side-laid thermometer one degree per like and stops at the 100 degree goal", () => {
+    const { container, rerender } = render(<WaveLikeCard round={2} locale="ko" returnPath="/kyaa-wave-fanpage?round=2" />);
+    const thermometer = () => container.querySelector<HTMLElement>("[data-wave-thermometer]");
+    expect(thermometer()?.style.getPropertyValue("--wave-temperature")).toBe("0.03");
+    state.participation = { ...state.participation, likeCount: 250 };
+    rerender(<WaveLikeCard round={2} locale="ko" returnPath="/kyaa-wave-fanpage?round=2&r" />);
+    expect(thermometer()?.style.getPropertyValue("--wave-temperature")).toBe("1");
+    expect(screen.getByText(ko.goal)).toBeTruthy();
+  });
   it("likes once and then shows the done mark, which cannot be pressed again", async () => {
     state.request.mockResolvedValue({ reaction: "like", likeCount: 4, dislikeCount: null, commentCount: 0 });
     render(<WaveLikeCard round={2} locale="ko" returnPath="/kyaa-wave-fanpage?round=2" />);
