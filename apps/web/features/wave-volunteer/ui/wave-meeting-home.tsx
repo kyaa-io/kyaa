@@ -19,7 +19,7 @@ import { volunteerCopy } from "../copy";
 import { VolunteerForm } from "./volunteer-form";
 import type { VolunteerFormState, WaveRound } from "../domain";
 import { meetingCopy, meetingPeopleRows } from "../meeting-copy";
-import { WAVE_PUBLIC_COMMENT_NOTICE, WAVE_ROUND_ONE_PROGRAMS, WAVE_ROUND_TWO_NOTICE, sectionId, waveApplyHref, waveBrandHref, waveMeeting, waveMeetingHref, waveMeetingOpen } from "../meetings";
+import { WAVE_PUBLIC_COMMENT_NOTICE, WAVE_ROUND_ONE_PROGRAMS, WAVE_ROUND_TWO_NOTICE, sectionId, waveApplyHref, waveBrandHref, waveMeeting, waveMeetingHref, waveMeetingOpen, waveLikeOpen } from "../meetings";
 import { WaveLikeCard } from "./wave-like-card";
 import { MeetingNews, MeetingTabs, ParticipantSpace } from "./wave-meeting-parts";
 import { WaveMeetingBody } from "./wave-gallery-state";
@@ -95,7 +95,7 @@ export function WaveMeetingHome({ locale, round, formState, participation, round
           </div>
         </header>
         <aside className={styles.rail}>
-          {showLike && <WaveLikeCard round={round} locale={locale} returnPath={returnPath} />}
+          {showLike && <WaveLikeCard round={round} locale={locale} returnPath={returnPath} likeOpen={waveLikeOpen(now)} />}
           <OtherMeetings round={round} locale={locale} now={now} className={styles.othersRail} />
         </aside>
         <WaveMeetingBody>

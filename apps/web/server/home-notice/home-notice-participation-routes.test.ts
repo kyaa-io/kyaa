@@ -5,10 +5,10 @@ vi.mock("server-only", () => ({}));
 const owner = "a0000000-0000-4000-8000-000000000001", id = "b0000000-0000-4000-8000-000000000001";
 const state = { reaction: null, likeCount: 3, dislikeCount: null, commentCount: 1 };
 const comment = { id, body: "감사합니다.", revision: 1, createdAt: "2026-11-10T00:00:00Z", isOwner: true, author: { nickname: "팬", avatarUrl: "/images/avatars/star-pink.webp" } };
-function setup(value: unknown = state) {
+function setup(value: unknown = state, now = Date.parse("2026-12-21T15:00:00+09:00")) {
   const rpc = vi.fn().mockResolvedValue(value);
   const authorize = vi.fn(async (header: string | null) => { if (header !== "Bearer fixture") throw new AuthError("AUTHENTICATION_REQUIRED", 401, "missing"); return { appUserId: owner }; });
-  return { rpc, authorize, h: createHomeNoticeParticipationHandlers({ rpc, authorize }) };
+  return { rpc, authorize, h: createHomeNoticeParticipationHandlers({ rpc, authorize, now: () => now }) };
 }
 const request = (method = "GET", body?: unknown, authenticated = true, query = "") => new Request(`https://kyaa.test/api/notices/service-guide${query}`, { method, headers: { ...(authenticated ? { authorization: "Bearer fixture" } : {}), "content-type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 describe("home CMS notice participation", () => {
@@ -67,6 +67,14 @@ describe("home CMS notice participation", () => {
     expect((await h.reaction(request("PUT", { liked: true }), "kyaa-wave-volunteer-2")).status).toBe(200);
     expect(rpc).toHaveBeenCalledWith("set_home_notice_reaction", { p_slug: "kyaa-wave-volunteer-2", p_app_user_id: owner, p_reaction: "like" });
     expect((await h.reaction(request("PUT", { reaction: "none" }, false), "kyaa-wave-volunteer-2")).status).toBe(401);
+  });
+  it("takes round 2 likes until 1/25 ends in Seoul and refuses them after, leaving other notices alone", async () => {
+    const last = setup(state, Date.parse("2027-01-25T23:59:59+09:00"));
+    expect((await last.h.reaction(request("PUT", { reaction: "like" }), "kyaa-wave-volunteer-2")).status).toBe(200);
+    const after = setup(state, Date.parse("2027-01-26T00:00:00+09:00"));
+    expect((await after.h.reaction(request("PUT", { reaction: "like" }), "kyaa-wave-volunteer-2")).status).toBe(409);
+    expect(after.rpc).not.toHaveBeenCalled();
+    expect((await after.h.reaction(request("PUT", { reaction: "like" }), "service-guide")).status).toBe(200);
   });
   it("builds and checks the keyset cursor without exposing owner ids", async () => {
     const { h, rpc } = setup({ items: [comment], hasMore: true });

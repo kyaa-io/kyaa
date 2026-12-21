@@ -40,6 +40,12 @@ export function waveMeetingOpen(round: WaveRound, now: number): boolean {
   return round === 2 && now < ROUND_TWO_CLOSES_AT;
 }
 
+/** The round-2 like (the donation count) is its own event: open from the guide post until 1/25 ends in Seoul, a month past the meeting. */
+const ROUND_TWO_LIKE_CLOSES_AT = Date.parse("2027-01-26T00:00:00+09:00");
+export function waveLikeOpen(now: number): boolean {
+  return now < ROUND_TWO_LIKE_CLOSES_AT;
+}
+
 /** Round 1 programs, in the order of the event. The details are in the participant space. */
 export const WAVE_ROUND_ONE_PROGRAMS = WAVE_PROGRAMS.map(program => ({ key: program.key, name: program.name, href: (locale: AppLocale) => waveProgramHref(program.key, locale) }));
 
