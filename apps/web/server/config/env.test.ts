@@ -53,6 +53,7 @@ const validEnv = {
   RUNMUSIC_CONTACT_ENCRYPTION_KEY: "",
   TELEGRAM_BUG_REPORT_BOT_TOKEN: "",
   TELEGRAM_WAVE_VOLUNTEER_CHAT_ID: "",
+  TELEGRAM_KYAA_ALERT_CHAT_ID: "",
   TELEGRAM_BUG_REPORT_WEBHOOK_SECRET: "",
   TELEGRAM_BUG_REPORT_OPERATOR_SECRET: "",
   CHZZK_CLIENT_ID: "",
@@ -171,6 +172,9 @@ describe("server environment", () => {
     expect(parseServerEnv({ ...configured, TELEGRAM_WAVE_VOLUNTEER_CHAT_ID: "-5500000000001" }).TELEGRAM_WAVE_VOLUNTEER_CHAT_ID).toBe("-5500000000001");
     expect(parseServerEnv({ ...configured, TELEGRAM_WAVE_VOLUNTEER_CHAT_ID: "" }).TELEGRAM_WAVE_VOLUNTEER_CHAT_ID).toBeUndefined();
     expect(() => parseServerEnv({ ...configured, TELEGRAM_WAVE_VOLUNTEER_CHAT_ID: "5503745212" })).toThrowError(/TELEGRAM_WAVE_VOLUNTEER_CHAT_ID/);
+    expect(parseServerEnv({ ...configured, TELEGRAM_KYAA_ALERT_CHAT_ID: "-1003600000001" }).TELEGRAM_KYAA_ALERT_CHAT_ID).toBe("-1003600000001");
+    expect(parseServerEnv({ ...configured, TELEGRAM_KYAA_ALERT_CHAT_ID: "" }).TELEGRAM_KYAA_ALERT_CHAT_ID).toBeUndefined();
+    expect(() => parseServerEnv({ ...configured, TELEGRAM_KYAA_ALERT_CHAT_ID: "1003600000001" })).toThrowError(/TELEGRAM_KYAA_ALERT_CHAT_ID/);
   });
 
   it("keeps SMS enrollment off by default and requires complete server-only configuration", () => {
@@ -303,6 +307,7 @@ describe("server environment", () => {
         key !== "RUNMUSIC_CONTACT_ENCRYPTION_KEY" &&
         !key.startsWith("TELEGRAM_BUG_REPORT_") &&
         key !== "TELEGRAM_WAVE_VOLUNTEER_CHAT_ID" &&
+        key !== "TELEGRAM_KYAA_ALERT_CHAT_ID" &&
         !key.endsWith("_SITE_VERIFICATION") &&
         key !== "PRIVY_APP_ENVIRONMENT" &&
         key !== "PRIVY_APPLE_LOGIN_ENABLED" &&

@@ -45,13 +45,13 @@ function Thermometer({ degrees }: { degrees: number }) {
 
 /** The like card of a meeting home. Round 2: the heart thermometer (like = donation) with the main like button. Round 1: the like count of the fan page with the
  * fan page's like. Guests read the number; the button signs them in. Round 2 also draws the bottom bar of 390 screens, which stays while the card's own button is off screen. */
-export function WaveLikeCard(props: { round: WaveRound; locale: AppLocale; returnPath: string }) {
+export function WaveLikeCard(props: { round: WaveRound; locale: AppLocale; returnPath: string; /** Round 2: whether the like event still takes likes (until 1/25 ends). */ likeOpen?: boolean }) {
   const auth = useByUsAuth(), session = useByUsSession();
   const scope = `${props.round}:${props.locale}:${auth.ready}:${auth.authenticated}:${session.ownerId ?? auth.user?.id}:${session.generation}`;
   return props.round === 2 ? <RoundTwoLike key={scope} {...props} /> : <RoundOneLike key={scope} {...props} />;
 }
 
-function RoundTwoLike({ locale, returnPath }: { locale: AppLocale; returnPath: string }) {
+function RoundTwoLike({ locale, returnPath, likeOpen = true }: { locale: AppLocale; returnPath: string; likeOpen?: boolean }) {
   const auth = useByUsAuth(), t = meetingCopy[locale === "ko" ? "ko" : "en"];
   const base = `/api/notices/${encodeURIComponent(WAVE_ROUND_TWO_NOTICE)}`;
   const participation = useCommunityResource(`${base}/participation`, parseParticipation, false);
@@ -75,7 +75,7 @@ function RoundTwoLike({ locale, returnPath }: { locale: AppLocale; returnPath: s
 
   // One like is one degree of the donation, so a like cannot be taken back: once it is saved the button turns into the done mark and the request is never sent again.
   async function like() {
-    if (!data || !current || liked || mutation.busy) return;
+    if (!data || !current || liked || !likeOpen || mutation.busy) return;
     setSaved({ base: data, state: { ...current, reaction: "like", likeCount: current.likeCount + 1 } });
     const parsed = homeNoticeParticipationSchema.safeParse(await mutation.request(`${base}/reaction`, "PUT", { reaction: "like" }));
     setSaved(parsed.success ? { base: data, state: parsed.data } : null);
@@ -84,6 +84,7 @@ function RoundTwoLike({ locale, returnPath }: { locale: AppLocale; returnPath: s
   const action = (placement: "card" | "bar") => {
     const common = { size: "lg" as const, fullWidth: true, variant: "primary" as const, leadingIcon: <FanIcon icon={ThumbsUp} size={20} /> };
     if (liked) return <FanActionStatus size="lg" leadingIcon={common.leadingIcon}>{placement === "card" ? t.liked : t.likesDone.replace("{0}", format(count ?? 0))}</FanActionStatus>;
+    if (!likeOpen) return <FanActionStatus size="lg" leadingIcon={common.leadingIcon}>{t.likeClosed}</FanActionStatus>;
     const label = placement === "card" ? t.like : t.likes.replace("{0}", count === null ? "" : format(count)).trim();
     return guest
       ? <FanAction {...common} href={loginHref}>{label}</FanAction>

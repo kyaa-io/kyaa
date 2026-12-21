@@ -34,4 +34,14 @@ describe("round 2 like card", () => {
     expect(screen.getByText(ko.likesDone.replace("{0}", "3"))).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
+  it("shows the closed mark instead of the button once the like event is over, and keeps the done mark for someone who liked", () => {
+    const { container, rerender } = render(<WaveLikeCard round={2} locale="ko" returnPath="/kyaa-wave-fanpage?round=2" likeOpen={false} />);
+    expect(screen.getAllByText(ko.likeClosed)).toHaveLength(2);
+    expect(container.querySelectorAll("[data-fan-action-status]")).toHaveLength(2);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByText("3")).toBeTruthy();
+    state.participation = { ...state.participation, reaction: "like" };
+    rerender(<WaveLikeCard round={2} locale="ko" returnPath="/kyaa-wave-fanpage?round=2" likeOpen={false} />);
+    expect(screen.getByText(ko.liked)).toBeTruthy();
+  });
 });
