@@ -13,17 +13,34 @@
     "utility-canvas": {
       "$value": "var(--color-canvas)",
       "$type": "color",
-      "$description": "Opt-in collection / personal utility surfaces, not the editorial shell."
+      "$description": "Opt-in collection / personal utility surfaces, not the editorial shell.",
+      "$deprecated": "DESIGN.md 4절 폐기 목록. 새로 쓰지 않는다",
+      "$extensions": {
+        "io.kyaa": {
+          "lint": "RT6"
+        }
+      }
     },
     "surface-focus": {
       "$value": "var(--color-accent-soft)",
-      "$type": "color"
+      "$type": "color",
+      "$deprecated": "DESIGN.md 4절 폐기 목록. 새로 쓰지 않는다",
+      "$extensions": {
+        "io.kyaa": {
+          "lint": "RT6"
+        }
+      }
     },
     "soft": {
       "$value": "transparent",
       "$type": "color",
       "$description": "U-2 ③(감독 2026-11-09 11:34): 회색 채움 폐기. 공통 층은 쓰지 않고, 화면 CSS가 치환될 때까지 투명 별칭으로만 남긴다. 새로 쓰지 않는다.",
-      "$deprecated": "회색 채움 폐기(U-2 ③). 투명 별칭으로만 남아 있고 새로 쓰지 않는다"
+      "$deprecated": "회색 채움 폐기(U-2 ③). 투명 별칭으로만 남아 있고 새로 쓰지 않는다",
+      "$extensions": {
+        "io.kyaa": {
+          "lint": "RT6"
+        }
+      }
     },
     "ink": {
       "$value": "oklch(18% 0 0)",
@@ -363,19 +380,43 @@
     },
     "coin": {
       "$value": "#ffc83d",
-      "$type": "color"
+      "$type": "color",
+      "$deprecated": "DESIGN.md 4절 폐기 목록. 새로 쓰지 않는다",
+      "$extensions": {
+        "io.kyaa": {
+          "lint": "RT6"
+        }
+      }
     },
     "coin-ink": {
       "$value": "#4a3500",
-      "$type": "color"
+      "$type": "color",
+      "$deprecated": "DESIGN.md 4절 폐기 목록. 새로 쓰지 않는다",
+      "$extensions": {
+        "io.kyaa": {
+          "lint": "RT6"
+        }
+      }
     },
     "foil": {
       "$value": "#b8975a",
-      "$type": "color"
+      "$type": "color",
+      "$deprecated": "DESIGN.md 4절 폐기 목록. 새로 쓰지 않는다",
+      "$extensions": {
+        "io.kyaa": {
+          "lint": "RT6"
+        }
+      }
     },
     "service-ink": {
       "$value": "var(--color-accent-ink)",
-      "$type": "color"
+      "$type": "color",
+      "$deprecated": "DESIGN.md 4절 폐기 목록. 새로 쓰지 않는다",
+      "$extensions": {
+        "io.kyaa": {
+          "lint": "RT6"
+        }
+      }
     },
     "brand-link": {
       "$value": "var(--color-accent-ink)",

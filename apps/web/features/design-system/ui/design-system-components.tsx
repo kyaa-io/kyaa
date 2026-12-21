@@ -80,7 +80,7 @@ function examples(id: string, t: Copy, locale: AdminLocale): [ReactNode, ReactNo
       <FanSectionHeader key="w" as="h3" title={t.notices} description={t.noticeDesc} />];
     case "FanText": return [rowExample(t), rowExample(t, true)];
     case "FanSkeleton": return [
-      <FanSkeletonRows key="r" rows={3} variant="post" />,
+      <FanSkeletonRows key="r" rows={3} variant="member" />,
       null];
     case "FanIcon": return [
       <div key="r" className={styles.exampleRow}><FanIcon icon={Heart} label={t.like} /><FanIcon icon={MessageCircle} label={t.reply} /><FanIcon icon={Share2} label={t.share} /></div>,
