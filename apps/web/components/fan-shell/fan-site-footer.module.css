@@ -190,14 +190,19 @@
   overflow-wrap: break-word;
 }
 
-/* 한 줄 글자 링크(사업자정보 확인)는 글줄 높이(17)만 눌려서 누르는 영역을 44로 맞춘다. */
+/* 글줄 안 링크(사업자정보 확인)는 글자로 흐른다. 위아래 패딩은 누르는 영역(44 이상)만 넓히고 줄 높이는 늘리지 않는다. */
 .company a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--min-target);
+  position: relative; /* 넓힌 영역이 다음 줄 글자 위에서도 눌린다. */
+  padding-block: var(--space-4);
   color: var(--footer-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+/* 키보드 초점 테두리는 넓힌 영역이 아니라 글자에 맞춰 위아래 줄을 가리지 않는다. */
+.company a:focus-visible {
+  padding-block: 0;
 }
 
 .legal {
@@ -376,7 +381,6 @@
   .navigation[data-expanded="false"] { display: none; }
   .navigation { row-gap: var(--space-3); }
   .footer:not(.compact) .business { margin-top: var(--space-3); padding-top: var(--space-3); }
-  .businessInfo, .companyGroups { gap: var(--space-2); }
   .legal { margin-top: var(--space-3); }
   .legalLinks { column-gap: var(--space-2); }
 
