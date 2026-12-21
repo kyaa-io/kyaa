@@ -1,6 +1,7 @@
 // 화면 린트의 판정 부분. 브라우저에서 모은 요소 기록(ds-runtime-lint-collect.mjs)을 받아 위반 목록을 돌려준다.
 // 브라우저 없이 시험할 수 있게 순수 함수로만 만든다. 기준은 DESIGN.md `# 현재 기준`(글자 1절·간격 2절·반경 3절·색 4절·표면 5절)이고,
 // 토큰 값은 화면이 실제로 쓰는 :root 에서 읽은 값을 우선한다(값의 원본은 apps/web/app/globals.css).
+import designTokens from '../apps/web/design-tokens/generated/tokens.json' with { type: 'json' };
 
 // ---- 기준 값(토큰을 못 읽었을 때의 대체값이자, 토큰 밖 값을 정하는 DESIGN.md 목록)
 export const FONT_SIZES = [11, 12, 13, 14, 15, 16, 18, 20, 24, 26, 32]; // 1절 표. 20은 캘린더 월 제목
@@ -12,7 +13,8 @@ export const SPACE_FALLBACK = [0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64]; // 2절
 export const RADIUS_FALLBACK = [0, 8, 12, 16]; // 3절. 알약·원은 따로 본다
 export const LAYOUT_SPACE = [16, 24, 32, 40, 48, 64]; // 2절 "레이아웃 간격은 16·24·32·40·48·64만"
 export const MAX_VERTICAL_GAP = 64;
-const DEPRECATED_COLORS = /^--color-(soft|surface-focus|service-ink|coin(-ink)?|foil|utility-canvas)$/; // 4절 폐기 목록
+// 4절 폐기 색. 토큰 원본(apps/web/design-tokens/color.json 의 $deprecated + lint RT6)에서 생성된 표를 읽는다.
+const DEPRECATED_COLORS = new Set(designTokens.lint.deprecated.filter((d) => d.lint === 'RT6').map((d) => d.name));
 export const EDGE_TOLERANCE = 2; // 2절 "좌우 바깥 여백 차는 2px 이하"
 export const MIN_SURFACE_INSET = 8; // 테두리 있는 카드 안 글자·사진의 왼쪽 안쪽 최소(--space-2). 목록 카드 행은 16(5절 목록 카드)
 const PX_EPS = 0.51; // 소수 반올림 오차
@@ -57,7 +59,7 @@ export function scalesFrom(tokens = {}) {
   const radius = uniqSorted([0, ...Object.entries(tokens.radius || {}).filter(([, v]) => v < 100 && v !== 22).map(([, v]) => v)]);
   const fontSize = uniqSorted([...FONT_SIZES, ...Object.values(tokens.fontSize || {})]);
   const colors = [];
-  for (const [name, list] of Object.entries(tokens.colors || {})) { if (DEPRECATED_COLORS.test(name)) continue; for (const c of list) colors.push({ name, rgba: c }); }
+  for (const [name, list] of Object.entries(tokens.colors || {})) { if (DEPRECATED_COLORS.has(name)) continue; for (const c of list) colors.push({ name, rgba: c }); }
   return {
     space: space.length > 2 ? space : SPACE_FALLBACK,
     radius: radius.length > 1 ? radius : RADIUS_FALLBACK,

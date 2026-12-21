@@ -2,7 +2,7 @@
 // 디자인 린트 기존 위반 줄이기: 값이 토큰과 정확히 같은 선언만 토큰 var() 로 바꾼다(화면 변화 0).
 //   node scripts/design-lint-codemod.mjs --area apps/web/features/fanpage [--except <경로 접두>] [--deep] [--write]
 // 기본은 미리보기(파일을 쓰지 않고 바뀔 선언 수만 센다). --write 면 파일을 고친다.
-// 바꾸는 것: gap·padding·margin 의 4·8·12·16·20·24·32·40·48px, 값이 하나뿐인 border-radius 의 16·12·8·999px, 단위 없는 line-height 1.2·1.3·1.4·1.5.
+// 바꾸는 것: gap·padding·margin 의 4·8·12·16·20·24·32·40·48px, 값이 하나뿐인 border-radius 의 16·12·8·999px, 단위 없는 line-height 1.2·1.4·1.5.
 // 건드리지 않는 것: 토큰에 없는 값(6·10·14·28px 등), 음수 값, calc()·var() 안, 글자 크기·굵기·색(역할을 사람이 골라야 함).
 // 토큰 값은 apps/web/app/globals.css 에서 읽어 와서 상수 값인지(:root 에서 한 번만 정의) 확인한 뒤에만 쓴다.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -18,7 +18,7 @@ const SKIP_RE = /(^apps\/web\/components\/fan-ui\/|^apps\/web\/app\/globals\.css
 
 const SPACE_PROPS = ['padding', 'margin', 'gap', 'row-gap', 'column-gap'].flatMap((p) => [p, ...['top', 'right', 'bottom', 'left', 'inline', 'block', 'inline-start', 'inline-end', 'block-start', 'block-end'].map((s) => `${p}-${s}`)]);
 const RADIUS_PROPS = ['border-radius', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius'];
-const LEADING_VAR = { 1.2: '--fan-heading-leading', 1.3: '--fan-item-compact-leading', 1.4: '--fan-metadata-leading', 1.5: '--fan-body-leading' };
+const LEADING_VAR = { 1.2: '--fan-heading-leading', 1.4: '--fan-metadata-leading', 1.5: '--fan-body-leading' };
 
 export function readTokens(globalsCss) {
   const tokens = new Map();

@@ -66,8 +66,8 @@ describe("indexed CSS font weight search", () => {
 
 describe("fan design system ownership", () => {
   it("keeps the approved responsive and control dimensions in the central foundation", () => {
-    for (const token of ["--fan-heading-size: 20px", "--fan-heading-size-wide: 24px", "--fan-heading-weight: 800", "--fan-heading-editorial-weight: var(--fan-heading-weight)", "--fan-action-primary-height: 44px", "--fan-h1-size: 26px", "--fan-section-size: 18px", "--fan-section-weight: 700", "--radius-pill: 999px", "--radius-card: 16px", "--radius-media: 12px", "--radius-small: 8px", "--fan-chip-height: 36px", "--fan-chip-size: 14px", "--fan-action-service-height: 52px", "--fan-action-icon-size: 18px"]) expect(tokens).toContain(token);
-    expect(tokens).toContain("@media (min-width: 64rem) { :root { --fan-action-primary-height: 48px; } }");
+    for (const token of ["--fan-heading-size: 20px", "--fan-heading-size-wide: 24px", "--fan-heading-weight: 800", "--fan-heading-editorial-weight: var(--fan-heading-weight)", "--fan-action-primary-height: 44px", "--fan-h1-size: 26px", "--fan-section-size: 18px", "--fan-section-weight: 700", "--radius-pill: 999px", "--radius-card: 16px", "--radius-media: 12px", "--radius-small: 8px", "--fan-chip-height: var(--min-target)", "--fan-chip-size: 14px", "--fan-action-service-height: 52px", "--fan-action-icon-size: 18px"]) expect(tokens).toContain(token);
+    expect(tokens).toContain("@media (width >= 64rem) { :root { --fan-action-primary-height: 48px; } }");
     expect(heading).not.toContain("@media");
     expect(heading).not.toMatch(/font-size:\s*\d/);
   });

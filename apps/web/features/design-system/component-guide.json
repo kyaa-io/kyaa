@@ -1,0 +1,251 @@
+{
+  "$description": "/admin/design 부품 쪽의 설명. 부품 순서는 2026-12-21 import 파일 수 순(DESIGN-SYSTEM-BUILD-1221). 쓰는 경우·맞는 예·틀린 예는 DESIGN.md 7절 표에서 옮겼다. 그려 보이는 예는 design-system-components.tsx 가 실제 부품으로 그린다. 린트가 막는 틀린 예(dontCode)는 그리지 않고 코드와 그 규칙 ID 로 보인다.",
+  "components": [
+    {
+      "id": "FanAction",
+      "file": "components/fan-ui/fan-action.tsx",
+      "use": {
+        "ko": "글자가 있는 모든 버튼과 링크 버튼",
+        "en": "Every button or link button with a label"
+      },
+      "do": {
+        "ko": "primary는 화면에 하나, 나머지는 neutral",
+        "en": "One primary per screen, the rest neutral"
+      },
+      "dont": {
+        "ko": "primary 두 개를 나란히 두지 않는다",
+        "en": "Two primaries side by side"
+      },
+      "dontCode": "<FanAction variant=\"primary\">응모하기</FanAction>\n<FanAction variant=\"primary\">나중에</FanAction>",
+      "rule": "S8"
+    },
+    {
+      "id": "FanHeading",
+      "file": "components/fan-ui/fan-heading.tsx",
+      "use": {
+        "ko": "화면 제목과 구역 제목, 제목 줄 오른쪽 작은 링크",
+        "en": "Screen and section titles, with a small link on the right"
+      },
+      "do": {
+        "ko": "제목과 전체 보기 링크만 둔다",
+        "en": "Title and a see-all link only"
+      },
+      "dont": {
+        "ko": "제목 아래 설명 문장을 붙이지 않는다",
+        "en": "A description sentence under the title"
+      }
+    },
+    {
+      "id": "FanText",
+      "file": "components/fan-ui/fan-text.tsx",
+      "use": {
+        "ko": "이름·글 행 제목·본문·메타·라벨 글자",
+        "en": "Names, row titles, body, metadata and labels"
+      },
+      "do": {
+        "ko": "이름은 item, 날짜·수치는 meta",
+        "en": "Names in item, dates and counts in meta"
+      },
+      "dont": {
+        "ko": "이름을 meta로, 날짜를 item으로 뒤집지 않는다",
+        "en": "Name in meta and date in item"
+      }
+    },
+    {
+      "id": "FanSkeleton",
+      "file": "components/fan-ui/fan-skeleton.tsx",
+      "use": {
+        "ko": "로딩: 실제 내용과 같은 자리·크기",
+        "en": "Loading in the same place and size as the content"
+      },
+      "do": {
+        "ko": "글 행 모양의 자리표시 3줄",
+        "en": "Three placeholder rows shaped like posts"
+      },
+      "dont": {
+        "ko": "불러오는 중 글자와 회전 표시를 쓰지 않는다",
+        "en": "A loading label with a spinner"
+      },
+      "dontCode": "<FanState kind=\"loading\" title=\"불러오는 중\" />",
+      "rule": "C6"
+    },
+    {
+      "id": "FanIcon",
+      "file": "components/fan-ui/fan-icon.tsx",
+      "use": {
+        "ko": "lucide 아이콘 16·20·24",
+        "en": "Lucide icons at 16, 20 and 24"
+      },
+      "do": {
+        "ko": "한 줄의 아이콘은 같은 크기·같은 선 모양",
+        "en": "Icons in one row share size and stroke style"
+      },
+      "dont": {
+        "ko": "채운 아이콘과 선 아이콘, 크기가 다른 아이콘을 섞지 않는다",
+        "en": "Filled and outline icons or mixed sizes in one row"
+      }
+    },
+    {
+      "id": "FanState",
+      "file": "components/fan-ui/fan-state.tsx",
+      "use": {
+        "ko": "빈 상태·오류·잠금",
+        "en": "Empty, error and locked states"
+      },
+      "do": {
+        "ko": "빈 상태는 한 문장과 이동 링크 하나",
+        "en": "Empty state: one sentence and one link"
+      },
+      "dont": {
+        "ko": "빈 자리를 아이콘과 설명으로 채우지 않는다",
+        "en": "Filling an empty spot with an icon and a description"
+      }
+    },
+    {
+      "id": "FanSurface",
+      "file": "components/fan-ui/fan-surface.tsx",
+      "use": {
+        "ko": "카드와 목록 카드",
+        "en": "Cards and list cards"
+      },
+      "do": {
+        "ko": "목록은 카드 하나 안에 행과 구분선",
+        "en": "A list is rows and dividers inside one card"
+      },
+      "dont": {
+        "ko": "카드 안에 카드를 겹치지 않는다",
+        "en": "A card inside a card"
+      },
+      "dontCode": "<FanSurface>\n  <FanSurface>…</FanSurface>\n</FanSurface>",
+      "rule": "N38"
+    },
+    {
+      "id": "FanTag",
+      "file": "components/fan-ui/fan-tag.tsx",
+      "use": {
+        "ko": "유형·공지·인증 표시",
+        "en": "Type, notice and verified marks"
+      },
+      "do": {
+        "ko": "공지처럼 종류 이름 하나",
+        "en": "A single kind name such as Notice"
+      },
+      "dont": {
+        "ko": "숫자나 설명을 태그에 넣지 않는다",
+        "en": "Counts or sentences inside a tag"
+      }
+    },
+    {
+      "id": "FanDialog",
+      "file": "components/fan-ui/fan-dialog.tsx",
+      "use": {
+        "ko": "답을 받아야 넘어가는 짧은 흐름",
+        "en": "A short flow that needs an answer"
+      },
+      "do": {
+        "ko": "삭제처럼 확인이 필요한 행동",
+        "en": "An action that needs confirming, such as delete"
+      },
+      "dont": {
+        "ko": "저장 결과 알림은 창 대신 토스트로",
+        "en": "A saved notice belongs in a toast, not a dialog"
+      }
+    },
+    {
+      "id": "FanIconButton",
+      "file": "components/fan-ui/fan-icon-button.tsx",
+      "use": {
+        "ko": "글자 없는 44 아이콘 버튼, aria-label 필수",
+        "en": "A 44 icon button without a label; aria-label required"
+      },
+      "do": {
+        "ko": "아이콘 하나와 읽어 줄 이름",
+        "en": "One icon with a spoken name"
+      },
+      "dont": {
+        "ko": "글자를 넣으면 FanAction을 쓴다",
+        "en": "With a label, use FanAction"
+      }
+    },
+    {
+      "id": "FanSectionLink",
+      "file": "components/fan-ui/fan-section-link.tsx",
+      "use": {
+        "ko": "제목 줄 오른쪽 전체 보기",
+        "en": "See all on the right of a title row"
+      },
+      "do": {
+        "ko": "제목 줄 오른쪽에 둔다",
+        "en": "On the right of the title row"
+      },
+      "dont": {
+        "ko": "목록 아래 꽉 찬 더 보기 버튼 줄을 두지 않는다",
+        "en": "A full-width show-more button under the list"
+      }
+    },
+    {
+      "id": "FanNumber",
+      "file": "components/fan-ui/fan-number.tsx",
+      "use": {
+        "ko": "자산 숫자(포인트·응모권)",
+        "en": "Balances such as points and entries"
+      },
+      "do": {
+        "ko": "천 단위 구분과 단위를 부품이 맞춘다",
+        "en": "The part formats thousands and the unit"
+      },
+      "dont": {
+        "ko": "숫자를 본문 글자로 직접 쓰지 않는다",
+        "en": "Writing the number as plain body text"
+      }
+    },
+    {
+      "id": "FanLockedValue",
+      "file": "components/fan-ui/fan-locked-value.tsx",
+      "use": {
+        "ko": "로그인 전 내 값 자리",
+        "en": "My value before login"
+      },
+      "do": {
+        "ko": "값 자리에 자물쇠만 둔다",
+        "en": "A lock in the value spot"
+      },
+      "dont": {
+        "ko": "자물쇠 때문에 안내 줄을 새로 만들지 않는다",
+        "en": "Adding a new line of guidance for the lock"
+      }
+    },
+    {
+      "id": "FanTabs",
+      "file": "components/fan-ui/fan-tabs.tsx",
+      "use": {
+        "ko": "페이지 탭·필터 칩·보기 전환",
+        "en": "Page tabs, filter chips and view switches"
+      },
+      "do": {
+        "ko": "페이지 이동은 밑줄 탭",
+        "en": "Underline tabs for page sections"
+      },
+      "dont": {
+        "ko": "실제로 없는 분류를 칩으로 늘어놓지 않는다",
+        "en": "Chips for categories that have nothing in them"
+      }
+    },
+    {
+      "id": "FanToast",
+      "file": "components/fan-ui/fan-toast.tsx",
+      "use": {
+        "ko": "결과가 그 자리에 보이지 않을 때 알림",
+        "en": "Tell the result when it is not visible in place"
+      },
+      "do": {
+        "ko": "링크 복사처럼 화면에 남지 않는 결과",
+        "en": "A result that leaves no trace, such as copying a link"
+      },
+      "dont": {
+        "ko": "좋아요처럼 버튼이 이미 바뀌는 결과에는 띄우지 않는다",
+        "en": "Results the button already shows, such as a like"
+      }
+    }
+  ]
+}

@@ -79,7 +79,7 @@ describe("FanAction primary 1단계(design-sync-1)", () => {
     expect(primaryRule).toContain("border-radius: var(--radius-pill)");
     expect(tokens).toContain("--fan-action-weight: 700;");
     expect(tokens).toContain("--fan-action-primary-height: 44px;");
-    expect(tokens).toContain("@media (min-width: 64rem) { :root { --fan-action-primary-height: 48px; } }");
+    expect(tokens).toContain("@media (width >= 64rem) { :root { --fan-action-primary-height: 48px; } }");
     expect(tokens).not.toContain("--color-primary-action");
     expect(actionCss).not.toMatch(/\.groups\.primary/);
   });
