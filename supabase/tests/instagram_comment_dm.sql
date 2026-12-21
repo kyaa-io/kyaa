@@ -16,7 +16,7 @@ do $$ begin assert (select count(*) = 1 from public.instagram_comment_dms); end 
 
 -- A claim hands the row out once; a second claim while leased gets nothing.
 do $$ begin
-  assert (select count(*) = 1 and bool_and(status = 'sending' and attempts = 1) from public.instagram_dm_claim(20, 750));
+  assert (select count(*) = 1 and bool_and(status = 'sending' and attempts = 1 and lease_until > now() + interval '160 seconds') from public.instagram_dm_claim(20, 750));
   assert (select count(*) = 0 from public.instagram_dm_claim(20, 750));
 end $$;
 -- An abandoned lease is handed out again.
@@ -64,13 +64,23 @@ do $$ begin
 end $$;
 
 -- Meta's signed deletion (app-scoped id) erases the account and its queue; an older request does not.
+-- It keeps what the earlier definition did: pending owner flows of that subject go, and a revocation never expires sooner.
+insert into public.app_users values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 'did:dm:1', 'dm1@example.invalid', 'active'),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2', 'did:dm:2', 'dm2@example.invalid', 'active');
+insert into public.instagram_owner_flows(secret_hash, actor_app_user_id, browser_hash, stage, locale, authorization_started_at, payload, expires_at)
+values (repeat('1', 64), 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', repeat('2', 64), 'exchanging', 'ko', now() - interval '1 minute', '{"identity":{"id":"9"}}', now() + interval '10 minutes'),
+       (repeat('3', 64), 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2', repeat('4', 64), 'exchanging', 'ko', now() - interval '1 minute', '{"identity":{"id":"8"}}', now() + interval '10 minutes');
 do $$ begin
   perform public.instagram_delete_subject('9', now() - interval '1 day', repeat('a', 64));
   assert exists (select 1 from public.instagram_dm_accounts where ig_user_id = '17');
+  assert (select count(*) = 2 from public.instagram_owner_flows), 'an older request removed an owner flow';
+  update public.instagram_revocations set expires_at = now() + interval '10 days';
   perform public.instagram_delete_subject('9', now(), repeat('b', 64));
   assert not exists (select 1 from public.instagram_dm_accounts where ig_user_id = '17');
   assert not exists (select 1 from public.instagram_comment_dms where ig_user_id = '17');
   assert exists (select 1 from public.instagram_dm_accounts where ig_user_id = '18');
+  assert (select array_agg(payload->'identity'->>'id') = array['8'] from public.instagram_owner_flows), 'owner flow of the deleted subject was kept';
+  assert (select expires_at > now() + interval '9 days' from public.instagram_revocations), 'revocation expiry was shortened';
 end $$;
 
 -- Browser roles see nothing and cannot claim.
