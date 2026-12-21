@@ -136,11 +136,15 @@ function* validatePublicationSteps(source: PublicOnchainSnapshot, dashboard: unk
 // Publications this process already checked in full (see readVerifiedPublicSnapshot). Every check but the age depends only on
 // the payload and this process's configuration, so a repeated parse checks the age alone.
 const verifiedPublications = new WeakMap<object, PublicOnchainSnapshot>();
+const PUBLIC_SNAPSHOT_MAX_AGE_MS = 15 * 60_000;
+function isFresh(generatedAt: string, now: number): boolean {
+  const verifiedAt = Date.parse(generatedAt);
+  return verifiedAt <= now && now - verifiedAt <= PUBLIC_SNAPSHOT_MAX_AGE_MS;
+}
 export function parseVerifiedSnapshot(value: unknown, now = Date.now()): PublicOnchainSnapshot {
   const verified = typeof value === "object" && value !== null ? verifiedPublications.get(value) : undefined;
   if (verified) {
-    const verifiedAt = Date.parse(verified.generatedAt);
-    if (verifiedAt > now || now - verifiedAt > 15 * 60_000) throw new Error("VERIFIED_SNAPSHOT_INVALID");
+    if (!isFresh(verified.generatedAt, now)) throw new Error("VERIFIED_SNAPSHOT_INVALID");
     return verified;
   }
   return finishOnchainWork(parseVerifiedSnapshotSteps(value, now));
@@ -224,8 +228,9 @@ function assertStoredMetadata(row: Record<string, unknown>, blockNumber: string,
 }
 // The public page and API read the header row on every request (about 1.4 KB and the chunk digests) and the ledger chunks
 // (about 39 MB in December 2026) only when the header names a publication this process has not read yet: once per refresh.
-// While that read runs, or after it failed, the previous publication is served; getPublicOnchainResult still rejects it
-// 15 minutes after it was verified. Concurrent requests share the read of one publication.
+// While that read runs, or after it failed, the previous publication is served until 15 minutes after it was verified.
+// Past that age a request waits for the read (up to its 4 seconds). If the read does not finish, the old publication is
+// returned for its time only: getPublicOnchainResult rejects it and reports lastVerifiedAt. Concurrent requests share one read.
 const PUBLIC_HEADER_COLUMNS = "public_payload,action_chunks,fact_chunks,transaction_chunks,block_number,block_hash,verified_at";
 export const PUBLIC_LEDGER_LOAD_TIMEOUT_MS = 20_000;
 type PublicRow = StoredChunks & { public_payload: unknown; block_number: unknown; block_hash: unknown; verified_at: string };
@@ -279,8 +284,10 @@ export async function readVerifiedPublicSnapshot(): Promise<unknown> {
     promise.catch((error: unknown) => console.warn("onchain_public_ledger_load", { state: "failed", code: publishFailureCode(error) }));
     loadingPublication = { key, promise };
   }
-  if (servedPublication) return servedPublication.payload;
-  return untilAborted(loadingPublication!.promise, signal);
+  const previous = servedPublication?.payload;
+  if (previous && isFresh(previous.snapshot.generatedAt, Date.now())) return previous;
+  const next = untilAborted(loadingPublication!.promise, signal);
+  return previous ? next.catch(() => previous) : next;
 }
 export async function readVerifiedDashboardSnapshot(): Promise<unknown> {
   const { data, error } = await database().from("onchain_verified_snapshot").select("dashboard_payload,block_number,block_hash,verified_at").eq("id", true).abortSignal(AbortSignal.timeout(4000)).maybeSingle();

@@ -10,12 +10,15 @@ const db = vi.hoisted(() => ({
   inserted: [] as string[][],
   lookups: [] as number[],
   beforePublish: undefined as undefined | (() => void),
+  // Set by a test to hold every chunk read until it resolves.
+  chunkReadGate: undefined as undefined | Promise<void>,
   // JSON bytes of what the readers received from the row and the chunk table.
   readBytes: 0,
 }));
 vi.mock("@/server/data/client", () => ({ createClient: () => ({
   from: (table: string) => ({ select: () => ({
     in: (_column: string, digests: string[]) => { db.lookups.push(digests.length); return { abortSignal: async () => {
+      await db.chunkReadGate;
       const data = digests.filter(digest => db.chunks.has(digest)).map(digest => ({ digest, items: db.chunks.get(digest)!.items }));
       db.readBytes += Buffer.byteLength(JSON.stringify(data));
       return { error: null, data };
@@ -79,7 +82,7 @@ const wholePublicationBytes = (snapshot: PublicOnchainSnapshot) =>
 let info: ReturnType<typeof vi.spyOn>;
 const published = () => info.mock.calls.filter((call: unknown[]) => call[0] === "onchain_dashboard_publish").map((call: unknown[]) => call[1] as { state: string; chunks: number; sentChunks: number; requestBytes: number });
 beforeEach(() => {
-  db.chunks.clear(); db.row = null; db.inserted = []; db.lookups = []; db.beforePublish = undefined; db.readBytes = 0;
+  db.chunks.clear(); db.row = null; db.inserted = []; db.lookups = []; db.beforePublish = undefined; db.chunkReadGate = undefined; db.readBytes = 0;
   info = vi.spyOn(console, "info").mockImplementation(() => undefined);
 });
 afterEach(() => vi.restoreAllMocks());
@@ -233,3 +236,48 @@ it("serves the previous publication while the next one is read, and stops servin
   expect(await read()).toEqual({ state: "unavailable", lastVerifiedAt: next.generatedAt });
   expect(warn).toHaveBeenCalledWith("onchain_public_read", expect.objectContaining({ state: "unavailable", code: "VERIFIED_SNAPSHOT_INVALID" }));
 });
+
+// STALE-CACHE-IDLE-503: a process without requests for over 15 minutes holds an expired copy while the database has a fresh one.
+async function idleReader() {
+  const reader = await freshReader();
+  const start = Date.now(), later = start + 40 * 60_000;
+  const old = ledger(2_500, 7, start - 1000);
+  await reader.publish(old, null);
+  expect(await reader.read()).toEqual({ state: "available", snapshot: old });
+  // 40 minutes without a request; the refresh kept running and verified the next publication a minute ago.
+  vi.spyOn(Date, "now").mockReturnValue(later);
+  const next = ledger(2_503, 8, later - 60_000);
+  await reader.publish(next, null);
+  db.lookups = [];
+  return { ...reader, old, next };
+}
+it("answers the first request after an idle period with the new publication, not with the expired copy", async () => {
+  const { read, next } = await idleReader();
+  const results = await Promise.all([read(), read(), read()]);
+  expect(results).toEqual(Array.from({ length: 3 }, () => ({ state: "available", snapshot: next })));
+  expect(await read()).toEqual({ state: "available", snapshot: next });
+  // All four requests used one read of the new publication's 7 chunks.
+  expect(db.lookups).toEqual([7]);
+});
+
+it("reports the last verified time after an idle period when the new publication cannot be read", async () => {
+  const { read, old } = await idleReader();
+  vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  db.chunks.delete(db.row!.action_chunks[0]);
+  expect(await read()).toEqual({ state: "unavailable", lastVerifiedAt: old.generatedAt });
+});
+
+it("stops waiting after 4 seconds when the new publication is still being read, and serves it once the read ends", async () => {
+  const { read, old, next } = await idleReader();
+  vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  let release!: () => void;
+  db.chunkReadGate = new Promise(resolve => { release = resolve; });
+  const started = performance.now();
+  expect(await read()).toEqual({ state: "unavailable", lastVerifiedAt: old.generatedAt });
+  expect(performance.now() - started).toBeGreaterThan(3_900);
+  expect(performance.now() - started).toBeLessThan(5_000);
+  release();
+  await vi.waitFor(() => expect(publicReads(next.actions.length)).toBe(1));
+  expect(await read()).toEqual({ state: "available", snapshot: next });
+  expect(db.lookups).toEqual([7]);
+}, 15_000);
