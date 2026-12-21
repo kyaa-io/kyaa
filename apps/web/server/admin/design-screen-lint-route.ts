@@ -19,6 +19,8 @@ export interface DesignScreenLintDependencies {
 
 const github = async (fetcher: Fetcher, path: string) => {
   const response = await fetcher(`${API}${path}`, { headers: { accept: "application/vnd.github+json", "user-agent": "kyaa-admin-design" }, cache: "no-store" });
+  // 404: the workflow is not on main yet, or the commit has no such check. Both mean "no run yet".
+  if (response.status === 404) return {};
   if (!response.ok) throw new Error(`GitHub ${response.status}`);
   return response.json() as Promise<Record<string, unknown>>;
 };

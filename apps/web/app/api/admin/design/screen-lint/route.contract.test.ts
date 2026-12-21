@@ -44,10 +44,12 @@ it("answers the latest published summary in the shape the screen reads, and keep
   expect(fetcher).toHaveBeenCalledTimes(4);
 });
 
-it("answers run null before the first DEV run, and 503 when GitHub is unavailable", async () => {
+it("answers run null before the first DEV run (workflow not on main yet), and 503 when GitHub refuses", async () => {
   const empty = await createGetDesignScreenLintHandler({ authorize: state.authorize, fetcher: github({ "/runs": { workflow_runs: [] } }) })(request());
   expect(await empty.json()).toEqual({ run: null });
-  const down = await createGetDesignScreenLintHandler({ authorize: state.authorize, fetcher: github({}) })(request());
+  const notYet = await createGetDesignScreenLintHandler({ authorize: state.authorize, fetcher: github({}) })(request());
+  expect(await notYet.json()).toEqual({ run: null });
+  const down = await createGetDesignScreenLintHandler({ authorize: state.authorize, fetcher: vi.fn(async () => new Response("rate limited", { status: 403 })) })(request());
   expect(down.status).toBe(503);
 });
 

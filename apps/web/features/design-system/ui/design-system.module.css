@@ -22,7 +22,7 @@
 .example { display: grid; gap: var(--space-2); margin: 0; min-width: 0; }
 .example pre { margin: 0; white-space: pre-wrap; }
 .example figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.stage { display: grid; align-content: center; min-block-size: var(--space-16); padding: var(--space-4); border: 1px solid var(--color-line-subtle); border-radius: var(--radius-small); min-width: 0; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-block-size: var(--space-16); padding: var(--space-4); border: 1px solid var(--color-line-subtle); border-radius: var(--radius-small); min-width: 0; }
 .example[data-example="wrong"] .stage { border-color: var(--color-accent-line); }
 .exampleRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .exampleColumn { display: grid; gap: var(--space-2); }
