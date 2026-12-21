@@ -128,3 +128,41 @@ do $$ begin
  if (select description from public.group_pages where celebrity_id='fa100000-0000-4000-8000-000000000042') is distinct from '앞뒤 공백 소개' then raise exception 'short summary page is wrong'; end if;
  if (select summary from public.celebrity_localizations where celebrity_id='fa100000-0000-4000-8000-000000000041' and locale='ko') is distinct from repeat('가',1000)||'  ' then raise exception 'the source summary must stay as written'; end if;
 end $$;
+
+-- Brand pages follow the operator's sort order (ascending display_order) ahead of the NEW mark; fan pages ignore it,
+-- the all tab still lists fan pages first, and a brand page without a creator row keeps the old rules after the ordered ones.
+begin;
+insert into public.celebrities(id,slug,status,image_url,published_at,roles,primary_role,display_order) values
+ ('fa100000-0000-4000-8000-000000000051','dirorder-brand-late','published','/images/dirorder.jpg',now()-interval '2 months','{brand}','brand',30),
+ ('fa100000-0000-4000-8000-000000000052','dirorder-brand-first','published','/images/dirorder.jpg',now()-interval '2 months','{brand}','brand',10),
+ ('fa100000-0000-4000-8000-000000000053','dirorder-brand-new','published','/images/dirorder.jpg',now(),'{brand}','brand',20),
+ ('fa100000-0000-4000-8000-000000000054','dirorder-fan-low','published','/images/dirorder.jpg',now()-interval '2 months','{creator}','creator',1);
+insert into public.celebrity_localizations(celebrity_id,locale,name,summary,image_alt)
+ select id,locale,'Dirorder '||slug,'소개','사진' from public.celebrities, unnest(array['ko','en']::public.content_locale[]) locale
+ where slug like 'dirorder-%';
+commit;
+begin;
+insert into public.celebrities(id,slug,status,image_url,published_at,roles,primary_role,display_order) values
+ ('fa100000-0000-4000-8000-000000000055','dirorder-fan-high','published','/images/dirorder.jpg',now()-interval '2 months','{creator}','creator',99);
+insert into public.celebrity_localizations(celebrity_id,locale,name,summary,image_alt)
+ select id,locale,'Dirorder '||slug,'소개','사진' from public.celebrities, unnest(array['ko','en']::public.content_locale[]) locale
+ where slug='dirorder-fan-high';
+commit;
+insert into public.group_pages(id,kind,name) values('fa120000-0000-4000-8000-000000000051','brand','Dirorder free brand');
+update public.group_pages set created_at=now()+interval '1 minute' where id='fa120000-0000-4000-8000-000000000051';
+update public.group_pages set created_at=created_at+interval '1 second' where celebrity_id='fa100000-0000-4000-8000-000000000055';
+do $$ declare r jsonb; names text[]; t text; begin
+ r:=public.groups_dispatch('directory',p_input=>'{"sort":"discovery","type":"brand","search":"Dirorder","limit":50}');
+ select array_agg(v->>'name' order by n) into names from jsonb_array_elements(r->'items') with ordinality x(v,n);
+ if names<>array['Dirorder dirorder-brand-first','Dirorder dirorder-brand-new','Dirorder dirorder-brand-late','Dirorder free brand'] then raise exception 'brand order %',names; end if;
+ if not (r->'items'->1->>'isNew')::boolean or (r->'items'->0->>'isNew')::boolean then raise exception 'NEW mark changed %',r; end if;
+ r:=public.groups_dispatch('directory',p_input=>'{"sort":"discovery","search":"Dirorder","limit":50}');
+ select array_agg(v->>'name' order by n) into names from jsonb_array_elements(r->'items') with ordinality x(v,n);
+ if names<>array['Dirorder dirorder-fan-high','Dirorder dirorder-fan-low','Dirorder dirorder-brand-first','Dirorder dirorder-brand-new','Dirorder dirorder-brand-late','Dirorder free brand'] then raise exception 'all tab order %',names; end if;
+ r:=public.groups_dispatch('directory',p_input=>'{"sort":"discovery","type":"brand","search":"Dirorder","limit":2}');
+ r:=public.groups_dispatch('directory',p_input=>jsonb_build_object('sort','discovery','type','brand','search','Dirorder','limit',2,'cursor',r->>'nextCursor'));
+ select array_agg(v->>'name' order by n) into names from jsonb_array_elements(r->'items') with ordinality x(v,n);
+ if names<>array['Dirorder dirorder-brand-late','Dirorder free brand'] then raise exception 'brand cursor %',names; end if;
+ r:=public.groups_dispatch('directory',p_input=>'{"sort":"recent","type":"brand","search":"Dirorder","limit":50}');
+ if r#>>'{items,0,name}'<>'Dirorder free brand' then raise exception 'recent order changed %',r; end if;
+end $$;
