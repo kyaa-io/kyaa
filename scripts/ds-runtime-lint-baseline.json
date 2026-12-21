@@ -412,8 +412,8 @@
    "total": 6,
    "screens": 5
   },
-  "390|div:post-row|padding": {
-   "mode": "4 0 4 0",
+  "390|div:post-row|padding-y": {
+   "mode": "4 4",
    "n": 23,
    "total": 23,
    "screens": 4
@@ -910,8 +910,8 @@
    "total": 3,
    "screens": 3
   },
-  "1440|div:post-row|padding": {
-   "mode": "4 0 4 0",
+  "1440|div:post-row|padding-y": {
+   "mode": "4 4",
    "n": 18,
    "total": 18,
    "screens": 3

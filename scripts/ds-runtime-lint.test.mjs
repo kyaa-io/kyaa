@@ -199,14 +199,14 @@ test('기준선 병합: 실행한 화면·폭만 바꾸고 나머지는 보존�
 
 test('화면 선택: 공통 파일이 바뀌면 전체, 화면 코드만 바뀌면 그 화면만, 무관하면 건너뜀', () => {
   const config = loadScreens();
-  assert.equal(config.screens.length, 22); // 20 + 케미 성장 2(비로그인·세션)
+  assert.equal(config.screens.length, 23); // 20 + 케미 성장 2(비로그인·세션) + 엘리나 팬페이지 홈(FB-1221)
   assert.deepEqual(config.widths, [390, 1440]);
-  assert.equal(screensForChanges(config, ['apps/web/components/fan-ui/fan-surface.module.css']).ids.length, 22);
+  assert.equal(screensForChanges(config, ['apps/web/components/fan-ui/fan-surface.module.css']).ids.length, 23);
   assert.equal(screensForChanges(config, ['apps/web/app/globals.css']).why, 'shared');
   assert.deepEqual(screensForChanges(config, ['apps/web/features/chemi/x.tsx', 'apps/web/app/benefits/page.tsx']).ids.sort(), ['benefits', 'chemi']);
   assert.deepEqual(screensForChanges(config, ['apps/web/server/a.ts', 'README.md']), { ids: [], why: 'none' });
   const ids = new Set(config.screens.map((s) => s.id));
-  assert.equal(ids.size, 22, '화면 id 가 겹치지 않는다');
+  assert.equal(ids.size, 23, '화면 id 가 겹치지 않는다');
 });
 
 test('인자 해석', () => {
@@ -226,7 +226,7 @@ test('심볼릭 링크 경로로 실행해도 main 이 돈다(예전엔 아무 �
     symlinkSync(resolve(fileURLToPath(import.meta.url), '../ds-runtime-lint.mjs'), link);
     const out = execFileSync(process.execPath, [link, '--list-screens'], { encoding: 'utf8' });
     assert.match(out, /^home\t\/\t홈/m);
-    assert.equal(out.trim().split('\n').length, 22);
+    assert.equal(out.trim().split('\n').length, 23);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -504,4 +504,28 @@ test('CI 기준선 동결 검사: 늘거나 새로 생긴 키는 실패, 줄거�
   assert.equal(runtimeRaised(rtBase, { keys: { ...rtBase.keys, 'home|390|RT1|z|fs|17px': 1 } }, ['home']).length, 1);
   assert.deepEqual(runtimeRaised(rtBase, { keys: { ...rtBase.keys, 'chemi-growth|390|RT4|z|p|65px': 1 } }, ['home']), [], '기준 커밋에 없던 새 화면의 처음 동결');
   assert.equal(raisedKeys({}, { k: 1 }).length, 1);
+});
+
+test('RC7: 테두리 있는 목록 카드 안의 제목·사진이 카드 왼쪽 선에 붙으면 잡고, 16 띄우면 통과한다(FB-1221)', () => {
+  const page = (inset) => {
+    const main = node({ i: 900, p: -1, tag: 'main', x: 0, w: 390, h: 800 });
+    const card = node({ i: 901, p: 900, role: 'card:list', x: 16, w: 358, h: 200, bw: [1, 1, 1, 1], bcol: [230, 230, 230, 1] });
+    const row = node({ i: 902, p: 901, role: 'post-row', cls: ['row'], x: 17, w: 356, h: 53, pd: [4, inset, 4, inset] });
+    const title = text({ i: 903, p: 902, tag: 'a', cls: ['title'], x: 17 + inset, w: 200, h: 22, lh: 22 });
+    const thumb = node({ i: 904, p: 902, tag: 'img', img: true, x: 17 + inset, y: 60, w: 56, h: 42 });
+    const cover = node({ i: 905, p: 901, tag: 'img', img: true, x: 17, y: 120, w: 356, h: 200 });
+    return [main, card, row, title, thumb, cover];
+  };
+  const before = lintLayout(page(0), TOKENS, { viewport: { w: 390, clientW: 390, docW: 390 } }).filter((v) => v.rule === 'RC7');
+  assert.deepEqual(before.map((v) => `${v.key}:${v.value}`).sort(), ['a.title:0px', 'img:0px']);
+  assert.equal(lintLayout(page(16), TOKENS, { viewport: { w: 390, clientW: 390, docW: 390 } }).filter((v) => v.rule === 'RC7').length, 0);
+});
+
+test('RC7: 선 없는 면(plain·선 0 카드) 안의 글자는 보지 않는다', () => {
+  const nodes = [
+    node({ i: 910, p: -1, tag: 'main', w: 390, h: 800 }),
+    node({ i: 911, p: 910, role: 'card:list', x: 16, w: 358, h: 100 }),
+    text({ i: 912, p: 911, tag: 'a', x: 16, w: 200, h: 22, lh: 22 }),
+  ];
+  assert.equal(lintLayout(nodes, TOKENS, {}).filter((v) => v.rule === 'RC7').length, 0);
 });
