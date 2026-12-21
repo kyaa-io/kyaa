@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "하단 사업자 정보에서 한국 운영사의 줄 간격을 글로벌 본사와 똑같이 맞췄어요.",
+    "모바일에서 글로벌 본사와 한국 운영사 사이를 더 띄워 두 회사가 구분돼 보여요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/about",
+  "images": [
+    "release-notes/images/2026-12-21-footer-company-spacing-390.png",
+    "release-notes/images/2026-12-21-footer-company-spacing-1440.png"
+  ]
+}
