@@ -8,8 +8,8 @@ export type ShortLink = {
   code: string;
   group: ShortLinkGroup;
   utm: { source: string; medium: string; campaign: string; content?: string };
-  /** Where the code opens. Home unless a code names another page. */
-  path: "/" | "/s/raffle";
+  /** Where the code opens. Home unless a code names another page. A query in the path is kept; the tags are added to it. */
+  path: "/" | "/s/raffle" | "/kyaa-wave-fanpage?round=2";
   /** The name kept in outbound_link_visits (lowercase words joined by hyphens). */
   visit: string;
 };
@@ -58,7 +58,13 @@ const kols = KOL_HANDLES.map((handle): ShortLink => ({
   utm: { source: "x", medium: "kol", campaign: handle, content: `kol-${handle}` },
 }));
 
-export const SHORT_LINKS: readonly ShortLink[] = [...outreach, ...channels, ...raffleChannels, ...kols];
+/** Posts that send people to a kyaa wave meeting. wave2: the round-2 like event guide posted on X (12/21 – 1/25). */
+const wave: ShortLink[] = [{
+  code: "wave2", group: "kol", path: "/kyaa-wave-fanpage?round=2", visit: "wave2-guide",
+  utm: { source: "x", medium: "kol", campaign: "kyaa-wave-2", content: "wave2-guide" },
+}];
+
+export const SHORT_LINKS: readonly ShortLink[] = [...outreach, ...channels, ...raffleChannels, ...kols, ...wave];
 const byCode = new Map(SHORT_LINKS.map((link) => [link.code, link]));
 
 /** Codes made on the spot: qr-<event> for a printed QR, sweeps-<site> for a giveaway listing site. */
@@ -78,11 +84,9 @@ export function shortLink(code: string): ShortLink | null {
 
 export function shortLinkDestination(link: ShortLink, origin: string): URL {
   const destination = new URL(link.path, origin);
-  destination.search = new URLSearchParams({
-    utm_source: link.utm.source,
-    utm_medium: link.utm.medium,
-    utm_campaign: link.utm.campaign,
-    ...(link.utm.content ? { utm_content: link.utm.content } : {}),
-  }).toString();
+  destination.searchParams.set("utm_source", link.utm.source);
+  destination.searchParams.set("utm_medium", link.utm.medium);
+  destination.searchParams.set("utm_campaign", link.utm.campaign);
+  if (link.utm.content) destination.searchParams.set("utm_content", link.utm.content);
   return destination;
 }

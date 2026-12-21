@@ -70,6 +70,7 @@ describe("outbound short links", () => {
     ["x-dm-raffle", "s/raffle?utm_source=x&utm_medium=dm&utm_campaign=raffle-1125&utm_content=x-dm-raffle", "x-dm-raffle"],
     ["tg-raffle", "s/raffle?utm_source=telegram&utm_medium=channel&utm_campaign=raffle-1125&utm_content=tg-raffle", "tg-raffle"],
     ["kol-alina", "s/raffle?utm_source=x&utm_medium=kol&utm_campaign=alina&utm_content=kol-alina", "kol-alina"],
+    ["wave2", "kyaa-wave-fanpage?round=2&utm_source=x&utm_medium=kol&utm_campaign=kyaa-wave-2&utm_content=wave2-guide", "wave2-guide"],
     ["qr-run-music", "?utm_source=qr&utm_medium=offline&utm_campaign=run_music", "qr-run-music"],
     ["sweeps-giveaway-frenzy", "s/raffle?utm_source=giveaway_frenzy&utm_medium=referral&utm_campaign=sweeps_listing", "sweeps-giveaway-frenzy"],
   ])("opens %s with its own tags and records the code", async (code, location, visit) => {
@@ -87,6 +88,12 @@ describe("outbound short links", () => {
   it("gives a link preview the raffle page without tags", async () => {
     const response = await GET(request("kol-luna", { "user-agent": "Twitterbot/1.0" }), context("kol-luna"));
     expect(response.headers.get("location")).toBe(`${home}s/raffle`);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("gives a link preview the round-2 meeting page with its round but without tags", async () => {
+    const response = await GET(request("wave2", { "user-agent": "Twitterbot/1.0" }), context("wave2"));
+    expect(response.headers.get("location")).toBe(`${home}kyaa-wave-fanpage?round=2`);
     expect(fetcher).not.toHaveBeenCalled();
   });
 
