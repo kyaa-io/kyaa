@@ -25,18 +25,34 @@
 
 .rail { display: contents; }
 .like { order: 2; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-4); }
-.likeBody { display: flex; align-items: center; gap: var(--space-6); padding-inline: var(--space-4); }
+/* Round 2 like card: the label, then the meter (degrees on the left and the goal on the right on one bottom line, the side-laid heart thermometer under
+   both). The meter and the failed-read message share one grid cell, so loading, ready and failed draw the same card height. */
+.likeBody { display: flex; flex-direction: column; gap: var(--space-1); }
+.likeValue { display: grid; }
+.likeMeter, .likeFailed { grid-area: 1 / 1; min-width: 0; }
+.likeMeter { display: flex; flex-direction: column; gap: var(--space-3); }
+.likeMeter[data-hidden] { visibility: hidden; }
+.likeFailed { display: flex; flex-wrap: wrap; align-items: center; align-content: center; column-gap: var(--space-2); }
 .likeCount { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.likeHead { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
+.degreesSlot { display: grid; }
+.degreesSlot > * { grid-area: 1 / 1; }
 .degrees { display: inline-flex; align-items: baseline; gap: var(--space-1); color: var(--color-accent-ink); }
+.degrees[data-placeholder] { visibility: hidden; }
+.goal { flex: none; }
 .likeAction { display: flex; }
 .likeAction > * { flex: 1; }
 .likeError { color: var(--color-error); }
 .donation { margin: 0; overflow-wrap: anywhere; }
-.thermometer { flex: none; width: 56px; height: 160px; }
-.tubeTrack { fill: var(--color-accent-soft); }
-.tubeFill { fill: var(--color-accent); }
-.tick { stroke: var(--color-accent-line); stroke-width: 1.5; stroke-linecap: round; }
-.bulb { fill: var(--color-accent); }
+/* The tube starts at the heart's centre (16 = half the bulb) and runs to the card edge. The fill's right end sits at 16 + (tube - 16) x value, so 0 is hidden
+   under the heart and every degree above it shows past the heart; it slides by translate so its rounded end is never squeezed. */
+.thermometer { position: relative; display: flex; align-items: center; height: var(--space-8); }
+.tube { position: absolute; inset-inline: var(--space-4) 0; box-sizing: border-box; height: var(--space-3); overflow: hidden; border: 1px solid var(--color-accent-line); border-radius: var(--radius-pill); background: var(--color-accent-soft); }
+.tubeFill { position: absolute; inset: 0; border-radius: inherit; background: var(--color-accent); transform: translateX(calc((1 - var(--wave-temperature, 0)) * (var(--space-4) - 100%))); transition: transform var(--motion-slow) var(--motion-easing); }
+.bulb { position: relative; flex: none; width: var(--space-8); height: var(--space-8); fill: var(--color-accent); }
+@media (prefers-reduced-motion: reduce) {
+  .tubeFill { transition: none; }
+}
 
 .likeBar { position: fixed; z-index: var(--z-bottom-nav); inset-inline: 0; bottom: calc(var(--space-16) + env(safe-area-inset-bottom)); box-sizing: border-box; padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-line-subtle); background: var(--color-canvas); }
 .likeBar[data-hidden] { display: none; }
