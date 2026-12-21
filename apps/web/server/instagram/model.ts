@@ -42,7 +42,7 @@ export interface InstagramToken {
 }
 export interface InstagramProvider {
   authorizationUrl(state: string, redirectUri?: string): string;
-  exchange(code: string, redirectUri?: string): Promise<{ token: InstagramToken; identity: InstagramIdentity }>;
+  exchange(code: string, redirectUri?: string, requiredPermissions?: string[]): Promise<{ token: InstagramToken; identity: InstagramIdentity }>;
   refresh(accessToken: string): Promise<InstagramToken>;
   media(accessToken: string, identity: InstagramIdentity): Promise<InstagramMedia[]>;
   revoke(accessToken: string, userId: string): Promise<void>;

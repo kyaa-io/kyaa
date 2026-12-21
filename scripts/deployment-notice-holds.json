@@ -267,5 +267,8 @@
   ],
   "instagram-post-cover": [
     "release-notes/2026-12-04-instagram-post-cover.json"
+  ],
+  "ig-comment-dm": [
+    "release-notes/2026-12-21-ig-comment-dm.json"
   ]
 }

@@ -128,7 +128,7 @@ export function createInstagramProvider(
       url.search = new URLSearchParams({ client_id: config.appId, redirect_uri: redirectUri, response_type: "code", scope: "instagram_business_basic", state, enable_fb_login: "false", force_reauth: "true" }).toString();
       return url.toString();
     },
-    async exchange(code, redirectUri = config.redirectUri) {
+    async exchange(code, redirectUri = config.redirectUri, requiredPermissions = ["instagram_business_basic"]) {
       const result = await call("short_token", "https://api.instagram.com/oauth/access_token", {
         method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({ client_id: config.appId, client_secret: config.appSecret, grant_type: "authorization_code", redirect_uri: redirectUri, code }),
@@ -150,7 +150,7 @@ export function createInstagramProvider(
         throw new InstagramError("INVALID_RESPONSE");
       }
       const short = shortResponse.data;
-      if (!short.permissions.includes("instagram_business_basic")) {
+      if (!requiredPermissions.every((permission) => short.permissions.includes(permission))) {
         report({ stage: "short_token", reason: "permission_missing" });
         throw new InstagramError("REAUTH_REQUIRED");
       }
