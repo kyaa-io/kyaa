@@ -1,0 +1,19 @@
+{
+  "$description": "린트 규칙별 틀린 예·맞는 예. /admin/design 규칙 쪽에 규칙 설명과 함께 나온다. 규칙 자체는 scripts/design-lint*.mjs·ds-runtime-lint-core.mjs 가 정한다.",
+  "N40": { "bad": ".row { padding: 13px 18px; }", "good": ".row { padding: var(--space-3) var(--space-4); }" },
+  "D2": { "bad": ".list { gap: var(--space-7); }", "good": ".list { gap: var(--space-6); }" },
+  "scale-unlimited/declaration-strict-value": { "bad": ".card { border-radius: 14px; }", "good": ".card { border-radius: var(--radius-card); }" },
+  "N33": { "bad": ".title { font-size: 17px; font-weight: 700; }", "good": "<FanText role=\"item\">…</FanText>" },
+  "D1": { "bad": ".meta { font-size: 13px; }", "good": "<FanText role=\"meta\">…</FanText>" },
+  "T1": { "bad": ".label { font-weight: 600; }", "good": ".label { font-weight: var(--fan-item-title-weight); }" },
+  "T2": { "bad": ".body { line-height: 1.6; }", "good": ".body { line-height: var(--fan-body-leading); }" },
+  "D4": { "bad": ".link { color: #d11b62; }", "good": ".link { color: var(--color-accent); }" },
+  "color-no-hex": { "bad": ".line { border-color: #e5e5e5; }", "good": ".line { border-color: var(--color-line); }" },
+  "D3": { "bad": ".thumb { border-radius: var(--radius-hero); }", "good": ".thumb { border-radius: var(--radius-media); }" },
+  "D5": { "bad": ".card { box-shadow: 0 2px 8px rgb(0 0 0 / 10%); }", "good": ".popover { box-shadow: var(--shadow-overlay); }" },
+  "C1": { "bad": "<button className={styles.more}>더 보기</button>", "good": "<FanAction variant=\"neutral\" size=\"sm\">더 보기</FanAction>" },
+  "C2": { "bad": "<h2 className={styles.title}>공지</h2>", "good": "<FanHeading as=\"h2\">공지</FanHeading>" },
+  "N35": { "bad": ".box { border: 1px solid var(--color-line); border-radius: 16px; padding: 16px; }", "good": "<FanSurface appearance=\"card\">…</FanSurface>" },
+  "T10": { "bad": ".num { font-family: Inter, sans-serif; }", "good": ".num { font-family: inherit; }" },
+  "N29": { "bad": ".badge { color: #6d4aff; }", "good": ".badge { color: var(--color-accent-ink); }" }
+}

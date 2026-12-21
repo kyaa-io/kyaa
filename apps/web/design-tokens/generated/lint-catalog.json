@@ -1,0 +1,509 @@
+{
+ "$description": "scripts/design-tokens.mjs 가 린트 모듈에서 만든 규칙 목록. 고치지 말고 규칙이나 lint-examples.json 을 고친다.",
+ "rules": [
+  {
+   "id": "N40",
+   "sev": "fail",
+   "note": "간격 직접값 대신 DESIGN.md 간격 토큰을 사용한다",
+   "bad": ".row { padding: 13px 18px; }",
+   "good": ".row { padding: var(--space-3) var(--space-4); }"
+  },
+  {
+   "id": "D1",
+   "sev": "fail",
+   "note": "현재 토큰 표의 역할별 토큰을 사용한다",
+   "bad": ".meta { font-size: 13px; }",
+   "good": "<FanText role=\"meta\">…</FanText>"
+  },
+  {
+   "id": "D2",
+   "sev": "fail",
+   "note": "현재 토큰 표의 역할별 토큰을 사용한다",
+   "bad": ".list { gap: var(--space-7); }",
+   "good": ".list { gap: var(--space-6); }"
+  },
+  {
+   "id": "D3",
+   "sev": "fail",
+   "note": "현재 토큰 표의 역할별 토큰을 사용한다",
+   "bad": ".thumb { border-radius: var(--radius-hero); }",
+   "good": ".thumb { border-radius: var(--radius-media); }"
+  },
+  {
+   "id": "D4",
+   "sev": "fail",
+   "note": "현재 토큰 표의 역할별 토큰을 사용한다",
+   "bad": ".link { color: #d11b62; }",
+   "good": ".link { color: var(--color-accent); }"
+  },
+  {
+   "id": "D5",
+   "sev": "fail",
+   "note": "현재 토큰 표의 역할별 토큰을 사용한다",
+   "bad": ".card { box-shadow: 0 2px 8px rgb(0 0 0 / 10%); }",
+   "good": ".popover { box-shadow: var(--shadow-overlay); }"
+  },
+  {
+   "id": "D6",
+   "sev": "fail",
+   "note": "현재 토큰 표의 역할별 토큰을 사용한다"
+  },
+  {
+   "id": "color-no-hex",
+   "sev": "fail",
+   "note": "use var(--color-*)",
+   "bad": ".line { border-color: #e5e5e5; }",
+   "good": ".line { border-color: var(--color-line); }"
+  },
+  {
+   "id": "color-named",
+   "sev": "fail",
+   "note": "use var(--color-*)"
+  },
+  {
+   "id": "function-disallowed-list",
+   "sev": "fail",
+   "note": "use var(--color-*)"
+  },
+  {
+   "id": "scale-unlimited/declaration-strict-value",
+   "sev": "fail",
+   "note": "use a design token",
+   "bad": ".card { border-radius: 14px; }",
+   "good": ".card { border-radius: var(--radius-card); }"
+  },
+  {
+   "id": "C1",
+   "sev": "fail",
+   "note": "use FanAction (components/fan-ui/fan-action.tsx) instead of <button>",
+   "bad": "<button className={styles.more}>더 보기</button>",
+   "good": "<FanAction variant=\"neutral\" size=\"sm\">더 보기</FanAction>"
+  },
+  {
+   "id": "T1",
+   "sev": "fail",
+   "note": "font-weight 는 var(--fan-*-weight) 만(400 은 --fan-body-weight). 2026-11-10 --fan-body-weight 신설로 fail 승격",
+   "bad": ".label { font-weight: 600; }",
+   "good": ".label { font-weight: var(--fan-item-title-weight); }"
+  },
+  {
+   "id": "T2",
+   "sev": "fail",
+   "note": "line-height 는 var(--fan-*-leading)·normal·1 만(메타는 --fan-metadata-leading). 2026-11-10 fail 승격",
+   "bad": ".body { line-height: 1.6; }",
+   "good": ".body { line-height: var(--fan-body-leading); }"
+  },
+  {
+   "id": "T3",
+   "sev": "fail",
+   "note": "letter-spacing 은 var(--fan-heading-tracking)·0·normal 만"
+  },
+  {
+   "id": "T4",
+   "sev": "fail",
+   "note": "calc() 안에 원시 px 금지(1px 헤어라인 제외). 토큰 var() 로 계산"
+  },
+  {
+   "id": "T5",
+   "sev": "fail",
+   "note": "모듈 안 --지역변수에 원시 숫자·px 를 두어 토큰을 우회하지 않는다"
+  },
+  {
+   "id": "T6",
+   "sev": "fail",
+   "note": "box-shadow 색은 var(--color-*) 나 검정 12% 이하만(블러 0 링은 허용)"
+  },
+  {
+   "id": "T7",
+   "sev": "count",
+   "note": "transition·animation 시간은 var(--motion-*). 애니메이션 전용 값이 많아 집계"
+  },
+  {
+   "id": "T8",
+   "sev": "fail",
+   "note": "z-index 는 var(--z-*), 0, 1, -1, auto 만"
+  },
+  {
+   "id": "T9",
+   "sev": "count",
+   "note": "44·48·52px 높이·너비는 --min-target·--fan-action-*-height. 이미지 크기와 겹쳐 집계"
+  },
+  {
+   "id": "T11",
+   "sev": "fail",
+   "note": "글자 크기·굵기 토큰은 역할 표(DESIGN.md 글자 역할별 짝)대로만 묶는다. 부품 소유 토큰 --fan-action-*·--fan-chip-*·--fan-tab-*·--fan-badge-*·--fan-calendar-* 는 화면 CSS 금지"
+  },
+  {
+   "id": "T10",
+   "sev": "fail",
+   "note": "font-family 직접 지정 금지(globals.css 와 패스포트 MRZ 제외). inherit·var() 는 허용",
+   "bad": ".num { font-family: Inter, sans-serif; }",
+   "good": ".num { font-family: inherit; }"
+  },
+  {
+   "id": "C2",
+   "sev": "fail",
+   "note": "<h1>~<h3> 대신 FanHeading (app/guide 제외)",
+   "bad": "<h2 className={styles.title}>공지</h2>",
+   "good": "<FanHeading as=\"h2\">공지</FanHeading>"
+  },
+  {
+   "id": "C3",
+   "sev": "count",
+   "note": "원시 input·textarea·select. 공통 입력 컴포넌트가 없어 집계"
+  },
+  {
+   "id": "C4",
+   "sev": "fail",
+   "note": "인라인 style={{}} 은 width 진행 막대와 CSS 변수 주입만"
+  },
+  {
+   "id": "C5",
+   "sev": "fail",
+   "note": "로딩 글자 대신 FanSkeleton"
+  },
+  {
+   "id": "C6",
+   "sev": "fail",
+   "note": "FanState kind=\"loading\" 금지, FanSkeleton"
+  },
+  {
+   "id": "C11",
+   "sev": "fail",
+   "note": "사용자 경로(app·features, admin 제외)의 쪽·구역 스피너(LoaderCircle·Loader2·animate-spin·styles.spinner) 금지. 쪽·구역 로딩은 FanSkeleton·FanSkeletonPage·FanSkeletonRows. 버튼 안 진행 표시는 FanAction loading"
+  },
+  {
+   "id": "C7",
+   "sev": "count",
+   "note": "외부 링크 <a>. 공통 OutboundLink 판별이 정규식으로 불확실해 집계"
+  },
+  {
+   "id": "C8",
+   "sev": "count",
+   "note": "locale === \"ko\" ? \"...\" 하드코딩. 카탈로그 함수 사용. 집계"
+  },
+  {
+   "id": "C9",
+   "sev": "fail",
+   "note": "포인트 숫자(+20P)를 화면 코드에 직접 쓰지 않는다. API 값을 쓴다"
+  },
+  {
+   "id": "C10",
+   "sev": "fail",
+   "note": "이모지·장식 기호로 아이콘을 대신하지 않는다"
+  },
+  {
+   "id": "C12",
+   "sev": "fail",
+   "note": "없앤 찐팬 하트 개념(찐팬 하트·하트 받기·하트 후원·하트 많은 순)을 화면 문구로 다시 쓰지 않는다(사용자 11/30)"
+  },
+  {
+   "id": "S1",
+   "sev": "fail",
+   "note": "그라데이션 전부 금지(배경·테두리·마스크·글자). 강조 버튼은 var(--color-accent) 단색. 로고 아트 경로(*logo*·*wordmark*)만 예외(2026-11-09 8장 ⑤)"
+  },
+  {
+   "id": "S2",
+   "sev": "fail",
+   "note": "backdrop-filter·filter: blur 장식 금지"
+  },
+  {
+   "id": "S3",
+   "sev": "fail",
+   "note": "유채색 번짐 그림자(글로) 금지"
+  },
+  {
+   "id": "S4",
+   "sev": "count",
+   "note": "정적으로 3번 나열된 같은 카드. 데이터라서 같은 경우가 많아 집계"
+  },
+  {
+   "id": "S5",
+   "sev": "count",
+   "note": "가운데 정렬 세로 카드(아이콘+제목+문장). 아이콘 크기를 CSS 로 못 봐 집계"
+  },
+  {
+   "id": "S6",
+   "sev": "fail",
+   "note": "grayscale() 로 회색 도장·아이콘 나열 금지. 점선 자리 + 획득만 컬러"
+  },
+  {
+   "id": "S7",
+   "sev": "count",
+   "note": "*Intro·*Lead·*Subtitle 소개 문장. 키 이름 추정이라 집계"
+  },
+  {
+   "id": "S8",
+   "sev": "fail",
+   "note": "한 파일에 강조(primary) 버튼 둘 이상 금지"
+  },
+  {
+   "id": "S9",
+   "sev": "fail",
+   "note": "FanTag·EarnBadge 에는 숫자·단위만(설명 금지)"
+  },
+  {
+   "id": "S10",
+   "sev": "count",
+   "note": "한 모듈에 반경 토큰 3종 이상. 책 모양 예외가 있어 집계"
+  },
+  {
+   "id": "S11",
+   "sev": "count",
+   "note": "줄표·가운뎃점 멋내기, 문장 끝 느낌표. 집계"
+  },
+  {
+   "id": "S12",
+   "sev": "fail",
+   "note": "추상 환대·상투 문구(kyaa-copy 표). 새 ko 문구에만"
+  },
+  {
+   "id": "S13",
+   "sev": "fail",
+   "note": "근거 없는 숫자 홍보(10K+, 99.9%, 24/7)"
+  },
+  {
+   "id": "S14",
+   "sev": "count",
+   "note": "eyebrow(대문자+자간+작은 글자) 한 모듈 2개 이상. 집계"
+  },
+  {
+   "id": "N7",
+   "sev": "fail",
+   "note": "animation 이 있는 CSS 모듈은 prefers-reduced-motion 분기가 있어야 하고, Motion 을 쓰는 파일은 useReducedMotion 이나 전역 MotionConfig reducedMotion=\"user\" 가 있어야 한다"
+  },
+  {
+   "id": "N15",
+   "sev": "fail",
+   "note": "모달·드롭다운·툴팁·팝오버 라이브러리(@radix-ui, @base-ui)와 수동 role=\"dialog\" 는 components/fan-ui 안에서만"
+  },
+  {
+   "id": "N15b",
+   "sev": "count",
+   "note": "fan-ui 밖 @base-ui/react 직접 사용·role=\"dialog\" 수동 마크업. 기존 사용처 치환 중이라 집계"
+  },
+  {
+   "id": "N16",
+   "sev": "fail",
+   "note": "Motion·lottie 는 허용 파일(fan-dialog, fan-route-transition, reward-*, attendance-*, stamps/*, stamp-press, fan-motion-icon, point-reward-burst)에서만"
+  },
+  {
+   "id": "N20",
+   "sev": "fail",
+   "note": "×N 표기 금지(S4). `N번 남음`·`N명까지`·`N/M` 만"
+  },
+  {
+   "id": "N37",
+   "sev": "fail",
+   "note": "화면 CSS(fan-ui·globals·관리자·guide 밖)의 font-size 는 var(--fan-section-size)·--fan-body-size·--fan-item-title-size·--fan-metadata-size·--fan-h1-size 와 inherit 계열만. 14·15·12·20·24 같은 부품 소유·옛 크기 토큰은 FanText·FanNumber·FanTag 같은 부품으로(DESIGN.md 0-1 ⑧)"
+  },
+  {
+   "id": "N38",
+   "sev": "fail",
+   "note": "카드 안 카드 금지: 한 TSX 파일에서 FanSurface(appearance=\"plain\" 제외) 안에 또 FanSurface(plain 제외)를 넣지 않는다. 안쪽 묶음은 여백 16·1px 구분선·accent-soft 판(화면당 1). 카드가 아닌 경우만 그 줄 앞에 {/* design-lint-disable N38 -- 이유 */}(DESIGN.md 0-1 ②)"
+  },
+  {
+   "id": "N39",
+   "sev": "fail",
+   "note": "한 파일에서 scripts/design-lint-mascot-assets.json 에 등록된 마스코트 애셋을 2종 이상 쓰지 않는다. 같은 캐릭터를 한 화면에 반복하지 않는다(DESIGN.md 0-1 ①). 마스코트 등록은 감독"
+  },
+  {
+   "id": "N41",
+   "sev": "fail",
+   "note": "옛 등급 그림(passport/tiers/emblem-v1·medal-v2) 금지. 사진 휘장은 MemberAvatar·Avatar, 배지는 FanTierBadge 가 emblem-v2 한 세트로 그린다"
+  },
+  {
+   "id": "N1",
+   "sev": "fail",
+   "note": "화면 파일은 버튼·탭·카드·태그를 components/fan-ui 에서 가져온다(styles.card|btn|button|tab|badge|chip 직접 사용·fan-ui 밖 *-card|*-button 모듈 가져오기 금지)"
+  },
+  {
+   "id": "N3",
+   "sev": "fail",
+   "note": "페이지 머리는 FanPageHeader 하나(identityHeader·GroupIdentityHeader 금지). 화면 파일의 원시 <header> 는 카드·팝오버 안 머리와 구분하지 못해 집계"
+  },
+  {
+   "id": "N4",
+   "sev": "fail",
+   "note": "구역 사이 margin/padding 64px 이상, min-height 280px 이상 금지(FanState 전체 대체 상태 제외). 히어로 1곳은 design-lint-disable N4 주석"
+  },
+  {
+   "id": "N6",
+   "sev": "fail",
+   "note": "숫자 역할([data-number-role])은 var(--fan-number-size|weight) 와 tabular-nums 만. font-variant-numeric 은 tabular-nums·normal 만"
+  },
+  {
+   "id": "N8",
+   "sev": "fail",
+   "note": "제목 아래 설명 문장(*Intro|*Lead|*Description|*Hint) 금지, FanHelpTip 본문 60자 이하"
+  },
+  {
+   "id": "N9",
+   "sev": "fail",
+   "note": "화면 코드(app/·features/**/ui)에 MOCK_·dummy·sample·fixture 상수 금지"
+  },
+  {
+   "id": "N10",
+   "sev": "fail",
+   "note": "app/api/**/route.ts 마다 같은 폴더에 *.contract.test.ts 필요. 프록시 라우트를 정규식으로 못 가려서 기존 라우트는 모두 기준선, 새 라우트만 막는다"
+  },
+  {
+   "id": "N11",
+   "sev": "fail",
+   "note": "FanAction·Link 에 href 나 onClick 필요. disabled 사유 표시는 대기 중 잠금처럼 사유가 자명한 곳이 많아 집계"
+  },
+  {
+   "id": "N14",
+   "sev": "fail",
+   "note": "프로필 수정·퀴즈 시작·포인트 내역·교환 확인·언어 선택은 라우트 페이지가 아니라 모달"
+  },
+  {
+   "id": "N21",
+   "sev": "fail",
+   "note": "화면 파일(page.tsx·*-screen.tsx)의 1단계 <section> 은 data-block 이 있어야 한다(첫 뷰포트 블록 수 측정 R2)"
+  },
+  {
+   "id": "N22",
+   "sev": "fail",
+   "note": "목록 행(<li>)은 data-row 를 단다. FanRow 를 감싸면 FanRow 가 단다(R5)"
+  },
+  {
+   "id": "N23",
+   "sev": "fail",
+   "note": "상대 시간(formatRelativeTime·RelativeTime)과 dateStyle: \"medium\" 금지. 날짜는 2형식(11. 08. 13:47 / 2026.11.08) (8장 ⑨)"
+  },
+  {
+   "id": "N24",
+   "sev": "fail",
+   "note": "버튼 안 화살표(trailingIcon={<ArrowRight) 금지. 이동은 FanRow 의 › 만(R16)"
+  },
+  {
+   "id": "N25",
+   "sev": "fail",
+   "note": "lucide-react 는 components/fan-ui(FanIcon) 안에서만 가져오고 strokeWidth 는 1.5 만(8장 ⑫)"
+  },
+  {
+   "id": "N26",
+   "sev": "count",
+   "note": "box-shadow 는 none·var(--shadow-overlay)·포커스 링(블러 0)만. 카드·행·버튼 그림자 0(8장 ⑦)"
+  },
+  {
+   "id": "N27",
+   "sev": "count",
+   "note": "border-radius 는 var(--radius-card|pill|media|small)·0·50%·inherit 만(8장 ④)"
+  },
+  {
+   "id": "N28",
+   "sev": "count",
+   "note": "정적 글꼴 Pretendard UI 참조 금지. 굵기 토큰을 쓴다(8장 ③)"
+  },
+  {
+   "id": "N29",
+   "sev": "fail",
+   "note": "CSS·TSX 의 보라 색상값(hex·rgb·hsl·oklch, 색상 250~320°·채도 10% 이상) 금지. 강조색은 var(--color-accent*) 핑크 1색. 로고·그림 아트 파일만 허용(H6)",
+   "bad": ".badge { color: #6d4aff; }",
+   "good": ".badge { color: var(--color-accent-ink); }"
+  },
+  {
+   "id": "N31",
+   "sev": "fail",
+   "note": "섹션 제목과 같은 헤더의 더보기·전체보기 행동은 글자 링크 + 글자 ›. 같은 파일의 함수·변수로 분리된 머리 행동도 검사한다. CTA·카드 전체 링크·목록 행·양식 단계·모달 열기는 제외한다"
+  },
+  {
+   "id": "N32",
+   "sev": "fail",
+   "note": "화면의 글·공지·기사·스레드 목록 행(<li data-row=\"…post|notice|article|thread…\">)은 FanPostRow 를 감싼다(제목 400·공지 행만 700·메타 13/400 를 부품이 소유)"
+  },
+  {
+   "id": "N33",
+   "sev": "fail",
+   "note": "화면 CSS(fan-ui·globals 밖)의 font-size·font-weight·line-height 선언 수는 기준선보다 늘 수 없다. 새 파일은 0. 글자는 FanText·FanHeading·FanNumber·FanTag·FanPostRow 로",
+   "bad": ".title { font-size: 17px; font-weight: 700; }",
+   "good": "<FanText role=\"item\">…</FanText>"
+  },
+  {
+   "id": "N34",
+   "sev": "fail",
+   "note": "새 max-width:767px/1023px 미디어 쿼리 금지(기존은 기준선, 줄이기만). 반응형은 48rem·64rem·80rem 와 범위 문법 @media (width >= 48rem)을 쓴다(DESIGN.md \"Responsive system\" R1)"
+  },
+  {
+   "id": "N30",
+   "sev": "fail",
+   "note": "짙은 회색(또는 --color-ink) 채움 알약 금지. 캡슐·칩·배지는 흰 바탕 + 1px 테두리, 선택은 핑크 테두리/글자나 옅은 핑크 바탕 1단, 진행 막대·행동 버튼은 핑크 토큰(H6)"
+  },
+  {
+   "id": "N35",
+   "sev": "fail",
+   "note": "fan-ui 밖에서 카드를 직접 그리지 않는다(선택자 이름과 무관: 테두리 + 반경 12px 이상 알약 미만 + 배경이나 안쪽 여백, 버튼·입력 요소 선택자 제외). FanSurface 를 쓴다(DESIGN.md \"카드 안쪽 변형\"). 카드가 아닌 면은 규칙 안에 /* design-lint-disable N35 -- 이유 */",
+   "bad": ".box { border: 1px solid var(--color-line); border-radius: 16px; padding: 16px; }",
+   "good": "<FanSurface appearance=\"card\">…</FanSurface>"
+  },
+  {
+   "id": "N36",
+   "sev": "fail",
+   "note": "fan-ui 밖에서 가로 줄·캐러셀을 직접 만들지 않는다(가로 축 scroll-snap-type). FanScrollRow 를 쓴다(DESIGN.md \"가로 줄·캐러셀\"). 카드·사진 줄이 아닌 것은 규칙 안에 /* design-lint-disable N36 -- 이유 */"
+  }
+ ],
+ "screenRules": [
+  {
+   "id": "RT1",
+   "note": "글자 크기가 글자 스케일(1절) 밖"
+  },
+  {
+   "id": "RT2",
+   "note": "글자 굵기가 400·700·800 밖"
+  },
+  {
+   "id": "RT3",
+   "note": "행간이 1·1.2·1.4·1.5 또는 18·20·22px 밖(미지정 normal 포함)"
+  },
+  {
+   "id": "RT4",
+   "note": "간격(padding·margin·gap)이 --space-* 격자 밖"
+  },
+  {
+   "id": "RT5",
+   "note": "모서리 반경이 --radius-* 밖"
+  },
+  {
+   "id": "RT6",
+   "note": "색이 팔레트 토큰 밖"
+  },
+  {
+   "id": "RT7",
+   "note": "회색 채움 면(4절 회색 면 0)"
+  },
+  {
+   "id": "RT8",
+   "note": "그림자·blur 사용(5절, --shadow-overlay 제외)"
+  },
+  {
+   "id": "RT9",
+   "note": "세로 간격이 64px 초과"
+  },
+  {
+   "id": "RC1",
+   "note": "같은 역할 부품의 값이 다른 화면과 다름"
+  },
+  {
+   "id": "RC2",
+   "note": "같은 줄기의 구역·카드 사이 간격이 서로 다름"
+  },
+  {
+   "id": "RC3",
+   "note": "같은 줄기의 구역 왼쪽·오른쪽 끝선이 어긋남"
+  },
+  {
+   "id": "RC4",
+   "note": "그리드·줄바꿈 줄의 가로·세로 간격이 다름"
+  },
+  {
+   "id": "RC5",
+   "note": "구역 제목 아래 간격이 기준(--fan-section-head-gap)과 다름"
+  },
+  {
+   "id": "RC6",
+   "note": "화면이 가로로 넘침"
+  }
+ ]
+}

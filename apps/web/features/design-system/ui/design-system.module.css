@@ -1,0 +1,53 @@
+.page { display: grid; gap: var(--fan-section-gap); min-width: 0; }
+.head { display: grid; gap: var(--space-2); }
+.head p { margin: 0; }
+.sections { display: grid; gap: var(--fan-section-gap); min-width: 0; }
+.section { display: grid; gap: var(--fan-section-head-gap); min-width: 0; }
+
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows > li + li { border-top: 1px solid var(--color-line-subtle); }
+
+.tokenRow { display: grid; grid-template-columns: var(--space-16) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--fan-card-pad); }
+.tokenRow[data-deprecated] .tokenText { opacity: var(--fan-disabled-opacity); }
+.tokenText { display: grid; gap: var(--space-1); min-width: 0; }
+.tokenText p { margin: 0; }
+.tokenName { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.code, .value { font-family: var(--fan-display-mono); overflow-wrap: anywhere; }
+.value { color: var(--color-muted); }
+
+.componentGrid { display: grid; gap: var(--space-4); }
+.componentHead { display: grid; gap: var(--space-1); }
+.componentHead p { margin: 0; }
+.pair { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+.example { display: grid; gap: var(--space-2); margin: 0; min-width: 0; }
+.example pre { margin: 0; white-space: pre-wrap; }
+.example figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.stage { display: grid; align-content: center; min-block-size: var(--space-16); padding: var(--space-4); border: 1px solid var(--color-line-subtle); border-radius: var(--radius-small); min-width: 0; }
+.example[data-example="wrong"] .stage { border-color: var(--color-accent-line); }
+.exampleRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.exampleColumn { display: grid; gap: var(--space-2); }
+.exampleBetween { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.listRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--fan-card-pad); }
+.listRow + .listRow { border-top: 1px solid var(--color-line-subtle); }
+
+.ruleRow { display: grid; gap: var(--space-2); padding: var(--space-3) var(--fan-card-pad); }
+.ruleRow p { margin: 0; }
+.ruleHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.examples { display: grid; gap: var(--space-2); margin: 0; }
+.examples > div { display: grid; gap: var(--space-1); }
+.examples dd { margin: 0; }
+
+.runLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); }
+.tableScroll { overflow-x: auto; }
+.table { inline-size: 100%; border-collapse: collapse; }
+.table th, .table td { padding: var(--space-2) var(--fan-card-pad); border-top: 1px solid var(--color-line-subtle); text-align: end; white-space: nowrap; }
+.table thead th { border-top: 0; }
+.table th:first-child { text-align: start; }
+
+@media (width >= 48rem) {
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .examples { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (width >= 80rem) {
+  .componentGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

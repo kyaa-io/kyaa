@@ -20,7 +20,7 @@ import { lowerOnlyFiles } from './ds-runtime-lint-guard.mjs';
 import { spacingEligible, scanSpacing } from "./design-lint-spacing.mjs";
 import { staleOutputs as staleTokenOutputs, STALE_HELP as TOKEN_HELP } from "./design-tokens.mjs";
 
-const RULES = { N40: { sev: "fail", note: "간격 직접값 대신 DESIGN.md 간격 토큰을 사용한다" }, ...RULES_TCS, ...RULES_N };
+export const RULES = { N40: { sev: "fail", note: "간격 직접값 대신 DESIGN.md 간격 토큰을 사용한다" }, ...RULES_TCS, ...RULES_N };
 const SCRIPT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = process.env.DESIGN_LINT_ROOT ? resolve(process.env.DESIGN_LINT_ROOT) : SCRIPT_ROOT; // 시험용으로만 바꾼다
 const ZERO = /^0+$/;
@@ -252,7 +252,7 @@ async function main() {
   // 화면 코드의 한글 고정값(FB-1129): 커밋 훅·게이트·CI 가 이미 이 명령을 돌리므로 여기서 함께 검사한다.
   // 시험용 임시 트리(DESIGN_LINT_ROOT)는 허용 목록이 있을 때만 본다. 실제 저장소는 목록이 없어도 검사한다.
   // 토큰 생성물(globals.css 토큰 구역·tokens.json)이 원본 JSON 과 다르면 실패. 실제 저장소에서만 본다(시험용 임시 트리는 원본이 없다).
-  const staleTokens = ROOT === SCRIPT_ROOT ? staleTokenOutputs() : [];
+  const staleTokens = ROOT === SCRIPT_ROOT ? await staleTokenOutputs() : [];
   for (const f of staleTokens) console.error(`::error file=${f},title=design-tokens::생성물이 토큰 원본과 다르다. ${TOKEN_HELP}`);
   const hangul = ROOT === SCRIPT_ROOT || existsSync(resolve(ROOT, HANGUL_ALLOW)) ? checkHangul(ROOT).violations : [];
   if (hangul.length) {

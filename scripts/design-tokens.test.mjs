@@ -4,8 +4,8 @@ import { loadTokens, renderCss, lintTables, replaceRegion, staleOutputs } from '
 
 const fake = (files) => (name) => files[name] ?? (name === 'retired' ? { tokens: [] } : {});
 
-test('저장소의 생성물(globals.css 토큰 구역·tokens.json)이 원본 JSON 과 같다', () => {
-  assert.deepEqual(staleOutputs(), []);
+test('저장소의 생성물(globals.css 토큰 구역·tokens.json·lint-catalog.json)이 원본과 같다', async () => {
+  assert.deepEqual(await staleOutputs(), []);
 });
 
 test('토큰은 --<그룹>-<이름> 으로, 넓은 폭 값은 폭 순서의 @media 로 나간다', () => {
