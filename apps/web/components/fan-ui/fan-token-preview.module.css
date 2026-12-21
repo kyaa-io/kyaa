@@ -1,0 +1,8 @@
+.color, .radius, .shadow { display: block; inline-size: var(--space-10); block-size: var(--space-10); border: 1px solid var(--color-line); }
+.color { border-radius: var(--radius-small); background: var(--preview); }
+.radius { border-radius: var(--preview); border-color: var(--color-accent-line); background: var(--color-accent-soft); }
+.shadow { border-radius: var(--radius-small); background: var(--color-surface); box-shadow: var(--preview); }
+.space { display: block; inline-size: var(--preview); max-inline-size: 100%; block-size: var(--space-2); border-radius: var(--radius-pill); background: var(--color-accent); }
+.font-size, .font-weight { display: block; overflow: hidden; white-space: nowrap; }
+.font-size { font-size: var(--preview); }
+.font-weight { font-weight: var(--preview); }

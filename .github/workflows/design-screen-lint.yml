@@ -1,0 +1,66 @@
+name: Design screen lint (DEV)
+
+# DEV 배포(main 푸시의 AWS platform release)가 끝나면 화면 린트(ds-runtime-lint)를 dev.kyaa.io 에 돌린다.
+# 결과 요약은 같은 커밋의 check run "Design screen lint (DEV)" 의 output.text(JSON)에 남기고, /admin/design 화면 린트 칸이 그것을 읽는다.
+# 기록용 실행이라 새 위반이 있어도 실패시키지 않는다(--warn-only). 머지를 막는 검사는 fan-design-system.yml·design-lint 가 맡는다.
+on:
+  workflow_run:
+    workflows: ["AWS platform release"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+
+concurrency:
+  group: design-screen-lint
+  cancel-in-progress: true
+
+jobs:
+  screen-lint:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Check out the deployed commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.HEAD_SHA }}
+      - name: Use Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - run: npm run security:patch
+      - name: Install browser
+        run: npx playwright install chromium && (timeout 180 npx playwright install-deps chromium || echo "::warning::apt mirrors unavailable; using the runner image browser libraries")
+      - name: Run the screen lint on DEV (record only)
+        run: node scripts/ds-runtime-lint.mjs --base-url https://dev.kyaa.io --warn-only --report-json "$RUNNER_TEMP/screen-lint.json" --report-md "$RUNNER_TEMP/screen-lint.md"
+      - name: Publish the summary as a check run for /admin/design
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f "$RUNNER_TEMP/screen-lint.json" ] || { echo '::warning::screen lint wrote no report; nothing to publish'; exit 0; }
+          jq -c '{generatedAt, head, baseUrl, total: .summary.total, newCount: ((.newViolations // []) | length), byScreen: .summary.byScreen, byRule: .summary.byRule, failures: ((.failures // []) | length), skipped: ((.skipped // []) | length)}' "$RUNNER_TEMP/screen-lint.json" > "$RUNNER_TEMP/screen-lint-summary.json"
+          total=$(jq -r .total "$RUNNER_TEMP/screen-lint-summary.json")
+          added=$(jq -r .newCount "$RUNNER_TEMP/screen-lint-summary.json")
+          gh api "repos/$GITHUB_REPOSITORY/check-runs" -X POST \
+            -f name='Design screen lint (DEV)' -f head_sha="$HEAD_SHA" -f status=completed -f conclusion=neutral \
+            -f "output[title]=screen lint $total (new $added)" -f "output[summary]=$RUNNER_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            -F "output[text]=@$RUNNER_TEMP/screen-lint-summary.json" > /dev/null
+          cat "$RUNNER_TEMP/screen-lint.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Keep the full report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: design-screen-lint
+          path: |
+            ${{ runner.temp }}/screen-lint.json
+            ${{ runner.temp }}/screen-lint.md
+          if-no-files-found: ignore

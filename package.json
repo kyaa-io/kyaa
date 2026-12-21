@@ -49,6 +49,8 @@
     "typecheck": "npm run typecheck --workspace @byus/web",
     "lint": "eslint apps/web apps/worker scripts --max-warnings=0",
     "design-lint": "node scripts/design-lint.mjs",
+    "tokens:build": "node scripts/design-tokens.mjs",
+    "tokens:check": "node scripts/design-tokens.mjs --check",
     "ds-runtime-lint": "node scripts/ds-runtime-lint.mjs",
     "ds-runtime-config": "node scripts/ds-runtime-lint.mjs --check-config",
     "baseline-freeze": "node scripts/baseline-freeze.mjs",

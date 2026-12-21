@@ -1,0 +1,30 @@
+{
+  "$description": "반경. 알약·카드 16·사진 12·작은 칸 8. DESIGN.md 3절.",
+  "radius": {
+    "shortform-control": {
+      "$value": "22px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "shortform"
+        }
+      }
+    },
+    "pill": {
+      "$value": "999px",
+      "$type": "dimension"
+    },
+    "card": {
+      "$value": "16px",
+      "$type": "dimension"
+    },
+    "media": {
+      "$value": "12px",
+      "$type": "dimension"
+    },
+    "small": {
+      "$value": "8px",
+      "$type": "dimension"
+    }
+  }
+}
