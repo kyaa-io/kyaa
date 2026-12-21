@@ -1,0 +1,758 @@
+{
+  "$description": "공통 부품(fan-ui)의 역할 토큰: 글자 크기·굵기·행간, 부품 높이, 역할 간격. 화면은 크기를 직접 정하지 않고 역할을 고른다.",
+  "fan": {
+    "chemi-score-size": {
+      "$value": "32px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-score-size-wide": {
+      "$value": "48px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-result-size": {
+      "$value": "40px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-result-size-wide": {
+      "$value": "56px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-say-size": {
+      "$value": "24px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-say-size-wide": {
+      "$value": "36px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-control-height": {
+      "$value": "72px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-select-height": {
+      "$value": "784px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "disabled-opacity": {
+      "$value": ".4",
+      "$description": "공통 부품의 비활성: 면·글자색은 그대로 두고 불투명도만 낮춘다(U-1 결정)."
+    },
+    "action-primary-active-bg": {
+      "$value": "var(--color-accent-ink)",
+      "$description": "버튼 눌림(:active): 색만 바뀐다(DESIGN 3장 '버튼 누름', 이동 0). 흰 면 버튼의 눌림·호버는 회색이 아니라 핑크 틴트(U-1)."
+    },
+    "action-neutral-active-bg": {
+      "$value": "var(--color-accent-soft)"
+    },
+    "action-danger-active-bg": {
+      "$value": "color-mix(in srgb, var(--color-error) 80%, var(--color-ink))"
+    },
+    "display-amount-size": {
+      "$value": "clamp(64px, 22vw, 152px)",
+      "$type": "dimension",
+      "$description": "디스플레이 글자(FanDisplay 전용, 이벤트·캠페인 상세만 — DESIGN.md 7-2). 굵기 300(큰 금액·숫자)·400(본문·캡션·순번·lead·strong)·600(제목 줄·title) 셋. 본문 16·캡션 13·순번 12는 앱 글자 값과 같다.",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-amount-size-wide": {
+      "$value": "clamp(88px, 7.8vw, 112px)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-figure-xl-size": {
+      "$value": "56px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-figure-xl-size-wide": {
+      "$value": "64px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-figure-size": {
+      "$value": "40px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-figure-size-wide": {
+      "$value": "48px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-figure-sm-size": {
+      "$value": "var(--fan-number-size)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-figure-sm-size-wide": {
+      "$value": "var(--fan-number-size-wide)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-title-size": {
+      "$value": "var(--fan-number-size)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-title-size-wide": {
+      "$value": "var(--fan-number-size-wide)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-heading-size": {
+      "$value": "var(--fan-section-size)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-lead-size": {
+      "$value": "var(--fan-section-size)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-strong-size": {
+      "$value": "var(--fan-body-size)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-body-size": {
+      "$value": "var(--fan-body-size)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-caption-size": {
+      "$value": "var(--fan-metadata-size)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-mono-size": {
+      "$value": "var(--fan-badge-size)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-thin": {
+      "$value": "300",
+      "$type": "fontWeight",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-regular": {
+      "$value": "400",
+      "$type": "fontWeight",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-semibold": {
+      "$value": "600",
+      "$type": "fontWeight",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-tight": {
+      "$value": "-.05em",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-snug": {
+      "$value": "-.02em",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-ink-thin": {
+      "$value": ".063",
+      "$type": "fontWeight",
+      "$description": "큰 글자 줄 왼쪽 광학 정렬: 재기 전 기본값(Pretendard 첫 글자 왼쪽 여백 평균, em 배수). 굵기 300·400·600",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-ink-regular": {
+      "$value": ".052",
+      "$type": "fontWeight",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-ink-semibold": {
+      "$value": ".045",
+      "$type": "fontWeight",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "display-mono": {
+      "$value": "ui-monospace, SFMono-Regular, Menlo, monospace",
+      "$type": "fontFamily",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanDisplay"
+        }
+      }
+    },
+    "print-paper": {
+      "$value": "oklch(95.5% .018 88)",
+      "$description": "인쇄 소품 아트(FanPrint 전용 — DESIGN.md 7-2). 종이·괘선·도장 빨강·접지 그림자는 소품 안에서만. 그림자는 무채색, 빛은 왼쪽 위.",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanPrint"
+        }
+      }
+    },
+    "print-envelope": {
+      "$value": "oklch(98% .004 90)",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanPrint"
+        }
+      }
+    },
+    "print-stamp-ink": {
+      "$value": "#b4242d",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanPrint"
+        }
+      }
+    },
+    "print-rule": {
+      "$value": "color-mix(in oklch, var(--color-ink) 30%, transparent)",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanPrint"
+        }
+      }
+    },
+    "print-edge": {
+      "$value": "color-mix(in oklch, var(--color-ink) 12%, transparent)",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanPrint"
+        }
+      }
+    },
+    "print-shadow-contact": {
+      "$value": "0 1px 1px rgb(0 0 0 / 16%)",
+      "$type": "shadow",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanPrint"
+        }
+      }
+    },
+    "print-shadow-cast": {
+      "$value": "4px 8px 12px rgb(0 0 0 / 12%)",
+      "$type": "shadow",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanPrint"
+        }
+      }
+    },
+    "print-wordmark": {
+      "$value": "url(\"/images/guest-home/kyaa-wordmark.svg\")",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanPrint"
+        }
+      }
+    },
+    "print-ticket-mask": {
+      "$value": "url(\"/images/raffle/v4/ticket-mask.svg\")",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanPrint"
+        }
+      }
+    },
+    "print-grain": {
+      "$value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E\")",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanPrint"
+        }
+      }
+    },
+    "print-stagger": {
+      "$value": "90ms",
+      "$type": "duration",
+      "$description": "소품 연출(DESIGN.md 9절 \"카드 등장 90ms 시차\", \"칸 채움 45ms\"): 묶음 사이 90, 한 장·한 칸 사이 45, 히어로 응모권 쉬는 움직임 한 번 4초(2회 왕복 뒤 정지).",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanPrint"
+        }
+      }
+    },
+    "print-step": {
+      "$value": "45ms",
+      "$type": "duration",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanPrint"
+        }
+      }
+    },
+    "print-idle": {
+      "$value": "4s",
+      "$type": "duration",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "FanPrint"
+        }
+      }
+    },
+    "h1-size": {
+      "$value": "26px",
+      "$type": "dimension",
+      "$description": "게이트 C2(2026-11-09): FanHeading h1 26/800, 구역 제목 h2·h3 18/700. --fan-heading-size(-wide)는 화면 CSS가 직접 쓰는 옛 값이라 화면 치환 전까지 남는다. 굵기는 400·700·800만."
+    },
+    "banner-title-size-wide": {
+      "$value": "36px",
+      "$type": "dimension"
+    },
+    "campaign-title-size": {
+      "$value": "var(--fan-section-size)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "media": {
+            "48rem": "var(--fan-banner-title-size-wide)"
+          }
+        }
+      }
+    },
+    "section-size": {
+      "$value": "18px",
+      "$type": "dimension"
+    },
+    "section-weight": {
+      "$value": "700",
+      "$type": "fontWeight"
+    },
+    "heading-size": {
+      "$value": "20px",
+      "$type": "dimension"
+    },
+    "heading-size-wide": {
+      "$value": "24px",
+      "$type": "dimension",
+      "$deprecated": "폐기 예정 별칭(값 동일). 사용처를 치환한 뒤 삭제한다. 대신 --fan-h1-size"
+    },
+    "heading-weight": {
+      "$value": "800",
+      "$type": "fontWeight"
+    },
+    "heading-editorial-weight": {
+      "$value": "var(--fan-heading-weight)",
+      "$type": "fontWeight",
+      "$deprecated": "폐기 예정 별칭(값 동일). 사용처를 치환한 뒤 삭제한다. 대신 --fan-heading-weight"
+    },
+    "heading-tracking": {
+      "$value": "-.03em"
+    },
+    "heading-leading": {
+      "$value": "1.2"
+    },
+    "personal-section-size": {
+      "$value": "var(--fan-heading-size)",
+      "$type": "dimension",
+      "$deprecated": "폐기 예정 별칭(값 동일). 사용처를 치환한 뒤 삭제한다. 대신 --fan-section-size"
+    },
+    "personal-section-weight": {
+      "$value": "var(--fan-item-title-weight)",
+      "$type": "fontWeight",
+      "$deprecated": "폐기 예정 별칭(값 동일). 사용처를 치환한 뒤 삭제한다. 대신 --fan-section-weight"
+    },
+    "item-title-size": {
+      "$value": "16px",
+      "$type": "dimension"
+    },
+    "item-title-weight": {
+      "$value": "700",
+      "$type": "fontWeight"
+    },
+    "item-compact-leading": {
+      "$value": "1.3"
+    },
+    "event-catalog-title-size": {
+      "$value": "var(--fan-heading-size)",
+      "$type": "dimension",
+      "$deprecated": "폐기 예정 별칭(값 동일). 사용처를 치환한 뒤 삭제한다. 대신 --fan-section-size"
+    },
+    "body-size": {
+      "$value": "16px",
+      "$type": "dimension"
+    },
+    "body-size-wide": {
+      "$value": "var(--fan-body-size)",
+      "$type": "dimension"
+    },
+    "body-leading": {
+      "$value": "1.5"
+    },
+    "body-weight": {
+      "$value": "400",
+      "$type": "fontWeight"
+    },
+    "tab-weight": {
+      "$value": "700",
+      "$type": "fontWeight"
+    },
+    "section-gap": {
+      "$value": "var(--space-6)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "media": {
+            "48rem": "var(--space-10)"
+          }
+        }
+      }
+    },
+    "section-head-gap": {
+      "$value": "var(--space-3)",
+      "$type": "dimension",
+      "$description": "역할 토큰(DESIGN.md \"역할 토큰\", 감독 결정 2026-11-29). 화면은 --space-N 대신 자리의 역할을 고른다."
+    },
+    "card-pad": {
+      "$value": "var(--space-4)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "media": {
+            "48rem": "var(--space-5)"
+          }
+        }
+      }
+    },
+    "page-top": {
+      "$value": "var(--space-4)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "media": {
+            "48rem": "var(--space-8)"
+          }
+        }
+      }
+    },
+    "section-gap-compact": {
+      "$value": "var(--space-6)",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "media": {
+            "48rem": "var(--space-10)"
+          }
+        }
+      }
+    },
+    "surface-padding-compact": {
+      "$value": "var(--fan-card-pad)",
+      "$type": "dimension"
+    },
+    "row-gap-compact": {
+      "$value": "var(--space-2)",
+      "$type": "dimension",
+      "$description": "사용자 11/29 \"gap 이 조금이라도 있어야하는거 아닐까?\" — UI-FIX-B2 의 간격 유지(합본 충돌 해결, 감독)."
+    },
+    "compact-row-bleed": {
+      "$value": "calc(var(--space-1) * -1)",
+      "$type": "dimension",
+      "$description": "36px 제목 줄의 전체 보기 링크가 위아래로 4px씩 나가 누르는 영역 44를 지킨다(밀도 조정, 대표 제보 194456)."
+    },
+    "metadata-size": {
+      "$value": "13px",
+      "$type": "dimension"
+    },
+    "metadata-leading": {
+      "$value": "1.4"
+    },
+    "badge-size": {
+      "$value": "12px",
+      "$type": "dimension"
+    },
+    "badge-compact-size": {
+      "$value": "11px",
+      "$type": "dimension"
+    },
+    "aside-title-size": {
+      "$value": "var(--fan-item-title-size)",
+      "$type": "dimension",
+      "$deprecated": "폐기 예정 별칭(값 동일). 사용처를 치환한 뒤 삭제한다. 대신 --fan-item-title-size"
+    },
+    "aside-title-weight": {
+      "$value": "var(--fan-item-title-weight)",
+      "$type": "fontWeight",
+      "$deprecated": "폐기 예정 별칭(값 동일). 사용처를 치환한 뒤 삭제한다. 대신 --fan-item-title-weight"
+    },
+    "number-size": {
+      "$value": "24px",
+      "$type": "dimension",
+      "$description": "지갑·온도 같은 큰 숫자. 1440 가로 카드에서 24px은 보조 정보와 구분되지 않아 768+만 32px(감독 결정 ②)."
+    },
+    "number-size-wide": {
+      "$value": "32px",
+      "$type": "dimension"
+    },
+    "number-weight": {
+      "$value": "800",
+      "$type": "fontWeight"
+    },
+    "description-size": {
+      "$value": "14px",
+      "$type": "dimension",
+      "$deprecated": "폐기 예정 별칭(값 동일). 사용처를 치환한 뒤 삭제한다. 대신 --fan-body-size"
+    },
+    "description-leading": {
+      "$value": "var(--fan-body-leading)",
+      "$deprecated": "폐기 예정 별칭(값 동일). 사용처를 치환한 뒤 삭제한다. 대신 --fan-body-leading"
+    },
+    "description-weight": {
+      "$value": "400",
+      "$type": "fontWeight",
+      "$deprecated": "폐기 예정 별칭(값 동일). 사용처를 치환한 뒤 삭제한다. 대신 --fan-body-weight"
+    },
+    "section-heading-min-height": {
+      "$value": "var(--min-target)",
+      "$type": "dimension"
+    },
+    "action-primary-height": {
+      "$value": "44px",
+      "$type": "dimension",
+      "$description": "게이트 A2: 기본 버튼 높이 390 44, 1024 이상 48.",
+      "$extensions": {
+        "io.kyaa": {
+          "media": {
+            "64rem": "48px"
+          }
+        }
+      }
+    },
+    "action-lg-height": {
+      "$value": "56px",
+      "$type": "dimension"
+    },
+    "action-lg-icon-size": {
+      "$value": "22px",
+      "$type": "dimension"
+    },
+    "chip-height": {
+      "$value": "var(--min-target)",
+      "$type": "dimension",
+      "$description": "PROD-DS-1958: 칩 높이 하나(--min-target 44). 예전 36px 선언은 이 값에 덮여 화면에 쓰이지 않았다(DESIGN-SYSTEM-BUILD-1221에서 한 줄로 정리)."
+    },
+    "chip-size": {
+      "$value": "14px",
+      "$type": "dimension"
+    },
+    "action-service-height": {
+      "$value": "52px",
+      "$type": "dimension"
+    },
+    "action-max-width": {
+      "$value": "320px",
+      "$type": "dimension"
+    },
+    "action-icon-size": {
+      "$value": "18px",
+      "$type": "dimension"
+    },
+    "action-label-size": {
+      "$value": "14px",
+      "$type": "dimension"
+    },
+    "action-emphasis-size": {
+      "$value": "15px",
+      "$type": "dimension",
+      "$deprecated": "폐기 예정 별칭(값 동일). 사용처를 치환한 뒤 삭제한다. 대신 --fan-action-label-size"
+    },
+    "action-weight": {
+      "$value": "700",
+      "$type": "fontWeight"
+    },
+    "calendar-month-size": {
+      "$value": "20px",
+      "$type": "dimension",
+      "$description": "Full calendar and embedded widget share type; layout stays surface-specific.",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "calendar"
+        }
+      }
+    },
+    "calendar-month-compact-size": {
+      "$value": "16px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "calendar"
+        }
+      }
+    },
+    "calendar-day-size": {
+      "$value": "14px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "calendar"
+        }
+      }
+    },
+    "calendar-meta-size": {
+      "$value": "12px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "calendar"
+        }
+      }
+    },
+    "calendar-event-size": {
+      "$value": "14px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "calendar"
+        }
+      }
+    },
+    "icon-size": {
+      "$value": "20px",
+      "$type": "dimension",
+      "$description": "PROD-DS-1958 shared parts: one icon size, one chip height, one heart color."
+    },
+    "rail-card-min": {
+      "$value": "240px"
+    },
+    "rail-card-mobile": {
+      "$value": "288px"
+    },
+    "icon-inline-size": {
+      "$value": "16px",
+      "$type": "dimension"
+    }
+  }
+}

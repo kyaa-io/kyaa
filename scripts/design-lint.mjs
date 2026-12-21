@@ -18,6 +18,7 @@ import { dirname, resolve } from 'node:path';
 import { lowerOnlyFiles } from './ds-runtime-lint-guard.mjs';
 
 import { spacingEligible, scanSpacing } from "./design-lint-spacing.mjs";
+import { staleOutputs as staleTokenOutputs, STALE_HELP as TOKEN_HELP } from "./design-tokens.mjs";
 
 const RULES = { N40: { sev: "fail", note: "간격 직접값 대신 DESIGN.md 간격 토큰을 사용한다" }, ...RULES_TCS, ...RULES_N };
 const SCRIPT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -250,6 +251,9 @@ async function main() {
   for (const v of result.warnings) console.warn(`::warning file=${v.file},title=design-lint::count-only ${v.id} x${v.added}: ${v.rule} -> ${v.decl}`);
   // 화면 코드의 한글 고정값(FB-1129): 커밋 훅·게이트·CI 가 이미 이 명령을 돌리므로 여기서 함께 검사한다.
   // 시험용 임시 트리(DESIGN_LINT_ROOT)는 허용 목록이 있을 때만 본다. 실제 저장소는 목록이 없어도 검사한다.
+  // 토큰 생성물(globals.css 토큰 구역·tokens.json)이 원본 JSON 과 다르면 실패. 실제 저장소에서만 본다(시험용 임시 트리는 원본이 없다).
+  const staleTokens = ROOT === SCRIPT_ROOT ? staleTokenOutputs() : [];
+  for (const f of staleTokens) console.error(`::error file=${f},title=design-tokens::생성물이 토큰 원본과 다르다. ${TOKEN_HELP}`);
   const hangul = ROOT === SCRIPT_ROOT || existsSync(resolve(ROOT, HANGUL_ALLOW)) ? checkHangul(ROOT).violations : [];
   if (hangul.length) {
     for (const line of formatHangul(hangul)) console.error(line);
@@ -260,7 +264,7 @@ async function main() {
     console.error('design-lint: new violations found. Use the tokens in apps/web/app/globals.css and the shared components in apps/web/components/fan-ui. If a rule is wrong for this case, report it instead of editing the baseline.');
   }
   if (result.lowerable.length) console.warn(`::notice title=design-lint::기준선보다 줄어든 키 ${result.lowerable.length}개(${result.lowerable.slice(0, 3).map((l) => `${l.file} ${l.key} ${l.from}→${l.to}`).join(' · ')}${result.lowerable.length > 3 ? ' …' : ''}). 낮추려면 npm run design-lint -- --update-baseline 을 돌려 scripts/design-lint-baseline.json 을 같은 커밋에 넣는다. 줄이기만 하고 올릴 수 없다.`);
-  if (result.newViolations.length || hangul.length) process.exit(1);
+  if (result.newViolations.length || hangul.length || staleTokens.length) process.exit(1);
   console.log('design-lint: no new violations');
 }
 

@@ -8,6 +8,7 @@ import { posix } from 'node:path';
 import { jsxTags, stripComments, disabledByComment } from './design-lint-rules.mjs';
 import { scanPurple, scanDarkCapsule } from './design-lint-color.mjs';
 import { PATTERN_RULES, scanPatternFile } from './design-lint-pattern-rules.mjs';
+import designTokens from '../apps/web/design-tokens/generated/tokens.json' with { type: 'json' };
 
 export const RULES_N = {
   ...PATTERN_RULES,
@@ -67,8 +68,8 @@ const GUIDE = /^apps\/web\/app\/guide\//;
 
 export const nEligible = (file) => /^apps\/web\/(app|components|features)\//.test(file) && /\.(css|tsx?)$/.test(file) && !TEST_PATH.test(file) && !/\/node_modules\//.test(file);
 
-// 공간 토큰(globals.css --space-N)을 64px 판정에 쓴다.
-const SPACE = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48, 16: 64 };
+// 공간 토큰(--space-N → px)을 64px 판정에 쓴다. 값은 토큰 원본(apps/web/design-tokens)에서 생성된 표를 읽는다(폐기된 --space-7 제외).
+const SPACE = designTokens.lint.space;
 
 const pxOf = (token) => {
   const v = token.trim();
@@ -84,7 +85,7 @@ const pxOf = (token) => {
 const boxShadowIsRing = (v) => v.split(/,(?![^(]*\))/).every((layer) => /^\s*(inset\s+)?0(px)?\s+0(px)?\s+0(px)?\b/.test(layer) || /^\s*inset\s+0(px)?\s+-?\d+px\s+0(px)?\s/.test(layer));
 
 // N35·N36 공통: 반경 크기와 "꺼진 값" 판정.
-const RADIUS_TOKENS = { '--radius-card': 16, '--radius-media': 12, '--radius-small': 8, '--radius-pill': 999 };
+const RADIUS_TOKENS = designTokens.lint.radius; // 공통 반경(화면 전용 --radius-shortform-control 제외), 토큰 원본에서 생성
 const CARD_RADIUS_MIN = 12;
 const PILL_RADIUS_MIN = 99;
 const OFF = /^(none|transparent|inherit|initial|unset|revert|0(px)?)(\s*!important)?$/;

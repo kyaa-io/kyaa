@@ -1,0 +1,51 @@
+{
+  "$description": "겹침 순서.",
+  "z": {
+    "home-live": {
+      "$value": "4",
+      "$type": "number",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "home"
+        }
+      }
+    },
+    "sticky-header": {
+      "$value": "20",
+      "$type": "number"
+    },
+    "bottom-nav": {
+      "$value": "30",
+      "$type": "number"
+    },
+    "dropdown": {
+      "$value": "35",
+      "$type": "number"
+    },
+    "backdrop": {
+      "$value": "40",
+      "$type": "number"
+    },
+    "drawer": {
+      "$value": "45",
+      "$type": "number"
+    },
+    "dialog": {
+      "$value": "50",
+      "$type": "number"
+    },
+    "alertdialog": {
+      "$value": "55",
+      "$type": "number"
+    },
+    "toast": {
+      "$value": "1100",
+      "$type": "number",
+      "$description": "Above every modal, including the older screen modals that still set z-index 100–1000 directly (261107-2 r4)."
+    },
+    "tooltip": {
+      "$value": "60",
+      "$type": "number"
+    }
+  }
+}

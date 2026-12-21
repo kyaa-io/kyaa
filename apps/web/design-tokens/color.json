@@ -1,0 +1,390 @@
+{
+  "$description": "색. 강조색은 --color-accent 하나(DESIGN.md 4절). scope 가 있는 값은 그 화면에서만 쓴다.",
+  "color": {
+    "canvas": {
+      "$value": "#fff",
+      "$type": "color",
+      "$description": "Canonical semantic foundation from the root DESIGN.md."
+    },
+    "surface": {
+      "$value": "#fff",
+      "$type": "color"
+    },
+    "utility-canvas": {
+      "$value": "var(--color-canvas)",
+      "$type": "color",
+      "$description": "Opt-in collection / personal utility surfaces, not the editorial shell."
+    },
+    "surface-focus": {
+      "$value": "var(--color-accent-soft)",
+      "$type": "color"
+    },
+    "soft": {
+      "$value": "transparent",
+      "$type": "color",
+      "$description": "U-2 ③(감독 2026-11-09 11:34): 회색 채움 폐기. 공통 층은 쓰지 않고, 화면 CSS가 치환될 때까지 투명 별칭으로만 남긴다. 새로 쓰지 않는다.",
+      "$deprecated": "회색 채움 폐기(U-2 ③). 투명 별칭으로만 남아 있고 새로 쓰지 않는다"
+    },
+    "ink": {
+      "$value": "oklch(18% 0 0)",
+      "$type": "color"
+    },
+    "home-caption": {
+      "$value": "rgb(0 0 0 / 60%)",
+      "$type": "color",
+      "$description": "Approved shortform viewer colors, unchanged from dd737 (2026-11-10).",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "home"
+        }
+      }
+    },
+    "home-hero-shade": {
+      "$value": "rgb(0 0 0 / 88%)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "home"
+        }
+      }
+    },
+    "first-steps-shade": {
+      "$value": "color-mix(in srgb, var(--color-accent-ink) 30%, var(--color-home-hero-shade))",
+      "$type": "color",
+      "$description": "첫 걸음 홈 배너(390) 글자 받침: 검정 대신 여권 색을 섞은 짙은 와인(GPT 2차 검토 Top3).",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "home"
+        }
+      }
+    },
+    "chemi-run-veil": {
+      "$value": "color-mix(in srgb, var(--color-ink) 70%, transparent)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-pick-changha": {
+      "$value": "#e9a03b",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-pick-elina": {
+      "$value": "#e0577b",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-pick-yuna": {
+      "$value": "#5fd3a6",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-run-boost": {
+      "$value": "#eba90f",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-run-shield": {
+      "$value": "#2c63a3",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-wood-surface": {
+      "$value": "rgb(228 242 230)",
+      "$type": "color",
+      "$description": "Five-element chart cells.",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-wood-ink": {
+      "$value": "rgb(24 61 42)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-fire-surface": {
+      "$value": "rgb(251 232 230)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-fire-ink": {
+      "$value": "rgb(105 44 44)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-earth-surface": {
+      "$value": "rgb(251 240 213)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-earth-ink": {
+      "$value": "rgb(80 56 22)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-metal-surface": {
+      "$value": "rgb(238 240 244)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-metal-ink": {
+      "$value": "rgb(48 54 68)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-water-surface": {
+      "$value": "rgb(230 239 249)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "chemi-water-ink": {
+      "$value": "rgb(36 69 101)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "shortform-canvas": {
+      "$value": "#111",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "shortform"
+        }
+      }
+    },
+    "shortform-control": {
+      "$value": "#333",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "shortform"
+        }
+      }
+    },
+    "shortform-meta": {
+      "$value": "#ddd",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "shortform"
+        }
+      }
+    },
+    "shortform-play": {
+      "$value": "rgb(0 0 0 / 65%)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "shortform"
+        }
+      }
+    },
+    "translation-link": {
+      "$value": "#2876ad",
+      "$type": "color"
+    },
+    "muted": {
+      "$value": "oklch(48% 0 0)",
+      "$type": "color"
+    },
+    "line": {
+      "$value": "oklch(90% 0 0)",
+      "$type": "color"
+    },
+    "line-subtle": {
+      "$value": "oklch(93% 0 0)",
+      "$type": "color"
+    },
+    "control-line": {
+      "$value": "rgb(139 139 139)",
+      "$type": "color",
+      "$description": "조작 부품(원형 뒤로 가기 등)의 경계선. 흰 면 위 3.41:1."
+    },
+    "error": {
+      "$value": "#9f1239",
+      "$type": "color"
+    },
+    "success": {
+      "$value": "#17613f",
+      "$type": "color"
+    },
+    "reaction-like": {
+      "$value": "var(--color-accent)",
+      "$type": "color",
+      "$description": "Post reactions ([운영] 11/10 19:50): filled heart in the accent (soft until the viewer likes it), filled speech bubble in a muted blue."
+    },
+    "reaction-like-soft": {
+      "$value": "#e05a97",
+      "$type": "color"
+    },
+    "reaction-comment": {
+      "$value": "oklch(56% 0.09 230)",
+      "$type": "color"
+    },
+    "artist-reaction": {
+      "$value": "#ffc83d",
+      "$type": "color",
+      "$description": "아티스트 반응 별(게시판 11/13 김재영 \"황금 별\"): 금색 면 + 갈색 선. 게시판 행의 별 한 곳에만 쓴다. 선은 흰 바탕 위 8:1."
+    },
+    "artist-reaction-ink": {
+      "$value": "var(--color-warning)",
+      "$type": "color"
+    },
+    "rank-up": {
+      "$value": "var(--color-accent)",
+      "$type": "color",
+      "$description": "Rank movement triangle (대표 11/11 19:0x): up in the accent, down in the same muted blue as the comment reaction. Shape + colour only; the places gained are in the label."
+    },
+    "rank-down": {
+      "$value": "var(--color-reaction-comment)",
+      "$type": "color"
+    },
+    "warning": {
+      "$value": "#7a4206",
+      "$type": "color",
+      "$description": "#8a4b08 → #7a4206: 자기 30% 틴트(홈 랭킹 1위 배지) 위 글자 4.22 → 4.84:1. 흰 바탕 위 8.05:1."
+    },
+    "backdrop": {
+      "$value": "rgb(23 23 26 / 42%)",
+      "$type": "color"
+    },
+    "focus": {
+      "$value": "var(--color-ink)",
+      "$type": "color"
+    },
+    "accent": {
+      "$value": "#d11b62",
+      "$type": "color",
+      "$description": "261107-2 S1: 화면마다 직접 쓰던 값에 역할 이름만 붙인다(값 변경 없음)."
+    },
+    "accent-soft": {
+      "$value": "#fff0f6",
+      "$type": "color"
+    },
+    "accent-line": {
+      "$value": "#f4c3d7",
+      "$type": "color"
+    },
+    "accent-ink": {
+      "$value": "#ad1457",
+      "$type": "color"
+    },
+    "tier-gold-ink": {
+      "$value": "oklch(43% .09 75)",
+      "$type": "color"
+    },
+    "tier-platinum-ink": {
+      "$value": "oklch(40% .08 195)",
+      "$type": "color"
+    },
+    "campaign-art": {
+      "$value": "#073d33",
+      "$type": "color",
+      "$description": "GGGI 캠페인 배너 아트 색(4차 배너 원본, UI 강조색이 아님).",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "campaign"
+        }
+      }
+    },
+    "fanpage-apply-art": {
+      "$value": "#fdb4c3",
+      "$type": "color",
+      "$description": "홈 '팬페이지 개설 신청' 배너 그림 왼쪽 바탕색(PC에서 그림 왼쪽 빈자리를 채움, UI 강조색이 아님).",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "home"
+        }
+      }
+    },
+    "page-accent": {
+      "$value": "var(--color-accent)",
+      "$type": "color"
+    },
+    "coin": {
+      "$value": "#ffc83d",
+      "$type": "color"
+    },
+    "coin-ink": {
+      "$value": "#4a3500",
+      "$type": "color"
+    },
+    "foil": {
+      "$value": "#b8975a",
+      "$type": "color"
+    },
+    "service-ink": {
+      "$value": "var(--color-accent-ink)",
+      "$type": "color"
+    },
+    "brand-link": {
+      "$value": "var(--color-accent-ink)",
+      "$type": "color",
+      "$description": "Body links in posts and notices ([운영] 11/11 00:15, Weverse-style)."
+    },
+    "heart": {
+      "$value": "oklch(60% 0.21 2)",
+      "$type": "color"
+    }
+  }
+}
