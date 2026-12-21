@@ -86,7 +86,7 @@ function examples(id: string, t: Copy, locale: AdminLocale): [ReactNode, ReactNo
       <div key="r" className={styles.exampleRow}><FanIcon icon={Heart} label={t.like} /><FanIcon icon={MessageCircle} label={t.reply} /><FanIcon icon={Share2} label={t.share} /></div>,
       <div key="w" className={styles.exampleRow}><FanIcon icon={Heart} filled size={24} label={t.like} /><FanIcon icon={MessageCircle} size={16} label={t.reply} /><FanIcon icon={Star} filled label={t.share} /></div>];
     case "FanState": return [
-      <FanState key="r" kind="empty" title={t.empty} action={{ label: t.write, href: "/community" }} />,
+      <FanState key="r" kind="empty" title={t.empty} action={{ label: t.write, href: "/groups" }} />,
       <FanState key="w" kind="info" title={t.empty} description={t.emptyDesc} icon={<FanIcon icon={MessageCircle} size={24} />} />];
     case "FanSurface": return [
       <FanSurface key="r" appearance="list" as="div"><div className={styles.listRow}><FanText role="row-title">{t.post}</FanText><FanText role="meta">{t.reply}</FanText></div><div className={styles.listRow}><FanText role="row-title">{t.post}</FanText><FanText role="meta">{t.reply}</FanText></div></FanSurface>,
