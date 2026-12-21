@@ -55,8 +55,24 @@ function readNoteEntries(base, head) {
     /^(apps\/|sites\/kyaa-wave\/|scripts\/|supabase\/migrations\/|contracts\/src\/|\.github\/workflows\/|package(?:-lock)?\.json$|vercel\.json$)/.test(file) &&
     file !== NOTICE_HOLDS_PATH && file !== 'scripts/deployment-notices.mjs' &&
     !/(?:\.(?:test|spec)\.|\.md$|(?:^|\/)(?:tests?|e2e|__tests__)\/)/.test(file));
-  if (!notes.length && runtimeChanged) throw new Error('RELEASE_NOTE_REQUIRED');
+  if (!notes.length && runtimeChanged && !pendingRecordNotes(base).length) throw new Error('RELEASE_NOTE_REQUIRED');
   return notes;
+}
+
+// Notes that record-only commits (the shape scripts/hotfix-record-only.sh accepts) placed directly before `base`.
+// Such a push builds and deploys nothing, so its notes still describe production code that reaches main in a later push;
+// the DEV notice of that later deployment sends them once, and production already sent them with the hotfix.
+function pendingRecordNotes(base) {
+  const files = [];
+  for (let sha = base; ;) {
+    const [first, candidate, extra] = git('show', '-s', '--format=%P', sha).split(' ');
+    if (extra !== undefined || !SHA.test(candidate ?? '') ||
+        git('show', '-s', '--format=%s', sha) !== `Record approved production hotfix ${candidate}`) return files;
+    const changed = git('diff', '--name-status', '--no-renames', first, sha).split('\n').filter(Boolean);
+    if (changed.some(line => !line.slice(2).startsWith('release-notes/'))) return files;
+    files.push(...changed.filter(line => line.startsWith('A\t') && NOTE_FILE.test(line.slice(2))).map(line => line.slice(2)));
+    sha = first;
+  }
 }
 
 function validateImages(head, notes) {
