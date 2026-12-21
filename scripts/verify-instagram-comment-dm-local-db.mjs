@@ -24,6 +24,6 @@ try {
   // Every earlier definition of the objects the new migration replaces, so a stale copy of a function shows up here.
   for (const path of ['supabase/migrations/20260908020000_instagram_creator_connections.sql', 'supabase/migrations/20260912120819_instagram_live_observations.sql',
     'supabase/migrations/20260912131855_instagram_live_home_discovery.sql', 'supabase/migrations/20260912145509_instagram_creator_owner_self_service.sql',
-    'supabase/migrations/20270120346000_instagram_comment_dm.sql', 'supabase/tests/instagram_comment_dm.sql']) sql(await readFile(path, 'utf8'));
+    'supabase/migrations/20270120347000_instagram_comment_dm.sql', 'supabase/tests/instagram_comment_dm.sql']) sql(await readFile(path, 'utf8'));
   console.log('PASS: isolated PostgreSQL comment DM duplicate guard, claim lease, 7-day expiry, hourly cap, retry wait, settings checks, signed deletion (DM account, pending owner flow, revocation expiry) and ACL');
 } finally { sql(`drop database if exists ${database} with (force)`, rootUrl); }
