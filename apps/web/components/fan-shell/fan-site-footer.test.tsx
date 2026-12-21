@@ -114,6 +114,17 @@ describe("FanSiteFooter", () => {
     expect(footerCss.match(/\.companyMore\s*\{([^}]*)\}/)?.[1]).toContain("border-top: 1px solid var(--footer-line)");
   });
 
+  it("keeps one line gap inside both company groups and a wider gap between them", () => {
+    const space = (rule: string | undefined) => Number(rule?.match(/(?:^|[\s;])gap:\s*var\(--space-(\d+)\)/)?.[1]);
+    const within = space(footerCss.match(/\.company\s*\{([^}]*)\}/)?.[1]);
+    const between = [...footerCss.matchAll(/\.companyGroups[^{}]*\{([^}]*)\}/g)].map((rule) => space(rule[1])).filter(Number.isFinite);
+    expect(within).toBe(1);
+    expect(between.length).toBeGreaterThan(0);
+    for (const gap of between) expect(gap).toBeGreaterThanOrEqual(4);
+    // 줄 안 링크가 상자가 되거나 최소 높이를 가지면 그 줄만 벌어진다(제보 201630).
+    expect(footerCss.match(/\.company a\s*\{([^}]*)\}/)?.[1]).not.toMatch(/display:|height:/);
+  });
+
   it.each(APP_LOCALES)("lays out Global HQ and Korea operator as the same three lines in %s", (locale) => {
     for (const variant of ["full", "compact"] as const) {
       const { unmount } = render(<FanSiteFooter locale={locale} variant={variant} />);
