@@ -2,16 +2,16 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { meetingCopy } from "../meeting-copy";
 
-const state = vi.hoisted(() => ({ participation: { reaction: null as "like" | null, likeCount: 3, dislikeCount: null, commentCount: 0 }, request: vi.fn(), authenticated: true }));
+const state = vi.hoisted(() => ({ status: "ready" as "ready" | "loading" | "error", participation: { reaction: null as "like" | null, likeCount: 3, dislikeCount: null, commentCount: 0 }, request: vi.fn(), authenticated: true }));
 vi.mock("@/features/auth/client/cognito-auth", () => ({ useByUsAuth: () => ({ ready: true, authenticated: state.authenticated, user: { id: "u1" } }) }));
 vi.mock("@/components/byus-session-provider", () => ({ useByUsSession: () => ({ ownerId: "u1", generation: 0 }) }));
-vi.mock("@/features/fanpage/ui/use-community-resource", () => ({ useCommunityResource: () => ({ state: { status: "ready", data: state.participation }, retry: vi.fn() }) }));
+vi.mock("@/features/fanpage/ui/use-community-resource", () => ({ useCommunityResource: () => ({ state: state.status === "ready" ? { status: "ready", data: state.participation } : { status: state.status }, retry: vi.fn() }) }));
 vi.mock("@/features/content-safety/ui/use-content-mutation", () => ({ useContentMutation: () => ({ busy: false, error: "", request: state.request }) }));
 vi.mock("./wave-meeting-parts", () => ({ useWaveStanding: () => "participant" }));
 import { WaveLikeCard } from "./wave-like-card";
 
 const ko = meetingCopy.ko;
-beforeEach(() => { state.participation = { reaction: null, likeCount: 3, dislikeCount: null, commentCount: 0 }; state.authenticated = true; state.request.mockReset(); });
+beforeEach(() => { state.status = "ready"; state.participation = { reaction: null, likeCount: 3, dislikeCount: null, commentCount: 0 }; state.authenticated = true; state.request.mockReset(); });
 afterEach(cleanup);
 
 describe("round 2 like card", () => {
@@ -23,6 +23,20 @@ describe("round 2 like card", () => {
     rerender(<WaveLikeCard round={2} locale="ko" returnPath="/kyaa-wave-fanpage?round=2&r" />);
     expect(thermometer()?.style.getPropertyValue("--wave-temperature")).toBe("1");
     expect(screen.getByText(ko.goal)).toBeTruthy();
+  });
+  it("keeps the meter's place while the count loads and when it fails, so the card does not change height", () => {
+    state.status = "loading";
+    const { container, unmount } = render(<WaveLikeCard round={2} locale="ko" returnPath="/kyaa-wave-fanpage?round=2" />);
+    expect(container.querySelector("[data-wave-like-count]")?.getAttribute("data-wave-like-count")).toBe("loading");
+    expect(container.querySelector("[data-placeholder]")).toBeTruthy();
+    expect(container.querySelector("[data-wave-thermometer]")).toBeTruthy();
+    expect(screen.getByText(ko.goal)).toBeTruthy();
+    unmount();
+    state.status = "error";
+    const failed = render(<WaveLikeCard round={2} locale="ko" returnPath="/kyaa-wave-fanpage?round=2" />).container;
+    expect(screen.getByRole("alert").textContent).toContain(ko.likeFailed);
+    expect(screen.getByRole("button", { name: ko.retry })).toBeTruthy();
+    expect(failed.querySelector("[data-wave-thermometer]")?.closest("[data-hidden]")).toBeTruthy();
   });
   it("likes once and then shows the done mark, which cannot be pressed again", async () => {
     state.request.mockResolvedValue({ reaction: "like", likeCount: 4, dislikeCount: null, commentCount: 0 });

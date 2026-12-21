@@ -10,6 +10,7 @@ import { FanText } from "@/components/fan-ui/fan-text";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { ThumbsUp } from "@/components/fan-ui/fan-icons";
 import { RollingNumber } from "@/components/fan-ui/rolling-number";
+import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import numberStyles from "@/components/fan-ui/fan-number.module.css";
 import { subscribeFanActivityUpdates } from "@/components/fan-ui/fan-activity-updates";
 import { useCommunityResource } from "@/features/fanpage/ui/use-community-resource";
@@ -64,6 +65,7 @@ function RoundTwoLike({ locale, returnPath }: { locale: AppLocale; returnPath: s
   const liked = current?.reaction === "like";
   const format = (count: number) => count.toLocaleString(locale);
   const count = current?.likeCount ?? null;
+  const failed = !current && participation.state.status === "error";
   const button = useRef<HTMLElement | null>(null);
   const [buttonVisible, setButtonVisible] = useState(true);
   useEffect(() => {
@@ -92,21 +94,30 @@ function RoundTwoLike({ locale, returnPath }: { locale: AppLocale; returnPath: s
   };
   return <>
     <FanSurface className={styles.like} aria-label={t.thermometer} data-wave-like="">
-      <div className={styles.likeBody}>
-        <div className={styles.likeHead}>
-          <div className={styles.likeCount} data-wave-like-count={current ? "ready" : participation.state.status}>
-            <FanText role="item" aria-hidden="true">{t.thermometer}</FanText>
-            {current ? <>
-              <span className={styles.srOnly}>{t.likes.replace("{0}", format(current.likeCount))}</span>
-              <span className={`${numberStyles.number} ${numberStyles.xl} ${styles.degrees}`} aria-hidden="true">
-                <RollingNumber value={current.likeCount} format={format} initialFromZero />
-                <span className={numberStyles.unit}>{t.degrees.replace("{0}", "")}</span>
+      <div className={styles.likeBody} data-wave-like-count={current ? "ready" : participation.state.status}>
+        <FanText role="item" aria-hidden="true">{t.thermometer}</FanText>
+        {/* The meter keeps its place while the count loads and when it fails, so the card and its like button never move. Loading holds the number's own box
+            under a skeleton; a failed read hides the meter (no made-up 0) and puts the message and retry on the same rows. */}
+        <div className={styles.likeValue}>
+          <div className={styles.likeMeter} data-hidden={failed || undefined} aria-hidden={failed || undefined}>
+            <div className={styles.likeHead}>
+              {current ? <span className={styles.srOnly}>{t.likes.replace("{0}", format(current.likeCount))}</span> : null}
+              <span className={styles.degreesSlot}>
+                <span className={`${numberStyles.number} ${numberStyles.xl} ${styles.degrees}`} data-placeholder={current ? undefined : ""} aria-hidden="true">
+                  <RollingNumber value={current?.likeCount ?? 0} format={format} initialFromZero />
+                  <span className={numberStyles.unit}>{t.degrees.replace("{0}", "")}</span>
+                </span>
+                {current || failed ? null : <FanSkeleton width="100%" height="100%" />}
               </span>
-            </> : participation.state.status === "error" ? <FanText role="meta">{t.likeFailed} <FanAction variant="text" onClick={participation.retry}>{t.retry}</FanAction></FanText> : null}
+              <FanText role="meta" className={styles.goal}>{t.goal}</FanText>
+            </div>
+            <Thermometer degrees={count ?? 0} />
           </div>
-          <FanText role="meta" className={styles.goal}>{t.goal}</FanText>
+          {failed ? <div className={styles.likeFailed} role="alert">
+            <FanText role="meta">{t.likeFailed}</FanText>
+            <FanAction variant="text" onClick={participation.retry}>{t.retry}</FanAction>
+          </div> : null}
         </div>
-        <Thermometer degrees={count ?? 0} />
       </div>
       <div className={styles.likeAction} ref={node => { button.current = node; }}>{action("card")}</div>
       {mutation.error && <FanText role="meta" className={styles.likeError}>{mutation.error}</FanText>}
