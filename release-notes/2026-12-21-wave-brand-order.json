@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "페이지 둘러보기에서 브랜드 페이지가 관리자 화면의 '노출 순서' 값대로 보여요.",
+    "kyaa wave가 브랜드 중 맨 앞에 오고, 그다음은 FLENO, 앙상블 패치워크, 아는공부, RUN&MUSIC, gggi 순서예요.",
+    "팬 페이지 순서는 달라지지 않아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/pages/groups",
+  "images": [
+    "release-notes/images/wave-brand-order-1221-brand-390.png",
+    "release-notes/images/wave-brand-order-1221-brand-1440.png"
+  ]
+}
