@@ -14,6 +14,9 @@
   border-bottom: 1px solid var(--color-line);
 }
 .row:has(> [data-fan-post-thumb]) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "thumb head" "thumb meta"; }
+/* 목록 카드(`FanSurface appearance="list"`) 안의 행은 좌우 16을 스스로 가진다(DESIGN.md 목록 카드). 쓰는 곳이 `> *`로 덧대면
+   `.row`와 특이도가 같아 CSS 묶음 순서에 따라 0이 된다(FB-1221: 팬페이지 홈 글 목록 왼쪽 0). 속성 두 개로 순서와 상관없이 이긴다. */
+[data-fan-surface-card][data-appearance="list"] .row { padding-inline: var(--space-4); }
 @media (hover: hover) and (pointer: fine) {
   .row:hover { background: var(--color-accent-soft); }
   .source:hover { text-decoration: underline; }
