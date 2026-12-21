@@ -6,6 +6,8 @@ import { authorizeAdminSession } from "../admin/admin-session-gate";
 import { authorizeFanRequest } from "../fan-auth/fan-auth-gate";
 import { createSupabaseFanAuthRepository } from "../fan-auth/supabase-fan-auth-repository";
 import { createSupabaseAdminSessionRepository } from "../admin/supabase-admin-session-repository";
+import { createCommentDmService } from "./comment-dm";
+import { createCommentDmRepository } from "./comment-dm-repository";
 import { loadInstagramConfig } from "./config";
 import { tokenVault } from "./crypto";
 import { createInstagramProvider } from "./provider";
@@ -26,13 +28,14 @@ export function createInstagramDependencies(options: { allowDisabled?: boolean }
   const service = createInstagramService({ repository, provider, vault });
   const ownerRepository = createInstagramOwnerRepository(db);
   const ownerService = createInstagramOwnerService({ repository: ownerRepository, provider, vault });
+  const commentDm = createCommentDmService({ repository: createCommentDmRepository(db), provider, vault, graphVersion: config.graphVersion });
   const verifier = createPrivyNodeAccessVerifier({
     appId: env.PRIVY_APP_ID, appSecret: env.PRIVY_APP_SECRET, appEnvironment: env.PRIVY_APP_ENVIRONMENT,
     testAccountLoginEnabled: env.PRIVY_TEST_ACCOUNT_LOGIN_ENABLED, appleLoginEnabled: env.PRIVY_APPLE_LOGIN_ENABLED,
   });
   const fanRepository = createSupabaseFanAuthRepository({ url: env.SUPABASE_URL, serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY }, db);
   return {
-    config, repository, provider, service, ownerRepository, ownerService,
+    config, repository, provider, service, ownerRepository, ownerService, commentDm,
     authorizeFan: (request: Request) => authorizeFanRequest({ authorization: request.headers.get("authorization"), verifier, repository: fanRepository }),
     async authorize(request: Request) {
       return authorizeAdminSession({
