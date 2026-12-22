@@ -41,11 +41,10 @@ it("opens the fan board at the numbered page that holds the post and marks only 
   expect(onListed).toHaveBeenLastCalledWith(Array.from({ length: 10 }, (_, index) => id(11 + index)));
 });
 
-it("keeps the list card rows 16px inside the card, as on the fan board", () => {
+it("keeps the list card rows 16px inside the card, as on the fan board (the row owns it)", () => {
   const css = (file: string) => readFileSync(join(__dirname, file), "utf8");
-  const rule = /\[data-fan-surface-card\] > ul > li > \* \{ padding-inline: var\(--space-4\); \}/;
-  expect(css("post-board-list.module.css")).toMatch(rule);
-  expect(css("fan-post-feed.module.css")).toMatch(rule);
+  expect(css("../../../components/fan-ui/fan-post-row.module.css")).toMatch(/\[data-fan-surface-card\]\[data-appearance="list"\] \.row \{ padding-inline: var\(--space-4\); \}/);
+  expect(css("post-board-list.module.css")).not.toMatch(/padding-inline/);
 });
 
 it("moves between numbered pages inside a fixed block", () => {

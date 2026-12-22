@@ -19,9 +19,8 @@ it("keeps a notice picture inside the box that caps its size", () => {
   expect(screen.getByAltText("하트 도장").closest(`.${styles.bodyText}`)).not.toBeNull();
 });
 
-it("caps notice pictures at the reading width from 768px without cropping", () => {
+// FB-1217-CREATOR-NOTICE-IMAGE-720: 홈 공지와 크리에이터 공지가 NoticeBody 의 한 규칙을 같이 쓴다(notice-detail-image.test.ts 가 규칙 값을 지킨다).
+it("leaves the notice picture size to the shared NoticeBody rule", () => {
   const css = readFileSync(join(__dirname, "home-notice-pages.module.css"), "utf8");
-  const wide = css.slice(css.indexOf("@media (min-width: 48rem)"), css.indexOf(".related"));
-  expect(wide).toMatch(/\.bodyText img:not\(\[data-shape\], a \*\) \{ width: auto; max-width: min\(100%, var\(--band-read\)\); max-height: 70vh; \}/);
-  expect(css).not.toMatch(/21 \/ 9|object-fit: cover/);
+  expect(css).not.toMatch(/img/);
 });

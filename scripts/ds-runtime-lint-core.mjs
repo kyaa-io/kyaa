@@ -14,6 +14,7 @@ export const LAYOUT_SPACE = [16, 24, 32, 40, 48, 64]; // 2절 "레이아웃 간�
 export const MAX_VERTICAL_GAP = 64;
 const DEPRECATED_COLORS = /^--color-(soft|surface-focus|service-ink|coin(-ink)?|foil|utility-canvas)$/; // 4절 폐기 목록
 export const EDGE_TOLERANCE = 2; // 2절 "좌우 바깥 여백 차는 2px 이하"
+export const MIN_SURFACE_INSET = 8; // 테두리 있는 카드 안 글자·사진의 왼쪽 안쪽 최소(--space-2). 목록 카드 행은 16(5절 목록 카드)
 const PX_EPS = 0.51; // 소수 반올림 오차
 
 export const RULES = {
@@ -32,8 +33,9 @@ export const RULES = {
   RC4: '그리드·줄바꿈 줄의 가로·세로 간격이 다름',
   RC5: '구역 제목 아래 간격이 기준(--fan-section-head-gap)과 다름',
   RC6: '화면이 가로로 넘침',
+  RC7: '테두리 있는 카드 안의 글자·사진이 카드 왼쪽 선에 붙음(안쪽 8px 미만)',
 };
-export const PRIORITY = ['RC2', 'RC3', 'RC4', 'RC5', 'RT4', 'RT9', 'RC1', 'RC6', 'RT5', 'RT1', 'RT2', 'RT3', 'RT6', 'RT7', 'RT8']; // 간격·배치가 1순위(사용자 12/03)
+export const PRIORITY = ['RC2', 'RC3', 'RC4', 'RC5', 'RT4', 'RT9', 'RC1', 'RC6', 'RC7', 'RT5', 'RT1', 'RT2', 'RT3', 'RT6', 'RT7', 'RT8']; // 간격·배치가 1순위(사용자 12/03)
 
 const r1 = (v) => Math.round(v * 100) / 100;
 const near = (list, v) => list.reduce((best, c) => (Math.abs(c - v) < Math.abs(best - v) ? c : best), list[0]);
@@ -252,6 +254,25 @@ export function lintLayout(nodes, tokens, ctx = {}) {
     }
   }
 
+  // RC7 테두리 있는 카드(FanSurface card·list) 안의 글자·사진이 카드 왼쪽 선에 붙음. 안쪽 여백 0 은 간격 격자(RT4) 안의 값이라 RT4 로는 못 잡는다
+  // (FB-1221: 팬페이지 홈 글 목록 행의 좌우 16이 CSS 묶음 순서로 0 이 되어 제목·사진이 카드 선에 붙었다). 카드 폭을 거의 채우는 사진(표지)은 의도한 꽉 찬 그림이라 뺀다.
+  const byIndex = new Map(nodes.map((n) => [n.i, n]));
+  const surfaceOf = (n) => { for (let q = byIndex.get(n.p); q; q = byIndex.get(q.p)) if (/^card:(card|list)$/.test(q.role)) return q; return null; };
+  const seenInset = new Set();
+  for (const n of nodes) {
+    if (!(n.txt || n.img) || n.art || !inFlow(n)) continue;
+    const s = surfaceOf(n);
+    if (!s || !(s.bw[3] > 0)) continue;
+    const innerW = s.w - s.bw[1] - s.bw[3];
+    if (n.img && n.w >= innerW * 0.9) continue;
+    const inset = r1(n.x - (s.x + s.bw[3]));
+    if (inset >= MIN_SURFACE_INSET - PX_EPS) continue;
+    const once = `${s.i}|${elementKey(n)}`;
+    if (seenInset.has(once)) continue;
+    seenInset.add(once);
+    add('RC7', n, 'inset-left', `${inset}px`, `${MIN_SURFACE_INSET}px 이상(목록 카드 행 16px)`, { group: `surface:${elementKey(s)}` });
+  }
+
   // RC2 같은 역할 형제 사이 간격(카드·글 행 목록이 같은 부모 안에서 간격이 다르면)
   for (const [, list] of kids) {
     const flow = list.filter((c) => inFlow(c) && c.h >= 8 && (/^card:(card|list)$/.test(c.role) || c.role === 'entity:page' || c.role === 'post-row'));
@@ -308,7 +329,8 @@ export const ROLE_FIELDS = {
   heading: { size: true, fields: { 'font-size': (n) => r1(n.fs), 'font-weight': (n) => n.fw, 'line-height': (n) => (n.lh === 'normal' ? 'normal' : Math.round((n.lh / n.fs) * 20) / 20), 'margin-y': (n) => `${r1(n.mg[0])} ${r1(n.mg[2])}` } },
   action: { fields: { 'font-size': (n) => r1(n.fs), 'font-weight': (n) => n.fw, radius: (n) => (Math.min(...n.br) >= Math.min(n.w, n.h) / 2 - 0.6 ? 'pill' : r1(n.br[0])), 'padding-x': (n) => `${r1(n.pd[1])} ${r1(n.pd[3])}` }, size: true },
   tabs: { fields: { height: (n) => r1(n.h), 'column-gap': (n) => r1(n.cg) } },
-  'post-row': { fields: { padding: (n) => n.pd.map(r1).join(' ') } },
+  // 글 행 좌우 안쪽은 놓인 곳에 따라 다르다(목록 카드 안 16, 선 없는 목록 0). 좌우를 한 묶음으로 견주면 많은 쪽이 기준이 되어 0 이 굳는다(FB-1221) — 좌우는 RC7 이 본다.
+  'post-row': { fields: { 'padding-y': (n) => `${r1(n.pd[0])} ${r1(n.pd[2])}` } },
   tag: { fields: { 'font-size': (n) => r1(n.fs), 'font-weight': (n) => n.fw, height: (n) => r1(n.h), 'padding-x': (n) => `${r1(n.pd[1])} ${r1(n.pd[3])}` }, size: true },
   frame: { fields: { 'padding-x': (n) => `${r1(n.pd[1])} ${r1(n.pd[3])}` } },
   'site-header': { fields: { height: (n) => r1(n.h) } },

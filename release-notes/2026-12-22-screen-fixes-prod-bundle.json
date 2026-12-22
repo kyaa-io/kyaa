@@ -1,0 +1,21 @@
+{
+  "changes": [
+    "홈 배너가 태블릿 폭에서 위아래 흰 띠 없이 보이고, 넘김 버튼이 배너 글과 그림 속 인물을 가리지 않아요.",
+    "팬페이지 맨 위의 좋아요 버튼은 누르기 전에 분홍색으로 채워져 눈에 잘 띄고, '팬들의 이야기' 목록의 글과 사진은 카드 테두리에서 떨어져 보여요.",
+    "크리에이터 공지 글의 사진이 PC에서 글 폭 안으로 들어오고, 덕질 탭의 빈 광고 칸에는 글이 이미 그림 속에 든 배너가 나오지 않아 글자가 겹치지 않아요.",
+    "kyaa wave 2회 모임의 좋아요 온도계는 가로로 눕고 카드 높이가 줄었으며, 2회 홈 배너 그림도 칸을 꽉 채우도록 준비했는데 배너는 운영에서 따로 켠 뒤부터 홈에 보여요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/",
+  "images": [
+    "release-notes/images/home-banner-768-frame-1217-after-768.png",
+    "release-notes/images/home-banner-768-photo-fill-1218-after-768.png",
+    "release-notes/images/home-banner-arrow-clear-1218-after-768.png",
+    "release-notes/images/2026-12-17-fanpage-like-button-390.png",
+    "release-notes/images/creator-notice-image-720-after-1440.png",
+    "release-notes/images/2026-12-21-fanpage-home-list-padding-after-390.png",
+    "release-notes/images/wave-like-thermometer-1221-after-390.png",
+    "release-notes/images/wave-like-thermometer-1221-after-1440.png",
+    "release-notes/images/wave-round2-banner-wide-1222-1440.png"
+  ]
+}

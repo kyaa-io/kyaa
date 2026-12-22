@@ -4,14 +4,6 @@
 .back { justify-self: start; }
 .article { display: grid; gap: var(--space-4); min-width: 0; }
 .bodyText { min-width: 0; }
-/* 본문 그림은 768px부터 읽기 폭(720) 안에서 원본 비율로 둔다(제보 201255). 세로·긴 안내 그림(data-shape)과 링크 카드 그림은 NoticeBody 규칙을 따른다. */
-@media (min-width: 48rem) {
-  .bodyText img:not([data-shape], a *) { width: auto; max-width: min(100%, var(--band-read)); max-height: 70vh; }
-  /* kyaa 일러스트는 16:9 한 장 높이(405)까지. 정사각 그림도 같은 높이에 맞춘다. */
-  .bodyText img[src^="/images/notices/"]:not([data-shape], a *) { max-height: calc(var(--band-read) * 9 / 16); }
-  /* notice-* 원본은 모두 16:9. 늦게 불러와도 글이 밀리지 않게 자리를 먼저 잡는다. */
-  .bodyText img[src^="/images/notices/notice-"]:not([data-shape], a *) { width: 100%; aspect-ratio: 16 / 9; }
-}
 /* 본문과 다른 공지 구분: 전폭 구분선과 구역 간격 뒤에 별도 구역으로 둔다. */
 .related { margin-top: calc(var(--fan-section-gap) - var(--space-4)); padding-top: var(--fan-section-gap); border-top: 1px solid var(--color-line); }
 .meta { display: flex; gap: var(--space-2); color: var(--color-muted); font-size: var(--fan-metadata-size); line-height: 18px; }

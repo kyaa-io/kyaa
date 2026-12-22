@@ -107,6 +107,13 @@ describe("compact board rows (사용자 2026-11-30)", () => {
     expect(mobile).toMatch(/\.row > \.thumb \{ width: calc\(var\(--space-12\) \+ var\(--space-2\)\); \}/);
     expect(wide).toMatch(/\.row > \.thumb \{ width: var\(--space-12\); \}/);
   });
+  it("owns its 16px left/right inside a list card, at higher specificity than `.row`, so CSS chunk order cannot zero it (FB-1221)", () => {
+    expect(mobile).toMatch(/\[data-fan-surface-card\]\[data-appearance="list"\] \.row \{ padding-inline: var\(--space-4\); \}/);
+    // 쓰는 곳이 행에 좌우 여백을 덧대던 선택자(`.rows > *` 등)는 다시 두지 않는다.
+    for (const [file, patch] of [["features/groups/ui/creator-group-home.module.css", /\.rows > \* \{ padding-inline/], ["features/groups/ui/group-board.module.css", /\.list > \* > \* \{ padding-inline/], ["features/wave-volunteer/ui/wave-meeting.module.css", /\.newsRows > \* \{ padding-inline/], ["features/fan-posts/ui/post-board-list.module.css", /padding-inline/]] as const) {
+      expect(readFileSync(join(__dirname, "../..", file), "utf8")).not.toMatch(patch);
+    }
+  });
   it("never wraps the info line, so a long name is cut instead of adding a line", () => {
     expect(mobile).not.toMatch(/flex-wrap: wrap/);
     expect(mobile).toMatch(/\.author \{[^}]*text-overflow: ellipsis;/);

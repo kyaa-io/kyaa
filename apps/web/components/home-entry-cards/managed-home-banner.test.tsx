@@ -15,6 +15,18 @@ vi.mock("@/features/fanpage/ui/use-community-resource", () => ({ useCommunityRes
 const guide = (overrides: Record<string, unknown> = {}) => homeBannerSchema.parse({ ...bannerFixture, category: "guide", href: "/guide/jjinfan", title: "찐팬 되는 법", ...overrides });
 
 describe("managed home banner", () => {
+  it("fills the 768-1023 picture box with a portrait mobile original instead of a wide desktop one, and only then", () => {
+    const portrait = { ...bannerFixture.desktopImage, id: "99999999-0000-4000-8000-000000000002", url: "/images/groups/nchive-group.webp", width: 704, height: 880 };
+    const live = (mobileImage: Record<string, unknown>) => render(<ManagedHomeBanner banner={guide({ category: "announcement", href: "/nchive", desktopImage: { ...bannerFixture.desktopImage, width: 1638, height: 819 }, mobileImage })} locale="ko" />).container;
+    const nchive = live(portrait);
+    expect(nchive.querySelector("[data-managed-home-banner]")).toHaveAttribute("data-tablet-mobile", "true");
+    expect(nchive.querySelector('[data-home-hero-banner][data-kind="live"]')).not.toBeNull();
+    expect(nchive.querySelector("picture source")).toHaveAttribute("media", "(min-width: 1024px)");
+    expect((nchive.querySelector("[data-managed-home-banner]") as HTMLElement).style.getPropertyValue("--art-edge-alt")).toContain("nchive-group");
+    const square = live({ ...portrait, width: 1024, height: 1024 });
+    expect(square.querySelector("[data-managed-home-banner]")).not.toHaveAttribute("data-tablet-mobile");
+    expect(square.querySelector("picture source")).toHaveAttribute("media", "(min-width: 768px)");
+  });
   it("lays a guide banner out as art with the copy on its empty side, decided by the row's category", () => {
     const { container } = render(<ManagedHomeBanner banner={guide()} locale="ko" />);
     expect(container.querySelector("[data-managed-home-banner]")).toHaveAttribute("data-guide-art", "true");
@@ -67,7 +79,7 @@ describe("managed home banner", () => {
     const twoAssets = renderToString(<ManagedHomeBanner banner={guide({ category: "announcement", mobileImage: { ...bannerFixture.desktopImage, id: "99999999-0000-4000-8000-000000000001", url: "/images/groups/nchive-group.webp" } })} locale="ko" priority />);
     const media = [...twoAssets.matchAll(/<link rel="preload"[^>]*media="([^"]*)"/g)].map(match => match[1]);
     expect(media).toEqual(["(min-width: 768px)", "(max-width: 767px)"]);
-    expect(html).toContain("(min-width: 1440px) 572px");
+    expect(html).toContain("(min-width: 1440px) 680px");
     expect(renderToString(<ManagedHomeBanner banner={gggiHomeBanner("ko")} locale="ko" />)).not.toContain('rel="preload"');
   });
 });

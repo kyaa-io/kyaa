@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { useByUsSession } from "@/components/byus-session-provider";
 import { fanLoginHref } from "@/components/login-href";
@@ -10,6 +10,7 @@ import { FanText } from "@/components/fan-ui/fan-text";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { ThumbsUp } from "@/components/fan-ui/fan-icons";
 import { RollingNumber } from "@/components/fan-ui/rolling-number";
+import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import numberStyles from "@/components/fan-ui/fan-number.module.css";
 import { subscribeFanActivityUpdates } from "@/components/fan-ui/fan-activity-updates";
 import { useCommunityResource } from "@/features/fanpage/ui/use-community-resource";
@@ -31,16 +32,17 @@ type Participation = ReturnType<typeof parseParticipation>;
 
 /** Round 2's like is the donation count: one like = one degree, the scale ends at 100. Past 100 the tube stays full and only the number keeps rising. */
 const GOAL_DEGREES = 100;
-const TUBE_TOP = 4, TUBE_HEIGHT = 112;
 
+/** A thermometer laid on its side: the heart is the bulb and is always full, the tube starts under the heart and fills to the right, so a low value still
+ * reads as a filled heart with the mercury just leaving it. The fill keeps its rounded end and moves by transform (see `.tubeFill`). */
 function Thermometer({ degrees }: { degrees: number }) {
-  const filled = Math.round(TUBE_HEIGHT * Math.min(Math.max(degrees, 0), GOAL_DEGREES) / GOAL_DEGREES);
-  return <svg className={styles.thermometer} viewBox="0 0 56 160" width="56" height="160" aria-hidden="true" focusable="false" data-wave-thermometer="">
-    <rect className={styles.tubeTrack} x="20" y={TUBE_TOP} width="16" height={TUBE_HEIGHT + 8} rx="8" />
-    <rect className={styles.tubeFill} x="22" y={TUBE_TOP + TUBE_HEIGHT - filled + 4} width="12" height={filled + 4} rx="6" />
-    {Array.from({ length: 11 }, (_, index) => <line key={index} className={styles.tick} x1="42" x2={index % 5 === 0 ? "54" : "48"} y1={TUBE_TOP + 4 + (TUBE_HEIGHT * index) / 10} y2={TUBE_TOP + 4 + (TUBE_HEIGHT * index) / 10} />)}
-    <path className={styles.bulb} d="M28 157 C 12 144 6 130 12 121 C 18 113 26 115 28 123 C 30 115 38 113 44 121 C 50 130 44 144 28 157 Z" />
-  </svg>;
+  const ratio = Math.min(Math.max(degrees, 0), GOAL_DEGREES) / GOAL_DEGREES;
+  return <div className={styles.thermometer} aria-hidden="true" data-wave-thermometer="" style={{ "--wave-temperature": ratio } as CSSProperties}>
+    <span className={styles.tube}><span className={styles.tubeFill} /></span>
+    <svg className={styles.bulb} viewBox="0 0 32 32" width="32" height="32" focusable="false">
+      <path d="M16 29 C6 21 2 15.5 2 10.5 C2 6.4 5.1 3.5 9 3.5 C12 3.5 14.4 5.1 16 7.6 C17.6 5.1 20 3.5 23 3.5 C26.9 3.5 30 6.4 30 10.5 C30 15.5 26 21 16 29 Z" />
+    </svg>
+  </div>;
 }
 
 /** The like card of a meeting home. Round 2: the heart thermometer (like = donation) with the main like button. Round 1: the like count of the fan page with the
@@ -63,6 +65,7 @@ function RoundTwoLike({ locale, returnPath, likeOpen = true }: { locale: AppLoca
   const liked = current?.reaction === "like";
   const format = (count: number) => count.toLocaleString(locale);
   const count = current?.likeCount ?? null;
+  const failed = !current && participation.state.status === "error";
   const button = useRef<HTMLElement | null>(null);
   const [buttonVisible, setButtonVisible] = useState(true);
   useEffect(() => {
@@ -92,18 +95,29 @@ function RoundTwoLike({ locale, returnPath, likeOpen = true }: { locale: AppLoca
   };
   return <>
     <FanSurface className={styles.like} aria-label={t.thermometer} data-wave-like="">
-      <div className={styles.likeBody}>
-        <Thermometer degrees={count ?? 0} />
-        <div className={styles.likeCount} data-wave-like-count={current ? "ready" : participation.state.status}>
-          {current ? <>
-            <span className={styles.srOnly}>{t.likes.replace("{0}", format(current.likeCount))}</span>
-            <FanText role="item" aria-hidden="true">{t.thermometer}</FanText>
-            <span className={`${numberStyles.number} ${numberStyles.xl} ${styles.degrees}`} aria-hidden="true">
-              <RollingNumber value={current.likeCount} format={format} initialFromZero />
-              <span className={numberStyles.unit}>{t.degrees.replace("{0}", "")}</span>
-            </span>
-            <FanText role="meta">{t.goal}</FanText>
-          </> : participation.state.status === "error" ? <FanText role="meta">{t.likeFailed} <FanAction variant="text" onClick={participation.retry}>{t.retry}</FanAction></FanText> : null}
+      <div className={styles.likeBody} data-wave-like-count={current ? "ready" : participation.state.status}>
+        <FanText role="item" aria-hidden="true">{t.thermometer}</FanText>
+        {/* The meter keeps its place while the count loads and when it fails, so the card and its like button never move. Loading holds the number's own box
+            under a skeleton; a failed read hides the meter (no made-up 0) and puts the message and retry on the same rows. */}
+        <div className={styles.likeValue}>
+          <div className={styles.likeMeter} data-hidden={failed || undefined} aria-hidden={failed || undefined}>
+            <div className={styles.likeHead}>
+              {current ? <span className={styles.srOnly}>{t.likes.replace("{0}", format(current.likeCount))}</span> : null}
+              <span className={styles.degreesSlot}>
+                <span className={`${numberStyles.number} ${numberStyles.xl} ${styles.degrees}`} data-placeholder={current ? undefined : ""} aria-hidden="true">
+                  <RollingNumber value={current?.likeCount ?? 0} format={format} initialFromZero />
+                  <span className={numberStyles.unit}>{t.degrees.replace("{0}", "")}</span>
+                </span>
+                {current || failed ? null : <FanSkeleton width="100%" height="100%" />}
+              </span>
+              <FanText role="meta" className={styles.goal}>{t.goal}</FanText>
+            </div>
+            <Thermometer degrees={count ?? 0} />
+          </div>
+          {failed ? <div className={styles.likeFailed} role="alert">
+            <FanText role="meta">{t.likeFailed}</FanText>
+            <FanAction variant="text" onClick={participation.retry}>{t.retry}</FanAction>
+          </div> : null}
         </div>
       </div>
       <div className={styles.likeAction} ref={node => { button.current = node; }}>{action("card")}</div>

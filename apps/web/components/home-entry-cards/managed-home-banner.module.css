@@ -80,6 +80,18 @@
 /* 768px부터 오른쪽 그림 열의 그림은 자르지 않고 통째로 오른쪽 끝에 맞춘다(사용자 11/29, docs/design/image-framing.md). */
 @media (width >= 48rem) {
   .root [data-home-hero-banner]:is([data-kind="live"], [data-kind="welcome"], [data-kind="campaign"], [data-kind="mission"], [data-kind="raffle"]) :is(.artwork img, .motion video) { object-fit: contain; object-position: right center; }
+  /* 그림 상자 밖 면은 가장자리를 늘린 흐린 면(home-hero-banner.module.css)이 채우므로 그림 바탕을 비운다(환영 1024~1199의 4:3 원본처럼 상자보다 작은 그림). */
+  .root [data-home-hero-banner]:is([data-kind="live"], [data-kind="welcome"], [data-kind="mission"], [data-kind="raffle"]) .artwork { background: transparent; }
+}
+/* 슬롯만큼 넓은 원본은 칸 전체를 cover 로 채우고 오른쪽 끝을 기준으로 자른다(home-hero-banner.module.css data-wide-art). */
+@media (width >= 48rem) {
+  .root[data-wide-art] [data-home-hero-banner]:is([data-kind="live"], [data-kind="mission"], [data-kind="raffle"]) :is(.artwork img) { object-fit: cover; object-position: right center; }
+}
+/* 768~1023 오른쪽 그림 열(높이 300, 약 1.1~1.6:1)에서 가로 원본(약 2:1)은 칸 높이의 56~80%만 쓴다. 세로 모바일 원본이 있는 배너는 그 원본으로 칸을 꽉 채운다(12/18 엔카이브).
+ * 모바일 원본은 아래쪽이 캡션 받침이라 인물이 위쪽에 있다: 가로는 통째로 두고 위 20% 기준으로 자른다(머리~발이 남음). 상자 높이를 칸 높이(100cqh)로 두면 위아래 면(--art-band)은 0(퍼센트는 border-image-outset 에서 무효라 쓰지 않는다). 오른쪽 56은 그대로 넘김 버튼 몫. */
+@media (48rem <= width < 64rem) {
+  .root[data-tablet-mobile] [data-home-hero-banner]:not([data-full-bleed]) { --art-w: calc(100cqw * var(--art-share) - var(--art-gutter)); --art-h: calc(100cqh); --art-src: var(--art-edge-alt, var(--art-edge)); }
+  .root[data-tablet-mobile] [data-home-hero-banner]:not([data-full-bleed]) :is(.artwork img) { object-fit: cover; object-position: 50% 20%; }
 }
 
 .entrantBadge {
