@@ -91,3 +91,27 @@ it("sends a guest to login once and returns to the page it left", () => {
   expect(checkin.pathname).toBe("/connect/kyaa-wave/participate");
   expect(checkin.searchParams.get("returnTo")).toBe("/kyaa-wave-fanpage?tab=home");
 });
+
+describe("Wave boundary that keeps the reader on the round 1 address (stay)", () => {
+  const stay = () => render(<WaveAccessBoundary locale="ko" stay><div>ROUND 1 CONTENT</div></WaveAccessBoundary>);
+  it("shows a guest the locked screen without redirecting, and brings them back to round 1 after login and check-in", () => {
+    state.query = "round=1&locale=ko"; stay();
+    expect(screen.queryByText("ROUND 1 CONTENT")).toBeNull();
+    expect(state.replace).not.toHaveBeenCalled();
+    const login = new URL(screen.getByRole("link").getAttribute("href")!, "https://kyaa.test");
+    expect(login.pathname).toBe("/login");
+    const checkin = new URL(login.searchParams.get("returnTo")!, login.origin);
+    expect(checkin.pathname).toBe("/connect/kyaa-wave/participate");
+    expect(checkin.searchParams.get("returnTo")).toBe("/kyaa-wave-fanpage?round=1&locale=ko");
+  });
+  it("shows a signed-in reader who has not checked in the check-in, without redirecting", () => {
+    state.query = "round=1&locale=ko"; state.authenticated = true; stay();
+    expect(screen.queryByText("ROUND 1 CONTENT")).toBeNull();
+    expect(state.replace).not.toHaveBeenCalled();
+    expect(screen.getByRole("link").getAttribute("href")).toBe(`/connect/kyaa-wave/participate?${new URLSearchParams({ locale: "ko", returnTo: "/kyaa-wave-fanpage?round=1&locale=ko" })}`);
+  });
+  it("shows a checked-in participant the round 1 content", () => {
+    state.query = "round=1&locale=ko"; state.authenticated = true; state.participation = { id: "receipt", createdAt: "2026-10-22T00:00:00Z" }; stay();
+    expect(screen.getByText("ROUND 1 CONTENT")).toBeTruthy();
+  });
+});

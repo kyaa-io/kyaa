@@ -1,6 +1,5 @@
 import { AuthError } from "@/features/auth/domain/auth-errors";
 import { participationResponseSchema } from "@/features/connect/kyaa-wave-participation";
-import { WAVE_PUBLIC_COMMENT_NOTICE } from "@/features/wave-volunteer/meetings";
 import type { FanpageDependencies } from "@/server/fanpage/routes";
 
 export const WAVE_SLUG = "kyaa-wave-fanpage";
@@ -14,34 +13,8 @@ const resources: Record<string, string> = {
   missions: "live_mission", "quiz-attempts": "quiz_attempt", "live-events": "live_event", "live-submissions": "live_submission",
 };
 
-type PublicRead = "open" | "likes-only";
-/** The reads of the Wave fan page that anyone may make, as decided for the round 1 meeting home (12/18: everything public except the participant space):
- * the like count, the official notices, the official photos and videos (the list and the files attached to the notices), and the comments of the home thread. Only exact GET paths qualify. Posts, albums,
- * friends, missions and every write stay behind check-in. `fans` also lists the participants' names and photos, so only the like count leaves it. */
-function publicWaveRead(request: Request): PublicRead | null {
-  if (request.method !== "GET") return null;
-  const url = new URL(request.url);
-  const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
-  // The photos and videos attached to the official notices. The route's own database read still answers 404 for anything that is not an attachment of a
-  // published, visible notice (participant posts, albums, drafts, other creators), so this only lets the request reach that check.
-  if (parts.length === 3 && parts[0] === "api" && parts[1] === "content-assets") return "open";
-  if (parts.length === 4 && parts[0] === "api" && parts[1] === "public" && parts[2] === "notice-media") return "open";
-  if (parts[0] !== "api" || parts[1] !== "celebrities" || parts[2] !== WAVE_SLUG) return null;
-  const rest = parts.slice(3);
-  if (rest.length === 1 && rest[0] === "fans") return "likes-only";
-  if (rest.length === 1 && ["media", "youtube", "instagram", "chzzk"].includes(rest[0]!)) return "open";
-  if (rest.length === 1 && rest[0] === "feed" && url.searchParams.getAll("source").join() === "official" && url.searchParams.getAll("news").join() === "notice") return "open";
-  if (rest.length === 3 && rest[0] === "notices" && rest[1] === WAVE_PUBLIC_COMMENT_NOTICE && rest[2] === "comments") return "open";
-  return null;
-}
-
-async function checkedIn(request: Request, getDependencies: () => Promise<Dependencies>): Promise<boolean> {
-  if (!request.headers.get("authorization")) return false;
-  try {
-    const { appUserId } = await (await getDependencies()).authorize(request.headers.get("authorization"));
-    return Boolean(participationResponseSchema.parse(await (await getDependencies()).rpc("read_owned_kyaa_wave_participation", { p_app_user_id: appUserId })).participation);
-  } catch { return false; }
-}
+// Every Wave read and write is for checked-in participants of round 1 (12/23: the round 1 meeting home is a private event's record, so nothing of it is public).
+// Round 2 lives on its own home notice (`/api/notices/kyaa-wave-volunteer-2`), which is not a Wave resource.
 
 class WaveBodyLimitError extends Error {}
 function boundedBody(request: Request, maximum: number): Response {
@@ -93,16 +66,6 @@ function privateResponse(response: Response): Response {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
-/** The `fans` answer for a reader who is not checked in: the like count, with no fan counts and no names or photos. */
-async function likesOnly(response: Response): Promise<Response> {
-  if (!response.ok) return response;
-  const body: unknown = await response.json();
-  const likeCount = typeof body === "object" && body !== null && "likeCount" in body && typeof body.likeCount === "number" ? body.likeCount : 0;
-  const headers = new Headers(response.headers);
-  headers.delete("content-length"); headers.delete("content-encoding"); headers.delete("etag");
-  return Response.json({ likeCount, fanCount: 0, publicFanCount: 0, fans: [] }, { status: response.status, headers });
-}
-
 export function withWaveAccess<A extends unknown[]>(handler: (...args: A) => Promise<Response>, dependencies: () => Dependencies | Promise<Dependencies> = async () => {
   const { createFanpageDependencies } = await import("@/server/fanpage/dependencies");
   return createFanpageDependencies();
@@ -120,14 +83,6 @@ export function withWaveAccess<A extends unknown[]>(handler: (...args: A) => Pro
         await authorizeAdmin(request.headers.get("authorization"), crypto.randomUUID());
       } else {
         if (!await waveRequest(request, getDependencies)) return handler(...args);
-        const publicRead = publicWaveRead(request);
-        if (publicRead) {
-          // A reader who is not checked in gets the public reading. The like count stays the only number of `fans` they see.
-          const participant = await checkedIn(request, getDependencies);
-          const original = await handler(...args);
-          const response = publicRead === "likes-only" && !participant ? await likesOnly(original) : original;
-          return privateResponse(response);
-        }
         if (!request.headers.get("authorization")) return failure("UNAUTHENTICATED", 401);
         const { appUserId } = await (await getDependencies()).authorize(request.headers.get("authorization"));
         const receipt = participationResponseSchema.parse(await (await getDependencies()).rpc("read_owned_kyaa_wave_participation", { p_app_user_id: appUserId }));

@@ -149,71 +149,45 @@ describe("Wave API access", () => {
   });
 });
 
-describe("Wave public reads for the round 1 meeting home", () => {
+describe("Round 1 of kyaa wave is for its participants only (12/23)", () => {
   const base = `/api/celebrities/${WAVE_SLUG}`;
   const full = { likeCount: 7, fanCount: 40, publicFanCount: 3, fans: [{ profileId: user, nickname: "participant", avatarUrl: null }] };
-  it.each([
-    `${base}/media?locale=ko`, `${base}/youtube`, `${base}/instagram`, `${base}/chzzk`,
+  // The reads the round 1 meeting home and the brand home gallery make: like count, photos and videos, official notices, home thread comments and the notice attachments.
+  const roundOneReads = [
+    `${base}/fans?locale=ko`, `${base}/media?locale=ko`, `${base}/youtube`, `${base}/instagram`, `${base}/chzzk`,
     `${base}/feed?locale=ko&source=official&news=notice&limit=20`, `${base}/notices/wave-home-cheer/comments?locale=ko&limit=20`,
-  ])("lets a guest read %s without touching storage", async path => {
-    const { deps, handler, run } = setup();
-    const response = await run(request(path, ""));
-    expect(response.status).toBe(200); expect(handler).toHaveBeenCalledTimes(1);
-    expect(deps.authorize).not.toHaveBeenCalled();
-  });
-  it.each([
-    `${base}/feed`, `${base}/feed?source=fans&news=notice`, `${base}/feed?source=official`, `${base}/feed?source=official&news=notice&source=fans`,
-    `${base}/posts`, `${base}/cheers`, `${base}/missions`, `${base}/programs/stamps`, `${base}/notices/wave-home-cheer`, `${base}/notices/other-notice/comments`,
-    `${base}/notices/wave-home-cheer/comments/extra`, `${base}/chzzk/post-1`, `${base}/media/extra`,
-  ])("keeps %s behind check-in", async path => {
+    `/api/content-assets/${user}`, `/api/content-assets/${user}?size=thumbnail`, `/api/public/notice-media/${user}?variant=thumbnail`,
+  ];
+  it.each(roundOneReads)("answers a guest 401 for %s without running the handler", async path => {
     const { handler, run } = setup();
-    expect((await run(request(path, ""))).status).toBe(401); expect(handler).not.toHaveBeenCalled();
+    const response = await run(request(path, ""));
+    expect(response.status).toBe(401); expect(handler).not.toHaveBeenCalled();
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
-  it.each([`/api/content-assets/${user}`, `/api/content-assets/${user}?size=thumbnail`, `/api/public/notice-media/${user}?variant=thumbnail`])("lets a guest and a non-participant reach the stored read of %s", async path => {
+  it.each(roundOneReads)("answers a signed-in reader who has not checked in 403 for %s", async path => {
     const { deps, handler, run } = setup();
-    expect((await run(request(path, ""))).status).toBe(200);
     deps.rpc.mockImplementation(async (name: string) => name === "is_kyaa_wave_resource" ? true : { participation: null });
     const response = await run(request(path));
-    expect(response.status).toBe(200); expect(response.headers.get("cache-control")).toBe("private, no-store");
-    expect(handler).toHaveBeenCalledTimes(2);
-  });
-  it("answers an attachment that the stored read refuses with the handler's 404, not with the page", async () => {
-    const { deps } = setup();
-    const handler = vi.fn(async (_request: Request) => Response.json({ error: { code: "FAN_WEB_NOT_FOUND" } }, { status: 404 }));
-    const response = await withWaveAccess(handler, () => deps)(request(`/api/content-assets/${user}`, ""));
-    expect(response.status).toBe(404); expect(await response.json()).toEqual({ error: { code: "FAN_WEB_NOT_FOUND" } });
-  });
-  it.each([
-    ["PUT", `/api/content-assets/${user}`], ["DELETE", `/api/content-assets/${user}`], ["HEAD", `/api/content-assets/${user}`],
-    ["HEAD", `/api/public/notice-media/${user}`], ["POST", `/api/public/notice-media/${user}`], ["GET", `/api/media/${user}`], ["GET", `/api/posts/${user}`],
-    ["GET", `/api/post-comments/${user}`], ["GET", `/api/notice-comments/${user}`], ["GET", `/api/cheers/${user}`], ["GET", `/api/fan-clips/${user}`],
-  ])("keeps %s %s behind check-in", async (method, path) => {
-    const { handler, run } = setup();
-    expect((await run(request(path, "", method))).status).toBe(401); expect(handler).not.toHaveBeenCalled();
-  });
-  it.each(["POST", "PUT", "PATCH", "DELETE", "HEAD"])("keeps %s of a public path behind check-in", async method => {
-    const { handler, run } = setup();
-    expect((await run(request(`${base}/notices/wave-home-cheer/comments`, "", method))).status).toBe(401);
-    expect((await run(request(`${base}/media`, "", method))).status).toBe(401);
+    expect(response.status).toBe(403); expect(await response.json()).toEqual({ error: { code: "WAVE_CHECKIN_REQUIRED" } });
     expect(handler).not.toHaveBeenCalled();
   });
-  it("gives a guest and a signed-in non-participant only the like count of fans", async () => {
-    const { deps, run } = setup();
-    const handler = vi.fn(async (_request: Request) => Response.json(full, { headers: { "content-length": "999" } }));
-    const guarded = withWaveAccess(handler, () => deps);
-    const guest = await guarded(request(`${base}/fans?locale=ko`, ""));
-    expect(guest.status).toBe(200); expect(await guest.json()).toEqual({ likeCount: 7, fanCount: 0, publicFanCount: 0, fans: [] });
-    expect(guest.headers.get("cache-control")).toBe("private, no-store");
-    deps.rpc.mockImplementation(async (name: string) => name === "is_kyaa_wave_resource" ? true : { participation: null });
-    expect(await (await guarded(request(`${base}/fans`))).json()).toEqual({ likeCount: 7, fanCount: 0, publicFanCount: 0, fans: [] });
-    deps.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "invalid"));
-    expect(await (await guarded(request(`${base}/fans`))).json()).toEqual({ likeCount: 7, fanCount: 0, publicFanCount: 0, fans: [] });
-    void run;
+  it.each(roundOneReads)("lets a checked-in participant read %s, privately", async path => {
+    const { handler, run } = setup();
+    const response = await run(request(path));
+    expect(response.status).toBe(200); expect(handler).toHaveBeenCalledTimes(1);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
   it("gives a checked-in participant the whole fans answer", async () => {
     const { deps } = setup();
     const guarded = withWaveAccess(vi.fn(async (_request: Request) => Response.json(full)), () => deps);
     expect(await (await guarded(request(`${base}/fans`))).json()).toEqual(full);
+  });
+  it("leaves the round 2 home notice outside the Wave check", async () => {
+    const { deps, handler } = setup();
+    deps.rpc.mockImplementation(async () => false);
+    const guarded = withWaveAccess(handler, () => deps);
+    for (const path of ["/api/notices/kyaa-wave-volunteer-2/participation", "/api/notices/kyaa-wave-volunteer-2/comments?locale=ko"]) expect((await guarded(request(path, ""))).status).toBe(200);
+    expect(deps.authorize).not.toHaveBeenCalled();
   });
 });
 
