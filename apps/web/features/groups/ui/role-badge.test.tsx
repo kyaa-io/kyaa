@@ -10,6 +10,6 @@ it("marks an artist from the page presence first, then owners and managers as op
   expect(pageRoleOf({ profileId: "d", role: "member" }, artists)).toBeNull();
 });
 it("draws one text chip", () => {
-  render(<RoleBadge role="artist" locale="ko" />);
-  expect(screen.getByText("아티스트")).toHaveAttribute("data-role-badge", "artist");
+  render(<RoleBadge role="operator" locale="ko" />);
+  expect(screen.getByText("운영자")).toHaveAttribute("data-role-badge", "operator");
 });

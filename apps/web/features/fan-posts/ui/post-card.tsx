@@ -1,6 +1,5 @@
 "use client";
 import { MemberAvatar } from "@/features/profile/ui/avatar";
-import { AuthorTierBadge } from "@/features/rewards/ui/author-tier-badge";
 import { ProfileAuthor } from "@/features/group-social/profile-window";
 import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
 import { WavePrivateBadge } from "@/features/fanpage/ui/wave-privacy";
@@ -11,7 +10,7 @@ import { editorText } from "@/components/editor/editor-copy";
 import { fanLoginHref } from "@/components/login-href";
 import { readRichDocument, richDocumentAttachments, type RichAttachment } from "@/components/editor/rich-document";
 import { PostShareAction } from "./post-share-action";
-import { GroupArtistMark } from "@/features/groups/ui/group-artist-mark";
+import { AuthorIdentityMark } from "@/features/groups/ui/group-artist-mark";
 import { PostDetailHeader } from "./post-detail-header";
 import { celebrateReward } from "@/components/fan-ui/reward-celebration";
 import { applyReaction, PostReactions, type PostReactionChoice, type PostReactionState } from "./post-reactions";
@@ -115,7 +114,7 @@ export function PostCard({ post, locale, onChanged, onDeleted, detail = false, r
   </Menu.Root> : <ContentActions targetType="fan_post" targetId={post.id} locale={locale} onChanged={onChanged} />;
   const loginHref = fanLoginHref(locale, `/c/${post.celebritySlug}/community/${post.id}?locale=${locale}${returnTo ? `&returnTo=${encodeURIComponent(returnTo)}` : ""}`);
   return <article ref={articleRef} className={`${styles.card} ${presentation === "board" ? boardStyles.article : ""}`} data-post-id={post.id}>
-    {boardDetail ? <PostDetailHeader title={slots.showing && slots.texts[0]?.trim() ? slots.texts[0] : post.body.split("\n")[0] || copy.community} titleLang={slots.showing && slots.texts[0]?.trim() ? locale : undefined} author={<ProfileAuthor contentRef={{ kind: "fan_post", id: post.id }} nickname={post.author.nickname} avatarUrl={post.author.avatarUrl}>{post.author.nickname}</ProfileAuthor>} avatarUrl={post.author.avatarUrl} avatarArtist={post.artist} avatarTier={post.author.tier} translation={<TranslationControl locale={locale} translation={topTranslation} />} authorBadge={<><AuthorTierBadge tier={post.author.tier} stageKey={post.author.stage} locale={locale} />{post.artist && <GroupArtistMark locale={locale} />}{post.celebritySlug === WAVE_FANPAGE_SLUG ? <WavePrivateBadge locale={locale} /> : post.visibility === "members" && <span className={styles.badge}>{copy.members}</span>}</>} createdAt={post.createdAt} edited={isEdited(post)} viewCount={post.viewCount} likeCount={likeCount} locale={locale} menu={menu} /> : <header className={`${styles.meta} ${styles.postHeader}`}>{boardMetadata??<><MemberAvatar src={post.author.avatarUrl} size={32} tier={post.artist ? null : post.author.tier} /><div className={styles.postIdentity}><strong><ProfileAuthor contentRef={{ kind: "fan_post", id: post.id }} nickname={post.author.nickname} avatarUrl={post.author.avatarUrl}>{post.author.nickname}</ProfileAuthor></strong><AuthorTierBadge tier={post.author.tier} stageKey={post.author.stage} locale={locale} />
+    {boardDetail ? <PostDetailHeader title={slots.showing && slots.texts[0]?.trim() ? slots.texts[0] : post.body.split("\n")[0] || copy.community} titleLang={slots.showing && slots.texts[0]?.trim() ? locale : undefined} author={<ProfileAuthor contentRef={{ kind: "fan_post", id: post.id }} nickname={post.author.nickname} avatarUrl={post.author.avatarUrl}>{post.author.nickname}</ProfileAuthor>} avatarUrl={post.author.avatarUrl} avatarArtist={post.artist} avatarTier={post.author.tier} translation={<TranslationControl locale={locale} translation={topTranslation} />} authorBadge={<><AuthorIdentityMark artist={post.artist} tier={post.author.tier} stageKey={post.author.stage} locale={locale} />{post.celebritySlug === WAVE_FANPAGE_SLUG ? <WavePrivateBadge locale={locale} /> : post.visibility === "members" && <span className={styles.badge}>{copy.members}</span>}</>} createdAt={post.createdAt} edited={isEdited(post)} viewCount={post.viewCount} likeCount={likeCount} locale={locale} menu={menu} /> : <header className={`${styles.meta} ${styles.postHeader}`}>{boardMetadata??<><MemberAvatar src={post.author.avatarUrl} size={32} tier={post.artist ? null : post.author.tier} /><div className={styles.postIdentity}><strong><ProfileAuthor contentRef={{ kind: "fan_post", id: post.id }} nickname={post.author.nickname} avatarUrl={post.author.avatarUrl}>{post.author.nickname}</ProfileAuthor></strong><AuthorIdentityMark artist={post.artist} tier={post.author.tier} stageKey={post.author.stage} locale={locale} />
 
       {post.celebritySlug === WAVE_FANPAGE_SLUG ? <WavePrivateBadge locale={locale} /> : <span className={styles.badge}>{post.visibility === "members" ? copy.members : copy.public}</span>}
       </div>

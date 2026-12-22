@@ -20,6 +20,7 @@ import { useGroupResource } from "./use-group-resource";
 import { GroupPersonRow, GroupPersonTier } from "./group-person-row";
 import { fanProfileText } from "@/features/fan-profile/fan-profile-copy";
 import { GroupPublicPeople } from "./group-public-people";
+import { GroupArtistMark } from "./group-artist-mark";
 import { groupMembersCopy } from "./group-members-copy";
 import { groupBenefitsCopy } from "./group-benefits-copy";
 import { RoleBadge, pageRoleOf, type PageRole } from "./role-badge";
@@ -47,10 +48,12 @@ function personMeta(row: Row, t: ReturnType<typeof groupMembersCopy>, locale: Ap
   return parts.length ? parts.join(" · ") : undefined;
 }
 
-/** 이름 옆: 역할 배지(아티스트·운영자) 1개 + 등급. */
+/** 이름 옆: 크리에이터 표시 하나(등급 없음), 아니면 운영자 배지 + 등급. */
 function RowBadges({ role, tier, stageKey, locale }: { role: PageRole | null; tier?: string | null; stageKey?: FanStageKey; locale: AppLocale }) {
+  // 크리에이터(본인 연결 계정)는 등급 없이 크리에이터 표시 하나만 붙는다.
+  if (role === "artist") return <GroupArtistMark locale={locale}/>;
   if (!role && !tier) return null;
-  return <>{role ? <RoleBadge role={role} locale={locale}/> : null}{tier ? <GroupPersonTier tier={tier} stageKey={stageKey} locale={locale}/> : null}</>;
+  return <>{role === "operator" ? <RoleBadge role={role} locale={locale}/> : null}{tier ? <GroupPersonTier tier={tier} stageKey={stageKey} locale={locale}/> : null}</>;
 }
 
 export function GroupMembers({ pageId, locale, member, presentation, inTab = false, onJoin, joinPending = false, joinLabel, rankingsSlug, gaugeAbove = false }: { rankingsSlug?: string | null; /** The caller draws the 찐팬 100 gauge above, outside its own loading state. */ gaugeAbove?: boolean; pageId: string; locale: AppLocale; member: boolean; presentation?: GroupMembersPresentation; inTab?: boolean; onJoin?: () => void; joinPending?: boolean; joinLabel?: string }) {

@@ -147,16 +147,16 @@ export const messages = {
     "ru": "{0} отреагировал(а)"
   },
   "artistTag": {
-    "ja": "認証アーティスト",
-    "zh-Hans": "认证艺人",
-    "zh-Hant": "認證藝人",
-    "es": "Artista verificado",
-    "id": "Artis terverifikasi",
-    "vi": "Nghệ sĩ đã xác minh",
-    "th": "ศิลปินที่ยืนยันแล้ว",
-    "pt": "Artista verificado",
-    "fr": "Artiste vérifié",
-    "ru": "Подтверждённый артист"
+    "ja": "クリエイター",
+    "zh-Hans": "创作者",
+    "zh-Hant": "創作者",
+    "es": "Creador",
+    "id": "Kreator",
+    "vi": "Nhà sáng tạo",
+    "th": "ครีเอเตอร์",
+    "pt": "Criador",
+    "fr": "Créateur",
+    "ru": "Автор"
   },
   "operatorTag": {
     "ja": "運営",

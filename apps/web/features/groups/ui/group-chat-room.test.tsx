@@ -30,6 +30,16 @@ describe("팬페이지 채팅방 대화", () => {
     expect(state.tierAsks.length).toBeGreaterThan(0);
     for (const ref of state.tierAsks) expect(ref).toEqual({ kind: "profile", id: expect.any(String), slug });
   });
+  it("크리에이터 메시지에는 크리에이터 표시 하나만 붙고 등급은 묻지도 그리지도 않는다", async () => {
+    state.request.mockImplementation(async (_url: string, init?: RequestInit) => init?.method === "POST" ? { read: true } : mine(real.readFan, "another-member"));
+    const { container } = render(<GroupChatRoom pageId="page-1" locale="ko" />);
+    await screen.findByText("리허설 사진이에요");
+    const artistIds = new Set(real.readFan.items.filter((item: { artist?: boolean }) => item.artist).map((item: { profileId: string }) => item.profileId));
+    expect(artistIds.size).toBeGreaterThan(0);
+    expect(container.querySelectorAll("[data-fan-tag='artist']").length).toBeGreaterThan(0);
+    for (const tag of container.querySelectorAll("[data-fan-tag='artist']")) expect(tag.textContent).toBe("크리에이터");
+    for (const ref of state.tierAsks as { id: string }[]) expect(artistIds.has(ref.id)).toBe(false);
+  });
   it("읽은 위치 뒤 첫 메시지 앞에 경계선을 두고, 맨 아래를 보고 있으면 마지막 메시지까지 읽음으로 올린다", async () => {
     state.request.mockImplementation(async (_url: string, init?: RequestInit) => init?.method === "POST" ? { read: true } : mine(real.readFan, fan));
     const read = vi.fn(), online = vi.fn();

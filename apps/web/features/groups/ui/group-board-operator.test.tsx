@@ -13,12 +13,13 @@ const detail = { page: { id: "20000000-0000-4000-8000-000000000001", kind: "hobb
 
 afterEach(cleanup);
 
-it("names the operator on a board row, keeps the artist wording first, and leaves other rows plain", () => {
+it("names the operator on a board row, draws the creator tag for an artist, and leaves other rows plain", () => {
   const view = render(<GroupBoard detail={detail} locale="ko" preview />);
   const author = (n: number) => view.container.querySelectorAll("[data-fan-post-row]")[n - 1]!.querySelector("[class*=authorCell]")!.textContent;
   expect(author(1)).toBe("Writer1 · 운영자");
   expect(view.container.querySelector("[data-fan-post-row] [data-edited-mark]")).toHaveTextContent("수정됨");
-  expect(author(2)).toBe("Writer2 · 인증 아티스트");
+  expect(author(2)).toBe("Writer2크리에이터");
+  expect(view.container.querySelectorAll("[data-fan-post-row]")[1]!.querySelectorAll("[data-fan-tag='artist']")).toHaveLength(1);
   expect(author(3)).toBe("Writer3");
   expect(screen.queryAllByText(/운영자/)).toHaveLength(1);
 });

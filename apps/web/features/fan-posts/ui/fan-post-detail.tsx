@@ -2,7 +2,6 @@
 import { MemberAvatar } from "@/features/profile/ui/avatar";
 import { untypedRouter } from "@/lib/navigation/untyped";
 
-import { AuthorTierBadge } from "@/features/rewards/ui/author-tier-badge";
 import { LinkifiedText } from "@/features/content-safety/ui/linkified-text";
 import { ProfileAuthor } from "@/features/group-social/profile-window";
 import { EarnBadgeCorner } from "@/features/dukjil/ui/earn-badge";
@@ -18,6 +17,7 @@ import { EditedMark } from "./edited-mark";
 import { isEdited } from "../domain/edited";
 import {z} from 'zod';
 import { GroupArtistMark } from "@/features/groups/ui/group-artist-mark";
+import { AuthorTierBadge } from "@/features/rewards/ui/author-tier-badge";
 import {CheerReplies} from './cheer-replies';
 import { ArrowLeft } from "lucide-react";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
@@ -151,7 +151,7 @@ function DetailForOwner({ postId, locale, presentation: requestedPresentation, e
       {comments.state.status === "ready" ? <>
         {comments.refreshFailed && online && <p role="status" className={styles.status}>{copy.failed}<button type="button" className={styles.button} onClick={comments.retry}>{copy.retry}</button></p>}
         {!comments.state.data.items.length ? null : <ul className={`${commentStyles.list} ${detailStyles.commentList}`}>{threadComments(comments.state.data.items).map(comment => {
-          const header = (action: ReactNode) => <div className={commentStyles.header}><div className={detailStyles.commentMeta}><MemberAvatar src={comment.author.avatarUrl} size={32} data-artist-avatar={comment.artist || undefined} tier={comment.author.tier} /><span className={detailStyles.commentIdentity}><strong><ProfileAuthor contentRef={{ kind: "fan_post_comment", id: comment.id }} nickname={comment.author.nickname} avatarUrl={comment.author.avatarUrl}>{comment.artist && artistName ? artistName : comment.author.nickname}</ProfileAuthor></strong><AuthorTierBadge tier={comment.author.tier} stageKey={comment.author.stage} locale={locale} /></span>{comment.artist && <GroupArtistMark locale={locale} />}<CommentTime value={comment.createdAt} locale={locale} />{isEdited(comment) && <EditedMark className={detailStyles.editedMark} locale={locale} />}</div><div className={commentStyles.headerAction}>{action}</div></div>;
+          const header = (action: ReactNode) => <div className={commentStyles.header}><div className={detailStyles.commentMeta}><MemberAvatar src={comment.author.avatarUrl} size={32} data-artist-avatar={comment.artist || undefined} tier={comment.author.tier} /><span className={detailStyles.commentIdentity}><strong><ProfileAuthor contentRef={{ kind: "fan_post_comment", id: comment.id }} nickname={comment.author.nickname} avatarUrl={comment.author.avatarUrl}>{comment.artist && artistName ? artistName : comment.author.nickname}</ProfileAuthor></strong>{!comment.artist && <AuthorTierBadge tier={comment.author.tier} stageKey={comment.author.stage} locale={locale} />}</span>{comment.artist && <GroupArtistMark locale={locale} />}<CommentTime value={comment.createdAt} locale={locale} />{isEdited(comment) && <EditedMark className={detailStyles.editedMark} locale={locale} />}</div><div className={commentStyles.headerAction}>{action}</div></div>;
           // Liking or answering one's own comment pays nothing, so only other members' comments carry the badge.
           // Signed in, the +1 is drawn only where the server said the heart or the reply would still pay; signed out, the plain offer.
           const offers = auth.authenticated ? (comments.state.status === "ready" ? comments.state.data.earn : undefined) ?? { like: [], reply: [] } : null;

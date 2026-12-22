@@ -82,7 +82,7 @@ export function FanPostRow({ href, locale, title, thumbnail, notice = false, com
     </div>
     <div className={styles.meta}>
       {source && <Link href={source.href as Route} className={styles.source} title={source.label} data-source-text="">{source.label}</Link>}
-      {author && <span className={styles.authorCell}><span className={styles.author} title={typeof author === "string" ? author : undefined} data-source-text={authorSource === undefined ? "" : undefined} data-source-part={authorSource}>{author}</span><AuthorTierBadge tier={authorTier} stageKey={authorStage} locale={locale} />{authorArtist && <FanTag tone="artist" size="sm">{fanUiText(locale, "artistTag")}</FanTag>}</span>}
+      {author && <span className={styles.authorCell}><span className={styles.author} title={typeof author === "string" ? author : undefined} data-source-text={authorSource === undefined ? "" : undefined} data-source-part={authorSource}>{author}</span>{authorArtist ? <FanTag tone="artist" size="sm">{fanUiText(locale, "artistTag")}</FanTag> : <AuthorTierBadge tier={authorTier} stageKey={authorStage} locale={locale} />}</span>}
       {timeLabel && <time className={styles.time} dateTime={isoTime} suppressHydrationWarning>{timeLabel}</time>}
       {timeLabel && edited && <EditedMark locale={locale} />}
       {density === "board" && (typeof views === "number" && visiblePostViews(views, likes) !== undefined ? <span className={styles.number}>{fanUiText(locale, "viewsLabel", [count(views)])}</span> : <span className={styles.number} data-blank aria-hidden="true" />)}

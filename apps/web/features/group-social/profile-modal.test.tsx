@@ -46,7 +46,7 @@ describe("what the modal shows", () => {
   });
   it("marks a verified artist with the shared tag", () => {
     mock.data = profile({ reach: { dmState: "available", artist: true } }); open();
-    expect(screen.getByText("인증 아티스트")).toBeVisible();
+    expect(screen.getByText("크리에이터")).toBeVisible();
   });
   it("uses the row's name while loading, with no buttons to press yet", () => {
     mock.data = undefined; mock.loading = true; open();
