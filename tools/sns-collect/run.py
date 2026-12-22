@@ -53,19 +53,25 @@ try:
                         log.write(name.upper() + '_FOLLOWERS_OK ' + t + '\n')
                     except Exception as error:
                         log.write(name.upper() + '_COLLECT_' + t + '_' + type(error).__name__ + '\n')
-            # YouTube Shorts (SHORTS-YT-1116): every 6 hours per target; the server reads the official API.
-            for t in targets:
-                shorts = root / ('youtube-shorts-' + t + '.last-success')
-                if shorts.exists() and datetime.datetime.now(datetime.timezone.utc).timestamp() - shorts.stat().st_mtime < 6 * 3600:
+            # The server reads the source itself: YouTube Shorts every 6 hours (SHORTS-YT-1116, official API), fan pages'
+            # official store lists once a day at dawn, 03-07 Korea time (FLENO-SHOP-MIRROR-1218 PRD 4-2, public Cafe24 pages).
+            kst_hour = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).hour
+            for name, hours, window in (('youtube-shorts', 6, None), ('brand-shop', 20, (3, 7))):
+                if window and not window[0] <= kst_hour < window[1]:
                     continue
-                try:
-                    req = urllib.request.Request(host(t).replace('/api/internal/sns-ingest', '/api/internal/youtube-shorts'),
-                        data=b'{}', method='POST', headers={'Authorization': 'Bearer ' + (root / (t + '.secret')).read_text().strip(), 'Content-Type': 'application/json'})
-                    with urllib.request.urlopen(req, timeout=290) as response:
-                        if response.status != 200: raise ValueError('YOUTUBE_SHORTS_FAILED')
-                    shorts.touch()
-                except Exception as error:
-                    log.write('YOUTUBE_SHORTS_' + t + '_' + type(error).__name__ + '\n')
+                for t in targets:
+                    last = root / (name + '-' + t + '.last-success')
+                    if last.exists() and datetime.datetime.now(datetime.timezone.utc).timestamp() - last.stat().st_mtime < hours * 3600:
+                        continue
+                    code = name.upper().replace('-', '_')
+                    try:
+                        req = urllib.request.Request(host(t).replace('/api/internal/sns-ingest', '/api/internal/' + name),
+                            data=b'{}', method='POST', headers={'Authorization': 'Bearer ' + (root / (t + '.secret')).read_text().strip(), 'Content-Type': 'application/json'})
+                        with urllib.request.urlopen(req, timeout=290) as response:
+                            if response.status != 200: raise ValueError(code + '_FAILED')
+                        last.touch()
+                    except Exception as error:
+                        log.write(code + '_' + t + '_' + type(error).__name__ + '\n')
             proc = subprocess.Popen(['node', str(Path(__file__).with_name('collect.aside.mjs'))], env=env,
                                     stdout=log, stderr=log, start_new_session=True)
             try:

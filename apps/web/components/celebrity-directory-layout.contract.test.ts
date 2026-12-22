@@ -41,7 +41,7 @@ describe("celebrity directory compact row layout", () => {
     expect(filterCss).toMatch(/min-height:\s*var\(--fan-chip-height\)/);
     expect(filterCss).toMatch(/font-size:\s*var\(--fan-chip-size\)/);
     expect(filterCss).toMatch(/font-weight:\s*var\(--fan-tab-weight\)/);
-    expect(tokens).toMatch(/--fan-chip-height:\s*36px/);
+    expect(tokens).toMatch(/--fan-chip-height:\s*var\(--min-target\)/);
     expect(tokens).toMatch(/--fan-chip-size:\s*14px/);
     expect(tokens).toMatch(/--fan-tab-weight:\s*700/);
   });

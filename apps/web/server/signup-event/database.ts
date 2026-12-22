@@ -45,10 +45,19 @@ export async function readSignupRaffleStored(database: Pick<DataClient, 'from'>)
     actions: actions.map(row => ({ userId: row.app_user_id, kind: row.kind, sourceId: row.source_id, occurredAt: row.occurred_at })),
   });
 }
-/** Key for the export alias. Derived with its own label so the alias never shares key material with another use. */
+export class SignupRaffleAliasKeyError extends Error {
+  readonly code = 'SIGNUP_RAFFLE_ALIAS_KEY_UNAVAILABLE';
+  constructor() { super('SIGNUP_RAFFLE_ALIAS_KEY_UNAVAILABLE'); this.name = 'SignupRaffleAliasKeyError'; }
+}
+/**
+ * Key for the export alias. Derived with its own label so the alias never shares key material with another use.
+ * The legacy Supabase key is used when an environment still has it, so aliases already exported there do not change.
+ * AWS tasks have no Supabase key, so they use the server request-hash secret that every AWS task is required to carry.
+ */
 export function signupRaffleAliasKey() {
-  const secret = loadServerEnv().SUPABASE_SERVICE_ROLE_KEY;
-  if (!secret) throw new Error('SIGNUP_RAFFLE_ALIAS_KEY_UNAVAILABLE');
+  const env = loadServerEnv();
+  const secret = env.SUPABASE_SERVICE_ROLE_KEY || env.REQUEST_HASH_SECRET;
+  if (!secret) throw new SignupRaffleAliasKeyError();
   return Buffer.from(hkdfSync('sha256', Buffer.from(secret, 'utf8'), Buffer.alloc(0), 'kyaa-signup-raffle-alias-v1', 32));
 }
 const drawRow = z.object({ userId: z.uuid(), entries: z.number().int().positive() }).strict();

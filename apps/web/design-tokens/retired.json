@@ -1,0 +1,25 @@
+{
+  "$description": "지운 토큰. CSS 로 내보내지 않고, 린트(D2·D3)와 /admin/design 이 \"대신 쓸 것\"을 보여 줄 때만 쓴다.",
+  "tokens": [
+    {
+      "name": "--radius-control",
+      "use": "--radius-pill 또는 --radius-small",
+      "lint": "D3"
+    },
+    {
+      "name": "--radius-collection",
+      "use": "--radius-card",
+      "lint": "D3"
+    },
+    {
+      "name": "--radius-hero",
+      "use": "--radius-card 또는 --radius-media",
+      "lint": "D3"
+    },
+    {
+      "name": "--radius-action",
+      "use": "--radius-pill",
+      "lint": "D3"
+    }
+  ]
+}

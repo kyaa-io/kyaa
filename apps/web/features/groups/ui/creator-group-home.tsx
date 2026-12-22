@@ -12,6 +12,7 @@ import {FanTabs,type FanTabItem} from '@/components/fan-ui/fan-tabs';
 import {FanPagination} from '@/components/fan-ui/fan-pagination';
 import {fanLoginHref} from '@/components/login-href';
 import {EarnBadgeCorner} from '@/features/dukjil/ui/earn-badge';
+import {BrandShopPreview} from '@/features/commerce/ui/brand-shop';
 import {CheckinCorner} from '@/features/dukjil/ui/checkin-corner';
 import {FanMissions} from '@/features/dukjil/ui/fan-missions';
 import {JjinfanGauge} from '@/features/rankings/ui/jjinfan-gauge';
@@ -106,6 +107,7 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
   <EventLikeCard slug={celebrity.slug} locale={locale}/>
   {brand&&groupPage&&<GroupBrandHomeEvent pageId={groupPage.id} locale={locale}/>}
   <CreatorMediaPanel onVideoSelect={onVideoSelect} slug={celebrity.slug} locale={locale} channelId={channelId} socialLinks={celebrity.socialLinks} preview/>
+  <BrandShopPreview slug={celebrity.slug} name={celebrity.name} locale={locale}/>
   {!brand&&<BannerSlot slot='fanpage_below_gallery' locale={locale}/>}
   <CreatorCommerceHome slug={celebrity.slug} locale={locale}/>
   {<section className={homeStyles.stories}>

@@ -1,0 +1,37 @@
+{
+  "$description": "움직임 길이와 곡선.",
+  "motion": {
+    "fast": {
+      "$value": "150ms",
+      "$type": "duration"
+    },
+    "slow": {
+      "$value": "200ms",
+      "$type": "duration"
+    },
+    "control": {
+      "$value": "160ms",
+      "$type": "duration"
+    },
+    "layout": {
+      "$value": "240ms",
+      "$type": "duration"
+    },
+    "easing": {
+      "$value": "cubic-bezier(.2, 0, 0, 1)",
+      "$type": "cubicBezier"
+    },
+    "reward": {
+      "$value": "600ms",
+      "$type": "duration"
+    },
+    "count": {
+      "$value": "400ms",
+      "$type": "duration"
+    },
+    "exit": {
+      "$value": "120ms",
+      "$type": "duration"
+    }
+  }
+}

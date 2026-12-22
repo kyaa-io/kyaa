@@ -27,6 +27,8 @@ import { ReactionAction } from "@/features/reaction/ui/reaction-action";
 import { GroupShell } from "./group-shell";
 import { groupTabItems } from "./group-tab-links";
 import { useChatUnread } from "./use-chat-unread";
+import { useHasBrandShop } from "@/features/commerce/ui/use-brand-shop";
+import { shopCopy } from "@/features/commerce/ui/shop-copy";
 import { fanCommunitySchema } from "@/features/fanpage/domain/fan-community";
 import { useCommunityResource } from "@/features/fanpage/ui/use-community-resource";
 
@@ -42,6 +44,9 @@ function useTabs(): FanTabItem[] {
   const fanNavigation = usesFanPageNavigation(g.kind, g.routeSlug ?? g.page?.slug);
   const items = groupTabItems(g.locale, !hideMembers && !fanNavigation, fanNavigation);
   if (g.routeSlug !== null) items.splice(2, 0, { key: "proofs", label: fanNavigation ? <ProofTabLabel label={proofTab[g.locale]} locale={g.locale} /> : g.locale === "ko" ? "인증" : "Proofs" });
+  // 공식몰을 미러링하는 팬페이지만 '상품' 탭을 맨 끝에 둔다(FLENO-SHOP-MIRROR-1218). 서버가 읽은 상품이 있을 때만 그린다.
+  const shop = useHasBrandShop(g.routeSlug);
+  if (shop) items.push({ key: "shop", label: shopCopy(g.locale).tab });
   // 채팅방 탭 이름 옆에 안 읽은 메시지 수. 채팅방을 보고 있는 동안에는 묻지 않는다.
   const unread = useChatUnread(fanNavigation && g.activeTab !== "rooms" ? g.page?.id ?? null : null);
   return items.map((item) => ({ ...item, ...(item.key === "rooms" && unread ? { count: unread } : {}), href: g.hrefFor(item.key), onSelect: () => g.selectTab(item.key), onPreload: () => g.preloadTab(item.key) }));

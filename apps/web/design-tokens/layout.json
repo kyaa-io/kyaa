@@ -1,0 +1,119 @@
+{
+  "$description": "틀 폭·안쪽 여백·누르는 영역·초점 선.",
+  "font": {
+    "chemi-dot": {
+      "$value": "\"Galmuri11\", \"Pretendard Variable\", Pretendard, sans-serif",
+      "$type": "fontFamily",
+      "$description": "케미 최애 런(DESIGN.md 케미 최애 런): 도트 글꼴·큰 점수·판 덮개·최애 고르기 칸 색. 이 게임 화면에서만 쓴다.",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    }
+  },
+  "chemi": {
+    "dot-1": {
+      "$value": "1px",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "dot-2": {
+      "$value": "2px",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    },
+    "dot-3": {
+      "$value": "3px",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "chemi"
+        }
+      }
+    }
+  },
+  "home": {
+    "shorts-rail-width": {
+      "$value": "176px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "media": {
+            "48rem": "232px"
+          },
+          "scope": "home"
+        }
+      }
+    }
+  },
+  "min": {
+    "target": {
+      "$value": "44px",
+      "$type": "dimension"
+    }
+  },
+  "focus": {
+    "width": {
+      "$value": "3px",
+      "$type": "dimension"
+    },
+    "offset": {
+      "$value": "3px",
+      "$type": "dimension"
+    }
+  },
+  "shell": {
+    "max-width": {
+      "$value": "1440px",
+      "$type": "dimension",
+      "$description": "틀 폭: 머리글·본문·바닥글이 같은 최대 폭과 옆 여백을 쓴다(DESIGN.md Grid & Container)."
+    },
+    "inset": {
+      "$value": "16px",
+      "$type": "dimension",
+      "$extensions": {
+        "io.kyaa": {
+          "media": {
+            "48rem": "32px",
+            "80rem": "40px"
+          }
+        }
+      }
+    }
+  },
+  "rail": {
+    "narrow": {
+      "$value": "288px",
+      "$type": "dimension",
+      "$description": "반응형 체계(DESIGN.md \"Responsive system\" R1~R12): 구간 <768 / 768~1023 / 1024~1279 / >=1280, 새 CSS 는 48rem·64rem·80rem 범위 문법만."
+    },
+    "md": {
+      "$value": "360px",
+      "$type": "dimension"
+    },
+    "wide": {
+      "$value": "var(--rail-md)",
+      "$type": "dimension"
+    }
+  },
+  "band": {
+    "read": {
+      "$value": "720px",
+      "$type": "dimension"
+    },
+    "list": {
+      "$value": "920px",
+      "$type": "dimension"
+    },
+    "full": {
+      "$value": "1440px",
+      "$type": "dimension"
+    }
+  }
+}

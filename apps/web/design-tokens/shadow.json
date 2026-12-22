@@ -1,0 +1,17 @@
+{
+  "$description": "그림자. 띄운 층(--shadow-overlay)과 대화상자만.",
+  "shadow": {
+    "overlay": {
+      "$value": "0 8px 24px rgb(0 0 0 / 8%)",
+      "$type": "shadow"
+    },
+    "card-soft": {
+      "$value": "0 1px 3px rgb(0 0 0 / 6%)",
+      "$type": "shadow"
+    },
+    "dialog": {
+      "$value": "0 16px 48px rgb(0 0 0 / 16%)",
+      "$type": "shadow"
+    }
+  }
+}
