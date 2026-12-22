@@ -61,7 +61,7 @@
 @keyframes waveSteam { from { transform: translateY(var(--space-1)); opacity: .4; } to { transform: translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .tubeFill { transition: none; }
-  .thermometer[data-heat="hot"] .steam path, .thermometer[data-heat="boil"] .steam path { animation: none; }
+  .thermometer[data-heat] .steam path:nth-child(n) { animation: none; }
 }
 
 .likeBar { position: fixed; z-index: var(--z-bottom-nav); inset-inline: 0; bottom: calc(var(--space-16) + env(safe-area-inset-bottom)); box-sizing: border-box; padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-line-subtle); background: var(--color-canvas); }
