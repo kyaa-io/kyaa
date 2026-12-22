@@ -154,7 +154,7 @@ describe("Round 1 of kyaa wave is for its participants only (12/23)", () => {
   const full = { likeCount: 7, fanCount: 40, publicFanCount: 3, fans: [{ profileId: user, nickname: "participant", avatarUrl: null }] };
   // The reads the round 1 meeting home and the brand home gallery make: like count, photos and videos, official notices, home thread comments and the notice attachments.
   const roundOneReads = [
-    `${base}/fans?locale=ko`, `${base}/media?locale=ko`, `${base}/youtube`, `${base}/instagram`, `${base}/chzzk`,
+    `${base}/media?locale=ko`, `${base}/youtube`, `${base}/instagram`, `${base}/chzzk`,
     `${base}/feed?locale=ko&source=official&news=notice&limit=20`, `${base}/notices/wave-home-cheer/comments?locale=ko&limit=20`,
     `/api/content-assets/${user}`, `/api/content-assets/${user}?size=thumbnail`, `/api/public/notice-media/${user}?variant=thumbnail`,
   ];
@@ -176,6 +176,22 @@ describe("Round 1 of kyaa wave is for its participants only (12/23)", () => {
     const response = await run(request(path));
     expect(response.status).toBe(200); expect(handler).toHaveBeenCalledTimes(1);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+  it("gives a guest and a signed-in non-participant only the like count of fans (the brand home header)", async () => {
+    const { deps } = setup();
+    const handler = vi.fn(async (_request: Request) => Response.json(full, { headers: { "content-length": "999" } }));
+    const guarded = withWaveAccess(handler, () => deps);
+    const guest = await guarded(request(`${base}/fans?locale=ko`, ""));
+    expect(guest.status).toBe(200); expect(await guest.json()).toEqual({ likeCount: 7, fanCount: 0, publicFanCount: 0, fans: [] });
+    expect(guest.headers.get("cache-control")).toBe("private, no-store");
+    deps.rpc.mockImplementation(async (name: string) => name === "is_kyaa_wave_resource" ? true : { participation: null });
+    expect(await (await guarded(request(`${base}/fans`))).json()).toEqual({ likeCount: 7, fanCount: 0, publicFanCount: 0, fans: [] });
+    deps.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "invalid"));
+    expect(await (await guarded(request(`${base}/fans`))).json()).toEqual({ likeCount: 7, fanCount: 0, publicFanCount: 0, fans: [] });
+  });
+  it.each(["POST", "PUT", "DELETE", "HEAD"])("keeps %s of fans behind check-in", async method => {
+    const { handler, run } = setup();
+    expect((await run(request(`${base}/fans`, "", method))).status).toBe(401); expect(handler).not.toHaveBeenCalled();
   });
   it("gives a checked-in participant the whole fans answer", async () => {
     const { deps } = setup();

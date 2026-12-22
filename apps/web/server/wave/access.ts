@@ -13,8 +13,22 @@ const resources: Record<string, string> = {
   missions: "live_mission", "quiz-attempts": "quiz_attempt", "live-events": "live_event", "live-submissions": "live_submission",
 };
 
-// Every Wave read and write is for checked-in participants of round 1 (12/23: the round 1 meeting home is a private event's record, so nothing of it is public).
-// Round 2 lives on its own home notice (`/api/notices/kyaa-wave-volunteer-2`), which is not a Wave resource.
+// Every Wave read and write is for checked-in participants of round 1 (12/23: the round 1 meeting home is a private event's record, so none of it is public).
+// Round 2 lives on its own home notice (`/api/notices/kyaa-wave-volunteer-2`), which is not a Wave resource. The one exception is the page's like count, the
+// number in the brand home's header: anyone reads `fans`, but a reader who has not checked in gets only that count, with no names or photos.
+function likeCountRead(request: Request): boolean {
+  if (request.method !== "GET") return false;
+  const parts = new URL(request.url).pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  return parts.length === 4 && parts[0] === "api" && parts[1] === "celebrities" && parts[2] === WAVE_SLUG && parts[3] === "fans";
+}
+
+async function checkedIn(request: Request, getDependencies: () => Promise<Dependencies>): Promise<boolean> {
+  if (!request.headers.get("authorization")) return false;
+  try {
+    const { appUserId } = await (await getDependencies()).authorize(request.headers.get("authorization"));
+    return Boolean(participationResponseSchema.parse(await (await getDependencies()).rpc("read_owned_kyaa_wave_participation", { p_app_user_id: appUserId })).participation);
+  } catch { return false; }
+}
 
 class WaveBodyLimitError extends Error {}
 function boundedBody(request: Request, maximum: number): Response {
@@ -66,6 +80,16 @@ function privateResponse(response: Response): Response {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+/** The `fans` answer for a reader who is not checked in: the like count, with no fan counts and no names or photos. */
+async function likesOnly(response: Response): Promise<Response> {
+  if (!response.ok) return response;
+  const body: unknown = await response.json();
+  const likeCount = typeof body === "object" && body !== null && "likeCount" in body && typeof body.likeCount === "number" ? body.likeCount : 0;
+  const headers = new Headers(response.headers);
+  headers.delete("content-length"); headers.delete("content-encoding"); headers.delete("etag");
+  return Response.json({ likeCount, fanCount: 0, publicFanCount: 0, fans: [] }, { status: response.status, headers });
+}
+
 export function withWaveAccess<A extends unknown[]>(handler: (...args: A) => Promise<Response>, dependencies: () => Dependencies | Promise<Dependencies> = async () => {
   const { createFanpageDependencies } = await import("@/server/fanpage/dependencies");
   return createFanpageDependencies();
@@ -83,6 +107,11 @@ export function withWaveAccess<A extends unknown[]>(handler: (...args: A) => Pro
         await authorizeAdmin(request.headers.get("authorization"), crypto.randomUUID());
       } else {
         if (!await waveRequest(request, getDependencies)) return handler(...args);
+        if (likeCountRead(request)) {
+          const participant = await checkedIn(request, getDependencies);
+          const original = await handler(...args);
+          return privateResponse(participant ? original : await likesOnly(original));
+        }
         if (!request.headers.get("authorization")) return failure("UNAUTHENTICATED", 401);
         const { appUserId } = await (await getDependencies()).authorize(request.headers.get("authorization"));
         const receipt = participationResponseSchema.parse(await (await getDependencies()).rpc("read_owned_kyaa_wave_participation", { p_app_user_id: appUserId }));
