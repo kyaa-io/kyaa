@@ -5,7 +5,7 @@ import { GroupArtistMark } from "./group-artist-mark";
 describe("GroupArtistMark", () => {
   it("shows the verified artist wording with a hidden icon", () => {
     const { container } = render(<GroupArtistMark locale="ko" />);
-    expect(screen.getByText("인증 아티스트")).toBeTruthy();
+    expect(screen.getByText("크리에이터")).toBeTruthy();
     expect(container.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
     expect(container.querySelector("[data-fan-tag='artist']")).toBeTruthy();
   });

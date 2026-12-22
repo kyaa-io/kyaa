@@ -39,7 +39,7 @@ describe("GroupOperatorMark", () => {
     render(<GroupPostComments pageId="66666666-6666-4666-8666-666666666666" postId="77777777-7777-4777-8777-777777777777" locale="ko" canWrite />);
     const rowOf = (name: string) => screen.getByText(name).closest("div")!;
     expect(within(rowOf("방장")).getByText("운영자")).toHaveAttribute("data-fan-tag", "neutral");
-    expect(within(rowOf("별")).getByText("인증 아티스트")).toBeTruthy();
+    expect(within(rowOf("별")).getByText("크리에이터")).toBeTruthy();
     expect(within(rowOf("별")).queryByText("운영자")).toBeNull();
     expect(within(rowOf("하늘")).queryByText("운영자")).toBeNull();
   });

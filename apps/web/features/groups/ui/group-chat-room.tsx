@@ -10,7 +10,7 @@ import { FanIconButton } from "@/components/fan-ui/fan-icon-button";
 import { ArrowDown, ImagePlus, MoreHorizontal, X } from "@/components/fan-ui/fan-icons";
 import { FanMenu } from "@/components/fan-ui/fan-menu";
 import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
-import { FanTag } from "@/components/fan-ui/fan-tag";
+import { GroupArtistMark } from "./group-artist-mark";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { showFanToast } from "@/components/fan-ui/fan-toast";
 import { celebrateReward } from "@/components/fan-ui/reward-celebration";
@@ -247,7 +247,7 @@ export function GroupChatRoom({ pageId, slug, locale, onOnlineCount }: { pageId:
                 {item.nickname.trim() && !item.artist
                   ? <FanAction variant="text" className={styles.profile} ariaLabel={`${item.nickname} ${rankingsText(locale, "rkViewProfile")}`} onClick={() => setPerson({ profileId: item.profileId, nickname: item.nickname, avatarUrl: item.avatarUrl ?? null, pageId })}>{identity}</FanAction>
                   : <span className={styles.identity}>{identity}</span>}
-                {item.artist && <FanTag tone="artist">{c.creator}</FanTag>}
+                {item.artist && <GroupArtistMark locale={locale} />}
               </div>}
               <div className={styles.bubbleRow}>
                 <div className={styles.bubble}

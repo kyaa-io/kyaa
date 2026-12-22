@@ -1,0 +1,16 @@
+{
+  "changes": [
+    "kyaa wave 2회 모임의 좋아요 온도에서 '목표 100도' 문구와 100도에서 끝나는 막대를 없앴어요. 좋아요가 늘면 온도가 계속 올라가고, 온도계 관은 끝이 열려 있어 어떤 숫자에서도 가득 찬 모습이 되지 않아요.",
+    "100도부터 하트와 막대 색이 진해지고 하트 위로 김이 한 줄, 1,000도부터 세 줄 올라와요. 움직임 줄이기를 켜면 김은 멈춰 있어요.",
+    "좋아요 한 번이 1도인 것, 좋아요를 누르는 방법, 후원 문장은 그대로예요.",
+    "사진은 수정 전 82도(휴대폰·PC), 수정 후 1,000도(휴대폰·PC) 순서예요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/kyaa-wave-fanpage",
+  "images": [
+    "release-notes/images/wave-heat-no-goal-1223-before-390.png",
+    "release-notes/images/wave-heat-no-goal-1223-before-1440.png",
+    "release-notes/images/wave-heat-no-goal-1223-after-390.png",
+    "release-notes/images/wave-heat-no-goal-1223-after-1440.png"
+  ]
+}
