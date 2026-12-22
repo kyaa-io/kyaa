@@ -94,3 +94,31 @@ describe("home banner is one link (user 11/29)", () => {
       .toBe(`${bannerFixture.desktopImage.width} / ${bannerFixture.desktopImage.height}`);
   });
 });
+
+describe("slot-wide desktop artwork (WAVE-R2-BANNER-FRAMING-R3-1222)", () => {
+  const heroCss = readFileSync("components/home-entry-cards/home-hero-banner.module.css", "utf8");
+  const wide = { ...bannerFixture, category: "event" as const, desktopImage: { ...bannerFixture.desktopImage, width: 3200, height: 800 } };
+
+  it("fills the whole slot with a 4:1 original and leaves 2:1 originals in the right-column box", () => {
+    const { container, rerender } = render(<ManagedHomeBanner banner={wide} locale="ko" />);
+    expect(container.querySelector("[data-home-hero-banner]")).toHaveAttribute("data-wide-art", "true");
+    expect(container.querySelector("[data-managed-home-banner]")).toHaveAttribute("data-wide-art", "true");
+    rerender(<ManagedHomeBanner banner={{ ...wide, desktopImage: { ...wide.desktopImage, width: 1600, height: 810 } }} locale="ko" />);
+    expect(container.querySelector("[data-home-hero-banner]")).not.toHaveAttribute("data-wide-art");
+    // 3.43:1 (Elle) stays in the box: the threshold sits above it.
+    rerender(<ManagedHomeBanner banner={{ ...wide, desktopImage: { ...wide.desktopImage, width: 2400, height: 700 } }} locale="ko" />);
+    expect(container.querySelector("[data-home-hero-banner]")).not.toHaveAttribute("data-wide-art");
+  });
+
+  it("never wide-fills a full-bleed slide", () => {
+    const { container } = render(<ManagedHomeBanner banner={wide} locale="ko" fullBleed />);
+    expect(container.querySelector("[data-home-hero-banner]")).not.toHaveAttribute("data-wide-art");
+  });
+
+  it("overrides the box rule after it, from 768px, with cover anchored right", () => {
+    const rule = '.banner[data-wide-art][data-kind] :is(.image, .fullImage) { inset: 0; width: 100%; height: 100%; }';
+    expect(heroCss).toContain(rule);
+    expect(heroCss.indexOf(rule)).toBeGreaterThan(heroCss.indexOf(".mobileBackdrop::before {"));
+    expect(css).toContain('.root[data-wide-art] [data-home-hero-banner]:is([data-kind="live"], [data-kind="mission"], [data-kind="raffle"]) :is(.artwork img) { object-fit: cover; object-position: right center; }');
+  });
+});
