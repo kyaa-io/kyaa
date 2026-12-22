@@ -25,8 +25,8 @@
 
 .rail { display: contents; }
 .like { order: 2; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-4); }
-/* Round 2 like card: the label, then the meter (degrees on the left and the goal on the right on one bottom line, the side-laid heart thermometer under
-   both). The meter and the failed-read message share one grid cell, so loading, ready and failed draw the same card height. */
+/* Round 2 like card: the label, then the meter (the degrees, the side-laid heart thermometer under them, no goal). The meter and the failed-read message share
+   one grid cell, so loading, ready and failed draw the same card height. */
 .likeBody { display: flex; flex-direction: column; gap: var(--space-1); }
 .likeValue { display: grid; }
 .likeMeter, .likeFailed { grid-area: 1 / 1; min-width: 0; }
@@ -39,19 +39,29 @@
 .degreesSlot > * { grid-area: 1 / 1; }
 .degrees { display: inline-flex; align-items: baseline; gap: var(--space-1); color: var(--color-accent-ink); }
 .degrees[data-placeholder] { visibility: hidden; }
-.goal { flex: none; }
 .likeAction { display: flex; }
 .likeAction > * { flex: 1; }
 .likeError { color: var(--color-error); }
 .donation { margin: 0; overflow-wrap: anywhere; }
-/* The tube starts at the heart's centre (16 = half the bulb) and runs to the card edge. The fill's right end sits at 16 + (tube - 16) x value, so 0 is hidden
-   under the heart and every degree above it shows past the heart; it slides by translate so its rounded end is never squeezed. */
-.thermometer { position: relative; display: flex; align-items: center; height: var(--space-8); }
-.tube { position: absolute; inset-inline: var(--space-4) 0; box-sizing: border-box; height: var(--space-3); overflow: hidden; border: 1px solid var(--color-accent-line); border-radius: var(--radius-pill); background: var(--color-accent-soft); }
-.tubeFill { position: absolute; inset: 0; border-radius: inherit; background: var(--color-accent); transform: translateX(calc((1 - var(--wave-temperature, 0)) * (var(--space-4) - 100%))); transition: transform var(--motion-slow) var(--motion-easing); }
-.bulb { position: relative; flex: none; width: var(--space-8); height: var(--space-8); fill: var(--color-accent); }
+/* The heart is the bulb of a thermometer laid on its side. The tube starts at the heart's centre (16 = half the bulb) and runs out through the card's right edge: it
+   has no end cap and no goal. The fill's right end sits at 16 + (tube - 16) x value, so 0 is hidden under the heart; it slides by translate so its rounded end is
+   never squeezed. The bulb's box is 32 x 42: the lower 29 is the heart, the top 12 holds the steam, which shows from 100 degrees (one wisp) and 1,000 (three). */
+.thermometer { position: relative; display: flex; align-items: flex-end; }
+.tube { position: absolute; bottom: var(--space-2); inset-inline: var(--space-4) calc(var(--fan-card-pad) * -1); box-sizing: border-box; height: var(--space-3); overflow: hidden; border: 1px solid var(--color-accent-line); border-inline-end-width: 0; border-start-start-radius: var(--radius-pill); border-end-start-radius: var(--radius-pill); background: var(--color-accent-soft); }
+.tubeFill { position: absolute; inset: 0; border-radius: var(--radius-pill); background: var(--color-accent); transform: translateX(calc((1 - var(--wave-temperature, 0)) * (var(--space-4) - 100%))); transition: transform var(--motion-slow) var(--motion-easing); }
+.bulb { position: relative; flex: none; width: var(--space-8); aspect-ratio: 32 / 42; overflow: visible; }
+.bulbHeart { fill: var(--color-accent); }
+.thermometer[data-heat="hot"] .tubeFill, .thermometer[data-heat="boil"] .tubeFill { background: var(--color-accent-ink); }
+.thermometer[data-heat="hot"] .bulbHeart, .thermometer[data-heat="boil"] .bulbHeart { fill: var(--color-accent-ink); }
+.steam { fill: none; stroke: var(--color-accent-ink); stroke-width: 2; stroke-linecap: round; }
+.steam path { opacity: 0; }
+.thermometer[data-heat="hot"] .steam path:nth-child(2), .thermometer[data-heat="boil"] .steam path { opacity: 1; animation: waveSteam var(--motion-reward) var(--motion-easing) 5 alternate; }
+.thermometer[data-heat="boil"] .steam path:nth-child(1) { animation-delay: calc(var(--motion-reward) / -3); }
+.thermometer[data-heat="boil"] .steam path:nth-child(3) { animation-delay: calc(var(--motion-reward) / -1.5); }
+@keyframes waveSteam { from { transform: translateY(var(--space-1)); opacity: .4; } to { transform: translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .tubeFill { transition: none; }
+  .thermometer[data-heat="hot"] .steam path, .thermometer[data-heat="boil"] .steam path { animation: none; }
 }
 
 .likeBar { position: fixed; z-index: var(--z-bottom-nav); inset-inline: 0; bottom: calc(var(--space-16) + env(safe-area-inset-bottom)); box-sizing: border-box; padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-line-subtle); background: var(--color-canvas); }
