@@ -30,7 +30,7 @@ describe("copy", () => {
 
 describe("FanTag", () => {
   it("draws the artist check and no other leading icon", () => {
-    const { container, rerender } = render(<FanTag tone="artist">인증 아티스트</FanTag>);
+    const { container, rerender } = render(<FanTag tone="artist">크리에이터</FanTag>);
     expect(container.querySelector("svg")).toBeInTheDocument();
     rerender(<FanTag tone="neutral">브랜드</FanTag>);
     expect(container.querySelector("svg")).toBeNull();
@@ -176,7 +176,7 @@ describe("FanPostRow", () => {
   it("puts the verified artist tag next to the author, not inside the name", () => {
     render(<FanPostRow href="/p/1" locale="ko" title="글" author="엘리나" authorArtist density="home" />);
     expect(screen.getByText("엘리나")).toHaveTextContent(/^엘리나$/);
-    expect(screen.getByText("인증 아티스트")).toHaveAttribute("data-fan-tag", "artist");
+    expect(screen.getByText("크리에이터")).toHaveAttribute("data-fan-tag", "artist");
   });
 });
 

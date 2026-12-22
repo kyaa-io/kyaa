@@ -12,7 +12,7 @@ export const fanUiSource = {
   presenceNow: { ko: "지금 접속 {0}", en: "Online now {0}" },
   presenceToday: { ko: "오늘 방문 {0}", en: "Today {0}" },
   noticeTag: { ko: "공지", en: "Notice" },
-  artistTag: { ko: "인증 아티스트", en: "Verified artist" },
+  artistTag: { ko: "크리에이터", en: "Creator" },
   operatorTag: { ko: "운영자", en: "Operator" },
   commentsLabel: { ko: "댓글 {0}", en: "{0} comments" },
   viewsLabel: { ko: "조회 {0}", en: "{0} views" },

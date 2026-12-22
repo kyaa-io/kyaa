@@ -114,9 +114,9 @@ describe("NoticeCommentManager pagination", () => {
     ], nextCursor: null }) }) as Response));
     render(<NoticeCommentManager />);
     const official = (await screen.findByText("공식 인사")).closest("article")!;
-    expect(official.querySelector("header")).toHaveTextContent("앙상블 패치워크인증 아티스트slowafternoon");
+    expect(official.querySelector("header")).toHaveTextContent("앙상블 패치워크크리에이터slowafternoon");
     const personal = screen.getByText("팬 인사").closest("article")!;
     expect(personal.querySelector("header strong")).toHaveTextContent("크크크");
-    expect(personal).not.toHaveTextContent("인증 아티스트");
+    expect(personal).not.toHaveTextContent("크리에이터");
   });
 });

@@ -180,7 +180,7 @@ it('keeps a failed room draft and reuses its request key on retry',async()=>{
 
 it('renders server-provided artist identity and room participants',async()=>{
  vi.stubGlobal('fetch',vi.fn(async(url:string)=>Response.json(url.endsWith('/rooms')?{items:[{id:page.id,name:'함께하는 방',minimumTier:'Gold',status:'open',canEnter:true}]}:{items:[{id:page.id,profileId:page.id,nickname:'아티스트',body:'함께해요',createdAt:'2026-11-01T10:00:00Z',artist:true,avatarUrl:'/images/avatars/star-pink.webp'}],participants:[{profileId:page.id,nickname:'하늘',avatarUrl:null,tier:'Gold'}]})));
- render(<GroupRoomsPanel pageId={page.id} locale='ko'/>);fireEvent.click(await screen.findByRole('button',{name:/함께하는 방/}));await screen.findByText('인증 아티스트');expect(screen.getByRole('heading',{name:'참여 팬'})).toBeInTheDocument();expect(screen.getByRole('link',{name:/하늘/})).toHaveAttribute('href',`/my/friends?locale=ko&profileId=${page.id}`);
+ render(<GroupRoomsPanel pageId={page.id} locale='ko'/>);fireEvent.click(await screen.findByRole('button',{name:/함께하는 방/}));await screen.findByText('크리에이터');expect(screen.getByRole('heading',{name:'참여 팬'})).toBeInTheDocument();expect(screen.getByRole('link',{name:/하늘/})).toHaveAttribute('href',`/my/friends?locale=ko&profileId=${page.id}`);
 });
 
 it.each([{status:'readonly',canSend:true,shown:true},{status:'readonly',canSend:false,shown:false},{status:'readonly',canSend:undefined,shown:false},{status:'open',canSend:false,shown:false},{status:'open',canSend:undefined,shown:true}])('uses current room permission $status/$canSend',async({status,canSend,shown})=>{

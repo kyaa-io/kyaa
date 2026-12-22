@@ -33,7 +33,7 @@ for (const w of [390, 1440]) for (const view of ['board', 'detail', 'members']) 
     return json({ items: [], nextCursor: null }); });
   await page.goto(`http://127.0.0.1:4190/?view=${view === 'detail' ? 'board' : view}${view === 'detail' ? '&post=' + uu(3) : ''}`); await page.waitForTimeout(1500);
   await page.screenshot({ path: path.join(out, `${view}-${w}.png`), fullPage: true });
-  const geo = await page.evaluate(() => { const marks = [...document.querySelectorAll('span')].filter(e => e.textContent === '인증 아티스트'); const r = marks.map(e => { const b = e.getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), clipped: b.right > innerWidth || e.scrollWidth > e.clientWidth + 1 }; }); return { marks: marks.length, anyClipped: r.some(x => x.clipped), docSW: document.documentElement.scrollWidth, vw: innerWidth }; });
+  const geo = await page.evaluate(() => { const marks = [...document.querySelectorAll('span')].filter(e => e.textContent === '크리에이터'); const r = marks.map(e => { const b = e.getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), clipped: b.right > innerWidth || e.scrollWidth > e.clientWidth + 1 }; }); return { marks: marks.length, anyClipped: r.some(x => x.clipped), docSW: document.documentElement.scrollWidth, vw: innerWidth }; });
   results.push({ view, w, errs, ...geo }); await ctx.close();
 }
 console.log(JSON.stringify(results));

@@ -81,8 +81,8 @@ describe("comment author name", () => {
       { id: "22222222-2222-4222-8222-222222222222", body: "팬 인사", nickname: "개인닉", avatarUrl: "/avatar.png", createdAt: "2026-11-22T00:00:00Z", isOwner: false, isOfficial: false, artist: false },
     ];
     render(<NoticeComments slug="ensemble-patchwork" noticeSlug="walk" locale="ko" />);
-    expect(screen.getAllByText("인증 아티스트")).toHaveLength(1);
-    expect(screen.getByText("앙상블 패치워크").parentElement).toHaveTextContent("인증 아티스트");
-    expect(screen.getByText("개인닉").parentElement).not.toHaveTextContent("인증 아티스트");
+    expect(screen.getAllByText("크리에이터")).toHaveLength(1);
+    expect(screen.getByText("앙상블 패치워크").parentElement).toHaveTextContent("크리에이터");
+    expect(screen.getByText("개인닉").parentElement).not.toHaveTextContent("크리에이터");
   });
 });

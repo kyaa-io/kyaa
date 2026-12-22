@@ -1,17 +1,17 @@
 import type { AppLocale } from "@/i18n/locales";
 import styles from "./role-badge.module.css";
 
-/** 글·댓글·팬 목록 행의 역할 배지 1종(피드백 I ⑤): 아티스트·운영자만. 흰 바탕 + 1px 테두리 텍스트 칩(H6). 공통 승격 후보. */
+/** 글·댓글·팬 목록 행의 역할 배지(피드백 I ⑤): 운영자만. 아티스트(크리에이터)는 `GroupArtistMark` 하나로 그린다. 흰 바탕 + 1px 테두리 텍스트 칩(H6). 공통 승격 후보. */
 export type PageRole = "artist" | "operator";
 
-const labels: Record<AppLocale, Record<PageRole, string>> = {
-  ko: { artist: "아티스트", operator: "운영자" }, get mn() { return this.en; }, en: { artist: "Artist", operator: "Operator" }, ja: { artist: "アーティスト", operator: "運営" },
-  "zh-Hans": { artist: "艺人", operator: "运营" }, "zh-Hant": { artist: "藝人", operator: "營運" }, es: { artist: "Artista", operator: "Equipo" },
-  id: { artist: "Artis", operator: "Pengelola" }, vi: { artist: "Nghệ sĩ", operator: "Quản lý" }, th: { artist: "ศิลปิน", operator: "ผู้ดูแล" },
-  pt: { artist: "Artista", operator: "Equipe" }, fr: { artist: "Artiste", operator: "Équipe" }, ru: { artist: "Артист", operator: "Команда" },
+const labels: Record<AppLocale, Record<"operator", string>> = {
+  ko: { operator: "운영자" }, get mn() { return this.en; }, en: { operator: "Operator" }, ja: { operator: "運営" },
+  "zh-Hans": { operator: "运营" }, "zh-Hant": { operator: "營運" }, es: { operator: "Equipo" },
+  id: { operator: "Pengelola" }, vi: { operator: "Quản lý" }, th: { operator: "ผู้ดูแล" },
+  pt: { operator: "Equipe" }, fr: { operator: "Équipe" }, ru: { operator: "Команда" },
 };
 
-export function pageRoleLabel(locale: AppLocale, role: PageRole) {
+export function pageRoleLabel(locale: AppLocale, role: "operator") {
   return (labels[locale] ?? labels.en)[role];
 }
 
@@ -21,6 +21,6 @@ export function pageRoleOf(input: { profileId: string; role?: "owner" | "manager
   return input.role === "owner" || input.role === "manager" ? "operator" : null;
 }
 
-export function RoleBadge({ role, locale }: { role: PageRole; locale: AppLocale }) {
+export function RoleBadge({ role, locale }: { role: "operator"; locale: AppLocale }) {
   return <span className={styles.badge} data-role-badge={role}>{pageRoleLabel(locale, role)}</span>;
 }

@@ -44,7 +44,7 @@ it("tells a finished comment mission by a toast only when the reply response car
 it("shows the artist mark only for replies the server marks as artist", () => {
  const reply = (id: string, nickname: string, artist?: boolean) => ({ id, nickname, avatarUrl: "/a.png", body: "hi", createdAt: "2026-11-05T00:00:00Z", isOwner: false, ...(artist === undefined ? {} : { artist }) });
  mocks.replies = [reply("r1", "아티스트", true), reply("r2", "팬", false), reply("r3", "손님")];
- try { show(); expect(screen.getAllByText("인증 아티스트")).toHaveLength(1); expect(screen.getByText("아티스트").parentElement).toHaveTextContent("인증 아티스트"); expect(screen.getByText("팬").parentElement).not.toHaveTextContent("인증 아티스트"); expect(screen.getByText("손님").parentElement).not.toHaveTextContent("인증 아티스트"); } finally { mocks.replies = []; }
+ try { show(); expect(screen.getAllByText("크리에이터")).toHaveLength(1); expect(screen.getByText("아티스트").parentElement).toHaveTextContent("크리에이터"); expect(screen.getByText("팬").parentElement).not.toHaveTextContent("크리에이터"); expect(screen.getByText("손님").parentElement).not.toHaveTextContent("크리에이터"); } finally { mocks.replies = []; }
 });
 
 it("on the cheer's own page, puts the comment box first in the same comment area as a post", () => {
