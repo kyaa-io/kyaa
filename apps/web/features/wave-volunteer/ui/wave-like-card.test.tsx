@@ -8,21 +8,43 @@ vi.mock("@/components/byus-session-provider", () => ({ useByUsSession: () => ({ 
 vi.mock("@/features/fanpage/ui/use-community-resource", () => ({ useCommunityResource: () => ({ state: state.status === "ready" ? { status: "ready", data: state.participation } : { status: state.status }, retry: vi.fn() }) }));
 vi.mock("@/features/content-safety/ui/use-content-mutation", () => ({ useContentMutation: () => ({ busy: false, error: "", request: state.request }) }));
 vi.mock("./wave-meeting-parts", () => ({ useWaveStanding: () => "participant" }));
-import { WaveLikeCard } from "./wave-like-card";
+import { WaveLikeCard, heatTier, mercuryRatio } from "./wave-like-card";
 
 const ko = meetingCopy.ko;
 beforeEach(() => { state.status = "ready"; state.participation = { reaction: null, likeCount: 3, dislikeCount: null, commentCount: 0 }; state.authenticated = true; state.request.mockReset(); });
 afterEach(cleanup);
 
 describe("round 2 like card", () => {
-  it("fills the side-laid thermometer one degree per like and stops at the 100 degree goal", () => {
+  it("has no goal: the mercury only approaches the edge and no 100 degree target is drawn", () => {
     const { container, rerender } = render(<WaveLikeCard round={2} locale="ko" returnPath="/kyaa-wave-fanpage?round=2" />);
     const thermometer = () => container.querySelector<HTMLElement>("[data-wave-thermometer]");
-    expect(thermometer()?.style.getPropertyValue("--wave-temperature")).toBe("0.03");
-    state.participation = { ...state.participation, likeCount: 250 };
+    const ratio = () => Number(thermometer()?.style.getPropertyValue("--wave-temperature"));
+    expect(ratio()).toBeCloseTo((0.92 * 3) / 303, 4);
+    for (const likeCount of [82, 100, 350, 1000, 12345]) {
+      state.participation = { ...state.participation, likeCount };
+      rerender(<WaveLikeCard round={2} locale="ko" returnPath={`/kyaa-wave-fanpage?round=2&r=${likeCount}`} />);
+      expect(ratio()).toBeGreaterThan(0);
+      expect(ratio()).toBeLessThan(0.92);
+    }
+    expect(Object.keys(meetingCopy.ko)).not.toContain("goal");
+    expect(Object.keys(meetingCopy.en)).not.toContain("goal");
+    expect(container.textContent).not.toMatch(/100\s*(도|°)|목표|Goal/);
+  });
+  it("keeps getting hotter past 100 degrees: steam from 100 and a darker, steamier heart from 1,000", () => {
+    expect(mercuryRatio(0)).toBe(0);
+    expect(mercuryRatio(1000)).toBeGreaterThan(mercuryRatio(350));
+    expect(mercuryRatio(12345)).toBeGreaterThan(mercuryRatio(1000));
+    expect(mercuryRatio(12345)).toBeLessThan(0.92);
+    expect(mercuryRatio(1_000_000_000)).toBeLessThan(0.92 + 1e-6);
+    expect([0, 82, 99].map(heatTier)).toEqual(["warm", "warm", "warm"]);
+    expect([100, 350, 999].map(heatTier)).toEqual(["hot", "hot", "hot"]);
+    expect([1000, 12345, 1_000_000].map(heatTier)).toEqual(["boil", "boil", "boil"]);
+    const { container, rerender } = render(<WaveLikeCard round={2} locale="ko" returnPath="/kyaa-wave-fanpage?round=2" />);
+    const tier = () => container.querySelector("[data-wave-thermometer]")?.getAttribute("data-heat");
+    expect(tier()).toBe("warm");
+    state.participation = { ...state.participation, likeCount: 12345 };
     rerender(<WaveLikeCard round={2} locale="ko" returnPath="/kyaa-wave-fanpage?round=2&r" />);
-    expect(thermometer()?.style.getPropertyValue("--wave-temperature")).toBe("1");
-    expect(screen.getByText(ko.goal)).toBeTruthy();
+    expect(tier()).toBe("boil");
   });
   it("keeps the meter's place while the count loads and when it fails, so the card does not change height", () => {
     state.status = "loading";
@@ -30,7 +52,6 @@ describe("round 2 like card", () => {
     expect(container.querySelector("[data-wave-like-count]")?.getAttribute("data-wave-like-count")).toBe("loading");
     expect(container.querySelector("[data-placeholder]")).toBeTruthy();
     expect(container.querySelector("[data-wave-thermometer]")).toBeTruthy();
-    expect(screen.getByText(ko.goal)).toBeTruthy();
     unmount();
     state.status = "error";
     const failed = render(<WaveLikeCard round={2} locale="ko" returnPath="/kyaa-wave-fanpage?round=2" />).container;

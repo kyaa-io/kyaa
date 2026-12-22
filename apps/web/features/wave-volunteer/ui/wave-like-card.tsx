@@ -30,17 +30,23 @@ const parseParticipation = (value: unknown) => homeNoticeParticipationSchema.par
 const parseFans = (value: unknown) => fanCommunitySchema.parse(value);
 type Participation = ReturnType<typeof parseParticipation>;
 
-/** Round 2's like is the donation count: one like = one degree, the scale ends at 100. Past 100 the tube stays full and only the number keeps rising. */
-const GOAL_DEGREES = 100;
+const HEART = "M16 29 C6 21 2 15.5 2 10.5 C2 6.4 5.1 3.5 9 3.5 C12 3.5 14.4 5.1 16 7.6 C17.6 5.1 20 3.5 23 3.5 C26.9 3.5 30 6.4 30 10.5 C30 15.5 26 21 16 29 Z";
 
-/** A thermometer laid on its side: the heart is the bulb and is always full, the tube starts under the heart and fills to the right, so a low value still
- * reads as a filled heart with the mercury just leaving it. The fill keeps its rounded end and moves by transform (see `.tubeFill`). */
+/** The heat of a like count. There is no goal: past 100 (the boiling point) the heart starts to steam, past 1,000 it steams hard, and the heart and mercury turn to the darker accent. */
+export const heatTier = (degrees: number) => (degrees >= 1000 ? "boil" : degrees >= 100 ? "hot" : "warm");
+
+/** Round 2's like is the donation count: one like = one degree and the count has no end. The mercury runs along an open tube (no cap, no goal label) and only ever
+ * approaches 92% of it, `0.92 x degrees / (degrees + 300)`, so some open tube is always left ahead of it: no count looks full and none looks "done". */
+export const mercuryRatio = (degrees: number) => (0.92 * Math.max(degrees, 0)) / (Math.max(degrees, 0) + 300);
+
+/** A thermometer laid on its side: the heart is the bulb and is always full, the tube starts under the heart and runs out through the card's right edge, so a low
+ * value still reads as a filled heart with the mercury just leaving it. The fill keeps its rounded end and moves by transform (see `.tubeFill`). */
 function Thermometer({ degrees }: { degrees: number }) {
-  const ratio = Math.min(Math.max(degrees, 0), GOAL_DEGREES) / GOAL_DEGREES;
-  return <div className={styles.thermometer} aria-hidden="true" data-wave-thermometer="" style={{ "--wave-temperature": ratio } as CSSProperties}>
+  return <div className={styles.thermometer} aria-hidden="true" data-wave-thermometer="" data-heat={heatTier(degrees)} style={{ "--wave-temperature": mercuryRatio(degrees) } as CSSProperties}>
     <span className={styles.tube}><span className={styles.tubeFill} /></span>
-    <svg className={styles.bulb} viewBox="0 0 32 32" width="32" height="32" focusable="false">
-      <path d="M16 29 C6 21 2 15.5 2 10.5 C2 6.4 5.1 3.5 9 3.5 C12 3.5 14.4 5.1 16 7.6 C17.6 5.1 20 3.5 23 3.5 C26.9 3.5 30 6.4 30 10.5 C30 15.5 26 21 16 29 Z" />
+    <svg className={styles.bulb} viewBox="0 0 32 42" focusable="false" data-motion="">
+      <g className={styles.steam}><path d="M9 11.5 C5.5 8.5 12.5 5.5 9 2" /><path d="M16 11.5 C12.5 8.5 19.5 5.5 16 2" /><path d="M23 11.5 C19.5 8.5 26.5 5.5 23 2" /></g>
+      <path className={styles.bulbHeart} d={HEART} transform="translate(0 12)" />
     </svg>
   </div>;
 }
@@ -110,7 +116,6 @@ function RoundTwoLike({ locale, returnPath, likeOpen = true }: { locale: AppLoca
                 </span>
                 {current || failed ? null : <FanSkeleton width="100%" height="100%" />}
               </span>
-              <FanText role="meta" className={styles.goal}>{t.goal}</FanText>
             </div>
             <Thermometer degrees={count ?? 0} />
           </div>
