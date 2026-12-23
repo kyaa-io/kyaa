@@ -19,9 +19,19 @@ function Consumer() { auth = useByUsAuth(); bridge = usePrivyBridge(); return nu
 const mount = () => render(<Root appId="app" appleLoginEnabled={false} testAccountLoginEnabled={false}><Consumer /></Root>);
 const hint = (pid = sdk.user.id) => localStorage.setItem("kyaa:fan-session", JSON.stringify({ pid, exp: Date.now() + 3600_000, at: Date.now() }));
 beforeEach(() => { localStorage.clear(); sdk.getAccessToken.mockClear(); oauth.state = { status: "initial" }; });
-it("preserves the original getter when there is no session hint", () => { mount(); expect(auth.getAccessToken).toBe(sdk.getAccessToken); expect(auth.getPrivyAccessToken).toBe(sdk.getAccessToken); });
+it("asks Privy for the token when there is no session hint, and keeps the sign-in getter as it was", async () => { mount(); await expect(auth.getAccessToken()).resolves.toBe("privy"); expect(sdk.getAccessToken).toHaveBeenCalledOnce(); expect(auth.getPrivyAccessToken).toBe(sdk.getAccessToken); });
+it("ends a Privy token request that never answers instead of waiting for ever", async () => {
+  vi.useFakeTimers();
+  try {
+    sdk.getAccessToken.mockImplementationOnce(() => new Promise(() => {}));
+    mount();
+    const pending = expect(auth.getAccessToken()).rejects.toMatchObject({ name: "RequestTimeoutError" });
+    await vi.advanceTimersByTimeAsync(8_001);
+    await pending;
+  } finally { vi.useRealTimers(); }
+});
 it("returns the cookie marker immediately without asking Privy", async () => { hint(); mount(); await expect(auth.getAccessToken()).resolves.toBe("kyaa-session"); expect(sdk.getAccessToken).not.toHaveBeenCalled(); await expect(auth.getPrivyAccessToken()).resolves.toBe("privy"); });
-it("ignores another account's hint", () => { hint("did:privy:someone-else"); mount(); expect(auth.getAccessToken).toBe(sdk.getAccessToken); });
+it("ignores another account's hint", async () => { hint("did:privy:someone-else"); mount(); await expect(auth.getAccessToken()).resolves.toBe("privy"); expect(sdk.getAccessToken).toHaveBeenCalledOnce(); });
 it("updates the getter after the keeper issues a hint", async () => { mount(); act(() => { hint(); window.dispatchEvent(new Event("kyaa:fan-session-changed")); }); await expect(auth.getAccessToken()).resolves.toBe("kyaa-session"); expect(sdk.getAccessToken).not.toHaveBeenCalled(); });
 
 it("distinguishes explicit login cancellation from provider failures", () => {
