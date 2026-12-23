@@ -1,0 +1,15 @@
+{
+  "changes": [
+    "FLENO 팝업 스탬프 페이지를 포스터와 같은 어두운 디자인으로 바꿨어요.",
+    "부스에서 출석하면 FLENO 패스포트가 있는 회원은 100마일리지를 받고, 페이지 좋아요·댓글·공유에도 마일리지가 쌓여요.",
+    "주소를 누르면 네이버 지도·카카오맵·Google 지도 중 하나로 길을 열거나 주소를 복사할 수 있어요.",
+    "참여 브랜드 줄에서 FLENO 팬페이지로 바로 갈 수 있어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/events/popup/fleno-holiday-2026",
+  "images": [
+    "release-notes/images/2026-12-24-fleno-popup-r3-1440.png",
+    "release-notes/images/2026-12-24-fleno-popup-r3-stamp-390.png",
+    "release-notes/images/2026-12-24-fleno-popup-r3-map-390.png"
+  ]
+}
