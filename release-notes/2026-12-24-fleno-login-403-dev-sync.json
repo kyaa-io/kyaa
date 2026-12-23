@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "운영에 먼저 반영한 '가입 직후 첫 출석 바로 되기'와 '댓글 입력칸 가림 고침'을 개발 서버에도 같은 내용으로 맞췄어요. 사용자에게 보이는 동작은 운영과 같아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/events/popup/fleno-holiday-2026",
+  "images": [
+    "release-notes/images/2026-12-24-fleno-login-comment-anchor-1440.png"
+  ]
+}
