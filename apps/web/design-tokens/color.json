@@ -256,6 +256,105 @@
         }
       }
     },
+    "popup-ink": {
+      "$value": "#0a0b0f",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "popup-stamp"
+        }
+      }
+    },
+    "popup-surface": {
+      "$value": "#14161b",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "popup-stamp"
+        }
+      }
+    },
+    "popup-lime": {
+      "$value": "#dffc1f",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "popup-stamp"
+        }
+      }
+    },
+    "popup-lime-soft": {
+      "$value": "color-mix(in srgb, #dffc1f 14%, transparent)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "popup-stamp"
+        }
+      }
+    },
+    "popup-error": {
+      "$value": "#ff6b81",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "popup-stamp"
+        }
+      }
+    },
+    "popup-text": {
+      "$value": "#fff",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "popup-stamp"
+        }
+      }
+    },
+    "popup-text-soft": {
+      "$value": "rgb(255 255 255 / 60%)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "popup-stamp"
+        }
+      }
+    },
+    "popup-text-faint": {
+      "$value": "rgb(255 255 255 / 50%)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "popup-stamp"
+        }
+      }
+    },
+    "popup-line": {
+      "$value": "rgb(255 255 255 / 10%)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "popup-stamp"
+        }
+      }
+    },
+    "popup-line-strong": {
+      "$value": "rgb(255 255 255 / 24%)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "popup-stamp"
+        }
+      }
+    },
+    "popup-dash": {
+      "$value": "rgb(255 255 255 / 36%)",
+      "$type": "color",
+      "$extensions": {
+        "io.kyaa": {
+          "scope": "popup-stamp"
+        }
+      }
+    },
     "translation-link": {
       "$value": "#2876ad",
       "$type": "color"

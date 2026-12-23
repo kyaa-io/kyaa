@@ -59,6 +59,15 @@ export type PopupStampState = z.infer<typeof popupStampStateSchema>;
 export type PopupStampBooth = z.infer<typeof popupStampBoothSchema>;
 export type PopupStampPrize = z.infer<typeof popupStampPrizeSchema>;
 
+/** What a check-in, a share, a like or a comment paid (the fan board's `reward`). Points 0 with a reason: nothing paid and why. */
+export const popupStampRewardSchema = z.object({
+  points: z.number().int().nonnegative(),
+  stamps: z.number().int().nonnegative(),
+  skippedReason: z.enum(["too_short", "daily_limit", "same_body", "passport_required"]).optional(),
+}).strict();
+export type PopupStampReward = z.infer<typeof popupStampRewardSchema>;
+export const popupStampShareSchema = z.object({ reward: popupStampRewardSchema.optional() }).strict();
+
 export const popupStampCheckInSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("closed") }),
   z.object({ status: z.literal("rate_limited") }),
@@ -66,11 +75,13 @@ export const popupStampCheckInSchema = z.discriminatedUnion("status", [
   z.object({
     status: z.enum(["checked_in", "already"]),
     position: z.number().int(),
+    brandKey: z.string(),
     brandName: z.string(),
     stamped: z.number().int(),
     total: z.number().int(),
     entered: z.boolean(),
     newlyEntered: z.boolean(),
+    reward: popupStampRewardSchema.optional(),
   }),
 ]);
 export type PopupStampCheckIn = z.infer<typeof popupStampCheckInSchema>;

@@ -1,11 +1,15 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import sqlAnswer from "@/server/popup-stamp/popup-stamp-sql-response.json";
 import { popupStampStateSchema } from "../domain/popup-stamp";
 
-vi.mock("@/features/auth/client/cognito-auth", () => ({
-  useByUsAuth: () => ({ ready: true, authenticated: false, getAccessToken: async () => null, user: null }),
-}));
+const auth = vi.hoisted(() => {
+  const getAccessToken = async () => "test-token";
+  const guest = { ready: true, authenticated: false, getAccessToken: async () => null, user: null };
+  const member = { ready: true, authenticated: true, getAccessToken, user: { id: "member-1" } };
+  return { guest, member, current: guest as typeof guest | typeof member };
+});
+vi.mock("@/features/auth/client/cognito-auth", () => ({ useByUsAuth: () => auth.current }));
 vi.mock("@/features/home/ui/home-notice-participation", () => ({ HomeNoticeParticipation: () => null }));
 vi.mock("@/features/connect/kyaa-wave-participation-scanner", () => ({ ParticipationScanner: () => null }));
 vi.mock("./stamp-burst", () => ({ StampBurst: () => null }));
@@ -20,7 +24,7 @@ describe("pop-up stamp page, signed out", () => {
     const login = screen.getAllByRole("link", { name: "로그인하고 출석하기" })[0]!;
     const returnTo = new URL(login.getAttribute("href")!, "https://kyaa.io").searchParams.get("returnTo");
     expect(returnTo).toBe("/events/popup/fleno-holiday-2026?locale=ko&code=AB7K");
-    expect(screen.getAllByText("출석 전")).toHaveLength(5);
+    expect(screen.getAllByText("미출석")).toHaveLength(5);
     expect(screen.getByText("Bandana")).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
   });
@@ -30,5 +34,38 @@ describe("pop-up stamp page, signed out", () => {
     const pages = screen.getAllByRole("link", { name: "팬페이지" });
     expect(pages.map(link => link.getAttribute("href"))).toEqual(["/fleno?locale=ko"]);
     expect(screen.getAllByRole("link", { name: /브랜드 보기/ })).toHaveLength(5);
+  });
+
+  it.each([["ko", ["네이버 지도", "카카오맵", "Google 지도"]], ["en", ["Google Maps", "Naver Map", "KakaoMap"]]] as const)(
+    "opens the map app sheet from the address strip in %s, Google first in English", (locale, order) => {
+      render(<PopupStampPage initial={tour} locale={locale} initialCode={null} />);
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(locale === "ko" ? "한남대로" : "Hannam") }));
+      const sheet = screen.getByRole("dialog");
+      expect(within(sheet).getAllByRole("link").map(link => link.textContent)).toEqual(order);
+    });
+});
+
+describe("pop-up stamp page, back from login with a booth code", () => {
+  afterEach(() => { auth.current = auth.guest; vi.unstubAllGlobals(); window.history.replaceState(null, "", "/"); });
+
+  it("checks in once with the QR code and drops the code from the address", async () => {
+    auth.current = auth.member;
+    // jsdom has no layout, so it has no scrollIntoView; the page scrolls to the stamp board before checking in.
+    Element.prototype.scrollIntoView = vi.fn();
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
+      Response.json(init?.method === "POST" ? sqlAnswer.checkIn : sqlAnswer.member));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+
+    await waitFor(() => expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1));
+    const [url, init] = fetchMock.mock.calls.find(([, call]) => call?.method === "POST")!;
+    expect(url).toBe("/api/events/popup/fleno-holiday-2026/check-in");
+    expect(JSON.parse(String(init?.body))).toEqual({ code: "P3PT", method: "qr" });
+    expect(window.location.search).not.toContain("code=");
+    expect(window.location.search).toContain("locale=ko");
+    await waitFor(() => expect(screen.getAllByText(/FLENO/).length).toBeGreaterThan(0));
+    expect(fetchMock.mock.calls.filter(([, call]) => call?.method === "POST")).toHaveLength(1);
   });
 });

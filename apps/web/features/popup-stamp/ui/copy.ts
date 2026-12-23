@@ -37,7 +37,7 @@ export type PopupStampCopy = {
 export const popupStampCopy: Record<AppLocale, PopupStampCopy> = {
   ko: {
     prizes: "당첨 상품", winners: n => `${n}명`, stamps: "출석 도장", code: "출석 코드", codePlaceholder: "4자리 코드",
-    submit: "출석", scan: "QR 촬영", close: "닫기", login: "로그인하고 출석하기", stamped: "출석 완료", waiting: "출석 전",
+    submit: "출석하기", scan: "QR 촬영", close: "닫기", login: "로그인하고 출석하기", stamped: "출석 완료", waiting: "출석 전",
     brand: "브랜드 보기", entered: "럭키드로우 응모 완료",
     wrongCode: n => `코드가 맞지 않아요. ${n}번 더 입력할 수 있어요.`, rateLimited: "코드를 여러 번 틀렸어요. 10분 뒤에 다시 입력해 주세요.",
     notOpen: d => `출석은 ${d}부터 받아요.`, ended: "출석이 끝났어요.",
