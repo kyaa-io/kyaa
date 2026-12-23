@@ -36,7 +36,7 @@ export function FanLanguageSwitch({
     <Select.Root
       value={locale}
       onValueChange={(next) => {
-        if (isAppLocale(next) && next !== locale) untypedRouter(router).push(withLocalePath(href ?? `${window.location.pathname}${window.location.search}${window.location.hash}`, next) as Route);
+        if (isAppLocale(next) && next !== locale) untypedRouter(router).push(withLocalePath(href ?? `${window.location.pathname}${window.location.search}${window.location.hash}`, next) as Route, { scroll: false });
       }}
     >
       <Select.Trigger

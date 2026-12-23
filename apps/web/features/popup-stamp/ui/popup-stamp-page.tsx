@@ -54,6 +54,16 @@ const naverSearch = (address: string) => `https://map.naver.com/p/search/${encod
 const kakaoSearch = (address: string) => `https://map.kakao.com/?q=${encodeURIComponent(address)}`;
 const googleSearch = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
+/** A request that never answers (a stalled token refresh, a dropped connection) must free the button and say so. */
+const REQUEST_TIMEOUT_MS = 15_000;
+async function withinTimeout<T>(run: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const expired = new Promise<never>((_, reject) => { timer = setTimeout(() => { controller.abort(); reject(Error("timeout")); }, REQUEST_TIMEOUT_MS); });
+  try { return await Promise.race([run(controller.signal), expired]); }
+  finally { clearTimeout(timer); }
+}
+
 type Message = { tone: "ok" | "error"; text: string };
 type Earned = { key: number; reward: PopupStampReward; origin: HTMLElement | null };
 
@@ -98,12 +108,12 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
   const winners = state.prizes.reduce((sum, prize) => sum + prize.quantity, 0);
   const korean = locale === "ko";
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(() => withinTimeout(async signal => {
     const token = await getAccessToken();
     if (!token) return;
-    const response = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } });
+    const response = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` }, signal });
     if (response.ok) setState(popupStampStateSchema.parse(await response.json()));
-  }, [endpoint, getAccessToken]);
+  }), [endpoint, getAccessToken]);
 
   const showEarned = useCallback((reward: PopupStampReward | undefined, origin: HTMLElement | null) => {
     if (!reward) return;
@@ -116,11 +126,13 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
     if (locked.current) return;
     locked.current = true; setBusy(true); setMessage(null);
     try {
-      const token = await getAccessToken();
-      if (!token) throw Error();
-      const response = await fetch(`${endpoint}/check-in`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ code: value, method }) });
-      if (!response.ok) throw Error();
-      const result = popupStampCheckInSchema.parse(await response.json());
+      const result = await withinTimeout(async signal => {
+        const token = await getAccessToken();
+        if (!token) throw Error();
+        const response = await fetch(`${endpoint}/check-in`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ code: value, method }), signal });
+        if (!response.ok) throw Error();
+        return popupStampCheckInSchema.parse(await response.json());
+      });
       if (result.status === "wrong_code") setMessage({ tone: "error", text: copy.wrongCode(result.attemptsLeft) });
       else if (result.status === "rate_limited") setMessage({ tone: "error", text: copy.rateLimited });
       else if (result.status === "closed") setMessage({ tone: "error", text: opensLater ? copy.notOpen(dateTimeLabel(locale, state.startsAt)) : copy.ended });
@@ -128,7 +140,8 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
         setCode("");
         setMessage({ tone: "ok", text: result.status === "checked_in" ? copy.checkedIn(result.brandName) : copy.already(result.brandName) });
         if (result.status === "checked_in") { setBurst({ key: Date.now(), label: result.brandName }); showEarned(result.reward, submitRef.current); }
-        await refresh();
+        // The stamp is already saved: the button frees now, the board catches up when the state answers.
+        void refresh().catch(() => undefined);
       }
     } catch { setMessage({ tone: "error", text: copy.failed }); }
     finally { locked.current = false; setBusy(false); }
@@ -136,10 +149,12 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
 
   const onShared = useCallback(async () => {
     try {
-      const token = await getAccessToken();
-      if (!token) return;
-      const response = await fetch(`${endpoint}/share`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
-      if (response.ok) showEarned(popupStampShareSchema.parse(await response.json()).reward, document.querySelector<HTMLElement>("[data-share-action]"));
+      await withinTimeout(async signal => {
+        const token = await getAccessToken();
+        if (!token) return;
+        const response = await fetch(`${endpoint}/share`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, signal });
+        if (response.ok) showEarned(popupStampShareSchema.parse(await response.json()).reward, document.querySelector<HTMLElement>("[data-share-action]"));
+      });
     } catch { /* the share itself already happened */ }
   }, [endpoint, getAccessToken, showEarned]);
 
