@@ -9,7 +9,7 @@ import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
 import { getSessionStorage } from "@/features/reliability/client/session-storage";
 import { withRequestDeadline } from "@/features/reliability/client/request-deadline";
 
-import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
+import { useAccountSettledAuth as usePrivy } from "@/features/auth/client/account-settled-auth";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";

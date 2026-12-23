@@ -105,7 +105,7 @@
 .otherThumb img { object-fit: cover; }
 .otherText { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
 
-.comments { order: 5; min-width: 0; }
+.comments { order: 5; min-width: 0; scroll-margin-top: calc(var(--fan-header-height) + var(--space-12)); }
 /* Round 2 comments (Figma 58:1742): the full column width, the box 12 below the heading. */
 .comments [data-home-notice-participation] { max-width: none; }
 .comments [data-home-notice-participation] > section { gap: var(--fan-section-head-gap); }
