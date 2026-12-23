@@ -75,7 +75,7 @@ export const responseSecurityHeaders: ResponseHeader[] = [
   { key: "X-Frame-Options", value: "DENY" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
   },
   // Third-party pop-ups (share sheets, provider pages) may keep their opener.
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },

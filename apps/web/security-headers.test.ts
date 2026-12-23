@@ -159,7 +159,7 @@ describe("response security headers", () => {
     expect(header("X-Content-Type-Options")).toBe("nosniff");
     expect(header("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
     expect(header("Permissions-Policy")).toBe(
-      "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+      "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
     );
     expect(header("Cross-Origin-Opener-Policy")).toBe(
       "same-origin-allow-popups",
