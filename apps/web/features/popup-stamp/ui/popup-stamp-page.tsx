@@ -206,7 +206,7 @@ function PrizeCard({ brandName, prizes, copy }: { brandName: string; prizes: Pop
   const image = prizes.find(prize => prize.imageUrl)?.imageUrl;
   return <li data-row className={styles.prize}><figure className={styles.prizeFigure}>
     <div className={styles.prizeMedia}>
-      {image ? <img src={image} alt={`${brandName} ${prizes.map(prize => prize.itemName).join(", ")}`} width={960} height={1200} loading="lazy" decoding="async" />
+      {image ? <img src={image} alt={`${brandName} ${prizes.map(prize => prize.itemName).join(", ")}`} width={960} height={1200} loading="eager" decoding="async" />
         : <FanText role="item" className={styles.wordmark}>{brandName}</FanText>}
     </div>
     <figcaption className={styles.prizeText}>
