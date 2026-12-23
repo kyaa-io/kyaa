@@ -16,6 +16,7 @@ import { ArrowUpRight, Camera, Check, Copy, MapPin } from "@/components/fan-ui/f
 import Link from "@/components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import { fanLoginHref } from "@/components/login-href";
+import { useByUsSession } from "@/components/byus-session-provider";
 import { useAccountSettledAuth } from "@/features/auth/client/account-settled-auth";
 import { ParticipationScanner } from "@/features/connect/kyaa-wave-participation-scanner";
 import { HomeNoticeParticipation } from "@/features/home/ui/home-notice-participation";
@@ -80,16 +81,30 @@ function forgetHandledCode(slug: string, code: string) {
 function wasHandledCode(slug: string, code: string) {
   try { return window.sessionStorage.getItem(handledKey(slug, code)) === "1"; } catch { return handledCodes.has(handledKey(slug, code)); }
 }
-/** The server answers 403 for a valid token until the new member's account row exists (sign-in synchronization still running). Ask again before calling it a failure. */
-const ACCOUNT_PENDING_RETRIES = 3;
-const ACCOUNT_PENDING_WAIT_MS = 2_500;
+/**
+ * The server answers 403 for a valid token until the new member's account row exists (sign-in synchronization still running).
+ * The screen already waits for the account before it sends (useAccountSettledAuth); this is the safety net when the 403 comes anyway.
+ * It asks again at once when the synchronization ends (kyaa:login-synchronized), otherwise every ACCOUNT_PENDING_POLL_MS, and it gives up
+ * after ACCOUNT_PENDING_GRACE_MS when no synchronization is running (a 403 that will not clear) or after ACCOUNT_PENDING_MAX_WAIT_MS at the latest.
+ */
+const ACCOUNT_PENDING_POLL_MS = 2_500;
+const ACCOUNT_PENDING_GRACE_MS = 7_500;
+const ACCOUNT_PENDING_MAX_WAIT_MS = 60_000;
+function untilAccountSignal(ms: number): Promise<void> {
+  return new Promise(resolve => {
+    const done = () => { clearTimeout(timer); window.removeEventListener("kyaa:login-synchronized", done); resolve(); };
+    const timer = setTimeout(done, ms);
+    window.addEventListener("kyaa:login-synchronized", done);
+  });
+}
 
 type Message = { tone: "ok" | "error"; text: string };
 type Earned = { key: number; reward: PopupStampReward; origin: HTMLElement | null };
 
 export function PopupStampPage({ initial, locale, initialCode }: { initial: PopupStampState; locale: AppLocale; initialCode: string | null }) {
   const auth = useAccountSettledAuth();
-  return <Tour key={auth.user?.id ?? "guest"} initial={initial} locale={locale} initialCode={initialCode} auth={auth} />;
+  const synchronizing = !useByUsSession().ready;
+  return <Tour key={auth.user?.id ?? "guest"} initial={initial} locale={locale} initialCode={initialCode} auth={auth} synchronizing={synchronizing} />;
 }
 
 function SectionHead({ id, title, meta, node }: { id: string; title: string; meta?: ReactNode; node?: string }) {
@@ -99,9 +114,11 @@ function SectionHead({ id, title, meta, node }: { id: string; title: string; met
   </div>;
 }
 
-function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState; locale: AppLocale; initialCode: string | null; auth: ReturnType<typeof useAccountSettledAuth> }) {
+function Tour({ initial, locale, initialCode, auth, synchronizing }: { initial: PopupStampState; locale: AppLocale; initialCode: string | null; auth: ReturnType<typeof useAccountSettledAuth>; synchronizing: boolean }) {
   const copy = popupStampCopy[locale], tc = popupTourCopy[locale];
   const { ready, authenticated, getAccessToken } = auth;
+  const synchronizingRef = useRef(synchronizing);
+  useEffect(() => { synchronizingRef.current = synchronizing; }, [synchronizing]);
   const [state, setState] = useState(initial);
   const [code, setCode] = useState(initialCode ?? "");
   const [busy, setBusy] = useState(false);
@@ -161,8 +178,11 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
         });
       };
       let answer = await send();
-      for (let retry = 0; answer === null && retry < ACCOUNT_PENDING_RETRIES; retry += 1) {
-        await new Promise(resolve => setTimeout(resolve, ACCOUNT_PENDING_WAIT_MS));
+      const askedAt = Date.now();
+      while (answer === null) {
+        const waited = Date.now() - askedAt;
+        if (waited >= ACCOUNT_PENDING_MAX_WAIT_MS || (!synchronizingRef.current && waited >= ACCOUNT_PENDING_GRACE_MS)) break;
+        await untilAccountSignal(ACCOUNT_PENDING_POLL_MS);
         answer = await send();
       }
       if (answer === null) throw Error();
@@ -295,7 +315,7 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
       <div className={styles.tourRow} data-figma-node="8:2083">
         <section className={styles.section} id="stamps" aria-labelledby="popup-stamps" data-figma-node="21:2584 22:2599">
           <SectionHead id="popup-stamps" title={tc.tour} meta={<span className={styles.progress}>{stampsLoading ? "–" : <FanNumber value={stamped} size="xl" locale={locale} />}/{total}</span>} />
-          <FanSurface as="div" className={styles.board} data-figma-node="8:2084 3:362" aria-busy={stampsLoading || undefined} data-stamps-loading={stampsLoading || undefined}>
+          <FanSurface as="div" className={styles.board} data-figma-node="8:2084 3:362" data-floating-dm-avoid="" aria-busy={stampsLoading || undefined} data-stamps-loading={stampsLoading || undefined}>
             <TreeMap booths={tree} complete={complete} copy={tc} total={total} />
             {complete
               ? <FanActionStatus leadingIcon={<FanIcon icon={Check} size={16} />}>{copy.entered}</FanActionStatus>

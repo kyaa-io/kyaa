@@ -28,6 +28,7 @@ import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import { homeNoticeParticipationSchema, homeNoticeCommentPageSchema, homeNoticeCommentWriteSchema, type HomeNoticeReward } from "../domain/home-notice-participation";
 import detailStyles from "@/features/fan-posts/ui/post-detail.module.css";
 import styles from "./home-notice-participation.module.css";
+import { useAnchorSettle } from "./use-anchor-settle";
 
 const parseParticipation = (value: unknown) => homeNoticeParticipationSchema.parse(value);
 const parseComments = (value: unknown) => homeNoticeCommentPageSchema.parse(value);
@@ -48,6 +49,7 @@ export function HomeNoticeParticipation(props: Props) {
 function Participation({ slug, title, locale, returnPath, reactions = true, share = true, guestBox = false, commentCount = false, onReward, onShared }: Props) {
   const auth = useByUsAuth(), copy = contentCopy(locale), rc = postReactionCopy(locale), fieldId = useId();
   const base = `/api/notices/${encodeURIComponent(slug)}`;
+  useAnchorSettle("comments");
   const [cursor, setCursor] = useState<string | null>(null);
   const participation = useCommunityResource(`${base}/participation`, parseParticipation, false);
   const comments = useCommunityResource(`${base}/comments?locale=${toContentLocale(locale)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, parseComments, false);
