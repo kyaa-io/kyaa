@@ -1,16 +1,20 @@
 import {render,screen,fireEvent} from '@testing-library/react';
-import {expect,it,vi} from 'vitest';
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {CreatorGroupHome} from './creator-group-home';
 import {legacyVisualCreator,legacyVisualFixture} from '../../../e2e/groups-local/legacy-visual-fixtures';
 import {feedPageSchema} from '@/features/fan-posts/domain/feed';
 const resource=vi.hoisted(()=>({read:vi.fn(),data:undefined as unknown}));
+// 폭 기준은 useCompactHeader 와 같은 (max-width:1023px). 시험 기본은 1440 이고, 390 은 viewport.compact=true 로 바꾼다.
+const viewport=vi.hoisted(()=>({compact:false}));
+beforeEach(()=>{viewport.compact=false;vi.stubGlobal('matchMedia',(query:string)=>({matches:query==='(max-width:1023px)'&&viewport.compact,media:query,addEventListener:()=>{},removeEventListener:()=>{}}));});
+afterEach(()=>{vi.unstubAllGlobals();});
 vi.mock('./creator-group-home-aside',()=>({CreatorGroupHomeAside:({shortcuts}:{shortcuts?:React.ReactNode})=><aside>{shortcuts}</aside>}));
 vi.mock('@/features/media/ui/creator-media-panel',()=>({CreatorMediaPanel:()=>null}));
 vi.mock('@/features/fanpage/ui/use-community-resource',()=>({useCommunityResource:(url:string|null)=>{if(url)resource.read(url);const data=typeof resource.data==='function'?(resource.data as (url:string|null)=>unknown)(url):resource.data;return {state:data==='loading'?{status:'loading'}:{status:'ready',data},retry:()=>{}};}}));
 it('uses the existing creator feed and original detail URLs for the compact home, without copying group posts',async()=>{
  resource.data=feedPageSchema.parse(await legacyVisualFixture(new URL('http://localhost/api/celebrities/elina/feed'),'GET','ko','creator')!.json());
  render(<CreatorGroupHome celebrity={legacyVisualCreator('ko')} locale='ko' channelId={null} passportId='10000000-0000-4000-8000-000000000001'/>);
- expect(resource.read).toHaveBeenCalledWith('/api/celebrities/elina/feed?locale=ko&source=official&limit=3&offset=0&news=notice');expect(resource.read).toHaveBeenCalledWith('/api/celebrities/elina/feed?locale=ko&source=fans&limit=7&offset=0');expect(screen.getAllByRole('link',{name:/처음 오셨다면/})[0]).toHaveAttribute('href',expect.stringContaining('/c/elina/notices/fixture-welcome?locale=ko'));
+ expect(resource.read).toHaveBeenCalledWith('/api/celebrities/elina/feed?locale=ko&source=official&limit=3&offset=0&news=notice');expect(resource.read).toHaveBeenCalledWith('/api/celebrities/elina/feed?locale=ko&source=fans&limit=14&offset=0');expect(screen.getAllByRole('link',{name:/처음 오셨다면/})[0]).toHaveAttribute('href',expect.stringContaining('/c/elina/notices/fixture-welcome?locale=ko'));
  expect(screen.getAllByRole('link',{name:/오늘 같이 본 영상 이야기해요/})[0]).toHaveAttribute('href',expect.stringContaining('/c/elina/community/e9600000-0000-4000-8000-000000000002?source=cheer&locale=ko&returnTo='));
  expect(screen.getByRole('link',{name:/출석 스탬프/})).toHaveAttribute('href','/my/wallet?view=attendance&locale=ko');expect(screen.getByRole('link',{name:/내 패스포트/})).toHaveAttribute('href','/passports/10000000-0000-4000-8000-000000000001?locale=ko');expect(screen.getAllByText(/오늘 같이 본 영상 이야기해요/)).toHaveLength(2);fireEvent.click(screen.getByRole('button',{name:'공지'}));expect(resource.read).toHaveBeenLastCalledWith('/api/celebrities/elina/feed?locale=ko&source=official&limit=10&offset=0&news=notice');
 });
@@ -19,7 +23,7 @@ it('submits normalized search, resets pagination, and retains a composer intent 
  resource.read.mockClear();resource.data=feedPageSchema.parse({items:[],nextCursor:'next-page',total:25});
  render(<CreatorGroupHome celebrity={legacyVisualCreator('ko')} locale='ko' channelId={null}/>);
  fireEvent.click(screen.getByRole('button',{name:'2'}));
- expect(resource.read).toHaveBeenLastCalledWith(expect.stringContaining('source=fans&limit=7&offset=7'));
+ expect(resource.read).toHaveBeenLastCalledWith(expect.stringContaining('source=fans&limit=14&offset=14'));
  fireEvent.change(screen.getByRole('searchbox'),{target:{value:'  cafe\u0301  '}});
  fireEvent.submit(screen.getByRole('search'));
  const url=resource.read.mock.calls.at(-1)![0] as string;
@@ -38,8 +42,9 @@ it('draws the home board as post rows: bold notice with a tag, no table, no dash
 });
 
 const notice=(n:number)=>({kind:'notice',noticeKind:'standard',id:`10000000-0000-4000-8000-0000000000${String(n).padStart(2,'0')}`,slug:`n${n}`,title:`공지 ${n}`,postType:'notice',visibility:'public',revision:1,publishedAt:'2026-11-01T10:00:00Z',body:{},commentCount:0,likeCount:0,liked:false,pinned:false});
-it('shows up to three notices and seven fan posts per page, never fills one side from the other, and numbers pages by the longer side',async()=>{
+it('at 390 shows up to three notices and seven fan posts per page, never fills one side from the other, and numbers pages by the longer side',async()=>{
  const fixture=feedPageSchema.parse(await legacyVisualFixture(new URL('http://localhost/api/celebrities/elina/feed'),'GET','ko','creator')!.json()),fan=fixture.items.find(item=>item.kind!=='notice')!;
+ viewport.compact=true;
  const later=(url:string)=>new URL(url,'http://localhost').searchParams.get('offset')!=='0';
  resource.read.mockClear();resource.data=(url:string|null)=>!url?undefined:url.includes('source=official')?feedPageSchema.parse({items:later(url)?[]:[1,2].map(notice),nextCursor:null,total:2}):{items:Array.from({length:7},(_,i)=>({...fan,id:`e9600000-0000-4000-8000-0000000000${later(url)?'2':'1'}${i}`})),nextCursor:later(url)?null:'fans-2',total:14};
  const view=render(<CreatorGroupHome celebrity={legacyVisualCreator('ko')} locale='ko' channelId={null}/>);
@@ -65,4 +70,25 @@ it('draws official posts at once while the fan lane is still loading, and keeps 
  expect(stories.querySelector('[data-fan-skeleton="post"]')).not.toBeNull();
  expect(view.container.querySelector('[data-fan-pagination]')).toBeNull();
  resource.data=undefined;
+});
+
+it('reads 14 fan posts at 1024 and wider so the board column meets the right column, and 7 below that',()=>{
+ resource.read.mockClear();resource.data=feedPageSchema.parse({items:[],nextCursor:'next-page',total:40});
+ const wide=render(<CreatorGroupHome celebrity={legacyVisualCreator('ko')} locale='ko' channelId={null}/>);
+ expect(resource.read).toHaveBeenCalledWith('/api/celebrities/elina/feed?locale=ko&source=official&limit=3&offset=0&news=notice');
+ expect(resource.read).toHaveBeenCalledWith('/api/celebrities/elina/feed?locale=ko&source=fans&limit=14&offset=0');
+ expect(resource.read).not.toHaveBeenCalledWith(expect.stringContaining('source=fans&limit=7'));
+ fireEvent.click(screen.getByRole('button',{name:'2'}));
+ expect(resource.read).toHaveBeenLastCalledWith(expect.stringContaining('source=fans&limit=14&offset=14'));
+ wide.unmount();resource.read.mockClear();viewport.compact=true;
+ render(<CreatorGroupHome celebrity={legacyVisualCreator('ko')} locale='ko' channelId={null}/>);
+ expect(resource.read).toHaveBeenCalledWith('/api/celebrities/elina/feed?locale=ko&source=fans&limit=7&offset=0');
+ expect(resource.read).not.toHaveBeenCalledWith(expect.stringContaining('limit=14'));
+});
+
+it('keeps the notice tab at 10 rows on any width',()=>{
+ resource.read.mockClear();resource.data=feedPageSchema.parse({items:[],nextCursor:null,total:4});
+ render(<CreatorGroupHome celebrity={legacyVisualCreator('ko')} locale='ko' channelId={null}/>);
+ fireEvent.click(screen.getByRole('button',{name:'공지'}));
+ expect(resource.read).toHaveBeenLastCalledWith(expect.stringContaining('source=official&limit=10'));
 });
