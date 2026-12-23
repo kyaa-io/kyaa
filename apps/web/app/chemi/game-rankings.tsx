@@ -22,6 +22,8 @@ type RecordRow = {
   isMe?: boolean;
   /** 기록이 없는 순위 자리: 빈 원 · 미등록(DESIGN 케미 홈). */
   vacant?: true;
+  /** 이름 아래 보조 한 줄(키우기 랭킹의 '앞 순위까지 N EXP'). 내 줄 박스 안에 함께 든다. */
+  note?: string;
 };
 export type GameRanking = {
   game: "pair" | "run";
@@ -64,6 +66,7 @@ export function RankingRow({ row, vacantLabel }: { row: RecordRow; vacantLabel: 
           )}
         </div>
         <FanText role="body" data-flash-target="value">{row.record}</FanText>
+        {row.note && <FanText role="meta" className={styles.rankNote}>{row.note}</FanText>}
       </>}
     </div>
   );

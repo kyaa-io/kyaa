@@ -182,8 +182,22 @@
   --fan-item-title-size: var(--fan-metadata-size);
   --fan-item-title-weight: var(--fan-body-weight);
 }
+/* 내 줄(제보 202105): 따로 '내 순위' 제목을 두지 않고 목록 안의 내 줄 자체를 옅은 핑크 판으로 보인다.
+   글자 시작선·끝선은 다른 줄과 같게 판만 양옆 4(--fan-compact-row-bleed) 밖으로 내민다(높이는 그대로). */
 .rankRow[data-me] {
   color: var(--color-accent-ink);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-small);
+  margin-inline: var(--fan-compact-row-bleed);
+  padding-inline: var(--space-1);
+}
+.rankRow[data-me]:has(.rankNote) {
+  row-gap: 0;
+  padding-block: var(--space-1);
+}
+.rankNote {
+  grid-column: 3 / -1;
+  color: var(--color-muted);
 }
 /* 참여자 수 한 줄(대표 11/26 193861): 순위 위, 회색 보조 글자. */
 .rankPlayers {

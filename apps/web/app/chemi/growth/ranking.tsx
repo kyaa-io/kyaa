@@ -14,19 +14,19 @@ import { growthStep } from "./ladder";
 
 type Row = { place: number; name: string | null; avatar: string | null; score: number; total: number; mine: boolean; gap: number | null };
 const labels: Record<string,string[]> = {
-  ko: ["키우기 랭킹","이번 주","전체","내 순위","앞 순위까지","미등록","팬"],
-  en: ["Growth ranking","This week","All time","My rank","To the next rank","Unranked","Fan"],
-  mn: ["Өсөлтийн чансаа","Энэ долоо хоног","Бүх хугацаа","Миний байр","Дараагийн байрт хүрэхэд","Байр эзлээгүй","Фэн"],
-  ja: ["育成ランキング","今週","累計","自分の順位","次の順位まで","未登録","ファン"],
-  "zh-Hant": ["養成排行","本週","累計","我的排名","距上一名","未上榜","粉絲"],
-  zh: ["养成排行","本周","累计","我的排名","距上一名","未上榜","粉丝"],
-  th: ["อันดับการเติบโต","สัปดาห์นี้","ทั้งหมด","อันดับของฉัน","สู่อันดับถัดไป","ยังไม่มีอันดับ","แฟน"],
-  id: ["Peringkat pertumbuhan","Minggu ini","Sepanjang waktu","Peringkat saya","Ke posisi berikutnya","Belum berperingkat","Penggemar"],
-  vi: ["Xếp hạng nuôi dưỡng","Tuần này","Tất cả","Hạng của tôi","Đến hạng kế tiếp","Chưa xếp hạng","Người hâm mộ"],
-  es: ["Clasificación de crecimiento","Esta semana","Histórico","Mi puesto","Para subir","Sin clasificar","Fan"],
-  fr: ["Classement de croissance","Cette semaine","Depuis le début","Mon rang","Pour progresser","Non classé","Fan"],
-  pt: ["Ranking de crescimento","Esta semana","Geral","Minha posição","Para subir","Sem posição","Fã"],
-  ru: ["Рейтинг роста","Эта неделя","За всё время","Моё место","До следующего места","Без места","Фанат"],
+  ko: ["키우기 랭킹","이번 주","전체","앞 순위까지","미등록","팬"],
+  en: ["Growth ranking","This week","All time","To the next rank","Unranked","Fan"],
+  mn: ["Өсөлтийн чансаа","Энэ долоо хоног","Бүх хугацаа","Дараагийн байрт хүрэхэд","Байр эзлээгүй","Фэн"],
+  ja: ["育成ランキング","今週","累計","次の順位まで","未登録","ファン"],
+  "zh-Hant": ["養成排行","本週","累計","距上一名","未上榜","粉絲"],
+  zh: ["养成排行","本周","累计","距上一名","未上榜","粉丝"],
+  th: ["อันดับการเติบโต","สัปดาห์นี้","ทั้งหมด","สู่อันดับถัดไป","ยังไม่มีอันดับ","แฟน"],
+  id: ["Peringkat pertumbuhan","Minggu ini","Sepanjang waktu","Ke posisi berikutnya","Belum berperingkat","Penggemar"],
+  vi: ["Xếp hạng nuôi dưỡng","Tuần này","Tất cả","Đến hạng kế tiếp","Chưa xếp hạng","Người hâm mộ"],
+  es: ["Clasificación de crecimiento","Esta semana","Histórico","Para subir","Sin clasificar","Fan"],
+  fr: ["Classement de croissance","Cette semaine","Depuis le début","Pour progresser","Non classé","Fan"],
+  pt: ["Ranking de crescimento","Esta semana","Geral","Para subir","Sem posição","Fã"],
+  ru: ["Рейтинг роста","Эта неделя","За всё время","До следующего места","Без места","Фанат"],
 };
 
 export function GrowthRanking({ character, locale }: { character: string; locale: string }) {
@@ -72,16 +72,16 @@ function Results({character,locale,period,terms}: {character:string; locale:stri
   if (failed) return <><FanText role="meta">{copy.error}</FanText><FanAction size="sm" onClick={()=>retry(attempt+1)}>{copy.retry}</FanAction></>;
   if (!rows) return <FanSkeleton height={52} />;
   const mine = rows.find(row=>row.mine);
+  // 내 줄 박스 안에 '앞 순위까지 N EXP'를 함께 둔다(별도 '내 순위' 제목 줄 없음, 제보 202105).
+  const gapNote = mine?.gap != null ? terms[3] + " " + mine.gap.toLocaleString(locale) + " EXP" : undefined;
   function entry(place:number,row?:Row) {
-    return <RankingRow key={place} vacantLabel={terms[5]!} row={{
-      id:String(place),place,name:row?.name || terms[6]!,avatar:row?.avatar ?? undefined,
-      change:0,isMe:row?.mine,vacant:row ? undefined : true,
+    return <RankingRow key={place} vacantLabel={terms[4]!} row={{
+      id:String(place),place,name:row?.name || terms[5]!,avatar:row?.avatar ?? undefined,
+      change:0,isMe:row?.mine,note:row?.mine ? gapNote : undefined,vacant:row ? undefined : true,
       record:row ? growthStep(row.total,locale).chip + " · " + row.score.toLocaleString(locale) + " EXP" : "",
     }} />;
   }
   return <>{[1,2,3].map(place=>entry(place,rows.find(row=>row.place===place)))}
-    <FanText role="item">{terms[3]} · {mine?.place ?? terms[5]}</FanText>
     {mine && mine.place>3 && entry(mine.place,mine)}
-    {mine?.gap != null && <FanText role="meta">{terms[4]} {mine.gap.toLocaleString(locale)} EXP</FanText>}
   </>;
 }
