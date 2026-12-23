@@ -13,7 +13,7 @@ import { mySummaryPath, mySummarySchema } from "@/features/my/domain/my-summary"
 
 import { getSessionStorage } from "@/features/reliability/client/session-storage";
 
-import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
+import { useAccountSettledAuth as usePrivy } from "@/features/auth/client/account-settled-auth";
 import { ArrowRight, Check, CircleAlert, RotateCcw, X } from "lucide-react";
 import type { Route } from "next";
 import Link from "../../../components/fan-ui/hover-prefetch-link";

@@ -5,6 +5,7 @@
   color: var(--color-ink);
   scroll-margin-top: 96px;
 }
+.anchor { scroll-margin-top: calc(var(--fan-header-height, 68px) + var(--space-4)); }
 .sectionHeading { margin-bottom:var(--space-4); }
 .sectionHeading h2 { margin: 0; font-size: 18px; line-height: var(--fan-body-leading); font-weight: var(--fan-item-title-weight); }
 .muted { margin: 0; font-size: 14px; line-height: 1.7; color: var(--color-muted); }
