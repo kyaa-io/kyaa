@@ -61,7 +61,7 @@ for (const [path, metadata] of packages) {
   }
 
   if (path === "node_modules/axios" || path.endsWith("/node_modules/axios")) {
-    if (isBefore(metadata.version, "1.20.0")) {
+    if (isBefore(metadata.version, "1.21.0")) {
       failures.push(`${path} resolved to vulnerable axios ${metadata.version}`);
     }
   }
@@ -84,8 +84,8 @@ for (const [path, metadata] of packages) {
 }
 
 const axiosOverride = rootManifest.overrides?.["@coinbase/cdp-sdk"]?.axios;
-if (axiosOverride !== "1.20.0") {
-  failures.push("Coinbase CDP axios override must remain pinned to 1.20.0");
+if (axiosOverride !== "1.22.0") {
+  failures.push("Coinbase CDP axios override must remain pinned to 1.22.0");
 }
 
 if (rootManifest.overrides?.["ws@>=8.0.0 <8.23.0"] !== "8.23.0") {
