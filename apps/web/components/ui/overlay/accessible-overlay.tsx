@@ -32,6 +32,43 @@ if (typeof document !== "undefined") {
   document.addEventListener("pointerdown", () => { lastInputWasKeyboard = false; }, true);
 }
 
+function scrollWindowTo(top: number) {
+  const scrollTo = window.scrollTo as typeof window.scrollTo & { _isMockFunction?: boolean };
+  if (!navigator.userAgent.toLowerCase().includes("jsdom") || scrollTo._isMockFunction) scrollTo.call(window, 0, top);
+}
+
+/**
+ * 오버레이 기록 항목을 지나가면 Safari가 항목에 저장해 둔 스크롤로 되돌린다. 항목이 body 고정 뒤에 쌓이면 저장값이 0이라
+ * 닫는 순간 화면이 맨 위로 올라간다. 지나간 직후(다음 프레임과 150ms 뒤 두 번) 보던 자리에서 벗어나 있으면 그 자리로 돌려놓는다.
+ */
+let pendingScrollKeep: { frame: number; timer?: number } | null = null;
+
+function cancelScrollKeep() {
+  if (!pendingScrollKeep || typeof window === "undefined") return;
+  window.cancelAnimationFrame(pendingScrollKeep.frame);
+  window.clearTimeout(pendingScrollKeep.timer);
+  pendingScrollKeep = null;
+}
+
+function keepScrollAfterTraversal(top: number) {
+  cancelScrollKeep();
+  // 테스트 환경이 먼저 해체되면 늦게 도는 콜백에는 window가 없다.
+  const restore = () => {
+    if (typeof window === "undefined") return;
+    if (Math.abs(window.scrollY - top) > 1) scrollWindowTo(top);
+  };
+  const pending: { frame: number; timer?: number } = { frame: 0 };
+  pending.frame = window.requestAnimationFrame(() => {
+    restore();
+    if (typeof window === "undefined") return;
+    pending.timer = window.setTimeout(() => {
+      restore();
+      if (pendingScrollKeep === pending) pendingScrollKeep = null;
+    }, 150);
+  });
+  pendingScrollKeep = pending;
+}
+
 function syncDocumentIsolation() {
   if (!document.body) return;
   const top = overlayHosts.at(-1);
@@ -47,10 +84,7 @@ function syncDocumentIsolation() {
     document.body.style.position = originalBodyStyle.position;
     document.body.style.top = originalBodyStyle.top;
     document.body.style.width = originalBodyStyle.width;
-    const scrollTo = window.scrollTo as typeof window.scrollTo & { _isMockFunction?: boolean };
-    if (!navigator.userAgent.toLowerCase().includes("jsdom") || scrollTo._isMockFunction) {
-      scrollTo.call(window, 0, lockedScrollY);
-    }
+    scrollWindowTo(lockedScrollY);
     return;
   }
 
@@ -85,6 +119,8 @@ function registerHost(host: HTMLElement) {
     };
     lockedScrollY = window.scrollY;
   }
+  // 오버레이가 다시 열리면 앞선 닫힘의 스크롤 복원이 새 body 고정과 겹치지 않게 멈춘다.
+  cancelScrollKeep();
   overlayHosts.push(host);
   syncDocumentIsolation();
   return () => {
@@ -129,6 +165,7 @@ function useOverlayHistoryEntry(open: boolean, closeRef: RefObject<() => void>, 
     function handlePopState(event: PopStateEvent) {
       if (overlayIdsIn(event.state).includes(held.id)) return;
       heldRef.current = null;
+      keepScrollAfterTraversal(lockedScrollY);
       closeRef.current();
     }
     window.addEventListener("popstate", handlePopState);
@@ -136,6 +173,7 @@ function useOverlayHistoryEntry(open: boolean, closeRef: RefObject<() => void>, 
       window.removeEventListener("popstate", handlePopState);
       if (heldRef.current !== held) return;
       held.undo = window.setTimeout(() => {
+        if (typeof window === "undefined") return;
         if (heldRef.current === held) heldRef.current = null;
         const current = overlayIdsIn(window.history.state);
         if (current.at(-1) !== held.id || window.location.href !== held.href) return;
@@ -143,6 +181,7 @@ function useOverlayHistoryEntry(open: boolean, closeRef: RefObject<() => void>, 
           window.history.replaceState({ ...(window.history.state as Record<string, unknown>), [HISTORY_KEY]: current.slice(0, -1) }, "");
           return;
         }
+        window.addEventListener("popstate", () => keepScrollAfterTraversal(window.scrollY), { once: true });
         window.history.back();
       }, 0);
     };
@@ -468,6 +507,7 @@ export function AccessibleOverlay({
       unregister();
       setHost(null);
       window.setTimeout(() => {
+        if (typeof document === "undefined") return;
         const remembered = triggerRef.current;
         const trigger = triggerSelectorRef.current
           ? document.querySelector<HTMLElement>(triggerSelectorRef.current)

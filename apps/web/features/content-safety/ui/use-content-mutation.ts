@@ -5,11 +5,14 @@ import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
 import { useByUsSession } from "@/components/byus-session-provider";
 import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
 import type { AppLocale } from "@/i18n/locales";
+import { withOperationDeadline, withRequestDeadline } from "@/features/reliability/client/request-deadline";
 import { useNetworkOnline } from "./use-network-online";
 
 /** Why a mutation failed when the person can act on it: sign in again, or reconnect. */
 export type MutationFailure = "auth" | "offline" | "passport" | null;
 const OFFLINE = "NETWORK_OFFLINE";
+/** A token that never comes, or a JSON request that never answers, frees the button after this; the person can press again. Uploads keep their own pace. */
+const STEP_TIMEOUT_MS = 8_000;
 const AUTH_CODES = new Set(["AUTHENTICATION_REQUIRED", "UNAUTHENTICATED"]);
 
 export function useContentMutation(locale: AppLocale) {
@@ -24,17 +27,21 @@ export function useContentMutation(locale: AppLocale) {
     const controller = new AbortController(); pending.current = controller;
     setState({ key, busy: true, error: "", failure: null });
     try {
-      const token = await auth.getAccessToken(); throwIfAborted(controller.signal);
+      const token = await withOperationDeadline(auth.getAccessToken(), STEP_TIMEOUT_MS); throwIfAborted(controller.signal);
       if (!token) throw new Error("AUTHENTICATION_REQUIRED");
       const multipart = body instanceof FormData;
       if (typeof navigator !== "undefined" && navigator.onLine === false) throw new Error(OFFLINE);
-      const response = await fetch(url, { method, signal: controller.signal, cache: "no-store",
-        headers: { Authorization: `Bearer ${token}`, ...(!multipart && body !== undefined ? { "content-type": "application/json" } : {}) },
-        body: body === undefined ? undefined : multipart ? body : JSON.stringify(body) })
-        .catch((error: unknown) => { throw controller.signal.aborted ? error : new Error(OFFLINE); });
-      if (response.status === 401) throw new Error("UNAUTHENTICATED");
-      const value = await response.json(); throwIfAborted(controller.signal);
-      if (!response.ok) throw new Error(value.error?.code ?? "UNAVAILABLE");
+      const send = async (signal: AbortSignal) => {
+        const response = await fetch(url, { method, signal, cache: "no-store",
+          headers: { Authorization: `Bearer ${token}`, ...(!multipart && body !== undefined ? { "content-type": "application/json" } : {}) },
+          body: body === undefined ? undefined : multipart ? body : JSON.stringify(body) })
+          .catch((error: unknown) => { throw signal.aborted ? error : new Error(OFFLINE); });
+        if (response.status === 401) throw new Error("UNAUTHENTICATED");
+        const answer = await response.json(); throwIfAborted(signal);
+        if (!response.ok) throw new Error(answer.error?.code ?? "UNAVAILABLE");
+        return answer;
+      };
+      const value = multipart ? await send(controller.signal) : await withRequestDeadline(send, { timeoutMs: STEP_TIMEOUT_MS, signal: controller.signal });
       return value;
     } catch (error) {
       if (!controller.signal.aborted) {

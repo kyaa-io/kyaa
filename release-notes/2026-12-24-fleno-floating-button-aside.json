@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "FLENO 팝업 페이지에서 도장판이 보이는 동안에는 화면에 떠 있는 메시지 버튼이 비켜 줘서 도장판 글자를 가리지 않아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/events/popup/fleno-holiday-2026",
+  "images": [
+    "release-notes/images/2026-12-24-fleno-checkin-robust-390.png"
+  ]
+}

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { HomeNoticeParticipation } from "./home-notice-participation";
 
@@ -13,7 +13,7 @@ it("sends guests to this CMS detail after login and hides dislike counts", () =>
   state.authenticated = false;
   render(<HomeNoticeParticipation {...props} />);
   const like = screen.getByRole("link", { name: "좋아요 2" });
-  expect(new URL(like.getAttribute("href")!, "https://kyaa.test").searchParams.get("returnTo")).toBe("/notices/service-guide?locale=ko");
+  expect(new URL(like.getAttribute("href")!, "https://kyaa.test").searchParams.get("returnTo")).toBe("/notices/service-guide?locale=ko#comments");
   expect(screen.getByRole("link", { name: "싫어요" }).textContent).toBe("");
   expect(screen.queryByRole("textbox")).toBeNull();
 });
@@ -24,13 +24,13 @@ it("shows no like or dislike buttons on the mission book (its like is the event 
   expect(screen.queryByRole("button", { name: /좋아요|싫어요/ })).toBeNull();
   expect(screen.getByText("공유")).toBeInTheDocument();
   const login = screen.getByRole("link", { name: "로그인하고 참여하기" });
-  expect(new URL(login.getAttribute("href")!, "https://kyaa.test").searchParams.get("returnTo")).toBe("/follow?locale=ko");
+  expect(new URL(login.getAttribute("href")!, "https://kyaa.test").searchParams.get("returnTo")).toBe("/follow?locale=ko#comments");
 });
 it("adds the locale to a return address that already has a query", () => {
   state.authenticated = false;
   render(<HomeNoticeParticipation slug="kyaa-wave-volunteer-2" title="kyaa wave" locale="en" returnPath="/kyaa-wave-fanpage?round=2" reactions={false} />);
   const login = screen.getAllByRole("link").find(link => link.getAttribute("href")?.includes("returnTo"))!;
-  expect(new URL(login.getAttribute("href")!, "https://kyaa.test").searchParams.get("returnTo")).toBe("/kyaa-wave-fanpage?round=2&locale=en");
+  expect(new URL(login.getAttribute("href")!, "https://kyaa.test").searchParams.get("returnTo")).toBe("/kyaa-wave-fanpage?round=2&locale=en#comments");
 });
 it("switches and cancels reactions using the server result", async () => {
   const fetch = vi.fn(async (_url: string, init: RequestInit) => {
@@ -97,4 +97,19 @@ it("uses the shared heading, row marker and absolute Seoul timestamp for a comme
   expect(row).toHaveAttribute("data-row", "comment");
   expect(row.querySelector("time")).toHaveAttribute("dateTime", "2026-11-10T00:00:00Z");
   expect(row.querySelector("time")).toHaveTextContent("11. 10. 09:00");
+});
+it("asks in an app dialog, not the browser confirm, before deleting an own comment", async () => {
+  const confirm = vi.spyOn(window, "confirm");
+  const fetch = vi.fn(async () => Response.json({ ok: true }));
+  vi.stubGlobal("fetch", fetch);
+  state.comments = [{ id: "c0000000-0000-4000-8000-000000000001", body: "내 댓글", createdAt: "2026-12-24T01:00:00.000Z", isOwner: true, author: { nickname: "나", avatarUrl: null } }];
+  state.participation = { ...state.participation, commentCount: 1 };
+  render(<HomeNoticeParticipation {...props} />);
+  fireEvent.click(screen.getByRole("button", { name: "삭제" }));
+  expect(fetch).not.toHaveBeenCalled();
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "삭제" }));
+  await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/home-notice-comments/c0000000-0000-4000-8000-000000000001", expect.objectContaining({ method: "DELETE" })));
+  expect(confirm).not.toHaveBeenCalled();
+  await waitFor(() => expect(state.retry).toHaveBeenCalled());
 });

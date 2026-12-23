@@ -46,7 +46,7 @@ describe("pop-up stamp page, signed out", () => {
 });
 
 describe("pop-up stamp page, back from login with a booth code", () => {
-  afterEach(() => { auth.current = auth.guest; vi.unstubAllGlobals(); window.history.replaceState(null, "", "/"); });
+  afterEach(() => { auth.current = auth.guest; vi.unstubAllGlobals(); window.sessionStorage.clear(); window.history.replaceState(null, "", "/"); });
 
   it("checks in once with the QR code and drops the code from the address", async () => {
     auth.current = auth.member;
@@ -67,5 +67,130 @@ describe("pop-up stamp page, back from login with a booth code", () => {
     expect(window.location.search).toContain("locale=ko");
     await waitFor(() => expect(screen.getAllByText(/FLENO/).length).toBeGreaterThan(0));
     expect(fetchMock.mock.calls.filter(([, call]) => call?.method === "POST")).toHaveLength(1);
+  });
+});
+
+describe("pop-up stamp page, back and forward", () => {
+  afterEach(() => { auth.current = auth.guest; vi.unstubAllGlobals(); window.sessionStorage.clear(); window.history.replaceState(null, "", "/"); });
+
+  it("sends the booth QR code once; coming back to the same address does not send it again", async () => {
+    auth.current = auth.member;
+    Element.prototype.scrollIntoView = vi.fn();
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => Response.json(init?.method === "POST" ? sqlAnswer.checkIn : sqlAnswer.member));
+    vi.stubGlobal("fetch", fetchMock);
+    const posts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === "POST").length;
+
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    const first = render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await waitFor(() => expect(posts()).toBe(1));
+    first.unmount();
+
+    // The router brings the first address back from its cache with the same code.
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(1));
+    expect(posts()).toBe(1);
+    expect(window.location.search).not.toContain("code=");
+  });
+
+  it("lets a QR that did not go through be scanned again", async () => {
+    auth.current = auth.member;
+    Element.prototype.scrollIntoView = vi.fn();
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => init?.method === "POST" ? new Response("{}", { status: 500 }) : Response.json(sqlAnswer.member));
+    vi.stubGlobal("fetch", fetchMock);
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    const first = render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await screen.findByText("출석하지 못했어요.");
+    first.unmount();
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await waitFor(() => expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(2));
+  });
+});
+
+describe("pop-up stamp page, the signed-in board before the stamps are read", () => {
+  afterEach(() => { auth.current = auth.guest; vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it("says it is loading instead of showing 0 stamps, then shows the person's own board", async () => {
+    auth.current = auth.member;
+    let answer!: (response: Response) => void;
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(resolve => { answer = resolve; })));
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+    await screen.findByText("내 출석 기록을 불러오는 중이에요.");
+    expect(document.querySelector("[data-stamps-loading]")).not.toBeNull();
+    answer(Response.json(sqlAnswer.member));
+    await waitFor(() => expect(screen.queryByText("내 출석 기록을 불러오는 중이에요.")).toBeNull());
+    expect(document.querySelector("[data-stamps-loading]")).toBeNull();
+  });
+
+  it("lets the floating message button step aside while the stamp board is on screen", () => {
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+    expect(document.querySelector("#stamps [data-floating-dm-avoid]")).not.toBeNull();
+  });
+
+  it("shows no loading line to a signed-out visitor", () => {
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+    expect(screen.queryByText("내 출석 기록을 불러오는 중이에요.")).toBeNull();
+  });
+});
+
+describe("pop-up stamp page, a check-in that never answers", () => {
+  afterEach(() => { auth.current = auth.guest; vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it("frees the button and says the connection is slow after 8 seconds, then lets the next try go out", async () => {
+    auth.current = auth.member;
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => init?.method === "POST"
+      ? new Promise<Response>(() => undefined)
+      : Promise.resolve(Response.json(sqlAnswer.guest)));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+
+    fireEvent.change(screen.getByLabelText("출석 코드"), { target: { value: "P3PT" } });
+    const submit = screen.getByRole("button", { name: "출석하기" });
+    fireEvent.click(submit);
+    await waitFor(() => expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1));
+    await waitFor(() => expect(document.querySelector("[data-loading='true']")).not.toBeNull());
+
+    await vi.advanceTimersByTimeAsync(8_100);
+    await waitFor(() => expect(screen.getByText("연결이 늦어요. 다시 시도해 주세요.")).toBeInTheDocument());
+    expect(document.querySelector("[data-loading='true']")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "출석하기" }));
+    await waitFor(() => expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(2));
+  });
+
+  it("frees the button and says the connection is slow when the login token never comes", async () => {
+    auth.current = { ...auth.member, getAccessToken: () => new Promise<string>(() => undefined) };
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const fetchMock = vi.fn((_url: string, _init?: RequestInit) => Promise.resolve(Response.json(sqlAnswer.guest)));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+
+    fireEvent.change(screen.getByLabelText("출석 코드"), { target: { value: "P3PT" } });
+    fireEvent.click(screen.getByRole("button", { name: "출석하기" }));
+    await waitFor(() => expect(document.querySelector("[data-loading='true']")).not.toBeNull());
+    await vi.advanceTimersByTimeAsync(8_100);
+    await waitFor(() => expect(screen.getByText("연결이 늦어요. 다시 시도해 주세요.")).toBeInTheDocument());
+    expect(document.querySelector("[data-loading='true']")).toBeNull();
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+  });
+
+  it("shows the stamp from the answer at once and keeps the success when the state read never comes back", async () => {
+    auth.current = auth.member;
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => init?.method === "POST"
+      ? Promise.resolve(Response.json({ ...sqlAnswer.checkIn, status: "checked_in", stamped: 1, entered: false }))
+      : new Promise<Response>(() => undefined));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+
+    fireEvent.change(screen.getByLabelText("출석 코드"), { target: { value: "P3PT" } });
+    fireEvent.click(screen.getByRole("button", { name: "출석하기" }));
+    await waitFor(() => expect(screen.getByText("FLENO 출석 완료")).toBeInTheDocument());
+    expect(document.querySelector("[data-loading='true']")).toBeNull();
+    expect(screen.getAllByText("미출석")).toHaveLength(tour.booths.length - 1);
+    await vi.advanceTimersByTimeAsync(8_100);
+    expect(screen.queryByText("출석하지 못했어요.")).toBeNull();
+    expect(screen.queryByText("연결이 늦어요. 다시 시도해 주세요.")).toBeNull();
   });
 });

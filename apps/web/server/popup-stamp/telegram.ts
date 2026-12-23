@@ -6,6 +6,7 @@ import { telegramNoticeFetch } from "@/server/telegram/telegram-notice-fetch";
 
 const claimSchema = z.object({ id: z.uuid(), claimToken: z.uuid() }).strict();
 const lineSchema = z.object({ body: z.string().min(1).max(400) }).strict();
+const POPUP_STAMP_DRAIN_LIMIT = 10;
 const HEADER = "🎄 <b>FLENO 홀리데이 팝업</b>";
 const stampLine = /^\[FLENO 팝업\] 스탬프 (\d+)\/(\d+) · (.+) · ([^·]+?) · 오늘 누적 출석 (\d+)$/;
 const entryLine = /^\[FLENO 팝업\] 럭키드로우 응모 완료 · 누적 응모 (\d+)$/;
@@ -37,7 +38,7 @@ export function renderPopupStampAlert(body: string): string {
  */
 export async function processPopupStampTelegram(
   rpc: FanpageDependencies["rpc"], env: Record<string, string | undefined> = process.env, fetcher: typeof fetch = telegramNoticeFetch,
-): Promise<"disabled" | "idle" | "handled"> {
+): Promise<"disabled" | "idle" | "handled" | "stopped"> {
   const config = configSchema.safeParse({ token: env.TELEGRAM_KYAA_ALERT_BOT_TOKEN, chatId: chatIdOf(env) });
   if (!config.success) return "disabled";
   const raw = await rpc("claim_popup_stamp_telegram_delivery", {});
@@ -53,12 +54,13 @@ export async function processPopupStampTelegram(
     p_message_id: result.outcome === "sent" ? result.messageId : null,
     p_retry_after: result.outcome === "throttled" ? result.retryAfter : null,
   });
-  return "handled";
+  // A throttled, rejected or unknown answer means the room is not taking messages now: the caller stops instead of claiming more.
+  return result.outcome === "sent" ? "handled" : "stopped";
 }
 
-/** After a check-in: sends what is due (this stamp's lines and any earlier line whose retry time came), at most four. */
+/** After a check-in: sends what is due (this stamp's lines and the earlier backlog, oldest first), at most ten, and stops at the first line that is not sent. */
 export async function drainPopupStampTelegram(rpc: FanpageDependencies["rpc"], env: Record<string, string | undefined> = process.env, fetcher: typeof fetch = telegramNoticeFetch) {
-  for (let handled = 0; handled < 4; handled++) {
+  for (let handled = 0; handled < POPUP_STAMP_DRAIN_LIMIT; handled++) {
     if (await processPopupStampTelegram(rpc, env, fetcher) !== "handled") return;
   }
 }
