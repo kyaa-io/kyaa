@@ -4,7 +4,7 @@
 
 kyaa 웹 화면 지도. 사진 한 장으로 어느 화면·상태인지 찾고, 같은 상태를 로컬·DEV 에서 다시 만들어 캡처하기 위한 기계용 표. 사람이 읽는 판은 docs/feature-map.md(스크립트가 이 파일에서 만든다).
 
-사용자 화면 147개. 관리자(`/admin`)는 제외한다: 관리자 화면은 사용자 화면이 아니라 이 지도에서 제외한다. 관리자 화면 지도는 별도 작업(범위 밖).
+사용자 화면 148개. 관리자(`/admin`)는 제외한다: 관리자 화면은 사용자 화면이 아니라 이 지도에서 제외한다. 관리자 화면 지도는 별도 작업(범위 밖).
 
 ## 사진 한 장으로 화면 찾기 (초안)
 
@@ -216,6 +216,7 @@ DEV: DEV 는 kyaa-t3 devstate 로 저장한 로그인 상태(devshot.py --state)
 | `/follow` | `follow` | 팔로우 미션북 / Follow mission book | 열림·로그인 안내 |  | guest · member · stamped | 팔로우 미션: `[data-block="follow-missions"]`<br>Gleam 위젯: `[data-block="gleam-widget"]` |
 | `/events` | `events` | 이벤트 목록 / Events | 공개 |  | guest · donation-vote | 본문: `#events-content` |
 | `/events/donation-vote` | `events-donation-vote` | 후원 투표 / Donation vote | 열림·로그인 안내 | DONATION_VOTE_ENABLED=true | guest · member |  |
+| `/events/popup/[slug]` | `events-popup-slug` | 팝업 스탬프 투어 / Pop-up stamp tour | 열림·로그인 안내 |  | guest · member |  |
 | `/s/raffle` | `s-raffle` | 가입 래플 / Sign-up raffle | 열림·로그인 안내 | KYAA_FEATURE_SIGNUP_RAFFLE=true | guest · member · invited | 응모: `[data-block="raffle-enter"]`<br>경품: `[data-block="raffle-prize"]`<br>보너스 기회: `[data-block="raffle-bonus"]`<br>유의사항: `[data-block="raffle-foot"]` |
 | `/s/raffle/rules` → /s/raffle#rules | `s-raffle-rules` | 가입 래플 규정(옛 주소) / Sign-up raffle rules | 이동 |  |  |  |
 | `/s/x` | `s-x` | X 미션 / X mission | 열림·로그인 안내 |  | guest · member | 미션: `[data-block="x-mission"]`<br>도장: `[data-block="x-mission-stamp"]` |
@@ -423,6 +424,8 @@ DEV: DEV 는 kyaa-t3 devstate 로 저장한 로그인 상태(devshot.py --state)
   - 예시 주소: /benefits 카드 주소. 모달 버전은 /@modal/(.)benefits/[id].
 - `events` 이벤트 목록
   - donation-vote(투표 이벤트 카드): DONATION_VOTE_ENABLED=true
+- `events-popup-slug` 팝업 스탬프 투어
+  - 예시 주소: 운영 중인 팝업 투어의 주소 이름(slug)을 /events/popup/ 뒤에 붙인다
 - `s-raffle` 가입 래플
   - invited(초대 링크로 진입): ?invite=<코드>
 - `s-token` 공유 링크

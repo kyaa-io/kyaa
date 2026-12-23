@@ -2401,6 +2401,31 @@
       ]
     },
     {
+      "id": "events-popup-slug",
+      "route": "/events/popup/[slug]",
+      "file": "apps/web/app/events/popup/[slug]/page.tsx",
+      "name": {
+        "ko": "팝업 스탬프 투어",
+        "en": "Pop-up stamp tour"
+      },
+      "group": "event",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "exampleHow": "운영 중인 팝업 투어의 주소 이름(slug)을 /events/popup/ 뒤에 붙인다",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
       "id": "gallery",
       "route": "/gallery",
       "file": "apps/web/app/gallery/page.tsx",
