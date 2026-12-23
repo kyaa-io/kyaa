@@ -1,0 +1,14 @@
+{
+  "changes": [
+    "FLENO 홀리데이 팝업(12월 24일~27일) 스탬프 투어 페이지를 열었어요.",
+    "브랜드 부스 5곳에서 받은 4글자 코드를 입력하거나 QR을 찍으면 출석 도장이 찍혀요.",
+    "5곳을 모두 출석하면 럭키드로우에 자동으로 응모되고, 당첨 상품과 발표 일정도 같은 페이지에서 볼 수 있어요.",
+    "관리자는 부스별 코드와 현장용 QR 그림을 내려받고 행사가 끝난 뒤 추첨할 수 있어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/events/popup/fleno-holiday-2026",
+  "images": [
+    "release-notes/images/2026-12-24-fleno-popup-stamp-390.png",
+    "release-notes/images/2026-12-24-fleno-popup-stamp-1440.png"
+  ]
+}

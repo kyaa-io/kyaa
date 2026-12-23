@@ -114,6 +114,11 @@
     "full": {
       "$value": "1440px",
       "$type": "dimension"
+    },
+    "event": {
+      "$value": "1080px",
+      "$type": "dimension",
+      "$description": "FLENO 팝업 스탬프 투어 1440 본문 열(Figma hp29Bk2bYJ9okCeGYpfy6S 8:1380)."
     }
   }
 }

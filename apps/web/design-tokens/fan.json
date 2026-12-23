@@ -584,6 +584,21 @@
       "$type": "dimension",
       "$description": "36px 제목 줄의 전체 보기 링크가 위아래로 4px씩 나가 누르는 영역 44를 지킨다(밀도 조정, 대표 제보 194456)."
     },
+    "shell-bleed": {
+      "$value": "calc(var(--shell-inset) * -1)",
+      "$type": "dimension",
+      "$description": "틀 옆 여백만큼 바깥으로 나가 화면 끝까지 닿는 이벤트 머리 그림(FLENO 팝업 390 히어로)."
+    },
+    "viewport-bleed": {
+      "$value": "calc(50% - 50vw)",
+      "$type": "dimension",
+      "$description": "가운데 열 안의 구역을 화면 폭 끝까지 넓힌다(FLENO 팝업 1440 히어로)."
+    },
+    "band-event-inset": {
+      "$value": "max(0px, calc((100vw - var(--band-event)) / 2))",
+      "$type": "dimension",
+      "$description": "화면 폭으로 넓힌 구역 안에서 글을 1080 열에 맞추는 옆 여백(FLENO 팝업 1440 히어로)."
+    },
     "metadata-size": {
       "$value": "13px",
       "$type": "dimension"

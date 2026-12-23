@@ -9,8 +9,9 @@ const request = () => new Request("https://kyaa.test/api/notices/service-guide/r
 beforeEach(() => { vi.clearAllMocks(); state.authorize.mockResolvedValue({ appUserId: owner }); });
 it("routes the actual PUT through bearer ownership and response validation", async () => {
   const value = { reaction: "dislike", likeCount: 2, dislikeCount: null, commentCount: 0 };
-  state.rpc.mockResolvedValue(value);
+  state.rpc.mockImplementation(async (name: string) => name === "set_home_notice_reaction" ? value : null);
   expect(await (await PUT(request(), context)).json()).toEqual(value);
+  // A dislike pays nothing, so the route only writes it.
   expect(state.rpc).toHaveBeenCalledExactlyOnceWith("set_home_notice_reaction", { p_slug: "service-guide", p_app_user_id: owner, p_reaction: "dislike" });
 });
 it("keeps authentication failures before the write", async () => {

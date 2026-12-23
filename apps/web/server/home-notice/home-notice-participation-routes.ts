@@ -7,6 +7,7 @@ import { WAVE_ROUND_TWO_NOTICE, waveLikeOpen } from "@/features/wave-volunteer/m
 import { boundedJson } from "@/server/certification/certification-http";
 import { contentFailure } from "@/server/fan-posts/routes";
 import { fanpageJson, type FanpageDependencies } from "@/server/fanpage/routes";
+import { awardDukjilActionDetailed, dukjilBodyParams, dukjilWriteReward, type DukjilAwardInput } from "@/server/dukjil/award";
 
 const cursorSchema = z.object({ at: z.iso.datetime({ offset: true }), id: z.uuid() }).strict();
 const pageSchema = z.object({ items: z.array(homeNoticeCommentSchema).max(20), hasMore: z.boolean() }).strict();
@@ -18,6 +19,15 @@ function checked<T>(schema: z.ZodType<T>, value: unknown): T {
 
 export function createHomeNoticeParticipationHandlers(deps: Pick<FanpageDependencies, "authorize" | "rpc"> & { now?: () => number }) {
   const owner = async (request: Request, optional = false) => optional && !request.headers.has("authorization") ? null : (await deps.authorize(request.headers.get("authorization"))).appUserId;
+  // A pop-up tour's notice pays the fan board's reaction and comment points through the tour's host fan page; other notices pay nothing.
+  // Never throws: the like or the comment already happened.
+  const award = async (appUserId: string, slug: string, action: Pick<DukjilAwardInput, "actionKey" | "sourceKey" | "params">) => {
+    try {
+      const host = await deps.rpc("popup_stamp_notice_host", { p_notice_slug: slug });
+      if (typeof host !== "string") return {};
+      return dukjilWriteReward(await awardDukjilActionDetailed(deps, { appUserId, creatorSlug: host, ...action }));
+    } catch { return {}; }
+  };
   const run = async (action: () => Promise<Response>) => { try { return await action(); } catch (error) { return contentFailure(error); } };
   return {
     participation: (request: Request, slug: string) => run(async () => {
@@ -32,7 +42,9 @@ export function createHomeNoticeParticipationHandlers(deps: Pick<FanpageDependen
       if (request.method === "POST") {
         const input = homeNoticeCommentInputSchema.parse(await boundedJson(request, 8192));
         const result = await deps.rpc("post_home_notice_comment", { p_slug: slug, p_app_user_id: appUserId, p_body: input.body, p_idempotency_key: input.idempotencyKey });
-        return fanpageJson(checked(homeNoticeCommentWriteSchema, result));
+        const written = checked(homeNoticeCommentWriteSchema, result);
+        const reward = written.replayed || !appUserId ? {} : await award(appUserId, slug, { actionKey: "comment", sourceKey: written.id, params: { ...dukjilBodyParams(input.body), isReply: false, targetKey: `home-notice:${slug}` } });
+        return fanpageJson({ ...written, ...reward });
       }
       const query = new URL(request.url).searchParams;
       if (query.getAll("cursor").length > 1 || query.getAll("locale").length > 1) throw new SyntaxError();
@@ -53,7 +65,10 @@ export function createHomeNoticeParticipationHandlers(deps: Pick<FanpageDependen
       // Its like event ends with 1/25 (Seoul); later likes would not count toward the donation, so they are refused.
       if (slug === WAVE_ROUND_TWO_NOTICE && (reaction !== "like" || !waveLikeOpen((deps.now ?? Date.now)()))) throw new Error("FAN_WEB_CONFLICT");
       const result = await deps.rpc("set_home_notice_reaction", { p_slug: slug, p_app_user_id: appUserId, p_reaction: reaction });
-      return fanpageJson(checked(homeNoticeParticipationSchema, result));
+      const state = checked(homeNoticeParticipationSchema, result);
+      // Once per notice, like the fan board: switching or cancelling and liking again never pays twice.
+      const reward = state.reaction === "like" && appUserId ? await award(appUserId, slug, { actionKey: "reaction", sourceKey: `home-notice-reaction:${slug}` }) : {};
+      return fanpageJson({ ...state, ...reward });
     }),
     removeComment: (request: Request, id: string) => run(async () => {
       z.uuid().parse(id);

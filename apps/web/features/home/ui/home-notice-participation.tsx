@@ -10,6 +10,8 @@ import { fanLoginHref } from "@/components/login-href";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanSkeletonRows } from "@/components/fan-ui/fan-skeleton";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
+import { FanIcon } from "@/components/fan-ui/fan-icon";
+import { MessageCircle } from "@/components/fan-ui/fan-icons";
 import { fanListTime } from "@/features/groups/ui/fan-list-time";
 import { useCommunityResource } from "@/features/fanpage/ui/use-community-resource";
 import { useContentMutation } from "@/features/content-safety/ui/use-content-mutation";
@@ -21,7 +23,7 @@ import { postReactionCopy } from "@/features/fan-posts/ui/post-reaction-copy";
 import { GuestCommentBox } from "@/features/fan-posts/ui/guest-comment-box";
 import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
-import { homeNoticeParticipationSchema, homeNoticeCommentPageSchema, homeNoticeCommentWriteSchema } from "../domain/home-notice-participation";
+import { homeNoticeParticipationSchema, homeNoticeCommentPageSchema, homeNoticeCommentWriteSchema, type HomeNoticeReward } from "../domain/home-notice-participation";
 import detailStyles from "@/features/fan-posts/ui/post-detail.module.css";
 import styles from "./home-notice-participation.module.css";
 
@@ -29,8 +31,11 @@ const parseParticipation = (value: unknown) => homeNoticeParticipationSchema.par
 const parseComments = (value: unknown) => homeNoticeCommentPageSchema.parse(value);
 /** `returnPath`: where sign-in comes back to when the block sits outside the notice detail (the mission book on /follow).
  * `reactions={false}`: no like/dislike buttons (the mission book's like is the event like above); share and comments stay.
- * `share={false}`: no share button (the meeting home puts it beside the title). */
-type Props = { slug: string; title: string; locale: AppLocale; returnPath?: string; reactions?: boolean; share?: boolean; guestBox?: boolean };
+ * `share={false}`: no share button (the meeting home puts it beside the title).
+ * `commentCount`: a comment-count pill in the reaction row that jumps to the comments (pop-up tour page, Figma 17:2649).
+ * `onReward`: what a like or a comment paid, with the button that earned it; `onShared`: a share finished. */
+type Props = { slug: string; title: string; locale: AppLocale; returnPath?: string; reactions?: boolean; share?: boolean; guestBox?: boolean; commentCount?: boolean;
+  onReward?: (reward: HomeNoticeReward, origin: HTMLElement | null) => void; onShared?: () => void };
 
 export function HomeNoticeParticipation(props: Props) {
   const auth = useByUsAuth(), session = useByUsSession();
@@ -38,7 +43,7 @@ export function HomeNoticeParticipation(props: Props) {
   return <Participation key={scope} {...props} />;
 }
 
-function Participation({ slug, title, locale, returnPath, reactions = true, share = true, guestBox = false }: Props) {
+function Participation({ slug, title, locale, returnPath, reactions = true, share = true, guestBox = false, commentCount = false, onReward, onShared }: Props) {
   const auth = useByUsAuth(), copy = contentCopy(locale), rc = postReactionCopy(locale), fieldId = useId();
   const base = `/api/notices/${encodeURIComponent(slug)}`;
   const [cursor, setCursor] = useState<string | null>(null);
@@ -55,6 +60,7 @@ function Participation({ slug, title, locale, returnPath, reactions = true, shar
   const data = participation.state.status === "ready" ? participation.state.data : null;
   const reaction = optimistic?.base === data ? optimistic.state : data;
   const refresh = () => { participation.retry(); comments.retry(); };
+  const actionsRef = useRef<HTMLDivElement>(null);
 
   async function react(choice: PostReactionChoice) {
     if (!data || !reaction || mutation.busy) return;
@@ -62,7 +68,7 @@ function Participation({ slug, title, locale, returnPath, reactions = true, shar
     setOptimistic({ base: data, state: applyReaction(reaction, choice) });
     const result = await mutation.request(`${base}/reaction`, "PUT", { reaction: choice });
     const parsed = homeNoticeParticipationSchema.safeParse(result);
-    if (parsed.success) setOptimistic({ base: data, state: parsed.data });
+    if (parsed.success) { setOptimistic({ base: data, state: parsed.data }); if (parsed.data.reward) onReward?.(parsed.data.reward, actionsRef.current); }
     else { setOptimistic(null); if (result) setInvalidResponse(true); }
   }
   async function submit(value: string) {
@@ -71,7 +77,9 @@ function Participation({ slug, title, locale, returnPath, reactions = true, shar
     setInvalidResponse(false);
     if (!attempt.current || attempt.current.body !== body) attempt.current = { body, key: crypto.randomUUID() };
     const result = await mutation.request(`${base}/comments`, "POST", { body, idempotencyKey: attempt.current.key });
-    if (!homeNoticeCommentWriteSchema.safeParse(result).success) { if (result) setInvalidResponse(true); return false; }
+    const written = homeNoticeCommentWriteSchema.safeParse(result);
+    if (!written.success) { if (result) setInvalidResponse(true); return false; }
+    if (written.data.reward) onReward?.(written.data.reward, document.getElementById(fieldId));
     draft.current = ""; attempt.current = null; setCursor(null); refresh();
     return true;
   }
@@ -79,9 +87,10 @@ function Participation({ slug, title, locale, returnPath, reactions = true, shar
     if (window.confirm(copy.deleteConfirm) && await mutation.request(`/api/home-notice-comments/${id}`, "DELETE")) refresh();
   }
   const error = mutation.error || (invalidResponse ? copy.failed : "");
-  const actions = <div className={styles.actions}>
-      {reactions && reaction && <PostReactions {...reaction} likeOnly={slug === WAVE_ROUND_TWO_NOTICE} locale={locale} busy={mutation.busy || !auth.ready} loginHref={auth.ready && !auth.authenticated ? loginHref : undefined} onChange={choice => void react(choice)} />}
-      {share && <PostShareAction title={title} locale={locale} contentType="notice" />}
+  const actions = <div className={styles.actions} ref={actionsRef}>
+      {reactions && reaction && <PostReactions {...reaction} likeOnly={slug === WAVE_ROUND_TWO_NOTICE} noDislike={commentCount} compact={commentCount} locale={locale} busy={mutation.busy || !auth.ready} loginHref={auth.ready && !auth.authenticated ? loginHref : undefined} onChange={choice => void react(choice)} />}
+      {commentCount && data && <FanAction href="#comments" variant="neutral" size="sm" leadingIcon={<FanIcon icon={MessageCircle} size={16} />} ariaLabel={`${copy.comments} ${data.commentCount.toLocaleString(locale)}`}>{data.commentCount.toLocaleString(locale)}</FanAction>}
+      {share && <PostShareAction title={title} locale={locale} contentType="notice" onShared={onShared} />}
     </div>;
   return <section className={styles.participation} data-home-notice-participation="">
     {(share || reactions) && actions}

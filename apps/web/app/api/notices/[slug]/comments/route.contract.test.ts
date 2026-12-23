@@ -13,8 +13,12 @@ it("maps a public localized page through the real comments handler", async () =>
   expect(state.rpc).toHaveBeenCalledWith("read_home_notice_comments", { p_slug: "service-guide", p_app_user_id: null, p_locale: "en", p_before: null, p_before_id: null });
 });
 it("forwards an authenticated POST and preserves its retry key", async () => {
-  state.rpc.mockResolvedValue({ id, revision: 1, replayed: false });
+  state.rpc.mockImplementation(async (name: string) => name === "post_home_notice_comment" ? { id, revision: 1, replayed: false } : null);
   const response = await POST(new Request("https://kyaa.test/api/notices/service-guide/comments", { method: "POST", headers: { authorization: "Bearer fixture", "content-type": "application/json" }, body: JSON.stringify({ body: " 감사합니다. ", idempotencyKey: id }) }), context);
   expect(await response.json()).toEqual({ id, revision: 1, replayed: false });
-  expect(state.rpc).toHaveBeenCalledExactlyOnceWith("post_home_notice_comment", { p_slug: "service-guide", p_app_user_id: owner, p_body: "감사합니다.", p_idempotency_key: id });
+  // A plain notice has no pop-up host, so the comment pays nothing: the write, the host lookup, no record_dukjil_action.
+  expect(state.rpc.mock.calls).toEqual([
+    ["post_home_notice_comment", { p_slug: "service-guide", p_app_user_id: owner, p_body: "감사합니다.", p_idempotency_key: id }],
+    ["popup_stamp_notice_host", { p_notice_slug: "service-guide" }],
+  ]);
 });
