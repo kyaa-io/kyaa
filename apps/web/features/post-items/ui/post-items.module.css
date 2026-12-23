@@ -1,0 +1,23 @@
+/* 게시물 상세 아이템 정보(Figma s79RelFmx3tDgvQk2vufDu v3 18-721): 사진 위 알약, 글 아래 '상세 정보' 목록, 아이템·장소 시트. */
+
+/* 첫 사진 틀: 아이템이 없는 글에서는 레이아웃에 참여하지 않는다(display: contents). */
+.frame { display: contents; }
+.frame[data-active] { position: relative; display: block; width: fit-content; max-width: 100%; margin: var(--space-8) 0; }
+.frame[data-active] img { margin: 0; }
+
+.overlay { position: absolute; inset-inline: var(--space-3); bottom: var(--space-3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); pointer-events: none; }
+
+.section { display: grid; gap: var(--space-3); margin: 0 0 var(--space-6); scroll-margin-top: calc(var(--space-16) + var(--space-6)); }
+.section:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.edited { margin-inline-start: auto; text-align: end; }
+.groups { display: grid; margin: 0; padding: 0; list-style: none; }
+.groups li + li { border-top: 1px solid var(--color-line-subtle); }
+.original { margin-top: var(--space-1); }
+
+.sheetList { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.sheetList li + li { padding-top: var(--space-4); border-top: 1px solid var(--color-line-subtle); }
+.item { display: grid; justify-items: start; gap: var(--space-1); }
+.item > :global([data-fan-action]), .item > a { justify-self: stretch; margin-top: var(--space-3); }
+.comment { margin-top: var(--space-2); overflow-wrap: anywhere; }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); width: 100%; margin-top: var(--space-3); }

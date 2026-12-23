@@ -15,6 +15,9 @@
 .shareIcon svg { width:18px; height:18px; }
 .body { max-width:100%; padding-top:var(--space-4); color:var(--color-ink); font-size:var(--notice-body-size, 16px); line-height:var(--notice-body-leading, 1.8); overflow-wrap:anywhere; text-wrap:pretty; }
 .body > :first-child { margin-top:0; }
+/* Post items: the first photo sits in a frame; a frame that opens the post keeps the photo's top margin at 0 like the photo itself did. */
+.body > [data-post-items-frame]:first-child img { margin-top:0; }
+.body > [data-post-items-frame][data-active]:first-child { margin-top:0; }
 .body h2 { margin:var(--space-8) 0 var(--space-3); font-size:var(--fan-section-size); line-height:var(--fan-item-compact-leading); letter-spacing:-.03em; }
 .body h3 { margin:28px 0 12px; font-size:var(--fan-item-title-size); line-height:1.35; letter-spacing:-.025em; }
 .body p,.body ul,.body ol,.body blockquote { margin:0 0 var(--space-5); }

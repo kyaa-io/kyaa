@@ -1,0 +1,11 @@
+/* 지도 앱 선택 시트(Figma 25:2602·18-721): 행 높이 56, 타일 40(반경 12), 닫는 길은 FanSheet가 소유한다. */
+.list { display: grid; margin: 0; padding: 0; list-style: none; }
+.list li { position: relative; }
+.list li + li { border-top: 1px solid var(--color-line-subtle); }
+.row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: 0; border: 0; background: none; color: var(--color-ink); text-align: start; text-decoration: none; cursor: pointer; }
+.rowPlain { grid-template-columns: 40px minmax(0, 1fr); }
+.tile { display: grid; width: 40px; height: 40px; place-items: center; border-radius: var(--radius-media); background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.name { min-width: 0; overflow-wrap: anywhere; }
+.live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .row:hover .name { color: var(--color-accent-ink); } }
+.row:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }

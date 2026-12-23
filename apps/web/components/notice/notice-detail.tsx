@@ -26,6 +26,9 @@ import { NoticeReactions } from "./notice-reactions";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton";
 import { DukjilProvider } from "@/features/dukjil/ui/dukjil-provider";
+import { PostItemsProvider, PostItemsSection, usePostItemsInfo } from "@/features/post-items/ui/post-items";
+import { hasPhoto, splitSourceLine } from "@/features/post-items/domain/source-line";
+import { itemSourceHref } from "@/features/post-items/domain/post-items";
 import styles from "./notice-detail.module.css";
 
 const parseNotice = (value: unknown) => { const item = noticeSchema.parse(value); return { ...item, body: parseNoticeDocument(item.body) }; };
@@ -41,20 +44,30 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, init
   // The reader's own read, not the server's guest copy: a members-only notice that did not open asks nothing.
   useOpenEarn("notice", detail.state.status === "ready" ? detail.state.data.id : undefined, locale);
   const format = (value: string) => new Intl.DateTimeFormat(locale, { calendar: "gregory", dateStyle: "long", timeStyle: "short", timeZone: "Asia/Seoul", hour12: locale !== "ko" }).format(new Date(value));
+  // Official posts only: the items of what the creator wore, ate, used and visited. None (or a failed read) leaves the post as it is.
+  const itemInfo = usePostItemsInfo(slug, noticeSlug, locale);
   const related = recent.state.status === "ready" ? recent.state.data.notices.filter(item => item.slug !== noticeSlug).slice(0, 5) : [];
   const notice = detail.state.status === "ready" ? detail.state.data : detail.state.status === "error" ? null : initialNotice ?? null;
+  const body = notice?.body;
+  const sourceLine = itemInfo && body ? splitSourceLine(body as never) : null;
+  const sourceHref = itemInfo ? itemSourceHref(itemInfo) ?? sourceLine?.href ?? null : null;
+  // With items, the address line at the end of the post becomes the "view original" button under the list.
+  const shownBody = itemInfo && sourceLine && sourceHref === sourceLine.href ? sourceLine.rest as NonNullable<typeof body> : body;
   return <div className={`${styles.page} ${related.length ? styles.withRecent : styles.standalone}`}>
     <Link className={styles.back} href={returnTo as Route}><ArrowLeft aria-hidden="true" />{copy.back}</Link>
     {!notice ? detail.state.status === "error" ? <p role="alert">{copy.unavailable}<FanAction variant="text" onClick={detail.retry}>{copy.retry}</FanAction></p> : <div aria-busy="true"><FanSkeletonStatus locale={locale} /><FanSkeleton width="60%" height={32} /><FanSkeleton shape="block" height={160} /></div> :
       <div className={`${styles.layout} ${related.length ? styles.relatedLayout : ""}`}>
         {/* The post's 번역·원문 button (top of the post) covers the title mark and the body below it. */}
         <article className={styles.article} data-original-scope="">
-          <NoticeTranslation title={notice.title} document={notice.body} locale={locale}>
+          <PostItemsProvider info={itemInfo} locale={locale} hasPhoto={Boolean(body && hasPhoto(body as never))}>
+          <NoticeTranslation title={notice.title} document={shownBody ?? notice.body} locale={locale}>
           <PostDetailHeader kicker={<>{notice.postType === "artist_post" ? officialPostLabel ?? copy.artistPost : copy.notice} · {copy[notice.visibility]}</>} renderTitle={className => <NoticeTitle locale={locale} className={className} />} createdAt={notice.publishedAt} locale={locale}
             translation={<NoticeTranslationControl locale={locale} />} menu={<ContentActions targetType="notice" targetId={notice.id} locale={locale} canBlock={false} onChanged={detail.retry} />} />
           {detail.refreshFailed && <p role="status">{copy.failed}<FanAction variant="text" onClick={detail.retry}>{copy.retry}</FanAction></p>}
-          <NoticeBody document={notice.body} locale={locale} />
+          <NoticeBody document={shownBody ?? notice.body} locale={locale} />
           </NoticeTranslation>
+          {itemInfo && <PostItemsSection sourceHref={sourceHref} />}
+          </PostItemsProvider>
           <DukjilProvider slug={slug} locale={locale}>
           <NoticeReactions slug={slug} noticeSlug={noticeSlug} title={notice.title} locale={locale} />
           <NoticeComments slug={slug} noticeSlug={noticeSlug} locale={locale} welcome={notice.kind === "welcome"} />
