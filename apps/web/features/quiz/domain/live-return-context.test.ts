@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { fanPageReturnPath, fanVerifyHref, appendLiveReturnTo, sanitizeLiveReturnTo } from "./live-return-context";
+import { fanPageReturnPath, fanVerifyHref, appendLiveReturnTo, sanitizeFanPageReturnTo, sanitizeLiveReturnTo } from "./live-return-context";
 
 describe("LIVE return context", () => {
   it.each(["ja", "zh-Hans", "zh-Hant", "es", "id", "vi", "th", "pt", "fr"])("preserves %s after verification", locale => {
@@ -67,5 +67,13 @@ describe("fan page return paths", () => {
     expect(fanPageReturnPath("/ifewknow", "tab=board&sort=new&cursor=9", "ko")).toBe("/ifewknow?locale=ko&tab=board");
     expect(fanVerifyHref("ifewknow", "ko", "/ifewknow?locale=ko&tab=rooms")).toBe(`/c/ifewknow/verify?locale=ko&returnTo=${encodeURIComponent("/ifewknow?locale=ko&tab=rooms")}`);
     expect(fanVerifyHref("ifewknow", "ko")).toBe("/c/ifewknow/verify?locale=ko");
+  });
+
+  it("accepts only fan page addresses as a way back to a fan page", () => {
+    expect(sanitizeFanPageReturnTo("/kara?locale=ko")).toBe("/kara?locale=ko");
+    expect(sanitizeFanPageReturnTo("/pages/groups/11111111-1111-4111-8111-111111111111?locale=en&tab=board")).toBe("/pages/groups/11111111-1111-4111-8111-111111111111?locale=en&tab=board");
+    for (const value of ["/live/kara?locale=ko", "/c/kara/raffles?locale=ko", "//evil.example/kara?locale=ko", "https://evil.example/kara", "/kara?locale=ko&next=/my", "/kara", null, undefined]) {
+      expect(sanitizeFanPageReturnTo(value), String(value)).toBeNull();
+    }
   });
 });

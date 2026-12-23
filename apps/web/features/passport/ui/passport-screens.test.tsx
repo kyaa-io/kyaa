@@ -9,8 +9,9 @@ const back = vi.fn();
 const explorerBaseUrl = "https://sepolia-explorer.giwa.io";
 const maskedHash = (value: string) => `${value.slice(0, 8)}…${value.slice(-6)}`;
 let locale = "ko";
+let returnTo: string | null = null;
 vi.mock("@/features/auth/client/auth-fallback", () => ({ usePrivy: () => ({ ready: true, authenticated: true, user: { id: "did:privy:fan" }, getAccessToken }) }));
-vi.mock("next/navigation", () => ({ usePathname: () => "/passports", useRouter: () => ({ push, back }), useSearchParams: () => new URLSearchParams(`locale=${locale}`) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/passports", useRouter: () => ({ push, back }), useSearchParams: () => { const params = new URLSearchParams(`locale=${locale}`); if (returnTo) params.set("returnTo", returnTo); return params; } }));
 
 const celebrity = { slug: "kara", name: "KARA", image: { url: "/images/guest-home/kara-card.jpg", alt: "KARA", position: "center" } };
 const mint = { status: "minted", txHash: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", tokenId: "42" };
@@ -48,6 +49,7 @@ describe("passport fan screens", () => {
   });
   beforeEach(() => {
     locale = "ko";
+    returnTo = null;
     vi.clearAllMocks();
     Object.defineProperty(window, "matchMedia", {
       configurable: true,
@@ -203,6 +205,27 @@ describe("passport fan screens", () => {
     fireEvent.click(screen.getByRole("button", { name: "공유 링크 만들기" }));
     expect(await screen.findByDisplayValue(/\/s\/a{32}\?locale=ko&utm_source=share&utm_medium=referral&utm_content=passport$/)).toBeInTheDocument();
     expect(fetcher).toHaveBeenCalledWith("/api/community-stamps/share-link", expect.objectContaining({ method: "POST" }));
+  });
+
+  it.each([
+    ["a fan page address", "/kara?locale=ko", "/kara?locale=ko"],
+    ["a group page address", "/pages/groups/11111111-1111-4111-8111-111111111111?locale=ko&tab=board", "/pages/groups/11111111-1111-4111-8111-111111111111?locale=ko&tab=board"],
+    ["no address", null, null],
+    ["a LIVE address", "/live/kara-seoul?locale=ko", null],
+    ["an off-site address", "//evil.example/kara?locale=ko", null],
+  ])("shows the way back to the fan page only for a fan page return address (%s)", async (_name, value, expected) => {
+    returnTo = value;
+    const detail = { ...passport, stamps, activities: [], progress: { currentScore: 15, currentLevel: "Silver", nextLevel: "Gold", nextThreshold: 50, remainingPoints: 35, percent: 30, maxed: false }, nextBenefit: null };
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.startsWith(`/api/passports/${passport.id}`)) return Response.json({ passport: detail });
+      return Response.json({ stamps: [], today: "2026-09-26" });
+    }));
+    render(<PassportDetailScreen id={passport.id} explorerBaseUrl={explorerBaseUrl} />);
+    await screen.findByRole("link", { name: /스탬프$/ });
+    const back = screen.queryByRole("link", { name: "KARA 팬페이지로" });
+    if (expected) expect(back).toHaveAttribute("href", expected);
+    else expect(back).toBeNull();
   });
 
   it("uses one total for the hero link, puts no second number on the stamp-book heading, and keeps community stamps in that section with the creator name", async () => {

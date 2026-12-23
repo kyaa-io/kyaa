@@ -14,6 +14,8 @@ import { additionalLocales, translate } from "@/i18n/messages";
 import { usePageLocale } from "@/components/locale-provider";
 
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
+import { sanitizeFanPageReturnTo } from "@/features/quiz/domain/live-return-context";
+import { fanPageReturnLabel } from "@/components/fan-ui/fanpage-return-copy";
 
 import { CommunityStampCollection } from "@/features/community-stamps/ui/community-stamp-collection";
 import { useCommunityStamps } from "@/features/community-stamps/ui/use-community-stamps";
@@ -28,7 +30,7 @@ import { fanLoginHref } from "@/components/login-href";
 import { PassportBookBody, PassportBookCard, PassportDataLine, PassportSlotRow, PassportSwitcher, nextTierStep, usePassportBook } from "@/features/my/ui/my-passport-card";
 import { useSelectedBias } from "@/features/selected-bias/ui/use-selected-bias";
 import { FanAppFrame, FanContentContainer } from "@/components/fan-shell/fan-app-shell";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { Route } from "next";
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { BottomSheet, Drawer } from "@/components/ui/overlay/accessible-overlay";
@@ -371,8 +373,9 @@ function FirstLikeStampCard({ firstReaction, locale, explorerBaseUrl, celebrityN
 
 export function PassportDetailScreen({ id, explorerBaseUrl }: { id: string; explorerBaseUrl: string }) {
   const locale = usePageLocale(); const c = copy[locale]; const auth = usePrivy();
+  const fanPageHref = sanitizeFanPageReturnTo(useSearchParams().get("returnTo"));
   const parse = useCallback((value: unknown) => parsePassport(value), []); const fetcher = useOwnedFanResource(`/api/passports/${encodeURIComponent(id)}?locale=${toContentLocale(locale)}&tierStages=1`, parse, auth, passportNeedsRefresh);
-  return <Frame locale={locale}>{fetcher.state.status === "loading" ? <Skeleton detail locale={locale} /> : fetcher.state.status === "error" ? <StateMessage locale={locale} kind={fetcher.state.kind} retry={fetcher.retry} returnTo={`/passports/${id}?locale=${locale}`} /> : <><RefreshNotice failed={fetcher.refreshFailed} retry={fetcher.retry} locale={locale} /><PassportDetailView passport={fetcher.state.data} locale={locale} explorerBaseUrl={explorerBaseUrl} /></>}</Frame>;
+  return <Frame locale={locale}>{fetcher.state.status === "loading" ? <Skeleton detail locale={locale} /> : fetcher.state.status === "error" ? <StateMessage locale={locale} kind={fetcher.state.kind} retry={fetcher.retry} returnTo={`/passports/${id}?locale=${locale}`} /> : <><RefreshNotice failed={fetcher.refreshFailed} retry={fetcher.retry} locale={locale} /><PassportDetailView passport={fetcher.state.data} locale={locale} explorerBaseUrl={explorerBaseUrl} fanPageHref={fanPageHref} /></>}</Frame>;
 }
 
 /** The right-hand leaf: the mission book while the dukjil policy is on, otherwise the earned stamps stacked in order. Waits for the policy before choosing. */
@@ -391,7 +394,7 @@ function PassportStampFace({ passport, locale, stamps, community }: {
   return <PassportMissionBook passportId={passport.id} creatorSlug={passport.celebrity.slug} locale={locale} stampSrc={stampSrc} />;
 }
 
-function PassportDetailView({ passport, locale, explorerBaseUrl }: { passport: PassportDetail; locale: AppLocale; explorerBaseUrl: string }) {
+function PassportDetailView({ passport, locale, explorerBaseUrl, fanPageHref }: { passport: PassportDetail; locale: AppLocale; explorerBaseUrl: string; fanPageHref: string | null }) {
   const c = copy[locale];
   const communityStamps = useCommunityStamps(passport.celebrity.slug);
   const communityCount = creatorCommunityStampCount(communityStamps.state, passport.celebrity.slug);
@@ -418,7 +421,7 @@ function PassportDetailView({ passport, locale, explorerBaseUrl }: { passport: P
   const nextStageLabel = stage?.next ? fanStageLabel(locale, stage.next) : null;
   const fanName = passport.owner.nickname?.trim() || passportBookText(locale, "noNickname");
   const creatorLinkLabel = locale === "ko" ? `${passport.celebrity.name} 최애 페이지 보기` : translate(locale, localizedMessages.m6c1e7c1ea0c2, "View {0} creator page", [passport.celebrity.name]);
-  return <DukjilProvider slug={passport.celebrity.slug} locale={locale} hasPassport><PageHeading title={c.passports} action={<div className={styles.headingActions}><FanAction variant="secondary" href={withLocale("/celebrities", locale)}>{c.discover}</FanAction><PassportXShare creator={passport.celebrity} locale={locale} /></div>} />
+  return <DukjilProvider slug={passport.celebrity.slug} locale={locale} hasPassport><PageHeading title={c.passports} back={fanPageHref ? <Link className={styles.back} href={fanPageHref as Route}><ArrowLeft aria-hidden="true" />{fanPageReturnLabel(locale, passport.celebrity.name)}</Link> : undefined} action={<div className={styles.headingActions}><FanAction variant="secondary" href={withLocale("/celebrities", locale)}>{c.discover}</FanAction><PassportXShare creator={passport.celebrity} locale={locale} /></div>} />
     <PassportDetailCard passport={passport} locale={locale} fanName={fanName} fallbackCount={totalStamps} starLabel={creatorLinkLabel}>
       <PassportBook label={dukjilText(locale, "missionBookTitle")}>
         <PassportStampFace passport={passport} locale={locale} stamps={stampDisplay.stamps} community={communityStamps.state} />
