@@ -379,6 +379,10 @@
    "count": 2,
    "reason": "ko-only-channel"
   },
+  "apps/web/server/popup-stamp/telegram.ts": {
+   "count": 4,
+   "reason": "operator-channel"
+  },
   "apps/web/server/runmusic/telegram.ts": {
    "count": 3,
    "reason": "operator-channel"

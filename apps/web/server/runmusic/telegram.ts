@@ -13,12 +13,12 @@ type Config = z.infer<typeof configSchema>;
 type Outcome = { outcome: "sent"; messageId: number } | { outcome: "throttled"; retryAfter: number } | { outcome: "rejected" | "unknown" };
 const record = (value: unknown): Record<string, unknown> | null => value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
 
-export async function sendRunmusicTelegram(config: Config, text: string, fetcher: typeof fetch = telegramNoticeFetch): Promise<Outcome> {
+export async function sendRunmusicTelegram(config: Config, text: string, fetcher: typeof fetch = telegramNoticeFetch, parseMode?: "HTML"): Promise<Outcome> {
   let response: Response;
   try {
     response = await fetcher(`https://api.telegram.org/bot${config.token}/sendMessage`, {
       method: "POST", headers: { "content-type": "application/json" }, redirect: "error", signal: AbortSignal.timeout(8_000),
-      body: JSON.stringify({ chat_id: config.chatId, text, link_preview_options: { is_disabled: true } }),
+      body: JSON.stringify({ chat_id: config.chatId, text, ...(parseMode ? { parse_mode: parseMode } : {}), link_preview_options: { is_disabled: true } }),
     });
   } catch { return { outcome: "unknown" }; }
   let body: Record<string, unknown> | null = null;
