@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import type { PublicItem, PublicItems } from "../domain/post-items";
 import { PostItemsImageFrame, PostItemsProvider, PostItemsSection } from "./post-items";
@@ -72,5 +73,11 @@ describe("post items on a post", () => {
     const { container } = draw(info([jacket]), "ko", false);
     expect(container.querySelector("[data-post-items-overlay]")).toBeNull();
     expect(container.querySelector("[data-post-items]")).not.toBeNull();
+  });
+  it("lets the pills over the photo take presses although the overlay itself lets them through to the photo", () => {
+    // jsdom does not compute CSS modules, so the rule is read from the source: a pointer-events: none overlay was inherited by the pills and nothing could be pressed.
+    const css = readFileSync("features/post-items/ui/post-items.module.css", "utf8");
+    expect(css).toMatch(/\.overlay\s*\{[^}]*pointer-events:\s*none/);
+    expect(css).toMatch(/\.overlay\s*>\s*\*\s*\{\s*pointer-events:\s*auto/);
   });
 });
