@@ -71,6 +71,8 @@ const PAGES = {
   dup: wrap(`<div style="display:flex;gap:8px;padding:8px"><a href="/event/1"><img src="/banner.png" style="width:180px;height:60px;object-fit:cover"><h3>Fan check</h3></a><a href="/event/1"><img src="/banner.png" style="width:180px;height:60px;object-fit:cover"><h3>Fan check</h3></a></div>`),
   // 11/29 DEV 굿즈 1440 그대로: 한 캠페인의 가로 띠와 세로 배너. 그림 파일·목적지가 다르고 글·제목 요소가 없어 대체 글만 같다.
   dupCampaign: wrap(`<div style="display:flex;gap:8px;padding:8px"><a href="/guide/dukjil?locale=en"><img src="/banner.png" alt="Fan proof special event: +1,000P" style="width:480px;height:90px;object-fit:cover"></a><a href="/benefits?locale=en"><img src="/banner-tall.png" alt="Fan proof special event: +1,000P" style="width:180px;height:300px;object-fit:cover"></a></div>`),
+  // 12/24 DEV 모임 1440 오탐: 48px 동그란 얼굴 칸(overflow 잘림) 안의 118px 확대 그림과 아래 디렉터리 카드의 같은 사진은 같은 그림 2곳이 아니다.
+  dupClipped: wrap(`<ul style="display:flex;list-style:none;margin:0;padding:8px"><li><a href="/pages/a" style="display:block;width:48px;height:48px;border-radius:50%;overflow:hidden;position:relative"><img src="/banner-tall.png" style="position:absolute;left:-35px;top:-35px;width:118px;height:118px;object-fit:cover"></a></li></ul><div style="padding:8px"><a href="/pages/a"><img src="/banner-tall.png" style="width:160px;height:160px;object-fit:cover"></a></div>`),
   // 11/29 DEV 굿즈 1440 오탐: 서로 다른 광고주의 첫 화면 링크는 경로·꼬리표가 같아도 다른 링크다.
   twoAds: wrap(`<div style="display:grid;gap:8px;padding:8px;width:300px"><a href="https://shop-one.example/?utm_source=kyaa" style="display:block;height:40px">Ad Shop now</a><a href="https://shop-two.example/?utm_source=kyaa" style="display:block;height:40px">Ad Shop now</a></div>`),
   // 소재 늘어짐: 3:1 그림을 1:1 칸에 object-fit 없이
@@ -107,6 +109,7 @@ PAGES.missed = wrap(MISSED_TRANSLATIONS.map((row) => `<section>${row}</section>`
 const CASES = [
   { name: "같은 내용 두 번(덕후인증 좌우 중복)", page: "dup", width: 390, expect: ["dup-img", "dup-link", "dup-title"] },
   { name: "같은 캠페인 두 번(DEV 굿즈 1440: 다른 그림·다른 목적지·같은 대체 글)", page: "dupCampaign", width: 1440, expect: ["dup-alt"], reject: ["dup-img", "dup-link", "dup-title"] },
+  { name: "오탐 확인: 동그란 얼굴 칸에 잘려 보이는 그림은 아래 카드와 같은 그림 2곳이 아님", page: "dupClipped", width: 1440, reject: ["dup-img"] },
   { name: "오탐 확인: 도메인이 다른 두 광고 링크는 같은 링크가 아님", page: "twoAds", width: 390, reject: ["dup-link"] },
   { name: "소재 비율 깨짐(3:1 그림을 1:1 칸에 늘림)", page: "ratio", width: 390, expect: ["img-ratio"] },
   { name: "소재 가장자리 늘이기 흔적(SALE 띠 번짐)", page: "edge", width: 390, expect: ["img-edge-stretch"] },

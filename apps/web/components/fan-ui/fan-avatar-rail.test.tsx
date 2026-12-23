@@ -35,6 +35,12 @@ it("hides the visible names but keeps the accessible name when names is false (�
   expect(screen.queryByText("이퓨")).toBeNull();
 });
 
+it("marks a page-name item as source text so the Korean group name is not counted as an untranslated label", () => {
+  render(<FanAvatarRail locale="en" label="My artists" names={false} items={[{ key: "add", name: "Find groups", href: "#directory-explore" }, { key: "a", name: "모임 이름", href: "/pages/groups/a", sourceText: true }]} />);
+  expect(screen.getByRole("link", { name: "모임 이름" })).toHaveAttribute("data-source-text");
+  expect(screen.getByRole("link", { name: "Find groups" })).not.toHaveAttribute("data-source-text");
+});
+
 it("keeps same-screen links on the page and draws loading placeholders after the items", () => {
   const { container } = render(<FanAvatarRail locale="ko" label="내 아티스트" names={false} loading={3} loadingRow="artist-loading" items={[{ key: "add", name: "모임 찾기", href: "#directory-explore", dashed: true }]} />);
   expect(screen.getByRole("link", { name: "모임 찾기" })).toHaveAttribute("href", "#directory-explore");

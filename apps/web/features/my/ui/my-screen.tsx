@@ -278,7 +278,8 @@ function Dashboard({ summary, locale, avatarResource, refreshSummary, selectedSl
   const nickname = summary.profile.nickname?.trim() || null;
   const communityStamps = useCommunityStamps();
   const stampCount = summary.collection.stampCount + boundFirstLikeCount(summary.creators) + (communityStamps.state.status === "ready" ? communityStamps.state.data.stamps.length : 0);
-  const identity = nickname ? (locale === "ko" ? `${nickname}님` : nickname) : t.profileSummary;
+  // 닉네임은 회원이 정한 글이라 번역 대상이 아니다(원문 표식). 한국어의 '님'만 고정 문구다.
+  const identity = nickname ? <><span data-source-text="">{nickname}</span>{locale === "ko" ? "님" : null}</> : t.profileSummary;
   const receivedRewards = summary.rewards.items.filter((reward) => reward.result === "won");
   const reservedLives = prioritizeReservedLives(summary.live.upcoming);
   const passportCreators=summary.creators.filter(creator=>creator.passport);
