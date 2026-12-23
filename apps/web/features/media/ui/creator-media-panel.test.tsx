@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { CreatorMediaPanel } from "./creator-media-panel";
 import { APP_LOCALES } from "@/i18n/locales";
+import { shortsTitle } from "@/features/home/ui/home-shorts-copy";
 
 const state = vi.hoisted(() => ({ query: "tab=board&section=media&locale=ko", failure: "", allEmpty: false, manyVideos: false, liveVideo:false, channelLive:false, tiktok:false, sdkReady: true, sessionReady: true, officialAuth: undefined as undefined | { ready: boolean; getToken: () => Promise<string | null> }, replace: vi.fn(), more: vi.fn(), sources: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/elina", useSearchParams: () => new URLSearchParams(state.query), useRouter: () => ({ replace: state.replace }) }));
@@ -202,6 +203,34 @@ it('merges photos and videos into one gallery row without source footers after g
  expect(view.container.querySelectorAll('time')).toHaveLength(0);
  expect(screen.getByRole('heading',{name:'갤러리'})).toBeInTheDocument();
  expect(screen.queryByRole('heading',{name:/사진|영상/})).not.toBeInTheDocument();
+});
+
+it('draws the creator home row as 숏폼 with short vertical videos and LIVE only: no photos, long videos or recordings',()=>{
+ state.tiktok=true;state.liveVideo=true;state.manyVideos=true;
+ const view=render(<GroupsReleaseProvider enabled><CreatorMediaPanel slug='elina' locale='ko' preview shortsOnly socialLinks={officialChannel}/></GroupsReleaseProvider>);
+ expect(screen.getByRole('heading',{name:'숏폼'})).toBeInTheDocument();
+ expect(screen.queryByRole('heading',{name:'갤러리'})).not.toBeInTheDocument();
+ expect(view.container.querySelector('section')).toHaveAttribute('aria-label','숏폼');
+ expect(view.container.querySelectorAll('[data-media-kind="photos"]')).toHaveLength(0);
+ expect(view.container.querySelectorAll('[data-media-kind="replays"]')).toHaveLength(0);
+ expect(view.container.querySelectorAll('[data-media-live]')).toHaveLength(1);
+ expect(view.container.querySelectorAll('li[data-media-kind="videos"]')).toHaveLength(2);
+ expect(view.container.querySelector('a[href="https://www.tiktok.com/@ifewknow/video/7690854938997558549"]')).toBeInTheDocument();
+ expect(screen.queryByRole('button',{name:/공식 채널 영상/})).not.toBeInTheDocument();
+ expect(screen.getByRole('link',{name:'전체 보기'})).toHaveAttribute('href',expect.stringContaining('section=media'));
+ expect(state.sources.mock.calls.map(call=>String(call[0]))).not.toContainEqual(expect.stringMatching(/chzzk/));
+});
+
+it('leaves the 숏폼 row out when the creator has only photos and long videos',()=>{
+ state.manyVideos=true;
+ const view=render(<GroupsReleaseProvider enabled><CreatorMediaPanel slug='elina' locale='ko' preview shortsOnly socialLinks={officialChannel}/></GroupsReleaseProvider>);
+ expect(view.container.querySelector('section')).toBeNull();
+});
+
+it.each(APP_LOCALES)('titles the creator home video row with the home 숏폼 wording in %s',locale=>{
+ state.tiktok=true;
+ const view=render(<GroupsReleaseProvider enabled><CreatorMediaPanel slug='elina' locale={locale} preview shortsOnly socialLinks={officialChannel}/></GroupsReleaseProvider>);
+ expect(view.container.querySelector('section')!.getAttribute('aria-label')).toBe(shortsTitle[locale]);
 });
 
 it('places an actual live thumbnail first with a LIVE badge and no extra watch button',()=>{

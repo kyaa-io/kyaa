@@ -18,7 +18,7 @@ import {FanMissions} from '@/features/dukjil/ui/fan-missions';
 import {JjinfanGauge} from '@/features/rankings/ui/jjinfan-gauge';
 import {noPostsText,viewAllText} from '@/features/media/ui/gallery-copy';
 import {useOptionalGroupPage} from './group-page-context';
-import {useCompactHeader} from './group-page-menu';
+import {useCompactHeader,useCompactHeaderKnown} from './group-page-menu';
 import {useRef,useState,type ReactNode} from 'react';
 import {WAVE_FANPAGE_SLUG} from '@/features/fanpage/domain/wave-programs';
 import {WaveMeetingsSection} from '@/features/wave-volunteer/ui/wave-meetings-section';
@@ -67,9 +67,12 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
  // N쪽도 각자 이어지는 자리부터 읽고, 쪽 수는 두 쪽 중 더 긴 쪽을 따른다.
  // kyaa wave: the stories are round 1's notices and its participants' posts, and their API answers only to checked-in participants (12/23), so nobody else reads them.
  const wave=celebrity.slug===WAVE_FANPAGE_SLUG,waveStanding=useWaveStanding(wave),fansLane=!wave||waveStanding==='joined';
- const laneLimit=(lane:0|1)=>filter!=='all'?10:lane===0?3:7;
+ // 1024 이상은 오른쪽 칸이 본문 칸보다 336px 길어, 팬 글을 14줄(44px씩)로 늘려 높이를 맞춘다(제보 202108). 390은 7줄 그대로다.
+ // 폭을 알기 전(하이드레이션)에는 팬 글을 읽지 않고 기다려, 틀린 개수로 한 번 더 읽지 않는다.
+ const compactKnown=useCompactHeaderKnown(),widthPending=fansLane&&filter==='all'&&compactKnown===null;
+ const laneLimit=(lane:0|1)=>filter!=='all'?10:lane===0?3:compactKnown===false?14:7;
  const feedUrl=(lane:0|1)=>{
-  if(!fansLane||filter!=='all'&&lane===1)return null;
+  if(!fansLane||filter!=='all'&&lane===1||widthPending&&lane===1)return null;
   const notices=filter==='notice'||(filter==='all'&&lane===0);
   const query=new URLSearchParams({locale:toContentLocale(locale),source:notices?'official':'fans',limit:String(laneLimit(lane)),offset:String((page-1)*laneLimit(lane))});
   if(notices)query.set('news','notice');
@@ -77,7 +80,7 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
   return `/api/celebrities/${encodeURIComponent(celebrity.slug)}/feed?${query}`;
  };
  const urls=[feedUrl(0),feedUrl(1)] as const,lanes=[useCommunityResource(urls[0],parse,true,false,false,true),useCommunityResource(urls[1],parse,true,false,false,true)] as const,returnTo=boardHref(celebrity.slug,locale);
- const states=lanes.map((lane,index)=>urls[index]?lane.state:{status:'ready' as const,data:{items:[] as FeedItem[],nextCursor:null,total:undefined as number|undefined}}),failed=states.some(state=>state.status==='error');
+ const states=lanes.map((lane,index)=>urls[index]?lane.state:widthPending&&index===1?{status:'loading' as const}:{status:'ready' as const,data:{items:[] as FeedItem[],nextCursor:null,total:undefined as number|undefined}}),failed=states.some(state=>state.status==='error');
  const feed=states[0]!.status==='ready'&&states[1]!.status==='ready'?{items:[...states[0]!.data.items,...states[1]!.data.items]}:null;
  // 공식 글은 바로 온다. 팬 글을 기다리는 동안 공식 글을 먼저 그리고 팬 글 자리만 골격으로 둔다. 순서는 다 온 뒤와 같다(공식 다음 팬).
  const officialFirst=!feed&&!failed&&states[0]!.status==='ready'&&states[0]!.data.items.length>0?states[0]!.data.items:null;
@@ -107,7 +110,7 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
   <CreatorLiveSlot slug={celebrity.slug} locale={locale}/>
   <EventLikeCard slug={celebrity.slug} locale={locale}/>
   {brand&&groupPage&&<GroupBrandHomeEvent pageId={groupPage.id} locale={locale}/>}
-  {participantsOnly(<CreatorMediaPanel onVideoSelect={onVideoSelect} slug={celebrity.slug} locale={locale} channelId={channelId} socialLinks={celebrity.socialLinks} preview/>)}
+  {participantsOnly(<CreatorMediaPanel onVideoSelect={onVideoSelect} slug={celebrity.slug} locale={locale} channelId={channelId} socialLinks={celebrity.socialLinks} preview shortsOnly={!wave}/>)}
   <BrandShopPreview slug={celebrity.slug} name={celebrity.name} locale={locale}/>
   {!brand&&<BannerSlot slot='fanpage_below_gallery' locale={locale}/>}
   <CreatorCommerceHome slug={celebrity.slug} locale={locale}/>
