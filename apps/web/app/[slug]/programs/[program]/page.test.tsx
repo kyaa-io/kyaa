@@ -13,14 +13,18 @@ describe("Wave program routing", () => {
     await expect(page(slug, program)).rejects.toThrow("not-found"); expect(state.load).not.toHaveBeenCalled();
   });
   it("requires a published brand", async () => { state.creator = null; await expect(page()).rejects.toThrow("not-found"); state.creator = { roles: ["artist"] }; await expect(page()).rejects.toThrow("not-found"); });
-  it("retains program and locale without a check-in gate", async () => { const result = await page(); expect(result.type.name).not.toBe("WaveAccessBoundary"); expect(result.props).toEqual({ locale: "ja", program: "live-insight", notice: null }); });
+  it("opens a round 1 program to its participants only, keeping program and locale", async () => {
+    const result = await page(); expect(result.type.name).toBe("WaveAccessBoundary"); expect(result.props).toMatchObject({ locale: "ja", stay: true });
+    expect(result.props.children.props).toEqual({ locale: "ja", program: "live-insight", notice: null });
+  });
+  it("stays out of search and link previews", async () => { const { metadata } = await import("./page"); expect(metadata.robots).toEqual({ index: false, follow: false }); });
   it("gives LIVE Insight the 나영석 PD video notice as its 안내 row, and other programs none", async () => {
     notices.found = { slug: "kyaa-wave-na-pd-video-1117", title: "나영석 PD님이 직접 전하는 팬덤과 콘텐츠의 비밀은? 👀", publishedAt: "2026-11-26T00:00:00+09:00", likeCount: 14, commentCount: 22, body: { type: "doc", content: [] } };
     const result = await page("kyaa-wave-fanpage", "live-insight", "ko");
     expect(notices.find).toHaveBeenCalledWith("ko", "kyaa-wave-na-pd-video-1117");
-    expect(result.props.notice).toEqual({ slug: "kyaa-wave-na-pd-video-1117", title: "나영석 PD님이 직접 전하는 팬덤과 콘텐츠의 비밀은? 👀", publishedAt: "2026-11-26T00:00:00+09:00", likeCount: 14, commentCount: 22, thumbnail: null });
+    expect(result.props.children.props.notice).toEqual({ slug: "kyaa-wave-na-pd-video-1117", title: "나영석 PD님이 직접 전하는 팬덤과 콘텐츠의 비밀은? 👀", publishedAt: "2026-11-26T00:00:00+09:00", likeCount: 14, commentCount: 22, thumbnail: null });
     notices.find.mockClear();
-    expect((await page("kyaa-wave-fanpage", "wave-quiz", "ko")).props.notice).toBeNull();
+    expect((await page("kyaa-wave-fanpage", "wave-quiz", "ko")).props.children.props.notice).toBeNull();
     expect(notices.find).not.toHaveBeenCalled();
   });
 });

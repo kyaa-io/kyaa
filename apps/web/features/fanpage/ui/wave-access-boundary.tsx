@@ -46,15 +46,19 @@ const help: Record<AppLocale, string> = {
 export function isOverlayPath(path: string) {
   return /^\/(?:login|benefits|stamps|connect|onboarding)(?:[/?#]|$)/.test(path);
 }
-export function WaveAccessBoundary({ locale, children }: { locale: AppLocale; children: ReactNode }) {
+/** `stay` keeps the reader on this address (the round 1 meeting home and its program pages): the locked screen shows the way in instead of sending them to it,
+ * and the way back after check-in is this same address. */
+export function WaveAccessBoundary({ locale, children, stay = false }: { locale: AppLocale; children: ReactNode; stay?: boolean }) {
   const auth = usePrivy(), session = useByUsSession(), router = useRouter(), path = usePathname(), query = useSearchParams();
   const copy = participationCopy[locale];
   const resource = useFanpageResource(auth.ready && auth.authenticated ? "/api/kyaa-wave/participation" : null, parse);
   const destinationQuery = new URLSearchParams(query.toString());
   destinationQuery.delete("code");
   // Without a tab the address opens the brand home or a meeting home, so the way back after check-in names the participant space.
-  destinationQuery.delete("round");
-  if (!destinationQuery.has("tab")) destinationQuery.set("tab", "home");
+  if (!stay) {
+    destinationQuery.delete("round");
+    if (!destinationQuery.has("tab")) destinationQuery.set("tab", "home");
+  }
   const returnTo = sanitizeReturnTo(`${path}${destinationQuery.size ? `?${destinationQuery}` : ""}`);
   const overlay = isOverlayPath(path);
   const code = query.getAll("code").length === 1 ? query.get("code") : null;
@@ -62,10 +66,10 @@ export function WaveAccessBoundary({ locale, children }: { locale: AppLocale; ch
   const loginHref = `/login?${new URLSearchParams({ locale, returnTo: checkinHref })}`;
   const needsCheckin = auth.authenticated && resource.state.status === "ready" && !resource.state.data.participation;
   useEffect(() => {
-    if (!auth.ready || !session.ready || overlay) return;
+    if (stay || !auth.ready || !session.ready || overlay) return;
     if (!auth.authenticated) untypedRouter(router).replace(loginHref as Route);
     else if (needsCheckin) untypedRouter(router).replace(checkinHref as Route);
-  }, [auth.ready, auth.authenticated, session.ready, needsCheckin, overlay, router, loginHref, checkinHref]);
+  }, [stay, auth.ready, auth.authenticated, session.ready, needsCheckin, overlay, router, loginHref, checkinHref]);
   if (auth.ready && auth.authenticated && resource.state.status === "ready" && resource.state.data.participation) return <WaveParticipantNameContext.Provider value={resource.state.data.participation.displayName ?? null}>{children}</WaveParticipantNameContext.Provider>;
   return <FanAppFrame locale={locale} mainId="wave-access-main"><FanContentContainer as="main" id="wave-access-main" className={styles.main} tabIndex={-1}>
     <p className={styles.eyebrow}>KYAA WAVE · 2026.10.22</p>

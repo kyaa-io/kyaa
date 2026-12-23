@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 vi.mock("server-only", () => ({}));
 import { AuthError } from "@/features/auth/domain/auth-errors";
+import { encryptParticipationName, parseParticipationKey } from "@/server/byus-day/participation-crypto";
+import { withWaveDisplayNames } from "@/server/byus-day/wave-display-names";
 import { withWaveAccess, WAVE_SLUG } from "./access";
 
 const user = "00000000-0000-4000-8000-000000000001";
@@ -149,56 +151,36 @@ describe("Wave API access", () => {
   });
 });
 
-describe("Wave public reads for the round 1 meeting home", () => {
+describe("Round 1 of kyaa wave is for its participants only (12/23)", () => {
   const base = `/api/celebrities/${WAVE_SLUG}`;
   const full = { likeCount: 7, fanCount: 40, publicFanCount: 3, fans: [{ profileId: user, nickname: "participant", avatarUrl: null }] };
-  it.each([
+  // The reads the round 1 meeting home and the brand home gallery make: like count, photos and videos, official notices, home thread comments and the notice attachments.
+  const roundOneReads = [
     `${base}/media?locale=ko`, `${base}/youtube`, `${base}/instagram`, `${base}/chzzk`,
     `${base}/feed?locale=ko&source=official&news=notice&limit=20`, `${base}/notices/wave-home-cheer/comments?locale=ko&limit=20`,
-  ])("lets a guest read %s without touching storage", async path => {
-    const { deps, handler, run } = setup();
-    const response = await run(request(path, ""));
-    expect(response.status).toBe(200); expect(handler).toHaveBeenCalledTimes(1);
-    expect(deps.authorize).not.toHaveBeenCalled();
-  });
-  it.each([
-    `${base}/feed`, `${base}/feed?source=fans&news=notice`, `${base}/feed?source=official`, `${base}/feed?source=official&news=notice&source=fans`,
-    `${base}/posts`, `${base}/cheers`, `${base}/missions`, `${base}/programs/stamps`, `${base}/notices/wave-home-cheer`, `${base}/notices/other-notice/comments`,
-    `${base}/notices/wave-home-cheer/comments/extra`, `${base}/chzzk/post-1`, `${base}/media/extra`,
-  ])("keeps %s behind check-in", async path => {
+    `/api/content-assets/${user}`, `/api/content-assets/${user}?size=thumbnail`, `/api/public/notice-media/${user}?variant=thumbnail`,
+  ];
+  it.each(roundOneReads)("answers a guest 401 for %s without running the handler", async path => {
     const { handler, run } = setup();
-    expect((await run(request(path, ""))).status).toBe(401); expect(handler).not.toHaveBeenCalled();
+    const response = await run(request(path, ""));
+    expect(response.status).toBe(401); expect(handler).not.toHaveBeenCalled();
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
-  it.each([`/api/content-assets/${user}`, `/api/content-assets/${user}?size=thumbnail`, `/api/public/notice-media/${user}?variant=thumbnail`])("lets a guest and a non-participant reach the stored read of %s", async path => {
+  it.each(roundOneReads)("answers a signed-in reader who has not checked in 403 for %s", async path => {
     const { deps, handler, run } = setup();
-    expect((await run(request(path, ""))).status).toBe(200);
     deps.rpc.mockImplementation(async (name: string) => name === "is_kyaa_wave_resource" ? true : { participation: null });
     const response = await run(request(path));
-    expect(response.status).toBe(200); expect(response.headers.get("cache-control")).toBe("private, no-store");
-    expect(handler).toHaveBeenCalledTimes(2);
-  });
-  it("answers an attachment that the stored read refuses with the handler's 404, not with the page", async () => {
-    const { deps } = setup();
-    const handler = vi.fn(async (_request: Request) => Response.json({ error: { code: "FAN_WEB_NOT_FOUND" } }, { status: 404 }));
-    const response = await withWaveAccess(handler, () => deps)(request(`/api/content-assets/${user}`, ""));
-    expect(response.status).toBe(404); expect(await response.json()).toEqual({ error: { code: "FAN_WEB_NOT_FOUND" } });
-  });
-  it.each([
-    ["PUT", `/api/content-assets/${user}`], ["DELETE", `/api/content-assets/${user}`], ["HEAD", `/api/content-assets/${user}`],
-    ["HEAD", `/api/public/notice-media/${user}`], ["POST", `/api/public/notice-media/${user}`], ["GET", `/api/media/${user}`], ["GET", `/api/posts/${user}`],
-    ["GET", `/api/post-comments/${user}`], ["GET", `/api/notice-comments/${user}`], ["GET", `/api/cheers/${user}`], ["GET", `/api/fan-clips/${user}`],
-  ])("keeps %s %s behind check-in", async (method, path) => {
-    const { handler, run } = setup();
-    expect((await run(request(path, "", method))).status).toBe(401); expect(handler).not.toHaveBeenCalled();
-  });
-  it.each(["POST", "PUT", "PATCH", "DELETE", "HEAD"])("keeps %s of a public path behind check-in", async method => {
-    const { handler, run } = setup();
-    expect((await run(request(`${base}/notices/wave-home-cheer/comments`, "", method))).status).toBe(401);
-    expect((await run(request(`${base}/media`, "", method))).status).toBe(401);
+    expect(response.status).toBe(403); expect(await response.json()).toEqual({ error: { code: "WAVE_CHECKIN_REQUIRED" } });
     expect(handler).not.toHaveBeenCalled();
   });
-  it("gives a guest and a signed-in non-participant only the like count of fans", async () => {
-    const { deps, run } = setup();
+  it.each(roundOneReads)("lets a checked-in participant read %s, privately", async path => {
+    const { handler, run } = setup();
+    const response = await run(request(path));
+    expect(response.status).toBe(200); expect(handler).toHaveBeenCalledTimes(1);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+  it("gives a guest and a signed-in non-participant only the like count of fans (the brand home header)", async () => {
+    const { deps } = setup();
     const handler = vi.fn(async (_request: Request) => Response.json(full, { headers: { "content-length": "999" } }));
     const guarded = withWaveAccess(handler, () => deps);
     const guest = await guarded(request(`${base}/fans?locale=ko`, ""));
@@ -208,12 +190,58 @@ describe("Wave public reads for the round 1 meeting home", () => {
     expect(await (await guarded(request(`${base}/fans`))).json()).toEqual({ likeCount: 7, fanCount: 0, publicFanCount: 0, fans: [] });
     deps.authorize.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "invalid"));
     expect(await (await guarded(request(`${base}/fans`))).json()).toEqual({ likeCount: 7, fanCount: 0, publicFanCount: 0, fans: [] });
-    void run;
+  });
+  it.each(["POST", "PUT", "DELETE", "HEAD"])("keeps %s of fans behind check-in", async method => {
+    const { handler, run } = setup();
+    expect((await run(request(`${base}/fans`, "", method))).status).toBe(401); expect(handler).not.toHaveBeenCalled();
   });
   it("gives a checked-in participant the whole fans answer", async () => {
     const { deps } = setup();
     const guarded = withWaveAccess(vi.fn(async (_request: Request) => Response.json(full)), () => deps);
     expect(await (await guarded(request(`${base}/fans`))).json()).toEqual(full);
+  });
+  it("leaves the round 2 home notice outside the Wave check", async () => {
+    const { deps, handler } = setup();
+    deps.rpc.mockImplementation(async () => false);
+    const guarded = withWaveAccess(handler, () => deps);
+    for (const path of ["/api/notices/kyaa-wave-volunteer-2/participation", "/api/notices/kyaa-wave-volunteer-2/comments?locale=ko"]) expect((await guarded(request(path, ""))).status).toBe(200);
+    expect(deps.authorize).not.toHaveBeenCalled();
+  });
+});
+
+// The app's `rpc` (server/fanpage/dependencies.ts) passes every answer through `withWaveDisplayNames`, so reading the check-in receipt also
+// decrypts the reader's own stored name. These tests run the check through that same wrapper with a real ciphertext instead of a canned receipt.
+describe("Wave round 1 reads with the stored participant name", () => {
+  const keyHex = "5a".repeat(32);
+  const paths = [`${slugPath}?locale=ko&source=official&news=notice&limit=20`, `/api/celebrities/${WAVE_SLUG}/media?locale=ko`, `/api/celebrities/${WAVE_SLUG}/notices/wave-home-cheer/comments?locale=ko&limit=20`];
+  function participant(nameEncrypted: string) {
+    const database = vi.fn(async (name: string, _args: Record<string, unknown>): Promise<unknown> => name === "is_kyaa_wave_resource" ? true
+      : name === "read_kyaa_wave_display_names" ? [{ kind: "self", id: user, appUserId: user, nameEncrypted }] : receipt);
+    const deps = { authorize: vi.fn().mockResolvedValue({ appUserId: user }), rpc: async (name: string, args: Record<string, unknown>) => withWaveDisplayNames(database, name, args, await database(name, args)) };
+    const handler = vi.fn(async (_request: Request) => Response.json({ items: [{ id: "round-1-row" }] }));
+    return { handler, run: withWaveAccess(handler, () => deps) };
+  }
+  const stored = () => encryptParticipationName("김보석", user, parseParticipationKey(keyHex));
+  afterEach(() => vi.unstubAllEnvs());
+  it.each(paths)("answers a checked-in participant on %s", async path => {
+    vi.stubEnv("KYAA_WAVE_PARTICIPATION_ENCRYPTION_KEY", keyHex);
+    const { handler, run } = participant(stored());
+    const response = await run(request(path));
+    expect(response.status).toBe(200); expect(await response.json()).toEqual({ items: [{ id: "round-1-row" }] });
+    expect(handler).toHaveBeenCalledOnce(); expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+  it.each([
+    ["the name key is not set", "", stored],
+    ["the name key is another key", "6b".repeat(32), stored],
+    ["the stored name is not a ciphertext", keyHex, () => "v1.broken"],
+  ])("fails closed for a participant when %s, without running the read", async (_case, environmentKey, nameEncrypted) => {
+    vi.stubEnv("KYAA_WAVE_PARTICIPATION_ENCRYPTION_KEY", environmentKey);
+    const { handler, run } = participant(nameEncrypted());
+    for (const path of paths) {
+      const response = await run(request(path));
+      expect(response.status).toBe(503); expect(await response.json()).toEqual({ error: { code: "WAVE_ACCESS_UNAVAILABLE" } });
+    }
+    expect(handler).not.toHaveBeenCalled();
   });
 });
 

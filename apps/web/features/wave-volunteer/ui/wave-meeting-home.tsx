@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Link from "@/components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
@@ -56,7 +58,7 @@ function OtherMeetings({ round, locale, now, className }: { round: WaveRound; lo
   </section>;
 }
 
-/** `/kyaa-wave-fanpage?round=1|2`: the home of one meeting. Both rounds share one frame; only the details differ. Everything here is public except the participant space. */
+/** `/kyaa-wave-fanpage?round=1|2`: the home of one meeting. Both rounds share one frame; only the details differ. Round 2 is public; round 1 is shown only to its checked-in participants (the page wraps it in WaveAccessBoundary). */
 export function WaveMeetingHome({ locale, round, formState, participation, roundTwoNotice = null, checkinCount = null, socialLinks, now }: Props) {
   const contentLocale = locale === "ko" ? "ko" : "en";
   const t = meetingCopy[contentLocale], v = volunteerCopy[contentLocale], meeting = waveMeeting(round);
