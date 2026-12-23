@@ -164,7 +164,8 @@
     "release-notes/2026-12-13-menu-names-and-game-free-count.json",
     "release-notes/2026-12-13-chemi-game-result-back.json",
     "release-notes/2026-12-14-chemi-course-start-400-prod.json",
-    "release-notes/2026-12-16-chemi-login-copy-prod.json"
+    "release-notes/2026-12-16-chemi-login-copy-prod.json",
+    "release-notes/2026-12-23-chemi-growth-myrank-box.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
