@@ -56,7 +56,7 @@ export function MyArtists({ locale, loginPath }: { locale: AppLocale; loginPath:
   const items = joined.data?.items ?? [];
   const waiting = !session.ready || (session.authenticated && joined.loading && !joined.data);
   const add: FanAvatarRailItem = { key: "add", row: "artist-add", name: c.findGroups, icon: <FanIcon icon={Plus} size={20} />, dashed: true, href: "#directory-explore", onSelect: (event) => { event.preventDefault(); focusDirectorySearch(); } };
-  const artists: FanAvatarRailItem[] = waiting ? [] : items.map((page) => ({ key: page.id, row: "artist", name: page.name, href: groupHref(page, locale), image: { slug: page.slug, src: page.imageUrl } }));
+  const artists: FanAvatarRailItem[] = waiting ? [] : items.map((page) => ({ key: page.id, row: "artist", name: page.name, sourceText: true, href: groupHref(page, locale), image: { slug: page.slug, src: page.imageUrl } }));
   return <section className={styles.artists} data-compact={(!waiting && !items.length) || undefined} aria-labelledby="directory-my-artists" data-directory-block="my-artists">
     <FanHeading id="directory-my-artists">{c.myArtists}</FanHeading>
     <div className={styles.row}>

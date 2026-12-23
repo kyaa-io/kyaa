@@ -31,6 +31,8 @@ export type FanAvatarRailItem = Readonly<{
   onSelect?: (event: MouseEvent) => void;
   count?: number;
   row?: string;
+  /** 이름이 모임·팬페이지를 만든 사람이 정한 글(번역 대상 아님)일 때 켠다. 앱 고정 문구(더하기 칸 등)에는 켜지 않는다. */
+  sourceText?: boolean;
 }>;
 
 /**
@@ -63,7 +65,7 @@ export function FanAvatarRail({ locale, label, items, current, names = true, wra
         {item.count ? <FanCount value={item.count} className={styles.count} /> : null}
       </>;
       // 이름이 화면에 있으면 그 글자가 접근 이름이다. 말줄임된 긴 이름은 툴팁으로 읽는다.
-      const naming = { className: styles.item, title: item.name, ...(names ? {} : { "aria-label": item.name }) };
+      const naming = { className: styles.item, title: item.name, ...(names ? {} : { "aria-label": item.name }), ...(item.sourceText ? { "data-source-text": "" } : {}) };
       return <li key={item.key} className={styles.slot} data-row={item.row}>
         {item.href === undefined
           ? <button type="button" {...naming} aria-pressed={selected} onClick={item.onSelect}>{content}</button>
