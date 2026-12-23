@@ -10,6 +10,9 @@ const auth = vi.hoisted(() => {
   return { guest, member, current: guest as typeof guest | typeof member };
 });
 vi.mock("@/features/auth/client/cognito-auth", () => ({ useByUsAuth: () => auth.current }));
+// The sign-in synchronization (ByUsSessionProvider) is what creates a new member's account row.
+const session = vi.hoisted(() => ({ current: { ready: true } }));
+vi.mock("@/components/byus-session-provider", () => ({ useByUsSession: () => session.current }));
 vi.mock("@/features/home/ui/home-notice-participation", () => ({ HomeNoticeParticipation: () => null }));
 vi.mock("@/features/connect/kyaa-wave-participation-scanner", () => ({ ParticipationScanner: () => null }));
 vi.mock("./stamp-burst", () => ({ StampBurst: () => null }));
@@ -46,7 +49,7 @@ describe("pop-up stamp page, signed out", () => {
 });
 
 describe("pop-up stamp page, back from login with a booth code", () => {
-  afterEach(() => { auth.current = auth.guest; vi.unstubAllGlobals(); window.sessionStorage.clear(); window.history.replaceState(null, "", "/"); });
+  afterEach(() => { auth.current = auth.guest; session.current = { ready: true }; vi.useRealTimers(); vi.unstubAllGlobals(); window.sessionStorage.clear(); window.history.replaceState(null, "", "/"); });
 
   it("checks in once with the QR code and drops the code from the address", async () => {
     auth.current = auth.member;
@@ -67,6 +70,66 @@ describe("pop-up stamp page, back from login with a booth code", () => {
     expect(window.location.search).toContain("locale=ko");
     await waitFor(() => expect(screen.getAllByText(/FLENO/).length).toBeGreaterThan(0));
     expect(fetchMock.mock.calls.filter(([, call]) => call?.method === "POST")).toHaveLength(1);
+  });
+
+  it("waits for the sign-in synchronization before the first automatic check-in (new member, account row not made yet)", async () => {
+    auth.current = auth.member;
+    session.current = { ready: false };
+    Element.prototype.scrollIntoView = vi.fn();
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) =>
+      Response.json(init?.method === "POST" ? sqlAnswer.checkIn : sqlAnswer.member));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const view = render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(window.location.search).toContain("code=P3PT");
+
+    session.current = { ready: true };
+    view.rerender(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await waitFor(() => expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1));
+    expect(window.location.search).not.toContain("code=");
+  });
+
+  it("answers a 403 (account row not there yet) by asking again, and never shows a failure for it", async () => {
+    auth.current = auth.member;
+    Element.prototype.scrollIntoView = vi.fn();
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    let posts = 0;
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method !== "POST") return Response.json(sqlAnswer.member);
+      posts += 1;
+      return posts === 1 ? Response.json({ error: { code: "POPUP_STAMP_FORBIDDEN" } }, { status: 403 }) : Response.json(sqlAnswer.checkIn);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+
+    render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await waitFor(() => expect(posts).toBe(1));
+    expect(screen.queryByText("출석하지 못했어요.")).toBeNull();
+    await vi.advanceTimersByTimeAsync(3_000);
+    await waitFor(() => expect(posts).toBe(2));
+    await waitFor(() => expect(screen.getAllByText(/FLENO/).length).toBeGreaterThan(0));
+    expect(screen.queryByText("출석하지 못했어요.")).toBeNull();
+  });
+
+  it("shows the failure only after the 403 has not cleared on the last try", async () => {
+    auth.current = auth.member;
+    Element.prototype.scrollIntoView = vi.fn();
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    let posts = 0;
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method !== "POST") return Response.json(sqlAnswer.member);
+      posts += 1;
+      return Response.json({ error: { code: "POPUP_STAMP_FORBIDDEN" } }, { status: 403 });
+    }));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+
+    render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await vi.advanceTimersByTimeAsync(20_000);
+    await waitFor(() => expect(screen.getByText("출석하지 못했어요.")).toBeTruthy());
+    expect(posts).toBe(4);
   });
 });
 

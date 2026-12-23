@@ -16,7 +16,7 @@ import { ArrowUpRight, Camera, Check, Copy, MapPin } from "@/components/fan-ui/f
 import Link from "@/components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import { fanLoginHref } from "@/components/login-href";
-import { useByUsAuth } from "@/features/auth/client/cognito-auth";
+import { useAccountSettledAuth } from "@/features/auth/client/account-settled-auth";
 import { ParticipationScanner } from "@/features/connect/kyaa-wave-participation-scanner";
 import { HomeNoticeParticipation } from "@/features/home/ui/home-notice-participation";
 import { EarnBadge } from "@/features/dukjil/ui/earn-badge";
@@ -80,12 +80,15 @@ function forgetHandledCode(slug: string, code: string) {
 function wasHandledCode(slug: string, code: string) {
   try { return window.sessionStorage.getItem(handledKey(slug, code)) === "1"; } catch { return handledCodes.has(handledKey(slug, code)); }
 }
+/** The server answers 403 for a valid token until the new member's account row exists (sign-in synchronization still running). Ask again before calling it a failure. */
+const ACCOUNT_PENDING_RETRIES = 3;
+const ACCOUNT_PENDING_WAIT_MS = 2_500;
 
 type Message = { tone: "ok" | "error"; text: string };
 type Earned = { key: number; reward: PopupStampReward; origin: HTMLElement | null };
 
 export function PopupStampPage({ initial, locale, initialCode }: { initial: PopupStampState; locale: AppLocale; initialCode: string | null }) {
-  const auth = useByUsAuth();
+  const auth = useAccountSettledAuth();
   return <Tour key={auth.user?.id ?? "guest"} initial={initial} locale={locale} initialCode={initialCode} auth={auth} />;
 }
 
@@ -96,7 +99,7 @@ function SectionHead({ id, title, meta, node }: { id: string; title: string; met
   </div>;
 }
 
-function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState; locale: AppLocale; initialCode: string | null; auth: ReturnType<typeof useByUsAuth> }) {
+function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState; locale: AppLocale; initialCode: string | null; auth: ReturnType<typeof useAccountSettledAuth> }) {
   const copy = popupStampCopy[locale], tc = popupTourCopy[locale];
   const { ready, authenticated, getAccessToken } = auth;
   const [state, setState] = useState(initial);
@@ -146,13 +149,24 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
     locked.current = true; setBusy(true); setMessage(null);
     try {
       // The token and the request each get their own limit; the saved stamp is shown the moment the answer arrives.
-      const token = await withinTimeout(() => getAccessToken());
-      if (!token) throw Error();
-      const result = await withinTimeout(async signal => {
-        const response = await fetch(`${endpoint}/check-in`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ code: value, method }), signal });
-        if (!response.ok) throw Error();
-        return popupStampCheckInSchema.parse(await response.json());
-      });
+      // A 403 means the new member's account row does not exist yet (sign-in synchronization still running): ask again before calling it a failure.
+      const send = async () => {
+        const token = await withinTimeout(() => getAccessToken());
+        if (!token) throw Error();
+        return withinTimeout(async signal => {
+          const response = await fetch(`${endpoint}/check-in`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ code: value, method }), signal });
+          if (response.status === 403) return null;
+          if (!response.ok) throw Error();
+          return popupStampCheckInSchema.parse(await response.json());
+        });
+      };
+      let answer = await send();
+      for (let retry = 0; answer === null && retry < ACCOUNT_PENDING_RETRIES; retry += 1) {
+        await new Promise(resolve => setTimeout(resolve, ACCOUNT_PENDING_WAIT_MS));
+        answer = await send();
+      }
+      if (answer === null) throw Error();
+      const result = answer;
       if (result.status === "wrong_code") setMessage({ tone: "error", text: copy.wrongCode(result.attemptsLeft) });
       else if (result.status === "rate_limited") setMessage({ tone: "error", text: copy.rateLimited });
       else if (result.status === "closed") setMessage({ tone: "error", text: opensLater ? copy.notOpen(dateTimeLabel(locale, state.startsAt)) : copy.ended });

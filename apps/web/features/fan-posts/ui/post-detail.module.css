@@ -94,7 +94,7 @@
 .readColumn { width: min(100%, 720px); min-width: 0; }
 .skeleton { display: grid; gap: var(--space-4); width: 100%; }
 .skeletonComments { margin-top: var(--space-4); }
-.comments { scroll-margin-top: calc(var(--space-16) + var(--space-8)); }
+.comments { scroll-margin-top: calc(var(--fan-header-height, 68px) + var(--space-4)); }
 /* Group comment reply box sits under the comment it answers, indented like the reply rows. */
 .replyForm { margin-top: var(--space-2); margin-inline-start: var(--space-10); }
 .commentUploadError { color: var(--color-error); font-size: var(--fan-metadata-size); }
