@@ -35,6 +35,15 @@ describe("local Privy token check", () => {
     await expect(verify(await sign())).resolves.toMatchObject({ user_id: "did:privy:user-1" });
   });
 
+  it("tries the first key fetch of a process once more before failing the sign-in", async () => {
+    const { jwk, sign } = await keys();
+    const fetcher = vi.fn().mockRejectedValueOnce(new Error("slow")).mockResolvedValueOnce(Response.json({ keys: [jwk] }));
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const verify = createPrivyTokenVerifier("app-1", { fetcher });
+    await expect(verify(await sign())).resolves.toMatchObject({ user_id: "did:privy:user-1" });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it("rejects a token signed by another key or for another app", async () => {
     const { jwk } = await keys();
     const other = await keys();

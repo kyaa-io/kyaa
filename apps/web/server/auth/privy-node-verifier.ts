@@ -81,6 +81,10 @@ const DEFAULT_WALLET_VISIBILITY_DELAY_MS = 750;
 // When the browser says it gave up on the wallet (it already waited 45 s), look briefly for a late one, then create it.
 const WALLET_VISIBILITY_ATTEMPTS_BEFORE_CREATE = 8;
 const WALLET_CREATE_TIMEOUT_MS = 12_000;
+// Sign-in sync (POST /api/auth/session) has no cookie to fall back on, so a slow Privy answer is retried once, but no call may
+// hold the request for the SDK defaults (60 s, two retries). Production showed 6-10 s sessions from those defaults.
+export const PRIVY_SESSION_TIMEOUT_MS = 4_000;
+export const PRIVY_SESSION_MAX_RETRIES = 1;
 
 function defaultSleep(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -243,6 +247,7 @@ type IdentityCache = Map<string, CachedUser>;
 const sharedIdentityCache: IdentityCache = new Map();
 const injectedIdentityCaches = new WeakMap<PrivyNodeClientPort, IdentityCache>();
 const sharedClients = new Map<string, PrivyNodeClientPort>();
+const sessionClients = new Map<string, PrivyNodeClientPort>();
 
 export interface PrivyAccessVerifierOptions {
   /** Cookie header of the current request; defaults to next/headers. */
@@ -258,6 +263,16 @@ function sharedPrivyClient(appId: string, appSecret: string): PrivyNodeClientPor
   if (!client) {
     client = new PrivyClient({ appId, appSecret, timeout: PRIVY_USER_TIMEOUT_MS, maxRetries: 0 });
     sharedClients.set(key, client);
+  }
+  return client;
+}
+
+function sessionPrivyClient(appId: string, appSecret: string): PrivyNodeClientPort {
+  const key = `${appId}:${createHash("sha256").update(appSecret).digest("hex")}`;
+  let client = sessionClients.get(key);
+  if (!client) {
+    client = new PrivyClient({ appId, appSecret, timeout: PRIVY_SESSION_TIMEOUT_MS, maxRetries: PRIVY_SESSION_MAX_RETRIES });
+    sessionClients.set(key, client);
   }
   return client;
 }
@@ -434,7 +449,10 @@ export function createPrivyNodeSessionResolver(
 ): PrivySessionResolver {
   const appId = requireConfig(config.appId, "Privy app ID");
   const appSecret = requireConfig(config.appSecret, "Privy app secret");
-  const privy = client ?? new PrivyClient({ appId, appSecret });
+  // The same reused client and locally held key set as the request verifier: a client made per request has nothing cached,
+  // so every sign-in sync fetched Privy's keys again over the SDK's slow defaults.
+  const privy = client ?? sessionPrivyClient(appId, appSecret);
+  const verifyToken = client ? (token: string) => client.utils().auth().verifyAccessToken(token) : createPrivyTokenVerifier(appId);
   const lifecycle = createConfiguredAppleLifecycleGuard();
   const attempts = options.walletVisibilityAttempts ?? DEFAULT_WALLET_VISIBILITY_ATTEMPTS;
   const delayMs = options.walletVisibilityDelayMs ?? DEFAULT_WALLET_VISIBILITY_DELAY_MS;
@@ -472,13 +490,13 @@ export function createPrivyNodeSessionResolver(
         await lifecycle?.assertAccess(memberSession(member, identity.tokenId));
         return { identity: mapPrivyIdentity(memberIdentityInput(member)), wallet: { chainId, address: member.walletAddress } };
       }
-      const claims = await privy.utils().auth().verifyAccessToken(accessToken);
+      const claims = await verifyToken(accessToken);
       if (claims.app_id !== appId) throw new Error("Privy application mismatch");
       const createMissing = resolveOptions?.createMissingWallet === true;
       const lookups = createMissing ? Math.min(attempts, WALLET_VISIBILITY_ATTEMPTS_BEFORE_CREATE) : attempts;
       let latest: PrivyUserShape | null = null;
       for (let attempt = 1; attempt <= lookups; attempt += 1) {
-        const user = await privy.users()._get(claims.user_id);
+        const user = await measurePrivyCall("users.get", () => privy.users()._get(claims.user_id));
         if (user.id !== claims.user_id) throw new Error("Privy token subject mismatch");
         await lifecycle?.assertAccess(verifiedSession(claims, user));
         const wallet = extractEmbeddedEvmWallet(user, chainId);
