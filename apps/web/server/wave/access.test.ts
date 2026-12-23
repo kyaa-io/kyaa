@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 vi.mock("server-only", () => ({}));
 import { AuthError } from "@/features/auth/domain/auth-errors";
+import { encryptParticipationName, parseParticipationKey } from "@/server/byus-day/participation-crypto";
+import { withWaveDisplayNames } from "@/server/byus-day/wave-display-names";
 import { withWaveAccess, WAVE_SLUG } from "./access";
 
 const user = "00000000-0000-4000-8000-000000000001";
@@ -204,6 +206,42 @@ describe("Round 1 of kyaa wave is for its participants only (12/23)", () => {
     const guarded = withWaveAccess(handler, () => deps);
     for (const path of ["/api/notices/kyaa-wave-volunteer-2/participation", "/api/notices/kyaa-wave-volunteer-2/comments?locale=ko"]) expect((await guarded(request(path, ""))).status).toBe(200);
     expect(deps.authorize).not.toHaveBeenCalled();
+  });
+});
+
+// The app's `rpc` (server/fanpage/dependencies.ts) passes every answer through `withWaveDisplayNames`, so reading the check-in receipt also
+// decrypts the reader's own stored name. These tests run the check through that same wrapper with a real ciphertext instead of a canned receipt.
+describe("Wave round 1 reads with the stored participant name", () => {
+  const keyHex = "5a".repeat(32);
+  const paths = [`${slugPath}?locale=ko&source=official&news=notice&limit=20`, `/api/celebrities/${WAVE_SLUG}/media?locale=ko`, `/api/celebrities/${WAVE_SLUG}/notices/wave-home-cheer/comments?locale=ko&limit=20`];
+  function participant(nameEncrypted: string) {
+    const database = vi.fn(async (name: string, _args: Record<string, unknown>): Promise<unknown> => name === "is_kyaa_wave_resource" ? true
+      : name === "read_kyaa_wave_display_names" ? [{ kind: "self", id: user, appUserId: user, nameEncrypted }] : receipt);
+    const deps = { authorize: vi.fn().mockResolvedValue({ appUserId: user }), rpc: async (name: string, args: Record<string, unknown>) => withWaveDisplayNames(database, name, args, await database(name, args)) };
+    const handler = vi.fn(async (_request: Request) => Response.json({ items: [{ id: "round-1-row" }] }));
+    return { handler, run: withWaveAccess(handler, () => deps) };
+  }
+  const stored = () => encryptParticipationName("김보석", user, parseParticipationKey(keyHex));
+  afterEach(() => vi.unstubAllEnvs());
+  it.each(paths)("answers a checked-in participant on %s", async path => {
+    vi.stubEnv("KYAA_WAVE_PARTICIPATION_ENCRYPTION_KEY", keyHex);
+    const { handler, run } = participant(stored());
+    const response = await run(request(path));
+    expect(response.status).toBe(200); expect(await response.json()).toEqual({ items: [{ id: "round-1-row" }] });
+    expect(handler).toHaveBeenCalledOnce(); expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+  it.each([
+    ["the name key is not set", "", stored],
+    ["the name key is another key", "6b".repeat(32), stored],
+    ["the stored name is not a ciphertext", keyHex, () => "v1.broken"],
+  ])("fails closed for a participant when %s, without running the read", async (_case, environmentKey, nameEncrypted) => {
+    vi.stubEnv("KYAA_WAVE_PARTICIPATION_ENCRYPTION_KEY", environmentKey);
+    const { handler, run } = participant(nameEncrypted());
+    for (const path of paths) {
+      const response = await run(request(path));
+      expect(response.status).toBe(503); expect(await response.json()).toEqual({ error: { code: "WAVE_ACCESS_UNAVAILABLE" } });
+    }
+    expect(handler).not.toHaveBeenCalled();
   });
 });
 
