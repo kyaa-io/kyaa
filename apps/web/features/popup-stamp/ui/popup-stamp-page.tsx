@@ -410,7 +410,11 @@ function EarnedPop({ earned, locale, onDone }: { earned: Earned; locale: AppLoca
     const pill = ref.current;
     if (pill && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const box = earned.origin?.getBoundingClientRect();
-      void import("@/features/home/ui/ad-reward-motion").then(motion => motion.showReward(box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null, pill)).catch(() => undefined);
+      void import("@/features/home/ui/ad-reward-motion").then(motion => {
+        // The ad-reward module is held, so it stays as it is: its anchor is typed as a link but only measured and searched for the badge.
+        const showReward = motion.showReward as (origin: { x: number; y: number } | null, anchor: HTMLElement) => Promise<void>;
+        return showReward(box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null, pill);
+      }).catch(() => undefined);
     }
     return () => window.clearTimeout(timer);
   }, [earned, onDone]);
