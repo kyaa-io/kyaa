@@ -22,7 +22,7 @@ const states = new Map<string, KeyState>();
 async function refresh(appId: string, state: KeyState, fetcher: Fetcher, now: () => number): Promise<void> {
   if (state.inflight) return state.inflight;
   state.lastAttempt = now();
-  state.inflight = measurePrivyCall("jwks", async () => {
+  const fetchKeys = async () => {
     const response = await fetcher(`${PRIVY_API}/v1/apps/${encodeURIComponent(appId)}/jwks.json`, {
       cache: "no-store", redirect: "error", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
@@ -31,6 +31,11 @@ async function refresh(appId: string, state: KeyState, fetcher: Fetcher, now: ()
     if (!Array.isArray(body?.keys) || body.keys.length === 0) throw new PrivyUnavailableError("Privy key set is empty");
     state.keys = createLocalJWKSet(body);
     state.fetchedAt = now();
+  };
+  // With no key set held yet (first request of a process) one more try is cheaper than failing the sign-in; a held set is kept on failure.
+  state.inflight = measurePrivyCall("jwks", async () => {
+    if (state.keys) return fetchKeys();
+    try { await fetchKeys(); } catch { await fetchKeys(); }
   }).catch((error: unknown) => { if (!state.keys) throw error instanceof PrivyUnavailableError ? error : new PrivyUnavailableError("Privy key set unavailable", { cause: error }); })
     .finally(() => { state.inflight = null; });
   return state.inflight;
