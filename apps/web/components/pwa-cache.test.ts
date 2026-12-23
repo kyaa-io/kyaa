@@ -29,7 +29,7 @@ function harness() {
   };
   vm.runInNewContext(code, {
     self: { addEventListener: (name: string, callback: (event: Event) => void) => { listeners[name] = callback; }, location: { origin: "https://byus.kr" }, skipWaiting: vi.fn(), clients: { claim: vi.fn() } },
-    caches, fetch: fetcher, URL, Response,
+    caches, fetch: fetcher, URL, Response, setTimeout,
   });
   const event = (): Event => ({ waitUntil: (promise) => { tasks.push(promise); }, respondWith: () => {} });
   return {
@@ -49,11 +49,18 @@ function harness() {
 describe("PWA static cache boundary", () => {
   it("updates old shell caches without touching other applications or keeping HTML", async () => {
     const h = harness(); await h.install();
-    expect([...h.stores.keys()]).toEqual(["another-app", "byus-shell-v3"]);
-    expect(h.stores.get("byus-shell-v3")!.has("/")).toBe(false);
-    expect(h.stores.get("byus-shell-v3")!.has("/offline.html")).toBe(true);
+    expect([...h.stores.keys()]).toEqual(["another-app", "byus-shell-v4"]);
+    expect(h.stores.get("byus-shell-v4")!.has("/")).toBe(false);
+    expect(h.stores.get("byus-shell-v4")!.has("/offline.html")).toBe(true);
     expect(h.listeners.push).toBeTypeOf("function");
     expect(h.listeners.notificationclick).toBeTypeOf("function");
+  });
+
+  it("tries a failed navigation once more before showing the offline page", async () => {
+    const h = harness(); await h.install();
+    h.fetcher.mockRejectedValueOnce(new Error("network blip")).mockResolvedValueOnce(new Response("live after retry"));
+    expect(await (await h.request("/", "navigate"))!.text()).toBe("live after retry");
+    expect(h.fetcher).toHaveBeenCalledTimes(2);
   });
 
   it("never intercepts RSC, owner APIs or authenticated image requests", async () => {
@@ -67,11 +74,12 @@ describe("PWA static cache boundary", () => {
 
   it("uses an independent offline document only for failed navigation, then returns live HTML on reconnect or rollback", async () => {
     const h = harness(); await h.install();
-    h.fetcher.mockRejectedValueOnce(new Error("offline"));
+    h.fetcher.mockRejectedValueOnce(new Error("offline")).mockRejectedValueOnce(new Error("still offline"));
     expect(await (await h.request("/my?locale=en", "navigate"))!.text()).toBe("/offline.html");
+    expect(h.fetcher).toHaveBeenCalledTimes(2);
     h.fetcher.mockResolvedValueOnce(new Response("previous frontend after rollback"));
     expect(await (await h.request("/", "navigate"))!.text()).toBe("previous frontend after rollback");
-    expect(h.stores.get("byus-shell-v3")!.has("/")).toBe(false);
+    expect(h.stores.get("byus-shell-v4")!.has("/")).toBe(false);
     h.fetcher.mockResolvedValueOnce(new Response("server error", { status: 503 }));
     expect((await h.request("/", "navigate"))!.status).toBe(503);
   });

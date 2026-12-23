@@ -1,5 +1,6 @@
-const CACHE_NAME = "byus-shell-v3";
+const CACHE_NAME = "byus-shell-v4";
 const OFFLINE_DOCUMENT = "/offline.html";
+const NAVIGATION_RETRY_DELAY_MS = 800;
 const PUBLIC_SHELL = [OFFLINE_DOCUMENT, "/manifest.webmanifest", "/byus-app-icon-192.png", "/byus-app-icon-512.png", "/images/guest-home/byus-wordmark.svg"];
 
 self.addEventListener("install", (event) => {
@@ -22,8 +23,10 @@ self.addEventListener("fetch", (event) => {
   // RSC and personalized/API reads always go directly to the network.
   if (request.headers.get("RSC") === "1" || url.searchParams.has("_rsc")) return;
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(async () =>
-      (await caches.match(OFFLINE_DOCUMENT)) || Response.error()));
+    // A phone's network often fails for a moment (switching Wi-Fi/LTE, waking up): try once more before the offline page.
+    event.respondWith(fetch(request)
+      .catch(() => new Promise((resolve) => setTimeout(resolve, NAVIGATION_RETRY_DELAY_MS)).then(() => fetch(request)))
+      .catch(async () => (await caches.match(OFFLINE_DOCUMENT)) || Response.error()));
     return;
   }
   if (url.search || !PUBLIC_SHELL.includes(url.pathname)) return;

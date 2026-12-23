@@ -17,6 +17,10 @@ import { PRIVY_APP_ID_REQUIRED, privyProviderConfig } from "./privy-provider-con
 
 import { clearFanSession, FAN_SESSION_BEARER, fanSessionCookiePresent, readFanSessionHint, restoreFanSession } from "./fan-session";
 import { FanSessionKeeper } from "./fan-session-keeper";
+import { withOperationDeadline } from "@/features/reliability/client/request-deadline";
+
+/** Screens that act for a member wait this long for a token; a Privy frame that never answers then ends as an error the screen can show. */
+export const ACCESS_TOKEN_DEADLINE_MS = 8_000;
 
 /** PrivyProvider with the mirrors only. Exported for the island test root. */
 export function PrivyIsland({ appId, config }: { appId: string; config: PrivyClientConfig }) {
@@ -112,10 +116,12 @@ function PrivyBridgeProvider({ appId, children }: { appId: string; children: Rea
   const ready = privyReady && !(restoreWanted && !restored.settled);
   const authUser = useMemo(() => userId ? { id: userId, linkedAccounts: privyUserId ? linkedAccounts ?? [] : [] } : null, [linkedAccounts, privyUserId, userId]);
   const hasSession = Boolean(userId && readFanSessionHint()?.pid === userId);
-  const fanToken = useCallback(async () => userId && readFanSessionHint()?.pid === userId ? FAN_SESSION_BEARER : getAccessToken(), [getAccessToken, userId]);
+  // The sign-in exchange (getPrivyAccessToken) keeps its own, longer deadline in the session provider.
+  const boundedAccessToken = useCallback(() => withOperationDeadline(getAccessToken(), ACCESS_TOKEN_DEADLINE_MS), [getAccessToken]);
+  const fanToken = useCallback(async () => userId && readFanSessionHint()?.pid === userId ? FAN_SESSION_BEARER : boundedAccessToken(), [boundedAccessToken, userId]);
   const signOut = useCallback(async () => { await clearFanSession(); setRestored({ settled: false, pid: null }); await logout(); }, [logout]);
   // A restored session holds no Privy token. What needs one (account deletion, the sign-in synchronization) asks for a fresh sign-in.
-  const auth = useMemo<ByUsAuth>(() => ({ ready, authenticated, user: authUser, getPrivyAccessToken: privyUserId || !restoredUserId ? getAccessToken : NO_PRIVY_TOKEN, getAccessToken: hasSession ? fanToken : getAccessToken, logout: signOut, login: openLoginPage }), [authUser, authenticated, fanToken, getAccessToken, hasSession, privyUserId, restoredUserId, signOut, ready]);
+  const auth = useMemo<ByUsAuth>(() => ({ ready, authenticated, user: authUser, getPrivyAccessToken: privyUserId || !restoredUserId ? getAccessToken : NO_PRIVY_TOKEN, getAccessToken: hasSession ? fanToken : boundedAccessToken, logout: signOut, login: openLoginPage }), [authUser, authenticated, boundedAccessToken, fanToken, getAccessToken, hasSession, privyUserId, restoredUserId, signOut, ready]);
   const value = useMemo<PrivyBridge>(() => ({
     auth,
     oauthLoading,
