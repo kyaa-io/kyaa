@@ -5,7 +5,7 @@ import { drainPopupStampTelegram, processPopupStampTelegram, renderPopupStampAle
 const rpc = vi.fn();
 const env = { TELEGRAM_KYAA_ALERT_BOT_TOKEN: "123:abc_DEF", POPUP_STAMP_TELEGRAM_CHAT_ID: "-1001234" };
 const claim = { id: "11111111-1111-4111-8111-111111111111", claimToken: "22222222-2222-4222-8222-222222222222" };
-const line = { body: "[FLENO 팝업] 스탬프 1/5 · FLENO · 팬*** · 오늘 누적 출석 1" };
+const line = { body: "[FLENO 팝업] 스탬프 1/5 · FLENO · 팬클럽지니 · 오늘 누적 출석 1" };
 const reply = (status: number, body: unknown) => vi.fn(async () => new Response(JSON.stringify(body), { status }));
 
 describe("pop-up stamp operator alerts", () => {
@@ -41,15 +41,15 @@ describe("pop-up stamp operator alerts", () => {
     }
   });
 
-  it("renders the stamp and lucky-draw lines as HTML alerts with only the masked nickname", () => {
-    expect(renderPopupStampAlert("[FLENO 팝업] 스탬프 3/5 · Brand A · 화*** · 오늘 누적 출석 12"))
-      .toBe("🎄 <b>FLENO 홀리데이 팝업</b> · 스탬프 3/5\n●●●○○  <b>Brand A</b>\n👤 화*** · 오늘 누적 출석 <b>12</b>");
+  it("renders the stamp and lucky-draw lines as HTML alerts with the whole nickname", () => {
+    expect(renderPopupStampAlert("[FLENO 팝업] 스탬프 3/5 · Brand A · 화이트스노우 · 오늘 누적 출석 12"))
+      .toBe("🎄 <b>FLENO 홀리데이 팝업</b> · 스탬프 3/5\n●●●○○  <b>Brand A</b>\n👤 화이트스노우 · 오늘 누적 출석 <b>12</b>");
     expect(renderPopupStampAlert("[FLENO 팝업] 럭키드로우 응모 완료 · 누적 응모 7"))
       .toBe("🎄 <b>FLENO 홀리데이 팝업</b>\n🎁 <b>럭키드로우 응모 완료!</b> · 누적 응모 <b>7</b>");
   });
 
   it("escapes HTML in brand names and in lines of an unknown shape", () => {
-    expect(renderPopupStampAlert("[FLENO 팝업] 스탬프 1/5 · A & <b>B</b> · 팬*** · 오늘 누적 출석 1")).toContain("<b>A &amp; &lt;b&gt;B&lt;/b&gt;</b>");
+    expect(renderPopupStampAlert("[FLENO 팝업] 스탬프 1/5 · A & <b>B</b> · 팬클럽지니 · 오늘 누적 출석 1")).toContain("<b>A &amp; &lt;b&gt;B&lt;/b&gt;</b>");
     expect(renderPopupStampAlert("<i>새 형식</i> & 1")).toBe("🎄 <b>FLENO 홀리데이 팝업</b>\n&lt;i&gt;새 형식&lt;/i&gt; &amp; 1");
   });
 
