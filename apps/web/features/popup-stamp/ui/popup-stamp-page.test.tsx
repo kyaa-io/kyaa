@@ -46,7 +46,7 @@ describe("pop-up stamp page, signed out", () => {
 });
 
 describe("pop-up stamp page, back from login with a booth code", () => {
-  afterEach(() => { auth.current = auth.guest; vi.unstubAllGlobals(); window.history.replaceState(null, "", "/"); });
+  afterEach(() => { auth.current = auth.guest; vi.unstubAllGlobals(); window.sessionStorage.clear(); window.history.replaceState(null, "", "/"); });
 
   it("checks in once with the QR code and drops the code from the address", async () => {
     auth.current = auth.member;
@@ -67,6 +67,65 @@ describe("pop-up stamp page, back from login with a booth code", () => {
     expect(window.location.search).toContain("locale=ko");
     await waitFor(() => expect(screen.getAllByText(/FLENO/).length).toBeGreaterThan(0));
     expect(fetchMock.mock.calls.filter(([, call]) => call?.method === "POST")).toHaveLength(1);
+  });
+});
+
+describe("pop-up stamp page, back and forward", () => {
+  afterEach(() => { auth.current = auth.guest; vi.unstubAllGlobals(); window.sessionStorage.clear(); window.history.replaceState(null, "", "/"); });
+
+  it("sends the booth QR code once; coming back to the same address does not send it again", async () => {
+    auth.current = auth.member;
+    Element.prototype.scrollIntoView = vi.fn();
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => Response.json(init?.method === "POST" ? sqlAnswer.checkIn : sqlAnswer.member));
+    vi.stubGlobal("fetch", fetchMock);
+    const posts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === "POST").length;
+
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    const first = render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await waitFor(() => expect(posts()).toBe(1));
+    first.unmount();
+
+    // The router brings the first address back from its cache with the same code.
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(1));
+    expect(posts()).toBe(1);
+    expect(window.location.search).not.toContain("code=");
+  });
+
+  it("lets a QR that did not go through be scanned again", async () => {
+    auth.current = auth.member;
+    Element.prototype.scrollIntoView = vi.fn();
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => init?.method === "POST" ? new Response("{}", { status: 500 }) : Response.json(sqlAnswer.member));
+    vi.stubGlobal("fetch", fetchMock);
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    const first = render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await screen.findByText("출석하지 못했어요.");
+    first.unmount();
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await waitFor(() => expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(2));
+  });
+});
+
+describe("pop-up stamp page, the signed-in board before the stamps are read", () => {
+  afterEach(() => { auth.current = auth.guest; vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it("says it is loading instead of showing 0 stamps, then shows the person's own board", async () => {
+    auth.current = auth.member;
+    let answer!: (response: Response) => void;
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(resolve => { answer = resolve; })));
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+    await screen.findByText("내 출석 기록을 불러오는 중이에요.");
+    expect(document.querySelector("[data-stamps-loading]")).not.toBeNull();
+    answer(Response.json(sqlAnswer.member));
+    await waitFor(() => expect(screen.queryByText("내 출석 기록을 불러오는 중이에요.")).toBeNull());
+    expect(document.querySelector("[data-stamps-loading]")).toBeNull();
+  });
+
+  it("shows no loading line to a signed-out visitor", () => {
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+    expect(screen.queryByText("내 출석 기록을 불러오는 중이에요.")).toBeNull();
   });
 });
 

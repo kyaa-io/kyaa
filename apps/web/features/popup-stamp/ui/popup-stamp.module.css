@@ -350,6 +350,11 @@
   padding: var(--space-5);
 }
 
+/* The signed-out board the server drew stays dim until the person's own stamps are read. */
+.board[data-stamps-loading] .map {
+  opacity: 0.4;
+}
+
 .map {
   position: relative;
   inline-size: 100%;

@@ -67,6 +67,20 @@ async function withinTimeout<T>(run: (signal: AbortSignal) => Promise<T>): Promi
 /** A stall, a dropped connection or an abort: the person can simply try again. A server answer that is not ok is a plain failure. */
 const isSlow = (error: unknown) => error instanceof StepTimeout || error instanceof TypeError || (error instanceof DOMException && error.name === "AbortError");
 
+/** Codes this tab already sent for a booth QR address. sessionStorage survives the router re-creating the page on back/forward; the Set only stands in when storage is blocked. */
+const handledCodes = new Set<string>();
+const handledKey = (slug: string, code: string) => `popup-stamp:handled:${slug}:${code}`;
+function rememberHandledCode(slug: string, code: string) {
+  try { window.sessionStorage.setItem(handledKey(slug, code), "1"); } catch { handledCodes.add(handledKey(slug, code)); }
+}
+function forgetHandledCode(slug: string, code: string) {
+  handledCodes.delete(handledKey(slug, code));
+  try { window.sessionStorage.removeItem(handledKey(slug, code)); } catch { /* nothing stored */ }
+}
+function wasHandledCode(slug: string, code: string) {
+  try { return window.sessionStorage.getItem(handledKey(slug, code)) === "1"; } catch { return handledCodes.has(handledKey(slug, code)); }
+}
+
 type Message = { tone: "ok" | "error"; text: string };
 type Earned = { key: number; reward: PopupStampReward; origin: HTMLElement | null };
 
@@ -88,6 +102,8 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
   const [state, setState] = useState(initial);
   const [code, setCode] = useState(initialCode ?? "");
   const [busy, setBusy] = useState(false);
+  // The server draws the signed-out board; until the person's own stamps are read, the board says it is loading instead of showing 0.
+  const [stateRead, setStateRead] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
   const [scanning, setScanning] = useState(false);
   const [mapSheet, setMapSheet] = useState(false);
@@ -147,11 +163,16 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
         // The answer says which booth is stamped: the board shows it now, and the state read only confirms it later.
         const stampedAt = new Date().toISOString();
         setState(current => ({ ...current, entered: result.entered || current.entered, booths: current.booths.map(booth => booth.position === result.position && !booth.checkedAt ? { ...booth, checkedAt: stampedAt } : booth) }));
+        setStateRead(true);
         void refresh().catch(() => undefined);
       }
-    } catch (error) { setMessage({ tone: "error", text: isSlow(error) ? copy.slow : copy.failed }); }
+    } catch (error) {
+      // A QR that did not go through can be scanned again.
+      forgetHandledCode(state.slug, value);
+      setMessage({ tone: "error", text: isSlow(error) ? copy.slow : copy.failed });
+    }
     finally { locked.current = false; setBusy(false); }
-  }, [copy, endpoint, getAccessToken, locale, opensLater, refresh, showEarned, state.startsAt]);
+  }, [copy, endpoint, getAccessToken, locale, opensLater, refresh, showEarned, state.slug, state.startsAt]);
 
   const onShared = useCallback(async () => {
     try {
@@ -166,7 +187,7 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
 
   useEffect(() => {
     if (!ready || !authenticated) return;
-    void refresh().catch(() => undefined);
+    void refresh().catch(() => undefined).finally(() => setStateRead(true));
   }, [ready, authenticated, refresh]);
 
   // Opening and closing happen while the page is open at the booth.
@@ -183,9 +204,12 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
     const url = new URL(window.location.href);
     url.searchParams.delete("code");
     window.history.replaceState(window.history.state, "", url);
+    // Back/forward brings the first address (with its ?code=) back from the router's cache: that code was already sent once.
+    if (wasHandledCode(state.slug, value)) return;
+    rememberHandledCode(state.slug, value);
     document.getElementById("stamps")?.scrollIntoView({ block: "start" });
     void checkIn(value, "qr");
-  }, [ready, authenticated, checkIn]);
+  }, [ready, authenticated, checkIn, state.slug]);
 
   const onScan = useCallback((value: string) => { setScanning(false); setCode(value); void checkIn(value, "qr"); }, [checkIn]);
   const decode = useCallback((value: string, origin: string) => popupStampCodeFromQr(value, origin, state.slug), [state.slug]);
@@ -196,6 +220,7 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
   const codeValid = POPUP_STAMP_CODE_PATTERN.test(code);
   const complete = total > 0 && stamped === total;
   const guest = ready && !authenticated;
+  const stampsLoading = ready && authenticated && !stateRead;
   const open = !opensLater && !ended;
   const poster = POSTER_TYPE[state.slug] === true;
   const venueTop = korean ? state.venue.ko : state.venue.en, venueBottom = korean ? state.venue.en : state.venue.ko;
@@ -255,8 +280,8 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
 
       <div className={styles.tourRow} data-figma-node="8:2083">
         <section className={styles.section} id="stamps" aria-labelledby="popup-stamps" data-figma-node="21:2584 22:2599">
-          <SectionHead id="popup-stamps" title={tc.tour} meta={<span className={styles.progress}><FanNumber value={stamped} size="xl" locale={locale} />/{total}</span>} />
-          <FanSurface as="div" className={styles.board} data-figma-node="8:2084 3:362">
+          <SectionHead id="popup-stamps" title={tc.tour} meta={<span className={styles.progress}>{stampsLoading ? "–" : <FanNumber value={stamped} size="xl" locale={locale} />}/{total}</span>} />
+          <FanSurface as="div" className={styles.board} data-figma-node="8:2084 3:362" aria-busy={stampsLoading || undefined} data-stamps-loading={stampsLoading || undefined}>
             <TreeMap booths={tree} complete={complete} copy={tc} total={total} />
             {complete
               ? <FanActionStatus leadingIcon={<FanIcon icon={Check} size={16} />}>{copy.entered}</FanActionStatus>
@@ -270,7 +295,7 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
                   </div>
                 </form>}
             {!open && !complete && <FanText role="meta" as="p">{opensLater ? copy.notOpen(dateTimeLabel(locale, state.startsAt)) : copy.ended}</FanText>}
-            <p role="status" className={message?.tone === "error" ? styles.error : styles.status}><FanText role="meta">{message?.text}</FanText></p>
+            <p role="status" className={message?.tone === "error" ? styles.error : styles.status}><FanText role="meta">{message?.text ?? (stampsLoading ? copy.loading : null)}</FanText></p>
           </FanSurface>
         </section>
 
