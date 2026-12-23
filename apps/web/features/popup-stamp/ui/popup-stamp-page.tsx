@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FanAction, FanActionStatus } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanText } from "@/components/fan-ui/fan-text";
@@ -191,7 +191,7 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
           <img className={styles.globe} src={`${ART}/hero-globe-narrow-v1.webp`} alt="" width={780} height={567} fetchPriority="high" />
         </picture>}
       </div>
-      <div className={styles.title} data-figma-node="8:2024 3:302"><FanHeading as="h1" variant="campaign">
+      <div className={styles.title} data-figma-node="8:2024 3:302" data-source-text=""><FanHeading as="h1" variant="campaign">
         {poster ? <>
           <span className={styles.srOnly}>{state.title}</span>
           <img className={styles.holiday} src={`${ART}/title-holiday-v1.svg`} alt="" aria-hidden="true" width={279} height={42} />
@@ -208,8 +208,8 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
           </>}
         </p>
         <div className={styles.addressRow} data-figma-node="8:2034 3:311"><FanAction variant="text" className={styles.address} onClick={() => setMapSheet(true)} ariaLabel={`${tc.addressSheet}: ${venueTop}`}>
-          <FanText role="item" className={styles.addressTop}>{venueTop}</FanText>
-          <FanText role="meta" className={styles.addressBottom}>{venueBottom}</FanText>
+          <FanText role="item" className={styles.addressTop}>{venueTop.split(", ").map((part, index, parts) => <Fragment key={part}>{index > 0 && " "}<span className={styles.keepTogether}>{index < parts.length - 1 ? `${part},` : part}</span></Fragment>)}</FanText>
+          <FanText role="meta" className={styles.addressBottom} data-source-text="">{venueBottom}</FanText>
           <FanIcon icon={MapPin} size={20} className={styles.addressPin} />
         </FanAction></div>
         <div className={styles.gift} data-figma-node="21:2594 22:2584">

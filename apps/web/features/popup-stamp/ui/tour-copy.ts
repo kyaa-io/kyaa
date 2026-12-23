@@ -35,7 +35,7 @@ export type PopupTourCopy = {
 export const popupTourCopy: Record<AppLocale, PopupTourCopy> = {
   ko: {
     prizes: "럭키드로우 경품", totalWinners: n => `총 ${n}명`, tour: "스탬프 투어", howTo: "참여 방법",
-    steps: ["팝업 현장에서 Kyaa 로그인", "브랜드 부스 QR 촬영 또는 코드 4자리 입력", "5개 브랜드 도장 모으기", "럭키드로우 자동 응모"],
+    steps: ["부스 포스터 QR 찍기 · 안 되면 코드 4자리 입력", "처음이면 Kyaa 로그인", "5개 브랜드 도장 모으기", "럭키드로우 자동 응모"],
     result: "당첨 발표 · Kyaa 공지사항과 가입 이메일", brands: "참여 브랜드",
     gift: (s, k, w) => `도장 ${s}개 모으면 럭키드로우 · 경품 ${k}종 ${w}명`, collect: "스탬프 모으기",
     goalLocked: s => `${s}개 모으면 응모`, goalDone: "응모 완료", stampedOn: d => `${d} 출석`, notStamped: "미출석",
@@ -46,7 +46,7 @@ export const popupTourCopy: Record<AppLocale, PopupTourCopy> = {
   },
   en: {
     prizes: "Lucky draw prizes", totalWinners: n => `${n} winners`, tour: "Stamp tour", howTo: "How to join",
-    steps: ["Log in to Kyaa at the pop-up", "Scan the booth QR or type its 4-character code", "Collect the stamps of all 5 brands", "You enter the lucky draw automatically"],
+    steps: ["Scan the booth poster QR, or type its 4-character code", "First time? Log in to Kyaa", "Collect the stamps of all 5 brands", "You enter the lucky draw automatically"],
     result: "Winners · Kyaa notices and your account email", brands: "Brands",
     gift: (s, k, w) => `Collect ${s} stamps · Lucky Draw for ${w} winners`, collect: "Collect stamps",
     goalLocked: s => `Collect all ${s} to enter`, goalDone: "Entered", stampedOn: d => `Checked in ${d}`, notStamped: "Not yet",
@@ -57,7 +57,7 @@ export const popupTourCopy: Record<AppLocale, PopupTourCopy> = {
   },
   ja: {
     prizes: "ラッキードロー賞品", totalWinners: n => `計${n}名`, tour: "スタンプツアー", howTo: "参加方法",
-    steps: ["ポップアップ会場でKyaaにログイン", "ブランドブースのQRを撮影、または4文字のコードを入力", "5ブランドのスタンプを集める", "ラッキードローに自動応募"],
+    steps: ["ブランドブースのQRを撮影、または4文字のコードを入力", "ポップアップ会場でKyaaにログイン", "5ブランドのスタンプを集める", "ラッキードローに自動応募"],
     result: "当選発表 · Kyaaのお知らせと登録メール", brands: "参加ブランド",
     gift: (s, k, w) => `スタンプ${s}個でラッキードロー · 賞品${k}種${w}名`, collect: "スタンプを集める",
     goalLocked: s => `${s}個集めると応募`, goalDone: "応募済み", stampedOn: d => `${d} 出席`, notStamped: "未出席",
@@ -68,7 +68,7 @@ export const popupTourCopy: Record<AppLocale, PopupTourCopy> = {
   },
   "zh-Hans": {
     prizes: "幸运抽奖奖品", totalWinners: n => `共${n}名`, tour: "印章之旅", howTo: "参与方式",
-    steps: ["在快闪现场登录 Kyaa", "扫描品牌展位二维码或输入4位代码", "集齐5个品牌的印章", "自动参加幸运抽奖"],
+    steps: ["扫描品牌展位二维码或输入4位代码", "在快闪现场登录 Kyaa", "集齐5个品牌的印章", "自动参加幸运抽奖"],
     result: "公布中奖 · Kyaa 公告和注册邮箱", brands: "参与品牌",
     gift: (s, k, w) => `集齐${s}个印章参加幸运抽奖 · ${k}种奖品${w}名`, collect: "去集印章",
     goalLocked: s => `集齐${s}个即可参加`, goalDone: "已参加", stampedOn: d => `${d} 签到`, notStamped: "未签到",
@@ -79,7 +79,7 @@ export const popupTourCopy: Record<AppLocale, PopupTourCopy> = {
   },
   "zh-Hant": {
     prizes: "幸運抽獎獎品", totalWinners: n => `共${n}名`, tour: "印章之旅", howTo: "參與方式",
-    steps: ["在快閃現場登入 Kyaa", "掃描品牌攤位 QR 或輸入4位代碼", "集滿5個品牌的印章", "自動參加幸運抽獎"],
+    steps: ["掃描品牌攤位 QR 或輸入4位代碼", "在快閃現場登入 Kyaa", "集滿5個品牌的印章", "自動參加幸運抽獎"],
     result: "公布中獎 · Kyaa 公告與註冊信箱", brands: "參與品牌",
     gift: (s, k, w) => `集滿${s}個印章參加幸運抽獎 · ${k}種獎品${w}名`, collect: "去集印章",
     goalLocked: s => `集滿${s}個即可參加`, goalDone: "已參加", stampedOn: d => `${d} 簽到`, notStamped: "未簽到",
@@ -90,7 +90,7 @@ export const popupTourCopy: Record<AppLocale, PopupTourCopy> = {
   },
   es: {
     prizes: "Premios del sorteo", totalWinners: n => `${n} ganadores`, tour: "Ruta de sellos", howTo: "Cómo participar",
-    steps: ["Inicia sesión en Kyaa en el pop-up", "Escanea el QR del stand o escribe su código de 4 caracteres", "Reúne los sellos de las 5 marcas", "Entras al sorteo automáticamente"],
+    steps: ["Escanea el QR del stand o escribe su código de 4 caracteres", "Inicia sesión en Kyaa en el pop-up", "Reúne los sellos de las 5 marcas", "Entras al sorteo automáticamente"],
     result: "Ganadores · avisos de Kyaa y el correo de tu cuenta", brands: "Marcas",
     gift: (s, k, w) => `Reúne ${s} sellos · sorteo para ${w} ganadores`, collect: "Reunir sellos",
     goalLocked: s => `Reúne los ${s} para participar`, goalDone: "Participando", stampedOn: d => `Registrado ${d}`, notStamped: "Pendiente",
@@ -101,7 +101,7 @@ export const popupTourCopy: Record<AppLocale, PopupTourCopy> = {
   },
   id: {
     prizes: "Hadiah undian", totalWinners: n => `${n} pemenang`, tour: "Tur stempel", howTo: "Cara ikut",
-    steps: ["Masuk ke Kyaa di lokasi pop-up", "Pindai QR booth atau ketik kode 4 karakter", "Kumpulkan stempel 5 merek", "Otomatis ikut undian"],
+    steps: ["Pindai QR booth atau ketik kode 4 karakter", "Masuk ke Kyaa di lokasi pop-up", "Kumpulkan stempel 5 merek", "Otomatis ikut undian"],
     result: "Pengumuman · pemberitahuan Kyaa dan email akun", brands: "Merek",
     gift: (s, k, w) => `Kumpulkan ${s} stempel · undian untuk ${w} pemenang`, collect: "Kumpulkan stempel",
     goalLocked: s => `Kumpulkan ${s} untuk ikut`, goalDone: "Sudah ikut", stampedOn: d => `Hadir ${d}`, notStamped: "Belum",
@@ -112,7 +112,7 @@ export const popupTourCopy: Record<AppLocale, PopupTourCopy> = {
   },
   vi: {
     prizes: "Giải thưởng bốc thăm", totalWinners: n => `${n} người trúng`, tour: "Hành trình con dấu", howTo: "Cách tham gia",
-    steps: ["Đăng nhập Kyaa tại pop-up", "Quét QR ở gian hàng hoặc nhập mã 4 ký tự", "Thu thập con dấu của 5 thương hiệu", "Tự động tham gia bốc thăm"],
+    steps: ["Quét QR ở gian hàng hoặc nhập mã 4 ký tự", "Đăng nhập Kyaa tại pop-up", "Thu thập con dấu của 5 thương hiệu", "Tự động tham gia bốc thăm"],
     result: "Công bố · thông báo Kyaa và email tài khoản", brands: "Thương hiệu",
     gift: (s, k, w) => `Đủ ${s} con dấu · bốc thăm cho ${w} người`, collect: "Thu thập con dấu",
     goalLocked: s => `Đủ ${s} để tham gia`, goalDone: "Đã tham gia", stampedOn: d => `Điểm danh ${d}`, notStamped: "Chưa",
@@ -123,7 +123,7 @@ export const popupTourCopy: Record<AppLocale, PopupTourCopy> = {
   },
   th: {
     prizes: "ของรางวัลลัคกี้ดรอว์", totalWinners: n => `รวม ${n} คน`, tour: "สแตมป์ทัวร์", howTo: "วิธีร่วมสนุก",
-    steps: ["เข้าสู่ระบบ Kyaa ที่ป๊อปอัป", "สแกน QR ที่บูธหรือพิมพ์รหัส 4 ตัว", "สะสมแสตมป์ครบ 5 แบรนด์", "ร่วมลุ้นลัคกี้ดรอว์อัตโนมัติ"],
+    steps: ["สแกน QR ที่บูธหรือพิมพ์รหัส 4 ตัว", "เข้าสู่ระบบ Kyaa ที่ป๊อปอัป", "สะสมแสตมป์ครบ 5 แบรนด์", "ร่วมลุ้นลัคกี้ดรอว์อัตโนมัติ"],
     result: "ประกาศผล · ประกาศของ Kyaa และอีเมลบัญชี", brands: "แบรนด์ที่ร่วม",
     gift: (s, k, w) => `สะสม ${s} แสตมป์ · ลัคกี้ดรอว์ ${w} คน`, collect: "สะสมแสตมป์",
     goalLocked: s => `สะสมครบ ${s} เพื่อร่วมลุ้น`, goalDone: "ร่วมลุ้นแล้ว", stampedOn: d => `เช็กอิน ${d}`, notStamped: "ยังไม่ได้",
@@ -134,7 +134,7 @@ export const popupTourCopy: Record<AppLocale, PopupTourCopy> = {
   },
   pt: {
     prizes: "Prêmios do sorteio", totalWinners: n => `${n} ganhadores`, tour: "Rota de carimbos", howTo: "Como participar",
-    steps: ["Entre no Kyaa no pop-up", "Escaneie o QR do estande ou digite o código de 4 caracteres", "Junte os carimbos das 5 marcas", "Você entra no sorteio automaticamente"],
+    steps: ["Escaneie o QR do estande ou digite o código de 4 caracteres", "Entre no Kyaa no pop-up", "Junte os carimbos das 5 marcas", "Você entra no sorteio automaticamente"],
     result: "Ganhadores · avisos do Kyaa e e-mail da conta", brands: "Marcas",
     gift: (s, k, w) => `Junte ${s} carimbos · sorteio para ${w} ganhadores`, collect: "Juntar carimbos",
     goalLocked: s => `Junte os ${s} para participar`, goalDone: "Participando", stampedOn: d => `Presença ${d}`, notStamped: "Pendente",
@@ -145,7 +145,7 @@ export const popupTourCopy: Record<AppLocale, PopupTourCopy> = {
   },
   fr: {
     prizes: "Lots du tirage", totalWinners: n => `${n} gagnants`, tour: "Parcours de tampons", howTo: "Comment participer",
-    steps: ["Connectez-vous à Kyaa sur place", "Scannez le QR du stand ou saisissez son code à 4 caractères", "Récoltez les tampons des 5 marques", "Vous participez au tirage automatiquement"],
+    steps: ["Scannez le QR du stand ou saisissez son code à 4 caractères", "Connectez-vous à Kyaa sur place", "Récoltez les tampons des 5 marques", "Vous participez au tirage automatiquement"],
     result: "Gagnants · annonces Kyaa et e-mail du compte", brands: "Marques",
     gift: (s, k, w) => `${s} tampons · tirage pour ${w} gagnants`, collect: "Récolter les tampons",
     goalLocked: s => `Les ${s} pour participer`, goalDone: "Inscrit", stampedOn: d => `Présent ${d}`, notStamped: "Pas encore",
@@ -156,7 +156,7 @@ export const popupTourCopy: Record<AppLocale, PopupTourCopy> = {
   },
   ru: {
     prizes: "Призы розыгрыша", totalWinners: n => `${n} победителей`, tour: "Тур со штампами", howTo: "Как участвовать",
-    steps: ["Войдите в Kyaa на поп-апе", "Отсканируйте QR стенда или введите код из 4 символов", "Соберите штампы 5 брендов", "Участие в розыгрыше — автоматически"],
+    steps: ["Отсканируйте QR стенда или введите код из 4 символов", "Войдите в Kyaa на поп-апе", "Соберите штампы 5 брендов", "Участие в розыгрыше — автоматически"],
     result: "Итоги · объявления Kyaa и почта аккаунта", brands: "Бренды",
     gift: (s, k, w) => `${s} штампов · розыгрыш для ${w} победителей`, collect: "Собрать штампы",
     goalLocked: s => `Соберите все ${s}`, goalDone: "Вы участвуете", stampedOn: d => `Отметка ${d}`, notStamped: "Ещё нет",
@@ -167,7 +167,7 @@ export const popupTourCopy: Record<AppLocale, PopupTourCopy> = {
   },
   mn: {
     prizes: "Азын сугалааны шагнал", totalWinners: n => `Нийт ${n}`, tour: "Тамганы аялал", howTo: "Оролцох арга",
-    steps: ["Поп-ап дээр Kyaa-д нэвтрэх", "Лангууны QR уншуулах эсвэл 4 тэмдэгт код оруулах", "5 брэндийн тамга цуглуулах", "Сугалаанд автоматаар орох"],
+    steps: ["Лангууны QR уншуулах эсвэл 4 тэмдэгт код оруулах", "Поп-ап дээр Kyaa-д нэвтрэх", "5 брэндийн тамга цуглуулах", "Сугалаанд автоматаар орох"],
     result: "Ялагч · Kyaa мэдэгдэл ба бүртгэлийн имэйл", brands: "Брэндүүд",
     gift: (s, k, w) => `${s} тамга цуглуул · ${w} хүнд сугалаа`, collect: "Тамга цуглуулах",
     goalLocked: s => `${s}-ыг цуглуулж оролцох`, goalDone: "Оролцсон", stampedOn: d => `${d} ирсэн`, notStamped: "Хараахан үгүй",

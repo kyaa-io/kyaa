@@ -157,6 +157,11 @@
   font-style: italic;
 }
 
+/* An address part such as "27ga-gil," never splits at its own hyphen; lines break between parts. */
+.keepTogether {
+  white-space: nowrap;
+}
+
 .addressPin {
   position: absolute;
   inset-block-start: 50%;
@@ -487,12 +492,16 @@
 
 .codeRow {
   display: flex;
+  min-inline-size: 0;
   gap: var(--space-2);
 }
 
+/* The boxes shrink below 56 and the QR button keeps at least 64, so the row never runs past the card (320–390). */
 .codeBoxes {
   position: relative;
   display: flex;
+  flex: 0 1 auto;
+  min-inline-size: 0;
   gap: var(--space-2);
 }
 
@@ -509,7 +518,9 @@
 .codeBox {
   /* design-lint-disable N35 -- one letter cell of the code input, not a card */
   display: grid;
+  flex: 0 1 auto;
   place-items: center;
+  min-inline-size: 0;
   inline-size: 56px;
   block-size: 56px;
   border: 1px solid var(--color-popup-line-strong);
@@ -526,10 +537,9 @@
 }
 
 .scan {
-  flex: 1;
+  flex: 1 0 64px;
   flex-direction: column;
   gap: var(--space-1);
-  min-inline-size: 52px;
   block-size: 56px;
   padding-inline: 0;
   white-space: nowrap;
