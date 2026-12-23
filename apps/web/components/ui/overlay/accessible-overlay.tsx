@@ -39,7 +39,7 @@ function scrollWindowTo(top: number) {
 
 /**
  * 오버레이 기록 항목을 지나가면 Safari가 항목에 저장해 둔 스크롤로 되돌린다. 항목이 body 고정 뒤에 쌓이면 저장값이 0이라
- * 닫는 순간 화면이 맨 위로 올라간다. 지나간 직후 보던 자리로 한 번 더 돌려놓는다(사용자가 그 사이 움직였으면 건드리지 않는다).
+ * 닫는 순간 화면이 맨 위로 올라간다. 지나간 직후(다음 프레임과 150ms 뒤 두 번) 보던 자리에서 벗어나 있으면 그 자리로 돌려놓는다.
  */
 function keepScrollAfterTraversal(top: number) {
   const restore = () => { if (Math.abs(window.scrollY - top) > 1) scrollWindowTo(top); };
