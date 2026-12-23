@@ -4,6 +4,7 @@ import { boundedJson, boundedMultipart, CertificationBodyError } from "@/server/
 import { MAX_PUBLIC_IMAGE_MULTIPART_BYTES } from "@/server/media/public-image-processing";
 import { noticeSlugSchema, parseNoticeDocument } from "./notice-domain";
 import { AuthError } from "../../features/auth/domain/auth-errors";
+import { adminItemsInputSchema, adminItemsSchema } from "@/features/post-items/domain/post-items";
 import type { NoticeActor } from "./notice-repository";
 
 const privateHeaders = { "cache-control": "private, no-store", vary: "Authorization" };
@@ -108,6 +109,35 @@ export function createNoticeListHandlers(getDeps: () => NoticeListDeps) {
         return json(await deps.repository.state(session, c, body as never));
       } catch (error) { return failure(error); }
     },
+  };
+}
+
+export type NoticeItemsDeps = {
+  authorize: NoticeHandlerDeps["authorize"];
+  repository: {
+    listItems(actor: NoticeActor, celebrityId: string, noticeId: string): Promise<unknown>;
+    saveItems(actor: NoticeActor, correlationId: string, celebrityId: string, noticeId: string, items: readonly unknown[]): Promise<unknown>;
+  };
+};
+/** The admin read and replace of one post's item list. Both go through the channel check; a viewer reads only. */
+export function createNoticeItemsHandlers(getDeps: () => NoticeItemsDeps) {
+  const run = async (request: Request, context: { params: Promise<{ id: string; noticeId: string }> }, action: (deps: NoticeItemsDeps, session: NoticeSession, ids: { id: string; noticeId: string }, correlationId: string) => Promise<unknown>) => {
+    try {
+      const ids = await context.params;
+      z.string().uuid().parse(ids.id); z.string().uuid().parse(ids.noticeId);
+      const correlationId = correlation(request), deps = getDeps();
+      const session = await deps.authorize({ authorization: request.headers.get("authorization") ?? "", correlationId, celebrityId: ids.id });
+      return json(await action(deps, session, ids, correlationId));
+    } catch (error) { return failure(error); }
+  };
+  return {
+    GET: (request: Request, context: { params: Promise<{ id: string; noticeId: string }> }) =>
+      run(request, context, (deps, session, ids) => deps.repository.listItems(session, ids.id, ids.noticeId).then(value => adminItemsSchema.parse(value))),
+    PUT: (request: Request, context: { params: Promise<{ id: string; noticeId: string }> }) =>
+      run(request, context, async (deps, session, ids, correlationId) => {
+        const input = adminItemsInputSchema.parse(await boundedJson(request, 64 * 1024));
+        return adminItemsSchema.parse(await deps.repository.saveItems(session, correlationId, ids.id, ids.noticeId, input.items));
+      }),
   };
 }
 

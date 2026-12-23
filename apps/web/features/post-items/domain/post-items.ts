@@ -1,0 +1,59 @@
+import { z } from "zod";
+
+/** What a creator wore, ate, used and visited in an official post. Stored apart from the collected caption and photos. */
+export const ITEM_CATEGORIES = ["fashion", "food", "beauty", "place"] as const;
+export type ItemCategory = (typeof ITEM_CATEGORIES)[number];
+export const MAX_ITEMS_PER_POST = 30;
+
+const instant = z.iso.datetime({ offset: true });
+const httpsUrl = z.string().max(500).regex(/^https:\/\/[^\s]+$/);
+const category = z.enum(ITEM_CATEGORIES);
+
+/** One item a fan may read: public and confirmed by the creator. */
+export const publicItemSchema = z.object({
+  id: z.uuid(), category, brand: z.string().nullable(), name: z.string(), priceBand: z.string().nullable(), linkUrl: httpsUrl.nullable(),
+  comment: z.string().nullable(), region: z.string().nullable(), address: z.string().nullable(), hours: z.string().nullable(),
+  accessNote: z.string().nullable(), lat: z.number().nullable(), lng: z.number().nullable(), isAd: z.boolean(), sortOrder: z.number().int(),
+}).strict();
+export type PublicItem = z.infer<typeof publicItemSchema>;
+
+export const publicItemsSchema = z.object({
+  items: z.array(publicItemSchema).max(MAX_ITEMS_PER_POST),
+  editedAt: instant.nullable(),
+  editedByKind: z.enum(["kyaa", "creator"]).nullable(),
+  sourceUrl: z.string().nullable(),
+  sourcePlatform: z.enum(["instagram", "tiktok"]).nullable(),
+}).strict();
+export type PublicItems = z.infer<typeof publicItemsSchema>;
+
+export const adminItemSchema = publicItemSchema.extend({
+  isPublic: z.boolean(), creatorConfirmed: z.boolean(), creatorConfirmedNote: z.string().nullable(), updatedAt: instant,
+}).strict();
+export type AdminItem = z.infer<typeof adminItemSchema>;
+export const adminItemsSchema = z.object({ items: z.array(adminItemSchema).max(MAX_ITEMS_PER_POST) }).strict();
+
+const optionalText = (max: number) => z.string().trim().max(max).nullish().transform(value => value || null);
+/** What the admin screen sends. A row without an id is new; a row left out of the list is removed. */
+export const adminItemInputSchema = z.object({
+  id: z.uuid().optional(), category,
+  brand: optionalText(80), name: z.string().trim().min(1).max(120), priceBand: optionalText(40),
+  linkUrl: z.string().trim().max(500).nullish().transform(value => value || null).pipe(httpsUrl.nullable()),
+  comment: optionalText(300), region: optionalText(40), address: optionalText(160), hours: optionalText(120), accessNote: optionalText(160),
+  lat: z.number().min(-90).max(90).nullish().transform(value => value ?? null), lng: z.number().min(-180).max(180).nullish().transform(value => value ?? null),
+  isPublic: z.boolean(), isAd: z.boolean(), creatorConfirmed: z.boolean(), creatorConfirmedNote: optionalText(200),
+}).strict().superRefine((item, context) => {
+  const issue = (path: string, message: string) => context.addIssue({ code: "custom", path: [path], message });
+  if (item.isPublic && !item.creatorConfirmed) issue("isPublic", "A public item needs the creator's confirmation");
+  if ((item.lat === null) !== (item.lng === null)) issue("lat", "Latitude and longitude come together");
+  if (item.category !== "place" && (item.region || item.address || item.hours || item.accessNote || item.lat !== null)) issue("category", "Place fields belong to a place");
+});
+export type AdminItemInput = z.infer<typeof adminItemInputSchema>;
+export const adminItemsInputSchema = z.object({ items: z.array(adminItemInputSchema).max(MAX_ITEMS_PER_POST) }).strict();
+
+/** Instagram's own address for a post, used for the "view original" button. */
+export function itemSourceHref(info: Pick<PublicItems, "sourceUrl">): string | null {
+  if (!info.sourceUrl) return null;
+  try { const url = new URL(info.sourceUrl); return url.protocol === "https:" ? url.toString() : null; } catch { return null; }
+}
+
+export const itemCategoryOrder: readonly ItemCategory[] = ["fashion", "food", "beauty", "place"];

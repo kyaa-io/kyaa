@@ -1,0 +1,34 @@
+import type { AppLocale } from "@/i18n/locales";
+
+type Text = Record<AppLocale, string>;
+/** Korean is the source copy; Mongolian reads the English text like every other screen. Names of services in `mapApps` are brand names. */
+const text = (ko: string, en: string, rest: Omit<Text, "ko" | "en" | "mn">): Text => ({ ko, en, get mn() { return this.en; }, ...rest });
+
+const copy = {
+  items: text("아이템 {0}", "Items {0}", { ja: "アイテム {0}", "zh-Hans": "单品 {0}", "zh-Hant": "單品 {0}", es: "Artículos {0}", id: "Item {0}", vi: "Món đồ {0}", th: "ไอเทม {0}", pt: "Itens {0}", fr: "Articles {0}", ru: "Предметы {0}" }),
+  details: text("상세 정보", "Details", { ja: "詳細情報", "zh-Hans": "详细信息", "zh-Hant": "詳細資訊", es: "Detalles", id: "Detail", vi: "Chi tiết", th: "รายละเอียด", pt: "Detalhes", fr: "Détails", ru: "Подробности" }),
+  fashion: text("입은 것", "Wearing", { ja: "着ていたもの", "zh-Hans": "穿搭", "zh-Hant": "穿搭", es: "Ropa", id: "Dipakai", vi: "Trang phục", th: "ที่สวมใส่", pt: "Roupas", fr: "Tenue", ru: "Одежда" }),
+  food: text("먹은 것", "Eating", { ja: "食べたもの", "zh-Hans": "吃的", "zh-Hant": "吃的", es: "Comida", id: "Dimakan", vi: "Đồ ăn", th: "ที่กิน", pt: "Comida", fr: "Repas", ru: "Еда" }),
+  beauty: text("뷰티", "Beauty", { ja: "ビューティー", "zh-Hans": "美妆", "zh-Hant": "美妝", es: "Belleza", id: "Kecantikan", vi: "Làm đẹp", th: "ความงาม", pt: "Beleza", fr: "Beauté", ru: "Красота" }),
+  place: text("간 곳", "Places", { ja: "行った場所", "zh-Hans": "去过的地方", "zh-Hant": "去過的地方", es: "Lugares", id: "Tempat", vi: "Địa điểm", th: "สถานที่", pt: "Lugares", fr: "Lieux", ru: "Места" }),
+  editedKyaa: text("정보 수정 {0} · Kyaa 정리", "Info edited {0} · Organized by Kyaa", { ja: "情報更新 {0} · Kyaa整理", "zh-Hans": "信息更新 {0} · Kyaa 整理", "zh-Hant": "資訊更新 {0} · Kyaa 整理", es: "Info editada {0} · Organizada por Kyaa", id: "Info diubah {0} · Disusun Kyaa", vi: "Sửa thông tin {0} · Kyaa tổng hợp", th: "แก้ไขข้อมูล {0} · Kyaa รวบรวม", pt: "Info editada {0} · Organizada pela Kyaa", fr: "Infos modifiées {0} · Organisées par Kyaa", ru: "Данные обновлены {0} · Собрано Kyaa" }),
+  editedCreator: text("정보 수정 {0} · 크리에이터 직접", "Info edited {0} · By the creator", { ja: "情報更新 {0} · クリエイター本人", "zh-Hans": "信息更新 {0} · 创作者本人", "zh-Hant": "資訊更新 {0} · 創作者本人", es: "Info editada {0} · Por el creador", id: "Info diubah {0} · Oleh kreator", vi: "Sửa thông tin {0} · Do nhà sáng tạo", th: "แก้ไขข้อมูล {0} · โดยครีเอเตอร์", pt: "Info editada {0} · Pelo criador", fr: "Infos modifiées {0} · Par le créateur", ru: "Данные обновлены {0} · Автором" }),
+  original: text("{0} 원본 보기", "View original on {0}", { ja: "{0}で元の投稿を見る", "zh-Hans": "在 {0} 查看原帖", "zh-Hant": "在 {0} 查看原文", es: "Ver original en {0}", id: "Lihat asli di {0}", vi: "Xem bài gốc trên {0}", th: "ดูต้นฉบับบน {0}", pt: "Ver original no {0}", fr: "Voir l’original sur {0}", ru: "Открыть оригинал в {0}" }),
+  ad: text("광고", "Ad", { ja: "広告", "zh-Hans": "广告", "zh-Hant": "廣告", es: "Anuncio", id: "Iklan", vi: "Quảng cáo", th: "โฆษณา", pt: "Anúncio", fr: "Publicité", ru: "Реклама" }),
+  buy: text("구매처 보기", "Where to buy", { ja: "購入先を見る", "zh-Hans": "查看购买处", "zh-Hant": "查看購買處", es: "Dónde comprar", id: "Lihat tempat beli", vi: "Xem nơi mua", th: "ดูแหล่งซื้อ", pt: "Onde comprar", fr: "Où acheter", ru: "Где купить" }),
+  note: text("크리에이터 한마디", "Creator's note", { ja: "クリエイターのひとこと", "zh-Hans": "创作者的话", "zh-Hant": "創作者的話", es: "Nota del creador", id: "Catatan kreator", vi: "Lời của nhà sáng tạo", th: "คำของครีเอเตอร์", pt: "Nota do criador", fr: "Mot du créateur", ru: "Слово автора" }),
+  viewMap: text("지도에서 보기", "View on map", { ja: "地図で見る", "zh-Hans": "在地图中查看", "zh-Hant": "在地圖中查看", es: "Ver en el mapa", id: "Lihat di peta", vi: "Xem trên bản đồ", th: "ดูบนแผนที่", pt: "Ver no mapa", fr: "Voir sur la carte", ru: "Показать на карте" }),
+  directions: text("길찾기", "Directions", { ja: "経路を見る", "zh-Hans": "路线", "zh-Hant": "路線", es: "Cómo llegar", id: "Rute", vi: "Chỉ đường", th: "เส้นทาง", pt: "Como chegar", fr: "Itinéraire", ru: "Маршрут" }),
+  mapTitle: text("지도 앱 선택", "Choose a map app", { ja: "地図アプリを選ぶ", "zh-Hans": "选择地图应用", "zh-Hant": "選擇地圖應用程式", es: "Elegir app de mapas", id: "Pilih aplikasi peta", vi: "Chọn ứng dụng bản đồ", th: "เลือกแอปแผนที่", pt: "Escolher app de mapas", fr: "Choisir une appli de cartes", ru: "Выберите карту" }),
+  copyAddress: text("주소 복사", "Copy address", { ja: "住所をコピー", "zh-Hans": "复制地址", "zh-Hant": "複製地址", es: "Copiar dirección", id: "Salin alamat", vi: "Sao chép địa chỉ", th: "คัดลอกที่อยู่", pt: "Copiar endereço", fr: "Copier l’adresse", ru: "Скопировать адрес" }),
+  copied: text("주소를 복사했어요.", "Address copied.", { ja: "住所をコピーしました。", "zh-Hans": "已复制地址。", "zh-Hant": "已複製地址。", es: "Dirección copiada.", id: "Alamat disalin.", vi: "Đã sao chép địa chỉ.", th: "คัดลอกที่อยู่แล้ว", pt: "Endereço copiado.", fr: "Adresse copiée.", ru: "Адрес скопирован." }),
+  close: text("닫기", "Close", { ja: "閉じる", "zh-Hans": "关闭", "zh-Hant": "關閉", es: "Cerrar", id: "Tutup", vi: "Đóng", th: "ปิด", pt: "Fechar", fr: "Fermer", ru: "Закрыть" }),
+} satisfies Record<string, Text>;
+
+export type PostItemCopyKey = keyof typeof copy;
+export function postItemCopy(locale: AppLocale) {
+  return (key: PostItemCopyKey, ...values: readonly (string | number)[]) =>
+    copy[key][locale].replace(/\{(\d+)\}/g, (token, index: string) => values[Number(index)] === undefined ? token : String(values[Number(index)]));
+}
+/** Map services. Korean addresses open Naver and Kakao; every other language starts with Google. */
+export const mapAppNames = { naver: { ko: "네이버 지도", other: "Naver Map" }, kakao: { ko: "카카오맵", other: "KakaoMap" }, google: { ko: "Google 지도", other: "Google Maps" } } as const;

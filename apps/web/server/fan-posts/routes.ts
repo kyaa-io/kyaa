@@ -7,6 +7,7 @@ import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
 import { withTranslationLease, type FailureHold } from "@/server/content-translation/lease";
 import { reserveTranslation } from "@/server/content-translation/reserve";
 import { postTitleSlots } from "@/features/fan-posts/domain/post-title-slots";
+import { publicItemsSchema } from "@/features/post-items/domain/post-items";
 import { type FanPost, slotTranslationSchema, postReactionInputSchema, postReactionSchema, assetSchema, blocksSchema, commentSchema, createCommentSchema, boardCreatePostSchema, boardEditPostSchema, postAttachmentPolicySchema, noticeSchema, postSchema, postNeighborsSchema, postBoardPositionSchema, reportInputSchema, adminReportSchema, adminReportSummarySchema, targetSchema, translationInputSchema, translationSchema } from "@/features/fan-posts/domain/content";
 import { boundedJson, boundedMultipart, CertificationBodyError, json } from "@/server/certification/certification-http";
 import { MAX_PUBLIC_IMAGE_BYTES, MAX_PUBLIC_IMAGE_MULTIPART_BYTES, PublicImageError } from "@/server/media/public-image-processing";
@@ -226,6 +227,13 @@ export function createContentHandlers(deps: ContentDependencies) {
       const notice = checked(noticeSchema, raw);
       const [body] = await attachSourceCovers([parseNoticeDocument(notice.body)], (name, args) => deps.rpc(name, args));
       return json({ ...notice, body });
+    }),
+    /** Items of an official post (what the creator wore, ate, used, visited). Same readers as the post itself; none for a post the reader may not open. */
+    noticeItems: (request: Request, slug: string, noticeSlug: string) => run(async () => {
+      celebritySlugSchema.parse(slug); celebritySlugSchema.parse(noticeSlug); const p_app_user_id = await owner(request, true);
+      const raw = await deps.rpc("read_notice_items", { p_app_user_id, p_slug: slug, p_notice_slug: noticeSlug, p_locale: pageParams(request).p_locale });
+      if (raw === null) throw new Error("FAN_WEB_NOT_FOUND");
+      return json(checked(publicItemsSchema, raw));
     }),
     attachmentPolicy: (request: Request, slug: string) => run(async () => { celebritySlugSchema.parse(slug); return json(checked(postAttachmentPolicySchema,await deps.rpc('read_fan_post_attachment_policy',{p_app_user_id:await owner(request),p_slug:slug}))); }),
     posts: (request: Request, slug: string) => run(async () => {

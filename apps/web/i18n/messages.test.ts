@@ -46,6 +46,8 @@ const fanWebCatalogs = new Set([
   "components__editor.ts",
   "components__fan-ui__fan-ui-copy.ts",
   "features__selected-bias.ts",
+  "features__post-items.ts",
+  "components__admin__notice-items-editor.ts",
   "features__groups__ui__manage-source.ts",
   "features__groups__ui__manage-form-source.ts",
   "features__groups__ui__group-apply-copy.ts",

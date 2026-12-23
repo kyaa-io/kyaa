@@ -1,0 +1,102 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { FanAction } from "@/components/fan-ui/fan-action";
+import { adminItemsSchema, ITEM_CATEGORIES, MAX_ITEMS_PER_POST, type ItemCategory } from "@/features/post-items/domain/post-items";
+import { noticeItemsEditorCopy } from "@/i18n/catalogs/components__admin__notice-items-editor";
+import { FanHeading } from "@/components/fan-ui/fan-heading";
+import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton";
+import styles from "./notice-items-editor.module.css";
+
+type Draft = {
+  key: string; id?: string; category: ItemCategory; brand: string; name: string; priceBand: string; linkUrl: string; comment: string;
+  region: string; address: string; hours: string; accessNote: string; lat: string; lng: string;
+  isPublic: boolean; isAd: boolean; creatorConfirmed: boolean; creatorConfirmedNote: string;
+};
+const blank = (): Draft => ({ key: crypto.randomUUID(), category: "fashion", brand: "", name: "", priceBand: "", linkUrl: "", comment: "", region: "", address: "", hours: "", accessNote: "", lat: "", lng: "", isPublic: false, isAd: false, creatorConfirmed: false, creatorConfirmedNote: "" });
+const toNumber = (value: string) => value.trim() === "" ? null : Number(value);
+
+/** The items of one official post (what the creator wore, ate, used, visited), saved apart from the post text.
+ * A row is public only after the creator's confirmation is ticked. A row left out of the list on save is removed. */
+export function NoticeItemsEditor({ celebrityId, noticeId, apiBase, canEdit, locale, getAccessToken }: { celebrityId: string; noticeId: string; apiBase: string; canEdit: boolean; locale: "ko" | "en"; getAccessToken: () => Promise<string | null> }) {
+  const t = noticeItemsEditorCopy(locale);
+  const url = `${apiBase}/${celebrityId}/notices/${noticeId}/items`;
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const request = useCallback(async (method: "GET" | "PUT", body?: unknown) => {
+    const token = await getAccessToken();
+    if (!token) throw new Error("Missing access token");
+    const response = await fetch(url, { method, headers: { Authorization: `Bearer ${token}`, "content-type": "application/json", "x-correlation-id": crypto.randomUUID() }, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+    if (!response.ok) throw new Error(String(response.status));
+    return adminItemsSchema.parse(await response.json());
+  }, [url, getAccessToken]);
+  const fromServer = (items: ReturnType<typeof adminItemsSchema.parse>["items"]): Draft[] => items.map(item => ({
+    key: item.id, id: item.id, category: item.category, brand: item.brand ?? "", name: item.name, priceBand: item.priceBand ?? "", linkUrl: item.linkUrl ?? "", comment: item.comment ?? "",
+    region: item.region ?? "", address: item.address ?? "", hours: item.hours ?? "", accessNote: item.accessNote ?? "", lat: item.lat === null ? "" : String(item.lat), lng: item.lng === null ? "" : String(item.lng),
+    isPublic: item.isPublic, isAd: item.isAd, creatorConfirmed: item.creatorConfirmed, creatorConfirmedNote: item.creatorConfirmedNote ?? "",
+  }));
+  useEffect(() => {
+    let current = true;
+    setState("loading"); setMessage(null);
+    request("GET").then(data => { if (current) { setDrafts(fromServer(data.items)); setState("ready"); } }, () => { if (current) setState("error"); });
+    return () => { current = false; };
+  }, [request]);
+  const patch = (key: string, change: Partial<Draft>) => setDrafts(list => list.map(item => item.key === key ? { ...item, ...change, ...(change.creatorConfirmed === false ? { isPublic: false } : {}) } : item));
+  const move = (index: number, by: -1 | 1) => setDrafts(list => { const next = [...list], target = index + by; if (target < 0 || target >= next.length) return list; [next[index], next[target]] = [next[target], next[index]]; return next; });
+  const save = async () => {
+    setSaving(true); setMessage(null);
+    try {
+      const items = drafts.map(({ key: _key, ...item }) => ({ ...item, lat: toNumber(item.lat), lng: toNumber(item.lng) }));
+      const data = await request("PUT", { items });
+      setDrafts(fromServer(data.items));
+      setMessage({ error: false, text: t("saved") });
+    } catch { setMessage({ error: true, text: t("saveFailed") }); }
+    finally { setSaving(false); }
+  };
+  const label = { fashion: t("fashion"), food: t("food"), beauty: t("beauty"), place: t("place") };
+  return <section className={styles.editor} aria-labelledby="notice-items-title" data-notice-items-editor="">
+    <FanHeading as="h3" id="notice-items-title">{t("title")}</FanHeading>
+    {state === "loading" && <div aria-busy="true"><FanSkeletonStatus locale={locale} /><FanSkeleton shape="block" height={96} /></div>}
+    {state === "error" && <p role="alert">{t("loadFailed")}</p>}
+    {state === "ready" && <>
+      {drafts.length === 0 && <p>{t("empty")}</p>}
+      <ol className={styles.list}>
+        {drafts.map((item, index) => <li key={item.key} className={styles.row}>
+          <div className={styles.grid}>
+            <label><span>{t("kind")}</span><select disabled={!canEdit} value={item.category} onChange={event => patch(item.key, { category: event.target.value as ItemCategory })}>{ITEM_CATEGORIES.map(value => <option key={value} value={value}>{label[value]}</option>)}</select></label>
+            <label><span>{item.category === "place" ? t("placeName") : t("productName")}</span><input disabled={!canEdit} required maxLength={120} value={item.name} onChange={event => patch(item.key, { name: event.target.value })} /></label>
+            <label><span>{t("brand")}</span><input disabled={!canEdit} maxLength={80} value={item.brand} onChange={event => patch(item.key, { brand: event.target.value })} /></label>
+            <label><span>{t("price")}</span><input disabled={!canEdit} maxLength={40} value={item.priceBand} onChange={event => patch(item.key, { priceBand: event.target.value })} /></label>
+            <label><span>{t("link")}</span><input disabled={!canEdit} type="url" maxLength={500} value={item.linkUrl} onChange={event => patch(item.key, { linkUrl: event.target.value })} /></label>
+            <label><span>{t("note")}</span><input disabled={!canEdit} maxLength={300} value={item.comment} onChange={event => patch(item.key, { comment: event.target.value })} /></label>
+            {item.category === "place" && <>
+              <label><span>{t("area")}</span><input disabled={!canEdit} maxLength={40} value={item.region} onChange={event => patch(item.key, { region: event.target.value })} /></label>
+              <label><span>{t("address")}</span><input disabled={!canEdit} maxLength={160} value={item.address} onChange={event => patch(item.key, { address: event.target.value })} /></label>
+              <label><span>{t("hours")}</span><input disabled={!canEdit} maxLength={120} value={item.hours} onChange={event => patch(item.key, { hours: event.target.value })} /></label>
+              <label><span>{t("access")}</span><input disabled={!canEdit} maxLength={160} value={item.accessNote} onChange={event => patch(item.key, { accessNote: event.target.value })} /></label>
+              <label><span>{t("lat")}</span><input disabled={!canEdit} inputMode="decimal" value={item.lat} onChange={event => patch(item.key, { lat: event.target.value })} /></label>
+              <label><span>{t("lng")}</span><input disabled={!canEdit} inputMode="decimal" value={item.lng} onChange={event => patch(item.key, { lng: event.target.value })} /></label>
+            </>}
+          </div>
+          <div className={styles.flags}>
+            <label className={styles.check}><input type="checkbox" disabled={!canEdit} checked={item.creatorConfirmed} onChange={event => patch(item.key, { creatorConfirmed: event.target.checked })} />{t("confirmed")}</label>
+            {item.creatorConfirmed && <label className={styles.note}><span>{t("confirmNote")}</span><input disabled={!canEdit} maxLength={200} value={item.creatorConfirmedNote} onChange={event => patch(item.key, { creatorConfirmedNote: event.target.value })} /></label>}
+            <label className={styles.check}><input type="checkbox" disabled={!canEdit || !item.creatorConfirmed} checked={item.isPublic} onChange={event => patch(item.key, { isPublic: event.target.checked })} />{t("public")}</label>
+            <label className={styles.check}><input type="checkbox" disabled={!canEdit} checked={item.isAd} onChange={event => patch(item.key, { isAd: event.target.checked })} />{t("ad")}</label>
+          </div>
+          {canEdit && <div className={styles.rowActions}>
+            <FanAction variant="neutral" size="sm" disabled={index === 0} onClick={() => move(index, -1)}>{t("up")}</FanAction>
+            <FanAction variant="neutral" size="sm" disabled={index === drafts.length - 1} onClick={() => move(index, 1)}>{t("down")}</FanAction>
+            <FanAction variant="neutral" size="sm" onClick={() => setDrafts(list => list.filter(entry => entry.key !== item.key))}>{t("remove")}</FanAction>
+          </div>}
+        </li>)}
+      </ol>
+      {message && <p role={message.error ? "alert" : "status"}>{message.text}</p>}
+      {canEdit && <div className={styles.actions}>
+        <FanAction variant="neutral" disabled={drafts.length >= MAX_ITEMS_PER_POST} onClick={() => setDrafts(list => [...list, blank()])}>{t("add")}</FanAction>
+        <FanAction variant="primary" loading={saving} onClick={() => void save()}>{t("save")}</FanAction>
+      </div>}
+    </>}
+  </section>;
+}

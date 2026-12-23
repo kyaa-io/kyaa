@@ -26,6 +26,7 @@ import { FanText } from "../fan-ui/fan-text";
 import { RichIsland, stableTree } from "@/components/editor/stable-tree";
 import { originalContentProps } from "@/i18n/hangul";
 import { OriginalMark } from "@/features/content-safety/ui/original-content";
+import { PostItemsImageFrame } from "@/features/post-items/ui/post-items";
 import styles from "./notice-detail.module.css";
 
 type SharedNoticeTranslation = { title: string; document: TiptapDocument; translation: Omit<ReturnType<typeof useAutomaticTranslation>, "observeElement">; observeElement: ReturnType<typeof useAutomaticTranslation>["observeElement"] };
@@ -135,7 +136,7 @@ function RenderedNoticeBody({ document, locale, adminPreview = false, operatorCh
   const newWindowLabel = locale === "ko" ? "새 창" : translate(locale, localizedMessages.m78f7fe6d9b7c, "opens in a new window");
   // `stableTree`: the renderer's wrappers become plain tags, so a later render (a translation switch, a reaction, a re-read) keeps every
   // image node mounted and changes only the text that differs.
-  const tree = useMemo(() => stableTree(renderToReactElement({
+  const tree = useMemo(() => { let imageIndex = 0; return stableTree(renderToReactElement({
     content: linkifyDocument(showSourceCovers(showLinkCards(document as JSONContent))),
     extensions: readerExtensions,
     options: {
@@ -151,15 +152,17 @@ function RenderedNoticeBody({ document, locale, adminPreview = false, operatorCh
             ? <iframe src={media.src} title="YouTube" allowFullScreen className={styles.youtube} />
             : <video src={media.src} poster={noticePoster(node.attrs.poster) ?? undefined} controls muted playsInline preload="metadata" className={styles.video} />;
         },
-        image: ({ node }) => isPrivateNoticeImage(node.attrs.src)
+        image: ({ node }) => { const rendered = isPrivateNoticeImage(node.attrs.src)
           ? <RichIsland><ContentAssetImage asset={{ id: node.attrs.src.slice("/api/content-assets/".length), width: node.attrs.width || 960, height: node.attrs.height || 640 }} locale={locale} alt={node.attrs.alt || ""} adminPreview={adminPreview} operatorChannelId={operatorChannelId} /></RichIsland>
           : node.attrs.src.startsWith("/api/public/notice-media/") ? <RichIsland><ContentAssetImage noticeMedia adminPreview={adminPreview} asset={{ id: node.attrs.src.slice("/api/public/notice-media/".length), width: node.attrs.width || 960, height: node.attrs.height || 640 }} locale={locale} alt={node.attrs.alt || ""} /></RichIsland>
-          : <img src={node.attrs.src} alt={node.attrs.alt || ""} width={node.attrs.width || undefined} height={node.attrs.height || undefined} data-shape={bodyImageShape(node.attrs.width, node.attrs.height)} loading="lazy" />,
+          : <img src={node.attrs.src} alt={node.attrs.alt || ""} width={node.attrs.width || undefined} height={node.attrs.height || undefined} data-shape={bodyImageShape(node.attrs.width, node.attrs.height)} loading="lazy" />;
+          // The first photo carries the item overlay (post items); every later photo is drawn as before.
+          return imageIndex++ === 0 ? <RichIsland><PostItemsImageFrame>{rendered}</PostItemsImageFrame></RichIsland> : rendered; },
       },
       markMapping: {
         link: ({ mark, children }) => <BodyLink official href={mark.attrs.href} newWindowLabel={newWindowLabel}>{children}</BodyLink>,
       },
     },
-  }), KEPT), [document, locale, adminPreview, operatorChannelId, newWindowLabel]);
+  }), KEPT); }, [document, locale, adminPreview, operatorChannelId, newWindowLabel]);
   return <div className={styles.body}>{tree}</div>;
 }
