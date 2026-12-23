@@ -123,6 +123,11 @@ describe("pop-up stamp page, the signed-in board before the stamps are read", ()
     expect(document.querySelector("[data-stamps-loading]")).toBeNull();
   });
 
+  it("lets the floating message button step aside while the stamp board is on screen", () => {
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+    expect(document.querySelector("#stamps [data-floating-dm-avoid]")).not.toBeNull();
+  });
+
   it("shows no loading line to a signed-out visitor", () => {
     render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
     expect(screen.queryByText("내 출석 기록을 불러오는 중이에요.")).toBeNull();

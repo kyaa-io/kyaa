@@ -281,7 +281,7 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
       <div className={styles.tourRow} data-figma-node="8:2083">
         <section className={styles.section} id="stamps" aria-labelledby="popup-stamps" data-figma-node="21:2584 22:2599">
           <SectionHead id="popup-stamps" title={tc.tour} meta={<span className={styles.progress}>{stampsLoading ? "–" : <FanNumber value={stamped} size="xl" locale={locale} />}/{total}</span>} />
-          <FanSurface as="div" className={styles.board} data-figma-node="8:2084 3:362" aria-busy={stampsLoading || undefined} data-stamps-loading={stampsLoading || undefined}>
+          <FanSurface as="div" className={styles.board} data-figma-node="8:2084 3:362" data-floating-dm-avoid="" aria-busy={stampsLoading || undefined} data-stamps-loading={stampsLoading || undefined}>
             <TreeMap booths={tree} complete={complete} copy={tc} total={total} />
             {complete
               ? <FanActionStatus leadingIcon={<FanIcon icon={Check} size={16} />}>{copy.entered}</FanActionStatus>
