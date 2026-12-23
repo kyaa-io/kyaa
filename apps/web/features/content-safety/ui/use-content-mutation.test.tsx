@@ -75,3 +75,25 @@ it("drops the offline line once the browser is back online, not before (M4-2)", 
     expect(result.current.error).toBe("");
   } finally { onLine.mockRestore(); vi.unstubAllGlobals(); }
 });
+
+it("frees the button when the login token never comes or the request never answers", async () => {
+  vi.useFakeTimers();
+  try {
+    const { result } = renderHook(() => useContentMutation("ko"));
+    auth.getAccessToken.mockImplementationOnce(() => new Promise(() => undefined));
+    let first!: Promise<unknown>;
+    act(() => { first = result.current.request("/api/comments", "POST", { text: "hello" }); });
+    expect(result.current.busy).toBe(true);
+    await act(async () => { await vi.advanceTimersByTimeAsync(8_100); });
+    await expect(first).resolves.toBeNull();
+    expect(result.current.busy).toBe(false);
+    expect(result.current.error).toBe("처리하지 못했어요. 다시 시도해 주세요.");
+
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => undefined)));
+    let second!: Promise<unknown>;
+    act(() => { second = result.current.request("/api/comments", "POST", { text: "hello" }); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(8_100); });
+    await expect(second).resolves.toBeNull();
+    expect(result.current.busy).toBe(false);
+  } finally { vi.useRealTimers(); vi.unstubAllGlobals(); }
+});

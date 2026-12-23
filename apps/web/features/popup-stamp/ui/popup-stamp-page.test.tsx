@@ -73,7 +73,7 @@ describe("pop-up stamp page, back from login with a booth code", () => {
 describe("pop-up stamp page, a check-in that never answers", () => {
   afterEach(() => { auth.current = auth.guest; vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-  it("frees the button and says it failed after 15 seconds, then lets the next try go out", async () => {
+  it("frees the button and says the connection is slow after 8 seconds, then lets the next try go out", async () => {
     auth.current = auth.member;
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const fetchMock = vi.fn((url: string, init?: RequestInit) => init?.method === "POST"
@@ -88,10 +88,45 @@ describe("pop-up stamp page, a check-in that never answers", () => {
     await waitFor(() => expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1));
     await waitFor(() => expect(document.querySelector("[data-loading='true']")).not.toBeNull());
 
-    await vi.advanceTimersByTimeAsync(15_100);
-    await waitFor(() => expect(screen.getByText("출석하지 못했어요.")).toBeInTheDocument());
+    await vi.advanceTimersByTimeAsync(8_100);
+    await waitFor(() => expect(screen.getByText("연결이 늦어요. 다시 시도해 주세요.")).toBeInTheDocument());
     expect(document.querySelector("[data-loading='true']")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "출석하기" }));
     await waitFor(() => expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(2));
+  });
+
+  it("frees the button and says the connection is slow when the login token never comes", async () => {
+    auth.current = { ...auth.member, getAccessToken: () => new Promise<string>(() => undefined) };
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const fetchMock = vi.fn((_url: string, _init?: RequestInit) => Promise.resolve(Response.json(sqlAnswer.guest)));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+
+    fireEvent.change(screen.getByLabelText("출석 코드"), { target: { value: "P3PT" } });
+    fireEvent.click(screen.getByRole("button", { name: "출석하기" }));
+    await waitFor(() => expect(document.querySelector("[data-loading='true']")).not.toBeNull());
+    await vi.advanceTimersByTimeAsync(8_100);
+    await waitFor(() => expect(screen.getByText("연결이 늦어요. 다시 시도해 주세요.")).toBeInTheDocument());
+    expect(document.querySelector("[data-loading='true']")).toBeNull();
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+  });
+
+  it("shows the stamp from the answer at once and keeps the success when the state read never comes back", async () => {
+    auth.current = auth.member;
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => init?.method === "POST"
+      ? Promise.resolve(Response.json({ ...sqlAnswer.checkIn, status: "checked_in", stamped: 1, entered: false }))
+      : new Promise<Response>(() => undefined));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+
+    fireEvent.change(screen.getByLabelText("출석 코드"), { target: { value: "P3PT" } });
+    fireEvent.click(screen.getByRole("button", { name: "출석하기" }));
+    await waitFor(() => expect(screen.getByText("FLENO 출석 완료")).toBeInTheDocument());
+    expect(document.querySelector("[data-loading='true']")).toBeNull();
+    expect(screen.getAllByText("미출석")).toHaveLength(tour.booths.length - 1);
+    await vi.advanceTimersByTimeAsync(8_100);
+    expect(screen.queryByText("출석하지 못했어요.")).toBeNull();
+    expect(screen.queryByText("연결이 늦어요. 다시 시도해 주세요.")).toBeNull();
   });
 });

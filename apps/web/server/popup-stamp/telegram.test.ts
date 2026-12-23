@@ -59,13 +59,36 @@ describe("pop-up stamp operator alerts", () => {
     expect(rpc).toHaveBeenLastCalledWith("finish_popup_stamp_telegram_delivery", expect.objectContaining({ p_outcome: "throttled", p_retry_after: 9, p_message_id: null }));
   });
 
-  it("stops when the queue is empty and sends at most four lines after one check-in", async () => {
+  it("stops when the queue is empty and sends at most ten lines after one check-in", async () => {
     rpc.mockResolvedValueOnce(null);
     await drainPopupStampTelegram(rpc, env, reply(200, {}));
     expect(rpc).toHaveBeenCalledTimes(1);
     rpc.mockReset();
     rpc.mockImplementation(async (name: string) => name === "claim_popup_stamp_telegram_delivery" ? claim : name === "begin_popup_stamp_telegram_delivery" ? line : null);
     await drainPopupStampTelegram(rpc, env, reply(200, { ok: true, result: { message_id: 1 } }));
-    expect(rpc.mock.calls.filter(([name]) => name === "claim_popup_stamp_telegram_delivery")).toHaveLength(4);
+    expect(rpc.mock.calls.filter(([name]) => name === "claim_popup_stamp_telegram_delivery")).toHaveLength(10);
+  });
+
+  it("works through a backlog of waiting lines until the queue is empty", async () => {
+    let waiting = 7;
+    rpc.mockImplementation(async (name: string) => name === "claim_popup_stamp_telegram_delivery" ? (waiting-- > 0 ? claim : null) : name === "begin_popup_stamp_telegram_delivery" ? line : null);
+    const fetcher = reply(200, { ok: true, result: { message_id: 1 } });
+    await drainPopupStampTelegram(rpc, env, fetcher);
+    expect(fetcher).toHaveBeenCalledTimes(7);
+  });
+
+  it("stops at the first throttled line and does not claim more", async () => {
+    rpc.mockImplementation(async (name: string) => name === "claim_popup_stamp_telegram_delivery" ? claim : name === "begin_popup_stamp_telegram_delivery" ? line : null);
+    const fetcher = reply(429, { ok: false, error_code: 429, parameters: { retry_after: 9 } });
+    await drainPopupStampTelegram(rpc, env, fetcher);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(rpc.mock.calls.filter(([name]) => name === "claim_popup_stamp_telegram_delivery")).toHaveLength(1);
+  });
+
+  it("stops when the room rejects a line", async () => {
+    rpc.mockImplementation(async (name: string) => name === "claim_popup_stamp_telegram_delivery" ? claim : name === "begin_popup_stamp_telegram_delivery" ? line : null);
+    const fetcher = reply(403, { ok: false, error_code: 403 });
+    await drainPopupStampTelegram(rpc, env, fetcher);
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });

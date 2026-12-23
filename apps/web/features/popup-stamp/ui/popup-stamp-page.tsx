@@ -54,15 +54,18 @@ const naverSearch = (address: string) => `https://map.naver.com/p/search/${encod
 const kakaoSearch = (address: string) => `https://map.kakao.com/?q=${encodeURIComponent(address)}`;
 const googleSearch = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
-/** A request that never answers (a stalled token refresh, a dropped connection) must free the button and say so. */
-const REQUEST_TIMEOUT_MS = 15_000;
+/** A step that never answers (a stalled token refresh, a dropped connection) must free the button and say so. */
+const REQUEST_TIMEOUT_MS = 8_000;
+class StepTimeout extends Error {}
 async function withinTimeout<T>(run: (signal: AbortSignal) => Promise<T>): Promise<T> {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const expired = new Promise<never>((_, reject) => { timer = setTimeout(() => { controller.abort(); reject(Error("timeout")); }, REQUEST_TIMEOUT_MS); });
+  const expired = new Promise<never>((_, reject) => { timer = setTimeout(() => { controller.abort(); reject(new StepTimeout()); }, REQUEST_TIMEOUT_MS); });
   try { return await Promise.race([run(controller.signal), expired]); }
   finally { clearTimeout(timer); }
 }
+/** A stall, a dropped connection or an abort: the person can simply try again. A server answer that is not ok is a plain failure. */
+const isSlow = (error: unknown) => error instanceof StepTimeout || error instanceof TypeError || (error instanceof DOMException && error.name === "AbortError");
 
 type Message = { tone: "ok" | "error"; text: string };
 type Earned = { key: number; reward: PopupStampReward; origin: HTMLElement | null };
@@ -126,9 +129,10 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
     if (locked.current) return;
     locked.current = true; setBusy(true); setMessage(null);
     try {
+      // The token and the request each get their own limit; the saved stamp is shown the moment the answer arrives.
+      const token = await withinTimeout(() => getAccessToken());
+      if (!token) throw Error();
       const result = await withinTimeout(async signal => {
-        const token = await getAccessToken();
-        if (!token) throw Error();
         const response = await fetch(`${endpoint}/check-in`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ code: value, method }), signal });
         if (!response.ok) throw Error();
         return popupStampCheckInSchema.parse(await response.json());
@@ -140,10 +144,12 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
         setCode("");
         setMessage({ tone: "ok", text: result.status === "checked_in" ? copy.checkedIn(result.brandName) : copy.already(result.brandName) });
         if (result.status === "checked_in") { setBurst({ key: Date.now(), label: result.brandName }); showEarned(result.reward, submitRef.current); }
-        // The stamp is already saved: the button frees now, the board catches up when the state answers.
+        // The answer says which booth is stamped: the board shows it now, and the state read only confirms it later.
+        const stampedAt = new Date().toISOString();
+        setState(current => ({ ...current, entered: result.entered || current.entered, booths: current.booths.map(booth => booth.position === result.position && !booth.checkedAt ? { ...booth, checkedAt: stampedAt } : booth) }));
         void refresh().catch(() => undefined);
       }
-    } catch { setMessage({ tone: "error", text: copy.failed }); }
+    } catch (error) { setMessage({ tone: "error", text: isSlow(error) ? copy.slow : copy.failed }); }
     finally { locked.current = false; setBusy(false); }
   }, [copy, endpoint, getAccessToken, locale, opensLater, refresh, showEarned, state.startsAt]);
 
