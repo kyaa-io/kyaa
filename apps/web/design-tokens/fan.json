@@ -595,7 +595,7 @@
       "$description": "가운데 열 안의 구역을 화면 폭 끝까지 넓힌다(FLENO 팝업 1440 히어로)."
     },
     "band-event-inset": {
-      "$value": "max(0px, calc((100% - var(--band-event)) / 2))",
+      "$value": "max(0px, calc((100vw - var(--band-event)) / 2))",
       "$type": "dimension",
       "$description": "화면 폭으로 넓힌 구역 안에서 글을 1080 열에 맞추는 옆 여백(FLENO 팝업 1440 히어로)."
     },

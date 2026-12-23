@@ -1,7 +1,9 @@
 /* Pop-up stamp tour, R4 design (Figma hp29Bk2bYJ9okCeGYpfy6S: 1440 8:1380, 390 3:2; values in board tokens.md).
    The event's dark theme is a token scope: inside it the shared header, tab bar, buttons and sheets read the same tokens and come out dark.
    The service pink stays for the header logo and the current tab only. */
-.frame {
+/* The sheets (map apps, QR) open in a portal outside the frame, so they take the same token scope by class. */
+.frame,
+.overlay {
   --color-canvas: var(--color-popup-ink);
   --color-surface: var(--color-popup-surface);
   --color-utility-canvas: var(--color-popup-ink);
@@ -12,7 +14,9 @@
   --color-control-line: var(--color-popup-line-strong);
   --color-focus: var(--color-popup-lime);
   --color-error: var(--color-popup-error);
+}
 
+.frame {
   background: var(--color-popup-ink);
   color: var(--color-popup-text);
 }
@@ -134,9 +138,10 @@
   display: grid;
   justify-items: center;
   gap: var(--space-1);
-  inline-size: min(100%, 331px);
+  /* Full column (Figma 331): the English line stays on one line at the 13 meta size (Figma 12). */
+  inline-size: 100%;
   min-block-size: 56px;
-  padding: var(--space-2) var(--space-10);
+  padding: var(--space-2) var(--space-8);
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-popup-lime);
@@ -146,21 +151,22 @@
 }
 
 
-.addressBottom {
+/* Meta letters on the lime strip take the strip's ink, not the page's muted white. */
+.address .addressBottom {
+  color: inherit;
   font-style: italic;
 }
 
 .addressPin {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-end: var(--space-5);
+  inset-inline-end: var(--space-4);
   translate: 0 -50%;
 }
 
 .address > span {
   display: grid;
   justify-items: center;
-  gap: var(--space-1);
 }
 
 .hero .address.address:focus-visible {
@@ -219,7 +225,8 @@
   display: grid;
   gap: var(--space-12);
   min-inline-size: 0;
-  padding-block: var(--space-12);
+  /* Figma 3:315 keeps the body 20 from the screen edge: shell inset 16 + 4. */
+  padding: var(--space-12) var(--space-1);
 }
 
 .section {
@@ -524,7 +531,8 @@
   gap: var(--space-1);
   min-inline-size: 52px;
   block-size: 56px;
-  padding-inline: var(--space-1);
+  padding-inline: 0;
+  white-space: nowrap;
   border-radius: var(--radius-media);
 }
 
@@ -822,9 +830,9 @@
     align-items: center;
     gap: var(--space-3);
     inline-size: auto;
-    min-block-size: 0;
+    min-block-size: var(--min-target);
     margin-block-start: var(--space-4);
-    padding: var(--space-3) var(--space-6);
+    padding: 0 var(--space-6);
   }
 
 
@@ -855,7 +863,8 @@
     gap: var(--space-16);
     inline-size: min(100%, var(--band-event));
     margin-inline: auto;
-    padding-block: var(--fan-section-gap);
+    /* design-lint-disable N4 -- the hero's one allowance: 64 between the poster hero and the body (Figma 8:1380) */
+    padding: var(--space-16) 0 var(--fan-section-gap);
   }
 
   .section {

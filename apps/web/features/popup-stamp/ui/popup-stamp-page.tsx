@@ -80,6 +80,8 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
   const [mapSheet, setMapSheet] = useState(false);
   const [burst, setBurst] = useState<{ key: number; label: string } | null>(null);
   const [earned, setEarned] = useState<Earned | null>(null);
+  // Stable, so a re-render (status line, stamp burst) does not restart the pop's 2.6 s timer.
+  const clearEarned = useCallback(() => setEarned(null), []);
   const pendingCode = useRef(initialCode);
   const [now, setNow] = useState(() => Date.now());
   const locked = useRef(false);
@@ -264,7 +266,7 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
           <section className={styles.section} aria-labelledby="popup-brands" data-figma-node="8:2189 5:293">
             <SectionHead id="popup-brands" title={tc.brands} meta={total} />
             <FanSurface as="div" className={styles.listCard}><ul className={styles.brands}>
-              {state.booths.map(booth => <li key={booth.position} data-row data-outbound-placement="content" data-outbound-kind="website">
+              {tree.map(booth => <li key={booth.position} data-row data-outbound-placement="content" data-outbound-kind="website">
                 {booth.logoUrl ? <img className={styles.brandLogo} src={booth.logoUrl} alt={booth.brandName} height={24} /> : <FanText role="item">{booth.brandName}</FanText>}
                 <span className={styles.brandActions}>
                   {booth.pageSlug && <FanAction variant="neutral" size="sm" href={`/${booth.pageSlug}?locale=${locale}`}>{copy.page}</FanAction>}
@@ -293,12 +295,12 @@ function Tour({ initial, locale, initialCode, auth }: { initial: PopupStampState
       </section>
     </div>
 
-    <FanDialog open={scanning} onOpenChange={setScanning} title={copy.scan} closeLabel={copy.close} responsive>
+    <FanDialog open={scanning} onOpenChange={setScanning} title={copy.scan} closeLabel={copy.close} className={styles.overlay} responsive>
       {scanning && <ParticipationScanner locale={locale} onScan={onScan} decode={decode} hint={copy.scanHint} />}
     </FanDialog>
     <MapSheet open={mapSheet} onOpenChange={setMapSheet} venue={state.venue} locale={locale} copy={tc} closeLabel={copy.close} />
     <StampBurst burst={burst} onDone={() => setBurst(null)} />
-    {earned && <EarnedPop key={earned.key} earned={earned} locale={locale} onDone={() => setEarned(null)} />}
+    {earned && <EarnedPop key={earned.key} earned={earned} locale={locale} onDone={clearEarned} />}
   </article>;
 }
 
@@ -387,7 +389,7 @@ function MapSheet({ open, onOpenChange, venue, locale, copy, closeLabel }: { ope
     try { await navigator.clipboard.writeText(locale === "ko" ? venue.ko : venue.en); showFanToast({ title: copy.copied, tone: "success" }); }
     catch { showFanToast({ title: copy.copyFailed, tone: "error" }); }
   };
-  return <FanDialog open={open} onOpenChange={onOpenChange} title={copy.addressSheet} closeLabel={closeLabel} responsive>
+  return <FanDialog open={open} onOpenChange={onOpenChange} title={copy.addressSheet} closeLabel={closeLabel} className={styles.overlay} responsive>
     <div className={styles.mapSheet} data-figma-node="25:2602">
       <p className={styles.mapAddress}><FanText role="item" as="strong">{venue.ko}</FanText><FanText role="meta">{venue.en}</FanText></p>
       <ul className={styles.mapApps} data-outbound-placement="content" data-outbound-kind="external">
