@@ -67,7 +67,7 @@ export function createHomeNoticeParticipationHandlers(deps: Pick<FanpageDependen
       const result = await deps.rpc("set_home_notice_reaction", { p_slug: slug, p_app_user_id: appUserId, p_reaction: reaction });
       const state = checked(homeNoticeParticipationSchema, result);
       // Once per notice, like the fan board: switching or cancelling and liking again never pays twice.
-      const reward = state.reaction && appUserId ? await award(appUserId, slug, { actionKey: "reaction", sourceKey: `home-notice-reaction:${slug}` }) : {};
+      const reward = state.reaction === "like" && appUserId ? await award(appUserId, slug, { actionKey: "reaction", sourceKey: `home-notice-reaction:${slug}` }) : {};
       return fanpageJson({ ...state, ...reward });
     }),
     removeComment: (request: Request, id: string) => run(async () => {
