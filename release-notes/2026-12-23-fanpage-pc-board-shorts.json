@@ -1,0 +1,14 @@
+{
+  "changes": [
+    "PC 화면(너비 1024 이상)의 팬페이지 홈에서 '팬들의 이야기'가 한 쪽에 7개 대신 14개까지 보여요. 게시판 아래가 비어 보이던 곳을 글로 채웠어요. 휴대폰 화면은 그대로 7개예요.",
+    "팬페이지 홈 위쪽 '갤러리' 줄의 이름을 '숏폼'으로 바꾸고, 세로 짧은 영상과 지금 하는 방송만 보여요. 사진과 긴 영상은 '전체 보기'의 갤러리에서 그대로 볼 수 있어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/changha",
+  "images": [
+    "release-notes/images/fanpage-pc-board-shorts-1223-before-1440.png",
+    "release-notes/images/fanpage-pc-board-shorts-1223-after-1440.png",
+    "release-notes/images/fanpage-pc-board-shorts-1223-before-390.png",
+    "release-notes/images/fanpage-pc-board-shorts-1223-after-390.png"
+  ]
+}
