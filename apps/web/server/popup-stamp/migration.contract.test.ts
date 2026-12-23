@@ -5,10 +5,13 @@ import { describe, expect, it } from "vitest";
 const sql = readFileSync(resolve(process.cwd(), "../../supabase/migrations/20270120372000_popup_stamp_tours.sql"), "utf8");
 
 describe("pop-up stamp migration", () => {
-  it("creates booth codes when it runs instead of writing them in the public repository", () => {
-    const booths = sql.slice(sql.indexOf("insert into public.popup_stamp_booths"), sql.indexOf("insert into public.popup_stamp_prizes"));
-    expect(booths).not.toMatch(/'[A-HJ-NP-Z2-9]{4}'/);
+  // The FLENO tour's codes are fixed to the printed posters (user 12/23 18:3x); later tours keep the generated default.
+  it("keeps the code generator for later tours and only uses codes the check accepts", () => {
     expect(sql).toContain("default public.popup_stamp_new_code()");
+    const booths = sql.slice(sql.indexOf("insert into public.popup_stamp_booths"), sql.indexOf("insert into public.popup_stamp_prizes"));
+    const codes = [...booths.matchAll(/, '([A-Z0-9]{4})'\)/g)].map(match => match[1]);
+    expect(new Set(codes).size).toBe(codes.length);
+    for (const code of codes) expect(code).toMatch(/^[A-HJ-NP-Z2-9]{4}$/);
   });
   it("lets only the server role call the functions", () => {
     expect(sql).toMatch(/role_name = 'service_role' and function_name <> 'public.popup_stamp_new_code\(\)'/);
