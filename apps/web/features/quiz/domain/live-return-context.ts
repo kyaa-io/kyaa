@@ -64,6 +64,12 @@ export function sanitizeLiveReturnTo(value: string | null | undefined): string |
   }
 }
 
+/** `returnTo` reduced to a fan page address only (a creator home or a group page); LIVE and raffle routes are not fan pages. */
+export function sanitizeFanPageReturnTo(value: string | null | undefined): string | null {
+  const safe = sanitizeLiveReturnTo(value);
+  return safe && isFanPagePath(new URL(safe, LOCAL_ORIGIN).pathname) ? safe : null;
+}
+
 function isFanPagePath(pathname: string) {
   return GROUP_PAGE_PATH.test(pathname) || creatorSlugFromHomePath(pathname) !== null;
 }

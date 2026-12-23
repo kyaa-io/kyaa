@@ -7,6 +7,7 @@ import type { RaffleList } from "../domain/raffle";
 
 const submit = vi.fn();
 const retry = vi.fn();
+const mockEntry = vi.hoisted(() => ({ receipt: null as null | Record<string, unknown> }));
 
 vi.mock("@/features/auth/client/auth-fallback", () => ({
   usePrivy: () => ({ ready: true, authenticated: true, user: { id: "owner-a" }, getAccessToken: vi.fn() }),
@@ -18,7 +19,7 @@ vi.mock("./use-raffle-entry", () => ({
     return {
       pending: false,
       unresolvedRequest,
-      receipt: null,
+      receipt: mockEntry.receipt,
       error: unresolvedRequest ? "uncertain" : null,
       reconciling: false,
       reconciled: false,
@@ -210,5 +211,21 @@ describe("lucky draw preview (production)", () => {
     render(<LuckyDrawPreviewProvider preview={false}><RaffleEntryPanel celebrity={celebrity} locale="ko" raffle={raffle} benefit={benefit} loading={false} loadFailed={false} status="open" refresh={vi.fn()} onAccepted={vi.fn()} onReconciled={vi.fn()} /></LuckyDrawPreviewProvider>);
     expect(screen.getByRole("button", { name: "1장으로 응모하기" })).toBeEnabled();
     expect(screen.queryByText("미리보기 화면입니다")).toBeNull();
+  });
+});
+
+describe("raffle entry receipt", () => {
+  it.each([
+    ["ko", "Creator 팬페이지로"],
+    ["en", "Back to Creator fan page"],
+  ] as const)("offers the way back to the fan page after the entry is confirmed in %s", (locale, label) => {
+    mockEntry.receipt = { entryId: "entry-1", benefitId: raffle.benefitId, ticketAmount: 1, benefitTicketTotal: 1, resultingBalance: 2, replayed: false };
+    try {
+      render(<RaffleEntryPanel celebrity={celebrity} locale={locale} raffle={raffle} benefit={benefit}
+        loading={false} loadFailed={false} status="open" refresh={vi.fn()} onAccepted={vi.fn()} onReconciled={vi.fn()} />);
+      expect(screen.getByRole("link", { name: label })).toHaveAttribute("href", `/creator?locale=${locale}`);
+    } finally {
+      mockEntry.receipt = null;
+    }
   });
 });

@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "패스포트를 새로 발급받은 뒤 발급 완료 화면에서 '크리에이터 이름 팬페이지로' 링크를 눌러 원래 있던 팬페이지로 바로 돌아갈 수 있어요.",
+    "발급 완료 화면에서 패스포트 열기를 눌러 들어간 패스포트 보기 맨 위에도 같은 팬페이지로 돌아가는 버튼이 생겼어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/passports",
+  "images": [
+    "release-notes/images/2026-12-23-passport-back-fanpage-issued-1440.png",
+    "release-notes/images/2026-12-23-passport-back-fanpage-passport-1440.png",
+    "release-notes/images/2026-12-23-passport-back-fanpage-passport-390.png"
+  ]
+}
