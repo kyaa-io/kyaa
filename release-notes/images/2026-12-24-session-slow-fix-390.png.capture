@@ -1,1 +1,1 @@
-{"tool":"local-login","url":"http://localhost:3615/login","mode":"guest","capturedAt":"2026-12-23T17:50:48.901Z","sha256":"9ec7d78611101ba3f975ec71f605d976f84c3e4c002e36666f8e8c94203e7318","allowedImageHosts":["dev.kyaa.io","kyaa.io","staging.kyaa.io"]}
+{"tool":"local-login","url":"http://localhost:3641/login","mode":"guest","capturedAt":"2026-12-23T18:20:57.692Z","sha256":"7fd3beaa627016898c0cab405fe8f1768392620c76cfc7cf8cdaacf43023e892"}
