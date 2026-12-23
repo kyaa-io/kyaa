@@ -6,6 +6,7 @@ import { contentPageMetadata } from "@/seo/metadata";
 import { createFanpageDependencies } from "@/server/fanpage/dependencies";
 import { popupStampCodeSchema, popupStampPath, popupStampSlugSchema, popupStampStateSchema } from "@/features/popup-stamp/domain/popup-stamp";
 import { PopupStampPage } from "@/features/popup-stamp/ui/popup-stamp-page";
+import styles from "@/features/popup-stamp/ui/popup-stamp.module.css";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ locale?: string | string[]; code?: string | string[] }> };
@@ -32,7 +33,7 @@ export default async function PopupStampTourPage({ params, searchParams }: Props
   if (!tour) notFound();
   const code = popupStampCodeSchema.safeParse(typeof query.code === "string" ? query.code : "");
   const path = popupStampPath(tour.slug);
-  return <FanAppFrame locale={locale} currentPath={path} mainId="popup-stamp">
+  return <FanAppFrame locale={locale} currentPath={path} mainId="popup-stamp" className={styles.frame}>
     <FanContentContainer as="main" id="popup-stamp">
       <PopupStampPage initial={tour} locale={locale} initialCode={code.success ? code.data : null} />
     </FanContentContainer>

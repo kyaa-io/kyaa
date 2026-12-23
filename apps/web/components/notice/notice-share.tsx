@@ -11,7 +11,8 @@ import styles from "./notice-detail.module.css";
 import { shareTagged } from "@/features/analytics/domain/share-tag";
 
 /** `iconOnly`: a 44×44 icon button with no visible word (Wave meeting title row, Figma 58:1743). The name stays in aria-label. */
-export function NoticeShare({ title, locale, contentType = "notice", url, iconOnly = false }: { title: string; locale: AppLocale; contentType?: "notice" | "post"; url?: string; iconOnly?: boolean }) {
+/** `onShared`: runs once the share sheet or the link copy finished (a pop-up tour pays its share points then). */
+export function NoticeShare({ title, locale, contentType = "notice", url, iconOnly = false, onShared }: { title: string; locale: AppLocale; contentType?: "notice" | "post"; url?: string; iconOnly?: boolean; onShared?: () => void }) {
   const [message, setMessage] = useState("");
   const { authenticated, getAccessToken } = useByUsAuth();
   function announce(title: string, tone: "success" | "error") {
@@ -23,9 +24,11 @@ export function NoticeShare({ title, locale, contentType = "notice", url, iconOn
       if (navigator.share) {
         await navigator.share({ title, url: shareTagged(url ? new URL(url, location.origin).href : location.href, contentType) });
         recordShareCompleted("native", contentType, authenticated ? getAccessToken : undefined);
+        onShared?.();
       } else {
         await navigator.clipboard.writeText(shareTagged(url ? new URL(url, location.origin).href : location.href, contentType));
         recordShareCompleted("copy", contentType, authenticated ? getAccessToken : undefined);
+        onShared?.();
         announce(locale === "ko" ? "링크를 복사했어요." : translate(locale, localizedMessages.m96ab9ba3d597, "Link copied."), "success");
       }
     } catch (error) {

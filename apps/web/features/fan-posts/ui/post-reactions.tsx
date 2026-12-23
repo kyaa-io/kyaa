@@ -45,9 +45,11 @@ type Props = PostReactionState & {
   compact?: boolean;
   /** A notice whose like is a donation: only the like is offered, and once it is set it stays set (no cancel, no dislike). */
   likeOnly?: boolean;
+  /** Only the like button, which still toggles (pop-up tour page, Figma 17:2639: like · comments · share). */
+  noDislike?: boolean;
 };
 
-export function PostReactions({ reaction, likeCount, dislikeCount, locale, busy = false, loginHref, join, onChange, reward = false, rewardDislike = false, compact = false, likeOnly = false }: Props) {
+export function PostReactions({ reaction, likeCount, dislikeCount, locale, busy = false, loginHref, join, onChange, reward = false, rewardDislike = false, compact = false, likeOnly = false, noDislike = false }: Props) {
   const t = postReactionCopy(locale), likes = likeCount.toLocaleString(locale);
   const dislikeLabel = dislikeCount === null ? t.dislike : fill(t.dislikeCount, dislikeCount.toLocaleString(locale));
   const likeIcon = <ThumbsUp strokeWidth={1.75} />, dislikeIcon = <ThumbsDown strokeWidth={1.75} />;
@@ -70,5 +72,5 @@ export function PostReactions({ reaction, likeCount, dislikeCount, locale, busy 
     dislike = <FanAction {...dislikeProps} aria-pressed={reaction === "dislike"} disabled={busy} onClick={() => onChange(nextReaction(reaction, "dislike"))}>{dislikeNumber}</FanAction>;
   }
   const earn = (button: ReactNode) => reward ? <EarnBadgeCorner action="reaction" locale={locale}>{button}</EarnBadgeCorner> : button;
-  return likeOnly ? earn(like) : <>{earn(like)}{rewardDislike ? earn(dislike) : dislike}</>;
+  return likeOnly || noDislike ? earn(like) : <>{earn(like)}{rewardDislike ? earn(dislike) : dislike}</>;
 }

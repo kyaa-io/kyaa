@@ -1,1 +1,238 @@
-{"guest": {"slug": "fleno-holiday-2026", "hours": "11:00–19:00", "title": "HOLIDAY POP-UP with 데패뉴", "venue": {"en": "10, Hannam-daero 27ga-gil, Yongsan-gu, Seoul", "ko": "서울 용산구 한남대로27가길 10"}, "booths": [{"logoUrl": "/images/events/fleno-holiday-2026/logo-fleno-v1.svg", "brandKey": "fleno", "brandUrl": "https://www.fleno.co.kr/", "pageSlug": "fleno", "position": 1, "brandName": "FLENO", "checkedAt": null}, {"logoUrl": "/images/events/fleno-holiday-2026/logo-lunecave-v1.png", "brandKey": "lunecave", "brandUrl": "https://shopping.naver.com/window-products/designer/11962025083", "pageSlug": null, "position": 2, "brandName": "LUNECAVE", "checkedAt": null}, {"logoUrl": "/images/events/fleno-holiday-2026/logo-le-yiel-v1.svg", "brandKey": "le-yiel", "brandUrl": "https://m.leyiel.com/", "pageSlug": null, "position": 3, "brandName": "Le yiel", "checkedAt": null}, {"logoUrl": "/images/events/fleno-holiday-2026/logo-f8ke-chemical-club-v1.svg", "brandKey": "f8ke-chemical-club", "brandUrl": "https://www.f8kechemicalclub.com/", "pageSlug": null, "position": 4, "brandName": "F8KE CHEMICAL CLUB", "checkedAt": null}, {"logoUrl": "/images/events/fleno-holiday-2026/logo-tose-v1.svg", "brandKey": "tose", "brandUrl": "https://www.thetose.com/", "pageSlug": null, "position": 5, "brandName": "TOSE", "checkedAt": null}], "endsAt": "2026-12-27T19:00:00+09:00", "prizes": [{"brandKey": "fleno", "imageUrl": null, "itemName": "Basic Logo T-shirt", "position": 1, "quantity": 2, "productUrl": "https://www.fleno.co.kr/product/basic-logo-t-shirts-black/43/category/42/display/1/"}, {"brandKey": "fleno", "imageUrl": "/images/events/fleno-holiday-2026/prize-fleno-shirt-v1.webp", "itemName": "Wire Oversized Shirt", "position": 2, "quantity": 1, "productUrl": "https://www.fleno.co.kr/"}, {"brandKey": "lunecave", "imageUrl": "/images/events/fleno-holiday-2026/prize-lunecave-v1.webp", "itemName": "T-shirt", "position": 3, "quantity": 3, "productUrl": "https://shopping.naver.com/window-products/designer/11962025083"}, {"brandKey": "le-yiel", "imageUrl": "/images/events/fleno-holiday-2026/prize-le-yiel-v1.webp", "itemName": "Muffler", "position": 4, "quantity": 3, "productUrl": "https://m.leyiel.com/product/detail.html?product_no=425&cate_no=93&display_group=1"}, {"brandKey": "f8ke-chemical-club", "imageUrl": "/images/events/fleno-holiday-2026/prize-f8ke-v1.webp", "itemName": "Bandana", "position": 5, "quantity": 3, "productUrl": null}, {"brandKey": "tose", "imageUrl": "/images/events/fleno-holiday-2026/prize-tose-v1.webp", "itemName": "T-shirt", "position": 6, "quantity": 3, "productUrl": "https://www.thetose.com/product/detail.html?product_no=113&cate_no=64&display_group=1"}], "entered": null, "startsAt": "2026-12-23T00:00:00+09:00", "posterUrl": "/images/events/fleno-holiday-2026/poster-v1.webp", "announceOn": "2026-12-29", "noticeSlug": "fleno-holiday-popup-2026", "hostPageSlug": "fleno"}, "member": {"slug": "fleno-holiday-2026", "hours": "11:00–19:00", "title": "HOLIDAY POP-UP with 데패뉴", "venue": {"en": "10, Hannam-daero 27ga-gil, Yongsan-gu, Seoul", "ko": "서울 용산구 한남대로27가길 10"}, "booths": [{"logoUrl": "/images/events/fleno-holiday-2026/logo-fleno-v1.svg", "brandKey": "fleno", "brandUrl": "https://www.fleno.co.kr/", "pageSlug": "fleno", "position": 1, "brandName": "FLENO", "checkedAt": "2026-12-23T18:31:27.841407+09:00"}, {"logoUrl": "/images/events/fleno-holiday-2026/logo-lunecave-v1.png", "brandKey": "lunecave", "brandUrl": "https://shopping.naver.com/window-products/designer/11962025083", "pageSlug": null, "position": 2, "brandName": "LUNECAVE", "checkedAt": "2026-12-23T18:31:30.384805+09:00"}, {"logoUrl": "/images/events/fleno-holiday-2026/logo-le-yiel-v1.svg", "brandKey": "le-yiel", "brandUrl": "https://m.leyiel.com/", "pageSlug": null, "position": 3, "brandName": "Le yiel", "checkedAt": "2026-12-23T18:31:32.92451+09:00"}, {"logoUrl": "/images/events/fleno-holiday-2026/logo-f8ke-chemical-club-v1.svg", "brandKey": "f8ke-chemical-club", "brandUrl": "https://www.f8kechemicalclub.com/", "pageSlug": null, "position": 4, "brandName": "F8KE CHEMICAL CLUB", "checkedAt": "2026-12-23T18:31:39.461194+09:00"}, {"logoUrl": "/images/events/fleno-holiday-2026/logo-tose-v1.svg", "brandKey": "tose", "brandUrl": "https://www.thetose.com/", "pageSlug": null, "position": 5, "brandName": "TOSE", "checkedAt": "2026-12-23T18:31:47.806543+09:00"}], "endsAt": "2026-12-27T19:00:00+09:00", "prizes": [{"brandKey": "fleno", "imageUrl": null, "itemName": "Basic Logo T-shirt", "position": 1, "quantity": 2, "productUrl": "https://www.fleno.co.kr/product/basic-logo-t-shirts-black/43/category/42/display/1/"}, {"brandKey": "fleno", "imageUrl": "/images/events/fleno-holiday-2026/prize-fleno-shirt-v1.webp", "itemName": "Wire Oversized Shirt", "position": 2, "quantity": 1, "productUrl": "https://www.fleno.co.kr/"}, {"brandKey": "lunecave", "imageUrl": "/images/events/fleno-holiday-2026/prize-lunecave-v1.webp", "itemName": "T-shirt", "position": 3, "quantity": 3, "productUrl": "https://shopping.naver.com/window-products/designer/11962025083"}, {"brandKey": "le-yiel", "imageUrl": "/images/events/fleno-holiday-2026/prize-le-yiel-v1.webp", "itemName": "Muffler", "position": 4, "quantity": 3, "productUrl": "https://m.leyiel.com/product/detail.html?product_no=425&cate_no=93&display_group=1"}, {"brandKey": "f8ke-chemical-club", "imageUrl": "/images/events/fleno-holiday-2026/prize-f8ke-v1.webp", "itemName": "Bandana", "position": 5, "quantity": 3, "productUrl": null}, {"brandKey": "tose", "imageUrl": "/images/events/fleno-holiday-2026/prize-tose-v1.webp", "itemName": "T-shirt", "position": 6, "quantity": 3, "productUrl": "https://www.thetose.com/product/detail.html?product_no=113&cate_no=64&display_group=1"}], "entered": true, "startsAt": "2026-12-23T00:00:00+09:00", "posterUrl": "/images/events/fleno-holiday-2026/poster-v1.webp", "announceOn": "2026-12-29", "noticeSlug": "fleno-holiday-popup-2026", "hostPageSlug": "fleno"}, "checkIn": {"total": 5, "status": "already", "entered": true, "stamped": 5, "position": 1, "brandName": "FLENO", "newlyEntered": false}}
+{
+  "guest": {
+    "slug": "fleno-holiday-2026",
+    "hours": "11:00–19:00",
+    "title": "HOLIDAY POP-UP with 데패뉴",
+    "venue": {
+      "en": "10, Hannam-daero 27ga-gil, Yongsan-gu, Seoul",
+      "ko": "서울 용산구 한남대로27가길 10"
+    },
+    "booths": [
+      {
+        "logoUrl": "/images/events/fleno-holiday-2026/logo-fleno-v1.svg",
+        "brandKey": "fleno",
+        "brandUrl": "https://www.fleno.co.kr/",
+        "pageSlug": "fleno",
+        "position": 1,
+        "brandName": "FLENO",
+        "checkedAt": null
+      },
+      {
+        "logoUrl": "/images/events/fleno-holiday-2026/logo-lunecave-v1.png",
+        "brandKey": "lunecave",
+        "brandUrl": "https://shopping.naver.com/window-products/designer/11962025083",
+        "pageSlug": null,
+        "position": 2,
+        "brandName": "LUNECAVE",
+        "checkedAt": null
+      },
+      {
+        "logoUrl": "/images/events/fleno-holiday-2026/logo-le-yiel-v1.svg",
+        "brandKey": "le-yiel",
+        "brandUrl": "https://m.leyiel.com/",
+        "pageSlug": null,
+        "position": 3,
+        "brandName": "Le yiel",
+        "checkedAt": null
+      },
+      {
+        "logoUrl": "/images/events/fleno-holiday-2026/logo-f8ke-chemical-club-v1.svg",
+        "brandKey": "f8ke-chemical-club",
+        "brandUrl": "https://www.f8kechemicalclub.com/",
+        "pageSlug": null,
+        "position": 4,
+        "brandName": "F8KE CHEMICAL CLUB",
+        "checkedAt": null
+      },
+      {
+        "logoUrl": "/images/events/fleno-holiday-2026/logo-tose-v1.svg",
+        "brandKey": "tose",
+        "brandUrl": "https://www.thetose.com/",
+        "pageSlug": null,
+        "position": 5,
+        "brandName": "TOSE",
+        "checkedAt": null
+      }
+    ],
+    "endsAt": "2026-12-27T19:00:00+09:00",
+    "prizes": [
+      {
+        "brandKey": "fleno",
+        "imageUrl": "/images/events/fleno-holiday-2026/prize-fleno-wire-shirt-v2.webp",
+        "itemName": "Wire Oversized Shirt",
+        "position": 1,
+        "quantity": 1,
+        "productUrl": "https://www.fleno.co.kr/"
+      },
+      {
+        "brandKey": "fleno",
+        "imageUrl": "/images/events/fleno-holiday-2026/prize-fleno-basic-tee-v2.webp",
+        "itemName": "Basic Logo T-shirt",
+        "position": 2,
+        "quantity": 2,
+        "productUrl": "https://www.fleno.co.kr/product/basic-logo-t-shirts-black/43/category/42/display/1/"
+      },
+      {
+        "brandKey": "le-yiel",
+        "imageUrl": "/images/events/fleno-holiday-2026/prize-le-yiel-muffler-v2.webp",
+        "itemName": "Muffler",
+        "position": 3,
+        "quantity": 3,
+        "productUrl": "https://m.leyiel.com/product/detail.html?product_no=425&cate_no=93&display_group=1"
+      },
+      {
+        "brandKey": "f8ke-chemical-club",
+        "imageUrl": "/images/events/fleno-holiday-2026/prize-f8ke-bandana-v2.webp",
+        "itemName": "Bandana",
+        "position": 4,
+        "quantity": 3,
+        "productUrl": null
+      },
+      {
+        "brandKey": "tose",
+        "imageUrl": "/images/events/fleno-holiday-2026/prize-tose-tee-v2.webp",
+        "itemName": "T-shirt",
+        "position": 5,
+        "quantity": 3,
+        "productUrl": "https://www.thetose.com/product/detail.html?product_no=113&cate_no=64&display_group=1"
+      },
+      {
+        "brandKey": "lunecave",
+        "imageUrl": "/images/events/fleno-holiday-2026/prize-lunecave-tee-v2.webp",
+        "itemName": "T-shirt",
+        "position": 6,
+        "quantity": 3,
+        "productUrl": "https://shopping.naver.com/window-products/designer/11962025083"
+      }
+    ],
+    "entered": null,
+    "startsAt": "2026-12-23T00:00:00+09:00",
+    "posterUrl": "/images/events/fleno-holiday-2026/poster-v1.webp",
+    "announceOn": "2026-12-29",
+    "noticeSlug": "fleno-holiday-popup-2026",
+    "hostPageSlug": "fleno"
+  },
+  "member": {
+    "slug": "fleno-holiday-2026",
+    "hours": "11:00–19:00",
+    "title": "HOLIDAY POP-UP with 데패뉴",
+    "venue": {
+      "en": "10, Hannam-daero 27ga-gil, Yongsan-gu, Seoul",
+      "ko": "서울 용산구 한남대로27가길 10"
+    },
+    "booths": [
+      {
+        "logoUrl": "/images/events/fleno-holiday-2026/logo-fleno-v1.svg",
+        "brandKey": "fleno",
+        "brandUrl": "https://www.fleno.co.kr/",
+        "pageSlug": "fleno",
+        "position": 1,
+        "brandName": "FLENO",
+        "checkedAt": "2026-12-23T19:41:29.587502+09:00"
+      },
+      {
+        "logoUrl": "/images/events/fleno-holiday-2026/logo-lunecave-v1.png",
+        "brandKey": "lunecave",
+        "brandUrl": "https://shopping.naver.com/window-products/designer/11962025083",
+        "pageSlug": null,
+        "position": 2,
+        "brandName": "LUNECAVE",
+        "checkedAt": "2026-12-23T19:41:33.838708+09:00"
+      },
+      {
+        "logoUrl": "/images/events/fleno-holiday-2026/logo-le-yiel-v1.svg",
+        "brandKey": "le-yiel",
+        "brandUrl": "https://m.leyiel.com/",
+        "pageSlug": null,
+        "position": 3,
+        "brandName": "Le yiel",
+        "checkedAt": "2026-12-23T19:41:33.919776+09:00"
+      },
+      {
+        "logoUrl": "/images/events/fleno-holiday-2026/logo-f8ke-chemical-club-v1.svg",
+        "brandKey": "f8ke-chemical-club",
+        "brandUrl": "https://www.f8kechemicalclub.com/",
+        "pageSlug": null,
+        "position": 4,
+        "brandName": "F8KE CHEMICAL CLUB",
+        "checkedAt": "2026-12-23T19:41:33.953258+09:00"
+      },
+      {
+        "logoUrl": "/images/events/fleno-holiday-2026/logo-tose-v1.svg",
+        "brandKey": "tose",
+        "brandUrl": "https://www.thetose.com/",
+        "pageSlug": null,
+        "position": 5,
+        "brandName": "TOSE",
+        "checkedAt": "2026-12-23T19:41:33.986673+09:00"
+      }
+    ],
+    "endsAt": "2026-12-27T19:00:00+09:00",
+    "prizes": [
+      {
+        "brandKey": "fleno",
+        "imageUrl": "/images/events/fleno-holiday-2026/prize-fleno-wire-shirt-v2.webp",
+        "itemName": "Wire Oversized Shirt",
+        "position": 1,
+        "quantity": 1,
+        "productUrl": "https://www.fleno.co.kr/"
+      },
+      {
+        "brandKey": "fleno",
+        "imageUrl": "/images/events/fleno-holiday-2026/prize-fleno-basic-tee-v2.webp",
+        "itemName": "Basic Logo T-shirt",
+        "position": 2,
+        "quantity": 2,
+        "productUrl": "https://www.fleno.co.kr/product/basic-logo-t-shirts-black/43/category/42/display/1/"
+      },
+      {
+        "brandKey": "le-yiel",
+        "imageUrl": "/images/events/fleno-holiday-2026/prize-le-yiel-muffler-v2.webp",
+        "itemName": "Muffler",
+        "position": 3,
+        "quantity": 3,
+        "productUrl": "https://m.leyiel.com/product/detail.html?product_no=425&cate_no=93&display_group=1"
+      },
+      {
+        "brandKey": "f8ke-chemical-club",
+        "imageUrl": "/images/events/fleno-holiday-2026/prize-f8ke-bandana-v2.webp",
+        "itemName": "Bandana",
+        "position": 4,
+        "quantity": 3,
+        "productUrl": null
+      },
+      {
+        "brandKey": "tose",
+        "imageUrl": "/images/events/fleno-holiday-2026/prize-tose-tee-v2.webp",
+        "itemName": "T-shirt",
+        "position": 5,
+        "quantity": 3,
+        "productUrl": "https://www.thetose.com/product/detail.html?product_no=113&cate_no=64&display_group=1"
+      },
+      {
+        "brandKey": "lunecave",
+        "imageUrl": "/images/events/fleno-holiday-2026/prize-lunecave-tee-v2.webp",
+        "itemName": "T-shirt",
+        "position": 6,
+        "quantity": 3,
+        "productUrl": "https://shopping.naver.com/window-products/designer/11962025083"
+      }
+    ],
+    "entered": true,
+    "startsAt": "2026-12-23T00:00:00+09:00",
+    "posterUrl": "/images/events/fleno-holiday-2026/poster-v1.webp",
+    "announceOn": "2026-12-29",
+    "noticeSlug": "fleno-holiday-popup-2026",
+    "hostPageSlug": "fleno"
+  },
+  "checkIn": {
+    "total": 5,
+    "status": "already",
+    "entered": true,
+    "stamped": 5,
+    "brandKey": "fleno",
+    "position": 1,
+    "brandName": "FLENO",
+    "newlyEntered": false
+  }
+}

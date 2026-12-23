@@ -101,7 +101,7 @@ function shadowCanvas() {
 }
 
 /** `origin`은 눌린 화면 좌표다. 키보드로 눌렀거나 카드 밖이면 카드 가운데에서 시작한다. `onArrive`는 첫 코인이 배지 동전에 닿을 때 한 번 불린다. */
-export async function showReward(origin: Point | null, anchor: HTMLAnchorElement, onArrive?: () => void) {
+export async function showReward(origin: Point | null, anchor: HTMLElement, onArrive?: () => void) {
   const box = anchor.getBoundingClientRect();
   const width = innerWidth;
   const height = innerHeight;

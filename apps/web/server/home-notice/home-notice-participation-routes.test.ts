@@ -56,6 +56,23 @@ describe("home CMS notice participation", () => {
     expect(response.status).toBe(503);
     expect(JSON.stringify(await response.json())).not.toContain("dislikeCount");
   });
+  it("pays the fan board's like and comment points only on a pop-up tour's notice, through its host fan page", async () => {
+    const answers = (host: string | null) => vi.fn(async (name: string) => ({
+      set_home_notice_reaction: { ...state, reaction: "like" }, post_home_notice_comment: { id, revision: 1, replayed: false },
+      popup_stamp_notice_host: host, record_dukjil_action: { points: name === "record_dukjil_action" ? 1 : 0, stampId: null, capped: false, reason: null, replayed: false },
+    } as Record<string, unknown>)[name] ?? null);
+    const authorize = async () => ({ appUserId: owner });
+    const rpc = answers("fleno");
+    const h = createHomeNoticeParticipationHandlers({ rpc, authorize, resolveCreatorId: async () => "c0000000-0000-4000-8000-000000000001" } as Parameters<typeof createHomeNoticeParticipationHandlers>[0]);
+    expect(await (await h.reaction(request("PUT", { reaction: "like" }), "fleno-popup")).json()).toMatchObject({ reward: { points: 1, stamps: 0 } });
+    expect(rpc).toHaveBeenLastCalledWith("record_dukjil_action", expect.objectContaining({ p_action_key: "reaction", p_source_key: "home-notice-reaction:fleno-popup", p_celebrity: "c0000000-0000-4000-8000-000000000001" }));
+    await h.comments(request("POST", { body: "응모했어요 기대돼요", idempotencyKey: id }), "fleno-popup");
+    expect(rpc).toHaveBeenLastCalledWith("record_dukjil_action", expect.objectContaining({ p_action_key: "comment", p_source_key: id }));
+    const plain = answers(null);
+    const other = createHomeNoticeParticipationHandlers({ rpc: plain, authorize });
+    expect(await (await other.reaction(request("PUT", { reaction: "like" }), "service-guide")).json()).not.toHaveProperty("reward");
+    expect(plain.mock.calls.map(([name]) => name)).not.toContain("record_dukjil_action");
+  });
   it("never takes a like back on the kyaa wave round 2 notice, whatever the client sends", async () => {
     const { h, rpc } = setup();
     for (const body of [{ reaction: "none" }, { reaction: "dislike" }, { liked: false }]) {

@@ -4,8 +4,13 @@ import { AuthError } from "@/features/auth/domain/auth-errors";
 import { popupStampAdminSchema, popupStampCheckInSchema, popupStampCodeSchema, popupStampSlugSchema, popupStampStateSchema } from "@/features/popup-stamp/domain/popup-stamp";
 import { correlation } from "@/server/certification/certification-http";
 import type { FanpageDependencies } from "@/server/fanpage/routes";
+import { awardDukjilActionDetailed, dukjilWriteReward } from "@/server/dukjil/award";
 
-type Dependencies = Pick<FanpageDependencies, "authorize" | "authorizeAdmin" | "rpc">;
+type Dependencies = Pick<FanpageDependencies, "authorize" | "authorizeAdmin" | "rpc"> & {
+  /** Runs after the answer (the operator Telegram lines). A failure there never reaches the fan. */
+  afterCheckIn?: () => void;
+};
+const seoulDay = (now: number) => new Date(now + 9 * 3_600_000).toISOString().slice(0, 10);
 const headers = { "cache-control": "private, no-store", vary: "Authorization" };
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
 const statuses: Record<string, number> = {
@@ -43,6 +48,11 @@ export function createPopupStampHandlers(deps: Dependencies) {
     const session = await deps.authorizeAdmin(request.headers.get("authorization"), correlationId);
     return { appUserId: session.appUserId, allowlistId: session.allowlistId, correlationId };
   };
+  const hostPage = async (tour: string) => {
+    const state = await deps.rpc("popup_stamp_state", { p_user: null, p_slug: tour });
+    if (state === null) throw new Error("POPUP_STAMP_NOT_FOUND");
+    return checked(popupStampStateSchema, state).hostPageSlug;
+  };
   return {
     /** Signed out: the public page. Signed in: the same page with the visitor's stamps and entry. */
     state: (request: Request, slug: string) => run(async () => {
@@ -57,7 +67,21 @@ export function createPopupStampHandlers(deps: Dependencies) {
       const tour = popupStampSlugSchema.parse(slug);
       const { appUserId } = await deps.authorize(request.headers.get("authorization"));
       const input = checkInBody.parse(await smallJson(request));
-      return checked(popupStampCheckInSchema, await deps.rpc("popup_stamp_check_in", { p_user: appUserId, p_slug: tour, p_code: input.code, p_method: input.method }));
+      const result = checked(popupStampCheckInSchema, await deps.rpc("popup_stamp_check_in", { p_user: appUserId, p_slug: tour, p_code: input.code, p_method: input.method }));
+      if (result.status !== "checked_in") return result;
+      deps.afterCheckIn?.();
+      // event_checkin 100P once per booth (source = tour:brand), paid through the host fan page like the fan board's stamps.
+      const host = await hostPage(tour);
+      const reward = host ? dukjilWriteReward(await awardDukjilActionDetailed(deps, { appUserId, creatorSlug: host, actionKey: "event_checkin", sourceKey: `popup-stamp:${tour}:${result.brandKey}` })) : {};
+      return { ...result, ...reward };
+    }),
+    /** Page share: the share policy (10P, 3 a day) once per tour per Seoul day. Called after the share sheet or the link copy finished. */
+    share: (request: Request, slug: string) => run(async () => {
+      const tour = popupStampSlugSchema.parse(slug);
+      const { appUserId } = await deps.authorize(request.headers.get("authorization"));
+      const host = await hostPage(tour);
+      if (!host) return {};
+      return dukjilWriteReward(await awardDukjilActionDetailed(deps, { appUserId, creatorSlug: host, actionKey: "share", sourceKey: `popup-share:${tour}:${seoulDay(Date.now())}`, params: { platform: "web" } }));
     }),
     adminRead: (request: Request, slug: string) => run(async () => {
       const tour = popupStampSlugSchema.parse(slug);

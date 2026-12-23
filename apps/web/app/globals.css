@@ -41,6 +41,17 @@
   --color-shortform-control: #333;
   --color-shortform-meta: #ddd;
   --color-shortform-play: rgb(0 0 0 / 65%);
+  --color-popup-ink: #0a0b0f;
+  --color-popup-surface: #14161b;
+  --color-popup-lime: #dffc1f;
+  --color-popup-lime-soft: color-mix(in srgb, #dffc1f 14%, transparent);
+  --color-popup-error: #ff6b81;
+  --color-popup-text: #fff;
+  --color-popup-text-soft: rgb(255 255 255 / 60%);
+  --color-popup-text-faint: rgb(255 255 255 / 50%);
+  --color-popup-line: rgb(255 255 255 / 10%);
+  --color-popup-line-strong: rgb(255 255 255 / 24%);
+  --color-popup-dash: rgb(255 255 255 / 36%);
   --color-translation-link: #2876ad;
   --color-muted: oklch(48% 0 0);
   --color-line: oklch(90% 0 0);
@@ -213,6 +224,12 @@
   --fan-row-gap-compact: var(--space-2);
   /* 36px 제목 줄의 전체 보기 링크가 위아래로 4px씩 나가 누르는 영역 44를 지킨다(밀도 조정, 대표 제보 194456). */
   --fan-compact-row-bleed: calc(var(--space-1) * -1);
+  /* 틀 옆 여백만큼 바깥으로 나가 화면 끝까지 닿는 이벤트 머리 그림(FLENO 팝업 390 히어로). */
+  --fan-shell-bleed: calc(var(--shell-inset) * -1);
+  /* 가운데 열 안의 구역을 화면 폭 끝까지 넓힌다(FLENO 팝업 1440 히어로). */
+  --fan-viewport-bleed: calc(50% - 50vw);
+  /* 화면 폭으로 넓힌 구역 안에서 글을 1080 열에 맞추는 옆 여백(FLENO 팝업 1440 히어로). */
+  --fan-band-event-inset: max(0px, calc((100% - var(--band-event)) / 2));
   --fan-metadata-size: 13px;
   --fan-metadata-leading: 1.4;
   --fan-badge-size: 12px;
@@ -270,6 +287,8 @@
   --band-read: 720px;
   --band-list: 920px;
   --band-full: 1440px;
+  /* FLENO 팝업 스탬프 투어 1440 본문 열(Figma hp29Bk2bYJ9okCeGYpfy6S 8:1380). */
+  --band-event: 1080px;
 }
 @media (width >= 48rem) { :root { --section-gap: 48px; --fan-campaign-title-size: var(--fan-banner-title-size-wide); --fan-section-gap: var(--space-10); --fan-card-pad: var(--space-5); --fan-page-top: var(--space-8); --fan-section-gap-compact: var(--space-10); --home-shorts-rail-width: 232px; --shell-inset: 32px; } }
 @media (width >= 64rem) { :root { --fan-action-primary-height: 48px; } }
