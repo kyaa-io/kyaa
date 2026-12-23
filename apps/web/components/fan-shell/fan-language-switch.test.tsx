@@ -29,7 +29,7 @@ describe("FanLanguageSwitch", () => {
     const japanese = within(listbox).getByRole("option", { name: "日本語" });
     fireEvent.pointerDown(japanese, { button: 0, pointerType: "mouse" });
     fireEvent.click(japanese);
-    expect(push).toHaveBeenCalledWith("/c/kara?tab=notice&locale=ja&source=home#latest");
+    expect(push).toHaveBeenCalledWith("/c/kara?tab=notice&locale=ja&source=home#latest", { scroll: false });
   });
 
   it("closes with Escape and restores focus to the trigger", async () => {

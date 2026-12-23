@@ -32,6 +32,20 @@ if (typeof document !== "undefined") {
   document.addEventListener("pointerdown", () => { lastInputWasKeyboard = false; }, true);
 }
 
+function scrollWindowTo(top: number) {
+  const scrollTo = window.scrollTo as typeof window.scrollTo & { _isMockFunction?: boolean };
+  if (!navigator.userAgent.toLowerCase().includes("jsdom") || scrollTo._isMockFunction) scrollTo.call(window, 0, top);
+}
+
+/**
+ * 오버레이 기록 항목을 지나가면 Safari가 항목에 저장해 둔 스크롤로 되돌린다. 항목이 body 고정 뒤에 쌓이면 저장값이 0이라
+ * 닫는 순간 화면이 맨 위로 올라간다. 지나간 직후 보던 자리로 한 번 더 돌려놓는다(사용자가 그 사이 움직였으면 건드리지 않는다).
+ */
+function keepScrollAfterTraversal(top: number) {
+  const restore = () => { if (Math.abs(window.scrollY - top) > 1) scrollWindowTo(top); };
+  window.requestAnimationFrame(() => { restore(); window.setTimeout(restore, 150); });
+}
+
 function syncDocumentIsolation() {
   if (!document.body) return;
   const top = overlayHosts.at(-1);
@@ -47,10 +61,7 @@ function syncDocumentIsolation() {
     document.body.style.position = originalBodyStyle.position;
     document.body.style.top = originalBodyStyle.top;
     document.body.style.width = originalBodyStyle.width;
-    const scrollTo = window.scrollTo as typeof window.scrollTo & { _isMockFunction?: boolean };
-    if (!navigator.userAgent.toLowerCase().includes("jsdom") || scrollTo._isMockFunction) {
-      scrollTo.call(window, 0, lockedScrollY);
-    }
+    scrollWindowTo(lockedScrollY);
     return;
   }
 
@@ -129,6 +140,7 @@ function useOverlayHistoryEntry(open: boolean, closeRef: RefObject<() => void>, 
     function handlePopState(event: PopStateEvent) {
       if (overlayIdsIn(event.state).includes(held.id)) return;
       heldRef.current = null;
+      keepScrollAfterTraversal(lockedScrollY);
       closeRef.current();
     }
     window.addEventListener("popstate", handlePopState);
@@ -143,6 +155,7 @@ function useOverlayHistoryEntry(open: boolean, closeRef: RefObject<() => void>, 
           window.history.replaceState({ ...(window.history.state as Record<string, unknown>), [HISTORY_KEY]: current.slice(0, -1) }, "");
           return;
         }
+        window.addEventListener("popstate", () => keepScrollAfterTraversal(window.scrollY), { once: true });
         window.history.back();
       }, 0);
     };
