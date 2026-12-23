@@ -20,6 +20,8 @@ import styles from "./post-items.module.css";
 
 const categoryIcon = { fashion: Shirt, food: Utensils, beauty: Gem, place: MapPin } as const;
 const DETAILS_ID = "post-item-details";
+/** Figma v3 nodes of each kind row: "<390 node> <1440 node>" (file s79RelFmx3tDgvQk2vufDu, section 18:721). */
+const groupFigmaNode = { fashion: "18:853 18:1245", food: "18:865 18:1257", beauty: "18:874 18:1266", place: "18:885 18:1277" } as const;
 
 /** The items of one official post, read apart from the post. A post with no public item (or a read that fails) stays as it is. */
 export function usePostItemsInfo(slug: string, noticeSlug: string, locale: AppLocale): PublicItems | null {
@@ -50,7 +52,7 @@ export function PostItemsProvider({ info, locale, hasPhoto, children }: { info: 
     {info && <>
       <FanSheet open={group !== null && openGroupItems.length > 0} onOpenChange={open => { if (!open) setGroup(null); }} title={group ? t(group) : ""} closeLabel={t("close")}>
         {group === "place"
-          ? <ul className={styles.sheetList}>{openGroupItems.map(item => <li key={item.id} data-row=""><PlaceCard item={item} locale={locale} onOpenMap={openMap} /></li>)}</ul>
+          ? <ul className={styles.sheetList} data-figma-node="18:1044">{openGroupItems.map(item => <li key={item.id} data-row=""><PlaceCard item={item} locale={locale} onOpenMap={openMap} /></li>)}</ul>
           : <ul className={styles.sheetList}>{openGroupItems.map(item => <li key={item.id} data-row=""><ItemDetail item={item} locale={locale} /></li>)}</ul>}
       </FanSheet>
       {map && <MapAppSheet open onOpenChange={open => { if (!open) setMap(null); }} place={map.place} action={map.action} locale={locale} />}
@@ -70,7 +72,7 @@ export function PostItemsPhotoOverlay() {
     target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     target?.focus({ preventScroll: true });
   };
-  return <span className={styles.overlay} data-post-items-overlay="">
+  return <span className={styles.overlay} data-post-items-overlay="" data-figma-node="18:823 18:1215">
     <FanAction variant="neutral" size="sm" onClick={scrollToDetails} aria-controls={DETAILS_ID}>{t("items", info.items.length)}</FanAction>
     {place && <FanAction variant="neutral" size="sm" onClick={() => openGroup("place")} leadingIcon={<FanIcon icon={MapPin} size={16} />}>{[place.name, place.region].filter(Boolean).join(" · ")}</FanAction>}
   </span>;
@@ -89,16 +91,16 @@ export function PostItemsSection({ sourceHref }: { sourceHref: string | null }) 
   const { info, locale, openGroup } = context, t = postItemCopy(locale);
   const href = itemSourceHref(info) ?? sourceHref, platform = platformName(href, locale);
   const editedAt = info.editedAt ? new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(info.editedAt)) : null;
-  return <section id={DETAILS_ID} tabIndex={-1} className={styles.section} aria-labelledby={`${DETAILS_ID}-title`} data-post-items="">
-    <div className={styles.head}>
+  return <section id={DETAILS_ID} tabIndex={-1} className={styles.section} aria-labelledby={`${DETAILS_ID}-title`} data-post-items="" data-figma-node="18:841 18:1233">
+    <div className={styles.head} data-figma-node="18:844 18:1236">
       <FanHeading as="h2" id={`${DETAILS_ID}-title`}>{t("details")}</FanHeading>
       {editedAt && <FanText role="meta" className={styles.edited}>{t(info.editedByKind === "creator" ? "editedCreator" : "editedKyaa", editedAt)}</FanText>}
     </div>
     <ul className={styles.groups}>
-      {byCategory(info.items).map(({ category, items }) => <li key={category} data-row="">
-        <FanPressRow icon={<FanIcon icon={categoryIcon[category]} size={20} />} label={t(category)} title={items.map(item => [item.brand, item.name].filter(Boolean).join(" ")).join(", ")} onClick={() => openGroup(category)} />
+      {byCategory(info.items).map(({ category, items }) => <li key={category} data-row="" data-figma-node={groupFigmaNode[category]}>
+        <FanPressRow icon={<FanIcon icon={categoryIcon[category]} size={20} />} label={t(category)} title={category === "place" ? items.map(item => [item.name, item.region].filter(Boolean).join("\n")).join(", ") : items.map(item => [item.brand, item.name].filter(Boolean).join(" ")).join(", ")} onClick={() => openGroup(category)} />
       </li>)}
     </ul>
-    {href && platform && <div className={styles.original}><FanAction variant="neutral" fullWidth href={href} external target="_blank" rel="noopener noreferrer" trailingIcon={<FanIcon icon={ArrowUpRight} size={16} />}>{t("original", platform)}</FanAction></div>}
+    {href && platform && <div className={styles.original} data-figma-node="18:895 18:1287"><FanAction variant="neutral" fullWidth href={href} external target="_blank" rel="noopener noreferrer" trailingIcon={<FanIcon icon={ArrowUpRight} size={16} />}>{t("original", platform)}</FanAction></div>}
   </section>;
 }

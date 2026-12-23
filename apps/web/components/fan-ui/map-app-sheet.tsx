@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AppLocale } from "@/i18n/locales";
 import { mapAppNames, postItemCopy } from "@/i18n/catalogs/features__post-items";
+import { FanAction } from "./fan-action";
 import { FanIcon } from "./fan-icon";
 import { FanSheet } from "./fan-dialog";
 import { FanText } from "./fan-text";
@@ -45,21 +46,18 @@ export function MapAppSheet({ open, onOpenChange, place, action, locale }: Reado
     try { await navigator.clipboard.writeText(place.address); setCopied(true); clearTimeout(timer.current); timer.current = setTimeout(() => setCopied(false), 2000); } catch { setCopied(false); }
   };
   return <FanSheet open={open} onOpenChange={onOpenChange} title={t("mapTitle")} closeLabel={t("close")}>
-    <ul className={styles.list}>
+    <ul className={styles.list} data-figma-node="25:2602">
       {orderedMapApps(locale, last).map(app => <li key={app}>
         <a className={styles.row} href={mapAppHref(app, action, place)} target="_blank" rel="noopener noreferrer" onClick={() => { remember(app); onOpenChange(false); }} data-map-app={app}>
-          <span className={styles.tile} aria-hidden="true"><FanIcon icon={MapPin} size={20} /></span>
+          <span className={styles.icon} aria-hidden="true"><FanIcon icon={MapPin} size={20} /></span>
           <FanText role="item" className={styles.name}>{locale === "ko" ? mapAppNames[app].ko : mapAppNames[app].other}</FanText>
           <FanIcon icon={ArrowUpRight} size={20} />
         </a>
       </li>)}
-      {place.address ? <li>
-        <button type="button" className={`${styles.row} ${styles.rowPlain}`} onClick={copy} data-map-app="copy">
-          <span className={styles.tile} aria-hidden="true"><FanIcon icon={copied ? Check : Copy} size={20} /></span>
-          <FanText role="item" className={styles.name}>{copied ? t("copied") : t("copyAddress")}</FanText>
-        </button>
-        <span role="status" className={styles.live}>{copied ? t("copied") : ""}</span>
-      </li> : null}
     </ul>
+    {place.address ? <div className={styles.copy} data-map-app="copy">
+      <FanAction variant="neutral" fullWidth onClick={copy} leadingIcon={<FanIcon icon={copied ? Check : Copy} size={16} />}>{copied ? t("copied") : t("copyAddress")}</FanAction>
+      <span role="status" className={styles.live}>{copied ? t("copied") : ""}</span>
+    </div> : null}
   </FanSheet>;
 }

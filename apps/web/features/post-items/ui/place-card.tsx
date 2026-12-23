@@ -12,7 +12,7 @@ import styles from "./post-items.module.css";
 export function PlaceCard({ item, locale, onOpenMap }: { item: PublicItem; locale: AppLocale; onOpenMap: (place: MapPlace, action: MapAppAction) => void }) {
   const t = postItemCopy(locale);
   const place: MapPlace = { name: item.name, address: item.address, lat: item.lat, lng: item.lng };
-  return <article className={styles.item} data-place-card="">
+  return <article className={styles.item} data-place-card="" data-figma-node="18:938">
     {item.isAd && <FanTag tone="notice">{t("ad")}</FanTag>}
     {item.region && <FanText role="meta">{item.region}</FanText>}
     <FanText role="item">{item.name}</FanText>

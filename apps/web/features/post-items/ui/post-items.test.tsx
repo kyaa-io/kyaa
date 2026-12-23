@@ -28,7 +28,7 @@ describe("post items on a post", () => {
     expect(within(overlay).getByRole("button", { name: "아이템 3" })).toBeInTheDocument();
     expect(within(overlay).getByRole("button", { name: "카페 엘리나 · 성수동" })).toBeInTheDocument();
     const rows = [...container.querySelectorAll("[data-post-items] li[data-row]")].map(row => row.textContent);
-    expect(rows).toEqual(["입은 것브랜드명 A 벨티드 재킷", "뷰티립 밤", "간 곳카페 엘리나"]);
+    expect(rows).toEqual(["입은 것브랜드명 A 벨티드 재킷", "뷰티립 밤", "간 곳카페 엘리나\n성수동"]);
   });
   it("names who edited and when, and offers the original post", () => {
     draw(info([jacket]));

@@ -8,4 +8,5 @@
 .flags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .check { display: inline-flex; min-height: 44px; align-items: center; gap: var(--space-2); font-size: var(--fan-metadata-size); font-weight: var(--fan-item-title-weight); }
 .check input { width: 18px; height: 18px; }
+.note { flex: 1 1 220px; justify-items: stretch; text-align: left; }
 .rowActions, .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
