@@ -30,7 +30,7 @@ import styles from "./wave-meeting.module.css";
 const parseParticipation = (value: unknown) => participationResponseSchema.parse(value);
 
 /** Whether the signed-in reader is a checked-in participant of round 1. The fans' posts on the brand home come from APIs that answer only to participants, so only
- * participants read that lane; everyone else reads the public notices. (The meeting home's like count, photos, notices and comments are public: server/wave/access.ts.) */
+ * participants read that lane; everyone else reads the public notices. (Since 12/23 the round 1 meeting home's photos, notices and comments are for participants too; only the like count is public: server/wave/access.ts.) */
 export type WaveStanding = "guest" | "unknown" | "joined" | "visitor";
 /** Where the reader stands: not signed in, signed in but not (yet known to be) checked in, or checked in. `unknown` covers the time the check-in is still being read.
  * `enabled` false (a page that is not kyaa wave) skips the participation read; the answer is then never `joined`. */

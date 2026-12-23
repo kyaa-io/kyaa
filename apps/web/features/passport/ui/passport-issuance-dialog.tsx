@@ -21,7 +21,9 @@ import { FocusFlowFrame } from "@/components/fan-shell/focus-flow-frame";
 import { FanAction, fanActionClassName } from "@/components/fan-ui/fan-action";
 import { parseIssuanceAggregate, type IssuanceAggregate } from "../domain/issuance-aggregate";
 import { levelLabel, type PassportLocale } from "../domain/passport-read-model";
-import { sanitizeLiveReturnTo } from "@/features/quiz/domain/live-return-context";
+import { sanitizeFanPageReturnTo, sanitizeLiveReturnTo } from "@/features/quiz/domain/live-return-context";
+import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
+import { fanPageReturnLabel } from "@/components/fan-ui/fanpage-return-copy";
 import { StampPress } from "@/features/dukjil/ui/stamp-press";
 import { PassportStampCanvas, VerificationSealArtwork } from "./passport-stamp-artwork";
 import { PassportXShare } from "./passport-x-share";
@@ -164,8 +166,10 @@ export function PassportIssuanceCeremony({
     month: "2-digit",
     day: "2-digit",
   }).format(new Date(issuance.firstStamp.issuedAt));
-  const passportHref = withLocale(`/passports/${issuance.passport.id}`, locale);
   const liveReturnTo = sanitizeLiveReturnTo(returnTo);
+  // 팬 인증을 시작한 팬페이지. 모를 때는 이 크리에이터의 팬페이지다. 패스포트 보기도 같은 곳으로 돌아간다.
+  const fanPageHref = sanitizeFanPageReturnTo(returnTo) ?? withLocale(creatorHomeHref(issuance.celebrity.slug), locale);
+  const passportHref = `${withLocale(`/passports/${issuance.passport.id}`, locale)}&returnTo=${encodeURIComponent(fanPageHref)}` as Route;
   const finalHref = (liveReturnTo ?? passportHref) as Route;
   // 돌아가는 곳의 이름을 쓴다. 팬 인증을 시작한 팬페이지로 돌아갈 때 LIVE 예약이라고 하지 않는다.
   const finalLabel = !liveReturnTo ? t.open
@@ -361,7 +365,10 @@ export function PassportIssuanceCeremony({
                     <PassportXShare creator={issuance.celebrity} locale={locale} fullWidth />
                   </div>
                   <WebPushPrompt locale={locale} source="favorite" />
-                  <p className={styles.revisitHint}><Link href={withLocale("/my", locale)}>{t.openMy}</Link></p>
+                  <p className={styles.revisitHint}>
+                    {liveReturnTo ? null : <Link href={fanPageHref as Route}>{fanPageReturnLabel(locale, issuance.celebrity.name)}</Link>}
+                    <Link href={withLocale("/my", locale)}>{t.openMy}</Link>
+                  </p>
                 </div>
               ) : (
                 <span className={styles.actionStatus}>{t.waiting}</span>

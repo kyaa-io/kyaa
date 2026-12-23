@@ -29,6 +29,9 @@ const aggregate: IssuanceAggregate & { firstStamp: NonNullable<IssuanceAggregate
   score: { points: 1 },
 };
 
+/** Opening the Passport from the ceremony carries the fan page to return to. */
+const fanPageReturn = (locale: string) => encodeURIComponent(`/kara?locale=${locale}`);
+
 describe("PassportIssuanceCeremony", () => {
   beforeEach(() => {
     authenticated = true;
@@ -59,7 +62,7 @@ describe("PassportIssuanceCeremony", () => {
     expect(screen.getByText("팬 인증 스탬프 획득")).toBeInTheDocument();
     expect(screen.getByText("발급 상태 확인 중")).toBeInTheDocument();
     const openPassport = screen.getByRole("link", { name: "패스포트 열기" });
-    expect(openPassport).toHaveAttribute("href", `/passports/${aggregate.passport.id}?locale=ko`);
+    expect(openPassport).toHaveAttribute("href", `/passports/${aggregate.passport.id}?locale=ko&returnTo=${fanPageReturn("ko")}`);
     expect(screen.queryByText(/내 패스포트는 MY에서 다시 볼 수 있어요/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "MY에서 보기" })).toHaveAttribute("href", "/my?locale=ko");
     expect(openPassport).toHaveFocus();
@@ -71,7 +74,7 @@ describe("PassportIssuanceCeremony", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "건너뛰기" }));
     expect(screen.getByRole("link", { name: "LIVE 예약 이어가기" })).toHaveAttribute("href", liveReturnTo);
-    expect(screen.getByRole("link", { name: "패스포트 열기" })).toHaveAttribute("href", `/passports/${aggregate.passport.id}?locale=ko`);
+    expect(screen.getByRole("link", { name: "패스포트 열기" })).toHaveAttribute("href", `/passports/${aggregate.passport.id}?locale=ko&returnTo=${fanPageReturn("ko")}`);
     expect(screen.getByRole("link", { name: "MY에서 보기" })).toHaveAttribute("href", "/my?locale=ko");
   });
 
@@ -90,13 +93,39 @@ describe("PassportIssuanceCeremony", () => {
     expect(screen.queryByRole("link", { name: "LIVE 예약 이어가기" })).toBeNull();
   });
 
+  it("offers the way back to the creator's fan page next to the MY link when the fan has no origin", () => {
+    render(<PassportIssuanceCeremony issuance={aggregate} />);
+    fireEvent.click(screen.getByRole("button", { name: "건너뛰기" }));
+    expect(screen.getByRole("link", { name: "KARA 팬페이지로" })).toHaveAttribute("href", "/kara?locale=ko");
+    expect(screen.getByRole("link", { name: "MY에서 보기" })).toHaveAttribute("href", "/my?locale=ko");
+  });
+
+  it("does not repeat the fan page link when the primary action already goes there or to the original LIVE", () => {
+    const { unmount } = render(<PassportIssuanceCeremony issuance={aggregate} returnTo="/pages/groups/11111111-1111-4111-8111-111111111111?locale=ko&tab=board" />);
+    fireEvent.click(screen.getByRole("button", { name: "건너뛰기" }));
+    expect(screen.getByRole("link", { name: "팬페이지 보기" })).toHaveAttribute("href", "/pages/groups/11111111-1111-4111-8111-111111111111?locale=ko&tab=board");
+    expect(screen.queryByRole("link", { name: "KARA 팬페이지로" })).toBeNull();
+    expect(screen.getByRole("link", { name: "패스포트 열기" })).toHaveAttribute("href", `/passports/${aggregate.passport.id}?locale=ko&returnTo=${encodeURIComponent("/pages/groups/11111111-1111-4111-8111-111111111111?locale=ko&tab=board")}`);
+    unmount();
+    render(<PassportIssuanceCeremony issuance={aggregate} returnTo="/live/kara-seoul?locale=ko" />);
+    fireEvent.click(screen.getByRole("button", { name: "건너뛰기" }));
+    expect(screen.queryByRole("link", { name: "KARA 팬페이지로" })).toBeNull();
+  });
+
+  it("labels the way back in English", () => {
+    locale = "en";
+    render(<PassportIssuanceCeremony issuance={aggregate} locale="en" />);
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    expect(screen.getByRole("link", { name: "Back to KARA fan page" })).toHaveAttribute("href", "/kara?locale=en");
+  });
+
   it("ignores an unsafe LIVE target and keeps the normal Passport action", () => {
     render(<PassportIssuanceCeremony issuance={aggregate} returnTo="//evil.example/live/kara?locale=ko" />);
     fireEvent.click(screen.getByRole("button", { name: "건너뛰기" }));
 
     expect(screen.getByRole("link", { name: "패스포트 열기" })).toHaveAttribute(
       "href",
-      `/passports/${aggregate.passport.id}?locale=ko`,
+      `/passports/${aggregate.passport.id}?locale=ko&returnTo=${fanPageReturn("ko")}`,
     );
   });
 
@@ -143,7 +172,7 @@ describe("PassportIssuanceCeremony", () => {
     expect(screen.getByText("이번 인증으로 받은 점수")).toBeInTheDocument();
     expect(screen.getByText("+1")).toBeInTheDocument();
     expect(screen.getByText("시작 등급")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "패스포트 열기" })).toHaveAttribute("href", `/passports/${aggregate.passport.id}?locale=ko`);
+    expect(screen.getByRole("link", { name: "패스포트 열기" })).toHaveAttribute("href", `/passports/${aggregate.passport.id}?locale=ko&returnTo=${fanPageReturn("ko")}`);
   });
 
   it("restores the large data-driven Stamp impact before settling the record into the first Passport slot", () => {
@@ -234,7 +263,7 @@ describe("PassportIssuanceCeremony", () => {
 
     expect(await screen.findByRole("link", { name: "패스포트 열기" })).toHaveAttribute(
       "href",
-      `/passports/${aggregate.passport.id}?locale=ko`,
+      `/passports/${aggregate.passport.id}?locale=ko&returnTo=${fanPageReturn("ko")}`,
     );
     expect(screen.getByText(`+${aggregate.score.points}`)).toBeInTheDocument();
   });
@@ -272,7 +301,7 @@ describe("PassportIssuanceCeremony", () => {
     act(() => vi.advanceTimersByTime(450));
     expect(container.querySelector('[data-passport-stamp="knowledge"]')?.outerHTML).not.toContain("0점");
     expect(screen.getByText("팬 인증 스탬프 획득")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "패스포트 열기" })).toHaveAttribute("href", `/passports/${aggregate.passport.id}?locale=ko`);
+    expect(screen.getByRole("link", { name: "패스포트 열기" })).toHaveAttribute("href", `/passports/${aggregate.passport.id}?locale=ko&returnTo=${fanPageReturn("ko")}`);
     vi.useRealTimers();
   }, 20_000);
 
@@ -312,7 +341,7 @@ describe("PassportIssuanceCeremony", () => {
     fireEvent.click(screen.getByRole("button", { name: "Skip" }));
     expect(screen.getByRole("link", { name: "Open Passport" })).toHaveAttribute(
       "href",
-      `/passports/${aggregate.passport.id}?locale=en`,
+      `/passports/${aggregate.passport.id}?locale=en&returnTo=${fanPageReturn("en")}`,
     );
     expect(screen.getByRole("link", { name: "View in MY" })).toHaveAttribute("href", "/my?locale=en");
   });

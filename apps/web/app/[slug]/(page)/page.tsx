@@ -43,14 +43,15 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const celebrity = await loadSeoCreator(slug, locale);
   if (!celebrity) notFound();
   if (slug === WAVE_FANPAGE_SLUG) {
-    // The participant space (checked-in fan page) stays out of search. The meeting homes and the sign-up are public; the bare address is the brand home below.
-    if (opensWaveParticipantSpace(query)) return { title: `${celebrity.name} | kyaa`, robots: { index: false, follow: false } };
+    // The participant space (checked-in fan page) and the round 1 meeting home (12/23: a private event, for its participants only) stay out of search and previews.
+    // Round 2's home and its sign-up are public; the bare address is the brand home below.
+    if (opensWaveParticipantSpace(query) || waveMeetingRound(query) === 1) return { title: `${celebrity.name} | kyaa`, robots: { index: false, follow: false } };
     const round = waveMeetingRound(query);
     if (round) {
       const contentLocale = toContentLocale(locale) === "ko" ? "ko" : "en";
       const copy = volunteerCopy[contentLocale];
-      // canonicalUrl keeps only `locale`, so only round 2 (the one with a notice and a sign-up) points search at the brand address; the others stay out of results.
-      return publicMetadata({ path: creatorHomeHref(slug), locale, title: `${round === 2 ? opensWaveApply(query) ? copy.metaTitle : meetingCopy[contentLocale].names[2] : meetingCopy[contentLocale].names[1]} | kyaa`, description: copy.metaDescription, locales: ["ko", "en"], indexable: round === 2 && !opensWaveApply(query) });
+      // canonicalUrl keeps only `locale`, so only round 2's home (not its sign-up) points search at the brand address.
+      return publicMetadata({ path: creatorHomeHref(slug), locale, title: `${opensWaveApply(query) ? copy.metaTitle : meetingCopy[contentLocale].names[2]} | kyaa`, description: copy.metaDescription, locales: ["ko", "en"], indexable: !opensWaveApply(query) });
     }
   }
   const otherLocale = toContentLocale(locale) === "en" ? "ko" : "en";
@@ -85,7 +86,9 @@ export default async function CelebrityPage({ params, searchParams }: { params: 
     const database = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
     if (waveRound === 1) {
       const checkinCount = await readWaveCheckinCount(database).catch(error => { console.error("wave checkin count failed", error); return null; });
-      return <WaveMeetingHome locale={locale} round={1} formState="closed" participation={false} checkinCount={checkinCount} socialLinks={celebrity.socialLinks} now={Date.now()} />;
+      // Round 1 was a private event: only its checked-in participants read its home. WaveMeetingHome is a client component, so for everyone else neither the
+      // server HTML nor the page data carries its sections; its photos, notices and comments come from APIs that answer only to participants (server/wave/access.ts).
+      return <WaveAccessBoundary locale={locale} stay><WaveMeetingHome locale={locale} round={1} formState="closed" participation={false} checkinCount={checkinCount} socialLinks={celebrity.socialLinks} now={Date.now()} /></WaveAccessBoundary>;
     }
     const [formState, notice] = await Promise.all([
       readVolunteerFormState(database).catch(error => { console.error("wave volunteer form state failed", error); return "soon" as const; }),

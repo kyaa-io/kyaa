@@ -18,7 +18,7 @@ import {FanMissions} from '@/features/dukjil/ui/fan-missions';
 import {JjinfanGauge} from '@/features/rankings/ui/jjinfan-gauge';
 import {noPostsText,viewAllText} from '@/features/media/ui/gallery-copy';
 import {useOptionalGroupPage} from './group-page-context';
-import {useCompactHeader} from './group-page-menu';
+import {useCompactHeader,useCompactHeaderKnown} from './group-page-menu';
 import {useRef,useState,type ReactNode} from 'react';
 import {WAVE_FANPAGE_SLUG} from '@/features/fanpage/domain/wave-programs';
 import {WaveMeetingsSection} from '@/features/wave-volunteer/ui/wave-meetings-section';
@@ -65,12 +65,14 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
  const t=groupsCopy(locale),c=groupHomeCopy(locale),w=walletCopy(locale),b=boardCopy(locale),m=managementCopy(locale),[filter,setFilter]=useState<'all'|'notice'|'fans'>('all'),[page,setPage]=useState(1),[search,setSearch]=useState('');
  // 한 쪽은 10개다. '전체'는 공식 글(공지·아티스트 소식) 최신 5개와 팬 글 최신 5개를 따로 읽고, 한쪽이 모자라도 다른 쪽으로 채우지 않는다(대표 11/17 00:29).
  // N쪽도 각자 이어지는 자리부터 읽고, 쪽 수는 두 쪽 중 더 긴 쪽을 따른다.
- // kyaa wave: the fans' posts are participants' posts and their API answers only to checked-in participants. Everyone else reads the public notices lane
- // (Figma 58:1504 draws 팬들의 이야기 for a signed-out reader), without the free-board chip that would only fail for them.
+ // kyaa wave: the stories are round 1's notices and its participants' posts, and their API answers only to checked-in participants (12/23), so nobody else reads them.
  const wave=celebrity.slug===WAVE_FANPAGE_SLUG,waveStanding=useWaveStanding(wave),fansLane=!wave||waveStanding==='joined';
- const laneLimit=(lane:0|1)=>filter!=='all'?10:lane===0?3:7;
+ // 1024 이상은 오른쪽 칸이 본문 칸보다 336px 길어, 팬 글을 14줄(44px씩)로 늘려 높이를 맞춘다(제보 202108). 390은 7줄 그대로다.
+ // 폭을 알기 전(하이드레이션)에는 팬 글을 읽지 않고 기다려, 틀린 개수로 한 번 더 읽지 않는다.
+ const compactKnown=useCompactHeaderKnown(),widthPending=fansLane&&filter==='all'&&compactKnown===null;
+ const laneLimit=(lane:0|1)=>filter!=='all'?10:lane===0?3:compactKnown===false?14:7;
  const feedUrl=(lane:0|1)=>{
-  if((filter!=='all'||!fansLane)&&lane===1)return null;
+  if(!fansLane||filter!=='all'&&lane===1||widthPending&&lane===1)return null;
   const notices=filter==='notice'||(filter==='all'&&lane===0);
   const query=new URLSearchParams({locale:toContentLocale(locale),source:notices?'official':'fans',limit:String(laneLimit(lane)),offset:String((page-1)*laneLimit(lane))});
   if(notices)query.set('news','notice');
@@ -78,7 +80,7 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
   return `/api/celebrities/${encodeURIComponent(celebrity.slug)}/feed?${query}`;
  };
  const urls=[feedUrl(0),feedUrl(1)] as const,lanes=[useCommunityResource(urls[0],parse,true,false,false,true),useCommunityResource(urls[1],parse,true,false,false,true)] as const,returnTo=boardHref(celebrity.slug,locale);
- const states=lanes.map((lane,index)=>urls[index]?lane.state:{status:'ready' as const,data:{items:[] as FeedItem[],nextCursor:null,total:undefined as number|undefined}}),failed=states.some(state=>state.status==='error');
+ const states=lanes.map((lane,index)=>urls[index]?lane.state:widthPending&&index===1?{status:'loading' as const}:{status:'ready' as const,data:{items:[] as FeedItem[],nextCursor:null,total:undefined as number|undefined}}),failed=states.some(state=>state.status==='error');
  const feed=states[0]!.status==='ready'&&states[1]!.status==='ready'?{items:[...states[0]!.data.items,...states[1]!.data.items]}:null;
  // 공식 글은 바로 온다. 팬 글을 기다리는 동안 공식 글을 먼저 그리고 팬 글 자리만 골격으로 둔다. 순서는 다 온 뒤와 같다(공식 다음 팬).
  const officialFirst=!feed&&!failed&&states[0]!.status==='ready'&&states[0]!.data.items.length>0?states[0]!.data.items:null;
@@ -96,27 +98,29 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
   return {title:item.body.split('\n')[0],name:item.nickname,artist:item.artist,date:item.createdAt,count:item.replyCount,href:`/c/${celebrity.slug}/community/${item.id}?source=cheer&locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`};
  };
  const postRows=(items:FeedItem[])=><FanSurface as='div' appearance='list' className={homeStyles.rows}>{[...items.filter(item=>item.kind==='notice'),...items.filter(item=>item.kind!=='notice')].map(item=>{const row=itemView(item);return <FanPostRow key={`${item.kind}:${item.id}`} href={row.href} locale={locale} title={row.title||feedCopy(locale).readPost} titleIsUiCopy={!row.title} thumbnail={feedItemThumbnail(item)} notice={item.kind==='notice'} commentCount={row.count} likes={item.kind==='notice'?item.likeCount:undefined} views={item.kind==='notice'?item.viewCount:undefined} author={row.name} authorTier={item.kind === "fan_post" ? item.author.tier : undefined} authorStage={item.kind === "fan_post" ? item.author.stage : undefined} authorArtist={'artist' in row&&row.artist} reactedBy={item.kind==='fan_post'&&item.artistReacted?celebrity.name:undefined} time={row.date} density='home'/>;})}</FanSurface>;
- // kyaa wave's fan stories are participants' posts, so only checked-in participants see them. The gallery (official photos and videos) and the 모임 section are public.
+ // kyaa wave's gallery (round 1's photos and videos) and its fan stories (round 1's notices and participants' posts) come from APIs that answer only to checked-in
+ // participants of round 1 (12/23: a private event), so only they see those sections. The 모임 section above is public.
+ const participantsOnly=(node:ReactNode)=>fansLane?node:null;
  const composeHref=String(boardHref(celebrity.slug,locale,{source:'fans',compose:true}));
  const writeHref:string=frame&&frame.ready&&!frame.authenticated?fanLoginHref(locale,composeHref):composeHref;
- const filters:FanTabItem[]=(fansLane?['all','notice','fans'] as const:['all','notice'] as const).map(value=>({key:value,label:value==='all'?t.all:value==='notice'?b.notice:b.free,onSelect:()=>{setPage(1);setFilter(value);}}));
+ const filters:FanTabItem[]=(['all','notice','fans'] as const).map(value=>({key:value,label:value==='all'?t.all:value==='notice'?b.notice:b.free,onSelect:()=>{setPage(1);setFilter(value);}}));
  const shortcuts = <nav className={styles.creatorShortcuts} aria-label={c.activity}><CheckinCorner locale={locale}><FanAction href={`/my/wallet?view=attendance&locale=${locale}`} onClick={event=>{if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.currentTarget.target||event.currentTarget.hasAttribute('download'))return;event.preventDefault();attendanceTrigger.current=event.currentTarget;setAttendanceOpen(true);}} leadingIcon={<span className={styles.shortcutStamp} data-art="stamp"/>}>{c.stamps}</FanAction></CheckinCorner><FanAction href={passportHref} leadingIcon={<BookOpen/>}>{w.passport}</FanAction></nav>;
  return <DukjilProvider slug={celebrity.slug} locale={locale}><div className={styles.creatorHomeLayout} data-wave-brand={wave||undefined}><div className={`${styles.creatorHomeMain} ${homeStyles.main}`}>
   {celebrity.slug===WAVE_FANPAGE_SLUG&&<WaveMeetingsSection locale={locale} now={Date.now()}/>}
   <CreatorLiveSlot slug={celebrity.slug} locale={locale}/>
   <EventLikeCard slug={celebrity.slug} locale={locale}/>
   {brand&&groupPage&&<GroupBrandHomeEvent pageId={groupPage.id} locale={locale}/>}
-  <CreatorMediaPanel onVideoSelect={onVideoSelect} slug={celebrity.slug} locale={locale} channelId={channelId} socialLinks={celebrity.socialLinks} preview/>
+  {participantsOnly(<CreatorMediaPanel onVideoSelect={onVideoSelect} slug={celebrity.slug} locale={locale} channelId={channelId} socialLinks={celebrity.socialLinks} preview shortsOnly={!wave}/>)}
   <BrandShopPreview slug={celebrity.slug} name={celebrity.name} locale={locale}/>
   {!brand&&<BannerSlot slot='fanpage_below_gallery' locale={locale}/>}
   <CreatorCommerceHome slug={celebrity.slug} locale={locale}/>
-  {<section className={homeStyles.stories}>
+  {participantsOnly(<section className={homeStyles.stories}>
    <header className={homeStyles.storiesHeader}><FanHeading>{fanStories[locale]}</FanHeading><FanSectionLink href={returnTo}>{viewAllText(locale)}</FanSectionLink></header>
    <div className={homeStyles.toolbar}><FanTabs variant='chip' label={fanStories[locale]} current={filter} items={filters}/><EarnBadgeCorner action='post' locale={locale}><FanAction href={writeHref} variant='primary' trailingIcon={<Pencil/>}>{m.write}</FanAction></EarnBadgeCorner></div>
    {feed?<>{feed.items.length?postRows(feed.items):<FanState inline compact kind='empty' title={noPostsText(locale)}/>}</>:failed?<FanState inline compact kind='error' title={t.error} actions={<FanAction variant='text' onClick={()=>lanes.forEach(lane=>lane.retry())}>{t.retry}</FanAction>}/>:officialFirst?<>{postRows(officialFirst)}<FanSkeletonRows rows={5} variant='post'/></>:<FanSkeletonRows rows={5} variant='post'/>}
    {pageCount!==null&&(Boolean(feed?.items.length)||page>1||pageCount>1)&&<FanPagination page={page} pageCount={pageCount} onPage={setPage} locale={locale} label={t.more}/>}
    <CreatorBoardFooter searchLabel={t.search} onSearch={value=>{setPage(1);setSearch(value.normalize('NFC'));}}/>
-  </section>}
+  </section>)}
   {!brand&&<BannerSlot slot='fanpage_second' locale={locale}/>}
   <div className={styles.mobileParticipation}>{compact&&<><JjinfanGauge slug={celebrity.slug} locale={locale}/><FanMissions preview={3} locale={locale} slug={celebrity.slug} title={locale==='ko'?'팬 활동':t.activities} passportHref={passportHref} proofHref={proofHref} onAttendance={trigger=>{attendanceTrigger.current=trigger;setAttendanceOpen(true);}}/></>}{!wave&&<CreatorScheduleCard celebrity={celebrity} locale={locale} schedule={schedule}/>}</div>
   {(compact || (brand && !wave)) && shortcuts}

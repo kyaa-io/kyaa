@@ -31,6 +31,7 @@ import { translate } from "@/i18n/messages";
 import { FanSectionHeader } from "@/components/fan-ui/fan-heading";
 import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton";
 import { galleryTitle, viewAllText } from "./gallery-copy";
+import { shortsTitle } from "@/features/home/ui/home-shorts-copy";
 import styles from "@/features/schedules/ui/participation.module.css";
 import mediaStyles from "./creator-media-panel.module.css";
 import { MediaThumbnail } from "./media-thumbnail";
@@ -50,7 +51,7 @@ const playLabels: Record<AppLocale, string> = { ko: "재생", get mn() { return 
  };
 
 const closeLabels:Record<AppLocale,string>={ko:'닫기',get mn() { return this.en; }, en:'Close',ja:'閉じる','zh-Hans':'关闭','zh-Hant':'關閉',es:'Cerrar',id:'Tutup',vi:'Đóng',th:'ปิด',pt:'Fechar',fr:'Fermer',ru:'Закрыть'};
-export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CREATOR_SLUG ? CHZZK_CHANNEL_ID : null, socialLinks = [], preview = false, onVideoSelect, onEmptyChange }: { slug: string; locale: AppLocale; channelId?: string | null; socialLinks?: PublishedCelebrity["socialLinks"]; preview?: boolean; onVideoSelect?:(media:CreatorMediaSelection)=>void; onEmptyChange?:(empty:boolean)=>void }) {
+export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CREATOR_SLUG ? CHZZK_CHANNEL_ID : null, socialLinks = [], preview = false, shortsOnly = false, onVideoSelect, onEmptyChange }: { slug: string; locale: AppLocale; channelId?: string | null; socialLinks?: PublishedCelebrity["socialLinks"]; preview?: boolean; shortsOnly?: boolean; onVideoSelect?:(media:CreatorMediaSelection)=>void; onEmptyChange?:(empty:boolean)=>void }) {
   const compact=useGroupsRelease();
   const c = participationCopy(locale), feed = feedCopy(locale), discovery = discoveryCopy(locale), router = useRouter(), pathname = usePathname(), search = useSearchParams();
   const requestedFilter = search.get("media");
@@ -63,21 +64,23 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
     if (value === "all") query.delete("media"); else query.set("media", value);
     untypedRouter(router).replace(`${pathname}?${query.toString()}#celebrity-content` as Route, { scroll: false });
   }
+  // 숏폼 줄은 사진(CHZZK)과 긴 다시보기를 쓰지 않아 그 두 곳은 읽지 않는다.
+  const shortsRowOnly = compact && preview && shortsOnly;
   const auth = usePrivy(), session = useByUsSession();
   const official = useNewsSource(`/api/celebrities/${encodeURIComponent(slug)}/media?locale=${toContentLocale(locale)}`, parseOfficial, key, { key: auth.ready && auth.authenticated ? `member:${session.ownerId ?? auth.user?.id}:${session.generation}` : "public", ready: !auth.ready || session.ready, getToken: async () => { if (!auth.ready || !auth.authenticated) return null; const token = await auth.getAccessToken(); if (!token) throw Error(); return token; } });
   const youtube = useNewsSource(socialLinks.some(link => link.platform === "youtube") ? `/api/celebrities/${encodeURIComponent(slug)}/youtube` : null, parseOfficial, key);
   const instagram = useNewsSource(socialLinks.some(link => link.platform === "instagram") ? `/api/celebrities/${encodeURIComponent(slug)}/instagram` : null, parseInstagram, key);
-  const chzzk = useNewsSource(channelId ? `/api/celebrities/${encodeURIComponent(slug)}/chzzk` : null, parseChzzk, key);
+  const chzzk = useNewsSource(channelId && !shortsRowOnly ? `/api/celebrities/${encodeURIComponent(slug)}/chzzk` : null, parseChzzk, key);
   const creatorCatalog=`/api/live-events?locale=${toContentLocale(locale)}&creator=${encodeURIComponent(slug)}`;
   // The Wave LIVE catalog is read only by checked-in participants (it is the 'Live 방송' of the participant space), so the public gallery of the Wave page does not read it.
   const liveNow=useNewsSource(compact&&slug!=="kyaa-wave-fanpage"?creatorCatalog:null,parseLive,key);
   // The panel only shows this creator's replays. The Wave page is read through its own access check, so it stays out of the guest replay read.
-  const replay = useNewsSource(slug==="kyaa-wave-fanpage"?`/api/live-events?locale=${toContentLocale(locale)}`:creatorCatalog, parseReplay, key);
+  const replay = useNewsSource(shortsRowOnly?null:slug==="kyaa-wave-fanpage"?`/api/live-events?locale=${toContentLocale(locale)}`:creatorCatalog, parseReplay, key);
   const sources = [
     ...(compact&&(filter==="all"||filter==="videos")?[{name:"LIVE",resource:liveNow}]:[]),
     ...(filter !== "replays" ? [{ name: "kyaa", resource: official }, ...(socialLinks.some(link => link.platform === "instagram") ? [{ name: "Instagram", resource: instagram }] : [])] : []),
-    ...(channelId && (filter === "all" || filter === "photos") ? [{ name: "CHZZK", resource: chzzk }] : []),
-    ...(filter === "all" || filter === "replays" || (compact && filter === "videos") ? [{ name: c.replays, resource: replay }] : []),
+    ...(channelId && !shortsRowOnly && (filter === "all" || filter === "photos") ? [{ name: "CHZZK", resource: chzzk }] : []),
+    ...(!shortsRowOnly && (filter === "all" || filter === "replays" || (compact && filter === "videos")) ? [{ name: c.replays, resource: replay }] : []),
     ...(socialLinks.some(link => link.platform === "youtube") && (filter === "all" || filter === "videos") ? [{ name: "YouTube", resource: youtube }] : []),
   ];
   const items: Media[] = [...liveNow.state.data.filter(item=>item.live&&item.slug===slug),...official.state.data.map(item => ({ ...item, source: "kyaa" })), ...instagram.state.data.map(item => ({ ...item, source: "Instagram" })), ...youtube.state.data.map(item => ({ ...item, source: "YouTube" })), ...chzzk.state.data.map(item => ({ ...item, source: "CHZZK", href: `https://chzzk.naver.com/${channelId}/community` })), ...replay.state.data.filter(item => item.slug === slug).map(item => ({ ...item, source: c.replays }))]
@@ -123,7 +126,9 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
     </li>;
   }
   // Curated notice videos lead automatic uploads; duplicate recordings remain a single preview.
-  const ordered = preview ? [...items.filter(item=>item.live), ...items.filter(item=>!item.live).filter(item => item.source === "kyaa"), ...items.filter(item => !item.live&&item.source !== "kyaa")].filter(item => !uncovered.has(item.id)) : [];
+  // 숏폼 줄(shortsOnly): 사진과 긴 다시보기는 빼고 지금 방송과 세로 짧은 영상만 둔다. 나머지는 '전체 보기'의 갤러리에 그대로 있다.
+  const shortsRow = (item: Media) => item.live || item.kind === "videos" && isShortformVideoUrl(item.href);
+  const ordered = preview ? [...items.filter(item=>item.live), ...items.filter(item=>!item.live).filter(item => item.source === "kyaa"), ...items.filter(item => !item.live&&item.source !== "kyaa")].filter(item => !uncovered.has(item.id) && (!shortsRowOnly || shortsRow(item))) : [];
   const unique = ordered.filter((item, index) => ordered.findIndex(other => (youtubeVideoId(other.href) || `${other.href}:${other.image ?? other.asset?.id}`) === (youtubeVideoId(item.href) || `${item.href}:${item.image ?? item.asset?.id}`)) === index);
   // Nothing to show once every source answered (or every cover failed to open): the section is left out, not drawn empty or with an error line.
   const previewEmpty = preview && !unique.length && sources.every(source => source.resource.state.status === "ready");
@@ -133,11 +138,12 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
     if (previewEmpty) return null;
     // 팬페이지·모임 홈: 사진·영상을 나누지 않는 갤러리 한 줄. 값이 오기 전에도 같은 자리를 차지한다.
     if (gallery) {
+      const title = shortsOnly ? shortsTitle[locale] : galleryTitle(locale);
       const waiting = !unique.length && sources.some(source => source.resource.state.status === "loading");
-      return <section className={mediaStyles.gallery} data-creator-media-preview={slug} data-outbound-campaign={slug} data-outbound-placement="content" aria-label={galleryTitle(locale)} aria-busy={waiting || undefined}>
-        <div className={mediaStyles.previewHeading}><FanSectionHeader title={galleryTitle(locale)} action={{ label: viewAllText(locale), href: boardHref(slug, locale, { section: "media" }) }} /></div>
+      return <section className={mediaStyles.gallery} data-creator-media-preview={slug} data-outbound-campaign={slug} data-outbound-placement="content" aria-label={title} aria-busy={waiting || undefined}>
+        <div className={mediaStyles.previewHeading}><FanSectionHeader title={title} action={{ label: viewAllText(locale), href: boardHref(slug, locale, { section: "media" }) }} /></div>
         {sourceStatus}
-        {waiting ? <><FanScrollRow className={mediaStyles.galleryRail} locale={locale} aria-hidden="true">{[0, 1, 2, 3, 4, 5].map(index => <li key={index}><FanSkeleton shape="block" width="100%" height="100%" /></li>)}</FanScrollRow><FanSkeletonStatus locale={locale} /></> : <FanScrollRow className={mediaStyles.galleryRail} locale={locale} label={galleryTitle(locale)} onNearEnd={nearEnd}>{unique.slice(0, 36).map(mediaCard)}</FanScrollRow>}
+        {waiting ? <><FanScrollRow className={mediaStyles.galleryRail} locale={locale} aria-hidden="true">{[0, 1, 2, 3, 4, 5].map(index => <li key={index}><FanSkeleton shape="block" width="100%" height="100%" /></li>)}</FanScrollRow><FanSkeletonStatus locale={locale} /></> : <FanScrollRow className={mediaStyles.galleryRail} locale={locale} label={title} onNearEnd={nearEnd}>{unique.slice(0, 36).map(mediaCard)}</FanScrollRow>}
         {playerDialog}
       </section>;
     }

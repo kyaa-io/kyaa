@@ -63,7 +63,7 @@
 .actionStatus { color:var(--color-muted); font-size:14px; font-weight:var(--fan-body-weight); line-height:var(--fan-body-leading); text-align:center; }
 .completedActions { display:grid; width:min(100%,var(--fan-action-max-width)); justify-items:center; gap:var(--space-3); }
 .actionLinks { display:grid; width:100%; gap:var(--space-3); }
-.revisitHint { margin:0; color:var(--color-muted); font-size:12px; line-height:var(--fan-body-leading); text-align:center; text-wrap:pretty; }
+.revisitHint { display:flex; flex-wrap:wrap; justify-content:center; column-gap:var(--space-4); margin:0; color:var(--color-muted); font-size:12px; line-height:var(--fan-body-leading); text-align:center; text-wrap:pretty; }
 .revisitHint a { display:inline-flex; min-height:44px; align-items:center; color:var(--color-ink); font-weight:var(--fan-item-title-weight); text-decoration:underline; text-underline-offset:3px; }
 .actionLinks .openPassport { position:relative; width:100%; min-height:var(--fan-action-primary-height); margin:0; padding:12px 44px; border-radius:var(--radius-pill); line-height:var(--fan-metadata-leading); }
 .openPassport svg { position:absolute; right:16px; top:50%; width:18px; height:18px; transform:translateY(-50%); }

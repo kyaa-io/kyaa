@@ -67,12 +67,24 @@ it("does not load private Wave lives or cheers into the server payload", async (
   expect(readPublicCheerEvent).not.toHaveBeenCalled();
 });
 
-it("opens the meeting homes and the sign-up without mounting the participant space, and the brand home on the bare address", async () => {
+it("keeps round 1 out of search and link previews, and lets search find round 2", async () => {
+  const { generateMetadata } = await import("./page");
+  const one = await generateMetadata({ params: Promise.resolve({ slug: "kyaa-wave-fanpage" }), searchParams: Promise.resolve({ locale: "ko", round: "1" }) });
+  expect(one.robots).toEqual({ index: false, follow: false });
+  expect(JSON.stringify(one)).not.toContain("openGraph");
+  const two = await generateMetadata({ params: Promise.resolve({ slug: "kyaa-wave-fanpage" }), searchParams: Promise.resolve({ locale: "ko", round: "2" }) });
+  expect(two.robots).toMatchObject({ index: true });
+});
+
+it("opens round 2 and the sign-up to everyone, round 1 to its participants only, and the brand home on the bare address", async () => {
   mocks.listPrimaryLives.mockClear();
   mocks.findNotice.mockClear(); mocks.formState.mockClear();
+  // Round 1 (12/23: a private event) stays on its address behind the check-in boundary; the home itself is the boundary's only child.
   const one = await CelebrityPage({ params: Promise.resolve({ slug: "kyaa-wave-fanpage" }), searchParams: Promise.resolve({ locale: "ko", round: "1" }) });
-  expect(one.type.name).toBe("WaveMeetingHome");
-  expect(one.props).toMatchObject({ locale: "ko", round: 1, participation: false });
+  expect(one.type.name).toBe("WaveAccessBoundary");
+  expect(one.props).toMatchObject({ locale: "ko", stay: true });
+  expect(one.props.children.type.name).toBe("WaveMeetingHome");
+  expect(one.props.children.props).toMatchObject({ locale: "ko", round: 1, participation: false });
   expect(mocks.findNotice).not.toHaveBeenCalled();
   mocks.findNotice.mockResolvedValueOnce({ slug: "kyaa-wave-volunteer-2" });
   mocks.formState.mockResolvedValueOnce("open");

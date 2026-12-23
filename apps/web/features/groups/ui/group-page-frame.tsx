@@ -82,9 +82,11 @@ export function GroupPageHead() {
   // 모임 기록이 없는 크리에이터 페이지(kyaa wave 브랜드 홈: groups/resolve 가 GROUPS_NOT_FOUND)는 '팬 N'을 그 페이지 좋아요 수(같은 뜻)로 읽는다. 없으면 로딩 자리가 끝나지 않았다.
   const noPage = !g.loading && !g.page && Boolean(g.celebrity);
   const pageFans = useCommunityResource(noPage && g.celebrity ? `/api/celebrities/${encodeURIComponent(g.celebrity.slug)}/fans?locale=${toContentLocale(g.locale)}` : null, parseFans);
-  const memberCount = g.page?.kind === "fan" && g.page.likeCount !== undefined ? g.page.likeCount : g.page?.memberCount ?? (noPage && pageFans.state.status === "ready" ? pageFans.state.data.likeCount : undefined);
+  // 그 좋아요 수를 읽지 못하면 팬 수 칸을 비운다(null). 실패가 뼈대로 남지 않게 한다.
+  const pageFansCount = pageFans.state.status === "ready" ? pageFans.state.data.likeCount : pageFans.state.status === "error" ? null : undefined;
+  const memberCount = g.page?.kind === "fan" && g.page.likeCount !== undefined ? g.page.likeCount : g.page?.memberCount ?? (noPage ? pageFansCount : undefined);
   const fanNavigation = usesFanPageNavigation(g.kind, g.routeSlug ?? g.page?.slug);
-  const stats = <GroupPresence linkMembers={fanNavigation} pageId={g.loading ? null : g.page?.id ?? null} locale={g.locale} member={Boolean(g.membership)} memberCount={memberCount} challengeSlug={g.kind === "fan" ? g.celebrity?.slug : undefined} />;
+  const stats = <GroupPresence linkMembers={fanNavigation} pageId={g.loading ? null : g.page?.id ?? null} locale={g.locale} member={Boolean(g.membership)} memberCount={memberCount} challengeSlug={g.kind === "fan" ? g.celebrity?.slug : undefined} noPage={noPage} />;
   const waitingForCreator = g.page?.kind === "fan" && !g.celebrity;
   if (!name || !g.kind || waitingForCreator) return <FanPageHeaderSkeleton stats={stats} tabs={tabs} />;
   // 팬이 신청해 연 크리에이터 페이지(Unverified): kyaa official 표시 대신 '팬이 만든 페이지(비공식)'.
