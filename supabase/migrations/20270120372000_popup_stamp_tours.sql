@@ -249,12 +249,13 @@ values ('fleno-holiday-2026', 'HOLIDAY POP-UP with 데패뉴',
   '2026-12-24 11:00+09', '2026-12-27 19:00+09', '2026-12-29', 'fleno-holiday-popup-2026',
   '/images/events/fleno-holiday-2026/poster-v1.webp', 'fleno');
 
-insert into public.popup_stamp_booths(tour_slug, position, brand_key, brand_name, brand_url, logo_url, page_slug) values
-  ('fleno-holiday-2026', 1, 'fleno', 'FLENO', 'https://www.fleno.co.kr/', '/images/events/fleno-holiday-2026/logo-fleno-v1.svg', 'fleno'),
-  ('fleno-holiday-2026', 2, 'lunecave', 'LUNECAVE', 'https://shopping.naver.com/window-products/designer/11962025083', '/images/events/fleno-holiday-2026/logo-lunecave-v1.png', null),
-  ('fleno-holiday-2026', 3, 'le-yiel', 'Le yiel', 'https://m.leyiel.com/', '/images/events/fleno-holiday-2026/logo-le-yiel-v1.svg', null),
-  ('fleno-holiday-2026', 4, 'f8ke-chemical-club', 'F8KE CHEMICAL CLUB', 'https://www.f8kechemicalclub.com/', '/images/events/fleno-holiday-2026/logo-f8ke-chemical-club-v1.svg', null),
-  ('fleno-holiday-2026', 5, 'tose', 'TOSE', 'https://www.thetose.com/', '/images/events/fleno-holiday-2026/logo-tose-v1.svg', null);
+-- 코드는 인쇄 포스터와 같게 고정(사용자 12/23 '실제 코드도 우리가 정하고 인쇄부터'). 다음 투어는 기본값 popup_stamp_new_code() 사용.
+insert into public.popup_stamp_booths(tour_slug, position, brand_key, brand_name, brand_url, logo_url, page_slug, code) values
+  ('fleno-holiday-2026', 1, 'fleno', 'FLENO', 'https://www.fleno.co.kr/', '/images/events/fleno-holiday-2026/logo-fleno-v1.svg', 'fleno', 'KXKU'),
+  ('fleno-holiday-2026', 2, 'lunecave', 'LUNECAVE', 'https://shopping.naver.com/window-products/designer/11962025083', '/images/events/fleno-holiday-2026/logo-lunecave-v1.png', null, 'RSCY'),
+  ('fleno-holiday-2026', 3, 'le-yiel', 'Le yiel', 'https://m.leyiel.com/', '/images/events/fleno-holiday-2026/logo-le-yiel-v1.svg', null, 'M6C2'),
+  ('fleno-holiday-2026', 4, 'f8ke-chemical-club', 'F8KE CHEMICAL CLUB', 'https://www.f8kechemicalclub.com/', '/images/events/fleno-holiday-2026/logo-f8ke-chemical-club-v1.svg', null, 'P3PT'),
+  ('fleno-holiday-2026', 5, 'tose', 'TOSE', 'https://www.thetose.com/', '/images/events/fleno-holiday-2026/logo-tose-v1.svg', null, 'XD79');
 
 insert into public.popup_stamp_prizes(tour_slug, position, brand_key, item_name, quantity, image_url, product_url) values
   ('fleno-holiday-2026', 1, 'fleno', 'Basic Logo T-shirt', 2, null,
