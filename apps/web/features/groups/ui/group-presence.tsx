@@ -28,8 +28,10 @@ function VisitMetrics({data,locale}:{data:{onlineCount:number;todayCount:number}
 }
 
 /** 머리의 수치 한 줄(261107-2 U1, FB-1129): `팬 123 · 지금 접속 4 · 오늘 방문 31 · 찐팬 100 도전 중 1/100`. 팬 수는 늘 첫 값이고 같은 수를 머리의 다른 곳에 다시 적지 않는다.
- * 0인 접속·방문은 그리지 않는다. 한 줄 24px에서 시작하고 좁으면 값이 통째로 다음 줄로 내려간다. */
-export function GroupPresence({pageId,locale,member=false,mode="compact",memberCount,challengeSlug,linkMembers=false}:{pageId:string|null;locale:AppLocale;member?:boolean;mode?:"hidden"|"compact";memberCount?:number;linkMembers?:boolean;/** 찐팬 100 챌린지 항목을 읽을 팬페이지(VISUAL-K ②). */challengeSlug?:string}){
+ * 0인 접속·방문은 그리지 않는다. 한 줄 24px에서 시작하고 좁으면 값이 통째로 다음 줄로 내려간다.
+ * `noPage`: 이 주소에는 모임 기록이 없어(kyaa wave 브랜드 홈: groups/resolve 404) 읽을 접속 현황이 없다. 뼈대 없이 팬 수만 그린다.
+ * `memberCount={null}`: 팬 수를 읽지 못했다. 그 칸을 뼈대로 두지 않고 비운다. */
+export function GroupPresence({pageId,locale,member=false,mode="compact",memberCount,challengeSlug,linkMembers=false,noPage=false}:{pageId:string|null;locale:AppLocale;member?:boolean;mode?:"hidden"|"compact";memberCount?:number|null;linkMembers?:boolean;/** 찐팬 100 챌린지 항목을 읽을 팬페이지(VISUAL-K ②). */challengeSlug?:string;noPage?:boolean}){
  const r=useGroupPresence(pageId,true,member),t=groupsCopy(locale),c=presenceCopy(locale);
  // 팬페이지면 연결 계정 닉네임 대신 그 페이지의 표시 이름(예: 엘리나)을 쓴다(11/13 감독).
  const group=useOptionalGroupPage(),pageName=group?.celebrity?.name;
@@ -38,9 +40,13 @@ export function GroupPresence({pageId,locale,member=false,mode="compact",memberC
  if((linkMembers||challengeSlug)&&group)membersHref=group.hrefFor('members');
  if(mode==='hidden')return null;
  const fanClass=`${styles.item} ${styles.fanCount}`;
- const fans=memberCount===undefined?<span className={styles.item}><FanSkeleton width={56} height={16}/></span>:membersHref&&group
+ const fans=memberCount===null?null:memberCount===undefined?<span className={styles.item}><FanSkeleton width={56} height={16}/></span>:membersHref&&group
   ?<Link className={`${fanClass} ${styles.fanLink}`} href={membersHref} scroll={false} title={membersAndRank[locale]} aria-current={group.activeTab==='members'?'page':undefined} onNavigate={()=>group.selectTab('members')} onPointerEnter={()=>group.preloadTab('members')} data-fan-count=''>{metric(locale,'fanCount',memberCount)}</Link>
   :<span className={fanClass} data-fan-count=''>{metric(locale,'fanCount',memberCount)}</span>;
+ if(!r.data&&noPage){
+  if(!fans&&!challengeSlug)return null;
+  return <section className={styles.line} aria-label={t.groups}>{fans}{challengeSlug&&<PageChallengeStat slug={challengeSlug} locale={locale} className={styles.item}/>}</section>;
+ }
  if(!r.data)return <section className={styles.line} aria-label={t.groups} aria-busy={r.error?undefined:true}>{fans}{r.error
   ?<span className={styles.error} role='status'><span className={styles.errorText}>{presenceUnavailableCopy[locale]}</span><button type='button' className={styles.retry} onClick={r.retry}>{t.retry}</button></span>
   :<><span className={styles.pending}><FanSkeleton width={72} height={16}/></span><FanSkeletonStatus locale={locale}/></>}</section>;
