@@ -203,6 +203,24 @@ describe("AccessibleOverlay history", () => {
     expect(window.history.state).toEqual({ page: "base" });
   });
 
+  it("puts the reader back where they were when the browser resets the scroll while undoing the entry", async () => {
+    const scrollTo = vi.fn();
+    Object.defineProperty(window, "scrollTo", { configurable: true, value: scrollTo });
+    let scrollY = 240;
+    Object.defineProperty(window, "scrollY", { configurable: true, get: () => scrollY });
+    // Safari restores the 0 it saved with the entry when the entry is traversed.
+    const safariReset = () => { scrollY = 0; };
+    window.addEventListener("popstate", safariReset);
+    render(<Single />);
+    fireEvent.click(screen.getByRole("button", { name: "Open language" }));
+    await screen.findByRole("dialog", { name: "Language" });
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(window.history.state).toEqual({ page: "base" }));
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(0, 240));
+    window.removeEventListener("popstate", safariReset);
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
+  });
+
   it("removes its history entry when closed another way", async () => {
     render(<Single />);
     fireEvent.click(screen.getByRole("button", { name: "Open language" }));

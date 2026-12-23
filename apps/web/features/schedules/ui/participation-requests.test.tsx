@@ -13,7 +13,7 @@ it("keeps request history inside fan navigation with one-line empty lists", asyn
   const english = await screen.findByRole("option", { name: "English" });
   fireEvent.pointerDown(english, { button: 0, pointerType: "mouse" });
   fireEvent.click(english);
-  expect(push).toHaveBeenCalledWith("/my/requests?locale=en");
+  expect(push).toHaveBeenCalledWith("/my/requests?locale=en", { scroll: false });
   const main = screen.getByRole("main");
   expect(within(main).getByRole("heading", { level: 1, name: "내 신청 내역" })).toBeInTheDocument();
   expect(screen.getByRole("navigation", { name: "모바일 주요 메뉴" })).toBeInTheDocument();

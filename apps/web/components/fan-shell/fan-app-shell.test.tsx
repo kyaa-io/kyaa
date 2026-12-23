@@ -185,7 +185,7 @@ describe("fan app shell navigation", () => {
     const english = await screen.findByRole("option", { name: "English" });
     fireEvent.pointerDown(english, { button: 0, pointerType: "mouse" });
     fireEvent.click(english);
-    expect(push).toHaveBeenCalledWith("/my/activity?kind=collection&locale=en");
+    expect(push).toHaveBeenCalledWith("/my/activity?kind=collection&locale=en", { scroll: false });
   });
 
   it.each([["ko", "알림"], ["en", "Notifications"], ["ja", "通知"]] as const)("makes notifications reachable from the %s header", (locale, label) => {
@@ -323,7 +323,7 @@ describe("persistent fan layout", () => {
     const english = await screen.findByRole("option", { name: "English" });
     fireEvent.pointerDown(english, { button: 0, pointerType: "mouse" });
     fireEvent.click(english);
-    expect(push).toHaveBeenCalledWith("/notices?locale=en&page=2#recent");
+    expect(push).toHaveBeenCalledWith("/notices?locale=en&page=2#recent", { scroll: false });
   });
 
   it("places the notification action inside the persistent header", () => {
