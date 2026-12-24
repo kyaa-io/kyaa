@@ -116,10 +116,10 @@ describe("canonical 03 guest home", () => {
   };
   const adBanner = { ...bannerFixture, id: "55555555-5555-4555-8555-555555555555", title: "광고", alt: "로컬바이브 광고", href: "https://example.com/localvibe", category: "ad" as const, placement: "home_mid" as const };
   const thinBanner = { ...bannerFixture, id: "44444444-4444-4444-8444-444444444444", title: "얇은 띠", placement: "home_below_board" as const };
-  it("draws the external ad (home_mid) between the hero and the ranking, then 홈배너1 under the ranking and the thin banner after it, in jjinfan100 mode", () => {
+  it("draws 홈배너1 under the ranking and the thin banner after it, and the home_mid ad under the notices and above the gallery, in jjinfan100 mode", () => {
     const hero = '[aria-labelledby="live-heading"]';
     const jjinfan = render(<GuestHome {...defaultProps} jjinfanGauge homeTop="jjinfan100" homeSlots={{ home_mid: adBanner, home_below_board: thinBanner }} />);
-    order(jjinfan.container, [hero, '[data-banner-size="mid"]', "#home-ranking", '[data-banner-slot="home_top"] [data-banner-slot="home-below-ranking"]', '[data-banner-size="thin"]']);
+    order(jjinfan.container, [hero, "#home-ranking", '[data-banner-slot="home_top"] [data-banner-slot="home-below-ranking"]', '[data-banner-size="thin"]', "[data-home-block=notices]", '[data-banner-size="home-mid"]', "[data-home-block=gallery]"]);
   });
   it("shows the moved ad once between the rankings and notices with its tracking ID and original link", () => {
     const { container } = render(<GuestHome {...defaultProps} homeSlots={{ home_below_board: { ...adBanner, placement: "home_below_board" } }} />);
@@ -134,7 +134,7 @@ describe("canonical 03 guest home", () => {
   });
   it("shows the ad as picture only with a top-right 광고 mark and +5 reward badge, a new-tab sponsored link and alt text", () => {
     const { container } = render(<AdRewardReleaseProvider enabled><GuestHome {...defaultProps} homeSlots={{ home_mid: adBanner }} /></AdRewardReleaseProvider>);
-    const strip = container.querySelector('[data-banner-size="mid"]')!;
+    const strip = container.querySelector('[data-banner-size="home-mid"]')!;
     const link = strip.querySelector("a")!;
     expect(link).toHaveAttribute("href", "https://example.com/localvibe");
     expect(link).toHaveAttribute("target", "_blank");
@@ -146,7 +146,7 @@ describe("canonical 03 guest home", () => {
   });
   it("draws nothing for the ad slot when empty, and the ranking follows the hero directly", () => {
     const jjinfan = render(<GuestHome {...defaultProps} jjinfanGauge homeTop="jjinfan100" />);
-    expect(jjinfan.container.querySelector('[data-banner-size="mid"]')).toBeNull();
+    expect(jjinfan.container.querySelector('[data-banner-size="home-mid"]')).toBeNull();
     expect(jjinfan.container.querySelector("[class*=midBanner]")).toBeNull();
     order(jjinfan.container, ['[aria-labelledby="live-heading"]', "#home-ranking", '[data-banner-slot="home_top"]']);
   });
@@ -157,7 +157,7 @@ describe("canonical 03 guest home", () => {
     withUnit.unmount();
     const external = render(<AdsenseUnitsProvider units={{ home_mid: "1234567890" }}><GuestHome {...defaultProps} homeSlots={{ home_mid: adBanner }} /></AdsenseUnitsProvider>);
     expect(external.container.querySelector("[data-adsense-placement]")).toBeNull();
-    expect(external.container.querySelector('[data-banner-size="mid"]')).not.toBeNull();
+    expect(external.container.querySelector('[data-banner-size="home-mid"]')).not.toBeNull();
     external.unmount();
     const unset = render(<AdsenseUnitsProvider units={null}><GuestHome {...defaultProps} /></AdsenseUnitsProvider>);
     expect(unset.container.querySelector("[data-adsense-placement]")).toBeNull();
