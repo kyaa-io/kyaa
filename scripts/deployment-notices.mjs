@@ -130,6 +130,12 @@ export function noticeImages(notes) {
 }
 
 const LOCAL_CAPTURE_MODES = ['login', 'guest']; // LOCAL_GUEST_CAPTURE
+// 캡처 영수증 주소의 쿼리는 공개 화면을 고르는 값(tab·section·locale 등)만 허용한다. 비밀·식별자 이름이거나 긴 토큰·메일·JWT 꼴 값이면 거부한다.
+const SENSITIVE_QUERY_NAME = /token|secret|passw|auth|session|code|key|sig|jwt|email|phone|user|member|account|uid|otp|ticket|credential/i;
+const SENSITIVE_QUERY_VALUE = /@|^eyJ|^[A-Za-z0-9_-]{24,}$/;
+function captureQueryAllowed(search) {
+  return [...new URLSearchParams(search)].every(([name, value]) => !SENSITIVE_QUERY_NAME.test(name) && !SENSITIVE_QUERY_VALUE.test(value));
+}
 const disclosure = '예시 데이터로 만든 확인용 화면입니다.';
 const legacyDisclosure = '예시 데이터로 만든 로컬 화면입니다.';
 
@@ -157,7 +163,7 @@ export function checkNotes(base, head, pullRequest = false) {
       const address = new URL(meta.url);
       const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(address.hostname);
       const png = execFileSync(process.env.GIT_EXECUTABLE || 'git', ['show', head + ':' + path], {maxBuffer: 5_000_000});
-      if (!['https:', 'http:'].includes(address.protocol) || address.username || address.password || address.search || address.hash ||
+      if (!['https:', 'http:'].includes(address.protocol) || address.username || address.password || !captureQueryAllowed(address.search) || address.hash ||
           !LOCAL_CAPTURE_MODES.includes(meta.mode) || !['devshot', 'local-login'].includes(meta.tool) ||
           (meta.tool === 'devshot' && address.origin !== 'https://dev.kyaa.io') ||
           (meta.tool === 'local-login' && !loopback) ||

@@ -62,6 +62,9 @@ for (const { name, mode, url, disclosures, error } of [
   { name: 'requires disclosure for a guest capture', mode: 'guest', error: 'INVALID_CAPTURE_DISCLOSURE' },
   { name: 'rejects duplicate disclosure', mode: 'guest', disclosures: [localDisclosure, localDisclosure], error: 'INVALID_CAPTURE_DISCLOSURE' },
   { name: 'rejects a non-loopback guest capture', mode: 'guest', url: 'https://dev.kyaa.io/groups', disclosures: [localDisclosure], error: 'INVALID_CAPTURE_RECEIPT' },
+  { name: 'accepts a public screen address with a tab query', mode: 'guest', url: 'http://localhost:3000/groups?tab=board&section=media&locale=ko', disclosures: [localDisclosure] },
+  { name: 'rejects a capture address whose query carries a secret name', mode: 'guest', url: 'http://localhost:3000/groups?token=abc', disclosures: [localDisclosure], error: 'INVALID_CAPTURE_RECEIPT' },
+  { name: 'rejects a capture address whose query value looks like a credential', mode: 'guest', url: 'http://localhost:3000/groups?tab=eyJhbGciOiJIUzI1NiJ9', disclosures: [localDisclosure], error: 'INVALID_CAPTURE_RECEIPT' },
   { name: 'rejects an admin capture', mode: 'admin', disclosures: [localDisclosure], error: 'INVALID_CAPTURE_RECEIPT' },
 ]) {
   test(`CLI check ${name}`, () => {
