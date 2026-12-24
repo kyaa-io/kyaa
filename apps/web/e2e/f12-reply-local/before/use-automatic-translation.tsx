@@ -5,7 +5,7 @@ import { useByUsSession } from "@/components/byus-session-provider";
 import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import { translationSchema, type TargetType } from "@/features/fan-posts/domain/content";
-import { shouldOfferTranslation } from "@/features/content-safety/domain/translation-eligibility";
+import { shouldOfferTranslation } from "@/features/content-safety/domain/translation-eligibility-server";
 import styles from "@/features/content-safety/ui/content.module.css";
 
 type Target = { targetType: TargetType; targetId: string; sourceRevision: number };

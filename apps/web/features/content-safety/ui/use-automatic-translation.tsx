@@ -5,7 +5,7 @@ import { useByUsSession } from "@/components/byus-session-provider";
 import { contentCopy } from "@/i18n/catalogs/features__fan_posts__ui";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import { slotTranslationSchema, translationSchema, type TargetType } from "@/features/fan-posts/domain/content";
-import { shouldOfferTranslation } from "../domain/translation-eligibility";
+import { useTranslationOffers } from "./translation-detector";
 import { hasHangul, originalContentProps } from "@/i18n/hangul";
 import { OriginalMark } from "./original-mark";
 import styles from "./content.module.css";
@@ -88,7 +88,8 @@ export function useAutomaticTranslation({ texts, locale, target, enabled = true,
   const auth = useByUsAuth(), session = useByUsSession(), copy = contentCopy(locale);
   const identity = `${auth.authenticated}:${session.ownerId ?? auth.user?.id ?? "guest"}:${session.generation}`;
   const key = JSON.stringify([identity, locale, target ?? null, texts, personal]);
-  const eligible = useMemo(() => texts.some(text => shouldOfferTranslation(text, locale)), [texts, locale]);
+  const offers = useTranslationOffers(texts, locale);
+  const eligible = offers.includes(true);
   const ready = auth.ready && (!auth.authenticated || session.ready);
   const [element, observeElement] = useState<HTMLElement | null>(null);
   const [visibleFor, setVisibleFor] = useState<string | null>(null);
