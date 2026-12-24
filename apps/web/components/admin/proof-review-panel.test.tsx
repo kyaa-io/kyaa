@@ -71,6 +71,13 @@ describe("ProofReviewPanel", () => {
     expect(reason).toContain("게시물 주소로 내요");
   });
 
+  it.each([["ko", "KO"], ["en", "EN"], ["fr", "FR → EN"], [null, "KO"]])("tags a row of a %s member with %s so a reviewer knows the language of the preset reasons", async (applicantLocale, tag) => {
+    setup((url) => url.includes("proof-submissions") && !url.includes("/review")
+      ? { ok: true, status: 200, data: { submissions: [{ ...row, duplicateOf: [], suggestedKind: null, applicantLocale }] } } : null);
+    await screen.findByText("Ticket");
+    expect(document.querySelector("[data-applicant-locale]")!.textContent).toBe(tag);
+  });
+
   it("shows no suggestion when the kind fits, and a kind-free reason when none is known", async () => {
     setup((url) => url.includes("proof-submissions") && !url.includes("/review")
       ? { ok: true, status: 200, data: { submissions: [{ ...row, duplicateOf: [], suggestedKind: null, applicantLocale: "fr" }] } } : null);

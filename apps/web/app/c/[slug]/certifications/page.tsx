@@ -9,14 +9,14 @@ export default async function CertificationPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ locale?: string }>;
+  searchParams: Promise<{ locale?: string; tab?: string }>;
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const locale = parseAppLocale(query.locale);
   return (
     <FanAppFrame locale={locale} mainId="certification-list">
       <FanContentContainer as="main" id="certification-list" tabIndex={-1}>
-        <CertificationPanel slug={slug} locale={locale} initialTab="history" />
+        <CertificationPanel slug={slug} locale={locale} initialTab={query.tab === "missions" ? "missions" : "history"} />
       </FanContentContainer>
     </FanAppFrame>
   );
