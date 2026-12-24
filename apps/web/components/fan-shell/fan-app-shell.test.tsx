@@ -181,7 +181,7 @@ describe("fan app shell navigation", () => {
     pathname = "/my/activity";
     search = "kind=collection&locale=ko";
     render(<FanAppFrame locale="ko" currentPath="/my"><main>Activity</main></FanAppFrame>);
-    fireEvent.click(screen.getByRole("combobox", { name: "언어 선택, 현재 한국어" }));
+    fireEvent.click(await screen.findByRole("combobox", { name: "언어 선택, 현재 한국어" }));
     const english = await screen.findByRole("option", { name: "English" });
     fireEvent.pointerDown(english, { button: 0, pointerType: "mouse" });
     fireEvent.click(english);
@@ -193,7 +193,7 @@ describe("fan app shell navigation", () => {
     expect(within(screen.getByRole("banner")).getByRole("link", { name: label })).toHaveAttribute("href", `/notifications?locale=${locale}`);
   });
 
-  it("preserves non-locale query parameters in the rendered language action", () => {
+  it("preserves non-locale query parameters in the rendered language action", async () => {
     pathname = "/c/kara";
     search = "tab=benefits&locale=ko&source=home";
 
@@ -203,7 +203,7 @@ describe("fan app shell navigation", () => {
       </FanAppFrame>,
     );
 
-    const languageAction = screen.getByRole("combobox", { name: "언어 선택, 현재 한국어" });
+    const languageAction = await screen.findByRole("combobox", { name: "언어 선택, 현재 한국어" });
     expect(languageAction).toHaveValue("ko");
     expect(localeSwitchHref("/c/kara", "tab=benefits&locale=ko&source=home", "ja")).toBe("/c/kara?tab=benefits&locale=ja&source=home");
     expect(languageAction).toHaveAttribute("data-fan-language-action");
@@ -319,7 +319,7 @@ describe("persistent fan layout", () => {
     window.history.replaceState(null, "", "/notices?locale=ko&page=2#recent");
     view.rerender(<PersistentFanLayout><main /></PersistentFanLayout>);
 
-    fireEvent.click(screen.getByRole("combobox", { name: "언어 선택, 현재 한국어" }));
+    fireEvent.click(await screen.findByRole("combobox", { name: "언어 선택, 현재 한국어" }));
     const english = await screen.findByRole("option", { name: "English" });
     fireEvent.pointerDown(english, { button: 0, pointerType: "mouse" });
     fireEvent.click(english);

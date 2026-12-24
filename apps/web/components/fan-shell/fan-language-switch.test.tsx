@@ -18,7 +18,7 @@ describe("FanLanguageSwitch", () => {
       />,
     );
 
-    const trigger = screen.getByRole("combobox", { name: "언어 선택, 현재 한국어" });
+    const trigger = await screen.findByRole("combobox", { name: "언어 선택, 현재 한국어" });
     expect(trigger).toHaveValue("ko");
     fireEvent.click(trigger);
 
@@ -34,7 +34,7 @@ describe("FanLanguageSwitch", () => {
 
   it("closes with Escape and restores focus to the trigger", async () => {
     render(<FanLanguageSwitch locale="en" href="/live?locale=ko" />);
-    const trigger = screen.getByRole("combobox", { name: "Choose language, currently English" });
+    const trigger = await screen.findByRole("combobox", { name: "Choose language, currently English" });
 
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     const listbox = await screen.findByRole("listbox");

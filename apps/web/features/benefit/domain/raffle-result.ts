@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fulfillmentMethodSchema, fulfillmentStatusSchema } from "./fulfillment";
+import { fulfillmentMethodSchema, fulfillmentStatusSchema } from "./fulfillment-status";
 import { raffleFulfillmentPolicySchema } from "./raffle-fulfillment-policy";
 
 /** The one rule for a raffle item image: a site path or an https address with a lowercase host and a path. Admin saving and the fan result both use it. */

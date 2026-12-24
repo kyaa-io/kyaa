@@ -50,7 +50,8 @@ import {SourceStatePanel} from "./source-state-panel";
 import {GroupApplicationDialog} from "./group-application-dialog";
 const eventBoundaries = Object.values(pageLikeEventWindows).flatMap(({ from, to }) => [Date.parse(from), Date.parse(to)]).sort((a, b) => a - b);
 const parseChallenges=(value:unknown)=>activeJjinfanChallengesSchema.parse(value);
-export const seeAllLabel:Record<AppLocale,string>={ko:'전체 보기',get mn() { return this.en; }, en:'View all',ja:'すべて見る','zh-Hans':'查看全部','zh-Hant':'查看全部',es:'Ver todo',id:'Lihat semua',vi:'Xem tất cả',th:'ดูทั้งหมด',pt:'Ver tudo',fr:'Tout voir',ru:'Все страницы'};
+export { seeAllLabel } from './see-all-label';
+import { seeAllLabel } from './see-all-label';
 const resetFiltersLabel:Record<AppLocale,string>={ko:'필터 초기화',get mn() { return this.en; }, en:'Reset filters',ja:'フィルターをリセット','zh-Hans':'重置筛选','zh-Hant':'重設篩選',es:'Restablecer filtros',id:'Atur ulang filter',vi:'Đặt lại bộ lọc',th:'รีเซ็ตตัวกรอง',pt:'Redefinir filtros',fr:'Réinitialiser les filtres',ru:'Сбросить фильтры'};
 function DirectorySkeleton({label}:{label:string}) {
  return <FanSkeletonRows rows={6} variant="tile" ariaLabel={label} className={directoryStyles.list}/>;

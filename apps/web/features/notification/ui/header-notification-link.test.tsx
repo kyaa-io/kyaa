@@ -47,7 +47,7 @@ it("draws 99+ past 99 and no badge at 0, signed out or loading", () => {
   expect(screen.getByRole("button", { name: "알림" })).toHaveTextContent("");
 });
 
-it("the 4차 bell opens and closes the inbox panel, anchored on one ref for the bell's life", () => {
+it("the 4차 bell opens and closes the inbox panel, anchored on one ref for the bell's life", async () => {
   panel.calls.length = 0;
   state.resource = { state: { status: "ready", data: { unreadNotificationCount: 2 } } };
   render(<HeaderNotificationLink locale="ko" label="알림" />);
@@ -57,7 +57,8 @@ it("the 4차 bell opens and closes the inbox panel, anchored on one ref for the 
   expect(screen.queryByTestId("panel")).toBeNull();
   fireEvent.click(bell);
   expect(bell).toHaveAttribute("aria-expanded", "true");
-  expect(screen.getByTestId("panel")).toBeInTheDocument();
+  // The panel code is fetched on the first press, so it appears a moment later.
+  expect(await screen.findByTestId("panel")).toBeInTheDocument();
   expect((panel.calls.at(-1)!.anchor as { current: unknown }).current).toBe(bell);
   expect(new Set(panel.calls.map((call) => call.anchor)).size).toBe(1);
   fireEvent.click(bell);

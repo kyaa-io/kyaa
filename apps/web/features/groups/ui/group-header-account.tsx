@@ -4,6 +4,7 @@ import { dukjilText } from '@/features/dukjil/ui/dukjil-copy';
 import { useSelectedBias } from '@/features/selected-bias/ui/use-selected-bias';
 import { ownEmblem } from '@/features/selected-bias/ui/own-emblem';
 import { POINT_COIN_SRC } from '@/features/dukjil/ui/earn-badge';
+import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -14,7 +15,6 @@ import { Menu } from '@base-ui/react/menu';
 import { PencilHeaderIcon } from "@/components/fan-shell/pencil-header-icon";
 import type { Route } from 'next';
 import { APP_LOCALE_NATIVE_NAMES, type AppLocale } from '@/i18n/locales';
-import {GroupLanguageDialog} from './group-language-dialog';
 import { rememberOverlayTrigger } from '@/components/ui/overlay/focus-return';
 import { walletSchema } from '@/server/group-wallet/domain';
 import { z } from 'zod';
@@ -23,10 +23,8 @@ import { Avatar, AvatarPlaceholder } from '@/features/profile/ui/avatar';
 import { GROUP_WALLET_CHANGED_EVENT, useGroupRequest, useGroupResource } from './use-group-resource';
 import { walletCopy } from '@/features/group-wallet/ui/copy';
 import { groupsCopy } from './copy';
-import { ProfileConnectionPanel } from '@/features/group-social/profile-connection';
 import { profileConnectionCopy } from '@/features/group-social/profile-copy';
 import { LogoutConfirmDialog, logoutCopy } from '@/features/my/ui/my-logout';
-import { AccountSwitchDialog } from './account-switch-dialog';
 import { accountSwitchCopy } from '@/features/auth/client/account-switch-copy';
 import { settleAccountSwitch } from '@/features/auth/client/account-switch';
 import { useByUsAuth } from '@/features/auth/client/cognito-auth';
@@ -37,11 +35,17 @@ import { FanDot } from '@/components/fan-ui/fan-dot';
 import { FanIconButton } from '@/components/fan-ui/fan-icon-button';
 import { HeaderPopover } from '@/components/fan-ui/header-popover';
 import { useFanFinePointer } from '@/components/fan-ui/fan-tooltip';
-import { NotificationPreview } from '@/features/notification/ui/notification-inbox';
 import { inboxCopy } from '@/features/notification/ui/notification-inbox-copy';
 import { unreadLabel, useHeaderUnreadCount } from '@/features/notification/ui/header-notification-link';
 import { mobileSettingsCopy } from './mobile-settings-copy';
 import styles from './group-header-account.module.css';
+
+// Windows that open only after a menu item is pressed. They are not in the first HTML, so their code is fetched when first needed.
+const GroupLanguageDialog = dynamic(() => import('./group-language-dialog').then(module => module.GroupLanguageDialog), { ssr: false });
+const ProfileConnectionPanel = dynamic(() => import('@/features/group-social/profile-connection').then(module => module.ProfileConnectionPanel), { ssr: false });
+const AccountSwitchDialog = dynamic(() => import('./account-switch-dialog').then(module => module.AccountSwitchDialog), { ssr: false });
+const loadNotificationPreview = () => import('@/features/notification/ui/notification-inbox');
+const NotificationPreview = dynamic(() => loadNotificationPreview().then(module => module.NotificationPreview), { ssr: false });
 const parse=(value:unknown)=>walletSchema.parse(value);
 const parseProfile=(value:unknown)=>z.object({profile:z.object({nickname:z.string().nullable()})}).parse(value);
 export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,languageHref}:{locale:AppLocale;actions?:ReactNode;actionsAreIdentity?:boolean;languageHref:string}){
@@ -96,7 +100,7 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
           </Link>}
  </>;
  const closeSettings = () => setMobileOpen(false);
- const settingsButton = (props: Record<string, unknown>) => <FanIconButton ref={settingsTrigger} className={styles.mobileTrigger} aria-label={unreadLabel(locale, settingsLabel, unread)} {...props}>
+ const settingsButton = (props: Record<string, unknown>) => <FanIconButton ref={settingsTrigger} className={styles.mobileTrigger} onPointerEnter={() => void loadNotificationPreview()} onFocus={() => void loadNotificationPreview()} aria-label={unreadLabel(locale, settingsLabel, unread)} {...props}>
     <PencilHeaderIcon name="settings" size={20} />
     {unread > 0 && <FanDot className={styles.mobileUnread} />}
   </FanIconButton>;
