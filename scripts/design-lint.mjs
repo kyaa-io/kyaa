@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // 디자인 린트 이행 모드: "새로 생긴" 위반만 실패시키고, 기존 위반은 집계만 한다.
-//   node scripts/design-lint.mjs [--base <sha>] [--report <out.json>] [--all] [--update-baseline [--seed-rule <규칙>]]
+//   node scripts/design-lint.mjs [--base <sha>] [--report <out.json>] [--all] [--update-baseline [--seed-rule <규칙>] [--promote-rule <규칙>]]
 // 기본(scripts/design-lint-baseline.json 이 있을 때): 작업 트리 전체를 기준선 파일과 비교한다. 파일·규칙·선언 문장별 개수가 기준선보다 늘면 새 위반이다.
 // 기준선을 낮출 때: npm run design-lint -- --update-baseline  (줄거나 사라진 키만 반영한다. 올려야 하는 키가 있으면 올리지 않고 종료 코드 1)
 // 새로 만든 규칙의 기존 위반을 처음 한 번 동결할 때만 --seed-rule <규칙 ID> (기준선에 그 규칙이 이미 있으면 막힌다)
+// 집계만 하던 규칙을 막는 규칙으로 올릴 때 한 번만 --promote-rule <규칙 ID>: 그동안 막히지 않고 늘어난 값을 지금 값으로 다시 동결하고 기준선의 promoted 에 날짜를 적는다(이미 적힌 규칙은 막힌다)
+// 예외는 주석으로(이유·만료일 필수, scripts/design-lint-allow.mjs): /* design-lint-allow N27 until=2027-01-31: 이유 */ — 만료·이유 없음·쓸모없는 예외는 실패
 // --base <sha> 를 직접 주거나 기준선 파일이 없으면 예전 방식(기준 커밋과 변경된 파일만 비교)을 쓴다.
 // 종료 코드: 0 통과, 1 새 위반, 2 도구 오류(기준 커밋 없음, stylelint 실패 등. 조용히 통과시키지 않는다).
 // 비교 방식: 기준 커밋의 같은 파일과 작업 트리를 같은 규칙으로 린트하고 "규칙|선언 문장" 별 개수를 비교한다.
@@ -19,6 +21,7 @@ import { lowerOnlyFiles } from './ds-runtime-lint-guard.mjs';
 
 import { spacingEligible, scanSpacing } from "./design-lint-spacing.mjs";
 import { staleOutputs as staleTokenOutputs, STALE_HELP as TOKEN_HELP } from "./design-tokens.mjs";
+import { allowDeltas } from "./design-lint-allow.mjs";
 
 export const RULES = { N40: { sev: "fail", note: "간격 직접값 대신 DESIGN.md 간격 토큰을 사용한다" }, ...RULES_TCS, ...RULES_N };
 const SCRIPT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -117,6 +120,16 @@ export async function scanFile(stylelint, file, text) {
   return new Map();
 }
 
+// 예외 주석(design-lint-allow)이 덮는 위반을 뺀다. 이 파일의 모든 규칙(N 규칙 포함)을 한 번에 본다.
+async function applyAllows(stylelint, file, text, counts, out) {
+  if (!text.includes('design-lint-allow')) return counts;
+  const scanBoth = async (t) => { const m = lintable(file) ? await scanFile(stylelint, file, t) : new Map(); if (nEligible(file)) mergeInto(m, scanNFile(file, t)); return m; };
+  const { minus, problems } = await allowDeltas(scanBoth, file, text);
+  for (const [key, n] of minus) { const left = (counts.get(key) ?? 0) - n; if (left > 0) counts.set(key, left); else counts.delete(key); }
+  if (out) for (const p of problems) out.allowProblems.push({ file, ...p });
+  return counts;
+}
+
 const violation = (file, key, added) => {
   const id = ruleOf(key);
   const meta = RULES[id] ?? { sev: 'fail', note: '' };
@@ -146,7 +159,7 @@ const areaTally = (out, file, map) => {
 };
 
 // 기준선 파일 형식: { version, files: { 경로: { "규칙|세부": 개수 } } }. 정렬해서 저장해 줄어든 숫자만 diff 에 보인다.
-export function toBaselineJson(scanned) {
+export function toBaselineJson(scanned, promoted = null) {
   const files = {};
   for (const f of Object.keys(scanned).sort()) {
     const m = scanned[f];
@@ -155,13 +168,13 @@ export function toBaselineJson(scanned) {
   }
   const rules = {};
   for (const m of Object.values(files)) for (const [k, n] of Object.entries(m)) rules[ruleOf(k)] = (rules[ruleOf(k)] ?? 0) + n;
-  return { version: 1, rules: Object.fromEntries(Object.entries(rules).sort()), files };
+  return { version: 1, ...(promoted && Object.keys(promoted).length ? { promoted: Object.fromEntries(Object.entries(promoted).sort()) } : {}), rules: Object.fromEntries(Object.entries(rules).sort()), files };
 }
 
 const trackedFiles = () => [...new Set([...git(['ls-files', 'apps/web']).split('\n'), ...git(['ls-files', '--others', '--exclude-standard', 'apps/web']).split('\n')])].filter((f) => f && existsSync(resolve(ROOT, f)));
 const mergeInto = (target, extra) => { for (const [k, n] of extra) target.set(k, (target.get(k) ?? 0) + n); };
 
-async function scanTree(stylelint) {
+async function scanTree(stylelint, out = null) {
   const all = trackedFiles();
   const files = all.filter(lintable);
   const scanned = {};
@@ -170,14 +183,15 @@ async function scanTree(stylelint) {
   const texts = new Map();
   const read = (f) => { if (!texts.has(f)) texts.set(f, readFileSync(resolve(ROOT, f), 'utf8')); return texts.get(f); };
   for (const [f, m] of scanNAll(all, read)) { if (!scanned[f]) scanned[f] = new Map(); mergeInto(scanned[f], m); }
+  for (const f of Object.keys(scanned)) if (/\.(css|tsx?)$/.test(f)) await applyAllows(stylelint, f, read(f), scanned[f], out);
   return scanned;
 }
 
 export async function analyze({ base, all = false, baseline = null }) {
   const stylelint = (await import('stylelint')).default;
-  const out = { base, files: 0, newViolations: [], warnings: [], lowerable: [], existing: {}, rawButtons: {} };
+  const out = { base, files: 0, newViolations: [], warnings: [], lowerable: [], existing: {}, rawButtons: {}, allowProblems: [] };
   if (all || baseline) {
-    const scanned = await scanTree(stylelint);
+    const scanned = await scanTree(stylelint, out);
     out.files = Object.keys(scanned).length;
     for (const [f, m] of Object.entries(scanned)) {
       areaTally(out, f, m);
@@ -201,6 +215,8 @@ export async function analyze({ base, all = false, baseline = null }) {
     const oldText = baseText(base, renamedFrom.get(f) ?? f);
     const old = oldText == null || !lint ? new Map() : await scanFile(stylelint, f, oldText);
     if (nEligible(f)) { mergeInto(head, scanNFile(f, readFileSync(resolve(ROOT, f), 'utf8'))); if (oldText != null) mergeInto(old, scanNFile(f, oldText)); }
+    await applyAllows(stylelint, f, readFileSync(resolve(ROOT, f), 'utf8'), head, out);
+    if (oldText != null) await applyAllows(stylelint, f, oldText, old, null);
     areaTally(out, f, old);
     compare(f, head, old, out);
   }
@@ -221,8 +237,12 @@ async function main() {
   if (process.argv.includes('--update-baseline')) {
     const stylelint = (await import('stylelint')).default;
     const seedRules = process.argv.flatMap((a, i) => (a === '--seed-rule' ? [process.argv[i + 1]] : []));
+    const promoteRules = process.argv.flatMap((a, i) => (a === '--promote-rule' ? [process.argv[i + 1]] : []));
     const oldBaseline = existsSync(BASELINE_PATH) ? JSON.parse(readFileSync(BASELINE_PATH, 'utf8')) : null;
-    const lowered = lowerOnlyFiles(oldBaseline, await scanTree(stylelint), seedRules);
+    // 집계 → 막음 승격은 규칙마다 한 번뿐이다. 이미 promoted 에 적힌 규칙을 다시 올리려 하면 멈춘다(기준선을 다시 부풀리는 길이 되지 않게).
+    const again = promoteRules.filter((r) => oldBaseline?.promoted?.[r] || !RULES[r] || RULES[r].sev === 'count');
+    if (again.length) { console.error(`design-lint: --promote-rule 을 쓸 수 없다: ${again.join(', ')} (이미 승격했거나, 규칙 표에서 아직 집계(count)이거나, 없는 규칙)`); process.exit(1); }
+    const lowered = lowerOnlyFiles(oldBaseline, await scanTree(stylelint), seedRules, promoteRules);
     // 집계 전용 키(T7·T9·C8 등 경고만 하는 것)는 늘어도 실패하지 않으므로 낮추기를 막지 않는다. 기준선에는 낮아진 값만 쓰이고 올라간 값은 쓰이지 않는다.
     lowered.raised = lowered.raised.filter((r) => violation(r.file, r.key, 1).sev !== 'count');
     if (lowered.raised.length) {
@@ -230,7 +250,9 @@ async function main() {
       console.error('design-lint: 기준선은 줄이기만 한다. 새 위반은 토큰·공통 컴포넌트로 고친다. 새로 만든 규칙의 처음 동결만 --seed-rule <규칙 ID>.');
       process.exit(1);
     }
-    const json = toBaselineJson(Object.fromEntries(Object.entries(lowered.files).map(([f, m]) => [f, new Map(Object.entries(m))])));
+    const stamp = new Date().toISOString().slice(0, 10);
+    const promoted = { ...(oldBaseline?.promoted || {}), ...Object.fromEntries(promoteRules.map((r) => [r, stamp])) };
+    const json = toBaselineJson(Object.fromEntries(Object.entries(lowered.files).map(([f, m]) => [f, new Map(Object.entries(m))])), promoted);
     writeFileSync(BASELINE_PATH, JSON.stringify(json, null, 1) + '\n');
     console.log(`design-lint: baseline written ${BASELINE_PATH} (${Object.keys(json.files).length} files, ${lowered.lowered} keys lowered, never raised). per rule: ${JSON.stringify(json.rules)}`);
     return;
@@ -264,7 +286,9 @@ async function main() {
     console.error('design-lint: new violations found. Use the tokens in apps/web/app/globals.css and the shared components in apps/web/components/fan-ui. If a rule is wrong for this case, report it instead of editing the baseline.');
   }
   if (result.lowerable.length) console.warn(`::notice title=design-lint::기준선보다 줄어든 키 ${result.lowerable.length}개(${result.lowerable.slice(0, 3).map((l) => `${l.file} ${l.key} ${l.from}→${l.to}`).join(' · ')}${result.lowerable.length > 3 ? ' …' : ''}). 낮추려면 npm run design-lint -- --update-baseline 을 돌려 scripts/design-lint-baseline.json 을 같은 커밋에 넣는다. 줄이기만 하고 올릴 수 없다.`);
-  if (result.newViolations.length || hangul.length || staleTokens.length) process.exit(1);
+  for (const p of result.allowProblems) console.error(`::error file=${p.file},line=${p.line},title=design-lint::${p.text}`);
+  if (result.allowProblems.length) console.error('design-lint: 예외 주석은 "design-lint-allow <규칙> until=YYYY-MM-DD: 이유" 꼴이고 만료일은 최장 180일이다. 만료된 예외는 고치거나 기한을 새로 정한다(DESIGN.md 12절).');
+  if (result.newViolations.length || hangul.length || staleTokens.length || result.allowProblems.length) process.exit(1);
   console.log('design-lint: no new violations');
 }
 

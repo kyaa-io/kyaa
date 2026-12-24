@@ -279,8 +279,8 @@
   },
   {
    "id": "N15b",
-   "sev": "count",
-   "note": "fan-ui 밖 @base-ui/react 직접 사용·role=\"dialog\" 수동 마크업. 기존 사용처 치환 중이라 집계"
+   "sev": "fail",
+   "note": "fan-ui 밖 @base-ui/react 직접 사용·role=\"dialog\" 수동 마크업. 기존 사용처는 기준선에 동결(2026-12-24 집계 → 막음), 새로 늘면 실패"
   },
   {
    "id": "N16",
@@ -384,17 +384,17 @@
   },
   {
    "id": "N26",
-   "sev": "count",
+   "sev": "fail",
    "note": "box-shadow 는 none·var(--shadow-overlay)·포커스 링(블러 0)만. 카드·행·버튼 그림자 0(8장 ⑦)"
   },
   {
    "id": "N27",
-   "sev": "count",
+   "sev": "fail",
    "note": "border-radius 는 var(--radius-card|pill|media|small)·0·50%·inherit 만(8장 ④)"
   },
   {
    "id": "N28",
-   "sev": "count",
+   "sev": "fail",
    "note": "정적 글꼴 Pretendard UI 참조 금지. 굵기 토큰을 쓴다(8장 ③)"
   },
   {

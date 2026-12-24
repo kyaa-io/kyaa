@@ -1,0 +1,328 @@
+{
+ "version": 1,
+ "note": "실제 렌더 검사(render-lint) 설정. 화면을 실제로 그려 위치·크기를 잰다. 값의 근거는 DESIGN.md `# 현재 기준` 2절(간격)·5-3(이미지 비율)·6절(크기·카드 안 행동). 새 위반만 실패(기준선 render-lint-baseline.json 은 줄이기만). 의도한 예외는 allow 에 이유(reason)와 만료일(until, 최장 180일)과 함께 적는다. 공통 부품(shared)만 고친 작업은 대표 화면(sharedScreens)만 연다. 찾을 수 없음·빈 화면·로그인으로 튕긴 화면은 재지 않고 못 잰 것으로 남긴다(위반 0건과 다르다).",
+ "widths": [
+  390,
+  768,
+  1440
+ ],
+ "baseline": "render-lint-baseline.json",
+ "shared": [
+  "apps/web/app/globals.css",
+  "apps/web/app/layout.tsx",
+  "apps/web/components/fan-ui/",
+  "apps/web/components/fan-shell/",
+  "apps/web/i18n/source-messages.json",
+  "scripts/ds-runtime-lint",
+  "render-lint.config.json"
+ ],
+ "sharedScreens": [
+  "home",
+  "login",
+  "popup-stamp",
+  "passports",
+  "community",
+  "events"
+ ],
+ "notFound": {
+  "text": [
+   "페이지를 찾을 수 없어요"
+  ]
+ },
+ "authRedirect": [
+  "/login"
+ ],
+ "errorText": [
+  "불러오지 못했어요"
+ ],
+ "roles": {
+  "container": "[data-fan-surface-card], [role=\"dialog\"], form",
+  "card": "[data-fan-surface-card]",
+  "action": "[data-fan-action], [data-fan-action-status]",
+  "primary": "[data-fan-action-emphasis=\"primary\"]",
+  "heading": "h1, h2, h3, h4, [data-fan-heading]",
+  "body": "p, li, dd",
+  "ignore": "[data-art], nextjs-portal, [data-fan-toast-viewport], [data-nextjs-dev-overlay]"
+ },
+ "rules": {
+  "cta-align": {
+   "maxOffset": 2
+  },
+  "cta-gap": {
+   "min": "var(--space-4)",
+   "minSmall": "var(--space-2)"
+  },
+  "touch-size": {
+   "min": "var(--min-target)"
+  },
+  "overflow": {},
+  "image-ratio": {
+   "tolerance": 0.03
+  },
+  "type-hierarchy": {},
+  "card-row": {
+   "tolerance": 1
+  }
+ },
+ "imageRoles": [
+  {
+   "name": "글 행 썸네일(5-3)",
+   "selector": "[data-fan-post-thumb]",
+   "ratio": "4:3"
+  }
+ ],
+ "screens": [
+  {
+   "id": "popup-stamp-complete",
+   "path": "/events/popup/fleno-holiday-2026",
+   "label": "팝업 스탬프(다 모아 응모 완료)",
+   "auth": "session",
+   "sources": [
+    "apps/web/app/events/popup/",
+    "apps/web/features/popup-stamp/"
+   ],
+   "waitFor": "[data-fan-action-status]",
+   "expect": "[data-fan-action-status]",
+   "mock": [
+    {
+     "url": "**/api/events/popup/fleno-holiday-2026",
+     "method": "GET",
+     "file": "render-lint/fixtures/popup-stamp-complete.json"
+    }
+   ]
+  },
+  {
+   "id": "popup-stamp",
+   "path": "/events/popup/fleno-holiday-2026",
+   "label": "팝업 스탬프(비로그인)",
+   "sources": [
+    "apps/web/app/events/popup/",
+    "apps/web/features/popup-stamp/"
+   ]
+  },
+  {
+   "id": "home",
+   "path": "/",
+   "label": "홈",
+   "sources": [
+    "apps/web/app/page.tsx",
+    "apps/web/features/home/"
+   ],
+   "strict": true
+  },
+  {
+   "id": "groups",
+   "path": "/pages/groups",
+   "label": "모임",
+   "sources": [
+    "apps/web/app/pages/",
+    "apps/web/features/groups/",
+    "apps/web/features/group-"
+   ]
+  },
+  {
+   "id": "fanpage",
+   "path": [
+    "/yuna",
+    "/elina",
+    "/changha"
+   ],
+   "label": "팬페이지 홈",
+   "sources": [
+    "apps/web/app/[slug]/",
+    "apps/web/features/fanpage/",
+    "apps/web/features/creator/",
+    "apps/web/features/fan-posts/"
+   ]
+  },
+  {
+   "id": "benefits",
+   "path": "/benefits",
+   "label": "굿즈·덕질",
+   "sources": [
+    "apps/web/app/benefits/",
+    "apps/web/features/benefit/",
+    "apps/web/features/dukjil/"
+   ]
+  },
+  {
+   "id": "chemi",
+   "path": "/chemi",
+   "label": "케미",
+   "sources": [
+    "apps/web/app/chemi/",
+    "apps/web/features/chemi/"
+   ]
+  },
+  {
+   "id": "my",
+   "path": "/my",
+   "label": "MY",
+   "sources": [
+    "apps/web/app/my/",
+    "apps/web/features/my/",
+    "apps/web/features/profile/"
+   ]
+  },
+  {
+   "id": "passports",
+   "path": "/passports",
+   "label": "패스포트",
+   "sources": [
+    "apps/web/app/passports/",
+    "apps/web/features/passport/"
+   ]
+  },
+  {
+   "id": "rankings",
+   "path": "/rankings",
+   "label": "랭킹",
+   "sources": [
+    "apps/web/app/rankings/",
+    "apps/web/features/rankings/"
+   ]
+  },
+  {
+   "id": "login",
+   "path": "/login",
+   "label": "로그인",
+   "sources": [
+    "apps/web/app/login/",
+    "apps/web/features/auth/"
+   ],
+   "strict": true
+  },
+  {
+   "id": "community",
+   "path": "/community",
+   "label": "커뮤니티",
+   "sources": [
+    "apps/web/app/community/",
+    "apps/web/features/community/"
+   ]
+  },
+  {
+   "id": "events",
+   "path": "/events",
+   "label": "이벤트",
+   "sources": [
+    "apps/web/app/events/",
+    "apps/web/features/past-events/"
+   ]
+  },
+  {
+   "id": "gallery",
+   "path": "/gallery",
+   "label": "갤러리",
+   "sources": [
+    "apps/web/app/gallery/",
+    "apps/web/features/media/"
+   ]
+  },
+  {
+   "id": "shorts",
+   "path": "/shorts",
+   "label": "숏폼",
+   "sources": [
+    "apps/web/app/shorts/"
+   ]
+  },
+  {
+   "id": "notices",
+   "path": "/notices",
+   "label": "공지",
+   "sources": [
+    "apps/web/app/notices/",
+    "apps/web/features/notice/"
+   ]
+  },
+  {
+   "id": "celebrities",
+   "path": "/celebrities",
+   "label": "아티스트",
+   "sources": [
+    "apps/web/app/celebrities/"
+   ]
+  },
+  {
+   "id": "follow",
+   "path": "/follow",
+   "label": "팔로우",
+   "sources": [
+    "apps/web/app/follow/",
+    "apps/web/features/community-stamps/"
+   ]
+  },
+  {
+   "id": "guide",
+   "path": "/guide",
+   "label": "가이드",
+   "sources": [
+    "apps/web/app/guide/",
+    "apps/web/features/dukjil-guide/"
+   ]
+  },
+  {
+   "id": "pricing",
+   "path": "/pricing",
+   "label": "요금",
+   "sources": [
+    "apps/web/app/pricing/"
+   ]
+  },
+  {
+   "id": "about",
+   "path": "/about",
+   "label": "소개",
+   "sources": [
+    "apps/web/app/about/"
+   ]
+  },
+  {
+   "id": "notifications",
+   "path": "/notifications",
+   "label": "알림",
+   "sources": [
+    "apps/web/app/notifications/",
+    "apps/web/features/notification/"
+   ]
+  },
+  {
+   "id": "my-session",
+   "path": "/my",
+   "label": "MY(로그인)",
+   "auth": "session",
+   "sources": [
+    "apps/web/app/my/",
+    "apps/web/features/my/",
+    "apps/web/features/profile/"
+   ]
+  },
+  {
+   "id": "onboarding",
+   "path": "/onboarding",
+   "label": "가입 안내",
+   "sources": [
+    "apps/web/app/onboarding/",
+    "apps/web/features/onboarding/"
+   ]
+  },
+  {
+   "id": "donation-vote",
+   "path": "/events/donation-vote",
+   "label": "기부 투표 이벤트",
+   "sources": [
+    "apps/web/app/events/donation-vote/"
+   ]
+  },
+  {
+   "id": "terms",
+   "path": "/terms",
+   "label": "약관",
+   "sources": [
+    "apps/web/app/terms/"
+   ]
+  }
+ ],
+ "allow": []
+}

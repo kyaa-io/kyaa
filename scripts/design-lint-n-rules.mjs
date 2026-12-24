@@ -26,14 +26,15 @@ export const RULES_N = {
   N15: { sev: 'fail', note: '모달·드롭다운·툴팁·팝오버 라이브러리(@radix-ui, @base-ui)와 수동 role="dialog" 는 components/fan-ui 안에서만' },
   N16: { sev: 'fail', note: 'Motion·lottie 는 허용 파일(fan-dialog, fan-route-transition, reward-*, attendance-*, stamps/*, stamp-press, fan-motion-icon, point-reward-burst)에서만' },
   // 2026-11-09 브리프 v1.1(DESIGN.md §5). N21~N25 는 fail(새 파일·늘어난 개수), N26~N28 은 집계.
+  // 2026-12-24(사용자 "디자인 시스템 완전 빡세게"): N26~N28 을 집계에서 막음으로 올렸다. 기존 값은 기준선에 동결(promoted), 새로 늘면 실패. 오탐은 예외 주석(이유·만료일)으로.
   N21: { sev: 'fail', note: '화면 파일(page.tsx·*-screen.tsx)의 1단계 <section> 은 data-block 이 있어야 한다(첫 뷰포트 블록 수 측정 R2)' },
   N22: { sev: 'fail', note: '목록 행(<li>)은 data-row 를 단다. FanRow 를 감싸면 FanRow 가 단다(R5)' },
   N23: { sev: 'fail', note: '상대 시간(formatRelativeTime·RelativeTime)과 dateStyle: "medium" 금지. 날짜는 2형식(11. 08. 13:47 / 2026.11.08) (8장 ⑨)' },
   N24: { sev: 'fail', note: '버튼 안 화살표(trailingIcon={<ArrowRight) 금지. 이동은 FanRow 의 › 만(R16)' },
   N25: { sev: 'fail', note: 'lucide-react 는 components/fan-ui(FanIcon) 안에서만 가져오고 strokeWidth 는 1.5 만(8장 ⑫)' },
-  N26: { sev: 'count', note: 'box-shadow 는 none·var(--shadow-overlay)·포커스 링(블러 0)만. 카드·행·버튼 그림자 0(8장 ⑦)' },
-  N27: { sev: 'count', note: 'border-radius 는 var(--radius-card|pill|media|small)·0·50%·inherit 만(8장 ④)' },
-  N28: { sev: 'count', note: '정적 글꼴 Pretendard UI 참조 금지. 굵기 토큰을 쓴다(8장 ③)' },
+  N26: { sev: 'fail', note: 'box-shadow 는 none·var(--shadow-overlay)·포커스 링(블러 0)만. 카드·행·버튼 그림자 0(8장 ⑦)' },
+  N27: { sev: 'fail', note: 'border-radius 는 var(--radius-card|pill|media|small)·0·50%·inherit 만(8장 ④)' },
+  N28: { sev: 'fail', note: '정적 글꼴 Pretendard UI 참조 금지. 굵기 토큰을 쓴다(8장 ③)' },
   // 2026-11-08 H6(사용자 지시): 강조색은 kyaa 핑크 1색, 보라는 로고 아트에만, 짙은 회색 채움 캡슐 금지.
   N29: { sev: 'fail', note: 'CSS·TSX 의 보라 색상값(hex·rgb·hsl·oklch, 색상 250~320°·채도 10% 이상) 금지. 강조색은 var(--color-accent*) 핑크 1색. 로고·그림 아트 파일만 허용(H6)' },
   N31: { sev: 'fail', note: '섹션 제목과 같은 헤더의 더보기·전체보기 행동은 글자 링크 + 글자 ›. 같은 파일의 함수·변수로 분리된 머리 행동도 검사한다. CTA·카드 전체 링크·목록 행·양식 단계·모달 열기는 제외한다' },

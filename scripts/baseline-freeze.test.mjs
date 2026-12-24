@@ -85,3 +85,15 @@ test('기준 값을 받았는데 로컬에 없어도 HEAD 가 main 끝이 아니
   assert.equal(r.status, 1);
   assert.match(r.stdout, new RegExp(`기준 ${mb.slice(0, 12)}`));
 });
+
+test('집계에서 막음으로 이번에 올린 규칙(promoted 에 새로 적힌 것)만 한 번 다시 동결할 수 있다', async () => {
+  const { designRaised } = await import('./baseline-freeze.mjs');
+  const base = { rules: { N27: 1, D3: 1 }, files: { 'a.css': { 'N27|border-radius: 4px': 1, 'D3|border-radius: 4px': 1 } } };
+  const raised = { rules: { N27: 2, D3: 1 }, files: { 'a.css': { 'N27|border-radius: 4px': 2, 'D3|border-radius: 4px': 1 } } };
+  assert.equal(designRaised(base, raised).length, 1, '표시 없이 올리면 막는다');
+  assert.equal(designRaised(base, { ...raised, promoted: { N27: '2026-12-24' } }).length, 0, '이번에 승격한 규칙은 허용');
+  assert.equal(designRaised({ ...base, promoted: { N27: '2026-12-24' } }, { ...raised, promoted: { N27: '2026-12-24' } }).length, 1, '이미 승격했던 규칙은 다시 올릴 수 없다');
+  const other = { ...raised, promoted: { N27: '2026-12-24' }, files: { 'a.css': { 'N27|border-radius: 4px': 2, 'D3|border-radius: 4px': 2 } } };
+  assert.deepEqual(designRaised(base, other).map((r) => r.key.split('\u0000')[1]), ['D3|border-radius: 4px'], '승격하지 않은 규칙은 그대로 막는다');
+});
+
