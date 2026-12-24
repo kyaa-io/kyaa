@@ -198,6 +198,16 @@ const isFanSessionRoute = (input: RequestInfo | URL) => {
 const sentTheSentinel = (input: RequestInfo | URL, init?: RequestInit) => {
   try { return new Headers(init?.headers ?? (typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined)).get("authorization") === `Bearer ${FAN_SESSION_BEARER}`; } catch { return false; }
 };
+/** A call to a protected route of this site that carries a Privy token (not the cookie marker, not the email token). The sign-in routes are left out: they are what makes the account. */
+const sentAPrivyTokenToAProtectedRoute = (input: RequestInfo | URL, init?: RequestInit) => {
+  try {
+    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.href);
+    if (url.origin !== window.location.origin || !url.pathname.startsWith("/api/") || url.pathname.startsWith("/api/auth/")) return false;
+    const header = new Headers(init?.headers ?? (typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined)).get("authorization") ?? "";
+    const token = /^Bearer[ \t]+(\S+)$/i.exec(header.trim())?.[1];
+    return token !== undefined && token !== FAN_SESSION_BEARER && !token.startsWith("kyaa-email:");
+  } catch { return false; }
+};
 let restoreFetch: (() => void) | null = null;
 /**
  * The one place that notices a dead cookie. Every protected call goes through fetch, so a 401 to a request that carried the sentinel is seen
@@ -208,6 +218,8 @@ export function watchFanSessionLoss(getPrivyToken: () => Promise<string | null>,
   if (!restoreFetch) {
     const original = window.fetch;
     const watched: typeof fetch = async (input, init) => {
+      // A new member's account row does not exist until the sign-in synchronization ends: hold the call (bounded) instead of sending it into a 403.
+      if (recoveryContext && sentAPrivyTokenToAProtectedRoute(input, init)) await waitForFanAccount(recoveryContext.pid);
       const epoch = hintEpoch;
       const sentinel = sentTheSentinel(input, init);
       const response = await original.call(window, input, init);

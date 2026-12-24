@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearFanSession, FAN_ACCOUNT_WAIT_MS, FAN_SESSION_BEARER, FAN_SESSION_REQUEST_TIMEOUT_MS, readFanSessionHint, renewFanSession, RECHECK_AFTER_MS, waitForFanAccount } from "./fan-session";
+import { clearFanSession, FAN_ACCOUNT_WAIT_MS, FAN_SESSION_BEARER, FAN_SESSION_REQUEST_TIMEOUT_MS, readFanSessionHint, renewFanSession, RECHECK_AFTER_MS, waitForFanAccount, watchFanSessionLoss } from "./fan-session";
 const pid = "did:privy:fan";
 const hint = (at = Date.now()) => localStorage.setItem("kyaa:fan-session", JSON.stringify({ pid, exp: Date.now() + 3600_000, at }));
 const fetcher = vi.fn();
@@ -238,5 +238,27 @@ describe("waiting for a new member's account row (2026-12-24 user_missing burst)
   });
   it("keeps the wait shorter than the token deadline of public reads", () => {
     expect(FAN_ACCOUNT_WAIT_MS).toBeLessThan(5_000);
+  });
+  it("holds fetches that carry a Privy token to protected routes while the account is missing, and sends them once the session exists", async () => {
+    const owner = "did:privy:burst-fetch";
+    fetcher.mockImplementationOnce(async () => missing());
+    await renewFanSession(async () => "privy", owner);
+    const stop = watchFanSessionLoss(async () => "privy", owner);
+    try {
+      fetcher.mockClear(); fetcher.mockImplementation(async () => Response.json({}));
+      const held = Array.from({ length: 19 }, (_, index) => window.fetch(`/api/me/route-${index}`, { headers: { authorization: "Bearer privy" } }));
+      // The sign-in routes, the cookie marker, the email token, other sites and public calls without a token are never held.
+      await window.fetch("/api/auth/session", { method: "POST", headers: { authorization: "Bearer privy" } });
+      await window.fetch("/api/me/summary", { headers: { authorization: `Bearer ${FAN_SESSION_BEARER}` } });
+      await window.fetch("/api/me/summary", { headers: { authorization: "Bearer kyaa-email:abc" } });
+      await window.fetch("/api/public/banner-slots");
+      await window.fetch("https://example.com/api/me/summary", { headers: { authorization: "Bearer privy" } });
+      expect(fetcher).toHaveBeenCalledTimes(5);
+      fetcher.mockClear();
+      localStorage.setItem("kyaa:fan-session", JSON.stringify({ pid: owner, exp: Date.now() + 3600_000, at: Date.now() }));
+      window.dispatchEvent(new Event("kyaa:fan-session-changed"));
+      await Promise.all(held);
+      expect(fetcher).toHaveBeenCalledTimes(19);
+    } finally { stop(); }
   });
 });
