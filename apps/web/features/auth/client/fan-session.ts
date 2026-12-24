@@ -35,8 +35,14 @@ let activePid: string | null = null;
 let unavailablePid: string | null = null;
 let pendingFetch: { operation: Promise<unknown>; abort: () => void } | null = null;
 let running: Promise<void> | null = null;
+/** What the server last said about this Privy user's account when asked with the Privy token. `missing`: it has no account row yet (new member). */
+let accountAnswer: { pid: string; missing: boolean } | null = null;
+/** The Privy user whose account wait ran out once: later calls go on at once instead of waiting again. */
+let accountWaitGaveUp: string | null = null;
+const ACCOUNT_ANSWERED_EVENT = "kyaa:fan-account-answered";
 async function exchange(token: string, pid: string, ownerGeneration: number, preserveHintOnUnauthorized = false): Promise<boolean> {
   if (generation !== ownerGeneration) return false;
+  let missing = false;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FAN_SESSION_REQUEST_TIMEOUT_MS);
   const operation = (async () => {
@@ -51,6 +57,7 @@ async function exchange(token: string, pid: string, ownerGeneration: number, pre
       }
       writeHint(null);
       if (body.session === false && body.reason === "account_missing" && token !== FAN_SESSION_BEARER) {
+        missing = true;
         window.dispatchEvent(new CustomEvent("kyaa:fan-account-missing", { detail: pid }));
       }
     } else if (response.status === 401 || response.status === 403) {
@@ -69,7 +76,44 @@ async function exchange(token: string, pid: string, ownerGeneration: number, pre
   })();
   const entry = { operation, abort: () => controller.abort() };
   pendingFetch = entry;
-  try { return await operation; } finally { clearTimeout(timer); if (pendingFetch === entry) pendingFetch = null; }
+  try { return await operation; } finally {
+    clearTimeout(timer);
+    if (pendingFetch === entry) pendingFetch = null;
+    if (token !== FAN_SESSION_BEARER && generation === ownerGeneration) {
+      accountAnswer = { pid, missing };
+      window.dispatchEvent(new Event(ACCOUNT_ANSWERED_EVENT));
+    }
+  }
+}
+/**
+ * How long a protected call waits for a new member's account row. Shorter than the 5 s a public read gives its token
+ * (AUTH_TOKEN_DEADLINE_MS), so a read that also serves guests never fails because of this wait.
+ */
+export const FAN_ACCOUNT_WAIT_MS = 4_500;
+/**
+ * Protected calls of a Privy sign-in that has no server session yet wait here before they send: a new member's account row is made by the
+ * sign-in synchronization, and until it exists the server refuses the token with 403 (user_missing). Waits only while the server has said
+ * the account is missing, or has not answered the first exchange yet; returns at once for a member with a session, an unavailable
+ * account, or a server that answered anything else (privileged account, session issue switched off, failed request). Ends after
+ * `maxWaitMs` once per Privy user, and the call then goes on exactly as before.
+ */
+export function resetFanAccountWaitForTest(): void { accountAnswer = null; accountWaitGaveUp = null; }
+export function waitForFanAccount(pid: string, maxWaitMs = FAN_ACCOUNT_WAIT_MS): Promise<void> {
+  const settled = () => readFanSessionHint()?.pid === pid || unavailablePid === pid || accountWaitGaveUp === pid
+    || (accountAnswer?.pid === pid && !accountAnswer.missing);
+  if (settled()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      window.removeEventListener("kyaa:fan-session-changed", check);
+      window.removeEventListener(ACCOUNT_ANSWERED_EVENT, check);
+      resolve();
+    };
+    const check = () => { if (settled()) finish(); };
+    const timer = setTimeout(() => { accountWaitGaveUp = pid; finish(); }, maxWaitMs);
+    window.addEventListener("kyaa:fan-session-changed", check);
+    window.addEventListener(ACCOUNT_ANSWERED_EVENT, check);
+  });
 }
 /** Runs once per page entry. Cookie renewal never waits for Privy. Daily proof refresh runs afterwards. */
 export function renewFanSession(getPrivyToken: () => Promise<string | null>, pid: string): Promise<void> {
@@ -182,6 +226,8 @@ export async function clearFanSession(): Promise<void> {
   const previousUnavailable = unavailablePid;
   restoration = null;
   unavailablePid = null;
+  accountAnswer = null;
+  accountWaitGaveUp = null;
   cancelFanSessionMaintenance();
   writeHint(null);
   const inflight = pendingFetch;

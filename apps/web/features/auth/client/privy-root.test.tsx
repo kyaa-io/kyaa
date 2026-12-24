@@ -13,12 +13,20 @@ vi.mock("./fan-session-keeper", () => ({ FanSessionKeeper: () => null }));
 import Root from "./privy-root.island";
 import { useByUsAuth } from "./cognito-auth";
 import { usePrivyBridge } from "./privy-bridge";
+import { renewFanSession, resetFanAccountWaitForTest } from "./fan-session";
 let bridge: ReturnType<typeof usePrivyBridge>;
 let auth: ByUsAuth;
 function Consumer() { auth = useByUsAuth(); bridge = usePrivyBridge(); return null; }
 const mount = () => render(<Root appId="app" appleLoginEnabled={false} testAccountLoginEnabled={false}><Consumer /></Root>);
 const hint = (pid = sdk.user.id) => localStorage.setItem("kyaa:fan-session", JSON.stringify({ pid, exp: Date.now() + 3600_000, at: Date.now() }));
-beforeEach(() => { localStorage.clear(); sdk.getAccessToken.mockClear(); oauth.state = { status: "initial" }; });
+// What the keeper (mocked here) would have learned from its first exchange: the server's answer about this Privy user's account.
+async function serverAnswers(body: unknown) {
+  resetFanAccountWaitForTest();
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json(body)));
+  try { await renewFanSession(async () => "privy", sdk.user.id); } finally { vi.unstubAllGlobals(); }
+  sdk.getAccessToken.mockClear();
+}
+beforeEach(async () => { localStorage.clear(); sdk.getAccessToken.mockClear(); oauth.state = { status: "initial" }; await serverAnswers({ session: false }); });
 it("asks Privy for the token when there is no session hint, and keeps the sign-in getter as it was", async () => { mount(); await expect(auth.getAccessToken()).resolves.toBe("privy"); expect(sdk.getAccessToken).toHaveBeenCalledOnce(); expect(auth.getPrivyAccessToken).toBe(sdk.getAccessToken); });
 it("ends a Privy token request that never answers instead of waiting for ever", async () => {
   vi.useFakeTimers();
@@ -75,4 +83,27 @@ it("reports email and X login only when the Privy app has them switched on, and 
     expect(fetchMock).toHaveBeenCalledTimes(5);
     expect(fetchMock).toHaveBeenCalledWith("https://auth.privy.io/api/v1/apps/on-app", { headers: { "privy-app-id": "on-app" } });
   } finally { vi.unstubAllGlobals(); }
+});
+
+it("holds a new member's protected calls while the server has no account row for the Privy token, then sends the cookie marker once the session exists (2026-12-24 user_missing burst)", async () => {
+  await serverAnswers({ session: false, reason: "account_missing" });
+  mount();
+  const calls = Array.from({ length: 19 }, () => auth.getAccessToken());
+  let settled = 0; calls.forEach((call) => void call.then(() => { settled += 1; }));
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+  expect(settled).toBe(0);
+  expect(sdk.getAccessToken).not.toHaveBeenCalled();
+  act(() => { hint(); window.dispatchEvent(new Event("kyaa:fan-session-changed")); });
+  await expect(Promise.all(calls)).resolves.toEqual(Array(19).fill("kyaa-session"));
+  expect(sdk.getAccessToken).not.toHaveBeenCalled();
+});
+it("goes on with the Privy token after the wait limit when the account never appears", async () => {
+  await serverAnswers({ session: false, reason: "account_missing" });
+  vi.useFakeTimers();
+  try {
+    mount();
+    const call = auth.getAccessToken();
+    await vi.advanceTimersByTimeAsync(4_501);
+    await expect(call).resolves.toBe("privy");
+  } finally { vi.useRealTimers(); }
 });

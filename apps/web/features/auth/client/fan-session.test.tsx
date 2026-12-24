@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearFanSession, FAN_SESSION_BEARER, FAN_SESSION_REQUEST_TIMEOUT_MS, readFanSessionHint, renewFanSession, RECHECK_AFTER_MS } from "./fan-session";
+import { clearFanSession, FAN_ACCOUNT_WAIT_MS, FAN_SESSION_BEARER, FAN_SESSION_REQUEST_TIMEOUT_MS, readFanSessionHint, renewFanSession, RECHECK_AFTER_MS, waitForFanAccount } from "./fan-session";
 const pid = "did:privy:fan";
 const hint = (at = Date.now()) => localStorage.setItem("kyaa:fan-session", JSON.stringify({ pid, exp: Date.now() + 3600_000, at }));
 const fetcher = vi.fn();
@@ -183,5 +183,60 @@ describe("account unavailable (403 FAN_ACCOUNT_UNAVAILABLE)", () => {
     await renewFanSession(async () => "privy", pid);
     await renewFanSession(async () => "privy", pid);
     expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("waiting for a new member's account row (2026-12-24 user_missing burst)", () => {
+  const missing = () => Response.json({ session: false, reason: "account_missing" });
+  const settles = async (promise: Promise<void>) => { let done = false; void promise.then(() => { done = true; }); await Promise.resolve(); await Promise.resolve(); return done; };
+  it("holds protected calls from the first page load until the account exists, then lets them through once the session is issued", async () => {
+    const owner = "did:privy:burst-new";
+    let answer!: (response: Response) => void;
+    fetcher.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve; }));
+    const renewal = renewFanSession(async () => "privy", owner);
+    // Nineteen calls fire at mount, before the first answer: none is let through.
+    const calls = Array.from({ length: 19 }, () => waitForFanAccount(owner));
+    await vi.waitFor(() => expect(answer).toBeTypeOf("function"));
+    answer(missing()); await renewal;
+    expect(await settles(calls[0])).toBe(false);
+    // The sign-in synchronization ended and the keeper asked again: the session now exists.
+    fetcher.mockImplementationOnce(async () => Response.json({ session: true, exp: Date.now() + 86400_000, authenticatedAt: Date.now() }));
+    await renewFanSession(async () => "privy", owner);
+    await Promise.all(calls);
+    expect(readFanSessionHint()?.pid).toBe(owner);
+  });
+  it("does not hold a member whose server session already exists", async () => {
+    const owner = "did:privy:burst-known";
+    localStorage.setItem("kyaa:fan-session", JSON.stringify({ pid: owner, exp: Date.now() + 3600_000, at: Date.now() }));
+    expect(await settles(waitForFanAccount(owner))).toBe(true);
+  });
+  it("lets calls through once the server answered anything but a missing account (privileged account, switch off, failed request)", async () => {
+    const owner = "did:privy:burst-other";
+    fetcher.mockImplementationOnce(async () => Response.json({ session: false }));
+    await renewFanSession(async () => "privy", owner);
+    expect(readFanSessionHint()).toBeNull();
+    expect(await settles(waitForFanAccount(owner))).toBe(true);
+    const failed = "did:privy:burst-failed";
+    fetcher.mockImplementationOnce(async () => { throw new Error("offline"); });
+    await renewFanSession(async () => "privy", failed);
+    expect(await settles(waitForFanAccount(failed))).toBe(true);
+  });
+  it("gives up after the wait limit once, and later calls do not wait again", async () => {
+    vi.useFakeTimers();
+    try {
+      const owner = "did:privy:burst-stuck";
+      fetcher.mockImplementationOnce(async () => missing());
+      await renewFanSession(async () => "privy", owner);
+      const first = waitForFanAccount(owner);
+      let done = false; void first.then(() => { done = true; });
+      await vi.advanceTimersByTimeAsync(FAN_ACCOUNT_WAIT_MS - 1);
+      expect(done).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(done).toBe(true);
+      expect(await settles(waitForFanAccount(owner))).toBe(true);
+    } finally { vi.useRealTimers(); }
+  });
+  it("keeps the wait shorter than the token deadline of public reads", () => {
+    expect(FAN_ACCOUNT_WAIT_MS).toBeLessThan(5_000);
   });
 });
