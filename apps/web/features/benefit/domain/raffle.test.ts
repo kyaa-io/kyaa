@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sortRafflesForList, type RaffleList } from "./raffle";
+import { isRaffleEnded, sortRafflesForList, type RaffleList } from "./raffle";
 
 type R = RaffleList["raffles"][number];
 const NOW = Date.parse("2026-11-09T00:00:00Z");
@@ -26,5 +26,18 @@ describe("sortRafflesForList", () => {
     const list = [raffle("closed", "closed", null, null), raffle("open", "open", null, null)];
     expect(sortRafflesForList(list, NOW).map(item => item.id)).toEqual(["open", "closed"]);
     expect(list.map(item => item.id)).toEqual(["closed", "open"]);
+  });
+});
+
+describe("isRaffleEnded", () => {
+  it("counts a closed or cancelled gift, or one past its entry deadline, as ended", () => {
+    expect(isRaffleEnded(raffle("a", "closed", null, null), NOW)).toBe(true);
+    expect(isRaffleEnded(raffle("b", "cancelled", null, null), NOW)).toBe(true);
+    expect(isRaffleEnded(raffle("c", "open", "2026-11-01T00:00:00Z", "2026-11-08T00:00:00Z"), NOW)).toBe(true);
+  });
+  it("keeps an open or upcoming gift out of the ended set", () => {
+    expect(isRaffleEnded(raffle("a", "open", "2026-11-01T00:00:00Z", "2026-11-20T00:00:00Z"), NOW)).toBe(false);
+    expect(isRaffleEnded(raffle("b", "open", null, null), NOW)).toBe(false);
+    expect(isRaffleEnded(raffle("c", "preparing", "2026-11-12T00:00:00Z", "2026-11-20T00:00:00Z"), NOW)).toBe(false);
   });
 });

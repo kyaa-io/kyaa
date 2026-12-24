@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 import { ServiceGuidePage } from "@/components/service-guide/service-guide-page";
 import { serviceGuideContent } from "@/components/service-guide/content";
-import { publicMetadata } from "@/seo/metadata";
+import { translatedPageMetadata } from "@/seo/metadata";
 
 type Props = { searchParams: Promise<{ locale?: string | string[] }> };
 
@@ -14,7 +14,7 @@ function resolveLocale(locale?: string | string[]) {
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const locale = resolveLocale((await searchParams).locale);
   const content = serviceGuideContent[locale];
-  return publicMetadata({
+  return translatedPageMetadata({
     path: "/guide",
     locale,
     title: `${content.metadataTitle} | kyaa`,

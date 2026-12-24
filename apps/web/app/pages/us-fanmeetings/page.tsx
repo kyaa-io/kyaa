@@ -1,5 +1,5 @@
 import { parseAppLocale } from "@/i18n/locales";
-import { publicMetadata } from "@/seo/metadata";
+import { translatedPageMetadata } from "@/seo/metadata";
 import type { Metadata } from "next";
 import { fanmeetingContent } from "@/components/us-fanmeetings/content";
 import { UsFanmeetingsPage } from "@/components/us-fanmeetings/us-fanmeetings-page";
@@ -13,7 +13,7 @@ export async function generateMetadata({
   const content = fanmeetingContent[locale];
   const title = `${content.hero.replace(/\n/g, " ")} | kyaa`;
   const description = content.desc.replace(/\n/g, " ");
-  return publicMetadata({ path: "/pages/us-fanmeetings", locale, title, description });
+  return translatedPageMetadata({ path: "/pages/us-fanmeetings", locale, title, description });
 }
 
 export default async function Page({ searchParams }: Props) {

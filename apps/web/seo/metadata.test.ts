@@ -1,8 +1,8 @@
 import { APP_LOCALES } from "@/i18n/locales";
 import { communityCopy } from "@/i18n/catalogs/features__community";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { canonicalUrl, contentPageMetadata, creatorPageDescription, creatorPageTitle, listPageDescription, listPageDescriptions, isScheduleOnlyLive, isSearchableNoticeCategory, isNoContentPath, DEFAULT_SHARE_IMAGE, defaultShareImage, isPrivatePath, openGraphLocale, pageCopy, publicMetadata, shareImageUrl, shareOrigin } from "./metadata";
-import { buildSitemap } from "./sitemap";
+import { MONGOLIAN_TRANSLATED_PATHS, canonicalUrl, contentPageMetadata, creatorPageDescription, creatorPageTitle, listPageDescription, listPageDescriptions, translatedPageMetadata, isScheduleOnlyLive, isSearchableNoticeCategory, isNoContentPath, DEFAULT_SHARE_IMAGE, defaultShareImage, isPrivatePath, openGraphLocale, pageCopy, publicMetadata, shareImageUrl, shareOrigin } from "./metadata";
+import { TRANSLATED_PUBLIC_PATHS, buildSitemap } from "./sitemap";
 import robots from "@/app/robots";
 import { htmlLimitedBots, isCrawlerUserAgent } from "./bots";
 import { llmsText } from "./llms";
@@ -175,6 +175,31 @@ describe("screens with no content of their own", () => {
   });
 });
 
+describe("Mongolian pages", () => {
+  it("names the English page as canonical and offers no Mongolian alternate while the page has no Mongolian text", () => {
+    const metadata = translatedPageMetadata({ path: "/guide", locale: "mn", title: "t", description: "d" });
+    expect(metadata.alternates?.canonical).toBe("https://kyaa.io/guide?locale=en");
+    expect(metadata.alternates?.languages).not.toHaveProperty("mn");
+    expect(translatedPageMetadata({ path: "/guide", locale: "ja", title: "t", description: "d" }).alternates?.canonical).toBe("https://kyaa.io/guide?locale=ja");
+  });
+  // Pages give Mongolian the English text through `get mn() { return this.en; }` or a catalog without an `mn` key.
+  // When one gets its own Mongolian text this fails until the path joins MONGOLIAN_TRANSLATED_PATHS (sitemap and hreflang follow).
+  it("lists exactly the pages that have their own Mongolian text", async () => {
+    const [{ serviceGuideContent }, { businessPageContent }, { fanmeetingContent }, onchain, jjinfan] = await Promise.all([
+      import("@/components/service-guide/content"), import("@/components/business-inquiries/content"), import("@/components/us-fanmeetings/content"),
+      import("@/i18n/catalogs/app__pages__onchain__page"), import("@/i18n/catalogs/features__dukjil-guide__ui__guide-copy"),
+    ]);
+    const differs = (content: { mn: unknown; en: unknown }) => JSON.stringify(content.mn) !== JSON.stringify(content.en);
+    const hasMongolian = (catalog: Record<string, object>) => Object.values(catalog).some(message => "mn" in message);
+    const translated: Record<string, boolean> = {
+      "/guide": differs(serviceGuideContent), "/pages/creator-onboarding": differs(businessPageContent.creator), "/pages/partners": differs(businessPageContent.partner),
+      "/pages/us-fanmeetings": differs(fanmeetingContent), "/pages/onchain": hasMongolian(onchain.messages), "/guide/jjinfan": hasMongolian(jjinfan.messages),
+    };
+    expect(Object.keys(translated).sort()).toEqual([...TRANSLATED_PUBLIC_PATHS].sort());
+    expect(Object.entries(translated).filter(([, has]) => has).map(([path]) => path).sort()).toEqual([...MONGOLIAN_TRANSLATED_PATHS].sort());
+  });
+});
+
 describe("sitemap URL inclusion", () => {
   it("deduplicates, excludes personal/rehearsal URLs, includes ended URLs and only real language pairs", () => {
     const map = buildSitemap([
@@ -186,8 +211,8 @@ describe("sitemap URL inclusion", () => {
       { path: "/my", locale: "ko" }, { path: "/c/ifew/verify", locale: "ko" },
     ]);
     expect(map.some(({ url }) => /creator-wena-open|tab=calendar|suggestions/.test(url))).toBe(false);
-    // Ten Korean/English content pages (nine fixed and the directory), six pages translated into every language, and three content rows.
-    expect(map).toHaveLength(10 * 2 + 6 * APP_LOCALES.length + 3);
+    // Ten Korean/English content pages (nine fixed and the directory), six pages translated into every language but Mongolian, and three content rows.
+    expect(map).toHaveLength(10 * 2 + 6 * (APP_LOCALES.length - 1) + 3);
     expect(map.some(({ url }) => url === "https://kyaa.io/?locale=ja" || url === "https://kyaa.io/pages/groups?locale=ja")).toBe(false);
     expect(map.some(({ url }) => url.includes("/celebrities"))).toBe(false);
     for (const path of ["/about", "/notices", "/events", "/privacy", "/terms", "/pricing", "/refund"]) expect(map.find(({ url }) => url === `https://kyaa.io${path}?locale=ko`)?.alternates?.languages).toEqual({ ko: `https://kyaa.io${path}?locale=ko`, en: `https://kyaa.io${path}?locale=en`, "x-default": `https://kyaa.io${path}?locale=en` });
@@ -196,6 +221,8 @@ describe("sitemap URL inclusion", () => {
     expect(map.some(({ url }) => url === "https://kyaa.io/guide?locale=ko")).toBe(true);
     expect(map.some(({ url }) => url === "https://kyaa.io/guide?locale=en")).toBe(true);
     expect(map.some(({ url }) => url === "https://kyaa.io/guide?locale=ru")).toBe(true);
+    expect(map.some(({ url }) => url.endsWith("?locale=mn"))).toBe(false);
+    expect(map.find(({ url }) => url === "https://kyaa.io/guide?locale=ko")?.alternates?.languages).not.toHaveProperty("mn");
     expect(map.some(({ url }) => url === "https://kyaa.io/pages/groups?locale=ko")).toBe(true);
     expect(map.some(({ url }) => url === "https://kyaa.io/pages/groups?locale=en")).toBe(true);
     expect(map.some(({ url }) => url === "https://kyaa.io/pages/onchain?locale=ko")).toBe(true);

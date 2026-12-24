@@ -209,6 +209,22 @@ export function creatorPageDescription(input: { summary: string; locale: "ko" | 
   return /[.!?。]$/.test(summary) ? `${summary} ${sentence}` : `${summary}. ${sentence}`;
 }
 
+/** Pages whose Mongolian version has its own text. Mongolian is a beta language: every other page shows the English text under
+ * `?locale=mn`, which Google folds into the English address ("Redirect"/"Alternate page" in Search Console). Add a path here
+ * when its Mongolian text lands; `metadata.test.ts` fails while this list and the page text disagree. */
+export const MONGOLIAN_TRANSLATED_PATHS: readonly string[] = [];
+
+/** Languages a translated page offers to search: every app language, Mongolian only once the page is translated into it. */
+export function translatedPageLocales(path: string): readonly SeoLocale[] {
+  return MONGOLIAN_TRANSLATED_PATHS.includes(path) ? APP_LOCALES : APP_LOCALES.filter((locale) => locale !== "mn");
+}
+
+/** Metadata of a page written in every app language. An address in a language the page lacks names the English page as canonical. */
+export function translatedPageMetadata(input: Omit<Parameters<typeof publicMetadata>[0], "locales">): Metadata {
+  const locales = translatedPageLocales(input.path);
+  return publicMetadata({ ...input, locale: locales.includes(input.locale) ? input.locale : "en", locales });
+}
+
 export const pageCopy = {
   home: {
     ko: { title: "꺄(Kyaa) 크리에이터 팬 플랫폼. Every Fan Moment Counts.", description: "꺄(Kyaa)에서 오늘의 팬 순위와 최애의 LIVE 일정을 확인하고 팬 인증, 예약, 출석으로 함께한 순간을 팬 패스포트에 기록하세요." },

@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/server/data/client";
 import { creatorHomeHref, isCreatorHandle } from "@/features/creator/domain/creator-navigation";
-import { raffleListSchema } from "@/features/benefit/domain/raffle";
+import { isRaffleEnded, raffleListSchema } from "@/features/benefit/domain/raffle";
 import { canonicalUrl, isScheduleOnlyLive, isRehearsalPath, isSearchableNoticeCategory, type SeoLocale } from "@/seo/metadata";
 import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
 import { MISSIONBOOK_NOTICE_SLUG } from "@/features/home/domain/missionbook-likes";
@@ -109,16 +109,21 @@ export async function loadPublicationContent(): Promise<PublicationPage[]> {
     for (const creator of creators) {
       const { data, error } = await client.rpc("get_public_raffles", { p_celebrity_slug: creator.slug, p_locale: locale, p_now: "2000-01-01T00:00:00.000Z" });
       if (error) throw new Error("Sitemap raffle query failed");
-      const raffles = raffleListSchema.parse(data).raffles.map(({ status, ...raffle }) => ({ ...raffle, cancelled: status === "cancelled" }));
+      const listed = raffleListSchema.parse(data).raffles;
+      const raffles = listed.map(({ status, ...raffle }) => ({ ...raffle, cancelled: status === "cancelled" }));
       const parent = { ...creator, photos: creatorPhotos[creator.slug] ?? null };
       const catalog = { parent, raffles };
       const record = creatorRecords.get(creator.slug);
       const fanPageModified = latest(record?.updated_at, record?.celebrity_localizations?.find(row => row.locale === locale)?.updated_at);
       pages.push({ path: creatorHomeHref(creator.slug), locale, ...withModified(fanPageModified), content: { ...catalog, lives: publicLives.filter(row => first(row.celebrities)?.slug === creator.slug) } });
-      // A gift list with no gift is an empty screen. It changes whenever one of its gifts does.
+      // Gifts whose entry period is over stay reachable by link but are not offered to search (as an ended regular LIVE).
+      // The page content above keeps every gift: the fixed clock must not let an ending alone change a fingerprint.
+      const ended = new Set(listed.filter(raffle => isRaffleEnded(raffle, now)).map(raffle => raffle.id));
+      const open = raffles.filter(raffle => !ended.has(raffle.id));
+      // A gift list with no gift still open for entry is a thin page. It changes whenever one of its gifts does.
       const listModified = latest(...raffles.map(raffle => raffle.benefitId ? benefitModified.get(raffle.benefitId) : undefined));
-      if (raffles.length) pages.push({ path: `/c/${creator.slug}/raffles`, locale, ...withModified(listModified), content: catalog });
-      for (const raffle of raffles) {
+      if (open.length) pages.push({ path: `/c/${creator.slug}/raffles`, locale, ...withModified(listModified), content: catalog });
+      for (const raffle of open) {
         const benefit = raffle.benefitId ? benefitById.get(raffle.benefitId) : null;
         // The RPC pairs published campaigns with published benefits, and teasers
         // with draft benefits; only the former can pass the public detail read.
