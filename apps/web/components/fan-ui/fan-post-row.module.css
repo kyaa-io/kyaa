@@ -37,8 +37,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* 행 전체를 누를 수 있다. 페이지명 링크만 그 위에 올린다. */
-.title::after { content: ""; position: absolute; inset: 0; }
+/* 행 전체를 누를 수 있다. 페이지명 링크만 그 위에 올린다. 768+ 한 줄 행은 높이 44 안에 아래 선 1px이 들어 있어 안쪽만 덮으면 43이다. 선까지 덮어 누르는 영역을 44(--min-target)로 맞춘다. 행 높이·글자는 그대로다. */
+/* spacing-allow: 행 아래 선 두께 1px만큼 누르는 영역을 늘린다(간격 토큰 아님) */
+.title::after { content: ""; position: absolute; inset: 0 0 -1px; }
 .title:focus-visible { outline: none; }
 .title:focus-visible::after { outline: 2px solid var(--color-accent); outline-offset: -2px; }
 .row[data-notice] .title { font-weight: var(--fan-item-title-weight); }
