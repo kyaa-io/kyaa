@@ -458,6 +458,40 @@ describe("a sign-in whose browser gave up on the wallet", () => {
     expect(users.pregenerateWallets).toHaveBeenCalledWith("did:privy:user-1", { wallets: [{ chain_type: "ethereum" }] }, { timeout: 12_000, maxRetries: 0 });
   });
 
+  describe("when the member row comes first (deferWallet)", () => {
+    it("answers after one lookup with no wallet instead of waiting for it", async () => {
+      const users = { _get: vi.fn().mockResolvedValue(bare), pregenerateWallets: vi.fn() };
+      const sleep = vi.fn().mockResolvedValue(undefined);
+      const resolver = createPrivyNodeSessionResolver(providerConfig, { utils: claims, users: () => users as unknown as ReturnType<PrivyNodeClientPort["users"]> }, { sleep });
+      await expect(resolver.resolve("token", 91342, { deferWallet: true })).resolves.toMatchObject({ identity: { privyUserId: "did:privy:user-1" }, wallet: null });
+      expect(users._get).toHaveBeenCalledTimes(1);
+      expect(sleep).not.toHaveBeenCalled();
+      expect(users.pregenerateWallets).not.toHaveBeenCalled();
+    });
+
+    it("still returns the wallet when the first lookup already shows it", async () => {
+      const users = { _get: vi.fn().mockResolvedValue(withWallet), pregenerateWallets: vi.fn() };
+      await expect(resolverFor(users).resolve("token", 91342, { deferWallet: true })).resolves.toMatchObject({ wallet: { chainId: 91342, address: providerWallet.address } });
+      expect(users._get).toHaveBeenCalledTimes(1);
+    });
+
+    it("creates nothing on the server, even when the browser gave up (the later request does)", async () => {
+      const users = { _get: vi.fn().mockResolvedValue(bare), pregenerateWallets: vi.fn() };
+      await expect(resolverFor(users).resolve("token", 91342, { deferWallet: true, createMissingWallet: true })).resolves.toMatchObject({ wallet: null });
+      expect(users.pregenerateWallets).not.toHaveBeenCalled();
+    });
+
+    it("still refuses a sign-in without a verified email", async () => {
+      const users = { _get: vi.fn().mockResolvedValue({ id: "did:privy:user-1", linked_accounts: [{ type: "twitter_oauth" }] }), pregenerateWallets: vi.fn() };
+      await expect(resolverFor(users).resolve("token", 91342, { deferWallet: true })).rejects.toMatchObject({ code: "VERIFIED_EMAIL_REQUIRED" });
+    });
+
+    it("still refuses a token for another user", async () => {
+      const users = { _get: vi.fn().mockResolvedValue({ ...bare, id: "did:privy:someone-else" }), pregenerateWallets: vi.fn() };
+      await expect(resolverFor(users).resolve("token", 91342, { deferWallet: true })).rejects.toThrow("subject mismatch");
+    });
+  });
+
   it("never creates a wallet unless the browser said it gave up", async () => {
     const users = { _get: vi.fn().mockResolvedValue(bare), pregenerateWallets: vi.fn() };
     await expect(resolverFor(users).resolve("token", 91342)).rejects.toMatchObject({ code: "INVALID_WALLET" });

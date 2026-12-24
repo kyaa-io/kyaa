@@ -4,6 +4,7 @@ import { preferredLocaleSchema } from "../../../../features/profile/domain/prefe
 import { createPrivyNodeSessionResolver } from "../../../../server/auth/privy-node-verifier";
 import { syncAuthenticatedSession } from "../../../../server/auth/session-sync";
 import { createSupabaseSessionSyncRepository } from "../../../../server/auth/supabase-session-sync-repository";
+import { sessionWalletDeferRequested } from "../../../../server/auth/session-wallet-defer";
 import { loadServerEnv } from "../../../../server/config/env";
 import { signupTouches } from "../../../../features/analytics/domain/signup-first-touch";
 import { AppleReauthenticationRequiredError } from "../../../../server/auth/apple-notifications/apple-lifecycle";
@@ -34,6 +35,7 @@ export async function POST(request: Request): Promise<Response> {
       preferredLocale: requestedLocale,
       includeAppUserId,
       createMissingWallet: requested?.createMissingWallet,
+      deferWallet: sessionWalletDeferRequested(request.headers),
       resolver: diagnostics.wrapResolver(createPrivyNodeSessionResolver({
         appId: env.PRIVY_APP_ID, appSecret: env.PRIVY_APP_SECRET,
         appEnvironment: env.PRIVY_APP_ENVIRONMENT,
@@ -45,12 +47,13 @@ export async function POST(request: Request): Promise<Response> {
         touches: signupTouches(request.headers, new Date()),
       })),
     }), SESSION_REQUEST_TIMEOUT_MS);
-    const { appUserId, ...profile } = synchronized;
+    const { appUserId, walletPending, ...profile } = synchronized;
     if (includeAppUserId && !z.uuid().safeParse(appUserId).success) {
       throw new Error("Session synchronization returned an invalid owner");
     }
     diagnostics.success();
-    return Response.json(includeAppUserId ? { profile, appUserId } : { profile }, { status: 200, headers: { "cache-control": "no-store", vary: "Authorization" } });
+    const body = { profile, ...(includeAppUserId ? { appUserId } : {}), ...(walletPending ? { walletPending: true } : {}) };
+    return Response.json(body, { status: 200, headers: { "cache-control": "no-store", vary: "Authorization" } });
   } catch (error) {
     diagnostics.failure(error);
     try {

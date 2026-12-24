@@ -14,7 +14,7 @@ import {
   reportRecoveryFailure,
   withOperationDeadline,
 } from "../../features/reliability/client/request-deadline";
-import type { SessionSyncRepository } from "./session-sync";
+import type { PendingWallet, SessionSyncRepository } from "./session-sync";
 import { canDeferNotificationSync } from "./notification-sync-recovery";
 import type { SignupTouches } from "@/features/analytics/domain/signup-first-touch";
 
@@ -44,7 +44,7 @@ function throwStageError(stage: SessionSyncStage, message: string): never {
 }
 
 interface SessionSyncRpcClient {
-  rpc(name: string, parameters: Record<string, string | number | boolean | VerifiedIdentityProviderAccount[]>): PromiseLike<{
+  rpc(name: string, parameters: Record<string, string | number | boolean | null | VerifiedIdentityProviderAccount[]>): PromiseLike<{
     data: unknown;
     error: { message?: string } | null;
   }>;
@@ -58,7 +58,7 @@ export class SupabaseSessionSyncRepository implements SessionSyncRepository {
 
   private async rpc(
     name: string,
-    parameters: Record<string, string | number | boolean | VerifiedIdentityProviderAccount[]>,
+    parameters: Record<string, string | number | boolean | null | VerifiedIdentityProviderAccount[]>,
     timeoutMs = SESSION_STAGE_TIMEOUT_MS,
   ) {
     return withOperationDeadline(
@@ -78,7 +78,7 @@ export class SupabaseSessionSyncRepository implements SessionSyncRepository {
 
   async sync(
     identity: CanonicalPrivyIdentity,
-    wallet: CanonicalWallet,
+    wallet: CanonicalWallet | PendingWallet,
     preferredLocale: PreferredLocale,
     includeAppUserId = false,
   ) {

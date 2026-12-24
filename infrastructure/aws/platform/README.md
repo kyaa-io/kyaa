@@ -161,6 +161,7 @@ web 컨테이너는 `HOSTING_PROVIDER=aws`, `APP_ENV=<환경>`, `APP_URL=https:/
 
 - `PRIVY_APPLE_LOGIN_ENABLED`, `PRIVY_TEST_ACCOUNT_LOGIN_ENABLED`, `WEB_PUSH_VAPID_PUBLIC_KEY`
 - `FAN_SESSION_ISSUE`(`on`/`off`만 허용, 없으면 `on`. `off`는 자체 팬 세션 쿠키 발급을 끄는 비상 스위치이며 값 변경은 새 배포가 있어야 적용된다. 절차는 `docs/operations/fan-session-switch.md`)
+- `SESSION_WALLET_DEFER`(`on`/`off`만 허용. 새 회원의 로그인 동기화가 지갑 노출을 기다리지 않고 회원 행을 먼저 만들게 하는 스위치. 없으면 dev 만 `on`, staging·prod 는 `off`. 헤더 `X-Kyaa-Session-Wallet: deferred` 를 보내는 새 웹에만 적용되고 모바일 앱·옛 번들은 영향 없음. 값 변경은 새 배포가 있어야 적용)
 - `GIWA_CHAIN_ID`, `GIWA_RPC_URL`, `GIWA_EXPLORER_URL`, `BYUS_PASSPORT_CONTRACT_ADDRESS`, `BYUS_STAMP_CONTRACT_ADDRESS`, `BYUS_RELAYER_ADDRESS`
 - `KYAA_AD_CLICK_REWARD_ENABLED`(`true`/`false`, 광고 배너 클릭 +5 마일리지. 꺼지면 배너 보상 표시가 없고 `/api/me/dukjil/ad-reward`는 404, 지급 0. 없으면 dev 에서만 `true`가 들어가고 staging·prod 는 꺼짐. 마일리지가 나가는 새 보상은 이처럼 스위치 뒤에 둠. 켜지면 비어 있는 광고 자리에 공개 협찬 배너를 배치하고 AdSense 스크립트와 광고 단위(`ADSENSE_SLOT_*`)를 끔 — 구글 광고를 보거나 누른 사람에게 보상하면 안 되고 두 단위 자리가 우리 광고 배너 자리와 같아서)
 - `KYAA_FEATURE_JJINFAN_GAUGE`(`true`/`false`, 홈 찐팬 100 게이지·`/guide/jjinfan` 도전 구역. 없으면 `BYUS_DATA_ENVIRONMENT=development`에서만 켜지고 prod는 꺼짐)

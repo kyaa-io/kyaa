@@ -13,6 +13,7 @@ import { withLocalePath } from "./locale-path";
 import { toContentLocale } from "../i18n/locales";
 import { signupFunnelTracker } from "../features/analytics/client/signup-funnel-tracker";
 import { signupStageSchema, type SignupReason, type WalletDiagnostic } from "../features/analytics/domain/signup-funnel-event";
+import { SESSION_WALLET_DEFER_HEADER } from "../features/auth/domain/session-wallet-defer";
 import { RequestTimeoutError, reportRecoveryFailure, withOperationDeadline, withRequestDeadline } from "../features/reliability/client/request-deadline";
 import { getSessionStorage } from "../features/reliability/client/session-storage";
 
@@ -27,6 +28,18 @@ export function isLoginStepError(error: string | null): boolean {
 }
 const SDK_OPERATION_TIMEOUT_MS = 30_000;
 const WALLET_RECONCILIATION_TIMEOUT_MS = 5_000;
+/** The session answered before the server saw the wallet: the same sync without the header waits for it and links it. The sign-in does not wait on this. */
+async function linkWalletInBackground(token: string, locale: string, createMissingWallet: boolean): Promise<void> {
+  try {
+    const response = await withRequestDeadline((signal) => fetch("/api/auth/session", {
+      method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ locale, ...(createMissingWallet ? { createMissingWallet: true } : {}) }), cache: "no-store", signal,
+    }), { timeoutMs: SDK_OPERATION_TIMEOUT_MS });
+    if (!response.ok) reportRecoveryFailure("login.wallet_link", new Error(`wallet link ${response.status}`));
+  } catch (error) {
+    reportRecoveryFailure("login.wallet_link", error);
+  }
+}
 // Privy itself waits up to 30 s for its wallet frame before it starts creating (SDK 3.35.1), so a shorter deadline gave up
 // on wallets that were about to arrive. One browser try; after it the server creates the wallet (createMissingWallet).
 export const WALLET_CREATION_TIMEOUT_MS = 45_000;
@@ -270,10 +283,10 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
         requestControllerRef.current = activeRequestController;
         const { response, body } = await withRequestDeadline(async (signal) => {
           const response = await fetch("/api/auth/session", {
-            method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+            method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json", [SESSION_WALLET_DEFER_HEADER]: "deferred" },
             body: JSON.stringify({ locale: toContentLocale(locale), ...(walletMissing ? { createMissingWallet: true } : {}) }), cache: "no-store", signal,
           });
-          const body = await response.json().catch(() => null) as { profile?: { completed?: boolean }; error?: { code?: string; providers?: unknown } } | null;
+          const body = await response.json().catch(() => null) as { profile?: { completed?: boolean }; walletPending?: boolean; error?: { code?: string; providers?: unknown } } | null;
           return { response, body };
         }, { timeoutMs: SDK_OPERATION_TIMEOUT_MS, signal: activeRequestController.signal });
         assertCurrent(ownerId, generation);
@@ -295,6 +308,8 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
         signupFunnelTracker.result(measurement, "succeeded", "session", "none", diagnosticClockValid ? walletDiagnostic : undefined);
         markAvatarSessionReady(ownerId);
         window.dispatchEvent(new Event("kyaa:login-synchronized"));
+        // The member row exists but the server did not see the wallet yet: ask again, without the header, for it to be linked.
+        if (body?.walletPending === true) void linkWalletInBackground(token, toContentLocale(locale), walletMissing !== null);
         const returnPathname = new URL(returnTo, "https://byus.local").pathname;
         const storedIntent = readAuthIntent(getSessionStorage(), authIntent);
         const continuesFanVerification = storedIntent?.actionType === "START_FAN_VERIFICATION"

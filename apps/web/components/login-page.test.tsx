@@ -329,6 +329,7 @@ describe("login page (Cognito)", () => {
       headers: {
         authorization: "Bearer privy-access-token",
         "content-type": "application/json",
+        "X-Kyaa-Session-Wallet": "deferred",
       },
       body: JSON.stringify({ locale: "ko" }),
     }));

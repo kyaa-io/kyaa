@@ -121,6 +121,35 @@ describe("POST /api/auth/session diagnostics", () => {
     expect(mocks.resolve).toHaveBeenCalledTimes(1);
   });
 
+  it("answers a deferred request without a wallet and says the wallet is pending", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    vi.stubEnv("SESSION_WALLET_DEFER", "on");
+    mocks.resolve.mockResolvedValue({ identity, wallet: null });
+    const deferredRequest = request();
+    deferredRequest.headers.set("X-Kyaa-Session-Wallet", "deferred");
+    const response = await POST(deferredRequest);
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ profile, walletPending: true });
+    expect(mocks.resolve).toHaveBeenLastCalledWith("access-token-secret-sentinel", 91342, { deferWallet: true });
+    expect(mocks.sync).toHaveBeenLastCalledWith(identity, { chainId: 91342, address: null }, "ko");
+    vi.unstubAllEnvs();
+  });
+
+  it("ignores the header while the switch is off, and a request without it keeps the old exchange", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    vi.stubEnv("SESSION_WALLET_DEFER", "off");
+    const deferredRequest = request();
+    deferredRequest.headers.set("X-Kyaa-Session-Wallet", "deferred");
+    expect((await POST(deferredRequest)).status).toBe(200);
+    expect(mocks.resolve).toHaveBeenLastCalledWith("access-token-secret-sentinel", 91342);
+    vi.stubEnv("SESSION_WALLET_DEFER", "on");
+    const legacy = await POST(request());
+    await expect(legacy.json()).resolves.toEqual({ profile });
+    expect(mocks.resolve).toHaveBeenLastCalledWith("access-token-secret-sentinel", 91342);
+    expect(mocks.sync).toHaveBeenLastCalledWith(identity, wallet, "ko");
+    vi.unstubAllEnvs();
+  });
+
   it("returns the authenticated database UUID only for the fan point contract", async () => {
     vi.spyOn(console, "info").mockImplementation(() => undefined);
     const appUserId="71000000-0000-4000-8000-000000000001";
