@@ -87,8 +87,7 @@ it("signed out: five rows per group, an opened row's picture and name lead to lo
   expect(container.querySelectorAll("[data-row='fan-rank']")).toHaveLength(5);
   expect(container.querySelectorAll("[data-row='creator-rank']")).toHaveLength(5);
   expect(container.querySelectorAll("[data-column='fans'] a[href*='/login']:not(li a)")).toHaveLength(0);
-  expect(screen.queryByRole("link", { name: "팬1, 로그인하고 프로필 보기" })).toBeNull();
-  fireEvent.click(container.querySelector("[data-column='fans'] li[data-row='fan-rank'] > button")!);
+  // The first fan row starts open (the cycle): its picture and name already lead to login.
   expect(screen.getAllByRole("link", { name: "팬1, 로그인하고 프로필 보기" })[0]!.getAttribute("href")).toContain("/login");
   expect(container.querySelector("[data-rank-panel] a, [data-rank-panel] button")).toBeNull();
   expect(screen.queryByRole("dialog")).toBeNull();
@@ -121,7 +120,6 @@ it("passes the original signed profile reference without replacing its stored ra
   stub(fans([fanRow(1, { profileRef: ref })]));
   const view = render(<HomeRankingCard locale="ko" />);
   await screen.findAllByText("팬1");
-  fireEvent.click(view.container.querySelector("li[data-row='fan-rank'] > button")!);
   fireEvent.click(await screen.findByRole("button", { name: "팬1, 프로필 보기" }));
   expect(await screen.findByTestId("ranking-profile")).toHaveTextContent(JSON.stringify(ref));
   fireEvent.click(screen.getByRole("button", { name: "close profile" }));
@@ -247,7 +245,7 @@ it("제보 197331: on the today list another fan's stamp cell is a dash, like th
   await screen.findByText("가");
   fireEvent.click(screen.getAllByRole("button", { name: "오늘" }).find((b) => b.closest("nav"))!);
   await waitFor(() => expect(container.querySelector("[data-column='fans'] [data-me] img[data-unit='stamps']")).not.toBeNull());
-  const stampCell = (row: Element) => { fireEvent.click(row.querySelector("button")!); return row.querySelectorAll("[data-rank-panel] dd")[3]!.textContent; };
+  const stampCell = (row: Element) => { const button = row.querySelector("button")!; if (button.getAttribute("aria-expanded") !== "true") fireEvent.click(button); return row.querySelectorAll("[data-rank-panel] dd")[3]!.textContent; };
   const rows = container.querySelectorAll("[data-column='fans'] [data-row='fan-rank']");
   expect(stampCell(rows[0]!)).toBe("—");
   expect(stampCell(rows[1]!)).toBe("3");
@@ -360,7 +358,6 @@ it("the opened fan row shows the grade (badge and name), and a row without a gra
   const { container } = render(<HomeRankingCard locale="ko" />);
   await screen.findAllByText("팬1");
   const rows = container.querySelectorAll("[data-row='fan-rank']");
-  fireEvent.click(rows[0]!.querySelector("button")!);
   const panel = rows[0]!.querySelector("[data-rank-panel]")!;
   expect(panel.textContent).toContain("등급");
   expect(panel.textContent).toContain("골드");
