@@ -102,8 +102,9 @@ describe("public search and sharing metadata", () => {
   it.each(["/my", "/my/rewards/id/recipient", "/admin/login", "/passports/id", "/stamps/id", "/settings", "/notifications", "/onboarding/profile", "/c/ifew/verify/result", "/live/ifew/missions", "/live/ifew/survey"])("excludes private %s", (path) => {
     expect(isPrivatePath(path)).toBe(true);
   });
-  it("keeps robots crawlable for noindex discovery and lists the sitemap", () => {
-    expect(robots()).toEqual({ rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/connect/"] }, sitemap: "https://kyaa.io/sitemap.xml" });
+  it("keeps robots crawlable for noindex discovery, except the endless /login?returnTo address space, and lists the sitemap", () => {
+    // /live/calendar months stay crawlable: a robots.txt block would keep the month pages that are already indexed in search.
+    expect(robots()).toEqual({ rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/connect/", "/login"] }, sitemap: "https://kyaa.io/sitemap.xml" });
     expect(publicMetadata({ path: "/live/ifew-rehearsal", locale: "ko", title: "Rehearsal", description: "Rehearsal" }).robots).toEqual({ index: false, follow: false });
   });
 });
