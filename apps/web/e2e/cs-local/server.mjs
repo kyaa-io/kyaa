@@ -54,7 +54,7 @@ export async function startHarness() {
     { find: /^.*\/auth-fallback$/, replacement: path.join(here, "privy.ts") },
   ];
   let handleApi;
-  const vite = await createServer({ define: { 'process.browser':'false' }, plugins: [{ name: "cs-local-api", configureServer(server) { server.middlewares.use((req, res, next) => handleApi ? handleApi(req, res, next) : next()); } }], configFile: false, root: here, publicDir: path.join(web, "public"),
+  const vite = await createServer({ define: { 'process.browser':'false','process.env':{} }, plugins: [{ name: "cs-local-api", configureServer(server) { server.middlewares.use((req, res, next) => handleApi ? handleApi(req, res, next) : next()); } }], configFile: false, root: here, publicDir: path.join(web, "public"),
     cacheDir: path.join(web, "node_modules/.vite-cs-local"), resolve: { alias: aliases },
     server: { host: "127.0.0.1", port: 4182, strictPort: true, fs: { allow: [web, path.resolve(web, "../../node_modules")] } },
     ssr: { noExternal: ["server-only"] },

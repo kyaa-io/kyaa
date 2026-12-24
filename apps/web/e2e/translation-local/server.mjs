@@ -5,7 +5,7 @@ import { translated } from "./fixtures.mjs";
 
 export async function createTranslationFixtureServer(port = 4217) {
   const here = import.meta.dirname, web = path.resolve(here, "../.."), root = path.resolve(web, "../..");
-  return createServer({ define: { 'process.browser':'false' }, configFile: false, root: here, publicDir: path.join(web, "public"), cacheDir: path.join(root, "work/translation-ui/vite"), esbuild: { jsx: "automatic" },
+  return createServer({ define: { 'process.browser':'false','process.env':{} }, configFile: false, root: here, publicDir: path.join(web, "public"), cacheDir: path.join(root, "work/translation-ui/vite"), esbuild: { jsx: "automatic" },
     plugins: [{ name: "synthetic-translation-api", configureServer(server) {
       // Synthetic fixtures only; this server never reads production accounts or calls Google.
       server.middlewares.use(async (request, response, next) => {

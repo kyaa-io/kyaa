@@ -112,7 +112,7 @@ export async function startHarness({ communityMode = false, fanWebMode = false }
   ];
   let handleApi;
   const vite = await createServer({ plugins: [{ name: "lounge-local-api", configureServer(server) { server.middlewares.use((req, res, next) => handleApi ? handleApi(req, res, next) : next()); } }], configFile: false, root: here, publicDir: path.join(web, "public"),
-    define: { 'process.browser':'false', "import.meta.env.VITE_COMMUNITY_MODE": JSON.stringify(String(communityMode)), "import.meta.env.VITE_FAN_WEB_MODE": JSON.stringify(String(fanWebMode)) },
+    define: { 'process.browser':'false','process.env':{}, "import.meta.env.VITE_COMMUNITY_MODE": JSON.stringify(String(communityMode)), "import.meta.env.VITE_FAN_WEB_MODE": JSON.stringify(String(fanWebMode)) },
     cacheDir: path.join(web, "node_modules/.vite-lounge-local"), resolve: { alias: aliases },
     server: { host: "127.0.0.1", port: 4184, strictPort: true, fs: { allow: [web, path.resolve(web, "../../node_modules")] } },
     ssr: { noExternal: ["server-only"] },

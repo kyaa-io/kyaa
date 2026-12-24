@@ -12,7 +12,7 @@ const port = (name, fallback) => Number(process.env[`SCREEN_BASELINE_${name}_POR
 const ports = { home: port("HOME", 3191), groups: port("GROUPS", 3192), benefits: port("BENEFITS", 3193) };
 process.env.GROUPS_LOCAL_CACHE_DIR = path.join(cache, "groups");
 const { startHarness } = await import("../groups-local/server.mjs");
-const home = await createServer({ define: { 'process.browser':'false' },
+const home = await createServer({ define: { 'process.browser':'false','process.env':{} },
   configFile: false, root: here, publicDir: path.join(web, "public"), cacheDir: path.join(cache, "home"),
   esbuild: { jsx: "automatic" },
   resolve: { alias: [
@@ -26,7 +26,7 @@ const home = await createServer({ define: { 'process.browser':'false' },
   ] },
   server: { host: "127.0.0.1", port: ports.home, strictPort: true, fs: { allow: [path.resolve(web, "../..")] } },
 });
-const benefits = await createServer({ define: { 'process.browser':'false' },
+const benefits = await createServer({ define: { 'process.browser':'false','process.env':{} },
   configFile: false, root: here, publicDir: path.join(web, "public"), cacheDir: path.join(cache, "benefits"),
   esbuild: { jsx: "automatic" },
   plugins: [{ name: "benefits-entry", configureServer: srv => { srv.middlewares.use((req, _res, next) => { if (req.url && /^\/benefits(\?|$)/.test(req.url)) req.url = req.url.replace("/benefits", "/benefits.html"); next(); }); } }],

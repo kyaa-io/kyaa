@@ -131,7 +131,7 @@ export async function startHarness({ port = defaultPort } = {}) {
   ];
 
   let handleApi;
-  const vite = await createServer({ define: { 'process.browser':'false' },
+  const vite = await createServer({ define: { 'process.browser':'false','process.env':{} },
     plugins: [{
       name: "mission-local-api",
       configureServer(server) {
