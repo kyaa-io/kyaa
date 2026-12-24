@@ -29,6 +29,12 @@ export function raffleStatus(raffle: RaffleList["raffles"][number], now: number)
   return raffle.status;
 }
 
+/** A gift whose entry period is over (or that was cancelled). Its page stays reachable by link but is not offered to search. */
+export function isRaffleEnded(raffle: RaffleList["raffles"][number], now: number): boolean {
+  const status = raffleStatus(raffle, now);
+  return status === "closed" || status === "cancelled";
+}
+
 type ListedRaffle = RaffleList["raffles"][number];
 /** List place by state (QA-i M2): open, then upcoming, then closed (awaiting or published results), then cancelled. */
 const LIST_RANK: Record<ListedRaffle["status"], number> = { open: 0, preparing: 1, closed: 2, cancelled: 3 };

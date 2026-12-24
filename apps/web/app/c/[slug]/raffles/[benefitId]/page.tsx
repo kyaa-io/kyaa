@@ -5,6 +5,7 @@ import { parseAppLocale } from "@/i18n/locales";
 import { notFound } from "next/navigation";
 import { loadSeoCreator, loadSeoRaffles, loadSeoBenefit } from "@/server/seo/public-content";
 import { publicMetadata } from "@/seo/metadata";
+import { isRaffleEnded } from "@/features/benefit/domain/raffle";
 import { CreatorRafflesScreen } from "@/features/benefit/ui/creator-raffles-screen";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ export async function generateMetadata({ params, searchParams }: {
   return publicMetadata({ path: `/c/${slug}/raffles/${benefitId}`, locale,
     title: `${raffle.title} | ${celebrity.name} | kyaa`, description: raffle.summary,
     image: raffle.imageUrl ?? undefined, imageAlt: raffle.imageUrl ? raffle.title : undefined,
-    locales: translated ? ["ko", "en"] : [locale] });
+    locales: translated ? ["ko", "en"] : [locale], indexable: !isRaffleEnded(raffle, Date.now()) });
 }
 
 export default async function CreatorRaffleDetailPage({ params, searchParams }: {

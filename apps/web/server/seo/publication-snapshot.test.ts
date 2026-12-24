@@ -22,7 +22,7 @@ beforeEach(() => {
   vi.stubEnv("SUPABASE_URL", "https://example.supabase.co");
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-only");
   body = "Public delivery instructions"; removed = false; failed = false; hiddenCreator = false; draftCampaign = false; draftBenefit = false; liveRows = []; queries.length = 0; notices.items = [];
-  rpc.mockImplementation(async () => ({ data: { raffles: [{ id: "22222222-2222-4222-8222-222222222222", benefitId: id, title: "Gift", summary: "Gift summary", imageUrl: null, winnerQuantity: 1, status: "preparing", entryOpensAt: "2026-10-01T00:00:00Z", entryClosesAt: "2026-11-01T00:00:00Z", fulfillmentMethod: "digital", perFanTicketLimit: null }] }, error: null }));
+  rpc.mockImplementation(async () => ({ data: { raffles: [{ id: "22222222-2222-4222-8222-222222222222", benefitId: id, title: "Gift", summary: "Gift summary", imageUrl: null, winnerQuantity: 1, status: "preparing", entryOpensAt: "2026-10-01T00:00:00Z", entryClosesAt: "2099-01-01T00:00:00Z", fulfillmentMethod: "digital", perFanTicketLimit: null }] }, error: null }));
   from.mockImplementation((relation: string) => {
     const read = { relation, columns: "", filters: {} as Record<string, unknown>, start: 0 };
     queries.push(read);
@@ -132,10 +132,25 @@ it("does not change hashes when only RPC clock-derived status changes", async ()
   const implementation = rpc.getMockImplementation()!;
   rpc.mockImplementation(async (...args: unknown[]) => {
     const result = await implementation(...args);
-    result.data.raffles[0].status = "closed";
+    result.data.raffles[0].status = "open";
     return result;
   });
   expect(await loadSearchPublicationSnapshot()).toEqual(before);
+});
+
+it("drops the gift list and gift page once the gift is closed, keeping the creator page's hash", async () => {
+  const before = await loadSearchPublicationSnapshot();
+  expect(Object.keys(before).some(url => url.includes("/raffles"))).toBe(true);
+  const implementation = rpc.getMockImplementation()!;
+  rpc.mockImplementation(async (...args: unknown[]) => {
+    const result = await implementation(...args);
+    result.data.raffles[0].status = "closed";
+    return result;
+  });
+  const after = await loadSearchPublicationSnapshot();
+  expect(Object.keys(after).some(url => url.includes("/raffles"))).toBe(false);
+  const creatorPage = "https://kyaa.io/artist?locale=ko";
+  expect(after[creatorPage]).toBe(before[creatorPage]);
 });
 
 it("tracks LIVE schedule and parent text changes in the event and creator projection", async () => {

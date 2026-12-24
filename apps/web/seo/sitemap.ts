@@ -1,8 +1,7 @@
-import { APP_LOCALES } from "@/i18n/locales";
 import { signupEvent } from "@/features/benefit/domain/signup-event";
 import type { MetadataRoute } from "next";
 import { creatorSlugFromHomePath } from "@/features/creator/domain/creator-navigation";
-import { CONTENT_SEO_LOCALES, canonicalUrl, isIndexableHomeNotice, isNoContentPath, isPrivatePath, isRehearsalPath, languageAlternates, type SeoLocale } from "./metadata";
+import { CONTENT_SEO_LOCALES, canonicalUrl, isIndexableHomeNotice, isNoContentPath, isPrivatePath, isRehearsalPath, languageAlternates, translatedPageLocales, type SeoLocale } from "./metadata";
 
 /** Pages whose own text is written in every app language. */
 export const TRANSLATED_PUBLIC_PATHS = ["/guide", "/guide/jjinfan", "/pages/us-fanmeetings", "/pages/creator-onboarding", "/pages/partners", "/pages/onchain"];
@@ -37,7 +36,7 @@ export function buildSitemap(content: readonly SitemapContentPage[], directory: 
   const paths = new Map<string, Map<SeoLocale, string | undefined>>();
   const all: SitemapContentPage[] = [
     ...[...CONTENT_PUBLIC_PATHS, directory].flatMap((path) => CONTENT_SEO_LOCALES.map((locale) => ({ path, locale }))),
-    ...TRANSLATED_PUBLIC_PATHS.flatMap((path) => APP_LOCALES.map((locale) => ({ path, locale }))),
+    ...TRANSLATED_PUBLIC_PATHS.flatMap((path) => translatedPageLocales(path).map((locale) => ({ path, locale }))),
     ...content,
   ];
   for (const { path, locale, lastModified } of all) {
