@@ -171,3 +171,40 @@ it("lists published site notices, except the one that opens the X event page", a
   expect(content.some(page => page.path.includes("dukjil-missionbook"))).toBe(false);
   expect(Object.keys(await loadSearchPublicationSnapshot())).toContain("https://kyaa.io/notices/guide-start-kyaa?locale=en");
 });
+
+it("dates gift, LIVE and notice pages by their own change time, and a change time alone never changes a page's fingerprint", async () => {
+  vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-11-22T00:00:00+09:00"));
+  const noticeId = "44444444-4444-4444-8444-444444444444";
+  notices.items = [{ id: noticeId, slug: "guide-start-kyaa", category: "guide", pinned: false, publishedAt: "2026-11-11T00:00:00Z", title: "t" }];
+  let benefitModified = "2026-12-02T03:04:05+00:00";
+  const baseRpc = rpc.getMockImplementation()!;
+  const fromBase = from.getMockImplementation()!;
+  from.mockImplementation((relation: string) => {
+    const query = fromBase(relation);
+    const range = query.range;
+    query.range = async (start: number) => {
+      const result = await range(start);
+      const rows = result.data as Record<string, unknown>[] | null;
+      if (relation === "benefits") rows?.forEach(row => { row.updated_at = benefitModified; });
+      if (relation === "celebrities") rows?.forEach(row => { row.updated_at = "2026-12-05T00:00:00+00:00"; });
+      return result;
+    };
+    return query;
+  });
+  liveRows = [{ id: "live-1", slug: "launch-party", live_type: "general", brand_id: "b1", brands: { slug: "brand", status: "published", archived_at: null }, celebrities: { slug: "artist", status: "published", archived_at: null }, starts_at: "2026-11-25T22:00:00+00:00", ends_at: null, replay_published: false, replay_url: null, updated_at: "2026-12-03T00:00:00+00:00" }];
+  rpc.mockImplementation(async (name: string, ...args: unknown[]) => name === "read_public_home_notice_modified" ? { data: [{ slug: "guide-start-kyaa", updatedAt: "2026-12-04T00:00:00+00:00" }], error: null } : baseRpc(name, ...args));
+  try {
+    const modified = Object.fromEntries((await loadSitemapContent()).filter(page => page.locale === "ko").map(page => [page.path, page.lastModified]));
+    expect(modified).toMatchObject({
+      "/artist": "2026-12-05T00:00:00.000Z",
+      [`/c/artist/raffles/${id}`]: "2026-12-02T03:04:05.000Z",
+      "/c/artist/raffles": "2026-12-02T03:04:05.000Z",
+      "/live/launch-party": "2026-12-03T00:00:00.000Z",
+      "/notices/guide-start-kyaa": "2026-12-04T00:00:00.000Z",
+    });
+    expect(JSON.stringify((await loadPublicationContent()).map(page => page.content))).not.toContain("updated_at");
+    const before = await loadSearchPublicationSnapshot();
+    benefitModified = "2026-12-09T00:00:00+00:00";
+    expect(await loadSearchPublicationSnapshot()).toEqual(before);
+  } finally { vi.restoreAllMocks(); }
+});

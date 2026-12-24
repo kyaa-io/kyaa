@@ -36,6 +36,7 @@ export class HomeNoticeRepositoryError extends Error {
 
 const detailSchema = homeNoticeSummarySchema.extend({ body: z.unknown() }).strict();
 const mediaSchema = z.record(z.string(), z.array(z.unknown()));
+const modifiedSchema = z.array(z.object({ slug: z.string().min(1), updatedAt: z.string().min(1) }).strict());
 
 /** Opaque keyset cursor over (pinned, publishedAt, id), the order of read_public_home_notices. */
 export function encodeHomeNoticeCursor(item: Pick<HomeNoticeSummary, "pinned" | "publishedAt" | "id">): string {
@@ -85,6 +86,18 @@ export class HomeNoticeRepository {
       });
     } catch {
       return items;
+    }
+  }
+
+  /** When each published notice last changed, by slug. Only the sitemap asks. It is extra: when it cannot be read (the app is
+   * deployed before the function) the sitemap lists notices without a date, which is always allowed. */
+  async listPublishedModified(locale: "ko" | "en"): Promise<Map<string, string>> {
+    try {
+      const { data, error } = await this.db.rpc("read_public_home_notice_modified", { p_locale: locale });
+      if (error) return new Map();
+      return new Map(modifiedSchema.parse(data).map(row => [row.slug, row.updatedAt]));
+    } catch {
+      return new Map();
     }
   }
 

@@ -53,7 +53,7 @@ it("keeps the calendar out of search and points to the tabless page in the conte
     });
     expect(meta.robots).toMatchObject({ index: false, follow: true });
     expect(meta.alternates?.canonical).toBe("https://kyaa.io/wena?locale=en");
-    expect(meta.alternates?.languages).toEqual({ ko: "https://kyaa.io/wena?locale=ko", en: "https://kyaa.io/wena?locale=en" });
+    expect(meta.alternates?.languages).toEqual({ ko: "https://kyaa.io/wena?locale=ko", en: "https://kyaa.io/wena?locale=en", "x-default": "https://kyaa.io/wena?locale=en" });
   } finally { Object.assign(mocks, { creator: before }); }
 });
 

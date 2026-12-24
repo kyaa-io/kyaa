@@ -58,8 +58,18 @@ export function canonicalUrl(path: string, locale: SeoLocale): string {
   return `${SITE_URL}${url.pathname}?locale=${locale}`;
 }
 
+/** The address with no language chosen answers in English and names `?locale=en` as its canonical, so English is the fallback
+ * for readers whose language is not listed. A group with no English page (a Korean-only notice) falls back to its first language. */
+export function defaultLanguage(locales: readonly SeoLocale[]): SeoLocale {
+  return locales.includes("en") ? "en" : locales[0] ?? "en";
+}
+
+/** One hreflang entry per language plus exactly one `x-default`, so the sitemap and the page head name the same set. */
 export function languageAlternates(path: string, locales: readonly SeoLocale[] = APP_LOCALES) {
-  return Object.fromEntries(locales.map((locale) => [locale, canonicalUrl(path, locale)]));
+  return {
+    ...Object.fromEntries(locales.map((locale) => [locale, canonicalUrl(path, locale)])),
+    "x-default": canonicalUrl(path, defaultLanguage(locales)),
+  };
 }
 
 /** Screens with no page content of their own for a signed-out reader: sign-in, old addresses that only move the reader on,
