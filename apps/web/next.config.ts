@@ -45,7 +45,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       ...(process.env.HOSTING_PROVIDER === "aws" ? [{
-        source: "/api/:path*",
+        // Official notice pictures set their own header (server/mobile-media/routes.ts): public ones may stay in the reader's browser.
+        source: "/api/:path((?!public/notice-media/).*)",
         headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
       }] : []),
       {
@@ -75,6 +76,11 @@ const nextConfig: NextConfig = {
         // Checked-in artwork is not cached by CloudFront (default behavior), so every revisit reached the app task.
         source: "/images/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=3600" }],
+      },
+      {
+        // Font files were re-downloaded on every visit (max-age=0). A changed font ships under a new file name.
+        source: "/fonts/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }],
       },
       ...["/images/:path*", "/share/:path*", "/kyaa-app-icon-512.png"].map((source) => ({
         source,

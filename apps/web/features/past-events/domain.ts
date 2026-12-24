@@ -51,23 +51,24 @@ export const PAST_EVENT_AD_IDS = {
 } as const;
 
 const IMG = "/images/";
+// 카드 표지는 가장 넓은 칸의 2배 화면(1200px)에 맞춘 사본을 쓴다(images/event-covers/*-w1200.webp). 원본(1,200~1,920px)을 63~198px 칸에 그대로 넣어 홈이 1MB 넘게 더 받았다.
 export const PAST_EVENTS: readonly PastEvent[] = [
   // 신규 가입 래플(KYAA 래플, 12/13 23:59 KST 마감). 이름은 제보 196513 "신규가입 400$ 이벤트". 경품은 US$400 Visa 기프트카드 17명(공개 안내 그대로)이라 수는 서버가 세지 않는다.
-  { key: "signup-raffle", startsOn: "2026-11-10", endsOn: "2026-12-13", images: [{ src: `${IMG}signup-raffle/home-b.webp`, position: "50% 50%" }], facts: [] },
+  { key: "signup-raffle", startsOn: "2026-11-10", endsOn: "2026-12-13", images: [{ src: `${IMG}event-covers/signup-raffle-home-b-w1200.webp`, position: "50% 50%" }], facts: [] },
   // 세 크리에이터 사진 나란히. 유나 사진은 얼굴이 가로 55% 쯤이라 60%로 맞춘다(세로 칸에서는 높이에 맞춰 가로만 잘린다).
   { key: "fanpage-likes", startsOn: "2026-11-17", endsOn: "2026-11-23", images: [
-    { src: `${IMG}celebrities/changha/profile-20261021.webp`, position: "50% 22%" },
-    { src: `${IMG}celebrities/elina/guide-blue-beret-20260912.webp`, position: "50% 22%" },
-    { src: `${IMG}celebrities/yuna/hero-editorial-portrait-20260911.webp`, position: "60% 50%" },
+    { src: `${IMG}event-covers/changha-profile-20261021-w1200.webp`, position: "50% 22%" },
+    { src: `${IMG}event-covers/elina-guide-blue-beret-20260912-w1200.webp`, position: "50% 22%" },
+    { src: `${IMG}event-covers/yuna-hero-editorial-portrait-20260911-w1200.webp`, position: "60% 50%" },
   ], facts: [] },
   // 그 이벤트의 키 비주얼(kyaa 하트 태그). X 게시물 캡처는 저장소에 없어 이 소재를 쓴다.
-  { key: "x-open", startsOn: "2026-11-16", endsOn: "2026-11-17", images: [{ src: `${IMG}x-mission/key-visual.webp` }], facts: [] },
+  { key: "x-open", startsOn: "2026-11-16", endsOn: "2026-11-17", images: [{ src: `${IMG}event-covers/x-mission-key-visual-w1200.webp` }], facts: [] },
   // 당첨 104명 = 공개 당첨 공지(2026.10.30): 스타벅스 1만원 89명 + 안동참마요거트 15명.
   { key: "runmusic", startsOn: "2026-10-24", endsOn: "2026-10-24", images: [{ src: `${IMG}runmusic/official-brand.webp` }], facts: [{ kind: "winners", value: 104 }, CHANGHA_RUNMUSIC_INSTAGRAM[0]] },
   // RSVP 참석 84명(2026.12.08 사용자 확정).
-  { key: "kyaa-wave", startsOn: "2026-10-22", endsOn: "2026-10-22", images: [{ src: `${IMG}kyaa-wave/dragon-hill-lodge-exterior.jpg` }], facts: [{ kind: "guests", value: 84 }] },
-  { key: "kyaa-wave-fanpage", startsOn: "2026-10-21", endsOn: "2026-10-22", images: [{ src: `${IMG}kyaa-wave/changha-landscape.webp`, position: "30% 40%" }], facts: [] },
-  { key: "elina-banksy", startsOn: "2026-09-18", endsOn: "2026-10-07", images: [{ src: `${IMG}raffles/elina-prize-collection-20260912.webp` }], facts: [ELINA_BANKSY_INSTAGRAM[0]] },
+  { key: "kyaa-wave", startsOn: "2026-10-22", endsOn: "2026-10-22", images: [{ src: `${IMG}event-covers/kyaa-wave-dragon-hill-lodge-exterior-w1200.webp` }], facts: [{ kind: "guests", value: 84 }] },
+  { key: "kyaa-wave-fanpage", startsOn: "2026-10-21", endsOn: "2026-10-22", images: [{ src: `${IMG}event-covers/kyaa-wave-changha-landscape-w1200.webp`, position: "30% 40%" }], facts: [] },
+  { key: "elina-banksy", startsOn: "2026-09-18", endsOn: "2026-10-07", images: [{ src: `${IMG}event-covers/raffles-elina-prize-collection-20260912-w1200.webp` }], facts: [ELINA_BANKSY_INSTAGRAM[0]] },
 ];
 
 /**

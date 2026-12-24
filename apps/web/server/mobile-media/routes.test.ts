@@ -80,6 +80,21 @@ describe("mobile media routes", () => {
     expect((await api.read(anonymous, asset, true)).status).toBe(404);
     expect(stream).not.toHaveBeenCalled();
   });
+  it("lets only the reader's browser keep a public official image, and never a signed-in, refused or other media read", async () => {
+    const found = { storagePath: "author/asset/photo.jpg", contentType: "image/jpeg" };
+    const publicUrl = `https://byus.test/api/public/notice-media/${asset}`;
+    rpc.mockResolvedValue(found); stream.mockImplementation(async () => new Response(new Uint8Array([1, 2])));
+    expect((await api.read(new Request(publicUrl), asset, true)).headers.get("cache-control")).toBe("private, max-age=3600");
+    // a request that carries credentials (a Wave participant's read goes through the same handler) is never stored
+    expect((await api.read(new Request(publicUrl, { headers: { authorization: "Bearer valid" } }), asset, true)).headers.get("cache-control")).toBe("private, no-store");
+    // member media, group media and fan post media keep no-store with or without credentials
+    expect((await api.read(request(`/api/media/${asset}`), asset)).headers.get("cache-control")).toBe("private, no-store");
+    expect((await api.read(new Request(`https://byus.test/api/fan-posts/media/${asset}`), asset, false, false, false, true)).headers.get("cache-control")).toBe("private, no-store");
+    stream.mockImplementation(async () => new Response(null, { status: 416 }));
+    expect((await api.read(new Request(publicUrl, { headers: { range: "bytes=9-" } }), asset, true)).headers.get("cache-control")).toBe("private, no-store");
+    rpc.mockResolvedValue(null);
+    expect((await api.read(new Request(publicUrl), asset, true)).headers.get("cache-control")).toBe("private, no-store");
+  });
   it("checks public official media without streaming a response body", async () => {
     rpc.mockResolvedValueOnce({ storagePath: "author/asset/video.mp4", contentType: "video/mp4" });
     stream.mockResolvedValueOnce(new Response(null, { headers: { "content-length": "123" } }));
