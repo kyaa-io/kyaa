@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import sqlAnswer from "@/server/popup-stamp/popup-stamp-sql-response.json";
 import { popupStampStateSchema } from "../domain/popup-stamp";
@@ -13,6 +13,10 @@ vi.mock("@/features/auth/client/cognito-auth", () => ({ useByUsAuth: () => auth.
 // The sign-in synchronization (ByUsSessionProvider) is what creates a new member's account row.
 const session = vi.hoisted(() => ({ current: { ready: true } }));
 vi.mock("@/components/byus-session-provider", () => ({ useByUsSession: () => session.current }));
+// Privy mode: a sign-in that came back onto this page is only trusted once the server confirmed the account (fan-session hint) or this page's synchronization ended.
+const privy = vi.hoisted(() => ({ bridge: null as object | null, hint: null as { pid: string } | null }));
+vi.mock("@/features/auth/client/privy-bridge", () => ({ usePrivyBridge: () => privy.bridge }));
+vi.mock("@/features/auth/client/fan-session", async (importOriginal) => ({ ...(await importOriginal<object>()), readFanSessionHint: () => privy.hint }));
 vi.mock("@/features/home/ui/home-notice-participation", () => ({ HomeNoticeParticipation: () => null }));
 vi.mock("@/features/connect/kyaa-wave-participation-scanner", () => ({ ParticipationScanner: () => null }));
 vi.mock("./stamp-burst", () => ({ StampBurst: () => null }));
@@ -49,7 +53,7 @@ describe("pop-up stamp page, signed out", () => {
 });
 
 describe("pop-up stamp page, back from login with a booth code", () => {
-  afterEach(() => { auth.current = auth.guest; session.current = { ready: true }; vi.useRealTimers(); vi.unstubAllGlobals(); window.sessionStorage.clear(); window.history.replaceState(null, "", "/"); });
+  afterEach(() => { auth.current = auth.guest; session.current = { ready: true }; privy.bridge = null; privy.hint = null; vi.useRealTimers(); vi.unstubAllGlobals(); window.sessionStorage.clear(); window.history.replaceState(null, "", "/"); });
 
   it("checks in once with the QR code and drops the code from the address", async () => {
     auth.current = auth.member;
@@ -90,6 +94,77 @@ describe("pop-up stamp page, back from login with a booth code", () => {
     view.rerender(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
     await waitFor(() => expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1));
     expect(window.location.search).not.toContain("code=");
+  });
+
+  // 2026-12-24 production: the Privy sign-in came back onto this page, the session provider (idle, ready:true) had not started any
+  // synchronization, and the check-in, the state read and an analytics event went out together and got 403 user_missing.
+  it("sends nothing on the first render of a Privy sign-in that the server has not confirmed yet, then checks in once it has", async () => {
+    auth.current = auth.member;
+    privy.bridge = {};
+    Element.prototype.scrollIntoView = vi.fn();
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) =>
+      Response.json(init?.method === "POST" ? sqlAnswer.checkIn : sqlAnswer.member));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(window.location.search).toContain("code=P3PT");
+
+    privy.hint = { pid: "member-1" };
+    act(() => { window.dispatchEvent(new Event("kyaa:fan-session-changed")); });
+    await waitFor(() => expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1));
+    expect(window.location.search).not.toContain("code=");
+  });
+
+  it("while the synchronization runs, keeps asking past the usual limit and asks again the moment it ends", async () => {
+    auth.current = auth.member;
+    session.current = { ready: true };
+    Element.prototype.scrollIntoView = vi.fn();
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    let posts = 0, accountExists = false;
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method !== "POST") return Response.json(sqlAnswer.member);
+      posts += 1;
+      return accountExists ? Response.json(sqlAnswer.checkIn) : Response.json({ error: { code: "POPUP_STAMP_FORBIDDEN" } }, { status: 403 });
+    }));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+
+    const view = render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await waitFor(() => expect(posts).toBe(1));
+    session.current = { ready: false };
+    view.rerender(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(posts).toBe(9);
+    expect(screen.queryByText("출석하지 못했어요.")).toBeNull();
+
+    accountExists = true;
+    await act(async () => { window.dispatchEvent(new Event("kyaa:login-synchronized")); });
+    await waitFor(() => expect(posts).toBe(10));
+    await waitFor(() => expect(screen.getAllByText(/FLENO/).length).toBeGreaterThan(0));
+    expect(screen.queryByText("출석하지 못했어요.")).toBeNull();
+  });
+
+  it("gives up after a minute even when the synchronization never ends", async () => {
+    auth.current = auth.member;
+    Element.prototype.scrollIntoView = vi.fn();
+    window.history.replaceState(null, "", "/events/popup/fleno-holiday-2026?locale=ko&code=P3PT");
+    let posts = 0;
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method !== "POST") return Response.json(sqlAnswer.member);
+      posts += 1;
+      return Response.json({ error: { code: "POPUP_STAMP_FORBIDDEN" } }, { status: 403 });
+    }));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+
+    const view = render(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await waitFor(() => expect(posts).toBe(1));
+    session.current = { ready: false };
+    view.rerender(<PopupStampPage initial={tour} locale="ko" initialCode="P3PT" />);
+    await vi.advanceTimersByTimeAsync(70_000);
+    await waitFor(() => expect(screen.getByText("출석하지 못했어요.")).toBeTruthy());
+    expect(posts).toBe(25);
   });
 
   it("answers a 403 (account row not there yet) by asking again, and never shows a failure for it", async () => {
