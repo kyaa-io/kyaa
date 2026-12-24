@@ -9,6 +9,8 @@
 .chip input { position: absolute; opacity: 0; pointer-events: none; }
 .chip[data-selected="true"] { border-color: var(--color-service-ink); background: var(--color-surface-focus); color: var(--color-service-ink); }
 .chip:focus-within { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+/* The link to the share proof sits under the lead, at its left edge, not centred in the panel. */
+.shareLink { justify-self: start; text-align: start; }
 .field { display: grid; gap: var(--space-2); }
 .input { min-height: calc(var(--space-8) + var(--space-3)); padding: 0 var(--space-3); border: 1px solid var(--color-line-subtle); border-radius: var(--radius-pill); background: var(--color-canvas); color: var(--color-ink); font: inherit; }
 .input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }

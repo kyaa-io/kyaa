@@ -228,7 +228,7 @@ export function ProofsScreen({ locale, slug }: Props) {
         {!awaitingKind ? (
         <>
         {proofType ? <p className={styles.body} data-proof-lead>{proofsText(locale, proofType === SNS_POST_PROOF ? "pfLeadSns" : proofType === "membership" ? "pfLeadMembership" : proofType === LIVE_PURCHASE_PROOF ? "pfLeadLive" : "pfLeadPurchase")}</p> : null}
-        {proofType === SNS_POST_PROOF || proofType === "membership" ? <FanAction variant="text" size="sm" href={`/c/${slug}/certifications?locale=${locale}`}>{proofsText(locale, "pfShareLink")}</FanAction> : null}
+        {proofType === SNS_POST_PROOF || proofType === "membership" ? <FanAction className={styles.shareLink} variant="text" size="sm" href={`/c/${slug}/certifications?locale=${locale}`}>{proofsText(locale, "pfShareLink")}</FanAction> : null}
         <div className={styles.field}>
           <span className={styles.label}>{proofsText(locale, "pfImages")}</span>
           <p className={styles.notice} role="note" data-proof-privacy-notice>{proofsText(locale, proofType === SNS_POST_PROOF ? "pfMaskNoticeSns" : "pfMaskNotice")}</p>

@@ -71,6 +71,16 @@ describe("proof copy", () => {
 });
 
 describe("proof screens", () => {
+  it("offers a fresh submission, not a resubmission, on a rejected proof", () => {
+    render(<ProofHistory locale="ko" onResubmit={() => {}} items={[item({ status: "rejected", reason: "다른 종류로 내 주세요" })]} />);
+    expect(screen.getByText("다른 종류로 내 주세요")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "새로 내기" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "다시 제출" })).toBeNull();
+  });
+  it("my rows link a rejected proof to a new submission without naming a kind", () => {
+    render(<MyProofRows locale="ko" slug="mina" items={[item({ status: "rejected", reason: "다른 종류로 내 주세요" })]} />);
+    expect(screen.getByRole("link", { name: "새로 내기" }).getAttribute("href")).toBe("/c/mina/proofs?locale=ko");
+  });
   it("shows the reason and a resubmit action only for changes_requested", () => {
     render(<ProofHistory locale="ko" onResubmit={() => {}} items={[item({ status: "changes_requested", reason: "금액이 가려졌어요" }), item({ submissionId: "22222222-2222-4222-8222-222222222222", status: "rejected", reason: "다른 사람의 영수증" })]} />);
     expect(screen.getByText("금액이 가려졌어요")).toBeTruthy();

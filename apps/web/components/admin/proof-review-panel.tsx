@@ -193,7 +193,7 @@ export function ProofReviewPanel({ locale, request, canWrite }: { locale: Locale
                   <td>{row.creatorName ?? "-"}</td>
                   <td>
                     <div>{proofTypeLabel(row.proofType, locale)}</div>
-                    {row.suggestedKind && row.suggestedKind !== row.proofType ? <span className={styles.warn} data-suggested-kind={row.suggestedKind}>{t.suggested}: {proofTypeLabel(row.suggestedKind, locale)}</span> : null}
+                    {row.suggestedKind && row.suggestedKind !== row.proofType ? <div className={styles.suggest} data-suggested-kind={row.suggestedKind}>{t.suggested}: {proofTypeLabel(row.suggestedKind, locale)}</div> : null}
                     {(row.uploadIds ?? []).map((uid, i) => (
                       <div key={uid} className={styles.imageBox}>
                         <FanAction variant="text" onClick={() => void toggleImage(row, uid)}>{images[uid] ? t.hideImage : `${t.viewImage} ${i + 1}`}</FanAction>
