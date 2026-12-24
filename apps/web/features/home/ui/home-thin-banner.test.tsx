@@ -44,7 +44,7 @@ it("sizes the mid box by the pictures it shows, so an older taller picture is no
   const strip = container.querySelector<HTMLElement>("[data-home-thin-banner]")!;
   expect(strip.style.getPropertyValue("--strip-narrow-ratio")).toBe("1432 / 640");
   expect(strip.style.getPropertyValue("--strip-wide-ratio")).toBe("2720 / 480");
-  const thin = render(<ThinBanner banner={banner()} locale="ko" />);
+  const thin = render(<ThinBanner banner={banner({})} locale="ko" />);
   expect(thin.container.querySelector<HTMLElement>("[data-home-thin-banner]")!.style.getPropertyValue("--strip-wide-ratio")).toBe("");
 });
 
