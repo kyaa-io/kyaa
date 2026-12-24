@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   offered: vi.fn(async () => true),
   formState: vi.fn(async () => "soon"),
   findNotice: vi.fn(async (): Promise<unknown> => null),
+  raffles: vi.fn(async (): Promise<{ raffles: { status: string; entryOpensAt: string | null; entryClosesAt: string | null }[] }> => ({ raffles: [] })),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -17,7 +18,7 @@ vi.mock("@/server/wave-volunteer/volunteer-route", () => ({ readVolunteerFormSta
 vi.mock("@/server/home-notice/home-notice-dependencies", () => ({ createPublicHomeNoticeRepository: () => ({ findPublished: mocks.findNotice }) }));
 vi.mock("@/features/wave-volunteer/ui/wave-meeting-home", () => ({ WaveMeetingHome: function WaveMeetingHome() { return <div>Meeting home</div>; }, WaveApply: function WaveApply() { return <div>Sign-up</div>; } }));
 vi.mock("@/server/fanpage/public-cheer-event", () => ({readPublicCheerEvent:vi.fn(async()=>null)}));
-vi.mock("@/server/seo/public-content", () => ({ loadSeoCreator: vi.fn(async () => mocks.creator), offersCreatorStructuredData: mocks.offered }));
+vi.mock("@/server/seo/public-content", () => ({ loadSeoCreator: vi.fn(async () => mocks.creator), loadSeoRaffles: mocks.raffles, offersCreatorStructuredData: mocks.offered }));
 vi.mock("@/server/content/published-content-repository", () => ({ createPublishedContentRepositoryFromEnvironment: () => ({ listPrimaryLives: mocks.listPrimaryLives }) }));
 vi.mock("@/components/celebrity-fan-page", () => ({ CelebrityFanPage: () => <div>Fan page</div> }));
 vi.mock("@/server/rankings/jjinfan-share", () => ({ readSharedJjinfanChallenge: mocks.challenge, readJjinfanSeed: vi.fn(async () => undefined) }));
@@ -154,7 +155,29 @@ describe("jjinfan share preview", () => {
       expect(JSON.stringify(plain.openGraph)).not.toContain("/share/jjinfan/");
       mocks.challenge.mockRejectedValueOnce(new Error("db"));
       const failed = await generateMetadata({ params: Promise.resolve({ slug: "elina" }), searchParams: Promise.resolve({ locale: "ko", share: "jjinfan" }) });
-      expect(failed.title).toBe("엘리나 | kyaa");
+      expect(failed.title).toBe("엘리나 팬페이지 | kyaa");
+    } finally { Object.assign(mocks, { creator: before }); }
+  });
+});
+
+describe("fan page description gifts", () => {
+  const creator = { slug: "elina", roles: ["creator"], name: "엘리나", summary: "소개", image: { url: "/images/elina.jpg", alt: "엘리나", photos: [] } };
+  const future = new Date(Date.now() + 86_400_000).toISOString();
+  const past = new Date(Date.now() - 86_400_000).toISOString();
+  const describe_ = async () => {
+    const { generateMetadata } = await import("./page");
+    return (await generateMetadata({ params: Promise.resolve({ slug: "elina" }), searchParams: Promise.resolve({ locale: "ko" }) })).description;
+  };
+  it("names gift draws only while one can still be entered", async () => {
+    const before = mocks.creator;
+    Object.assign(mocks, { creator });
+    try {
+      mocks.raffles.mockResolvedValueOnce({ raffles: [{ status: "closed", entryOpensAt: past, entryClosesAt: past }, { status: "cancelled", entryOpensAt: null, entryClosesAt: null }, { status: "open", entryOpensAt: past, entryClosesAt: past }] });
+      expect(await describe_()).not.toContain("선물 응모");
+      mocks.raffles.mockResolvedValueOnce({ raffles: [{ status: "closed", entryOpensAt: past, entryClosesAt: past }, { status: "open", entryOpensAt: past, entryClosesAt: future }] });
+      expect(await describe_()).toContain("선물 응모");
+      mocks.raffles.mockResolvedValueOnce({ raffles: [{ status: "preparing", entryOpensAt: future, entryClosesAt: null }] });
+      expect(await describe_()).toContain("선물 응모");
     } finally { Object.assign(mocks, { creator: before }); }
   });
 });

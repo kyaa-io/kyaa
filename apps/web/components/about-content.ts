@@ -15,7 +15,7 @@ const HQ_PLACE = `${HQ_LOCALITY}, ${HQ_REGION}, ${HQ_COUNTRY}`;
 const aboutDocuments: Record<"ko" | "en", LegalDocumentContent> = {
   ko: {
     metadataTitle: "kyaa 소개 | kyaa",
-    metadataDescription: "kyaa에서 하는 일, 운영 회사, 문의처",
+    metadataDescription: "kyaa에서 팬 인증, LIVE 예약·출석, 선물 응모를 하는 방법과 운영 회사, 문의처를 안내해요.",
     title: "kyaa 소개",
     description: "kyaa는 크리에이터 팬페이지에서 팬 인증 퀴즈를 풀어 팬 패스포트를 받고, LIVE 예약과 출석을 스탬프로 남기는 팬 서비스입니다.",
     sections: [
@@ -50,7 +50,7 @@ const aboutDocuments: Record<"ko" | "en", LegalDocumentContent> = {
   },
   en: {
     metadataTitle: "About kyaa | kyaa",
-    metadataDescription: "What you do on kyaa, the companies that run it, and how to reach us",
+    metadataDescription: "How fan verification, LIVE reservations and attendance, and gift entries work on kyaa, plus the companies that run it and how to reach us.",
     title: "About kyaa",
     description: "kyaa is a fan service where you pass a creator’s fan quiz to start a Fan Passport, then record LIVE reservations and attendance as stamps.",
     sections: [

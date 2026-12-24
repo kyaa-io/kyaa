@@ -1,7 +1,7 @@
 import { APP_LOCALES } from "@/i18n/locales";
 import { communityCopy } from "@/i18n/catalogs/features__community";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { canonicalUrl, contentPageMetadata, isScheduleOnlyLive, isSearchableNoticeCategory, isNoContentPath, DEFAULT_SHARE_IMAGE, defaultShareImage, isPrivatePath, openGraphLocale, pageCopy, publicMetadata, shareImageUrl, shareOrigin } from "./metadata";
+import { canonicalUrl, contentPageMetadata, creatorPageDescription, creatorPageTitle, listPageDescription, listPageDescriptions, isScheduleOnlyLive, isSearchableNoticeCategory, isNoContentPath, DEFAULT_SHARE_IMAGE, defaultShareImage, isPrivatePath, openGraphLocale, pageCopy, publicMetadata, shareImageUrl, shareOrigin } from "./metadata";
 import { buildSitemap } from "./sitemap";
 import robots from "@/app/robots";
 import { htmlLimitedBots, isCrawlerUserAgent } from "./bots";
@@ -84,13 +84,36 @@ describe("public search and sharing metadata", () => {
     expect(Object.keys(pageCopy.live).sort()).toEqual([...APP_LOCALES].sort());
     expect(Object.keys(pageCopy.celebrities).sort()).toEqual([...APP_LOCALES].sort());
     for (const locale of APP_LOCALES) {
-      expect(pageCopy.home[locale].title).toBe("꺄(Kyaa). Every Fan Moment Counts.");
+      expect(pageCopy.home[locale].title).toContain("Every Fan Moment Counts.");
       expect(pageCopy.home[locale].description).toContain("꺄");
       expect(communityCopy(locale).title).not.toHaveLength(0);
       expect(pageCopy.live[locale].title).not.toHaveLength(0);
       expect(pageCopy.celebrities[locale].title).not.toHaveLength(0);
       expect(publicMetadata({ path: "/", locale, ...pageCopy.home[locale] }).openGraph).toMatchObject({ locale: openGraphLocale(locale) });
     }
+  });
+  it("gives the Korean and English home pages different titles that say what kyaa is", () => {
+    expect(pageCopy.home.ko.title).not.toBe(pageCopy.home.en.title);
+    expect(pageCopy.home.ko.title).toContain("팬 플랫폼");
+    expect(pageCopy.home.en.title).toContain("fan platform");
+    expect(pageCopy.home.ko.title).toContain("꺄(Kyaa)");
+  });
+  it.each(["ko", "en"] as const)("gives each list page its own %s description, none equal to the home page's", (locale) => {
+    const descriptions = [listPageDescriptions.events[locale], listPageDescriptions.notices[locale]];
+    for (const description of descriptions) expect(description).not.toBe(pageCopy.home[locale].description);
+    expect(new Set(descriptions).size).toBe(descriptions.length);
+    expect(listPageDescription("events", locale)).toBe(listPageDescriptions.events[locale]);
+  });
+  it("reads a list page's description in the English page's language for the ten other interface languages", () => {
+    expect(listPageDescription("notices", "ja")).toBe(listPageDescriptions.notices.en);
+  });
+  it("names the fan page and lists only what it has", () => {
+    expect(creatorPageTitle("엘리나", "ko")).toBe("엘리나 팬페이지 | kyaa");
+    expect(creatorPageTitle("Elina", "en")).toBe("Elina fan page | kyaa");
+    expect(creatorPageDescription({ summary: "가수입니다.", locale: "ko", live: false, raffles: false })).toBe("가수입니다. 팬페이지에서 팬 인증을 할 수 있어요.");
+    expect(creatorPageDescription({ summary: "가수입니다.", locale: "ko", live: true, raffles: true })).toBe("가수입니다. 팬페이지에서 LIVE 일정 확인, 선물 응모, 팬 인증을 할 수 있어요.");
+    expect(creatorPageDescription({ summary: "A singer", locale: "en", live: true, raffles: false })).toBe("A singer. On this fan page you can see the LIVE schedule and verify your fandom.");
+    expect(creatorPageDescription({ summary: " ", locale: "en", live: false, raffles: false })).toBe("On this fan page you can verify your fandom.");
   });
   it.each([
     ["ko", "ko_KR"], ["en", "en_US"], ["ja", "ja_JP"],

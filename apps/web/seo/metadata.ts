@@ -165,12 +165,56 @@ export function contentPageMetadata(input: Omit<Parameters<typeof publicMetadata
   return publicMetadata({ ...input, locale: toContentLocale(input.locale), locales: CONTENT_SEO_LOCALES });
 }
 
+/** Search descriptions of the list pages. Each page has its own text; none repeats the home page's. Only ko and en exist because
+ * every other interface language names the English page as canonical (see contentPageMetadata). */
+export const listPageDescriptions = {
+  events: {
+    ko: "kyaa에 공개된 이벤트와 크리에이터별 선물 응모를 모아 보여줘요.",
+    en: "The events and creator gift entries currently published on kyaa.",
+  },
+  notices: {
+    ko: "kyaa의 서비스 안내, 크리에이터 소식, 이벤트 공지를 모아 둔 목록이에요.",
+    en: "kyaa service guides, creator news and event notices.",
+  },
+} as const satisfies Record<string, Record<"ko" | "en", string>>;
+
+export function listPageDescription(page: keyof typeof listPageDescriptions, locale: AppLocale): string {
+  return listPageDescriptions[page][toContentLocale(locale)];
+}
+
+/** `<name> 팬페이지 | kyaa`: the name alone does not say what the page is. */
+export function creatorPageTitle(name: string, locale: "ko" | "en"): string {
+  return locale === "ko" ? `${name} 팬페이지 | kyaa` : `${name} fan page | kyaa`;
+}
+
+const creatorActionCopy = {
+  ko: { live: "LIVE 일정 확인", raffles: "선물 응모", verify: "팬 인증", end: "을 할 수 있어요." },
+  en: { live: "see the LIVE schedule", raffles: "enter gift draws", verify: "verify your fandom" },
+} as const;
+
+/** The creator's own introduction, then what a visitor can do on the page. `live` and `raffles` are true only when the page really
+ * has an upcoming LIVE or a published gift; the fan verification button is on every fan page. */
+export function creatorPageDescription(input: { summary: string; locale: "ko" | "en"; live: boolean; raffles: boolean }): string {
+  const { locale } = input;
+  const summary = input.summary.trim();
+  const copy: Record<"live" | "raffles" | "verify", string> = creatorActionCopy[locale];
+  const actions: string[] = [];
+  if (input.live) actions.push(copy.live);
+  if (input.raffles) actions.push(copy.raffles);
+  actions.push(copy.verify);
+  const sentence = locale === "ko"
+    ? `팬페이지에서 ${actions.join(", ")}${creatorActionCopy.ko.end}`
+    : `On this fan page you can ${new Intl.ListFormat("en", { type: "conjunction" }).format(actions)}.`;
+  if (!summary) return sentence;
+  return /[.!?。]$/.test(summary) ? `${summary} ${sentence}` : `${summary}. ${sentence}`;
+}
+
 export const pageCopy = {
   home: {
-    ko: { title: "꺄(Kyaa). Every Fan Moment Counts.", description: "꺄(Kyaa)에서 오늘의 팬 순위와 최애의 LIVE 일정을 확인하고 팬 인증, 예약, 출석으로 함께한 순간을 팬 패스포트에 기록하세요." },
+    ko: { title: "꺄(Kyaa) 크리에이터 팬 플랫폼. Every Fan Moment Counts.", description: "꺄(Kyaa)에서 오늘의 팬 순위와 최애의 LIVE 일정을 확인하고 팬 인증, 예약, 출석으로 함께한 순간을 팬 패스포트에 기록하세요." },
     get mn() { return this.en; },
     // hangul-ok: 상표 '꺄'(검색용 브랜드 표기)
-    en: { title: "꺄(Kyaa). Every Fan Moment Counts.", description: "Explore today's fan rankings, your favorite creators and their LIVE events on Kyaa (꺄). Verify your fandom, reserve a spot for a LIVE, and record your attendance in your Fan Passport." },
+    en: { title: "꺄(Kyaa) creator fan platform. Every Fan Moment Counts.", description: "Explore today's fan rankings, your favorite creators and their LIVE events on Kyaa (꺄). Verify your fandom, reserve a spot for a LIVE, and record your attendance in your Fan Passport." },
 
   ...additionalLocales((translationLocale) => ({ title: "꺄(Kyaa). Every Fan Moment Counts.", description: `Kyaa (꺄). ${localizedMessages.m66f358c91b9f[translationLocale]}` })) // hangul-ok: 상표 '꺄'(검색용 브랜드 표기)
 },
