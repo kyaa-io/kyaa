@@ -32,14 +32,14 @@ import { rankingsText } from "./rankings-copy";
 import { RankRowPanel } from "./rank-row-panel";
 import { RankUnit, type RankUnitKind } from "./rank-unit";
 import { useRankExpand } from "./use-rank-expand";
-
-/** Rows that take turns opening on their own (the five a closed list shows) and the time before the first change; see `useRankExpand`. */
-const CYCLE_ROWS = 5;
-export type RowCycle = { firstDelayMs?: number };
 import { useRankingResource } from "./use-ranking-resource";
 import { useOnlineCreators } from "./use-online-creators";
 import { chatCopy } from "@/features/groups/ui/chat-copy";
 import styles from "./ranking-rows.module.css";
+
+/** Rows that take turns opening on their own (the five a closed list shows) and the time before the first change; see `useRankExpand`. */
+const CYCLE_ROWS = 5;
+export type RowCycle = { firstDelayMs?: number };
 
 /** Rows of the platform rankings on the home page: rank, picture, name, movement and the metric's value on one 52px line; today's gain and the way to first place are in the opened row. */
 

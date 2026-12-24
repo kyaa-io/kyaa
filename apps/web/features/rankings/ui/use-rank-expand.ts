@@ -69,18 +69,23 @@ export function useRankExpand(auto?: AutoCycle) {
   }, [running, step, count, stepMs, firstDelayMs]);
 
   // While the cycle runs, the list keeps the height of the tallest open row it has shown (rows differ by a line of platforms), so what is below it does not move each step.
-  // A tap, one row, reduced motion or a resize lets go of it: the list is then as tall as what is open.
-  const reserved = useRef(0);
+  // The height is kept for the number of rows the list has now: the more/less button of the board changes that number, and the room of ten rows must not stay under five
+  // (after "less" the list is as tall as the five rows were), nor be learned again lap by lap when the five come back.
+  // A tap, one row, reduced motion or a resize lets go of all of it: the list is then as tall as what is open.
+  const reserved = useRef(new Map<number, number>());
   useLayoutEffect(() => {
     const node = element.current as HTMLElement | null;
     if (!node) return;
-    if (!auto || !cycling) { reserved.current = 0; node.style.minHeight = ""; return; }
+    if (!auto || !cycling) { reserved.current.clear(); node.style.minHeight = ""; return; }
+    const rows = node.childElementCount;
+    const known = reserved.current.get(rows) ?? 0;
+    node.style.minHeight = known ? `${known}px` : "";
     const height = node.getBoundingClientRect().height;
-    if (height > reserved.current) { reserved.current = height; node.style.minHeight = `${height}px`; }
+    if (height > known) { reserved.current.set(rows, height); node.style.minHeight = `${height}px`; }
   });
   useEffect(() => {
     if (!cycling) return;
-    const release = () => { reserved.current = 0; if (element.current) (element.current as HTMLElement).style.minHeight = ""; };
+    const release = () => { reserved.current.clear(); if (element.current) (element.current as HTMLElement).style.minHeight = ""; };
     window.addEventListener("resize", release);
     return () => window.removeEventListener("resize", release);
   }, [cycling]);
