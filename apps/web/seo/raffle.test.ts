@@ -20,7 +20,7 @@ describe("raffle rules page in search", () => {
       robots: INDEXED,
       alternates: {
         canonical: "https://kyaa.io/s/raffle?locale=en",
-        languages: { ko: "https://kyaa.io/s/raffle?locale=ko", en: "https://kyaa.io/s/raffle?locale=en" },
+        languages: { ko: "https://kyaa.io/s/raffle?locale=ko", en: "https://kyaa.io/s/raffle?locale=en", "x-default": "https://kyaa.io/s/raffle?locale=en" },
       },
     });
     // A shared link with campaign tags names no other address, so a share card keeps the tags.

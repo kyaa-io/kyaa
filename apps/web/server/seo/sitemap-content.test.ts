@@ -3,7 +3,7 @@ vi.mock("server-only", () => ({}));
 const { from, rpc, notices } = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn(), notices: { items: [] as unknown[] } }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ from, rpc: (name: string, ...args: unknown[]) => name === "read_public_home_notices" ? Promise.resolve({ data: { items: notices.items, hasMore: false }, error: null }) : rpc(name, ...args) }) }));
 vi.mock("../media/public-image-reader", () => ({ createPublicImageRoleReader: () => ({ readCelebrityPhotoSetsBySlug: async () => ({}), readLivePhotoSetsBySlug: async () => ({}) }) }));
-import { loadSitemapContent } from "./sitemap-content";
+import { loadPublicationContent, loadSitemapContent } from "./sitemap-content";
 
 afterEach(() => vi.unstubAllEnvs());
 beforeEach(() => {
@@ -110,4 +110,22 @@ it("offers only LIVE pages with an event or a replay, and no release notes or th
     notices.items = [];
     vi.restoreAllMocks();
   }
+});
+
+it("reads each fan page's own change time as the later of the creator and its language text", async () => {
+  const celebrity = { slug: "kara", updated_at: "2026-12-10T00:00:00+00:00", celebrity_localizations: [{ locale: "ko", updated_at: "2026-12-12T00:00:00+00:00" }, { locale: "en", updated_at: "2026-12-01T00:00:00+00:00" }] };
+  const rows: Record<string, unknown[]> = { celebrities: [celebrity], published_celebrities: [{ slug: "kara", name: "Kara" }] };
+  from.mockImplementation((relation: string) => {
+    let locale = "ko";
+    const query = {
+      select: () => query, is: () => query, order: () => query,
+      eq(key: string, value: string) { if (key === "locale") locale = value; return query; },
+      async range() {
+        const data = relation === "published_celebrities" ? [{ slug: "kara", locale }] : rows[relation] ?? [];
+        return { data, count: data.length, error: null };
+      },
+    }; return query;
+  });
+  const pages = await loadSitemapContent();
+  expect(pages.filter(page => page.path === "/kara").map(page => [page.locale, page.lastModified]).sort()).toEqual([["en", "2026-12-10T00:00:00.000Z"], ["ko", "2026-12-12T00:00:00.000Z"]]);
 });
