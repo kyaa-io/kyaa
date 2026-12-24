@@ -44,9 +44,12 @@ describe("search titles and descriptions of the public pages", () => {
     expect(bare.description).toBe("가수이자 크리에이터입니다. 팬페이지에서 팬 인증을 할 수 있어요.");
     expect(bare.openGraph?.title).toBe("엘리나 팬페이지 | kyaa");
     mocks.primaryLives.mockResolvedValue([{ celebritySlug: "elina" }, { celebritySlug: "other" }]);
-    mocks.raffles.mockResolvedValue({ raffles: [{ benefitId: "gift-id" }] });
+    mocks.raffles.mockResolvedValue({ raffles: [{ benefitId: "ended-id", status: "closed", entryOpensAt: null, entryClosesAt: "2020-01-01T00:00:00Z" }, { benefitId: "gift-id", status: "open", entryOpensAt: null, entryClosesAt: null }] });
     const full = await creatorMetadata({ params: Promise.resolve({ slug: "elina" }), searchParams: search("ko") });
     expect(full.description).toBe("가수이자 크리에이터입니다. 팬페이지에서 LIVE 일정 확인, 선물 응모, 팬 인증을 할 수 있어요.");
+    mocks.raffles.mockResolvedValue({ raffles: [{ benefitId: "ended-id", status: "closed", entryOpensAt: null, entryClosesAt: "2020-01-01T00:00:00Z" }] });
+    const endedOnly = await creatorMetadata({ params: Promise.resolve({ slug: "elina" }), searchParams: search("ko") });
+    expect(endedOnly.description).not.toContain("선물 응모");
     mocks.primaryLives.mockResolvedValue([{ celebritySlug: "other" }]);
     const otherLive = await creatorMetadata({ params: Promise.resolve({ slug: "elina" }), searchParams: search("ko") });
     expect(otherLive.description).not.toContain("LIVE");

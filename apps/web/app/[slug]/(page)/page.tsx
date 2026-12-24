@@ -13,6 +13,7 @@ import { loadSeoCreator, loadSeoRaffles, offersCreatorStructuredData } from "@/s
 import { resolvePhoto } from "@/features/media/domain/public-image";
 import { creatorShareImages, resolveCreatorHeroImage } from "@/components/fan-ui/creator-image-config";
 import { creatorRafflesHref } from "@/features/benefit/domain/raffle-navigation";
+import { raffleStatus } from "@/features/benefit/domain/raffle";
 import { sanitizeAuthIntentId } from "@/components/login-intent";
 import { notFound } from "next/navigation";
 import type { Route } from "next";
@@ -62,12 +63,12 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const photo = sharePhoto ? { ...heroPhoto, src: sharePhoto } : heroPhoto;
   // A shared 찐팬 100 gauge link (C7) previews the live gauge while the challenge is on; otherwise, or if the read fails, the usual photo.
   const challenge = query.share === JJINFAN_SHARE_VALUE ? await readSharedJjinfanChallenge(slug).catch(() => null) : null;
-  // The description names only what this page really has: an upcoming LIVE and published gifts. A failed read leaves that part out.
+  // The description names only what this page really has: an upcoming LIVE and gifts a visitor can still enter (open or opening soon; closed and cancelled ones are not). A failed read leaves that part out.
   const [lives, gifts] = challenge ? [null, null] : await Promise.allSettled([
     (async () => createPublishedContentRepositoryFromEnvironment().listPrimaryLives(toContentLocale(locale)))(), loadSeoRaffles(slug, locale)]);
   const description = challenge?.campaign.description || creatorPageDescription({ summary: celebrity.summary, locale: toContentLocale(locale),
     live: lives?.status === "fulfilled" && lives.value.some((live) => live.celebritySlug === slug),
-    raffles: gifts?.status === "fulfilled" && gifts.value.raffles.length > 0 });
+    raffles: gifts?.status === "fulfilled" && gifts.value.raffles.some((raffle) => ["open", "preparing"].includes(raffleStatus(raffle, Date.now()))) });
   return publicMetadata({ path: creatorHomeHref(slug), locale, title: challenge ? `${challenge.campaign.title} · ${celebrity.name} | kyaa` : creatorPageTitle(celebrity.name, toContentLocale(locale)), description,
     image: challenge ? new URL(jjinfanShareImagePath(slug, challenge.count, parseAppLocale(query.locale)), shareOrigin()).href : photo.src, imageAlt: challenge ? challenge.campaign.title : photo.alt ?? celebrity.image.alt,
     indexable: parseFanPageTab(query.tab) !== "calendar",
