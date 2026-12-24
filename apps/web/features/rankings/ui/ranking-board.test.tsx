@@ -26,6 +26,8 @@ function stub(rowsFor: (kind: string, limit: number) => number = (_, limit) => l
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
 }
+/** The home lists start with their first row open (it cycles on its own until the reader taps), so a test that wants a row open clicks only a row that is still closed. */
+const openRow = (button: Element) => { if (button.getAttribute("aria-expanded") !== "true") fireEvent.click(button); };
 const inRow = async (name: string) => (await screen.findAllByText(name)).find((n) => n.closest("li"))!;
 const urls = (fetcher: ReturnType<typeof stub>) => fetcher.mock.calls.map(([input]) => String(input));
 
@@ -127,6 +129,11 @@ it("opens one row at a time, the opened row's picture and name lead to the page,
   const view = render(<RankingBoard locale="ko" />);
   await inRow("엘리나");
   const rows = () => [...view.container.querySelectorAll("li[data-row='creator-rank'] > button")] as HTMLButtonElement[];
+  const creatorPanels = () => view.container.querySelectorAll("[data-column='creators'] [data-rank-panel]");
+  // The first row starts open (the cycle), so the same click closes it and the next click opens it again.
+  expect(rows()[0]).toHaveAttribute("aria-expanded", "true");
+  expect(screen.getByRole("link", { name: "엘리나, 팬페이지 가기" })).toBeInTheDocument();
+  fireEvent.click(rows()[0]!);
   expect(rows()[0]).toHaveAttribute("aria-expanded", "false");
   expect(screen.queryByRole("link", { name: "엘리나, 팬페이지 가기" })).toBeNull();
   fireEvent.click(rows()[0]!);
@@ -138,17 +145,35 @@ it("opens one row at a time, the opened row's picture and name lead to the page,
   fireEvent.click(rows()[1]!);
   expect(rows()[0]).toHaveAttribute("aria-expanded", "false");
   expect(rows()[1]).toHaveAttribute("aria-expanded", "true");
-  expect(view.container.querySelectorAll("[data-rank-panel]")).toHaveLength(1);
+  expect(creatorPanels()).toHaveLength(1);
   fireEvent.click(rows()[1]!);
-  expect(view.container.querySelectorAll("[data-rank-panel]")).toHaveLength(0);
+  expect(creatorPanels()).toHaveLength(0);
 });
+
+it("the home lists open their first row, then move the opening down on their own: 찐팬 at 4 s, 크리에이터 2 s later; a tap stops one list's cycle", async () => {
+  stub();
+  const view = render(<RankingBoard locale="ko" />);
+  await inRow("엘리나");
+  const rows = (kind: string) => [...view.container.querySelectorAll(`li[data-row='${kind}-rank'] > button`)] as HTMLButtonElement[];
+  const openIndex = (kind: string) => rows(kind).findIndex((button) => button.getAttribute("aria-expanded") === "true");
+  expect([openIndex("fan"), openIndex("creator")]).toEqual([0, 0]);
+  await waitFor(() => expect(openIndex("fan")).toBe(1), { timeout: 5000 });
+  expect(openIndex("creator")).toBe(0);
+  await waitFor(() => expect(openIndex("creator")).toBe(1), { timeout: 5000 });
+  fireEvent.click(rows("creator")[3]!);
+  expect(openIndex("creator")).toBe(3);
+  await waitFor(() => expect(openIndex("fan")).toBe(2), { timeout: 5000 });
+  expect(openIndex("creator")).toBe(3);
+}, 20000);
 
 it("a signed-in fan row opens the profile window; a signed-out one leads to login", async () => {
   stubRows([fanRow(1, { profileRef: { kind: "home_ranking", day: "2026-11-09", computedAt: "2026-11-09T00:00:00Z", metric: "hearts", rank: 1, signature: "s" } })], []);
   const view = render(<RankingBoard locale="ko" />);
   await screen.findByText("하트팬1");
+  const firstFan = () => view.container.querySelector("li[data-row='fan-rank'] > button")!;
+  fireEvent.click(firstFan());
   expect(screen.queryByRole("button", { name: "하트팬1, 프로필 보기" })).toBeNull();
-  fireEvent.click(view.container.querySelector("li[data-row='fan-rank'] > button")!);
+  fireEvent.click(firstFan());
   expect(screen.queryByRole("dialog")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "하트팬1, 프로필 보기" }));
   expect(await screen.findByRole("dialog", { name: "하트팬1" })).toBeInTheDocument();
@@ -156,7 +181,7 @@ it("a signed-in fan row opens the profile window; a signed-out one leads to logi
   auth.value = { ...auth.value, authenticated: false, user: null };
   const guest = render(<RankingBoard locale="ko" />);
   await screen.findByText("하트팬1");
-  fireEvent.click(guest.container.querySelector("li[data-row='fan-rank'] > button")!);
+  openRow(guest.container.querySelector("li[data-row='fan-rank'] > button")!);
   const login = screen.getAllByRole("link", { name: "하트팬1, 로그인하고 프로필 보기" })[0]!;
   expect(decodeURIComponent(login.getAttribute("href")!)).toContain("/?locale=ko");
 });
@@ -326,7 +351,10 @@ it("draws no dead value anywhere: no 신규, no — mark, no +0, no 변동 없�
   );
   const { container } = render(<RankingBoard locale="ko" />);
   await inRow("하트팬1");
-  const text = container.textContent!;
+  // The first rows start open: their panels have their own dash for a cell the answer lacks, so the lines are read without the panels.
+  const lines = container.cloneNode(true) as HTMLElement;
+  lines.querySelectorAll("[data-rank-panel]").forEach((panel) => panel.remove());
+  const text = lines.textContent!;
   for (const dead of ["신규", "—", "+0", "변동 없음"]) expect(text).not.toContain(dead);
   expect(container.querySelector("[data-delta-cell]")).toBeNull();
   expect(container.querySelector("[data-ranking-foot]")).toBeNull();
@@ -416,7 +444,7 @@ it("opens a fan row with entry tickets and no heart cell, a creator row with pas
   const view = render(<RankingBoard locale="ko" />);
   await inRow("좋아요일등");
   const fan = view.container.querySelector("li[data-row='fan-rank']:has([title='하트팬1'])") as HTMLElement;
-  fireEvent.click(fan.querySelector("button")!);
+  openRow(fan.querySelector("button")!);
   const fanPanel = fan.querySelector("[data-rank-panel]")!.textContent!;
   expect(fanPanel).not.toMatch(/하트/);
   expect(fanPanel).toContain("응모권3");
@@ -426,7 +454,7 @@ it("opens a fan row with entry tickets and no heart cell, a creator row with pas
   expect(empty.querySelector("[data-rank-panel]")!.textContent).toContain("응모권0");
   const creator = view.container.querySelector("li[data-row='creator-rank']:has([title='좋아요일등'])") as HTMLElement;
   expect(creator.querySelector("[data-metric='likes']")).toHaveAttribute("aria-label", "별점수 50");
-  fireEvent.click(creator.querySelector("button")!);
+  openRow(creator.querySelector("button")!);
   const creatorPanel = creator.querySelector("[data-rank-panel]")!.textContent!;
   // 대표 11/26 22:17: "패스포트 발급 100, 누적 스탬프 500, 찐팬 인증 10" in that order, in place of 찐팬하트 and the 찐팬 head count; the page likes are a star, never a heart.
   expect(creatorPanel).toBe("패스포트 발급1,234누적 스탬프5,678찐팬 인증10");
@@ -446,11 +474,11 @@ it("signed out, an opened creator row's picture and name still lead to the fan p
   stub();
   const view = render(<RankingBoard locale="ko" />);
   await inRow("엘리나");
-  fireEvent.click(view.container.querySelector("li[data-row='creator-rank'] > button")!);
+  openRow(view.container.querySelector("li[data-row='creator-rank'] > button")!);
   const link = screen.getByRole("link", { name: "엘리나, 팬페이지 가기" });
   expect(link).toHaveAttribute("href", "/elina?locale=ko");
   fireEvent.click(link);
-  expect(view.container.querySelectorAll("[data-rank-panel]")).toHaveLength(1);
+  expect(view.container.querySelectorAll("[data-column='creators'] [data-rank-panel]")).toHaveLength(1);
 });
 
 

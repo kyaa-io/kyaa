@@ -100,3 +100,7 @@
 /* 휘장이 있으면 1위 강조 링 대신 휘장을 보인다(행의 강조 면은 그대로다). */
 .item .avatar[data-first]:has([data-emblem]) { outline: 0; }
 /* 압축 랭킹 행은 순위·사진·이름의 시작선이 고정이라 휘장 좌우 자리를 두지 않는다. */
+/* 자동 순환(홈 오늘의 랭킹): 순환이 연 줄의 칸 묶음만 투명도로 150ms 나타난다(높이·위치는 즉시, 아래 줄이 움직이는 시간 없음). 손으로 연 줄과 움직임 줄이기에서는 없다. */
+@keyframes rankPanelIn { from { opacity: 0; } to { opacity: 1; } }
+.item[data-auto-open] > [data-rank-panel] { animation: rankPanelIn var(--motion-fast) var(--motion-easing); }
+@media (prefers-reduced-motion: reduce) { .item[data-auto-open] > [data-rank-panel] { animation: none; } }
