@@ -4,7 +4,7 @@ import { MemberEventPopup } from "@/components/banner-slot/member-event-popup";
 import { rewardedExchangeDecision } from "@/features/group-wallet/rewarded-config";
 import { defaultShareImage, SITE_URL, NO_INDEX, isNoContentPath, isPrivatePath, isRehearsalPath, openGraphLocale } from "@/seo/metadata";
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Suspense } from "react";
 import { LocaleProvider } from "../components/locale-provider";
 import { CreatorNameSeed } from "../components/creator-name-seed";
@@ -18,6 +18,8 @@ import { accountSwitchEnabled } from "@/features/auth/domain/account-switch-avai
 import { DocumentLocale } from "../components/document-locale";
 import { FanNavigationProgress } from "@/components/fan-ui/fan-navigation-progress";
 import { AuthRoot } from "@/features/auth/client/auth-root";
+import { privySdkWantedByServer } from "@/features/auth/client/privy-sdk-demand";
+import { FAN_SESSION_PRESENCE_COOKIE } from "@/server/auth/fan-session-cookie";
 import { GoodsMenuProvider } from "@/features/groups/goods-menu";
 import { AdRewardReleaseProvider } from "@/features/home/ui/ad-reward-release";
 import { publicRuntimeConfig } from "../server/config/public-runtime-config";
@@ -98,6 +100,8 @@ export default async function RootLayout({
   const rewardedExchange = rewardedExchangeDecision(process.env);
   const pageCarriesAdsense = process.env.KYAA_AD_CLICK_REWARD_ENABLED !== "true" && requestHeaders.get("x-byus-adsense") === "1";
   const { authProvider, privyAppId, appleLoginEnabled, testAccountLoginEnabled, ga4MeasurementId } = publicRuntimeConfig();
+  // A browser with no sign-in cookie reading a page that is not about signing in gets no Privy SDK in its first HTML (it is added in the browser if a trace shows up).
+  const privySdkWanted = privySdkWantedByServer({ pathname: requestHeaders.get("x-byus-pathname") ?? "", cookiePresent: (await cookies()).has(FAN_SESSION_PRESENCE_COOKIE), env: process.env });
   return (
     // The pre-paint script below may add data-analytics-consent to this element before React reads it.
     <html lang={locale} suppressHydrationWarning>
@@ -118,7 +122,7 @@ export default async function RootLayout({
         <LuckyDrawPreviewProvider preview={luckyDrawEntryPreview(process.env)}>
         <Suspense fallback={null}><EarlyRaffleLandingTracker /></Suspense>
         <AdsenseUnitsProvider units={adsenseUnits(process.env, pageCarriesAdsense, isAwsHosting())}>
-        <AuthRoot authProvider={authProvider} privyAppId={privyAppId} appleLoginEnabled={appleLoginEnabled} testAccountLoginEnabled={testAccountLoginEnabled}>
+        <AuthRoot authProvider={authProvider} privyAppId={privyAppId} appleLoginEnabled={appleLoginEnabled} testAccountLoginEnabled={testAccountLoginEnabled} privySdkWanted={privySdkWanted}>
           <DeferredRootClients slot="before" />
           {isAwsHosting() && <AwsPerformanceTelemetry />}
           {/* Outside any Suspense boundary: the consent bar must be in the first piece of HTML, not revealed after it. */}

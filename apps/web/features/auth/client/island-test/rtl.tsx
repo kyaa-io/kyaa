@@ -6,7 +6,7 @@ import type * as RTL from "@testing-library/react";
 // @ts-expect-error -- the package types its root entry only; this deep path is the same module without the alias loop.
 import * as real from "@testing-library/react/dist/index.js";
 import { AuthBootProvider } from "../privy-backend.island";
-import { PrivyIsland } from "../privy-root.island";
+import { PrivyIsland } from "../privy-sdk-island";
 import { IslandTestStore } from "./store";
 
 const library = real as typeof RTL;

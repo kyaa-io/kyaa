@@ -11,16 +11,18 @@ import { CognitoAuthProvider } from "./cognito-auth";
 
 const PrivyAuthRoot = dynamic(() => import("./privy-root.island"));
 
-export function AuthRoot({ authProvider = "cognito", privyAppId = "", appleLoginEnabled = false, testAccountLoginEnabled = false, children }: {
+export function AuthRoot({ authProvider = "cognito", privyAppId = "", appleLoginEnabled = false, testAccountLoginEnabled = false, privySdkWanted = true, children }: {
   authProvider?: "privy" | "cognito";
   privyAppId?: string;
   appleLoginEnabled?: boolean;
   testAccountLoginEnabled?: boolean;
+  /** Privy mode: false lets a visitor with no sign-in trace skip the sign-in SDK (privy-sdk-demand.ts). */
+  privySdkWanted?: boolean;
   children: ReactNode;
 }) {
   useEffect(() => installResourceWriteWatch(), []);
   if (authProvider === "privy") {
-    return <PrivyAuthRoot appId={privyAppId} appleLoginEnabled={appleLoginEnabled} testAccountLoginEnabled={testAccountLoginEnabled}>
+    return <PrivyAuthRoot appId={privyAppId} appleLoginEnabled={appleLoginEnabled} testAccountLoginEnabled={testAccountLoginEnabled} sdkWanted={privySdkWanted}>
       <ByUsSessionProvider>{children}</ByUsSessionProvider>
     </PrivyAuthRoot>;
   }
