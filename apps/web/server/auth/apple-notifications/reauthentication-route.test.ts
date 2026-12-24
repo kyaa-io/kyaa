@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { AuthError } from "../../../features/auth/domain/auth-errors";
 
 vi.mock("server-only", () => ({}));
 
@@ -304,6 +305,20 @@ describe("reauthentication start route", () => {
     const invalidResponse = await startReauthentication(startRequest("google"), invalidBearer);
     expect(invalidResponse.status).toBe(503);
     expect(await invalidResponse.json()).toEqual({ error: { code: "REAUTHENTICATION_UNAVAILABLE" } });
+
+    // A token the resolver refuses is a verdict (401), not an outage; a body that does not parse is the caller's mistake (400).
+    const refusedBearer = dependencies();
+    refusedBearer.resolver.resolve.mockRejectedValue(new AuthError("AUTHENTICATION_REQUIRED", 401, "expired"));
+    const refusedResponse = await startReauthentication(startRequest("google"), refusedBearer);
+    expect(refusedResponse.status).toBe(401);
+    expect(await refusedResponse.json()).toEqual({ error: { code: "AUTHENTICATION_REQUIRED" } });
+    expect(refusedBearer.repository.call).not.toHaveBeenCalled();
+
+    const badBody = dependencies();
+    const badBodyResponse = await startReauthentication(startRequest("google", { body: "{not json" }), badBody);
+    expect(badBodyResponse.status).toBe(400);
+    expect(await badBodyResponse.json()).toEqual({ error: { code: "INVALID_REAUTHENTICATION_REQUEST" } });
+    expect(badBody.resolver.resolve).not.toHaveBeenCalled();
   });
 
   it.each([
