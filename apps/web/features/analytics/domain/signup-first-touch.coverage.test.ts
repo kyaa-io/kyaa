@@ -55,7 +55,11 @@ describe("every sign-up path records a first touch", () => {
         if (/from\s+public\.sync_privy_identity(?:_with_provider_accounts)?\s*\(/i.test(chunk)) callers.add(name);
       }
     }
-    expect([...creators]).toEqual(["sync_privy_identity"]);
+    // sync_privy_identity_before_account_deletion is the body that sync_privy_identity wraps since the account-deletion
+    // migration (it was renamed, then redefined without the wallet requirement). Nobody but the wrapper can run it: its
+    // execute grant was revoked from every role, and `create or replace` keeps that. Every insert it makes also fires the
+    // app_users_acquisition_touch trigger, so the member's line opens on this path too.
+    expect([...creators].sort()).toEqual(["sync_privy_identity", "sync_privy_identity_before_account_deletion"]);
     expect([...callers].sort()).toEqual(["create_kyaa_member", "sync_privy_identity_with_provider_accounts"]);
   });
 
