@@ -51,7 +51,7 @@ export function withOperationDeadline<T>(operation: Promise<T>, timeoutMs = DEFA
 }
 
 const recoveryStages = new Set([
-  "login.ready", "login.oauth", "login.user", "login.wallet", "login.token", "login.session", "login.reauthentication",
+  "login.ready", "login.oauth", "login.user", "login.wallet", "login.token", "login.session", "login.wallet_link", "login.reauthentication",
   "reservation.submit", "reservation.reconcile", "attendance.submit", "live.load",
   "quiz.load", "quiz.submit", "quiz.reconcile",
   "raffle.token", "raffle.submit", "raffle.reconcile",

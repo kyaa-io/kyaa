@@ -33,7 +33,7 @@ const REWARDED_SESSION_ENV = ['KYAA_REWARDED_AD_SESSION_TTL_SECONDS', 'KYAA_REWA
 const PUBLIC_RUNTIME_ENV = new Set([
   ...REWARDED_SESSION_ENV,
   'PRIVY_APP_ID', 'PRIVY_APP_ENVIRONMENT', 'BYUS_DATA_ENVIRONMENT', 'KYAA_GROUPS_ENABLED', 'CHEMI_TAB', 'CHEMI_WEEKLY_RANKINGS', 'CHEMI_ASK_AI', 'CHEMI_ASK_AI_MODEL', 'CHEMI_TOPUP_ENABLED', 'CHEMI_MAIL_SINK', 'KYAA_FEATURE_JJINFAN_GAUGE', 'KYAA_FEATURE_QUIZ_LEARN', 'KYAA_FEATURE_SIGNUP_RAFFLE', 'KYAA_GOODS_MENU', 'DONATION_VOTE_ENABLED', 'KYAA_AD_CLICK_REWARD_ENABLED', 'KYAA_REWARDED_AD_UNIT', 'KYAA_REWARDED_TICKET_EXCHANGE_ENABLED',
-  'FAN_SESSION_ISSUE', 'PRIVY_APPLE_LOGIN_ENABLED', 'PRIVY_KAKAO_LOGIN_ENABLED', 'PRIVY_WECHAT_LOGIN_ENABLED', 'PRIVY_LINE_LOGIN_ENABLED', 'PRIVY_FACEBOOK_LOGIN_ENABLED', 'PRIVY_NAVER_LOGIN_ENABLED', 'PRIVY_TEST_ACCOUNT_LOGIN_ENABLED', 'WEB_PUSH_VAPID_PUBLIC_KEY', 'GA4_MEASUREMENT_ID',
+  'FAN_SESSION_ISSUE', 'SESSION_WALLET_DEFER', 'PRIVY_APPLE_LOGIN_ENABLED', 'PRIVY_KAKAO_LOGIN_ENABLED', 'PRIVY_WECHAT_LOGIN_ENABLED', 'PRIVY_LINE_LOGIN_ENABLED', 'PRIVY_FACEBOOK_LOGIN_ENABLED', 'PRIVY_NAVER_LOGIN_ENABLED', 'PRIVY_TEST_ACCOUNT_LOGIN_ENABLED', 'WEB_PUSH_VAPID_PUBLIC_KEY', 'GA4_MEASUREMENT_ID',
   // AdSense display unit IDs (data-ad-slot) for the home and board ad spaces; absent draws nothing.
   'ADSENSE_APPROVED', 'ADSENSE_SLOT_HOME_MID', 'ADSENSE_SLOT_BOARD_SIDE',
   'GIWA_CHAIN_ID', 'GIWA_RPC_URL', 'GIWA_EXPLORER_URL', 'BYUS_PASSPORT_CONTRACT_ADDRESS',
@@ -165,6 +165,7 @@ export function validateConfig(config, template) {
       const permittedAwsSetting = ['AWS_REGION', 'AWS_STORAGE_ENABLED'].includes(key);
       if (!PUBLIC_RUNTIME_ENV.has(key) || !KEY.test(key) || RESERVED_ENV.includes(key) || (FORBIDDEN_ENV.test(key) && !permittedAwsSetting) || secrets.includes(key)) fail(`Use a Secrets Manager JSON key for ${key}; reserved/credential environment keys cannot be plain values`);
       if (key === 'FAN_SESSION_ISSUE' && !['on', 'off'].includes(value)) fail('FAN_SESSION_ISSUE must be on or off; omit it for the default (on)');
+      if (key === 'SESSION_WALLET_DEFER' && !['on', 'off'].includes(value)) fail('SESSION_WALLET_DEFER must be on or off; omit it for the default (on in dev, off elsewhere)');
       if (key === 'KYAA_GROUPS_ENABLED' && !['true', 'false'].includes(value)) fail('KYAA_GROUPS_ENABLED must be true or false');
       if (key === 'CHEMI_MAIL_SINK' && (!['true', 'false'].includes(value) || (value === 'true' && config.environment !== 'dev'))) fail('CHEMI_MAIL_SINK can be enabled only in dev');
       // Keep this optional until the production branch accepts the same key.

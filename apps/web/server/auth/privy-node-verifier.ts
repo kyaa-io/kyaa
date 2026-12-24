@@ -501,6 +501,8 @@ export function createPrivyNodeSessionResolver(
         await lifecycle?.assertAccess(verifiedSession(claims, user));
         const wallet = extractEmbeddedEvmWallet(user, chainId);
         if (wallet) return { identity: sessionIdentity(user), wallet };
+        // The wallet is not shown yet: the member row does not wait for it (the browser asks again once it is linked).
+        if (resolveOptions?.deferWallet === true) return { identity: sessionIdentity(user), wallet: null };
         latest = user;
         if (attempt < lookups) await sleep(delayMs);
       }

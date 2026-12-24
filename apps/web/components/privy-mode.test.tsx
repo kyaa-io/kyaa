@@ -257,6 +257,48 @@ describe("privy mode", () => {
     expect(bridge.createWallet).not.toHaveBeenCalled();
   });
 
+  const sessionCallHeaders = () => fetchMock.mock.calls.filter(([url]) => url === "/api/auth/session")
+    .map(([, init]) => (init as RequestInit).headers as Record<string, string>);
+
+  it("asks for the early answer, and when the wallet is still pending asks again without the header", async () => {
+    fetchMock.mockImplementation(async (url: string) => url === "/api/auth/session"
+      ? new Response(JSON.stringify({ profile: { completed: true }, walletPending: true }), { status: 200 })
+      : new Response(null, { status: 401 }));
+    render(withBridge(<ByUsSessionProvider><LoginPage /></ByUsSessionProvider>));
+    await waitFor(() => expect(listeners.size).toBe(1));
+    act(() => { for (const listener of listeners) listener.onComplete("did:privy:fan"); });
+    await waitFor(() => expect(sessionCallHeaders()).toHaveLength(2));
+    const [first, second] = sessionCallHeaders();
+    expect(first).toMatchObject({ "X-Kyaa-Session-Wallet": "deferred", authorization: "Bearer privy-token" });
+    expect(second).not.toHaveProperty("X-Kyaa-Session-Wallet");
+    expect(second).toMatchObject({ authorization: "Bearer privy-token" });
+  });
+
+  it("does not ask again when the wallet was already linked", async () => {
+    render(withBridge(<ByUsSessionProvider><LoginPage /></ByUsSessionProvider>));
+    await waitFor(() => expect(listeners.size).toBe(1));
+    act(() => { for (const listener of listeners) listener.onComplete("did:privy:fan"); });
+    await waitFor(() => expect(sessionCallHeaders()).toHaveLength(1));
+    await new Promise((done) => setTimeout(done, 50));
+    expect(sessionCallHeaders()).toHaveLength(1);
+  });
+
+  it("keeps the signed-in state when the background wallet request fails", async () => {
+    let calls = 0;
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url !== "/api/auth/session") return new Response(null, { status: 401 });
+      calls += 1;
+      return calls === 1
+        ? new Response(JSON.stringify({ profile: { completed: true }, walletPending: true }), { status: 200 })
+        : new Response(JSON.stringify({ error: { code: "INVALID_WALLET" } }), { status: 422 });
+    });
+    render(withBridge(<ByUsSessionProvider><LoginPage /></ByUsSessionProvider>));
+    await waitFor(() => expect(listeners.size).toBe(1));
+    act(() => { for (const listener of listeners) listener.onComplete("did:privy:fan"); });
+    await waitFor(() => expect(calls).toBe(2));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   const sessionBodies = () => fetchMock.mock.calls.filter(([url]) => url === "/api/auth/session")
     .map(([, init]) => JSON.parse(String((init as RequestInit).body)) as { createMissingWallet?: boolean });
   const completeOAuth = async () => {
