@@ -58,11 +58,19 @@
   --color-line-subtle: oklch(93% 0 0);
   /* 조작 부품(원형 뒤로 가기 등)의 경계선. 흰 면 위 3.41:1. */
   --color-control-line: rgb(139 139 139);
-  --color-error: #9f1239;
+  /* 오류·LIVE 빨강(사용자 12/24 "1"): 강조 분홍과 hue 36.7° 떨어진 진짜 빨강. 흰 바탕 6.57:1, error-soft 위 6.05:1. */
+  --color-error: #b42318;
+  /* 오류·LIVE 알림 면(옅은 빨강). */
+  --color-error-soft: #fef3f2;
+  /* 오류·LIVE 알림 테두리. */
+  --color-error-line: #fecdca;
+  /* 방송 중(LIVE) 배지·점. 오류와 같은 빨강이고 예정·지난 방송은 강조색 그대로. */
+  --color-live: var(--color-error);
   --color-success: #17613f;
   /* Post reactions ([운영] 11/10 19:50): filled heart in the accent (soft until the viewer likes it), filled speech bubble in a muted blue. */
   --color-reaction-like: var(--color-accent);
-  --color-reaction-like-soft: #e05a97;
+  /* 아직 누르지 않은 하트. 강조색에서 만든다(하트 분홍 3종 → 1종, 12/24). */
+  --color-reaction-like-soft: color-mix(in srgb, var(--color-accent) 72%, var(--color-surface));
   --color-reaction-comment: oklch(56% 0.09 230);
   /* 아티스트 반응 별(게시판 11/13 김재영 "황금 별"): 금색 면 + 갈색 선. 게시판 행의 별 한 곳에만 쓴다. 선은 흰 바탕 위 8:1. */
   --color-artist-reaction: #ffc83d;
@@ -74,11 +82,13 @@
   --color-warning: #7a4206;
   --color-backdrop: rgb(23 23 26 / 42%);
   --color-focus: var(--color-ink);
-  /* 261107-2 S1: 화면마다 직접 쓰던 값에 역할 이름만 붙인다(값 변경 없음). */
-  --color-accent: #d11b62;
-  --color-accent-soft: #fff0f6;
-  --color-accent-line: #f4c3d7;
-  --color-accent-ink: #ad1457;
+  /* 강조 분홍(사용자 12/24 "1"): 로고 주색 #fd48aa 의 hue(352°)를 그대로 두고 밝기만 내린 값. 흰 글자 5.67:1, 흰 바탕 글자 5.67:1. */
+  --color-accent: #c2187a;
+  --color-accent-soft: #fdf0f7;
+  /* 강조 선·빈 게이지 칸. 채운 칸(accent)과 3.66:1. */
+  --color-accent-line: #f3c2dd;
+  /* 강조 글자·눌림. 흰 바탕 7.35:1, accent-soft 위 6.64:1. */
+  --color-accent-ink: #a3136a;
   --color-tier-gold-ink: oklch(43% .09 75);
   --color-tier-platinum-ink: oklch(40% .08 195);
   /* GGGI 캠페인 배너 아트 색(4차 배너 원본, UI 강조색이 아님). */
@@ -86,13 +96,32 @@
   /* 홈 '팬페이지 개설 신청' 배너 그림 왼쪽 바탕색(PC에서 그림 왼쪽 빈자리를 채움, UI 강조색이 아님). */
   --color-fanpage-apply-art: #fdb4c3;
   --color-page-accent: var(--color-accent);
+  /* 보상 금색 한 벌(사용자 12/24 "1" — 폐기 해제): 코인·마일리지·응모권·1위 메달·출석 티켓 면. */
   --color-coin: #ffc83d;
+  /* coin 면 위 글자. 7.54:1. */
   --color-coin-ink: #4a3500;
+  /* 옅은 금색 면(메달·응모권·출석 티켓 바탕). coin-ink 10.48:1, coin-deep 6.22:1. */
+  --color-coin-soft: #fff3c4;
+  /* 금색 선·게이지·점선(장식, 글자에 쓰지 않음). */
+  --color-coin-line: #d9b45a;
+  /* 흰 바탕·옅은 금색 면 위 금색 글자. 흰 바탕 6.92:1. */
+  --color-coin-deep: #7a5200;
+  /* 행사 종이 면(FanPrint·패스포트·행사 안내 화면 전용, UI 강조색이 아님). */
+  --color-print-paper: #f7f2e8;
+  /* 진한 종이 면·호버. */
+  --color-print-paper-deep: #efe7d8;
+  /* 종이 위 선·입력 테두리. */
+  --color-print-line: #d9cbb2;
+  /* 종이 위 글자·그림자 바탕색. */
+  --color-print-ink: #4a3a26;
+  /* 종이 위 보조 글자. */
+  --color-print-muted: #806a4d;
   --color-foil: #b8975a;
   --color-service-ink: var(--color-accent-ink);
   /* Body links in posts and notices ([운영] 11/11 00:15, Weverse-style). */
   --color-brand-link: var(--color-accent-ink);
-  --color-heart: oklch(60% 0.21 2);
+  /* 하트 = 강조색 하나(12/24). */
+  --color-heart: var(--color-accent);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

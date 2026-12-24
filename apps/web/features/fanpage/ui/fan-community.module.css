@@ -8,7 +8,7 @@
 .cheers { min-width:0; padding:var(--space-6); border:1px solid var(--color-line); border-radius:20px; background:var(--color-canvas); color:var(--color-ink); scroll-margin-top:96px; }
 .cheers * { box-sizing:border-box; }
 .heading { display:flex; align-items:center; gap:var(--space-2); }
-.heading > svg { flex:none; width:19px; height:19px; color:#b81769; }
+.heading > svg { flex:none; width:19px; height:19px; color:var(--color-accent); }
 .heading h2 { margin:0; font-size:20px; font-weight:var(--fan-item-title-weight); line-height:var(--fan-metadata-leading); }
 .heading > span { color:var(--color-muted); font-size:var(--fan-metadata-size); font-variant-numeric:tabular-nums; }
 .intro { margin:var(--space-2) 0 var(--space-5); color:var(--color-muted); font-size:var(--fan-metadata-size); line-height:1.6; text-wrap:pretty; }
@@ -18,7 +18,7 @@
 .form textarea::placeholder { color:var(--color-muted); font-size:14px; }
 .form > div { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
 .form small { max-width:22ch; color:var(--color-muted); font-size:11px; line-height:1.6; }
-.submit { flex:none; min-height:44px; padding:10px 16px; border:0; border-radius:var(--radius-pill); background:#b81769; color:#fff; font:inherit; font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); cursor:pointer; }
+.submit { flex:none; min-height:44px; padding:10px 16px; border:0; border-radius:var(--radius-pill); background:var(--color-accent); color:#fff; font:inherit; font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); cursor:pointer; }
 .submit:only-child { margin-left:auto; }
 .submit:disabled { opacity:.45; cursor:not-allowed; }
 .cheers .signIn { display:flex; align-items:center; justify-content:center; min-height:44px; padding:10px 16px; border:1px solid var(--color-line); border-radius:var(--radius-pill); color:var(--color-ink); font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); text-decoration:none; text-align:center; }
@@ -36,14 +36,14 @@
 .error { margin:var(--space-3) 0 0; color:var(--color-error); font-size:var(--fan-metadata-size); line-height:1.6; }
 .pagination { display:flex; justify-content:space-between; gap:var(--space-2); margin-top:var(--space-3); }
 .cheers :is(a,button,textarea):focus-visible,.fans button:focus-visible { outline:2px solid var(--color-focus); outline-offset:3px; }
-@media(hover:hover) { .submit:not(:disabled):hover { background:#a4145d; }.cheers button:not(.submit):hover,.signIn:hover { background:var(--color-soft); } }
+@media(hover:hover) { .submit:not(:disabled):hover { background:var(--color-accent-ink); }.cheers button:not(.submit):hover,.signIn:hover { background:var(--color-soft); } }
 @media(max-width:767px) { .cheers { padding:var(--space-5); }.heading h2 { font-size:19px; }.fans { font-size:11px; gap:6px 8px; } }
 .fans .fanTrigger { display:inline-flex; align-items:center; gap:var(--space-2); min-height:44px; padding:var(--space-1) 0; color:var(--color-muted); text-decoration:none; text-align:left; }
-.fanTrigger > svg { flex:none; color:#b81769; }
+.fanTrigger > svg { flex:none; color:var(--color-accent); }
 .fanTrigger .avatars { display:inline-flex; padding-left:6px; }
 .fanTrigger .avatars > span { display:grid; place-items:center; width:26px; height:26px; margin-left:-6px; border:2px solid #fff; border-radius:50%; overflow:hidden; background:#fff1f7; }
 .fanTrigger .avatars img { width:22px; height:22px; }
-.fanTrigger .more { color:#895470; }
+.fanTrigger .more { color:var(--color-muted); }
 @media(hover:hover) and (pointer:fine) { .fanTrigger:hover .fanCount { color:var(--color-ink); text-decoration:underline; text-underline-offset:3px; } }
 
 .fanTrigger { text-decoration:none; color:inherit; }

@@ -293,8 +293,8 @@ a.card:active {
   color: #17643a;
 }
 .status[data-status="pending"] {
-  background: #fff5dc;
-  color: #7a5700;
+  background: var(--color-coin-soft);
+  color: var(--color-coin-deep);
 }
 .status[data-status="rejected"] {
   background: var(--color-accent-soft);

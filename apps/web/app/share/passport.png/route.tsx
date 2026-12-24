@@ -20,7 +20,7 @@ const CACHE = "public, max-age=600, s-maxage=600, stale-while-revalidate=600";
 const WORDMARK = "public/images/guest-home/kyaa-wordmark-transparent.png";
 const png = (bytes: ArrayBuffer) => `data:image/png;base64,${Buffer.from(bytes).toString("base64")}`;
 
-const INK = "#171717", MUTED = "#737373", LINE = "#e5e5e5", ACCENT_INK = "#ad1457", ACCENT_SOFT = "#fff0f6";
+const INK = "#171717", MUTED = "#737373", LINE = "#e5e5e5", ACCENT_INK = "#a3136a", ACCENT_SOFT = "#fdf0f7";
 
 /**
  * Link preview of one shared Passport (1200×630), drawn like a passport's data page: the creator's photo on the left with the kyaa seal on its corner,

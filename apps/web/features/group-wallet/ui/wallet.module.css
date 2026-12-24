@@ -112,7 +112,7 @@
 /* Rubric r02 FX-45: the support dialog primary action fills the form width. */
 .supportDialog form fieldset>.primary{width:100%;max-width:none}
 .supportDialog.supportDialog form fieldset{grid-template-columns:minmax(0,1fr)}.supportDialog.supportDialog form fieldset>*{grid-column:1;grid-row:auto}
-/* FX-13: error reasons use the shared danger text color (#be123c). */
+/* FX-13: error reasons use the shared danger text color (--color-error). */
 
 
 .walletPage .benefitsRedirect>a{justify-content:flex-start;padding:0;min-height:44px;height:auto;width:auto;align-self:flex-start}

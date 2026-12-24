@@ -68,7 +68,7 @@ export const STAMP_METADATA = {
     shortLabel: { ko: "예약", en: "RESERVE" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m69b01836073b[translationLocale]))
 },
-    inkToken: "#ad1457",
+    inkToken: "#a3136a",
   },
   attendance: {
     label: { ko: "라이브 출석", en: "Live Attendance" ,

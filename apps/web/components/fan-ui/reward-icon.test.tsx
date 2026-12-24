@@ -19,7 +19,7 @@ describe("stamp-count mark", () => {
   it("is the inked seal imprint, and no source file uses the rejected 3D rubber stamp or star postmark", async () => {
     const { readFileSync, readdirSync, statSync } = await import("node:fs");
     const { join } = await import("node:path");
-    expect(REWARD_ICON_SRC.stamp).toBe("/images/stamps/stamp-count-v2.svg");
+    expect(REWARD_ICON_SRC.stamp).toBe("/images/stamps/stamp-count-v3.svg");
     const root = join(__dirname, "..", "..");
     const hits: string[] = [];
     const walk = (dir: string) => { for (const name of readdirSync(dir)) {

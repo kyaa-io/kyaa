@@ -222,6 +222,7 @@
   .calendarStatus[data-live-status]::after { display:none; }
   .calendarStatus[data-live-status]::before { content:""; width:14px; height:14px; flex:none; background:currentColor; mask:url('/images/calendar/clock.svg') center / contain no-repeat; }
   .calendarStatus[data-live-status="live"]::before { mask-image:url('/images/calendar/broadcast.svg'); }
+  .calendarStatus[data-live-status="live"] { background:var(--color-live); }
 }
 @media (min-width:64rem) and (max-width:79.99rem) {
   .eventLink { padding-left:var(--space-1); }

@@ -46,7 +46,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
         </div>
         <div style={{ display: "flex", flexDirection: "column", marginTop: "auto" }}>
         <div style={{ display: "flex", width: "100%", height: 32, borderRadius: 16, background: "#ededed" }}>
-          <div style={{ display: "flex", width: `${Math.max(percent, 3)}%`, height: 32, borderRadius: 16, background: "#d11b62" }} />
+          <div style={{ display: "flex", width: `${Math.max(percent, 3)}%`, height: 32, borderRadius: 16, background: "#c2187a" }} />
         </div>
         <div style={{ display: "flex", fontSize: 24, color: "#737373", marginTop: 20 }}>{`kyaa.io/${slug}`}</div>
         </div>

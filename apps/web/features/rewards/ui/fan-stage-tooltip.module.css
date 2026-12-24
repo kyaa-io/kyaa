@@ -24,10 +24,10 @@
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 1px solid #e7e0d3;
+  border: 1px solid var(--color-print-line);
   border-radius: 50%;
   background: #fffdf7;
-  box-shadow: 0 5px 18px rgb(47 37 25 / 14%);
+  box-shadow: var(--shadow-overlay);
 }
 
 .floatingTrigger .progressRing {
@@ -45,8 +45,8 @@
   stroke-width: 1.5;
 }
 
-.progressTrack { stroke: #e9e1d2; }
-.progressValue { stroke: #b98b36; stroke-linecap: round; }
+.progressTrack { stroke: var(--color-print-line); }
+.progressValue { stroke: var(--color-coin-line); stroke-linecap: round; }
 
 .badge {
   position: relative;
@@ -69,7 +69,7 @@
   text-align: start;
 }
 
-.inlineTrigger:hover { background: #f7f5f1; }
+.inlineTrigger:hover { background: var(--color-print-paper); }
 
 .inlineCopy {
   display: grid;
@@ -99,10 +99,10 @@
   padding: 0;
   border-radius: var(--radius-small);
   background: transparent;
-  color: #816342;
+  color: var(--color-print-muted);
   text-align: start;
 }
-.compactTrigger:hover { background: #f7f5f1; }
+.compactTrigger:hover { background: var(--color-print-paper); }
 .compactLabel { min-width: 0; overflow-wrap: anywhere; font-size: 11px; font-weight: var(--fan-item-title-weight); line-height: var(--fan-metadata-leading); }
 
 .tooltip {
@@ -113,11 +113,11 @@
   max-width: min(300px, calc(100vw - 24px));
   gap: var(--space-2);
   padding: 14px 16px;
-  border: 1px solid #e9e2d6;
+  border: 1px solid var(--color-print-line);
   border-radius: var(--radius-media);
   background: #fffefa;
   color: #5f584d;
-  box-shadow: 0 10px 30px rgb(47 37 25 / 16%);
+  box-shadow: var(--shadow-overlay);
   font-size: 12px;
   line-height: 1.45;
   pointer-events: auto;
@@ -131,8 +131,8 @@
   align-items: baseline;
   gap: 5px;
   padding-bottom: var(--space-2);
-  border-bottom: 1px solid #eee8dd;
-  color: #29251f;
+  border-bottom: 1px solid var(--color-print-line);
+  color: var(--color-print-ink);
   font-size: 14px;
 }
 
@@ -146,15 +146,15 @@
 }
 
 .detail > span { color: #7b746a; }
-.detail > strong { color: #332d26; text-align: end; font-size: var(--fan-metadata-size); font-variant-numeric: tabular-nums; }
+.detail > strong { color: var(--color-print-ink); text-align: end; font-size: var(--fan-metadata-size); font-variant-numeric: tabular-nums; }
 
 .reached {
-  color: #936d29;
+  color: var(--color-coin-deep);
   font-weight: var(--fan-item-title-weight);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .floatingTrigger,
   .inlineTrigger { transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
-  .floatingTrigger:hover { transform: translateY(-1px); box-shadow: 0 7px 20px rgb(47 37 25 / 18%); }
+  .floatingTrigger:hover { transform: translateY(-1px); box-shadow: var(--shadow-overlay); }
 }

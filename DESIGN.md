@@ -143,14 +143,17 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | 페이지 바탕·카드 면 | `--color-canvas` `--color-surface` | #fff |
 | 글자 / 보조 글자 | `--color-ink` / `--color-muted` | oklch 18% / 48% |
 | 선 | `--color-line` / `--color-line-subtle` | oklch 90% / 93% |
-| **강조 1색**(primary 채움·활성 밑줄·게이지 채움·하트) | `--color-accent` | #d11b62 |
-| 선택·호버·자리표시 면, 글 상세의 아티스트 댓글 면 | `--color-accent-soft` | #fff0f6 |
-| 강조 선 | `--color-accent-line` | #f4c3d7 |
-| 강조 글자 | `--color-accent-ink` | #ad1457 |
+| **강조 1색**(primary 채움·활성 밑줄·게이지 채움·하트) | `--color-accent` | #c2187a (흰 글자 5.67:1) |
+| 선택·호버·자리표시 면, 글 상세의 아티스트 댓글 면 | `--color-accent-soft` | #fdf0f7 |
+| 강조 선 | `--color-accent-line` | #f3c2dd |
+| 강조 글자·눌림 | `--color-accent-ink` | #a3136a (흰 바탕 7.35:1, soft 위 6.64:1) |
 | 팬페이지 대표색 | `--color-page-accent` | 기본 accent |
-| 오류·LIVE·알림 점 | `--color-error` | #9f1239 |
+| 오류·알림 점 | `--color-error` / `--color-error-soft` / `--color-error-line` | #b42318 (흰 바탕 6.57:1) / #fef3f2 / #fecdca |
+| 방송 중(LIVE) 배지·점 | `--color-live` | = error. 예정·지난 방송 표시는 강조색 |
 | 경고·순위 배지 글자 | `--color-warning` | #7a4206 |
 | 완료 체크 | `--color-success` | #17613f |
+| 보상 금색(코인·마일리지·응모권·1위 메달·출석 티켓) | `--color-coin` / `--color-coin-ink` / `--color-coin-soft` / `--color-coin-line` / `--color-coin-deep` | #ffc83d 면 / #4a3500 면 위 글자(7.54:1) / #fff3c4 옅은 면 / #d9b45a 선(글자 금지) / #7a5200 흰 바탕 금색 글자(6.92:1) |
+| 행사 종이(`FanPrint`·패스포트·행사 안내 화면 전용) | `--color-print-paper` / `-paper-deep` / `-line` / `-ink` / `-muted` | #f7f2e8 / #efe7d8 / #d9cbb2 / #4a3a26 / #806a4d. 강조색이 아니다 |
 | 기능색(사용자 승인) | `--color-reaction-comment`(댓글·▼), `--color-rank-up/-down`(랭킹 순위 옆 등락 삼각형·점수 옆 오늘 `+N`, 굿즈 탭 마일리지·응모권 카드의 24시간 증감 삼각형 — 제보 199427, 감독 브리프 12/11), `--color-heart`, `--color-translation-link`, `--color-brand-link`, `--color-artist-reaction(-ink)`(게시판 행 크리에이터 반응 별 한 곳 전용, 사용자 승인 11/13) | 강조색이 아니다. 지정된 자리만 |
 | 화면 전용 | `--color-shortform-*`, `--color-home-caption`, `--color-home-hero-shade`, `--color-first-steps-shade`(첫 걸음 배너 390 글자 받침, accent-ink 30% + hero-shade), `--color-campaign-art` | 그 화면만 |
 | 비활성 | `--fan-disabled-opacity` .4 | 면·글자색은 그대로 두고 불투명도만 |
@@ -165,7 +168,8 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 - **두 번째 강조색 금지.** 이벤트 소품의 종이·잉크·도장색은 `FanPrint` 안에서만 쓴다.
 - 케미 몰아보기 카드: 짙은 바탕 예외(감독 승인 11/30, 게임 수집 카드). 카드 그림(저장 PNG) 안에서만이고 화면 바탕은 흰색 그대로다.
 - 보라 0(예외: 토스트 그라데이션 `#6042d5` 한 곳). 그라데이션은 로고·소품·토스트 밖에서 쓰지 않는다.
-- 폐기: `--color-soft`(투명 별칭), `--color-surface-focus`, `--color-service-ink`, `--color-coin(-ink)`, `--color-foil`, `--color-utility-canvas`.
+- 폐기: `--color-soft`(투명 별칭), `--color-surface-focus`, `--color-service-ink`, `--color-foil`, `--color-utility-canvas`.
+- **색 값 결정(사용자 12/24 "1")**: 강조 분홍은 로고 주색 #fd48aa 의 hue(352°)를 지키고 밝기만 내린 #c2187a 계열(옛 #d11b62 는 빨강 쪽으로 14° 돌아 로고와 다른 집안 색으로 보였다). 오류·LIVE 는 강조와 hue 36.7° 떨어진 빨강 #b42318(옛 #9f1239 는 강조와 7.8° 차이라 '강조'와 '문제'가 같은 색으로 읽혔다). 하트는 강조색 하나(누르기 전 하트는 `--color-reaction-like-soft` = 강조 72%). 화면 CSS 에 박아 둔 분홍·빨강·금색·종이색 직접값은 위 토큰으로 모았다 — 새 직접값을 쓰지 않는다. 그림 안(캔버스·SVG·`*-artwork`·`calendar-art`)은 예외이고, 강조색을 박은 그림은 새 이름으로 다시 칠한다(`stamp-count-v3.svg`).
 
 ## 5. 그림자·표면·카드
 

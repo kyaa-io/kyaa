@@ -327,7 +327,7 @@
 .fanCode .attendanceOpenLabel { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; color: var(--color-accent); font-size: 12px; font-weight: 800; }
 .attendanceOpenLabel svg { width: 16px; height: 16px; }
 .fanCode[data-attendance-open="true"] input { min-height: 58px; background: var(--color-surface); border: 1px solid var(--color-accent); font-size: 20px; letter-spacing: .08em; }
-.fanCode[data-attendance-open="true"] .fanCodeIcon { background: #ffeab7; color: var(--color-accent-ink); }
+.fanCode[data-attendance-open="true"] .fanCodeIcon { background: var(--color-coin-soft); color: var(--color-accent-ink); }
 @media (max-width: 600px) { .fanCode[data-attendance-open="true"] { padding: var(--space-5); } }
 .section p,
 .fanCode p {

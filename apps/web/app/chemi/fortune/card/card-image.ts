@@ -68,7 +68,7 @@ export async function renderCardImage(input: CardImageInput) {
     ctx.fillText(input.date, 87, H - 170);
     ctx.font = `800 72px ${UI}`;
     ctx.fillText(input.grade, 87, H - 88);
-    ctx.fillStyle = "#ad1457";
+    ctx.fillStyle = "#a3136a";
     ctx.textAlign = "right";
     ctx.font = `800 195px ${UI}`;
     ctx.fillText(String(input.score), W - 87, H - 86);
