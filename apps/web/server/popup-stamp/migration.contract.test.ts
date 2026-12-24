@@ -35,3 +35,17 @@ describe("pop-up stamp alert nickname migration", () => {
     expect(sql).not.toMatch(/\bgrant\b/i);
   });
 });
+
+describe("pop-up stamp alert email migration", () => {
+  const sql = readFileSync(resolve(process.cwd(), "../../supabase/migrations/20270120411000_popup_stamp_alert_email.sql"), "utf8");
+  it("queues the whole verified email, with the nickname in brackets only when there is one", () => {
+    expect(sql).toContain("coalesce(nullif(btrim(u.verified_email), ''), left(u.id::text, 8))");
+    expect(sql).toContain("coalesce(' (' || nullif(btrim(p.nickname), '') || ')', '')");
+    expect(sql).toContain("from public.app_users u left join public.user_profiles p on p.app_user_id = u.id where u.id = p_user");
+    expect(sql).not.toContain("'***'");
+  });
+  it("replaces the check-in function in place so its grants stay", () => {
+    expect(sql).toContain("create or replace function public.popup_stamp_check_in(p_user uuid, p_slug text, p_code text, p_method text)");
+    expect(sql).not.toMatch(/\bgrant\b/i);
+  });
+});
