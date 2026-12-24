@@ -662,28 +662,28 @@ export const messages = {
     "ru": "Скриншот проверяет оператор. Закройте чужие аккаунты и комментарии перед загрузкой"
   },
   "pfLeadSns": {
-    "ja": "自分のSNSに推しについて投稿し、その投稿のスクショをアップロードします。承認されると、本物のファンのミッションブック「SNS投稿」欄が埋まります。",
-    "zh-Hans": "在自己的社交平台发布关于本命的帖子，再上传该帖子的截图。审核通过后，铁粉任务册的「社交平台发帖」格会被填上。",
-    "zh-Hant": "在自己的社群發布關於本命的貼文，再上傳該貼文的截圖。審核通過後，鐵粉任務冊的「社群發文」格會被填上。",
-    "es": "Publica algo sobre tu favorito en tu propia red social y sube una captura de esa publicación. Al aprobarse, se completa la casilla «Publicar en redes» de tu libro de misiones de fan de verdad.",
-    "id": "Unggah postingan tentang idolamu di akun medsosmu sendiri, lalu unggah tangkapan layar postingan itu. Setelah disetujui, kolom “Unggah di medsos” di buku misi penggemar sejati akan terisi.",
-    "vi": "Đăng bài về thần tượng trên mạng xã hội của bạn, rồi tải lên ảnh chụp màn hình bài đó. Khi được duyệt, ô “Đăng mạng xã hội” trong sổ nhiệm vụ fan chính hiệu sẽ được điền.",
-    "th": "โพสต์เรื่องเมนของคุณบนโซเชียลของตัวเอง แล้วอัปโหลดภาพหน้าจอโพสต์นั้น เมื่ออนุมัติแล้ว ช่อง “โพสต์โซเชียล” ในสมุดภารกิจแฟนตัวจริงจะถูกเติม",
-    "pt": "Publique algo sobre seu favorito na sua própria rede social e envie uma captura dessa publicação. Após a aprovação, o espaço “Postar nas redes” do seu livro de missões de fã de verdade é preenchido.",
-    "fr": "Publiez un post sur votre favori depuis votre propre compte, puis envoyez une capture de ce post. Une fois approuvée, la case « Publier sur les réseaux » de votre carnet de missions de vrai fan est remplie.",
-    "ru": "Опубликуйте пост о своём кумире в своей соцсети и загрузите скриншот этого поста. После одобрения заполнится ячейка «Пост в соцсети» в книге миссий настоящего фаната."
+    "ja": "自分のアカウント名と、クリエイターに触れた投稿（名前・タグ・ハッシュタグ）が一緒に写るようにスクショしてアップロードします。承認されると、本物のファンのミッションブック「SNS投稿」欄が埋まります。",
+    "zh-Hans": "请截图上传，需同时显示你的账号名和提到创作者的帖子（名字、标签或话题标签）。审核通过后，铁粉任务册的「社交平台发帖」格会被填上。",
+    "zh-Hant": "請擷圖上傳，需同時顯示你的帳號名稱和提到創作者的貼文（名稱、標籤或主題標籤）。審核通過後，鐵粉任務冊的「社群發文」格會被填上。",
+    "es": "Sube una captura que muestre el nombre de tu cuenta junto con tu publicación que menciona al creador (nombre, etiqueta o hashtag). Al aprobarse, se completa la casilla «Publicar en redes» de tu libro de misiones de fan de verdad.",
+    "id": "Unggah tangkapan layar yang menampilkan nama akunmu bersama postingan yang menyebut kreator (nama, tag, atau hashtag). Setelah disetujui, kolom “Unggah di medsos” di buku misi penggemar sejati akan terisi.",
+    "vi": "Tải lên ảnh chụp màn hình hiện tên tài khoản của bạn cùng bài đăng nhắc đến nhà sáng tạo (tên, thẻ hoặc hashtag). Khi được duyệt, ô “Đăng mạng xã hội” trong sổ nhiệm vụ fan chính hiệu sẽ được điền.",
+    "th": "อัปโหลดภาพหน้าจอที่เห็นชื่อบัญชีของคุณพร้อมโพสต์ที่พูดถึงครีเอเตอร์ (ชื่อ แท็ก หรือแฮชแท็ก) เมื่ออนุมัติแล้ว ช่อง “โพสต์โซเชียล” ในสมุดภารกิจแฟนตัวจริงจะถูกเติม",
+    "pt": "Envie uma captura que mostre o nome da sua conta junto com a publicação que menciona o criador (nome, tag ou hashtag). Após a aprovação, o espaço “Postar nas redes” do seu livro de missões de fã de verdade é preenchido.",
+    "fr": "Envoyez une capture montrant le nom de votre compte avec votre post qui mentionne le créateur (nom, tag ou hashtag). Une fois approuvée, la case « Publier sur les réseaux » de votre carnet de missions de vrai fan est remplie.",
+    "ru": "Загрузите скриншот, где видно имя вашего аккаунта и пост с упоминанием автора (имя, тег или хэштег). После одобрения заполнится ячейка «Пост в соцсети» в книге миссий настоящего фаната."
   },
   "pfLeadMembership": {
-    "ja": "加入中の有料メンバーシップ情報の画面をスクショしてアップロードします。承認されると、本物のファンのミッションブック「オタク認証スタンプ」欄が埋まります。",
-    "zh-Hans": "上传已开通的付费会员信息页面截图。审核通过后，铁粉任务册的「粉丝认证印章」格会被填上。",
-    "zh-Hant": "上傳已加入的付費會員資訊畫面截圖。審核通過後，鐵粉任務冊的「粉絲認證印章」格會被填上。",
-    "es": "Sube una captura de la pantalla de tu membresía de pago. Al aprobarse, se completa la casilla «Sello de prueba fan» de tu libro de misiones de fan de verdad.",
-    "id": "Unggah tangkapan layar info membership berbayar yang kamu ikuti. Setelah disetujui, kolom “Stempel bukti fan” di buku misi penggemar sejati akan terisi.",
-    "vi": "Tải lên ảnh chụp màn hình thông tin gói thành viên trả phí bạn đã đăng ký. Khi được duyệt, ô “Con dấu xác minh fan” trong sổ nhiệm vụ fan chính hiệu sẽ được điền.",
-    "th": "อัปโหลดภาพหน้าจอข้อมูลสมาชิกแบบชำระเงินที่คุณสมัคร เมื่ออนุมัติแล้ว ช่อง “ตราประทับยืนยันแฟน” ในสมุดภารกิจแฟนตัวจริงจะถูกเติม",
-    "pt": "Envie uma captura da tela da sua assinatura paga. Após a aprovação, o espaço “Carimbo de prova de fã” do seu livro de missões de fã de verdade é preenchido.",
-    "fr": "Envoyez une capture de l'écran de votre abonnement payant. Une fois approuvée, la case « Tampon de preuve fan » de votre carnet de missions de vrai fan est remplie.",
-    "ru": "Загрузите скриншот данных вашей платной подписки. После одобрения заполнится ячейка «Штамп фан-подтверждения» в книге миссий настоящего фаната."
+    "ja": "加入中の有料メンバーシップ情報の画面をスクショしてアップロードします。SNS投稿やシェア投稿のスクショは受け付けません。承認されると、本物のファンのミッションブック「オタク認証スタンプ」欄が埋まります。",
+    "zh-Hans": "上传已开通的付费会员信息页面截图。不接受社交平台帖子或分享帖的截图。审核通过后，铁粉任务册的「粉丝认证印章」格会被填上。",
+    "zh-Hant": "上傳已加入的付費會員資訊畫面截圖。不接受社群貼文或分享貼文的截圖。審核通過後，鐵粉任務冊的「粉絲認證印章」格會被填上。",
+    "es": "Sube una captura de la pantalla de tu membresía de pago. No se aceptan capturas de publicaciones ni de publicaciones compartidas. Al aprobarse, se completa la casilla «Sello de prueba fan» de tu libro de misiones de fan de verdad.",
+    "id": "Unggah tangkapan layar info membership berbayar yang kamu ikuti. Tangkapan layar postingan atau postingan bagikan tidak diterima. Setelah disetujui, kolom “Stempel bukti fan” di buku misi penggemar sejati akan terisi.",
+    "vi": "Tải lên ảnh chụp màn hình thông tin gói thành viên trả phí bạn đã đăng ký. Không nhận ảnh chụp bài đăng hay bài chia sẻ. Khi được duyệt, ô “Con dấu xác minh fan” trong sổ nhiệm vụ fan chính hiệu sẽ được điền.",
+    "th": "อัปโหลดภาพหน้าจอข้อมูลสมาชิกแบบชำระเงินที่คุณสมัคร ไม่รับภาพหน้าจอโพสต์หรือโพสต์แชร์ เมื่ออนุมัติแล้ว ช่อง “ตราประทับยืนยันแฟน” ในสมุดภารกิจแฟนตัวจริงจะถูกเติม",
+    "pt": "Envie uma captura da tela da sua assinatura paga. Capturas de publicações ou de posts compartilhados não são aceitas. Após a aprovação, o espaço “Carimbo de prova de fã” do seu livro de missões de fã de verdade é preenchido.",
+    "fr": "Envoyez une capture de l’écran de votre abonnement payant. Les captures de posts ou de partages ne sont pas acceptées. Une fois approuvée, la case « Tampon de preuve fan » de votre carnet de missions de vrai fan est remplie.",
+    "ru": "Загрузите скриншот данных вашей платной подписки. Скриншоты постов и репостов не принимаются. После одобрения заполнится ячейка «Штамп фан-подтверждения» в книге миссий настоящего фаната."
   },
   "pfLeadPurchase": {
     "ja": "購入・決済履歴の画面をスクショしてアップロードします。承認されると、本物のファンのミッションブック「オタク認証スタンプ」欄が埋まります。",
@@ -708,5 +708,41 @@ export const messages = {
     "pt": "Envie uma captura do pedido ou do recibo do que você comprou em uma transmissão de live shopping. Após a aprovação, o espaço “Carimbo de prova de fã” do seu livro de missões de fã de verdade é preenchido.",
     "fr": "Envoyez une capture de la commande ou du reçu de ce que vous avez acheté pendant une diffusion de live shopping. Une fois approuvée, la case « Tampon de preuve fan » de votre carnet de missions de vrai fan est remplie.",
     "ru": "Загрузите скриншот заказа или чека на покупку, сделанную во время лайв-шопинга. После одобрения заполнится ячейка «Штамп фан-подтверждения» в книге миссий настоящего фаната."
+  },
+  "pfShareLink": {
+    "ja": "kyaaページをシェアした投稿は「SNSシェア認証」で出します",
+    "zh-Hans": "分享了 kyaa 页面的帖子请到「社交分享认证」提交",
+    "zh-Hant": "分享了 kyaa 頁面的貼文請到「社群分享認證」提交",
+    "es": "Si compartiste una página de kyaa, envíalo en «Prueba de publicación»",
+    "id": "Postingan yang membagikan halaman kyaa diverifikasi di “Bukti bagikan ke medsos”",
+    "vi": "Bài chia sẻ trang kyaa hãy xác nhận ở “Xác nhận chia sẻ mạng xã hội”",
+    "th": "โพสต์ที่แชร์หน้า kyaa ให้ยืนยันที่ “ยืนยันการแชร์โซเชียล”",
+    "pt": "Se você compartilhou uma página do kyaa, envie em “Prova de compartilhamento”",
+    "fr": "Si vous avez partagé une page kyaa, envoyez-la dans « Preuve de partage »",
+    "ru": "Пост с репостом страницы kyaa отправляйте в «Подтверждение публикации»"
+  },
+  "pfNewSubmit": {
+    "ja": "新しく出す",
+    "zh-Hans": "重新提交",
+    "zh-Hant": "重新提交",
+    "es": "Enviar de nuevo",
+    "id": "Kirim baru",
+    "vi": "Gửi mới",
+    "th": "ส่งใหม่",
+    "pt": "Enviar de novo",
+    "fr": "Renvoyer",
+    "ru": "Отправить заново"
+  },
+  "pfPickType": {
+    "ja": "先に種類を選んでください",
+    "zh-Hans": "请先选择类型",
+    "zh-Hant": "請先選擇類型",
+    "es": "Elige primero el tipo",
+    "id": "Pilih jenis dulu",
+    "vi": "Hãy chọn loại trước",
+    "th": "เลือกประเภทก่อน",
+    "pt": "Escolha o tipo primeiro",
+    "fr": "Choisissez d’abord le type",
+    "ru": "Сначала выберите тип"
   }
 } satisfies Record<string, TranslatedMessage>;

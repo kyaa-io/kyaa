@@ -116,6 +116,14 @@ describe("proof admin routes", () => {
     expect(d.repository.queue).toHaveBeenCalledWith(admin, "pending");
   });
 
+  it("adds the kind the text points to, and null when the text fits", async () => {
+    const row = (id: string, proofType: string, postBody: string) => ({ id, status: "pending", revision: 1, createdAt: "2026-12-20T00:00:00Z", proofType, publishConsent: false, amountVisible: false, duplicateOf: [], uploadIds: [], postBody });
+    const d = deps({ queue: vi.fn(async () => [row(sub, "membership", "https://kyaa.io/s/AbCdEf1234"), row(stamp, "membership", "멤버십 가입했어요")]) });
+    const res = await proofAdminRoutes.queue(d)(new Request("https://x.test/api?status=pending", { headers: { authorization: "Bearer t" } }));
+    const body = await res.json() as { submissions: { suggestedKind: string | null }[] };
+    expect(body.submissions.map((item) => item.suggestedKind)).toEqual(["share", null]);
+  });
+
   it("lists point reviews with a fixed shape, paging cursor and mapped errors", async () => {
     const headers = { authorization: "Bearer t" };
     const item = { id: stamp, stampId: stamp, appUserId: admin.appUserId, celebrityId: sub, amount: 30, reason: "r", voidReason: null, source: "action", createdAt: "2026-11-05T10:00:00Z" };

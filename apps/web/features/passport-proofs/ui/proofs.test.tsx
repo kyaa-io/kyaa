@@ -142,21 +142,23 @@ describe("ProofsScreen mission entry", () => {
     query.value = "type=sns_post&locale=ko";
     const linked = render(<ProofsScreen locale="ko" slug="mina" />);
     expect(((await screen.findByRole("radio", { name: "SNS 올리기" })) as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByRole("heading", { level: 1, name: "SNS 글 인증" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "SNS 게시 인증" })).toBeTruthy();
     expect(screen.queryByRole("checkbox", { name: "인증했어요 게시판에 공개" })).toBeNull();
     // SNS-CERT-CLARITY-1123: the SNS type says what to upload, which mission book slot it fills and why to cover other people's accounts.
-    expect(screen.getByText("내 SNS에 최애 관련 글을 쓰고, 그 글을 캡처해 올려요. 승인되면 찐팬 덕질 기록의 'SNS 올리기' 칸이 채워져요.")).toBeTruthy();
+    expect(screen.getByText("내 SNS 계정 이름과, 크리에이터를 언급한 글(이름·태그·해시태그)이 함께 보이게 캡처해 올려요. 승인되면 찐팬 덕질 기록의 'SNS 올리기' 칸이 채워져요.")).toBeTruthy();
     expect(screen.getByText("운영자가 캡처를 확인해요. 다른 사람의 계정·댓글은 가려서 올려 주세요")).toBeTruthy();
     expect(screen.queryByText(/카드번호/)).toBeNull();
     // Switching to membership changes the title, the line and the notice with it.
     fireEvent.click(screen.getByRole("radio", { name: "멤버십" }));
     expect(screen.getByRole("heading", { level: 1, name: "멤버십·구매 인증" })).toBeTruthy();
-    expect(screen.getByText("가입한 유료 멤버십 정보 화면을 캡처해 올려요. 승인되면 찐팬 덕질 기록의 '덕후인증 도장' 칸이 채워져요.")).toBeTruthy();
+    expect(screen.getByText("가입한 유료 멤버십 정보 화면을 캡처해 올려요. SNS 게시물이나 공유 글 캡처는 받지 않아요. 승인되면 찐팬 덕질 기록의 '덕후인증 도장' 칸이 채워져요.")).toBeTruthy();
     expect(screen.getByText("운영자가 캡처를 확인해요. 이름·주소·카드번호·이메일은 가려서 올려 주세요")).toBeTruthy();
     linked.unmount();
     query.value = "";
     render(<ProofsScreen locale="ko" slug="mina" />);
-    expect(((await screen.findByRole("radio", { name: "멤버십" })) as HTMLInputElement).checked).toBe(true);
+    // No link, two kinds on offer: nothing is preselected until the member presses a chip.
+    expect(((await screen.findByRole("radio", { name: "멤버십" })) as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(screen.getByRole("radio", { name: "멤버십" }));
     expect(screen.getByRole("heading", { level: 1, name: "멤버십·구매 인증" })).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: "인증했어요 게시판에 공개" })).toBeTruthy();
   });
@@ -275,22 +277,34 @@ describe("ProofsScreen mission entry", () => {
     afterEach(() => { query.value = ""; });
     const none = "지금 제출할 수 있는 인증이 없어요";
     it.each([
-      ["the linked mission is open", pressedX, [instagram, membership, x], { kind: "sns_post", mission: X, submittable: true, blocked: null, title: "SNS 글 인증" }],
-      ["the linked mission closed, another of its network is open", pressedX, [instagram, membership, x2], { kind: "sns_post", mission: X2, submittable: true, blocked: null, title: "SNS 글 인증" }],
-      ["the linked mission closed, only another network's mission of the kind is open", pressedX, [instagram, membership], { kind: "sns_post", mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
+      ["the linked mission is open", pressedX, [instagram, membership, x], { kind: "sns_post", mission: X, submittable: true, blocked: null, title: "SNS 게시 인증" }],
+      ["the linked mission closed, another of its network is open", pressedX, [instagram, membership, x2], { kind: "sns_post", mission: X2, submittable: true, blocked: null, title: "SNS 게시 인증" }],
+      ["the linked mission closed, only another network's mission of the kind is open", pressedX, [instagram, membership], { kind: "sns_post", mission: null, submittable: false, blocked: none, title: "SNS 게시 인증" }],
       // FB-1210-FRIEND-ADD-POINT-R7: the link's id and network must both hold, and a stand-in for a closed mission must itself be open to the member.
-      ["the link's id names a mission of another network than the link's", `type=sns_post&mission=${INSTAGRAM}&platform=x&locale=ko`, [instagram, membership, x], { kind: "sns_post", mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
-      ["the linked mission closed, every other mission of its network is approved or in review", pressedX, [instagram, membership, { ...x2, submittable: false, unavailableReason: "PROOF_ALREADY_APPROVED" }, mission({ missionId: X3, proofType: "sns_post", platform: "x", submittable: false, unavailableReason: "PROOF_ALREADY_OPEN" })], { kind: "sns_post", mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
-      ["the linked mission closed, the first of its network is approved, the next is open", pressedX, [instagram, membership, { ...x2, submittable: false, unavailableReason: "PROOF_ALREADY_APPROVED" }, mission({ missionId: X3, proofType: "sns_post", platform: "x" })], { kind: "sns_post", mission: X3, submittable: true, blocked: null, title: "SNS 글 인증" }],
-      ["the linked mission closed, the page has no mission of the kind, only other kinds", pressedX, [membership], { kind: null, mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
-      ["a kind-only link (passport 07 card), the page has no mission of the kind", "type=sns_post&locale=ko", [membership], { kind: null, mission: null, submittable: false, blocked: none, title: "SNS 글 인증" }],
-      ["a kind-only link, the kind is open", "type=sns_post&locale=ko", [instagram, membership, x], { kind: "sns_post", mission: INSTAGRAM, submittable: true, blocked: null, title: "SNS 글 인증" }],
+      ["the link's id names a mission of another network than the link's", `type=sns_post&mission=${INSTAGRAM}&platform=x&locale=ko`, [instagram, membership, x], { kind: "sns_post", mission: null, submittable: false, blocked: none, title: "SNS 게시 인증" }],
+      ["the linked mission closed, every other mission of its network is approved or in review", pressedX, [instagram, membership, { ...x2, submittable: false, unavailableReason: "PROOF_ALREADY_APPROVED" }, mission({ missionId: X3, proofType: "sns_post", platform: "x", submittable: false, unavailableReason: "PROOF_ALREADY_OPEN" })], { kind: "sns_post", mission: null, submittable: false, blocked: none, title: "SNS 게시 인증" }],
+      ["the linked mission closed, the first of its network is approved, the next is open", pressedX, [instagram, membership, { ...x2, submittable: false, unavailableReason: "PROOF_ALREADY_APPROVED" }, mission({ missionId: X3, proofType: "sns_post", platform: "x" })], { kind: "sns_post", mission: X3, submittable: true, blocked: null, title: "SNS 게시 인증" }],
+      ["the linked mission closed, the page has no mission of the kind, only other kinds", pressedX, [membership], { kind: null, mission: null, submittable: false, blocked: none, title: "SNS 게시 인증" }],
+      ["a kind-only link (passport 07 card), the page has no mission of the kind", "type=sns_post&locale=ko", [membership], { kind: null, mission: null, submittable: false, blocked: none, title: "SNS 게시 인증" }],
+      ["a kind-only link, the kind is open", "type=sns_post&locale=ko", [instagram, membership, x], { kind: "sns_post", mission: INSTAGRAM, submittable: true, blocked: null, title: "SNS 게시 인증" }],
       ["a mission link without a kind, the mission left the list", `mission=${X}&platform=x&locale=ko`, [instagram, membership], { kind: null, mission: null, submittable: false, blocked: none, title: "멤버십·구매 인증" }],
       // FB-1210-FRIEND-ADD-POINT-R8: a closed mission whose link names no kind has no known kind, so no other mission stands in for it.
       ["a mission link without a kind or network, the mission left the list, only another kind is open", `mission=${X}&locale=ko`, [membership], { kind: null, mission: null, submittable: false, blocked: none, title: "멤버십·구매 인증" }],
-      ["no link: the first kind the page offers, as before", "locale=ko", [instagram, membership, x], { kind: "membership", mission: MEMBERSHIP, submittable: true, blocked: null, title: "멤버십·구매 인증" }],
+      ["no link and one kind on offer: that kind", "locale=ko", [membership], { kind: "membership", mission: MEMBERSHIP, submittable: true, blocked: null, title: "멤버십·구매 인증" }],
     ])("%s", async (_name, search, list, expected) => {
       expect(await (await open(search, list)).state()).toEqual(expected);
+    });
+    it("preselects no kind when the page offers several and nothing names one (a member's SNS share went in as a membership proof)", async () => {
+      vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => String(input).includes("/missions") ? Response.json({ items: [membership, instagram] }) : Response.json({ items: [], nextBefore: null })));
+      query.value = "locale=ko";
+      render(<ProofsScreen locale="ko" slug="mina" />);
+      expect(await screen.findByText("먼저 종류를 골라 주세요")).toBeTruthy();
+      expect((screen.getAllByRole("radio") as HTMLInputElement[]).some((radio) => radio.checked)).toBe(false);
+      expect(screen.queryByRole("button", { name: "제출" })).toBeNull();
+      expect(screen.queryByText(/지금 제출할 수 있는 인증이 없어요/)).toBeNull();
+      fireEvent.click(screen.getByRole("radio", { name: "멤버십" }));
+      expect(await screen.findByRole("button", { name: "제출" })).toBeTruthy();
+      expect(screen.getByRole("link", { name: "kyaa 페이지를 공유한 글은 SNS 공유 인증으로 내요" })).toBeTruthy();
     });
     it("moves to another kind only after the member presses its chip", async () => {
       const view = await open(pressedX, [membership]);

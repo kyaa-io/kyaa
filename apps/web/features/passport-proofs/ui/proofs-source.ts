@@ -1,7 +1,7 @@
 // ko/en live here; the other locales live in i18n/catalogs/features__passport-proofs__ui__proofs-copy.ts.
 export const proofsSource = {
   pfTitle: { ko: "멤버십·구매 인증", en: "Membership and purchase proof" },
-  pfTitleSns: { ko: "SNS 글 인증", en: "Social post proof" },
+  pfTitleSns: { ko: "SNS 게시 인증", en: "Social post proof" },
   pfTypeLabel: { ko: "증빙 종류", en: "Proof type" },
   pfTypeMembership: { ko: "멤버십", en: "Membership" },
   pfTypePurchase: { ko: "구매", en: "Purchase" },
@@ -54,9 +54,12 @@ export const proofsSource = {
   pfMine: { ko: "내 인증", en: "My proofs" },
   pfMaskNotice: { ko: "운영자가 캡처를 확인해요. 이름·주소·카드번호·이메일은 가려서 올려 주세요", en: "An operator checks the screenshot. Cover your name, address, card number and email before uploading" },
   pfMaskNoticeSns: { ko: "운영자가 캡처를 확인해요. 다른 사람의 계정·댓글은 가려서 올려 주세요", en: "An operator checks the screenshot. Cover other people's accounts and comments before uploading" },
-  pfLeadSns: { ko: "내 SNS에 최애 관련 글을 쓰고, 그 글을 캡처해 올려요. 승인되면 찐팬 덕질 기록의 'SNS 올리기' 칸이 채워져요.", en: "Post about your favorite on your own social account, then upload a screenshot of that post. Once approved, the “SNS post” slot in your true-fan mission book is filled." },
-  pfLeadMembership: { ko: "가입한 유료 멤버십 정보 화면을 캡처해 올려요. 승인되면 찐팬 덕질 기록의 '덕후인증 도장' 칸이 채워져요.", en: "Upload a screenshot of your paid membership details. Once approved, the “Fan proof stamp” slot in your true-fan mission book is filled." },
+  pfLeadSns: { ko: "내 SNS 계정 이름과, 크리에이터를 언급한 글(이름·태그·해시태그)이 함께 보이게 캡처해 올려요. 승인되면 찐팬 덕질 기록의 'SNS 올리기' 칸이 채워져요.", en: "Take a screenshot that shows your account name together with your post that mentions the creator (name, tag or hashtag). Once approved, the “SNS post” slot in your true-fan mission book is filled." },
+  pfLeadMembership: { ko: "가입한 유료 멤버십 정보 화면을 캡처해 올려요. SNS 게시물이나 공유 글 캡처는 받지 않아요. 승인되면 찐팬 덕질 기록의 '덕후인증 도장' 칸이 채워져요.", en: "Upload a screenshot of your paid membership details. Screenshots of posts or shares aren't accepted here. Once approved, the “Fan proof stamp” slot in your true-fan mission book is filled." },
   pfLeadPurchase: { ko: "구매·결제 내역 화면을 캡처해 올려요. 승인되면 찐팬 덕질 기록의 '덕후인증 도장' 칸이 채워져요.", en: "Upload a screenshot of your purchase or payment record. Once approved, the “Fan proof stamp” slot in your true-fan mission book is filled." },
   pfLeadLive: { ko: "라이브 방송에서 산 주문 내역이나 영수증 화면을 캡처해 올려요. 승인되면 찐팬 덕질 기록의 '덕후인증 도장' 칸이 채워져요.", en: "Upload a screenshot of the order or receipt for something you bought in a live shopping broadcast. Once approved, the “Fan proof stamp” slot in your true-fan mission book is filled." },
+  pfShareLink: { ko: "kyaa 페이지를 공유한 글은 SNS 공유 인증으로 내요", en: "Shared a kyaa page? Verify it under Social share proof" },
+  pfNewSubmit: { ko: "새로 내기", en: "Submit again" },
+  pfPickType: { ko: "먼저 종류를 골라 주세요", en: "Pick a kind first" },
   pfMaskConfirm: { ko: "개인정보를 모두 가렸어요 (필수)", en: "I covered all personal data (required)" },
 } as const;
