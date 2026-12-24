@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildLiveCalendarMonth,
   getLiveCalendarUtcBounds,
+  isCalendarMonthLinked,
   liveCalendarMonthSchema,
   resolveLiveCalendarMonth,
 } from "./live-calendar";
@@ -90,6 +91,26 @@ describe("LIVE calendar domain", () => {
       hasBenefit: null,
       photos: { poster: null },
       celebrity: expect.objectContaining({ photos: { portrait: null } }),
+    });
+  });
+
+  describe("month arrow links", () => {
+    const today = "2026-12";
+    const linked = (target: string, shown: string, shownHasEvents: boolean) => isCalendarMonthLinked({ target, shown, today, shownHasEvents });
+    it("keeps the months within three of today linked even when empty", () => {
+      expect(linked("2027-03", "2027-02", false)).toBe(true);
+      expect(linked("2026-09", "2026-10", false)).toBe(true);
+    });
+    it("ends a chain of empty months far from today, but always allows the way back", () => {
+      expect(linked("2027-05", "2027-04", false)).toBe(false);
+      expect(linked("2030-02", "2030-01", false)).toBe(false);
+      expect(linked("2030-01", "2030-02", false)).toBe(true);
+      expect(linked("2026-03", "2026-04", false)).toBe(false);
+      expect(linked("2026-05", "2026-04", false)).toBe(true);
+    });
+    it("lets a far month that has events lead on to the next one", () => {
+      expect(linked("2027-06", "2027-05", true)).toBe(true);
+      expect(linked("2026-03", "2026-04", true)).toBe(true);
     });
   });
 });

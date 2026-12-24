@@ -1,3 +1,4 @@
+import { contentPageMetadata, pageCopy } from "@/seo/metadata";
 import { toContentLocale } from "@/i18n/locales";
 import { parseAppLocale } from "@/i18n/locales";
 import { LiveCalendarScreen } from "@/features/live/ui/live-calendar-screen";
@@ -18,6 +19,12 @@ function currentKstMonth(now = new Date()) {
   const year = parts.find(({ type }) => type === "year")?.value;
   const month = parts.find(({ type }) => type === "month")?.value;
   return `${year}-${month}`;
+}
+
+// Every month and creator selection is another address of the same calendar, so none of them is a search result; the canonical keeps only the language.
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const locale = parseAppLocale((await searchParams).locale);
+  return contentPageMetadata({ path: "/live/calendar", locale, ...pageCopy.live[locale], indexable: false });
 }
 
 export default async function LiveCalendarPage({

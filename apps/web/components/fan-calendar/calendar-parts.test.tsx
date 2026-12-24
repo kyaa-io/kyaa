@@ -11,6 +11,14 @@ describe("shared calendar visual primitives", () => {
     expect(screen.getByRole("link", { name: "다음 달" })).toHaveAttribute("href", expect.stringContaining("celebrity=katseye"));
     expect(screen.getByRole("heading", { name: "2026년 9월 KST" })).toHaveAttribute("id", "month");
   });
+  it("marks month links nofollow and offers no link at all for an unavailable month", () => {
+    render(<CalendarMonthHeader month="2030-01" label="2030년 1월" headingId="month"
+      previous={{ href: "/live/calendar?month=2029-12&locale=ko", label: "이전 달" }}
+      next={{ unavailable: true, label: "다음 달" }} />);
+    expect(screen.getByRole("link", { name: "이전 달" })).toHaveAttribute("rel", "nofollow");
+    expect(screen.queryByRole("link", { name: "다음 달" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "다음 달" })).toBeDisabled();
+  });
   it("keeps mini calendar navigation local and buttons accessible", () => {
     const next = vi.fn();
     render(<CalendarMonthHeader month="2026-09" label="September 2026" density="compact"

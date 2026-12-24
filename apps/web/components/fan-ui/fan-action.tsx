@@ -137,7 +137,7 @@ export function FanAction({
         {content}
       </a>
     ) : (
-      <Link {...commonProps} href={linkProps.href as Route}>
+      <Link {...commonProps} href={linkProps.href as Route} rel={/^\/login(?:[?#/]|$)/.test(linkProps.href) ? "nofollow" : undefined}>
         {content}
       </Link>
     );
