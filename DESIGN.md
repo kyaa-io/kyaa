@@ -170,6 +170,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 - 보라 0(예외: 토스트 그라데이션 `#6042d5` 한 곳). 그라데이션은 로고·소품·토스트 밖에서 쓰지 않는다.
 - 폐기: `--color-soft`(투명 별칭), `--color-surface-focus`, `--color-service-ink`, `--color-foil`, `--color-utility-canvas`.
 - **색 값 결정(사용자 12/24 "1")**: 강조 분홍은 로고 주색 #fd48aa 의 hue(352°)를 지키고 밝기만 내린 #c2187a 계열(옛 #d11b62 는 빨강 쪽으로 14° 돌아 로고와 다른 집안 색으로 보였다). 오류·LIVE 는 강조와 hue 36.7° 떨어진 빨강 #b42318(옛 #9f1239 는 강조와 7.8° 차이라 '강조'와 '문제'가 같은 색으로 읽혔다). 하트는 강조색 하나(누르기 전 하트는 `--color-reaction-like-soft` = 강조 72%). 화면 CSS 에 박아 둔 분홍·빨강·금색·종이색 직접값은 위 토큰으로 모았다 — 새 직접값을 쓰지 않는다. 그림 안(캔버스·SVG·`*-artwork`·`calendar-art`)은 예외이고, 강조색을 박은 그림은 새 이름으로 다시 칠한다(`stamp-count-v3.svg`).
+- **그림에서 뽑은 채움색(감독 12/25)**: 그림 양옆 남는 자리를 그 그림 가장자리 색으로 채우는 칸(모임 맨 위 크리에이터 배너 `creator-promo-banner-edges.json`)은 토큰 밖 색이 의도다. 그 요소에 `data-ds-image-sampled` 를 달면 화면 린트(`scripts/ds-runtime-lint`)가 바탕색 검사(RT6·RT7)에서 뺀다. 글자·테두리 색과 다른 요소에는 쓰지 않는다.
 
 ## 5. 그림자·표면·카드
 

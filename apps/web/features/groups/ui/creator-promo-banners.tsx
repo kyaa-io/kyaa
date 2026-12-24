@@ -15,7 +15,7 @@ export function CreatorPromoBanners({ locale, order }: { locale: AppLocale; orde
   const edges = { "--promo-left": banner.leftColor, "--promo-right": banner.rightColor } as CSSProperties;
   return <section className={styles.section} aria-labelledby="directory-promo-title" data-directory-block="creator-promo">
     <FanHeading id="directory-promo-title">{title}</FanHeading>
-    <Link className={styles.link} style={edges} href={`/${encodeURIComponent(banner.slug)}?locale=${encodeURIComponent(locale)}` as Route}>
+    <Link className={styles.link} style={edges} data-ds-image-sampled href={`/${encodeURIComponent(banner.slug)}?locale=${encodeURIComponent(locale)}` as Route}>
       <Image src={banner.image} alt={creatorName(banner.slug, locale, locale === "ko" ? banner.nameKo : banner.nameEn)} width={1500} height={600} sizes="100vw" priority draggable={false} />
     </Link>
   </section>;
