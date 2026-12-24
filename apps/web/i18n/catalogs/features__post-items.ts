@@ -22,6 +22,8 @@ const copy = {
   mapTitle: text("지도 앱 선택", "Choose a map app", { ja: "地図アプリを選ぶ", "zh-Hans": "选择地图应用", "zh-Hant": "選擇地圖應用程式", es: "Elegir app de mapas", id: "Pilih aplikasi peta", vi: "Chọn ứng dụng bản đồ", th: "เลือกแอปแผนที่", pt: "Escolher app de mapas", fr: "Choisir une appli de cartes", ru: "Выберите карту" }),
   copyAddress: text("주소 복사", "Copy address", { ja: "住所をコピー", "zh-Hans": "复制地址", "zh-Hant": "複製地址", es: "Copiar dirección", id: "Salin alamat", vi: "Sao chép địa chỉ", th: "คัดลอกที่อยู่", pt: "Copiar endereço", fr: "Copier l’adresse", ru: "Скопировать адрес" }),
   copied: text("주소를 복사했어요.", "Address copied.", { ja: "住所をコピーしました。", "zh-Hans": "已复制地址。", "zh-Hant": "已複製地址。", es: "Dirección copiada.", id: "Alamat disalin.", vi: "Đã sao chép địa chỉ.", th: "คัดลอกที่อยู่แล้ว", pt: "Endereço copiado.", fr: "Adresse copiée.", ru: "Адрес скопирован." }),
+  prevPlace: text("이전 장소", "Previous place", { ja: "前の場所", "zh-Hans": "上一个地点", "zh-Hant": "上一個地點", es: "Lugar anterior", id: "Tempat sebelumnya", vi: "Địa điểm trước", th: "สถานที่ก่อนหน้า", pt: "Lugar anterior", fr: "Lieu précédent", ru: "Предыдущее место" }),
+  nextPlace: text("다음 장소", "Next place", { ja: "次の場所", "zh-Hans": "下一个地点", "zh-Hant": "下一個地點", es: "Lugar siguiente", id: "Tempat berikutnya", vi: "Địa điểm tiếp theo", th: "สถานที่ถัดไป", pt: "Próximo lugar", fr: "Lieu suivant", ru: "Следующее место" }),
   close: text("닫기", "Close", { ja: "閉じる", "zh-Hans": "关闭", "zh-Hant": "關閉", es: "Cerrar", id: "Tutup", vi: "Đóng", th: "ปิด", pt: "Fechar", fr: "Fermer", ru: "Закрыть" }),
 } satisfies Record<string, Text>;
 

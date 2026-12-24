@@ -17,7 +17,7 @@ export function ItemDetail({ item, locale }: { item: PublicItem; locale: AppLoca
     {item.brand && <FanText role="meta">{item.brand}</FanText>}
     <FanText role="item">{item.name}</FanText>
     {item.priceBand && <FanText role="meta">{item.priceBand}</FanText>}
-    {item.comment && <FanText role="body" className={styles.comment}>{item.comment}</FanText>}
+    {item.comment && <div className={styles.comment}><FanText role="label">{t("note")}</FanText><FanText role="body">{item.comment}</FanText></div>}
     {item.linkUrl && <div className={styles.actions}><FanAction variant="primary" fullWidth href={item.linkUrl} external target="_blank" rel="noopener noreferrer" trailingIcon={<FanIcon icon={ArrowUpRight} size={16} />}>{t("buy")}</FanAction></div>}
   </article>;
 }
