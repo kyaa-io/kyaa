@@ -1,4 +1,7 @@
 .body{display:grid;gap:var(--space-5)}
+/* The way to the screenshot proof (SNS 올리기) sits first, on the sheet's left edge: the action's label centres its text and the text variant pads its sides. */
+.body .postLink{justify-self:start;justify-content:flex-start;padding-inline-start:0;border-inline-start-width:0;text-align:start}
+.body .postLink>span{text-align:start;text-wrap:pretty}
 .step{display:grid;gap:var(--space-2);justify-items:start;min-width:0}
 .stepTitle{margin:0;font-size:var(--fan-metadata-size);line-height:20px;font-weight:var(--fan-item-title-weight)}
 .input{box-sizing:border-box;width:100%;min-width:0;height:48px;padding:0 var(--space-4);border:1px solid var(--color-line);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-ink);font:inherit}

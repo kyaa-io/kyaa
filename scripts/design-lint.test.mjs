@@ -372,3 +372,90 @@ test('N40 scopes TS styles and reads exceptions at the property declaration', as
   ].join('\n');
   assert.deepEqual([...scanSpacing(file, code)], [['N40|margin-top: 12px', 1], ['N40|gap: 6px', 1]]);
 });
+
+// ---- 2026-12-24: 예외 주석(이유·만료일) · 집계 → 막음 승격 ----
+test('design-lint-allow: a dated exception covers one line; expired, undated, reasonless, too-far and unused exceptions fail', () => {
+  const { dir, g } = repo();
+  const file = 'apps/web/features/home/spine.module.css';
+  const today = { DESIGN_LINT_TODAY: '2026-12-24' };
+  const css = (comment) => `.spine {\n  ${comment}\n  border-radius: 4px;\n}\n.other { border-radius: 4px; }\n`;
+  try {
+    mkdirSync(join(dir, 'scripts'), { recursive: true });
+    assert.equal(run(dir, ['--update-baseline']).status, 0);
+    g('add', '-A'); g('commit', '-qm', 'baseline');
+    // 예외가 없으면 새 위반 2건
+    write(dir, file, css(''));
+    const plain = run(dir, [], today);
+    assert.equal(plain.status, 1);
+    assert.match(plain.stderr, /N27[^\n]*border-radius: 4px/);
+    // 기한 안의 예외는 그 한 줄만 덮는다: 아래 .other 의 같은 값은 여전히 실패
+    write(dir, file, css('/* design-lint-allow N27,D3,strict-value until=2027-01-31: 책등 모양이라 4px */'));
+    const one = run(dir, [], today);
+    assert.equal(one.status, 1, one.stderr + one.stdout);
+    assert.match(one.stderr, /new rule violation x1: N27/);
+    write(dir, file, css('/* design-lint-allow N27,D3,scale-unlimited/declaration-strict-value until=2027-01-31: 책등 모양이라 4px */').replace('.other { border-radius: 4px; }', '.other { border-radius: var(--radius-small); }'));
+    const ok = run(dir, [], today);
+    assert.equal(ok.status, 0, ok.stderr + ok.stdout);
+    // 만료일이 지나면 같은 파일이 실패한다
+    const later = run(dir, [], { DESIGN_LINT_TODAY: '2027-02-01' });
+    assert.equal(later.status, 1);
+    assert.match(later.stderr, /예외 표기 오류: 만료됐다\(2027-01-31\)/);
+    assert.match(later.stderr, /N27/, '만료된 예외가 덮던 위반도 다시 나온다');
+    const bad = (comment, pattern) => {
+      write(dir, file, css(comment).replace('.other { border-radius: 4px; }', ''));
+      const r = run(dir, [], today);
+      assert.equal(r.status, 1, comment);
+      assert.match(r.stderr, pattern, comment);
+    };
+    bad('/* design-lint-allow N27: 책등 모양 */', /만료일 until=YYYY-MM-DD 가 없다/);
+    bad('/* design-lint-allow N27 until=2027-01-31 */', /이유가 없다/);
+    bad('/* design-lint-allow N27 until=2028-01-01: 영원히 */', /180일보다 멀다/);
+    bad('/* design-lint-allow N26 until=2027-01-31: 그림자 예외인데 그 줄에 그림자가 없다 */', /쓸모없는 예외\(N26\)/);
+    // 기준 커밋 비교(--base) 방식에서도 같다
+    write(dir, file, css('/* design-lint-allow N27,D3,scale-unlimited/declaration-strict-value until=2027-01-31: 책등 모양이라 4px */').replace('.other { border-radius: 4px; }', ''));
+    assert.equal(run(dir, ['--base', 'HEAD'], today).status, 0);
+    assert.equal(run(dir, ['--base', 'HEAD'], { DESIGN_LINT_TODAY: '2027-02-01' }).status, 1);
+    // TSX: 원시 button 예외
+    write(dir, 'apps/web/features/home/widget.tsx', 'export const W = () => (\n  <div>\n    {/* design-lint-allow C1 until=2027-01-31: 서드파티 위젯이 button 을 요구 */}\n    <button type="button">x</button>\n  </div>\n);\n');
+    const tsx = run(dir, [], today);
+    assert.equal(tsx.status, 0, tsx.stderr + tsx.stdout);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('promotion: radius, shadow and static-font rules now fail on a new violation, and --promote-rule refreezes a rule only once', () => {
+  const { dir, g } = repo();
+  const bl = join(dir, 'scripts/design-lint-baseline.json');
+  const file = 'apps/web/features/home/card.module.css';
+  try {
+    mkdirSync(join(dir, 'scripts'), { recursive: true });
+    // 승격 전 상태를 만든다: 같은 선언의 다른 규칙(D3·D5)은 이미 기준선에 있고, 집계만 하던 N26·N27 은 기준선에 없다.
+    write(dir, file, '.card { border-radius: var(--local-radius); box-shadow: var(--local-shadow); }\n');
+    assert.equal(run(dir, ['--update-baseline']).status, 0);
+    const before = JSON.parse(readFileSync(bl, 'utf8'));
+    for (const key of Object.keys(before.files[file])) if (/^N2[67]\|/.test(key)) delete before.files[file][key];
+    delete before.rules.N26; delete before.rules.N27;
+    writeFileSync(bl, JSON.stringify(before, null, 1) + '\n');
+    g('add', '-A'); g('commit', '-qm', 'baseline');
+    const bad = run(dir);
+    assert.equal(bad.status, 1, bad.stderr + bad.stdout);
+    assert.match(bad.stderr, /new rule violation x1: N27/);
+    assert.match(bad.stderr, /new rule violation x1: N26/);
+    // 기준선은 올릴 수 없다 …
+    assert.equal(run(dir, ['--update-baseline']).status, 1);
+    // … 집계에서 막음으로 올린 규칙의 한 번뿐인 재동결만 빼고
+    const once = run(dir, ['--update-baseline', '--promote-rule', 'N26', '--promote-rule', 'N27']);
+    assert.equal(once.status, 0, once.stderr + once.stdout);
+    const json = JSON.parse(readFileSync(bl, 'utf8'));
+    assert.deepEqual(Object.keys(json.promoted), ['N26', 'N27']);
+    assert.equal(json.files[file]['N27|border-radius: var(--local-radius)'], 1);
+    assert.equal(run(dir).status, 0);
+    const again = run(dir, ['--update-baseline', '--promote-rule', 'N27']);
+    assert.equal(again.status, 1);
+    assert.match(again.stderr, /--promote-rule 을 쓸 수 없다: N27/);
+    assert.equal(run(dir, ['--update-baseline', '--promote-rule', 'T9']).status, 1, '아직 집계인 규칙은 승격 표시를 할 수 없다');
+    // 승격 기록은 이후 갱신에도 남는다
+    assert.equal(run(dir, ['--update-baseline']).status, 0);
+    assert.deepEqual(Object.keys(JSON.parse(readFileSync(bl, 'utf8')).promoted), ['N26', 'N27']);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+

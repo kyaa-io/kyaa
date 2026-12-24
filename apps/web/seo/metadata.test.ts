@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { canonicalUrl, contentPageMetadata, isScheduleOnlyLive, isSearchableNoticeCategory, isNoContentPath, DEFAULT_SHARE_IMAGE, defaultShareImage, isPrivatePath, openGraphLocale, pageCopy, publicMetadata, shareImageUrl, shareOrigin } from "./metadata";
 import { buildSitemap } from "./sitemap";
 import robots from "@/app/robots";
-import { htmlLimitedBots } from "./bots";
+import { htmlLimitedBots, isCrawlerUserAgent } from "./bots";
 import { llmsText } from "./llms";
 
 describe("public search and sharing metadata", () => {
@@ -43,13 +43,22 @@ describe("public search and sharing metadata", () => {
       expect(shareImageUrl("https://dev.kyaa.io/public-assets/cms-assets/a.png")).toContain("https://dev.kyaa.io/_next/image?");
     });
   });
-  it.each(["facebookexternalhit/1.1", "Twitterbot", "kakaotalk-scrap/1.0", "TelegramBot", "Yeti", "OAI-SearchBot", "Daumoa/4.0", "Googlebot", "Bingbot", "PerplexityBot", "Claude-SearchBot"])("sends metadata in the head to %s", (agent) => {
+  it.each(["facebookexternalhit/1.1", "Twitterbot", "kakaotalk-scrap/1.0", "TelegramBot", "Yeti", "OAI-SearchBot", "Daumoa/4.0", "Googlebot", "Bingbot", "PerplexityBot", "Claude-SearchBot", "GPTBot/1.2", "Mozilla/5.0 AppleWebKit/537.36 (compatible; ChatGPT-User/1.0)", "ClaudeBot/1.0", "Claude-User/1.0", "Perplexity-User/1.0", "meta-externalagent/1.1", "Mozilla/5.0 (compatible; Amazonbot/0.1)", "Applebot-Extended", "CCBot/2.0", "Mozilla/5.0 (Linux; Android 5.0) AppleWebKit/537.36 (compatible; Bytespider; spider-feedback@bytedance.com)"])("sends metadata in the head to %s", (agent) => {
     expect(htmlLimitedBots.test(agent)).toBe(true);
+  });
+  it.each([
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7; rv:133.0) Gecko/20100101 Firefox/133.0",
+    "Mozilla/5.0 (Linux; Android 13; SM-G991N; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/119.0 Mobile Safari/537.36;KAKAOTALK 2410860",
+  ])("does not treat a person's browser as a crawler: %s", (agent) => {
+    expect(htmlLimitedBots.test(agent.replace(/KAKAOTALK[ /]?\d[\d.]*/g, ""))).toBe(false);
+    expect(isCrawlerUserAgent(agent)).toBe(false);
   });
   it("keeps self-canonicals distinct by language and drops tracking/filter/hash state", () => {
     expect(canonicalUrl("/?locale=en&utm_source=kakao&owned=1#start", "ko")).toBe("https://kyaa.io/?locale=ko");
     const meta = publicMetadata({ path: "/live/ifew", locale: "en", title: "ifew LIVE | kyaa", description: "Meet ifew." });
-    expect(meta.alternates).toEqual({ canonical: "https://kyaa.io/live/ifew?locale=en", languages: Object.fromEntries(APP_LOCALES.map(locale => [locale, `https://kyaa.io/live/ifew?locale=${locale}`])) });
+    expect(meta.alternates).toEqual({ canonical: "https://kyaa.io/live/ifew?locale=en", languages: { ...Object.fromEntries(APP_LOCALES.map(locale => [locale, `https://kyaa.io/live/ifew?locale=${locale}`])), "x-default": "https://kyaa.io/live/ifew?locale=en" } });
     expect(meta.openGraph).toMatchObject({ title: "ifew LIVE | kyaa", type: "website", siteName: "kyaa", url: "https://kyaa.io/live/ifew?locale=en", locale: "en_US", images: [{ url: DEFAULT_SHARE_IMAGE, width: 1200, height: 630, alt: "Kyaa. Every Fan Moment Counts." }] });
     expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: [{ url: DEFAULT_SHARE_IMAGE }] });
   });
@@ -67,7 +76,7 @@ describe("public search and sharing metadata", () => {
   });
   it("does not advertise missing translations", () => {
     const meta = publicMetadata({ path: "/ifew", locale: "ko", locales: ["ko"], title: "이퓨", description: "이퓨 소식" });
-    expect(meta.alternates?.languages).toEqual({ ko: "https://kyaa.io/ifew?locale=ko" });
+    expect(meta.alternates?.languages).toEqual({ ko: "https://kyaa.io/ifew?locale=ko", "x-default": "https://kyaa.io/ifew?locale=ko" });
     expect(meta.openGraph).toMatchObject({ alternateLocale: [] });
   });
   it("provides localized primary-page titles and Open Graph locales for every app language", () => {
@@ -137,7 +146,7 @@ describe("screens with no content of their own", () => {
   });
   it("names the English page as canonical when only the menus are in another language", () => {
     const metadata = contentPageMetadata({ path: "/notices", locale: "ja", title: "t", description: "d" });
-    expect(metadata.alternates).toEqual({ canonical: "https://kyaa.io/notices?locale=en", languages: { ko: "https://kyaa.io/notices?locale=ko", en: "https://kyaa.io/notices?locale=en" } });
+    expect(metadata.alternates).toEqual({ canonical: "https://kyaa.io/notices?locale=en", languages: { ko: "https://kyaa.io/notices?locale=ko", en: "https://kyaa.io/notices?locale=en", "x-default": "https://kyaa.io/notices?locale=en" } });
     expect(contentPageMetadata({ path: "/notices", locale: "ko", title: "t", description: "d" }).alternates?.canonical).toBe("https://kyaa.io/notices?locale=ko");
   });
 });
@@ -157,7 +166,7 @@ describe("sitemap URL inclusion", () => {
     expect(map).toHaveLength(10 * 2 + 6 * APP_LOCALES.length + 3);
     expect(map.some(({ url }) => url === "https://kyaa.io/?locale=ja" || url === "https://kyaa.io/pages/groups?locale=ja")).toBe(false);
     expect(map.some(({ url }) => url.includes("/celebrities"))).toBe(false);
-    for (const path of ["/about", "/notices", "/events", "/privacy", "/terms", "/pricing", "/refund"]) expect(map.find(({ url }) => url === `https://kyaa.io${path}?locale=ko`)?.alternates?.languages).toEqual({ ko: `https://kyaa.io${path}?locale=ko`, en: `https://kyaa.io${path}?locale=en` });
+    for (const path of ["/about", "/notices", "/events", "/privacy", "/terms", "/pricing", "/refund"]) expect(map.find(({ url }) => url === `https://kyaa.io${path}?locale=ko`)?.alternates?.languages).toEqual({ ko: `https://kyaa.io${path}?locale=ko`, en: `https://kyaa.io${path}?locale=en`, "x-default": `https://kyaa.io${path}?locale=en` });
     expect(new Set(map.map(({ url }) => url)).size).toBe(map.length);
     expect(map.some(({ url }) => url.includes("/pages/elina-fan-guide"))).toBe(false);
     expect(map.some(({ url }) => url === "https://kyaa.io/guide?locale=ko")).toBe(true);
@@ -168,8 +177,54 @@ describe("sitemap URL inclusion", () => {
     expect(map.some(({ url }) => url === "https://kyaa.io/pages/onchain?locale=ko")).toBe(true);
     expect(map.some(({ url }) => url === "https://kyaa.io/pages/onchain?locale=en")).toBe(true);
     expect(map.some(({ url }) => /rehearsal|\/my|\/verify/.test(url))).toBe(false);
-    expect(map.find(({ url }) => url.includes("ended-event"))?.alternates?.languages).toEqual({ ko: "https://kyaa.io/live/ended-event?locale=ko" });
+    expect(map.find(({ url }) => url.includes("ended-event"))?.alternates?.languages).toEqual({ ko: "https://kyaa.io/live/ended-event?locale=ko", "x-default": "https://kyaa.io/live/ended-event?locale=ko" });
     expect(map.every(({ url }) => APP_LOCALES.some(locale => url.endsWith(`?locale=${locale}`)))).toBe(true);
+  });
+});
+
+describe("sitemap lastmod and x-default", () => {
+  const now = Date.parse("2026-12-24T12:00:00Z");
+  const id = "11111111-1111-4111-8111-111111111111";
+  const map = buildSitemap([
+    { path: "/notices/guide-start", locale: "ko", lastModified: "2026-12-20T05:12:33.123456+00:00" },
+    { path: "/notices/guide-start", locale: "en", lastModified: "2026-12-21T01:00:00Z" },
+    { path: "/notices/future-dated", locale: "ko", lastModified: "2027-01-01T00:00:00Z" },
+    { path: "/notices/not-a-date", locale: "ko", lastModified: "yesterday" },
+    { path: "/notices/no-date", locale: "ko", lastModified: null },
+    { path: "/elina", locale: "en", lastModified: "2026-12-10T00:00:00Z" },
+    { path: "/elina", locale: "en", lastModified: "2026-12-12T00:00:00Z" },
+    { path: `/c/artist/raffles/${id}`, locale: "ko", lastModified: "2026-12-01T09:00:00Z" },
+  ], "/pages/groups", now);
+  const entry = (url: string) => map.find((page) => page.url === url);
+
+  it("dates a page by its own change time, as an ISO string", () => {
+    expect(entry("https://kyaa.io/notices/guide-start?locale=ko")?.lastModified).toBe("2026-12-20T05:12:33.123Z");
+    expect(entry("https://kyaa.io/notices/guide-start?locale=en")?.lastModified).toBe("2026-12-21T01:00:00.000Z");
+    expect(entry("https://kyaa.io/elina?locale=en")?.lastModified).toBe("2026-12-12T00:00:00.000Z");
+    expect(entry(`https://kyaa.io/c/artist/raffles/${id}?locale=ko`)?.lastModified).toBe("2026-12-01T09:00:00.000Z");
+  });
+
+  it("leaves lastmod out for static pages and for dates that are missing, malformed or in the future", () => {
+    for (const url of ["https://kyaa.io/notices/future-dated?locale=ko", "https://kyaa.io/notices/not-a-date?locale=ko", "https://kyaa.io/notices/no-date?locale=ko", "https://kyaa.io/about?locale=en", "https://kyaa.io/guide?locale=ja", "https://kyaa.io/?locale=ko"]) {
+      expect(entry(url), url).toBeDefined();
+      expect(entry(url)).not.toHaveProperty("lastModified");
+    }
+    expect(map.filter((page) => page.lastModified).every((page) => Date.parse(String(page.lastModified)) <= now)).toBe(true);
+  });
+
+  it("gives every language group exactly one x-default that is one of the group's own addresses", () => {
+    const groups = new Map<string, typeof map>();
+    for (const page of map) groups.set(JSON.stringify(page.alternates?.languages), [...(groups.get(JSON.stringify(page.alternates?.languages)) ?? []), page]);
+    for (const [, pages] of groups) {
+      const languages = pages[0]!.alternates!.languages as Record<string, string>;
+      const defaults = Object.keys(languages).filter((key) => key === "x-default");
+      expect(defaults).toHaveLength(1);
+      const { "x-default": fallback, ...translations } = languages;
+      expect(Object.values(translations)).toContain(fallback);
+      expect(pages.map((page) => page.url).sort()).toEqual(Object.values(translations).sort());
+    }
+    expect(entry("https://kyaa.io/guide?locale=ru")?.alternates?.languages).toMatchObject({ "x-default": "https://kyaa.io/guide?locale=en" });
+    expect(entry("https://kyaa.io/notices/no-date?locale=ko")?.alternates?.languages).toMatchObject({ "x-default": "https://kyaa.io/notices/no-date?locale=ko" });
   });
 });
 
@@ -185,7 +240,7 @@ it("accepts only public raffle catalog/detail paths with their actual language p
   ]);
   const raffles = map.filter(page => page.url.includes("/raffles"));
   expect(raffles).toHaveLength(3);
-  expect(raffles.find(page => page.url.includes(id))?.alternates?.languages).toEqual({ ko: `https://kyaa.io/c/artist/raffles/${id}?locale=ko` });
+  expect(raffles.find(page => page.url.includes(id))?.alternates?.languages).toEqual({ ko: `https://kyaa.io/c/artist/raffles/${id}?locale=ko`, "x-default": `https://kyaa.io/c/artist/raffles/${id}?locale=ko` });
 });
 
 describe("llms.txt fan page list", () => {

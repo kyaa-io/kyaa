@@ -114,7 +114,7 @@ test('261107-2 N rules: red and green', () => {
   }
   assert.equal(hits(scanTsx('import lottie from "lottie-web";', 'apps/web/features/dukjil/ui/stamp-press.tsx'), 'N16').length, 0);
   assert.equal(hits(scanSourceTs(src('a', '+20P ×{0}')), 'N20').length, 1);
-  assert.deepEqual(['N7', 'N15', 'N15b', 'N16', 'N20'].map((id) => RULES[id].sev), ['count', 'fail', 'count', 'fail', 'fail']);
+  assert.deepEqual(['N7', 'N15', 'N15b', 'N16', 'N20'].map((id) => RULES[id].sev), ['count', 'fail', 'fail', 'fail', 'fail']); // N15b: 2026-12-24 집계 → 막음
 });
 
 test('approved CSS exceptions stay on their selector and exact rule ID', () => {

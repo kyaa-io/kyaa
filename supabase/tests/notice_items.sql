@@ -1,0 +1,88 @@
+-- Admin input of the items of an official post (LIFESTYLE-ADMIN-INPUT-1224): the public gate, the order, the audit trail.
+begin;
+do $$
+declare
+  actor uuid:=gen_random_uuid(); allow_id uuid:=gen_random_uuid(); viewer uuid:=gen_random_uuid(); viewer_allow uuid:=gen_random_uuid();
+  creator uuid:=gen_random_uuid(); pub uuid; mem uuid; result jsonb; seen jsonb; ids uuid[]; failed boolean; before_count integer;
+  doc jsonb:='{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"원문"}]}]}';
+  jacket jsonb:='{"category":"fashion","name":"재킷","brand":"브랜드 A","linkUrl":"https://shop.example/a?utm_source=x"}';
+  cafe jsonb:='{"category":"place","name":"카페","region":"성수동","address":"서울 성동구 1","lat":37.544,"lng":127.056}';
+  lip jsonb:='{"category":"beauty","name":"립 밤"}';
+begin
+  insert into public.app_users(id,privy_user_id,verified_email) values(actor,'did:privy:notice-items','notice-items@example.test'),(viewer,'did:privy:notice-items-v','notice-items-v@example.test');
+  insert into public.admin_allowlist(id,email,role,active) values(allow_id,'notice-items@example.test','operator',true),(viewer_allow,'notice-items-v@example.test','viewer',true);
+  insert into public.celebrities(id,slug,status,image_url,published_at,roles,primary_role) values(creator,'notice-items','published','/images/qa.webp',now(),'{creator}','creator');
+  insert into public.celebrity_localizations(celebrity_id,locale,name,summary,image_alt) values(creator,'ko','시험','소개','사진');
+  pub:=public.save_admin_celebrity_notice(actor,allow_id,gen_random_uuid(),null,null,creator,'open-post',false,'원문',doc,'원문',doc,'artist_post','public');
+  mem:=public.save_admin_celebrity_notice(actor,allow_id,gen_random_uuid(),null,null,creator,'members-post',false,'원문',doc,'원문',doc,'artist_post','members');
+  perform public.set_admin_celebrity_notice_state(actor,allow_id,gen_random_uuid(),pub,(select revision from public.celebrity_notices where id=pub),'publish',null);
+  perform public.set_admin_celebrity_notice_state(actor,allow_id,gen_random_uuid(),mem,(select revision from public.celebrity_notices where id=mem),'publish',null);
+
+  -- A public item without the creator's confirmation is refused, and the refused save changes nothing (not even a revision or an audit line).
+  begin
+    perform public.save_notice_items(actor,allow_id,gen_random_uuid(),creator,pub,jsonb_build_array(jacket||'{"isPublic":true,"creatorConfirmed":false}'::jsonb));
+    failed:=false;
+  exception when others then failed:=sqlerrm='NOTICE_ITEM_CONFIRMATION_REQUIRED'; end;
+  if not failed then raise exception 'a public item without confirmation was saved'; end if;
+  if exists(select 1 from public.notice_items where notice_id=pub) or exists(select 1 from public.notice_item_revisions where notice_id=pub)
+    or exists(select 1 from public.audit_logs where entity_id=pub::text and action='notice.items.saved') then raise exception 'a refused save left a trace'; end if;
+
+  -- The table itself refuses it too, so no other writer can make an unconfirmed item public.
+  begin
+    insert into public.notice_items(notice_id,category,name,is_public) values(pub,'fashion','직접',true);
+    failed:=false;
+  exception when check_violation then failed:=true; end;
+  if not failed then raise exception 'the table accepted a public item without confirmation'; end if;
+  begin
+    insert into public.notice_items(notice_id,category,name,region) values(pub,'fashion','직접','성수동');
+    failed:=false;
+  exception when check_violation then failed:=true; end;
+  if not failed then raise exception 'the table accepted place fields on a non-place item'; end if;
+
+  -- A viewer cannot write.
+  begin
+    perform public.save_notice_items(null,viewer_allow,gen_random_uuid(),creator,pub,jsonb_build_array(jacket));
+    failed:=false;
+  exception when others then failed:=true; end;
+  if not failed then raise exception 'a viewer saved items'; end if;
+  begin
+    perform public.save_notice_items(viewer,viewer_allow,gen_random_uuid(),creator,pub,jsonb_build_array(jacket));
+    failed:=false;
+  exception when others then failed:=sqlerrm='viewer is read-only'; end;
+  if not failed then raise exception 'a viewer saved items'; end if;
+
+  -- Save three: the list order is the saved order; only the public + confirmed one reaches a fan.
+  result:=public.save_notice_items(actor,allow_id,gen_random_uuid(),creator,pub,
+    jsonb_build_array(jacket||'{"isPublic":true,"creatorConfirmed":true,"creatorConfirmedNote":"본인 확인 12/24"}'::jsonb, cafe||'{"creatorConfirmed":true}'::jsonb, lip||'{"isAd":true}'::jsonb));
+  if (select array_agg(i->>'name' order by (i->>'sortOrder')::int) from jsonb_array_elements(result->'items') i) is distinct from array['재킷','카페','립 밤'] then raise exception 'saved order is wrong'; end if;
+  seen:=public.read_notice_items(null,'notice-items','open-post','ko');
+  if jsonb_array_length(seen->'items') is distinct from 1 or seen->'items'->0->>'name' is distinct from '재킷' or seen->'items'->0->>'linkUrl' is distinct from 'https://shop.example/a?utm_source=x'
+    or seen->'items'->0 ? 'isPublic' or seen->'items'->0 ? 'creatorConfirmedNote' or seen->>'editedByKind' is distinct from 'kyaa' then raise exception 'the fan read is wrong: %', seen; end if;
+
+  -- Move the last item to the front and publish the place: the order follows, ids are kept, the removed row is gone.
+  select array_agg((i->>'id')::uuid order by (i->>'sortOrder')::int) into ids from jsonb_array_elements(result->'items') i;
+  result:=public.save_notice_items(actor,allow_id,gen_random_uuid(),creator,pub,
+    jsonb_build_array(lip||jsonb_build_object('id',ids[3],'isAd',true), cafe||jsonb_build_object('id',ids[2],'creatorConfirmed',true,'isPublic',true), jacket||jsonb_build_object('id',ids[1],'creatorConfirmed',true,'isPublic',true)));
+  if (select array_agg((i->>'id')::uuid order by (i->>'sortOrder')::int) from jsonb_array_elements(result->'items') i) is distinct from array[ids[3],ids[2],ids[1]] then raise exception 'moved order is wrong'; end if;
+  seen:=public.read_notice_items(null,'notice-items','open-post','ko');
+  if (select array_agg(i->>'name' order by (i->>'sortOrder')::int) from jsonb_array_elements(seen->'items') i) is distinct from array['카페','재킷'] then raise exception 'the fan sees the wrong items: %', seen; end if;
+  result:=public.save_notice_items(actor,allow_id,gen_random_uuid(),creator,pub,jsonb_build_array(jacket||jsonb_build_object('id',ids[1],'creatorConfirmed',true,'isPublic',true)));
+  if (select count(*) from public.notice_items where notice_id=pub) <> 1 then raise exception 'a row left out of the list was kept'; end if;
+
+  -- Un-ticking the confirmation hides the item again, and the confirmation time of an unchanged confirmation is kept.
+  result:=public.save_notice_items(actor,allow_id,gen_random_uuid(),creator,pub,jsonb_build_array(jacket||jsonb_build_object('id',ids[1],'creatorConfirmed',false,'isPublic',false)));
+  if jsonb_array_length(public.read_notice_items(null,'notice-items','open-post','ko')->'items') <> 0 then raise exception 'an unconfirmed item is still readable'; end if;
+  if (select creator_confirmed_at from public.notice_items where id=ids[1]) is not null then raise exception 'the confirmation was kept after un-ticking'; end if;
+
+  -- Audit trail: one revision and one audit line per accepted save (4), with before/after counts; none for the refused ones.
+  if (select count(*) from public.notice_item_revisions where notice_id=pub) <> 4 then raise exception 'revision count is wrong'; end if;
+  if (select count(*) from public.audit_logs where entity_id=pub::text and action='notice.items.saved' and actor_app_user_id=actor and actor_admin_allowlist_id=allow_id) <> 4 then raise exception 'audit count is wrong'; end if;
+  if (select before_after_summary from public.audit_logs where entity_id=pub::text and action='notice.items.saved' order by id desc limit 1) is distinct from '{"before":1,"after":1}'::jsonb then raise exception 'audit summary is wrong'; end if;
+  if (select jsonb_array_length(before_items)||'/'||jsonb_array_length(after_items) from public.notice_item_revisions where notice_id=pub order by id limit 1) is distinct from '0/3' then raise exception 'first revision is wrong'; end if;
+
+  -- A members-only post: the same gate as the post. A stranger gets nothing, not even an empty list.
+  perform public.save_notice_items(actor,allow_id,gen_random_uuid(),creator,mem,jsonb_build_array(jacket||'{"isPublic":true,"creatorConfirmed":true}'::jsonb));
+  if public.read_notice_items(null,'notice-items','members-post','ko') is not null then raise exception 'a members-only post leaked its items'; end if;
+  if public.read_notice_items(null,'notice-items','no-such-post','ko') is not null then raise exception 'an unknown post answered'; end if;
+end $$;
+rollback;

@@ -8,7 +8,7 @@ const claimSchema = z.object({ id: z.uuid(), claimToken: z.uuid() }).strict();
 const lineSchema = z.object({ body: z.string().min(1).max(400) }).strict();
 const POPUP_STAMP_DRAIN_LIMIT = 10;
 const HEADER = "🎄 <b>FLENO 홀리데이 팝업</b>";
-const stampLine = /^\[FLENO 팝업\] 스탬프 (\d+)\/(\d+) · (.+) · ([^·]+?) · 오늘 누적 출석 (\d+)$/;
+const stampLine = /^\[FLENO 팝업\] 스탬프 (\d+)\/(\d+) · ([^·]+?) · (.+) · 오늘 누적 출석 (\d+)$/;
 const entryLine = /^\[FLENO 팝업\] 럭키드로우 응모 완료 · 누적 응모 (\d+)$/;
 const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const chatIdOf = (env: Record<string, string | undefined>) => env.POPUP_STAMP_TELEGRAM_CHAT_ID?.trim() || env.TELEGRAM_KYAA_ALERT_CHAT_ID?.trim();

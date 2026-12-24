@@ -40,15 +40,11 @@
 .pastEvents:not(:empty) { margin-top: var(--fan-section-gap); }
 /* 대표 2026-11-17: 찐팬 하트 후원 줄(홈배너1)은 랭킹 카드 바로 아래, 위 16px. 다음 구역과의 간격은 그쪽이 가진다. */
 .jjinfanStrip { margin-top: var(--space-4); }
-/* 홈배너2(home_mid, 외부 광고): 메인 배너 바로 아래, 위 16px. 광고가 있으면 랭킹도 16px 아래에 붙는다. 없으면 구역도 간격도 그리지 않는다. */
-.midBanner { margin-top: var(--space-4); }
-.midBanner + .contentSection { margin-top: var(--space-4); }
-/* An AdSense unit with no ad hides itself; the ranking then keeps the gap it has without the space. */
-.midBanner:has(> ins[data-ad-status="unfilled"]) + .contentSection { margin-top: var(--fan-section-gap-compact); }
+/* 홈배너2(home_mid, 외부 광고·브랜드 소개): 공지 카드 아래·갤러리 위(제보 202548·202549, 12/24). 위아래 모두 구역 간격이고, 갤러리가 자기 위 간격을 가진다. 없으면 구역도 간격도 그리지 않는다. */
+.midBanner { margin-top: var(--fan-section-gap); }
 
 @media (width < 48rem) {
   .contentSection:has(> [data-home-ranking]) { margin-top: var(--space-4); }
-  .midBanner:has(> ins[data-ad-status="unfilled"]) + .contentSection:has(> [data-home-ranking]) { margin-top: var(--space-4); }
 }
 
 .heroSection > [data-fan-section-header] { margin-bottom: var(--space-2); }
@@ -437,7 +433,6 @@
   .heroCarousel[data-has-controls="true"]:not([data-compact]) { margin-bottom: var(--space-10); }
 }
 .midBanner:empty { display: none; }
-.midBanner:empty + .contentSection { margin-top: var(--fan-section-gap-compact); }
 
 .carouselControls > button:active::before {
   background: var(--color-ink);

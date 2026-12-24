@@ -63,6 +63,12 @@ export function robotsAllows(groups, agent, path) {
   return best.allow;
 }
 
+/** Bots that run no script only see tags sent before </head>; Next streams the title after the body for bots it does not know. */
+export function hasTitleInHead(html) {
+  const end = html.search(/<\/head>/i);
+  return end !== -1 && /<title[\s>]/i.test(html.slice(0, end));
+}
+
 export async function checkAiBotAccess({ site = 'https://kyaa.io', transport = fetch } = {}) {
   if (!SITES.has(site)) throw new Error('SITE_NOT_ALLOWED');
   const get = (path, agent) => transport(new URL(path, site).href, {
@@ -75,8 +81,10 @@ export async function checkAiBotAccess({ site = 'https://kyaa.io', transport = f
   for (const bot of AI_BOTS) {
     const robots = Object.fromEntries(SAMPLE_PATHS.map((path) => [path, robotsAllows(groups, bot.name, path)]));
     // Google-Extended is only a robots.txt token: Google never sends a request with that name.
-    const responses = bot.token ? null : Object.fromEntries(await Promise.all(SAMPLE_PATHS.map(async (path) => [path, (await get(path, bot.name)).status])));
-    bots.push({ ...bot, robots, responses });
+    const answers = bot.token ? null : Object.fromEntries(await Promise.all(SAMPLE_PATHS.map(async (path) => { const response = await get(path, bot.name); return [path, { status: response.status, titleInHead: hasTitleInHead(await response.text()) }]; })));
+    const responses = answers && Object.fromEntries(Object.entries(answers).map(([path, answer]) => [path, answer.status]));
+    const titleInHead = answers && Object.fromEntries(Object.entries(answers).map(([path, answer]) => [path, answer.titleInHead]));
+    bots.push({ ...bot, robots, responses, titleInHead });
   }
   return { site, checkedAt: new Date().toISOString(), bots };
 }
@@ -86,6 +94,7 @@ export function summarize(report) {
   return report.bots.flatMap((bot) => [
     ...SAMPLE_PATHS.filter((path) => !bot.robots[path]).map((path) => `${bot.name}(${ROLE_LABEL[bot.role]}) robots.txt 차단: ${path}`),
     ...(bot.responses ? SAMPLE_PATHS.filter((path) => bot.responses[path] !== 200).map((path) => `${bot.name}(${ROLE_LABEL[bot.role]}) 응답 ${bot.responses[path]}: ${path}`) : []),
+    ...(bot.titleInHead ? SAMPLE_PATHS.filter((path) => bot.responses[path] === 200 && !bot.titleInHead[path]).map((path) => `${bot.name}(${ROLE_LABEL[bot.role]}) <head> 안에 title 없음: ${path}`) : []),
   ]);
 }
 

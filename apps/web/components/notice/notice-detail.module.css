@@ -36,6 +36,8 @@
   /* notice-* 원본은 모두 16:9. 늦게 불러와도 글이 밀리지 않게 자리를 먼저 잡는다. */
   .body img[src^="/images/notices/notice-"]:not([data-shape], a *) { width:100%; aspect-ratio:16 / 9; }
 }
+/* 오른쪽 열: 아이템 정보 카드(있을 때)와 최근 공지. 카드가 있으면 둘 다 스크롤되고, 없으면 지금처럼 최근 공지가 따라온다. */
+.rail { display:grid; gap:var(--space-8); min-width:0; align-self:start; }
 .recent { min-width:0; align-self:start; padding-top:var(--space-4); border-top:1px solid var(--color-line); }
 .recent h2 { margin:0 0 var(--space-3); font-size:18px; letter-spacing:-.025em; }
 .recent a { display:grid; min-height:56px; align-content:center; gap:var(--space-1); border-top:1px solid var(--color-line-subtle); color:var(--color-ink); text-decoration:none; }
@@ -47,7 +49,7 @@
   /* 2026-11-12 14:24: the same columns as the fan board post detail: body from the left line, recent notices rail to the right line. */
   .relatedLayout { grid-template-columns:minmax(0,1fr) var(--rail-md); gap:var(--col-gap); }
   .relatedLayout .article { max-width:none; }
-  .recent { position:sticky; top:96px; }
+  .rail:not([data-details]) { position:sticky; top:96px; }
 }
 @media (min-width:80rem) { .relatedLayout { grid-template-columns:minmax(0,1fr) var(--rail-wide); } }
 @media (max-width:47.99rem) {

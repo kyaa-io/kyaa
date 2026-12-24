@@ -482,6 +482,7 @@
     const border = sides.some((s) => parseFloat(cs.getPropertyValue(`border-${s}-width`)) >= 1 && cs.getPropertyValue(`border-${s}-style`) !== "none" && parseAlpha(cs.getPropertyValue(`border-${s}-color`)) > 0);
     return border || (cs.boxShadow && cs.boxShadow !== "none") || (parseAlpha(cs.backgroundColor) > 0.5 && cs.backgroundColor !== effectiveBg(el));
   }
+  const LOADING_MARK = "[aria-busy='true'],[class*='skeleton' i],[class*='Skeleton']";
   function emptySpace(threshold = 160) {
     const out = [];
     const seen = new Set();
@@ -492,7 +493,9 @@
       if (r.height < 200 || r.width < 200 || !isVisible(el) || !inViewX(r) || hiddenByAncestor(el)) continue;
       const cs = getComputedStyle(el);
       if (cs.position === "fixed" || cs.position === "sticky" || /(auto|scroll)/.test(cs.overflowY)) continue;
-      if (el.closest("[aria-busy='true'],[class*='skeleton' i],[class*='Skeleton']")) continue;
+      if (el.closest(LOADING_MARK)) continue;
+      // 안에 로딩 골격이 있는 칸은 데이터가 오기 전 높이를 미리 잡아 둔 것이라 빈 칸이 아니다(내 미션·스탬프 칸, 팬들의 이야기, 모임 인기 글 등).
+      if (el.querySelector(LOADING_MARK)) continue;
       const candidate = isBox(el, cs) || el.matches("section,main > *,[role='region']");
       if (!candidate || bgUrl(cs)) continue;
       const leaves = leafRects(el);

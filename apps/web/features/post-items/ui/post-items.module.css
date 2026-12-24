@@ -7,6 +7,10 @@
 
 .overlay { position: absolute; inset-inline: var(--space-3); bottom: var(--space-3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); pointer-events: none; }
 .overlay > * { pointer-events: auto; }
+/* 긴 장소 이름은 사진 위에서 한 줄 '…'(Figma 28:1326·30:2039: 390은 170, 1440은 200). 전체 이름은 시트에서 본다. */
+.placePill { max-width: min(170px, 100%); }
+.placeName { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 64rem) { .placePill { max-width: min(200px, 100%); } }
 
 .section { display: grid; margin: 0 0 var(--space-6); border-top: 1px solid var(--color-line-subtle); scroll-margin-top: calc(var(--space-16) + var(--space-6)); }
 .section:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
@@ -20,5 +24,21 @@
 .sheetList li + li { padding-top: var(--space-4); border-top: 1px solid var(--color-line-subtle); }
 .item { display: grid; justify-items: start; gap: var(--space-1); }
 .item > :global([data-fan-action]), .item > a { justify-self: stretch; margin-top: var(--space-3); }
-.comment { margin-top: var(--space-2); overflow-wrap: anywhere; }
+.comment { display: grid; gap: var(--space-1); margin-top: var(--space-2); overflow-wrap: anywhere; }
 .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); width: 100%; margin-top: var(--space-3); }
+
+/* 장소가 둘 이상이면 시트 제목이 '간 곳 1/2'가 되고 카드 위 오른쪽의 두 버튼으로 넘긴다. */
+.placeHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); width: 100%; }
+.pager { display: inline-flex; }
+
+/* 1440: 오른쪽 열 위의 '상세 정보' 카드(Figma 30:1619). 카드 외곽은 FanSurface(반경 16·선 1·그림자 0)가 그리고, 아래 '최근 공지'와 32 떨어진다. */
+.railCard { display: grid; margin: 0; scroll-margin-top: calc(var(--space-16) + var(--space-6)); }
+.railCard:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+.railCard .head { padding-top: 0; }
+.railCard .original { padding-bottom: 0; }
+
+/* 불러오는 중(Figma 28:1904·30:2478): 줄 높이는 실제 행과 같은 76이라 목록이 와도 글이 밀리지 않는다. */
+.skeletonRows { display: grid; }
+.skeletonRow { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space-3); min-height: 76px; padding: var(--space-4) 0; }
+.skeletonRow + .skeletonRow { border-top: 1px solid var(--color-line-subtle); }
+.skeletonText { display: grid; align-content: start; gap: var(--space-2); }

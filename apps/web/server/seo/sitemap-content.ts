@@ -9,7 +9,9 @@ import { createHomeNoticeRepository } from "../home-notice/home-notice-repositor
 import { createPublicImageRoleReader } from "../media/public-image-reader";
 import { readUnlistedCreatorSlugs } from "../content/published-content-repository";
 
-export type IndexablePage = { path: string; locale: SeoLocale };
+/** `lastModified` is the page's own change time from the database, kept out of `content` so that a field only the sitemap reads
+ * never changes the fingerprint that announces a page as changed. Pages with no change time in the database leave it out. */
+export type IndexablePage = { path: string; locale: SeoLocale; lastModified?: string };
 export type PublicationPage = IndexablePage & { content: unknown };
 
 type QueryResult = { data: unknown; error: unknown; count?: number | null };
@@ -32,9 +34,16 @@ async function readAll<T>(query: () => PublicQuery, name: string): Promise<T[]> 
 }
 
 type Creator = { slug: string; locale: "ko" | "en" } & Record<string, unknown>;
+type ActiveCreator = { slug: string; updated_at?: string | null; celebrity_localizations?: { locale: string; updated_at?: string | null }[] | null };
 type Parent = { slug: string; status: string; archived_at: string | null; [key: string]: unknown };
-type Live = { id: string; slug: string; live_type: string; brand_id: string | null; starts_at: string; ends_at: string | null; replay_published: boolean | null; replay_url: string | null; celebrities: Parent | Parent[]; brands: Parent | Parent[] | null } & Record<string, unknown>;
-type Benefit = { id: string; benefit_localizations: unknown[] } & Record<string, unknown>;
+type Live = { updated_at?: string | null; id: string; slug: string; live_type: string; brand_id: string | null; starts_at: string; ends_at: string | null; replay_published: boolean | null; replay_url: string | null; celebrities: Parent | Parent[]; brands: Parent | Parent[] | null } & Record<string, unknown>;
+type Benefit = { id: string; updated_at?: string | null; benefit_localizations: unknown[] } & Record<string, unknown>;
+/** The latest of the given times as an ISO string, or undefined when none is a date. */
+function latest(...values: (string | null | undefined)[]): string | undefined {
+  const times = values.map(value => value ? Date.parse(value) : Number.NaN).filter(Number.isFinite);
+  return times.length ? new Date(Math.max(...times)).toISOString() : undefined;
+}
+const withModified = (lastModified: string | undefined) => lastModified ? { lastModified } : {};
 function first<T>(value: T | T[] | null): T | null { return Array.isArray(value) ? value[0] ?? null : value; }
 
 /** One complete, fail-closed public projection for discovery and change notifications. */
@@ -45,7 +54,7 @@ export async function loadPublicationContent(): Promise<PublicationPage[]> {
   const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   // Unlisted creator pages stay reachable by link but are not advertised for discovery, as in the directory.
   const [activeCreators, unlisted, overrides, previews] = await Promise.all([
-    readAll<{ slug: string }>(() => client.from("celebrities").select("slug", { count: "exact" }).eq("status", "published").is("archived_at", null).order("slug"), "creator"),
+    readAll<ActiveCreator>(() => client.from("celebrities").select("slug,updated_at,celebrity_localizations(locale,updated_at)", { count: "exact" }).eq("status", "published").is("archived_at", null).order("slug"), "creator"),
     readUnlistedCreatorSlugs(client),
     readAll<{ live_event_id: string } & Record<string, unknown>>(() => client.from("live_status_overrides")
       .select("id,live_event_id,effective_status,effective_from,effective_until,created_at,live_events!inner(publication_status,archived_at)", { count: "exact" })
@@ -56,6 +65,7 @@ export async function loadPublicationContent(): Promise<PublicationPage[]> {
       .eq("live_events.publication_status", "published").is("live_events.archived_at", null).order("live_event_id"), "LIVE preview"),
   ]);
   const active = new Set(activeCreators.map(row => row.slug).filter(slug => !unlisted.has(slug)));
+  const creatorRecords = new Map(activeCreators.map(row => [row.slug, row]));
   const images = createPublicImageRoleReader({ url, serviceRoleKey: key }, client);
   const notices = createHomeNoticeRepository({ url, serviceRoleKey: key }, client);
   const now = Date.now();
@@ -65,14 +75,14 @@ export async function loadPublicationContent(): Promise<PublicationPage[]> {
         .select("slug,locale,name,summary,image_url,image_alt,image_position,themes,social_links,display_order,primary_role,website_url,ticket_url", { count: "exact" })
         .eq("locale", locale).order("slug"), "creator"),
       readAll<Live>(() => client.from("live_events")
-        .select("id,slug,live_type,brand_id,content_status,starts_at,ends_at,reservation_opens_at,reservation_closes_at,live_provider,external_live_url,youtube_url,approved_hero_url,replay_provider,replay_url,replay_published,live_event_localizations!inner(locale,title,summary,hero_alt),celebrities!inner(slug,status,archived_at,image_url,image_position,celebrity_localizations!inner(locale,name)),brands(slug,status,archived_at,logo_url,website_url,brand_localizations!inner(locale,name,description))", { count: "exact" })
+        .select("id,slug,updated_at,live_type,brand_id,content_status,starts_at,ends_at,reservation_opens_at,reservation_closes_at,live_provider,external_live_url,youtube_url,approved_hero_url,replay_provider,replay_url,replay_published,live_event_localizations!inner(locale,title,summary,hero_alt),celebrities!inner(slug,status,archived_at,image_url,image_position,celebrity_localizations!inner(locale,name)),brands(slug,status,archived_at,logo_url,website_url,brand_localizations!inner(locale,name,description))", { count: "exact" })
         .eq("publication_status", "published").is("archived_at", null)
         .eq("live_event_localizations.locale", locale)
         .eq("celebrities.status", "published").is("celebrities.archived_at", null).eq("celebrities.celebrity_localizations.locale", locale)
         .eq("brands.status", "published").is("brands.archived_at", null).eq("brands.brand_localizations.locale", locale)
         .order("slug"), "LIVE"),
       readAll<Benefit>(() => client.from("benefits")
-        .select("id,slug,claim_opens_at,claim_closes_at,minimum_score,minimum_level,required_stamp_type,required_activity_type,delivery_type,allocation_mode,benefit_localizations!inner(locale,title,summary,eligibility_label,delivery_label),celebrities!inner(slug,status,archived_at)", { count: "exact" })
+        .select("id,slug,updated_at,claim_opens_at,claim_closes_at,minimum_score,minimum_level,required_stamp_type,required_activity_type,delivery_type,allocation_mode,benefit_localizations!inner(locale,title,summary,eligibility_label,delivery_label),celebrities!inner(slug,status,archived_at)", { count: "exact" })
         .eq("publication_status", "published").is("archived_at", null)
         .eq("celebrities.status", "published").is("celebrities.archived_at", null)
         .eq("benefit_localizations.locale", locale).order("id"), "benefit"),
@@ -89,8 +99,10 @@ export async function loadPublicationContent(): Promise<PublicationPage[]> {
       images.readCelebrityPhotoSetsBySlug(creators.map(row => row.slug)),
       images.readLivePhotoSetsBySlug(lives.map(row => row.slug)),
     ]);
-    const publicLives = lives.map(live => ({ ...live, photos: livePhotos[live.slug] ?? null, overrides: overrides.filter(row => row.live_event_id === live.id), previews: previews.filter(row => row.live_event_id === live.id) }));
-    const benefitById = new Map(benefits.map(row => [row.id, row]));
+    const liveModified = new Map(lives.map(live => [live.slug, live.updated_at]));
+    const publicLives = lives.map(({ updated_at: _modified, ...live }) => ({ ...live, photos: livePhotos[live.slug] ?? null, overrides: overrides.filter(row => row.live_event_id === live.id), previews: previews.filter(row => row.live_event_id === live.id) }));
+    const benefitModified = new Map(benefits.map(row => [row.id, row.updated_at]));
+    const benefitById = new Map(benefits.map(({ updated_at: _modified, ...row }) => [row.id, row]));
     const pages: PublicationPage[] = [];
     // The public RPC owns teaser/fallback/parent visibility and public policy bodies.
     // A fixed clock prevents status transitions alone from changing the fingerprint.
@@ -100,23 +112,27 @@ export async function loadPublicationContent(): Promise<PublicationPage[]> {
       const raffles = raffleListSchema.parse(data).raffles.map(({ status, ...raffle }) => ({ ...raffle, cancelled: status === "cancelled" }));
       const parent = { ...creator, photos: creatorPhotos[creator.slug] ?? null };
       const catalog = { parent, raffles };
-      pages.push({ path: creatorHomeHref(creator.slug), locale, content: { ...catalog, lives: publicLives.filter(row => first(row.celebrities)?.slug === creator.slug) } });
-      // A gift list with no gift is an empty screen.
-      if (raffles.length) pages.push({ path: `/c/${creator.slug}/raffles`, locale, content: catalog });
+      const record = creatorRecords.get(creator.slug);
+      const fanPageModified = latest(record?.updated_at, record?.celebrity_localizations?.find(row => row.locale === locale)?.updated_at);
+      pages.push({ path: creatorHomeHref(creator.slug), locale, ...withModified(fanPageModified), content: { ...catalog, lives: publicLives.filter(row => first(row.celebrities)?.slug === creator.slug) } });
+      // A gift list with no gift is an empty screen. It changes whenever one of its gifts does.
+      const listModified = latest(...raffles.map(raffle => raffle.benefitId ? benefitModified.get(raffle.benefitId) : undefined));
+      if (raffles.length) pages.push({ path: `/c/${creator.slug}/raffles`, locale, ...withModified(listModified), content: catalog });
       for (const raffle of raffles) {
         const benefit = raffle.benefitId ? benefitById.get(raffle.benefitId) : null;
         // The RPC pairs published campaigns with published benefits, and teasers
         // with draft benefits; only the former can pass the public detail read.
         if (!benefit) continue;
-        pages.push({ path: `/c/${creator.slug}/raffles/${benefit.id}`, locale, content: { ...catalog, benefit } });
+        pages.push({ path: `/c/${creator.slug}/raffles/${benefit.id}`, locale, ...withModified(latest(benefitModified.get(benefit.id))), content: { ...catalog, benefit } });
       }
     }
-    for (const live of publicLives) pages.push({ path: `/live/${live.slug}`, locale, content: live });
+    for (const live of publicLives) pages.push({ path: `/live/${live.slug}`, locale, ...withModified(latest(liveModified.get(live.slug))), content: live });
+    const noticeModified = await notices.listPublishedModified(locale);
     const seenCursors = new Set<string>();
     for (let cursor: string | null = null;;) {
       const page = await notices.listPublished(locale, { limit: 20, cursor });
       // The mission book notice opens the X event page instead of a page of its own; release notes are not search pages.
-      for (const notice of page.items) if (notice.slug !== MISSIONBOOK_NOTICE_SLUG && isSearchableNoticeCategory(notice.category)) pages.push({ path: `/notices/${notice.slug}`, locale, content: notice });
+      for (const notice of page.items) if (notice.slug !== MISSIONBOOK_NOTICE_SLUG && isSearchableNoticeCategory(notice.category)) pages.push({ path: `/notices/${notice.slug}`, locale, ...withModified(latest(noticeModified.get(notice.slug))), content: notice });
       cursor = page.nextCursor;
       if (!cursor) break;
       if (seenCursors.has(cursor)) throw new Error("Sitemap notice query repeated");
@@ -128,7 +144,7 @@ export async function loadPublicationContent(): Promise<PublicationPage[]> {
 }
 
 export async function loadSitemapContent(): Promise<IndexablePage[]> {
-  return (await loadPublicationContent()).map(({ path, locale }) => ({ path, locale }));
+  return (await loadPublicationContent()).map(({ path, locale, lastModified }) => ({ path, locale, ...withModified(lastModified) }));
 }
 
 export function publicationContentByUrl(pages: readonly PublicationPage[]): Map<string, unknown> {

@@ -1,5 +1,11 @@
 {
  "version": 1,
+ "promoted": {
+  "N15b": "2026-12-24",
+  "N26": "2026-12-24",
+  "N27": "2026-12-24",
+  "N28": "2026-12-24"
+ },
  "rules": {
   "C1": 564,
   "C10": 7,
@@ -25,8 +31,8 @@
   "N23": 38,
   "N24": 45,
   "N25": 226,
-  "N26": 102,
-  "N27": 329,
+  "N26": 103,
+  "N27": 330,
   "N28": 55,
   "N3": 44,
   "N30": 2,
@@ -5083,6 +5089,10 @@
   "apps/web/components/fan-ui/fan-toast.module.css": {
    "N40|bottom: calc(64px + var(--space-4) + env(safe-area-inset-bottom))": 1,
    "N40|gap: 2px": 1
+  },
+  "apps/web/components/fan-ui/fan-token-preview.module.css": {
+   "N26|box-shadow: var(--preview)": 1,
+   "N27|border-radius: var(--preview)": 1
   },
   "apps/web/components/fan-ui/mileage-amount.module.css": {
    "N40|gap: 2px": 1,

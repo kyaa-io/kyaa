@@ -82,7 +82,9 @@ for (const path of paths) {
       }
     }
     for (const other of availableLocales) assert.equal(doc.head.querySelector(`link[hreflang="${other}"]`)?.href, `https://kyaa.io${path}?locale=${other}`);
-    assert.equal(doc.head.querySelectorAll('link[hreflang]').length, availableLocales.length);
+    // One entry per language plus one x-default, which names the English page (or the only page there is).
+    assert.equal(doc.head.querySelector('link[hreflang="x-default"]')?.href, `https://kyaa.io${path}?locale=${availableLocales.includes('en') ? 'en' : availableLocales[0]}`);
+    assert.equal(doc.head.querySelectorAll('link[hreflang]').length, availableLocales.length + 1);
     if (path.startsWith('/live/')) {
       assert(doc.querySelector('h1')?.textContent?.trim(), 'LIVE title must be in initial HTML');
       assert(doc.body.textContent.includes('KST'), 'LIVE timezone must be in initial HTML');

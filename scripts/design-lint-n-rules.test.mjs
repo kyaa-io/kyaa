@@ -485,9 +485,8 @@ test('N29 also covers fan-ui, globals.css and admin files (the other N rules ski
   assert.equal(hits(css('.a{color:#6d4aff}', 'apps/web/components/admin/x.module.css'), 'N29').length, 1);
 });
 
-test('severity table: N rules fail on a new violation (two with a counted branch); N26~N28 count only', () => {
-  const counted = ['N26', 'N27', 'N28'];
-  for (const id of Object.keys(RULES_N)) assert.equal(RULES_N[id].sev, counted.includes(id) ? 'count' : 'fail', id);
+test('severity table: every N rule fails on a new violation (two with a counted branch); N26~N28 were promoted from count on 2026-12-24', () => {
+  for (const id of Object.keys(RULES_N)) assert.equal(RULES_N[id].sev, 'fail', id);
   assert.deepEqual(Object.keys(RULES_N).filter((id) => RULES_N[id].countDecl).sort(), ['N11', 'N3']);
 });
 

@@ -70,6 +70,6 @@ describe("public detail search metadata", () => {
   it("omits an alternate whose gift detail has no published translation", async () => {
     mocks.benefit.mockImplementation(async (_id, locale) => locale === "ko" ? {} : null);
     const metadata = await raffleDetail.generateMetadata({ params: Promise.resolve({ slug: "elina", benefitId: "gift-id" }), searchParams: Promise.resolve({ locale: "ko" }) });
-    expect(metadata.alternates?.languages).toEqual({ ko: "https://kyaa.io/c/elina/raffles/gift-id?locale=ko" });
+    expect(metadata.alternates?.languages).toEqual({ ko: "https://kyaa.io/c/elina/raffles/gift-id?locale=ko", "x-default": "https://kyaa.io/c/elina/raffles/gift-id?locale=ko" });
   });
 });

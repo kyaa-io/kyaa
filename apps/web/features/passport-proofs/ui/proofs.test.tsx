@@ -314,7 +314,8 @@ describe("ProofsScreen mission entry", () => {
       expect(screen.queryByText(/지금 제출할 수 있는 인증이 없어요/)).toBeNull();
       fireEvent.click(screen.getByRole("radio", { name: "멤버십" }));
       expect(await screen.findByRole("button", { name: "제출" })).toBeTruthy();
-      expect(screen.getByRole("link", { name: "kyaa 페이지를 공유한 글은 SNS 공유 인증으로 내요" })).toBeTruthy();
+      // The link opens the 인증 list tab, where the share tile is, not the history tab the page opens on.
+      expect(screen.getByRole("link", { name: "kyaa 페이지를 공유한 글은 SNS 공유 인증으로 내요" })).toHaveAttribute("href", "/c/mina/certifications?tab=missions&locale=ko");
     });
     it("moves to another kind only after the member presses its chip", async () => {
       const view = await open(pressedX, [membership]);

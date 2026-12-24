@@ -11,10 +11,11 @@ const jacket: PublicItem = { ...base, id: "00000000-0000-4000-8000-000000000001"
 const ad: PublicItem = { ...base, id: "00000000-0000-4000-8000-000000000002", category: "beauty", name: "립 밤", isAd: true, sortOrder: 1 };
 const cafe: PublicItem = { ...base, id: "00000000-0000-4000-8000-000000000003", category: "place", name: "카페 엘리나", region: "성수동", address: "서울 성동구 성수이로 1", accessNote: "성수역 도보 5분", hours: "11:00 – 21:00", lat: 37.544, lng: 127.056, sortOrder: 2 };
 const info = (items: PublicItem[], extra: Partial<PublicItems> = {}): PublicItems => ({ items, editedAt: "2026-12-23T10:52:15+09:00", editedByKind: "kyaa", sourceUrl: "https://www.instagram.com/elina/p/Cabc123/", sourcePlatform: "instagram", ...extra });
-const draw = (value: PublicItems | null, locale: "ko" | "en" = "ko", hasPhoto = true) => render(<PostItemsProvider info={value} locale={locale} hasPhoto={hasPhoto}>
+const draw = (value: PublicItems | null, locale: "ko" | "en" = "ko", hasPhoto = true, loading = false) => render(<PostItemsProvider info={value} loading={loading} locale={locale} hasPhoto={hasPhoto}>
   <PostItemsImageFrame><img src="/a.webp" alt="" /></PostItemsImageFrame>
-  {value && <PostItemsSection sourceHref={null} />}
+  <PostItemsSection sourceHref={null} />
 </PostItemsProvider>);
+const bakery: PublicItem = { ...cafe, id: "00000000-0000-4000-8000-000000000004", name: "성수 베이커리", region: "성수동", sortOrder: 3 };
 
 describe("post items on a post", () => {
   it("draws nothing around the photo when the post has no item", () => {
@@ -79,5 +80,52 @@ describe("post items on a post", () => {
     const css = readFileSync("features/post-items/ui/post-items.module.css", "utf8");
     expect(css).toMatch(/\.overlay\s*\{[^}]*pointer-events:\s*none/);
     expect(css).toMatch(/\.overlay\s*>\s*\*\s*\{\s*pointer-events:\s*auto/);
+  });
+  it("holds the place of the list with two grey rows while the first read is out, and draws no pill yet", () => {
+    const { container } = draw(null, "ko", true, true);
+    expect(container.querySelector("[data-post-items-loading]")).not.toBeNull();
+    expect(container.querySelectorAll("[data-post-items-loading] [data-row]").length).toBe(0);
+    expect(container.querySelector("[data-post-items-overlay]")).toBeNull();
+    expect(container.querySelector("[data-post-items-frame]")).not.toHaveAttribute("data-active");
+    expect(screen.getByRole("heading", { name: "상세 정보" })).toBeInTheDocument();
+  });
+  it("draws nothing, not even a heading, for a post without items once the read is done or has failed", () => {
+    const { container } = draw(null);
+    expect(container.querySelector("[data-post-items-loading]")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "상세 정보" })).toBeNull();
+  });
+  it("pages through several places: the sheet title counts them and the buttons step one place at a time", () => {
+    draw(info([cafe, bakery]));
+    fireEvent.click(screen.getByRole("button", { name: "카페 엘리나 · 성수동" }));
+    const dialog = screen.getByRole("dialog", { name: "간 곳 1/2" });
+    expect(within(dialog).getByText("카페 엘리나")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "이전 장소" })).toBeDisabled();
+    fireEvent.click(within(dialog).getByRole("button", { name: "다음 장소" }));
+    const second = screen.getByRole("dialog", { name: "간 곳 2/2" });
+    expect(within(second).getByText("성수 베이커리")).toBeInTheDocument();
+    expect(within(second).getByRole("button", { name: "다음 장소" })).toBeDisabled();
+  });
+  it("keeps the plain 간 곳 title and no pager for a single place", () => {
+    draw(info([cafe]));
+    fireEvent.click(screen.getByRole("button", { name: "카페 엘리나 · 성수동" }));
+    const dialog = screen.getByRole("dialog", { name: "간 곳" });
+    expect(within(dialog).queryByRole("button", { name: "다음 장소" })).toBeNull();
+  });
+  it("labels the creator's note and keeps its text as typed", () => {
+    draw(info([jacket]));
+    fireEvent.click(screen.getByRole("button", { name: /입은 것/ }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("크리에이터 한마디")).toBeInTheDocument();
+    expect(within(dialog).getByText("가을엔 이 재킷")).toBeInTheDocument();
+  });
+  it("cuts a long place name to one line over the photo", () => {
+    const css = readFileSync("features/post-items/ui/post-items.module.css", "utf8");
+    expect(css).toMatch(/\.placeName\s*\{[^}]*text-overflow:\s*ellipsis[^}]*white-space:\s*nowrap/);
+    expect(css).toMatch(/\.placePill\s*\{\s*max-width:\s*min\(170px/);
+  });
+  it("names every place in the 간 곳 row when there are several, without a region mixed in", () => {
+    const { container } = draw(info([cafe, bakery]));
+    const row = [...container.querySelectorAll("[data-post-items] li[data-row]")].map(item => item.textContent);
+    expect(row).toEqual(["간 곳카페 엘리나, 성수 베이커리"]);
   });
 });

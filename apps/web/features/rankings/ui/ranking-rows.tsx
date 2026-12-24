@@ -37,6 +37,10 @@ import { useOnlineCreators } from "./use-online-creators";
 import { chatCopy } from "@/features/groups/ui/chat-copy";
 import styles from "./ranking-rows.module.css";
 
+/** Rows that take turns opening on their own (the five a closed list shows) and the time before the first change; see `useRankExpand`. */
+const CYCLE_ROWS = 5;
+export type RowCycle = { firstDelayMs?: number };
+
 /** Rows of the platform rankings on the home page: rank, picture, name, movement and the metric's value on one 52px line; today's gain and the way to first place are in the opened row. */
 
 export { rankingUrl, type RankingMetric, type RankingsTab };
@@ -417,18 +421,18 @@ const fanKey = (row: HomeFanRankingRow, index: number, rows: readonly HomeFanRan
   rows.findIndex((other) => other.nickname === row.nickname) === index ? `n:${row.nickname}` : `r:${row.rank}`;
 
 /** Fans: nickname, movement and the metric's value on one line; the row opens a panel. `fill` keeps the block at that many rows with placeholders. */
-export function FanRows({ locale, ranking, metric, show, fill, scope, guest = false, period = "all", entryRef }: { locale: AppLocale; ranking: HomeFanRanking; guest?: boolean; metric: HomeFanMetric; show?: number; fill?: number; scope: string; period?: HomeRankingPeriod; entryRef?: { current: boolean } }) {
+export function FanRows({ locale, ranking, metric, show, fill, scope, guest = false, period = "all", entryRef, cycle }: { locale: AppLocale; ranking: HomeFanRanking; guest?: boolean; metric: HomeFanMetric; show?: number; fill?: number; scope: string; period?: HomeRankingPeriod; entryRef?: { current: boolean }; cycle?: RowCycle }) {
   const [person, setPerson] = useState<ProfileModalPerson | null>(null);
-  const { openKey, toggle } = useRankExpand();
   const shown = show === undefined ? ranking.rows : ranking.rows.slice(0, show);
   const ranks = listPlaces(shown.length);
   const keys = shown.map((row, i) => fanKey(row, i, shown));
+  const { openKey, toggle, listRef, holdProps, autoOpen } = useRankExpand(cycle ? { keys: keys.slice(0, CYCLE_ROWS), firstDelayMs: cycle.firstDelayMs } : undefined);
   const { place, movedSince } = useRowMotion(keys, shown.map((row) => fanValue(row, metric)), ranks, `fans:${metric}:${period}`, entryRef);
   const top = ranking.rows[0] ? fanValue(ranking.rows[0], metric) : 0;
   const accentFirst = !guest && !ranking.me;
   const days = ranking.weekGainDays ?? 0;
   const loginHref = guest ? String(fanLoginHref(locale, `/?locale=${locale}`)) : undefined;
-  return <><ol className={styles.rows}>{shown.map((row, i) => {
+  return <><ol className={styles.rows} ref={listRef} {...holdProps}>{shown.map((row, i) => {
     const id = `rank-${scope}-fans-${row.rank}`;
     const open = openKey === keys[i];
     const value = fanValue(row, metric);
@@ -454,7 +458,7 @@ export function FanRows({ locale, ranking, metric, show, fill, scope, guest = fa
         { key: "gap", label: rankingsText(locale, "rkPanelGap"), value: gap },
       ].flatMap(cell => typeof cell.value === "number" ? [{ ...cell, value: cell.value.toLocaleString(locale) }] : []) : []),
     ] : undefined;
-    return <li key={keys[i]} ref={place(keys[i]!)} id={id} className={styles.item} data-row="fan-rank" data-kind="fans" data-tint={((accentFirst && i === 0) || row.isMe || open) || undefined} data-me={row.isMe || undefined} aria-current={row.isMe || undefined}>
+    return <li key={keys[i]} ref={place(keys[i]!)} id={id} className={styles.item} data-row="fan-rank" data-kind="fans" data-tint={((accentFirst && i === 0) || row.isMe || open) || undefined} data-me={row.isMe || undefined} data-auto-open={(open && autoOpen) || undefined} aria-current={row.isMe || undefined}>
       <RowToggle label={`${rankingsText(locale, "rkRank", [displayRank.toLocaleString(locale)])} ${row.nickname}`} name={row.nickname} panelId={`${id}-panel`} open={open} onToggle={() => toggle(keys[i]!)} />
       <RowFace open={open} me={row.isMe} kind="fans">
         <Rank rank={displayRank} delay={rowDelay(i)} mark={visitDelta(locale, row.delta, ranking.comparable, movedSince(keys[i]!, displayRank))} />
@@ -504,21 +508,21 @@ const creatorStats = (locale: AppLocale, row: HomeCreatorRankingRow, metric: Ran
   ] : [];
 
 /** Creators: name, movement (and LIVE and the 찐팬 100 challenge tag where they apply) and the metric's value on one line; the row opens a panel whose action goes to the page. */
-export function CreatorRows({ locale, ranking, metric, show, fill, scope, challengeTag = false, guest = false, period = "all", entryRef }: { locale: AppLocale; ranking: HomeCreatorRanking; guest?: boolean; metric: HomeCreatorMetric; show?: number; fill?: number; scope: string; challengeTag?: boolean; period?: HomeRankingPeriod; entryRef?: { current: boolean } }) {
-  const { openKey, toggle } = useRankExpand();
+export function CreatorRows({ locale, ranking, metric, show, fill, scope, challengeTag = false, guest = false, period = "all", entryRef, cycle }: { locale: AppLocale; ranking: HomeCreatorRanking; guest?: boolean; metric: HomeCreatorMetric; show?: number; fill?: number; scope: string; challengeTag?: boolean; period?: HomeRankingPeriod; entryRef?: { current: boolean }; cycle?: RowCycle }) {
   const shown = show === undefined ? ranking.rows : ranking.rows.slice(0, show);
+  const { openKey, toggle, listRef, holdProps, autoOpen } = useRankExpand(cycle ? { keys: shown.slice(0, CYCLE_ROWS).map((row) => row.slug), firstDelayMs: cycle.firstDelayMs } : undefined);
   const ranks = listPlaces(shown.length);
   const { place, movedSince } = useRowMotion(shown.map((row) => row.slug), shown.map((row) => creatorValue(row, metric)), ranks, `creators:${metric}:${period}`, entryRef);
   const top = ranking.rows[0] ? creatorValue(ranking.rows[0], metric) : 0;
   const accentFirst = !guest;
   const days = ranking.weekGainDays ?? 0;
   const online = useOnlineCreators(shown.map((row) => row.slug));
-  return <ol className={styles.rows}>{shown.map((row, i) => {
+  return <ol className={styles.rows} ref={listRef} {...holdProps}>{shown.map((row, i) => {
     const id = `rank-${scope}-creators-${row.rank}`;
     const open = openKey === row.slug;
     const value = creatorValue(row, metric);
     const displayRank = ranks[i]!;
-    return <li key={row.slug} ref={place(row.slug)} id={id} className={styles.item} data-row="creator-rank" data-kind="creators" data-tint={((accentFirst && i === 0) || open) || undefined}>
+    return <li key={row.slug} ref={place(row.slug)} id={id} className={styles.item} data-row="creator-rank" data-kind="creators" data-tint={((accentFirst && i === 0) || open) || undefined} data-auto-open={(open && autoOpen) || undefined}>
       <RowToggle label={`${rankingsText(locale, "rkRank", [displayRank.toLocaleString(locale)])} ${row.name}`} name={row.name} panelId={`${id}-panel`} open={open} onToggle={() => toggle(row.slug)} />
       <RowFace open={open} kind="creators">
         <Rank rank={displayRank} delay={rowDelay(i)} mark={visitDelta(locale, row.delta, ranking.comparable, movedSince(row.slug, displayRank))} />

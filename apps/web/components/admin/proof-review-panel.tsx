@@ -21,7 +21,7 @@ const TEXT = {
     yes: "예", no: "아니오", dup: "중복 가능성", empty: "심사를 기다리는 증빙이 없어요.", loading: "불러오는 중",
     pointReviews: "포인트 회수 심사", member: "회원", page: "페이지", stamp: "스탬프", points: "포인트", pointReason: "사유", at: "시각", more: "더 보기", pointEmpty: "회수할 포인트가 없어요.", body: "게시글", viewImage: "이미지 보기", hideImage: "이미지 닫기", imageAlt: "제출 이미지", imageFailed: "이미지를 불러오지 못했습니다.", NOT_FOUND: "이미지를 찾을 수 없습니다.", reason: "사유", approve: "승인", reject: "반려", changes: "보완 요청", refresh: "새로고침",
     done: "처리했습니다.", replayed: "이미 처리됨",
-    suggested: "추천 종류", presetLabel: "자주 쓰는 사유", presetNone: "사유 고르기", presetWrongKind: "다른 인증 종류로 다시 내 주세요", presetNoMark: "계정·크리에이터 언급이 안 보여요", presetUnreadable: "화면이 잘리거나 흐려요",
+    suggested: "추천 종류", applicantLang: "신청자 언어 · 사유는 이 언어로 채워져요", presetLabel: "자주 쓰는 사유", presetNone: "사유 고르기", presetWrongKind: "다른 인증 종류로 다시 내 주세요", presetNoMark: "계정·크리에이터 언급이 안 보여요", presetUnreadable: "화면이 잘리거나 흐려요",
     REVISION_CONFLICT: "다른 관리자가 먼저 처리했습니다. 새로고침하세요.", INVALID_TRANSITION: "이 상태에서는 처리할 수 없습니다.",
     PROOF_STAMP_UNAVAILABLE: "스탬프를 줄 수 없어 승인하지 못했어요.", FAN_WEB_ACTIVE_ACCOUNT_REQUIRED: "이용 제한 회원이라 승인할 수 없어요.", GROUP_WALLET_UNAVAILABLE: "지갑 기능이 꺼져 있어 처리하지 못했어요.", GROUP_WALLET_WRITE_FENCED: "지갑 변경이 잠시 멈춰 있어요. 잠시 후 다시 시도해 주세요.", REASON_REQUIRED: "사유를 3자 이상 적어 주세요.",
     ADMIN_REQUIRED: "관리자 권한이 필요합니다.", failed: "처리하지 못했습니다.", PROOF_ALREADY_APPROVED: "같은 플랫폼으로 이미 승인된 인증이 있습니다.",
@@ -34,7 +34,7 @@ const TEXT = {
     yes: "Yes", no: "No", dup: "Possible duplicate", empty: "No proofs waiting.", loading: "Loading",
     pointReviews: "Point clawback reviews", member: "Member", page: "Page", stamp: "Stamp", points: "Points", pointReason: "Reason", at: "Time", more: "Load more", pointEmpty: "No point clawbacks to review.", body: "Post text", viewImage: "View image", hideImage: "Hide image", imageAlt: "Submitted image", imageFailed: "Could not load the image.", NOT_FOUND: "Image not found.", reason: "Reason", approve: "Approve", reject: "Reject", changes: "Request resubmission", refresh: "Refresh",
     done: "Done.", replayed: "Already handled. Showing the earlier result.",
-    suggested: "Suggested kind", presetLabel: "Common reasons", presetNone: "Pick a reason", presetWrongKind: "Submit under another proof kind", presetNoMark: "Account or creator mention missing", presetUnreadable: "Cropped or blurry",
+    suggested: "Suggested kind", applicantLang: "Applicant's language · preset reasons are filled in this language", presetLabel: "Common reasons", presetNone: "Pick a reason", presetWrongKind: "Submit under another proof kind", presetNoMark: "Account or creator mention missing", presetUnreadable: "Cropped or blurry",
     REVISION_CONFLICT: "Another admin handled this first. Refresh.", INVALID_TRANSITION: "Not allowed in this state.",
     PROOF_STAMP_UNAVAILABLE: "No stamp could be issued, so approval was not applied.", FAN_WEB_ACTIVE_ACCOUNT_REQUIRED: "This member is restricted, so this can't be approved.", GROUP_WALLET_UNAVAILABLE: "The wallet is turned off, so this couldn't be processed.", GROUP_WALLET_WRITE_FENCED: "Wallet changes are paused, so this couldn't be processed.", REASON_REQUIRED: "Enter a reason of at least 3 characters.",
     ADMIN_REQUIRED: "Admin rights are required.", failed: "Could not complete.", PROOF_ALREADY_APPROVED: "A proof for the same network is already approved.",
@@ -51,8 +51,16 @@ const WHERE: Record<Locale, { share: string; typed: (kind: string) => string }> 
   ko: { share: "크리에이터 페이지의 인증 목록 > SNS 공유 인증(게시물 주소로 내요)", typed: (kind) => `인증하기 > ${kind}` },
   en: { share: "the creator page's verification list > Social share proof (you submit the post address)", typed: (kind) => `Submit proof > ${kind}` },
 };
+// The preset reasons are Korean for a Korean member and English for everyone else. The tag shows that language, and the member's own
+// language when it is a third one (FR → EN), so a reviewer on the English admin screen sees why Korean text appears.
+const reasonLocale = (row: Row): Locale => ((row.applicantLocale ?? "ko") === "ko" ? "ko" : "en");
+function applicantLangTag(row: Row): string {
+  const own = (row.applicantLocale ?? "ko").toUpperCase();
+  const reason = reasonLocale(row).toUpperCase();
+  return own === reason ? reason : `${own} → ${reason}`;
+}
 function presetReason(preset: Preset, row: Row): string {
-  const locale: Locale = (row.applicantLocale ?? "ko") === "ko" ? "ko" : "en";
+  const locale = reasonLocale(row);
   const chosen = proofTypeLabel(row.proofType, locale);
   if (preset === "noMark") return locale === "ko" ? "화면에 내 계정 이름과, 크리에이터를 언급한 글(이름·태그·해시태그)이 함께 보이지 않아요. 둘 다 보이게 다시 캡처해 내 주세요." : "The screenshot doesn't show your account name together with a post that mentions the creator (name, tag or hashtag). Please capture it again so both are visible.";
   if (preset === "unreadable") return locale === "ko" ? "화면이 잘리거나 흐려서 확인할 수 없어요. 전체 화면이 또렷하게 보이도록 다시 내 주세요." : "The screenshot is cropped or blurry, so we can't check it. Please submit the full screen, clearly.";
@@ -189,7 +197,10 @@ export function ProofReviewPanel({ locale, request, canWrite }: { locale: Locale
               {rows.map((row) => (
                 <tr key={row.id}>
                   <td>{row.createdAt.slice(0, 16).replace("T", " ")}</td>
-                  <td>{row.applicantName ?? "-"}</td>
+                  <td>
+                    <div>{row.applicantName ?? "-"}</div>
+                    <span className={styles.lang} data-applicant-locale={row.applicantLocale ?? "ko"} title={t.applicantLang} aria-label={`${t.applicantLang}: ${applicantLangTag(row)}`}>{applicantLangTag(row)}</span>
+                  </td>
                   <td>{row.creatorName ?? "-"}</td>
                   <td>
                     <div>{proofTypeLabel(row.proofType, locale)}</div>
