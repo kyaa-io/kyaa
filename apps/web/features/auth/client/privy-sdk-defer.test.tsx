@@ -20,6 +20,7 @@ vi.mock("./privy-sdk-island", async () => {
 vi.mock("./privy-avatar-session-bridge", () => ({ PrivyAvatarSessionBridge: ({ children }: { children: ReactNode }) => children }));
 vi.mock("./fan-session-keeper", () => ({ FanSessionKeeper: () => null }));
 import Root from "./privy-root.island";
+import RootWithSdk from "./privy-root-with-sdk.island";
 import { useByUsAuth } from "./cognito-auth";
 import { usePrivyBridge } from "./privy-bridge";
 
@@ -78,6 +79,11 @@ it.each(["/login", "/login/email", "/admin", "/admin/members"])("mounts the SDK 
 it("keeps the SDK of a page the server asked for, with no trace in the browser", async () => {
   mount({ sdkWanted: true });
   await waitFor(() => expect(island.mounts).toBe(1));
+});
+
+it("runs the SDK from the first render for the entry the server picks for a member, with nothing in the browser", () => {
+  render(<RootWithSdk appId="app" appleLoginEnabled={false} testAccountLoginEnabled={false}><Consumer /></RootWithSdk>);
+  expect(island.mounts).toBe(1);
 });
 
 it("keeps a member signed in when the cookie is gone but Privy's own storage still holds the sign-in", async () => {

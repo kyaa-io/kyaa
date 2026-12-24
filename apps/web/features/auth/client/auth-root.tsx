@@ -9,7 +9,9 @@ import { ByUsSessionProvider } from "@/components/byus-session-provider";
 import { installResourceWriteWatch } from "@/components/fan-ui/resource-cache";
 import { CognitoAuthProvider } from "./cognito-auth";
 
-const PrivyAuthRoot = dynamic(() => import("./privy-root.island"));
+// Two entries of the same root: the first carries the sign-in SDK in its chunk (member, login page), the second leaves it for later.
+const PrivyAuthRootWithSdk = dynamic(() => import("./privy-root-with-sdk.island"));
+const PrivyAuthRootSdkLater = dynamic(() => import("./privy-root.island"));
 
 export function AuthRoot({ authProvider = "cognito", privyAppId = "", appleLoginEnabled = false, testAccountLoginEnabled = false, privySdkWanted = true, children }: {
   authProvider?: "privy" | "cognito";
@@ -22,6 +24,7 @@ export function AuthRoot({ authProvider = "cognito", privyAppId = "", appleLogin
 }) {
   useEffect(() => installResourceWriteWatch(), []);
   if (authProvider === "privy") {
+    const PrivyAuthRoot = privySdkWanted ? PrivyAuthRootWithSdk : PrivyAuthRootSdkLater;
     return <PrivyAuthRoot appId={privyAppId} appleLoginEnabled={appleLoginEnabled} testAccountLoginEnabled={testAccountLoginEnabled} sdkWanted={privySdkWanted}>
       <ByUsSessionProvider>{children}</ByUsSessionProvider>
     </PrivyAuthRoot>;

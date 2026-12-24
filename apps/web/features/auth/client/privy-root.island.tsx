@@ -4,7 +4,8 @@
 // (the 57c922b24 island); the page reads Privy through PrivyBridgeContext, which useByUsAuth() turns into ByUsAuth.
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useState, useMemo, useRef, type ReactNode } from "react";
+import type { PrivyClientConfig } from "@privy-io/react-auth";
+import { useCallback, useEffect, useLayoutEffect, useState, useMemo, useRef, type ComponentType, type ReactNode } from "react";
 import { useAppLocale } from "@/components/locale-provider";
 import type { ByUsAuth } from "./auth-fallback";
 import { openLoginPage } from "./open-login-page";
@@ -21,9 +22,9 @@ import { withOperationDeadline } from "@/features/reliability/client/request-dea
 /** Screens that act for a member wait this long for a token; a Privy frame that never answers then ends as an error the screen can show. */
 export const ACCESS_TOKEN_DEADLINE_MS = 8_000;
 
-// The SDK side of the island is its own chunk. A page the server already knows needs it (a member's cookie, the login page) renders it on
-// the server, so its script is in the first HTML as before; any other page fetches it in the browser when a sign-in trace shows up.
-const SdkIslandInHtml = dynamic(() => import("./privy-sdk-island"));
+// The SDK side of the island is its own chunk. A page the server knows needs it (a member's cookie, the login page) gets it through
+// privy-root-with-sdk.island.tsx, which imports it statically, so its scripts are in the first HTML as before. Any other page fetches it
+// here, in the browser, when a sign-in trace shows up.
 const SdkIslandInBrowser = dynamic(() => import("./privy-sdk-island"), { ssr: false });
 const loadSdkIsland = () => import("./privy-sdk-island");
 
@@ -147,21 +148,24 @@ function PrivyBridgeProvider({ appId, sdk, needSdk, children }: { appId: string;
   return <PrivyBridgeContext.Provider value={value}><FanSessionKeeper ownerId={userId} getPrivyAccessToken={getAccessToken} onAccountUnavailable={signOut} />{children}</PrivyBridgeContext.Provider>;
 }
 
-export default function PrivyAuthRoot({ appId, appleLoginEnabled, testAccountLoginEnabled, sdkWanted = true, children }: {
+export type PrivyAuthRootProps = {
   appId: string;
   appleLoginEnabled: boolean;
   testAccountLoginEnabled: boolean;
-  /** The server's answer (privySdkWantedByServer). Default true: the SDK is part of the first HTML, as it was before the deferral. */
+  /** The server's answer (privySdkWantedByServer). With it true the SDK runs from the first render; false waits for a sign-in trace, a login page or a sign-in call. */
   sdkWanted?: boolean;
+  /** The SDK side, when the caller imports it statically (privy-root-with-sdk.island.tsx). Without it the island is fetched in the browser. */
+  sdkIsland?: ComponentType<{ appId: string; config: PrivyClientConfig }>;
   children: ReactNode;
-}) {
+};
+
+export default function PrivyAuthRoot({ appId, appleLoginEnabled, testAccountLoginEnabled, sdkWanted = true, sdkIsland, children }: PrivyAuthRootProps) {
   const { locale } = useAppLocale();
   const config = useMemo(() => privyProviderConfig({ locale, authProvider: "privy", appleLoginEnabled, testAccountLoginEnabled }), [locale, appleLoginEnabled, testAccountLoginEnabled]);
   const pathname = usePathname() ?? "";
   const pathWantsSdk = pathNeedsPrivySdk(pathname);
   // Once the SDK is wanted it stays: a member who signed in must not lose it when the next page does not need it.
   const [decision, setDecision] = useState<SdkMode>(sdkWanted || pathWantsSdk ? "on" : "unknown");
-  const [sdkInHtml] = useState(sdkWanted || pathWantsSdk);
   const needSdk = useCallback(() => setDecision("on"), []);
   // Before the first paint of a page the server did not hand the SDK to: look for what a signed-in member leaves behind. A page that is
   // ready earlier than this would show the signed-out screen to a member for one frame (and screens that send guests away would fire).
@@ -185,7 +189,7 @@ export default function PrivyAuthRoot({ appId, appleLoginEnabled, testAccountLog
   }, [decision]);
   const sdk: SdkMode = pathWantsSdk ? "on" : decision;
   if (!appId) throw new Error(PRIVY_APP_ID_REQUIRED);
-  const SdkIsland = sdkInHtml ? SdkIslandInHtml : SdkIslandInBrowser;
+  const SdkIsland = sdkIsland ?? SdkIslandInBrowser;
   return <AuthBootProvider>
     {sdk === "on" && <SdkIsland appId={appId} config={config} />}
     <PrivyBridgeProvider appId={appId} sdk={sdk} needSdk={needSdk}><PrivyAvatarSessionBridge>{children}</PrivyAvatarSessionBridge></PrivyBridgeProvider>
