@@ -113,6 +113,13 @@ it("lists own proofs in the dialog and as rows of the 인증 history", () => {
   expect(screen.queryByText("없음")).toBeNull();
 });
 
+it("points a member with a screenshot of their own post to the SNS 올리기 proof, first in the dialog", () => {
+  render(<ShareProofTile slug="elina" locale="ko" />);
+  const link = screen.getByRole("link", { name: "내 글을 캡처해 내는 인증은 SNS 올리기로 내요" });
+  expect(link).toHaveAttribute("href", "/c/elina/proofs?type=sns_post&locale=ko");
+  expect(screen.getByRole("dialog").querySelector("[data-share-proof]")!.firstElementChild).toBe(link);
+});
+
 it("has every line in every locale", () => {
   for (const locale of APP_LOCALES) expect(Object.values(shareProofCopy(locale)).every(value => typeof value === "function" ? value("1", "3") : value)).toBe(true);
 });
