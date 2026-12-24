@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "accountRestricted": {
     "ja": "アカウントの利用が制限されているため、友だちとメッセージを使えません",
     "zh-Hans": "账号使用受限,无法使用好友和消息",
@@ -314,3 +315,5 @@ export const messages = {
       "ru": "Нет запросов на переписку"
   }
 } as const satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__group-social__reach") : messagesSource;

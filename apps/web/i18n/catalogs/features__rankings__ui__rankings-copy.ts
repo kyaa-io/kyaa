@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "rkHomeUpdated": {"ja": "更新 {0}", "zh-Hans": "更新于 {0}", "zh-Hant": "更新於 {0}", "es": "Actualizado {0}", "id": "Diperbarui {0}", "vi": "Cập nhật {0}", "th": "อัปเดต {0}", "pt": "Atualizado {0}", "fr": "Mis à jour {0}", "ru": "Обновлено {0}"},
   "rkHomeTitle": {"ja": "今日のランキング", "zh-Hans": "今日排行榜", "zh-Hant": "今日排行榜", "es": "Clasificación de hoy", "id": "Peringkat hari ini", "vi": "Xếp hạng hôm nay", "th": "อันดับวันนี้", "pt": "Ranking de hoje", "fr": "Classement du jour", "ru": "Рейтинг сегодня"},
   "rkHomeFans": {"ja": "熱烈ファン", "zh-Hans": "铁粉", "zh-Hant": "鐵粉", "es": "Fans fieles", "id": "Penggemar setia", "vi": "Fan trung thành", "th": "แฟนพันธุ์แท้", "pt": "Fãs fiéis", "fr": "Fans fidèles", "ru": "Преданные фанаты"},
@@ -356,3 +357,5 @@ export const messages = {
   "rkBadgeMonth": {"ja": "今月の熱烈ファン", "zh-Hans": "本月铁粉", "zh-Hant": "本月鐵粉", "es": "Fan del mes", "id": "Penggemar setia bulan ini", "vi": "Fan của tháng", "th": "แฟนพันธุ์แท้ประจำเดือน", "pt": "Fã do mês", "fr": "Fan du mois", "ru": "Фанат месяца"},
   "rkMyBranches": {"ja": "部門別の順位", "zh-Hans": "各项目排名", "zh-Hant": "各項目排名", "es": "Mi puesto por categoría", "id": "Peringkatku per kategori", "vi": "Hạng của tôi theo mục", "th": "อันดับของฉันแยกตามหมวด", "pt": "Meu ranking por categoria", "fr": "Mon classement par catégorie", "ru": "Моё место по категориям"},
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__rankings__ui__rankings-copy") : messagesSource;

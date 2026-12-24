@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "options": {
     "ja": "オプション",
     "zh-Hans": "选项",
@@ -302,3 +303,5 @@ export const messages = {
     "ru": "После передачи ваша роль станет «фанат»."
   }
 } as const satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__groups__ui__manage-form-source") : messagesSource;

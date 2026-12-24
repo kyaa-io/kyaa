@@ -1,7 +1,8 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
 /** GA4 consent bar. Legal wording is not final: only the policy link carries legal weight (user decision pending). */
-export const messages = {
+const messagesSource = {
   "analyticsConsentQuestion": {
     "ja": "訪問統計（GA）を許可？",
     "zh-Hans": "允许访问统计（GA）？",
@@ -75,6 +76,8 @@ export const messages = {
     "ru": "Согласие на статистику"
   },
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__analytics__client__analytics-consent") : messagesSource;
 
 export const analyticsConsentSource = {
   question: { ko: "방문 통계(GA) 허용할까요?", en: "Allow visit stats (GA)?", key: "analyticsConsentQuestion" },

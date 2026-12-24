@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "entryReviewHelp": {
     "ja": "クリエイターに関する問題を解くとファン認証が完了します。合格するとパスポートを受け取り、このファンページですぐに投稿やコメント、フリートークルームへの参加ができます。",
     "zh-Hans": "回答有关创作者的问题即可完成粉丝认证。通过后将获得护照，并可立即在此粉丝页发帖、评论和进入自由交流室。",
@@ -182,3 +183,5 @@ export const messages = {
     "ru": "Первый штамп уже в вашем паспорте."
   }
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__passport__ui__passport-book-source") : messagesSource;
