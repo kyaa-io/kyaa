@@ -81,12 +81,12 @@ function HomeContent({ locale, jjinfanGauge = false, homeTop = "none", eventStri
     <>
       {eventStrip}
       {hero}
-      {midBanner}
       <div id="home-ranking" className={styles.contentSection}><HomeRankingCard locale={locale} reader={reader} /></div>
       {jjinfanGauge && homeTop === "jjinfan100" ? <div className={styles.jjinfanStrip} data-banner-slot="home_top"><HomeBelowRankingSlot locale={locale} /></div> : null}
       {thinBanner}
       <ObservedLiveStrip locale={locale} />
       {notices}
+      {midBanner}
       {gallery}
       <div className={styles.pastEvents}><HomePastEvents locale={locale} /></div>
     </>

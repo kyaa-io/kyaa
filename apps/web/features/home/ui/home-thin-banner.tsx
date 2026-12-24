@@ -1,4 +1,5 @@
 "use client";
+import type { CSSProperties } from "react";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import { FanText } from "@/components/fan-ui/fan-text";
@@ -12,7 +13,8 @@ import styles from "./home-thin-banner.module.css";
 
 /**
  * One picture, no words laid over it, the whole strip is the link. 358×90 on 390, 1360×120 on 1440 (artwork 716×180 and 2720×240).
- * `size="mid"` is the 홈배너2 / 덕질배너1 row: the 찐팬100 row's box, 358×160 on 390 and 1360×240 from 768 (artwork 716×320 and 2720×480), no margin of its own.
+ * `size="mid"` is the 홈배너2 row under the notices: 358×128 on 390 and 1360×160 from 768 (artwork 1432×512 and 2720×320), no margin of its own.
+ * Its box takes the ratio of the picture it shows (so an older, taller picture is not cropped while the artwork is being replaced); the CSS values are only the defaults.
  * `size="side"` is the 덕질배너2 column of the 덕질 tab on PC: 360×600 (artwork 720×1200, one image, no phone artwork), drawn only by a parent that shows it from 1280.
  * Ad sizes pick the banner picture closest to their box (`bannerArtFor`): side 3:5, sidebar 1:1, a borrowed band wide ≈7:1 from 1024 and landscape ≈2.24:1 below.
  * A borrowed ad with landscape pictures fills the band like `below-ranking-ad`; one with only a tall picture keeps the words-left, picture-right card.
@@ -52,7 +54,8 @@ export function ThinBanner({ banner, locale, sponsored = false, size = "thin", a
     {picture}
   </> : <>{picture}{mark}</>;
   const sizeClass = band ? `${styles.stripAd} ${styles.borrowedBand}` : { thin: "", mid: styles.stripMid, side: styles.stripSide, "below-ranking-ad": styles.stripAd, "sidebar-ad": styles.sidebarAd, "borrowed-ad": styles.borrowedAd }[size];
-  return <div className={[styles.strip, sizeClass].filter(Boolean).join(" ")} data-home-thin-banner data-banner-id={banner.id} data-ad-banner={ad ? banner.id : undefined} data-ad-placement={ad ? adPlacement ?? banner.placement : undefined} data-banner-size={size} data-banner-art={band ? "band" : sideCopy ? "side-copy" : undefined}>
+  const midRatio = size === "mid" ? { "--strip-narrow-ratio": `${narrow.width} / ${narrow.height}`, "--strip-wide-ratio": `${wide.width} / ${wide.height}` } as CSSProperties : undefined;
+  return <div className={[styles.strip, sizeClass].filter(Boolean).join(" ")} style={midRatio} data-home-thin-banner data-banner-id={banner.id} data-ad-banner={ad ? banner.id : undefined} data-ad-placement={ad ? adPlacement ?? banner.placement : undefined} data-banner-size={size} data-banner-art={band ? "band" : sideCopy ? "side-copy" : undefined}>
     {external
       ? <a className={styles.link} href={href} target="_blank" rel={ad ? "sponsored noopener noreferrer" : "noopener noreferrer"} data-outbound-placement="content" data-outbound-kind="external" onClick={reward.claim}>{content}</a>
       : <Link className={styles.link} href={href as Route} onClick={reward.claim}>{content}</Link>}

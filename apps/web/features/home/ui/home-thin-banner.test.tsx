@@ -32,11 +32,20 @@ it("marks an advertisement and opens an outside link in a new tab as sponsored",
 });
 
 it("draws the mid size with the phone artwork under 768 and the wide artwork from 768", () => {
-  const mid = { desktopImage: asset(2720, 480), mobileImage: asset(716, 320) };
+  const mid = { desktopImage: asset(2720, 320), mobileImage: asset(1432, 512) };
   const plain = render(<ThinBanner banner={banner(mid)} locale="ko" size="mid" />);
   expect(plain.container.querySelector("[data-home-thin-banner]")).toHaveAttribute("data-banner-size", "mid");
   expect(plain.container.querySelector("source")).toHaveAttribute("media", "(min-width: 48rem)");
-  expect(plain.container.querySelector("img")).toHaveAttribute("width", "716");
+  expect(plain.container.querySelector("img")).toHaveAttribute("width", "1432");
+});
+
+it("sizes the mid box by the pictures it shows, so an older taller picture is not cropped", () => {
+  const { container } = render(<ThinBanner banner={banner({ desktopImage: asset(2720, 480), mobileImage: asset(1432, 640) })} locale="ko" size="mid" />);
+  const strip = container.querySelector<HTMLElement>("[data-home-thin-banner]")!;
+  expect(strip.style.getPropertyValue("--strip-narrow-ratio")).toBe("1432 / 640");
+  expect(strip.style.getPropertyValue("--strip-wide-ratio")).toBe("2720 / 480");
+  const thin = render(<ThinBanner banner={banner()} locale="ko" />);
+  expect(thin.container.querySelector<HTMLElement>("[data-home-thin-banner]")!.style.getPropertyValue("--strip-wide-ratio")).toBe("");
 });
 
 it("draws the side size with only the PC artwork, loaded from 1280px", () => {
