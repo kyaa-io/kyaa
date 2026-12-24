@@ -61,6 +61,24 @@ function parseMonth(month: string): { year: number; monthIndex: number } {
   };
 }
 
+const CALENDAR_NEAR_MONTHS = 3;
+
+function monthNumber(month: string): number {
+  const { year, monthIndex } = parseMonth(month);
+  return year * 12 + monthIndex;
+}
+
+/**
+ * Whether the previous/next month arrow of a month page may be a link. Every linked month is one more address for search crawlers to
+ * follow, so a chain of empty months (the 2030 pages that were indexed) must end. A month within three months of today, a move back toward
+ * today, and a move from a month that has events stay links; an empty month far from today offers no further link away from today.
+ */
+export function isCalendarMonthLinked({ target, shown, today, shownHasEvents }: { target: string; shown: string; today: string; shownHasEvents: boolean }): boolean {
+  const todayNumber = monthNumber(today);
+  const targetDistance = Math.abs(monthNumber(target) - todayNumber);
+  return targetDistance <= CALENDAR_NEAR_MONTHS || targetDistance < Math.abs(monthNumber(shown) - todayNumber) || shownHasEvents;
+}
+
 export function resolveLiveCalendarMonth(value: unknown, fallback: string): string {
   const parsed = liveCalendarMonthValueSchema.safeParse(value);
   return parsed.success ? parsed.data : liveCalendarMonthValueSchema.parse(fallback);
