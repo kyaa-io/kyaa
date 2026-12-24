@@ -4,8 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import styles from "./calendar-parts.module.css";
 
-/** `unavailable`: a month page that offers no link to that month (an empty month far from today), so crawlers have no address to follow. */
-type MonthControl = { label: string } & ({ href: Route; onClick?: never; unavailable?: never } | { href?: never; onClick: () => void; unavailable?: never } | { href?: never; onClick?: never; unavailable: true });
+type MonthControl = { label: string } & ({ href: Route; onClick?: never } | { href?: never; onClick: () => void });
 
 /** Visual ownership only: callers retain their existing URL or local-state navigation. */
 export function CalendarMonthHeader({ month, label, previous, next, headingId, density = "standard", art }: {
@@ -18,7 +17,7 @@ export function CalendarMonthHeader({ month, label, previous, next, headingId, d
     const icon = direction === "previous" ? <ChevronLeft aria-hidden="true" /> : <ChevronRight aria-hidden="true" />;
     // A month page can chain on forever, so its links are never followed by search crawlers (they stay normal links for people).
     if (value.href) return <Link className={styles.control} href={value.href} rel="nofollow" aria-label={value.label}>{icon}</Link>;
-    return <button className={styles.control} type="button" onClick={value.onClick} disabled={value.unavailable} aria-label={value.label}>{icon}</button>;
+    return <button className={styles.control} type="button" onClick={value.onClick} aria-label={value.label}>{icon}</button>;
   }
   const text = <><time dateTime={month}>{label}</time>{" "}<span className={styles.srOnly}>KST</span></>;
   const content = art ? <><span className={styles.srOnly}>{text}</span>{art}</> : text;
