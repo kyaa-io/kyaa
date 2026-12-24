@@ -147,6 +147,19 @@ describe("펼침 영역의 왼쪽 선", () => {
       expect(document.querySelectorAll("dt")).toHaveLength(3);
     });
 
+    it("the platform's Korean wording shows only in Korean; other languages get their own unit from the count", () => {
+      const row = creator({ dayGain: 1, platforms: [{ platform: "instagram", count: 4283000, digits: 4, text: "428.3만" }, { platform: "youtube", count: 3300000, digits: 3, text: "330만" }] });
+      const shown = (locale: "ko" | "en" | "ja") => {
+        const view = render(<RankRowPanel id="p" kind="creator" row={row} days={7} locale={locale} />);
+        const texts = platforms().map((cell) => cell[3]);
+        view.unmount();
+        return texts;
+      };
+      expect(shown("ko")).toEqual(["428.3만", "330만"]);
+      expect(shown("en")).toEqual(["4.2M", "3.3M"]);
+      expect(shown("ja")).toEqual(["428.3万", "330万"]);
+    });
+
     it("draws a confirmed zero as 0 and leaves an unconfirmed platform out (it is simply not in the list)", () => {
       render(<RankRowPanel id="p" kind="creator" row={creator({ dayGain: 1, platforms: [{ platform: "tiktok", count: 0 }] })} days={7} locale="ko" />);
       expect(platforms()).toEqual([["tiktok", "틱톡", "/images/guest-home/tiktok.svg", "0"]]);
