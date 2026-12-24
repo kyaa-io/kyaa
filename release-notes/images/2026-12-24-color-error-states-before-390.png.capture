@@ -1,1 +1,1 @@
-{"tool":"local-login","url":"http://localhost:3796/my/inquiries?locale=ko","mode":"login","capturedAt":"2026-12-24T11:50:01.000Z","sha256":"6218e511bee119ad1fdf1210aad6bb301cd40b5617292bf53cc8a197042a6b6a"}
+{"tool":"local-login","url":"http://localhost:3796/my/inquiries","mode":"login","capturedAt":"2026-12-24T11:50:01.000Z","sha256":"6218e511bee119ad1fdf1210aad6bb301cd40b5617292bf53cc8a197042a6b6a"}
