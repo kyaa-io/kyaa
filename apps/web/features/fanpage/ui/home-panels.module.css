@@ -12,7 +12,7 @@
 .liveMedia > img { object-fit: cover; }
 .liveBody { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; gap: var(--space-3); padding: var(--space-6); }
 .liveStatus { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; line-height: var(--fan-metadata-leading); font-weight: var(--fan-item-title-weight); color: var(--fanpage-accent-text, var(--color-accent)); }
-.liveStatus[data-live="true"] { padding: 5px 9px; border-radius: var(--radius-pill); background: var(--color-accent-soft); }
+.liveStatus[data-live="true"] { padding: 5px 9px; border-radius: var(--radius-pill); color: var(--color-live); background: var(--color-error-soft); }
 .liveBody h3 { margin: 0; font-size: clamp(20px, 1.65vw, 24px); line-height: 1.35; letter-spacing: -.035em; overflow-wrap: anywhere; }
 .liveDate { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; color: var(--fanpage-text-muted, var(--color-muted)); font-size: var(--fan-metadata-size); line-height: 1.6; }
 .liveDate svg { flex: 0 0 auto; margin-top: 2px; }

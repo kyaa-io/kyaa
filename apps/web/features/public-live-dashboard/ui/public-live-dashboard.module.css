@@ -25,7 +25,7 @@
 .badge svg { flex-shrink: 0; width: 16px; height: 16px; }
 .badge[data-state=confirmed] { color: var(--color-accent-ink); }
 .badge[data-state=pending] { color: var(--color-muted); }
-.badge[data-state=error] { color: var(--color-accent); }
+.badge[data-state=error] { color: var(--color-error); }
 .timestamp, .sourceMessage, .unknown { margin: 0; color: var(--color-muted); font-size: var(--fan-metadata-size); line-height: 1.65; overflow-wrap: anywhere; }
 .timestamp time { white-space: normal; }
 .chainTimes { display: grid; gap: var(--space-2); }

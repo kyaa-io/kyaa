@@ -93,7 +93,7 @@
 .field input,.field select{display:block;width:100%;height:50px;padding:0 var(--space-3);border:1px solid var(--color-print-line);border-radius:var(--radius-small);background:#fffdf8;color:var(--color-accent-ink);font:inherit;font-size:16px}
 .field input::placeholder{color:var(--color-muted);opacity:1;font-size:14px}
 .field select{padding-right:var(--space-6)}
-.field :is(input,select)[aria-invalid=true]{border-color:var(--color-accent)}
+.field :is(input,select)[aria-invalid=true]{border-color:var(--color-error)}
 .hint{margin:6px 0 0;color:var(--event-muted);font-size:var(--fan-metadata-size);line-height:var(--fan-body-leading)}
 .fieldError{margin:6px 0 0;color:var(--color-error);font-size:var(--fan-metadata-size);line-height:var(--fan-body-leading)}
 .privacy{padding-top:var(--space-1)}
@@ -107,7 +107,7 @@
 .privacyCopy p:last-child{margin-bottom:0}
 .page:lang(ko) .introduction,.page:lang(ko) .securityNotice p,.privacyCopy p{word-break:keep-all;overflow-wrap:anywhere}
 .registrationNumber{display:flex;align-items:center;width:100%;min-height:50px;padding:0 4px 0 10px;border:1px solid var(--color-print-line);border-radius:var(--radius-small);background:#fffdf8;color:var(--color-accent-ink);gap:0}
-.registrationNumber[data-invalid=true]{border-color:var(--color-accent)}
+.registrationNumber[data-invalid=true]{border-color:var(--color-error)}
 .registrationPart{display:flex;align-items:center;flex:none}
 .registrationSeparator{margin-inline:3px;color:var(--event-muted);font-size:16px}
 .field .registrationNumber input{height:44px;min-width:44px;padding:0;border:0;border-radius:4px;background:transparent;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:16px;font-variant-numeric:tabular-nums}

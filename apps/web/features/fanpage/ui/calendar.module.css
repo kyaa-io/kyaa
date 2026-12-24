@@ -17,7 +17,7 @@
 :where(.calendarUpcoming) p { font-size:12px; line-height:var(--fan-body-leading); }
 .calendarUpcoming ol { display:grid; gap:var(--space-1); margin:0; padding:0; list-style:none; }
 .calendarUpcoming li { overflow:hidden; border-radius:10px; background:var(--color-accent-soft); }
-.calendarUpcoming li[data-status="live"] { background:var(--color-accent-soft); }
+.calendarUpcoming li[data-status="live"] { background:var(--color-error-soft); }
 .calendarUpcoming a { display:grid; min-height:52px; grid-template-columns:72px minmax(0,1fr) auto; grid-template-areas:"time title state"; align-items:center; gap:var(--space-2); padding:8px 10px; color:var(--color-ink); text-decoration:none; }
 .calendarUpcoming time { grid-area:time; color:var(--color-muted); font-size:10px; font-weight:var(--fan-item-title-weight); line-height:1.35; font-variant-numeric:tabular-nums; }
 .calendarUpcoming strong { grid-area:title; display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; font-size:12px; font-weight:var(--fan-item-title-weight); line-height:1.35; }

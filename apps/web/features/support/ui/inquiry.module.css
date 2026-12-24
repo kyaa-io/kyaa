@@ -32,10 +32,10 @@
 .field input, .field textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--color-muted); border-radius: var(--radius-media); padding: 12px 14px; font: inherit; font-size: 16px; line-height: 1.6; color: var(--color-ink); background: var(--color-surface); }
 .field textarea { resize: vertical; min-height: 120px; }
 .field p { margin: 0; font-size: var(--fan-metadata-size); line-height: 1.65; color: var(--color-muted); }
-.field [aria-invalid="true"] { border-color: var(--color-accent); }
+.field [aria-invalid="true"] { border-color: var(--color-error); }
 .formActions { justify-content: space-between; margin-top: var(--space-4); }
 .formActions > :last-child { margin-left: auto; }
-.warning { font-size: 14px; line-height: 1.7; color: var(--color-accent-ink); background: var(--color-accent-soft); border: 1px solid var(--color-accent-line); border-radius: var(--radius-media); padding: var(--space-3) var(--space-4); }
+.warning { font-size: 14px; line-height: 1.7; color: var(--color-error); background: var(--color-error-soft); border: 1px solid var(--color-error-line); border-radius: var(--radius-media); padding: var(--space-3) var(--space-4); }
 .notice { color: var(--color-ink); font-size: 14px; line-height: 1.6; margin: 0; }
 .notice:empty { display: block; }
 .back { margin-bottom: var(--space-5); }
