@@ -1,10 +1,11 @@
 // design-lint 예외 주석(주석 + 이유 + 만료일). DESIGN.md 12절.
 //   /* design-lint-allow N27 until=2027-01-31: 책등 모양이라 4px */          (CSS — 위반 줄 또는 바로 윗줄)
 //   {/* design-lint-allow C1 until=2027-01-31: 서드파티 위젯이 button 을 요구 */}   (TSX — // 주석도 됨)
-// 규칙은 쉼표로 여러 개. 이유·만료일이 없거나, 만료일이 지났거나(최장 180일), 아무 위반도 덮지 않는 예외는 실패한다.
+// 규칙은 쉼표로 여러 개(값 토큰 검사는 strict-value 로 줄여 써도 된다). 이유·만료일이 없거나, 만료일이 지났거나(최장 180일), 아무 위반도 덮지 않는 예외는 실패한다.
 // 덮는 범위는 그 한 줄뿐이다: 그 줄을 지웠을 때 사라지는 위반 중 적은 규칙의 것만 뺀다(스캐너가 줄 번호를 몰라도 된다).
 export const MAX_ALLOW_DAYS = 180;
 const ALLOW_RE = /design-lint-allow\s+([\w/,-]+)(?:\s+until=(\S+?))?\s*(?::\s*(.*?))?\s*(?:\*\/\}?|$)/;
+const SHORT = { 'strict-value': 'scale-unlimited/declaration-strict-value' }; // 기준선·현황 표에 쓰는 짧은 이름도 받는다
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export const todayOf = () => process.env.DESIGN_LINT_TODAY || new Date().toISOString().slice(0, 10);
 
@@ -16,7 +17,7 @@ export function parseAllows(text, today = todayOf()) {
     const m = ALLOW_RE.exec(line);
     if (!m) return;
     const own = line.replace(/\/\*.*?\*\/|\{\/\*.*?\*\/\}|\/\/.*$/g, '').trim() !== ''; // 같은 줄에 코드가 있으면 그 줄, 주석만 있으면 다음 줄
-    const entry = { at: index + 1, line: own ? index + 1 : index + 2, rules: m[1].split(','), until: m[2] || '', reason: (m[3] || '').trim(), problem: '' };
+    const entry = { at: index + 1, line: own ? index + 1 : index + 2, rules: m[1].split(',').map((rule) => SHORT[rule] || rule), until: m[2] || '', reason: (m[3] || '').trim(), problem: '' };
     if (!DAY.test(entry.until)) entry.problem = '만료일 until=YYYY-MM-DD 가 없다';
     else if (!entry.reason) entry.problem = '이유가 없다';
     else if (entry.until < today) entry.problem = `만료됐다(${entry.until}). 고치거나 기한을 새로 정한다`;

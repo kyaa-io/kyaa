@@ -389,7 +389,7 @@ test('design-lint-allow: a dated exception covers one line; expired, undated, re
     assert.equal(plain.status, 1);
     assert.match(plain.stderr, /N27[^\n]*border-radius: 4px/);
     // 기한 안의 예외는 그 한 줄만 덮는다: 아래 .other 의 같은 값은 여전히 실패
-    write(dir, file, css('/* design-lint-allow N27,D3,scale-unlimited/declaration-strict-value until=2027-01-31: 책등 모양이라 4px */'));
+    write(dir, file, css('/* design-lint-allow N27,D3,strict-value until=2027-01-31: 책등 모양이라 4px */'));
     const one = run(dir, [], today);
     assert.equal(one.status, 1, one.stderr + one.stdout);
     assert.match(one.stderr, /new rule violation x1: N27/);
