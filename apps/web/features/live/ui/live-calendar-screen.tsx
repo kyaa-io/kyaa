@@ -24,6 +24,7 @@ import { useByUsSession } from "@/components/byus-session-provider";
 import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { untypedRouter } from "@/lib/navigation/untyped";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
@@ -474,7 +475,7 @@ export function LiveCalendarScreen({
   // An empty month far from today has no month address in the HTML (nothing for crawlers to chain through), yet people can always go on: the button opens it.
   const monthControl = (target: string, label: string) => compact && onMonthChange ? { onClick: () => onMonthChange(target), label }
     : isCalendarMonthLinked({ target, shown: calendar.month, today: today.slice(0, 7), shownHasEvents: visibleEventCount > 0 }) ? { href: monthHref(target), label }
-    : { onClick: () => router.push(monthHref(target)), label };
+    : { onClick: () => untypedRouter(router).push(monthHref(target)), label };
   const previousControl = monthControl(previous, `${t.previous}: ${monthLabel(previous, locale)}`);
   const nextControl = monthControl(next, `${t.next}: ${monthLabel(next, locale)}`);
   const catalogLink = <FanSectionLink className={styles.catalogLink} href={`/live?locale=${locale}`}>{t.catalog}</FanSectionLink>;
