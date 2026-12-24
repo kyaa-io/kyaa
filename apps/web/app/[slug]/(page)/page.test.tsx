@@ -17,7 +17,7 @@ vi.mock("@/server/wave-volunteer/volunteer-route", () => ({ readVolunteerFormSta
 vi.mock("@/server/home-notice/home-notice-dependencies", () => ({ createPublicHomeNoticeRepository: () => ({ findPublished: mocks.findNotice }) }));
 vi.mock("@/features/wave-volunteer/ui/wave-meeting-home", () => ({ WaveMeetingHome: function WaveMeetingHome() { return <div>Meeting home</div>; }, WaveApply: function WaveApply() { return <div>Sign-up</div>; } }));
 vi.mock("@/server/fanpage/public-cheer-event", () => ({readPublicCheerEvent:vi.fn(async()=>null)}));
-vi.mock("@/server/seo/public-content", () => ({ loadSeoCreator: vi.fn(async () => mocks.creator), offersCreatorStructuredData: mocks.offered }));
+vi.mock("@/server/seo/public-content", () => ({ loadSeoCreator: vi.fn(async () => mocks.creator), loadSeoRaffles: vi.fn(async () => ({ raffles: [] })), offersCreatorStructuredData: mocks.offered }));
 vi.mock("@/server/content/published-content-repository", () => ({ createPublishedContentRepositoryFromEnvironment: () => ({ listPrimaryLives: mocks.listPrimaryLives }) }));
 vi.mock("@/components/celebrity-fan-page", () => ({ CelebrityFanPage: () => <div>Fan page</div> }));
 vi.mock("@/server/rankings/jjinfan-share", () => ({ readSharedJjinfanChallenge: mocks.challenge, readJjinfanSeed: vi.fn(async () => undefined) }));
@@ -152,7 +152,7 @@ describe("jjinfan share preview", () => {
       expect(JSON.stringify(plain.openGraph)).not.toContain("/share/jjinfan/");
       mocks.challenge.mockRejectedValueOnce(new Error("db"));
       const failed = await generateMetadata({ params: Promise.resolve({ slug: "elina" }), searchParams: Promise.resolve({ locale: "ko", share: "jjinfan" }) });
-      expect(failed.title).toBe("엘리나 | kyaa");
+      expect(failed.title).toBe("엘리나 팬페이지 | kyaa");
     } finally { Object.assign(mocks, { creator: before }); }
   });
 });
