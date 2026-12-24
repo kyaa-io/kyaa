@@ -37,6 +37,7 @@ type SessionErrorName =
   | "ZodError"
   | "RequestTimeoutError"
   | "TypeError"
+  | "PrivyUnavailableError"
   | "Error"
   | "UnknownError";
 
@@ -47,6 +48,7 @@ export type SessionTimingSnapshot = Readonly<{
   totalMs: number;
   privyMs: number;
   repositoryMs: number;
+  reason?: string;
 }>;
 
 type SessionTimingLogger = (
@@ -56,6 +58,15 @@ type SessionTimingLogger = (
 
 function isKnownAuthErrorCode(code: unknown): code is AuthErrorCode {
   return typeof code === "string" && AUTH_ERROR_CODES.has(code as AuthErrorCode);
+}
+
+// The jose error behind a rejected token (ERR_JWT_EXPIRED, ERR_JWS_SIGNATURE_VERIFICATION_FAILED, ...). Only this fixed code is
+// logged, never the token, a claim or a message.
+const JOSE_ERROR_CODE = /^ERR_[A-Z0-9_]{1,64}$/;
+function tokenFailureReason(error: unknown): string | undefined {
+  const cause = error instanceof AuthError ? error.cause : error;
+  const code = cause instanceof Error ? (cause as { code?: unknown }).code : undefined;
+  return typeof code === "string" && JOSE_ERROR_CODE.test(code) ? code : undefined;
 }
 
 function diagnosticCode(error: unknown): Exclude<SessionDiagnosticCode, "OK" | "STAGE_TIMEOUT" | "OUTER_TIMEOUT"> {
@@ -69,18 +80,21 @@ function diagnosticCode(error: unknown): Exclude<SessionDiagnosticCode, "OK" | "
 export function normalizedSessionError(error: unknown, outerTimeoutMs?: number): Readonly<{
   name: SessionErrorName;
   code: Exclude<SessionDiagnosticCode, "OK">;
+  reason?: string;
 }> {
   const name: SessionErrorName = error instanceof AuthError ? "AuthError"
     : error instanceof SyntaxError ? "SyntaxError"
     : error instanceof Error && error.name === "ZodError" ? "ZodError"
     : error instanceof RequestTimeoutError ? "RequestTimeoutError"
     : error instanceof TypeError ? "TypeError"
+    : error instanceof Error && error.name === "PrivyUnavailableError" ? "PrivyUnavailableError"
     : error instanceof Error ? "Error"
     : "UnknownError";
   const code = error instanceof RequestTimeoutError
     ? error.timeoutMs === outerTimeoutMs ? "OUTER_TIMEOUT" : "STAGE_TIMEOUT"
     : diagnosticCode(error);
-  return Object.freeze({ name, code });
+  const reason = tokenFailureReason(error);
+  return Object.freeze(reason ? { name, code, reason } : { name, code });
 }
 
 export function createSessionTimingDiagnostics(options: {
@@ -102,7 +116,7 @@ export function createSessionTimingDiagnostics(options: {
     Math.max(0, Math.round(Number.isFinite(value) ? value : 0)),
   );
 
-  const emit = (outcome: SessionDiagnosticOutcome, code: SessionDiagnosticCode) => {
+  const emit = (outcome: SessionDiagnosticOutcome, code: SessionDiagnosticCode, reason?: string) => {
     if (sealed) return;
     sealed = true;
     const endedAt = now();
@@ -113,6 +127,7 @@ export function createSessionTimingDiagnostics(options: {
       totalMs: boundedMs(endedAt - startedAt),
       privyMs: stage === "privy_resolver" ? boundedMs(endedAt - stageStartedAt) : privyMs,
       repositoryMs: stage === "supabase_repository" ? boundedMs(endedAt - stageStartedAt) : repositoryMs,
+      ...(reason ? { reason } : {}),
     });
     try {
       logger("[auth/session] timing", snapshot);
@@ -135,6 +150,7 @@ export function createSessionTimingDiagnostics(options: {
         emit(
           error instanceof RequestTimeoutError ? "timeout" : "failure",
           error instanceof RequestTimeoutError ? "STAGE_TIMEOUT" : diagnosticCode(error),
+          tokenFailureReason(error),
         );
         throw error;
       }
@@ -172,6 +188,7 @@ export function createSessionTimingDiagnostics(options: {
       emit(
         error instanceof RequestTimeoutError ? "timeout" : "failure",
         error instanceof RequestTimeoutError ? "OUTER_TIMEOUT" : diagnosticCode(error),
+        tokenFailureReason(error),
       );
     },
   };

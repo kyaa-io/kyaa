@@ -51,7 +51,7 @@ describe("F-2 clock tolerance for Privy token issue time", () => {
   }
   it("accepts a token Privy issued two seconds ahead of this server's clock and rejects one a few minutes ahead", async () => {
     await expect(signedAt(2)).resolves.toMatchObject({ user_id: "did:privy:user-1" });
-    await expect(signedAt(120)).rejects.toThrow("Invalid Privy token issuance time");
+    await expect(signedAt(120)).rejects.toMatchObject({ status: 401, code: "AUTHENTICATION_REQUIRED", cause: { code: "ERR_PRIVY_TOKEN_ISSUED_AT" } });
   });
 
   it("applies the same tolerance when the verifier resolves a fan session, and stamps the cookie's sign-in no later than now", async () => {
