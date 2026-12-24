@@ -8,10 +8,10 @@ import { privySdkWantedByServer } from "./privy-sdk-demand";
 const sdk = vi.hoisted(() => ({ ready: true, authenticated: false, user: null as { id: string; linkedAccounts: never[] } | null, getAccessToken: vi.fn(async () => "privy-token" as string | null), logout: vi.fn(async () => {}), linkEmail: vi.fn() }));
 const nav = vi.hoisted(() => ({ path: "/" }));
 const island = vi.hoisted(() => ({ mounts: 0, unmounts: 0 }));
-const calls = vi.hoisted(() => ({ initOAuth: vi.fn(async () => {}), login: vi.fn() }));
+const calls = vi.hoisted(() => ({ initOAuth: vi.fn(async () => {}), login: vi.fn(), refreshUser: vi.fn(async () => {}), createWallet: vi.fn(async () => {}) }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
 vi.mock("@/components/locale-provider", () => ({ useAppLocale: () => ({ locale: "ko" }) }));
-vi.mock("./privy-backend.island", () => ({ AuthBootProvider: ({ children }: { children: ReactNode }) => children, usePrivy: () => sdk, useUser: () => ({ refreshUser: vi.fn() }), useCreateWallet: () => ({ createWallet: vi.fn() }), useLogin: () => ({ login: calls.login }), useLoginWithOAuth: () => ({ initOAuth: calls.initOAuth, loading: false, state: { status: "initial" } }) }));
+vi.mock("./privy-backend.island", () => ({ AuthBootProvider: ({ children }: { children: ReactNode }) => children, usePrivy: () => sdk, useUser: () => ({ refreshUser: calls.refreshUser }), useCreateWallet: () => ({ createWallet: calls.createWallet }), useLogin: () => ({ login: calls.login }), useLoginWithOAuth: () => ({ initOAuth: calls.initOAuth, loading: false, state: { status: "initial" } }) }));
 vi.mock("./privy-sdk-island", async () => {
   const { useEffect: effect } = await import("react");
   const Island = () => { effect(() => { island.mounts += 1; return () => { island.unmounts += 1; }; }, []); return null; };
@@ -31,7 +31,7 @@ const mount = (props: { sdkWanted?: boolean } = { sdkWanted: false }) => render(
 let cookie = "";
 beforeEach(() => {
   localStorage.clear(); nav.path = "/"; cookie = ""; island.mounts = 0; island.unmounts = 0; seen.renders = [];
-  sdk.ready = true; sdk.authenticated = false; sdk.user = null; sdk.getAccessToken.mockClear(); sdk.logout.mockClear(); calls.initOAuth.mockClear(); calls.login.mockClear();
+  sdk.ready = true; sdk.authenticated = false; sdk.user = null; sdk.getAccessToken.mockClear(); sdk.logout.mockClear(); calls.initOAuth.mockClear(); calls.login.mockClear(); calls.refreshUser.mockClear(); calls.createWallet.mockClear(); sdk.linkEmail.mockClear();
   window.history.replaceState({}, "", "/");
   vi.spyOn(document, "cookie", "get").mockImplementation(() => cookie);
   vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 204 })));
@@ -130,6 +130,21 @@ it("mounts the SDK for a guest who starts a sign-in, and passes the call on", as
   await waitFor(() => expect(island.mounts).toBe(1));
   act(() => { seen.bridge!.openEmailLogin(); });
   expect(calls.login).toHaveBeenCalledWith({ loginMethods: ["email"] });
+});
+
+it.each([
+  ["the admin Google sign-in", () => seen.bridge!.openGoogleLogin(), () => expect(calls.login).toHaveBeenCalledWith({ loginMethods: ["google"] })],
+  ["linking an email after sign-in", () => seen.bridge!.openEmailLink(), () => expect(sdk.linkEmail).toHaveBeenCalledTimes(1)],
+  ["refreshing the user", () => seen.bridge!.refreshUser(), () => expect(calls.refreshUser).toHaveBeenCalledTimes(1)],
+  ["creating a wallet", () => seen.bridge!.createWallet(), () => expect(calls.createWallet).toHaveBeenCalledWith({ createAdditional: false })],
+  ["signing out", () => auth().logout(), () => expect(sdk.logout).toHaveBeenCalledTimes(1)],
+])("mounts the SDK for a guest page that asks for %s, and passes the call on", async (_name, call, passedOn) => {
+  mount();
+  await waitFor(() => expect(auth().ready).toBe(true));
+  expect(island.mounts).toBe(0);
+  await act(async () => { await call(); });
+  await waitFor(() => expect(island.mounts).toBe(1));
+  passedOn();
 });
 
 it("decides on the server: the cookie, the login and admin pages, or the switch", () => {
