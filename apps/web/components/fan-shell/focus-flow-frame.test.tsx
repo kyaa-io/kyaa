@@ -14,7 +14,7 @@ describe("FocusFlowFrame language switch (N19)", () => {
     window.history.replaceState({}, "", "/c/kara/verify/questions?attempt=a1&returnTo=%2Flive%2Fx&locale=ko");
   });
 
-  it("puts the shared header language switch next to the flow actions and keeps the current route", () => {
+  it("puts the shared header language switch next to the flow actions and keeps the current route", async () => {
     render(
       <FocusFlowFrame locale="ko" languageSwitch headerActions={<span>1 / 4</span>}>
         <main />
@@ -26,7 +26,7 @@ describe("FocusFlowFrame language switch (N19)", () => {
     expect(within(banner).getByText("1 / 4")).toBeInTheDocument();
 
     fireEvent.click(trigger as HTMLElement);
-    const dialog = screen.getByRole("dialog");
+    const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getAllByRole("button", { pressed: false }).length + 1).toBe(APP_LOCALES.length);
     fireEvent.click(within(dialog).getByRole("button", { name: /日本語/ }));
     expect(push).toHaveBeenCalledWith("/c/kara/verify/questions?attempt=a1&returnTo=%2Flive%2Fx%3Flocale%3Dja&locale=ja");

@@ -4,23 +4,9 @@ import type { Country } from "react-phone-number-input";
 
 import { normalizeRecipientPhone } from "./recipient-phone";
 
-export const fulfillmentMethodSchema = z.enum([
-  "digital",
-  "physical_shipping",
-  "on_site_pickup",
-]);
-export const fulfillmentStatusSchema = z.enum([
-  "information_required",
-  "ready",
-  "shipping_preparing",
-  "shipping_in_transit",
-  "shipping_completed",
-  "pickup_available",
-  "pickup_completed",
-  "digital_delivered",
-]);
-export type FulfillmentMethod = z.infer<typeof fulfillmentMethodSchema>;
-export type FulfillmentStatus = z.infer<typeof fulfillmentStatusSchema>;
+// The method and status enums live in fulfillment-status.ts so a screen that only reads them does not load the phone-number check below.
+import { fulfillmentMethodSchema, fulfillmentStatusSchema, type FulfillmentMethod, type FulfillmentStatus } from "./fulfillment-status";
+export { fulfillmentMethodSchema, fulfillmentStatusSchema, type FulfillmentMethod, type FulfillmentStatus };
 
 /** Must be released with the matching consent copy and active DB version. */
 export const BENEFIT_RECIPIENT_CONSENT_VERSION = "2026-09-raffle-v2";
