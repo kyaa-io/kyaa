@@ -14,7 +14,7 @@ import { CARRY_COOKIE, CARRY_TTL_SECONDS } from "./features/analytics/domain/car
 import { NOT_AN_ENTRY } from "./features/analytics/domain/acquisition-attribution";
 import { FIRST_TOUCH_COOKIE, LAST_TOUCH_COOKIE, TOUCH_MAX_AGE_SECONDS, captureTouch, carriedTouch, decodeTouch, encodeCarry, encodeTouch, isExternalEntry, pickKnownTouch } from "./features/analytics/domain/first-touch";
 
-const LEGACY_APP_ORIGINS = new Set(["https://byus.kr", "https://www.byus.kr"]);
+const LEGACY_APP_ORIGINS = new Set(["https://byus.kr", "https://www.byus.kr", "https://www.kyaa.io"]);
 const OAUTH_RETURN_PARAMETERS = new Set(["code", "state", "error", "error_description"]);
 
 function legacyRedirectStatus(): 307 | 308 | null {
