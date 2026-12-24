@@ -324,7 +324,7 @@
 .saveFail {
   padding-inline: var(--space-4);
   border-radius: var(--radius-card);
-  background: var(--color-accent-soft);
+  background: var(--color-error-soft);
 }
 /* 뒤집힌 카드의 사진: 미리 받아 두되 보이지 않게(뒷면 무늬만 보임). */
 .card[data-open="false"] img {

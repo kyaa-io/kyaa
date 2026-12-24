@@ -43,7 +43,7 @@
 .panel>*{min-width:0;max-width:100%}
 .row { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-3) 0; border-bottom:1px solid var(--color-line-subtle); }
 .row strong { flex:1; min-width:0; }
-.error { color:var(--color-accent-ink); font-size:14px; }
+.error { color:var(--color-error); font-size:14px; }
 .page :is(a,button,input,select,textarea):focus-visible { outline:3px solid var(--color-ink); outline-offset:3px; }
 @media(max-width:1023px) { .page { padding-block:var(--space-6) var(--space-8); } .layout { grid-template-columns:minmax(0,1fr); gap:var(--space-6); } .aside { padding:var(--space-4); } .panel { padding:var(--space-4); } .identity { flex-wrap:wrap; gap:var(--space-3); } .identityCopy { flex-basis:calc(100% - 80px); } }
 .creatorPage { background:var(--color-surface); padding-top:var(--space-8); min-height:70dvh; }

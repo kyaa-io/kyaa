@@ -61,7 +61,7 @@
 .alternative { padding: var(--space-5); border-radius: var(--radius-media); background: var(--color-soft); }
 .stateIcon { color: var(--color-accent); margin-bottom: var(--space-6); }
 .main .notice, .main .error { padding: var(--space-4); border-radius: var(--radius-media); margin-bottom: var(--space-6); background: var(--color-soft); }
-.main .error { color: var(--color-accent-ink); border: 1px solid var(--color-accent); }
+.main .error { color: var(--color-error); border: 1px solid var(--color-error); }
 .picker { display: grid; gap: var(--space-2); font-size: 14px; }
 .picker select { min-height: 44px; border: 1px solid var(--color-line-subtle); border-radius: var(--radius-media); padding: var(--space-3); background: var(--color-surface); color: inherit; font: inherit; width: 100%; }
 @media(min-width: 768px) {

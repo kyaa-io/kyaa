@@ -97,7 +97,7 @@
 
 .actionError {
   margin: -16px 0 24px;
-  color: var(--color-accent);
+  color: var(--color-error);
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-item-title-weight);
   line-height: var(--fan-body-leading);

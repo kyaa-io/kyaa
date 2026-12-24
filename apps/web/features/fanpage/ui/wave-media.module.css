@@ -42,7 +42,7 @@
 .uploadList, .comments { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
 .uploadList li { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; overflow-wrap: anywhere; }
 .uploadList li span:first-child { flex: 1; min-width: 0; }
-.error { color: var(--color-accent); font-size: var(--fan-metadata-size); }
+.error { color: var(--color-error); font-size: var(--fan-metadata-size); }
 .section button:focus-visible, .dialog button:focus-visible, .dialog textarea:focus-visible, .dialog input:focus-visible, .fullMedia:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
 @media(min-width:768px) { .detail { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); } .dialog h2 { font-size: 24px; } }
 @media(max-width:479px) { .dialog { padding: var(--space-4); border-radius: var(--radius-card); } .backdrop { padding: var(--space-2); } .author { flex-wrap: wrap; } .author time { font-size: var(--fan-metadata-size); } .uploadList li span:first-child, .uploadList li [role="status"] { flex: 0 0 100%; } }

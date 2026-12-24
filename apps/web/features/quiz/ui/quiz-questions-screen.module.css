@@ -33,7 +33,7 @@
 .previous { background:transparent; color:var(--color-muted); }
 .navigation button:disabled { cursor:not-allowed; opacity:.38; }
 .page :is(a,button):focus-visible { outline:3px solid var(--color-ink); outline-offset:3px; }
-.inlineError { padding:var(--space-3) var(--space-4); border-radius:var(--radius-media); background:var(--color-accent-soft); color:var(--color-accent-ink); font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); }
+.inlineError { padding:var(--space-3) var(--space-4); border-radius:var(--radius-media); background:var(--color-error-soft); color:var(--color-error); font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); }
 .inlineError:focus { outline:3px solid var(--color-ink); outline-offset:3px; }
 .message { display:grid; width:min(100%,520px); justify-items:start; gap:var(--space-3); padding:var(--space-8) var(--space-6); border:1px solid var(--color-line-subtle); border-radius:var(--radius-card); }
 .message h1 { font-size:24px; font-weight:800; letter-spacing:-.03em; }

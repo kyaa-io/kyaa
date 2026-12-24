@@ -565,7 +565,7 @@ a.card:active {
   overflow-wrap: anywhere;
   min-height: 20px;
   margin: var(--space-1) 0 0;
-  color: var(--color-accent-ink);
+  color: var(--color-error);
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-item-title-weight);
   line-height: var(--fan-body-leading);

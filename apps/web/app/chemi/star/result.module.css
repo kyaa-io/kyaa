@@ -297,7 +297,7 @@
   align-content: center;
   justify-items: center;
   aspect-ratio: 2.6;
-  background: var(--color-accent-soft);
+  background: var(--color-error-soft);
   border-radius: var(--radius-card);
 }
 .errorCta {
