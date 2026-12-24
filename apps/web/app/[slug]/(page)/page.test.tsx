@@ -103,7 +103,9 @@ it("opens round 2 and the sign-up to everyone, round 1 to its participants only,
   const brand = await CelebrityPage({ params: Promise.resolve({ slug: "kyaa-wave-fanpage" }), searchParams: Promise.resolve({ locale: "ko", utm_source: "kakao" }) });
   expect(brand.type.name).not.toBe("WaveAccessBoundary");
   expect(JSON.stringify(brand.props)).toContain('"brandHome":true');
-});
+  // 12/24: the first Wave render loads the page's module graph (about 0.7s alone). Under the gate's parallel load it passed the 5s default,
+  // and the timed-out run kept using the shared mocks, which broke the next two tests. A long limit here keeps all three steady.
+}, 30_000);
 
 describe("profile structured data", () => {
   const profile = async (searchParams: Record<string, string>) => {

@@ -44,6 +44,10 @@ describe("pop-up stamp operator alerts", () => {
   it("renders the stamp and lucky-draw lines as HTML alerts with the whole nickname", () => {
     expect(renderPopupStampAlert("[FLENO 팝업] 스탬프 3/5 · Brand A · 화이트스노우 · 오늘 누적 출석 12"))
       .toBe("🎄 <b>FLENO 홀리데이 팝업</b> · 스탬프 3/5\n●●●○○  <b>Brand A</b>\n👤 화이트스노우 · 오늘 누적 출석 <b>12</b>");
+    expect(renderPopupStampAlert("[FLENO 팝업] 스탬프 2/5 · TOSE · fan.one+test@example.com (화이트스노우) · 오늘 누적 출석 60"))
+      .toBe("🎄 <b>FLENO 홀리데이 팝업</b> · 스탬프 2/5\n●●○○○  <b>TOSE</b>\n👤 fan.one+test@example.com (화이트스노우) · 오늘 누적 출석 <b>60</b>");
+    expect(renderPopupStampAlert("[FLENO 팝업] 스탬프 1/5 · FLENO · a&b@example.com (a·b <i>) · 오늘 누적 출석 3"))
+      .toBe("🎄 <b>FLENO 홀리데이 팝업</b> · 스탬프 1/5\n●○○○○  <b>FLENO</b>\n👤 a&amp;b@example.com (a·b &lt;i&gt;) · 오늘 누적 출석 <b>3</b>");
     expect(renderPopupStampAlert("[FLENO 팝업] 럭키드로우 응모 완료 · 누적 응모 7"))
       .toBe("🎄 <b>FLENO 홀리데이 팝업</b>\n🎁 <b>럭키드로우 응모 완료!</b> · 누적 응모 <b>7</b>");
   });
