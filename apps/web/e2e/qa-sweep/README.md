@@ -25,7 +25,7 @@ node apps/web/e2e/qa-sweep/dev-proof.mjs --base https://dev.kyaa.io --out <폴�
 | cards-touch | 테두리·그림자·바탕이 있고 네 모서리 6px+ 둥근 형제 카드 사이 간격 0 | 간격 ≤0.5px |
 | popover | 열린 메뉴·팝오버가 트리거에서 8.5px 넘게 떨어짐·트리거 50%+ 가림·좌우로 잘림 | aria-haspopup·aria-expanded 트리거를 눌러 확인. 모달·시트는 제외 |
 | hangul-leak | ko 가 아닌 언어에서 원문 표식(아래) 밖 DOM 글자·alt·aria-label·placeholder·title·문서 제목의 한글 | '한국어' 언어 이름만 허용 |
-| empty-space | 칸 안 세로 빈 공간 160px 초과, 1024+ 에서 2단 중 한쪽이 비어 있음 | 큰 사진·영상이 칸의 절반 이상이면 연출로 봐 제외 |
+| empty-space | 칸 안 세로 빈 공간 160px 초과, 1024+ 에서 2단 중 한쪽이 비어 있음 | 큰 사진·영상이 칸의 절반 이상이면 연출로 보고, 안에 로딩 골격(`aria-busy="true"`·클래스에 skeleton)이 있으면 데이터가 오기 전 높이를 잡아 둔 것이라 제외 |
 | mascot-count | 장식 캐릭터 그림이 한 화면(뷰포트 높이)에 2개 이상 | `screens.mjs` 의 `MASCOT_PATTERNS`(파일 이름·경로 규칙) |
 | font-jitter | 같은 역할 글자 크기가 390·1024·1440 에서 서로 다름(값 3개 모두 다를 때) | `FONT_ROLES` 의 selector |
 

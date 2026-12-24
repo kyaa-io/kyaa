@@ -88,6 +88,8 @@ const PAGES = {
   // 한글 새어 나옴: 번역 없이 한글 이름, 표식 있는 원문, 언어 이름은 허용
   hangul: wrap(`<h1>Creators</h1><p id="leak">엘리나</p><p data-original-content="true">얼굴 띵띵 부은날</p><button>한국어</button>`),
   // 카드 안 세로 빈 공간
+  emptyLoading: wrap(`<section style="width:340px;height:520px;border:1px solid #ddd;border-radius:16px;padding:16px"><h2>My missions</h2><div aria-busy="true" style="min-height:440px"><div style="height:16px;width:70%;background:#eee"></div></div></section>`),
+  emptyLoadingRows: wrap(`<section style="width:340px;height:520px;border:1px solid #ddd;border-radius:16px;padding:16px"><h2>Hot posts</h2><ul style="margin:0;padding:0;list-style:none;min-height:400px"><li aria-hidden="true"><span class="fan-skeleton-module__bar" style="display:block;height:16px;width:70%;background:#eee"></span></li></ul></section>`),
   empty: wrap(`<section style="width:340px;height:520px;border:1px solid #ddd;border-radius:16px;padding:16px"><h2>My passport</h2></section>`),
   // 1440 에서 반쪽이 빈 2단
   emptyCol: wrap(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px"><div style="border:1px solid #ddd;border-radius:16px;padding:16px;height:360px">${"<p>MBTI line</p>".repeat(14)}</div><div style="border:1px solid #ddd;border-radius:16px;padding:16px;height:360px"></div></div>`),
@@ -120,6 +122,8 @@ const CASES = [
   { name: "진짜 번역 누락은 원문 표식 옆·안에서도 잡음", page: "missed", width: 390, lang: "en", expect: ["hangul-leak"], count: { "hangul-leak": MISSED_TRANSLATIONS.length } },
   { name: "한글은 ko 화면에서는 안 잡음", page: "hangul", width: 390, lang: "ko", reject: ["hangul-leak"] },
   { name: "칸 안 세로 빈 공간 > 160px(내 패스포트 칸)", page: "empty", width: 1440, expect: ["empty-space"] },
+  { name: "오탐 확인: 데이터가 오기 전 골격(aria-busy)이 높이를 잡은 칸은 빈 칸이 아님", page: "emptyLoading", width: 1440, reject: ["empty-space"] },
+  { name: "오탐 확인: 골격 막대(skeleton 클래스)만 든 목록 칸도 빈 칸이 아님", page: "emptyLoadingRows", width: 1440, reject: ["empty-space"] },
   { name: "1440 에서 반쪽이 빈 2단(MBTI 입구)", page: "emptyCol", width: 1440, expect: ["empty-column"] },
   { name: "한 화면에 장식 캐릭터 2개", page: "mascot", width: 390, expect: ["mascot-count"] },
   { name: "오탐 확인: 멀쩡한 화면은 아무것도 안 잡음", page: "clean", width: 390, lang: "en", reject: ["dup-img", "dup-alt", "dup-link", "dup-title", "img-ratio", "img-edge-stretch", "cards-touch", "popover-far", "popover-covers", "popover-clipped", "hangul-leak", "empty-space", "empty-column", "mascot-count"] },
