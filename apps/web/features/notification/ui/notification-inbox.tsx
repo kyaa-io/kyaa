@@ -126,6 +126,8 @@ function ChipRow({ children, label }: { children: ReactNode; label: string }) {
     row.addEventListener("scroll", sync, { passive: true });
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
     observer?.observe(row);
+    // The row keeps its own size while its chips change width (the panel's styles can land after this first measure), so the chips are watched too.
+    for (const chip of Array.from(row.children)) observer?.observe(chip);
     return () => { row.removeEventListener("scroll", sync); observer?.disconnect(); };
   }, []);
   const next = () => { const row = ref.current?.firstElementChild as HTMLElement | null; row?.scrollBy({ left: Math.max(120, row.clientWidth * 0.6), behavior: "smooth" }); };
