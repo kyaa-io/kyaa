@@ -3,7 +3,8 @@
 //   node scripts/baseline-freeze.mjs [--base <sha>]       기준 커밋은 --base, 없으면 DESIGN_LINT_BASE, 그다음 origin/main 과의 merge-base, 기준 값을 아예 안 받은 실행(예약·수동)에서 HEAD 가 main 끝이면 첫 부모
 // 두 기준선을 본다: scripts/design-lint-baseline.json(파일별 키) · scripts/ds-runtime-lint-baseline.json(화면·폭별 키).
 // 같은 키가 다른 파일에서 그만큼 줄었으면(파일 이동·이름 바꿈) 총합이 같으므로 허용한다.
-// 예외는 둘뿐이다: 기준 커밋에 없던 규칙(design-lint 에 새로 만든 규칙의 처음 동결), 기준 커밋의 화면 목록에 없던 화면(ds-runtime 에 새로 등록한 화면의 처음 동결).
+// 예외는 셋뿐이다: 기준 커밋에 없던 규칙(design-lint 에 새로 만든 규칙의 처음 동결), 기준 커밋의 화면 목록에 없던 화면(ds-runtime 에 새로 등록한 화면의 처음 동결),
+// 집계만 하다가 막는 규칙으로 이번에 올린 규칙(머리 기준선의 promoted 에 새로 적힌 것 — 그 한 번만 지금 값으로 다시 동결).
 // 종료 코드: 0 통과, 1 기준선이 올라감, 2 도구 오류(기준 커밋을 못 구함 — 조용히 통과시키지 않는다).
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
@@ -47,7 +48,9 @@ export const flattenDesign = (b) => {
 export function designRaised(base, head) {
   const knownRules = new Set(Object.keys(base?.rules || {}));
   const ruleOf = (k) => { const bare = k.slice(k.indexOf('\u0000') + 1); return bare.slice(0, bare.indexOf('|')); };
-  return raisedKeys(flattenDesign(base), flattenDesign(head), (k) => !knownRules.has(ruleOf(k)));
+  // 집계 → 막음으로 이번에 승격한 규칙(머리 기준선의 promoted 에는 있고 기준 커밋에는 없는 것)은 그 한 번만 다시 동결할 수 있다.
+  const promotedNow = new Set(Object.keys(head?.promoted || {}).filter((r) => !(base?.promoted || {})[r]));
+  return raisedKeys(flattenDesign(base), flattenDesign(head), (k) => !knownRules.has(ruleOf(k))).filter((r) => !promotedNow.has(ruleOf(r.key)));
 }
 // ds-runtime 기준선: keys["화면|폭|규칙|..."] = 개수
 export function runtimeRaised(base, head, baseScreenIds) {

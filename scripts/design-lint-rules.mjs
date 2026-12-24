@@ -65,7 +65,7 @@ export const RULES = {
   // 261107-2 검수 규칙(reports/doc-261107-2-review-rules.md N 표). fan-ui 자체는 design-lint 가 건너뛴다.
   N7: { sev: 'count', note: 'animation 을 쓰는 모듈에는 @media (prefers-reduced-motion: reduce) 분기. 전역 분기(globals.css)가 있어 집계' },
   N15: { sev: 'fail', note: '모달·드롭다운·툴팁·팝오버는 fan-ui 래퍼(FanDialog·FanSheet·FanMenu·FanTooltip·FanHelpTip)만. @radix-ui 금지' },
-  N15b: { sev: 'count', note: 'fan-ui 밖 @base-ui/react 직접 사용·role="dialog" 수동 마크업. 기존 사용처 치환 중이라 집계' },
+  N15b: { sev: 'fail', note: 'fan-ui 밖 @base-ui/react 직접 사용·role="dialog" 수동 마크업. 기존 사용처는 기준선에 동결(2026-12-24 집계 → 막음), 새로 늘면 실패' },
   N16: { sev: 'fail', note: 'motion 은 components/fan-ui/fan-motion-pop.tsx 와 보상·출석 연출 파일만. lottie-web 은 stamp-press 만' },
   N20: { sev: 'fail', note: '×N 표기 금지(S4). `N번 남음`·`N명까지`·`N/M` 만' },
 };

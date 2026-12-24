@@ -1,7 +1,15 @@
 {
- "note": "render-lint 기준선(2026-12-24 origin/main dbd76a652, 로컬 예시 데이터, 화면 24개 x 390·768·1440). 줄이기만 한다. 팝업 스탬프의 cta-align·cta-gap 8줄은 일부러 넣지 않았다(사용자 12/24 제보, FLENO-STAMP-CTA-ALIGN-1224 가 고친다).",
+ "note": "render-lint 기준선(2026-12-24 origin/main dbd76a652, 로컬 예시 데이터, 화면 24개 x 390·768·1440). 줄이기만 한다. 팝업 스탬프의 cta-align·cta-gap 8줄도 들어 있다(사용자 12/24 제보. FLENO-STAMP-CTA-ALIGN-1224 가 고치면 그 작업이 이 8줄을 낮춘다 — 빼 두면 공통 부품을 고치는 다른 작업이 남의 위반으로 막힌다).",
  "violations": {
+  "cta-align|popup-stamp-complete|1440|div[data-appearance][data-fan-surface-card].card.board > p[role=status][data-fan-action-status].action.neutral": 1,
+  "cta-align|popup-stamp-complete|768|div[data-appearance][data-fan-surface-card].card.board > p[role=status][data-fan-action-status].action.neutral": 1,
+  "cta-align|popup-stamp|1440|div[data-appearance][data-fan-surface-card].card.board > a[data-fan-action][data-fan-action-emphasis].action.primary": 1,
+  "cta-align|popup-stamp|768|div[data-appearance][data-fan-surface-card].card.board > a[data-fan-action][data-fan-action-emphasis].action.primary": 1,
   "cta-gap|benefits|390|section[data-appearance][data-fan-surface-card].card.card > a[data-fan-action][data-fan-action-emphasis].action.primary": 1,
+  "cta-gap|popup-stamp-complete|390|div[data-appearance][data-fan-surface-card].card.board > p[role=status][data-fan-action-status].action.neutral": 1,
+  "cta-gap|popup-stamp-complete|768|div[data-appearance][data-fan-surface-card].card.board > p[role=status][data-fan-action-status].action.neutral": 1,
+  "cta-gap|popup-stamp|390|div[data-appearance][data-fan-surface-card].card.board > a[data-fan-action][data-fan-action-emphasis].action.primary": 1,
+  "cta-gap|popup-stamp|768|div[data-appearance][data-fan-surface-card].card.board > a[data-fan-action][data-fan-action-emphasis].action.primary": 1,
   "image-ratio|popup-stamp-complete|1440|img.sealLogo": 4,
   "image-ratio|popup-stamp-complete|390|img.sealLogo": 4,
   "image-ratio|popup-stamp-complete|768|img.sealLogo": 4,
