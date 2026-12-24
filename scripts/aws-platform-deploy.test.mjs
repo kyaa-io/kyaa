@@ -514,6 +514,23 @@ test('FAN_SESSION_ISSUE is a public runtime setting that only accepts on or off'
   assert.throws(() => validateConfig(secret, template), /Use a Secrets Manager JSON key/);
 });
 
+test('SESSION_WALLET_DEFER is a public runtime setting that only accepts on or off', async () => {
+  const template = await loadTemplate('environment');
+  const webEnvironment = (rendered) => rendered.Resources.TaskDefinition.Properties.ContainerDefinitions.find((container) => container.Name === 'web').Environment;
+  for (const environment of ['dev', 'prod']) {
+    assert(!webEnvironment(renderTemplate(config('environment', environment), template)).some((entry) => entry.Name === 'SESSION_WALLET_DEFER'));
+    for (const value of ['on', 'off']) {
+      const source = config('environment', environment); source.runtimeEnvironment.SESSION_WALLET_DEFER = value;
+      assert.doesNotThrow(() => validateConfig(source, template));
+      assert(webEnvironment(renderTemplate(source, template)).some((entry) => entry.Name === 'SESSION_WALLET_DEFER' && entry.Value === value));
+    }
+    for (const value of ['ON', 'true', '0', ' off']) {
+      const source = config('environment', environment); source.runtimeEnvironment.SESSION_WALLET_DEFER = value;
+      assert.throws(() => validateConfig(source, template), /SESSION_WALLET_DEFER must be on or off/);
+    }
+  }
+});
+
 test('the provisional dev-only wallet xpub cannot enter production', async () => {
   const t = await loadTemplate('environment');
   const xpub = 'xpub6DXar8jpDrxoTZBrEvgTqsLQeZr2mqmKhW5GWyuPeqVpBdm9TaxRB5sR5fTqXG7oGt7vtNLRJmmqUL9zGRXT6c8URBcmACNKy3tWnL1xXAj';

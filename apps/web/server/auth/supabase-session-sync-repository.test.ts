@@ -25,6 +25,16 @@ describe("SupabaseSessionSyncRepository profile state", () => {
     expect(rpc).toHaveBeenCalledTimes(1);
   });
 
+  it("sends a null wallet address for a member whose wallet is not linked yet", async () => {
+    const rpc = vi.fn()
+      .mockResolvedValueOnce({ data: [{ app_user_id: "user-1", wallet_id: null }], error: null })
+      .mockResolvedValueOnce({ data: "ko", error: null })
+      .mockResolvedValueOnce({ data: true, error: null })
+      .mockResolvedValueOnce({ data: { completed: false, nickname: null }, error: null });
+    await expect(new SupabaseSessionSyncRepository({ rpc }).sync(identity, { chainId: 91342, address: null }, "ko")).resolves.toEqual({ completed: false, nickname: null });
+    expect(rpc).toHaveBeenNthCalledWith(1, "sync_privy_identity_with_provider_accounts", expect.objectContaining({ p_wallet_address: null, p_chain_id: 91342 }));
+  });
+
   it("returns profile completion after atomic identity synchronization", async () => {
     const rpc = vi.fn()
       .mockResolvedValueOnce({ data: [{ app_user_id: "user-1", wallet_id: "wallet-1" }], error: null })
