@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here=path.dirname(fileURLToPath(import.meta.url)),web=path.resolve(here,'../..');
 export async function startHarness(port=3128) {
- const server=await createServer({configFile:false,root:here,publicDir:path.join(web,'public'),cacheDir:process.env.GROUPS_LOCAL_CACHE_DIR??path.join(web,'node_modules/.vite-groups-local'),define:{'process.env.NEXT_PUBLIC_REWARDED_AD_UNIT':JSON.stringify(process.env.NEXT_PUBLIC_REWARDED_AD_UNIT??'')},esbuild:{jsx:'automatic'},resolve:{alias:[
+ const server=await createServer({configFile:false,root:here,publicDir:path.join(web,'public'),cacheDir:process.env.GROUPS_LOCAL_CACHE_DIR??path.join(web,'node_modules/.vite-groups-local'),define:{ 'process.browser':'false','process.env.NEXT_PUBLIC_REWARDED_AD_UNIT':JSON.stringify(process.env.NEXT_PUBLIC_REWARDED_AD_UNIT??'')},esbuild:{jsx:'automatic'},resolve:{alias:[
  {find:/.*features\/auth\/client\/cognito-auth$/,replacement:path.join(here,'../kyaa-wave-participation-local/privy.ts')},
  {find:/.*byus-session-provider$/,replacement:path.join(here,'../kyaa-wave-participation-local/session.ts')},
  {find:/.*use-admin-session$/,replacement:path.join(here,'admin.ts')},

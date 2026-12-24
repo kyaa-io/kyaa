@@ -6,6 +6,10 @@ import type { TranslatedMessage, TranslationLocale } from "./messages";
  * ./catalogs keep one source of truth (id -> ten languages); `npm run i18n:packs` writes the
  * same text once per language into ./packs/<locale>.json, and the browser loads only the pack
  * of the language the visitor uses. Servers and tests keep reading the catalogs directly.
+ *
+ * `process.browser` is how a catalog knows it is in a browser bundle: Next defines it (true in browser bundles,
+ * false on the server) and drops the unused branch, so the ten languages never reach the browser. A bundler other
+ * than Next (the Vite harnesses in e2e/) must define `process.browser` as false.
  */
 type Pack = Readonly<Record<string, Readonly<Record<string, string>>>>;
 

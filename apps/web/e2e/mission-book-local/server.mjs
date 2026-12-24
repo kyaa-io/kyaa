@@ -5,7 +5,7 @@ import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), web = path.resolve(here, '../..'), stamps = path.join(here, '../community-stamps-local');
 export async function startHarness(port) {
-  const server = await createServer({
+  const server = await createServer({ define: { 'process.browser':'false' },
     configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(here, '.vite'), esbuild: { jsx: 'automatic' },
     resolve: { alias: [
       { find: 'server-only', replacement: path.join(here, '../lounge-local/server-only.ts') },

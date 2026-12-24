@@ -6,6 +6,7 @@ import { defaultShareImage, SITE_URL, NO_INDEX, isNoContentPath, isPrivatePath, 
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
+import { LocalePackBoundary } from "../components/locale-pack-boundary";
 import { LocaleProvider } from "../components/locale-provider";
 import { CreatorNameSeed } from "../components/creator-name-seed";
 import { loadCreatorNameDirectory } from "../server/content/creator-name-directory";
@@ -109,6 +110,7 @@ export default async function RootLayout({
         {rewardedExchange.enabled && <meta name="kyaa-rewarded-ad-unit" content={rewardedExchange.adUnit} />}
         <CreatorNameSeed names={creatorNames} />
         <LocaleProvider initialLocale={locale}>
+        <LocalePackBoundary locale={locale}>
         <GroupsReleaseProvider enabled={process.env.KYAA_GROUPS_ENABLED === "true"}>
         <ChemiReleaseProvider enabled={process.env.CHEMI_TAB === "true"}>
         <MileageDisplayProvider value={mileageDisplayEnabled()}>
@@ -146,6 +148,7 @@ export default async function RootLayout({
         </MileageDisplayProvider>
         </ChemiReleaseProvider>
         </GroupsReleaseProvider>
+        </LocalePackBoundary>
         </LocaleProvider>
       </body>
     </html>

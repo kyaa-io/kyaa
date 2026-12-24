@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), web = path.resolve(here, '../..');
 export async function startHarness(port = 4199) {
-  const server = await createServer({ configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(web, 'node_modules/.vite-live-suggestions'), esbuild: { jsx: 'automatic' },
+  const server = await createServer({ define: { 'process.browser':'false' }, configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(web, 'node_modules/.vite-live-suggestions'), esbuild: { jsx: 'automatic' },
     resolve: { alias: [
       { find: '@/server/seo/public-content', replacement: path.join(here, 'seo.ts') },
       { find: '@', replacement: web },

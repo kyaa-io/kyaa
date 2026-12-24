@@ -6,7 +6,7 @@ import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), web = path.resolve(here, '../..');
 export async function startHarness(port = 4197) {
- const server = await createServer({ configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(web, '../../node_modules/.cache/kyaa-wave-participation-local'), esbuild: { jsx: 'automatic' }, resolve: { alias: [
+ const server = await createServer({ define: { 'process.browser':'false' }, configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(web, '../../node_modules/.cache/kyaa-wave-participation-local'), esbuild: { jsx: 'automatic' }, resolve: { alias: [
   { find: /.*components\/byus-session-provider$/, replacement: path.join(here, 'session.ts') },
   { find: /.*\/use-admin-session$/, replacement: path.join(here, 'admin-session.ts') },
   { find: 'next/navigation', replacement: path.join(here, 'navigation.ts') },

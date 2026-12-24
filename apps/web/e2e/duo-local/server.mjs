@@ -3,7 +3,7 @@ import {createServer} from 'vite';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here=path.dirname(fileURLToPath(import.meta.url)),web=path.resolve(here,'../..'),shared=path.join(here,'../groups-benefits-local');
-const server=await createServer({configFile:false,root:here,publicDir:path.join(web,'public'),cacheDir:path.join(web,'node_modules/.vite-duo'),esbuild:{jsx:'automatic'},define:{'process.env':{}},resolve:{alias:[
+const server=await createServer({configFile:false,root:here,publicDir:path.join(web,'public'),cacheDir:path.join(web,'node_modules/.vite-duo'),esbuild:{jsx:'automatic'},define:{ 'process.browser':'false','process.env':{}},resolve:{alias:[
  {find:/.*features\/auth\/client\/cognito-auth$/,replacement:path.join(shared,'auth.ts')},
  {find:/.*byus-session-provider$/,replacement:path.join(shared,'auth.ts')},
  {find:/.*use-admin-session$/,replacement:path.join(shared,'auth.ts')},
