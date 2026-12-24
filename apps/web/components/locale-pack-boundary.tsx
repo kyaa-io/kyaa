@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Suspense, use, type ComponentType, type ReactNode } from "react";
+import { Component, Suspense, use, type ComponentType, type ReactNode } from "react";
 import type { AppLocale } from "../i18n/locales";
 import type { TranslationLocale } from "../i18n/messages";
 import { loadLocalePack } from "../i18n/pack-loader";
@@ -20,6 +20,13 @@ const packPreloads: Record<TranslationLocale, ComponentType> = {
   fr: dynamic(() => import("../i18n/packs/fr")),
   ru: dynamic(() => import("../i18n/packs/ru")),
 };
+
+/** The preload only helps the first fetch; if its script cannot be fetched, PackGate's own load takes over and the page stays usable. */
+class PreloadFailureGuard extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? null : this.props.children; }
+}
 
 function PackPreload({ locale }: { locale: AppLocale }) {
   const needed = packLocale(locale);
@@ -41,7 +48,7 @@ function PackGate({ locale, children }: { locale: AppLocale; children: ReactNode
 export function LocalePackBoundary({ locale, children }: { locale: AppLocale; children: ReactNode }) {
   return (
     <>
-      <Suspense fallback={null}><PackPreload locale={locale} /></Suspense>
+      <PreloadFailureGuard><Suspense fallback={null}><PackPreload locale={locale} /></Suspense></PreloadFailureGuard>
       <Suspense fallback={null}><PackGate locale={locale}>{children}</PackGate></Suspense>
     </>
   );

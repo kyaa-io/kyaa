@@ -14,6 +14,7 @@ import type { TranslatedMessage, TranslationLocale } from "./messages";
 type Pack = Readonly<Record<string, Readonly<Record<string, string>>>>;
 
 const packs = new Map<TranslationLocale, Pack>();
+const failedPacks = new Set<TranslationLocale>();
 
 /** Catalogs read while their language's pack was missing. Test-only evidence; nothing in the app reads it. */
 export const earlyReads = new Set<string>();
@@ -27,10 +28,15 @@ export function registerPack(locale: TranslationLocale, pack: Pack) {
   packs.set(locale, pack);
 }
 
-/** Servers and tests read the catalogs themselves, so no language ever waits for a pack there. */
+/** A pack that could not be fetched, even after its retry: the page stops waiting for it and shows English (see translate). */
+export function markPackFailed(locale: TranslationLocale) {
+  failedPacks.add(locale);
+}
+
+/** Servers and tests read the catalogs themselves, so no language ever waits for a pack there. A failed pack is no longer waited for. */
 export function isPackReady(locale: AppLocale) {
   const needed = packLocale(locale);
-  return !process.browser || needed === null || packs.has(needed);
+  return !process.browser || needed === null || packs.has(needed) || failedPacks.has(needed);
 }
 
 const translationLocales = ["ja", "zh-Hans", "zh-Hant", "es", "id", "vi", "th", "pt", "fr", "ru"] as const satisfies readonly TranslationLocale[];

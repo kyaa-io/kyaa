@@ -1,6 +1,6 @@
 import type { AppLocale } from "./locales";
 import type { TranslationLocale } from "./messages";
-import { isPackReady, packLocale } from "./pack-registry";
+import { isPackReady, markPackFailed, packLocale } from "./pack-registry";
 
 const packLoaders: Record<TranslationLocale, () => Promise<unknown>> = {
   ja: () => import("./packs/ja"),
@@ -16,13 +16,23 @@ const packLoaders: Record<TranslationLocale, () => Promise<unknown>> = {
 };
 
 const pending = new Map<TranslationLocale, Promise<unknown>>();
+const retryDelayMs = 1000;
 
-/** Loads the pack of a language once; the module registers its text when it runs. */
+async function fetchPack(needed: TranslationLocale) {
+  try {
+    await packLoaders[needed]();
+  } catch {
+    // One more try after a pause. If that fails too the pack is marked failed, so the page shows English instead of asking again on every render.
+    await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+    await packLoaders[needed]().catch(() => markPackFailed(needed));
+  }
+}
+
+/** Loads the pack of a language once; the module registers its text when it runs. Never rejects. */
 export function loadLocalePack(locale: AppLocale): Promise<unknown> {
   const needed = packLocale(locale);
   if (needed === null || isPackReady(locale)) return Promise.resolve();
   let promise = pending.get(needed);
-  // A pack that cannot be fetched leaves the page in English (see translate) rather than an error page; the next switch tries again.
-  if (!promise) pending.set(needed, promise = packLoaders[needed]().catch(() => { pending.delete(needed); }));
+  if (!promise) pending.set(needed, promise = fetchPack(needed));
   return promise;
 }
