@@ -21,7 +21,7 @@ describe("Pencil UI fonts", () => {
     const all = faces();
     for (const weight of ["550", "650", "850"]) {
       const family = all.filter((face) => face.family === `Pretendard UI ${weight}`);
-      expect(family.map((face) => face.url)).toEqual([`/fonts/pencil/PretendardUI${weight}-rest.woff`, `/fonts/pencil/PretendardUI${weight}-core.woff`]);
+      expect(family.map((face) => face.url)).toEqual([`/fonts/pencil/PretendardUI${weight}-rest.woff2`, `/fonts/pencil/PretendardUI${weight}-core.woff2`]);
       expect(statSync(join(root, "public", family[1]!.url)).size).toBeLessThan(400 * 1024);
       // common Korean text ("응원하러 가기") and Latin resolve to core; rest never claims them.
       for (const char of ["응", "원", "하", "러", "가", "기", "A"]) {
