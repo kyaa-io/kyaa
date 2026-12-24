@@ -324,5 +324,13 @@
    ]
   }
  ],
- "allow": []
+ "allow": [
+  {
+   "rule": "touch-size",
+   "screen": "fanpage",
+   "match": "a[data-source-text].title",
+   "reason": "팬페이지 글 제목 링크 높이 43px는 main(bf26715e8)에도 있다. 기준선을 잰 환경에는 글이 없어 빠졌다. 44px로 맞추는 일은 따로 한다(COLOR-SYSTEM-FIX-R2-1224 이 관찰).",
+   "until": "2027-01-08"
+  }
+ ]
 }

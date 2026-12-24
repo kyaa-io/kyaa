@@ -14,7 +14,7 @@
 .amount{max-width:100%;font:700 24px/normal "Pretendard Variable",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .content .detail{min-width:72px;min-height:44px;padding:10px 20px;border-radius:var(--radius-pill);font:800 15px/21px "Pretendard Variable",system-ui,sans-serif}
 .content .empty,.content .error{padding:var(--space-4);border-radius:var(--radius-small);box-shadow:inset 0 0 0 1px var(--color-line);color:var(--color-muted)}
-.content .error{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.content .error{background:var(--color-error-soft);color:var(--color-error)}
 .content .retry,.content .back{width:280px;max-width:100%;min-height:48px;align-self:flex-start}
 .content .retry{border-radius:var(--radius-media);font:400 14px/20px "Pretendard UI 650",system-ui,sans-serif}
 .content .back{border:0;border-radius:var(--radius-pill);background:var(--color-accent);color:white;font:800 15px/21px "Pretendard Variable",system-ui,sans-serif}

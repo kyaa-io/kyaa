@@ -17,14 +17,14 @@
 }
 .status[data-density="compact"] { min-height: 0; }
 .status[data-live-status="scheduled"] {
-  color: #9d174d;
-  background: #fdf2f8;
-  border-color: #fbcfe8;
+  color: var(--color-accent-ink);
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-line);
 }
 .status[data-live-status="live"] {
-  color: #b91c1c;
-  background: #fef2f2;
-  border-color: #fecaca;
+  color: var(--color-live);
+  background: var(--color-error-soft);
+  border-color: var(--color-error-line);
 }
 .dot {
   width: 7px;
@@ -43,6 +43,7 @@
   animation: live-sheen 5s ease-in-out infinite;
 }
 .status[data-live-status="live"] .dot {
+  outline: 0 solid color-mix(in srgb, var(--color-live) 14%, transparent);
   animation: live-pulse 2.4s ease-in-out infinite;
 }
 @keyframes live-sheen {
@@ -50,8 +51,8 @@
   100% { transform: translateX(110%); }
 }
 @keyframes live-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(185 28 28 / 0%); }
-  50% { box-shadow: 0 0 0 4px rgb(185 28 28 / 14%); }
+  0%, 100% { outline-width: 0; }
+  50% { outline-width: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .status[data-live-status="live"] .dot,

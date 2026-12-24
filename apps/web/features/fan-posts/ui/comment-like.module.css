@@ -1,8 +1,8 @@
 .like { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; min-width: 44px; padding: 0 var(--space-2); border: 0; background: transparent; color: inherit; cursor: pointer; }
-.like[aria-pressed="true"] { color: #d92354; }
+.like[aria-pressed="true"] { color: var(--color-accent); }
 .like:disabled { cursor: default; }
 .like svg { transition: transform 0.16s ease; }
-.error { color: #b3261e; font-size: 0.8125rem; }
+.error { color: var(--color-error); font-size: 0.8125rem; }
 @media (prefers-reduced-motion: no-preference) {
   .like:active svg { transform: scale(0.82); }
   .like[aria-pressed="true"] svg { animation: likePop 0.32s cubic-bezier(0.2, 1.6, 0.4, 1); }

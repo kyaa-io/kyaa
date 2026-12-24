@@ -7,7 +7,7 @@
 .primaryButton { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-small); background: var(--campaign-accent); color: white; font: inherit; font-weight: 700; cursor: pointer; }
 .primaryButton:disabled, .rowActions button:disabled { opacity: .5; cursor: wait; }
 .viewerNote, .actionError { margin: 0 0 var(--space-5); padding: 14px 16px; border-radius: 10px; background: var(--overview-soft); color: var(--overview-muted); line-height: 1.6; }
-.actionError { background: var(--color-accent-soft); color: var(--color-accent); }
+.actionError { background: var(--color-error-soft); color: var(--color-error); }
 .landingLink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--campaign-accent); text-decoration: none; }
 .landingLink svg { width: 15px; height: 15px; }
 .empty { margin: 0; padding: var(--space-6) 0; color: var(--overview-muted); line-height: 1.7; }

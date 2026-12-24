@@ -8,7 +8,7 @@ function faceTexture(label: string) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 256;
   const context = canvas.getContext("2d")!;
-  context.fillStyle = "#d11b62";
+  context.fillStyle = "#c2187a";
   context.fillRect(0, 0, 256, 256);
   context.strokeStyle = "#ffffff";
   context.lineWidth = 10;
@@ -45,11 +45,11 @@ export default function StampBurstCanvas({ label, onDone }: { label: string; onD
     scene.add(new THREE.AmbientLight(0xffffff, 1.6));
     const light = new THREE.DirectionalLight(0xffffff, 2.2); light.position.set(2, 6, 4); scene.add(light);
     const texture = faceTexture(label);
-    const side = new THREE.MeshStandardMaterial({ color: 0xad1457, metalness: 0.3, roughness: 0.4 });
+    const side = new THREE.MeshStandardMaterial({ color: 0xa3136a, metalness: 0.3, roughness: 0.4 });
     const face = new THREE.MeshStandardMaterial({ map: texture, metalness: 0.1, roughness: 0.5 });
     const coin = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.22, 64), [side, face, face]);
     scene.add(coin);
-    const ringMaterial = new THREE.MeshBasicMaterial({ color: 0xd11b62, transparent: true, opacity: 0, side: THREE.DoubleSide });
+    const ringMaterial = new THREE.MeshBasicMaterial({ color: 0xc2187a, transparent: true, opacity: 0, side: THREE.DoubleSide });
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.96, 1.08, 64), ringMaterial);
     ring.rotation.x = -Math.PI / 2; ring.position.y = -0.12; scene.add(ring);
     const start = performance.now();

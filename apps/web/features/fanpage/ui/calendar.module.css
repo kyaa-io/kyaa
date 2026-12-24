@@ -17,7 +17,7 @@
 :where(.calendarUpcoming) p { font-size:12px; line-height:var(--fan-body-leading); }
 .calendarUpcoming ol { display:grid; gap:var(--space-1); margin:0; padding:0; list-style:none; }
 .calendarUpcoming li { overflow:hidden; border-radius:10px; background:var(--color-accent-soft); }
-.calendarUpcoming li[data-status="live"] { background:var(--color-accent-soft); }
+.calendarUpcoming li[data-status="live"] { background:var(--color-error-soft); }
 .calendarUpcoming a { display:grid; min-height:52px; grid-template-columns:72px minmax(0,1fr) auto; grid-template-areas:"time title state"; align-items:center; gap:var(--space-2); padding:8px 10px; color:var(--color-ink); text-decoration:none; }
 .calendarUpcoming time { grid-area:time; color:var(--color-muted); font-size:10px; font-weight:var(--fan-item-title-weight); line-height:1.35; font-variant-numeric:tabular-nums; }
 .calendarUpcoming strong { grid-area:title; display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; font-size:12px; font-weight:var(--fan-item-title-weight); line-height:1.35; }
@@ -62,7 +62,7 @@
 .calendarDay { grid-template-rows:1fr 7px; min-height:48px; padding:calc(var(--space-1) + 1px) calc(var(--space-1) / 2) calc(var(--space-1) - 1px); }
 .calendarDay time,.calendarEventDay time { width:32px; height:32px; }
 .calendarEventDay time,.calendarEventDay[data-upcoming="true"] time { background:transparent; color:var(--color-ink); }
-.calendarEventDay[aria-pressed="true"] time { background:var(--fanpage-action-solid,#ce0066); color:#fff; }
+.calendarEventDay[aria-pressed="true"] time { background:var(--fanpage-action-solid,var(--color-accent)); color:#fff; }
 .calendarDay[data-checked-in="true"] time,.calendarEventDay[data-checked-in="true"] time { box-shadow:inset 0 0 0 2px var(--color-success); color:var(--color-success); }
 .calendarEventDay[data-checked-in="true"][aria-pressed="true"] time { color:var(--color-surface); }
 .checkinMark { position:absolute; top:2px; left:calc(50% + var(--space-2) - 1px); display:grid; width:16px; height:16px; place-items:center; border:2px solid var(--color-surface); border-radius:50%; background:var(--color-success); color:var(--color-surface); font-style:normal; }
@@ -71,7 +71,7 @@
 .calendarKey span { display:inline-flex; align-items:center; gap:var(--space-1); }
 .calendarKey i { display:grid; place-items:center; font-style:normal; }
 .calendarKey i[data-key="checkin"] { width:14px; height:14px; border-radius:50%; background:var(--color-success); color:var(--color-surface); }
-.calendarKey i[data-key="live"] { width:6px; height:6px; border-radius:50%; background:#ff0080; }
+.calendarKey i[data-key="live"] { width:6px; height:6px; border-radius:50%; background:var(--color-accent); }
 
 @media (max-width: 389px) {
   .heroCalendar { padding-inline: var(--space-2); }

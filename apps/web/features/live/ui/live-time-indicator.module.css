@@ -25,11 +25,11 @@
 
 /* Shared by compact labels, MY countdowns and the photo-overlay countdown. */
 .emphasis[data-status="scheduled"][data-pulse] {
-  color: #be185d;
+  color: var(--color-accent-ink);
 }
 
 .emphasis[data-status="scheduled"][data-variant="badge"] {
-  border-color: #f5c2d9;
+  border-color: var(--color-accent-line);
   background: #fff1f7;
 }
 
@@ -38,10 +38,10 @@
   align-items: center;
   gap: var(--space-2);
   padding: 5px 10px;
-  border: 1px solid rgb(255 190 221 / 65%);
+  border: 1px solid color-mix(in srgb, var(--color-accent-line) 65%, transparent);
   border-radius: var(--radius-pill);
-  background: rgb(34 12 26 / 82%);
-  color: #ffd0e6;
+  background: color-mix(in srgb, var(--color-ink) 82%, transparent);
+  color: var(--color-accent-line);
   text-shadow: none;
 }
 

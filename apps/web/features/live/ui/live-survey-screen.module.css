@@ -20,7 +20,7 @@
 .intro > div > p { margin: 10px 0 0; color: var(--color-ink); font-size: 15px; line-height: 1.6; }
 .saveStatus { display: inline-flex; min-height: 24px; align-items: center; gap: 6px; margin: 0; color: var(--color-ink); font-size: var(--fan-metadata-size); font-weight: var(--fan-item-title-weight); }
 .saveStatus svg { width: 16px; height: 16px; }
-.saveStatus[data-state="error"] { max-width: 32ch; color: var(--color-accent-ink); text-align: right; }
+.saveStatus[data-state="error"] { max-width: 32ch; color: var(--color-error); text-align: right; }
 
 .questions { display: flex; flex-direction: column; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
 .question { padding: 28px; border: 1px solid var(--color-line-subtle); border-radius: var(--radius-card); box-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink) 5%, transparent), 0 4px 12px color-mix(in srgb, var(--color-ink) 3%, transparent); }
@@ -49,9 +49,9 @@
 .rating input:focus-visible + span { outline: 3px solid var(--color-ink); outline-offset: 3px; }
 .question textarea { display: block; width: 100%; min-height: 144px; box-sizing: border-box; resize: vertical; padding: var(--space-4); border: 1px solid var(--color-line); border-radius: var(--radius-media); color: var(--color-ink); background: var(--color-surface); font: inherit; font-size: 16px; line-height: 1.65; }
 .question textarea::placeholder { color: var(--color-ink); opacity: 1; }
-.question :where(input, textarea)[aria-invalid="true"] + span, .question textarea[aria-invalid="true"] { border-color: var(--color-accent); }
-.fieldError, .submitError { margin: 10px 0 0; color: var(--color-accent-ink); font-size: var(--fan-metadata-size); font-weight: var(--fan-item-title-weight); line-height: var(--fan-body-leading); }
-.errorSummary { margin-bottom: var(--space-5); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-accent); border-radius: var(--radius-media); color: var(--color-accent-ink); font-size: 14px; font-weight: var(--fan-item-title-weight); }
+.question :where(input, textarea)[aria-invalid="true"] + span, .question textarea[aria-invalid="true"] { border-color: var(--color-error); }
+.fieldError, .submitError { margin: 10px 0 0; color: var(--color-error); font-size: var(--fan-metadata-size); font-weight: var(--fan-item-title-weight); line-height: var(--fan-body-leading); }
+.errorSummary { margin-bottom: var(--space-5); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-error); border-radius: var(--radius-media); color: var(--color-error); font-size: 14px; font-weight: var(--fan-item-title-weight); }
 .submitError { margin-top: var(--space-5); text-align: center; }
 
 .conflict { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); margin-bottom: var(--space-6); padding: var(--space-5); border: 1px solid oklch(65% .12 75); border-radius: var(--radius-media); background: oklch(98% .015 75); }

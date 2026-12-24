@@ -62,7 +62,7 @@
 .primary:disabled { color: var(--color-muted); background: var(--color-accent-line); box-shadow: 0 4px 0 var(--color-accent-line); cursor: default; }
 .primary:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 var(--color-accent-ink); }
 .requirement { margin: 0 0 var(--space-4); color: var(--color-muted); font-size: var(--fan-metadata-size); line-height: var(--fan-body-leading); }
-.error { margin-top: var(--space-5); padding: 14px 16px; border: 1px solid var(--color-accent); border-radius: var(--radius-media); color: var(--color-accent-ink); background: var(--color-surface); font-size: 14px; line-height: var(--fan-body-leading); }
+.error { margin-top: var(--space-5); padding: 14px 16px; border: 1px solid var(--color-error); border-radius: var(--radius-media); color: var(--color-error); background: var(--color-surface); font-size: 14px; line-height: var(--fan-body-leading); }
 .error p { margin: 0; }
 .error a { display: inline-flex; min-height: 44px; align-items: center; color: inherit; font-weight: var(--fan-item-title-weight); }
 .complete { width: min(440px, calc(100% - 40px)); margin: 0 auto; padding: 26px 0 max(32px, env(safe-area-inset-bottom)); text-align: center; }
