@@ -135,8 +135,8 @@ function entity(ctx: CanvasRenderingContext2D, art: Art, e: RunEntity, x: number
     const top = Math.round(ground - e.y - e.h - bob);
     ctx.fillStyle = "#2b1a22"; ctx.fillRect(left, top, 14, 16);
     ctx.fillStyle = "#ffffff"; ctx.fillRect(left + 1, top + 1, 12, 14);
-    ctx.fillStyle = "#c2187a"; ctx.fillRect(left + 1, top + 1, 12, 5);
-    ctx.fillStyle = "#f3c2dd"; ctx.fillRect(left + 3, top + 8, 8, 2); ctx.fillRect(left + 3, top + 11, 5, 2);
+    ctx.fillStyle = "#d11b62"; ctx.fillRect(left + 1, top + 1, 12, 5);
+    ctx.fillStyle = "#f4c3d7"; ctx.fillRect(left + 3, top + 8, 8, 2); ctx.fillRect(left + 3, top + 11, 5, 2);
     return;
   }
   const name = e.kind as PropName;
