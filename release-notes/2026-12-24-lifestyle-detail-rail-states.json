@@ -1,0 +1,15 @@
+{
+  "changes": [
+    "아티스트 게시글의 아이템·장소 정보가 PC 화면에서는 오른쪽 열 맨 위 '상세 정보' 카드로 보이고, 그 아래에 최근 공지가 이어져요.",
+    "정보를 불러오는 동안에는 '상세 정보' 자리에 회색 줄이 먼저 보여서, 글이 갑자기 밀리지 않아요.",
+    "간 곳이 두 곳 이상이면 시트 제목이 '간 곳 1/2'로 바뀌고 위쪽 화살표 버튼으로 장소를 넘겨 볼 수 있어요.",
+    "사진 위 장소 이름이 길면 한 줄로 줄여 보여 주고, 아이템과 장소 시트에는 '크리에이터 한마디' 제목이 붙어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/c/leeyoonmi/notices/instagram-2c0d095000dbc2a6",
+  "images": [
+    "release-notes/images/2026-12-24-lifestyle-detail-1440-rail.png",
+    "release-notes/images/2026-12-24-lifestyle-detail-390-photo.png",
+    "release-notes/images/2026-12-24-lifestyle-detail-390-place.png"
+  ]
+}

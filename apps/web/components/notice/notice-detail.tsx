@@ -25,6 +25,7 @@ import { originalContentProps } from "@/i18n/hangul";
 import { NoticeReactions } from "./notice-reactions";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton";
+import { useFanWide } from "@/components/fan-ui/fan-dialog";
 import { DukjilProvider } from "@/features/dukjil/ui/dukjil-provider";
 import { PostItemsProvider, PostItemsSection, usePostItemsInfo } from "@/features/post-items/ui/post-items";
 import { hasPhoto, splitSourceLine } from "@/features/post-items/domain/source-line";
@@ -45,10 +46,14 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, init
   useOpenEarn("notice", detail.state.status === "ready" ? detail.state.data.id : undefined, locale);
   const format = (value: string) => new Intl.DateTimeFormat(locale, { calendar: "gregory", dateStyle: "long", timeStyle: "short", timeZone: "Asia/Seoul", hour12: locale !== "ko" }).format(new Date(value));
   // Official posts only: the items of what the creator wore, ate, used and visited. None (or a failed read) leaves the post as it is.
-  const itemInfo = usePostItemsInfo(slug, noticeSlug, locale);
+  const { info: itemInfo, loading: itemsLoading } = usePostItemsInfo(slug, noticeSlug, locale);
+  const wide = useFanWide();
   const related = recent.state.status === "ready" ? recent.state.data.notices.filter(item => item.slug !== noticeSlug).slice(0, 5) : [];
   const notice = detail.state.status === "ready" ? detail.state.data : detail.state.status === "error" ? null : initialNotice ?? null;
   const body = notice?.body;
+  // 1024+: the details card leads the right column, above the recent notices; narrower, it sits under the post text.
+  const inRail = wide && related.length > 0;
+  const showItemsLoading = itemsLoading && notice?.postType === "artist_post";
   const sourceLine = itemInfo && body ? splitSourceLine(body as never) : null;
   const sourceHref = itemInfo ? itemSourceHref(itemInfo) ?? sourceLine?.href ?? null : null;
   // With items, the address line at the end of the post becomes the "view original" button under the list.
@@ -58,22 +63,25 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, init
     {!notice ? detail.state.status === "error" ? <p role="alert">{copy.unavailable}<FanAction variant="text" onClick={detail.retry}>{copy.retry}</FanAction></p> : <div aria-busy="true"><FanSkeletonStatus locale={locale} /><FanSkeleton width="60%" height={32} /><FanSkeleton shape="block" height={160} /></div> :
       <div className={`${styles.layout} ${related.length ? styles.relatedLayout : ""}`}>
         {/* The post's 번역·원문 button (top of the post) covers the title mark and the body below it. */}
+        <PostItemsProvider info={itemInfo} loading={showItemsLoading} locale={locale} hasPhoto={Boolean(body && hasPhoto(body as never))}>
         <article className={styles.article} data-original-scope="">
-          <PostItemsProvider info={itemInfo} locale={locale} hasPhoto={Boolean(body && hasPhoto(body as never))}>
           <NoticeTranslation title={notice.title} document={shownBody ?? notice.body} locale={locale}>
           <PostDetailHeader kicker={<>{notice.postType === "artist_post" ? officialPostLabel ?? copy.artistPost : copy.notice} · {copy[notice.visibility]}</>} renderTitle={className => <NoticeTitle locale={locale} className={className} />} createdAt={notice.publishedAt} locale={locale}
             translation={<NoticeTranslationControl locale={locale} />} menu={<ContentActions targetType="notice" targetId={notice.id} locale={locale} canBlock={false} onChanged={detail.retry} />} />
           {detail.refreshFailed && <p role="status">{copy.failed}<FanAction variant="text" onClick={detail.retry}>{copy.retry}</FanAction></p>}
           <NoticeBody document={shownBody ?? notice.body} locale={locale} />
           </NoticeTranslation>
-          {itemInfo && <PostItemsSection sourceHref={sourceHref} />}
-          </PostItemsProvider>
+          {!inRail && <PostItemsSection sourceHref={sourceHref} />}
           <DukjilProvider slug={slug} locale={locale}>
           <NoticeReactions slug={slug} noticeSlug={noticeSlug} title={notice.title} locale={locale} />
           <NoticeComments slug={slug} noticeSlug={noticeSlug} locale={locale} welcome={notice.kind === "welcome"} />
           </DukjilProvider>
         </article>
-        {related.length > 0 && <aside className={styles.recent} aria-labelledby="recent-notices"><h2 id="recent-notices">{locale === "ko" ? "최근 공지" : translate(locale, messages.mc51097f53111, "Recent Notices")}</h2>{related.map(item => <Link key={item.id} data-original-scope="" href={`/c/${slug}/notices/${item.slug}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`}><strong {...originalContentProps(item.title, locale)}>{item.title}</strong><small>{originalContentProps(item.title, locale)["data-original-content"] === "" && <><OriginalMark kind="original" locale={locale} bare /> · </>}{format(item.publishedAt)}</small></Link>)}</aside>}
+        {related.length > 0 && <div className={styles.rail} data-details={inRail && (itemInfo || showItemsLoading) ? "" : undefined}>
+          {inRail && <PostItemsSection sourceHref={sourceHref} placement="rail" />}
+          <aside className={styles.recent} aria-labelledby="recent-notices"><h2 id="recent-notices">{locale === "ko" ? "최근 공지" : translate(locale, messages.mc51097f53111, "Recent Notices")}</h2>{related.map(item => <Link key={item.id} data-original-scope="" href={`/c/${slug}/notices/${item.slug}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`}><strong {...originalContentProps(item.title, locale)}>{item.title}</strong><small>{originalContentProps(item.title, locale)["data-original-content"] === "" && <><OriginalMark kind="original" locale={locale} bare /> · </>}{format(item.publishedAt)}</small></Link>)}</aside>
+        </div>}
+        </PostItemsProvider>
       </div>}
   </div>;
 }
