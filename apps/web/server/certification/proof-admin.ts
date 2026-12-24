@@ -7,6 +7,7 @@ import { AuthError } from "../../features/auth/domain/auth-errors";
 import { bearerToken, type AdminSession } from "../admin/admin-session-gate";
 import { boundedJson, correlation, json } from "./certification-http";
 import { createCertificationDependencies } from "./certification-dependencies";
+import { suggestProofKind } from "../../features/passport-proofs/domain/proof-type-hint";
 
 // Admin side of the passport proof flow (contract 7 ADM): review queue, approve / reject / request resubmission, stamp void,
 // and a short-lived signed link to a submitted image (private, pre-masking images included; admin only).
@@ -65,7 +66,7 @@ const voidResultSchema = z.object({
 export const queueRowSchema = z.object({
   id: z.uuid(), status: z.string(), revision: z.number().int(), createdAt: z.string(),
   proofType: z.string(), publishConsent: z.boolean(), amountVisible: z.boolean(),
-  applicantName: z.string().nullish(), creatorName: z.string().nullish(),
+  applicantName: z.string().nullish(), applicantLocale: z.string().nullish(), creatorName: z.string().nullish(),
   duplicateOf: z.array(z.uuid()).default([]), rejectionReason: z.string().nullish(), uploadIds: z.array(z.uuid()).default([]),
   postBody: z.string().nullish(),
 }).loose();
@@ -149,7 +150,9 @@ export const proofAdminRoutes = {
       const status = new URL(request.url).searchParams.get("status") ?? "pending";
       if (!["pending", "in_review", "approved", "rejected", "changes_requested"].includes(status)) return json({ error: { code: "INVALID_STATUS" } }, 400);
       const actor = await admin(request, deps);
-      return json({ submissions: await deps.repository.queue(actor, status) });
+      const rows = await deps.repository.queue(actor, status);
+      // suggestedKind only helps the reviewer see a wrong kind at a glance; it is never a decision.
+      return json({ submissions: rows.map((row) => ({ ...row, suggestedKind: suggestProofKind(row.proofType, row.postBody) })) });
     } catch (e) { return mapError(e); }
   },
   pointReviews: (deps: ProofAdminDependencies) => async (request: Request) => {

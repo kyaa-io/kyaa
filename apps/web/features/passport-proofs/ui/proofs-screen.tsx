@@ -54,6 +54,7 @@ export function ProofHistory({ locale, items, onResubmit }: { locale: AppLocale;
           </div>
           {item.reason ? <p className={styles.reason}><span>{proofsText(locale, "pfReason")}</span> {item.reason}</p> : null}
           {item.status === "changes_requested" ? <FanAction variant="neutral" onClick={() => onResubmit(item)}>{proofsText(locale, "pfResubmit")}</FanAction> : null}
+          {item.status === "rejected" ? <FanAction variant="neutral" onClick={() => document.getElementById("pf-form")?.scrollIntoView({ block: "start" })}>{proofsText(locale, "pfNewSubmit")}</FanAction> : null}
         </li>
       ))}
     </ul>
@@ -158,19 +159,22 @@ export function ProofsScreen({ locale, slug }: Props) {
   // chosen even when the page has no mission of that kind left, and a mission is sent to only when it is of the link's kind, on the
   // link's network if it names one, the link's own mission if it names one, and open to this member. A named mission that left the list
   // (closed) is stood in for by the others that pass the rest, and by none when the link names no kind: its kind is then unknown.
-  // Nothing outside the link is picked; another kind opens when its chip is pressed.
+  // Nothing outside the link is picked; another kind opens when its chip is pressed. With several kinds on offer and no link, none is
+  // preselected: a first kind chosen for the member took membership proofs that were SNS shares (12/24).
   const onLink = !resubmitting && Boolean(linkedType || linkedMission || linkedPlatform) && (chosenType === null || chosenType === linkedType);
   const linkedGone = Boolean(linkedMission) && !missionList.some((item) => item.missionId === linkedMission);
   const linkTargets = !onLink ? null : missionList.filter((item) => (!linkedType || item.proofType === linkedType)
     && (!linkedPlatform || item.platform === linkedPlatform) && (!linkedMission || (linkedGone ? Boolean(linkedType) : item.missionId === linkedMission)));
-  const proofType = (resubmitting?.proofType ?? (linkTargets ? linkedType ?? linkTargets[0]?.proofType : chosenType ?? types[0])) as ProofType | undefined;
+  const proofType = (resubmitting?.proofType ?? (linkTargets ? linkedType ?? linkTargets[0]?.proofType : chosenType ?? (types.length === 1 || types[0] === LIVE_PURCHASE_PROOF ? types[0] : undefined))) as ProofType | undefined;
+  // No kind yet and no link that names one: the member picks first, so nothing below the chips is offered.
+  const awaitingKind = !proofType && !onLink;
   const candidates = linkTargets ?? missionList.filter((item) => item.proofType === proofType);
   const mission = candidates.find((item) => item.submittable) ?? (linkTargets ? undefined : candidates[0]);
   // Why nothing can be sent: the state of a mission the link itself names, never the state of a stand-in.
-  const blocked = resubmitting || mission?.submittable ? null : (!onLink || !linkedGone ? candidates[0]?.unavailableReason : null) ?? "NO_MISSION";
+  const blocked = resubmitting || awaitingKind || mission?.submittable ? null : (!onLink || !linkedGone ? candidates[0]?.unavailableReason : null) ?? "NO_MISSION";
   // An SNS post screenshot fills slot 07 only; it is never shown on the verified board.
   const publishable = proofType !== SNS_POST_PROOF;
-  const canSubmit = !busy && Boolean(mission) && !blocked && picked.length > 0 && covered && (resubmitting || privacy);
+  const canSubmit = !busy && !awaitingKind && Boolean(mission) && !blocked && picked.length > 0 && covered && (resubmitting || privacy);
 
   const submit = async () => {
     if (!mission || !proofType) return;
@@ -220,7 +224,11 @@ export function ProofsScreen({ locale, slug }: Props) {
             </label>
           ))}
         </fieldset>
+        {awaitingKind ? <p className={styles.state} data-proof-pick>{proofsText(locale, "pfPickType")}</p> : null}
+        {!awaitingKind ? (
+        <>
         {proofType ? <p className={styles.body} data-proof-lead>{proofsText(locale, proofType === SNS_POST_PROOF ? "pfLeadSns" : proofType === "membership" ? "pfLeadMembership" : proofType === LIVE_PURCHASE_PROOF ? "pfLeadLive" : "pfLeadPurchase")}</p> : null}
+        {proofType === SNS_POST_PROOF || proofType === "membership" ? <FanAction className={styles.shareLink} variant="text" size="sm" href={`/c/${slug}/certifications?locale=${locale}`}>{proofsText(locale, "pfShareLink")}</FanAction> : null}
         <div className={styles.field}>
           <span className={styles.label}>{proofsText(locale, "pfImages")}</span>
           <p className={styles.notice} role="note" data-proof-privacy-notice>{proofsText(locale, proofType === SNS_POST_PROOF ? "pfMaskNoticeSns" : "pfMaskNotice")}</p>
@@ -257,6 +265,8 @@ export function ProofsScreen({ locale, slug }: Props) {
         <FanAction variant="primary" disabled={!canSubmit} onClick={submit}>
           {busy ? proofsText(locale, "pfSubmitting") : proofsText(locale, resubmitting ? "pfResubmit" : "pfSubmit")}
         </FanAction>
+        </>
+        ) : null}
       </section>
       ) : null}
       <section className={styles.panel} aria-labelledby="pf-history">
