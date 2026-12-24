@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "mkyaaCallbackFailed": {
     "ja": "ログインを完了できませんでした。もう一度お試しください。",
     "zh-Hans": "未能完成登录。请重试。",
@@ -605,3 +606,5 @@ export const messages = {
     "ru": "Подтвердите свою почту."
   }
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("components__login-page") : messagesSource;

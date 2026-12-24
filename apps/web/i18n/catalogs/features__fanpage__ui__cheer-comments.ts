@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "md39fa5353e8c": {
     "ja": "次の応援を投稿するまで少しお待ちください。",
     "zh-Hans": "请稍等片刻再发布一条应援。",
@@ -236,3 +237,5 @@ export const messages = {
 
   }
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__fanpage__ui__cheer-comments") : messagesSource;

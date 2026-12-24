@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "m1dcdb3d77594": {
     "ja": "ログイン後に確認",
     "zh-Hans": "登录后查看",
@@ -14,3 +15,5 @@ export const messages = {
     ru: "Войдите, чтобы посмотреть"
   }
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("components__fan-ui__fan-locked-value") : messagesSource;

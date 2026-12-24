@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "m08ee38c69565": {
     "ja": "皆さん、私のLIVEファンページがkyaaにオープンしました！\n毎週のLIVEスケジュールを確認して、\nいいね💜やチェックインでいろいろな特典を受け取ってください！\n{0}",
     "zh-Hans": "大家好，我的 LIVE 粉丝页面已在 kyaa 上线！\n欢迎查看每周 LIVE 日程，\n记得点赞💜并签到，领取各种权益！\n{0}",
@@ -54,3 +55,5 @@ export const messages = {
 
   }
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__bias__domain__promotion") : messagesSource;

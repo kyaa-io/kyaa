@@ -8,7 +8,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), web = path.resolve(he
 const sessions = new Map();
 const assetId = '11111111-1111-4111-8111-111111111111';
 const media = state => ({ assetId, state, kind: 'image', purpose: 'wave_album', contentType: 'image/jpeg', byteSize: 1000, assetVersion: 1, width: 640, height: 480, durationSeconds: null, failureCode: null, retryAt: null, expiresAt: '2027-01-01T00:00:00Z' });
-const server = await createServer({ configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(tmpdir(), 'byus-wave-media-local-vite'), esbuild: { jsx: 'automatic' }, plugins: [{ name: 'private-media-fixture', configureServer(server) { server.middlewares.use(async (req, res, next) => {
+const server = await createServer({ define: { 'process.browser':'false','process.env':{} }, configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(tmpdir(), 'byus-wave-media-local-vite'), esbuild: { jsx: 'automatic' }, plugins: [{ name: 'private-media-fixture', configureServer(server) { server.middlewares.use(async (req, res, next) => {
  if (!req.url?.startsWith('/api/')) return next();
  const referer = new URL(req.headers.referer ?? 'http://127.0.0.1:4204');
  const key = referer.searchParams.get('run') ?? 'default', scenario = referer.searchParams.get('scenario') ?? 'success';

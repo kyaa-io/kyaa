@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), web = path.resolve(here, '../..');
 export const state = { uploads: [], assets: new Map(), posted: null, fail: false, policy: 'ok', postFail: false };
 export async function startHarness() {
- const server = await createServer({configFile:false,root:here,publicDir:path.join(web,'public'),cacheDir:path.join(web,'test-results/f23-limit-local/vite-cache'),esbuild:{jsx:'automatic'},plugins:[{name:'photo-api',configureServer(server){server.middlewares.use(async(req,res,next)=>{
+ const server = await createServer({ define: { 'process.browser':'false','process.env':{} },configFile:false,root:here,publicDir:path.join(web,'public'),cacheDir:path.join(web,'test-results/f23-limit-local/vite-cache'),esbuild:{jsx:'automatic'},plugins:[{name:'photo-api',configureServer(server){server.middlewares.use(async(req,res,next)=>{
  if(!req.url?.startsWith('/api/')) return next();
  const reply=(status,data)=>{res.statusCode=status;res.setHeader('content-type','application/json');res.end(JSON.stringify(data));};
  try {

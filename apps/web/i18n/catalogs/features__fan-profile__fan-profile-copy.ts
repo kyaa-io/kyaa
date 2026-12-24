@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "profFavorite": {
     "ja": "推し {0}",
     "zh-Hans": "本命 {0}",
@@ -242,3 +243,5 @@ export const messages = {
     "ru": "Преданные фанаты: {0}"
   }
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__fan-profile__fan-profile-copy") : messagesSource;

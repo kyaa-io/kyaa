@@ -13,7 +13,7 @@ export async function startHarness({ port = 4194 } = {}) {
       { find: /^.*\/auth-fallback$/, replacement: path.join(here, "privy.ts") },
     ] },
     server: { host: "127.0.0.1", port, strictPort: true, fs: { allow: [web, path.resolve(web, "../../node_modules")] } },
-    define: { "process.env.NEXT_PUBLIC_APP_URL": JSON.stringify(`http://localhost:${port}`) },
+    define: { 'process.browser':'false', "process.env.NEXT_PUBLIC_APP_URL": JSON.stringify(`http://localhost:${port}`) },
   });
   server.middlewares.use((req, res, next) => {
     if (!req.url?.startsWith("/api/")) return next();

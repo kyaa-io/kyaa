@@ -8,6 +8,7 @@
     "start": "next start",
     "start:e2e": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
+    "i18n:packs": "I18N_PACKS_WRITE=1 vitest run i18n/packs.test.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:qc": "vitest run --config vitest.qc.config.ts",

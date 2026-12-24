@@ -13,7 +13,7 @@ const items = [
  { id: 'v1', kind: 'videos', title: 'Instagram 영상 카드', image: '/images/avatars/star-pink.webp', asset: null, href: 'https://www.instagram.com/p/DfEtowlgX1j/', date: '2026-11-03T00:00:00Z' },
  { id: 'p2', kind: 'photos', title: '두 번째 사진 카드', image: null, asset: { id: '22222222-2222-4222-8222-222222222222', width: 800, height: 450 }, href: '/c/elina/notices/photo-2', date: '2026-10-17T00:00:00Z' },
 ];
-const server = await createServer({ configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(web, 'test-results/f18-card-local/vite-cache'), esbuild: { jsx: 'automatic' }, plugins: [{ name: 'api', configureServer(s) { s.middlewares.use((req, res, next) => {
+const server = await createServer({ define: { 'process.browser':'false','process.env':{} }, configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(web, 'test-results/f18-card-local/vite-cache'), esbuild: { jsx: 'automatic' }, plugins: [{ name: 'api', configureServer(s) { s.middlewares.use((req, res, next) => {
  if (req.url?.startsWith('/__fail')) { globalThis.__fail = req.url.endsWith('=1'); res.end('ok'); return; }
  if (!req.url?.startsWith('/api/')) return next();
  const json = d => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(d)); };

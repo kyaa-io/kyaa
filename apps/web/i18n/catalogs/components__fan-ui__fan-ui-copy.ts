@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "back": { "ja": "戻る", "zh-Hans": "返回", "zh-Hant": "返回", "es": "Atrás", "id": "Kembali", "vi": "Quay lại", "th": "ย้อนกลับ", "pt": "Voltar", "fr": "Retour", "ru": "Назад" },
   "kindFan": {
     "ja": "ファンページ",
@@ -239,3 +240,5 @@ export const messages = {
   "collapse": { "ja": "閉じる", "zh-Hans": "收起", "zh-Hant": "收起", "es": "Ver menos", "id": "Tutup", "vi": "Thu gọn", "th": "ย่อ", "pt": "Ver menos", "fr": "Réduire", "ru": "Свернуть" },
   "showMore": { "ja": "もっと見る", "zh-Hans": "查看更多", "zh-Hant": "查看更多", "es": "Ver más", "id": "Lihat lainnya", "vi": "Xem thêm", "th": "ดูเพิ่ม", "pt": "Ver mais", "fr": "Voir plus", "ru": "Показать ещё" }
 } as const satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("components__fan-ui__fan-ui-copy") : messagesSource;

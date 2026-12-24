@@ -39,7 +39,7 @@ export async function startHarness({ port = 4193 } = {}) {
       { find: /^.*\/auth-fallback$/, replacement: path.join(here, "privy.ts") },
     ] },
     server: { host: "127.0.0.1", port, strictPort: true, fs: { allow: [web, realpathSync(path.resolve(web, "../../node_modules")), realpathSync(path.resolve(web, "../../node_modules/pretendard"))] } },
-    define: { "process.env.NEXT_PUBLIC_APP_URL": JSON.stringify(`http://localhost:${port}`) },
+    define: { 'process.browser':'false', "process.env.NEXT_PUBLIC_APP_URL": JSON.stringify(`http://localhost:${port}`) },
   });
 
   const boundPort = await listenLocal(server);

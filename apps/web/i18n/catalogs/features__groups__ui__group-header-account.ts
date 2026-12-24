@@ -1,7 +1,8 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
 // 5차 계정 메뉴(B2). ko/en은 group-header-account.tsx, 나머지 10개 언어는 여기.
-export const messages = {
+const messagesSource = {
   "accountMenu": {"ja": "アカウントメニュー", "zh-Hans": "账户菜单", "zh-Hant": "帳戶選單", "es": "Menú de cuenta", "id": "Menu akun", "vi": "Menu tài khoản", "th": "เมนูบัญชี", "pt": "Menu da conta", "fr": "Menu du compte", "ru": "Меню аккаунта"},
   "accountPassport": {"ja": "パスポート", "zh-Hans": "护照", "zh-Hant": "護照", "es": "Pasaporte", "id": "Paspor", "vi": "Hộ chiếu", "th": "พาสปอร์ต", "pt": "Passaporte", "fr": "Passeport", "ru": "Паспорт"},
   "accountFriends": {"ja": "友だち・メッセージ", "zh-Hans": "好友·消息", "zh-Hant": "好友·訊息", "es": "Amigos · Mensajes", "id": "Teman · Pesan", "vi": "Bạn bè · Tin nhắn", "th": "เพื่อน · ข้อความ", "pt": "Amigos · Mensagens", "fr": "Amis · Messages", "ru": "Друзья · Сообщения"},
@@ -12,3 +13,5 @@ export const messages = {
   "accountChoose": {"ja": "推しを選ぶ", "zh-Hans": "选择我的最爱", "zh-Hant": "選擇我的最愛", "es": "Elegir favorito", "id": "Pilih favorit", "vi": "Chọn thần tượng", "th": "เลือกคนโปรด", "pt": "Escolher favorito", "fr": "Choisir un favori", "ru": "Выбрать кумира"},
   "accountPoints": {"ja": "ポイント {0}", "zh-Hans": "积分 {0}", "zh-Hant": "點數 {0}", "es": "{0} puntos", "id": "{0} poin", "vi": "{0} điểm", "th": "{0} แต้ม", "pt": "{0} pontos", "fr": "{0} points", "ru": "{0} баллов"}
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__groups__ui__group-header-account") : messagesSource;

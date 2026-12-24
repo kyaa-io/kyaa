@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "me5c736e8c93f": {
     "ja": "結果発表後、自分の応募履歴で当選結果を確認できます。",
     "zh-Hans": "结果公布后，可在我的抽奖记录中查看是否中奖。",
@@ -963,3 +964,5 @@ export const messages = {
 
   }
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__benefit__ui__raffle-entry-panel") : messagesSource;

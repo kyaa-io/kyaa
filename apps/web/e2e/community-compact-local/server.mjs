@@ -15,7 +15,7 @@ export const photos = [
  { file: 'guest-home/elina-card.jpg', width: 1080, height: 1080 },
 ];
 export async function startServer() {
- const server = await createServer({ configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(tmpdir(), 'byus-community-compact-vite'), esbuild: { jsx: 'automatic' }, resolve: { alias: [
+ const server = await createServer({ define: { 'process.browser':'false','process.env':{} }, configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(tmpdir(), 'byus-community-compact-vite'), esbuild: { jsx: 'automatic' }, resolve: { alias: [
   { find: '@/features/auth/client/cognito-auth', replacement: path.join(here, '../community-stamps-local/privy.ts') },
   { find: '@/components/byus-session-provider', replacement: path.join(here, '../translation-local/session.ts') },
   ...['link', 'image', 'navigation'].map(name => ({ find: `next/${name}`, replacement: path.join(here, `../mission-local/next-${name}.${name === 'navigation' ? 'ts' : 'tsx'}`) })),

@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url)), web = path.resolve(here, "../..");
 const app = process.env.U_A_LOCAL_APP ?? "http://localhost:3810";
-const server = await createServer({
+const server = await createServer({ define: { 'process.browser':'false','process.env':{} },
   configFile: false, root: here, publicDir: path.join(web, "public"), cacheDir: path.join(web, "node_modules/.vite-u-a-local"),
   esbuild: { jsx: "automatic" },
   resolve: { alias: [

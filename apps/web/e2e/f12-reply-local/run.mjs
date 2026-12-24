@@ -19,7 +19,7 @@ const alias = [
   { find: '@', replacement: web }, { find: 'server-only', replacement: path.join(here, '../lounge-local/server-only.ts') },
   { find: 'next/navigation', replacement: path.join(here, '../comment-post-local/navigation.ts') },
   { find: 'next/link', replacement: path.join(here, '../mission-local/next-link.tsx') }, { find: 'next/image', replacement: path.join(here, '../mission-local/next-image.tsx') }];
-const server = await createServer({ configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(out, 'vite-' + V), esbuild: { jsx: 'automatic' }, resolve: { alias }, server: { host: '127.0.0.1', port: PORT, strictPort: true, fs: { allow: [root] } } });
+const server = await createServer({ define: { 'process.browser':'false','process.env':{} }, configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(out, 'vite-' + V), esbuild: { jsx: 'automatic' }, resolve: { alias }, server: { host: '127.0.0.1', port: PORT, strictPort: true, fs: { allow: [root] } } });
 await server.listen();
 const A = { nickname: '팬 A', avatarUrl: '/images/avatars/star-pink.webp' };
 const pid = '10000000-0000-4000-8000-000000000001';

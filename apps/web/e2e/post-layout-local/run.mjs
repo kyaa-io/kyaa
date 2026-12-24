@@ -10,7 +10,7 @@ import AxeBuilder from '@axe-core/playwright';
 const here=import.meta.dirname, web=path.resolve(here,'../..'), root=path.resolve(web,'../..');
 const out=process.env.POST_LAYOUT_OUTPUT ?? path.join(root,'work/post-layout');
 await mkdir(out,{recursive:true});
-const server=await createServer({configFile:false,root:here,publicDir:path.join(web,'public'),cacheDir:path.join(out,'vite'),esbuild:{jsx:'automatic'},resolve:{alias:[
+const server=await createServer({ define: { 'process.browser':'false','process.env':{} },configFile:false,root:here,publicDir:path.join(web,'public'),cacheDir:path.join(out,'vite'),esbuild:{jsx:'automatic'},resolve:{alias:[
  {find:'@/features/auth/client/cognito-auth',replacement:path.join(here,'../community-stamps-local/privy.ts')},
  {find:'@/components/byus-session-provider',replacement:path.join(here,'../translation-local/session.ts')},
  {find:'@',replacement:web}, {find:'next/link',replacement:path.join(here,'../mission-local/next-link.tsx')}

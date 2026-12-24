@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "enter": {
     "ja": "入室する",
     "zh-Hans": "进入",
@@ -62,3 +63,5 @@ export const messages = {
     "ru": "Пока нет открытых комнат"
   }
 } as const satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__groups__ui__room-hub-source") : messagesSource;

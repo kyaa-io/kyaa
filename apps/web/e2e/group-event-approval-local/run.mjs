@@ -8,7 +8,7 @@ const { createServer } = await import(createRequire(require.resolve('vitest/pack
 import { chromium } from '@playwright/test';
 const here = import.meta.dirname, web = path.resolve(here, '../..'), root = path.resolve(web, '../..');
 const out = process.argv[2]; await mkdir(out, { recursive: true });
-const server = await createServer({ configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(out, 'vite'), esbuild: { jsx: 'automatic' }, resolve: { alias: [
+const server = await createServer({ define: { 'process.browser':'false','process.env':{} }, configFile: false, root: here, publicDir: path.join(web, 'public'), cacheDir: path.join(out, 'vite'), esbuild: { jsx: 'automatic' }, resolve: { alias: [
   { find: /.*features\/auth\/client\/cognito-auth$/, replacement: path.join(here, '../kyaa-wave-participation-local/privy.ts') },
   { find: /.*byus-session-provider$/, replacement: path.join(here, '../kyaa-wave-participation-local/session.ts') },
   { find: /.*use-admin-session$/, replacement: path.join(here, '../groups-local/admin.ts') },
