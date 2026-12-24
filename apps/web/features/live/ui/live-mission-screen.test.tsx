@@ -10,13 +10,13 @@ let owner="owner-a";
 const getAccessToken=vi.fn(async()=>"token");
 vi.mock("@/features/auth/client/auth-fallback",()=>({usePrivy:()=>({ready:true,authenticated,user:{id:owner},getAccessToken,login:vi.fn()})}));
 beforeEach(()=>{authenticated=true;owner="owner-a";getAccessToken.mockReset().mockResolvedValue("token");vi.unstubAllGlobals();});
-it("keeps a locale-preserving return route for guests without showing a raw slug",()=>{
+it("keeps a locale-preserving return route for guests without showing a raw slug",async()=>{
  authenticated=false;vi.stubGlobal("fetch",vi.fn(async()=>new Response(null,{status:404})));
  render(<LiveMissionScreen slug="test-live" locale="ko"/>);
  expect(screen.getByRole("link",{name:"LIVE로 돌아가기"})).toHaveAttribute("href","/live/test-live?locale=ko");
  expect(screen.getByRole("link",{name:"본문으로 바로가기"})).toHaveAttribute("href","#live-mission-main");
  expect(screen.getByRole("main")).toHaveAttribute("id","live-mission-main");
- expect(screen.getByRole("combobox", { name: "언어 선택, 현재 한국어" })).toHaveValue("ko");
+ expect(await screen.findByRole("combobox", { name: "언어 선택, 현재 한국어" })).toHaveValue("ko");
  expect(screen.queryByText("LIVE · test-live")).not.toBeInTheDocument();
 });
 it("uses the main fan header and shell with the shared language switch and keeps Back to LIVE",()=>{

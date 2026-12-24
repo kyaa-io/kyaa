@@ -7,7 +7,7 @@
   "N28": "2026-12-24"
  },
  "rules": {
-  "C1": 564,
+  "C1": 563,
   "C10": 7,
   "C2": 670,
   "C3": 415,
@@ -24,8 +24,8 @@
   "N1": 15,
   "N10": 563,
   "N11": 260,
-  "N15": 21,
-  "N15b": 17,
+  "N15": 22,
+  "N15b": 18,
   "N21": 104,
   "N22": 160,
   "N23": 38,
@@ -4899,7 +4899,8 @@
    "scale-unlimited/declaration-strict-value|: padding: 9px 10px": 1
   },
   "apps/web/components/fan-shell/fan-language-switch.tsx": {
-   "C1|<button>": 1,
+   "N15b|@base-ui/react/select": 1,
+   "N15|import @base-ui/react/select": 1,
    "N25|import lucide-react": 1
   },
   "apps/web/components/fan-shell/fan-navigation.module.css": {

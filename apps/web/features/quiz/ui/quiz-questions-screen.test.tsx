@@ -70,7 +70,7 @@ describe("FAN-007 quiz questions", () => {
     replace.mockReset();
   });
 
-  it("uses the canonical kyaa wordmark in an accessible home link", () => {
+  it("uses the canonical kyaa wordmark in an accessible home link", async () => {
     privyState = { ready: true, authenticated: false };
     render(<QuizQuestionsScreen locale="ko" slug="kara" />);
 
@@ -80,7 +80,7 @@ describe("FAN-007 quiz questions", () => {
       "src",
       "/images/guest-home/kyaa-wordmark.svg",
     );
-    expect(screen.getAllByRole("banner")[0].querySelectorAll("[data-fan-language-action], [data-language-switch], [aria-label*='언어']").length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.getAllByRole("banner")[0].querySelectorAll("[data-fan-language-action], [data-language-switch], [aria-label*='언어']").length).toBeGreaterThan(0));
   });
 
   it("restores the open server attempt, renders one of exactly three questions, and preserves API option order", async () => {
