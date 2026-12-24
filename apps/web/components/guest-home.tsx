@@ -134,7 +134,7 @@ function HomeThinBanner({ banner, locale, mid }: { banner: HomeBanner | undefine
 }
 /** 홈배너2(외부 광고 칸): 메인 배너 바로 아래, 랭킹 바로 위(위 16px). 등록·공개된 배너가 없거나 읽기에 실패하면 구역도 간격도 그리지 않는다. */
 function HomeMidBanner({ banner, locale }: { banner: HomeBanner | undefined; locale: AppLocale }) {
-  return banner ? <div className={styles.midBanner}><ThinBanner banner={banner} locale={locale} size="mid" /></div> : null;
+  return banner ? <div className={styles.midBanner}><ThinBanner banner={banner} locale={locale} size="home-mid" /></div> : null;
 }
 function StreamHomeMidBanner({ queries, locale }: Pick<StreamingHomeProps, "queries" | "locale">) {
   const result = use(queries.homeSlots);
