@@ -346,8 +346,19 @@
 
 .board.board {
   display: grid;
-  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
   padding: var(--space-5);
+}
+
+/* Everything under the map (code row, the one action or its done state, the notes) sits on the map's centre line:
+   the code row is the 320 the primary button is capped at, so the row, the button and the status line share one left and right edge. */
+.actions {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  text-align: center;
 }
 
 /* The signed-out board the server drew stays dim until the person's own stamps are read. */
@@ -355,19 +366,24 @@
   opacity: 0.4;
 }
 
+/* 310 wide, 312 tall (the 350 of the 450 map, less the 38 the labels start above their centre) down to the seal tops of the bottom row. The bottom row is in the grid flow (not absolute), so a two- or three-line brand
+   name pushes the card's bottom edge down instead of running into the button. The road is drawn on the fixed 310 × 450 map beneath it. */
 .map {
   position: relative;
+  display: grid;
+  grid-template-rows: 312px auto;
+  grid-template-columns: 32.26% 35.48% 32.26%;
   inline-size: 100%;
   max-inline-size: 310px;
-  block-size: 450px;
   margin-inline: auto;
 }
 
 .road {
   position: absolute;
-  inset: 0;
+  inset-block-start: 0;
+  inset-inline: 0;
   inline-size: 100%;
-  block-size: 100%;
+  block-size: 450px;
   overflow: visible;
 }
 
@@ -384,6 +400,7 @@
 }
 
 .slots {
+  display: contents;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -402,12 +419,23 @@
   translate: -50% -38px;
 }
 
-/* Centre points (tokens.md): TOSE 50,350 · F8KE 155,350 · FLENO 260,350 · Le yiel 225,196 · LUNECAVE 85,196 on a 310 × 450 map. */
-.slot[data-slot="0"] { inset-inline-start: 16.13%; inset-block-start: 77.78%; }
-.slot[data-slot="1"] { inset-inline-start: 50%; inset-block-start: 77.78%; }
-.slot[data-slot="2"] { inset-inline-start: 83.87%; inset-block-start: 77.78%; }
-.slot[data-slot="3"] { inset-inline-start: 72.58%; inset-block-start: 43.56%; }
-.slot[data-slot="4"] { inset-inline-start: 27.42%; inset-block-start: 43.56%; }
+/* Centre points (tokens.md): TOSE 50,350 · F8KE 155,350 · FLENO 260,350 · Le yiel 225,196 · LUNECAVE 85,196 on a 310 × 450 map.
+   The upper two stay on those points; the bottom three sit in the grid's second row, whose three columns (32.26 · 35.48 · 32.26 %) are centred on the same 16.13 · 50 · 83.87 %. */
+.slot:is([data-slot="3"], [data-slot="4"]) {
+  grid-area: 1 / 1 / 2 / -1; /* absolute children of a grid take their grid area as the containing block: the percentages below are of the first row */
+  inset-block-start: 62.82%;
+}
+
+.slot[data-slot="3"] { inset-inline-start: 72.58%; }
+.slot[data-slot="4"] { inset-inline-start: 27.42%; }
+
+.slot:is([data-slot="0"], [data-slot="1"], [data-slot="2"]) {
+  position: relative;
+  grid-row: 2;
+  align-self: start;
+  justify-self: center;
+  translate: none;
+}
 
 .seal {
   position: relative;
@@ -476,10 +504,10 @@
 
 .goal {
   inset-inline-start: 50%;
-  inset-block-start: 10.67%;
+  inset-block-start: 0;
   inline-size: 170px;
   gap: var(--space-2);
-  translate: -50% -48px;
+  translate: -50% 0;
   color: var(--color-popup-lime);
 }
 
@@ -551,8 +579,14 @@
   border-radius: var(--radius-media);
 }
 
+.checkIn {
+  inline-size: 100%;
+  max-inline-size: 320px; /* the width FanAction's primary is capped at */
+}
+
 .submit {
   display: grid;
+  justify-items: center;
 }
 
 .status,
@@ -906,23 +940,31 @@
     grid-template-rows: auto 1fr;
   }
 
+  /* The card is stretched to the height of the right column; the map and the actions stay 24 apart and the spare height goes above and below them. */
   .board.board {
     gap: var(--space-6);
+    align-content: center;
     padding: var(--space-6);
   }
 
+  /* 572 × 566: the bottom-row seal tops are at 402 (350 / 450 of 566, less 38), the upper seals' centres 246.6 into it. */
   .map {
     max-inline-size: 572px;
+    grid-template-rows: 402px auto;
+  }
+
+  .road {
     block-size: 566px;
   }
 
-  .goal {
-    inset-block-start: 8.48%;
+  .slot:is([data-slot="3"], [data-slot="4"]) {
+    inset-block-start: 61.34%;
   }
 
   .checkIn {
     display: flex;
     gap: var(--space-2);
+    max-inline-size: none;
   }
 
   .scan {

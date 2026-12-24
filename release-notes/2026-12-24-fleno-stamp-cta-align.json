@@ -1,0 +1,15 @@
+{
+  "changes": [
+    "팝업 스탬프 투어 카드에서 '럭키드로우 응모 완료'·출석하기·로그인 버튼이 카드 왼쪽에 치우쳐 있던 것을 바로잡았어요. 이제 도장판과 같은 가운데 줄에 놓여요.",
+    "'F8KE CHEMICAL CLUB'처럼 이름이 두세 줄이 되어도 '12.24 출석' 줄과 버튼이 붙지 않고, 항상 24px 간격을 둬요.",
+    "버튼 아래 '출석 완료' 같은 안내 줄도 같은 가운데 줄에 맞췄어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/events/popup/fleno-holiday-2026",
+  "images": [
+    "release-notes/images/2026-12-24-fleno-stamp-cta-before-640.png",
+    "release-notes/images/2026-12-24-fleno-stamp-cta-after-640.png",
+    "release-notes/images/2026-12-24-fleno-stamp-cta-after-390.png",
+    "release-notes/images/2026-12-24-fleno-stamp-cta-after-1440.png"
+  ]
+}

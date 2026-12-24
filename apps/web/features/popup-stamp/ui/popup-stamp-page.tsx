@@ -317,19 +317,21 @@ function Tour({ initial, locale, initialCode, auth, synchronizing }: { initial: 
           <SectionHead id="popup-stamps" title={tc.tour} meta={<span className={styles.progress}>{stampsLoading ? "–" : <FanNumber value={stamped} size="xl" locale={locale} />}/{total}</span>} />
           <FanSurface as="div" className={styles.board} data-figma-node="8:2084 3:362" data-floating-dm-avoid="" aria-busy={stampsLoading || undefined} data-stamps-loading={stampsLoading || undefined}>
             <TreeMap booths={tree} complete={complete} copy={tc} total={total} />
-            {complete
-              ? <FanActionStatus leadingIcon={<FanIcon icon={Check} size={16} />}>{copy.entered}</FanActionStatus>
-              : <form className={styles.checkIn} data-guest={guest || undefined} data-figma-node="8:2126 3:427" onSubmit={event => { event.preventDefault(); if (codeValid) void checkIn(code, "code"); }}>
-                  {!guest && <div className={styles.codeRow}>
-                    <CodeBoxes value={code} onChange={setCode} label={copy.code} disabled={!open || !ready} invalid={message?.tone === "error"} />
-                    <FanAction type="button" className={styles.scan} leadingIcon={<FanIcon icon={Camera} size={20} />} disabled={!open || busy} onClick={() => setScanning(true)}>{copy.scan}</FanAction>
-                  </div>}
-                  <div ref={submitRef} className={styles.submit}>
-                    <FanAction variant="primary" fullWidth {...(guest ? { href: loginHref } : { type: "submit" as const, disabled: !open || !codeValid, loading: busy })}>{guest ? copy.login : copy.submit}</FanAction>
-                  </div>
-                </form>}
-            {!open && !complete && <FanText role="meta" as="p">{opensLater ? copy.notOpen(dateTimeLabel(locale, state.startsAt)) : copy.ended}</FanText>}
-            <p role="status" className={message?.tone === "error" ? styles.error : styles.status}><FanText role="meta">{message?.text ?? (stampsLoading ? copy.loading : null)}</FanText></p>
+            <div className={styles.actions}>
+              {complete
+                ? <FanActionStatus leadingIcon={<FanIcon icon={Check} size={16} />}>{copy.entered}</FanActionStatus>
+                : <form className={styles.checkIn} data-guest={guest || undefined} data-figma-node="8:2126 3:427" onSubmit={event => { event.preventDefault(); if (codeValid) void checkIn(code, "code"); }}>
+                    {!guest && <div className={styles.codeRow}>
+                      <CodeBoxes value={code} onChange={setCode} label={copy.code} disabled={!open || !ready} invalid={message?.tone === "error"} />
+                      <FanAction type="button" className={styles.scan} leadingIcon={<FanIcon icon={Camera} size={20} />} disabled={!open || busy} onClick={() => setScanning(true)}>{copy.scan}</FanAction>
+                    </div>}
+                    <div ref={submitRef} className={styles.submit}>
+                      <FanAction variant="primary" fullWidth {...(guest ? { href: loginHref } : { type: "submit" as const, disabled: !open || !codeValid, loading: busy })}>{guest ? copy.login : copy.submit}</FanAction>
+                    </div>
+                  </form>}
+              {!open && !complete && <FanText role="meta" as="p">{opensLater ? copy.notOpen(dateTimeLabel(locale, state.startsAt)) : copy.ended}</FanText>}
+              <p role="status" className={message?.tone === "error" ? styles.error : styles.status}><FanText role="meta">{message?.text ?? (stampsLoading ? copy.loading : null)}</FanText></p>
+            </div>
           </FanSurface>
         </section>
 
