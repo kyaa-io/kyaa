@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { FanAction } from "@/components/fan-ui/fan-action";
-import { adminItemsSchema, ITEM_CATEGORIES, MAX_ITEMS_PER_POST, type ItemCategory } from "@/features/post-items/domain/post-items";
+import { adminItemInputSchema, adminItemsSchema, ITEM_CATEGORIES, MAX_ITEMS_PER_POST, type ItemCategory } from "@/features/post-items/domain/post-items";
 import { noticeItemsEditorCopy } from "@/i18n/catalogs/components__admin__notice-items-editor";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton";
@@ -14,6 +14,19 @@ type Draft = {
 };
 const blank = (): Draft => ({ key: crypto.randomUUID(), category: "fashion", brand: "", name: "", priceBand: "", linkUrl: "", comment: "", region: "", address: "", hours: "", accessNote: "", lat: "", lng: "", isPublic: false, isAd: false, creatorConfirmed: false, creatorConfirmedNote: "" });
 const toNumber = (value: string) => value.trim() === "" ? null : Number(value);
+const placeFields = { region: "", address: "", hours: "", accessNote: "", lat: "", lng: "" } as const;
+const toInput = ({ key: _key, ...item }: Draft) => ({ ...item, lat: toNumber(item.lat), lng: toNumber(item.lng) });
+/** The first row the server would refuse, found with the same schema before anything is sent. */
+function firstProblem(drafts: readonly Draft[]): { row: number; field: "name" | "linkUrl" | "coordinates" | "isPublic" | "other" } | null {
+  for (const [index, draft] of drafts.entries()) {
+    const result = adminItemInputSchema.safeParse(toInput(draft));
+    if (result.success) continue;
+    const path = result.error.issues[0]?.path[0];
+    const field = path === "name" || path === "linkUrl" || path === "isPublic" ? path : path === "lat" || path === "lng" ? "coordinates" : "other";
+    return { row: index + 1, field };
+  }
+  return null;
+}
 
 /** The items of one official post (what the creator wore, ate, used, visited), saved apart from the post text.
  * A row is public only after the creator's confirmation is ticked. A row left out of the list on save is removed. */
@@ -45,10 +58,11 @@ export function NoticeItemsEditor({ celebrityId, noticeId, apiBase, canEdit, loc
   const patch = (key: string, change: Partial<Draft>) => setDrafts(list => list.map(item => item.key === key ? { ...item, ...change, ...(change.creatorConfirmed === false ? { isPublic: false } : {}) } : item));
   const move = (index: number, by: -1 | 1) => setDrafts(list => { const next = [...list], target = index + by; if (target < 0 || target >= next.length) return list; [next[index], next[target]] = [next[target], next[index]]; return next; });
   const save = async () => {
+    const problem = firstProblem(drafts);
+    if (problem) { setMessage({ error: true, text: t("itemNumber").replace("{n}", String(problem.row)) + t(`problem_${problem.field}`) }); return; }
     setSaving(true); setMessage(null);
     try {
-      const items = drafts.map(({ key: _key, ...item }) => ({ ...item, lat: toNumber(item.lat), lng: toNumber(item.lng) }));
-      const data = await request("PUT", { items });
+      const data = await request("PUT", { items: drafts.map(toInput) });
       setDrafts(fromServer(data.items));
       setMessage({ error: false, text: t("saved") });
     } catch { setMessage({ error: true, text: t("saveFailed") }); }
@@ -63,8 +77,17 @@ export function NoticeItemsEditor({ celebrityId, noticeId, apiBase, canEdit, loc
       {drafts.length === 0 && <p>{t("empty")}</p>}
       <ol className={styles.list}>
         {drafts.map((item, index) => <li key={item.key} className={styles.row}>
+          <div className={styles.head}>
+            <strong>{index + 1}. {label[item.category]}{item.name.trim() && ` · ${item.name.trim()}`}</strong>
+            <span>{item.isPublic ? t("public") : t("private")}{item.isAd && ` · ${t("ad")}`}</span>
+            {canEdit && <div className={styles.rowActions}>
+              <FanAction variant="neutral" size="sm" disabled={index === 0} onClick={() => move(index, -1)}>{t("up")}</FanAction>
+              <FanAction variant="neutral" size="sm" disabled={index === drafts.length - 1} onClick={() => move(index, 1)}>{t("down")}</FanAction>
+              <FanAction variant="neutral" size="sm" onClick={() => setDrafts(list => list.filter(entry => entry.key !== item.key))}>{t("remove")}</FanAction>
+            </div>}
+          </div>
           <div className={styles.grid}>
-            <label><span>{t("kind")}</span><select disabled={!canEdit} value={item.category} onChange={event => patch(item.key, { category: event.target.value as ItemCategory })}>{ITEM_CATEGORIES.map(value => <option key={value} value={value}>{label[value]}</option>)}</select></label>
+            <label><span>{t("kind")}</span><select disabled={!canEdit} value={item.category} onChange={event => patch(item.key, { category: event.target.value as ItemCategory, ...(event.target.value === "place" ? {} : placeFields) })}>{ITEM_CATEGORIES.map(value => <option key={value} value={value}>{label[value]}</option>)}</select></label>
             <label><span>{item.category === "place" ? t("placeName") : t("productName")}</span><input disabled={!canEdit} required maxLength={120} value={item.name} onChange={event => patch(item.key, { name: event.target.value })} /></label>
             <label><span>{t("brand")}</span><input disabled={!canEdit} maxLength={80} value={item.brand} onChange={event => patch(item.key, { brand: event.target.value })} /></label>
             <label><span>{t("price")}</span><input disabled={!canEdit} maxLength={40} value={item.priceBand} onChange={event => patch(item.key, { priceBand: event.target.value })} /></label>
@@ -85,11 +108,6 @@ export function NoticeItemsEditor({ celebrityId, noticeId, apiBase, canEdit, loc
             <label className={styles.check}><input type="checkbox" disabled={!canEdit || !item.creatorConfirmed} checked={item.isPublic} onChange={event => patch(item.key, { isPublic: event.target.checked })} />{t("public")}</label>
             <label className={styles.check}><input type="checkbox" disabled={!canEdit} checked={item.isAd} onChange={event => patch(item.key, { isAd: event.target.checked })} />{t("ad")}</label>
           </div>
-          {canEdit && <div className={styles.rowActions}>
-            <FanAction variant="neutral" size="sm" disabled={index === 0} onClick={() => move(index, -1)}>{t("up")}</FanAction>
-            <FanAction variant="neutral" size="sm" disabled={index === drafts.length - 1} onClick={() => move(index, 1)}>{t("down")}</FanAction>
-            <FanAction variant="neutral" size="sm" onClick={() => setDrafts(list => list.filter(entry => entry.key !== item.key))}>{t("remove")}</FanAction>
-          </div>}
         </li>)}
       </ol>
       {message && <p role={message.error ? "alert" : "status"}>{message.text}</p>}
