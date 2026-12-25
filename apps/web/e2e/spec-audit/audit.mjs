@@ -120,6 +120,16 @@ async function main() {
         return void skipped.push({ ...tag, why: loginRedirect ? (state === "guest" ? "로그인 필요(비회원은 로그인 화면으로 이동)" : "회원 세션이 로그인 화면으로 이동(상태 파일 만료?)") : `다른 화면으로 이동: ${finalPath}` });
       }
       await settlePage(page);
+      // 회원 상태인데 머리에 비회원 로그인 버튼이 보이면 그 순간 세션이 풀린 것이다(2026-12-25 회차에서 1440 회원 8화면이 로그인 화면·비회원 머리로 재져 늘어난 위반 8건으로 잡혔다).
+      // 비회원 화면을 회원 결과로 남기지 않도록 다시 열어 보고, 그래도 비회원이면 건너뜀으로 남긴다.
+      if (state === "member") {
+        const guestChrome = () => page.evaluate(() => !!document.querySelector('header [class*="guestLogin"]'));
+        for (let again = 0; again < 2 && (await guestChrome()); again++) {
+          await page.reload({ waitUntil: "load", timeout: 45000 });
+          await settlePage(page);
+        }
+        if (await guestChrome()) return void skipped.push({ ...tag, why: "회원 세션이 풀려 비회원 머리로 보임(상태 파일 만료? 다시 열어도 같음)" });
+      }
       for (const h of await page.evaluate(() => [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")))) {
         if (h && h.startsWith("/") && !h.startsWith("//")) links.add(h.split("#")[0].split("?")[0]);
       }
