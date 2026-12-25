@@ -1,8 +1,8 @@
 import { TextEncoder as NodeTextEncoder } from "node:util";
 import { beforeAll, expect, it, vi } from "vitest";
-import { generateKeyPair, SignJWT } from "jose";
+import { errors, generateKeyPair, SignJWT } from "jose";
 vi.mock("server-only",()=>({}));
-import { createCognitoVerifier, COGNITO_TOKEN_PREFIX, isCognitoToken } from "./verifier";
+import { CognitoKeysUnavailable, createCognitoVerifier, COGNITO_TOKEN_PREFIX, isCognitoToken } from "./verifier";
 const issuer="https://cognito-idp.ap-northeast-2.amazonaws.com/ap-northeast-2_pool",clientId="client";
 let privateKey:CryptoKey,publicKey:CryptoKey;
 beforeAll(async()=>{Object.defineProperty(globalThis,"Uint8Array",{configurable:true,value:new NodeTextEncoder().encode("").constructor});({privateKey,publicKey}=await generateKeyPair("RS256"));});
@@ -30,4 +30,11 @@ it("rejects expired, unsigned, tampered and wrong-algorithm tokens",async()=>{
 it("maps the pool's Kakao OIDC provider to the Kakao issuer and subject",async()=>{
  const jwt=await token({token_use:"id",aud:clientId,email:"fan@example.test",email_verified:true,identities:[{providerName:"Kakao",userId:"4000000001",primary:true}]});
  await expect(createCognitoVerifier({issuer,clientId},async()=>publicKey)(jwt,"id")).resolves.toMatchObject({provider:{name:"kakao",issuer:"https://kauth.kakao.com",subject:"4000000001"}});
+});
+it("keeps a key-set outage apart from a bad token: only the token's own failure is a 401",async()=>{
+ const jwt=await token();
+ for(const failure of [new errors.JWKSTimeout(),new errors.JWKSInvalid("bad"),new errors.JOSEError("Expected 200 OK from the JSON Web Key Set HTTP response"),new TypeError("fetch failed")]){
+  await expect(createCognitoVerifier({issuer,clientId},async()=>{throw failure;})(jwt)).rejects.toBeInstanceOf(CognitoKeysUnavailable);
+ }
+ await expect(createCognitoVerifier({issuer,clientId},async()=>{throw new errors.JWKSNoMatchingKey();})(jwt)).rejects.toMatchObject({status:401});
 });
