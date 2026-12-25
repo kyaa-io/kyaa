@@ -6,7 +6,7 @@ import { AuthError } from "../../../features/auth/domain/auth-errors";
 import { preferredLocaleSchema } from "../../../features/profile/domain/preferred-locale";
 import { identityDatabase, type IdentityRpc } from "./identity-repository";
 import type { CognitoConfig } from "./config";
-import { createCognitoVerifier, cognitoDenied } from "./verifier";
+import { CognitoKeysUnavailable, createCognitoVerifier, cognitoDenied } from "./verifier";
 
 export const SESSION_COOKIE = "__Host-kyaa-cognito";
 export const FLOW_COOKIE = "__Host-kyaa-cognito-flow";
@@ -96,6 +96,47 @@ export async function tokenRequest(config: CognitoConfig, parameters: URLSearchP
   try { return z.object({ access_token: z.string().max(16_384), id_token: z.string().max(16_384), refresh_token: z.string().max(16_384).optional(), expires_in: z.number().int().positive().max(86400) }).parse(await response.json()); }
   catch { throw new CognitoTokenUnavailable(); }
 }
+// Requests that find the same session expired at the same moment (one page, several tabs) share one refresh instead of
+// each calling Cognito and rewriting the row. Per server process; the entry lives only while the refresh runs.
+const refreshing = new Map<string, Promise<BrowserSession>>();
+function refreshOnce(key: string, session: BrowserSession, config: CognitoConfig, db: IdentityRpc): Promise<BrowserSession> {
+  const tokenHash = digest(key);
+  let running = refreshing.get(tokenHash);
+  if (!running) {
+    running = refreshSession(key, session, config, db).finally(() => refreshing.delete(tokenHash));
+    refreshing.set(tokenHash, running);
+  }
+  // Each caller owns its copy: callers may change the session they get back.
+  return running.then(value => structuredClone(value));
+}
+async function refreshSession(key: string, session: BrowserSession, config: CognitoConfig, db: IdentityRpc): Promise<BrowserSession> {
+  const stages = { tokenMs: 0, verifyMs: 0, writeMs: 0 };
+  const started = performance.now();
+  let outcome = "ok";
+  try {
+    let mark = performance.now();
+    const tokens = await tokenRequest(config, new URLSearchParams({ grant_type: "refresh_token", client_id: config.clientId, refresh_token: session.refreshToken })).catch(async error => {
+      if (error instanceof AuthError && error.status === 401) await revokeSession(key, config, db);
+      throw error;
+    });
+    stages.tokenMs = Math.round(performance.now() - mark); mark = performance.now();
+    const verify = createCognitoVerifier(config);
+    const [access, id] = await Promise.all([verify(tokens.access_token), verify(tokens.id_token, "id")]);
+    if (access.subject !== session.subject || id.subject !== session.subject) throw cognitoDenied();
+    stages.verifyMs = Math.round(performance.now() - mark); mark = performance.now();
+    const refreshed: BrowserSession = { ...session, accessToken: tokens.access_token, idToken: tokens.id_token,
+      refreshToken: tokens.refresh_token ?? session.refreshToken, expiresAt: Date.now() + tokens.expires_in * 1000 };
+    await writeSession(key, refreshed, config, db);
+    stages.writeMs = Math.round(performance.now() - mark);
+    return refreshed;
+  } catch (error) {
+    outcome = error instanceof AuthError ? `denied_${error.status}` : error instanceof CognitoTokenUnavailable ? "token_unavailable" : error instanceof CognitoKeysUnavailable ? "keys_unavailable" : "error";
+    throw error;
+  } finally {
+    // Stage times only: no token, cookie or member value is logged.
+    console.info(JSON.stringify({ event: "cognito_refresh", outcome, totalMs: Math.round(performance.now() - started), ...stages }));
+  }
+}
 export async function readSession(request: Request, config: CognitoConfig, db = identityDatabase()): Promise<{ key: string; session: BrowserSession }> {
   const key = readCookie(request, SESSION_COOKIE);
   if (!key || key.length !== 43) throw cognitoDenied();
@@ -103,19 +144,7 @@ export async function readSession(request: Request, config: CognitoConfig, db = 
   if (typeof encrypted !== "string") throw cognitoDenied();
   const session = sessionSchema.parse(unseal(encrypted, config.cookieSecret));
   if (session.sessionExpiresAt <= Date.now()) throw cognitoDenied();
-  if (session.expiresAt <= Date.now() + 60_000) {
-    const tokens = await tokenRequest(config, new URLSearchParams({ grant_type: "refresh_token", client_id: config.clientId, refresh_token: session.refreshToken })).catch(async error => {
-      if (error instanceof AuthError && error.status === 401) await revokeSession(key, config, db);
-      throw error;
-    });
-    const verify = createCognitoVerifier(config);
-    const [access, id] = await Promise.all([verify(tokens.access_token), verify(tokens.id_token, "id")]);
-    if (access.subject !== session.subject || id.subject !== session.subject) throw cognitoDenied();
-    session.accessToken = tokens.access_token; session.idToken = tokens.id_token;
-    session.refreshToken = tokens.refresh_token ?? session.refreshToken;
-    session.expiresAt = Date.now() + tokens.expires_in * 1000;
-    await writeSession(key, session, config, db);
-  }
+  if (session.expiresAt <= Date.now() + 60_000) return { key, session: await refreshOnce(key, session, config, db) };
   return { key, session };
 }
 /** The access token of the request's session as it is, for a server-drawn page. It never refreshes, writes or revokes:
