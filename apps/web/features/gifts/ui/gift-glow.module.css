@@ -1,6 +1,6 @@
 /* 안 읽은 선물의 빛(DESIGN.md "선물 안 읽음 빛" 예외). 래스터 애셋 2장을 opacity·transform으로만 움직인다.
    등장 400ms + 띠 500ms(100ms 뒤 시작) → 숨쉬기 2.4s × 3 · 띠 4s 간격 × 3 → 약 12초 뒤 정지한 빛(.85)만 남는다. 무한 반복 없음. */
-.icon { position: relative; display: inline-grid; flex: none; place-items: center; width: 24px; height: 24px; }
+.icon { position: relative; display: inline-grid; flex: none; place-items: center; }
 .icon > svg { position: relative; z-index: 1; }
 .clip, .forcedDot { z-index: 1; }
 .halo, .clip, .forcedDot { position: absolute; pointer-events: none; }

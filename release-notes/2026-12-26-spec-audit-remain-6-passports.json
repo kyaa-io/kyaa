@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "패스포트 카드의 스탬프 수를 큰 숫자(1)와 작은 분모(/9)로 바꿔 글자 크기 단계에 맞췄어요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/passports",
+  "images": [
+    "release-notes/images/spec-audit-remain-6-passports-390.png"
+  ]
+}

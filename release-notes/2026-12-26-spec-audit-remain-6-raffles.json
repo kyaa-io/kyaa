@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "응모 결과 카드의 상태 아이콘이 제목 줄과 같은 높이에 서고, 아이콘과 제목 사이 간격이 일정해졌어요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/my/raffles",
+  "images": [
+    "release-notes/images/spec-audit-remain-6-raffles-390.png"
+  ]
+}

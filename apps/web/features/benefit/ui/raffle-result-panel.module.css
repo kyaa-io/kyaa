@@ -6,12 +6,12 @@
   background: var(--color-accent-soft);
 }
 .eyebrow { color: var(--color-ink); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.status { display: flex; gap: 14px; margin-top: 14px; }
+.status { display: flex; gap: var(--space-3); margin-top: 14px; }
 .status > span { width: 40px; height: 40px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent-ink); }
 .status > span svg { width: 21px; height: 21px; }
-.status h2 { margin: 0; font-size: var(--fan-heading-size); font-weight: var(--fan-heading-weight); line-height: var(--fan-heading-leading); letter-spacing: -.03em; }
+.status h2 { display: flex; align-items: center; min-height: var(--space-10); margin: 0; font-size: var(--fan-heading-size); font-weight: var(--fan-heading-weight); line-height: var(--fan-heading-leading); letter-spacing: -.03em; }
 @media (min-width: 768px) { .status h2 { font-size: var(--fan-heading-size-wide); } }
-.status p { margin: 7px 0 0; color: var(--color-ink); line-height: 1.55; }
+.status p { margin: 0; color: var(--color-ink); line-height: 1.55; }
 .revealPanel { padding: 0; overflow: hidden; container-type: inline-size; background: var(--color-surface); }
 .revealPanel .actions { margin: var(--space-5) 0 var(--space-6); }
 .revealPanel .actions > * { width: 100%; }
