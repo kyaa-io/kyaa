@@ -2,13 +2,12 @@ select current_database()='byus_clean' as is_disposable_clean_db \gset
 \if :is_disposable_clean_db
 begin;
 
--- Sample values only. Three new applications, oldest first.
-select public.submit_wave_volunteer_application('a1000000-0000-4000-8000-000000000001','ko','첫째 시험','+821000000001','alert1@example.com','시험 소속 1',true,true,repeat('1',64),repeat('a',64),30000);
-select public.submit_wave_volunteer_application('a1000000-0000-4000-8000-000000000002','ko','둘째 시험','+821000000002','alert2@example.com','시험 소속 2',false,true,repeat('2',64),repeat('b',64));
-select public.submit_wave_volunteer_application('a1000000-0000-4000-8000-000000000003','en','Third Test','+821000000003','alert3@example.com','Test Org 3',true,true,repeat('3',64),repeat('c',64),50000);
-update public.wave_volunteer_applications set created_at=now()-interval '3 minutes' where id='a1000000-0000-4000-8000-000000000001';
-update public.wave_volunteer_applications set created_at=now()-interval '2 minutes' where id='a1000000-0000-4000-8000-000000000002';
-update public.wave_volunteer_applications set created_at=now()-interval '1 minute' where id='a1000000-0000-4000-8000-000000000003';
+-- Sample values only. Three new applications, oldest first. They go straight into the table: the submit function
+-- stops taking applications at 2026-12-26 00:00 KST, and this test is about the alert state, not about submitting.
+insert into public.wave_volunteer_applications(id,locale,name,phone_e164,email_normalized,affiliation,sponsor_intent,sponsor_amount,ip_hash,payload_hash,created_at) values
+  ('a1000000-0000-4000-8000-000000000001','ko','첫째 시험','+821000000001','alert1@example.com','시험 소속 1',true,30000,repeat('1',64),repeat('a',64),now()-interval '3 minutes'),
+  ('a1000000-0000-4000-8000-000000000002','ko','둘째 시험','+821000000002','alert2@example.com','시험 소속 2',false,null,repeat('2',64),repeat('b',64),now()-interval '2 minutes'),
+  ('a1000000-0000-4000-8000-000000000003','en','Third Test','+821000000003','alert3@example.com','Test Org 3',true,50000,repeat('3',64),repeat('c',64),now()-interval '1 minute');
 
 do $$
 declare claimed jsonb; again jsonb; ok boolean;
@@ -67,6 +66,26 @@ begin
   if not has_function_privilege('service_role','public.claim_wave_volunteer_telegram_alerts(integer)','execute')
     or not has_function_privilege('service_role','public.finish_wave_volunteer_telegram_alert(uuid)','execute')
   then raise exception 'service_role must run the alert functions'; end if;
+end$$;
+
+-- The submit function follows the window: a new application starts unsent while it is open, and is refused with
+-- VOLUNTEER_CLOSED once it has closed. Either way this test reads the same clock as the function, so it never goes stale.
+do $$
+declare opened boolean:=public.wave_volunteer_applications_open();
+begin
+  if opened then
+    perform public.submit_wave_volunteer_application('a1000000-0000-4000-8000-0000000000a1','ko','열린 시험','+821000000004','alert4@example.com','시험 소속 4',false,true,repeat('4',64),repeat('d',64));
+    if not exists(select 1 from public.wave_volunteer_applications where id='a1000000-0000-4000-8000-0000000000a1')
+      or (select telegram_notified_at from public.wave_volunteer_applications where id='a1000000-0000-4000-8000-0000000000a1') is not null
+    then raise exception 'an application taken while open must start unsent'; end if;
+  else
+    begin
+      perform public.submit_wave_volunteer_application('a1000000-0000-4000-8000-0000000000a1','ko','닫힌 시험','+821000000004','alert4@example.com','시험 소속 4',false,true,repeat('4',64),repeat('d',64));
+      raise exception 'submit must be closed after the window';
+    exception when others then if sqlerrm<>'VOLUNTEER_CLOSED' then raise; end if; end;
+    if exists(select 1 from public.wave_volunteer_applications where id='a1000000-0000-4000-8000-0000000000a1')
+    then raise exception 'a refused application must not be stored'; end if;
+  end if;
 end$$;
 
 rollback;

@@ -79,18 +79,18 @@ begin
   select * from jsonb_populate_record(null::public.benefits,benefit_template||jsonb_build_object(
     'id',benefit1,'slug','creator-raffle-ticket-one','celebrity_id',creator,
     'publication_status','published','published_at',clock_timestamp(),'archived_at',null,
-    'claim_opens_at','2026-09-01T00:00:00Z','claim_closes_at','2027-01-01T00:00:00Z'));
+    'claim_opens_at','2026-09-01T00:00:00Z','claim_closes_at','2099-01-01T00:00:00Z'));
   insert into public.benefits
   select * from jsonb_populate_record(null::public.benefits,benefit_template||jsonb_build_object(
     'id',benefit2,'slug','creator-raffle-ticket-two','celebrity_id',creator,
     'allocation_mode','application_selection',
     'publication_status','published','published_at',clock_timestamp(),'archived_at',null,
-    'claim_opens_at','2026-09-01T00:00:00Z','claim_closes_at','2027-01-01T00:00:00Z'));
+    'claim_opens_at','2026-09-01T00:00:00Z','claim_closes_at','2099-01-01T00:00:00Z'));
   insert into public.benefits
   select * from jsonb_populate_record(null::public.benefits,benefit_template||jsonb_build_object(
     'id',wrong_benefit,'slug','creator-raffle-wrong-owner','celebrity_id',other_creator,
     'publication_status','published','published_at',clock_timestamp(),'archived_at',null,
-    'claim_opens_at','2026-09-01T00:00:00Z','claim_closes_at','2027-01-01T00:00:00Z'));
+    'claim_opens_at','2026-09-01T00:00:00Z','claim_closes_at','2099-01-01T00:00:00Z'));
   insert into public.benefit_localizations(benefit_id,locale,title,summary,eligibility_label,delivery_label) values
     (benefit1,'ko','Creator ticket one','summary','verified fan','shipping'),
     (benefit1,'en','Creator ticket one','summary','verified fan','shipping'),
@@ -302,7 +302,7 @@ begin
     'id',legacy_benefit,'slug','creator-raffle-legacy-live','celebrity_id',legacy_creator,
     'allocation_mode','application_selection',
     'publication_status','published','published_at',clock_timestamp(),'archived_at',null,
-    'claim_opens_at','2026-09-01T00:00:00Z','claim_closes_at','2027-01-01T00:00:00Z'));
+    'claim_opens_at','2026-09-01T00:00:00Z','claim_closes_at','2099-01-01T00:00:00Z'));
   insert into public.benefit_localizations(benefit_id,locale,title,summary,eligibility_label,delivery_label) values
     (legacy_benefit,'ko','Legacy LIVE raffle','summary','LIVE fan','digital'),
     (legacy_benefit,'en','Legacy LIVE raffle','summary','LIVE fan','digital');
