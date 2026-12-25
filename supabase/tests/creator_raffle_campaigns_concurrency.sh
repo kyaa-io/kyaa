@@ -27,7 +27,7 @@ select * from jsonb_populate_record(null::public.benefits,(select to_jsonb(b) fr
   ||jsonb_build_object('id','e2000000-0000-4000-8000-000000000001','slug','creator-raffle-lock-benefit',
     'celebrity_id',:'owner_id','publication_status','draft',
     'published_at',null,'archived_at',null,'claim_opens_at','2026-09-01T00:00:00Z',
-    'claim_closes_at','2027-01-01T00:00:00Z'));
+    'claim_closes_at','2099-01-01T00:00:00Z'));
 insert into public.live_benefit_campaigns(
   id,live_event_id,celebrity_id,entry_opens_at,entry_closes_at,actor_app_user_id,actor_admin_allowlist_id
 ) values(
