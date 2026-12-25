@@ -3,7 +3,8 @@
 -- not have it. The definition below is production's pg_get_functiondef output on 2026-12-26, byte for byte (sha256 of the
 -- definition 0ec0c03beb00e2bd73b6ad7e7662da7bf96f19bcc28a66d2182257a53c01f5e1); in production this replaces it with itself.
 -- Execute stays with the owner and kyaa_growth_reporter, as in production. A database without that role skips the grant.
--- Order: either way. Rollback: drop function public.kyaa_daily_growth_report(timestamp with time zone).
+-- Order: either way. Rollback: none in production, where the function predates this file and the growth report Lambda
+-- calls it; elsewhere drop function public.kyaa_daily_growth_report(timestamp with time zone).
 begin;
 set local lock_timeout = '5s';
 
