@@ -13,6 +13,15 @@ import { loadSeoCreator, loadSeoRaffles } from "@/server/seo/public-content";
 import { loadBrandPage } from "./brands/load-brand-page";
 
 const CHZZK_POST_ID = /^[1-9]\d{0,14}$/;
+/** How long the first byte waits for CHZZK to say whether a post exists; after that the page, inside the loading screen, finds out. */
+const CHZZK_LOOKUP_LIMIT_MS = 1_500;
+
+/** The post; null when CHZZK says there is none; undefined when CHZZK could not be asked (outage or too slow). */
+async function lookupChzzkPost(postId: string, channelId: string) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooSlow = new Promise<undefined>((resolve) => { timer = setTimeout(resolve, CHZZK_LOOKUP_LIMIT_MS, undefined); });
+  try { return await Promise.race([readChzzkPostOnce(postId, channelId).catch(() => undefined), tooSlow]); } finally { clearTimeout(timer); }
+}
 
 /**
  * loading.tsx puts every page below this segment in a Suspense boundary, and a notFound() thrown inside it comes after the first
@@ -35,8 +44,8 @@ async function requireExistingTarget(slug: string) {
     if (!CHZZK_POST_ID.test(postId)) notFound();
     const channelId = creator && chzzkChannelId(creator.socialLinks);
     if (creator && !channelId) notFound();
-    // The wave fan page reads its post in the browser, so there is nothing to look up here. A CHZZK outage is the page's to report.
-    if (channelId && slug !== WAVE_FANPAGE_SLUG && (await readChzzkPostOnce(postId, channelId).catch(() => undefined)) === null) notFound();
+    // The wave fan page reads its post in the browser, so there is nothing to look up here. An outage or a slow CHZZK is the page's to report.
+    if (channelId && slug !== WAVE_FANPAGE_SLUG && (await lookupChzzkPost(postId, channelId)) === null) notFound();
   }
   if (section === "brands") {
     // loadBrandPage ends in notFound() itself for a creator without brands; any other failure is the page's to report.

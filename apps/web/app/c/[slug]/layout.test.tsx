@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ path: "/c/elina", locale: "ko", creators: new Set<string>(), raffles: [] as string[], brands: [] as string[] | null, channel: true, failCreator: false, failRaffles: false, creatorCalls: 0, posts: new Set<string>(), failPost: false, postCalls: [] as string[] }));
+const state = vi.hoisted(() => ({ path: "/c/elina", locale: "ko", creators: new Set<string>(), raffles: [] as string[], brands: [] as string[] | null, channel: true, failCreator: false, failRaffles: false, creatorCalls: 0, posts: new Set<string>(), failPost: false, slowPost: false, postCalls: [] as string[] }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-byus-pathname": state.path, "x-byus-locale": state.locale }) }));
 vi.mock("next/navigation", () => ({
   notFound: () => { throw new Error("NEXT_NOT_FOUND"); },
@@ -22,6 +22,7 @@ vi.mock("@/server/chzzk/read-post-once", () => ({
   readChzzkPostOnce: async (id: string) => {
     state.postCalls.push(id);
     if (state.failPost) throw new Error("CHZZK unavailable");
+    if (state.slowPost) return new Promise(() => {});
     return state.posts.has(id) ? { id } : null;
   },
 }));
@@ -42,7 +43,7 @@ const open = async (slug: string, path: string) => {
   const element = await CreatorLayout({ params: Promise.resolve({ slug }), children: "page" });
   return (element as { props: { children: unknown } }).props.children;
 };
-beforeEach(() => { Object.assign(state, { locale: "ko", creators: new Set(["elina"]), raffles: ["raffle-1"], brands: ["shop-a"], channel: true, failCreator: false, failRaffles: false, creatorCalls: 0, posts: new Set(["123456"]), failPost: false, postCalls: [] }); });
+beforeEach(() => { Object.assign(state, { locale: "ko", creators: new Set(["elina"]), raffles: ["raffle-1"], brands: ["shop-a"], channel: true, failCreator: false, failRaffles: false, creatorCalls: 0, posts: new Set(["123456"]), failPost: false, slowPost: false, postCalls: [] }); });
 
 describe("/c/[slug] layout, above the loading boundary", () => {
   it.each(["/c/no-such-zz9", "/c/no-such-zz9/raffles", `/c/no-such-zz9/raffles/${UUID}`, `/c/no-such-zz9/community/${UUID}`, "/c/no-such-zz9/notices/a",
@@ -72,6 +73,19 @@ describe("/c/[slug] layout, above the loading boundary", () => {
   it("leaves a CHZZK post to the page when CHZZK cannot be reached, so an outage is not a 404", async () => {
     state.failPost = true;
     expect(await open("elina", "/c/elina/updates/chzzk/999999999")).toBe("page");
+  });
+  it("stops waiting for a slow CHZZK after 1.5 seconds and leaves the answer to the page, so CHZZK's delay is not the first byte's", async () => {
+    vi.useFakeTimers();
+    try {
+      state.slowPost = true;
+      const opened = open("elina", "/c/elina/updates/chzzk/999999999");
+      let settled = false;
+      void opened.then(() => { settled = true; });
+      await vi.advanceTimersByTimeAsync(1_499);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(2);
+      expect(await opened).toBe("page");
+    } finally { vi.useRealTimers(); }
   });
   it("does not read a CHZZK post for the pages that never look one up", async () => {
     expect(await open("elina", "/c/elina/updates/chzzk")).toBe("page");
