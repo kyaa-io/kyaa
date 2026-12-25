@@ -2,7 +2,7 @@ import { TextEncoder as NodeTextEncoder } from "node:util";
 import { beforeAll, expect, it, vi } from "vitest";
 import { errors, generateKeyPair, SignJWT } from "jose";
 vi.mock("server-only",()=>({}));
-import { CognitoKeysUnavailable, createCognitoVerifier, COGNITO_TOKEN_PREFIX, isCognitoToken } from "./verifier";
+import { CognitoKeysUnavailable, createCognitoVerifier, ensureCognitoKeys, COGNITO_TOKEN_PREFIX, isCognitoToken } from "./verifier";
 const issuer="https://cognito-idp.ap-northeast-2.amazonaws.com/ap-northeast-2_pool",clientId="client";
 let privateKey:CryptoKey,publicKey:CryptoKey;
 beforeAll(async()=>{Object.defineProperty(globalThis,"Uint8Array",{configurable:true,value:new NodeTextEncoder().encode("").constructor});({privateKey,publicKey}=await generateKeyPair("RS256"));});
@@ -37,4 +37,15 @@ it("keeps a key-set outage apart from a bad token: only the token's own failure 
   await expect(createCognitoVerifier({issuer,clientId},async()=>{throw failure;})(jwt)).rejects.toBeInstanceOf(CognitoKeysUnavailable);
  }
  await expect(createCognitoVerifier({issuer,clientId},async()=>{throw new errors.JWKSNoMatchingKey();})(jwt)).rejects.toMatchObject({status:401});
+});
+it("ensureCognitoKeys answers a key outage before any credential is spent, and a cached key set costs no fetch",async()=>{
+ const pool={issuer:"https://cognito-idp.ap-northeast-2.amazonaws.com/ap-northeast-2_ensure"};
+ const fetchMock=vi.fn().mockRejectedValueOnce(new TypeError("fetch failed")).mockResolvedValue(Response.json({keys:[]}));
+ vi.stubGlobal("fetch",fetchMock);
+ try{
+  await expect(ensureCognitoKeys(pool)).rejects.toBeInstanceOf(CognitoKeysUnavailable);
+  await expect(ensureCognitoKeys(pool)).resolves.toBeUndefined();
+  await expect(ensureCognitoKeys(pool)).resolves.toBeUndefined();
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+ }finally{vi.unstubAllGlobals();}
 });
