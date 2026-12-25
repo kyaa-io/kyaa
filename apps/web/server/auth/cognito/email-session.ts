@@ -6,7 +6,7 @@ import { z } from "zod";
 import { AuthError } from "../../../features/auth/domain/auth-errors";
 import { fanProfileSchema } from "../../../features/profile/domain/profile";
 import { emailCognitoConfig } from "./config";
-import { createCognitoVerifier,cognitoDenied } from "./verifier";
+import { CognitoKeysUnavailable,createCognitoVerifier,cognitoDenied } from "./verifier";
 import { identityDatabase } from "./identity-repository";
 import { digest,opaque,rpc,seal,unseal } from "./browser-session";
 
@@ -36,6 +36,11 @@ export async function emailSessionClaims(token:string,config:{origin:string;cook
     return z.object({sub:z.uuid(),session_id:z.uuid(),exp:z.number()}).parse(payload);
   }catch{throw cognitoDenied();}
 }
+// A signing-key outage is retryable (503), not a verdict on the token (401).
+async function verifyStoredToken(config:ReturnType<typeof configuration>,token:string,use?:"id"){
+  try{return await createCognitoVerifier(config)(token,use);}
+  catch(error){if(error instanceof CognitoKeysUnavailable)throw new AuthError("AUTH_UNAVAILABLE",503,"Authentication unavailable");throw error;}
+}
 export async function authenticateCognitoEmail(token:string,acceptedDeletion=false){
   const config=configuration(),db=identityDatabase(),claims=await emailSessionClaims(token,config);
   const session=await rpc(db,"read_cognito_email_session",{p_session_id:claims.session_id,p_refresh_hash:null});
@@ -44,13 +49,13 @@ export async function authenticateCognitoEmail(token:string,acceptedDeletion=fal
   if(row.legacyUserId!==claims.sub)throw cognitoDenied();
   const stored=storedSchema.parse(unseal(row.encryptedSession,config.cookieSecret));
   if(stored.legacyUserId!==claims.sub)throw cognitoDenied();
-  const identity=await createCognitoVerifier(config)(stored.accessToken);
+  const identity=await verifyStoredToken(config,stored.accessToken);
   if(identity.subject!==stored.subject)throw cognitoDenied();
   if(acceptedDeletion){
     if(await rpc(db,"has_approved_email_account_deletion",{p_supabase_user_id:claims.sub})!==true)throw cognitoDenied();
     return{appUserId:"",privyUserId:`supabase-email:${claims.sub}`,supabaseUserId:claims.sub};
   }
-  const id=await createCognitoVerifier(config)(stored.idToken,"id");
+  const id=await verifyStoredToken(config,stored.idToken,"id");
   if(id.subject!==identity.subject || !id.email)throw cognitoDenied();
   const resolved=await rpc(db,"resolve_cognito_email_owner",{p_legacy_user_id:claims.sub,p_issuer:identity.issuer,p_subject:identity.subject,p_verified_email:id.email});
   if(resolved===null)throw cognitoDenied();
