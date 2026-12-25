@@ -2,7 +2,7 @@
 import { toContentLocale } from "@/i18n/locales";
 
 import { messages as localizedMessages } from "@/i18n/catalogs/components__us-fanmeetings__inquiry-dialog";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, CheckCircle2, LoaderCircle, X } from "lucide-react";
 import { AccessibleOverlay } from "@/components/ui/overlay/accessible-overlay";
@@ -16,22 +16,22 @@ type InquiryKind = "fanmeeting" | "creator" | "partner";
 
 const emptyDraft: Draft = { name: "", company: "", email: "", message: "", consent: false, topic: "other" };
 const partnerTopics = [
-  { value: "other", ko: "아직 정하지 못했어요 / 기타", get mn() { return this.en; }, en: "Not sure yet / other" ,
+  { value: "other", ko: "아직 정하지 못했어요 / 기타", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m9e14252a235a[translationLocale])); }, en: "Not sure yet / other" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m9e14252a235a[translationLocale]))
 },
-  { value: "commerce", ko: "커머스 · 공동구매", get mn() { return this.en; }, en: "Commerce & group buying" ,
+  { value: "commerce", ko: "커머스 · 공동구매", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.mfb5e13068657[translationLocale])); }, en: "Commerce & group buying" ,
   ...additionalLocales((translationLocale) => (localizedMessages.mfb5e13068657[translationLocale]))
 },
-  { value: "live", ko: "라이브커머스", get mn() { return this.en; }, en: "Live shopping" ,
+  { value: "live", ko: "라이브커머스", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m2c49adf846ca[translationLocale])); }, en: "Live shopping" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m2c49adf846ca[translationLocale]))
 },
-  { value: "merchandise", ko: "굿즈 · IP 협업", get mn() { return this.en; }, en: "Merchandise & IP collaborations" ,
+  { value: "merchandise", ko: "굿즈 · IP 협업", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m341e939671dd[translationLocale])); }, en: "Merchandise & IP collaborations" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m341e939671dd[translationLocale]))
 },
-  { value: "advertising", ko: "광고 · 브랜디드 콘텐츠", get mn() { return this.en; }, en: "Advertising & branded content" ,
+  { value: "advertising", ko: "광고 · 브랜디드 콘텐츠", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m32ce99e80b6d[translationLocale])); }, en: "Advertising & branded content" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m32ce99e80b6d[translationLocale]))
 },
-  { value: "benefits", ko: "팬 혜택 · 이벤트", get mn() { return this.en; }, en: "Fan benefits & events" ,
+  { value: "benefits", ko: "팬 혜택 · 이벤트", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.mc93f57c5d6e9[translationLocale])); }, en: "Fan benefits & events" ,
   ...additionalLocales((translationLocale) => (localizedMessages.mc93f57c5d6e9[translationLocale]))
 },
 ] as const;
@@ -55,7 +55,25 @@ const copy = {
       TIMEOUT: "응답이 지연되고 있어요. 같은 내용으로 다시 시도해 주세요.",
     },
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    title: localizedMessages.m987c00428df3[translationLocale],
+    description: localizedMessages.m2b6697574a96[translationLocale],
+    name: localizedMessages.mc47ca89fcee4[translationLocale], company: localizedMessages.m606e59016a8c[translationLocale], email: localizedMessages.m6f2a610ca103[translationLocale], message: localizedMessages.m1e3986980bc8[translationLocale],
+    namePlaceholder: localizedMessages.m677f83a3ca48[translationLocale], companyPlaceholder: localizedMessages.m6e5e9939457d[translationLocale], emailPlaceholder: "name@company.com",
+    messagePlaceholder: localizedMessages.m6e40c3f768f0[translationLocale],
+    consent: localizedMessages.m25b40cfe803a[translationLocale],
+    submit: localizedMessages.m468b691db650[translationLocale], pending: localizedMessages.m45401f83b808[translationLocale], close: localizedMessages.md17c403faad0[translationLocale],
+    successTitle: localizedMessages.m5d32b487ce64[translationLocale],
+    successBody: localizedMessages.m15a7afd65e7a[translationLocale],
+    done: localizedMessages.mf913aa568f4e[translationLocale],
+    errors: {
+      INQUIRY_INVALID: localizedMessages.me789d5867329[translationLocale],
+      INQUIRY_RATE_LIMITED: localizedMessages.me98659993cc8[translationLocale],
+      INQUIRY_IDEMPOTENCY_CONFLICT: localizedMessages.m28da522f38b4[translationLocale],
+      INQUIRY_UNAVAILABLE: localizedMessages.mbfd92c938cb2[translationLocale],
+      TIMEOUT: localizedMessages.m0cfaa31c7802[translationLocale],
+    },
+  })); },
   en: {
     title: "Tell us about your U.S. fanmeeting",
     description: "Share what you know so far. Our team will review it and reply by email.",
@@ -106,7 +124,13 @@ const inquiryDetails = {
       companyPlaceholder: "팬들에게 알려진 이름을 입력해 주세요",
       messagePlaceholder: "활동 채널 링크, 소개, 팬들과 해보고 싶은 활동을 알려주세요.",
     },
-    get mn() { return this.en; },
+    get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+      title: localizedMessages.m662b1fac2803[translationLocale],
+      description: localizedMessages.mca12299d3675[translationLocale],
+      name: localizedMessages.m59e3d28cc35c[translationLocale], company: localizedMessages.m45f7fe20f88e[translationLocale],
+      companyPlaceholder: localizedMessages.m66f4f83b5572[translationLocale],
+      messagePlaceholder: localizedMessages.mf342618e89a8[translationLocale],
+    })); },
     en: {
       title: "Plan activities with your fans",
       description: "Tell us about your channels and what you would like to do with your fans.",
@@ -130,7 +154,12 @@ const inquiryDetails = {
       company: "회사 / 브랜드명", companyPlaceholder: "회사 또는 브랜드명을 입력해 주세요",
       messagePlaceholder: "제품·콘텐츠 소개, 함께하고 싶은 대상이나 팬층, 판매·게시 채널, 일정·예산·제공 조건 중 정해진 내용을 알려주세요.",
     },
-    get mn() { return this.en; },
+    get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+      title: localizedMessages.mcfb8301add42[translationLocale],
+      description: localizedMessages.m6c72edaef909[translationLocale],
+      company: localizedMessages.m297797fdc016[translationLocale], companyPlaceholder: localizedMessages.m0a74fca81030[translationLocale],
+      messagePlaceholder: localizedMessages.m67858f585247[translationLocale],
+    })); },
     en: {
       title: "Partnership proposal",
       description: "Introduce your brand or project and the collaboration you have in mind.",

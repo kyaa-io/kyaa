@@ -11,8 +11,8 @@ export const messages = {
     "th": "การยืนยันแฟน",
     "pt": "Verificação de fã",
     "fr": "Vérification de fan",
-    ru: "Проверка фанатов"
-
+    ru: "Проверка фанатов",
+    "mn": "Фэн баталгаажуулалт"
   },
   "m4eac19a07001": {
     "ja": "いいね",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ถูกใจ",
     "pt": "Curtida",
     "fr": "J’aime",
-    ru: "Нравится"
-
+    ru: "Нравится",
+    "mn": "Таалагдсан"
   },
   "m6aa11d1da6c4": {
     "ja": "最初のコメント",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "ความคิดเห็นแรก",
     "pt": "Primeiro comentário",
     "fr": "Premier commentaire",
-    ru: "Первый комментарий"
-
+    ru: "Первый комментарий",
+    "mn": "Анхны сэтгэгдэл"
   },
   "m32e73ae25e28": {
     "ja": "デイリーチェックイン",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "เช็กอินรายวัน",
     "pt": "Check-in diário",
     "fr": "Visite quotidienne",
-    ru: "Ежедневная проверка"
-
+    ru: "Ежедневная проверка",
+    "mn": "Өдөр тутмын ирц"
   },
   "m539b6ed756dc": {
     "ja": "Instagramメンバーシップ認証",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "สมาชิก Instagram",
     "pt": "Assinatura do Instagram",
     "fr": "Abonnement Instagram",
-    ru: "членство Instagram"
-
+    ru: "членство Instagram",
+    "mn": "Instagram гишүүнчлэл"
   },
   "mfcc4c5fa0cc7": {
     "ja": "TikTokメンバーシップ認証",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "สมาชิก TikTok",
     "pt": "Assinatura do TikTok",
     "fr": "Abonnement TikTok",
-    ru: "членство TikTok"
-
+    ru: "членство TikTok",
+    "mn": "TikTok гишүүнчлэл"
   },
   "mf6f4f1813c1c": {
     "ja": "YouTubeメンバーシップ認証",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "สมาชิก YouTube",
     "pt": "Assinatura do YouTube",
     "fr": "Abonnement YouTube",
-    ru: "членство YouTube"
-
+    ru: "членство YouTube",
+    "mn": "YouTube гишүүнчлэл"
   },
   "mf0fcc38f7587": {
     "ja": "Passportを共有",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "แชร์ Passport",
     "pt": "Compartilhamento do Passport",
     "fr": "Partage du Passport",
-    ru: "Passport поделиться"
-
+    ru: "Passport поделиться",
+    "mn": "Passport хуваалцах"
   },
   "mcb885a4cb68b": {
     "ja": "ファン認証",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "การยืนยันแฟน",
     "pt": "Verificação de fã",
     "fr": "Vérification de fan",
-    ru: "Проверка фанатов"
-
+    ru: "Проверка фанатов",
+    "mn": "Фэн баталгаажуулалт"
   },
   "m09bcaad5a36b": {
     "ja": "LIVE予約",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "จอง LIVE",
     "pt": "Reserva de LIVE",
     "fr": "Réservation de LIVE",
-    ru: "Бронирование LIVE"
-
+    ru: "Бронирование LIVE",
+    "mn": "LIVE захиалга"
   },
   "m7ec41b9e944f": {
     "ja": "LIVE出席",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "เข้าร่วม LIVE",
     "pt": "Presença na LIVE",
     "fr": "Présence au LIVE",
-    ru: "LIVE посещаемость"
-
+    ru: "LIVE посещаемость",
+    "mn": "LIVE ирц"
   },
   "maa10a34c3969": {
     "ja": "ミッション完了",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ทำภารกิจสำเร็จ",
     "pt": "Missão concluída",
     "fr": "Mission terminée",
-    ru: "Миссия выполнена"
-
+    ru: "Миссия выполнена",
+    "mn": "Даалгавар биелүүлсэн"
   },
   "m3f0d9491846e": {
     "ja": "ジャーニー完了",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "ทำเส้นทางสำเร็จ",
     "pt": "Jornada concluída",
     "fr": "Parcours terminé",
-    ru: "Путешествие завершено"
-
+    ru: "Путешествие завершено",
+    "mn": "Аялал дууссан"
   },
   "m16fd929df370": {
     "ja": "抽選に応募",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "เข้าร่วมจับรางวัล",
     "pt": "Participação no sorteio",
     "fr": "Participation au tirage",
-    ru: "Участие в лотерее"
-
+    ru: "Участие в лотерее",
+    "mn": "Сугалааны оролцоо"
   },
   "m17cce492b47c": {
     "ja": "応募券の払い戻し",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "คืนตั๋ว",
     "pt": "Devolução de bilhete",
     "fr": "Remboursement du ticket",
-    ru: "Возврат денег за билет"
-
+    ru: "Возврат денег за билет",
+    "mn": "Тасалбар буцаалт"
   },
   "ma46534c28efb": {
     "ja": "認証承認済み",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "อนุมัติการยืนยันแล้ว",
     "pt": "Verificação aprovada",
     "fr": "Vérification approuvée",
-    ru: "Проверка одобрена."
-
+    ru: "Проверка одобрена.",
+    "mn": "Баталгаажуулалт зөвшөөрөгдсөн"
   },
   "m0c83638a8bf3": {
     "ja": "{0}のファンページ",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "หน้าแฟนของ {0}",
     "pt": "Página de fãs de {0}",
     "fr": "Page de fans de {0}",
-    ru: "Фан-страница {0}"
-
+    ru: "Фан-страница {0}",
+    "mn": "{0}-ийн фэн хуудас"
   },
   "m3a9cb21c4224": {
     "ja": "応募券の履歴",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "ประวัติตั๋วของฉัน",
     "pt": "Meu histórico de bilhetes",
     "fr": "Mon historique de tickets",
-    ru: "Моя история билетов"
-
+    ru: "Моя история билетов",
+    "mn": "Миний тасалбарын түүх"
   },
   "m9b707fe509da": {
     "ja": "利用可能な応募券",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "ตั๋วที่ใช้ได้",
     "pt": "Bilhetes disponíveis",
     "fr": "Tickets disponibles",
-    ru: "Билеты в наличии"
-
+    ru: "Билеты в наличии",
+    "mn": "Боломжтой тасалбар"
   },
   "m1fefe326893c": {
     "ja": "応募券の履歴を読み込んでいます。",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "กำลังโหลดประวัติตั๋ว",
     "pt": "Carregando histórico de bilhetes.",
     "fr": "Chargement de l’historique des tickets.",
-    ru: "Загрузка истории заявок."
-
+    ru: "Загрузка истории заявок.",
+    "mn": "Тасалбарын түүхийг ачаалж байна."
   },
   "m871039fccd8f": {
     "ja": "ログインが必要です",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "ต้องเข้าสู่ระบบ",
     "pt": "É preciso entrar",
     "fr": "Connexion requise",
-    ru: "Требуется вход в систему."
-
+    ru: "Требуется вход в систему.",
+    "mn": "Нэвтрэх шаардлагатай"
   },
   "m28a5a63237a6": {
     "ja": "ログイン",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "เข้าสู่ระบบ",
     "pt": "Entrar",
     "fr": "Se connecter",
-    ru: "Войти"
-
+    ru: "Войти",
+    "mn": "Нэвтрэх"
   },
   "mf72daa12b614": {
     "ja": "履歴を読み込めませんでした",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "ไม่สามารถโหลดประวัติได้",
     "pt": "Não foi possível carregar o histórico",
     "fr": "Impossible de charger l’historique",
-    ru: "Не удалось загрузить историю."
-
+    ru: "Не удалось загрузить историю.",
+    "mn": "Түүхийг ачаалж чадсангүй"
   },
   "m465a8054ce9f": {
     "ja": "もう一度試す",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Повторить попытку"
-
+    ru: "Повторить попытку",
+    "mn": "Дахин оролдох"
   },
   "m7548b482da0c": {
     "ja": "活動履歴",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "กิจกรรม",
     "pt": "Atividade",
     "fr": "Activité",
-    ru: "Активность"
-
+    ru: "Активность",
+    "mn": "Идэвх"
   },
   "mc36e041e627b": {
     "ja": "抽選を見る",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "ดูรายการจับรางวัล",
     "pt": "Ver sorteios",
     "fr": "Parcourir les tirages au sort",
-    ru: "Просмотрите розыгрыши"
-
+    ru: "Просмотрите розыгрыши",
+    "mn": "Сугалаануудыг үзэх"
   },
   "mc9f00fd21d96": {
     "ja": "応募券の履歴はまだありません。ファン活動を始めましょう。",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "ยังไม่มีกิจกรรมตั๋ว เริ่มต้นด้วยกิจกรรมแฟนได้เลย",
     "pt": "Ainda não há atividade de bilhetes. Comece com uma atividade de fã.",
     "fr": "Aucune activité de tickets pour le moment. Commencez par une activité de fan.",
-    ru: "Пока нет активности по продаже билетов. Начните с активности для фанатов."
-
+    ru: "Пока нет активности по продаже билетов. Начните с активности для фанатов.",
+    "mn": "Тасалбарын идэвх хараахан алга. Фэн идэвхээс эхлээрэй."
   },
   "m20718f3ada79": {
     "ja": "遡及付与 {0}",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "มอบย้อนหลัง {0}",
     "pt": "Concedido retroativamente: {0}",
     "fr": "{0} ajoutés rétroactivement",
-    ru: "Заполнено {0}"
-
+    ru: "Заполнено {0}",
+    "mn": "Нөхөн бүртгэсэн {0}"
   },
   "mee0d1594c763": {
     "ja": "残高 {0}枚",
@@ -375,8 +375,8 @@ export const messages = {
     "th": "ยอดคงเหลือ {0} ใบ",
     "pt": "Saldo: {0}",
     "fr": "Solde {0}",
-    ru: "Баланс {0}"
-
+    ru: "Баланс {0}",
+    "mn": "Үлдэгдэл {0}"
   },
   "m670aed6a41ba": {
     "ja": "以前の履歴を読み込めませんでした。",
@@ -388,8 +388,8 @@ export const messages = {
     "th": "ไม่สามารถโหลดกิจกรรมก่อนหน้าได้",
     "pt": "Não foi possível carregar atividades anteriores.",
     "fr": "Impossible de charger les activités précédentes.",
-    ru: "Не удалось загрузить более старые записи."
-
+    ru: "Не удалось загрузить более старые записи.",
+    "mn": "Өмнөх идэвхийг ачаалж чадсангүй."
   },
   "m9e1ad70a12ea": {
     "ja": "読み込み中…",
@@ -401,8 +401,8 @@ export const messages = {
     "th": "กำลังโหลด…",
     "pt": "Carregando…",
     "fr": "Chargement…",
-    ru: "Загрузка…"
-
+    ru: "Загрузка…",
+    "mn": "Ачаалж байна…"
   },
   "md3ceb41a86fd": {
     "ja": "以前の履歴をさらに表示",
@@ -414,8 +414,8 @@ export const messages = {
     "th": "โหลดกิจกรรมก่อนหน้า",
     "pt": "Carregar atividades anteriores",
     "fr": "Charger les activités précédentes",
-    ru: "Загрузить более старые записи"
-
+    ru: "Загрузить более старые записи",
+    "mn": "Өмнөх идэвхийг ачаалах"
   },
   "me35fac22c12d": {
     "ja": "新しい履歴を確認できませんでした。しばらくしてからもう一度お試しください。",
@@ -427,7 +427,7 @@ export const messages = {
     "th": "ไม่สามารถรีเฟรชกิจกรรมได้ โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Não foi possível atualizar as atividades. Tente novamente em instantes.",
     "fr": "Impossible d’actualiser les activités. Réessayez dans quelques instants.",
-    ru: "Не удалось обновить информацию о активности. Попробуйте еще раз чуть позже."
-
+    ru: "Не удалось обновить информацию о активности. Попробуйте еще раз чуть позже.",
+    "mn": "Идэвхийг шинэчилж чадсангүй. Түр хүлээгээд дахин оролдоно уу."
   }
 } satisfies Record<string, TranslatedMessage>;

@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "เปิดให้ร่วมลุ้นรางวัล",
     "pt": "SORTEIO ABERTO",
     "fr": "TIRAGE AU SORT OUVERT",
-    ru: "РОЗЫГРЫШ ОТКРЫТ"
-
+    ru: "РОЗЫГРЫШ ОТКРЫТ",
+    "mn": "СУГАЛАА НЭЭЛТТЭЙ"
   },
   "banksy_titleStart": {
     "ja": "バンクシーに出会う",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "โอกาสพิเศษ",
     "pt": "Sua chance",
     "fr": "Une occasion unique",
-    ru: "Ваш шанс"
-
+    ru: "Ваш шанс",
+    "mn": "Banksy-г үзэх"
   },
   "banksy_titleEnd": {
     "ja": "特別なチャンス。",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "ที่จะได้ชม Banksy",
     "pt": "de conhecer Banksy.",
     "fr": "de découvrir Banksy.",
-    ru: "увидеть Бэнкси."
-
+    ru: "увидеть Бэнкси.",
+    "mn": "таны боломж."
   },
   "banksy_venue": {
     "ja": "ザ・ヒュンダイ ソウルのバンクシー展",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "นิทรรศการ Banksy ที่ The Hyundai Seoul",
     "pt": "Exposição de Banksy no The Hyundai Seoul",
     "fr": "Exposition Banksy au The Hyundai Seoul",
-    ru: "Выставка Бэнкси в отеле The Hyundai Seoul"
-
+    ru: "Выставка Бэнкси в отеле The Hyundai Seoul",
+    "mn": "The Hyundai Seoul дахь Banksy үзэсгэлэн"
   },
   "banksy_winners": {
     "ja": "抽選で{0}名様",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "ผู้โชคดี {0} คน",
     "pt": "{0} ganhadores",
     "fr": "{0} gagnants",
-    ru: "Победители {0}"
-
+    ru: "Победители {0}",
+    "mn": "{0} ялагч"
   },
   "banksy_event": {
     "ja": "エリナと一緒に楽しむプレゼント企画",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "กิจกรรมแจกของรางวัลกับ Elina",
     "pt": "Um sorteio com Elina",
     "fr": "Un jeu-concours avec Elina",
-    ru: "Розыгрыш призов с Элиной"
-
+    ru: "Розыгрыш призов с Элиной",
+    "mn": "Elina-тай хамт хийх сугалаа"
   },
   "banksy_closes": {
     "ja": "締め切り",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "ปิดรับ",
     "pt": "encerramento",
     "fr": "clôture",
-    ru: "закрывается"
-
+    ru: "закрывается",
+    "mn": "хаагдах"
   },
   "banksy_label": {
     "ja": "エリナのバンクシープレゼント企画",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "กิจกรรมแจกของรางวัล Banksy กับ Elina",
     "pt": "Sorteio de Banksy com Elina",
     "fr": "Jeu-concours Banksy avec Elina",
-    ru: "Розыгрыш призов от Элины Бэнкси"
-
+    ru: "Розыгрыш призов от Элины Бэнкси",
+    "mn": "Elina Banksy сугалаа"
   },
   "banksy_cta": {
     "ja": "プレゼント企画を見る",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "ดูกิจกรรมแจกของรางวัล",
     "pt": "Ver o sorteio",
     "fr": "Voir le jeu-concours",
-    ru: "Узнайте больше о розыгрыше"
-
+    ru: "Узнайте больше о розыгрыше",
+    "mn": "Сугалааг үзэх"
   },
   "banksy_close": {
     "ja": "プレゼント企画の案内を閉じる",
@@ -129,8 +129,8 @@ const messagesSource = {
     "th": "ปิดรายละเอียดกิจกรรม",
     "pt": "Fechar o sorteio",
     "fr": "Fermer le jeu-concours",
-    ru: "Розыгрыш призов"
-
+    ru: "Розыгрыш призов",
+    "mn": "Сугалааг хаах"
   },
   "banksy_note": {
     "ja": "賞品を選び、エリナの応募券で応募しましょう。",
@@ -142,8 +142,8 @@ const messagesSource = {
     "th": "เลือกของรางวัลแล้วใช้บัตรลุ้นรางวัล Elina เพื่อเข้าร่วม",
     "pt": "Escolha um prêmio e participe com seus bilhetes de sorteio da Elina.",
     "fr": "Choisissez un cadeau et participez avec vos tickets de tirage au sort Elina.",
-    ru: "Выберите приз и примите участие в розыгрыше, используя свои лотерейные билеты Элины."
-
+    ru: "Выберите приз и примите участие в розыгрыше, используя свои лотерейные билеты Элины.",
+    "mn": "Шагналаа сонгоод Elina-гийн сугалааны тасалбараар оролцоорой."
   },
   "banksy_later": {
     "ja": "引き続き見る",
@@ -155,8 +155,8 @@ const messagesSource = {
     "th": "ดูต่อ",
     "pt": "Continuar explorando",
     "fr": "Continuer à parcourir",
-    ru: "Продолжайте просмотр"
-
+    ru: "Продолжайте просмотр",
+    "mn": "Үргэлжлүүлэн үзэх"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

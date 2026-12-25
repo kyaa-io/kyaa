@@ -29,11 +29,11 @@ const copy = {
   },
   mn: {
     title: <>See Banksy <br />with Elina</>,
-    label: "See Banksy with Elina",
+    label: "Elina-тай хамт Banksy-г үзэх",
 
-    action: "Enter the raffle",
-    fanmeeting: "Plan your U.S. fanmeeting with kyaa",
-    explore: "U.S. event partnerships for agencies and artists",
+    action: "Сугалаанд оролцох",
+    fanmeeting: "kyaa-тай хамт АНУ-ын фанмийтингээ төлөвлөх",
+    explore: "Агентлаг, уран бүтээлчдэд зориулсан АНУ-ын эвентийн түншлэл",
   },
   en: {
     title: <>See Banksy <br />with Elina</>,

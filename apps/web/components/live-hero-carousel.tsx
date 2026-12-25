@@ -3,7 +3,7 @@
 import type { RaffleList } from "@/features/benefit/domain/raffle";
 import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/components__live-hero-carousel";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import useEmblaCarousel from "embla-carousel-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -76,7 +76,12 @@ const carouselCopy = {
     next: "다음 배너",
     position: (index: number, total: number) => `${index} / ${total}`,
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    label: localizedMessages.md9901b1ddbd2[translationLocale],
+    previous: localizedMessages.mdab6c9431b74[translationLocale],
+    next: localizedMessages.m679b450a65d7[translationLocale],
+    position: (index: number, total: number) => translate(translationLocale, localizedMessages.me955757b0bb0, "{0} of {1}", [index, total]),
+  })); },
   en: {
     label: "Home banners",
     previous: "Previous banner",

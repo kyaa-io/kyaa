@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "LIVE ตอนนี้",
     "pt": "LIVE agora",
     "fr": "LIVE en cours",
-    ru: "Прямой эфир"
-
+    ru: "Прямой эфир",
+    "mn": "Одоо LIVE"
   },
   "md4cec06a6176": {
     "ja": "次のLIVE",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "LIVE ถัดไป",
     "pt": "Próxima LIVE",
     "fr": "LIVE suivant",
-    ru: "Предстоящие LIVE"
-
+    ru: "Предстоящие LIVE",
+    "mn": "Дараагийн LIVE"
   },
   "mc3e79a000f51": {
     "ja": "新しいタブ",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "แท็บใหม่",
     "pt": "nova aba",
     "fr": "nouvel onglet",
-    ru: "новая вкладка"
-
+    ru: "новая вкладка",
+    "mn": "шинэ таб"
   },
   "m7ce4b315a780": {
     "ja": "{0}で見る",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "รับชมบน {0}",
     "pt": "Assistir em {0}",
     "fr": "Regarder sur {0}",
-    ru: "Смотрите на {0}"
-
+    ru: "Смотрите на {0}",
+    "mn": "{0} дээр үзэх"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

@@ -1,8 +1,30 @@
 import type { AppLocale } from "@/i18n/locales";
 
 type Text = Record<AppLocale, string>;
-/** Korean is the source copy; Mongolian reads the English text like every other screen. Names of services in `mapApps` are brand names. */
-const text = (ko: string, en: string, rest: Omit<Text, "ko" | "en" | "mn">): Text => ({ ko, en, get mn() { return this.en; }, ...rest });
+/** Korean is the source copy; Mongolian is looked up by the English text and stays English where it has no entry. Names of services in `mapApps` are brand names. */
+const mongolian: Record<string, string> = {
+  "Items {0}": "Бараа {0}",
+  "Details": "Дэлгэрэнгүй",
+  "Wearing": "Өмссөн",
+  "Eating": "Идсэн",
+  "Beauty": "Гоо сайхан",
+  "Places": "Газрууд",
+  "Info edited {0} · Organized by Kyaa": "Мэдээлэл засварласан {0} · Kyaa цэгцэлсэн",
+  "Info edited {0} · By the creator": "Мэдээлэл засварласан {0} · Бүтээгч өөрөө",
+  "View original on {0}": "{0} дээр эхийг нь үзэх",
+  "Ad": "Зар",
+  "Where to buy": "Хаанаас авах",
+  "Creator's note": "Бүтээгчийн үг",
+  "View on map": "Газрын зураг дээр үзэх",
+  "Directions": "Чиглэл",
+  "Choose a map app": "Газрын зургийн апп сонгох",
+  "Copy address": "Хаяг хуулах",
+  "Address copied.": "Хаяг хуулагдлаа.",
+  "Previous place": "Өмнөх газар",
+  "Next place": "Дараагийн газар",
+  "Close": "Хаах",
+};
+const text = (ko: string, en: string, rest: Omit<Text, "ko" | "en" | "mn">): Text => ({ ko, en, mn: mongolian[en] ?? en, ...rest });
 
 const copy = {
   items: text("아이템 {0}", "Items {0}", { ja: "アイテム {0}", "zh-Hans": "单品 {0}", "zh-Hant": "單品 {0}", es: "Artículos {0}", id: "Item {0}", vi: "Món đồ {0}", th: "ไอเทม {0}", pt: "Itens {0}", fr: "Articles {0}", ru: "Предметы {0}" }),

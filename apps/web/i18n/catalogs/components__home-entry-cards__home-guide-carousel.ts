@@ -11,8 +11,8 @@ export const messages = {
     "th": "คู่มือการเข้าร่วม",
     "pt": "Guias de participação",
     "fr": "Guides de participation",
-    ru: "Руководства для участников"
-
+    ru: "Руководства для участников",
+    "mn": "Оролцох зааврууд"
   },
   "m6613be639a48": {
     "ja": "前のガイド",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "คู่มือก่อนหน้า",
     "pt": "Guia anterior",
     "fr": "Guide précédent",
-    ru: "Предыдущее руководство"
-
+    ru: "Предыдущее руководство",
+    "mn": "Өмнөх заавар"
   },
   "m7622c745bca7": {
     "ja": "次のガイド",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "คู่มือถัดไป",
     "pt": "Próximo guia",
     "fr": "Guide suivant",
-    ru: "Следующий гид"
-
+    ru: "Следующий гид",
+    "mn": "Дараагийн заавар"
   },
   "mbf7169cfd2f9": {
     "ja": "自動再生を一時停止",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "หยุดเล่นอัตโนมัติ",
     "pt": "Pausar reprodução automática",
     "fr": "Mettre le défilement automatique en pause",
-    ru: "Приостановить автовоспроизведение"
-
+    ru: "Приостановить автовоспроизведение",
+    "mn": "Автоматаар гүйлгэхийг зогсоох"
   },
   "m584821dc04f6": {
     "ja": "自動再生を開始",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "เริ่มเล่นอัตโนมัติ",
     "pt": "Iniciar reprodução automática",
     "fr": "Lancer le défilement automatique",
-    ru: "Запустить автовоспроизведение"
-
+    ru: "Запустить автовоспроизведение",
+    "mn": "Автоматаар гүйлгэж эхлүүлэх"
   },
   "m1e656dc6e959": {
     "ja": "視差効果を減らす設定が有効なため、自動再生はオフです。",
@@ -76,7 +76,7 @@ export const messages = {
     "th": "ปิดเล่นอัตโนมัติเพราะเปิดลดการเคลื่อนไหว",
     "pt": "A reprodução automática está desativada porque a redução de movimento está ativada.",
     "fr": "Le défilement automatique est désactivé car la réduction des animations est activée.",
-    ru: "Автовоспроизведение отключено, поскольку включена функция уменьшения интенсивности движения."
-
+    ru: "Автовоспроизведение отключено, поскольку включена функция уменьшения интенсивности движения.",
+    "mn": "Хөдөлгөөнийг багасгах тохиргоо идэвхтэй тул автоматаар гүйлгэх унтарсан."
   }
 } satisfies Record<string, TranslatedMessage>;

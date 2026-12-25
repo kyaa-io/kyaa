@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "อันดับ Fan Score จะเปิดเมื่อมีแฟนครบ 100 คน",
     "pt": "O ranking de Fan Score abre ao chegar a 100 fãs.",
     "fr": "Le classement Fan Score ouvre à partir de 100 fans.",
-    ru: "В таблице лидеров Fan Score отметка в 100 фанатов начинает отметку."
-
+    ru: "В таблице лидеров Fan Score отметка в 100 фанатов начинает отметку.",
+    "mn": "Фэн оноо эрэмбэ 100 фэнтэй болоход нээгдэнэ."
   },
   "m019211255592": {
     "ja": "{0} / 100人",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "แฟน {0} / 100 คน",
     "pt": "{0} / 100 fãs",
     "fr": "{0} / 100 fans",
-    ru: "{0} / 100 поклонников"
-
+    ru: "{0} / 100 поклонников",
+    "mn": "{0} / 100 фэн"
   },
   "mc0a4ccdf090d": {
     "ja": "ファン活動ランキング",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "อันดับกิจกรรมแฟนของคุณ",
     "pt": "Suas atividades de fã no ranking",
     "fr": "Votre activité de fan au classement",
-    ru: "Ваша активность среди фанатов, в рейтинге"
-
+    ru: "Ваша активность среди фанатов, в рейтинге",
+    "mn": "Таны фэн идэвхийн эрэмбэ"
   },
   "m0c416452a30e": {
     "ja": "自分の順位",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "อันดับของฉัน",
     "pt": "Minha posição",
     "fr": "Mon rang",
-    ru: "Мой ранг"
-
+    ru: "Мой ранг",
+    "mn": "Миний байр"
   },
   "m5a9d59babd7a": {
     "ja": " pt",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": " คะแนน",
     "pt": " pts",
     "fr": " pts",
-    ru: " баллы"
-
+    ru: " баллы",
+    "mn": " оноо"
   },
   "me3c0cbcd4819": {
     "ja": "上位100人のファン",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "แฟน 100 อันดับแรก",
     "pt": "Os 100 melhores fãs",
     "fr": "Les 100 premiers fans",
-    ru: "Топ-100 фанатов"
-
+    ru: "Топ-100 фанатов",
+    "mn": "Шилдэг 100 фэн"
   },
   "m571a4229f7f8": {
     "ja": "順位",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "อันดับ",
     "pt": "Posição",
     "fr": "Rang",
-    ru: "Классифицировать"
-
+    ru: "Классифицировать",
+    "mn": "Байр"
   },
   "m9d49652f660e": {
     "ja": "ファン",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "แฟน",
     "pt": "Fã",
     "fr": "Fan",
-    ru: "Вентилятор"
-
+    ru: "Вентилятор",
+    "mn": "Фэн"
   },
   "m6323df1ec8f1": {
     "ja": "Fan Score",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "Fan Score",
     "pt": "Fan Score",
     "fr": "Fan Score",
-    ru: "Оценка фанатов"
-
+    ru: "Оценка фанатов",
+    "mn": "Фэн оноо"
   },
   "m9f47b9144046": {
     "ja": "集計時点",
@@ -129,8 +129,8 @@ const messagesSource = {
     "th": "ข้อมูล ณ",
     "pt": "Atualizado em",
     "fr": "Au",
-    ru: "По состоянию на"
-
+    ru: "По состоянию на",
+    "mn": "Огноо:"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

@@ -3,7 +3,7 @@
 import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton";
 import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__community-stamps__ui__daily-checkin";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
 import { attendanceRecoverLabel } from "@/features/group-wallet/ui/attendance-copy";
 
@@ -40,7 +40,23 @@ const copy = {
     auth: "로그인 정보를 다시 확인해 주세요.",
     count: (value: number) => `이번 달 ${value}일 출석`,
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    title: localizedMessages.me090b9615631[translationLocale],
+    
+    loading: localizedMessages.m1712f68ea709[translationLocale],
+    loadError: localizedMessages.mfb55da6210ea[translationLocale],
+    retry: localizedMessages.m498d300c7d14[translationLocale],
+    login: localizedMessages.mc2c7e20f07af[translationLocale],
+    action: localizedMessages.m0cee79a5453a[translationLocale],
+    pending: localizedMessages.m01ff6d51a8b9[translationLocale],
+    earned: localizedMessages.m586444eea398[translationLocale],
+    awarded: localizedMessages.me1b97abc8909[translationLocale],
+    already: localizedMessages.md5685335b511[translationLocale],
+    failed: localizedMessages.m0edcb75338c8[translationLocale],
+    wallet: localizedMessages.m9ca07fc0dbd7[translationLocale],
+    auth: localizedMessages.m7e8a55c5e6d8[translationLocale],
+    count: (value: number) => translate(translationLocale, localizedMessages.m155113217662, "{0} check-ins this month", [value]),
+  })); },
   en: {
     title: "Today’s check-in",
     

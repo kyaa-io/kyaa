@@ -12,7 +12,8 @@ const messagesSource = {
     "th": "ไม่สามารถเข้าสู่ระบบให้เสร็จได้ โปรดลองอีกครั้ง",
     "pt": "Não conseguimos concluir o login. Tente novamente.",
     "fr": "Nous n'avons pas pu terminer la connexion. Réessayez.",
-    "ru": "Не удалось завершить вход. Попробуйте ещё раз."
+    "ru": "Не удалось завершить вход. Попробуйте ещё раз.",
+    "mn": "Таныг нэвтрүүлж дуусгаж чадсангүй. Дахин оролдоно уу."
   },
   "mkyaaEmailInUse": {
     "ja": "このメールアドレスの kyaa アカウントがすでにあります。最初に登録した方法でログインしてください。",
@@ -24,7 +25,8 @@ const messagesSource = {
     "th": "มีบัญชี kyaa ที่ใช้อีเมลนี้อยู่แล้ว โปรดเข้าสู่ระบบด้วยวิธีที่ใช้ตอนสมัครครั้งแรก",
     "pt": "Já existe uma conta kyaa com este e-mail. Entre com o método que você usou no cadastro.",
     "fr": "Un compte kyaa utilise déjà cette adresse e-mail. Connectez-vous avec la méthode utilisée lors de l'inscription.",
-    "ru": "Аккаунт kyaa с этой почтой уже существует. Войдите тем способом, которым регистрировались."
+    "ru": "Аккаунт kyaa с этой почтой уже существует. Войдите тем способом, которым регистрировались.",
+    "mn": "Энэ имэйлээр kyaa бүртгэл аль хэдийн байна. Бүртгүүлэхдээ ашигласан аргаараа нэвтэрнэ үү."
   },
   "mkyaaAccountInactive": {
     "ja": "利用が停止されたアカウントです。",
@@ -36,7 +38,8 @@ const messagesSource = {
     "th": "บัญชีนี้ถูกระงับการใช้งานแล้ว",
     "pt": "Esta conta está desativada.",
     "fr": "Ce compte est désactivé.",
-    "ru": "Этот аккаунт отключён."
+    "ru": "Этот аккаунт отключён.",
+    "mn": "Энэ бүртгэл идэвхгүй болсон."
   },
   "mkyaaAccountReview": {
     "ja": "アカウントを確認できませんでした。お問い合わせからお知らせください。",
@@ -48,7 +51,8 @@ const messagesSource = {
     "th": "ไม่สามารถยืนยันบัญชีได้ โปรดแจ้งเราผ่านฝ่ายช่วยเหลือ",
     "pt": "Não conseguimos confirmar sua conta. Avise-nos pelo suporte.",
     "fr": "Nous n'avons pas pu vérifier votre compte. Contactez le support.",
-    "ru": "Не удалось подтвердить аккаунт. Напишите нам в поддержку."
+    "ru": "Не удалось подтвердить аккаунт. Напишите нам в поддержку.",
+    "mn": "Таны бүртгэлийг баталгаажуулж чадсангүй. Тусламжаар дамжуулан бидэнд мэдэгдээрэй."
   },
   "mbrowserHandoff": {
     "ja": "アプリのメニューで「ブラウザで開く」を選び、Google ログインを続けてください。またはログインリンクをコピーし、Safari や Chrome で開いてください。",
@@ -60,8 +64,8 @@ const messagesSource = {
     "th": "เลือก “เปิดในเบราว์เซอร์” จากเมนูแอปเพื่อเข้าสู่ระบบด้วย Google ต่อ หรือคัดลอกลิงก์เข้าสู่ระบบแล้วเปิดใน Safari หรือ Chrome",
     "pt": "Escolha “Abrir no navegador” no menu do app para continuar com o Google. Ou copie o link de acesso e abra no Safari ou Chrome.",
     "fr": "Choisissez « Ouvrir dans le navigateur » dans le menu de l’application pour continuer avec Google. Ou copiez le lien de connexion et ouvrez-le dans Safari ou Chrome.",
-    ru: "Чтобы продолжить работу с Google , выберите «Открыть в браузере» в меню приложения. Или скопируйте ссылку для входа и откройте ее в Safari или Chrome."
-
+    ru: "Чтобы продолжить работу с Google , выберите «Открыть в браузере» в меню приложения. Или скопируйте ссылку для входа и откройте ее в Safari или Chrome.",
+    "mn": "Google-ээр үргэлжлүүлэхийн тулд аппын цэснээс \"Хөтөч дээр нээх\"-ийг сонгоно уу. Эсвэл нэвтрэх холбоосыг хуулж Safari эсвэл Chrome дээр нээнэ үү."
   },
   "mbrowserGoogle": {
     "ja": "ブラウザで開くと Google でもログインできます。",
@@ -73,7 +77,8 @@ const messagesSource = {
     "th": "เปิดในเบราว์เซอร์เพื่อเข้าสู่ระบบด้วย Google",
     "pt": "Abra no navegador para entrar com o Google.",
     "fr": "Ouvrez dans le navigateur pour vous connecter avec Google.",
-    "ru": "Откройте в браузере, чтобы войти через Google."
+    "ru": "Откройте в браузере, чтобы войти через Google.",
+    "mn": "Google-ээр нэвтрэхийн тулд хөтөч дээрээ нээнэ үү."
   },
   "mbrowserHandoffApple": {
     "ja": "アプリのメニューで「ブラウザで開く」を選んで Google ログインを続けるか、下の「Apple で続ける」を押してください。またはログインリンクをコピーし、Safari や Chrome で開いてください。",
@@ -85,7 +90,8 @@ const messagesSource = {
     "th": "เลือก “เปิดในเบราว์เซอร์” จากเมนูแอปเพื่อเข้าสู่ระบบด้วย Google ต่อ หรือแตะ “ดำเนินการต่อด้วย Apple” ด้านล่าง หรือคัดลอกลิงก์เข้าสู่ระบบแล้วเปิดใน Safari หรือ Chrome",
     "pt": "Escolha “Abrir no navegador” no menu do app para continuar com o Google, ou toque em “Continuar com Apple” abaixo. Ou copie o link de acesso e abra no Safari ou Chrome.",
     "fr": "Choisissez « Ouvrir dans le navigateur » dans le menu de l’application pour continuer avec Google, ou touchez « Continuer avec Apple » ci-dessous. Ou copiez le lien de connexion et ouvrez-le dans Safari ou Chrome.",
-    "ru": "Выберите «Открыть в браузере» в меню приложения, чтобы продолжить с Google, или нажмите «Продолжить с Apple» ниже. Или скопируйте ссылку для входа и откройте ее в Safari или Chrome."
+    "ru": "Выберите «Открыть в браузере» в меню приложения, чтобы продолжить с Google, или нажмите «Продолжить с Apple» ниже. Или скопируйте ссылку для входа и откройте ее в Safari или Chrome.",
+    "mn": "Google-ээр үргэлжлүүлэхийн тулд аппын цэснээс \"Хөтөч дээр нээх\"-ийг сонгох эсвэл доорх \"Apple-ээр үргэлжлүүлэх\"-ийг дарна уу. Эсвэл нэвтрэх холбоосыг хуулж Safari эсвэл Chrome дээр нээнэ үү."
   },
   "mbrowserCopy": {
     "ja": "ログインリンクをコピー",
@@ -97,8 +103,8 @@ const messagesSource = {
     "th": "คัดลอกลิงก์เข้าสู่ระบบ",
     "pt": "Copiar link de acesso",
     "fr": "Copier le lien de connexion",
-    ru: "Скопировать ссылку для входа"
-
+    ru: "Скопировать ссылку для входа",
+    "mn": "Нэвтрэх холбоосыг хуулах"
   },
   "mbrowserCopied": {
     "ja": "リンクをコピーしました。Safari や Chrome に貼り付けてください。",
@@ -110,8 +116,8 @@ const messagesSource = {
     "th": "คัดลอกลิงก์แล้ว วางใน Safari หรือ Chrome",
     "pt": "Link copiado. Cole no Safari ou Chrome.",
     "fr": "Lien copié. Collez-le dans Safari ou Chrome.",
-    ru: "Ссылка скопирована. Вставьте её в Safari или Chrome."
-
+    ru: "Ссылка скопирована. Вставьте её в Safari или Chrome.",
+    "mn": "Холбоос хуулагдлаа. Safari эсвэл Chrome дээр буулгана уу."
   },
   "mbrowserCopyFailed": {
     "ja": "コピーできませんでした。下のリンクを選択して手動でコピーしてください。",
@@ -123,8 +129,8 @@ const messagesSource = {
     "th": "คัดลอกลิงก์ไม่ได้ โปรดเลือกลิงก์ด้านล่างแล้วคัดลอกด้วยตนเอง",
     "pt": "Não foi possível copiar o link. Selecione o link abaixo e copie manualmente.",
     "fr": "Impossible de copier le lien. Sélectionnez le lien ci-dessous et copiez-le manuellement.",
-    ru: "Не удалось скопировать ссылку. Выберите ссылку ниже и скопируйте её вручную."
-
+    ru: "Не удалось скопировать ссылку. Выберите ссылку ниже и скопируйте её вручную.",
+    "mn": "Холбоосыг хуулж чадсангүй. Доорх холбоосыг сонгоод гараар хуулна уу."
   },
   "mbrowserLink": {
     "ja": "ログインリンク",
@@ -136,8 +142,8 @@ const messagesSource = {
     "th": "ลิงก์เข้าสู่ระบบ",
     "pt": "Link de acesso",
     "fr": "Lien de connexion",
-    ru: "Ссылка для входа"
-
+    ru: "Ссылка для входа",
+    "mn": "Нэвтрэх холбоос"
   },
 
   "m9bd003de190a": {
@@ -150,8 +156,8 @@ const messagesSource = {
     "th": "ยืนยันบัญชีอีกครั้ง",
     "pt": "Verifique sua conta novamente.",
     "fr": "Vérifiez à nouveau votre compte.",
-    ru: "Подтвердите свою учетную запись еще раз."
-
+    ru: "Подтвердите свою учетную запись еще раз.",
+    "mn": "Бүртгэлээ дахин баталгаажуулна уу."
   },
   "m2962318754ff": {
     "ja": "Appleアカウントとの接続が変更されました。続行するには既存のアカウントで認証してください。",
@@ -163,8 +169,8 @@ const messagesSource = {
     "th": "การเชื่อมต่อบัญชี Apple เปลี่ยนไป โปรดยืนยันด้วยบัญชีเดิมเพื่อดำเนินการต่อ",
     "pt": "A conexão da sua conta Apple mudou. Verifique com sua conta existente para continuar.",
     "fr": "La liaison de votre compte Apple a changé. Vérifiez votre compte existant pour continuer.",
-    ru: "Ваши данные для подключения к учетной записи Apple изменились. Для продолжения подтвердите подключение к существующей учетной записи."
-
+    ru: "Ваши данные для подключения к учетной записи Apple изменились. Для продолжения подтвердите подключение к существующей учетной записи.",
+    "mn": "Таны Apple бүртгэлийн холболт өөрчлөгдсөн. Үргэлжлүүлэхийн тулд одоо байгаа бүртгэлээрээ баталгаажуулна уу."
   },
   "mf07a6ae0e0e2": {
     "ja": "このアカウントで確認済みのメールアドレスが見つかりませんでした。",
@@ -176,8 +182,8 @@ const messagesSource = {
     "th": "ไม่พบอีเมลที่ยืนยันแล้วสำหรับบัญชีนี้",
     "pt": "Não encontramos um e-mail verificado para esta conta.",
     "fr": "Aucune adresse e-mail vérifiée n’a été trouvée pour ce compte.",
-    ru: "Нам не удалось найти подтвержденный адрес электронной почты для этой учетной записи."
-
+    ru: "Нам не удалось найти подтвержденный адрес электронной почты для этой учетной записи.",
+    "mn": "Энэ бүртгэлд баталгаажсан имэйл олдсонгүй."
   },
   "mb087ac335c7a": {
     "ja": "ログアウトしてから、確認済みメールアドレスを共有できるアカウントを選択してください。",
@@ -189,8 +195,8 @@ const messagesSource = {
     "th": "ออกจากระบบแล้วเลือกบัญชีที่แชร์อีเมลที่ยืนยันแล้วได้",
     "pt": "Saia e escolha uma conta que possa compartilhar um e-mail verificado.",
     "fr": "Déconnectez-vous, puis choisissez un compte pouvant partager une adresse e-mail vérifiée.",
-    ru: "Выйдите из системы, затем выберите учетную запись, которая может использовать подтвержденный адрес электронной почты."
-
+    ru: "Выйдите из системы, затем выберите учетную запись, которая может использовать подтвержденный адрес электронной почты.",
+    "mn": "Гараад, баталгаажсан имэйл хуваалцах боломжтой бүртгэлийг сонгоно уу."
   },
   "mbca39c0aeeae": {
     "ja": "ログインに通常より時間がかかっています。",
@@ -202,8 +208,8 @@ const messagesSource = {
     "th": "การเข้าสู่ระบบใช้เวลานานกว่าที่คาด",
     "pt": "A entrada está demorando mais que o esperado.",
     "fr": "La connexion prend plus de temps que prévu.",
-    ru: "Вход в систему занимает больше времени, чем ожидалось."
-
+    ru: "Вход в систему занимает больше времени, чем ожидалось.",
+    "mn": "Нэвтрэхэд хүлээгдэж байснаас удаан хугацаа орж байна."
   },
   "ma8df20d6ade0": {
     "ja": "もう一度確認すると、この画面からログインを続けられます。",
@@ -215,8 +221,8 @@ const messagesSource = {
     "th": "ตรวจสอบอีกครั้งเพื่อเข้าสู่ระบบต่อจากหน้านี้",
     "pt": "Verifique novamente para continuar entrando por esta tela.",
     "fr": "Vérifiez à nouveau pour poursuivre la connexion depuis cet écran.",
-    ru: "Проверьте еще раз, чтобы продолжить вход в систему с этого экрана."
-
+    ru: "Проверьте еще раз, чтобы продолжить вход в систему с этого экрана.",
+    "mn": "Энэ дэлгэцээс нэвтрэхээ үргэлжлүүлэхийн тулд дахин шалгана уу."
   },
   "m3f9f50c0c146": {
     "ja": "ログインの完了に通常より時間がかかっています。",
@@ -228,8 +234,8 @@ const messagesSource = {
     "th": "การเข้าสู่ระบบขั้นสุดท้ายใช้เวลานานกว่าที่คาด",
     "pt": "A finalização da entrada está demorando mais que o esperado.",
     "fr": "La finalisation de la connexion prend plus de temps que prévu.",
-    ru: "Процесс регистрации занимает больше времени, чем ожидалось."
-
+    ru: "Процесс регистрации занимает больше времени, чем ожидалось.",
+    "mn": "Нэвтрэлтийг дуусгахад хүлээгдэж байснаас удаан хугацаа орж байна."
   },
   "m3e60a6698eaa": {
     "ja": "現在使用中のアカウントでもう一度お試しください。",
@@ -241,8 +247,8 @@ const messagesSource = {
     "th": "ลองอีกครั้งด้วยบัญชีที่ใช้อยู่",
     "pt": "Tente novamente com a conta que você está usando.",
     "fr": "Réessayez avec le compte que vous utilisez actuellement.",
-    ru: "Попробуйте еще раз, используя учетную запись, которую вы используете в данный момент."
-
+    ru: "Попробуйте еще раз, используя учетную запись, которую вы используете в данный момент.",
+    "mn": "Одоо ашиглаж буй бүртгэлээрээ дахин оролдоно уу."
   },
   "m069bbd166b2f": {
     "ja": "ログインを完了できませんでした。",
@@ -254,8 +260,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบไม่สำเร็จ",
     "pt": "Não foi possível concluir sua entrada.",
     "fr": "Impossible de terminer votre connexion.",
-    ru: "Нам не удалось завершить вашу авторизацию."
-
+    ru: "Нам не удалось завершить вашу авторизацию.",
+    "mn": "Таныг нэвтрүүлж дуусгаж чадсангүй."
   },
   "m8a1a1559dbb1": {
     "ja": "しばらくしてからもう一度お試しください。",
@@ -267,8 +273,8 @@ const messagesSource = {
     "th": "โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Tente novamente em instantes.",
     "fr": "Réessayez dans un instant.",
-    ru: "Пожалуйста, попробуйте еще раз через минуту."
-
+    ru: "Пожалуйста, попробуйте еще раз через минуту.",
+    "mn": "Түр хүлээгээд дахин оролдоно уу."
   },
   "m995f202408b2": {
     "ja": "ログイン状態を確認中です。",
@@ -280,8 +286,8 @@ const messagesSource = {
     "th": "กำลังตรวจสอบการเข้าสู่ระบบ",
     "pt": "Verificando sua entrada.",
     "fr": "Vérification de votre connexion.",
-    ru: "Проверяем ваш логин."
-
+    ru: "Проверяем ваш логин.",
+    "mn": "Таны нэвтрэлтийг шалгаж байна."
   },
   "m91f394c1ddcb": {
     "ja": "ログインを完了しています。",
@@ -293,8 +299,8 @@ const messagesSource = {
     "th": "กำลังเข้าสู่ระบบให้เสร็จ",
     "pt": "Finalizando sua entrada.",
     "fr": "Finalisation de la connexion.",
-    ru: "Завершение входа в систему."
-
+    ru: "Завершение входа в систему.",
+    "mn": "Нэвтрэлтийг дуусгаж байна."
   },
   "m62059f56445b": {
     "ja": "ログインに通常より時間がかかっています。ログインページを開き直して、もう一度お試しください。",
@@ -306,8 +312,8 @@ const messagesSource = {
     "th": "การเข้าสู่ระบบใช้เวลานานกว่าที่คาด โปรดเปิดหน้าเข้าสู่ระบบใหม่แล้วลองอีกครั้ง",
     "pt": "A entrada está demorando mais que o esperado. Reabra a página de entrada para tentar novamente.",
     "fr": "La connexion prend plus de temps que prévu. Rouvrez la page de connexion pour réessayer.",
-    ru: "Процесс входа в систему занимает больше времени, чем ожидалось. Откройте страницу входа и попробуйте снова."
-
+    ru: "Процесс входа в систему занимает больше времени, чем ожидалось. Откройте страницу входа и попробуйте снова.",
+    "mn": "Нэвтрэхэд хүлээгдэж байснаас удаан хугацаа орж байна. Нэвтрэх хуудсыг дахин нээгээд оролдоно уу."
   },
   "m944ca3336d23": {
     "ja": "アカウントを確認できませんでした。もう一度ログインしてください。",
@@ -319,8 +325,8 @@ const messagesSource = {
     "th": "ยืนยันบัญชีไม่ได้ โปรดเข้าสู่ระบบอีกครั้ง",
     "pt": "Não foi possível verificar sua conta. Entre novamente.",
     "fr": "Impossible de vérifier votre compte. Veuillez vous reconnecter.",
-    ru: "Нам не удалось подтвердить вашу учетную запись. Пожалуйста, войдите снова."
-
+    ru: "Нам не удалось подтвердить вашу учетную запись. Пожалуйста, войдите снова.",
+    "mn": "Таны бүртгэлийг баталгаажуулж чадсангүй. Дахин нэвтэрнэ үү."
   },
   "m7c0a77cfcd61": {
     "ja": "ログインを閉じる",
@@ -332,8 +338,8 @@ const messagesSource = {
     "th": "ปิดหน้าต่างเข้าสู่ระบบ",
     "pt": "Fechar entrada",
     "fr": "Fermer la connexion",
-    ru: "Закрыть страницу входа"
-
+    ru: "Закрыть страницу входа",
+    "mn": "Нэвтрэх цонхыг хаах"
   },
   "m69fd6f288ef3": {
     "ja": "連携済みのログイン方法が利用できないため、現在このアカウントではログインできません。",
@@ -345,8 +351,8 @@ const messagesSource = {
     "th": "วิธีเข้าสู่ระบบที่เชื่อมไว้ใช้ไม่ได้ บัญชีนี้จึงยังเข้าสู่ระบบไม่ได้",
     "pt": "Os métodos de entrada vinculados estão indisponíveis. Esta conta não pode entrar no momento.",
     "fr": "Les méthodes de connexion liées sont indisponibles. Ce compte ne peut pas se connecter pour le moment.",
-    ru: "Связанные способы входа недоступны, поэтому данный аккаунт не может войти в систему прямо сейчас."
-
+    ru: "Связанные способы входа недоступны, поэтому данный аккаунт не может войти в систему прямо сейчас.",
+    "mn": "Холбогдсон нэвтрэх аргууд ашиглах боломжгүй тул энэ бүртгэлээр одоогоор нэвтрэх боломжгүй."
   },
   "ma29b99f941ec": {
     "ja": "認証が完了しませんでした。既存のアカウントでもう一度認証してください。",
@@ -358,8 +364,8 @@ const messagesSource = {
     "th": "ยืนยันไม่เสร็จ โปรดยืนยันด้วยบัญชีเดิมอีกครั้ง",
     "pt": "A verificação não foi concluída. Verifique novamente com sua conta existente.",
     "fr": "La vérification n’a pas été terminée. Vérifiez à nouveau votre compte existant.",
-    ru: "Проверка не завершена. Пожалуйста, подтвердите свою учетную запись еще раз."
-
+    ru: "Проверка не завершена. Пожалуйста, подтвердите свою учетную запись еще раз.",
+    "mn": "Баталгаажуулалт дуусаагүй. Одоо байгаа бүртгэлээрээ дахин баталгаажуулна уу."
   },
   "m4bba84b95ff9": {
     "ja": "{0}で認証",
@@ -371,8 +377,8 @@ const messagesSource = {
     "th": "ยืนยันด้วย {0}",
     "pt": "Verificar com {0}",
     "fr": "Vérifier avec {0}",
-    ru: "Проверьте с помощью {0}"
-
+    ru: "Проверьте с помощью {0}",
+    "mn": "{0}-ээр баталгаажуулах"
   },
   "m65e665466264": {
     "ja": "別のアカウントでログイン",
@@ -384,8 +390,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบด้วยบัญชีอื่น",
     "pt": "Entrar com outra conta",
     "fr": "Se connecter avec un autre compte",
-    ru: "Войти с помощью другой учетной записи"
-
+    ru: "Войти с помощью другой учетной записи",
+    "mn": "Өөр бүртгэлээр нэвтрэх"
   },
   "m4d9899fc905b": {
     "ja": "もう一度確認",
@@ -397,8 +403,8 @@ const messagesSource = {
     "th": "ตรวจสอบอีกครั้ง",
     "pt": "Verificar novamente",
     "fr": "Vérifier à nouveau",
-    ru: "Проверьте еще раз."
-
+    ru: "Проверьте еще раз.",
+    "mn": "Дахин шалгах"
   },
   "m29ac680649cc": {
     "ja": "もう一度試す",
@@ -410,8 +416,8 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "mb2e8e1adc638": {
     "ja": "kyaaホームに戻る",
@@ -423,8 +429,8 @@ const messagesSource = {
     "th": "กลับหน้าแรก kyaa",
     "pt": "Voltar ao início do kyaa",
     "fr": "Retour à l’accueil kyaa",
-    ru: "Вернуться на главную страницу kyaa"
-
+    ru: "Вернуться на главную страницу kyaa",
+    "mn": "kyaa нүүр рүү буцах"
   },
   "m25a4dd3e23d7": {
     "ja": "大好きな人との瞬間を記録しましょう。",
@@ -436,8 +442,8 @@ const messagesSource = {
     "th": "เก็บบันทึกช่วงเวลากับคนโปรด",
     "pt": "Guarde os momentos com seus favoritos.",
     "fr": "Conservez les moments partagés avec vos artistes préférés.",
-    ru: "Сохраняйте воспоминания о моментах, проведенных с любимыми людьми."
-
+    ru: "Сохраняйте воспоминания о моментах, проведенных с любимыми людьми.",
+    "mn": "Дуртай хүмүүстэйгээ өнгөрүүлсэн мөчүүдээ тэмдэглэж үлдээрэй."
   },
   "m6655518973dd": {
     "ja": "Googleで続ける",
@@ -449,8 +455,8 @@ const messagesSource = {
     "th": "ดำเนินการต่อด้วย Google",
     "pt": "Continuar com Google",
     "fr": "Continuer avec Google",
-    ru: "Продолжить Google"
-
+    ru: "Продолжить Google",
+    "mn": "Google-ээр үргэлжлүүлэх"
   },
   "mc34b01c121dc": {
     "ja": "ログインを準備中",
@@ -462,8 +468,8 @@ const messagesSource = {
     "th": "กำลังเตรียมเข้าสู่ระบบ",
     "pt": "Preparando a entrada",
     "fr": "Préparation de la connexion",
-    ru: "Подготовка к входу в систему"
-
+    ru: "Подготовка к входу в систему",
+    "mn": "Нэвтрэхийг бэлтгэж байна"
   },
   "m1841b9ffa3a5": {
     "ja": "Appleで続ける",
@@ -475,8 +481,8 @@ const messagesSource = {
     "th": "ดำเนินการต่อด้วย Apple",
     "pt": "Continuar com Apple",
     "fr": "Continuer avec Apple",
-    ru: "Продолжить Apple"
-
+    ru: "Продолжить Apple",
+    "mn": "Apple-ээр үргэлжлүүлэх"
   },
   "m8b0d27e1a222": {
     "ja": "開発用Test Accountでログイン",
@@ -488,8 +494,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบ Test Account สำหรับการพัฒนา",
     "pt": "Entrada com conta de teste de desenvolvimento",
     "fr": "Connexion avec un compte de test de développement",
-    ru: "Вход в учетную запись для тестирования разработки"
-
+    ru: "Вход в учетную запись для тестирования разработки",
+    "mn": "Хөгжүүлэлтийн туршилтын бүртгэлээр нэвтрэх"
   },
   "mdf939f60c96f": {
     "ja": "開発用Test Account",
@@ -501,8 +507,8 @@ const messagesSource = {
     "th": "Test Account สำหรับการพัฒนา",
     "pt": "Conta de teste de desenvolvimento",
     "fr": "Compte de test de développement",
-    ru: "учетная запись для тестирования в процессе разработки"
-
+    ru: "учетная запись для тестирования в процессе разработки",
+    "mn": "Хөгжүүлэлтийн туршилтын бүртгэл"
   },
   "m8401ba06776d": {
     "ja": "Test Accountのメールで続ける",
@@ -514,8 +520,8 @@ const messagesSource = {
     "th": "ดำเนินการต่อด้วยอีเมล Test Account",
     "pt": "Continuar com e-mail da conta de teste",
     "fr": "Continuer avec l’e-mail du compte de test",
-    ru: "Продолжить отправку электронного письма с подтверждением регистрации."
-
+    ru: "Продолжить отправку электронного письма с подтверждением регистрации.",
+    "mn": "Туршилтын бүртгэлийн имэйлээр үргэлжлүүлэх"
   },
   "m689bb697eba6": {
     "ja": "Privyダッシュボードに登録されたTest Accountのメールアドレスと認証コードのみ使用できます。",
@@ -527,8 +533,8 @@ const messagesSource = {
     "th": "ใช้เฉพาะอีเมล Test Account และรหัสยืนยันที่ลงทะเบียนในแดชบอร์ด Privy",
     "pt": "Use apenas um e-mail e um código de verificação de conta de teste registrados no painel Privy.",
     "fr": "Utilisez uniquement une adresse e-mail et un code de vérification de compte de test enregistrés dans le tableau de bord Privy.",
-    ru: "Используйте только адрес электронной почты тестовой учетной записи и код подтверждения, зарегистрированные в панели управления Privy."
-
+    ru: "Используйте только адрес электронной почты тестовой учетной записи и код подтверждения, зарегистрированные в панели управления Privy.",
+    "mn": "Privy dashboard-д бүртгэсэн туршилтын бүртгэлийн имэйл болон баталгаажуулах кодыг л ашиглана уу."
   },
   "mcd64f8604d89": {
     "ja": "ログインをやり直す",
@@ -540,8 +546,8 @@ const messagesSource = {
     "th": "เริ่มเข้าสู่ระบบใหม่",
     "pt": "Reiniciar entrada",
     "fr": "Relancer la connexion",
-    ru: "Перезапустите вход в систему."
-
+    ru: "Перезапустите вход в систему.",
+    "mn": "Нэвтрэлтийг дахин эхлүүлэх"
   },
   "mab1cb2ccc525": {
     "ja": "Fan Passportを開く",
@@ -553,8 +559,8 @@ const messagesSource = {
     "th": "เปิด Fan Passport",
     "pt": "Abrir Fan Passport",
     "fr": "Ouvrir le Fan Passport",
-    ru: "Открыть Fan Passport"
-
+    ru: "Открыть Fan Passport",
+    "mn": "Fan Passport нээх"
   },
   "m3fa6fe428a6a": {
     "ja": "ログインを完了できませんでした。アカウントと認証コードを確認して、もう一度お試しください。",
@@ -566,8 +572,8 @@ const messagesSource = {
     "th": "ดำเนินการเข้าสู่ระบบไม่สำเร็จ ตรวจสอบบัญชีและรหัสยืนยันแล้วลองอีกครั้ง",
     "pt": "Não foi possível concluir o login. Confira sua conta e o código de verificação e tente novamente.",
     "fr": "Impossible de terminer la connexion. Vérifiez votre compte et votre code de vérification, puis réessayez.",
-    ru: "Нам не удалось завершить вход в систему. Проверьте свою учетную запись и код подтверждения, затем попробуйте снова."
-
+    ru: "Нам не удалось завершить вход в систему. Проверьте свою учетную запись и код подтверждения, затем попробуйте снова.",
+    "mn": "Нэвтрэлтийг дуусгаж чадсангүй. Бүртгэл болон баталгаажуулах кодоо шалгаад дахин оролдоно уу."
   },
   "mcontinueWithX": {
     "ja": "Xで続ける",
@@ -579,7 +585,8 @@ const messagesSource = {
     "th": "ดำเนินการต่อด้วย X",
     "pt": "Continuar com X",
     "fr": "Continuer avec X",
-    "ru": "Продолжить с X"
+    "ru": "Продолжить с X",
+    "mn": "X-ээр үргэлжлүүлэх"
   },
   "mxEmailRequired": {
     "ja": "X アカウントにはメールアドレスがありません。メールで届くコードを入力すると、この X アカウントで登録を完了できます。",
@@ -591,7 +598,8 @@ const messagesSource = {
     "th": "บัญชี X ของคุณไม่มีอีเมล ใส่รหัสที่ส่งไปทางอีเมลเพื่อสมัครด้วยบัญชี X นี้ให้เสร็จ",
     "pt": "Sua conta do X não tem e-mail. Digite o código que enviamos por e-mail para concluir o cadastro com esta conta do X.",
     "fr": "Votre compte X n’a pas d’adresse e-mail. Saisissez le code envoyé par e-mail pour terminer l’inscription avec ce compte X.",
-    "ru": "У вашего аккаунта X нет почты. Введите код из письма, чтобы завершить регистрацию с этим аккаунтом X."
+    "ru": "У вашего аккаунта X нет почты. Введите код из письма, чтобы завершить регистрацию с этим аккаунтом X.",
+    "mn": "Таны X бүртгэлд имэйл байхгүй байна. Энэ X бүртгэлээр нэгдэхээ дуусгахын тулд бидний имэйлээр илгээсэн кодыг оруулна уу."
   },
   "mxEmailStepTitle": {
     "ja": "メールアドレスを確認してください。",
@@ -603,7 +611,8 @@ const messagesSource = {
     "th": "ยืนยันอีเมลของคุณ",
     "pt": "Confirme seu e-mail.",
     "fr": "Confirmez votre adresse e-mail.",
-    "ru": "Подтвердите свою почту."
+    "ru": "Подтвердите свою почту.",
+    "mn": "Имэйлээ баталгаажуулна уу."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

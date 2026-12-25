@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "กำลังโหลดหน้านี้",
     "pt": "Carregando esta página.",
     "fr": "Chargement de cette page.",
-    ru: "Загрузка этой страницы."
-
+    ru: "Загрузка этой страницы.",
+    "mn": "Энэ хуудсыг ачаалж байна."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

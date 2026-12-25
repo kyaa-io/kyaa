@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ตราประทับ",
     "pt": "Carimbo",
     "fr": "Tampon",
-    ru: "Stamp"
-
+    ru: "Stamp",
+    "mn": "Тамга"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

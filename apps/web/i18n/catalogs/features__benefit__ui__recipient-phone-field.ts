@@ -11,8 +11,8 @@ export const messages = {
     "th": "รหัสโทรศัพท์ประเทศ",
     "pt": "Código de chamada do país",
     "fr": "Indicatif téléphonique du pays",
-    ru: "код страны"
-
+    ru: "код страны",
+    "mn": "Улсын дуудлагын код"
   },
   "m35d3fa1158e3": {
     "ja": "国名または国番号を検索",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ค้นหาประเทศหรือรหัสโทรศัพท์",
     "pt": "Buscar país ou código de chamada",
     "fr": "Rechercher un pays ou un indicatif",
-    ru: "Поиск страны или телефонного кода"
-
+    ru: "Поиск страны или телефонного кода",
+    "mn": "Улс эсвэл дуудлагын код хайх"
   },
   "mf7543fdac1be": {
     "ja": "国が見つかりません。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "ไม่พบประเทศ",
     "pt": "Nenhum país encontrado.",
     "fr": "Aucun pays trouvé.",
-    ru: "Страны не найдены."
-
+    ru: "Страны не найдены.",
+    "mn": "Улс олдсонгүй."
   },
   "m12ee4bae4fd7": {
     "ja": "選択済み",
@@ -50,7 +50,7 @@ export const messages = {
     "th": "เลือกแล้ว",
     "pt": "Selecionado",
     "fr": "Sélectionné",
-    ru: "Избранные"
-
+    ru: "Избранные",
+    "mn": "Сонгогдсон"
   }
 } satisfies Record<string, TranslatedMessage>;

@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ถูกใจ {0} ครั้ง",
     "pt": "{0} curtidas",
     "fr": "{0} J’aime",
-    ru: "{0} нравится"
-
+    ru: "{0} нравится",
+    "mn": "{0} таалагдсан"
   },
   "m99d64e60b7ef": {
     "ja": "いいね数を再読み込み",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "ลองโหลดจำนวนถูกใจอีกครั้ง",
     "pt": "Tentar carregar as curtidas novamente",
     "fr": "Réessayer de charger le nombre de J’aime",
-    ru: "Повторить попытку подсчета лайков"
-
+    ru: "Повторить попытку подсчета лайков",
+    "mn": "Таалагдсаны тоог дахин оролдох"
   },
   "m6f601ca7a00c": {
     "ja": "いいねを読み込み中",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "กำลังโหลดจำนวนถูกใจ",
     "pt": "Carregando curtidas",
     "fr": "Chargement des J’aime",
-    ru: "Загрузка лайков"
-
+    ru: "Загрузка лайков",
+    "mn": "Таалагдсаныг ачаалж байна"
   },
   "mc89f671b2f93": {
     "ja": "ファンラウンジ",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "ห้องพูดคุยของแฟนๆ",
     "pt": "Espaço dos fãs",
     "fr": "Salon des fans",
-    ru: "Фан-зона"
-
+    ru: "Фан-зона",
+    "mn": "Фэн лаунж"
   },
   "meca8345827ea": {
     "ja": "会話を読み込めませんでした。",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "โหลดบทสนทนาไม่ได้",
     "pt": "Não foi possível carregar a conversa.",
     "fr": "Impossible de charger la conversation.",
-    ru: "Не удалось загрузить разговор."
-
+    ru: "Не удалось загрузить разговор.",
+    "mn": "Яриаг ачаалж чадсангүй."
   },
   "mc000aa33771d": {
     "ja": "会話を読み込み中です。",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "กำลังโหลดบทสนทนา",
     "pt": "Carregando a conversa.",
     "fr": "Chargement de la conversation.",
-    ru: "Загрузка беседы."
-
+    ru: "Загрузка беседы.",
+    "mn": "Яриаг ачаалж байна."
   },
   "mc9a96599603e": {
     "ja": "再試行",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Повторить попытку"
-
+    ru: "Повторить попытку",
+    "mn": "Дахин оролдох"
   },
   "m756ef6db984e": {
     "ja": "会話に参加",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "ร่วมพูดคุย",
     "pt": "Participar da conversa",
     "fr": "Rejoindre la conversation",
-    ru: "Присоединяйтесь к обсуждению"
-
+    ru: "Присоединяйтесь к обсуждению",
+    "mn": "Ярианд нэгдэх"
   },
   "m74b85316a131": {
     "ja": "しばらくしてからもう一度お試しください。",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "โปรดรอสักครู่ก่อนลองอีกครั้ง",
     "pt": "Aguarde um momento antes de tentar novamente.",
     "fr": "Veuillez patienter un instant avant de réessayer.",
-    ru: "Пожалуйста, подождите немного, прежде чем повторить попытку."
-
+    ru: "Пожалуйста, подождите немного, прежде чем повторить попытку.",
+    "mn": "Дахин оролдохын өмнө түр хүлээнэ үү."
   },
   "mcc2cc023310f": {
     "ja": "保存できませんでした。メッセージを確認して、もう一度お試しください。",
@@ -129,8 +129,8 @@ const messagesSource = {
     "th": "บันทึกไม่ได้ ตรวจสอบข้อความแล้วลองอีกครั้ง",
     "pt": "Não foi possível salvar. Confira sua mensagem e tente novamente.",
     "fr": "Impossible d’enregistrer. Vérifiez votre message et réessayez.",
-    ru: "Не удалось сохранить. Проверьте сообщение и попробуйте снова."
-
+    ru: "Не удалось сохранить. Проверьте сообщение и попробуйте снова.",
+    "mn": "Хадгалж чадсангүй. Мессежээ шалгаад дахин оролдоно уу."
   },
   "m02088790151e": {
     "ja": "接続を確認して、もう一度お試しください。",
@@ -142,8 +142,8 @@ const messagesSource = {
     "th": "ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "pt": "Confira sua conexão e tente novamente.",
     "fr": "Vérifiez votre connexion et réessayez.",
-    ru: "Проверьте подключение и попробуйте снова."
-
+    ru: "Проверьте подключение и попробуйте снова.",
+    "mn": "Холболтоо шалгаад дахин оролдоно уу."
   },
   "me7ffa5b0712f": {
     "ja": "ファンページ",
@@ -155,8 +155,8 @@ const messagesSource = {
     "th": "แฟนเพจ",
     "pt": "Página de fãs",
     "fr": "Page de fans",
-    ru: "Фан-страница"
-
+    ru: "Фан-страница",
+    "mn": "Фэн хуудас"
   },
   "m6286803fb9b7": {
     "ja": "お知らせとコメント",
@@ -168,8 +168,8 @@ const messagesSource = {
     "th": "ประกาศและความคิดเห็น",
     "pt": "Avisos e comentários",
     "fr": "Annonces et commentaires",
-    ru: "Объявления и комментарии"
-
+    ru: "Объявления и комментарии",
+    "mn": "Зарлал ба сэтгэгдэл"
   },
   "m6f20b8d887ff": {
     "ja": "ファンの会話",
@@ -181,8 +181,8 @@ const messagesSource = {
     "th": "บทสนทนาของแฟนๆ",
     "pt": "Conversa entre fãs",
     "fr": "Conversation entre fans",
-    ru: "Разговор с фанатами"
-
+    ru: "Разговор с фанатами",
+    "mn": "Фэнүүдийн яриа"
   },
   "m0787f991d640": {
     "ja": "ファンページに戻る",
@@ -194,8 +194,8 @@ const messagesSource = {
     "th": "กลับไปที่แฟนเพจ",
     "pt": "Voltar à página de fãs",
     "fr": "Retour à la page de fans",
-    ru: "Вернуться на страницу для фанатов"
-
+    ru: "Вернуться на страницу для фанатов",
+    "mn": "Фэн хуудас руу буцах"
   },
   "m81c5525b0a15": {
     "ja": "{0}ラウンジ",
@@ -207,8 +207,8 @@ const messagesSource = {
     "th": "ห้องพูดคุย {0}",
     "pt": "Espaço de {0}",
     "fr": "Salon de {0}",
-    ru: "{0} лаунж"
-
+    ru: "{0} лаунж",
+    "mn": "{0}-ийн лаунж"
   },
   "m1047c5f9ba14": {
     "ja": "お知らせ",
@@ -220,8 +220,8 @@ const messagesSource = {
     "th": "ประกาศ",
     "pt": "Avisos",
     "fr": "Annonces",
-    ru: "Уведомления"
-
+    ru: "Уведомления",
+    "mn": "Зарлал"
   },
   "m46307e748419": {
     "ja": "ファンになった最初のきっかけは？",
@@ -233,8 +233,8 @@ const messagesSource = {
     "th": "อะไรคือสิ่งแรกที่ทำให้คุณเป็นแฟน?",
     "pt": "O que fez você virar fã no começo?",
     "fr": "Qu’est-ce qui vous a d’abord donné envie de devenir fan ?",
-    ru: "Что изначально привлекло вас в качестве поклонника?"
-
+    ru: "Что изначально привлекло вас в качестве поклонника?",
+    "mn": "Таныг фэн болоход юу анх нөлөөлсөн бэ?"
   },
   "mf04631f9b16c": {
     "ja": "ラウンジのメッセージ",
@@ -246,8 +246,8 @@ const messagesSource = {
     "th": "ข้อความในห้องพูดคุย",
     "pt": "Mensagens do espaço",
     "fr": "Messages du salon",
-    ru: "Сообщения из гостиной"
-
+    ru: "Сообщения из гостиной",
+    "mn": "Лаунжийн мессежүүд"
   },
   "m1e879a476c4d": {
     "ja": "過去のメッセージ",
@@ -259,8 +259,8 @@ const messagesSource = {
     "th": "ข้อความก่อนหน้า",
     "pt": "Mensagens anteriores",
     "fr": "Messages précédents",
-    ru: "Более старые сообщения"
-
+    ru: "Более старые сообщения",
+    "mn": "Хуучин мессежүүд"
   },
   "m49f3c8c09d65": {
     "ja": "会話を始める",
@@ -272,8 +272,8 @@ const messagesSource = {
     "th": "เริ่มบทสนทนา",
     "pt": "Começar a conversa",
     "fr": "Lancer la conversation",
-    ru: "Начните разговор"
-
+    ru: "Начните разговор",
+    "mn": "Яриагаа эхлүүлээрэй"
   },
   "m59ae8783649d": {
     "ja": " · あなた",
@@ -285,8 +285,8 @@ const messagesSource = {
     "th": " · คุณ",
     "pt": " · Você",
     "fr": " · Vous",
-    ru: " · Ты"
-
+    ru: " · Ты",
+    "mn": " · Та"
   },
   "m7c5468397c57": {
     "ja": "削除されたメッセージ",
@@ -298,8 +298,8 @@ const messagesSource = {
     "th": "ข้อความถูกลบแล้ว",
     "pt": "Mensagem removida",
     "fr": "Message supprimé",
-    ru: "Сообщение удалено"
-
+    ru: "Сообщение удалено",
+    "mn": "Мессеж устгагдсан"
   },
   "m7845fff837e6": {
     "ja": "{0}のメッセージにリアクション",
@@ -311,8 +311,8 @@ const messagesSource = {
     "th": "แสดงความรู้สึกต่อข้อความของ {0}",
     "pt": "Reagir à mensagem de {0}",
     "fr": "Réagir au message de {0}",
-    ru: "Отреагируйте на сообщение {0}"
-
+    ru: "Отреагируйте на сообщение {0}",
+    "mn": "{0}-ийн мессежид хариу үйлдэл үзүүлэх"
   },
   "ma5950e24e959": {
     "ja": "返信",
@@ -324,8 +324,8 @@ const messagesSource = {
     "th": "ตอบกลับ",
     "pt": "Responder",
     "fr": "Répondre",
-    ru: "Ответить"
-
+    ru: "Ответить",
+    "mn": "Хариулах"
   },
   "ma6fe70580183": {
     "ja": "削除",
@@ -337,8 +337,8 @@ const messagesSource = {
     "th": "ลบ",
     "pt": "Excluir",
     "fr": "Supprimer",
-    ru: "Удалить"
-
+    ru: "Удалить",
+    "mn": "Устгах"
   },
   "m36585e2c322a": {
     "ja": "リアクションを選択",
@@ -350,8 +350,8 @@ const messagesSource = {
     "th": "เลือกความรู้สึก",
     "pt": "Escolher uma reação",
     "fr": "Choisir une réaction",
-    ru: "Выберите реакцию"
-
+    ru: "Выберите реакцию",
+    "mn": "Хариу үйлдэл сонгох"
   },
   "mad0ae2853f98": {
     "ja": "新着メッセージ{0}",
@@ -363,8 +363,8 @@ const messagesSource = {
     "th": "ข้อความใหม่{0}",
     "pt": "Novas mensagens{0}",
     "fr": "Nouveaux messages{0}",
-    ru: "Новые сообщения {0}"
-
+    ru: "Новые сообщения {0}",
+    "mn": "Шинэ мессеж{0}"
   },
   "md653039b56bd": {
     "ja": "最新のメッセージ",
@@ -376,8 +376,8 @@ const messagesSource = {
     "th": "ข้อความล่าสุด",
     "pt": "Mensagens mais recentes",
     "fr": "Derniers messages",
-    ru: "Последние сообщения"
-
+    ru: "Последние сообщения",
+    "mn": "Хамгийн сүүлийн мессежүүд"
   },
   "m1cef6379660f": {
     "ja": "再接続中…",
@@ -389,8 +389,8 @@ const messagesSource = {
     "th": "กำลังเชื่อมต่อใหม่…",
     "pt": "Reconectando…",
     "fr": "Reconnexion…",
-    ru: "Воссоединение…"
-
+    ru: "Воссоединение…",
+    "mn": "Дахин холбогдож байна…"
   },
   "m4e71035a1288": {
     "ja": "{0}に返信中",
@@ -402,8 +402,8 @@ const messagesSource = {
     "th": "กำลังตอบกลับ {0}",
     "pt": "Respondendo a {0}",
     "fr": "Réponse à {0}",
-    ru: "В ответ на {0}"
-
+    ru: "В ответ на {0}",
+    "mn": "{0}-д хариулж байна"
   },
   "m670665cad274": {
     "ja": "選択したメッセージに返信",
@@ -415,8 +415,8 @@ const messagesSource = {
     "th": "ตอบกลับข้อความที่เลือก",
     "pt": "Responder à mensagem selecionada",
     "fr": "Répondre au message sélectionné",
-    ru: "Ответить на выбранное сообщение"
-
+    ru: "Ответить на выбранное сообщение",
+    "mn": "Сонгосон мессежид хариулах"
   },
   "m470a320c44d3": {
     "ja": "返信をキャンセル",
@@ -428,8 +428,8 @@ const messagesSource = {
     "th": "ยกเลิกการตอบกลับ",
     "pt": "Cancelar resposta",
     "fr": "Annuler la réponse",
-    ru: "Отменить ответ"
-
+    ru: "Отменить ответ",
+    "mn": "Хариултыг цуцлах"
   },
   "m3ce78ac67c5f": {
     "ja": "メッセージ",
@@ -441,8 +441,8 @@ const messagesSource = {
     "th": "ข้อความ",
     "pt": "Mensagem",
     "fr": "Message",
-    ru: "Сообщение"
-
+    ru: "Сообщение",
+    "mn": "Мессеж"
   },
   "m666e214b3d6f": {
     "ja": "ファン同士で思いを共有しましょう",
@@ -454,8 +454,8 @@ const messagesSource = {
     "th": "แบ่งปันความคิดกับแฟนคนอื่นๆ",
     "pt": "Compartilhe uma ideia com outros fãs",
     "fr": "Partagez une idée avec d’autres fans",
-    ru: "Поделитесь своими мыслями с другими фанатами."
-
+    ru: "Поделитесь своими мыслями с другими фанатами.",
+    "mn": "Бусад фэнүүдтэй бодлоо хуваалцаарай"
   },
   "m1fbd205d0eda": {
     "ja": "メッセージの絵文字",
@@ -467,8 +467,8 @@ const messagesSource = {
     "th": "อีโมจิในข้อความ",
     "pt": "Emoji da mensagem",
     "fr": "Emoji du message",
-    ru: "Сообщение с эмодзи"
-
+    ru: "Сообщение с эмодзи",
+    "mn": "Мессежийн эможи"
   },
   "m4d35f5e0b4cd": {
     "ja": "メッセージを送信",
@@ -480,8 +480,8 @@ const messagesSource = {
     "th": "ส่งข้อความ",
     "pt": "Enviar mensagem",
     "fr": "Envoyer le message",
-    ru: "Отправить сообщение"
-
+    ru: "Отправить сообщение",
+    "mn": "Мессеж илгээх"
   },
   "m4bf364149fc6": {
     "ja": "ログインして会話に参加",
@@ -493,8 +493,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบเพื่อร่วมพูดคุย",
     "pt": "Entre para participar da conversa",
     "fr": "Connectez-vous pour rejoindre la conversation",
-    ru: "Войдите в систему, чтобы присоединиться к обсуждению."
-
+    ru: "Войдите в систему, чтобы присоединиться к обсуждению.",
+    "mn": "Ярианд нэгдэхийн тулд нэвтрэх"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

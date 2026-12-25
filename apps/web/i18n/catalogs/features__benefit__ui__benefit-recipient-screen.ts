@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "การเก็บรวบรวมและใช้ข้อมูลส่วนบุคคล",
     "pt": "Coleta e uso de informações pessoais",
     "fr": "Collecte et utilisation des informations personnelles",
-    ru: "Сбор и использование персональных данных"
-
+    ru: "Сбор и использование персональных данных",
+    "mn": "Хувийн мэдээллийг цуглуулж, ашиглах"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

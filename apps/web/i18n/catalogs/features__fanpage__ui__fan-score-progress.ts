@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ถึงระดับสูงสุดแล้ว",
     "pt": "Nível máximo alcançado",
     "fr": "Niveau maximal atteint",
-    ru: "Достигнут высший уровень"
-
+    ru: "Достигнут высший уровень",
+    "mn": "Дээд зэрэглэлд хүрсэн"
   },
   "m39c723c64f5d": {
     "ja": "現在のスコア / 目標{0}",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "คะแนนปัจจุบัน / เป้าหมาย {0}",
     "pt": "Pontuação atual / meta de {0}",
     "fr": "Score actuel / objectif {0}",
-    ru: "Текущий балл / Целевой показатель {0}"
-
+    ru: "Текущий балл / Целевой показатель {0}",
+    "mn": "Одоогийн оноо / {0} зорилт"
   },
   "m2d8c681d11b6": {
     "ja": "ポイント",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": " คะแนน",
     "pt": " pontos",
     "fr": " points",
-    ru: " баллы"
-
+    ru: " баллы",
+    "mn": " оноо"
   },
   "m4e80451e0720": {
     "ja": "{0}まで",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "ถึง {0}",
     "pt": "Até {0}",
     "fr": "Vers {0}",
-    ru: "Кому: {0}"
-
+    ru: "Кому: {0}",
+    "mn": "{0} хүртэл"
   },
   "m016c9a365d4a": {
     "ja": "最高ステージに到達",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "ถึงขั้นสูงสุดแล้ว",
     "pt": "Etapa máxima alcançada",
     "fr": "Palier maximal atteint",
-    ru: "Достигнута высшая ступень."
-
+    ru: "Достигнута высшая ступень.",
+    "mn": "Дээд шатанд хүрсэн"
   },
   "m149e2e290f7c": {
     "ja": "ポイント不足",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": " คะแนนที่เหลือ",
     "pt": " pontos restantes",
     "fr": " points restants",
-    ru: " оставшиеся очки"
-
+    ru: " оставшиеся очки",
+    "mn": " оноо үлдсэн"
   },
   "mc2f0efce3633": {
     "ja": "すべてのステージに到達",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "ผ่านครบทุกขั้นแล้ว",
     "pt": "Todas as etapas alcançadas",
     "fr": "Tous les paliers sont atteints",
-    ru: "Все этапы пройдены"
-
+    ru: "Все этапы пройдены",
+    "mn": "Бүх шатанд хүрсэн"
   },
   "mce880b9e25c4": {
     "ja": "{1}まであと{0}ファンスコア",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "อีก {0} คะแนนเพื่อถึง {1}",
     "pt": "{0} pontos até {1}",
     "fr": "{0} points pour atteindre {1}",
-    ru: "{0} указывает на {1}"
-
+    ru: "{0} указывает на {1}",
+    "mn": "{1} хүртэл {0} оноо"
   },
   "mf871410e5769": {
     "ja": "現在のスコア",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "คะแนนปัจจุบัน",
     "pt": "Pontuação atual",
     "fr": "Score actuel",
-    ru: "Текущий счет"
-
+    ru: "Текущий счет",
+    "mn": "Одоогийн оноо"
   },
   "m17d872928dd3": {
     "ja": "ファンスコアの詳細を見る",
@@ -129,8 +129,8 @@ const messagesSource = {
     "th": "ดูรายละเอียดคะแนนแฟนคลับ",
     "pt": "Ver detalhes da Pontuação de Fã",
     "fr": "Voir les détails du Fan Score",
-    ru: "Посмотреть подробности оценки фанатов"
-
+    ru: "Посмотреть подробности оценки фанатов",
+    "mn": "Фэн ононы дэлгэрэнгүйг үзэх"
   },
   "mda729f4ab53d": {
     "ja": "ファンランクの進捗",
@@ -142,8 +142,8 @@ const messagesSource = {
     "th": "ความคืบหน้าระดับแฟนคลับ",
     "pt": "Progresso do nível de fã",
     "fr": "Progression du niveau de fan",
-    ru: "Прогресс в достижении уровня фаната"
-
+    ru: "Прогресс в достижении уровня фаната",
+    "mn": "Фэн зэрэглэлийн явц"
   },
   "m2567390c480b": {
     "ja": "ランク目標",
@@ -155,8 +155,8 @@ const messagesSource = {
     "th": "เป้าหมายระดับ",
     "pt": "Meta do nível",
     "fr": "Objectif du niveau",
-    ru: "Цель уровня"
-
+    ru: "Цель уровня",
+    "mn": "Зэрэглэлийн зорилт"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

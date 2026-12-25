@@ -127,7 +127,7 @@ export function FanMissions({ locale, slug, title, titleSuffix, passportHref, pr
       {rowList(unfoldedRows)}
       {state?.catalog?.rules.proof && <CertificationGrid variant="rows" locale={locale} slug={noPage ? "" : slug} guest={guest} fallbackHref={guest ? `/benefits?locale=${locale}` : proof} mobileVisible={Math.max(0, 6 - unfoldedRows.length)} />}
     </div>
-    <FanAction variant="text" className={styles.moreButton} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? (locale === "ko" ? "접기" : "Show less") : (locale === "ko" ? "더 보기" : "Show more")}</FanAction>
+    <FanAction variant="text" className={styles.moreButton} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? (locale === "ko" ? "접기" : locale === "mn" ? "Хураах" : "Show less") : (locale === "ko" ? "더 보기" : locale === "mn" ? "Дэлгэрэнгүй" : "Show more")}</FanAction>
   </div>;
   const folded = all && !group && on;
   return (

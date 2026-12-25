@@ -11,8 +11,8 @@ export const messages = {
     "th": "แบนเนอร์หน้าหลัก",
     "pt": "Banners da página inicial",
     "fr": "Bannières d’accueil",
-    ru: "Главные баннеры"
-
+    ru: "Главные баннеры",
+    "mn": "Нүүрний баннерууд"
   },
   "m0389db05acd4": {
     "ja": "自動再生を一時停止",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "หยุดเล่นอัตโนมัติชั่วคราว",
     "pt": "Pausar reprodução automática",
     "fr": "Mettre le défilement automatique en pause",
-    ru: "Приостановить автовоспроизведение"
-
+    ru: "Приостановить автовоспроизведение",
+    "mn": "Автоматаар гүйлгэхийг зогсоох"
   },
   "m45b7c4707cdd": {
     "ja": "自動再生を開始",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "เริ่มเล่นอัตโนมัติ",
     "pt": "Iniciar reprodução automática",
     "fr": "Lancer le défilement automatique",
-    ru: "Запустить автовоспроизведение"
-
+    ru: "Запустить автовоспроизведение",
+    "mn": "Автоматаар гүйлгэж эхлүүлэх"
   },
   "mdab6c9431b74": {
     "ja": "前のバナー",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "แบนเนอร์ก่อนหน้า",
     "pt": "Banner anterior",
     "fr": "Bannière précédente",
-    ru: "Предыдущий баннер"
-
+    ru: "Предыдущий баннер",
+    "mn": "Өмнөх баннер"
   },
   "m679b450a65d7": {
     "ja": "次のバナー",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "แบนเนอร์ถัดไป",
     "pt": "Próximo banner",
     "fr": "Bannière suivante",
-    ru: "Следующий баннер"
-
+    ru: "Следующий баннер",
+    "mn": "Дараагийн баннер"
   },
   "me7dbdaa8ca43": {
     "ja": "バナー{0}を表示",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "ดูแบนเนอร์ {0}",
     "pt": "Ver banner {0}",
     "fr": "Voir la bannière {0}",
-    ru: "Просмотреть баннер {0}"
-
+    ru: "Просмотреть баннер {0}",
+    "mn": "{0}-р баннерыг үзэх"
   },
   "me955757b0bb0": {
     "ja": "{0}/{1}",
@@ -89,7 +89,7 @@ export const messages = {
     "th": "{0} จาก {1}",
     "pt": "{0} de {1}",
     "fr": "{0} sur {1}",
-    ru: "{0} из {1}"
-
+    ru: "{0} из {1}",
+    "mn": "{0} / {1}"
   }
 } satisfies Record<string, TranslatedMessage>;

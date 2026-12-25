@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "หน้าแรก kyaa",
     "pt": "Página inicial do kyaa",
     "fr": "Accueil kyaa",
-    ru: "kyaa дом"
-
+    ru: "kyaa дом",
+    "mn": "kyaa нүүр"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

@@ -4,7 +4,7 @@ import { TranslatedText } from "@/features/content-safety/ui/use-automatic-trans
 import { toContentLocale } from "@/i18n/locales";
 import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__live__ui__live-survey-screen";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { getSessionStorage } from "@/features/reliability/client/session-storage";
 
 import { useAccountSettledAuth as usePrivy } from "@/features/auth/client/account-settled-auth";
@@ -74,7 +74,43 @@ const copy = {
     
     
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    back: localizedMessages.m246515332b34[translationLocale],
+    title: localizedMessages.mb0b897b906b5[translationLocale],
+    subtitle: localizedMessages.mc292b6084482[translationLocale],
+    required: localizedMessages.md559abb9760e[translationLocale],
+    optional: localizedMessages.me23fcb1cd925[translationLocale],
+    attendanceTitle: localizedMessages.md9e99d4384c1[translationLocale],
+    attendanceBody: localizedMessages.m4aeb574b27d6[translationLocale],
+    attendanceAction: localizedMessages.mffb86af5380b[translationLocale],
+    loading: localizedMessages.ma9cef7eb522d[translationLocale],
+    loadError: localizedMessages.m57c436467406[translationLocale],
+    notFound: localizedMessages.m55a7ef88eba2[translationLocale],
+    retry: localizedMessages.m077ba15d3e68[translationLocale],
+    signIn: localizedMessages.m0542a396bb6a[translationLocale],
+    saving: localizedMessages.mddae5a460374[translationLocale],
+    saved: localizedMessages.m5fcb21ea1e2a[translationLocale],
+    saveError: localizedMessages.ma9cd890abc14[translationLocale],
+    answerRequired: localizedMessages.mac88ffd4b8b1[translationLocale],
+    textPlaceholder: localizedMessages.m328463a7cb85[translationLocale],
+    textCount: (count: number) => translate(translationLocale, localizedMessages.m5e26bc532e5c, "{0} / 4,000 characters", [count]),
+    submit: localizedMessages.m0990ce8a1c84[translationLocale],
+    submitting: localizedMessages.m091f84c8bd4e[translationLocale],
+    submitError: localizedMessages.m9ee3a86dd208[translationLocale],
+    conflictTitle: localizedMessages.m9e5e9bc67080[translationLocale],
+    conflictBody: localizedMessages.m946bf598cc00[translationLocale],
+    keepMine: localizedMessages.mcd5be4270695[translationLocale],
+    useSaved: localizedMessages.m47e490d0b893[translationLocale],
+    completeTitle: localizedMessages.m8dadfd038795[translationLocale],
+    completeBody: localizedMessages.m28e4e326a613[translationLocale],
+    score: "Fan Score +2",
+    stamp: localizedMessages.m2e8bd9aa8ca2[translationLocale],
+    returnLive: localizedMessages.m058f8af8a2f7[translationLocale],
+    submittedAt: localizedMessages.m3f07790b87ff[translationLocale],
+    
+    
+    
+  })); },
   en: {
     back: "Back to LIVE",
     title: "LIVE survey",

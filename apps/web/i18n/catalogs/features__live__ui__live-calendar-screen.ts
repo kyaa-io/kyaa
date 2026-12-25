@@ -11,8 +11,8 @@ export const messages = {
     "th": "ปฏิทิน LIVE",
     "pt": "Calendário de LIVE",
     "fr": "Calendrier des LIVE",
-    ru: "календарь LIVE"
-
+    ru: "календарь LIVE",
+    "mn": "LIVE календарь"
   },
   "m0a9323ee46c9": {
     "ja": "前の月",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "เดือนก่อน",
     "pt": "Mês anterior",
     "fr": "Mois précédent",
-    ru: "Предыдущий месяц"
-
+    ru: "Предыдущий месяц",
+    "mn": "Өмнөх сар"
   },
   "m9b710f72e853": {
     "ja": "次の月",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "เดือนถัดไป",
     "pt": "Próximo mês",
     "fr": "Mois suivant",
-    ru: "В следующем месяце"
-
+    ru: "В следующем месяце",
+    "mn": "Дараагийн сар"
   },
   "mb1a4776d6ee2": {
     "ja": "すべてのLIVE",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "LIVE ทั้งหมด",
     "pt": "Todos os LIVE",
     "fr": "Tous les LIVE",
-    ru: "Все LIVE"
-
+    ru: "Все LIVE",
+    "mn": "Бүх LIVE"
   },
   "m685893a63fe6": {
     "ja": "日",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "อา.",
     "pt": "Dom.",
     "fr": "Dim.",
-    ru: "Солнце"
-
+    ru: "Солнце",
+    "mn": "Ням"
   },
   "m3bd154b00927": {
     "ja": "月",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "จ.",
     "pt": "Seg.",
     "fr": "Lun.",
-    ru: "Пн"
-
+    ru: "Пн",
+    "mn": "Дав"
   },
   "m542318d64eec": {
     "ja": "火",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "อ.",
     "pt": "Ter.",
     "fr": "Mar.",
-    ru: "Вт"
-
+    ru: "Вт",
+    "mn": "Мяг"
   },
   "mb418c318b813": {
     "ja": "水",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "พ.",
     "pt": "Qua.",
     "fr": "Mer.",
-    ru: "Обвенчались"
-
+    ru: "Обвенчались",
+    "mn": "Лха"
   },
   "mf72661995d20": {
     "ja": "木",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "พฤ.",
     "pt": "Qui.",
     "fr": "Jeu.",
-    ru: "Чт"
-
+    ru: "Чт",
+    "mn": "Пүр"
   },
   "mf94dddd16a20": {
     "ja": "金",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "ศ.",
     "pt": "Sex.",
     "fr": "Ven.",
-    ru: "Пятница"
-
+    ru: "Пятница",
+    "mn": "Баа"
   },
   "mc4ee8dfc230e": {
     "ja": "土",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "ส.",
     "pt": "Sáb.",
     "fr": "Sam.",
-    ru: "Сб"
-
+    ru: "Сб",
+    "mn": "Бям"
   },
   "mee5317aa60dd": {
     "ja": "開催予定",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "กำหนดไว้",
     "pt": "Agendado",
     "fr": "Programmé",
-    ru: "Запланировано"
-
+    ru: "Запланировано",
+    "mn": "Товлогдсон"
   },
   "m3770e22e167f": {
     "ja": "LIVE配信中",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "กำลัง LIVE",
     "pt": "LIVE agora",
     "fr": "LIVE en cours",
-    ru: "LIVE сейчас"
-
+    ru: "LIVE сейчас",
+    "mn": "Одоо LIVE"
   },
   "m0863e3fb862e": {
     "ja": "終了",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "สิ้นสุดแล้ว",
     "pt": "Encerrado",
     "fr": "Terminé",
-    ru: "Завершено"
-
+    ru: "Завершено",
+    "mn": "Дууссан"
   },
   "me6581b1a04d9": {
     "ja": "中止",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "ยกเลิกแล้ว",
     "pt": "Cancelado",
     "fr": "Annulé",
-    ru: "Отменено"
-
+    ru: "Отменено",
+    "mn": "Цуцлагдсан"
   },
   "m807eb1786841": {
     "ja": "予定されているLIVEはありません。",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "ไม่มี LIVE ที่กำหนดไว้",
     "pt": "Nenhum LIVE agendado.",
     "fr": "Aucun LIVE programmé.",
-    ru: "Мероприятия с участием LIVE не запланированы."
-
+    ru: "Мероприятия с участием LIVE не запланированы.",
+    "mn": "Товлогдсон LIVE арга хэмжээ алга."
   },
   "m1af07149fa49": {
     "ja": "選択したセレブリティの今月のLIVE予定はありません。",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "เดือนนี้ไม่มี LIVE ของศิลปินที่เลือก",
     "pt": "Não há LIVE agendados para os artistas selecionados neste mês.",
     "fr": "Aucun LIVE n’est programmé ce mois-ci pour les artistes sélectionnés.",
-    ru: "В этом месяце для выбранных знаменитостей не LIVE никаких мероприятий."
-
+    ru: "В этом месяце для выбранных знаменитостей не LIVE никаких мероприятий.",
+    "mn": "Сонгосон алдартнуудын энэ сард товлогдсон LIVE арга хэмжээ алга."
   },
   "m11a4c16b4ecc": {
     "ja": "セレブリティで絞り込む",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "กรองตามศิลปิน",
     "pt": "Filtrar por artista",
     "fr": "Filtrer par artiste",
-    ru: "Фильтр по знаменитостям"
-
+    ru: "Фильтр по знаменитостям",
+    "mn": "Алдартнаар шүүх"
   },
   "mc1e73dcb2b5e": {
     "ja": "複数のセレブリティを選択して、予定をまとめて確認できます。",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "เลือกหลายคนเพื่อดูกำหนดการร่วมกัน",
     "pt": "Selecione vários artistas para ver suas programações juntas.",
     "fr": "Sélectionnez plusieurs artistes pour consulter leurs programmes ensemble.",
-    ru: "Выберите несколько знаменитостей, чтобы просмотреть их расписание одновременно."
-
+    ru: "Выберите несколько знаменитостей, чтобы просмотреть их расписание одновременно.",
+    "mn": "Хуваарийг хамт харахын тулд хэд хэдэн алдартан сонгоно уу."
   },
   "m52a11f9cd87b": {
     "ja": "すべてのセレブリティ",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "ศิลปินทั้งหมด",
     "pt": "Todos os artistas",
     "fr": "Tous les artistes",
-    ru: "Все знаменитости"
-
+    ru: "Все знаменитости",
+    "mn": "Бүх алдартан"
   },
   "m6b17a82c5078": {
     "ja": "すべて表示中",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "แสดงทั้งหมด",
     "pt": "Mostrando todos",
     "fr": "Tout afficher",
-    ru: "Показаны все"
-
+    ru: "Показаны все",
+    "mn": "Бүгдийг харуулж байна"
   },
   "me2cc4a258dab": {
     "ja": "{0}人を選択",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "เลือก {0} คน",
     "pt": "{0} selecionados",
     "fr": "{0} sélectionnés",
-    ru: "{0} выбран"
-
+    ru: "{0} выбран",
+    "mn": "{0} сонгосон"
   },
   "m8f061c653bf4": {
     "ja": "{0} · {1} LIVE {2}",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "{0} · {1} LIVE {2}",
     "pt": "{0} · {1} LIVE {2}",
     "fr": "{0} · {1} LIVE {2}",
-    ru: "{0} · {1} LIVE {2}"
-
+    ru: "{0} · {1} LIVE {2}",
+    "mn": "{0} · {1} LIVE {2}"
   },
   "mae3506ec87af": {
     "ja": "選択した日付に予定されているLIVEはありません。",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "ไม่มี LIVE ในวันที่เลือก",
     "pt": "Não há LIVE agendados para a data selecionada.",
     "fr": "Aucun LIVE n’est programmé à la date sélectionnée.",
-    ru: "На выбранную дату не запланировано ни одного события, LIVE."
-
+    ru: "На выбранную дату не запланировано ни одного события, LIVE.",
+    "mn": "Сонгосон өдөр товлогдсон LIVE арга хэмжээ алга."
   },
   "md3391d70828f": {
     "ja": "配信プラットフォーム",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "แพลตฟอร์มถ่ายทอด",
     "pt": "Plataformas de transmissão",
     "fr": "Plateformes de diffusion",
-    ru: "Вещательные платформы"
-
+    ru: "Вещательные платформы",
+    "mn": "Нэвтрүүлгийн платформууд"
   },
   "m207f5e914afc": {
     "ja": "{0}の詳細を見る",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "ดูรายละเอียด {0}",
     "pt": "Ver detalhes de {0}",
     "fr": "Voir les détails de {0}",
-    ru: "Просмотреть подробности {0}"
-
+    ru: "Просмотреть подробности {0}",
+    "mn": "{0}-ийн дэлгэрэнгүйг үзэх"
   },
   "m25184e3d2b84": {
     "ja": "すべて見る",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "ดูทั้งหมด",
     "pt": "Ver todos",
     "fr": "Tout voir",
-    ru: "Просмотреть все"
-
+    ru: "Просмотреть все",
+    "mn": "Бүгдийг үзэх"
   },
   "md0b6877630f5": {
     "ja": "前のLIVE",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "LIVE ก่อนหน้า",
     "pt": "LIVE anterior",
     "fr": "LIVE précédent",
-    ru: "Предыдущая LIVE"
-
+    ru: "Предыдущая LIVE",
+    "mn": "Өмнөх LIVE"
   },
   "mde24c98cdcb8": {
     "ja": "次のLIVE",
@@ -375,8 +375,8 @@ export const messages = {
     "th": "LIVE ถัดไป",
     "pt": "Próximo LIVE",
     "fr": "LIVE suivant",
-    ru: "Предстоящие LIVE"
-
+    ru: "Предстоящие LIVE",
+    "mn": "Дараагийн LIVE"
   },
   "m0e5f178b1634": {
     "ja": "閉じる",
@@ -388,7 +388,7 @@ export const messages = {
     "th": "ปิด",
     "pt": "Fechar",
     "fr": "Fermer",
-    ru: "Закрыть"
-
+    ru: "Закрыть",
+    "mn": "Хаах"
   }
 } satisfies Record<string, TranslatedMessage>;

@@ -12,7 +12,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบเพื่อดู",
     "pt": "Entre para ver",
     "fr": "Connectez-vous pour voir",
-    ru: "Войдите, чтобы посмотреть"
+    ru: "Войдите, чтобы посмотреть",
+    "mn": "Харахын тулд нэвтрэх"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

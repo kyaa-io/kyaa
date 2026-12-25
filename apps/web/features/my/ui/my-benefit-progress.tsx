@@ -4,7 +4,7 @@ import { TranslatedText } from "@/features/content-safety/ui/use-automatic-trans
 
 import { toContentLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__my__ui__my-benefit-progress";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
@@ -28,7 +28,16 @@ const copy = {
     selectionHelp: "신청 후 선정 결과에 따라 혜택이 제공돼요.",
     stale: "최신 조건을 확인하지 못했어요.",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    loading: localizedMessages.m39627e883d2e[translationLocale],
+    error: localizedMessages.m664167c2ecc7[translationLocale], retry: localizedMessages.mac188466b33f[translationLocale], empty: localizedMessages.m19c3e221d8c4[translationLocale],
+    all: localizedMessages.m74f09b478ece[translationLocale], view: localizedMessages.m7e03478cf37f[translationLocale], score: localizedMessages.m20d49d63e3c0[translationLocale], scoreProgress: localizedMessages.m7747b579b8f4[translationLocale],
+    remaining: localizedMessages.m487ab20fd3cb[translationLocale], ready: localizedMessages.mcc6c215fd5c5[translationLocale], locked: localizedMessages.m4124df7a72d8[translationLocale],
+    applyReady: localizedMessages.m999d592c2ba7[translationLocale], applyLocked: localizedMessages.m65cd28235ab0[translationLocale],
+    submitted: localizedMessages.mb998594bf075[translationLocale], selected: localizedMessages.m3ce382173737[translationLocale], notSelected: localizedMessages.m68a6760afc94[translationLocale],
+    selectionHelp: localizedMessages.m6b3006c48b16[translationLocale],
+    stale: localizedMessages.md571edfdc4ed[translationLocale],
+  })); },
   en: {
     loading: "Loading your next benefit.",
     error: "We couldn’t load the next benefit.", retry: "Try again", empty: "No next benefit for this favorite right now.",

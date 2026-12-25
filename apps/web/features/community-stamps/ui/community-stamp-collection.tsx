@@ -9,7 +9,7 @@ import { FanSkeletonRows } from "@/components/fan-ui/fan-skeleton";
 import { passportBookText } from "@/features/passport/ui/passport-book-copy";
 import { messages as shareMessages } from "@/i18n/catalogs/features__community-stamps__ui__share-passport";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__community-stamps__ui__community-stamp-collection";
-import { translate, additionalLocales } from "@/i18n/messages";
+import { translate, additionalLocales, mongolianOrEnglish } from "@/i18n/messages";
 import type { AppLocale } from "@/i18n/locales";
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
 import { boardHref } from "@/features/fanpage/domain/board-navigation";
@@ -51,23 +51,23 @@ function errorCopy(error: unknown, locale: Locale) {
   const code = error instanceof Error ? error.message : "";
   if (code === "COMMUNITY_STAMP_INVITE_INELIGIBLE") return inviteRedeemFailure(locale, code);
   const messages: Record<string, Record<AppLocale, string>> = {
-    COMMUNITY_STAMP_SELF_INVITE: { ko: "내 코드는 입력할 수 없어요.", get mn() { return this.en; }, en: "You can’t use your own code." ,
+    COMMUNITY_STAMP_SELF_INVITE: { ko: "내 코드는 입력할 수 없어요.", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m4ea3e8203ad1[translationLocale])); }, en: "You can’t use your own code." ,
   ...additionalLocales((translationLocale) => (localizedMessages.m4ea3e8203ad1[translationLocale]))
 },
-    COMMUNITY_STAMP_ALREADY_REDEEMED: { ko: "이미 친구 코드를 인증했어요.", get mn() { return this.en; }, en: "You’ve already used a friend’s code." ,
+    COMMUNITY_STAMP_ALREADY_REDEEMED: { ko: "이미 친구 코드를 인증했어요.", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m991e1d0428af[translationLocale])); }, en: "You’ve already used a friend’s code." ,
   ...additionalLocales((translationLocale) => (localizedMessages.m991e1d0428af[translationLocale]))
 },
-    COMMUNITY_STAMP_NOT_FOUND: { ko: "코드 또는 최애 정보를 확인해 주세요.", get mn() { return this.en; }, en: "Check the code or creator and try again." ,
+    COMMUNITY_STAMP_NOT_FOUND: { ko: "코드 또는 최애 정보를 확인해 주세요.", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m14409b885cde[translationLocale])); }, en: "Check the code or creator and try again." ,
   ...additionalLocales((translationLocale) => (localizedMessages.m14409b885cde[translationLocale]))
 },
-    COMMUNITY_STAMP_WALLET_NOT_READY: { ko: "스탬프를 받을 준비 중이에요. 잠시 후 다시 시도해 주세요.", get mn() { return this.en; }, en: "Your Stamps are getting ready. Please try again shortly." ,
+    COMMUNITY_STAMP_WALLET_NOT_READY: { ko: "스탬프를 받을 준비 중이에요. 잠시 후 다시 시도해 주세요.", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.mf7203cb5f875[translationLocale])); }, en: "Your Stamps are getting ready. Please try again shortly." ,
   ...additionalLocales((translationLocale) => (localizedMessages.mf7203cb5f875[translationLocale]))
 },
-    AUTHENTICATION_REQUIRED: { ko: "다시 로그인해 주세요.", get mn() { return this.en; }, en: "Please log in again." ,
+    AUTHENTICATION_REQUIRED: { ko: "다시 로그인해 주세요.", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m2de144ed728f[translationLocale])); }, en: "Please log in again." ,
   ...additionalLocales((translationLocale) => (localizedMessages.m2de144ed728f[translationLocale]))
 },
   };
-  return (messages[code] ?? { ko: "완료하지 못했어요. 다시 시도해 주세요.", get mn() { return this.en; }, en: "Couldn’t complete this. Please try again." ,
+  return (messages[code] ?? { ko: "완료하지 못했어요. 다시 시도해 주세요.", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.mb811b50fbce4[translationLocale])); }, en: "Couldn’t complete this. Please try again." ,
   ...additionalLocales((translationLocale) => (localizedMessages.mb811b50fbce4[translationLocale]))
 })[locale];
 }
@@ -158,7 +158,7 @@ function OwnerCollection({ locale, creator, resource, creatorNames, creatorImage
             <span className={styles.recordFoot}><time dateTime={stamp.issuedAt}>{stampDate(stamp.issuedAt)}</time>{excluded.has(stamp.id) && <FanText role="meta" data-stamp-excluded>{stampTierExcludedText(locale)}</FanText>}</span>
           </FanAction>
         </li>)}
-        {kinds.filter(kind => !earned(kind)).map(kind => <li key={kind} className={styles.unearnedCard} data-row><CommunityStampArtwork kind={kind} locale={locale} size={168} decorative/><FanText as="strong" role="label">{communityStampLabel(kind, locale)}</FanText><FanAction variant="text" className={styles.action} href={(kind === "share" ? `/passports?locale=${locale}` : "/celebrities") as Route}>{locale === "ko" ? "받으러 가기" : "Go earn it"}</FanAction></li>)}</ul></div>}
+        {kinds.filter(kind => !earned(kind)).map(kind => <li key={kind} className={styles.unearnedCard} data-row><CommunityStampArtwork kind={kind} locale={locale} size={168} decorative/><FanText as="strong" role="label">{communityStampLabel(kind, locale)}</FanText><FanAction variant="text" className={styles.action} href={(kind === "share" ? `/passports?locale=${locale}` : "/celebrities") as Route}>{locale === "ko" ? "받으러 가기" : locale === "mn" ? "Авахаар очих" : "Go earn it"}</FanAction></li>)}</ul></div>}
       <ul hidden={!creator} className={styles.rows} data-wide={kinds.length > 5 || undefined}>{kinds.map(kind => {
         const stamp = earned(kind); const extra = more.find(item => item.kind === kind);
         const href = creator ? kind === "daily_checkin" ? `${creatorHomeHref(creator)}?locale=${locale}#daily-checkin` : boardHref(creator, locale, { source: "fans" }) : kind === "share" ? `/passports?locale=${locale}` : `/celebrities?locale=${locale}`;

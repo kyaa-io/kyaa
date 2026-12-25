@@ -5,7 +5,7 @@ import styles from "./role-badge.module.css";
 export type PageRole = "artist" | "operator";
 
 const labels: Record<AppLocale, Record<"operator", string>> = {
-  ko: { operator: "운영자" }, get mn() { return this.en; }, en: { operator: "Operator" }, ja: { operator: "運営" },
+  ko: { operator: "운영자" }, mn: { operator: "Оператор" }, en: { operator: "Operator" }, ja: { operator: "運営" },
   "zh-Hans": { operator: "运营" }, "zh-Hant": { operator: "營運" }, es: { operator: "Equipo" },
   id: { operator: "Pengelola" }, vi: { operator: "Quản lý" }, th: { operator: "ผู้ดูแล" },
   pt: { operator: "Equipe" }, fr: { operator: "Équipe" }, ru: { operator: "Команда" },

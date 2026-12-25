@@ -38,6 +38,26 @@ import { publicLiveDashboardCopy } from "./catalogs/features__public-live-dashbo
 
 import { adminReviewLabels } from "./catalogs/components__admin__review-navigation";
 
+// 몽골어(mn) 문구를 아직 채우지 못한 카탈로그. 목록에서 빠지면 모든 키에 mn 이 있어야 통과한다(I18N-MN-GAPS-1226).
+// 법률 문서·B2B 소개·온체인·그룹 화면이 남아 있고, 영어로 보인다. 채운 카탈로그는 이 목록에서 지운다.
+const pendingMongolian = new Set([
+  "components__business-inquiries__content.ts",
+  "components__elina-fan-guide__content.ts",
+  "components__ifew-fan-guide__content.ts",
+  "components__legal-content.ts",
+  "components__onchain__onchain-public-page.ts",
+  "components__us-fanmeetings__content.ts",
+  "components__us-fanmeetings__inquiry-dialog.ts",
+  "components__us-fanmeetings__us-fanmeetings-page.ts",
+  "features__bias__ui__promotion-page.ts",
+  "features__group-social__reach.ts",
+  "features__groups__ui__group-apply-copy.ts",
+  "features__groups__ui__manage-form-source.ts",
+  "features__groups__ui__manage-source.ts",
+  "features__groups__ui__room-hub-source.ts",
+  "server__onchain__public-config.ts",
+]);
+
 const fanWebCatalogs = new Set([
   "features__content_safety__original.ts",
   "components__admin__review-navigation.ts",
@@ -122,6 +142,10 @@ describe("localized messages", () => {
         for (const [key, value] of Object.entries(copy)) {
           expect(value.trim(), `${locale}/${key}`).not.toBe("");
           expect(placeholders(value), `${locale}/${key}`).toEqual(placeholders(english[key]!));
+          if (locale === "mn" && map !== adminReviewLabels && map !== deletionGuideCopy) { // 관리자 화면은 한국어·영어만 쓰고, 계정 삭제 안내 공개 페이지는 법무 검수 뒤에 번역한다(pendingMongolian 과 같은 이유)
+            const ordinary = english[key]!.replace(/\{(?:\d+|[A-Za-z]\w*)\}|KakaoTalk ID|Instagram LIVE|Live Insight|KYAA WAVE|Fan Passport|Passport|Stamp|CHZZK|LIVE|KST|EN \/ KO|kyaa/g, "").trim();
+            if (/\b[a-z]{3,}\b/.test(ordinary)) expect.soft(value, `mn/${key} is Mongolian rather than the English text`).not.toBe(english[key]);
+          }
         }
       }
     }
@@ -150,6 +174,7 @@ describe("localized messages", () => {
     };
     const expectedLocales = APP_LOCALES.filter(locale => locale !== "ko" && locale !== "en" && locale !== "mn");
     const placeholders = (text: string) => (text.match(/\{(?:\d+|[A-Za-z]\w*)\}/g) ?? []).sort();
+    const brandWords = /\{(?:\d+|[A-Za-z]\w*)\}|KakaoTalk ID|Instagram LIVE|Live Insight|KYAA WAVE|Fan Passport|Passport|Stamp|CHZZK|LIVE|KST|EN \/ KO|kyaa/g;
     const seen = new Set<string>();
     for (const filename of readdirSync(directory).filter(name => name.endsWith(".ts") && !fanWebCatalogs.has(name))) {
       const name = filename.slice(0, -3);
@@ -158,7 +183,17 @@ describe("localized messages", () => {
         expect(sources[key], `${filename}: ${key} has a source`).toBeDefined();
         expect(seen.has(key), `${key} is unique`).toBe(false);
         seen.add(key);
-        expect(Object.keys(messages), key).toEqual(expectedLocales);
+        expect(Object.keys(messages).filter(locale => locale !== "mn"), key).toEqual(expectedLocales);
+        const mongolian = messages.mn;
+        if (mongolian === undefined) {
+          expect.soft(pendingMongolian.has(filename), `${filename}: ${key} has Mongolian copy (or its catalog is listed in pendingMongolian)`).toBe(true);
+        } else {
+          expect(mongolian.trim(), `${filename}: ${key}/mn`).not.toBe("");
+          expect(placeholders(mongolian), `${key}/mn`).toEqual(placeholders(sources[key].en));
+          const ordinarySource = sources[key].en.replace(brandWords, "").trim();
+          const mongolianLetters = mongolian.replace(brandWords, "");
+          if (/\b[a-z]{3,}\b/.test(ordinarySource) && /\p{L}/u.test(mongolianLetters)) expect.soft(mongolian, `${key} has Mongolian copy rather than English fallback`).toMatch(/[А-Яа-яЁёӨөҮү]/);
+        }
         for (const locale of expectedLocales) {
           expect(messages[locale].trim(), `${filename}: ${key}/${locale}`).not.toBe("");
           expect(placeholders(messages[locale]), `${key}/${locale}`).toEqual(placeholders(sources[key].en));

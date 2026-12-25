@@ -11,8 +11,8 @@ export const messages = {
     "th": "เก็บบันทึกช่วงเวลากับคนโปรดของคุณ",
     "pt": "Guarde um registro dos momentos com seus favoritos.",
     "fr": "Conservez les moments partagés avec vos artistes préférés.",
-    ru: "Сохраняйте воспоминания о моментах, проведенных с любимыми людьми."
-
+    ru: "Сохраняйте воспоминания о моментах, проведенных с любимыми людьми.",
+    "mn": "Дуртай хүмүүстэйгээ өнгөрүүлсэн мөчүүдээ тэмдэглэж үлдээрэй."
   },
   "maf963691264c": {
     "ja": "見る",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "สำรวจ",
     "pt": "Explorar",
     "fr": "Découvrir",
-    ru: "Исследовать"
-
+    ru: "Исследовать",
+    "mn": "Судлах"
   },
   "m99200ab51218": {
     "ja": "マイ活動",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "กิจกรรมของฉัน",
     "pt": "Minha atividade",
     "fr": "Mon activité",
-    ru: "Моя деятельность"
-
+    ru: "Моя деятельность",
+    "mn": "Миний идэвх"
   },
   "m5e5309afe2f0": {
     "ja": "ガイド＆お問い合わせ",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "คู่มือและการติดต่อ",
     "pt": "Guias e contato",
     "fr": "Guides et contact",
-    ru: "Гиды и контакты"
-
+    ru: "Гиды и контакты",
+    "mn": "Заавар ба холбоо барих"
   },
   "m5726f3e9a90b": {
     "ja": "ソーシャル",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "โซเชียล",
     "pt": "Redes sociais",
     "fr": "Réseaux sociaux",
-    ru: "Социальный"
-
+    ru: "Социальный",
+    "mn": "Нийгмийн сүлжээ"
   },
   "m41f365db4fb7": {
     "ja": "お気に入り",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "คนโปรด",
     "pt": "Favoritos",
     "fr": "Favoris",
-    ru: "Избранное"
-
+    ru: "Избранное",
+    "mn": "Дуртай хүмүүс"
   },
   "mab7b6d4cdc72": {
     "ja": "特典",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "สิทธิประโยชน์",
     "pt": "Benefícios",
     "fr": "Avantages",
-    ru: "Преимущества"
-
+    ru: "Преимущества",
+    "mn": "Урамшуулал"
   },
   "m2c4e2b786e56": {
     "ja": "通知",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "การแจ้งเตือน",
     "pt": "Notificações",
     "fr": "Notifications",
-    ru: "Уведомления"
-
+    ru: "Уведомления",
+    "mn": "Мэдэгдэл"
   },
   "m9fa1f7c32250": {
     "ja": "プライバシーポリシー",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "นโยบายความเป็นส่วนตัว",
     "pt": "Política de Privacidade",
     "fr": "Politique de confidentialité",
-    ru: "политика конфиденциальности"
-
+    ru: "политика конфиденциальности",
+    "mn": "Нууцлалын бодлого"
   },
   "mcc28f0a3daaa": {
     "ja": "利用規約",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "ข้อกำหนดการใช้งาน",
     "pt": "Termos de Uso",
     "fr": "Conditions d’utilisation",
-    ru: "Условия эксплуатации"
-
+    ru: "Условия эксплуатации",
+    "mn": "Үйлчилгээний нөхцөл"
   },
   "m426ae2de78d1": {
     "ja": "kyaaフッターナビゲーション",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "เมนูด้านล่างของ kyaa",
     "pt": "Navegação do rodapé da kyaa",
     "fr": "Navigation du pied de page kyaa",
-    ru: "kyaa нижняя навигация"
-
+    ru: "kyaa нижняя навигация",
+    "mn": "kyaa хөлийн навигаци"
   },
   "m2c5ffc3483d2": {
     "ja": "ファンミーティング提携",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ความร่วมมือด้านแฟนมีตติ้ง",
     "pt": "Parcerias para fanmeetings",
     "fr": "Partenariats de fanmeeting",
-    ru: "Партнерства в организации фан-встреч"
-
+    ru: "Партнерства в организации фан-встреч",
+    "mn": "Фэнмийтингийн хамтын ажиллагаа"
   },
   "m5ba596447d28": {
     "ja": "サービスガイド",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "คู่มือการใช้บริการ",
     "pt": "Guia do serviço",
     "fr": "Guide du service",
-    ru: "Руководство по обслуживанию"
-
+    ru: "Руководство по обслуживанию",
+    "mn": "Үйлчилгээний заавар"
   },
   "m33db2981a0e6": {
     "ja": "サポートに問い合わせる",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "ติดต่อฝ่ายสนับสนุน",
     "pt": "Contatar o suporte",
     "fr": "Contacter l’assistance",
-    ru: "Связаться со службой поддержки"
-
+    ru: "Связаться со службой поддержки",
+    "mn": "Тусламжтай холбогдох"
   },
   "mc926c97a41e6": {
     "ja": "ファンがいるすべての方へ",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "สำหรับทุกคนที่มีแฟนคลับ",
     "pt": "Para todos que têm fãs",
     "fr": "Pour tous ceux qui ont des fans",
-    ru: "Для всех, у кого есть фанаты"
-
+    ru: "Для всех, у кого есть фанаты",
+    "mn": "Фэнтэй бүх хүмүүст"
   },
   "m5b205e1c6048": {
     "ja": "提携のご提案",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "ข้อเสนอความร่วมมือ",
     "pt": "Propostas de parceria",
     "fr": "Propositions de partenariat",
-    ru: "Предложения о партнерстве"
-
+    ru: "Предложения о партнерстве",
+    "mn": "Хамтын ажиллагааны санал"
   },
   "m7607ea6f5002": {
     "ja": "オンチェーン記録",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "บันทึกบนเชน",
     "pt": "Registros on-chain",
     "fr": "Registres on-chain",
-    ru: "Записи в блокчейне"
-
+    ru: "Записи в блокчейне",
+    "mn": "Блокчейн бүртгэл"
   },
   "mf557e073dfa7": {
     "ja": "事業者情報",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "ข้อมูลธุรกิจ",
     "pt": "Informações comerciais",
     "fr": "Informations sur l’entreprise",
-    ru: "Деловая информация"
-
+    ru: "Деловая информация",
+    "mn": "Байгууллагын мэдээлэл"
   },
   "m46244ebf82a0": {
     "ja": "グローバル本社",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "สำนักงานใหญ่ระดับโลก",
     "pt": "Sede global",
     "fr": "Siège mondial",
-    ru: "Глобальная штаб-квартира"
-
+    ru: "Глобальная штаб-квартира",
+    "mn": "Дэлхийн төв оффис"
   },
   "m858f418834a6": {
     "ja": "韓国の運営会社",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "ผู้ดำเนินการในเกาหลี",
     "pt": "Operadora na Coreia",
     "fr": "Exploitant en Corée",
-    ru: "Оператор в Корее"
-
+    ru: "Оператор в Корее",
+    "mn": "Солонгосын оператор"
   },
   "m8431e92781f3": {
     "ja": "ニューヨーク州法人番号",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "เลขนิติบุคคล (นิวยอร์ก)",
     "pt": "N.º da empresa (NY)",
     "fr": "N° de société (NY)",
-    ru: "Номер компании (Нью-Йорк)"
-
+    ru: "Номер компании (Нью-Йорк)",
+    "mn": "Нью-Йорк мужийн компанийн дугаар (NY DOS ID)"
   },
   "mb0979e47f86e": {
     "ja": "代表者",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "ผู้แทน",
     "pt": "Representante",
     "fr": "Représentant",
-    ru: "Представитель"
-
+    ru: "Представитель",
+    "mn": "Төлөөлөгч"
   },
   "m6a7a6594ed5a": {
     "ja": "事業者登録番号",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "เลขทะเบียนธุรกิจ",
     "pt": "Número de registro da empresa",
     "fr": "Numéro d’immatriculation de l’entreprise",
-    ru: "Регистрационный номер предприятия"
-
+    ru: "Регистрационный номер предприятия",
+    "mn": "Бизнесийн бүртгэлийн дугаар"
   },
   "m1f45fe0f4807": {
     "ja": "所在地",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "ที่อยู่จดทะเบียน",
     "pt": "Endereço registrado",
     "fr": "Adresse enregistrée",
-    ru: "Зарегистрированный адрес"
-
+    ru: "Зарегистрированный адрес",
+    "mn": "Бүртгэлтэй хаяг"
   },
   "mfafaf28d4070": {
     "ja": "kyaaホーム",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "หน้าหลัก kyaa",
     "pt": "Início da kyaa",
     "fr": "Accueil kyaa",
-    ru: "kyaa дом"
-
+    ru: "kyaa дом",
+    "mn": "kyaa нүүр"
   },
   "m447c7b7bbd23": {
     "ja": "kyaaのTelegramチャンネルを新しいウィンドウで開く",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "เปิดช่อง Telegram ของ kyaa ในหน้าต่างใหม่",
     "pt": "Abrir o canal da kyaa no Telegram, nova janela",
     "fr": "Ouvrir la chaîne Telegram de kyaa, nouvelle fenêtre",
-    ru: "Откройте канал kyaa Telegram в новом окне."
-
+    ru: "Откройте канал kyaa Telegram в новом окне.",
+    "mn": "kyaa-гийн Telegram сувгийг нээх, шинэ цонх"
   },
   "maf19023c88d3": {
     "ja": "kyaaの{0}を新しいウィンドウで開く",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "เปิด {0} ของ kyaa ในหน้าต่างใหม่",
     "pt": "Abrir {0} da kyaa, nova janela",
     "fr": "Ouvrir {0} de kyaa, nouvelle fenêtre",
-    ru: "Откройте kyaa {0} в новом окне."
-
+    ru: "Откройте kyaa {0} в новом окне.",
+    "mn": "kyaa {0}-ийг нээх, шинэ цонх"
   },
   "mc2da954c6e18": {
     "ja": "プライバシーポリシーを開く",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "เปิดนโยบายความเป็นส่วนตัว",
     "pt": "Abrir a Política de Privacidade",
     "fr": "Ouvrir la Politique de confidentialité",
-    ru: "Открыть политику конфиденциальности"
-
+    ru: "Открыть политику конфиденциальности",
+    "mn": "Нууцлалын бодлогыг нээх"
   },
   "m9083a379799f": {
     "ja": "利用規約を開く",
@@ -375,7 +375,7 @@ export const messages = {
     "th": "เปิดข้อกำหนดการใช้งาน",
     "pt": "Abrir os Termos de Uso",
     "fr": "Ouvrir les Conditions d’utilisation",
-    ru: "Открыть Условия использования"
-
+    ru: "Открыть Условия использования",
+    "mn": "Үйлчилгээний нөхцөлийг нээх"
   }
 } satisfies Record<string, TranslatedMessage>;

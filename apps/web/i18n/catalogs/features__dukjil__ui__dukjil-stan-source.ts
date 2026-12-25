@@ -1,12 +1,12 @@
 import type { TranslatedMessage } from "../messages";
 
 export const messages = {
-  "stanFlowStamps": { "ja": "スタンプ", "zh-Hans": "印章", "zh-Hant": "印章", "es": "Sellos", "id": "Stempel", "vi": "Con dấu", "th": "ตราประทับ", "pt": "Carimbos", "fr": "Tampons", "ru": "Штампы" },
-  "stanFlowCheer": { "ja": "推しを応援", "zh-Hans": "为最爱应援", "zh-Hant": "為最愛應援", "es": "Apoyar", "id": "Dukung", "vi": "Cổ vũ", "th": "เชียร์", "pt": "Apoiar", "fr": "Soutenir", "ru": "Поддержать" },
-  "stanWalletFlows": { "ja": "マイウォレット", "zh-Hans": "我的钱包", "zh-Hant": "我的錢包", "es": "Mi billetera", "id": "Dompet saya", "vi": "Ví của tôi", "th": "กระเป๋าของฉัน", "pt": "Minha carteira", "fr": "Mon portefeuille", "ru": "Мой кошелёк" },
-  "stanGuide": { "ja": "案内", "zh-Hans": "说明", "zh-Hant": "說明", "es": "Guía", "id": "Panduan", "vi": "Hướng dẫn", "th": "คู่มือ", "pt": "Guia", "fr": "Guide", "ru": "Правила" },
-  "stanGuideLabel": { "ja": "ウォレットの案内", "zh-Hans": "钱包说明", "zh-Hant": "錢包說明", "es": "Guía de la billetera", "id": "Panduan dompet", "vi": "Hướng dẫn ví", "th": "คู่มือกระเป๋า", "pt": "Guia da carteira", "fr": "Guide du portefeuille", "ru": "О кошельке" },
-  "stanClaim": { "ja": "受け取る", "zh-Hans": "领取", "zh-Hant": "領取", "es": "Recibir", "id": "Ambil", "vi": "Nhận", "th": "รับ", "pt": "Receber", "fr": "Recevoir", "ru": "Получить" },
+  "stanFlowStamps": { "ja": "スタンプ", "zh-Hans": "印章", "zh-Hant": "印章", "es": "Sellos", "id": "Stempel", "vi": "Con dấu", "th": "ตราประทับ", "pt": "Carimbos", "fr": "Tampons", "ru": "Штампы", "mn": "Тамга"},
+  "stanFlowCheer": { "ja": "推しを応援", "zh-Hans": "为最爱应援", "zh-Hant": "為最愛應援", "es": "Apoyar", "id": "Dukung", "vi": "Cổ vũ", "th": "เชียร์", "pt": "Apoiar", "fr": "Soutenir", "ru": "Поддержать", "mn": "Дэмжих"},
+  "stanWalletFlows": { "ja": "マイウォレット", "zh-Hans": "我的钱包", "zh-Hant": "我的錢包", "es": "Mi billetera", "id": "Dompet saya", "vi": "Ví của tôi", "th": "กระเป๋าของฉัน", "pt": "Minha carteira", "fr": "Mon portefeuille", "ru": "Мой кошелёк", "mn": "Миний хэтэвч"},
+  "stanGuide": { "ja": "案内", "zh-Hans": "说明", "zh-Hant": "說明", "es": "Guía", "id": "Panduan", "vi": "Hướng dẫn", "th": "คู่มือ", "pt": "Guia", "fr": "Guide", "ru": "Правила", "mn": "Гарын авлага"},
+  "stanGuideLabel": { "ja": "ウォレットの案内", "zh-Hans": "钱包说明", "zh-Hant": "錢包說明", "es": "Guía de la billetera", "id": "Panduan dompet", "vi": "Hướng dẫn ví", "th": "คู่มือกระเป๋า", "pt": "Guia da carteira", "fr": "Guide du portefeuille", "ru": "О кошельке", "mn": "Хэтэвчийн гарын авлага"},
+  "stanClaim": { "ja": "受け取る", "zh-Hans": "领取", "zh-Hant": "領取", "es": "Recibir", "id": "Ambil", "vi": "Nhận", "th": "รับ", "pt": "Receber", "fr": "Recevoir", "ru": "Получить", "mn": "Авах"},
   "stanPreparing": {
     "ja": "準備中",
     "zh-Hans": "准备中",
@@ -17,16 +17,17 @@ export const messages = {
     "th": "เร็ว ๆ นี้",
     "pt": "Em breve",
     "fr": "Bientôt",
-    "ru": "Скоро"
+    "ru": "Скоро",
+    "mn": "Удахгүй"
   },
-  "stanRuleTicket": { "ja": "{0}Pごとに応募券1枚", "zh-Hans": "每{0}P兑换1张抽奖券", "zh-Hant": "每{0}P兌換1張抽獎券", "es": "1 boleto por cada {0}P", "id": "1 tiket per {0}P", "vi": "{0}P đổi 1 vé", "th": "ทุก {0}P ได้ตั๋ว 1 ใบ", "pt": "1 bilhete a cada {0}P", "fr": "1 ticket tous les {0}P", "ru": "1 билет за каждые {0}P" },
-  "stanMissionsSection": { "ja": "推し活ミッション", "zh-Hans": "追星任务", "zh-Hant": "追星任務", "es": "Misiones", "id": "Misi", "vi": "Nhiệm vụ", "th": "ภารกิจ", "pt": "Missões", "fr": "Missions", "ru": "Миссии" },
-  "stanGateTitle": { "ja": "ログインして推し活を始めよう", "zh-Hans": "登录后开始追星", "zh-Hant": "登入後開始追星", "es": "Inicia sesión para empezar", "id": "Masuk untuk mulai", "vi": "Đăng nhập để bắt đầu", "th": "เข้าสู่ระบบเพื่อเริ่ม", "pt": "Entre para começar", "fr": "Connectez-vous pour commencer", "ru": "Войдите, чтобы начать" },
-  "stanGetTicket": { "ja": "応募券 +1枚", "zh-Hans": "抽奖券 +1张", "zh-Hant": "抽獎券 +1張", "es": "+1 boleto", "id": "+1 tiket", "vi": "+1 vé", "th": "ตั๋ว +1 ใบ", "pt": "+1 bilhete", "fr": "+1 ticket", "ru": "+1 билет" },
-  "stanHeld": { "ja": "保有 {0}", "zh-Hans": "持有 {0}", "zh-Hant": "持有 {0}", "es": "{0} en tu poder", "id": "Dimiliki {0}", "vi": "Đang có {0}", "th": "มีอยู่ {0}", "pt": "{0} em mãos", "fr": "{0} en main", "ru": "Есть {0}" },
-  "stanSpend": { "ja": "使用", "zh-Hans": "使用", "zh-Hant": "使用", "es": "Usas", "id": "Dipakai", "vi": "Dùng", "th": "ใช้", "pt": "Você usa", "fr": "Utilisé", "ru": "Тратите" },
-  "stanGain": { "ja": "獲得", "zh-Hans": "获得", "zh-Hant": "獲得", "es": "Recibes", "id": "Didapat", "vi": "Nhận", "th": "ได้รับ", "pt": "Você recebe", "fr": "Obtenu", "ru": "Получаете" },
-  "stanClaimReady": { "ja": "受け取れます", "zh-Hans": "可领取", "zh-Hant": "可領取", "es": "Listo para recibir", "id": "Siap diambil", "vi": "Có thể nhận", "th": "พร้อมรับ", "pt": "Pronto para receber", "fr": "Prêt à recevoir", "ru": "Можно получить" },
+  "stanRuleTicket": { "ja": "{0}Pごとに応募券1枚", "zh-Hans": "每{0}P兑换1张抽奖券", "zh-Hant": "每{0}P兌換1張抽獎券", "es": "1 boleto por cada {0}P", "id": "1 tiket per {0}P", "vi": "{0}P đổi 1 vé", "th": "ทุก {0}P ได้ตั๋ว 1 ใบ", "pt": "1 bilhete a cada {0}P", "fr": "1 ticket tous les {0}P", "ru": "1 билет за каждые {0}P", "mn": "{0}P тутамд 1 тасалбар"},
+  "stanMissionsSection": { "ja": "推し活ミッション", "zh-Hans": "追星任务", "zh-Hant": "追星任務", "es": "Misiones", "id": "Misi", "vi": "Nhiệm vụ", "th": "ภารกิจ", "pt": "Missões", "fr": "Missions", "ru": "Миссии", "mn": "Даалгавар"},
+  "stanGateTitle": { "ja": "ログインして推し活を始めよう", "zh-Hans": "登录后开始追星", "zh-Hant": "登入後開始追星", "es": "Inicia sesión para empezar", "id": "Masuk untuk mulai", "vi": "Đăng nhập để bắt đầu", "th": "เข้าสู่ระบบเพื่อเริ่ม", "pt": "Entre para começar", "fr": "Connectez-vous pour commencer", "ru": "Войдите, чтобы начать", "mn": "Эхлэхийн тулд нэвтэрнэ үү"},
+  "stanGetTicket": { "ja": "応募券 +1枚", "zh-Hans": "抽奖券 +1张", "zh-Hant": "抽獎券 +1張", "es": "+1 boleto", "id": "+1 tiket", "vi": "+1 vé", "th": "ตั๋ว +1 ใบ", "pt": "+1 bilhete", "fr": "+1 ticket", "ru": "+1 билет", "mn": "+1 тасалбар"},
+  "stanHeld": { "ja": "保有 {0}", "zh-Hans": "持有 {0}", "zh-Hant": "持有 {0}", "es": "{0} en tu poder", "id": "Dimiliki {0}", "vi": "Đang có {0}", "th": "มีอยู่ {0}", "pt": "{0} em mãos", "fr": "{0} en main", "ru": "Есть {0}", "mn": "{0} байна"},
+  "stanSpend": { "ja": "使用", "zh-Hans": "使用", "zh-Hant": "使用", "es": "Usas", "id": "Dipakai", "vi": "Dùng", "th": "ใช้", "pt": "Você usa", "fr": "Utilisé", "ru": "Тратите", "mn": "Таны зарцуулах"},
+  "stanGain": { "ja": "獲得", "zh-Hans": "获得", "zh-Hant": "獲得", "es": "Recibes", "id": "Didapat", "vi": "Nhận", "th": "ได้รับ", "pt": "Você recebe", "fr": "Obtenu", "ru": "Получаете", "mn": "Таны авах"},
+  "stanClaimReady": { "ja": "受け取れます", "zh-Hans": "可领取", "zh-Hant": "可領取", "es": "Listo para recibir", "id": "Siap diambil", "vi": "Có thể nhận", "th": "พร้อมรับ", "pt": "Pronto para receber", "fr": "Prêt à recevoir", "ru": "Можно получить", "mn": "Авахад бэлэн"},
   "missionsGroupMore": {
     "ja": "その他のミッション",
     "zh-Hans": "更多任务",
@@ -37,7 +38,8 @@ export const messages = {
     "th": "ภารกิจอื่น",
     "pt": "Mais missões",
     "fr": "Autres missions",
-    "ru": "Другие миссии"
+    "ru": "Другие миссии",
+    "mn": "Бусад даалгавар"
   },
   "missionsGroupProof": {
     "ja": "オタク認証",
@@ -49,7 +51,8 @@ export const messages = {
     "th": "ยืนยันแฟน",
     "pt": "Prova de fã",
     "fr": "Preuve fan",
-    "ru": "Фан-подтверждение"
+    "ru": "Фан-подтверждение",
+    "mn": "Фэн баталгаа"
   },
   "missionsGroupLeft": {
     "ja": "残り{0}件",
@@ -61,7 +64,8 @@ export const messages = {
     "th": "เหลือ {0}",
     "pt": "Faltam {0}",
     "fr": "Encore {0}",
-    "ru": "Осталось {0}"
+    "ru": "Осталось {0}",
+    "mn": "{0} үлдсэн"
   },
   "missionsGroupAllDone": {
     "ja": "すべて完了",
@@ -73,7 +77,8 @@ export const messages = {
     "th": "เสร็จครบแล้ว",
     "pt": "Tudo feito",
     "fr": "Tout est fait",
-    "ru": "Всё готово"
+    "ru": "Всё готово",
+    "mn": "Бүгд дууссан"
   },
   "missionsCheckinAction": {
     "ja": "出席する",
@@ -85,7 +90,8 @@ export const messages = {
     "th": "เช็กชื่อ",
     "pt": "Fazer check-in",
     "fr": "Pointer",
-    "ru": "Отметиться"
+    "ru": "Отметиться",
+    "mn": "Ирц бүртгэх"
   },
   "certAvailable": {
     "ja": "参加できる",
@@ -97,7 +103,8 @@ export const messages = {
     "th": "เข้าร่วมได้",
     "pt": "Aberto",
     "fr": "Ouvert",
-    "ru": "Открыто"
+    "ru": "Открыто",
+    "mn": "Нээлттэй"
   },
   "certPreparing": {
     "ja": "準備中",
@@ -109,7 +116,8 @@ export const messages = {
     "th": "เร็ว ๆ นี้",
     "pt": "Em breve",
     "fr": "Bientôt",
-    "ru": "Скоро"
+    "ru": "Скоро",
+    "mn": "Удахгүй"
   },
   "certClosed": {
     "ja": "終了",
@@ -121,7 +129,8 @@ export const messages = {
     "th": "สิ้นสุดแล้ว",
     "pt": "Encerrado",
     "fr": "Terminé",
-    "ru": "Завершено"
+    "ru": "Завершено",
+    "mn": "Дууссан"
   },
   "certLoadError": {
     "ja": "認証を読み込めませんでした",
@@ -133,7 +142,8 @@ export const messages = {
     "th": "โหลดการยืนยันไม่ได้",
     "pt": "Não foi possível carregar as verificações",
     "fr": "Impossible de charger les vérifications",
-    "ru": "Не удалось загрузить подтверждения"
+    "ru": "Не удалось загрузить подтверждения",
+    "mn": "Баталгаажуулалтуудыг ачаалж чадсангүй"
   },
   "certEmpty": {
     "ja": "まだ受付中の認証はありません",
@@ -145,7 +155,8 @@ export const messages = {
     "th": "ยังไม่มีการยืนยันที่เปิดอยู่",
     "pt": "Ainda não há verificações abertas",
     "fr": "Aucune vérification ouverte pour l'instant",
-    "ru": "Пока нет открытых подтверждений"
+    "ru": "Пока нет открытых подтверждений",
+    "mn": "Нээлттэй баталгаажуулалт хараахан алга"
   },
   "certKindReceipt": {
     "ja": "購入レシート",
@@ -157,7 +168,8 @@ export const messages = {
     "th": "ใบเสร็จการซื้อ",
     "pt": "Recibo de compra",
     "fr": "Reçu d'achat",
-    "ru": "Чек о покупке"
+    "ru": "Чек о покупке",
+    "mn": "Худалдан авалтын баримт"
   },
   "certKindInstagram": {
     "ja": "Instagramメンバーシップ",
@@ -169,7 +181,8 @@ export const messages = {
     "th": "สมาชิก Instagram",
     "pt": "Assinatura do Instagram",
     "fr": "Abonnement Instagram",
-    "ru": "Подписка Instagram"
+    "ru": "Подписка Instagram",
+    "mn": "Instagram гишүүнчлэл"
   },
   "certKindTiktok": {
     "ja": "TikTokメンバーシップ",
@@ -181,7 +194,8 @@ export const messages = {
     "th": "สมาชิก TikTok",
     "pt": "Assinatura do TikTok",
     "fr": "Abonnement TikTok",
-    "ru": "Подписка TikTok"
+    "ru": "Подписка TikTok",
+    "mn": "TikTok гишүүнчлэл"
   },
   "certKindYoutube": {
     "ja": "YouTubeチャンネル登録",
@@ -193,7 +207,8 @@ export const messages = {
     "th": "ติดตาม YouTube",
     "pt": "Inscrição no YouTube",
     "fr": "Abonnement YouTube",
-    "ru": "Подписка на YouTube"
+    "ru": "Подписка на YouTube",
+    "mn": "YouTube захиалга"
   },
   "certKindDonation": {
     "ja": "ライブ投げ銭",
@@ -205,7 +220,8 @@ export const messages = {
     "th": "โดเนทไลฟ์",
     "pt": "Doação na live",
     "fr": "Don en live",
-    "ru": "Донат на эфире"
+    "ru": "Донат на эфире",
+    "mn": "LIVE хандив"
   },
   "certKindFancafe": {
     "ja": "ファンカフェ加入",
@@ -217,7 +233,8 @@ export const messages = {
     "th": "สมัครแฟนคาเฟ่",
     "pt": "Entrar no fan café",
     "fr": "Adhésion au fan café",
-    "ru": "Вступление в фан-кафе"
+    "ru": "Вступление в фан-кафе",
+    "mn": "Фэн кафены гишүүнчлэл"
   },
   "heartGo": {
     "ja": "{0}を応援する",
@@ -229,9 +246,10 @@ export const messages = {
     "th": "เชียร์ {0}",
     "pt": "Torcer por {0}",
     "fr": "Encourager {0}",
-    "ru": "Поддержать {0}"
+    "ru": "Поддержать {0}",
+    "mn": "{0}-д дэмжлэг үзүүлэх"
   },
-  "heartPick": {"ja": "コミュニティに参加してみましょう", "zh-Hans": "加入一个社区吧", "zh-Hant": "加入一個社群吧", "es": "Únete a una comunidad", "id": "Bergabunglah dengan komunitas", "vi": "Tham gia cộng đồng", "th": "เข้าร่วมชุมชนกัน", "pt": "Participe de uma comunidade", "fr": "Rejoignez une communauté", "ru": "Присоединяйтесь к сообществу"},
+  "heartPick": {"ja": "コミュニティに参加してみましょう", "zh-Hans": "加入一个社区吧", "zh-Hant": "加入一個社群吧", "es": "Únete a una comunidad", "id": "Bergabunglah dengan komunitas", "vi": "Tham gia cộng đồng", "th": "เข้าร่วมชุมชนกัน", "pt": "Participe de uma comunidade", "fr": "Rejoignez une communauté", "ru": "Присоединяйтесь к сообществу", "mn": "Комьюнитид нэгдэх"},
   "walletNextTicket": {
     "ja": "応募券まであと{0}P",
     "zh-Hans": "距离抽奖券还差 {0}P",
@@ -242,7 +260,8 @@ export const messages = {
     "th": "อีก {0}P ได้ตั๋ว",
     "pt": "{0}P para um bilhete",
     "fr": "{0}P avant un ticket",
-    "ru": "{0}P до билета"
+    "ru": "{0}P до билета",
+    "mn": "Тасалбар хүртэл {0}P"
   },
   "walletExchangeReady": {
     "ja": "交換できます",
@@ -254,57 +273,58 @@ export const messages = {
     "th": "แลกได้แล้ว",
     "pt": "Pronto para trocar",
     "fr": "Échange possible",
-    "ru": "Можно обменять"
+    "ru": "Можно обменять",
+    "mn": "Солилцоход бэлэн"
   },
-  "luckyOpensAt": {"ja": "{0} 応募開始", "zh-Hans": "{0} 开始报名", "zh-Hant": "{0} 開始報名", "es": "Inscripción desde {0}", "id": "Pendaftaran mulai {0}", "vi": "Mở đăng ký {0}", "th": "เริ่มสมัคร {0}", "pt": "Inscrições a partir de {0}", "fr": "Inscriptions dès le {0}", "ru": "Приём заявок с {0}"},
-  "luckyClosesAt": {"ja": "締切 {0}", "zh-Hans": "截止 {0}", "zh-Hant": "截止 {0}", "es": "Cierra {0}", "id": "Tutup {0}", "vi": "Hạn chót {0}", "th": "ปิด {0}", "pt": "Encerra {0}", "fr": "Clôture {0}", "ru": "До {0}"},
-  "luckyPast": {"ja": "過去のラッキードロー", "zh-Hans": "往期幸运抽奖", "zh-Hant": "往期幸運抽獎", "es": "Sorteos anteriores", "id": "Undian sebelumnya", "vi": "Đợt rút thăm đã qua", "th": "การลุ้นรางวัลที่ผ่านมา", "pt": "Sorteios anteriores", "fr": "Tirages passés", "ru": "Прошедшие розыгрыши"},
-  "luckyResultsAt": {"ja": "発表 {0}", "zh-Hans": "公布 {0}", "zh-Hant": "公布 {0}", "es": "Resultados {0}", "id": "Pengumuman {0}", "vi": "Công bố {0}", "th": "ประกาศ {0}", "pt": "Resultado {0}", "fr": "Résultats {0}", "ru": "Итоги {0}"},
-  "luckyClosed": {"ja": "応募締切", "zh-Hans": "报名已截止", "zh-Hant": "報名已截止", "es": "Inscripción cerrada", "id": "Pendaftaran ditutup", "vi": "Đã đóng đăng ký", "th": "ปิดรับสมัครแล้ว", "pt": "Inscrições encerradas", "fr": "Inscriptions closes", "ru": "Приём заявок закрыт"},
-  "luckyWinners": {"ja": "{0}名", "zh-Hans": "{0}名", "zh-Hant": "{0}名", "es": "{0} ganadores", "id": "{0} pemenang", "vi": "{0} người thắng", "th": "{0} รางวัล", "pt": "{0} ganhadores", "fr": "{0} gagnants", "ru": "{0} победителей"},
-  "luckyCost": {"ja": "応募券{0}枚 · 今{1}回応募可", "zh-Hans": "抽奖券{0}张 · 现可抽{1}次", "zh-Hant": "抽獎券{0}張 · 現可抽{1}次", "es": "{0} boleto c/u · {1} ahora", "id": "{0} tiket per entri · {1} sekarang", "vi": "{0} vé mỗi lượt · còn {1} lượt", "th": "{0} ตั๋ว/ครั้ง · ตอนนี้ {1} ครั้ง", "pt": "{0} cupom cada · {1} agora", "fr": "{0} ticket chacun · {1} maintenant", "ru": "{0} билет за раз · сейчас {1}"},
-  "luckyCostGuest": {"ja": "応募券{0}枚", "zh-Hans": "抽奖券{0}张", "zh-Hant": "抽獎券{0}張", "es": "{0} boleto c/u", "id": "{0} tiket per entri", "vi": "{0} vé mỗi lượt", "th": "{0} ตั๋ว/ครั้ง", "pt": "{0} cupom cada", "fr": "{0} ticket chacun", "ru": "{0} билет за раз"},
-  "luckyMyEntries": {"ja": "自分の応募 {0}枚", "zh-Hans": "我的报名 {0}张", "zh-Hant": "我的報名 {0}張", "es": "Mis inscripciones {0}", "id": "Entri saya {0}", "vi": "Lượt của tôi {0}", "th": "ของฉัน {0}", "pt": "Minhas inscrições {0}", "fr": "Mes participations {0}", "ru": "Мои заявки {0}"},
-  "luckyEnter": {"ja": "応募する", "zh-Hans": "去报名", "zh-Hant": "去報名", "es": "Participar", "id": "Ikut", "vi": "Tham gia", "th": "สมัคร", "pt": "Participar", "fr": "Participer", "ru": "Участвовать"},
-  "luckyDetails": {"ja": "プレゼントを見る", "zh-Hans": "查看礼物", "zh-Hant": "查看禮物", "es": "Ver el regalo", "id": "Lihat hadiah", "vi": "Xem quà", "th": "ดูของรางวัล", "pt": "Ver o presente", "fr": "Voir le cadeau", "ru": "Смотреть подарок"},
-  "luckyResults": {"ja": "結果を見る", "zh-Hans": "查看结果", "zh-Hant": "查看結果", "es": "Ver resultados", "id": "Lihat hasil", "vi": "Xem kết quả", "th": "ดูผล", "pt": "Ver resultado", "fr": "Voir les résultats", "ru": "Итоги"},
-  "luckyEmpty": {"ja": "開催中のラッキードローはありません", "zh-Hans": "目前没有进行中的幸运抽奖", "zh-Hant": "目前沒有進行中的幸運抽獎", "es": "No hay sorteos abiertos ahora", "id": "Belum ada undian yang dibuka", "vi": "Hiện chưa có đợt rút thăm nào", "th": "ยังไม่มีการลุ้นรางวัลที่เปิดอยู่", "pt": "Nenhum sorteio aberto agora", "fr": "Aucun tirage ouvert pour le moment", "ru": "Сейчас нет открытых розыгрышей"},
-  "luckyHistory": {"ja": "自分の応募履歴", "zh-Hans": "我的报名记录", "zh-Hant": "我的報名紀錄", "es": "Mis inscripciones", "id": "Riwayat entri", "vi": "Lượt đã tham gia", "th": "ประวัติการสมัคร", "pt": "Minhas inscrições", "fr": "Mes participations", "ru": "Мои заявки"},
-  "luckyNoFavorite": {"ja": "推しのラッキードローがここに表示されます", "zh-Hans": "这里会显示最爱的幸运抽奖", "zh-Hant": "這裡會顯示最愛的幸運抽獎", "es": "Aquí verás los sorteos de tu favorito", "id": "Undian favoritmu muncul di sini", "vi": "Rút thăm của thần tượng hiện ở đây", "th": "การลุ้นรางวัลของคนโปรดจะแสดงที่นี่", "pt": "Os sorteios do seu favorito aparecem aqui", "fr": "Les tirages de ton favori s’affichent ici", "ru": "Здесь будут розыгрыши вашего фаворита"},
-  "cheerRank": {"ja": "クリエイター順位 {0}位", "zh-Hans": "创作者排名 第{0}名", "zh-Hant": "創作者排名 第{0}名", "es": "Puesto de creador n.º {0}", "id": "Peringkat kreator #{0}", "vi": "Hạng nhà sáng tạo #{0}", "th": "อันดับครีเอเตอร์ #{0}", "pt": "Ranking de criador #{0}", "fr": "Rang créateur n° {0}", "ru": "Место автора: {0}"},
-  "cheerRankOut": {"ja": "クリエイター順位 20位圏外", "zh-Hans": "创作者排名 20名以外", "zh-Hant": "創作者排名 20名以外", "es": "Fuera del top 20", "id": "Di luar 20 besar", "vi": "Ngoài top 20", "th": "นอก 20 อันดับแรก", "pt": "Fora do top 20", "fr": "Hors du top 20", "ru": "Вне топ-20"},
-  "cheerFanRanking": {"ja": "ファン順位を見る", "zh-Hans": "查看粉丝排名", "zh-Hant": "查看粉絲排名", "es": "Ver ranking de fans", "id": "Lihat peringkat penggemar", "vi": "Xem hạng người hâm mộ", "th": "ดูอันดับแฟน", "pt": "Ver ranking de fãs", "fr": "Voir le classement des fans", "ru": "Рейтинг фанатов"},
-  "luckyNeedPassport": {"ja": "パスポートを受け取ると応募できます", "zh-Hans": "领取护照后即可报名", "zh-Hant": "領取護照後即可報名", "es": "Consigue el pasaporte para participar", "id": "Ambil paspor untuk ikut", "vi": "Nhận hộ chiếu để tham gia", "th": "รับพาสปอร์ตแล้วจึงสมัครได้", "pt": "Pegue o passaporte para participar", "fr": "Obtiens le passeport pour participer", "ru": "Получите паспорт, чтобы участвовать"},
-  "luckyGetPassport": {"ja": "パスポートを受け取る", "zh-Hans": "领取护照", "zh-Hant": "領取護照", "es": "Conseguir pasaporte", "id": "Ambil paspor", "vi": "Nhận hộ chiếu", "th": "รับพาสปอร์ต", "pt": "Pegar passaporte", "fr": "Obtenir le passeport", "ru": "Получить паспорт"},
-  "luckyNeedPolicy": {"ja": "受け取り方法が決まると応募できます", "zh-Hans": "确定领取方式后即可报名", "zh-Hant": "確定領取方式後即可報名", "es": "Podrás participar cuando se defina la entrega", "id": "Bisa ikut setelah cara pengiriman ditentukan", "vi": "Có thể tham gia khi đã chốt cách nhận quà", "th": "สมัครได้เมื่อกำหนดวิธีรับของรางวัลแล้ว", "pt": "Você poderá participar quando a entrega for definida", "fr": "Participation possible une fois la remise définie", "ru": "Участие откроется, когда будет выбран способ получения"},
-  "luckyLoadError": {"ja": "ラッキードローを読み込めませんでした", "zh-Hans": "无法加载幸运抽奖", "zh-Hant": "無法載入幸運抽獎", "es": "No se pudieron cargar los sorteos", "id": "Undian tidak dapat dimuat", "vi": "Không tải được đợt rút thăm", "th": "โหลดการลุ้นรางวัลไม่ได้", "pt": "Não foi possível carregar os sorteios", "fr": "Impossible de charger les tirages", "ru": "Не удалось загрузить розыгрыши"},
-  "myWalletRow": {"ja": "ウォレット", "zh-Hans": "钱包", "zh-Hant": "錢包", "es": "Billetera", "id": "Dompet", "vi": "Ví", "th": "กระเป๋า", "pt": "Carteira", "fr": "Portefeuille", "ru": "Кошелёк"},
-  "stanTodayTitle": {"ja": "今日やること", "zh-Hans": "今日待办", "zh-Hant": "今日待辦", "es": "Para hoy", "id": "Hari ini", "vi": "Việc hôm nay", "th": "สิ่งที่ทำวันนี้", "pt": "Para hoje", "fr": "À faire aujourd’hui", "ru": "На сегодня"},
-  "stanTabToday": {"ja": "今日", "zh-Hans": "今天", "zh-Hant": "今天", "es": "Hoy", "id": "Hari ini", "vi": "Hôm nay", "th": "วันนี้", "pt": "Hoje", "fr": "Aujourd’hui", "ru": "Сегодня"},
-  "stanTabHistory": {"ja": "履歴", "zh-Hans": "记录", "zh-Hant": "紀錄", "es": "Historial", "id": "Riwayat", "vi": "Lịch sử", "th": "ประวัติ", "pt": "Histórico", "fr": "Historique", "ru": "История"},
-  "walletPointsHistory": {"ja": "獲得・利用", "zh-Hans": "收支", "zh-Hant": "收支", "es": "Saldo", "id": "Poin masuk & keluar", "vi": "Nhận & dùng", "th": "รับ·ใช้", "pt": "Ganhos e usos", "fr": "Gains et usages", "ru": "Начисления"},
-  "walletRateTickets": {"ja": "{0}P = 応募券1枚", "zh-Hans": "{0}P = 1张抽奖券", "zh-Hant": "{0}P = 1張抽獎券", "es": "{0}P = 1 boleto", "id": "{0}P = 1 tiket", "vi": "{0}P = 1 vé", "th": "{0}P = ตั๋ว 1 ใบ", "pt": "{0}P = 1 cupom", "fr": "{0}P = 1 ticket", "ru": "{0}P = 1 билет"},
-  "walletTicketsValue": {"ja": "{0}枚", "zh-Hans": "{0}张", "zh-Hant": "{0}張", "es": "{0}", "id": "{0}", "vi": "{0}", "th": "{0} ใบ", "pt": "{0}", "fr": "{0}", "ru": "{0}"},
-  "missionsReset": {"ja": "0時にリセット", "zh-Hans": "零点重置", "zh-Hant": "零點重置", "es": "Se reinicia a medianoche", "id": "Reset tengah malam", "vi": "Đặt lại lúc 0 giờ", "th": "รีเซ็ตเที่ยงคืน", "pt": "Reinicia à meia-noite", "fr": "Remise à zéro à minuit", "ru": "Сброс в полночь"},
-  "missionsTodayDone": {"ja": "今日のミッション完了", "zh-Hans": "今日任务已完成", "zh-Hant": "今日任務已完成", "es": "Misiones de hoy listas", "id": "Misi hari ini selesai", "vi": "Đã xong nhiệm vụ hôm nay", "th": "ภารกิจวันนี้ครบแล้ว", "pt": "Missões de hoje concluídas", "fr": "Missions du jour terminées", "ru": "Задания на сегодня выполнены"},
-  "missionsMoreCount": {"ja": "{0}件", "zh-Hans": "{0}个", "zh-Hant": "{0}個", "es": "{0}", "id": "{0}", "vi": "{0}", "th": "{0} รายการ", "pt": "{0}", "fr": "{0}", "ru": "{0}"},
-  "luckyLabelAvailable": {"ja": "応募可能", "zh-Hans": "可报名", "zh-Hant": "可報名", "es": "Puedes participar", "id": "Bisa ikut", "vi": "Có thể tham gia", "th": "สมัครได้", "pt": "Pode participar", "fr": "Possible", "ru": "Можно участвовать"},
-  "luckyLabelStarts": {"ja": "開始", "zh-Hans": "开始", "zh-Hant": "開始", "es": "Empieza", "id": "Mulai", "vi": "Bắt đầu", "th": "เริ่ม", "pt": "Começa", "fr": "Début", "ru": "Начало"},
-  "luckyLabelCloses": {"ja": "締切", "zh-Hans": "截止", "zh-Hant": "截止", "es": "Cierra", "id": "Tutup", "vi": "Kết thúc", "th": "ปิดรับ", "pt": "Encerra", "fr": "Clôture", "ru": "Закрытие"},
-  "luckyLabelWinners": {"ja": "当選", "zh-Hans": "中奖", "zh-Hant": "中獎", "es": "Ganadores", "id": "Pemenang", "vi": "Trúng thưởng", "th": "ผู้ได้รับรางวัล", "pt": "Ganhadores", "fr": "Gagnants", "ru": "Победители"},
-  "luckyLabelMine": {"ja": "自分の応募", "zh-Hans": "我的报名", "zh-Hant": "我的報名", "es": "Mis entradas", "id": "Ikut saya", "vi": "Lượt của tôi", "th": "ของฉัน", "pt": "Minhas entradas", "fr": "Mes participations", "ru": "Мои заявки"},
-  "luckyLabelResults": {"ja": "発表", "zh-Hans": "公布", "zh-Hant": "公布", "es": "Resultados", "id": "Hasil", "vi": "Công bố", "th": "ประกาศผล", "pt": "Resultado", "fr": "Résultats", "ru": "Итоги"},
-  "luckyNextWeek": {"ja": "来週", "zh-Hans": "下周", "zh-Hant": "下週", "es": "La próxima semana", "id": "Minggu depan", "vi": "Tuần sau", "th": "สัปดาห์หน้า", "pt": "Próxima semana", "fr": "Semaine prochaine", "ru": "На следующей неделе"},
-  "luckyStartsNextWeek": {"ja": "来週開始", "zh-Hans": "下周开始", "zh-Hant": "下週開始", "es": "Empieza la próxima semana", "id": "Mulai minggu depan", "vi": "Bắt đầu tuần sau", "th": "เริ่มสัปดาห์หน้า", "pt": "Começa na próxima semana", "fr": "Débute la semaine prochaine", "ru": "Начнётся на следующей неделе"},
-  "luckyStartsOn": {"ja": "{0}開始", "zh-Hans": "{0}开始", "zh-Hant": "{0}開始", "es": "Empieza {0}", "id": "Mulai {0}", "vi": "Bắt đầu {0}", "th": "เริ่ม {0}", "pt": "Começa {0}", "fr": "Début {0}", "ru": "Начало {0}"},
-  "luckyEnterShort": {"ja": "応募する", "zh-Hans": "报名", "zh-Hant": "報名", "es": "Participar", "id": "Ikut", "vi": "Tham gia", "th": "สมัคร", "pt": "Participar", "fr": "Participer", "ru": "Участвовать"},
-  "luckyPeople": {"ja": "{0}名", "zh-Hans": "{0}名", "zh-Hant": "{0}名", "es": "{0}", "id": "{0}", "vi": "{0}", "th": "{0} คน", "pt": "{0}", "fr": "{0}", "ru": "{0}"},
-  "luckyPastMeta": {"ja": "{0} · {1}名 · 発表 {2}", "zh-Hans": "{0} · {1}名 · 公布 {2}", "zh-Hant": "{0} · {1}名 · 公布 {2}", "es": "{0} · {1} ganadores · resultados {2}", "id": "{0} · {1} pemenang · hasil {2}", "vi": "{0} · {1} người · công bố {2}", "th": "{0} · {1} คน · ประกาศ {2}", "pt": "{0} · {1} ganhadores · resultado {2}", "fr": "{0} · {1} gagnants · résultats {2}", "ru": "{0} · {1} победителей · итоги {2}"},
-  "luckyNoneYet": {"ja": "過去のラッキードローはありません", "zh-Hans": "没有往期幸运抽奖", "zh-Hant": "沒有往期幸運抽獎", "es": "No hay sorteos anteriores", "id": "Belum ada undian sebelumnya", "vi": "Chưa có đợt rút thăm trước", "th": "ยังไม่มีการลุ้นรางวัลที่ผ่านมา", "pt": "Nenhum sorteio anterior", "fr": "Aucun tirage passé", "ru": "Прошлых розыгрышей нет"},
-  "cheerCreator": {"ja": "クリエイター", "zh-Hans": "创作者", "zh-Hant": "創作者", "es": "Creador", "id": "Kreator", "vi": "Nhà sáng tạo", "th": "ครีเอเตอร์", "pt": "Criador", "fr": "Créateur", "ru": "Автор"},
-  "cheerRankLabel": {"ja": "順位", "zh-Hans": "排名", "zh-Hant": "排名", "es": "Puesto", "id": "Peringkat", "vi": "Hạng", "th": "อันดับ", "pt": "Posição", "fr": "Rang", "ru": "Место"},
-  "cheerRankValue": {"ja": "{0}位", "zh-Hans": "第{0}名", "zh-Hant": "第{0}名", "es": "#{0}", "id": "#{0}", "vi": "Hạng {0}", "th": "อันดับ {0}", "pt": "#{0}", "fr": "#{0}", "ru": "{0}-е"},
-  "cheerRankOutShort": {"ja": "20位圏外", "zh-Hans": "20名以外", "zh-Hant": "20名以外", "es": "Fuera del top 20", "id": "Di luar 20 besar", "vi": "Ngoài top 20", "th": "นอก 20 อันดับ", "pt": "Fora do top 20", "fr": "Hors top 20", "ru": "Вне топ-20"},
-  "historyEmpty": {"ja": "履歴はありません", "zh-Hans": "暂无记录", "zh-Hant": "暫無紀錄", "es": "Aún no hay historial", "id": "Belum ada riwayat", "vi": "Chưa có lịch sử", "th": "ยังไม่มีประวัติ", "pt": "Ainda não há histórico", "fr": "Aucun historique", "ru": "Истории пока нет"},
-  "historyBalance": {"ja": "ポイント", "zh-Hans": "积分", "zh-Hant": "點數", "es": "Puntos", "id": "Poin", "vi": "Điểm", "th": "แต้ม", "pt": "Pontos", "fr": "Points", "ru": "Баллы"}
+  "luckyOpensAt": {"ja": "{0} 応募開始", "zh-Hans": "{0} 开始报名", "zh-Hant": "{0} 開始報名", "es": "Inscripción desde {0}", "id": "Pendaftaran mulai {0}", "vi": "Mở đăng ký {0}", "th": "เริ่มสมัคร {0}", "pt": "Inscrições a partir de {0}", "fr": "Inscriptions dès le {0}", "ru": "Приём заявок с {0}", "mn": "{0}-аас оролцох боломжтой"},
+  "luckyClosesAt": {"ja": "締切 {0}", "zh-Hans": "截止 {0}", "zh-Hant": "截止 {0}", "es": "Cierra {0}", "id": "Tutup {0}", "vi": "Hạn chót {0}", "th": "ปิด {0}", "pt": "Encerra {0}", "fr": "Clôture {0}", "ru": "До {0}", "mn": "{0} хүртэл"},
+  "luckyPast": {"ja": "過去のラッキードロー", "zh-Hans": "往期幸运抽奖", "zh-Hant": "往期幸運抽獎", "es": "Sorteos anteriores", "id": "Undian sebelumnya", "vi": "Đợt rút thăm đã qua", "th": "การลุ้นรางวัลที่ผ่านมา", "pt": "Sorteios anteriores", "fr": "Tirages passés", "ru": "Прошедшие розыгрыши", "mn": "Өнгөрсөн сугалаа"},
+  "luckyResultsAt": {"ja": "発表 {0}", "zh-Hans": "公布 {0}", "zh-Hant": "公布 {0}", "es": "Resultados {0}", "id": "Pengumuman {0}", "vi": "Công bố {0}", "th": "ประกาศ {0}", "pt": "Resultado {0}", "fr": "Résultats {0}", "ru": "Итоги {0}", "mn": "Үр дүн {0}"},
+  "luckyClosed": {"ja": "応募締切", "zh-Hans": "报名已截止", "zh-Hant": "報名已截止", "es": "Inscripción cerrada", "id": "Pendaftaran ditutup", "vi": "Đã đóng đăng ký", "th": "ปิดรับสมัครแล้ว", "pt": "Inscrições encerradas", "fr": "Inscriptions closes", "ru": "Приём заявок закрыт", "mn": "Оролцоо хаагдсан"},
+  "luckyWinners": {"ja": "{0}名", "zh-Hans": "{0}名", "zh-Hant": "{0}名", "es": "{0} ganadores", "id": "{0} pemenang", "vi": "{0} người thắng", "th": "{0} รางวัล", "pt": "{0} ganhadores", "fr": "{0} gagnants", "ru": "{0} победителей", "mn": "{0} ялагч"},
+  "luckyCost": {"ja": "応募券{0}枚 · 今{1}回応募可", "zh-Hans": "抽奖券{0}张 · 现可抽{1}次", "zh-Hant": "抽獎券{0}張 · 現可抽{1}次", "es": "{0} boleto c/u · {1} ahora", "id": "{0} tiket per entri · {1} sekarang", "vi": "{0} vé mỗi lượt · còn {1} lượt", "th": "{0} ตั๋ว/ครั้ง · ตอนนี้ {1} ครั้ง", "pt": "{0} cupom cada · {1} agora", "fr": "{0} ticket chacun · {1} maintenant", "ru": "{0} билет за раз · сейчас {1}", "mn": "Нэг удаа {0} тасалбар · одоо {1}"},
+  "luckyCostGuest": {"ja": "応募券{0}枚", "zh-Hans": "抽奖券{0}张", "zh-Hant": "抽獎券{0}張", "es": "{0} boleto c/u", "id": "{0} tiket per entri", "vi": "{0} vé mỗi lượt", "th": "{0} ตั๋ว/ครั้ง", "pt": "{0} cupom cada", "fr": "{0} ticket chacun", "ru": "{0} билет за раз", "mn": "Нэг удаа {0} тасалбар"},
+  "luckyMyEntries": {"ja": "自分の応募 {0}枚", "zh-Hans": "我的报名 {0}张", "zh-Hant": "我的報名 {0}張", "es": "Mis inscripciones {0}", "id": "Entri saya {0}", "vi": "Lượt của tôi {0}", "th": "ของฉัน {0}", "pt": "Minhas inscrições {0}", "fr": "Mes participations {0}", "ru": "Мои заявки {0}", "mn": "Миний оролцоо {0}"},
+  "luckyEnter": {"ja": "応募する", "zh-Hans": "去报名", "zh-Hant": "去報名", "es": "Participar", "id": "Ikut", "vi": "Tham gia", "th": "สมัคร", "pt": "Participar", "fr": "Participer", "ru": "Участвовать", "mn": "Оролцох"},
+  "luckyDetails": {"ja": "プレゼントを見る", "zh-Hans": "查看礼物", "zh-Hant": "查看禮物", "es": "Ver el regalo", "id": "Lihat hadiah", "vi": "Xem quà", "th": "ดูของรางวัล", "pt": "Ver o presente", "fr": "Voir le cadeau", "ru": "Смотреть подарок", "mn": "Бэлгийг үзэх"},
+  "luckyResults": {"ja": "結果を見る", "zh-Hans": "查看结果", "zh-Hant": "查看結果", "es": "Ver resultados", "id": "Lihat hasil", "vi": "Xem kết quả", "th": "ดูผล", "pt": "Ver resultado", "fr": "Voir les résultats", "ru": "Итоги", "mn": "Үр дүн үзэх"},
+  "luckyEmpty": {"ja": "開催中のラッキードローはありません", "zh-Hans": "目前没有进行中的幸运抽奖", "zh-Hant": "目前沒有進行中的幸運抽獎", "es": "No hay sorteos abiertos ahora", "id": "Belum ada undian yang dibuka", "vi": "Hiện chưa có đợt rút thăm nào", "th": "ยังไม่มีการลุ้นรางวัลที่เปิดอยู่", "pt": "Nenhum sorteio aberto agora", "fr": "Aucun tirage ouvert pour le moment", "ru": "Сейчас нет открытых розыгрышей", "mn": "Одоогоор нээлттэй сугалаа алга"},
+  "luckyHistory": {"ja": "自分の応募履歴", "zh-Hans": "我的报名记录", "zh-Hant": "我的報名紀錄", "es": "Mis inscripciones", "id": "Riwayat entri", "vi": "Lượt đã tham gia", "th": "ประวัติการสมัคร", "pt": "Minhas inscrições", "fr": "Mes participations", "ru": "Мои заявки", "mn": "Миний оролцоо"},
+  "luckyNoFavorite": {"ja": "推しのラッキードローがここに表示されます", "zh-Hans": "这里会显示最爱的幸运抽奖", "zh-Hant": "這裡會顯示最愛的幸運抽獎", "es": "Aquí verás los sorteos de tu favorito", "id": "Undian favoritmu muncul di sini", "vi": "Rút thăm của thần tượng hiện ở đây", "th": "การลุ้นรางวัลของคนโปรดจะแสดงที่นี่", "pt": "Os sorteios do seu favorito aparecem aqui", "fr": "Les tirages de ton favori s’affichent ici", "ru": "Здесь будут розыгрыши вашего фаворита", "mn": "Таны дуртай бүтээгчийн сугалаа энд харагдана"},
+  "cheerRank": {"ja": "クリエイター順位 {0}位", "zh-Hans": "创作者排名 第{0}名", "zh-Hant": "創作者排名 第{0}名", "es": "Puesto de creador n.º {0}", "id": "Peringkat kreator #{0}", "vi": "Hạng nhà sáng tạo #{0}", "th": "อันดับครีเอเตอร์ #{0}", "pt": "Ranking de criador #{0}", "fr": "Rang créateur n° {0}", "ru": "Место автора: {0}", "mn": "Бүтээгчийн байр: {0}"},
+  "cheerRankOut": {"ja": "クリエイター順位 20位圏外", "zh-Hans": "创作者排名 20名以外", "zh-Hant": "創作者排名 20名以外", "es": "Fuera del top 20", "id": "Di luar 20 besar", "vi": "Ngoài top 20", "th": "นอก 20 อันดับแรก", "pt": "Fora do top 20", "fr": "Hors du top 20", "ru": "Вне топ-20", "mn": "Шилдэг 20-оос гадуур"},
+  "cheerFanRanking": {"ja": "ファン順位を見る", "zh-Hans": "查看粉丝排名", "zh-Hant": "查看粉絲排名", "es": "Ver ranking de fans", "id": "Lihat peringkat penggemar", "vi": "Xem hạng người hâm mộ", "th": "ดูอันดับแฟน", "pt": "Ver ranking de fãs", "fr": "Voir le classement des fans", "ru": "Рейтинг фанатов", "mn": "Фэн эрэмбэ үзэх"},
+  "luckyNeedPassport": {"ja": "パスポートを受け取ると応募できます", "zh-Hans": "领取护照后即可报名", "zh-Hant": "領取護照後即可報名", "es": "Consigue el pasaporte para participar", "id": "Ambil paspor untuk ikut", "vi": "Nhận hộ chiếu để tham gia", "th": "รับพาสปอร์ตแล้วจึงสมัครได้", "pt": "Pegue o passaporte para participar", "fr": "Obtiens le passeport pour participer", "ru": "Получите паспорт, чтобы участвовать", "mn": "Оролцохын тулд Passport аваарай"},
+  "luckyGetPassport": {"ja": "パスポートを受け取る", "zh-Hans": "领取护照", "zh-Hant": "領取護照", "es": "Conseguir pasaporte", "id": "Ambil paspor", "vi": "Nhận hộ chiếu", "th": "รับพาสปอร์ต", "pt": "Pegar passaporte", "fr": "Obtenir le passeport", "ru": "Получить паспорт", "mn": "Passport авах"},
+  "luckyNeedPolicy": {"ja": "受け取り方法が決まると応募できます", "zh-Hans": "确定领取方式后即可报名", "zh-Hant": "確定領取方式後即可報名", "es": "Podrás participar cuando se defina la entrega", "id": "Bisa ikut setelah cara pengiriman ditentukan", "vi": "Có thể tham gia khi đã chốt cách nhận quà", "th": "สมัครได้เมื่อกำหนดวิธีรับของรางวัลแล้ว", "pt": "Você poderá participar quando a entrega for definida", "fr": "Participation possible une fois la remise définie", "ru": "Участие откроется, когда будет выбран способ получения", "mn": "Авах аргыг сонгосны дараа оролцох боломжтой болно"},
+  "luckyLoadError": {"ja": "ラッキードローを読み込めませんでした", "zh-Hans": "无法加载幸运抽奖", "zh-Hant": "無法載入幸運抽獎", "es": "No se pudieron cargar los sorteos", "id": "Undian tidak dapat dimuat", "vi": "Không tải được đợt rút thăm", "th": "โหลดการลุ้นรางวัลไม่ได้", "pt": "Não foi possível carregar os sorteios", "fr": "Impossible de charger les tirages", "ru": "Не удалось загрузить розыгрыши", "mn": "Сугалааг ачаалж чадсангүй"},
+  "myWalletRow": {"ja": "ウォレット", "zh-Hans": "钱包", "zh-Hant": "錢包", "es": "Billetera", "id": "Dompet", "vi": "Ví", "th": "กระเป๋า", "pt": "Carteira", "fr": "Portefeuille", "ru": "Кошелёк", "mn": "Хэтэвч"},
+  "stanTodayTitle": {"ja": "今日やること", "zh-Hans": "今日待办", "zh-Hant": "今日待辦", "es": "Para hoy", "id": "Hari ini", "vi": "Việc hôm nay", "th": "สิ่งที่ทำวันนี้", "pt": "Para hoje", "fr": "À faire aujourd’hui", "ru": "На сегодня", "mn": "Өнөөдрийн"},
+  "stanTabToday": {"ja": "今日", "zh-Hans": "今天", "zh-Hant": "今天", "es": "Hoy", "id": "Hari ini", "vi": "Hôm nay", "th": "วันนี้", "pt": "Hoje", "fr": "Aujourd’hui", "ru": "Сегодня", "mn": "Өнөөдөр"},
+  "stanTabHistory": {"ja": "履歴", "zh-Hans": "记录", "zh-Hant": "紀錄", "es": "Historial", "id": "Riwayat", "vi": "Lịch sử", "th": "ประวัติ", "pt": "Histórico", "fr": "Historique", "ru": "История", "mn": "Түүх"},
+  "walletPointsHistory": {"ja": "獲得・利用", "zh-Hans": "收支", "zh-Hant": "收支", "es": "Saldo", "id": "Poin masuk & keluar", "vi": "Nhận & dùng", "th": "รับ·ใช้", "pt": "Ganhos e usos", "fr": "Gains et usages", "ru": "Начисления", "mn": "Орсон оноо"},
+  "walletRateTickets": {"ja": "{0}P = 応募券1枚", "zh-Hans": "{0}P = 1张抽奖券", "zh-Hant": "{0}P = 1張抽獎券", "es": "{0}P = 1 boleto", "id": "{0}P = 1 tiket", "vi": "{0}P = 1 vé", "th": "{0}P = ตั๋ว 1 ใบ", "pt": "{0}P = 1 cupom", "fr": "{0}P = 1 ticket", "ru": "{0}P = 1 билет", "mn": "{0}P = 1 тасалбар"},
+  "walletTicketsValue": {"ja": "{0}枚", "zh-Hans": "{0}张", "zh-Hant": "{0}張", "es": "{0}", "id": "{0}", "vi": "{0}", "th": "{0} ใบ", "pt": "{0}", "fr": "{0}", "ru": "{0}", "mn": "{0}"},
+  "missionsReset": {"ja": "0時にリセット", "zh-Hans": "零点重置", "zh-Hant": "零點重置", "es": "Se reinicia a medianoche", "id": "Reset tengah malam", "vi": "Đặt lại lúc 0 giờ", "th": "รีเซ็ตเที่ยงคืน", "pt": "Reinicia à meia-noite", "fr": "Remise à zéro à minuit", "ru": "Сброс в полночь", "mn": "Шөнө дундад шинэчлэгдэнэ"},
+  "missionsTodayDone": {"ja": "今日のミッション完了", "zh-Hans": "今日任务已完成", "zh-Hant": "今日任務已完成", "es": "Misiones de hoy listas", "id": "Misi hari ini selesai", "vi": "Đã xong nhiệm vụ hôm nay", "th": "ภารกิจวันนี้ครบแล้ว", "pt": "Missões de hoje concluídas", "fr": "Missions du jour terminées", "ru": "Задания на сегодня выполнены", "mn": "Өнөөдрийн даалгавар дууссан"},
+  "missionsMoreCount": {"ja": "{0}件", "zh-Hans": "{0}个", "zh-Hant": "{0}個", "es": "{0}", "id": "{0}", "vi": "{0}", "th": "{0} รายการ", "pt": "{0}", "fr": "{0}", "ru": "{0}", "mn": "{0}"},
+  "luckyLabelAvailable": {"ja": "応募可能", "zh-Hans": "可报名", "zh-Hant": "可報名", "es": "Puedes participar", "id": "Bisa ikut", "vi": "Có thể tham gia", "th": "สมัครได้", "pt": "Pode participar", "fr": "Possible", "ru": "Можно участвовать", "mn": "Оролцох боломжтой"},
+  "luckyLabelStarts": {"ja": "開始", "zh-Hans": "开始", "zh-Hant": "開始", "es": "Empieza", "id": "Mulai", "vi": "Bắt đầu", "th": "เริ่ม", "pt": "Começa", "fr": "Début", "ru": "Начало", "mn": "Эхлэх"},
+  "luckyLabelCloses": {"ja": "締切", "zh-Hans": "截止", "zh-Hant": "截止", "es": "Cierra", "id": "Tutup", "vi": "Kết thúc", "th": "ปิดรับ", "pt": "Encerra", "fr": "Clôture", "ru": "Закрытие", "mn": "Хаагдах"},
+  "luckyLabelWinners": {"ja": "当選", "zh-Hans": "中奖", "zh-Hant": "中獎", "es": "Ganadores", "id": "Pemenang", "vi": "Trúng thưởng", "th": "ผู้ได้รับรางวัล", "pt": "Ganhadores", "fr": "Gagnants", "ru": "Победители", "mn": "Ялагчид"},
+  "luckyLabelMine": {"ja": "自分の応募", "zh-Hans": "我的报名", "zh-Hant": "我的報名", "es": "Mis entradas", "id": "Ikut saya", "vi": "Lượt của tôi", "th": "ของฉัน", "pt": "Minhas entradas", "fr": "Mes participations", "ru": "Мои заявки", "mn": "Миний оролцоо"},
+  "luckyLabelResults": {"ja": "発表", "zh-Hans": "公布", "zh-Hant": "公布", "es": "Resultados", "id": "Hasil", "vi": "Công bố", "th": "ประกาศผล", "pt": "Resultado", "fr": "Résultats", "ru": "Итоги", "mn": "Үр дүн"},
+  "luckyNextWeek": {"ja": "来週", "zh-Hans": "下周", "zh-Hant": "下週", "es": "La próxima semana", "id": "Minggu depan", "vi": "Tuần sau", "th": "สัปดาห์หน้า", "pt": "Próxima semana", "fr": "Semaine prochaine", "ru": "На следующей неделе", "mn": "Ирэх долоо хоногт"},
+  "luckyStartsNextWeek": {"ja": "来週開始", "zh-Hans": "下周开始", "zh-Hant": "下週開始", "es": "Empieza la próxima semana", "id": "Mulai minggu depan", "vi": "Bắt đầu tuần sau", "th": "เริ่มสัปดาห์หน้า", "pt": "Começa na próxima semana", "fr": "Débute la semaine prochaine", "ru": "Начнётся на следующей неделе", "mn": "Ирэх долоо хоногт эхэлнэ"},
+  "luckyStartsOn": {"ja": "{0}開始", "zh-Hans": "{0}开始", "zh-Hant": "{0}開始", "es": "Empieza {0}", "id": "Mulai {0}", "vi": "Bắt đầu {0}", "th": "เริ่ม {0}", "pt": "Começa {0}", "fr": "Début {0}", "ru": "Начало {0}", "mn": "{0}-д эхэлнэ"},
+  "luckyEnterShort": {"ja": "応募する", "zh-Hans": "报名", "zh-Hant": "報名", "es": "Participar", "id": "Ikut", "vi": "Tham gia", "th": "สมัคร", "pt": "Participar", "fr": "Participer", "ru": "Участвовать", "mn": "Оролцох"},
+  "luckyPeople": {"ja": "{0}名", "zh-Hans": "{0}名", "zh-Hant": "{0}名", "es": "{0}", "id": "{0}", "vi": "{0}", "th": "{0} คน", "pt": "{0}", "fr": "{0}", "ru": "{0}", "mn": "{0}"},
+  "luckyPastMeta": {"ja": "{0} · {1}名 · 発表 {2}", "zh-Hans": "{0} · {1}名 · 公布 {2}", "zh-Hant": "{0} · {1}名 · 公布 {2}", "es": "{0} · {1} ganadores · resultados {2}", "id": "{0} · {1} pemenang · hasil {2}", "vi": "{0} · {1} người · công bố {2}", "th": "{0} · {1} คน · ประกาศ {2}", "pt": "{0} · {1} ganhadores · resultado {2}", "fr": "{0} · {1} gagnants · résultats {2}", "ru": "{0} · {1} победителей · итоги {2}", "mn": "{0} · {1} ялагч · үр дүн {2}"},
+  "luckyNoneYet": {"ja": "過去のラッキードローはありません", "zh-Hans": "没有往期幸运抽奖", "zh-Hant": "沒有往期幸運抽獎", "es": "No hay sorteos anteriores", "id": "Belum ada undian sebelumnya", "vi": "Chưa có đợt rút thăm trước", "th": "ยังไม่มีการลุ้นรางวัลที่ผ่านมา", "pt": "Nenhum sorteio anterior", "fr": "Aucun tirage passé", "ru": "Прошлых розыгрышей нет", "mn": "Өнгөрсөн сугалаа алга"},
+  "cheerCreator": {"ja": "クリエイター", "zh-Hans": "创作者", "zh-Hant": "創作者", "es": "Creador", "id": "Kreator", "vi": "Nhà sáng tạo", "th": "ครีเอเตอร์", "pt": "Criador", "fr": "Créateur", "ru": "Автор", "mn": "Бүтээгч"},
+  "cheerRankLabel": {"ja": "順位", "zh-Hans": "排名", "zh-Hant": "排名", "es": "Puesto", "id": "Peringkat", "vi": "Hạng", "th": "อันดับ", "pt": "Posição", "fr": "Rang", "ru": "Место", "mn": "Байр"},
+  "cheerRankValue": {"ja": "{0}位", "zh-Hans": "第{0}名", "zh-Hant": "第{0}名", "es": "#{0}", "id": "#{0}", "vi": "Hạng {0}", "th": "อันดับ {0}", "pt": "#{0}", "fr": "#{0}", "ru": "{0}-е", "mn": "{0}-р байр"},
+  "cheerRankOutShort": {"ja": "20位圏外", "zh-Hans": "20名以外", "zh-Hant": "20名以外", "es": "Fuera del top 20", "id": "Di luar 20 besar", "vi": "Ngoài top 20", "th": "นอก 20 อันดับ", "pt": "Fora do top 20", "fr": "Hors top 20", "ru": "Вне топ-20", "mn": "Шилдэг 20-оос гадуур"},
+  "historyEmpty": {"ja": "履歴はありません", "zh-Hans": "暂无记录", "zh-Hant": "暫無紀錄", "es": "Aún no hay historial", "id": "Belum ada riwayat", "vi": "Chưa có lịch sử", "th": "ยังไม่มีประวัติ", "pt": "Ainda não há histórico", "fr": "Aucun historique", "ru": "Истории пока нет", "mn": "Түүх одоогоор алга"},
+  "historyBalance": {"ja": "ポイント", "zh-Hans": "积分", "zh-Hant": "點數", "es": "Puntos", "id": "Poin", "vi": "Điểm", "th": "แต้ม", "pt": "Pontos", "fr": "Points", "ru": "Баллы", "mn": "Оноо"}
 } satisfies Record<string, TranslatedMessage>;

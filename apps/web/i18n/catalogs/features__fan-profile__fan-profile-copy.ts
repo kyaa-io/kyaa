@@ -12,7 +12,8 @@ const messagesSource = {
     "th": "คนโปรด: {0}",
     "pt": "Favorito: {0}",
     "fr": "Favori : {0}",
-    "ru": "Любимчик: {0}"
+    "ru": "Любимчик: {0}",
+    "mn": "Дуртай: {0}"
   },
   "profPoints": {
     "ja": "ポイント",
@@ -24,7 +25,8 @@ const messagesSource = {
     "th": "พอยต์",
     "pt": "Pontos",
     "fr": "Points",
-    "ru": "Баллы"
+    "ru": "Баллы",
+    "mn": "Оноо"
   },
   "profStamps": {
     "ja": "累計スタンプ",
@@ -36,7 +38,8 @@ const messagesSource = {
     "th": "ตราประทับสะสม",
     "pt": "Carimbos no total",
     "fr": "Tampons au total",
-    "ru": "Всего штампов"
+    "ru": "Всего штампов",
+    "mn": "Нийт тамга"
   },
   "profPointsValue": {
     "ja": "{0} P",
@@ -48,7 +51,8 @@ const messagesSource = {
     "th": "{0} P",
     "pt": "{0} P",
     "fr": "{0} P",
-    "ru": "{0} P"
+    "ru": "{0} P",
+    "mn": "{0} P"
   },
   "rowStamps": {
     "ja": "累計スタンプ {0}",
@@ -60,7 +64,8 @@ const messagesSource = {
     "th": "ตราประทับสะสม {0}",
     "pt": "{0} carimbos no total",
     "fr": "{0} tampons au total",
-    "ru": "Всего штампов: {0}"
+    "ru": "Всего штампов: {0}",
+    "mn": "Нийт тамга {0}"
   },
   "profFavoriteLabel": {
     "ja": "推し",
@@ -72,7 +77,8 @@ const messagesSource = {
     "th": "คนโปรด",
     "pt": "Favorito",
     "fr": "Favori",
-    "ru": "Любимчик"
+    "ru": "Любимчик",
+    "mn": "Дуртай"
   },
   "profFavoriteNone": {
     "ja": "選択しない",
@@ -84,7 +90,8 @@ const messagesSource = {
     "th": "ไม่เลือก",
     "pt": "Nenhum",
     "fr": "Aucun",
-    "ru": "Не выбрано"
+    "ru": "Не выбрано",
+    "mn": "Байхгүй"
   },
   "profBio": {
     "ja": "ひとこと紹介",
@@ -96,7 +103,8 @@ const messagesSource = {
     "th": "แนะนำตัวหนึ่งบรรทัด",
     "pt": "Apresentação curta",
     "fr": "Présentation en une ligne",
-    "ru": "Пара слов о себе"
+    "ru": "Пара слов о себе",
+    "mn": "Нэг мөр танилцуулга"
   },
   "profLinks": {
     "ja": "SNSリンク",
@@ -108,7 +116,8 @@ const messagesSource = {
     "th": "ลิงก์โซเชียล",
     "pt": "Links de redes sociais",
     "fr": "Liens réseaux sociaux",
-    "ru": "Ссылки на соцсети"
+    "ru": "Ссылки на соцсети",
+    "mn": "SNS холбоосууд"
   },
   "profLinkLabel": {
     "ja": "SNSリンク {0}",
@@ -120,7 +129,8 @@ const messagesSource = {
     "th": "ลิงก์ {0}",
     "pt": "Link {0}",
     "fr": "Lien {0}",
-    "ru": "Ссылка {0}"
+    "ru": "Ссылка {0}",
+    "mn": "SNS холбоос {0}"
   },
   "profLinkAdd": {
     "ja": "リンクを追加",
@@ -132,7 +142,8 @@ const messagesSource = {
     "th": "เพิ่มลิงก์",
     "pt": "Adicionar link",
     "fr": "Ajouter un lien",
-    "ru": "Добавить ссылку"
+    "ru": "Добавить ссылку",
+    "mn": "Холбоос нэмэх"
   },
   "profLinkRemove": {
     "ja": "リンクを削除",
@@ -144,7 +155,8 @@ const messagesSource = {
     "th": "ลบลิงก์",
     "pt": "Remover link",
     "fr": "Supprimer le lien",
-    "ru": "Удалить ссылку"
+    "ru": "Удалить ссылку",
+    "mn": "Холбоосыг устгах"
   },
   "profLinkInvalid": {
     "ja": "https:// で始まるアドレスのみ入力できます",
@@ -156,7 +168,8 @@ const messagesSource = {
     "th": "ใช้ได้เฉพาะที่อยู่ที่ขึ้นต้นด้วย https://",
     "pt": "Use um endereço que comece com https://",
     "fr": "Utilisez une adresse commençant par https://",
-    "ru": "Укажите адрес, начинающийся с https://"
+    "ru": "Укажите адрес, начинающийся с https://",
+    "mn": "https://-ээр эхэлсэн хаяг ашиглана уу"
   },
   "profEdit": {
     "ja": "プロフィールを編集",
@@ -168,7 +181,8 @@ const messagesSource = {
     "th": "แก้ไขโปรไฟล์",
     "pt": "Editar perfil",
     "fr": "Modifier le profil",
-    "ru": "Изменить профиль"
+    "ru": "Изменить профиль",
+    "mn": "Профайл засах"
   },
   "profSave": {
     "ja": "保存",
@@ -180,7 +194,8 @@ const messagesSource = {
     "th": "บันทึก",
     "pt": "Salvar",
     "fr": "Enregistrer",
-    "ru": "Сохранить"
+    "ru": "Сохранить",
+    "mn": "Хадгалах"
   },
   "profSaved": {
     "ja": "プロフィールを保存しました",
@@ -192,7 +207,8 @@ const messagesSource = {
     "th": "บันทึกโปรไฟล์แล้ว",
     "pt": "Perfil salvo",
     "fr": "Profil enregistré",
-    "ru": "Профиль сохранён"
+    "ru": "Профиль сохранён",
+    "mn": "Профайл хадгалагдлаа"
   },
   "profSaveFailed": {
     "ja": "保存できませんでした。もう一度お試しください。",
@@ -204,7 +220,8 @@ const messagesSource = {
     "th": "บันทึกไม่สำเร็จ ลองอีกครั้ง",
     "pt": "Não foi possível salvar. Tente novamente.",
     "fr": "Échec de l'enregistrement. Réessayez.",
-    "ru": "Не удалось сохранить. Попробуйте ещё раз."
+    "ru": "Не удалось сохранить. Попробуйте ещё раз.",
+    "mn": "Хадгалж чадсангүй. Дахин оролдоно уу."
   },
   "profStatsFailed": {
     "ja": "数値を読み込めませんでした",
@@ -216,7 +233,8 @@ const messagesSource = {
     "th": "โหลดตัวเลขไม่สำเร็จ",
     "pt": "Não foi possível carregar os números",
     "fr": "Impossible de charger les chiffres",
-    "ru": "Не удалось загрузить данные"
+    "ru": "Не удалось загрузить данные",
+    "mn": "Тоон мэдээллийг ачаалж чадсангүй"
   },
   "favCardAll": {
     "ja": "すべて見る",
@@ -228,7 +246,8 @@ const messagesSource = {
     "th": "ดูทั้งหมด",
     "pt": "Ver tudo",
     "fr": "Tout voir",
-    "ru": "Смотреть все"
+    "ru": "Смотреть все",
+    "mn": "Бүгдийг үзэх"
   },
   "favCardJjinfan": {
     "ja": "真のファン {0}",
@@ -240,7 +259,8 @@ const messagesSource = {
     "th": "แฟนตัวจริง {0}",
     "pt": "Fãs fiéis {0}",
     "fr": "Vrais fans {0}",
-    "ru": "Преданные фанаты: {0}"
+    "ru": "Преданные фанаты: {0}",
+    "mn": "Жинхэнэ фэн {0}"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

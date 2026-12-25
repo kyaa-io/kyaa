@@ -11,8 +11,8 @@ export const messages = {
     "th": "การเข้าสู่ระบบหมดอายุ โปรดเข้าสู่ระบบอีกครั้งเพื่อดำเนินการต่อ",
     "pt": "Sua sessão expirou. Entre novamente para continuar.",
     "fr": "Votre session a expiré. Reconnectez-vous pour continuer.",
-    ru: "Срок действия вашей учетной записи истек. Войдите снова, чтобы продолжить."
-
+    ru: "Срок действия вашей учетной записи истек. Войдите снова, чтобы продолжить.",
+    "mn": "Таны нэвтрэлтийн хугацаа дууссан. Үргэлжлүүлэхийн тулд дахин нэвтэрнэ үү."
   },
   "m8cc6f68894bb": {
     "ja": "このクイズは提出済みです。結果画面で認証状態を確認してください。",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ส่งแบบทดสอบนี้แล้ว โปรดดูสถานะการยืนยันในหน้าผลลัพธ์",
     "pt": "Este quiz já foi enviado. Confira seu status de verificação na tela de resultados.",
     "fr": "Ce quiz a déjà été envoyé. Consultez l’écran des résultats pour connaître l’état de votre vérification.",
-    ru: "Этот тест уже был отправлен. Проверьте экран результатов, чтобы узнать статус подтверждения."
-
+    ru: "Этот тест уже был отправлен. Проверьте экран результатов, чтобы узнать статус подтверждения.",
+    "mn": "Энэ тестийг аль хэдийн илгээсэн. Баталгаажуулалтын төлвийг үр дүнгийн дэлгэцээс шалгана уу."
   },
   "mb94ea63f587c": {
     "ja": "Passportを準備できませんでした。しばらくしてからもう一度お試しください。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "เตรียม Passport ไม่สำเร็จ โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Não foi possível preparar seu Passport. Tente novamente em instantes.",
     "fr": "Impossible de préparer votre Passport. Réessayez dans un instant.",
-    ru: "Нам не удалось подготовить ваш Passport. Пожалуйста, попробуйте еще раз через минуту."
-
+    ru: "Нам не удалось подготовить ваш Passport. Пожалуйста, попробуйте еще раз через минуту.",
+    "mn": "Таны Passport-ыг бэлтгэж чадсангүй. Түр хүлээгээд дахин оролдоно уу."
   },
   "m3619a6748339": {
     "ja": "保存されていない回答があります。3問すべてを確認してください。",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "บางคำตอบยังไม่บันทึก โปรดตรวจสอบทั้งสามข้อ",
     "pt": "Algumas respostas não foram salvas. Confira as três perguntas.",
     "fr": "Certaines réponses n’ont pas été enregistrées. Vérifiez les trois questions.",
-    ru: "Некоторые ответы не были сохранены. Просмотрите все три вопроса."
-
+    ru: "Некоторые ответы не были сохранены. Просмотрите все три вопроса.",
+    "mn": "Зарим хариулт хадгалагдаагүй. Гурван асуултыг бүгдийг нь хянана уу."
   },
   "m069057a4e800": {
     "ja": "現在、このファン認証クイズは利用できません。",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "ขณะนี้แบบทดสอบยืนยันแฟนคลับไม่พร้อมใช้งาน",
     "pt": "Este quiz de verificação de fã não está disponível no momento.",
     "fr": "Ce quiz de vérification de fan n’est pas disponible pour le moment.",
-    ru: "В настоящий момент этот тест для подтверждения статуса фаната недоступен."
-
+    ru: "В настоящий момент этот тест для подтверждения статуса фаната недоступен.",
+    "mn": "Энэ фэн баталгаажуулалтын тест одоогоор боломжгүй байна."
   },
   "m79d1d88e572e": {
     "ja": "クイズを安全に読み込めませんでした。しばらくしてからもう一度お試しください。",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "โหลดแบบทดสอบอย่างปลอดภัยไม่ได้ โปรดลองอีกครั้ง",
     "pt": "Não foi possível carregar o quiz com segurança. Tente novamente em instantes.",
     "fr": "Impossible de charger le quiz de manière sécurisée. Réessayez dans un instant.",
-    ru: "Нам не удалось безопасно загрузить тест. Пожалуйста, попробуйте еще раз через минуту."
-
+    ru: "Нам не удалось безопасно загрузить тест. Пожалуйста, попробуйте еще раз через минуту.",
+    "mn": "Тестийг аюулгүй ачаалж чадсангүй. Түр хүлээгээд дахин оролдоно уу."
   },
   "m9f6c08469649": {
     "ja": "ファン認証クイズを読み込み中",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "กำลังโหลดแบบทดสอบยืนยันแฟนคลับ",
     "pt": "Carregando quiz de verificação de fã",
     "fr": "Chargement du quiz de vérification de fan",
-    ru: "Загрузка теста для подтверждения статуса фаната"
-
+    ru: "Загрузка теста для подтверждения статуса фаната",
+    "mn": "Фэн баталгаажуулалтын тестийг ачаалж байна"
   },
   "ma1786b5df10b": {
     "ja": "ファン認証クイズを読み込んでいます。",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "กำลังโหลดแบบทดสอบยืนยันแฟนคลับ",
     "pt": "Carregando seu quiz de verificação de fã.",
     "fr": "Chargement de votre quiz de vérification de fan.",
-    ru: "Загрузка викторины для подтверждения вашей принадлежности к сообществу фанатов."
-
+    ru: "Загрузка викторины для подтверждения вашей принадлежности к сообществу фанатов.",
+    "mn": "Таны фэн баталгаажуулалтын тестийг ачаалж байна."
   },
   "m30cb700f641f": {
     "ja": "ログインが必要です",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "ต้องเข้าสู่ระบบ",
     "pt": "É necessário entrar",
     "fr": "Connexion requise",
-    ru: "Требуется вход в систему."
-
+    ru: "Требуется вход в систему.",
+    "mn": "Нэвтрэх шаардлагатай"
   },
   "ma4cb6f21402b": {
     "ja": "ファン認証の回答を安全に保存して続行するには、ログインしてください。",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อบันทึกคำตอบและดำเนินการต่ออย่างปลอดภัย",
     "pt": "Entre para salvar suas respostas e continuar com segurança.",
     "fr": "Connectez-vous pour enregistrer vos réponses et continuer en toute sécurité.",
-    ru: "Войдите в систему, чтобы сохранить ответы на вопросы для подтверждения личности и продолжить безопасно."
-
+    ru: "Войдите в систему, чтобы сохранить ответы на вопросы для подтверждения личности и продолжить безопасно.",
+    "mn": "Фэн баталгаажуулалтын хариултаа хадгалж, аюулгүй үргэлжлүүлэхийн тулд нэвтэрнэ үү."
   },
   "m366bfb834fc0": {
     "ja": "ログインして続ける",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อดำเนินการต่อ",
     "pt": "Entre para continuar",
     "fr": "Connectez-vous pour continuer",
-    ru: "Войдите, чтобы продолжить."
-
+    ru: "Войдите, чтобы продолжить.",
+    "mn": "Үргэлжлүүлэхийн тулд нэвтрэх"
   },
   "ma2486a313263": {
     "ja": "クイズを読み込めませんでした。",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "โหลดแบบทดสอบไม่ได้",
     "pt": "Não foi possível carregar o quiz.",
     "fr": "Impossible de charger le quiz.",
-    ru: "Нам не удалось загрузить викторину."
-
+    ru: "Нам не удалось загрузить викторину.",
+    "mn": "Тестийг ачаалж чадсангүй."
   },
   "m6644e6caf399": {
     "ja": "もう一度試す",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "mc88b50b506cf": {
     "ja": "認証を終了してファンページに戻る",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "ออกจากการยืนยันและกลับไปหน้าแฟนคลับ",
     "pt": "Sair da verificação e voltar à página de fãs",
     "fr": "Quitter la vérification et revenir à la page de fans",
-    ru: "Пройдите процедуру подтверждения выхода и вернитесь на страницу для фанатов."
-
+    ru: "Пройдите процедуру подтверждения выхода и вернитесь на страницу для фанатов.",
+    "mn": "Баталгаажуулалтаас гарч фэн хуудас руу буцах"
   },
   "m621c5de2e1cf": {
     "ja": "ファン認証クイズ",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "แบบทดสอบยืนยันแฟนคลับ",
     "pt": "Quiz de verificação de fã",
     "fr": "Quiz de vérification de fan",
-    ru: "Викторина для подтверждения статуса фаната"
-
+    ru: "Викторина для подтверждения статуса фаната",
+    "mn": "Фэн баталгаажуулалтын тест"
   },
   "ma6e194c0d01f": {
     "ja": "大好きなクリエイターのことをどれくらい知っていますか？",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "คุณรู้จักครีเอเตอร์คนโปรดดีแค่ไหน",
     "pt": "Quanto você conhece seu criador favorito?",
     "fr": "Connaissez-vous bien votre créateur préféré ?",
-    ru: "Насколько хорошо вы знаете своего любимого автора?"
-
+    ru: "Насколько хорошо вы знаете своего любимого автора?",
+    "mn": "Та дуртай бүтээгчээ хэр сайн мэдэх вэ?"
   },
   "m9c8456872d51": {
     "ja": "ファン認証の進捗",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "ความคืบหน้าการยืนยันแฟนคลับ",
     "pt": "Progresso da verificação de fã",
     "fr": "Progression de la vérification de fan",
-    ru: "Процесс проверки фанатов продолжается"
-
+    ru: "Процесс проверки фанатов продолжается",
+    "mn": "Фэн баталгаажуулалтын явц"
   },
   "m96465e8e1fa1": {
     "ja": "全{0}問中{1}問目",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "ข้อ {0} จาก {1}",
     "pt": "Pergunta {0} de {1}",
     "fr": "Question {0} sur {1}",
-    ru: "Вопрос {0} из {1}"
-
+    ru: "Вопрос {0} из {1}",
+    "mn": "{1}-ийн {0}-р асуулт"
   },
   "m9103c18f5cc9": {
     "ja": "回答を保存中…",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "กำลังบันทึกคำตอบ…",
     "pt": "Salvando resposta…",
     "fr": "Enregistrement de la réponse…",
-    ru: "Сохранение ответа…"
-
+    ru: "Сохранение ответа…",
+    "mn": "Хариултыг хадгалж байна…"
   },
   "mac6c0a18e138": {
     "ja": "回答を保存しました",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "บันทึกคำตอบแล้ว",
     "pt": "Resposta salva",
     "fr": "Réponse enregistrée",
-    ru: "Ответ сохранен"
-
+    ru: "Ответ сохранен",
+    "mn": "Хариулт хадгалагдлаа"
   },
   "me4820ccd441a": {
     "ja": "回答を選択してください。",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "เลือกคำตอบ",
     "pt": "Escolha uma resposta.",
     "fr": "Choisissez une réponse.",
-    ru: "Выберите ответ."
-
+    ru: "Выберите ответ.",
+    "mn": "Хариулт сонгоно уу."
   },
   "mbbdbacc261b6": {
     "ja": "もう一度回答を選択してください。",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "เลือกคำตอบอีกครั้ง",
     "pt": "Escolha a resposta novamente.",
     "fr": "Choisissez à nouveau la réponse.",
-    ru: "Выберите ответ ещё раз."
-
+    ru: "Выберите ответ ещё раз.",
+    "mn": "Хариултаа дахин сонгоно уу."
   },
   "m1d0e0347af82": {
     "ja": "クイズの問題を移動",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "การนำทางคำถาม",
     "pt": "Navegação entre perguntas do quiz",
     "fr": "Navigation entre les questions du quiz",
-    ru: "навигация по вопросам викторины"
-
+    ru: "навигация по вопросам викторины",
+    "mn": "Тестийн асуултын навигаци"
   },
   "m8aa3750cbbac": {
     "ja": "前の問題",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "คำถามก่อนหน้า",
     "pt": "Pergunta anterior",
     "fr": "Question précédente",
-    ru: "Предыдущий вопрос"
-
+    ru: "Предыдущий вопрос",
+    "mn": "Өмнөх асуулт"
   },
   "m2945465ee20c": {
     "ja": "結果を確認中…",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "กำลังตรวจสอบผล…",
     "pt": "Verificando resultado…",
     "fr": "Vérification du résultat…",
-    ru: "Проверка результата…"
-
+    ru: "Проверка результата…",
+    "mn": "Үр дүнг шалгаж байна…"
   },
   "mc5ba941e51ca": {
     "ja": "認証結果を見る",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "ดูผลการยืนยัน",
     "pt": "Ver resultado da verificação",
     "fr": "Voir le résultat de la vérification",
-    ru: "Просмотреть результат проверки"
-
+    ru: "Просмотреть результат проверки",
+    "mn": "Баталгаажуулалтын үр дүнг үзэх"
   },
   "m48bbbde7741a": {
     "ja": "提出結果を確認できませんでした。もう一度確認するか、同じ回答を再提出してください。",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "ยืนยันผลการส่งไม่ได้ โปรดตรวจสอบอีกครั้งหรือส่งความพยายามเดิมซ้ำ",
     "pt": "Não foi possível confirmar o resultado do envio. Confira novamente ou reenvie a mesma tentativa.",
     "fr": "Impossible de confirmer le résultat de l’envoi. Vérifiez à nouveau ou renvoyez la même tentative.",
-    ru: "Нам не удалось подтвердить результат отправки. Проверьте еще раз или повторите попытку."
-
+    ru: "Нам не удалось подтвердить результат отправки. Проверьте еще раз или повторите попытку.",
+    "mn": "Илгээлтийн үр дүнг баталгаажуулж чадсангүй. Дахин шалгах эсвэл ижил оролдлогыг дахин илгээнэ үү."
   },
   "maa84f2b23137": {
     "ja": "提出結果をもう一度確認",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "ตรวจสอบผลการส่งอีกครั้ง",
     "pt": "Verificar o resultado do envio novamente",
     "fr": "Vérifier à nouveau le résultat de l’envoi",
-    ru: "Проверьте результат отправки еще раз."
-
+    ru: "Проверьте результат отправки еще раз.",
+    "mn": "Илгээлтийн үр дүнг дахин шалгах"
   },
   "m3abe4fb41ea7": {
     "ja": "次の問題",
@@ -375,7 +375,7 @@ export const messages = {
     "th": "คำถามถัดไป",
     "pt": "Próxima pergunta",
     "fr": "Question suivante",
-    ru: "Следующий вопрос"
-
+    ru: "Следующий вопрос",
+    "mn": "Дараагийн асуулт"
   }
 } satisfies Record<string, TranslatedMessage>;

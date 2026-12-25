@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "บันทึกออนเชนของ kyaa | kyaa",
     "pt": "Registros onchain do kyaa | kyaa",
     "fr": "Registres onchain de kyaa | kyaa",
-    ru: "Записи в блокчейне kyaa | kyaa"
-
+    ru: "Записи в блокчейне kyaa | kyaa",
+    "mn": "kyaa onchain бүртгэл | kyaa"
   },
   "m3a31c7871cfc": {
     "ja": "GIWA Sepoliaに記録されたkyaaのファン行動指標と検証証拠を確認できます。",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "ตรวจสอบตัวชี้วัดกิจกรรมแฟนของ kyaa และหลักฐานการยืนยันที่บันทึกบน GIWA Sepolia",
     "pt": "Consulte as métricas de ações de fãs do kyaa e as evidências de verificação registradas na GIWA Sepolia.",
     "fr": "Consultez les indicateurs d’actions de fans de kyaa et les preuves de vérification enregistrées sur GIWA Sepolia.",
-    ru: "Просмотрите показатели активности фанатов kyaa и подтверждения, записанные в GIWA Sepolia."
-
+    ru: "Просмотрите показатели активности фанатов kyaa и подтверждения, записанные в GIWA Sepolia.",
+    "mn": "GIWA Sepolia дээр бүртгэсэн kyaa фэн үйл ажиллагааны үзүүлэлт, баталгаажуулалтын нотолгоог үзээрэй."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

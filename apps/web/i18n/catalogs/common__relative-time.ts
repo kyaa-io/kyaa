@@ -2,7 +2,7 @@ import type { AppLocale } from "@/i18n/locales";
 
 const justNow = {
   ko: "방금 전",
-  get mn() { return this.en; },
+  mn: "дөнгөж сая",
   en: "just now",
   ja: "たった今",
   "zh-Hans": "刚刚",

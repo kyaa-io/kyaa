@@ -1,8 +1,7 @@
 import type { AppLocale } from "./locales";
-import type { TranslationLocale } from "./messages";
-import { isPackReady, markPackFailed, packLocale } from "./pack-registry";
+import { isPackReady, markPackFailed, packLocale, type PackLocale } from "./pack-registry";
 
-const packLoaders: Record<TranslationLocale, () => Promise<unknown>> = {
+const packLoaders: Record<PackLocale, () => Promise<unknown>> = {
   ja: () => import("./packs/ja"),
   "zh-Hans": () => import("./packs/zh-Hans"),
   "zh-Hant": () => import("./packs/zh-Hant"),
@@ -13,12 +12,13 @@ const packLoaders: Record<TranslationLocale, () => Promise<unknown>> = {
   pt: () => import("./packs/pt"),
   fr: () => import("./packs/fr"),
   ru: () => import("./packs/ru"),
+  mn: () => import("./packs/mn"),
 };
 
-const pending = new Map<TranslationLocale, Promise<unknown>>();
+const pending = new Map<PackLocale, Promise<unknown>>();
 const retryDelayMs = 1000;
 
-async function fetchPack(needed: TranslationLocale) {
+async function fetchPack(needed: PackLocale) {
   try {
     await packLoaders[needed]();
   } catch {

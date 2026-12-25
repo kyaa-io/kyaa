@@ -2,7 +2,7 @@ import type { AppLocale } from "@/i18n/locales";
 
 const copy: Record<AppLocale, { jjinfans: string; order: string; since: string }> = {
   ko: { jjinfans: "찐팬", order: "누적 스탬프 많은 순", since: "찐팬" },
-  get mn() { return this.en; },
+  mn: { jjinfans: "Жинхэнэ фэнүүд", order: "Хамгийн олон нийт тамга", since: "Жинхэнэ фэн" },
   en: { jjinfans: "True fans", order: "Most total stamps", since: "True fan" },
   ja: { jjinfans: "熱烈ファン", order: "累計スタンプが多い順", since: "熱烈ファン" },
   "zh-Hans": { jjinfans: "真爱粉", order: "累计印章从多到少", since: "真爱粉" },

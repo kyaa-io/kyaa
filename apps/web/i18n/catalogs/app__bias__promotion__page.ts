@@ -11,8 +11,8 @@ export const messages = {
     "th": "โปรโมตหน้าแฟนของคุณ | kyaa",
     "pt": "Promova sua página de fãs | kyaa",
     "fr": "Faites la promotion de votre page de fans | kyaa",
-    ru: "Продвигайте свою фан-страницу | kyaa"
-
+    ru: "Продвигайте свою фан-страницу | kyaa",
+    "mn": "Фэн хуудсаа сурталчлах | kyaa"
   },
   "mac2697327da4": {
     "ja": "自分のファンページのリンクを探し、プロフィール、ストーリー、LIVE用の宣伝文をコピーできます。",
@@ -24,7 +24,7 @@ export const messages = {
     "th": "ค้นหาหน้าแฟนของคุณและคัดลอกข้อความโปรโมตที่พร้อมใช้งาน",
     "pt": "Encontre sua página de fãs e copie mensagens promocionais prontas para usar.",
     "fr": "Trouvez votre page de fans et copiez des messages promotionnels prêts à l’emploi.",
-    ru: "Найдите свою фан-страницу и скопируйте готовые рекламные сообщения."
-
+    ru: "Найдите свою фан-страницу и скопируйте готовые рекламные сообщения.",
+    "mn": "Фэн хуудсаа олж, бэлэн сурталчилгааны мессежүүдийг хуулж аваарай."
   }
 } satisfies Record<string, TranslatedMessage>;

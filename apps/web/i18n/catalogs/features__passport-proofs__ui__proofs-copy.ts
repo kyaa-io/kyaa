@@ -12,7 +12,8 @@ const messagesSource = {
     "th": "หลักฐานสมาชิกและการซื้อ",
     "pt": "Comprovante de assinatura e compra",
     "fr": "Preuve d'abonnement et d'achat",
-    "ru": "Подтверждение подписки и покупки"
+    "ru": "Подтверждение подписки и покупки",
+    "mn": "Гишүүнчлэл ба худалдан авалтын баталгаа"
   },
   "pfTitleSns": {
     "ja": "SNS投稿の証明",
@@ -24,7 +25,8 @@ const messagesSource = {
     "th": "หลักฐานโพสต์โซเชียล",
     "pt": "Comprovante de post nas redes",
     "fr": "Preuve de publication sur les réseaux",
-    "ru": "Подтверждение поста в соцсетях"
+    "ru": "Подтверждение поста в соцсетях",
+    "mn": "Нийгмийн сүлжээний нийтлэлийн баталгаа"
   },
   "pfTypeLabel": {
     "ja": "証明の種類",
@@ -36,7 +38,8 @@ const messagesSource = {
     "th": "ประเภทหลักฐาน",
     "pt": "Tipo de comprovante",
     "fr": "Type de preuve",
-    "ru": "Тип подтверждения"
+    "ru": "Тип подтверждения",
+    "mn": "Баталгааны төрөл"
   },
   "pfTypeMembership": {
     "ja": "メンバーシップ",
@@ -48,7 +51,8 @@ const messagesSource = {
     "th": "สมาชิก",
     "pt": "Assinatura",
     "fr": "Adhésion",
-    "ru": "Членство"
+    "ru": "Членство",
+    "mn": "Гишүүнчлэл"
   },
   "pfTypePurchase": {
     "ja": "購入",
@@ -60,7 +64,8 @@ const messagesSource = {
     "th": "การซื้อ",
     "pt": "Compra",
     "fr": "Achat",
-    "ru": "Покупка"
+    "ru": "Покупка",
+    "mn": "Худалдан авалт"
   },
   "pfTypeReceipt": {
     "ja": "領収書",
@@ -72,7 +77,8 @@ const messagesSource = {
     "th": "ใบเสร็จ",
     "pt": "Recibo",
     "fr": "Reçu",
-    "ru": "Квитанция"
+    "ru": "Квитанция",
+    "mn": "Баримт"
   },
   "pfTypeTicket": {
     "ja": "チケット",
@@ -84,7 +90,8 @@ const messagesSource = {
     "th": "บัตร",
     "pt": "Ingresso",
     "fr": "Billet",
-    "ru": "Билет"
+    "ru": "Билет",
+    "mn": "Тасалбар"
   },
   "pfTypeDonation": {
     "ja": "寄付",
@@ -96,7 +103,8 @@ const messagesSource = {
     "th": "บริจาค",
     "pt": "Doação",
     "fr": "Don",
-    "ru": "Пожертвование"
+    "ru": "Пожертвование",
+    "mn": "Хандив"
   },
   "pfTypeFunding": {
     "ja": "クラウドファンディング",
@@ -108,7 +116,8 @@ const messagesSource = {
     "th": "ระดมทุน",
     "pt": "Financiamento",
     "fr": "Financement",
-    "ru": "Краудфандинг"
+    "ru": "Краудфандинг",
+    "mn": "Санхүүжилт"
   },
   "pfTypeKyaaPayment": {
     "ja": "kyaa決済",
@@ -120,7 +129,8 @@ const messagesSource = {
     "th": "ชำระเงิน kyaa",
     "pt": "Pagamento kyaa",
     "fr": "Paiement kyaa",
-    "ru": "Оплата kyaa"
+    "ru": "Оплата kyaa",
+    "mn": "kyaa төлбөр"
   },
   "pfTypeLive": {
     "ja": "ライブショッピング購入",
@@ -132,7 +142,8 @@ const messagesSource = {
     "th": "ซื้อจากไลฟ์ช้อปปิ้ง",
     "pt": "Compra em live shopping",
     "fr": "Achat en live shopping",
-    "ru": "Покупка в лайв-шопинге"
+    "ru": "Покупка в лайв-шопинге",
+    "mn": "Live shopping худалдан авалт"
   },
   "pfTypeSns": {
     "ja": "SNS投稿",
@@ -144,7 +155,8 @@ const messagesSource = {
     "th": "โพสต์โซเชียล",
     "pt": "Postar nas redes",
     "fr": "Publier sur les réseaux",
-    "ru": "Пост в соцсети"
+    "ru": "Пост в соцсети",
+    "mn": "SNS нийтлэл"
   },
   "pfImages": {
     "ja": "画像(最大3枚)",
@@ -156,7 +168,8 @@ const messagesSource = {
     "th": "รูปภาพ (สูงสุด 3 รูป)",
     "pt": "Imagens (até 3)",
     "fr": "Images (3 max)",
-    "ru": "Изображения (до 3)"
+    "ru": "Изображения (до 3)",
+    "mn": "Зураг (3 хүртэл)"
   },
   "pfAddImage": {
     "ja": "画像を追加",
@@ -168,7 +181,8 @@ const messagesSource = {
     "th": "เพิ่มรูปภาพ",
     "pt": "Adicionar imagem",
     "fr": "Ajouter une image",
-    "ru": "Добавить изображение"
+    "ru": "Добавить изображение",
+    "mn": "Зураг нэмэх"
   },
   "pfRemoveImage": {
     "ja": "画像を削除",
@@ -180,7 +194,8 @@ const messagesSource = {
     "th": "ลบรูปภาพ",
     "pt": "Remover imagem",
     "fr": "Retirer l'image",
-    "ru": "Удалить изображение"
+    "ru": "Удалить изображение",
+    "mn": "Зургийг хасах"
   },
   "pfMaskHint": {
     "ja": "隠す部分をドラッグして塗ってください",
@@ -192,7 +207,8 @@ const messagesSource = {
     "th": "ลากเพื่อปิดข้อมูลส่วนตัว",
     "pt": "Arraste para cobrir dados privados",
     "fr": "Faites glisser pour masquer les données privées",
-    "ru": "Проведите, чтобы закрыть личные данные"
+    "ru": "Проведите, чтобы закрыть личные данные",
+    "mn": "Хувийн хэсгийг чирж нуугаарай"
   },
   "pfMaskUndo": {
     "ja": "隠すを取り消す",
@@ -204,7 +220,8 @@ const messagesSource = {
     "th": "ยกเลิกการปิด",
     "pt": "Desfazer",
     "fr": "Annuler",
-    "ru": "Отменить"
+    "ru": "Отменить",
+    "mn": "Нуултыг буцаах"
   },
   "pfNote": {
     "ja": "ひとこと(任意)",
@@ -216,7 +233,8 @@ const messagesSource = {
     "th": "ข้อความสั้น ๆ (ไม่บังคับ)",
     "pt": "Uma frase (opcional)",
     "fr": "Un mot (facultatif)",
-    "ru": "Одна фраза (необязательно)"
+    "ru": "Одна фраза (необязательно)",
+    "mn": "Нэг мөр (заавал биш)"
   },
   "pfPublish": {
     "ja": "認証しました掲示板に公開",
@@ -228,7 +246,8 @@ const messagesSource = {
     "th": "แสดงบนบอร์ดที่ยืนยันแล้ว",
     "pt": "Mostrar no mural verificado",
     "fr": "Afficher sur le tableau vérifié",
-    "ru": "Показать на доске подтверждённых"
+    "ru": "Показать на доске подтверждённых",
+    "mn": "Баталгаажсан самбарт харуулах"
   },
   "pfAmountVisible": {
     "ja": "金額も公開",
@@ -240,7 +259,8 @@ const messagesSource = {
     "th": "แสดงจำนวนเงินด้วย",
     "pt": "Mostrar também o valor",
     "fr": "Afficher aussi le montant",
-    "ru": "Показать также сумму"
+    "ru": "Показать также сумму",
+    "mn": "Дүнг мөн харуулах"
   },
   "pfPrivacy": {
     "ja": "個人情報の取り扱いに同意します(必須)",
@@ -252,7 +272,8 @@ const messagesSource = {
     "th": "ฉันยินยอมให้ประมวลผลข้อมูลส่วนบุคคล (จำเป็น)",
     "pt": "Concordo com o tratamento de dados pessoais (obrigatório)",
     "fr": "J'accepte le traitement des données personnelles (obligatoire)",
-    "ru": "Я согласен на обработку персональных данных (обязательно)"
+    "ru": "Я согласен на обработку персональных данных (обязательно)",
+    "mn": "Хувийн мэдээллийг боловсруулахыг зөвшөөрч байна (заавал)"
   },
   "pfSubmit": {
     "ja": "提出",
@@ -264,7 +285,8 @@ const messagesSource = {
     "th": "ส่ง",
     "pt": "Enviar",
     "fr": "Envoyer",
-    "ru": "Отправить"
+    "ru": "Отправить",
+    "mn": "Илгээх"
   },
   "pfResubmit": {
     "ja": "再提出",
@@ -276,7 +298,8 @@ const messagesSource = {
     "th": "ส่งอีกครั้ง",
     "pt": "Reenviar",
     "fr": "Renvoyer",
-    "ru": "Отправить снова"
+    "ru": "Отправить снова",
+    "mn": "Дахин илгээх"
   },
   "pfSubmitting": {
     "ja": "提出中",
@@ -288,7 +311,8 @@ const messagesSource = {
     "th": "กำลังส่ง",
     "pt": "Enviando",
     "fr": "Envoi en cours",
-    "ru": "Отправка"
+    "ru": "Отправка",
+    "mn": "Илгээж байна"
   },
   "pfStatusPending": {
     "ja": "審査中",
@@ -300,7 +324,8 @@ const messagesSource = {
     "th": "กำลังตรวจสอบ",
     "pt": "Em análise",
     "fr": "En cours d'examen",
-    "ru": "На проверке"
+    "ru": "На проверке",
+    "mn": "Хянаж байна"
   },
   "pfStatusApproved": {
     "ja": "承認",
@@ -312,7 +337,8 @@ const messagesSource = {
     "th": "อนุมัติแล้ว",
     "pt": "Aprovado",
     "fr": "Approuvé",
-    "ru": "Одобрено"
+    "ru": "Одобрено",
+    "mn": "Зөвшөөрөгдсөн"
   },
   "pfStatusChanges": {
     "ja": "修正依頼",
@@ -324,7 +350,8 @@ const messagesSource = {
     "th": "ขอให้แก้ไข",
     "pt": "Alterações solicitadas",
     "fr": "Modifications demandées",
-    "ru": "Нужны правки"
+    "ru": "Нужны правки",
+    "mn": "Өөрчлөлт хүссэн"
   },
   "pfStatusRejected": {
     "ja": "却下",
@@ -336,7 +363,8 @@ const messagesSource = {
     "th": "ปฏิเสธ",
     "pt": "Rejeitado",
     "fr": "Refusé",
-    "ru": "Отклонено"
+    "ru": "Отклонено",
+    "mn": "Татгалзсан"
   },
   "pfReason": {
     "ja": "理由",
@@ -348,7 +376,8 @@ const messagesSource = {
     "th": "เหตุผล",
     "pt": "Motivo",
     "fr": "Motif",
-    "ru": "Причина"
+    "ru": "Причина",
+    "mn": "Шалтгаан"
   },
   "pfHistory": {
     "ja": "自分の提出",
@@ -360,7 +389,8 @@ const messagesSource = {
     "th": "การส่งของฉัน",
     "pt": "Meus envios",
     "fr": "Mes envois",
-    "ru": "Мои отправки"
+    "ru": "Мои отправки",
+    "mn": "Миний илгээсэн"
   },
   "pfEmpty": {
     "ja": "提出履歴はありません",
@@ -372,7 +402,8 @@ const messagesSource = {
     "th": "ยังไม่มีการส่ง",
     "pt": "Nenhum envio ainda",
     "fr": "Aucun envoi pour l'instant",
-    "ru": "Пока нет отправок"
+    "ru": "Пока нет отправок",
+    "mn": "Илгээсэн зүйл хараахан алга"
   },
   "pfLoading": {
     "ja": "読み込み中",
@@ -384,7 +415,8 @@ const messagesSource = {
     "th": "กำลังโหลด",
     "pt": "Carregando",
     "fr": "Chargement",
-    "ru": "Загрузка"
+    "ru": "Загрузка",
+    "mn": "Ачаалж байна"
   },
   "pfError": {
     "ja": "読み込めませんでした",
@@ -396,7 +428,8 @@ const messagesSource = {
     "th": "โหลดไม่สำเร็จ",
     "pt": "Não foi possível carregar",
     "fr": "Chargement impossible",
-    "ru": "Не удалось загрузить"
+    "ru": "Не удалось загрузить",
+    "mn": "Ачаалж чадсангүй"
   },
   "pfRetry": {
     "ja": "再試行",
@@ -408,7 +441,8 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    "ru": "Повторить"
+    "ru": "Повторить",
+    "mn": "Дахин оролдох"
   },
   "pfLogin": {
     "ja": "ログイン",
@@ -420,7 +454,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบ",
     "pt": "Entrar",
     "fr": "Se connecter",
-    "ru": "Войти"
+    "ru": "Войти",
+    "mn": "Нэвтрэх"
   },
   "pfErrLimit": {
     "ja": "今月の提出上限に達しました",
@@ -432,7 +467,8 @@ const messagesSource = {
     "th": "ครบจำนวนที่ส่งได้ในเดือนนี้แล้ว",
     "pt": "Você atingiu o limite deste mês",
     "fr": "Limite mensuel atteint",
-    "ru": "Достигнут лимит этого месяца"
+    "ru": "Достигнут лимит этого месяца",
+    "mn": "Та энэ сарын хязгаартаа хүрсэн"
   },
   "pfErrPii": {
     "ja": "個人情報が見えています。隠してから再度アップロードしてください",
@@ -444,7 +480,8 @@ const messagesSource = {
     "th": "เห็นข้อมูลส่วนตัว โปรดปิดแล้วอัปโหลดใหม่",
     "pt": "Há dados pessoais visíveis. Cubra e envie de novo",
     "fr": "Des données personnelles sont visibles. Masquez-les et renvoyez",
-    "ru": "Видны личные данные. Закройте их и загрузите снова"
+    "ru": "Видны личные данные. Закройте их и загрузите снова",
+    "mn": "Хувийн мэдээлэл харагдаж байна. Нууж дахин оруулна уу"
   },
   "pfErrUpload": {
     "ja": "画像をアップロードできませんでした",
@@ -456,7 +493,8 @@ const messagesSource = {
     "th": "อัปโหลดรูปภาพไม่สำเร็จ",
     "pt": "Não foi possível enviar a imagem",
     "fr": "L'image n'a pas pu être envoyée",
-    "ru": "Не удалось загрузить изображение"
+    "ru": "Не удалось загрузить изображение",
+    "mn": "Зургийг оруулж чадсангүй"
   },
   "pfErrExpired": {
     "ja": "画像の有効期限が切れました。再度アップロードしてください",
@@ -468,7 +506,8 @@ const messagesSource = {
     "th": "รูปภาพหมดอายุ โปรดอัปโหลดใหม่",
     "pt": "A imagem expirou. Envie novamente",
     "fr": "L'image a expiré. Renvoyez-la",
-    "ru": "Срок изображения истёк. Загрузите снова"
+    "ru": "Срок изображения истёк. Загрузите снова",
+    "mn": "Зургийн хугацаа дууссан. Дахин оруулна уу"
   },
   "pfErrOpen": {
     "ja": "すでに審査中の提出があります",
@@ -480,7 +519,8 @@ const messagesSource = {
     "th": "มีการส่งที่กำลังตรวจสอบอยู่แล้ว",
     "pt": "Já existe um envio em análise",
     "fr": "Un envoi est déjà en cours d'examen",
-    "ru": "Отправка уже на проверке"
+    "ru": "Отправка уже на проверке",
+    "mn": "Хяналтад байгаа илгээлт аль хэдийн байна"
   },
   "pfErrApproved": {
     "ja": "すでに認証済みです",
@@ -492,7 +532,8 @@ const messagesSource = {
     "th": "ยืนยันแล้ว",
     "pt": "Já verificado",
     "fr": "Déjà vérifié",
-    "ru": "Уже подтверждено"
+    "ru": "Уже подтверждено",
+    "mn": "Аль хэдийн баталгаажсан"
   },
   "pfErrGeneric": {
     "ja": "提出できませんでした",
@@ -504,7 +545,8 @@ const messagesSource = {
     "th": "ส่งไม่สำเร็จ",
     "pt": "Não foi possível enviar",
     "fr": "Envoi impossible",
-    "ru": "Не удалось отправить"
+    "ru": "Не удалось отправить",
+    "mn": "Илгээж чадсангүй"
   },
   "pfNoMission": {
     "ja": "今提出できる証明はありません",
@@ -516,7 +558,8 @@ const messagesSource = {
     "th": "ตอนนี้ไม่มีหลักฐานที่ส่งได้",
     "pt": "Nenhum comprovante pode ser enviado agora",
     "fr": "Aucune preuve ne peut être envoyée pour le moment",
-    "ru": "Сейчас нечего подтверждать"
+    "ru": "Сейчас нечего подтверждать",
+    "mn": "Одоогоор баталгаа илгээх боломжгүй"
   },
   "pfFanTitle": {
     "ja": "真のファン {0}番目",
@@ -528,7 +571,8 @@ const messagesSource = {
     "th": "แฟนตัวจริงคนที่ {0}",
     "pt": "Fã de verdade nº {0}",
     "fr": "Vrai fan n° {0}",
-    "ru": "Настоящий фанат № {0}"
+    "ru": "Настоящий фанат № {0}",
+    "mn": "Жинхэнэ фэн #{0}"
   },
   "pfBoard": {
     "ja": "認証しました",
@@ -540,7 +584,8 @@ const messagesSource = {
     "th": "ยืนยันแล้ว",
     "pt": "Verificado",
     "fr": "Vérifié",
-    "ru": "Подтверждено"
+    "ru": "Подтверждено",
+    "mn": "Баталгаажсан"
   },
   "pfBoardEmpty": {
     "ja": "まだ投稿された認証はありません",
@@ -552,7 +597,8 @@ const messagesSource = {
     "th": "ยังไม่มีการยืนยัน",
     "pt": "Ainda não há verificações",
     "fr": "Aucune vérification publiée",
-    "ru": "Пока нет подтверждений"
+    "ru": "Пока нет подтверждений",
+    "mn": "Нийтлэгдсэн баталгаажуулалт хараахан алга"
   },
   "pfMore": {
     "ja": "もっと見る",
@@ -564,7 +610,8 @@ const messagesSource = {
     "th": "ดูเพิ่มเติม",
     "pt": "Ver mais",
     "fr": "Voir plus",
-    "ru": "Ещё"
+    "ru": "Ещё",
+    "mn": "Илүү ихийг ачаалах"
   },
   "pfTabSubmit": {
     "ja": "認証する",
@@ -576,7 +623,8 @@ const messagesSource = {
     "th": "ส่งหลักฐาน",
     "pt": "Enviar comprovante",
     "fr": "Envoyer une preuve",
-    "ru": "Отправить подтверждение"
+    "ru": "Отправить подтверждение",
+    "mn": "Баталгаа илгээх"
   },
   "pfStatTotal": {
     "ja": "累計認証",
@@ -588,7 +636,8 @@ const messagesSource = {
     "th": "ยืนยันแล้ว",
     "pt": "Verificados",
     "fr": "Vérifiés",
-    "ru": "Подтверждено"
+    "ru": "Подтверждено",
+    "mn": "Баталгаажсан"
   },
   "pfStatMonth": {
     "ja": "今月の認証ファン",
@@ -600,7 +649,8 @@ const messagesSource = {
     "th": "แฟนเดือนนี้",
     "pt": "Fãs neste mês",
     "fr": "Fans ce mois-ci",
-    "ru": "Фанаты за месяц"
+    "ru": "Фанаты за месяц",
+    "mn": "Энэ сарын фэнүүд"
   },
   "pfMethods": {
     "ja": "認証方法",
@@ -612,7 +662,8 @@ const messagesSource = {
     "th": "วิธียืนยัน",
     "pt": "Formas de verificar",
     "fr": "Façons de vérifier",
-    "ru": "Способы подтверждения"
+    "ru": "Способы подтверждения",
+    "mn": "Баталгаажуулах аргууд"
   },
   "pfMine": {
     "ja": "自分の認証",
@@ -624,7 +675,8 @@ const messagesSource = {
     "th": "หลักฐานของฉัน",
     "pt": "Meus comprovantes",
     "fr": "Mes preuves",
-    "ru": "Мои подтверждения"
+    "ru": "Мои подтверждения",
+    "mn": "Миний баталгаа"
   },
   "pfMaskNotice": {
     "ja": "運営者がスクショを確認します。氏名・住所・カード番号・メールアドレスは隠してアップロードしてください",
@@ -636,7 +688,8 @@ const messagesSource = {
     "th": "ผู้ดูแลจะตรวจภาพหน้าจอ โปรดปิดชื่อ ที่อยู่ หมายเลขบัตร และอีเมลก่อนอัปโหลด",
     "pt": "Um operador confere a captura. Cubra nome, endereço, número do cartão e e-mail antes de enviar",
     "fr": "Un opérateur vérifie la capture. Masquez nom, adresse, numéro de carte et e-mail avant l'envoi",
-    "ru": "Скриншот проверяет оператор. Закройте имя, адрес, номер карты и e-mail перед загрузкой"
+    "ru": "Скриншот проверяет оператор. Закройте имя, адрес, номер карты и e-mail перед загрузкой",
+    "mn": "Оператор дэлгэцийн зургийг шалгана. Оруулахын өмнө нэр, хаяг, картын дугаар, имэйлээ нууна уу"
   },
   "pfMaskConfirm": {
     "ja": "個人情報をすべて隠しました(必須)",
@@ -648,7 +701,8 @@ const messagesSource = {
     "th": "ฉันปิดข้อมูลส่วนบุคคลทั้งหมดแล้ว (จำเป็น)",
     "pt": "Cobri todos os dados pessoais (obrigatório)",
     "fr": "J'ai masqué toutes les données personnelles (obligatoire)",
-    "ru": "Я закрыл все личные данные (обязательно)"
+    "ru": "Я закрыл все личные данные (обязательно)",
+    "mn": "Бүх хувийн мэдээллээ нуусан (заавал)"
   },
   "pfMaskNoticeSns": {
     "ja": "運営者がスクショを確認します。他の人のアカウントやコメントは隠してアップロードしてください",
@@ -660,7 +714,8 @@ const messagesSource = {
     "th": "ผู้ดูแลจะตรวจภาพหน้าจอ โปรดปิดบัญชีและคอมเมนต์ของผู้อื่นก่อนอัปโหลด",
     "pt": "Um operador confere a captura. Cubra contas e comentários de outras pessoas antes de enviar",
     "fr": "Un opérateur vérifie la capture. Masquez les comptes et commentaires d'autres personnes avant l'envoi",
-    "ru": "Скриншот проверяет оператор. Закройте чужие аккаунты и комментарии перед загрузкой"
+    "ru": "Скриншот проверяет оператор. Закройте чужие аккаунты и комментарии перед загрузкой",
+    "mn": "Оператор дэлгэцийн зургийг шалгана. Оруулахын өмнө бусдын бүртгэл болон сэтгэгдлийг нууна уу"
   },
   "pfLeadSns": {
     "ja": "自分のアカウント名と、クリエイターに触れた投稿（名前・タグ・ハッシュタグ）が一緒に写るようにスクショしてアップロードします。承認されると、本物のファンのミッションブック「SNS投稿」欄が埋まります。",
@@ -672,7 +727,8 @@ const messagesSource = {
     "th": "อัปโหลดภาพหน้าจอที่เห็นชื่อบัญชีของคุณพร้อมโพสต์ที่พูดถึงครีเอเตอร์ (ชื่อ แท็ก หรือแฮชแท็ก) เมื่ออนุมัติแล้ว ช่อง “โพสต์โซเชียล” ในสมุดภารกิจแฟนตัวจริงจะถูกเติม",
     "pt": "Envie uma captura que mostre o nome da sua conta junto com a publicação que menciona o criador (nome, tag ou hashtag). Após a aprovação, o espaço “Postar nas redes” do seu livro de missões de fã de verdade é preenchido.",
     "fr": "Envoyez une capture montrant le nom de votre compte avec votre post qui mentionne le créateur (nom, tag ou hashtag). Une fois approuvée, la case « Publier sur les réseaux » de votre carnet de missions de vrai fan est remplie.",
-    "ru": "Загрузите скриншот, где видно имя вашего аккаунта и пост с упоминанием автора (имя, тег или хэштег). После одобрения заполнится ячейка «Пост в соцсети» в книге миссий настоящего фаната."
+    "ru": "Загрузите скриншот, где видно имя вашего аккаунта и пост с упоминанием автора (имя, тег или хэштег). После одобрения заполнится ячейка «Пост в соцсети» в книге миссий настоящего фаната.",
+    "mn": "Бүтээгчийг дурдсан (нэр, таг эсвэл хэштэг) нийтлэлтэйгээ хамт таны бүртгэлийн нэр харагдах дэлгэцийн зураг авна уу. Зөвшөөрөгдвөл жинхэнэ фэний даалгаврын номын \"SNS нийтлэл\" нүд бөглөгдөнө."
   },
   "pfLeadMembership": {
     "ja": "加入中の有料メンバーシップ情報の画面をスクショしてアップロードします。SNS投稿やシェア投稿のスクショは受け付けません。承認されると、本物のファンのミッションブック「オタク認証スタンプ」欄が埋まります。",
@@ -684,7 +740,8 @@ const messagesSource = {
     "th": "อัปโหลดภาพหน้าจอข้อมูลสมาชิกแบบชำระเงินที่คุณสมัคร ไม่รับภาพหน้าจอโพสต์หรือโพสต์แชร์ เมื่ออนุมัติแล้ว ช่อง “ตราประทับยืนยันแฟน” ในสมุดภารกิจแฟนตัวจริงจะถูกเติม",
     "pt": "Envie uma captura da tela da sua assinatura paga. Capturas de publicações ou de posts compartilhados não são aceitas. Após a aprovação, o espaço “Carimbo de prova de fã” do seu livro de missões de fã de verdade é preenchido.",
     "fr": "Envoyez une capture de l’écran de votre abonnement payant. Les captures de posts ou de partages ne sont pas acceptées. Une fois approuvée, la case « Tampon de preuve fan » de votre carnet de missions de vrai fan est remplie.",
-    "ru": "Загрузите скриншот данных вашей платной подписки. Скриншоты постов и репостов не принимаются. После одобрения заполнится ячейка «Штамп фан-подтверждения» в книге миссий настоящего фаната."
+    "ru": "Загрузите скриншот данных вашей платной подписки. Скриншоты постов и репостов не принимаются. После одобрения заполнится ячейка «Штамп фан-подтверждения» в книге миссий настоящего фаната.",
+    "mn": "Төлбөртэй гишүүнчлэлийнхээ дэлгэрэнгүйг харуулсан дэлгэцийн зургийг оруулна уу. Нийтлэл, хуваалцсан зургийг энд хүлээн авахгүй. Зөвшөөрөгдвөл жинхэнэ фэний даалгаврын номын \"Фэн баталгааны тамга\" нүд бөглөгдөнө."
   },
   "pfLeadPurchase": {
     "ja": "購入・決済履歴の画面をスクショしてアップロードします。承認されると、本物のファンのミッションブック「オタク認証スタンプ」欄が埋まります。",
@@ -696,7 +753,8 @@ const messagesSource = {
     "th": "อัปโหลดภาพหน้าจอประวัติการซื้อหรือการชำระเงิน เมื่ออนุมัติแล้ว ช่อง “ตราประทับยืนยันแฟน” ในสมุดภารกิจแฟนตัวจริงจะถูกเติม",
     "pt": "Envie uma captura do seu histórico de compra ou pagamento. Após a aprovação, o espaço “Carimbo de prova de fã” do seu livro de missões de fã de verdade é preenchido.",
     "fr": "Envoyez une capture de votre historique d'achat ou de paiement. Une fois approuvée, la case « Tampon de preuve fan » de votre carnet de missions de vrai fan est remplie.",
-    "ru": "Загрузите скриншот истории покупки или оплаты. После одобрения заполнится ячейка «Штамп фан-подтверждения» в книге миссий настоящего фаната."
+    "ru": "Загрузите скриншот истории покупки или оплаты. После одобрения заполнится ячейка «Штамп фан-подтверждения» в книге миссий настоящего фаната.",
+    "mn": "Худалдан авалт эсвэл төлбөрийн бүртгэлийнхээ дэлгэцийн зургийг оруулна уу. Зөвшөөрөгдвөл жинхэнэ фэний даалгаврын номын \"Фэн баталгааны тамга\" нүд бөглөгдөнө."
   },
   "pfLeadLive": {
     "ja": "ライブ配信で購入した注文履歴や領収書の画面をスクショしてアップロードします。承認されると、本物のファンのミッションブック「オタク認証スタンプ」欄が埋まります。",
@@ -708,7 +766,8 @@ const messagesSource = {
     "th": "อัปโหลดภาพหน้าจอรายการสั่งซื้อหรือใบเสร็จของสินค้าที่ซื้อในไลฟ์ช้อปปิ้ง เมื่ออนุมัติแล้ว ช่อง “ตราประทับยืนยันแฟน” ในสมุดภารกิจแฟนตัวจริงจะถูกเติม",
     "pt": "Envie uma captura do pedido ou do recibo do que você comprou em uma transmissão de live shopping. Após a aprovação, o espaço “Carimbo de prova de fã” do seu livro de missões de fã de verdade é preenchido.",
     "fr": "Envoyez une capture de la commande ou du reçu de ce que vous avez acheté pendant une diffusion de live shopping. Une fois approuvée, la case « Tampon de preuve fan » de votre carnet de missions de vrai fan est remplie.",
-    "ru": "Загрузите скриншот заказа или чека на покупку, сделанную во время лайв-шопинга. После одобрения заполнится ячейка «Штамп фан-подтверждения» в книге миссий настоящего фаната."
+    "ru": "Загрузите скриншот заказа или чека на покупку, сделанную во время лайв-шопинга. После одобрения заполнится ячейка «Штамп фан-подтверждения» в книге миссий настоящего фаната.",
+    "mn": "Live shopping нэвтрүүлгээс худалдаж авсан зүйлийн захиалга эсвэл баримтын дэлгэцийн зургийг оруулна уу. Зөвшөөрөгдвөл жинхэнэ фэний даалгаврын номын \"Фэн баталгааны тамга\" нүд бөглөгдөнө."
   },
   "pfShareLink": {
     "ja": "kyaaページをシェアした投稿は「SNSシェア認証」で出します",
@@ -720,7 +779,8 @@ const messagesSource = {
     "th": "โพสต์ที่แชร์หน้า kyaa ให้ยืนยันที่ “ยืนยันการแชร์โซเชียล”",
     "pt": "Se você compartilhou uma página do kyaa, envie em “Prova de compartilhamento”",
     "fr": "Si vous avez partagé une page kyaa, envoyez-la dans « Preuve de partage »",
-    "ru": "Пост с репостом страницы kyaa отправляйте в «Подтверждение публикации»"
+    "ru": "Пост с репостом страницы kyaa отправляйте в «Подтверждение публикации»",
+    "mn": "kyaa хуудас хуваалцсан уу? Нийгмийн хуваалцлын баталгаанаас баталгаажуулна уу"
   },
   "pfNewSubmit": {
     "ja": "新しく出す",
@@ -732,7 +792,8 @@ const messagesSource = {
     "th": "ส่งใหม่",
     "pt": "Enviar de novo",
     "fr": "Renvoyer",
-    "ru": "Отправить заново"
+    "ru": "Отправить заново",
+    "mn": "Дахин илгээх"
   },
   "pfPickType": {
     "ja": "先に種類を選んでください",
@@ -744,7 +805,8 @@ const messagesSource = {
     "th": "เลือกประเภทก่อน",
     "pt": "Escolha o tipo primeiro",
     "fr": "Choisissez d’abord le type",
-    "ru": "Сначала выберите тип"
+    "ru": "Сначала выберите тип",
+    "mn": "Эхлээд төрлөө сонгоно уу"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

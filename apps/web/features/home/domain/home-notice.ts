@@ -31,7 +31,7 @@ export type HomeNoticePage = Readonly<{ items: readonly HomeNoticeSummary[]; nex
 
 export const homeNoticeCategoryLabels: Record<AppLocale, Record<HomeNoticeCategory, string>> = {
   ko: { guide: "안내", creator: "크리에이터", event: "이벤트", update: "업데이트", news: "뉴스" },
-  get mn() { return this.en; },
+  mn: { guide: "Гарын авлага", creator: "Бүтээгчид", event: "Эвент", update: "Шинэчлэл", news: "Мэдээ" },
   en: { guide: "Guide", creator: "Creators", event: "Event", update: "Update", news: "News" },
   ja: { guide: "ご案内", creator: "クリエイター", event: "イベント", update: "アップデート", news: "ニュース" },
   "zh-Hans": { guide: "指南", creator: "创作者", event: "活动", update: "更新", news: "新闻" },
@@ -60,7 +60,16 @@ export const homeNoticeErrorMessages: Record<AppLocale, Record<HomeNoticeErrorCo
     LINK_INVALID: "이 팬페이지는 지금 공개 중이 아니거나 목록에 없어 연결할 수 없어요. 다른 팬페이지를 고르거나 연결을 빼 주세요.",
     UNAVAILABLE: "공지를 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
   },
-  get mn() { return this.en; },
+  mn: {
+    SLUG_TAKEN: "Өөр мэдэгдэл энэ URL нэрийг ашиглаж байна. URL нэрээ солиод дахин хадгална уу.",
+    NOT_FOUND: "Энэ мэдэгдлийг олсонгүй. Жагсаалтыг дахин ачаална уу.",
+    REVISION_CONFLICT: "Өөр админ энэ мэдэгдлийг түрүүлж өөрчилсөн байна. Хамгийн сүүлийн төлөвийг ачаалаад дахин оролдоно уу.",
+    INCOMPLETE: "Нийтлэхээсээ өмнө солонгос, англи гарчиг болон агуулгыг бөглөнө үү.",
+    STATE_CONFLICT: "Нийтэлсэн мэдэгдлийг засахаасаа өмнө нийтлэлийг цуцална уу. Архивласан мэдэгдлийг өөрчлөх боломжгүй.",
+    INVALID_BODY: "Агуулгад ашиглах боломжгүй зураг эсвэл формат байна. Нүүр хуудасны мэдэгдэлд хувийн зураг оруулах боломжгүй.",
+    LINK_INVALID: "Энэ фэн хуудас одоогоор нийтлэгдээгүй эсвэл жагсаалтад байхгүй тул холбох боломжгүй. Өөр фэн хуудас сонгох эсвэл холбоосыг арилгана уу.",
+    UNAVAILABLE: "Мэдэгдлийг боловсруулж чадсангүй. Түр хүлээгээд дахин оролдоно уу.",
+  },
   en: {
     SLUG_TAKEN: "Another notice already uses this URL name. Change the URL name and save again.",
     NOT_FOUND: "This notice could not be found. Reload the list.",

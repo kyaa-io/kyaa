@@ -11,7 +11,8 @@ export const messages = {
     "th": "เช็กชื่อเข้าร่วม",
     "pt": "Check-in de presença",
     "fr": "Pointage de présence",
-    "ru": "Отметка о посещении"
+    "ru": "Отметка о посещении",
+    "mn": "Ирц бүртгэх"
   },
   "dukjilClaim": {
     "ja": "今日出席して{0}Pとスタンプをもらう",
@@ -23,7 +24,8 @@ export const messages = {
     "th": "เช็กชื่อวันนี้รับ {0}P และตราประทับ",
     "pt": "Marque presença hoje e receba {0}P e um carimbo",
     "fr": "Pointez aujourd'hui et recevez {0}P et un tampon",
-    "ru": "Отметиться сегодня и получить {0}P и штамп"
+    "ru": "Отметиться сегодня и получить {0}P и штамп",
+    "mn": "Өнөөдөр ирц бүртгүүлж {0}P болон тамга авах"
   },
   "dukjilStart": {
     "ja": "入国審査を受けて出席を始める",
@@ -35,7 +37,8 @@ export const messages = {
     "th": "ผ่านการตรวจเข้าเมืองเพื่อเริ่มเช็กชื่อ",
     "pt": "Faça a verificação de entrada para começar a marcar presença",
     "fr": "Passez le contrôle d'entrée pour commencer à pointer",
-    "ru": "Пройдите въездную проверку, чтобы начать отмечаться"
+    "ru": "Пройдите въездную проверку, чтобы начать отмечаться",
+    "mn": "Ирц бүртгэж эхлэхийн тулд элсэлтийн шалгалт өгнө үү"
   },
   "dukjilDone": {
     "ja": "今日の出席完了",
@@ -47,7 +50,8 @@ export const messages = {
     "th": "เช็กชื่อวันนี้แล้ว",
     "pt": "Presença de hoje concluída",
     "fr": "Présence du jour validée",
-    "ru": "Сегодня отмечено"
+    "ru": "Сегодня отмечено",
+    "mn": "Өнөөдөр ирц бүртгүүлсэн"
   },
   "dukjilStreak": {
     "ja": "{0}日連続",
@@ -59,7 +63,8 @@ export const messages = {
     "th": "ต่อเนื่อง {0} วัน",
     "pt": "{0} dias seguidos",
     "fr": "{0} jours d'affilée",
-    "ru": "Подряд: {0} дн."
+    "ru": "Подряд: {0} дн.",
+    "mn": "{0} өдөр дараалсан"
   },
   "dukjilCheckInShort": {
     "ja": "出席する",
@@ -71,7 +76,8 @@ export const messages = {
     "th": "เช็กชื่อ",
     "pt": "Marcar presença",
     "fr": "Pointer",
-    "ru": "Отметиться"
+    "ru": "Отметиться",
+    "mn": "Ирц бүртгэх"
   },
   "dukjilListTitle": {
     "ja": "マイページの出席状況",
@@ -83,7 +89,8 @@ export const messages = {
     "th": "สถานะการเช็กชื่อของเพจฉัน",
     "pt": "Presença das minhas páginas",
     "fr": "Présence sur mes pages",
-    "ru": "Посещения моих страниц"
+    "ru": "Посещения моих страниц",
+    "mn": "Миний хуудасны ирц"
   },
   "dukjilListEmpty": {
     "ja": "参加しているページがありません",
@@ -95,7 +102,8 @@ export const messages = {
     "th": "ยังไม่ได้เข้าร่วมเพจใด",
     "pt": "Você ainda não entrou em nenhuma página",
     "fr": "Vous n'avez rejoint aucune page",
-    "ru": "Вы пока не вступили ни на одну страницу"
+    "ru": "Вы пока не вступили ни на одну страницу",
+    "mn": "Та ямар ч хуудсанд нэгдээгүй байна"
   },
   "dukjilLoadError": {
     "ja": "出席情報を読み込めませんでした",
@@ -107,7 +115,8 @@ export const messages = {
     "th": "โหลดข้อมูลการเช็กชื่อไม่ได้",
     "pt": "Não foi possível carregar a presença",
     "fr": "Impossible de charger la présence",
-    "ru": "Не удалось загрузить данные о посещении"
+    "ru": "Не удалось загрузить данные о посещении",
+    "mn": "Ирцийг ачаалж чадсангүй"
   },
   "dukjilCapReached": {
     "ja": "今日もらえるポイントはすべて受け取りました",
@@ -119,7 +128,8 @@ export const messages = {
     "th": "รับแต้มของวันนี้ครบแล้ว",
     "pt": "Você já recebeu todos os pontos de hoje",
     "fr": "Vous avez reçu tous les points du jour",
-    "ru": "Все баллы на сегодня уже получены"
+    "ru": "Все баллы на сегодня уже получены",
+    "mn": "Та өнөөдрийн бүх оноогоо авсан"
   },
   "dukjilInactive": {
     "ja": "まだ出席を始められません",
@@ -131,7 +141,8 @@ export const messages = {
     "th": "ยังเริ่มเช็กชื่อไม่ได้",
     "pt": "A presença ainda não está disponível",
     "fr": "Le pointage n'est pas encore ouvert",
-    "ru": "Отметка пока недоступна"
+    "ru": "Отметка пока недоступна",
+    "mn": "Ирц бүртгэх хараахан нээгдээгүй байна"
   },
   "dukjilFailed": {
     "ja": "出席できませんでした",
@@ -143,7 +154,8 @@ export const messages = {
     "th": "เช็กชื่อไม่สำเร็จ",
     "pt": "Não foi possível marcar presença",
     "fr": "Impossible de pointer",
-    "ru": "Не удалось отметиться"
+    "ru": "Не удалось отметиться",
+    "mn": "Ирц бүртгэж чадсангүй"
   },
   "dukjilEarnLabel": {
     "ja": "{0}ポイント獲得",
@@ -155,7 +167,8 @@ export const messages = {
     "th": "รับ {0} แต้ม",
     "pt": "Ganhe {0} pontos",
     "fr": "Gagnez {0} points",
-    "ru": "Получите баллы: {0}"
+    "ru": "Получите баллы: {0}",
+    "mn": "{0} оноо авах"
   },
   "dukjilBadgeDone": {
     "ja": "今日完了",
@@ -167,7 +180,8 @@ export const messages = {
     "th": "ครบแล้ววันนี้",
     "pt": "Feito hoje",
     "fr": "Fait aujourd'hui",
-    "ru": "Выполнено сегодня"
+    "ru": "Выполнено сегодня",
+    "mn": "Өнөөдөр дууссан"
   },
   "dukjilStamp": {
     "ja": "スタンプ",
@@ -179,7 +193,8 @@ export const messages = {
     "th": "ตราประทับ",
     "pt": "Carimbo",
     "fr": "Tampon",
-    "ru": "Штамп"
+    "ru": "Штамп",
+    "mn": "Тамга"
   },
   "dukjilTodayTitle": {
     "ja": "今日の推し活",
@@ -191,7 +206,8 @@ export const messages = {
     "th": "ติ่งวันนี้",
     "pt": "Fandom de hoje",
     "fr": "Fandom du jour",
-    "ru": "Фан-активность сегодня"
+    "ru": "Фан-активность сегодня",
+    "mn": "Өнөөдрийн фэн идэвх"
   },
   "dukjilTodaySummary": {
     "ja": "今日もらったポイント {0}P · スタンプ{1}個",
@@ -203,7 +219,8 @@ export const messages = {
     "th": "วันนี้ได้ {0}P · ตราประทับ {1} ดวง",
     "pt": "Hoje: {0}P · {1} carimbos",
     "fr": "Aujourd'hui : {0}P · {1} tampons",
-    "ru": "Сегодня: {0}P · штампов: {1}"
+    "ru": "Сегодня: {0}P · штампов: {1}",
+    "mn": "Өнөөдөр авсан: {0}P · {1} тамга"
   },
   "dukjilTileAttendance": {
     "ja": "出席",
@@ -215,7 +232,8 @@ export const messages = {
     "th": "เช็กชื่อ",
     "pt": "Presença",
     "fr": "Présence",
-    "ru": "Отметка"
+    "ru": "Отметка",
+    "mn": "Ирц"
   },
   "dukjilTilePost": {
     "ja": "投稿",
@@ -227,7 +245,8 @@ export const messages = {
     "th": "เขียนโพสต์",
     "pt": "Escrever",
     "fr": "Écrire",
-    "ru": "Пост"
+    "ru": "Пост",
+    "mn": "Бичих"
   },
   "dukjilTileComment": {
     "ja": "コメント",
@@ -239,7 +258,8 @@ export const messages = {
     "th": "คอมเมนต์",
     "pt": "Comentar",
     "fr": "Commenter",
-    "ru": "Комментарий"
+    "ru": "Комментарий",
+    "mn": "Сэтгэгдэл"
   },
   "dukjilTileShare": {
     "ja": "シェア",
@@ -251,7 +271,8 @@ export const messages = {
     "th": "แชร์",
     "pt": "Compartilhar",
     "fr": "Partager",
-    "ru": "Поделиться"
+    "ru": "Поделиться",
+    "mn": "Хуваалцах"
   },
   "dukjilTileInvite": {
     "ja": "友達を招待",
@@ -263,7 +284,8 @@ export const messages = {
     "th": "ชวนเพื่อน",
     "pt": "Convidar amigos",
     "fr": "Inviter des amis",
-    "ru": "Пригласить друзей"
+    "ru": "Пригласить друзей",
+    "mn": "Найзаа урих"
   },
   "dukjilTileProof": {
     "ja": "オタク認証",
@@ -275,7 +297,8 @@ export const messages = {
     "th": "ยืนยันแฟน",
     "pt": "Prova de fã",
     "fr": "Preuve fan",
-    "ru": "Фан-подтверждение"
+    "ru": "Фан-подтверждение",
+    "mn": "Фэн баталгаа"
   },
   "dukjilReview": {
     "ja": "入国審査",
@@ -287,7 +310,8 @@ export const messages = {
     "th": "ตรวจเข้าเมือง",
     "pt": "Verificação de entrada",
     "fr": "Contrôle d'entrée",
-    "ru": "Въездная проверка"
+    "ru": "Въездная проверка",
+    "mn": "Элсэлтийн шалгалт"
   },
   "missionBookTitle": {
     "ja": "ミッションブック",
@@ -299,7 +323,8 @@ export const messages = {
     "th": "สมุดภารกิจ",
     "pt": "Livro de missões",
     "fr": "Livret de missions",
-    "ru": "Книга миссий"
+    "ru": "Книга миссий",
+    "mn": "Даалгаврын ном"
   },
   "missionPage": {
     "ja": "{0}ページ",
@@ -311,7 +336,8 @@ export const messages = {
     "th": "หน้า {0}",
     "pt": "Página {0}",
     "fr": "Page {0}",
-    "ru": "Страница {0}"
+    "ru": "Страница {0}",
+    "mn": "{0}-р хуудас"
   },
   "missionLocked": {
     "ja": "認証後に受け取る",
@@ -323,7 +349,8 @@ export const messages = {
     "th": "รับหลังยืนยัน",
     "pt": "Receber após verificar",
     "fr": "Recevoir après vérification",
-    "ru": "Получить после проверки"
+    "ru": "Получить после проверки",
+    "mn": "Баталгаажуулсны дараа авна"
   },
   "missionLoadError": {
     "ja": "ミッションブックを読み込めませんでした",
@@ -335,7 +362,8 @@ export const messages = {
     "th": "โหลดสมุดภารกิจไม่ได้",
     "pt": "Não foi possível carregar o livro de missões",
     "fr": "Impossible de charger le livret de missions",
-    "ru": "Не удалось загрузить книгу миссий"
+    "ru": "Не удалось загрузить книгу миссий",
+    "mn": "Даалгаврын номыг ачаалж чадсангүй"
   },
   "missionSlotSubscription": {
     "ja": "SNS投稿",
@@ -347,7 +375,8 @@ export const messages = {
     "th": "โพสต์โซเชียล",
     "pt": "Postar nas redes",
     "fr": "Publier sur les réseaux",
-    "ru": "Пост в соцсети"
+    "ru": "Пост в соцсети",
+    "mn": "SNS нийтлэл"
   },
   "missionSlotSteady": {
     "ja": "継続出席",
@@ -359,7 +388,8 @@ export const messages = {
     "th": "เช็กชื่อต่อเนื่อง",
     "pt": "Presença constante",
     "fr": "Présence régulière",
-    "ru": "Постоянные отметки"
+    "ru": "Постоянные отметки",
+    "mn": "Тогтмол ирц"
   },
   "missionSlotProof": {
     "ja": "オタク認証スタンプ",
@@ -371,7 +401,8 @@ export const messages = {
     "th": "ตราประทับยืนยันแฟน",
     "pt": "Carimbo de prova de fã",
     "fr": "Tampon de preuve fan",
-    "ru": "Штамп фан-подтверждения"
+    "ru": "Штамп фан-подтверждения",
+    "mn": "Фэн баталгааны тамга"
   },
   "missionRetry": {
     "ja": "再試行",
@@ -383,7 +414,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    "ru": "Повторить"
+    "ru": "Повторить",
+    "mn": "Дахин оролдох"
   },
   "roomJjinfan": {
     "ja": "本物のファン",
@@ -395,6 +427,7 @@ export const messages = {
     "th": "แฟนตัวจริง",
     "pt": "Fã de verdade",
     "fr": "Vrai fan",
-    "ru": "Настоящий фанат"
+    "ru": "Настоящий фанат",
+    "mn": "Жинхэнэ фэн"
   }
 } satisfies Record<string, TranslatedMessage>;

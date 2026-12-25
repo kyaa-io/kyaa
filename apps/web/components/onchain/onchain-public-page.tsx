@@ -1,6 +1,6 @@
 import { type AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/components__onchain__onchain-public-page";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import Link from "../fan-ui/hover-prefetch-link";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 
@@ -87,7 +87,80 @@ const copy = {
     updating: "집계 중",
     unavailableValue: "—",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    eyebrow: "PUBLIC ONCHAIN RECORDS",
+    title: localizedMessages.m8fb00b25bfe1[translationLocale],
+    intro: localizedMessages.mcf9e123a8736[translationLocale],
+    testnet: localizedMessages.m74719a97f8d5[translationLocale],
+    testnetDetail: localizedMessages.m738356d4c065[translationLocale],
+    available: localizedMessages.mdea885c5ccba[translationLocale],
+    unavailable: localizedMessages.ma44c78472417[translationLocale],
+    aggregateUnavailable: localizedMessages.m5d27496b1e01[translationLocale],
+    download: localizedMessages.m9d772914c435[translationLocale],
+    metricsTitle: localizedMessages.m27a9345480b1[translationLocale],
+    metricsDescription: localizedMessages.mf143058d9a7b[translationLocale],
+    metricWallets: localizedMessages.mf6fe95d46ec5[translationLocale],
+    metricActions: localizedMessages.m67f151286609[translationLocale],
+    metricCredentials: localizedMessages.m3107b4d4ef56[translationLocale],
+    metricPassports: localizedMessages.mb95d7dad80f1[translationLocale],
+    metricLifecycle: localizedMessages.mc113a936a88d[translationLocale],
+    currentScope: localizedMessages.m62739683a427[translationLocale],
+    lifecycleScope: localizedMessages.m446c8121736e[translationLocale],
+    actionsTitle: localizedMessages.m2e352c633908[translationLocale],
+    actionsDescription: localizedMessages.m55b727b07cc5[translationLocale],
+    code: localizedMessages.meed3affbd4b9[translationLocale],
+    action: localizedMessages.m77cfe13fd61f[translationLocale],
+    definition: localizedMessages.md6f52e0c5ac0[translationLocale],
+    count: localizedMessages.m9756d6a8e0dd[translationLocale],
+    rollout: localizedMessages.m3ead4e1fb06c[translationLocale],
+    unconfirmed: localizedMessages.m2bab19e96761[translationLocale],
+    qaOnly: localizedMessages.m1327fab1282c[translationLocale],
+    active: (count: number) => translate(translationLocale, localizedMessages.m5f4c9a197396, "{0} current valid records", [count.toLocaleString(translationLocale)]),
+    missingContract: localizedMessages.mef8c08b07a5c[translationLocale],
+    statusAsOf: localizedMessages.mc607fa7e1e38[translationLocale],
+    evidenceTitle: localizedMessages.m534e9f0a5cc0[translationLocale],
+    evidenceDescription: localizedMessages.me33da31c3039[translationLocale],
+    shown: (shown: number, total: number) => translate(translationLocale, localizedMessages.md0f9ddbad3b0, "Showing {0} of {1}", [shown.toLocaleString(translationLocale), total.toLocaleString(translationLocale)]),
+    noEvidence: localizedMessages.m8e0388bf2c39[translationLocale],
+    qa: "QA",
+    history: localizedMessages.m21a7a0576c46[translationLocale],
+    current: localizedMessages.md494b1e85f52[translationLocale],
+    invalidated: localizedMessages.m6cd90d46df97[translationLocale],
+    excluded: localizedMessages.mc37ab9dbfe25[translationLocale],
+    wallet: localizedMessages.mdf667ec00831[translationLocale],
+    creator: localizedMessages.m8dcd72e2f7e1[translationLocale],
+    campaign: localizedMessages.me2c413f361c9[translationLocale],
+    occurredDay: localizedMessages.ma2aaf6ee13bb[translationLocale],
+    block: localizedMessages.m4651b5bbb39f[translationLocale],
+    transaction: localizedMessages.m5a9b857392c4[translationLocale],
+    attestation: localizedMessages.m42cd76a64d5b[translationLocale],
+    easUid: "EAS UID",
+    source: localizedMessages.md0df100a0a1f[translationLocale],
+    credential: "NFT",
+    openNew: localizedMessages.mb06c8922a7dd[translationLocale],
+    directoryTitle: localizedMessages.m15b8b868b70c[translationLocale],
+    directoryDescription: localizedMessages.m13d2fec9c752[translationLocale],
+    address: localizedMessages.m9e192c8e2d63[translationLocale],
+    role: localizedMessages.m5d88be588b0f[translationLocale],
+    snapshotTitle: localizedMessages.me49bdb2f61ba[translationLocale],
+    network: localizedMessages.m681da54e2991[translationLocale],
+    hub: localizedMessages.mb5735732891b[translationLocale],
+    environment: localizedMessages.m22667c3402bf[translationLocale],
+    schema: localizedMessages.m8c1630cbd2e7[translationLocale],
+    coverage: localizedMessages.m5148079420ef[translationLocale],
+    snapshotBlock: localizedMessages.m26b6c073e22f[translationLocale],
+    snapshotTime: localizedMessages.m5ecb7bb9a36b[translationLocale],
+    generatedAt: localizedMessages.m59ba4782f49c[translationLocale],
+    exclusions: localizedMessages.mac8d3ef70736[translationLocale],
+    exclusionsValue: (wallets: number, actions: number, historical: number) => translate(translationLocale, localizedMessages.mfac654ffe92c, "{0} actions from {1} explicitly declared QA wallet, plus {2} historical imports", [actions.toLocaleString(translationLocale), wallets.toLocaleString(translationLocale), historical.toLocaleString(translationLocale)]),
+    deploymentStatus: { current: localizedMessages.ma2c6c27806dd[translationLocale], historical: localizedMessages.md4c4f2c14f63[translationLocale], pending_activation: localizedMessages.m3fe53340cddd[translationLocale] },
+    lifecycleTitle: localizedMessages.maa197605a972[translationLocale],
+    lifecycleDescription: (total: number, qa: number, historical: number) => translate(translationLocale, localizedMessages.m9c3a4887e2f2, "{0} total · {1} QA · {2} historical. Record, correction, and invalidation transactions are listed separately.", [total.toLocaleString(translationLocale), qa.toLocaleString(translationLocale), historical.toLocaleString(translationLocale)]),
+    lifecycleShown: (shown: number, total: number) => translate(translationLocale, localizedMessages.m248d70b8a91d, "Showing the latest {0} of {1}", [shown.toLocaleString(translationLocale), total.toLocaleString(translationLocale)]),
+    transactionKinds: { record: localizedMessages.m7cfc898a2e4f[translationLocale], correct: localizedMessages.m5ed337ade8b4[translationLocale], invalidate: localizedMessages.m727107a459d4[translationLocale] },
+    updating: localizedMessages.onchainUpdating[translationLocale],
+    unavailableValue: "—",
+  })); },
   en: {
     eyebrow: "PUBLIC ONCHAIN RECORDS",
     title: "kyaa onchain records",
@@ -240,37 +313,37 @@ const copy = {
 } as const;
 
 const roleCopy: Record<(typeof officialAddresses)[number]["role"], Record<AppLocale, string>> = {
-  actionHub: { ko: "ActionHub 프록시", get mn() { return this.en; }, en: "ActionHub proxy" ,
+  actionHub: { ko: "ActionHub 프록시", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.mf8cbb8e9aea4[translationLocale])); }, en: "ActionHub proxy" ,
   ...additionalLocales((translationLocale) => (localizedMessages.mf8cbb8e9aea4[translationLocale]))
 },
-  passport: { ko: "Passport 발급 계약", get mn() { return this.en; }, en: "Passport issuance contract" ,
+  passport: { ko: "Passport 발급 계약", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m062833399ce9[translationLocale])); }, en: "Passport issuance contract" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m062833399ce9[translationLocale]))
 },
-  stamp: { ko: "Stamp 발급 계약", get mn() { return this.en; }, en: "Stamp issuance contract" ,
+  stamp: { ko: "Stamp 발급 계약", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m376c3fb1bc1e[translationLocale])); }, en: "Stamp issuance contract" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m376c3fb1bc1e[translationLocale]))
 },
-  implementation: { ko: "ActionHub 구현", get mn() { return this.en; }, en: "ActionHub implementation" ,
+  implementation: { ko: "ActionHub 구현", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.mf67982d45fdc[translationLocale])); }, en: "ActionHub implementation" ,
   ...additionalLocales((translationLocale) => (localizedMessages.mf67982d45fdc[translationLocale]))
 },
-  codec: { ko: "행동 데이터 코덱", get mn() { return this.en; }, en: "Action data codec" ,
+  codec: { ko: "행동 데이터 코덱", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m779775f649c1[translationLocale])); }, en: "Action data codec" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m779775f649c1[translationLocale]))
 },
-  registry: { ko: "공개 컨텍스트 레지스트리", get mn() { return this.en; }, en: "Public context registry" ,
+  registry: { ko: "공개 컨텍스트 레지스트리", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m5e416abdb93e[translationLocale])); }, en: "Public context registry" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m5e416abdb93e[translationLocale]))
 },
-  eas: { ko: "EAS 계약", get mn() { return this.en; }, en: "EAS contract" ,
+  eas: { ko: "EAS 계약", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m61fcf8adb733[translationLocale])); }, en: "EAS contract" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m61fcf8adb733[translationLocale]))
 },
-  schema: { ko: "EAS 스키마 레지스트리", get mn() { return this.en; }, en: "EAS schema registry" ,
+  schema: { ko: "EAS 스키마 레지스트리", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.me16ab778ae9b[translationLocale])); }, en: "EAS schema registry" ,
   ...additionalLocales((translationLocale) => (localizedMessages.me16ab778ae9b[translationLocale]))
 },
-  timelock: { ko: "거버넌스 타임록", get mn() { return this.en; }, en: "Governance timelock" ,
+  timelock: { ko: "거버넌스 타임록", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m39f247bdbb77[translationLocale])); }, en: "Governance timelock" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m39f247bdbb77[translationLocale]))
 },
-  admin: { ko: "관리자 지갑", get mn() { return this.en; }, en: "Admin wallet" ,
+  admin: { ko: "관리자 지갑", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.mb4b80502e2c8[translationLocale])); }, en: "Admin wallet" ,
   ...additionalLocales((translationLocale) => (localizedMessages.mb4b80502e2c8[translationLocale]))
 },
-  writer: { ko: "행동 기록 지갑", get mn() { return this.en; }, en: "Action writer wallet" ,
+  writer: { ko: "행동 기록 지갑", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m9f4c961d059a[translationLocale])); }, en: "Action writer wallet" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m9f4c961d059a[translationLocale]))
 },
 };

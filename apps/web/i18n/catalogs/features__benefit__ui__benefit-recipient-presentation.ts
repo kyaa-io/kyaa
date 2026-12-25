@@ -11,8 +11,8 @@ export const messages = {
     "th": "กรอกข้อมูลผู้รับ",
     "pt": "Inserir dados do destinatário",
     "fr": "Saisir les coordonnées du destinataire",
-    ru: "Введите данные получателя"
-
+    ru: "Введите данные получателя",
+    "mn": "Хүлээн авагчийн мэдээллээ оруулна уу"
   },
   "mcf950a202960": {
     "ja": "受取情報を確認・編集",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ตรวจสอบข้อมูลผู้รับ",
     "pt": "Revisar dados do destinatário",
     "fr": "Vérifier les coordonnées du destinataire",
-    ru: "Проверьте данные получателя"
-
+    ru: "Проверьте данные получателя",
+    "mn": "Хүлээн авагчийн мэдээллээ шалгах"
   },
   "m46b95d821f25": {
     "ja": "特典の配送先情報を入力してください。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "กรอกข้อมูลจัดส่งสำหรับของรางวัลของคุณ",
     "pt": "Insira os dados de entrega da sua recompensa.",
     "fr": "Saisissez les informations de livraison de votre récompense.",
-    ru: "Введите данные для доставки вашего вознаграждения."
-
+    ru: "Введите данные для доставки вашего вознаграждения.",
+    "mn": "Шагналаа хүргүүлэх хүргэлтийн мэдээллээ оруулна уу."
   },
   "m6744e8d5045d": {
     "ja": "現地受取時の本人確認に使用する氏名と電話番号を入力してください。",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "กรอกชื่อและหมายเลขโทรศัพท์ที่ใช้ยืนยันตัวตนเมื่อรับของรางวัล",
     "pt": "Insira o nome e o telefone usados para verificar sua identidade na retirada.",
     "fr": "Saisissez le nom et le numéro de téléphone utilisés pour vous identifier lors du retrait.",
-    ru: "Введите имя и номер телефона, которые использовались для вашей идентификации при получении заказа."
-
+    ru: "Введите имя и номер телефона, которые использовались для вашей идентификации при получении заказа.",
+    "mn": "Шагналаа очиж авахад таныг баталгаажуулах нэр, утасны дугаараа оруулна уу."
   },
   "m902568d7bb29": {
     "ja": "氏名",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "ชื่อ",
     "pt": "Nome",
     "fr": "Nom",
-    ru: "Имя"
-
+    ru: "Имя",
+    "mn": "Нэр"
   },
   "mba9a9b2d92bb": {
     "ja": "特典の受取時に使用する姓名を入力してください。",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "กรอกชื่อเต็มที่จะใช้รับของรางวัล",
     "pt": "Insira o nome completo que usará para receber a recompensa.",
     "fr": "Saisissez le nom complet que vous utiliserez pour recevoir la récompense.",
-    ru: "Введите полное имя, которое вы будете использовать для получения награды."
-
+    ru: "Введите полное имя, которое вы будете использовать для получения награды.",
+    "mn": "Шагналаа авахдаа ашиглах бүтэн нэрээ оруулна уу."
   },
   "m0a1dc195e6ce": {
     "ja": "電話番号",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "หมายเลขโทรศัพท์",
     "pt": "Número de telefone",
     "fr": "Numéro de téléphone",
-    ru: "Номер телефона"
-
+    ru: "Номер телефона",
+    "mn": "Утасны дугаар"
   },
   "m53c66dd9c138": {
     "ja": "国番号を選択し、連絡可能な電話番号を入力してください。",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "เลือกรหัสโทรศัพท์ประเทศและกรอกหมายเลขโทรศัพท์ที่ติดต่อได้",
     "pt": "Selecione um código de chamada do país e insira um número de telefone para contato.",
     "fr": "Sélectionnez un indicatif téléphonique et saisissez un numéro auquel vous êtes joignable.",
-    ru: "Выберите телефонный код страны и введите номер телефона, по которому с вами можно связаться."
-
+    ru: "Выберите телефонный код страны и введите номер телефона, по которому с вами можно связаться.",
+    "mn": "Улсын дуудлагын кодыг сонгоод, холбогдох боломжтой утасны дугаараа оруулна уу."
   },
   "m6209051a83e1": {
     "ja": "郵便番号",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "รหัสไปรษณีย์",
     "pt": "Código postal",
     "fr": "Code postal",
-    ru: "Почтовый индекс"
-
+    ru: "Почтовый индекс",
+    "mn": "Шуудангийн код"
   },
   "m7df9fae95130": {
     "ja": "住所",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "ที่อยู่",
     "pt": "Endereço",
     "fr": "Adresse",
-    ru: "Адрес"
-
+    ru: "Адрес",
+    "mn": "Хаяг"
   },
   "m57b2ef5998cc": {
     "ja": "住所2（任意）",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "ที่อยู่บรรทัดที่ 2 (ไม่บังคับ)",
     "pt": "Complemento do endereço (opcional)",
     "fr": "Adresse, ligne 2 (facultatif)",
-    ru: "Адресная строка 2 (необязательно)"
-
+    ru: "Адресная строка 2 (необязательно)",
+    "mn": "Хаягийн 2-р мөр (заавал биш)"
   },
   "m24f1a5ed4675": {
     "ja": "配送先の国",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ประเทศที่จัดส่ง",
     "pt": "País de entrega",
     "fr": "Pays de livraison",
-    ru: "Страна доставки"
-
+    ru: "Страна доставки",
+    "mn": "Хүргэх улс"
   },
   "m3730b43223eb": {
     "ja": "韓国（KR）",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "เกาหลีใต้ (KR)",
     "pt": "Coreia do Sul (KR)",
     "fr": "Corée du Sud (KR)",
-    ru: "Южная Корея (КР)"
-
+    ru: "Южная Корея (КР)",
+    "mn": "Өмнөд Солонгос (KR)"
   },
   "ma847b4a1d025": {
     "ja": "この特典は韓国内の住所にのみ配送できます。",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "ของรางวัลนี้จัดส่งได้เฉพาะที่อยู่ในเกาหลีใต้เท่านั้น",
     "pt": "Esta recompensa só pode ser enviada para um endereço na Coreia do Sul.",
     "fr": "Cette récompense ne peut être livrée qu’à une adresse en Corée du Sud.",
-    ru: "Этот приз может быть отправлен только по адресу в Южной Корее."
-
+    ru: "Этот приз может быть отправлен только по адресу в Южной Корее.",
+    "mn": "Энэ шагналыг зөвхөн Өмнөд Солонгос дахь хаягаар хүргэнэ."
   },
   "mcd2d77f1c397": {
     "ja": "受取情報の提出期限",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "กำหนดส่งข้อมูลผู้รับ",
     "pt": "Prazo dos dados do destinatário",
     "fr": "Date limite des coordonnées du destinataire",
-    ru: "Необходимо предоставить данные получателя."
-
+    ru: "Необходимо предоставить данные получателя.",
+    "mn": "Хүлээн авагчийн мэдээлэл өгөх хугацаа"
   },
   "m498bd27aec17": {
     "ja": "提出前に確認",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "ตรวจสอบก่อนส่ง",
     "pt": "Revisar antes de enviar",
     "fr": "Vérifier avant l’envoi",
-    ru: "Перед отправкой проверьте текст."
-
+    ru: "Перед отправкой проверьте текст.",
+    "mn": "Илгээхээс өмнө шалгана уу"
   },
   "m593a09e74ff8": {
     "ja": "氏名",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "ชื่อ",
     "pt": "Nome",
     "fr": "Nom",
-    ru: "Имя"
-
+    ru: "Имя",
+    "mn": "Нэр"
   },
   "mbcd6f5f8c219": {
     "ja": "電話番号の下4桁",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "หมายเลขโทรศัพท์ 4 หลักสุดท้าย",
     "pt": "Últimos 4 dígitos do telefone",
     "fr": "4 derniers chiffres du numéro de téléphone",
-    ru: "Последние 4 цифры номера телефона"
-
+    ru: "Последние 4 цифры номера телефона",
+    "mn": "Утасны дугаарын сүүлийн 4 орон"
   },
   "mcf66e41751e9": {
     "ja": "この情報は特典の配送または現地受取時の本人確認にのみ使用し、受取完了または未受取のまま請求手続きが終了してから30日後に削除します。",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "เราใช้ข้อมูลนี้เพื่อจัดส่งของรางวัลหรือยืนยันการรับเท่านั้น และจะลบเมื่อครบ 30 วันหลังดำเนินการมอบรางวัลเสร็จสิ้นหรือปิดสิทธิ์เนื่องจากไม่มีผู้รับ",
     "pt": "Usamos estas informações somente para entregar sua recompensa ou verificar a retirada e as excluímos 30 dias após a conclusão da entrega ou o encerramento do recebimento por falta de retirada.",
     "fr": "Nous utilisons ces informations uniquement pour livrer votre récompense ou vérifier le retrait, puis les supprimons 30 jours après la fin de la remise ou la clôture du retrait faute de réclamation.",
-    ru: "Мы используем эту информацию только для доставки вашего вознаграждения или подтверждения его получения и удаляем ее через 30 дней после завершения доставки или закрытия заявки как невостребованной."
-
+    ru: "Мы используем эту информацию только для доставки вашего вознаграждения или подтверждения его получения и удаляем ее через 30 дней после завершения доставки или закрытия заявки как невостребованной.",
+    "mn": "Энэ мэдээллийг зөвхөн шагналыг хүргэх эсвэл очиж авахыг баталгаажуулахад ашиглах бөгөөд хүргэлт дууссанаас эсвэл авагдаагүй гэж хаагдсанаас хойш 30 хоногийн дараа устгана."
   },
   "mb6ca05a61dc9": {
     "ja": "プライバシーポリシーを見る",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "ดูนโยบายความเป็นส่วนตัว",
     "pt": "Ver Política de Privacidade",
     "fr": "Voir la Politique de confidentialité",
-    ru: "Ознакомиться с Политикой конфиденциальности"
-
+    ru: "Ознакомиться с Политикой конфиденциальности",
+    "mn": "Нууцлалын бодлогыг үзэх"
   },
   "mec6e7535a849": {
     "ja": "［必須］特典を受け取るための個人情報の収集・利用に同意します。同意しない場合、実物特典を受け取ることはできません。",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "[จำเป็น] ฉันยินยอมให้เก็บรวบรวมและใช้ข้อมูลส่วนบุคคลเพื่อรับของรางวัลนี้ หากไม่ยินยอม จะไม่สามารถมอบของรางวัลที่เป็นสิ่งของได้",
     "pt": "[Obrigatório] Concordo com a coleta e o uso dos meus dados pessoais para receber esta recompensa. Sem consentimento, não será possível entregar a recompensa física.",
     "fr": "[Obligatoire] J’accepte la collecte et l’utilisation de mes données personnelles pour recevoir cette récompense. Sans consentement, la récompense physique ne pourra pas être remise.",
-    ru: "[Обязательно] Я согласен(на) на сбор и использование моих персональных данных для получения этого вознаграждения. Без согласия физическое вознаграждение не может быть предоставлено."
-
+    ru: "[Обязательно] Я согласен(на) на сбор и использование моих персональных данных для получения этого вознаграждения. Без согласия физическое вознаграждение не может быть предоставлено.",
+    "mn": "[Заавал] Энэ шагналыг авахын тулд хувийн мэдээллийг минь цуглуулж, ашиглахыг зөвшөөрч байна. Зөвшөөрөлгүй бол биет шагналыг хүргэх боломжгүй."
   },
   "m7b613d232e18": {
     "ja": "受取情報を提出",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "ส่งข้อมูลผู้รับ",
     "pt": "Enviar dados do destinatário",
     "fr": "Envoyer les coordonnées du destinataire",
-    ru: "Предоставьте данные получателя"
-
+    ru: "Предоставьте данные получателя",
+    "mn": "Хүлээн авагчийн мэдээллийг илгээх"
   },
   "m3a07011c10c6": {
     "ja": "提出中…",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "กำลังส่ง…",
     "pt": "Enviando…",
     "fr": "Envoi en cours…",
-    ru: "Отправка…"
-
+    ru: "Отправка…",
+    "mn": "Илгээж байна…"
   },
   "mf043cadbcaae": {
     "ja": "提出状況を確認しています。",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "กำลังตรวจสอบสถานะการส่งข้อมูลของคุณ",
     "pt": "Verificando o status do seu envio.",
     "fr": "Vérification du statut de votre envoi.",
-    ru: "Проверка статуса вашей заявки."
-
+    ru: "Проверка статуса вашей заявки.",
+    "mn": "Илгээсэн төлвийг шалгаж байна."
   },
   "ma658056bba94": {
     "ja": "提出状況の確認が必要です。",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "ต้องยืนยันสถานะการส่งข้อมูลของคุณ",
     "pt": "O status do seu envio precisa ser confirmado.",
     "fr": "Le statut de votre envoi doit être confirmé.",
-    ru: "Требуется подтверждение статуса вашей заявки."
-
+    ru: "Требуется подтверждение статуса вашей заявки.",
+    "mn": "Илгээсэн төлвийг баталгаажуулах шаардлагатай."
   },
   "m09b98ace1942": {
     "ja": "重複提出を防ぐため、再試行する前に現在の状況を確認してください。",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "ตรวจสอบสถานะปัจจุบันก่อนลองอีกครั้งเพื่อป้องกันการส่งซ้ำ",
     "pt": "Confira o status atual antes de tentar novamente para evitar um envio duplicado.",
     "fr": "Vérifiez le statut actuel avant de réessayer afin d’éviter un double envoi.",
-    ru: "Перед повторной попыткой проверьте текущий статус, чтобы предотвратить повторную отправку."
-
+    ru: "Перед повторной попыткой проверьте текущий статус, чтобы предотвратить повторную отправку.",
+    "mn": "Давхар илгээхээс сэргийлж, дахин оролдохын өмнө одоогийн төлвийг шалгана уу."
   },
   "m5631ee64eb85": {
     "ja": "提出状況を確認",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "ตรวจสอบสถานะการส่ง",
     "pt": "Verificar status do envio",
     "fr": "Vérifier le statut de l’envoi",
-    ru: "Проверить статус отправки"
-
+    ru: "Проверить статус отправки",
+    "mn": "Илгээсэн төлвийг шалгах"
   },
   "m1f12adcc890d": {
     "ja": "状況を確認しました。もう一度提出できます。",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "ยืนยันสถานะแล้ว คุณส่งอีกครั้งได้",
     "pt": "Status confirmado. Você pode enviar novamente.",
     "fr": "Statut confirmé. Vous pouvez envoyer à nouveau.",
-    ru: "Статус подтвержден. Вы можете отправить заявку повторно."
-
+    ru: "Статус подтвержден. Вы можете отправить заявку повторно.",
+    "mn": "Төлөв баталгаажлаа. Дахин илгээж болно."
   },
   "m1741bbe504cc": {
     "ja": "受取情報を提出しました。",
@@ -375,8 +375,8 @@ export const messages = {
     "th": "ส่งข้อมูลผู้รับของคุณแล้ว",
     "pt": "Seus dados de destinatário foram enviados.",
     "fr": "Les coordonnées du destinataire ont été envoyées.",
-    ru: "Данные получателя были отправлены."
-
+    ru: "Данные получателя были отправлены.",
+    "mn": "Хүлээн авагчийн мэдээллийг илгээлээ."
   },
   "m3bf034ada31a": {
     "ja": "MYで特典の進行状況を確認できます。",
@@ -388,8 +388,8 @@ export const messages = {
     "th": "ติดตามสถานะของรางวัลได้ใน MY",
     "pt": "Você pode acompanhar o status da recompensa em MY.",
     "fr": "Vous pouvez suivre le statut de la récompense dans MY.",
-    ru: "Вы можете отслеживать статус вознаграждения в разделе «Мои данные»."
-
+    ru: "Вы можете отслеживать статус вознаграждения в разделе «Мои данные».",
+    "mn": "Шагналын төлвийг MY хэсгээс харж болно."
   },
   "m20dc3747dbee": {
     "ja": "現在の受取状況",
@@ -401,8 +401,8 @@ export const messages = {
     "th": "สถานะการมอบของรางวัลปัจจุบัน",
     "pt": "Status atual da entrega",
     "fr": "Statut actuel de la remise",
-    ru: "Текущий статус выполнения заказа"
-
+    ru: "Текущий статус выполнения заказа",
+    "mn": "Одоогийн хүргэлтийн төлөв"
   },
   "m2f9f0c65d0f3": {
     "ja": "この特典には受取情報の入力は不要です。",
@@ -414,8 +414,8 @@ export const messages = {
     "th": "ของรางวัลนี้ไม่ต้องใช้ข้อมูลผู้รับ",
     "pt": "Esta recompensa não exige dados do destinatário.",
     "fr": "Cette récompense ne nécessite pas de coordonnées de destinataire.",
-    ru: "Для получения этой награды данные получателя не требуются."
-
+    ru: "Для получения этой награды данные получателя не требуются.",
+    "mn": "Энэ шагналд хүлээн авагчийн мэдээлэл шаардлагагүй."
   },
   "md4feadc5e9b4": {
     "ja": "この特典の受取情報が見つかりませんでした。",
@@ -427,8 +427,8 @@ export const messages = {
     "th": "ไม่พบข้อมูลผู้รับสำหรับของรางวัลนี้",
     "pt": "Não encontramos dados de destinatário para esta recompensa.",
     "fr": "Aucune coordonnée de destinataire trouvée pour cette récompense.",
-    ru: "Нам не удалось найти данные получателя этой награды."
-
+    ru: "Нам не удалось найти данные получателя этой награды.",
+    "mn": "Энэ шагналын хүлээн авагчийн мэдээлэл олдсонгүй."
   },
   "mb2aa4d6e040a": {
     "ja": "MYで特典の状況をもう一度確認してください。",
@@ -440,8 +440,8 @@ export const messages = {
     "th": "ตรวจสอบสถานะของรางวัลอีกครั้งใน MY",
     "pt": "Confira novamente o status da recompensa em MY.",
     "fr": "Vérifiez à nouveau le statut de la récompense dans MY.",
-    ru: "Проверьте статус вознаграждения еще раз в разделе «Мои данные»."
-
+    ru: "Проверьте статус вознаграждения еще раз в разделе «Мои данные».",
+    "mn": "Шагналын төлвийг MY хэсгээс дахин шалгана уу."
   },
   "m608dde297476": {
     "ja": "受取情報を読み込めませんでした。",
@@ -453,8 +453,8 @@ export const messages = {
     "th": "ไม่สามารถโหลดข้อมูลผู้รับได้",
     "pt": "Não foi possível carregar os dados do destinatário.",
     "fr": "Impossible de charger les coordonnées du destinataire.",
-    ru: "Нам не удалось загрузить данные получателя."
-
+    ru: "Нам не удалось загрузить данные получателя.",
+    "mn": "Хүлээн авагчийн мэдээллийг ачаалж чадсангүй."
   },
   "ma461593a3c30": {
     "ja": "ログインが必要です",
@@ -466,8 +466,8 @@ export const messages = {
     "th": "ต้องเข้าสู่ระบบ",
     "pt": "É preciso entrar",
     "fr": "Connexion requise",
-    ru: "Требуется вход в систему."
-
+    ru: "Требуется вход в систему.",
+    "mn": "Нэвтрэх шаардлагатай"
   },
   "m95b1bd01daaa": {
     "ja": "ログインすると、特典の受取情報を入力できます。",
@@ -479,8 +479,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อกรอกข้อมูลผู้รับสำหรับของรางวัลของคุณ",
     "pt": "Entre para informar os dados do destinatário da sua recompensa.",
     "fr": "Connectez-vous pour saisir les coordonnées du destinataire de votre récompense.",
-    ru: "Войдите в систему, чтобы ввести данные получателя вашего вознаграждения."
-
+    ru: "Войдите в систему, чтобы ввести данные получателя вашего вознаграждения.",
+    "mn": "Шагналынхаа хүлээн авагчийн мэдээллийг оруулахын тулд нэвтэрнэ үү."
   },
   "m4500526a115a": {
     "ja": "ログインして続ける",
@@ -492,8 +492,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อดำเนินการต่อ",
     "pt": "Entre para continuar",
     "fr": "Se connecter pour continuer",
-    ru: "Войдите, чтобы продолжить."
-
+    ru: "Войдите, чтобы продолжить.",
+    "mn": "Үргэлжлүүлэхийн тулд нэвтрэх"
   },
   "m68b5d1146de6": {
     "ja": "もう一度試す",
@@ -505,8 +505,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m4c3a0efa4c35": {
     "ja": "MYで状況を見る",
@@ -518,8 +518,8 @@ export const messages = {
     "th": "ดูสถานะใน MY",
     "pt": "Ver status em MY",
     "fr": "Voir le statut dans MY",
-    ru: "Просмотреть статус в MY"
-
+    ru: "Просмотреть статус в MY",
+    "mn": "MY дээр төлвийг харах"
   },
   "m140532951a2e": {
     "ja": "特典の詳細を見る",
@@ -531,8 +531,8 @@ export const messages = {
     "th": "ดูรายละเอียดของรางวัล",
     "pt": "Ver detalhes da recompensa",
     "fr": "Voir les détails de la récompense",
-    ru: "Посмотреть подробности о вознаграждении"
-
+    ru: "Посмотреть подробности о вознаграждении",
+    "mn": "Шагналын дэлгэрэнгүйг үзэх"
   },
   "m7a591d65809e": {
     "ja": "受取情報を読み込んでいます。",
@@ -544,8 +544,8 @@ export const messages = {
     "th": "กำลังโหลดข้อมูลผู้รับ",
     "pt": "Carregando dados do destinatário.",
     "fr": "Chargement des coordonnées du destinataire.",
-    ru: "Загрузка данных получателя."
-
+    ru: "Загрузка данных получателя.",
+    "mn": "Хүлээн авагчийн мэдээллийг ачаалж байна."
   },
   "m69e590eb4df5": {
     "ja": "必須",
@@ -557,8 +557,8 @@ export const messages = {
     "th": "จำเป็น",
     "pt": "Obrigatório",
     "fr": "Obligatoire",
-    ru: "Необходимый"
-
+    ru: "Необходимый",
+    "mn": "Заавал"
   },
   "mdb24540316b4": {
     "ja": "この必須項目を入力してください。",
@@ -570,8 +570,8 @@ export const messages = {
     "th": "กรอกช่องที่จำเป็นนี้ให้ครบ",
     "pt": "Preencha este campo obrigatório.",
     "fr": "Remplissez ce champ obligatoire.",
-    ru: "Заполните это обязательное поле."
-
+    ru: "Заполните это обязательное поле.",
+    "mn": "Энэ заавал бөглөх талбарыг бөглөнө үү."
   },
   "m7b842f787b0a": {
     "ja": "氏名は120文字以内で入力してください。",
@@ -583,8 +583,8 @@ export const messages = {
     "th": "กรอกชื่อไม่เกิน 120 อักขระ",
     "pt": "Insira um nome com no máximo 120 caracteres.",
     "fr": "Saisissez un nom de 120 caractères maximum.",
-    ru: "Введите имя длиной не более 120 символов."
-
+    ru: "Введите имя длиной не более 120 символов.",
+    "mn": "Нэрээ 120 тэмдэгтээс ихгүй оруулна уу."
   },
   "ma18e2a9f898a": {
     "ja": "電話番号は7～40文字で入力してください。",
@@ -596,8 +596,8 @@ export const messages = {
     "th": "กรอกหมายเลขโทรศัพท์ 7 ถึง 40 อักขระ",
     "pt": "Insira um número de telefone com 7 a 40 caracteres.",
     "fr": "Saisissez un numéro de téléphone de 7 à 40 caractères.",
-    ru: "Введите номер телефона длиной от 7 до 40 символов."
-
+    ru: "Введите номер телефона длиной от 7 до 40 символов.",
+    "mn": "Утасны дугаараа 7–40 тэмдэгтэй оруулна уу."
   },
   "mecff151e7839": {
     "ja": "選択した国で有効な電話番号を入力してください。",
@@ -609,8 +609,8 @@ export const messages = {
     "th": "กรอกหมายเลขโทรศัพท์ที่ถูกต้องสำหรับประเทศที่เลือก",
     "pt": "Insira um número de telefone válido para o país selecionado.",
     "fr": "Saisissez un numéro de téléphone valide pour le pays sélectionné.",
-    ru: "Введите действительный номер телефона для выбранной страны."
-
+    ru: "Введите действительный номер телефона для выбранной страны.",
+    "mn": "Сонгосон улсад тохирох утасны дугаар оруулна уу."
   },
   "m7e378753071d": {
     "ja": "韓国の5桁の郵便番号を入力してください。",
@@ -622,8 +622,8 @@ export const messages = {
     "th": "กรอกรหัสไปรษณีย์เกาหลีใต้ 5 หลัก",
     "pt": "Insira um código postal sul-coreano de 5 dígitos.",
     "fr": "Saisissez un code postal sud-coréen à 5 chiffres.",
-    ru: "Введите пятизначный почтовый индекс Южной Кореи."
-
+    ru: "Введите пятизначный почтовый индекс Южной Кореи.",
+    "mn": "Өмнөд Солонгосын 5 оронтой шуудангийн код оруулна уу."
   },
   "m8dfd77aec8bc": {
     "ja": "住所は300文字以内で入力してください。",
@@ -635,8 +635,8 @@ export const messages = {
     "th": "กรอกที่อยู่ไม่เกิน 300 อักขระ",
     "pt": "Insira um endereço com no máximo 300 caracteres.",
     "fr": "Saisissez une adresse de 300 caractères maximum.",
-    ru: "Введите адрес длиной не более 300 символов."
-
+    ru: "Введите адрес длиной не более 300 символов.",
+    "mn": "Хаягаа 300 тэмдэгтээс ихгүй оруулна уу."
   },
   "m470108f30ec5": {
     "ja": "個人情報の収集・利用に同意してください。",
@@ -648,8 +648,8 @@ export const messages = {
     "th": "ยินยอมให้เก็บรวบรวมและใช้ข้อมูลส่วนบุคคลของคุณ",
     "pt": "Concorde com a coleta e o uso dos seus dados pessoais.",
     "fr": "Acceptez la collecte et l’utilisation de vos données personnelles.",
-    ru: "Вы соглашаетесь на сбор и использование ваших персональных данных."
-
+    ru: "Вы соглашаетесь на сбор и использование ваших персональных данных.",
+    "mn": "Хувийн мэдээллээ цуглуулж, ашиглахыг зөвшөөрнө үү."
   },
   "m30d7b1820728": {
     "ja": "入力内容を確認して、もう一度お試しください。",
@@ -661,8 +661,8 @@ export const messages = {
     "th": "ตรวจสอบข้อมูลแล้วลองอีกครั้ง",
     "pt": "Revise seus dados e tente novamente.",
     "fr": "Vérifiez vos coordonnées et réessayez.",
-    ru: "Проверьте свои данные и попробуйте снова."
-
+    ru: "Проверьте свои данные и попробуйте снова.",
+    "mn": "Мэдээллээ шалгаад дахин оролдоно уу."
   },
   "m6ebd49abdf4d": {
     "ja": "受取情報の提出期限が過ぎています。",
@@ -674,8 +674,8 @@ export const messages = {
     "th": "เลยกำหนดส่งข้อมูลผู้รับแล้ว",
     "pt": "O prazo para informar os dados do destinatário terminou.",
     "fr": "La date limite pour fournir les coordonnées du destinataire est dépassée.",
-    ru: "Срок подачи информации о получателях истек."
-
+    ru: "Срок подачи информации о получателях истек.",
+    "mn": "Хүлээн авагчийн мэдээлэл өгөх хугацаа дууссан."
   },
   "m338a725406f1": {
     "ja": "当選履歴は引き続き確認できます。提出についてサポートが必要な場合はkyaaにお問い合わせください。",
@@ -687,8 +687,8 @@ export const messages = {
     "th": "ประวัติการได้รับรางวัลของคุณยังคงอยู่ หากต้องการความช่วยเหลือในการส่งข้อมูล โปรดติดต่อ kyaa",
     "pt": "Seu histórico de prêmios continua disponível. Entre em contato com o kyaa se precisar de ajuda com o envio.",
     "fr": "Votre historique de gains reste disponible. Contactez kyaa si vous avez besoin d’aide pour l’envoi.",
-    ru: "Ваша история выигрышей по-прежнему доступна. Свяжитесь с kyaa если вам нужна помощь с отправкой данных."
-
+    ru: "Ваша история выигрышей по-прежнему доступна. Свяжитесь с kyaa если вам нужна помощь с отправкой данных.",
+    "mn": "Таны хожсон түүх хэвээр харагдана. Мэдээлэл илгээхэд тусламж хэрэгтэй бол kyaa-тай холбогдоно уу."
   },
   "md38815e13a48": {
     "ja": "特典の受取期間は終了しました。",
@@ -700,8 +700,8 @@ export const messages = {
     "th": "ปิดการรับของรางวัลแล้ว",
     "pt": "O recebimento do prêmio foi encerrado.",
     "fr": "Le retrait du prix est clos.",
-    ru: "Выдача призов завершена."
-
+    ru: "Выдача призов завершена.",
+    "mn": "Шагнал авах хугацаа дууссан."
   },
   "m25add08bd374": {
     "ja": "当選履歴は引き続き確認できます。受取についてはkyaaにお問い合わせください。",
@@ -713,8 +713,8 @@ export const messages = {
     "th": "ประวัติการได้รับรางวัลของคุณยังคงอยู่ หากมีข้อสอบถามเรื่องการรับของรางวัล โปรดติดต่อ kyaa",
     "pt": "Seu histórico de prêmios continua disponível. Entre em contato com o kyaa se tiver dúvidas sobre o recebimento.",
     "fr": "Votre historique de gains reste disponible. Contactez kyaa pour toute question sur le retrait.",
-    ru: "Ваша история выигрышей по-прежнему доступна. По вопросам получения выигрышей обращайтесь по адресу kyaa."
-
+    ru: "Ваша история выигрышей по-прежнему доступна. По вопросам получения выигрышей обращайтесь по адресу kyaa.",
+    "mn": "Таны хожсон түүх хэвээр харагдана. Шагнал авахтай холбоотой асуулт байвал kyaa-тай холбогдоно уу."
   },
   "m48f4444bf8e8": {
     "ja": "受取情報を受け付けました。",
@@ -726,8 +726,8 @@ export const messages = {
     "th": "ได้รับข้อมูลผู้รับของคุณแล้ว",
     "pt": "Seus dados de destinatário foram recebidos.",
     "fr": "Les coordonnées du destinataire ont été reçues.",
-    ru: "Данные получателя получены."
-
+    ru: "Данные получателя получены.",
+    "mn": "Таны хүлээн авагчийн мэдээллийг хүлээн авлаа."
   },
   "mafc7598c3a84": {
     "ja": "この情報は編集できません。変更が必要な場合はkyaaにお問い合わせください。",
@@ -739,8 +739,8 @@ export const messages = {
     "th": "ไม่สามารถแก้ไขข้อมูลนี้ได้อีก หากต้องการเปลี่ยนแปลง โปรดติดต่อ kyaa",
     "pt": "Estes dados não podem mais ser editados. Entre em contato com o kyaa se precisar de alguma alteração.",
     "fr": "Ces coordonnées ne peuvent plus être modifiées. Contactez kyaa si un changement est nécessaire.",
-    ru: "Эти данные больше нельзя редактировать. Если вам необходимо внести изменения, свяжитесь с kyaa."
-
+    ru: "Эти данные больше нельзя редактировать. Если вам необходимо внести изменения, свяжитесь с kyaa.",
+    "mn": "Энэ мэдээллийг цаашид засах боломжгүй. Өөрчлөлт хэрэгтэй бол kyaa-тай холбогдоно уу."
   },
   "mfbc414826fbc": {
     "ja": "kyaaに問い合わせる",
@@ -752,8 +752,8 @@ export const messages = {
     "th": "ติดต่อ kyaa",
     "pt": "Entrar em contato com o kyaa",
     "fr": "Contacter kyaa",
-    ru: "Контактный телефон kyaa"
-
+    ru: "Контактный телефон kyaa",
+    "mn": "kyaa-тай холбогдох"
   },
   "mfb981d1f2367": {
     "ja": "情報の入力が必要",
@@ -765,8 +765,8 @@ export const messages = {
     "th": "ต้องกรอกข้อมูล",
     "pt": "Informações necessárias",
     "fr": "Informations requises",
-    ru: "Необходимая информация"
-
+    ru: "Необходимая информация",
+    "mn": "Мэдээлэл шаардлагатай"
   },
   "m169c35d1ebb1": {
     "ja": "情報提出済み",
@@ -778,8 +778,8 @@ export const messages = {
     "th": "ส่งข้อมูลแล้ว",
     "pt": "Informações enviadas",
     "fr": "Informations envoyées",
-    ru: "Предоставленная информация"
-
+    ru: "Предоставленная информация",
+    "mn": "Мэдээлэл илгээгдсэн"
   },
   "m2152d73b9dfa": {
     "ja": "発送準備中",
@@ -791,8 +791,8 @@ export const messages = {
     "th": "กำลังเตรียมจัดส่ง",
     "pt": "Preparando envio",
     "fr": "Préparation de l’envoi",
-    ru: "Подготовка к отправке"
-
+    ru: "Подготовка к отправке",
+    "mn": "Хүргэлтийг бэлтгэж байна"
   },
   "m4bc81d21fa52": {
     "ja": "配送中",
@@ -804,8 +804,8 @@ export const messages = {
     "th": "อยู่ระหว่างขนส่ง",
     "pt": "Em trânsito",
     "fr": "En transit",
-    ru: "В пути"
-
+    ru: "В пути",
+    "mn": "Замдаа явж байна"
   },
   "m57d19ecfbdca": {
     "ja": "配達済み",
@@ -817,8 +817,8 @@ export const messages = {
     "th": "จัดส่งแล้ว",
     "pt": "Entregue",
     "fr": "Livré",
-    ru: "Доставленный"
-
+    ru: "Доставленный",
+    "mn": "Хүргэгдсэн"
   },
   "m9a09596ca1bd": {
     "ja": "受取可能",
@@ -830,8 +830,8 @@ export const messages = {
     "th": "พร้อมให้รับ",
     "pt": "Pronto para retirada",
     "fr": "Prêt à être retiré",
-    ru: "Готово к самовывозу"
-
+    ru: "Готово к самовывозу",
+    "mn": "Авахад бэлэн"
   },
   "ma13b5ba1467e": {
     "ja": "受取済み",
@@ -843,8 +843,8 @@ export const messages = {
     "th": "รับแล้ว",
     "pt": "Retirado",
     "fr": "Retiré",
-    ru: "Взял"
-
+    ru: "Взял",
+    "mn": "Авсан"
   },
   "m4e669e5dda9c": {
     "ja": "提供済み",
@@ -856,8 +856,8 @@ export const messages = {
     "th": "จัดส่งแล้ว",
     "pt": "Entregue",
     "fr": "Livré",
-    ru: "Доставленный"
-
+    ru: "Доставленный",
+    "mn": "Хүргэгдсэн"
   },
   "m819342889e13": {
     "ja": "選外",
@@ -869,7 +869,7 @@ export const messages = {
     "th": "ไม่ได้รับเลือก",
     "pt": "Não selecionado",
     "fr": "Non sélectionné",
-    ru: "Не выбрано"
-
+    ru: "Не выбрано",
+    "mn": "Сонгогдоогүй"
   }
 } satisfies Record<string, TranslatedMessage>;

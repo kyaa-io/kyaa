@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "LIVE ประจำ",
     "pt": "LIVE regular",
     "fr": "LIVE régulier",
-    ru: "Обычный LIVE"
-
+    ru: "Обычный LIVE",
+    "mn": "Тогтмол LIVE"
   },
   "m11331552a52b": {
     "ja": "kyaaのお知らせ",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "ข่าว kyaa",
     "pt": "Notícias do kyaa",
     "fr": "Actualités de kyaa",
-    ru: "Новости kyaa"
-
+    ru: "Новости kyaa",
+    "mn": "kyaa мэдээ"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

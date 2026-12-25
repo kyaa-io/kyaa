@@ -11,8 +11,8 @@ export const messages = {
     "th": "การเข้าสู่ระบบหมดอายุแล้ว เข้าสู่ระบบอีกครั้งเพื่อดำเนินการต่อ",
     "pt": "Sua sessão expirou. Entre novamente para continuar.",
     "fr": "Votre session a expiré. Reconnectez-vous pour continuer.",
-    ru: "Срок действия вашей учетной записи истек. Войдите снова, чтобы продолжить."
-
+    ru: "Срок действия вашей учетной записи истек. Войдите снова, чтобы продолжить.",
+    "mn": "Таны нэвтрэлтийн хугацаа дууссан. Үргэлжлүүлэхийн тулд дахин нэвтэрнэ үү."
   },
   "m85e00c143995": {
     "ja": "このファン認証クイズは現在利用できません。",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "แบบทดสอบยืนยันแฟนคลับนี้ยังไม่พร้อมใช้งานในขณะนี้",
     "pt": "Este questionário de verificação de fã não está disponível no momento.",
     "fr": "Ce quiz de vérification de fan n’est pas disponible pour le moment.",
-    ru: "В настоящий момент этот тест для подтверждения статуса фаната недоступен."
-
+    ru: "В настоящий момент этот тест для подтверждения статуса фаната недоступен.",
+    "mn": "Энэ фэн баталгаажуулалтын тест одоогоор боломжгүй байна."
   },
   "m465be069c2b9": {
     "ja": "ファン認証を読み込めませんでした。しばらくしてからもう一度お試しください。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "โหลดข้อมูลยืนยันแฟนคลับไม่ได้ โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Não foi possível carregar a verificação de fã. Tente novamente em instantes.",
     "fr": "Impossible de charger la vérification de fan. Réessayez dans quelques instants.",
-    ru: "Не удалось загрузить подтверждение статуса фаната. Попробуйте ещё раз чуть позже."
-
+    ru: "Не удалось загрузить подтверждение статуса фаната. Попробуйте ещё раз чуть позже.",
+    "mn": "Фэн баталгаажуулалтыг ачаалж чадсангүй. Түр хүлээгээд дахин оролдоно уу."
   },
   "m15d50361234f": {
     "ja": "ファン認証を読み込み中",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "กำลังโหลดข้อมูลยืนยันแฟนคลับ",
     "pt": "Carregando a verificação de fã",
     "fr": "Chargement de la vérification de fan",
-    ru: "Загрузка подтверждения статуса фаната"
-
+    ru: "Загрузка подтверждения статуса фаната",
+    "mn": "Фэн баталгаажуулалтыг ачаалж байна"
   },
   "m2b3d0f29e8cf": {
     "ja": "ファン認証を準備中です。",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "กำลังเตรียมการยืนยันแฟนคลับ",
     "pt": "Preparando a verificação de fã.",
     "fr": "Préparation de la vérification de fan.",
-    ru: "Подготовка подтверждения статуса фаната."
-
+    ru: "Подготовка подтверждения статуса фаната.",
+    "mn": "Фэн баталгаажуулалтыг бэлтгэж байна."
   },
   "mcd6720ec3242": {
     "ja": "ファン認証を準備できませんでした。",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "เตรียมการยืนยันแฟนคลับไม่ได้",
     "pt": "Não foi possível preparar a verificação de fã.",
     "fr": "Impossible de préparer la vérification de fan.",
-    ru: "Мы не смогли подготовить проверку подлинности билетов для фанатов."
-
+    ru: "Мы не смогли подготовить проверку подлинности билетов для фанатов.",
+    "mn": "Фэн баталгаажуулалтыг бэлтгэж чадсангүй."
   },
   "m8846c9245a30": {
     "ja": "もう一度試す",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m7dca46965504": {
     "ja": "ファン認証クイズはまだ準備できていません。",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "แบบทดสอบยืนยันแฟนคลับยังไม่พร้อม",
     "pt": "O questionário de verificação de fã ainda não está pronto.",
     "fr": "Le quiz de vérification de fan n’est pas encore prêt.",
-    ru: "Тест для подтверждения статуса фаната пока не готов."
-
+    ru: "Тест для подтверждения статуса фаната пока не готов.",
+    "mn": "Фэн баталгаажуулалтын тест хараахан бэлэн болоогүй байна."
   },
   "m523e7646bd59": {
     "ja": "{0}の新しいファン認証が始まったら、またご参加ください。",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "กลับมาอีกครั้งเมื่อเปิดการยืนยันแฟนคลับ {0} รอบใหม่",
     "pt": "Volte quando uma nova verificação de fã de {0} for aberta.",
     "fr": "Revenez lorsqu’une nouvelle vérification de fan de {0} sera ouverte.",
-    ru: "Вернитесь, когда откроется новое подтверждение статуса фаната {0}."
-
+    ru: "Вернитесь, когда откроется новое подтверждение статуса фаната {0}.",
+    "mn": "{0}-ийн шинэ фэн баталгаажуулалт нээгдэхэд эргэж ирээрэй."
   },
   "m087490a6b525": {
     "ja": "{0}のファンページに戻る",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "กลับไปยังหน้าแฟนคลับ {0}",
     "pt": "Voltar à página de fãs de {0}",
     "fr": "Retour à la page de fans de {0}",
-    ru: "Вернуться на страницу фанатов {0}"
-
+    ru: "Вернуться на страницу фанатов {0}",
+    "mn": "{0}-ийн фэн хуудас руу буцах"
   },
   "m20b3a9bcb62c": {
     "ja": "ファンページに戻る",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "กลับไปยังหน้าแฟนคลับ",
     "pt": "Voltar à página de fãs",
     "fr": "Retour à la page de fans",
-    ru: "Вернуться на страницу для фанатов"
-
+    ru: "Вернуться на страницу для фанатов",
+    "mn": "Фэн хуудас руу буцах"
   },
   "m2ba7ff4d7753": {
     "ja": "ファン認証 · 開始前",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "การยืนยันแฟนคลับ · ก่อนเริ่ม",
     "pt": "Verificação de fã · Antes de começar",
     "fr": "Vérification de fan · Avant de commencer",
-    ru: "Подтверждение статуса фаната · Перед началом"
-
+    ru: "Подтверждение статуса фаната · Перед началом",
+    "mn": "Фэн баталгаажуулалт · Эхлэхийн өмнө"
   },
   "m2342b08e5b5b": {
     "ja": "{0}のことを\nどれだけ知っているか試しましょう。",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "มาดูกันว่าคุณรู้จัก\n{0} ดีแค่ไหน",
     "pt": "Veja o quanto você conhece\n{0}.",
     "fr": "Découvrez à quel point vous connaissez\n{0}.",
-    ru: "Проверьте, насколько хорошо вы знаете.\n{0}."
-
+    ru: "Проверьте, насколько хорошо вы знаете.\n{0}.",
+    "mn": "{0}-г хэр сайн\nмэдэхээ шалгаарай."
   },
   "mbbfb2a916e4d": {
     "ja": "{0}問",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "{0} คำถาม",
     "pt": "{0} perguntas",
     "fr": "{0} questions",
-    ru: "вопросы {0}"
-
+    ru: "вопросы {0}",
+    "mn": "{0} асуулт"
   },
   "mc9041df7d4b2": {
     "ja": "{0}問以上正解",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "ตอบถูกอย่างน้อย {0} ข้อ",
     "pt": "Pelo menos {0} respostas corretas",
     "fr": "Au moins {0} bonnes réponses",
-    ru: "По крайней мере, {0} правильный"
-
+    ru: "По крайней мере, {0} правильный",
+    "mn": "Дор хаяж {0} зөв"
   },
   "md55660c432ca": {
     "ja": " で合格",
@@ -206,8 +206,8 @@ export const messages = {
     "th": " เพื่อผ่าน",
     "pt": " para passar",
     "fr": " pour réussir",
-    ru: " пройти"
-
+    ru: " пройти",
+    "mn": " тэнцэхэд"
   },
   "mfa2e863970e4": {
     "ja": "ログインを確認中…",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "กำลังตรวจสอบการเข้าสู่ระบบ…",
     "pt": "Verificando o login…",
     "fr": "Vérification de la connexion…",
-    ru: "Проверка входа в систему…"
-
+    ru: "Проверка входа в систему…",
+    "mn": "Нэвтрэлтийг шалгаж байна…"
   },
   "m882f9ba49057": {
     "ja": "プロフィールを確認中…",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "กำลังตรวจสอบโปรไฟล์…",
     "pt": "Verificando o perfil…",
     "fr": "Vérification du profil…",
-    ru: "Проверка профиля…"
-
+    ru: "Проверка профиля…",
+    "mn": "Профайлыг шалгаж байна…"
   },
   "m1db38cfc9edf": {
     "ja": "プロフィールを確認できませんでした。",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "ตรวจสอบโปรไฟล์ไม่ได้",
     "pt": "Não foi possível verificar seu perfil.",
     "fr": "Impossible de vérifier votre profil.",
-    ru: "Мы не смогли проверить ваш профиль."
-
+    ru: "Мы не смогли проверить ваш профиль.",
+    "mn": "Таны профайлыг шалгаж чадсангүй."
   },
   "mbbde83d340ee": {
     "ja": "ファン認証を開始中…",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "กำลังเริ่มการยืนยันแฟนคลับ…",
     "pt": "Iniciando a verificação de fã…",
     "fr": "Démarrage de la vérification de fan…",
-    ru: "Начинаем подтверждение статуса фаната…"
-
+    ru: "Начинаем подтверждение статуса фаната…",
+    "mn": "Фэн баталгаажуулалтыг эхлүүлж байна…"
   },
   "m3cbe55588a43": {
     "ja": "ひと休みしましょう。1分後に新しい問題が用意されます。",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "พักสักครู่! คำถามชุดใหม่จะพร้อมในอีกหนึ่งนาที",
     "pt": "Uma pausa rápida! Novas perguntas estarão prontas em um minuto.",
     "fr": "Petite pause ! De nouvelles questions seront prêtes dans une minute.",
-    ru: "Сделай небольшую передышку! Новые вопросы будут готовы через минуту."
-
+    ru: "Сделай небольшую передышку! Новые вопросы будут готовы через минуту.",
+    "mn": "Түр амьсгаа аваарай! Шинэ асуултууд нэг минутын дараа бэлэн болно."
   },
   "mb8716a66fc57": {
     "ja": "ファン認証を始める",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "เริ่มการยืนยันแฟนคลับ",
     "pt": "Iniciar verificação de fã",
     "fr": "Commencer la vérification de fan",
-    ru: "Подтвердить статус фаната"
-
+    ru: "Подтвердить статус фаната",
+    "mn": "Фэн баталгаажуулалтыг эхлүүлэх"
   },
   "m1fccdbe4af58": {
     "ja": "ログインして始める",
@@ -297,7 +297,7 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อเริ่ม",
     "pt": "Entre para começar",
     "fr": "Connectez-vous pour commencer",
-    ru: "Войдите, чтобы начать"
-
+    ru: "Войдите, чтобы начать",
+    "mn": "Эхлэхийн тулд нэвтрэх"
   },
 } satisfies Record<string, TranslatedMessage>;

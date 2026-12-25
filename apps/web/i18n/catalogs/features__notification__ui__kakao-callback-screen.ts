@@ -11,8 +11,8 @@ export const messages = {
     "th": "กำลังตรวจสอบการเชื่อมต่อ Kakao ของคุณ",
     "pt": "Verificando sua conexão com o Kakao.",
     "fr": "Vérification de votre connexion Kakao.",
-    ru: "Проверка подключения к Kakao."
-
+    ru: "Проверка подключения к Kakao.",
+    "mn": "Таны Kakao холболтыг шалгаж байна."
   },
   "m8554c2a59d56": {
     "ja": "Kakaoに接続しました。",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "เชื่อมต่อ Kakao แล้ว",
     "pt": "O Kakao está conectado.",
     "fr": "Kakao est connecté.",
-    ru: "Kakao подключен."
-
+    ru: "Kakao подключен.",
+    "mn": "Kakao холбогдлоо."
   },
   "m954b2401f011": {
     "ja": "ログインを確認できなかったため、接続は完了しませんでした。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "ยืนยันการเข้าสู่ระบบไม่ได้ จึงเชื่อมต่อไม่สำเร็จ",
     "pt": "Não foi possível confirmar seu login, então a conexão não foi concluída.",
     "fr": "Impossible de confirmer votre connexion, la liaison n’a donc pas été effectuée.",
-    ru: "Нам не удалось подтвердить ваш вход в систему, поэтому соединение не было установлено."
-
+    ru: "Нам не удалось подтвердить ваш вход в систему, поэтому соединение не было установлено.",
+    "mn": "Таны нэвтрэлтийг баталгаажуулж чадаагүй тул холболт дуусаагүй."
   },
   "mdc23dbcfa116": {
     "ja": "接続情報がないか、無効です。",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "ไม่มีรายละเอียดการเชื่อมต่อหรือรายละเอียดไม่ถูกต้อง",
     "pt": "Os dados da conexão estão ausentes ou são inválidos.",
     "fr": "Les informations de connexion sont absentes ou non valides.",
-    ru: "Данные для подключения отсутствуют или недействительны."
-
+    ru: "Данные для подключения отсутствуют или недействительны.",
+    "mn": "Холболтын мэдээлэл дутуу эсвэл буруу байна."
   },
   "mbc69584c4e68": {
     "ja": "Kakaoとの接続はキャンセルされました。",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "ยกเลิกการเชื่อมต่อ Kakao แล้ว",
     "pt": "A conexão com o Kakao foi cancelada.",
     "fr": "La connexion Kakao a été annulée.",
-    ru: "Подключение к Kakao было отменено."
-
+    ru: "Подключение к Kakao было отменено.",
+    "mn": "Kakao холболт цуцлагдсан."
   },
   "mdeedf6831397": {
     "ja": "接続を完了するためのログインを確認できませんでした。",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "ยืนยันการเข้าสู่ระบบเพื่อเชื่อมต่อให้เสร็จไม่ได้",
     "pt": "Não foi possível confirmar seu login para concluir a conexão.",
     "fr": "Impossible de confirmer votre connexion pour terminer la liaison.",
-    ru: "Нам не удалось подтвердить ваш вход в систему для завершения подключения."
-
+    ru: "Нам не удалось подтвердить ваш вход в систему для завершения подключения.",
+    "mn": "Холболтыг дуусгахын тулд нэвтрэлтийг баталгаажуулж чадсангүй."
   },
   "mc53df0f7b80b": {
     "ja": "接続中にアカウントが変更されました。現在のアカウントでもう一度開始してください。",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "บัญชีเปลี่ยนไประหว่างการเชื่อมต่อ โปรดเริ่มใหม่ด้วยบัญชีปัจจุบัน",
     "pt": "A conta mudou durante a conexão. Comece novamente com a conta atual.",
     "fr": "Le compte a changé pendant la connexion. Recommencez avec le compte actuel.",
-    ru: "Учетная запись изменилась во время подключения. Начните заново с текущей учетной записью."
-
+    ru: "Учетная запись изменилась во время подключения. Начните заново с текущей учетной записью.",
+    "mn": "Холбох явцад бүртгэл өөрчлөгдсөн. Одоогийн бүртгэлээр дахин эхлүүлнэ үү."
   },
   "m1eb4d5407172": {
     "ja": "Kakaoとの接続を完了できませんでした。設定からもう一度お試しください。",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "เชื่อมต่อ Kakao ไม่สำเร็จ โปรดลองอีกครั้งจากการตั้งค่า",
     "pt": "Não foi possível concluir a conexão com o Kakao. Tente novamente nas Configurações.",
     "fr": "Impossible de terminer la connexion Kakao. Réessayez depuis les Paramètres.",
-    ru: "Не удалось установить соединение с Kakao. Попробуйте еще раз в настройках."
-
+    ru: "Не удалось установить соединение с Kakao. Попробуйте еще раз в настройках.",
+    "mn": "Kakao холболтыг дуусгаж чадсангүй. Тохиргооноос дахин оролдоно уу."
   },
   "m748d61c73c2c": {
     "ja": "設定から再接続",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "เชื่อมต่ออีกครั้งในการตั้งค่า",
     "pt": "Conectar novamente nas Configurações",
     "fr": "Se reconnecter dans les Paramètres",
-    ru: "Подключитесь снова в настройках."
-
+    ru: "Подключитесь снова в настройках.",
+    "mn": "Тохиргоонд дахин холбох"
   },
   "mc4414201dbea": {
     "ja": "設定に戻る",
@@ -128,7 +128,7 @@ export const messages = {
     "th": "กลับไปที่การตั้งค่า",
     "pt": "Voltar às Configurações",
     "fr": "Retour aux Paramètres",
-    ru: "Вернуться в настройки"
-
+    ru: "Вернуться в настройки",
+    "mn": "Тохиргоо руу буцах"
   }
 } satisfies Record<string, TranslatedMessage>;

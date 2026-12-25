@@ -11,8 +11,8 @@ export const messages = {
     "th": "ประวัติการจับรางวัล",
     "pt": "Histórico de sorteios",
     "fr": "Historique des tirages au sort",
-    ru: "История лотереи"
-
+    ru: "История лотереи",
+    "mn": "Сугалааны түүх"
   },
   "mb16bc5bfc5ad": {
     "ja": "MYに戻る",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "กลับไปที่ MY",
     "pt": "Voltar para MY",
     "fr": "Retour à MY",
-    ru: "Назад в МОЙ"
-
+    ru: "Назад в МОЙ",
+    "mn": "MY руу буцах"
   },
   "m3b09952f82f3": {
     "ja": "応募履歴を読み込んでいます。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "กำลังโหลดประวัติการจับรางวัลของคุณ",
     "pt": "Carregando seu histórico de sorteios.",
     "fr": "Chargement de votre historique de tirages au sort.",
-    ru: "Загрузка истории ваших розыгрышей."
-
+    ru: "Загрузка истории ваших розыгрышей.",
+    "mn": "Таны сугалааны түүхийг ачаалж байна."
   },
   "m312f30447683": {
     "ja": "応募履歴を読み込めませんでした。",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "ไม่สามารถโหลดประวัติการจับรางวัลของคุณได้",
     "pt": "Não foi possível carregar seu histórico de sorteios.",
     "fr": "Impossible de charger votre historique de tirages au sort.",
-    ru: "Нам не удалось загрузить историю ваших розыгрышей."
-
+    ru: "Нам не удалось загрузить историю ваших розыгрышей.",
+    "mn": "Таны сугалааны түүхийг ачаалж чадсангүй."
   },
   "m31e34298bff8": {
     "ja": "しばらくしてからもう一度確認してください。照会に失敗しても選外になったとは限りません。",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "โปรดลองอีกครั้งในอีกสักครู่ การส่งคำขอล้มเหลวไม่ได้หมายความว่าคุณไม่ได้รับเลือก",
     "pt": "Tente verificar novamente em instantes. Uma solicitação que falhou não significa que você não foi selecionado.",
     "fr": "Réessayez dans quelques instants. L’échec d’une requête ne signifie pas que vous n’avez pas été sélectionné.",
-    ru: "Попробуйте еще раз чуть позже. Неудачная заявка не означает, что вас не выбрали."
-
+    ru: "Попробуйте еще раз чуть позже. Неудачная заявка не означает, что вас не выбрали.",
+    "mn": "Түр хүлээгээд дахин оролдоно уу. Хүсэлт амжилтгүй болсон нь таныг сонгогдоогүй гэсэн үг биш."
   },
   "md2d596f0852b": {
     "ja": "もう一度確認",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "ตรวจสอบอีกครั้ง",
     "pt": "Verificar novamente",
     "fr": "Vérifier à nouveau",
-    ru: "Проверьте еще раз."
-
+    ru: "Проверьте еще раз.",
+    "mn": "Дахин шалгах"
   },
   "m86d5ed79af68": {
     "ja": "応募履歴はまだありません",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "ยังไม่มีรายการเข้าร่วมจับรางวัล",
     "pt": "Você ainda não participou de nenhum sorteio",
     "fr": "Aucune participation à un tirage pour le moment",
-    ru: "Пока нет заявок на участие в лотерее."
-
+    ru: "Пока нет заявок на участие в лотерее.",
+    "mn": "Сугалааны оролцоо хараахан алга"
   },
   "m586b60f427f0": {
     "ja": "応募券を使用すると、結果と受取状況がここに表示されます。",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "หลังใช้ตั๋วจับรางวัล ผลและสถานะการรับของรางวัลจะแสดงที่นี่",
     "pt": "Depois que você usar os bilhetes de sorteio, os resultados e o status de recebimento aparecerão aqui.",
     "fr": "Après avoir utilisé des tickets de tirage, les résultats et le statut de retrait apparaîtront ici.",
-    ru: "После использования лотерейных билетов результаты и статус получения появятся здесь."
-
+    ru: "После использования лотерейных билетов результаты и статус получения появятся здесь.",
+    "mn": "Сугалааны тасалбар ашигласны дараа үр дүн болон авах төлөв энд харагдана."
   },
   "m6241311366fe": {
     "ja": "抽選を見る",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "ดูรายการจับรางวัล",
     "pt": "Ver sorteios",
     "fr": "Parcourir les tirages au sort",
-    ru: "Просмотрите розыгрыши"
-
+    ru: "Просмотрите розыгрыши",
+    "mn": "Сугалаануудыг үзэх"
   },
   "m43e37be1dcda": {
     "ja": "ログインして応募履歴を見る",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อดูประวัติการจับรางวัล",
     "pt": "Entre para ver o histórico de sorteios",
     "fr": "Connectez-vous pour voir l’historique des tirages",
-    ru: "Войдите в систему, чтобы просмотреть историю розыгрышей."
-
+    ru: "Войдите в систему, чтобы просмотреть историю розыгрышей.",
+    "mn": "Сугалааны түүхээ харахын тулд нэвтрэх"
   },
   "m8724421a50f0": {
     "ja": "以前の応募履歴をさらに読み込む",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "โหลดรายการก่อนหน้า",
     "pt": "Carregar participações anteriores",
     "fr": "Charger les participations précédentes",
-    ru: "Загрузить предыдущие записи"
-
+    ru: "Загрузить предыдущие записи",
+    "mn": "Өмнөх оролцоог ачаалах"
   },
   "mb9c524bceae4": {
     "ja": "以前の応募履歴を読み込めませんでした。",
@@ -154,7 +154,7 @@ export const messages = {
     "th": "ไม่สามารถโหลดรายการก่อนหน้าได้",
     "pt": "Não foi possível carregar as participações anteriores.",
     "fr": "Impossible de charger les participations précédentes.",
-    ru: "Нам не удалось загрузить предыдущие записи."
-
+    ru: "Нам не удалось загрузить предыдущие записи.",
+    "mn": "Өмнөх оролцоог ачаалж чадсангүй."
   }
 } satisfies Record<string, TranslatedMessage>;

@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "กลับไปที่ LIVE",
     "pt": "Voltar à LIVE",
     "fr": "Retour au LIVE",
-    ru: "Назад к LIVE"
-
+    ru: "Назад к LIVE",
+    "mn": "LIVE руу буцах"
   },
   "m25d053f465c8": {
     "ja": "参加状況を確認中です。",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "กำลังตรวจสอบการเข้าร่วม",
     "pt": "Verificando a participação.",
     "fr": "Vérification de la participation.",
-    ru: "Проверка участия."
-
+    ru: "Проверка участия.",
+    "mn": "Оролцоог шалгаж байна."
   },
   "m9e1272e7e694": {
     "ja": "LIVEミッション",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "ภารกิจ LIVE",
     "pt": "Missões da LIVE",
     "fr": "Missions du LIVE",
-    ru: "Миссии LIVE"
-
+    ru: "Миссии LIVE",
+    "mn": "LIVE даалгавар"
   },
   "mb3747fde918f": {
     "ja": "ログインして参加",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบเพื่อเข้าร่วม",
     "pt": "Entre para participar",
     "fr": "Connectez-vous pour participer",
-    ru: "Войдите, чтобы присоединиться."
-
+    ru: "Войдите, чтобы присоединиться.",
+    "mn": "Нэгдэхийн тулд нэвтрэх"
   },
   "maef244b8cb1d": {
     "ja": "LIVE参加",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "การเข้าร่วม LIVE",
     "pt": "Participação na LIVE",
     "fr": "Participation au LIVE",
-    ru: "участие LIVE"
-
+    ru: "участие LIVE",
+    "mn": "LIVE оролцоо"
   },
   "m33fa9338bae8": {
     "ja": "ミッション",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "ภารกิจ",
     "pt": "Missões",
     "fr": "Missions",
-    ru: "Миссии"
-
+    ru: "Миссии",
+    "mn": "Даалгаврууд"
   },
   "mcabe043759ae": {
     "ja": "ミッションを読み込み中です。",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "กำลังโหลดภารกิจ",
     "pt": "Carregando missões.",
     "fr": "Chargement des missions.",
-    ru: "Загрузка заданий."
-
+    ru: "Загрузка заданий.",
+    "mn": "Даалгавруудыг ачаалж байна."
   },
   "mddfe2c1fc9f7": {
     "ja": "ミッションを読み込めませんでした。",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "โหลดภารกิจไม่ได้",
     "pt": "Não foi possível carregar as missões.",
     "fr": "Impossible de charger les missions.",
-    ru: "Не удалось загрузить миссии."
-
+    ru: "Не удалось загрузить миссии.",
+    "mn": "Даалгавруудыг ачаалж чадсангүй."
   },
   "m323140c34cfd": {
     "ja": "もう一度試す",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m5a132c3337b9": {
     "ja": "現在参加できるミッションはありません。",
@@ -129,8 +129,8 @@ const messagesSource = {
     "th": "ขณะนี้ไม่มีภารกิจให้เข้าร่วม",
     "pt": "Nenhuma missão está disponível no momento.",
     "fr": "Aucune mission n’est disponible pour le moment.",
-    ru: "В данный момент нет доступных заданий."
-
+    ru: "В данный момент нет доступных заданий.",
+    "mn": "Одоогоор боломжтой даалгавар алга."
   },
   "m4ea9a49f362b": {
     "ja": "提出中…",
@@ -142,8 +142,8 @@ const messagesSource = {
     "th": "กำลังส่ง…",
     "pt": "Enviando…",
     "fr": "Envoi en cours…",
-    ru: "Отправка…"
-
+    ru: "Отправка…",
+    "mn": "Илгээж байна…"
   },
   "m4c70b81bb0c3": {
     "ja": "完了",
@@ -155,8 +155,8 @@ const messagesSource = {
     "th": "เสร็จสมบูรณ์",
     "pt": "Concluída",
     "fr": "Terminé",
-    ru: "Завершенный"
-
+    ru: "Завершенный",
+    "mn": "Биелсэн"
   },
   "me1b43e38ddba": {
     "ja": "ミッションを完了",
@@ -168,8 +168,8 @@ const messagesSource = {
     "th": "ทำภารกิจให้เสร็จ",
     "pt": "Concluir missão",
     "fr": "Terminer la mission",
-    ru: "Выполнить миссию"
-
+    ru: "Выполнить миссию",
+    "mn": "Даалгаврыг дуусгах"
   },
   "m69b94777d35b": {
     "ja": "ミッションを完了しました。報酬とスタンプを記録しました。",
@@ -181,8 +181,8 @@ const messagesSource = {
     "th": "ภารกิจเสร็จสมบูรณ์ รางวัลและ ตราประทับ ของคุณได้รับการบันทึกแล้ว",
     "pt": "Missão concluída. Suas recompensas e seu carimbo foram registrados.",
     "fr": "Mission terminée. Vos récompenses et votre tampon ont été enregistrés.",
-    ru: "Миссия выполнена. Ваши награды и Stamp зарегистрированы."
-
+    ru: "Миссия выполнена. Ваши награды и Stamp зарегистрированы.",
+    "mn": "Даалгавар биелэв. Таны шагнал болон Тамга бүртгэгдлээ."
   },
   "m7e12c8224787": {
     "ja": "ミッションを完了できませんでした。もう一度お試しください。",
@@ -194,8 +194,8 @@ const messagesSource = {
     "th": "ทำภารกิจให้เสร็จไม่ได้ โปรดลองอีกครั้ง",
     "pt": "Não foi possível concluir a missão. Tente novamente.",
     "fr": "Impossible de terminer la mission. Réessayez.",
-    ru: "Задание не удалось выполнить. Пожалуйста, попробуйте еще раз."
-
+    ru: "Задание не удалось выполнить. Пожалуйста, попробуйте еще раз.",
+    "mn": "Даалгаврыг дуусгаж чадсангүй. Дахин оролдоно уу."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

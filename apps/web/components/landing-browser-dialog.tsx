@@ -17,7 +17,7 @@ import styles from "./landing-browser-dialog.module.css";
 // [open in browser, app-menu steps, copy address, continue here (close), open in {b}, copied]
 const copy: Record<AppLocale, [string,string,string,string,string,string]> = {
   ko:["브라우저에서 열기","오른쪽 위 ··· 또는 공유 메뉴에서 브라우저로 열기를 선택해 주세요.","주소 복사","그냥 여기서 계속","{b}에서 열기","복사했어요"],
-  get mn() { return this.en; },
+  mn: ["Хөтчөөр нээх","··· эсвэл Хуваалцах дээр дарж, хөтчөөрөө нээнэ үү.","Хаяг хуулах","Эндээс үргэлжлүүлэх","{b}-ээр нээх","Хуулсан"],
   en:["Open in browser","Tap ··· or Share, then open in your browser.","Copy address","Continue here","Open in {b}","Copied"],
   ja:["ブラウザで開く","··· または共有からブラウザで開いてください。","アドレスをコピー","ここで続ける","{b}で開く","コピーしました"],
   "zh-Hans":["在浏览器中打开","点按 ··· 或分享，然后选择在浏览器中打开。","复制地址","在这里继续","在 {b} 中打开","已复制"],

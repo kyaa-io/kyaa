@@ -11,8 +11,8 @@ export const messages = {
     "th": "หน้าหลัก kyaa",
     "pt": "Início da kyaa",
     "fr": "Accueil kyaa",
-    ru: "kyaa дом"
-
+    ru: "kyaa дом",
+    "mn": "kyaa нүүр"
   },
   "m7cecac15d1c8": {
     "ja": "言語",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ภาษา",
     "pt": "Idioma",
     "fr": "Langue",
-    ru: "Язык"
-
+    ru: "Язык",
+    "mn": "Хэл"
   },
   "m4fd20ce2ec5e": {
     "ja": "{0}のファン認証で使用する表示名を選択してください。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "เลือกชื่อที่แสดงสำหรับการยืนยันแฟนคลับ {0}",
     "pt": "Escolha um nome de exibição para sua verificação de fã de {0}.",
     "fr": "Choisissez un nom d’affichage pour votre vérification de fan de {0}.",
-    ru: "Выберите отображаемое имя для подтверждения статуса фаната {0}."
-
+    ru: "Выберите отображаемое имя для подтверждения статуса фаната {0}.",
+    "mn": "{0}-ийн фэн баталгаажуулалтад ашиглах харагдах нэрээ сонгоно уу."
   },
   "m77a8433b4b98": {
     "ja": "発行前のFan Passportプレビュー",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "ตัวอย่าง Fan Passport ก่อนออกให้",
     "pt": "Prévia do Fan Passport antes da emissão",
     "fr": "Aperçu du Fan Passport avant émission",
-    ru: "Предварительный просмотр Fan Passport перед выпуском"
-
+    ru: "Предварительный просмотр Fan Passport перед выпуском",
+    "mn": "Олгохын өмнөх Fan Passport-ын урьдчилан харалт"
   },
   "m8968f5dd8d60": {
     "ja": "kyaaで使用する表示名を選択してください。",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "เลือกชื่อที่จะแสดงบน kyaa",
     "pt": "Escolha o nome de exibição que usará na kyaa.",
     "fr": "Choisissez le nom d’affichage que vous utiliserez sur kyaa.",
-    ru: "Выберите отображаемое имя, которое вы будете использовать для kyaa."
-
+    ru: "Выберите отображаемое имя, которое вы будете использовать для kyaa.",
+    "mn": "kyaa дээр ашиглах харагдах нэрээ сонгоно уу."
   },
   "m45b828d21678": {
     "ja": "プロフィール設定 · 1 / 1",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "ตั้งค่าโปรไฟล์ · 1 / 1",
     "pt": "Configuração do perfil · 1 / 1",
     "fr": "Configuration du profil · 1 / 1",
-    ru: "Настройка профиля · 1 / 1"
-
+    ru: "Настройка профиля · 1 / 1",
+    "mn": "Профайл тохируулах · 1 / 1"
   },
   "m7d12545de2ff": {
     "ja": "ファン認証",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "การยืนยันแฟนคลับ",
     "pt": "Verificação de fã",
     "fr": "Vérification de fan",
-    ru: "Проверка фанатов"
-
+    ru: "Проверка фанатов",
+    "mn": "Фэн баталгаажуулалт"
   },
   "m740212594afd": {
     "ja": "発行待ち",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "รอออกให้",
     "pt": "Emissão pendente",
     "fr": "Émission en attente",
-    ru: "Ожидается выпуск"
-
+    ru: "Ожидается выпуск",
+    "mn": "Олгоход хүлээгдэж байна"
   },
   "m1ccddaaa7c9b": {
     "ja": "公開名",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "ชื่อสาธารณะ",
     "pt": "Nome público",
     "fr": "Nom public",
-    ru: "Общественное имя"
-
+    ru: "Общественное имя",
+    "mn": "Нийтэд харагдах нэр"
   },
   "mf3186babb5fc": {
     "ja": "表示名",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "ชื่อที่แสดง",
     "pt": "Nome de exibição",
     "fr": "Nom d’affichage",
-    ru: "Отображаемое имя"
-
+    ru: "Отображаемое имя",
+    "mn": "Харагдах нэр"
   },
   "mcb25408c796c": {
     "ja": "ファン認証後に発行",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "ออกให้หลังยืนยันแฟนคลับ",
     "pt": "Emitido após a verificação de fã",
     "fr": "Émis après la vérification de fan",
-    ru: "Выпущено после проверки фанатами."
-
+    ru: "Выпущено после проверки фанатами.",
+    "mn": "Фэн баталгаажуулалтын дараа олгоно"
   },
   "m1f43225c3b92": {
     "ja": "表示名",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ชื่อที่แสดง",
     "pt": "Nome de exibição",
     "fr": "Nom d’affichage",
-    ru: "Отображаемое имя"
-
+    ru: "Отображаемое имя",
+    "mn": "Харагдах нэр"
   },
   "mf735427be4fd": {
     "ja": "{0}/32文字",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "{0}/32 อักขระ",
     "pt": "{0}/32 caracteres",
     "fr": "{0}/32 caractères",
-    ru: "{0} /32 символа"
-
+    ru: "{0} /32 символа",
+    "mn": "{0}/32 тэмдэгт"
   },
   "m3a4bd2a82e85": {
     "ja": "表示名を保存",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "บันทึกชื่อที่แสดง",
     "pt": "Salvar nome de exibição",
     "fr": "Enregistrer le nom d’affichage",
-    ru: "Сохранить отображаемое имя"
-
+    ru: "Сохранить отображаемое имя",
+    "mn": "Харагдах нэрийг хадгалах"
   },
   "m8ce7631a645d": {
     "ja": "保存中…",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "กำลังบันทึก…",
     "pt": "Salvando…",
     "fr": "Enregistrement…",
-    ru: "Сохранение…"
-
+    ru: "Сохранение…",
+    "mn": "Хадгалж байна…"
   },
   "m66fa547b695c": {
     "ja": "保存しました",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "บันทึกแล้ว",
     "pt": "Salvo",
     "fr": "Enregistré",
-    ru: "Сохранено"
-
+    ru: "Сохранено",
+    "mn": "Хадгалсан"
   },
   "me581e7288bd2": {
     "ja": "戻る",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "ย้อนกลับ",
     "pt": "Voltar",
     "fr": "Retour",
-    ru: "Возвращаться"
-
+    ru: "Возвращаться",
+    "mn": "Буцах"
   },
   "m613e3cef5528": {
     "ja": "プロフィールを確認中です。",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "กำลังตรวจสอบโปรไฟล์",
     "pt": "Verificando seu perfil.",
     "fr": "Vérification de votre profil.",
-    ru: "Проверяем ваш профиль."
-
+    ru: "Проверяем ваш профиль.",
+    "mn": "Таны профайлыг шалгаж байна."
   },
   "m2e3215a8f372": {
     "ja": "この表示名は使用されています。別の名前をお試しください。",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "ชื่อที่แสดงนี้มีผู้ใช้แล้ว ลองชื่ออื่น",
     "pt": "Este nome de exibição já está em uso. Tente outro.",
     "fr": "Ce nom d’affichage est déjà utilisé. Essayez-en un autre.",
-    ru: "Это имя пользователя уже занято. Попробуйте другое."
-
+    ru: "Это имя пользователя уже занято. Попробуйте другое.",
+    "mn": "Энэ харагдах нэр аль хэдийн авагдсан. Өөр нэр оролдоно уу."
   },
   "mb55fe0064f9f": {
     "ja": "この表示名には使用できない語句が含まれています。別の名前をお試しください。",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "ชื่อที่แสดงนี้มีคำที่จำกัด ลองชื่ออื่น",
     "pt": "Este nome de exibição contém um termo restrito. Tente outro.",
     "fr": "Ce nom d’affichage contient un terme interdit. Essayez-en un autre.",
-    ru: "Это отображаемое имя содержит запрещенный термин. Попробуйте другое."
-
+    ru: "Это отображаемое имя содержит запрещенный термин. Попробуйте другое.",
+    "mn": "Энэ харагдах нэрэнд хориотой үг байна. Өөр нэр оролдоно уу."
   },
   "ma2d1a9ec33e4": {
     "ja": "表示名の長さと文字を確認してください。",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "ตรวจสอบความยาวและอักขระของชื่อที่แสดง",
     "pt": "Confira o tamanho e os caracteres do nome de exibição.",
     "fr": "Vérifiez la longueur et les caractères du nom d’affichage.",
-    ru: "Проверьте длину и количество символов в отображаемом имени."
-
+    ru: "Проверьте длину и количество символов в отображаемом имени.",
+    "mn": "Харагдах нэрийн урт болон тэмдэгтүүдийг шалгана уу."
   },
   "mc3ef2f0c72ce": {
     "ja": "保存できませんでした。表示名はそのまま残っているため、もう一度お試しいただけます。",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "บันทึกไม่ได้ ชื่อที่แสดงยังอยู่ที่นี่เพื่อให้ลองอีกครั้ง",
     "pt": "Não foi possível salvar. Seu nome de exibição continua aqui para você tentar novamente.",
     "fr": "Impossible de l’enregistrer. Votre nom d’affichage est toujours présent pour vous permettre de réessayer.",
-    ru: "Нам не удалось сохранить. Ваше отображаемое имя по-прежнему здесь, поэтому вы можете попробовать еще раз."
-
+    ru: "Нам не удалось сохранить. Ваше отображаемое имя по-прежнему здесь, поэтому вы можете попробовать еще раз.",
+    "mn": "Хадгалж чадсангүй. Таны харагдах нэр хэвээр байгаа тул дахин оролдож болно."
   },
   "m526720e6b622": {
     "ja": "表示名の設定を続けるにはログインしてください。",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "ลงชื่อเข้าใช้เพื่อดำเนินการตั้งชื่อที่แสดงต่อ",
     "pt": "Entre para continuar configurando seu nome de exibição.",
     "fr": "Connectez-vous pour poursuivre la configuration de votre nom d’affichage.",
-    ru: "Войдите в систему, чтобы продолжить настройку отображаемого имени."
-
+    ru: "Войдите в систему, чтобы продолжить настройку отображаемого имени.",
+    "mn": "Харагдах нэрээ тохируулахаа үргэлжлүүлэхийн тулд нэвтэрнэ үү."
   },
   "m8f2df231a288": {
     "ja": "状況",
@@ -310,7 +310,7 @@ export const messages = {
     "th": "สถานะ",
     "pt": "Status",
     "fr": "État",
-    ru: "Статус"
-
+    ru: "Статус",
+    "mn": "Төлөв"
   }
 } satisfies Record<string, TranslatedMessage>;

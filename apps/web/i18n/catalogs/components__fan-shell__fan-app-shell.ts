@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "คนโปรด",
     "pt": "FAVORITOS",
     "fr": "FAVORIS",
-    ru: "ИЗБРАННОЕ"
-
+    ru: "ИЗБРАННОЕ",
+    "mn": "ДУРТАЙ ХҮМҮҮС"
   },
   "m8082d5c40271": {
     "ja": "ホーム",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "หน้าแรก",
     "pt": "Início",
     "fr": "Accueil",
-    ru: "Главная"
-
+    ru: "Главная",
+    "mn": "Нүүр"
   },
   "m7a1e6f7131e7": {
     "ja": "お気に入り",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "คนโปรด",
     "pt": "Favoritos",
     "fr": "Favoris",
-    ru: "Избранное"
-
+    ru: "Избранное",
+    "mn": "Дуртай хүмүүс"
   },
   "m84a200a175f6": {
     "ja": "kyaaホーム",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "หน้าแรก kyaa",
     "pt": "Início do kyaa",
     "fr": "Accueil kyaa",
-    ru: "kyaa дом"
-
+    ru: "kyaa дом",
+    "mn": "kyaa нүүр"
   },
   "m5cfebe367665": {
     "ja": "メインナビゲーション",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "การนำทางหลัก",
     "pt": "Navegação principal",
     "fr": "Navigation principale",
-    ru: "Основная навигация"
-
+    ru: "Основная навигация",
+    "mn": "Үндсэн навигаци"
   },
   "ma253a156003b": {
     "ja": "モバイルのメインナビゲーション",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "การนำทางหลักบนมือถือ",
     "pt": "Navegação principal móvel",
     "fr": "Navigation principale mobile",
-    ru: "Основная навигация для мобильных устройств"
-
+    ru: "Основная навигация для мобильных устройств",
+    "mn": "Гар утасны үндсэн навигаци"
   },
   "ma938d26ac3b9": {
     "ja": "本文へスキップ",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "ข้ามไปยังเนื้อหา",
     "pt": "Pular para o conteúdo",
     "fr": "Aller au contenu",
-    ru: "Перейти к содержимому"
-
+    ru: "Перейти к содержимому",
+    "mn": "Агуулга руу шилжих"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

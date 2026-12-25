@@ -11,8 +11,8 @@ export const messages = {
     "th": "หน้าแรก",
     "pt": "Início",
     "fr": "Accueil",
-    ru: "Главная"
-
+    ru: "Главная",
+    "mn": "Нүүр"
   },
   "m65f960dec334": {
     "ja": "セレブリティ",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ศิลปินและคนดัง",
     "pt": "Artistas",
     "fr": "Artistes",
-    ru: "Знаменитости"
-
+    ru: "Знаменитости",
+    "mn": "Алдартнууд"
   },
   "m654f233409cd": {
     "ja": "LIVE",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "LIVE",
     "pt": "Live",
     "fr": "Live",
-    ru: "Жить"
-
+    ru: "Жить",
+    "mn": "LIVE"
   },
   "m6d678b006abd": {
     "ja": "Passport",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "Passport",
     "pt": "Passports",
     "fr": "Passports",
-    ru: "Паспорта"
-
+    ru: "Паспорта",
+    "mn": "Passport-ууд"
   },
   "me35bb4693fe3": {
     "ja": "特典",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "สิทธิประโยชน์",
     "pt": "Benefícios",
     "fr": "Avantages",
-    ru: "Преимущества"
-
+    ru: "Преимущества",
+    "mn": "Урамшуулал"
   },
   "m1e429792156c": {
     "ja": "LIVE",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "LIVE",
     "pt": "Live",
     "fr": "Live",
-    ru: "Жить"
-
+    ru: "Жить",
+    "mn": "LIVE"
   },
   "m88aacc0cd24c": {
     "ja": "開催予定",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "เร็ว ๆ นี้",
     "pt": "EM BREVE",
     "fr": "À VENIR",
-    ru: "СКОРО"
-
+    ru: "СКОРО",
+    "mn": "УДАХГҮЙ"
   },
   "m3466a2c7285a": {
     "ja": "終了",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "สิ้นสุดแล้ว",
     "pt": "ENCERRADO",
     "fr": "TERMINÉ",
-    ru: "ЗАВЕРШЕНО"
-
+    ru: "ЗАВЕРШЕНО",
+    "mn": "ДУУССАН"
   },
   "m4ca93a54692e": {
     "ja": "中止",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "ยกเลิกแล้ว",
     "pt": "CANCELADO",
     "fr": "ANNULÉ",
-    ru: "ОТМЕНЕНО"
-
+    ru: "ОТМЕНЕНО",
+    "mn": "ЦУЦЛАГДСАН"
   },
   "mb1ddd098c43b": {
     "ja": "このLIVEについて",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "เกี่ยวกับ LIVE นี้",
     "pt": "Sobre este LIVE",
     "fr": "À propos de ce LIVE",
-    ru: "Об этом LIVE"
-
+    ru: "Об этом LIVE",
+    "mn": "Энэ LIVE-ийн тухай"
   },
   "ma1336a310e6a": {
     "ja": "参加方法",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "วิธีเข้าร่วม",
     "pt": "Como participar",
     "fr": "Comment participer",
-    ru: "Как присоединиться"
-
+    ru: "Как присоединиться",
+    "mn": "Хэрхэн оролцох вэ"
   },
   "m8ebaaf980ec3": {
     "ja": "LIVE特典",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "สิทธิประโยชน์จาก LIVE",
     "pt": "Benefício do LIVE",
     "fr": "Avantage du LIVE",
-    ru: "LIVE выгода"
-
+    ru: "LIVE выгода",
+    "mn": "LIVE урамшуулал"
   },
   "meb25155466c1": {
     "ja": "Fan Codeを入力",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "กรอก Fan Code",
     "pt": "Digitar Fan Code",
     "fr": "Saisir le Fan Code",
-    ru: "Ввести Fan Code"
-
+    ru: "Ввести Fan Code",
+    "mn": "Fan Code оруулах"
   },
   "m2b26660bd101": {
     "ja": "出席を認証",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "ยืนยันการเข้าร่วม",
     "pt": "Confirmar presença",
     "fr": "Confirmer ma présence",
-    ru: "Подтвердите присутствие"
-
+    ru: "Подтвердите присутствие",
+    "mn": "Ирцээ баталгаажуулах"
   },
   "m1b999fd86e9e": {
     "ja": "出席を確認中",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "กำลังตรวจสอบการเข้าร่วม",
     "pt": "Verificando presença",
     "fr": "Vérification de la présence",
-    ru: "Проверка посещаемости"
-
+    ru: "Проверка посещаемости",
+    "mn": "Ирцийг шалгаж байна"
   },
   "m651b2dba01e4": {
     "ja": "ログインして出席を認証",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อยืนยันการเข้าร่วม",
     "pt": "Entre para confirmar sua presença",
     "fr": "Connectez-vous pour confirmer votre présence",
-    ru: "Войдите в систему, чтобы подтвердить свое присутствие."
-
+    ru: "Войдите в систему, чтобы подтвердить свое присутствие.",
+    "mn": "Ирцээ баталгаажуулахын тулд нэвтрэх"
   },
   "m6d0df9f61ad7": {
     "ja": "参加する前にFan Passportを発行してください。",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "สร้าง Fan Passport ก่อนเข้าร่วม",
     "pt": "Crie um Fan Passport antes de participar.",
     "fr": "Créez un Fan Passport avant de participer.",
-    ru: "Перед присоединением создайте учетную запись Fan Passport."
-
+    ru: "Перед присоединением создайте учетную запись Fan Passport.",
+    "mn": "Нэгдэхийн өмнө Fan Passport үүсгэнэ үү."
   },
   "m9fcefc28009a": {
     "ja": "Fan Passportを取得",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "รับ Fan Passport",
     "pt": "Obter seu Fan Passport",
     "fr": "Obtenir votre Fan Passport",
-    ru: "Получить Fan Passport"
-
+    ru: "Получить Fan Passport",
+    "mn": "Fan Passport-оо аваарай"
   },
   "m40fd2887086a": {
     "ja": "Fan CodeはLIVE開始後に入力できます。",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "กรอก Fan Code ได้เมื่อ LIVE เริ่มแล้ว",
     "pt": "Você poderá digitar o Fan Code quando o LIVE começar.",
     "fr": "Vous pourrez saisir le Fan Code au début du LIVE.",
-    ru: "Fan Code можно будет ввести после начала LIVE."
-
+    ru: "Fan Code можно будет ввести после начала LIVE.",
+    "mn": "LIVE эхэлсний дараа Fan Code-оо оруулж болно."
   },
   "m2f36c598a89a": {
     "ja": "出席認証はまだ始まっていません。",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "ยังไม่เปิดให้ยืนยันการเข้าร่วม",
     "pt": "A confirmação de presença ainda não está aberta.",
     "fr": "La vérification de présence n’est pas encore ouverte.",
-    ru: "Подтверждение присутствия пока недоступно."
-
+    ru: "Подтверждение присутствия пока недоступно.",
+    "mn": "Ирц баталгаажуулах хараахан нээгдээгүй байна."
   },
   "m32ac8b3bd164": {
     "ja": "出席認証は終了しました。",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "หมดเวลายืนยันการเข้าร่วมแล้ว",
     "pt": "A confirmação de presença foi encerrada.",
     "fr": "La vérification de présence est terminée.",
-    ru: "Проверка посещаемости завершена."
-
+    ru: "Проверка посещаемости завершена.",
+    "mn": "Ирц баталгаажуулах хугацаа дууссан."
   },
   "ma7c4c439c371": {
     "ja": "そのFan Codeは無効です。LIVE中に公開されたコードを確認してください。",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "Fan Code นี้ไม่ถูกต้อง โปรดตรวจสอบรหัสที่แชร์ระหว่าง LIVE",
     "pt": "Esse Fan Code não é válido. Confira o código divulgado durante o LIVE.",
     "fr": "Ce Fan Code n’est pas valide. Vérifiez le code communiqué pendant le LIVE.",
-    ru: "Неверный Fan Code. Проверьте код, показанный во время LIVE."
-
+    ru: "Неверный Fan Code. Проверьте код, показанный во время LIVE.",
+    "mn": "Тэр Fan Code буруу байна. LIVE-ийн үеэр хуваалцсан кодыг шалгана уу."
   },
   "mece0c12b48a1": {
     "ja": "英数字を4文字以上入力してください。",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "กรอกตัวอักษรหรือตัวเลขอย่างน้อย 4 ตัว",
     "pt": "Digite pelo menos 4 letras ou números.",
     "fr": "Saisissez au moins 4 lettres ou chiffres.",
-    ru: "Введите не менее 4 букв или цифр."
-
+    ru: "Введите не менее 4 букв или цифр.",
+    "mn": "Дор хаяж 4 үсэг эсвэл тоо оруулна уу."
   },
   "m121437ef0d9a": {
     "ja": "試行回数が多すぎます。{time}後にもう一度お試しください。",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "ลองหลายครั้งเกินไป โปรดลองอีกครั้งใน {time}",
     "pt": "Muitas tentativas. Tente novamente em {time}.",
     "fr": "Trop de tentatives. Réessayez dans {time}.",
-    ru: "Слишком много попыток. Попробуйте еще раз в {time} ."
-
+    ru: "Слишком много попыток. Попробуйте еще раз в {time} .",
+    "mn": "Хэт олон оролдлого хийсэн. {time}-ийн дараа дахин оролдоно уу."
   },
   "m900527bca355": {
     "ja": "現在、出席を認証できません。しばらくしてからもう一度お試しください。",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "ขณะนี้ยังยืนยันการเข้าร่วมไม่ได้ โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Não é possível confirmar sua presença agora. Tente novamente em instantes.",
     "fr": "Impossible de confirmer votre présence pour le moment. Réessayez dans quelques instants.",
-    ru: "Подтверждение присутствия в данный момент невозможно. Попробуйте позже."
-
+    ru: "Подтверждение присутствия в данный момент невозможно. Попробуйте позже.",
+    "mn": "Одоогоор ирцийг баталгаажуулах боломжгүй. Түр хүлээгээд дахин оролдоно уу."
   },
   "mc6dfac436e41": {
     "ja": "Passportはまだ準備中です。しばらくしてからもう一度お試しください。",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "Passport ยังอยู่ระหว่างจัดเตรียม โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Seu Passport ainda está sendo preparado. Tente novamente em instantes.",
     "fr": "Votre Passport est encore en préparation. Réessayez dans quelques instants.",
-    ru: "Ваш Passport находится в стадии подготовки. Попробуйте еще раз чуть позже."
-
+    ru: "Ваш Passport находится в стадии подготовки. Попробуйте еще раз чуть позже.",
+    "mn": "Таны Passport бэлэн болж байна. Түр хүлээгээд дахин оролдоно уу."
   },
   "md5369fc54b47": {
     "ja": "ログインの有効期限が切れました。もう一度ログインしてください。",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "เซสชันการเข้าสู่ระบบหมดอายุ โปรดเข้าสู่ระบบอีกครั้ง",
     "pt": "Sua sessão expirou. Entre novamente.",
     "fr": "Votre session a expiré. Veuillez vous reconnecter.",
-    ru: "Срок действия вашей учетной записи истек. Пожалуйста, войдите снова."
-
+    ru: "Срок действия вашей учетной записи истек. Пожалуйста, войдите снова.",
+    "mn": "Таны нэвтрэлтийн хугацаа дууссан. Дахин нэвтэрнэ үү."
   },
   "m766685d13f3a": {
     "ja": "LIVEの出席を記録しました",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "บันทึกการเข้าร่วม LIVE แล้ว",
     "pt": "Sua presença no LIVE foi registrada",
     "fr": "Votre présence au LIVE est enregistrée",
-    ru: "Ваше присутствие по адресу LIVE зафиксировано."
-
+    ru: "Ваше присутствие по адресу LIVE зафиксировано.",
+    "mn": "Таны LIVE ирц бүртгэгдлээ"
   },
   "mbb8252b2f1ce": {
     "ja": "Attendance スタンプ、Fan Score +3、抽選券2枚を獲得しました。",
@@ -375,8 +375,8 @@ export const messages = {
     "th": "ได้รับ Attendance ตราประทับ, Fan Score +3 และบัตรจับรางวัล 2 ใบ",
     "pt": "Você ganhou um carimbo de presença, +3 Fan Score e 2 tickets de sorteio.",
     "fr": "Vous avez reçu un tampon de présence, +3 Fan Score et 2 tickets de tirage au sort.",
-    ru: "Вы получили оценку «Посещаемость» Stamp, +3 балла по рейтингу фанатов и 2 лотерейных билета."
-
+    ru: "Вы получили оценку «Посещаемость» Stamp, +3 балла по рейтингу фанатов и 2 лотерейных билета.",
+    "mn": "Та Ирцийн Тамга, +3 Фэн оноо болон 2 сугалааны тасалбар авлаа."
   },
   "m0a2b03278908": {
     "ja": "完了済みの出席記録を取得しました。",
@@ -388,8 +388,8 @@ export const messages = {
     "th": "เรียกดูบันทึกการเข้าร่วมที่เสร็จสมบูรณ์แล้วอย่างปลอดภัย",
     "pt": "Seu registro de presença foi recuperado com segurança.",
     "fr": "Votre enregistrement de présence a bien été récupéré.",
-    ru: "Ваша заполненная таблица посещаемости была успешно получена."
-
+    ru: "Ваша заполненная таблица посещаемости была успешно получена.",
+    "mn": "Таны дууссан ирцийн бүртгэлийг аюулгүй сэргээлээ."
   },
   "md07b6a5fbdf5": {
     "ja": "アンケートに回答して次のスタンプを獲得",
@@ -401,8 +401,8 @@ export const messages = {
     "th": "ทำแบบสำรวจเพื่อรับ ตราประทับ ถัดไป",
     "pt": "Responda à pesquisa para receber seu próximo carimbo",
     "fr": "Répondez au questionnaire pour obtenir votre prochain tampon",
-    ru: "Пройдите опрос для получения следующего Stamp"
-
+    ru: "Пройдите опрос для получения следующего Stamp",
+    "mn": "Дараагийн Тамгаа авахын тулд судалгаанд оролцоорой"
   },
   "mcc382dc90935": {
     "ja": "予約",
@@ -414,8 +414,8 @@ export const messages = {
     "th": "จอง",
     "pt": "Reservar",
     "fr": "Réserver",
-    ru: "Бронировать"
-
+    ru: "Бронировать",
+    "mn": "Захиалах"
   },
   "m40df16e2ff9f": {
     "ja": "LIVEを視聴",
@@ -427,8 +427,8 @@ export const messages = {
     "th": "รับชม LIVE",
     "pt": "Assistir ao LIVE",
     "fr": "Regarder le LIVE",
-    ru: "Смотрите LIVE"
-
+    ru: "Смотрите LIVE",
+    "mn": "LIVE үзэх"
   },
   "m3e2bfb186511": {
     "ja": "アンケート",
@@ -440,8 +440,8 @@ export const messages = {
     "th": "แบบสำรวจ",
     "pt": "Pesquisa",
     "fr": "Questionnaire",
-    ru: "Опрос"
-
+    ru: "Опрос",
+    "mn": "Судалгаа"
   },
   "md776b8250cdb": {
     "ja": "まもなく予約開始",
@@ -453,8 +453,8 @@ export const messages = {
     "th": "ใกล้เปิดให้จอง",
     "pt": "As reservas abrem em breve",
     "fr": "Les réservations ouvrent bientôt",
-    ru: "Бронирование скоро откроется."
-
+    ru: "Бронирование скоро откроется.",
+    "mn": "Захиалга удахгүй нээгдэнэ"
   },
   "m41236d922737": {
     "ja": "ログイン",
@@ -466,8 +466,8 @@ export const messages = {
     "th": "เข้าสู่ระบบ",
     "pt": "Entrar",
     "fr": "Se connecter",
-    ru: "Войти"
-
+    ru: "Войти",
+    "mn": "Нэвтрэх"
   },
   "mf5b015e274d6": {
     "ja": "ファン認証",
@@ -479,8 +479,8 @@ export const messages = {
     "th": "ยืนยันสถานะแฟนคลับ",
     "pt": "Verificar status de fã",
     "fr": "Confirmer mon statut de fan",
-    ru: "Подтвердить статус фаната"
-
+    ru: "Подтвердить статус фаната",
+    "mn": "Фэн болохоо баталгаажуулах"
   },
   "m05c4082bfd19": {
     "ja": "参加枠を予約",
@@ -492,8 +492,8 @@ export const messages = {
     "th": "จองที่",
     "pt": "Reservar uma vaga",
     "fr": "Réserver une place",
-    ru: "Забронируйте место"
-
+    ru: "Забронируйте место",
+    "mn": "Байр захиалах"
   },
   "meff374b24221": {
     "ja": "予約済み",
@@ -505,8 +505,8 @@ export const messages = {
     "th": "จองแล้ว",
     "pt": "Reservado",
     "fr": "Réservé",
-    ru: "Сдержанный"
-
+    ru: "Сдержанный",
+    "mn": "Захиалсан"
   },
   "m4ec04bfc003e": {
     "ja": "LIVEを視聴",
@@ -518,8 +518,8 @@ export const messages = {
     "th": "รับชม LIVE",
     "pt": "Assistir ao LIVE",
     "fr": "Regarder le LIVE",
-    ru: "Смотрите LIVE"
-
+    ru: "Смотрите LIVE",
+    "mn": "LIVE үзэх"
   },
   "m3c8ab4296007": {
     "ja": "予約受付終了",
@@ -531,8 +531,8 @@ export const messages = {
     "th": "ปิดรับจองแล้ว",
     "pt": "Reservas encerradas",
     "fr": "Réservations closes",
-    ru: "Бронирование закрыто"
-
+    ru: "Бронирование закрыто",
+    "mn": "Захиалга хаагдсан"
   },
   "m0f5db351cee1": {
     "ja": "LIVE終了",
@@ -544,8 +544,8 @@ export const messages = {
     "th": "LIVE สิ้นสุดแล้ว",
     "pt": "LIVE encerrado",
     "fr": "LIVE terminé",
-    ru: "LIVE завершился"
-
+    ru: "LIVE завершился",
+    "mn": "LIVE дууссан"
   },
   "m83708e51b816": {
     "ja": "LIVE中止",
@@ -557,8 +557,8 @@ export const messages = {
     "th": "LIVE ถูกยกเลิก",
     "pt": "LIVE cancelado",
     "fr": "LIVE annulé",
-    ru: "LIVE отменен"
-
+    ru: "LIVE отменен",
+    "mn": "LIVE цуцлагдсан"
   },
   "m941b88c1ccf4": {
     "ja": "このLIVEを予約するには、先にログインしてください。",
@@ -570,8 +570,8 @@ export const messages = {
     "th": "เข้าสู่ระบบก่อนเพื่อจอง LIVE นี้",
     "pt": "Entre na sua conta para reservar este LIVE.",
     "fr": "Connectez-vous pour réserver ce LIVE.",
-    ru: "Для бронирования этого товара LIVE сначала войдите в систему."
-
+    ru: "Для бронирования этого товара LIVE сначала войдите в систему.",
+    "mn": "Энэ LIVE-ийг захиалахын тулд эхлээд нэвтэрнэ үү."
   },
   "m21ef7db4e5f6": {
     "ja": "予約には{celebrity}のFan Passportが必要です。",
@@ -583,8 +583,8 @@ export const messages = {
     "th": "ต้องมี Fan Passport ของ {celebrity} เพื่อจอง",
     "pt": "É necessário ter um Fan Passport de {celebrity} para reservar.",
     "fr": "Un Fan Passport de {celebrity} est nécessaire pour réserver.",
-    ru: "Для бронирования нужен Fan Passport {celebrity}."
-
+    ru: "Для бронирования нужен Fan Passport {celebrity}.",
+    "mn": "Захиалахын тулд {celebrity}-ийн Fan Passport шаардлагатай."
   },
   "m3d248d578b9a": {
     "ja": "予約期間",
@@ -596,8 +596,8 @@ export const messages = {
     "th": "ช่วงเวลาจอง",
     "pt": "Período de reserva",
     "fr": "Période de réservation",
-    ru: "Период бронирования"
-
+    ru: "Период бронирования",
+    "mn": "Захиалгын хугацаа"
   },
   "m287b7301639d": {
     "ja": "LIVEスケジュール",
@@ -609,8 +609,8 @@ export const messages = {
     "th": "กำหนดการ LIVE",
     "pt": "Programação do LIVE",
     "fr": "Programme du LIVE",
-    ru: "Расписание LIVE"
-
+    ru: "Расписание LIVE",
+    "mn": "LIVE хуваарь"
   },
   "m91bb49d94bd2": {
     "ja": "KST（UTC+9）",
@@ -622,8 +622,8 @@ export const messages = {
     "th": "KST (UTC+9)",
     "pt": "KST (UTC+9)",
     "fr": "KST (UTC+9)",
-    ru: "КСТ (UTC+9)"
-
+    ru: "КСТ (UTC+9)",
+    "mn": "KST (UTC+9)"
   },
   "m4c92bece19c1": {
     "ja": "予約処理中",
@@ -635,8 +635,8 @@ export const messages = {
     "th": "กำลังจอง",
     "pt": "Reservando",
     "fr": "Réservation en cours",
-    ru: "Бронирование"
-
+    ru: "Бронирование",
+    "mn": "Захиалж байна"
   },
   "m13a8aafc96e0": {
     "ja": "予約を完了できませんでした。状態を確認して、もう一度お試しください。",
@@ -648,8 +648,8 @@ export const messages = {
     "th": "ดำเนินการจองไม่สำเร็จ โปรดตรวจสอบสถานะแล้วลองอีกครั้ง",
     "pt": "Não foi possível concluir sua reserva. Confira o status e tente novamente.",
     "fr": "Impossible de finaliser votre réservation. Vérifiez son état et réessayez.",
-    ru: "Нам не удалось завершить ваше бронирование. Проверьте статус и попробуйте снова."
-
+    ru: "Нам не удалось завершить ваше бронирование. Проверьте статус и попробуйте снова.",
+    "mn": "Таны захиалгыг дуусгаж чадсангүй. Төлвийг шалгаад дахин оролдоно уу."
   },
   "m3f4b8e66debc": {
     "ja": "予約結果をまだ確認できません。同じ予約リクエストをもう一度確認してください。",
@@ -661,8 +661,8 @@ export const messages = {
     "th": "ยังยืนยันผลการจองไม่ได้ โปรดตรวจสอบคำขอจองเดิมอีกครั้ง",
     "pt": "O resultado da reserva ainda não foi confirmado. Verifique novamente a mesma solicitação.",
     "fr": "Le résultat de la réservation n’est pas encore confirmé. Vérifiez à nouveau la même demande.",
-    ru: "Результат бронирования по-прежнему не подтвержден. Проверьте запрос на бронирование еще раз."
-
+    ru: "Результат бронирования по-прежнему не подтвержден. Проверьте запрос на бронирование еще раз.",
+    "mn": "Захиалгын үр дүн баталгаажаагүй байна. Яг ижил захиалгын хүсэлтийг дахин шалгана уу."
   },
   "m5712034aa50a": {
     "ja": "このLIVEを読み込めませんでした。",
@@ -674,8 +674,8 @@ export const messages = {
     "th": "โหลด LIVE นี้ไม่ได้",
     "pt": "Não foi possível carregar este LIVE.",
     "fr": "Impossible de charger ce LIVE.",
-    ru: "Нам не удалось загрузить LIVE."
-
+    ru: "Нам не удалось загрузить LIVE.",
+    "mn": "Энэ LIVE-ийг ачаалж чадсангүй."
   },
   "m1aa405edbd79": {
     "ja": "しばらくしてからもう一度試すか、LIVE一覧に戻ってください。",
@@ -687,8 +687,8 @@ export const messages = {
     "th": "โปรดลองอีกครั้งในอีกสักครู่หรือกลับไปยังรายการ LIVE ทั้งหมด",
     "pt": "Tente novamente em instantes ou volte para todos os LIVE.",
     "fr": "Réessayez dans quelques instants ou revenez à la liste des LIVE.",
-    ru: "Попробуйте еще раз чуть позже или вернитесь ко всем событиям LIVE."
-
+    ru: "Попробуйте еще раз чуть позже или вернитесь ко всем событиям LIVE.",
+    "mn": "Түр хүлээгээд дахин оролдох эсвэл бүх LIVE арга хэмжээ рүү буцна уу."
   },
   "mf5ea50c88080": {
     "ja": "このLIVEが見つかりませんでした。",
@@ -700,8 +700,8 @@ export const messages = {
     "th": "ไม่พบ LIVE นี้",
     "pt": "Este LIVE não foi encontrado.",
     "fr": "Ce LIVE est introuvable.",
-    ru: "Нам не удалось найти этот LIVE."
-
+    ru: "Нам не удалось найти этот LIVE.",
+    "mn": "Энэ LIVE олдсонгүй."
   },
   "mdcacf25fdf50": {
     "ja": "もう一度試す",
@@ -713,8 +713,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "mc71b211e885c": {
     "ja": "Googleカレンダーに追加",
@@ -726,8 +726,8 @@ export const messages = {
     "th": "เพิ่มใน Google Calendar",
     "pt": "Adicionar ao Google Agenda",
     "fr": "Ajouter à Google Agenda",
-    ru: "Добавить в календарь Google"
-
+    ru: "Добавить в календарь Google",
+    "mn": "Google Календарьт нэмэх"
   },
   "mded0357b3802": {
     "ja": "LIVEを視聴",
@@ -739,8 +739,8 @@ export const messages = {
     "th": "รับชม LIVE",
     "pt": "Assistir ao LIVE",
     "fr": "Regarder le LIVE",
-    ru: "Смотрите LIVE"
-
+    ru: "Смотрите LIVE",
+    "mn": "LIVE үзэх"
   },
   "m9238a958f6e8": {
     "ja": "新しいウィンドウ",
@@ -752,8 +752,8 @@ export const messages = {
     "th": "หน้าต่างใหม่",
     "pt": "nova janela",
     "fr": "nouvelle fenêtre",
-    ru: "новое окно"
-
+    ru: "новое окно",
+    "mn": "шинэ цонх"
   },
   "ma7c565f4498c": {
     "ja": "予約が完了しました",
@@ -765,8 +765,8 @@ export const messages = {
     "th": "จองเรียบร้อยแล้ว",
     "pt": "Sua reserva está confirmada",
     "fr": "Votre réservation est confirmée",
-    ru: "Ваше бронирование завершено."
-
+    ru: "Ваше бронирование завершено.",
+    "mn": "Таны захиалга дууслаа"
   },
   "mfe35df368010": {
     "ja": "Reservation スタンプ獲得",
@@ -778,8 +778,8 @@ export const messages = {
     "th": "ได้รับ Reservation ตราประทับ แล้ว",
     "pt": "Carimbo de reserva conquistado",
     "fr": "Tampon de réservation obtenu",
-    ru: "Бронирование Stamp получено"
-
+    ru: "Бронирование Stamp получено",
+    "mn": "Захиалгын Тамга авлаа"
   },
   "m771431ae3eef": {
     "ja": "閲覧を続ける",
@@ -791,8 +791,8 @@ export const messages = {
     "th": "ดูต่อ",
     "pt": "Continuar explorando",
     "fr": "Continuer la visite",
-    ru: "Продолжайте просмотр"
-
+    ru: "Продолжайте просмотр",
+    "mn": "Үргэлжлүүлэн үзэх"
   },
   "ma20662af635f": {
     "ja": "予約確認を閉じる",
@@ -804,8 +804,8 @@ export const messages = {
     "th": "ปิดการยืนยันการจอง",
     "pt": "Fechar confirmação de reserva",
     "fr": "Fermer la confirmation de réservation",
-    ru: "Закрыть подтверждение бронирования"
-
+    ru: "Закрыть подтверждение бронирования",
+    "mn": "Захиалгын баталгааг хаах"
   },
   "me66aaa7d8055": {
     "ja": "出席コード",
@@ -817,8 +817,8 @@ export const messages = {
     "th": "รหัสเข้าร่วม",
     "pt": "Código de presença",
     "fr": "Code de présence",
-    ru: "код посещаемости"
-
+    ru: "код посещаемости",
+    "mn": "Ирцийн код"
   },
   "m31c62ef02fb7": {
     "ja": "出席コードを入力",
@@ -830,8 +830,8 @@ export const messages = {
     "th": "กรอกรหัสเข้าร่วม",
     "pt": "Digitar código de presença",
     "fr": "Saisir le code de présence",
-    ru: "Введите код участника"
-
+    ru: "Введите код участника",
+    "mn": "Ирцийн кодоо оруулах"
   },
   "m078e71307773": {
     "ja": "LIVEが始まったら、配信中に共有された出席コードをここに入力してください。",
@@ -843,8 +843,8 @@ export const messages = {
     "th": "เมื่อ LIVE เริ่มแล้ว ให้กรอกรหัสเข้าร่วมที่แชร์ระหว่างการถ่ายทอดที่นี่",
     "pt": "Quando o LIVE começar, digite aqui o código divulgado durante a transmissão.",
     "fr": "Au début du LIVE, saisissez ici le code communiqué pendant la diffusion.",
-    ru: "После начала трансляции LIVE введите здесь код подтверждения присутствия, предоставленный во время трансляции."
-
+    ru: "После начала трансляции LIVE введите здесь код подтверждения присутствия, предоставленный во время трансляции.",
+    "mn": "LIVE эхэлмэгц нэвтрүүлгийн үеэр хуваалцсан ирцийн кодыг энд оруулна уу."
   },
   "m6c20955a60d8": {
     "ja": "その出席コードは無効です。LIVE中に共有されたコードを確認してください。",
@@ -856,8 +856,8 @@ export const messages = {
     "th": "รหัสเข้าร่วมนี้ไม่ถูกต้อง โปรดตรวจสอบรหัสที่แชร์ระหว่าง LIVE",
     "pt": "Esse código de presença não é válido. Confira o código divulgado durante o LIVE.",
     "fr": "Ce code de présence n’est pas valide. Vérifiez le code communiqué pendant le LIVE.",
-    ru: "Этот код подтверждения присутствия недействителен. Проверьте код, предоставленный во время регистрации LIVE."
-
+    ru: "Этот код подтверждения присутствия недействителен. Проверьте код, предоставленный во время регистрации LIVE.",
+    "mn": "Тэр ирцийн код буруу байна. LIVE-ийн үеэр хуваалцсан кодыг шалгана уу."
   },
   "mb60738bd2925": {
     "ja": "LIVEの出席が記録され、応募券を2枚獲得しました。",
@@ -869,8 +869,8 @@ export const messages = {
     "th": "บันทึกการเข้าร่วม LIVE แล้ว และได้รับบัตรจับรางวัล 2 ใบ",
     "pt": "Sua presença no LIVE foi registrada e você recebeu 2 tickets de sorteio.",
     "fr": "Votre présence au LIVE est enregistrée et vous avez reçu 2 tickets de tirage au sort.",
-    ru: "Ваше присутствие LIVE зафиксировано, и вы получили 2 лотерейных билета."
-
+    ru: "Ваше присутствие LIVE зафиксировано, и вы получили 2 лотерейных билета.",
+    "mn": "Таны LIVE ирц бүртгэгдэж, 2 сугалааны тасалбар авлаа."
   },
   "m1bbf967d6533": {
     "ja": "ファン認証",
@@ -882,8 +882,8 @@ export const messages = {
     "th": "การยืนยันแฟนคลับ",
     "pt": "Verificação de fã",
     "fr": "Vérification de fan",
-    ru: "Проверка фанатов"
-
+    ru: "Проверка фанатов",
+    "mn": "Фэн баталгаажуулалт"
   },
   "m0d651ff6594c": {
     "ja": "予約",
@@ -895,8 +895,8 @@ export const messages = {
     "th": "จอง LIVE",
     "pt": "Reservar",
     "fr": "Réserver",
-    ru: "Бронировать"
-
+    ru: "Бронировать",
+    "mn": "Захиалах"
   },
   "m6c2684807ecf": {
     "ja": "LIVE出席",
@@ -908,8 +908,8 @@ export const messages = {
     "th": "การเข้าร่วม LIVE",
     "pt": "Presença na LIVE",
     "fr": "Présence au LIVE",
-    ru: "LIVE посещаемость"
-
+    ru: "LIVE посещаемость",
+    "mn": "LIVE ирц"
   },
   "m327d547c4531": {
     "ja": "賞品抽選に応募",
@@ -921,8 +921,8 @@ export const messages = {
     "th": "เข้าร่วมจับรางวัล",
     "pt": "Participar do sorteio",
     "fr": "Participer au tirage au sort",
-    ru: "Примите участие в розыгрыше призов"
-
+    ru: "Примите участие в розыгрыше призов",
+    "mn": "Сугалаанд оролцох"
   },
   "m3214aef0a091": {
     "ja": "ifew Fan Passportを取得",
@@ -934,8 +934,8 @@ export const messages = {
     "th": "รับ Fan Passport ของ ifew",
     "pt": "Obter seu Fan Passport ifew",
     "fr": "Obtenir votre Fan Passport ifew",
-    ru: "Получить Fan Passport ifew"
-
+    ru: "Получить Fan Passport ifew",
+    "mn": "ifew Fan Passport-оо аваарай"
   },
   "mdd030a1bc56e": {
     "ja": "予定を保存。予約は任意です",
@@ -947,8 +947,8 @@ export const messages = {
     "th": "บันทึกกำหนดการ การจองเป็นทางเลือก",
     "pt": "Salve a data. A reserva é opcional",
     "fr": "Enregistrez la date. La réservation est facultative",
-    ru: "Сохраните расписание. Бронирование необязательно."
-
+    ru: "Сохраните расписание. Бронирование необязательно.",
+    "mn": "Хуваарийг хадгалаарай. Захиалга заавал биш"
   },
   "m5af701c505c4": {
     "ja": "配信中に公開された出席コードをkyaaで入力",
@@ -960,8 +960,8 @@ export const messages = {
     "th": "กรอกรหัสเข้าร่วมจากการถ่ายทอดบน kyaa",
     "pt": "Digite o código de presença da transmissão no kyaa",
     "fr": "Saisissez le code de présence du direct sur kyaa",
-    ru: "Введите код участника трансляции на kyaa"
-
+    ru: "Введите код участника трансляции на kyaa",
+    "mn": "Нэвтрүүлгийн ирцийн кодыг kyaa дээр оруулах"
   },
   "m26439d5fae3a": {
     "ja": "応募券を使ってBanksyチケット抽選に応募",
@@ -973,8 +973,8 @@ export const messages = {
     "th": "ใช้บัตรจับรางวัลเพื่อเข้าร่วมจับรางวัลบัตร Banksy",
     "pt": "Use seus tickets para concorrer a ingressos da exposição Banksy",
     "fr": "Utilisez vos tickets pour tenter de gagner des billets pour l’exposition Banksy",
-    ru: "Используйте свои лотерейные билеты, чтобы принять участие в розыгрыше билетов на выставку Бэнкси."
-
+    ru: "Используйте свои лотерейные билеты, чтобы принять участие в розыгрыше билетов на выставку Бэнкси.",
+    "mn": "Banksy-ийн тасалбарын сугалаанд сугалааны тасалбараараа оролцоорой"
   },
   "mc8cc08deb635": {
     "ja": "Banksyチケット抽選に応募",
@@ -986,8 +986,8 @@ export const messages = {
     "th": "เข้าร่วมจับรางวัลบัตร Banksy",
     "pt": "Participar do sorteio de ingressos Banksy",
     "fr": "Participer au tirage au sort de billets Banksy",
-    ru: "Примите участие в розыгрыше билетов Бэнкси."
-
+    ru: "Примите участие в розыгрыше билетов Бэнкси.",
+    "mn": "Banksy-ийн тасалбарын сугалаанд оролцох"
   },
   "m6590318357c5": {
     "ja": "当日",
@@ -999,8 +999,8 @@ export const messages = {
     "th": "วันเดียวกัน",
     "pt": "No mesmo dia",
     "fr": "Le même jour",
-    ru: "В тот же день"
-
+    ru: "В тот же день",
+    "mn": "Нэг өдөр"
   },
   "m9a9785e2a282": {
     "ja": "抽選券を使って、今すぐ希望の賞品に応募しましょう。",
@@ -1012,8 +1012,8 @@ export const messages = {
     "th": "ใช้บัตรจับรางวัลเพื่อร่วมลุ้นของรางวัลที่ต้องการตอนนี้",
     "pt": "Use seus tickets de sorteio para concorrer ao seu prêmio favorito agora.",
     "fr": "Utilisez vos tickets de tirage au sort pour tenter de gagner votre cadeau préféré dès maintenant.",
-    ru: "Используйте свои лотерейные билеты, чтобы принять участие в розыгрыше понравившегося вам приза."
-
+    ru: "Используйте свои лотерейные билеты, чтобы принять участие в розыгрыше понравившегося вам приза.",
+    "mn": "Сугалааны тасалбараараа дуртай шагналдаа одоо оролцоорой."
   },
   "m6c63d1136fe0": {
     "ja": "通知オン",
@@ -1025,8 +1025,8 @@ export const messages = {
     "th": "เปิดการแจ้งเตือนแล้ว",
     "pt": "Notificações ativadas",
     "fr": "Notifications activées",
-    ru: "Уведомления о"
-
+    ru: "Уведомления о",
+    "mn": "Мэдэгдэл асаалттай"
   },
   "m732876e33248": {
     "ja": "通知設定を再試行",
@@ -1038,8 +1038,8 @@ export const messages = {
     "th": "ลองตั้งค่าการแจ้งเตือนอีกครั้ง",
     "pt": "Tentar configurar notificações novamente",
     "fr": "Réessayer la configuration des notifications",
-    ru: "Повторная попытка настройки уведомлений"
-
+    ru: "Повторная попытка настройки уведомлений",
+    "mn": "Мэдэгдлийн тохиргоог дахин оролдох"
   },
   "m6dd41a8b1675": {
     "ja": "リマインダーを有効にする",
@@ -1051,8 +1051,8 @@ export const messages = {
     "th": "เปิดการแจ้งเตือน",
     "pt": "Ativar lembretes",
     "fr": "Activer les rappels",
-    ru: "Включить напоминания"
-
+    ru: "Включить напоминания",
+    "mn": "Сануулга идэвхжүүлэх"
   },
   "m85c4110aa1d8": {
     "ja": "ブラウザの設定で通知を許可してください。",
@@ -1064,8 +1064,8 @@ export const messages = {
     "th": "อนุญาตการแจ้งเตือนในการตั้งค่าเบราว์เซอร์",
     "pt": "Permita notificações nas configurações do navegador.",
     "fr": "Autorisez les notifications dans les paramètres du navigateur.",
-    ru: "Разрешите уведомления в настройках браузера."
-
+    ru: "Разрешите уведомления в настройках браузера.",
+    "mn": "Хөтчийн тохиргооноос мэдэгдлийг зөвшөөрнө үү."
   },
   "m4d9fb2fb6d1b": {
     "ja": "このブラウザはプッシュ通知に対応していません。",
@@ -1077,8 +1077,8 @@ export const messages = {
     "th": "เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือนแบบพุช",
     "pt": "Este navegador não aceita notificações push.",
     "fr": "Ce navigateur ne prend pas en charge les notifications push.",
-    ru: "Этот браузер не поддерживает push-уведомления."
-
+    ru: "Этот браузер не поддерживает push-уведомления.",
+    "mn": "Энэ хөтөч push мэдэгдлийг дэмждэггүй."
   },
   "m83d1bd7802c6": {
     "ja": "通知設定を保存できませんでした。もう一度お試しください。LIVEの予約は完了しています。",
@@ -1090,8 +1090,8 @@ export const messages = {
     "th": "บันทึกการตั้งค่าการแจ้งเตือนไม่ได้ โปรดลองอีกครั้ง การจอง LIVE เสร็จสมบูรณ์แล้ว",
     "pt": "Não foi possível salvar as configurações de notificação. Tente novamente. Sua reserva do LIVE está confirmada.",
     "fr": "Impossible d’enregistrer les paramètres de notification. Réessayez. Votre réservation du LIVE est confirmée.",
-    ru: "Не удалось сохранить настройки уведомлений. Пожалуйста, попробуйте еще раз. Ваше бронирование LIVE завершено."
-
+    ru: "Не удалось сохранить настройки уведомлений. Пожалуйста, попробуйте еще раз. Ваше бронирование LIVE завершено.",
+    "mn": "Мэдэгдлийн тохиргоог хадгалж чадсангүй. Дахин оролдоно уу. Таны LIVE захиалга дууссан."
   },
   "mb16d9d8b336e": {
     "ja": "賞品を選んで応募",
@@ -1103,8 +1103,8 @@ export const messages = {
     "th": "เลือกของรางวัลและเข้าร่วม",
     "pt": "Escolher um prêmio e participar",
     "fr": "Choisir un cadeau et participer",
-    ru: "Выберите приз и примите участие"
-
+    ru: "Выберите приз и примите участие",
+    "mn": "Шагнал сонгоод оролцох"
   },
   "m56df2486edef": {
     "ja": "Collectibleを受け取れませんでした。状態を確認して、もう一度お試しください。",
@@ -1116,8 +1116,8 @@ export const messages = {
     "th": "รับ Collectible ไม่สำเร็จ โปรดตรวจสอบสถานะแล้วลองอีกครั้ง",
     "pt": "Não foi possível resgatar o colecionável. Confira o status e tente novamente.",
     "fr": "Impossible de réclamer l’objet de collection. Vérifiez son état et réessayez.",
-    ru: "Не удалось получить коллекционный предмет. Проверьте статус и попробуйте снова."
-
+    ru: "Не удалось получить коллекционный предмет. Проверьте статус и попробуйте снова.",
+    "mn": "Цуглуулгыг авч чадсангүй. Төлвийг шалгаад дахин оролдоно уу."
   },
   "m204628abf2b9": {
     "ja": "LIVEを読み込み中",
@@ -1129,8 +1129,8 @@ export const messages = {
     "th": "กำลังโหลด LIVE",
     "pt": "Carregando LIVE",
     "fr": "Chargement du LIVE",
-    ru: "Загрузка LIVE"
-
+    ru: "Загрузка LIVE",
+    "mn": "LIVE-ийг ачаалж байна"
   },
   "mc1710e55de0d": {
     "ja": "認証",
@@ -1142,8 +1142,8 @@ export const messages = {
     "th": "ยืนยัน",
     "pt": "Verificar",
     "fr": "Vérifier",
-    ru: "Проверять"
-
+    ru: "Проверять",
+    "mn": "Баталгаажуулах"
   },
   "m30f072d4f05f": {
     "ja": "予約",
@@ -1155,8 +1155,8 @@ export const messages = {
     "th": "จอง",
     "pt": "Reservar",
     "fr": "Réserver",
-    ru: "Бронировать"
-
+    ru: "Бронировать",
+    "mn": "Захиалах"
   },
   "mfa0fca66bf63": {
     "ja": "賞品に応募",
@@ -1168,8 +1168,8 @@ export const messages = {
     "th": "ร่วมลุ้นของรางวัล",
     "pt": "Concorrer a prêmios",
     "fr": "Tenter de gagner des cadeaux",
-    ru: "Примите участие в розыгрыше призов"
-
+    ru: "Примите участие в розыгрыше призов",
+    "mn": "Шагналд оролцох"
   },
   "med9574a43a55": {
     "ja": "LIVEチェックイン",
@@ -1181,8 +1181,8 @@ export const messages = {
     "th": "เช็กอิน LIVE",
     "pt": "Presença no LIVE",
     "fr": "Présence au LIVE",
-    ru: "LIVE регистрация"
-
+    ru: "LIVE регистрация",
+    "mn": "LIVE ирц"
   },
   "mcdbf7d4c741f": {
     "ja": "初回認証で抽選券1枚を獲得",
@@ -1194,8 +1194,8 @@ export const messages = {
     "th": "รับ 1 ใบเมื่อยืนยันครั้งแรก",
     "pt": "Ganhe 1 ticket na primeira verificação",
     "fr": "Gagnez 1 ticket à la première vérification",
-    ru: "Получите 1 билет при первой проверке."
-
+    ru: "Получите 1 билет при первой проверке.",
+    "mn": "Анхны баталгаажуулалтаараа 1 тасалбар авах"
   },
   "m256a94549924": {
     "ja": "初回予約で抽選券1枚を獲得",
@@ -1207,8 +1207,8 @@ export const messages = {
     "th": "รับ 1 ใบเมื่อจองครั้งแรก",
     "pt": "Ganhe 1 ticket na primeira reserva",
     "fr": "Gagnez 1 ticket à la première réservation",
-    ru: "Получите 1 билет при первом бронировании."
-
+    ru: "Получите 1 билет при первом бронировании.",
+    "mn": "Анхны захиалгаараа 1 тасалбар авах"
   },
   "m0e68ee041cca": {
     "ja": "抽選券を使って個別に応募",
@@ -1220,8 +1220,8 @@ export const messages = {
     "th": "ใช้บัตรเพื่อเข้าร่วมจับรางวัลแยกต่างหาก",
     "pt": "Use seus tickets para participar separadamente",
     "fr": "Utilisez vos tickets pour participer séparément",
-    ru: "Используйте свои билеты для отдельного входа."
-
+    ru: "Используйте свои билеты для отдельного входа.",
+    "mn": "Тасалбараа ашиглан тусад нь оролцох"
   },
   "m52dd9000cd4f": {
     "ja": "kyaaに戻り、コードを入力して2枚獲得",
@@ -1233,8 +1233,8 @@ export const messages = {
     "th": "กลับไปที่ kyaa กรอกรหัส แล้วรับเพิ่ม 2 ใบ",
     "pt": "Volte ao kyaa, digite o código e ganhe 2",
     "fr": "Revenez sur kyaa, saisissez le code et gagnez-en 2",
-    ru: "Вернитесь к kyaa, введите код и получите 2"
-
+    ru: "Вернитесь к kyaa, введите код и получите 2",
+    "mn": "kyaa руу буцаж код оруулаад 2 авах"
   },
   "m236456e2f613": {
     "ja": "LIVE予約の詳細",
@@ -1246,8 +1246,8 @@ export const messages = {
     "th": "รายละเอียดการจอง LIVE",
     "pt": "Detalhes da reserva do LIVE",
     "fr": "Détails de la réservation du LIVE",
-    ru: "Информация о бронировании LIVE"
-
+    ru: "Информация о бронировании LIVE",
+    "mn": "LIVE захиалгын дэлгэрэнгүй"
   },
   "m8b5e2a88bdcf": {
     "ja": "予約締切",
@@ -1259,8 +1259,8 @@ export const messages = {
     "th": "ปิดรับจอง",
     "pt": "Encerramento das reservas",
     "fr": "Clôture des réservations",
-    ru: "Бронирование закрыто"
-
+    ru: "Бронирование закрыто",
+    "mn": "Захиалга хаагдах"
   },
   "m3c6c11d428e2": {
     "ja": "予約受付期間",
@@ -1272,8 +1272,8 @@ export const messages = {
     "th": "ช่วงเวลาจองทั้งหมด",
     "pt": "Período completo de reserva",
     "fr": "Période complète de réservation",
-    ru: "Полный период бронирования"
-
+    ru: "Полный период бронирования",
+    "mn": "Захиалгын бүтэн хугацаа"
   },
   "m2cba765285b8": {
     "ja": "開始",
@@ -1285,8 +1285,8 @@ export const messages = {
     "th": "เปิด",
     "pt": "Abertura",
     "fr": "Ouverture",
-    ru: "Открывается"
-
+    ru: "Открывается",
+    "mn": "Нээгдэх"
   },
   "mdd13f8f52cab": {
     "ja": "終了",
@@ -1298,8 +1298,8 @@ export const messages = {
     "th": "ปิด",
     "pt": "Encerramento",
     "fr": "Clôture",
-    ru: "Закрывает"
-
+    ru: "Закрывает",
+    "mn": "Хаагдах"
   },
   "m81962885a07b": {
     "ja": "出席記録を見る",
@@ -1311,8 +1311,8 @@ export const messages = {
     "th": "ดูบันทึกการเข้าร่วม",
     "pt": "Ver registro de presença",
     "fr": "Voir mon enregistrement de présence",
-    ru: "Просмотреть запись о посещаемости"
-
+    ru: "Просмотреть запись о посещаемости",
+    "mn": "Ирцийн бүртгэлийг үзэх"
   },
   "mbc44a0e83fca": {
     "ja": "出席を認証",
@@ -1324,8 +1324,8 @@ export const messages = {
     "th": "ยืนยันการเข้าร่วม",
     "pt": "Confirmar presença",
     "fr": "Confirmer ma présence",
-    ru: "Подтвердите присутствие"
-
+    ru: "Подтвердите присутствие",
+    "mn": "Ирцийг баталгаажуулах"
   },
   "m0f87b18f0c16": {
     "ja": "現在参加できるミッションはありません。",
@@ -1337,8 +1337,8 @@ export const messages = {
     "th": "ขณะนี้ไม่มีภารกิจที่เข้าร่วมได้",
     "pt": "Não há missões disponíveis no momento.",
     "fr": "Aucune mission n’est disponible pour le moment.",
-    ru: "В данный момент нет доступных заданий."
-
+    ru: "В данный момент нет доступных заданий.",
+    "mn": "Одоогоор боломжтой даалгавар алга."
   },
   "ma66aa523b5a6": {
     "ja": "LIVEミッションを見る",
@@ -1350,8 +1350,8 @@ export const messages = {
     "th": "ดูภารกิจ LIVE",
     "pt": "Ver missões do LIVE",
     "fr": "Voir les missions du LIVE",
-    ru: "Просмотреть миссии LIVE"
-
+    ru: "Просмотреть миссии LIVE",
+    "mn": "LIVE даалгавруудыг үзэх"
   },
   "m598c9d56a2ff": {
     "ja": "ファンページを見る：{0}",
@@ -1363,8 +1363,8 @@ export const messages = {
     "th": "ดูหน้าแฟนคลับ: {0}",
     "pt": "Ver página de fãs: {0}",
     "fr": "Voir la page de fans : {0}",
-    ru: "Посмотреть страницу фанатов: {0}"
-
+    ru: "Посмотреть страницу фанатов: {0}",
+    "mn": "Фэн хуудсыг үзэх: {0}"
   },
   "mde096ed18581": {
     "ja": "定期LIVE",
@@ -1376,8 +1376,8 @@ export const messages = {
     "th": "LIVE ประจำ",
     "pt": "LIVE recorrente",
     "fr": "LIVE récurrent",
-    ru: "Повторяющийся LIVE"
-
+    ru: "Повторяющийся LIVE",
+    "mn": "Тогтмол LIVE"
   },
   "mf1c882cbae83": {
     "ja": " · 終了時刻未定",
@@ -1389,8 +1389,8 @@ export const messages = {
     "th": " · ยังไม่ยืนยันเวลาสิ้นสุด",
     "pt": " · Horário de término não confirmado",
     "fr": " · Heure de fin non confirmée",
-    ru: " • Время окончания не подтверждено"
-
+    ru: " • Время окончания не подтверждено",
+    "mn": " · Дуусах цаг баталгаажаагүй"
   },
   "ma260718d76e6": {
     "ja": "配信チャンネル",
@@ -1402,8 +1402,8 @@ export const messages = {
     "th": "ช่องทางถ่ายทอด",
     "pt": "Canal de transmissão",
     "fr": "Chaîne de diffusion",
-    ru: "Вещательный канал"
-
+    ru: "Вещательный канал",
+    "mn": "Нэвтрүүлгийн суваг"
   },
   "m753ad0ab8812": {
     "ja": "Fan Passportがあれば、予約なしでチェックインできます。抽選券を使って賞品抽選に別途応募してください。",
@@ -1415,8 +1415,8 @@ export const messages = {
     "th": "หากมี Fan Passport สามารถเช็กอินได้โดยไม่ต้องจอง โปรดใช้บัตรจับรางวัลเพื่อเข้าร่วมจับรางวัลแยกต่างหาก",
     "pt": "Com um Fan Passport, você pode confirmar presença sem reserva. Use seus tickets para participar do sorteio separadamente.",
     "fr": "Avec un Fan Passport, vous pouvez confirmer votre présence sans réservation. Utilisez vos tickets pour participer au tirage au sort séparément.",
-    ru: "С пропуском Fan Passport вы можете зарегистрироваться без предварительного бронирования. Используйте свои лотерейные билеты для участия в розыгрыше призов отдельно."
-
+    ru: "С пропуском Fan Passport вы можете зарегистрироваться без предварительного бронирования. Используйте свои лотерейные билеты для участия в розыгрыше призов отдельно.",
+    "mn": "Fan Passport-той бол захиалгагүйгээр ирц бүртгүүлж болно. Шагналын сугалаанд сугалааны тасалбараараа тусад нь оролцоорой."
   },
   "md8a4cb6fc81f": {
     "ja": "Passportで参加記録を見る",
@@ -1428,8 +1428,8 @@ export const messages = {
     "th": "ดูบันทึกการเข้าร่วมใน Passport",
     "pt": "Ver participação no Passport",
     "fr": "Voir ma participation dans le Passport",
-    ru: "Посмотреть участие в Passport"
-
+    ru: "Посмотреть участие в Passport",
+    "mn": "Passport дээрээс оролцоог үзэх"
   },
   "m322388657d99": {
     "ja": "チェックイン受付中",
@@ -1441,8 +1441,8 @@ export const messages = {
     "th": "เปิดเช็กอิน",
     "pt": "CHECK-IN ABERTO",
     "fr": "POINTAGE OUVERT",
-    ru: "ОТМЕТКА О ПОСЕЩЕНИИ ОТКРЫТА"
-
+    ru: "ОТМЕТКА О ПОСЕЩЕНИИ ОТКРЫТА",
+    "mn": "ИРЦ НЭЭЛТТЭЙ"
   },
   "mbe3a5f73fa38": {
     "ja": "今すぐFan Codeを入力してください",
@@ -1454,8 +1454,8 @@ export const messages = {
     "th": "กรอก Fan Code ตอนนี้",
     "pt": "Digite seu Fan Code agora",
     "fr": "Saisissez votre Fan Code maintenant",
-    ru: "Введите Fan Code сейчас"
-
+    ru: "Введите Fan Code сейчас",
+    "mn": "Fan Code-оо одоо оруулаарай"
   },
   "mc834e986d105": {
     "ja": "応募券を使って抽選に応募してください。LIVEの予約や視聴だけでは自動的に応募されません。",
@@ -1467,8 +1467,8 @@ export const messages = {
     "th": "ใช้บัตรจับรางวัลเพื่อเข้าร่วม การจองหรือรับชม LIVE ไม่ได้ทำให้เข้าร่วมอัตโนมัติ",
     "pt": "Use seus tickets para participar do sorteio. Reservar ou assistir ao LIVE não inscreve você automaticamente.",
     "fr": "Utilisez vos tickets de tirage au sort pour participer au tirage au sort. Réserver ou regarder le LIVE ne vous inscrit pas automatiquement.",
-    ru: "Используйте свои лотерейные билеты для участия в розыгрыше. Бронирование или просмотр LIVE не дает вам права на участие автоматически."
-
+    ru: "Используйте свои лотерейные билеты для участия в розыгрыше. Бронирование или просмотр LIVE не дает вам права на участие автоматически.",
+    "mn": "Сугалаанд сугалааны тасалбараараа оролцоорой. LIVE-ийг захиалах эсвэл үзэх нь автоматаар оролцуулахгүй."
   },
   "m67af00c954ea": {
     "ja": "{0}の特典と応募を見る",
@@ -1480,8 +1480,8 @@ export const messages = {
     "th": "ดูสิทธิประโยชน์และรายการเข้าร่วม {0}",
     "pt": "Ver benefícios e participações de {0}",
     "fr": "Voir les avantages et participations de {0}",
-    ru: "Посмотреть преимущества и записи {0}"
-
+    ru: "Посмотреть преимущества и записи {0}",
+    "mn": "{0}-ийн урамшуулал ба оролцоог үзэх"
   },
   "m57a300d77901": {
     "ja": "デジタルCollectible",
@@ -1493,8 +1493,8 @@ export const messages = {
     "th": "ของสะสมดิจิทัล",
     "pt": "Colecionável digital",
     "fr": "Objet de collection numérique",
-    ru: "Цифровой коллекционный предмет"
-
+    ru: "Цифровой коллекционный предмет",
+    "mn": "Дижитал цуглуулга"
   },
   "md2b3d88a414e": {
     "ja": "受け取り完了",
@@ -1506,8 +1506,8 @@ export const messages = {
     "th": "รับเรียบร้อย",
     "pt": "Resgate concluído",
     "fr": "Réclamation terminée",
-    ru: "Заявка подана полностью"
-
+    ru: "Заявка подана полностью",
+    "mn": "Авах үйлдэл дууссан"
   },
   "mb9ec638c3b2f": {
     "ja": "受け取り済み",
@@ -1519,8 +1519,8 @@ export const messages = {
     "th": "รับแล้ว",
     "pt": "Resgatado",
     "fr": "Réclamé",
-    ru: "Заявлено"
-
+    ru: "Заявлено",
+    "mn": "Авсан"
   },
   "m72ae1e109a0d": {
     "ja": "受け取り可能",
@@ -1532,8 +1532,8 @@ export const messages = {
     "th": "พร้อมให้รับ",
     "pt": "Pronto para resgatar",
     "fr": "Prêt à être réclamé",
-    ru: "Готов подать заявку"
-
+    ru: "Готов подать заявку",
+    "mn": "Авахад бэлэн"
   },
   "mdeaf564f9598": {
     "ja": "参加完了後",
@@ -1545,8 +1545,8 @@ export const messages = {
     "th": "หลังเข้าร่วม",
     "pt": "Após a participação",
     "fr": "Après participation",
-    ru: "После участия"
-
+    ru: "После участия",
+    "mn": "Оролцсоны дараа"
   },
   "m224569b5d2c4": {
     "ja": "発行済み · Token #{0}",
@@ -1558,8 +1558,8 @@ export const messages = {
     "th": "สร้างแล้ว · Token #{0}",
     "pt": "Emitido · Token nº {0}",
     "fr": "Émis · Token n° {0}",
-    ru: "Выпущен · Токен # {0}"
-
+    ru: "Выпущен · Токен # {0}",
+    "mn": "Үүсгэсэн · Токен #{0}"
   },
   "m24ab5021dcbc": {
     "ja": "受け取り済み · Collectibleを発行中です。",
@@ -1571,8 +1571,8 @@ export const messages = {
     "th": "รับแล้ว · กำลังออกของสะสมดิจิทัล",
     "pt": "Resgatado · Seu colecionável está sendo emitido.",
     "fr": "Réclamé · Votre objet de collection est en cours d’émission.",
-    ru: "Заявка подана · Ваш коллекционный предмет выдается."
-
+    ru: "Заявка подана · Ваш коллекционный предмет выдается.",
+    "mn": "Авсан · Таны цуглуулгыг олгож байна."
   },
   "m82d77781a99f": {
     "ja": "参加条件を達成しました。LIVE終了後48時間以内に受け取ってください。",
@@ -1584,8 +1584,8 @@ export const messages = {
     "th": "เข้าร่วมครบแล้ว โปรดรับภายใน 48 ชั่วโมงหลัง LIVE สิ้นสุด",
     "pt": "Participação concluída. Resgate em até 48 horas após o LIVE.",
     "fr": "Participation terminée. Réclamez votre objet dans les 48 heures suivant le LIVE.",
-    ru: "Участие завершено. Подайте заявку в течение 48 часов после получения LIVE."
-
+    ru: "Участие завершено. Подайте заявку в течение 48 часов после получения LIVE.",
+    "mn": "Оролцоо дууссан. LIVE-ээс хойш 48 цагийн дотор авна уу."
   },
   "m32e3260eeddf": {
     "ja": "参加条件を達成し、LIVEが終了すると受け取れます。",
@@ -1597,8 +1597,8 @@ export const messages = {
     "th": "รับได้หลังเข้าร่วมครบและ LIVE สิ้นสุด",
     "pt": "Disponível após concluir a participação e o LIVE terminar.",
     "fr": "Disponible une fois votre participation terminée et le LIVE achevé.",
-    ru: "Доступно после завершения участия и окончания акции LIVE."
-
+    ru: "Доступно после завершения участия и окончания акции LIVE.",
+    "mn": "Оролцоо дууссан бөгөөд LIVE төгссөний дараа авах боломжтой."
   },
   "m4ef1c80c263a": {
     "ja": "受け取り期限 · ",
@@ -1610,8 +1610,8 @@ export const messages = {
     "th": "กำหนดรับ · ",
     "pt": "Prazo para resgate · ",
     "fr": "Date limite de réclamation · ",
-    ru: "Срок подачи заявки · "
-
+    ru: "Срок подачи заявки · ",
+    "mn": "Авах сүүлийн хугацаа ·"
   },
   "m4fe002e8f0ab": {
     "ja": "受け取り処理中",
@@ -1623,8 +1623,8 @@ export const messages = {
     "th": "กำลังรับ",
     "pt": "Resgatando",
     "fr": "Réclamation en cours",
-    ru: "Заявление"
-
+    ru: "Заявление",
+    "mn": "Авч байна"
   },
   "m9ac0bf49cae4": {
     "ja": "Collectibleを受け取る",
@@ -1636,7 +1636,7 @@ export const messages = {
     "th": "รับของสะสมดิจิทัล",
     "pt": "Resgatar colecionável",
     "fr": "Réclamer l’objet de collection",
-    ru: "Заявить права на коллекционный предмет"
-
+    ru: "Заявить права на коллекционный предмет",
+    "mn": "Цуглуулгыг авах"
   }
 } satisfies Record<string, TranslatedMessage>;

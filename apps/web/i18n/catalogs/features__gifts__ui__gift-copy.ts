@@ -13,7 +13,17 @@ export const giftCopy = {
     stageInfo: "수령 정보", stageShipPrep: "배송 준비", stageTransit: "배송 중", stageDelivered: "배송 완료",
     stageReady: "준비 중", stagePickup: "수령 가능", stagePickedUp: "수령 완료", stageDigitalWait: "지급 대기", stageDigitalDone: "지급 완료",
   },
-  get mn() { return this.en; },
+  mn: {
+    title: "Бэлгүүд", history: "Сугалааны түүх", sectionNew: "Шинэ бэлгүүд", sectionProgress: "Явагдаж байна", sectionReceived: "Хүлээн авсан",
+    loading: "Таны бэлгүүдийг ачаалж байна.", error: "Таны бэлгүүдийг ачаалж чадсангүй.", retry: "Дахин оролдох",
+    empty: "Бэлэг хараахан алга", browse: "Сугалаануудыг үзэх", login: "Бэлгүүдээ харахын тулд нэвтрэх",
+    notFound: "Энэ бэлэг олдсонгүй", toList: "Бэлгүүд рүү буцах",
+    iconLabel: "Бэлгүүд", iconLabelUnread: "Бэлгүүд, {0} уншаагүй",
+    bannerTitle: "Таны хожсон шагнал ирлээ", bannerAction: "Бэлгийг нээх",
+    steps: "Хүргэлтийн явц", tagInfo: "Мэдээлэл оруулах",
+    stageInfo: "Дэлгэрэнгүй", stageShipPrep: "Бэлтгэж байна", stageTransit: "Замдаа явж байна", stageDelivered: "Хүргэгдсэн",
+    stageReady: "Бэлтгэж байна", stagePickup: "Авахад бэлэн", stagePickedUp: "Авсан", stageDigitalWait: "Хүлээгдэж байна", stageDigitalDone: "Хүргэгдсэн",
+  },
   en: {
     title: "Gifts", history: "Raffle history", sectionNew: "New gifts", sectionProgress: "In progress", sectionReceived: "Received",
     loading: "Loading your gifts.", error: "We couldn’t load your gifts.", retry: "Try again",

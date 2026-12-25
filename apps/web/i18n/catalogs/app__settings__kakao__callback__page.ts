@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "การเชื่อมต่อ Kakao | kyaa",
     "pt": "Conexão com o Kakao | kyaa",
     "fr": "Connexion à Kakao | kyaa",
-    ru: "Связь с Какао | kyaa"
-
+    ru: "Связь с Какао | kyaa",
+    "mn": "Kakao холболт | kyaa"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

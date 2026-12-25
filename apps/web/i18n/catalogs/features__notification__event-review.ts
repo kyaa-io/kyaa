@@ -12,7 +12,8 @@ const messagesSource = {
     "th": "\"{name}\" ได้รับการอนุมัติแล้ว",
     "pt": "\"{name}\" foi aprovado",
     "fr": "« {name} » a été approuvé",
-    "ru": "«{name}» одобрено"
+    "ru": "«{name}» одобрено",
+    "mn": "\"{name}\" зөвшөөрөгдлөө"
   },
   "approvedDetail": {
     "ja": "カレンダーとイベント一覧に表示されます。",
@@ -24,7 +25,8 @@ const messagesSource = {
     "th": "ตอนนี้แสดงในปฏิทินและรายการกิจกรรมแล้ว",
     "pt": "Agora aparece no calendário e na lista de eventos.",
     "fr": "Il apparaît maintenant dans le calendrier et la liste des événements.",
-    "ru": "Теперь оно есть в календаре и списке мероприятий."
+    "ru": "Теперь оно есть в календаре и списке мероприятий.",
+    "mn": "Одоо календарь болон арга хэмжээний жагсаалтад харагдана."
   },
   "rejectedTitle": {
     "ja": "「{name}」は承認されませんでした",
@@ -36,7 +38,8 @@ const messagesSource = {
     "th": "\"{name}\" ไม่ได้รับการอนุมัติ",
     "pt": "\"{name}\" não foi aprovado",
     "fr": "« {name} » n’a pas été approuvé",
-    "ru": "«{name}» не одобрено"
+    "ru": "«{name}» не одобрено",
+    "mn": "\"{name}\" зөвшөөрөгдсөнгүй"
   },
   "rejectedDetail": {
     "ja": "イベント画面で理由を確認してください。",
@@ -48,7 +51,8 @@ const messagesSource = {
     "th": "ดูเหตุผลได้ที่หน้ากิจกรรม",
     "pt": "Veja o motivo na página do evento.",
     "fr": "Consultez le motif sur la page de l’événement.",
-    "ru": "Причину можно посмотреть на странице мероприятия."
+    "ru": "Причину можно посмотреть на странице мероприятия.",
+    "mn": "Шалтгааныг арга хэмжээний хуудаснаас харна уу."
   }
 } as const satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
