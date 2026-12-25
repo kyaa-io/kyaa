@@ -119,10 +119,16 @@ async function main() {
       sha = sha || resp?.headers()["x-release-sha"] || "";
       const finalPath = normPath(new URL(page.url()).pathname);
       if (resp && resp.status() >= 400) return void skipped.push({ ...tag, why: `HTTP ${resp.status()}` });
-      if (finalPath !== normPath(route.split("?")[0])) {
-        const loginRedirect = /^\/(login|auth)/.test(finalPath);
-        return void skipped.push({ ...tag, why: loginRedirect ? (state === "guest" ? "로그인 필요(비회원은 로그인 화면으로 이동)" : "회원 세션이 로그인 화면으로 이동(상태 파일 만료?)") : `다른 화면으로 이동: ${finalPath}` });
-      }
+      // 이동 확인: 처음 열린 직후뿐 아니라 화면이 가라앉은 뒤·잰 직후에도 다시 본다. 회원이 /login·/onboarding/profile 을 열면 앱이 load 뒤에 홈으로 보내서
+      // (클라이언트 이동) 홈 화면을 그 화면의 결과로 재 버리는 일이 있었다(12/26 /login 회원 10건).
+      const movedAway = () => {
+        const nowPath = normPath(new URL(page.url()).pathname);
+        if (nowPath === normPath(route.split("?")[0])) return null;
+        const loginRedirect = /^\/(login|auth)/.test(nowPath);
+        return loginRedirect ? (state === "guest" ? "로그인 필요(비회원은 로그인 화면으로 이동)" : "회원 세션이 로그인 화면으로 이동(상태 파일 만료?)") : `다른 화면으로 이동: ${nowPath}`;
+      };
+      const movedFirst = movedAway();
+      if (movedFirst) return void skipped.push({ ...tag, why: movedFirst });
       // 회원 상태: 앱은 세션 확인이 4초 안에 끝나지 않으면 확인이 끝날 때까지 회원을 비회원으로 그린다(세션은 살아 있고 응답만 늦다 — AUTH-SESSION-DROP-1440-1225).
       // 그래서 재기 전에 세션 응답이 끝나기를 기다리고, 200 이 아니거나 머리가 아직 비회원이면 다시 열어 보며, 그래도 같으면 건너뜀으로 남긴다.
       // 머리의 로그인 버튼은 1440·머리가 있는 화면에서만 보이므로 응답을 먼저 본다. 로그인 안내 화면 4개(/login·/settings·…)는 머리가 없어 이 응답으로만 알 수 있다.
@@ -140,12 +146,16 @@ async function main() {
         }
         if (!seen) return void skipped.push({ ...tag, why: `회원 세션이 확인되지 않아 건너뜀(세션 응답 ${watch.result()} ${watch.statuses().join(",") || "-"}, 다시 열어도 같음)` });
       } else await settlePage(page);
+      const movedSettled = movedAway();
+      if (movedSettled) return void skipped.push({ ...tag, why: movedSettled });
       for (const h of await page.evaluate(() => [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")))) {
         if (h && h.startsWith("/") && !h.startsWith("//")) links.add(h.split("#")[0].split("?")[0]);
       }
       await page.addScriptTag({ content: MEASURE });
       const findings = await page.evaluate((o) => window.__specAudit.run(o), SPEC);
       findings.push(...(await page.evaluate((o) => window.__specAudit.touchTargets(o), SPEC)));
+      const movedMeasured = movedAway();
+      if (movedMeasured) return void skipped.push({ ...tag, why: movedMeasured });
       const priv = new RegExp(config.privateRoutes || "^/(my|settings|notifications|onboarding)").test(finalPath);
       const withRows = findings.map((f) => ({ ...tag, rule: f.rule, key: f.key, summary: f.summary, detail: f.detail, count: f.count, value: f.value }));
       // 캡처: 규칙마다 하나씩 먼저, 개수가 많은 규칙 순
