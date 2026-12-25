@@ -127,6 +127,8 @@
   function run(opt) {
     const out = Collector();
     const allowedFont = new Set(opt.allowedFontSizes);
+    const fontExemptSel = (opt.fontSizeExempt || []).map((x) => x.selector).join(",");
+    const roleExemptSel = (opt.roleMismatchExempt || []).map((x) => x.selector).join(",");
     const doc = document.documentElement;
     const vw = doc.clientWidth;
 
@@ -136,6 +138,7 @@
       if (SKIP_TAGS.has(el.tagName) || inSvg(el)) continue;
       if (!ownText(el)) continue;
       if (!isVisible(el, 3)) continue; // 1px 로 접어 둔 sr-only 글자는 화면에 없다
+      if (fontExemptSel && el.closest(fontExemptSel)) continue; // spec.mjs fontSizeExempt(DESIGN.md 근거가 있는 장식 소품)
       textEls.push(el);
     }
     for (const el of textEls) {
@@ -199,6 +202,10 @@
         if (p && p.childElementCount === 1 && !ownText(p) && p !== document.body && !p.matches(INTERACTIVE)) w = p;
         else break;
       }
+      // 면(배경)이나 테두리가 있는 칩·원 안에 그림이 든 경우, 눈에 보이는 아이콘은 칩 전체라서 간격은 칩 가장자리에서 잰다(투명한 감싸개는 그림 가장자리에서 잰다).
+      const chipStyle = w !== icon ? cs(w) : null;
+      const isChip = !!chipStyle && ((/^rgba\(\s*0,\s*0,\s*0,\s*0\s*\)$|^transparent$/.test(chipStyle.backgroundColor) === false) || num(chipStyle.borderTopWidth) > 0 || chipStyle.backgroundImage !== "none");
+      const gapBox = isChip ? w.getBoundingClientRect() : ir;
       const cands = [];
       const next = nextSig(w, 1);
       const prev = nextSig(w, -1);
@@ -208,7 +215,7 @@
         if (!tr) continue;
         const overlapY = Math.min(ir.bottom, tr.bottom) - Math.max(ir.top, tr.top);
         if (overlapY < 0.5 * Math.min(ir.height, tr.height)) continue; // 같은 줄이 아니다(세로 배치)
-        const gap = side === "after" ? tr.left - ir.right : ir.left - tr.right;
+        const gap = side === "after" ? tr.left - gapBox.right : gapBox.left - tr.right;
         if (gap < -1 || gap > 24) continue;
         cands.push({ gap: round1(gap), tr, side });
       }
@@ -324,6 +331,8 @@
           const prefix = own ? own.slice(0, own.length - "action".length) : "";
           return `${el.tagName}|${cls.filter((c) => prefix && c.startsWith(prefix)).map(normClass).sort().join(".")}`;
         },
+        // text 변형을 칸 전체가 눌리는 카드·행 상자로 쓴 것(안에 블록 상자가 있음: MY 스탬프 기록 카드, 모임 신청 목록 행)은 글자 링크가 아니라 비교하지 않는다.
+        skip: (el) => /(^|\s)text(\s|$)|\.text\b/.test(classList(el).map(normClass).join(" ")) && [...el.querySelectorAll("*")].some((d) => !inSvg(d) && d.tagName.toLowerCase() !== "svg" && /^(block|flex|grid|list-item|table)/.test(cs(d).display)),
         // text(글자 링크) 변형은 높이·안쪽 여백이 쓰임새마다 달라서 글자 크기·굵기만 비교한다.
         props: (el, s) => /(^|\s)text(\s|$)|\.text\b/.test(classList(el).map(normClass).join(" ")) ? { "font-size": px(s.fontSize), "font-weight": s.fontWeight } : { height: px(el.getBoundingClientRect().height), "padding-x": px(s.paddingLeft), "padding-y": px(s.paddingTop), radius: s.borderTopLeftRadius, "font-size": px(s.fontSize), "font-weight": s.fontWeight, gap: px(s.columnGap) },
       },
@@ -339,7 +348,8 @@
       },
       {
         name: "section-header", sel: "[data-fan-section-header]",
-        group: (el) => `${el.getAttribute("data-fan-section-header")}`,
+        // 같은 구역 머리라도 안에 행동(링크·버튼, 44 눌림)이나 설명 글이 있으면 높이가 늘어나는 것이 당연해서, 그 구성별로 따로 묶어 높이를 비교한다.
+        group: (el) => `${el.getAttribute("data-fan-section-header")}${el.querySelector("a, button, [data-fan-action]") ? "+행동" : ""}${el.querySelector("p, [data-fan-text]") ? "+설명" : ""}`,
         props: (el, s) => ({ height: px(el.getBoundingClientRect().height), "margin-b": px(s.marginBottom), "row-gap": px(s.rowGap) }),
       },
     ];
@@ -347,8 +357,11 @@
       const groups = new Map();
       for (const el of document.body.querySelectorAll(role.sel)) {
         if (!isVisible(el, 4)) continue;
-        // 랭킹 행 펼침(홈 자동 순환으로 재는 순간에 열려 있기도 하다)의 SNS 팔로워 링크는 DESIGN.md 에 따라 값 칸(13px)을 따르는 의도된 크기라 일반 text 링크와 비교하지 않는다.
-        if (el.closest("[data-rank-panel]")) continue;
+        // 의도된 예외 영역(spec.mjs roleMismatchExempt: 랭킹 행 펼침·방문 통계 동의 바·숏폼 뷰어)은 일반 부품과 비교하지 않는다.
+        if (roleExemptSel && el.closest(roleExemptSel)) continue;
+        if (role.skip && role.skip(el)) continue;
+        // 지금 보는 곳 표시(aria-current)는 상태에 따라 굵게 바뀌는 것이 의도라 같은 줄 다른 항목과 굵기를 비교하지 않는다(예: 지갑 위쪽 이동 줄의 '마일리지·응모권').
+        if (el.matches('[aria-current]:not([aria-current="false"])')) continue;
         const g = role.group(el);
         if (!groups.has(g)) groups.set(g, []);
         groups.get(g).push(el);
