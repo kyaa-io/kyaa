@@ -142,19 +142,41 @@ describe("deployment notice boundary", () => {
       expect(String(sends[1][0])).toMatch(/\/sendPhoto$/);
       expect(JSON.parse(String(sends[1][1].body)).photo).toMatch(/b\.png$/);
     });
-    it("retries at most once, and a lost second answer stays uncertain", async () => {
+    it("drops each photo Telegram names in turn, so two unreachable screenshots do not block the album", async () => {
+      const ten = Array.from({ length: 10 }, (_, i) => `release-notes/images/p${i + 1}.png`);
+      const { call, fetcher } = setup({ telegramQueue: [rejection(6), rejection(6), album([1, 2, 3, 4, 5, 6, 7, 8])] });
+      const body = await (await call({ ...input, images: ten })).json();
+      expect(body).toEqual({ ok: true, messageId: 1, chatId: -5187701508, messageIds: [1, 2, 3, 4, 5, 6, 7, 8], skippedImages: [ten[5], ten[6]] });
+      const sends = telegramCalls(fetcher);
+      expect(sends).toHaveLength(3);
+      const last = JSON.parse(String(sends[2][1].body));
+      expect(last.media.map((item: { media: string }) => item.media.split("/").at(-1))).toEqual(["p1.png", "p2.png", "p3.png", "p4.png", "p5.png", "p8.png", "p9.png", "p10.png"]);
+    });
+    it("stops after three dropped photos and answers with the last rejection", async () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       try {
-        const twice = setup({ telegramQueue: [rejection(2), rejection(1)] });
-        expect(await (await twice.call({ ...input, images })).json()).toEqual({ error: { code: "TELEGRAM_NOTICE_REJECTED" } });
-        expect(telegramCalls(twice.fetcher)).toHaveLength(2);
-        const lost = setup({ telegramQueue: [rejection(3)] });
-        const original = lost.fetcher.getMockImplementation()!;
-        let telegram = 0;
-        lost.fetcher.mockImplementation(async (url: string | URL | Request) => { if (String(url).includes("api.telegram.org") && ++telegram === 2) throw new Error("timeout"); return original(url); });
-        expect(await (await lost.call({ ...input, images })).json()).toEqual({ error: { code: "TELEGRAM_NOTICE_UNCERTAIN" } });
-        expect(telegramCalls(lost.fetcher)).toHaveLength(2);
+        const ten = Array.from({ length: 10 }, (_, i) => `release-notes/images/p${i + 1}.png`);
+        const { call, fetcher } = setup({ telegramQueue: [rejection(1), rejection(1), rejection(1), rejection(1)] });
+        expect(await (await call({ ...input, images: ten })).json()).toEqual({ error: { code: "TELEGRAM_NOTICE_REJECTED" } });
+        expect(telegramCalls(fetcher)).toHaveLength(4);
       } finally { warn.mockRestore(); }
+    });
+    it("rejects instead of dropping a photo the caption split still needs", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      try {
+        const longText = `${input.text}\n${"가".repeat(900)}\n${"나".repeat(900)}`;
+        const { call, fetcher } = setup({ telegramQueue: [rejection(1)] });
+        expect(await (await call({ ...input, text: longText, images: images.slice(0, 2) })).json()).toEqual({ error: { code: "TELEGRAM_NOTICE_REJECTED" } });
+        expect(telegramCalls(fetcher)).toHaveLength(1);
+      } finally { warn.mockRestore(); }
+    });
+    it("keeps a lost second answer uncertain", async () => {
+      const lost = setup({ telegramQueue: [rejection(3)] });
+      const original = lost.fetcher.getMockImplementation()!;
+      let telegram = 0;
+      lost.fetcher.mockImplementation(async (url: string | URL | Request) => { if (String(url).includes("api.telegram.org") && ++telegram === 2) throw new Error("timeout"); return original(url); });
+      expect(await (await lost.call({ ...input, images })).json()).toEqual({ error: { code: "TELEGRAM_NOTICE_UNCERTAIN" } });
+      expect(telegramCalls(lost.fetcher)).toHaveLength(2);
     });
     it("never retries other rejections, an unnamed photo, a single photo or a bad index", async () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});

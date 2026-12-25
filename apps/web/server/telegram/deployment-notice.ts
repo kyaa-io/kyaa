@@ -8,6 +8,8 @@ import { SALLY_BUG_REPORT_CHAT_ID } from "./bug-report-repository";
 const HEADERS = { "cache-control": "private, no-store", vary: "Authorization" };
 const REPOSITORY_ID = 1307387500;
 const REPOSITORY = "kyaa-io/kyaa";
+// Album photos Telegram may fail to download before the notice gives up (one POST per dropped photo, plus the first).
+const MAX_DROPPED_PHOTOS = 3;
 const PRODUCTION_ENVIRONMENTS = ["Production", "Production – kyaa", "Production – kyaawave"];
 const requestSchema = z.object({
   site: z.enum(["kyaa", "wave", "dev"]).default("kyaa"),
@@ -212,7 +214,8 @@ export function createDeploymentNoticeHandler({ secret, botToken, githubToken, f
 
     // The globally serialized CI sender owns the receipt. Never retry a POST with an uncertain result.
     try {
-      let photos = input.images?.map(path => `https://raw.githubusercontent.com/${deployedRepository}/${deployedSha}/${path}`) ?? [];
+      let paths = input.images ?? [];
+      let photos = paths.map(path => `https://raw.githubusercontent.com/${deployedRepository}/${deployedSha}/${path}`);
       const post = async () => {
         const method = photos.length > 1 ? "sendMediaGroup" : photos.length ? "sendPhoto" : "sendMessage";
         const content = photos.length > 1
@@ -228,23 +231,25 @@ export function createDeploymentNoticeHandler({ secret, botToken, githubToken, f
         return { response, payload: await response.json() };
       };
       let { response, payload } = await post();
-      // Telegram names the one album photo it could not download and, for that answer, sent nothing. Retry once without that photo
-      // and report it, so a single unreachable screenshot does not block the whole notice. Any other rejection stays final.
+      // Telegram names the one album photo it could not download and, for that answer, sent nothing. Drop that photo and ask again,
+      // reporting every dropped photo, so an unreachable screenshot does not block the whole notice. Telegram names only the first
+      // failing photo per answer, so a second unreachable one needs another round; 2026-12-25 a DEV album died on the second one.
+      // Any other rejection, and a fourth failing photo, stays final.
       const skippedImages: string[] = [];
-      const failedPhoto = payload?.ok === false && payload.error_code === 400 && photos.length > 1
-        ? Number(/failed to send message #(\d+) with the error message "(?:WEBPAGE_CURL_FAILED|WEBPAGE_MEDIA_EMPTY)"/.exec(String(payload.description ?? ""))?.[1])
-        : NaN;
-      if (Number.isInteger(failedPhoto) && failedPhoto >= 1 && failedPhoto <= photos.length) {
-        try {
-          const remaining = albumCaptions(input.text, photos.length - 1);
-          skippedImages.push(input.images![failedPhoto - 1]);
-          photos = photos.filter((_, i) => i !== failedPhoto - 1);
-          captions = remaining;
-          ({ response, payload } = await post());
-        } catch (error) {
-          // A caption that no longer fits is a final rejection of the first answer; a failed second POST is uncertain.
-          if (skippedImages.length) throw error;
-        }
+      while (skippedImages.length < MAX_DROPPED_PHOTOS) {
+        const failedPhoto = payload?.ok === false && payload.error_code === 400 && photos.length > 1
+          ? Number(/failed to send message #(\d+) with the error message "(?:WEBPAGE_CURL_FAILED|WEBPAGE_MEDIA_EMPTY)"/.exec(String(payload.description ?? ""))?.[1])
+          : NaN;
+        if (!Number.isInteger(failedPhoto) || failedPhoto < 1 || failedPhoto > photos.length) break;
+        // A caption split that needs more photos than remain is a final rejection of the answer already received.
+        let remaining: string[];
+        try { remaining = albumCaptions(input.text, photos.length - 1); } catch { break; }
+        skippedImages.push(paths[failedPhoto - 1]);
+        paths = paths.filter((_, i) => i !== failedPhoto - 1);
+        photos = photos.filter((_, i) => i !== failedPhoto - 1);
+        captions = remaining;
+        // A failed POST here throws to the outer catch: that answer is lost, so it stays uncertain.
+        ({ response, payload } = await post());
       }
       if (payload?.ok === false) {
         console.warn("TELEGRAM_NOTICE_REJECTED", {
