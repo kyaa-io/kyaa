@@ -1,5 +1,7 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
+import { renderToPipeableStream } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
+import type { AppLocale } from "@/i18n/locales";
 import { LocaleProvider, useAppLocale } from "./locale-provider";
 import { LocalePackBoundary } from "./locale-pack-boundary";
 import { messages } from "@/i18n/catalogs/app__not-found";
@@ -32,5 +34,31 @@ describe("language pack gate", () => {
     let view!: ReturnType<typeof render>;
     await act(async () => { view = render(<LocaleProvider initialLocale="fr"><LocalePackBoundary locale="fr"><Heading /></LocalePackBoundary></LocaleProvider>); });
     await waitFor(() => expect(view.getByRole("heading").textContent).toBe("Cette page est introuvable."), { timeout: 5000 });
+  });
+});
+
+describe("status code of pages that are not found", () => {
+  function NotFoundPage(): never { throw new Error("NEXT_NOT_FOUND"); }
+
+  /** Next picks the status from whether the first chunk could be sent: an error before the shell is ready still gives 404, one inside a Suspense boundary is too late. */
+  function shellOutcome(locale: AppLocale): Promise<"shell-error" | "shell-sent"> {
+    return new Promise((resolve) => {
+      const stream = renderToPipeableStream(
+        <LocalePackBoundary locale={locale}><NotFoundPage /></LocalePackBoundary>,
+        {
+          onShellError: () => resolve("shell-error"),
+          onShellReady: () => { resolve("shell-sent"); stream.abort(); },
+          onError: () => undefined,
+        },
+      );
+    });
+  }
+
+  it.each(["ko", "en"] as const)("lets %s report a missing page before the first bytes are sent", async (locale) => {
+    expect(await shellOutcome(locale)).toBe("shell-error");
+  });
+
+  it("still keeps other languages inside the loading boundary", async () => {
+    expect(await shellOutcome("ja")).toBe("shell-sent");
   });
 });

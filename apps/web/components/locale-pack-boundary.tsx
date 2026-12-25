@@ -46,6 +46,9 @@ function PackGate({ locale, children }: { locale: AppLocale; children: ReactNode
  * changes language waits here too and the old page stays until the new text is loaded.
  */
 export function LocalePackBoundary({ locale, children }: { locale: AppLocale; children: ReactNode }) {
+  // ko and en need no pack, so the page is not put inside a Suspense boundary: a page that is not found inside one is sent as
+  // 200 after the first bytes, and search engines would read every wrong address as a real page.
+  if (packLocale(locale) === null) return <>{children}</>;
   return (
     <>
       <PreloadFailureGuard><Suspense fallback={null}><PackPreload locale={locale} /></Suspense></PreloadFailureGuard>
