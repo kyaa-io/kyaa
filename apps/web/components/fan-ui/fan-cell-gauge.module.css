@@ -9,9 +9,10 @@
 .continuous { overflow: hidden; }
 .continuous > i { display: block; block-size: 100%; border-radius: inherit; background: var(--color-accent); }
 
-.compact { grid-template-columns: var(--space-6) minmax(0, 1fr); gap: var(--space-2); }
+.compact { grid-template-columns: var(--space-6) minmax(0, 1fr); align-items: start; gap: var(--space-2); }
 .compact .icon { inline-size: var(--space-6); block-size: var(--space-6); }
 .compact .main { gap: var(--space-1); }
+.compact .text { display: flex; align-items: center; min-block-size: var(--space-6); }
 .compact .track { block-size: var(--space-3); padding: 2px; }
 
 @media (prefers-reduced-motion: no-preference) {

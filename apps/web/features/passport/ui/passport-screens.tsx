@@ -243,7 +243,7 @@ export function PassportCollectionScreen({ issuedCount }: { issuedCount?: number
 /** 스탬프 수. 정책이 켜져 있으면 지금 채우는 미션북 쪽의 찍힌 칸/그 쪽의 칸(MY·상세와 같은 값)이고, 꺼져 있으면 받은 스탬프 수다. */
 function PassportStampFact({ book, fallback, locale, href }: { book: ReturnType<typeof usePassportBook>; fallback: number; locale: AppLocale; href: Route }) {
   const c = copy[locale];
-  const value = book.status === "loading" ? <FanSkeleton width={48} height={24} /> : book.page ? `${book.page.filled}/${book.page.slots.length}` : fallback.toLocaleString(locale);
+  const value = book.status === "loading" ? <FanSkeleton width={48} height={24} /> : book.page ? <FanNumber value={book.page.filled} unit={`/${book.page.slots.length}`} size="lg" locale={locale} /> : <FanNumber value={fallback} size="lg" locale={locale} />;
   return <Link href={href}><strong data-passport-stamp-count>{value}</strong><small>{c.stamps}</small></Link>;
 }
 
