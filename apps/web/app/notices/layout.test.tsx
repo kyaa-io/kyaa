@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({ path: "/notices/x", locale: "ko", found: new Set<string>(), fail: false, asked: [] as string[] }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-byus-pathname": state.path, "x-byus-locale": state.locale }) }));
-vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); } }));
+vi.mock("next/navigation", () => ({
+  notFound: () => { throw new Error("NEXT_NOT_FOUND"); },
+  redirect: (url: string) => { throw new Error(`NEXT_REDIRECT ${url}`); },
+}));
 vi.mock("@/server/home-notice/public-notice-lookup", () => ({
   loadPublishedHomeNotice: async (slug: string) => {
     state.asked.push(slug);
@@ -28,8 +31,13 @@ describe("/notices layout, above the loading boundary", () => {
     expect(await open("/notices")).toBe("page");
     expect(state.asked).toEqual(["welcome"]);
   });
-  it("leaves the two notices the page redirects (before any read) to the page", async () => {
-    expect(await open(`/notices/${MISSIONBOOK_NOTICE_SLUG}`)).toBe("page");
+  it("sends the old mission-book notice address to the guide before anything is sent, in the reader's language", async () => {
+    await expect(open(`/notices/${MISSIONBOOK_NOTICE_SLUG}`)).rejects.toThrow("NEXT_REDIRECT /guide/dukjil?locale=ko");
+    state.locale = "en";
+    await expect(open(`/notices/${MISSIONBOOK_NOTICE_SLUG}`)).rejects.toThrow("NEXT_REDIRECT /guide/dukjil?locale=en");
+    expect(state.asked).toEqual([]);
+  });
+  it("leaves the wave round-2 notice to the page, because its redirect depends on the view query the layout cannot see", async () => {
     expect(await open(`/notices/${WAVE_VOLUNTEER_NOTICE_SLUG}`)).toBe("page");
     expect(state.asked).toEqual([]);
   });
