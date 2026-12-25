@@ -69,7 +69,7 @@ function fetchAhead(slide: Element | null | undefined) {
   for (const image of pendingImages(slide)) if (image.getAttribute("loading") === "lazy") image.setAttribute("loading", "eager");
 }
 
-export const carouselCopy = {
+const carouselCopy = {
   ko: {
     label: "홈 배너",
     previous: "이전 배너",
