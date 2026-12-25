@@ -11,19 +11,15 @@ import { noticeDescription } from "@/seo/notice-description";
 import { noticeStructuredData } from "@/seo/structured-data";
 import { StructuredDataScript } from "@/seo/structured-data-script";
 import { addViewLinkCards, createPublicHomeNoticeRepository } from "@/server/home-notice/home-notice-dependencies";
-import { noticeSlugSchema } from "@/server/notice/notice-domain";
+import { loadPublishedHomeNotice } from "@/server/home-notice/public-notice-lookup";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ locale?: string | string[]; view?: string }> };
 
-async function load(slug: string, locale: "ko" | "en") {
-  return noticeSlugSchema.safeParse(slug).success ? createPublicHomeNoticeRepository().findPublished(locale, slug) : null;
-}
-
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const locale = parseAppLocale(query.locale);
-  const notice = await load(slug, toContentLocale(locale)).catch(() => null);
+  const notice = await loadPublishedHomeNotice(slug, toContentLocale(locale)).catch(() => null);
   const title = notice?.title ?? homeNoticePageCopy[locale].title;
   return contentPageMetadata({ path: `/notices/${slug}`, locale, title: `${title} | kyaa`, description: (notice && noticeDescription(notice.body, notice.title)) ?? listPageDescription("notices", locale), indexable: notice != null && isIndexableHomeNotice(slug) && isSearchableNoticeCategory(notice.category) });
 }
@@ -36,7 +32,7 @@ export default async function HomeNoticeDetailPage({ params, searchParams }: Pro
   if (slug === WAVE_VOLUNTEER_NOTICE_SLUG && query.view !== "notice") redirect(`/${WAVE_FANPAGE_SLUG}?round=2&locale=${locale}`);
   const contentLocale = toContentLocale(locale);
   const repository = createPublicHomeNoticeRepository();
-  const [notice, recent] = await Promise.all([load(slug, contentLocale), repository.listPublished(contentLocale, { limit: 6 }).catch(() => null)]);
+  const [notice, recent] = await Promise.all([loadPublishedHomeNotice(slug, contentLocale), repository.listPublished(contentLocale, { limit: 6 }).catch(() => null)]);
   if (!notice) notFound();
   const [body, others] = await Promise.all([
     // A news notice is about one article: the line that names its publisher is shown as that article's card.

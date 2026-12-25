@@ -9,10 +9,15 @@ vi.mock("next/navigation", () => ({
 import { GET, POST } from "@/app/api/celebrities/[slug]/lounge/route";
 import { PUT } from "@/app/api/lounge-messages/[id]/reactions/route";
 import { GET as visibilityGet, PATCH as visibilityPatch } from "@/app/api/me/fan-activity-visibility/route";
-import Page from "@/app/c/[slug]/lounge/page";
+import type { NextRequest } from "next/server";
+import { GET as loungeRedirect } from "@/app/c/[slug]/lounge/route";
 import { createFanpageDependencies } from "@/server/fanpage/dependencies";
 import { loadSeoCreator } from "@/server/seo/public-content";
 import { redirect } from "next/navigation";
+
+/** The old lounge address as a request: a route handler, so the redirect is an HTTP redirect and not a page. */
+const Page = ({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ locale: string }> }) =>
+  searchParams.then(({ locale }) => loungeRedirect({ nextUrl: new URL(`https://kyaa.test/c/x/lounge?locale=${locale}`) } as unknown as NextRequest, { params }));
 
 beforeEach(() => vi.clearAllMocks());
 describe("paused public lounge", () => {
