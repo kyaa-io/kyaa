@@ -78,7 +78,7 @@ test('SQL groups are disjoint, retain setup, and do not wait for unrelated API o
   assert.equal(jobs.database.needs, 'scope');
   assert.equal(jobs.database.if, "needs.scope.outputs.database != 'false'");
   assert.equal(jobs.database.strategy['fail-fast'], false);
-  assert.deepEqual(jobs.database.strategy.matrix.suite, ['core', 'live', 'events', 'economy-1', 'economy-2']);
+  assert.deepEqual(jobs.database.strategy.matrix.suite, ['core', 'core-2', 'live', 'events', 'economy-1', 'economy-2']);
   const dependencySetup = jobs.database.steps.filter(step => step.uses?.startsWith('actions/setup-node@') || step.uses?.startsWith('actions/cache/') ||
     ['node_modules_key', 'node_modules'].includes(step.id) || /node_modules/.test(step.name ?? '') ||
     ['npm ci --ignore-scripts', 'npm run security:patch', 'npm run build --workspace @byus/worker'].includes(step.run));
@@ -89,15 +89,20 @@ test('SQL groups are disjoint, retain setup, and do not wait for unrelated API o
   }
   const grouped = jobs.database.steps.filter(step => step.if && !dependencySetup.includes(step));
   assert.equal(grouped.length, 39);
-  const counts = { core: 0, live: 0, events: 0, 'economy-1': 0, 'economy-2': 0 };
+  const counts = { core: 0, 'core-2': 0, live: 0, events: 0, 'economy-1': 0, 'economy-2': 0 };
   for (const step of grouped) {
-    const group = /^matrix\.suite == '(core|live|events|economy-1|economy-2)'$/.exec(step.if)?.[1];
+    const group = /^matrix\.suite == '(core|core-2|live|events|economy-1|economy-2)'$/.exec(step.if)?.[1];
     assert.ok(group, step.name);
     counts[group]++;
   }
   // core gained the steady check-in and the share-tag review replays (DUKJIL-POLICY, 2026-11-11); events gained the content translation cache replay (TRANSLATE-RECONCILE).
   // core gained the admin CMS read-lock concurrency replay (ADMIN-LOCK, 2026-11-17).
-  assert.deepEqual(counts, { core: 17, live: 1, events: 11, 'economy-1': 2, 'economy-2': 8 });
+  // core was one 13-minute runner that every DEV release waited for; its later eleven replays now run on core-2 (IMPROVE-DEV-STAGE-TIME, 2026-12-26).
+  // None of the moved replays reads the worker build, which only the snapshot consumer in core needs.
+  assert.deepEqual(counts, { core: 6, 'core-2': 11, live: 1, events: 11, 'economy-1': 2, 'economy-2': 8 });
+  const second = grouped.filter(step => step.if === "matrix.suite == 'core-2'");
+  assert.ok(second.every(step => /verify-clean-migration-chain\.sh/.test(step.run) && !/apps\/worker|security:backend-db/.test(step.run)));
+  assert.equal(grouped.find(step => step.run === 'npm run security:backend-db').if, "matrix.suite == 'core'");
   const translation = grouped.filter(step => /content_translation_cache\.sh/.test(step.run ?? ''));
   assert.equal(translation.length, 1); assert.equal(translation[0].if, "matrix.suite == 'events'");
   assert.match(translation[0].run, /BYUS_CLEAN_DB_PORT=55681 \\\n\s*BYUS_CLEAN_DB_SHELL_ASSERTION_FILE=supabase\/tests\/content_translation_cache\.sh/);
