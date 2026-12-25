@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "MY의 이번 쪽 스탬프 칸 게이지는 그림이 글자 줄과 같은 높이에 서고, 선물 아이콘과 글자 사이 간격도 8px로 맞췄어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/my",
+  "images": [
+    "release-notes/images/spec-audit-remain-6-my-390.png"
+  ]
+}
