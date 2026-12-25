@@ -71,6 +71,7 @@ body{margin:0;font:16px/1.5 sans-serif}
 <div><button data-fan-action class="kT9xQ2_action kT9xQ2_primary" style="padding:8px 16px;height:44px;border:0">주 버튼 하나</button> <button data-fan-action class="kT9xQ2_action kT9xQ2_primary" style="padding:8px 24px;height:44px;border:0">주 버튼 둘</button></div>
 <div><a href="#l1" data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:14px;font-weight:700;display:inline-block;height:44px">글자 링크 하나</a> <a href="#l2" data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:14px;font-weight:700;display:inline-block;height:44px">글자 링크 둘</a>
 <a href="#l3" data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:16px;font-weight:400;display:inline-block;height:44px"><div>카드처럼 쓴 text 상자</div></a></div>
+<div><details data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:14px;font-weight:700;height:44px"><summary style="display:inline">닫힌 글자 변형 하나</summary></details> <details data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:12px;font-weight:700;height:44px"><summary style="display:inline">닫힌 글자 변형 둘</summary></details></div>
 <div data-fan-print="ticket" aria-hidden="true"><span style="font-size:5.2px">소품 도장 글자</span></div>
 <div data-fan-section-header="personal" style="height:22px">머리 하나 22</div><div data-fan-section-header="personal" style="height:44px"><a href="#h" style="display:block;height:44px">행동이 든 머리 44</a></div>
 <div data-fan-section-header="rowplain" style="height:22px">평범 머리 22</div><div data-fan-section-header="rowplain" style="height:30px">평범 머리 30</div>
@@ -121,6 +122,7 @@ expect("방문 통계 동의 바 안 버튼(안쪽 여백 4)은 같은 역할 �
 expect("숏폼 뷰어 안 원형 버튼은 같은 역할 비교에서 뺀다", hasNot("role-mismatch", /neutral\.sm\)의 (height|radius|padding-y)/));
 expect("예외 영역 밖에서 안쪽 여백이 다른 같은 변형 버튼은 그대로 잡힌다", has("role-mismatch", /primary\)의 padding-x/));
 expect("text 변형을 카드 상자(안에 블록)로 쓴 것은 글자 링크 비교에서 뺀다", hasNot("role-mismatch", /A\|action\.text\)의 font-(size|weight)/));
+expect("닫힌 <details> 요소 자신(글자 변형 FanAction)은 숨은 내용이 아니라 그대로 같은 역할 비교에 든다", has("role-mismatch", /DETAILS\|action\.text\)의 font-size/));
 expect("FanPrint 소품 안 글자는 위계 검사에서 뺀다", hasNot("font-size", /5\.2px/));
 expect("행동이 든 구역 머리의 높이(44)는 행동 없는 머리(22)와 비교하지 않는다", hasNot("role-mismatch", /section-header\(personal\)의 height/));
 expect("같은 구성의 구역 머리 높이가 다르면 잡힌다", has("role-mismatch", /section-header\(rowplain\)의 height/));
