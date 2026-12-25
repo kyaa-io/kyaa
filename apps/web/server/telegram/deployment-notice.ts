@@ -10,6 +10,11 @@ const REPOSITORY_ID = 1307387500;
 const REPOSITORY = "kyaa-io/kyaa";
 // Album photos Telegram may fail to download before the notice gives up (one POST per dropped photo, plus the first).
 const MAX_DROPPED_PHOTOS = 3;
+// All Telegram sends of one notice share this budget: the CloudFront origin in front of the server reads for 30 seconds by default
+// (OriginReadTimeout is not set in infrastructure/aws/platform/environment.json), and a cut request leaves the result unknown.
+const TELEGRAM_BUDGET_MS = 25_000;
+// A retry that would get less than this cannot finish a send, so it is not started.
+const MIN_RETRY_MS = 3_000;
 const PRODUCTION_ENVIRONMENTS = ["Production", "Production – kyaa", "Production – kyaawave"];
 const requestSchema = z.object({
   site: z.enum(["kyaa", "wave", "dev"]).default("kyaa"),
@@ -216,6 +221,7 @@ export function createDeploymentNoticeHandler({ secret, botToken, githubToken, f
     try {
       let paths = input.images ?? [];
       let photos = paths.map(path => `https://raw.githubusercontent.com/${deployedRepository}/${deployedSha}/${path}`);
+      const deadline = Date.now() + TELEGRAM_BUDGET_MS;
       const post = async () => {
         const method = photos.length > 1 ? "sendMediaGroup" : photos.length ? "sendPhoto" : "sendMessage";
         const content = photos.length > 1
@@ -226,7 +232,7 @@ export function createDeploymentNoticeHandler({ secret, botToken, githubToken, f
         const response = await fetcher(`https://api.telegram.org/bot${botToken}/${method}`, {
           method: "POST", headers: { "content-type": "application/json" },
           body: JSON.stringify({ chat_id: SALLY_BUG_REPORT_CHAT_ID, ...content }),
-          redirect: "error", signal: AbortSignal.timeout(20_000),
+          redirect: "error", signal: AbortSignal.timeout(Math.max(deadline - Date.now(), 1)),
         });
         return { response, payload: await response.json() };
       };
@@ -234,13 +240,15 @@ export function createDeploymentNoticeHandler({ secret, botToken, githubToken, f
       // Telegram names the one album photo it could not download and, for that answer, sent nothing. Drop that photo and ask again,
       // reporting every dropped photo, so an unreachable screenshot does not block the whole notice. Telegram names only the first
       // failing photo per answer, so a second unreachable one needs another round; 2026-12-25 a DEV album died on the second one.
-      // Any other rejection, and a fourth failing photo, stays final.
+      // Any other rejection, and a fourth failing photo, stays final. Retries also stop once the shared time budget is nearly spent:
+      // that answer was already received, so nothing was sent and the notice is rejected rather than uncertain.
       const skippedImages: string[] = [];
       while (skippedImages.length < MAX_DROPPED_PHOTOS) {
         const failedPhoto = payload?.ok === false && payload.error_code === 400 && photos.length > 1
           ? Number(/failed to send message #(\d+) with the error message "(?:WEBPAGE_CURL_FAILED|WEBPAGE_MEDIA_EMPTY)"/.exec(String(payload.description ?? ""))?.[1])
           : NaN;
         if (!Number.isInteger(failedPhoto) || failedPhoto < 1 || failedPhoto > photos.length) break;
+        if (deadline - Date.now() < MIN_RETRY_MS) break;
         // A caption split that needs more photos than remain is a final rejection of the answer already received.
         let remaining: string[];
         try { remaining = albumCaptions(input.text, photos.length - 1); } catch { break; }

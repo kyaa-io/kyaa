@@ -161,6 +161,46 @@ describe("deployment notice boundary", () => {
         expect(telegramCalls(fetcher)).toHaveLength(4);
       } finally { warn.mockRestore(); }
     });
+    describe("with a slow Telegram answer", () => {
+      const slow = (queue: unknown[], secondsPerAnswer: number) => {
+        const { call, fetcher } = setup({ telegramQueue: queue });
+        const original = fetcher.getMockImplementation()!;
+        fetcher.mockImplementation(async (url: string | URL | Request, init?: RequestInit) => {
+          if (String(url).includes("api.telegram.org")) vi.setSystemTime(Date.now() + secondsPerAnswer * 1000);
+          return original(url);
+        });
+        return { call, fetcher };
+      };
+      const ten = Array.from({ length: 10 }, (_, i) => `release-notes/images/p${i + 1}.png`);
+      it("stops retrying inside the shared time budget and rejects, since the last answer sent nothing", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        try {
+          const { call, fetcher } = slow([rejection(1), rejection(1), rejection(1), rejection(1)], 10);
+          expect(await (await call({ ...input, images: ten })).json()).toEqual({ error: { code: "TELEGRAM_NOTICE_REJECTED" } });
+          // 10s + 10s leaves 5s (retry allowed), the third answer ends at 30s, so the budget is gone before a fourth send.
+          expect(telegramCalls(fetcher)).toHaveLength(3);
+        } finally { warn.mockRestore(); vi.useRealTimers(); }
+      });
+      it("gives every send only the time that is left of the budget", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        const timeout = vi.spyOn(AbortSignal, "timeout");
+        try {
+          const { call } = slow([rejection(1), rejection(1), album([1, 2, 3, 4, 5, 6, 7, 8])], 8);
+          await call({ ...input, images: ten });
+          const limits = timeout.mock.calls.map(([ms]) => ms).filter(ms => ms !== 10_000);
+          expect(limits).toEqual([25_000, 17_000, 9_000]);
+        } finally { timeout.mockRestore(); vi.useRealTimers(); }
+      });
+      it("still drops three photos when every answer is fast", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        try {
+          const { call, fetcher } = slow([rejection(1), rejection(1), rejection(1), album([1, 2, 3, 4, 5, 6, 7])], 1);
+          expect(await (await call({ ...input, images: ten })).json()).toMatchObject({ ok: true, skippedImages: [ten[0], ten[1], ten[2]] });
+          expect(telegramCalls(fetcher)).toHaveLength(4);
+        } finally { vi.useRealTimers(); }
+      });
+    });
     it("rejects instead of dropping a photo the caption split still needs", async () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       try {
