@@ -1,11 +1,14 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
-import { renderToPipeableStream } from "react-dom/server";
+import { use, useEffect } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToPipeableStream, renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AppLocale } from "@/i18n/locales";
 import { LocaleProvider, useAppLocale } from "./locale-provider";
 import { LocalePackBoundary } from "./locale-pack-boundary";
 import { messages } from "@/i18n/catalogs/app__not-found";
 import { translate } from "@/i18n/messages";
+import { earlyReads } from "@/i18n/pack-registry";
 
 function Heading() {
   const { locale } = useAppLocale();
@@ -38,13 +41,19 @@ describe("language pack gate", () => {
 });
 
 describe("status code of pages that are not found", () => {
-  function NotFoundPage(): never { throw new Error("NEXT_NOT_FOUND"); }
+  /** A page whose content arrives after the first render pass (a server component that awaits data), then reports "not found". */
+  function LateNotFoundPage({ data }: { data: Promise<unknown> }): never {
+    use(data);
+    throw new Error("unreachable");
+  }
 
   /** Next picks the status from whether the first chunk could be sent: an error before the shell is ready still gives 404, one inside a Suspense boundary is too late. */
   function shellOutcome(locale: AppLocale): Promise<"shell-error" | "shell-sent"> {
+    const data = new Promise((_, reject) => setTimeout(() => reject(new Error("NEXT_NOT_FOUND")), 20));
+    data.catch(() => undefined);
     return new Promise((resolve) => {
       const stream = renderToPipeableStream(
-        <LocalePackBoundary locale={locale}><NotFoundPage /></LocalePackBoundary>,
+        <LocalePackBoundary locale={locale}><LateNotFoundPage data={data} /></LocalePackBoundary>,
         {
           onShellError: () => resolve("shell-error"),
           onShellReady: () => { resolve("shell-sent"); stream.abort(); },
@@ -54,11 +63,45 @@ describe("status code of pages that are not found", () => {
     });
   }
 
-  it.each(["ko", "en"] as const)("lets %s report a missing page before the first bytes are sent", async (locale) => {
+  it.each(["ko", "en", "ja", "zh-Hans", "fr"] as const)("lets %s report a missing page before the first bytes are sent", async (locale) => {
     expect(await shellOutcome(locale)).toBe("shell-error");
   });
+});
 
-  it("still keeps other languages inside the loading boundary", async () => {
-    expect(await shellOutcome("ja")).toBe("shell-sent");
+describe("page tree when the language changes", () => {
+  it("keeps the page mounted (same wrapper shape) when the server renders the layout with another language", () => {
+    const mounts = { count: 0 };
+    function Probe() {
+      useEffect(() => { mounts.count += 1; }, []);
+      return <p>page</p>;
+    }
+    const view = render(<LocaleProvider initialLocale="en"><LocalePackBoundary locale="en"><Probe /></LocalePackBoundary></LocaleProvider>);
+    expect(mounts.count).toBe(1);
+    for (const locale of ["ja", "fr", "ko", "en"] as const) {
+      view.rerender(<LocaleProvider initialLocale="en"><LocalePackBoundary locale={locale}><Probe /></LocalePackBoundary></LocaleProvider>);
+    }
+    expect(mounts.count).toBe(1);
+  });
+});
+
+describe("hydrating a page in a language that needs a pack", () => {
+  it("keeps the server HTML, does not render the page before its text has arrived, and reports no hydration error", async () => {
+    const tree = <LocaleProvider initialLocale="ja"><LocalePackBoundary locale="ja"><Heading /></LocalePackBoundary></LocaleProvider>;
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    container.innerHTML = renderToString(tree);
+    expect(container.querySelector("h1")?.textContent).toBe("このページが見つかりません。");
+    earlyReads.clear();
+    (process as { browser?: boolean }).browser = true;
+    const recoverable: unknown[] = [];
+    const h1Before = container.querySelector("h1");
+    await act(async () => { hydrateRoot(container, tree, { onRecoverableError: (error) => recoverable.push(error) }); });
+    await waitFor(() => expect(earlyReads.size).toBe(0), { timeout: 5000 });
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 300)); });
+    expect(container.querySelector("h1")?.textContent).toBe("このページが見つかりません。");
+    expect(container.querySelector("h1")).toBe(h1Before);
+    expect(recoverable).toEqual([]);
+    expect(earlyReads.size).toBe(0);
+    container.remove();
   });
 });
