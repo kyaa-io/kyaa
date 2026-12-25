@@ -14,13 +14,14 @@ export type AuthErrorCode =
   | "ADMIN_DISABLED"
   | "ADMIN_GOOGLE_REQUIRED"
   | "ADMIN_EMAIL_MISMATCH"
-  | "CHANNEL_OPERATOR_REQUIRED";
+  | "CHANNEL_OPERATOR_REQUIRED"
+  | "AUTH_UNAVAILABLE";
 
 export class AuthError extends Error {
   readonly code: AuthErrorCode;
-  readonly status: 401 | 403 | 409 | 422 | 429;
+  readonly status: 401 | 403 | 409 | 422 | 429 | 503;
 
-  constructor(code: AuthErrorCode, status: 401 | 403 | 409 | 422 | 429, message: string) {
+  constructor(code: AuthErrorCode, status: 401 | 403 | 409 | 422 | 429 | 503, message: string) {
     super(message);
     this.name = "AuthError";
     this.code = code;

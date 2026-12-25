@@ -2,11 +2,15 @@ import "server-only";
 import { AdminDeleteUserCommand,CognitoIdentityProviderClient } from "@aws-sdk/client-cognito-identity-provider";
 import { loadServerEnv } from "../../config/env";
 import { cognitoConfig,emailCognitoConfig } from "./config";
-import { createCognitoVerifier,cognitoDenied } from "./verifier";
+import { AuthError } from "../../../features/auth/domain/auth-errors";
+import { CognitoKeysUnavailable,createCognitoVerifier,cognitoDenied } from "./verifier";
 import { identityDatabase } from "./identity-repository";
 import { rpc } from "./browser-session";
 export async function approvedCognitoDeletionSubject(token:string):Promise<string|null>{
-  const identity=await createCognitoVerifier(cognitoConfig())(token);
+  // Runs before any deletion state is written. A signing-key outage is retryable (503), not a verdict on the token (401).
+  let identity;
+  try{identity=await createCognitoVerifier(cognitoConfig())(token);}
+  catch(error){if(error instanceof CognitoKeysUnavailable)throw new AuthError("AUTH_UNAVAILABLE",503,"Authentication unavailable");throw error;}
   const result=await rpc(identityDatabase(),"approved_cognito_deletion_subject",{p_issuer:identity.issuer,p_subject:identity.subject});
   if(result===null)return null;if(typeof result!=="string" || !/^(did:privy|kyaa):/.test(result))throw cognitoDenied();return result;
 }
