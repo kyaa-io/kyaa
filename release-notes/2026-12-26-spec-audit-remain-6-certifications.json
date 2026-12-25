@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "팬 인증 내역 행에서 승인·검토 중 칩과 오른쪽 화살표 사이 간격이 12px로 일정해졌어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/c/elina/certifications",
+  "images": [
+    "release-notes/images/spec-audit-remain-6-certifications-390.png"
+  ]
+}
