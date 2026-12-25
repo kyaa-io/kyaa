@@ -1,14 +1,25 @@
 -- MIGRATION-PROD-FN-CHAIN-ALIGN-1226: the daily growth report that the growth report Lambda reads as kyaa_growth_reporter.
 -- It was created by hand in production and was missing from migrations, so DEV and a database built from migrations did
 -- not have it. The definition below is production's pg_get_functiondef output on 2026-12-26, byte for byte (sha256 of the
--- definition 0ec0c03beb00e2bd73b6ad7e7662da7bf96f19bcc28a66d2182257a53c01f5e1); in production this replaces it with itself.
--- Execute stays with the owner and kyaa_growth_reporter, as in production. A database without that role skips the grant.
+-- definition 0ec0c03beb00e2bd73b6ad7e7662da7bf96f19bcc28a66d2182257a53c01f5e1).
+-- Every statement runs only when it would change something: the function is created only when it is missing or differs
+-- from that hash, execute is revoked only from roles that still hold it, and kyaa_growth_reporter is granted execute only
+-- when the role exists and lacks it. Production already matches on all three, so applying this file there issues no DDL
+-- and does not need to own the function. A database that gets kyaa_growth_reporter later needs that grant given with it.
 -- Order: either way. Rollback: none in production, where the function predates this file and the growth report Lambda
 -- calls it; elsewhere drop function public.kyaa_daily_growth_report(timestamp with time zone).
 begin;
 set local lock_timeout = '5s';
 
-CREATE OR REPLACE FUNCTION public.kyaa_daily_growth_report(p_end_at timestamp with time zone)
+do $migration$
+declare
+  signature constant text := 'public.kyaa_daily_growth_report(timestamp with time zone)';
+  production_sha256 constant text := '0ec0c03beb00e2bd73b6ad7e7662da7bf96f19bcc28a66d2182257a53c01f5e1';
+  existing regprocedure := to_regprocedure(signature);
+begin
+  if existing is null
+     or encode(sha256(convert_to(pg_get_functiondef(existing), 'UTF8')), 'hex') <> production_sha256 then
+    execute $definition$CREATE OR REPLACE FUNCTION public.kyaa_daily_growth_report(p_end_at timestamp with time zone)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -219,17 +230,26 @@ SELECT jsonb_build_object(
 FROM report_window w CROSS JOIN definitions d) q;
   RETURN result;
 END $function$
-;
+$definition$;
+  end if;
 
-revoke all on function public.kyaa_daily_growth_report(timestamp with time zone)
-  from public, anon, authenticated, service_role;
+  if exists (
+    select 1
+    from pg_proc p
+    cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) grant_row
+    where p.oid = to_regprocedure(signature)
+      and grant_row.privilege_type = 'EXECUTE'
+      and (grant_row.grantee = 0 or pg_get_userbyid(grant_row.grantee) in ('anon', 'authenticated', 'service_role'))
+  ) then
+    revoke all on function public.kyaa_daily_growth_report(timestamp with time zone)
+      from public, anon, authenticated, service_role;
+  end if;
 
-do $$
-begin
-  if exists (select 1 from pg_roles where rolname = 'kyaa_growth_reporter') then
+  if exists (select 1 from pg_roles where rolname = 'kyaa_growth_reporter')
+     and not has_function_privilege('kyaa_growth_reporter', signature, 'EXECUTE') then
     grant execute on function public.kyaa_daily_growth_report(timestamp with time zone) to kyaa_growth_reporter;
   end if;
 end
-$$;
+$migration$;
 
 commit;
