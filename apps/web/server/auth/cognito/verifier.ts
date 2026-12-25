@@ -22,9 +22,27 @@ export function isCognitoToken(token: string): boolean {
   catch { return false; }
 }
 
+function keySetFor(jwksUrl: string) {
+  let keySet = keySets.get(jwksUrl);
+  if (!keySet) {
+    keySet = createRemoteJWKSet(new URL(jwksUrl), { timeoutDuration: 5_000, cooldownDuration: 30_000, cacheMaxAge: 3_600_000 });
+    keySets.set(jwksUrl, keySet);
+  }
+  return keySet;
+}
+/**
+ * Makes sure the signing keys are cached before a one-time credential is spent. Verifying afterwards then reads the cache, so a key outage
+ * is answered (503) while the credential is still unused. A fresh cache costs nothing; a stale one is fetched again.
+ */
+export async function ensureCognitoKeys(config: { issuer: string }): Promise<void> {
+  const keySet = keySetFor(`${config.issuer}/.well-known/jwks.json`);
+  if (keySet.fresh) return;
+  try { await keySet.reload(); } catch { throw new CognitoKeysUnavailable(); }
+}
+
 export function createCognitoVerifier(config: { issuer: string; clientId: string }, key?: JWTVerifyGetKey) {
   const jwksUrl = `${config.issuer}/.well-known/jwks.json`;
-  if (!keySets.has(jwksUrl) && !key) keySets.set(jwksUrl, createRemoteJWKSet(new URL(jwksUrl), { timeoutDuration: 5_000, cooldownDuration: 30_000, cacheMaxAge: 3_600_000 }));
+  if (!key) keySetFor(jwksUrl);
   return async (token: string, use: "access" | "id" = "access", nonce?: string): Promise<CognitoIdentity> => {
     if (token.length > 16_384) throw cognitoDenied();
     const jwt = token.startsWith(COGNITO_TOKEN_PREFIX) ? token.slice(COGNITO_TOKEN_PREFIX.length) : token;

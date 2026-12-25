@@ -3,11 +3,11 @@ vi.mock("server-only",()=>({}));
 vi.mock("next/server",()=>({after:vi.fn()}));
 const mock=vi.hoisted(()=>({
  config:{issuer:"https://cognito-idp.ap-northeast-2.amazonaws.com/ap-northeast-2_pool",clientId:"client",domain:"https://pool.auth.ap-northeast-2.amazoncognito.com",origin:"https://kyaa.io",cookieSecret:Buffer.alloc(32,7).toString("base64")},
- rpc:vi.fn(),verify:vi.fn(),mapping:vi.fn(),fetch:vi.fn(),
+ rpc:vi.fn(),verify:vi.fn(),ensure:vi.fn(),mapping:vi.fn(),fetch:vi.fn(),
 }));
 vi.mock("./config",()=>({cognitoConfig:()=>mock.config}));
 vi.mock("../../config/env",()=>({loadServerEnv:()=>({COGNITO_NATIVE_REDIRECT_URI:"kyaa-app://auth/cognito",GIWA_CHAIN_ID:91342})}));
-vi.mock("./verifier",async original=>({...await original<typeof import("./verifier")>(),createCognitoVerifier:()=>mock.verify}));
+vi.mock("./verifier",async original=>({...await original<typeof import("./verifier")>(),createCognitoVerifier:()=>mock.verify,ensureCognitoKeys:mock.ensure}));
 vi.mock("./identity-repository",()=>({identityDatabase:()=>({rpc:mock.rpc})}));
 vi.mock("./kyaa-identity",()=>({resolveKyaaMember:mock.mapping}));
 const accessJwt=(claims:Record<string,unknown>)=>`${Buffer.from(JSON.stringify({alg:"RS256"})).toString("base64url")}.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.sig`;
@@ -19,7 +19,7 @@ const mapping={appUserId:"11111111-1111-4111-8111-111111111111",identityKey:"did
 const request=(body:unknown,origin?:string)=>new Request("https://kyaa.io/api/auth/cognito/native/exchange",{method:"POST",headers:{"content-type":"application/json",...(origin?{origin}:{})},body:JSON.stringify(body)});
 beforeEach(()=>{
  vi.clearAllMocks();vi.stubGlobal("fetch",mock.fetch);
- mock.verify.mockResolvedValue({issuer:mock.config.issuer,subject:"same-owner"});mock.mapping.mockResolvedValue(mapping);
+ mock.ensure.mockResolvedValue(undefined);mock.verify.mockResolvedValue({issuer:mock.config.issuer,subject:"same-owner"});mock.mapping.mockResolvedValue(mapping);
  const encrypted=seal({accessToken:accessJwt({sub:"same-owner",origin_jti:"origin-native",jti:"jti-native"}),idToken:"test-id",refreshToken:"test-refresh",subject:"same-owner",expiresAt:Date.now()+600_000,sessionExpiresAt:Date.now()+86400_000},mock.config.cookieSecret);
  mock.rpc.mockImplementation(async(name:string)=>({data:["read_cognito_browser_session","consume_cognito_native_handoff"].includes(name)?encrypted:null,error:null}));
  mock.fetch.mockResolvedValue(new Response(null,{status:200}));
@@ -72,4 +72,11 @@ it("native refresh keeps 401 when the token itself is rejected",async()=>{
  mock.verify.mockRejectedValue(cognitoDenied());
  const response=await nativeBridge(request({sessionToken:key}),"refresh");
  expect(response.status).toBe(401);expect(await response.json()).toEqual({error:{code:"INVALID_NATIVE_AUTH_HANDOFF"}});
+});
+it("native exchange checks the signing keys before spending the one-time code, so the app can retry the same code",async()=>{
+ mock.ensure.mockRejectedValueOnce(new CognitoKeysUnavailable());
+ const first=await nativeBridge(request({code,verifier}),"exchange");
+ expect(first.status).toBe(503);expect(mock.rpc).not.toHaveBeenCalled();
+ expect((await nativeBridge(request({code,verifier}),"exchange")).status).toBe(200);
+ expect(mock.rpc.mock.calls.filter(([name])=>name==="consume_cognito_native_handoff")).toHaveLength(1);
 });
