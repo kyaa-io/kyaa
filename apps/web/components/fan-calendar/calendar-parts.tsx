@@ -15,9 +15,9 @@ export function CalendarMonthHeader({ month, label, previous, next, headingId, d
 }) {
   function control(value: MonthControl, direction: "previous" | "next") {
     const icon = direction === "previous" ? <ChevronLeft aria-hidden="true" /> : <ChevronRight aria-hidden="true" />;
-    return value.href
-      ? <Link className={styles.control} href={value.href} aria-label={value.label}>{icon}</Link>
-      : <button className={styles.control} type="button" onClick={value.onClick} aria-label={value.label}>{icon}</button>;
+    // A month page can chain on forever, so its links are never followed by search crawlers (they stay normal links for people).
+    if (value.href) return <Link className={styles.control} href={value.href} rel="nofollow" aria-label={value.label}>{icon}</Link>;
+    return <button className={styles.control} type="button" onClick={value.onClick} aria-label={value.label}>{icon}</button>;
   }
   const text = <><time dateTime={month}>{label}</time>{" "}<span className={styles.srOnly}>KST</span></>;
   const content = art ? <><span className={styles.srOnly}>{text}</span>{art}</> : text;

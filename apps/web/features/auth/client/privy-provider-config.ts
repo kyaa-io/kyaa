@@ -25,7 +25,7 @@ export function privyProviderConfig({ locale, authProvider, appleLoginEnabled, t
     ],
     appearance: {
       theme: "light",
-      accentColor: "#D11B62",
+      accentColor: "#C2187A",
       logo: "/images/guest-home/kyaa-wordmark.svg",
       landingHeader: locale === "ko" ? "kyaa 시작하기" : translate(locale, localizedMessages.mec65a0eab4d9, "Get started with kyaa"),
       loginMessage: testAccountLoginEnabled

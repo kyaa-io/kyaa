@@ -19,7 +19,7 @@ import { RewardIcon } from "@/components/fan-ui/reward-icon";
 import Link from "@/components/fan-ui/hover-prefetch-link";
 import { dukjilText } from "@/features/dukjil/ui/dukjil-copy";
 import { useGoodsMenu } from "@/features/groups/goods-menu";
-import { seeAllLabel } from "@/features/groups/ui/group-directory";
+import { seeAllLabel } from "@/features/groups/ui/see-all-label";
 import { useGroupResource } from "@/features/groups/ui/use-group-resource";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
 import {

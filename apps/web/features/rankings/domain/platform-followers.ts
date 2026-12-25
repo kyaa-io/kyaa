@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { AppLocale } from "@/i18n/locales";
+
 /** Platforms whose follower count the creator ranking can show. A new platform is one more entry here (and one more value of the database enum social_platform). */
 export const FOLLOWER_PLATFORMS = ["instagram", "tiktok", "youtube", "chzzk"] as const;
 export type FollowerPlatform = (typeof FOLLOWER_PLATFORMS)[number];
@@ -40,15 +42,28 @@ export function parseFollowerInput(input: string): ParsedFollowerInput | null | 
   return { count, digits: Math.min(Math.max(digits, 1), 6), sourceText: text };
 }
 
-/** The panel's number. The platform's own wording wins; otherwise 1,000 and up shrink to K/M with one decimal at most, always rounded down (19,960 → 19.9K, never 20K),
- * and a rounded count never shows more digits than were real. */
-export function formatFollowerCount(count: number, digits?: number | null, text?: string | null): string {
-  if (text) return text;
-  if (count < 1000) return String(count);
-  const [unit, suffix] = count >= 1e6 ? [1e6, "M"] as const : [1e3, "K"] as const;
+type Scale = readonly (readonly [number, string])[];
+const SCALE_KM: Scale = [[1e6, "M"], [1e3, "K"]];
+/** Japanese and Chinese count in ten-thousands (`428.3万`), not `4.3M`; every other language reads K/M. Korean keeps K/M for a count with no wording of its own (DESIGN.md 1,000 이상 K/M) and shows the platform's wording ("428.3만") when it is stored. */
+const SCALE_BY_LOCALE: Partial<Record<AppLocale, Scale>> = {
+  ja: [[1e8, "億"], [1e4, "万"]],
+  "zh-Hans": [[1e8, "亿"], [1e4, "万"]],
+  "zh-Hant": [[1e8, "億"], [1e4, "萬"]],
+};
+/** Korean wording typed by an operator ("428.3만") only reads right in Korean; "50K" reads the same everywhere. */
+const hasKoreanUnit = (text: string) => /[천만억]/.test(text);
+
+/** The panel's number, in the screen's language. The platform's own wording wins when it reads in that language (Korean wording only in Korean; "50K" anywhere);
+ * otherwise 1,000 (ten-thousand in ja·zh) and up shrink to the language's unit with one decimal at most, always rounded down (19,960 → 19.9K, never 20K),
+ * and a rounded count never shows more digits than were real. The result depends on the arguments only, so the server render and the browser agree. */
+export function formatFollowerCount(count: number, digits: number | null | undefined, text: string | null | undefined, locale: AppLocale): string {
+  if (text && (locale === "ko" || !hasKoreanUnit(text))) return text;
+  const scale = SCALE_BY_LOCALE[locale] ?? SCALE_KM;
+  const [unit, suffix] = scale.find(([size]) => count >= size) ?? [0, ""];
+  if (!unit) return scale === SCALE_KM ? String(count) : count.toLocaleString(locale);
   const whole = Math.floor(count / unit);
   const decimals = digits ? Math.max(0, Math.min(1, digits - String(whole).length)) : 1;
-  const scale = 10 ** decimals;
-  const shown = Math.floor((count * scale) / unit) / scale;
+  const factor = 10 ** decimals;
+  const shown = Math.floor((count * factor) / unit) / factor;
   return `${decimals ? shown.toFixed(decimals).replace(/\.0$/, "") : String(shown)}${suffix}`;
 }

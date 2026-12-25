@@ -6,7 +6,8 @@ import { MISSIONBOOK_NOTICE_SLUG } from "@/features/home/domain/missionbook-like
 import { WAVE_VOLUNTEER_NOTICE_SLUG } from "@/features/wave-volunteer/domain";
 import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
 import { parseAppLocale, toContentLocale } from "@/i18n/locales";
-import { contentPageMetadata, isIndexableHomeNotice, isSearchableNoticeCategory } from "@/seo/metadata";
+import { contentPageMetadata, isIndexableHomeNotice, isSearchableNoticeCategory, listPageDescription } from "@/seo/metadata";
+import { noticeDescription } from "@/seo/notice-description";
 import { noticeStructuredData } from "@/seo/structured-data";
 import { StructuredDataScript } from "@/seo/structured-data-script";
 import { addViewLinkCards, createPublicHomeNoticeRepository } from "@/server/home-notice/home-notice-dependencies";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const locale = parseAppLocale(query.locale);
   const notice = await load(slug, toContentLocale(locale)).catch(() => null);
   const title = notice?.title ?? homeNoticePageCopy[locale].title;
-  return contentPageMetadata({ path: `/notices/${slug}`, locale, title: `${title} | kyaa`, description: title, indexable: notice != null && isIndexableHomeNotice(slug) && isSearchableNoticeCategory(notice.category) });
+  return contentPageMetadata({ path: `/notices/${slug}`, locale, title: `${title} | kyaa`, description: (notice && noticeDescription(notice.body, notice.title)) ?? listPageDescription("notices", locale), indexable: notice != null && isIndexableHomeNotice(slug) && isSearchableNoticeCategory(notice.category) });
 }
 
 export default async function HomeNoticeDetailPage({ params, searchParams }: Props) {

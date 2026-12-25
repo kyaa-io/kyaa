@@ -1,7 +1,8 @@
 // ko/en live in guide-detail-source.ts; the other locales here. Keys are 1:1 with that file (see guide.test.tsx).
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "dkgJjLead": {
     "ja": "ファンページでファン認証を済ませ、ミッションブックの{0}マスを埋めると真のファンのスタンプがもらえます。",
     "zh-Hans": "在粉丝页完成粉丝认证,集满任务册的{0}格,就能获得铁杆粉丝印章。",
@@ -243,3 +244,5 @@ export const messages = {
     "ru": "Дается за заполнение всех {0} ячеек. С этим штампом вы настоящий фанат."
   },
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__dukjil-guide__ui__guide-detail") : messagesSource;

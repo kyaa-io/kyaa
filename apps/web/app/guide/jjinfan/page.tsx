@@ -8,13 +8,13 @@ import styles from "@/features/dukjil-guide/ui/guide-content.module.css";
 import jjinfanStyles from "@/features/dukjil-guide/ui/jjinfan-guide.module.css";
 import { parseAppLocale } from "@/i18n/locales";
 import { jjinfanGaugeEnabled } from "@/server/config/feature-flags";
-import { publicMetadata } from "@/seo/metadata";
+import { translatedPageMetadata } from "@/seo/metadata";
 
 type Props = { searchParams: Promise<{ locale?: string | string[] }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const locale = parseAppLocale((await searchParams).locale);
-  return publicMetadata({
+  return translatedPageMetadata({
     path: "/guide/jjinfan",
     locale,
     title: `${guideText(locale, "dkgJjMetaTitle")} | kyaa`,

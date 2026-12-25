@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "pfTitle": {
     "ja": "メンバーシップ・購入の証明",
     "zh-Hans": "会员与购买证明",
@@ -710,3 +711,5 @@ export const messages = {
     "ru": "Загрузите скриншот заказа или чека на покупку, сделанную во время лайв-шопинга. После одобрения заполнится ячейка «Штамп фан-подтверждения» в книге миссий настоящего фаната."
   }
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__passport-proofs__ui__proofs-copy") : messagesSource;

@@ -44,7 +44,7 @@
 .player[data-state="error"] .stage, .player[data-state="unsupported"] .stage, .player[data-state="ended"] .stage { flex: none; min-height: 240px; }
 .video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .video[data-fill="true"] { object-fit: cover; }
-.liveBadge { position: absolute; top: 16px; left: 20px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 6px; background: var(--color-accent); color: var(--color-surface); font-size: 11px; font-weight: 800; line-height: 1; letter-spacing: .04em; pointer-events: none; }
+.liveBadge { position: absolute; top: 16px; left: 20px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 6px; background: var(--color-live); color: var(--color-surface); font-size: 11px; font-weight: 800; line-height: 1; letter-spacing: .04em; pointer-events: none; }
 .liveBadge > span { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .status { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); padding: var(--space-8); background: var(--color-ink); text-align: center; }
 .status[hidden] { display: none; }

@@ -49,7 +49,7 @@
 .status { background:var(--color-soft); color:var(--color-ink); }
 .platforms { display:inline-flex; min-height:22px; align-items:center; gap:var(--space-1); padding:0 6px; border:1px solid var(--color-line); border-radius:var(--radius-pill); background:var(--color-surface); }
 .platforms img { width:14px; height:14px; object-fit:contain; }
-.status[data-status="live"] { background:var(--color-accent-soft); color:var(--color-accent-ink); }
+.status[data-status="live"] { background:var(--color-error-soft); color:var(--color-live); }
 .status[data-status="cancelled"] { color:var(--color-muted); text-decoration:line-through; }
 .eventLink strong { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; font-size:var(--fan-calendar-event-size); font-weight:var(--fan-item-title-weight); letter-spacing:-.02em; line-height:1.45; overflow-wrap:anywhere; }
 .eventLink .eventTitle { display:flex; align-items:center; gap:6px; overflow:visible; }
@@ -222,6 +222,7 @@
   .calendarStatus[data-live-status]::after { display:none; }
   .calendarStatus[data-live-status]::before { content:""; width:14px; height:14px; flex:none; background:currentColor; mask:url('/images/calendar/clock.svg') center / contain no-repeat; }
   .calendarStatus[data-live-status="live"]::before { mask-image:url('/images/calendar/broadcast.svg'); }
+  .calendarStatus[data-live-status="live"] { background:var(--color-live); }
 }
 @media (min-width:64rem) and (max-width:79.99rem) {
   .eventLink { padding-left:var(--space-1); }

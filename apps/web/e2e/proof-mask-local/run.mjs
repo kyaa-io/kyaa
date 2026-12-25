@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), web = path.resolve(here, "../..");
-const server = await createServer({ configFile: false, root: here, publicDir: false, cacheDir: path.join(web, "node_modules/.vite-proof-mask"), esbuild: { jsx: "automatic" }, define: { "process.env": {} },
+const server = await createServer({ configFile: false, root: here, publicDir: false, cacheDir: path.join(web, "node_modules/.vite-proof-mask"), esbuild: { jsx: "automatic" }, define: { 'process.browser':'false', "process.env": {} },
   resolve: { alias: [{ find: "@", replacement: web }] }, server: { host: "127.0.0.1", port: 5199, strictPort: true, hmr: false, fs: { allow: [path.resolve(web, "../..")] } } });
 await server.listen();
 const browser = await chromium.launch();

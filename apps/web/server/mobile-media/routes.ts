@@ -13,6 +13,7 @@ export interface MobileMediaDependencies {
   stream(path: string, range: string | null, method?: "HEAD"): Promise<Response>;
 }
 const headers = { "cache-control": "private, no-store", vary: "Authorization" };
+export const PUBLIC_OFFICIAL_MEDIA_CACHE = "private, max-age=3600";
 const uuid = z.uuid();
 async function jsonBody(request: Request) {
   const reader = request.body?.getReader(); if (!reader) throw new SyntaxError("missing body");
@@ -58,7 +59,10 @@ export function createMobileMediaHandlers(deps: MobileMediaDependencies) {
         ? await deps.stream(access.storagePath, range, "HEAD")
         : await deps.stream(access.storagePath, range);
       if (!upstream.ok && upstream.status !== 206 && upstream.status !== 416) throw new Error("MEDIA_UNAVAILABLE");
-      const responseHeaders = new Headers({ "content-type": access.contentType, "cache-control": "private, no-store", vary: "Authorization", "accept-ranges": "bytes" });
+      // An official notice picture that anyone may read is kept by the reader's own browser for an hour, so a page that draws it twice
+      // downloads it once. It stays out of shared caches (private), and every signed-in or member-only read stays no-store.
+      const browserCacheable = publicOfficial && !request.headers.has("authorization") && (upstream.status === 200 || upstream.status === 206);
+      const responseHeaders = new Headers({ "content-type": access.contentType, "cache-control": browserCacheable ? PUBLIC_OFFICIAL_MEDIA_CACHE : "private, no-store", vary: "Authorization", "accept-ranges": "bytes" });
       for (const name of ["content-length", "content-range", "etag", "last-modified"]) { const value = upstream.headers.get(name); if (value) responseHeaders.set(name, value); }
       return new Response(request.method === "HEAD" ? null : upstream.body, { status: upstream.status, headers: responseHeaders });
     } catch (error) { return errorResponse(error); } },

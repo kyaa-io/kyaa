@@ -23,13 +23,15 @@ import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
 import { useByUsSession } from "@/components/byus-session-provider";
 import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { untypedRouter } from "@/lib/navigation/untyped";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import type { Route } from "next";
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 
 import { FanAppFrame, FanContentContainer, type FanLocale } from "@/components/fan-shell/fan-app-shell";
 import { CalendarDayNumber, CalendarMonthHeader } from "../../../components/fan-calendar/calendar-parts";
-import { liveCalendarMonthSchema, type LiveCalendarMonth } from "../domain/live-calendar";
+import { isCalendarMonthLinked, liveCalendarMonthSchema, type LiveCalendarMonth } from "../domain/live-calendar";
 import type { ExternalLiveProvider } from "../domain/live-event";
 import { liveTimeLabel, type LiveStartEvent } from "../domain/live-time-display";
 import { LiveReservationLegend, LiveReservationMark } from "./live-reservation-mark";
@@ -239,6 +241,7 @@ export function LiveCalendarScreen({
   loading?: string;
   onMonthChange?: (month:string)=>void;
 }) {
+  const router = useRouter();
   const { ready, authenticated, getAccessToken } = usePrivy();
   const session = useByUsSession();
   const requestAuthenticated = ready && session.ready && authenticated;
@@ -469,8 +472,12 @@ export function LiveCalendarScreen({
     const query = new URLSearchParams(search); query.set("month", month); query.set("locale", locale);
     return `${pathname}?${query}` as Route;
   };
-  const previousControl = compact && onMonthChange ? { onClick: () => onMonthChange(previous), label: `${t.previous}: ${monthLabel(previous, locale)}` } : { href: monthHref(previous), label: `${t.previous}: ${monthLabel(previous, locale)}` };
-  const nextControl = compact && onMonthChange ? { onClick: () => onMonthChange(next), label: `${t.next}: ${monthLabel(next, locale)}` } : { href: monthHref(next), label: `${t.next}: ${monthLabel(next, locale)}` };
+  // An empty month far from today has no month address in the HTML (nothing for crawlers to chain through), yet people can always go on: the button opens it.
+  const monthControl = (target: string, label: string) => compact && onMonthChange ? { onClick: () => onMonthChange(target), label }
+    : isCalendarMonthLinked({ target, shown: calendar.month, today: today.slice(0, 7), shownHasEvents: visibleEventCount > 0 }) ? { href: monthHref(target), label }
+    : { onClick: () => untypedRouter(router).push(monthHref(target)), label };
+  const previousControl = monthControl(previous, `${t.previous}: ${monthLabel(previous, locale)}`);
+  const nextControl = monthControl(next, `${t.next}: ${monthLabel(next, locale)}`);
   const catalogLink = <FanSectionLink className={styles.catalogLink} href={`/live?locale=${locale}`}>{t.catalog}</FanSectionLink>;
   const content = (
     <>

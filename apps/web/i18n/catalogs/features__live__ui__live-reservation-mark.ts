@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "mef20a49f2ebc": {
     "ja": "予約済み",
     "zh-Hans": "已预约",
@@ -28,3 +29,5 @@ export const messages = {
 
   }
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__live__ui__live-reservation-mark") : messagesSource;

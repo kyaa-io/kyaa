@@ -63,6 +63,15 @@ test('반경: 16·12·8·알약·원은 통과, 20·6은 위반, 칠하지 않�
   assert.deepEqual(v.map((x) => x.value), ['20px', '6px']);
 });
 
+test('색: 그림 가장자리에서 뽑은 채움색(data-ds-image-sampled)은 바탕색 검사에서 뺀다', () => {
+  const v = lintNodes([
+    node({ bg: [254, 238, 225, 1], sampled: true }),
+    node({ bg: [232, 232, 232, 1], sampled: true }),
+    node({ bg: [254, 238, 225, 1] }),
+  ], TOKENS);
+  assert.deepEqual(rules(v), ['RT6:background-color']);
+});
+
 test('색: 팔레트 밖 글자·바탕·테두리와 회색 면을 잡고 폐기 토큰은 근거로 삼지 않는다', () => {
   const v = lintNodes([
     text({ col: [17, 17, 17, 1] }),

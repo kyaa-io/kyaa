@@ -29,7 +29,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { PencilHeaderIcon } from "./pencil-header-icon";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeader } from "./fan-header";
-import { FanLanguageSwitch } from "./fan-language-switch";
+import dynamic from "next/dynamic";
+import { FanLanguageButton } from "@/components/fan-ui/fan-language-button";
 import {
   FanBottomNavigation,
   FanPrimaryNavigation,
@@ -37,6 +38,9 @@ import {
 } from "./fan-navigation";
 import { FanSiteFooter } from "./fan-site-footer";
 import styles from "./fan-app-shell.module.css";
+
+// The list-style language control is drawn only while groups are off, and brings the list library with it, so the usual header does not load it.
+const FanLanguageList = dynamic(() => import("./fan-language-switch").then(module => module.FanLanguageSwitch));
 import { createPortal } from "react-dom";
 import { FanHeaderActionContext, FanLayoutContext } from "./fan-layout-context";
 
@@ -160,7 +164,7 @@ export function GroupHeaderActions({ locale, languageHref, notificationsLabel, a
     : <FanHeaderStatus locale={locale} />;
   return <>
     {status}
-    <span className={styles.headerLanguage} data-signed-in={guest || pathname === "/" ? undefined : ""}><FanLanguageSwitch locale={locale} href={languageHref} compact /></span>
+    <span className={styles.headerLanguage} data-signed-in={guest || pathname === "/" ? undefined : ""}><FanLanguageButton locale={locale} href={languageHref} compact /></span>
     <HeaderNotificationLink locale={locale} label={notificationsLabel} className={`${styles.utilityLink} ${styles.desktopUtility}`} />
     <HeaderDmLink locale={locale} className={`${styles.utilityLink} ${styles.desktopUtility}`} />
     <GroupHeaderAccount locale={locale} actions={actions} actionsAreIdentity={actionsAreIdentity} languageHref={languageHref} />
@@ -219,7 +223,7 @@ export function FanAppHeader({
         items={items}
       />
       <div className={styles.actions}>
-        {groupsEnabled?<GroupHeaderActions locale={locale} languageHref={languageHref} notificationsLabel={notificationsLabel} actions={actions} actionsAreIdentity={actionsAreIdentity}/>:<>{actions}{pathname!=="/notifications"&&<Link className={styles.utilityLink} href={`/notifications?locale=${locale}` as Route} aria-label={notificationsLabel} title={notificationsLabel}><Bell aria-hidden="true"/></Link>}<FanLanguageSwitch locale={locale} href={languageHref}/></>}
+        {groupsEnabled?<GroupHeaderActions locale={locale} languageHref={languageHref} notificationsLabel={notificationsLabel} actions={actions} actionsAreIdentity={actionsAreIdentity}/>:<>{actions}{pathname!=="/notifications"&&<Link className={styles.utilityLink} href={`/notifications?locale=${locale}` as Route} aria-label={notificationsLabel} title={notificationsLabel}><Bell aria-hidden="true"/></Link>}<FanLanguageList locale={locale} href={languageHref}/></>}
       </div>
     </FanHeader>
   );

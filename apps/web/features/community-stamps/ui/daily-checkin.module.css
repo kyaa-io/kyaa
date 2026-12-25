@@ -40,7 +40,7 @@
 
 .retry { display: inline-flex; min-height: 44px; align-items: center; gap: 5px; padding: 0 6px; border: 0; background: transparent; color: var(--fanpage-action-solid, var(--color-accent)); font: inherit; font-weight: 800; cursor: pointer; }
 .message { grid-column: 1 / -1; padding-top: var(--space-2); border-top: 1px solid color-mix(in srgb, var(--color-accent-line) 70%, transparent); }
-.message.error { color: var(--color-accent-ink); }
+.message.error { color: var(--color-error); }
 
 .checkinMark {
   position: absolute;

@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "문의 보내기와 새로고침에 실패했을 때 나오는 안내를 분홍에서 오류 빨강으로 바꿨어요.",
+    "입력이 잘못된 칸의 테두리와 불러오기 실패 표시도 같은 빨강으로 맞췄어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/my/inquiries",
+  "images": [
+    "release-notes/images/2026-12-24-color-error-states-before-390.png",
+    "release-notes/images/2026-12-24-color-error-states-390.png"
+  ]
+}

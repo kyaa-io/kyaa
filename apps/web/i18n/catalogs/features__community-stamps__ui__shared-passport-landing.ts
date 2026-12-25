@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "mdd29ff7d7bcd": {
     "ja": "このPassportにつながる推しのページで、お知らせやファン活動を確認できます。",
     "zh-Hans": "前往此 Passport 关联的创作者页面，查看动态和粉丝活动。",
@@ -106,3 +107,5 @@ export const messages = {
 
   }
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__community-stamps__ui__shared-passport-landing") : messagesSource;

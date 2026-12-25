@@ -53,6 +53,13 @@ test('accepts Russian and Mongolian canonicals and rejects extra locale paramete
   assert.deepEqual(parsePublicSitemap(wrap(`${base}/s/raffle?locale=en`)), [`${base}/s/raffle?locale=en`]);
   for (const path of ['/s/x', '/s/raffle/rules', '/s/raffles']) assert.throws(() => parsePublicSitemap(wrap(`${base}${path}?locale=en`)), /SITEMAP_PUBLIC_URL_INVALID/);
 });
+test('accepts the sitemap shape Next writes with lastmod and an x-default alternate beside the loc', () => {
+  const entry = (locale, lastmod) => `<url>\n<loc>${base}/notices/guide?locale=${locale}</loc>\n`
+    + ['ko','en','x-default'].map(name => `<xhtml:link rel="alternate" hreflang="${name}" href="${base}/notices/guide?locale=${name === 'x-default' ? 'en' : name}" />\n`).join('')
+    + (lastmod ? `<lastmod>${lastmod}</lastmod>\n` : '') + '</url>\n';
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entry('ko','2026-12-20T05:12:33.123Z')}${entry('en')}</urlset>\n`;
+  assert.deepEqual(parsePublicSitemap(xml), [`${base}/notices/guide?locale=ko`, `${base}/notices/guide?locale=en`]);
+});
 test('checks public crawler metadata, real image, missing page and anonymous authorization without credentials', async () => {
   const f = fixture();
   const report = await verifySearchHealth({ transport: f.transport });

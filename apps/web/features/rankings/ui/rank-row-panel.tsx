@@ -71,7 +71,7 @@ export function RankRowPanel(props: RankRowPanelProps) {
         {stats.length ? <dl className={styles.stats}>{stats}</dl> : null}
         {platforms.length ? <ul className={styles.platforms} data-rank-platforms>{platforms.map((item) => {
           const mark = PLATFORM_MARK[item.platform];
-          const count = formatFollowerCount(item.count, item.digits, item.text);
+          const count = formatFollowerCount(item.count, item.digits, item.text, locale);
           const logo = (alt: string) => <img src={`/images/guest-home/${mark.file}`} alt={alt} width={16} height={16} />;
           // The creator's own account when the list has an address: a new tab, named "creator + platform" (the outbound UTM and click count come from the shared tracker).
           return <li key={item.platform} className={styles.value} data-row="rank-platform" data-platform={item.platform} data-outbound-kind="social" data-outbound-placement="content">{item.url

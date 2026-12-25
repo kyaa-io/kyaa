@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { APP_LOCALES, type AppLocale } from "@/i18n/locales";
-import { shouldOfferTranslation } from "./translation-eligibility";
+import { shouldOfferTranslation } from "./translation-eligibility-server";
 
 describe("contextual translation eligibility", () => {
   it.each(["엘리나 유튜브 재개!!", "와!", "ㅋㅋㅋ", "엘리나 새 영상 올라왔어요! https://youtube.com/watch?v=abcdefghijk", "@ElinaKarimova 오늘 영상 너무 좋아요", "오늘도 KPOP 공연 정말 즐거웠어요", "안녕하세요".normalize("NFD")])("hides Korean text for Korean readers: %s", text => {

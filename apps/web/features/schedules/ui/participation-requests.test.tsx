@@ -9,7 +9,7 @@ vi.mock("@/features/fanpage/ui/use-fanpage-resource", () => ({ useFanpageResourc
 
 it("keeps request history inside fan navigation with one-line empty lists", async () => {
   render(<ParticipationRequests locale="ko" />);
-  fireEvent.click(screen.getByRole("combobox", { name: "언어 선택, 현재 한국어" }));
+  fireEvent.click(await screen.findByRole("combobox", { name: "언어 선택, 현재 한국어" }));
   const english = await screen.findByRole("option", { name: "English" });
   fireEvent.pointerDown(english, { button: 0, pointerType: "mouse" });
   fireEvent.click(english);

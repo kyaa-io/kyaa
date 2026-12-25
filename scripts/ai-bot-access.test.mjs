@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AI_BOTS, checkAiBotAccess, formatReport, parseRobots, robotsAllows, summarize } from './ai-bot-access.mjs';
+import { AI_BOTS, checkAiBotAccess, formatReport, hasTitleInHead, parseRobots, robotsAllows, summarize } from './ai-bot-access.mjs';
 
 const open = 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /connect/\nSitemap: https://kyaa.io/sitemap.xml';
 
@@ -22,12 +22,13 @@ test('robots rules: specific group wins, longest rule wins, Allow wins a tie', (
   assert.equal(robotsAllows(parseRobots('User-agent: *\nDisallow:'), 'ClaudeBot', '/'), true);
 });
 
-function transport(robots, answer = () => 200) {
+const withHead = '<html><head><title>kyaa</title></head><body></body></html>';
+function transport(robots, answer = () => 200, page = () => withHead) {
   const calls = [];
   return { calls, fetch: async (url, options) => {
     calls.push([url, options]);
     const { pathname } = new URL(url);
-    return pathname === '/robots.txt' ? new Response(robots) : new Response('<html></html>', { status: answer(options.headers['user-agent'], pathname) });
+    return pathname === '/robots.txt' ? new Response(robots) : new Response(page(options.headers['user-agent'], pathname), { status: answer(options.headers['user-agent'], pathname) });
   } };
 }
 
@@ -52,4 +53,13 @@ test('reports a blocked training bot and a bot that is answered with an error', 
 test('refuses any other host and a failing robots.txt', async () => {
   await assert.rejects(checkAiBotAccess({ site: 'https://example.com' }), /SITE_NOT_ALLOWED/);
   await assert.rejects(checkAiBotAccess({ transport: async () => new Response('', { status: 500 }) }), /ROBOTS_HTTP_500/);
+});
+
+test('a title that arrives after </head> is reported for that bot only', async () => {
+  assert.equal(hasTitleInHead(withHead), true);
+  assert.equal(hasTitleInHead('<html><head></head><body><title>kyaa</title></body></html>'), false);
+  assert.equal(hasTitleInHead('<html><body><title>kyaa</title></body></html>'), false);
+  const t = transport(open, () => 200, (agent, path) => (agent.includes('GPTBot') && path === '/guide' ? '<html><head></head><body><title>kyaa</title></body></html>' : withHead));
+  const findings = summarize(await checkAiBotAccess({ transport: t.fetch }));
+  assert.deepEqual(findings, ['GPTBot(학습) <head> 안에 title 없음: /guide']);
 });

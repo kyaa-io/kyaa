@@ -162,10 +162,12 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
     {sourceStatus}
     {!visibleOverview.length && sources.every(source => source.resource.state.status === "ready") && <div className={mediaStyles.empty} role="status"><p>{socialLinks.length ? discovery.emptyMedia : c.empty}</p>{filter === "all" ? <FanAction variant="text" href={boardHref(slug, locale)}>{feed.feed}</FanAction> : <FanAction variant="text" onClick={() => setFilter("all")}>{locale === "ko" ? "전체 보기" : translate(locale, newsMessages.m3e5383762d51, "View all")}</FanAction>}</div>}
     {compact && !items.length && sources.some(source => source.resource.state.status === "loading") ? <><ul className={mediaStyles.mosaic} aria-hidden="true">{[0, 1, 2, 3].map(index => <li key={index}><FanSkeleton shape="block" width="100%" height="100%" /></li>)}</ul><FanSkeletonStatus locale={locale} /></> : <ul className={mediaStyles.mosaic} data-gallery-mosaic="">{visibleOverview.map(mediaCard)}</ul>}
-    {filter !== "replays" && official.state.nextCursor && <FanAction onClick={official.loadMore} disabled={official.state.moreLoading}>kyaa · {compact || !official.state.moreLoading ? c.more : c.loading}</FanAction>}
-    {filter !== "replays" && official.state.moreError && <ParticipationState locale={locale} status="error" retry={official.loadMore} />}
-    {(filter === "all" || filter === "photos") && chzzk.state.nextCursor && <FanAction onClick={chzzk.loadMore} disabled={chzzk.state.moreLoading}>CHZZK · {compact || !chzzk.state.moreLoading ? c.more : c.loading}</FanAction>}
-    {(filter === "all" || filter === "photos") && chzzk.state.moreError && <ParticipationState locale={locale} status="error" retry={chzzk.loadMore} />}
+    <div className={mediaStyles.moreActions}>
+      {filter !== "replays" && official.state.nextCursor && <FanAction onClick={official.loadMore} disabled={official.state.moreLoading}>kyaa · {compact || !official.state.moreLoading ? c.more : c.loading}</FanAction>}
+      {filter !== "replays" && official.state.moreError && <ParticipationState locale={locale} status="error" retry={official.loadMore} />}
+      {(filter === "all" || filter === "photos") && chzzk.state.nextCursor && <FanAction onClick={chzzk.loadMore} disabled={chzzk.state.moreLoading}>CHZZK · {compact || !chzzk.state.moreLoading ? c.more : c.loading}</FanAction>}
+      {(filter === "all" || filter === "photos") && chzzk.state.moreError && <ParticipationState locale={locale} status="error" retry={chzzk.loadMore} />}
+    </div>
     {playerDialog}
   </section>;
 }

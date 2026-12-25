@@ -47,7 +47,7 @@
 .ownedFanbar .fanIdentity{grid-area:identity;min-width:0}
 .fanActions{grid-area:actions;display:flex;min-width:0;align-items:center;justify-content:flex-end;gap:var(--space-3);flex-wrap:wrap}
 .tier{display:inline-flex;align-items:center;justify-content:flex-end;gap:7px;min-height:44px;color:var(--color-accent-ink);font-size:var(--fan-metadata-size);font-weight:var(--fan-item-title-weight);white-space:nowrap}
-.tier[data-tier=Silver]{color:var(--color-accent)}.tier[data-tier=Gold]{color:#8b6318}.tier[data-tier=Platinum]{color:#337167}.tier[data-tier=Diamond]{color:var(--color-accent)}
+.tier[data-tier=Silver]{color:var(--color-accent)}.tier[data-tier=Gold]{color:var(--color-coin-deep)}.tier[data-tier=Platinum]{color:#337167}.tier[data-tier=Diamond]{color:var(--color-accent)}
 .tier img,.tier svg{flex:none;object-fit:contain}
 .fanProgress{grid-area:progress;min-width:0}
 .progressHeading{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);color:var(--color-muted);font-size:12px;line-height:var(--fan-body-leading)}

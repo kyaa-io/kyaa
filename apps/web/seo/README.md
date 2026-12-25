@@ -40,7 +40,7 @@
 
 ## AI 봇 접근 점검
 
-`node scripts/ai-bot-access.mjs [--site https://kyaa.io] [--json]`. 읽기 전용 GET만 보낸다. 봇을 학습용(GPTBot·ClaudeBot·CCBot·Google-Extended), 검색용(OAI-SearchBot·Claude-SearchBot·PerplexityBot), 사용자 요청용(ChatGPT-User·Claude-User·Perplexity-User) 세 가지로 나눠 robots.txt 규칙과 봇 이름을 단 요청의 응답 코드를 대표 경로 네 곳에서 본다. 차단·200이 아닌 응답이 있으면 종료 코드 1이다. 학습 봇을 열어 둘지는 정책 판단이며 이 점검은 현재 상태만 보여 준다. 우리 주소에서 이름만 바꾼 요청이라 실제 봇 IP 대역에 대한 CDN 동작은 확인하지 못한다. 사용자 요청용 중 ChatGPT-User·Perplexity-User는 공식 문서상 robots.txt를 따르지 않을 수 있다. 시험: `node --test scripts/ai-bot-access.test.mjs`.
+`node scripts/ai-bot-access.mjs [--site https://kyaa.io] [--json]`. 읽기 전용 GET만 보낸다. 봇을 학습용(GPTBot·ClaudeBot·CCBot·Google-Extended), 검색용(OAI-SearchBot·Claude-SearchBot·PerplexityBot), 사용자 요청용(ChatGPT-User·Claude-User·Perplexity-User) 세 가지로 나눠 robots.txt 규칙과 봇 이름을 단 요청의 응답 코드를 대표 경로 네 곳에서 본다. 차단·200이 아닌 응답이 있으면, 또 200인데 `<title>`이 `</head>` 뒤(본문)에 있으면 종료 코드 1이다. 학습 봇을 열어 둘지는 정책 판단이며 이 점검은 현재 상태만 보여 준다. 우리 주소에서 이름만 바꾼 요청이라 실제 봇 IP 대역에 대한 CDN 동작은 확인하지 못한다. 사용자 요청용 중 ChatGPT-User·Perplexity-User는 공식 문서상 robots.txt를 따르지 않을 수 있다. 시험: `node --test scripts/ai-bot-access.test.mjs`.
 
 ## 유입 후 전환
 

@@ -9,7 +9,7 @@ import type * as RTL from "@testing-library/react";
 import * as direct from "../privy-backend";
 import * as island from "@/features/auth/client/privy-backend";
 import { AuthBootProvider, PrivyIslandStore } from "../privy-backend.island";
-import { PrivyIsland } from "../privy-root.island";
+import { PrivyIsland } from "../privy-sdk-island";
 import { PrivyLeaseReleasedError, isPrivyLeaseReleased } from "../privy-lease";
 
 const { render, act, cleanup, waitFor, screen } = realRtl as typeof RTL;

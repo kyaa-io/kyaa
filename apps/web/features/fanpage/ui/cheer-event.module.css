@@ -21,7 +21,7 @@
 .prizeText { padding:var(--space-5); }
 .prizeText h3 { margin:0; font-size:16px; font-weight:var(--fan-item-title-weight); line-height:var(--fan-body-leading); word-break:keep-all; overflow-wrap:anywhere; }
 .prizeText p { margin:var(--space-2) 0 0; color:#377159; font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); line-height:var(--fan-body-leading); }
-.prize:nth-child(2) .prizeText p { color:#8d6235; }
+.prize:nth-child(2) .prizeText p { color:var(--color-coin-deep); }
 .compactPrizes { gap:var(--space-3); }
 .compactPrizes .prize { overflow:visible; border:0; border-radius:0; background:transparent; }
 .compactPrizes .prizeImage { border-radius:var(--radius-media); }

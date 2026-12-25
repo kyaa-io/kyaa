@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 const here = path.dirname(fileURLToPath(import.meta.url)), web = path.resolve(here, '../..');
 export async function startHarness() {
- const server = await createServer({ configFile: false, root: here, publicDir: path.join(web, 'public'), esbuild: { jsx: 'automatic' },
+ const server = await createServer({ define: { 'process.browser':'false','process.env':{} }, configFile: false, root: here, publicDir: path.join(web, 'public'), esbuild: { jsx: 'automatic' },
   resolve: { alias: [
    { find: '@/features/auth/client/cognito-auth', replacement: path.join(here, 'auth.ts') },
    { find: '@', replacement: web },

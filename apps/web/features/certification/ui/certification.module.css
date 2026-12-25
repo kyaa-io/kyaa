@@ -293,8 +293,8 @@ a.card:active {
   color: #17643a;
 }
 .status[data-status="pending"] {
-  background: #fff5dc;
-  color: #7a5700;
+  background: var(--color-coin-soft);
+  color: var(--color-coin-deep);
 }
 .status[data-status="rejected"] {
   background: var(--color-accent-soft);
@@ -565,7 +565,7 @@ a.card:active {
   overflow-wrap: anywhere;
   min-height: 20px;
   margin: var(--space-1) 0 0;
-  color: var(--color-accent-ink);
+  color: var(--color-error);
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-item-title-weight);
   line-height: var(--fan-body-leading);

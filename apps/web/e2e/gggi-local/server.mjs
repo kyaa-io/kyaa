@@ -10,7 +10,7 @@ const web = path.resolve(here, "../..");
 const require = createRequire(import.meta.url);
 const { createServer } = await import(require.resolve("vite", { paths: [require.resolve("vitest")] }));
 export async function startHarness(port = 4198) {
-  const server = await createServer({
+  const server = await createServer({ define: { 'process.browser':'false','process.env':{} },
     configFile: false, root: here, publicDir: path.join(web, "public"),
     cacheDir: path.join(web, "node_modules/.vite-gggi-local"), esbuild: { jsx: "automatic" },
     resolve: { alias: [

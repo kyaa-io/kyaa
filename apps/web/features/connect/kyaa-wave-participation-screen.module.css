@@ -11,11 +11,11 @@
 .form { gap: var(--space-6); }
 .field label { font-size: 16px; font-weight: var(--fan-item-title-weight); }
 .field input { width: 100%; min-height: 52px; padding: var(--space-3) var(--space-4); border: 1px solid #a9aab5; border-radius: var(--radius-media); background: #fff; color: #1c1d25; font: inherit; font-size: 16px; }
-.field input[aria-invalid="true"] { border-color: #b42318; }
+.field input[aria-invalid="true"] { border-color: var(--color-error); }
 .field input:disabled { background: #f5f5f8; }
 .card .meta { font-size: var(--fan-metadata-size); color: #646571; }
 .card .privacy { color: #646571; font-size: 16px; }
-.card .error { color: #b42318; font-size: 16px; }
+.card .error { color: var(--color-error); font-size: 16px; }
 .receipt { display: grid; gap: var(--space-2); padding: var(--space-4) 0; border-top: 1px solid #e6e6ed; border-bottom: 1px solid #e6e6ed; font-size: var(--fan-metadata-size); }
 .receipt span { color: #646571; }
 .receipt time { font-size: 16px; line-height: var(--fan-body-leading); }

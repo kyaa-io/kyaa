@@ -78,7 +78,7 @@ describe("LiveSurveyScreen", () => {
     expect(screen.getByRole("checkbox", { name: "토크" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "5" })).toBeRequired();
     expect(screen.getByRole("textbox", { name: /의견을 남겨 주세요/ })).toHaveAttribute("maxlength", "4000");
-    expect(screen.getByRole("combobox", { name: "언어 선택, 현재 한국어" })).toHaveValue("ko");
+    expect(await screen.findByRole("combobox", { name: "언어 선택, 현재 한국어" })).toHaveValue("ko");
   });
 
   it("uses the main fan header and shell with the shared language switch and keeps Back to LIVE", async () => {

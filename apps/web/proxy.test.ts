@@ -11,12 +11,14 @@ describe("legacy domain redirect", () => {
     const headers={"x-forwarded-proto":"https","x-forwarded-host":"www.byus.kr"};
     const response=proxy(new NextRequest("http://internal:3000/live/elina?locale=en",{headers}));
     expect(response.status).toBe(308);expect(response.headers.get("location")).toBe("https://kyaa.io/live/elina?locale=en");
-    for(const host of ["www.kyaa.io","www.byus.kr.attacker.test","byus.kr@attacker.test","byus.kr/path"]){
+    const wwwKyaa=proxy(new NextRequest("http://internal:3000/live/elina?locale=en",{headers:{...headers,"x-forwarded-host":"www.kyaa.io"}}));
+    expect(wwwKyaa.status).toBe(308);expect(wwwKyaa.headers.get("location")).toBe("https://kyaa.io/live/elina?locale=en");
+    for(const host of ["kyaa.io","www.kyaa.io.attacker.test","www.byus.kr.attacker.test","byus.kr@attacker.test","byus.kr/path"]){
       expect(proxy(new NextRequest("http://internal:3000/live/elina?locale=en",{headers:{...headers,"x-forwarded-host":host}})).headers.has("location")).toBe(false);
     }
     expect(proxy(new NextRequest("https://origin.kyaa.io/api/auth/cognito/callback?code=test",{headers})).headers.has("location")).toBe(false);
   });
-  it.each(["https://byus.kr", "https://www.byus.kr"])("redirects public GET and HEAD from %s without changing the URL", (origin) => {
+  it.each(["https://byus.kr", "https://www.byus.kr", "https://www.kyaa.io"])("redirects public GET and HEAD from %s without changing the URL", (origin) => {
     vi.stubEnv("LEGACY_DOMAIN_REDIRECT_STATUS", "307");
     for (const method of ["GET", "HEAD"]) {
       const response = proxy(new NextRequest(`${origin}/live/elina?locale=en#schedule`, { method }));
@@ -28,7 +30,7 @@ describe("legacy domain redirect", () => {
 
   it.each(["307", "308"])("moves admin pages to kyaa in %s mode without losing their location or indexing protection", (status) => {
     vi.stubEnv("LEGACY_DOMAIN_REDIRECT_STATUS", status);
-    for (const origin of ["https://byus.kr", "https://www.byus.kr"]) {
+    for (const origin of ["https://byus.kr", "https://www.byus.kr", "https://www.kyaa.io"]) {
       for (const path of ["/admin", "/admin/analytics/outbound"]) {
         for (const method of ["GET", "HEAD"]) {
           const suffix = `${path}?lang=en&days=7#details`;
@@ -66,6 +68,15 @@ describe("legacy domain redirect", () => {
   ])("keeps excluded legacy path %s on the old origin", (path) => {
     vi.stubEnv("LEGACY_DOMAIN_REDIRECT_STATUS", "307");
     expect(proxy(new NextRequest(`https://byus.kr${path}`)).headers.has("location")).toBe(false);
+  });
+
+  it("keeps www.kyaa.io login, API, callback and file paths on that host and redirects only GET and HEAD pages", () => {
+    vi.stubEnv("LEGACY_DOMAIN_REDIRECT_STATUS", "308");
+    for (const path of ["/login", "/my", "/api/auth/cognito/callback", "/settings/kakao/callback", "/images/photo.webp", "/favicon.ico", "/live/elina?code=opaque"]) {
+      expect(proxy(new NextRequest(`https://www.kyaa.io${path}`)).headers.has("location")).toBe(false);
+    }
+    expect(proxy(new NextRequest("https://www.kyaa.io/live/elina", { method: "POST" })).headers.has("location")).toBe(false);
+    expect(proxy(new NextRequest("https://www.kyaa.io/elina?utm_source=x&locale=ko#top", { method: "HEAD" })).headers.get("location")).toBe("https://kyaa.io/elina?utm_source=x&locale=ko#top");
   });
 
   it.each(["code", "state", "error", "error_description", "privy_oauth_code", "privy_oauth_state"])(

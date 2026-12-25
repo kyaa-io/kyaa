@@ -148,6 +148,7 @@ export function collectInPage() {
         disp: !!el.closest('[data-fan-display]'),
         art: !!el.closest('[data-art]'),
         inh: !!el.closest('[data-fan-site-header]'),
+        sampled: el.hasAttribute('data-ds-image-sampled'), // 바탕색이 그림 가장자리에서 뽑은 채움색(토큰 아님, DESIGN.md 색 절)
       });
     }
     if (el.matches(SKIP_SUBTREE) && el !== doc.body) { return; }

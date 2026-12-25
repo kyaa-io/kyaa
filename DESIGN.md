@@ -143,14 +143,17 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | 페이지 바탕·카드 면 | `--color-canvas` `--color-surface` | #fff |
 | 글자 / 보조 글자 | `--color-ink` / `--color-muted` | oklch 18% / 48% |
 | 선 | `--color-line` / `--color-line-subtle` | oklch 90% / 93% |
-| **강조 1색**(primary 채움·활성 밑줄·게이지 채움·하트) | `--color-accent` | #d11b62 |
-| 선택·호버·자리표시 면, 글 상세의 아티스트 댓글 면 | `--color-accent-soft` | #fff0f6 |
-| 강조 선 | `--color-accent-line` | #f4c3d7 |
-| 강조 글자 | `--color-accent-ink` | #ad1457 |
+| **강조 1색**(primary 채움·활성 밑줄·게이지 채움·하트) | `--color-accent` | #c2187a (흰 글자 5.67:1) |
+| 선택·호버·자리표시 면, 글 상세의 아티스트 댓글 면 | `--color-accent-soft` | #fdf0f7 |
+| 강조 선 | `--color-accent-line` | #f3c2dd |
+| 강조 글자·눌림 | `--color-accent-ink` | #a3136a (흰 바탕 7.35:1, soft 위 6.64:1) |
 | 팬페이지 대표색 | `--color-page-accent` | 기본 accent |
-| 오류·LIVE·알림 점 | `--color-error` | #9f1239 |
+| 오류·알림 점 | `--color-error` / `--color-error-soft` / `--color-error-line` | #b42318 (흰 바탕 6.57:1) / #fef3f2 / #fecdca |
+| 방송 중(LIVE) 배지·점 | `--color-live` | = error. 예정·지난 방송 표시는 강조색 |
 | 경고·순위 배지 글자 | `--color-warning` | #7a4206 |
 | 완료 체크 | `--color-success` | #17613f |
+| 보상 금색(코인·마일리지·응모권·1위 메달·출석 티켓) | `--color-coin` / `--color-coin-ink` / `--color-coin-soft` / `--color-coin-line` / `--color-coin-deep` | #ffc83d 면 / #4a3500 면 위 글자(7.54:1) / #fff3c4 옅은 면 / #d9b45a 선(글자 금지) / #7a5200 흰 바탕 금색 글자(6.92:1) |
+| 행사 종이(`FanPrint`·패스포트·행사 안내 화면 전용) | `--color-print-paper` / `-paper-deep` / `-line` / `-ink` / `-muted` | #f7f2e8 / #efe7d8 / #d9cbb2 / #4a3a26 / #806a4d. 강조색이 아니다 |
 | 기능색(사용자 승인) | `--color-reaction-comment`(댓글·▼), `--color-rank-up/-down`(랭킹 순위 옆 등락 삼각형·점수 옆 오늘 `+N`, 굿즈 탭 마일리지·응모권 카드의 24시간 증감 삼각형 — 제보 199427, 감독 브리프 12/11), `--color-heart`, `--color-translation-link`, `--color-brand-link`, `--color-artist-reaction(-ink)`(게시판 행 크리에이터 반응 별 한 곳 전용, 사용자 승인 11/13) | 강조색이 아니다. 지정된 자리만 |
 | 화면 전용 | `--color-shortform-*`, `--color-home-caption`, `--color-home-hero-shade`, `--color-first-steps-shade`(첫 걸음 배너 390 글자 받침, accent-ink 30% + hero-shade), `--color-campaign-art` | 그 화면만 |
 | 비활성 | `--fan-disabled-opacity` .4 | 면·글자색은 그대로 두고 불투명도만 |
@@ -165,7 +168,9 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 - **두 번째 강조색 금지.** 이벤트 소품의 종이·잉크·도장색은 `FanPrint` 안에서만 쓴다.
 - 케미 몰아보기 카드: 짙은 바탕 예외(감독 승인 11/30, 게임 수집 카드). 카드 그림(저장 PNG) 안에서만이고 화면 바탕은 흰색 그대로다.
 - 보라 0(예외: 토스트 그라데이션 `#6042d5` 한 곳). 그라데이션은 로고·소품·토스트 밖에서 쓰지 않는다.
-- 폐기: `--color-soft`(투명 별칭), `--color-surface-focus`, `--color-service-ink`, `--color-coin(-ink)`, `--color-foil`, `--color-utility-canvas`.
+- 폐기: `--color-soft`(투명 별칭), `--color-surface-focus`, `--color-service-ink`, `--color-foil`, `--color-utility-canvas`.
+- **색 값 결정(사용자 12/24 "1")**: 강조 분홍은 로고 주색 #fd48aa 의 hue(352°)를 지키고 밝기만 내린 #c2187a 계열(옛 #d11b62 는 빨강 쪽으로 14° 돌아 로고와 다른 집안 색으로 보였다). 오류·LIVE 는 강조와 hue 36.7° 떨어진 빨강 #b42318(옛 #9f1239 는 강조와 7.8° 차이라 '강조'와 '문제'가 같은 색으로 읽혔다). 하트는 강조색 하나(누르기 전 하트는 `--color-reaction-like-soft` = 강조 72%). 화면 CSS 에 박아 둔 분홍·빨강·금색·종이색 직접값은 위 토큰으로 모았다 — 새 직접값을 쓰지 않는다. 그림 안(캔버스·SVG·`*-artwork`·`calendar-art`)은 예외이고, 강조색을 박은 그림은 새 이름으로 다시 칠한다(`stamp-count-v3.svg`).
+- **그림에서 뽑은 채움색(감독 12/25)**: 그림 양옆 남는 자리를 그 그림 가장자리 색으로 채우는 칸(모임 맨 위 크리에이터 배너 `creator-promo-banner-edges.json`)은 토큰 밖 색이 의도다. 그 요소에 `data-ds-image-sampled` 를 달면 화면 린트(`scripts/ds-runtime-lint`)가 바탕색 검사(RT6·RT7)에서 뺀다. 글자·테두리 색과 다른 요소에는 쓰지 않는다.
 
 ## 5. 그림자·표면·카드
 
@@ -243,6 +248,11 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | 아이콘 | 16·20·24(기본 20, 버튼 안 18), lucide 선 1.5 | `FanIcon`, `--fan-icon-size` |
 | 셸 | 헤더 56, 컨텍스트 탭바 44, 390 하단 탭바 56 | |
 | 빈 상태 한 줄 | 78 | `FanState kind="empty"` |
+
+카드 안 행동의 자리(사용자 2026-12-24, 팝업 스탬프 "버튼이 왼쪽에 치우치고 위 글과 간격이 적다"):
+- 카드·대화상자·폼 안에서 한 줄에 혼자 놓인 행동(`FanAction`·`FanActionStatus`)은 카드 안쪽 폭을 채우거나 카드 가로 가운데에 둔다(중심 차 2px 이하). 위 내용이 가운데 정렬인 카드에서 `--fan-action-max-width`(320)에 걸린 행동만 한쪽에 붙여 두지 않는다. 내용이 왼쪽 정렬인 카드의 버튼은 글과 같은 왼쪽 끝에 둔다.
+- 행동 위 간격은 바로 위 내용이 실제로 보이는 아래 끝(상자 밖으로 넘친 글 포함)에서 행동 위 끝까지 16(`--space-4`, 2절 하위 묶음) 이상이다. 높이 40 미만인 작은 버튼은 8(`--space-2`) 이상.
+- 의도한 예외는 `render-lint.config.json`의 `allow`에 이유와 만료일(`until`, 최장 180일)을 함께 적는다(12절 실제 렌더 검사).
 
 ## 7. 공통 부품
 
@@ -468,6 +478,9 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 
 ## 12. 검사
 - `node scripts/design-lint.mjs` — 새 위반만 실패(기준선 `scripts/design-lint-baseline.json`은 줄이기만). 화면 코드의 한글 고정값(`scripts/hangul-lint.mjs`)도 함께 검사한다.
+- 예외는 주석으로 적고 이유와 만료일이 있어야 한다(2026-12-24): 위반 줄 또는 바로 윗줄에 `/* design-lint-allow <규칙> until=YYYY-MM-DD: 이유 */`(TSX는 `{/* … */}`). 그 한 줄만 덮는다. 만료일은 최장 180일이고, 만료·이유 없음·기한 없음·아무 위반도 덮지 않는 예외는 실패한다. 기준선에 새 위반을 넣어 가리지 않는다.
+- 반경(N27)·그림자(N26)·정적 글꼴(N28)·fan-ui 밖 대화상자 직접 사용(N15b)은 2026-12-24부터 새 위반이 실패한다(그전에는 집계만). 아직 집계만 하는 규칙은 T7·T9·C3·C7·C8·S4·S5·S7·S10·S11·S14다.
+- 바뀐 파일의 규칙별 위반 수는 기준 커밋보다 늘 수 없다(`node scripts/design-lint.mjs --base <기준 커밋>`). 기준선에 여유가 남아 있어도 같다.
 - 화면 한글 검사: `npx playwright test --config apps/web/e2e/hangul-screen/playwright.config.ts`(예시 데이터, en·ja·zh-Hans·zh-Hant, 390·1440). 자세한 규칙은 `docs/operations/source-only-content.md` 의 화면 언어 검사 절.
 - 규칙 시험: `node --test scripts/design-lint*.test.mjs`.
 - 카드 직접 만들기(N35)와 가로 줄 직접 만들기(N36)는 선택자 이름이 아니라 선언 조합으로 본다. fan-ui 밖의 CSS(`globals.css` 포함)와 TSX 인라인 `style`이 대상이고 관리자·guide 화면은 뺀다. 같은 파일의 같은 선택자는 나눠 적거나 미디어 쿼리에 적어도 합쳐 본다. 버튼·입력 요소 선택자(`button`·`input` 등)는 N35에서 뺀다. 새 위반은 실패하고 기존 위반은 기준선에 선택자 단위로 적혀 있다. 카드나 줄이 아닌 경우만 그 규칙 안에 `/* design-lint-disable N35 -- 이유 */`를 적는다(이유가 없으면 꺼지지 않는다).
@@ -477,6 +490,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
   - **N39** 마스코트: `scripts/design-lint-mascot-assets.json`에 등록된 마스코트 애셋을 한 파일이 2종 이상 쓰면 실패(0-1 ①). 한 파일은 화면의 근사치이고 화면 전체는 `data-art="mascot"` 수를 세는 화면 검사의 몫이다.
   - 못 잡는 것: 같은 내용 두 번(③), 숫자 카드(④), 빈 반쪽(⑤), 장식 표식(⑥), 머리 층 수(⑦), 크기×굵기 8종 조합. 화면 검사(UI-AUTO-QA-SWEEP)와 루브릭 A4·A9~A13이 맡는다.
 - 화면 기준선: `apps/web/e2e/screen-baseline/`(macOS, 390·1440).
+- 실제 렌더 검사(render-lint): 화면을 실제로 그려 위치·크기를 잰다. 설정 `render-lint.config.json`(화면·선택자·값·`allow`), 기준선 `render-lint-baseline.json`(줄이기만), 390·768·1440. 규칙은 `cta-align`(6절 카드 안 행동의 가로 자리)·`cta-gap`(행동 위 간격)·`touch-size`(6절 최소 터치 44)·`overflow`(가로 넘침·말줄임 없는 잘림·카드 밖 내용)·`image-ratio`(찌그러진 그림, 5-3 글 행 썸네일 4:3)·`type-hierarchy`(제목이 같은 카드 본문보다 작음)·`card-row`(같은 줄 카드 높이 차 1px 이하, `docs/design/card-layout.md`). 새 위반만 실패한다. 찾을 수 없음 화면·빈 화면·로그인으로 넘어간 화면은 재지 않고 '못 잼'으로 남기며, 고친 화면을 못 쟀으면 통과가 아니다(위반 0건과 다르다). 공통 부품만 고친 작업은 대표 화면(`sharedScreens`)을 연다. 화면 코드를 바꾼 작업은 바뀐 화면을 로컬 앱에서 열어 돌린 기록을 낸다. 로그인·완료 상태처럼 데이터가 있어야 보이는 화면은 설정의 `mock`(고정 응답 `render-lint/fixtures/`)으로 만든다. 못 재는 것: 배경 그림·테두리만으로 그린 내용, 호버·열린 메뉴 같은 상호작용 뒤 상태, 설정에 없는 화면, 카드(`FanSurface`)·대화상자·폼 밖에 놓인 버튼의 자리.
 - lint 통과는 준수의 증거가 아니다. 디자인 작업은 이 절 1~11의 항목별 감사표를 함께 낸다.
 
 ## 13. 지금 코드가 이 절과 다른 곳 (다음 작업에서 맞춤)
@@ -1080,7 +1094,7 @@ node apps/web/scripts/measure-r3.mjs --base http://127.0.0.1:3001 --out <dir> [-
 ### 2026-11-13 홈 랭킹 크리에이터 값·펼침 (대표 08:50)
 - 크리에이터 정렬은 팬페이지 좋아요 수(20261222140000). 행 오른쪽 값의 아이콘은 글 반응의 좋아요 아이콘(`ThumbsUp`, 선), 숫자와 같은 잉크색. 분홍 채운 하트는 하트 수로 읽혀 쓰지 않는다.
 - 값이 0인 행은 숫자·아이콘을 `--color-muted`로 낮춘다(행은 유지, 순위는 1,2,3… 그대로).
-- 크리에이터 펼침: `찐팬 [하트 애셋] N` 한 칸(찐팬 하트 합계), 그다음 '1위까지'. 찐팬 인원수 칸은 라벨이 겹쳐 뺀다. 플랫폼 팔로워(인스타·틱톡·유튜브·치지직, 2026-11-14 A1 안 A)는 칸 줄 아래 따로 한 줄에 플랫폼 로고(16)+숫자(값 칸과 같은 글자)로 그린다: 로고가 이름이라 글자 라벨 없음, 확인한 플랫폼만(미확인은 그리지 않고 확인한 0은 `0`), 순서 인스타·틱톡·유튜브·치지직 고정, 1,000 이상 K/M 한 자리 버림(플랫폼 원문 표기가 저장돼 있으면 그대로), 합계 'SNS 팬' 칸 없음(가짜 숫자 금지). 넘치면 이 줄 안에서만 줄바꿈.
+- 크리에이터 펼침: `찐팬 [하트 애셋] N` 한 칸(찐팬 하트 합계), 그다음 '1위까지'. 찐팬 인원수 칸은 라벨이 겹쳐 뺀다. 플랫폼 팔로워(인스타·틱톡·유튜브·치지직, 2026-11-14 A1 안 A)는 칸 줄 아래 따로 한 줄에 플랫폼 로고(16)+숫자(값 칸과 같은 글자)로 그린다: 로고가 이름이라 글자 라벨 없음, 확인한 플랫폼만(미확인은 그리지 않고 확인한 0은 `0`), 순서 인스타·틱톡·유튜브·치지직 고정, 1,000 이상 K/M 한 자리 버림(일본어·중국어는 만 단위 `428.3万`; 플랫폼 원문 표기가 저장돼 있으면 한국어에서만 그대로, 다른 언어에서는 한국어 단위 원문 대신 개수로 계산한 값), 합계 'SNS 팬' 칸 없음(가짜 숫자 금지). 넘치면 이 줄 안에서만 줄바꿈.
 - 찐팬 펼침(등급·응모권·하트 / 1위까지·최애)은 대표 승인으로 유지.
 
 ## 상세 이력 (기존 전체 내용, 삭제하지 않음)

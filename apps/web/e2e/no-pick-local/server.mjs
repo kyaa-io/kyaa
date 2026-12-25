@@ -3,7 +3,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here=path.dirname(fileURLToPath(import.meta.url)),web=path.resolve(here,'../..');
 export async function startHarness(port=5272){
- const server=await createServer({configFile:false,root:here,publicDir:path.join(web,'public'),cacheDir:path.join(here,'.vite'),esbuild:{jsx:'automatic'},resolve:{alias:[
+ const server=await createServer({ define: { 'process.browser':'false','process.env':{} },configFile:false,root:here,publicDir:path.join(web,'public'),cacheDir:path.join(here,'.vite'),esbuild:{jsx:'automatic'},resolve:{alias:[
  {find:/.*\/use-group-resource$/,replacement:path.join(here,'resources.ts')},
  {find:/.*\/use-selected-bias$/,replacement:path.join(here,'resources.ts')},
  {find:/.*features\/auth\/client\/cognito-auth$/,replacement:path.join(here,'auth.ts')},

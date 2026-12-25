@@ -163,7 +163,7 @@ export function lintNodes(nodes, tokens, ctx = {}) {
         const nc = nearestColor(palette, n.col);
         add('RT6', n, 'color', hex(n.col), nc ? `${nc.name} ${hex(nc.rgba)}` : '');
       }
-      if (n.bg[3] >= 0.04 && !colorOk(palette, n.bg) && !colorEq(n.bg, [0, 0, 0], 4)) {
+      if (n.bg[3] >= 0.04 && !n.sampled && !colorOk(palette, n.bg) && !colorEq(n.bg, [0, 0, 0], 4)) {
         const nc = nearestColor(palette, n.bg);
         add('RT6', n, 'background-color', hex(n.bg), nc ? `${nc.name} ${hex(nc.rgba)}` : '');
       }
@@ -172,7 +172,7 @@ export function lintNodes(nodes, tokens, ctx = {}) {
         add('RT6', n, 'border-color', hex(n.bcol), nc ? `${nc.name} ${hex(nc.rgba)}` : '');
       }
     }
-    if (n.bg[3] >= 0.2 && isGray(n.bg) && !colorEq(n.bg, [0, 0, 0], 4)) add('RT7', n, 'background-color', hex(n.bg), '--color-canvas #ffffff');
+    if (n.bg[3] >= 0.2 && !n.sampled && isGray(n.bg) && !colorEq(n.bg, [0, 0, 0], 4)) add('RT7', n, 'background-color', hex(n.bg), '--color-canvas #ffffff');
     // 그림자·blur ----------------------------------------------------------------------------------------------
     if (n.sh) {
       const sig = shadowSignature(n.sh);

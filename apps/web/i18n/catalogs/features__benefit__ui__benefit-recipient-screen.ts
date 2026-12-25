@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "mbc7de4d7d8e3": {
     "ja": "個人情報の収集と利用",
     "zh-Hans": "个人信息的收集和使用",
@@ -15,3 +16,5 @@ export const messages = {
 
   }
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__benefit__ui__benefit-recipient-screen") : messagesSource;

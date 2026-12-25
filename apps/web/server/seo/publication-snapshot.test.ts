@@ -22,7 +22,7 @@ beforeEach(() => {
   vi.stubEnv("SUPABASE_URL", "https://example.supabase.co");
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-only");
   body = "Public delivery instructions"; removed = false; failed = false; hiddenCreator = false; draftCampaign = false; draftBenefit = false; liveRows = []; queries.length = 0; notices.items = [];
-  rpc.mockImplementation(async () => ({ data: { raffles: [{ id: "22222222-2222-4222-8222-222222222222", benefitId: id, title: "Gift", summary: "Gift summary", imageUrl: null, winnerQuantity: 1, status: "preparing", entryOpensAt: "2026-10-01T00:00:00Z", entryClosesAt: "2026-11-01T00:00:00Z", fulfillmentMethod: "digital", perFanTicketLimit: null }] }, error: null }));
+  rpc.mockImplementation(async () => ({ data: { raffles: [{ id: "22222222-2222-4222-8222-222222222222", benefitId: id, title: "Gift", summary: "Gift summary", imageUrl: null, winnerQuantity: 1, status: "preparing", entryOpensAt: "2026-10-01T00:00:00Z", entryClosesAt: "2099-01-01T00:00:00Z", fulfillmentMethod: "digital", perFanTicketLimit: null }] }, error: null }));
   from.mockImplementation((relation: string) => {
     const read = { relation, columns: "", filters: {} as Record<string, unknown>, start: 0 };
     queries.push(read);
@@ -132,10 +132,25 @@ it("does not change hashes when only RPC clock-derived status changes", async ()
   const implementation = rpc.getMockImplementation()!;
   rpc.mockImplementation(async (...args: unknown[]) => {
     const result = await implementation(...args);
-    result.data.raffles[0].status = "closed";
+    result.data.raffles[0].status = "open";
     return result;
   });
   expect(await loadSearchPublicationSnapshot()).toEqual(before);
+});
+
+it("drops the gift list and gift page once the gift is closed, keeping the creator page's hash", async () => {
+  const before = await loadSearchPublicationSnapshot();
+  expect(Object.keys(before).some(url => url.includes("/raffles"))).toBe(true);
+  const implementation = rpc.getMockImplementation()!;
+  rpc.mockImplementation(async (...args: unknown[]) => {
+    const result = await implementation(...args);
+    result.data.raffles[0].status = "closed";
+    return result;
+  });
+  const after = await loadSearchPublicationSnapshot();
+  expect(Object.keys(after).some(url => url.includes("/raffles"))).toBe(false);
+  const creatorPage = "https://kyaa.io/artist?locale=ko";
+  expect(after[creatorPage]).toBe(before[creatorPage]);
 });
 
 it("tracks LIVE schedule and parent text changes in the event and creator projection", async () => {
@@ -170,4 +185,41 @@ it("lists published site notices, except the one that opens the X event page", a
   expect(content).toContainEqual({ path: "/notices/guide-start-kyaa", locale: "ko" });
   expect(content.some(page => page.path.includes("dukjil-missionbook"))).toBe(false);
   expect(Object.keys(await loadSearchPublicationSnapshot())).toContain("https://kyaa.io/notices/guide-start-kyaa?locale=en");
+});
+
+it("dates gift, LIVE and notice pages by their own change time, and a change time alone never changes a page's fingerprint", async () => {
+  vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-11-22T00:00:00+09:00"));
+  const noticeId = "44444444-4444-4444-8444-444444444444";
+  notices.items = [{ id: noticeId, slug: "guide-start-kyaa", category: "guide", pinned: false, publishedAt: "2026-11-11T00:00:00Z", title: "t" }];
+  let benefitModified = "2026-12-02T03:04:05+00:00";
+  const baseRpc = rpc.getMockImplementation()!;
+  const fromBase = from.getMockImplementation()!;
+  from.mockImplementation((relation: string) => {
+    const query = fromBase(relation);
+    const range = query.range;
+    query.range = async (start: number) => {
+      const result = await range(start);
+      const rows = result.data as Record<string, unknown>[] | null;
+      if (relation === "benefits") rows?.forEach(row => { row.updated_at = benefitModified; });
+      if (relation === "celebrities") rows?.forEach(row => { row.updated_at = "2026-12-05T00:00:00+00:00"; });
+      return result;
+    };
+    return query;
+  });
+  liveRows = [{ id: "live-1", slug: "launch-party", live_type: "general", brand_id: "b1", brands: { slug: "brand", status: "published", archived_at: null }, celebrities: { slug: "artist", status: "published", archived_at: null }, starts_at: "2026-11-25T22:00:00+00:00", ends_at: null, replay_published: false, replay_url: null, updated_at: "2026-12-03T00:00:00+00:00" }];
+  rpc.mockImplementation(async (name: string, ...args: unknown[]) => name === "read_public_home_notice_modified" ? { data: [{ slug: "guide-start-kyaa", updatedAt: "2026-12-04T00:00:00+00:00" }], error: null } : baseRpc(name, ...args));
+  try {
+    const modified = Object.fromEntries((await loadSitemapContent()).filter(page => page.locale === "ko").map(page => [page.path, page.lastModified]));
+    expect(modified).toMatchObject({
+      "/artist": "2026-12-05T00:00:00.000Z",
+      [`/c/artist/raffles/${id}`]: "2026-12-02T03:04:05.000Z",
+      "/c/artist/raffles": "2026-12-02T03:04:05.000Z",
+      "/live/launch-party": "2026-12-03T00:00:00.000Z",
+      "/notices/guide-start-kyaa": "2026-12-04T00:00:00.000Z",
+    });
+    expect(JSON.stringify((await loadPublicationContent()).map(page => page.content))).not.toContain("updated_at");
+    const before = await loadSearchPublicationSnapshot();
+    benefitModified = "2026-12-09T00:00:00+00:00";
+    expect(await loadSearchPublicationSnapshot()).toEqual(before);
+  } finally { vi.restoreAllMocks(); }
 });

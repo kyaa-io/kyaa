@@ -4,7 +4,7 @@ import { translate } from "@/i18n/messages";
 import type { Metadata } from "next";
 
 import { OnchainPublicPage } from "@/components/onchain/onchain-public-page";
-import { publicMetadata } from "@/seo/metadata";
+import { translatedPageMetadata } from "@/seo/metadata";
 import { getPublicOnchainResult } from "@/server/onchain/public-snapshot";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ function resolveLocale(locale?: string | string[]) {
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const locale = resolveLocale((await searchParams).locale);
-  return publicMetadata({
+  return translatedPageMetadata({
     path: "/pages/onchain",
     locale,
     title: locale === "ko" ? "kyaa 온체인 기록 | kyaa" : translate(locale, localizedMessages.me9ce14ecd1e0, "kyaa onchain records | kyaa"),

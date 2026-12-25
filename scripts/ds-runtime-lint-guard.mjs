@@ -121,7 +121,8 @@ export function raisedKeys(base, head, allowedNew = () => false) {
 
 // design-lint 기준선(files[경로][규칙|세부] = 개수) 낮추기 전용 병합. scanned = { 경로: Map(규칙|세부 → 개수) }.
 // 줄거나 사라진 키만 반영하고 늘거나 새로 생긴 키는 raised 로 돌려준다. seedRules 에 적은 규칙은 기준선에 그 규칙이 아직 없을 때(새로 만든 규칙)만 현재 값을 동결한다.
-export function lowerOnlyFiles(oldBaseline, scanned, seedRules = []) {
+// promoteRules 에 적은 규칙(집계만 하다가 막는 규칙으로 올리는 것)은 한 번만 지금 값으로 다시 동결한다(늘어난 값도 받는다).
+export function lowerOnlyFiles(oldBaseline, scanned, seedRules = [], promoteRules = []) {
   if (!oldBaseline) { // 기준선 파일이 아직 없으면 처음 만드는 것이다(올림이 아니다)
     const files = Object.fromEntries(Object.entries(scanned).filter(([, m]) => m.size).map(([f, m]) => [f, Object.fromEntries([...m])]));
     return { files, raised: [], lowered: 0 };
@@ -138,13 +139,14 @@ export function lowerOnlyFiles(oldBaseline, scanned, seedRules = []) {
     const out = {};
     for (const [k, n] of Object.entries(old)) {
       const c = now.get(k) ?? 0;
+      if (promoteRules.includes(ruleOf(k))) { if (c > 0) out[k] = c; if (c < n) lowered += 1; continue; }
       if (c > n) raised.push({ file: f, key: k, was: n, now: c });
       if (c < n) lowered += 1;
       if (Math.min(c, n) > 0) out[k] = Math.min(c, n);
     }
     for (const [k, c] of now) {
       if (old[k] !== undefined) continue;
-      if (seedRules.includes(ruleOf(k)) && !known.has(ruleOf(k))) out[k] = c; else raised.push({ file: f, key: k, was: 0, now: c });
+      if ((seedRules.includes(ruleOf(k)) && !known.has(ruleOf(k))) || promoteRules.includes(ruleOf(k))) out[k] = c; else raised.push({ file: f, key: k, was: 0, now: c });
     }
     if (Object.keys(out).length) files[f] = Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? -1 : 1)));
   }

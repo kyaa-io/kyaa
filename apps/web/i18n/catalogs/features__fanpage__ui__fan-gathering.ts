@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "m77068e9efddb": {
     "ja": "ファンキャラクター",
     "zh-Hans": "粉丝角色",
@@ -92,3 +93,5 @@ export const messages = {
     ru: "Фанаты по лайку или Passport: {0}"
   }
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__fanpage__ui__fan-gathering") : messagesSource;

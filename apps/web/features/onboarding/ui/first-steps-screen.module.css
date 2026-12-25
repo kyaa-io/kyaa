@@ -23,7 +23,7 @@
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-width: 0; }
 .head h1 { margin: 0; }
 .gauge { flex: 0 1 160px; }
-/* 빈 칸은 accent-line(채운 칸 #d11b62와 3.4:1), 채운 칸은 왼쪽부터 200ms에 차오른다(새로 마친 칸만, 칸마다 150ms 시차). */
+/* 빈 칸은 accent-line(채운 칸 accent와 3.66:1), 채운 칸은 왼쪽부터 200ms에 차오른다(새로 마친 칸만, 칸마다 150ms 시차). */
 .gauge [role="progressbar"] > span:not([data-filled]) { background: var(--color-accent-line); box-shadow: none; }
 .gauge [role="progressbar"] > span[data-filled] { transform-origin: left center; animation: gauge-fill var(--motion-slow) var(--motion-easing) both; }
 .gauge [role="progressbar"] > span:nth-child(2) { animation-delay: var(--motion-fast); }

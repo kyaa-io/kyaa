@@ -3,7 +3,7 @@ vi.mock("server-only", () => ({}));
 const { from, rpc, notices } = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn(), notices: { items: [] as unknown[] } }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ from, rpc: (name: string, ...args: unknown[]) => name === "read_public_home_notices" ? Promise.resolve({ data: { items: notices.items, hasMore: false }, error: null }) : rpc(name, ...args) }) }));
 vi.mock("../media/public-image-reader", () => ({ createPublicImageRoleReader: () => ({ readCelebrityPhotoSetsBySlug: async () => ({}), readLivePhotoSetsBySlug: async () => ({}) }) }));
-import { loadSitemapContent } from "./sitemap-content";
+import { loadPublicationContent, loadSitemapContent } from "./sitemap-content";
 
 afterEach(() => vi.unstubAllEnvs());
 beforeEach(() => {
@@ -108,6 +108,64 @@ it("offers only LIVE pages with an event or a replay, and no release notes or th
     expect([...paths].sort()).toEqual(["/live/brand-live-upcoming", "/live/regular-live-replay", "/notices/guide-start-kyaa"]);
   } finally {
     notices.items = [];
+    vi.restoreAllMocks();
+  }
+});
+
+it("reads each fan page's own change time as the later of the creator and its language text", async () => {
+  const celebrity = { slug: "kara", updated_at: "2026-12-10T00:00:00+00:00", celebrity_localizations: [{ locale: "ko", updated_at: "2026-12-12T00:00:00+00:00" }, { locale: "en", updated_at: "2026-12-01T00:00:00+00:00" }] };
+  const rows: Record<string, unknown[]> = { celebrities: [celebrity], published_celebrities: [{ slug: "kara", name: "Kara" }] };
+  from.mockImplementation((relation: string) => {
+    let locale = "ko";
+    const query = {
+      select: () => query, is: () => query, order: () => query,
+      eq(key: string, value: string) { if (key === "locale") locale = value; return query; },
+      async range() {
+        const data = relation === "published_celebrities" ? [{ slug: "kara", locale }] : rows[relation] ?? [];
+        return { data, count: data.length, error: null };
+      },
+    }; return query;
+  });
+  const pages = await loadSitemapContent();
+  expect(pages.filter(page => page.path === "/kara").map(page => [page.locale, page.lastModified]).sort()).toEqual([["en", "2026-12-10T00:00:00.000Z"], ["ko", "2026-12-12T00:00:00.000Z"]]);
+});
+
+it("offers a gift list and a gift page only while a gift is still open for entry", async () => {
+  vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-24T00:00:00+09:00"));
+  const gift = (n: number, status: string, closes: string) => ({
+    id: `00000000-0000-4000-8000-00000000000${n}`, benefitId: `10000000-0000-4000-8000-00000000000${n}`, title: `g${n}`, summary: `g${n}`,
+    imageUrl: null, winnerQuantity: 1, status, entryOpensAt: "2026-09-01T00:00:00Z", entryClosesAt: closes,
+    fulfillmentMethod: "digital", perFanTicketLimit: null,
+  });
+  const gifts: Record<string, unknown[]> = {
+    ended: [gift(1, "closed", "2026-10-07T09:00:00Z"), gift(2, "open", "2026-11-01T00:00:00Z")],
+    mixed: [gift(3, "closed", "2026-10-07T09:00:00Z"), gift(4, "open", "2027-01-31T00:00:00Z")],
+  };
+  const rows: Record<string, unknown[]> = {
+    celebrities: [{ slug: "ended" }, { slug: "mixed" }],
+    published_celebrities: [{ slug: "ended" }, { slug: "mixed" }],
+    benefits: [1, 2, 3, 4].map(n => ({ id: `10000000-0000-4000-8000-00000000000${n}`, benefit_localizations: [] })),
+  };
+  from.mockImplementation((relation: string) => {
+    let locale = "ko";
+    const query = {
+      select: () => query, is: () => query, order: () => query,
+      eq(key: string, value: string) { if (key === "locale") locale = value; return query; },
+      async range() {
+        const data = (relation === "published_celebrities" ? rows[relation]!.map(row => ({ ...row as object, locale })) : rows[relation] ?? []);
+        return { data, count: data.length, error: null };
+      },
+    }; return query;
+  });
+  rpc.mockImplementation(async (fn: string, args: { p_celebrity_slug?: string }) =>
+    fn === "list_unlisted_creator_slugs" ? { data: [], error: null } : { data: { raffles: gifts[args.p_celebrity_slug!] ?? [] }, error: null });
+  try {
+    const pages = await loadSitemapContent();
+    const paths = pages.filter(page => page.locale === "ko").map(page => page.path).sort();
+    expect(paths).toEqual([
+      "/c/mixed/raffles", "/c/mixed/raffles/10000000-0000-4000-8000-000000000004", "/ended", "/mixed",
+    ]);
+  } finally {
     vi.restoreAllMocks();
   }
 });

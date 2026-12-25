@@ -6,7 +6,8 @@ import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 import type { JSONContent } from "@tiptap/core";
 import React, { createContext, useContext, useMemo, type ReactNode } from "react";
 import { TranslationControl, useAutomaticTranslation } from "@/features/content-safety/ui/use-automatic-translation";
-import { shouldOfferTranslation } from "@/features/content-safety/domain/translation-eligibility";
+import { mayOfferTranslation } from "@/features/content-safety/domain/translation-eligibility";
+import { useTranslationOffers } from "@/features/content-safety/ui/translation-detector";
 import type { TiptapDocument } from "../../server/notice/notice-domain";
 import { noticeMedia, noticePoster } from "./notice-media";
 import { noticeExtensions } from "./tiptap-extensions";
@@ -40,7 +41,7 @@ export function NoticeBody(props: { document: TiptapDocument; locale: AppLocale;
 /** Title and body follow one translation state: one request, one 번역/원문 toggle. The source document and title are never mutated. */
 export function NoticeTranslation({ title, document, locale, children }: { title: string; document: TiptapDocument; locale: AppLocale; children: ReactNode }) {
   // The title is never translated: it is shown as written. Only the body takes part in the translation.
-  const texts = useMemo(() => collectNoticeTexts(document, locale), [document, locale]);
+  const texts = useNoticeTexts(document, locale);
   const { observeElement, ...translation } = useAutomaticTranslation({ texts, locale });
   const translatedDocument = useMemo(() => applyNoticeTranslation(document, texts, translation.showing ? translation.texts : null), [document, texts, translation.showing, translation.texts]);
   return <SharedTranslation.Provider value={{ title, document: translatedDocument, translation, observeElement }}>{children}</SharedTranslation.Provider>;
@@ -68,11 +69,18 @@ function documentText(document: TiptapDocument) {
 function collectNoticeTexts(document: TiptapDocument, locale: AppLocale) {
   const result: string[] = [];
   const collect = (node: JSONContent) => {
-    if (node.type === "text" && node.text && !node.marks?.some(mark => mark.type === "code") && shouldOfferTranslation(node.text, locale) && !result.includes(node.text)) result.push(node.text);
+    if (node.type === "text" && node.text && !node.marks?.some(mark => mark.type === "code") && mayOfferTranslation(node.text, locale) && !result.includes(node.text)) result.push(node.text);
     node.content?.forEach(collect);
   };
   collect(document as JSONContent);
   return result;
+}
+
+/** Body texts that may be translated. Text that needs language detection joins the list only once the detector has arrived and says it is another language. */
+function useNoticeTexts(document: TiptapDocument, locale: AppLocale) {
+  const candidates = useMemo(() => collectNoticeTexts(document, locale), [document, locale]);
+  const offers = useTranslationOffers(candidates, locale);
+  return useMemo(() => candidates.filter((_, index) => offers[index]), [candidates, offers]);
 }
 
 function applyNoticeTranslation(document: TiptapDocument, texts: readonly string[], translated: readonly string[] | null): TiptapDocument {
@@ -86,7 +94,7 @@ function applyNoticeTranslation(document: TiptapDocument, texts: readonly string
 }
 
 function TranslatedNoticeBody({ document, locale }: { document: TiptapDocument; locale: AppLocale }) {
-  const texts = useMemo(() => collectNoticeTexts(document, locale), [document, locale]);
+  const texts = useNoticeTexts(document, locale);
   const { observeElement, ...translation } = useAutomaticTranslation({ texts, locale });
   const translatedDocument = useMemo(() => applyNoticeTranslation(document, texts, translation.showing ? translation.texts : null), [document, texts, translation.showing, translation.texts]);
   return <div ref={observeElement} lang={translation.showing ? locale : undefined} data-original-scope={translation.eligible ? "" : undefined} {...(translation.eligible ? originalContentProps(documentText(translatedDocument), locale) : {})}>

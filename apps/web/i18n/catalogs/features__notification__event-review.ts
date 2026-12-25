@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "approvedTitle": {
     "ja": "「{name}」が承認されました",
     "zh-Hans": "“{name}”已通过审核",
@@ -50,3 +51,5 @@ export const messages = {
     "ru": "Причину можно посмотреть на странице мероприятия."
   }
 } as const satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__notification__event-review") : messagesSource;

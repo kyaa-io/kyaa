@@ -125,6 +125,19 @@ describe("NoticeBody", () => {
     expect(screen.getByRole("img", { name: "Photo" })).toBeInTheDocument();
     expect(document.content[0].content![0].text).toBe("새로운 소식");
   });
+  it("asks to translate a long text in another Latin-script language once the detector arrives, and leaves the reader's own language alone", async () => {
+    const fetcher = vi.fn().mockImplementation(async () => Response.json({ translatedTexts: ["I am very happy to share this moment with all of you."], cached: false }));
+    vi.stubGlobal("fetch", fetcher);
+    const document = { type: "doc" as const, content: [
+      { type: "paragraph", content: [{ type: "text", text: "We are so excited to see everyone at the concert tonight!" }] },
+      { type: "paragraph", content: [{ type: "text", text: "Estoy muy feliz de compartir este momento con todos ustedes." }] },
+    ] };
+    render(<NoticeBody document={document} locale="en" />);
+    await screen.findByText("I am very happy to share this moment with all of you.");
+    expect(screen.getByText("We are so excited to see everyone at the concert tonight!")).toBeInTheDocument();
+    expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({ text: "Estoy muy feliz de compartir este momento con todos ustedes.", targetLocale: "en" });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
   const doc = { type: "doc" as const, content: [{ type: "paragraph", content: [{ type: "text", text: "본문 원문" }] }] };
   const shared = (title: string, source = doc) => <NoticeTranslation title={title} document={source} locale="en"><NoticeTitle locale="en" /><NoticeTranslationControl locale="en" /><NoticeBody document={source} locale="en" /></NoticeTranslation>;
   // The translation request is shared per text, so each case that needs its own request uses its own body.

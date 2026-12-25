@@ -377,8 +377,24 @@
       "$description": "조작 부품(원형 뒤로 가기 등)의 경계선. 흰 면 위 3.41:1."
     },
     "error": {
-      "$value": "#9f1239",
-      "$type": "color"
+      "$value": "#b42318",
+      "$type": "color",
+      "$description": "오류·LIVE 빨강(사용자 12/24 \"1\"): 강조 분홍과 hue 36.7° 떨어진 진짜 빨강. 흰 바탕 6.57:1, error-soft 위 6.05:1."
+    },
+    "error-soft": {
+      "$value": "#fef3f2",
+      "$type": "color",
+      "$description": "오류·LIVE 알림 면(옅은 빨강)."
+    },
+    "error-line": {
+      "$value": "#fecdca",
+      "$type": "color",
+      "$description": "오류·LIVE 알림 테두리."
+    },
+    "live": {
+      "$value": "var(--color-error)",
+      "$type": "color",
+      "$description": "방송 중(LIVE) 배지·점. 오류와 같은 빨강이고 예정·지난 방송은 강조색 그대로."
     },
     "success": {
       "$value": "#17613f",
@@ -390,8 +406,9 @@
       "$description": "Post reactions ([운영] 11/10 19:50): filled heart in the accent (soft until the viewer likes it), filled speech bubble in a muted blue."
     },
     "reaction-like-soft": {
-      "$value": "#e05a97",
-      "$type": "color"
+      "$value": "color-mix(in srgb, var(--color-accent) 72%, var(--color-surface))",
+      "$type": "color",
+      "$description": "아직 누르지 않은 하트. 강조색에서 만든다(하트 분홍 3종 → 1종, 12/24)."
     },
     "reaction-comment": {
       "$value": "oklch(56% 0.09 230)",
@@ -429,21 +446,23 @@
       "$type": "color"
     },
     "accent": {
-      "$value": "#d11b62",
+      "$value": "#c2187a",
       "$type": "color",
-      "$description": "261107-2 S1: 화면마다 직접 쓰던 값에 역할 이름만 붙인다(값 변경 없음)."
+      "$description": "강조 분홍(사용자 12/24 \"1\"): 로고 주색 #fd48aa 의 hue(352°)를 그대로 두고 밝기만 내린 값. 흰 글자 5.67:1, 흰 바탕 글자 5.67:1."
     },
     "accent-soft": {
-      "$value": "#fff0f6",
+      "$value": "#fdf0f7",
       "$type": "color"
     },
     "accent-line": {
-      "$value": "#f4c3d7",
-      "$type": "color"
+      "$value": "#f3c2dd",
+      "$type": "color",
+      "$description": "강조 선·빈 게이지 칸. 채운 칸(accent)과 3.66:1."
     },
     "accent-ink": {
-      "$value": "#ad1457",
-      "$type": "color"
+      "$value": "#a3136a",
+      "$type": "color",
+      "$description": "강조 글자·눌림. 흰 바탕 7.35:1, accent-soft 위 6.64:1."
     },
     "tier-gold-ink": {
       "$value": "oklch(43% .09 75)",
@@ -480,22 +499,52 @@
     "coin": {
       "$value": "#ffc83d",
       "$type": "color",
-      "$deprecated": "DESIGN.md 4절 폐기 목록. 새로 쓰지 않는다",
-      "$extensions": {
-        "io.kyaa": {
-          "lint": "RT6"
-        }
-      }
+      "$description": "보상 금색 한 벌(사용자 12/24 \"1\" — 폐기 해제): 코인·마일리지·응모권·1위 메달·출석 티켓 면."
     },
     "coin-ink": {
       "$value": "#4a3500",
       "$type": "color",
-      "$deprecated": "DESIGN.md 4절 폐기 목록. 새로 쓰지 않는다",
-      "$extensions": {
-        "io.kyaa": {
-          "lint": "RT6"
-        }
-      }
+      "$description": "coin 면 위 글자. 7.54:1."
+    },
+    "coin-soft": {
+      "$value": "#fff3c4",
+      "$type": "color",
+      "$description": "옅은 금색 면(메달·응모권·출석 티켓 바탕). coin-ink 10.48:1, coin-deep 6.22:1."
+    },
+    "coin-line": {
+      "$value": "#d9b45a",
+      "$type": "color",
+      "$description": "금색 선·게이지·점선(장식, 글자에 쓰지 않음)."
+    },
+    "coin-deep": {
+      "$value": "#7a5200",
+      "$type": "color",
+      "$description": "흰 바탕·옅은 금색 면 위 금색 글자. 흰 바탕 6.92:1."
+    },
+    "print-paper": {
+      "$value": "#f7f2e8",
+      "$type": "color",
+      "$description": "행사 종이 면(FanPrint·패스포트·행사 안내 화면 전용, UI 강조색이 아님)."
+    },
+    "print-paper-deep": {
+      "$value": "#efe7d8",
+      "$type": "color",
+      "$description": "진한 종이 면·호버."
+    },
+    "print-line": {
+      "$value": "#d9cbb2",
+      "$type": "color",
+      "$description": "종이 위 선·입력 테두리."
+    },
+    "print-ink": {
+      "$value": "#4a3a26",
+      "$type": "color",
+      "$description": "종이 위 글자·그림자 바탕색."
+    },
+    "print-muted": {
+      "$value": "#806a4d",
+      "$type": "color",
+      "$description": "종이 위 보조 글자."
     },
     "foil": {
       "$value": "#b8975a",
@@ -523,8 +572,9 @@
       "$description": "Body links in posts and notices ([운영] 11/11 00:15, Weverse-style)."
     },
     "heart": {
-      "$value": "oklch(60% 0.21 2)",
-      "$type": "color"
+      "$value": "var(--color-accent)",
+      "$type": "color",
+      "$description": "하트 = 강조색 하나(12/24)."
     }
   }
 }

@@ -675,6 +675,22 @@ test('the ad click reward switch is on by default only in dev; staging and produ
   assert.throws(() => validateConfig(invalid, template), new RegExp(`${key} must be true or false`));
 });
 
+test('the Privy sign-in SDK rollback switch can be set as a plain runtime value and only accepts true or false', async () => {
+  const template = await loadTemplate('environment');
+  const key = 'KYAA_PRIVY_SDK_ALWAYS';
+  const webValue = (source) => renderTemplate(source, template).Resources.TaskDefinition.Properties.ContainerDefinitions[0].Environment.find(({ Name }) => Name === key)?.Value;
+  // Absent means the new behaviour: visitors with no sign-in trace do not download the SDK.
+  for (const environment of ['dev', 'staging', 'prod']) assert.equal(webValue(config('environment', environment)), undefined);
+  for (const environment of ['dev', 'prod']) {
+    for (const value of ['true', 'false']) {
+      const explicit = config('environment', environment); explicit.runtimeEnvironment[key] = value;
+      assert.equal(webValue(explicit), value);
+    }
+  }
+  const invalid = config(); invalid.runtimeEnvironment[key] = 'yes';
+  assert.throws(() => validateConfig(invalid, template), new RegExp(`${key} must be true or false`));
+});
+
 test('DEV certification secrets are injected once in dev and excluded from other environments', async () => {
   const template = await loadTemplate('environment');
   const keys = [

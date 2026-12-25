@@ -7,6 +7,9 @@ import { LiveCalendarScreen } from "./live-calendar-screen";
 const { scheduleMonth } = vi.hoisted(() => ({ scheduleMonth: vi.fn((..._args: unknown[]): { status: "ready" | "error" | "loading"; items: never[]; retry: () => undefined } => ({ status: "ready", items: [], retry: () => undefined })) }));
 vi.mock("@/features/schedules/ui/use-schedule-month", () => ({ useScheduleMonth: (...args: unknown[]) => scheduleMonth(...args) }));
 
+const router = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", async (importOriginal) => ({ ...await importOriginal<typeof import("next/navigation")>(), useRouter: () => router }));
+
 const auth = vi.hoisted(() => ({ authenticated: false, getAccessToken: vi.fn() }));
 vi.mock("@/features/auth/client/auth-fallback", () => ({
   usePrivy: () => ({ ready: true, authenticated: auth.authenticated, getAccessToken: auth.getAccessToken }),
@@ -128,6 +131,19 @@ describe("LIVE calendar screen", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it("keeps a month beyond an empty far month reachable for people while only near months are crawlable links", () => {
+    const farEmpty = { ...calendar, month: "2027-04", days: [] };
+    const view = render(<LiveCalendarScreen locale="ko" initialCalendar={farEmpty} celebrities={celebrities} eventMetadata={eventMetadata} initialCelebritySlugs={[]} />);
+    // Today is 2026-09: April 2027 is far and empty. Going back toward today stays a link, going on is not a link in the HTML but still opens the month.
+    expect(screen.getByRole("link", { name: /이전/ })).toHaveAttribute("rel", "nofollow");
+    expect(screen.queryByRole("link", { name: /다음/ })).not.toBeInTheDocument();
+    const next = screen.getByRole("button", { name: /다음/ });
+    expect(next).toBeEnabled();
+    fireEvent.click(next);
+    expect(router.push).toHaveBeenCalledWith("/live/calendar?month=2027-05&locale=ko");
+    view.unmount();
   });
 
   it("leaves an unlisted creator out of the filter chips unless a link already selected it", () => {

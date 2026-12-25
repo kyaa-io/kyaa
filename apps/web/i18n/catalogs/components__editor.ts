@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "toolbar": {
     "ja": "本文の書式",
     "zh-Hans": "正文格式",
@@ -386,3 +387,5 @@ export const messages = {
     "ru": "Не удалось загрузить форматирование публикации, поэтому сейчас её нельзя изменить. Повторите попытку чуть позже."
   }
 } as const satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("components__editor") : messagesSource;

@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "m78f7fe6d9b7c": {
     "ja": "新しいウィンドウで開く",
     "zh-Hans": "在新窗口中打开",
@@ -27,3 +28,5 @@ export const messages = {
     ru: "Смотреть в {0}"
   }
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("components__notice__notice-body") : messagesSource;

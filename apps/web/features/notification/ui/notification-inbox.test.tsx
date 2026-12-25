@@ -22,3 +22,19 @@ it("VISUAL-K ①: signed out, the inbox is the line and the login action only �
   expect(container.querySelector("[data-locked-rows], [data-fan-locked]")).toBeNull();
   expect(container.querySelectorAll("a, button").length).toBeGreaterThan(0);
 });
+
+it("keeps measuring the chip row when a chip is added later: the new chip is watched for width changes too", async () => {
+  const watched: Element[] = [];
+  class FakeResizeObserver { observe(target: Element) { watched.push(target); } unobserve() {} disconnect() {} }
+  vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+  try {
+    const inbox = { state: { kind: "ready" as const, items: [] }, unread: 0, reload: vi.fn(), markRead: vi.fn(), readAll: vi.fn(), readingAll: false };
+    render(<NotificationInbox locale="ko" inbox={inbox} favoriteName={null} returnTo="/notifications" />);
+    const row = screen.getByRole("navigation", { name: "알림 종류" });
+    const late = document.createElement("button");
+    row.appendChild(late);
+    await vi.waitFor(() => expect(watched).toContain(late));
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

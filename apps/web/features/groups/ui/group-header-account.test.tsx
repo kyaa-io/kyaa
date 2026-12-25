@@ -205,3 +205,12 @@ it('197428: on a touch phone the settings gear keeps the bottom sheet',async()=>
  expect(sheet).not.toHaveAttribute('data-settings-dropdown');
  expect(within(sheet).getByRole('button',{name:'로그아웃'})).toBeInTheDocument();
 });
+it('the phone settings sheet holds the notification preview slot (title, rows, link) from the first frame, before the preview code has arrived',async()=>{
+ pointer(false);state.wallet=wallet(true);render(<GroupHeaderAccount locale='ko' languageHref='/'/>);
+ fireEvent.click(screen.getByRole('button',{name:'설정'}));
+ const sheet=await screen.findByRole('dialog',{name:'설정'});
+ // Right after the sheet opens, the lazy preview has not resolved yet: the stand-in has the same title and link, so the logout row is already pushed down.
+ expect(within(sheet).getByRole('heading',{level:3,name:'알림'})).toBeInTheDocument();
+ expect(within(sheet).getByRole('link',{name:'전체 보기'})).toBeInTheDocument();
+ expect(within(sheet).getByRole('button',{name:'로그아웃'})).toBeInTheDocument();
+});

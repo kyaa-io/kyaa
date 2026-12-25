@@ -4,7 +4,7 @@ import {
   fulfillmentStatusSchema,
   type FulfillmentMethod,
   type FulfillmentStatus,
-} from "./fulfillment";
+} from "./fulfillment-status";
 
 export type MyReward = {
   rewardResultId: string;

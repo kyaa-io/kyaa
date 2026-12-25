@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "tierLabel": {
     "ja": "ランク",
     "zh-Hans": "等级",
@@ -242,3 +243,5 @@ export const messages = {
     "ru": "Нет"
   }
 } as const satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__my__ui__my-home-copy") : messagesSource;

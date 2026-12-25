@@ -1,5 +1,5 @@
 import { createHash, createHmac } from "node:crypto";
-import { shouldOfferTranslation } from "@/features/content-safety/domain/translation-eligibility";
+import { shouldOfferTranslation } from "@/features/content-safety/domain/translation-eligibility-server";
 import { z } from "zod";
 import { APP_LOCALES, type AppLocale } from "@/i18n/locales";
 import { AuthError } from "@/features/auth/domain/auth-errors";

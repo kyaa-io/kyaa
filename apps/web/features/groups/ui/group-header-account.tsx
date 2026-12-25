@@ -4,7 +4,8 @@ import { dukjilText } from '@/features/dukjil/ui/dukjil-copy';
 import { useSelectedBias } from '@/features/selected-bias/ui/use-selected-bias';
 import { ownEmblem } from '@/features/selected-bias/ui/own-emblem';
 import { POINT_COIN_SRC } from '@/features/dukjil/ui/earn-badge';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import { usePathname, useSearchParams } from 'next/navigation';
 import { RotateCw } from 'lucide-react';
@@ -14,7 +15,6 @@ import { Menu } from '@base-ui/react/menu';
 import { PencilHeaderIcon } from "@/components/fan-shell/pencil-header-icon";
 import type { Route } from 'next';
 import { APP_LOCALE_NATIVE_NAMES, type AppLocale } from '@/i18n/locales';
-import {GroupLanguageDialog} from './group-language-dialog';
 import { rememberOverlayTrigger } from '@/components/ui/overlay/focus-return';
 import { walletSchema } from '@/server/group-wallet/domain';
 import { z } from 'zod';
@@ -23,10 +23,8 @@ import { Avatar, AvatarPlaceholder } from '@/features/profile/ui/avatar';
 import { GROUP_WALLET_CHANGED_EVENT, useGroupRequest, useGroupResource } from './use-group-resource';
 import { walletCopy } from '@/features/group-wallet/ui/copy';
 import { groupsCopy } from './copy';
-import { ProfileConnectionPanel } from '@/features/group-social/profile-connection';
 import { profileConnectionCopy } from '@/features/group-social/profile-copy';
 import { LogoutConfirmDialog, logoutCopy } from '@/features/my/ui/my-logout';
-import { AccountSwitchDialog } from './account-switch-dialog';
 import { accountSwitchCopy } from '@/features/auth/client/account-switch-copy';
 import { settleAccountSwitch } from '@/features/auth/client/account-switch';
 import { useByUsAuth } from '@/features/auth/client/cognito-auth';
@@ -35,13 +33,32 @@ import { showFanToast } from '@/components/fan-ui/fan-toast';
 import { FanSheet } from '@/components/fan-ui/fan-dialog';
 import { FanDot } from '@/components/fan-ui/fan-dot';
 import { FanIconButton } from '@/components/fan-ui/fan-icon-button';
+import { FanHeading } from '@/components/fan-ui/fan-heading';
+import { FanSkeletonRows } from '@/components/fan-ui/fan-skeleton';
+import { useAfterPageLoad } from '@/components/deferred-root-clients';
 import { HeaderPopover } from '@/components/fan-ui/header-popover';
 import { useFanFinePointer } from '@/components/fan-ui/fan-tooltip';
-import { NotificationPreview } from '@/features/notification/ui/notification-inbox';
 import { inboxCopy } from '@/features/notification/ui/notification-inbox-copy';
 import { unreadLabel, useHeaderUnreadCount } from '@/features/notification/ui/header-notification-link';
 import { mobileSettingsCopy } from './mobile-settings-copy';
 import styles from './group-header-account.module.css';
+
+// Windows that open only after a menu item is pressed. They are not in the first HTML, so their code is fetched when first needed.
+const GroupLanguageDialog = dynamic(() => import('./group-language-dialog').then(module => module.GroupLanguageDialog), { ssr: false });
+const ProfileConnectionPanel = dynamic(() => import('@/features/group-social/profile-connection').then(module => module.ProfileConnectionPanel), { ssr: false });
+const AccountSwitchDialog = dynamic(() => import('./account-switch-dialog').then(module => module.AccountSwitchDialog), { ssr: false });
+const loadNotificationPreview = () => import('@/features/notification/ui/notification-inbox');
+// Drawn only inside the opened settings sheet (after hydration), so it is a plain lazy component. Until its code arrives, the sheet shows the same
+// title, three skeleton rows and link the real preview shows while loading, so the logout row below does not move when the code lands.
+const NotificationPreview = lazy(() => loadNotificationPreview().then(module => ({ default: module.NotificationPreview })));
+function NotificationPreviewFallback({ locale, viewAll, onNavigate }: { locale: AppLocale; viewAll: string; onNavigate: () => void }) {
+ const title = inboxCopy(locale).title;
+ return <section aria-label={title}>
+  <FanHeading as="h3">{title}</FanHeading>
+  <FanSkeletonRows rows={3} variant="entity" ariaLabel={title} />
+  <FanAction variant="text" size="sm" href={`/notifications?locale=${locale}`} onClick={onNavigate}>{viewAll}</FanAction>
+ </section>;
+}
 const parse=(value:unknown)=>walletSchema.parse(value);
 const parseProfile=(value:unknown)=>z.object({profile:z.object({nickname:z.string().nullable()})}).parse(value);
 export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,languageHref}:{locale:AppLocale;actions?:ReactNode;actionsAreIdentity?:boolean;languageHref:string}){
@@ -50,6 +67,9 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
  const [languageOpen,setLanguageOpen]=useState(false),[logoutOpen,setLogoutOpen]=useState(false),trigger=useRef<HTMLButtonElement>(null);
  const [mobileOpen, setMobileOpen] = useState(false), settingsTrigger = useRef<HTMLButtonElement>(null), finePointer = useFanFinePointer();
  const unread = useHeaderUnreadCount(locale);
+ // A phone has no pointer to pre-fetch on, so the preview's code is fetched once the page is idle (a member only; a visitor never sees the preview).
+ const idle = useAfterPageLoad();
+ useEffect(() => { if (idle && auth.authenticated) void loadNotificationPreview(); }, [idle, auth.authenticated]);
  useEffect(() => {
   const desktop = window.matchMedia?.('(min-width: 48rem)');
   const onResize = () => { if (desktop?.matches) setMobileOpen(false); };
@@ -86,7 +106,7 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
       <FanAction variant="text" className={styles.menuItem} leadingIcon={<PencilHeaderIcon name="languages" size={20} />} onClick={(event) => { rememberOverlayTrigger(finePointer && settingsTrigger.current ? settingsTrigger.current : event.currentTarget); if (finePointer) close(); setLanguageOpen(true); }}>
         <span className={styles.mobileLanguageLabel}>{languageLabel}<small>{APP_LOCALE_NATIVE_NAMES[locale]}</small></span>
       </FanAction>
-      {auth.authenticated && mobileOpen && <div className={divided}><NotificationPreview locale={locale} viewAll={viewAll} onNavigate={close} /></div>}
+      {auth.authenticated && mobileOpen && <div className={divided}><Suspense fallback={<NotificationPreviewFallback locale={locale} viewAll={viewAll} onNavigate={close} />}><NotificationPreview locale={locale} viewAll={viewAll} onNavigate={close} /></Suspense></div>}
       {auth.authenticated
         ? <FanAction variant="text" className={`${styles.menuItem} ${styles.divided}`} leadingIcon={<PencilHeaderIcon name="logout" size={20} />} onClick={(event) => { rememberOverlayTrigger(finePointer && settingsTrigger.current ? settingsTrigger.current : event.currentTarget); if (finePointer) close(); setLogoutOpen(true); }}>
             {logoutCopy(locale).logout}
@@ -96,7 +116,7 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
           </Link>}
  </>;
  const closeSettings = () => setMobileOpen(false);
- const settingsButton = (props: Record<string, unknown>) => <FanIconButton ref={settingsTrigger} className={styles.mobileTrigger} aria-label={unreadLabel(locale, settingsLabel, unread)} {...props}>
+ const settingsButton = (props: Record<string, unknown>) => <FanIconButton ref={settingsTrigger} className={styles.mobileTrigger} onPointerEnter={() => void loadNotificationPreview()} onFocus={() => void loadNotificationPreview()} aria-label={unreadLabel(locale, settingsLabel, unread)} {...props}>
     <PencilHeaderIcon name="settings" size={20} />
     {unread > 0 && <FanDot className={styles.mobileUnread} />}
   </FanIconButton>;

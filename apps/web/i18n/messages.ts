@@ -26,7 +26,8 @@ export function translate(
   english: string,
   values: readonly unknown[] = [],
 ): string {
-  const message = locale === "ko" || locale === "en" || locale === "mn" ? english : translations[locale];
+  // A browser that has not loaded this language yet (see pack-registry.ts) shows English, never a blank.
+  const message = locale === "ko" || locale === "en" || locale === "mn" ? english : translations[locale] ?? english;
   return message.replace(/\{(\d+)\}/g, (token, index: string) => {
     const position = Number(index);
     return position < values.length ? String(values[position]) : token;

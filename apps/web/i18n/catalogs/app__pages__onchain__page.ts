@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "me9ce14ecd1e0": {
     "ja": "kyaa オンチェーン記録 | kyaa",
     "zh-Hans": "kyaa 链上记录 | kyaa",
@@ -28,3 +29,5 @@ export const messages = {
 
   }
 } satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("app__pages__onchain__page") : messagesSource;

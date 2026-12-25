@@ -14,6 +14,12 @@ describe("FanAction", () => {
     );
   });
 
+  it("keeps search crawlers off login links only", () => {
+    render(<><FanAction href="/login?locale=ko&returnTo=%2Fchangha">로그인</FanAction><FanAction href="/live?locale=ko">LIVE</FanAction></>);
+    expect(screen.getByRole("link", { name: "로그인" })).toHaveAttribute("rel", "nofollow");
+    expect(screen.getByRole("link", { name: "LIVE" })).not.toHaveAttribute("rel");
+  });
+
   it("renders a disabled busy button without firing the action", () => {
     const onClick = vi.fn();
     render(

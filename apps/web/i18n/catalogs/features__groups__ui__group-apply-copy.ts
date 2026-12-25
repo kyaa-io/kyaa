@@ -1,6 +1,7 @@
 import type { TranslatedMessage } from "../messages";
+import { splitMessages } from "../pack-registry";
 
-export const messages = {
+const messagesSource = {
   "fanPageApply": {
     "ja": "ファンページの開設を申請",
     "zh-Hans": "申请开设粉丝页",
@@ -422,3 +423,5 @@ export const messages = {
     "ru": "Страница",
   },
 } as const satisfies Record<string, TranslatedMessage>;
+/** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
+export const messages: typeof messagesSource = process.browser ? splitMessages("features__groups__ui__group-apply-copy") : messagesSource;

@@ -1,9 +1,7 @@
 "use client";
 
 import { untypedRouter } from "@/lib/navigation/untyped";
-import {useState} from 'react';
-import {GroupLanguageDialog} from '@/features/groups/ui/group-language-dialog';
-import {rememberOverlayTrigger} from '@/components/ui/overlay/focus-return';
+import { FanLanguageButton } from "@/components/fan-ui/fan-language-button";
 import { Select } from "@base-ui/react/select";
 import { Check, ChevronDown, Languages } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -27,11 +25,11 @@ export function FanLanguageSwitch({
   /** Header form (261107-2 U2): the language icon, plus the short code from 768px. Opens the 12-language dialog. */
   compact?: boolean;
 }) {
-  const router = useRouter(),[open,setOpen]=useState(false);
+  const router = useRouter();
   // Legacy callers describe a binary KO/EN toggle, so the language control owns its label.
   void ariaLabel;
   // Header icon form (compact) and the full-width form share one button; both open the 12-language dialog.
-  if(compact||taskDialog)return <><button type='button' className={compact?styles.compact:styles.trigger} data-fan-language-action={compact?undefined:true} data-language-switch={compact?true:undefined} aria-label={LANGUAGE_SELECTOR_ARIA_LABELS[locale]} aria-haspopup='dialog' aria-expanded={open} onClick={event=>{rememberOverlayTrigger(event.currentTarget);setOpen(true);}}><Languages aria-hidden strokeWidth={compact?1.75:undefined}/>{compact?<span className={styles.code} aria-hidden>{locale.split('-')[0].toUpperCase()}</span>:<><span className={styles.value}>{APP_LOCALE_NATIVE_NAMES[locale]}</span><span className={styles.icon}><ChevronDown aria-hidden/></span></>}</button>{open&&<GroupLanguageDialog locale={locale} href={href??`${window.location.pathname}${window.location.search}${window.location.hash}`} onClose={()=>setOpen(false)}/>}</>;
+  if(compact||taskDialog)return <FanLanguageButton locale={locale} href={href} compact={compact} />;
   return (
     <Select.Root
       value={locale}

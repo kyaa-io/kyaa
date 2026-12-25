@@ -319,7 +319,7 @@ describe("canonical 03 guest home", () => {
 
   it("offers all supported languages and selects the current language", async () => {
     const { rerender } = render(<GuestHome {...defaultProps} />);
-    const selector = screen.getByRole("combobox", { name: "언어 선택, 현재 한국어" });
+    const selector = await screen.findByRole("combobox", { name: "언어 선택, 현재 한국어" });
     expect(selector).toHaveValue("ko");
     fireEvent.click(selector);
     const listbox = await screen.findByRole("listbox");
