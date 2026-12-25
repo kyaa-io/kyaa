@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bannerFixture as banner } from "../e2e/banner-local/fixture";
-import { LiveCountdown, LiveHeroCarousel } from "./live-hero-carousel";
+import { carouselCopy, LiveCountdown, LiveHeroCarousel } from "./live-hero-carousel";
 
 vi.mock("next/link", () => ({ default: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a> }));
 vi.mock("embla-carousel-react", () => ({ default: () => [vi.fn(), null] }));
@@ -310,4 +310,9 @@ it("uses the same locale desktop source when the mobile asset is absent", () => 
   const { container } = render(<LiveHeroCarousel homeBanners={[{ ...banner, mobileImage: null }]} locale="en" />);
   expect(container.querySelector("picture")).toHaveAttribute("data-mobile-fallback", "true");
   expect(container.querySelector("picture img")).toHaveAttribute("src", expect.stringContaining("kara-hero.png"));
+});
+
+it("hands the Mongolian copy over as one object so the hooks that depend on it are not rebuilt each render", () => {
+  expect(carouselCopy.mn).toBe(carouselCopy.mn);
+  expect(carouselCopy.mn.next).not.toBe(carouselCopy.en.next);
 });

@@ -69,19 +69,24 @@ function fetchAhead(slide: Element | null | undefined) {
   for (const image of pendingImages(slide)) if (image.getAttribute("loading") === "lazy") image.setAttribute("loading", "eager");
 }
 
-const carouselCopy = {
+export const carouselCopy = {
   ko: {
     label: "홈 배너",
     previous: "이전 배너",
     next: "다음 배너",
     position: (index: number, total: number) => `${index} / ${total}`,
   },
-  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
-    label: localizedMessages.md9901b1ddbd2[translationLocale],
-    previous: localizedMessages.mdab6c9431b74[translationLocale],
-    next: localizedMessages.m679b450a65d7[translationLocale],
-    position: (index: number, total: number) => translate(translationLocale, localizedMessages.me955757b0bb0, "{0} of {1}", [index, total]),
-  })); },
+  // Built once and then kept: `t` sits in the dependency lists of `goTo` and the auto-advance effect, so a new object per render would rebuild them every render.
+  get mn() {
+    const mongolian = mongolianOrEnglish(this.en, (translationLocale) => ({
+      label: localizedMessages.md9901b1ddbd2[translationLocale],
+      previous: localizedMessages.mdab6c9431b74[translationLocale],
+      next: localizedMessages.m679b450a65d7[translationLocale],
+      position: (index: number, total: number) => translate(translationLocale, localizedMessages.me955757b0bb0, "{0} of {1}", [index, total]),
+    }));
+    Object.defineProperty(this, "mn", { value: mongolian });
+    return mongolian;
+  },
   en: {
     label: "Home banners",
     previous: "Previous banner",
