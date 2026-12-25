@@ -4,6 +4,7 @@ import { APP_LOCALES } from "@/i18n/locales";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 
+import { AuthError } from "../../../features/auth/domain/auth-errors";
 import {
   appendLoginContext, sanitizeAuthIntentId, sanitizeEntity, sanitizeIntent,
   sanitizeLocale, sanitizeReturnTo,
@@ -137,8 +138,16 @@ export async function startReauthentication(request: Request, dependencies: Reau
     }
     const bearer = /^Bearer[ \t]+([^\s]+)$/i.exec(request.headers.get("authorization")?.trim() ?? "");
     if (!bearer) return Response.json({ error: { code: "AUTHENTICATION_REQUIRED" } }, { status: 401, headers: responseHeaders });
-    const input = startSchema.parse(JSON.parse(await boundedText(request, 4096)));
-    const session = await dependencies.resolver.resolve(bearer[1]);
+    // A body that does not parse is the caller's mistake (400); a token the resolver refuses is a verdict (401). Anything else is ours (503).
+    let input: z.infer<typeof startSchema>;
+    try { input = startSchema.parse(JSON.parse(await boundedText(request, 4096))); }
+    catch { return Response.json({ error: { code: "INVALID_REAUTHENTICATION_REQUEST" } }, { status: 400, headers: responseHeaders }); }
+    let session: Awaited<ReturnType<typeof dependencies.resolver.resolve>>;
+    try { session = await dependencies.resolver.resolve(bearer[1]); }
+    catch (error) {
+      if (error instanceof AuthError && error.status === 401) return Response.json({ error: { code: "AUTHENTICATION_REQUIRED" } }, { status: 401, headers: responseHeaders });
+      throw error;
+    }
     const access = await dependencies.repository.check(session);
     const account = session[input.provider];
     const available = input.provider === "apple" ? access.appleRecoveryAllowed : access.googleRecoveryAllowed;

@@ -273,7 +273,7 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
           stage = "login.token";
         }
         // Cognito: the server resolved the member and its wallet at sign-in (PRIVY-EXIT-0005); the session sync only confirms it.
-        const token = await withOperationDeadline(getAccessToken(), SDK_OPERATION_TIMEOUT_MS);
+        let token = await withOperationDeadline(getAccessToken(), SDK_OPERATION_TIMEOUT_MS);
         assertCurrent(ownerId, generation);
         if (!token) throw new Error("Missing Privy access token");
         stage = "login.session";
@@ -281,15 +281,27 @@ export function ByUsSessionProvider({ children }: { children: ReactNode }) {
         requestController = activeRequestController;
         requestControllerRef.current?.abort();
         requestControllerRef.current = activeRequestController;
-        const { response, body } = await withRequestDeadline(async (signal) => {
+        const sendSession = (accessToken: string) => withRequestDeadline(async (signal) => {
           const response = await fetch("/api/auth/session", {
-            method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json", [SESSION_WALLET_DEFER_HEADER]: "deferred" },
+            method: "POST", headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json", [SESSION_WALLET_DEFER_HEADER]: "deferred" },
             body: JSON.stringify({ locale: toContentLocale(locale), ...(walletMissing ? { createMissingWallet: true } : {}) }), cache: "no-store", signal,
           });
           const body = await response.json().catch(() => null) as { profile?: { completed?: boolean }; walletPending?: boolean; error?: { code?: string; providers?: unknown } } | null;
           return { response, body };
         }, { timeoutMs: SDK_OPERATION_TIMEOUT_MS, signal: activeRequestController.signal });
+        let { response, body } = await sendSession(token);
         assertCurrent(ownerId, generation);
+        // A token the server refused (expired in flight, issued ahead of its clock) is asked for again once. A second refusal ends the attempt:
+        // the failure screen's own retry is the only way to try again, so one browser can never repeat this on its own.
+        if (response.status === 401) {
+          const renewed = await withOperationDeadline(getAccessToken(), SDK_OPERATION_TIMEOUT_MS);
+          assertCurrent(ownerId, generation);
+          if (renewed) {
+            token = renewed;
+            ({ response, body } = await sendSession(token));
+            assertCurrent(ownerId, generation);
+          }
+        }
         if (!response.ok) {
           if (response.status === 403 && body?.error?.code === APPLE_REAUTHENTICATION_REQUIRED) {
             const providers = Array.isArray(body.error.providers)
