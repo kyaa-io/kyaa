@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { createDeploymentNoticeHandler } from "./deployment-notice";
 
@@ -165,32 +165,62 @@ describe("deployment notice boundary", () => {
       const slow = (queue: unknown[], secondsPerAnswer: number) => {
         const { call, fetcher } = setup({ telegramQueue: queue });
         const original = fetcher.getMockImplementation()!;
+        // Only Date is faked, so the real AbortSignal.timeout never fires. Remember when each send's signal runs out,
+        // and let an answer that arrives after that moment fail the way the real fetch does.
+        const runsOutAt = new WeakMap<AbortSignal, number>();
+        const realTimeout = AbortSignal.timeout.bind(AbortSignal);
+        const timeout = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms: number) => {
+          const signal = realTimeout(ms);
+          runsOutAt.set(signal, Date.now() + ms);
+          return signal;
+        });
         fetcher.mockImplementation(async (url: string | URL | Request, init?: RequestInit) => {
-          if (String(url).includes("api.telegram.org")) vi.setSystemTime(Date.now() + secondsPerAnswer * 1000);
+          if (String(url).includes("api.telegram.org")) {
+            vi.setSystemTime(Date.now() + secondsPerAnswer * 1000);
+            const limit = init?.signal ? runsOutAt.get(init.signal) : undefined;
+            if (limit !== undefined && Date.now() > limit) throw new DOMException("The operation timed out.", "TimeoutError");
+          }
           return original(url);
         });
-        return { call, fetcher };
+        return { call, fetcher, timeout };
       };
       const ten = Array.from({ length: 10 }, (_, i) => `release-notes/images/p${i + 1}.png`);
+      afterEach(() => { vi.restoreAllMocks(); });
       it("stops retrying inside the shared time budget and rejects, since the last answer sent nothing", async () => {
         vi.useFakeTimers({ toFake: ["Date"] });
         const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
         try {
-          const { call, fetcher } = slow([rejection(1), rejection(1), rejection(1), rejection(1)], 10);
+          const { call, fetcher } = slow([rejection(1), rejection(1), rejection(1), rejection(1)], 12);
           expect(await (await call({ ...input, images: ten })).json()).toEqual({ error: { code: "TELEGRAM_NOTICE_REJECTED" } });
-          // 10s + 10s leaves 5s (retry allowed), the third answer ends at 30s, so the budget is gone before a fourth send.
-          expect(telegramCalls(fetcher)).toHaveLength(3);
+          // 12s + 12s leaves 1s, under the 3s minimum, so there is no third send even though the second answer arrived in time.
+          expect(telegramCalls(fetcher)).toHaveLength(2);
         } finally { warn.mockRestore(); vi.useRealTimers(); }
+      });
+      it("keeps a first answer that outlasts the whole budget uncertain and sends nothing again", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        try {
+          const { call, fetcher } = slow([album([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])], 26);
+          expect(await (await call({ ...input, images: ten })).json()).toEqual({ error: { code: "TELEGRAM_NOTICE_UNCERTAIN" } });
+          expect(telegramCalls(fetcher)).toHaveLength(1);
+        } finally { vi.useRealTimers(); }
+      });
+      it("keeps a retry whose answer arrives after the time left uncertain", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        try {
+          const { call, fetcher } = slow([rejection(1), album([1, 2, 3, 4, 5, 6, 7, 8, 9])], 14);
+          // The first answer ends at 14s, leaving 11s for the retry; its 14s answer is past that limit.
+          expect(await (await call({ ...input, images: ten })).json()).toEqual({ error: { code: "TELEGRAM_NOTICE_UNCERTAIN" } });
+          expect(telegramCalls(fetcher)).toHaveLength(2);
+        } finally { vi.useRealTimers(); }
       });
       it("gives every send only the time that is left of the budget", async () => {
         vi.useFakeTimers({ toFake: ["Date"] });
-        const timeout = vi.spyOn(AbortSignal, "timeout");
         try {
-          const { call } = slow([rejection(1), rejection(1), album([1, 2, 3, 4, 5, 6, 7, 8])], 8);
+          const { call, timeout } = slow([rejection(1), rejection(1), album([1, 2, 3, 4, 5, 6, 7, 8])], 8);
           await call({ ...input, images: ten });
           const limits = timeout.mock.calls.map(([ms]) => ms).filter(ms => ms !== 10_000);
           expect(limits).toEqual([25_000, 17_000, 9_000]);
-        } finally { timeout.mockRestore(); vi.useRealTimers(); }
+        } finally { vi.useRealTimers(); }
       });
       it("still drops three photos when every answer is fast", async () => {
         vi.useFakeTimers({ toFake: ["Date"] });

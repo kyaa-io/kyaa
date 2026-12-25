@@ -48,7 +48,8 @@
     for (let p = el; p; p = p.parentElement) {
       if (p.hasAttribute("inert") || p.hasAttribute("hidden")) return false;
       // 닫힌 <details> 의 내용(summary 밖)은 화면에 그려지지 않는데도 getBoundingClientRect 는 크기를 준다(예: 자주 묻는 질문의 답이 다음 질문 글자와 겹쳐 잡힘).
-      if (p.tagName === "DETAILS" && !p.open && !(el.closest("summary") && el.closest("summary").parentElement === p)) return false;
+      // 요소 자신이 닫힌 <details> 이면 숨은 것은 그 안쪽이지 자기 자신이 아니므로, 부모부터 따진다.
+      if (p !== el && p.tagName === "DETAILS" && !p.open && !(el.closest("summary") && el.closest("summary").parentElement === p)) return false;
       if (p.tagName === "NEXTJS-PORTAL" || p.id === "__next-build-watcher") return false;
       const ps = cs(p);
       if (ps.display === "none" || ps.visibility === "hidden" || num(ps.opacity) === 0) return false;
