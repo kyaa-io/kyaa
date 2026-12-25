@@ -14,7 +14,7 @@ const copy: Record<AppLocale, Copy> = {
   pt: { excluded: "Não conta para o nível", total: "Registros: {total} (contam para o nível: {counted})" },
   fr: { excluded: "Hors calcul du niveau", total: "Historique : {total} (compté pour le niveau : {counted})" },
   ru: { excluded: "Не учитывается в уровне", total: "Записи: {total} (учтено в уровне: {counted})" },
-  mn: { excluded: "Зэрэглэлд тооцогдохгүй", total: "Бүртгэл {total} (зэрэглэлд тооцсон {counted})" },
+  get mn() { return this.en; },
 };
 
 export const stampTierExcludedText = (locale: AppLocale) => copy[locale].excluded;
