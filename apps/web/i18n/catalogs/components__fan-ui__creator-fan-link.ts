@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "กำลังตรวจสอบ",
     "pt": "Verificando",
     "fr": "Vérification en cours",
-    ru: "Проверка"
-
+    ru: "Проверка",
+    "mn": "Шалгаж байна"
   },
   "m9f6b28aeb90d": {
     "ja": "ファン認証済み",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "ยืนยันแฟนคลับแล้ว",
     "pt": "Fã verificado",
     "fr": "Fan vérifié",
-    ru: "Подтверждено фанатами"
-
+    ru: "Подтверждено фанатами",
+    "mn": "Фэн баталгаажсан"
   },
   "m3c982b122f61": {
     "ja": "ファンページを見る",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "ดูหน้าแฟนคลับ",
     "pt": "Ver página de fãs",
     "fr": "Voir la page de fans",
-    ru: "Посмотреть страницу фанатов"
-
+    ru: "Посмотреть страницу фанатов",
+    "mn": "Фэн хуудсыг үзэх"
   },
   "m8ea67bd69d6f": {
     "ja": "ファンになる",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "เป็นแฟนคลับ",
     "pt": "Tornar-se fã",
     "fr": "Devenir fan",
-    ru: "Станьте поклонником"
-
+    ru: "Станьте поклонником",
+    "mn": "Фэн болох"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

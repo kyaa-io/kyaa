@@ -12,6 +12,7 @@ export const messages = {
     "th": "แฟนคลับ",
     "pt": "Stan",
     "fr": "Stan",
-    "ru": "Стэн"
+    "ru": "Стэн",
+    "mn": "Фэн"
   }
 } satisfies Record<string, TranslatedMessage>;

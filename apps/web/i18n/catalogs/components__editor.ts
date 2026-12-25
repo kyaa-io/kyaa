@@ -12,7 +12,8 @@ const messagesSource = {
     "th": "รูปแบบข้อความ",
     "pt": "Formatação do texto",
     "fr": "Mise en forme du texte",
-    "ru": "Форматирование текста"
+    "ru": "Форматирование текста",
+    "mn": "Бичвэр форматлах"
   },
   "bold": {
     "ja": "太字",
@@ -24,7 +25,8 @@ const messagesSource = {
     "th": "ตัวหนา",
     "pt": "Negrito",
     "fr": "Gras",
-    "ru": "Жирный"
+    "ru": "Жирный",
+    "mn": "Тод"
   },
   "italic": {
     "ja": "斜体",
@@ -36,7 +38,8 @@ const messagesSource = {
     "th": "ตัวเอียง",
     "pt": "Itálico",
     "fr": "Italique",
-    "ru": "Курсив"
+    "ru": "Курсив",
+    "mn": "Налуу"
   },
   "underline": {
     "ja": "下線",
@@ -48,7 +51,8 @@ const messagesSource = {
     "th": "ขีดเส้นใต้",
     "pt": "Sublinhado",
     "fr": "Souligné",
-    "ru": "Подчёркнутый"
+    "ru": "Подчёркнутый",
+    "mn": "Доогуур зураас"
   },
   "heading": {
     "ja": "見出し",
@@ -60,7 +64,8 @@ const messagesSource = {
     "th": "หัวข้อ",
     "pt": "Título",
     "fr": "Titre",
-    "ru": "Заголовок"
+    "ru": "Заголовок",
+    "mn": "Гарчиг"
   },
   "subheading": {
     "ja": "小見出し",
@@ -72,7 +77,8 @@ const messagesSource = {
     "th": "หัวข้อย่อย",
     "pt": "Subtítulo",
     "fr": "Sous-titre",
-    "ru": "Подзаголовок"
+    "ru": "Подзаголовок",
+    "mn": "Дэд гарчиг"
   },
   "bulletList": {
     "ja": "箇条書き",
@@ -84,7 +90,8 @@ const messagesSource = {
     "th": "รายการสัญลักษณ์",
     "pt": "Lista com marcadores",
     "fr": "Liste à puces",
-    "ru": "Маркированный список"
+    "ru": "Маркированный список",
+    "mn": "Цэгтэй жагсаалт"
   },
   "orderedList": {
     "ja": "番号付きリスト",
@@ -96,7 +103,8 @@ const messagesSource = {
     "th": "รายการตัวเลข",
     "pt": "Lista numerada",
     "fr": "Liste numérotée",
-    "ru": "Нумерованный список"
+    "ru": "Нумерованный список",
+    "mn": "Дугаарласан жагсаалт"
   },
   "quote": {
     "ja": "引用",
@@ -108,7 +116,8 @@ const messagesSource = {
     "th": "อ้างอิง",
     "pt": "Citação",
     "fr": "Citation",
-    "ru": "Цитата"
+    "ru": "Цитата",
+    "mn": "Эшлэл"
   },
   "link": {
     "ja": "リンク",
@@ -120,7 +129,8 @@ const messagesSource = {
     "th": "ลิงก์",
     "pt": "Link",
     "fr": "Lien",
-    "ru": "Ссылка"
+    "ru": "Ссылка",
+    "mn": "Холбоос"
   },
   "photo": {
     "ja": "写真",
@@ -132,7 +142,8 @@ const messagesSource = {
     "th": "รูปภาพ",
     "pt": "Foto",
     "fr": "Photo",
-    "ru": "Фото"
+    "ru": "Фото",
+    "mn": "Зураг"
   },
   "video": {
     "ja": "動画",
@@ -144,7 +155,8 @@ const messagesSource = {
     "th": "วิดีโอ",
     "pt": "Vídeo",
     "fr": "Vidéo",
-    "ru": "Видео"
+    "ru": "Видео",
+    "mn": "Бичлэг"
   },
   "youtube": {
     "ja": "YouTube",
@@ -156,7 +168,8 @@ const messagesSource = {
     "th": "YouTube",
     "pt": "YouTube",
     "fr": "YouTube",
-    "ru": "YouTube"
+    "ru": "YouTube",
+    "mn": "YouTube"
   },
   "linkAddress": {
     "ja": "リンクのアドレス",
@@ -168,7 +181,8 @@ const messagesSource = {
     "th": "ที่อยู่ลิงก์",
     "pt": "Endereço do link",
     "fr": "Adresse du lien",
-    "ru": "Адрес ссылки"
+    "ru": "Адрес ссылки",
+    "mn": "Холбоосын хаяг"
   },
   "youtubeAddress": {
     "ja": "YouTubeのアドレス",
@@ -180,7 +194,8 @@ const messagesSource = {
     "th": "ที่อยู่ YouTube",
     "pt": "Endereço do YouTube",
     "fr": "Adresse YouTube",
-    "ru": "Адрес YouTube"
+    "ru": "Адрес YouTube",
+    "mn": "YouTube хаяг"
   },
   "insert": {
     "ja": "挿入",
@@ -192,7 +207,8 @@ const messagesSource = {
     "th": "แทรก",
     "pt": "Inserir",
     "fr": "Insérer",
-    "ru": "Вставить"
+    "ru": "Вставить",
+    "mn": "Оруулах"
   },
   "removeLink": {
     "ja": "リンクを外す",
@@ -204,7 +220,8 @@ const messagesSource = {
     "th": "เอาลิงก์ออก",
     "pt": "Remover link",
     "fr": "Retirer le lien",
-    "ru": "Убрать ссылку"
+    "ru": "Убрать ссылку",
+    "mn": "Холбоосыг хасах"
   },
   "cancel": {
     "ja": "キャンセル",
@@ -216,7 +233,8 @@ const messagesSource = {
     "th": "ยกเลิก",
     "pt": "Cancelar",
     "fr": "Annuler",
-    "ru": "Отмена"
+    "ru": "Отмена",
+    "mn": "Цуцлах"
   },
   "remove": {
     "ja": "削除",
@@ -228,7 +246,8 @@ const messagesSource = {
     "th": "ลบ",
     "pt": "Remover",
     "fr": "Supprimer",
-    "ru": "Удалить"
+    "ru": "Удалить",
+    "mn": "Хасах"
   },
   "retry": {
     "ja": "もう一度試す",
@@ -240,7 +259,8 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    "ru": "Повторить"
+    "ru": "Повторить",
+    "mn": "Дахин оролдох"
   },
   "linkInvalid": {
     "ja": "https で始まるアドレスのみ使えます。",
@@ -252,7 +272,8 @@ const messagesSource = {
     "th": "ใช้ได้เฉพาะที่อยู่ https เท่านั้น",
     "pt": "Só é possível usar endereços https.",
     "fr": "Seules les adresses https sont acceptées.",
-    "ru": "Можно использовать только адреса https."
+    "ru": "Можно использовать только адреса https.",
+    "mn": "Зөвхөн https хаягийг ашиглах боломжтой."
   },
   "youtubeInvalid": {
     "ja": "YouTube動画のアドレスではありません。",
@@ -264,7 +285,8 @@ const messagesSource = {
     "th": "นี่ไม่ใช่ที่อยู่วิดีโอ YouTube",
     "pt": "Este não é um endereço de vídeo do YouTube.",
     "fr": "Ce n'est pas une adresse de vidéo YouTube.",
-    "ru": "Это не адрес видео YouTube."
+    "ru": "Это не адрес видео YouTube.",
+    "mn": "Энэ нь YouTube бичлэгийн хаяг биш байна."
   },
   "youtubeLimit": {
     "ja": "YouTube動画は1投稿に{0}件まで入れられます。",
@@ -276,7 +298,8 @@ const messagesSource = {
     "th": "หนึ่งโพสต์ใส่วิดีโอ YouTube ได้สูงสุด {0} รายการ",
     "pt": "Uma publicação aceita até {0} vídeos do YouTube.",
     "fr": "Une publication peut contenir jusqu'à {0} vidéos YouTube.",
-    "ru": "В публикацию можно добавить до {0} видео YouTube."
+    "ru": "В публикацию можно добавить до {0} видео YouTube.",
+    "mn": "Нэг нийтлэлд хамгийн ихдээ {0} YouTube бичлэг оруулж болно."
   },
   "tooLong": {
     "ja": "本文が長すぎます。",
@@ -288,7 +311,8 @@ const messagesSource = {
     "th": "ข้อความยาวเกินไป",
     "pt": "O texto é muito longo.",
     "fr": "Le texte est trop long.",
-    "ru": "Текст слишком длинный."
+    "ru": "Текст слишком длинный.",
+    "mn": "Бичвэр хэтэрхий урт байна."
   },
   "uploading": {
     "ja": "{0}をアップロード中",
@@ -300,7 +324,8 @@ const messagesSource = {
     "th": "กำลังอัปโหลด {0}",
     "pt": "Enviando {0}",
     "fr": "Envoi de {0}",
-    "ru": "Загрузка: {0}"
+    "ru": "Загрузка: {0}",
+    "mn": "{0}-ийг байршуулж байна"
   },
   "uploadFailed": {
     "ja": "{0}をアップロードできませんでした。",
@@ -312,7 +337,8 @@ const messagesSource = {
     "th": "อัปโหลด {0} ไม่สำเร็จ",
     "pt": "Não foi possível enviar {0}.",
     "fr": "Impossible d'envoyer {0}.",
-    "ru": "Не удалось загрузить: {0}."
+    "ru": "Не удалось загрузить: {0}.",
+    "mn": "{0}-ийг байршуулж чадсангүй."
   },
   "mediaLimit": {
     "ja": "写真は{0}枚まで、または動画1本を入れられます。同時には入れられません。",
@@ -324,7 +350,8 @@ const messagesSource = {
     "th": "เพิ่มรูปได้สูงสุด {0} รูปหรือวิดีโอ 1 รายการ แต่ใส่พร้อมกันไม่ได้",
     "pt": "Adicione até {0} fotos ou 1 vídeo, não os dois.",
     "fr": "Ajoutez jusqu'à {0} photos ou 1 vidéo, pas les deux.",
-    "ru": "Добавьте до {0} фото или 1 видео, но не вместе."
+    "ru": "Добавьте до {0} фото или 1 видео, но не вместе.",
+    "mn": "Хамгийн ихдээ {0} зураг эсвэл 1 бичлэг нэмнэ үү, хоёуланг нь биш."
   },
   "playVideo": {
     "ja": "動画を再生",
@@ -336,7 +363,8 @@ const messagesSource = {
     "th": "เล่นวิดีโอ",
     "pt": "Reproduzir vídeo",
     "fr": "Lire la vidéo",
-    "ru": "Воспроизвести видео"
+    "ru": "Воспроизвести видео",
+    "mn": "Бичлэг тоглуулах"
   },
   "playYoutube": {
     "ja": "YouTube動画を再生",
@@ -348,7 +376,8 @@ const messagesSource = {
     "th": "เล่นวิดีโอ YouTube",
     "pt": "Reproduzir vídeo do YouTube",
     "fr": "Lire la vidéo YouTube",
-    "ru": "Воспроизвести видео YouTube"
+    "ru": "Воспроизвести видео YouTube",
+    "mn": "YouTube бичлэг тоглуулах"
   },
   "youtubeTitle": {
     "ja": "YouTube動画",
@@ -360,7 +389,8 @@ const messagesSource = {
     "th": "วิดีโอ YouTube",
     "pt": "Vídeo do YouTube",
     "fr": "Vidéo YouTube",
-    "ru": "Видео YouTube"
+    "ru": "Видео YouTube",
+    "mn": "YouTube бичлэг"
   },
   "documentTooLarge": {
     "ja": "書式と行が多いため保存できません。短くするか分けてください。",
@@ -372,7 +402,8 @@ const messagesSource = {
     "th": "โพสต์นี้มีรูปแบบมากเกินกว่าจะบันทึกได้ โปรดย่อหรือแบ่งเนื้อหา",
     "pt": "Esta publicação tem formatação demais para salvar. Encurte ou divida o texto.",
     "fr": "Cette publication contient trop de mise en forme pour être enregistrée. Raccourcissez-la ou divisez-la.",
-    "ru": "В публикации слишком много форматирования, её нельзя сохранить. Сократите или разделите её."
+    "ru": "В публикации слишком много форматирования, её нельзя сохранить. Сократите или разделите её.",
+    "mn": "Энэ нийтлэлд хэт их форматлалт байгаа тул хадгалах боломжгүй. Богиносгох эсвэл хуваана уу."
   },
   "bodyDocUnavailable": {
     "ja": "本文の書式を読み込めないため、今は編集できません。しばらくしてからもう一度押してください。",
@@ -384,7 +415,8 @@ const messagesSource = {
     "th": "โหลดรูปแบบของโพสต์นี้ไม่ได้ จึงยังแก้ไขไม่ได้ โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Não foi possível carregar a formatação desta publicação, então ela não pode ser editada agora. Tente novamente em instantes.",
     "fr": "Impossible de charger la mise en forme de cette publication : elle n'est pas modifiable pour l'instant. Réessayez dans un moment.",
-    "ru": "Не удалось загрузить форматирование публикации, поэтому сейчас её нельзя изменить. Повторите попытку чуть позже."
+    "ru": "Не удалось загрузить форматирование публикации, поэтому сейчас её нельзя изменить. Повторите попытку чуть позже.",
+    "mn": "Энэ нийтлэлийн форматыг ачаалж чадаагүй тул одоогоор засах боломжгүй. Түр хүлээгээд дахин оролдоно уу."
   }
 } as const satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

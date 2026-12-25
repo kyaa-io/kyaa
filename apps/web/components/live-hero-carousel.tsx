@@ -3,7 +3,7 @@
 import type { RaffleList } from "@/features/benefit/domain/raffle";
 import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/components__live-hero-carousel";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import useEmblaCarousel from "embla-carousel-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -69,14 +69,24 @@ function fetchAhead(slide: Element | null | undefined) {
   for (const image of pendingImages(slide)) if (image.getAttribute("loading") === "lazy") image.setAttribute("loading", "eager");
 }
 
-const carouselCopy = {
+export const carouselCopy = {
   ko: {
     label: "홈 배너",
     previous: "이전 배너",
     next: "다음 배너",
     position: (index: number, total: number) => `${index} / ${total}`,
   },
-  get mn() { return this.en; },
+  // Built once and then kept: `t` sits in the dependency lists of `goTo` and the auto-advance effect, so a new object per render would rebuild them every render.
+  get mn() {
+    const mongolian = mongolianOrEnglish(this.en, (translationLocale) => ({
+      label: localizedMessages.md9901b1ddbd2[translationLocale],
+      previous: localizedMessages.mdab6c9431b74[translationLocale],
+      next: localizedMessages.m679b450a65d7[translationLocale],
+      position: (index: number, total: number) => translate(translationLocale, localizedMessages.me955757b0bb0, "{0} of {1}", [index, total]),
+    }));
+    Object.defineProperty(this, "mn", { value: mongolian });
+    return mongolian;
+  },
   en: {
     label: "Home banners",
     previous: "Previous banner",

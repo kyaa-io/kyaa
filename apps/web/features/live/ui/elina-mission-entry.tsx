@@ -3,7 +3,7 @@
 import { toContentLocale } from "@/i18n/locales";
 import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__live__ui__elina-mission-entry";
-import { additionalLocales } from "@/i18n/messages";
+import { additionalLocales, mongolianOrEnglish } from "@/i18n/messages";
 import Image from "next/image";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
 import { useEffect, useId, useState } from "react";
@@ -28,7 +28,14 @@ const copy = {
     action: "덕질 시작하기",
     
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    eyebrow: localizedMessages.m5267357f1419[translationLocale],
+    title: localizedMessages.m111c5c262aee[translationLocale],
+    
+    count: localizedMessages.m8e242988ecf7[translationLocale],
+    action: localizedMessages.m62844ba86ce4[translationLocale],
+    
+  })); },
   en: {
     eyebrow: "MISSIONS OPEN NOW",
     title: "Elina and Banksy, one artwork",

@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "โปรดรอก่อนส่งข้อความให้กำลังใจอีกครั้ง",
     "pt": "Aguarde antes de publicar outra mensagem de apoio.",
     "fr": "Veuillez patienter avant de publier un autre encouragement.",
-    ru: "Пожалуйста, подождите, прежде чем публиковать еще одну кричалку."
-
+    ru: "Пожалуйста, подождите, прежде чем публиковать еще одну кричалку.",
+    "mn": "Дахин дэмжлэг бичихийн өмнө түр хүлээнэ үү."
   },
   "m533d8477fa7e": {
     "ja": "保存できませんでした。もう一度お試しください。",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "บันทึกไม่ได้ โปรดลองอีกครั้ง",
     "pt": "Não foi possível salvar. Tente novamente.",
     "fr": "Impossible d’enregistrer. Réessayez.",
-    ru: "Сохранение не удалось. Пожалуйста, попробуйте еще раз."
-
+    ru: "Сохранение не удалось. Пожалуйста, попробуйте еще раз.",
+    "mn": "Хадгалж чадсангүй. Дахин оролдоно уу."
   },
   "mbfd55604388c": {
     "ja": "接続を確認して、もう一度お試しください。",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "pt": "Confira sua conexão e tente novamente.",
     "fr": "Vérifiez votre connexion et réessayez.",
-    ru: "Проверьте подключение и попробуйте снова."
-
+    ru: "Проверьте подключение и попробуйте снова.",
+    "mn": "Холболтоо шалгаад дахин оролдоно уу."
   },
   "mcc7ddd20619a": {
     "ja": "応援コメント",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "กำลังใจ",
     "pt": "Mensagens de apoio",
     "fr": "Encouragements",
-    ru: "Ваше здоровье"
-
+    ru: "Ваше здоровье",
+    "mn": "Дэмжлэгүүд"
   },
   "m50c3557aeb73": {
     "ja": "応援を送る",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "ส่งกำลังใจ",
     "pt": "Deixar uma mensagem de apoio",
     "fr": "Laisser un encouragement",
-    ru: "Оставьте приветствие"
-
+    ru: "Оставьте приветствие",
+    "mn": "Дэмжлэг үлдээх"
   },
   "m91d3cd3f4f26": {
     "ja": "好きな気持ちを伝えましょう。",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "แบ่งปันสิ่งที่คุณประทับใจ",
     "pt": "Compartilhe o que você admira.",
     "fr": "Partagez ce que vous appréciez.",
-    ru: "Поделитесь тем, что вам нравится."
-
+    ru: "Поделитесь тем, что вам нравится.",
+    "mn": "Таны үнэлж буй зүйлийг хуваалцаарай."
   },
   "m1a69469dcb28": {
     "ja": "保存中…",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "กำลังบันทึก…",
     "pt": "Salvando…",
     "fr": "Enregistrement…",
-    ru: "Сохранение…"
-
+    ru: "Сохранение…",
+    "mn": "Хадгалж байна…"
   },
   "mfade9b874b32": {
     "ja": "応援を投稿",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "โพสต์กำลังใจ",
     "pt": "Publicar mensagem de apoio",
     "fr": "Publier un encouragement",
-    ru: "Пост приветствия"
-
+    ru: "Пост приветствия",
+    "mn": "Дэмжлэг нийтлэх"
   },
   "m23512c505644": {
     "ja": "ログインして応援を送る",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบเพื่อส่งกำลังใจ",
     "pt": "Entre para deixar uma mensagem de apoio",
     "fr": "Connectez-vous pour laisser un encouragement",
-    ru: "Войдите в систему, чтобы оставить приветствие."
-
+    ru: "Войдите в систему, чтобы оставить приветствие.",
+    "mn": "Дэмжлэг үлдээхийн тулд нэвтрэх"
   },
   "m5285cbf50726": {
     "ja": "応援コメントを読み込めませんでした。",
@@ -129,8 +129,8 @@ const messagesSource = {
     "th": "โหลดข้อความให้กำลังใจไม่ได้",
     "pt": "Não foi possível carregar as mensagens de apoio.",
     "fr": "Impossible de charger les encouragements.",
-    ru: "Не удалось загрузить \"Cheers\"."
-
+    ru: "Не удалось загрузить \"Cheers\".",
+    "mn": "Дэмжлэгүүдийг ачаалж чадсангүй."
   },
   "m66385862c213": {
     "ja": "応援コメントを読み込み中です。",
@@ -142,8 +142,8 @@ const messagesSource = {
     "th": "กำลังโหลดข้อความให้กำลังใจ",
     "pt": "Carregando mensagens de apoio.",
     "fr": "Chargement des encouragements.",
-    ru: "Загрузка... Ура!"
-
+    ru: "Загрузка... Ура!",
+    "mn": "Дэмжлэгүүдийг ачаалж байна."
   },
   "m5a55107e1339": {
     "ja": "再試行",
@@ -155,8 +155,8 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Повторить попытку"
-
+    ru: "Повторить попытку",
+    "mn": "Дахин оролдох"
   },
   "m525a3ea46cff": {
     "ja": "最初の応援を送りましょう。",
@@ -168,8 +168,8 @@ const messagesSource = {
     "th": "เป็นคนแรกที่ส่งกำลังใจ",
     "pt": "Seja o primeiro a deixar uma mensagem de apoio.",
     "fr": "Soyez le premier à laisser un encouragement.",
-    ru: "Будьте первыми, кто оставит приветственный возглас."
-
+    ru: "Будьте первыми, кто оставит приветственный возглас.",
+    "mn": "Хамгийн түрүүнд дэмжлэг үлдээгээрэй."
   },
   "m64d6c6bc70e0": {
     "ja": "自分の応援コメントを削除",
@@ -181,8 +181,8 @@ const messagesSource = {
     "th": "ลบข้อความให้กำลังใจของฉัน",
     "pt": "Excluir minha mensagem de apoio",
     "fr": "Supprimer mon encouragement",
-    ru: "Удалить мою кричалку"
-
+    ru: "Удалить мою кричалку",
+    "mn": "Миний дэмжлэгийг устгах"
   },
   "mf83922cd2596": {
     "ja": "削除",
@@ -194,8 +194,8 @@ const messagesSource = {
     "th": "ลบ",
     "pt": "Excluir",
     "fr": "Supprimer",
-    ru: "Удалить"
-
+    ru: "Удалить",
+    "mn": "Устгах"
   },
   "m17119f570d9a": {
     "ja": "最新の応援",
@@ -207,8 +207,8 @@ const messagesSource = {
     "th": "กำลังใจล่าสุด",
     "pt": "Mensagens de apoio mais recentes",
     "fr": "Encouragements les plus récents",
-    ru: "Новейшие приветствия"
-
+    ru: "Новейшие приветствия",
+    "mn": "Шинэ дэмжлэгүүд"
   },
   "m381cd150c1b1": {
     "ja": "過去の応援",
@@ -220,8 +220,8 @@ const messagesSource = {
     "th": "กำลังใจก่อนหน้า",
     "pt": "Mensagens de apoio anteriores",
     "fr": "Encouragements précédents",
-    ru: "Старые приветствия"
-
+    ru: "Старые приветствия",
+    "mn": "Хуучин дэмжлэгүүд"
   },
   "me58f25c9bdd3": {
     "ja": "応援コメントを更新できませんでした。",
@@ -233,8 +233,8 @@ const messagesSource = {
     "th": "อัปเดตข้อความให้กำลังใจไม่ได้",
     "pt": "Não foi possível atualizar as mensagens de apoio.",
     "fr": "Impossible d’actualiser les encouragements.",
-    ru: "Не удалось обновить страницу, спасибо."
-
+    ru: "Не удалось обновить страницу, спасибо.",
+    "mn": "Дэмжлэгүүдийг шинэчилж чадсангүй."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

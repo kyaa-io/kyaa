@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "อัปเดตรูปภาพ",
     "pt": "Novidade com foto",
     "fr": "Actualité photo",
-    ru: "Обновление фото"
-
+    ru: "Обновление фото",
+    "mn": "Зургийн шинэчлэл"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

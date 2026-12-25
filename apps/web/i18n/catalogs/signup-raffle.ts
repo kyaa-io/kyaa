@@ -21,7 +21,26 @@ const copy = {
     "error": "응모하지 못했어요. 기간과 로그인 상태를 확인해 주세요.",
     "art": "분홍 하트와 리본"
   },
-  get mn() { return this.en; },
+  mn: {
+    "title": "KYAA сугалаа",
+    "homeBannerTitle": "Шинэ гишүүдийн арга хэмжээ",
+    "homeBannerArt": "Бэлгийн карт болон ягаан сугалааны тасалбар",
+    "winners": "17 ялагч",
+    "deadline": "12-р сарын 13-нд хаагдана",
+    "prizeCount": "{0} ялагч",
+    "stepEnter": "KYAA дээр оролцоорой.",
+    "stepPassport": "Fan Passport аваарай.",
+    "stepCommunity": "KYAA нийгэмлэгт нэгдээрэй.",
+    "bonus": "Сэтгэгдэл бичиж, ирцээ бүртгүүлээд хожих магадлалаа нэмээрэй.",
+    "enter": "KYAA дээр оролцох",
+    "check": "Оролцоог шалгах",
+    "passport": "Fan Passport авах",
+    "community": "Нийгэмлэгт нэгдэх",
+    "complete": "Та оролцооны бүх шаардлагыг биелүүллээ.",
+    "entered": "Та оролцлоо. Fan Passport аваад нийгэмлэгт нэгдээрэй.",
+    "error": "Оролцож чадсангүй. Оролцох хугацаа болон нэвтрэх төлвөө шалгана уу.",
+    "art": "Ягаан зүрх ба тууз"
+  },
   "en": {
     "title": "KYAA Raffle",
     "homeBannerTitle": "New Member Event",

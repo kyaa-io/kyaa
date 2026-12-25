@@ -14,7 +14,7 @@ import { useGroupsRelease } from "@/features/groups/ui/groups-release";
 import { toContentLocale } from "@/i18n/locales";
 import { type AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__my__ui__my-screen";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
 
 import { CommunityStampCollection } from "@/features/community-stamps/ui/community-stamp-collection";
@@ -101,7 +101,27 @@ const copy = {
     missionLoading: "다음 활동을 확인하는 중이에요.", missionError: "다음 활동을 불러오지 못했어요.", manualReward: "승인 후 지급",
     highestTier: "최고 등급을 달성했어요.", toNextTier: "까지",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    title: "MY", profileSummary: localizedMessages.ma73150e96afb[translationLocale],
+    
+    login: localizedMessages.m31d61c3cc601[translationLocale], loading: localizedMessages.m03449d54333c[translationLocale], error: localizedMessages.mff567c545ea0[translationLocale], retry: localizedMessages.mb0a068fe8172[translationLocale],
+    creators: localizedMessages.madfe76fc03d1[translationLocale], cardCreator: localizedMessages.m4c1a9d0e7b52[translationLocale],
+    noCreators: localizedMessages.mee9c567663d7[translationLocale], findCreator: localizedMessages.m0af6a3088bb5[translationLocale], live: localizedMessages.m3190c29eddca[translationLocale], upcoming: localizedMessages.m0de14525bbe6[translationLocale],
+    history: localizedMessages.m9337541996b3[translationLocale], noLive: localizedMessages.me7c44c442e4d[translationLocale], browseLive: localizedMessages.m2f6fea140b72[translationLocale], rewards: localizedMessages.mfd30c394dc05[translationLocale],
+    collection: localizedMessages.ma2be6d1414b6[translationLocale],
+    passports: localizedMessages.m6a7992f4b40d[translationLocale], stamps: localizedMessages.mfadefc3042da[translationLocale], collectibles: localizedMessages.m9e88a74ef12b[translationLocale], noCollection: localizedMessages.mdb4ac0204c7f[translationLocale],
+    notifications: localizedMessages.m802d447f3402[translationLocale], settings: localizedMessages.m980e9a086e5d[translationLocale], tickets: localizedMessages.m07a852a47833[translationLocale], firstReaction: localizedMessages.m596fafbf40db[translationLocale],
+    avatarSettings: localizedMessages.m404563ff319a[translationLocale],
+    destinations: localizedMessages.m9a63f0998069[translationLocale], reservedLive: localizedMessages.m777735bc5ff8[translationLocale], noReservedLive: localizedMessages.m3a6a27c27b16[translationLocale], reservationCount: (count: number) => translate(translationLocale, localizedMessages.m24c92327a966, "{0} reserved", [count]), allCollection: localizedMessages.mae5642911b86[translationLocale],
+    benefitEntry: localizedMessages.m0be13a5224c5[translationLocale], benefitSummary: (benefits: number, entries: number) => translate(translationLocale, localizedMessages.m2c34e72dfaa2, "{0} rewards · {1} entries", [benefits, entries]),
+    passportSummary: (count: number) => translate(translationLocale, localizedMessages.maab7aa3a3792, "{0} issued", [count]),
+    allLive: localizedMessages.m11773623921f[translationLocale], fanTier: (name: string) => translate(translationLocale, localizedMessages.m5bf91e65ee9a, "{0} fan tier", [name]), myPassport: localizedMessages.mbd0f17ab2ba5[translationLocale],
+    ticketPanel: () => translate(translationLocale, localizedMessages.m7c96f7637dc5, "Raffle tickets"), allRaffles: localizedMessages.mf0c1202ac4b6[translationLocale], raffleOpen: localizedMessages.mff5f7e4cc18a[translationLocale], raffleDraw: localizedMessages.mc501090136ec[translationLocale], raffleView: localizedMessages.mea5a5d7215d9[translationLocale],
+    raffleEmpty: localizedMessages.m365139d906a3[translationLocale],
+    nextAction: localizedMessages.m9e00b28f1ca9[translationLocale], noMission: localizedMessages.ma1e80483c12b[translationLocale], viewLive: localizedMessages.m75589d2732b7[translationLocale], startPassport: localizedMessages.md784e78b6f0d[translationLocale],
+    missionLoading: localizedMessages.m05039f1121a7[translationLocale], missionError: localizedMessages.ma96afa6f171f[translationLocale], manualReward: localizedMessages.m245b2551a6c7[translationLocale],
+    highestTier: localizedMessages.m0f473985b8a3[translationLocale], toNextTier: localizedMessages.mc031f5c28aae[translationLocale],
+  })); },
   en: {
     title: "MY", profileSummary: "My fan activity",
     
@@ -151,31 +171,31 @@ const stampCreatorImages = (creators: MySummary["creators"]) => Object.fromEntri
 const parseSummaryResponse = (body: unknown) => mySummarySchema.parse((body as { summary: unknown }).summary);
 
 export const rewardStatusCopy: Record<MyReward["status"], Record<AppLocale, string>> = {
-  information_required: { ko: "정보 입력 필요", get mn() { return this.en; }, en: "Information required" ,
+  information_required: { ko: "정보 입력 필요", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.mb4717a21fc23[translationLocale])); }, en: "Information required" ,
   ...additionalLocales((translationLocale) => (localizedMessages.mb4717a21fc23[translationLocale]))
 },
-  ready: { ko: "준비 완료", get mn() { return this.en; }, en: "Ready" ,
+  ready: { ko: "준비 완료", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.mf66ef64ed395[translationLocale])); }, en: "Ready" ,
   ...additionalLocales((translationLocale) => (localizedMessages.mf66ef64ed395[translationLocale]))
 },
-  shipping_preparing: { ko: "배송 준비 중", get mn() { return this.en; }, en: "Preparing shipment" ,
+  shipping_preparing: { ko: "배송 준비 중", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m8386f0ad3416[translationLocale])); }, en: "Preparing shipment" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m8386f0ad3416[translationLocale]))
 },
-  shipping_in_transit: { ko: "배송 중", get mn() { return this.en; }, en: "In transit" ,
+  shipping_in_transit: { ko: "배송 중", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.mf240ac8e77d3[translationLocale])); }, en: "In transit" ,
   ...additionalLocales((translationLocale) => (localizedMessages.mf240ac8e77d3[translationLocale]))
 },
-  shipping_completed: { ko: "배송 완료", get mn() { return this.en; }, en: "Delivered" ,
+  shipping_completed: { ko: "배송 완료", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m8cb597538f65[translationLocale])); }, en: "Delivered" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m8cb597538f65[translationLocale]))
 },
-  pickup_available: { ko: "수령 가능", get mn() { return this.en; }, en: "Ready for pickup" ,
+  pickup_available: { ko: "수령 가능", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m9739df7093cb[translationLocale])); }, en: "Ready for pickup" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m9739df7093cb[translationLocale]))
 },
-  pickup_completed: { ko: "수령 완료", get mn() { return this.en; }, en: "Picked up" ,
+  pickup_completed: { ko: "수령 완료", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m5a526af5f90c[translationLocale])); }, en: "Picked up" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m5a526af5f90c[translationLocale]))
 },
-  digital_delivered: { ko: "지급 완료", get mn() { return this.en; }, en: "Delivered" ,
+  digital_delivered: { ko: "지급 완료", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m7b4b672e09ae[translationLocale])); }, en: "Delivered" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m7b4b672e09ae[translationLocale]))
 },
-  not_selected: { ko: "미선정", get mn() { return this.en; }, en: "Not selected" ,
+  not_selected: { ko: "미선정", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m675176b0d466[translationLocale])); }, en: "Not selected" ,
   ...additionalLocales((translationLocale) => (localizedMessages.m675176b0d466[translationLocale]))
 },
 };

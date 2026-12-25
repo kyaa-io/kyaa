@@ -10,7 +10,7 @@ import { TierHistoryList } from "@/features/tier-history/ui/tier-history-list";
 import { tierHistoryCopy } from "@/features/tier-history/ui/tier-history-copy";
 import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__passport__ui__passport-screens";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { usePageLocale } from "@/components/locale-provider";
 
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
@@ -77,7 +77,18 @@ const copy = {
     nextLevel: "다음 등급", levelMax: "최고 등급에 도달했어요.", remaining: "점 남음", nextBenefit: "다음 혜택", benefitReady: "지금 받을 수 있어요.", participationReady: "지금 참여할 수 있어요.", benefitLocked: "조건을 달성하면 받을 수 있어요.", viewBenefit: "혜택 확인하기", relatedActivity: "관련 활동", currentScore: "현재", requiredScore: "필요", opensAt: "공개",
     firstReaction: "첫 좋아요", firstReactionDate: "첫 좋아요를 남긴 날", firstReactionTransaction: "첫 좋아요 등록 기록",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    passports: localizedMessages.me6897dd75bd1[translationLocale], discover: localizedMessages.mdef75c1884a4[translationLocale], open: localizedMessages.mfc76989a61b9[translationLocale],
+    emptyTitle: localizedMessages.m1864d69ebd2a[translationLocale], emptyAction: localizedMessages.mbfa0d61142d3[translationLocale],
+    retry: localizedMessages.mb4379c372d8c[translationLocale], loadError: localizedMessages.m3b80a3121288[translationLocale], loadErrorBody: localizedMessages.m2ab7fcbaaf3d[translationLocale], login: localizedMessages.mb23955ded091[translationLocale],
+    issued: localizedMessages.me21434252594[translationLocale], score: localizedMessages.m0b081127588e[translationLocale], stamps: localizedMessages.mbc614a24872e[translationLocale], digital: localizedMessages.m340ae2353038[translationLocale], pending: localizedMessages.mf61f0a1c1ea3[translationLocale], complete: localizedMessages.m2abdc2da22b2[translationLocale], needsHelp: localizedMessages.m05766dc82114[translationLocale],
+    stampBook: localizedMessages.mbd926ecb9a0a[translationLocale], activity: localizedMessages.mb26bfbbe9b01[translationLocale], noActivity: localizedMessages.m83d6d2b708c0[translationLocale], 
+    emptySlot: localizedMessages.ma76da83341eb[translationLocale], earned: localizedMessages.mcf03511bc0de[translationLocale],
+    points: localizedMessages.m5058ce8d84cf[translationLocale], digitalInfo: localizedMessages.m5a8d2ab5532f[translationLocale], token: localizedMessages.mc4766245431c[translationLocale], transaction: localizedMessages.m6fd0f304e6fe[translationLocale], explorer: localizedMessages.mbb1fcacb0088[translationLocale], noFacts: localizedMessages.mc22636f8e2b3[translationLocale],
+    stampDetail: localizedMessages.m0f3be195bc4a[translationLocale], earnedOn: localizedMessages.me0161251536f[translationLocale], activityDate: localizedMessages.m7a385bc95031[translationLocale], reward: localizedMessages.m06dafc751133[translationLocale], backPassport: localizedMessages.md0e4ec808f3a[translationLocale], notFound: localizedMessages.m35f21c723389[translationLocale], notFoundBody: localizedMessages.m3151e4f3276f[translationLocale],
+    nextLevel: localizedMessages.m0d0fe339dc82[translationLocale], levelMax: localizedMessages.m91ac4dc48d6e[translationLocale], remaining: localizedMessages.m1703d305925e[translationLocale], nextBenefit: localizedMessages.m0394ccf9fa80[translationLocale], benefitReady: localizedMessages.me6266f60b794[translationLocale], participationReady: localizedMessages.m13d5416c4e58[translationLocale], benefitLocked: localizedMessages.m417a03223434[translationLocale], viewBenefit: localizedMessages.m3b1b0ad50a6b[translationLocale], relatedActivity: localizedMessages.ma154c43cdd92[translationLocale], currentScore: localizedMessages.m5e68cf5fdfe8[translationLocale], requiredScore: localizedMessages.mc5ca7741f741[translationLocale], opensAt: localizedMessages.m49be08ad96ce[translationLocale],
+    firstReaction: localizedMessages.m8c011de843b8[translationLocale], firstReactionDate: localizedMessages.m20bcb4f2133a[translationLocale], firstReactionTransaction: localizedMessages.m65be95e9b73c[translationLocale],
+  })); },
   en: {
     passports: "My Passports", discover: "Discover artists", open: "Open Passport",
     emptyTitle: "No Passports yet", emptyAction: "Find artists to verify",

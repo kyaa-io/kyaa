@@ -177,17 +177,22 @@ describe("screens with no content of their own", () => {
 
 describe("Mongolian pages", () => {
   it("names the English page as canonical and offers no Mongolian alternate while the page has no Mongolian text", () => {
-    const metadata = translatedPageMetadata({ path: "/guide", locale: "mn", title: "t", description: "d" });
-    expect(metadata.alternates?.canonical).toBe("https://kyaa.io/guide?locale=en");
+    const metadata = translatedPageMetadata({ path: "/pages/partners", locale: "mn", title: "t", description: "d" });
+    expect(metadata.alternates?.canonical).toBe("https://kyaa.io/pages/partners?locale=en");
     expect(metadata.alternates?.languages).not.toHaveProperty("mn");
-    expect(translatedPageMetadata({ path: "/guide", locale: "ja", title: "t", description: "d" }).alternates?.canonical).toBe("https://kyaa.io/guide?locale=ja");
+    expect(translatedPageMetadata({ path: "/pages/partners", locale: "ja", title: "t", description: "d" }).alternates?.canonical).toBe("https://kyaa.io/pages/partners?locale=ja");
+  });
+  it("names the Mongolian page as its own canonical once the page has Mongolian text", () => {
+    const metadata = translatedPageMetadata({ path: "/guide", locale: "mn", title: "t", description: "d" });
+    expect(metadata.alternates?.canonical).toBe("https://kyaa.io/guide?locale=mn");
+    expect(metadata.alternates?.languages).toHaveProperty("mn", "https://kyaa.io/guide?locale=mn");
   });
   // Pages give Mongolian the English text through `get mn() { return this.en; }` or a catalog without an `mn` key.
   // When one gets its own Mongolian text this fails until the path joins MONGOLIAN_TRANSLATED_PATHS (sitemap and hreflang follow).
   it("lists exactly the pages that have their own Mongolian text", async () => {
     const [{ serviceGuideContent }, { businessPageContent }, { fanmeetingContent }, onchain, jjinfan] = await Promise.all([
       import("@/components/service-guide/content"), import("@/components/business-inquiries/content"), import("@/components/us-fanmeetings/content"),
-      import("@/i18n/catalogs/app__pages__onchain__page"), import("@/i18n/catalogs/features__dukjil-guide__ui__guide-copy"),
+      import("@/i18n/catalogs/components__onchain__onchain-public-page"), import("@/i18n/catalogs/features__dukjil-guide__ui__guide-copy"),
     ]);
     const differs = (content: { mn: unknown; en: unknown }) => JSON.stringify(content.mn) !== JSON.stringify(content.en);
     const hasMongolian = (catalog: Record<string, object>) => Object.values(catalog).some(message => "mn" in message);
@@ -211,8 +216,8 @@ describe("sitemap URL inclusion", () => {
       { path: "/my", locale: "ko" }, { path: "/c/ifew/verify", locale: "ko" },
     ]);
     expect(map.some(({ url }) => /creator-wena-open|tab=calendar|suggestions/.test(url))).toBe(false);
-    // Ten Korean/English content pages (nine fixed and the directory), six pages translated into every language but Mongolian, and three content rows.
-    expect(map).toHaveLength(10 * 2 + 6 * (APP_LOCALES.length - 1) + 3);
+    // Ten Korean/English content pages (nine fixed and the directory), six pages translated into every language (two of them also into Mongolian), and three content rows.
+    expect(map).toHaveLength(10 * 2 + 6 * (APP_LOCALES.length - 1) + MONGOLIAN_TRANSLATED_PATHS.length + 3);
     expect(map.some(({ url }) => url === "https://kyaa.io/?locale=ja" || url === "https://kyaa.io/pages/groups?locale=ja")).toBe(false);
     expect(map.some(({ url }) => url.includes("/celebrities"))).toBe(false);
     for (const path of ["/about", "/notices", "/events", "/privacy", "/terms", "/pricing", "/refund"]) expect(map.find(({ url }) => url === `https://kyaa.io${path}?locale=ko`)?.alternates?.languages).toEqual({ ko: `https://kyaa.io${path}?locale=ko`, en: `https://kyaa.io${path}?locale=en`, "x-default": `https://kyaa.io${path}?locale=en` });
@@ -221,8 +226,8 @@ describe("sitemap URL inclusion", () => {
     expect(map.some(({ url }) => url === "https://kyaa.io/guide?locale=ko")).toBe(true);
     expect(map.some(({ url }) => url === "https://kyaa.io/guide?locale=en")).toBe(true);
     expect(map.some(({ url }) => url === "https://kyaa.io/guide?locale=ru")).toBe(true);
-    expect(map.some(({ url }) => url.endsWith("?locale=mn"))).toBe(false);
-    expect(map.find(({ url }) => url === "https://kyaa.io/guide?locale=ko")?.alternates?.languages).not.toHaveProperty("mn");
+    expect(map.filter(({ url }) => url.endsWith("?locale=mn")).map(({ url }) => url).sort()).toEqual(MONGOLIAN_TRANSLATED_PATHS.map(path => `https://kyaa.io${path}?locale=mn`).sort());
+    expect(map.find(({ url }) => url === "https://kyaa.io/guide?locale=ko")?.alternates?.languages).toHaveProperty("mn");
     expect(map.some(({ url }) => url === "https://kyaa.io/pages/groups?locale=ko")).toBe(true);
     expect(map.some(({ url }) => url === "https://kyaa.io/pages/groups?locale=en")).toBe(true);
     expect(map.some(({ url }) => url === "https://kyaa.io/pages/onchain?locale=ko")).toBe(true);

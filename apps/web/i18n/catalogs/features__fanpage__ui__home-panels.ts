@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Повторить попытку"
-
+    ru: "Повторить попытку",
+    "mn": "Дахин оролдох"
   },
   "m43693f52f548": {
     "ja": "最近のアクティビティ",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "กิจกรรมล่าสุด",
     "pt": "Atividade recente",
     "fr": "Activité récente",
-    ru: "Последние события"
-
+    ru: "Последние события",
+    "mn": "Сүүлийн идэвх"
   },
   "m1b1bd5b9acd8": {
     "ja": "すべてのLIVE",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "LIVE ทั้งหมด",
     "pt": "Todas as LIVE",
     "fr": "Tous les LIVE",
-    ru: "Все LIVE"
-
+    ru: "Все LIVE",
+    "mn": "Бүх LIVE"
   },
   "mc4b0cb6efc48": {
     "ja": "開催予定のLIVE",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "LIVE ที่กำลังจะมาถึง",
     "pt": "Próxima LIVE",
     "fr": "LIVE à venir",
-    ru: "Предстоящий LIVE"
-
+    ru: "Предстоящий LIVE",
+    "mn": "Удахгүй болох LIVE"
   },
   "me8e3a9e42c78": {
     "ja": "LIVEの詳細を見る",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "ดูรายละเอียด LIVE",
     "pt": "Ver detalhes da LIVE",
     "fr": "Voir les détails du LIVE",
-    ru: "Просмотреть подробности LIVE"
-
+    ru: "Просмотреть подробности LIVE",
+    "mn": "LIVE-ийн дэлгэрэнгүйг үзэх"
   },
   "m541de64fb9bb": {
     "ja": "新しい活動を準備中です。",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "ช่วงเวลาใหม่ ๆ กำลังจะมาถึง",
     "pt": "Novos momentos estão a caminho.",
     "fr": "De nouveaux moments arrivent.",
-    ru: "Впереди новые моменты."
-
+    ru: "Впереди новые моменты.",
+    "mn": "Шинэ мөчүүд удахгүй ирнэ."
   },
   "mc06551416571": {
     "ja": "お知らせ＆コメント",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "ประกาศและความคิดเห็น",
     "pt": "Avisos e comentários",
     "fr": "Annonces et commentaires",
-    ru: "Объявления и комментарии"
-
+    ru: "Объявления и комментарии",
+    "mn": "Зарлал ба сэтгэгдэл"
   },
   "m8d2e50846134": {
     "ja": "すべてのお知らせ",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "ประกาศทั้งหมด",
     "pt": "Todos os avisos",
     "fr": "Toutes les annonces",
-    ru: "Все уведомления"
-
+    ru: "Все уведомления",
+    "mn": "Бүх зарлал"
   },
   "m3f185398b16f": {
     "ja": "お知らせはまだありません。",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "ยังไม่มีประกาศ",
     "pt": "Ainda não há avisos.",
     "fr": "Aucune annonce pour le moment.",
-    ru: "Пока никаких уведомлений нет."
-
+    ru: "Пока никаких уведомлений нет.",
+    "mn": "Зарлал хараахан алга."
   },
   "m950773a69f9d": {
     "ja": "はじめに",
@@ -129,8 +129,8 @@ const messagesSource = {
     "th": "เริ่มต้นที่นี่",
     "pt": "Comece aqui",
     "fr": "Commencer ici",
-    ru: "Начните здесь"
-
+    ru: "Начните здесь",
+    "mn": "Эндээс эхлэх"
   },
   "mdd3b38ddd8aa": {
     "ja": "お知らせ",
@@ -142,8 +142,8 @@ const messagesSource = {
     "th": "ประกาศ",
     "pt": "Aviso",
     "fr": "Annonce",
-    ru: "Уведомление"
-
+    ru: "Уведомление",
+    "mn": "Зарлал"
   },
   "mcf133f000b89": {
     "ja": "締切",
@@ -155,8 +155,8 @@ const messagesSource = {
     "th": "ปิดรับ",
     "pt": "encerra",
     "fr": "clôture",
-    ru: "закрывается"
-
+    ru: "закрывается",
+    "mn": "хаагдах"
   },
   "ma9d3b3913311": {
     "ja": "応募できる特典",
@@ -168,8 +168,8 @@ const messagesSource = {
     "th": "ของขวัญที่เข้าร่วมลุ้นได้",
     "pt": "Presentes disponíveis para sorteio",
     "fr": "Cadeaux à tenter de gagner",
-    ru: "Подарки, в которых вы можете принять участие"
-
+    ru: "Подарки, в которых вы можете принять участие",
+    "mn": "Оролцох боломжтой бэлгүүд"
   },
   "m751e3b484d1e": {
     "ja": "抽選券{0}枚",
@@ -181,8 +181,8 @@ const messagesSource = {
     "th": "สิทธิ์ {0} สิทธิ์",
     "pt": "{0} bilhetes",
     "fr": "{0} tickets",
-    ru: "Билеты {0}"
-
+    ru: "Билеты {0}",
+    "mn": "{0} тасалбар"
   },
   "m309e1c640be3": {
     "ja": "抽選券を集める",
@@ -194,8 +194,8 @@ const messagesSource = {
     "th": "สะสมสิทธิ์ลุ้นรางวัล",
     "pt": "Coletar bilhetes",
     "fr": "Obtenir des tickets",
-    ru: "Соберите билеты"
-
+    ru: "Соберите билеты",
+    "mn": "Тасалбар цуглуулах"
   },
   "m30e5b230c66c": {
     "ja": "現在応募できる特典はありません。",
@@ -207,8 +207,8 @@ const messagesSource = {
     "th": "ขณะนี้ไม่มีของขวัญที่เปิดให้เข้าร่วมลุ้น",
     "pt": "Nenhum presente está aberto para inscrições no momento.",
     "fr": "Aucun cadeau n’est ouvert à la participation pour le moment.",
-    ru: "В настоящий момент вход для получения подарков закрыт."
-
+    ru: "В настоящий момент вход для получения подарков закрыт.",
+    "mn": "Одоогоор оролцоход нээлттэй бэлэг алга."
   },
   "me9dda1227b55": {
     "ja": "当選者{0}名",
@@ -220,8 +220,8 @@ const messagesSource = {
     "th": "ผู้ชนะ {0} คน",
     "pt": "{0} vencedores",
     "fr": "{0} gagnants",
-    ru: "Победители {0}"
-
+    ru: "Победители {0}",
+    "mn": "{0} ялагч"
   },
   "m694bc6806f76": {
     "ja": "{0}に応募",
@@ -233,8 +233,8 @@ const messagesSource = {
     "th": "เข้าร่วมลุ้น {0}",
     "pt": "Participar por {0}",
     "fr": "Participer pour {0}",
-    ru: "Введите {0}"
-
+    ru: "Введите {0}",
+    "mn": "{0}-д оролцох"
   },
   "m32172c4b3182": {
     "ja": "抽選に応募",
@@ -246,8 +246,8 @@ const messagesSource = {
     "th": "เข้าร่วมการจับรางวัล",
     "pt": "Participar do sorteio",
     "fr": "Participer au tirage au sort",
-    ru: "Примите участие в розыгрыше"
-
+    ru: "Примите участие в розыгрыше",
+    "mn": "Сугалаанд оролцох"
   },
   "madd088ed5150": {
     "ja": "準備中",
@@ -259,8 +259,8 @@ const messagesSource = {
     "th": "กำลังเตรียม",
     "pt": "Em preparação",
     "fr": "En préparation",
-    ru: "Подготовка"
-
+    ru: "Подготовка",
+    "mn": "Бэлтгэж байна"
   },
   "mc65ed9ce7fd1": {
     "ja": "応募開始",
@@ -272,8 +272,8 @@ const messagesSource = {
     "th": "เปิดรับการเข้าร่วม",
     "pt": "Inscrições abertas",
     "fr": "Ouverture des participations",
-    ru: "Приём заявок открыт"
-
+    ru: "Приём заявок открыт",
+    "mn": "Оролцоо нээлттэй"
   },
   "mc1eb21f2eb4b": {
     "ja": "終了",
@@ -285,8 +285,8 @@ const messagesSource = {
     "th": "ปิดรับแล้ว",
     "pt": "Encerrado",
     "fr": "Clos",
-    ru: "Закрыто"
-
+    ru: "Закрыто",
+    "mn": "Хаагдсан"
   },
   "m777ad91ea4a1": {
     "ja": "中止 · 抽選券返却済み",
@@ -298,8 +298,8 @@ const messagesSource = {
     "th": "ยกเลิก · คืนสิทธิ์แล้ว",
     "pt": "Cancelado · bilhetes devolvidos",
     "fr": "Annulé · tickets remboursés",
-    ru: "Отменено · билеты возвращены"
-
+    ru: "Отменено · билеты возвращены",
+    "mn": "Цуцлагдсан · тасалбар буцаагдсан"
   },
   "m04101d7a69c9": {
     "ja": "抽選",
@@ -311,8 +311,8 @@ const messagesSource = {
     "th": "การจับรางวัล",
     "pt": "Sorteios",
     "fr": "Tirages au sort",
-    ru: "Лотереи"
-
+    ru: "Лотереи",
+    "mn": "Сугалаанууд"
   },
   "m659677f29a05": {
     "ja": "新しい抽選を準備中です。",
@@ -324,8 +324,8 @@ const messagesSource = {
     "th": "การจับรางวัลใหม่กำลังจะมา",
     "pt": "Novos sorteios estão a caminho.",
     "fr": "De nouveaux tirages au sort arrivent.",
-    ru: "Скоро начнутся новые розыгрыши."
-
+    ru: "Скоро начнутся новые розыгрыши.",
+    "mn": "Шинэ сугалаанууд удахгүй ирнэ."
   },
   "m252d38eed9f1": {
     "ja": "特典",
@@ -337,8 +337,8 @@ const messagesSource = {
     "th": "ของรางวัล",
     "pt": "Prêmio",
     "fr": "Cadeau",
-    ru: "Приз"
-
+    ru: "Приз",
+    "mn": "Шагнал"
   },
   "md728bb30f99d": {
     "ja": "締切",
@@ -350,8 +350,8 @@ const messagesSource = {
     "th": "กำหนดปิดรับ",
     "pt": "prazo",
     "fr": "date limite",
-    ru: "крайний срок"
-
+    ru: "крайний срок",
+    "mn": "сүүлийн хугацаа"
   },
   "mbac879409dfb": {
     "ja": "所持応募券{0}枚",
@@ -363,8 +363,8 @@ const messagesSource = {
     "th": "ตั๋วของฉัน: {0} ใบ",
     "pt": "Meus bilhetes: {0}",
     "fr": "Mes tickets : {0}",
-    ru: "Мои билеты: {0}"
-
+    ru: "Мои билеты: {0}",
+    "mn": "Миний тасалбар: {0}"
   },
   "mc4f406571c84": {
     "ja": "ログインして抽選券を確認",
@@ -376,8 +376,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบเพื่อตรวจสอบสิทธิ์ของคุณ",
     "pt": "Entre para conferir seus bilhetes",
     "fr": "Connectez-vous pour consulter vos tickets",
-    ru: "Войдите в систему, чтобы проверить свои билеты."
-
+    ru: "Войдите в систему, чтобы проверить свои билеты.",
+    "mn": "Тасалбараа шалгахын тулд нэвтрэх"
   },
   "mc5325fdf82cf": {
     "ja": "抽選の詳細を見る",
@@ -389,8 +389,8 @@ const messagesSource = {
     "th": "ดูการจับรางวัล",
     "pt": "Ver sorteio",
     "fr": "Voir le tirage au sort",
-    ru: "Посмотреть розыгрыш"
-
+    ru: "Посмотреть розыгрыш",
+    "mn": "Сугалааг үзэх"
   },
   "m1e4f7badba7d": {
     "ja": "今後の予定",
@@ -402,8 +402,8 @@ const messagesSource = {
     "th": "กำลังจะมาถึง",
     "pt": "Em breve",
     "fr": "À venir",
-    ru: "Предстоящие"
-
+    ru: "Предстоящие",
+    "mn": "Удахгүй"
   },
   "ma25956083eb2": {
     "ja": "終了",
@@ -415,8 +415,8 @@ const messagesSource = {
     "th": "สิ้นสุดแล้ว",
     "pt": "Encerrada",
     "fr": "Terminé",
-    ru: "Завершено"
-
+    ru: "Завершено",
+    "mn": "Дууссан"
   },
   "me70ae1625f95": {
     "ja": "中止",
@@ -428,8 +428,8 @@ const messagesSource = {
     "th": "ยกเลิกแล้ว",
     "pt": "Cancelada",
     "fr": "Annulé",
-    ru: "Отменено"
-
+    ru: "Отменено",
+    "mn": "Цуцлагдсан"
   },
   "m48a9cea28333": {
     "ja": "公開中のLIVEはありません。",
@@ -441,8 +441,8 @@ const messagesSource = {
     "th": "ไม่มีกิจกรรม LIVE ที่เผยแพร่",
     "pt": "Nenhuma LIVE publicada.",
     "fr": "Aucun LIVE publié.",
-    ru: "Событий LIVE не опубликовано."
-
+    ru: "Событий LIVE не опубликовано.",
+    "mn": "Нийтлэгдсэн LIVE арга хэмжээ алга."
   },
   "m5347ac7955c6": {
     "ja": "読み込めませんでした。もう一度お試しください。",
@@ -454,8 +454,8 @@ const messagesSource = {
     "th": "โหลดไม่ได้ โปรดลองอีกครั้ง",
     "pt": "Não foi possível carregar. Tente novamente.",
     "fr": "Impossible de charger. Réessayez.",
-    ru: "Не удалось загрузить это. Пожалуйста, попробуйте еще раз."
-
+    ru: "Не удалось загрузить это. Пожалуйста, попробуйте еще раз.",
+    "mn": "Ачаалж чадсангүй. Дахин оролдоно уу."
   },
   "m7610a2b6d58f": {
     "ja": "読み込み中です。",
@@ -467,8 +467,8 @@ const messagesSource = {
     "th": "กำลังโหลด",
     "pt": "Carregando.",
     "fr": "Chargement.",
-    ru: "Загрузка."
-
+    ru: "Загрузка.",
+    "mn": "Ачаалж байна."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

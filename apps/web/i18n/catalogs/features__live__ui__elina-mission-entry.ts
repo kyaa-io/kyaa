@@ -11,8 +11,8 @@ export const messages = {
     "th": "ภารกิจที่เปิดอยู่ตอนนี้",
     "pt": "MISSÕES ABERTAS AGORA",
     "fr": "MISSIONS OUVERTES MAINTENANT",
-    ru: "ЗАДАНИЯ УЖЕ ДОСТУПНЫ"
-
+    ru: "ЗАДАНИЯ УЖЕ ДОСТУПНЫ",
+    "mn": "ДААЛГАВАР ОДОО НЭЭЛТТЭЙ"
   },
   "m111c5c262aee": {
     "ja": "ElinaとBanksy、1つの作品",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "Elina และ Banksy ในผลงานหนึ่งชิ้น",
     "pt": "Elina e Banksy, uma obra",
     "fr": "Elina et Banksy, une œuvre",
-    ru: "Элина и Бэнкси, одно произведение искусства."
-
+    ru: "Элина и Бэнкси, одно произведение искусства.",
+    "mn": "Elina болон Banksy, нэг уран бүтээл"
   },
   "m8e242988ecf7": {
     "ja": "投票1件 · クイズ1件",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "1 โหวต · 1 แบบทดสอบ",
     "pt": "1 voto · 1 questionário",
     "fr": "1 vote · 1 quiz",
-    ru: "1 голос · 1 викторина"
-
+    ru: "1 голос · 1 викторина",
+    "mn": "1 санал · 1 тест"
   },
   "m62844ba86ce4": {
     "ja": "ミッションを開始",
@@ -50,7 +50,7 @@ export const messages = {
     "th": "เริ่มภารกิจ",
     "pt": "Iniciar missões",
     "fr": "Commencer les missions",
-    ru: "Начать миссии"
-
+    ru: "Начать миссии",
+    "mn": "Даалгавраа эхлүүлэх"
   },
 } satisfies Record<string, TranslatedMessage>;

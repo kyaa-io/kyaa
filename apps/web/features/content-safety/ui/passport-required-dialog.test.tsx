@@ -44,7 +44,7 @@ it("stays closed when the 403 is not a missing passport: the viewer holds it, th
     expect(screen.queryByRole("dialog")).toBeNull(); view.unmount();
   }
 });
-it("has its own title, action and close label in all twelve languages", () => {
+it("has its own title, action and close label in every language", () => {
   const seen = new Set<string>();
   for (const locale of APP_LOCALES) {
     const view = render(<PassportRequiredDialog failure="passport" slug="elina" name="Elina" locale={locale} onClose={vi.fn()} />);
@@ -53,7 +53,7 @@ it("has its own title, action and close label in all twelve languages", () => {
     expect(screen.getAllByRole("link").length).toBe(1); expect(screen.getAllByRole("button").length).toBeGreaterThan(0);
     view.unmount();
   }
-  expect(seen.size).toBe(APP_LOCALES.filter(locale => locale !== "mn").length);
+  expect(seen.size).toBe(APP_LOCALES.length);
 });
 it("is the one helper used by reaction, comment and write, and each hides its inline error only while the dialog is open", async () => {
   const { readFileSync } = await import("node:fs");

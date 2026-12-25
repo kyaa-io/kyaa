@@ -6,7 +6,7 @@ import { toContentLocale } from "@/i18n/locales";
 import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__passport__ui__passport-issuance-dialog";
 import { messages as fanLinkMessages } from "@/i18n/catalogs/components__fan-ui__creator-fan-link";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { usePageLocale } from "@/components/locale-provider";
 
 import Link from "../../../components/fan-ui/hover-prefetch-link";
@@ -66,7 +66,37 @@ const copy = {
     errorBody: "잠시 후 다시 확인하거나, 내 패스포트를 열어보세요.",
     retry: "다시 확인",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    skip: localizedMessages.ma9cd361dfea1[translationLocale],
+    progress: localizedMessages.m9f51d19ce306[translationLocale],
+    completeTitle: (name: string) => translate(translationLocale, localizedMessages.m84198a93cc93, "{0} Passport issued", [name]),
+    completeBody: localizedMessages.m052058d743cc[translationLocale],
+    score: localizedMessages.mbc24b1f6a496[translationLocale],
+    level: localizedMessages.mc4bc91c65097[translationLocale],
+    fanId: "Fan ID",
+    copyFanId: localizedMessages.m1b50b4cd86a2[translationLocale],
+    copiedFanId: localizedMessages.m55401e01d6fa[translationLocale],
+    copyFanIdFailed: localizedMessages.mf1fe2e622705[translationLocale],
+    stampEarned: localizedMessages.mdd07540869ca[translationLocale],
+    open: localizedMessages.m425873a1d4dd[translationLocale],
+    continueLive: localizedMessages.mab2c87655564[translationLocale],
+    
+    openMy: localizedMessages.m311f929deaa4[translationLocale],
+    waiting: localizedMessages.m265d333b7f8f[translationLocale],
+    mintComplete: localizedMessages.m7ccc097f1c7b[translationLocale],
+    mintChecking: localizedMessages.mb2c10d9120cc[translationLocale],
+    mintProcessing: localizedMessages.mafc46ad2a5c6[translationLocale],
+    mintPreparing: localizedMessages.m000b4ebe0cb8[translationLocale],
+    passportAvailable: localizedMessages.m039933af6727[translationLocale],
+    loadingTitle: localizedMessages.m105e6d0a2755[translationLocale],
+    loadingBody: localizedMessages.mcd559c591160[translationLocale],
+    authTitle: localizedMessages.m10190edd8f4f[translationLocale],
+    authBody: localizedMessages.m40c4986c3cc7[translationLocale],
+    authAction: localizedMessages.m91f83a83225d[translationLocale],
+    errorTitle: localizedMessages.m8d987a8f2ccc[translationLocale],
+    errorBody: localizedMessages.mae093a964a2d[translationLocale],
+    retry: localizedMessages.mf5be4ddaebf9[translationLocale],
+  })); },
   en: {
     skip: "Skip",
     progress: "Passport issuance progress",

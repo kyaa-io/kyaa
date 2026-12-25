@@ -2,8 +2,7 @@ import type { TranslatedMessage } from "../messages";
 
 export const messages = {
   brand: { ja: "ブランド", "zh-Hans": "品牌", "zh-Hant": "品牌", es: "Marca", id: "Merek", vi: "Thương hiệu", th: "แบรนด์", pt: "Marca", fr: "Marque",
-    ru: "Бренд"
-   },
+    ru: "Бренд", mn: "Брэнд" },
   "m18490cca1879": {
     "ja": "アイドル",
     "zh-Hans": "偶像",
@@ -14,8 +13,8 @@ export const messages = {
     "th": "ไอดอล",
     "pt": "Ídolo",
     "fr": "Idole",
-    ru: "Кумир"
-
+    ru: "Кумир",
+    "mn": "Айдол"
   },
   "m9d242e6de73e": {
     "ja": "歌手",
@@ -27,8 +26,8 @@ export const messages = {
     "th": "นักร้อง",
     "pt": "Cantor",
     "fr": "Chanteur",
-    ru: "Певец"
-
+    ru: "Певец",
+    "mn": "Дуучин"
   },
   "m7e3bf59474a7": {
     "ja": "俳優",
@@ -40,8 +39,8 @@ export const messages = {
     "th": "นักแสดง",
     "pt": "Ator",
     "fr": "Acteur",
-    ru: "Актер"
-
+    ru: "Актер",
+    "mn": "Жүжигчин"
   },
   "m0e6bfe41b999": {
     "ja": "クリエイター",
@@ -53,8 +52,8 @@ export const messages = {
     "th": "ครีเอเตอร์",
     "pt": "Criador",
     "fr": "Créateur",
-    ru: "Создатель"
-
+    ru: "Создатель",
+    "mn": "Бүтээгч"
   },
   "me86e2f21a7e0": {
     "ja": "ショーホスト",
@@ -66,8 +65,8 @@ export const messages = {
     "th": "พิธีกรขายสินค้า",
     "pt": "Apresentador de vendas",
     "fr": "Présentateur de vente",
-    ru: "Ведущий шоу"
-
+    ru: "Ведущий шоу",
+    "mn": "Нэвтрүүлгийн хөтлөгч"
   },
   "mb53f545c208c": {
     "ja": "すべて",
@@ -79,7 +78,7 @@ export const messages = {
     "th": "ทั้งหมด",
     "pt": "Tudo",
     "fr": "Tout",
-    ru: "Все"
-
+    ru: "Все",
+    "mn": "Бүгд"
   }
 } satisfies Record<string, TranslatedMessage>;

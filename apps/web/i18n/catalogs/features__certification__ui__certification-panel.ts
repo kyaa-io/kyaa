@@ -11,8 +11,8 @@ export const messages = {
     "th": "การยืนยันแฟน",
     "pt": "Verificação de fã",
     "fr": "Vérification de fan",
-    ru: "Проверка фанатов"
-
+    ru: "Проверка фанатов",
+    "mn": "Фэн баталгаажуулалт"
   },
   "m5acaed52a19a": {
     "ja": "認証一覧",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "รายการยืนยัน",
     "pt": "Verificações",
     "fr": "Vérifications",
-    ru: "Проверка"
-
+    ru: "Проверка",
+    "mn": "Баталгаажуулалт"
   },
   "mfbe0f0d8b589": {
     "ja": "すべて",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "ทั้งหมด",
     "pt": "Todas",
     "fr": "Tout",
-    ru: "Все"
-
+    ru: "Все",
+    "mn": "Бүгд"
   },
   "m577093b578a3": {
     "ja": "自分の認証履歴",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "ประวัติของฉัน",
     "pt": "Meu histórico",
     "fr": "Mon historique",
-    ru: "Моя история"
-
+    ru: "Моя история",
+    "mn": "Миний түүх"
   },
   "m8c73c29c5ef0": {
     "ja": "認証ミッションを読み込んでいます。",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "กำลังโหลดภารกิจยืนยัน",
     "pt": "Carregando missões de verificação.",
     "fr": "Chargement des missions de vérification.",
-    ru: "Погрузка миссий по проверке."
-
+    ru: "Погрузка миссий по проверке.",
+    "mn": "Баталгаажуулах даалгавруудыг ачаалж байна."
   },
   "mc084de4feb8e": {
     "ja": "認証ミッションを読み込めませんでした。",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "ไม่สามารถโหลดภารกิจยืนยันได้",
     "pt": "Não foi possível carregar as missões de verificação.",
     "fr": "Impossible de charger les missions de vérification.",
-    ru: "Нам не удалось загрузить задания на проверку."
-
+    ru: "Нам не удалось загрузить задания на проверку.",
+    "mn": "Баталгаажуулах даалгавруудыг ачаалж чадсангүй."
   },
   "me8850e1b06b4": {
     "ja": "登録されている認証はありません。",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "ยังไม่มีรายการยืนยัน",
     "pt": "Não há verificações.",
     "fr": "Aucune vérification n’est disponible.",
-    ru: "Подтверждение недоступно."
-
+    ru: "Подтверждение недоступно.",
+    "mn": "Боломжтой баталгаажуулалт алга."
   },
   "m08188f574c68": {
     "ja": "まだ認証を提出していません。",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "คุณยังไม่มีรายการที่ส่ง",
     "pt": "Você ainda não fez nenhum envio.",
     "fr": "Vous n’avez encore rien envoyé.",
-    ru: "У вас пока нет заявок."
-
+    ru: "У вас пока нет заявок.",
+    "mn": "Танд илгээсэн зүйл хараахан алга."
   },
   "m79fd84b32847": {
     "ja": "ログインすると提出履歴を確認できます。",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อดูประวัติการส่งของคุณ",
     "pt": "Entre para ver seu histórico de envios.",
     "fr": "Connectez-vous pour voir l’historique de vos envois.",
-    ru: "Войдите в систему, чтобы просмотреть историю своих отправленных работ."
-
+    ru: "Войдите в систему, чтобы просмотреть историю своих отправленных работ.",
+    "mn": "Илгээлтийн түүхээ харахын тулд нэвтэрнэ үү."
   },
   "m26877e0405a0": {
     "ja": "参加可能",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "ทำได้",
     "pt": "Disponível",
     "fr": "Disponible",
-    ru: "Доступный"
-
+    ru: "Доступный",
+    "mn": "Боломжтой"
   },
   "me6800ee5bcd0": {
     "ja": "準備中",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "กำลังเตรียม",
     "pt": "Em preparação",
     "fr": "En préparation",
-    ru: "Подготовка"
-
+    ru: "Подготовка",
+    "mn": "Бэлтгэж байна"
   },
   "m6797acdc4160": {
     "ja": "終了",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ปิดแล้ว",
     "pt": "Encerrada",
     "fr": "Terminée",
-    ru: "Закрыто"
-
+    ru: "Закрыто",
+    "mn": "Хаагдсан"
   },
   "mbaf38767e5fa": {
     "ja": "審査中",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "อยู่ระหว่างตรวจสอบ",
     "pt": "Em análise",
     "fr": "En cours d’examen",
-    ru: "На рассмотрении"
-
+    ru: "На рассмотрении",
+    "mn": "Хянаж байна"
   },
   "mc01385355806": {
     "ja": "承認済み",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "อนุมัติแล้ว",
     "pt": "Aprovada",
     "fr": "Approuvée",
-    ru: "Одобренный"
-
+    ru: "Одобренный",
+    "mn": "Зөвшөөрөгдсөн"
   },
   "m0f0c1691895f": {
     "ja": "却下",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "ถูกปฏิเสธ",
     "pt": "Rejeitada",
     "fr": "Rejetée",
-    ru: "Отклоненный"
-
+    ru: "Отклоненный",
+    "mn": "Татгалзсан"
   },
   "m5224845219bc": {
     "ja": "ポイント",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "คะแนน",
     "pt": "pts",
     "fr": "pts",
-    ru: "баллы"
-
+    ru: "баллы",
+    "mn": "оноо"
   },
   "m1925bade61c2": {
     "ja": "応募券",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "ตั๋ว",
     "pt": "bilhetes",
     "fr": "tickets",
-    ru: "билеты"
-
+    ru: "билеты",
+    "mn": "тасалбар"
   },
   "mfd7692d3f746": {
     "ja": "認証する",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "รับการยืนยัน",
     "pt": "Fazer verificação",
     "fr": "Faire vérifier",
-    ru: "Пройдите верификацию"
-
+    ru: "Пройдите верификацию",
+    "mn": "Баталгаажуулах"
   },
   "m75cba4550bc8": {
     "ja": "クイズに挑戦",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "ทำแบบทดสอบ",
     "pt": "Responder ao quiz",
     "fr": "Répondre au quiz",
-    ru: "Пройдите тест"
-
+    ru: "Пройдите тест",
+    "mn": "Тест өгөх"
   },
   "m31610d1a288d": {
     "ja": "もう一度試す",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m55f6d05a1ab8": {
     "ja": "認証カテゴリー",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "หมวดหมู่การยืนยัน",
     "pt": "Categorias de verificação",
     "fr": "Catégories de vérification",
-    ru: "Категории сертификации"
-
+    ru: "Категории сертификации",
+    "mn": "Баталгаажуулалтын ангилал"
   },
   "mdf1cff686174": {
     "ja": "メンバーシップスタンプ 1個",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "Membership ตราประทับ 1 ดวง",
     "pt": "1 carimbo de membro",
     "fr": "1 tampon de membre",
-    ru: "1 Членство Stamp"
-
+    ru: "1 Членство Stamp",
+    "mn": "1 Гишүүнчлэлийн Тамга"
   },
   "m3fe001e864cd": {
     "ja": "追加の証拠が必要",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "ต้องมีหลักฐานเพิ่มเติม",
     "pt": "Mais comprovantes necessários",
     "fr": "Preuves supplémentaires requises",
-    ru: "Необходимы дополнительные доказательства."
-
+    ru: "Необходимы дополнительные доказательства.",
+    "mn": "Нэмэлт баталгаа шаардлагатай"
   },
   "m1f876e07eb39": {
     "ja": "{0}回目",
@@ -310,7 +310,7 @@ export const messages = {
     "th": "ครั้งที่ {0}",
     "pt": "Tentativa {0}",
     "fr": "Tentative {0}",
-    ru: "Попытка {0}"
-
+    ru: "Попытка {0}",
+    "mn": "Оролдлого {0}"
   }
 } satisfies Record<string, TranslatedMessage>;

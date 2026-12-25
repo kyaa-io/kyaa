@@ -1,7 +1,7 @@
 "use client";
 
 import { messages as localizedMessages } from "@/i18n/catalogs/features__benefit__ui__recipient-phone-field";
-import { additionalLocales } from "@/i18n/messages";
+import { additionalLocales, mongolianOrEnglish } from "@/i18n/messages";
 import { Check, ChevronDown, Search } from "lucide-react";
 import {
   useEffect,
@@ -48,7 +48,12 @@ const selectCopy = {
     empty: "검색 결과가 없어요.",
     selected: "선택됨",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    label: localizedMessages.m94b8157a6ea1[translationLocale],
+    search: localizedMessages.m35d3fa1158e3[translationLocale],
+    empty: localizedMessages.mf7543fdac1be[translationLocale],
+    selected: localizedMessages.m12ee4bae4fd7[translationLocale],
+  })); },
   en: {
     label: "Country calling code",
     search: "Search country or calling code",

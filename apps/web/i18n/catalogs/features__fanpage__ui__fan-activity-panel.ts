@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ชุมชนแฟน",
     "pt": "Comunidade de fãs",
     "fr": "Communauté de fans",
-    ru: "Фан-сообщество"
-
+    ru: "Фан-сообщество",
+    "mn": "Фэн нийгэмлэг"
   },
   "ma355bfbf32b5": {
     "ja": "新しいファン活動を待っています。",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "กำลังรอกิจกรรมแฟนใหม่",
     "pt": "Aguardando novas atividades de fãs.",
     "fr": "En attente de nouvelles activités de fans.",
-    ru: "Ожидаем новых проявлений активности со стороны фанатов."
-
+    ru: "Ожидаем новых проявлений активности со стороны фанатов.",
+    "mn": "Фэнүүдийн шинэ идэвхийг хүлээж байна."
   },
   "m889740d3a689": {
     "ja": "ファン活動を更新できませんでした。",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "อัปเดตกิจกรรมแฟนไม่ได้",
     "pt": "Não foi possível atualizar as atividades de fãs.",
     "fr": "Impossible d’actualiser l’activité des fans.",
-    ru: "Не удалось обновить информацию об активности фанатов."
-
+    ru: "Не удалось обновить информацию об активности фанатов.",
+    "mn": "Фэн идэвхийг шинэчилж чадсангүй."
   },
   "mba4494c6ec55": {
     "ja": "もう一度試す",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m68f6f4381992": {
     "ja": "さんがファンとしての一歩を踏み出しました。",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": " เริ่มเส้นทางแฟนแล้ว",
     "pt": " começou sua jornada de fã.",
     "fr": " a commencé son parcours de fan.",
-    ru: " начали свой путь к завоеванию сердца поклонников."
-
+    ru: " начали свой путь к завоеванию сердца поклонников.",
+    "mn": " фэн аялалаа эхлүүллээ."
   },
   "mc6e03d1a5ac1": {
     "ja": "さんが新しいファンランクに上がりました。",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": " ได้เลื่อนระดับแฟนแล้ว",
     "pt": " alcançou um novo nível de fã.",
     "fr": " a atteint un nouveau niveau de fan.",
-    ru: " достиг нового уровня популярности среди поклонников."
-
+    ru: " достиг нового уровня популярности среди поклонников.",
+    "mn": " шинэ фэн зэрэглэлд хүрлээ."
   },
   "m77780ba847bd": {
     "ja": "さんが初めてのファン認証を完了しました。",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": " ยืนยันครั้งแรกสำเร็จแล้ว",
     "pt": " concluiu sua primeira verificação.",
     "fr": " a effectué sa première vérification.",
-    ru: " Они завершили первую проверку."
-
+    ru: " Они завершили первую проверку.",
+    "mn": " анхны баталгаажуулалтаа дуусгалаа."
   },
   "me024fd673119": {
     "ja": "ファン活動を確認しています。",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "กำลังตรวจสอบกิจกรรมแฟน",
     "pt": "Verificando atividades de fãs.",
     "fr": "Vérification de l’activité des fans.",
-    ru: "Проверяем активность фанатов."
-
+    ru: "Проверяем активность фанатов.",
+    "mn": "Фэн идэвхийг шалгаж байна."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

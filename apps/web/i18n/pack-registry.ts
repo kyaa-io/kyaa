@@ -13,23 +13,26 @@ import type { TranslatedMessage, TranslationLocale } from "./messages";
  */
 type Pack = Readonly<Record<string, Readonly<Record<string, string>>>>;
 
-const packs = new Map<TranslationLocale, Pack>();
-const failedPacks = new Set<TranslationLocale>();
+/** The ten catalog languages plus Mongolian, whose pack only holds the messages that have a Mongolian text. */
+export type PackLocale = TranslationLocale | "mn";
+
+const packs = new Map<PackLocale, Pack>();
+const failedPacks = new Set<PackLocale>();
 
 /** Catalogs read while their language's pack was missing. Test-only evidence; nothing in the app reads it. */
 export const earlyReads = new Set<string>();
 
-/** Korean and English live in the code, Mongolian shows English: only these ten read a pack. */
-export function packLocale(locale: AppLocale): TranslationLocale | null {
-  return locale === "ko" || locale === "en" || locale === "mn" ? null : locale;
+/** Korean and English live in the code: every other language reads a pack. */
+export function packLocale(locale: AppLocale): PackLocale | null {
+  return locale === "ko" || locale === "en" ? null : locale;
 }
 
-export function registerPack(locale: TranslationLocale, pack: Pack) {
+export function registerPack(locale: PackLocale, pack: Pack) {
   packs.set(locale, pack);
 }
 
 /** A pack that could not be fetched, even after its retry: the page stops waiting for it and shows English (see translate). */
-export function markPackFailed(locale: TranslationLocale) {
+export function markPackFailed(locale: PackLocale) {
   failedPacks.add(locale);
 }
 
@@ -42,9 +45,9 @@ export function isPackReady(locale: AppLocale) {
 const translationLocales = ["ja", "zh-Hans", "zh-Hant", "es", "id", "vi", "th", "pt", "fr", "ru"] as const satisfies readonly TranslationLocale[];
 
 function textOf(catalogId: string, id: string, locale: string) {
-  const text = packs.get(locale as TranslationLocale)?.[catalogId]?.[id];
+  const text = packs.get(locale as PackLocale)?.[catalogId]?.[id];
   // packs-load.test.ts watches this: a catalog read before its language's pack arrived.
-  if (text === undefined && !packs.has(locale as TranslationLocale)) earlyReads.add(catalogId);
+  if (text === undefined && !packs.has(locale as PackLocale)) earlyReads.add(catalogId);
   return text;
 }
 

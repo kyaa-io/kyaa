@@ -22,7 +22,7 @@ const lines: Record<AppLocale, GuideLines> = {
   pt: { how: "Como participar (previsto)", entryTitle: "Participação no sorteio (prevista)", entry: "Participe com {one} por sorteio ({ten} em 10 seguidos).", earn: "Você acumula milhas com presença, posts, torcida, anúncios assistidos e mais.", limit: "Limite diário de {min} a {max} participações, conforme seu nível com o favorito.", odds: "Chance de ganhar: divulgada na abertura", candidates: "Prêmios candidatos", product: "Produtos", fanGoods: "Para fãs", notFinal: "Ainda não é definitivo e pode mudar." },
   fr: { how: "Comment participer (prévu)", entryTitle: "Participation au tirage (prévue)", entry: "Participez avec {one} par tirage ({ten} pour 10 d’affilée).", earn: "Gagnez des miles avec la présence, les posts, les encouragements, les publicités regardées et plus.", limit: "Limite quotidienne : {min} à {max} participations selon votre niveau auprès de votre favori.", odds: "Chances de gain : annoncées à l’ouverture", candidates: "Lots envisagés", product: "Produits", fanGoods: "Pour les fans", notFinal: "Non définitif, la liste peut changer." },
   ru: { how: "Как участвовать (планируется)", entryTitle: "Участие в розыгрыше (планируется)", entry: "Участие: {one} за попытку ({ten} за 10 подряд).", earn: "Мили можно копить за отметки, посты, поддержку, просмотр рекламы и не только.", limit: "Дневной лимит: {min}–{max} попыток в зависимости от уровня у любимца.", odds: "Шансы на выигрыш: объявим при запуске", candidates: "Возможные призы", product: "Товары", fanGoods: "Для фанатов", notFinal: "Список не окончательный и может измениться." },
-  get mn() { return this.en; },
+  mn: { how: "Оролцох арга (удахгүй нээгдэнэ)", entryTitle: "Лаки сугалаанд оролцох (удахгүй нээгдэнэ)", entry: "Сугалаа бүрт {one} (10 дараалан {ten})-өөр оролцоно.", earn: "Миль бүртгэл, нийтлэл, дэмжлэг, сурталчилгаа үзэх зэргээр цуглуулна.", limit: "Өдрийн оролцооны хязгаар таны дуртай бүтээгчийн зэрэглэлээс хамаарч {min}–{max} удаа.", odds: "Хожих магадлал: нээгдэхэд зарлана", candidates: "Шагналын нэр дэвшигчид", product: "Бүтээгдэхүүн", fanGoods: "Фэн бараа", notFinal: "Эцсийн биш. Шагнал өөрчлөгдөж болно." },
 };
 
 export const luckyGuideLines = (locale: AppLocale) => lines[locale];
@@ -38,7 +38,7 @@ const heldTickets: Record<AppLocale, string> = {
   ko: "보유 응모권 {n}장", en: "Tickets held: {n}", ja: "保有中の応募券：{n}枚", "zh-Hans": "持有抽奖券：{n}张", "zh-Hant": "持有抽獎券：{n}張",
   es: "Boletos que tienes: {n}", id: "Tiket yang dimiliki: {n}", vi: "Vé đang có: {n}", th: "ตั๋วที่มี: {n} ใบ",
   pt: "Bilhetes que você tem: {n}", fr: "Billets en votre possession : {n}", ru: "Ваши билеты: {n}",
-  get mn() { return this.en; },
+  mn: "Байгаа тасалбар: {n}",
 };
 
 export const heldTicketsText = (locale: AppLocale, tickets: number) => heldTickets[locale].replace("{n}", tickets.toLocaleString(locale));
@@ -59,7 +59,7 @@ const prizes: Record<AppLocale, PrizeNames> = {
   pt: ["Cupom Starbucks", "Boné CHILLSA", "Roupas Banksy", "Capa {elina} x beepio", "Foto inédita de {changha}", "Ingresso para um café com seu favorito", "Ingresso para o fan meeting do favorito"],
   fr: ["Coupon Starbucks", "Casquette CHILLSA", "Vêtements Banksy", "Coque {elina} x beepio", "Photo inédite de {changha}", "Billet café-rencontre avec votre favori", "Billet pour le fan meeting de votre favori"],
   ru: ["Купон Starbucks", "Кепка CHILLSA", "Одежда Banksy", "Чехол {elina} x beepio", "Неопубликованное фото {changha}", "Билет на кофе-встречу с любимцем", "Билет на фан-встречу любимца"],
-  get mn() { return this.en; },
+  mn: ["Starbucks купон", "CHILLSA малгай", "Banksy хувцас", "{elina} x beepio гэр", "Хараахан гараагүй {changha} зураг", "Дуртай бүтээгчтэйгээ кофе чатлах тасалбар", "Дуртай бүтээгчийн фэнмийтингийн тасалбар"],
 };
 
 /** 표의 두 열: 상품 3개와 팬굿즈 4개. */

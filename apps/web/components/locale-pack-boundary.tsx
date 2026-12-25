@@ -3,12 +3,11 @@
 import dynamic from "next/dynamic";
 import { Component, Suspense, use, type ComponentType, type ReactNode } from "react";
 import type { AppLocale } from "../i18n/locales";
-import type { TranslationLocale } from "../i18n/messages";
 import { loadLocalePack } from "../i18n/pack-loader";
-import { isPackReady, packLocale } from "../i18n/pack-registry";
+import { isPackReady, packLocale, type PackLocale } from "../i18n/pack-registry";
 
 /** Renders nothing. Rendering it on the server makes Next list the pack's script in the first HTML, so the browser fetches it with the page. */
-const packPreloads: Record<TranslationLocale, ComponentType> = {
+const packPreloads: Record<PackLocale, ComponentType> = {
   ja: dynamic(() => import("../i18n/packs/ja")),
   "zh-Hans": dynamic(() => import("../i18n/packs/zh-Hans")),
   "zh-Hant": dynamic(() => import("../i18n/packs/zh-Hant")),
@@ -19,6 +18,7 @@ const packPreloads: Record<TranslationLocale, ComponentType> = {
   pt: dynamic(() => import("../i18n/packs/pt")),
   fr: dynamic(() => import("../i18n/packs/fr")),
   ru: dynamic(() => import("../i18n/packs/ru")),
+  mn: dynamic(() => import("../i18n/packs/mn")),
 };
 
 /** The preload only helps the first fetch; if its script cannot be fetched, PackGate's own load takes over and the page stays usable. */

@@ -210,8 +210,9 @@ describe("public legal pages", () => {
       expect(earn, locale).toMatch(number(reading!));
       expect(extraPlay, locale).toContain(`${ladder.join(" → ")}\u00a0`);
       expect(extraPlay, locale).toMatch(number(ladder[3]!));
+      // 몽골어 약관 본문은 법무 검수 전이라 영어 그대로이므로 등급 이름도 영어로 맞춘다(I18N-MN-GAPS-1226).
       for (const [tier, count] of games) {
-        expect(freePlays, `${locale} ${tier}`).toMatch(new RegExp(`${fanTierName(locale, tier)}\\D{0,4}${count}(?!\\d)`));
+        expect(freePlays, `${locale} ${tier}`).toMatch(new RegExp(`${locale === "mn" ? tier : fanTierName(locale, tier)}\\D{0,4}${count}(?!\\d)`));
       }
       expect(fortuneDate, locale).toMatch(number(fortune!));
       expect(newYear, locale).toContain(`${ladder.join(" → ")}\u00a0`);

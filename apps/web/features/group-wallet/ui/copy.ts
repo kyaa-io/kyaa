@@ -3,7 +3,7 @@ import type { AppLocale } from "@/i18n/locales";
 const keys = ["wallet","points","tickets","exchange","quantity","cost","remaining","attendance","checkIn","checkedIn","bonus","history","passport","stamps","error","retry","loading","login","recover","pending","success","empty"] as const;
 const copy = {
  ko: ["마일리지·응모권","마일리지","응모권","교환하기","교환 수량","필요 마일리지","교환 후 마일리지","출석체크","출석하고 마일리지 받기","오늘 출석 완료","7일 연속 출석하면 보너스 마일리지","적립·사용 내역","내 패스포트","모은 스탬프 보기","요청을 완료하지 못했어요.","다시 시도","불러오는 중","로그인","처리 결과 확인","처리 중인 요청이 있어요. 결과를 먼저 확인해 주세요.","완료했어요.","아직 내역이 없어요."],
- get mn() { return this.en; },
+ mn: ["Миль ба тасалбар","Миль","Тасалбар","Солих","Тоо хэмжээ","Шаардлагатай миль","Үлдсэн миль","Бүртгэл","Бүртгүүлж миль авах","Өнөөдөр бүртгүүлсэн","7 хоног дараалан бүртгүүлбэл нэмэлт миль","Гүйлгээний түүх","Миний Passport","Тамга үзэх","Хүсэлтийг дуусгаж чадсангүй.","Дахин оролдох","Ачаалж байна","Нэвтрэх","Үр дүнг шалгах","Хүсэлт хүлээгдэж байна. Эхлээд үр дүнг нь шалгана уу.","Дууссан.","Одоогоор гүйлгээ алга."],
  en: ["Mileage & tickets","Mileage","Tickets","Exchange","Quantity","Mileage required","Mileage remaining","Check-in","Check in for mileage","Checked in today","Bonus mileage every 7 days in a row","Transaction history","My Passport","View stamps","Couldn’t complete the request.","Try again","Loading","Log in","Check result","A request is pending. Check its result first.","Completed.","No transactions yet."],
  ja: ["マイル・応募券","マイル","応募券","交換する","数量","必要マイル","交換後のマイル","出席","出席してマイル獲得","本日の出席完了","7日連続出席ごとにボーナスマイル","獲得・利用履歴","マイパスポート","スタンプを見る","処理できませんでした。","再試行","読み込み中","ログイン","結果を確認","処理中の申請があります。先に結果を確認してください。","完了しました。","履歴はありません。"],
  "zh-Hans": ["里程和抽奖券","里程","抽奖券","兑换","数量","所需里程","兑换后里程","签到","签到领取里程","今日已签到","每连续签到7天可获额外里程","收支记录","我的护照","查看印章","未能完成请求。","重试","加载中","登录","查看结果","有待处理的请求，请先查看结果。","已完成。","暂无记录。"],
@@ -19,12 +19,12 @@ const copy = {
 export function walletCopy(locale: AppLocale) { return Object.fromEntries(keys.map((key, i) => [key, copy[locale][i]])) as Record<typeof keys[number], string>; }
 
 export function walletStartLabel(locale:AppLocale,date:string) {
- const labels:Record<AppLocale,string>={ko:"{date}부터 출석",get mn() { return this.en; }, en:"Check-in starts {date}",ja:"{date}から出席",'zh-Hans':"{date}开始签到",'zh-Hant':"{date}開始簽到",es:"Asistencia desde {date}",id:"Absensi mulai {date}",vi:"Điểm danh từ {date}",th:"เริ่มเช็กอิน {date}",pt:"Presença a partir de {date}",fr:"Présence à partir du {date}",ru:"Отметки с {date}"};
+ const labels:Record<AppLocale,string>={ko:"{date}부터 출석",mn: "Бүртгэл {date}-нд эхэлнэ", en:"Check-in starts {date}",ja:"{date}から出席",'zh-Hans':"{date}开始签到",'zh-Hant':"{date}開始簽到",es:"Asistencia desde {date}",id:"Absensi mulai {date}",vi:"Điểm danh từ {date}",th:"เริ่มเช็กอิน {date}",pt:"Presença a partir de {date}",fr:"Présence à partir du {date}",ru:"Отметки с {date}"};
  return labels[locale].replace('{date}',new Intl.DateTimeFormat(locale,{month:'short',day:'numeric',timeZone:'Asia/Seoul'}).format(new Date(date+'T00:00:00+09:00')));
 }
 
 export function attendanceStreakLabel(locale:AppLocale,days:number){
- const labels:Record<AppLocale,string>={ko:'{n}일 연속 출석',get mn() { return this.en; }, en:'{n}-day check-in streak',ja:'{n}日連続出席','zh-Hans':'连续签到{n}天','zh-Hant':'連續簽到{n}天',es:'{n} días consecutivos',id:'Absen {n} hari berturut-turut',vi:'Điểm danh {n} ngày liên tiếp',th:'เช็กอินต่อเนื่อง {n} วัน',pt:'{n} dias consecutivos',fr:'{n} jours consécutifs',ru:'Отметки {n} дней подряд'};
+ const labels:Record<AppLocale,string>={ko:'{n}일 연속 출석',mn: '{n} өдөр дараалсан бүртгэл', en:'{n}-day check-in streak',ja:'{n}日連続出席','zh-Hans':'连续签到{n}天','zh-Hant':'連續簽到{n}天',es:'{n} días consecutivos',id:'Absen {n} hari berturut-turut',vi:'Điểm danh {n} ngày liên tiếp',th:'เช็กอินต่อเนื่อง {n} วัน',pt:'{n} dias consecutivos',fr:'{n} jours consécutifs',ru:'Отметки {n} дней подряд'};
  return labels[locale].replace('{n}',days.toLocaleString(locale));
 }
 
@@ -32,7 +32,7 @@ export function attendanceStreakLabel(locale:AppLocale,days:number){
 export function walletHelpCopy(locale:AppLocale, mileage = false){
  const v:Record<AppLocale,readonly[string,string,string]>={
   ko:['도움말','출석체크·모임 덕질·댓글 같은 활동으로 모아요. 광고를 본 뒤 100P를 응모권 1장으로 바꿀 수 있어요.','크리에이터·모임 럭키드로우에 응모하거나 캡슐을 열 때 써요.'],
-  get mn() { return this.en; },
+  mn: ['Тусламж','Бүртгэл, бүлгийн даалгавар, сэтгэгдэл зэрэг үйл ажиллагаагаар цуглуулна. Сурталчилгаа үзсэний дараа 100P-г 1 сугалааны тасалбартай солино.','Бүтээгч, бүлгийн сугалаанд оролцох эсвэл капсул нээхэд ашиглана.'],
   en:['Help','Earn them through activities such as check-ins, group missions and comments. After watching an ad, 100P can be exchanged for 1 raffle ticket.','Use them to enter creator and group raffles or open capsules.'],
   ja:['ヘルプ','出席チェック・グループミッション・コメントなどの活動で貯まります。広告を見たあと、100Pで応募券1枚と交換できます。','クリエイター・グループのラッキードローへの応募やカプセルを開けるときに使います。'],
   'zh-Hans':['帮助','通过签到、小组任务、评论等活动获得。观看广告后,100P可兑换1张抽奖券。','用于报名创作者和小组的抽奖或开启胶囊。'],
@@ -48,4 +48,4 @@ export function walletHelpCopy(locale:AppLocale, mileage = false){
  const [label,points,tickets]=v[locale];return {label,points: mileage ? points.replace("100P", formatMileage(100, locale)) : points,tickets};
 }
 /** Singular ticket noun for the locales whose plural differs; others reuse `tickets`. */
-export const ticketSingular: Partial<Record<AppLocale, string>> = { get mn() { return this.en; }, en: 'Ticket', es: 'Boleto', fr: 'Billet', pt: 'Bilhete', ru: 'Билет' };
+export const ticketSingular: Partial<Record<AppLocale, string>> = { mn: 'Тасалбар', en: 'Ticket', es: 'Boleto', fr: 'Billet', pt: 'Bilhete', ru: 'Билет' };

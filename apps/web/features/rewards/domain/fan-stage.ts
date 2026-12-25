@@ -1,6 +1,7 @@
 import type { AppLocale } from "@/i18n/locales";
 import { z } from "zod";
 import { messages as tierMessages } from "@/i18n/catalogs/features__passport__domain__passport-read-model";
+import { translate } from "@/i18n/messages";
 import { FAN_TIERS } from "./reward-policy";
 
 export const FAN_STAGE_KEYS = [
@@ -59,7 +60,7 @@ export function fanTierName(locale: AppLocale, tier: FanStage["tier"]): string {
     Gold: tierMessages.me12a6f61ff09, Platinum: tierMessages.me2f02b0acb25,
     Diamond: tierMessages.mcc8c85f578b9,
   };
-  return locale === "ko" ? labelsKo[tier] : locale === "en" || locale === "mn" ? tier : translated[tier][locale];
+  return locale === "ko" ? labelsKo[tier] : translate(locale, translated[tier], tier);
 }
 
 /** An old API exposes only the attained major tier; use its entry artwork. */

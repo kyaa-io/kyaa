@@ -3,7 +3,7 @@
 import { participationCopy } from "@/i18n/catalogs/features__schedules__ui__participation";
 import { toContentLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__live__ui__live-catalog-screen";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { messages as newWindowMessages } from "@/i18n/catalogs/components__celebrity-fan-page";
 import { MyLiveCountdown } from "@/features/my/ui/my-live-countdown";
 import { CreatorAvatar } from "@/components/fan-ui/creator-avatar";
@@ -50,7 +50,22 @@ const copy = {
     retry: "내 예약 상태 다시 불러오기",
     calendar: "LIVE 캘린더",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    title: localizedMessages.m5512385f3f65[translationLocale],
+    liveNow: localizedMessages.m9a88574728d8[translationLocale],
+    upcoming: localizedMessages.me0f2d726baad[translationLocale],
+    emptyAll: localizedMessages.mb058a008daea[translationLocale],
+    emptyLive: localizedMessages.m595ca556cf42[translationLocale],
+    emptyUpcoming: localizedMessages.mba1a7b5ea2be[translationLocale],
+    enter: localizedMessages.m47b6bd7a8c1e[translationLocale],
+    reserve: localizedMessages.m83d238865329[translationLocale],
+    reserved: localizedMessages.m96b86c41e168[translationLocale],
+    details: localizedMessages.me8e8e7dcc7cd[translationLocale],
+    reservationLoading: localizedMessages.m3829bffc17b9[translationLocale],
+    reservationUnknown: localizedMessages.mfff75b1c1b3e[translationLocale],
+    retry: localizedMessages.m9a2c16305724[translationLocale],
+    calendar: localizedMessages.me243583851df[translationLocale],
+  })); },
   en: {
     title: "All LIVE events",
     liveNow: "LIVE NOW",

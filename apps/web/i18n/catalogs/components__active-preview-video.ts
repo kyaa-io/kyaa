@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "หยุดตัวอย่างชั่วคราว",
     "pt": "Pausar prévia",
     "fr": "Mettre l’aperçu en pause",
-    ru: "Пауза Предварительный просмотр"
-
+    ru: "Пауза Предварительный просмотр",
+    "mn": "Урьдчилан харалтыг түр зогсоох"
   },
   "me0d54a2436d2": {
     "ja": "プレビューを再生",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "เล่นตัวอย่าง",
     "pt": "Reproduzir prévia",
     "fr": "Lire l’aperçu",
-    ru: "Предварительный просмотр игры"
-
+    ru: "Предварительный просмотр игры",
+    "mn": "Урьдчилан харалтыг тоглуулах"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

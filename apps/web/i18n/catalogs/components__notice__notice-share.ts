@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "คัดลอกลิงก์แล้ว",
     "pt": "Link copiado.",
     "fr": "Lien copié.",
-    ru: "Ссылка скопирована."
-
+    ru: "Ссылка скопирована.",
+    "mn": "Холбоос хуулагдлаа."
   },
   "m93c5d18febb9": {
     "ja": "リンクをコピーできませんでした。",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "คัดลอกลิงก์ไม่ได้",
     "pt": "Não foi possível copiar o link.",
     "fr": "Impossible de copier le lien.",
-    ru: "Не удалось скопировать ссылку."
-
+    ru: "Не удалось скопировать ссылку.",
+    "mn": "Холбоосыг хуулж чадсангүй."
   },
   "m6e9cac39f17f": {
     "ja": "共有：{0}",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "แชร์: {0}",
     "pt": "Compartilhar: {0}",
     "fr": "Partager : {0}",
-    ru: "Поделиться: {0}"
-
+    ru: "Поделиться: {0}",
+    "mn": "Хуваалцах: {0}"
   },
   "m3327f2162cbe": {
     "ja": "共有",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "แชร์",
     "pt": "Compartilhar",
     "fr": "Partager",
-    ru: "Делиться"
-
+    ru: "Делиться",
+    "mn": "Хуваалцах"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "โปรดรอสักครู่ก่อนโพสต์อีกครั้ง",
     "pt": "Aguarde antes de publicar novamente.",
     "fr": "Veuillez patienter avant de publier à nouveau.",
-    ru: "Пожалуйста, подождите, прежде чем публиковать сообщение снова."
-
+    ru: "Пожалуйста, подождите, прежде чем публиковать сообщение снова.",
+    "mn": "Дахин нийтлэхийн өмнө түр хүлээнэ үү."
   },
   "m22c6a29029bd": {
     "ja": "保存できませんでした。もう一度お試しください。",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "บันทึกไม่ได้ โปรดลองอีกครั้ง",
     "pt": "Não foi possível salvar. Tente novamente.",
     "fr": "Impossible d’enregistrer. Réessayez.",
-    ru: "Сохранение не удалось. Пожалуйста, попробуйте еще раз."
-
+    ru: "Сохранение не удалось. Пожалуйста, попробуйте еще раз.",
+    "mn": "Хадгалж чадсангүй. Дахин оролдоно уу."
   },
   "m0540c5d5c62d": {
     "ja": "接続を確認して、もう一度お試しください。",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "pt": "Confira sua conexão e tente novamente.",
     "fr": "Vérifiez votre connexion et réessayez.",
-    ru: "Проверьте подключение и попробуйте снова."
-
+    ru: "Проверьте подключение и попробуйте снова.",
+    "mn": "Холболтоо шалгаад дахин оролдоно уу."
   },
   "m41ca49fe7bb8": {
     "ja": "お知らせのコメント",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "ความคิดเห็นในประกาศ",
     "pt": "Comentários do aviso",
     "fr": "Commentaires de l’annonce",
-    ru: "Комментарии к объявлению"
-
+    ru: "Комментарии к объявлению",
+    "mn": "Зарлалын сэтгэгдэл"
   },
   "mf81f2c129730": {
     "ja": "コメント",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "ความคิดเห็น",
     "pt": "Comentários",
     "fr": "Commentaires",
-    ru: "Комментарии"
-
+    ru: "Комментарии",
+    "mn": "Сэтгэгдэл"
   },
   "m47ad8ca7cfd7": {
     "ja": "あいさつする",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "กล่าวทักทาย",
     "pt": "Diga olá",
     "fr": "Dire bonjour",
-    ru: "Поздоровайтесь"
-
+    ru: "Поздоровайтесь",
+    "mn": "Мэндчилээрэй"
   },
   "m77a4109c4970": {
     "ja": "すべてのコメント",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "ความคิดเห็นทั้งหมด",
     "pt": "Todos os comentários",
     "fr": "Tous les commentaires",
-    ru: "Все комментарии"
-
+    ru: "Все комментарии",
+    "mn": "Бүх сэтгэгдэл"
   },
   "mf94d961ae09e": {
     "ja": "コメントを読み込み中です。",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "กำลังโหลดความคิดเห็น",
     "pt": "Carregando comentários.",
     "fr": "Chargement des commentaires.",
-    ru: "Загрузка комментариев."
-
+    ru: "Загрузка комментариев.",
+    "mn": "Сэтгэгдлийг ачаалж байна."
   },
   "m75ec2fbb186d": {
     "ja": "コメントを読み込めませんでした。",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "โหลดความคิดเห็นไม่ได้",
     "pt": "Não foi possível carregar os comentários.",
     "fr": "Impossible de charger les commentaires.",
-    ru: "Не удалось загрузить комментарии."
-
+    ru: "Не удалось загрузить комментарии.",
+    "mn": "Сэтгэгдлийг ачаалж чадсангүй."
   },
   "m7be9e2b0e04a": {
     "ja": "再試行",
@@ -129,8 +129,8 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Повторить попытку"
-
+    ru: "Повторить попытку",
+    "mn": "Дахин оролдох"
   },
   "mf859bdd4bf81": {
     "ja": "削除",
@@ -142,8 +142,8 @@ const messagesSource = {
     "th": "ลบ",
     "pt": "Excluir",
     "fr": "Supprimer",
-    ru: "Удалить"
-
+    ru: "Удалить",
+    "mn": "Устгах"
   },
   "m787c23318977": {
     "ja": "最新",
@@ -155,8 +155,8 @@ const messagesSource = {
     "th": "ใหม่ล่าสุด",
     "pt": "Mais recentes",
     "fr": "Les plus récents",
-    ru: "Новейшие"
-
+    ru: "Новейшие",
+    "mn": "Шинэ"
   },
   "md95599a46ca8": {
     "ja": "以前のコメント",
@@ -168,8 +168,8 @@ const messagesSource = {
     "th": "ความคิดเห็นก่อนหน้า",
     "pt": "Comentários anteriores",
     "fr": "Commentaires précédents",
-    ru: "Более старые комментарии"
-
+    ru: "Более старые комментарии",
+    "mn": "Хуучин сэтгэгдлүүд"
   },
   "medde5c8acf8b": {
     "ja": "コメントを残す",
@@ -181,8 +181,8 @@ const messagesSource = {
     "th": "แสดงความคิดเห็น",
     "pt": "Deixar um comentário",
     "fr": "Laisser un commentaire",
-    ru: "Оставьте комментарий"
-
+    ru: "Оставьте комментарий",
+    "mn": "Сэтгэгдэл үлдээх"
   },
   "macce2f00ffd7": {
     "ja": "ほかのファンと共有したいことを書いてください。",
@@ -194,8 +194,8 @@ const messagesSource = {
     "th": "แบ่งปันความคิดกับแฟนคลับคนอื่น",
     "pt": "Compartilhe uma ideia com outros fãs.",
     "fr": "Partagez une idée avec d’autres fans.",
-    ru: "Поделитесь своими мыслями с другими фанатами."
-
+    ru: "Поделитесь своими мыслями с другими фанатами.",
+    "mn": "Бусад фэнүүдтэй бодлоо хуваалцаарай."
   },
   "md971c1d51fcb": {
     "ja": "保存中…",
@@ -207,8 +207,8 @@ const messagesSource = {
     "th": "กำลังบันทึก…",
     "pt": "Salvando…",
     "fr": "Enregistrement…",
-    ru: "Сохранение…"
-
+    ru: "Сохранение…",
+    "mn": "Хадгалж байна…"
   },
   "m80d2b610a85f": {
     "ja": "投稿",
@@ -220,8 +220,8 @@ const messagesSource = {
     "th": "โพสต์",
     "pt": "Publicar",
     "fr": "Publier",
-    ru: "Отправить"
-
+    ru: "Отправить",
+    "mn": "Нийтлэх"
   },
   "ma981a032c0ac": {
     "ja": "ログインしてコメント",
@@ -233,8 +233,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบเพื่อแสดงความคิดเห็น",
     "pt": "Entre para comentar",
     "fr": "Connectez-vous pour commenter",
-    ru: "Войдите, чтобы оставить комментарий."
-
+    ru: "Войдите, чтобы оставить комментарий.",
+    "mn": "Сэтгэгдэл бичихийн тулд нэвтрэх"
   },
   "m6c1f0a9d4e27": {
     "ja": "投稿者名",
@@ -246,7 +246,8 @@ const messagesSource = {
     "th": "โพสต์ในชื่อ",
     "pt": "Publicar como",
     "fr": "Publier en tant que",
-    ru: "Имя автора"
+    ru: "Имя автора",
+    "mn": "Нийтлэх нэр:"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

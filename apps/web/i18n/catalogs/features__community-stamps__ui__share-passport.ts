@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "สร้างลิงก์แชร์",
     "pt": "Criar link de compartilhamento",
     "fr": "Créer un lien de partage",
-    ru: "Создать ссылку для общего доступа"
-
+    ru: "Создать ссылку для общего доступа",
+    "mn": "Хуваалцах холбоос үүсгэх"
   },
   "m74d551a80196": {
     "ja": "共有",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "แชร์",
     "pt": "Compartilhar",
     "fr": "Partager",
-    ru: "Делиться"
-
+    ru: "Делиться",
+    "mn": "Хуваалцах"
   },
   "m76f06d1930fd": {
     "ja": "コピー",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "คัดลอก",
     "pt": "Copiar",
     "fr": "Copier",
-    ru: "Копия"
-
+    ru: "Копия",
+    "mn": "Хуулах"
   },
   "m5212c9594df4": {
     "ja": "リンクを作成しました。共有またはコピーして送信できます。",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "ลิงก์พร้อมแล้ว แชร์หรือคัดลอกเพื่อส่งได้เลย",
     "pt": "Seu link está pronto. Compartilhe ou copie para enviar.",
     "fr": "Votre lien est prêt. Partagez-le ou copiez-le pour l’envoyer.",
-    ru: "Ваша ссылка готова. Поделитесь ею или скопируйте, чтобы отправить."
-
+    ru: "Ваша ссылка готова. Поделитесь ею или скопируйте, чтобы отправить.",
+    "mn": "Таны холбоос бэлэн боллоо. Хуваалцах эсвэл хуулж илгээнэ үү."
   },
   "ma9232c8ed883": {
     "ja": "リンクをコピーしました。",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "คัดลอกลิงก์แล้ว",
     "pt": "Link copiado.",
     "fr": "Lien copié.",
-    ru: "Ссылка скопирована."
-
+    ru: "Ссылка скопирована.",
+    "mn": "Холбоос хуулагдлаа."
   },
   "md7af9f59201e": {
     "ja": "リンクを選択してコピーしてください。",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "เลือกลิงก์แล้วคัดลอก",
     "pt": "Selecione o link e copie-o.",
     "fr": "Sélectionnez le lien et copiez-le.",
-    ru: "Выделите ссылку и скопируйте её."
-
+    ru: "Выделите ссылку и скопируйте её.",
+    "mn": "Холбоосыг сонгоод хуулна уу."
   },
   "m7d6e05a03174": {
     "ja": "共有するには発行済みのPassportが必要です。",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "ต้องมี Passport ที่ออกแล้วจึงจะแชร์ได้",
     "pt": "É necessário ter um Passport emitido para compartilhar.",
     "fr": "Un Passport émis est nécessaire pour partager.",
-    ru: "Для обеспечения возможности совместного доступа необходимо выдать сертификат Passport."
-
+    ru: "Для обеспечения возможности совместного доступа необходимо выдать сертификат Passport.",
+    "mn": "Хуваалцахын өмнө олгогдсон Passport шаардлагатай."
   },
   "m87df351cb103": {
     "ja": "共有リンクを準備できませんでした。もう一度お試しください。",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "เตรียมลิงก์แชร์ไม่ได้ โปรดลองอีกครั้ง",
     "pt": "Não foi possível preparar um link de compartilhamento. Tente novamente.",
     "fr": "Impossible de préparer un lien de partage. Réessayez.",
-    ru: "Нам не удалось подготовить ссылку для общего доступа. Пожалуйста, попробуйте еще раз."
-
+    ru: "Нам не удалось подготовить ссылку для общего доступа. Пожалуйста, попробуйте еще раз.",
+    "mn": "Хуваалцах холбоос бэлтгэж чадсангүй. Дахин оролдоно уу."
   },
   "m5741c6b38269": {
     "ja": "共有リンク",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "ลิงก์แชร์",
     "pt": "Link de compartilhamento",
     "fr": "Lien de partage",
-    ru: "Поделиться ссылкой"
-
+    ru: "Поделиться ссылкой",
+    "mn": "Хуваалцах холбоос"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

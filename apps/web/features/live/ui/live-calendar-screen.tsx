@@ -8,7 +8,7 @@ import { participationCopy } from "@/i18n/catalogs/features__schedules__ui__part
 
 import { toContentLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__live__ui__live-calendar-screen";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import type { PhotoSet } from "@/features/media/domain/public-image";
 import { CalendarArt } from "@/components/fan-calendar/calendar-art";
 import { CalendarMonthArt, CalendarPhotoStack } from "@/components/fan-calendar/calendar-header-art";
@@ -92,7 +92,24 @@ const copy = {
     selectedEmpty: "선택한 날짜에 예정된 LIVE가 없어요.",
     platformLabel: "송출 플랫폼",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    title: localizedMessages.m486f168dcd98[translationLocale],
+    previous: localizedMessages.m0a9323ee46c9[translationLocale],
+    next: localizedMessages.m9b710f72e853[translationLocale],
+    catalog: localizedMessages.mb1a4776d6ee2[translationLocale],
+    weekdays: [localizedMessages.m685893a63fe6[translationLocale], localizedMessages.m3bd154b00927[translationLocale], localizedMessages.m542318d64eec[translationLocale], localizedMessages.mb418c318b813[translationLocale], localizedMessages.mf72661995d20[translationLocale], localizedMessages.mf94dddd16a20[translationLocale], localizedMessages.mc4ee8dfc230e[translationLocale]],
+    status: { scheduled: localizedMessages.mee5317aa60dd[translationLocale], live: localizedMessages.m3770e22e167f[translationLocale], ended: localizedMessages.m0863e3fb862e[translationLocale], cancelled: localizedMessages.me6581b1a04d9[translationLocale] },
+    empty: localizedMessages.m807eb1786841[translationLocale],
+    filteredEmpty: localizedMessages.m1af07149fa49[translationLocale],
+    filterTitle: localizedMessages.m11a4c16b4ecc[translationLocale],
+    filterHelp: localizedMessages.mc1e73dcb2b5e[translationLocale],
+    allCelebrities: localizedMessages.m52a11f9cd87b[translationLocale],
+    allSelected: localizedMessages.m6b17a82c5078[translationLocale],
+    selectedCount: (count: number) => translate(translationLocale, localizedMessages.me2cc4a258dab, "{0} selected", [count]),
+    selectedResult: (date: string, count: number) => translate(translationLocale, localizedMessages.m8f061c653bf4, "{0} · {1} LIVE {2}", [date, count, count === 1 ? "event" : "events"]),
+    selectedEmpty: localizedMessages.mae3506ec87af[translationLocale],
+    platformLabel: localizedMessages.md3391d70828f[translationLocale],
+  })); },
   en: {
     title: "LIVE calendar",
     previous: "Previous month",
@@ -161,7 +178,11 @@ const formatters = {
     day: new Intl.DateTimeFormat("ko-KR", { calendar: "gregory", year: "numeric", month: "long", day: "numeric", weekday: "short", timeZone: "Asia/Seoul" }),
     time: new Intl.DateTimeFormat("ko-KR", { calendar: "gregory", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }),
   },
-  get mn() { return this.en; },
+  mn: {
+    month: new Intl.DateTimeFormat("mn-MN", { calendar: "gregory", year: "numeric", month: "long", timeZone: "Asia/Seoul" }),
+    day: new Intl.DateTimeFormat("mn-MN", { calendar: "gregory", year: "numeric", month: "long", day: "numeric", weekday: "short", timeZone: "Asia/Seoul" }),
+    time: new Intl.DateTimeFormat("mn-MN", { calendar: "gregory", hour: "numeric", minute: "2-digit", timeZone: "Asia/Seoul" }),
+  },
   en: {
     month: new Intl.DateTimeFormat("en-US", { calendar: "gregory", year: "numeric", month: "long", timeZone: "Asia/Seoul" }),
     day: new Intl.DateTimeFormat("en-US", { calendar: "gregory", year: "numeric", month: "long", day: "numeric", weekday: "short", timeZone: "Asia/Seoul" }),

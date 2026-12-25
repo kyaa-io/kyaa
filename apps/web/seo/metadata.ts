@@ -212,7 +212,7 @@ export function creatorPageDescription(input: { summary: string; locale: "ko" | 
 /** Pages whose Mongolian version has its own text. Mongolian is a beta language: every other page shows the English text under
  * `?locale=mn`, which Google folds into the English address ("Redirect"/"Alternate page" in Search Console). Add a path here
  * when its Mongolian text lands; `metadata.test.ts` fails while this list and the page text disagree. */
-export const MONGOLIAN_TRANSLATED_PATHS: readonly string[] = [];
+export const MONGOLIAN_TRANSLATED_PATHS: readonly string[] = ["/guide", "/guide/jjinfan"];
 
 /** Languages a translated page offers to search: every app language, Mongolian only once the page is translated into it. */
 export function translatedPageLocales(path: string): readonly SeoLocale[] {

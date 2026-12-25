@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ไม่พบหน้านี้",
     "pt": "Não foi possível encontrar esta página.",
     "fr": "Cette page est introuvable.",
-    ru: "Мы не смогли найти эту страницу."
-
+    ru: "Мы не смогли найти эту страницу.",
+    "mn": "Энэ хуудас олдсонгүй."
   },
   "m585d6e37ac74": {
     "ja": "アドレスを確認するか、ホームに戻ってください。",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "ตรวจสอบที่อยู่หรือกลับไปที่หน้าแรก",
     "pt": "Confira o endereço ou volte para a página inicial.",
     "fr": "Vérifiez l’adresse ou revenez à la page d’accueil.",
-    ru: "Проверьте адрес или вернитесь на главную страницу."
-
+    ru: "Проверьте адрес или вернитесь на главную страницу.",
+    "mn": "Хаягаа шалгах эсвэл нүүр хуудас руу буцна уу."
   },
   "m8908f60f4cc3": {
     "ja": "ホームへ",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "ไปหน้าแรก",
     "pt": "Ir para o início",
     "fr": "Retour à l’accueil",
-    ru: "Иди домой"
-
+    ru: "Иди домой",
+    "mn": "Нүүр хуудас руу"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

@@ -11,8 +11,8 @@ export const messages = {
     "th": "คำถามของฉัน",
     "pt": "Minhas solicitações",
     "fr": "Mes demandes",
-    ru: "Мои запросы"
-
+    ru: "Мои запросы",
+    "mn": "Миний лавлагаа"
   },
   "m8178eceb771e": {
     "ja": "カスタマーサポート",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ฝ่ายบริการลูกค้า",
     "pt": "Atendimento ao cliente",
     "fr": "Service client",
-    ru: "Служба поддержки клиентов"
-
+    ru: "Служба поддержки клиентов",
+    "mn": "Хэрэглэгчийн дэмжлэг"
   },
   "m91454d57e957": {
     "ja": "受信したお問い合わせを確認し、お客様に返信します。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "ตรวจสอบคำถามที่เข้ามาและตอบลูกค้า",
     "pt": "Analise as solicitações recebidas e responda aos clientes.",
     "fr": "Consultez les demandes reçues et répondez aux clients.",
-    ru: "Рассматривать входящие запросы и отвечать клиентам."
-
+    ru: "Рассматривать входящие запросы и отвечать клиентам.",
+    "mn": "Ирсэн лавлагааг хянаж, хэрэглэгчдэд хариулна уу."
   },
   "mc1e4addd950f": {
     "ja": "新しいお問い合わせ",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "คำถามใหม่",
     "pt": "Nova solicitação",
     "fr": "Nouvelle demande",
-    ru: "Новое расследование"
-
+    ru: "Новое расследование",
+    "mn": "Шинэ лавлагаа"
   },
   "m96f8959e492c": {
     "ja": "キャンセル",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "ยกเลิก",
     "pt": "Cancelar",
     "fr": "Annuler",
-    ru: "Отмена"
-
+    ru: "Отмена",
+    "mn": "Цуцлах"
   },
   "mc2a618e2b761": {
     "ja": "件名",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "หัวข้อ",
     "pt": "Assunto",
     "fr": "Objet",
-    ru: "Предмет"
-
+    ru: "Предмет",
+    "mn": "Гарчиг"
   },
   "m9551dc675c34": {
     "ja": "お問い合わせ内容",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "คำถามของคุณ",
     "pt": "Sua solicitação",
     "fr": "Votre demande",
-    ru: "Ваш запрос"
-
+    ru: "Ваш запрос",
+    "mn": "Таны лавлагаа"
   },
   "m2cd2df0b659a": {
     "ja": "必要なサポートを簡潔に記入してください。",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "อธิบายสั้น ๆ ว่าต้องการความช่วยเหลืออะไร",
     "pt": "Descreva brevemente a ajuda de que precisa.",
     "fr": "Décrivez brièvement l’aide dont vous avez besoin.",
-    ru: "Кратко опишите, в чем вам нужна помощь."
-
+    ru: "Кратко опишите, в чем вам нужна помощь.",
+    "mn": "Ямар тусламж хэрэгтэйгээ товч тайлбарлана уу."
   },
   "md29152f8d25e": {
     "ja": "発生した状況を記入してください。パスワードや認証コードは送信しないでください。",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "อธิบายสิ่งที่เกิดขึ้น อย่าส่งรหัสผ่านหรือรหัสยืนยัน",
     "pt": "Descreva o que aconteceu. Não envie senhas nem códigos de verificação.",
     "fr": "Décrivez ce qui s’est passé. N’envoyez ni mot de passe ni code de vérification.",
-    ru: "Опишите произошедшее. Не отправляйте пароли или коды подтверждения."
-
+    ru: "Опишите произошедшее. Не отправляйте пароли или коды подтверждения.",
+    "mn": "Юу болсныг тайлбарлана уу. Нууц үг эсвэл баталгаажуулах кодыг бүү илгээгээрэй."
   },
   "m33f41210ef0d": {
     "ja": "お問い合わせを送信",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "ส่งคำถาม",
     "pt": "Enviar solicitação",
     "fr": "Envoyer la demande",
-    ru: "Отправить запрос"
-
+    ru: "Отправить запрос",
+    "mn": "Лавлагаа илгээх"
   },
   "mb058e6725686": {
     "ja": "メッセージ",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "ข้อความ",
     "pt": "Mensagem",
     "fr": "Message",
-    ru: "Сообщение"
-
+    ru: "Сообщение",
+    "mn": "Мессеж"
   },
   "m8af6d60ffea7": {
     "ja": "メッセージを送信",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ส่งข้อความ",
     "pt": "Enviar mensagem",
     "fr": "Envoyer le message",
-    ru: "Отправить сообщение"
-
+    ru: "Отправить сообщение",
+    "mn": "Мессеж илгээх"
   },
   "m851a2463814c": {
     "ja": "送信中…",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "กำลังส่ง…",
     "pt": "Enviando…",
     "fr": "Envoi…",
-    ru: "Отправка…"
-
+    ru: "Отправка…",
+    "mn": "Илгээж байна…"
   },
   "ma681df3f9a82": {
     "ja": "メッセージを送信しました。",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "ส่งข้อความแล้ว",
     "pt": "Mensagem enviada.",
     "fr": "Message envoyé.",
-    ru: "Сообщение отправлено."
-
+    ru: "Сообщение отправлено.",
+    "mn": "Мессеж илгээгдлээ."
   },
   "mc436c9c2e0be": {
     "ja": "お問い合わせを読み込み中…",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "กำลังโหลดคำถาม…",
     "pt": "Carregando solicitações…",
     "fr": "Chargement des demandes…",
-    ru: "Загрузка запросов…"
-
+    ru: "Загрузка запросов…",
+    "mn": "Лавлагааг ачаалж байна…"
   },
   "mf391cf197281": {
     "ja": "まだお問い合わせはありません。",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "คุณยังไม่ได้ส่งคำถาม",
     "pt": "Você ainda não enviou nenhuma solicitação.",
     "fr": "Vous n’avez encore envoyé aucune demande.",
-    ru: "Вы еще не отправляли никаких запросов."
-
+    ru: "Вы еще не отправляли никаких запросов.",
+    "mn": "Та лавлагаа хараахан илгээгээгүй байна."
   },
   "md83f57c86af9": {
     "ja": "該当するお問い合わせはありません。",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "ไม่พบคำถามที่ตรงกัน",
     "pt": "Nenhuma solicitação correspondente.",
     "fr": "Aucune demande correspondante.",
-    ru: "Соответствующих запросов не найдено."
-
+    ru: "Соответствующих запросов не найдено.",
+    "mn": "Тохирох лавлагаа алга."
   },
   "m27fa874c63d3": {
     "ja": "お問い合わせを読み込めませんでした。",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "โหลดคำถามไม่ได้",
     "pt": "Não foi possível carregar suas solicitações.",
     "fr": "Impossible de charger vos demandes.",
-    ru: "Нам не удалось загрузить ваши запросы."
-
+    ru: "Нам не удалось загрузить ваши запросы.",
+    "mn": "Таны лавлагааг ачаалж чадсангүй."
   },
   "mce01916ce4d0": {
     "ja": "もう一度試す",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "meb819817d99a": {
     "ja": "更新",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "รีเฟรช",
     "pt": "Atualizar",
     "fr": "Actualiser",
-    ru: "Обновить"
-
+    ru: "Обновить",
+    "mn": "Шинэчлэх"
   },
   "m58f18df9f129": {
     "ja": "更新を確認できませんでした。ページを更新してください。",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "ตรวจสอบข้อมูลล่าสุดไม่ได้ โปรดรีเฟรช",
     "pt": "Não foi possível verificar as atualizações. Atualize a página.",
     "fr": "Impossible de rechercher les mises à jour. Actualisez la page.",
-    ru: "Не удалось проверить наличие обновлений. Пожалуйста, обновите страницу."
-
+    ru: "Не удалось проверить наличие обновлений. Пожалуйста, обновите страницу.",
+    "mn": "Шинэчлэлтийг шалгаж чадсангүй. Хуудсыг шинэчилнэ үү."
   },
   "m540a46d58c0e": {
     "ja": "お問い合わせにはログインしてください。",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "ลงชื่อเข้าใช้เพื่อติดต่อเรา",
     "pt": "Entre para falar conosco.",
     "fr": "Connectez-vous pour nous contacter.",
-    ru: "Войдите в систему, чтобы связаться с нами."
-
+    ru: "Войдите в систему, чтобы связаться с нами.",
+    "mn": "Бидэнтэй холбогдохын тулд нэвтэрнэ үү."
   },
   "me204bcaba09f": {
     "ja": "お問い合わせと回答を安全に確認するにはログインしてください。",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "ลงชื่อเข้าใช้เพื่อดูคำถามและคำตอบอย่างปลอดภัย",
     "pt": "Entre para ver com segurança suas solicitações e nossas respostas.",
     "fr": "Connectez-vous pour consulter vos demandes et nos réponses en toute sécurité.",
-    ru: "Войдите в систему, чтобы безопасно просматривать ваши запросы и наши ответы."
-
+    ru: "Войдите в систему, чтобы безопасно просматривать ваши запросы и наши ответы.",
+    "mn": "Лавлагаа болон бидний хариуг аюулгүй харахын тулд нэвтэрнэ үү."
   },
   "m38fb3b0f129e": {
     "ja": "ログイン",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "ลงชื่อเข้าใช้",
     "pt": "Entrar",
     "fr": "Se connecter",
-    ru: "Войти"
-
+    ru: "Войти",
+    "mn": "Нэвтрэх"
   },
   "m8429f772c5c2": {
     "ja": "お問い合わせが見つかりません。",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "ไม่พบคำถาม",
     "pt": "Solicitação não encontrada.",
     "fr": "Demande introuvable.",
-    ru: "Запрос не найден."
-
+    ru: "Запрос не найден.",
+    "mn": "Лавлагаа олдсонгүй."
   },
   "m829ccd427752": {
     "ja": "すべてのお問い合わせ",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "คำถามทั้งหมด",
     "pt": "Todas as solicitações",
     "fr": "Toutes les demandes",
-    ru: "Все запросы"
-
+    ru: "Все запросы",
+    "mn": "Бүх лавлагаа"
   },
   "m3d59c78fc90a": {
     "ja": "すべて",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "ทั้งหมด",
     "pt": "Tudo",
     "fr": "Tout",
-    ru: "Все"
-
+    ru: "Все",
+    "mn": "Бүгд"
   },
   "m29afc9f09089": {
     "ja": "お問い合わせ状況",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "สถานะคำถาม",
     "pt": "Status da solicitação",
     "fr": "État de la demande",
-    ru: "Статус запроса"
-
+    ru: "Статус запроса",
+    "mn": "Лавлагааны төлөв"
   },
   "m4ba6f8a548a0": {
     "ja": "次のお問い合わせ",
@@ -375,8 +375,8 @@ export const messages = {
     "th": "คำถามถัดไป",
     "pt": "Próximas solicitações",
     "fr": "Demandes suivantes",
-    ru: "Следующие запросы"
-
+    ru: "Следующие запросы",
+    "mn": "Дараагийн лавлагаанууд"
   },
   "m0c0c6e71aa30": {
     "ja": "前のお問い合わせ",
@@ -388,8 +388,8 @@ export const messages = {
     "th": "คำถามก่อนหน้า",
     "pt": "Solicitações anteriores",
     "fr": "Demandes précédentes",
-    ru: "Предыдущие запросы"
-
+    ru: "Предыдущие запросы",
+    "mn": "Өмнөх лавлагаанууд"
   },
   "m4277e1c2976d": {
     "ja": "以前のメッセージを読み込む",
@@ -401,8 +401,8 @@ export const messages = {
     "th": "โหลดข้อความก่อนหน้า",
     "pt": "Carregar mensagens anteriores",
     "fr": "Charger les messages précédents",
-    ru: "Загрузить предыдущие сообщения"
-
+    ru: "Загрузить предыдущие сообщения",
+    "mn": "Өмнөх мессежүүдийг ачаалах"
   },
   "m2eb0209031b3": {
     "ja": "kyaaサポート",
@@ -414,8 +414,8 @@ export const messages = {
     "th": "ฝ่ายสนับสนุน kyaa",
     "pt": "Suporte da kyaa",
     "fr": "Assistance kyaa",
-    ru: "поддержка kyaa"
-
+    ru: "поддержка kyaa",
+    "mn": "kyaa дэмжлэг"
   },
   "m2eb4d983af76": {
     "ja": "あなた",
@@ -427,8 +427,8 @@ export const messages = {
     "th": "คุณ",
     "pt": "Você",
     "fr": "Vous",
-    ru: "Ты"
-
+    ru: "Ты",
+    "mn": "Та"
   },
   "m0ff4fee7be4b": {
     "ja": "お客様",
@@ -440,8 +440,8 @@ export const messages = {
     "th": "ลูกค้า",
     "pt": "Cliente",
     "fr": "Client",
-    ru: "Клиент"
-
+    ru: "Клиент",
+    "mn": "Хэрэглэгч"
   },
   "mc495541c4a57": {
     "ja": "解決済み",
@@ -453,8 +453,8 @@ export const messages = {
     "th": "แก้ไขแล้ว",
     "pt": "Resolvida",
     "fr": "Résolue",
-    ru: "Решено"
-
+    ru: "Решено",
+    "mn": "Шийдвэрлэгдсэн"
   },
   "m33df12f78c33": {
     "ja": "解決済みにする",
@@ -466,8 +466,8 @@ export const messages = {
     "th": "ทำเครื่องหมายว่าแก้ไขแล้ว",
     "pt": "Marcar como resolvida",
     "fr": "Marquer comme résolue",
-    ru: "Отметить как решенное"
-
+    ru: "Отметить как решенное",
+    "mn": "Шийдвэрлэгдсэн гэж тэмдэглэх"
   },
   "m42d924e6c1fd": {
     "ja": "処理中…",
@@ -479,8 +479,8 @@ export const messages = {
     "th": "กำลังแก้ไข…",
     "pt": "Resolvendo…",
     "fr": "Résolution…",
-    ru: "Решение…"
-
+    ru: "Решение…",
+    "mn": "Шийдвэрлэж байна…"
   },
   "md3ce54743576": {
     "ja": "このお問い合わせは解決済みです。引き続きサポートが必要な場合は、別のメッセージを送信してください。",
@@ -492,8 +492,8 @@ export const messages = {
     "th": "คำถามนี้ได้รับการแก้ไขแล้ว ส่งข้อความเพิ่มเติมหากยังต้องการความช่วยเหลือ",
     "pt": "Esta solicitação foi resolvida. Envie outra mensagem se ainda precisar de ajuda.",
     "fr": "Cette demande est résolue. Envoyez un autre message si vous avez encore besoin d’aide.",
-    ru: "Данный запрос решен. Отправьте еще одно сообщение, если вам все еще нужна помощь."
-
+    ru: "Данный запрос решен. Отправьте еще одно сообщение, если вам все еще нужна помощь.",
+    "mn": "Энэ лавлагаа шийдвэрлэгдсэн. Тусламж хэрэгтэй хэвээр бол өөр мессеж илгээнэ үү."
   },
   "m517556328d69": {
     "ja": "お問い合わせを解決済みにしました。",
@@ -505,8 +505,8 @@ export const messages = {
     "th": "ทำเครื่องหมายคำถามว่าแก้ไขแล้ว",
     "pt": "Solicitação marcada como resolvida.",
     "fr": "Demande marquée comme résolue.",
-    ru: "Запрос помечен как решенный."
-
+    ru: "Запрос помечен как решенный.",
+    "mn": "Лавлагааг шийдвэрлэгдсэн гэж тэмдэглэлээ."
   },
   "m7e0867d7a3b4": {
     "ja": "読み取り専用アクセスです。返信や解決済みへの変更にはオペレーター権限が必要です。",
@@ -518,8 +518,8 @@ export const messages = {
     "th": "คุณมีสิทธิ์อ่านอย่างเดียว ต้องมีบทบาทผู้ดำเนินงานจึงจะตอบและแก้ไขคำถามได้",
     "pt": "Você tem acesso somente para leitura. Para responder e resolver solicitações, é necessário ter a função de operador.",
     "fr": "Vous disposez d’un accès en lecture seule. Répondre aux demandes et les résoudre nécessite le rôle d’opérateur.",
-    ru: "У вас есть доступ только для чтения. Для ответа на запросы и их решения требуется роль оператора."
-
+    ru: "У вас есть доступ только для чтения. Для ответа на запросы и их решения требуется роль оператора.",
+    "mn": "Танд зөвхөн унших эрх байна. Хариулах болон шийдвэрлэхэд операторын эрх шаардлагатай."
   },
   "mb5f2aa6fedbf": {
     "ja": "件名を1～120文字で入力してください。",
@@ -531,8 +531,8 @@ export const messages = {
     "th": "กรอกหัวข้อ 1–120 อักขระ",
     "pt": "Digite um assunto de 1 a 120 caracteres.",
     "fr": "Saisissez un objet de 1 à 120 caractères.",
-    ru: "Введите тему длиной от 1 до 120 символов."
-
+    ru: "Введите тему длиной от 1 до 120 символов.",
+    "mn": "1–120 тэмдэгттэй гарчиг оруулна уу."
   },
   "m5bc487185fc4": {
     "ja": "メッセージを1～4,000文字で入力してください。",
@@ -544,8 +544,8 @@ export const messages = {
     "th": "กรอกข้อความ 1–4,000 อักขระ",
     "pt": "Digite uma mensagem de 1 a 4.000 caracteres.",
     "fr": "Saisissez un message de 1 à 4 000 caractères.",
-    ru: "Введите сообщение длиной от 1 до 4000 символов."
-
+    ru: "Введите сообщение длиной от 1 до 4000 символов.",
+    "mn": "1–4,000 тэмдэгттэй мессеж оруулна уу."
   },
   "me5d1f757d62d": {
     "ja": "配信を確認できませんでした。下書きはここに保存されています。もう一度お試しください。",
@@ -557,8 +557,8 @@ export const messages = {
     "th": "ยืนยันการส่งไม่ได้ แบบร่างถูกเก็บไว้ที่นี่ โปรดลองอีกครั้ง",
     "pt": "Não foi possível confirmar a entrega. Seu rascunho está salvo aqui. Tente novamente.",
     "fr": "Impossible de confirmer l’envoi. Votre brouillon est enregistré ici. Réessayez.",
-    ru: "Нам не удалось подтвердить доставку. Ваш черновик сохранен здесь. Пожалуйста, попробуйте еще раз."
-
+    ru: "Нам не удалось подтвердить доставку. Ваш черновик сохранен здесь. Пожалуйста, попробуйте еще раз.",
+    "mn": "Хүргэгдсэнийг баталгаажуулж чадсангүй. Таны ноорог энд хадгалагдсан. Дахин оролдоно уу."
   },
   "mdab458e06ffd": {
     "ja": "最近複数のお問い合わせを送信しています。しばらくしてからもう一度お試しください。",
@@ -570,8 +570,8 @@ export const messages = {
     "th": "คุณส่งคำถามหลายรายการเมื่อเร็ว ๆ นี้ โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Você enviou várias solicitações recentemente. Tente novamente em instantes.",
     "fr": "Vous avez envoyé plusieurs demandes récemment. Réessayez dans quelques instants.",
-    ru: "Вы недавно отправили несколько запросов. Пожалуйста, попробуйте еще раз чуть позже."
-
+    ru: "Вы недавно отправили несколько запросов. Пожалуйста, попробуйте еще раз чуть позже.",
+    "mn": "Та саяхан хэд хэдэн лавлагаа илгээсэн. Түр хүлээгээд дахин оролдоно уу."
   },
   "m73a3457075c3": {
     "ja": "メッセージを確認できませんでした。会話を更新してからもう一度お試しください。",
@@ -583,8 +583,8 @@ export const messages = {
     "th": "ยืนยันข้อความไม่ได้ รีเฟรชการสนทนาก่อนลองอีกครั้ง",
     "pt": "Não foi possível confirmar sua mensagem. Atualize a conversa antes de tentar novamente.",
     "fr": "Impossible de confirmer votre message. Actualisez la conversation avant de réessayer.",
-    ru: "Нам не удалось подтвердить ваше сообщение. Обновите страницу переписки, прежде чем повторить попытку."
-
+    ru: "Нам не удалось подтвердить ваше сообщение. Обновите страницу переписки, прежде чем повторить попытку.",
+    "mn": "Таны мессежийг баталгаажуулж чадсангүй. Дахин оролдохын өмнө яриаг шинэчилнэ үү."
   },
   "me2701109dbb0": {
     "ja": "新しいメッセージまたは状況の更新があります。解決済みにする前に最新の会話を確認してください。",
@@ -596,8 +596,8 @@ export const messages = {
     "th": "มีข้อความหรือสถานะใหม่ ตรวจสอบการสนทนาล่าสุดก่อนแก้ไข",
     "pt": "Há uma nova mensagem ou atualização de status. Analise a conversa mais recente antes de resolver.",
     "fr": "Un nouveau message ou changement d’état est disponible. Consultez la dernière conversation avant de résoudre la demande.",
-    ru: "Появилось новое сообщение или обновление статуса. Перед разрешением проблемы ознакомьтесь с последней перепиской."
-
+    ru: "Появилось новое сообщение или обновление статуса. Перед разрешением проблемы ознакомьтесь с последней перепиской.",
+    "mn": "Шинэ мессеж эсвэл төлвийн шинэчлэл байна. Шийдвэрлэхийн өмнө хамгийн сүүлийн яриаг хянана уу."
   },
   "m6bb4671da9e7": {
     "ja": "ログイン状況と、このお問い合わせへのアクセス権限を確認してください。",
@@ -609,8 +609,8 @@ export const messages = {
     "th": "ตรวจสอบสถานะลงชื่อเข้าใช้และสิทธิ์เข้าถึงคำถามนี้",
     "pt": "Verifique seu status de login e a permissão para acessar esta solicitação.",
     "fr": "Vérifiez votre connexion et votre autorisation d’accès à cette demande.",
-    ru: "Проверьте свой статус входа в систему и права доступа к этому запросу."
-
+    ru: "Проверьте свой статус входа в систему и права доступа к этому запросу.",
+    "mn": "Нэвтрэх төлөв болон энэ лавлагаанд хандах эрхээ шалгана уу."
   },
   "mcd91f2836692": {
     "ja": "受付済み",
@@ -622,8 +622,8 @@ export const messages = {
     "th": "ได้รับแล้ว",
     "pt": "Recebida",
     "fr": "Reçue",
-    ru: "Полученный"
-
+    ru: "Полученный",
+    "mn": "Хүлээн авсан"
   },
   "mc53e5aee1d4d": {
     "ja": "回答済み",
@@ -635,8 +635,8 @@ export const messages = {
     "th": "ตอบแล้ว",
     "pt": "Respondida",
     "fr": "Réponse envoyée",
-    ru: "Ответ получен"
-
+    ru: "Ответ получен",
+    "mn": "Хариулсан"
   },
   "mc4d1ee0d6464": {
     "ja": "解決済み",
@@ -648,7 +648,7 @@ export const messages = {
     "th": "แก้ไขแล้ว",
     "pt": "Resolvida",
     "fr": "Résolue",
-    ru: "Решено"
-
+    ru: "Решено",
+    "mn": "Шийдвэрлэгдсэн"
   }
 } satisfies Record<string, TranslatedMessage>;

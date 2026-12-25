@@ -2,8 +2,8 @@ import type { TranslatedMessage } from "../messages";
 import { splitMessages } from "../pack-registry";
 
 const messagesSource = {
-  "rafflesTickets": { "ja": "抽選券", "zh-Hans": "抽奖券", "zh-Hant": "抽獎券", "es": "Boletos", "id": "Tiket undian", "vi": "Vé bốc thăm", "th": "ตั๋วลุ้นรางวัล", "pt": "Cupons", "fr": "Tickets", "ru": "Билеты" },
-  "rafflesEmpty": { "ja": "応募できる特典はまだありません", "zh-Hans": "暂无进行中的礼物", "zh-Hant": "目前沒有進行中的禮物", "es": "No hay regalos en curso", "id": "Belum ada hadiah yang berjalan", "vi": "Chưa có quà tặng nào đang diễn ra", "th": "ยังไม่มีของขวัญที่เปิดอยู่", "pt": "Nenhum presente em andamento", "fr": "Aucun cadeau en cours", "ru": "Сейчас нет доступных подарков" },
+  "rafflesTickets": { "ja": "抽選券", "zh-Hans": "抽奖券", "zh-Hant": "抽獎券", "es": "Boletos", "id": "Tiket undian", "vi": "Vé bốc thăm", "th": "ตั๋วลุ้นรางวัล", "pt": "Cupons", "fr": "Tickets", "ru": "Билеты", "mn": "Тасалбар"},
+  "rafflesEmpty": { "ja": "応募できる特典はまだありません", "zh-Hans": "暂无进行中的礼物", "zh-Hant": "目前沒有進行中的禮物", "es": "No hay regalos en curso", "id": "Belum ada hadiah yang berjalan", "vi": "Chưa có quà tặng nào đang diễn ra", "th": "ยังไม่มีของขวัญที่เปิดอยู่", "pt": "Nenhum presente em andamento", "fr": "Aucun cadeau en cours", "ru": "Сейчас нет доступных подарков", "mn": "Одоогоор нээлттэй бэлэг алга"},
   "m95447c19c178": {
     "ja": "韓国内配送",
     "zh-Hans": "韩国境内配送",
@@ -14,8 +14,8 @@ const messagesSource = {
     "th": "จัดส่งในเกาหลี",
     "pt": "Entrega na Coreia",
     "fr": "Livraison en Corée",
-    ru: "Доставка по Корее"
-
+    ru: "Доставка по Корее",
+    "mn": "Солонгост хүргэнэ"
   },
   "m123ffb1b2a81": {
     "ja": "現地受取",
@@ -27,8 +27,8 @@ const messagesSource = {
     "th": "รับ ณ สถานที่",
     "pt": "Retirada no local",
     "fr": "Retrait sur place",
-    ru: "Самовывоз"
-
+    ru: "Самовывоз",
+    "mn": "Газар дээр нь авах"
   },
   "m97207a7315c8": {
     "ja": "デジタル提供",
@@ -40,8 +40,8 @@ const messagesSource = {
     "th": "จัดส่งแบบดิจิทัล",
     "pt": "Entrega digital",
     "fr": "Livraison numérique",
-    ru: "Цифровая доставка"
-
+    ru: "Цифровая доставка",
+    "mn": "Дижитал хүргэлт"
   },
   "md283ad213eb8": {
     "ja": "応募受付中",
@@ -53,8 +53,8 @@ const messagesSource = {
     "th": "เปิดรับ",
     "pt": "Aberto",
     "fr": "Ouvert",
-    ru: "Открыть"
-
+    ru: "Открыть",
+    "mn": "Нээлттэй"
   },
   "m0dfd93801daf": {
     "ja": "近日開始",
@@ -66,8 +66,8 @@ const messagesSource = {
     "th": "เร็ว ๆ นี้",
     "pt": "Em breve",
     "fr": "Bientôt",
-    ru: "Вскоре"
-
+    ru: "Вскоре",
+    "mn": "Удахгүй"
   },
   "ma77aabcf1afe": {
     "ja": "終了",
@@ -79,8 +79,8 @@ const messagesSource = {
     "th": "ปิดรับแล้ว",
     "pt": "Encerrado",
     "fr": "Clos",
-    ru: "Закрыто"
-
+    ru: "Закрыто",
+    "mn": "Хаагдсан"
   },
   "me1193de23b14": {
     "ja": "中止",
@@ -92,8 +92,8 @@ const messagesSource = {
     "th": "ยกเลิกแล้ว",
     "pt": "Cancelada",
     "fr": "Annulé",
-    ru: "Отменено"
-
+    ru: "Отменено",
+    "mn": "Цуцлагдсан"
   },
   "mef504cc2ceef": {
     "ja": "{0}の特典",
@@ -105,8 +105,8 @@ const messagesSource = {
     "th": "ของขวัญของ {0}",
     "pt": "Presentes de {0}",
     "fr": "Cadeaux de {0}",
-    ru: "Подарки {0}"
-
+    ru: "Подарки {0}",
+    "mn": "{0}-ийн бэлгүүд"
   },
   "mb1ee4d81fde9": {
     "ja": "{0}のファンページ",
@@ -118,8 +118,8 @@ const messagesSource = {
     "th": "หน้าแฟนคลับ {0}",
     "pt": "Página de fãs de {0}",
     "fr": "Page de fans de {0}",
-    ru: "Фан-страница {0}"
-
+    ru: "Фан-страница {0}",
+    "mn": "{0}-ийн фэн хуудас"
   },
   "m2fb53d0c038f": {
     "ja": "どの特典を選びますか？",
@@ -131,8 +131,8 @@ const messagesSource = {
     "th": "คุณจะเลือกของขวัญชิ้นไหน",
     "pt": "Qual presente você escolherá?",
     "fr": "Quel cadeau choisirez-vous ?",
-    ru: "Какой подарок вы выберете?"
-
+    ru: "Какой подарок вы выберете?",
+    "mn": "Аль бэлгийг сонгох вэ?"
   },
   "mdd9dfa5217b5": {
     "ja": "抽選券",
@@ -144,8 +144,8 @@ const messagesSource = {
     "th": "สิทธิ์ลุ้นรางวัล",
     "pt": "bilhetes",
     "fr": "tickets",
-    ru: "билеты"
-
+    ru: "билеты",
+    "mn": "тасалбар"
   },
   "m7d4eef12b8d3": {
     "ja": "ログインして確認",
@@ -157,8 +157,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบเพื่อตรวจสอบ",
     "pt": "Entre para conferir",
     "fr": "Connectez-vous pour consulter",
-    ru: "Войдите в систему, чтобы проверить"
-
+    ru: "Войдите в систему, чтобы проверить",
+    "mn": "Шалгахын тулд нэвтрэх"
   },
   "md731effad5fb": {
     "ja": "抽選券を集める",
@@ -170,8 +170,8 @@ const messagesSource = {
     "th": "สะสมสิทธิ์ลุ้นรางวัล",
     "pt": "Coletar bilhetes",
     "fr": "Obtenir des tickets",
-    ru: "Соберите билеты"
-
+    ru: "Соберите билеты",
+    "mn": "Тасалбар цуглуулах"
   },
   "m9e1af3728e2f": {
     "ja": "抽選券を確認中です。",
@@ -183,8 +183,8 @@ const messagesSource = {
     "th": "กำลังตรวจสอบสิทธิ์ของคุณ",
     "pt": "Verificando seus bilhetes.",
     "fr": "Vérification de vos tickets.",
-    ru: "Проверяем ваши билеты."
-
+    ru: "Проверяем ваши билеты.",
+    "mn": "Таны тасалбарыг шалгаж байна."
   },
   "mc486fbb64dec": {
     "ja": "抽選券を読み込めませんでした。",
@@ -196,8 +196,8 @@ const messagesSource = {
     "th": "โหลดสิทธิ์ของคุณไม่ได้",
     "pt": "Não foi possível carregar seus bilhetes.",
     "fr": "Impossible de charger vos tickets.",
-    ru: "Нам не удалось загрузить ваши билеты."
-
+    ru: "Нам не удалось загрузить ваши билеты.",
+    "mn": "Таны тасалбарыг ачаалж чадсангүй."
   },
   "m04155d1d3e60": {
     "ja": "もう一度試す",
@@ -209,8 +209,8 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m35acb8fe6f7a": {
     "ja": "応募する特典",
@@ -222,8 +222,8 @@ const messagesSource = {
     "th": "ของขวัญที่เข้าร่วมลุ้นได้",
     "pt": "Presentes disponíveis para sorteio",
     "fr": "Cadeaux à tenter de gagner",
-    ru: "Призы для участия в розыгрыше"
-
+    ru: "Призы для участия в розыгрыше",
+    "mn": "Оролцох бэлгүүд"
   },
   "mc13c378ef7c5": {
     "ja": "新しい特典を準備中です。",
@@ -235,8 +235,8 @@ const messagesSource = {
     "th": "ของขวัญใหม่กำลังจะมา",
     "pt": "Novos presentes estão a caminho.",
     "fr": "De nouveaux cadeaux arrivent.",
-    ru: "Новые подарки уже в пути."
-
+    ru: "Новые подарки уже в пути.",
+    "mn": "Шинэ бэлгүүд удахгүй гарна."
   },
   "m6ad6cdce1138": {
     "ja": "当選者{0}名",
@@ -248,8 +248,8 @@ const messagesSource = {
     "th": "ผู้ชนะ {0} คน",
     "pt": "{0} vencedores",
     "fr": "{0} gagnants",
-    ru: "Победители {0}"
-
+    ru: "Победители {0}",
+    "mn": "{0} ялагч"
   },
   "mead162d00b45": {
     "ja": "終了",
@@ -261,8 +261,8 @@ const messagesSource = {
     "th": "ปิดรับ",
     "pt": "Encerra",
     "fr": "Clôture",
-    ru: "Закрывает"
-
+    ru: "Закрывает",
+    "mn": "Хаагдах"
   },
   "m619d34288a27": {
     "ja": "応募履歴",
@@ -274,8 +274,8 @@ const messagesSource = {
     "th": "รายการที่ฉันเข้าร่วม",
     "pt": "Minhas inscrições",
     "fr": "Mes participations",
-    ru: "Мои записи"
-
+    ru: "Мои записи",
+    "mn": "Миний оролцоо"
   },
   "m703a18eb6077": {
     "ja": "特典を見て応募",
@@ -287,8 +287,8 @@ const messagesSource = {
     "th": "ดูของขวัญและเข้าร่วม",
     "pt": "Ver presente e participar",
     "fr": "Voir le cadeau et participer",
-    ru: "Посмотреть подарок и принять участие"
-
+    ru: "Посмотреть подарок и принять участие",
+    "mn": "Бэлгийг үзэж оролцох"
   },
   "mcd57c1a36622": {
     "ja": "詳細を見る",
@@ -300,8 +300,8 @@ const messagesSource = {
     "th": "ดูรายละเอียด",
     "pt": "Ver detalhes",
     "fr": "Voir les détails",
-    ru: "Просмотреть подробности"
-
+    ru: "Просмотреть подробности",
+    "mn": "Дэлгэрэнгүйг үзэх"
   },
   "m10d20a8e8ddf": {
     "ja": "当選者数",
@@ -313,8 +313,8 @@ const messagesSource = {
     "th": "ผู้ชนะ",
     "pt": "Vencedores",
     "fr": "Gagnants",
-    ru: "Победители"
-
+    ru: "Победители",
+    "mn": "Ялагчид"
   },
   "mf485736216cc": {
     "ja": "応募締切",
@@ -326,8 +326,8 @@ const messagesSource = {
     "th": "กำหนดปิดรับ",
     "pt": "Prazo de inscrição",
     "fr": "Date limite de participation",
-    ru: "Срок подачи заявок"
-
+    ru: "Срок подачи заявок",
+    "mn": "Оролцох сүүлийн хугацаа"
   },
   "ma2ac471e904e": {
     "ja": "受け取り方法",
@@ -339,8 +339,8 @@ const messagesSource = {
     "th": "การจัดส่ง",
     "pt": "Entrega",
     "fr": "Remise",
-    ru: "Доставка"
-
+    ru: "Доставка",
+    "mn": "Хүргэлт"
   },
   "m501ff4c3fb67": {
     "ja": "受取期限",
@@ -352,8 +352,8 @@ const messagesSource = {
     "th": "รับภายใน",
     "pt": "Retirar até",
     "fr": "Date limite de retrait",
-    ru: "Забрать по"
-
+    ru: "Забрать по",
+    "mn": "Авах сүүлийн хугацаа"
   },
   "m8c95093143d9": {
     "ja": "抽選関連リンク",
@@ -365,8 +365,8 @@ const messagesSource = {
     "th": "ลิงก์การจับรางวัล",
     "pt": "Links de sorteios",
     "fr": "Liens des tirages au sort",
-    ru: "Ссылки на лотерею"
-
+    ru: "Ссылки на лотерею",
+    "mn": "Сугалааны холбоосууд"
   },
   "ma5e3137312c2": {
     "ja": "{0}のファン活動を見てみましょう。",
@@ -378,8 +378,8 @@ const messagesSource = {
     "th": "สำรวจกิจกรรมแฟนคลับของ {0}",
     "pt": "Explore as atividades de fã de {0}.",
     "fr": "Découvrez les activités de fans de {0}.",
-    ru: "Ознакомьтесь с деятельностью {0} среди поклонников."
-
+    ru: "Ознакомьтесь с деятельностью {0} среди поклонников.",
+    "mn": "{0}-ийн фэн идэвхүүдийг үзээрэй."
   },
   "mea3197a6c4b9": {
     "ja": "抽選の応募履歴",
@@ -391,8 +391,8 @@ const messagesSource = {
     "th": "รายการจับรางวัลที่ฉันเข้าร่วม",
     "pt": "Minhas inscrições em sorteios",
     "fr": "Mes participations aux tirages au sort",
-    ru: "Мои лотерейные билеты"
-
+    ru: "Мои лотерейные билеты",
+    "mn": "Миний сугалааны оролцоо"
   },
   "mad649e30a3ba": {
     "ja": "応募した特典と結果を確認できます。",
@@ -404,8 +404,8 @@ const messagesSource = {
     "th": "ตรวจสอบของขวัญที่คุณเข้าร่วมลุ้นและผลรางวัล",
     "pt": "Confira os presentes em que se inscreveu e seus resultados.",
     "fr": "Consultez les cadeaux pour lesquels vous avez participé et vos résultats.",
-    ru: "Проверьте, на какие подарки вы участвовали и каковы результаты."
-
+    ru: "Проверьте, на какие подарки вы участвовали и каковы результаты.",
+    "mn": "Оролцсон бэлгүүд болон үр дүнгээ шалгана уу."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

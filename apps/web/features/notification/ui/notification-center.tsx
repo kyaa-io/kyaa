@@ -12,7 +12,7 @@ import { toContentLocale } from "@/i18n/locales";
 import { eventReviewText } from "../event-review-copy";
 import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__notification__ui__notification-center";
-import { additionalLocales } from "@/i18n/messages";
+import { additionalLocales, mongolianOrEnglish } from "@/i18n/messages";
 import { usePageLocale } from "@/components/locale-provider";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "../../../components/fan-ui/hover-prefetch-link";
@@ -60,7 +60,16 @@ const copy = {
     upcoming: "다가오는 LIVE 보기", settings: "알림 설정 열기", read: "읽음", unread: "읽지 않음", readLabel: "읽은 알림", unreadLabel: "읽지 않은 알림",
     summary: "알림 요약", unreadSummary: "읽지 않은 알림", notifications: "개", browser: "브라우저 알림", choose: "선택 필요",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    title: localizedMessages.m0ce955712d28[translationLocale], all: localizedMessages.mafbd37836ffe[translationLocale], readingAll: localizedMessages.m34565e48b2b1[translationLocale],
+    empty: localizedMessages.maafa0b4fa930[translationLocale], today: localizedMessages.mb74b6fc18430[translationLocale], previous: localizedMessages.m96f267992aca[translationLocale],
+    enable: localizedMessages.m151f36b9f2ce[translationLocale], enabling: localizedMessages.m1104d490cfc4[translationLocale], enabled: localizedMessages.md7bd4e99fe18[translationLocale], permission: localizedMessages.meab304c085e0[translationLocale],
+    subscribed: localizedMessages.m9ca4125ddd98[translationLocale], denied: localizedMessages.m29358063ccfb[translationLocale], unsupported: localizedMessages.m56f488cb0908[translationLocale], failed: localizedMessages.mede544d7b169[translationLocale],
+    readAllFailed: localizedMessages.m41d314b7affd[translationLocale], readFailed: localizedMessages.m7c3fdceca820[translationLocale], continueToNotification: localizedMessages.m333948906d83[translationLocale], signIn: localizedMessages.m765c2ab5d16d[translationLocale], 
+    google: localizedMessages.m2615b4ad9ca5[translationLocale], retry: localizedMessages.m350d86b1a577[translationLocale], load: localizedMessages.m5c06daa850a1[translationLocale], loadError: localizedMessages.md8e8eebe2936[translationLocale], loadErrorHelp: localizedMessages.mb0cd1fafd814[translationLocale],
+    upcoming: localizedMessages.m4841af4dca97[translationLocale], settings: localizedMessages.mae16c506a010[translationLocale], read: localizedMessages.mcac3b1390d50[translationLocale], unread: localizedMessages.mc77726e05eaf[translationLocale], readLabel: localizedMessages.m5471bf002659[translationLocale], unreadLabel: localizedMessages.m8600684fcd79[translationLocale],
+    summary: localizedMessages.m4633173083a2[translationLocale], unreadSummary: localizedMessages.m2bf19d8e6d6f[translationLocale], notifications: "", browser: localizedMessages.mdbf91260c2e9[translationLocale], choose: localizedMessages.medcfd408c0b8[translationLocale],
+  })); },
   en: {
     title: "Notifications", all: "Mark all as read", readingAll: "Marking all as read…",
     empty: "No notifications yet.", today: "Today", previous: "Earlier notifications",

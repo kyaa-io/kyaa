@@ -11,8 +11,8 @@ export const messages = {
     "th": "การยืนยันแฟนคลับ",
     "pt": "Verificação de fã",
     "fr": "Vérification de fan",
-    ru: "Проверка фанатов"
-
+    ru: "Проверка фанатов",
+    "mn": "Фэн баталгаажуулалт"
   },
   "m2bddd66cf984": {
     "ja": "認証",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ยืนยัน",
     "pt": "VERIFICADO",
     "fr": "VÉRIFIÉ",
-    ru: "ПОДТВЕРДИТЬ"
-
+    ru: "ПОДТВЕРДИТЬ",
+    "mn": "БАТАЛГААЖУУЛАХ"
   },
   "m7b7c90f28fee": {
     "ja": "LIVE予約",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "จอง LIVE",
     "pt": "Reserva de LIVE",
     "fr": "Réservation de LIVE",
-    ru: "Бронирование в режиме реального времени"
-
+    ru: "Бронирование в режиме реального времени",
+    "mn": "LIVE захиалга"
   },
   "m69b01836073b": {
     "ja": "予約",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "จอง",
     "pt": "RESERVADO",
     "fr": "RÉSERVÉ",
-    ru: "ЗАБРОНИРОВАТЬ"
-
+    ru: "ЗАБРОНИРОВАТЬ",
+    "mn": "ЗАХИАЛАХ"
   },
   "m6dd9defca075": {
     "ja": "LIVE出席",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "เข้าร่วม LIVE",
     "pt": "Presença no LIVE",
     "fr": "Présence au LIVE",
-    ru: "Посещаемость в режиме реального времени"
-
+    ru: "Посещаемость в режиме реального времени",
+    "mn": "LIVE ирц"
   },
   "ma6c0372c5682": {
     "ja": "出席",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "เข้าร่วม",
     "pt": "PRESENTE",
     "fr": "PRÉSENT",
-    ru: "ОТМЕТИТЬ ПОСЕЩЕНИЕ"
-
+    ru: "ОТМЕТИТЬ ПОСЕЩЕНИЕ",
+    "mn": "ИРЦ"
   },
   "mf4698d9889c0": {
     "ja": "アンケート",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "แบบสำรวจ",
     "pt": "Pesquisa",
     "fr": "Questionnaire",
-    ru: "Опрос"
-
+    ru: "Опрос",
+    "mn": "Судалгаа"
   },
   "m7606d201a86b": {
     "ja": "アンケート",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "แบบสำรวจ",
     "pt": "PESQUISA",
     "fr": "AVIS",
-    ru: "ОПРОС"
-
+    ru: "ОПРОС",
+    "mn": "СУДАЛГАА"
   },
   "m3647db038a98": {
     "ja": "メンバーシップ認証",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "ยืนยันสมาชิก",
     "pt": "Verificação de assinatura",
     "fr": "Vérification d’abonnement",
-    ru: "Подтверждение членства"
-
+    ru: "Подтверждение членства",
+    "mn": "Гишүүнчлэлийн баталгаажуулалт"
   },
   "m2a7e9201753e": {
     "ja": "メンバー",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "สมาชิก",
     "pt": "MEMBRO",
     "fr": "MEMBRE",
-    ru: "УЧАСТНИК"
-
+    ru: "УЧАСТНИК",
+    "mn": "ГИШҮҮН"
   },
   "m860246902e14": {
     "ja": "ブロンズ",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "บรอนซ์",
     "pt": "Bronze",
     "fr": "Bronze",
-    ru: "Бронза"
-
+    ru: "Бронза",
+    "mn": "Хүрэл"
   },
   "mc0892217f397": {
     "ja": "シルバー",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ซิลเวอร์",
     "pt": "Prata",
     "fr": "Argent",
-    ru: "Серебро"
-
+    ru: "Серебро",
+    "mn": "Мөнгө"
   },
   "me12a6f61ff09": {
     "ja": "ゴールド",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "โกลด์",
     "pt": "Ouro",
     "fr": "Or",
-    ru: "Золото"
-
+    ru: "Золото",
+    "mn": "Алт"
   },
   "me2f02b0acb25": {
     "ja": "プラチナ",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "แพลทินัม",
     "pt": "Platina",
     "fr": "Platine",
-    ru: "Платина"
-
+    ru: "Платина",
+    "mn": "Цагаан алт"
   },
   "mcc8c85f578b9": {
     "ja": "ダイヤモンド",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "ไดมอนด์",
     "pt": "Diamante",
     "fr": "Diamant",
-    ru: "Бриллиант"
-
+    ru: "Бриллиант",
+    "mn": "Очир эрдэнэ"
   },
   "m3900c3c60003": {
     "ja": "発行待ち",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "รอออก",
     "pt": "Emissão na fila",
     "fr": "Émission en attente",
-    ru: "Выдача поставлена в очередь"
-
+    ru: "Выдача поставлена в очередь",
+    "mn": "Олголт дараалалд орсон"
   },
   "m960398fe947c": {
     "ja": "発行中",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "กำลังออก",
     "pt": "Emitindo",
     "fr": "Émission en cours",
-    ru: "Выпуск"
-
+    ru: "Выпуск",
+    "mn": "Олгож байна"
   },
   "mb3ae54b62c6b": {
     "ja": "発行を再試行中",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "กำลังลองออกอีกครั้ง",
     "pt": "Tentando emitir novamente",
     "fr": "Nouvelle tentative d’émission",
-    ru: "Повторная попытка отправки"
-
+    ru: "Повторная попытка отправки",
+    "mn": "Олголтыг дахин оролдож байна"
   },
   "mf578f89ce4d5": {
     "ja": "発行状態の確認が必要",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "ต้องตรวจสอบการออก",
     "pt": "A emissão precisa de atenção",
     "fr": "Émission à vérifier",
-    ru: "Выпуск требует внимания"
-
+    ru: "Выпуск требует внимания",
+    "mn": "Олголтод анхаарал хэрэгтэй"
   },
   "m02dc46521d60": {
     "ja": "発行完了",
@@ -258,7 +258,7 @@ export const messages = {
     "th": "ออกแล้ว",
     "pt": "Emitido",
     "fr": "Émis",
-    ru: "Изданный"
-
+    ru: "Изданный",
+    "mn": "Олгосон"
   }
 } satisfies Record<string, TranslatedMessage>;

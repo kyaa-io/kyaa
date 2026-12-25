@@ -11,8 +11,8 @@ export const messages = {
     "th": "รูปโปรไฟล์",
     "pt": "Imagem de perfil",
     "fr": "Image de profil",
-    ru: "Изображение профиля"
-
+    ru: "Изображение профиля",
+    "mn": "Профайл зураг"
   },
   "mf5668a0d0d7e": {
     "ja": "変更",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "เปลี่ยน",
     "pt": "Alterar",
     "fr": "Modifier",
-    ru: "Изменять"
-
+    ru: "Изменять",
+    "mn": "Солих"
   },
   "mc0a72b791ca7": {
     "ja": "プロフィール画像を読み込んでいます",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "กำลังโหลดรูปโปรไฟล์",
     "pt": "Carregando imagem de perfil",
     "fr": "Chargement de l’image de profil",
-    ru: "Загрузка изображения профиля"
-
+    ru: "Загрузка изображения профиля",
+    "mn": "Профайл зургийг ачаалж байна"
   },
   "ma2a11b756dde": {
     "ja": "プロフィール画像を読み込めませんでした。",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "ไม่สามารถโหลดรูปโปรไฟล์ของคุณได้",
     "pt": "Não foi possível carregar sua imagem de perfil.",
     "fr": "Impossible de charger votre image de profil.",
-    ru: "Нам не удалось загрузить изображение вашего профиля."
-
+    ru: "Нам не удалось загрузить изображение вашего профиля.",
+    "mn": "Таны профайл зургийг ачаалж чадсангүй."
   },
   "mefda601e510c": {
     "ja": "もう一度試す",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "mc7dbb88dc4f6": {
     "ja": "プロフィール画像を変更",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "เปลี่ยนรูปโปรไฟล์",
     "pt": "Alterar imagem de perfil",
     "fr": "Modifier l’image de profil",
-    ru: "Изменить изображение профиля"
-
+    ru: "Изменить изображение профиля",
+    "mn": "Профайл зургийг солих"
   },
   "m085c2481c501": {
     "ja": "キャラクターを選択",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "เลือกตัวละคร",
     "pt": "Escolher um personagem",
     "fr": "Choisir un personnage",
-    ru: "Выберите персонажа"
-
+    ru: "Выберите персонажа",
+    "mn": "Дүр сонгох"
   },
   "mbf03c5774c0e": {
     "ja": "写真をアップロード",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "อัปโหลดรูป",
     "pt": "Enviar foto",
     "fr": "Importer une photo",
-    ru: "Загрузить фото"
-
+    ru: "Загрузить фото",
+    "mn": "Зураг оруулах"
   },
   "mbf70b24ab9c6": {
     "ja": "別の写真を選択",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "เลือกรูปอื่น",
     "pt": "Escolher outra foto",
     "fr": "Choisir une autre photo",
-    ru: "Выберите другую фотографию"
-
+    ru: "Выберите другую фотографию",
+    "mn": "Өөр зураг сонгох"
   },
   "mf8b9d453147f": {
     "ja": "写真を調整",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "ปรับรูป",
     "pt": "Ajustar foto",
     "fr": "Ajuster la photo",
-    ru: "Отредактировать фото"
-
+    ru: "Отредактировать фото",
+    "mn": "Зургийг тохируулах"
   },
   "m93fbd1a0efee": {
     "ja": "ズーム",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "ซูม",
     "pt": "Zoom",
     "fr": "Zoom",
-    ru: "Зум"
-
+    ru: "Зум",
+    "mn": "Томруулах"
   },
   "md21e28ce2c11": {
     "ja": "写真を削除",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ลบรูป",
     "pt": "Excluir foto",
     "fr": "Supprimer la photo",
-    ru: "Удалить фото"
-
+    ru: "Удалить фото",
+    "mn": "Зургийг устгах"
   },
   "m5d23bfb51d06": {
     "ja": "キャンセル",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "ยกเลิก",
     "pt": "Cancelar",
     "fr": "Annuler",
-    ru: "Отмена"
-
+    ru: "Отмена",
+    "mn": "Цуцлах"
   },
   "mb6b86335e242": {
     "ja": "保存",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "บันทึก",
     "pt": "Salvar",
     "fr": "Enregistrer",
-    ru: "Сохранить"
-
+    ru: "Сохранить",
+    "mn": "Хадгалах"
   },
   "m6c9e2b1faf05": {
     "ja": "保存中…",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "กำลังบันทึก…",
     "pt": "Salvando…",
     "fr": "Enregistrement…",
-    ru: "Сохранение…"
-
+    ru: "Сохранение…",
+    "mn": "Хадгалж байна…"
   },
   "m4701885c0220": {
     "ja": "JPEG、PNG、またはWebPファイルを選択してください。",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "เลือกไฟล์ JPEG, PNG หรือ WebP",
     "pt": "Escolha um arquivo JPEG, PNG ou WebP.",
     "fr": "Choisissez un fichier JPEG, PNG ou WebP.",
-    ru: "Выберите файл в формате JPEG, PNG или WebP."
-
+    ru: "Выберите файл в формате JPEG, PNG или WebP.",
+    "mn": "JPEG, PNG эсвэл WebP файл сонгоно уу."
   },
   "m6d24050efd2b": {
     "ja": "4MB以下の写真を選択してください。",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "เลือกรูปที่มีขนาดไม่เกิน 4MB",
     "pt": "Escolha uma foto de até 4 MB.",
     "fr": "Choisissez une photo de 4 Mo maximum.",
-    ru: "Выберите фотографию размером до 4 МБ."
-
+    ru: "Выберите фотографию размером до 4 МБ.",
+    "mn": "4MB хүртэлх зураг сонгоно уу."
   },
   "m5b278d06f58d": {
     "ja": "写真を開けませんでした。別のファイルを選択してください。",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "ไม่สามารถเปิดรูปนั้นได้ โปรดเลือกไฟล์อื่น",
     "pt": "Não foi possível abrir essa foto. Escolha outro arquivo.",
     "fr": "Impossible d’ouvrir cette photo. Choisissez un autre fichier.",
-    ru: "Нам не удалось открыть это фото. Выберите другой файл."
-
+    ru: "Нам не удалось открыть это фото. Выберите другой файл.",
+    "mn": "Тэр зургийг нээж чадсангүй. Өөр файл сонгоно уу."
   },
   "m147c3dfbee5c": {
     "ja": "保存できませんでした。選択内容は保持されています。もう一度お試しください。",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "ไม่สามารถบันทึกได้ ตัวเลือกของคุณยังอยู่ โปรดลองอีกครั้ง",
     "pt": "Não foi possível salvar. Sua seleção continua aqui; tente novamente.",
     "fr": "Impossible d’enregistrer. Votre sélection est toujours présente, réessayez.",
-    ru: "Нам не удалось сохранить ваш выбор. Вы всё ещё здесь, поэтому попробуйте ещё раз."
-
+    ru: "Нам не удалось сохранить ваш выбор. Вы всё ещё здесь, поэтому попробуйте ещё раз.",
+    "mn": "Хадгалж чадсангүй. Таны сонголт хэвээр байгаа тул дахин оролдоно уу."
   },
   "m743d53c50441": {
     "ja": "プロフィール画像が別の場所で変更されました。最新の状態を確認してから、もう一度保存してください。",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "รูปโปรไฟล์ของคุณถูกเปลี่ยนจากที่อื่น โปรดตรวจสอบเวอร์ชันล่าสุดแล้วบันทึกอีกครั้ง",
     "pt": "Sua imagem de perfil foi alterada em outro lugar. Confira a versão mais recente e salve novamente.",
     "fr": "Votre image de profil a été modifiée ailleurs. Vérifiez la dernière version, puis enregistrez à nouveau.",
-    ru: "Ваше изображение профиля изменилось в другом месте. Проверьте последнюю версию, затем сохраните её."
-
+    ru: "Ваше изображение профиля изменилось в другом месте. Проверьте последнюю версию, затем сохраните её.",
+    "mn": "Таны профайл зураг өөр газар өөрчлөгдсөн байна. Хамгийн сүүлийн хувилбарыг шалгаад дахин хадгална уу."
   },
   "m054dc609c4b0": {
     "ja": "最新の状態を読み込めませんでした。接続を確認して、もう一度読み込んでください。",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "ไม่สามารถโหลดเวอร์ชันล่าสุดได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "pt": "Não foi possível carregar a versão mais recente. Confira sua conexão e tente novamente.",
     "fr": "Impossible de charger la dernière version. Vérifiez votre connexion et réessayez.",
-    ru: "Нам не удалось загрузить последнюю версию. Проверьте подключение к интернету и попробуйте снова."
-
+    ru: "Нам не удалось загрузить последнюю версию. Проверьте подключение к интернету и попробуйте снова.",
+    "mn": "Хамгийн сүүлийн хувилбарыг ачаалж чадсангүй. Холболтоо шалгаад дахин оролдоно уу."
   },
   "m7cf9d84c29a7": {
     "ja": "最新の状態を再読み込み",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "โหลดเวอร์ชันล่าสุดอีกครั้ง",
     "pt": "Recarregar versão mais recente",
     "fr": "Recharger la dernière version",
-    ru: "Перезагрузите последнюю версию"
-
+    ru: "Перезагрузите последнюю версию",
+    "mn": "Сүүлийн хувилбарыг дахин ачаалах"
   },
   "m757950f98cf8": {
     "ja": "調整中のプロフィール写真",
@@ -297,7 +297,7 @@ export const messages = {
     "th": "กำลังปรับรูปโปรไฟล์",
     "pt": "Foto de perfil sendo ajustada",
     "fr": "Photo de profil en cours d’ajustement",
-    ru: "Фотография профиля корректируется."
-
+    ru: "Фотография профиля корректируется.",
+    "mn": "Тохируулж буй профайл зураг"
   }
 } satisfies Record<string, TranslatedMessage>;

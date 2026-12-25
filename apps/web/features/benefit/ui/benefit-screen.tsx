@@ -5,7 +5,7 @@ import { TranslatedText } from "@/features/content-safety/ui/use-automatic-trans
 import { toContentLocale } from "@/i18n/locales";
 import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__benefit__ui__benefit-screen";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { getSessionStorage } from "@/features/reliability/client/session-storage";
 
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
@@ -175,7 +175,92 @@ const copy = {
     notFound: "공개된 혜택을 찾을 수 없어요.",
     locale: "KO / EN",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    nav: [localizedMessages.mc479fe23637d[translationLocale], localizedMessages.m22f4a1234a39[translationLocale], localizedMessages.ma2124acff3dd[translationLocale], localizedMessages.m355f806fbf48[translationLocale], localizedMessages.mcd53f051880a[translationLocale]],
+    title: localizedMessages.mf334d12f8dfe[translationLocale],
+    
+    filter: localizedMessages.mf06d1cb8c856[translationLocale],
+    allEmpty: localizedMessages.m8a47290d1158[translationLocale],
+    filterEmpty: localizedMessages.m03a800dc1dd2[translationLocale],
+    
+    loadError: localizedMessages.mebbf3bca342e[translationLocale],
+    loadHelp: localizedMessages.m74c2ede087d3[translationLocale],
+    retry: localizedMessages.m67a8aa0164c1[translationLocale],
+    back: localizedMessages.m89a16ea7324b[translationLocale],
+    details: localizedMessages.me923fd5505b3[translationLocale],
+    states: {
+      locked: localizedMessages.mfaaba44b52ff[translationLocale],
+      eligible: localizedMessages.m404fa6774f25[translationLocale],
+      claimed: localizedMessages.m2c1ad530a3b9[translationLocale],
+      sold_out: localizedMessages.m8e0282aa83b5[translationLocale],
+      expired: localizedMessages.mb6100fccacb8[translationLocale],
+    },
+    period: localizedMessages.ma70a86271ab4[translationLocale],
+    periodStart: localizedMessages.m6922de7e2ece[translationLocale],
+    periodEnd: localizedMessages.m48d790b73da3[translationLocale],
+    requirement: localizedMessages.mf4ef68b21775[translationLocale],
+    delivery: localizedMessages.m142882fcc151[translationLocale],
+    score: localizedMessages.m4a0b7a8d623f[translationLocale],
+    level: localizedMessages.m1ec309df5271[translationLocale],
+    stamp: localizedMessages.m83ce39f9b546[translationLocale],
+    activity: localizedMessages.m87a21b68eb4c[translationLocale],
+    claim: localizedMessages.m635ba7eb87cb[translationLocale],
+    signIn: localizedMessages.mff15b83e8a39[translationLocale],
+    signInToEnter: localizedMessages.m00b6362bbb46[translationLocale],
+    claiming: localizedMessages.m53839a344f8f[translationLocale],
+    locked: localizedMessages.m345f591c5a4a[translationLocale],
+    claimed: localizedMessages.m6490b7f8af01[translationLocale],
+    sold_out: localizedMessages.mb0fd6abbdc84[translationLocale],
+    expired: localizedMessages.med5737370945[translationLocale],
+    claimError:
+      localizedMessages.mc5a144f27d01[translationLocale],
+    apply: localizedMessages.m0484ce351590[translationLocale],
+    applying: localizedMessages.m8730911eb85f[translationLocale],
+    applyError:
+      localizedMessages.m96345a4607b3[translationLocale],
+    applicationStates: {
+      submitted: localizedMessages.mad23187cc164[translationLocale],
+      selected: localizedMessages.m14485512e4c2[translationLocale],
+      not_selected: localizedMessages.ma0efd8f20c74[translationLocale],
+    },
+    enter: localizedMessages.m26484b457f7b[translationLocale],
+    entering: localizedMessages.me12086409cfb[translationLocale],
+    tickets: localizedMessages.m0d6b747d91e7[translationLocale],
+    enteredTickets: localizedMessages.m02042506f8ab[translationLocale],
+    entryLimit: localizedMessages.mc579a3557862[translationLocale],
+    noEntryLimit: localizedMessages.m426ff084741c[translationLocale],
+    entryAmount: localizedMessages.m6d7589a0bc76[translationLocale],
+    entryHistory: localizedMessages.m744a070e2b58[translationLocale],
+    entryConfirmTitle: localizedMessages.m28f870eae5b5[translationLocale],
+    entryConfirmHelp:
+      localizedMessages.m5f9b6d471c18[translationLocale],
+    entryCurrentBalance: localizedMessages.me6c1638e2df1[translationLocale],
+    entryDebit: localizedMessages.m511d24c734cb[translationLocale],
+    entryRemainingBalance: localizedMessages.m2c8ad40fec7e[translationLocale],
+    entryConfirm: localizedMessages.m061fb96d3a6e[translationLocale],
+    entryCancel: localizedMessages.m5ad261dbb4cc[translationLocale],
+    entrySuccess: localizedMessages.m068372c36b6e[translationLocale],
+    entryAgain: localizedMessages.m09fd61da32b3[translationLocale],
+    entryZero: localizedMessages.m07c4158f1ef4[translationLocale],
+    entrySpent: localizedMessages.m114f66e95161[translationLocale],
+    entryLimitReached: localizedMessages.m5670e6eadb2e[translationLocale],
+    entryClosed: localizedMessages.m7be3ad95a720[translationLocale],
+    entryError:
+      localizedMessages.m50469a221029[translationLocale],
+    shippingOnly: localizedMessages.m47a8090a2918[translationLocale],
+    shippingOnlyHelp: localizedMessages.m1e831cb74491[translationLocale],
+    pickupMethod: localizedMessages.mb7396db30963[translationLocale],
+    shippingAck: localizedMessages.m8ac905897565[translationLocale],
+    entryPolicyRefresh: localizedMessages.m672277cca321[translationLocale],
+    delivered: localizedMessages.m21ce59e65b26[translationLocale],
+    text: localizedMessages.m6eaa12a964ec[translationLocale],
+    code: localizedMessages.m9bbb9de3a3d1[translationLocale],
+    open: localizedMessages.m80f2b11958af[translationLocale],
+    copy: localizedMessages.mf11da3c86e9a[translationLocale],
+    copied: localizedMessages.maea0052f42e9[translationLocale],
+    notFound: localizedMessages.m8898fc65d932[translationLocale],
+    locale: localizedMessages.mfad3f2c27731[translationLocale],
+  })); },
   en: {
     nav: ["Home", "Celebrities", "Live", "Passports", "Benefits"],
     title: "Fan benefits",

@@ -1,6 +1,6 @@
 import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__creator__domain__creator-role";
-import { additionalLocales } from "@/i18n/messages";
+import { additionalLocales, mongolianOrEnglish } from "@/i18n/messages";
 import { z } from "zod";
 
 export const CREATOR_ROLES = ["idol", "creator", "brand", "underground_idol"] as const;
@@ -19,14 +19,14 @@ const underground: Record<AppLocale, string> = {
 };
 const labels = {
   ko: { underground_idol: underground.ko, idol: "아이돌", singer: "가수", actor: "배우", creator: "크리에이터", show_host: "쇼호스트", brand: "브랜드" },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({ underground_idol: underground[translationLocale], idol: localizedMessages.m18490cca1879[translationLocale], singer: localizedMessages.m9d242e6de73e[translationLocale], actor: localizedMessages.m7e3bf59474a7[translationLocale], creator: localizedMessages.m0e6bfe41b999[translationLocale], show_host: localizedMessages.me86e2f21a7e0[translationLocale], brand: localizedMessages.brand[translationLocale] })); },
   en: { underground_idol: underground.en, idol: "Idol", singer: "Singer", actor: "Actor", creator: "Creator", show_host: "Show host", brand: "Brand" },
 
   ...additionalLocales((translationLocale) => ({ underground_idol: underground[translationLocale], idol: localizedMessages.m18490cca1879[translationLocale], singer: localizedMessages.m9d242e6de73e[translationLocale], actor: localizedMessages.m7e3bf59474a7[translationLocale], creator: localizedMessages.m0e6bfe41b999[translationLocale], show_host: localizedMessages.me86e2f21a7e0[translationLocale], brand: localizedMessages.brand[translationLocale] }))
 } as const;
 const filterLabels = {
   ko: { all: "전체", ...labels.ko },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({ all: localizedMessages.mb53f545c208c[translationLocale], ...labels[translationLocale] })); },
   en: { all: "All", underground_idol: "Underground idols", idol: "Idols", singer: "Singers", actor: "Actors", creator: "Creators", show_host: "Show hosts", brand: "Brands" },
 
   ...additionalLocales((translationLocale) => ({ all: localizedMessages.mb53f545c208c[translationLocale], ...labels[translationLocale] }))

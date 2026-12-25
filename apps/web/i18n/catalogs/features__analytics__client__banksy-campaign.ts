@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "นิทรรศการและสินค้าที่ระลึก",
     "pt": "Exposição e produtos",
     "fr": "Exposition et produits dérivés",
-    ru: "Выставка и товары"
-
+    ru: "Выставка и товары",
+    "mn": "Үзэсгэлэн ба бараа"
   },
   "banksy_details": {
     "ja": "展示の詳細",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "รายละเอียดนิทรรศการ",
     "pt": "Detalhes da exposição",
     "fr": "Détails de l’exposition",
-    ru: "Подробности выставки"
-
+    ru: "Подробности выставки",
+    "mn": "Үзэсгэлэнгийн дэлгэрэнгүй"
   },
   "banksy_shop": {
     "ja": "グッズショップの来店予約",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "จองเวลาเข้าร้านสินค้าที่ระลึก",
     "pt": "Agendar uma visita à loja",
     "fr": "Réserver une visite à la boutique",
-    ru: "Забронируйте посещение магазина товаров"
-
+    ru: "Забронируйте посещение магазина товаров",
+    "mn": "Барааны дэлгүүрийн айлчлал захиалах"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

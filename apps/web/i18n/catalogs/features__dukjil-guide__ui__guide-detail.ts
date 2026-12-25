@@ -13,7 +13,8 @@ const messagesSource = {
     "th": "ยืนยันแฟนที่หน้าแฟนให้เสร็จ แล้วเติมสมุดภารกิจให้ครบ {0} ช่อง เพื่อรับตราประทับแฟนตัวจริง",
     "pt": "Conclua a verificação de fã em uma página de fãs e preencha as {0} casas do livro de missões para ganhar o carimbo de fã de verdade.",
     "fr": "Terminez la vérification fan sur une page de fans, puis remplissez les {0} cases du carnet de missions pour obtenir le tampon de vrai fan.",
-    "ru": "Пройдите проверку фаната на фан-странице и заполните {0} ячеек книги миссий, чтобы получить штамп настоящего фаната."
+    "ru": "Пройдите проверку фаната на фан-странице и заполните {0} ячеек книги миссий, чтобы получить штамп настоящего фаната.",
+    "mn": "Фэн хуудсанд фэн баталгаажуулалтаа дуусгаж, даалгаврын номын {0} нүдийг бөглөвөл жинхэнэ фэний тамга авна."
   },
   "dkgDkLead": {
     "ja": "出席・投稿・コメント・シェアなどのファン活動ごとにポイントがもらえ、スタンプがたまってミッションブックが埋まります。",
@@ -25,7 +26,8 @@ const messagesSource = {
     "th": "ทุกกิจกรรมของแฟน เช่น เช็กชื่อ โพสต์ คอมเมนต์ และแชร์ จะได้แต้ม และตราประทับที่สะสมจะเติมสมุดภารกิจ",
     "pt": "Cada atividade de fã, como marcar presença, publicar, comentar e compartilhar, rende pontos, e os carimbos preenchem o livro de missões.",
     "fr": "Chaque activité de fan, comme pointer, publier, commenter ou partager, rapporte des points, et les tampons remplissent le carnet de missions.",
-    "ru": "За каждое занятие фаната — отметку, публикацию, комментарий, репост — начисляются баллы, а штампы заполняют книгу миссий."
+    "ru": "За каждое занятие фаната — отметку, публикацию, комментарий, репост — начисляются баллы, а штампы заполняют книгу миссий.",
+    "mn": "Ирц бүртгэх, нийтлэл бичих, сэтгэгдэл үлдээх, хуваалцах зэрэг фэн идэвх бүр оноо өгч, тамгууд даалгаврын номыг дүүргэнэ."
   },
   "dkgFactSlots": {
     "ja": "ミッションブックのマス",
@@ -37,7 +39,8 @@ const messagesSource = {
     "th": "ช่องในสมุดภารกิจ",
     "pt": "Casas do livro de missões",
     "fr": "Cases du carnet de missions",
-    "ru": "Ячейки книги миссий"
+    "ru": "Ячейки книги миссий",
+    "mn": "Даалгаврын номын нүд"
   },
   "dkgFactOpen": {
     "ja": "ファン活動で埋めるマス",
@@ -49,7 +52,8 @@ const messagesSource = {
     "th": "ช่องที่เติมด้วยกิจกรรมของแฟน",
     "pt": "Casas preenchidas por atividades de fã",
     "fr": "Cases remplies par les activités de fan",
-    "ru": "Ячейки, которые заполняются занятиями"
+    "ru": "Ячейки, которые заполняются занятиями",
+    "mn": "Фэн идэвхээр бөглөнө"
   },
   "dkgFactRequired": {
     "ja": "必須のマス",
@@ -61,7 +65,8 @@ const messagesSource = {
     "th": "ช่องบังคับ",
     "pt": "Casas obrigatórias",
     "fr": "Cases obligatoires",
-    "ru": "Обязательные ячейки"
+    "ru": "Обязательные ячейки",
+    "mn": "Заавал бөглөх нүд"
   },
   "dkgFactActivities": {
     "ja": "ファン活動の種類",
@@ -73,7 +78,8 @@ const messagesSource = {
     "th": "ประเภทกิจกรรมของแฟน",
     "pt": "Atividades de fã",
     "fr": "Activités de fan",
-    "ru": "Виды занятий фаната"
+    "ru": "Виды занятий фаната",
+    "mn": "Фэн идэвх"
   },
   "dkgFaqDkLimitQ": {
     "ja": "同じファン活動を何度もしてもポイントはたまりますか?",
@@ -85,7 +91,8 @@ const messagesSource = {
     "th": "ถ้าทำกิจกรรมเดิมซ้ำ แต้มจะสะสมต่อไหม",
     "pt": "Os pontos continuam acumulando se eu repetir a mesma atividade?",
     "fr": "Les points continuent-ils de s'accumuler si je répète la même activité ?",
-    "ru": "Копятся ли баллы, если повторять одно и то же занятие?"
+    "ru": "Копятся ли баллы, если повторять одно и то же занятие?",
+    "mn": "Идэвхээ давтах бүрдээ оноо авах уу?"
   },
   "dkgFaqDkLimitA": {
     "ja": "1日の上限があるファン活動は、上限までたまります。上限は上のポイント表にあります。",
@@ -97,7 +104,8 @@ const messagesSource = {
     "th": "กิจกรรมที่มีขีดจำกัดต่อวันจะสะสมได้ถึงขีดจำกัดนั้น ดูขีดจำกัดได้ในตารางแต้มด้านบน",
     "pt": "Atividades com limite diário acumulam até esse limite. Ele aparece na tabela de pontos acima.",
     "fr": "Les activités à limite quotidienne s'accumulent jusqu'à cette limite, indiquée dans le tableau des points ci-dessus.",
-    "ru": "Занятия с дневным лимитом приносят баллы до этого лимита. Он указан в таблице баллов выше."
+    "ru": "Занятия с дневным лимитом приносят баллы до этого лимита. Он указан в таблице баллов выше.",
+    "mn": "Зөвхөн тухайн идэвхийн өдрийн хязгаар хүртэл. Хязгаарыг дээрх онооны хүснэгтээс харна уу."
   },
   "dkgFaqDkWhereQ": {
     "ja": "スタンプはどこにたまりますか?",
@@ -109,7 +117,8 @@ const messagesSource = {
     "th": "ตราประทับไปสะสมที่ไหน",
     "pt": "Onde os carimbos ficam guardados?",
     "fr": "Où sont rangés les tampons ?",
-    "ru": "Где хранятся штампы?"
+    "ru": "Где хранятся штампы?",
+    "mn": "Миний тамгууд хаашаа орох вэ?"
   },
   "dkgFaqDkWhereA": {
     "ja": "ファンページごとに受け取るパスポートのミッションブックにたまります。",
@@ -121,7 +130,8 @@ const messagesSource = {
     "th": "สะสมในสมุดภารกิจของพาสปอร์ตที่คุณได้รับในแต่ละหน้าแฟน",
     "pt": "No livro de missões do passaporte que você recebe em cada página de fãs.",
     "fr": "Dans le carnet de missions du passeport que vous recevez pour chaque page de fans.",
-    "ru": "В книге миссий паспорта, который вы получаете на каждой фан-странице."
+    "ru": "В книге миссий паспорта, который вы получаете на каждой фан-странице.",
+    "mn": "Таны passport-ын даалгаврын номд орно. Фэн хуудас бүр өөрийн passport өгдөг."
   },
   "dkgJjCloseTitle": {
     "ja": "ミッションブック{0}マスでもらう真のファンのスタンプ",
@@ -133,7 +143,8 @@ const messagesSource = {
     "th": "ตราประทับแฟนตัวจริงมาจากสมุดภารกิจ {0} ช่อง",
     "pt": "O carimbo de fã de verdade vem de {0} casas do livro de missões",
     "fr": "Le tampon de vrai fan vient de {0} cases du carnet de missions",
-    "ru": "Штамп настоящего фаната даёт книга миссий из {0} ячеек"
+    "ru": "Штамп настоящего фаната даёт книга миссий из {0} ячеек",
+    "mn": "Жинхэнэ фэний тамга даалгаврын номын {0} нүднээс гарна"
   },
   "dkgDkCloseTitle": {
     "ja": "ファン活動{0}種類でポイントをためます",
@@ -145,7 +156,8 @@ const messagesSource = {
     "th": "สะสมแต้มจากกิจกรรมของแฟน {0} แบบ",
     "pt": "Acumule pontos com {0} atividades de fã",
     "fr": "Cumulez des points avec {0} activités de fan",
-    "ru": "Копите баллы за {0} видов занятий фаната"
+    "ru": "Копите баллы за {0} видов занятий фаната",
+    "mn": "{0} фэн идэвхээс оноо аваарай"
   },
   "dkgProofFirstThen": {
     "ja": "初回の認証{0}P、以降{1}P",
@@ -157,7 +169,8 @@ const messagesSource = {
     "th": "ยืนยันครั้งแรก {0}P ครั้งต่อไป {1}P",
     "pt": "{0}P na primeira prova, depois {1}P",
     "fr": "{0}P pour la première preuve, puis {1}P",
-    "ru": "{0}P за первое подтверждение, затем {1}P"
+    "ru": "{0}P за первое подтверждение, затем {1}P",
+    "mn": "Анхны баталгаанд {0}P, дараа нь {1}P"
   },
   "dkgMbTitle": {
     "ja": "推し活ミッションブック",
@@ -169,7 +182,8 @@ const messagesSource = {
     "th": "สมุดภารกิจแฟน",
     "pt": "Livro de missões de fã",
     "fr": "Carnet de missions fan",
-    "ru": "Фан-книга миссий"
+    "ru": "Фан-книга миссий",
+    "mn": "Фэн даалгаврын ном"
   },
   "dkgMbLead": {
     "ja": "ファンページで推し活をするたびにミッションブックのマスにスタンプが押されます。{0}マスすべて埋めると真のファンになれます。",
@@ -181,7 +195,8 @@ const messagesSource = {
     "th": "ทุกกิจกรรมแฟนในหน้าแฟนจะประทับตราลงช่องในสมุดภารกิจ เติมครบ {0} ช่องก็เป็นแฟนตัวจริง",
     "pt": "Cada atividade de fã em uma página de fãs carimba uma casa do seu livro de missões. Preencha as {0} casas para ser fã de verdade.",
     "fr": "Chaque activité de fan sur une page de fans tamponne une case de votre carnet de missions. Remplissez les {0} cases pour devenir vrai fan.",
-    "ru": "Каждое действие фаната на фан-странице ставит штамп в ячейку книги миссий. Заполните все {0} ячеек, и вы настоящий фанат."
+    "ru": "Каждое действие фаната на фан-странице ставит штамп в ячейку книги миссий. Заполните все {0} ячеек, и вы настоящий фанат.",
+    "mn": "Фэн хуудсан дээрх фэн идэвх бүр даалгаврын номын нэг нүдэнд тамга дарна. Бүх {0} нүдийг бөглөж жинхэнэ фэн болоорой."
   },
   "dkgMbBookTitle": {
     "ja": "ミッションブック{0}マス",
@@ -193,7 +208,8 @@ const messagesSource = {
     "th": "สมุดภารกิจ {0} ช่อง",
     "pt": "{0} casas do livro de missões",
     "fr": "{0} cases du carnet de missions",
-    "ru": "{0} ячеек книги миссий"
+    "ru": "{0} ячеек книги миссий",
+    "mn": "Даалгаврын номын {0} нүд"
   },
   "dkgMbBookLead": {
     "ja": "{0}番のマスはオタク認証で埋めます。",
@@ -205,7 +221,8 @@ const messagesSource = {
     "th": "ช่องที่ {0} เติมด้วยการยืนยันแฟน",
     "pt": "A casa {0} é preenchida com uma prova de fã.",
     "fr": "La case {0} se remplit avec une preuve de fan.",
-    "ru": "Ячейка {0} заполняется подтверждением фаната."
+    "ru": "Ячейка {0} заполняется подтверждением фаната.",
+    "mn": "{0}-р нүдэнд фэн баталгаа орно."
   },
   "dkgMbRewardTitle": {
     "ja": "集めるともらえるもの",
@@ -217,7 +234,8 @@ const messagesSource = {
     "th": "สิ่งที่ได้รับ",
     "pt": "O que você ganha",
     "fr": "Ce que vous obtenez",
-    "ru": "Что вы получаете"
+    "ru": "Что вы получаете",
+    "mn": "Таны авах зүйл"
   },
   "dkgMbHeart": {
     "ja": "真のファンのスタンプ",
@@ -229,7 +247,8 @@ const messagesSource = {
     "th": "ตราประทับแฟนตัวจริง",
     "pt": "Carimbo de fã de verdade",
     "fr": "Tampon de vrai fan",
-    "ru": "Штамп настоящего фаната"
+    "ru": "Штамп настоящего фаната",
+    "mn": "Жинхэнэ фэний тамга"
   },
   "dkgMbHeartDesc": {
     "ja": "{0}マスすべて埋めるともらえます。このスタンプがあれば真のファンです。",
@@ -241,7 +260,8 @@ const messagesSource = {
     "th": "ได้เมื่อเติมครบ {0} ช่อง มีตราประทับนี้คือแฟนตัวจริง",
     "pt": "Você ganha ao preencher as {0} casas. Com este carimbo, você é fã de verdade.",
     "fr": "S'obtient en remplissant les {0} cases. Avec ce tampon, vous êtes un vrai fan.",
-    "ru": "Дается за заполнение всех {0} ячеек. С этим штампом вы настоящий фанат."
+    "ru": "Дается за заполнение всех {0} ячеек. С этим штампом вы настоящий фанат.",
+    "mn": "Бүх {0} нүд бөглөгдөхөд авна. Энэ тамгаар та жинхэнэ фэн болно."
   },
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

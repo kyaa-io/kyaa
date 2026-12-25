@@ -11,8 +11,8 @@ export const messages = {
     "th": "กดถูกใจ",
     "pt": "Curtir",
     "fr": "Mettre un J’aime",
-    ru: "Поставьте лайк"
-
+    ru: "Поставьте лайк",
+    "mn": "Таалагдсан гэж тэмдэглэх"
   },
   "mf0c0b01e1250": {
     "ja": "最初のいいねをFan Passportのスタンプとして残しましょう。",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "เก็บการถูกใจครั้งแรกเป็น ตราประทับ ใน Fan Passport",
     "pt": "Guarde sua primeira curtida como um carimbo no seu Fan Passport.",
     "fr": "Conservez votre premier J’aime sous forme de tampon dans votre Fan Passport.",
-    ru: "Сохраните свой первый лайк как Stamp в вашем профиле Passport."
-
+    ru: "Сохраните свой первый лайк как Stamp в вашем профиле Passport.",
+    "mn": "Анхны таалагдсанаа Fan Passport-доо Тамга болгон хадгалаарай."
   },
   "m0be227a6d2b5": {
     "ja": "いいねする",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "กดถูกใจ",
     "pt": "Curtir",
     "fr": "Mettre un J’aime",
-    ru: "Поставьте лайк"
-
+    ru: "Поставьте лайк",
+    "mn": "Таалагдсан гэж тэмдэглэх"
   },
   "me443ebcd1615": {
     "ja": "記録中…",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "กำลังบันทึก…",
     "pt": "Registrando…",
     "fr": "Enregistrement…",
-    ru: "Запись…"
-
+    ru: "Запись…",
+    "mn": "Бүртгэж байна…"
   },
   "m130d18b3ca08": {
     "ja": "確認中…",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "กำลังตรวจสอบ…",
     "pt": "Verificando…",
     "fr": "Vérification…",
-    ru: "Проверка…"
-
+    ru: "Проверка…",
+    "mn": "Шалгаж байна…"
   },
   "mbd195f4596d0": {
     "ja": "いいねを記録しました",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "บันทึกการถูกใจแล้ว",
     "pt": "Curtida registrada",
     "fr": "J’aime enregistré",
-    ru: "Как записано"
-
+    ru: "Как записано",
+    "mn": "Таалагдсан бүртгэгдлээ"
   },
   "m3ee403208b42": {
     "ja": "いいねを保存できませんでした。しばらくしてからもう一度お試しください。",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "บันทึกการถูกใจไม่ได้ โปรดลองอีกครั้ง",
     "pt": "Não foi possível salvar sua curtida. Tente novamente em instantes.",
     "fr": "Impossible d’enregistrer votre J’aime. Réessayez dans un instant.",
-    ru: "Нам не удалось сохранить ваш лайк. Попробуйте ещё раз через минуту."
-
+    ru: "Нам не удалось сохранить ваш лайк. Попробуйте ещё раз через минуту.",
+    "mn": "Таны таалагдсаныг хадгалж чадсангүй. Түр хүлээгээд дахин оролдоно уу."
   },
   "mab6d207fe534": {
     "ja": "いいねの記録を確認できませんでした。しばらくしてからもう一度お試しください。",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "ตรวจสอบการถูกใจไม่ได้ โปรดลองอีกครั้ง",
     "pt": "Não foi possível verificar sua curtida. Tente novamente em instantes.",
     "fr": "Impossible de vérifier votre J’aime. Réessayez dans un instant.",
-    ru: "Нам не удалось проверить, понравился ли вам этот пост. Попробуйте ещё раз через минуту."
-
+    ru: "Нам не удалось проверить, понравился ли вам этот пост. Попробуйте ещё раз через минуту.",
+    "mn": "Таны таалагдсаныг шалгаж чадсангүй. Түр хүлээгээд дахин оролдоно уу."
   },
   "ma338c790832e": {
     "ja": "もう一度確認",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "ตรวจสอบอีกครั้ง",
     "pt": "Verificar novamente",
     "fr": "Vérifier à nouveau",
-    ru: "Проверьте еще раз."
-
+    ru: "Проверьте еще раз.",
+    "mn": "Дахин шалгах"
   },
   "m1641d12dfb0d": {
     "ja": "Fan Passportを作成",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "สร้าง Fan Passport",
     "pt": "Criar Fan Passport",
     "fr": "Créer un Fan Passport",
-    ru: "Создать фаната Passport"
-
+    ru: "Создать фаната Passport",
+    "mn": "Fan Passport үүсгэх"
   },
   "m5c5e45421dcb": {
     "ja": "後で",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "ไว้ทีหลัง",
     "pt": "Mais tarde",
     "fr": "Plus tard",
-    ru: "Возможно, позже."
-
+    ru: "Возможно, позже.",
+    "mn": "Дараа нь"
   },
   "m2e387fe4594c": {
     "ja": "First Like スタンプを獲得しました",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ได้รับ First Like ตราประทับ",
     "pt": "Você ganhou seu carimbo da primeira curtida",
     "fr": "Vous avez obtenu votre tampon du premier J’aime",
-    ru: "Вы заработали свой первый лайк Stamp"
-
+    ru: "Вы заработали свой первый лайк Stamp",
+    "mn": "Та анхны Таалагдсан тамгаа авлаа"
   },
   "m3cadbfa88dd5": {
     "ja": "First Like スタンプを保存しました。ファン認証を完了するとFan Passportに追加されます。",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "บันทึก First Like ตราประทับ แล้ว ยืนยันแฟนคลับเพื่อเพิ่มลง Fan Passport",
     "pt": "Seu carimbo da primeira curtida foi salvo. Conclua a verificação de fã para adicioná-lo ao seu Fan Passport.",
     "fr": "Votre tampon du premier J’aime est enregistré. Effectuez la vérification de fan pour l’ajouter à votre Fan Passport.",
-    ru: "Ваш первый лайк Stamp сохранен. Пройдите проверку фаната, чтобы добавить его в свою коллекцию фанатов Passport."
-
+    ru: "Ваш первый лайк Stamp сохранен. Пройдите проверку фаната, чтобы добавить его в свою коллекцию фанатов Passport.",
+    "mn": "Анхны Таалагдсан тамга хадгалагдсан. Fan Passport-доо нэмэхийн тулд фэн баталгаажуулалтаа дуусгана уу."
   },
   "mca4d55210ded": {
     "ja": "自分のPassportを見る",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "ดู Passport ของฉัน",
     "pt": "Ver meus Passports",
     "fr": "Voir mes Passports",
-    ru: "Посмотреть мои паспорта"
-
+    ru: "Посмотреть мои паспорта",
+    "mn": "Миний Passport-уудыг үзэх"
   },
   "reactionEventLiked": {
     "ja": "いいね済み",
@@ -193,7 +193,7 @@ export const messages = {
     "th": "ถูกใจแล้ว",
     "pt": "Curtido",
     "fr": "Aimé",
-    ru: "Лайк поставлен"
-
+    ru: "Лайк поставлен",
+    "mn": "Таалагдсан"
   }
 } satisfies Record<string, TranslatedMessage>;

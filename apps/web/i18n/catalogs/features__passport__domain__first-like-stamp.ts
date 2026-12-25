@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ถูกใจครั้งแรก",
     "pt": "Primeira curtida",
     "fr": "Premier J’aime",
-    ru: "Первый лайк"
-
+    ru: "Первый лайк",
+    "mn": "Анхны таалагдсан"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ข่าวสาร",
     "pt": "Novidades",
     "fr": "Actualités",
-    ru: "Обновления"
-
+    ru: "Обновления",
+    "mn": "Шинэчлэлүүд"
   },
   "m3e5383762d51": {
     "ja": "すべて見る",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "ดูทั้งหมด",
     "pt": "Ver tudo",
     "fr": "Tout voir",
-    ru: "Просмотреть все"
-
+    ru: "Просмотреть все",
+    "mn": "Бүгдийг үзэх"
   },
   "me557c4702ff6": {
     "ja": "最新情報のカテゴリ",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "หมวดหมู่ข่าวสาร",
     "pt": "Categorias de novidades",
     "fr": "Catégories d’actualités",
-    ru: "Обновить категории"
-
+    ru: "Обновить категории",
+    "mn": "Шинэчлэлийн ангилал"
   },
   "m1ca728a7e66c": {
     "ja": "すべて",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "ทั้งหมด",
     "pt": "Tudo",
     "fr": "Tout",
-    ru: "Все"
-
+    ru: "Все",
+    "mn": "Бүгд"
   },
   "m237c0328b7ea": {
     "ja": "お知らせ",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "ประกาศ",
     "pt": "Avisos",
     "fr": "Annonces",
-    ru: "Уведомления"
-
+    ru: "Уведомления",
+    "mn": "Зарлал"
   },
   "m9fb648fbd0b4": {
     "ja": "CHZZK",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "CHZZK",
     "pt": "CHZZK",
     "fr": "CHZZK",
-    ru: "CHZZK"
-
+    ru: "CHZZK",
+    "mn": "CHZZK"
   },
   "m1160110e13ea": {
     "ja": "はじめに",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "เริ่มต้นที่นี่",
     "pt": "Comece aqui",
     "fr": "Commencer ici",
-    ru: "Начните здесь"
-
+    ru: "Начните здесь",
+    "mn": "Эндээс эхлэх"
   },
   "m5c028578dc57": {
     "ja": "お知らせ",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "ประกาศ",
     "pt": "Aviso",
     "fr": "Annonce",
-    ru: "Уведомление"
-
+    ru: "Уведомление",
+    "mn": "Зарлал"
   },
   "m761de726ce49": {
     "ja": "最新情報を読み込み中です。",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "กำลังโหลดข่าวสาร",
     "pt": "Carregando novidades.",
     "fr": "Chargement des actualités.",
-    ru: "Загрузка обновлений."
-
+    ru: "Загрузка обновлений.",
+    "mn": "Шинэчлэлүүдийг ачаалж байна."
   },
   "me4b4e8ab66f1": {
     "ja": "一部の最新情報を読み込めませんでした。",
@@ -129,8 +129,8 @@ const messagesSource = {
     "th": "โหลดข่าวสารบางส่วนไม่ได้",
     "pt": "Não foi possível carregar algumas novidades.",
     "fr": "Certaines actualités n’ont pas pu être chargées.",
-    ru: "Некоторые обновления не удалось загрузить."
-
+    ru: "Некоторые обновления не удалось загрузить.",
+    "mn": "Зарим шинэчлэлийг ачаалж чадсангүй."
   },
   "m410455f09dcc": {
     "ja": "最新情報を読み込めませんでした。",
@@ -142,8 +142,8 @@ const messagesSource = {
     "th": "โหลดข่าวสารไม่ได้",
     "pt": "Não foi possível carregar as novidades.",
     "fr": "Impossible de charger les actualités.",
-    ru: "Не удалось загрузить обновления."
-
+    ru: "Не удалось загрузить обновления.",
+    "mn": "Шинэчлэлүүдийг ачаалж чадсангүй."
   },
   "m158760d5a4ca": {
     "ja": "再試行",
@@ -155,8 +155,8 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Повторить попытку"
-
+    ru: "Повторить попытку",
+    "mn": "Дахин оролдох"
   },
   "m25d5632ac746": {
     "ja": "公開中のお知らせはまだありません。",
@@ -168,8 +168,8 @@ const messagesSource = {
     "th": "ยังไม่มีประกาศสาธารณะ",
     "pt": "Ainda não há avisos públicos.",
     "fr": "Aucune annonce publique pour le moment.",
-    ru: "Публичных уведомлений пока нет."
-
+    ru: "Публичных уведомлений пока нет.",
+    "mn": "Нийтлэгдсэн зарлал хараахан алга."
   },
   "mfacc92ea1b06": {
     "ja": "公開中のCHZZK最新情報はまだありません。",
@@ -181,8 +181,8 @@ const messagesSource = {
     "th": "ยังไม่มีข่าวสาร CHZZK สาธารณะ",
     "pt": "Ainda não há novidades públicas do CHZZK.",
     "fr": "Aucune actualité CHZZK publique pour le moment.",
-    ru: "Пока нет общедоступных обновлений CHZZK ."
-
+    ru: "Пока нет общедоступных обновлений CHZZK .",
+    "mn": "Нийтлэгдсэн CHZZK шинэчлэл хараахан алга."
   },
   "m7850d3d1cee2": {
     "ja": "公開中の最新情報はまだありません。",
@@ -194,8 +194,8 @@ const messagesSource = {
     "th": "ยังไม่มีข่าวสารสาธารณะ",
     "pt": "Ainda não há novidades públicas.",
     "fr": "Aucune actualité publique pour le moment.",
-    ru: "Публичных обновлений пока нет."
-
+    ru: "Публичных обновлений пока нет.",
+    "mn": "Нийтлэгдсэн шинэчлэл хараахан алга."
   },
   "m9b11aaea717a": {
     "ja": "読み込み中…",
@@ -207,8 +207,8 @@ const messagesSource = {
     "th": "กำลังโหลด…",
     "pt": "Carregando…",
     "fr": "Chargement…",
-    ru: "Загрузка…"
-
+    ru: "Загрузка…",
+    "mn": "Ачаалж байна…"
   },
   "m4f5d625cf937": {
     "ja": "さらに読み込む",
@@ -220,8 +220,8 @@ const messagesSource = {
     "th": "โหลดเพิ่มเติม",
     "pt": "Carregar mais",
     "fr": "Voir plus",
-    ru: "Загрузить ещё"
-
+    ru: "Загрузить ещё",
+    "mn": "Илүү ихийг ачаалах"
   },
   "m857e081a72b4": {
     "ja": "追加の最新情報を読み込めませんでした。「さらに読み込む」を選択して再試行してください。",
@@ -233,8 +233,8 @@ const messagesSource = {
     "th": "โหลดข่าวสารเพิ่มเติมไม่ได้ เลือกโหลดเพิ่มเติมเพื่อลองอีกครั้ง",
     "pt": "Não foi possível carregar mais novidades. Selecione Carregar mais para tentar novamente.",
     "fr": "Impossible de charger la suite des actualités. Sélectionnez Voir plus pour réessayer.",
-    ru: "Не удалось загрузить дополнительные обновления. Выберите «Загрузить ещё», чтобы повторить попытку."
-
+    ru: "Не удалось загрузить дополнительные обновления. Выберите «Загрузить ещё», чтобы повторить попытку.",
+    "mn": "Илүү олон шинэчлэлийг ачаалж чадсангүй. Дахин оролдохын тулд \"Илүү ихийг ачаалах\"-ыг сонгоно уу."
   },
   "m5792e3938ebf": {
     "ja": "CHZZKコミュニティ、新しいウィンドウ",
@@ -246,8 +246,8 @@ const messagesSource = {
     "th": "ชุมชน CHZZK, หน้าต่างใหม่",
     "pt": "Comunidade CHZZK, nova janela",
     "fr": "Communauté CHZZK, nouvelle fenêtre",
-    ru: "Сообщество CHZZK , новое окно"
-
+    ru: "Сообщество CHZZK , новое окно",
+    "mn": "CHZZK нийгэмлэг, шинэ цонх"
   },
   "m0a04b73a06e4": {
     "ja": "{0}の投稿画像{1}、{2}",
@@ -259,8 +259,8 @@ const messagesSource = {
     "th": "รูปภาพโพสต์ {1} ของ {0}, {2}",
     "pt": "Imagem {1} da publicação de {0}, {2}",
     "fr": "Image {1} de la publication de {0}, {2}",
-    ru: "Изображение в публикации {0} : {1} , {2}"
-
+    ru: "Изображение в публикации {0} : {1} , {2}",
+    "mn": "{0}-ийн нийтлэлийн зураг {1}, {2}"
   },
   "mfb4459d72d21": {
     "ja": "元のCHZZKコミュニティ、新しいウィンドウ",
@@ -272,8 +272,8 @@ const messagesSource = {
     "th": "ชุมชน CHZZK ต้นฉบับ, หน้าต่างใหม่",
     "pt": "Comunidade CHZZK original, nova janela",
     "fr": "Communauté CHZZK d’origine, nouvelle fenêtre",
-    ru: "Оригинальное сообщество CHZZK , новое окно"
-
+    ru: "Оригинальное сообщество CHZZK , новое окно",
+    "mn": "CHZZK нийгэмлэгийн эх нийтлэл, шинэ цонх"
   },
   "m9a1ae798634c": {
     "ja": "CHZZKで見る",
@@ -285,8 +285,8 @@ const messagesSource = {
     "th": "ดูบน CHZZK",
     "pt": "Ver no CHZZK",
     "fr": "Voir sur CHZZK",
-    ru: "Просмотреть на CHZZK"
-
+    ru: "Просмотреть на CHZZK",
+    "mn": "CHZZK дээр үзэх"
   },
   "md7bc5868acc7": {
     "ja": "画像を読み込めませんでした。CHZZKでご覧ください。",
@@ -298,8 +298,8 @@ const messagesSource = {
     "th": "โหลดรูปภาพไม่ได้ ดูบน CHZZK",
     "pt": "Não foi possível carregar a imagem. Veja-a no CHZZK.",
     "fr": "Impossible de charger l’image. Consultez-la sur CHZZK.",
-    ru: "Изображение не удалось загрузить. Посмотреть его можно на CHZZK ."
-
+    ru: "Изображение не удалось загрузить. Посмотреть его можно на CHZZK .",
+    "mn": "Зургийг ачаалж чадсангүй. CHZZK дээр үзнэ үү."
   },
   "med87ccbc2470": {
     "ja": "フルサイズで表示、新しいウィンドウ",
@@ -311,8 +311,8 @@ const messagesSource = {
     "th": "ดูขนาดเต็ม, หน้าต่างใหม่",
     "pt": "ver em tamanho real, nova janela",
     "fr": "voir en taille réelle, nouvelle fenêtre",
-    ru: "Просмотреть в полном размере, новое окно"
-
+    ru: "Просмотреть в полном размере, новое окно",
+    "mn": "бүтэн хэмжээгээр үзэх, шинэ цонх"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

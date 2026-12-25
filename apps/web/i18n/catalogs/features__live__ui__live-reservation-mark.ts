@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "จองแล้ว",
     "pt": "Reservadas",
     "fr": "Réservé",
-    ru: "Сдержанный"
-
+    ru: "Сдержанный",
+    "mn": "Захиалсан"
   },
   "m97fcbcf49b2e": {
     "ja": "自分の予約",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "การจองของฉัน",
     "pt": "Minha reserva",
     "fr": "Ma réservation",
-    ru: "Моя бронь"
-
+    ru: "Моя бронь",
+    "mn": "Миний захиалга"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

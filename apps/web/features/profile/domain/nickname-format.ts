@@ -68,10 +68,10 @@ export function getNicknameFormatMessage(reason: NicknameFormatReason | null, lo
       unsupported: "사용할 수 없는 문자가 포함되어 있어요. 해당 문자를 지워 주세요.",
     },
     mn: {
-      empty: "Enter a display name.",
-      too_long: "Your display name must be 32 characters or fewer.",
-      newline: "Keep your display name on one line.",
-      unsupported: "Remove the unsupported characters from your display name.",
+      empty: "Харагдах нэрээ оруулна уу.",
+      too_long: "Харагдах нэр 32 тэмдэгтээс хэтрэхгүй байх ёстой.",
+      newline: "Харагдах нэрээ нэг мөрөнд бичнэ үү.",
+      unsupported: "Харагдах нэрнээс дэмжигдээгүй тэмдэгтүүдийг арилгана уу.",
     },
     en: {
       empty: "Enter a display name.",

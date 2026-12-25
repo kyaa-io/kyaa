@@ -22,7 +22,7 @@ export function translationVerdict(sourceText: string, locale: AppLocale, detect
   if (locale === "mn" && /[ӨөҮү]/u.test(text) && count(/\p{Script=Cyrillic}/u) / letters.length >= 0.7) return "skip";
   if (locale === "th" && thai / letters.length >= 0.7) return "skip";
   if (letters.length < 20 || (count(/\p{Script=Latin}/u) !== letters.length && !(locale === "ru" && count(/\p{Script=Cyrillic}/u) / letters.length >= 0.7))) return "offer";
-  const languages: Partial<Record<AppLocale, string>> = { get mn() { return this.en; }, en: "eng", es: "spa", id: "ind", vi: "vie", pt: "por", fr: "fra", ru: "rus" };
+  const languages: Partial<Record<AppLocale, string>> = { en: "eng", es: "spa", id: "ind", vi: "vie", pt: "por", fr: "fra", ru: "rus" };
   if (!languages[locale]) return "offer";
   if (!detector) return "detect";
   const [first, second] = detector(text);

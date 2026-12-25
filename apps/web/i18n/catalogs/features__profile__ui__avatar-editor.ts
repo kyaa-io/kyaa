@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ดาว",
     "pt": "Estrela",
     "fr": "Étoile",
-    ru: "Звезда"
-
+    ru: "Звезда",
+    "mn": "Од"
   },
   "m194e5b6e19ea": {
     "ja": "ハート",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "หัวใจ",
     "pt": "Coração",
     "fr": "Cœur",
-    ru: "Сердце"
-
+    ru: "Сердце",
+    "mn": "Зүрх"
   },
   "m8e23734d042c": {
     "ja": "妖精",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "นางฟ้า",
     "pt": "Fada",
     "fr": "Fée",
-    ru: "Сказочный"
-
+    ru: "Сказочный",
+    "mn": "Дагина"
   },
   "m912f724fd469": {
     "ja": "ゴースト",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "ผี",
     "pt": "Fantasma",
     "fr": "Fantôme",
-    ru: "Призрак"
-
+    ru: "Призрак",
+    "mn": "Сүнс"
   },
   "m0bebe0038986": {
     "ja": "クリーム",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "ครีม",
     "pt": "Creme",
     "fr": "Crème",
-    ru: "Крем"
-
+    ru: "Крем",
+    "mn": "Цөцгий"
   },
   "ma87beff78bb6": {
     "ja": "ピンク",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "ชมพู",
     "pt": "Rosa",
     "fr": "Rose",
-    ru: "Розовый"
-
+    ru: "Розовый",
+    "mn": "Ягаан"
   },
   "me75c3039c32f": {
     "ja": "ラベンダー",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "ลาเวนเดอร์",
     "pt": "Lavanda",
     "fr": "Lavande",
-    ru: "Лаванда"
-
+    ru: "Лаванда",
+    "mn": "Лаванда"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

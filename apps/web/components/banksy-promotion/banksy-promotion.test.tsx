@@ -28,11 +28,11 @@ describe("Banksy promotion", () => {
       view.unmount();
     }
   });
-  it.each(APP_LOCALES.filter(locale => locale !== "ko" && locale !== "en"))("keeps %s on campaign links and translates its copy", locale => {
+  it.each(APP_LOCALES.filter(locale => locale !== "ko" && locale !== "en"))("keeps %s on campaign links and translates its copy (Mongolian has its own text)", locale => {
     const view = render(<BanksyFanBanner available={[{ ...raffle, winnerQuantity: 42 }]} locale={locale} />);
     expect(screen.getByRole("link")).toHaveAttribute("href", `/c/elina/raffles?locale=${locale}`);
-    if (locale === "mn") expect(screen.getByRole("link")).toHaveTextContent("Explore the giveaway");
-    else expect(screen.getByRole("link")).not.toHaveTextContent("Explore the giveaway");
+    expect(screen.getByRole("link")).not.toHaveTextContent("Explore the giveaway");
+    if (locale === "mn") expect(screen.getByRole("link")).toHaveTextContent("Сугалааг үзэх");
     expect(view.container).toHaveTextContent("42");
     expect(view.container).not.toHaveTextContent("{0}");
     view.unmount();

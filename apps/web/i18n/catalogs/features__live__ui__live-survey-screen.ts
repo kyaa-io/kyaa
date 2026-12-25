@@ -11,8 +11,8 @@ export const messages = {
     "th": "กลับไปที่ LIVE",
     "pt": "Voltar ao LIVE",
     "fr": "Retour au LIVE",
-    ru: "Назад к LIVE"
-
+    ru: "Назад к LIVE",
+    "mn": "LIVE рүү буцах"
   },
   "mb0b897b906b5": {
     "ja": "LIVEアンケート",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "แบบสำรวจ LIVE",
     "pt": "Pesquisa do LIVE",
     "fr": "Questionnaire du LIVE",
-    ru: "Опрос LIVE"
-
+    ru: "Опрос LIVE",
+    "mn": "LIVE судалгаа"
   },
   "mc292b6084482": {
     "ja": "参加したLIVEについてお聞かせください。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "เล่าเรื่อง LIVE ที่ร่วมกับเรา",
     "pt": "Conte sobre o LIVE que compartilhou conosco.",
     "fr": "Parlez-nous du LIVE que nous avons partagé.",
-    ru: "Расскажите нам о LIVE которым вы с нами поделились."
-
+    ru: "Расскажите нам о LIVE которым вы с нами поделились.",
+    "mn": "Бидэнтэй хамт өнгөрүүлсэн LIVE-ийн талаар хэлээрэй."
   },
   "md559abb9760e": {
     "ja": "必須",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "จำเป็น",
     "pt": "Obrigatório",
     "fr": "Requis",
-    ru: "Необходимый"
-
+    ru: "Необходимый",
+    "mn": "Заавал"
   },
   "me23fcb1cd925": {
     "ja": "任意",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "ไม่บังคับ",
     "pt": "Opcional",
     "fr": "Facultatif",
-    ru: "Необязательный"
-
+    ru: "Необязательный",
+    "mn": "Сонголтоор"
   },
   "md9e99d4384c1": {
     "ja": "出席を完了すると参加できます",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "เช็กอินให้เสร็จเพื่อเข้าร่วม",
     "pt": "Confirme presença para participar",
     "fr": "Confirmez votre présence pour participer",
-    ru: "Для участия необходимо пройти все необходимые проверки."
-
+    ru: "Для участия необходимо пройти все необходимые проверки.",
+    "mn": "Оролцохын тулд ирцээ дуусгана уу"
   },
   "m4aeb574b27d6": {
     "ja": "LIVEのFan Codeで出席を認証すると、このアンケートが開きます。",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "ยืนยันการเข้าร่วมด้วย Fan Code ของ LIVE เพื่อเปิดแบบสำรวจ",
     "pt": "Confirme sua presença com o Fan Code do LIVE para acessar esta pesquisa.",
     "fr": "Confirmez votre présence avec le Fan Code du LIVE pour accéder à ce questionnaire.",
-    ru: "Подтвердите посещение с помощью Fan Code трансляции LIVE, чтобы открыть этот опрос."
-
+    ru: "Подтвердите посещение с помощью Fan Code трансляции LIVE, чтобы открыть этот опрос.",
+    "mn": "Энэ судалгааг нээхийн тулд LIVE Фэн кодоор ирцээ баталгаажуулна уу."
   },
   "mffb86af5380b": {
     "ja": "Fan Codeを入力",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "กรอก Fan Code",
     "pt": "Digitar Fan Code",
     "fr": "Saisir le Fan Code",
-    ru: "Ввести Fan Code"
-
+    ru: "Ввести Fan Code",
+    "mn": "Фэн код оруулах"
   },
   "ma9cef7eb522d": {
     "ja": "アンケートを読み込み中",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "กำลังโหลดแบบสำรวจ",
     "pt": "Carregando pesquisa",
     "fr": "Chargement du questionnaire",
-    ru: "Опрос по загрузке"
-
+    ru: "Опрос по загрузке",
+    "mn": "Судалгааг ачаалж байна"
   },
   "m57c436467406": {
     "ja": "このアンケートを読み込めませんでした。",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "โหลดแบบสำรวจไม่ได้",
     "pt": "Não foi possível carregar esta pesquisa.",
     "fr": "Impossible de charger ce questionnaire.",
-    ru: "Нам не удалось загрузить этот опрос."
-
+    ru: "Нам не удалось загрузить этот опрос.",
+    "mn": "Энэ судалгааг ачаалж чадсангүй."
   },
   "m55a7ef88eba2": {
     "ja": "現在参加できるアンケートはありません。",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "ขณะนี้ไม่มีแบบสำรวจ",
     "pt": "Não há pesquisa disponível no momento.",
     "fr": "Aucun questionnaire n’est disponible pour le moment.",
-    ru: "В настоящий момент опрос недоступен."
-
+    ru: "В настоящий момент опрос недоступен.",
+    "mn": "Одоогоор нээлттэй судалгаа алга."
   },
   "m077ba15d3e68": {
     "ja": "もう一度試す",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m0542a396bb6a": {
     "ja": "ログインして続ける",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อดำเนินการต่อ",
     "pt": "Entre para continuar",
     "fr": "Connectez-vous pour continuer",
-    ru: "Войдите, чтобы продолжить."
-
+    ru: "Войдите, чтобы продолжить.",
+    "mn": "Үргэлжлүүлэхийн тулд нэвтрэх"
   },
   "mddae5a460374": {
     "ja": "下書きを保存中",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "กำลังบันทึกร่าง",
     "pt": "Salvando rascunho",
     "fr": "Enregistrement du brouillon",
-    ru: "Сохранение черновика"
-
+    ru: "Сохранение черновика",
+    "mn": "Ноорог хадгалж байна"
   },
   "m5fcb21ea1e2a": {
     "ja": "下書きを保存しました",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "บันทึกร่างแล้ว",
     "pt": "Rascunho salvo",
     "fr": "Brouillon enregistré",
-    ru: "Черновик сохранен"
-
+    ru: "Черновик сохранен",
+    "mn": "Ноорог хадгалагдлаа"
   },
   "ma9cd890abc14": {
     "ja": "下書きを保存できませんでした。回答はこの画面に残っています。",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "บันทึกร่างไม่ได้ คำตอบยังอยู่ในหน้านี้",
     "pt": "Não foi possível salvar o rascunho. Suas respostas continuam nesta tela.",
     "fr": "Impossible d’enregistrer le brouillon. Vos réponses restent sur cet écran.",
-    ru: "Нам не удалось сохранить черновик. Ваши ответы остаются на этом экране."
-
+    ru: "Нам не удалось сохранить черновик. Ваши ответы остаются на этом экране.",
+    "mn": "Ноорогийг хадгалж чадсангүй. Таны хариулт энэ дэлгэц дээр хэвээр байна."
   },
   "mac88ffd4b8b1": {
     "ja": "この質問に回答してください。",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "โปรดตอบคำถามนี้",
     "pt": "Responda a esta pergunta.",
     "fr": "Veuillez répondre à cette question.",
-    ru: "Пожалуйста, ответьте на этот вопрос."
-
+    ru: "Пожалуйста, ответьте на этот вопрос.",
+    "mn": "Энэ асуултад хариулна уу."
   },
   "m328463a7cb85": {
     "ja": "回答を入力してください。",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "เขียนคำตอบ",
     "pt": "Escreva sua resposta.",
     "fr": "Rédigez votre réponse.",
-    ru: "Напишите свой ответ."
-
+    ru: "Напишите свой ответ.",
+    "mn": "Хариултаа бичнэ үү."
   },
   "m5e26bc532e5c": {
     "ja": "{0} / 4,000文字",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "{0} / 4,000 ตัวอักษร",
     "pt": "{0} / 4.000 caracteres",
     "fr": "{0} / 4 000 caractères",
-    ru: "{0} / 4000 символов"
-
+    ru: "{0} / 4000 символов",
+    "mn": "{0} / 4,000 тэмдэгт"
   },
   "m0990ce8a1c84": {
     "ja": "アンケートを提出",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "ส่งแบบสำรวจ",
     "pt": "Enviar pesquisa",
     "fr": "Envoyer le questionnaire",
-    ru: "Отправить опрос"
-
+    ru: "Отправить опрос",
+    "mn": "Судалгаа илгээх"
   },
   "m091f84c8bd4e": {
     "ja": "提出中",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "กำลังส่ง",
     "pt": "Enviando",
     "fr": "Envoi en cours",
-    ru: "Отправка"
-
+    ru: "Отправка",
+    "mn": "Илгээж байна"
   },
   "m9ee3a86dd208": {
     "ja": "アンケートを提出できませんでした。回答を確認して、もう一度お試しください。",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "ส่งแบบสำรวจไม่ได้ โปรดตรวจสอบคำตอบแล้วลองอีกครั้ง",
     "pt": "Não foi possível enviar a pesquisa. Confira suas respostas e tente novamente.",
     "fr": "Impossible d’envoyer le questionnaire. Vérifiez vos réponses et réessayez.",
-    ru: "Нам не удалось отправить опрос. Проверьте свои ответы и попробуйте снова."
-
+    ru: "Нам не удалось отправить опрос. Проверьте свои ответы и попробуйте снова.",
+    "mn": "Судалгааг илгээж чадсангүй. Хариултаа шалгаад дахин оролдоно уу."
   },
   "m9e5e9bc67080": {
     "ja": "別の場所で新しい下書きが保存されました",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "มีร่างใหม่กว่าที่บันทึกไว้ที่อื่น",
     "pt": "Um rascunho mais recente foi salvo em outro lugar",
     "fr": "Un brouillon plus récent a été enregistré ailleurs",
-    ru: "Более новая версия черновика была сохранена в другом месте."
-
+    ru: "Более новая версия черновика была сохранена в другом месте.",
+    "mn": "Өөр газар илүү шинэ ноорог хадгалагдсан байна"
   },
   "m946bf598cc00": {
     "ja": "どちらの回答で続けるか選択してください。選択するまで上書きされません。",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "เลือกคำตอบที่จะใช้ต่อ จะไม่เขียนทับก่อนเลือก",
     "pt": "Escolha com quais respostas deseja continuar. Nada será substituído antes da sua escolha.",
     "fr": "Choisissez les réponses à conserver. Rien ne sera remplacé avant votre choix.",
-    ru: "Выберите, какие ответы вы хотите оставить. Перед вашим выбором ничего не будет перезаписано."
-
+    ru: "Выберите, какие ответы вы хотите оставить. Перед вашим выбором ничего не будет перезаписано.",
+    "mn": "Аль хариултыг үргэлжлүүлэхээ сонгоно уу. Та сонгохоос өмнө юу ч дарагдахгүй."
   },
   "mcd5be4270695": {
     "ja": "自分の回答を残す",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "เก็บคำตอบของฉัน",
     "pt": "Manter minhas respostas",
     "fr": "Conserver mes réponses",
-    ru: "Сохраните мои ответы."
-
+    ru: "Сохраните мои ответы.",
+    "mn": "Миний хариултыг хадгалах"
   },
   "m47e490d0b893": {
     "ja": "保存済みの下書きを使う",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "ใช้ร่างที่บันทึก",
     "pt": "Usar rascunho salvo",
     "fr": "Utiliser le brouillon enregistré",
-    ru: "Использовать сохранённый черновик"
-
+    ru: "Использовать сохранённый черновик",
+    "mn": "Хадгалсан ноорогийг ашиглах"
   },
   "m8dadfd038795": {
     "ja": "アンケート完了",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "ทำแบบสำรวจเสร็จแล้ว",
     "pt": "Pesquisa concluída",
     "fr": "Questionnaire terminé",
-    ru: "Опрос завершен"
-
+    ru: "Опрос завершен",
+    "mn": "Судалгаа дууслаа"
   },
   "m28e4e326a613": {
     "ja": "回答を送信し、LIVE参加記録に追加しました。",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "ส่งคำตอบและเพิ่มในบันทึกการเข้าร่วม LIVE แล้ว",
     "pt": "Sua resposta foi entregue e adicionada ao seu registro de participação no LIVE.",
     "fr": "Votre réponse a été transmise et ajoutée à votre historique de participation au LIVE.",
-    ru: "Ваш ответ был доставлен и добавлен в вашу запись об участии LIVE."
-
+    ru: "Ваш ответ был доставлен и добавлен в вашу запись об участии LIVE.",
+    "mn": "Таны хариулт хүргэгдэж, LIVE оролцооны бүртгэлд нэмэгдлээ."
   },
   "m2e8bd9aa8ca2": {
     "ja": "Survey スタンプ獲得",
@@ -375,8 +375,8 @@ export const messages = {
     "th": "ได้รับ Survey ตราประทับ",
     "pt": "Carimbo de pesquisa conquistado",
     "fr": "Tampon de questionnaire obtenu",
-    ru: "Опрос Stamp завершен"
-
+    ru: "Опрос Stamp завершен",
+    "mn": "Судалгааны тамга авлаа"
   },
   "m058f8af8a2f7": {
     "ja": "LIVEに戻る",
@@ -388,8 +388,8 @@ export const messages = {
     "th": "กลับไปที่ LIVE",
     "pt": "Voltar ao LIVE",
     "fr": "Retour au LIVE",
-    ru: "Назад к LIVE"
-
+    ru: "Назад к LIVE",
+    "mn": "LIVE рүү буцах"
   },
   "m3f07790b87ff": {
     "ja": "提出済み",
@@ -401,7 +401,7 @@ export const messages = {
     "th": "ส่งแล้ว",
     "pt": "Enviado",
     "fr": "Envoyé",
-    ru: "Поданный"
-
+    ru: "Поданный",
+    "mn": "Илгээсэн"
   },
 } satisfies Record<string, TranslatedMessage>;

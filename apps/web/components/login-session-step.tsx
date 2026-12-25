@@ -27,14 +27,14 @@ const SDK_OPERATION_TIMEOUT_MS = 30_000;
 
 function stepCopy(locale: AppLocale, error: string): { title: string; description: string } {
   if (error === APPLE_REAUTHENTICATION_REQUIRED) {
-    return ({ ko: { title: "계정을 다시 확인해 주세요.", description: "Apple 계정 연결이 변경되었어요. 기존 계정으로 인증하면 계속할 수 있어요." }, mn: { title: "Verify your account again.", description: "Your Apple account connection has changed. Verify with your existing account to continue." }, en: { title: "Verify your account again.", description: "Your Apple account connection has changed. Verify with your existing account to continue." }, ...additionalLocales((translationLocale) => ({ title: localizedMessages.m9bd003de190a[translationLocale], description: localizedMessages.m2962318754ff[translationLocale] })) })[locale];
+    return ({ ko: { title: "계정을 다시 확인해 주세요.", description: "Apple 계정 연결이 변경되었어요. 기존 계정으로 인증하면 계속할 수 있어요." }, mn: { title: "Бүртгэлээ дахин баталгаажуулна уу.", description: "Таны Apple бүртгэлийн холболт өөрчлөгдсөн байна. Үргэлжлүүлэхийн тулд одоо байгаа бүртгэлээрээ баталгаажуулна уу." }, en: { title: "Verify your account again.", description: "Your Apple account connection has changed. Verify with your existing account to continue." }, ...additionalLocales((translationLocale) => ({ title: localizedMessages.m9bd003de190a[translationLocale], description: localizedMessages.m2962318754ff[translationLocale] })) })[locale];
   }
   return ({ ko: {
         title: "이 계정에서 확인된 이메일을 찾을 수 없어요.",
         description: "로그아웃한 뒤 이메일 공유가 가능한 계정으로 다시 로그인해 주세요.",
       }, mn: {
-        title: "We couldn't find a verified email for this account.",
-        description: "Log out, then choose an account that can share a verified email.",
+        title: "Энэ бүртгэлд баталгаажсан имэйл олдсонгүй.",
+        description: "Гараад, баталгаажсан имэйлээ хуваалцаж чадах бүртгэлийг сонгоно уу.",
       }, en: {
         title: "We couldn't find a verified email for this account.",
         description: "Log out, then choose an account that can share a verified email.",

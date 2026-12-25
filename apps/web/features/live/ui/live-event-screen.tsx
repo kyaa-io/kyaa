@@ -200,74 +200,74 @@ const copy = {
     close: "예약 완료 창 닫기",
   },
   mn: {
-    nav: ["Home", "Celebrities", "Live", "Passports", "Benefits"],
+    nav: ["Нүүр", "Celebrities", "Live", "Passports", "Benefits"],
     back: "Live",
     scheduled: "UPCOMING",
     live: "LIVE",
     ended: "ENDED",
     cancelled: "CANCELLED",
-    introduction: "About this LIVE",
-    howTo: "How to join",
-    benefit: "LIVE benefit",
-    fanCode: "Fan Code",
+    introduction: "Энэ LIVE-ийн тухай",
+    howTo: "Хэрхэн оролцох вэ",
+    benefit: "LIVE-ийн урамшуулал",
+    fanCode: "Фэн код",
 
     attendance: {
-      label: "Enter Fan Code",
+      label: "Фэн код оруулах",
 
-      submit: "Verify attendance",
-      pending: "Checking attendance",
-      signIn: "Log in to verify attendance",
-      passport: "Create a Fan Passport before joining.",
-      issuePassport: "Get your Fan Passport",
-      beforeLive: "You can enter the Fan Code once the LIVE starts.",
-      notOpen: "Attendance verification is not open yet.",
-      attendanceEnded: "Attendance verification has ended.",
+      submit: "Ирцийг баталгаажуулах",
+      pending: "Ирцийг шалгаж байна",
+      signIn: "Ирцээ баталгаажуулахын тулд нэвтрэх",
+      passport: "Оролцохоосоо өмнө Fan Passport үүсгээрэй.",
+      issuePassport: "Fan Passport аваарай",
+      beforeLive: "LIVE эхэлсний дараа Фэн кодыг оруулах боломжтой.",
+      notOpen: "Ирцийн баталгаажуулалт хараахан нээгдээгүй байна.",
+      attendanceEnded: "Ирцийн баталгаажуулалт дууссан.",
       invalid:
-        "That Fan Code isn’t valid. Check the code shared during the LIVE.",
-      format: "Enter at least 4 letters or numbers.",
-      rateLimited: "Too many attempts. Try again in {time}.",
-      unavailable: "Attendance can’t be verified right now. Try again shortly.",
-      wallet: "Your Passport is still getting ready. Try again shortly.",
-      authenticationRequired: "Your login expired. Please log in again.",
-      successTitle: "Your LIVE attendance is recorded",
-      successHelper: "You earned an Attendance Stamp, +3 Fan Score, and 2 raffle tickets.",
-      replay: "Your completed attendance record was safely retrieved.",
-      survey: "Take the survey for your next Stamp",
+        "Энэ Фэн код буруу байна. LIVE үеэр хуваалцсан кодыг шалгана уу.",
+      format: "Дор хаяж 4 үсэг эсвэл тоо оруулна уу.",
+      rateLimited: "Хэт олон оролдлоо. {time}-ийн дараа дахин оролдоно уу.",
+      unavailable: "Одоогоор ирцийг баталгаажуулах боломжгүй. Түр хүлээгээд дахин оролдоно уу.",
+      wallet: "Таны Passport бэлдэж байна. Түр хүлээгээд дахин оролдоно уу.",
+      authenticationRequired: "Нэвтрэлтийн хугацаа дууслаа. Дахин нэвтэрнэ үү.",
+      successTitle: "Таны LIVE-ийн ирц бүртгэгдлээ",
+      successHelper: "Та Ирцийн тамга, +3 Фэн оноо, 2 сугалааны тасалбар авлаа.",
+      replay: "Таны дууссан ирцийн бүртгэлийг амжилттай сэргээлээ.",
+      survey: "Дараагийн тамгаа авахын тулд судалгаанд оролцоорой",
     },
-    steps: ["Reserve", "Watch LIVE", "Fan Code", "Survey", "Stamp"],
+    steps: ["Reserve", "LIVE үзэх", "Фэн код", "Судалгаа", "Stamp"],
     action: {
-      reservation_upcoming: "Reservations open soon",
-      sign_in_to_reserve: "Log in",
-      verify_fan: "Verify fan status",
-      reserve: "Reserve a spot",
+      reservation_upcoming: "Захиалга удахгүй нээгдэнэ",
+      sign_in_to_reserve: "Нэвтрэх",
+      verify_fan: "Фэн статусыг баталгаажуулах",
+      reserve: "Байр захиалах",
       reserved: "Reserved",
-      watch_live: "Watch LIVE",
-      reservation_closed: "Reservations closed",
-      live_ended: "LIVE ended",
-      live_cancelled: "LIVE cancelled",
+      watch_live: "LIVE үзэх",
+      reservation_closed: "Захиалга хаагдсан",
+      live_ended: "LIVE дууссан",
+      live_cancelled: "LIVE цуцлагдсан",
     },
     actionHelper: {
-      verifyFan: "A {celebrity} Fan Passport is required to reserve.",
+      verifyFan: "Захиалахын тулд {celebrity}-ийн Fan Passport шаардлагатай.",
     },
-    reservationPeriod: "Reservation period",
-    eventTime: "LIVE schedule",
+    reservationPeriod: "Захиалгын хугацаа",
+    eventTime: "LIVE хуваарь",
     timeZone: "KST (UTC+9)",
     reservePending: "Reserving",
     reserveError:
-      "We couldn’t complete your reservation. Check the status and try again.",
+      "Таны захиалгыг дуусгаж чадсангүй. Төлөвийг шалгаад дахин оролдоно уу.",
     reserveUnknown:
-      "The reservation result is still unconfirmed. Check the same reservation request again.",
-    loadError: "We couldn’t load this LIVE.",
-    loadErrorHelper: "Try again shortly or return to all LIVE events.",
-    notFound: "We couldn’t find this LIVE.",
-    retry: "Try again",
-    calendar: "Add to Google Calendar",
-    watch: "Watch LIVE",
-    newWindow: "new window",
-    reservedTitle: "Your reservation is complete",
-    stampIssued: "Reservation Stamp earned",
-    continue: "Keep browsing",
-    close: "Close reservation confirmation",
+      "Захиалгын үр дүн баталгаажаагүй байна. Ижил захиалгын хүсэлтийг дахин шалгана уу.",
+    loadError: "Энэ LIVE-ийг ачаалж чадсангүй.",
+    loadErrorHelper: "Түр хүлээгээд дахин оролдох эсвэл бүх LIVE эвент рүү буцна уу.",
+    notFound: "Энэ LIVE-ийг олсонгүй.",
+    retry: "Дахин оролдох",
+    calendar: "Google Calendar-т нэмэх",
+    watch: "LIVE үзэх",
+    newWindow: "шинэ цонх",
+    reservedTitle: "Таны захиалга дууслаа",
+    stampIssued: "Захиалгын тамга авлаа",
+    continue: "Үргэлжлүүлэн үзэх",
+    close: "Захиалгын баталгааг хаах",
   },
   en: {
     nav: ["Home", "Celebrities", "Live", "Passports", "Benefits"],
@@ -430,19 +430,19 @@ const ifewLiveCopy = {
     
   },
   mn: {
-    fanCode: "Attendance code",
+    fanCode: "Ирцийн код",
 
     attendance: {
-      label: "Enter attendance code",
+      label: "Ирцийн код оруулах",
       beforeLive:
-        "Once the LIVE starts, enter the attendance code shared during the broadcast here.",
+        "LIVE эхэлсний дараа нэвтрүүлгийн үеэр хуваалцсан ирцийн кодыг энд оруулна уу.",
       invalid:
-        "That attendance code isn’t valid. Check the code shared during the LIVE.",
+        "Энэ ирцийн код буруу байна. LIVE үеэр хуваалцсан кодыг шалгана уу.",
       successHelper:
-        "Your LIVE attendance is recorded, and you received 2 raffle tickets.",
+        "Таны LIVE-ийн ирц бүртгэгдэж, 2 сугалааны тасалбар авлаа.",
     },
-    steps: ["Fan verification", "Reserve", "LIVE attendance", "Enter the prize draw"],
-    prizeAction: "Enter the Banksy ticket draw",
+    steps: ["Фэн баталгаажуулалт", "Reserve", "LIVE ирц", "Шагналын сугалаанд оролцох"],
+    prizeAction: "Banksy тасалбарын сугалаанд оролцох",
 
   },
   en: {
@@ -1313,8 +1313,8 @@ export function LiveEventScreen({
   const attendanceCopy = eventCopy
     ? { ...c.attendance, ...eventCopy.attendance }
     : c.attendance;
-  const elinaSteps = ({ ko: ["팬 인증", "LIVE 예약", "선물 응모", "방송 당일 출석"], mn: ["Verify", "Reserve", "Enter for prizes", "LIVE check-in"], en: ["Verify", "Reserve", "Enter for prizes", "LIVE check-in"], ...additionalLocales((translationLocale) => ([localizedMessages.mc1710e55de0d[translationLocale], localizedMessages.m30f072d4f05f[translationLocale], localizedMessages.mfa0fca66bf63[translationLocale], localizedMessages.med9574a43a55[translationLocale]])) })[locale];
-  const elinaStepHelpers = ({ ko: ["첫 인증으로 응모권 1장", "첫 예약으로 응모권 1장", "모은 응모권으로 직접 응모해요", "kyaa에 코드 입력하고 2장 추가"], mn: ["Earn 1 ticket on first verification", "Earn 1 ticket on first reservation", "Use your tickets to enter separately", "Return to kyaa, enter the code and earn 2"], en: ["Earn 1 ticket on first verification", "Earn 1 ticket on first reservation", "Use your tickets to enter separately", "Return to kyaa, enter the code and earn 2"], ...additionalLocales((translationLocale) => ([localizedMessages.mcdbf7d4c741f[translationLocale], localizedMessages.m256a94549924[translationLocale], localizedMessages.m0e68ee041cca[translationLocale], localizedMessages.m52dd9000cd4f[translationLocale]])) })[locale];
+  const elinaSteps = ({ ko: ["팬 인증", "LIVE 예약", "선물 응모", "방송 당일 출석"], mn: ["Баталгаажуулах", "Reserve", "Шагналд оролцох", "LIVE бүртгэл"], en: ["Verify", "Reserve", "Enter for prizes", "LIVE check-in"], ...additionalLocales((translationLocale) => ([localizedMessages.mc1710e55de0d[translationLocale], localizedMessages.m30f072d4f05f[translationLocale], localizedMessages.mfa0fca66bf63[translationLocale], localizedMessages.med9574a43a55[translationLocale]])) })[locale];
+  const elinaStepHelpers = ({ ko: ["첫 인증으로 응모권 1장", "첫 예약으로 응모권 1장", "모은 응모권으로 직접 응모해요", "kyaa에 코드 입력하고 2장 추가"], mn: ["Анхны баталгаажуулалтаар 1 тасалбар авна", "Анхны захиалгаар 1 тасалбар авна", "Тасалбараа ашиглан тусад нь оролцоорой", "kyaa руу буцаж, код оруулаад 2 тасалбар аваарай"], en: ["Earn 1 ticket on first verification", "Earn 1 ticket on first reservation", "Use your tickets to enter separately", "Return to kyaa, enter the code and earn 2"], ...additionalLocales((translationLocale) => ([localizedMessages.mcdbf7d4c741f[translationLocale], localizedMessages.m256a94549924[translationLocale], localizedMessages.m0e68ee041cca[translationLocale], localizedMessages.m52dd9000cd4f[translationLocale]])) })[locale];
   const journeySteps = live.attendanceConfigured === false ? c.steps.slice(0, 2) : eventCopy?.steps ?? (isElinaLive ? elinaSteps : c.steps.filter((_, index) => live.missionsAvailable !== false || index !== 3));
   const journeyStepHelpers = isElinaLive && live.attendanceConfigured !== false && !eventCopy ? elinaStepHelpers : null;
   const statusLabel =

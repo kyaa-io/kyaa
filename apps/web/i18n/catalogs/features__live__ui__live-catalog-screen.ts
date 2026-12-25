@@ -11,8 +11,8 @@ export const messages = {
     "th": "LIVE ทั้งหมด",
     "pt": "Todas as LIVE",
     "fr": "Tous les LIVE",
-    ru: "Все события LIVE"
-
+    ru: "Все события LIVE",
+    "mn": "Бүх LIVE арга хэмжээ"
   },
   "m9a88574728d8": {
     "ja": "LIVE配信中",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "LIVE ตอนนี้",
     "pt": "LIVE AGORA",
     "fr": "LIVE EN COURS",
-    ru: "LIVE СЕЙЧАС"
-
+    ru: "LIVE СЕЙЧАС",
+    "mn": "ОДОО LIVE"
   },
   "me0f2d726baad": {
     "ja": "今後のLIVE",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "LIVE ที่กำลังจะมาถึง",
     "pt": "Próxima LIVE",
     "fr": "LIVE à venir",
-    ru: "Предстоящий LIVE"
-
+    ru: "Предстоящий LIVE",
+    "mn": "Удахгүй болох LIVE"
   },
   "mb058a008daea": {
     "ja": "現在公開中のLIVEはありません。",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "ขณะนี้ยังไม่มีกิจกรรม LIVE ที่เผยแพร่",
     "pt": "Não há LIVE publicadas no momento.",
     "fr": "Aucun LIVE n’est publié pour le moment.",
-    ru: "В настоящий момент нет опубликованных событий LIVE."
-
+    ru: "В настоящий момент нет опубликованных событий LIVE.",
+    "mn": "Одоогоор нийтлэгдсэн LIVE арга хэмжээ алга."
   },
   "m595ca556cf42": {
     "ja": "現在配信中のLIVEはありません。",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "ขณะนี้ไม่มี LIVE ที่กำลังถ่ายทอด",
     "pt": "Nenhuma LIVE está acontecendo agora.",
     "fr": "Aucun LIVE n’est en cours pour le moment.",
-    ru: "В данный момент ничего не транслируется."
-
+    ru: "В данный момент ничего не транслируется.",
+    "mn": "Одоогоор шууд дамжуулалт алга."
   },
   "mba1a7b5ea2be": {
     "ja": "今後のLIVEはありません。",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "ไม่มี LIVE ที่กำลังจะมาถึง",
     "pt": "Nenhuma LIVE programada.",
     "fr": "Aucun LIVE à venir.",
-    ru: "Нет запланированных мероприятий LIVE."
-
+    ru: "Нет запланированных мероприятий LIVE.",
+    "mn": "Удахгүй болох LIVE арга хэмжээ алга."
   },
   "m47b6bd7a8c1e": {
     "ja": "LIVEを見る",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "รับชม LIVE",
     "pt": "Assistir à LIVE",
     "fr": "Regarder le LIVE",
-    ru: "Смотрите LIVE"
-
+    ru: "Смотрите LIVE",
+    "mn": "LIVE үзэх"
   },
   "m83d238865329": {
     "ja": "予約する",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "จองที่",
     "pt": "Reservar um lugar",
     "fr": "Réserver une place",
-    ru: "Забронируйте место"
-
+    ru: "Забронируйте место",
+    "mn": "Байр захиалах"
   },
   "m96b86c41e168": {
     "ja": "予約済み",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "จองแล้ว",
     "pt": "Reservado",
     "fr": "Réservé",
-    ru: "Сдержанный"
-
+    ru: "Сдержанный",
+    "mn": "Захиалсан"
   },
   "me8e8e7dcc7cd": {
     "ja": "詳細を見る",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "ดูรายละเอียด",
     "pt": "Ver detalhes",
     "fr": "Voir les détails",
-    ru: "Просмотреть подробности"
-
+    ru: "Просмотреть подробности",
+    "mn": "Дэлгэрэнгүйг үзэх"
   },
   "m3829bffc17b9": {
     "ja": "予約状況を確認中",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "กำลังตรวจสอบสถานะการจอง",
     "pt": "Verificando o status da reserva",
     "fr": "Vérification de l’état de la réservation",
-    ru: "Проверка статуса бронирования"
-
+    ru: "Проверка статуса бронирования",
+    "mn": "Захиалгын төлвийг шалгаж байна"
   },
   "mfff75b1c1b3e": {
     "ja": "予約状況を取得できません",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ไม่มีข้อมูลสถานะการจอง",
     "pt": "Status da reserva indisponível",
     "fr": "État de la réservation indisponible",
-    ru: "Статус бронирования недоступен"
-
+    ru: "Статус бронирования недоступен",
+    "mn": "Захиалгын төлөв хүрэх боломжгүй"
   },
   "m9a2c16305724": {
     "ja": "予約状況を再読み込み",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "โหลดสถานะการจองของฉันอีกครั้ง",
     "pt": "Recarregar o status da minha reserva",
     "fr": "Recharger l’état de ma réservation",
-    ru: "Обновить статус бронирования"
-
+    ru: "Обновить статус бронирования",
+    "mn": "Миний захиалгын төлвийг дахин ачаалах"
   },
   "me243583851df": {
     "ja": "LIVEカレンダー",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "ปฏิทิน LIVE",
     "pt": "Calendário de LIVE",
     "fr": "Calendrier des LIVE",
-    ru: "календарь LIVE"
-
+    ru: "календарь LIVE",
+    "mn": "LIVE календарь"
   },
   "m9203f81c207d": {
     "ja": "終了時刻未定",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "ยังไม่ยืนยันเวลาสิ้นสุด",
     "pt": "Horário de término não confirmado",
     "fr": "Heure de fin non confirmée",
-    ru: "Время окончания не подтверждено"
-
+    ru: "Время окончания не подтверждено",
+    "mn": "Дуусах цаг баталгаажаагүй"
   },
   "m43c55b90f860": {
     "ja": "{0}の詳細を見る",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "ดูรายละเอียดของ {0}",
     "pt": "Ver detalhes de {0}",
     "fr": "Voir les détails de {0}",
-    ru: "Просмотреть подробности {0}"
-
+    ru: "Просмотреть подробности {0}",
+    "mn": "{0}-ийн дэлгэрэнгүйг үзэх"
   },
   "mc8f56bef8619": {
     "ja": "、新しいタブ",
@@ -219,8 +219,8 @@ export const messages = {
     "th": ", แท็บใหม่",
     "pt": ", nova aba",
     "fr": ", nouvel onglet",
-    ru: ", новая вкладка"
-
+    ru: ", новая вкладка",
+    "mn": ", шинэ таб"
   },
   "mb37052ce0f64": {
     "ja": " 件",
@@ -232,8 +232,8 @@ export const messages = {
     "th": " ทั้งหมด",
     "pt": " no total",
     "fr": " au total",
-    ru: " общий"
-
+    ru: " общий",
+    "mn": " нийт"
   },
   "m3cfeb050544a": {
     "ja": "{0}ページ",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "{0} หน้า",
     "pt": "{0} páginas",
     "fr": "{0} pages",
-    ru: "{0} страницы"
-
+    ru: "{0} страницы",
+    "mn": "{0} хуудас"
   },
   "m505a78fdc660": {
     "ja": "前の{0}ページ",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "หน้า {0} ก่อนหน้า",
     "pt": "Página {0} anterior",
     "fr": "Page {0} précédente",
-    ru: "Предыдущая страница {0}"
-
+    ru: "Предыдущая страница {0}",
+    "mn": "Өмнөх {0} хуудас"
   },
   "mbd51832549e0": {
     "ja": "次の{0}ページ",
@@ -271,7 +271,7 @@ export const messages = {
     "th": "หน้า {0} ถัดไป",
     "pt": "Próxima página {0}",
     "fr": "Page {0} suivante",
-    ru: "Следующая страница {0}"
-
+    ru: "Следующая страница {0}",
+    "mn": "Дараагийн {0} хуудас"
   }
 } satisfies Record<string, TranslatedMessage>;

@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ลองโหลดจำนวนแฟนคลับอีกครั้ง",
     "pt": "Tentar carregar a contagem de fãs novamente",
     "fr": "Réessayer de charger le nombre de fans",
-    ru: "Повторить загрузку числа фанатов"
-
+    ru: "Повторить загрузку числа фанатов",
+    "mn": "Фэнүүдийн тоог дахин оролдох"
   },
   "m292a6a1a33f7": {
     "ja": "ファンを読み込み中",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "กำลังโหลดจำนวนแฟนคลับ",
     "pt": "Carregando fãs",
     "fr": "Chargement des fans",
-    ru: "Загрузка фанатов"
-
+    ru: "Загрузка фанатов",
+    "mn": "Фэнүүдийг ачаалж байна"
   },
   "mbf74c4bd9ef4": {
     "ja": "{0}人のファンを見る",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "ดูแฟนคลับ {0} คน",
     "pt": "Ver {0} fãs",
     "fr": "Voir {0} fans",
-    ru: "Посмотреть список поклонников {0}"
-
+    ru: "Посмотреть список поклонников {0}",
+    "mn": "{0}-ийн фэнүүдийг үзэх"
   },
   "mbff25be97bcc": {
     "ja": "更新",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "รีเฟรช",
     "pt": "Atualizar",
     "fr": "Actualiser",
-    ru: "Обновить"
-
+    ru: "Обновить",
+    "mn": "Шинэчлэх"
   },
   "m01d02e7914b6": {
     "ja": "{0}人のファン",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "แฟน {0} คน",
     "pt": "{0} fãs",
     "fr": "{0} fans",
-    ru: "Фанаты {0}"
-
+    ru: "Фанаты {0}",
+    "mn": "{0} фэн"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

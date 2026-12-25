@@ -52,7 +52,7 @@ const eventBoundaries = Object.values(pageLikeEventWindows).flatMap(({ from, to 
 const parseChallenges=(value:unknown)=>activeJjinfanChallengesSchema.parse(value);
 export { seeAllLabel } from './see-all-label';
 import { seeAllLabel } from './see-all-label';
-const resetFiltersLabel:Record<AppLocale,string>={ko:'필터 초기화',get mn() { return this.en; }, en:'Reset filters',ja:'フィルターをリセット','zh-Hans':'重置筛选','zh-Hant':'重設篩選',es:'Restablecer filtros',id:'Atur ulang filter',vi:'Đặt lại bộ lọc',th:'รีเซ็ตตัวกรอง',pt:'Redefinir filtros',fr:'Réinitialiser les filtres',ru:'Сбросить фильтры'};
+const resetFiltersLabel:Record<AppLocale,string>={ko:'필터 초기화',mn: 'Шүүлтүүрийг шинэчлэх', en:'Reset filters',ja:'フィルターをリセット','zh-Hans':'重置筛选','zh-Hant':'重設篩選',es:'Restablecer filtros',id:'Atur ulang filter',vi:'Đặt lại bộ lọc',th:'รีเซ็ตตัวกรอง',pt:'Redefinir filtros',fr:'Réinitialiser les filtres',ru:'Сбросить фильтры'};
 function DirectorySkeleton({label}:{label:string}) {
  return <FanSkeletonRows rows={6} variant="tile" ariaLabel={label} className={directoryStyles.list}/>;
 }
@@ -76,7 +76,7 @@ const SEARCH_DELAY_MS=300;
 const creationArt={fan:'/images/groups/create-fan.webp',brand:'/images/groups/create-hobby.webp'} as const;
 // 언더아이돌 칩은 현재 빼 둔다(사용자 11/30 195734). 역할 값과 등록된 페이지는 그대로이고 '전체'에 남는다.
 const ROLE_FILTERS=['all','idol','creator','brand'] as const;
-const searchTabs:Record<AppLocale,{artists:string;posts:string}>={ko:{artists:'아티스트',posts:'게시글'},get mn() { return this.en; }, en:{artists:'Artists',posts:'Posts'},ja:{artists:'アーティスト',posts:'投稿'},'zh-Hans':{artists:'艺人',posts:'帖子'},'zh-Hant':{artists:'藝人',posts:'貼文'},es:{artists:'Artistas',posts:'Publicaciones'},id:{artists:'Artis',posts:'Postingan'},vi:{artists:'Nghệ sĩ',posts:'Bài viết'},th:{artists:'ศิลปิน',posts:'โพสต์'},pt:{artists:'Artistas',posts:'Publicações'},fr:{artists:'Artistes',posts:'Publications'},ru:{artists:'Артисты',posts:'Публикации'}};
+const searchTabs:Record<AppLocale,{artists:string;posts:string}>={ko:{artists:'아티스트',posts:'게시글'},mn: {artists:'Уран бүтээлчид',posts:'Нийтлэл'}, en:{artists:'Artists',posts:'Posts'},ja:{artists:'アーティスト',posts:'投稿'},'zh-Hans':{artists:'艺人',posts:'帖子'},'zh-Hant':{artists:'藝人',posts:'貼文'},es:{artists:'Artistas',posts:'Publicaciones'},id:{artists:'Artis',posts:'Postingan'},vi:{artists:'Nghệ sĩ',posts:'Bài viết'},th:{artists:'ศิลปิน',posts:'โพสต์'},pt:{artists:'Artistas',posts:'Publicações'},fr:{artists:'Artistes',posts:'Publications'},ru:{artists:'Артисты',posts:'Публикации'}};
 const desktopQuery = "(min-width: 1024px)";
 function subscribeDesktop(notify: () => void) {
   const media = window.matchMedia(desktopQuery);

@@ -4,7 +4,7 @@ import { FanLanguageSwitch } from "@/components/fan-shell/fan-language-switch";
 import type { AppLocale } from "@/i18n/locales";
 
 import { messages as localizedMessages } from "@/i18n/catalogs/features__profile__ui__profile-onboarding-screen";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { usePageLocale } from "@/components/locale-provider";
 
 import { getSessionStorage } from "@/features/reliability/client/session-storage";
@@ -62,7 +62,25 @@ const copy: Record<AppLocale, Copy> = {
     network: "저장하지 못했어요. 입력한 닉네임을 유지했으니 다시 시도해 주세요.",
     auth: "로그인 후 닉네임 설정을 이어갈 수 있어요.",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale): Copy => ({
+    home: localizedMessages.m1a5c7fab95c1[translationLocale], language: localizedMessages.m7cecac15d1c8[translationLocale], heading: (name) => translate(translationLocale, localizedMessages.m4fd20ce2ec5e, "Choose a display name for your {0} fan verification.", [name]),
+    preview: localizedMessages.m77a8433b4b98[translationLocale],
+    genericHeading: localizedMessages.m8968f5dd8d60[translationLocale],
+    
+    progress: localizedMessages.m45b828d21678[translationLocale],
+    verification: localizedMessages.m7d12545de2ff[translationLocale], pending: localizedMessages.m740212594afd[translationLocale], owner: localizedMessages.m1ccddaaa7c9b[translationLocale], placeholderOwner: localizedMessages.mf3186babb5fc[translationLocale],
+    issuance: localizedMessages.mcb25408c796c[translationLocale], field: localizedMessages.m1f43225c3b92[translationLocale], counter: (count) => translate(translationLocale, localizedMessages.mf735427be4fd, "{0}/32 characters", [count]),
+    
+    
+    save: localizedMessages.m3a4bd2a82e85[translationLocale], saving: localizedMessages.m8ce7631a645d[translationLocale], saved: localizedMessages.m66fa547b695c[translationLocale], back: localizedMessages.me581e7288bd2[translationLocale],
+    checking: localizedMessages.m613e3cef5528[translationLocale], 
+    
+    duplicate: localizedMessages.m2e3215a8f372[translationLocale],
+    prohibited: localizedMessages.mb55fe0064f9f[translationLocale],
+    invalid: localizedMessages.ma2d1a9ec33e4[translationLocale],
+    network: localizedMessages.mc3ef2f0c72ce[translationLocale],
+    auth: localizedMessages.m526720e6b622[translationLocale],
+  })); },
   en: {
     home: "kyaa home", language: "Language", heading: (name) => `Choose a display name for your ${name} fan verification.`,
     preview: "Fan Passport preview before issuance",

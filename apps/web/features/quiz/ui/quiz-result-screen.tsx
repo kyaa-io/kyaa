@@ -3,7 +3,7 @@
 import { untypedRouter } from "@/lib/navigation/untyped";
 import { toContentLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__quiz__ui__quiz-result-screen";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
 
 import { useRouter } from "next/navigation";
@@ -82,7 +82,28 @@ const copy = {
     cooldown: "3번 연속 실패했어요. 서버 시간을 기준으로 1분 뒤 다시 시도해 주세요.",
     retryError: "새 퀴즈를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    favorite: localizedMessages.m2344ef357e86[translationLocale],
+    loginTitle: localizedMessages.m1108eed43f73[translationLocale],
+    loginBody: localizedMessages.mb4249e42aaee[translationLocale],
+    login: localizedMessages.md7ddedc5ef2a[translationLocale],
+    errorTitle: localizedMessages.md36a1b642f6b[translationLocale],
+    errorBody: localizedMessages.m9fd10f096364[translationLocale],
+    fanPage: (name: string) => translate(translationLocale, localizedMessages.m7f9652a6844f, "Back to {0} fan page", [name]),
+    completionAria: localizedMessages.m1e52ac45ca86[translationLocale],
+    completion: localizedMessages.ma58415f99cf0[translationLocale],
+    passed: (name: string) => translate(translationLocale, localizedMessages.m7309a3343f60, "{0} fan verification complete", [name]),
+    failed: localizedMessages.m64a6dd7c2df4[translationLocale],
+    score: (score: number) => translate(translationLocale, localizedMessages.mba4184321d42, "You answered {0} of 3 questions correctly.", [score]),
+    rewards: localizedMessages.m435164225d85[translationLocale],
+    receivePassport: localizedMessages.mf2435aa22e21[translationLocale],
+    failedHelper: localizedMessages.m271b633fd758[translationLocale],
+    retrying: localizedMessages.m6430ea54c906[translationLocale],
+    retry: localizedMessages.m861f856e5057[translationLocale],
+    retryNote: localizedMessages.maa353a7ee424[translationLocale],
+    cooldown: localizedMessages.md107c8ae9c74[translationLocale],
+    retryError: localizedMessages.m0ab5459e8f55[translationLocale],
+  })); },
   en: {
     favorite: "your favorite creator",
     loginTitle: "Login required",

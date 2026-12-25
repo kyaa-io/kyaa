@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ตรวจสอบผลในรายการจับรางวัลของคุณหลังประกาศผล",
     "pt": "Confira o resultado nas suas participações após o anúncio.",
     "fr": "Après l’annonce, consultez vos participations aux tirages au sort pour connaître le résultat.",
-    ru: "Результаты розыгрыша будут объявлены после того, как ваши заявки будут опубликованы."
-
+    ru: "Результаты розыгрыша будут объявлены после того, как ваши заявки будут опубликованы.",
+    "mn": "Зарласны дараа сугалааны оролцоогоо шалгаж үр дүнг нь харна уу."
   },
   "m06251a41fbb6": {
     "ja": "応募結果をまだ確認できません。同じリクエストをもう一度確認してください。",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "ยังไม่ยืนยันผลการเข้าร่วม โปรดตรวจสอบคำขอเดิมอีกครั้ง",
     "pt": "O resultado da participação não foi confirmado. Verifique novamente a mesma solicitação.",
     "fr": "Le résultat de la participation n’est pas confirmé. Vérifiez à nouveau la même demande.",
-    ru: "Результат запроса не подтвержден. Проверьте запрос еще раз."
-
+    ru: "Результат запроса не подтвержден. Проверьте запрос еще раз.",
+    "mn": "Оролцооны үр дүн баталгаажаагүй байна. Яг ижил хүсэлтийг дахин шалгана уу."
   },
   "m656dedd53da5": {
     "ja": "このブラウザに応募リクエストを安全に保存できませんでした。ストレージまたはブラウザ設定を確認し、同じリクエストでもう一度お試しください。",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "ไม่สามารถบันทึกคำขอเข้าร่วมนี้ในเบราว์เซอร์ของคุณอย่างปลอดภัยได้ โปรดตรวจสอบพื้นที่จัดเก็บหรือการตั้งค่าเบราว์เซอร์ แล้วลองส่งคำขอเดิมอีกครั้ง",
     "pt": "Não foi possível salvar esta solicitação de participação com segurança no seu navegador. Confira o armazenamento ou as configurações do navegador e tente novamente com a mesma solicitação.",
     "fr": "Impossible d’enregistrer cette demande de participation de manière sécurisée dans votre navigateur. Vérifiez le stockage ou les paramètres du navigateur, puis réessayez la même demande.",
-    ru: "Нам не удалось безопасно сохранить этот запрос в вашем браузере. Проверьте настройки хранилища или браузера, затем повторите запрос."
-
+    ru: "Нам не удалось безопасно сохранить этот запрос в вашем браузере. Проверьте настройки хранилища или браузера, затем повторите запрос.",
+    "mn": "Энэ оролцооны хүсэлтийг таны хөтөч дээр аюулгүй хадгалж чадсангүй. Хадгалах сан эсвэл хөтчийн тохиргоогоо шалгаад ижил хүсэлтийг дахин илгээнэ үү."
   },
   "meeacd6e08569": {
     "ja": "応募を開始できませんでした。同じリクエストでもう一度お試しください。",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "ไม่สามารถเริ่มการเข้าร่วมได้ โปรดลองส่งคำขอเดิมอีกครั้ง",
     "pt": "Não foi possível iniciar a participação. Tente novamente com a mesma solicitação.",
     "fr": "Impossible de lancer la participation. Réessayez la même demande.",
-    ru: "Нам не удалось начать ввод данных. Попробуйте повторить запрос."
-
+    ru: "Нам не удалось начать ввод данных. Попробуйте повторить запрос.",
+    "mn": "Оролцоог эхлүүлж чадсангүй. Ижил хүсэлтийг дахин оролдоно уу."
   },
   "m856535031dbf": {
     "ja": "応募は受け付けましたが、最新の残高を確認できませんでした。",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "รับรายการเข้าร่วมแล้ว แต่ไม่สามารถตรวจสอบยอดคงเหลือปัจจุบันได้",
     "pt": "Sua participação foi aceita, mas não foi possível verificar o saldo atual.",
     "fr": "Votre participation a été acceptée, mais le solde actuel n’a pas pu être vérifié.",
-    ru: "Ваша заявка была принята, но проверить текущий баланс не удалось."
-
+    ru: "Ваша заявка была принята, но проверить текущий баланс не удалось.",
+    "mn": "Таны оролцоог хүлээн авсан ч одоогийн үлдэгдлийг шалгаж чадсангүй."
   },
   "m3f35ee31c67e": {
     "ja": "受取条件が変更されました。最新の条件を確認し、もう一度同意してください。",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "เงื่อนไขการจัดส่งมีการเปลี่ยนแปลง โปรดตรวจสอบเงื่อนไขล่าสุดและยืนยันอีกครั้ง",
     "pt": "As condições de entrega mudaram. Revise as condições mais recentes e confirme novamente.",
     "fr": "Les conditions de livraison ont changé. Consultez les nouvelles conditions et confirmez à nouveau.",
-    ru: "Условия доставки изменились. Ознакомьтесь с последними условиями и подтвердите их еще раз."
-
+    ru: "Условия доставки изменились. Ознакомьтесь с последними условиями и подтвердите их еще раз.",
+    "mn": "Хүргэлтийн нөхцөл өөрчлөгдсөн. Хамгийн сүүлийн нөхцөлийг шалгаад дахин баталгаажуулна уу."
   },
   "m240f0f9ec45b": {
     "ja": "ログイン状態を確認して、もう一度お試しください。",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "ตรวจสอบสถานะการเข้าสู่ระบบแล้วลองอีกครั้ง",
     "pt": "Confira seu status de login e tente novamente.",
     "fr": "Vérifiez votre connexion au compte et réessayez.",
-    ru: "Проверьте свой статус входа и попробуйте снова."
-
+    ru: "Проверьте свой статус входа и попробуйте снова.",
+    "mn": "Нэвтрэх төлвөө шалгаад дахин оролдоно уу."
   },
   "mef16df2d84a7": {
     "ja": "応募を受け付けられませんでした。残高と応募条件をもう一度確認してください。",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "ไม่รับรายการเข้าร่วม โปรดตรวจสอบยอดคงเหลือและเงื่อนไขการเข้าร่วม",
     "pt": "A participação não foi aceita. Confira seu saldo e as condições de participação.",
     "fr": "La participation n’a pas été acceptée. Vérifiez votre solde et les conditions de participation.",
-    ru: "Заявка не принята. Проверьте свой баланс и условия участия."
-
+    ru: "Заявка не принята. Проверьте свой баланс и условия участия.",
+    "mn": "Оролцоог хүлээн авсангүй. Үлдэгдэл болон оролцох нөхцөлөө шалгана уу."
   },
   "m08b79fa26cb3": {
     "ja": "応募期間はまだ始まっていません。",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "ยังไม่เปิดรับรายการ",
     "pt": "As participações ainda não foram abertas.",
     "fr": "Les participations ne sont pas encore ouvertes.",
-    ru: "Приём заявок ещё не начался."
-
+    ru: "Приём заявок ещё не начался.",
+    "mn": "Оролцоо хараахан нээгдээгүй байна."
   },
   "m7ed77945694a": {
     "ja": "この抽選は中止されました。",
@@ -129,8 +129,8 @@ const messagesSource = {
     "th": "รายการจับรางวัลนี้ถูกยกเลิก",
     "pt": "Este sorteio foi cancelado.",
     "fr": "Ce tirage au sort a été annulé.",
-    ru: "Этот розыгрыш был отменен."
-
+    ru: "Этот розыгрыш был отменен.",
+    "mn": "Энэ сугалаа цуцлагдсан."
   },
   "mb38b7bc53e41": {
     "ja": "応募は締め切られました。",
@@ -142,8 +142,8 @@ const messagesSource = {
     "th": "ปิดรับรายการแล้ว",
     "pt": "As participações estão encerradas.",
     "fr": "Les participations sont closes.",
-    ru: "Приём заявок закрыт."
-
+    ru: "Приём заявок закрыт.",
+    "mn": "Оролцоо хаагдсан."
   },
   "m56c9577c0e0e": {
     "ja": "利用できる応募券がありません。",
@@ -155,8 +155,8 @@ const messagesSource = {
     "th": "คุณไม่มีตั๋วจับรางวัลที่ใช้ได้",
     "pt": "Você não tem bilhetes de sorteio disponíveis.",
     "fr": "Vous n’avez aucun ticket de tirage au sort disponible.",
-    ru: "У вас нет в наличии лотерейных билетов."
-
+    ru: "У вас нет в наличии лотерейных билетов.",
+    "mn": "Танд ашиглах боломжтой сугалааны тасалбар алга."
   },
   "m3e3c769767ef": {
     "ja": "このプレゼントの応募上限に達しました。",
@@ -168,8 +168,8 @@ const messagesSource = {
     "th": "คุณใช้สิทธิ์เข้าร่วมสำหรับของรางวัลนี้ครบจำนวนสูงสุดแล้ว",
     "pt": "Você atingiu o limite de participações para este prêmio.",
     "fr": "Vous avez atteint la limite de participation pour ce cadeau.",
-    ru: "Вы достигли лимита на участие в розыгрыше этого подарка."
-
+    ru: "Вы достигли лимита на участие в розыгрыше этого подарка.",
+    "mn": "Та энэ бэлгийн оролцооны хязгаарт хүрсэн."
   },
   "mb2ed417b0509": {
     "ja": "現在、このプレゼントには応募できません。",
@@ -181,8 +181,8 @@ const messagesSource = {
     "th": "ขณะนี้คุณไม่สามารถเข้าร่วมชิงของรางวัลนี้ได้",
     "pt": "Você não pode participar deste prêmio no momento.",
     "fr": "Vous ne pouvez pas participer pour ce cadeau actuellement.",
-    ru: "В данный момент вы не можете принять этот подарок."
-
+    ru: "В данный момент вы не можете принять этот подарок.",
+    "mn": "Та энэ бэлэгт одоогоор оролцох боломжгүй."
   },
   "m4cf469a3dee0": {
     "ja": "応募が完了しました",
@@ -194,8 +194,8 @@ const messagesSource = {
     "th": "ยืนยันการเข้าร่วมแล้ว",
     "pt": "Sua participação foi confirmada",
     "fr": "Votre participation est confirmée",
-    ru: "Ваша заявка подтверждена."
-
+    ru: "Ваша заявка подтверждена.",
+    "mn": "Таны оролцоо баталгаажлаа"
   },
   "m73c78fdbe5a7": {
     "ja": "{0}枚で応募済み",
@@ -207,8 +207,8 @@ const messagesSource = {
     "th": "ใช้ตั๋ว {0} ใบเข้าร่วม",
     "pt": "{0} bilhetes usados",
     "fr": "{0} tickets engagés",
-    ru: "Введены билеты {0}"
-
+    ru: "Введены билеты {0}",
+    "mn": "{0} тасалбараар оролцлоо"
   },
   "m61373ae9ba62": {
     "ja": "このプレゼントへの応募枚数",
@@ -220,8 +220,8 @@ const messagesSource = {
     "th": "ตั๋วที่ใช้กับของรางวัลนี้",
     "pt": "Bilhetes usados para este prêmio",
     "fr": "Tickets engagés pour ce cadeau",
-    ru: "Билеты, участвующие в розыгрыше этого подарка"
-
+    ru: "Билеты, участвующие в розыгрыше этого подарка",
+    "mn": "Энэ бэлэгт оролцсон тасалбар"
   },
   "m68bd7511833d": {
     "ja": "残りの応募券",
@@ -233,8 +233,8 @@ const messagesSource = {
     "th": "ตั๋วที่เหลือ",
     "pt": "Bilhetes restantes",
     "fr": "Tickets restants",
-    ru: "Осталось билетов"
-
+    ru: "Осталось билетов",
+    "mn": "Үлдсэн тасалбар"
   },
   "mbb4518651f9d": {
     "ja": "最新の応募券残高を確認しています。",
@@ -246,8 +246,8 @@ const messagesSource = {
     "th": "กำลังตรวจสอบยอดตั๋วปัจจุบันของคุณ",
     "pt": "Verificando seu saldo atual de bilhetes.",
     "fr": "Vérification de votre solde actuel de tickets.",
-    ru: "Проверка баланса вашего билета."
-
+    ru: "Проверка баланса вашего билета.",
+    "mn": "Одоогийн тасалбарын үлдэгдлийг шалгаж байна."
   },
   "macf06e98e637": {
     "ja": "プレゼント一覧を見る",
@@ -259,8 +259,8 @@ const messagesSource = {
     "th": "ดูของรางวัล",
     "pt": "Ver prêmios",
     "fr": "Voir les cadeaux",
-    ru: "Посмотреть подарки"
-
+    ru: "Посмотреть подарки",
+    "mn": "Бэлгүүдийг үзэх"
   },
   "m2ea442c9ad2e": {
     "ja": "このプレゼントにもう一度応募",
@@ -272,8 +272,8 @@ const messagesSource = {
     "th": "เข้าร่วมชิงของรางวัลนี้อีกครั้ง",
     "pt": "Participar novamente deste prêmio",
     "fr": "Participer à nouveau pour ce cadeau",
-    ru: "Введите этот подарок еще раз."
-
+    ru: "Введите этот подарок еще раз.",
+    "mn": "Энэ бэлэгт дахин оролцох"
   },
   "m2e78dac5839b": {
     "ja": "01 枚数を選択 → 02 確認 → 03 応募完了",
@@ -285,8 +285,8 @@ const messagesSource = {
     "th": "01 เลือกตั๋ว → 02 ตรวจสอบ → 03 ยืนยันการเข้าร่วม",
     "pt": "01 Selecione os bilhetes → 02 Revise → 03 Participação confirmada",
     "fr": "01 Choisir les tickets → 02 Vérifier → 03 Participation confirmée",
-    ru: "01 Выбрать билеты → 02 Проверить → 03 Вход подтвержден"
-
+    ru: "01 Выбрать билеты → 02 Проверить → 03 Вход подтвержден",
+    "mn": "01 Тасалбар сонгох → 02 Шалгах → 03 Оролцоо баталгаажсан"
   },
   "m74e21ff88376": {
     "ja": "ファン認証後に応募できます",
@@ -298,8 +298,8 @@ const messagesSource = {
     "th": "ยืนยันสถานะแฟนเพื่อเข้าร่วม",
     "pt": "Verifique seu status de fã para participar",
     "fr": "Confirmez votre statut de fan pour participer",
-    ru: "Подтвердите свой статус фаната, чтобы войти."
-
+    ru: "Подтвердите свой статус фаната, чтобы войти.",
+    "mn": "Оролцохын тулд фэн болохоо баталгаажуулна уу"
   },
   "md89436236f21": {
     "ja": "このプレゼントに何枚使いますか？",
@@ -311,8 +311,8 @@ const messagesSource = {
     "th": "จะใช้ตั๋วกี่ใบสำหรับของรางวัลนี้",
     "pt": "Quantos bilhetes usar para este prêmio?",
     "fr": "Combien de tickets pour ce cadeau ?",
-    ru: "Сколько билетов нужно для этого подарка?"
-
+    ru: "Сколько билетов нужно для этого подарка?",
+    "mn": "Энэ бэлэгт хэдэн тасалбар ашиглах вэ?"
   },
   "m2b7c808f62dd": {
     "ja": "応募済み枚数",
@@ -324,8 +324,8 @@ const messagesSource = {
     "th": "ตั๋วที่ใช้เข้าร่วม",
     "pt": "Bilhetes usados",
     "fr": "Tickets engagés",
-    ru: "Введенные билеты"
-
+    ru: "Введенные билеты",
+    "mn": "Оролцсон тасалбар"
   },
   "m43236c59bcd6": {
     "ja": "応募券を確認しています。",
@@ -337,8 +337,8 @@ const messagesSource = {
     "th": "กำลังตรวจสอบตั๋วของคุณ",
     "pt": "Verificando seus bilhetes.",
     "fr": "Vérification de vos tickets.",
-    ru: "Проверяем ваши билеты."
-
+    ru: "Проверяем ваши билеты.",
+    "mn": "Таны тасалбарыг шалгаж байна."
   },
   "m7613043ebbf0": {
     "ja": "ログインして利用可能な応募券を確認してください。",
@@ -350,8 +350,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบเพื่อตรวจสอบตั๋วที่ใช้ได้",
     "pt": "Entre para conferir seus bilhetes disponíveis.",
     "fr": "Connectez-vous pour consulter vos tickets disponibles.",
-    ru: "Войдите в систему, чтобы проверить наличие билетов."
-
+    ru: "Войдите в систему, чтобы проверить наличие билетов.",
+    "mn": "Ашиглах боломжтой тасалбараа харахын тулд нэвтэрнэ үү."
   },
   "m67a4375e9d22": {
     "ja": "ログインして応募",
@@ -363,8 +363,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบเพื่อเข้าร่วม",
     "pt": "Entre para participar",
     "fr": "Connectez-vous pour participer",
-    ru: "Войдите, чтобы войти."
-
+    ru: "Войдите, чтобы войти.",
+    "mn": "Оролцохын тулд нэвтрэх"
   },
   "mdedc8863d69a": {
     "ja": "応募券を読み込めませんでした。",
@@ -376,8 +376,8 @@ const messagesSource = {
     "th": "ไม่สามารถโหลดตั๋วของคุณได้",
     "pt": "Não foi possível carregar seus bilhetes.",
     "fr": "Impossible de charger vos tickets.",
-    ru: "Нам не удалось загрузить ваши билеты."
-
+    ru: "Нам не удалось загрузить ваши билеты.",
+    "mn": "Таны тасалбарыг ачаалж чадсангүй."
   },
   "mdd8786f9f42a": {
     "ja": "もう一度確認",
@@ -389,8 +389,8 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m0dc40d19d2b2": {
     "ja": "{0}のファン認証が必要です。認証すると応募券を1枚追加で受け取れます。",
@@ -402,8 +402,8 @@ const messagesSource = {
     "th": "ต้องยืนยันสถานะแฟน {0} เมื่อยืนยันแล้วจะได้รับตั๋วเพิ่ม 1 ใบ",
     "pt": "É necessária a verificação de fã de {0}. Ao verificar, você recebe mais 1 bilhete.",
     "fr": "La vérification de fan de {0} est requise. Elle vous donne 1 ticket de plus.",
-    ru: "Нужно подтвердить статус фаната {0}. После подтверждения вы получите ещё 1 билет."
-
+    ru: "Нужно подтвердить статус фаната {0}. После подтверждения вы получите ещё 1 билет.",
+    "mn": "{0}-ийн фэн баталгаажуулалт шаардлагатай. Баталгаажуулбал 1 нэмэлт тасалбар авна."
   },
   "m4348c066a51a": {
     "ja": "ファン認証して応募券を受け取る",
@@ -415,8 +415,8 @@ const messagesSource = {
     "th": "ยืนยันสถานะแฟนของคุณ",
     "pt": "Verificar status de fã",
     "fr": "Confirmer mon statut de fan",
-    ru: "Проверьте свой статус фаната."
-
+    ru: "Проверьте свой статус фаната.",
+    "mn": "Фэн болохоо баталгаажуулах"
   },
   "m8be27e2b94a3": {
     "ja": "利用可能な応募券：{0}枚",
@@ -428,8 +428,8 @@ const messagesSource = {
     "th": "ตั๋วที่ใช้ได้: {0} ใบ",
     "pt": "Bilhetes disponíveis: {0}",
     "fr": "Tickets disponibles : {0}",
-    ru: "Билеты в наличии: {0}"
-
+    ru: "Билеты в наличии: {0}",
+    "mn": "Боломжтой тасалбар: {0}"
   },
   "m517b0025e2f8": {
     "ja": "応募券を{0}枚選択",
@@ -441,8 +441,8 @@ const messagesSource = {
     "th": "เลือกตั๋ว {0} ใบ",
     "pt": "Selecionar {0} bilhetes",
     "fr": "Choisir {0} tickets",
-    ru: "Выберите билеты {0}"
-
+    ru: "Выберите билеты {0}",
+    "mn": "{0} тасалбар сонгох"
   },
   "me0a90daec87d": {
     "ja": "このプレゼントに使う1枚",
@@ -454,8 +454,8 @@ const messagesSource = {
     "th": "ตั๋ว 1 ใบสำหรับของรางวัลนี้",
     "pt": "1 bilhete para este prêmio",
     "fr": "1 ticket pour ce cadeau",
-    ru: "1 билет на этот подарок"
-
+    ru: "1 билет на этот подарок",
+    "mn": "Энэ бэлэгт 1 тасалбар"
   },
   "me65872f01380": {
     "ja": "残す1枚",
@@ -467,8 +467,8 @@ const messagesSource = {
     "th": "เก็บตั๋วไว้ 1 ใบ",
     "pt": "1 bilhete para guardar",
     "fr": "1 ticket à conserver",
-    ru: "1 билет останется у вас"
-
+    ru: "1 билет останется у вас",
+    "mn": "Хадгалах 1 тасалбар"
   },
   "mdc0f76e5a201": {
     "ja": "このプレゼントに使う{0}枚",
@@ -480,8 +480,8 @@ const messagesSource = {
     "th": "ตั๋ว {0} ใบสำหรับของรางวัลนี้",
     "pt": "{0} bilhetes para este prêmio",
     "fr": "{0} tickets pour ce cadeau",
-    ru: "Билеты {0} в подарок"
-
+    ru: "Билеты {0} в подарок",
+    "mn": "Энэ бэлэгт {0} тасалбар"
   },
   "m90b2a31f5d04": {
     "ja": "残す{0}枚",
@@ -493,8 +493,8 @@ const messagesSource = {
     "th": "เก็บตั๋วไว้ {0} ใบ",
     "pt": "{0} bilhetes para guardar",
     "fr": "{0} tickets à conserver",
-    ru: "Билеты {0} для сохранения"
-
+    ru: "Билеты {0} для сохранения",
+    "mn": "Хадгалах {0} тасалбар"
   },
   "m7d1c769b8495": {
     "ja": "使用する応募券",
@@ -506,8 +506,8 @@ const messagesSource = {
     "th": "ตั๋วที่จะใช้",
     "pt": "Bilhetes a usar",
     "fr": "Tickets à utiliser",
-    ru: "Билеты для использования"
-
+    ru: "Билеты для использования",
+    "mn": "Ашиглах тасалбар"
   },
   "mb09a0fff55be": {
     "ja": "すべて使用",
@@ -519,8 +519,8 @@ const messagesSource = {
     "th": "ใช้ทั้งหมด",
     "pt": "Usar todos",
     "fr": "Tout utiliser",
-    ru: "Использовать все"
-
+    ru: "Использовать все",
+    "mn": "Бүгдийг ашиглах"
   },
   "m5d8ae3e51214": {
     "ja": "応募券を1枚減らす",
@@ -532,8 +532,8 @@ const messagesSource = {
     "th": "ใช้ตั๋วน้อยลง 1 ใบ",
     "pt": "Usar um bilhete a menos",
     "fr": "Utiliser un ticket de moins",
-    ru: "Воспользуйтесь на один билет меньше."
-
+    ru: "Воспользуйтесь на один билет меньше.",
+    "mn": "Нэг тасалбар цөөлөх"
   },
   "m2703e4afc870": {
     "ja": "応募券を1枚増やす",
@@ -545,8 +545,8 @@ const messagesSource = {
     "th": "ใช้ตั๋วเพิ่ม 1 ใบ",
     "pt": "Usar mais um bilhete",
     "fr": "Utiliser un ticket de plus",
-    ru: "Воспользуйтесь еще одним билетом"
-
+    ru: "Воспользуйтесь еще одним билетом",
+    "mn": "Нэг тасалбар нэмэх"
   },
   "m5cb12808d630": {
     "ja": "応募後の残高",
@@ -558,8 +558,8 @@ const messagesSource = {
     "th": "ยอดคงเหลือหลังเข้าร่วม",
     "pt": "Saldo após a participação",
     "fr": "Solde après participation",
-    ru: "Баланс после входа"
-
+    ru: "Баланс после входа",
+    "mn": "Оролцсоны дараах үлдэгдэл"
   },
   "m9f532b6cb5af": {
     "ja": "韓国内の住所でこのプレゼントを受け取れることを確認しました。",
@@ -571,8 +571,8 @@ const messagesSource = {
     "th": "ฉันยืนยันว่าสามารถรับของรางวัลนี้ได้ที่ที่อยู่ในเกาหลีใต้",
     "pt": "Confirmo que posso receber este prêmio em um endereço na Coreia do Sul.",
     "fr": "Je confirme pouvoir recevoir ce cadeau à une adresse en Corée du Sud.",
-    ru: "Подтверждаю, что могу получить этот приз по адресу в Южной Корее."
-
+    ru: "Подтверждаю, что могу получить этот приз по адресу в Южной Корее.",
+    "mn": "Энэ шагналыг Өмнөд Солонгос дахь хаягаар хүлээн авах боломжтойгоо баталж байна."
   },
   "m8148277bcf10": {
     "ja": "応募を送信中",
@@ -584,8 +584,8 @@ const messagesSource = {
     "th": "กำลังส่งรายการเข้าร่วม",
     "pt": "Enviando participação",
     "fr": "Envoi de la participation",
-    ru: "Отправка заявки"
-
+    ru: "Отправка заявки",
+    "mn": "Оролцоог илгээж байна"
   },
   "mb41f3ae17fe8": {
     "ja": "{0}枚で応募",
@@ -597,8 +597,8 @@ const messagesSource = {
     "th": "เข้าร่วมด้วยตั๋ว {0} ใบ",
     "pt": "Participar com {0} bilhetes",
     "fr": "Participer avec {0} tickets",
-    ru: "Вход по билетам {0}"
-
+    ru: "Вход по билетам {0}",
+    "mn": "{0} тасалбараар оролцох"
   },
   "m012d9e10a42a": {
     "ja": "次の画面で確認すると応募券が差し引かれます。",
@@ -610,8 +610,8 @@ const messagesSource = {
     "th": "ตั๋วจะถูกหักหลังจากคุณยืนยันในหน้าจอถัดไป",
     "pt": "Os bilhetes serão descontados depois que você confirmar na próxima tela.",
     "fr": "Les tickets sont déduits après votre confirmation sur l’écran suivant.",
-    ru: "Стоимость билетов будет списана после подтверждения на следующем экране."
-
+    ru: "Стоимость билетов будет списана после подтверждения на следующем экране.",
+    "mn": "Дараагийн дэлгэцэд баталгаажуулсны дараа тасалбар хасагдана."
   },
   "md178b3a4f860": {
     "ja": "プレゼントごとの応募上限なし",
@@ -623,8 +623,8 @@ const messagesSource = {
     "th": "ไม่จำกัดจำนวนต่อของรางวัล",
     "pt": "Sem limite por prêmio",
     "fr": "Aucune limite par cadeau",
-    ru: "Нет ограничений на количество подарков."
-
+    ru: "Нет ограничений на количество подарков.",
+    "mn": "Бэлэг тутмын хязгааргүй"
   },
   "m5e1fc0e3fcaf": {
     "ja": "このプレゼントの上限：{0}枚",
@@ -636,8 +636,8 @@ const messagesSource = {
     "th": "จำกัด: {0} ใบ",
     "pt": "Limite: {0} bilhetes",
     "fr": "Limite : {0} tickets",
-    ru: "Лимит: {0} билетов"
-
+    ru: "Лимит: {0} билетов",
+    "mn": "Хязгаар: {0} тасалбар"
   },
   "m6703bf407a9c": {
     "ja": "確認するリクエスト：{0}枚",
@@ -649,8 +649,8 @@ const messagesSource = {
     "th": "คำขอให้ตรวจสอบ: ตั๋ว {0} ใบ",
     "pt": "Solicitação a verificar: {0} bilhetes",
     "fr": "Demande à vérifier : {0} tickets",
-    ru: "Запрос на проверку: билеты {0}"
-
+    ru: "Запрос на проверку: билеты {0}",
+    "mn": "Шалгах хүсэлт: {0} тасалбар"
   },
   "m33fb325bbfb8": {
     "ja": "同じ応募を確認",
@@ -662,8 +662,8 @@ const messagesSource = {
     "th": "ตรวจสอบรายการเข้าร่วมเดิม",
     "pt": "Verificar a mesma participação",
     "fr": "Vérifier la même participation",
-    ru: "Проверьте ту же запись."
-
+    ru: "Проверьте ту же запись.",
+    "mn": "Ижил оролцоог шалгах"
   },
   "mcded85602172": {
     "ja": "最新の残高を確認",
@@ -675,8 +675,8 @@ const messagesSource = {
     "th": "ตรวจสอบยอดคงเหลือปัจจุบัน",
     "pt": "Verificar saldo atual",
     "fr": "Vérifier le solde actuel",
-    ru: "Проверить текущий баланс"
-
+    ru: "Проверить текущий баланс",
+    "mn": "Одоогийн үлдэгдлийг шалгах"
   },
   "m958a91a53c01": {
     "ja": "応募条件を再確認",
@@ -688,8 +688,8 @@ const messagesSource = {
     "th": "รีเฟรชเงื่อนไขการเข้าร่วม",
     "pt": "Atualizar condições de participação",
     "fr": "Actualiser les conditions de participation",
-    ru: "Обновить условия входа"
-
+    ru: "Обновить условия входа",
+    "mn": "Оролцох нөхцөлийг шинэчлэх"
   },
   "m971f555fb08c": {
     "ja": "応募後の流れ",
@@ -701,8 +701,8 @@ const messagesSource = {
     "th": "สิ่งที่จะเกิดขึ้นหลังเข้าร่วม",
     "pt": "O que acontece depois da participação",
     "fr": "Après votre participation",
-    ru: "Что происходит после входа?"
-
+    ru: "Что происходит после входа?",
+    "mn": "Оролцсоны дараа юу болох вэ"
   },
   "m4c6ee1c5aa01": {
     "ja": "応募完了",
@@ -714,8 +714,8 @@ const messagesSource = {
     "th": "ยืนยันการเข้าร่วมแล้ว",
     "pt": "Participação confirmada",
     "fr": "Participation confirmée",
-    ru: "Въезд подтвержден"
-
+    ru: "Въезд подтвержден",
+    "mn": "Оролцоо баталгаажсан"
   },
   "m6beed93d5644": {
     "ja": "確定した枚数分の応募券のみ差し引かれます。",
@@ -727,8 +727,8 @@ const messagesSource = {
     "th": "หักเฉพาะจำนวนตั๋วที่ยืนยันแล้ว",
     "pt": "Somente o número confirmado de bilhetes é descontado.",
     "fr": "Seul le nombre de tickets confirmé est déduit.",
-    ru: "Вычитается только подтвержденное количество билетов."
-
+    ru: "Вычитается только подтвержденное количество билетов.",
+    "mn": "Зөвхөн баталгаажсан тооны тасалбар хасагдана."
   },
   "m104bb9e8a185": {
     "ja": "応募結果を確認",
@@ -740,8 +740,8 @@ const messagesSource = {
     "th": "ตรวจสอบผลการจับรางวัลของคุณ",
     "pt": "Confira seu resultado do sorteio",
     "fr": "Consulter le résultat du tirage au sort",
-    ru: "Проверьте результаты розыгрыша"
-
+    ru: "Проверьте результаты розыгрыша",
+    "mn": "Сугалааны үр дүнг шалгах"
   },
   "m183a6d28ddbd": {
     "ja": "発表後に当選結果を確認できます。",
@@ -753,8 +753,8 @@ const messagesSource = {
     "th": "ตรวจสอบผลหลังประกาศผล",
     "pt": "Confira seu resultado após o anúncio.",
     "fr": "Consultez votre résultat après l’annonce.",
-    ru: "Проверьте свой результат после объявления."
-
+    ru: "Проверьте свой результат после объявления.",
+    "mn": "Зарласны дараа үр дүнгээ шалгана уу."
   },
   "m7c67e591a65f": {
     "ja": "当選したらプレゼントを受け取る",
@@ -766,8 +766,8 @@ const messagesSource = {
     "th": "รับของรางวัลหากได้รับเลือก",
     "pt": "Receba seu prêmio se for selecionado",
     "fr": "Recevoir votre cadeau si vous êtes sélectionné",
-    ru: "Получите свой приз, если вас выберут."
-
+    ru: "Получите свой приз, если вас выберут.",
+    "mn": "Сонгогдвол шагналаа авах"
   },
   "m5240c462a6a6": {
     "ja": "発表から{0}日以内に受取情報を提出してください。",
@@ -779,8 +779,8 @@ const messagesSource = {
     "th": "ส่งข้อมูลผู้รับภายใน {0} วันหลังประกาศผล",
     "pt": "Envie os dados do destinatário em até {0} dias após o anúncio.",
     "fr": "Envoyez les coordonnées du destinataire dans les {0} jours suivant l’annonce.",
-    ru: "Предоставьте данные получателя в течение {0} дней с момента объявления."
-
+    ru: "Предоставьте данные получателя в течение {0} дней с момента объявления.",
+    "mn": "Зарласнаас хойш {0} хоногийн дотор хүлээн авагчийн мэдээллээ илгээнэ үү."
   },
   "mf3ceb0dbc1ee": {
     "ja": "自分の応募履歴にある受取案内を確認してください。",
@@ -792,8 +792,8 @@ const messagesSource = {
     "th": "ทำตามคำแนะนำการจัดส่งในรายการจับรางวัลของคุณ",
     "pt": "Siga as instruções de entrega nas suas participações do sorteio.",
     "fr": "Suivez les instructions de livraison dans vos participations aux tirages au sort.",
-    ru: "Следуйте инструкциям по доставке, указанным в ваших лотерейных билетах."
-
+    ru: "Следуйте инструкциям по доставке, указанным в ваших лотерейных билетах.",
+    "mn": "Сугалааны оролцоо хэсэгт байгаа хүргэлтийн зааврыг дагана уу."
   },
   "m6e6dc3d8bfe0": {
     "ja": "配送先は韓国内の住所に限ります。海外配送には対応していません。",
@@ -805,8 +805,8 @@ const messagesSource = {
     "th": "จัดส่งได้เฉพาะที่อยู่ในเกาหลีใต้เท่านั้น",
     "pt": "A entrega está disponível somente para endereços na Coreia do Sul.",
     "fr": "La livraison est disponible uniquement aux adresses en Corée du Sud.",
-    ru: "Доставка осуществляется только по адресам в Южной Корее."
-
+    ru: "Доставка осуществляется только по адресам в Южной Корее.",
+    "mn": "Зөвхөн Өмнөд Солонгос дахь хаягаар хүргэнэ."
   },
   "m624decf92981": {
     "ja": "応募内容の確認",
@@ -818,8 +818,8 @@ const messagesSource = {
     "th": "ตรวจสอบการเข้าร่วมของคุณ",
     "pt": "REVISE SUA PARTICIPAÇÃO",
     "fr": "VÉRIFIEZ VOTRE PARTICIPATION",
-    ru: "ПРОВЕРЬТЕ ЗАЯВКУ"
-
+    ru: "ПРОВЕРЬТЕ ЗАЯВКУ",
+    "mn": "ОРОЛЦООГОО ШАЛГАХ"
   },
   "mc80c83cf88e6": {
     "ja": "{0}枚で応募しますか？",
@@ -831,8 +831,8 @@ const messagesSource = {
     "th": "เข้าร่วมด้วยตั๋ว {0} ใบหรือไม่",
     "pt": "Participar com {0} bilhetes?",
     "fr": "Participer avec {0} tickets ?",
-    ru: "Вход по билетам {0} ?"
-
+    ru: "Вход по билетам {0} ?",
+    "mn": "{0} тасалбараар оролцох уу?"
   },
   "ma1192816cc37": {
     "ja": "確定すると応募券がすぐに差し引かれます。",
@@ -844,8 +844,8 @@ const messagesSource = {
     "th": "ตั๋วของคุณจะถูกหักเมื่อยืนยัน",
     "pt": "Seus bilhetes serão descontados quando você confirmar.",
     "fr": "Vos tickets seront déduits à la confirmation.",
-    ru: "Стоимость билетов будет списана после подтверждения заказа."
-
+    ru: "Стоимость билетов будет списана после подтверждения заказа.",
+    "mn": "Баталгаажуулмагц таны тасалбар хасагдана."
   },
   "m2a8bcbd514ef": {
     "ja": "現在の残高",
@@ -857,8 +857,8 @@ const messagesSource = {
     "th": "ใช้ได้ตอนนี้",
     "pt": "Disponível agora",
     "fr": "Disponible maintenant",
-    ru: "Доступно сейчас"
-
+    ru: "Доступно сейчас",
+    "mn": "Одоо боломжтой"
   },
   "me5b902560fe0": {
     "ja": "今回の応募",
@@ -870,8 +870,8 @@ const messagesSource = {
     "th": "การเข้าร่วมครั้งนี้",
     "pt": "Esta participação",
     "fr": "Cette participation",
-    ru: "Эта запись"
-
+    ru: "Эта запись",
+    "mn": "Энэ удаагийн оролцоо"
   },
   "m404a4ce1070d": {
     "ja": "応募後の残高",
@@ -883,8 +883,8 @@ const messagesSource = {
     "th": "ยอดคงเหลือหลังเข้าร่วม",
     "pt": "Saldo após a participação",
     "fr": "Solde après participation",
-    ru: "Баланс после входа"
-
+    ru: "Баланс после входа",
+    "mn": "Оролцсоны дараах үлдэгдэл"
   },
   "m1844bff88b3f": {
     "ja": "閉じる",
@@ -896,8 +896,8 @@ const messagesSource = {
     "th": "ปิด",
     "pt": "Fechar",
     "fr": "Fermer",
-    ru: "Закрыть"
-
+    ru: "Закрыть",
+    "mn": "Хаах"
   },
   "mc03cf76d1cd6": {
     "ja": "枚数を選び直す",
@@ -909,8 +909,8 @@ const messagesSource = {
     "th": "เปลี่ยนจำนวน",
     "pt": "Alterar quantidade",
     "fr": "Modifier la quantité",
-    ru: "Изменить количество"
-
+    ru: "Изменить количество",
+    "mn": "Тоог өөрчлөх"
   },
   "m6ebbd108e528": {
     "ja": "送信中",
@@ -922,8 +922,8 @@ const messagesSource = {
     "th": "กำลังส่ง",
     "pt": "Enviando",
     "fr": "Envoi en cours",
-    ru: "Отправка"
-
+    ru: "Отправка",
+    "mn": "Илгээж байна"
   },
   "m68b4aca03c6e": {
     "ja": "応募を確定",
@@ -935,8 +935,8 @@ const messagesSource = {
     "th": "ยืนยันการเข้าร่วม",
     "pt": "Confirmar participação",
     "fr": "Confirmer la participation",
-    ru: "Подтвердите вход"
-
+    ru: "Подтвердите вход",
+    "mn": "Оролцоог баталгаажуулах"
   },
   "raffleEntryReceived": {
     "ja": "応募受付",
@@ -948,7 +948,8 @@ const messagesSource = {
     "th": "รับการเข้าร่วมแล้ว",
     "pt": "Participação recebida",
     "fr": "Participation reçue",
-    ru: "Заявка принята"
+    ru: "Заявка принята",
+    "mn": "Оролцоо хүлээн авлаа"
   },
   "raffleTicketOf": {
     "ja": "応募券",
@@ -960,8 +961,8 @@ const messagesSource = {
     "th": "ตั๋ว",
     "pt": "Bilhete",
     "fr": "Ticket",
-    ru: "Билет"
-
+    ru: "Билет",
+    "mn": "Тасалбар"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

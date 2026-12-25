@@ -14,7 +14,7 @@ const labels: Record<AppLocale, (name: string) => string> = {
   pt: (name) => `Voltar à página de fãs de ${name}`,
   fr: (name) => `Retour à la page de fans de ${name}`,
   ru: (name) => `Назад на страницу фанатов ${name}`,
-  mn: (name) => `Back to ${name} fan page`,
+  mn: (name) => `${name} фэн хуудас руу буцах`,
 };
 
 export function fanPageReturnLabel(locale: AppLocale, name: string): string {

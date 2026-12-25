@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "เปิดให้เช็กอินแล้ว",
     "pt": "CHECK-IN ABERTO",
     "fr": "POINTAGE OUVERT",
-    ru: "ОТМЕТКА О ПОСЕЩЕНИИ ОТКРЫТА"
-
+    ru: "ОТМЕТКА О ПОСЕЩЕНИИ ОТКРЫТА",
+    "mn": "ИРЦ НЭЭЛТТЭЙ"
   },
   "m1a8044462ad1": {
     "ja": "今日のLIVEへの参加を記録しましょう。",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "ดู LIVE อยู่ใช่ไหม? บันทึกการเข้าร่วมได้เลย",
     "pt": "Está no LIVE? Registre sua presença.",
     "fr": "Vous êtes au LIVE ? Enregistrez votre présence.",
-    ru: "Ищете LIVE? Сделайте это официально."
-
+    ru: "Ищете LIVE? Сделайте это официально.",
+    "mn": "LIVE-д ирсэн үү? Албан ёсоор бүртгүүлээрэй."
   },
   "m387239bdda6b": {
     "ja": " まで",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": " · ปิดรับ",
     "pt": " · Encerramento",
     "fr": " · Clôture",
-    ru: " · Закрывает"
-
+    ru: " · Закрывает",
+    "mn": " · Хаагдах"
   },
   "mc3ee95588d2b": {
     "ja": "Fan Codeを入力",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "กรอก Fan Code",
     "pt": "Digitar Fan Code",
     "fr": "Saisir le Fan Code",
-    ru: "Ввести Fan Code"
-
+    ru: "Ввести Fan Code",
+    "mn": "Fan Code оруулах"
   },
   "mc708ece152e0": {
     "ja": "Fan Passportがあれば予約なしで参加できます",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "มี Fan Passport ก็เข้าร่วมได้โดยไม่ต้องจอง",
     "pt": "Com um Fan Passport, não é preciso reservar",
     "fr": "Aucune réservation nécessaire avec un Fan Passport",
-    ru: "С Fan Passport бронирование не требуется"
-
+    ru: "С Fan Passport бронирование не требуется",
+    "mn": "Fan Passport-той бол захиалга шаардлагагүй"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

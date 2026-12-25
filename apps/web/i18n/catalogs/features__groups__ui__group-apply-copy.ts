@@ -85,6 +85,7 @@ const messagesSource = {
     "pt": "Informe um link que comece com https.",
     "fr": "Saisissez un lien commençant par https.",
     "ru": "Укажите ссылку, начинающуюся с https.",
+    "mn": "Зөвхөн https хаягийг ашиглах боломжтой."
   },
   "captureRequired": {
     "ja": "キャプチャを1枚以上追加してください。",

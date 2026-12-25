@@ -11,8 +11,8 @@ export const messages = {
     "th": "รับเมื่อคุณโพสต์วิดีโอแฟนคลิปแรก",
     "pt": "Ganhe ao publicar seu primeiro vídeo de fã.",
     "fr": "Obtenez-le en publiant votre première vidéo de fan.",
-    ru: "Получите это, опубликовав своё первое видео от фаната."
-
+    ru: "Получите это, опубликовав своё первое видео от фаната.",
+    "mn": "Анхны фэн бичлэгээ нийтлэхэд үүнийг авна."
   },
   "m0ad38e80c1c2": {
     "ja": "初めての動画",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "วิดีโอแรก",
     "pt": "Primeiro vídeo",
     "fr": "Première vidéo",
-    ru: "Первый клип"
-
+    ru: "Первый клип",
+    "mn": "Анхны клип"
   },
   "m1126b31a7c01": {
     "ja": "kyaaに登録すると受け取れる記念スタンプです。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "ตราประทับ ต้อนรับเมื่อเข้าร่วม kyaa",
     "pt": "Um carimbo de boas-vindas por entrar no kyaa.",
     "fr": "Un tampon de bienvenue pour votre inscription à kyaa.",
-    ru: "Приветствуем Stamp, присоединившегося к kyaa."
-
+    ru: "Приветствуем Stamp, присоединившегося к kyaa.",
+    "mn": "kyaa-д нэгдсэнд зориулсан угтах Тамга."
   },
   "m57edb71ad308": {
     "ja": "大好きな人に最初のコメントを残してみましょう。",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "แสดงความคิดเห็นแรกถึงคนโปรดของคุณ",
     "pt": "Deixe seu primeiro comentário para seu artista favorito.",
     "fr": "Laissez votre premier commentaire à votre artiste préféré.",
-    ru: "Оставьте первый комментарий к своему любимому посту."
-
+    ru: "Оставьте первый комментарий к своему любимому посту.",
+    "mn": "Дуртай хүндээ анхны сэтгэгдлээ үлдээгээрэй."
   },
   "m8d237ac84fe2": {
     "ja": "大好きな人のSNSをフォローしていることを認証しましょう。",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "ยืนยันว่าคุณติดตามโซเชียลมีเดียของคนโปรด",
     "pt": "Confirme que você segue seu artista favorito nas redes sociais.",
     "fr": "Confirmez que vous suivez votre artiste préféré sur les réseaux sociaux.",
-    ru: "Подтвердите свою подписку на любимый сервис."
-
+    ru: "Подтвердите свою подписку на любимый сервис.",
+    "mn": "Дуртай хүнийхээ захиалгыг баталгаажуулаарай."
   },
   "ma73e6a2b5cc4": {
     "ja": "大好きな人への応援を記録しましょう。",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "บันทึกการสนับสนุนของคุณ",
     "pt": "Guarde um registro do seu apoio.",
     "fr": "Gardez une trace de votre soutien.",
-    ru: "Сохраняйте записи о вашей поддержке."
-
+    ru: "Сохраняйте записи о вашей поддержке.",
+    "mn": "Дэмжлэгээ бүртгэж үлдээрэй."
   },
   "m14bb4137cf8e": {
     "ja": "Passportリンクを受け取った別のメンバーがログインし、大好きな人のページを確認すると獲得できます。",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "รับ ตราประทับ เมื่อสมาชิกคนอื่นเข้าสู่ระบบและเข้าชมคนโปรดผ่านลิงก์ Passport ของคุณ",
     "pt": "Ganhe um carimbo quando outro membro entrar e visitar seu artista favorito pelo link do seu Passport.",
     "fr": "Obtenez un tampon lorsqu’un autre membre se connecte et consulte votre artiste préféré depuis le lien de votre Passport.",
-    ru: "Получите Stamp, когда другой участник войдет в систему и подтвердит посещение, используя вашу ссылку Passport."
-
+    ru: "Получите Stamp, когда другой участник войдет в систему и подтвердит посещение, используя вашу ссылку Passport.",
+    "mn": "Өөр гишүүн таны Passport холбоосоор нэвтэрч, зочилсоноо баталгаажуулахад Тамга авна."
   },
   "m6e987219bf15": {
     "ja": "友達のコードを使用すると、2人ともスタンプを獲得できます。",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "ใช้รหัสของเพื่อนเพื่อให้ทั้งคู่ได้รับ ตราประทับ",
     "pt": "Use o código de um amigo para que vocês dois ganhem um carimbo.",
     "fr": "Utilisez le code d’un ami pour recevoir chacun un tampon.",
-    ru: "Используйте код друга, чтобы вместе заработать Stamp."
-
+    ru: "Используйте код друга, чтобы вместе заработать Stamp.",
+    "mn": "Найзынхаа кодыг ашиглаад хамт Тамга аваарай."
   },
   "mcec3db980a47": {
     "ja": "大好きな人のカレンダーで毎日チェックインしましょう。",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "เช็กอินทุกวันในปฏิทินของคนโปรด",
     "pt": "Faça check-in todos os dias no calendário do seu artista favorito.",
     "fr": "Enregistrez votre visite chaque jour dans le calendrier de votre artiste préféré.",
-    ru: "Ежедневно проверяйте календарь вашего любимого человека."
-
+    ru: "Ежедневно проверяйте календарь вашего любимого человека.",
+    "mn": "Дуртай хүнийхээ календарьт өдөр бүр ирцээ бүртгүүлээрэй."
   },
   "m2f8dbf719303": {
     "ja": "登録記念",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "ยินดีต้อนรับ",
     "pt": "Boas-vindas",
     "fr": "Bienvenue",
-    ru: "Добро пожаловать"
-
+    ru: "Добро пожаловать",
+    "mn": "Угтах"
   },
   "m448150d0a8d7": {
     "ja": "最初のコメント",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "ความคิดเห็นแรก",
     "pt": "Primeiro comentário",
     "fr": "Premier commentaire",
-    ru: "Первый комментарий"
-
+    ru: "Первый комментарий",
+    "mn": "Анхны сэтгэгдэл"
   },
   "mbe6440927666": {
     "ja": "登録認証",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "การสมัครสมาชิก",
     "pt": "Assinatura",
     "fr": "Abonnement",
-    ru: "Подписка"
-
+    ru: "Подписка",
+    "mn": "Захиалга"
   },
   "m7c0546df2eff": {
     "ja": "応援",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "การสนับสนุน",
     "pt": "Apoio",
     "fr": "Soutien",
-    ru: "Поддерживать"
-
+    ru: "Поддерживать",
+    "mn": "Дэмжлэг"
   },
   "m7f1d76d612b2": {
     "ja": "共有",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "แชร์",
     "pt": "Compartilhamento",
     "fr": "Partager",
-    ru: "Делиться"
-
+    ru: "Делиться",
+    "mn": "Хуваалцах"
   },
   "m66421648262d": {
     "ja": "友達を招待",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "ชวนเพื่อน",
     "pt": "Convide um amigo",
     "fr": "Inviter un ami",
-    ru: "Пригласите друга"
-
+    ru: "Пригласите друга",
+    "mn": "Найзаа урих"
   },
   "mc47f16b546b2": {
     "ja": "デイリーチェックイン",
@@ -206,7 +206,7 @@ export const messages = {
     "th": "เช็กอินรายวัน",
     "pt": "Check-in diário",
     "fr": "Visite quotidienne",
-    ru: "Ежедневная проверка"
-
+    ru: "Ежедневная проверка",
+    "mn": "Өдөр тутмын ирц"
   }
 } satisfies Record<string, TranslatedMessage>;
