@@ -59,6 +59,11 @@ body{margin:0;font:16px/1.5 sans-serif}
 <div class="card" data-fan-surface-card data-tone="plain" data-appearance="list">카드</div>
 <div class="card odd" data-fan-surface-card data-tone="plain" data-appearance="list" id="oddcard">카드(안쪽 12)</div>
 <div class="wide" id="over"></div>
+<details><summary>닫힌 질문 하나</summary><p id="faqclosed">닫힌 답 글자 하나</p></details>
+<details><summary>닫힌 질문 둘</summary><p>닫힌 답 글자 둘</p></details>
+<details open><summary>열린 질문</summary><p style="font-size:17px">열린 답 17px 글자</p></details>
+<div class="card" data-fan-surface-card data-tone="rp" data-appearance="list">행 밖 카드</div>
+<div data-rank-panel="fans"><div class="card odd" data-fan-surface-card data-tone="rp" data-appearance="list">행 펼침 안 카드</div></div>
 <div class="fixed">고정 바</div>
 </body></html>`;
 
@@ -96,6 +101,9 @@ expect("캐러셀 화살표(absolute)는 겹침으로 잡지 않는다", hasNot(
 expect("고정 바는 겹침 대상이 아니다", hasNot("overlap-text", /고정 바/));
 expect("페이지 가로 넘침(600px 상자)이 잡힌다", found.some((f) => f.rule === "h-overflow"));
 expect("같은 카드인데 안쪽 여백이 다르면 잡힌다", has("role-mismatch", /card.*padding/));
+expect("닫힌 <details> 의 답 글자는 다음 질문과 겹침으로 잡지 않는다", hasNot("overlap-text", /닫힌/));
+expect("열린 <details> 의 글자는 그대로 잰다", has("font-size", /17px/) && has("font-size", /열린 답 17px/));
+expect("랭킹 행 펼침 안 부품은 같은 역할 비교에서 뺀다", hasNot("role-mismatch", /rp\|list/));
 const ok = checks.every((c) => c.ok);
 for (const c of checks) console.log(`${c.ok ? "통과" : "실패"} — ${c.name}${c.ok ? "" : ` ${c.extra}`}`);
 if (!ok) console.log(JSON.stringify(found.map((f) => `${f.rule}: ${f.summary} [${f.detail}]`), null, 1));

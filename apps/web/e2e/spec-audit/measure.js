@@ -47,6 +47,8 @@
     if (r.width < minSize || r.height < minSize) return false;
     for (let p = el; p; p = p.parentElement) {
       if (p.hasAttribute("inert") || p.hasAttribute("hidden")) return false;
+      // 닫힌 <details> 의 내용(summary 밖)은 화면에 그려지지 않는데도 getBoundingClientRect 는 크기를 준다(예: 자주 묻는 질문의 답이 다음 질문 글자와 겹쳐 잡힘).
+      if (p.tagName === "DETAILS" && !p.open && !(el.closest("summary") && el.closest("summary").parentElement === p)) return false;
       if (p.tagName === "NEXTJS-PORTAL" || p.id === "__next-build-watcher") return false;
       const ps = cs(p);
       if (ps.display === "none" || ps.visibility === "hidden" || num(ps.opacity) === 0) return false;
@@ -345,6 +347,8 @@
       const groups = new Map();
       for (const el of document.body.querySelectorAll(role.sel)) {
         if (!isVisible(el, 4)) continue;
+        // 랭킹 행 펼침(홈 자동 순환으로 재는 순간에 열려 있기도 하다)의 SNS 팔로워 링크는 DESIGN.md 에 따라 값 칸(13px)을 따르는 의도된 크기라 일반 text 링크와 비교하지 않는다.
+        if (el.closest("[data-rank-panel]")) continue;
         const g = role.group(el);
         if (!groups.has(g)) groups.set(g, []);
         groups.get(g).push(el);
