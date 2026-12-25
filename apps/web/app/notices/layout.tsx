@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { MISSIONBOOK_NOTICE_SLUG } from "@/features/home/domain/missionbook-likes";
 import { WAVE_VOLUNTEER_NOTICE_SLUG } from "@/features/wave-volunteer/domain";
 import { parseAppLocale, toContentLocale } from "@/i18n/locales";
@@ -19,8 +19,11 @@ const REDIRECTED_NOTICES = new Set<string>([MISSIONBOOK_NOTICE_SLUG, WAVE_VOLUNT
  */
 export default async function NoticesLayout({ children }: { children: ReactNode }) {
   const [, slug] = await requestPathSegments();
+  const appLocale = parseAppLocale((await headers()).get("x-byus-locale"));
+  // The old mission-book address moves (308) to the guide before any byte is sent. (The wave round-2 notice stays with the page: its move depends on the `view` query.)
+  if (slug === MISSIONBOOK_NOTICE_SLUG) permanentRedirect(`/guide/dukjil?locale=${appLocale}`);
   if (slug && !FIXED_PAGES.has(slug) && !REDIRECTED_NOTICES.has(slug)) {
-    const locale = toContentLocale(parseAppLocale((await headers()).get("x-byus-locale")));
+    const locale = toContentLocale(appLocale);
     // A failed read is the page's to report (its error screen), not a 404.
     const notice = await loadPublishedHomeNotice(slug, locale).catch(() => undefined);
     if (notice === null) notFound();

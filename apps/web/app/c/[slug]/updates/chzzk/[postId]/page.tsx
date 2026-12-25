@@ -14,7 +14,7 @@ import styles from "@/components/notice/notice-detail.module.css";
 import { chzzkChannelId, type ChzzkPost } from "@/features/fanpage/domain/chzzk-posts";
 import { chzzkPostTitle } from "@/features/fanpage/domain/creator-news";
 import { ChzzkPostBody } from "@/features/fanpage/ui/chzzk-posts";
-import { readChzzkPost } from "@/server/chzzk/community";
+import { readChzzkPostOnce } from "@/server/chzzk/read-post-once";
 import { createPublishedContentRepositoryFromEnvironment } from "@/server/content/published-content-repository";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +36,7 @@ export default async function ChzzkDetailPage({ params, searchParams }: {
   const communityUrl = `https://chzzk.naver.com/${channelId}/community`;
   let post: ChzzkPost | null = null;
   let unavailable = false;
-  try { post = await readChzzkPost(postId, undefined, channelId); } catch { unavailable = true; }
+  try { post = await readChzzkPostOnce(postId, channelId); } catch { unavailable = true; }
   if (!post && !unavailable) notFound();
   return <FanAppFrame locale={locale} mainId="chzzk-detail-main">
     <FanContentContainer as="main" id="chzzk-detail-main" tabIndex={-1}>
