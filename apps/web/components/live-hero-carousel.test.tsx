@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bannerFixture as banner } from "../e2e/banner-local/fixture";
-import { carouselCopy, LiveCountdown, LiveHeroCarousel } from "./live-hero-carousel";
+import { LiveCountdown, LiveHeroCarousel } from "./live-hero-carousel";
 
 vi.mock("next/link", () => ({ default: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a> }));
 vi.mock("embla-carousel-react", () => ({ default: () => [vi.fn(), null] }));
@@ -312,7 +312,25 @@ it("uses the same locale desktop source when the mobile asset is absent", () => 
   expect(container.querySelector("picture img")).toHaveAttribute("src", expect.stringContaining("kara-hero.png"));
 });
 
-it("hands the Mongolian copy over as one object so the hooks that depend on it are not rebuilt each render", () => {
-  expect(carouselCopy.mn).toBe(carouselCopy.mn);
-  expect(carouselCopy.mn.next).not.toBe(carouselCopy.en.next);
+it("renders Mongolian labels that differ from English", () => {
+  const labels = (locale: "en" | "mn") => {
+    const { unmount } = render(<LiveHeroCarousel homeBanners={[banner]} locale={locale} />);
+    const names = [screen.getByRole("region").getAttribute("aria-label"), ...screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"))];
+    unmount();
+    return names;
+  };
+  const english = labels("en");
+  const mongolian = labels("mn");
+  expect(english).toContain("Next banner");
+  expect(mongolian).toHaveLength(english.length);
+  mongolian.forEach((name, index) => { expect(name).toBeTruthy(); expect(name).not.toBe(english[index]); });
+});
+
+it("keeps the Mongolian autoplay timer running across re-renders", () => {
+  const { rerender } = render(<LiveHeroCarousel autoAdvance homeBanners={[banner]} locale="mn" />);
+  expect(activeSlide()).toMatch(/^1\D+2$/);
+  advance(4_000);
+  rerender(<LiveHeroCarousel autoAdvance homeBanners={[banner]} locale="mn" />);
+  advance(2_500);
+  expect(activeSlide()).toMatch(/^2\D+2$/);
 });
