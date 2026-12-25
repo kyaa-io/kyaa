@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 import { loadServerEnv } from "../../config/env";
 import { cognitoConfig } from "./config";
-import { cognitoDenied, createCognitoVerifier, COGNITO_TOKEN_PREFIX } from "./verifier";
+import { CognitoKeysUnavailable, cognitoDenied, createCognitoVerifier, COGNITO_TOKEN_PREFIX } from "./verifier";
 import { identityDatabase } from "./identity-repository";
 import { resolveKyaaMember } from "./kyaa-identity";
 import { CognitoTokenUnavailable, authHeaders, boundedAuthJson, challenge, digest, opaque, readSession, requireOrigin, revokeSession, retryRemoteRevocations, rpc, seal, sessionSchema, unseal, writeSession } from "./browser-session";
@@ -57,7 +57,8 @@ export async function nativeBridge(request:Request,operation:"issue"|"exchange"|
     // privyUserId keeps its field name for the existing app contract; it carries the member's identity key.
     return Response.json({sessionToken:key,accessToken:COGNITO_TOKEN_PREFIX+session.accessToken,expiresAt:session.expiresAt,appUserId,privyUserId:identityKey,walletAddress,chainId},{headers:authHeaders()});
   }catch(error){
-    if(error instanceof CognitoTokenUnavailable)return Response.json({error:{code:"AUTH_UNAVAILABLE"}},{status:503,headers:authHeaders()});
+    // A token-endpoint or signing-key outage says nothing about the credential: the app must keep its session and retry.
+    if(error instanceof CognitoTokenUnavailable || error instanceof CognitoKeysUnavailable)return Response.json({error:{code:"AUTH_UNAVAILABLE"}},{status:503,headers:authHeaders()});
     return Response.json({error:{code:"INVALID_NATIVE_AUTH_HANDOFF"}},{status:401,headers:authHeaders()});
   }
 }
