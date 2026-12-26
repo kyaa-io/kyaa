@@ -31,7 +31,7 @@
 .feed > :global([data-fan-section-header]) { margin-bottom: 0; }
 
 /* Pencil W0Xri: top write action and 44px page controls. */
-.compactHeading{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap}.compact .compactHeading h2{font-family:inherit;font-weight:800;font-size:var(--fan-heading-size-wide);line-height:var(--fan-heading-leading);font-weight:var(--fan-body-weight)}@media(max-width:767px){.compact .compactHeading h2{font-size:var(--fan-heading-size)}}.writeRow{display:flex;justify-content:flex-end;min-height:48px}
+.compactHeading{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap}.compact .compactHeading h2{font-family:inherit;font-size:var(--fan-section-size);line-height:var(--fan-heading-leading);font-weight:var(--fan-section-weight)}.writeRow{display:flex;justify-content:flex-end;min-height:48px}
 .compact .writeRow .writeButton{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:48px;padding:0 var(--space-5);border:0;border-radius:var(--radius-pill);background:var(--color-accent);color:var(--color-surface);font-size:15px;font-weight:800;text-decoration:none;cursor:pointer}
 
 .compact .filters a[aria-current=page]{background:var(--color-accent-soft);color:var(--color-accent-ink)}.compactHeading p{flex-basis:100%}
