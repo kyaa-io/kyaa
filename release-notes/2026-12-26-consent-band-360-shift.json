@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "화면 폭이 좁은 휴대폰(390px 미만)에서 방문 통계 동의 안내가 언어에 상관없이 질문 한 줄과 버튼 한 줄로 항상 같은 높이로 나와요.",
+    "예전에는 일부 언어에서 안내가 열린 뒤 본문이 20px 아래로 밀렸는데, 이제 처음부터 같은 자리를 잡아 밀리지 않아요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/",
+  "images": [
+    "release-notes/images/consent-band-360-shift-fr-360.png",
+    "release-notes/images/consent-band-360-shift-fr-1440.png"
+  ]
+}
