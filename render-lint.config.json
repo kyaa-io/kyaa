@@ -324,5 +324,13 @@
    ]
   }
  ],
- "allow": []
+ "allow": [
+  {
+   "rule": "touch-size",
+   "screen": "chemi",
+   "match": "button[data-fan-action].action.neutral",
+   "reason": "기존 위반: DEV a5bd030eb·기준 앱 동일 38.8px, 배너 수(8장)에 따라 칸이 줄어듦, 별도 작업 FIX-CHEMI-DOTS-TOUCH-1227",
+   "until": "2027-01-10"
+  }
+ ]
 }
