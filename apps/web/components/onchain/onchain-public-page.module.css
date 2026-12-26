@@ -60,7 +60,7 @@
 .actionCode { color: var(--muted); font-size: 11px; font-weight: 800; }
 .evidenceHeader h3 { margin: 0; font-size: 18px; }
 .tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.tags li { padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: var(--soft); color: var(--muted); font-size: 10px; font-weight: 800; }
+.tags li { padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: var(--soft); color: var(--muted); font-size: var(--fan-metadata-size); font-weight: 800; }
 .evidenceDetails { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-6); margin: var(--space-5) 0 0; }
 .evidenceDetails div { min-width: 0; }
 .evidenceDetails dt { margin-bottom: var(--space-1); color: var(--muted); font-size: 10px; font-weight: var(--fan-item-title-weight); }

@@ -26,7 +26,7 @@ export function BusinessInquiryPage({ kind, locale }: { kind: BusinessPageKind; 
           {/* hangul-ok: 한국어 전환 버튼 이름은 한국어로 적는다 */}
           <FanLanguageSwitch locale={locale} href={`${businessPagePaths[kind]}?locale=${nextLocale}`} ariaLabel={locale === "ko" ? "Switch to English" : "한국어로 보기"} />
         </FocusFlowHeader>
-        <main className={styles.main} id={`${kind}-main`} tabIndex={-1}>
+        <main className={styles.main} id={`${kind}-main`} tabIndex={-1} data-display-art>
           <section className={styles.hero} aria-labelledby={`${kind}-title`}>
             <div className={styles.heroCopy}>
               <p className={styles.eyebrow}>kyaa <span aria-hidden="true">/</span> {t.eyebrow}</p>

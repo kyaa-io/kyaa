@@ -101,13 +101,10 @@
   .immersive .logo { width:112px; height:48px; justify-content:center; border-radius:24px; background:color-mix(in srgb, var(--color-surface) 92%, transparent); }
   .intro { min-height:0; padding:0; }
   .intro .copy { top:42%; bottom:auto; inset-inline-end:54%; }
-  .intro .copy h1, .page[lang=en] .intro .copy h1 { font-size:48px; line-height:var(--fan-heading-leading); letter-spacing:-1.2px; }
   .intro .eyebrow { display:block; margin-bottom:18px; font-size:11px; }
   .film { padding-inline-start:48%; }
   .hub { grid-template-areas:'. passport' 'copy passport' 'links passport' 'replay passport' 'credit passport' '. passport'; grid-template-rows:1fr auto auto auto auto 1fr; row-gap:var(--space-6); }
-  .copy h1, .page[lang=en] .copy h1 { font-size:clamp(36px,3.2vw,46px); letter-spacing:-1.3px; line-height:1.22; }
-  .page[lang=en] .copy h1 { font-size:clamp(32px,2.78vw,40px); }
-  .description { font-size:17px; line-height:1.6; }
+  .description { line-height:1.6; }
   .description { margin-top:var(--space-4); }
   .eyebrow { font-size:11px; margin-bottom:22px; }
   .passport { align-self:center; height:600px; max-height:65svh; min-height:400px; padding:30px; border-radius:32px; background:var(--color-soft); }

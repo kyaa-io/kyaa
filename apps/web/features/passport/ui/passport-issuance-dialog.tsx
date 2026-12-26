@@ -308,7 +308,7 @@ export function PassportIssuanceCeremony({
                 locale={locale}
                 priority
               />
-              <div className={styles.passportFields}>
+              <div className={styles.passportFields} data-display-art>
                 <span
                   className={styles.starValue}
                   aria-label={`STAR: ${issuance.celebrity.name}`}

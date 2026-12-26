@@ -58,7 +58,7 @@
 }
 @keyframes stamp-in { from { opacity: 0; transform: scale(1.35) rotate(var(--stamp-tilt, 0deg)); } to { opacity: 1; transform: rotate(var(--stamp-tilt, 0deg)); } }
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); }
-.head h2 { margin: 0; font-size: var(--fan-section-size); font-weight: var(--fan-section-weight); letter-spacing: var(--fan-heading-tracking); line-height: var(--fan-heading-leading); min-width: 0; overflow-wrap: anywhere; }
+.head :is(h2, h3) { margin: 0; font-size: var(--fan-section-size); font-weight: var(--fan-section-weight); letter-spacing: var(--fan-heading-tracking); line-height: var(--fan-heading-leading); min-width: 0; overflow-wrap: anywhere; }
 .hearts { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); font-size: var(--fan-description-size); font-weight: var(--fan-item-title-weight); }
 .pages { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
 /* K8: all pages share one cell; the book takes the tallest. Only the current one is seen. */
@@ -99,7 +99,7 @@
 .skeleton { display: grid; gap: var(--space-4); }
 .skeleton i { display: block; height: 220px; border-radius: var(--radius-card); background: var(--color-accent-soft); }
 @media (min-width: 768px) {
-  .head h2 { font-size: var(--fan-heading-size-wide); }
+  .head :is(h2, h3) { font-size: var(--fan-heading-size-wide); }
 }
 
 /* 비로그인: 한 쪽 9칸. 넓은 카드 안에서는 한 줄로 늘어선다. */

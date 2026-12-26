@@ -20,6 +20,8 @@ export const SPEC = {
   // fontSizeExempt: 글자 크기 위계 검사에서 뺀다.
   fontSizeExempt: [
     { selector: "[data-fan-print]", why: "FanPrint 인쇄 소품(응모권·기프트카드·도장)은 aria-hidden 장식 그림이고 크기가 소품 폭에 비례한다(DESIGN.md 7-2 디스플레이·인쇄 소품 규칙, 3절 폭 비례 승인 예외)" },
+    { selector: "[data-calendar-month-art]", why: "달력 머리의 월 그림(`CalendarMonthArt`, 큰 월 숫자 + 월 이름 레터링)은 aria-hidden 장식 그림이고 읽는 글은 따로 있다(DESIGN.md 1절 '홍보 화면 글자 예외', 감독 12/26 T2 그림 역할 화면)" },
+    { selector: "[data-display-art]", why: "화면·부분 자체가 그림 역할인 곳: 패스포트 발급 그림 위 글자(폭 비례 cqw), 외부용 랜딩 3화면(/pages/us-fanmeetings·partners·creator-onboarding, 공통 us-fanmeetings-page.module.css)과 kyaa wave 초대장(/connect/kyaa-wave, byus-day-screen). 앱 위계가 아닌 홍보·포스터 글자 크기를 쓴다(DESIGN.md 1절 '홍보 화면 글자 예외', 감독 12/26 T1·T2). 머리는 그대로 잰다" },
   ],
   // 캡처 가림(회원 상태): 머리의 계정 영역·아바타·닉네임·잔액. 개인 화면(privateRoutes)은 글자·그림 전부 가린다.
   // 사람 이름 자리는 비회원 캡처에서도 가린다(공개 글 작성자 닉네임).

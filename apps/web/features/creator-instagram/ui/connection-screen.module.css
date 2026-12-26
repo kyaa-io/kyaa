@@ -69,7 +69,6 @@
   .headerInner { padding: 0 var(--space-12); gap: var(--space-5); }
   .myAccount:has(img) span { display: inline; }
   .main { padding-top: 56px; padding-bottom: 72px; }
-  .main h1 { font-size: 36px; font-weight: var(--fan-item-title-weight); }
   .intro { max-width: 1160px; }
   .management { max-width: 1080px; }
   .narrow { max-width: 600px; }

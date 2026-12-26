@@ -107,14 +107,14 @@
   margin-top: -20px;
 }
 .hero h1 {
-  font-size: 40px;
-  line-height: var(--fan-body-leading);
-  font-weight: var(--fan-item-title-weight);
+  font-size: var(--fan-h1-size);
+  line-height: var(--fan-heading-leading);
+  font-weight: var(--fan-heading-weight);
   letter-spacing: -1.2px;
   white-space: pre-line;
 }
 .hero p {
-  font-size: 17px;
+  font-size: var(--fan-body-size);
   color: var(--color-muted);
   white-space: pre-line;
 }
@@ -211,8 +211,8 @@
   color: var(--color-muted);
 }
 .url {
-  font-size: 30px;
-  font-weight: var(--fan-item-title-weight);
+  font-size: var(--fan-section-size);
+  font-weight: var(--fan-section-weight);
   letter-spacing: -0.8px;
   overflow-wrap: anywhere;
 }
@@ -266,7 +266,7 @@
 .copyText {
   white-space: pre-line;
   overflow-wrap: anywhere;
-  font-size: 17px;
+  font-size: var(--fan-body-size);
   line-height: 1.75;
   user-select: text;
 }
@@ -698,9 +698,6 @@
   .header {
     padding: 0 var(--space-8);
   }
-  .hero h1 {
-    font-size: 34px;
-  }
   .method {
     gap: var(--space-8);
   }
@@ -830,7 +827,7 @@
     gap: var(--space-5);
   }
   .general h2 {
-    font-size: 19px;
+    font-size: var(--fan-section-size);
   }
   .general > div > p:not(.copyText) {
     font-size: 14px;
@@ -870,7 +867,7 @@
     padding: var(--space-6) 0;
   }
   .method h3 {
-    font-size: 21px;
+    font-size: var(--fan-section-size);
   }
   .description {
     font-size: 15px;
@@ -978,7 +975,7 @@
     margin-bottom: var(--space-6);
   }
   .pickerHeader h2 {
-    font-size: 22px;
+    font-size: var(--fan-section-size);
   }
   .pickerHeader p {
     font-size: var(--fan-metadata-size);
