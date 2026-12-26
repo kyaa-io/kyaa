@@ -105,6 +105,17 @@ describe("NoticeBody", () => {
     expect(link.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     expect(container.textContent).toBe(`영상은 ${url}, 새 창 에서 봐요`);
   });
+
+  it("marks only a paragraph that is one web address as a link line, so only that link grows its touch area", () => {
+    const url = "https://x.com/kyaa_app/status/1";
+    render(<NoticeBody locale="ko" document={{ type: "doc", content: [
+      { type: "paragraph", content: [{ type: "text", text: url }] },
+      { type: "paragraph", content: [{ type: "text", text: `영상은 ${url} 에서 봐요` }] },
+    ] }} />);
+    const [alone, inSentence] = screen.getAllByRole("link", { name: `${url}, 새 창` });
+    expect(alone.parentElement).toHaveAttribute("data-link-line", "");
+    expect(inSentence.parentElement).not.toHaveAttribute("data-link-line");
+  });
   it("translates text runs in one batch while preserving media, links and formatting", async () => {
     const fetcher = vi.fn().mockImplementation(async () => Response.json({ translatedTexts: ["News", "Read the announcement"], cached: false }));
     vi.stubGlobal("fetch", fetcher);

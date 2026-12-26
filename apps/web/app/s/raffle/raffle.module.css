@@ -130,6 +130,9 @@
 
 /* 구역 공통(더 즐기기·안내): 위 1px 선 + 제목 줄(왼쪽 제목, 오른쪽 사실 또는 행동) */
 .section, .foot { display: grid; gap: var(--space-2); align-content: start; min-width: 0; }
+/* The "Official rules" link under how-to-enter keeps its text size; only its touch area grows to 44 (12/27 spec audit). It reaches half the 8px gap upward (the enter block above ends in its own 44 controls) and the rest downward into the space before the next section (24 at 390, 32 from 48rem). */
+.section > a[href="#rules"] { position: relative; }
+.section > a[href="#rules"]::after { position: absolute; inset-inline: 0; inset-block-start: calc(-1 * var(--space-1)); inset-block-end: calc(var(--space-1) + 100% - var(--min-target)); content: ""; }
 .sectionHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--space-12); border-top: 1px solid var(--color-line); }
 .sectionHead > p { white-space: nowrap; }
 .doneMark { display: inline-flex; align-items: center; gap: var(--space-1); min-height: calc(var(--space-8) + var(--space-1)); }
