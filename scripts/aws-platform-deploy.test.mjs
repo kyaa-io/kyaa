@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
-import { loadTemplate, validateConfig, renderTemplate, deploymentCommand, verifyIdentity, awsCredentialArguments, webDomains, verifyCertificateCoverage } from './aws-platform-deploy.mjs';
+import { loadTemplate, validateConfig, renderTemplate, deploymentCommand, verifyIdentity, awsCredentialArguments, webDomains, verifyCertificateCoverage, watchesStackItself, stackUpdateFinished, deployWatchingStack } from './aws-platform-deploy.mjs';
+import { EventEmitter } from 'node:events';
 
 test('OIDC requires an assumed-role Actions session and does not select a local profile', () => {
   assert.throws(() => awsCredentialArguments('oidc', {}), /assumed-role/);
@@ -880,4 +881,80 @@ test('incident observability: RDS slow-query log, Performance Insights and the P
     c.parameters.PostgrestPoolAcquisitionTimeoutSeconds = 3; assert.equal(validateConfig(c, t).PostgrestPoolAcquisitionTimeoutSeconds, '3');
     c.parameters.PostgrestPoolAcquisitionTimeoutSeconds = 11; assert.throws(() => validateConfig(c, t), /PostgrestPoolAcquisitionTimeoutSeconds/);
   }
+});
+
+test('only DEV checks the stack itself every 5 s; staging and production keep the CLI wait', () => {
+  assert.equal(watchesStackItself({ environment: 'dev' }), true);
+  assert.equal(watchesStackItself({ environment: 'staging' }), false);
+  assert.equal(watchesStackItself({ environment: 'prod' }), false);
+});
+
+test('a stack counts as finished only when this update reached UPDATE_COMPLETE', () => {
+  const before = '2026-12-26T02:26:33.000Z';
+  const now = '2026-12-26T04:11:00.000Z';
+  assert.equal(stackUpdateFinished({ StackStatus: 'UPDATE_COMPLETE', LastUpdatedTime: before }, before), false, 'the previous release left this UPDATE_COMPLETE');
+  assert.equal(stackUpdateFinished({ StackStatus: 'UPDATE_IN_PROGRESS', LastUpdatedTime: now }, before), false);
+  assert.equal(stackUpdateFinished({ StackStatus: 'UPDATE_COMPLETE_CLEANUP_IN_PROGRESS', LastUpdatedTime: now }, before), false);
+  assert.equal(stackUpdateFinished({ StackStatus: 'UPDATE_ROLLBACK_COMPLETE', LastUpdatedTime: now }, before), false);
+  assert.equal(stackUpdateFinished({ StackStatus: 'UPDATE_COMPLETE', LastUpdatedTime: now }, before), true);
+  assert.equal(stackUpdateFinished({ StackStatus: 'UPDATE_COMPLETE', LastUpdatedTime: now }, undefined), true, 'a stack never updated before has no LastUpdatedTime');
+  assert.equal(stackUpdateFinished(undefined, before), false);
+});
+
+function fakeCli() {
+  const child = new EventEmitter();
+  child.killed = [];
+  child.kill = (signal) => { child.killed.push(signal); setImmediate(() => child.emit('exit', null, signal)); return true; };
+  return child;
+}
+
+test('DEV ends the CLI wait once this update is UPDATE_COMPLETE and reports success', async () => {
+  const child = fakeCli();
+  const before = '2026-12-26T02:26:33.000Z';
+  const now = '2026-12-26T04:11:00.000Z';
+  const looks = [
+    { StackStatus: 'UPDATE_COMPLETE', LastUpdatedTime: before },
+    { StackStatus: 'UPDATE_IN_PROGRESS', LastUpdatedTime: now },
+    { StackStatus: 'UPDATE_COMPLETE_CLEANUP_IN_PROGRESS', LastUpdatedTime: now },
+    { StackStatus: 'UPDATE_COMPLETE', LastUpdatedTime: now },
+  ];
+  let calls = 0;
+  const spawned = [];
+  const result = await deployWatchingStack({
+    command: ['cloudformation', 'deploy', '--stack-name', 'fixture'], previousUpdate: before, checkMs: 1, log: () => {},
+    describeStack: () => looks[Math.min(calls++, looks.length - 1)],
+    spawnAws: (bin, args, options) => { spawned.push([bin, args, options.stdio]); return child; },
+  });
+  assert.deepEqual(result, { status: 0 });
+  assert.deepEqual(child.killed, ['SIGTERM']);
+  assert.equal(calls, 4);
+  assert.deepEqual(spawned, [['aws', ['--no-cli-pager', 'cloudformation', 'deploy', '--stack-name', 'fixture'], 'inherit']]);
+});
+
+test('DEV keeps the CLI result when the CLI ends first or the stack read fails', async () => {
+  const failing = fakeCli();
+  setTimeout(() => failing.emit('exit', 255, null), 5);
+  const failed = await deployWatchingStack({
+    command: ['cloudformation', 'deploy'], previousUpdate: 'x', checkMs: 1, log: () => {},
+    describeStack: () => ({ StackStatus: 'UPDATE_ROLLBACK_IN_PROGRESS', LastUpdatedTime: 'y' }), spawnAws: () => failing,
+  });
+  assert.deepEqual(failed, { status: 255 });
+  assert.deepEqual(failing.killed, []);
+
+  const unread = fakeCli();
+  setTimeout(() => unread.emit('exit', 0, null), 5);
+  const ok = await deployWatchingStack({
+    command: ['cloudformation', 'deploy'], previousUpdate: 'x', checkMs: 1, log: () => {},
+    describeStack: () => { throw new Error('throttled'); }, spawnAws: () => unread,
+  });
+  assert.deepEqual(ok, { status: 0 });
+  assert.deepEqual(unread.killed, []);
+
+  const stopped = fakeCli();
+  setTimeout(() => stopped.emit('exit', null, 'SIGKILL'), 5);
+  const killed = await deployWatchingStack({
+    command: ['cloudformation', 'deploy'], previousUpdate: 'x', checkMs: 1, log: () => {},
+    describeStack: () => ({ StackStatus: 'UPDATE_IN_PROGRESS', LastUpdatedTime: 'y' }), spawnAws: () => stopped,
+  });
+  assert.deepEqual(killed, { status: 1 }, 'a CLI stopped from outside is a failure, not a finished deploy');
 });
