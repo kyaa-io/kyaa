@@ -9,5 +9,5 @@
 .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);margin-bottom:var(--space-5)}.head>h1{margin:0}
 .embedded{width:100%;margin:0}.embedded .head>h2{margin:0;font-size:var(--fan-section-size);font-weight:var(--fan-section-weight);line-height:var(--fan-heading-leading)}
 @media(max-width:767px){.statusItem h2{font-size:20px;line-height:30px}}
-@media(max-width:767px){.embedded{width:100%;margin:0}.embedded .head>h2{font-size:var(--fan-heading-size)}}
+@media(max-width:767px){.embedded{width:100%;margin:0}}
 .head>button,.head>a{flex:none;width:auto;min-width:160px}
