@@ -169,8 +169,8 @@
   align-items: center;
   gap: var(--space-2) var(--space-3);
   margin: 0;
-  font-size: var(--fan-heading-size);
-  font-weight: var(--fan-heading-weight);
+  font-size: var(--fan-section-size);
+  font-weight: var(--fan-section-weight);
   letter-spacing: var(--fan-heading-tracking);
   line-height: var(--fan-heading-leading);
   overflow-wrap: anywhere;
@@ -189,10 +189,6 @@
 @media (min-width: 48rem) {
   .sectionHead {
     gap: var(--space-5);
-  }
-
-  .section h2 {
-    font-size: var(--fan-heading-size-wide);
   }
 
   .sectionArt {
@@ -699,8 +695,8 @@
 .closing h2 {
   max-width: 20em;
   margin: 0;
-  font-size: var(--fan-heading-size-wide);
-  font-weight: var(--fan-heading-weight);
+  font-size: var(--fan-section-size);
+  font-weight: var(--fan-section-weight);
   letter-spacing: var(--fan-heading-tracking);
   line-height: var(--fan-heading-leading);
   text-wrap: balance;

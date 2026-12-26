@@ -49,9 +49,8 @@
 .fanTrigger { text-decoration:none; color:inherit; }
 
 .cheers[data-wave] { border-radius: var(--radius-card); }
-.cheers[data-wave] .heading h2 { font-size: var(--fan-heading-size); }
+.cheers[data-wave] .heading h2 { font-size: var(--fan-section-size); font-weight: var(--fan-section-weight); }
 .cheers[data-wave] .intro { margin-bottom: var(--space-4); font-size: 16px; }
 .cheers[data-wave] .form { gap: var(--space-2); }
 .cheers[data-wave] .form > div { flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
 .cheers[data-wave] .form small { flex: 1 1 12rem; max-width: none; font-size: var(--fan-metadata-size); }
-@media (min-width: 768px) { .cheers[data-wave] .heading h2 { font-size: var(--fan-heading-size-wide); } }
