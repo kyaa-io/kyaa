@@ -83,7 +83,6 @@
   .progress { width:min(24vw,160px); }
   .content { grid-template-columns:1fr; gap:var(--space-6); margin-top:var(--space-5); }
   .sideColumn { width:100%; max-width:420px; margin-inline:auto; gap:var(--space-5); }
-  .ceremonyIntro h1 { font-size:22px; }
   .ceremonyIntro p { font-size:14px; }
   .stampMoment { width:30%; }
   .scoreSummary { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); padding:var(--space-4) var(--space-5) var(--space-3); }

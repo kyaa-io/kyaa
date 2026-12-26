@@ -183,7 +183,7 @@
   .day:first-of-type { border-color:var(--color-line); }
   .outsideDay { border-left:0; border-color:var(--color-line); background:transparent; }
   .dayHeading { margin-bottom:6px; }
-  .dayHeading time { font-size:22px; width:30px; height:30px; font-weight:var(--fan-item-title-weight); }
+  .dayHeading time { font-size:var(--fan-section-size); width:30px; height:30px; font-weight:var(--fan-section-weight); }
   .day:nth-child(7n+1) .dayHeading time,.day:nth-child(7n) .dayHeading time { color:var(--color-accent); }
   .event { background:var(--color-surface); border-color:var(--color-line-subtle); border-radius:5px; }
   .event[data-calendar-event-tone] { background:var(--color-surface); border-color:var(--color-line-subtle); }

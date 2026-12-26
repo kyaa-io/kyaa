@@ -87,7 +87,7 @@ export function ByusDayScreen({ staff = false }: { staff?: boolean } = {}) {
       </nav>
     </header>
     <aside className={styles.deadline} aria-label={t.deadlineLabel}><span>{t.deadlineLabel}</span><strong>{t.deadline}</strong></aside>
-    <main className={styles.canvas}>
+    <main className={styles.canvas} data-display-art>
       <section className={styles.invitation} aria-labelledby="event-title">
         <div className={styles.invitationTop}><p className={styles.eyebrow}>{t.invitation}</p></div>
         <h1 id="event-title" className={styles.title}>kyaa wave</h1>
