@@ -17,7 +17,7 @@ import styles from "./fan-ticket-guide.module.css";
 
 const actionNames = {
   ko: { verification: "팬 인증", reaction: "좋아요", comment: "첫 댓글", checkin: "오늘 출석", membership_instagram: "Instagram 멤버십", membership_tiktok: "TikTok 멤버십", membership_youtube: "YouTube 멤버십", share: "패스포트 공유" },
-  mn: { verification: "Фэн баталгаажуулалт", reaction: "Таалагдсан", comment: "Анхны сэтгэгдэл", checkin: "Өнөөдрийн бүртгэл", membership_instagram: "Instagram гишүүнчлэл", membership_tiktok: "TikTok гишүүнчлэл", membership_youtube: "YouTube гишүүнчлэл", share: "Passport хуваалцах" },
+  mn: { verification: "Фэн баталгаажуулалт", reaction: "Таалагдсан", comment: "Анхны сэтгэгдэл", checkin: "Өнөөдрийн бүртгэл", membership_instagram: "Instagram гишүүнчлэл", membership_tiktok: "TikTok гишүүнчлэл", membership_youtube: "YouTube гишүүнчлэл", share: "Паспорт хуваалцах" },
   en: { verification: "Fan verification", reaction: "Like", comment: "First comment", checkin: "Today's check-in", membership_instagram: "Instagram membership", membership_tiktok: "TikTok membership", membership_youtube: "YouTube membership", share: "Share Passport" },
 
   ...additionalLocales((translationLocale) => ({ verification: localizedMessages.m0c9970c831b9[translationLocale], reaction: localizedMessages.m11b6b63e896c[translationLocale], comment: localizedMessages.m6d80163c5529[translationLocale], checkin: localizedMessages.mfe5274e028e2[translationLocale], membership_instagram: localizedMessages.me0a6dc17a68c[translationLocale], membership_tiktok: localizedMessages.maf299645d5ce[translationLocale], membership_youtube: localizedMessages.m61b3e0841279[translationLocale], share: localizedMessages.ma726cad8afb8[translationLocale] }))

@@ -25,7 +25,7 @@ export const messages = {
     "pt": "Saiba como funcionam a verificação de fã, os Fan Passports, as reservas e a presença em LIVE e as inscrições em sorteios na kyaa.",
     "fr": "Découvrez comment fonctionnent sur kyaa la vérification de fan, les Fan Passports, les réservations et la présence aux LIVE, ainsi que les participations aux tirages.",
     ru: "Узнайте, как работает проверка личности фанатов, «Паспорта фаната», бронирование и регистрация на мероприятие LIVE, а также участие в розыгрыше призов на kyaa.",
-    "mn": "kyaa дээр фэн баталгаажуулалт, Fan Passport, LIVE захиалга болон ирц, шагналын сугалаанд оролцох үйл явц хэрхэн ажилладгийг мэдээрэй."
+    "mn": "kyaa дээр фэн баталгаажуулалт, фэн паспорт, LIVE захиалга болон ирц, шагналын сугалаанд оролцох үйл явц хэрхэн ажилладгийг мэдээрэй."
   },
   "mfaed6476c28b": {
     "ja": "ファン活動を始める",
@@ -129,7 +129,7 @@ export const messages = {
     "pt": "Responda ao questionário de verificação de fã na página do criador. Depois de passar, você poderá iniciar um Fan Passport para esse criador.",
     "fr": "Répondez au quiz de vérification sur la page du créateur. Une fois le quiz réussi, vous pourrez commencer un Fan Passport pour ce créateur.",
     ru: "Пройдите тест на подтверждение статуса фаната на странице автора. После успешного прохождения теста вы сможете создать фан-аккаунт Passport для этого автора.",
-    "mn": "Бүтээгчийн хуудсан дээрх фэн баталгаажуулалтын тестийг өгнө үү. Тэнцсэний дараа тэр бүтээгчийн Fan Passport-ыг эхлүүлэх боломжтой."
+    "mn": "Бүтээгчийн хуудсан дээрх фэн баталгаажуулалтын тестийг өгнө үү. Тэнцсэний дараа тэр бүтээгчийн фэн паспортыг эхлүүлэх боломжтой."
   },
   "mdbbebe3323b5": {
     "ja": "予約する",
@@ -220,7 +220,7 @@ export const messages = {
     "pt": "O que um Fan Passport registra?",
     "fr": "Que contient un Fan Passport ?",
     ru: "Что хранится в Fan Passport?",
-    "mn": "Fan Passport юуг бүртгэдэг вэ?"
+    "mn": "Фэн паспорт юуг бүртгэдэг вэ?"
   },
   "md231d4e64298": {
     "ja": "Fan Passportは、kyaaでお気に入りのクリエイターと行ったファン活動のデジタル記録です。",
@@ -233,7 +233,7 @@ export const messages = {
     "pt": "Um Fan Passport é um registro digital das suas atividades de fã com um criador favorito na kyaa.",
     "fr": "Un Fan Passport est un registre numérique de vos activités de fan avec un créateur favori sur kyaa.",
     ru: "A Fan Passport — это цифровая запись вашей активности в качестве поклонника любимого автора на kyaa.",
-    "mn": "Fan Passport бол kyaa дээр дуртай бүтээгчтэйгээ хийсэн таны фэн үйл ажиллагааны дижитал бүртгэл юм."
+    "mn": "Фэн паспорт бол kyaa дээр дуртай бүтээгчтэйгээ хийсэн таны фэн үйл ажиллагааны дижитал бүртгэл юм."
   },
   "m231eb1d4add4": {
     "ja": "ファン認証に合格すると、お気に入りごとにPassportが作成されます。",
@@ -246,7 +246,7 @@ export const messages = {
     "pt": "Um Passport é criado para cada favorito depois que você passa na verificação de fã dele.",
     "fr": "Un Passport est créé pour chaque favori après la réussite de sa vérification de fan.",
     ru: "После прохождения проверки на соответствие критериям для каждого избранного пользователя, для него создается файл Passport.",
-    "mn": "Дуртай бүтээгч бүрийн фэн баталгаажуулалтад тэнцсэний дараа тэдний Passport үүснэ."
+    "mn": "Дуртай бүтээгч бүрийн фэн баталгаажуулалтад тэнцсэний дараа тэдний паспорт үүснэ."
   },
   "m2c7f3722e34e": {
     "ja": "対応するファン活動を完了すると、スタンプと参加記録を確認できます。",
@@ -272,7 +272,7 @@ export const messages = {
     "pt": "Passports e carimbos não representam dinheiro, valores mobiliários, produtos de investimento nem direitos na empresa.",
     "fr": "Les Passports et tampons ne représentent ni des espèces, ni des titres, ni des produits d’investissement, ni des droits dans l’entreprise.",
     ru: "Паспорта и штампы не представляют собой денежные средства, ценные бумаги, инвестиционные продукты или права на акции компании.",
-    "mn": "Passport болон тамга нь бэлэн мөнгө, үнэт цаас, хөрөнгө оруулалтын бүтээгдэхүүн, компанийн эрхийг илэрхийлэхгүй."
+    "mn": "Паспорт болон тамга нь бэлэн мөнгө, үнэт цаас, хөрөнгө оруулалтын бүтээгдэхүүн, компанийн эрхийг илэрхийлэхгүй."
   },
   "mc3d598082174": {
     "ja": "よくある質問",

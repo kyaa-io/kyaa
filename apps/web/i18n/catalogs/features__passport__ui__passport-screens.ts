@@ -12,7 +12,7 @@ export const messages = {
     "pt": "Meus Passports",
     "fr": "Mes Passports",
     ru: "Мои паспорта",
-    "mn": "Миний Passport-ууд"
+    "mn": "Миний паспортууд"
   },
   "mdef75c1884a4": {
     "ja": "アーティストを探す",
@@ -38,7 +38,7 @@ export const messages = {
     "pt": "Abrir Passport",
     "fr": "Ouvrir le Passport",
     ru: "Открыть Passport",
-    "mn": "Passport нээх"
+    "mn": "Паспорт нээх"
   },
   "m1864d69ebd2a": {
     "ja": "Passportはまだありません",
@@ -51,7 +51,7 @@ export const messages = {
     "pt": "Ainda não há Passports",
     "fr": "Aucun Passport pour le moment",
     ru: "Паспортов пока нет.",
-    "mn": "Passport хараахан алга"
+    "mn": "Паспорт хараахан алга"
   },
   "mbfa0d61142d3": {
     "ja": "認証するアーティストを探す",
@@ -415,7 +415,7 @@ export const messages = {
     "pt": "Voltar ao Passport",
     "fr": "Retour au Passport",
     ru: "Назад к Passport",
-    "mn": "Passport руу буцах"
+    "mn": "Паспорт руу буцах"
   },
   "m35f21c723389": {
     "ja": "記録が見つかりません",
@@ -662,7 +662,7 @@ export const messages = {
     "pt": "Carregando Passport",
     "fr": "Chargement du Passport",
     ru: "Загрузка Passport",
-    "mn": "Passport-ыг ачаалж байна"
+    "mn": "Паспортыг ачаалж байна"
   },
   "mf8911ff69073": {
     "ja": "ログインしてPassportを確認してください。",
@@ -675,7 +675,7 @@ export const messages = {
     "pt": "Entre para ver seus Passports.",
     "fr": "Connectez-vous pour voir vos Passports.",
     ru: "Войдите в систему, чтобы просмотреть свои паспорта.",
-    "mn": "Passport-уудаа харахын тулд нэвтэрнэ үү."
+    "mn": "Паспортуудаа харахын тулд нэвтэрнэ үү."
   },
   "mbba0de6c334a": {
     "ja": "Passportコレクション",
@@ -688,7 +688,7 @@ export const messages = {
     "pt": "Coleção de Passports",
     "fr": "Collection de Passports",
     ru: "Коллекция Passport",
-    "mn": "Passport цуглуулга"
+    "mn": "Паспорт цуглуулга"
   },
   "m2777a4cfeb09": {
     "ja": "登録記録{0}、登録記録を新しいタブで開く",

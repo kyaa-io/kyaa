@@ -780,7 +780,7 @@ const messagesSource = {
     "pt": "Você pode reabrir seu Passport emitido.",
     "fr": "Vous pouvez rouvrir votre Passport émis.",
     ru: "Вы можете повторно открыть выданный вам документ Passport.",
-    "mn": "Олгогдсон Passport-оо дахин нээж болно."
+    "mn": "Олгогдсон паспортоо дахин нээж болно."
   },
   "m1735acae1ea7": {
     "ja": "この承認ではPassportは発行されません。発行を開始するにはファン認証を確認してください。",
@@ -793,7 +793,7 @@ const messagesSource = {
     "pt": "Esta aprovação não emite um Passport. Consulte a verificação de fã para iniciar a emissão.",
     "fr": "Cette approbation n’émet pas de Passport. Consultez la vérification de fan pour lancer son émission.",
     ru: "Это подтверждение не выдаёт Passport. Чтобы начать выдачу, перейдите к подтверждению статуса фаната.",
-    "mn": "Энэ зөвшөөрөл Passport олгохгүй. Олголтыг эхлүүлэхийн тулд фэн баталгаажуулалтыг шалгана уу."
+    "mn": "Энэ зөвшөөрөл паспорт олгохгүй. Олголтыг эхлүүлэхийн тулд фэн баталгаажуулалтыг шалгана уу."
   },
   "mb6f77e3729e8": {
     "ja": "Passportの保有状況を確認しています。その間、MYでアクティビティを確認できます。",
@@ -806,7 +806,7 @@ const messagesSource = {
     "pt": "Verificando se você tem um Passport. Enquanto isso, você pode consultar suas atividades em MY.",
     "fr": "Vérification de la possession du Passport. En attendant, vous pouvez consulter vos activités dans MY.",
     ru: "Проверка принадлежности Passport. Тем временем вы можете просмотреть свою активность в MY.",
-    "mn": "Passport-ын эзэмшлийг шалгаж байна. Энэ хооронд MY дээр идэвхээ харж болно."
+    "mn": "Паспортын эзэмшлийг шалгаж байна. Энэ хооронд MY дээр идэвхээ харж болно."
   },
   "mca20a88717bf": {
     "ja": "Passportの保有状況を確認できませんでした。MYでアクティビティを確認してください。",
@@ -819,7 +819,7 @@ const messagesSource = {
     "pt": "Não foi possível confirmar se você tem um Passport. Confira suas atividades em MY.",
     "fr": "Impossible de confirmer que vous possédez un Passport. Consultez vos activités dans MY.",
     ru: "Нам не удалось подтвердить принадлежность Passport. Проверьте свою активность в MY.",
-    "mn": "Passport-ын эзэмшлийг баталгаажуулж чадсангүй. MY дээр идэвхээ шалгана уу."
+    "mn": "Паспортын эзэмшлийг баталгаажуулж чадсангүй. MY дээр идэвхээ шалгана уу."
   },
   "m3ca4b4bf32e8": {
     "ja": "自分のPassportを開く",
@@ -832,7 +832,7 @@ const messagesSource = {
     "pt": "Abrir meu Passport",
     "fr": "Ouvrir mon Passport",
     ru: "Откройте мой Passport",
-    "mn": "Миний Passport-ыг нээх"
+    "mn": "Миний паспортыг нээх"
   },
   "m4e5359ae504c": {
     "ja": "ファン認証を確認",

@@ -12,7 +12,8 @@ const messagesSource = {
     "th": "บัญชีของคุณถูกจำกัด จึงใช้เพื่อนและข้อความไม่ได้",
     "pt": "Sua conta está restrita, então amigos e mensagens não estão disponíveis",
     "fr": "Votre compte est restreint : les amis et les messages ne sont pas disponibles",
-    "ru": "Ваш аккаунт ограничен, поэтому друзья и сообщения недоступны"
+    "ru": "Ваш аккаунт ограничен, поэтому друзья и сообщения недоступны",
+    "mn": "Таны бүртгэл хязгаарлагдсан тул найз, мессежийг ашиглах боломжгүй"
   },
   "emptyIncoming": {
     "ja": "届いた申請はありません",
@@ -24,7 +25,8 @@ const messagesSource = {
     "th": "ไม่มีคำขอที่ได้รับ",
     "pt": "Nenhuma solicitação recebida",
     "fr": "Aucune demande reçue",
-    "ru": "Нет полученных запросов"
+    "ru": "Нет полученных запросов",
+    "mn": "Хүлээн авсан хүсэлт алга"
   },
   "emptyOutgoing": {
     "ja": "送った申請はありません",
@@ -36,7 +38,8 @@ const messagesSource = {
     "th": "ไม่มีคำขอที่ส่งแล้ว",
     "pt": "Nenhuma solicitação enviada",
     "fr": "Aucune demande envoyée",
-    "ru": "Нет отправленных запросов"
+    "ru": "Нет отправленных запросов",
+    "mn": "Илгээсэн хүсэлт алга"
   },
   "emptySearch": {
     "ja": "検索結果はありません",
@@ -48,7 +51,8 @@ const messagesSource = {
     "th": "ไม่พบผลลัพธ์",
     "pt": "Nenhum resultado",
     "fr": "Aucun résultat",
-    "ru": "Ничего не найдено"
+    "ru": "Ничего не найдено",
+    "mn": "Илэрц олдсонгүй"
   },
   "notEligible": {
     "ja": "同じページに参加したファンや友だちに送れます",
@@ -60,7 +64,8 @@ const messagesSource = {
     "th": "ส่งได้ถึงเพื่อนและแฟนที่เข้าร่วมเพจเดียวกัน",
     "pt": "Você pode enviar para amigos e fãs da mesma página",
     "fr": "Vous pouvez écrire aux amis et aux fans de la même page",
-    "ru": "Можно писать друзьям и фанатам с той же страницы"
+    "ru": "Можно писать друзьям и фанатам с той же страницы",
+    "mn": "Нэг хуудсанд нэгдсэн фэн болон найздаа илгээх боломжтой"
   },
   "recipientOff": {
     "ja": "相手がメッセージをオフにしています",
@@ -72,7 +77,8 @@ const messagesSource = {
     "th": "อีกฝ่ายปิดรับข้อความอยู่",
     "pt": "A pessoa desativou as mensagens",
     "fr": "Cette personne a désactivé les messages",
-    "ru": "Этот человек отключил сообщения"
+    "ru": "Этот человек отключил сообщения",
+    "mn": "Тэр хүн мессежээ унтрааж тавьсан"
   },
   "friendsOnly": {
     "ja": "相手は友だちからのメッセージ申請のみ受け付けています",
@@ -84,7 +90,8 @@ const messagesSource = {
     "th": "คนนี้รับคำขอส่งข้อความจากเพื่อนเท่านั้น",
     "pt": "Essa pessoa só aceita solicitações de mensagem de amigos",
     "fr": "Cette personne n’accepte que les demandes de message de ses amis",
-    "ru": "Этот человек принимает запросы на переписку только от друзей"
+    "ru": "Этот человек принимает запросы на переписку только от друзей",
+    "mn": "Тэр хүн зөвхөн найзуудын мессежийн хүсэлтийг хүлээн авдаг"
   },
   "limit": {
     "ja": "今日送れる申請をすべて使いました",
@@ -96,7 +103,8 @@ const messagesSource = {
     "th": "ใช้คำขอของวันนี้ครบแล้ว",
     "pt": "Você já usou as solicitações de hoje",
     "fr": "Vous avez utilisé vos demandes du jour",
-    "ru": "Запросы на сегодня закончились"
+    "ru": "Запросы на сегодня закончились",
+    "mn": "Өнөөдөр илгээх хүсэлтийн эрхээ бүрэн ашигласан"
   },
   "pending": {
     "ja": "相手の承認を待っています",
@@ -108,7 +116,8 @@ const messagesSource = {
     "th": "กำลังรออีกฝ่ายตอบรับ",
     "pt": "Aguardando a pessoa aceitar",
     "fr": "En attente de son acceptation",
-    "ru": "Ждём, пока примут запрос"
+    "ru": "Ждём, пока примут запрос",
+    "mn": "Нөгөө талын зөвшөөрлийг хүлээж байна"
   },
   "retryLater": {
     "ja": "まだ再度申請できません",
@@ -120,7 +129,8 @@ const messagesSource = {
     "th": "ยังขอใหม่ไม่ได้",
     "pt": "Você ainda não pode pedir de novo",
     "fr": "Vous ne pouvez pas encore redemander",
-    "ru": "Повторный запрос пока недоступен"
+    "ru": "Повторный запрос пока недоступен",
+    "mn": "Одоохондоо дахин хүсэлт илгээх боломжгүй"
   },
   "expand": {
     "ja": "全画面で見る",
@@ -132,7 +142,8 @@ const messagesSource = {
     "th": "ดูแบบเต็มหน้าจอ",
     "pt": "Abrir em tela cheia",
     "fr": "Ouvrir en plein écran",
-    "ru": "Открыть на весь экран"
+    "ru": "Открыть на весь экран",
+    "mn": "Бүтэн дэлгэцээр харах"
   },
   "myRank": {
     "ja": "自分の順位",
@@ -144,7 +155,8 @@ const messagesSource = {
     "th": "อันดับของฉัน",
     "pt": "Minha posição",
     "fr": "Mon rang",
-    "ru": "Моё место"
+    "ru": "Моё место",
+    "mn": "Миний эрэмбэ"
   },
   "acceptFriend": {
     "ja": "友だち申請を承認",
@@ -156,7 +168,8 @@ const messagesSource = {
     "th": "ยอมรับคำขอเป็นเพื่อน",
     "pt": "Aceitar pedido de amizade",
     "fr": "Accepter la demande d’ami",
-    "ru": "Принять запрос в друзья"
+    "ru": "Принять запрос в друзья",
+    "mn": "Найзын хүсэлтийг зөвшөөрөх"
   },
   "blockProfileConfirm": {
       "ja": "お互いのプロフィールとメッセージが見えなくなります。ブロックしますか？",
@@ -168,7 +181,8 @@ const messagesSource = {
       "th": "คุณจะไม่เห็นโปรไฟล์และข้อความของกันและกัน บล็อกไหม",
       "pt": "Vocês não verão o perfil nem as mensagens um do outro. Bloquear?",
       "fr": "Vous ne verrez plus le profil ni les messages de l'autre. Bloquer ?",
-      "ru": "Вы перестанете видеть профили и сообщения друг друга. Заблокировать?"
+      "ru": "Вы перестанете видеть профили и сообщения друг друга. Заблокировать?",
+      "mn": "Та хоёр бие биенийхээ профайл, мессежийг харахгүй болно. Хаах уу?"
   },
   "reportProfile": {
       "ja": "プロフィールを通報",
@@ -180,7 +194,8 @@ const messagesSource = {
       "th": "รายงานโปรไฟล์",
       "pt": "Denunciar perfil",
       "fr": "Signaler le profil",
-      "ru": "Пожаловаться на профиль"
+      "ru": "Пожаловаться на профиль",
+      "mn": "Профайлд гомдол гаргах"
   },
   "reasonSpam": {
       "ja": "スパム・広告",
@@ -192,7 +207,8 @@ const messagesSource = {
       "th": "สแปมหรือโฆษณา",
       "pt": "Spam ou anúncios",
       "fr": "Spam ou publicité",
-      "ru": "Спам или реклама"
+      "ru": "Спам или реклама",
+      "mn": "Спам · зар сурталчилгаа"
   },
   "reasonHarassment": {
       "ja": "嫌がらせ",
@@ -204,7 +220,8 @@ const messagesSource = {
       "th": "การคุกคาม",
       "pt": "Assédio",
       "fr": "Harcèlement",
-      "ru": "Травля"
+      "ru": "Травля",
+      "mn": "Дарамт"
   },
   "reasonSexual": {
       "ja": "性的な内容",
@@ -216,7 +233,8 @@ const messagesSource = {
       "th": "เนื้อหาทางเพศ",
       "pt": "Conteúdo sexual",
       "fr": "Contenu sexuel",
-      "ru": "Сексуальный контент"
+      "ru": "Сексуальный контент",
+      "mn": "Бэлгийн агуулга"
   },
   "reasonHate": {
       "ja": "ヘイト表現",
@@ -228,7 +246,8 @@ const messagesSource = {
       "th": "ถ้อยคำแสดงความเกลียดชัง",
       "pt": "Discurso de ódio",
       "fr": "Discours haineux",
-      "ru": "Язык вражды"
+      "ru": "Язык вражды",
+      "mn": "Үзэн ядалтын хэллэг"
   },
   "reasonOther": {
       "ja": "その他",
@@ -240,7 +259,8 @@ const messagesSource = {
       "th": "อื่น ๆ",
       "pt": "Outro",
       "fr": "Autre",
-      "ru": "Другое"
+      "ru": "Другое",
+      "mn": "Бусад"
   },
   "reportDetails": {
       "ja": "詳しい内容（任意）",
@@ -252,7 +272,8 @@ const messagesSource = {
       "th": "รายละเอียด (ไม่บังคับ)",
       "pt": "Detalhes (opcional)",
       "fr": "Détails (facultatif)",
-      "ru": "Подробности (необязательно)"
+      "ru": "Подробности (необязательно)",
+      "mn": "Дэлгэрэнгүй (заавал биш)"
   },
   "closedAccount": {
       "ja": "閉じたアカウント",
@@ -264,7 +285,8 @@ const messagesSource = {
       "th": "บัญชีที่ปิดแล้ว",
       "pt": "Conta encerrada",
       "fr": "Compte fermé",
-      "ru": "Закрытый аккаунт"
+      "ru": "Закрытый аккаунт",
+      "mn": "Хаагдсан бүртгэл"
   },
   "tabMessages": {
       "ja": "メッセージ",
@@ -276,7 +298,8 @@ const messagesSource = {
       "th": "ข้อความ",
       "pt": "Mensagens",
       "fr": "Messages",
-      "ru": "Сообщения"
+      "ru": "Сообщения",
+      "mn": "Мессеж"
   },
   "tabRequests": {
       "ja": "リクエスト",
@@ -288,7 +311,8 @@ const messagesSource = {
       "th": "คำขอ",
       "pt": "Pedidos",
       "fr": "Demandes",
-      "ru": "Запросы"
+      "ru": "Запросы",
+      "mn": "Хүсэлт"
   },
   "emptyMessages": {
       "ja": "まだ会話はありません",
@@ -300,7 +324,8 @@ const messagesSource = {
       "th": "ยังไม่มีบทสนทนา",
       "pt": "Ainda não há conversas",
       "fr": "Aucune conversation pour l'instant",
-      "ru": "Переписок пока нет"
+      "ru": "Переписок пока нет",
+      "mn": "Одоогоор яриа алга"
   },
   "emptyMessageRequests": {
       "ja": "届いたメッセージリクエストはありません",
@@ -312,7 +337,8 @@ const messagesSource = {
       "th": "ไม่มีคำขอส่งข้อความ",
       "pt": "Nenhum pedido de mensagem",
       "fr": "Aucune demande de message",
-      "ru": "Нет запросов на переписку"
+      "ru": "Нет запросов на переписку",
+      "mn": "Мессежийн хүсэлт алга"
   }
 } as const satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

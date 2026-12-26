@@ -52,7 +52,7 @@ const messagesSource = {
     "pt": "Ver no Passport",
     "fr": "Voir dans le Passport",
     ru: "Просмотреть в Passport",
-    "mn": "Passport-оос үзэх"
+    "mn": "Паспортоос үзэх"
   },
   "m1e54f39926a1": {
     "ja": "アップ · {0}",

@@ -89,5 +89,4 @@
 
 .actions button {
   min-inline-size: var(--min-target);
-  padding-inline: var(--space-1);
 }

@@ -65,7 +65,7 @@ const messagesSource = {
     "pt": "Com um Fan Passport, não é preciso reservar",
     "fr": "Aucune réservation nécessaire avec un Fan Passport",
     ru: "С Fan Passport бронирование не требуется",
-    "mn": "Fan Passport-той бол захиалга шаардлагагүй"
+    "mn": "Фэн паспорттой бол захиалга шаардлагагүй"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

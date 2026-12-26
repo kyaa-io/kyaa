@@ -13,7 +13,7 @@ const messagesSource = {
     "pt": "Visite a página deste criador para ver novidades e momentos de fãs ligados ao Passport.",
     "fr": "Visitez la page de ce créateur pour découvrir les actualités et les moments de fans liés au Passport.",
     ru: "Посетите страницу этого автора, чтобы узнать об обновлениях и моментах из жизни фанатов, связанных с Passport.",
-    "mn": "Энэ бүтээгчийн хуудсаар зочилж, Passport-той холбоотой шинэчлэл болон фэн мөчүүдийг үзээрэй."
+    "mn": "Энэ бүтээгчийн хуудсаар зочилж, паспорттой холбоотой шинэчлэл болон фэн мөчүүдийг үзээрэй."
   },
   "md4ae0dc90050": {
     "ja": "あなたをここへ導いた推しに会いましょう。",

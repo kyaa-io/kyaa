@@ -50,7 +50,6 @@ const pendingMongolian = new Set([
   "components__us-fanmeetings__inquiry-dialog.ts",
   "components__us-fanmeetings__us-fanmeetings-page.ts",
   "features__bias__ui__promotion-page.ts",
-  "features__group-social__reach.ts",
   "features__groups__ui__group-apply-copy.ts",
   "features__groups__ui__manage-form-source.ts",
   "features__groups__ui__manage-source.ts",

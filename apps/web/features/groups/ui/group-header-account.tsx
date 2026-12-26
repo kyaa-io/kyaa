@@ -23,6 +23,8 @@ import { Avatar, AvatarPlaceholder } from '@/features/profile/ui/avatar';
 import { GROUP_WALLET_CHANGED_EVENT, useGroupRequest, useGroupResource } from './use-group-resource';
 import { walletCopy } from '@/features/group-wallet/ui/copy';
 import { groupsCopy } from './copy';
+import { translate } from '@/i18n/messages';
+import { messages as accountMessages } from '@/i18n/catalogs/features__groups__ui__group-header-account';
 import { profileConnectionCopy } from '@/features/group-social/profile-copy';
 import { LogoutConfirmDialog, logoutCopy } from '@/features/my/ui/my-logout';
 import { accountSwitchCopy } from '@/features/auth/client/account-switch-copy';
@@ -137,7 +139,7 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
   <div className={styles.desktopAccount}>
   {auth.authenticated&&!actionsAreIdentity&&actions}
   {/* Feedback F: signed in, the avatar is the menu trigger (one control, not avatar + ☰); signed out it is ☰. */}
-  <Menu.Root><Menu.Trigger ref={trigger} className={`${styles.menuTrigger} ${auth.authenticated?styles.avatarTrigger:''}`} data-account-trigger={auth.authenticated?'avatar':'menu'} aria-label={ko?'계정 메뉴':'Account menu'}>{auth.authenticated?(avatar.state.status==='ready'?<Avatar avatar={avatar.state.avatar} imageUrl={avatar.state.imageUrl} label='' size={emblem.tier?36:44} {...emblem}/>:<AvatarPlaceholder size={44}/>):<PencilHeaderIcon name="menu" size={20}/>}</Menu.Trigger><Menu.Portal><Menu.Positioner className={styles.positioner} sideOffset={8} align='end'><Menu.Popup className={styles.menu}>
+  <Menu.Root><Menu.Trigger ref={trigger} className={`${styles.menuTrigger} ${auth.authenticated?styles.avatarTrigger:''}`} data-account-trigger={auth.authenticated?'avatar':'menu'} aria-label={ko?'계정 메뉴':translate(locale,accountMessages.accountMenu,'Account menu')}>{auth.authenticated?(avatar.state.status==='ready'?<Avatar avatar={avatar.state.avatar} imageUrl={avatar.state.imageUrl} label='' size={emblem.tier?36:44} {...emblem}/>:<AvatarPlaceholder size={44}/>):<PencilHeaderIcon name="menu" size={20}/>}</Menu.Trigger><Menu.Portal><Menu.Positioner className={styles.positioner} sideOffset={8} align='end'><Menu.Popup className={styles.menu}>
   {auth.authenticated&&<Menu.Item className={styles.menuIdentity} aria-label={profile.data?.profile.nickname ? `${profileLabel} · ${profile.data.profile.nickname}` : profileLabel} onClick={openProfile}>{identity}</Menu.Item>}
   {auth.authenticated&&switchOn&&<Menu.Item className={styles.menuItem} data-account-action='switch' onClick={()=>{if(trigger.current)rememberOverlayTrigger(trigger.current);setSwitchOpen(true);}}><PencilHeaderIcon name='switch' size={20}/>{switchCopy.switchAccount}</Menu.Item>}
   {auth.authenticated&&dukjilOn&&<Menu.Item className={styles.menuItem} data-earn='attendance' render={<Link href={`/my/wallet?view=attendance&locale=${locale}` as Route}/>}><PencilHeaderIcon name='points' size={20}/>{attendanceLabel}</Menu.Item>}

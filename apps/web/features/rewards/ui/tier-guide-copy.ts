@@ -188,7 +188,7 @@ const rules: Record<AppLocale, readonly string[]> = {
 /** Policy 4 (cumulative stamps): the stamp label of a requirement and the rule under the picture. */
 const stampCopy: Record<AppLocale, readonly [string, string]> = {
   ko: ["누적 스탬프", "크리에이터마다 모은 스탬프로 등급이 정해져요. 골드부터는 패스포트 첫 쪽의 스탬프 9종을 모두 모아야 해요. 기준이 바뀌기 전에 받은 등급은 그대로예요."],
-  mn: ["Нийт тамга", "Бүтээгч бүртэй таны зэрэглэл цуглуулсан тамгаас хамаарна. Алтнаас дээш зэрэглэлд Passport-ын эхний хуудасны 9 төрлийн тамга бүгд шаардлагатай. Өөрчлөлтийн өмнө авсан зэрэглэл хэвээр үлдэнэ."],
+  mn: ["Нийт тамга", "Бүтээгч бүртэй таны зэрэглэл цуглуулсан тамгаас хамаарна. Алтнаас дээш зэрэглэлд паспортын эхний хуудасны 9 төрлийн тамга бүгд шаардлагатай. Өөрчлөлтийн өмнө авсан зэрэглэл хэвээр үлдэнэ."],
   en: ["Total stamps", "Your tier with each creator follows the stamps you collected. Gold and above also need all 9 stamp kinds on the first passport page. Tiers you held before the change stay."],
   ja: ["累計スタンプ", "ランクはクリエイターごとに集めたスタンプで決まります。ゴールド以上はパスポート1ページ目の9種類のスタンプがすべて必要です。基準が変わる前に得たランクはそのままです。"],
   "zh-Hans": ["累计印章", "等级按你在每位创作者处累计的印章决定。黄金及以上还需集齐护照第一页的9种印章。规则变更前获得的等级保持不变。"],

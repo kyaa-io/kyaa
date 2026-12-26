@@ -23,7 +23,7 @@ export const profileConnectionDetailCopy=(locale:AppLocale)=>connectionDetail[lo
 /** 404 from the profile link: an expired link, or no shared favorite whose Passport the viewer holds (resolve_social_profile_link returns null for both). */
 const profileUnreachable:Record<AppLocale,string>={
  ko:'프로필을 열 수 없어요. 상대가 공개한 최애 중 내가 패스포트를 가진 크리에이터가 없거나, QR이 만료됐어요.',
- mn: 'Энэ профайлыг нээх боломжгүй. Нөгөө хүнд таны Passport-той нийтлэг дуртай бүтээгч байхгүй эсвэл QR кодын хугацаа дууссан байна.',
+ mn: 'Энэ профайлыг нээх боломжгүй. Нөгөө хүнд таны паспорттой нийтлэг дуртай бүтээгч байхгүй эсвэл QR кодын хугацаа дууссан байна.',
  en:'This profile can’t be opened. The other person has no shared favorite that you hold a Passport for, or the QR code has expired.',
  ja:'プロフィールを開けません。相手が公開している推しの中にあなたがパスポートを持つクリエイターがいないか、QRの有効期限が切れています。',
  'zh-Hans':'无法打开该个人资料。对方公开的最爱中没有你持有护照的创作者，或二维码已过期。',

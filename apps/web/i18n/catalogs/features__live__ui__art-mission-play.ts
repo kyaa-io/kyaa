@@ -65,7 +65,7 @@ const messagesSource = {
     "pt": "Crie seu Passport por meio da verificação de fã para participar.",
     "fr": "Créez votre Passport grâce à la vérification de fan pour participer.",
     ru: "Создайте свой Passport, пройдя проверку фаната, чтобы присоединиться.",
-    "mn": "Оролцохын тулд фэн баталгаажуулалтаар Passport үүсгээрэй."
+    "mn": "Оролцохын тулд фэн баталгаажуулалтаар паспорт үүсгээрэй."
   },
   "m37d0e5deb221": {
     "ja": "参加前にLIVEへ出席してください。",
@@ -182,7 +182,7 @@ const messagesSource = {
     "pt": "Você já concluiu estas missões. Veja seu registro em seus Passports.",
     "fr": "Vous avez déjà terminé ces missions. Retrouvez votre participation dans vos Passports.",
     ru: "Вы уже выполнили эти задания. Посмотреть свой результат можно в Паспорте.",
-    "mn": "Та эдгээр даалгаврыг аль хэдийн дуусгасан. Бүртгэлээ Passport-оосоо харна уу."
+    "mn": "Та эдгээр даалгаврыг аль хэдийн дуусгасан. Бүртгэлээ паспортоосоо харна уу."
   },
   "m5b43318c4b9a": {
     "ja": "マイセレクト",
@@ -312,7 +312,7 @@ const messagesSource = {
     "pt": "Ver meus Passports",
     "fr": "Voir mes Passports",
     ru: "Посмотреть мои паспорта",
-    "mn": "Миний Passport үзэх"
+    "mn": "Миний паспорт үзэх"
   },
   "m2130a69e7ac1": {
     "ja": "提出中…",

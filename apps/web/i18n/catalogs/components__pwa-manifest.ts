@@ -13,7 +13,7 @@ const messagesSource = {
     "pt": "Registre os momentos com cada um dos seus favoritos em um Fan Passport.",
     "fr": "Conservez vos moments avec chacun de vos artistes préférés dans un Fan Passport.",
     ru: "Записывайте моменты с каждым из ваших любимых персонажей в Fan Passport.",
-    "mn": "Дуртай хүн бүртэйгээ өнгөрүүлсэн мөчүүдээ Fan Passport-доо тэмдэглээрэй."
+    "mn": "Дуртай хүн бүртэйгээ өнгөрүүлсэн мөчүүдээ фэн паспортдоо тэмдэглээрэй."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

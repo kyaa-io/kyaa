@@ -91,7 +91,7 @@ const messagesSource = {
     "pt": "É necessário ter um Passport emitido para compartilhar.",
     "fr": "Un Passport émis est nécessaire pour partager.",
     ru: "Для обеспечения возможности совместного доступа необходимо выдать сертификат Passport.",
-    "mn": "Хуваалцахын өмнө олгогдсон Passport шаардлагатай."
+    "mn": "Хуваалцахын өмнө олгогдсон паспорт шаардлагатай."
   },
   "m87df351cb103": {
     "ja": "共有リンクを準備できませんでした。もう一度お試しください。",

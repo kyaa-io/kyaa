@@ -221,7 +221,7 @@ const messagesSource = {
     "pt": "Escolher um Passport",
     "fr": "Choisir un Passport",
     ru: "Выберите Passport",
-    "mn": "Passport сонгох"
+    "mn": "Паспорт сонгох"
   },
   "m2e60da1bfeff": {
     "ja": "コメントする",

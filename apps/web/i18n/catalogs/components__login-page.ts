@@ -560,7 +560,7 @@ const messagesSource = {
     "pt": "Abrir Fan Passport",
     "fr": "Ouvrir le Fan Passport",
     ru: "Открыть Fan Passport",
-    "mn": "Fan Passport нээх"
+    "mn": "Фэн паспорт нээх"
   },
   "m3fa6fe428a6a": {
     "ja": "ログインを完了できませんでした。アカウントと認証コードを確認して、もう一度お試しください。",

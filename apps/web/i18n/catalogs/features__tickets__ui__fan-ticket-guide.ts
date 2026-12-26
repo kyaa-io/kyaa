@@ -103,7 +103,7 @@ export const messages = {
     "pt": "Compartilhar Passport",
     "fr": "Partager le Passport",
     ru: "Поделиться Passport",
-    "mn": "Passport хуваалцах"
+    "mn": "Паспорт хуваалцах"
   },
   "m7956c15fe2fc": {
     "ja": "参加する",

@@ -77,7 +77,7 @@ export const messages = {
     "pt": "Passe no quiz de fãs para se verificar e receber seu Passaporte.",
     "fr": "Réussissez le quiz des fans pour être vérifié et recevoir votre passeport.",
     "ru": "Пройдите фанатскую викторину, чтобы подтвердить статус и получить паспорт.",
-    "mn": "Фэн тестийг давж фэн болохоо баталгаажуулаад Passport-оо аваарай."
+    "mn": "Фэн тестийг давж фэн болохоо баталгаажуулаад паспортоо аваарай."
   },
   "dkgJjStep2Title": {
     "ja": "ミッションブック",

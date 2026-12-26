@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "패스포트 카드의 스탬프 수가 '1 /9'처럼 떨어져 보이던 것을 '1/9'처럼 한 덩어리로 읽히게 숫자와 분모 사이 간격을 없앴어요.",
+    "숫자와 분모의 글자 크기·굵기는 그대로예요.",
+    "몽골어 화면의 키릴 문장 안에 섞여 있던 영어 글자 'Passport'를 몽골어 'паспорт'로 통일했어요. 카드 위의 FAN PASSPORT 표기는 그대로예요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/passports",
+  "images": [
+    "release-notes/images/2026-12-26-mn-followup-passports-mn-390.png",
+    "release-notes/images/2026-12-26-mn-followup-passports-ko-390.png"
+  ]
+}

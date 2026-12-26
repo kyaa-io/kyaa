@@ -285,7 +285,7 @@ export const messages = {
     "pt": "Meu Passport",
     "fr": "Mon Passport",
     ru: "Мой Passport",
-    "mn": "Миний Passport"
+    "mn": "Миний паспорт"
   },
   "ma487b133d988": {
     "ja": "ファン認証",
