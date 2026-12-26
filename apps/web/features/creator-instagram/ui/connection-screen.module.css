@@ -28,7 +28,7 @@
 .description { margin-top: var(--space-5) !important; }
 .featureList { display: grid; gap: var(--space-6); margin-top: var(--space-8); }
 .feature { display: flex; align-items: flex-start; gap: var(--space-4); }
-.feature > svg { color: var(--color-accent); flex-shrink: 0; margin-top: 2px; }
+.feature > svg { color: var(--color-accent); flex-shrink: 0; }
 .feature p { margin-top: 6px; }
 .permissionCard { padding: var(--space-6); border: 1px solid var(--color-line-subtle); border-radius: 20px; background: var(--color-soft); }
 .permissionCard > h2 { margin-bottom: var(--space-5); }

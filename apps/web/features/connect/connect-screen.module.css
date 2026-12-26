@@ -9,7 +9,7 @@
 .header { max-width:440px; margin:auto; min-height:68px; padding:var(--space-3) var(--space-5); display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); }
 .logo { display:flex; align-items:center; min-height:44px; }
 .logo img { width:84px; height:auto; }
-.skip { min-height:44px; padding:0 var(--space-2); border:0; background:transparent; display:flex; align-items:center; gap:5px; color:var(--connect-pink); font-size:13px !important; font-weight:700 !important; }
+.skip { min-height:44px; padding:0 var(--space-2); border:0; background:transparent; display:flex; align-items:center; gap:var(--space-2); color:var(--connect-pink); font-size:13px !important; font-weight:700 !important; }
 .languages { display:flex; }
 .languages button { width:44px; height:44px; border:0; border-radius:10px; background:transparent; color:var(--color-muted); font-size:12px !important; font-weight:700 !important; }
 .languages button[aria-pressed=true] { color:var(--connect-ink); font-weight:700 !important; }

@@ -117,7 +117,7 @@
   .filters { display:block; margin-bottom:var(--space-3); padding:0; border:0; border-radius:0; background:transparent; }
   .filterHeading,.filterCount { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
   .filterScroller { gap:6px; padding:4px 2px 8px; }
-  .filterChip { gap:6px; padding-inline:var(--space-3); border-color:var(--color-line); font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); }
+  .filterChip { padding-inline:var(--space-3); border-color:var(--color-line); font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); }
   .filterChip[data-selected="true"] { border-color:var(--color-accent); background:var(--color-accent-soft); color:var(--color-accent-ink); }
   .calendar { padding-top:var(--space-2); border:0; box-shadow:none; }
   .mobileCalendar { margin-bottom:0; }

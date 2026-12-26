@@ -52,7 +52,7 @@
   min-height: 48px;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: var(--space-2);
   padding-inline: 22px;
   border-radius: var(--radius-pill);
   font-size: 15px;
@@ -90,7 +90,7 @@
   width: 24px;
   height: 24px;
   flex: 0 0 auto;
-  margin-top: 3px;
+  margin-top: var(--space-2);
   color: var(--color-accent);
   stroke-width: 1.8;
 }
@@ -241,6 +241,7 @@
   .overview,
   .faq { gap: var(--space-6); }
   .sectionHeading { gap: var(--space-3); }
+  .sectionHeading > svg { margin-top: var(--space-1); }
   .sectionHeading h2,
   .passport h2,
   .contact h2 { font-size: 24px; }
