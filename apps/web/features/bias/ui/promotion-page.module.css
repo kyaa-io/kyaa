@@ -565,6 +565,9 @@
   gap: var(--space-6);
 }
 .footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   border: 0;
   background: none;
   color: inherit;
@@ -955,7 +958,7 @@
   }
   .footer a,
   .footer button {
-    min-height: 44px;
+    min-height: var(--min-target);
     display: flex;
     align-items: center;
   }
