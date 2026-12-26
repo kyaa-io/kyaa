@@ -1321,7 +1321,13 @@
         "TargetGroupAttributes": [
           {
             "Key": "deregistration_delay.timeout_seconds",
-            "Value": "30"
+            "Value": {
+              "Fn::If": [
+                "IsDevelopment",
+                "5",
+                "30"
+              ]
+            }
           }
         ]
       }
@@ -1390,7 +1396,13 @@
         "TargetGroupAttributes": [
           {
             "Key": "deregistration_delay.timeout_seconds",
-            "Value": "30"
+            "Value": {
+              "Fn::If": [
+                "IsDevelopment",
+                "5",
+                "30"
+              ]
+            }
           }
         ],
         "HealthCheckPort": "3002"
