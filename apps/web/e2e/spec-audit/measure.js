@@ -154,7 +154,19 @@
 
     // ── 아이콘 ↔ 옆 글자: 간격 · 같은 컴포넌트 안 간격 불일치 · 세로 중심
     const icons = [];
-    for (const el of document.body.querySelectorAll('svg, img, [data-icon]')) {
+    // 역할만으로 아이콘이 된 그림(장식 img·배경 그림 칸)은 세로 중심(icon-align)만 잰다. 간격(icon-gap·icon-gap-mixed)은 기존 후보(svg·[data-icon]·아이콘 이름 img)만 잰다:
+    // 12/27 넓은 시험(DEV 비회원 390, 90화면)에서 간격까지 재면 코인 알약 2px·플랫폼 로고 6px 같은 새 위반 14건이 한꺼번에 늘었다. 간격 확대는 따로 판단한다.
+    const alignOnly = new Set();
+    // 아이콘 후보는 태그가 아니라 역할로 정한다: svg · [data-icon] · 장식 그림 img(alt 가 비었거나 aria-hidden) · 장식 배경 그림 칸(글자·자식 없는 span/i/div 의 background-image·mask-image).
+    // 같은 크기(변 40 이하)·같은 장식 역할이면 어떤 태그로 그려도 같은 판정이다(12/27 /s/x 단계 그림: 1·2번 img 는 빠지고 3번 svg 만 잡혔다).
+    const bgArt = (el) => {
+      if (!/^(SPAN|I|DIV)$/.test(el.tagName) || el.childElementCount > 0 || ownText(el)) return false;
+      if (!(el.getAttribute("aria-hidden") === "true" || el.getAttribute("role") === "img")) return false;
+      const s = cs(el);
+      return (s.backgroundImage && s.backgroundImage !== "none") || (s.maskImage && s.maskImage !== "none") || (s.webkitMaskImage && s.webkitMaskImage !== "none");
+    };
+    const decorativeImg = (el) => el.getAttribute("aria-hidden") === "true" || el.getAttribute("alt") === "";
+    for (const el of document.body.querySelectorAll('svg, img, [data-icon], span:empty[aria-hidden="true"], i:empty[aria-hidden="true"], div:empty[aria-hidden="true"], span:empty[role="img"], i:empty[role="img"], div:empty[role="img"]')) {
       if (inSvg(el)) continue;
       if (!isVisible(el, 4)) continue;
       const r = el.getBoundingClientRect();
@@ -163,7 +175,16 @@
       if (tag === "img") {
         const src = el.currentSrc || el.src || "";
         const marker = `${src} ${el.className} ${el.getAttribute("data-icon") || ""}`;
-        if (!/\.svg(\?|$)|icon/i.test(marker) || /avatar|emblem|profile|thumb/i.test(marker)) continue;
+        if (/avatar|emblem|profile|thumb/i.test(marker)) continue;
+        // 아이콘 파일·이름이 아니어도, 장식 그림(alt 없음)이고 거의 정사각이면 아이콘과 같은 역할로 본다(단계 번호 그림 같은 것).
+        const squareish = r.width > 0 && r.height > 0 && Math.max(r.width, r.height) / Math.min(r.width, r.height) <= 1.25;
+        if (!/\.svg(\?|$)|icon/i.test(marker)) {
+          if (!(decorativeImg(el) && squareish)) continue;
+          alignOnly.add(el);
+        }
+      } else if (tag !== "svg" && !el.hasAttribute("data-icon")) {
+        if (!bgArt(el)) continue;
+        alignOnly.add(el);
       }
       if (tag === "svg" && el.closest("[data-icon]") && el.closest("[data-icon]") !== el) continue;
       // 사람 얼굴·휘장·썸네일 자리의 svg 는 아이콘이 아니다
@@ -195,6 +216,22 @@
       for (const r of range.getClientRects()) if (r.width > 0.5 && r.height > 0.5) return r;
       return null;
     };
+    // 이웃 글 묶음 전체의 세로 범위(여러 줄·여러 글 요소). 한 줄이면 첫 줄과 같다.
+    const textBlockSpan = (node) => {
+      const texts = [];
+      if (node.nodeType === 3) texts.push(node);
+      else {
+        const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, { acceptNode: (t) => (t.nodeValue.trim() && t.parentElement && isVisible(t.parentElement, 1) ? 1 : 3) });
+        for (let t = walker.nextNode(); t; t = walker.nextNode()) texts.push(t);
+      }
+      let top = Infinity, bottom = -Infinity;
+      for (const t of texts) {
+        const range = document.createRange();
+        range.selectNodeContents(t);
+        for (const r of range.getClientRects()) if (r.width > 0.5 && r.height >= 3) { top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom); }
+      }
+      return top < bottom ? { top, bottom } : null;
+    };
     const gapGroups = new Map();
     const GAP_OK = opt.iconGapAllowed; // 4px 단위 목록
     for (const icon of icons) {
@@ -221,21 +258,26 @@
         if (overlapY < 0.5 * Math.min(ir.height, tr.height)) continue; // 같은 줄이 아니다(세로 배치)
         const gap = side === "after" ? tr.left - gapBox.right : gapBox.left - tr.right;
         if (gap < -1 || gap > 24) continue;
-        cands.push({ gap: round1(gap), tr, side });
+        cands.push({ gap: round1(gap), tr, side, block: textBlockSpan(n) });
       }
       if (!cands.length) continue;
       cands.sort((a, b) => Math.abs(a.gap) - Math.abs(b.gap));
-      const { gap, tr, side } = cands[0];
+      const { gap, tr, side, block } = cands[0];
       const id = idOf(icon);
       const parentSig = icon.parentElement ? sig(icon.parentElement) : "";
+      const gapChecked = !alignOnly.has(icon);
       const groupKey = `${parentSig}>${sig(icon)}|${side}`;
       const rawGroup = `${icon.parentElement ? rawSig(icon.parentElement) : ""}>${rawSig(icon)}|${side}`;
-      if (!gapGroups.has(rawGroup)) gapGroups.set(rawGroup, { key: groupKey, items: [] });
-      gapGroups.get(rawGroup).items.push({ gap, id, icon });
+      if (gapChecked && !gapGroups.has(rawGroup)) gapGroups.set(rawGroup, { key: groupKey, items: [] });
+      if (gapChecked) gapGroups.get(rawGroup).items.push({ gap, id, icon });
       const ok = GAP_OK.some((g) => Math.abs(gap - g) <= 0.75);
-      if (!ok) out.add({ rule: "icon-gap", key: `${groupKey}|${gap}`, summary: gap < 2 ? `아이콘이 글자에 붙음(${gap}px)` : `아이콘-글자 간격 ${gap}px (4px 단위 목록 밖)`, detail: label(icon.parentElement || icon), value: gap, ids: [id] });
-      const dy = Math.abs((ir.top + ir.bottom) / 2 - (tr.top + tr.bottom) / 2);
-      if (dy >= opt.iconAlignPx) out.add({ rule: "icon-align", key: `${groupKey}|${round1(dy)}`, summary: `아이콘과 글자 세로 중심이 ${round1(dy)}px 어긋남`, detail: label(icon.parentElement || icon), value: round1(dy), ids: [id] });
+      if (gapChecked && !ok) out.add({ rule: "icon-gap", key: `${groupKey}|${gap}`, summary: gap < 2 ? `아이콘이 글자에 붙음(${gap}px)` : `아이콘-글자 간격 ${gap}px (4px 단위 목록 밖)`, detail: label(icon.parentElement || icon), value: gap, ids: [id] });
+      // 옆 글이 여러 줄(또는 여러 글 요소)이면 첫 줄 가운데와 묶음 전체 가운데 둘 중 하나에 맞으면 통과다. 한 줄이면 둘이 같아 기존과 같다.
+      const iconC = (ir.top + ir.bottom) / 2;
+      const dyFirst = Math.abs(iconC - (tr.top + tr.bottom) / 2);
+      const multiLine = !!block && block.bottom - block.top > (tr.bottom - tr.top) * 1.5;
+      const dy = multiLine ? Math.min(dyFirst, Math.abs(iconC - (block.top + block.bottom) / 2)) : dyFirst;
+      if (dy >= opt.iconAlignPx) out.add({ rule: "icon-align", key: `${groupKey}|${round1(dy)}`, summary: `아이콘과 글자 세로 중심이 ${round1(dy)}px 어긋남${multiLine ? "(글이 여러 줄: 첫 줄·묶음 가운데 둘 다)" : ""}`, detail: label(icon.parentElement || icon), value: round1(dy), ids: [id] });
     }
     for (const { key: gk, items } of gapGroups.values()) {
       const distinct = [...new Set(items.map((i) => Math.round(i.gap * 2) / 2))];

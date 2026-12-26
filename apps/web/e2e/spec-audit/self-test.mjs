@@ -12,6 +12,27 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const MEASURE = readFileSync(path.join(here, "measure.js"), "utf8");
 const ICON = (c = "") => `<svg class="${c}" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg>`;
 
+// 같은 배치를 svg · 장식 img(alt 없음) · 장식 배경 그림 칸 셋으로 그려 같은 판정이 나오는지 본다(12/27 /s/x 단계 그림).
+const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const ART = {
+  svg: (c, w, st = "") => `<svg class="${c}" width="${w}" height="${w}" viewBox="0 0 16 16" style="${st}"><circle cx="8" cy="8" r="7"/></svg>`,
+  img: (c, w, st = "") => `<img class="${c}" alt="" width="${w}" height="${w}" src="${PNG}" style="${st}">`,
+  bg: (c, w, st = "") => `<span class="${c}" aria-hidden="true" style="display:block;width:${w}px;height:${w}px;background-image:linear-gradient(#f0a,#0af);${st}"></span>`,
+};
+const TWO = (name) => `<span class="txt"><span>${name} 01</span><span>둘째 줄 글자</span></span>`;
+const ALIGN_ROWS = ["svg", "img", "bg"].map((k) => [
+  // ① 두 줄 묶음 가운데 정렬(번호 + 제목, 그림 32) = 통과
+  `<div class="blk ctr-${k}">${ART[k](`a-ctr-${k}`, 32)}${TWO(`ctr-${k}`)}</div>`,
+  // 첫 줄에 맞춘 그림도 통과(한 줄 글 옆 그림과 같은 기준)
+  `<div class="blk top-${k}">${ART[k](`a-top-${k}`, 16, "margin-top:2px")}${TWO(`top-${k}`)}</div>`,
+  // 여러 줄인데 첫 줄(중심 10)·묶음 가운데(중심 22) 어느 쪽에도 안 맞는 그림(중심 16, 둘 다 6px 어긋남) = 위반
+  `<div class="blk bad-${k}" style="align-items:flex-start">${ART[k](`a-bad-${k}`, 20, "margin-top:6px")}${TWO(`bad-${k}`)}</div>`,
+  // ② 한 줄 글 옆에서 3px 어긋난 그림 = 위반(한 줄 기존 검출 유지)
+  `<div class="blk one-${k}" style="align-items:flex-start">${ART[k](`a-one-${k}`, 16, "margin-top:7px")}<span style="font-size:16px;line-height:24px">one-${k} 한 줄 글</span></div>`,
+  // ③ 간격 6px(4단위 밖): svg 만 잰다(장식 img·배경 칸은 세로 중심만 잰다)
+  `<div class="blk gap-${k}">${ART[k](`a-gap-${k}`, 16, "margin-right:-2px")}<span style="font-size:16px;line-height:24px">gap-${k} 간격 6</span></div>`,
+]).flat().join("\n");
+
 const HTML = `<!doctype html><html><head><meta charset="utf-8"><style>
 body{margin:0;font:16px/1.5 sans-serif}
 .row{display:flex;align-items:center;margin:8px}
@@ -30,6 +51,7 @@ body{margin:0;font:16px/1.5 sans-serif}
 .carousel{position:relative;width:200px}.carousel a{position:relative;display:inline-block;width:100px;height:44px}.carousel button{position:absolute;right:0;top:0;width:44px;height:44px}
 .card{padding:16px;border:1px solid #ddd;margin:4px}
 .card.odd{padding:12px}
+.blk{display:flex;align-items:center;gap:8px;margin:8px}.blk .txt{display:grid;gap:4px;font-size:14px;line-height:20px}
 .fixed{position:fixed;bottom:0;left:0;right:0;height:40px;background:#fff}
 </style></head><body>
 <div class="row ok4" id="ok4">${ICON()}<span>4px 정상</span></div>
@@ -81,6 +103,7 @@ body{margin:0;font:16px/1.5 sans-serif}
 <div><a href="#n1" data-fan-action class="kT9xQ2_action kT9xQ2_neutral kT9xQ2_lg" style="font-size:14px;font-weight:700;display:inline-block;height:44px">탭 하나</a> <a href="#n2" data-fan-action class="kT9xQ2_action kT9xQ2_neutral kT9xQ2_lg" style="font-size:14px;font-weight:700;display:inline-block;height:44px">탭 둘</a> <a href="#n3" aria-current="page" data-fan-action class="kT9xQ2_action kT9xQ2_neutral kT9xQ2_lg" style="font-size:14px;font-weight:800;display:inline-block;height:44px">탭 지금</a></div>
 <div class="row" id="chipgap"><span class="chipx" style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#fdf0f7;margin-right:8px">${ICON()}</span><span>칩 안 아이콘 칩 옆 8</span></div>
 <div class="row" id="slotgap"><span class="slotx" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-right:7px"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span><span>투명 칸 안 아이콘 보이는 간격 11</span></div>
+${ALIGN_ROWS}
 <div class="fixed">고정 바</div>
 </body></html>`;
 
@@ -136,6 +159,14 @@ expect("같은 구성의 구역 머리 높이가 다르면 잡힌다", has("role
 expect("aria-current 항목의 굵기(800)는 같은 줄 항목(700)과 비교하지 않는다", hasNot("role-mismatch", /neutral\.lg\)의 font-weight/));
 expect("칩(배경 있는 원) 안 아이콘은 칩 가장자리에서 재서(8px) 잡지 않는다", hasNot("icon-gap", /span\.chipx/));
 expect("투명한 칸 안 아이콘은 그림 가장자리에서 재서 보이는 간격(11px)이 잡힌다", has("icon-gap", /span\.slotx/));
+const align = (name) => has("icon-align", new RegExp(`blk\\.${name}`));
+const gap6 = (name) => has("icon-gap", new RegExp(`blk\\.${name}`));
+expect("① 두 줄 묶음(번호+제목) 가운데에 맞춘 그림은 svg·img·배경 칸 모두 통과한다", ["svg", "img", "bg"].every((k) => !align(`ctr-${k}`)));
+expect("첫 줄에 맞춘 그림도 svg·img·배경 칸 모두 통과한다", ["svg", "img", "bg"].every((k) => !align(`top-${k}`)));
+expect("여러 줄인데 첫 줄·묶음 가운데 어느 쪽에도 안 맞는 그림은 svg·img·배경 칸 모두 잡힌다", ["svg", "img", "bg"].every((k) => align(`bad-${k}`)));
+expect("② 한 줄 글 옆에서 3px 어긋난 그림은 svg·img·배경 칸 모두 잡힌다(한 줄 기존 검출 유지)", ["svg", "img", "bg"].every((k) => found.some((f) => f.rule === "icon-align" && new RegExp(`blk\\.one-${k}`).test(f.detail) && f.value === 3)));
+expect("③ 간격 6px: svg 는 icon-gap 으로 잡고, 장식 img·배경 칸은 간격을 재지 않는다(세로 중심만 잼, 간격 확대는 따로 판단)", gap6("gap-svg") && !gap6("gap-img") && !gap6("gap-bg"));
+expect("여러 줄 글 옆 위반 요약에는 '여러 줄'이 적힌다", found.some((f) => f.rule === "icon-align" && /여러 줄/.test(f.summary)));
 const ok = checks.every((c) => c.ok);
 for (const c of checks) console.log(`${c.ok ? "통과" : "실패"} — ${c.name}${c.ok ? "" : ` ${c.extra}`}`);
 if (!ok) console.log(JSON.stringify(found.map((f) => `${f.rule}: ${f.summary} [${f.detail}]`), null, 1));
