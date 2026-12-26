@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "계정 삭제 안내 같은 법률 문서 화면의 '홈' 링크가 화살표와 글자 사이 간격을 8px로 맞추고, 누르는 영역을 높이·너비 44px 이상으로 넓혔어요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/account-deletion",
+  "images": [
+    "release-notes/images/shared-parts-account-deletion-390.png"
+  ]
+}
