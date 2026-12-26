@@ -111,7 +111,7 @@ export function askRoute(op: "state" | "submit" | "followup" | "evidence", reque
         let written = null;
         if (before && !asked.followupAnswer && askAiReady()) {
           const state = room.parse(await deps.rpc("chemi_ask_state", { p_user, p_reading: null, p_character: null }));
-          written = await aiAnswer({ ...ask, before, recentAnswers: recentAnswers(state, body.threadId) }, deps.rpc, p_user);
+          written = (await aiAnswer({ ...ask, before, recentAnswers: recentAnswers(state, body.threadId) }, deps.rpc, p_user))?.answer ?? null;
         }
         return Response.json(await deps.rpc("chemi_ask_followup", {
           p_user, p_id: body.threadId, p_question: body.question, p_answer: written ?? answerFollowup({ ...ask, before }),
@@ -135,13 +135,16 @@ export function askRoute(op: "state" | "submit" | "followup" | "evidence", reque
       }
       const written = reading && state && open(state, body.extra === true)
         ? await aiAnswer({ ...body, optionalContext, result: reading.result, kind: reading.kind, recentAnswers: recentAnswers(state) }, deps.rpc, p_user) : null;
-      return Response.json(await deps.rpc("chemi_ask_submit", {
+      const stored = await deps.rpc("chemi_ask_submit", {
         p_user, p_id: body.threadId, p_character: body.character, p_content: body.content, p_reading: body.readingId,
         p_topic: body.topic, p_question: body.question,
         p_hash: createHash("sha256").update(JSON.stringify([body.readingId, body.character, body.topic, body.question])).digest("hex"),
         p_klass: klass, p_extra: body.extra === true,
-        p_answer: klass ? guardReply(klass, body.character) : written ?? answerAsk({ ...body, result: reading!.result, kind: reading!.kind }),
-      }), { headers });
+        p_answer: klass ? guardReply(klass, body.character) : written?.answer ?? answerAsk({ ...body, result: reading!.result, kind: reading!.kind }),
+      });
+      // 활동 행(next-actions.ts)은 AI 답과 함께 온 것만, 그 답이 저장된 때, 이번 응답에만 싣는다(저장하지 않는 DEV 시험).
+      const fresh = written?.a2ui && (stored as { thread?: { answer?: unknown } } | null)?.thread?.answer === written.answer;
+      return Response.json(fresh ? { ...(stored as object), a2ui: written.a2ui } : stored, { headers });
     } catch (error) {
       return refusal(error);
     }

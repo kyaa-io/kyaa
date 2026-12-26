@@ -58,6 +58,11 @@ import {
   type AskCharacter, type AskContent, type AskRecall, type AskTopic,
 } from "./lines";
 import { askBack, askGo, type AskLocation } from "./location";
+import { askNextActions } from "./next-actions";
+import { recordChemiResultNext } from "@/features/analytics/client/chemi-next-event";
+import { entryHref, type LoopContent } from "@/features/chemi/domain/result-loop";
+import { rememberMove } from "@/features/chemi/ui/result/result-loop";
+import { resultLoopCopy } from "@/features/chemi/ui/result/result-loop-copy";
 import { SceneBackdrop } from "./scene-backdrop";
 import { canType, TypedLine } from "./typed-line";
 import styles from "./ask.module.css";
@@ -169,6 +174,9 @@ function AskConversation({ locale, content, character, readingId, at, result, in
   // 답 아래 '내 풀이 근거': 펼친 질문 번호와 받아 온 값. 펼칠 때 한 번만 읽는다.
   const [opened, setOpened] = useState<string | null>(null);
   const [evidence, setEvidence] = useState<Record<string, Evidence | "failed">>({});
+  // 답 끝 활동 행(next-actions.ts, DEV 시험): 방금 받은 답에만 온다. 저장하지 않아 다시 열면 없다.
+  const [nextActions, setNextActions] = useState<Record<string, LoopContent[]>>({});
+  const nextSeen = useRef(new Set<string>());
   const panelBox = useRef<HTMLDivElement>(null);
 
   // 390 에서 토스트가 대화판과 버튼을 덮지 않게, 대화판 높이를 알려 토스트를 그 위에 띄운다.
@@ -233,7 +241,7 @@ function AskConversation({ locale, content, character, readingId, at, result, in
             : { threadId: next.threadId, readingId, character, content, topic: next.topic, question: next.question, ...(useQuestionContext && next.topic === useQuestionContext ? { useQuestionContext: true } : {}), ...(extra ? { extra: true } : {}) },
         ),
       });
-      const body = (await response.json()) as { thread?: Thread; state?: AskState; blocked?: { klass: string; answer: string }; error?: { code: string } };
+      const body = (await response.json()) as { thread?: Thread; state?: AskState; blocked?: { klass: string; answer: string }; a2ui?: unknown; error?: { code: string } };
       if (response.status === 409 && (body.error?.code === "CHEMI_LIMIT" || body.error?.code === "INSUFFICIENT_POINTS")) {
         if (body.error.code === "INSUFFICIENT_POINTS") showFanToast({ title: text("askExtraShort"), tone: "error" });
         setExtra(false);
@@ -256,6 +264,9 @@ function AskConversation({ locale, content, character, readingId, at, result, in
         return askGo({ step: "answer", thread: next.threadId }, "replace");
       }
       if (body.thread?.status === "blocked") setBlocked(body.thread);
+      // 받은 메시지를 서버와 같은 엄격 검사로 다시 읽는다. 떨어지면 행 없이 글 답만 보인다.
+      const actions = !next.followOf && body.a2ui !== undefined ? askNextActions(body.a2ui, content) : null;
+      if (actions?.length) setNextActions((value) => ({ ...value, [next.threadId]: actions }));
       setFresh(next.followOf ? `${next.followOf}:follow` : next.threadId);
       setPage({ of: "", index: 0 });
       askGo({ step: "answer", thread: next.followOf ?? next.threadId }, next.followOf ? "replace" : "push");
@@ -510,6 +521,10 @@ function AskConversation({ locale, content, character, readingId, at, result, in
   let ending = false;
   // 지금 쪽이 팬이 고른 반응에 최애가 답하는 쪽인지: 그 반응에 맞는 표정으로 바뀐다.
   let reacting = false;
+  /** 지금 쪽에 그리는 답 끝 활동 행과, 행이 보이기 시작한 질문 번호(노출을 한 번 센다). */
+  let nexts: LoopContent[] = [];
+  let nextView: string | null = null;
+  const loopCopy = resultLoopCopy(locale);
   if (failed)
     panel = (
       <section className={styles.talk}>
@@ -663,6 +678,9 @@ function AskConversation({ locale, content, character, readingId, at, result, in
       );
     spoken = last && settled;
     paging = !last;
+    // 활동 행은 답의 마지막 쪽에서, 최애가 말을 마친 뒤에만. 작별 인사 쪽에는 두지 않는다.
+    nexts = last && !guarded && !farewell ? nextActions[threadId] ?? [] : [];
+    if (nexts.length && spoken) nextView = threadId;
     panel = (
       <>
         <section className={`${styles.talk} ${styles.turn}`} aria-live="polite" onClick={forward}>
@@ -719,6 +737,33 @@ function AskConversation({ locale, content, character, readingId, at, result, in
                 {example}
               </FanAction>
             ))}
+          </div>
+        ) : null}
+        {nexts.length ? (
+          <div className={`${styles.choices} ${styles.examples} ${styles.reveal}`} data-shown={spoken ? "" : undefined} data-ask-next="" role="group" aria-label={loopCopy.contents}>
+            {nexts.map((to) => {
+              const href = entryHref(to, locale, who);
+              return (
+                <FanAction
+                  key={to}
+                  variant="text"
+                  href={href}
+                  className={`${styles.line} ${styles.next}`}
+                  trailingIcon={<FanIcon icon={ChevronRight} size={16} />}
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    // 놀이 화면은 주소를 처음 한 번만 읽으므로 새 문서로 연다(결과 끝 목록과 같다).
+                    event.preventDefault();
+                    const move = { from: where, row: "ask", to } as const;
+                    rememberMove(move);
+                    recordChemiResultNext({ step: "open", ...move });
+                    window.location.assign(href);
+                  }}
+                >
+                  {loopCopy.names[to]}
+                </FanAction>
+              );
+            })}
           </div>
         ) : null}
         {last && !guarded && !react && !farewell ? (
@@ -927,6 +972,13 @@ function AskConversation({ locale, content, character, readingId, at, result, in
     (view.startsWith("answer") && fresh === shown.threadId) ||
     (view.startsWith("follow") && fresh === `${shown.threadId}:follow`)
   );
+  // 답 끝 활동 행이 보이면 그 답마다 한 번 센다(누른 비율의 분모).
+  useEffect(() => {
+    if (!nextView || nextSeen.current.has(nextView)) return;
+    nextSeen.current.add(nextView);
+    recordChemiResultNext({ step: "view", from: where, row: "ask" });
+  }, [nextView, where]);
+
   const quote = (shown?.status === "answered" ? shown.answer : state?.threads[0]?.answer)?.split("\n").at(-1);
   return (
     <div className={styles.root} data-chemi-immersive="" data-ask-step={at.step} data-mood={mood} data-crisis={crisis ? "" : undefined} data-beat={picked && shown && fresh === `${shown.threadId}:react` ? picked : undefined}>

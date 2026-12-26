@@ -78,6 +78,11 @@ describe("ProductEventV1", () => {
     expect(event({ step: "view", from: "fortune", readingId: "x" })).toBe(false);
     expect(event({ step: "arrive", from: "fortune", row: "content", to: "none" })).toBe(false);
     expect(event({ step: "view", from: "fortune" }, { source: "web.share" })).toBe(false);
+    // 질문하기 답 끝 활동 행(20270120503000): view 에만 row 'ask' 가 붙을 수 있다.
+    expect(event({ step: "view", from: "saju", row: "ask" })).toBe(true);
+    expect(event({ step: "open", from: "saju", row: "ask", to: "tarot" })).toBe(true);
+    expect(event({ step: "view", from: "saju", row: "content" })).toBe(false);
+    expect(event({ step: "open", from: "saju", row: "wallet", to: "tarot" })).toBe(false);
   });
 
   it("accepts only a bounded client clock skew", () => {

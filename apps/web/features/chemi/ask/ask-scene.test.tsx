@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AskScene } from "./ask-scene";
 import { askPages } from "./lines";
 import { askGo, useAskLocation } from "./location";
@@ -10,6 +10,8 @@ vi.mock("@/features/auth/client/cognito-auth", () => ({
   useByUsAuth: () => ({ ready: true, authenticated: true, getAccessToken: async () => "session" }),
 }));
 vi.mock("@/components/fan-ui/fan-toast", () => ({ showFanToast: toast }));
+const { recordNext } = vi.hoisted(() => ({ recordNext: vi.fn() }));
+vi.mock("@/features/analytics/client/chemi-next-event", () => ({ recordChemiResultNext: recordNext }));
 
 const reading = "11111111-1111-4111-8111-111111111111";
 const answered = (id: string, extra: object = {}) => ({
@@ -441,4 +443,46 @@ it("운세에서 고른 최애·주제·예시·선택정보를 작성 화면과
   fireEvent.click(screen.getByRole("button", { name: "보내기" }));
   await waitFor(() => expect(calls).toHaveLength(1));
   expect(calls[0]).toMatchObject({ url: "/api/chemi/ask", body: { readingId: reading, content: "fortune", character: "elina", topic: "love", question, useQuestionContext: true } });
+});
+
+describe("답 끝 활동 행(A2UI-CHEMI-ASK-ACTION-ROWS-P1)", () => {
+  const surface = (components: unknown[]) => ({
+    version: "1.0",
+    createSurface: { surfaceId: "chemi-ask-next", catalogId: "https://kyaa.io/a2ui/catalogs/chemi-ask-next/v1", components },
+  });
+  const piece = (activityId: string, order: number) => ({ id: `a${order}`, component: "ChemiNextAction", activityId, order });
+  async function ask(a2ui?: unknown) {
+    serve((_url, body) => ({ thread: answered(body.threadId), state: state({ left: 2, threads: [answered(body.threadId)] }), ...(a2ui ? { a2ui } : {}) }));
+    render(<Host />);
+    askGo({ step: "write", topic: "love" });
+    fireEvent.change(await screen.findByLabelText("질문 입력"), { target: { value: "요즘 연락하는 사람이랑 잘될까?" } });
+    fireEvent.click(screen.getByRole("button", { name: "보내기" }));
+    await screen.findByText("네 일간은 병. 먼저 짧게 말을 걸어 봐.");
+  }
+
+  it("조각 2개: 답 아래 행 두 줄이 순서대로, 앱의 이름과 주소로 나오고 반응 칩은 그대로다", async () => {
+    await ask(surface([piece("run", 2), piece("tarot", 1)]));
+    const group = screen.getByRole("group", { name: "다른 콘텐츠" });
+    const rows = within(group).getAllByRole("link");
+    expect(rows.map((row) => row.textContent)).toEqual(["오늘의 타로", "최애 런"]);
+    expect(rows[0].getAttribute("href")).toBe("/chemi/tarot?locale=ko&c=changha");
+    expect(screen.getByRole("button", { name: "고마워" })).toBeTruthy();
+    expect(recordNext).toHaveBeenCalledWith({ step: "view", from: "saju", row: "ask" });
+    expect(recordNext).toHaveBeenCalledTimes(1);
+  });
+  it("조각 1개를 누르면 누름을 세고, 도착한 결과가 이어 셀 수 있게 남긴다", async () => {
+    await ask(surface([piece("fortune", 1)]));
+    fireEvent.click(screen.getByRole("link", { name: "오늘의 운세" }));
+    expect(recordNext).toHaveBeenLastCalledWith({ step: "open", from: "saju", row: "ask", to: "fortune" });
+    expect(sessionStorage.getItem("kyaa.chemi.next")).toBe(JSON.stringify({ from: "saju", row: "ask", to: "fortune" }));
+  });
+  it.each([
+    ["조각 0개", undefined],
+    ["모르는 activityId", surface([piece("wallet", 1)])],
+    ["조각 3개", surface([piece("tarot", 1), piece("run", 2), piece("star", 2)])],
+  ])("%s: 행 없이 글 답만 보인다", async (_, a2ui) => {
+    await ask(a2ui);
+    expect(screen.queryByRole("group", { name: "다른 콘텐츠" })).toBeNull();
+    expect(recordNext).not.toHaveBeenCalled();
+  });
 });

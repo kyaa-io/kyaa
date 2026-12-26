@@ -724,3 +724,8 @@
 @media (width < 80rem) {
   .asked { display: none; }
 }
+
+/* 답 끝 활동 행(next-actions.ts): 예시 질문과 같은 행 + 구분선, 오른쪽 끝에 이동 화살표 */
+.root .next {
+  justify-content: space-between;
+}
