@@ -14,6 +14,7 @@ export const SPEC = {
   roleMismatchExempt: [
     { selector: "[data-rank-panel]", why: "랭킹 행 펼침의 SNS 팔로워 링크는 값 칸(13px)을 따른다(rank-row-panel.module.css 주석, 12/25 FIX-SPEC-AUDIT-1225-INCREASE)" },
     { selector: "[data-analytics-consent-bar], [data-analytics-consent-reserve]", why: "방문 통계 동의 바: 버튼 가로 여백 4px 로 좁힌 한 줄 바(DESIGN.md 방문 통계 동의 바, FB-1203-GA-CONSENT-COMPACT). 선택 전에는 모든 화면 위에 같은 모양으로 얹힌다" },
+    { selector: 'section[aria-labelledby="live-heading"] > [data-fan-section-header]', self: true, why: "홈 배너 위 머리(Kyaa. 제목·슬로건·전체 이벤트)는 머리 줄 아래 8px(DESIGN.md 현재 기준 홈 절, 대표 제보 194739). 머리 요소 자신의 아래 여백만 빼고 안의 전체 이벤트 링크는 그대로 비교한다" },
     { selector: "[data-shorts-viewer]", why: "숏폼 뷰어 안 컨트롤은 44 원형(반경 22 `--radius-shortform-control`) 전용 모양이다(DESIGN.md 3절 승인 예외 + `ShortsFeed` 부품 행)" },
   ],
   // fontSizeExempt: 글자 크기 위계 검사에서 뺀다.

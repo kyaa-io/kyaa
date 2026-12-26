@@ -4,18 +4,21 @@
 .tabs { display: block; min-width: 0; }
 .columns { display: grid; gap: var(--space-8); min-width: 0; }
 .column[data-active="false"] { display: none; }
-.column > h3[data-fan-heading] { display: none; margin: 0; font-size: var(--fan-item-title-size); font-weight: var(--fan-item-title-weight); line-height: 20px; }
+/* 두 단 제목(찐팬·크리에이터)은 카드 안 항목 제목(FanText item 16/700)이다. 구역 제목(FanHeading 18)과 같은 역할로 묶이지 않게 한다(spec-audit 12/26). */
+.column > h3[data-fan-text] { display: none; margin: 0; line-height: 20px; }
 .column { display: grid; gap: var(--space-3); align-content: start; min-width: 0; }
 .board { display: grid; min-width: 0; }
 
 @media (min-width: 64rem) {
-  .column > h3[data-fan-heading] { display: block; }
+  .column > h3[data-fan-text] { display: block; }
   .tabs { display: none; }
   .column[data-active="false"] { display: grid; }
   .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-10); }
 }
 /* 기간 알약: 틀 높이 48(칸 40 + 누르는 영역 위아래 5씩 = 50). FanTabs segment 기본 틀은 40이라 누르는 영역이 42였다. */
 .head nav, .tabs nav { height: 48px; }
+/* 기간 알약 '오늘'처럼 두 글자 칸도 누르는 너비 44를 지킨다(segment 기본 칸은 min-width 0이라 41이 됐다, spec-audit 12/26). */
+.head nav [aria-pressed] { min-inline-size: var(--min-target); }
 
 @media (width < 48rem) {
   :global([data-home-ranking]) .head { flex-wrap: nowrap; gap: var(--space-2); }

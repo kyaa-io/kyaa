@@ -37,7 +37,7 @@
   "N3": 44,
   "N30": 2,
   "N32": 4,
-  "N33": 5682,
+  "N33": 5680,
   "N34": 281,
   "N35": 402,
   "N36": 12,
@@ -16610,7 +16610,7 @@
   },
   "apps/web/features/rankings/ui/ranking-board.module.css": {
    "D1|line-height: 20px": 1,
-   "N33|font-size/weight/line-height declarations": 3,
+   "N33|font-size/weight/line-height declarations": 1,
    "T2|line-height: 20px": 1,
    "T9|height: 48px": 1
   },

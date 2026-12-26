@@ -20,7 +20,8 @@
 
   // CSS 모듈 클래스 `file_name__해시` 에서 해시를 떼어 같은 컴포넌트끼리 같은 서명이 되게 한다.
   // 빌드마다 바뀌는 CSS 모듈 해시(`해시6_이름`, 숫자로 시작하면 앞에 `_`)를 떼어 회차 사이에도 같은 키가 되게 한다.
-  const normClass = (c) => c.replace(/^_?[A-Za-z0-9_-]{6}_(?=[A-Za-z])/, "");
+  // 운영 빌드 `kT9xQ2_text` 와 개발 서버 `fan-action-module__7c4_9W__text` 둘 다 해시를 뗀다(로컬 앱으로 잰 값을 DEV 와 같은 서명으로 비교).
+  const normClass = (c) => c.replace(/^[A-Za-z0-9-]+-module__[A-Za-z0-9_-]{6}__(?=[A-Za-z])/, "").replace(/^_?[A-Za-z0-9_-]{6}_(?=[A-Za-z])/, "");
   const classList = (el) => (typeof el.className === "string" ? el.className.split(/\s+/).filter(Boolean) : []);
   const sig = (el) => {
     const cls = classList(el).map(normClass);
@@ -129,7 +130,9 @@
     const out = Collector();
     const allowedFont = new Set(opt.allowedFontSizes);
     const fontExemptSel = (opt.fontSizeExempt || []).map((x) => x.selector).join(",");
-    const roleExemptSel = (opt.roleMismatchExempt || []).map((x) => x.selector).join(",");
+    // self: true 인 항목은 그 요소 자신만 뺀다(안의 링크·버튼은 그대로 비교).
+    const roleExemptSel = (opt.roleMismatchExempt || []).filter((x) => !x.self).map((x) => x.selector).join(",");
+    const roleExemptSelfSel = (opt.roleMismatchExempt || []).filter((x) => x.self).map((x) => x.selector).join(",");
     const doc = document.documentElement;
     const vw = doc.clientWidth;
 
@@ -360,6 +363,7 @@
         if (!isVisible(el, 4)) continue;
         // 의도된 예외 영역(spec.mjs roleMismatchExempt: 랭킹 행 펼침·방문 통계 동의 바·숏폼 뷰어)은 일반 부품과 비교하지 않는다.
         if (roleExemptSel && el.closest(roleExemptSel)) continue;
+        if (roleExemptSelfSel && el.matches(roleExemptSelfSel)) continue;
         if (role.skip && role.skip(el)) continue;
         // 지금 보는 곳 표시(aria-current)는 상태에 따라 굵게 바뀌는 것이 의도라 같은 줄 다른 항목과 굵기를 비교하지 않는다(예: 지갑 위쪽 이동 줄의 '마일리지·응모권').
         if (el.matches('[aria-current]:not([aria-current="false"])')) continue;
