@@ -43,7 +43,7 @@
   "N36": 12,
   "N37": 233,
   "N4": 124,
-  "N40": 1981,
+  "N40": 1977,
   "S1": 2,
   "S11": 14,
   "S12": 29,
@@ -5054,9 +5054,6 @@
    "N40|inset-inline-start: calc(var(--space-2) - 6px)": 1,
    "N40|inset: calc((var(--min-target) - 32px) / 2)": 1
   },
-  "apps/web/components/fan-ui/fan-select-menu.module.css": {
-   "N40|inset: -4px 0": 1
-  },
   "apps/web/components/fan-ui/fan-skeleton.module.css": {
    "N27|border-radius: 12px": 1,
    "N27|border-radius: 4px": 1,
@@ -5081,7 +5078,6 @@
   },
   "apps/web/components/fan-ui/fan-tabs.module.css": {
    "N40|gap: 2px": 1,
-   "N40|inset: -4px 0": 1,
    "N40|inset: -7px 0": 1,
    "N40|padding: 3px": 1
   },
@@ -9334,7 +9330,7 @@
    "N33|font-size/weight/line-height declarations": 24,
    "N35|.reportReason": 1,
    "N37|font-size: var(--fan-description-size)": 3,
-   "N40|inset: -4px 0": 2,
+   "N40|inset: -4px 0": 1,
    "N40|inset: -6px 0": 2,
    "N40|right: -4px": 1,
    "N40|top: -12px": 1,
@@ -11556,7 +11552,6 @@
    "N37|font-size: var(--fan-action-emphasis-size)": 3,
    "N37|font-size: var(--fan-badge-size)": 1,
    "N37|font-size: var(--fan-number-size)": 1,
-   "N40|inset: -4px 0": 1,
    "N40|left: -5.5px": 1,
    "N40|left: -9.5px": 1,
    "N40|top: -9px": 1,

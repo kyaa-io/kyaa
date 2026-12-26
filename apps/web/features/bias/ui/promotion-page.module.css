@@ -71,6 +71,22 @@
 .header .mobileNav {
   display: none;
 }
+/* 머리·푸터의 글자 링크는 보이는 크기 그대로 두고 누르는 영역만 위아래로 넓혀 44(--min-target)를 채운다(390 푸터처럼 이미 44면 그대로). */
+.brand a,
+.header nav a,
+.footer a,
+.footer button {
+  position: relative;
+}
+.brand a::after,
+.header nav a::after,
+.footer a::after,
+.footer button::after {
+  content: "";
+  position: absolute;
+  inset-block: calc((100% - var(--min-target)) / 2);
+  inset-inline: 0;
+}
 .main {
   max-width: 1216px;
   margin: auto;

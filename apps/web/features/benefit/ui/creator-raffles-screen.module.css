@@ -14,7 +14,9 @@
 .wallet>span,.wallet a{display:flex;align-items:center;gap:var(--space-3);font-size:14px;font-weight:var(--fan-item-title-weight)}
 .wallet svg{width:23px;height:23px;color:var(--color-accent);flex:none}
 .wallet>strong{display:block;line-height:var(--fan-metadata-leading);margin:18px 0 14px;letter-spacing:-.03em}
-.wallet p{font-size:var(--fan-metadata-size)}.wallet a{justify-content:space-between;color:var(--color-accent);text-decoration:none;margin-top:var(--space-5);min-height:36px}
+.wallet p{font-size:var(--fan-metadata-size)}.wallet a{position:relative;justify-content:space-between;color:var(--color-accent);text-decoration:none;margin-top:var(--space-5);min-height:36px}
+/* 보이는 줄 36 그대로, 누르는 영역만 위아래 4씩 넓혀 44(--min-target). 위 여백(10·20) 안에 든다. */
+.wallet a::after{content:"";position:absolute;inset-block:calc((100% - var(--min-target)) / 2);inset-inline:0}
 .sectionTitle{margin:28px 0!important;display:flex;gap:10px;align-items:center}
 .emptyGifts{margin:var(--space-6) 0}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-6);align-items:stretch}

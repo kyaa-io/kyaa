@@ -22,7 +22,8 @@
 @container (max-width:35.99rem) {
  .stage { height:208px; }
  .action { min-height:36px; }
- .action::after { position:absolute; inset:-4px 0; content:""; }
+ /* ::after is measured inside the border, so it reaches out by (100% - 44) / 2 for exactly the 44px press area. */
+ .action::after { position:absolute; inset-block:calc((100% - var(--min-target)) / 2); inset-inline:0; content:""; }
  .actionBlock p { margin-top:var(--space-1); }
 }
 @media (min-width:1024px) {

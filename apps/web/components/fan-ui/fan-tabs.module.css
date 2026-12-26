@@ -41,8 +41,8 @@
   font-weight: 700;
   line-height: 20px;
 }
-/* 눈에 보이는 높이 36, 누르는 영역 44. */
-.chip .tab::after { position: absolute; inset: -4px 0; content: ""; }
+/* 눈에 보이는 높이 36, 누르는 영역 44. ::after 는 테두리 안쪽에서 재므로 (100% - 44) / 2 만큼 위아래로 나간다. */
+.chip .tab::after { position: absolute; inset-block: calc((100% - var(--min-target)) / 2); inset-inline: 0; content: ""; }
 .chip .tab[aria-current="page"], .chip .tab[aria-pressed="true"] { border-color: var(--color-accent-line); background: var(--color-accent-soft); color: var(--color-accent-ink); }
 
 @media (min-width: 48rem) {
