@@ -274,6 +274,9 @@ successful latest source-branch push runs and attempts for the exact source SHA:
 security (including full typecheck), fan design system, dependency audit,
 deployment-notice validation and CS inquiries. Missing, failed, cancelled or
 untrusted runs block deployment; pending runs are bounded by a 40-minute wait.
+Promotion runs this check before the bucket uploads. DEV runs it after them (they
+only add files) and before the worker, CloudFormation and schedule steps, so the
+wait for the other workflows overlaps the uploads.
 The AWS Next build excludes test/e2e roots from its own typecheck only; the full
 CI typecheck remains mandatory. All five workflows run on every main and exact
 `release/production` push so the gate does not infer path-filter exemptions.

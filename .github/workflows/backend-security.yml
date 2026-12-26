@@ -135,7 +135,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [core, live, events, economy-1, economy-2]
+        # core-2 holds the later half of the former core replays: one runner took 13 min and every DEV release waited for it.
+        suite: [core, core-2, live, events, economy-1, economy-2]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -219,7 +220,7 @@ jobs:
           BYUS_CLEAN_DB_SHELL_ASSERTION_FILE=supabase/tests/search_indexnow_retired_paths.sh \
           bash scripts/verify-clean-migration-chain.sh
       - name: Verify community native preparation, cutover and concurrent issuance
-        if: matrix.suite == 'core'
+        if: matrix.suite == 'core-2'
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           BYUS_CLEAN_DB_PORT=55488 \
@@ -230,7 +231,7 @@ jobs:
           BYUS_CLEAN_DB_SHELL_ASSERTION_FILE="$PWD/supabase/tests/community_native_concurrency.sh" \
           bash scripts/verify-clean-migration-chain.sh
       - name: Verify direct Stamp binding preparation and producer cutover
-        if: matrix.suite == 'core'
+        if: matrix.suite == 'core-2'
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           BYUS_CLEAN_DB_PORT=55489 \
@@ -238,7 +239,7 @@ jobs:
           BYUS_CLEAN_DB_SHELL_ASSERTION_BEFORE_MIGRATION=20261231120000_dukjil_stamps_native_onchain.sql \
           bash scripts/verify-clean-migration-chain.sh
       - name: Verify Dukjil payout RPCs run with a distinct legacy function owner
-        if: matrix.suite == 'core'
+        if: matrix.suite == 'core-2'
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           BYUS_CLEAN_DB_PORT=55497 \
@@ -247,7 +248,7 @@ jobs:
           BYUS_CLEAN_DB_UPGRADE_AFTER_FILE="$PWD/supabase/tests/fixtures/dukjil_owner_after.sql" \
           bash scripts/verify-clean-migration-chain.sh
       - name: Verify missions on pages without a creator pay points once
-        if: matrix.suite == 'core'
+        if: matrix.suite == 'core-2'
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           BYUS_CLEAN_DB_PORT=55498 \
@@ -256,7 +257,7 @@ jobs:
           BYUS_CLEAN_DB_UPGRADE_AFTER_FILE="$PWD/supabase/tests/fixtures/nonfan_mission_reward_after.sql" \
           bash scripts/verify-clean-migration-chain.sh
       - name: Verify deleted or hidden posts and comments take their points back once
-        if: matrix.suite == 'core'
+        if: matrix.suite == 'core-2'
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           BYUS_CLEAN_DB_PORT=55499 \
@@ -264,14 +265,14 @@ jobs:
           BYUS_CLEAN_DB_SHELL_ASSERTION_FILE="$PWD/supabase/tests/dukjil/dukjil_content_delete_concurrency.sh" \
           bash scripts/verify-clean-migration-chain.sh
       - name: Verify proof approval after the first page was claimed
-        if: matrix.suite == 'core'
+        if: matrix.suite == 'core-2'
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           BYUS_CLEAN_DB_PORT=55551 \
           BYUS_CLEAN_DB_ASSERTION_FILE="$PWD/supabase/tests/passport/passport_proof_after_claim.sql" \
           bash scripts/verify-clean-migration-chain.sh
       - name: Verify the B3 cheer, Instagram repost and tier bonus payouts
-        if: matrix.suite == 'core'
+        if: matrix.suite == 'core-2'
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           BYUS_CLEAN_DB_PORT=55552 \
@@ -279,21 +280,21 @@ jobs:
           BYUS_CLEAN_DB_SHELL_ASSERTION_FILE="$PWD/supabase/tests/dukjil/dukjil_b3_concurrency.sh" \
           bash scripts/verify-clean-migration-chain.sh
       - name: Verify steady check-in needs consecutive attendance days and keeps earlier stamps
-        if: matrix.suite == 'core'
+        if: matrix.suite == 'core-2'
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           BYUS_CLEAN_DB_PORT=55674 \
           BYUS_CLEAN_DB_ASSERTION_FILE="$PWD/supabase/tests/passport/passport_steady_consecutive.sql" \
           bash scripts/verify-clean-migration-chain.sh
       - name: Verify share proofs are paid only after the official tag review, once per post
-        if: matrix.suite == 'core'
+        if: matrix.suite == 'core-2'
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           BYUS_CLEAN_DB_PORT=55675 \
           BYUS_CLEAN_DB_SHELL_ASSERTION_FILE="$PWD/supabase/tests/share_tag_suite.sh" \
           bash scripts/verify-clean-migration-chain.sh
       - name: Verify the B3 tier install over 5,200 passports and a non-superuser apply
-        if: matrix.suite == 'core'
+        if: matrix.suite == 'core-2'
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           BYUS_CLEAN_DB_PORT=55553 \
@@ -330,7 +331,7 @@ jobs:
           BYUS_CLEAN_DB_SHELL_ASSERTION_FILE=supabase/tests/photocard_bundle_claims_concurrency.sh \
           bash scripts/verify-clean-migration-chain.sh
       - name: Verify B6 message request privacy, profile refs, profile reports, owner access and rollback
-        if: matrix.suite == 'core'
+        if: matrix.suite == 'core-2'
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           printf '\\i %s\n' "$PWD/supabase/tests/b6_dm_request_privacy.sql" "$PWD/supabase/tests/b6_profile_refs.sql" "$PWD/supabase/tests/b6_profile_report.sql" "$PWD/supabase/tests/b6_owner_probe.sql" "$PWD/supabase/tests/social_dm_same_page_condition.sql" "$PWD/supabase/tests/public_profile_request_limits.sql" > /tmp/b6-assertions.sql

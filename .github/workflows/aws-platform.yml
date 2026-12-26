@@ -287,7 +287,10 @@ jobs:
           TARGET_MEDIA_IMAGE: ${{ steps.prepare.outputs.target_media_image }}
           MEDIA_DIGEST: ${{ steps.prepare.outputs.media_digest }}
         run: node scripts/aws-release-images.mjs
+      # Promotion checks the already finished source run here. DEV runs the same gate further down, after the add-only
+      # bucket uploads, so the 0.5-7 min wait for the other push workflows overlaps that work instead of preceding it.
       - name: Require successful checks for the exact release commit
+        if: env.RELEASE_ENV != 'dev'
         run: node scripts/aws-release-ci.mjs "$(jq -r .sourceSha work/aws-release/aws-release.json)" "${SOURCE_RUN_ID:-$GITHUB_RUN_ID}"
       - name: Recover original worker preparation on retry
         if: env.PROMOTE_WORKERS == 'true' && github.run_attempt > 1
@@ -373,6 +376,10 @@ jobs:
           extracted=$SECONDS
           python3 scripts/sync_next_static.py "$config" "${roots[@]}"
           echo "::notice title=Next static publish time::mode=$mode extract=$((extracted - started))s upload=$((SECONDS - extracted))s total=$((SECONDS - started))s"
+      # DEV: nothing that changes a worker, the stack or the running tasks starts before this gate passes.
+      - name: Require successful checks for the exact DEV release commit
+        if: env.RELEASE_ENV == 'dev'
+        run: node scripts/aws-release-ci.mjs "$(jq -r .sourceSha work/aws-release/aws-release.json)" "${SOURCE_RUN_ID:-$GITHUB_RUN_ID}"
       - name: Prepare all worker code updates
         if: env.PROMOTE_WORKERS == 'true'
         run: node scripts/aws-release-workers.mjs prepare
