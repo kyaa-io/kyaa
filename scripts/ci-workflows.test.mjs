@@ -211,6 +211,26 @@ test('UI check requires every group and preserves evidence on producing runners'
   }
 });
 
+test('UI check retries a hung checkout once with a short step limit and keeps the job limit', () => {
+  const job = fan.jobs['ui-contracts'];
+  assert.equal(job['timeout-minutes'], 30);
+  const checkouts = job.steps.filter(step => step.uses?.startsWith('actions/checkout@'));
+  assert.equal(checkouts.length, 2);
+  const [first, second] = checkouts;
+  assert.equal(first.id, 'checkout1');
+  assert.equal(first['timeout-minutes'], 5);
+  assert.equal(first['continue-on-error'], true);
+  assert.equal(first.if, undefined);
+  assert.equal(second['timeout-minutes'], 5);
+  assert.equal(second['continue-on-error'], undefined, 'the second attempt is final and must fail the job');
+  assert.equal(second.if, "steps.checkout1.outcome != 'success'");
+  assert.equal(second.uses, first.uses);
+  const reset = job.steps.find(step => step.name === 'Reset the workspace before retrying the checkout');
+  assert.equal(reset.if, second.if);
+  const order = [first, reset, second].map(step => job.steps.indexOf(step));
+  assert.deepEqual(order, [0, 1, 2], 'both checkouts come before any setup or test step');
+});
+
 test('only obsolete PR validation workflows cancel; manual full checks remain available', () => {
   for (const workflow of [backend, fan]) {
     assert.equal(workflow.concurrency['cancel-in-progress'], "${{ github.event_name == 'pull_request' }}");
