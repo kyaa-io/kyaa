@@ -7,9 +7,12 @@
   overflow: hidden;
   border-radius: 50%;
   background: var(--color-accent-soft);
+  align-items: center;
+  justify-content: center;
   vertical-align: middle;
   isolation: isolate;
 }
 .avatar > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
-.avatar > svg { width: 100%; height: 100%; fill: var(--color-accent-ink); padding: 12%; }
+/* 사진 없는 크리에이터의 사람 그림: 아바타 가운데 76%(양옆 12%씩 비움). 안쪽 여백(padding)은 간격 격자 밖이고, svg 는 content-box 라 아바타 밖으로 넘쳐 잘렸다. */
+.avatar > svg { flex: none; width: 76%; height: 76%; fill: var(--color-accent-ink); }
 @media (min-width: 48rem) { .avatar { width: var(--avatar-desktop-size); height: var(--avatar-desktop-size); } }

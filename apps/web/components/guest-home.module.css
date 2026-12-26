@@ -20,7 +20,8 @@
 .page *, .page *::before, .page *::after { box-sizing: border-box; }
 .page a { color: inherit; text-decoration: none; }
 .page :is(a, button):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.page svg { flex: none; width: 20px; height: 20px; stroke-width: 1.8; }
+/* 크리에이터 아바타(공통 CreatorAvatar)의 사람 그림은 아바타가 크기를 정한다 — 20px 로 키우면 아바타 밖으로 넘쳐 잘린다. :where 로 감싸 특정도(0,1,1)는 그대로 둬, 아래 16px 규칙들이 계속 이긴다. */
+.page svg:where(:not([data-creator-avatar] > svg)) { flex: none; width: 20px; height: 20px; stroke-width: 1.8; }
 
 .header { position: sticky; z-index: 40; top: 0; height: var(--header-height); padding-block: var(--space-3); background: var(--canvas); }
 .headerInner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: min(100%, var(--shell-max-width)); height: 100%; margin-inline: auto; padding-inline: var(--shell-inset); }
