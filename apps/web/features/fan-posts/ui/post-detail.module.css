@@ -17,7 +17,7 @@
 .menu [class*="translationButton"] { position: relative; min-width: 0; min-height: 36px; }
 .menu [class*="moreTrigger"] { width: 44px; height: 44px; }
 .menu [class*="translationButton"] { padding-block: 0; }
-.menu [class*="translationButton"]::after { content: ""; position: absolute; inset: -4px 0; }
+.menu [class*="translationButton"]::after { content: ""; position: absolute; inset-block: calc((100% - var(--min-target)) / 2); inset-inline: 0; }
 
 /* 11/12 hotfix: one low row of small chips under the body (thumbs up, thumbs down, share), no extra top gap: the article's own 16px gap already separates it. */
 .bodyEnd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
@@ -62,14 +62,14 @@
 .commentAction { position: relative; display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--space-2); border: 0; background: transparent; color: var(--color-muted); font: 700 13px/20px "Pretendard Variable", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
 .commentAction:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
 .commentList [class*="translationButton"] { position: relative; min-height: 32px; padding-block: 0; }
-.commentList [class*="translationButton"]::after { content: ""; position: absolute; inset: -6px 0; }
+.commentList [class*="translationButton"]::after { content: ""; position: absolute; inset-block: calc((100% - var(--min-target)) / 2); inset-inline: 0; }
 .commentActions { display: flex; flex-wrap: wrap; align-items: center; margin-inline-start: calc(var(--space-2) * -1); }
 /* Heart and reply carry a reward badge. It sits 12px above the 32px button so it covers neither the icon nor the word, and the row keeps that 12px clear of the comment text above. */
 .commentActions[data-earn] { column-gap: var(--space-2); padding-top: var(--space-3); }
 .commentActions[data-earn] [data-earn-badge="corner"] { top: -12px; right: -4px; }
 /* Small visible rows; the press area stays 44 through the pseudo element. */
 .commentActions :is(button, a) { position: relative; min-height: 32px; min-width: 0; padding-block: 0; padding-inline: var(--space-2); }
-.commentActions :is(button, a)::after { content: ""; position: absolute; inset: -6px 0; }
+.commentActions :is(button, a)::after { content: ""; position: absolute; inset-block: calc((100% - var(--min-target)) / 2); inset-inline: 0; }
 /* 12/07 R3: the name row is as high as the name text (20), so the body sits about 4px under the name like Threads. The 32 avatar hangs from the row top beside the body instead of setting the row height. The 44 press area of the menu trigger overflows the row by 12 above and below through the negative margin (44 - 2 * 16 = 12 <= 20). */
 /* 12/07 R5: the row is a width container so the artist tag can shrink to its check icon when the name, the tag and the time do not fit one line (group-artist-mark.module.css). Its width comes from the header, not from its content. */
 .commentMeta { container-type: inline-size; flex: 1 1 0; position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); min-height: 20px; min-width: 0; color: var(--color-muted); font-size: var(--fan-metadata-size); line-height: 20px; }
