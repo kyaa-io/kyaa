@@ -312,8 +312,8 @@
 .section h2,
 .fanCode h2 {
   margin: 0 0 var(--space-3);
-  font-size: 24px;
-  font-weight: 800;
+  font-size: var(--fan-section-size);
+  font-weight: var(--fan-section-weight);
   line-height: var(--fan-heading-leading);
   letter-spacing: -0.03em;
 }
@@ -411,7 +411,6 @@
 
 .fanCode h2 {
   margin-bottom: var(--space-1);
-  font-size: 20px;
 }
 .fanCode[data-return-focus="true"] {
   border-color: var(--color-ink);
@@ -845,9 +844,6 @@
   }
   .section + .section {
     padding-top: 28px;
-  }
-  .section h2 {
-    font-size: 20px;
   }
   .journey {
     grid-template-columns: 1fr;
