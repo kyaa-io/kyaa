@@ -44,7 +44,7 @@
 .actionTable thead th { color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
 .actionTable tbody th { min-width: 190px; }
 .actionTable tbody th strong, .actionTable tbody th span { display: block; }
-.actionTable tbody th span { margin-top: var(--space-1); color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: var(--fan-item-title-weight); }
+.actionTable tbody th span { margin-top: var(--space-1); color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fan-metadata-size); font-weight: var(--fan-item-title-weight); }
 .actionTable code { font-weight: 800; }
 .countCell { font-weight: 800; font-variant-numeric: tabular-nums; }
 .status { display: inline-flex; min-height: 28px; align-items: center; padding: 4px 9px; border-radius: var(--radius-pill); background: var(--soft); color: var(--muted); font-size: 11px; font-weight: var(--fan-item-title-weight); }
