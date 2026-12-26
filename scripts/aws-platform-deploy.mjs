@@ -3,7 +3,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { reportFailedStackEvents } from './aws-release-stack-failure.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -243,6 +243,47 @@ export function deploymentCommand(config, templatePath, parametersPath) {
     '--no-fail-on-empty-changeset', '--tags', `Project=ByUs`, `Environment=${config.environment}`, `PlatformKind=${config.kind}`];
 }
 
+// `aws cloudformation deploy` looks at the stack only every 30 s, so a finished DEV stack waited about 23 s
+// more before the next release step (12-26 runs: stack UPDATE_COMPLETE 22-27 s before the CLI said so).
+// DEV looks every 5 s itself and ends the CLI's wait once this update is UPDATE_COMPLETE.
+// Staging and production keep the CLI's own wait unchanged.
+export const DEV_STACK_CHECK_MS = 5_000;
+
+export function watchesStackItself(config) {
+  return config.environment === 'dev';
+}
+
+// LastUpdatedTime moves when this change set starts executing, so the UPDATE_COMPLETE left by the previous release is not taken for this one.
+export function stackUpdateFinished(stack, previousUpdate) {
+  return stack?.StackStatus === 'UPDATE_COMPLETE' && Boolean(stack.LastUpdatedTime) && stack.LastUpdatedTime !== previousUpdate;
+}
+
+export async function deployWatchingStack({ command, describeStack, previousUpdate, checkMs = DEV_STACK_CHECK_MS, spawnAws = spawn, log = console.log }) {
+  const child = spawnAws('aws', ['--no-cli-pager', ...command], { stdio: 'inherit' });
+  const exited = new Promise((resolveExit, rejectExit) => {
+    child.on('error', rejectExit);
+    child.on('exit', (code, signal) => resolveExit({ code, signal }));
+  });
+  let running = true;
+  exited.then(() => { running = false; }, () => { running = false; });
+  let finishedBeforeCli = false;
+  while (running) {
+    await Promise.race([exited.catch(() => {}), new Promise((done) => setTimeout(done, checkMs))]);
+    if (!running) break;
+    let stack;
+    try { stack = describeStack(); } catch { continue; } // a failed look leaves the CLI's own wait in charge
+    if (stackUpdateFinished(stack, previousUpdate)) {
+      finishedBeforeCli = true;
+      log(`Stack ${stack.StackStatus} at ${stack.LastUpdatedTime}; seen by the ${checkMs / 1000} s DEV check, ending the CLI wait`);
+      child.kill('SIGTERM');
+      break;
+    }
+  }
+  const { code, signal } = await exited;
+  if (finishedBeforeCli) return { status: 0 };
+  return { status: code ?? (signal ? 1 : 0) };
+}
+
 export function awsCredentialArguments(profile, environment = process.env) {
   if (profile !== 'oidc') return ['--profile', profile];
   if (environment.GITHUB_ACTIONS !== 'true' || !environment.AWS_SESSION_TOKEN || !environment.AWS_ACCESS_KEY_ID) {
@@ -359,8 +400,19 @@ export async function main(argv = process.argv.slice(2)) {
   const command = deploymentCommand(config, templatePath, parametersPath);
   if (action === 'deploy' && flags['--execute']) {
     const startedAt = Date.now() - 60_000;
-    const result = spawnSync('aws', ['--no-cli-pager', ...command], { stdio: 'inherit' });
-    if (result.error) throw result.error;
+    let result;
+    const describeStack = () => aws(config, ['cloudformation', 'describe-stacks', '--stack-name', config.stackName, '--output', 'json'], { timeout: 30_000 }).Stacks?.[0];
+    let before;
+    if (watchesStackItself(config)) {
+      // Without the stack's current update time an old UPDATE_COMPLETE could pass for this one, so a failed read keeps the CLI's own wait.
+      try { before = { stack: describeStack() }; } catch { before = undefined; }
+    }
+    if (before?.stack) {
+      result = await deployWatchingStack({ command, describeStack, previousUpdate: before.stack.LastUpdatedTime });
+    } else {
+      result = spawnSync('aws', ['--no-cli-pager', ...command], { stdio: 'inherit' });
+      if (result.error) throw result.error;
+    }
     if (result.status !== 0) reportFailedStackEvents({ stackName: config.stackName, since: startedAt, describeEvents: stackName => aws(config, ['cloudformation', 'describe-stack-events', '--stack-name', stackName, '--max-items', '60', '--output', 'json'], { timeout: 30_000 }) });
     if (result.status !== 0) fail(`CloudFormation deployment failed (${result.status})`);
     console.log(JSON.stringify({ deployed: true, accountId: config.accountId, region: config.region, stackName: config.stackName }));
