@@ -11,7 +11,8 @@ export const messages = {
     "th": "เช็กชื่อ {0}",
     "pt": "Check-in de {0}",
     "fr": "Présence {0}",
-    "ru": "Отметка: {0}"
+    "ru": "Отметка: {0}",
+    "mn": "{0} ирц"
   },
   "dukjilDayDone": {
     "ja": "{0}日目 完了",
@@ -23,7 +24,8 @@ export const messages = {
     "th": "วันที่ {0} เสร็จแล้ว",
     "pt": "Dia {0} concluído",
     "fr": "Jour {0} fait",
-    "ru": "День {0} выполнен"
+    "ru": "День {0} выполнен",
+    "mn": "{0}-р өдөр дууссан"
   },
   "dukjilStampCount": {
     "ja": "{0}個",
@@ -35,7 +37,8 @@ export const messages = {
     "th": "{0}",
     "pt": "{0}",
     "fr": "{0}",
-    "ru": "{0}"
+    "ru": "{0}",
+    "mn": "{0}"
   },
   "missionTaskCheckin": {
     "ja": "今日出席します",
@@ -47,7 +50,8 @@ export const messages = {
     "th": "เช็กชื่อวันนี้",
     "pt": "Faça check-in hoje",
     "fr": "Pointez aujourd'hui",
-    "ru": "Отметьтесь сегодня"
+    "ru": "Отметьтесь сегодня",
+    "mn": "Өнөөдөр ирц бүртгүүлэх"
   },
   "missionTaskPost": {
     "ja": "ファン掲示板に投稿します",
@@ -59,7 +63,8 @@ export const messages = {
     "th": "โพสต์ในบอร์ดแฟน",
     "pt": "Publique no mural de fãs",
     "fr": "Publiez sur le forum des fans",
-    "ru": "Напишите пост на доске фанатов"
+    "ru": "Напишите пост на доске фанатов",
+    "mn": "Фэн самбарт нийтлэл бичих"
   },
   "missionTaskComment": {
     "ja": "ファン掲示板の投稿にコメントします",
@@ -71,10 +76,12 @@ export const messages = {
     "th": "คอมเมนต์โพสต์ในบอร์ดแฟน",
     "pt": "Comente uma publicação do mural",
     "fr": "Commentez un message du forum",
-    "ru": "Прокомментируйте пост на доске"
+    "ru": "Прокомментируйте пост на доске",
+    "mn": "Фэн самбарын нийтлэлд сэтгэгдэл бичих"
   },
   "missionTaskShare": {
-    "ja": "SNSに投稿した投稿のアドレスを認証します", "zh-Hans": "认证你在社交媒体发布的帖子地址", "zh-Hant": "認證你在社群媒體發布的貼文網址", "es": "Verifica la dirección de tu publicación en redes", "id": "Verifikasi alamat postingan media sosialmu", "vi": "Xác nhận địa chỉ bài đăng mạng xã hội của bạn", "th": "ยืนยันลิงก์โพสต์โซเชียลของคุณ", "pt": "Verifique o endereço do seu post nas redes", "fr": "Vérifiez l’adresse de votre publication sur les réseaux", "ru": "Подтвердите адрес своей публикации в соцсети"
+    "ja": "SNSに投稿した投稿のアドレスを認証します", "zh-Hans": "认证你在社交媒体发布的帖子地址", "zh-Hant": "認證你在社群媒體發布的貼文網址", "es": "Verifica la dirección de tu publicación en redes", "id": "Verifikasi alamat postingan media sosialmu", "vi": "Xác nhận địa chỉ bài đăng mạng xã hội của bạn", "th": "ยืนยันลิงก์โพสต์โซเชียลของคุณ", "pt": "Verifique o endereço do seu post nas redes", "fr": "Vérifiez l’adresse de votre publication sur les réseaux", "ru": "Подтвердите адрес своей публикации в соцсети",
+    "mn": "Нийгмийн сүлжээний нийтлэлийнхээ хаягийг баталгаажуулах"
   },
   "missionTaskInvite": {
     "ja": "招待リンクで友だちを誘います",
@@ -86,7 +93,8 @@ export const messages = {
     "th": "ชวนเพื่อนด้วยลิงก์เชิญ",
     "pt": "Traga um amigo com seu link",
     "fr": "Invitez un ami avec votre lien",
-    "ru": "Пригласите друга по ссылке"
+    "ru": "Пригласите друга по ссылке",
+    "mn": "Урилгын холбоосоор найзаа авчрах"
   },
   "missionTaskProof": {
     "ja": "条件を確認して認証を提出します",
@@ -98,7 +106,8 @@ export const messages = {
     "th": "ดูเงื่อนไขแล้วส่งหลักฐาน",
     "pt": "Veja as condições e envie a prova",
     "fr": "Vérifiez les conditions et envoyez la preuve",
-    "ru": "Проверьте условия и отправьте подтверждение"
+    "ru": "Проверьте условия и отправьте подтверждение",
+    "mn": "Нөхцөлийг шалгаад баталгаа илгээх"
   },
   "missionTaskQuiz": {
     "ja": "入国審査の問題に答えます",
@@ -110,7 +119,8 @@ export const messages = {
     "th": "ตอบคำถามตรวจคนเข้าเมือง",
     "pt": "Responda à revisão de entrada",
     "fr": "Répondez au contrôle d'entrée",
-    "ru": "Ответьте на вопросы проверки"
+    "ru": "Ответьте на вопросы проверки",
+    "mn": "Элсэлтийн шалгалтын асуултад хариулах"
   },
   "missionTaskSubscription": {
     "ja": "SNSに投稿した内容のスクリーンショットを提出します",
@@ -122,7 +132,8 @@ export const messages = {
     "th": "ส่งภาพหน้าจอโพสต์โซเชียลของคุณ",
     "pt": "Envie um print do seu post nas redes",
     "fr": "Envoyez une capture de votre publication sur les réseaux",
-    "ru": "Отправьте скриншот своей публикации в соцсети"
+    "ru": "Отправьте скриншот своей публикации в соцсети",
+    "mn": "Нийгмийн сүлжээний нийтлэлийнхээ дэлгэцийн зургийг илгээх"
   },
   "missionTaskSteady": {
     "ja": "{0}日連続で出席します",
@@ -134,7 +145,8 @@ export const messages = {
     "th": "เช็กชื่อติดต่อกัน {0} วัน",
     "pt": "Faça check-in {0} dias seguidos",
     "fr": "Pointez {0} jours de suite",
-    "ru": "Отмечайтесь {0} дней подряд"
+    "ru": "Отмечайтесь {0} дней подряд",
+    "mn": "Дараалан {0} өдөр ирц бүртгүүлэх"
   },
   "missionTaskSteadyPlain": {
     "ja": "数日連続で出席します",
@@ -146,25 +158,32 @@ export const messages = {
     "th": "เช็กชื่อติดต่อกันหลายวัน",
     "pt": "Faça check-in vários dias seguidos",
     "fr": "Pointez plusieurs jours de suite",
-    "ru": "Отмечайтесь несколько дней подряд"
+    "ru": "Отмечайтесь несколько дней подряд",
+    "mn": "Хэд хоногийн турш дараалан ирц бүртгүүлэх"
   },
   "missionsTitle": {
-    "ja": "今日のミッション", "zh-Hans": "今日任务", "zh-Hant": "今日任務", "es": "Misiones de hoy", "id": "Misi hari ini", "vi": "Nhiệm vụ hôm nay", "th": "ภารกิจวันนี้", "pt": "Missões de hoje", "fr": "Missions du jour", "ru": "Задания на сегодня"
+    "ja": "今日のミッション", "zh-Hans": "今日任务", "zh-Hant": "今日任務", "es": "Misiones de hoy", "id": "Misi hari ini", "vi": "Nhiệm vụ hôm nay", "th": "ภารกิจวันนี้", "pt": "Missões de hoje", "fr": "Missions du jour", "ru": "Задания на сегодня",
+    "mn": "Өнөөдрийн даалгаврууд"
   },
   "missionsAllClear": {
-    "ja": "すべて完了", "zh-Hans": "全部完成", "zh-Hant": "全部完成", "es": "Todo completado", "id": "Semua selesai", "vi": "Hoàn thành tất cả", "th": "สำเร็จทั้งหมด", "pt": "Tudo concluído", "fr": "Tout terminé", "ru": "Всё выполнено"
+    "ja": "すべて完了", "zh-Hans": "全部完成", "zh-Hant": "全部完成", "es": "Todo completado", "id": "Semua selesai", "vi": "Hoàn thành tất cả", "th": "สำเร็จทั้งหมด", "pt": "Tudo concluído", "fr": "Tout terminé", "ru": "Всё выполнено",
+    "mn": "Бүгд дууссан"
   },
   "missionDoneShort": {
-    "ja": "完了", "zh-Hans": "完成", "zh-Hant": "完成", "es": "Hecho", "id": "Selesai", "vi": "Xong", "th": "เสร็จแล้ว", "pt": "Concluído", "fr": "Fait", "ru": "Готово"
+    "ja": "完了", "zh-Hans": "完成", "zh-Hant": "完成", "es": "Hecho", "id": "Selesai", "vi": "Xong", "th": "เสร็จแล้ว", "pt": "Concluído", "fr": "Fait", "ru": "Готово",
+    "mn": "Дууссан"
   },
   "missionsTodayEarned": {
-    "ja": "今日 +{0}P", "zh-Hans": "今日 +{0}P", "zh-Hant": "今日 +{0}P", "es": "Hoy +{0}P", "id": "Hari ini +{0}P", "vi": "Hôm nay +{0}P", "th": "วันนี้ +{0}P", "pt": "Hoje +{0}P", "fr": "Aujourd’hui +{0}P", "ru": "Сегодня +{0}P"
+    "ja": "今日 +{0}P", "zh-Hans": "今日 +{0}P", "zh-Hant": "今日 +{0}P", "es": "Hoy +{0}P", "id": "Hari ini +{0}P", "vi": "Hôm nay +{0}P", "th": "วันนี้ +{0}P", "pt": "Hoje +{0}P", "fr": "Aujourd’hui +{0}P", "ru": "Сегодня +{0}P",
+    "mn": "Өнөөдөр +{0}P"
   },
   "checkinRewardDaily": {
-    "ja": "毎日の出席", "zh-Hans": "每日打卡", "zh-Hant": "每日打卡", "es": "Asistencia diaria", "id": "Absen harian", "vi": "Điểm danh hằng ngày", "th": "เช็กชื่อรายวัน", "pt": "Check-in diário", "fr": "Présence quotidienne", "ru": "Ежедневная отметка"
+    "ja": "毎日の出席", "zh-Hans": "每日打卡", "zh-Hant": "每日打卡", "es": "Asistencia diaria", "id": "Absen harian", "vi": "Điểm danh hằng ngày", "th": "เช็กชื่อรายวัน", "pt": "Check-in diário", "fr": "Présence quotidienne", "ru": "Ежедневная отметка",
+    "mn": "Өдөр тутмын ирц"
   },
   "checkinRewardBonus": {
-    "ja": "{0}日目ボーナス", "zh-Hans": "第 {0} 天奖励", "zh-Hant": "第 {0} 天獎勵", "es": "Bono del día {0}", "id": "Bonus hari ke-{0}", "vi": "Thưởng ngày {0}", "th": "โบนัสวันที่ {0}", "pt": "Bônus do dia {0}", "fr": "Bonus du jour {0}", "ru": "Бонус дня {0}"
+    "ja": "{0}日目ボーナス", "zh-Hans": "第 {0} 天奖励", "zh-Hant": "第 {0} 天獎勵", "es": "Bono del día {0}", "id": "Bonus hari ke-{0}", "vi": "Thưởng ngày {0}", "th": "โบนัสวันที่ {0}", "pt": "Bônus do dia {0}", "fr": "Bonus du jour {0}", "ru": "Бонус дня {0}",
+    "mn": "{0}-р өдрийн урамшуулал"
   },
   "gaugeCount": {
     "ja": "{0} / {1}人",
@@ -176,6 +195,7 @@ export const messages = {
     "th": "{0} / {1}",
     "pt": "{0} / {1}",
     "fr": "{0} / {1}",
-    "ru": "{0} / {1}"
+    "ru": "{0} / {1}",
+    "mn": "{0} / {1}"
   }
 } satisfies Record<string, TranslatedMessage>;

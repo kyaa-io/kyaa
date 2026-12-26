@@ -59,6 +59,25 @@ body{margin:0;font:16px/1.5 sans-serif}
 <div class="card" data-fan-surface-card data-tone="plain" data-appearance="list">카드</div>
 <div class="card odd" data-fan-surface-card data-tone="plain" data-appearance="list" id="oddcard">카드(안쪽 12)</div>
 <div class="wide" id="over"></div>
+<details><summary>닫힌 질문 하나</summary><p id="faqclosed">닫힌 답 글자 하나</p></details>
+<details><summary>닫힌 질문 둘</summary><p>닫힌 답 글자 둘</p></details>
+<details open><summary>열린 질문</summary><p style="font-size:17px">열린 답 17px 글자</p></details>
+<div class="card" data-fan-surface-card data-tone="rp" data-appearance="list">행 밖 카드</div>
+<div data-rank-panel="fans"><div class="card odd" data-fan-surface-card data-tone="rp" data-appearance="list">행 펼침 안 카드</div></div>
+<!-- 같은 역할 부품 비교의 예외 영역(spec.mjs roleMismatchExempt)과 그 밖의 제외 규칙 -->
+<div><button data-fan-action class="kT9xQ2_action kT9xQ2_neutral kT9xQ2_sm" style="padding:8px 12px;height:44px;border:0">보통 sm 하나</button> <button data-fan-action class="kT9xQ2_action kT9xQ2_neutral kT9xQ2_sm" style="padding:8px 12px;height:44px;border:0">보통 sm 둘</button></div>
+<div data-analytics-consent-bar><button data-fan-action class="kT9xQ2_action kT9xQ2_neutral kT9xQ2_sm" style="padding:8px 4px;height:44px;border:0">동의 바 거부</button> <button data-fan-action class="kT9xQ2_action kT9xQ2_neutral kT9xQ2_sm" style="padding:8px 4px;height:44px;border:0">동의 바 허용</button></div>
+<div data-shorts-viewer><button data-fan-action class="kT9xQ2_action kT9xQ2_neutral kT9xQ2_sm" style="padding:4px;height:44px;width:44px;border:0;border-radius:22px">숏폼 좋아요</button></div>
+<div><button data-fan-action class="kT9xQ2_action kT9xQ2_primary" style="padding:8px 16px;height:44px;border:0">주 버튼 하나</button> <button data-fan-action class="kT9xQ2_action kT9xQ2_primary" style="padding:8px 24px;height:44px;border:0">주 버튼 둘</button></div>
+<div><a href="#l1" data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:14px;font-weight:700;display:inline-block;height:44px">글자 링크 하나</a> <a href="#l2" data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:14px;font-weight:700;display:inline-block;height:44px">글자 링크 둘</a>
+<a href="#l3" data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:16px;font-weight:400;display:inline-block;height:44px"><div>카드처럼 쓴 text 상자</div></a></div>
+<div><details data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:14px;font-weight:700;height:44px"><summary style="display:inline">닫힌 글자 변형 하나</summary></details> <details data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:12px;font-weight:700;height:44px"><summary style="display:inline">닫힌 글자 변형 둘</summary></details></div>
+<div data-fan-print="ticket" aria-hidden="true"><span style="font-size:5.2px">소품 도장 글자</span></div>
+<div data-fan-section-header="personal" style="height:22px">머리 하나 22</div><div data-fan-section-header="personal" style="height:44px"><a href="#h" style="display:block;height:44px">행동이 든 머리 44</a></div>
+<div data-fan-section-header="rowplain" style="height:22px">평범 머리 22</div><div data-fan-section-header="rowplain" style="height:30px">평범 머리 30</div>
+<div><a href="#n1" data-fan-action class="kT9xQ2_action kT9xQ2_neutral kT9xQ2_lg" style="font-size:14px;font-weight:700;display:inline-block;height:44px">탭 하나</a> <a href="#n2" data-fan-action class="kT9xQ2_action kT9xQ2_neutral kT9xQ2_lg" style="font-size:14px;font-weight:700;display:inline-block;height:44px">탭 둘</a> <a href="#n3" aria-current="page" data-fan-action class="kT9xQ2_action kT9xQ2_neutral kT9xQ2_lg" style="font-size:14px;font-weight:800;display:inline-block;height:44px">탭 지금</a></div>
+<div class="row" id="chipgap"><span class="chipx" style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#fdf0f7;margin-right:8px">${ICON()}</span><span>칩 안 아이콘 칩 옆 8</span></div>
+<div class="row" id="slotgap"><span class="slotx" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-right:7px"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span><span>투명 칸 안 아이콘 보이는 간격 11</span></div>
 <div class="fixed">고정 바</div>
 </body></html>`;
 
@@ -96,6 +115,20 @@ expect("캐러셀 화살표(absolute)는 겹침으로 잡지 않는다", hasNot(
 expect("고정 바는 겹침 대상이 아니다", hasNot("overlap-text", /고정 바/));
 expect("페이지 가로 넘침(600px 상자)이 잡힌다", found.some((f) => f.rule === "h-overflow"));
 expect("같은 카드인데 안쪽 여백이 다르면 잡힌다", has("role-mismatch", /card.*padding/));
+expect("닫힌 <details> 의 답 글자는 다음 질문과 겹침으로 잡지 않는다", hasNot("overlap-text", /닫힌/));
+expect("열린 <details> 의 글자는 그대로 잰다", has("font-size", /17px/) && has("font-size", /열린 답 17px/));
+expect("랭킹 행 펼침 안 부품은 같은 역할 비교에서 뺀다", hasNot("role-mismatch", /rp\|list/));
+expect("방문 통계 동의 바 안 버튼(안쪽 여백 4)은 같은 역할 비교에서 뺀다", hasNot("role-mismatch", /neutral\.sm\)의 padding-x/));
+expect("숏폼 뷰어 안 원형 버튼은 같은 역할 비교에서 뺀다", hasNot("role-mismatch", /neutral\.sm\)의 (height|radius|padding-y)/));
+expect("예외 영역 밖에서 안쪽 여백이 다른 같은 변형 버튼은 그대로 잡힌다", has("role-mismatch", /primary\)의 padding-x/));
+expect("text 변형을 카드 상자(안에 블록)로 쓴 것은 글자 링크 비교에서 뺀다", hasNot("role-mismatch", /A\|action\.text\)의 font-(size|weight)/));
+expect("닫힌 <details> 요소 자신(글자 변형 FanAction)은 숨은 내용이 아니라 그대로 같은 역할 비교에 든다", has("role-mismatch", /DETAILS\|action\.text\)의 font-size/));
+expect("FanPrint 소품 안 글자는 위계 검사에서 뺀다", hasNot("font-size", /5\.2px/));
+expect("행동이 든 구역 머리의 높이(44)는 행동 없는 머리(22)와 비교하지 않는다", hasNot("role-mismatch", /section-header\(personal\)의 height/));
+expect("같은 구성의 구역 머리 높이가 다르면 잡힌다", has("role-mismatch", /section-header\(rowplain\)의 height/));
+expect("aria-current 항목의 굵기(800)는 같은 줄 항목(700)과 비교하지 않는다", hasNot("role-mismatch", /neutral\.lg\)의 font-weight/));
+expect("칩(배경 있는 원) 안 아이콘은 칩 가장자리에서 재서(8px) 잡지 않는다", hasNot("icon-gap", /span\.chipx/));
+expect("투명한 칸 안 아이콘은 그림 가장자리에서 재서 보이는 간격(11px)이 잡힌다", has("icon-gap", /span\.slotx/));
 const ok = checks.every((c) => c.ok);
 for (const c of checks) console.log(`${c.ok ? "통과" : "실패"} — ${c.name}${c.ok ? "" : ` ${c.extra}`}`);
 if (!ok) console.log(JSON.stringify(found.map((f) => `${f.rule}: ${f.summary} [${f.detail}]`), null, 1));

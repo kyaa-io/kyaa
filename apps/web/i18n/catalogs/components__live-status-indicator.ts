@@ -11,8 +11,8 @@ export const messages = {
     "th": "LIVE ตอนนี้",
     "pt": "LIVE AGORA",
     "fr": "LIVE EN COURS",
-    ru: "LIVE СЕЙЧАС"
-
+    ru: "LIVE СЕЙЧАС",
+    "mn": "ОДОО LIVE"
   },
   "md663dc71dcef": {
     "ja": "今後のLIVE",
@@ -24,7 +24,7 @@ export const messages = {
     "th": "LIVE ที่กำลังจะมาถึง",
     "pt": "PRÓXIMA LIVE",
     "fr": "PROCHAIN LIVE",
-    ru: "ПРЕДСТОЯЩИЕ LIVE"
-
+    ru: "ПРЕДСТОЯЩИЕ LIVE",
+    "mn": "УДАХГҮЙ LIVE"
   }
 } satisfies Record<string, TranslatedMessage>;

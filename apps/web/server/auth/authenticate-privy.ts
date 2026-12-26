@@ -1,5 +1,6 @@
 import { AuthError } from "../../features/auth/domain/auth-errors";
 import { recordAuthDeniedReasonFromError } from "../observability/auth-denied-reason";
+import { PrivyUnavailableError } from "./privy-unavailable";
 import {
   mapPrivyIdentity,
   type CanonicalPrivyIdentity,
@@ -26,6 +27,8 @@ export async function authenticatePrivyAccessToken(
   try {
     return mapPrivyIdentity(await verifier.verify(token));
   } catch (error) {
+    // Privy being down says nothing about the token: the caller answers 503 and keeps the session.
+    if (error instanceof PrivyUnavailableError) throw error;
     if (error instanceof AuthError && error.status !== 401) {
       recordAuthDeniedReasonFromError(error);
       throw error;

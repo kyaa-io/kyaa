@@ -17,7 +17,20 @@ const ko = {
 
 const copy = {
   ko,
-  get mn() { return this.en; },
+  mn: {
+    membersTitle: "Ирцээ бүртгүүлсэн оролцогчид", membersDescription: "Найзын хүсэлт илгээнэ үү. Хүлээн авмагц чатлах боломжтой.", membersEmpty: "Харуулах оролцогч хараахан алга.", relationshipLoading: "Найзын төлвийг шалгаж байна…", relationshipError: "Найзын төлвийг шалгаж чадсангүй. Дээрээс дахин оролдоно уу.", pending: "Хүлээн авахыг хүлээж байна", membersPagination: "Оролцогчдын хуудас", previousPage: "Өмнөх", nextPage: "Дараах",
+    title: "Найзууд", add: "Найз нэмэх", myQr: "Миний QR кодыг харуулах",
+    scanTitle: "Найзын QR кодыг уншуулах", scanHint: "Ирцээ бүртгүүлсэн оролцогчийн QR кодыг уншуулж найзын хүсэлт илгээнэ үү. Хүлээн авмагц найз болно.",
+    startCamera: "Камер нээх", cameraError: "Камер ашиглах боломжгүй. Камерын зөвшөөрлөө шалгах эсвэл QR кодын зураг оруулна уу.",
+    uploadQr: "QR код оруулах", invalidQr: "Энэ QR кодыг баталгаажуулж чадсангүй. Шинэ кодоор дахин оролдоно уу.",
+    qrTitle: "Миний найзын QR код", qrHint: "Үүнийг ирцээ бүртгүүлсэн оролцогчид үзүүлнэ үү. Тэдний хүсэлтийг хүлээн авч найз болоорой.", qrExpiry: "Энэ QR код болон холбоос үүсгэснээс хойш 24 цагийн турш хүчинтэй.",
+    copyLink: "Холбоос хуулах", copied: "Хуулсан", friendCount: "Найзууд: {count}",
+    emptyTitle: "Өнөөдөр танилцсан хүнтэйгээ найзалаарай", emptyDescription: "Оролцогчдын жагсаалт эсвэл QR кодоор холбогдоод энд ярилцаарай.",
+    incoming: "Хүлээн авсан хүсэлт", outgoing: "Илгээсэн хүсэлт", accept: "Хүлээн авах", reject: "Татгалзах", cancel: "Хүсэлтийг цуцлах",
+    requestFriend: "Найзын хүсэлт илгээх", requested: "Хүсэлт илгээгдлээ. Хүлээн авахыг хүлээж байна.", alreadyFriends: "Та нар аль хэдийн найзууд.", selfQr: "Энэ бол таны QR код. Оронд нь найзынхаа QR кодыг уншуулна уу.",
+    dm: "Чат", messageLabel: "Мессеж", messagePlaceholder: "Мессеж бичих", send: "Илгээх", sent: "Илгээсэн", noMessages: "Анхны мессежээ илгээгээрэй.", recentMessages: "Сүүлийн 100 мессежийг харуулж байна.",
+    close: "Хаах", back: "Буцах", loading: "Ачаалж байна…", retry: "Дахин оролдох", error: "Үүнийг дуусгаж чадсангүй. Түр хүлээгээд дахин оролдоно уу.", unavailable: "Одоогоор боломжгүй байна. Түр хүлээгээд дахин оролдоно уу.",
+  },
   en: {
     membersTitle: "Checked-in participants", membersDescription: "Send a friend request. You can chat once they accept.", membersEmpty: "No participants to show yet.", relationshipLoading: "Checking friendship status…", relationshipError: "Couldn’t check friendship status. Try again above.", pending: "Awaiting acceptance", membersPagination: "Participant pages", previousPage: "Previous", nextPage: "Next",
     title: "Friends", add: "Add friends", myQr: "Show my QR code",

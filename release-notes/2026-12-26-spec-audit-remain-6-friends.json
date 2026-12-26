@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "MY 친구 목록의 요청 취소·프로필 보기 버튼 안쪽 여백을 다른 행 안 작은 버튼과 같게 맞췄어요. 글자에 테두리가 바짝 붙어 보이던 모양이 정리돼요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/my/friends",
+  "images": [
+    "release-notes/images/spec-audit-remain-6-friends-390.png"
+  ]
+}

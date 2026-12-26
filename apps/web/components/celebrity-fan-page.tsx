@@ -25,7 +25,7 @@ import { waveMissionsCopy } from "@/i18n/catalogs/features__fanpage__wave-missio
 import { toContentLocale } from "@/i18n/locales";
 import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/components__celebrity-fan-page";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
 
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
@@ -95,7 +95,7 @@ export { flattenLiveCatalog } from "@/features/fanpage/domain/live-catalog";
 export type CelebrityFanTab = FanPageTab | "friends" | "community" | "media" | "notice" | "live" | "raffles" | "benefits";
 const socialLabels = {
   ko: { instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", chzzk: "치지직" },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({ instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", chzzk: localizedMessages.m912b89a327a1[translationLocale] })); },
   en: { instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", chzzk: "CHZZK" },
 
   ...additionalLocales((translationLocale) => ({ instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", chzzk: localizedMessages.m912b89a327a1[translationLocale] }))

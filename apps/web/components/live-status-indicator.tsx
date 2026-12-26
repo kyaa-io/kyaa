@@ -1,12 +1,12 @@
 import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/components__live-status-indicator";
-import { additionalLocales } from "@/i18n/messages";
+import { additionalLocales, mongolianOrEnglish } from "@/i18n/messages";
 import type { EffectiveLiveStatus } from "../features/live/domain/live-event";
 import styles from "./live-status-indicator.module.css";
 
 const labels = {
   ko: { live: "LIVE 진행중", scheduled: "LIVE 예정" },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({ live: localizedMessages.m0607a7952b63[translationLocale], scheduled: localizedMessages.md663dc71dcef[translationLocale] })); },
   en: { live: "LIVE NOW", scheduled: "UPCOMING LIVE" },
 
   ...additionalLocales((translationLocale) => ({ live: localizedMessages.m0607a7952b63[translationLocale], scheduled: localizedMessages.md663dc71dcef[translationLocale] }))

@@ -12,7 +12,8 @@ const messagesSource = {
     "th": "ระดับ",
     "pt": "Nível",
     "fr": "Niveau",
-    "ru": "Уровень"
+    "ru": "Уровень",
+    "mn": "Зэрэглэл"
   },
   "viewDetails": {
     "ja": "詳細を見る",
@@ -24,7 +25,8 @@ const messagesSource = {
     "th": "ดูรายละเอียด",
     "pt": "Ver detalhes",
     "fr": "Voir les détails",
-    "ru": "Подробнее"
+    "ru": "Подробнее",
+    "mn": "Дэлгэрэнгүйг үзэх"
   },
   "viewWallet": {
     "ja": "ウォレットを見る",
@@ -36,7 +38,8 @@ const messagesSource = {
     "th": "ดูกระเป๋า",
     "pt": "Ver carteira",
     "fr": "Voir le portefeuille",
-    "ru": "Открыть кошелёк"
+    "ru": "Открыть кошелёк",
+    "mn": "Хэтэвчийг үзэх"
   },
   "stampsLabel": {
     "ja": "スタンプ",
@@ -48,7 +51,8 @@ const messagesSource = {
     "th": "ตราประทับ",
     "pt": "Carimbos",
     "fr": "Tampons",
-    "ru": "Штампы"
+    "ru": "Штампы",
+    "mn": "Тамгууд"
   },
   "walletTitle": {
     "ja": "マイウォレット",
@@ -60,7 +64,8 @@ const messagesSource = {
     "th": "กระเป๋าของฉัน",
     "pt": "Minha carteira",
     "fr": "Mon portefeuille",
-    "ru": "Мой кошелёк"
+    "ru": "Мой кошелёк",
+    "mn": "Миний хэтэвч"
   },
   "stampProgress": {
     "ja": "このページ {0}/{1}",
@@ -72,7 +77,8 @@ const messagesSource = {
     "th": "หน้านี้ {0}/{1}",
     "pt": "Esta página {0}/{1}",
     "fr": "Cette page {0}/{1}",
-    "ru": "Эта страница {0}/{1}"
+    "ru": "Эта страница {0}/{1}",
+    "mn": "Энэ хуудас {0}/{1}"
   },
   "stampProgressFull": {
     "ja": "パスポートのこのページのスタンプ {0}/{1}",
@@ -84,7 +90,8 @@ const messagesSource = {
     "th": "ตราประทับในหน้าพาสปอร์ตนี้ {0}/{1}",
     "pt": "Carimbos nesta página do passaporte: {0} de {1}",
     "fr": "Tampons sur cette page du passeport : {0} sur {1}",
-    "ru": "Штампы на этой странице паспорта: {0} из {1}"
+    "ru": "Штампы на этой странице паспорта: {0} из {1}",
+    "mn": "Энэ паспорт хуудасны тамга: {1}-ийн {0}"
   },
   "topTier": {
     "ja": "最高ランクです",
@@ -96,7 +103,8 @@ const messagesSource = {
     "th": "ถึงระดับสูงสุดแล้ว",
     "pt": "Nível mais alto alcançado",
     "fr": "Niveau maximal atteint",
-    "ru": "Достигнут высший уровень"
+    "ru": "Достигнут высший уровень",
+    "mn": "Хамгийн дээд зэрэглэлд хүрсэн"
   },
   "slotEarned": {
     "ja": "{0}、スタンプ済み",
@@ -108,7 +116,8 @@ const messagesSource = {
     "th": "{0} ประทับแล้ว",
     "pt": "{0}, carimbado",
     "fr": "{0}, tamponné",
-    "ru": "{0}, со штампом"
+    "ru": "{0}, со штампом",
+    "mn": "{0}, тамга дарагдсан"
   },
   "slotLocked": {
     "ja": "{0}、未スタンプ",
@@ -120,7 +129,8 @@ const messagesSource = {
     "th": "{0} ยังไม่ประทับ",
     "pt": "{0}, ainda não carimbado",
     "fr": "{0}, pas encore tamponné",
-    "ru": "{0}, ещё без штампа"
+    "ru": "{0}, ещё без штампа",
+    "mn": "{0}, тамга хараахан дараагүй"
   },
   "passportRecord": {
     "ja": "{0}のファン活動記録",
@@ -132,7 +142,8 @@ const messagesSource = {
     "th": "กิจกรรมแฟนของ {0}",
     "pt": "Atividade de fã com {0}",
     "fr": "Activité de fan avec {0}",
-    "ru": "Активность с {0}"
+    "ru": "Активность с {0}",
+    "mn": "{0}-ийн фэн идэвх"
   },
   "streakDays": {
     "ja": "{0}日連続",
@@ -144,7 +155,8 @@ const messagesSource = {
     "th": "ต่อเนื่อง {0} วัน",
     "pt": "{0} dias seguidos",
     "fr": "{0} jours d’affilée",
-    "ru": "{0} дн. подряд"
+    "ru": "{0} дн. подряд",
+    "mn": "{0} өдөр дараалсан"
   },
   "shortcutsTitle": {
     "ja": "ショートカット",
@@ -156,7 +168,8 @@ const messagesSource = {
     "th": "ทางลัด",
     "pt": "Atalhos",
     "fr": "Raccourcis",
-    "ru": "Быстрые ссылки"
+    "ru": "Быстрые ссылки",
+    "mn": "Товчлол"
   },
   "moreShortcuts": {
     "ja": "その他のショートカット",
@@ -168,7 +181,8 @@ const messagesSource = {
     "th": "ทางลัดอื่น ๆ",
     "pt": "Mais atalhos",
     "fr": "Autres raccourcis",
-    "ru": "Другие ярлыки"
+    "ru": "Другие ярлыки",
+    "mn": "Бусад товчлол"
   },
   "eventsTitle": {
     "ja": "イベント状況",
@@ -180,7 +194,8 @@ const messagesSource = {
     "th": "กิจกรรมของฉัน",
     "pt": "Meus eventos",
     "fr": "Mes événements",
-    "ru": "Мои события"
+    "ru": "Мои события",
+    "mn": "Миний арга хэмжээ"
   },
   "eventEntered": {
     "ja": "応募済み",
@@ -192,7 +207,8 @@ const messagesSource = {
     "th": "เข้าร่วมแล้ว",
     "pt": "Inscrito",
     "fr": "Inscrit",
-    "ru": "Участвую"
+    "ru": "Участвую",
+    "mn": "Оролцсон"
   },
   "eventNotEntered": {
     "ja": "未応募",
@@ -204,7 +220,8 @@ const messagesSource = {
     "th": "ยังไม่ได้เข้าร่วม",
     "pt": "Não inscrito",
     "fr": "Non inscrit",
-    "ru": "Не участвую"
+    "ru": "Не участвую",
+    "mn": "Оролцоогүй"
   },
   "eventChances": {
     "ja": "当選チャンス{0}回",
@@ -216,7 +233,8 @@ const messagesSource = {
     "th": "{0} สิทธิ์",
     "pt": "{0} chances",
     "fr": "{0} chances",
-    "ru": "Шансов: {0}"
+    "ru": "Шансов: {0}",
+    "mn": "{0} боломж"
   },
   "eventClosed": {
     "ja": "締切",
@@ -228,7 +246,8 @@ const messagesSource = {
     "th": "ปิดแล้ว",
     "pt": "Encerrado",
     "fr": "Terminé",
-    "ru": "Завершено"
+    "ru": "Завершено",
+    "mn": "Хаагдсан"
   },
   "tierNone": {
     "ja": "なし",
@@ -240,7 +259,8 @@ const messagesSource = {
     "th": "ยังไม่มี",
     "pt": "Nenhum",
     "fr": "Aucun",
-    "ru": "Нет"
+    "ru": "Нет",
+    "mn": "Байхгүй"
   }
 } as const satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

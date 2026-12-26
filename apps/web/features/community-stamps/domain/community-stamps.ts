@@ -1,5 +1,5 @@
 import { messages as localizedMessages } from "@/i18n/catalogs/features__community-stamps__domain__community-stamps";
-import { additionalLocales } from "@/i18n/messages";
+import { additionalLocales, mongolianOrEnglish } from "@/i18n/messages";
 import type { AppLocale } from "@/i18n/locales";
 import { z } from "zod";
 import { fanRewardSchema } from "../../rewards/domain/fan-reward";
@@ -237,16 +237,16 @@ const waveMissionLabels = {
 
 export const COMMUNITY_STAMPS = {
   wave_mission: {
-    asset: "mission", ko: "WAVE 덕질", get mn() { return this.en; }, en: "WAVE mission", scope: "creator",
+    asset: "mission", ko: "WAVE 덕질", get mn() { return mongolianOrEnglish(this.en, locale => waveMissionLabels[locale][0]); }, en: "WAVE mission", scope: "creator",
     ...additionalLocales(locale => waveMissionLabels[locale][0]),
-    help: { ko: "WAVE 덕질 완료를 기록하는 스탬프예요.", get mn() { return this.en; }, en: "A stamp recording a completed WAVE mission.", ...additionalLocales(locale => waveMissionLabels[locale][1]) },
+    help: { ko: "WAVE 덕질 완료를 기록하는 스탬프예요.", get mn() { return mongolianOrEnglish(this.en, locale => waveMissionLabels[locale][1]); }, en: "A stamp recording a completed WAVE mission.", ...additionalLocales(locale => waveMissionLabels[locale][1]) },
   },
-  welcome: { asset: "welcome", ko: "가입 기념", get mn() { return this.en; }, en: "Welcome", scope: "account", help: { ko: "가입하면 받는 기념 스탬프예요.", get mn() { return this.en; }, en: "A welcome Stamp for joining kyaa.",
+  welcome: { asset: "welcome", ko: "가입 기념", mn: "Тавтай морил", en: "Welcome", scope: "account", help: { ko: "가입하면 받는 기념 스탬프예요.", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m1126b31a7c01[translationLocale])); }, en: "A welcome Stamp for joining kyaa.",
   ...additionalLocales((translationLocale) => (localizedMessages.m1126b31a7c01[translationLocale]))
 },
   ...additionalLocales((translationLocale) => (localizedMessages.m2f8dbf719303[translationLocale]))
 },
-  first_comment: { asset: "first-comment", ko: "첫 댓글", get mn() { return this.en; }, en: "First comment", scope: "creator", help: { ko: "최애에게 첫 댓글을 남겨보세요.", get mn() { return this.en; }, en: "Leave your first comment for your favorite.",
+  first_comment: { asset: "first-comment", ko: "첫 댓글", mn: "Анхны сэтгэгдэл", en: "First comment", scope: "creator", help: { ko: "최애에게 첫 댓글을 남겨보세요.", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m57edb71ad308[translationLocale])); }, en: "Leave your first comment for your favorite.",
   ...additionalLocales((translationLocale) => (localizedMessages.m57edb71ad308[translationLocale]))
 },
   ...additionalLocales((translationLocale) => (localizedMessages.m448150d0a8d7[translationLocale]))
@@ -254,12 +254,13 @@ export const COMMUNITY_STAMPS = {
   first_clip: {
     asset: "first-clip",
     ko: "첫 영상",
-    get mn() { return this.en; },
+    mn: "Анхны клип",
     en: "First clip",
     scope: "creator",
     help: {
       ko: "첫 팬 영상을 올리면 받아요.",
-      get mn() { return this.en; },
+      get mn() { return mongolianOrEnglish(this.en, (translationLocale) =>
+          localizedMessages.m0ad38e80c1c1[translationLocale]); },
       en: "Earn this when you publish your first fan video.",
       ...additionalLocales(
         (translationLocale) =>
@@ -270,27 +271,27 @@ export const COMMUNITY_STAMPS = {
       (translationLocale) => localizedMessages.m0ad38e80c1c2[translationLocale],
     ),
   },
-  subscription: { asset: "subscription", ko: "구독인증", get mn() { return this.en; }, en: "Subscription", scope: "creator", help: { ko: "최애의 SNS 구독을 인증해요.", get mn() { return this.en; }, en: "Verify your subscription to your favorite.",
+  subscription: { asset: "subscription", ko: "구독인증", mn: "Захиалга", en: "Subscription", scope: "creator", help: { ko: "최애의 SNS 구독을 인증해요.", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m8d237ac84fe2[translationLocale])); }, en: "Verify your subscription to your favorite.",
   ...additionalLocales((translationLocale) => (localizedMessages.m8d237ac84fe2[translationLocale]))
 },
   ...additionalLocales((translationLocale) => (localizedMessages.mbe6440927666[translationLocale]))
 },
-  support: { asset: "support", ko: "후원", get mn() { return this.en; }, en: "Support", scope: "creator", help: { ko: "최애에게 보낸 후원을 기록해요.", get mn() { return this.en; }, en: "Keep a record of your support.",
+  support: { asset: "support", ko: "후원", mn: "Дэмжлэг", en: "Support", scope: "creator", help: { ko: "최애에게 보낸 후원을 기록해요.", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.ma73e6a2b5cc4[translationLocale])); }, en: "Keep a record of your support.",
   ...additionalLocales((translationLocale) => (localizedMessages.ma73e6a2b5cc4[translationLocale]))
 },
   ...additionalLocales((translationLocale) => (localizedMessages.m7c0546df2eff[translationLocale]))
 },
-  share: { asset: "share", ko: "공유하기", get mn() { return this.en; }, en: "Share", scope: "creator", help: { ko: "패스포트 링크를 받은 다른 팬이 로그인 후 최애를 확인하면 받아요.", get mn() { return this.en; }, en: "Earn a Stamp when another member signs in and confirms a visit through your Passport link.",
+  share: { asset: "share", ko: "공유하기", mn: "Хуваалцах", en: "Share", scope: "creator", help: { ko: "패스포트 링크를 받은 다른 팬이 로그인 후 최애를 확인하면 받아요.", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m14bb4137cf8e[translationLocale])); }, en: "Earn a Stamp when another member signs in and confirms a visit through your Passport link.",
   ...additionalLocales((translationLocale) => (localizedMessages.m14bb4137cf8e[translationLocale]))
 },
   ...additionalLocales((translationLocale) => (localizedMessages.m7f1d76d612b2[translationLocale]))
 },
-  invite: { asset: "invite", ko: "친구초대", get mn() { return this.en; }, en: "Invite a friend", scope: "account", help: { ko: "친구 코드를 인증하면 둘 다 받아요.", get mn() { return this.en; }, en: "Use a friend’s code to earn a Stamp together.",
+  invite: { asset: "invite", ko: "친구초대", mn: "Найз урих", en: "Invite a friend", scope: "account", help: { ko: "친구 코드를 인증하면 둘 다 받아요.", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.m6e987219bf15[translationLocale])); }, en: "Use a friend’s code to earn a Stamp together.",
   ...additionalLocales((translationLocale) => (localizedMessages.m6e987219bf15[translationLocale]))
 },
   ...additionalLocales((translationLocale) => (localizedMessages.m66421648262d[translationLocale]))
 },
-  daily_checkin: { asset: "daily-checkin", ko: "출첵", get mn() { return this.en; }, en: "Daily check-in", scope: "creator", help: { ko: "최애 캘린더에서 매일 출석해요.", get mn() { return this.en; }, en: "Check in on your favorite’s calendar each day.",
+  daily_checkin: { asset: "daily-checkin", ko: "출첵", mn: "Өдөр тутмын бүртгэл", en: "Daily check-in", scope: "creator", help: { ko: "최애 캘린더에서 매일 출석해요.", get mn() { return mongolianOrEnglish(this.en, (translationLocale) => (localizedMessages.mcec3db980a47[translationLocale])); }, en: "Check in on your favorite’s calendar each day.",
   ...additionalLocales((translationLocale) => (localizedMessages.mcec3db980a47[translationLocale]))
 },
   ...additionalLocales((translationLocale) => (localizedMessages.mc47f16b546b2[translationLocale]))
@@ -307,7 +308,8 @@ export function communityStampAsset(kind: CommunityStampKind) { if (kind === "wa
 /** List thumbnails keep the legacy png for the original kinds; new kinds use their registered artwork. */
 export function communityStampThumb(kind: CommunityStampKind) { return isDukjilKind(kind) ? communityStampAsset(kind) : `/images/community-stamps/${COMMUNITY_STAMPS[kind].asset}.png`; }
 /** Stamp name for the artwork alt text; kinds without a localized catalog entry fall back to Korean or English. */
-export function communityStampLabel(kind: CommunityStampKind, locale: AppLocale) { if (isDukjilKind(kind)) return DUKJIL_STAMP_LABEL[kind][locale === "ko" ? 0 : 1]; return COMMUNITY_STAMPS[kind][locale]; }
+const DUKJIL_STAMP_LABEL_MN: Record<keyof typeof DUKJIL_STAMP_LABEL, string> = { post: "Бичих", comment: "Сэтгэгдэл", reaction: "Лайк", live_reserve: "LIVE захиалга", live_attend: "LIVE ирц", survey: "Судалгаа", mission: "Даалгавар", event_checkin: "Эвентийн бүртгэл", event_review: "Эвентийн сэтгэгдэл", cheer: "Дэмжлэг", proof: "Баталгаа", quiz: "Асуулт", steady_checkin: "Тогтмол ирц", social_friend: "Найз нэмсэн", social_chat: "Чат" };
+export function communityStampLabel(kind: CommunityStampKind, locale: AppLocale) { if (isDukjilKind(kind)) return locale === "mn" ? DUKJIL_STAMP_LABEL_MN[kind] : DUKJIL_STAMP_LABEL[kind][locale === "ko" ? 0 : 1]; return COMMUNITY_STAMPS[kind][locale]; }
 export function communityStampKstDate(value: string) {
   return new Intl.DateTimeFormat("en-CA", {
     calendar: "gregory",

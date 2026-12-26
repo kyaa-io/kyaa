@@ -1,10 +1,20 @@
 import "server-only";
-import { createRemoteJWKSet, decodeJwt, jwtVerify, type JWTVerifyGetKey } from "jose";
+import { createRemoteJWKSet, decodeJwt, errors, jwtVerify, type JWTVerifyGetKey } from "jose";
 import { AuthError } from "../../../features/auth/domain/auth-errors";
 
 export const COGNITO_TOKEN_PREFIX = "kyaa-cognito:";
 const keySets = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
 export const cognitoDenied = () => new AuthError("AUTHENTICATION_REQUIRED", 401, "Authentication is required");
+/** The signing keys could not be fetched (timeout, HTTP or network failure). The token itself was not judged, so this is never a 401. */
+export class CognitoKeysUnavailable extends Error {
+  constructor() { super("Authentication unavailable"); }
+}
+// Only a token that failed its own checks is a verdict. A key-set fetch problem is on our side or Cognito's.
+function keysUnavailable(error: unknown): boolean {
+  if (error instanceof errors.JWKSTimeout || error instanceof errors.JWKSInvalid) return true;
+  if (error instanceof errors.JOSEError) return error.code === "ERR_JOSE_GENERIC";
+  return true;
+}
 export type CognitoIdentity = { issuer: string; subject: string; email: string; tokenId: string; tokenIds?: string[]; provider?: { name: "google" | "apple" | "kakao"; issuer: string; subject: string } };
 export function isCognitoToken(token: string): boolean {
   if (token.startsWith(COGNITO_TOKEN_PREFIX)) return true;
@@ -12,17 +22,38 @@ export function isCognitoToken(token: string): boolean {
   catch { return false; }
 }
 
+function keySetFor(jwksUrl: string) {
+  let keySet = keySets.get(jwksUrl);
+  if (!keySet) {
+    keySet = createRemoteJWKSet(new URL(jwksUrl), { timeoutDuration: 5_000, cooldownDuration: 30_000, cacheMaxAge: 3_600_000 });
+    keySets.set(jwksUrl, keySet);
+  }
+  return keySet;
+}
+/**
+ * Makes sure the signing keys are cached before a one-time credential is spent. Verifying afterwards then reads the cache, so a key outage
+ * is answered (503) while the credential is still unused. A fresh cache costs nothing; a stale one is fetched again.
+ */
+export async function ensureCognitoKeys(config: { issuer: string }): Promise<void> {
+  const keySet = keySetFor(`${config.issuer}/.well-known/jwks.json`);
+  if (keySet.fresh) return;
+  try { await keySet.reload(); } catch { throw new CognitoKeysUnavailable(); }
+}
+
 export function createCognitoVerifier(config: { issuer: string; clientId: string }, key?: JWTVerifyGetKey) {
   const jwksUrl = `${config.issuer}/.well-known/jwks.json`;
-  if (!keySets.has(jwksUrl) && !key) keySets.set(jwksUrl, createRemoteJWKSet(new URL(jwksUrl), { timeoutDuration: 5_000, cooldownDuration: 30_000, cacheMaxAge: 600_000 }));
+  if (!key) keySetFor(jwksUrl);
   return async (token: string, use: "access" | "id" = "access", nonce?: string): Promise<CognitoIdentity> => {
     if (token.length > 16_384) throw cognitoDenied();
     const jwt = token.startsWith(COGNITO_TOKEN_PREFIX) ? token.slice(COGNITO_TOKEN_PREFIX.length) : token;
+    let payload: Awaited<ReturnType<typeof jwtVerify>>["payload"];
     try {
-      const { payload } = await jwtVerify(jwt, key ?? keySets.get(jwksUrl)!, {
+      ({ payload } = await jwtVerify(jwt, key ?? keySets.get(jwksUrl)!, {
         issuer: config.issuer, algorithms: ["RS256"], requiredClaims: ["exp", "iat", "sub", "token_use"],
         ...(use === "id" ? { audience: config.clientId } : {}),
-      });
+      }));
+    } catch (error) { throw keysUnavailable(error) ? new CognitoKeysUnavailable() : cognitoDenied(); }
+    try {
       if (payload.token_use !== use || (use === "access" && payload.client_id !== config.clientId)
         || typeof payload.sub !== "string" || !payload.sub || payload.sub.length > 256
         || (nonce !== undefined && payload.nonce !== nonce)) throw cognitoDenied();

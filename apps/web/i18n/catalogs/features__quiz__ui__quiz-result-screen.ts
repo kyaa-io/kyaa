@@ -1,7 +1,7 @@
 import type { TranslatedMessage } from "../messages";
 
 export const messages = {
-  quizLearnMore: { ja: "詳しく見る", "zh-Hans": "了解更多", "zh-Hant": "了解更多", es: "Más información", id: "Pelajari lebih lanjut", vi: "Tìm hiểu thêm", th: "เรียนรู้เพิ่มเติม", pt: "Saiba mais", fr: "En savoir plus", ru: "Узнать больше" },
+  quizLearnMore: { ja: "詳しく見る", "zh-Hans": "了解更多", "zh-Hant": "了解更多", es: "Más información", id: "Pelajari lebih lanjut", vi: "Tìm hiểu thêm", th: "เรียนรู้เพิ่มเติม", pt: "Saiba mais", fr: "En savoir plus", ru: "Узнать больше", mn: "Дэлгэрэнгүй үзэх" },
   "m2344ef357e86": {
     "ja": "推し",
     "zh-Hans": "喜爱的艺人",
@@ -12,8 +12,8 @@ export const messages = {
     "th": "ครีเอเตอร์คนโปรดของคุณ",
     "pt": "seu criador favorito",
     "fr": "votre créateur favori",
-    ru: "ваш любимый создатель"
-
+    ru: "ваш любимый создатель",
+    "mn": "таны дуртай бүтээгч"
   },
   "m1108eed43f73": {
     "ja": "ログインが必要です",
@@ -25,8 +25,8 @@ export const messages = {
     "th": "ต้องเข้าสู่ระบบ",
     "pt": "É preciso entrar",
     "fr": "Connexion requise",
-    ru: "Требуется вход в систему."
-
+    ru: "Требуется вход в систему.",
+    "mn": "Нэвтрэх шаардлагатай"
   },
   "mb4249e42aaee": {
     "ja": "ファン認証の結果と発行されたPassportを安全に確認するには、ログインしてください。",
@@ -38,8 +38,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อดูผลการยืนยันแฟนและ Passport ที่ออกให้อย่างปลอดภัย",
     "pt": "Entre para ver com segurança o resultado da sua verificação de fã e o Passport emitido.",
     "fr": "Connectez-vous pour consulter en toute sécurité le résultat de votre vérification de fan et le Passport émis.",
-    ru: "Войдите, чтобы безопасно просмотреть результат подтверждения статуса фаната и выданный Passport."
-
+    ru: "Войдите, чтобы безопасно просмотреть результат подтверждения статуса фаната и выданный Passport.",
+    "mn": "Фэн баталгаажуулалтын үр дүн болон олгогдсон паспортоо аюулгүй харахын тулд нэвтэрнэ үү."
   },
   "md7ddedc5ef2a": {
     "ja": "ログインして結果を見る",
@@ -51,8 +51,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อดูผล",
     "pt": "Entrar para ver o resultado",
     "fr": "Se connecter pour voir le résultat",
-    ru: "Войдите в систему, чтобы просмотреть результат."
-
+    ru: "Войдите в систему, чтобы просмотреть результат.",
+    "mn": "Үр дүнг харахын тулд нэвтрэх"
   },
   "md36a1b642f6b": {
     "ja": "この結果を確認できませんでした。",
@@ -64,8 +64,8 @@ export const messages = {
     "th": "ไม่สามารถยืนยันผลนี้ได้",
     "pt": "Não foi possível verificar este resultado.",
     "fr": "Impossible de vérifier ce résultat.",
-    ru: "Мы не смогли подтвердить этот результат."
-
+    ru: "Мы не смогли подтвердить этот результат.",
+    "mn": "Энэ үр дүнг баталгаажуулж чадсангүй."
   },
   "m9fd10f096364": {
     "ja": "クイズ結果のリンクを確認するか、ファンページからもう一度始めてください。",
@@ -77,8 +77,8 @@ export const messages = {
     "th": "ตรวจสอบลิงก์ผลแบบทดสอบหรือเริ่มใหม่จากหน้าแฟน",
     "pt": "Confira o link do resultado do quiz ou recomece pela página de fãs.",
     "fr": "Vérifiez le lien du résultat du quiz ou recommencez depuis la page de fans.",
-    ru: "Проверьте результаты викторины по ссылке или начните заново со страницы для фанатов."
-
+    ru: "Проверьте результаты викторины по ссылке или начните заново со страницы для фанатов.",
+    "mn": "Тестийн үр дүнгийн холбоосыг шалгах эсвэл фэн хуудаснаас дахин эхлүүлнэ үү."
   },
   "m7f9652a6844f": {
     "ja": "{0}のファンページに戻る",
@@ -90,8 +90,8 @@ export const messages = {
     "th": "กลับไปที่หน้าแฟนของ {0}",
     "pt": "Voltar para a página de fãs de {0}",
     "fr": "Retour à la page de fans de {0}",
-    ru: "Вернуться на страницу фанатов {0}"
-
+    ru: "Вернуться на страницу фанатов {0}",
+    "mn": "{0}-ийн фэн хуудас руу буцах"
   },
   "m1e52ac45ca86": {
     "ja": "ファン認証3ステップ中3、結果",
@@ -103,8 +103,8 @@ export const messages = {
     "th": "การยืนยันแฟน ขั้นตอนที่ 3 จาก 3 ผลลัพธ์",
     "pt": "Verificação de fã, etapa 3 de 3: resultado",
     "fr": "Vérification de fan, étape 3 sur 3 : résultat",
-    ru: "Подтверждение статуса фаната, шаг 3 из 3, результат"
-
+    ru: "Подтверждение статуса фаната, шаг 3 из 3, результат",
+    "mn": "Фэн баталгаажуулалт 3-р алхамын 3, үр дүн"
   },
   "ma58415f99cf0": {
     "ja": "ファン認証・3 / 3",
@@ -116,8 +116,8 @@ export const messages = {
     "th": "การยืนยันแฟน · 3 / 3",
     "pt": "Verificação de fã · 3 / 3",
     "fr": "Vérification de fan · 3 / 3",
-    ru: "Подтверждение статуса фаната · 3 / 3"
-
+    ru: "Подтверждение статуса фаната · 3 / 3",
+    "mn": "Фэн баталгаажуулалт · 3 / 3"
   },
   "m7309a3343f60": {
     "ja": "{0}のファン認証が完了しました",
@@ -129,8 +129,8 @@ export const messages = {
     "th": "ยืนยันแฟนของ {0} สำเร็จ",
     "pt": "Verificação de fã de {0} concluída",
     "fr": "Vérification de fan de {0} terminée",
-    ru: "Статус фаната {0} подтверждён"
-
+    ru: "Статус фаната {0} подтверждён",
+    "mn": "{0} фэн баталгаажуулалт дууслаа"
   },
   "m64a6dd7c2df4": {
     "ja": "あと少しです。もう一度挑戦しますか？",
@@ -142,8 +142,8 @@ export const messages = {
     "th": "อีกนิดเดียว พร้อมลองอีกครั้งไหม",
     "pt": "Quase lá. Quer tentar novamente?",
     "fr": "Vous y êtes presque. Prêt à réessayer ?",
-    ru: "Почти готово. Готовы попробовать ещё раз?"
-
+    ru: "Почти готово. Готовы попробовать ещё раз?",
+    "mn": "Бараг боллоо. Дахин оролдоход бэлэн үү?"
   },
   "mba4184321d42": {
     "ja": "3問中{0}問正解しました。",
@@ -155,8 +155,8 @@ export const messages = {
     "th": "คุณตอบถูก {0} จาก 3 ข้อ",
     "pt": "Você acertou {0} de 3 perguntas.",
     "fr": "Vous avez répondu correctement à {0} questions sur 3.",
-    ru: "Вы правильно ответили на 3 вопроса {0} ."
-
+    ru: "Вы правильно ответили на 3 вопроса {0} .",
+    "mn": "Та 3 асуултын {0}-д зөв хариулсан."
   },
   "mbe6cbd7da6d2": {
     "ja": "最初のスタンプとファンスコアがPassportに記録されました。",
@@ -168,8 +168,8 @@ export const messages = {
     "th": "ตราประทับ แรกและคะแนนแฟนของคุณได้รับการบันทึกใน Passport แล้ว",
     "pt": "Seu primeiro carimbo e sua pontuação de fã foram registrados no Passport.",
     "fr": "Votre premier tampon et votre score de fan sont enregistrés dans votre Passport.",
-    ru: "Ваш первый Stamp и счет фаната записываются в ваш Passport."
-
+    ru: "Ваш первый Stamp и счет фаната записываются в ваш Passport.",
+    "mn": "Таны анхны Тамга болон фэн оноо паспортод бүртгэгдлээ."
   },
   "m435164225d85": {
     "ja": "ファン認証の特典",
@@ -181,8 +181,8 @@ export const messages = {
     "th": "รางวัลการยืนยันแฟน",
     "pt": "Recompensas da verificação de fã",
     "fr": "Récompenses de vérification de fan",
-    ru: "Награды за подтверждение подписки"
-
+    ru: "Награды за подтверждение подписки",
+    "mn": "Фэн баталгаажуулалтын шагнал"
   },
   "m865e6df46a12": {
     "ja": "ファンスコア +1",
@@ -194,8 +194,8 @@ export const messages = {
     "th": "คะแนนแฟน +1",
     "pt": "Pontuação de fã +1",
     "fr": "Score de fan +1",
-    ru: "Рейтинг фанатов +1"
-
+    ru: "Рейтинг фанатов +1",
+    "mn": "Фэн оноо +1"
   },
   "mf2435aa22e21": {
     "ja": "Passportを開く",
@@ -207,8 +207,8 @@ export const messages = {
     "th": "เปิด Passport",
     "pt": "Abrir Passport",
     "fr": "Ouvrir le Passport",
-    ru: "Открыть Passport"
-
+    ru: "Открыть Passport",
+    "mn": "Паспорт нээх"
   },
   "m271b633fd758": {
     "ja": "正解と解説は公開されません。新しい問題でもう一度挑戦できます。",
@@ -220,8 +220,8 @@ export const messages = {
     "th": "จะไม่แสดงคำตอบและคำอธิบาย คุณลองใหม่ด้วยคำถามชุดใหม่ได้",
     "pt": "As respostas e explicações não são exibidas. Você pode tentar novamente com novas perguntas.",
     "fr": "Les réponses et les explications ne sont pas affichées. Vous pouvez réessayer avec de nouvelles questions.",
-    ru: "Ответы и пояснения не отображаются. Вы можете попробовать задать новые вопросы."
-
+    ru: "Ответы и пояснения не отображаются. Вы можете попробовать задать новые вопросы.",
+    "mn": "Хариулт болон тайлбарыг харуулдаггүй. Шинэ асуултаар дахин оролдож болно."
   },
   "m6430ea54c906": {
     "ja": "新しい問題を準備中",
@@ -233,8 +233,8 @@ export const messages = {
     "th": "กำลังเตรียมคำถามใหม่",
     "pt": "Preparando novas perguntas",
     "fr": "Préparation de nouvelles questions",
-    ru: "Подготовка новых вопросов"
-
+    ru: "Подготовка новых вопросов",
+    "mn": "Шинэ асуултуудыг бэлтгэж байна"
   },
   "m861f856e5057": {
     "ja": "もう一度挑戦",
@@ -246,8 +246,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "maa353a7ee424": {
     "ja": "3回連続で失敗すると、1分後にもう一度挑戦できます。",
@@ -259,8 +259,8 @@ export const messages = {
     "th": "หากไม่ผ่านติดต่อกัน 3 ครั้ง คุณจะลองใหม่ได้ในอีก 1 นาที",
     "pt": "Após 3 tentativas seguidas sem sucesso, você poderá tentar novamente em 1 minuto.",
     "fr": "Après 3 échecs consécutifs, vous pourrez réessayer dans 1 minute.",
-    ru: "После 3 неудачных попыток подряд вы можете попробовать снова через 1 минуту."
-
+    ru: "После 3 неудачных попыток подряд вы можете попробовать снова через 1 минуту.",
+    "mn": "Дараалан 3 удаа бүтэлгүйтвэл 1 минутын дараа дахин оролдож болно."
   },
   "md107c8ae9c74": {
     "ja": "3回連続で失敗しました。サーバー時刻を基準に1分後にもう一度お試しください。",
@@ -272,8 +272,8 @@ export const messages = {
     "th": "คุณไม่ผ่านติดต่อกัน 3 ครั้ง โปรดลองอีกครั้งใน 1 นาทีตามเวลาของเซิร์ฟเวอร์",
     "pt": "Você teve 3 tentativas seguidas sem sucesso. Tente novamente em 1 minuto, de acordo com o horário do servidor.",
     "fr": "Vous avez échoué 3 fois de suite. Réessayez dans 1 minute selon l’heure du serveur.",
-    ru: "У вас произошло 3 последовательных сбоя. Пожалуйста, повторите попытку через 1 минуту (по серверному времени)."
-
+    ru: "У вас произошло 3 последовательных сбоя. Пожалуйста, повторите попытку через 1 минуту (по серверному времени).",
+    "mn": "Та дараалан 3 удаа бүтэлгүйтсэн. Серверийн цагаар 1 минутын дараа дахин оролдоно уу."
   },
   "m0ab5459e8f55": {
     "ja": "新しいクイズを開始できませんでした。しばらくしてからもう一度お試しください。",
@@ -285,8 +285,8 @@ export const messages = {
     "th": "ไม่สามารถเริ่มแบบทดสอบใหม่ได้ โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Não foi possível iniciar um novo quiz. Tente novamente em instantes.",
     "fr": "Impossible de lancer un nouveau quiz. Réessayez dans un instant.",
-    ru: "Не удалось начать новый тест. Пожалуйста, попробуйте еще раз через минуту."
-
+    ru: "Не удалось начать новый тест. Пожалуйста, попробуйте еще раз через минуту.",
+    "mn": "Шинэ тестийг эхлүүлж чадсангүй. Түр хүлээгээд дахин оролдоно уу."
   },
   "mc1c6ac93782f": {
     "ja": "クイズ結果を読み込んでいます",
@@ -298,8 +298,8 @@ export const messages = {
     "th": "กำลังโหลดผลแบบทดสอบ",
     "pt": "Carregando o resultado do quiz",
     "fr": "Chargement du résultat du quiz",
-    ru: "Загрузка результатов викторины"
-
+    ru: "Загрузка результатов викторины",
+    "mn": "Тестийн үр дүнг ачаалж байна"
   },
   "m8829e734e0e6": {
     "ja": "ファン認証スタンプ",
@@ -311,7 +311,7 @@ export const messages = {
     "th": "ตราประทับ การยืนยันแฟน",
     "pt": "Carimbo de verificação de fã",
     "fr": "Tampon de vérification de fan",
-    ru: "Stamp за подтверждение статуса фаната"
-
+    ru: "Stamp за подтверждение статуса фаната",
+    "mn": "Фэн баталгаажуулалтын Тамга"
   }
 } satisfies Record<string, TranslatedMessage>;

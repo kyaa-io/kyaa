@@ -49,6 +49,44 @@ describe("ProofReviewPanel", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("No stamp could be issued"));
   });
 
+  it("shows the suggested kind and fills the wrong-kind reason that names where to submit again", async () => {
+    const request = setup((url) => url.includes("proof-submissions") && !url.includes("/review")
+      ? { ok: true, status: 200, data: { submissions: [{ ...row, proofType: "membership", duplicateOf: [], suggestedKind: "share", applicantLocale: "en" }] } } : null);
+    expect((await screen.findByText(/Suggested kind: Social share proof/))).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Common reasons"), { target: { value: "wrongKind" } });
+    const reason = (screen.getAllByLabelText("Reason")[0] as HTMLTextAreaElement).value;
+    expect(reason).toContain("“Social share proof”, not “Membership”");
+    expect(reason).toContain("you submit the post address");
+    fireEvent.click(screen.getByRole("button", { name: "Reject" }));
+    await waitFor(() => expect(request).toHaveBeenCalledWith(`/api/admin/proof-submissions/${id}/review`, "POST", { expectedRevision: 2, decision: "rejected", reason }));
+  });
+
+  it("writes the reason in Korean for a Korean member even on the English admin screen", async () => {
+    setup((url) => url.includes("proof-submissions") && !url.includes("/review")
+      ? { ok: true, status: 200, data: { submissions: [{ ...row, proofType: "membership", duplicateOf: [], suggestedKind: "share", applicantLocale: "ko" }] } } : null);
+    await screen.findByText(/Suggested kind/);
+    fireEvent.change(screen.getByLabelText("Common reasons"), { target: { value: "wrongKind" } });
+    const reason = (screen.getAllByLabelText("Reason")[0] as HTMLTextAreaElement).value;
+    expect(reason).toContain("고르신 ‘멤버십’이 아니라 ‘SNS 공유 인증’");
+    expect(reason).toContain("게시물 주소로 내요");
+  });
+
+  it.each([["ko", "KO"], ["en", "EN"], ["fr", "FR → EN"], [null, "KO"]])("tags a row of a %s member with %s so a reviewer knows the language of the preset reasons", async (applicantLocale, tag) => {
+    setup((url) => url.includes("proof-submissions") && !url.includes("/review")
+      ? { ok: true, status: 200, data: { submissions: [{ ...row, duplicateOf: [], suggestedKind: null, applicantLocale }] } } : null);
+    await screen.findByText("Ticket");
+    expect(document.querySelector("[data-applicant-locale]")!.textContent).toBe(tag);
+  });
+
+  it("shows no suggestion when the kind fits, and a kind-free reason when none is known", async () => {
+    setup((url) => url.includes("proof-submissions") && !url.includes("/review")
+      ? { ok: true, status: 200, data: { submissions: [{ ...row, duplicateOf: [], suggestedKind: null, applicantLocale: "fr" }] } } : null);
+    await screen.findByText("Ticket");
+    expect(screen.queryByText(/Suggested kind/)).toBeNull();
+    fireEvent.change(screen.getByLabelText("Common reasons"), { target: { value: "wrongKind" } });
+    expect((screen.getAllByLabelText("Reason")[0] as HTMLTextAreaElement).value).toContain("different kind than “Ticket”");
+  });
+
   it("shows whether a sanction revoked the title, even on an already void stamp", async () => {
     const id = "99999999-9999-4999-8999-999999999999";
     const result = { replayed: false, pointCorrection: "none", jjinfanRevoked: true };

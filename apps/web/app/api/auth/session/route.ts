@@ -66,6 +66,7 @@ export async function POST(request: Request): Promise<Response> {
       console.error("[auth/session] synchronization failed", {
         name: logError.name,
         code: logError.code,
+        ...(logError.reason ? { reason: logError.reason } : {}),
       });
     } catch {
       // Logging must not replace the authentication response.

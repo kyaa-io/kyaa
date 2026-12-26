@@ -6,7 +6,7 @@ import { messages as localizedMessages } from "@/i18n/catalogs/features__quiz__u
 import { messages as certificationPanelMessages } from "@/i18n/catalogs/features__certification__ui__certification-panel";
 import { messages as quizResultMessages } from "@/i18n/catalogs/features__quiz__ui__quiz-result-screen";
 import { messages as passportScreenMessages } from "@/i18n/catalogs/features__passport__ui__passport-screens";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { creatorHomeHref } from "@/features/creator/domain/creator-navigation";
 import { useOwnedFanResource } from "@/components/fan-ui/use-owned-fan-resource";
 import { mySummaryPath, mySummarySchema } from "@/features/my/domain/my-summary";
@@ -80,7 +80,40 @@ const copy = {
     verified: (name: string) => `${name} 팬 인증 완료`,
     openPassport: "패스포트 보기",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    sessionExpired: localizedMessages.m8583f735760a[translationLocale],
+    unavailable: localizedMessages.m85e00c143995[translationLocale],
+    loadError: localizedMessages.m465be069c2b9[translationLocale],
+    loadingAria: localizedMessages.m15d50361234f[translationLocale],
+    loading: localizedMessages.m2b3d0f29e8cf[translationLocale],
+    errorTitle: localizedMessages.mcd6720ec3242[translationLocale],
+    retry: localizedMessages.m8846c9245a30[translationLocale],
+    unavailableTitle: localizedMessages.m7dca46965504[translationLocale],
+    unavailableBody: (name: string) => translate(translationLocale, localizedMessages.m523e7646bd59, "Come back when a new {0} fan verification opens.", [name]),
+    fanPage: (name: string) => translate(translationLocale, localizedMessages.m087490a6b525, "Back to {0} fan page", [name]),
+    listBack: certificationPanelMessages.m5acaed52a19a[translationLocale],
+    eyebrow: localizedMessages.m2ba7ff4d7753[translationLocale],
+    title: (name: string) => translate(translationLocale, localizedMessages.m2342b08e5b5b, "See how well you know\n{0}.", [name]),
+    
+    questionCount: (count: number) => translate(translationLocale, localizedMessages.mbbfb2a916e4d, "{0} questions", [count]),
+    passThreshold: (count: number) => translate(translationLocale, localizedMessages.mc9041df7d4b2, "At least {0} correct", [count]),
+    passThresholdTail: localizedMessages.md55660c432ca[translationLocale],
+    
+    authChecking: localizedMessages.mfa2e863970e4[translationLocale],
+    profileChecking: localizedMessages.m882f9ba49057[translationLocale],
+    profileError: localizedMessages.m1db38cfc9edf[translationLocale],
+    profileAuthError: localizedMessages.m1db38cfc9edf[translationLocale],
+    profileNetworkError: localizedMessages.m1db38cfc9edf[translationLocale],
+    profileServerError: localizedMessages.m1db38cfc9edf[translationLocale],
+    close: localizedMessages.m20b3a9bcb62c[translationLocale],
+    starting: localizedMessages.mbbde83d340ee[translationLocale],
+    cooldown: localizedMessages.m3cbe55588a43[translationLocale],
+    start: localizedMessages.mb8716a66fc57[translationLocale],
+    login: localizedMessages.m1fccdbe4af58[translationLocale],
+    
+    verified: (name: string) => translate(translationLocale, quizResultMessages.m7309a3343f60, "{0} fan verification complete", [name]),
+    openPassport: passportScreenMessages.mfc76989a61b9[translationLocale],
+  })); },
   en: {
     sessionExpired: "Your login expired. Log in again to continue.",
     unavailable: "This fan verification quiz is not available right now.",

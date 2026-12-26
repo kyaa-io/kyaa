@@ -100,7 +100,8 @@ test('fails on changed noindex, canonical, blocked/corrupt image or public priva
 });
 
 test('requires every representative public type/language and validates fallback', async () => {
-  for(const kind of paths.filter(path=>path!=='/live/public-event')){
+  const optional=['/live/public-event','/c/elina/raffles','/c/elina/raffles/fff318a6-24c7-4012-8290-3494a55e287c'];
+  for(const kind of paths.filter(path=>!optional.includes(path))){
     const f=fixture();
     await assert.rejects(()=>verifySearchHealth({transport:(url,opts)=>new URL(url).pathname==='/sitemap.xml'?new Response(`<urlset>${urls.filter(u=>new URL(u).pathname!==kind).map(u=>`<loc>${u}</loc>`).join('')}</urlset>`):f.transport(url,opts)}));
   }
@@ -115,4 +116,15 @@ test('checks a LIVE page only while the sitemap offers one', async () => {
   assert.deepEqual(report.pages.filter(page=>page.kind.startsWith('live:')), []);
   assert.equal(report.pages.filter(page=>page.kind.startsWith('liveindex:')).length, 2);
   await assert.rejects(()=>without(u=>u!==`${base}/live/public-event?locale=en`), /SITEMAP_LIVE_LOCALE_MISMATCH_en/);
+});
+
+test('checks a creator gift list and gift page only while the sitemap offers one', async () => {
+  const without = (keep) => { const f=fixture(); return verifySearchHealth({transport:(url,opts)=>new URL(url).pathname==='/sitemap.xml'?new Response(`<urlset>${urls.filter(keep).map(u=>`<loc>${u}</loc>`).join('')}</urlset>`):f.transport(url,opts)}); };
+  const report = await without(u=>!/^\/c\//.test(new URL(u).pathname));
+  assert.equal(report.ok, true);
+  assert.deepEqual(report.pages.filter(page=>/^(?:raffles|gift):/.test(page.kind)), []);
+  assert.deepEqual(report.pages.filter(page=>page.kind==='gift:ja-fallback'), []);
+  assert.equal(report.pages.filter(page=>page.kind.startsWith('creator:')).length>=2, true);
+  await assert.rejects(()=>without(u=>u!==`${base}/c/elina/raffles?locale=en`), /SITEMAP_RAFFLES_LOCALE_MISMATCH_en/);
+  await assert.rejects(()=>without(u=>!/\/raffles\/fff318a6/.test(u)||u.includes('locale=ko')), /SITEMAP_GIFT_LOCALE_MISMATCH_en/);
 });

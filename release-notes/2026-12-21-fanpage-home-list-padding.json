@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "팬페이지 홈의 '팬들의 이야기' 목록에서 글 제목과 사진이 카드 왼쪽 테두리에 붙어 보이던 것을 바로잡았어요.",
+    "이제 게시판 목록처럼 카드 양옆에 여백을 두고 보여요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/elina",
+  "images": [
+    "release-notes/images/2026-12-21-fanpage-home-list-padding-after-390.png",
+    "release-notes/images/2026-12-21-fanpage-home-list-padding-after-1440.png"
+  ]
+}

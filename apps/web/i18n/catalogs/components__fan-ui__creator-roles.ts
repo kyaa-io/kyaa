@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ดูตามหมวดหมู่",
     "pt": "Explorar por categoria",
     "fr": "Parcourir par catégorie",
-    ru: "Просмотр по ролям"
-
+    ru: "Просмотр по ролям",
+    "mn": "Үүргээр үзэх"
   },
   "mc53f55277fa2": {
     "ja": "自分の推し",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "คนโปรดของฉัน",
     "pt": "Meus favoritos",
     "fr": "Mes favoris",
-    ru: "Мои любимые"
-
+    ru: "Мои любимые",
+    "mn": "Миний дуртай хүмүүс"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

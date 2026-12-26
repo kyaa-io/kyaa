@@ -11,8 +11,8 @@ export const messages = {
     "th": "คุณยังไม่ได้เข้าร่วม แสดงความคิดเห็นให้กำลังใจในช่วงกิจกรรมเพื่อเข้าร่วมโดยอัตโนมัติ โดยไม่ใช้ตั๋ว",
     "pt": "Você ainda não participou. Publique um comentário de apoio durante o evento para participar automaticamente. Nenhum bilhete é usado.",
     "fr": "Vous ne participez pas encore. Publiez un encouragement pendant l’événement pour participer automatiquement. Aucun ticket n’est utilisé.",
-    ru: "Вы ещё не участвовали. Оставьте приветствие во время мероприятия, чтобы принять участие автоматически. Билеты не используются."
-
+    ru: "Вы ещё не участвовали. Оставьте приветствие во время мероприятия, чтобы принять участие автоматически. Билеты не используются.",
+    "mn": "Та хараахан оролцоогүй байна. Арга хэмжээний үеэр дэмжлэгийн бичвэр нийтэлбэл автоматаар оролцоно. Тасалбар ашиглагдахгүй."
   },
   "mfd1c986a1f91": {
     "ja": "賞品のお届けをお待ちください",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "กำลังรอรับรางวัล",
     "pt": "Aguardando a entrega do prêmio",
     "fr": "En attente de remise du lot",
-    ru: "Ожидание доставки приза"
-
+    ru: "Ожидание доставки приза",
+    "mn": "Шагнал хүргэхийг хүлээж байна"
   },
   "m873b60b9d827": {
     "ja": "当選が確認されました。賞品のお受け取り方法は別途ご案内します。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "คุณได้รับรางวัลแล้ว เราจะแจ้งวิธีรับรางวัลให้ทราบแยกต่างหาก",
     "pt": "Você ganhou. As instruções de entrega serão enviadas separadamente.",
     "fr": "Vous avez gagné. Les modalités de remise seront communiquées séparément.",
-    ru: "Вы выиграли. Инструкции по доставке будут предоставлены отдельно."
-
+    ru: "Вы выиграли. Инструкции по доставке будут предоставлены отдельно.",
+    "mn": "Та хожлоо. Хүргэлтийн зааврыг тусад нь өгнө."
   },
   "md86ef743b301": {
     "ja": "自分の抽選結果",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "ผลการจับรางวัลของฉัน",
     "pt": "Meu resultado do sorteio",
     "fr": "Mon résultat du tirage au sort",
-    ru: "Результаты моей лотереи"
-
+    ru: "Результаты моей лотереи",
+    "mn": "Миний сугалааны үр дүн"
   },
   "md5eaec3a2772": {
     "ja": "抽選結果を確認しています。",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "กำลังตรวจสอบผลการจับรางวัลของคุณ",
     "pt": "Verificando seu resultado do sorteio.",
     "fr": "Vérification de votre résultat.",
-    ru: "Проверяем результаты розыгрыша."
-
+    ru: "Проверяем результаты розыгрыша.",
+    "mn": "Таны сугалааны үр дүнг шалгаж байна."
   },
   "m6dcc8e3ac2be": {
     "ja": "抽選結果を読み込めませんでした。",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "ไม่สามารถโหลดผลการจับรางวัลของคุณได้",
     "pt": "Não foi possível carregar seu resultado do sorteio.",
     "fr": "Impossible de charger votre résultat.",
-    ru: "Не удалось загрузить результаты вашего розыгрыша."
-
+    ru: "Не удалось загрузить результаты вашего розыгрыша.",
+    "mn": "Таны сугалааны үр дүнг ачаалж чадсангүй."
   },
   "mb117c8e03878": {
     "ja": "もう一度確認してください。照会に失敗しても、選外になったとは限りません。",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "โปรดลองตรวจสอบอีกครั้ง การส่งคำขอล้มเหลวไม่ได้หมายความว่าคุณไม่ได้รับเลือก",
     "pt": "Tente verificar novamente. Uma solicitação que falhou não significa que você não foi selecionado.",
     "fr": "Réessayez. L’échec d’une requête ne signifie pas que vous n’avez pas été sélectionné.",
-    ru: "Попробуйте проверить еще раз. Неудачная заявка не означает, что вас не выбрали."
-
+    ru: "Попробуйте проверить еще раз. Неудачная заявка не означает, что вас не выбрали.",
+    "mn": "Дахин шалгаж үзнэ үү. Хүсэлт амжилтгүй болсон нь таныг сонгогдоогүй гэсэн үг биш."
   },
   "mf8d73fa87a5d": {
     "ja": "もう一度確認",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "ตรวจสอบอีกครั้ง",
     "pt": "Verificar novamente",
     "fr": "Vérifier à nouveau",
-    ru: "Проверьте еще раз."
-
+    ru: "Проверьте еще раз.",
+    "mn": "Дахин шалгах"
   },
   "m5df388dceb96": {
     "ja": "ログインして抽選結果を確認",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อตรวจสอบผลการจับรางวัลของฉัน",
     "pt": "Entrar para verificar meu resultado do sorteio",
     "fr": "Se connecter pour vérifier mon résultat",
-    ru: "Войдите в систему, чтобы проверить результаты моей лотереи."
-
+    ru: "Войдите в систему, чтобы проверить результаты моей лотереи.",
+    "mn": "Сугалааны үр дүнгээ шалгахын тулд нэвтрэх"
   },
   "m817af555e951": {
     "ja": "応募履歴がありません",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "ไม่พบรายการเข้าร่วม",
     "pt": "Nenhuma participação encontrada",
     "fr": "Aucune participation trouvée",
-    ru: "Запись не найдена"
-
+    ru: "Запись не найдена",
+    "mn": "Оролцоо олдсонгүй"
   },
   "m9e5526ebfeaf": {
     "ja": "この特典には応募券を使用していません。",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "คุณไม่ได้ใช้ตั๋วจับรางวัลสำหรับสิทธิประโยชน์นี้",
     "pt": "Você não usou nenhum bilhete de sorteio para este benefício.",
     "fr": "Vous n’avez utilisé aucun ticket de tirage pour cet avantage.",
-    ru: "Для получения этой льготы вы не использовали лотерейные билеты."
-
+    ru: "Для получения этой льготы вы не использовали лотерейные билеты.",
+    "mn": "Та энэ урамшуулалд сугалааны тасалбар ашиглаагүй."
   },
   "mff0c400d7d7e": {
     "ja": "結果発表を待っています",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "กำลังรอผล",
     "pt": "Aguardando o resultado",
     "fr": "En attente du résultat",
-    ru: "Ожидание результата"
-
+    ru: "Ожидание результата",
+    "mn": "Үр дүнг хүлээж байна"
   },
   "m80bd0d5d0358": {
     "ja": "発表されるまで当選結果は公開されません。",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "ผลของคุณจะยังเป็นส่วนตัวจนกว่าจะประกาศผล",
     "pt": "Seu resultado permanece privado até a publicação do anúncio.",
     "fr": "Votre résultat reste privé jusqu’à la publication de l’annonce.",
-    ru: "Ваш результат останется конфиденциальным до публикации объявления."
-
+    ru: "Ваш результат останется конфиденциальным до публикации объявления.",
+    "mn": "Зарлал нийтлэгдтэл таны үр дүн нууц хэвээр байна."
   },
   "m1504f00753a1": {
     "ja": "今回は選外でした",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "ครั้งนี้คุณไม่ได้รับเลือก",
     "pt": "Você não foi selecionado desta vez",
     "fr": "Vous n’avez pas été sélectionné cette fois-ci",
-    ru: "В этот раз вас не выбрали."
-
+    ru: "В этот раз вас не выбрали.",
+    "mn": "Энэ удаа та сонгогдсонгүй"
   },
   "m7e1c4b56ff6a": {
     "ja": "ほかの抽選もご覧ください。",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "คุณสามารถดูรายการจับรางวัลอื่นได้",
     "pt": "Você pode conhecer outros sorteios.",
     "fr": "Vous pouvez découvrir d’autres tirages.",
-    ru: "Вы можете ознакомиться с другими розыгрышами."
-
+    ru: "Вы можете ознакомиться с другими розыгрышами.",
+    "mn": "Бусад сугалааг үзэж болно."
   },
   "m8fadaedbf181": {
     "ja": "当選しました",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "คุณได้รับรางวัล",
     "pt": "Você ganhou",
     "fr": "Vous avez gagné",
-    ru: "Ты победил"
-
+    ru: "Ты победил",
+    "mn": "Та хожлоо"
   },
   "m29ab5098a2d6": {
     "ja": "この抽選は中止されました",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "รายการจับรางวัลนี้ถูกยกเลิก",
     "pt": "Este sorteio foi cancelado",
     "fr": "Ce tirage au sort a été annulé",
-    ru: "Этот розыгрыш был отменен."
-
+    ru: "Этот розыгрыш был отменен.",
+    "mn": "Энэ сугалаа цуцлагдсан"
   },
   "mc964489f93d6": {
     "ja": "中止と応募券の取り扱いについては、特典の詳細を確認してください。",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "ตรวจสอบรายละเอียดสิทธิประโยชน์เพื่อดูข้อมูลการยกเลิกและตั๋วจับรางวัล",
     "pt": "Consulte os detalhes do benefício para ver informações sobre o cancelamento e os bilhetes de sorteio.",
     "fr": "Consultez les détails de l’avantage pour obtenir les informations sur l’annulation et les tickets.",
-    ru: "Проверьте подробную информацию о льготах, включая сведения об отмене и билетах на розыгрыш."
-
+    ru: "Проверьте подробную информацию о льготах, включая сведения об отмене и билетах на розыгрыш.",
+    "mn": "Цуцлалт болон сугалааны тасалбарын мэдээллийг урамшууллын дэлгэрэнгүйгээс шалгана уу."
   },
   "me7b4a5b1bf9c": {
     "ja": "使用した応募券",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "ตั๋วจับรางวัลที่ใช้",
     "pt": "Bilhetes de sorteio usados",
     "fr": "Tickets de tirage utilisés",
-    ru: "Использованы лотерейные билеты"
-
+    ru: "Использованы лотерейные билеты",
+    "mn": "Ашигласан сугалааны тасалбар"
   },
   "mda20fad6a6ae": {
     "ja": "応募締切",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "ปิดรับรายการแล้ว",
     "pt": "Inscrições encerradas",
     "fr": "Participations closes",
-    ru: "Приём заявок закрыт."
-
+    ru: "Приём заявок закрыт.",
+    "mn": "Оролцоо хаагдсан"
   },
   "m318bb6e96024": {
     "ja": "結果発表",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "ประกาศผลแล้ว",
     "pt": "Resultado publicado",
     "fr": "Résultat publié",
-    ru: "Результаты опубликованы"
-
+    ru: "Результаты опубликованы",
+    "mn": "Үр дүн нийтлэгдсэн"
   },
   "ma318e792d9c2": {
     "ja": "受取情報の提出期限",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "กำหนดส่งข้อมูลผู้รับ",
     "pt": "Prazo dos dados do destinatário",
     "fr": "Date limite des coordonnées du destinataire",
-    ru: "Необходимо предоставить данные получателя."
-
+    ru: "Необходимо предоставить данные получателя.",
+    "mn": "Хүлээн авагчийн мэдээлэл өгөх хугацаа"
   },
   "me5f964e3894f": {
     "ja": "受取情報を入力",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "กรอกข้อมูลผู้รับ",
     "pt": "Inserir dados do destinatário",
     "fr": "Saisir les coordonnées du destinataire",
-    ru: "Введите данные получателя"
-
+    ru: "Введите данные получателя",
+    "mn": "Хүлээн авагчийн мэдээллээ оруулах"
   },
   "mb8940b867153": {
     "ja": "受取情報を確認",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "ตรวจสอบข้อมูลผู้รับ",
     "pt": "Revisar dados do destinatário",
     "fr": "Vérifier les coordonnées du destinataire",
-    ru: "Проверьте данные получателя"
-
+    ru: "Проверьте данные получателя",
+    "mn": "Хүлээн авагчийн мэдээллээ шалгах"
   },
   "mf4c87c1edc4b": {
     "ja": "受取方法を見る",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "ดูคำแนะนำการรับของรางวัล",
     "pt": "Ver instruções de retirada",
     "fr": "Voir les instructions de retrait",
-    ru: "Посмотреть инструкции по получению заказа"
-
+    ru: "Посмотреть инструкции по получению заказа",
+    "mn": "Авах зааврыг үзэх"
   },
   "m01b7f449da23": {
     "ja": "ほかの抽選を見る",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "ดูรายการจับรางวัลอื่น",
     "pt": "Ver outros sorteios",
     "fr": "Voir d’autres tirages",
-    ru: "Посмотреть другие розыгрыши"
-
+    ru: "Посмотреть другие розыгрыши",
+    "mn": "Бусад сугалааг үзэх"
   },
   "m800ffc240382": {
     "ja": "受取情報を受け付けました",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "ได้รับข้อมูลผู้รับของคุณแล้ว",
     "pt": "Seus dados de destinatário foram recebidos",
     "fr": "Les coordonnées du destinataire ont été reçues",
-    ru: "Данные получателя получены."
-
+    ru: "Данные получателя получены.",
+    "mn": "Таны хүлээн авагчийн мэдээллийг хүлээн авлаа"
   },
   "ma659c402cd34": {
     "ja": "入力内容を確認し、次の案内をお待ちください。",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "ตรวจสอบข้อมูลของคุณและรอการอัปเดตครั้งถัดไป",
     "pt": "Confira seus dados e aguarde a próxima atualização.",
     "fr": "Vérifiez vos coordonnées et attendez la prochaine mise à jour.",
-    ru: "Проверьте свои данные и дождитесь следующего обновления."
-
+    ru: "Проверьте свои данные и дождитесь следующего обновления.",
+    "mn": "Мэдээллээ шалгаад дараагийн шинэчлэлийг хүлээнэ үү."
   },
   "m3e4dfc261850": {
     "ja": "発送を準備しています",
@@ -375,8 +375,8 @@ export const messages = {
     "th": "กำลังเตรียมจัดส่ง",
     "pt": "Preparando seu envio",
     "fr": "Préparation de votre envoi",
-    ru: "Подготовка вашей отправки"
-
+    ru: "Подготовка вашей отправки",
+    "mn": "Таны шагналыг хүргэхэд бэлтгэж байна"
   },
   "me699ed27e092": {
     "ja": "配送中です",
@@ -388,8 +388,8 @@ export const messages = {
     "th": "ของรางวัลของคุณอยู่ระหว่างขนส่ง",
     "pt": "Seu prêmio está em trânsito",
     "fr": "Votre prix est en transit",
-    ru: "Ваш приз в пути."
-
+    ru: "Ваш приз в пути.",
+    "mn": "Таны шагнал замдаа явж байна"
   },
   "m1b5e8a723792": {
     "ja": "配達が完了しました",
@@ -401,8 +401,8 @@ export const messages = {
     "th": "จัดส่งของรางวัลของคุณแล้ว",
     "pt": "Seu prêmio foi entregue",
     "fr": "Votre prix a été livré",
-    ru: "Ваш приз доставлен."
-
+    ru: "Ваш приз доставлен.",
+    "mn": "Таны шагнал хүргэгдлээ"
   },
   "m11304f801535": {
     "ja": "現地で受け取れます",
@@ -414,8 +414,8 @@ export const messages = {
     "th": "ของรางวัลของคุณพร้อมให้รับแล้ว",
     "pt": "Seu prêmio está pronto para retirada",
     "fr": "Votre prix est prêt à être retiré",
-    ru: "Ваш приз готов к выдаче."
-
+    ru: "Ваш приз готов к выдаче.",
+    "mn": "Таны шагнал авахад бэлэн боллоо"
   },
   "m5f4f2147684f": {
     "ja": "現地受取が完了しました",
@@ -427,8 +427,8 @@ export const messages = {
     "th": "รับของรางวัลเรียบร้อยแล้ว",
     "pt": "Retirada concluída",
     "fr": "Retrait terminé",
-    ru: "Забор груза завершен."
-
+    ru: "Забор груза завершен.",
+    "mn": "Авах үйлдэл дууссан"
   },
   "m91c3a0718b94": {
     "ja": "特典の提供が完了しました",
@@ -440,8 +440,8 @@ export const messages = {
     "th": "จัดส่งของรางวัลของคุณแล้ว",
     "pt": "Seu prêmio foi entregue",
     "fr": "Votre prix a été livré",
-    ru: "Ваш приз доставлен."
-
+    ru: "Ваш приз доставлен.",
+    "mn": "Таны шагнал хүргэгдлээ"
   },
   "m0792a7d4c6d4": {
     "ja": "受取情報の提出期限が過ぎています",
@@ -453,8 +453,8 @@ export const messages = {
     "th": "เลยกำหนดส่งข้อมูลผู้รับแล้ว",
     "pt": "O prazo para informar os dados do destinatário terminou",
     "fr": "La date limite pour fournir les coordonnées du destinataire est dépassée",
-    ru: "Срок предоставления данных получателя истек."
-
+    ru: "Срок предоставления данных получателя истек.",
+    "mn": "Хүлээн авагчийн мэдээлэл өгөх хугацаа дууссан"
   },
   "m28c4623b6580": {
     "ja": "当選履歴は引き続き確認できます。サポートが必要な場合はkyaaにお問い合わせください。",
@@ -466,8 +466,8 @@ export const messages = {
     "th": "ประวัติการได้รับรางวัลของคุณยังคงอยู่ หากต้องการความช่วยเหลือ โปรดติดต่อ kyaa",
     "pt": "Seu histórico de prêmios continua disponível. Entre em contato com o kyaa se precisar de ajuda.",
     "fr": "Votre historique de gains reste disponible. Contactez kyaa si vous avez besoin d’aide.",
-    ru: "Ваша история выигрышей по-прежнему доступна. Свяжитесь с kyaa, если вам нужна помощь."
-
+    ru: "Ваша история выигрышей по-прежнему доступна. Свяжитесь с kyaa, если вам нужна помощь.",
+    "mn": "Таны хожсон түүх хэвээр харагдана. Тусламж хэрэгтэй бол kyaa-тай холбогдоно уу."
   },
   "m4210d2f579d4": {
     "ja": "特典の受取期間は終了しました",
@@ -479,8 +479,8 @@ export const messages = {
     "th": "ปิดการรับของรางวัลแล้ว",
     "pt": "O recebimento do prêmio foi encerrado",
     "fr": "Le retrait du prix est clos",
-    ru: "Выдача призов завершена."
-
+    ru: "Выдача призов завершена.",
+    "mn": "Шагнал авах хугацаа дууссан"
   },
   "m221ca2c793ef": {
     "ja": "当選履歴は引き続き確認できます。受取についてはkyaaにお問い合わせください。",
@@ -492,8 +492,8 @@ export const messages = {
     "th": "ประวัติการได้รับรางวัลของคุณยังคงอยู่ หากมีข้อสอบถามเรื่องการรับของรางวัล โปรดติดต่อ kyaa",
     "pt": "Seu histórico de prêmios continua disponível. Entre em contato com o kyaa se tiver dúvidas sobre o recebimento.",
     "fr": "Votre historique de gains reste disponible. Contactez kyaa pour toute question sur le retrait.",
-    ru: "Ваша история выигрышей по-прежнему доступна. По вопросам получения выигрышей обращайтесь по адресу kyaa."
-
+    ru: "Ваша история выигрышей по-прежнему доступна. По вопросам получения выигрышей обращайтесь по адресу kyaa.",
+    "mn": "Таны хожсон түүх хэвээр харагдана. Шагнал авахтай холбоотой асуулт байвал kyaa-тай холбогдоно уу."
   },
   "m5f3408b81704": {
     "ja": "kyaaに問い合わせる",
@@ -505,8 +505,8 @@ export const messages = {
     "th": "ติดต่อ kyaa",
     "pt": "Entrar em contato com o kyaa",
     "fr": "Contacter kyaa",
-    ru: "Контактный телефон kyaa"
-
+    ru: "Контактный телефон kyaa",
+    "mn": "kyaa-тай холбогдох"
   },
   "m48ae48a7d34f": {
     "ja": "受取場所",
@@ -518,8 +518,8 @@ export const messages = {
     "th": "สถานที่รับของรางวัล",
     "pt": "Local de retirada",
     "fr": "Lieu de retrait",
-    ru: "Место встречи"
-
+    ru: "Место встречи",
+    "mn": "Авах газар"
   },
   "m65f31814389b": {
     "ja": "受取可能期限",
@@ -531,8 +531,8 @@ export const messages = {
     "th": "รับได้ถึง",
     "pt": "Retirada disponível até",
     "fr": "Retrait possible jusqu’au",
-    ru: "Возможен самовывоз."
-
+    ru: "Возможен самовывоз.",
+    "mn": "Авах боломжтой хугацаа"
   },
   "m59bab08d3a40": {
     "ja": "配送業者",
@@ -544,8 +544,8 @@ export const messages = {
     "th": "บริษัทขนส่ง",
     "pt": "Transportadora",
     "fr": "Transporteur",
-    ru: "Перевозчик"
-
+    ru: "Перевозчик",
+    "mn": "Хүргэгч"
   },
   "med4aca10125e": {
     "ja": "追跡番号",
@@ -557,7 +557,7 @@ export const messages = {
     "th": "หมายเลขติดตามพัสดุ",
     "pt": "Código de rastreamento",
     "fr": "Numéro de suivi",
-    ru: "Идентификационный номер"
-
+    ru: "Идентификационный номер",
+    "mn": "Хяналтын дугаар"
   }
 } satisfies Record<string, TranslatedMessage>;

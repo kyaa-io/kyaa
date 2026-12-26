@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ได้รับ {0} {1}",
     "pt": "{0} {1} ganhos",
     "fr": "{0} {1} obtenus",
-    ru: "{0} {1} заработан"
-
+    ru: "{0} {1} заработан",
+    "mn": "{0} {1} авсан"
   },
   "ma6f6c98a5da9": {
     "ja": "{0} {1} スタンプ、{2}、{3} {4}獲得",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "ได้รับ {0} {1} ตราประทับ, {2}, {3} {4}",
     "pt": "{0} {1} carimbo, {2}, {3} {4} ganhos",
     "fr": "{0} {1} tampon, {2}, {3} {4} obtenus",
-    ru: "{0} Stamp {1} , {2} , {3} {4} заработано"
-
+    ru: "{0} Stamp {1} , {2} , {3} {4} заработано",
+    "mn": "{0} {1} Тамга, {2}, {3} {4} авсан"
   },
   "mca74f42669ae": {
     "ja": "ファン",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "แฟนคลับ",
     "pt": "FÃ",
     "fr": "FAN",
-    ru: "ФАНАТ"
-
+    ru: "ФАНАТ",
+    "mn": "ФЭН"
   },
   "m045a5cc4ee53": {
     "ja": "{0}件中、最新9件を表示",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "แสดง 9 รายการล่าสุดจาก {0}",
     "pt": "Mostrando os 9 mais recentes de {0}",
     "fr": "Affichage des 9 éléments les plus récents sur {0}",
-    ru: "Отображаются последние 9 записей {0}"
-
+    ru: "Отображаются последние 9 записей {0}",
+    "mn": "{0}-ээс сүүлийн 9-ийг харуулж байна"
   },
   "mbf71b36969f2": {
     "ja": "{0} {1}獲得",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "ได้รับ {0} {1}",
     "pt": "{0} {1} ganhos",
     "fr": "{0} {1} obtenus",
-    ru: "{0} {1} заработан"
-
+    ru: "{0} {1} заработан",
+    "mn": "{0} {1} авсан"
   },
   "ma2e490dda1bc": {
     "ja": "Passport画像を読み込めませんでした。",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "โหลดรูป Passport ไม่ได้",
     "pt": "Não foi possível carregar a imagem do Passport.",
     "fr": "Impossible de charger l’image du Passport.",
-    ru: "Не удалось загрузить изображение Passport."
-
+    ru: "Не удалось загрузить изображение Passport.",
+    "mn": "Паспортын зургийг ачаалж чадсангүй."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

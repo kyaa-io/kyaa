@@ -43,5 +43,17 @@
   "detector": "hangul-leak",
   "keyEquals": "hangul:굿즈",
   "reason": "공통 주요 메뉴 이름 — 모든 언어에서 번역하지 않음(DESIGN.md 공통 주요 메뉴, f000ecc5c, 사용자 결정)"
+ },
+ {
+  "detector": "media-ratio",
+  "lang": "ko",
+  "keyEquals": "edge:age-assets/688f2dd42fb2435f02361a90b9f66319ea2aa0692f7e156b986142e48848c4d8.webp",
+  "reason": "FLENO 광고 배너 원본에 늘인 흔적 없음 — 오른쪽 끝이 민무늬 벽+옷걸이 가로대(감독 12/19 02:35 원본 확인)"
+ },
+ {
+  "detector": "media-ratio",
+  "lang": "en",
+  "keyEquals": "edge:age-assets/03648fb1cf0e90a5d2f28c5995210adfab72c59b49fca2f946f874b852c7eebc.webp",
+  "reason": "FLENO 광고 배너 원본에 늘인 흔적 없음 — 오른쪽 끝이 민무늬 벽+옷걸이 가로대(감독 12/19 02:35 원본 확인)"
  }
 ]

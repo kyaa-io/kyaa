@@ -1,20 +1,24 @@
 import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { additionalLocales, type TranslationLocale } from "./messages";
-import { isPackReady, packLocale, registerPack, splitMessages } from "./pack-registry";
+import { additionalLocales } from "./messages";
+import { isPackReady, packLocale, registerPack, splitMessages, type PackLocale } from "./pack-registry";
 
 // `npm run i18n:packs` rewrites the packs from the catalogs; without it this test checks they are up to date.
 const sources = import.meta.glob("./catalogs/*.ts", { eager: true, query: "?raw", import: "default" }) as Record<string, string>;
 const catalogs = import.meta.glob("./catalogs/*.ts", { eager: true }) as Record<string, { messages?: Record<string, Record<string, string>> }>;
-const locales = Object.keys(additionalLocales((locale) => locale)) as TranslationLocale[];
+// Mongolian comes last: its pack only holds the messages that have a Mongolian text.
+const locales = [...Object.keys(additionalLocales((locale) => locale)), "mn"] as PackLocale[];
 
-function buildPack(locale: TranslationLocale) {
-  const pack: Record<string, Record<string, string>> = {};
+function buildPack(locale: PackLocale) {
+  const pack: Record<string, Record<string, string | undefined>> = {};
   for (const [path, source] of Object.entries(sources)) {
     const id = /splitMessages\("([^"]+)"\)/.exec(source)?.[1];
     if (!id) continue;
     const messages = catalogs[path].messages!;
-    pack[id] = Object.fromEntries(Object.entries(messages).map(([key, translations]) => [key, translations[locale]]));
+    pack[id] = Object.fromEntries(Object.entries(messages).flatMap(([key, translations]) => {
+      const text = (translations as Record<string, string | undefined>)[locale];
+      return text === undefined && locale === "mn" ? [] : [[key, text]];
+    }));
   }
   return pack;
 }
@@ -62,10 +66,17 @@ describe("browser stand-in for a catalog", () => {
     expect(isPackReady("ja")).toBe(true);
   });
 
-  it("needs no pack for Korean, English or Mongolian", () => {
-    for (const locale of ["ko", "en", "mn"] as const) {
+  it("needs no pack for Korean or English, and waits for the Mongolian pack in a browser", () => {
+    for (const locale of ["ko", "en"] as const) {
       expect(packLocale(locale)).toBeNull();
       expect(isPackReady(locale)).toBe(true);
     }
+    expect(packLocale("mn")).toBe("mn");
+    (process as { browser?: boolean }).browser = true;
+    expect(isPackReady("mn")).toBe(false);
+    registerPack("mn", { "demo-mn": { mAbc: "Сайн байна уу" } });
+    expect(splitMessages<Record<string, Record<string, string>>>("demo-mn").mAbc.mn).toBe("Сайн байна уу");
+    expect(isPackReady("mn")).toBe(true);
+    (process as { browser?: boolean }).browser = false;
   });
 });

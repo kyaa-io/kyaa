@@ -3,7 +3,7 @@ import type { CustomOAuthPolicy } from "../../components/privy-custom-oauth-poli
 
 import { PrivyClient } from "@privy-io/node";
 import { createHash } from "node:crypto";
-import { createPrivyTokenVerifier } from "./privy-jwks";
+import { createPrivyTokenVerifier, PrivyTokenRejectedError } from "./privy-jwks";
 import { measurePrivyCall } from "./privy-latency";
 import { FAN_SESSION_BEARER, FAN_SESSION_CLOCK_SKEW_MS, FanSessionRejectedError, fanSessionKey, fanSessionProofExpired, openFanSession, readFanSessionCookie, type FanSession } from "./fan-session-cookie";
 import { PrivyUnavailableError, privyFailureIsTransient } from "./privy-unavailable";
@@ -399,7 +399,11 @@ export function createPrivyNodeAccessVerifier(
   return {
     async resolveFanSession(accessToken) {
       if (accessToken === FAN_SESSION_BEARER || isCognitoToken(accessToken)) throw new Error("A Privy access token is required");
-      const claims = await verifyToken(accessToken);
+      // fan-session-route answers an AuthError by clearing the sealed cookie. A bad Privy token says nothing about that cookie,
+      // so it keeps arriving there as a plain error (401 without touching the cookie), as it did before the token check named it.
+      const claims = await verifyToken(accessToken).catch((error: unknown) => {
+        throw error instanceof PrivyTokenRejectedError ? new Error("Invalid Privy access token", { cause: error }) : error;
+      });
       if (claims.app_id !== appId || !claims.session_id) throw new Error("Privy application mismatch");
       const resolved = await lookUp(claims);
       if (resolved.identity.fanSession) throw new Error("Fresh Privy identity is required");

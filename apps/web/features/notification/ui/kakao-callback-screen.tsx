@@ -4,7 +4,7 @@ import { untypedRouter } from "@/lib/navigation/untyped";
 import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton";
 import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__notification__ui__kakao-callback-screen";
-import { additionalLocales } from "@/i18n/messages";
+import { additionalLocales, mongolianOrEnglish } from "@/i18n/messages";
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
 import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -40,7 +40,18 @@ const copy = {
     retry: "설정에서 다시 연결하기",
     settings: "설정으로 돌아가기",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    loading: localizedMessages.meaf2110d0230[translationLocale],
+    success: localizedMessages.m8554c2a59d56[translationLocale],
+    signed_out: localizedMessages.m954b2401f011[translationLocale],
+    invalid: localizedMessages.mdc23dbcfa116[translationLocale],
+    provider_error: localizedMessages.mbc69584c4e68[translationLocale],
+    token_error: localizedMessages.mdeedf6831397[translationLocale],
+    owner_changed: localizedMessages.mc53df0f7b80b[translationLocale],
+    failed: localizedMessages.m1eb4d5407172[translationLocale],
+    retry: localizedMessages.m748d61c73c2c[translationLocale],
+    settings: localizedMessages.mc4414201dbea[translationLocale],
+  })); },
   en: {
     loading: "Checking your Kakao connection.",
     success: "Kakao is connected.",

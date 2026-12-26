@@ -6,7 +6,7 @@ import { TranslatedText } from "@/features/content-safety/ui/use-automatic-trans
 import { toContentLocale } from "@/i18n/locales";
 import type { AppLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__certification__ui__certification-panel";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { rememberQuizCloseReturn, takeQuizFocusReturn } from "@/features/quiz/domain/quiz-close-return";
 import { getSessionStorage } from "@/features/reliability/client/session-storage";
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
@@ -68,7 +68,28 @@ const copy = {
     startQuiz: "퀴즈 풀기",
     attempt: (value: number) => `${value}회차`,
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    title: localizedMessages.m84776792a6a6[translationLocale],
+    missions: localizedMessages.m5acaed52a19a[translationLocale],
+    all: localizedMessages.mfbe0f0d8b589[translationLocale],
+    history: localizedMessages.m577093b578a3[translationLocale],
+    loading: localizedMessages.m8c73c29c5ef0[translationLocale],
+    error: localizedMessages.mc084de4feb8e[translationLocale],
+    empty: localizedMessages.me8850e1b06b4[translationLocale],
+    historyEmpty: localizedMessages.m08188f574c68[translationLocale],
+    login: localizedMessages.m79fd84b32847[translationLocale],
+    available: localizedMessages.m26877e0405a0[translationLocale],
+    preparing: localizedMessages.me6800ee5bcd0[translationLocale],
+    closed: localizedMessages.m6797acdc4160[translationLocale],
+    pending: localizedMessages.mbaf38767e5fa[translationLocale],
+    approved: localizedMessages.mc01385355806[translationLocale],
+    rejected: localizedMessages.m0f0c1691895f[translationLocale],
+    score: localizedMessages.m5224845219bc[translationLocale],
+    ticket: localizedMessages.m1925bade61c2[translationLocale],
+    start: localizedMessages.mfd7692d3f746[translationLocale],
+    startQuiz: localizedMessages.m75cba4550bc8[translationLocale],
+    attempt: (value: number) => translate(translationLocale, localizedMessages.m1f876e07eb39, "Attempt {0}", [value]),
+  })); },
   en: {
     title: "Fan verification",
     missions: "Verification",

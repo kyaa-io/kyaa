@@ -75,8 +75,10 @@ export function FanNumber({ value, unit, spokenUnit, size = "md", signDisplay = 
   const formatted = shown.toLocaleString(locale, { useGrouping: "always", signDisplay });
   const final = value.toLocaleString(locale, { useGrouping: "always", signDisplay });
   const counting = shown !== value;
+  // `/9` 같은 분모는 숫자와 한 덩어리 `1/9`로 읽혀야 한다. 사선 `/`은 글자 칸의 왼쪽 아래가 비어 있어 간격 2px 이 더 벌어져 보이므로 이 경우만 간격을 0으로 둔다.
+  const fraction = typeof unit === "string" && unit.startsWith("/");
   // 카운트업 중에만 최종 값 폭을 잡아 옆 요소가 흔들리지 않게 한다. 멈춘 값은 글자 폭 그대로(앞 빈칸 없음).
-  return <span className={[styles.number, styles[size], className ?? ""].filter(Boolean).join(" ")} data-number-role="asset" data-pulse={pulse ? "true" : undefined} onAnimationEnd={pulse ? endPulse : undefined}>
+  return <span className={[styles.number, styles[size], className ?? ""].filter(Boolean).join(" ")} data-number-role="asset" data-unit={fraction ? "fraction" : undefined} data-pulse={pulse ? "true" : undefined} onAnimationEnd={pulse ? endPulse : undefined}>
     {icon ? <span className={styles.icon} aria-hidden="true">{icon}</span> : null}
     <span className={styles.value} style={counting ? { minWidth: `${Math.max(formatted.length, final.length)}ch` } : undefined} aria-hidden={counting ? true : undefined}>{formatted}</span>
     {counting ? <span className={styles.srOnly}>{final}</span> : null}

@@ -2,7 +2,7 @@ import type { TranslatedMessage } from "../messages";
 import { splitMessages } from "../pack-registry";
 
 const messagesSource = {
-  "back": { "ja": "戻る", "zh-Hans": "返回", "zh-Hant": "返回", "es": "Atrás", "id": "Kembali", "vi": "Quay lại", "th": "ย้อนกลับ", "pt": "Voltar", "fr": "Retour", "ru": "Назад" },
+  "back": { "ja": "戻る", "zh-Hans": "返回", "zh-Hant": "返回", "es": "Atrás", "id": "Kembali", "vi": "Quay lại", "th": "ย้อนกลับ", "pt": "Voltar", "fr": "Retour", "ru": "Назад", "mn": "Буцах"},
   "kindFan": {
     "ja": "ファンページ",
     "zh-Hans": "粉丝页",
@@ -13,7 +13,8 @@ const messagesSource = {
     "th": "เพจแฟน",
     "pt": "Página de fãs",
     "fr": "Page de fans",
-    "ru": "Фан-страница"
+    "ru": "Фан-страница",
+    "mn": "Фэн хуудас"
   },
   "kindGroup": {
     "ja": "コミュニティ",
@@ -25,7 +26,8 @@ const messagesSource = {
     "th": "กลุ่ม",
     "pt": "Grupo",
     "fr": "Groupe",
-    "ru": "Группа"
+    "ru": "Группа",
+    "mn": "Бүлэг"
   },
   "kindBrand": {
     "ja": "ブランド",
@@ -37,7 +39,8 @@ const messagesSource = {
     "th": "แบรนด์",
     "pt": "Marca",
     "fr": "Marque",
-    "ru": "Бренд"
+    "ru": "Бренд",
+    "mn": "Брэнд"
   },
   "starVerify": {
     "ja": "ファン認証",
@@ -49,7 +52,8 @@ const messagesSource = {
     "th": "ยืนยันแฟน",
     "pt": "Verificar",
     "fr": "Vérifier",
-    "ru": "Подтвердить"
+    "ru": "Подтвердить",
+    "mn": "Баталгаажуулах"
   },
   "starVerified": {
     "ja": "ファン認証済み",
@@ -61,7 +65,8 @@ const messagesSource = {
     "th": "ยืนยันแล้ว",
     "pt": "Verificado",
     "fr": "Vérifié",
-    "ru": "Подтверждено"
+    "ru": "Подтверждено",
+    "mn": "Баталгаажсан"
   },
   "starJoin": {
     "ja": "参加",
@@ -73,7 +78,8 @@ const messagesSource = {
     "th": "เข้าร่วม",
     "pt": "Entrar",
     "fr": "Rejoindre",
-    "ru": "Вступить"
+    "ru": "Вступить",
+    "mn": "Нэгдэх"
   },
   "starJoined": {
     "ja": "参加中",
@@ -85,7 +91,8 @@ const messagesSource = {
     "th": "เข้าร่วมแล้ว",
     "pt": "Membro",
     "fr": "Membre",
-    "ru": "Вы участник"
+    "ru": "Вы участник",
+    "mn": "Нэгдсэн"
   },
   "fanCount": {
     "ja": "ファン {0}",
@@ -97,7 +104,8 @@ const messagesSource = {
     "th": "แฟน {0}",
     "pt": "Fãs {0}",
     "fr": "Fans {0}",
-    "ru": "Фанаты {0}"
+    "ru": "Фанаты {0}",
+    "mn": "Фэн {0}"
   },
   "presenceNow": {
     "ja": "接続中 {0}",
@@ -109,7 +117,8 @@ const messagesSource = {
     "th": "ออนไลน์ {0}",
     "pt": "Online {0}",
     "fr": "En ligne {0}",
-    "ru": "Онлайн {0}"
+    "ru": "Онлайн {0}",
+    "mn": "Одоо онлайн {0}"
   },
   "presenceToday": {
     "ja": "今日の訪問 {0}",
@@ -121,7 +130,8 @@ const messagesSource = {
     "th": "วันนี้ {0}",
     "pt": "Hoje {0}",
     "fr": "Aujourd’hui {0}",
-    "ru": "Сегодня {0}"
+    "ru": "Сегодня {0}",
+    "mn": "Өнөөдөр {0}"
   },
   "noticeTag": {
     "ja": "お知らせ",
@@ -133,7 +143,8 @@ const messagesSource = {
     "th": "ประกาศ",
     "pt": "Aviso",
     "fr": "Annonce",
-    "ru": "Объявление"
+    "ru": "Объявление",
+    "mn": "Зарлал"
   },
   "artistReacted": {
     "ja": "{0}が反応",
@@ -145,7 +156,8 @@ const messagesSource = {
     "th": "{0} ตอบสนองแล้ว",
     "pt": "{0} reagiu",
     "fr": "{0} a réagi",
-    "ru": "{0} отреагировал(а)"
+    "ru": "{0} отреагировал(а)",
+    "mn": "{0} хариу үйлдэл үзүүлсэн"
   },
   "artistTag": {
     "ja": "クリエイター",
@@ -157,7 +169,8 @@ const messagesSource = {
     "th": "ครีเอเตอร์",
     "pt": "Criador",
     "fr": "Créateur",
-    "ru": "Автор"
+    "ru": "Автор",
+    "mn": "Бүтээгч"
   },
   "operatorTag": {
     "ja": "運営",
@@ -169,7 +182,8 @@ const messagesSource = {
     "th": "ผู้ดูแล",
     "pt": "Equipe",
     "fr": "Équipe",
-    "ru": "Команда"
+    "ru": "Команда",
+    "mn": "Оператор"
   },
   "commentsLabel": {
     "ja": "コメント {0}",
@@ -181,7 +195,8 @@ const messagesSource = {
     "th": "{0} ความคิดเห็น",
     "pt": "{0} comentários",
     "fr": "{0} commentaires",
-    "ru": "Комментарии: {0}"
+    "ru": "Комментарии: {0}",
+    "mn": "{0} сэтгэгдэл"
   },
   "viewsLabel": {
     "ja": "閲覧 {0}",
@@ -193,7 +208,8 @@ const messagesSource = {
     "th": "{0} ครั้งที่ดู",
     "pt": "{0} visualizações",
     "fr": "{0} vues",
-    "ru": "Просмотры: {0}"
+    "ru": "Просмотры: {0}",
+    "mn": "{0} үзсэн"
   },
   "editedMark": {
     "ja": "編集済み",
@@ -205,7 +221,8 @@ const messagesSource = {
     "th": "แก้ไขแล้ว",
     "pt": "Editado",
     "fr": "Modifié",
-    "ru": "Изменено"
+    "ru": "Изменено",
+    "mn": "Засварласан"
   },
   "likesLabel": {
     "ja": "いいね {0}",
@@ -217,7 +234,8 @@ const messagesSource = {
     "th": "{0} ถูกใจ",
     "pt": "{0} curtidas",
     "fr": "{0} j’aime",
-    "ru": "Лайки: {0}"
+    "ru": "Лайки: {0}",
+    "mn": "{0} таалагдсан"
   },
   "loadingStatus": {
     "ja": "読み込み中",
@@ -229,16 +247,17 @@ const messagesSource = {
     "th": "กำลังโหลด",
     "pt": "Carregando",
     "fr": "Chargement",
-    "ru": "Загрузка"
+    "ru": "Загрузка",
+    "mn": "Ачаалж байна"
   },
-  "earnRemainingToday": { "ja": "今日あと{0}回", "zh-Hans": "今日还剩 {0} 次", "zh-Hant": "今日還剩 {0} 次", "es": "Quedan {0} hoy", "id": "Sisa {0} hari ini", "vi": "Còn {0} lần hôm nay", "th": "วันนี้เหลือ {0} ครั้ง", "pt": "Restam {0} hoje", "fr": "Encore {0} aujourd’hui", "ru": "Осталось сегодня: {0}" },
-  "earnRemainingMonth": { "ja": "今月あと{0}回", "zh-Hans": "本月还剩 {0} 次", "zh-Hant": "本月還剩 {0} 次", "es": "Quedan {0} este mes", "id": "Sisa {0} bulan ini", "vi": "Còn {0} lần trong tháng này", "th": "เดือนนี้เหลือ {0} ครั้ง", "pt": "Restam {0} este mês", "fr": "Encore {0} ce mois-ci", "ru": "Осталось в этом месяце: {0}" },
-  "earnUpTo": { "ja": "{0}人まで", "zh-Hans": "最多 {0} 人", "zh-Hant": "最多 {0} 人", "es": "hasta {0}", "id": "hingga {0}", "vi": "tối đa {0}", "th": "สูงสุด {0} คน", "pt": "até {0}", "fr": "jusqu’à {0}", "ru": "до {0}" },
-  "close": { "ja": "閉じる", "zh-Hans": "关闭", "zh-Hant": "關閉", "es": "Cerrar", "id": "Tutup", "vi": "Đóng", "th": "ปิด", "pt": "Fechar", "fr": "Fermer", "ru": "Закрыть" },
-  "details": { "ja": "詳細", "zh-Hans": "详情", "zh-Hant": "詳情", "es": "Detalles", "id": "Detail", "vi": "Chi tiết", "th": "รายละเอียด", "pt": "Detalhes", "fr": "Détails", "ru": "Подробнее" },
-  "viewAll": { "ja": "すべて見る", "zh-Hans": "查看全部", "zh-Hant": "查看全部", "es": "Ver todo", "id": "Lihat semua", "vi": "Xem tất cả", "th": "ดูทั้งหมด", "pt": "Ver tudo", "fr": "Tout voir", "ru": "Смотреть все" },
-  "collapse": { "ja": "閉じる", "zh-Hans": "收起", "zh-Hant": "收起", "es": "Ver menos", "id": "Tutup", "vi": "Thu gọn", "th": "ย่อ", "pt": "Ver menos", "fr": "Réduire", "ru": "Свернуть" },
-  "showMore": { "ja": "もっと見る", "zh-Hans": "查看更多", "zh-Hant": "查看更多", "es": "Ver más", "id": "Lihat lainnya", "vi": "Xem thêm", "th": "ดูเพิ่ม", "pt": "Ver mais", "fr": "Voir plus", "ru": "Показать ещё" }
+  "earnRemainingToday": { "ja": "今日あと{0}回", "zh-Hans": "今日还剩 {0} 次", "zh-Hant": "今日還剩 {0} 次", "es": "Quedan {0} hoy", "id": "Sisa {0} hari ini", "vi": "Còn {0} lần hôm nay", "th": "วันนี้เหลือ {0} ครั้ง", "pt": "Restam {0} hoje", "fr": "Encore {0} aujourd’hui", "ru": "Осталось сегодня: {0}", "mn": "Өнөөдөр үлдсэн: {0}"},
+  "earnRemainingMonth": { "ja": "今月あと{0}回", "zh-Hans": "本月还剩 {0} 次", "zh-Hant": "本月還剩 {0} 次", "es": "Quedan {0} este mes", "id": "Sisa {0} bulan ini", "vi": "Còn {0} lần trong tháng này", "th": "เดือนนี้เหลือ {0} ครั้ง", "pt": "Restam {0} este mês", "fr": "Encore {0} ce mois-ci", "ru": "Осталось в этом месяце: {0}", "mn": "Энэ сард үлдсэн: {0}"},
+  "earnUpTo": { "ja": "{0}人まで", "zh-Hans": "最多 {0} 人", "zh-Hant": "最多 {0} 人", "es": "hasta {0}", "id": "hingga {0}", "vi": "tối đa {0}", "th": "สูงสุด {0} คน", "pt": "até {0}", "fr": "jusqu’à {0}", "ru": "до {0}", "mn": "{0} хүртэл"},
+  "close": { "ja": "閉じる", "zh-Hans": "关闭", "zh-Hant": "關閉", "es": "Cerrar", "id": "Tutup", "vi": "Đóng", "th": "ปิด", "pt": "Fechar", "fr": "Fermer", "ru": "Закрыть", "mn": "Хаах"},
+  "details": { "ja": "詳細", "zh-Hans": "详情", "zh-Hant": "詳情", "es": "Detalles", "id": "Detail", "vi": "Chi tiết", "th": "รายละเอียด", "pt": "Detalhes", "fr": "Détails", "ru": "Подробнее", "mn": "Дэлгэрэнгүй"},
+  "viewAll": { "ja": "すべて見る", "zh-Hans": "查看全部", "zh-Hant": "查看全部", "es": "Ver todo", "id": "Lihat semua", "vi": "Xem tất cả", "th": "ดูทั้งหมด", "pt": "Ver tudo", "fr": "Tout voir", "ru": "Смотреть все", "mn": "Бүгдийг харах"},
+  "collapse": { "ja": "閉じる", "zh-Hans": "收起", "zh-Hant": "收起", "es": "Ver menos", "id": "Tutup", "vi": "Thu gọn", "th": "ย่อ", "pt": "Ver menos", "fr": "Réduire", "ru": "Свернуть", "mn": "Хураах"},
+  "showMore": { "ja": "もっと見る", "zh-Hans": "查看更多", "zh-Hant": "查看更多", "es": "Ver más", "id": "Lihat lainnya", "vi": "Xem thêm", "th": "ดูเพิ่ม", "pt": "Ver mais", "fr": "Voir plus", "ru": "Показать ещё", "mn": "Дэлгэрэнгүй"}
 } as const satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
 export const messages: typeof messagesSource = process.browser ? splitMessages("components__fan-ui__fan-ui-copy") : messagesSource;

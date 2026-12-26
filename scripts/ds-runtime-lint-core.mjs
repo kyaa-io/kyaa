@@ -44,9 +44,13 @@ const near = (list, v) => list.reduce((best, c) => (Math.abs(c - v) < Math.abs(b
 const has = (list, v) => list.some((c) => Math.abs(c - v) <= PX_EPS);
 const uniqSorted = (list) => [...new Set(list.map(r1))].sort((a, b) => a - b);
 
+// 글을 자를 때 UTF-16 단위로 자르면 이모지·보충 한자가 반 토막 나 짝 없는 대리 문자가 남고, JSON 에 \udXXX 로 적혀 jq 가 못 읽는다.
+// 코드 포인트 단위로 자른다. 앞 순서는 ASCII 글에서 slice 와 같다.
+export const clip = (text, max) => Array.from(String(text ?? '')).slice(0, max).join('');
+
 export function describe(n) {
   const cls = (n.cls || []).filter((c) => c && c.length < 28).slice(0, 2).join('.');
-  return `${n.tag}${n.role ? `[${n.role}]` : ''}${cls ? `.${cls}` : ''}${n.txt ? ` "${n.txt.slice(0, 14)}"` : ''}`;
+  return `${n.tag}${n.role ? `[${n.role}]` : ''}${cls ? `.${cls}` : ''}${n.txt ? ` "${clip(n.txt, 14)}"` : ''}`;
 }
 // 기준선 키에 쓰는 요소 이름: 글 내용·데이터에 따라 바뀌는 부분(텍스트)을 빼고 태그·역할·클래스만 쓴다.
 export function elementKey(n) {
@@ -178,7 +182,7 @@ export function lintNodes(nodes, tokens, ctx = {}) {
       const sig = shadowSignature(n.sh);
       const [sx, sy, blur] = sig.split(',').map(Number);
       const ring = sx === 0 && sy === 0 && blur === 0; // 번짐 없는 1px 고리는 테두리를 다른 방식으로 그린 것이라 그림자로 보지 않는다
-      if (!ring && !shadowSigs.has(sig)) add('RT8', n, 'box-shadow', n.sh.slice(0, 60), '--shadow-overlay');
+      if (!ring && !shadowSigs.has(sig)) add('RT8', n, 'box-shadow', clip(n.sh, 60), '--shadow-overlay');
     }
     if (n.fl && !(n.img && /blur/.test(n.fl) && !/backdrop/.test(n.fl))) add('RT8', n, 'filter', n.fl, 'none'); // MediaFill 의 흐린 복사본(5절 사진 여백)은 승인된 예외
   }

@@ -11,8 +11,8 @@ export const messages = {
     "th": "กิจกรรมแฟนของฉัน",
     "pt": "Minha atividade de fã",
     "fr": "Mon activité de fan",
-    ru: "Моя фанатская активность"
-
+    ru: "Моя фанатская активность",
+    "mn": "Миний фэн идэвх"
   },
   "m31d61c3cc601": {
     "ja": "ログイン",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ลงชื่อเข้าใช้",
     "pt": "Entrar",
     "fr": "Se connecter",
-    ru: "Продолжить Google"
-
+    ru: "Продолжить Google",
+    "mn": "Google-ээр үргэлжлүүлэх"
   },
   "m03449d54333c": {
     "ja": "ファン活動を読み込んでいます。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "กำลังโหลดกิจกรรมแฟนของคุณ",
     "pt": "Carregando sua atividade de fã.",
     "fr": "Chargement de votre activité de fan.",
-    ru: "Загрузка информации о вашей активности среди фанатов."
-
+    ru: "Загрузка информации о вашей активности среди фанатов.",
+    "mn": "Таны фэн идэвхийг ачаалж байна."
   },
   "mff567c545ea0": {
     "ja": "ファン活動を読み込めませんでした。",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "ไม่สามารถโหลดกิจกรรมแฟนของคุณได้",
     "pt": "Não foi possível carregar sua atividade de fã.",
     "fr": "Impossible de charger votre activité de fan.",
-    ru: "Не удалось загрузить информацию о вашей активности среди фанатов."
-
+    ru: "Не удалось загрузить информацию о вашей активности среди фанатов.",
+    "mn": "Таны фэн идэвхийг ачаалж чадсангүй."
   },
   "mb0a068fe8172": {
     "ja": "もう一度試す",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "madfe76fc03d1": {
     "ja": "自分の推し",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "คนโปรดของฉัน",
     "pt": "Meus favoritos",
     "fr": "Mes favoris",
-    ru: "Мои любимые"
-
+    ru: "Мои любимые",
+    "mn": "Миний дуртай хүмүүс"
   },
   "mee9c567663d7": {
     "ja": "まだ推しを追加していません。",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "ยังไม่ได้เพิ่มคนโปรด",
     "pt": "Nenhum favorito adicionado ainda.",
     "fr": "Aucun favori ajouté pour le moment.",
-    ru: "Избранное пока не добавлено."
-
+    ru: "Избранное пока не добавлено.",
+    "mn": "Дуртай хүн хараахан нэмээгүй байна."
   },
   "m0af6a3088bb5": {
     "ja": "推しを探す",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "ค้นหาคนโปรด",
     "pt": "Encontrar favoritos",
     "fr": "Trouver des favoris",
-    ru: "Найти избранное"
-
+    ru: "Найти избранное",
+    "mn": "Дуртай хүмүүсийг олох"
   },
   "m3190c29eddca": {
     "ja": "予約したLIVE",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "LIVE ที่ฉันจอง",
     "pt": "Minhas LIVE reservadas",
     "fr": "Mes LIVE réservés",
-    ru: "Мой зарезервированный LIVE"
-
+    ru: "Мой зарезервированный LIVE",
+    "mn": "Миний захиалсан LIVE"
   },
   "m0de14525bbe6": {
     "ja": "予約済み",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "จองแล้ว",
     "pt": "Reservadas",
     "fr": "Réservés",
-    ru: "Сдержанный"
-
+    ru: "Сдержанный",
+    "mn": "Захиалсан"
   },
   "m9337541996b3": {
     "ja": "過去のLIVE",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "LIVE ที่ผ่านมา",
     "pt": "LIVE anteriores",
     "fr": "LIVE passés",
-    ru: "Прошедшие LIVE"
-
+    ru: "Прошедшие LIVE",
+    "mn": "Өнгөрсөн LIVE"
   },
   "me7c44c442e4d": {
     "ja": "予約したLIVEはありません。",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ไม่มี LIVE ที่จองไว้",
     "pt": "Nenhum evento LIVE reservado.",
     "fr": "Aucun LIVE réservé.",
-    ru: "Нет зарезервированных событий LIVE."
-
+    ru: "Нет зарезервированных событий LIVE.",
+    "mn": "Захиалсан LIVE арга хэмжээ алга."
   },
   "m2f6fea140b72": {
     "ja": "LIVEを見る",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "ดู LIVE",
     "pt": "Ver LIVE",
     "fr": "Voir les LIVE",
-    ru: "Просмотреть LIVE"
-
+    ru: "Просмотреть LIVE",
+    "mn": "LIVE үзэх"
   },
   "mfd30c394dc05": {
     "ja": "受け取った特典",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "รางวัลของฉัน",
     "pt": "Minhas recompensas",
     "fr": "Mes récompenses",
-    ru: "Мои награды"
-
+    ru: "Мои награды",
+    "mn": "Миний шагналууд"
   },
   "ma2be6d1414b6": {
     "ja": "最近のコレクション",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "รายการรับล่าสุด",
     "pt": "Recebimentos recentes",
     "fr": "Retraits récents",
-    ru: "Недавняя коллекция"
-
+    ru: "Недавняя коллекция",
+    "mn": "Сүүлд цуглуулсан"
   },
   "m6a7992f4b40d": {
     "ja": "自分のFan Passport",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "Fan Passport",
     "pt": "Fan Passports",
     "fr": "Fan Passports",
-    ru: "Фан-паспорта"
-
+    ru: "Фан-паспорта",
+    "mn": "Фэн паспортууд"
   },
   "mfadefc3042da": {
     "ja": "スタンプ",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "ตราประทับ",
     "pt": "Carimbos",
     "fr": "Tampons",
-    ru: "Почтовые марки"
-
+    ru: "Почтовые марки",
+    "mn": "Тамгууд"
   },
   "m9e88a74ef12b": {
     "ja": "デジタルコレクティブル",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "ของสะสม",
     "pt": "Itens colecionáveis",
     "fr": "Objets de collection",
-    ru: "Предметы коллекционирования"
-
+    ru: "Предметы коллекционирования",
+    "mn": "Цуглуулгууд"
   },
   "mdb4ac0204c7f": {
     "ja": "まだコレクションはありません。",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "ยังไม่มีของสะสม",
     "pt": "Nada colecionado ainda.",
     "fr": "Aucun objet collecté pour le moment.",
-    ru: "Пока ничего не собрано."
-
+    ru: "Пока ничего не собрано.",
+    "mn": "Одоогоор цуглуулсан зүйл алга."
   },
   "m802d447f3402": {
     "ja": "新しい通知",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "การแจ้งเตือนใหม่",
     "pt": "Novos alertas",
     "fr": "Nouvelles alertes",
-    ru: "Новые оповещения"
-
+    ru: "Новые оповещения",
+    "mn": "Шинэ мэдэгдэл"
   },
   "m980e9a086e5d": {
     "ja": "設定",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "การตั้งค่า",
     "pt": "Configurações",
     "fr": "Paramètres",
-    ru: "Настройки"
-
+    ru: "Настройки",
+    "mn": "Тохиргоо"
   },
   "m07a852a47833": {
     "ja": "応募券",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "ตั๋วจับรางวัล",
     "pt": "Bilhetes de sorteio",
     "fr": "Tickets de tirage",
-    ru: "Лотерейные билеты"
-
+    ru: "Лотерейные билеты",
+    "mn": "Сугалааны тасалбар"
   },
   "m596fafbf40db": {
     "ja": "初回リアクション",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "ปฏิกิริยาแรก",
     "pt": "Primeira reação",
     "fr": "Première réaction",
-    ru: "Первая реакция"
-
+    ru: "Первая реакция",
+    "mn": "Анхны хариу үйлдэл"
   },
   "m404563ff319a": {
     "ja": "プロフィールを編集",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "แก้ไขโปรไฟล์",
     "pt": "Editar perfil",
     "fr": "Modifier le profil",
-    ru: "Редактировать профиль"
-
+    ru: "Редактировать профиль",
+    "mn": "Профайл засах"
   },
   "m9a63f0998069": {
     "ja": "ファン活動へのショートカット",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "ทางลัดกิจกรรมของฉัน",
     "pt": "Atalhos das minhas atividades",
     "fr": "Raccourcis de mes activités",
-    ru: "Мои ярлыки активности"
-
+    ru: "Мои ярлыки активности",
+    "mn": "Миний идэвхийн товчлол"
   },
   "m777735bc5ff8": {
     "ja": "予約したLIVE",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "LIVE ที่จองไว้",
     "pt": "LIVE reservadas",
     "fr": "LIVE réservés",
-    ru: "Зарезервировано LIVE"
-
+    ru: "Зарезервировано LIVE",
+    "mn": "Захиалсан LIVE"
   },
   "m3a6a27c27b16": {
     "ja": "予約なし",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "ไม่มีการจอง",
     "pt": "Nenhuma reserva",
     "fr": "Aucune réservation",
-    ru: "Бронирование не требуется."
-
+    ru: "Бронирование не требуется.",
+    "mn": "Захиалга алга"
   },
   "m24c92327a966": {
     "ja": "予約{0}件",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "จองไว้ {0} รายการ",
     "pt": "{0} reservas",
     "fr": "{0} réservations",
-    ru: "{0} зарезервировано"
-
+    ru: "{0} зарезервировано",
+    "mn": "{0} захиалсан"
   },
   "mae5642911b86": {
     "ja": "すべて見る",
@@ -375,8 +375,8 @@ export const messages = {
     "th": "ดูทั้งหมด",
     "pt": "Ver tudo",
     "fr": "Tout voir",
-    ru: "Просмотреть все"
-
+    ru: "Просмотреть все",
+    "mn": "Бүгдийг үзэх"
   },
   "m314c7f41355c": {
     "ja": "すべて見る",
@@ -388,8 +388,8 @@ export const messages = {
     "th": "ดูทั้งหมด",
     "pt": "Ver tudo",
     "fr": "Tout voir",
-    ru: "Просмотреть все"
-
+    ru: "Просмотреть все",
+    "mn": "Бүгдийг үзэх"
   },
   "m98b6de18ad27": {
     "ja": "折りたたむ",
@@ -401,8 +401,8 @@ export const messages = {
     "th": "แสดงน้อยลง",
     "pt": "Mostrar menos",
     "fr": "Afficher moins",
-    ru: "Показать меньше"
-
+    ru: "Показать меньше",
+    "mn": "Цөөхөн харуулах"
   },
   "m0be13a5224c5": {
     "ja": "応募・特典",
@@ -414,8 +414,8 @@ export const messages = {
     "th": "รายการเข้าร่วมและรางวัล",
     "pt": "Participações e recompensas",
     "fr": "Participations et récompenses",
-    ru: "Участие и награды"
-
+    ru: "Участие и награды",
+    "mn": "Оролцоо ба шагнал"
   },
   "m2c34e72dfaa2": {
     "ja": "特典{0}件・応募{1}件",
@@ -427,8 +427,8 @@ export const messages = {
     "th": "รางวัล {0} รายการ · เข้าร่วม {1} รายการ",
     "pt": "{0} recompensas · {1} participações",
     "fr": "{0} récompenses · {1} participations",
-    ru: "Награды {0} · Записи {1}"
-
+    ru: "Награды {0} · Записи {1}",
+    "mn": "{0} шагнал · {1} оролцоо"
   },
   "maab7aa3a3792": {
     "ja": "発行済み{0}件",
@@ -440,8 +440,8 @@ export const messages = {
     "th": "ออกแล้ว {0} รายการ",
     "pt": "{0} emitidos",
     "fr": "{0} émis",
-    ru: "{0} выпущен"
-
+    ru: "{0} выпущен",
+    "mn": "{0} олгосон"
   },
   "m11773623921f": {
     "ja": "すべてのLIVEを見る",
@@ -453,8 +453,8 @@ export const messages = {
     "th": "ดู LIVE ทั้งหมด",
     "pt": "Ver todas as LIVE",
     "fr": "Voir tous les LIVE",
-    ru: "Просмотреть все LIVE"
-
+    ru: "Просмотреть все LIVE",
+    "mn": "Бүх LIVE-ийг үзэх"
   },
   "m5bf91e65ee9a": {
     "ja": "{0}ファンランク",
@@ -466,8 +466,8 @@ export const messages = {
     "th": "ระดับแฟน {0}",
     "pt": "Nível de fã {0}",
     "fr": "Niveau de fan {0}",
-    ru: "{0} фан-уровень"
-
+    ru: "{0} фан-уровень",
+    "mn": "{0} фэн зэрэглэл"
   },
   "mbd0f17ab2ba5": {
     "ja": "自分のPassport",
@@ -479,8 +479,8 @@ export const messages = {
     "th": "Passport ของฉัน",
     "pt": "Meu Passport",
     "fr": "Mon Passport",
-    ru: "Мой Passport"
-
+    ru: "Мой Passport",
+    "mn": "Миний паспорт"
   },
   "m7c96f7637dc5": {
     "ja": "応募券",
@@ -492,8 +492,8 @@ export const messages = {
     "th": "ตั๋วจับรางวัล",
     "pt": "Bilhetes de sorteio",
     "fr": "Tickets de tirage",
-    ru: "Билеты розыгрыша"
-
+    ru: "Билеты розыгрыша",
+    "mn": "Сугалааны тасалбар"
   },
   "mf0c1202ac4b6": {
     "ja": "すべての抽選",
@@ -505,8 +505,8 @@ export const messages = {
     "th": "รายการจับรางวัลทั้งหมด",
     "pt": "Todos os sorteios",
     "fr": "Tous les tirages au sort",
-    ru: "Все лотереи"
-
+    ru: "Все лотереи",
+    "mn": "Бүх сугалаа"
   },
   "mff5f7e4cc18a": {
     "ja": "応募受付中",
@@ -518,8 +518,8 @@ export const messages = {
     "th": "เปิดรับการจับรางวัล",
     "pt": "Sorteio aberto",
     "fr": "Tirage ouvert",
-    ru: "Розыгрыш открыт"
-
+    ru: "Розыгрыш открыт",
+    "mn": "Сугалаа нээлттэй"
   },
   "mc501090136ec": {
     "ja": "当選者",
@@ -531,8 +531,8 @@ export const messages = {
     "th": "ผู้ได้รับรางวัล",
     "pt": "vencedores",
     "fr": "gagnants",
-    ru: "победители"
-
+    ru: "победители",
+    "mn": "ялагч"
   },
   "mea5a5d7215d9": {
     "ja": "抽選の詳細を見る",
@@ -544,8 +544,8 @@ export const messages = {
     "th": "ดูรายการจับรางวัล",
     "pt": "Ver sorteio",
     "fr": "Voir le tirage",
-    ru: "Посмотреть розыгрыш"
-
+    ru: "Посмотреть розыгрыш",
+    "mn": "Сугалааг үзэх"
   },
   "m365139d906a3": {
     "ja": "現在、受付中の抽選はありません。",
@@ -557,8 +557,8 @@ export const messages = {
     "th": "ขณะนี้ไม่มีรายการจับรางวัลที่เปิดอยู่",
     "pt": "Não há sorteios abertos no momento.",
     "fr": "Aucun tirage au sort n’est ouvert actuellement.",
-    ru: "В настоящий момент розыгрыши не проводятся."
-
+    ru: "В настоящий момент розыгрыши не проводятся.",
+    "mn": "Одоогоор нээлттэй сугалаа алга."
   },
   "m9e00b28f1ca9": {
     "ja": "次のファン活動",
@@ -570,8 +570,8 @@ export const messages = {
     "th": "กิจกรรมแฟนถัดไป",
     "pt": "Próxima atividade de fã",
     "fr": "Prochaine activité de fan",
-    ru: "Следующая акция для фанатов"
-
+    ru: "Следующая акция для фанатов",
+    "mn": "Дараагийн фэн идэвх"
   },
   "ma1e80483c12b": {
     "ja": "新しい認証ミッションはありません。",
@@ -583,8 +583,8 @@ export const messages = {
     "th": "ไม่มีภารกิจยืนยันใหม่",
     "pt": "Não há novas missões de verificação.",
     "fr": "Aucune nouvelle mission de vérification.",
-    ru: "Новых миссий по проверке не запланировано."
-
+    ru: "Новых миссий по проверке не запланировано.",
+    "mn": "Шинэ баталгаажуулах даалгавар алга."
   },
   "m75589d2732b7": {
     "ja": "LIVEの日程を見る",
@@ -596,8 +596,8 @@ export const messages = {
     "th": "ดูกำหนดการ LIVE",
     "pt": "Ver agenda de LIVE",
     "fr": "Voir le programme des LIVE",
-    ru: "Посмотреть расписание LIVE"
-
+    ru: "Посмотреть расписание LIVE",
+    "mn": "LIVE хуваарийг үзэх"
   },
   "md784e78b6f0d": {
     "ja": "ファン認証を始める",
@@ -609,8 +609,8 @@ export const messages = {
     "th": "เริ่มการยืนยันแฟน",
     "pt": "Iniciar verificação de fã",
     "fr": "Commencer la vérification de fan",
-    ru: "Подтвердить статус фаната"
-
+    ru: "Подтвердить статус фаната",
+    "mn": "Фэн баталгаажуулалтыг эхлүүлэх"
   },
   "m05039f1121a7": {
     "ja": "次の活動を確認しています。",
@@ -622,8 +622,8 @@ export const messages = {
     "th": "กำลังตรวจสอบกิจกรรมถัดไปของคุณ",
     "pt": "Verificando sua próxima atividade.",
     "fr": "Vérification de votre prochaine activité.",
-    ru: "Проверяем вашу следующую активность."
-
+    ru: "Проверяем вашу следующую активность.",
+    "mn": "Таны дараагийн идэвхийг шалгаж байна."
   },
   "ma96afa6f171f": {
     "ja": "次の活動を読み込めませんでした。",
@@ -635,8 +635,8 @@ export const messages = {
     "th": "ไม่สามารถโหลดกิจกรรมถัดไปของคุณได้",
     "pt": "Não foi possível carregar sua próxima atividade.",
     "fr": "Impossible de charger votre prochaine activité.",
-    ru: "Не удалось загрузить ваше следующее мероприятие."
-
+    ru: "Не удалось загрузить ваше следующее мероприятие.",
+    "mn": "Таны дараагийн идэвхийг ачаалж чадсангүй."
   },
   "m245b2551a6c7": {
     "ja": "承認後に付与",
@@ -648,8 +648,8 @@ export const messages = {
     "th": "มอบให้หลังได้รับอนุมัติ",
     "pt": "Concedido após aprovação",
     "fr": "Accordé après approbation",
-    ru: "Предоставляется после утверждения"
-
+    ru: "Предоставляется после утверждения",
+    "mn": "Зөвшөөрсний дараа олгоно"
   },
   "m0f473985b8a3": {
     "ja": "最高ランクに到達しました。",
@@ -661,8 +661,8 @@ export const messages = {
     "th": "คุณถึงระดับสูงสุดแล้ว",
     "pt": "Você alcançou o nível mais alto.",
     "fr": "Vous avez atteint le niveau le plus élevé.",
-    ru: "Вы достигли высшего уровня."
-
+    ru: "Вы достигли высшего уровня.",
+    "mn": "Та хамгийн дээд зэрэглэлд хүрсэн."
   },
   "mc031f5c28aae": {
     "ja": "まで",
@@ -674,8 +674,8 @@ export const messages = {
     "th": "ถึง",
     "pt": "até",
     "fr": "jusqu’à",
-    ru: "к"
-
+    ru: "к",
+    "mn": "хүртэл"
   },
   "mb4717a21fc23": {
     "ja": "情報の入力が必要",
@@ -687,8 +687,8 @@ export const messages = {
     "th": "ต้องกรอกข้อมูล",
     "pt": "Informações necessárias",
     "fr": "Informations requises",
-    ru: "Необходимая информация"
-
+    ru: "Необходимая информация",
+    "mn": "Мэдээлэл шаардлагатай"
   },
   "mf66ef64ed395": {
     "ja": "準備完了",
@@ -700,8 +700,8 @@ export const messages = {
     "th": "พร้อมแล้ว",
     "pt": "Pronto",
     "fr": "Prêt",
-    ru: "Готовый"
-
+    ru: "Готовый",
+    "mn": "Бэлэн"
   },
   "m8386f0ad3416": {
     "ja": "発送準備中",
@@ -713,8 +713,8 @@ export const messages = {
     "th": "กำลังเตรียมจัดส่ง",
     "pt": "Preparando envio",
     "fr": "Préparation de l’envoi",
-    ru: "Подготовка к отправке"
-
+    ru: "Подготовка к отправке",
+    "mn": "Хүргэлтийг бэлтгэж байна"
   },
   "mf240ac8e77d3": {
     "ja": "配送中",
@@ -726,8 +726,8 @@ export const messages = {
     "th": "อยู่ระหว่างขนส่ง",
     "pt": "Em trânsito",
     "fr": "En transit",
-    ru: "В пути"
-
+    ru: "В пути",
+    "mn": "Замдаа явж байна"
   },
   "m8cb597538f65": {
     "ja": "配達済み",
@@ -739,8 +739,8 @@ export const messages = {
     "th": "จัดส่งแล้ว",
     "pt": "Entregue",
     "fr": "Livré",
-    ru: "Доставленный"
-
+    ru: "Доставленный",
+    "mn": "Хүргэгдсэн"
   },
   "m9739df7093cb": {
     "ja": "受取可能",
@@ -752,8 +752,8 @@ export const messages = {
     "th": "พร้อมให้รับ",
     "pt": "Pronto para retirada",
     "fr": "Prêt à être retiré",
-    ru: "Готово к самовывозу"
-
+    ru: "Готово к самовывозу",
+    "mn": "Авахад бэлэн"
   },
   "m5a526af5f90c": {
     "ja": "受取済み",
@@ -765,8 +765,8 @@ export const messages = {
     "th": "รับแล้ว",
     "pt": "Retirado",
     "fr": "Retiré",
-    ru: "Взял"
-
+    ru: "Взял",
+    "mn": "Авсан"
   },
   "m7b4b672e09ae": {
     "ja": "提供済み",
@@ -778,8 +778,8 @@ export const messages = {
     "th": "จัดส่งแล้ว",
     "pt": "Entregue",
     "fr": "Livré",
-    ru: "Доставленный"
-
+    ru: "Доставленный",
+    "mn": "Хүргэгдсэн"
   },
   "m675176b0d466": {
     "ja": "選外",
@@ -791,8 +791,8 @@ export const messages = {
     "th": "ไม่ได้รับเลือก",
     "pt": "Não selecionado",
     "fr": "Non sélectionné",
-    ru: "Не выбрано"
-
+    ru: "Не выбрано",
+    "mn": "Сонгогдоогүй"
   },
   "mbf5ca7f787a3": {
     "ja": "自分の問い合わせ",
@@ -804,8 +804,8 @@ export const messages = {
     "th": "ข้อสอบถามของฉัน",
     "pt": "Minhas consultas",
     "fr": "Mes demandes",
-    ru: "Мои запросы"
-
+    ru: "Мои запросы",
+    "mn": "Миний лавлагаа"
   },
   "ma9d92b36cfae": {
     "ja": "折りたたむ",
@@ -817,8 +817,8 @@ export const messages = {
     "th": "แสดงน้อยลง",
     "pt": "Mostrar menos",
     "fr": "Afficher moins",
-    ru: "Показать меньше"
-
+    ru: "Показать меньше",
+    "mn": "Цөөхөн харуулах"
   },
   "m6e5a2ccb1304": {
     "ja": "さらに{0}件表示",
@@ -830,8 +830,8 @@ export const messages = {
     "th": "แสดงเพิ่มอีก {0} รายการ",
     "pt": "Mostrar mais {0}",
     "fr": "Afficher {0} de plus",
-    ru: "Показать больше {0}"
-
+    ru: "Показать больше {0}",
+    "mn": "Дахин {0}-ийг харуулах"
   },
   "mbd998889a6d6": {
     "ja": "受取情報を入力",
@@ -843,8 +843,8 @@ export const messages = {
     "th": "กรอกข้อมูลผู้รับ",
     "pt": "Inserir dados do destinatário",
     "fr": "Saisir les coordonnées du destinataire",
-    ru: "Введите данные получателя"
-
+    ru: "Введите данные получателя",
+    "mn": "Хүлээн авагчийн мэдээллээ оруулах"
   },
   "mbab2ee28117c": {
     "ja": "ファンスコア",
@@ -856,8 +856,8 @@ export const messages = {
     "th": "คะแนนแฟน",
     "pt": "Pontuação de fã",
     "fr": "Score de fan",
-    ru: "Оценка фанатов"
-
+    ru: "Оценка фанатов",
+    "mn": "Фэн оноо"
   },
   "m812bd5560c72": {
     "ja": "次のファンランクまでの進捗",
@@ -869,8 +869,8 @@ export const messages = {
     "th": "ความคืบหน้าสู่ระดับแฟนถัดไป",
     "pt": "Progresso até o próximo nível de fã",
     "fr": "Progression vers le prochain niveau de fan",
-    ru: "Переход на следующий уровень фанатской базы."
-
+    ru: "Переход на следующий уровень фанатской базы.",
+    "mn": "Дараагийн фэн зэрэглэл хүртэлх явц"
   },
   "m03f59e765839": {
     "ja": "{1}まであと{0}ポイント",
@@ -882,8 +882,8 @@ export const messages = {
     "th": "อีก {0} คะแนนถึง {1}",
     "pt": "{0} pontos até {1}",
     "fr": "{0} points jusqu’à {1}",
-    ru: "{0} указывает на {1}"
-
+    ru: "{0} указывает на {1}",
+    "mn": "{1} хүртэл {0} оноо"
   },
   "m41f3833433d4": {
     "ja": "{1}まであと{0}ポイント",
@@ -895,8 +895,8 @@ export const messages = {
     "th": "อีก {0} คะแนนถึง {1}",
     "pt": "{0} pontos até {1}",
     "fr": "{0} points jusqu’à {1}",
-    ru: "{0} указывает на {1}"
-
+    ru: "{0} указывает на {1}",
+    "mn": "{1} хүртэл {0} оноо"
   },
   "m791251df2885": {
     "ja": "{1}ランクまであと{0}ポイント",
@@ -908,8 +908,8 @@ export const messages = {
     "th": "อีก {0} คะแนนถึง {1}",
     "pt": "{0} pontos até {1}",
     "fr": "{0} points jusqu’à {1}",
-    ru: "{0} указывает на {1}"
-
+    ru: "{0} указывает на {1}",
+    "mn": "{1} хүртэл {0} оноо"
   },
   "m2d53c23126e6": {
     "ja": "締切",
@@ -921,8 +921,8 @@ export const messages = {
     "th": "กำหนดปิดรับ",
     "pt": "Prazo",
     "fr": "Date limite",
-    ru: "KST"
-
+    ru: "KST",
+    "mn": "KST"
   },
   "m9d5b91c6df69": {
     "ja": "{1}まであと{0}ファンスコア",
@@ -934,8 +934,8 @@ export const messages = {
     "th": "อีก {0} คะแนนถึง {1}",
     "pt": "{0} pontos até {1}",
     "fr": "{0} points jusqu’à {1}",
-    ru: "{0} указывает на {1}"
-
+    ru: "{0} указывает на {1}",
+    "mn": "{1} хүртэл {0} оноо"
   },
   "m506a961e1dda": {
     "ja": "最高ランク",
@@ -947,8 +947,8 @@ export const messages = {
     "th": "ระดับสูงสุด",
     "pt": "Nível mais alto",
     "fr": "Niveau le plus élevé",
-    ru: "Высший уровень"
-
+    ru: "Высший уровень",
+    "mn": "Хамгийн дээд зэрэглэл"
   },
   "m166efc88e4ff": {
     "ja": "その他の予約済みLIVE",
@@ -960,8 +960,8 @@ export const messages = {
     "th": "LIVE อื่นที่จองไว้",
     "pt": "Outras LIVE reservadas",
     "fr": "Autres LIVE réservés",
-    ru: "Другие зарезервированные LIVE"
-
+    ru: "Другие зарезервированные LIVE",
+    "mn": "Бусад захиалсан LIVE"
   },
   "m1e2889748a87": {
     "ja": "{0}のファン活動",
@@ -973,8 +973,8 @@ export const messages = {
     "th": "กิจกรรมแฟนของ {0}",
     "pt": "Atividade de fãs de {0}",
     "fr": "Activité des fans de {0}",
-    ru: "активность фанатов {0}"
-
+    ru: "активность фанатов {0}",
+    "mn": "{0}-ийн фэн идэвх"
   },
   "m343c50cb9a59": {
     "ja": "{0}のファン認証を始めて最初のランクを獲得しましょう。",
@@ -986,8 +986,8 @@ export const messages = {
     "th": "เริ่มยืนยันการเป็นแฟนของ {0} เพื่อรับระดับแรกของคุณ",
     "pt": "Comece a verificação de fã de {0} para conquistar seu primeiro nível.",
     "fr": "Commencez la vérification de fan de {0} pour atteindre votre premier niveau.",
-    ru: "Начните верификацию фаната {0} , чтобы получить свой первый уровень."
-
+    ru: "Начните верификацию фаната {0} , чтобы получить свой первый уровень.",
+    "mn": "Анхны зэрэглэлээ авахын тулд {0}-ийн фэн баталгаажуулалтыг эхлүүлээрэй."
   },
   "m51c0c8f56b17": {
     "ja": "ファン活動を見る",
@@ -999,8 +999,8 @@ export const messages = {
     "th": "สำรวจกิจกรรมแฟน",
     "pt": "Explorar atividades de fãs",
     "fr": "Découvrir les activités de fans",
-    ru: "Изучите мероприятия для фанатов"
-
+    ru: "Изучите мероприятия для фанатов",
+    "mn": "Фэн идэвхүүдийг судлах"
   },
   "m11202455f80b": {
     "ja": "{0}のイベント",
@@ -1012,8 +1012,8 @@ export const messages = {
     "th": "กิจกรรมของ {0}",
     "pt": "Eventos de {0}",
     "fr": "Événements de {0}",
-    ru: "События {0}"
-
+    ru: "События {0}",
+    "mn": "{0} арга хэмжээ"
   },
   "m59a59a47cffd": {
     "ja": "自分の応募",
@@ -1025,8 +1025,8 @@ export const messages = {
     "th": "การเข้าร่วมของฉัน",
     "pt": "Minhas participações",
     "fr": "Mes participations",
-    ru: "Мои записи"
-
+    ru: "Мои записи",
+    "mn": "Миний оролцоо"
   },
   "mf4c9eb491dff": {
     "ja": "イベントを読み込み中です。",
@@ -1038,8 +1038,8 @@ export const messages = {
     "th": "กำลังโหลดกิจกรรม",
     "pt": "Carregando eventos.",
     "fr": "Chargement des événements.",
-    ru: "События загрузки."
-
+    ru: "События загрузки.",
+    "mn": "Арга хэмжээг ачаалж байна."
   },
   "mdd8573a9baf2": {
     "ja": "イベントを読み込めませんでした。",
@@ -1051,8 +1051,8 @@ export const messages = {
     "th": "โหลดกิจกรรมไม่ได้",
     "pt": "Não foi possível carregar os eventos.",
     "fr": "Impossible de charger les événements.",
-    ru: "Нам не удалось загрузить события."
-
+    ru: "Нам не удалось загрузить события.",
+    "mn": "Арга хэмжээг ачаалж чадсангүй."
   },
   "m7d4e6ed6ba76": {
     "ja": "次の締切 · ",
@@ -1064,8 +1064,8 @@ export const messages = {
     "th": "กำหนดปิดถัดไป · ",
     "pt": "Próximo encerramento · ",
     "fr": "Prochaine clôture · ",
-    ru: "Следующий крайний срок · "
-
+    ru: "Следующий крайний срок · ",
+    "mn": "Дараагийн сүүлийн хугацаа ·"
   },
   "m0fca25890c94": {
     "ja": "現在開催中のイベントはありません。",
@@ -1077,8 +1077,8 @@ export const messages = {
     "th": "ขณะนี้ยังไม่มีกิจกรรมที่เปิดรับ",
     "pt": "Não há eventos abertos no momento.",
     "fr": "Aucun événement n’est ouvert pour le moment.",
-    ru: "В настоящий момент мероприятия не проводятся."
-
+    ru: "В настоящий момент мероприятия не проводятся.",
+    "mn": "Одоогоор нээлттэй арга хэмжээ алга."
   },
   "ma88be67e1498": {
     "ja": "利用可能な抽選券",
@@ -1090,8 +1090,8 @@ export const messages = {
     "th": "ตั๋วที่มี",
     "pt": "Tickets disponíveis",
     "fr": "Tickets disponibles",
-    ru: "Билеты в наличии"
-
+    ru: "Билеты в наличии",
+    "mn": "Боломжтой тасалбар"
   },
   "md2234a576ef5": {
     "ja": "抽選券を集める · 履歴を見る",
@@ -1103,8 +1103,8 @@ export const messages = {
     "th": "สะสมตั๋ว · ดูประวัติ",
     "pt": "Conseguir tickets · Ver histórico",
     "fr": "Obtenir des tickets · Voir l’historique",
-    ru: "Собрать билеты · Просмотреть историю"
-
+    ru: "Собрать билеты · Просмотреть историю",
+    "mn": "Тасалбар цуглуулах · Түүхийг үзэх"
   },
   "m88bda75c40da": {
     "ja": "抽選券履歴を見る",
@@ -1116,8 +1116,8 @@ export const messages = {
     "th": "ดูประวัติตั๋ว",
     "pt": "Ver histórico de tickets",
     "fr": "Voir l’historique des tickets",
-    ru: "Просмотреть историю билетов"
-
+    ru: "Просмотреть историю билетов",
+    "mn": "Тасалбарын түүхийг үзэх"
   },
   "m65e43e1ae2a9": {
     "ja": "イベントを見る",
@@ -1129,8 +1129,8 @@ export const messages = {
     "th": "สำรวจกิจกรรม",
     "pt": "Explorar eventos",
     "fr": "Découvrir les événements",
-    ru: "Изучите события"
-
+    ru: "Изучите события",
+    "mn": "Арга хэмжээг судлах"
   },
   "mb3e721bb6234": {
     "ja": "応募できるプレゼント{0}種類",
@@ -1142,8 +1142,8 @@ export const messages = {
     "th": "ของขวัญที่ร่วมลุ้นได้ {0} แบบ",
     "pt": "{0} presentes disponíveis para participar",
     "fr": "{0} cadeaux à tenter de gagner",
-    ru: "{0} подарки для участия"
-
+    ru: "{0} подарки для участия",
+    "mn": "Оролцох {0} бэлэг"
   },
   "m4c1a9d0e7b52": {
     "ja": "このカードのクリエイターを変更",
@@ -1155,7 +1155,7 @@ export const messages = {
     "th": "เปลี่ยนครีเอเตอร์ของการ์ดนี้",
     "pt": "Trocar criador deste cartão",
     "fr": "Changer de créateur pour cette carte",
-    ru: "Сменить креатора этой карточки"
-
+    ru: "Сменить креатора этой карточки",
+    "mn": "Энэ картын бүтээгчийг солих"
   }
 } satisfies Record<string, TranslatedMessage>;

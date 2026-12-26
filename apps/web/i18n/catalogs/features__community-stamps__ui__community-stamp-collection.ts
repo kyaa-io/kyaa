@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "บันทึก ตราประทับ ใหม่ของคุณแล้ว",
     "pt": "Seu novo carimbo foi registrado.",
     "fr": "Votre nouveau tampon a été enregistré.",
-    ru: "Ваш новый Stamp записан."
-
+    ru: "Ваш новый Stamp записан.",
+    "mn": "Таны шинэ Тамга бүртгэгдлээ."
   },
   "m3c048733aea8": {
     "ja": "このスタンプはすでに獲得済みです。",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "คุณได้รับ ตราประทับ นี้แล้ว",
     "pt": "Você já ganhou este carimbo.",
     "fr": "Vous avez déjà obtenu ce tampon.",
-    ru: "Вы уже заработали этот Stamp."
-
+    ru: "Вы уже заработали этот Stamp.",
+    "mn": "Та энэ Тамгыг аль хэдийн авсан."
   },
   "m8e680bc0e71f": {
     "ja": "招待コードをコピーしました。",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "คัดลอกรหัสเชิญแล้ว",
     "pt": "Código de convite copiado.",
     "fr": "Code d’invitation copié.",
-    ru: "Код приглашения скопирован."
-
+    ru: "Код приглашения скопирован.",
+    "mn": "Урилгын код хуулагдлаа."
   },
   "mc314a8314602": {
     "ja": "コードを選択してコピーしてください。",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "เลือกรหัสเพื่อคัดลอก",
     "pt": "Selecione o código para copiá-lo.",
     "fr": "Sélectionnez le code pour le copier.",
-    ru: "Выберите код, чтобы скопировать его."
-
+    ru: "Выберите код, чтобы скопировать его.",
+    "mn": "Кодыг сонгоод хуулна уу."
   },
   "m7a8ba5792eaa": {
     "ja": "スタンプを集める",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "สะสม ตราประทับ",
     "pt": "Colecionar carimbos",
     "fr": "Collectionner des tampons",
-    ru: "Собирайте марки"
-
+    ru: "Собирайте марки",
+    "mn": "Тамга цуглуулах"
   },
   "mcc9d0c254436": {
     "ja": "{0}個獲得",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "สะสมแล้ว {0}",
     "pt": "{0} colecionados",
     "fr": "{0} obtenus",
-    ru: "{0} собран"
-
+    ru: "{0} собран",
+    "mn": "{0} цуглуулсан"
   },
   "m14ba0b095bf9": {
     "ja": "スタンプを読み込み中です。",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "กำลังโหลด ตราประทับ ของคุณ",
     "pt": "Carregando seus carimbos.",
     "fr": "Chargement de vos tampons.",
-    ru: "Загрузка марок."
-
+    ru: "Загрузка марок.",
+    "mn": "Таны Тамгуудыг ачаалж байна."
   },
   "m6f4e687b2a1d": {
     "ja": "スタンプを読み込めませんでした。",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "โหลด ตราประทับ ของคุณไม่ได้",
     "pt": "Não foi possível carregar seus carimbos.",
     "fr": "Impossible de charger vos tampons.",
-    ru: "Не удалось загрузить ваши марки."
-
+    ru: "Не удалось загрузить ваши марки.",
+    "mn": "Таны Тамгуудыг ачаалж чадсангүй."
   },
   "mf721ef255caa": {
     "ja": "もう一度試す",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m4bdba754452a": {
     "ja": "スタンプを更新できませんでした。",
@@ -129,8 +129,8 @@ const messagesSource = {
     "th": "อัปเดต ตราประทับ ของคุณไม่ได้",
     "pt": "Não foi possível atualizar seus carimbos.",
     "fr": "Impossible d’actualiser vos tampons.",
-    ru: "Не удалось обновить ваши почтовые марки."
-
+    ru: "Не удалось обновить ваши почтовые марки.",
+    "mn": "Таны Тамгуудыг шинэчилж чадсангүй."
   },
   "m11bce3427a8f": {
     "ja": "再試行",
@@ -142,8 +142,8 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Повторить попытку"
-
+    ru: "Повторить попытку",
+    "mn": "Дахин оролдох"
   },
   "ma5f24c183a36": {
     "ja": "獲得済み",
@@ -155,8 +155,8 @@ const messagesSource = {
     "th": "ได้รับแล้ว",
     "pt": "Conquistado",
     "fr": "Obtenu",
-    ru: "Заработанный"
-
+    ru: "Заработанный",
+    "mn": "Авсан"
   },
   "mc4481ae2313e": {
     "ja": "スタンプを見る",
@@ -168,8 +168,8 @@ const messagesSource = {
     "th": "ดู ตราประทับ",
     "pt": "Ver carimbo",
     "fr": "Voir le tampon",
-    ru: "Просмотреть Stamp"
-
+    ru: "Просмотреть Stamp",
+    "mn": "Тамгыг үзэх"
   },
   "m41ade7763a1c": {
     "ja": "Welcome スタンプを獲得",
@@ -181,8 +181,8 @@ const messagesSource = {
     "th": "รับ ตราประทับ ต้อนรับ",
     "pt": "Receber carimbo de boas-vindas",
     "fr": "Obtenir le tampon de bienvenue",
-    ru: "Получить приветственный Stamp"
-
+    ru: "Получить приветственный Stamp",
+    "mn": "Угтах Тамга авах"
   },
   "ma5023c1cc581": {
     "ja": "友達を招待",
@@ -194,8 +194,8 @@ const messagesSource = {
     "th": "เชิญเพื่อน",
     "pt": "Convidar um amigo",
     "fr": "Inviter un ami",
-    ru: "Пригласите друга"
-
+    ru: "Пригласите друга",
+    "mn": "Найзаа урих"
   },
   "md29cb19a1b1d": {
     "ja": "チェックイン",
@@ -207,8 +207,8 @@ const messagesSource = {
     "th": "เช็กอิน",
     "pt": "Fazer check-in",
     "fr": "Pointer ma visite",
-    ru: "Регистрироваться"
-
+    ru: "Регистрироваться",
+    "mn": "Ирц бүртгүүлэх"
   },
   "m3442db55dbf6": {
     "ja": "Passportを選択",
@@ -220,8 +220,8 @@ const messagesSource = {
     "th": "เลือก Passport",
     "pt": "Escolher um Passport",
     "fr": "Choisir un Passport",
-    ru: "Выберите Passport"
-
+    ru: "Выберите Passport",
+    "mn": "Паспорт сонгох"
   },
   "m2e60da1bfeff": {
     "ja": "コメントする",
@@ -233,8 +233,8 @@ const messagesSource = {
     "th": "แสดงความคิดเห็น",
     "pt": "Deixar um comentário",
     "fr": "Laisser un commentaire",
-    ru: "Оставьте комментарий"
-
+    ru: "Оставьте комментарий",
+    "mn": "Сэтгэгдэл үлдээх"
   },
   "me2bf91513187": {
     "ja": "自分の招待コード",
@@ -246,8 +246,8 @@ const messagesSource = {
     "th": "รหัสเชิญของฉัน",
     "pt": "Meu código de convite",
     "fr": "Mon code d’invitation",
-    ru: "Мой пригласительный код"
-
+    ru: "Мой пригласительный код",
+    "mn": "Миний урилгын код"
   },
   "m31e0038fddfe": {
     "ja": "2人で獲得できるスタンプ",
@@ -259,8 +259,8 @@ const messagesSource = {
     "th": "ตราประทับ สำหรับคุณทั้งคู่",
     "pt": "Um carimbo para cada um de vocês",
     "fr": "Un tampon pour chacun de vous",
-    ru: "Stamp для вас обоих"
-
+    ru: "Stamp для вас обоих",
+    "mn": "Хоёуланд тань Тамга"
   },
   "m8cb1f88e95a6": {
     "ja": "コピー",
@@ -272,8 +272,8 @@ const messagesSource = {
     "th": "คัดลอก",
     "pt": "Copiar",
     "fr": "Copier",
-    ru: "Копия"
-
+    ru: "Копия",
+    "mn": "Хуулах"
   },
   "m12ad022ac356": {
     "ja": "コードを読み込む",
@@ -285,8 +285,8 @@ const messagesSource = {
     "th": "โหลดรหัส",
     "pt": "Carregar código",
     "fr": "Charger le code",
-    ru: "Загрузить код"
-
+    ru: "Загрузить код",
+    "mn": "Код ачаалах"
   },
   "mb0c189def1dc": {
     "ja": "友達の招待コード",
@@ -298,8 +298,8 @@ const messagesSource = {
     "th": "รหัสเชิญของเพื่อน",
     "pt": "Código de convite de um amigo",
     "fr": "Code d’invitation d’un ami",
-    ru: "Код приглашения друга"
-
+    ru: "Код приглашения друга",
+    "mn": "Найзын урилгын код"
   },
   "m6377374626db": {
     "ja": "友達のコードを使用しました。",
@@ -311,8 +311,8 @@ const messagesSource = {
     "th": "คุณใช้รหัสของเพื่อนแล้ว",
     "pt": "Você usou o código de um amigo.",
     "fr": "Vous avez utilisé le code d’un ami.",
-    ru: "Вы использовали код друга."
-
+    ru: "Вы использовали код друга.",
+    "mn": "Та найзынхаа кодыг ашигласан."
   },
   "m92e882a00096": {
     "ja": "確認中",
@@ -324,8 +324,8 @@ const messagesSource = {
     "th": "กำลังตรวจสอบ",
     "pt": "Verificando",
     "fr": "Vérification en cours",
-    ru: "Проверка"
-
+    ru: "Проверка",
+    "mn": "Шалгаж байна"
   },
   "m7d3af7aab389": {
     "ja": "コードを使用",
@@ -337,8 +337,8 @@ const messagesSource = {
     "th": "ใช้รหัส",
     "pt": "Usar código",
     "fr": "Utiliser le code",
-    ru: "Используйте код"
-
+    ru: "Используйте код",
+    "mn": "Кодыг ашиглах"
   },
   "me6921f55a8b4": {
     "ja": "獲得したスタンプをすべて見る",
@@ -350,8 +350,8 @@ const messagesSource = {
     "th": "ดู ตราประทับ ที่ได้รับทั้งหมด",
     "pt": "Ver todos os carimbos conquistados",
     "fr": "Voir tous les tampons obtenus",
-    ru: "Просмотреть все заработанные марки"
-
+    ru: "Просмотреть все заработанные марки",
+    "mn": "Авсан бүх Тамгыг үзэх"
   },
   "mb2d78c607ac6": {
     "ja": "記録の登録が完了しました。",
@@ -363,8 +363,8 @@ const messagesSource = {
     "th": "ลงทะเบียนบันทึกเสร็จแล้ว",
     "pt": "O cadastro do registro foi concluído.",
     "fr": "L’enregistrement de l’activité est terminé.",
-    ru: "Ваш Stamp выдан."
-
+    ru: "Ваш Stamp выдан.",
+    "mn": "Таны Тамга олгогдлоо."
   },
   "ma9cc402faf99": {
     "ja": "記録の登録状況を確認してください。",
@@ -376,8 +376,8 @@ const messagesSource = {
     "th": "โปรดตรวจสอบสถานะการลงทะเบียนบันทึก",
     "pt": "Verifique o status do cadastro do registro.",
     "fr": "Vérifiez l’état de l’enregistrement.",
-    ru: "Мы проверяем статус выдачи вашего Stamp."
-
+    ru: "Мы проверяем статус выдачи вашего Stamp.",
+    "mn": "Таны Тамга олгогдсон эсэхийг шалгаж байна."
   },
   "mb7d9b53a9daa": {
     "ja": "記録を登録しています。",
@@ -389,8 +389,8 @@ const messagesSource = {
     "th": "กำลังลงทะเบียนบันทึก",
     "pt": "Seu registro está sendo cadastrado.",
     "fr": "Enregistrement de votre activité en cours.",
-    ru: "Ваш Stamp находится в процессе подготовки."
-
+    ru: "Ваш Stamp находится в процессе подготовки.",
+    "mn": "Таны Тамгыг бэлтгэж байна."
   },
   "m3fe0e05ee0cd": {
     "ja": "閉じる",
@@ -402,8 +402,8 @@ const messagesSource = {
     "th": "ปิด",
     "pt": "Fechar",
     "fr": "Fermer",
-    ru: "Закрыть"
-
+    ru: "Закрыть",
+    "mn": "Хаах"
   },
   "m73886047197c": {
     "ja": "獲得日",
@@ -415,8 +415,8 @@ const messagesSource = {
     "th": "วันที่ได้รับ",
     "pt": "Data da conquista",
     "fr": "Date d’obtention",
-    ru: "Заработано на"
-
+    ru: "Заработано на",
+    "mn": "Авсан огноо"
   },
   "ma33046b6d7ff": {
     "ja": "登録記録を見る",
@@ -428,8 +428,8 @@ const messagesSource = {
     "th": "ดูบันทึกการลงทะเบียน",
     "pt": "Ver registro",
     "fr": "Voir l’historique d’enregistrement",
-    ru: "Посмотреть запись о регистрации"
-
+    ru: "Посмотреть запись о регистрации",
+    "mn": "Олголтын бүртгэлийг үзэх"
   },
   "m5b1e0c7a9d31": {
     "ja": "登録済み",
@@ -441,7 +441,8 @@ const messagesSource = {
     "th": "ลงทะเบียนแล้ว",
     "pt": "Registrado",
     "fr": "Enregistré",
-    ru: "Зарегистрировано"
+    ru: "Зарегистрировано",
+    "mn": "Бүртгэгдсэн"
   },
   "m7c2d4f8e1a65": {
     "ja": "要確認",
@@ -453,7 +454,8 @@ const messagesSource = {
     "th": "ต้องตรวจสอบ",
     "pt": "Requer verificação",
     "fr": "À vérifier",
-    ru: "Требует проверки"
+    ru: "Требует проверки",
+    "mn": "Хяналт шаардлагатай"
   },
   "m9e3a6b1d5f42": {
     "ja": "登録中",
@@ -465,7 +467,8 @@ const messagesSource = {
     "th": "กำลังลงทะเบียน",
     "pt": "Registrando",
     "fr": "Enregistrement en cours",
-    ru: "Регистрируется"
+    ru: "Регистрируется",
+    "mn": "Бүртгэж байна"
   },
   "mb4f8a2c6e903": {
     "ja": "エクスプローラーで確認",
@@ -477,7 +480,8 @@ const messagesSource = {
     "th": "ดูใน Explorer",
     "pt": "Ver no explorador",
     "fr": "Voir sur l’explorateur",
-    ru: "Посмотреть в обозревателе"
+    ru: "Посмотреть в обозревателе",
+    "mn": "Explorer дээр үзэх"
   },
   "m4ea3e8203ad1": {
     "ja": "自分のコードは使用できません。",
@@ -489,8 +493,8 @@ const messagesSource = {
     "th": "คุณใช้รหัสของตัวเองไม่ได้",
     "pt": "Você não pode usar seu próprio código.",
     "fr": "Vous ne pouvez pas utiliser votre propre code.",
-    ru: "Вы не можете использовать свой собственный код."
-
+    ru: "Вы не можете использовать свой собственный код.",
+    "mn": "Та өөрийнхөө кодыг ашиглах боломжгүй."
   },
   "m991e1d0428af": {
     "ja": "友達のコードはすでに使用済みです。",
@@ -502,8 +506,8 @@ const messagesSource = {
     "th": "คุณใช้รหัสของเพื่อนไปแล้ว",
     "pt": "Você já usou o código de um amigo.",
     "fr": "Vous avez déjà utilisé le code d’un ami.",
-    ru: "Вы уже использовали код друга."
-
+    ru: "Вы уже использовали код друга.",
+    "mn": "Та найзынхаа кодыг аль хэдийн ашигласан."
   },
   "m14409b885cde": {
     "ja": "コードまたはクリエイターを確認して、もう一度お試しください。",
@@ -515,8 +519,8 @@ const messagesSource = {
     "th": "ตรวจสอบรหัสหรือครีเอเตอร์แล้วลองอีกครั้ง",
     "pt": "Confira o código ou o criador e tente novamente.",
     "fr": "Vérifiez le code ou le créateur, puis réessayez.",
-    ru: "Проверьте код или автора и попробуйте снова."
-
+    ru: "Проверьте код или автора и попробуйте снова.",
+    "mn": "Код эсвэл бүтээгчийг шалгаад дахин оролдоно уу."
   },
   "mf7203cb5f875": {
     "ja": "スタンプを準備中です。しばらくしてからもう一度お試しください。",
@@ -528,8 +532,8 @@ const messagesSource = {
     "th": "กำลังเตรียม ตราประทับ ของคุณ โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Seus carimbos estão sendo preparados. Tente novamente em instantes.",
     "fr": "Vos tampons sont en préparation. Réessayez dans quelques instants.",
-    ru: "Ваши марки готовятся к отправке. Пожалуйста, попробуйте еще раз чуть позже."
-
+    ru: "Ваши марки готовятся к отправке. Пожалуйста, попробуйте еще раз чуть позже.",
+    "mn": "Таны Тамгууд бэлэн болж байна. Түр хүлээгээд дахин оролдоно уу."
   },
   "m2de144ed728f": {
     "ja": "もう一度ログインしてください。",
@@ -541,8 +545,8 @@ const messagesSource = {
     "th": "โปรดเข้าสู่ระบบอีกครั้ง",
     "pt": "Entre novamente na sua conta.",
     "fr": "Veuillez vous reconnecter.",
-    ru: "Пожалуйста, войдите в систему еще раз."
-
+    ru: "Пожалуйста, войдите в систему еще раз.",
+    "mn": "Дахин нэвтэрнэ үү."
   },
   "mb811b50fbce4": {
     "ja": "完了できませんでした。もう一度お試しください。",
@@ -554,8 +558,8 @@ const messagesSource = {
     "th": "ดำเนินการไม่สำเร็จ โปรดลองอีกครั้ง",
     "pt": "Não foi possível concluir. Tente novamente.",
     "fr": "Impossible de terminer cette action. Réessayez.",
-    ru: "Не удалось выполнить задание. Пожалуйста, попробуйте еще раз."
-
+    ru: "Не удалось выполнить задание. Пожалуйста, попробуйте еще раз.",
+    "mn": "Үүнийг дуусгаж чадсангүй. Дахин оролдоно уу."
   },
   "m3f3e69fa36eb": {
     "ja": "このアーティストのスタンプ活動は現在利用できません。",
@@ -567,8 +571,8 @@ const messagesSource = {
     "th": "กิจกรรม ตราประทับ ของศิลปินนี้ยังไม่พร้อมใช้งานในขณะนี้",
     "pt": "As atividades de carimbos deste artista estão indisponíveis no momento.",
     "fr": "Les activités de tampons de cet artiste sont indisponibles pour le moment.",
-    ru: "Stamp о деятельности этого исполнителя в настоящее время недоступна."
-
+    ru: "Stamp о деятельности этого исполнителя в настоящее время недоступна.",
+    "mn": "Энэ уран бүтээлчийн Тамганы идэвх одоогоор боломжгүй байна."
   },
   "mb43cbc171691": {
     "ja": "自分のスタンプを見る",
@@ -580,8 +584,8 @@ const messagesSource = {
     "th": "ดู ตราประทับ ของฉัน",
     "pt": "Ver meus carimbos",
     "fr": "Voir mes tampons",
-    ru: "Посмотреть мои марки"
-
+    ru: "Посмотреть мои марки",
+    "mn": "Миний Тамгуудыг үзэх"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

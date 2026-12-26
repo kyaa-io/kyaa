@@ -11,8 +11,8 @@ export const messages = {
     "th": "การยืนยันแฟนคลับ",
     "pt": "Verificação de fã",
     "fr": "Vérification de fan",
-    ru: "Проверка фанатов"
-
+    ru: "Проверка фанатов",
+    "mn": "Фэн баталгаажуулалт"
   },
   "m11b6b63e896c": {
     "ja": "いいね",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ถูกใจ",
     "pt": "Curtir",
     "fr": "J’aime",
-    ru: "Нравится"
-
+    ru: "Нравится",
+    "mn": "Таалагдсан"
   },
   "m6d80163c5529": {
     "ja": "初コメント",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "ความคิดเห็นแรก",
     "pt": "Primeiro comentário",
     "fr": "Premier commentaire",
-    ru: "Первый комментарий"
-
+    ru: "Первый комментарий",
+    "mn": "Анхны сэтгэгдэл"
   },
   "mfe5274e028e2": {
     "ja": "本日のチェックイン",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "เช็กอินวันนี้",
     "pt": "Check-in de hoje",
     "fr": "Check-in du jour",
-    ru: "Сегодняшняя регистрация"
-
+    ru: "Сегодняшняя регистрация",
+    "mn": "Өнөөдрийн ирц"
   },
   "me0a6dc17a68c": {
     "ja": "Instagramメンバーシップ",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "สมาชิก Instagram",
     "pt": "Assinatura do Instagram",
     "fr": "Abonnement Instagram",
-    ru: "членство Instagram"
-
+    ru: "членство Instagram",
+    "mn": "Instagram гишүүнчлэл"
   },
   "maf299645d5ce": {
     "ja": "TikTokメンバーシップ",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "สมาชิก TikTok",
     "pt": "Assinatura do TikTok",
     "fr": "Abonnement TikTok",
-    ru: "членство TikTok"
-
+    ru: "членство TikTok",
+    "mn": "TikTok гишүүнчлэл"
   },
   "m61b3e0841279": {
     "ja": "YouTubeメンバーシップ",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "สมาชิก YouTube",
     "pt": "Assinatura do YouTube",
     "fr": "Abonnement YouTube",
-    ru: "членство YouTube"
-
+    ru: "членство YouTube",
+    "mn": "YouTube гишүүнчлэл"
   },
   "ma726cad8afb8": {
     "ja": "Passportを共有",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "แชร์ Passport",
     "pt": "Compartilhar Passport",
     "fr": "Partager le Passport",
-    ru: "Поделиться Passport"
-
+    ru: "Поделиться Passport",
+    "mn": "Паспорт хуваалцах"
   },
   "m7956c15fe2fc": {
     "ja": "参加する",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "เข้าร่วม",
     "pt": "Participar",
     "fr": "Participer",
-    ru: "Примите участие"
-
+    ru: "Примите участие",
+    "mn": "Оролцох"
   },
   "m3e946fe8ca11": {
     "ja": "確認中",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "กำลังตรวจสอบ",
     "pt": "Em análise",
     "fr": "En cours d’examen",
-    ru: "На рассмотрении"
-
+    ru: "На рассмотрении",
+    "mn": "Хянаж байна"
   },
   "mbdb9d8b455b0": {
     "ja": "処理中",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "กำลังดำเนินการ",
     "pt": "Processando",
     "fr": "Traitement en cours",
-    ru: "Обработка"
-
+    ru: "Обработка",
+    "mn": "Боловсруулж байна"
   },
   "m4ff2a03e973e": {
     "ja": "付与済み",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "มอบให้แล้ว",
     "pt": "Concedido",
     "fr": "Attribué",
-    ru: "Награжден"
-
+    ru: "Награжден",
+    "mn": "Олгосон"
   },
   "m50c0bbdc82fa": {
     "ja": "1回限り",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "หนึ่งครั้ง",
     "pt": "Uma vez",
     "fr": "Une fois",
-    ru: "Один раз"
-
+    ru: "Один раз",
+    "mn": "Нэг удаа"
   },
   "m9d0859c10386": {
     "ja": "1回限り",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "หนึ่งครั้ง",
     "pt": "Uma vez",
     "fr": "Une fois",
-    ru: "Один раз"
-
+    ru: "Один раз",
+    "mn": "Нэг удаа"
   },
   "m8790e20bf0c7": {
     "ja": "1回限り",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "หนึ่งครั้ง",
     "pt": "Uma vez",
     "fr": "Une fois",
-    ru: "Один раз"
-
+    ru: "Один раз",
+    "mn": "Нэг удаа"
   },
   "mdfe3fbea7b4c": {
     "ja": "毎日 · KST午前0時にリセット",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "ทุกวัน · รีเซ็ตตอนเที่ยงคืนตามเวลา KST",
     "pt": "Diariamente · reinicia à meia-noite KST",
     "fr": "Chaque jour · réinitialisation à minuit KST",
-    ru: "Ежедневно · обновление в полночь по корейскому времени"
-
+    ru: "Ежедневно · обновление в полночь по корейскому времени",
+    "mn": "Өдөр бүр · KST шөнө дунд шинэчлэгдэнэ"
   },
   "mce01c83dc79e": {
     "ja": "承認後、プラットフォームごとに1回",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "หนึ่งครั้งต่อแพลตฟอร์มหลังได้รับอนุมัติ",
     "pt": "Uma vez por plataforma após a aprovação",
     "fr": "Une fois par plateforme après approbation",
-    ru: "Один раз на каждой платформе после одобрения."
-
+    ru: "Один раз на каждой платформе после одобрения.",
+    "mn": "Зөвшөөрсний дараа платформ тус бүр нэг удаа"
   },
   "m6fc07c7ae921": {
     "ja": "承認後、プラットフォームごとに1回",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "หนึ่งครั้งต่อแพลตฟอร์มหลังได้รับอนุมัติ",
     "pt": "Uma vez por plataforma após a aprovação",
     "fr": "Une fois par plateforme après approbation",
-    ru: "Один раз на каждой платформе после одобрения."
-
+    ru: "Один раз на каждой платформе после одобрения.",
+    "mn": "Зөвшөөрсний дараа платформ тус бүр нэг удаа"
   },
   "m2b73ecd0f303": {
     "ja": "承認後、プラットフォームごとに1回",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "หนึ่งครั้งต่อแพลตฟอร์มหลังได้รับอนุมัติ",
     "pt": "Uma vez por plataforma após a aprovação",
     "fr": "Une fois par plateforme après approbation",
-    ru: "Один раз на каждой платформе после одобрения."
-
+    ru: "Один раз на каждой платформе после одобрения.",
+    "mn": "Зөвшөөрсний дараа платформ тус бүр нэг удаа"
   },
   "m4ea22b8247c3": {
     "ja": "別の会員のログインと訪問が確認された後に1回",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "หนึ่งครั้งหลังสมาชิกคนอื่นเข้าสู่ระบบและเข้าชม",
     "pt": "Uma vez depois que outro membro entrar e visitar",
     "fr": "Une fois après la connexion et la visite d’un autre membre",
-    ru: "После того, как другой участник войдет в систему и посетит сайт"
-
+    ru: "После того, как другой участник войдет в систему и посетит сайт",
+    "mn": "Өөр гишүүн нэвтэрч зочилсны дараа нэг удаа"
   },
   "md7c5eac50563": {
     "ja": "認証待ち",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "รอการยืนยัน",
     "pt": "Verificação pendente",
     "fr": "Vérification en attente",
-    ru: "Ожидается подтверждение."
-
+    ru: "Ожидается подтверждение.",
+    "mn": "Баталгаажуулалт хүлээгдэж байна"
   },
   "m0134ba2ea97f": {
     "ja": "認証済みの訪問を待っています",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "กำลังรอการเข้าชมที่ยืนยันแล้ว",
     "pt": "Aguardando uma visita verificada",
     "fr": "En attente d’une visite vérifiée",
-    ru: "Ожидание подтверждения визита"
-
+    ru: "Ожидание подтверждения визита",
+    "mn": "Баталгаажсан зочлолтыг хүлээж байна"
   },
   "m5a79c761e08a": {
     "ja": "抽選券を集める",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "สะสมสิทธิ์ลุ้นรางวัล",
     "pt": "Coletar bilhetes",
     "fr": "Collecter des billets",
-    ru: "Соберите билеты"
-
+    ru: "Соберите билеты",
+    "mn": "Тасалбар цуглуулах"
   },
   "m3f853b289735": {
     "ja": "ログインして確認",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อตรวจสอบ",
     "pt": "Entre para conferir",
     "fr": "Connectez-vous pour vérifier",
-    ru: "Войдите в систему, чтобы проверить"
-
+    ru: "Войдите в систему, чтобы проверить",
+    "mn": "Шалгахын тулд нэвтрэх"
   },
   "mcdc837921ccb": {
     "ja": "抽選券を集める",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "สะสมสิทธิ์ลุ้นรางวัล",
     "pt": "Coletar bilhetes de sorteio",
     "fr": "Collecter des billets de tirage",
-    ru: "Соберите лотерейные билеты"
-
+    ru: "Соберите лотерейные билеты",
+    "mn": "Сугалааны тасалбар цуглуулах"
   },
   "m8c95f9ced217": {
     "ja": "{0}のファン活動で抽選券を集められます。",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อสะสมสิทธิ์ลุ้นรางวัลจากกิจกรรมแฟนคลับ {0}",
     "pt": "Entre para coletar bilhetes por meio das atividades de fã de {0}.",
     "fr": "Connectez-vous pour collecter des billets grâce aux activités de fan de {0}.",
-    ru: "Войдите в систему, чтобы получить билеты через мероприятия для фанатов {0} ."
-
+    ru: "Войдите в систему, чтобы получить билеты через мероприятия для фанатов {0} .",
+    "mn": "{0}-ийн фэн идэвхээр тасалбар цуглуулахын тулд нэвтэрнэ үү."
   },
   "me28e97391928": {
     "ja": "抽選券の活動を読み込み中です。",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "กำลังโหลดกิจกรรมรับสิทธิ์ลุ้นรางวัล",
     "pt": "Carregando atividades de bilhetes.",
     "fr": "Chargement des activités permettant d’obtenir des billets.",
-    ru: "Загрузка информации о билетах."
-
+    ru: "Загрузка информации о билетах.",
+    "mn": "Тасалбарын идэвхийг ачаалж байна."
   },
   "m229733ecef95": {
     "ja": "抽選券の活動を読み込めませんでした。",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "โหลดกิจกรรมรับสิทธิ์ลุ้นรางวัลไม่ได้",
     "pt": "Não foi possível carregar as atividades de bilhetes.",
     "fr": "Impossible de charger les activités permettant d’obtenir des billets.",
-    ru: "Не удалось загрузить информацию о билетах."
-
+    ru: "Не удалось загрузить информацию о билетах.",
+    "mn": "Тасалбарын идэвхийг ачаалж чадсангүй."
   },
   "ma4c08375e6f1": {
     "ja": "再試行",
@@ -375,8 +375,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Повторить попытку"
-
+    ru: "Повторить попытку",
+    "mn": "Дахин оролдох"
   },
   "m8b41eb0151c9": {
     "ja": "本日チェックインして1枚獲得",
@@ -388,8 +388,8 @@ export const messages = {
     "th": "เช็กอินเพื่อรับสิทธิ์ 1 สิทธิ์",
     "pt": "Faça check-in para receber 1 bilhete",
     "fr": "Faites le check-in pour obtenir 1 billet",
-    ru: "Зарегистрируйтесь по одному билету."
-
+    ru: "Зарегистрируйтесь по одному билету.",
+    "mn": "Ирц бүртгүүлээд 1 тасалбар авах"
   },
   "m3ec7f19b6127": {
     "ja": "本日のチェックイン済み",
@@ -401,8 +401,8 @@ export const messages = {
     "th": "เช็กอินวันนี้แล้ว",
     "pt": "Check-in feito hoje",
     "fr": "Visite du jour enregistrée",
-    ru: "Заселился сегодня."
-
+    ru: "Заселился сегодня.",
+    "mn": "Өнөөдөр ирц бүртгүүлсэн"
   },
   "m8b5d6cbdf140": {
     "ja": "チェックイン報酬を処理中",
@@ -414,8 +414,8 @@ export const messages = {
     "th": "กำลังดำเนินการมอบรางวัลเช็กอิน",
     "pt": "Processando recompensa de check-in",
     "fr": "Traitement de la récompense de check-in",
-    ru: "Обработка вознаграждений за регистрацию"
-
+    ru: "Обработка вознаграждений за регистрацию",
+    "mn": "Ирцийн шагналыг боловсруулж байна"
   },
   "mff6c6608f42e": {
     "ja": "チェックイン確認待ち",
@@ -427,8 +427,8 @@ export const messages = {
     "th": "รอตรวจสอบการเช็กอิน",
     "pt": "Check-in pendente",
     "fr": "Check-in en attente",
-    ru: "Ожидается регистрация заезда"
-
+    ru: "Ожидается регистрация заезда",
+    "mn": "Ирц хүлээгдэж байна"
   },
   "mcf56facb78c9": {
     "ja": "マイ抽選券",
@@ -440,8 +440,8 @@ export const messages = {
     "th": "สิทธิ์ของฉัน",
     "pt": "Meus bilhetes",
     "fr": "Mes billets",
-    ru: "Мои билеты"
-
+    ru: "Мои билеты",
+    "mn": "Миний тасалбар"
   },
   "m99d737525945": {
     "ja": "抽選券",
@@ -453,8 +453,8 @@ export const messages = {
     "th": "สิทธิ์ลุ้นรางวัล",
     "pt": "Bilhetes",
     "fr": "Billets",
-    ru: "Билеты"
-
+    ru: "Билеты",
+    "mn": "Тасалбар"
   },
   "mac7688ca11ab": {
     "ja": "各活動の報酬条件を満たすと、抽選券を1枚獲得できます。",
@@ -466,8 +466,8 @@ export const messages = {
     "th": "รับสิทธิ์หนึ่งสิทธิ์เมื่อทำตามเงื่อนไขรางวัลของแต่ละกิจกรรมครบ",
     "pt": "Ganhe um bilhete ao cumprir a condição de recompensa de cada atividade.",
     "fr": "Gagnez un billet lorsque vous remplissez la condition de récompense de chaque activité.",
-    ru: "За выполнение условий получения награды за каждое задание вы получите один билет."
-
+    ru: "За выполнение условий получения награды за каждое задание вы получите один билет.",
+    "mn": "Идэвх бүрийн шагналын нөхцөлийг хангахад нэг тасалбар авна."
   },
   "m2fdc3e1a0597": {
     "ja": " 枚",
@@ -479,8 +479,8 @@ export const messages = {
     "th": " สิทธิ์",
     "pt": " bilhetes",
     "fr": " billets",
-    ru: " билеты"
-
+    ru: " билеты",
+    "mn": " тасалбар"
   },
   "m5d535cb06af7": {
     "ja": "すべての獲得方法 · 履歴",
@@ -492,8 +492,8 @@ export const messages = {
     "th": "วิธีทั้งหมด · ประวัติ",
     "pt": "Todas as formas · Histórico",
     "fr": "Toutes les méthodes · Historique",
-    ru: "Все пути · История"
-
+    ru: "Все пути · История",
+    "mn": "Бүх арга · Түүх"
   },
   "mb22a9f1a7b72": {
     "ja": "抽選券の履歴を見る",
@@ -505,8 +505,8 @@ export const messages = {
     "th": "ดูประวัติสิทธิ์ลุ้นรางวัล",
     "pt": "Ver histórico de bilhetes",
     "fr": "Voir l’historique des tickets",
-    ru: "Просмотреть историю билетов"
-
+    ru: "Просмотреть историю билетов",
+    "mn": "Тасалбарын түүхийг үзэх"
   },
   "m94436f2028c7": {
     "ja": "抽選を見る",
@@ -518,7 +518,7 @@ export const messages = {
     "th": "ดูการจับรางวัล",
     "pt": "Explorar sorteios",
     "fr": "Parcourir les tirages au sort",
-    ru: "Просмотрите розыгрыши"
-
+    ru: "Просмотрите розыгрыши",
+    "mn": "Сугалаануудыг үзэх"
   }
 } satisfies Record<string, TranslatedMessage>;

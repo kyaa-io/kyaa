@@ -912,7 +912,7 @@
 .cardFacts > a { min-width:0; align-content:end; min-height:64px; gap:var(--space-1); padding:0; border:0; }
 .cardFacts > a:first-child { padding-left:0; }
 .cardFacts > a:last-child { padding-right:0; }
-.cardFacts strong { font-size:22px; font-variant-numeric:tabular-nums; line-height:var(--fan-heading-leading); white-space:nowrap; }
+.cardFacts strong { font-variant-numeric:tabular-nums; line-height:var(--fan-heading-leading); white-space:nowrap; }
 .cardFacts small { order:-1; font-size:11px; font-weight:var(--fan-body-weight); line-height:var(--fan-metadata-leading); }
 .openLabel { grid-row:4; min-height:44px; gap:var(--space-2); margin-top:0; padding:0 var(--space-4); border:0; border-top:1px solid var(--color-accent-soft); border-radius:0; font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); }
 .openLabel span { flex:1; }

@@ -11,8 +11,8 @@ export const messages = {
     "th": "หน้าแรก",
     "pt": "Início",
     "fr": "Accueil",
-    ru: "Главная"
-
+    ru: "Главная",
+    "mn": "Нүүр"
   },
   "m22f4a1234a39": {
     "ja": "セレブリティ",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ศิลปินและคนดัง",
     "pt": "Artistas",
     "fr": "Artistes",
-    ru: "Знаменитости"
-
+    ru: "Знаменитости",
+    "mn": "Алдартнууд"
   },
   "ma2124acff3dd": {
     "ja": "LIVE",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "LIVE",
     "pt": "Live",
     "fr": "Live",
-    ru: "Жить"
-
+    ru: "Жить",
+    "mn": "LIVE"
   },
   "m355f806fbf48": {
     "ja": "パスポート",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "พาสปอร์ต",
     "pt": "Passaportes",
     "fr": "Passeports",
-    ru: "Паспорта"
-
+    ru: "Паспорта",
+    "mn": "Паспортууд"
   },
   "mcd53f051880a": {
     "ja": "特典",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "สิทธิประโยชน์",
     "pt": "Benefícios",
     "fr": "Avantages",
-    ru: "Преимущества"
-
+    ru: "Преимущества",
+    "mn": "Урамшуулал"
   },
   "mf334d12f8dfe": {
     "ja": "ファン特典",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "สิทธิประโยชน์สำหรับแฟนคลับ",
     "pt": "Benefícios para fãs",
     "fr": "Avantages fans",
-    ru: "Преимущества для фанатов"
-
+    ru: "Преимущества для фанатов",
+    "mn": "Фэнүүдийн урамшуулал"
   },
   "mf06d1cb8c856": {
     "ja": "セレブリティを選択",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "เลือกศิลปินหรือคนดัง",
     "pt": "Escolher um artista",
     "fr": "Choisir un artiste",
-    ru: "Выберите знаменитость"
-
+    ru: "Выберите знаменитость",
+    "mn": "Алдартан сонгох"
   },
   "m8a47290d1158": {
     "ja": "公開中の特典はまだありません。",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "ยังไม่มีสิทธิประโยชน์ที่เผยแพร่",
     "pt": "Ainda não há benefícios publicados.",
     "fr": "Aucun avantage n’a encore été publié.",
-    ru: "Пока никаких опубликованных данных о преимуществах нет."
-
+    ru: "Пока никаких опубликованных данных о преимуществах нет.",
+    "mn": "Одоогоор нийтлэгдсэн урамшуулал алга."
   },
   "m03a800dc1dd2": {
     "ja": "このセレブリティの公開中の特典はまだありません。",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "ศิลปินหรือคนดังนี้ยังไม่มีสิทธิประโยชน์ที่เผยแพร่",
     "pt": "Este artista ainda não tem benefícios publicados.",
     "fr": "Aucun avantage n’a encore été publié pour cet artiste.",
-    ru: "Информация о каких-либо льготах для этой знаменитости пока отсутствует."
-
+    ru: "Информация о каких-либо льготах для этой знаменитости пока отсутствует.",
+    "mn": "Энэ алдартанд одоогоор нийтлэгдсэн урамшуулал алга."
   },
   "mebbf3bca342e": {
     "ja": "特典を読み込めませんでした。",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "โหลดสิทธิประโยชน์ไม่ได้",
     "pt": "Não foi possível carregar os benefícios.",
     "fr": "Impossible de charger les avantages.",
-    ru: "Мы не смогли оформить пособия."
-
+    ru: "Мы не смогли оформить пособия.",
+    "mn": "Урамшууллыг ачаалж чадсангүй."
   },
   "m74c2ede087d3": {
     "ja": "しばらくしてからもう一度お試しください。",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Tente novamente em instantes.",
     "fr": "Réessayez dans quelques instants.",
-    ru: "Пожалуйста, попробуйте еще раз чуть позже."
-
+    ru: "Пожалуйста, попробуйте еще раз чуть позже.",
+    "mn": "Түр хүлээгээд дахин оролдоно уу."
   },
   "m67a8aa0164c1": {
     "ja": "もう一度試す",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m89a16ea7324b": {
     "ja": "特典",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "สิทธิประโยชน์",
     "pt": "Benefícios",
     "fr": "Avantages",
-    ru: "Преимущества"
-
+    ru: "Преимущества",
+    "mn": "Урамшуулал"
   },
   "me923fd5505b3": {
     "ja": "特典の詳細を見る",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "ดูรายละเอียดสิทธิประโยชน์",
     "pt": "Ver detalhes do benefício",
     "fr": "Voir les détails de l’avantage",
-    ru: "Просмотреть подробную информацию о льготах"
-
+    ru: "Просмотреть подробную информацию о льготах",
+    "mn": "Урамшууллын дэлгэрэнгүйг үзэх"
   },
   "mfaaba44b52ff": {
     "ja": "ロック中",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "ล็อกอยู่",
     "pt": "Bloqueado",
     "fr": "Verrouillé",
-    ru: "Заблокировано"
-
+    ru: "Заблокировано",
+    "mn": "Түгжигдсэн"
   },
   "m404fa6774f25": {
     "ja": "対象",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "มีสิทธิ์",
     "pt": "Elegível",
     "fr": "Éligible",
-    ru: "Имеющий право"
-
+    ru: "Имеющий право",
+    "mn": "Оролцох боломжтой"
   },
   "m2c1ad530a3b9": {
     "ja": "受け取り済み",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "รับแล้ว",
     "pt": "Resgatado",
     "fr": "Réclamé",
-    ru: "Заявлено"
-
+    ru: "Заявлено",
+    "mn": "Авсан"
   },
   "m8e0282aa83b5": {
     "ja": "配布終了",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "หมดแล้ว",
     "pt": "Esgotado",
     "fr": "Épuisé",
-    ru: "Распроданный"
-
+    ru: "Распроданный",
+    "mn": "Дууссан"
   },
   "mb6100fccacb8": {
     "ja": "終了",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "สิ้นสุดแล้ว",
     "pt": "Encerrado",
     "fr": "Terminé",
-    ru: "Завершено"
-
+    ru: "Завершено",
+    "mn": "Хаагдсан"
   },
   "ma70a86271ab4": {
     "ja": "受け取り期間",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "ช่วงเวลารับ",
     "pt": "Período de resgate",
     "fr": "Période de réclamation",
-    ru: "Срок подачи заявления"
-
+    ru: "Срок подачи заявления",
+    "mn": "Авах хугацаа"
   },
   "m6922de7e2ece": {
     "ja": "開始",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "เปิด",
     "pt": "Abertura",
     "fr": "Ouverture",
-    ru: "Открывается"
-
+    ru: "Открывается",
+    "mn": "Нээгдэх"
   },
   "m48d790b73da3": {
     "ja": "終了",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "ปิด",
     "pt": "Encerramento",
     "fr": "Clôture",
-    ru: "Закрывает"
-
+    ru: "Закрывает",
+    "mn": "Хаагдах"
   },
   "mf4ef68b21775": {
     "ja": "対象条件",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "เงื่อนไขรับ",
     "pt": "Requisitos",
     "fr": "Conditions",
-    ru: "Критерии отбора"
-
+    ru: "Критерии отбора",
+    "mn": "Оролцох нөхцөл"
   },
   "m142882fcc151": {
     "ja": "受け取り方法",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "วิธีรับ",
     "pt": "Entrega",
     "fr": "Remise",
-    ru: "Доставка"
-
+    ru: "Доставка",
+    "mn": "Хүргэлт"
   },
   "m4a0b7a8d623f": {
     "ja": "Fan Score",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "Fan Score ที่ต้องใช้",
     "pt": "Pontuação de fã",
     "fr": "Score de fan",
-    ru: "Оценка фанатов"
-
+    ru: "Оценка фанатов",
+    "mn": "Фэн оноо"
   },
   "m1ec309df5271": {
     "ja": "レベル",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "ระดับ",
     "pt": "Nível",
     "fr": "Niveau",
-    ru: "Уровень"
-
+    ru: "Уровень",
+    "mn": "Түвшин"
   },
   "m83ce39f9b546": {
     "ja": "スタンプ",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "ตราประทับ",
     "pt": "Carimbo",
     "fr": "Tampon",
-    ru: "Stamp"
-
+    ru: "Stamp",
+    "mn": "Тамга"
   },
   "m87a21b68eb4c": {
     "ja": "アクティビティ",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "กิจกรรม",
     "pt": "Atividade",
     "fr": "Activité",
-    ru: "Активность"
-
+    ru: "Активность",
+    "mn": "Идэвх"
   },
   "m635ba7eb87cb": {
     "ja": "特典を受け取る",
@@ -375,8 +375,8 @@ export const messages = {
     "th": "รับสิทธิประโยชน์",
     "pt": "Resgatar benefício",
     "fr": "Réclamer l’avantage",
-    ru: "Получить пособие"
-
+    ru: "Получить пособие",
+    "mn": "Урамшууллыг авах"
   },
   "mff15b83e8a39": {
     "ja": "ログインして続ける",
@@ -388,8 +388,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อดำเนินการต่อ",
     "pt": "Entre para continuar",
     "fr": "Connectez-vous pour continuer",
-    ru: "Войдите, чтобы продолжить."
-
+    ru: "Войдите, чтобы продолжить.",
+    "mn": "Үргэлжлүүлэхийн тулд нэвтрэх"
   },
   "m00b6362bbb46": {
     "ja": "ログインして応募",
@@ -401,8 +401,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อเข้าร่วม",
     "pt": "Entre para participar",
     "fr": "Connectez-vous pour participer",
-    ru: "Войдите, чтобы войти."
-
+    ru: "Войдите, чтобы войти.",
+    "mn": "Оролцохын тулд нэвтрэх"
   },
   "m53839a344f8f": {
     "ja": "受け取り処理中",
@@ -414,8 +414,8 @@ export const messages = {
     "th": "กำลังรับ",
     "pt": "Resgatando",
     "fr": "Réclamation en cours",
-    ru: "Заявление"
-
+    ru: "Заявление",
+    "mn": "Авч байна"
   },
   "m345f591c5a4a": {
     "ja": "条件を達成すると受け取れます",
@@ -427,8 +427,8 @@ export const messages = {
     "th": "ทำตามเงื่อนไขให้ครบเพื่อรับ",
     "pt": "Cumpra os requisitos para resgatar",
     "fr": "Remplissez les conditions pour réclamer l’avantage",
-    ru: "Выполните требования для подачи заявки."
-
+    ru: "Выполните требования для подачи заявки.",
+    "mn": "Авахын тулд шаардлагыг биелүүлнэ үү"
   },
   "m6490b7f8af01": {
     "ja": "この特典は受け取り済みです",
@@ -440,8 +440,8 @@ export const messages = {
     "th": "รับสิทธิประโยชน์นี้แล้ว",
     "pt": "Você já resgatou este benefício",
     "fr": "Vous avez déjà réclamé cet avantage",
-    ru: "Вы уже подавали заявку на это пособие."
-
+    ru: "Вы уже подавали заявку на это пособие.",
+    "mn": "Та энэ урамшууллыг аль хэдийн авсан"
   },
   "mb0fd6abbdc84": {
     "ja": "用意された特典はすべて配布終了しました",
@@ -453,8 +453,8 @@ export const messages = {
     "th": "สิทธิประโยชน์ที่มีอยู่ถูกรับหมดแล้ว",
     "pt": "Todos os benefícios disponíveis já foram resgatados",
     "fr": "Tous les avantages disponibles ont été réclamés",
-    ru: "Все доступные льготы были использованы."
-
+    ru: "Все доступные льготы были использованы.",
+    "mn": "Боломжтой бүх урамшууллыг авсан"
   },
   "med5737370945": {
     "ja": "受け取り期間は終了しました",
@@ -466,8 +466,8 @@ export const messages = {
     "th": "หมดช่วงเวลารับแล้ว",
     "pt": "O período de resgate terminou",
     "fr": "La période de réclamation est terminée",
-    ru: "Срок подачи заявки истек."
-
+    ru: "Срок подачи заявки истек.",
+    "mn": "Авах хугацаа дууссан"
   },
   "mc5a144f27d01": {
     "ja": "特典を受け取れませんでした。状態を確認して、もう一度お試しください。",
@@ -479,8 +479,8 @@ export const messages = {
     "th": "รับสิทธิประโยชน์ไม่สำเร็จ โปรดตรวจสอบสถานะแล้วลองอีกครั้ง",
     "pt": "Não foi possível resgatar este benefício. Confira o status e tente novamente.",
     "fr": "Impossible de réclamer cet avantage. Vérifiez son état et réessayez.",
-    ru: "Мы не смогли воспользоваться этим пособием. Проверьте его статус и попробуйте снова."
-
+    ru: "Мы не смогли воспользоваться этим пособием. Проверьте его статус и попробуйте снова.",
+    "mn": "Энэ урамшууллыг авч чадсангүй. Төлвийг нь шалгаад дахин оролдоно уу."
   },
   "m0484ce351590": {
     "ja": "特典に申し込む",
@@ -492,8 +492,8 @@ export const messages = {
     "th": "สมัครรับสิทธิประโยชน์",
     "pt": "Solicitar benefício",
     "fr": "Demander cet avantage",
-    ru: "Подайте заявку на получение пособия."
-
+    ru: "Подайте заявку на получение пособия.",
+    "mn": "Урамшуулалд хүсэлт гаргах"
   },
   "m8730911eb85f": {
     "ja": "送信中",
@@ -505,8 +505,8 @@ export const messages = {
     "th": "กำลังส่ง",
     "pt": "Enviando",
     "fr": "Envoi en cours",
-    ru: "Отправка"
-
+    ru: "Отправка",
+    "mn": "Илгээж байна"
   },
   "m96345a4607b3": {
     "ja": "申し込みを送信できませんでした。状態を確認して、もう一度お試しください。",
@@ -518,8 +518,8 @@ export const messages = {
     "th": "ส่งใบสมัครไม่สำเร็จ โปรดตรวจสอบสถานะแล้วลองอีกครั้ง",
     "pt": "Não foi possível enviar sua solicitação. Confira o status e tente novamente.",
     "fr": "Impossible d’envoyer votre demande. Vérifiez son état et réessayez.",
-    ru: "Нам не удалось отправить вашу заявку. Проверьте её статус и попробуйте снова."
-
+    ru: "Нам не удалось отправить вашу заявку. Проверьте её статус и попробуйте снова.",
+    "mn": "Хүсэлтийг илгээж чадсангүй. Төлвийг нь шалгаад дахин оролдоно уу."
   },
   "mad23187cc164": {
     "ja": "申し込みを送信しました",
@@ -531,8 +531,8 @@ export const messages = {
     "th": "ส่งใบสมัครแล้ว",
     "pt": "Sua solicitação foi enviada",
     "fr": "Votre demande a été envoyée",
-    ru: "Ваша заявка отправлена."
-
+    ru: "Ваша заявка отправлена.",
+    "mn": "Таны хүсэлтийг илгээлээ"
   },
   "m14485512e4c2": {
     "ja": "この特典の対象者に選ばれました",
@@ -544,8 +544,8 @@ export const messages = {
     "th": "ได้รับเลือกสำหรับสิทธิประโยชน์นี้",
     "pt": "Você foi selecionado para este benefício",
     "fr": "Vous avez été sélectionné pour cet avantage",
-    ru: "Вы были выбраны для получения этой льготы."
-
+    ru: "Вы были выбраны для получения этой льготы.",
+    "mn": "Та энэ урамшуулалд сонгогдлоо"
   },
   "ma0efd8f20c74": {
     "ja": "この特典の選考は完了しました",
@@ -557,8 +557,8 @@ export const messages = {
     "th": "การคัดเลือกสำหรับสิทธิประโยชน์นี้เสร็จสิ้นแล้ว",
     "pt": "A seleção para este benefício terminou",
     "fr": "La sélection pour cet avantage est terminée",
-    ru: "Отбор для получения этой льготы завершен."
-
+    ru: "Отбор для получения этой льготы завершен.",
+    "mn": "Энэ урамшууллын сонголт дууссан"
   },
   "m26484b457f7b": {
     "ja": "抽選券で応募",
@@ -570,8 +570,8 @@ export const messages = {
     "th": "เข้าร่วมด้วยบัตรจับรางวัล",
     "pt": "Participar com tickets de sorteio",
     "fr": "Participer avec des tickets de tirage au sort",
-    ru: "Участвуйте, используя лотерейные билеты."
-
+    ru: "Участвуйте, используя лотерейные билеты.",
+    "mn": "Сугалааны тасалбараар оролцох"
   },
   "me12086409cfb": {
     "ja": "応募処理中",
@@ -583,8 +583,8 @@ export const messages = {
     "th": "กำลังเข้าร่วม",
     "pt": "Participando",
     "fr": "Participation en cours",
-    ru: "Вход"
-
+    ru: "Вход",
+    "mn": "Оролцож байна"
   },
   "m0d6b747d91e7": {
     "ja": "利用可能な抽選券",
@@ -596,8 +596,8 @@ export const messages = {
     "th": "บัตรจับรางวัลที่มี",
     "pt": "Tickets de sorteio disponíveis",
     "fr": "Tickets de tirage au sort disponibles",
-    ru: "Доступные лотерейные билеты"
-
+    ru: "Доступные лотерейные билеты",
+    "mn": "Ашиглах боломжтой сугалааны тасалбар"
   },
   "m02042506f8ab": {
     "ja": "この特典への応募口数",
@@ -609,8 +609,8 @@ export const messages = {
     "th": "รายการเข้าร่วมของคุณสำหรับสิทธิประโยชน์นี้",
     "pt": "Suas participações neste benefício",
     "fr": "Vos participations pour cet avantage",
-    ru: "Ваши заявки на участие в этом конкурсе"
-
+    ru: "Ваши заявки на участие в этом конкурсе",
+    "mn": "Энэ урамшуулалд таны оролцсон тоо"
   },
   "mc579a3557862": {
     "ja": "この特典の応募上限",
@@ -622,8 +622,8 @@ export const messages = {
     "th": "ขีดจำกัดการเข้าร่วมสำหรับสิทธิประโยชน์นี้",
     "pt": "Limite de participação neste benefício",
     "fr": "Limite de participation pour cet avantage",
-    ru: "Ограничение на участие в программе льгот."
-
+    ru: "Ограничение на участие в программе льгот.",
+    "mn": "Энэ урамшууллын оролцооны хязгаар"
   },
   "m426ff084741c": {
     "ja": "上限なし",
@@ -635,8 +635,8 @@ export const messages = {
     "th": "ไม่จำกัด",
     "pt": "Sem limite",
     "fr": "Aucune limite",
-    ru: "Без ограничений"
-
+    ru: "Без ограничений",
+    "mn": "Хязгааргүй"
   },
   "m6d7589a0bc76": {
     "ja": "使用する抽選券",
@@ -648,8 +648,8 @@ export const messages = {
     "th": "จำนวนบัตรจับรางวัลที่จะใช้",
     "pt": "Tickets de sorteio a usar",
     "fr": "Tickets de tirage au sort à utiliser",
-    ru: "Лотерейные билеты для использования"
-
+    ru: "Лотерейные билеты для использования",
+    "mn": "Ашиглах сугалааны тасалбар"
   },
   "m744a070e2b58": {
     "ja": "応募履歴",
@@ -661,8 +661,8 @@ export const messages = {
     "th": "ประวัติการเข้าร่วม",
     "pt": "Histórico de participações",
     "fr": "Historique des participations",
-    ru: "История записей"
-
+    ru: "История записей",
+    "mn": "Оролцсон түүх"
   },
   "m28f870eae5b5": {
     "ja": "抽選券の使用を確認",
@@ -674,8 +674,8 @@ export const messages = {
     "th": "ยืนยันการใช้บัตรจับรางวัล",
     "pt": "Confirmar uso dos tickets",
     "fr": "Confirmer l’utilisation des tickets",
-    ru: "Подтвердите использование лотерейного билета."
-
+    ru: "Подтвердите использование лотерейного билета.",
+    "mn": "Сугалааны тасалбар ашиглахыг баталгаажуулах"
   },
   "m5f9b6d471c18": {
     "ja": "確定後、抽選券はすぐに差し引かれます。",
@@ -687,8 +687,8 @@ export const messages = {
     "th": "บัตรจับรางวัลจะถูกหักทันทีหลังยืนยัน",
     "pt": "Seus tickets de sorteio são descontados imediatamente após a confirmação.",
     "fr": "Vos tickets sont déduits immédiatement après confirmation.",
-    ru: "Стоимость ваших лотерейных билетов будет списана сразу после подтверждения."
-
+    ru: "Стоимость ваших лотерейных билетов будет списана сразу после подтверждения.",
+    "mn": "Баталгаажуулмагц сугалааны тасалбар шууд хасагдана."
   },
   "me6c1638e2df1": {
     "ja": "現在の残高",
@@ -700,8 +700,8 @@ export const messages = {
     "th": "ยอดคงเหลือปัจจุบัน",
     "pt": "Saldo atual",
     "fr": "Solde actuel",
-    ru: "Текущий баланс"
-
+    ru: "Текущий баланс",
+    "mn": "Одоогийн үлдэгдэл"
   },
   "m511d24c734cb": {
     "ja": "今回の応募",
@@ -713,8 +713,8 @@ export const messages = {
     "th": "รายการนี้",
     "pt": "Esta participação",
     "fr": "Cette participation",
-    ru: "Эта запись"
-
+    ru: "Эта запись",
+    "mn": "Энэ удаагийн оролцоо"
   },
   "m2c8ad40fec7e": {
     "ja": "応募後の残高",
@@ -726,8 +726,8 @@ export const messages = {
     "th": "ยอดคงเหลือหลังเข้าร่วม",
     "pt": "Saldo após a participação",
     "fr": "Solde après participation",
-    ru: "Баланс после входа"
-
+    ru: "Баланс после входа",
+    "mn": "Оролцсоны дараах үлдэгдэл"
   },
   "m061fb96d3a6e": {
     "ja": "この内容で応募を確定",
@@ -739,8 +739,8 @@ export const messages = {
     "th": "ยืนยันรายการนี้",
     "pt": "Confirmar esta participação",
     "fr": "Confirmer cette participation",
-    ru: "Подтвердите эту запись"
-
+    ru: "Подтвердите эту запись",
+    "mn": "Энэ оролцоог баталгаажуулах"
   },
   "m5ad261dbb4cc": {
     "ja": "枚数を変更",
@@ -752,8 +752,8 @@ export const messages = {
     "th": "เปลี่ยนจำนวน",
     "pt": "Alterar quantidade",
     "fr": "Modifier la quantité",
-    ru: "Изменить количество"
-
+    ru: "Изменить количество",
+    "mn": "Тоог өөрчлөх"
   },
   "m068372c36b6e": {
     "ja": "応募が完了しました",
@@ -765,8 +765,8 @@ export const messages = {
     "th": "เข้าร่วมเรียบร้อยแล้ว",
     "pt": "Sua participação foi concluída",
     "fr": "Votre participation est enregistrée",
-    ru: "Ваша заявка завершена."
-
+    ru: "Ваша заявка завершена.",
+    "mn": "Таны оролцоо бүртгэгдлээ"
   },
   "m09fd61da32b3": {
     "ja": "抽選券を追加で使用",
@@ -778,8 +778,8 @@ export const messages = {
     "th": "ใช้บัตรจับรางวัลเพิ่ม",
     "pt": "Usar mais tickets de sorteio",
     "fr": "Utiliser davantage de tickets",
-    ru: "Используйте больше лотерейных билетов"
-
+    ru: "Используйте больше лотерейных билетов",
+    "mn": "Илүү олон сугалааны тасалбар ашиглах"
   },
   "m07c4158f1ef4": {
     "ja": "現在、抽選券を持っていません。",
@@ -791,8 +791,8 @@ export const messages = {
     "th": "ขณะนี้ไม่มีบัตรจับรางวัล",
     "pt": "Você não tem tickets de sorteio no momento.",
     "fr": "Vous n’avez actuellement aucun ticket de tirage au sort.",
-    ru: "В данный момент у вас нет лотерейных билетов."
-
+    ru: "В данный момент у вас нет лотерейных билетов.",
+    "mn": "Танд одоогоор сугалааны тасалбар алга."
   },
   "m114f66e95161": {
     "ja": "利用可能な抽選券をすべて使用しました。",
@@ -804,8 +804,8 @@ export const messages = {
     "th": "ใช้บัตรจับรางวัลที่มีหมดแล้ว",
     "pt": "Você usou todos os tickets de sorteio disponíveis.",
     "fr": "Vous avez utilisé tous vos tickets disponibles.",
-    ru: "Вы использовали все имеющиеся лотерейные билеты."
-
+    ru: "Вы использовали все имеющиеся лотерейные билеты.",
+    "mn": "Та боломжтой бүх сугалааны тасалбараа ашигласан."
   },
   "m5670e6eadb2e": {
     "ja": "この特典の応募上限に達しました。",
@@ -817,8 +817,8 @@ export const messages = {
     "th": "ถึงขีดจำกัดการเข้าร่วมสำหรับสิทธิประโยชน์นี้แล้ว",
     "pt": "Você atingiu o limite de participação neste benefício.",
     "fr": "Vous avez atteint la limite de participation pour cet avantage.",
-    ru: "Вы достигли лимита для получения этой льготы."
-
+    ru: "Вы достигли лимита для получения этой льготы.",
+    "mn": "Та энэ урамшууллын оролцооны хязгаарт хүрсэн."
   },
   "m7be3ad95a720": {
     "ja": "この抽選は終了しました。",
@@ -830,8 +830,8 @@ export const messages = {
     "th": "การจับรางวัลนี้สิ้นสุดแล้ว",
     "pt": "Este sorteio terminou.",
     "fr": "Ce tirage au sort est terminé.",
-    ru: "Розыгрыш завершен."
-
+    ru: "Розыгрыш завершен.",
+    "mn": "Энэ сугалаа дууссан."
   },
   "m50469a221029": {
     "ja": "応募できませんでした。抽選券の残高と応募期間を確認してください。",
@@ -843,8 +843,8 @@ export const messages = {
     "th": "เข้าร่วมไม่สำเร็จ โปรดตรวจสอบยอดบัตรและช่วงเวลารับรายการ",
     "pt": "Falha na participação. Confira seu saldo de tickets e o período de participação.",
     "fr": "Échec de la participation. Vérifiez votre solde de tickets et la période de participation.",
-    ru: "Заявка не удалась. Проверьте баланс вашего лотерейного билета и окно для ввода данных."
-
+    ru: "Заявка не удалась. Проверьте баланс вашего лотерейного билета и окно для ввода данных.",
+    "mn": "Оролцоо амжилтгүй боллоо. Сугалааны тасалбарын үлдэгдэл болон оролцох хугацааг шалгана уу."
   },
   "m47a8090a2918": {
     "ja": "韓国国内の住所にのみ配送",
@@ -856,8 +856,8 @@ export const messages = {
     "th": "จัดส่งเฉพาะที่อยู่ในเกาหลีใต้",
     "pt": "Envio apenas para endereços na Coreia do Sul",
     "fr": "Livraison uniquement en Corée du Sud",
-    ru: "Доставка только по корейским адресам."
-
+    ru: "Доставка только по корейским адресам.",
+    "mn": "Зөвхөн Солонгос дахь хаягаар хүргэнэ"
   },
   "m1e831cb74491": {
     "ja": "当選した場合、韓国国内の配送先住所を入力する必要があります。海外配送には対応していません。",
@@ -869,8 +869,8 @@ export const messages = {
     "th": "หากได้รับเลือก ต้องระบุที่อยู่จัดส่งในเกาหลีใต้ ไม่รองรับการจัดส่งระหว่างประเทศ",
     "pt": "Se for selecionado, você deverá informar um endereço de entrega na Coreia do Sul. Não há envio internacional.",
     "fr": "Si vous êtes sélectionné, vous devrez fournir une adresse de livraison en Corée du Sud. La livraison à l’étranger n’est pas disponible.",
-    ru: "При выборе этого варианта необходимо указать адрес доставки в Южной Корее. Международная доставка недоступна."
-
+    ru: "При выборе этого варианта необходимо указать адрес доставки в Южной Корее. Международная доставка недоступна.",
+    "mn": "Сонгогдвол Өмнөд Солонгос дахь хүргэлтийн хаягаа өгөх ёстой. Олон улсын хүргэлт боломжгүй."
   },
   "mb7396db30963": {
     "ja": "現地受け取り",
@@ -882,8 +882,8 @@ export const messages = {
     "th": "รับที่สถานที่จัดงาน",
     "pt": "Retirada no local",
     "fr": "Retrait sur place",
-    ru: "Самовывоз"
-
+    ru: "Самовывоз",
+    "mn": "Газар дээр нь авах"
   },
   "m8ac905897565": {
     "ja": "この賞品を韓国国内の住所で受け取れることを確認しました。",
@@ -895,8 +895,8 @@ export const messages = {
     "th": "ฉันยืนยันว่าสามารถรับของรางวัลนี้ที่ที่อยู่ในเกาหลีใต้ได้",
     "pt": "Confirmo que posso receber este prêmio em um endereço na Coreia do Sul.",
     "fr": "Je confirme pouvoir recevoir ce cadeau à une adresse en Corée du Sud.",
-    ru: "Подтверждаю, что могу получить этот приз по адресу в Южной Корее."
-
+    ru: "Подтверждаю, что могу получить этот приз по адресу в Южной Корее.",
+    "mn": "Энэ шагналыг Өмнөд Солонгос дахь хаягаар хүлээн авах боломжтойгоо баталж байна."
   },
   "m672277cca321": {
     "ja": "受け取り条件が変更されました。最新の条件を確認し、もう一度同意してください。",
@@ -908,8 +908,8 @@ export const messages = {
     "th": "นโยบายการรับเปลี่ยนแปลงแล้ว โปรดตรวจสอบนโยบายล่าสุดและยืนยันอีกครั้ง",
     "pt": "A política de retirada mudou. Confira a política atual e confirme novamente.",
     "fr": "Les conditions de retrait ont changé. Consultez les nouvelles conditions et confirmez-les à nouveau.",
-    ru: "Политика взыскания задолженности изменилась. Ознакомьтесь с последней версией политики и подтвердите ее еще раз."
-
+    ru: "Политика взыскания задолженности изменилась. Ознакомьтесь с последней версией политики и подтвердите ее еще раз.",
+    "mn": "Шагнал авах бодлого өөрчлөгдсөн. Хамгийн сүүлийн бодлогыг шалгаад дахин баталгаажуулна уу."
   },
   "m21ce59e65b26": {
     "ja": "特典を安全にお届けしました",
@@ -921,8 +921,8 @@ export const messages = {
     "th": "ส่งมอบสิทธิประโยชน์อย่างปลอดภัยแล้ว",
     "pt": "Seu benefício foi entregue com segurança",
     "fr": "Votre avantage vous a été remis en toute sécurité",
-    ru: "Ваше пособие было доставлено в целости и сохранности."
-
+    ru: "Ваше пособие было доставлено в целости и сохранности.",
+    "mn": "Таны урамшууллыг аюулгүй хүргэлээ"
   },
   "m6eaa12a964ec": {
     "ja": "特典の詳細",
@@ -934,8 +934,8 @@ export const messages = {
     "th": "รายละเอียดสิทธิประโยชน์",
     "pt": "Detalhes do benefício",
     "fr": "Détails de l’avantage",
-    ru: "Подробная информация о льготах"
-
+    ru: "Подробная информация о льготах",
+    "mn": "Урамшууллын дэлгэрэнгүй"
   },
   "m9bbb9de3a3d1": {
     "ja": "特典コード",
@@ -947,8 +947,8 @@ export const messages = {
     "th": "รหัสสิทธิประโยชน์",
     "pt": "Código do benefício",
     "fr": "Code de l’avantage",
-    ru: "код льготы"
-
+    ru: "код льготы",
+    "mn": "Урамшууллын код"
   },
   "m80f2b11958af": {
     "ja": "特典を開く",
@@ -960,8 +960,8 @@ export const messages = {
     "th": "เปิดสิทธิประโยชน์",
     "pt": "Abrir benefício",
     "fr": "Ouvrir l’avantage",
-    ru: "Открытая выгода"
-
+    ru: "Открытая выгода",
+    "mn": "Урамшууллыг нээх"
   },
   "mf11da3c86e9a": {
     "ja": "コードをコピー",
@@ -973,8 +973,8 @@ export const messages = {
     "th": "คัดลอกรหัส",
     "pt": "Copiar código",
     "fr": "Copier le code",
-    ru: "Скопировать код"
-
+    ru: "Скопировать код",
+    "mn": "Кодыг хуулах"
   },
   "maea0052f42e9": {
     "ja": "コピーしました",
@@ -986,8 +986,8 @@ export const messages = {
     "th": "คัดลอกแล้ว",
     "pt": "Copiado",
     "fr": "Copié",
-    ru: "Скопировано"
-
+    ru: "Скопировано",
+    "mn": "Хуулсан"
   },
   "m8898fc65d932": {
     "ja": "この特典が見つかりませんでした。",
@@ -999,8 +999,8 @@ export const messages = {
     "th": "ไม่พบสิทธิประโยชน์นี้",
     "pt": "Este benefício não foi encontrado.",
     "fr": "Cet avantage est introuvable.",
-    ru: "Мы не смогли найти это преимущество."
-
+    ru: "Мы не смогли найти это преимущество.",
+    "mn": "Энэ урамшуулал олдсонгүй."
   },
   "mfad3f2c27731": {
     "ja": "言語",
@@ -1012,8 +1012,8 @@ export const messages = {
     "th": "ภาษา",
     "pt": "Idioma",
     "fr": "Langue",
-    ru: "EN / KO"
-
+    ru: "EN / KO",
+    "mn": "EN / KO"
   },
   "m75aeafbfc8fc": {
     "ja": "選出済み",
@@ -1025,8 +1025,8 @@ export const messages = {
     "th": "เลือกแล้ว",
     "pt": "Selecionado",
     "fr": "Sélectionné",
-    ru: "Избранные"
-
+    ru: "Избранные",
+    "mn": "Сонгогдсон"
   },
   "mdb8e3ce65760": {
     "ja": "申し込み済み",
@@ -1038,8 +1038,8 @@ export const messages = {
     "th": "ส่งใบสมัครแล้ว",
     "pt": "Solicitação enviada",
     "fr": "Demande envoyée",
-    ru: "Заявка подана"
-
+    ru: "Заявка подана",
+    "mn": "Хүсэлт илгээгдсэн"
   },
   "m2a8f07d0844c": {
     "ja": "選考終了",
@@ -1051,8 +1051,8 @@ export const messages = {
     "th": "คัดเลือกเสร็จสิ้น",
     "pt": "Seleção concluída",
     "fr": "Sélection terminée",
-    ru: "Выбор завершен"
-
+    ru: "Выбор завершен",
+    "mn": "Сонголт дууссан"
   },
   "m1fc8c82cd1d1": {
     "ja": "応募受付中",
@@ -1064,8 +1064,8 @@ export const messages = {
     "th": "เปิดรับรายการ",
     "pt": "Participações abertas",
     "fr": "Participations ouvertes",
-    ru: "Приём заявок открыт."
-
+    ru: "Приём заявок открыт.",
+    "mn": "Оролцоход нээлттэй"
   },
   "m1eaa9ad6e7cb": {
     "ja": "まもなく応募開始",
@@ -1077,8 +1077,8 @@ export const messages = {
     "th": "ใกล้เปิดรับรายการ",
     "pt": "As participações abrem em breve",
     "fr": "Les participations ouvrent bientôt",
-    ru: "Приём заявок скоро начнётся."
-
+    ru: "Приём заявок скоро начнётся.",
+    "mn": "Удахгүй оролцоход нээгдэнэ"
   },
   "ma9dd4c6bb133": {
     "ja": "応募締切",
@@ -1090,8 +1090,8 @@ export const messages = {
     "th": "ปิดรับรายการแล้ว",
     "pt": "Participações encerradas",
     "fr": "Participations closes",
-    ru: "Приём заявок закрыт."
-
+    ru: "Приём заявок закрыт.",
+    "mn": "Оролцоо хаагдсан"
   },
   "m53cbbafb2109": {
     "ja": "申し込み受付中",
@@ -1103,8 +1103,8 @@ export const messages = {
     "th": "เปิดรับสมัคร",
     "pt": "Solicitações abertas",
     "fr": "Demandes ouvertes",
-    ru: "Приём заявок открыт."
-
+    ru: "Приём заявок открыт.",
+    "mn": "Хүсэлт авч байна"
   },
   "mc61fba98c413": {
     "ja": "特典を読み込み中",
@@ -1116,8 +1116,8 @@ export const messages = {
     "th": "กำลังโหลดสิทธิประโยชน์",
     "pt": "Carregando benefícios",
     "fr": "Chargement des avantages",
-    ru: "Преимущества загрузки"
-
+    ru: "Преимущества загрузки",
+    "mn": "Урамшууллыг ачаалж байна"
   },
   "m2b5f8ed324ec": {
     "ja": "抽選券で応募",
@@ -1129,8 +1129,8 @@ export const messages = {
     "th": "เข้าร่วมด้วยบัตรจับรางวัล",
     "pt": "Participar com tickets de sorteio",
     "fr": "Participer avec des tickets de tirage au sort",
-    ru: "Участвуйте, используя лотерейные билеты."
-
+    ru: "Участвуйте, используя лотерейные билеты.",
+    "mn": "Сугалааны тасалбараар оролцох"
   },
   "m3941d047472b": {
     "ja": "締切 ",
@@ -1142,8 +1142,8 @@ export const messages = {
     "th": "ปิด ",
     "pt": "Encerra em ",
     "fr": "Clôture ",
-    ru: "Закрывает "
-
+    ru: "Закрывает ",
+    "mn": "Хаагдах:"
   },
   "m6a69019aed6d": {
     "ja": "5名に入場券を2枚ずつ、合計10枚進呈します。応募券は抽選への応募に使います。",
@@ -1155,8 +1155,8 @@ export const messages = {
     "th": "ผู้ชนะ 5 คนได้รับบัตรเข้าชมคนละ 2 ใบ รวม 10 ใบ ใช้บัตรจับรางวัลเพื่อเข้าร่วม",
     "pt": "Cinco ganhadores recebem dois ingressos cada, totalizando dez ingressos. Os bilhetes de sorteio são usados para participar do sorteio.",
     "fr": "Cinq gagnants reçoivent chacun deux billets d’entrée, soit dix billets au total. Les tickets servent à participer au tirage au sort.",
-    ru: "Пять победителей получат по два входных билета, всего 10 билетов. Для участия в розыгрыше используются билеты розыгрыша."
-
+    ru: "Пять победителей получат по два входных билета, всего 10 билетов. Для участия в розыгрыше используются билеты розыгрыша.",
+    "mn": "Таван ялагч тус бүр хоёр орох тасалбар, нийт 10 тасалбар авна. Сугалаанд оролцохдоо сугалааны тасалбар ашиглана."
   },
   "m8e1e4d734b51": {
     "ja": "応募方法",
@@ -1168,8 +1168,8 @@ export const messages = {
     "th": "วิธีเข้าร่วม",
     "pt": "Como participar",
     "fr": "Comment participer",
-    ru: "Как войти"
-
+    ru: "Как войти",
+    "mn": "Хэрхэн оролцох вэ"
   },
   "m87f015927c14": {
     "ja": "応募開始",
@@ -1181,8 +1181,8 @@ export const messages = {
     "th": "เปิดรับรายการ",
     "pt": "Abertura das participações",
     "fr": "Ouverture des participations",
-    ru: "Приём заявок открыт"
-
+    ru: "Приём заявок открыт",
+    "mn": "Оролцоо нээгдэх"
   },
   "m73ec246630c6": {
     "ja": "応募締切",
@@ -1194,8 +1194,8 @@ export const messages = {
     "th": "ปิดรับรายการ",
     "pt": "Encerramento das participações",
     "fr": "Clôture des participations",
-    ru: "Приём заявок закрыт."
-
+    ru: "Приём заявок закрыт.",
+    "mn": "Оролцоо хаагдах"
   },
   "m2b5088f52e34": {
     "ja": "使用する応募券の枚数を選び、応募してください。ファン認証やLIVEへの参加だけでは自動的に応募されません。",
@@ -1207,8 +1207,8 @@ export const messages = {
     "th": "เลือกจำนวนบัตรจับรางวัลที่จะใช้แล้วส่งรายการด้วยตนเอง การยืนยันแฟนคลับหรือเข้าร่วม LIVE ไม่ทำให้เข้าร่วมอัตโนมัติ",
     "pt": "Escolha quantos bilhetes de sorteio usar e envie sua participação. A verificação de fã ou a participação no LIVE não inscreve você automaticamente.",
     "fr": "Choisissez le nombre de tickets à utiliser et envoyez votre participation. La vérification de fan ou la participation au LIVE ne vous inscrit pas automatiquement.",
-    ru: "Выберите, сколько билетов розыгрыша использовать, и отправьте свою заявку. Подтверждение статуса фаната или участие в LIVE не дает права на автоматическое участие."
-
+    ru: "Выберите, сколько билетов розыгрыша использовать, и отправьте свою заявку. Подтверждение статуса фаната или участие в LIVE не дает права на автоматическое участие.",
+    "mn": "Ашиглах сугалааны тасалбарын тоог сонгоод оролцоогоо илгээнэ үү. Фэн баталгаажуулалт эсвэл LIVE-д оролцсоноор автоматаар оролцохгүй."
   },
   "m095fcfb8e291": {
     "ja": "口",
@@ -1220,8 +1220,8 @@ export const messages = {
     "th": "รายการ",
     "pt": "participações",
     "fr": "participations",
-    ru: "записи"
-
+    ru: "записи",
+    "mn": "оролцоо"
   },
   "mcbf1b034e6dd": {
     "ja": "ファン認証やElinaのページでのアクティビティで抽選券を獲得できます。使用する枚数を選んで応募してください。",
@@ -1233,8 +1233,8 @@ export const messages = {
     "th": "รับบัตรจับรางวัลได้จากการยืนยันแฟนคลับและร่วมกิจกรรมบนหน้า Elina เลือกจำนวนบัตรที่ต้องการใช้แล้วส่งรายการเข้าร่วม",
     "pt": "Você pode ganhar tickets ao verificar que é fã e participar das atividades na página da Elina. Escolha quantos usar e envie sua participação.",
     "fr": "Vous pouvez obtenir des tickets en confirmant votre statut de fan et en participant aux activités sur la page d’Elina. Choisissez combien en utiliser, puis validez votre participation.",
-    ru: "Вы можете получить лотерейные билеты, пройдя верификацию фаната и забронировав место по номеру Elina LIVE. Выберите количество билетов и отправьте заявку самостоятельно."
-
+    ru: "Вы можете получить лотерейные билеты, пройдя верификацию фаната и забронировав место по номеру Elina LIVE. Выберите количество билетов и отправьте заявку самостоятельно.",
+    "mn": "Фэн баталгаажуулалт болон Elina LIVE-ийн захиалгаар сугалааны тасалбар авч болно. Ашиглах тоогоо сонгоод оролцоогоо өөрөө илгээнэ үү."
   },
   "m37ca2a744c3b": {
     "ja": "ifewのファン認証がまだの場合、初回認証で抽選券を獲得できます。使用する枚数を選び、ご自身で応募してください。",
@@ -1246,8 +1246,8 @@ export const messages = {
     "th": "หากยังไม่ยืนยันแฟนคลับ ifew สามารถรับบัตรจากการยืนยันครั้งแรก เลือกจำนวนที่จะใช้แล้วส่งรายการด้วยตนเอง",
     "pt": "Se ainda não verificou que é fã de ifew, você pode ganhar tickets com sua primeira verificação. Escolha quantos quer usar e envie sua participação.",
     "fr": "Si vous n’avez pas encore confirmé votre statut de fan d’ifew, votre première vérification peut vous rapporter des tickets. Choisissez combien en utiliser et envoyez vous-même votre participation.",
-    ru: "Если вы ещё не подтвердили свою принадлежность к фандому ifew, вы можете получить лотерейные билеты после первой проверки. Выберите, сколько билетов использовать, и отправьте свою заявку самостоятельно."
-
+    ru: "Если вы ещё не подтвердили свою принадлежность к фандому ifew, вы можете получить лотерейные билеты после первой проверки. Выберите, сколько билетов использовать, и отправьте свою заявку самостоятельно.",
+    "mn": "Хэрэв ifew фэнүүдийн баталгаажуулалтыг хийгээгүй бол анхны баталгаажуулалтаараа сугалааны тасалбар авч болно. Ашиглах тоогоо сонгоод оролцоогоо өөрөө илгээнэ үү."
   },
   "m9ddf33f17c63": {
     "ja": "ファン認証",
@@ -1259,8 +1259,8 @@ export const messages = {
     "th": "ยืนยันแฟนคลับ",
     "pt": "Verificar status de fã",
     "fr": "Confirmer mon statut de fan",
-    ru: "Подтвердите принадлежность к фандому."
-
+    ru: "Подтвердите принадлежность к фандому.",
+    "mn": "Фэн болохоо баталгаажуулах"
   },
   "md1cd04ba68a2": {
     "ja": "Elinaのページで抽選券を集める",
@@ -1272,8 +1272,8 @@ export const messages = {
     "th": "รับบัตรบนหน้า Elina",
     "pt": "Ganhar tickets na página da Elina",
     "fr": "Obtenir des tickets sur la page d’Elina",
-    ru: "Забронируйте место"
-
+    ru: "Забронируйте место",
+    "mn": "Байр захиалах"
   },
   "m308319df82fd": {
     "ja": "ifewファン認証をする",
@@ -1285,8 +1285,8 @@ export const messages = {
     "th": "ยืนยันว่าเป็นแฟน ifew",
     "pt": "Verificar que sou fã de ifew",
     "fr": "Confirmer mon statut de fan d’ifew",
-    ru: "Подтвердите свою приверженность ifew."
-
+    ru: "Подтвердите свою приверженность ifew.",
+    "mn": "ifew фэн болохоо баталгаажуулах"
   },
   "m4a86836b1b99": {
     "ja": "Elinaのページを見る",
@@ -1298,8 +1298,8 @@ export const messages = {
     "th": "ดูหน้า Elina",
     "pt": "Ver a página da Elina",
     "fr": "Voir la page d’Elina",
-    ru: "Посмотреть Elina LIVE"
-
+    ru: "Посмотреть Elina LIVE",
+    "mn": "Elina LIVE-ийг үзэх"
   },
   "m4a7cac3f80d1": {
     "ja": "ifewのLIVEを見る",
@@ -1311,8 +1311,8 @@ export const messages = {
     "th": "ดู LIVE ของ ifew",
     "pt": "Ver o LIVE de ifew",
     "fr": "Voir le LIVE d’ifew",
-    ru: "Посмотреть несколько LIVE"
-
+    ru: "Посмотреть несколько LIVE",
+    "mn": "ifew LIVE-ийг үзэх"
   },
   "m05a1db569ca0": {
     "ja": "閉じる",
@@ -1324,8 +1324,8 @@ export const messages = {
     "th": "ปิด",
     "pt": "Fechar",
     "fr": "Fermer",
-    ru: "Закрыть"
-
+    ru: "Закрыть",
+    "mn": "Хаах"
   },
   "mef883edf5f13": {
     "ja": "新しいウィンドウ",
@@ -1337,8 +1337,8 @@ export const messages = {
     "th": "หน้าต่างใหม่",
     "pt": "nova janela",
     "fr": "nouvelle fenêtre",
-    ru: "новое окно"
-
+    ru: "новое окно",
+    "mn": "шинэ цонх"
   },
   "md08f6429ae14": {
     "ja": "特典の詳細",
@@ -1350,8 +1350,8 @@ export const messages = {
     "th": "รายละเอียดสิทธิประโยชน์",
     "pt": "Detalhes do benefício",
     "fr": "Détails de l’avantage",
-    ru: "Подробная информация о льготах"
-
+    ru: "Подробная информация о льготах",
+    "mn": "Урамшууллын дэлгэрэнгүй"
   },
   "m15183493b649": {
     "ja": "特典の詳細を閉じる",
@@ -1363,7 +1363,7 @@ export const messages = {
     "th": "ปิดรายละเอียดสิทธิประโยชน์",
     "pt": "Fechar detalhes do benefício",
     "fr": "Fermer les détails de l’avantage",
-    ru: "Подробная информация о преимуществах"
-
+    ru: "Подробная информация о преимуществах",
+    "mn": "Урамшууллын дэлгэрэнгүйг хаах"
   }
 } satisfies Record<string, TranslatedMessage>;

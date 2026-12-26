@@ -33,7 +33,21 @@ const copy: Record<AppLocale, Copy> = {
       officialMany: "{a}님이 새 소식 {n}개를 올렸습니다",
     },
   },
-  get mn() { return this.en; },
+  mn: {
+    title: "Мэдэгдэл", readAll: "Бүгдийг уншсан болгох", settings: "Мэдэгдлийн тохиргоо", close: "Хаах", filter: "Мэдэгдлийн төрөл",
+    chips: { all: "Бүгд", favorite: "Дуртай", stamp: "Тамга ба оноо", friend: "Найзууд", system: "Систем" },
+    today: "Өнөөдөр", empty: "Одоогоор мэдэгдэл алга.", chipEmpty: "Энэ төрлийн мэдэгдэл алга.", loadError: "Мэдэгдлийг ачаалж чадсангүй.", retry: "Дахин оролдох", readFailed: "Уншсан болгож чадсангүй",
+    action: "Оролцох", expand: "Дэлгэх", collapse: "Хураах", unread: (n) => `Уншаагүй ${n}`, signIn: "Мэдэгдлээ эндээс харахын тулд нэвтэрнэ үү.", more: "Дэлгэрэнгүй",
+    stampBundle: (n) => `Та ${n} тамга авлаа`, bundle: (t, n) => `${t} болон өөр ${n}`,
+    said: {
+      reply: "{a} “{t}” дээр сэтгэгдэл үлдээлээ", replyNoTarget: "{a} таны нийтлэл дээр сэтгэгдэл үлдээлээ",
+      post: "{a} “{t}” нийтэллээ", postNoTarget: "{a} шинэ нийтлэл хуваалцлаа",
+      reaction: "{a} “{t}”-д хариу үйлдэл үзүүллээ", reactionNoTarget: "{a} таны нийтлэлд хариу үйлдэл үзүүллээ",
+      friendRequest: "{a} танд найзын хүсэлт илгээлээ", dmRequest: "{a} танд мессежийн хүсэлт илгээлээ", dm: "{a} танд мессеж илгээлээ",
+      official: "{a} “{t}” шинэчлэлийг нийтэллээ", officialNoTarget: "{a} шинэ шинэчлэл нийтэллээ",
+      officialMany: "{a} {n} шинэ шинэчлэл нийтэллээ",
+    },
+  },
   en: {
     title: "Notifications", readAll: "Mark all read", settings: "Notification settings", close: "Close", filter: "Notification type",
     chips: { all: "All", favorite: "Favorite", stamp: "Stamps & points", friend: "Friends", system: "System" },

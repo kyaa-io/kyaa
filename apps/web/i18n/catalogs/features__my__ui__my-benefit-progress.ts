@@ -11,8 +11,8 @@ export const messages = {
     "th": "กำลังโหลดสิทธิประโยชน์ถัดไปของคุณ",
     "pt": "Carregando seu próximo benefício.",
     "fr": "Chargement de votre prochain avantage.",
-    ru: "Загрузка вашего следующего бонуса."
-
+    ru: "Загрузка вашего следующего бонуса.",
+    "mn": "Таны дараагийн урамшууллыг ачаалж байна."
   },
   "m664167c2ecc7": {
     "ja": "次の特典を読み込めませんでした。",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ไม่สามารถโหลดสิทธิประโยชน์ถัดไปได้",
     "pt": "Não foi possível carregar o próximo benefício.",
     "fr": "Impossible de charger le prochain avantage.",
-    ru: "Нам не удалось загрузить следующее преимущество."
-
+    ru: "Нам не удалось загрузить следующее преимущество.",
+    "mn": "Дараагийн урамшууллыг ачаалж чадсангүй."
   },
   "mac188466b33f": {
     "ja": "もう一度試す",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m19c3e221d8c4": {
     "ja": "現在、この推しの次の特典はありません。",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "ขณะนี้ยังไม่มีสิทธิประโยชน์ถัดไปสำหรับคนโปรดคนนี้",
     "pt": "Não há um próximo benefício para este favorito no momento.",
     "fr": "Aucun prochain avantage pour ce favori pour le moment.",
-    ru: "В настоящий момент для этого фаворита нет никаких дальнейших преимуществ."
-
+    ru: "В настоящий момент для этого фаворита нет никаких дальнейших преимуществ.",
+    "mn": "Энэ дуртай хүнд одоогоор дараагийн урамшуулал алга."
   },
   "m74f09b478ece": {
     "ja": "すべての特典を見る",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "ดูสิทธิประโยชน์ทั้งหมด",
     "pt": "Ver todos os benefícios",
     "fr": "Voir tous les avantages",
-    ru: "Посмотреть все преимущества"
-
+    ru: "Посмотреть все преимущества",
+    "mn": "Бүх урамшууллыг үзэх"
   },
   "m7e03478cf37f": {
     "ja": "特典を見る",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "ดูสิทธิประโยชน์",
     "pt": "Ver benefício",
     "fr": "Voir l’avantage",
-    ru: "Посмотреть выгоду"
-
+    ru: "Посмотреть выгоду",
+    "mn": "Урамшууллыг үзэх"
   },
   "m20d49d63e3c0": {
     "ja": "ファンスコア",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "คะแนนแฟน",
     "pt": "Pontuação de fã",
     "fr": "Score de fan",
-    ru: "Оценка фанатов"
-
+    ru: "Оценка фанатов",
+    "mn": "Фэн оноо"
   },
   "m7747b579b8f4": {
     "ja": "ファンスコア条件の達成状況",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "ความคืบหน้าตามเกณฑ์คะแนนแฟน",
     "pt": "Progresso do requisito de pontuação de fã",
     "fr": "Progression vers le score de fan requis",
-    ru: "Прогресс выполнения требований по показателю Fan Score"
-
+    ru: "Прогресс выполнения требований по показателю Fan Score",
+    "mn": "Фэн ононы шаардлагын явц"
   },
   "m487ab20fd3cb": {
     "ja": "残りの条件",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "เงื่อนไขที่เหลือ",
     "pt": "Condições restantes",
     "fr": "Conditions restantes",
-    ru: "Оставшиеся условия"
-
+    ru: "Оставшиеся условия",
+    "mn": "Үлдсэн нөхцөл"
   },
   "mcc6c215fd5c5": {
     "ja": "条件達成",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "ผ่านเงื่อนไขแล้ว",
     "pt": "Condições atendidas",
     "fr": "Conditions remplies",
-    ru: "Условия выполнены."
-
+    ru: "Условия выполнены.",
+    "mn": "Нөхцөл хангагдсан"
   },
   "m4124df7a72d8": {
     "ja": "条件を達成すると受け取れます。",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "ทำเงื่อนไขให้ครบเพื่อปลดล็อก",
     "pt": "Cumpra as condições para desbloquear.",
     "fr": "Remplissez les conditions pour le débloquer.",
-    ru: "Выполните условия, чтобы разблокировать его."
-
+    ru: "Выполните условия, чтобы разблокировать его.",
+    "mn": "Нээхийн тулд нөхцөлийг биелүүлнэ үү."
   },
   "m999d592c2ba7": {
     "ja": "条件達成・申請受付中",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ผ่านเงื่อนไขแล้ว · เปิดรับสมัคร",
     "pt": "Condições atendidas · Inscrições abertas",
     "fr": "Conditions remplies · Candidatures ouvertes",
-    ru: "Условия выполнены · Прием заявок открыт"
-
+    ru: "Условия выполнены · Прием заявок открыт",
+    "mn": "Нөхцөл хангагдсан · Хүсэлт авч байна"
   },
   "m65cd28235ab0": {
     "ja": "条件達成後に申請可能",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "ทำตามเงื่อนไขเพื่อสมัคร",
     "pt": "Cumpra as condições para se inscrever",
     "fr": "Remplissez les conditions pour candidater",
-    ru: "Соответствуйте условиям подачи заявки."
-
+    ru: "Соответствуйте условиям подачи заявки.",
+    "mn": "Хүсэлт гаргахын тулд нөхцөлийг хангана уу"
   },
   "mb998594bf075": {
     "ja": "申請済み・選考待ち",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "สมัครแล้ว · รอการคัดเลือก",
     "pt": "Inscrição enviada · Aguardando seleção",
     "fr": "Candidature envoyée · En attente de sélection",
-    ru: "Заявка подана · Ожидается отбор"
-
+    ru: "Заявка подана · Ожидается отбор",
+    "mn": "Хүсэлт гаргасан · Сонгогдохыг хүлээж байна"
   },
   "m3ce382173737": {
     "ja": "選定済み",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "ได้รับเลือก",
     "pt": "Selecionado",
     "fr": "Sélectionné",
-    ru: "Избранные"
-
+    ru: "Избранные",
+    "mn": "Сонгогдсон"
   },
   "m68a6760afc94": {
     "ja": "選外",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "ไม่ได้รับเลือก",
     "pt": "Não selecionado",
     "fr": "Non sélectionné",
-    ru: "Не выбрано"
-
+    ru: "Не выбрано",
+    "mn": "Сонгогдоогүй"
   },
   "m6b3006c48b16": {
     "ja": "申請後、選定された場合にのみ特典が提供されます。",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "เมื่อสมัครแล้ว คุณจะได้รับสิทธิประโยชน์เฉพาะเมื่อได้รับเลือกเท่านั้น",
     "pt": "Se você se inscrever, o benefício será concedido somente se você for selecionado.",
     "fr": "Si vous candidatez, l’avantage ne sera accordé que si vous êtes sélectionné.",
-    ru: "Если вы подадите заявку, льгота будет предоставлена только в случае вашего отбора."
-
+    ru: "Если вы подадите заявку, льгота будет предоставлена только в случае вашего отбора.",
+    "mn": "Хүсэлт гаргавал та сонгогдсон тохиолдолд л урамшууллыг авна."
   },
   "md571edfdc4ed": {
     "ja": "最新の条件を確認できませんでした。",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "ไม่สามารถรีเฟรชเงื่อนไขได้",
     "pt": "Não foi possível atualizar as condições.",
     "fr": "Impossible d’actualiser les conditions.",
-    ru: "Мы не смогли изменить условия."
-
+    ru: "Мы не смогли изменить условия.",
+    "mn": "Нөхцөлийг шинэчилж чадсангүй."
   },
   "maf617b4b6fb9": {
     "ja": "{0}ランクが必要",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "ต้องมีระดับ {0}",
     "pt": "Nível {0} necessário",
     "fr": "Niveau {0} requis",
-    ru: "Требуется уровень {0}"
-
+    ru: "Требуется уровень {0}",
+    "mn": "{0} түвшин шаардлагатай"
   },
   "m1d222f21cbca": {
     "ja": "スタンプが必要",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "ต้องมี ตราประทับ",
     "pt": "Carimbo necessário",
     "fr": "Tampon requis",
-    ru: "Stamp требуется"
-
+    ru: "Stamp требуется",
+    "mn": "Тамга шаардлагатай"
   },
   "m1b757b0b21b2": {
     "ja": "{0}の完了が必要",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "ต้องทำกิจกรรม {0} รายการ",
     "pt": "{0} atividade necessária",
     "fr": "{0} activité requise",
-    ru: "Требуется активность {0}"
-
+    ru: "Требуется активность {0}",
+    "mn": "{0} идэвх шаардлагатай"
   },
   "m181b0bcb5990": {
     "ja": "申請・受取開始",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "เปิด",
     "pt": "Abre em",
     "fr": "Ouverture",
-    ru: "Открывается"
-
+    ru: "Открывается",
+    "mn": "Нээгдэх"
   },
   "m4cb7f1790a1c": {
     "ja": "ランク特典",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "สิทธิประโยชน์ตามระดับ",
     "pt": "Benefícios por nível",
     "fr": "Avantages par niveau",
-    ru: "Преимущества уровня"
-
+    ru: "Преимущества уровня",
+    "mn": "Зэрэглэлийн урамшуулал"
   },
   "m477d93507ab6": {
     "ja": "現在、{0}の次の特典はありません。",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "ขณะนี้ยังไม่มีสิทธิประโยชน์ถัดไปสำหรับ {0}",
     "pt": "Não há um próximo benefício para {0} no momento.",
     "fr": "Aucun prochain avantage pour {0} pour le moment.",
-    ru: "В настоящий момент для {0} нет никакой дополнительной выгоды."
-
+    ru: "В настоящий момент для {0} нет никакой дополнительной выгоды.",
+    "mn": "{0}-д одоогоор дараагийн урамшуулал алга."
   },
   "me2e46d806667": {
     "ja": "あと{0}ポイント必要です。",
@@ -323,7 +323,7 @@ export const messages = {
     "th": "ต้องการอีก {0} คะแนน",
     "pt": "Faltam {0} pontos.",
     "fr": "Encore {0} points nécessaires.",
-    ru: "{0} требуется больше баллов."
-
+    ru: "{0} требуется больше баллов.",
+    "mn": "Дахин {0} оноо шаардлагатай."
   }
 } satisfies Record<string, TranslatedMessage>;

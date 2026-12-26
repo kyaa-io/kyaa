@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ตัวละครแฟนคลับ",
     "pt": "Personagens dos fãs",
     "fr": "Personnages des fans",
-    ru: "Фан-персонажи"
-
+    ru: "Фан-персонажи",
+    "mn": "Фэн дүрүүд"
   },
   "m25a5ce8b9549": {
     "ja": "集まったファン",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "พื้นที่รวมตัวของแฟนๆ",
     "pt": "Fãs reunidos",
     "fr": "Les fans se retrouvent",
-    ru: "Фанаты, объединенные вместе"
-
+    ru: "Фанаты, объединенные вместе",
+    "mn": "Нэг дор цугларсан фэнүүд"
   },
   "mae1619294e22": {
     "ja": "参加中のファンはまだいません。",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "ยังไม่มีแฟนเข้าร่วม",
     "pt": "Nenhum fã entrou ainda.",
     "fr": "Aucun fan n’a encore rejoint la communauté.",
-    ru: "Пока к сайту не присоединилось ни одного фаната."
-
+    ru: "Пока к сайту не присоединилось ни одного фаната.",
+    "mn": "Одоогоор нэгдсэн фэн алга."
   },
   "mfe31d3c0a45b": {
     "ja": "視差効果を減らす設定オン",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "เปิดโหมดลดการเคลื่อนไหวแล้ว",
     "pt": "Movimento reduzido ativado",
     "fr": "Réduction des animations activée",
-    ru: "Сниженная подвижность на"
-
+    ru: "Сниженная подвижность на",
+    "mn": "Хөдөлгөөнийг багасгасан"
   },
   "m5ef423b8bcda": {
     "ja": "動きを再開",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "เล่นการเคลื่อนไหวต่อ",
     "pt": "Retomar movimento",
     "fr": "Reprendre l’animation",
-    ru: "Возобновить движение"
-
+    ru: "Возобновить движение",
+    "mn": "Хөдөлгөөнийг үргэлжлүүлэх"
   },
   "m66befff9ece7": {
     "ja": "動きを一時停止",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "หยุดการเคลื่อนไหวชั่วคราว",
     "pt": "Pausar movimento",
     "fr": "Mettre l’animation en pause",
-    ru: "Пауза движения"
-
+    ru: "Пауза движения",
+    "mn": "Хөдөлгөөнийг түр зогсоох"
   },
   "m72cd99c57af2": {
     "ja": "いいね・Passportのファン {0}人",
@@ -90,7 +90,8 @@ const messagesSource = {
     "th": "แฟนจากถูกใจหรือ Passport {0} คน",
     "pt": "{0} fãs por curtida ou Passport",
     "fr": "{0} fans par J’aime ou Passport",
-    ru: "Фанаты по лайку или Passport: {0}"
+    ru: "Фанаты по лайку или Passport: {0}",
+    "mn": "Таалагдсан эсвэл паспортоор {0} фэн"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

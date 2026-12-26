@@ -11,8 +11,8 @@ export const messages = {
     "th": "กำหนดการ LIVE",
     "pt": "Agenda de LIVE",
     "fr": "Programme du LIVE",
-    ru: "Расписание LIVE"
-
+    ru: "Расписание LIVE",
+    "mn": "LIVE хуваарь"
   },
   "m60a10a47cbd4": {
     "ja": "カレンダーを大きく表示",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "เปิดปฏิทินแบบเต็ม",
     "pt": "Abrir calendário completo",
     "fr": "Ouvrir le calendrier complet",
-    ru: "Открыть полный календарь"
-
+    ru: "Открыть полный календарь",
+    "mn": "Бүтэн календарийг нээх"
   },
   "me0eacb0fb2fa": {
     "ja": "LIVEスケジュールを確認しています",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "กำลังตรวจสอบกำหนดการ LIVE",
     "pt": "Verificando a agenda de LIVE",
     "fr": "Vérification du programme LIVE",
-    ru: "Проверка расписания LIVE"
-
+    ru: "Проверка расписания LIVE",
+    "mn": "LIVE хуваарийг шалгаж байна"
   },
   "m6c136ac58bb7": {
     "ja": "スケジュールを読み込めませんでした。",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "ไม่สามารถโหลดกำหนดการได้",
     "pt": "Não foi possível carregar a agenda.",
     "fr": "Impossible de charger le programme.",
-    ru: "Нам не удалось загрузить расписание."
-
+    ru: "Нам не удалось загрузить расписание.",
+    "mn": "Хуваарийг ачаалж чадсангүй."
   },
   "m626938c7444d": {
     "ja": "今後の予定",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "เร็ว ๆ นี้",
     "pt": "Em breve",
     "fr": "À venir",
-    ru: "Предстоящие"
-
+    ru: "Предстоящие",
+    "mn": "Удахгүй"
   },
   "m485405428e90": {
     "ja": "今月予定されているLIVEはありません。",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "เดือนนี้ยังไม่มี LIVE ที่กำลังจะมาถึง",
     "pt": "Não há nenhuma LIVE prevista para este mês.",
     "fr": "Aucun LIVE prévu ce mois-ci.",
-    ru: "В этом месяце нет запланированных LIVE."
-
+    ru: "В этом месяце нет запланированных LIVE.",
+    "mn": "Энэ сард удахгүй болох LIVE алга."
   },
   "m0351b88b33a5": {
     "ja": "前の月",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "เดือนก่อน",
     "pt": "Mês anterior",
     "fr": "Mois précédent",
-    ru: "Предыдущий месяц"
-
+    ru: "Предыдущий месяц",
+    "mn": "Өмнөх сар"
   },
   "mb4d0abcae301": {
     "ja": "次の月",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "เดือนถัดไป",
     "pt": "Próximo mês",
     "fr": "Mois suivant",
-    ru: "В следующем месяце"
-
+    ru: "В следующем месяце",
+    "mn": "Дараагийн сар"
   },
   "m7c2166ebd1f5": {
     "ja": "日",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "อา.",
     "pt": "dom.",
     "fr": "Dim.",
-    ru: "Солнце"
-
+    ru: "Солнце",
+    "mn": "Ням"
   },
   "m59b63ad67ef4": {
     "ja": "月",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "จ.",
     "pt": "seg.",
     "fr": "Lun.",
-    ru: "Пн"
-
+    ru: "Пн",
+    "mn": "Дав"
   },
   "mdd059499b529": {
     "ja": "火",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "อ.",
     "pt": "ter.",
     "fr": "Mar.",
-    ru: "Вт"
-
+    ru: "Вт",
+    "mn": "Мяг"
   },
   "m9665850eb016": {
     "ja": "水",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "พ.",
     "pt": "qua.",
     "fr": "Mer.",
-    ru: "Обвенчались"
-
+    ru: "Обвенчались",
+    "mn": "Лха"
   },
   "m480b5a0ef7fc": {
     "ja": "木",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "พฤ.",
     "pt": "qui.",
     "fr": "Jeu.",
-    ru: "Чт"
-
+    ru: "Чт",
+    "mn": "Пүр"
   },
   "m8745d57d92fa": {
     "ja": "金",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "ศ.",
     "pt": "sex.",
     "fr": "Ven.",
-    ru: "Пятница"
-
+    ru: "Пятница",
+    "mn": "Баа"
   },
   "m6d6077913c94": {
     "ja": "土",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "ส.",
     "pt": "sáb.",
     "fr": "Sam.",
-    ru: "Сб"
-
+    ru: "Сб",
+    "mn": "Бям"
   },
   "mcde08ef46875": {
     "ja": "{0}、{1} LIVE{2}",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "{0}, {1} LIVE{2}",
     "pt": "{0}, {1} LIVE{2}",
     "fr": "{0}, {1} LIVE{2}",
-    ru: "{0} , {1} LIVE {2}"
-
+    ru: "{0} , {1} LIVE {2}",
+    "mn": "{0}, {1} LIVE{2}"
   },
   "mdfeb64d2c67d": {
     "ja": "{0}、出席済み",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "{0}, เช็กอินแล้ว",
     "pt": "{0}, check-in feito",
     "fr": "{0}, présence enregistrée",
-    ru: "{0} , проверено"
-
+    ru: "{0} , проверено",
+    "mn": "{0}, бүртгүүлсэн"
   },
   "m150c0d4b6414": {
     "ja": "すべて表示",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "แสดงทั้งหมด",
     "pt": "Mostrar tudo",
     "fr": "Tout afficher",
-    ru: "Показать все"
-
+    ru: "Показать все",
+    "mn": "Бүгдийг харуулах"
   },
   "m3c1a7e0d52b4": {
     "ja": "出席",
@@ -245,7 +245,7 @@ export const messages = {
     "th": "เช็กอิน",
     "pt": "Check-in",
     "fr": "Présence",
-    ru: "Отметка"
-
+    ru: "Отметка",
+    "mn": "Ирц бүртгэх"
   }
 } satisfies Record<string, TranslatedMessage>;

@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "รางวัลจากกิจกรรม",
     "pt": "Recompensas da atividade",
     "fr": "Récompenses de l’activité",
-    ru: "Награды за активность"
-
+    ru: "Награды за активность",
+    "mn": "Идэвхийн шагнал"
   },
   "m0de176477889": {
     "ja": "合計点",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "รวม",
     "pt": "Total",
     "fr": "Total",
-    ru: "Общий"
-
+    ru: "Общий",
+    "mn": "Нийт"
   },
   "m09a782c59625": {
     "ja": "レベル",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "ระดับ",
     "pt": "Nível",
     "fr": "Niveau",
-    ru: "Уровень"
-
+    ru: "Уровень",
+    "mn": "Түвшин"
   },
   "m8f1b5fa4dba6": {
     "ja": "Passportで確認",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "ดูใน Passport",
     "pt": "Ver no Passport",
     "fr": "Voir dans le Passport",
-    ru: "Просмотреть в Passport"
-
+    ru: "Просмотреть в Passport",
+    "mn": "Паспортоос үзэх"
   },
   "m1e54f39926a1": {
     "ja": "アップ · {0}",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "เลื่อนระดับ · {0}",
     "pt": "Subiu · {0}",
     "fr": "Progression · {0}",
-    ru: "Вверх · {0}"
-
+    ru: "Вверх · {0}",
+    "mn": "Өссөн · {0}"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

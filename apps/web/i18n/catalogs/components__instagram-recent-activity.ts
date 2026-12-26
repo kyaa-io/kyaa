@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "กิจกรรมล่าสุด",
     "pt": "Atividades recentes",
     "fr": "Activité récente",
-    ru: "Последние события"
-
+    ru: "Последние события",
+    "mn": "Сүүлийн идэвх"
   },
   "mcacf27040a99": {
     "ja": "Instagramで見る（新しいウィンドウ）",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "ดูบน Instagram, หน้าต่างใหม่",
     "pt": "Ver no Instagram, nova janela",
     "fr": "Voir sur Instagram, nouvelle fenêtre",
-    ru: "Просмотреть на Instagram , новое окно"
-
+    ru: "Просмотреть на Instagram , новое окно",
+    "mn": "Instagram дээр үзэх, шинэ цонх"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

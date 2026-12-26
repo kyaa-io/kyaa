@@ -9,6 +9,17 @@ export const SPEC = {
   iconGapAllowed: [4, 8, 12, 16, 20, 24],
   iconAlignPx: 2,
   minTarget: 44,
+  // 의도된 예외 영역(선택자 + DESIGN.md 근거). 여기에 든 요소는 해당 규칙에서 뺀다. 근거 없이 추가하지 않는다.
+  // roleMismatchExempt: 같은 역할 부품끼리 크기·간격 비교에서 뺀다.
+  roleMismatchExempt: [
+    { selector: "[data-rank-panel]", why: "랭킹 행 펼침의 SNS 팔로워 링크는 값 칸(13px)을 따른다(rank-row-panel.module.css 주석, 12/25 FIX-SPEC-AUDIT-1225-INCREASE)" },
+    { selector: "[data-analytics-consent-bar], [data-analytics-consent-reserve]", why: "방문 통계 동의 바: 버튼 가로 여백 4px 로 좁힌 한 줄 바(DESIGN.md 방문 통계 동의 바, FB-1203-GA-CONSENT-COMPACT). 선택 전에는 모든 화면 위에 같은 모양으로 얹힌다" },
+    { selector: "[data-shorts-viewer]", why: "숏폼 뷰어 안 컨트롤은 44 원형(반경 22 `--radius-shortform-control`) 전용 모양이다(DESIGN.md 3절 승인 예외 + `ShortsFeed` 부품 행)" },
+  ],
+  // fontSizeExempt: 글자 크기 위계 검사에서 뺀다.
+  fontSizeExempt: [
+    { selector: "[data-fan-print]", why: "FanPrint 인쇄 소품(응모권·기프트카드·도장)은 aria-hidden 장식 그림이고 크기가 소품 폭에 비례한다(DESIGN.md 7-2 디스플레이·인쇄 소품 규칙, 3절 폭 비례 승인 예외)" },
+  ],
   // 캡처 가림(회원 상태): 머리의 계정 영역·아바타·닉네임·잔액. 개인 화면(privateRoutes)은 글자·그림 전부 가린다.
   // 사람 이름 자리는 비회원 캡처에서도 가린다(공개 글 작성자 닉네임).
   personSelectors: ['[class*="author" i]', '[class*="nickname" i]', '[class*="writer" i]', '[class*="username" i]', '[class*="handle" i]', "[data-source-text]", "[data-user-content]"],

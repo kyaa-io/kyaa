@@ -11,7 +11,7 @@ import { messages as benefitMessages } from "@/i18n/catalogs/features__benefit__
 import { messages as guideMessages } from "@/i18n/catalogs/features__dukjil-guide__ui__guide-copy";
 import { messages as promotionMessages } from "@/i18n/catalogs/app__bias__promotion__page";
 import { messages as localizedMessages } from "@/i18n/catalogs/components__fan-shell__fan-site-footer";
-import { additionalLocales, translate } from "@/i18n/messages";
+import { additionalLocales, translate, mongolianOrEnglish } from "@/i18n/messages";
 import { communityCopy } from "@/i18n/catalogs/features__community";
 import type { Route } from "next";
 import Image from "next/image";
@@ -79,7 +79,36 @@ const copy = {
     representative: "대표자",
     registrationNumber: "사업자등록번호",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    tagline: localizedMessages.mc36b291db899[translationLocale],
+    explore: localizedMessages.maf963691264c[translationLocale],
+    activity: localizedMessages.m99200ab51218[translationLocale],
+    guide: localizedMessages.m5e5309afe2f0[translationLocale],
+    social: localizedMessages.m5726f3e9a90b[translationLocale],
+    favorites: localizedMessages.m41f365db4fb7[translationLocale],
+    passports: benefitMessages.m355f806fbf48[translationLocale],
+    benefits: localizedMessages.mab7b6d4cdc72[translationLocale],
+    notifications: localizedMessages.m2c4e2b786e56[translationLocale],
+    privacy: localizedMessages.m9fa1f7c32250[translationLocale],
+    terms: localizedMessages.mcc28f0a3daaa[translationLocale],
+    nav: localizedMessages.m426ae2de78d1[translationLocale],
+    fanmeetings: localizedMessages.m2c5ffc3483d2[translationLocale],
+    serviceGuide: localizedMessages.m5ba596447d28[translationLocale],
+    jjinfanGuide: guideMessages.dkgJjMetaTitle[translationLocale],
+    dukjilGuide: guideMessages.dkgDkMetaTitle[translationLocale],
+    // The page's metadata title carries the " | kyaa" site suffix; the footer shows the page title alone.
+    promotionGuide: promotionMessages.mabdee7400079[translationLocale].replace(/ \| kyaa$/, ""),
+    support: localizedMessages.m33db2981a0e6[translationLocale],
+    creatorOnboarding: localizedMessages.mc926c97a41e6[translationLocale],
+    partners: localizedMessages.m5b205e1c6048[translationLocale],
+    onchain: localizedMessages.m7607ea6f5002[translationLocale],
+    businessInfo: localizedMessages.mf557e073dfa7[translationLocale],
+    headquarters: localizedMessages.m46244ebf82a0[translationLocale],
+    operator: localizedMessages.m858f418834a6[translationLocale],
+    corporateNumber: localizedMessages.m8431e92781f3[translationLocale],
+    representative: localizedMessages.mb0979e47f86e[translationLocale],
+    registrationNumber: localizedMessages.m6a7a6594ed5a[translationLocale],
+  })); },
   en: {
     tagline: "Keep a record of moments with your favorites.",
     explore: "Explore",

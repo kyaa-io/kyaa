@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { collectInPage } from './ds-runtime-lint-collect.mjs';
-import { RULES, PRIORITY, lintPage, lintConsistency, consensusOf, makeBaseline, diffBaseline, summarize, renderTable, violationKey } from './ds-runtime-lint-core.mjs';
+import { RULES, PRIORITY, clip, lintPage, lintConsistency, consensusOf, makeBaseline, diffBaseline, summarize, renderTable, violationKey } from './ds-runtime-lint-core.mjs';
 import { validateScreenConfig, widthsFor, judgeCapture, splitByAuth, lowerOnlyKeys } from './ds-runtime-lint-guard.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -144,7 +144,7 @@ export async function run(opts, io = {}) {
         const shot = opts.shotsDir ? resolve(opts.shotsDir, `${s.id}-${width}.png`) : null;
         let got;
         for (let attempt = 0; attempt < 2 && !got; attempt += 1) {
-          try { got = await capture(context, url, width, s, shot); } catch (e) { got = attempt ? { skipped: `열지 못함: ${String(e.message).split('\n')[0].slice(0, 120)}` } : null; }
+          try { got = await capture(context, url, width, s, shot); } catch (e) { got = attempt ? { skipped: `열지 못함: ${clip(String(e.message).split('\n')[0], 120)}` } : null; }
         }
         const verdict = judgeCapture(s, width, got);
         failures.push(...verdict.problems);
@@ -216,6 +216,18 @@ export function renderReport(result, diff, opts = {}) {
 // 이 도구를 돌린 작업 트리의 머리 커밋. 하네스 readycheck 가 '이 머리에서 돌린 결과인가'를 확인한다.
 function headSha() { try { return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch { return null; } }
 
+// 보고서 JSON 문자열. 화면에서 읽은 글에 짝 없는 대리 문자가 있으면 JSON.stringify 가 \udXXX 로 적고 jq 가 못 읽으므로 U+FFFD 로 바꾼다.
+// 쓰기 전에 다시 읽어 모든 글이 온전한지 확인하고, 아니면 올리는 단계의 jq 에서 뒤늦게 터지지 않게 여기서 실패한다.
+export function reportJsonText(report) {
+  const text = `${JSON.stringify(report, (_k, v) => (typeof v === 'string' ? v.toWellFormed() : v), 1)}\n`;
+  const broken = [];
+  (function walk(v, at) {
+    if (typeof v === 'string') { if (!v.isWellFormed()) broken.push(at); } else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${at}.${k}`);
+  })(JSON.parse(text), '$');
+  if (broken.length) throw new Error(`화면 린트 보고서에 짝 없는 대리 문자가 남았다: ${broken.slice(0, 3).join(', ')}`);
+  return text;
+}
+
 function writeOut(path, text) { mkdirSync(dirname(resolve(path)), { recursive: true }); writeFileSync(path, text); }
 
 export function trackedFiles(cwd = ROOT) {
@@ -255,7 +267,7 @@ export async function main(argv = process.argv.slice(2)) {
   const oldBaseline = existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, 'utf8')) : null;
   let result;
   try { result = await run({ ...opts, baselineData: oldBaseline }); } catch (e) { console.error(`화면 린트 도구 오류: ${e.message}`); return 2; }
-  if (result.none && opts.reportJson) writeOut(opts.reportJson, `${JSON.stringify({ generatedAt: new Date().toISOString(), head: headSha(), changedFrom: opts.changedFrom || null, selection: 'none', screens: [], skipped: [], newViolations: [], violations: [] }, null, 1)}\n`);
+  if (result.none && opts.reportJson) writeOut(opts.reportJson, reportJsonText({ generatedAt: new Date().toISOString(), head: headSha(), changedFrom: opts.changedFrom || null, selection: 'none', screens: [], skipped: [], newViolations: [], violations: [] }));
   if (result.none) { console.log(`화면 린트: 바뀐 파일이 닿는 화면이 없어 건너뜀(${result.selection.why})`); return 0; }
   if (result.authSkipped.length) console.log(`화면 린트: 세션이 필요해 열지 않은 화면(미검증) ${result.authSkipped.join(', ')} — DEV 전용 세션으로 --storage-state 를 주고 따로 연다`);
   if (!result.pages.length) {
@@ -282,7 +294,7 @@ export async function main(argv = process.argv.slice(2)) {
   const diff = activeBaseline ? diffBaseline(result.violations, scopeBaseline(activeBaseline, opened, result.widths)) : null;
   const md = renderReport(result, diff, { limit: opts.limit, baseUrl: opts.baseUrl });
   if (opts.reportMd) writeOut(opts.reportMd, md);
-  if (opts.reportJson) writeOut(opts.reportJson, `${JSON.stringify({ generatedAt: meta.generatedAt, head: headSha(), changedFrom: opts.changedFrom || null, selection: result.selection.why, baseUrl: opts.baseUrl, widths: result.widths, screens: opened, measured: result.measured, authSkipped: result.authSkipped, failures: result.failures, skipped: result.skipped, hasBaseline: !!oldBaseline, summary: summarize(result.violations), newViolations: diff ? [...diff.added, ...diff.worse] : null, violations: result.violations }, null, 1)}\n`);
+  if (opts.reportJson) writeOut(opts.reportJson, reportJsonText({ generatedAt: meta.generatedAt, head: headSha(), changedFrom: opts.changedFrom || null, selection: result.selection.why, baseUrl: opts.baseUrl, widths: result.widths, screens: opened, measured: result.measured, authSkipped: result.authSkipped, failures: result.failures, skipped: result.skipped, hasBaseline: !!oldBaseline, summary: summarize(result.violations), newViolations: diff ? [...diff.added, ...diff.worse] : null, violations: result.violations }));
   const sum = summarize(result.violations);
   console.log(`화면 린트: 화면 ${opened.length}개·폭 ${result.widths.join('/')} · 위반 ${sum.total}건 · ${diff ? `새 위반 ${diff.added.length + diff.worse.length}건(늘어난 ${diff.worse.length}) · 사라진 ${diff.fixed}` : '기준선 없음(전부 새 위반으로 보지 않는다)'}`);
   for (const [k, v] of topScreens(result.violations, 8)) console.log(`  ${k}\t${v}`);

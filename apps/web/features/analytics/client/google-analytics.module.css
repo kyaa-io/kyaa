@@ -1,5 +1,13 @@
 :global(:root):has(.bar) { --analytics-consent-block: calc(var(--min-target) + var(--space-2) + 1px); }
 
+/* Under 390px the question and the choices are always two rows, never one row that some languages would have to break. So the
+ * bar is the same height in every language and the room reserved before scripts run (one question line more than the single
+ * row) is the real height. From 390px up the single row fits every language. */
+@media (width < 24.375rem) {
+  :global(:root):has(.bar) { --analytics-consent-block: calc(var(--min-target) + var(--space-2) + 1px + var(--fan-metadata-size) * var(--fan-description-leading)); }
+  .copy { flex: 1 0 100%; }
+}
+
 .bar {
   position: fixed;
   z-index: var(--z-dropdown);
@@ -89,5 +97,4 @@
 
 .actions button {
   min-inline-size: var(--min-target);
-  padding-inline: var(--space-1);
 }

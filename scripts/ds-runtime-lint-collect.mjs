@@ -119,7 +119,7 @@ export function collectInPage() {
         tag: el.tagName.toLowerCase(),
         cls,
         role: roleOf(el, s),
-        txt: own.trim().slice(0, 24),
+        txt: Array.from(own.trim()).slice(0, 24).join(''), // 코드 포인트 단위(collectInPage 는 브라우저로 직렬화돼 import 를 못 쓴다)
         x: Math.round((r.left + scrollX) * 100) / 100,
         y: Math.round((r.top + scrollY) * 100) / 100,
         w: Math.round(r.width * 100) / 100,

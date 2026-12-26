@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "เปิดในหน้าต่างใหม่",
     "pt": "abre em uma nova janela",
     "fr": "s’ouvre dans une nouvelle fenêtre",
-    ru: "открывается в новом окне"
-
+    ru: "открывается в новом окне",
+    "mn": "шинэ цонхонд нээгдэнэ"
   },
   "mSourceViewOn": {
     "ja": "{0}で見る",
@@ -25,7 +25,8 @@ const messagesSource = {
     "th": "ดูบน {0}",
     "pt": "Ver no {0}",
     "fr": "Voir sur {0}",
-    ru: "Смотреть в {0}"
+    ru: "Смотреть в {0}",
+    "mn": "{0} дээр үзэх"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

@@ -2,10 +2,10 @@ import type { TranslatedMessage } from "../messages";
 import { splitMessages } from "../pack-registry";
 
 const messagesSource = {
-  "rkHomeUpdated": {"ja": "更新 {0}", "zh-Hans": "更新于 {0}", "zh-Hant": "更新於 {0}", "es": "Actualizado {0}", "id": "Diperbarui {0}", "vi": "Cập nhật {0}", "th": "อัปเดต {0}", "pt": "Atualizado {0}", "fr": "Mis à jour {0}", "ru": "Обновлено {0}"},
-  "rkHomeTitle": {"ja": "今日のランキング", "zh-Hans": "今日排行榜", "zh-Hant": "今日排行榜", "es": "Clasificación de hoy", "id": "Peringkat hari ini", "vi": "Xếp hạng hôm nay", "th": "อันดับวันนี้", "pt": "Ranking de hoje", "fr": "Classement du jour", "ru": "Рейтинг сегодня"},
-  "rkHomeFans": {"ja": "熱烈ファン", "zh-Hans": "铁粉", "zh-Hant": "鐵粉", "es": "Fans fieles", "id": "Penggemar setia", "vi": "Fan trung thành", "th": "แฟนพันธุ์แท้", "pt": "Fãs fiéis", "fr": "Fans fidèles", "ru": "Преданные фанаты"},
-  "rkHomeLocked": {"ja": "ログインして見る", "zh-Hans": "登录查看", "zh-Hant": "登入查看", "es": "Inicia sesión para ver", "id": "Masuk untuk melihat", "vi": "Đăng nhập để xem", "th": "เข้าสู่ระบบเพื่อดู", "pt": "Entre para ver", "fr": "Se connecter pour voir", "ru": "Войдите для просмотра"},
+  "rkHomeUpdated": {"ja": "更新 {0}", "zh-Hans": "更新于 {0}", "zh-Hant": "更新於 {0}", "es": "Actualizado {0}", "id": "Diperbarui {0}", "vi": "Cập nhật {0}", "th": "อัปเดต {0}", "pt": "Atualizado {0}", "fr": "Mis à jour {0}", "ru": "Обновлено {0}", "mn": "Шинэчлэгдсэн {0}"},
+  "rkHomeTitle": {"ja": "今日のランキング", "zh-Hans": "今日排行榜", "zh-Hant": "今日排行榜", "es": "Clasificación de hoy", "id": "Peringkat hari ini", "vi": "Xếp hạng hôm nay", "th": "อันดับวันนี้", "pt": "Ranking de hoje", "fr": "Classement du jour", "ru": "Рейтинг сегодня", "mn": "Эрэмбэ"},
+  "rkHomeFans": {"ja": "熱烈ファン", "zh-Hans": "铁粉", "zh-Hant": "鐵粉", "es": "Fans fieles", "id": "Penggemar setia", "vi": "Fan trung thành", "th": "แฟนพันธุ์แท้", "pt": "Fãs fiéis", "fr": "Fans fidèles", "ru": "Преданные фанаты", "mn": "Жинхэнэ фэнүүд"},
+  "rkHomeLocked": {"ja": "ログインして見る", "zh-Hans": "登录查看", "zh-Hant": "登入查看", "es": "Inicia sesión para ver", "id": "Masuk untuk melihat", "vi": "Đăng nhập để xem", "th": "เข้าสู่ระบบเพื่อดู", "pt": "Entre para ver", "fr": "Se connecter pour voir", "ru": "Войдите для просмотра", "mn": "Харахын тулд нэвтрэх"},
 
   "rkTitle": {
     "ja": "ランキング",
@@ -17,7 +17,8 @@ const messagesSource = {
     "th": "อันดับ",
     "pt": "Ranking",
     "fr": "Classement",
-    "ru": "Рейтинг"
+    "ru": "Рейтинг",
+    "mn": "Эрэмбэ"
   },
   "rkFanTitle": {
     "ja": "ファンランキング",
@@ -29,7 +30,8 @@ const messagesSource = {
     "th": "อันดับแฟน",
     "pt": "Ranking de fãs",
     "fr": "Classement des fans",
-    "ru": "Рейтинг фанатов"
+    "ru": "Рейтинг фанатов",
+    "mn": "Фэнүүдийн эрэмбэ"
   },
   "rkPeriodLabel": {
     "ja": "期間",
@@ -41,7 +43,8 @@ const messagesSource = {
     "th": "ช่วงเวลา",
     "pt": "Período",
     "fr": "Période",
-    "ru": "Период"
+    "ru": "Период",
+    "mn": "Хугацаа"
   },
   "rkMetricLabel": {
     "ja": "基準",
@@ -53,7 +56,8 @@ const messagesSource = {
     "th": "เกณฑ์",
     "pt": "Critério",
     "fr": "Critère",
-    "ru": "Критерий"
+    "ru": "Критерий",
+    "mn": "Эрэмбэлэх үзүүлэлт"
   },
   "rkWeek": {
     "ja": "週間",
@@ -65,7 +69,8 @@ const messagesSource = {
     "th": "รายสัปดาห์",
     "pt": "Semanal",
     "fr": "Hebdo",
-    "ru": "Неделя"
+    "ru": "Неделя",
+    "mn": "7 хоног"
   },
   "rkMonth": {
     "ja": "月間",
@@ -77,7 +82,8 @@ const messagesSource = {
     "th": "รายเดือน",
     "pt": "Mensal",
     "fr": "Mensuel",
-    "ru": "Месяц"
+    "ru": "Месяц",
+    "mn": "Сар"
   },
   "rkAll": {
     "ja": "全期間",
@@ -89,7 +95,8 @@ const messagesSource = {
     "th": "ทั้งหมด",
     "pt": "Total",
     "fr": "Total",
-    "ru": "Всё время"
+    "ru": "Всё время",
+    "mn": "Бүх хугацаа"
   },
   "rkHeartsTab": {
     "ja": "ハート",
@@ -101,7 +108,8 @@ const messagesSource = {
     "th": "หัวใจ",
     "pt": "Corações",
     "fr": "Cœurs",
-    "ru": "Сердца"
+    "ru": "Сердца",
+    "mn": "Зүрх"
   },
   "rkHearts": {
     "ja": "ハート{0}個",
@@ -113,7 +121,8 @@ const messagesSource = {
     "th": "หัวใจ {0} ดวง",
     "pt": "{0} corações",
     "fr": "{0} cœurs",
-    "ru": "Сердец: {0}"
+    "ru": "Сердец: {0}",
+    "mn": "{0} зүрх"
   },
   "rkStamps": {
     "ja": "スタンプ{0}個",
@@ -125,7 +134,8 @@ const messagesSource = {
     "th": "ตราประทับ {0} ดวง",
     "pt": "{0} carimbos",
     "fr": "{0} tampons",
-    "ru": "Штампов: {0}"
+    "ru": "Штампов: {0}",
+    "mn": "{0} тамга"
   },
   "rkJjinfan": {
     "ja": "真のファン {0}/{1}",
@@ -137,7 +147,8 @@ const messagesSource = {
     "th": "แฟนตัวจริง {0}/{1}",
     "pt": "Fãs de verdade {0}/{1}",
     "fr": "Vrais fans {0}/{1}",
-    "ru": "Настоящие фанаты {0}/{1}"
+    "ru": "Настоящие фанаты {0}/{1}",
+    "mn": "Жинхэнэ фэн {0}/{1}"
   },
   "rkGoalShort": {
     "ja": "目標達成",
@@ -149,7 +160,8 @@ const messagesSource = {
     "th": "ถึงเป้าแล้ว",
     "pt": "Meta atingida",
     "fr": "Objectif atteint",
-    "ru": "Цель достигнута"
+    "ru": "Цель достигнута",
+    "mn": "Зорилт биелсэн"
   },
   "rkChallenge": {
     "ja": "真のファン {0}/{1}",
@@ -161,7 +173,8 @@ const messagesSource = {
     "th": "แฟนตัวจริง {0}/{1}",
     "pt": "Fãs de verdade {0}/{1}",
     "fr": "Vrais fans {0}/{1}",
-    "ru": "Настоящие фанаты {0}/{1}"
+    "ru": "Настоящие фанаты {0}/{1}",
+    "mn": "Жинхэнэ фэн {0}/{1}"
   },
   "rkGoalReached": {
     "ja": "真のファン目標達成",
@@ -173,7 +186,8 @@ const messagesSource = {
     "th": "ถึงเป้าแฟนตัวจริงแล้ว",
     "pt": "Meta de fãs de verdade alcançada",
     "fr": "Objectif de vrais fans atteint",
-    "ru": "Цель по настоящим фанатам достигнута"
+    "ru": "Цель по настоящим фанатам достигнута",
+    "mn": "Жинхэнэ фэний зорилт биелсэн"
   },
   "rkMyRank": {
     "ja": "自分の順位",
@@ -185,7 +199,8 @@ const messagesSource = {
     "th": "อันดับของฉัน",
     "pt": "Minha posição",
     "fr": "Mon rang",
-    "ru": "Моё место"
+    "ru": "Моё место",
+    "mn": "Миний байр"
   },
   "rkRank": {
     "ja": "{0}位",
@@ -197,7 +212,8 @@ const messagesSource = {
     "th": "อันดับ {0}",
     "pt": "{0}º",
     "fr": "{0}e",
-    "ru": "{0}-е место"
+    "ru": "{0}-е место",
+    "mn": "#{0}"
   },
   "rkMe": {
     "ja": "自分",
@@ -209,7 +225,8 @@ const messagesSource = {
     "th": "ฉัน",
     "pt": "Eu",
     "fr": "Moi",
-    "ru": "Я"
+    "ru": "Я",
+    "mn": "Би"
   },
   "rkEmpty": {
     "ja": "まだランキングがありません",
@@ -221,7 +238,8 @@ const messagesSource = {
     "th": "ยังไม่มีอันดับ",
     "pt": "Ainda não há ranking",
     "fr": "Pas encore de classement",
-    "ru": "Рейтинга пока нет"
+    "ru": "Рейтинга пока нет",
+    "mn": "Эрэмбэ хараахан алга"
   },
   "rkAsOf": {
     "ja": "{0}時点",
@@ -233,7 +251,8 @@ const messagesSource = {
     "th": "ณ {0}",
     "pt": "Em {0}",
     "fr": "Au {0}",
-    "ru": "На {0}"
+    "ru": "На {0}",
+    "mn": "{0}-ээр"
   },
   "rkError": {
     "ja": "ランキングを読み込めませんでした",
@@ -245,7 +264,8 @@ const messagesSource = {
     "th": "โหลดอันดับไม่สำเร็จ",
     "pt": "Não foi possível carregar o ranking",
     "fr": "Impossible de charger le classement",
-    "ru": "Не удалось загрузить рейтинг"
+    "ru": "Не удалось загрузить рейтинг",
+    "mn": "Эрэмбийг ачаалж чадсангүй"
   },
   "rkRetry": {
     "ja": "再試行",
@@ -257,105 +277,106 @@ const messagesSource = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    "ru": "Повторить"
+    "ru": "Повторить",
+    "mn": "Дахин оролдох"
   },
-  "rkCreatorTab": { "ja": "クリエイターランキング", "zh-Hans": "创作者排行", "zh-Hant": "創作者排行", "es": "Ranking de creadores", "id": "Peringkat kreator", "vi": "Xếp hạng nhà sáng tạo", "th": "อันดับครีเอเตอร์", "pt": "Ranking de criadores", "fr": "Classement des créateurs", "ru": "Рейтинг авторов" },
-  "rkViewAll": { "ja": "すべて見る", "zh-Hans": "查看全部", "zh-Hant": "查看全部", "es": "Ver todo", "id": "Lihat semua", "vi": "Xem tất cả", "th": "ดูทั้งหมด", "pt": "Ver tudo", "fr": "Tout voir", "ru": "Смотреть все" },
-  "rkFans": { "ja": "ファン {0}", "zh-Hans": "粉丝 {0}", "zh-Hant": "粉絲 {0}", "es": "{0} fans", "id": "{0} penggemar", "vi": "{0} người hâm mộ", "th": "แฟน {0}", "pt": "{0} fãs", "fr": "{0} fans", "ru": "Фанатов: {0}" },
-  "rkFanTab": {"ja": "本命ファン順位", "zh-Hans": "真爱粉排名", "zh-Hant": "真愛粉排名", "es": "Ranking de fans fieles", "id": "Peringkat fan sejati", "vi": "Hạng fan ruột", "th": "อันดับแฟนตัวจริง", "pt": "Ranking de fãs fiéis", "fr": "Classement des vrais fans", "ru": "Рейтинг преданных фанатов"},
-  "rkCreatorRankTab": {"ja": "クリエイター順位", "zh-Hans": "创作者排名", "zh-Hant": "創作者排名", "es": "Ranking de creadores", "id": "Peringkat kreator", "vi": "Hạng nhà sáng tạo", "th": "อันดับครีเอเตอร์", "pt": "Ranking de criadores", "fr": "Classement des créateurs", "ru": "Рейтинг авторов"},
-  "rkCumulativeHearts": {"ja": "累計ハート", "zh-Hans": "累计爱心", "zh-Hant": "累計愛心", "es": "Corazones totales", "id": "Total hati", "vi": "Tổng tim", "th": "หัวใจสะสม", "pt": "Corações no total", "fr": "Cœurs cumulés", "ru": "Всего сердец"},
-  "rkCumulativeFans": {"ja": "本命ファン数", "zh-Hans": "真爱粉人数", "zh-Hant": "真愛粉人數", "es": "Fans fieles", "id": "Jumlah fan sejati", "vi": "Số fan ruột", "th": "จำนวนแฟนตัวจริง", "pt": "Fãs fiéis", "fr": "Vrais fans", "ru": "Преданные фанаты"},
-  "rkMore1120": {"ja": "11〜20位", "zh-Hans": "第11–20名", "zh-Hant": "第11–20名", "es": "Puestos 11–20", "id": "Peringkat 11–20", "vi": "Hạng 11–20", "th": "อันดับ 11–20", "pt": "Posições 11–20", "fr": "Rangs 11 à 20", "ru": "Места 11–20"},
-  "rkDeltaUp": {"ja": "{0}つ上昇", "zh-Hans": "上升{0}名", "zh-Hant": "上升{0}名", "es": "Sube {0}", "id": "Naik {0}", "vi": "Tăng {0} hạng", "th": "ขึ้น {0} อันดับ", "pt": "Subiu {0}", "fr": "En hausse de {0}", "ru": "Выше на {0}"},
-  "rkDeltaDown": {"ja": "{0}つ下降", "zh-Hans": "下降{0}名", "zh-Hant": "下降{0}名", "es": "Baja {0}", "id": "Turun {0}", "vi": "Giảm {0} hạng", "th": "ลง {0} อันดับ", "pt": "Caiu {0}", "fr": "En baisse de {0}", "ru": "Ниже на {0}"},
-  "rkDeltaSame": {"ja": "変動なし", "zh-Hans": "无变化", "zh-Hant": "無變化", "es": "Sin cambios", "id": "Tidak berubah", "vi": "Không đổi", "th": "ไม่เปลี่ยนแปลง", "pt": "Sem mudança", "fr": "Inchangé", "ru": "Без изменений"},
-  "rkJjinfanCount": {"ja": "本命ファン {0}", "zh-Hans": "真爱粉 {0}", "zh-Hant": "真愛粉 {0}", "es": "{0} fans fieles", "id": "{0} fan sejati", "vi": "{0} fan ruột", "th": "แฟนตัวจริง {0}", "pt": "{0} fãs fiéis", "fr": "{0} vrais fans", "ru": "Преданных: {0}"},
-  "rkUpdatedAt": {"ja": "{0}時点", "zh-Hans": "截至{0}", "zh-Hant": "截至{0}", "es": "A las {0}", "id": "Per {0}", "vi": "Tính đến {0}", "th": "ณ {0}", "pt": "Às {0}", "fr": "À {0}", "ru": "На {0}"},
-  "rkWeekGain": {"ja": "今週 {0}", "zh-Hans": "本周 {0}", "zh-Hant": "本週 {0}", "es": "Esta semana {0}", "id": "Minggu ini {0}", "vi": "Tuần này {0}", "th": "สัปดาห์นี้ {0}", "pt": "Esta semana {0}", "fr": "Cette semaine {0}", "ru": "За неделю {0}"},
-  "rkBrowseFanPages": {"ja": "ファンページを見る", "zh-Hans": "浏览粉丝页", "zh-Hant": "瀏覽粉絲頁", "es": "Explorar páginas de fans", "id": "Jelajahi halaman fan", "vi": "Xem các trang fan", "th": "ดูแฟนเพจ", "pt": "Explorar páginas de fãs", "fr": "Parcourir les pages de fans", "ru": "Смотреть страницы фанатов"},
-  "rkSince": {"ja": "{0}から", "zh-Hans": "自 {0} 起", "zh-Hant": "自 {0} 起", "es": "desde {0}", "id": "sejak {0}", "vi": "từ {0}", "th": "ตั้งแต่ {0}", "pt": "desde {0}", "fr": "depuis {0}", "ru": "с {0}"},
-  "rkFavorite": {"ja": "推し {0}", "zh-Hans": "本命 {0}", "zh-Hant": "本命 {0}", "es": "Favorito: {0}", "id": "Favorit: {0}", "vi": "Yêu nhất: {0}", "th": "คนโปรด {0}", "pt": "Favorito: {0}", "fr": "Favori : {0}", "ru": "Любимый: {0}"},
-  "rkDeltaNew": {"ja": "NEW", "zh-Hans": "新", "zh-Hant": "新", "es": "Nuevo", "id": "Baru", "vi": "Mới", "th": "ใหม่", "pt": "Novo", "fr": "Nouveau", "ru": "Новый"},
-  "rkMetricPoints": {"ja": "ポイント", "zh-Hans": "积分", "zh-Hant": "點數", "es": "Puntos", "id": "Poin", "vi": "Điểm", "th": "พอยต์", "pt": "Pontos", "fr": "Points", "ru": "Баллы"},
-  "rkPoints": {"ja": "{0}P", "zh-Hans": "{0}P", "zh-Hant": "{0}P", "es": "{0}P", "id": "{0}P", "vi": "{0}P", "th": "{0}P", "pt": "{0}P", "fr": "{0}P", "ru": "{0}P"},
-  "rkPointsLabel": {"ja": "{0}ポイント", "zh-Hans": "{0} 积分", "zh-Hant": "{0} 點數", "es": "{0} puntos", "id": "{0} poin", "vi": "{0} điểm", "th": "{0} พอยต์", "pt": "{0} pontos", "fr": "{0} points", "ru": "Баллы: {0}"},
-  "jjTitle": {"ja": "本命ファン100チャレンジ", "zh-Hans": "真爱粉100挑战", "zh-Hant": "真愛粉100挑戰", "es": "Reto 100 fans fieles", "id": "Tantangan 100 Fan Sejati", "vi": "Thử thách 100 fan ruột", "th": "ชาเลนจ์แฟนตัวจริง 100 คน", "pt": "Desafio 100 fãs fiéis", "fr": "Défi 100 vrais fans", "ru": "Челлендж «100 преданных фанатов»"},
-  "jjDone": {"ja": "達成", "zh-Hans": "已达成", "zh-Hant": "已達成", "es": "Logrado", "id": "Tercapai", "vi": "Đã đạt", "th": "สำเร็จ", "pt": "Alcançado", "fr": "Atteint", "ru": "Достигнуто"},
-  "jjUntil": {"ja": "{0}まで", "zh-Hans": "截至{0}", "zh-Hant": "截至{0}", "es": "Hasta el {0}", "id": "Hingga {0}", "vi": "Đến {0}", "th": "ถึง {0}", "pt": "Até {0}", "fr": "Jusqu’au {0}", "ru": "До {0}"},
-  "jjShare": {"ja": "共有", "zh-Hans": "分享", "zh-Hant": "分享", "es": "Compartir", "id": "Bagikan", "vi": "Chia sẻ", "th": "แชร์", "pt": "Compartilhar", "fr": "Partager", "ru": "Поделиться"},
-  "jjCopied": {"ja": "リンクをコピーしました", "zh-Hans": "已复制链接", "zh-Hant": "已複製連結", "es": "Enlace copiado", "id": "Tautan disalin", "vi": "Đã sao chép liên kết", "th": "คัดลอกลิงก์แล้ว", "pt": "Link copiado", "fr": "Lien copié", "ru": "Ссылка скопирована"},
-  "jjCopyFailed": {"ja": "リンクをコピーできませんでした", "zh-Hans": "无法复制链接", "zh-Hant": "無法複製連結", "es": "No se pudo copiar el enlace", "id": "Tautan tidak dapat disalin", "vi": "Không thể sao chép liên kết", "th": "คัดลอกลิงก์ไม่สำเร็จ", "pt": "Não foi possível copiar o link", "fr": "Impossible de copier le lien", "ru": "Не удалось скопировать ссылку"},
-  "jjTag": {"ja": "本命ファン100挑戦中", "zh-Hans": "真爱粉100挑战中", "zh-Hant": "真愛粉100挑戰中", "es": "Reto 100 fans fieles", "id": "Tantangan 100 fan sejati", "vi": "Đang thử thách 100 fan ruột", "th": "กำลังท้าแฟนตัวจริง 100 คน", "pt": "Desafio 100 fãs fiéis", "fr": "Défi 100 vrais fans", "ru": "Челлендж 100 фанатов"},
-  "jjCheer": {"ja": "応援しに行く", "zh-Hans": "去应援", "zh-Hant": "去應援", "es": "Ir a animar", "id": "Dukung sekarang", "vi": "Đi cổ vũ", "th": "ไปเชียร์", "pt": "Ir torcer", "fr": "Aller encourager", "ru": "Поддержать"},
-  "jjBannerDesc": {"ja":"本命ファンが100人集まると順位が公開されます","zh-Hans":"真爱粉集满100人后公开排名","zh-Hant":"真愛粉集滿100人後公開排名","es":"El ranking se abre al reunir 100 fans fieles","id":"Peringkat dibuka setelah 100 fan sejati berkumpul","vi":"Bảng xếp hạng mở khi đủ 100 fan ruột","th":"เปิดอันดับเมื่อมีแฟนตัวจริงครบ 100 คน","pt":"O ranking abre quando juntarem 100 fãs fiéis","fr":"Le classement s’ouvre quand 100 vrais fans sont réunis","ru":"Рейтинг откроется, когда наберётся 100 преданных фанатов"},
-  "jjBannerCta": {"ja":"チャレンジの詳細を見る","zh-Hans":"查看挑战详情","zh-Hant":"查看挑戰詳情","es":"Ver el reto","id":"Lihat tantangan","vi":"Xem thử thách","th":"ดูรายละเอียดชาเลนจ์","pt":"Ver o desafio","fr":"Voir le défi","ru":"Подробнее о челлендже"},
-  "jjNamesTitle": {"ja": "参加したファン", "zh-Hans": "参与的粉丝", "zh-Hant": "參與的粉絲", "es": "Fans participantes", "id": "Fans yang ikut", "vi": "Fan tham gia", "th": "แฟนที่ร่วมโครงการ", "pt": "Fãs participantes", "fr": "Fans participants", "ru": "Участвующие фанаты"},
-  "jjRankLocked": {"ja": "本命ファン100人から順位を公開します", "zh-Hans": "真爱粉达到100人后公开排名", "zh-Hant": "真愛粉達到100人後公開排名", "es": "El ranking se abre con 100 fans fieles", "id": "Peringkat dibuka setelah 100 fan sejati", "vi": "Bảng xếp hạng mở khi có 100 fan ruột", "th": "เปิดอันดับเมื่อมีแฟนตัวจริงครบ 100 คน", "pt": "O ranking abre com 100 fãs fiéis", "fr": "Le classement s’ouvre à 100 vrais fans", "ru": "Рейтинг откроется при 100 преданных фанатах"},
-  "rkFanTabShort": {"ja": "ファン", "zh-Hans": "粉丝", "zh-Hant": "粉絲", "es": "Fans", "id": "Fan", "vi": "Fan", "th": "แฟน", "pt": "Fãs", "fr": "Fans", "ru": "Фанаты"},
-  "rkCreatorTabShort": {"ja": "クリエイター", "zh-Hans": "创作者", "zh-Hant": "創作者", "es": "Creadores", "id": "Kreator", "vi": "Nhà sáng tạo", "th": "ครีเอเตอร์", "pt": "Criadores", "fr": "Créateurs", "ru": "Авторы"},
-  "rkJjinfanShort": {"ja": "ガチ勢", "zh-Hans": "真粉", "zh-Hant": "真粉", "es": "Fans", "id": "Fan", "vi": "Fan", "th": "แฟน", "pt": "Fãs", "fr": "Fans", "ru": "Фаны"},
-  "rkFanJjinfanCount": {"ja": "{0}組の真のファン", "zh-Hans": "是{0}位创作者的真粉", "zh-Hant": "是{0}位創作者的真粉", "es": "Fan fiel de {0} creadores", "id": "Fan sejati dari {0} kreator", "vi": "Fan ruột của {0} nhà sáng tạo", "th": "แฟนตัวจริงของครีเอเตอร์ {0} คน", "pt": "Fã fiel de {0} criadores", "fr": "Vrai fan de {0} créateurs", "ru": "Преданный фанат {0} авторов"},
-  "rkCreatorLive": {"ja": "{0}がLIVE中", "zh-Hans": "{0}正在直播", "zh-Hant": "{0}正在直播", "es": "{0} está en LIVE", "id": "{0} sedang LIVE", "vi": "{0} đang LIVE", "th": "{0} กำลัง LIVE", "pt": "{0} está em LIVE", "fr": "{0} est en LIVE", "ru": "{0} в LIVE"},
-  "rkFavoriteLive": {"ja": "推しの{0}がLIVE中", "zh-Hans": "最爱{0}正在直播", "zh-Hant": "最愛{0}正在直播", "es": "Tu favorito {0} está en LIVE", "id": "Favorit {0} sedang LIVE", "vi": "Yêu thích {0} đang LIVE", "th": "คนโปรด {0} กำลัง LIVE", "pt": "Favorito {0} está em LIVE", "fr": "Votre favori {0} est en LIVE", "ru": "Любимый автор {0} в LIVE"},
-  "rkGainDays": {"ja": "{0}日", "zh-Hans": "{0}天", "zh-Hant": "{0}天", "es": "{0}d", "id": "{0}h", "vi": "{0}ng", "th": "{0}วัน", "pt": "{0}d", "fr": "{0}j", "ru": "{0}д"},
-  "rkUpdatedSec": {"ja": "{0}秒前に更新", "zh-Hans": "{0}秒前更新", "zh-Hant": "{0}秒前更新", "es": "Actualizado hace {0} s", "id": "Diperbarui {0} dtk lalu", "vi": "Cập nhật {0} giây trước", "th": "อัปเดตเมื่อ {0} วินาทีก่อน", "pt": "Atualizado há {0} s", "fr": "Mis à jour il y a {0} s", "ru": "Обновлено {0} с назад"},
-  "rkUpdatedMin": {"ja": "{0}分前に更新", "zh-Hans": "{0}分钟前更新", "zh-Hant": "{0}分鐘前更新", "es": "Actualizado hace {0} min", "id": "Diperbarui {0} mnt lalu", "vi": "Cập nhật {0} phút trước", "th": "อัปเดตเมื่อ {0} นาทีก่อน", "pt": "Atualizado há {0} min", "fr": "Mis à jour il y a {0} min", "ru": "Обновлено {0} мин назад"},
-  "rkUpdatedStamp": {"ja": "{0} 更新", "zh-Hans": "{0} 更新", "zh-Hant": "{0} 更新", "es": "Actualizado {0}", "id": "Diperbarui {0}", "vi": "Cập nhật {0}", "th": "อัปเดต {0}", "pt": "Atualizado {0}", "fr": "Mis à jour {0}", "ru": "Обновлено {0}"},
-  "rkRiseTop": {"ja": "今日いちばん上がった", "zh-Hans": "今日上升最多", "zh-Hant": "今日上升最多", "es": "Mayor subida de hoy", "id": "Naik terbanyak hari ini", "vi": "Tăng nhiều nhất hôm nay", "th": "วันนี้ขึ้นมากที่สุด", "pt": "Maior subida de hoje", "fr": "Plus forte hausse du jour", "ru": "Больше всего выросли сегодня"},
-  "rkDayTop": {"ja": "今日のハート最多", "zh-Hans": "今日爱心最多", "zh-Hant": "今日愛心最多", "es": "Más corazones hoy", "id": "Hati terbanyak hari ini", "vi": "Nhiều tim nhất hôm nay", "th": "วันนี้หัวใจมากที่สุด", "pt": "Mais corações hoje", "fr": "Plus de cœurs aujourd'hui", "ru": "Больше всего сердец сегодня"},
-  "rkDayPlus": {"ja": "今日 {0}", "zh-Hans": "今日 {0}", "zh-Hant": "今日 {0}", "es": "Hoy {0}", "id": "Hari ini {0}", "vi": "Hôm nay {0}", "th": "วันนี้ {0}", "pt": "Hoje {0}", "fr": "Aujourd'hui {0}", "ru": "Сегодня {0}"},
-  "rkToFirst": {"ja": "1位まで {0}", "zh-Hans": "距第1名 {0}", "zh-Hant": "距第1名 {0}", "es": "{0} para el n.º 1", "id": "{0} lagi ke #1", "vi": "Còn {0} để lên #1", "th": "อีก {0} ถึงอันดับ 1", "pt": "{0} para o 1º", "fr": "{0} pour le n°1", "ru": "{0} до 1-го места"},
-  "rkIsFirst": {"ja": "現在1位", "zh-Hans": "当前第1名", "zh-Hant": "目前第1名", "es": "N.º 1 ahora", "id": "Saat ini #1", "vi": "Đang #1", "th": "อันดับ 1 ตอนนี้", "pt": "1º agora", "fr": "N°1 actuellement", "ru": "Сейчас 1-е место"},
-  "rkTiedFirst": {"ja": "1位と同点", "zh-Hans": "与第1名同分", "zh-Hant": "與第1名同分", "es": "Empate con el n.º 1", "id": "Seri dengan #1", "vi": "Hòa với #1", "th": "เสมอกับอันดับ 1", "pt": "Empatado com o 1º", "fr": "À égalité avec le n°1", "ru": "Ничья с 1-м местом"},
-  "rkPeriodDay": {"ja": "今日", "zh-Hans": "今日", "zh-Hant": "今日", "es": "Hoy", "id": "Hari ini", "vi": "Hôm nay", "th": "วันนี้", "pt": "Hoje", "fr": "Aujourd'hui", "ru": "Сегодня"},
-  "rkPeriodWeek": {"ja": "7日間", "zh-Hans": "7天", "zh-Hant": "7天", "es": "7 días", "id": "7 hari", "vi": "7 ngày", "th": "7 วัน", "pt": "7 dias", "fr": "7 jours", "ru": "7 дней"},
-  "rkPeriodAll": {"ja": "累計", "zh-Hans": "累计", "zh-Hant": "累計", "es": "Total", "id": "Total", "vi": "Tổng", "th": "สะสม", "pt": "Total", "fr": "Cumul", "ru": "Всего"},
-  "rkGainDay": {"ja": "今日もらったハート", "zh-Hans": "今日收到的爱心", "zh-Hant": "今日收到的愛心", "es": "Corazones de hoy", "id": "Hati hari ini", "vi": "Tim hôm nay", "th": "หัวใจวันนี้", "pt": "Corações de hoje", "fr": "Cœurs du jour", "ru": "Сердца за сегодня"},
-  "rkGainWeek": {"ja": "7日間のハート", "zh-Hans": "7天内的爱心", "zh-Hant": "7天內的愛心", "es": "Corazones en 7 días", "id": "Hati dalam 7 hari", "vi": "Tim trong 7 ngày", "th": "หัวใจใน 7 วัน", "pt": "Corações em 7 dias", "fr": "Cœurs sur 7 jours", "ru": "Сердца за 7 дней"},
-  "rkPanelGap": {"ja": "1位まで", "zh-Hans": "距第1名", "zh-Hant": "距第1名", "es": "Para el n.º 1", "id": "Ke #1", "vi": "Đến #1", "th": "ถึงอันดับ 1", "pt": "Para o 1º", "fr": "Pour le n°1", "ru": "До 1-го места"},
-  "rkPanelRank": {"ja": "現在の順位", "zh-Hans": "当前排名", "zh-Hant": "目前排名", "es": "Puesto actual", "id": "Peringkat", "vi": "Hạng hiện tại", "th": "อันดับตอนนี้", "pt": "Posição atual", "fr": "Rang actuel", "ru": "Текущее место"},
-  "rkPanelToday": {"ja": "今日", "zh-Hans": "今日", "zh-Hant": "今日", "es": "Hoy", "id": "Hari ini", "vi": "Hôm nay", "th": "วันนี้", "pt": "Hoje", "fr": "Aujourd'hui", "ru": "Сегодня"},
-  "rkTodayGain": {"ja": "今日 {0} 増加", "zh-Hans": "今日增加 {0}", "zh-Hant": "今日增加 {0}", "es": "Hoy +{0}", "id": "Hari ini naik {0}", "vi": "Hôm nay tăng {0}", "th": "วันนี้เพิ่มขึ้น {0}", "pt": "Hoje +{0}", "fr": "+{0} aujourd'hui", "ru": "Сегодня +{0}"},
-  "rkPanelJjinfan": {"ja": "ガチ勢", "zh-Hans": "真粉", "zh-Hant": "真粉", "es": "Fans fieles", "id": "Fan sejati", "vi": "Fan ruột", "th": "แฟนตัวจริง", "pt": "Fãs fiéis", "fr": "Vrais fans", "ru": "Преданные фанаты"},
-  "rkPanelFavorite": {"ja": "推し", "zh-Hans": "最爱", "zh-Hant": "最愛", "es": "Favorito", "id": "Favorit", "vi": "Yêu thích", "th": "คนโปรด", "pt": "Favorito", "fr": "Favori", "ru": "Любимец"},
-  "rkPanelRecent": {"ja": "直近{0}日", "zh-Hans": "最近{0}天", "zh-Hant": "最近{0}天", "es": "Últimos {0} días", "id": "{0} hari terakhir", "vi": "{0} ngày gần đây", "th": "{0} วันที่ผ่านมา", "pt": "Últimos {0} dias", "fr": "{0} derniers jours", "ru": "Последние {0} дн."},
-  "rkPanelFanCount": {"ja": "{0}人", "zh-Hans": "{0}位", "zh-Hant": "{0}位", "es": "{0}", "id": "{0} orang", "vi": "{0} người", "th": "{0} คน", "pt": "{0}", "fr": "{0}", "ru": "{0}"},
-  "rkGoFanpage": {"ja": "ファンページへ", "zh-Hans": "前往粉丝页面", "zh-Hant": "前往粉絲頁面", "es": "Ir a la página de fans", "id": "Buka halaman fan", "vi": "Đến trang fan", "th": "ไปที่หน้าแฟน", "pt": "Ir para a página de fãs", "fr": "Aller à la page fan", "ru": "Перейти на страницу фанатов"},
-  "rkViewProfile": {"ja": "プロフィールを見る", "zh-Hans": "查看资料", "zh-Hant": "查看個人檔案", "es": "Ver perfil", "id": "Lihat profil", "vi": "Xem hồ sơ", "th": "ดูโปรไฟล์", "pt": "Ver perfil", "fr": "Voir le profil", "ru": "Открыть профиль"},
-  "rkLoginProfile": {"ja": "ログインしてプロフィールを見る", "zh-Hans": "登录后查看资料", "zh-Hant": "登入後查看個人檔案", "es": "Inicia sesión para ver el perfil", "id": "Masuk untuk melihat profil", "vi": "Đăng nhập để xem hồ sơ", "th": "เข้าสู่ระบบเพื่อดูโปรไฟล์", "pt": "Entre para ver o perfil", "fr": "Connectez-vous pour voir le profil", "ru": "Войдите, чтобы открыть профиль"},
-  "rkCumulativeStamps": {"ja": "累計スタンプ", "zh-Hans": "累计印章", "zh-Hant": "累計印章", "es": "Sellos totales", "id": "Total stempel", "vi": "Tổng con dấu", "th": "แสตมป์สะสม", "pt": "Selos no total", "fr": "Tampons cumulés", "ru": "Всего штампов"},
-  "rkStampsDay": {"ja": "今日のスタンプ", "zh-Hans": "今日印章", "zh-Hant": "今日印章", "es": "Sellos de hoy", "id": "Stempel hari ini", "vi": "Con dấu hôm nay", "th": "แสตมป์วันนี้", "pt": "Selos de hoje", "fr": "Tampons du jour", "ru": "Штампы за сегодня"},
-  "rkStampsWeek": {"ja": "7日間のスタンプ", "zh-Hans": "7天内的印章", "zh-Hant": "7天內的印章", "es": "Sellos en 7 días", "id": "Stempel dalam 7 hari", "vi": "Con dấu trong 7 ngày", "th": "แสตมป์ใน 7 วัน", "pt": "Selos em 7 dias", "fr": "Tampons sur 7 jours", "ru": "Штампы за 7 дней"},
-  "rkCumulativePoints": {"ja": "累計ポイント", "zh-Hans": "累计积分", "zh-Hant": "累計積分", "es": "Puntos totales", "id": "Total poin", "vi": "Tổng điểm", "th": "คะแนนสะสม", "pt": "Pontos no total", "fr": "Points cumulés", "ru": "Всего баллов"},
-  "rkPointsDay": {"ja": "今日のポイント", "zh-Hans": "今日积分", "zh-Hant": "今日積分", "es": "Puntos de hoy", "id": "Poin hari ini", "vi": "Điểm hôm nay", "th": "คะแนนวันนี้", "pt": "Pontos de hoje", "fr": "Points du jour", "ru": "Баллы за сегодня"},
-  "rkPointsWeek": {"ja": "7日間のポイント", "zh-Hans": "7天内的积分", "zh-Hant": "7天內的積分", "es": "Puntos en 7 días", "id": "Poin dalam 7 hari", "vi": "Điểm trong 7 ngày", "th": "คะแนนใน 7 วัน", "pt": "Pontos em 7 dias", "fr": "Points sur 7 jours", "ru": "Баллы за 7 дней"},
-  "rkCumulativeLikes": {"ja": "ファンページの星 累計", "zh-Hans": "粉丝页累计星数", "zh-Hant": "粉絲頁累計星數", "es": "Estrellas totales de la página de fans", "id": "Total bintang halaman penggemar", "vi": "Tổng sao trang người hâm mộ", "th": "ดาวแฟนเพจสะสม", "pt": "Estrelas totais da página de fãs", "fr": "Étoiles cumulées de la page fan", "ru": "Всего звёзд фан-страницы"},
-  "rkLikesDay": {"ja": "今日のファンページの星", "zh-Hans": "今日粉丝页星数", "zh-Hant": "今日粉絲頁星數", "es": "Estrellas de la página de fans de hoy", "id": "Bintang halaman penggemar hari ini", "vi": "Sao trang người hâm mộ hôm nay", "th": "ดาวแฟนเพจวันนี้", "pt": "Estrelas da página de fãs de hoje", "fr": "Étoiles de la page fan du jour", "ru": "Звёзды фан-страницы за сегодня"},
-  "rkLikesWeek": {"ja": "7日間のファンページの星", "zh-Hans": "7天内粉丝页星数", "zh-Hant": "7天內粉絲頁星數", "es": "Estrellas de la página de fans en 7 días", "id": "Bintang halaman penggemar dalam 7 hari", "vi": "Sao trang người hâm mộ trong 7 ngày", "th": "ดาวแฟนเพจใน 7 วัน", "pt": "Estrelas da página de fãs em 7 dias", "fr": "Étoiles de la page fan sur 7 jours", "ru": "Звёзды фан-страницы за 7 дней"},
-  "rkLikesCount": {"ja": "星 {0}", "zh-Hans": "{0} 颗星", "zh-Hant": "{0} 顆星", "es": "{0} estrellas", "id": "{0} bintang", "vi": "{0} sao", "th": "ดาว {0}", "pt": "{0} estrelas", "fr": "{0} étoiles", "ru": "{0} звёзд"},
-  "rkPanelTier": {"ja": "等級", "zh-Hans": "等级", "zh-Hant": "等級", "es": "Nivel", "id": "Tingkat", "vi": "Hạng", "th": "ระดับ", "pt": "Nível", "fr": "Niveau", "ru": "Уровень"},
-  "rkPanelTickets": {"ja": "応募券", "zh-Hans": "抽奖券", "zh-Hant": "抽獎券", "es": "Boletos", "id": "Tiket", "vi": "Vé", "th": "ตั๋ว", "pt": "Bilhetes", "fr": "Tickets", "ru": "Билеты"},
-  "rkPanelFanStamps": {"ja": "スタンプ", "zh-Hans": "印章", "zh-Hant": "印章", "es": "Sellos", "id": "Stempel", "vi": "Con dấu", "th": "แสตมป์", "pt": "Selos", "fr": "Tampons", "ru": "Штампы"},
-  "rkPanelAttendance": {"ja": "出席日数", "zh-Hans": "签到天数", "zh-Hant": "簽到天數", "es": "Días de asistencia", "id": "Hari absen", "vi": "Ngày điểm danh", "th": "วันเช็กอิน", "pt": "Dias de presença", "fr": "Jours de présence", "ru": "Дней отметок"},
-  "rkPanelPosts": {"ja": "投稿", "zh-Hans": "帖子", "zh-Hant": "貼文", "es": "Publicaciones", "id": "Postingan", "vi": "Bài viết", "th": "โพสต์", "pt": "Publicações", "fr": "Publications", "ru": "Публикации"},
-  "rkPanelTotalLikes": {"ja": "星 累計", "zh-Hans": "累计星数", "zh-Hant": "累計星數", "es": "Estrellas totales", "id": "Total bintang", "vi": "Tổng sao", "th": "ดาวสะสม", "pt": "Estrelas no total", "fr": "Étoiles cumulées", "ru": "Всего звёзд"},
-  "rkPanelPassports": {"ja": "パスポート発行", "zh-Hans": "护照发放", "zh-Hant": "護照發放", "es": "Pasaportes emitidos", "id": "Paspor terbit", "vi": "Hộ chiếu đã cấp", "th": "ออกพาสปอร์ต", "pt": "Passaportes emitidos", "fr": "Passeports émis", "ru": "Выдано паспортов"},
-  "rkPanelStamps": {"ja": "スタンプ累計", "zh-Hans": "累计印章", "zh-Hant": "累計印章", "es": "Sellos totales", "id": "Total stempel", "vi": "Tổng con dấu", "th": "แสตมป์สะสม", "pt": "Selos no total", "fr": "Tampons cumulés", "ru": "Всего штампов"},
-  "rkPanelProofs": {"ja": "ガチ勢認証", "zh-Hans": "真粉认证", "zh-Hant": "真粉認證", "es": "Verificaciones de fan fiel", "id": "Verifikasi fan sejati", "vi": "Xác thực fan ruột", "th": "ยืนยันแฟนตัวจริง", "pt": "Verificações de fã fiel", "fr": "Vérifications de vrai fan", "ru": "Подтверждения фаната"},
-  "rkRecent7": {"ja": "直近7日間", "zh-Hans": "最近7天", "zh-Hant": "最近7天", "es": "Últimos 7 días", "id": "7 hari terakhir", "vi": "7 ngày qua", "th": "7 วันที่ผ่านมา", "pt": "Últimos 7 dias", "fr": "7 derniers jours", "ru": "Последние 7 дней"},
-  "rkScorePoints": {"ja": "{0}点", "zh-Hans": "{0}分", "zh-Hant": "{0}分", "es": "{0} pts", "id": "{0} poin", "vi": "{0} điểm", "th": "{0} คะแนน", "pt": "{0} pts", "fr": "{0} pts", "ru": "{0} очк."},
-  "rkMyGap": {"ja": "1つ上の{0}さんまで{1}点", "zh-Hans": "距上一名{0}还差{1}分", "zh-Hant": "距上一名{0}還差{1}分", "es": "{1} pts para alcanzar a {0}, justo arriba", "id": "{1} poin lagi untuk menyusul {0} di atasmu", "vi": "Còn {1} điểm để vượt {0} ngay phía trên", "th": "อีก {1} คะแนนจะแซง {0} ที่อยู่เหนือคุณ", "pt": "{1} pts para alcançar {0}, logo acima", "fr": "{1} pts pour rattraper {0}, juste au-dessus", "ru": "До {0}, который выше, {1} очк."},
-  "rkOfTotal": {"ja": "{0}人中{1}位", "zh-Hans": "{0}人中第{1}名", "zh-Hant": "{0}人中第{1}名", "es": "Puesto {1} de {0}", "id": "Peringkat {1} dari {0}", "vi": "Hạng {1}/{0}", "th": "อันดับ {1} จาก {0} คน", "pt": "{1}º de {0}", "fr": "{1}ᵉ sur {0}", "ru": "{1}-е место из {0}"},
-  "rkBranchAttendance": {"ja": "出席", "zh-Hans": "签到", "zh-Hant": "簽到", "es": "Asistencia", "id": "Absen", "vi": "Điểm danh", "th": "เช็กอิน", "pt": "Presença", "fr": "Présence", "ru": "Посещения"},
-  "rkBranchCommunity": {"ja": "交流", "zh-Hans": "互动", "zh-Hant": "互動", "es": "Interacción", "id": "Interaksi", "vi": "Tương tác", "th": "พูดคุย", "pt": "Interação", "fr": "Échanges", "ru": "Общение"},
-  "rkBranchProof": {"ja": "認証", "zh-Hans": "认证", "zh-Hant": "認證", "es": "Verificación", "id": "Verifikasi", "vi": "Xác thực", "th": "ยืนยัน", "pt": "Verificação", "fr": "Vérification", "ru": "Подтверждения"},
-  "rkBranchSharing": {"ja": "拡散", "zh-Hans": "传播", "zh-Hant": "傳播", "es": "Difusión", "id": "Menyebarkan", "vi": "Lan tỏa", "th": "แชร์ต่อ", "pt": "Divulgação", "fr": "Partage", "ru": "Распространение"},
-  "rkBranchParticipation": {"ja": "参加", "zh-Hans": "参与", "zh-Hant": "參與", "es": "Participación", "id": "Partisipasi", "vi": "Tham gia", "th": "ร่วมกิจกรรม", "pt": "Participação", "fr": "Participation", "ru": "Участие"},
-  "rkBadgeWeek": {"ja": "先週のTOP 3", "zh-Hans": "上周TOP 3", "zh-Hant": "上週TOP 3", "es": "TOP 3 de la semana pasada", "id": "TOP 3 minggu lalu", "vi": "TOP 3 tuần trước", "th": "TOP 3 สัปดาห์ที่แล้ว", "pt": "TOP 3 da semana passada", "fr": "TOP 3 de la semaine dernière", "ru": "ТОП-3 прошлой недели"},
-  "rkBadgeStreak": {"ja": "{0}週連続TOP 3", "zh-Hans": "连续{0}周TOP 3", "zh-Hant": "連續{0}週TOP 3", "es": "TOP 3 {0} semanas seguidas", "id": "TOP 3 {0} minggu berturut-turut", "vi": "TOP 3 {0} tuần liên tiếp", "th": "TOP 3 ติดต่อกัน {0} สัปดาห์", "pt": "TOP 3 por {0} semanas seguidas", "fr": "TOP 3 {0} semaines de suite", "ru": "ТОП-3 {0} нед. подряд"},
-  "rkBadgeMonth": {"ja": "今月の熱烈ファン", "zh-Hans": "本月铁粉", "zh-Hant": "本月鐵粉", "es": "Fan del mes", "id": "Penggemar setia bulan ini", "vi": "Fan của tháng", "th": "แฟนพันธุ์แท้ประจำเดือน", "pt": "Fã do mês", "fr": "Fan du mois", "ru": "Фанат месяца"},
-  "rkMyBranches": {"ja": "部門別の順位", "zh-Hans": "各项目排名", "zh-Hant": "各項目排名", "es": "Mi puesto por categoría", "id": "Peringkatku per kategori", "vi": "Hạng của tôi theo mục", "th": "อันดับของฉันแยกตามหมวด", "pt": "Meu ranking por categoria", "fr": "Mon classement par catégorie", "ru": "Моё место по категориям"},
+  "rkCreatorTab": { "ja": "クリエイターランキング", "zh-Hans": "创作者排行", "zh-Hant": "創作者排行", "es": "Ranking de creadores", "id": "Peringkat kreator", "vi": "Xếp hạng nhà sáng tạo", "th": "อันดับครีเอเตอร์", "pt": "Ranking de criadores", "fr": "Classement des créateurs", "ru": "Рейтинг авторов", "mn": "Бүтээгчийн эрэмбэ"},
+  "rkViewAll": { "ja": "すべて見る", "zh-Hans": "查看全部", "zh-Hant": "查看全部", "es": "Ver todo", "id": "Lihat semua", "vi": "Xem tất cả", "th": "ดูทั้งหมด", "pt": "Ver tudo", "fr": "Tout voir", "ru": "Смотреть все", "mn": "Бүгдийг харах"},
+  "rkFans": { "ja": "ファン {0}", "zh-Hans": "粉丝 {0}", "zh-Hant": "粉絲 {0}", "es": "{0} fans", "id": "{0} penggemar", "vi": "{0} người hâm mộ", "th": "แฟน {0}", "pt": "{0} fãs", "fr": "{0} fans", "ru": "Фанатов: {0}", "mn": "Фэн {0}"},
+  "rkFanTab": {"ja": "本命ファン順位", "zh-Hans": "真爱粉排名", "zh-Hant": "真愛粉排名", "es": "Ranking de fans fieles", "id": "Peringkat fan sejati", "vi": "Hạng fan ruột", "th": "อันดับแฟนตัวจริง", "pt": "Ranking de fãs fiéis", "fr": "Classement des vrais fans", "ru": "Рейтинг преданных фанатов", "mn": "Жинхэнэ фэний эрэмбэ"},
+  "rkCreatorRankTab": {"ja": "クリエイター順位", "zh-Hans": "创作者排名", "zh-Hant": "創作者排名", "es": "Ranking de creadores", "id": "Peringkat kreator", "vi": "Hạng nhà sáng tạo", "th": "อันดับครีเอเตอร์", "pt": "Ranking de criadores", "fr": "Classement des créateurs", "ru": "Рейтинг авторов", "mn": "Бүтээгчийн эрэмбэ"},
+  "rkCumulativeHearts": {"ja": "累計ハート", "zh-Hans": "累计爱心", "zh-Hant": "累計愛心", "es": "Corazones totales", "id": "Total hati", "vi": "Tổng tim", "th": "หัวใจสะสม", "pt": "Corações no total", "fr": "Cœurs cumulés", "ru": "Всего сердец", "mn": "Нийт зүрх"},
+  "rkCumulativeFans": {"ja": "本命ファン数", "zh-Hans": "真爱粉人数", "zh-Hant": "真愛粉人數", "es": "Fans fieles", "id": "Jumlah fan sejati", "vi": "Số fan ruột", "th": "จำนวนแฟนตัวจริง", "pt": "Fãs fiéis", "fr": "Vrais fans", "ru": "Преданные фанаты", "mn": "Жинхэнэ фэнүүд"},
+  "rkMore1120": {"ja": "11〜20位", "zh-Hans": "第11–20名", "zh-Hant": "第11–20名", "es": "Puestos 11–20", "id": "Peringkat 11–20", "vi": "Hạng 11–20", "th": "อันดับ 11–20", "pt": "Posições 11–20", "fr": "Rangs 11 à 20", "ru": "Места 11–20", "mn": "#11–20"},
+  "rkDeltaUp": {"ja": "{0}つ上昇", "zh-Hans": "上升{0}名", "zh-Hant": "上升{0}名", "es": "Sube {0}", "id": "Naik {0}", "vi": "Tăng {0} hạng", "th": "ขึ้น {0} อันดับ", "pt": "Subiu {0}", "fr": "En hausse de {0}", "ru": "Выше на {0}", "mn": "{0}-аар дээшилсэн"},
+  "rkDeltaDown": {"ja": "{0}つ下降", "zh-Hans": "下降{0}名", "zh-Hant": "下降{0}名", "es": "Baja {0}", "id": "Turun {0}", "vi": "Giảm {0} hạng", "th": "ลง {0} อันดับ", "pt": "Caiu {0}", "fr": "En baisse de {0}", "ru": "Ниже на {0}", "mn": "{0}-аар буурсан"},
+  "rkDeltaSame": {"ja": "変動なし", "zh-Hans": "无变化", "zh-Hant": "無變化", "es": "Sin cambios", "id": "Tidak berubah", "vi": "Không đổi", "th": "ไม่เปลี่ยนแปลง", "pt": "Sem mudança", "fr": "Inchangé", "ru": "Без изменений", "mn": "Өөрчлөлтгүй"},
+  "rkJjinfanCount": {"ja": "本命ファン {0}", "zh-Hans": "真爱粉 {0}", "zh-Hant": "真愛粉 {0}", "es": "{0} fans fieles", "id": "{0} fan sejati", "vi": "{0} fan ruột", "th": "แฟนตัวจริง {0}", "pt": "{0} fãs fiéis", "fr": "{0} vrais fans", "ru": "Преданных: {0}", "mn": "Жинхэнэ фэн {0}"},
+  "rkUpdatedAt": {"ja": "{0}時点", "zh-Hans": "截至{0}", "zh-Hant": "截至{0}", "es": "A las {0}", "id": "Per {0}", "vi": "Tính đến {0}", "th": "ณ {0}", "pt": "Às {0}", "fr": "À {0}", "ru": "На {0}", "mn": "Шинэчлэгдсэн {0}"},
+  "rkWeekGain": {"ja": "今週 {0}", "zh-Hans": "本周 {0}", "zh-Hant": "本週 {0}", "es": "Esta semana {0}", "id": "Minggu ini {0}", "vi": "Tuần này {0}", "th": "สัปดาห์นี้ {0}", "pt": "Esta semana {0}", "fr": "Cette semaine {0}", "ru": "За неделю {0}", "mn": "Энэ долоо хоног {0}"},
+  "rkBrowseFanPages": {"ja": "ファンページを見る", "zh-Hans": "浏览粉丝页", "zh-Hant": "瀏覽粉絲頁", "es": "Explorar páginas de fans", "id": "Jelajahi halaman fan", "vi": "Xem các trang fan", "th": "ดูแฟนเพจ", "pt": "Explorar páginas de fãs", "fr": "Parcourir les pages de fans", "ru": "Смотреть страницы фанатов", "mn": "Фэн хуудас үзэх"},
+  "rkSince": {"ja": "{0}から", "zh-Hans": "自 {0} 起", "zh-Hant": "自 {0} 起", "es": "desde {0}", "id": "sejak {0}", "vi": "từ {0}", "th": "ตั้งแต่ {0}", "pt": "desde {0}", "fr": "depuis {0}", "ru": "с {0}", "mn": "{0}-аас"},
+  "rkFavorite": {"ja": "推し {0}", "zh-Hans": "本命 {0}", "zh-Hant": "本命 {0}", "es": "Favorito: {0}", "id": "Favorit: {0}", "vi": "Yêu nhất: {0}", "th": "คนโปรด {0}", "pt": "Favorito: {0}", "fr": "Favori : {0}", "ru": "Любимый: {0}", "mn": "Дуртай {0}"},
+  "rkDeltaNew": {"ja": "NEW", "zh-Hans": "新", "zh-Hant": "新", "es": "Nuevo", "id": "Baru", "vi": "Mới", "th": "ใหม่", "pt": "Novo", "fr": "Nouveau", "ru": "Новый", "mn": "Шинэ"},
+  "rkMetricPoints": {"ja": "ポイント", "zh-Hans": "积分", "zh-Hant": "點數", "es": "Puntos", "id": "Poin", "vi": "Điểm", "th": "พอยต์", "pt": "Pontos", "fr": "Points", "ru": "Баллы", "mn": "Оноо"},
+  "rkPoints": {"ja": "{0}P", "zh-Hans": "{0}P", "zh-Hant": "{0}P", "es": "{0}P", "id": "{0}P", "vi": "{0}P", "th": "{0}P", "pt": "{0}P", "fr": "{0}P", "ru": "{0}P", "mn": "{0}P"},
+  "rkPointsLabel": {"ja": "{0}ポイント", "zh-Hans": "{0} 积分", "zh-Hant": "{0} 點數", "es": "{0} puntos", "id": "{0} poin", "vi": "{0} điểm", "th": "{0} พอยต์", "pt": "{0} pontos", "fr": "{0} points", "ru": "Баллы: {0}", "mn": "{0} оноо"},
+  "jjTitle": {"ja": "本命ファン100チャレンジ", "zh-Hans": "真爱粉100挑战", "zh-Hant": "真愛粉100挑戰", "es": "Reto 100 fans fieles", "id": "Tantangan 100 Fan Sejati", "vi": "Thử thách 100 fan ruột", "th": "ชาเลนจ์แฟนตัวจริง 100 คน", "pt": "Desafio 100 fãs fiéis", "fr": "Défi 100 vrais fans", "ru": "Челлендж «100 преданных фанатов»", "mn": "100 жинхэнэ фэний сорилт"},
+  "jjDone": {"ja": "達成", "zh-Hans": "已达成", "zh-Hant": "已達成", "es": "Logrado", "id": "Tercapai", "vi": "Đã đạt", "th": "สำเร็จ", "pt": "Alcançado", "fr": "Atteint", "ru": "Достигнуто", "mn": "Хүрсэн"},
+  "jjUntil": {"ja": "{0}まで", "zh-Hans": "截至{0}", "zh-Hant": "截至{0}", "es": "Hasta el {0}", "id": "Hingga {0}", "vi": "Đến {0}", "th": "ถึง {0}", "pt": "Até {0}", "fr": "Jusqu’au {0}", "ru": "До {0}", "mn": "{0} хүртэл"},
+  "jjShare": {"ja": "共有", "zh-Hans": "分享", "zh-Hant": "分享", "es": "Compartir", "id": "Bagikan", "vi": "Chia sẻ", "th": "แชร์", "pt": "Compartilhar", "fr": "Partager", "ru": "Поделиться", "mn": "Хуваалцах"},
+  "jjCopied": {"ja": "リンクをコピーしました", "zh-Hans": "已复制链接", "zh-Hant": "已複製連結", "es": "Enlace copiado", "id": "Tautan disalin", "vi": "Đã sao chép liên kết", "th": "คัดลอกลิงก์แล้ว", "pt": "Link copiado", "fr": "Lien copié", "ru": "Ссылка скопирована", "mn": "Холбоос хуулагдлаа"},
+  "jjCopyFailed": {"ja": "リンクをコピーできませんでした", "zh-Hans": "无法复制链接", "zh-Hant": "無法複製連結", "es": "No se pudo copiar el enlace", "id": "Tautan tidak dapat disalin", "vi": "Không thể sao chép liên kết", "th": "คัดลอกลิงก์ไม่สำเร็จ", "pt": "Não foi possível copiar o link", "fr": "Impossible de copier le lien", "ru": "Не удалось скопировать ссылку", "mn": "Холбоосыг хуулж чадсангүй"},
+  "jjTag": {"ja": "本命ファン100挑戦中", "zh-Hans": "真爱粉100挑战中", "zh-Hant": "真愛粉100挑戰中", "es": "Reto 100 fans fieles", "id": "Tantangan 100 fan sejati", "vi": "Đang thử thách 100 fan ruột", "th": "กำลังท้าแฟนตัวจริง 100 คน", "pt": "Desafio 100 fãs fiéis", "fr": "Défi 100 vrais fans", "ru": "Челлендж 100 фанатов", "mn": "100 жинхэнэ фэний сорилт"},
+  "jjCheer": {"ja": "応援しに行く", "zh-Hans": "去应援", "zh-Hant": "去應援", "es": "Ir a animar", "id": "Dukung sekarang", "vi": "Đi cổ vũ", "th": "ไปเชียร์", "pt": "Ir torcer", "fr": "Aller encourager", "ru": "Поддержать", "mn": "Дэмжих"},
+  "jjBannerDesc": {"ja":"本命ファンが100人集まると順位が公開されます","zh-Hans":"真爱粉集满100人后公开排名","zh-Hant":"真愛粉集滿100人後公開排名","es":"El ranking se abre al reunir 100 fans fieles","id":"Peringkat dibuka setelah 100 fan sejati berkumpul","vi":"Bảng xếp hạng mở khi đủ 100 fan ruột","th":"เปิดอันดับเมื่อมีแฟนตัวจริงครบ 100 คน","pt":"O ranking abre quando juntarem 100 fãs fiéis","fr":"Le classement s’ouvre quand 100 vrais fans sont réunis","ru":"Рейтинг откроется, когда наберётся 100 преданных фанатов", "mn": "100 жинхэнэ фэн цугларвал эрэмбэ нээгдэнэ"},
+  "jjBannerCta": {"ja":"チャレンジの詳細を見る","zh-Hans":"查看挑战详情","zh-Hant":"查看挑戰詳情","es":"Ver el reto","id":"Lihat tantangan","vi":"Xem thử thách","th":"ดูรายละเอียดชาเลนจ์","pt":"Ver o desafio","fr":"Voir le défi","ru":"Подробнее о челлендже", "mn": "Сорилтыг үзэх"},
+  "jjNamesTitle": {"ja": "参加したファン", "zh-Hans": "参与的粉丝", "zh-Hant": "參與的粉絲", "es": "Fans participantes", "id": "Fans yang ikut", "vi": "Fan tham gia", "th": "แฟนที่ร่วมโครงการ", "pt": "Fãs participantes", "fr": "Fans participants", "ru": "Участвующие фанаты", "mn": "Оролцож буй фэнүүд"},
+  "jjRankLocked": {"ja": "本命ファン100人から順位を公開します", "zh-Hans": "真爱粉达到100人后公开排名", "zh-Hant": "真愛粉達到100人後公開排名", "es": "El ranking se abre con 100 fans fieles", "id": "Peringkat dibuka setelah 100 fan sejati", "vi": "Bảng xếp hạng mở khi có 100 fan ruột", "th": "เปิดอันดับเมื่อมีแฟนตัวจริงครบ 100 คน", "pt": "O ranking abre com 100 fãs fiéis", "fr": "Le classement s’ouvre à 100 vrais fans", "ru": "Рейтинг откроется при 100 преданных фанатах", "mn": "100 жинхэнэ фэн цугларвал эрэмбэ нээгдэнэ"},
+  "rkFanTabShort": {"ja": "ファン", "zh-Hans": "粉丝", "zh-Hant": "粉絲", "es": "Fans", "id": "Fan", "vi": "Fan", "th": "แฟน", "pt": "Fãs", "fr": "Fans", "ru": "Фанаты", "mn": "Фэнүүд"},
+  "rkCreatorTabShort": {"ja": "クリエイター", "zh-Hans": "创作者", "zh-Hant": "創作者", "es": "Creadores", "id": "Kreator", "vi": "Nhà sáng tạo", "th": "ครีเอเตอร์", "pt": "Criadores", "fr": "Créateurs", "ru": "Авторы", "mn": "Бүтээгчид"},
+  "rkJjinfanShort": {"ja": "ガチ勢", "zh-Hans": "真粉", "zh-Hant": "真粉", "es": "Fans", "id": "Fan", "vi": "Fan", "th": "แฟน", "pt": "Fãs", "fr": "Fans", "ru": "Фаны", "mn": "Фэнүүд"},
+  "rkFanJjinfanCount": {"ja": "{0}組の真のファン", "zh-Hans": "是{0}位创作者的真粉", "zh-Hant": "是{0}位創作者的真粉", "es": "Fan fiel de {0} creadores", "id": "Fan sejati dari {0} kreator", "vi": "Fan ruột của {0} nhà sáng tạo", "th": "แฟนตัวจริงของครีเอเตอร์ {0} คน", "pt": "Fã fiel de {0} criadores", "fr": "Vrai fan de {0} créateurs", "ru": "Преданный фанат {0} авторов", "mn": "{0} бүтээгчийн жинхэнэ фэн"},
+  "rkCreatorLive": {"ja": "{0}がLIVE中", "zh-Hans": "{0}正在直播", "zh-Hant": "{0}正在直播", "es": "{0} está en LIVE", "id": "{0} sedang LIVE", "vi": "{0} đang LIVE", "th": "{0} กำลัง LIVE", "pt": "{0} está em LIVE", "fr": "{0} est en LIVE", "ru": "{0} в LIVE", "mn": "{0} LIVE-д байна"},
+  "rkFavoriteLive": {"ja": "推しの{0}がLIVE中", "zh-Hans": "最爱{0}正在直播", "zh-Hant": "最愛{0}正在直播", "es": "Tu favorito {0} está en LIVE", "id": "Favorit {0} sedang LIVE", "vi": "Yêu thích {0} đang LIVE", "th": "คนโปรด {0} กำลัง LIVE", "pt": "Favorito {0} está em LIVE", "fr": "Votre favori {0} est en LIVE", "ru": "Любимый автор {0} в LIVE", "mn": "Дуртай бүтээгч {0} LIVE-д байна"},
+  "rkGainDays": {"ja": "{0}日", "zh-Hans": "{0}天", "zh-Hant": "{0}天", "es": "{0}d", "id": "{0}h", "vi": "{0}ng", "th": "{0}วัน", "pt": "{0}d", "fr": "{0}j", "ru": "{0}д", "mn": "{0}ө"},
+  "rkUpdatedSec": {"ja": "{0}秒前に更新", "zh-Hans": "{0}秒前更新", "zh-Hant": "{0}秒前更新", "es": "Actualizado hace {0} s", "id": "Diperbarui {0} dtk lalu", "vi": "Cập nhật {0} giây trước", "th": "อัปเดตเมื่อ {0} วินาทีก่อน", "pt": "Atualizado há {0} s", "fr": "Mis à jour il y a {0} s", "ru": "Обновлено {0} с назад", "mn": "{0} секундийн өмнө шинэчлэгдсэн"},
+  "rkUpdatedMin": {"ja": "{0}分前に更新", "zh-Hans": "{0}分钟前更新", "zh-Hant": "{0}分鐘前更新", "es": "Actualizado hace {0} min", "id": "Diperbarui {0} mnt lalu", "vi": "Cập nhật {0} phút trước", "th": "อัปเดตเมื่อ {0} นาทีก่อน", "pt": "Atualizado há {0} min", "fr": "Mis à jour il y a {0} min", "ru": "Обновлено {0} мин назад", "mn": "{0} минутын өмнө шинэчлэгдсэн"},
+  "rkUpdatedStamp": {"ja": "{0} 更新", "zh-Hans": "{0} 更新", "zh-Hant": "{0} 更新", "es": "Actualizado {0}", "id": "Diperbarui {0}", "vi": "Cập nhật {0}", "th": "อัปเดต {0}", "pt": "Atualizado {0}", "fr": "Mis à jour {0}", "ru": "Обновлено {0}", "mn": "Шинэчлэгдсэн {0}"},
+  "rkRiseTop": {"ja": "今日いちばん上がった", "zh-Hans": "今日上升最多", "zh-Hant": "今日上升最多", "es": "Mayor subida de hoy", "id": "Naik terbanyak hari ini", "vi": "Tăng nhiều nhất hôm nay", "th": "วันนี้ขึ้นมากที่สุด", "pt": "Maior subida de hoje", "fr": "Plus forte hausse du jour", "ru": "Больше всего выросли сегодня", "mn": "Өнөөдөр хамгийн их өссөн"},
+  "rkDayTop": {"ja": "今日のハート最多", "zh-Hans": "今日爱心最多", "zh-Hant": "今日愛心最多", "es": "Más corazones hoy", "id": "Hati terbanyak hari ini", "vi": "Nhiều tim nhất hôm nay", "th": "วันนี้หัวใจมากที่สุด", "pt": "Mais corações hoje", "fr": "Plus de cœurs aujourd'hui", "ru": "Больше всего сердец сегодня", "mn": "Өнөөдөр хамгийн олон зүрх авсан"},
+  "rkDayPlus": {"ja": "今日 {0}", "zh-Hans": "今日 {0}", "zh-Hant": "今日 {0}", "es": "Hoy {0}", "id": "Hari ini {0}", "vi": "Hôm nay {0}", "th": "วันนี้ {0}", "pt": "Hoje {0}", "fr": "Aujourd'hui {0}", "ru": "Сегодня {0}", "mn": "Өнөөдөр {0}"},
+  "rkToFirst": {"ja": "1位まで {0}", "zh-Hans": "距第1名 {0}", "zh-Hant": "距第1名 {0}", "es": "{0} para el n.º 1", "id": "{0} lagi ke #1", "vi": "Còn {0} để lên #1", "th": "อีก {0} ถึงอันดับ 1", "pt": "{0} para o 1º", "fr": "{0} pour le n°1", "ru": "{0} до 1-го места", "mn": "1-р байраас {0} дутуу"},
+  "rkIsFirst": {"ja": "現在1位", "zh-Hans": "当前第1名", "zh-Hant": "目前第1名", "es": "N.º 1 ahora", "id": "Saat ini #1", "vi": "Đang #1", "th": "อันดับ 1 ตอนนี้", "pt": "1º agora", "fr": "N°1 actuellement", "ru": "Сейчас 1-е место", "mn": "Одоо 1-р байранд"},
+  "rkTiedFirst": {"ja": "1位と同点", "zh-Hans": "与第1名同分", "zh-Hant": "與第1名同分", "es": "Empate con el n.º 1", "id": "Seri dengan #1", "vi": "Hòa với #1", "th": "เสมอกับอันดับ 1", "pt": "Empatado com o 1º", "fr": "À égalité avec le n°1", "ru": "Ничья с 1-м местом", "mn": "1-р байртай тэнцсэн"},
+  "rkPeriodDay": {"ja": "今日", "zh-Hans": "今日", "zh-Hant": "今日", "es": "Hoy", "id": "Hari ini", "vi": "Hôm nay", "th": "วันนี้", "pt": "Hoje", "fr": "Aujourd'hui", "ru": "Сегодня", "mn": "Өнөөдөр"},
+  "rkPeriodWeek": {"ja": "7日間", "zh-Hans": "7天", "zh-Hant": "7天", "es": "7 días", "id": "7 hari", "vi": "7 ngày", "th": "7 วัน", "pt": "7 dias", "fr": "7 jours", "ru": "7 дней", "mn": "7 хоног"},
+  "rkPeriodAll": {"ja": "累計", "zh-Hans": "累计", "zh-Hant": "累計", "es": "Total", "id": "Total", "vi": "Tổng", "th": "สะสม", "pt": "Total", "fr": "Cumul", "ru": "Всего", "mn": "Нийт"},
+  "rkGainDay": {"ja": "今日もらったハート", "zh-Hans": "今日收到的爱心", "zh-Hant": "今日收到的愛心", "es": "Corazones de hoy", "id": "Hati hari ini", "vi": "Tim hôm nay", "th": "หัวใจวันนี้", "pt": "Corações de hoje", "fr": "Cœurs du jour", "ru": "Сердца за сегодня", "mn": "Өнөөдрийн зүрх"},
+  "rkGainWeek": {"ja": "7日間のハート", "zh-Hans": "7天内的爱心", "zh-Hant": "7天內的愛心", "es": "Corazones en 7 días", "id": "Hati dalam 7 hari", "vi": "Tim trong 7 ngày", "th": "หัวใจใน 7 วัน", "pt": "Corações em 7 dias", "fr": "Cœurs sur 7 jours", "ru": "Сердца за 7 дней", "mn": "7 хоногийн зүрх"},
+  "rkPanelGap": {"ja": "1位まで", "zh-Hans": "距第1名", "zh-Hant": "距第1名", "es": "Para el n.º 1", "id": "Ke #1", "vi": "Đến #1", "th": "ถึงอันดับ 1", "pt": "Para o 1º", "fr": "Pour le n°1", "ru": "До 1-го места", "mn": "1-р байр хүртэл"},
+  "rkPanelRank": {"ja": "現在の順位", "zh-Hans": "当前排名", "zh-Hant": "目前排名", "es": "Puesto actual", "id": "Peringkat", "vi": "Hạng hiện tại", "th": "อันดับตอนนี้", "pt": "Posição atual", "fr": "Rang actuel", "ru": "Текущее место", "mn": "Одоогийн байр"},
+  "rkPanelToday": {"ja": "今日", "zh-Hans": "今日", "zh-Hant": "今日", "es": "Hoy", "id": "Hari ini", "vi": "Hôm nay", "th": "วันนี้", "pt": "Hoje", "fr": "Aujourd'hui", "ru": "Сегодня", "mn": "Өнөөдөр"},
+  "rkTodayGain": {"ja": "今日 {0} 増加", "zh-Hans": "今日增加 {0}", "zh-Hant": "今日增加 {0}", "es": "Hoy +{0}", "id": "Hari ini naik {0}", "vi": "Hôm nay tăng {0}", "th": "วันนี้เพิ่มขึ้น {0}", "pt": "Hoje +{0}", "fr": "+{0} aujourd'hui", "ru": "Сегодня +{0}", "mn": "Өнөөдөр +{0}"},
+  "rkPanelJjinfan": {"ja": "ガチ勢", "zh-Hans": "真粉", "zh-Hant": "真粉", "es": "Fans fieles", "id": "Fan sejati", "vi": "Fan ruột", "th": "แฟนตัวจริง", "pt": "Fãs fiéis", "fr": "Vrais fans", "ru": "Преданные фанаты", "mn": "Жинхэнэ фэнүүд"},
+  "rkPanelFavorite": {"ja": "推し", "zh-Hans": "最爱", "zh-Hant": "最愛", "es": "Favorito", "id": "Favorit", "vi": "Yêu thích", "th": "คนโปรด", "pt": "Favorito", "fr": "Favori", "ru": "Любимец", "mn": "Дуртай"},
+  "rkPanelRecent": {"ja": "直近{0}日", "zh-Hans": "最近{0}天", "zh-Hant": "最近{0}天", "es": "Últimos {0} días", "id": "{0} hari terakhir", "vi": "{0} ngày gần đây", "th": "{0} วันที่ผ่านมา", "pt": "Últimos {0} dias", "fr": "{0} derniers jours", "ru": "Последние {0} дн.", "mn": "Сүүлийн {0} өдөр"},
+  "rkPanelFanCount": {"ja": "{0}人", "zh-Hans": "{0}位", "zh-Hant": "{0}位", "es": "{0}", "id": "{0} orang", "vi": "{0} người", "th": "{0} คน", "pt": "{0}", "fr": "{0}", "ru": "{0}", "mn": "{0}"},
+  "rkGoFanpage": {"ja": "ファンページへ", "zh-Hans": "前往粉丝页面", "zh-Hant": "前往粉絲頁面", "es": "Ir a la página de fans", "id": "Buka halaman fan", "vi": "Đến trang fan", "th": "ไปที่หน้าแฟน", "pt": "Ir para a página de fãs", "fr": "Aller à la page fan", "ru": "Перейти на страницу фанатов", "mn": "Фэн хуудас руу очих"},
+  "rkViewProfile": {"ja": "プロフィールを見る", "zh-Hans": "查看资料", "zh-Hant": "查看個人檔案", "es": "Ver perfil", "id": "Lihat profil", "vi": "Xem hồ sơ", "th": "ดูโปรไฟล์", "pt": "Ver perfil", "fr": "Voir le profil", "ru": "Открыть профиль", "mn": "Профайл нээх"},
+  "rkLoginProfile": {"ja": "ログインしてプロフィールを見る", "zh-Hans": "登录后查看资料", "zh-Hant": "登入後查看個人檔案", "es": "Inicia sesión para ver el perfil", "id": "Masuk untuk melihat profil", "vi": "Đăng nhập để xem hồ sơ", "th": "เข้าสู่ระบบเพื่อดูโปรไฟล์", "pt": "Entre para ver o perfil", "fr": "Connectez-vous pour voir le profil", "ru": "Войдите, чтобы открыть профиль", "mn": "Профайл нээхийн тулд нэвтрэх"},
+  "rkCumulativeStamps": {"ja": "累計スタンプ", "zh-Hans": "累计印章", "zh-Hant": "累計印章", "es": "Sellos totales", "id": "Total stempel", "vi": "Tổng con dấu", "th": "แสตมป์สะสม", "pt": "Selos no total", "fr": "Tampons cumulés", "ru": "Всего штампов", "mn": "Нийт тамга"},
+  "rkStampsDay": {"ja": "今日のスタンプ", "zh-Hans": "今日印章", "zh-Hant": "今日印章", "es": "Sellos de hoy", "id": "Stempel hari ini", "vi": "Con dấu hôm nay", "th": "แสตมป์วันนี้", "pt": "Selos de hoje", "fr": "Tampons du jour", "ru": "Штампы за сегодня", "mn": "Өнөөдрийн тамга"},
+  "rkStampsWeek": {"ja": "7日間のスタンプ", "zh-Hans": "7天内的印章", "zh-Hant": "7天內的印章", "es": "Sellos en 7 días", "id": "Stempel dalam 7 hari", "vi": "Con dấu trong 7 ngày", "th": "แสตมป์ใน 7 วัน", "pt": "Selos em 7 dias", "fr": "Tampons sur 7 jours", "ru": "Штампы за 7 дней", "mn": "7 хоногийн тамга"},
+  "rkCumulativePoints": {"ja": "累計ポイント", "zh-Hans": "累计积分", "zh-Hant": "累計積分", "es": "Puntos totales", "id": "Total poin", "vi": "Tổng điểm", "th": "คะแนนสะสม", "pt": "Pontos no total", "fr": "Points cumulés", "ru": "Всего баллов", "mn": "Нийт оноо"},
+  "rkPointsDay": {"ja": "今日のポイント", "zh-Hans": "今日积分", "zh-Hant": "今日積分", "es": "Puntos de hoy", "id": "Poin hari ini", "vi": "Điểm hôm nay", "th": "คะแนนวันนี้", "pt": "Pontos de hoje", "fr": "Points du jour", "ru": "Баллы за сегодня", "mn": "Өнөөдрийн оноо"},
+  "rkPointsWeek": {"ja": "7日間のポイント", "zh-Hans": "7天内的积分", "zh-Hant": "7天內的積分", "es": "Puntos en 7 días", "id": "Poin dalam 7 hari", "vi": "Điểm trong 7 ngày", "th": "คะแนนใน 7 วัน", "pt": "Pontos em 7 dias", "fr": "Points sur 7 jours", "ru": "Баллы за 7 дней", "mn": "7 хоногийн оноо"},
+  "rkCumulativeLikes": {"ja": "ファンページの星 累計", "zh-Hans": "粉丝页累计星数", "zh-Hant": "粉絲頁累計星數", "es": "Estrellas totales de la página de fans", "id": "Total bintang halaman penggemar", "vi": "Tổng sao trang người hâm mộ", "th": "ดาวแฟนเพจสะสม", "pt": "Estrelas totais da página de fãs", "fr": "Étoiles cumulées de la page fan", "ru": "Всего звёзд фан-страницы", "mn": "Фэн хуудасны нийт од"},
+  "rkLikesDay": {"ja": "今日のファンページの星", "zh-Hans": "今日粉丝页星数", "zh-Hant": "今日粉絲頁星數", "es": "Estrellas de la página de fans de hoy", "id": "Bintang halaman penggemar hari ini", "vi": "Sao trang người hâm mộ hôm nay", "th": "ดาวแฟนเพจวันนี้", "pt": "Estrelas da página de fãs de hoje", "fr": "Étoiles de la page fan du jour", "ru": "Звёзды фан-страницы за сегодня", "mn": "Өнөөдрийн фэн хуудасны од"},
+  "rkLikesWeek": {"ja": "7日間のファンページの星", "zh-Hans": "7天内粉丝页星数", "zh-Hant": "7天內粉絲頁星數", "es": "Estrellas de la página de fans en 7 días", "id": "Bintang halaman penggemar dalam 7 hari", "vi": "Sao trang người hâm mộ trong 7 ngày", "th": "ดาวแฟนเพจใน 7 วัน", "pt": "Estrelas da página de fãs em 7 dias", "fr": "Étoiles de la page fan sur 7 jours", "ru": "Звёзды фан-страницы за 7 дней", "mn": "7 хоногийн фэн хуудасны од"},
+  "rkLikesCount": {"ja": "星 {0}", "zh-Hans": "{0} 颗星", "zh-Hant": "{0} 顆星", "es": "{0} estrellas", "id": "{0} bintang", "vi": "{0} sao", "th": "ดาว {0}", "pt": "{0} estrelas", "fr": "{0} étoiles", "ru": "{0} звёзд", "mn": "{0} од"},
+  "rkPanelTier": {"ja": "等級", "zh-Hans": "等级", "zh-Hant": "等級", "es": "Nivel", "id": "Tingkat", "vi": "Hạng", "th": "ระดับ", "pt": "Nível", "fr": "Niveau", "ru": "Уровень", "mn": "Зэрэглэл"},
+  "rkPanelTickets": {"ja": "応募券", "zh-Hans": "抽奖券", "zh-Hant": "抽獎券", "es": "Boletos", "id": "Tiket", "vi": "Vé", "th": "ตั๋ว", "pt": "Bilhetes", "fr": "Tickets", "ru": "Билеты", "mn": "Тасалбар"},
+  "rkPanelFanStamps": {"ja": "スタンプ", "zh-Hans": "印章", "zh-Hant": "印章", "es": "Sellos", "id": "Stempel", "vi": "Con dấu", "th": "แสตมป์", "pt": "Selos", "fr": "Tampons", "ru": "Штампы", "mn": "Тамга"},
+  "rkPanelAttendance": {"ja": "出席日数", "zh-Hans": "签到天数", "zh-Hant": "簽到天數", "es": "Días de asistencia", "id": "Hari absen", "vi": "Ngày điểm danh", "th": "วันเช็กอิน", "pt": "Dias de presença", "fr": "Jours de présence", "ru": "Дней отметок", "mn": "Бүртгэлийн өдөр"},
+  "rkPanelPosts": {"ja": "投稿", "zh-Hans": "帖子", "zh-Hant": "貼文", "es": "Publicaciones", "id": "Postingan", "vi": "Bài viết", "th": "โพสต์", "pt": "Publicações", "fr": "Publications", "ru": "Публикации", "mn": "Нийтлэл"},
+  "rkPanelTotalLikes": {"ja": "星 累計", "zh-Hans": "累计星数", "zh-Hant": "累計星數", "es": "Estrellas totales", "id": "Total bintang", "vi": "Tổng sao", "th": "ดาวสะสม", "pt": "Estrelas no total", "fr": "Étoiles cumulées", "ru": "Всего звёзд", "mn": "Нийт од"},
+  "rkPanelPassports": {"ja": "パスポート発行", "zh-Hans": "护照发放", "zh-Hant": "護照發放", "es": "Pasaportes emitidos", "id": "Paspor terbit", "vi": "Hộ chiếu đã cấp", "th": "ออกพาสปอร์ต", "pt": "Passaportes emitidos", "fr": "Passeports émis", "ru": "Выдано паспортов", "mn": "Олгосон паспорт"},
+  "rkPanelStamps": {"ja": "スタンプ累計", "zh-Hans": "累计印章", "zh-Hant": "累計印章", "es": "Sellos totales", "id": "Total stempel", "vi": "Tổng con dấu", "th": "แสตมป์สะสม", "pt": "Selos no total", "fr": "Tampons cumulés", "ru": "Всего штампов", "mn": "Нийт тамга"},
+  "rkPanelProofs": {"ja": "ガチ勢認証", "zh-Hans": "真粉认证", "zh-Hant": "真粉認證", "es": "Verificaciones de fan fiel", "id": "Verifikasi fan sejati", "vi": "Xác thực fan ruột", "th": "ยืนยันแฟนตัวจริง", "pt": "Verificações de fã fiel", "fr": "Vérifications de vrai fan", "ru": "Подтверждения фаната", "mn": "Фэний баталгаа"},
+  "rkRecent7": {"ja": "直近7日間", "zh-Hans": "最近7天", "zh-Hant": "最近7天", "es": "Últimos 7 días", "id": "7 hari terakhir", "vi": "7 ngày qua", "th": "7 วันที่ผ่านมา", "pt": "Últimos 7 dias", "fr": "7 derniers jours", "ru": "Последние 7 дней", "mn": "Сүүлийн 7 хоног"},
+  "rkScorePoints": {"ja": "{0}点", "zh-Hans": "{0}分", "zh-Hant": "{0}分", "es": "{0} pts", "id": "{0} poin", "vi": "{0} điểm", "th": "{0} คะแนน", "pt": "{0} pts", "fr": "{0} pts", "ru": "{0} очк.", "mn": "{0} оноо"},
+  "rkMyGap": {"ja": "1つ上の{0}さんまで{1}点", "zh-Hans": "距上一名{0}还差{1}分", "zh-Hant": "距上一名{0}還差{1}分", "es": "{1} pts para alcanzar a {0}, justo arriba", "id": "{1} poin lagi untuk menyusul {0} di atasmu", "vi": "Còn {1} điểm để vượt {0} ngay phía trên", "th": "อีก {1} คะแนนจะแซง {0} ที่อยู่เหนือคุณ", "pt": "{1} pts para alcançar {0}, logo acima", "fr": "{1} pts pour rattraper {0}, juste au-dessus", "ru": "До {0}, который выше, {1} очк.", "mn": "Дээрх {0}-аас {1} оноогоор хоцорч байна"},
+  "rkOfTotal": {"ja": "{0}人中{1}位", "zh-Hans": "{0}人中第{1}名", "zh-Hant": "{0}人中第{1}名", "es": "Puesto {1} de {0}", "id": "Peringkat {1} dari {0}", "vi": "Hạng {1}/{0}", "th": "อันดับ {1} จาก {0} คน", "pt": "{1}º de {0}", "fr": "{1}ᵉ sur {0}", "ru": "{1}-е место из {0}", "mn": "{0}-аас {1}-р байр"},
+  "rkBranchAttendance": {"ja": "出席", "zh-Hans": "签到", "zh-Hant": "簽到", "es": "Asistencia", "id": "Absen", "vi": "Điểm danh", "th": "เช็กอิน", "pt": "Presença", "fr": "Présence", "ru": "Посещения", "mn": "Ирц"},
+  "rkBranchCommunity": {"ja": "交流", "zh-Hans": "互动", "zh-Hant": "互動", "es": "Interacción", "id": "Interaksi", "vi": "Tương tác", "th": "พูดคุย", "pt": "Interação", "fr": "Échanges", "ru": "Общение", "mn": "Комьюнити"},
+  "rkBranchProof": {"ja": "認証", "zh-Hans": "认证", "zh-Hant": "認證", "es": "Verificación", "id": "Verifikasi", "vi": "Xác thực", "th": "ยืนยัน", "pt": "Verificação", "fr": "Vérification", "ru": "Подтверждения", "mn": "Баталгаа"},
+  "rkBranchSharing": {"ja": "拡散", "zh-Hans": "传播", "zh-Hant": "傳播", "es": "Difusión", "id": "Menyebarkan", "vi": "Lan tỏa", "th": "แชร์ต่อ", "pt": "Divulgação", "fr": "Partage", "ru": "Распространение", "mn": "Хуваалцах"},
+  "rkBranchParticipation": {"ja": "参加", "zh-Hans": "参与", "zh-Hant": "參與", "es": "Participación", "id": "Partisipasi", "vi": "Tham gia", "th": "ร่วมกิจกรรม", "pt": "Participação", "fr": "Participation", "ru": "Участие", "mn": "Оролцоо"},
+  "rkBadgeWeek": {"ja": "先週のTOP 3", "zh-Hans": "上周TOP 3", "zh-Hant": "上週TOP 3", "es": "TOP 3 de la semana pasada", "id": "TOP 3 minggu lalu", "vi": "TOP 3 tuần trước", "th": "TOP 3 สัปดาห์ที่แล้ว", "pt": "TOP 3 da semana passada", "fr": "TOP 3 de la semaine dernière", "ru": "ТОП-3 прошлой недели", "mn": "Өнгөрсөн долоо хоногийн ТОП-3"},
+  "rkBadgeStreak": {"ja": "{0}週連続TOP 3", "zh-Hans": "连续{0}周TOP 3", "zh-Hant": "連續{0}週TOP 3", "es": "TOP 3 {0} semanas seguidas", "id": "TOP 3 {0} minggu berturut-turut", "vi": "TOP 3 {0} tuần liên tiếp", "th": "TOP 3 ติดต่อกัน {0} สัปดาห์", "pt": "TOP 3 por {0} semanas seguidas", "fr": "TOP 3 {0} semaines de suite", "ru": "ТОП-3 {0} нед. подряд", "mn": "{0} долоо хоног дараалан ТОП-3"},
+  "rkBadgeMonth": {"ja": "今月の熱烈ファン", "zh-Hans": "本月铁粉", "zh-Hant": "本月鐵粉", "es": "Fan del mes", "id": "Penggemar setia bulan ini", "vi": "Fan của tháng", "th": "แฟนพันธุ์แท้ประจำเดือน", "pt": "Fã do mês", "fr": "Fan du mois", "ru": "Фанат месяца", "mn": "Сарын фэн"},
+  "rkMyBranches": {"ja": "部門別の順位", "zh-Hans": "各项目排名", "zh-Hant": "各項目排名", "es": "Mi puesto por categoría", "id": "Peringkatku per kategori", "vi": "Hạng của tôi theo mục", "th": "อันดับของฉันแยกตามหมวด", "pt": "Meu ranking por categoria", "fr": "Mon classement par catégorie", "ru": "Моё место по категориям", "mn": "Ангилал тус бүр дэх миний байр"},
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
 export const messages: typeof messagesSource = process.browser ? splitMessages("features__rankings__ui__rankings-copy") : messagesSource;

@@ -311,3 +311,26 @@ it("uses the same locale desktop source when the mobile asset is absent", () => 
   expect(container.querySelector("picture")).toHaveAttribute("data-mobile-fallback", "true");
   expect(container.querySelector("picture img")).toHaveAttribute("src", expect.stringContaining("kara-hero.png"));
 });
+
+it("renders Mongolian labels that differ from English", () => {
+  const labels = (locale: "en" | "mn") => {
+    const { unmount } = render(<LiveHeroCarousel homeBanners={[banner]} locale={locale} />);
+    const names = [screen.getByRole("region").getAttribute("aria-label"), ...screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"))];
+    unmount();
+    return names;
+  };
+  const english = labels("en");
+  const mongolian = labels("mn");
+  expect(english).toContain("Next banner");
+  expect(mongolian).toHaveLength(english.length);
+  mongolian.forEach((name, index) => { expect(name).toBeTruthy(); expect(name).not.toBe(english[index]); });
+});
+
+it("keeps the Mongolian autoplay timer running across re-renders", () => {
+  const { rerender } = render(<LiveHeroCarousel autoAdvance homeBanners={[banner]} locale="mn" />);
+  expect(activeSlide()).toMatch(/^1\D+2$/);
+  advance(4_000);
+  rerender(<LiveHeroCarousel autoAdvance homeBanners={[banner]} locale="mn" />);
+  advance(2_500);
+  expect(activeSlide()).toMatch(/^2\D+2$/);
+});

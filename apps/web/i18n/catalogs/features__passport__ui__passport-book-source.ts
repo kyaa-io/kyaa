@@ -12,7 +12,8 @@ const messagesSource = {
     "th": "ตอบคำถามเกี่ยวกับครีเอเตอร์เพื่อยืนยันว่าเป็นแฟน เมื่อผ่านแล้วจะได้รับพาสปอร์ต และโพสต์ คอมเมนต์ และเข้าห้องแชตเปิดของแฟนเพจนี้ได้ทันที",
     "pt": "Responda perguntas sobre o criador para se verificar como fã. Ao passar, você recebe um Passaporte e já pode publicar, comentar e entrar na sala aberta desta página de fãs.",
     "fr": "Répondez à des questions sur le créateur pour être vérifié comme fan. Une fois réussi, vous recevez un passeport et pouvez publier, commenter et rejoindre le salon libre de cette page de fans.",
-    "ru": "Ответьте на вопросы об авторе, чтобы подтвердить, что вы фанат. После этого вы получите паспорт и сразу сможете писать посты и комментарии и заходить в открытый чат этой фан-страницы."
+    "ru": "Ответьте на вопросы об авторе, чтобы подтвердить, что вы фанат. После этого вы получите паспорт и сразу сможете писать посты и комментарии и заходить в открытый чат этой фан-страницы.",
+    "mn": "Бүтээгчийн талаарх асуултад хариулж фэн болохоо баталгаажуулаарай. Тэнцвэл паспорт авч, энэ фэн хуудсанд шууд нийтлэл, сэтгэгдэл бичиж, нээлттэй чат өрөөнд орох боломжтой."
   },
   "missionGo": {
     "ja": "ミッションへ",
@@ -24,7 +25,8 @@ const messagesSource = {
     "th": "ไปที่ภารกิจ",
     "pt": "Ir para a missão",
     "fr": "Aller à la mission",
-    "ru": "Перейти к заданию"
+    "ru": "Перейти к заданию",
+    "mn": "Даалгавар руу очих"
   },
   "helpClose": {
     "ja": "閉じる",
@@ -36,7 +38,8 @@ const messagesSource = {
     "th": "ปิด",
     "pt": "Fechar",
     "fr": "Fermer",
-    "ru": "Закрыть"
+    "ru": "Закрыть",
+    "mn": "Хаах"
   },
   "missionOnboardTitle": {
     "ja": "ミッションを押すとすぐに始められます",
@@ -48,7 +51,8 @@ const messagesSource = {
     "th": "แตะภารกิจเพื่อทำได้ทันที",
     "pt": "Toque em uma missão para fazê-la agora",
     "fr": "Touchez une mission pour la faire tout de suite",
-    "ru": "Нажмите на миссию, чтобы сразу её выполнить"
+    "ru": "Нажмите на миссию, чтобы сразу её выполнить",
+    "mn": "Даалгавар дээр дарвал шууд хийж болно"
   },
   "missionOnboardConfirm": {
     "ja": "OK",
@@ -60,7 +64,8 @@ const messagesSource = {
     "th": "เข้าใจแล้ว",
     "pt": "Entendi",
     "fr": "Compris",
-    "ru": "Понятно"
+    "ru": "Понятно",
+    "mn": "Ойлголоо"
   },
   "switcherLabel": {
     "ja": "推しのパスポート",
@@ -72,7 +77,8 @@ const messagesSource = {
     "th": "พาสปอร์ตของคนโปรด",
     "pt": "Passaportes dos meus favoritos",
     "fr": "Passeports de mes favoris",
-    "ru": "Паспорта моих любимых авторов"
+    "ru": "Паспорта моих любимых авторов",
+    "mn": "Миний дуртай хүмүүсийн паспорт"
   },
   "noNickname": {
     "ja": "ニックネームなし",
@@ -84,7 +90,8 @@ const messagesSource = {
     "th": "ไม่มีชื่อเล่น",
     "pt": "Sem apelido",
     "fr": "Sans pseudo",
-    "ru": "Без никнейма"
+    "ru": "Без никнейма",
+    "mn": "Хоч нэргүй"
   },
   "communityHistory": {
     "ja": "スタンプ集めの記録を見る",
@@ -96,7 +103,8 @@ const messagesSource = {
     "th": "ดูตราประทับที่สะสม",
     "pt": "Ver carimbos coletados",
     "fr": "Voir les tampons collectés",
-    "ru": "Смотреть собранные штампы"
+    "ru": "Смотреть собранные штампы",
+    "mn": "Цуглуулсан Тамгыг үзэх"
   },
   "tierJourneyTitle": {
     "ja": "私と{0}",
@@ -108,7 +116,8 @@ const messagesSource = {
     "th": "คุณกับ {0}",
     "pt": "Você e {0}",
     "fr": "Vous et {0}",
-    "ru": "Вы и {0}"
+    "ru": "Вы и {0}",
+    "mn": "Та ба {0}"
   },
   "tierNow": {
     "ja": "私のファン等級：{0}",
@@ -120,7 +129,8 @@ const messagesSource = {
     "th": "ระดับแฟนของฉัน: {0}",
     "pt": "Meu nível de fã: {0}",
     "fr": "Mon niveau de fan : {0}",
-    "ru": "Мой уровень фаната: {0}"
+    "ru": "Мой уровень фаната: {0}",
+    "mn": "Миний фэн зэрэглэл: {0}"
   },
   "tierToNextStamps": {
     "ja": "{0}までスタンプあと{1}個",
@@ -132,7 +142,8 @@ const messagesSource = {
     "th": "อีก {1} ตราประทับถึง {0}",
     "pt": "Selos para {0}: {1}",
     "fr": "Tampons avant {0} : {1}",
-    "ru": "Штампов до уровня {0}: {1}"
+    "ru": "Штампов до уровня {0}: {1}",
+    "mn": "{0} хүртэлх тамга: {1}"
   },
   "tierToNext": {
     "ja": "{0}まで{1}点",
@@ -144,7 +155,8 @@ const messagesSource = {
     "th": "อีก {1} คะแนนถึง {0}",
     "pt": "{1} pts para {0}",
     "fr": "{1} pts avant {0}",
-    "ru": "До {0}: {1} б."
+    "ru": "До {0}: {1} б.",
+    "mn": "{0} хүртэл {1} оноо"
   },
   "pagePrev": {
     "ja": "前のページ",
@@ -156,7 +168,8 @@ const messagesSource = {
     "th": "หน้าก่อนหน้า",
     "pt": "Página anterior",
     "fr": "Page précédente",
-    "ru": "Предыдущая страница"
+    "ru": "Предыдущая страница",
+    "mn": "Өмнөх хуудас"
   },
   "pageNext": {
     "ja": "次のページ",
@@ -168,7 +181,8 @@ const messagesSource = {
     "th": "หน้าถัดไป",
     "pt": "Próxima página",
     "fr": "Page suivante",
-    "ru": "Следующая страница"
+    "ru": "Следующая страница",
+    "mn": "Дараагийн хуудас"
   },
   "quizPassedHelper": {
     "ja": "最初のスタンプがパスポートに押されました。",
@@ -180,7 +194,8 @@ const messagesSource = {
     "th": "ตราประทับแรกอยู่ในพาสปอร์ตของคุณแล้ว",
     "pt": "Seu primeiro carimbo já está no passaporte.",
     "fr": "Votre premier tampon est dans votre passeport.",
-    "ru": "Первый штамп уже в вашем паспорте."
+    "ru": "Первый штамп уже в вашем паспорте.",
+    "mn": "Таны анхны тамга паспортод орлоо."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

@@ -118,10 +118,22 @@
     // 크리에이터 이름처럼 짧은 대체 글은 서로 다른 사진에도 같으므로 20자부터 본다.
     const alts = [];
     const bigEnough = (r) => r.width >= 100 && r.height >= 60;
+    // 동그란 얼굴 칸처럼 overflow 로 잘리는 그림은 화면에 보이는 크기로 잰다(12/24: 48px 얼굴 칸 안의 118px 확대 그림이 같은 그림 2곳으로 잡혔다).
+    const clippedRect = (el) => {
+      let { left, top, right, bottom } = el.getBoundingClientRect();
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
+        const pr = p.getBoundingClientRect();
+        if (cs.overflowX !== "visible") { left = Math.max(left, pr.left); right = Math.min(right, pr.right); }
+        if (cs.overflowY !== "visible") { top = Math.max(top, pr.top); bottom = Math.min(bottom, pr.bottom); }
+      }
+      return { width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
+    };
     for (const el of allEls()) {
       if (el.closest("svg")) continue;
       const r = el.getBoundingClientRect();
-      if (!bigEnough(r) || !inViewX(r) || hiddenByAncestor(el) || !isVisible(el)) continue;
+      if (!bigEnough(r) || !bigEnough(clippedRect(el)) || !inViewX(r) || hiddenByAncestor(el) || !isVisible(el)) continue;
       if (el.tagName === "IMG") {
         const key = normSrc(el.currentSrc || el.src);
         if (key && !/\.svg$/i.test(key)) {
@@ -470,6 +482,7 @@
     const border = sides.some((s) => parseFloat(cs.getPropertyValue(`border-${s}-width`)) >= 1 && cs.getPropertyValue(`border-${s}-style`) !== "none" && parseAlpha(cs.getPropertyValue(`border-${s}-color`)) > 0);
     return border || (cs.boxShadow && cs.boxShadow !== "none") || (parseAlpha(cs.backgroundColor) > 0.5 && cs.backgroundColor !== effectiveBg(el));
   }
+  const LOADING_MARK = "[aria-busy='true'],[class*='skeleton' i],[class*='Skeleton']";
   function emptySpace(threshold = 160) {
     const out = [];
     const seen = new Set();
@@ -480,7 +493,9 @@
       if (r.height < 200 || r.width < 200 || !isVisible(el) || !inViewX(r) || hiddenByAncestor(el)) continue;
       const cs = getComputedStyle(el);
       if (cs.position === "fixed" || cs.position === "sticky" || /(auto|scroll)/.test(cs.overflowY)) continue;
-      if (el.closest("[aria-busy='true'],[class*='skeleton' i],[class*='Skeleton']")) continue;
+      if (el.closest(LOADING_MARK)) continue;
+      // 안에 로딩 골격이 있는 칸은 데이터가 오기 전 높이를 미리 잡아 둔 것이라 빈 칸이 아니다(내 미션·스탬프 칸, 팬들의 이야기, 모임 인기 글 등).
+      if (el.querySelector(LOADING_MARK)) continue;
       const candidate = isBox(el, cs) || el.matches("section,main > *,[role='region']");
       if (!candidate || bgUrl(cs)) continue;
       const leaves = leafRects(el);

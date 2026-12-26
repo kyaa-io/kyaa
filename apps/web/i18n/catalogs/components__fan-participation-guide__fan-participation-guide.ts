@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "การนำทางหลัก",
     "pt": "Navegação principal",
     "fr": "Navigation principale",
-    ru: "Основная навигация"
-
+    ru: "Основная навигация",
+    "mn": "Үндсэн навигаци"
   },
   "mbe39b4e99415": {
     "ja": "推し",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "คนโปรด",
     "pt": "Favoritos",
     "fr": "Favoris",
-    ru: "Избранное"
-
+    ru: "Избранное",
+    "mn": "Дуртай хүмүүс"
   },
   "m35da26eb5629": {
     "ja": "参加手順",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "ขั้นตอนการเข้าร่วม",
     "pt": "Etapas de participação",
     "fr": "Étapes de participation",
-    ru: "Этапы участия"
-
+    ru: "Этапы участия",
+    "mn": "Оролцох алхамууд"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

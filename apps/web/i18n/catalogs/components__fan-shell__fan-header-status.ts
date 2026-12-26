@@ -12,7 +12,8 @@ const messagesSource = {
     "th": "กิจกรรมแฟนของฉัน",
     "pt": "Minha atividade de fã",
     "fr": "Mon activité de fan",
-    "ru": "Моя фан-активность"
+    "ru": "Моя фан-активность",
+    "mn": "Миний фэн идэвх"
   }
 } as const satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

@@ -8,13 +8,26 @@ import ts from 'typescript';
 const workflow = load(readFileSync('.github/workflows/aws-platform.yml', 'utf8'));
 test('both environments verify exact release CI before changing CloudFormation', () => {
   const steps = workflow.jobs.release.steps;
-  const gate = steps.findIndex(step => step.run?.includes('scripts/aws-release-ci.mjs') && !step.run.includes('--fail-fast-only'));
+  const gates = steps.filter(step => step.run?.includes('scripts/aws-release-ci.mjs') && !step.run.includes('--fail-fast-only'));
   const deploy = steps.findIndex(step => step.run?.includes('scripts/aws-platform-deploy.mjs'));
-  assert.ok(gate >= 0 && gate < deploy);
-  assert.equal(steps[gate].if, undefined);
-  assert.match(steps[gate].run, /jq -r .sourceSha work\/aws-release\/aws-release.json/);
-  assert.equal(steps[gate]['continue-on-error'], undefined);
+  // One gate per environment and exactly one of them runs: promotion where it always was, DEV after the add-only uploads.
+  assert.deepEqual(gates.map(step => step.if), ["env.RELEASE_ENV != 'dev'", "env.RELEASE_ENV == 'dev'"]);
+  assert.equal(gates[0].run, gates[1].run);
+  for (const gate of gates) {
+    assert.ok(steps.indexOf(gate) < deploy);
+    assert.match(gate.run, /jq -r .sourceSha work\/aws-release\/aws-release.json/);
+    assert.equal(gate['continue-on-error'], undefined);
+  }
   assert.equal(workflow.jobs.release['continue-on-error'], undefined);
+  const at = text => steps.findIndex(step => step.run?.includes(text));
+  const [promotion, dev] = gates.map(gate => steps.indexOf(gate));
+  // Promotion order is unchanged: the gate precedes every bucket upload.
+  assert.ok(at('scripts/aws-release.mjs prepare') < promotion && promotion < at('scripts/sync_public_assets.py'));
+  // DEV waits for the other push workflows while the uploads run; workers, CloudFormation and schedules still start only after the gate.
+  assert.ok(at('scripts/sync_next_static.py') < dev);
+  for (const later of ['scripts/aws-release-workers.mjs prepare', 'scripts/aws-platform-deploy.mjs', 'scripts/aws-release-cron.mjs deploy', 'scripts/aws-release-workers.mjs apply']) assert.ok(dev < at(later), later);
+  // Everything DEV now runs before its gate only adds files to a bucket.
+  for (const step of steps.slice(promotion + 1, dev)) assert.ok(/sync_public_assets\.py|check_public_assets\.py|sync_next_static\.py/.test(step.run ?? '') || step.name === 'Recover original worker preparation on retry', step.name);
 });
 test('both environments upload tracked public assets, then strictly check them, before changing CloudFormation', () => {
   const steps = workflow.jobs.release.steps;

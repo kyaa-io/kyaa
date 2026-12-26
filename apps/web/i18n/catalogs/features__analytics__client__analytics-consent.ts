@@ -12,8 +12,9 @@ const messagesSource = {
     "vi": "Thống kê (GA)?",
     "th": "อนุญาตสถิติ (GA)?",
     "pt": "Estatísticas (GA)?",
-    "fr": "Autoriser les stats (GA) ?",
-    "ru": "Статистика (GA)?"
+    "fr": "Statistiques (GA) ?",
+    "ru": "Статистика (GA)?",
+    "mn": "Зочдын статистикийг (GA) зөвшөөрөх үү?"
   },
   "analyticsConsentPolicy": {
     "ja": "プライバシー",
@@ -25,7 +26,8 @@ const messagesSource = {
     "th": "ความเป็นส่วนตัว",
     "pt": "Privacidade",
     "fr": "Vie privée",
-    "ru": "Приватность"
+    "ru": "Приватность",
+    "mn": "Нууцлал"
   },
   "analyticsConsentDecline": {
     "ja": "拒否",
@@ -37,7 +39,8 @@ const messagesSource = {
     "th": "ปฏิเสธ",
     "pt": "Recusar",
     "fr": "Refuser",
-    "ru": "Нет"
+    "ru": "Нет",
+    "mn": "Үгүй"
   },
   "analyticsConsentAllow": {
     "ja": "許可",
@@ -49,7 +52,8 @@ const messagesSource = {
     "th": "อนุญาต",
     "pt": "Permitir",
     "fr": "Autoriser",
-    "ru": "Да"
+    "ru": "Да",
+    "mn": "Тийм"
   },
   "analyticsConsentSettings": {
     "ja": "訪問統計の設定",
@@ -61,7 +65,8 @@ const messagesSource = {
     "th": "ตั้งค่าสถิติการเข้าชม",
     "pt": "Estatísticas de visitas",
     "fr": "Statistiques de visite",
-    "ru": "Статистика посещений"
+    "ru": "Статистика посещений",
+    "mn": "Зочдын статистикийн тохиргоо"
   },
   "analyticsConsentRegion": {
     "ja": "訪問統計の同意",
@@ -73,7 +78,8 @@ const messagesSource = {
     "th": "ความยินยอมสถิติการเข้าชม",
     "pt": "Consentimento de estatísticas",
     "fr": "Consentement aux statistiques",
-    "ru": "Согласие на статистику"
+    "ru": "Согласие на статистику",
+    "mn": "Зочдын статистикийн зөвшөөрөл"
   },
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

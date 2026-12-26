@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "เริ่มต้นกับ kyaa",
     "pt": "Começar no kyaa",
     "fr": "Commencer avec kyaa",
-    ru: "Начните работу с kyaa"
-
+    ru: "Начните работу с kyaa",
+    "mn": "kyaa-г эхлүүлэх"
   },
   "m9bbd915ffa25": {
     "ja": "Google、Apple、またはPrivy Test Accountのメールアドレスでログインしてください。",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบด้วย Google, Apple หรืออีเมล Privy Test Account ของคุณ",
     "pt": "Entre com o Google, a Apple ou o e-mail da sua Privy Test Account.",
     "fr": "Connectez-vous avec Google, Apple ou l’e-mail de votre compte de test Privy.",
-    ru: "Войдите в систему, используя Google , Apple или адрес электронной почты вашей тестовой учетной записи Privy."
-
+    ru: "Войдите в систему, используя Google , Apple или адрес электронной почты вашей тестовой учетной записи Privy.",
+    "mn": "Google, Apple эсвэл Privy туршилтын бүртгэлийн имэйлээр нэвтэрнэ үү."
   },
   "m842d64f75fa5": {
     "ja": "GoogleアカウントまたはPrivy Test Accountのメールアドレスでログインしてください。",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบด้วย Google หรืออีเมล Privy Test Account ของคุณ",
     "pt": "Entre com o Google ou o e-mail da sua Privy Test Account.",
     "fr": "Connectez-vous avec Google ou l’e-mail de votre compte de test Privy.",
-    ru: "Войдите в систему, используя Google или адрес электронной почты вашей тестовой учетной записи Privy."
-
+    ru: "Войдите в систему, используя Google или адрес электронной почты вашей тестовой учетной записи Privy.",
+    "mn": "Google эсвэл Privy туршилтын бүртгэлийн имэйлээр нэвтэрнэ үү."
   },
   "mfad7525856e8": {
     "ja": "GoogleまたはAppleアカウントでログインし、推しとの思い出を記録しましょう。",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบด้วย Google หรือ Apple เพื่อเก็บบันทึกช่วงเวลากับคนโปรดของคุณ",
     "pt": "Entre com o Google ou a Apple para guardar um registro dos momentos com seus favoritos.",
     "fr": "Connectez-vous avec Google ou Apple pour conserver les moments avec vos artistes préférés.",
-    ru: "Войдите в систему под именем Google или Apple , чтобы сохранить записи о любимых моментах."
-
+    ru: "Войдите в систему под именем Google или Apple , чтобы сохранить записи о любимых моментах.",
+    "mn": "Дуртай хүмүүстэйгээ өнгөрүүлсэн мөчүүдээ тэмдэглэхийн тулд Google эсвэл Apple-ээр нэвтэрнэ үү."
   },
   "mfaf03be529aa": {
     "ja": "Googleアカウントでログインし、推しとの思い出を記録しましょう。",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบด้วย Google เพื่อเก็บบันทึกช่วงเวลากับคนโปรดของคุณ",
     "pt": "Entre com o Google para guardar um registro dos momentos com seus favoritos.",
     "fr": "Connectez-vous avec Google pour conserver les moments avec vos artistes préférés.",
-    ru: "Войдите в систему под ником Google чтобы сохранять записи о любимых моментах."
-
+    ru: "Войдите в систему под ником Google чтобы сохранять записи о любимых моментах.",
+    "mn": "Дуртай хүмүүстэйгээ өнгөрүүлсэн мөчүүдээ тэмдэглэхийн тулд Google-ээр нэвтэрнэ үү."
   },
   "mkyaaEmailCodeMail": {
     "ja": "6桁のコードをprivy.ioからメールで送ります。届かないときは迷惑メールも確認してください。",
@@ -77,7 +77,8 @@ const messagesSource = {
     "th": "เราส่งรหัส 6 หลักจาก privy.io ถ้าไม่เห็นให้ดูในกล่องสแปม",
     "pt": "Enviamos um código de 6 dígitos por privy.io. Se não chegar, veja o spam.",
     "fr": "Le code à 6 chiffres vient de privy.io. Sinon, vérifiez vos spams.",
-    "ru": "Код из 6 цифр придёт с privy.io. Если письма нет, проверьте спам."
+    "ru": "Код из 6 цифр придёт с privy.io. Если письма нет, проверьте спам.",
+    "mn": "Бид privy.io-оос 6 оронтой код имэйлээр илгээнэ. Харагдахгүй бол спам хавтсаа шалгана уу."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

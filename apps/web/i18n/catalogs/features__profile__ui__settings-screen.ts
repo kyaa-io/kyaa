@@ -11,8 +11,8 @@ export const messages = {
     "th": "บัญชี",
     "pt": "Conta",
     "fr": "Compte",
-    ru: "Счет"
-
+    ru: "Счет",
+    "mn": "Бүртгэл"
   },
   "m96c0a89b4d0a": {
     "ja": "設定に戻る",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "กลับไปที่การตั้งค่า",
     "pt": "Voltar às configurações",
     "fr": "Retour aux paramètres",
-    ru: "Вернуться в настройки"
-
+    ru: "Вернуться в настройки",
+    "mn": "Тохиргоо руу буцах"
   },
   "m8763f7e0a9f2": {
     "ja": "ログアウト",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "ออกจากระบบ",
     "pt": "Sair",
     "fr": "Se déconnecter",
-    ru: "Выйти"
-
+    ru: "Выйти",
+    "mn": "Гарах"
   },
   "m758bda62aa11": {
     "ja": "ログアウト中…",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "กำลังออกจากระบบ…",
     "pt": "Saindo…",
     "fr": "Déconnexion…",
-    ru: "Выход из системы…"
-
+    ru: "Выход из системы…",
+    "mn": "Гарч байна…"
   },
   "m8a916681ec62": {
     "ja": "ログアウトできませんでした。もう一度お試しください。",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "ออกจากระบบไม่ได้ โปรดลองอีกครั้ง",
     "pt": "Não foi possível sair. Tente novamente.",
     "fr": "Impossible de vous déconnecter. Réessayez.",
-    ru: "Не удалось выйти из системы. Пожалуйста, попробуйте еще раз."
-
+    ru: "Не удалось выйти из системы. Пожалуйста, попробуйте еще раз.",
+    "mn": "Гарч чадсангүй. Дахин оролдоно уу."
   },
   "mbad22f5a1a0b": {
     "ja": "ホーム",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "หน้าหลัก",
     "pt": "Início",
     "fr": "Accueil",
-    ru: "Главная"
-
+    ru: "Главная",
+    "mn": "Нүүр"
   },
   "m261b34eb8339": {
     "ja": "設定",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "การตั้งค่า",
     "pt": "Configurações",
     "fr": "Paramètres",
-    ru: "Настройки"
-
+    ru: "Настройки",
+    "mn": "Тохиргоо"
   },
   "mc7fba50a9917": {
     "ja": "プロフィール",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "โปรไฟล์",
     "pt": "Perfil",
     "fr": "Profil",
-    ru: "Профиль"
-
+    ru: "Профиль",
+    "mn": "Профайл"
   },
   "m0b89ab7abb98": {
     "ja": "表示名",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "ชื่อที่แสดง",
     "pt": "Nome de exibição",
     "fr": "Nom d’affichage",
-    ru: "Отображаемое имя"
-
+    ru: "Отображаемое имя",
+    "mn": "Харагдах нэр"
   },
   "m9cb82aa6061a": {
     "ja": "変更",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "เปลี่ยน",
     "pt": "Alterar",
     "fr": "Modifier",
-    ru: "Изменять"
-
+    ru: "Изменять",
+    "mn": "Солих"
   },
   "m570b0f115075": {
     "ja": "保存",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "บันทึก",
     "pt": "Salvar",
     "fr": "Enregistrer",
-    ru: "Сохранить"
-
+    ru: "Сохранить",
+    "mn": "Хадгалах"
   },
   "m074cf81ab408": {
     "ja": "保存中…",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "กำลังบันทึก…",
     "pt": "Salvando…",
     "fr": "Enregistrement…",
-    ru: "Сохранение…"
-
+    ru: "Сохранение…",
+    "mn": "Хадгалж байна…"
   },
   "m135463f232a4": {
     "ja": "キャンセル",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "ยกเลิก",
     "pt": "Cancelar",
     "fr": "Annuler",
-    ru: "Отмена"
-
+    ru: "Отмена",
+    "mn": "Цуцлах"
   },
   "m49802171f1bd": {
     "ja": "言語",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "ภาษา",
     "pt": "Idioma",
     "fr": "Langue",
-    ru: "Язык"
-
+    ru: "Язык",
+    "mn": "Хэл"
   },
   "m5c5dc0a0a093": {
     "ja": "通知",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "การแจ้งเตือน",
     "pt": "Notificações",
     "fr": "Notifications",
-    ru: "Уведомления"
-
+    ru: "Уведомления",
+    "mn": "Мэдэгдэл"
   },
   "m7b9ebb7c1094": {
     "ja": "接続と配信チャンネル",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "การเชื่อมต่อและช่องทางรับ",
     "pt": "Conexões e canais de entrega",
     "fr": "Connexions et canaux de réception",
-    ru: "Связи и каналы доставки"
-
+    ru: "Связи и каналы доставки",
+    "mn": "Холболт ба хүргэлтийн суваг"
   },
   "mdbcc9163726d": {
     "ja": "Google · ログイン時に認証済み（読み取り専用）",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "Google · ยืนยันเมื่อลงชื่อเข้าใช้ (อ่านอย่างเดียว)",
     "pt": "Google · verificado no login (somente leitura)",
     "fr": "Google · vérifié à la connexion (lecture seule)",
-    ru: "Google · проверено при входе в систему (только для чтения)"
-
+    ru: "Google · проверено при входе в систему (только для чтения)",
+    "mn": "Google · нэвтрэхэд баталгаажсан (зөвхөн унших)"
   },
   "m7e969d218a0a": {
     "ja": "Kakaoに接続",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "เชื่อมต่อ Kakao",
     "pt": "Conectar o Kakao",
     "fr": "Connecter Kakao",
-    ru: "Подключиться к Kakao"
-
+    ru: "Подключиться к Kakao",
+    "mn": "Kakao холбох"
   },
   "me75884210c9b": {
     "ja": "Kakaoとの接続を解除",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "ยกเลิกการเชื่อมต่อ Kakao",
     "pt": "Desconectar o Kakao",
     "fr": "Déconnecter Kakao",
-    ru: "Отключите Kakao"
-
+    ru: "Отключите Kakao",
+    "mn": "Kakao салгах"
   },
   "m49d9ed0cac29": {
     "ja": "Kakaoに接続中…",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "กำลังเชื่อมต่อ Kakao…",
     "pt": "Conectando o Kakao…",
     "fr": "Connexion à Kakao…",
-    ru: "Подключение Kakao…"
-
+    ru: "Подключение Kakao…",
+    "mn": "Kakao-г холбож байна…"
   },
   "m7db6fee2775f": {
     "ja": "Kakaoとの接続を解除中…",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "กำลังยกเลิกการเชื่อมต่อ Kakao…",
     "pt": "Desconectando o Kakao…",
     "fr": "Déconnexion de Kakao…",
-    ru: "Отключение Kakao…"
-
+    ru: "Отключение Kakao…",
+    "mn": "Kakao-г салгаж байна…"
   },
   "m29bbe37b4f1d": {
     "ja": "通知設定を保存中…",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "กำลังบันทึกการตั้งค่าการแจ้งเตือน…",
     "pt": "Salvando as configurações de notificação…",
     "fr": "Enregistrement des paramètres de notification…",
-    ru: "Сохранение настроек уведомлений…"
-
+    ru: "Сохранение настроек уведомлений…",
+    "mn": "Мэдэгдлийн тохиргоог хадгалж байна…"
   },
   "mf1c0776cdb11": {
     "ja": "配信チャンネルを保存中…",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "กำลังบันทึกช่องทางรับ…",
     "pt": "Salvando os canais de entrega…",
     "fr": "Enregistrement des canaux de réception…",
-    ru: "Сохранение каналов доставки…"
-
+    ru: "Сохранение каналов доставки…",
+    "mn": "Хүргэлтийн сувгийг хадгалж байна…"
   },
   "m0930f5d46029": {
     "ja": "メール配信",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "รับทางอีเมล",
     "pt": "Entrega por e-mail",
     "fr": "Réception par e-mail",
-    ru: "Доставка электронной почты"
-
+    ru: "Доставка электронной почты",
+    "mn": "Имэйлээр хүргэх"
   },
   "m063a599d995d": {
     "ja": "Kakao配信",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "รับทาง Kakao",
     "pt": "Entrega pelo Kakao",
     "fr": "Réception par Kakao",
-    ru: "Доставка Kakao"
-
+    ru: "Доставка Kakao",
+    "mn": "Kakao-оор хүргэх"
   },
   "ma7d07d5e90ea": {
     "ja": "接続後に宛先を確認してください。",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "ยืนยันปลายทางหลังเชื่อมต่อ",
     "pt": "Verifique um destino após a conexão.",
     "fr": "Vérifiez un destinataire après la connexion.",
-    ru: "После подключения подтвердите пункт назначения."
-
+    ru: "После подключения подтвердите пункт назначения.",
+    "mn": "Холбосны дараа хүлээн авах хаягаа баталгаажуулна уу."
   },
   "mcf7f14643b2c": {
     "ja": "Kakaoサービス通知",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "การแจ้งเตือนบริการ Kakao",
     "pt": "Notificações de serviço do Kakao",
     "fr": "Notifications de service Kakao",
-    ru: "Уведомления сервиса Kakao"
-
+    ru: "Уведомления сервиса Kakao",
+    "mn": "Kakao үйлчилгээний мэдэгдэл"
   },
   "m85457e2cc797": {
     "ja": "このKakaoアカウントの電話番号でサービス通知を受け取ることに同意します。",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "ฉันยินยอมรับการแจ้งเตือนบริการที่หมายเลขโทรศัพท์ของบัญชี Kakao นี้",
     "pt": "Concordo em receber notificações de serviço no número de telefone desta conta Kakao.",
     "fr": "J’accepte de recevoir les notifications de service au numéro de téléphone associé à ce compte Kakao.",
-    ru: "Я согласен получать уведомления о сервисных событиях на номер телефона, указанный в этом аккаунте Kakao."
-
+    ru: "Я согласен получать уведомления о сервисных событиях на номер телефона, указанный в этом аккаунте Kakao.",
+    "mn": "Энэ Kakao бүртгэлийн утасны дугаарт үйлчилгээний мэдэгдэл хүлээн авахыг зөвшөөрч байна."
   },
   "m7bc099ffe1df": {
     "ja": "Kakaoで電話番号を確認",
@@ -375,8 +375,8 @@ export const messages = {
     "th": "ยืนยันหมายเลขโทรศัพท์กับ Kakao",
     "pt": "Confirmar o número de telefone com o Kakao",
     "fr": "Confirmer le numéro de téléphone avec Kakao",
-    ru: "Подтвердите номер телефона в Kakao."
-
+    ru: "Подтвердите номер телефона в Kakao.",
+    "mn": "Утасны дугаарыг Kakao-оор баталгаажуулах"
   },
   "m70d80d33b764": {
     "ja": "Kakaoを開いています…",
@@ -388,8 +388,8 @@ export const messages = {
     "th": "กำลังเปิด Kakao…",
     "pt": "Abrindo o Kakao…",
     "fr": "Ouverture de Kakao…",
-    ru: "Открытие Kakao…"
-
+    ru: "Открытие Kakao…",
+    "mn": "Kakao-г нээж байна…"
   },
   "md2c031c3792b": {
     "ja": "Kakaoで確認された番号",
@@ -401,8 +401,8 @@ export const messages = {
     "th": "หมายเลขที่ Kakao ยืนยัน",
     "pt": "Número confirmado pelo Kakao",
     "fr": "Numéro confirmé par Kakao",
-    ru: "Номер подтвержден компанией Kakao."
-
+    ru: "Номер подтвержден компанией Kakao.",
+    "mn": "Дугаарыг Kakao баталгаажуулсан"
   },
   "mfcc55fef00aa": {
     "ja": "上記の番号でサービス通知を受け取ることに同意します。",
@@ -414,8 +414,8 @@ export const messages = {
     "th": "ฉันยินยอมรับการแจ้งเตือนบริการที่หมายเลขด้านบน",
     "pt": "Concordo em receber notificações de serviço no número acima.",
     "fr": "J’accepte de recevoir les notifications de service au numéro ci-dessus.",
-    ru: "Я согласен получать уведомления о ходе выполнения сервисных работ по указанному выше номеру телефона."
-
+    ru: "Я согласен получать уведомления о ходе выполнения сервисных работ по указанному выше номеру телефона.",
+    "mn": "Дээрх дугаарт үйлчилгээний мэдэгдэл хүлээн авахыг зөвшөөрч байна."
   },
   "m9d9150f0fef5": {
     "ja": "この番号を使用",
@@ -427,8 +427,8 @@ export const messages = {
     "th": "ใช้หมายเลขนี้",
     "pt": "Usar este número",
     "fr": "Utiliser ce numéro",
-    ru: "Используйте этот номер"
-
+    ru: "Используйте этот номер",
+    "mn": "Энэ дугаарыг ашиглах"
   },
   "m3d0d085be27c": {
     "ja": "登録中…",
@@ -440,8 +440,8 @@ export const messages = {
     "th": "กำลังลงทะเบียน…",
     "pt": "Registrando…",
     "fr": "Enregistrement…",
-    ru: "Регистрация…"
-
+    ru: "Регистрация…",
+    "mn": "Бүртгэж байна…"
   },
   "m2192406b70a7": {
     "ja": "登録をキャンセル",
@@ -453,8 +453,8 @@ export const messages = {
     "th": "ยกเลิกการลงทะเบียน",
     "pt": "Cancelar registro",
     "fr": "Annuler l’enregistrement",
-    ru: "Отменить регистрацию"
-
+    ru: "Отменить регистрацию",
+    "mn": "Бүртгэлийг цуцлах"
   },
   "m669a0179df30": {
     "ja": "キャンセル中…",
@@ -466,8 +466,8 @@ export const messages = {
     "th": "กำลังยกเลิก…",
     "pt": "Cancelando…",
     "fr": "Annulation…",
-    ru: "Отмена…"
-
+    ru: "Отмена…",
+    "mn": "Цуцалж байна…"
   },
   "m86ca9a57b1a8": {
     "ja": "続行するには同意項目を確認してください。",
@@ -479,8 +479,8 @@ export const messages = {
     "th": "ยืนยันรายการยินยอมเพื่อดำเนินการต่อ",
     "pt": "Confirme o item de consentimento para continuar.",
     "fr": "Confirmez l’élément de consentement pour continuer.",
-    ru: "Подтвердите согласие, чтобы продолжить."
-
+    ru: "Подтвердите согласие, чтобы продолжить.",
+    "mn": "Үргэлжлүүлэхийн тулд зөвшөөрлийн сонголтыг баталгаажуулна уу."
   },
   "mae960a5d1279": {
     "ja": "LIVE開始リマインダー",
@@ -492,8 +492,8 @@ export const messages = {
     "th": "เตือนเมื่อ LIVE เริ่ม",
     "pt": "Lembretes de início da LIVE",
     "fr": "Rappels de début de LIVE",
-    ru: "LIVE напоминания о начале"
-
+    ru: "LIVE напоминания о начале",
+    "mn": "LIVE эхлэх сануулга"
   },
   "m6b0841295ef6": {
     "ja": "アンケートリマインダー",
@@ -505,8 +505,8 @@ export const messages = {
     "th": "เตือนแบบสำรวจ",
     "pt": "Lembretes de pesquisas",
     "fr": "Rappels de sondage",
-    ru: "Напоминания об опросе"
-
+    ru: "Напоминания об опросе",
+    "mn": "Судалгааны сануулга"
   },
   "m4659331db850": {
     "ja": "特典のお知らせ",
@@ -518,8 +518,8 @@ export const messages = {
     "th": "แจ้งเตือนสิทธิประโยชน์",
     "pt": "Alertas de benefícios",
     "fr": "Alertes d’avantages",
-    ru: "Уведомления о выплатах пособий"
-
+    ru: "Уведомления о выплатах пособий",
+    "mn": "Урамшууллын мэдэгдэл"
   },
   "m8b002868e983": {
     "ja": "ブラウザ通知を接続",
@@ -531,8 +531,8 @@ export const messages = {
     "th": "เชื่อมต่อการแจ้งเตือนเบราว์เซอร์",
     "pt": "Conectar notificações do navegador",
     "fr": "Connecter les notifications du navigateur",
-    ru: "Подключить уведомления браузера"
-
+    ru: "Подключить уведомления браузера",
+    "mn": "Хөтчийн мэдэгдлийг холбох"
   },
   "m4389fa70b5c5": {
     "ja": "このブラウザを接続",
@@ -544,8 +544,8 @@ export const messages = {
     "th": "เชื่อมต่อเบราว์เซอร์นี้",
     "pt": "Conectar este navegador",
     "fr": "Connecter ce navigateur",
-    ru: "Подключите этот браузер"
-
+    ru: "Подключите этот браузер",
+    "mn": "Энэ хөтчийг холбох"
   },
   "mb1e007be62b1": {
     "ja": "このブラウザの権限",
@@ -557,8 +557,8 @@ export const messages = {
     "th": "สิทธิ์ของเบราว์เซอร์นี้",
     "pt": "Permissão deste navegador",
     "fr": "Autorisation de ce navigateur",
-    ru: "Разрешение этого браузера"
-
+    ru: "Разрешение этого браузера",
+    "mn": "Энэ хөтчийн зөвшөөрөл"
   },
   "mda6f1be2db64": {
     "ja": "ブラウザの状態を確認中",
@@ -570,8 +570,8 @@ export const messages = {
     "th": "กำลังตรวจสอบสถานะเบราว์เซอร์",
     "pt": "Verificando o status do navegador",
     "fr": "Vérification de l’état du navigateur",
-    ru: "Проверка состояния браузера"
-
+    ru: "Проверка состояния браузера",
+    "mn": "Хөтчийн төлвийг шалгаж байна"
   },
   "m19f2c84d9058": {
     "ja": "通知の許可はまだ求められていません。",
@@ -583,8 +583,8 @@ export const messages = {
     "th": "ยังไม่ได้ขอสิทธิ์การแจ้งเตือน",
     "pt": "A permissão de notificação ainda não foi solicitada.",
     "fr": "L’autorisation de notification n’a pas encore été demandée.",
-    ru: "Запрос на разрешение на уведомление пока не запрашивался."
-
+    ru: "Запрос на разрешение на уведомление пока не запрашивался.",
+    "mn": "Мэдэгдлийн зөвшөөрөл хараахан хүсээгүй байна."
   },
   "mcb44ab83aaeb": {
     "ja": "通知が許可されています。",
@@ -596,8 +596,8 @@ export const messages = {
     "th": "อนุญาตการแจ้งเตือนแล้ว",
     "pt": "A permissão de notificação está concedida.",
     "fr": "L’autorisation de notification est accordée.",
-    ru: "Разрешение на уведомление разрешено."
-
+    ru: "Разрешение на уведомление разрешено.",
+    "mn": "Мэдэгдлийн зөвшөөрөл олгогдсон."
   },
   "mf97d5e447836": {
     "ja": "ブラウザの設定で通知を許可してください。",
@@ -609,8 +609,8 @@ export const messages = {
     "th": "อนุญาตการแจ้งเตือนในการตั้งค่าเบราว์เซอร์",
     "pt": "Permita notificações nas configurações do navegador.",
     "fr": "Autorisez les notifications dans les paramètres du navigateur.",
-    ru: "Разрешите уведомления в настройках вашего браузера."
-
+    ru: "Разрешите уведомления в настройках вашего браузера.",
+    "mn": "Хөтчийнхөө тохиргооноос мэдэгдлийг зөвшөөрнө үү."
   },
   "mf3d461e3f6ef": {
     "ja": "このブラウザはプッシュ通知に対応していません。",
@@ -622,8 +622,8 @@ export const messages = {
     "th": "เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือนแบบพุช",
     "pt": "Este navegador não é compatível com notificações push.",
     "fr": "Les notifications push ne sont pas prises en charge par ce navigateur.",
-    ru: "В этом браузере push-уведомления не поддерживаются."
-
+    ru: "В этом браузере push-уведомления не поддерживаются.",
+    "mn": "Энэ хөтөч push мэдэгдлийг дэмждэггүй."
   },
   "m3a65550b1786": {
     "ja": "ブラウザ通知には安全なHTTPS接続が必要です。",
@@ -635,8 +635,8 @@ export const messages = {
     "th": "การแจ้งเตือนเบราว์เซอร์ต้องใช้การเชื่อมต่อ HTTPS ที่ปลอดภัย",
     "pt": "As notificações do navegador exigem uma conexão HTTPS segura.",
     "fr": "Les notifications du navigateur nécessitent une connexion HTTPS sécurisée.",
-    ru: "Для работы уведомлений в браузере требуется защищенное HTTPS-соединение."
-
+    ru: "Для работы уведомлений в браузере требуется защищенное HTTPS-соединение.",
+    "mn": "Хөтчийн мэдэгдэлд найдвартай HTTPS холболт шаардлагатай."
   },
   "m799f960eeb71": {
     "ja": "ブラウザ通知を接続中です。",
@@ -648,8 +648,8 @@ export const messages = {
     "th": "กำลังเชื่อมต่อการแจ้งเตือนเบราว์เซอร์",
     "pt": "Conectando as notificações do navegador.",
     "fr": "Connexion des notifications du navigateur.",
-    ru: "Подключение уведомлений браузера."
-
+    ru: "Подключение уведомлений браузера.",
+    "mn": "Хөтчийн мэдэгдлийг холбож байна."
   },
   "mcecc57fdf667": {
     "ja": "ブラウザ通知を接続できませんでした。もう一度お試しください。",
@@ -661,8 +661,8 @@ export const messages = {
     "th": "เชื่อมต่อการแจ้งเตือนเบราว์เซอร์ไม่ได้ โปรดลองอีกครั้ง",
     "pt": "Não foi possível conectar as notificações do navegador. Tente novamente.",
     "fr": "Impossible de connecter les notifications du navigateur. Réessayez.",
-    ru: "Не удалось подключить уведомления браузера. Попробуйте еще раз."
-
+    ru: "Не удалось подключить уведомления браузера. Попробуйте еще раз.",
+    "mn": "Хөтчийн мэдэгдлийг холбож чадсангүй. Дахин оролдоно уу."
   },
   "m80267ed2fd3d": {
     "ja": "アカウントの通知接続",
@@ -674,8 +674,8 @@ export const messages = {
     "th": "การเชื่อมต่อการแจ้งเตือนบัญชี",
     "pt": "Conexão de notificações da conta",
     "fr": "Connexion des notifications du compte",
-    ru: "Подключение уведомлений об учетной записи"
-
+    ru: "Подключение уведомлений об учетной записи",
+    "mn": "Бүртгэлийн мэдэгдлийн холболт"
   },
   "m3eed0bed3a92": {
     "ja": "アカウントに登録済みのブラウザ通知があります。",
@@ -687,8 +687,8 @@ export const messages = {
     "th": "บัญชีมีการแจ้งเตือนเบราว์เซอร์ที่ลงทะเบียนแล้ว",
     "pt": "Sua conta tem uma notificação de navegador registrada.",
     "fr": "Votre compte possède une notification de navigateur enregistrée.",
-    ru: "В вашем аккаунте есть зарегистрированное уведомление в браузере."
-
+    ru: "В вашем аккаунте есть зарегистрированное уведомление в браузере.",
+    "mn": "Таны бүртгэлд хөтчийн мэдэгдэл бүртгэлтэй байна."
   },
   "ma3e2c0bc840f": {
     "ja": "アカウントに登録済みのブラウザ通知はありません。",
@@ -700,8 +700,8 @@ export const messages = {
     "th": "บัญชีไม่มีการแจ้งเตือนเบราว์เซอร์ที่ลงทะเบียน",
     "pt": "Sua conta não tem nenhuma notificação de navegador registrada.",
     "fr": "Votre compte ne possède aucune notification de navigateur enregistrée.",
-    ru: "В вашем аккаунте отсутствуют зарегистрированные уведомления браузера."
-
+    ru: "В вашем аккаунте отсутствуют зарегистрированные уведомления браузера.",
+    "mn": "Таны бүртгэлд хөтчийн мэдэгдэл бүртгэлгүй байна."
   },
   "m0d42fa0921ee": {
     "ja": "発行先アカウント",
@@ -713,8 +713,8 @@ export const messages = {
     "th": "บัญชีที่ใช้รับ",
     "pt": "Conta de emissão",
     "fr": "Compte d’émission",
-    ru: "Счет эмиссии"
-
+    ru: "Счет эмиссии",
+    "mn": "Олгох бүртгэл"
   },
   "m57a088d81a8e": {
     "ja": "発行先アカウントを準備中",
@@ -726,8 +726,8 @@ export const messages = {
     "th": "กำลังเตรียมบัญชีที่ใช้รับ",
     "pt": "Sua conta de emissão está sendo preparada",
     "fr": "Votre compte d’émission est en cours de préparation",
-    ru: "Ваш выпускной счет готовится к открытию."
-
+    ru: "Ваш выпускной счет готовится к открытию.",
+    "mn": "Таны олгох бүртгэлийг бэлтгэж байна"
   },
   "m76dbd917d816": {
     "ja": "アプリをインストール",
@@ -739,8 +739,8 @@ export const messages = {
     "th": "ติดตั้งแอป",
     "pt": "Instalar aplicativo",
     "fr": "Installer l’application",
-    ru: "Установите приложение"
-
+    ru: "Установите приложение",
+    "mn": "Апп суулгах"
   },
   "mf7724c014fed": {
     "ja": "kyaaをインストール",
@@ -752,8 +752,8 @@ export const messages = {
     "th": "ติดตั้ง kyaa",
     "pt": "Instalar a kyaa",
     "fr": "Installer kyaa",
-    ru: "Установите kyaa"
-
+    ru: "Установите kyaa",
+    "mn": "kyaa суулгах"
   },
   "m62549f14759c": {
     "ja": "インストール可能か確認中です。",
@@ -765,8 +765,8 @@ export const messages = {
     "th": "กำลังตรวจสอบว่าสามารถติดตั้งได้หรือไม่",
     "pt": "Verificando a disponibilidade de instalação.",
     "fr": "Vérification de la disponibilité de l’installation.",
-    ru: "Проверка доступности установки."
-
+    ru: "Проверка доступности установки.",
+    "mn": "Суулгах боломжийг шалгаж байна."
   },
   "m5bf6071fbab4": {
     "ja": "インストールを待っています…",
@@ -778,8 +778,8 @@ export const messages = {
     "th": "กำลังรอการติดตั้ง…",
     "pt": "Aguardando a instalação…",
     "fr": "En attente de l’installation…",
-    ru: "Ожидание установки…"
-
+    ru: "Ожидание установки…",
+    "mn": "Суулгахыг хүлээж байна…"
   },
   "m5bf28ff49ef0": {
     "ja": "このデバイスにインストール済み",
@@ -791,8 +791,8 @@ export const messages = {
     "th": "ติดตั้งในอุปกรณ์นี้แล้ว",
     "pt": "Instalado neste dispositivo",
     "fr": "Installée sur cet appareil",
-    ru: "Установлено на этом устройстве"
-
+    ru: "Установлено на этом устройстве",
+    "mn": "Энэ төхөөрөмжид суулгасан"
   },
   "m6ad26c70517a": {
     "ja": "ブラウザの「ホーム画面に追加」メニューを使用してください。",
@@ -804,8 +804,8 @@ export const messages = {
     "th": "ใช้เมนูเพิ่มไปยังหน้าจอหลักของเบราว์เซอร์",
     "pt": "Use a opção Adicionar à tela inicial no menu do navegador.",
     "fr": "Utilisez l’option Ajouter à l’écran d’accueil du menu de votre navigateur.",
-    ru: "Воспользуйтесь меню «Добавить на главный экран» в вашем браузере."
-
+    ru: "Воспользуйтесь меню «Добавить на главный экран» в вашем браузере.",
+    "mn": "Хөтчийнхөө \"Нүүр дэлгэцэнд нэмэх\" цэсийг ашиглана уу."
   },
   "md8796e8a8236": {
     "ja": "インストール画面を開けませんでした。ブラウザのメニューを使用してください。",
@@ -817,8 +817,8 @@ export const messages = {
     "th": "เปิดคำขอติดตั้งไม่ได้ โปรดใช้เมนูเบราว์เซอร์",
     "pt": "Não foi possível abrir a solicitação de instalação. Use o menu do navegador.",
     "fr": "Impossible d’ouvrir la demande d’installation. Utilisez le menu de votre navigateur.",
-    ru: "Нам не удалось открыть запрос на установку. Воспользуйтесь меню вашего браузера."
-
+    ru: "Нам не удалось открыть запрос на установку. Воспользуйтесь меню вашего браузера.",
+    "mn": "Суулгах хүсэлтийг нээж чадсангүй. Хөтчийнхөө цэсийг ашиглана уу."
   },
   "ma5d034f65725": {
     "ja": "設定を読み込み中",
@@ -830,8 +830,8 @@ export const messages = {
     "th": "กำลังโหลดการตั้งค่า",
     "pt": "Carregando configurações",
     "fr": "Chargement des paramètres",
-    ru: "Загрузка настроек"
-
+    ru: "Загрузка настроек",
+    "mn": "Тохиргоог ачаалж байна"
   },
   "m144f0d8f2e11": {
     "ja": "設定を読み込めませんでした。もう一度お試しください。",
@@ -843,8 +843,8 @@ export const messages = {
     "th": "โหลดการตั้งค่าไม่ได้ โปรดลองอีกครั้ง",
     "pt": "Não foi possível carregar suas configurações. Tente novamente.",
     "fr": "Impossible de charger vos paramètres. Réessayez.",
-    ru: "Не удалось загрузить ваши настройки. Попробуйте еще раз."
-
+    ru: "Не удалось загрузить ваши настройки. Попробуйте еще раз.",
+    "mn": "Таны тохиргоог ачаалж чадсангүй. Дахин оролдоно уу."
   },
   "mca2ea0d49fe3": {
     "ja": "もう一度試す",
@@ -856,8 +856,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m73f08b37c095": {
     "ja": "先にプロフィールを完成してください。",
@@ -869,8 +869,8 @@ export const messages = {
     "th": "โปรดตั้งค่าโปรไฟล์ให้เสร็จก่อน",
     "pt": "Conclua seu perfil primeiro.",
     "fr": "Terminez d’abord votre profil.",
-    ru: "Сначала заполните свой профиль."
-
+    ru: "Сначала заполните свой профиль.",
+    "mn": "Эхлээд профайлаа гүйцээнэ үү."
   },
   "me01e6582ce64": {
     "ja": "kyaaで使用する表示名を決めると、設定に進めます。",
@@ -882,8 +882,8 @@ export const messages = {
     "th": "เลือกชื่อที่จะแสดงบน kyaa เพื่อดำเนินการต่อไปยังการตั้งค่า",
     "pt": "Escolha o nome de exibição que usará na kyaa para continuar até Configurações.",
     "fr": "Choisissez le nom d’affichage que vous utiliserez sur kyaa pour accéder aux Paramètres.",
-    ru: "Выберите отображаемое имя, которое вы будете использовать для kyaa, чтобы перейти к настройкам."
-
+    ru: "Выберите отображаемое имя, которое вы будете использовать для kyaa, чтобы перейти к настройкам.",
+    "mn": "Тохиргоо руу үргэлжлүүлэхийн тулд kyaa дээр ашиглах харагдах нэрээ сонгоно уу."
   },
   "m5ceca38f6077": {
     "ja": "プロフィールを設定",
@@ -895,8 +895,8 @@ export const messages = {
     "th": "ตั้งค่าโปรไฟล์",
     "pt": "Configurar perfil",
     "fr": "Configurer le profil",
-    ru: "Настройка профиля"
-
+    ru: "Настройка профиля",
+    "mn": "Профайл тохируулах"
   },
   "md358ed05cd07": {
     "ja": "設定を利用するにはログインしてください。",
@@ -908,8 +908,8 @@ export const messages = {
     "th": "ลงชื่อเข้าใช้เพื่อใช้การตั้งค่า",
     "pt": "Entre para usar as Configurações.",
     "fr": "Connectez-vous pour utiliser les Paramètres.",
-    ru: "Для использования настроек войдите в систему."
-
+    ru: "Для использования настроек войдите в систему.",
+    "mn": "Тохиргоог ашиглахын тулд нэвтэрнэ үү."
   },
   "md4684c70b3a5": {
     "ja": "この表示名は使用されています。別の名前をお試しください。",
@@ -921,8 +921,8 @@ export const messages = {
     "th": "ชื่อที่แสดงนี้มีผู้ใช้แล้ว ลองชื่ออื่น",
     "pt": "Este nome de exibição já está em uso. Tente outro.",
     "fr": "Ce nom d’affichage est déjà utilisé. Essayez-en un autre.",
-    ru: "Это имя пользователя уже занято. Попробуйте другое."
-
+    ru: "Это имя пользователя уже занято. Попробуйте другое.",
+    "mn": "Энэ харагдах нэр аль хэдийн авагдсан. Өөр нэр оролдоно уу."
   },
   "m11ec949bb256": {
     "ja": "この表示名には使用できない語句が含まれています。別の名前をお試しください。",
@@ -934,8 +934,8 @@ export const messages = {
     "th": "ชื่อที่แสดงนี้มีคำที่จำกัด โปรดลองชื่ออื่น",
     "pt": "Este nome de exibição contém um termo restrito. Tente outro.",
     "fr": "Ce nom d’affichage contient un terme interdit. Essayez-en un autre.",
-    ru: "Это отображаемое имя содержит запрещенный термин. Попробуйте другое."
-
+    ru: "Это отображаемое имя содержит запрещенный термин. Попробуйте другое.",
+    "mn": "Энэ харагдах нэрэнд хориотой үг байна. Өөр нэр оролдоно уу."
   },
   "m599a42c83c4a": {
     "ja": "ニックネームの長さと文字を確認してください。",
@@ -947,8 +947,8 @@ export const messages = {
     "th": "ตรวจสอบความยาวและอักขระของชื่อเล่น",
     "pt": "Confira o tamanho e os caracteres do nome de exibição.",
     "fr": "Vérifiez la longueur et les caractères du nom d’affichage.",
-    ru: "Проверьте длину и количество символов в нике."
-
+    ru: "Проверьте длину и количество символов в нике.",
+    "mn": "Хоч нэрийн урт болон тэмдэгтүүдийг шалгана уу."
   },
   "mcc34d22bc52b": {
     "ja": "変更を保存しました。",
@@ -960,8 +960,8 @@ export const messages = {
     "th": "บันทึกการเปลี่ยนแปลงแล้ว",
     "pt": "Suas alterações foram salvas.",
     "fr": "Vos modifications ont été enregistrées.",
-    ru: "Ваши изменения сохранены."
-
+    ru: "Ваши изменения сохранены.",
+    "mn": "Таны өөрчлөлт хадгалагдлаа."
   },
   "m0b46bbc6c7cc": {
     "ja": "表示名を更新しました。",
@@ -973,8 +973,8 @@ export const messages = {
     "th": "อัปเดตชื่อที่แสดงแล้ว",
     "pt": "Nome de exibição atualizado.",
     "fr": "Nom d’affichage mis à jour.",
-    ru: "Отображаемое имя обновлено."
-
+    ru: "Отображаемое имя обновлено.",
+    "mn": "Харагдах нэр шинэчлэгдлээ."
   },
   "m2f6f0378046d": {
     "ja": "保存できませんでした。もう一度お試しください。",
@@ -986,8 +986,8 @@ export const messages = {
     "th": "บันทึกไม่ได้ โปรดลองอีกครั้ง",
     "pt": "Não foi possível salvar. Tente novamente.",
     "fr": "Impossible d’enregistrer. Réessayez.",
-    ru: "Нам не удалось это сохранить. Попробуйте ещё раз."
-
+    ru: "Нам не удалось это сохранить. Попробуйте ещё раз.",
+    "mn": "Хадгалж чадсангүй. Дахин оролдоно уу."
   },
   "m7c538d007755": {
     "ja": "ネットワーク",
@@ -999,7 +999,7 @@ export const messages = {
     "th": "เครือข่าย",
     "pt": "Rede",
     "fr": "Réseau",
-    ru: "Сеть"
-
+    ru: "Сеть",
+    "mn": "Сүлжээ"
   }
 } satisfies Record<string, TranslatedMessage>;

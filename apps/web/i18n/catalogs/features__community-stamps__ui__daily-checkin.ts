@@ -11,8 +11,8 @@ export const messages = {
     "th": "เช็กอินวันนี้",
     "pt": "Check-in de hoje",
     "fr": "Visite du jour",
-    ru: "Сегодняшняя регистрация"
-
+    ru: "Сегодняшняя регистрация",
+    "mn": "Өнөөдрийн ирц"
   },
   "m1712f68ea709": {
     "ja": "出席を確認中です。",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "กำลังตรวจสอบการเช็กอิน",
     "pt": "Verificando sua presença.",
     "fr": "Vérification de votre présence.",
-    ru: "Проверка вашей посещаемости."
-
+    ru: "Проверка вашей посещаемости.",
+    "mn": "Таны ирцийг шалгаж байна."
   },
   "mfb55da6210ea": {
     "ja": "チェックイン記録を読み込めませんでした。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "โหลดการเช็กอินไม่ได้",
     "pt": "Não foi possível carregar seus check-ins.",
     "fr": "Impossible de charger vos visites.",
-    ru: "Нам не удалось загрузить ваши отметки о посещении."
-
+    ru: "Нам не удалось загрузить ваши отметки о посещении.",
+    "mn": "Таны ирцийг ачаалж чадсангүй."
   },
   "m498d300c7d14": {
     "ja": "もう一度試す",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "mc2c7e20f07af": {
     "ja": "ログインしてチェックイン",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อเช็กอิน",
     "pt": "Entre para fazer check-in",
     "fr": "Connectez-vous pour enregistrer votre visite",
-    ru: "Войдите в систему, чтобы зарегистрироваться."
-
+    ru: "Войдите в систему, чтобы зарегистрироваться.",
+    "mn": "Ирц бүртгүүлэхийн тулд нэвтрэх"
   },
   "m0cee79a5453a": {
     "ja": "今日チェックインする",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "เช็กอินวันนี้",
     "pt": "Fazer check-in hoje",
     "fr": "Enregistrer ma visite du jour",
-    ru: "Заселяйтесь сегодня!"
-
+    ru: "Заселяйтесь сегодня!",
+    "mn": "Өнөөдөр ирц бүртгүүлэх"
   },
   "m01ff6d51a8b9": {
     "ja": "チェックイン中…",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "กำลังเช็กอิน…",
     "pt": "Registrando check-in…",
     "fr": "Enregistrement de la visite…",
-    ru: "Регистрация…"
-
+    ru: "Регистрация…",
+    "mn": "Ирц бүртгэж байна…"
   },
   "m586444eea398": {
     "ja": "本日のチェックイン完了",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "เช็กอินวันนี้แล้ว",
     "pt": "Check-in de hoje feito",
     "fr": "Visite du jour enregistrée",
-    ru: "Заселился сегодня."
-
+    ru: "Заселился сегодня.",
+    "mn": "Өнөөдөр ирц бүртгүүлсэн"
   },
   "me1b97abc8909": {
     "ja": "今日のCheck-in スタンプを獲得しました。",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "ได้รับ ตราประทับ เช็กอินวันนี้",
     "pt": "Você ganhou o carimbo de check-in de hoje.",
     "fr": "Vous avez obtenu le tampon de visite du jour.",
-    ru: "Вы заслужили сегодняшнюю отметку Stamp."
-
+    ru: "Вы заслужили сегодняшнюю отметку Stamp.",
+    "mn": "Та өнөөдрийн ирцийн Тамгыг авлаа."
   },
   "md5685335b511": {
     "ja": "今日はすでにチェックイン済みです。",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "เช็กอินวันนี้แล้ว",
     "pt": "Você já fez check-in hoje.",
     "fr": "Vous avez déjà enregistré votre visite aujourd’hui.",
-    ru: "Вы уже зарегистрировались сегодня."
-
+    ru: "Вы уже зарегистрировались сегодня.",
+    "mn": "Та өнөөдөр ирцээ аль хэдийн бүртгүүлсэн."
   },
   "m0edcb75338c8": {
     "ja": "チェックインできませんでした。もう一度お試しください。",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "เช็กอินไม่สำเร็จ โปรดลองอีกครั้ง",
     "pt": "Não foi possível registrar seu check-in. Tente novamente.",
     "fr": "Impossible d’enregistrer votre visite. Réessayez.",
-    ru: "Нам не удалось вас зарегистрировать. Пожалуйста, попробуйте еще раз."
-
+    ru: "Нам не удалось вас зарегистрировать. Пожалуйста, попробуйте еще раз.",
+    "mn": "Таны ирцийг бүртгэж чадсангүй. Дахин оролдоно уу."
   },
   "m9ca07fc0dbd7": {
     "ja": "Check-in スタンプを準備中です。しばらくしてからもう一度お試しください。",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "กำลังเตรียม ตราประทับ เช็กอิน โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Seu carimbo de check-in está sendo preparado. Tente novamente em instantes.",
     "fr": "Votre tampon de visite est en préparation. Réessayez dans quelques instants.",
-    ru: "Ваша регистрация Stamp готовится. Пожалуйста, попробуйте еще раз чуть позже."
-
+    ru: "Ваша регистрация Stamp готовится. Пожалуйста, попробуйте еще раз чуть позже.",
+    "mn": "Таны ирцийн Тамга бэлэн болж байна. Түр хүлээгээд дахин оролдоно уу."
   },
   "m7e8a55c5e6d8": {
     "ja": "ログイン状態を確認して、もう一度お試しください。",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "ตรวจสอบการเข้าสู่ระบบแล้วลองอีกครั้ง",
     "pt": "Confira sua entrada na conta e tente novamente.",
     "fr": "Vérifiez votre connexion au compte et réessayez.",
-    ru: "Пожалуйста, проверьте свои данные для входа и попробуйте снова."
-
+    ru: "Пожалуйста, проверьте свои данные для входа и попробуйте снова.",
+    "mn": "Нэвтрэх төлвөө шалгаад дахин оролдоно уу."
   },
   "m155113217662": {
     "ja": "今月{0}日チェックイン",
@@ -180,7 +180,7 @@ export const messages = {
     "th": "เช็กอินเดือนนี้ {0} ครั้ง",
     "pt": "{0} check-ins neste mês",
     "fr": "{0} visites ce mois-ci",
-    ru: "{0} отмечает место в этом месяце"
-
+    ru: "{0} отмечает место в этом месяце",
+    "mn": "Энэ сард {0} удаа ирц бүртгүүлсэн"
   }
 } satisfies Record<string, TranslatedMessage>;

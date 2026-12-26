@@ -2,7 +2,7 @@
 
 import { toContentLocale } from "@/i18n/locales";
 import { messages as localizedMessages } from "@/i18n/catalogs/features__benefit__ui__my-raffles-screen";
-import { additionalLocales } from "@/i18n/messages";
+import { additionalLocales, mongolianOrEnglish } from "@/i18n/messages";
 import { raffleDiscoveryCopy } from "@/i18n/catalogs/features__benefit__ui__raffle-discovery";
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
 import { RotateCcw } from "lucide-react";
@@ -41,7 +41,20 @@ const copy = {
     more: "이전 응모 내역 더 보기",
     moreError: "이전 응모 내역을 불러오지 못했어요.",
   },
-  get mn() { return this.en; },
+  get mn() { return mongolianOrEnglish(this.en, (translationLocale) => ({
+    title: localizedMessages.mc412268837ae[translationLocale],
+    back: localizedMessages.mb16bc5bfc5ad[translationLocale],
+    loading: localizedMessages.m3b09952f82f3[translationLocale],
+    error: localizedMessages.m312f30447683[translationLocale],
+    errorHelp: localizedMessages.m31e34298bff8[translationLocale],
+    retry: localizedMessages.md2d596f0852b[translationLocale],
+    empty: localizedMessages.m86d5ed79af68[translationLocale],
+    emptyHelp: localizedMessages.m586b60f427f0[translationLocale],
+    browse: localizedMessages.m6241311366fe[translationLocale],
+    login: localizedMessages.m43e37be1dcda[translationLocale],
+    more: localizedMessages.m8724421a50f0[translationLocale],
+    moreError: localizedMessages.mb9c524bceae4[translationLocale],
+  })); },
   en: {
     title: "Raffle history",
     back: "Back to MY",

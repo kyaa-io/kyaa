@@ -359,3 +359,49 @@ describe("a slow login SDK (prod 2026-11-12 13:11: the Privy token came after th
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("a session exchange the server answers with 401 (prod 2026-12-24: one browser repeated it every 4 seconds)", () => {
+  const unauthorized = () => Response.json({ error: { code: "AUTHENTICATION_REQUIRED" } }, { status: 401 });
+  const sentTokens = () => vi.mocked(fetch).mock.calls.map(([, init]) => (init?.headers as Record<string, string>).authorization);
+
+  it("asks for a fresh token once, sends it, and signs in", async () => {
+    mocks.token.mockResolvedValueOnce("stale").mockResolvedValueOnce("fresh");
+    vi.mocked(fetch).mockResolvedValueOnce(unauthorized()).mockResolvedValueOnce(Response.json({ profile: { completed: true } }));
+    render(tree(<Starter />));
+    fireEvent.click(screen.getByRole("button", { name: "start fan-a" }));
+    await waitFor(() => expect(mocks.markReady).toHaveBeenCalledWith("fan-a"));
+    expect(sentTokens()).toEqual(["Bearer stale", "Bearer fresh"]);
+    expect(screen.getByTestId("session")).toHaveTextContent('"error":null');
+  });
+
+  it("stops after a second 401: two requests at most, then the sign-in failure screen, and no repeat by itself", async () => {
+    mocks.token.mockResolvedValueOnce("stale").mockResolvedValueOnce("still-bad");
+    vi.mocked(fetch).mockImplementation(async () => unauthorized());
+    render(tree(<Starter />));
+    fireEvent.click(screen.getByRole("button", { name: "start fan-a" }));
+    await waitFor(() => expect(screen.getByTestId("session")).toHaveTextContent('"error":"SESSION_SYNCHRONIZATION_FAILED"'));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 200)); });
+    expect(sentTokens()).toEqual(["Bearer stale", "Bearer still-bad"]);
+    expect(mocks.token).toHaveBeenCalledTimes(2);
+    expect(mocks.markReady).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing more when no fresh token comes", async () => {
+    mocks.token.mockResolvedValueOnce("stale").mockResolvedValueOnce(null);
+    vi.mocked(fetch).mockImplementation(async () => unauthorized());
+    render(tree(<Starter />));
+    fireEvent.click(screen.getByRole("button", { name: "start fan-a" }));
+    await waitFor(() => expect(screen.getByTestId("session")).toHaveTextContent('"error":"SESSION_SYNCHRONIZATION_FAILED"'));
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not ask again for a failure that is not a 401", async () => {
+    vi.mocked(fetch).mockImplementation(async () => Response.json({ error: { code: "SESSION_SYNC_FAILED" } }, { status: 503 }));
+    render(tree(<Starter />));
+    fireEvent.click(screen.getByRole("button", { name: "start fan-a" }));
+    await waitFor(() => expect(screen.getByTestId("session")).toHaveTextContent('"error":"SESSION_SYNCHRONIZATION_FAILED"'));
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(mocks.token).toHaveBeenCalledTimes(1);
+  });
+});
+

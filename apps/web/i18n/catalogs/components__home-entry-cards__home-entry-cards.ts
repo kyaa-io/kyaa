@@ -11,8 +11,8 @@ export const messages = {
     "th": "ไปชมนิทรรศการ Banksy กับ Elina",
     "pt": "Veja a exposição de Banksy com Elina",
     "fr": "Découvrez l’exposition Banksy avec Elina",
-    ru: "Ваш гид по kyaa с Элиной."
-
+    ru: "Ваш гид по kyaa с Элиной.",
+    "mn": "Elina-тай хамт kyaa-гийн заавар"
   },
   "m874196adc5ca": {
     "ja": "抽選に応募する",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "เข้าร่วมกิจกรรมชิงรางวัล",
     "pt": "Participar do sorteio",
     "fr": "Participer au tirage au sort",
-    ru: "Узнайте, как присоединиться"
-
+    ru: "Узнайте, как присоединиться",
+    "mn": "Хэрхэн нэгдэхийг үзэх"
   },
   "m16b2e3b23b97": {
     "ja": "米国ファンミーティングをkyaaと一緒に企画しましょう",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "วางแผนแฟนมีตติ้งในสหรัฐฯ กับ kyaa",
     "pt": "Planeje seu encontro com fãs nos EUA com o kyaa",
     "fr": "Organisez votre rencontre de fans aux États-Unis avec kyaa",
-    ru: "Спланируйте свою встречу с фанатами в США с помощью kyaa"
-
+    ru: "Спланируйте свою встречу с фанатами в США с помощью kyaa",
+    "mn": "kyaa-тай хамт АНУ-ын фэнмийтингээ төлөвлөөрэй"
   },
   "mb8abbbaa625c": {
     "ja": "芸能事務所とアーティスト向けの米国現地パートナーシップ",
@@ -50,7 +50,7 @@ export const messages = {
     "th": "ความร่วมมือจัดกิจกรรมในสหรัฐฯ สำหรับเอเจนซีและศิลปิน",
     "pt": "Parcerias para eventos nos EUA voltadas a agências e artistas",
     "fr": "Partenariats événementiels aux États-Unis pour les agences et les artistes",
-    ru: "Партнерские программы для агентств и артистов в США в сфере организации мероприятий."
-
+    ru: "Партнерские программы для агентств и артистов в США в сфере организации мероприятий.",
+    "mn": "Агентлаг, уран бүтээлчдэд зориулсан АНУ-ын арга хэмжээний хамтын ажиллагаа"
   }
 } satisfies Record<string, TranslatedMessage>;

@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "กรอกชื่อที่แสดง",
     "pt": "Digite um nome de exibição.",
     "fr": "Saisissez un nom d’affichage.",
-    ru: "Введите отображаемое имя."
-
+    ru: "Введите отображаемое имя.",
+    "mn": "Харагдах нэрээ оруулна уу."
   },
   "m82b5d7f5fc7d": {
     "ja": "表示名は32文字以内で入力してください。",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "ชื่อที่แสดงต้องไม่เกิน 32 ตัวอักษร",
     "pt": "Seu nome de exibição deve ter no máximo 32 caracteres.",
     "fr": "Votre nom d’affichage ne doit pas dépasser 32 caractères.",
-    ru: "Ваше отображаемое имя должно состоять не более чем из 32 символов."
-
+    ru: "Ваше отображаемое имя должно состоять не более чем из 32 символов.",
+    "mn": "Харагдах нэр 32 тэмдэгтээс хэтрэхгүй байх ёстой."
   },
   "mf2ee43f78d15": {
     "ja": "表示名は1行で入力してください。",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "กรอกชื่อที่แสดงในบรรทัดเดียว",
     "pt": "Mantenha seu nome de exibição em uma única linha.",
     "fr": "Votre nom d’affichage doit tenir sur une seule ligne.",
-    ru: "Отображаемое имя должно располагаться на одной строке."
-
+    ru: "Отображаемое имя должно располагаться на одной строке.",
+    "mn": "Харагдах нэрээ нэг мөрөнд бичнэ үү."
   },
   "m6a5adb25e785": {
     "ja": "表示名から使用できない文字を削除してください。",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "ลบอักขระที่ไม่รองรับออกจากชื่อ",
     "pt": "Remova os caracteres não aceitos do seu nome de exibição.",
     "fr": "Retirez les caractères non pris en charge de votre nom d’affichage.",
-    ru: "Удалите неподдерживаемые символы из отображаемого имени."
-
+    ru: "Удалите неподдерживаемые символы из отображаемого имени.",
+    "mn": "Харагдах нэрнээс дэмжигдээгүй тэмдэгтүүдийг арилгана уу."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

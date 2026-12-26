@@ -538,3 +538,52 @@ test('RC7: 선 없는 면(plain·선 0 카드) 안의 글자는 보지 않는다
   ];
   assert.equal(lintLayout(nodes, TOKENS, {}).filter((v) => v.rule === 'RC7').length, 0);
 });
+
+// ---- 보고서 JSON: 글을 자르는 자리에 이모지·보충 한자가 걸려도 jq 가 읽는다(FIX-SCREEN-LINT-REPORT-JSON-1221)
+import { reportJsonText } from './ds-runtime-lint.mjs';
+import { describe as describeNode, clip } from './ds-runtime-lint-core.mjs';
+
+const WORKFLOW_JQ = '{generatedAt, head, baseUrl, total: .summary.total, newCount: ((.newViolations // []) | length), byScreen: .summary.byScreen, byRule: .summary.byRule, failures: ((.failures // []) | length), skipped: ((.skipped // []) | length)}';
+const hasJq = (() => { try { execFileSync('jq', ['--version'], { stdio: 'ignore' }); return true; } catch { return false; } })();
+
+test('글 자르기: 코드 포인트 단위로 잘라 짝 없는 대리 문자가 남지 않는다', () => {
+  const emoji = `${'가'.repeat(13)}😀😀`; // 14번째 칸에 이모지가 걸린다
+  assert.equal(clip(emoji, 14), `${'가'.repeat(13)}😀`);
+  assert.ok(clip(emoji, 14).isWellFormed());
+  assert.ok(!emoji.slice(0, 14).isWellFormed(), '예전 slice 는 이모지를 반으로 가른다');
+  assert.equal(clip('𠮷'.repeat(30), 24), '𠮷'.repeat(24));
+  assert.equal(clip('abc', 14), 'abc');
+  assert.ok(describeNode({ tag: 'a', cls: [], txt: emoji }).isWellFormed());
+});
+
+test('보고서 JSON: 짝 없는 대리 문자가 들어와도 온전한 글로 바꿔 쓰고 jq 가 읽는다', (t) => {
+  const lone = `${'가'.repeat(13)}😀😀`.slice(0, 14);
+  const violations = [{ rule: 'RT1', screen: 'home', width: 390, el: `a "${lone}"`, key: 'a', prop: 'font-size', value: '17px', nearest: '16px' }];
+  const text = reportJsonText({ generatedAt: 'x', head: 'h', baseUrl: 'u', failures: [{ msg: lone }], skipped: [], summary: summarize(violations), newViolations: violations, violations });
+  assert.ok(!/\\ud[89a-f][0-9a-f]{2}(?!\\ud[c-f])/i.test(text.replace(/\\ud[89ab][0-9a-f]{2}\\ud[c-f][0-9a-f]{2}/gi, '')), '짝 없는 \\u 이스케이프가 없다');
+  assert.ok(JSON.parse(text).violations[0].el.endsWith('\uFFFD"'));
+  if (!hasJq) { t.diagnostic('jq 없음 — jq 읽기는 건너뜀'); return; }
+  const out = execFileSync('jq', ['-c', WORKFLOW_JQ], { input: text, encoding: 'utf8' });
+  assert.equal(JSON.parse(out).total, 1);
+  assert.equal(JSON.parse(out).newCount, 1);
+});
+
+test('실제 크로미움: 24번째 칸에 이모지가 걸린 글도 수집기가 온전하게 자른다', async (t) => {
+  const pw = await chromium();
+  if (!pw) { t.skip('크로미움 없음'); return; }
+  const html = `<!doctype html><meta charset="utf-8"><body><p style="font-size:16px">${'가'.repeat(23)}😀😀😀</p><p>${'x'.repeat(23)}𠮷𠮷</p></body>`;
+  const server = createServer((req, res) => { res.setHeader('content-type', 'text/html; charset=utf-8'); res.end(html); });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  try {
+    const page = await (await pw.b.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    const got = await page.evaluate(collectInPage);
+    const cut = got.nodes.filter((n) => n.tag === 'p').map((n) => n.txt);
+    assert.equal(cut.length, 2);
+    for (const txt of cut) assert.ok(txt.isWellFormed(), `짝 없는 대리 문자: ${JSON.stringify(txt)}`);
+    assert.equal(Array.from(cut[0]).length, 24);
+  } finally {
+    await pw.b.close();
+    server.close();
+  }
+});

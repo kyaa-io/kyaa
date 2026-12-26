@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "โหลดข้อมูลที่ส่งไม่ได้",
     "pt": "Não foi possível carregar seu envio.",
     "fr": "Impossible de charger votre envoi.",
-    ru: "Не удалось загрузить вашу заявку."
-
+    ru: "Не удалось загрузить вашу заявку.",
+    "mn": "Таны илгээлтийг ачаалж чадсангүй."
   },
   "mf9694cc473a8": {
     "ja": "JPG、PNG、WEBP画像を使用してください。",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "ใช้รูปภาพ JPG, PNG หรือ WEBP",
     "pt": "Use uma imagem JPG, PNG ou WEBP.",
     "fr": "Utilisez une image JPG, PNG ou WEBP.",
-    ru: "Используйте изображение в формате JPG, PNG или WEBP."
-
+    ru: "Используйте изображение в формате JPG, PNG или WEBP.",
+    "mn": "JPG, PNG эсвэл WEBP зураг ашиглана уу."
   },
   "mab6bb324c8c2": {
     "ja": "この画像ファイルは空です。",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "ไฟล์รูปภาพนี้ว่างเปล่า",
     "pt": "Este arquivo de imagem está vazio.",
     "fr": "Ce fichier image est vide.",
-    ru: "Этот файл изображения пуст."
-
+    ru: "Этот файл изображения пуст.",
+    "mn": "Энэ зургийн файл хоосон байна."
   },
   "m7934d577ac1a": {
     "ja": "この画像は3MBを超えています。サイズを小さくして、もう一度追加してください。",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "รูปภาพเกิน 3 MB โปรดลดขนาดแล้วเพิ่มอีกครั้ง",
     "pt": "Esta imagem excede 3 MB. Reduza o tamanho e adicione novamente.",
     "fr": "Cette image dépasse 3 Mo. Réduisez sa taille, puis ajoutez-la à nouveau.",
-    ru: "Размер этого изображения превышает 3 МБ. Уменьшите его размер и добавьте снова."
-
+    ru: "Размер этого изображения превышает 3 МБ. Уменьшите его размер и добавьте снова.",
+    "mn": "Энэ зураг 3MB-аас том байна. Хэмжээг нь багасгаад дахин нэмнэ үү."
   },
   "m678809bebf4b": {
     "ja": "画像は3枚まで添付できます。別の画像を追加する前に1枚削除してください。",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "แนบได้สูงสุด 3 รูป โปรดลบรูปก่อนเพิ่มรูปใหม่",
     "pt": "Você pode anexar até 3 imagens. Remova uma antes de adicionar outra.",
     "fr": "Vous pouvez joindre jusqu’à 3 images. Retirez-en une avant d’en ajouter une autre.",
-    ru: "Вы можете прикрепить до 3 изображений. Перед добавлением следующего изображения удалите одно."
-
+    ru: "Вы можете прикрепить до 3 изображений. Перед добавлением следующего изображения удалите одно.",
+    "mn": "Хамгийн ихдээ 3 зураг хавсаргаж болно. Өөр зураг нэмэхийн өмнө нэгийг нь хасна уу."
   },
   "mbcb1c6488a1d": {
     "ja": "{0}を追加できませんでした：{1}",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "ไม่ได้เพิ่ม {0}: {1}",
     "pt": "{0} não foi adicionado: {1}",
     "fr": "{0} n’a pas été ajouté : {1}",
-    ru: "{0} не был добавлен: {1}"
-
+    ru: "{0} не был добавлен: {1}",
+    "mn": "{0}-ийг нэмж чадсангүй: {1}"
   },
   "m23175a41c170": {
     "ja": "証明画像を1枚以上添付してください。",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "แนบรูปหลักฐานอย่างน้อย 1 รูป",
     "pt": "Anexe pelo menos 1 imagem de comprovação.",
     "fr": "Joignez au moins 1 image justificative.",
-    ru: "Приложите как минимум одно подтверждающее изображение."
-
+    ru: "Приложите как минимум одно подтверждающее изображение.",
+    "mn": "Дор хаяж 1 баталгааны зураг хавсаргана уу."
   },
   "me1a5ed911d33": {
     "ja": "証明資料を提出しました。",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "ส่งหลักฐานแล้ว",
     "pt": "Sua comprovação foi enviada.",
     "fr": "Votre justificatif a été envoyé.",
-    ru: "Ваш подтверждающий документ отправлен."
-
+    ru: "Ваш подтверждающий документ отправлен.",
+    "mn": "Таны баталгааг илгээлээ."
   },
   "ma2768e084eb5": {
     "ja": "提出できませんでした。画像と認証状態を確認してください。",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "ส่งไม่สำเร็จ โปรดตรวจสอบรูปภาพและสถานะการยืนยัน",
     "pt": "Falha no envio. Confira suas imagens e o status da certificação.",
     "fr": "Échec de l’envoi. Vérifiez vos images et l’état de la certification.",
-    ru: "Отправка не удалась. Проверьте изображения и статус сертификации."
-
+    ru: "Отправка не удалась. Проверьте изображения и статус сертификации.",
+    "mn": "Илгээж чадсангүй. Зургууд болон баталгаажуулалтын төлвөө шалгана уу."
   },
   "m83ae55962a3d": {
     "ja": "審査中",
@@ -129,8 +129,8 @@ const messagesSource = {
     "th": "อยู่ระหว่างตรวจสอบ",
     "pt": "Em análise",
     "fr": "En cours d’examen",
-    ru: "На рассмотрении"
-
+    ru: "На рассмотрении",
+    "mn": "Хянаж байна"
   },
   "m3c4c0ffa7511": {
     "ja": "承認済み",
@@ -142,8 +142,8 @@ const messagesSource = {
     "th": "อนุมัติแล้ว",
     "pt": "Aprovado",
     "fr": "Approuvé",
-    ru: "Одобренный"
-
+    ru: "Одобренный",
+    "mn": "Зөвшөөрөгдсөн"
   },
   "m1d2634778436": {
     "ja": "追加資料が必要",
@@ -155,8 +155,8 @@ const messagesSource = {
     "th": "ต้องการหลักฐานเพิ่ม",
     "pt": "Mais comprovantes necessários",
     "fr": "Justificatifs supplémentaires nécessaires",
-    ru: "Необходимы дополнительные доказательства."
-
+    ru: "Необходимы дополнительные доказательства.",
+    "mn": "Нэмэлт баталгаа шаардлагатай"
   },
   "mcd241e0b843d": {
     "ja": "却下",
@@ -168,8 +168,8 @@ const messagesSource = {
     "th": "ถูกปฏิเสธ",
     "pt": "Recusado",
     "fr": "Refusé",
-    ru: "Отклоненный"
-
+    ru: "Отклоненный",
+    "mn": "Татгалзсан"
   },
   "m445dc29b1f60": {
     "ja": "認証履歴",
@@ -181,8 +181,8 @@ const messagesSource = {
     "th": "ประวัติการยืนยันของฉัน",
     "pt": "Meu histórico de verificação",
     "fr": "Mon historique de vérification",
-    ru: "Моя история подтверждений"
-
+    ru: "Моя история подтверждений",
+    "mn": "Миний баталгаажуулалтын түүх"
   },
   "mde69a148dc22": {
     "ja": "認証記録",
@@ -194,8 +194,8 @@ const messagesSource = {
     "th": "การยืนยันของฉัน",
     "pt": "Minha certificação",
     "fr": "Ma certification",
-    ru: "Моя сертификация"
-
+    ru: "Моя сертификация",
+    "mn": "Миний баталгаажуулалт"
   },
   "mf5f0dc89bb4b": {
     "ja": "Fan Score",
@@ -207,8 +207,8 @@ const messagesSource = {
     "th": "Fan Score",
     "pt": "pontuação de fã",
     "fr": "score de fan",
-    ru: "оценка фанатов"
-
+    ru: "оценка фанатов",
+    "mn": "фэн оноо"
   },
   "maecca8f592dc": {
     "ja": "Membership スタンプ 1個",
@@ -220,8 +220,8 @@ const messagesSource = {
     "th": "Membership ตราประทับ 1 ดวง",
     "pt": "1 carimbo de membro",
     "fr": "1 tampon de membre",
-    ru: "1 Членство Stamp"
-
+    ru: "1 Членство Stamp",
+    "mn": "1 Гишүүнчлэлийн Тамга"
   },
   "m93ab20a72717": {
     "ja": "抽選券",
@@ -233,8 +233,8 @@ const messagesSource = {
     "th": "บัตร",
     "pt": "tickets",
     "fr": "tickets",
-    ru: "билеты"
-
+    ru: "билеты",
+    "mn": "тасалбар"
   },
   "ma8f4567f52a9": {
     "ja": "認証方法",
@@ -246,8 +246,8 @@ const messagesSource = {
     "th": "วิธียืนยัน",
     "pt": "Como verificar",
     "fr": "Comment vérifier",
-    ru: "Как проверить"
-
+    ru: "Как проверить",
+    "mn": "Хэрхэн баталгаажуулах вэ"
   },
   "m0cd04178d6cc": {
     "ja": "提出内容",
@@ -259,8 +259,8 @@ const messagesSource = {
     "th": "ข้อมูลที่ส่ง",
     "pt": "Envio",
     "fr": "Envoi",
-    ru: "Подчинение"
-
+    ru: "Подчинение",
+    "mn": "Илгээлт"
   },
   "m74ddf68f4e4c": {
     "ja": "回数",
@@ -272,8 +272,8 @@ const messagesSource = {
     "th": "ครั้งที่ส่ง",
     "pt": "Tentativa",
     "fr": "Tentative",
-    ru: "Пытаться"
-
+    ru: "Пытаться",
+    "mn": "Оролдлого"
   },
   "ma1fa442ba138": {
     "ja": "提出日",
@@ -285,8 +285,8 @@ const messagesSource = {
     "th": "ส่งแล้ว",
     "pt": "Enviado",
     "fr": "Envoyé",
-    ru: "Поданный"
-
+    ru: "Поданный",
+    "mn": "Илгээсэн"
   },
   "m9551f5f3614e": {
     "ja": "審査日",
@@ -298,8 +298,8 @@ const messagesSource = {
     "th": "ตรวจสอบแล้ว",
     "pt": "Analisado",
     "fr": "Examiné",
-    ru: "Проверено"
-
+    ru: "Проверено",
+    "mn": "Хянасан"
   },
   "m99ce56222988": {
     "ja": "提出メモ",
@@ -311,8 +311,8 @@ const messagesSource = {
     "th": "หมายเหตุ",
     "pt": "Observação",
     "fr": "Note",
-    ru: "Примечание"
-
+    ru: "Примечание",
+    "mn": "Тэмдэглэл"
   },
   "mc8b6a657c5c6": {
     "ja": "追加資料が必要な理由",
@@ -324,8 +324,8 @@ const messagesSource = {
     "th": "เหตุผลที่ต้องการหลักฐานเพิ่ม",
     "pt": "Motivo da solicitação de mais comprovantes",
     "fr": "Motif de la demande de justificatifs supplémentaires",
-    ru: "Причина в том, что необходимы дополнительные доказательства."
-
+    ru: "Причина в том, что необходимы дополнительные доказательства.",
+    "mn": "Нэмэлт баталгаа шаардлагатай шалтгаан"
   },
   "maa09e04e9ec4": {
     "ja": "理由",
@@ -337,8 +337,8 @@ const messagesSource = {
     "th": "เหตุผล",
     "pt": "Motivo",
     "fr": "Motif",
-    ru: "Причина"
-
+    ru: "Причина",
+    "mn": "Шалтгаан"
   },
   "m21bd68eff662": {
     "ja": "提出画像",
@@ -350,8 +350,8 @@ const messagesSource = {
     "th": "รูปภาพที่ส่ง",
     "pt": "Imagens enviadas",
     "fr": "Images envoyées",
-    ru: "Присланные изображения"
-
+    ru: "Присланные изображения",
+    "mn": "Илгээсэн зургууд"
   },
   "m679cf1288af4": {
     "ja": "提出画像{0}",
@@ -363,8 +363,8 @@ const messagesSource = {
     "th": "รูปภาพที่ส่ง {0}",
     "pt": "Imagem enviada {0}",
     "fr": "Image envoyée {0}",
-    ru: "Представленное изображение {0}"
-
+    ru: "Представленное изображение {0}",
+    "mn": "Илгээсэн зураг {0}"
   },
   "m0925ffbca0e7": {
     "ja": "審査中",
@@ -376,8 +376,8 @@ const messagesSource = {
     "th": "อยู่ระหว่างตรวจสอบ",
     "pt": "Em análise",
     "fr": "En cours d’examen",
-    ru: "На рассмотрении"
-
+    ru: "На рассмотрении",
+    "mn": "Хянаж байна"
   },
   "m546aeb7f9844": {
     "ja": "管理者が証明資料を審査しています。",
@@ -389,8 +389,8 @@ const messagesSource = {
     "th": "ผู้ดูแลกำลังตรวจสอบหลักฐาน",
     "pt": "Um administrador está analisando sua comprovação.",
     "fr": "Un administrateur examine votre justificatif.",
-    ru: "Администратор проверяет ваши данные."
-
+    ru: "Администратор проверяет ваши данные.",
+    "mn": "Администратор таны баталгааг хянаж байна."
   },
   "mc0dfd548ea18": {
     "ja": "新しい提出があります",
@@ -402,8 +402,8 @@ const messagesSource = {
     "th": "มีข้อมูลที่ส่งใหม่กว่า",
     "pt": "Existe um envio mais recente",
     "fr": "Un envoi plus récent existe",
-    ru: "Существует более новая заявка."
-
+    ru: "Существует более новая заявка.",
+    "mn": "Шинэ илгээлт байна"
   },
   "m3254b2dced07": {
     "ja": "追加資料を提出",
@@ -415,8 +415,8 @@ const messagesSource = {
     "th": "ส่งหลักฐานเพิ่มเติม",
     "pt": "Enviar comprovantes adicionais",
     "fr": "Envoyer des justificatifs supplémentaires",
-    ru: "Предоставьте дополнительные подтверждающие документы."
-
+    ru: "Предоставьте дополнительные подтверждающие документы.",
+    "mn": "Нэмэлт баталгаа илгээх"
   },
   "m12b1b7d6e4ec": {
     "ja": "証明資料を更新して再提出してください",
@@ -428,8 +428,8 @@ const messagesSource = {
     "th": "อัปเดตและส่งหลักฐานอีกครั้ง",
     "pt": "Atualizar e reenviar sua comprovação",
     "fr": "Modifier et renvoyer votre justificatif",
-    ru: "Обновите и повторно отправьте подтверждающие документы."
-
+    ru: "Обновите и повторно отправьте подтверждающие документы.",
+    "mn": "Баталгаагаа шинэчлээд дахин илгээнэ үү"
   },
   "mdd94a640047d": {
     "ja": "証明資料を提出",
@@ -441,8 +441,8 @@ const messagesSource = {
     "th": "ส่งหลักฐาน",
     "pt": "Enviar comprovação",
     "fr": "Envoyer un justificatif",
-    ru: "Предоставьте подтверждение"
-
+    ru: "Предоставьте подтверждение",
+    "mn": "Баталгаа илгээх"
   },
   "m6a4a246fca0d": {
     "ja": "証明画像（必須）",
@@ -454,8 +454,8 @@ const messagesSource = {
     "th": "รูปหลักฐาน (จำเป็น)",
     "pt": "Imagens de comprovação obrigatórias",
     "fr": "Images justificatives obligatoires",
-    ru: "Фотографии, подтверждающие подлинность (обязательно)"
-
+    ru: "Фотографии, подтверждающие подлинность (обязательно)",
+    "mn": "Баталгааны зураг (заавал)"
   },
   "m29982f172359": {
     "ja": "1～3枚 · JPG、PNG、WEBP · 1枚3MBまで",
@@ -467,8 +467,8 @@ const messagesSource = {
     "th": "1–3 รูป · JPG, PNG, WEBP · รูปละไม่เกิน 3 MB",
     "pt": "1–3 imagens · JPG, PNG, WEBP · 3 MB cada",
     "fr": "1 à 3 images · JPG, PNG, WEBP · 3 Mo par image",
-    ru: "1–3 изображения · JPG, PNG, WEBP · 3 МБ каждое"
-
+    ru: "1–3 изображения · JPG, PNG, WEBP · 3 МБ каждое",
+    "mn": "1–3 зураг · JPG, PNG, WEBP · тус бүр 3MB"
   },
   "m80d6b57a6027": {
     "ja": "画像を追加",
@@ -480,8 +480,8 @@ const messagesSource = {
     "th": "เพิ่มรูปภาพ",
     "pt": "Adicionar imagens",
     "fr": "Ajouter des images",
-    ru: "Добавить изображения"
-
+    ru: "Добавить изображения",
+    "mn": "Зураг нэмэх"
   },
   "m0e581051e6f0": {
     "ja": "画像を選択",
@@ -493,8 +493,8 @@ const messagesSource = {
     "th": "เลือกรูปภาพ",
     "pt": "Escolher imagens",
     "fr": "Choisir des images",
-    ru: "Выберите изображения"
-
+    ru: "Выберите изображения",
+    "mn": "Зураг сонгох"
   },
   "mde29830c7134": {
     "ja": "クリエイター、ご自身のアカウント、有料メンバーシップの状態、次回請求日または有効期限が確認できるスクリーンショットを添付してください。",
@@ -506,8 +506,8 @@ const messagesSource = {
     "th": "แนบภาพหน้าจอที่แสดงครีเอเตอร์ บัญชีของคุณ สถานะสมาชิกแบบชำระเงิน และวันเรียกเก็บครั้งถัดไปหรือวันหมดอายุ",
     "pt": "Anexe capturas que mostrem o criador, sua conta, sua assinatura paga ativa e a próxima data de cobrança ou vencimento.",
     "fr": "Joignez des captures montrant le créateur, votre compte, votre abonnement payant actif et la prochaine date de facturation ou d’expiration.",
-    ru: "Прикрепите скриншоты, на которых указаны создатель аккаунта, ваша учетная запись, статус платной подписки, а также дата следующего выставления счета или истечения срока действия."
-
+    ru: "Прикрепите скриншоты, на которых указаны создатель аккаунта, ваша учетная запись, статус платной подписки, а также дата следующего выставления счета или истечения срока действия.",
+    "mn": "Бүтээгч, таны бүртгэл, төлбөртэй гишүүнчлэлийн төлөв, дараагийн төлбөр эсвэл дуусах огноог харуулсан дэлгэцийн зураг хавсаргана уу."
   },
   "md554dcc9df45": {
     "ja": "上記の証明要件を満たす画像を1枚以上添付してください。",
@@ -519,8 +519,8 @@ const messagesSource = {
     "th": "แนบรูปอย่างน้อยหนึ่งรูปที่ตรงตามข้อกำหนดข้างต้น",
     "pt": "Anexe pelo menos uma imagem que atenda aos requisitos acima.",
     "fr": "Joignez au moins une image répondant aux exigences ci-dessus.",
-    ru: "Приложите как минимум одно изображение, соответствующее указанным выше требованиям к подтверждению подлинности."
-
+    ru: "Приложите как минимум одно изображение, соответствующее указанным выше требованиям к подтверждению подлинности.",
+    "mn": "Дээрх баталгааны шаардлагыг хангасан дор хаяж нэг зураг хавсаргана уу."
   },
   "m0c243d4ca824": {
     "ja": "{0}/3枚を添付済み",
@@ -532,8 +532,8 @@ const messagesSource = {
     "th": "แนบแล้ว {0}/3 รูป",
     "pt": "{0}/3 imagens anexadas",
     "fr": "{0}/3 images jointes",
-    ru: "{0} /3 изображения прикреплены"
-
+    ru: "{0} /3 изображения прикреплены",
+    "mn": "{0}/3 зураг хавсаргасан"
   },
   "md6e6f3167727": {
     "ja": "選択した画像{0}",
@@ -545,8 +545,8 @@ const messagesSource = {
     "th": "รูปที่เลือก {0}",
     "pt": "Imagem selecionada {0}",
     "fr": "Image sélectionnée {0}",
-    ru: "Выбранное изображение {0}"
-
+    ru: "Выбранное изображение {0}",
+    "mn": "Сонгосон зураг {0}"
   },
   "m468e187af951": {
     "ja": "削除",
@@ -558,8 +558,8 @@ const messagesSource = {
     "th": "ลบ",
     "pt": "remover",
     "fr": "retirer",
-    ru: "удалять"
-
+    ru: "удалять",
+    "mn": "хасах"
   },
   "m8193cbb22521": {
     "ja": "メモ（任意）",
@@ -571,8 +571,8 @@ const messagesSource = {
     "th": "หมายเหตุ (ไม่บังคับ)",
     "pt": "Observação opcional",
     "fr": "Note facultative",
-    ru: "Примечание (необязательно)"
-
+    ru: "Примечание (необязательно)",
+    "mn": "Тэмдэглэл (заавал биш)"
   },
   "md94e82e31431": {
     "ja": "提出中…",
@@ -584,8 +584,8 @@ const messagesSource = {
     "th": "กำลังส่ง…",
     "pt": "Enviando…",
     "fr": "Envoi en cours…",
-    ru: "Отправка…"
-
+    ru: "Отправка…",
+    "mn": "Илгээж байна…"
   },
   "m7cb28315fd68": {
     "ja": "ログインして提出",
@@ -597,8 +597,8 @@ const messagesSource = {
     "th": "เข้าสู่ระบบเพื่อส่ง",
     "pt": "Entre para enviar",
     "fr": "Connectez-vous pour envoyer",
-    ru: "Войдите в систему, чтобы отправить"
-
+    ru: "Войдите в систему, чтобы отправить",
+    "mn": "Илгээхийн тулд нэвтрэх"
   },
   "ma2300aa2d477": {
     "ja": "証明資料を提出",
@@ -610,8 +610,8 @@ const messagesSource = {
     "th": "ส่งหลักฐาน",
     "pt": "Enviar comprovação",
     "fr": "Envoyer un justificatif",
-    ru: "Предоставьте подтверждение"
-
+    ru: "Предоставьте подтверждение",
+    "mn": "Баталгаа илгээх"
   },
   "ma08d5ccd2b0e": {
     "ja": "認証情報を読み込めませんでした。",
@@ -623,8 +623,8 @@ const messagesSource = {
     "th": "โหลดข้อมูลการยืนยันไม่ได้",
     "pt": "Não foi possível carregar a certificação.",
     "fr": "Impossible de charger la certification.",
-    ru: "Не удалось загрузить сертификат."
-
+    ru: "Не удалось загрузить сертификат.",
+    "mn": "Баталгаажуулалтыг ачаалж чадсангүй."
   },
   "me8da76ea6569": {
     "ja": "提出内容を読み込み中です。",
@@ -636,8 +636,8 @@ const messagesSource = {
     "th": "กำลังโหลดข้อมูลที่ส่ง",
     "pt": "Carregando envio.",
     "fr": "Chargement de l’envoi.",
-    ru: "Загрузка отправленных данных."
-
+    ru: "Загрузка отправленных данных.",
+    "mn": "Илгээлтийг ачаалж байна."
   },
   "m41c629238dee": {
     "ja": "{0}の有料メンバー限定",
@@ -649,8 +649,8 @@ const messagesSource = {
     "th": "สำหรับสมาชิก {0} แบบชำระเงินเท่านั้น",
     "pt": "Apenas para membros pagos de {0}",
     "fr": "Réservé aux membres payants de {0}",
-    ru: "Только для платных участников {0}"
-
+    ru: "Только для платных участников {0}",
+    "mn": "Зөвхөн {0}-ийн төлбөртэй гишүүдэд"
   },
   "m5e26ab793252": {
     "ja": "アカウントのフォローや無料チャンネルの登録は対象外です。",
@@ -662,8 +662,8 @@ const messagesSource = {
     "th": "การติดตามบัญชีหรือสมัครช่องฟรีไม่เข้าเกณฑ์",
     "pt": "Seguir uma conta ou inscrever-se em um canal gratuito não atende aos requisitos.",
     "fr": "Suivre un compte ou s’abonner à une chaîne gratuite ne suffit pas.",
-    ru: "Подписка на аккаунт или бесплатный канал не дают права на участие."
-
+    ru: "Подписка на аккаунт или бесплатный канал не дают права на участие.",
+    "mn": "Бүртгэл дагах эсвэл үнэгүй сувагт бүртгүүлэх нь тохирохгүй."
   },
   "m20e6e5bc2986": {
     "ja": "スクリーンショットには次の4項目が表示されている必要があります。",
@@ -675,8 +675,8 @@ const messagesSource = {
     "th": "ภาพหน้าจอต้องแสดงข้อมูลสี่รายการนี้",
     "pt": "Suas capturas devem mostrar estas quatro informações.",
     "fr": "Vos captures doivent montrer ces quatre informations.",
-    ru: "На ваших скриншотах должны быть видны эти четыре детали."
-
+    ru: "На ваших скриншотах должны быть видны эти четыре детали.",
+    "mn": "Таны дэлгэцийн зураг эдгээр дөрвөн мэдээллийг харуулсан байх ёстой."
   },
   "m54b3ffb43b13": {
     "ja": "クリエイターのアカウント",
@@ -688,8 +688,8 @@ const messagesSource = {
     "th": "บัญชีครีเอเตอร์",
     "pt": "Conta do criador",
     "fr": "Compte du créateur",
-    ru: "Аккаунт автора"
-
+    ru: "Аккаунт автора",
+    "mn": "Бүтээгчийн бүртгэл"
   },
   "m359ad0aecd65": {
     "ja": "ご自身の{0}アカウント",
@@ -701,8 +701,8 @@ const messagesSource = {
     "th": "บัญชี {0} ของคุณ",
     "pt": "Sua conta {0}",
     "fr": "Votre compte {0}",
-    ru: "Ваш аккаунт {0}"
-
+    ru: "Ваш аккаунт {0}",
+    "mn": "Таны {0} бүртгэл"
   },
   "mdfb94cda549a": {
     "ja": "現在の有料メンバーシップの状態",
@@ -714,8 +714,8 @@ const messagesSource = {
     "th": "สถานะสมาชิกแบบชำระเงินปัจจุบัน",
     "pt": "Status atual da assinatura paga",
     "fr": "Statut actuel de l’abonnement payant",
-    ru: "Текущий статус платного членства"
-
+    ru: "Текущий статус платного членства",
+    "mn": "Төлбөртэй гишүүнчлэлийн одоогийн төлөв"
   },
   "mae77ee42ee74": {
     "ja": "次回請求日または有効期限",
@@ -727,8 +727,8 @@ const messagesSource = {
     "th": "วันเรียกเก็บครั้งถัดไปหรือวันหมดอายุ",
     "pt": "Próxima data de cobrança ou data de vencimento",
     "fr": "Prochaine date de facturation ou date d’expiration",
-    ru: "Следующая дата выставления счета или дата истечения срока действия"
-
+    ru: "Следующая дата выставления счета или дата истечения срока действия",
+    "mn": "Дараагийн төлбөрийн огноо эсвэл дуусах огноо"
   },
   "mfd76e3ff9687": {
     "ja": "情報が別々の画面に表示される場合は、画像を3枚まで提出できます。開始日やメンバーシップ期間は任意です。支払い情報や関係のない個人情報は隠して構いません。",
@@ -740,8 +740,8 @@ const messagesSource = {
     "th": "หากข้อมูลอยู่คนละหน้าจอ ส่งได้สูงสุด 3 รูป วันเริ่มหรือระยะเวลาสมาชิกไม่บังคับ และปิดบังข้อมูลชำระเงินกับข้อมูลส่วนตัวที่ไม่เกี่ยวข้องได้",
     "pt": "Se as informações estiverem em telas diferentes, você pode enviar até 3 imagens. A data de início ou o tempo de assinatura é opcional. Você pode ocultar dados de pagamento e informações pessoais não relacionadas.",
     "fr": "Si ces informations figurent sur plusieurs écrans, vous pouvez envoyer jusqu’à 3 images. La date de début ou l’ancienneté de l’abonnement est facultative. Vous pouvez masquer les informations de paiement et les données personnelles sans rapport.",
-    ru: "Если информация отображается на отдельных экранах, вы можете загрузить до 3 изображений. Дата начала или срок членства необязательны, и вы можете скрыть платежные данные и не связанную с услугой личную информацию."
-
+    ru: "Если информация отображается на отдельных экранах, вы можете загрузить до 3 изображений. Дата начала или срок членства необязательны, и вы можете скрыть платежные данные и не связанную с услугой личную информацию.",
+    "mn": "Мэдээлэл тусдаа дэлгэц дээр байвал 3 хүртэл зураг илгээж болно. Эхэлсэн огноо эсвэл гишүүнчлэлийн хугацаа заавал биш бөгөөд төлбөрийн мэдээлэл болон хамааралгүй хувийн мэдээллийг нууж болно."
   },
   "mc426e9a805f9": {
     "ja": "このクリエイターとプラットフォームの特典は、最初の提出が承認されたときに1回のみ受け取れます。",
@@ -753,8 +753,8 @@ const messagesSource = {
     "th": "รับรางวัลของครีเอเตอร์และแพลตฟอร์มนี้ได้หนึ่งครั้ง เมื่อข้อมูลที่ส่งครั้งแรกได้รับอนุมัติ",
     "pt": "Você pode receber esta recompensa uma vez por criador e plataforma, quando seu primeiro envio for aprovado.",
     "fr": "Vous pouvez recevoir cette récompense une seule fois pour ce créateur et cette plateforme, lors de l’approbation de votre premier envoi.",
-    ru: "Вы можете получить это вознаграждение для автора и платформы один раз, когда ваша первая заявка будет одобрена."
-
+    ru: "Вы можете получить это вознаграждение для автора и платформы один раз, когда ваша первая заявка будет одобрена.",
+    "mn": "Анхны илгээлт зөвшөөрөгдөхөд энэ бүтээгч болон платформын шагналыг нэг удаа авна."
   },
   "mfdde0933d348": {
     "ja": "クリエイターのアカウントを開く",
@@ -766,8 +766,8 @@ const messagesSource = {
     "th": "เปิดบัญชีครีเอเตอร์",
     "pt": "Abrir conta do criador",
     "fr": "Ouvrir le compte du créateur",
-    ru: "Открыть аккаунт создателя"
-
+    ru: "Открыть аккаунт создателя",
+    "mn": "Бүтээгчийн бүртгэлийг нээх"
   },
   "mb654a58461c8": {
     "ja": "発行済みのPassportをもう一度開けます。",
@@ -779,8 +779,8 @@ const messagesSource = {
     "th": "เปิด Passport ที่ออกแล้วอีกครั้งได้",
     "pt": "Você pode reabrir seu Passport emitido.",
     "fr": "Vous pouvez rouvrir votre Passport émis.",
-    ru: "Вы можете повторно открыть выданный вам документ Passport."
-
+    ru: "Вы можете повторно открыть выданный вам документ Passport.",
+    "mn": "Олгогдсон паспортоо дахин нээж болно."
   },
   "m1735acae1ea7": {
     "ja": "この承認ではPassportは発行されません。発行を開始するにはファン認証を確認してください。",
@@ -792,8 +792,8 @@ const messagesSource = {
     "th": "การอนุมัตินี้ไม่ได้ออก Passport โปรดไปที่การยืนยันแฟนคลับเพื่อเริ่มออก",
     "pt": "Esta aprovação não emite um Passport. Consulte a verificação de fã para iniciar a emissão.",
     "fr": "Cette approbation n’émet pas de Passport. Consultez la vérification de fan pour lancer son émission.",
-    ru: "Это подтверждение не выдаёт Passport. Чтобы начать выдачу, перейдите к подтверждению статуса фаната."
-
+    ru: "Это подтверждение не выдаёт Passport. Чтобы начать выдачу, перейдите к подтверждению статуса фаната.",
+    "mn": "Энэ зөвшөөрөл паспорт олгохгүй. Олголтыг эхлүүлэхийн тулд фэн баталгаажуулалтыг шалгана уу."
   },
   "mb6f77e3729e8": {
     "ja": "Passportの保有状況を確認しています。その間、MYでアクティビティを確認できます。",
@@ -805,8 +805,8 @@ const messagesSource = {
     "th": "กำลังตรวจสอบการเป็นเจ้าของ Passport ระหว่างนี้ดูกิจกรรมใน MY ได้",
     "pt": "Verificando se você tem um Passport. Enquanto isso, você pode consultar suas atividades em MY.",
     "fr": "Vérification de la possession du Passport. En attendant, vous pouvez consulter vos activités dans MY.",
-    ru: "Проверка принадлежности Passport. Тем временем вы можете просмотреть свою активность в MY."
-
+    ru: "Проверка принадлежности Passport. Тем временем вы можете просмотреть свою активность в MY.",
+    "mn": "Паспортын эзэмшлийг шалгаж байна. Энэ хооронд MY дээр идэвхээ харж болно."
   },
   "mca20a88717bf": {
     "ja": "Passportの保有状況を確認できませんでした。MYでアクティビティを確認してください。",
@@ -818,8 +818,8 @@ const messagesSource = {
     "th": "ยืนยันการเป็นเจ้าของ Passport ไม่ได้ โปรดดูกิจกรรมใน MY",
     "pt": "Não foi possível confirmar se você tem um Passport. Confira suas atividades em MY.",
     "fr": "Impossible de confirmer que vous possédez un Passport. Consultez vos activités dans MY.",
-    ru: "Нам не удалось подтвердить принадлежность Passport. Проверьте свою активность в MY."
-
+    ru: "Нам не удалось подтвердить принадлежность Passport. Проверьте свою активность в MY.",
+    "mn": "Паспортын эзэмшлийг баталгаажуулж чадсангүй. MY дээр идэвхээ шалгана уу."
   },
   "m3ca4b4bf32e8": {
     "ja": "自分のPassportを開く",
@@ -831,8 +831,8 @@ const messagesSource = {
     "th": "เปิด Passport ของฉัน",
     "pt": "Abrir meu Passport",
     "fr": "Ouvrir mon Passport",
-    ru: "Откройте мой Passport"
-
+    ru: "Откройте мой Passport",
+    "mn": "Миний паспортыг нээх"
   },
   "m4e5359ae504c": {
     "ja": "ファン認証を確認",
@@ -844,8 +844,8 @@ const messagesSource = {
     "th": "ตรวจสอบการยืนยันแฟนคลับ",
     "pt": "Consultar verificação de fã",
     "fr": "Consulter la vérification de fan",
-    ru: "Проверить подтверждение статуса фаната"
-
+    ru: "Проверить подтверждение статуса фаната",
+    "mn": "Фэн баталгаажуулалтыг шалгах"
   },
   "m94e2ec6ddac7": {
     "ja": "MYへ移動",
@@ -857,8 +857,8 @@ const messagesSource = {
     "th": "ไปที่ MY",
     "pt": "Ir para MY",
     "fr": "Aller à MY",
-    ru: "Перейдите в раздел МОЙ"
-
+    ru: "Перейдите в раздел МОЙ",
+    "mn": "MY руу очих"
   },
   "m180f58226684": {
     "ja": "認証が承認されました",
@@ -870,8 +870,8 @@ const messagesSource = {
     "th": "อนุมัติการยืนยันแล้ว",
     "pt": "Certificação aprovada",
     "fr": "Certification approuvée",
-    ru: "Сертификация одобрена."
-
+    ru: "Сертификация одобрена.",
+    "mn": "Баталгаажуулалт зөвшөөрөгдсөн"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

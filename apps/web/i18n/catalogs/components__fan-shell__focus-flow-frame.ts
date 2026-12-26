@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ข้ามไปยังเนื้อหา",
     "pt": "Pular para o conteúdo",
     "fr": "Aller au contenu",
-    ru: "Перейти к содержимому"
-
+    ru: "Перейти к содержимому",
+    "mn": "Агуулга руу шилжих"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

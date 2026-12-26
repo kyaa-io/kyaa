@@ -32,7 +32,7 @@ const BADGE_MS = 900;
 
 const unit: Record<AppLocale, { stamps: (n: string, count: number) => string }> = {
   ko: { stamps: n => `스탬프 ${n}` },
-  get mn() { return this.en; },
+  mn: { stamps: n => `Тамга ${n}` },
   en: { stamps: (n, c) => `${n} ${c === 1 ? "stamp" : "stamps"}` },
   ja: { stamps: n => `スタンプ ${n}` },
   "zh-Hans": { stamps: n => `印章 ${n}` },

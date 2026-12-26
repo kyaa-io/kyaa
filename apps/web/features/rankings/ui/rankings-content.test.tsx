@@ -19,13 +19,14 @@ const fans = (inTop: boolean): PageRanking => ({
 });
 
 describe("rankings content", () => {
-  it("has every key translated into all twelve locales", () => {
+  it("has every key translated into all thirteen locales", () => {
     for (const key of Object.keys(rankingsSource) as (keyof typeof rankingsSource)[]) {
       for (const locale of APP_LOCALES) {
         const text = rankingsText(locale, key, ["{x}", "{y}"]);
         expect(text.length, `${locale}:${key}`).toBeGreaterThan(0);
       }
-      expect(Object.keys(messages[key]).length).toBe(10);
+      expect(Object.keys(messages[key]).filter(locale => locale !== "mn").length).toBe(10);
+      expect(messages[key].mn, `mn:${key}`).toBeTruthy();
     }
   });
 

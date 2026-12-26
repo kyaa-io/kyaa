@@ -146,6 +146,39 @@ test('real git range requires newly added immutable note files', () => {
   } finally { process.chdir(cwd); rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('code landing after a record-only hotfix commit uses the notes that record put on main', () => {
+  // 12/21: the record for production hotfix 4e6a5de85 put the footer notice on main; the footer code followed in a later push.
+  const cwd = process.cwd(), dir = mkdtempSync(join(tmpdir(), 'byus-notice-record-'));
+  const git = (...args) => execFileSync(process.env.GIT_EXECUTABLE || 'git', args, { cwd: dir, encoding: 'utf8' }).trim();
+  const write = (file, text) => { mkdirSync(join(dir, file, '..'), { recursive: true }); writeFileSync(join(dir, file), text); git('add', file); };
+  try {
+    git('init', '-q', '-b', 'main'); git('config', 'user.name', 'Test'); git('config', 'user.email', 'test@example.invalid');
+    write('apps/web/footer.css', '.a{gap:4px}'); git('commit', '-qm', 'production'); const production = git('rev-parse', 'HEAD');
+    write('release-notes/footer.json', JSON.stringify(note)); write('apps/web/footer.css', '.a{gap:8px}'); git('commit', '-qm', 'candidate');
+    const candidate = git('rev-parse', 'HEAD');
+    git('checkout', '-q', '-b', 'dev', production); write('README.md', 'main moved'); git('commit', '-qm', 'main'); const main = git('rev-parse', 'HEAD');
+    const record = (subject, ...files) => {
+      git('read-tree', main); for (const file of files) git('restore', '--source=' + candidate, '--staged', '--', file);
+      const commit = git('commit-tree', git('write-tree'), '-p', main, '-p', candidate, '-m', subject); git('reset', '-q', '--hard', main); return commit;
+    };
+    const land = recorded => {
+      git('checkout', '-q', '--detach', recorded); git('restore', '--source=' + candidate, '--staged', '--worktree', '--', 'apps/web/footer.css');
+      git('commit', '-qm', 'footer code'); return git('rev-parse', 'HEAD');
+    };
+    process.chdir(dir);
+    const recorded = record(`Record approved production hotfix ${candidate}`, 'release-notes/footer.json');
+    assert.deepEqual(readNotes(recorded, land(recorded)), []);
+    assert.deepEqual(checkNotes(recorded, land(recorded)), []);
+    const misnamed = record(`Record production hotfix ${candidate}`, 'release-notes/footer.json');
+    assert.throws(() => readNotes(misnamed, land(misnamed)), /RELEASE_NOTE_REQUIRED/);
+    const withCode = record(`Record approved production hotfix ${candidate}`, 'release-notes/footer.json', 'apps/web/footer.css');
+    git('checkout', '-q', '--detach', withCode); write('apps/web/other.ts', 'export {}'); git('commit', '-qm', 'more code');
+    assert.throws(() => readNotes(withCode, git('rev-parse', 'HEAD')), /RELEASE_NOTE_REQUIRED/);
+    const empty = record(`Record approved production hotfix ${candidate}`);
+    assert.throws(() => readNotes(empty, land(empty)), /RELEASE_NOTE_REQUIRED/);
+  } finally { process.chdir(cwd); rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('reserves before sending and records returned message id', async () => {
   const { options, records } = harness();
   assert.equal((await notifyDeployment(options)).messageId, 77);

@@ -1119,7 +1119,7 @@
     {
       "id": "c-slug",
       "route": "/c/[slug]",
-      "file": "apps/web/app/c/[slug]/page.tsx",
+      "file": "apps/web/app/c/[slug]/route.ts",
       "name": {
         "ko": "크리에이터 팬페이지(옛 주소)",
         "en": "Creator fan page (legacy)"
@@ -1258,7 +1258,7 @@
     {
       "id": "c-slug-leaderboard",
       "route": "/c/[slug]/leaderboard",
-      "file": "apps/web/app/c/[slug]/leaderboard/page.tsx",
+      "file": "apps/web/app/c/[slug]/leaderboard/route.ts",
       "name": {
         "ko": "멤버 랭킹(옛 주소)",
         "en": "Leaderboard (legacy)"
@@ -1272,7 +1272,7 @@
     {
       "id": "c-slug-lounge",
       "route": "/c/[slug]/lounge",
-      "file": "apps/web/app/c/[slug]/lounge/page.tsx",
+      "file": "apps/web/app/c/[slug]/lounge/route.ts",
       "name": {
         "ko": "팬 라운지(옛 주소)",
         "en": "Fan lounge (legacy)"
@@ -1415,7 +1415,7 @@
     {
       "id": "c-slug-tickets",
       "route": "/c/[slug]/tickets",
-      "file": "apps/web/app/c/[slug]/tickets/page.tsx",
+      "file": "apps/web/app/c/[slug]/tickets/route.ts",
       "name": {
         "ko": "응모권(옛 주소)",
         "en": "Tickets (legacy)"
@@ -1539,7 +1539,7 @@
     {
       "id": "community",
       "route": "/community",
-      "file": "apps/web/app/community/page.tsx",
+      "file": "apps/web/app/community/route.ts",
       "name": {
         "ko": "커뮤니티(옛 주소)",
         "en": "Community (legacy)"
@@ -1553,7 +1553,7 @@
     {
       "id": "rankings",
       "route": "/rankings",
-      "file": "apps/web/app/rankings/page.tsx",
+      "file": "apps/web/app/rankings/route.ts",
       "name": {
         "ko": "랭킹(옛 주소)",
         "en": "Rankings (legacy)"
@@ -1568,7 +1568,7 @@
     {
       "id": "rankings-slug",
       "route": "/rankings/[slug]",
-      "file": "apps/web/app/rankings/[slug]/page.tsx",
+      "file": "apps/web/app/rankings/[slug]/route.ts",
       "name": {
         "ko": "크리에이터 랭킹(옛 주소)",
         "en": "Creator ranking (legacy)"
@@ -1582,7 +1582,7 @@
     {
       "id": "bias",
       "route": "/bias",
-      "file": "apps/web/app/bias/page.tsx",
+      "file": "apps/web/app/bias/route.ts",
       "name": {
         "ko": "내 최애(옛 주소)",
         "en": "My bias (legacy)"
@@ -1621,7 +1621,7 @@
     {
       "id": "bias-requests",
       "route": "/bias/requests",
-      "file": "apps/web/app/bias/requests/page.tsx",
+      "file": "apps/web/app/bias/requests/route.ts",
       "name": {
         "ko": "최애 신청(옛 주소)",
         "en": "Bias requests (legacy)"
@@ -1635,7 +1635,7 @@
     {
       "id": "bias-instagram",
       "route": "/bias/instagram",
-      "file": "apps/web/app/bias/instagram/page.tsx",
+      "file": "apps/web/app/bias/instagram/route.ts",
       "name": {
         "ko": "인스타 연결(옛 주소)",
         "en": "Instagram connect (legacy)"
@@ -2387,6 +2387,31 @@
         "DONATION_VOTE_ENABLED=true"
       ],
       "example": "/events/donation-vote",
+      "states": [
+        {
+          "id": "guest",
+          "ko": "로그아웃",
+          "recipe": "guest"
+        },
+        {
+          "id": "member",
+          "ko": "로그인",
+          "recipe": "gold"
+        }
+      ]
+    },
+    {
+      "id": "events-popup-slug",
+      "route": "/events/popup/[slug]",
+      "file": "apps/web/app/events/popup/[slug]/page.tsx",
+      "name": {
+        "ko": "팝업 스탬프 투어",
+        "en": "Pop-up stamp tour"
+      },
+      "group": "event",
+      "access": "guest-prompt",
+      "accessBasis": "page.tsx",
+      "exampleHow": "운영 중인 팝업 투어의 주소 이름(slug)을 /events/popup/ 뒤에 붙인다",
       "states": [
         {
           "id": "guest",

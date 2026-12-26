@@ -11,8 +11,8 @@ export const messages = {
     "th": "กำลังโหลดเนื้อหาที่เผยแพร่วันนี้",
     "pt": "Carregando o conteúdo publicado hoje.",
     "fr": "Chargement du contenu publié aujourd’hui.",
-    ru: "Загрузка опубликованного сегодня контента."
-
+    ru: "Загрузка опубликованного сегодня контента.",
+    "mn": "Өнөөдрийн нийтлэгдсэн агуулгыг ачаалж байна."
   },
   "mc260cdb175f9": {
     "ja": "公開中のセレブリティを読み込み中です。",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "กำลังโหลดศิลปินที่เผยแพร่",
     "pt": "Carregando artistas publicados.",
     "fr": "Chargement des artistes publiés.",
-    ru: "Загрузка списка опубликованных знаменитостей."
-
+    ru: "Загрузка списка опубликованных знаменитостей.",
+    "mn": "Нийтлэгдсэн алдартнуудыг ачаалж байна."
   },
   "m530ad8bcd8fa": {
     "ja": "公開中のファンページを読み込み中です。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "กำลังโหลดหน้าแฟนคลับที่เผยแพร่",
     "pt": "Carregando a página de fãs publicada.",
     "fr": "Chargement de la page de fans publiée.",
-    ru: "Загрузка опубликованной страницы для фанатов."
-
+    ru: "Загрузка опубликованной страницы для фанатов.",
+    "mn": "Нийтлэгдсэн фэн хуудсыг ачаалж байна."
   },
   "md38bdebbbc0e": {
     "ja": "ホームのコンテンツを読み込めませんでした。",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "โหลดเนื้อหาหน้าแรกไม่ได้",
     "pt": "Não foi possível carregar o conteúdo inicial.",
     "fr": "Impossible de charger le contenu de l’accueil.",
-    ru: "Нам не удалось загрузить содержимое главной страницы."
-
+    ru: "Нам не удалось загрузить содержимое главной страницы.",
+    "mn": "Нүүрний агуулгыг ачаалж чадсангүй."
   },
   "m2611c2710a3f": {
     "ja": "公開中のセレブリティを読み込めませんでした。",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "โหลดรายชื่อศิลปินไม่ได้",
     "pt": "Não foi possível carregar os artistas publicados.",
     "fr": "Impossible de charger les artistes publiés.",
-    ru: "Нам не удалось загрузить опубликованные данные о знаменитостях."
-
+    ru: "Нам не удалось загрузить опубликованные данные о знаменитостях.",
+    "mn": "Нийтлэгдсэн алдартнуудыг ачаалж чадсангүй."
   },
   "m412da821b210": {
     "ja": "このファンページを読み込めませんでした。",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "โหลดหน้าแฟนคลับไม่ได้",
     "pt": "Não foi possível carregar esta página de fãs.",
     "fr": "Impossible de charger cette page de fans.",
-    ru: "Нам не удалось загрузить эту страницу для фанатов."
-
+    ru: "Нам не удалось загрузить эту страницу для фанатов.",
+    "mn": "Энэ фэн хуудсыг ачаалж чадсангүй."
   },
   "mebdcf05b2700": {
     "ja": "接続を確認して、もう一度お試しください。",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "pt": "Confira sua conexão e tente novamente.",
     "fr": "Vérifiez votre connexion et réessayez.",
-    ru: "Проверьте подключение и попробуйте снова."
-
+    ru: "Проверьте подключение и попробуйте снова.",
+    "mn": "Холболтоо шалгаад дахин оролдоно уу."
   },
   "m88fc442f5cc1": {
     "ja": "もう一度試す",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m0c8d0106a5d0": {
     "ja": "ホームへ",
@@ -115,7 +115,7 @@ export const messages = {
     "th": "กลับหน้าแรก",
     "pt": "Ir para o início",
     "fr": "Retour à l’accueil",
-    ru: "Иди домой"
-
+    ru: "Иди домой",
+    "mn": "Нүүр хуудас руу"
   }
 } satisfies Record<string, TranslatedMessage>;

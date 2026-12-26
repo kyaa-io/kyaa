@@ -11,7 +11,8 @@ export const messages = {
     "th": "วิธีเป็นแฟนตัวจริง",
     "pt": "Como ser um fã de verdade",
     "fr": "Comment devenir un vrai fan",
-    "ru": "Как стать настоящим фанатом"
+    "ru": "Как стать настоящим фанатом",
+    "mn": "Жинхэнэ фэн болох арга"
   },
   "dkgJjMetaDesc": {
     "ja": "入国審査とミッションブックで真のファンになる流れをご案内します。",
@@ -23,7 +24,8 @@ export const messages = {
     "th": "ดูว่าการตรวจเข้าเมืองและสมุดภารกิจนำไปสู่ตราประทับแฟนตัวจริงได้อย่างไร",
     "pt": "Veja como a verificação de entrada e o livro de missões levam ao carimbo de fã de verdade.",
     "fr": "Découvrez comment le contrôle d'entrée et le carnet de missions mènent au tampon de vrai fan.",
-    "ru": "Узнайте, как въездная проверка и книга миссий ведут к штампу настоящего фаната."
+    "ru": "Узнайте, как въездная проверка и книга миссий ведут к штампу настоящего фаната.",
+    "mn": "Элсэлтийн шалгалт болон даалгаврын ном жинхэнэ фэний тамга руу хэрхэн хөтлөхийг үзээрэй."
   },
   "dkgJjTitle": {
     "ja": "真のファンになるには",
@@ -35,7 +37,8 @@ export const messages = {
     "th": "แบบนี้เป็นแฟนตัวจริง",
     "pt": "É assim que se vira um fã de verdade",
     "fr": "Voici comment devenir un vrai fan",
-    "ru": "Так становятся настоящим фанатом"
+    "ru": "Так становятся настоящим фанатом",
+    "mn": "Жинхэнэ фэн болох арга"
   },
   "dkgJjStepsTitle": {
     "ja": "手順を見る",
@@ -47,7 +50,8 @@ export const messages = {
     "th": "ทีละขั้นตอน",
     "pt": "Passo a passo",
     "fr": "Étape par étape",
-    "ru": "Шаг за шагом"
+    "ru": "Шаг за шагом",
+    "mn": "Алхам алхмаар"
   },
   "dkgJjStep1Title": {
     "ja": "入国審査",
@@ -59,7 +63,8 @@ export const messages = {
     "th": "ตรวจเข้าเมือง",
     "pt": "Verificação de entrada",
     "fr": "Contrôle d'entrée",
-    "ru": "Въездная проверка"
+    "ru": "Въездная проверка",
+    "mn": "Элсэлтийн шалгалт"
   },
   "dkgJjStep1Desc": {
     "ja": "ファンクイズに合格するとファン認証され、パスポートを受け取れます。",
@@ -71,7 +76,8 @@ export const messages = {
     "th": "ผ่านแบบทดสอบแฟนเพื่อยืนยันตัวและรับพาสปอร์ต",
     "pt": "Passe no quiz de fãs para se verificar e receber seu Passaporte.",
     "fr": "Réussissez le quiz des fans pour être vérifié et recevoir votre passeport.",
-    "ru": "Пройдите фанатскую викторину, чтобы подтвердить статус и получить паспорт."
+    "ru": "Пройдите фанатскую викторину, чтобы подтвердить статус и получить паспорт.",
+    "mn": "Фэн тестийг давж фэн болохоо баталгаажуулаад паспортоо аваарай."
   },
   "dkgJjStep2Title": {
     "ja": "ミッションブック",
@@ -83,7 +89,8 @@ export const messages = {
     "th": "สมุดภารกิจ",
     "pt": "Livro de missões",
     "fr": "Carnet de missions",
-    "ru": "Книга миссий"
+    "ru": "Книга миссий",
+    "mn": "Даалгаврын ном"
   },
   "dkgJjStep2Desc": {
     "ja": "証明欄を除く{0}マスをファン活動で埋めます。",
@@ -95,7 +102,8 @@ export const messages = {
     "th": "เติม {0} ช่องด้วยการทำกิจกรรมแฟน ยกเว้นช่องหลักฐาน",
     "pt": "Preencha {0} casas com atividades de fã, todas menos a da comprovação.",
     "fr": "Remplissez {0} cases par vos activités de fan, hors la case de preuve.",
-    "ru": "Заполните {0} ячеек активностью фаната, кроме ячейки подтверждения."
+    "ru": "Заполните {0} ячеек активностью фаната, кроме ячейки подтверждения.",
+    "mn": "Баталгааны нүднээс бусад {0} нүдийг фэн байж бөглөөрөй."
   },
   "dkgJjStep3Title": {
     "ja": "オタク認証スタンプ",
@@ -107,7 +115,8 @@ export const messages = {
     "th": "ตราประทับยืนยันแฟน",
     "pt": "Carimbo de prova de fã",
     "fr": "Tampon de preuve fan",
-    "ru": "Штамп фан-подтверждения"
+    "ru": "Штамп фан-подтверждения",
+    "mn": "Фэн баталгааны тамга"
   },
   "dkgJjStep3Desc": {
     "ja": "購入の証明で最後のマスを埋めます。",
@@ -119,7 +128,8 @@ export const messages = {
     "th": "เติมช่องสุดท้ายด้วยหลักฐานการซื้อ",
     "pt": "Preencha a última casa com o comprovante de uma compra.",
     "fr": "Remplissez la dernière case avec une preuve d'achat.",
-    "ru": "Заполните последнюю ячейку подтверждением покупки."
+    "ru": "Заполните последнюю ячейку подтверждением покупки.",
+    "mn": "Сүүлийн нүдийг худалдан авалтын баталгаагаар бөглөөрөй."
   },
   "dkgJjBookTitle": {
     "ja": "ミッションブック {0}マス",
@@ -131,7 +141,8 @@ export const messages = {
     "th": "สมุดภารกิจ {0} ช่อง",
     "pt": "Livro de missões: {0} casas",
     "fr": "Carnet de missions : {0} cases",
-    "ru": "Книга миссий: {0} ячеек"
+    "ru": "Книга миссий: {0} ячеек",
+    "mn": "Даалгаврын ном: {0} нүд"
   },
   "dkgColSlot": {
     "ja": "マス",
@@ -143,7 +154,8 @@ export const messages = {
     "th": "ช่อง",
     "pt": "Casa",
     "fr": "Case",
-    "ru": "Ячейка"
+    "ru": "Ячейка",
+    "mn": "Нүд"
   },
   "dkgColHow": {
     "ja": "埋め方",
@@ -155,7 +167,8 @@ export const messages = {
     "th": "วิธีรับ",
     "pt": "Como preencher",
     "fr": "Comment la remplir",
-    "ru": "Как заполнить"
+    "ru": "Как заполнить",
+    "mn": "Хэрхэн бөглөх"
   },
   "dkgColPoints": {
     "ja": "ポイント",
@@ -167,7 +180,8 @@ export const messages = {
     "th": "พอยต์",
     "pt": "Pontos",
     "fr": "Points",
-    "ru": "Баллы"
+    "ru": "Баллы",
+    "mn": "Оноо"
   },
   "dkgColLimit": {
     "ja": "上限",
@@ -179,7 +193,8 @@ export const messages = {
     "th": "ขีดจำกัด",
     "pt": "Limite",
     "fr": "Limite",
-    "ru": "Лимит"
+    "ru": "Лимит",
+    "mn": "Хязгаар"
   },
   "dkgColStamp": {
     "ja": "スタンプ",
@@ -191,7 +206,8 @@ export const messages = {
     "th": "ตราประทับ",
     "pt": "Carimbo",
     "fr": "Tampon",
-    "ru": "Штамп"
+    "ru": "Штамп",
+    "mn": "Тамга"
   },
   "dkgRequired": {
     "ja": "必須",
@@ -203,7 +219,8 @@ export const messages = {
     "th": "จำเป็น",
     "pt": "Obrigatória",
     "fr": "Obligatoire",
-    "ru": "Обязательно"
+    "ru": "Обязательно",
+    "mn": "Заавал"
   },
   "dkgSoon": {
     "ja": "準備中",
@@ -215,7 +232,8 @@ export const messages = {
     "th": "เร็วๆ นี้",
     "pt": "Em breve",
     "fr": "Bientôt",
-    "ru": "Скоро"
+    "ru": "Скоро",
+    "mn": "Удахгүй"
   },
   "dkgActQuiz": {
     "ja": "入国審査クイズ",
@@ -227,7 +245,8 @@ export const messages = {
     "th": "ควิซตรวจเข้าเมือง",
     "pt": "Quiz de verificação de entrada",
     "fr": "Quiz du contrôle d'entrée",
-    "ru": "Викторина въездной проверки"
+    "ru": "Викторина въездной проверки",
+    "mn": "Элсэлтийн шалгалтын тест"
   },
   "dkgActCheckin": {
     "ja": "出席する",
@@ -239,7 +258,8 @@ export const messages = {
     "th": "เช็กชื่อ",
     "pt": "Marcar presença",
     "fr": "Pointer",
-    "ru": "Отметиться"
+    "ru": "Отметиться",
+    "mn": "Ирц бүртгүүлэх"
   },
   "dkgActPost": {
     "ja": "投稿する",
@@ -251,7 +271,8 @@ export const messages = {
     "th": "เขียนโพสต์",
     "pt": "Escrever uma publicação",
     "fr": "Écrire une publication",
-    "ru": "Написать публикацию"
+    "ru": "Написать публикацию",
+    "mn": "Нийтлэл бичих"
   },
   "dkgActComment": {
     "ja": "コメントする",
@@ -263,7 +284,8 @@ export const messages = {
     "th": "แสดงความคิดเห็น",
     "pt": "Comentar",
     "fr": "Commenter",
-    "ru": "Оставить комментарий"
+    "ru": "Оставить комментарий",
+    "mn": "Сэтгэгдэл бичих"
   },
   "dkgActReaction": {
     "ja": "リアクションする",
@@ -275,7 +297,8 @@ export const messages = {
     "th": "กดรีแอกชัน",
     "pt": "Reagir",
     "fr": "Réagir",
-    "ru": "Поставить реакцию"
+    "ru": "Поставить реакцию",
+    "mn": "Хариу үйлдэл үзүүлэх"
   },
   "dkgActShare": {
     "ja": "シェアする",
@@ -287,7 +310,8 @@ export const messages = {
     "th": "แชร์",
     "pt": "Compartilhar",
     "fr": "Partager",
-    "ru": "Поделиться"
+    "ru": "Поделиться",
+    "mn": "Хуваалцах"
   },
   "dkgActInvite": {
     "ja": "友だちを招待",
@@ -299,7 +323,8 @@ export const messages = {
     "th": "ชวนเพื่อน",
     "pt": "Convidar um amigo",
     "fr": "Inviter un ami",
-    "ru": "Пригласить друга"
+    "ru": "Пригласить друга",
+    "mn": "Найзаа урих"
   },
   "dkgActSubscription": {
     "ja": "SNS投稿",
@@ -311,7 +336,8 @@ export const messages = {
     "th": "โพสต์โซเชียล",
     "pt": "Postar nas redes",
     "fr": "Publier sur les réseaux",
-    "ru": "Пост в соцсети"
+    "ru": "Пост в соцсети",
+    "mn": "SNS нийтлэл"
   },
   "dkgActSteady": {
     "ja": "出席{0}日を達成",
@@ -323,7 +349,8 @@ export const messages = {
     "th": "เช็กชื่อครบ {0} วัน",
     "pt": "Alcance {0} dias de presença",
     "fr": "Atteindre {0} jours de pointage",
-    "ru": "Отметиться {0} дн."
+    "ru": "Отметиться {0} дн.",
+    "mn": "{0} өдрийн ирцэд хүрэх"
   },
   "dkgActLiveReserve": {
     "ja": "LIVE予約",
@@ -335,7 +362,8 @@ export const messages = {
     "th": "จอง LIVE",
     "pt": "Reservar uma LIVE",
     "fr": "Réserver un LIVE",
-    "ru": "Записаться на LIVE"
+    "ru": "Записаться на LIVE",
+    "mn": "LIVE захиалах"
   },
   "dkgActLiveAttend": {
     "ja": "LIVE参加",
@@ -347,7 +375,8 @@ export const messages = {
     "th": "เข้าร่วม LIVE",
     "pt": "Participar de uma LIVE",
     "fr": "Rejoindre un LIVE",
-    "ru": "Участвовать в LIVE"
+    "ru": "Участвовать в LIVE",
+    "mn": "LIVE-д оролцох"
   },
   "dkgActSurvey": {
     "ja": "アンケート参加",
@@ -359,7 +388,8 @@ export const messages = {
     "th": "ทำแบบสำรวจ",
     "pt": "Responder a uma pesquisa",
     "fr": "Répondre à un sondage",
-    "ru": "Пройти опрос"
+    "ru": "Пройти опрос",
+    "mn": "Судалгаанд оролцох"
   },
   "dkgActMission": {
     "ja": "ミッション参加",
@@ -371,7 +401,8 @@ export const messages = {
     "th": "ร่วมภารกิจ",
     "pt": "Participar de uma missão",
     "fr": "Participer à une mission",
-    "ru": "Участвовать в миссии"
+    "ru": "Участвовать в миссии",
+    "mn": "Даалгаварт оролцох"
   },
   "dkgActEventCheckin": {
     "ja": "イベントチェックイン",
@@ -383,7 +414,8 @@ export const messages = {
     "th": "เช็กอินงานอีเวนต์",
     "pt": "Check-in no evento",
     "fr": "Enregistrement à l'événement",
-    "ru": "Регистрация на мероприятии"
+    "ru": "Регистрация на мероприятии",
+    "mn": "Арга хэмжээний ирц"
   },
   "dkgActEventReview": {
     "ja": "イベントレビュー",
@@ -395,7 +427,8 @@ export const messages = {
     "th": "รีวิวงานอีเวนต์",
     "pt": "Avaliação do evento",
     "fr": "Avis sur l'événement",
-    "ru": "Отзыв о мероприятии"
+    "ru": "Отзыв о мероприятии",
+    "mn": "Арга хэмжээний сэтгэгдэл"
   },
   "dkgActProof": {
     "ja": "オタク認証",
@@ -407,7 +440,8 @@ export const messages = {
     "th": "ยืนยันแฟน",
     "pt": "Prova de fã",
     "fr": "Preuve fan",
-    "ru": "Фан-подтверждение"
+    "ru": "Фан-подтверждение",
+    "mn": "Фэн баталгаа"
   },
   "dkgDkMetaTitle": {
     "ja": "ファン活動のしかた",
@@ -419,7 +453,8 @@ export const messages = {
     "th": "วิธีทำกิจกรรมแฟน",
     "pt": "Como ganhar como fã",
     "fr": "Comment gagner en tant que fan",
-    "ru": "Как зарабатывать как фанат"
+    "ru": "Как зарабатывать как фанат",
+    "mn": "Фэн байж хэрхэн оноо авах вэ"
   },
   "dkgDkMetaDesc": {
     "ja": "ファン活動ごとにもらえるポイントとスタンプをご案内します。",
@@ -431,7 +466,8 @@ export const messages = {
     "th": "ดูพอยต์และตราประทับที่ได้จากกิจกรรมแฟนแต่ละอย่าง",
     "pt": "Veja os pontos e carimbos que você ganha em cada atividade de fã.",
     "fr": "Découvrez les points et tampons gagnés à chaque activité de fan.",
-    "ru": "Узнайте, какие баллы и штампы дает каждая активность фаната."
+    "ru": "Узнайте, какие баллы и штампы дает каждая активность фаната.",
+    "mn": "Фэн идэвх бүрээс авах оноо болон тамгыг үзээрэй."
   },
   "dkgDkTitle": {
     "ja": "ファン活動でポイントとスタンプが貯まります",
@@ -443,7 +479,8 @@ export const messages = {
     "th": "ทุกกิจกรรมแฟนได้พอยต์และตราประทับ",
     "pt": "Cada atividade de fã rende pontos e um carimbo",
     "fr": "Chaque activité de fan rapporte des points et un tampon",
-    "ru": "Каждая активность фаната приносит баллы и штамп"
+    "ru": "Каждая активность фаната приносит баллы и штамп",
+    "mn": "Фэн идэвх бүр оноо болон тамга өгнө"
   },
   "dkgDkTableTitle": {
     "ja": "活動別ポイント",
@@ -455,7 +492,8 @@ export const messages = {
     "th": "พอยต์ตามกิจกรรม",
     "pt": "Pontos por atividade",
     "fr": "Points par activité",
-    "ru": "Баллы по активностям"
+    "ru": "Баллы по активностям",
+    "mn": "Идэвх тус бүрийн оноо"
   },
   "dkgPointsOne": {
     "ja": "{0}P",
@@ -467,7 +505,8 @@ export const messages = {
     "th": "{0}P",
     "pt": "{0}P",
     "fr": "{0}P",
-    "ru": "{0}P"
+    "ru": "{0}P",
+    "mn": "{0}P"
   },
   "dkgPointsRange": {
     "ja": "{0}~{1}P",
@@ -479,7 +518,8 @@ export const messages = {
     "th": "{0}–{1}P",
     "pt": "{0}–{1}P",
     "fr": "{0}–{1}P",
-    "ru": "{0}–{1}P"
+    "ru": "{0}–{1}P",
+    "mn": "{0}–{1}P"
   },
   "dkgPointsFirst": {
     "ja": "初回{0}P",
@@ -491,7 +531,8 @@ export const messages = {
     "th": "ครั้งแรก {0}P",
     "pt": "Primeira vez {0}P",
     "fr": "Première fois {0}P",
-    "ru": "Впервые {0}P"
+    "ru": "Впервые {0}P",
+    "mn": "Анх удаа {0}P"
   },
   "dkgLimitDay": {
     "ja": "1日{0}回",
@@ -503,7 +544,8 @@ export const messages = {
     "th": "วันละ {0} ครั้ง",
     "pt": "{0} por dia",
     "fr": "{0} par jour",
-    "ru": "{0} в день"
+    "ru": "{0} в день",
+    "mn": "Өдөрт {0}"
   },
   "dkgLimitMonth": {
     "ja": "1か月{0}回",
@@ -515,7 +557,8 @@ export const messages = {
     "th": "เดือนละ {0} ครั้ง",
     "pt": "{0} por mês",
     "fr": "{0} par mois",
-    "ru": "{0} в месяц"
+    "ru": "{0} в месяц",
+    "mn": "Сард {0}"
   },
   "dkgLimitCreatorMonth": {
     "ja": "ファンページごとに1か月{0}回",
@@ -527,7 +570,8 @@ export const messages = {
     "th": "เดือนละ {0} ครั้งต่อแฟนเพจ",
     "pt": "{0} por mês por página de fãs",
     "fr": "{0} par mois et par page de fans",
-    "ru": "{0} в месяц на страницу фанатов"
+    "ru": "{0} в месяц на страницу фанатов",
+    "mn": "Фэн хуудас тус бүр сард {0}"
   },
   "dkgStamp": {
     "ja": "スタンプ",
@@ -539,7 +583,8 @@ export const messages = {
     "th": "ตราประทับ",
     "pt": "Carimbo",
     "fr": "Tampon",
-    "ru": "Штамп"
+    "ru": "Штамп",
+    "mn": "Тамга"
   },
   "dkgStreak": {
     "ja": "{0}日連続で+{1}P",
@@ -551,7 +596,8 @@ export const messages = {
     "th": "ครบ {0} วันติดต่อกัน +{1}P",
     "pt": "+{1}P a cada {0} dias seguidos",
     "fr": "+{1}P tous les {0} jours consécutifs",
-    "ru": "+{1}P за каждые {0} дн. подряд"
+    "ru": "+{1}P за каждые {0} дн. подряд",
+    "mn": "Дараалан {0} өдөр тутамд +{1}P"
   },
   "dkgEmpty": {
     "ja": "現在お見せできるファン活動の情報はありません",
@@ -563,7 +609,8 @@ export const messages = {
     "th": "ขณะนี้ยังไม่มีข้อมูลกิจกรรมแฟนให้แสดง",
     "pt": "Não há informações de atividades de fã para mostrar agora",
     "fr": "Aucune information sur les activités de fan à afficher pour le moment",
-    "ru": "Сейчас нет информации об активностях фаната"
+    "ru": "Сейчас нет информации об активностях фаната",
+    "mn": "Одоогоор харуулах фэн идэвхийн мэдээлэл алга"
   },
   "dkgStampTitle": {
     "ja": "スタンプはミッションブックを埋めます",
@@ -575,7 +622,8 @@ export const messages = {
     "th": "ตราประทับเติมสมุดภารกิจ",
     "pt": "Os carimbos preenchem seu livro de missões",
     "fr": "Les tampons remplissent votre carnet de missions",
-    "ru": "Штампы заполняют книгу миссий"
+    "ru": "Штампы заполняют книгу миссий",
+    "mn": "Тамга даалгаврын номыг дүүргэнэ"
   },
   "dkgStampLead": {
     "ja": "ファン活動で集めたスタンプがミッションブックの{0}マスを埋めます。",
@@ -587,7 +635,8 @@ export const messages = {
     "th": "ตราประทับที่ได้จะเติมสมุดภารกิจ {0} ช่อง",
     "pt": "Os carimbos que você ganha preenchem as {0} casas do livro de missões.",
     "fr": "Les tampons gagnés remplissent les {0} cases du carnet de missions.",
-    "ru": "Полученные штампы заполняют {0} ячеек книги миссий."
+    "ru": "Полученные штампы заполняют {0} ячеек книги миссий.",
+    "mn": "Таны авсан тамгууд даалгаврын номын {0} нүдийг дүүргэнэ."
   },
   "dkgCtaFans": {
     "ja": "ファンページを見る",
@@ -599,7 +648,8 @@ export const messages = {
     "th": "ดูแฟนเพจ",
     "pt": "Explorar páginas de fãs",
     "fr": "Parcourir les pages de fans",
-    "ru": "Смотреть страницы фанатов"
+    "ru": "Смотреть страницы фанатов",
+    "mn": "Фэн хуудсуудыг үзэх"
   },
   "dkgLinkJjinfan": {
     "ja": "真のファンになる方法を見る",
@@ -611,7 +661,8 @@ export const messages = {
     "th": "ดูวิธีเป็นแฟนตัวจริง",
     "pt": "Ver como ser um fã de verdade",
     "fr": "Voir comment devenir un vrai fan",
-    "ru": "Как стать настоящим фанатом"
+    "ru": "Как стать настоящим фанатом",
+    "mn": "Жинхэнэ фэн болох аргыг үзэх"
   },
   "dkgLinkDukjil": {
     "ja": "ファン活動のしかたを見る",
@@ -623,7 +674,8 @@ export const messages = {
     "th": "ดูวิธีทำกิจกรรมแฟน",
     "pt": "Ver como ganhar como fã",
     "fr": "Voir comment gagner en tant que fan",
-    "ru": "Как зарабатывать как фанат"
+    "ru": "Как зарабатывать как фанат",
+    "mn": "Фэн байж оноо авах аргыг үзэх"
   },
   "dkgMyProgress": {
     "ja": "ミッションブック {0}/{1}",
@@ -635,7 +687,8 @@ export const messages = {
     "th": "สมุดภารกิจ {0}/{1}",
     "pt": "Livro de missões {0}/{1}",
     "fr": "Carnet de missions {0}/{1}",
-    "ru": "Книга миссий {0}/{1}"
+    "ru": "Книга миссий {0}/{1}",
+    "mn": "Даалгаврын ном {0}/{1}"
   },
   "dkgCtaMyBook": {
     "ja": "マイミッションブックを見る",
@@ -647,7 +700,8 @@ export const messages = {
     "th": "ดูสมุดภารกิจของฉัน",
     "pt": "Ver meu livro de missões",
     "fr": "Voir mon carnet de missions",
-    "ru": "Открыть мою книгу миссий"
+    "ru": "Открыть мою книгу миссий",
+    "mn": "Миний даалгаврын номыг үзэх"
   },
   "dkgCtaLogin": {
     "ja": "ログインして始める",
@@ -659,7 +713,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อเริ่ม",
     "pt": "Entre para começar",
     "fr": "Connectez-vous pour commencer",
-    "ru": "Войдите, чтобы начать"
+    "ru": "Войдите, чтобы начать",
+    "mn": "Эхлэхийн тулд нэвтрэх"
   },
   "dkgCtaStartToday": {
     "ja": "今日のファン活動を始める",
@@ -671,7 +726,8 @@ export const messages = {
     "th": "เริ่มกิจกรรมแฟนวันนี้",
     "pt": "Comece a atividade de fã de hoje",
     "fr": "Commencer l'activité de fan du jour",
-    "ru": "Начать фан-активность на сегодня"
+    "ru": "Начать фан-активность на сегодня",
+    "mn": "Өнөөдрийн фэн идэвхийг эхлүүлэх"
   },
   "dkgRankTitle": {
     "ja": "ランキング",
@@ -683,7 +739,8 @@ export const messages = {
     "th": "อันดับ",
     "pt": "Rankings",
     "fr": "Classements",
-    "ru": "Рейтинги"
+    "ru": "Рейтинги",
+    "mn": "Эрэмбэ"
   },
   "dkgRankChallenge": {
     "ja": "各ファンページに、真のファン{0}人を集めるチャレンジがあります。",
@@ -695,7 +752,8 @@ export const messages = {
     "th": "แต่ละแฟนเพจมีชาเลนจ์รวบรวมแฟนตัวจริง {0} คน",
     "pt": "Cada página de fãs tem um desafio para reunir {0} fãs de verdade.",
     "fr": "Chaque page de fans a un défi : réunir {0} vrais fans.",
-    "ru": "У каждой страницы фанатов есть челлендж: собрать {0} настоящих фанатов."
+    "ru": "У каждой страницы фанатов есть челлендж: собрать {0} настоящих фанатов.",
+    "mn": "Фэн хуудас бүрт {0} жинхэнэ фэн цуглуулах сорилт байдаг."
   },
   "dkgPfTitle": {
     "ja": "認証の種類",
@@ -707,7 +765,8 @@ export const messages = {
     "th": "ประเภทการยืนยัน",
     "pt": "Tipos de comprovação",
     "fr": "Types de preuve",
-    "ru": "Виды подтверждений"
+    "ru": "Виды подтверждений",
+    "mn": "Баталгааны төрөл"
   },
   "dkgPfShow": {
     "ja": "必ず見えること",
@@ -719,7 +778,8 @@ export const messages = {
     "th": "ต้องมองเห็น",
     "pt": "Deve aparecer",
     "fr": "Doit être visible",
-    "ru": "Должно быть видно"
+    "ru": "Должно быть видно",
+    "mn": "Харагдах ёстой"
   },
   "dkgPfHide": {
     "ja": "隠してよいもの",
@@ -731,7 +791,8 @@ export const messages = {
     "th": "ปิดบังได้",
     "pt": "Pode ocultar",
     "fr": "Peut être masqué",
-    "ru": "Можно скрыть"
+    "ru": "Можно скрыть",
+    "mn": "Нууж болно"
   },
   "dkgPfAuto": {
     "ja": "準備中です。準備ができたら、スクリーンショットなしで確認されます。",
@@ -743,7 +804,8 @@ export const messages = {
     "th": "เร็ว ๆ นี้ เมื่อพร้อมแล้วจะตรวจสอบได้โดยไม่ต้องใช้ภาพหน้าจอ",
     "pt": "Em breve. Quando estiver pronto, será verificado sem captura de tela.",
     "fr": "Bientôt disponible. Une fois prêt, la vérification se fera sans capture d'écran.",
-    "ru": "Скоро появится. Когда будет готово, проверка пройдёт без скриншота."
+    "ru": "Скоро появится. Когда будет готово, проверка пройдёт без скриншота.",
+    "mn": "Удахгүй. Бэлэн болмогц дэлгэцийн зургүйгээр шалгана."
   },
   "dkgPfSoon": {
     "ja": "認証は準備中です。",
@@ -755,7 +817,8 @@ export const messages = {
     "th": "ฟีเจอร์ยืนยันกำลังจะมาเร็ว ๆ นี้",
     "pt": "A verificação estará disponível em breve.",
     "fr": "La vérification arrive bientôt.",
-    "ru": "Подтверждение скоро появится."
+    "ru": "Подтверждение скоро появится.",
+    "mn": "Баталгаажуулалт удахгүй нээгдэнэ."
   },
   "dkgPfMembershipShow": {
     "ja": "チャンネル名、自分のアカウント、決済状態、次回決済日または有効期限",
@@ -767,7 +830,8 @@ export const messages = {
     "th": "ชื่อช่อง บัญชีของคุณ สถานะการชำระเงิน วันชำระเงินครั้งถัดไปหรือวันหมดอายุ",
     "pt": "Nome do canal, sua conta, status do pagamento, próxima data de pagamento ou de vencimento",
     "fr": "Nom de la chaîne, votre compte, statut du paiement, prochaine date de paiement ou d'expiration",
-    "ru": "Название канала, ваш аккаунт, статус оплаты, дата следующего платежа или окончания"
+    "ru": "Название канала, ваш аккаунт, статус оплаты, дата следующего платежа или окончания",
+    "mn": "Сувгийн нэр, таны бүртгэл, төлбөрийн төлөв, дараагийн төлбөр эсвэл дуусах огноо"
   },
   "dkgPfMembershipHide": {
     "ja": "決済手段、メールアドレス、本名",
@@ -779,7 +843,8 @@ export const messages = {
     "th": "วิธีชำระเงิน อีเมล ชื่อจริง",
     "pt": "Forma de pagamento, e-mail, nome real",
     "fr": "Moyen de paiement, e-mail, vrai nom",
-    "ru": "Способ оплаты, эл. почта, настоящее имя"
+    "ru": "Способ оплаты, эл. почта, настоящее имя",
+    "mn": "Төлбөрийн хэрэгсэл, имэйл, жинхэнэ нэр"
   },
   "dkgPfPurchaseShow": {
     "ja": "販売元、商品名、決済完了の状態、決済日",
@@ -791,7 +856,8 @@ export const messages = {
     "th": "ร้านค้า ชื่อสินค้า สถานะชำระเงินสำเร็จ วันที่ชำระเงิน",
     "pt": "Vendedor, nome do produto, status de pagamento concluído, data do pagamento",
     "fr": "Vendeur, nom du produit, statut de paiement effectué, date de paiement",
-    "ru": "Продавец, название товара, статус «оплачено», дата оплаты"
+    "ru": "Продавец, название товара, статус «оплачено», дата оплаты",
+    "mn": "Худалдагч, барааны нэр, төлбөр төлөгдсөн төлөв, төлбөрийн огноо"
   },
   "dkgPfPurchaseHide": {
     "ja": "氏名、住所、連絡先、注文番号の一部、カード番号",
@@ -803,7 +869,8 @@ export const messages = {
     "th": "ชื่อ ที่อยู่ ช่องทางติดต่อ บางส่วนของหมายเลขคำสั่งซื้อ หมายเลขบัตร",
     "pt": "Nome, endereço, contato, parte do número do pedido, número do cartão",
     "fr": "Nom, adresse, contact, une partie du numéro de commande, numéro de carte",
-    "ru": "Имя, адрес, контакты, часть номера заказа, номер карты"
+    "ru": "Имя, адрес, контакты, часть номера заказа, номер карты",
+    "mn": "Нэр, хаяг, холбоо барих мэдээлэл, захиалгын дугаарын нэг хэсэг, картын дугаар"
   },
   "dkgPfReceiptShow": {
     "ja": "店舗名、品目、決済日、金額",
@@ -815,7 +882,8 @@ export const messages = {
     "th": "ชื่อร้าน รายการสินค้า วันที่ชำระเงิน จำนวนเงิน",
     "pt": "Nome da loja, itens, data do pagamento, valor",
     "fr": "Nom du magasin, articles, date de paiement, montant",
-    "ru": "Название магазина, позиции, дата оплаты, сумма"
+    "ru": "Название магазина, позиции, дата оплаты, сумма",
+    "mn": "Дэлгүүрийн нэр, бараа, төлбөрийн огноо, дүн"
   },
   "dkgPfReceiptHide": {
     "ja": "カード番号、承認番号、会員番号",
@@ -827,7 +895,8 @@ export const messages = {
     "th": "หมายเลขบัตร หมายเลขอนุมัติ หมายเลขสมาชิก",
     "pt": "Número do cartão, número de aprovação, número de membro",
     "fr": "Numéro de carte, numéro d'autorisation, numéro de membre",
-    "ru": "Номер карты, код авторизации, номер участника"
+    "ru": "Номер карты, код авторизации, номер участника",
+    "mn": "Картын дугаар, зөвшөөрлийн дугаар, гишүүний дугаар"
   },
   "dkgPfTicketShow": {
     "ja": "公演名、日時、予約完了の状態",
@@ -839,7 +908,8 @@ export const messages = {
     "th": "ชื่อการแสดง วันและเวลา สถานะการจองสำเร็จ",
     "pt": "Nome do show, data e hora, status de reserva concluída",
     "fr": "Nom du spectacle, date et heure, statut de réservation confirmée",
-    "ru": "Название шоу, дата и время, статус «бронирование завершено»"
+    "ru": "Название шоу, дата и время, статус «бронирование завершено»",
+    "mn": "Шоуны нэр, огноо ба цаг, захиалга дууссан төлөв"
   },
   "dkgPfTicketHide": {
     "ja": "氏名、座席、予約番号の一部、連絡先",
@@ -851,7 +921,8 @@ export const messages = {
     "th": "ชื่อ ที่นั่ง บางส่วนของหมายเลขการจอง ช่องทางติดต่อ",
     "pt": "Nome, assento, parte do número da reserva, contato",
     "fr": "Nom, siège, une partie du numéro de réservation, contact",
-    "ru": "Имя, место, часть номера брони, контакты"
+    "ru": "Имя, место, часть номера брони, контакты",
+    "mn": "Нэр, суудал, захиалгын дугаарын нэг хэсэг, холбоо барих мэдээлэл"
   },
   "dkgPfDonationShow": {
     "ja": "チャンネル名、寄付の履歴、日時",
@@ -863,7 +934,8 @@ export const messages = {
     "th": "ชื่อช่อง ประวัติการบริจาค วันและเวลา",
     "pt": "Nome do canal, registro da doação, data e hora",
     "fr": "Nom de la chaîne, historique du don, date et heure",
-    "ru": "Название канала, запись о пожертвовании, дата и время"
+    "ru": "Название канала, запись о пожертвовании, дата и время",
+    "mn": "Сувгийн нэр, хандивын бүртгэл, огноо ба цаг"
   },
   "dkgPfDonationHide": {
     "ja": "決済手段、残高",
@@ -875,7 +947,8 @@ export const messages = {
     "th": "วิธีชำระเงิน ยอดคงเหลือ",
     "pt": "Forma de pagamento, saldo",
     "fr": "Moyen de paiement, solde",
-    "ru": "Способ оплаты, баланс"
+    "ru": "Способ оплаты, баланс",
+    "mn": "Төлбөрийн хэрэгсэл, үлдэгдэл"
   },
   "dkgPfFundingShow": {
     "ja": "プロジェクト名、決済・予約完了の状態",
@@ -887,7 +960,8 @@ export const messages = {
     "th": "ชื่อโปรเจกต์ สถานะการชำระเงินหรือการจองสำเร็จ",
     "pt": "Nome do projeto, status de pagamento ou reserva concluído",
     "fr": "Nom du projet, statut de paiement ou de réservation effectué",
-    "ru": "Название проекта, статус оплаты или предзаказа"
+    "ru": "Название проекта, статус оплаты или предзаказа",
+    "mn": "Төслийн нэр, төлбөр эсвэл захиалга дууссан төлөв"
   },
   "dkgPfFundingHide": {
     "ja": "氏名、住所、連絡先",
@@ -899,7 +973,8 @@ export const messages = {
     "th": "ชื่อ ที่อยู่ ช่องทางติดต่อ",
     "pt": "Nome, endereço, contato",
     "fr": "Nom, adresse, contact",
-    "ru": "Имя, адрес, контакты"
+    "ru": "Имя, адрес, контакты",
+    "mn": "Нэр, хаяг, холбоо барих мэдээлэл"
   },
   "dkgExTitle": {
     "ja": "スクリーンショットの例",
@@ -911,7 +986,8 @@ export const messages = {
     "th": "ตัวอย่างภาพหน้าจอ",
     "pt": "Exemplos de captura",
     "fr": "Exemples de capture",
-    "ru": "Примеры скриншотов"
+    "ru": "Примеры скриншотов",
+    "mn": "Дэлгэцийн зургийн жишээ"
   },
   "dkgExTag": {
     "ja": "サンプル画像",
@@ -923,7 +999,8 @@ export const messages = {
     "th": "ภาพตัวอย่าง",
     "pt": "Imagem de exemplo",
     "fr": "Image d'exemple",
-    "ru": "Пример изображения"
+    "ru": "Пример изображения",
+    "mn": "Жишээ зураг"
   },
   "dkgExGood": {
     "ja": "このように隠します",
@@ -935,7 +1012,8 @@ export const messages = {
     "th": "ปิดบังแบบนี้",
     "pt": "Oculte assim",
     "fr": "Masquez ainsi",
-    "ru": "Скрывайте так"
+    "ru": "Скрывайте так",
+    "mn": "Ингэж нууна"
   },
   "dkgExBad": {
     "ja": "これはNGです",
@@ -947,7 +1025,8 @@ export const messages = {
     "th": "อย่าทำแบบนี้",
     "pt": "Assim não",
     "fr": "Pas comme ça",
-    "ru": "Так нельзя"
+    "ru": "Так нельзя",
+    "mn": "Ингэж болохгүй"
   },
   "dkgExLinePaid": {
     "ja": "決済完了",
@@ -959,7 +1038,8 @@ export const messages = {
     "th": "ชำระเงินสำเร็จ",
     "pt": "Pagamento concluído",
     "fr": "Paiement effectué",
-    "ru": "Оплачено"
+    "ru": "Оплачено",
+    "mn": "Төлбөр төлөгдсөн"
   },
   "dkgExLineItem": {
     "ja": "商品名の例",
@@ -971,7 +1051,8 @@ export const messages = {
     "th": "สินค้าตัวอย่าง",
     "pt": "Item de exemplo",
     "fr": "Article d'exemple",
-    "ru": "Пример товара"
+    "ru": "Пример товара",
+    "mn": "Жишээ бараа"
   },
   "dkgExLinePhone": {
     "ja": "連絡先",
@@ -983,7 +1064,8 @@ export const messages = {
     "th": "ช่องทางติดต่อ",
     "pt": "Contato",
     "fr": "Contact",
-    "ru": "Контакты"
+    "ru": "Контакты",
+    "mn": "Холбоо барих"
   },
   "dkgBnTitle": {
     "ja": "認証するとできること",
@@ -995,7 +1077,8 @@ export const messages = {
     "th": "สิ่งที่ได้รับเมื่อยืนยัน",
     "pt": "O que você ganha",
     "fr": "Ce que vous obtenez",
-    "ru": "Что вы получаете"
+    "ru": "Что вы получаете",
+    "mn": "Таны авах зүйл"
   },
   "dkgBnBoard": {
     "ja": "同意して承認された認証だけが掲示板に掲載されます。",
@@ -1007,7 +1090,8 @@ export const messages = {
     "th": "เฉพาะการยืนยันที่ได้รับอนุมัติและคุณยินยอมเท่านั้นที่จะขึ้นบนบอร์ด",
     "pt": "Somente verificações aprovadas que você aceitou compartilhar aparecem no mural.",
     "fr": "Seules les vérifications approuvées que vous avez acceptées sont publiées sur le tableau.",
-    "ru": "На доску попадают только одобренные подтверждения, на публикацию которых вы согласились."
+    "ru": "На доску попадают только одобренные подтверждения, на публикацию которых вы согласились.",
+    "mn": "Зөвхөн хуваалцахыг зөвшөөрсөн, зөвшөөрөгдсөн баталгаажуулалтыг самбарт нийтэлнэ."
   },
   "dkgBnBadge": {
     "ja": "掲示板に「{0}」のように真のファンの順番が表示されます。",
@@ -1019,7 +1103,8 @@ export const messages = {
     "th": "บอร์ดจะแสดงลำดับแฟนตัวจริงของคุณ เช่น \"{0}\"",
     "pt": "O mural mostra sua ordem de fã de verdade, como \"{0}\".",
     "fr": "Le tableau affiche votre rang de vrai fan, par exemple « {0} ».",
-    "ru": "На доске отображается ваш порядковый номер настоящего фаната, например «{0}»."
+    "ru": "На доске отображается ваш порядковый номер настоящего фаната, например «{0}».",
+    "mn": "Самбар таны жинхэнэ фэний дарааллыг \"{0}\" гэж харуулна."
   },
   "dkgFaqTitle": {
     "ja": "よくある質問",
@@ -1031,7 +1116,8 @@ export const messages = {
     "th": "คำถามที่พบบ่อย",
     "pt": "Perguntas frequentes",
     "fr": "Questions fréquentes",
-    "ru": "Частые вопросы"
+    "ru": "Частые вопросы",
+    "mn": "Түгээмэл асуулт"
   },
   "dkgFaqSubQ": {
     "ja": "SNSへの投稿も認証になりますか？",
@@ -1043,7 +1129,8 @@ export const messages = {
     "th": "โพสต์โซเชียลนับเป็นการยืนยันไหม",
     "pt": "Um post nas redes conta como comprovação?",
     "fr": "Une publication sur les réseaux compte-t-elle comme preuve ?",
-    "ru": "Считается ли пост в соцсети подтверждением?"
+    "ru": "Считается ли пост в соцсети подтверждением?",
+    "mn": "Нийгмийн сүлжээний нийтлэл баталгаа болох уу?"
   },
   "dkgFaqSubA": {
     "ja": "SNSへの投稿は「SNS投稿」という別のファン活動です。スクリーンショットを提出し、運営者が確認すると7番目の枠が埋まります。",
@@ -1055,7 +1142,8 @@ export const messages = {
     "th": "การโพสต์โซเชียลเป็นกิจกรรมแยกต่างหากชื่อ \"โพสต์โซเชียล\" ส่งภาพหน้าจอ แล้วช่องที่ 7 จะถูกเติมเมื่อผู้ดูแลอนุมัติ",
     "pt": "Postar nas redes é uma atividade separada chamada \"Postar nas redes\". Envie um print e o espaço 7 é preenchido quando um operador aprovar.",
     "fr": "Publier sur les réseaux est une activité distincte appelée « Publier sur les réseaux ». Envoyez une capture : la case 7 se remplit quand un opérateur l'approuve.",
-    "ru": "Пост в соцсети — отдельная активность «Пост в соцсети». Отправьте скриншот, и ячейка 7 заполнится после одобрения оператором."
+    "ru": "Пост в соцсети — отдельная активность «Пост в соцсети». Отправьте скриншот, и ячейка 7 заполнится после одобрения оператором.",
+    "mn": "Нийгмийн сүлжээний нийтлэл бол \"SNS нийтлэл\" гэх тусдаа идэвх юм. Түүний дэлгэцийн зургийг илгээж, оператор зөвшөөрвөл 7-р нүд бөглөгдөнө."
   },
   "dkgFaqAmountQ": {
     "ja": "金額も掲示板に表示されますか？",
@@ -1067,7 +1155,8 @@ export const messages = {
     "th": "จำนวนเงินจะแสดงบนบอร์ดไหม",
     "pt": "O valor aparece no mural?",
     "fr": "Le montant est-il affiché sur le tableau ?",
-    "ru": "Показывается ли сумма на доске?"
+    "ru": "Показывается ли сумма на доске?",
+    "mn": "Дүнг самбарт харуулдаг уу?"
   },
   "dkgFaqAmountA": {
     "ja": "認証を送るときに「金額も公開」を選んだ場合のみ表示されます。",
@@ -1079,7 +1168,8 @@ export const messages = {
     "th": "จะแสดงเฉพาะเมื่อคุณเลือก \"แสดงจำนวนเงินด้วย\" ตอนส่งเท่านั้น",
     "pt": "Somente se você escolher \"Mostrar o valor também\" ao enviar.",
     "fr": "Seulement si vous choisissez « Afficher aussi le montant » lors de l'envoi.",
-    "ru": "Только если при отправке вы выбрали «Показать и сумму»."
+    "ru": "Только если при отправке вы выбрали «Показать и сумму».",
+    "mn": "Илгээхдээ \"Дүнг мөн харуулах\"-ыг сонгосон тохиолдолд л харуулна."
   },
   "dkgFaqResultQ": {
     "ja": "結果はどう確認できますか？",
@@ -1091,7 +1181,8 @@ export const messages = {
     "th": "ดูผลได้อย่างไร",
     "pt": "Como vejo o resultado?",
     "fr": "Comment voir le résultat ?",
-    "ru": "Как узнать результат?"
+    "ru": "Как узнать результат?",
+    "mn": "Үр дүнг хэрхэн харах вэ?"
   },
   "dkgFaqResultA": {
     "ja": "認証は「審査中」から「承認」「修正依頼」「差し戻し」のいずれかに変わります。修正依頼と差し戻しには理由が付きます。",
@@ -1103,7 +1194,8 @@ export const messages = {
     "th": "การยืนยันจะเปลี่ยนจาก \"กำลังตรวจสอบ\" เป็น \"อนุมัติ\" \"ขอให้แก้ไข\" หรือ \"ปฏิเสธ\" โดยการขอให้แก้ไขและการปฏิเสธจะมาพร้อมเหตุผล",
     "pt": "A verificação passa de \"Em análise\" para \"Aprovada\", \"Ajustes solicitados\" ou \"Recusada\". Ajustes solicitados e recusas vêm com o motivo.",
     "fr": "La vérification passe de « En cours d'examen » à « Approuvée », « Modifications demandées » ou « Refusée ». Les modifications demandées et les refus sont accompagnés d'un motif.",
-    "ru": "Подтверждение переходит из статуса «На проверке» в «Одобрено», «Нужны правки» или «Отклонено». К правкам и отказу прилагается причина."
+    "ru": "Подтверждение переходит из статуса «На проверке» в «Одобрено», «Нужны правки» или «Отклонено». К правкам и отказу прилагается причина.",
+    "mn": "Баталгаажуулалт \"Хянаж байна\"-аас \"Зөвшөөрөгдсөн\", \"Өөрчлөлт хүссэн\" эсвэл \"Татгалзсан\" болж өөрчлөгдөнө. Өөрчлөлт хүссэн болон татгалзсан тохиолдолд шалтгааныг хамт өгнө."
   },
   "dkgFaqPrivacyQ": {
     "ja": "個人情報はどのように扱われますか？",
@@ -1115,7 +1207,8 @@ export const messages = {
     "th": "ข้อมูลส่วนบุคคลได้รับการจัดการอย่างไร",
     "pt": "Como as informações pessoais são tratadas?",
     "fr": "Comment les informations personnelles sont-elles traitées ?",
-    "ru": "Как обрабатываются персональные данные?"
+    "ru": "Как обрабатываются персональные данные?",
+    "mn": "Хувийн мэдээллийг хэрхэн боловсруулдаг вэ?"
   },
   "dkgFaqPrivacyA": {
     "ja": "アップロード前に隠したい部分を隠せ、写真内の位置情報は削除されます。メモに電話番号・メールアドレス・住民登録番号・カード番号などの個人情報があると送信できません。画像内の情報は、アップロード前にご自身で隠してください。個人情報の取り扱いへの同意は必須です。",
@@ -1127,6 +1220,7 @@ export const messages = {
     "th": "คุณปิดบังข้อมูลส่วนตัวก่อนอัปโหลดได้ และข้อมูลตำแหน่งในภาพจะถูกลบ บันทึกที่มีข้อมูลส่วนบุคคล เช่น เบอร์โทรศัพท์ อีเมล เลขทะเบียนผู้พำนัก หรือเลขบัตร จะส่งไม่ได้ ข้อมูลในภาพโปรดปิดบังเองก่อนอัปโหลด ต้องยินยอมการจัดการข้อมูลส่วนบุคคล",
     "pt": "Você pode cobrir dados privados antes de enviar, e a localização da foto é removida. Uma observação com dados pessoais, como telefone, e-mail, número de registro de residente ou número de cartão, não pode ser enviada. Cubra você mesmo os dados que aparecem na imagem antes de enviar. O consentimento para o tratamento de dados é obrigatório.",
     "fr": "Vous pouvez masquer les informations privées avant l'envoi, et les données de localisation de la photo sont supprimées. Une note contenant des données personnelles comme un numéro de téléphone, un e-mail, un numéro de résident ou un numéro de carte ne peut pas être envoyée. Masquez vous-même les informations visibles dans l'image avant l'envoi. Le consentement au traitement des données est obligatoire.",
-    "ru": "Перед загрузкой можно закрыть личные данные, а геоданные фото удаляются. Заметку с личными данными, например номером телефона, email, регистрационным номером резидента или номером карты, отправить нельзя. Данные на изображении закройте сами перед загрузкой. Согласие на обработку персональных данных обязательно."
+    "ru": "Перед загрузкой можно закрыть личные данные, а геоданные фото удаляются. Заметку с личными данными, например номером телефона, email, регистрационным номером резидента или номером карты, отправить нельзя. Данные на изображении закройте сами перед загрузкой. Согласие на обработку персональных данных обязательно.",
+    "mn": "Оруулахаасаа өмнө хувийн мэдээллээ нууж болох бөгөөд зураг доторх байршлын мэдээллийг устгана. Утасны дугаар, имэйл, регистрийн дугаар, картын дугаар зэрэг хувийн мэдээлэл агуулсан тэмдэглэлийг илгээх боломжгүй. Оруулахаасаа өмнө зураг доторх мэдээллийг өөрөө нууна уу. Хувийн мэдээллийн боловсруулалтыг зөвшөөрөх шаардлагатай."
   },
 } satisfies Record<string, TranslatedMessage>;

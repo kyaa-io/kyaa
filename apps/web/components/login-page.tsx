@@ -94,18 +94,18 @@ function loginSessionCopy({
     return { title: ko ? "이 지갑을 연결할 수 없어요." : "This wallet cannot be linked.", description: ko ? "지갑 연결 정보를 확인하려면 고객 지원에 문의해 주세요." : "Contact support to review your wallet connection." };
   }
   if (error === LOGIN_READINESS_TIMEOUT) {
-    return ({ ko: { title: "로그인 준비가 오래 걸리고 있어요.", description: "다시 확인하면 이 화면에서 로그인을 이어갈 수 있어요." }, mn: { title: "Login is taking longer than expected.", description: "Check again to continue logging in from this screen." }, en: { title: "Login is taking longer than expected.", description: "Check again to continue logging in from this screen." }, ...additionalLocales((translationLocale) => ({ title: localizedMessages.mbca39c0aeeae[translationLocale], description: localizedMessages.ma8df20d6ade0[translationLocale] })) })[locale];
+    return ({ ko: { title: "로그인 준비가 오래 걸리고 있어요.", description: "다시 확인하면 이 화면에서 로그인을 이어갈 수 있어요." }, mn: { title: "Нэвтрэлт хүлээснээс удаж байна.", description: "Дахин шалгаад энэ дэлгэцээс нэвтрэлтээ үргэлжлүүлнэ үү." }, en: { title: "Login is taking longer than expected.", description: "Check again to continue logging in from this screen." }, ...additionalLocales((translationLocale) => ({ title: localizedMessages.mbca39c0aeeae[translationLocale], description: localizedMessages.ma8df20d6ade0[translationLocale] })) })[locale];
   }
   if (error === SESSION_SYNCHRONIZATION_TIMEOUT) {
-    return ({ ko: { title: "로그인 연결이 오래 걸리고 있어요.", description: "현재 계정을 유지한 채 다시 시도해 주세요." }, mn: { title: "Finishing login is taking longer than expected.", description: "Try again with the account you’re currently using." }, en: { title: "Finishing login is taking longer than expected.", description: "Try again with the account you’re currently using." }, ...additionalLocales((translationLocale) => ({ title: localizedMessages.m3f9f50c0c146[translationLocale], description: localizedMessages.m3e60a6698eaa[translationLocale] })) })[locale];
+    return ({ ko: { title: "로그인 연결이 오래 걸리고 있어요.", description: "현재 계정을 유지한 채 다시 시도해 주세요." }, mn: { title: "Нэвтрэлтийг дуусгахад хүлээснээс удаж байна.", description: "Одоо ашиглаж буй бүртгэлээрээ дахин оролдоно уу." }, en: { title: "Finishing login is taking longer than expected.", description: "Try again with the account you’re currently using." }, ...additionalLocales((translationLocale) => ({ title: localizedMessages.m3f9f50c0c146[translationLocale], description: localizedMessages.m3e60a6698eaa[translationLocale] })) })[locale];
   }
   if (error) {
     return ({ ko: {
           title: "로그인 정보를 안전하게 연결하지 못했어요.",
           description: "잠시 후 다시 시도해 주세요.",
         }, mn: {
-          title: "We couldn't finish signing you in.",
-          description: "Please try again in a moment.",
+          title: "Таныг нэвтрүүлж дуусгаж чадсангүй.",
+          description: "Түр хүлээгээд дахин оролдоно уу.",
         }, en: {
           title: "We couldn't finish signing you in.",
           description: "Please try again in a moment.",

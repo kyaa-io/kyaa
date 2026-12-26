@@ -219,6 +219,9 @@ describe("authorizeFanRequest failure classes", () => {
     }).catch((caught: unknown) => caught);
     expect(await run(new AppleReauthenticationRequiredError(["google"]))).toMatchObject({ code: "APPLE_REAUTHENTICATION_REQUIRED", status: 403 });
     expect(await run(new AppleLifecycleUnavailableError())).toBeInstanceOf(FanAuthUnavailableError);
+    // Privy's key set or user lookup failing is Privy's trouble, not a bad token: the fan stays signed in (503, never 401).
+    const { PrivyUnavailableError } = await import("../auth/privy-unavailable");
+    expect(await run(new PrivyUnavailableError())).toMatchObject({ code: "FAN_AUTH_UNAVAILABLE", status: 503 });
     expect(await run(new AppleLifecycleUnavailableError(), "kyaa-session")).toBeInstanceOf(FanAuthUnavailableError);
     // The own-session sentinel has no token to blame, so an unexpected error is ours (503) while a missing cookie is a verdict (401).
     expect(await run(new Error("boom"), "kyaa-session")).toBeInstanceOf(FanAuthUnavailableError);

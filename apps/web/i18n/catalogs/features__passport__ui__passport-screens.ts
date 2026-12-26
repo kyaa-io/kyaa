@@ -11,8 +11,8 @@ export const messages = {
     "th": "Passport ของฉัน",
     "pt": "Meus Passports",
     "fr": "Mes Passports",
-    ru: "Мои паспорта"
-
+    ru: "Мои паспорта",
+    "mn": "Миний паспортууд"
   },
   "mdef75c1884a4": {
     "ja": "アーティストを探す",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ค้นพบศิลปิน",
     "pt": "Descobrir artistas",
     "fr": "Découvrir des artistes",
-    ru: "Откройте для себя художников"
-
+    ru: "Откройте для себя художников",
+    "mn": "Уран бүтээлчдийг олох"
   },
   "mfc76989a61b9": {
     "ja": "Passportを開く",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "เปิด Passport",
     "pt": "Abrir Passport",
     "fr": "Ouvrir le Passport",
-    ru: "Открыть Passport"
-
+    ru: "Открыть Passport",
+    "mn": "Паспорт нээх"
   },
   "m1864d69ebd2a": {
     "ja": "Passportはまだありません",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "ยังไม่มี Passport",
     "pt": "Ainda não há Passports",
     "fr": "Aucun Passport pour le moment",
-    ru: "Паспортов пока нет."
-
+    ru: "Паспортов пока нет.",
+    "mn": "Паспорт хараахан алга"
   },
   "mbfa0d61142d3": {
     "ja": "認証するアーティストを探す",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "ค้นหาศิลปินเพื่อยืนยัน",
     "pt": "Encontrar artistas para verificar",
     "fr": "Trouver des artistes à vérifier",
-    ru: "Найдите художников для проверки."
-
+    ru: "Найдите художников для проверки.",
+    "mn": "Баталгаажуулах уран бүтээлчдийг олох"
   },
   "mb4379c372d8c": {
     "ja": "もう一度試す",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m3b80a3121288": {
     "ja": "記録を読み込めませんでした。",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "โหลดบันทึกไม่ได้",
     "pt": "Não foi possível carregar seus registros.",
     "fr": "Impossible de charger vos souvenirs.",
-    ru: "Нам не удалось загрузить ваши записи."
-
+    ru: "Нам не удалось загрузить ваши записи.",
+    "mn": "Таны бүртгэлийг ачаалж чадсангүй."
   },
   "m2ab7fcbaaf3d": {
     "ja": "しばらくしてからもう一度お試しください。保存済みの記録は安全です。",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "โปรดลองอีกครั้งในอีกสักครู่ บันทึกที่เก็บไว้ยังปลอดภัย",
     "pt": "Tente novamente em instantes. Seus registros salvos estão seguros.",
     "fr": "Réessayez dans quelques instants. Vos souvenirs enregistrés sont conservés.",
-    ru: "Пожалуйста, попробуйте еще раз чуть позже. Ваши сохраненные данные в безопасности."
-
+    ru: "Пожалуйста, попробуйте еще раз чуть позже. Ваши сохраненные данные в безопасности.",
+    "mn": "Түр хүлээгээд дахин оролдоно уу. Таны хадгалсан бүртгэл аюулгүй байна."
   },
   "mb23955ded091": {
     "ja": "ログインして記録を見る",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อดูบันทึกของฉัน",
     "pt": "Entre para ver meus registros",
     "fr": "Connectez-vous pour voir mes souvenirs",
-    ru: "Войдите в систему, чтобы просмотреть мои записи."
-
+    ru: "Войдите в систему, чтобы просмотреть мои записи.",
+    "mn": "Миний бүртгэлийг харахын тулд нэвтрэх"
   },
   "me21434252594": {
     "ja": "発行済み",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "ออกแล้ว",
     "pt": "Emitido",
     "fr": "Émis",
-    ru: "Изданный"
-
+    ru: "Изданный",
+    "mn": "Олгосон"
   },
   "m0b081127588e": {
     "ja": "Fan Score",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "Fan Score",
     "pt": "Pontuação de fã",
     "fr": "Fan Score",
-    ru: "Оценка фанатов"
-
+    ru: "Оценка фанатов",
+    "mn": "Фэн оноо"
   },
   "mbc614a24872e": {
     "ja": "スタンプ",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ตราประทับ",
     "pt": "Carimbos",
     "fr": "Tampons",
-    ru: "Почтовые марки"
-
+    ru: "Почтовые марки",
+    "mn": "Тамгууд"
   },
   "m340ae2353038": {
     "ja": "記録の登録状況",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "สถานะการลงทะเบียนบันทึก",
     "pt": "Status do cadastro do registro",
     "fr": "État de l’enregistrement",
-    ru: "Статус выпуска"
-
+    ru: "Статус выпуска",
+    "mn": "Олголтын төлөв"
   },
   "mf61f0a1c1ea3": {
     "ja": "記録を登録しています",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "กำลังลงทะเบียนบันทึก",
     "pt": "Seu registro está sendo cadastrado",
     "fr": "Enregistrement de votre activité en cours",
-    ru: "Выпуск находится в процессе."
-
+    ru: "Выпуск находится в процессе.",
+    "mn": "Олголт хийгдэж байна"
   },
   "m2abdc2da22b2": {
     "ja": "記録の登録が完了しました",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "ลงทะเบียนบันทึกเสร็จแล้ว",
     "pt": "O cadastro do registro foi concluído",
     "fr": "L’enregistrement de l’activité est terminé",
-    ru: "Выпуск завершен."
-
+    ru: "Выпуск завершен.",
+    "mn": "Олголт дууссан"
   },
   "m05766dc82114": {
     "ja": "記録の登録状況を確認してください",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "โปรดตรวจสอบสถานะการลงทะเบียนบันทึก",
     "pt": "Verifique o status do cadastro do registro",
     "fr": "Vérifiez l’état de l’enregistrement",
-    ru: "Мы проверяем статус выдачи."
-
+    ru: "Мы проверяем статус выдачи.",
+    "mn": "Олголтын төлвийг шалгаж байна"
   },
   "mbd926ecb9a0a": {
     "ja": "スタンプ Book",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "ตราประทับ Book",
     "pt": "Álbum de carimbos",
     "fr": "Carnet de tampons",
-    ru: "Книга Stamp"
-
+    ru: "Книга Stamp",
+    "mn": "Тамганы ном"
   },
   "mb26bfbbe9b01": {
     "ja": "最近のアクティビティ",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "กิจกรรมล่าสุด",
     "pt": "Atividades recentes",
     "fr": "Activité récente",
-    ru: "Последние события"
-
+    ru: "Последние события",
+    "mn": "Сүүлийн идэвх"
   },
   "m83d6d2b708c0": {
     "ja": "アクティビティはまだありません",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "ยังไม่มีกิจกรรม",
     "pt": "Ainda não há atividades",
     "fr": "Aucune activité pour le moment",
-    ru: "Пока нет активности."
-
+    ru: "Пока нет активности.",
+    "mn": "Идэвх хараахан алга"
   },
   "ma76da83341eb": {
     "ja": "次の瞬間を待っています",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "รอช่วงเวลาถัดไป",
     "pt": "Aguardando seu próximo momento",
     "fr": "En attendant votre prochain moment",
-    ru: "В ожидании вашего следующего момента"
-
+    ru: "В ожидании вашего следующего момента",
+    "mn": "Таны дараагийн мөчийг хүлээж байна"
   },
   "mcf03511bc0de": {
     "ja": "獲得したスタンプを見る",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "ดู ตราประทับ ที่ได้รับ",
     "pt": "Ver carimbo conquistado",
     "fr": "Voir le tampon obtenu",
-    ru: "Просмотр полученного Stamp"
-
+    ru: "Просмотр полученного Stamp",
+    "mn": "Авсан Тамгыг үзэх"
   },
   "m5058ce8d84cf": {
     "ja": "pt",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "คะแนน",
     "pt": "pts",
     "fr": "pts",
-    ru: "баллы"
-
+    ru: "баллы",
+    "mn": "оноо"
   },
   "m5a8d2ab5532f": {
     "ja": "記録の登録情報",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "รายละเอียดการลงทะเบียนบันทึก",
     "pt": "Detalhes do cadastro do registro",
     "fr": "Détails de l’enregistrement",
-    ru: "Детали выпуска"
-
+    ru: "Детали выпуска",
+    "mn": "Олголтын дэлгэрэнгүй"
   },
   "mc4766245431c": {
     "ja": "記録番号",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "หมายเลขบันทึก",
     "pt": "ID do registro",
     "fr": "Numéro d’enregistrement",
-    ru: "Идентификационный номер выдачи"
-
+    ru: "Идентификационный номер выдачи",
+    "mn": "Олголтын ID"
   },
   "m6fd0f304e6fe": {
     "ja": "登録記録",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "บันทึกการลงทะเบียน",
     "pt": "Comprovante de registro",
     "fr": "Preuve d’enregistrement",
-    ru: "Запись о выдаче"
-
+    ru: "Запись о выдаче",
+    "mn": "Олголтын бүртгэл"
   },
   "mbb1fcacb0088": {
     "ja": "登録記録を見る",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "ดูบันทึกการลงทะเบียน",
     "pt": "Ver comprovante de registro",
     "fr": "Voir la preuve d’enregistrement",
-    ru: "Просмотреть запись о выдаче"
-
+    ru: "Просмотреть запись о выдаче",
+    "mn": "Олголтын бүртгэлийг үзэх"
   },
   "mc22636f8e2b3": {
     "ja": "登録情報はまだ表示できません。",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "ยังไม่มีข้อมูลยืนยันการลงทะเบียน",
     "pt": "Os detalhes do registro ainda não estão disponíveis.",
     "fr": "Les informations de confirmation ne sont pas encore disponibles.",
-    ru: "Подробности появятся после завершения процесса выпуска."
-
+    ru: "Подробности появятся после завершения процесса выпуска.",
+    "mn": "Олголт дууссаны дараа дэлгэрэнгүй харагдана."
   },
   "m0f3be195bc4a": {
     "ja": "スタンプの詳細",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "รายละเอียด ตราประทับ",
     "pt": "Detalhes do carimbo",
     "fr": "Détails du tampon",
-    ru: "Подробности Stamp"
-
+    ru: "Подробности Stamp",
+    "mn": "Тамганы дэлгэрэнгүй"
   },
   "me0161251536f": {
     "ja": "発行日",
@@ -375,8 +375,8 @@ export const messages = {
     "th": "ออกแล้ว",
     "pt": "Emitido",
     "fr": "Émis",
-    ru: "Изданный"
-
+    ru: "Изданный",
+    "mn": "Олгосон"
   },
   "m7a385bc95031": {
     "ja": "アクティビティ日",
@@ -388,8 +388,8 @@ export const messages = {
     "th": "วันที่ทำกิจกรรม",
     "pt": "Data da atividade",
     "fr": "Date de l’activité",
-    ru: "Дата мероприятия"
-
+    ru: "Дата мероприятия",
+    "mn": "Идэвхийн огноо"
   },
   "m06dafc751133": {
     "ja": "Fan Score",
@@ -401,8 +401,8 @@ export const messages = {
     "th": "Fan Score",
     "pt": "Pontuação de fã",
     "fr": "Fan Score",
-    ru: "Оценка фанатов"
-
+    ru: "Оценка фанатов",
+    "mn": "Фэн оноо"
   },
   "md0e4ec808f3a": {
     "ja": "Passportに戻る",
@@ -414,8 +414,8 @@ export const messages = {
     "th": "กลับไปที่ Passport",
     "pt": "Voltar ao Passport",
     "fr": "Retour au Passport",
-    ru: "Назад к Passport"
-
+    ru: "Назад к Passport",
+    "mn": "Паспорт руу буцах"
   },
   "m35f21c723389": {
     "ja": "記録が見つかりません",
@@ -427,8 +427,8 @@ export const messages = {
     "th": "ไม่พบบันทึก",
     "pt": "Registro não encontrado",
     "fr": "Souvenir introuvable",
-    ru: "Запись не найдена"
-
+    ru: "Запись не найдена",
+    "mn": "Бүртгэл олдсонгүй"
   },
   "m3151e4f3276f": {
     "ja": "存在しないか、ご自身のアカウントの記録ではない可能性があります。",
@@ -440,8 +440,8 @@ export const messages = {
     "th": "บันทึกอาจไม่มีอยู่หรือไม่ใช่ของบัญชีนี้",
     "pt": "Talvez ele não exista ou não pertença à sua conta.",
     "fr": "Il n’existe peut-être pas ou n’appartient pas à votre compte.",
-    ru: "Возможно, его не существует или он не относится к вашей учетной записи."
-
+    ru: "Возможно, его не существует или он не относится к вашей учетной записи.",
+    "mn": "Байхгүй эсвэл таны бүртгэлд хамаарахгүй байж болно."
   },
   "m0d0fe339dc82": {
     "ja": "次のレベル",
@@ -453,8 +453,8 @@ export const messages = {
     "th": "ระดับถัดไป",
     "pt": "Próximo nível",
     "fr": "Niveau suivant",
-    ru: "Следующий уровень"
-
+    ru: "Следующий уровень",
+    "mn": "Дараагийн түвшин"
   },
   "m91ac4dc48d6e": {
     "ja": "最高レベルに到達しました。",
@@ -466,8 +466,8 @@ export const messages = {
     "th": "ถึงระดับสูงสุดแล้ว",
     "pt": "Você atingiu o nível mais alto.",
     "fr": "Vous avez atteint le niveau le plus élevé.",
-    ru: "Вы достигли наивысшего уровня."
-
+    ru: "Вы достигли наивысшего уровня.",
+    "mn": "Та хамгийн дээд түвшинд хүрсэн."
   },
   "m1703d305925e": {
     "ja": "pt必要",
@@ -479,8 +479,8 @@ export const messages = {
     "th": "คะแนนที่เหลือ",
     "pt": "pts restantes",
     "fr": "pts restants",
-    ru: "оставшиеся баллы"
-
+    ru: "оставшиеся баллы",
+    "mn": "оноо үлдсэн"
   },
   "m0394ccf9fa80": {
     "ja": "次の特典",
@@ -492,8 +492,8 @@ export const messages = {
     "th": "สิทธิประโยชน์ถัดไป",
     "pt": "Próximo benefício",
     "fr": "Prochain avantage",
-    ru: "Следующее преимущество"
-
+    ru: "Следующее преимущество",
+    "mn": "Дараагийн урамшуулал"
   },
   "me6266f60b794": {
     "ja": "今すぐ利用可能",
@@ -505,8 +505,8 @@ export const messages = {
     "th": "รับได้ตอนนี้",
     "pt": "Disponível agora",
     "fr": "Disponible maintenant",
-    ru: "Доступно сейчас"
-
+    ru: "Доступно сейчас",
+    "mn": "Одоо боломжтой"
   },
   "m13d5416c4e58": {
     "ja": "今すぐ参加できます。",
@@ -518,8 +518,8 @@ export const messages = {
     "th": "เข้าร่วมได้ตอนนี้",
     "pt": "Você já pode participar.",
     "fr": "Vous pouvez participer maintenant.",
-    ru: "Вы можете принять участие прямо сейчас."
-
+    ru: "Вы можете принять участие прямо сейчас.",
+    "mn": "Та одоо оролцох боломжтой."
   },
   "m417a03223434": {
     "ja": "条件を達成するとアンロックされます。",
@@ -531,8 +531,8 @@ export const messages = {
     "th": "ทำตามเงื่อนไขเพื่อปลดล็อก",
     "pt": "Cumpra os requisitos para desbloquear.",
     "fr": "Remplissez les conditions pour le débloquer.",
-    ru: "Выполните условия, чтобы разблокировать его."
-
+    ru: "Выполните условия, чтобы разблокировать его.",
+    "mn": "Нээхийн тулд нөхцөлийг биелүүлнэ үү."
   },
   "m3b1b0ad50a6b": {
     "ja": "特典を見る",
@@ -544,8 +544,8 @@ export const messages = {
     "th": "ดูสิทธิประโยชน์",
     "pt": "Ver benefício",
     "fr": "Voir l’avantage",
-    ru: "Посмотреть выгоду"
-
+    ru: "Посмотреть выгоду",
+    "mn": "Урамшууллыг үзэх"
   },
   "ma154c43cdd92": {
     "ja": "関連アクティビティ",
@@ -557,8 +557,8 @@ export const messages = {
     "th": "กิจกรรมที่เกี่ยวข้อง",
     "pt": "Atividade relacionada",
     "fr": "Activité associée",
-    ru: "Связанная деятельность"
-
+    ru: "Связанная деятельность",
+    "mn": "Холбоотой идэвх"
   },
   "m5e68cf5fdfe8": {
     "ja": "現在有効",
@@ -570,8 +570,8 @@ export const messages = {
     "th": "ปัจจุบัน",
     "pt": "Atual",
     "fr": "Actuel",
-    ru: "Текущий"
-
+    ru: "Текущий",
+    "mn": "Одоогийн"
   },
   "mc5ca7741f741": {
     "ja": "必須",
@@ -583,8 +583,8 @@ export const messages = {
     "th": "จำเป็น",
     "pt": "Necessário",
     "fr": "Requis",
-    ru: "Необходимый"
-
+    ru: "Необходимый",
+    "mn": "Шаардлагатай"
   },
   "m49be08ad96ce": {
     "ja": "公開",
@@ -596,8 +596,8 @@ export const messages = {
     "th": "เปิด",
     "pt": "Abre em",
     "fr": "Ouverture",
-    ru: "Открывается"
-
+    ru: "Открывается",
+    "mn": "Нээгдэх"
   },
   "m8c011de843b8": {
     "ja": "初めてのいいね",
@@ -609,8 +609,8 @@ export const messages = {
     "th": "ถูกใจครั้งแรก",
     "pt": "Primeira curtida",
     "fr": "Premier J’aime",
-    ru: "Первый лайк"
-
+    ru: "Первый лайк",
+    "mn": "Анхны таалагдсан"
   },
   "m20bcb4f2133a": {
     "ja": "初めてのいいねを記録",
@@ -622,8 +622,8 @@ export const messages = {
     "th": "บันทึกการถูกใจครั้งแรกแล้ว",
     "pt": "Primeira curtida registrada",
     "fr": "Premier J’aime enregistré",
-    ru: "Первый как записанный"
-
+    ru: "Первый как записанный",
+    "mn": "Анхны таалагдсан бүртгэгдсэн"
   },
   "m65be95e9b73c": {
     "ja": "初めてのいいねの登録記録",
@@ -635,8 +635,8 @@ export const messages = {
     "th": "บันทึกการลงทะเบียน First Like",
     "pt": "Comprovante de registro da primeira curtida",
     "fr": "Preuve d’enregistrement du premier J’aime",
-    ru: "Первая запись о выпуске аналогичных товаров"
-
+    ru: "Первая запись о выпуске аналогичных товаров",
+    "mn": "Анхны таалагдсаны олголтын бүртгэл"
   },
   "m9b94aca36d75": {
     "ja": "アクティビティ：{0}",
@@ -648,8 +648,8 @@ export const messages = {
     "th": "กิจกรรม: {0}",
     "pt": "Atividade: {0}",
     "fr": "Activité : {0}",
-    ru: "Действие: {0}"
-
+    ru: "Действие: {0}",
+    "mn": "Идэвх: {0}"
   },
   "mc27600a8c8ca": {
     "ja": "Passportを読み込み中",
@@ -661,8 +661,8 @@ export const messages = {
     "th": "กำลังโหลด Passport",
     "pt": "Carregando Passport",
     "fr": "Chargement du Passport",
-    ru: "Загрузка Passport"
-
+    ru: "Загрузка Passport",
+    "mn": "Паспортыг ачаалж байна"
   },
   "mf8911ff69073": {
     "ja": "ログインしてPassportを確認してください。",
@@ -674,8 +674,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อดู Passport",
     "pt": "Entre para ver seus Passports.",
     "fr": "Connectez-vous pour voir vos Passports.",
-    ru: "Войдите в систему, чтобы просмотреть свои паспорта."
-
+    ru: "Войдите в систему, чтобы просмотреть свои паспорта.",
+    "mn": "Паспортуудаа харахын тулд нэвтэрнэ үү."
   },
   "mbba0de6c334a": {
     "ja": "Passportコレクション",
@@ -687,8 +687,8 @@ export const messages = {
     "th": "คอลเลกชัน Passport",
     "pt": "Coleção de Passports",
     "fr": "Collection de Passports",
-    ru: "Коллекция Passport"
-
+    ru: "Коллекция Passport",
+    "mn": "Паспорт цуглуулга"
   },
   "m2777a4cfeb09": {
     "ja": "登録記録{0}、登録記録を新しいタブで開く",
@@ -700,8 +700,8 @@ export const messages = {
     "th": "บันทึกการลงทะเบียน {0}, เปิดบันทึกการลงทะเบียนในแท็บใหม่",
     "pt": "Comprovante de registro {0}, abrir o comprovante em uma nova aba",
     "fr": "Preuve d’enregistrement {0}, ouvrir la preuve dans un nouvel onglet",
-    ru: "Запись о выпуске {0} , открыть запись о выпуске в новой вкладке."
-
+    ru: "Запись о выпуске {0} , открыть запись о выпуске в новой вкладке.",
+    "mn": "Олголтын бүртгэл {0}, олголтын бүртгэлийг шинэ табд нээх"
   },
   "md4e04ec79dac": {
     "ja": "{0} {1}、登録記録を新しいタブで開く",
@@ -713,8 +713,8 @@ export const messages = {
     "th": "{0} {1}, เปิดบันทึกการลงทะเบียนในแท็บใหม่",
     "pt": "{0} {1}, abrir o comprovante de registro em uma nova aba",
     "fr": "{0} {1}, ouvrir la preuve d’enregistrement dans un nouvel onglet",
-    ru: "{0} {1} , открыть запись о выпуске в новой вкладке"
-
+    ru: "{0} {1} , открыть запись о выпуске в новой вкладке",
+    "mn": "{0} {1}, олголтын бүртгэлийг шинэ табд нээх"
   },
   "m138c8f13f9bc": {
     "ja": "詳細を閉じる",
@@ -726,8 +726,8 @@ export const messages = {
     "th": "ปิดรายละเอียด",
     "pt": "Fechar detalhes",
     "fr": "Fermer les détails",
-    ru: "Подробная информация"
-
+    ru: "Подробная информация",
+    "mn": "Дэлгэрэнгүйг хаах"
   },
   "mb1bae3f5da54": {
     "ja": "瞬間の記録",
@@ -739,8 +739,8 @@ export const messages = {
     "th": "บันทึกช่วงเวลา",
     "pt": "Registro do momento",
     "fr": "Souvenir du moment",
-    ru: "Рекорд момента"
-
+    ru: "Рекорд момента",
+    "mn": "Мөчийн бүртгэл"
   },
   "m4a446a5d94ae": {
     "ja": "{0}のプロフィール画像",
@@ -752,8 +752,8 @@ export const messages = {
     "th": "อวาตาร์โปรไฟล์ {0}",
     "pt": "Avatar do perfil de {0}",
     "fr": "Avatar du profil de {0}",
-    ru: "Аватар профиля {0}"
-
+    ru: "Аватар профиля {0}",
+    "mn": "{0}-ийн профайл зураг"
   },
   "m6c1e7c1ea0c2": {
     "ja": "{0}のクリエイターページを見る",
@@ -765,8 +765,8 @@ export const messages = {
     "th": "ดูหน้าครีเอเตอร์ {0}",
     "pt": "Ver página do criador {0}",
     "fr": "Voir la page du créateur {0}",
-    ru: "Посмотреть страницу создателя {0}"
-
+    ru: "Посмотреть страницу создателя {0}",
+    "mn": "{0}-ийн бүтээгчийн хуудсыг үзэх"
   },
   "m15d3362a4189": {
     "ja": "{0}まであと{1}pt",
@@ -778,7 +778,7 @@ export const messages = {
     "th": "อีก {0} คะแนนถึง {1}",
     "pt": "{0} pts para {1}",
     "fr": "{0} pts pour atteindre {1}",
-    ru: "До {1}: {0} б."
-
+    ru: "До {1}: {0} б.",
+    "mn": "{1} хүртэл {0} оноо"
   }
 } satisfies Record<string, TranslatedMessage>;

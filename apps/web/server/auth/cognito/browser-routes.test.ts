@@ -10,6 +10,7 @@ vi.mock("./kyaa-identity",async original=>({...await original<typeof import("./k
 vi.mock("./browser-session",async original=>({...await original<typeof import("./browser-session")>(),tokenRequest:mock.tokenRequest,writeSession:mock.writeSession}));
 const accessJwt=(claims:Record<string,unknown>)=>`${Buffer.from(JSON.stringify({alg:"RS256"})).toString("base64url")}.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.sig`;
 import{start,callback,session,logout}from"./browser-routes";
+import{CognitoKeysUnavailable}from"./verifier";
 import{seal,FLOW_COOKIE,SESSION_COOKIE,unseal,digest}from"./browser-session";
 afterEach(()=>{mock.provider="cognito";mock.kakao=false;vi.clearAllMocks();vi.unstubAllEnvs();vi.unstubAllGlobals();});
 it("creates S256 PKCE, state and nonce in an encrypted HttpOnly flow cookie",async()=>{
@@ -220,4 +221,46 @@ it.each(["503", "network", "timeout", "invalid_client", "invalid_grant"])("refre
   expect(response.headers.has("set-cookie")).toBe(false);
   expect(mock.rpc.mock.calls.map(call=>call[0])).toEqual(["read_cognito_browser_session"]);
  }
+});
+
+function expiredSessionRows(key:string){
+ const stored=seal({accessToken:accessJwt({origin_jti:"family",jti:"token"}),idToken:"id",refreshToken:"refresh",subject:"member",expiresAt:Date.now()-1000,sessionExpiresAt:Date.now()+600000},mock.config.cookieSecret);
+ const rows=new Map([[digest(key),stored]]),calls:string[]=[];
+ mock.rpc.mockImplementation(async(name:string,args:Record<string,unknown>)=>{
+  calls.push(name);
+  if(name==="read_cognito_browser_session")return {data:rows.get(String(args.p_token_hash))??null};
+  if(name==="write_cognito_browser_session")rows.set(String(args.p_token_hash),String(args.p_encrypted_session));
+  if(name==="logout_cognito_browser_session")rows.delete(String(args.p_token_hash));
+  return {data:null};
+ });
+ return {rows,calls};
+}
+const sessionRequest=(key:string)=>new Request("https://kyaa.io/api/auth/cognito/session",{headers:{cookie:`${SESSION_COOKIE}=${key}`}});
+it("shares one refresh between sessions that expire at the same moment",async()=>{
+ const key="c".repeat(43),{calls}=expiredSessionRows(key);
+ vi.spyOn(console,"info").mockImplementation(()=>{});
+ let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve;});
+ const fetcher=vi.fn(async()=>{await gate;return Response.json({access_token:accessJwt({origin_jti:"family",jti:"new"}),id_token:"new-id",refresh_token:"new-refresh",expires_in:900});});
+ vi.stubGlobal("fetch",fetcher);
+ mock.verify.mockResolvedValue({issuer:mock.config.issuer,subject:"member",email:"",tokenId:"family",tokenIds:["family"]});
+ mock.member.mockResolvedValue({identityKey:"did:privy:member"});
+ const pending=[1,2,3].map(()=>session(sessionRequest(key)));
+ await vi.waitFor(()=>expect(calls.filter(name=>name==="read_cognito_browser_session")).toHaveLength(3));
+ release();
+ const responses=await Promise.all(pending);
+ expect(responses.map(response=>response.status)).toEqual([200,200,200]);
+ expect(fetcher).toHaveBeenCalledTimes(1);
+ expect(calls.filter(name=>name==="write_cognito_browser_session")).toHaveLength(1);
+ // Once finished, the shared entry is gone: a later expiry refreshes again.
+ expect((await Promise.all(responses.map(response=>response.json()))).every(body=>body.userId==="did:privy:member")).toBe(true);
+});
+it("answers 503 and keeps the session when only the signing keys are unreachable",async()=>{
+ const key="k".repeat(43),{rows,calls}=expiredSessionRows(key);
+ vi.spyOn(console,"info").mockImplementation(()=>{});
+ vi.stubGlobal("fetch",vi.fn(async()=>Response.json({access_token:accessJwt({jti:"new"}),id_token:"new-id",refresh_token:"new-refresh",expires_in:900})));
+ mock.verify.mockRejectedValue(new CognitoKeysUnavailable());
+ const response=await session(sessionRequest(key));
+ expect(response.status).toBe(503);expect(await response.json()).toEqual({error:{code:"AUTH_UNAVAILABLE"}});
+ expect(response.headers.has("set-cookie")).toBe(false);
+ expect(rows.has(digest(key))).toBe(true);expect(calls).not.toContain("logout_cognito_browser_session");
 });

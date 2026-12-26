@@ -1,0 +1,16 @@
+{
+  "changes": [
+    "kyaa wave 2회 모임의 좋아요 온도계를 가로로 눕혀 카드 폭 전체에 그렸어요.",
+    "하트가 온도계 구슬이 되어 막대와 이어지고, 온도 숫자는 왼쪽, 목표 100도는 오른쪽 같은 줄에 두어 카드 높이가 줄었어요.",
+    "좋아요 수를 불러오는 동안이나 불러오지 못했을 때도 카드 높이가 같아서 좋아요 버튼이 움직이지 않아요.",
+    "사진은 수정 전 휴대폰·PC, 수정 후 휴대폰·PC 순서예요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/kyaa-wave-fanpage",
+  "images": [
+    "release-notes/images/wave-like-thermometer-1221-before-390.png",
+    "release-notes/images/wave-like-thermometer-1221-before-1440.png",
+    "release-notes/images/wave-like-thermometer-1221-after-390.png",
+    "release-notes/images/wave-like-thermometer-1221-after-1440.png"
+  ]
+}

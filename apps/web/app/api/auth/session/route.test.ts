@@ -202,6 +202,32 @@ describe("POST /api/auth/session diagnostics", () => {
     expect(JSON.stringify([...info.mock.calls, ...errorLog.mock.calls])).not.toContain("secret-sentinel");
   });
 
+  it("answers a rejected Privy token with 401, logging only the jose code, and a Privy outage with 503", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const expired = new AuthError("AUTHENTICATION_REQUIRED", 401, "token-message-secret-sentinel");
+    expired.cause = Object.assign(new Error("\"exp\" claim timestamp check failed secret-sentinel"), { code: "ERR_JWT_EXPIRED" });
+    mocks.resolve.mockRejectedValueOnce(expired);
+
+    const rejected = await POST(request());
+
+    expect(rejected.status).toBe(401);
+    await expect(rejected.json()).resolves.toEqual({ error: { code: "AUTHENTICATION_REQUIRED" } });
+    expect(errorLog).toHaveBeenCalledWith("[auth/session] synchronization failed",
+      { name: "AuthError", code: "AUTHENTICATION_REQUIRED", reason: "ERR_JWT_EXPIRED" });
+    expect(info).toHaveBeenCalledWith("[auth/session] timing",
+      expect.objectContaining({ stage: "privy_resolver", outcome: "failure", code: "AUTHENTICATION_REQUIRED", reason: "ERR_JWT_EXPIRED" }));
+    expect(JSON.stringify([...info.mock.calls, ...errorLog.mock.calls])).not.toContain("secret-sentinel");
+
+    const unavailable = new Error("Privy key set unavailable");
+    unavailable.name = "PrivyUnavailableError";
+    mocks.resolve.mockRejectedValueOnce(unavailable);
+    const outage = await POST(request());
+    expect(outage.status).toBe(503);
+    await expect(outage.json()).resolves.toEqual({ error: { code: "SESSION_SYNC_FAILED" } });
+    expect(errorLog).toHaveBeenLastCalledWith("[auth/session] synchronization failed", { name: "PrivyUnavailableError", code: "SESSION_SYNC_FAILED" });
+  });
+
   it("reports the active repository stage at the outer timeout and ignores late success", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(0);

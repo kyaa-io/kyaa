@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "คนโปรดของคุณ",
     "pt": "seu favorito",
     "fr": "votre favori",
-    ru: "ваш любимый"
-
+    ru: "ваш любимый",
+    "mn": "таны дуртай бүтээгч"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

@@ -35,8 +35,14 @@ let activePid: string | null = null;
 let unavailablePid: string | null = null;
 let pendingFetch: { operation: Promise<unknown>; abort: () => void } | null = null;
 let running: Promise<void> | null = null;
+/** What the server last said about this Privy user's account when asked with the Privy token. `missing`: it has no account row yet (new member). */
+let accountAnswer: { pid: string; missing: boolean } | null = null;
+/** The Privy user whose account wait ran out once: later calls go on at once instead of waiting again. */
+let accountWaitGaveUp: string | null = null;
+const ACCOUNT_ANSWERED_EVENT = "kyaa:fan-account-answered";
 async function exchange(token: string, pid: string, ownerGeneration: number, preserveHintOnUnauthorized = false): Promise<boolean> {
   if (generation !== ownerGeneration) return false;
+  let missing = false;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FAN_SESSION_REQUEST_TIMEOUT_MS);
   const operation = (async () => {
@@ -51,6 +57,7 @@ async function exchange(token: string, pid: string, ownerGeneration: number, pre
       }
       writeHint(null);
       if (body.session === false && body.reason === "account_missing" && token !== FAN_SESSION_BEARER) {
+        missing = true;
         window.dispatchEvent(new CustomEvent("kyaa:fan-account-missing", { detail: pid }));
       }
     } else if (response.status === 401 || response.status === 403) {
@@ -69,7 +76,44 @@ async function exchange(token: string, pid: string, ownerGeneration: number, pre
   })();
   const entry = { operation, abort: () => controller.abort() };
   pendingFetch = entry;
-  try { return await operation; } finally { clearTimeout(timer); if (pendingFetch === entry) pendingFetch = null; }
+  try { return await operation; } finally {
+    clearTimeout(timer);
+    if (pendingFetch === entry) pendingFetch = null;
+    if (token !== FAN_SESSION_BEARER && generation === ownerGeneration) {
+      accountAnswer = { pid, missing };
+      window.dispatchEvent(new Event(ACCOUNT_ANSWERED_EVENT));
+    }
+  }
+}
+/**
+ * How long a protected call waits for a new member's account row. Shorter than the 5 s a public read gives its token
+ * (AUTH_TOKEN_DEADLINE_MS), so a read that also serves guests never fails because of this wait.
+ */
+export const FAN_ACCOUNT_WAIT_MS = 4_500;
+/**
+ * Protected calls of a Privy sign-in that has no server session yet wait here before they send: a new member's account row is made by the
+ * sign-in synchronization, and until it exists the server refuses the token with 403 (user_missing). Waits only while the server has said
+ * the account is missing, or has not answered the first exchange yet; returns at once for a member with a session, an unavailable
+ * account, or a server that answered anything else (privileged account, session issue switched off, failed request). Ends after
+ * `maxWaitMs` once per Privy user, and the call then goes on exactly as before.
+ */
+export function resetFanAccountWaitForTest(): void { accountAnswer = null; accountWaitGaveUp = null; }
+export function waitForFanAccount(pid: string, maxWaitMs = FAN_ACCOUNT_WAIT_MS): Promise<void> {
+  const settled = () => readFanSessionHint()?.pid === pid || unavailablePid === pid || accountWaitGaveUp === pid
+    || (accountAnswer?.pid === pid && !accountAnswer.missing);
+  if (settled()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      window.removeEventListener("kyaa:fan-session-changed", check);
+      window.removeEventListener(ACCOUNT_ANSWERED_EVENT, check);
+      resolve();
+    };
+    const check = () => { if (settled()) finish(); };
+    const timer = setTimeout(() => { accountWaitGaveUp = pid; finish(); }, maxWaitMs);
+    window.addEventListener("kyaa:fan-session-changed", check);
+    window.addEventListener(ACCOUNT_ANSWERED_EVENT, check);
+  });
 }
 /** Runs once per page entry. Cookie renewal never waits for Privy. Daily proof refresh runs afterwards. */
 export function renewFanSession(getPrivyToken: () => Promise<string | null>, pid: string): Promise<void> {
@@ -154,6 +198,16 @@ const isFanSessionRoute = (input: RequestInfo | URL) => {
 const sentTheSentinel = (input: RequestInfo | URL, init?: RequestInit) => {
   try { return new Headers(init?.headers ?? (typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined)).get("authorization") === `Bearer ${FAN_SESSION_BEARER}`; } catch { return false; }
 };
+/** A call to a protected route of this site that carries a Privy token (not the cookie marker, not the email token). The sign-in routes are left out: they are what makes the account. */
+const sentAPrivyTokenToAProtectedRoute = (input: RequestInfo | URL, init?: RequestInit) => {
+  try {
+    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.href);
+    if (url.origin !== window.location.origin || !url.pathname.startsWith("/api/") || url.pathname.startsWith("/api/auth/")) return false;
+    const header = new Headers(init?.headers ?? (typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined)).get("authorization") ?? "";
+    const token = /^Bearer[ \t]+(\S+)$/i.exec(header.trim())?.[1];
+    return token !== undefined && token !== FAN_SESSION_BEARER && !token.startsWith("kyaa-email:");
+  } catch { return false; }
+};
 let restoreFetch: (() => void) | null = null;
 /**
  * The one place that notices a dead cookie. Every protected call goes through fetch, so a 401 to a request that carried the sentinel is seen
@@ -164,6 +218,8 @@ export function watchFanSessionLoss(getPrivyToken: () => Promise<string | null>,
   if (!restoreFetch) {
     const original = window.fetch;
     const watched: typeof fetch = async (input, init) => {
+      // A new member's account row does not exist until the sign-in synchronization ends: hold the call (bounded) instead of sending it into a 403.
+      if (recoveryContext && sentAPrivyTokenToAProtectedRoute(input, init)) await waitForFanAccount(recoveryContext.pid);
       const epoch = hintEpoch;
       const sentinel = sentTheSentinel(input, init);
       const response = await original.call(window, input, init);
@@ -182,6 +238,8 @@ export async function clearFanSession(): Promise<void> {
   const previousUnavailable = unavailablePid;
   restoration = null;
   unavailablePid = null;
+  accountAnswer = null;
+  accountWaitGaveUp = null;
   cancelFanSessionMaintenance();
   writeHint(null);
   const inflight = pendingFetch;

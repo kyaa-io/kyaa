@@ -203,22 +203,63 @@ describe("AccessibleOverlay history", () => {
     expect(window.history.state).toEqual({ page: "base" });
   });
 
-  it("puts the reader back where they were when the browser resets the scroll while undoing the entry", async () => {
-    const scrollTo = vi.fn();
+  // A window whose scroll position follows scrollTo, and a browser that restores the 0 saved with the history entry
+  // right after popstate has been dispatched (the HTML spec runs "restore persisted state" after the event).
+  async function installSafariScroll(startAt: number) {
+    // Earlier tests leave their own history traversals in flight; let those popstates land before this test listens.
+    await new Promise(resolve => setTimeout(resolve, 100));
+    let scrollY = startAt;
+    const resets: number[] = [];
+    const scrollTo = vi.fn((_x: number, y: number) => { scrollY = y; });
     Object.defineProperty(window, "scrollTo", { configurable: true, value: scrollTo });
-    let scrollY = 240;
     Object.defineProperty(window, "scrollY", { configurable: true, get: () => scrollY });
-    // Safari restores the 0 it saved with the entry when the entry is traversed.
-    const safariReset = () => { scrollY = 0; };
+    const safariReset = () => { window.setTimeout(() => { resets.push(scrollY); scrollY = 0; }, 0); };
     window.addEventListener("popstate", safariReset);
-    render(<Single />);
-    fireEvent.click(screen.getByRole("button", { name: "Open language" }));
-    await screen.findByRole("dialog", { name: "Language" });
-    fireEvent.keyDown(document, { key: "Escape" });
-    await waitFor(() => expect(window.history.state).toEqual({ page: "base" }));
-    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(0, 240));
-    window.removeEventListener("popstate", safariReset);
-    Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
+    return {
+      resets,
+      scrollTo,
+      read: () => scrollY,
+      restore() {
+        window.removeEventListener("popstate", safariReset);
+        Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
+      },
+    };
+  }
+
+  it("puts the reader back where they were when the browser resets the scroll after the overlay closes itself", async () => {
+    const page = await installSafariScroll(240);
+    try {
+      render(<Single />);
+      fireEvent.click(screen.getByRole("button", { name: "Open language" }));
+      await screen.findByRole("dialog", { name: "Language" });
+      fireEvent.keyDown(document, { key: "Escape" });
+      await waitFor(() => expect(window.history.state).toEqual({ page: "base" }));
+      // The browser really did throw the page to the top after the entry was undone ...
+      await waitFor(() => expect(page.resets).toEqual([240]));
+      // ... and only the traversal fix brings it back (releasing the body lock happens before the reset, so it cannot).
+      await waitFor(() => expect(page.read()).toBe(240));
+      await new Promise(resolve => setTimeout(resolve, 250));
+      expect(page.read()).toBe(240);
+    } finally {
+      page.restore();
+    }
+  });
+
+  it("puts the reader back where they were when the browser back button closes the overlay", async () => {
+    const page = await installSafariScroll(240);
+    try {
+      render(<Single />);
+      fireEvent.click(screen.getByRole("button", { name: "Open language" }));
+      await screen.findByRole("dialog", { name: "Language" });
+      window.history.back();
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      await waitFor(() => expect(page.resets.length).toBeGreaterThan(0));
+      await waitFor(() => expect(page.read()).toBe(240));
+      await new Promise(resolve => setTimeout(resolve, 250));
+      expect(page.read()).toBe(240);
+    } finally {
+      page.restore();
+    }
   });
 
   it("removes its history entry when closed another way", async () => {

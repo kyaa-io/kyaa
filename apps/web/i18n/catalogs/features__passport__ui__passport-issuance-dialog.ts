@@ -11,8 +11,8 @@ export const messages = {
     "th": "ข้าม",
     "pt": "Pular",
     "fr": "Passer",
-    ru: "Пропускать"
-
+    ru: "Пропускать",
+    "mn": "Алгасах"
   },
   "m9f51d19ce306": {
     "ja": "Passport発行の進捗",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ความคืบหน้าการออก Passport",
     "pt": "Progresso da emissão do Passport",
     "fr": "Progression de l’émission du Passport",
-    ru: "ход выпуска Passport"
-
+    ru: "ход выпуска Passport",
+    "mn": "Паспорт олголтын явц"
   },
   "m84198a93cc93": {
     "ja": "{0} Passport発行完了",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "ออก Passport {0} แล้ว",
     "pt": "Passport {0} emitido",
     "fr": "Passport {0} émis",
-    ru: "{0} Passport выпущен"
-
+    ru: "{0} Passport выпущен",
+    "mn": "{0} паспорт олгогдлоо"
   },
   "m052058d743cc": {
     "ja": "最初のFan Verification スタンプとFan Score +1が記録されました。",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "บันทึก ตราประทับ ยืนยันแฟนคลับแรกและ Fan Score +1 แล้ว",
     "pt": "Seu primeiro carimbo de verificação de fã e +1 ponto de fã foram registrados.",
     "fr": "Votre premier tampon de vérification de fan et +1 point de fan sont enregistrés.",
-    ru: "Ваша первая проверка на наличие фанатского статуса Stamp и +1 балл за просмотр зарегистрированы."
-
+    ru: "Ваша первая проверка на наличие фанатского статуса Stamp и +1 балл за просмотр зарегистрированы.",
+    "mn": "Таны анхны фэн баталгаажуулалтын Тамга болон +1 фэн оноо бүртгэгдлээ."
   },
   "mbc24b1f6a496": {
     "ja": "認証で獲得したポイント",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "คะแนนที่ได้รับจากการยืนยัน",
     "pt": "Pontos ganhos com a verificação",
     "fr": "Points gagnés grâce à la vérification",
-    ru: "Баллы, полученные за верификацию"
-
+    ru: "Баллы, полученные за верификацию",
+    "mn": "Баталгаажуулалтаас авсан оноо"
   },
   "mc4bc91c65097": {
     "ja": "開始レベル",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "ระดับเริ่มต้น",
     "pt": "Nível inicial",
     "fr": "Niveau de départ",
-    ru: "Начальный уровень"
-
+    ru: "Начальный уровень",
+    "mn": "Эхлэх түвшин"
   },
   "m1b50b4cd86a2": {
     "ja": "完全なFan IDをコピー",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "คัดลอก Fan ID ทั้งหมด",
     "pt": "Copiar Fan ID completo",
     "fr": "Copier le Fan ID complet",
-    ru: "Скопировать полный идентификатор фаната"
-
+    ru: "Скопировать полный идентификатор фаната",
+    "mn": "Fan ID-г бүтнээр нь хуулах"
   },
   "m55401e01d6fa": {
     "ja": "Fan IDをコピーしました。",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "คัดลอก Fan ID แล้ว",
     "pt": "Fan ID copiado.",
     "fr": "Fan ID copié.",
-    ru: "Идентификатор фаната скопирован."
-
+    ru: "Идентификатор фаната скопирован.",
+    "mn": "Fan ID хуулагдлаа."
   },
   "mf1fe2e622705": {
     "ja": "Fan IDをコピーできませんでした。",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "คัดลอก Fan ID ไม่ได้",
     "pt": "Não foi possível copiar o Fan ID.",
     "fr": "Impossible de copier le Fan ID.",
-    ru: "Не удалось скопировать идентификатор фаната."
-
+    ru: "Не удалось скопировать идентификатор фаната.",
+    "mn": "Fan ID-г хуулж чадсангүй."
   },
   "mdd07540869ca": {
     "ja": "Fan Verification スタンプ獲得",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "ได้รับ Fan Verification ตราประทับ",
     "pt": "Carimbo de verificação de fã conquistado",
     "fr": "Tampon de vérification de fan obtenu",
-    ru: "Подтверждение от фаната Stamp получено"
-
+    ru: "Подтверждение от фаната Stamp получено",
+    "mn": "Фэн баталгаажуулалтын Тамга авлаа"
   },
   "m425873a1d4dd": {
     "ja": "Passportを開く",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "เปิด Passport",
     "pt": "Abrir Passport",
     "fr": "Ouvrir le Passport",
-    ru: "Открыть Passport"
-
+    ru: "Открыть Passport",
+    "mn": "Паспорт нээх"
   },
   "mab2c87655564": {
     "ja": "LIVE予約を続ける",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "จอง LIVE ต่อ",
     "pt": "Continuar reserva do LIVE",
     "fr": "Continuer la réservation du LIVE",
-    ru: "Продолжить бронирование LIVE"
-
+    ru: "Продолжить бронирование LIVE",
+    "mn": "LIVE захиалгыг үргэлжлүүлэх"
   },
   "m311f929deaa4": {
     "ja": "MYで見る",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "ดูใน MY",
     "pt": "Ver em MY",
     "fr": "Voir dans MY",
-    ru: "Просмотреть в MY"
-
+    ru: "Просмотреть в MY",
+    "mn": "MY дээр үзэх"
   },
   "m265d333b7f8f": {
     "ja": "最初のファン認証記録を表示しています。",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "แสดงบันทึกการยืนยันแฟนคลับครั้งแรก",
     "pt": "Exibindo seu primeiro registro de verificação de fã.",
     "fr": "Affichage de votre première vérification de fan.",
-    ru: "Отображается ваша первая запись о подтверждении подписки на фаната."
-
+    ru: "Отображается ваша первая запись о подтверждении подписки на фаната.",
+    "mn": "Таны анхны фэн баталгаажуулалтын бүртгэлийг харуулж байна."
   },
   "m7ccc097f1c7b": {
     "ja": "デジタル発行完了",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "ออกดิจิทัลเสร็จแล้ว",
     "pt": "Emissão digital concluída",
     "fr": "Émission numérique terminée",
-    ru: "Цифровая эмиссия завершена"
-
+    ru: "Цифровая эмиссия завершена",
+    "mn": "Дижитал олголт дууслаа"
   },
   "mb2c10d9120cc": {
     "ja": "発行状況を確認中",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "กำลังตรวจสอบสถานะการออก",
     "pt": "Verificando status de emissão",
     "fr": "Vérification de l’état d’émission",
-    ru: "Проверка статуса выдачи"
-
+    ru: "Проверка статуса выдачи",
+    "mn": "Олголтын төлвийг шалгаж байна"
   },
   "mafc46ad2a5c6": {
     "ja": "デジタル発行を確認中",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "กำลังยืนยันการออกดิจิทัล",
     "pt": "Confirmando emissão digital",
     "fr": "Confirmation de l’émission numérique",
-    ru: "Подтверждение цифровой эмиссии"
-
+    ru: "Подтверждение цифровой эмиссии",
+    "mn": "Дижитал олголтыг баталгаажуулж байна"
   },
   "m000b4ebe0cb8": {
     "ja": "デジタル発行を準備中",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "กำลังเตรียมออกดิจิทัล",
     "pt": "Preparando emissão digital",
     "fr": "Préparation de l’émission numérique",
-    ru: "Подготовка цифровой эмиссии"
-
+    ru: "Подготовка цифровой эмиссии",
+    "mn": "Дижитал олголтыг бэлтгэж байна"
   },
   "m039933af6727": {
     "ja": "Passportはすぐに使用できます。",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "Passport พร้อมใช้งานแล้ว",
     "pt": "Seu Passport está pronto para usar.",
     "fr": "Votre Passport est prêt à être utilisé.",
-    ru: "Ваш Passport готов к использованию."
-
+    ru: "Ваш Passport готов к использованию.",
+    "mn": "Таны паспорт ашиглахад бэлэн боллоо."
   },
   "m105e6d0a2755": {
     "ja": "発行済みのPassportを確認中",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "กำลังตรวจสอบ Passport ที่ออกแล้ว",
     "pt": "Verificando seu Passport emitido",
     "fr": "Vérification de votre Passport émis",
-    ru: "Проверка выданного вам Passport"
-
+    ru: "Проверка выданного вам Passport",
+    "mn": "Олгогдсон паспортоо шалгаж байна"
   },
   "mcd559c591160": {
     "ja": "完了済みのファン認証結果を読み込んでいます。",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "กำลังโหลดผลการยืนยันแฟนคลับที่เสร็จแล้ว",
     "pt": "Carregando o resultado da verificação de fã já concluída.",
     "fr": "Chargement du résultat de la vérification de fan déjà effectuée.",
-    ru: "Загружаем результат уже завершённого подтверждения статуса фаната."
-
+    ru: "Загружаем результат уже завершённого подтверждения статуса фаната.",
+    "mn": "Аль хэдийн дууссан фэн баталгаажуулалтын үр дүнг ачаалж байна."
   },
   "m10190edd8f4f": {
     "ja": "ログインが必要です",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "ต้องเข้าสู่ระบบ",
     "pt": "É necessário entrar",
     "fr": "Connexion requise",
-    ru: "Требуется вход в систему."
-
+    ru: "Требуется вход в систему.",
+    "mn": "Нэвтрэх шаардлагатай"
   },
   "m40c4986c3cc7": {
     "ja": "アカウントに発行済みのPassportを見るには、ログインしてください。",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อดู Passport ที่ออกให้บัญชีแล้ว",
     "pt": "Entre para ver o Passport já emitido para sua conta.",
     "fr": "Connectez-vous pour consulter le Passport déjà émis pour votre compte.",
-    ru: "Войдите в систему, чтобы просмотреть уже выданный вашему аккаунту документ Passport."
-
+    ru: "Войдите в систему, чтобы просмотреть уже выданный вашему аккаунту документ Passport.",
+    "mn": "Бүртгэлдээ олгогдсон паспортоо харахын тулд нэвтэрнэ үү."
   },
   "m91f83a83225d": {
     "ja": "ログインして発行結果を見る",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "เข้าสู่ระบบและดูผลการออก",
     "pt": "Entrar e ver emissão",
     "fr": "Se connecter et consulter l’émission",
-    ru: "Войдите в систему и просмотрите выдачу документов."
-
+    ru: "Войдите в систему и просмотрите выдачу документов.",
+    "mn": "Нэвтэрч олголтыг үзэх"
   },
   "m8d987a8f2ccc": {
     "ja": "発行結果を読み込めませんでした。",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "โหลดผลการออกไม่ได้",
     "pt": "Não foi possível carregar o resultado da emissão.",
     "fr": "Impossible de charger le résultat de l’émission.",
-    ru: "Нам не удалось загрузить результаты выдачи."
-
+    ru: "Нам не удалось загрузить результаты выдачи.",
+    "mn": "Олголтын үр дүнг ачаалж чадсангүй."
   },
   "mae093a964a2d": {
     "ja": "しばらくしてからもう一度試すか、Passportを開いてください。",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "ลองอีกครั้งในอีกสักครู่หรือเปิด Passport",
     "pt": "Tente novamente em instantes ou abra seu Passport.",
     "fr": "Réessayez dans un instant ou ouvrez votre Passport.",
-    ru: "Попробуйте еще раз через минуту или откройте файл Passport."
-
+    ru: "Попробуйте еще раз через минуту или откройте файл Passport.",
+    "mn": "Түр хүлээгээд дахин оролдох эсвэл паспортоо нээнэ үү."
   },
   "mf5be4ddaebf9": {
     "ja": "もう一度試す",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m2aaada133b21": {
     "ja": "抽選応募へ進む",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "ไปต่อที่การจับรางวัล",
     "pt": "Continuar para o sorteio",
     "fr": "Continuer vers le tirage au sort",
-    ru: "Перейти к розыгрышу"
-
+    ru: "Перейти к розыгрышу",
+    "mn": "Сугалаа руу үргэлжлүүлэх"
   },
   "mf00176e669cd": {
     "ja": "ファン認証記録",
@@ -375,7 +375,7 @@ export const messages = {
     "th": "บันทึกการยืนยันแฟนคลับ",
     "pt": "Registro de verificação de fã",
     "fr": "Enregistrement de vérification de fan",
-    ru: "запись о подтверждении фаната"
-
+    ru: "запись о подтверждении фаната",
+    "mn": "Фэн баталгаажуулалтын бүртгэл"
   }
 } satisfies Record<string, TranslatedMessage>;

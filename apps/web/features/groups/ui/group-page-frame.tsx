@@ -28,11 +28,11 @@ import { GroupShell } from "./group-shell";
 import { groupTabItems } from "./group-tab-links";
 import { useChatUnread } from "./use-chat-unread";
 import { useHasBrandShop } from "@/features/commerce/ui/use-brand-shop";
-import { shopCopy } from "@/features/commerce/ui/shop-copy";
 import { fanCommunitySchema } from "@/features/fanpage/domain/fan-community";
 import { useCommunityResource } from "@/features/fanpage/ui/use-community-resource";
 
 const parseFans = (value: unknown) => fanCommunitySchema.parse(value);
+import { shopCopy } from "@/features/commerce/ui/shop-copy";
 import { proofTab } from "./home-copy";
 import { ProofTabLabel } from "./proof-tab-label";
 import { SourceStatePanel } from "./source-state-panel";

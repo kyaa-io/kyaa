@@ -12,7 +12,8 @@ const messagesSource = {
     "th": "แกลเลอรี",
     "pt": "Galeria",
     "fr": "Galerie",
-    "ru": "Галерея"
+    "ru": "Галерея",
+    "mn": "Галерей"
   },
   "viewAll": {
     "ja": "すべて見る",
@@ -24,7 +25,8 @@ const messagesSource = {
     "th": "ดูทั้งหมด",
     "pt": "Ver tudo",
     "fr": "Tout voir",
-    "ru": "Смотреть все"
+    "ru": "Смотреть все",
+    "mn": "Бүгдийг үзэх"
   },
   "noPosts": {
     "ja": "まだ投稿がありません",
@@ -36,7 +38,8 @@ const messagesSource = {
     "th": "ยังไม่มีโพสต์",
     "pt": "Ainda não há publicações",
     "fr": "Aucune publication pour le moment",
-    "ru": "Публикаций пока нет"
+    "ru": "Публикаций пока нет",
+    "mn": "Нийтлэл хараахан алга"
   }
 } as const satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

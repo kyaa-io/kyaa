@@ -4,6 +4,7 @@
 //   node apps/web/e2e/qa-sweep/self-test.mjs
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { judgeFontJitter, matchFp, runPageDetectors, settlePage } from "./core.mjs";
 import { MISSED_TRANSLATIONS, UGC_SCREENS, ugcBody } from "./ugc-fixture.mjs";
@@ -70,6 +71,8 @@ const PAGES = {
   dup: wrap(`<div style="display:flex;gap:8px;padding:8px"><a href="/event/1"><img src="/banner.png" style="width:180px;height:60px;object-fit:cover"><h3>Fan check</h3></a><a href="/event/1"><img src="/banner.png" style="width:180px;height:60px;object-fit:cover"><h3>Fan check</h3></a></div>`),
   // 11/29 DEV 굿즈 1440 그대로: 한 캠페인의 가로 띠와 세로 배너. 그림 파일·목적지가 다르고 글·제목 요소가 없어 대체 글만 같다.
   dupCampaign: wrap(`<div style="display:flex;gap:8px;padding:8px"><a href="/guide/dukjil?locale=en"><img src="/banner.png" alt="Fan proof special event: +1,000P" style="width:480px;height:90px;object-fit:cover"></a><a href="/benefits?locale=en"><img src="/banner-tall.png" alt="Fan proof special event: +1,000P" style="width:180px;height:300px;object-fit:cover"></a></div>`),
+  // 12/24 DEV 모임 1440 오탐: 48px 동그란 얼굴 칸(overflow 잘림) 안의 118px 확대 그림과 아래 디렉터리 카드의 같은 사진은 같은 그림 2곳이 아니다.
+  dupClipped: wrap(`<ul style="display:flex;list-style:none;margin:0;padding:8px"><li><a href="/pages/a" style="display:block;width:48px;height:48px;border-radius:50%;overflow:hidden;position:relative"><img src="/banner-tall.png" style="position:absolute;left:-35px;top:-35px;width:118px;height:118px;object-fit:cover"></a></li></ul><div style="padding:8px"><a href="/pages/a"><img src="/banner-tall.png" style="width:160px;height:160px;object-fit:cover"></a></div>`),
   // 11/29 DEV 굿즈 1440 오탐: 서로 다른 광고주의 첫 화면 링크는 경로·꼬리표가 같아도 다른 링크다.
   twoAds: wrap(`<div style="display:grid;gap:8px;padding:8px;width:300px"><a href="https://shop-one.example/?utm_source=kyaa" style="display:block;height:40px">Ad Shop now</a><a href="https://shop-two.example/?utm_source=kyaa" style="display:block;height:40px">Ad Shop now</a></div>`),
   // 소재 늘어짐: 3:1 그림을 1:1 칸에 object-fit 없이
@@ -85,6 +88,8 @@ const PAGES = {
   // 한글 새어 나옴: 번역 없이 한글 이름, 표식 있는 원문, 언어 이름은 허용
   hangul: wrap(`<h1>Creators</h1><p id="leak">엘리나</p><p data-original-content="true">얼굴 띵띵 부은날</p><button>한국어</button>`),
   // 카드 안 세로 빈 공간
+  emptyLoading: wrap(`<section style="width:340px;height:520px;border:1px solid #ddd;border-radius:16px;padding:16px"><h2>My missions</h2><div aria-busy="true" style="min-height:440px"><div style="height:16px;width:70%;background:#eee"></div></div></section>`),
+  emptyLoadingRows: wrap(`<section style="width:340px;height:520px;border:1px solid #ddd;border-radius:16px;padding:16px"><h2>Hot posts</h2><ul style="margin:0;padding:0;list-style:none;min-height:400px"><li aria-hidden="true"><span class="fan-skeleton-module__bar" style="display:block;height:16px;width:70%;background:#eee"></span></li></ul></section>`),
   empty: wrap(`<section style="width:340px;height:520px;border:1px solid #ddd;border-radius:16px;padding:16px"><h2>My passport</h2></section>`),
   // 1440 에서 반쪽이 빈 2단
   emptyCol: wrap(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px"><div style="border:1px solid #ddd;border-radius:16px;padding:16px;height:360px">${"<p>MBTI line</p>".repeat(14)}</div><div style="border:1px solid #ddd;border-radius:16px;padding:16px;height:360px"></div></div>`),
@@ -106,6 +111,7 @@ PAGES.missed = wrap(MISSED_TRANSLATIONS.map((row) => `<section>${row}</section>`
 const CASES = [
   { name: "같은 내용 두 번(덕후인증 좌우 중복)", page: "dup", width: 390, expect: ["dup-img", "dup-link", "dup-title"] },
   { name: "같은 캠페인 두 번(DEV 굿즈 1440: 다른 그림·다른 목적지·같은 대체 글)", page: "dupCampaign", width: 1440, expect: ["dup-alt"], reject: ["dup-img", "dup-link", "dup-title"] },
+  { name: "오탐 확인: 동그란 얼굴 칸에 잘려 보이는 그림은 아래 카드와 같은 그림 2곳이 아님", page: "dupClipped", width: 1440, reject: ["dup-img"] },
   { name: "오탐 확인: 도메인이 다른 두 광고 링크는 같은 링크가 아님", page: "twoAds", width: 390, reject: ["dup-link"] },
   { name: "소재 비율 깨짐(3:1 그림을 1:1 칸에 늘림)", page: "ratio", width: 390, expect: ["img-ratio"] },
   { name: "소재 가장자리 늘이기 흔적(SALE 띠 번짐)", page: "edge", width: 390, expect: ["img-edge-stretch"] },
@@ -116,6 +122,8 @@ const CASES = [
   { name: "진짜 번역 누락은 원문 표식 옆·안에서도 잡음", page: "missed", width: 390, lang: "en", expect: ["hangul-leak"], count: { "hangul-leak": MISSED_TRANSLATIONS.length } },
   { name: "한글은 ko 화면에서는 안 잡음", page: "hangul", width: 390, lang: "ko", reject: ["hangul-leak"] },
   { name: "칸 안 세로 빈 공간 > 160px(내 패스포트 칸)", page: "empty", width: 1440, expect: ["empty-space"] },
+  { name: "오탐 확인: 데이터가 오기 전 골격(aria-busy)이 높이를 잡은 칸은 빈 칸이 아님", page: "emptyLoading", width: 1440, reject: ["empty-space"] },
+  { name: "오탐 확인: 골격 막대(skeleton 클래스)만 든 목록 칸도 빈 칸이 아님", page: "emptyLoadingRows", width: 1440, reject: ["empty-space"] },
   { name: "1440 에서 반쪽이 빈 2단(MBTI 입구)", page: "emptyCol", width: 1440, expect: ["empty-column"] },
   { name: "한 화면에 장식 캐릭터 2개", page: "mascot", width: 390, expect: ["mascot-count"] },
   { name: "오탐 확인: 멀쩡한 화면은 아무것도 안 잡음", page: "clean", width: 390, lang: "en", reject: ["dup-img", "dup-alt", "dup-link", "dup-title", "img-ratio", "img-edge-stretch", "cards-touch", "popover-far", "popover-covers", "popover-clipped", "hangul-leak", "empty-space", "empty-column", "mascot-count"] },
@@ -182,6 +190,18 @@ results.push({ name: "오탐 확인: 폭 구간별 계단 크기(24→24→40px)
 const menuFp = [{ detector: "hangul-leak", keyEquals: "hangul:모임", reason: "시험" }];
 results.push({ name: "오탐 대조 keyEquals: 'hangul:모임' 은 걸러짐", ok: !!matchFp(menuFp, { detector: "hangul-leak", key: "hangul:모임", detail: "span · text · \"모임\"" }), why: "정확히 같은 키" });
 results.push({ name: "오탐 대조 keyEquals: 'hangul:모임 만들기' 는 안 걸러짐", ok: !matchFp(menuFp, { detector: "hangul-leak", key: "hangul:모임 만들기", detail: "span · text · \"모임 만들기\"" }), why: "부분 일치는 가리지 않음" });
+
+// 오탐 대조: FLENO 광고 배너 두 소재만 '가장자리 늘이기 흔적' 오탐 — 다른 소재·다른 언어는 계속 오류
+const realFps = JSON.parse(readFileSync(new URL("./known-false-positives.json", import.meta.url), "utf8"));
+const fleno = {
+  ko: "688f2dd42fb2435f02361a90b9f66319ea2aa0692f7e156b986142e48848c4d8",
+  en: "03648fb1cf0e90a5d2f28c5995210adfab72c59b49fca2f946f874b852c7eebc",
+};
+const edgeRow = (lang, sha, extra = {}) => ({ screen: "home", width: 390, lang, detector: "media-ratio", key: `edge:age-assets/${sha}.webp`, detail: `/public-image-assets/${sha}.webp`, ...extra });
+results.push({ name: "오탐 대조: FLENO 배너 ko·en 소재(home·rankings)는 걸러짐", ok: ["home", "rankings"].every((screen) => ["ko", "en"].every((lang) => !!matchFp(realFps, edgeRow(lang, fleno[lang], { screen })))), why: "4건" });
+results.push({ name: "오탐 대조: 다른 소재 sha 의 가장자리 늘이기는 안 걸러짐", ok: !matchFp(realFps, edgeRow("ko", "0".repeat(64))), why: "다른 sha 는 오류 그대로" });
+results.push({ name: "오탐 대조: FLENO 소재라도 다른 언어 짝은 안 걸러짐", ok: !matchFp(realFps, edgeRow("en", fleno.ko)) && !matchFp(realFps, edgeRow("ko", fleno.en)), why: "언어까지 맞아야 함" });
+results.push({ name: "오탐 대조: FLENO 소재의 비율 어긋남(img-ratio)은 안 걸러짐", ok: !matchFp(realFps, edgeRow("ko", fleno.ko, { key: `ratio:age-assets/${fleno.ko}.webp` })), why: "늘이기 흔적 키만 거름" });
 
 for (const r of results) console.log(`${r.ok ? "PASS" : "FAIL"}  ${r.name}  — ${r.why}`);
 const failed = results.filter((r) => !r.ok);

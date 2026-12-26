@@ -13,6 +13,7 @@ import { findHeadlessShell } from "./browser.mjs";
 import { settlePage } from "../qa-sweep/core.mjs";
 import { buildReport, diffRuns } from "./report.mjs";
 import { classify, collectPatterns, fillFromParams, loadConfig, matchFromLinks, recordParams } from "./routes.mjs";
+import { watchSession } from "./session-watch.mjs";
 import { SPEC } from "./spec.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -96,6 +97,8 @@ async function main() {
   const startedAt = new Date();
   const rows = [];
   const skipped = [];
+  const sessionSlow = []; // 세션 응답이 앱의 4초 기준을 넘긴 화면
+  const sessionRetries = []; // 회원 확인이 안 돼 다시 연 화면
   const routeInfo = new Map(); // concrete path → {pattern, widths/states ran}
   const links = new Set();
   const paramValues = {};
@@ -108,6 +111,7 @@ async function main() {
     const ctx = await browser.newContext({ viewport: VIEWPORTS[width] || { width, height: 900 }, locale: "ko-KR", deviceScaleFactor: 1, storageState: state === "member" ? args.storage : undefined });
     const page = await ctx.newPage();
     const tag = { route, pattern, width, state };
+    const watch = state === "member" ? watchSession(page) : null;
     try {
       const go = () => page.goto(`${args.base}${route}`, { waitUntil: "load", timeout: 45000 });
       // 연결이 잠깐 바뀌는 오류(ERR_NETWORK_CHANGED 등)는 한 번만 다시 연다
@@ -115,17 +119,43 @@ async function main() {
       sha = sha || resp?.headers()["x-release-sha"] || "";
       const finalPath = normPath(new URL(page.url()).pathname);
       if (resp && resp.status() >= 400) return void skipped.push({ ...tag, why: `HTTP ${resp.status()}` });
-      if (finalPath !== normPath(route.split("?")[0])) {
-        const loginRedirect = /^\/(login|auth)/.test(finalPath);
-        return void skipped.push({ ...tag, why: loginRedirect ? (state === "guest" ? "로그인 필요(비회원은 로그인 화면으로 이동)" : "회원 세션이 로그인 화면으로 이동(상태 파일 만료?)") : `다른 화면으로 이동: ${finalPath}` });
-      }
-      await settlePage(page);
+      // 이동 확인: 처음 열린 직후뿐 아니라 화면이 가라앉은 뒤·잰 직후에도 다시 본다. 회원이 /login·/onboarding/profile 을 열면 앱이 load 뒤에 홈으로 보내서
+      // (클라이언트 이동) 홈 화면을 그 화면의 결과로 재 버리는 일이 있었다(12/26 /login 회원 10건).
+      const movedAway = () => {
+        const nowPath = normPath(new URL(page.url()).pathname);
+        if (nowPath === normPath(route.split("?")[0])) return null;
+        const loginRedirect = /^\/(login|auth)/.test(nowPath);
+        return loginRedirect ? (state === "guest" ? "로그인 필요(비회원은 로그인 화면으로 이동)" : "회원 세션이 로그인 화면으로 이동(상태 파일 만료?)") : `다른 화면으로 이동: ${nowPath}`;
+      };
+      const movedFirst = movedAway();
+      if (movedFirst) return void skipped.push({ ...tag, why: movedFirst });
+      // 회원 상태: 앱은 세션 확인이 4초 안에 끝나지 않으면 확인이 끝날 때까지 회원을 비회원으로 그린다(세션은 살아 있고 응답만 늦다 — AUTH-SESSION-DROP-1440-1225).
+      // 그래서 재기 전에 세션 응답이 끝나기를 기다리고, 200 이 아니거나 머리가 아직 비회원이면 다시 열어 보며, 그래도 같으면 건너뜀으로 남긴다.
+      // 머리의 로그인 버튼은 1440·머리가 있는 화면에서만 보이므로 응답을 먼저 본다. 로그인 안내 화면 4개(/login·/settings·…)는 머리가 없어 이 응답으로만 알 수 있다.
+      if (watch) {
+        const guestChrome = () => page.evaluate(() => !!document.querySelector('header [class*="guestLogin"]'));
+        const memberSeen = async () => { await watch.wait(); await settlePage(page); return ["ok", "none"].includes(watch.result()) && !(await guestChrome()); };
+        const slow = watch.elapsedMs();
+        if (slow !== null && slow > 4000) sessionSlow.push({ ...tag, ms: slow });
+        let seen = await memberSeen();
+        for (let again = 0; again < 2 && !seen; again++) {
+          sessionRetries.push({ ...tag, session: watch.result(), statuses: watch.statuses() });
+          watch.reset();
+          await page.reload({ waitUntil: "load", timeout: 45000 });
+          seen = await memberSeen();
+        }
+        if (!seen) return void skipped.push({ ...tag, why: `회원 세션이 확인되지 않아 건너뜀(세션 응답 ${watch.result()} ${watch.statuses().join(",") || "-"}, 다시 열어도 같음)` });
+      } else await settlePage(page);
+      const movedSettled = movedAway();
+      if (movedSettled) return void skipped.push({ ...tag, why: movedSettled });
       for (const h of await page.evaluate(() => [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")))) {
         if (h && h.startsWith("/") && !h.startsWith("//")) links.add(h.split("#")[0].split("?")[0]);
       }
       await page.addScriptTag({ content: MEASURE });
       const findings = await page.evaluate((o) => window.__specAudit.run(o), SPEC);
       findings.push(...(await page.evaluate((o) => window.__specAudit.touchTargets(o), SPEC)));
+      const movedMeasured = movedAway();
+      if (movedMeasured) return void skipped.push({ ...tag, why: movedMeasured });
       const priv = new RegExp(config.privateRoutes || "^/(my|settings|notifications|onboarding)").test(finalPath);
       const withRows = findings.map((f) => ({ ...tag, rule: f.rule, key: f.key, summary: f.summary, detail: f.detail, count: f.count, value: f.value }));
       // 캡처: 규칙마다 하나씩 먼저, 개수가 많은 규칙 순
@@ -194,7 +224,7 @@ async function main() {
     ...(resolved.has(c.pattern) ? { concrete: resolved.get(c.pattern) } : {}),
   }));
   const prev = args.prev && existsSync(args.prev) ? JSON.parse(readFileSync(args.prev, "utf8")) : null;
-  const run = { base: args.base, sha, startedAt: startedAt.toISOString(), finishedAt: new Date().toISOString(), widths: args.widths, states, memberMissing, browser: path.relative(os.homedir(), executablePath), routes: routeList, rows, skipped, captures: captureFiles, measured: [...routeInfo.keys()].sort(), pagesMeasured: routeInfo.size };
+  const run = { base: args.base, sha, startedAt: startedAt.toISOString(), finishedAt: new Date().toISOString(), widths: args.widths, states, memberMissing, browser: path.relative(os.homedir(), executablePath), routes: routeList, rows, skipped, sessionSlow, sessionRetries, captures: captureFiles, measured: [...routeInfo.keys()].sort(), pagesMeasured: routeInfo.size };
   const diff = diffRuns(run, prev);
   run.diff = diff;
   writeFileSync(path.join(args.out, "routes.json"), JSON.stringify(routeList, null, 1));

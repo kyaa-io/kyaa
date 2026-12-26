@@ -19,6 +19,7 @@ import { homeCreatorRankingSchema, homeFanRankingSchema, type HomeRankingPeriod 
 import { FanTabs } from "@/components/fan-ui/fan-tabs";
 import { RowFace, CreatorRows, EmptyRows, FailedRows, FanRows, Foot, LoadingRows, MetricLine, MyRank, rankingUrl, useLiveRanking, type Live } from "./ranking-rows";
 import { HOME_LIST_ROWS, homeFanListUrl, type RankingSeed } from "../domain/ranking-url";
+import { RANK_AUTO_STAGGER_MS, RANK_AUTO_STEP_MS } from "./use-rank-expand";
 import { markHomeRankingArrived } from "./home-ranking-arrival";
 import { rankingsText } from "./rankings-copy";
 import styles from "./ranking-board.module.css";
@@ -107,7 +108,7 @@ function FanPanel({ locale, guest, scope, period, seed, signInCookie }: FanPanel
   return <>
     <MetricLine locale={locale} period={period} metric="stamps" computedAt={data?.computedAt ?? null} stale={data?.state === "stale"} />
     <div className={styles.board}>
-      <List locale={locale} live={live}>{(ranking) => <FanRows key={period} entryRef={entryRef} locale={locale} ranking={ranking} metric="stamps" scope={scope} guest={guest} period={period} show={visible} />}</List>
+      <List locale={locale} live={live}>{(ranking) => <FanRows key={period} cycle={{}} entryRef={entryRef} locale={locale} ranking={ranking} metric="stamps" scope={scope} guest={guest} period={period} show={visible} />}</List>
       {data && data.rows.length > 5 && <MoreToggle locale={locale} expanded={expanded} onToggle={() => setExpanded(!expanded)} />}
       {!guest && data?.me ? <Foot><MyRank locale={locale} ranking={data} metric="stamps" /></Foot> : null}
     </div>
@@ -141,7 +142,7 @@ function CreatorPanel({ locale, guest, scope, period, includeNewCreators }: { in
     <MetricLine locale={locale} period={period} metric="likes" computedAt={data?.computedAt ?? null} stale={data?.state === "stale"} />
     <div className={styles.board}>
       {data && introductions.length > 0 && data.rows.length === 0 ? null : (
-        <List locale={locale} live={live}>{(ranking) => <CreatorRows key={period} entryRef={entryRef} locale={locale} ranking={ranking} metric="likes" scope={scope} challengeTag guest={guest} period={period} show={slots} />}</List>
+        <List locale={locale} live={live}>{(ranking) => <CreatorRows key={period} cycle={{ firstDelayMs: RANK_AUTO_STEP_MS + RANK_AUTO_STAGGER_MS }} entryRef={entryRef} locale={locale} ranking={ranking} metric="likes" scope={scope} challengeTag guest={guest} period={period} show={slots} />}</List>
       )}
       {expanded && introduced}
       {data && data.rows.length > 5 && <MoreToggle locale={locale} expanded={expanded} onToggle={() => setExpanded(!expanded)} />}

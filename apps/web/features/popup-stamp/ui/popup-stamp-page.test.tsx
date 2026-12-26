@@ -261,9 +261,54 @@ describe("pop-up stamp page, the signed-in board before the stamps are read", ()
     expect(document.querySelector("[data-stamps-loading]")).toBeNull();
   });
 
+  it("lets the floating message button step aside while the stamp board is on screen", () => {
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+    expect(document.querySelector("#stamps [data-floating-dm-avoid]")).not.toBeNull();
+  });
+
   it("shows no loading line to a signed-out visitor", () => {
     render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
     expect(screen.queryByText("내 출석 기록을 불러오는 중이에요.")).toBeNull();
+  });
+});
+
+// The fixture is the real SQL answer of the FLENO tour (open 12/23 – 12/27 19:00 KST). Tests that type a code pin the clock inside those hours,
+// so they keep passing after the tour has ended; the closed board is measured on its own below.
+const duringTour = Date.parse(tour.startsAt) + 60 * 60_000;
+
+describe("pop-up stamp page, outside the check-in hours", () => {
+  afterEach(() => { auth.current = auth.guest; vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it("keeps the code and the button closed and says when check-in opens, before the tour starts", () => {
+    auth.current = auth.member;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.parse(tour.startsAt) - 60_000);
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => undefined)));
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+    expect(screen.getByText(/^출석은 .+부터 받아요\.$/)).toBeInTheDocument();
+    expect(screen.queryByText("출석이 끝났어요.")).toBeNull();
+    expect(screen.getByRole("button", { name: "출석하기" })).toBeDisabled();
+  });
+
+  it("keeps the code and the button closed and says check-in has ended, from the moment the tour ends", () => {
+    auth.current = auth.member;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.parse(tour.endsAt));
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => undefined)));
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+    expect(screen.getByText("출석이 끝났어요.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "출석하기" })).toBeDisabled();
+  });
+
+  it("opens the button for a valid code inside the hours", () => {
+    auth.current = auth.member;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(duringTour);
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => undefined)));
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+    fireEvent.change(screen.getByLabelText("출석 코드"), { target: { value: "P3PT" } });
+    expect(screen.getByRole("button", { name: "출석하기" })).toBeEnabled();
+    expect(screen.queryByText("출석이 끝났어요.")).toBeNull();
   });
 });
 
@@ -273,6 +318,7 @@ describe("pop-up stamp page, a check-in that never answers", () => {
   it("frees the button and says the connection is slow after 8 seconds, then lets the next try go out", async () => {
     auth.current = auth.member;
     vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(duringTour);
     const fetchMock = vi.fn((url: string, init?: RequestInit) => init?.method === "POST"
       ? new Promise<Response>(() => undefined)
       : Promise.resolve(Response.json(sqlAnswer.guest)));
@@ -295,6 +341,7 @@ describe("pop-up stamp page, a check-in that never answers", () => {
   it("frees the button and says the connection is slow when the login token never comes", async () => {
     auth.current = { ...auth.member, getAccessToken: () => new Promise<string>(() => undefined) };
     vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(duringTour);
     const fetchMock = vi.fn((_url: string, _init?: RequestInit) => Promise.resolve(Response.json(sqlAnswer.guest)));
     vi.stubGlobal("fetch", fetchMock);
     render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
@@ -311,6 +358,7 @@ describe("pop-up stamp page, a check-in that never answers", () => {
   it("shows the stamp from the answer at once and keeps the success when the state read never comes back", async () => {
     auth.current = auth.member;
     vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(duringTour);
     const fetchMock = vi.fn((url: string, init?: RequestInit) => init?.method === "POST"
       ? Promise.resolve(Response.json({ ...sqlAnswer.checkIn, status: "checked_in", stamped: 1, entered: false }))
       : new Promise<Response>(() => undefined));

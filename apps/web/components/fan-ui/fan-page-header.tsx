@@ -42,7 +42,7 @@ function Description({ children, labels, action }: Readonly<{ children: ReactNod
  */
 /** 팬이 신청해 연 페이지(Unverified)의 이름 줄 표지. kyaa official 표시 대신 붙는다. */
 const unofficialLabels: Record<AppLocale, string> = {
-  ko: "팬이 만든 페이지(비공식)", en: "Fan-made page (unofficial)", get mn() { return this.en; }, ja: "ファンが作ったページ（非公式）",
+  ko: "팬이 만든 페이지(비공식)", en: "Fan-made page (unofficial)", mn: "Фэнүүдийн үүсгэсэн хуудас (албан бус)", ja: "ファンが作ったページ（非公式）",
   "zh-Hans": "粉丝创建的页面（非官方）", "zh-Hant": "粉絲建立的頁面（非官方）", es: "Página creada por fans (no oficial)",
   id: "Halaman buatan penggemar (tidak resmi)", vi: "Trang do fan lập (không chính thức)", th: "เพจที่แฟนสร้าง (ไม่เป็นทางการ)",
   pt: "Página criada por fãs (não oficial)", fr: "Page créée par des fans (non officielle)", ru: "Страница от фанатов (неофициальная)",

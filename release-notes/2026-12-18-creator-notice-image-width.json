@@ -1,0 +1,14 @@
+{
+  "changes": [
+    "크리에이터 팬페이지의 공지 글에서도 PC에서 그림이 화면 폭만큼 커지지 않고 글 폭 안으로 들어와요.",
+    "그림 비율은 그대로이고 위아래가 잘리지 않아요. 휴대폰 화면은 달라지지 않아요.",
+    "사진은 수정 전 PC, 수정 후 PC, 수정 후 휴대폰 순서예요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/notices",
+  "images": [
+    "release-notes/images/creator-notice-image-720-before-1440.png",
+    "release-notes/images/creator-notice-image-720-after-1440.png",
+    "release-notes/images/creator-notice-image-720-after-390.png"
+  ]
+}

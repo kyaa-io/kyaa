@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "การสนทนา",
     "pt": "Conversa",
     "fr": "Conversation",
-    ru: "Беседа"
-
+    ru: "Беседа",
+    "mn": "Яриа"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

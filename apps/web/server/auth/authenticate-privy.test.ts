@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("server-only", () => ({}));
+
 import { AuthError } from "../../features/auth/domain/auth-errors";
 import { authenticatePrivyAccessToken } from "./authenticate-privy";
+import { PrivyUnavailableError } from "./privy-unavailable";
 
 describe("authenticatePrivyAccessToken", () => {
   it("requires a bearer token before calling Privy", async () => {
@@ -39,5 +42,12 @@ describe("authenticatePrivyAccessToken", () => {
     expect(error).toBeInstanceOf(AuthError);
     expect(error).toMatchObject({ code: "AUTHENTICATION_REQUIRED", status: 401 });
     expect((error as Error).message).not.toContain("raw provider detail");
+  });
+
+  it("lets a Privy outage through as it is instead of calling the token bad", async () => {
+    const outage = new PrivyUnavailableError();
+    const error = await authenticatePrivyAccessToken("good-token", { verify: vi.fn().mockRejectedValue(outage) }).catch((caught: unknown) => caught);
+    expect(error).toBe(outage);
+    expect(error).not.toBeInstanceOf(AuthError);
   });
 });

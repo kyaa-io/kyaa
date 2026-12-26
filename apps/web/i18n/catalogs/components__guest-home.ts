@@ -11,7 +11,8 @@ export const messages = {
     "th": "กิจกรรมทั้งหมด",
     "pt": "Todos os eventos",
     "fr": "Tous les événements",
-    "ru": "Все события"
+    "ru": "Все события",
+    "mn": "Бүх арга хэмжээ"
   },
   "visiblePassportCount": {
     "ja": "パスポート {0}冊",
@@ -23,8 +24,8 @@ export const messages = {
     "th": "Passport {0} เล่ม",
     "pt": "Passports: {0}",
     "fr": "Passports : {0}",
-    ru: "Паспорта: {0}"
-
+    ru: "Паспорта: {0}",
+    "mn": "Паспорт: {0}"
   },
   "m1f2d07933f72": {
     "ja": "メインコンテンツへ移動",
@@ -36,8 +37,8 @@ export const messages = {
     "th": "ข้ามไปยังเนื้อหาหลัก",
     "pt": "Ir para o conteúdo principal",
     "fr": "Accéder au contenu principal",
-    ru: "Перейти к основному содержимому"
-
+    ru: "Перейти к основному содержимому",
+    "mn": "Үндсэн агуулга руу шилжих"
   },
   "m2b9cc6c160b5": {
     "ja": "言語を選択（現在：日本語）",
@@ -49,8 +50,8 @@ export const messages = {
     "th": "เลือกภาษา ปัจจุบันคือภาษาไทย",
     "pt": "Escolher idioma, atualmente inglês",
     "fr": "Choisir la langue, actuellement Français",
-    ru: "Выберите язык, в данный момент английский."
-
+    ru: "Выберите язык, в данный момент английский.",
+    "mn": "Хэл сонгох, одоогийн хэл Англи"
   },
   "mfec2668b74c8": {
     "ja": "お気に入りとの次のひととき",
@@ -62,8 +63,8 @@ export const messages = {
     "th": "ช่วงเวลาถัดไปกับคนโปรด",
     "pt": "Seu próximo momento com seus favoritos",
     "fr": "Votre prochain moment avec vos favoris",
-    ru: "Ваш следующий момент с любимыми людьми"
-
+    ru: "Ваш следующий момент с любимыми людьми",
+    "mn": "Дуртай хүмүүстэйгээ хамт өнгөрүүлэх дараагийн мөч"
   },
   "mccde2af4a88b": {
     "ja": "公開中のLIVEはありません",
@@ -75,8 +76,8 @@ export const messages = {
     "th": "ไม่มี LIVE ที่พร้อมใช้งาน",
     "pt": "Nenhuma LIVE disponível",
     "fr": "Aucun LIVE disponible",
-    ru: "Нет доступных событий LIVE"
-
+    ru: "Нет доступных событий LIVE",
+    "mn": "Боломжтой LIVE арга хэмжээ алга"
   },
   "md8d8997a6c05": {
     "ja": "新しいLIVEを準備中です。",
@@ -88,8 +89,8 @@ export const messages = {
     "th": "กำลังเตรียม LIVE ใหม่",
     "pt": "Estamos preparando uma nova LIVE.",
     "fr": "Nous préparons un nouveau LIVE.",
-    ru: "Мы готовим новый LIVE."
-
+    ru: "Мы готовим новый LIVE.",
+    "mn": "Шинэ LIVE бэлтгэж байна."
   },
   "m828c4b76dc47": {
     "ja": "予約する",
@@ -101,8 +102,8 @@ export const messages = {
     "th": "จองที่",
     "pt": "Reservar um lugar",
     "fr": "Réserver une place",
-    ru: "Забронируйте место"
-
+    ru: "Забронируйте место",
+    "mn": "Байр захиалах"
   },
   "m357122ff8ba1": {
     "ja": "LIVEの詳細を見る",
@@ -114,8 +115,8 @@ export const messages = {
     "th": "ดูรายละเอียด LIVE",
     "pt": "Ver detalhes da LIVE",
     "fr": "Voir les détails du LIVE",
-    ru: "Просмотреть подробности LIVE"
-
+    ru: "Просмотреть подробности LIVE",
+    "mn": "LIVE-ийн дэлгэрэнгүйг үзэх"
   },
   "mb486d46ca0ac": {
     "ja": "ログインしてFan Passportを始める",
@@ -127,8 +128,8 @@ export const messages = {
     "th": "ลงชื่อเข้าใช้และเริ่ม Fan Passport",
     "pt": "Entre e inicie um Fan Passport",
     "fr": "Connectez-vous et commencez un Fan Passport",
-    ru: "Войдите и запустите Fan Passport"
-
+    ru: "Войдите и запустите Fan Passport",
+    "mn": "Нэвтэрч фэн паспортоо эхлүүлэх"
   },
   "m356ad35234db": {
     "ja": "Googleで続ける",
@@ -140,8 +141,8 @@ export const messages = {
     "th": "ดำเนินการต่อด้วย Google",
     "pt": "Continuar com o Google",
     "fr": "Continuer avec Google",
-    ru: "Продолжить Google"
-
+    ru: "Продолжить Google",
+    "mn": "Google-ээр үргэлжлүүлэх"
   },
   "m146056e1f7fb": {
     "ja": "Fan Passportを取得",
@@ -153,8 +154,8 @@ export const messages = {
     "th": "รับ Fan Passport",
     "pt": "Obtenha seu Fan Passport",
     "fr": "Obtenir votre Fan Passport",
-    ru: "Получить Fan Passport"
-
+    ru: "Получить Fan Passport",
+    "mn": "Фэн паспортоо аваарай"
   },
   "m66d82efbdffe": {
     "ja": "あなたのお気に入り",
@@ -166,8 +167,8 @@ export const messages = {
     "th": "คนโปรดของคุณ",
     "pt": "Seus favoritos",
     "fr": "Vos favoris",
-    ru: "Ваши любимые"
-
+    ru: "Ваши любимые",
+    "mn": "Миний дуртай хүмүүс"
   },
   "mb77becf4fc95": {
     "ja": "すべて見る",
@@ -179,8 +180,8 @@ export const messages = {
     "th": "ดูทั้งหมด",
     "pt": "Ver tudo",
     "fr": "Tout voir",
-    ru: "Просмотреть все"
-
+    ru: "Просмотреть все",
+    "mn": "Бүгдийг үзэх"
   },
   "m0cf3ec288523": {
     "ja": "著名人一覧",
@@ -192,8 +193,8 @@ export const messages = {
     "th": "รายชื่อคนดัง",
     "pt": "Lista de celebridades",
     "fr": "Liste des célébrités",
-    ru: "Список знаменитостей"
-
+    ru: "Список знаменитостей",
+    "mn": "Алдартны жагсаалт"
   },
   "me22245be7785": {
     "ja": "公式チャンネル",
@@ -205,8 +206,8 @@ export const messages = {
     "th": "ช่องทางการ",
     "pt": "Canal oficial",
     "fr": "Chaîne officielle",
-    ru: "Официальный канал"
-
+    ru: "Официальный канал",
+    "mn": "Албан ёсны суваг"
   },
   "m3e2b2258026f": {
     "ja": "LIVE配信中",
@@ -218,8 +219,8 @@ export const messages = {
     "th": "กำลัง LIVE",
     "pt": "LIVE AGORA",
     "fr": "LIVE EN COURS",
-    ru: "LIVE СЕЙЧАС"
-
+    ru: "LIVE СЕЙЧАС",
+    "mn": "ОДОО LIVE"
   },
   "m2385a41c8a58": {
     "ja": "今後のLIVE",
@@ -231,8 +232,8 @@ export const messages = {
     "th": "LIVE ที่กำลังจะมาถึง",
     "pt": "PRÓXIMA LIVE",
     "fr": "PROCHAIN LIVE",
-    ru: "ПРЕДСТОЯЩИЕ LIVE"
-
+    ru: "ПРЕДСТОЯЩИЕ LIVE",
+    "mn": "УДАХГҮЙ LIVE"
   },
   "m479576e01e3c": {
     "ja": "現在公開中のプロフィールはありません。",
@@ -244,8 +245,8 @@ export const messages = {
     "th": "ขณะนี้ไม่มีโปรไฟล์ที่พร้อมใช้งาน",
     "pt": "Nenhum perfil está disponível no momento.",
     "fr": "Aucun profil n’est disponible pour le moment.",
-    ru: "В настоящий момент ни один профиль недоступен."
-
+    ru: "В настоящий момент ни один профиль недоступен.",
+    "mn": "Одоогоор профайл алга."
   },
   "m4b15ddf79f44": {
     "ja": "お気に入りを見るにはログインしてください。",
@@ -257,8 +258,8 @@ export const messages = {
     "th": "ลงชื่อเข้าใช้เพื่อดูคนโปรด",
     "pt": "Entre para ver seus favoritos.",
     "fr": "Connectez-vous pour voir vos favoris.",
-    ru: "Войдите в систему, чтобы увидеть свои избранные."
-
+    ru: "Войдите в систему, чтобы увидеть свои избранные.",
+    "mn": "Дуртай хүмүүсээ харахын тулд нэвтэрнэ үү."
   },
   "me5538b70d1cf": {
     "ja": "Fan Passportを確認中です。",
@@ -270,8 +271,8 @@ export const messages = {
     "th": "กำลังตรวจสอบ Fan Passports",
     "pt": "Verificando seus Fan Passports.",
     "fr": "Vérification de vos Fan Passports.",
-    ru: "Проверка ваших фанатских паспортов."
-
+    ru: "Проверка ваших фанатских паспортов.",
+    "mn": "Таны фэн паспортуудыг шалгаж байна."
   },
   "m6a62efb9c6f4": {
     "ja": "Fan Passportを確認できませんでした。",
@@ -283,8 +284,8 @@ export const messages = {
     "th": "ตรวจสอบ Fan Passports ไม่ได้",
     "pt": "Não foi possível verificar seus Fan Passports.",
     "fr": "Impossible de vérifier vos Fan Passports.",
-    ru: "Мы не смогли проверить ваши фанатские паспорта."
-
+    ru: "Мы не смогли проверить ваши фанатские паспорта.",
+    "mn": "Таны фэн паспортуудыг шалгаж чадсангүй."
   },
   "m2f6d85cfec82": {
     "ja": "Fan Passportはまだありません。",
@@ -296,8 +297,8 @@ export const messages = {
     "th": "ยังไม่มี Fan Passport",
     "pt": "Você ainda não tem um Fan Passport.",
     "fr": "Vous n’avez pas encore de Fan Passport.",
-    ru: "У вас пока нет Fan Passport."
-
+    ru: "У вас пока нет Fan Passport.",
+    "mn": "Танд фэн паспорт хараахан алга."
   },
   "m59d84902398d": {
     "ja": "現在公開中のお気に入りはいません。",
@@ -309,8 +310,8 @@ export const messages = {
     "th": "ขณะนี้ไม่มีคนโปรดที่พร้อมใช้งาน",
     "pt": "Nenhum dos seus favoritos está disponível no momento.",
     "fr": "Aucun de vos favoris n’est disponible pour le moment.",
-    ru: "В данный момент ни один из ваших любимых товаров недоступен."
-
+    ru: "В данный момент ни один из ваших любимых товаров недоступен.",
+    "mn": "Таны дуртай хүмүүсийн хэн нь ч одоогоор байхгүй байна."
   },
   "m97666ea9a11d": {
     "ja": "すべての著名人から別のお気に入りを探しましょう。",
@@ -322,8 +323,8 @@ export const messages = {
     "th": "ดูคนดังทั้งหมดเพื่อค้นหาคนโปรดคนอื่น",
     "pt": "Explore todas as celebridades para encontrar outro favorito.",
     "fr": "Parcourez toutes les célébrités pour trouver un autre favori.",
-    ru: "Просмотрите всех знаменитостей, чтобы найти еще одну любимую."
-
+    ru: "Просмотрите всех знаменитостей, чтобы найти еще одну любимую.",
+    "mn": "Өөр дуртай хүнээ олохын тулд бүх алдартныг үзнэ үү."
   },
   "m9a6d2845fc3e": {
     "ja": "すべての著名人を見てFan Passportを作りましょう。",
@@ -335,8 +336,8 @@ export const messages = {
     "th": "ดูคนดังทั้งหมดและสร้าง Fan Passport",
     "pt": "Explore todas as celebridades e crie um Fan Passport.",
     "fr": "Parcourez toutes les célébrités et créez un Fan Passport.",
-    ru: "Просмотрите всех знаменитостей и создайте фан-аккаунт Passport."
-
+    ru: "Просмотрите всех знаменитостей и создайте фан-аккаунт Passport.",
+    "mn": "Бүх алдартныг үзэж фэн паспорт үүсгээрэй."
   },
   "m07e0a9e48bd0": {
     "ja": "ログイン",
@@ -348,8 +349,8 @@ export const messages = {
     "th": "ลงชื่อเข้าใช้",
     "pt": "Entrar",
     "fr": "Se connecter",
-    ru: "Войти"
-
+    ru: "Войти",
+    "mn": "Нэвтрэх"
   },
   "mda49bf52819f": {
     "ja": "ファン活動プレビュー",
@@ -361,8 +362,8 @@ export const messages = {
     "th": "ตัวอย่างกิจกรรมแฟนคลับ",
     "pt": "Prévia da atividade de fã",
     "fr": "Aperçu de l’activité de fan",
-    ru: "Предварительный просмотр активности фанатов"
-
+    ru: "Предварительный просмотр активности фанатов",
+    "mn": "Фэн идэвхийн урьдчилан харалт"
   },
   "mc4ee815b442a": {
     "ja": "次のLIVE",
@@ -374,8 +375,8 @@ export const messages = {
     "th": "LIVE ครั้งถัดไป",
     "pt": "Sua próxima LIVE",
     "fr": "Votre prochain LIVE",
-    ru: "Ваш следующий LIVE"
-
+    ru: "Ваш следующий LIVE",
+    "mn": "Таны дараагийн LIVE"
   },
   "m6bb68c22ac32": {
     "ja": "ログインして予約済みのLIVEを確認しましょう。",
@@ -387,8 +388,8 @@ export const messages = {
     "th": "ลงชื่อเข้าใช้เพื่อดู LIVE ที่จองไว้",
     "pt": "Entre para ver as LIVE que você reservou.",
     "fr": "Connectez-vous pour voir les LIVE que vous avez réservés.",
-    ru: "Войдите в систему, чтобы просмотреть забронированные вами мероприятия LIVE."
-
+    ru: "Войдите в систему, чтобы просмотреть забронированные вами мероприятия LIVE.",
+    "mn": "Захиалсан LIVE арга хэмжээгээ харахын тулд нэвтэрнэ үү."
   },
   "m1f0bf3c5fcdd": {
     "ja": "お気に入りのFan Passport",
@@ -400,8 +401,8 @@ export const messages = {
     "th": "Fan Passports ของคนโปรด",
     "pt": "Fan Passports dos seus favoritos",
     "fr": "Fan Passports de vos favoris",
-    ru: "Фан-паспорта для ваших любимых персонажей"
-
+    ru: "Фан-паспорта для ваших любимых персонажей",
+    "mn": "Дуртай хүмүүсийн фэн паспорт"
   },
   "mab415ccf7109": {
     "ja": "マイファン活動",
@@ -413,8 +414,8 @@ export const messages = {
     "th": "กิจกรรมแฟนคลับของฉัน",
     "pt": "Minha atividade de fã",
     "fr": "Mon activité de fan",
-    ru: "Моя фанатская активность"
-
+    ru: "Моя фанатская активность",
+    "mn": "Миний фэн идэвх"
   },
   "m0b42e19ddd4d": {
     "ja": "おかえりなさい。",
@@ -426,8 +427,8 @@ export const messages = {
     "th": "ยินดีต้อนรับกลับ",
     "pt": "Que bom ter você de volta.",
     "fr": "Bon retour parmi nous.",
-    ru: "Добро пожаловать."
-
+    ru: "Добро пожаловать.",
+    "mn": "Тавтай морил."
   },
   "m487a655fb68b": {
     "ja": "マイFan Passport",
@@ -439,8 +440,8 @@ export const messages = {
     "th": "Fan Passport ของฉัน",
     "pt": "Meu Fan Passport",
     "fr": "Mon Fan Passport",
-    ru: "Мой фанат Passport"
-
+    ru: "Мой фанат Passport",
+    "mn": "Миний фэн паспорт"
   },
   "m543cb3ace5a0": {
     "ja": "すべてのPassportを見る",
@@ -452,8 +453,8 @@ export const messages = {
     "th": "ดู Passports ทั้งหมด",
     "pt": "Ver todos os Passports",
     "fr": "Voir tous les Passports",
-    ru: "Просмотреть все паспорта"
-
+    ru: "Просмотреть все паспорта",
+    "mn": "Бүх паспортыг үзэх"
   },
   "mdaf6cfd14de9": {
     "ja": "予約済みのLIVE",
@@ -465,8 +466,8 @@ export const messages = {
     "th": "LIVE ที่จองไว้",
     "pt": "LIVE reservadas",
     "fr": "LIVE réservés",
-    ru: "Зарезервировано LIVE"
-
+    ru: "Зарезервировано LIVE",
+    "mn": "Захиалсан LIVE"
   },
   "m2536a94af120": {
     "ja": "LIVEの詳細を見る",
@@ -478,8 +479,8 @@ export const messages = {
     "th": "ดูรายละเอียด LIVE",
     "pt": "Ver detalhes da LIVE",
     "fr": "Voir les détails du LIVE",
-    ru: "Просмотреть подробности LIVE"
-
+    ru: "Просмотреть подробности LIVE",
+    "mn": "LIVE-ийн дэлгэрэнгүйг үзэх"
   },
   "mf590bcb19fb6": {
     "ja": "Passportはまだありません。",
@@ -491,8 +492,8 @@ export const messages = {
     "th": "ยังไม่มี Passport",
     "pt": "Você ainda não tem um Passport.",
     "fr": "Vous n’avez pas encore de Passport.",
-    ru: "У вас пока нет Passport."
-
+    ru: "У вас пока нет Passport.",
+    "mn": "Танд паспорт хараахан алга."
   },
   "m0fee008df904": {
     "ja": "Fan Passportプレビュー",
@@ -504,8 +505,8 @@ export const messages = {
     "th": "ตัวอย่าง Fan Passport",
     "pt": "Prévia do Fan Passport",
     "fr": "Aperçu du Fan Passport",
-    ru: "Предварительный просмотр Fan Passport"
-
+    ru: "Предварительный просмотр Fan Passport",
+    "mn": "Фэн паспортын урьдчилан харалт"
   },
   "mf031d3cda80f": {
     "ja": "ファン認証後に発行されます。",
@@ -517,8 +518,8 @@ export const messages = {
     "th": "ออกให้หลังยืนยันแฟนคลับ",
     "pt": "Emitido após a verificação de fã.",
     "fr": "Émis après la vérification de fan.",
-    ru: "Выдано после проверки фанатами."
-
+    ru: "Выдано после проверки фанатами.",
+    "mn": "Фэн баталгаажуулалтын дараа олгоно."
   },
   "m135d3e0c6806": {
     "ja": "ファン認証する著名人を探す",
@@ -530,8 +531,8 @@ export const messages = {
     "th": "ค้นหาคนดังเพื่อยืนยัน",
     "pt": "Encontrar uma celebridade para verificar",
     "fr": "Trouver une célébrité à vérifier",
-    ru: "Найдите знаменитость для проверки."
-
+    ru: "Найдите знаменитость для проверки.",
+    "mn": "Баталгаажуулах алдартан олох"
   },
   "m9cd4b16f64f8": {
     "ja": "予約済みのLIVEはありません。",
@@ -543,8 +544,8 @@ export const messages = {
     "th": "ไม่มี LIVE ที่จองไว้",
     "pt": "Você não tem nenhuma LIVE reservada.",
     "fr": "Vous n’avez réservé aucun LIVE.",
-    ru: "У вас нет зарезервированных событий LIVE."
-
+    ru: "У вас нет зарезервированных событий LIVE.",
+    "mn": "Танд захиалсан LIVE арга хэмжээ алга."
   },
   "m6f3142fd97ae": {
     "ja": "LIVEを見る",
@@ -556,8 +557,8 @@ export const messages = {
     "th": "สำรวจ LIVE",
     "pt": "Explorar LIVE",
     "fr": "Parcourir les LIVE",
-    ru: "Просмотрите события LIVE"
-
+    ru: "Просмотрите события LIVE",
+    "mn": "LIVE арга хэмжээг үзэх"
   },
   "m0af50b904df8": {
     "ja": "ファン活動を読み込めませんでした。",
@@ -569,8 +570,8 @@ export const messages = {
     "th": "โหลดกิจกรรมแฟนคลับไม่ได้",
     "pt": "Não foi possível carregar sua atividade de fã.",
     "fr": "Impossible de charger votre activité de fan.",
-    ru: "Не удалось загрузить информацию о вашей активности среди фанатов."
-
+    ru: "Не удалось загрузить информацию о вашей активности среди фанатов.",
+    "mn": "Таны фэн идэвхийг ачаалж чадсангүй."
   },
   "md769f12cf36e": {
     "ja": "しばらくしてからもう一度お試しください。",
@@ -582,8 +583,8 @@ export const messages = {
     "th": "โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Tente novamente em instantes.",
     "fr": "Réessayez dans un instant.",
-    ru: "Пожалуйста, попробуйте еще раз через минуту."
-
+    ru: "Пожалуйста, попробуйте еще раз через минуту.",
+    "mn": "Түр хүлээгээд дахин оролдоно уу."
   },
   "m0261983ec47a": {
     "ja": "もう一度試す",
@@ -595,8 +596,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "md2b2e951eb03": {
     "ja": "ファン活動を読み込み中です。",
@@ -608,8 +609,8 @@ export const messages = {
     "th": "กำลังโหลดกิจกรรมแฟนคลับ",
     "pt": "Carregando sua atividade de fã.",
     "fr": "Chargement de votre activité de fan.",
-    ru: "Загрузка информации о вашей активности среди фанатов."
-
+    ru: "Загрузка информации о вашей активности среди фанатов.",
+    "mn": "Таны фэн идэвхийг ачаалж байна."
   },
   "m6c7f6a661030": {
     "ja": "スタンプ",
@@ -621,8 +622,8 @@ export const messages = {
     "th": "ตราประทับ",
     "pt": "Carimbos",
     "fr": "Tampons",
-    ru: "Почтовые марки"
-
+    ru: "Почтовые марки",
+    "mn": "Тамгууд"
   },
   "m39ef6e8eec22": {
     "ja": "最新9件を表示",
@@ -634,8 +635,8 @@ export const messages = {
     "th": "แสดง 9 รายการล่าสุด",
     "pt": "Mostrando os 9 mais recentes",
     "fr": "Affichage des 9 éléments les plus récents",
-    ru: "Показаны последние 9"
-
+    ru: "Показаны последние 9",
+    "mn": "Сүүлийн 9-ийг харуулж байна"
   },
   "mb9826c413719": {
     "ja": "{0} Fan Passport",
@@ -647,8 +648,8 @@ export const messages = {
     "th": "Fan Passport ของ {0}",
     "pt": "Fan Passport de {0}",
     "fr": "Fan Passport de {0}",
-    ru: "Fan Passport {0}"
-
+    ru: "Fan Passport {0}",
+    "mn": "{0}-ийн фэн паспорт"
   },
   "mdb384dd690d3": {
     "ja": "{0} · {1}ポイント",
@@ -660,8 +661,8 @@ export const messages = {
     "th": "{0} · {1} คะแนน",
     "pt": "{0} · {1} pontos",
     "fr": "{0} · {1} points",
-    ru: "{0} · {1} баллов"
-
+    ru: "{0} · {1} баллов",
+    "mn": "{0} · {1} оноо"
   },
   "mfa3f5fc72bf9": {
     "ja": "Passportカルーセル",
@@ -673,8 +674,8 @@ export const messages = {
     "th": "ภาพเลื่อน Passport",
     "pt": "Carrossel de Passports",
     "fr": "Carrousel de Passports",
-    ru: "карусель Passport"
-
+    ru: "карусель Passport",
+    "mn": "Паспортын гүйлгэх мөр"
   },
   "m67cfe9d200e6": {
     "ja": "Fan Passportを選択",
@@ -686,8 +687,8 @@ export const messages = {
     "th": "เลือก Fan Passport",
     "pt": "Escolha um Fan Passport",
     "fr": "Choisir un Fan Passport",
-    ru: "Выбрать Fan Passport"
-
+    ru: "Выбрать Fan Passport",
+    "mn": "Фэн паспорт сонгох"
   },
   "mc5c4c5e69231": {
     "ja": "前のFan Passport",
@@ -699,8 +700,8 @@ export const messages = {
     "th": "Fan Passport ก่อนหน้า",
     "pt": "Fan Passport anterior",
     "fr": "Fan Passport précédent",
-    ru: "Предыдущий фанат Passport"
-
+    ru: "Предыдущий фанат Passport",
+    "mn": "Өмнөх фэн паспорт"
   },
   "m13b5b1e2975d": {
     "ja": "次のFan Passport",
@@ -712,8 +713,8 @@ export const messages = {
     "th": "Fan Passport ถัดไป",
     "pt": "Próximo Fan Passport",
     "fr": "Fan Passport suivant",
-    ru: "Следующий фанат Passport"
-
+    ru: "Следующий фанат Passport",
+    "mn": "Дараагийн фэн паспорт"
   },
   "meba9f13bd74e": {
     "ja": "すべてのお気に入りを見る",
@@ -725,8 +726,8 @@ export const messages = {
     "th": "ดูคนโปรดทั้งหมด",
     "pt": "Ver todos os favoritos",
     "fr": "Voir tous les favoris",
-    ru: "Посмотреть все избранные"
-
+    ru: "Посмотреть все избранные",
+    "mn": "Бүх дуртай хүмүүсийг үзэх"
   },
   "m7c3e6608522c": {
     "ja": "{0}の詳細を見る",
@@ -738,8 +739,8 @@ export const messages = {
     "th": "ดูรายละเอียด {0}",
     "pt": "Ver detalhes de {0}",
     "fr": "Voir les détails de {0}",
-    ru: "Просмотреть подробности {0}"
-
+    ru: "Просмотреть подробности {0}",
+    "mn": "{0}-ийн дэлгэрэнгүйг үзэх"
   },
   "m81fb78c7ebd5": {
     "ja": "ソーシャルチャンネル",
@@ -751,8 +752,8 @@ export const messages = {
     "th": "ช่องโซเชียล",
     "pt": "canais sociais",
     "fr": "réseaux sociaux",
-    ru: "социальные каналы"
-
+    ru: "социальные каналы",
+    "mn": "нийгмийн сүлжээний суваг"
   },
   "mdcf61c1a1ca5": {
     "ja": "クリエイターを見る",
@@ -764,8 +765,8 @@ export const messages = {
     "th": "ดูครีเอเตอร์",
     "pt": "Explorar criadores",
     "fr": "Parcourir les créateurs",
-    ru: "Просмотрите список создателей"
-
+    ru: "Просмотрите список создателей",
+    "mn": "Бүтээгчдийг үзэх"
   },
   "me65af7523189": {
     "ja": "前のクリエイター",
@@ -777,8 +778,8 @@ export const messages = {
     "th": "ครีเอเตอร์ก่อนหน้า",
     "pt": "Criadores anteriores",
     "fr": "Créateurs précédents",
-    ru: "Предыдущие создатели"
-
+    ru: "Предыдущие создатели",
+    "mn": "Өмнөх бүтээгчид"
   },
   "m0aab33b2d3dc": {
     "ja": "次のクリエイター",
@@ -790,8 +791,8 @@ export const messages = {
     "th": "ครีเอเตอร์ถัดไป",
     "pt": "Próximos criadores",
     "fr": "Créateurs suivants",
-    ru: "Следующие создатели"
-
+    ru: "Следующие создатели",
+    "mn": "Дараагийн бүтээгчид"
   },
   "mc91e6e2d8dcc": {
     "ja": "空のスタンプ用円が9個ある開いたFan Passport",
@@ -803,19 +804,19 @@ export const messages = {
     "th": "Fan Passport ที่เปิดอยู่พร้อมวงกลม ตราประทับ ว่าง 9 วง",
     "pt": "Fan Passport aberto com nove círculos vazios de carimbo",
     "fr": "Fan Passport ouvert avec neuf cercles de tampon vides",
-    ru: "Открытый Fan Passport с девятью пустыми кругами для Stamp"
-
+    ru: "Открытый Fan Passport с девятью пустыми кругами для Stamp",
+    "mn": "Есөн хоосон тамгын дугуйтай нээлттэй фэн паспорт"
   },
-  "homeTitle": {"ja": "ホーム", "zh-Hans": "首页", "zh-Hant": "首頁", "es": "Inicio", "id": "Beranda", "vi": "Trang chủ", "th": "หน้าแรก", "pt": "Início", "fr": "Accueil", "ru": "Главная"},
-  "homeMyNews": {"ja": "推しのニュース", "zh-Hans": "我的最爱动态", "zh-Hant": "我的最愛動態", "es": "Noticias de tu favorito", "id": "Kabar favoritmu", "vi": "Tin thần tượng của tôi", "th": "ข่าวคนโปรด", "pt": "Novidades do seu favorito", "fr": "Actus de votre favori", "ru": "Новости кумира"},
-  "homeMore": {"ja": "もっと見る", "zh-Hans": "更多", "zh-Hant": "更多", "es": "Ver más", "id": "Lainnya", "vi": "Xem thêm", "th": "ดูเพิ่ม", "pt": "Ver mais", "fr": "Voir plus", "ru": "Ещё"},
-  "homeOfficial": {"ja": "公式ニュース", "zh-Hans": "官方动态", "zh-Hant": "官方動態", "es": "Oficial", "id": "Resmi", "vi": "Chính thức", "th": "ข่าวทางการ", "pt": "Oficial", "fr": "Officiel", "ru": "Официально"},
-  "homeLiveNow": {"ja": "LIVE配信中", "zh-Hans": "LIVE进行中", "zh-Hant": "LIVE進行中", "es": "LIVE ahora", "id": "Sedang LIVE", "vi": "Đang LIVE", "th": "กำลัง LIVE", "pt": "LIVE agora", "fr": "LIVE en cours", "ru": "LIVE сейчас"},
-  "homeLiveAt": {"ja": "LIVE {0}", "zh-Hans": "LIVE {0}", "zh-Hant": "LIVE {0}", "es": "LIVE {0}", "id": "LIVE {0}", "vi": "LIVE {0}", "th": "LIVE {0}", "pt": "LIVE {0}", "fr": "LIVE {0}", "ru": "LIVE {0}"},
-  "homeNoNews": {"ja": "新しいニュースはありません", "zh-Hans": "暂无新动态", "zh-Hant": "暫無新動態", "es": "No hay novedades", "id": "Belum ada kabar baru", "vi": "Chưa có tin mới", "th": "ยังไม่มีข่าวใหม่", "pt": "Sem novidades", "fr": "Aucune nouvelle publication", "ru": "Новых публикаций нет"},
-  "homeChoose": {"ja": "推しを選ぶ", "zh-Hans": "选择我的最爱", "zh-Hant": "選擇我的最愛", "es": "Elegir favorito", "id": "Pilih favorit", "vi": "Chọn thần tượng", "th": "เลือกคนโปรด", "pt": "Escolher favorito", "fr": "Choisir un favori", "ru": "Выбрать кумира"},
-  "homeYourFavorite": {"ja": "あなたの推し", "zh-Hans": "你的最爱", "zh-Hant": "你的最愛", "es": "Tu favorito", "id": "Favoritmu", "vi": "Thần tượng của bạn", "th": "คนโปรดของคุณ", "pt": "Seu favorito", "fr": "Votre favori", "ru": "Ваш кумир"},
-  "homeFanPage": {"ja": "ファンページを見る", "zh-Hans": "查看粉丝页面", "zh-Hant": "查看粉絲頁面", "es": "Ver página de fans", "id": "Lihat halaman penggemar", "vi": "Xem trang người hâm mộ", "th": "ดูหน้าแฟนคลับ", "pt": "Ver página de fãs", "fr": "Voir la page de fans", "ru": "Посмотреть страницу фанатов"},
-  "homeLoginChoose": {"ja": "ログインして推しを選ぶ", "zh-Hans": "登录后选择最爱", "zh-Hant": "登入後選擇最愛", "es": "Inicia sesión y elige favorito", "id": "Masuk untuk pilih favorit", "vi": "Đăng nhập để chọn thần tượng", "th": "เข้าสู่ระบบเพื่อเลือกคนโปรด", "pt": "Entre para escolher favorito", "fr": "Connectez-vous pour choisir", "ru": "Войдите и выберите кумира"},
-  "homeFans": {"ja": "ファン {0}", "zh-Hans": "粉丝 {0}", "zh-Hant": "粉絲 {0}", "es": "{0} fans", "id": "{0} penggemar", "vi": "{0} người hâm mộ", "th": "แฟน {0}", "pt": "{0} fãs", "fr": "{0} fans", "ru": "{0} фанатов"}
+  "homeTitle": {"ja": "ホーム", "zh-Hans": "首页", "zh-Hant": "首頁", "es": "Inicio", "id": "Beranda", "vi": "Trang chủ", "th": "หน้าแรก", "pt": "Início", "fr": "Accueil", "ru": "Главная", "mn": "Нүүр"},
+  "homeMyNews": {"ja": "推しのニュース", "zh-Hans": "我的最爱动态", "zh-Hant": "我的最愛動態", "es": "Noticias de tu favorito", "id": "Kabar favoritmu", "vi": "Tin thần tượng của tôi", "th": "ข่าวคนโปรด", "pt": "Novidades do seu favorito", "fr": "Actus de votre favori", "ru": "Новости кумира", "mn": "Дуртай бүтээгчийн мэдээ"},
+  "homeMore": {"ja": "もっと見る", "zh-Hans": "更多", "zh-Hant": "更多", "es": "Ver más", "id": "Lainnya", "vi": "Xem thêm", "th": "ดูเพิ่ม", "pt": "Ver mais", "fr": "Voir plus", "ru": "Ещё", "mn": "Илүү"},
+  "homeOfficial": {"ja": "公式ニュース", "zh-Hans": "官方动态", "zh-Hant": "官方動態", "es": "Oficial", "id": "Resmi", "vi": "Chính thức", "th": "ข่าวทางการ", "pt": "Oficial", "fr": "Officiel", "ru": "Официально", "mn": "Албан ёсны"},
+  "homeLiveNow": {"ja": "LIVE配信中", "zh-Hans": "LIVE进行中", "zh-Hant": "LIVE進行中", "es": "LIVE ahora", "id": "Sedang LIVE", "vi": "Đang LIVE", "th": "กำลัง LIVE", "pt": "LIVE agora", "fr": "LIVE en cours", "ru": "LIVE сейчас", "mn": "Яг одоо LIVE"},
+  "homeLiveAt": {"ja": "LIVE {0}", "zh-Hans": "LIVE {0}", "zh-Hant": "LIVE {0}", "es": "LIVE {0}", "id": "LIVE {0}", "vi": "LIVE {0}", "th": "LIVE {0}", "pt": "LIVE {0}", "fr": "LIVE {0}", "ru": "LIVE {0}", "mn": "LIVE {0}"},
+  "homeNoNews": {"ja": "新しいニュースはありません", "zh-Hans": "暂无新动态", "zh-Hant": "暫無新動態", "es": "No hay novedades", "id": "Belum ada kabar baru", "vi": "Chưa có tin mới", "th": "ยังไม่มีข่าวใหม่", "pt": "Sem novidades", "fr": "Aucune nouvelle publication", "ru": "Новых публикаций нет", "mn": "Шинэ нийтлэл алга"},
+  "homeChoose": {"ja": "推しを選ぶ", "zh-Hans": "选择我的最爱", "zh-Hant": "選擇我的最愛", "es": "Elegir favorito", "id": "Pilih favorit", "vi": "Chọn thần tượng", "th": "เลือกคนโปรด", "pt": "Escolher favorito", "fr": "Choisir un favori", "ru": "Выбрать кумира", "mn": "Дуртай бүтээгч сонгох"},
+  "homeYourFavorite": {"ja": "あなたの推し", "zh-Hans": "你的最爱", "zh-Hant": "你的最愛", "es": "Tu favorito", "id": "Favoritmu", "vi": "Thần tượng của bạn", "th": "คนโปรดของคุณ", "pt": "Seu favorito", "fr": "Votre favori", "ru": "Ваш кумир", "mn": "Таны дуртай бүтээгч"},
+  "homeFanPage": {"ja": "ファンページを見る", "zh-Hans": "查看粉丝页面", "zh-Hant": "查看粉絲頁面", "es": "Ver página de fans", "id": "Lihat halaman penggemar", "vi": "Xem trang người hâm mộ", "th": "ดูหน้าแฟนคลับ", "pt": "Ver página de fãs", "fr": "Voir la page de fans", "ru": "Посмотреть страницу фанатов", "mn": "Фэн хуудас үзэх"},
+  "homeLoginChoose": {"ja": "ログインして推しを選ぶ", "zh-Hans": "登录后选择最爱", "zh-Hant": "登入後選擇最愛", "es": "Inicia sesión y elige favorito", "id": "Masuk untuk pilih favorit", "vi": "Đăng nhập để chọn thần tượng", "th": "เข้าสู่ระบบเพื่อเลือกคนโปรด", "pt": "Entre para escolher favorito", "fr": "Connectez-vous pour choisir", "ru": "Войдите и выберите кумира", "mn": "Нэвтэрч дуртай бүтээгчээ сонгох"},
+  "homeFans": {"ja": "ファン {0}", "zh-Hans": "粉丝 {0}", "zh-Hant": "粉絲 {0}", "es": "{0} fans", "id": "{0} penggemar", "vi": "{0} người hâm mộ", "th": "แฟน {0}", "pt": "{0} fãs", "fr": "{0} fans", "ru": "{0} фанатов", "mn": "Фэн {0}"}
 } satisfies Record<string, TranslatedMessage>;

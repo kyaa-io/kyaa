@@ -11,8 +11,8 @@ export const messages = {
     "th": "ชุมชนแฟนคลับ",
     "pt": "Comunidade",
     "fr": "Communauté",
-    ru: "Фан-сообщество"
-
+    ru: "Фан-сообщество",
+    "mn": "Фэн нийгэмлэг"
   },
   "mef318d6cd5e2": {
     "ja": "メディア",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "สื่อ",
     "pt": "Mídia",
     "fr": "Médias",
-    ru: "СМИ"
-
+    ru: "СМИ",
+    "mn": "Медиа"
   },
   "mf4c213b8593e": {
     "ja": "ホーム",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "หน้าแรก",
     "pt": "Início",
     "fr": "Accueil",
-    ru: "Главная"
-
+    ru: "Главная",
+    "mn": "Нүүр"
   },
   "m2bc194a0a5a0": {
     "ja": "ファン認証",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "การยืนยันแฟนคลับ",
     "pt": "Verificação de fã",
     "fr": "Vérification de fan",
-    ru: "Проверка фанатов"
-
+    ru: "Проверка фанатов",
+    "mn": "Фэн баталгаажуулалт"
   },
   "m6172ae5badc6": {
     "ja": "抽選",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "จับรางวัล",
     "pt": "Sorteios",
     "fr": "Tirages au sort",
-    ru: "Лотереи"
-
+    ru: "Лотереи",
+    "mn": "Сугалаа"
   },
   "madeb99f7d16f": {
     "ja": "ランキング",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "ลีดเดอร์บอร์ด",
     "pt": "Ranking",
     "fr": "Classement",
-    ru: "Таблица лидеров"
-
+    ru: "Таблица лидеров",
+    "mn": "Эрэмбийн жагсаалт"
   },
   "m912b89a327a1": {
     "ja": "CHZZK",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "CHZZK",
     "pt": "CHZZK",
     "fr": "CHZZK",
-    ru: "CHZZK"
-
+    ru: "CHZZK",
+    "mn": "CHZZK"
   },
   "m58e2f1f8977e": {
     "ja": "クイズに答えてファン認証",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "ยืนยันการเป็นแฟน",
     "pt": "Verificar fandom",
     "fr": "Confirmer mon statut de fan",
-    ru: "Подтвердите принадлежность к фандому."
-
+    ru: "Подтвердите принадлежность к фандому.",
+    "mn": "Фэн болохоо баталгаажуулах"
   },
   "m4ec129dd4b3e": {
     "ja": "ログイン",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "เข้าสู่ระบบ",
     "pt": "Entrar",
     "fr": "Se connecter",
-    ru: "Войти"
-
+    ru: "Войти",
+    "mn": "Нэвтрэх"
   },
   "me1f5c62bd1d6": {
     "ja": "新しいウィンドウ",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "หน้าต่างใหม่",
     "pt": "nova janela",
     "fr": "nouvelle fenêtre",
-    ru: "новое окно"
-
+    ru: "новое окно",
+    "mn": "шинэ цонх"
   },
   "m0f2000ce3e28": {
     "ja": "{0}ファンページのメニュー",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "เมนูหน้าแฟนของ {0}",
     "pt": "Menu da página de fãs de {0}",
     "fr": "Menu de la page de fans de {0}",
-    ru: "Меню фан-страницы {0}"
-
+    ru: "Меню фан-страницы {0}",
+    "mn": "{0}-ийн фэн хуудасны цэс"
   },
   "mfd82d54cca54": {
     "ja": "自分のファン活動",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "กิจกรรมแฟนของฉัน",
     "pt": "Minha atividade de fã",
     "fr": "Mon activité de fan",
-    ru: "Моя фанатская активность"
-
+    ru: "Моя фанатская активность",
+    "mn": "Миний фэн идэвх"
   },
   "mf1295c4df607": {
     "ja": "ファン活動を読み込んでいます。",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "กำลังโหลดกิจกรรมแฟนของคุณ",
     "pt": "Carregando sua atividade de fã.",
     "fr": "Chargement de votre activité de fan.",
-    ru: "Загрузка информации о вашей активности среди фанатов."
-
+    ru: "Загрузка информации о вашей активности среди фанатов.",
+    "mn": "Таны фэн идэвхийг ачаалж байна."
   },
   "m0aea4924b59e": {
     "ja": "ファン活動を読み込めませんでした。",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "ไม่สามารถโหลดกิจกรรมแฟนของคุณได้",
     "pt": "Não foi possível carregar sua atividade de fã.",
     "fr": "Impossible de charger votre activité de fan.",
-    ru: "Не удалось загрузить информацию о вашей активности среди фанатов."
-
+    ru: "Не удалось загрузить информацию о вашей активности среди фанатов.",
+    "mn": "Таны фэн идэвхийг ачаалж чадсангүй."
   },
   "m99f026b1d3a8": {
     "ja": "もう一度試す",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Повторить попытку"
-
+    ru: "Повторить попытку",
+    "mn": "Дахин оролдох"
   },
   "m33aabe47ea2a": {
     "ja": "自分の活動",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "กิจกรรมของฉัน",
     "pt": "Minha atividade",
     "fr": "Mon activité",
-    ru: "Моя деятельность"
-
+    ru: "Моя деятельность",
+    "mn": "Миний идэвх"
   },
   "m50ddf6278ab0": {
     "ja": "{0}まで",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "ถึง {0}",
     "pt": "Até {0}",
     "fr": "Vers {0}",
-    ru: "Кому: {0}"
-
+    ru: "Кому: {0}",
+    "mn": "{0} хүртэл"
   },
   "m630bc8843593": {
     "ja": "ポイント",
@@ -232,8 +232,8 @@ export const messages = {
     "th": " คะแนน",
     "pt": " pontos",
     "fr": " points",
-    ru: " баллы"
-
+    ru: " баллы",
+    "mn": " оноо"
   },
   "m29ba29df317d": {
     "ja": "最高ステージ達成",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "ถึงขั้นสูงสุดแล้ว",
     "pt": "Etapa máxima alcançada",
     "fr": "Palier maximal atteint",
-    ru: "Достигнута высшая ступень."
-
+    ru: "Достигнута высшая ступень.",
+    "mn": "Дээд шатанд хүрсэн"
   },
   "m499225dbee28": {
     "ja": "最高ランク達成",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "ถึงระดับสูงสุดแล้ว",
     "pt": "Nível máximo alcançado",
     "fr": "Niveau maximal atteint",
-    ru: "Достигнут высший уровень"
-
+    ru: "Достигнут высший уровень",
+    "mn": "Дээд зэрэглэлд хүрсэн"
   },
   "mebc103264c9f": {
     "ja": "次のランクまで",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "ถึงระดับถัดไป",
     "pt": "Até o próximo nível",
     "fr": "Vers le niveau suivant",
-    ru: "На следующий уровень"
-
+    ru: "На следующий уровень",
+    "mn": "Дараагийн зэрэглэл хүртэл"
   },
   "m416360f1aadc": {
     "ja": "自分のPassport",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "Passport ของฉัน",
     "pt": "Meu Passport",
     "fr": "Mon Passport",
-    ru: "Мой Passport"
-
+    ru: "Мой Passport",
+    "mn": "Миний паспорт"
   },
   "ma487b133d988": {
     "ja": "ファン認証",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "ยืนยันแฟนตัวจริง",
     "pt": "Verificação de fã verdadeiro",
     "fr": "Vérification de fan",
-    ru: "Проверка фанатов"
-
+    ru: "Проверка фанатов",
+    "mn": "Фэн баталгаажуулалт"
   },
   "m2733b5519c3d": {
     "ja": "認証ミッションを見る",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "ดูภารกิจยืนยัน",
     "pt": "Ver missões de verificação",
     "fr": "Voir les missions de vérification",
-    ru: "Просмотр миссий по проверке"
-
+    ru: "Просмотр миссий по проверке",
+    "mn": "Баталгаажуулах даалгавруудыг үзэх"
   },
   "mdce114bd4ae5": {
     "ja": "自分の認証履歴",
@@ -323,7 +323,7 @@ export const messages = {
     "th": "ประวัติการยืนยันของฉัน",
     "pt": "Minhas verificações",
     "fr": "Mes vérifications",
-    ru: "Мои подтверждения"
-
+    ru: "Мои подтверждения",
+    "mn": "Миний баталгаажуулалтууд"
   },
 } satisfies Record<string, TranslatedMessage>;

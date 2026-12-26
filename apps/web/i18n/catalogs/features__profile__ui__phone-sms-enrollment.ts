@@ -11,8 +11,8 @@ export const messages = {
     "th": "รับ Alimtalk ที่หมายเลขโทรศัพท์ของคุณ",
     "pt": "Receba o Alimtalk no seu número de telefone",
     "fr": "Recevez les notifications Alimtalk sur votre numéro de téléphone",
-    ru: "Подключите Alimtalk по номеру телефона."
-
+    ru: "Подключите Alimtalk по номеру телефона.",
+    "mn": "Утасны дугаараараа Alimtalk авах"
   },
   "mdc0b30d439dc": {
     "ja": "携帯電話番号",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "หมายเลขโทรศัพท์มือถือ",
     "pt": "Número de celular",
     "fr": "Numéro de mobile",
-    ru: "Номер мобильного телефона"
-
+    ru: "Номер мобильного телефона",
+    "mn": "Гар утасны дугаар"
   },
   "m09045fe0d7ee": {
     "ja": "010から始まる韓国の携帯電話番号を入力してください。",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "ป้อนหมายเลขโทรศัพท์มือถือเกาหลีที่ขึ้นต้นด้วย 010",
     "pt": "Insira um número de celular coreano começando com 010.",
     "fr": "Saisissez un numéro de mobile coréen commençant par 010.",
-    ru: "Введите корейский номер мобильного телефона, начинающийся с 010."
-
+    ru: "Введите корейский номер мобильного телефона, начинающийся с 010.",
+    "mn": "010-аар эхэлсэн Солонгосын гар утасны дугаар оруулна уу."
   },
   "m9a02db1c44d6": {
     "ja": "認証コードを送信",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "ส่งรหัสยืนยัน",
     "pt": "Enviar código de verificação",
     "fr": "Envoyer le code de vérification",
-    ru: "Отправить код подтверждения"
-
+    ru: "Отправить код подтверждения",
+    "mn": "Баталгаажуулах код илгээх"
   },
   "m98487d683482": {
     "ja": "SMSで届いた認証コード",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "รหัสที่ได้รับทาง SMS",
     "pt": "Código recebido por SMS",
     "fr": "Code reçu par SMS",
-    ru: "Код получен по SMS"
-
+    ru: "Код получен по SMS",
+    "mn": "SMS-ээр ирсэн код"
   },
   "m96f74d586aa6": {
     "ja": "コードを確認",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "ยืนยันรหัส",
     "pt": "Verificar código",
     "fr": "Vérifier le code",
-    ru: "Проверьте код"
-
+    ru: "Проверьте код",
+    "mn": "Кодыг баталгаажуулах"
   },
   "mdb5562eb11a9": {
     "ja": "再送信",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "ส่งอีกครั้ง",
     "pt": "Enviar novamente",
     "fr": "Renvoyer",
-    ru: "Отправить снова"
-
+    ru: "Отправить снова",
+    "mn": "Дахин илгээх"
   },
   "mca8f2174dc35": {
     "ja": "LIVEの予約や開始などのサービス通知をこの番号で受け取ることに同意します。",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "ฉันยินยอมรับการแจ้งเตือนบริการ รวมถึงการจองและการเตือน LIVE ที่หมายเลขนี้",
     "pt": "Concordo em receber neste número notificações do serviço, incluindo reservas e lembretes de LIVE.",
     "fr": "J’accepte de recevoir à ce numéro les notifications du service, notamment les réservations et rappels de LIVE.",
-    ru: "Я согласен получать служебные уведомления, включая бронирования и напоминания по номеру LIVE, на этот номер."
-
+    ru: "Я согласен получать служебные уведомления, включая бронирования и напоминания по номеру LIVE, на этот номер.",
+    "mn": "LIVE захиалга, сануулга зэрэг үйлчилгээний мэдэгдлийг энэ дугаарт хүлээн авахыг зөвшөөрч байна."
   },
   "m2878eb229efb": {
     "ja": "この番号でAlimtalkに登録",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "ลงทะเบียนรับ Alimtalk",
     "pt": "Cadastrar no Alimtalk",
     "fr": "S’inscrire aux notifications Alimtalk",
-    ru: "Зарегистрируйтесь на Alimtalk"
-
+    ru: "Зарегистрируйтесь на Alimtalk",
+    "mn": "Alimtalk-д бүртгүүлэх"
   },
   "m079ecdfca1a8": {
     "ja": "番号を変更",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "เปลี่ยนหมายเลข",
     "pt": "Alterar número",
     "fr": "Changer de numéro",
-    ru: "Изменить номер"
-
+    ru: "Изменить номер",
+    "mn": "Дугаар солих"
   },
   "ma349ef0d6294": {
     "ja": "処理中…",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "กำลังดำเนินการ…",
     "pt": "Processando…",
     "fr": "Traitement en cours…",
-    ru: "Обработка…"
-
+    ru: "Обработка…",
+    "mn": "Боловсруулж байна…"
   },
   "me04fc8b3eafc": {
     "ja": "携帯電話番号を確認しました。",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "ยืนยันหมายเลขโทรศัพท์ของคุณแล้ว",
     "pt": "Seu número de telefone foi verificado.",
     "fr": "Votre numéro de téléphone est vérifié.",
-    ru: "Ваш номер телефона подтвержден."
-
+    ru: "Ваш номер телефона подтвержден.",
+    "mn": "Таны утасны дугаар баталгаажлаа."
   },
   "md45121e45a25": {
     "ja": "Alimtalkの受信番号を登録しました。",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "ลงทะเบียนหมายเลข Alimtalk ของคุณแล้ว",
     "pt": "Seu número do Alimtalk foi cadastrado.",
     "fr": "Votre numéro Alimtalk est enregistré.",
-    ru: "Ваш номер Alimatalk зарегистрирован."
-
+    ru: "Ваш номер Alimatalk зарегистрирован.",
+    "mn": "Таны Alimtalk дугаар бүртгэгдлээ."
   },
   "m471567e3646d": {
     "ja": "認証コードの有効期限が切れました。新しいコードを取得してください。",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "รหัสหมดอายุแล้ว โปรดขอรหัสใหม่",
     "pt": "O código expirou. Solicite um novo código.",
     "fr": "Le code a expiré. Demandez-en un nouveau.",
-    ru: "Срок действия кода истек. Запросите новый код."
-
+    ru: "Срок действия кода истек. Запросите новый код.",
+    "mn": "Кодын хугацаа дууссан. Шинэ код авна уу."
   },
   "m35e0d67a1a6e": {
     "ja": "SMSの送信受付を確認できませんでした。メッセージが届いている場合は、記載されたコードを入力してください。",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "ไม่สามารถยืนยันการส่ง SMS ได้ หากได้รับข้อความแล้ว โปรดป้อนรหัสในข้อความ",
     "pt": "Não foi possível confirmar o envio do SMS. Se a mensagem chegou, insira o código recebido.",
     "fr": "Impossible de confirmer l’envoi du SMS. Si vous avez reçu le message, saisissez son code.",
-    ru: "Мы не смогли подтвердить отправку SMS-сообщения. Если сообщение пришло, введите его код."
-
+    ru: "Мы не смогли подтвердить отправку SMS-сообщения. Если сообщение пришло, введите его код.",
+    "mn": "SMS илгээсэн эсэхийг баталгаажуулж чадсангүй. Мессеж ирсэн бол кодыг оруулна уу."
   },
   "m0ca345ac97d8": {
     "ja": "認証SMSを送信できませんでした。しばらくしてから再送信してください。",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "ไม่สามารถส่ง SMS ได้ โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Não foi possível enviar o SMS. Tente novamente em instantes.",
     "fr": "Impossible d’envoyer le SMS. Réessayez dans quelques instants.",
-    ru: "SMS-сообщение не удалось отправить. Пожалуйста, попробуйте позже."
-
+    ru: "SMS-сообщение не удалось отправить. Пожалуйста, попробуйте позже.",
+    "mn": "SMS илгээж чадсангүй. Түр хүлээгээд дахин оролдоно уу."
   },
   "m6eaa47686f7b": {
     "ja": "携帯電話番号または認証コードを確認してください。",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "ตรวจสอบหมายเลขโทรศัพท์มือถือหรือรหัสยืนยัน",
     "pt": "Confira o número de celular ou o código de verificação.",
     "fr": "Vérifiez le numéro de mobile ou le code de vérification.",
-    ru: "Проверьте номер мобильного телефона или код подтверждения."
-
+    ru: "Проверьте номер мобильного телефона или код подтверждения.",
+    "mn": "Гар утасны дугаар эсвэл баталгаажуулах кодыг шалгана уу."
   },
   "m2f09b68251a6": {
     "ja": "認証コードが一致しません。確認してもう一度お試しください。",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "รหัสไม่ตรงกัน โปรดตรวจสอบแล้วลองอีกครั้ง",
     "pt": "O código não corresponde. Confira e tente novamente.",
     "fr": "Le code ne correspond pas. Vérifiez-le et réessayez.",
-    ru: "Код не совпадает. Пожалуйста, проверьте его и попробуйте снова."
-
+    ru: "Код не совпадает. Пожалуйста, проверьте его и попробуйте снова.",
+    "mn": "Код таарахгүй байна. Шалгаад дахин оролдоно уу."
   },
   "m70007ebc8ee1": {
     "ja": "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "มีคำขอมากเกินไป โปรดลองอีกครั้งภายหลัง",
     "pt": "Muitas solicitações. Tente novamente mais tarde.",
     "fr": "Trop de demandes. Réessayez plus tard.",
-    ru: "Слишком много запросов. Пожалуйста, попробуйте позже."
-
+    ru: "Слишком много запросов. Пожалуйста, попробуйте позже.",
+    "mn": "Хэт олон хүсэлт илгээсэн. Дараа дахин оролдоно уу."
   },
   "md952e0f62192": {
     "ja": "誤ったコードの入力回数が上限を超えました。新しいコードを取得してください。",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "ป้อนรหัสผิดหลายครั้งเกินไป โปรดขอรหัสใหม่",
     "pt": "Muitos códigos incorretos. Solicite um novo código.",
     "fr": "Trop de codes incorrects. Demandez un nouveau code.",
-    ru: "Слишком много неверных кодов. Запросите новый код."
-
+    ru: "Слишком много неверных кодов. Запросите новый код.",
+    "mn": "Буруу код хэт олон удаа орууллаа. Шинэ код авна уу."
   },
   "mb2ed59859f33": {
     "ja": "リクエストを完了できませんでした。もう一度お試しください。",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "ไม่สามารถดำเนินการตามคำขอให้เสร็จสิ้น โปรดลองอีกครั้ง",
     "pt": "Não foi possível concluir a solicitação. Tente novamente.",
     "fr": "Impossible de terminer la demande. Réessayez.",
-    ru: "Запрос не удалось выполнить. Пожалуйста, попробуйте еще раз."
-
+    ru: "Запрос не удалось выполнить. Пожалуйста, попробуйте еще раз.",
+    "mn": "Хүсэлтийг дуусгаж чадсангүй. Дахин оролдоно уу."
   },
   "m6755da0d31cc": {
     "ja": "残り時間",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "เวลาที่เหลือ",
     "pt": "Tempo restante",
     "fr": "Temps restant",
-    ru: "Осталось времени"
-
+    ru: "Осталось времени",
+    "mn": "Үлдсэн хугацаа"
   },
   "mb3fb25ad1a37": {
     "ja": "秒後に再送信できます",
@@ -297,8 +297,8 @@ export const messages = {
     "th": " วินาทีก่อนจะส่งใหม่ได้",
     "pt": " s até poder reenviar",
     "fr": " s avant de pouvoir renvoyer",
-    ru: "до тех пор, пока вы не сможете отправить повторно."
-
+    ru: "до тех пор, пока вы не сможете отправить повторно.",
+    "mn": "секундийн дараа дахин илгээж болно"
   },
   "m1bfcc75069be": {
     "ja": "登録すると、現在のAlimtalk受信番号が変更されます。",
@@ -310,7 +310,7 @@ export const messages = {
     "th": "การลงทะเบียนนี้จะแทนที่หมายเลข Alimtalk เดิมของคุณ",
     "pt": "O cadastro substitui seu número atual do Alimtalk.",
     "fr": "Cet enregistrement remplace votre numéro Alimtalk actuel.",
-    ru: "Регистрация заменяет ваш существующий номер Alimtalk."
-
+    ru: "Регистрация заменяет ваш существующий номер Alimtalk.",
+    "mn": "Бүртгүүлснээр таны одоогийн Alimtalk дугаар солигдоно."
   }
 } satisfies Record<string, TranslatedMessage>;

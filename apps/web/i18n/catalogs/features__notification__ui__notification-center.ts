@@ -11,8 +11,8 @@ export const messages = {
     "th": "การแจ้งเตือน",
     "pt": "Notificações",
     "fr": "Notifications",
-    ru: "Уведомления"
-
+    ru: "Уведомления",
+    "mn": "Мэдэгдэл"
   },
   "mafbd37836ffe": {
     "ja": "すべて既読にする",
@@ -24,8 +24,8 @@ export const messages = {
     "th": "ทำเครื่องหมายทั้งหมดว่าอ่านแล้ว",
     "pt": "Marcar tudo como lido",
     "fr": "Tout marquer comme lu",
-    ru: "Отметьте все как прочитанное"
-
+    ru: "Отметьте все как прочитанное",
+    "mn": "Бүгдийг уншсан болгох"
   },
   "m34565e48b2b1": {
     "ja": "すべて既読にしています…",
@@ -37,8 +37,8 @@ export const messages = {
     "th": "กำลังทำเครื่องหมายทั้งหมดว่าอ่านแล้ว…",
     "pt": "Marcando tudo como lido…",
     "fr": "Tout marquer comme lu…",
-    ru: "Отмечаю все как прочитанное…"
-
+    ru: "Отмечаю все как прочитанное…",
+    "mn": "Бүгдийг уншсан болгож байна…"
   },
   "maafa0b4fa930": {
     "ja": "通知はまだありません。",
@@ -50,8 +50,8 @@ export const messages = {
     "th": "ยังไม่มีการแจ้งเตือน",
     "pt": "Ainda não há notificações.",
     "fr": "Aucune notification pour le moment.",
-    ru: "Уведомлений пока нет."
-
+    ru: "Уведомлений пока нет.",
+    "mn": "Мэдэгдэл хараахан алга."
   },
   "mb74b6fc18430": {
     "ja": "今日",
@@ -63,8 +63,8 @@ export const messages = {
     "th": "วันนี้",
     "pt": "Hoje",
     "fr": "Aujourd’hui",
-    ru: "Сегодня"
-
+    ru: "Сегодня",
+    "mn": "Өнөөдөр"
   },
   "m96f267992aca": {
     "ja": "以前の通知",
@@ -76,8 +76,8 @@ export const messages = {
     "th": "การแจ้งเตือนก่อนหน้า",
     "pt": "Notificações anteriores",
     "fr": "Notifications précédentes",
-    ru: "Предыдущие уведомления"
-
+    ru: "Предыдущие уведомления",
+    "mn": "Өмнөх мэдэгдлүүд"
   },
   "m151f36b9f2ce": {
     "ja": "ブラウザ通知を有効にする",
@@ -89,8 +89,8 @@ export const messages = {
     "th": "เปิดการแจ้งเตือนเบราว์เซอร์",
     "pt": "Ativar notificações do navegador",
     "fr": "Activer les notifications du navigateur",
-    ru: "Включить уведомления в браузере"
-
+    ru: "Включить уведомления в браузере",
+    "mn": "Хөтчийн мэдэгдлийг идэвхжүүлэх"
   },
   "m1104d490cfc4": {
     "ja": "通知を有効にしています…",
@@ -102,8 +102,8 @@ export const messages = {
     "th": "กำลังเปิดการแจ้งเตือน…",
     "pt": "Ativando notificações…",
     "fr": "Activation des notifications…",
-    ru: "Включение уведомлений…"
-
+    ru: "Включение уведомлений…",
+    "mn": "Мэдэгдлийг идэвхжүүлж байна…"
   },
   "md7bd4e99fe18": {
     "ja": "オン",
@@ -115,8 +115,8 @@ export const messages = {
     "th": "เปิด",
     "pt": "Ativadas",
     "fr": "Activées",
-    ru: "На"
-
+    ru: "На",
+    "mn": "Асаалттай"
   },
   "meab304c085e0": {
     "ja": "予約後にこのボタンを選択したときだけ、許可を求めます。",
@@ -128,8 +128,8 @@ export const messages = {
     "th": "เราจะขอสิทธิ์หลังการจองเมื่อคุณเลือกปุ่มนี้เท่านั้น",
     "pt": "Só solicitamos permissão após uma reserva, quando você seleciona este botão.",
     "fr": "Nous demandons l’autorisation uniquement après une réservation, lorsque vous sélectionnez ce bouton.",
-    ru: "Мы запрашиваем разрешение только после бронирования, когда вы нажимаете эту кнопку."
-
+    ru: "Мы запрашиваем разрешение только после бронирования, когда вы нажимаете эту кнопку.",
+    "mn": "Захиалгын дараа, та энэ товчийг сонгох үед л бид зөвшөөрөл асууна."
   },
   "m9ca4125ddd98": {
     "ja": "ブラウザ通知はオンです。",
@@ -141,8 +141,8 @@ export const messages = {
     "th": "เปิดการแจ้งเตือนเบราว์เซอร์แล้ว",
     "pt": "As notificações do navegador estão ativadas.",
     "fr": "Les notifications du navigateur sont activées.",
-    ru: "Уведомления браузера включены."
-
+    ru: "Уведомления браузера включены.",
+    "mn": "Хөтчийн мэдэгдэл асаалттай байна."
   },
   "m29358063ccfb": {
     "ja": "ブラウザの設定で通知を許可してください。",
@@ -154,8 +154,8 @@ export const messages = {
     "th": "อนุญาตการแจ้งเตือนในการตั้งค่าเบราว์เซอร์",
     "pt": "Permita notificações nas configurações do navegador.",
     "fr": "Autorisez les notifications dans les paramètres du navigateur.",
-    ru: "Разрешите уведомления в настройках вашего браузера."
-
+    ru: "Разрешите уведомления в настройках вашего браузера.",
+    "mn": "Хөтчийнхөө тохиргооноос мэдэгдлийг зөвшөөрнө үү."
   },
   "m56f488cb0908": {
     "ja": "このブラウザはプッシュ通知に対応していません。",
@@ -167,8 +167,8 @@ export const messages = {
     "th": "เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือนแบบพุช",
     "pt": "Este navegador não é compatível com notificações push.",
     "fr": "Ce navigateur ne prend pas en charge les notifications push.",
-    ru: "Этот браузер не поддерживает push-уведомления."
-
+    ru: "Этот браузер не поддерживает push-уведомления.",
+    "mn": "Энэ хөтөч push мэдэгдлийг дэмждэггүй."
   },
   "mede544d7b169": {
     "ja": "通知設定を保存できませんでした。",
@@ -180,8 +180,8 @@ export const messages = {
     "th": "บันทึกการตั้งค่าการแจ้งเตือนไม่ได้",
     "pt": "Não foi possível salvar suas configurações de notificação.",
     "fr": "Impossible d’enregistrer vos paramètres de notification.",
-    ru: "Нам не удалось сохранить ваши настройки уведомлений."
-
+    ru: "Нам не удалось сохранить ваши настройки уведомлений.",
+    "mn": "Таны мэдэгдлийн тохиргоог хадгалж чадсангүй."
   },
   "m41d314b7affd": {
     "ja": "すべての通知を既読にできませんでした。もう一度お試しください。",
@@ -193,8 +193,8 @@ export const messages = {
     "th": "ทำเครื่องหมายการแจ้งเตือนทั้งหมดว่าอ่านแล้วไม่ได้ โปรดลองอีกครั้ง",
     "pt": "Não foi possível marcar todas as notificações como lidas. Tente novamente.",
     "fr": "Impossible de marquer toutes les notifications comme lues. Réessayez.",
-    ru: "Нам не удалось отметить все уведомления как прочитанные. Пожалуйста, попробуйте еще раз."
-
+    ru: "Нам не удалось отметить все уведомления как прочитанные. Пожалуйста, попробуйте еще раз.",
+    "mn": "Бүх мэдэгдлийг уншсан болгож чадсангүй. Дахин оролдоно уу."
   },
   "m765c2ab5d16d": {
     "ja": "通知を見るにはログインしてください。",
@@ -206,8 +206,8 @@ export const messages = {
     "th": "เข้าสู่ระบบเพื่อดูการแจ้งเตือน",
     "pt": "Entre para ver as notificações.",
     "fr": "Connectez-vous pour voir les notifications.",
-    ru: "Войдите в систему, чтобы просматривать уведомления."
-
+    ru: "Войдите в систему, чтобы просматривать уведомления.",
+    "mn": "Мэдэгдлийг харахын тулд нэвтэрнэ үү."
   },
   "m2615b4ad9ca5": {
     "ja": "Googleで続ける",
@@ -219,8 +219,8 @@ export const messages = {
     "th": "ดำเนินการต่อด้วย Google",
     "pt": "Continuar com o Google",
     "fr": "Continuer avec Google",
-    ru: "Продолжить Google"
-
+    ru: "Продолжить Google",
+    "mn": "Google-ээр үргэлжлүүлэх"
   },
   "m350d86b1a577": {
     "ja": "もう一度試す",
@@ -232,8 +232,8 @@ export const messages = {
     "th": "ลองอีกครั้ง",
     "pt": "Tentar novamente",
     "fr": "Réessayer",
-    ru: "Попробуйте еще раз"
-
+    ru: "Попробуйте еще раз",
+    "mn": "Дахин оролдох"
   },
   "m5c06daa850a1": {
     "ja": "通知を読み込み中です。",
@@ -245,8 +245,8 @@ export const messages = {
     "th": "กำลังโหลดการแจ้งเตือน",
     "pt": "Carregando notificações.",
     "fr": "Chargement des notifications.",
-    ru: "Загрузка уведомлений."
-
+    ru: "Загрузка уведомлений.",
+    "mn": "Мэдэгдлийг ачаалж байна."
   },
   "md8e8eebe2936": {
     "ja": "通知を読み込めませんでした。",
@@ -258,8 +258,8 @@ export const messages = {
     "th": "โหลดการแจ้งเตือนไม่ได้",
     "pt": "Não foi possível carregar as notificações.",
     "fr": "Impossible de charger les notifications.",
-    ru: "Нам не удалось загрузить уведомления."
-
+    ru: "Нам не удалось загрузить уведомления.",
+    "mn": "Мэдэгдлийг ачаалж чадсангүй."
   },
   "mb0cd1fafd814": {
     "ja": "接続を確認して、もう一度お試しください。",
@@ -271,8 +271,8 @@ export const messages = {
     "th": "ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "pt": "Confira sua conexão e tente novamente.",
     "fr": "Vérifiez votre connexion et réessayez.",
-    ru: "Проверьте подключение и попробуйте снова."
-
+    ru: "Проверьте подключение и попробуйте снова.",
+    "mn": "Холболтоо шалгаад дахин оролдоно уу."
   },
   "m4841af4dca97": {
     "ja": "今後のLIVEを見る",
@@ -284,8 +284,8 @@ export const messages = {
     "th": "ดู LIVE ที่กำลังจะมาถึง",
     "pt": "Ver próximas LIVE",
     "fr": "Voir les prochains LIVE",
-    ru: "Посмотреть предстоящие LIVE"
-
+    ru: "Посмотреть предстоящие LIVE",
+    "mn": "Удахгүй болох LIVE-ийг үзэх"
   },
   "mae16c506a010": {
     "ja": "通知設定を開く",
@@ -297,8 +297,8 @@ export const messages = {
     "th": "เปิดการตั้งค่าการแจ้งเตือน",
     "pt": "Abrir configurações de notificação",
     "fr": "Ouvrir les paramètres de notification",
-    ru: "Откройте настройки уведомлений"
-
+    ru: "Откройте настройки уведомлений",
+    "mn": "Мэдэгдлийн тохиргоог нээх"
   },
   "mcac3b1390d50": {
     "ja": "既読",
@@ -310,8 +310,8 @@ export const messages = {
     "th": "อ่านแล้ว",
     "pt": "Lida",
     "fr": "Lue",
-    ru: "Читать"
-
+    ru: "Читать",
+    "mn": "Уншсан"
   },
   "mc77726e05eaf": {
     "ja": "未読",
@@ -323,8 +323,8 @@ export const messages = {
     "th": "ยังไม่ได้อ่าน",
     "pt": "Não lida",
     "fr": "Non lue",
-    ru: "Непрочитано"
-
+    ru: "Непрочитано",
+    "mn": "Уншаагүй"
   },
   "m5471bf002659": {
     "ja": "既読の通知",
@@ -336,8 +336,8 @@ export const messages = {
     "th": "การแจ้งเตือนที่อ่านแล้ว",
     "pt": "Notificação lida",
     "fr": "Notification lue",
-    ru: "Прочитайте уведомление"
-
+    ru: "Прочитайте уведомление",
+    "mn": "Уншсан мэдэгдэл"
   },
   "m8600684fcd79": {
     "ja": "未読の通知",
@@ -349,8 +349,8 @@ export const messages = {
     "th": "การแจ้งเตือนที่ยังไม่ได้อ่าน",
     "pt": "Notificação não lida",
     "fr": "Notification non lue",
-    ru: "Непрочитанное уведомление"
-
+    ru: "Непрочитанное уведомление",
+    "mn": "Уншаагүй мэдэгдэл"
   },
   "m4633173083a2": {
     "ja": "通知の概要",
@@ -362,8 +362,8 @@ export const messages = {
     "th": "สรุปการแจ้งเตือน",
     "pt": "Resumo da notificação",
     "fr": "Résumé de la notification",
-    ru: "Краткое изложение уведомления"
-
+    ru: "Краткое изложение уведомления",
+    "mn": "Мэдэгдлийн хураангуй"
   },
   "m2bf19d8e6d6f": {
     "ja": "未読の通知",
@@ -375,8 +375,8 @@ export const messages = {
     "th": "การแจ้งเตือนที่ยังไม่ได้อ่าน",
     "pt": "Notificações não lidas",
     "fr": "Notifications non lues",
-    ru: "Непрочитанные уведомления"
-
+    ru: "Непрочитанные уведомления",
+    "mn": "Уншаагүй мэдэгдлүүд"
   },
   "mdbf91260c2e9": {
     "ja": "ブラウザ通知",
@@ -388,8 +388,8 @@ export const messages = {
     "th": "การแจ้งเตือนของเบราว์เซอร์",
     "pt": "Notificações do navegador",
     "fr": "Notifications du navigateur",
-    ru: "Уведомления браузера"
-
+    ru: "Уведомления браузера",
+    "mn": "Хөтчийн мэдэгдэл"
   },
   "medcfd408c0b8": {
     "ja": "操作が必要です",
@@ -401,8 +401,8 @@ export const messages = {
     "th": "ต้องดำเนินการ",
     "pt": "Ação necessária",
     "fr": "Action requise",
-    ru: "Необходимы действия"
-
+    ru: "Необходимы действия",
+    "mn": "Үйлдэл шаардлагатай"
   },
   "m7c3fdceca820": {
     "ja": "既読にできませんでした。もう一度試すか、通知先へ移動できます。",
@@ -414,8 +414,8 @@ export const messages = {
     "th": "ไม่สามารถทำเครื่องหมายว่าอ่านแล้วได้ ลองอีกครั้งหรือไปยังการแจ้งเตือน",
     "pt": "Não foi possível marcar esta notificação como lida. Tente novamente ou continue para a notificação.",
     "fr": "Impossible de marquer cette notification comme lue. Réessayez ou ouvrez directement la notification.",
-    ru: "Нам не удалось пометить это уведомление как прочитанное. Попробуйте еще раз или перейдите к следующему уведомлению."
-
+    ru: "Нам не удалось пометить это уведомление как прочитанное. Попробуйте еще раз или перейдите к следующему уведомлению.",
+    "mn": "Энэ мэдэгдлийг уншсан болгож чадсангүй. Дахин оролдох эсвэл мэдэгдэл рүү үргэлжлүүлнэ үү."
   },
   "m333948906d83": {
     "ja": "通知先へ移動",
@@ -427,7 +427,7 @@ export const messages = {
     "th": "ไปยังการแจ้งเตือน",
     "pt": "Continuar para a notificação",
     "fr": "Ouvrir la notification",
-    ru: "Продолжить уведомление"
-
+    ru: "Продолжить уведомление",
+    "mn": "Мэдэгдэл рүү үргэлжлүүлэх"
   }
 } satisfies Record<string, TranslatedMessage>;

@@ -92,6 +92,7 @@ export function ShareProofDialog({ slug, locale, onClose }: { slug: string; loca
   return <FanDialog open onOpenChange={value => { if (!value) onClose(); }} responsive size="md" title={c.title} closeLabel={c.close}
     primary={!ready ? undefined : authenticated ? { label: c.submit, onClick: () => void submit(), loading: busy } : { label: c.login, onClick: () => untypedRouter(router).push(fanLoginHref(locale, returnTo) as Route) }} secondary={{ label: c.close, onClick: onClose }}>
     <div className={styles.body} data-share-proof="">
+      <FanAction className={styles.postLink} variant="text" size="sm" href={`/c/${slug}/proofs?type=sns_post&locale=${locale}`}>{c.postLink}</FanAction>
       <section className={styles.step}>
         <p className={styles.stepTitle}>{c.step1}</p>
         <FanAction variant="secondary" size="sm" onClick={() => void shareLink()} loading={linkBusy} disabled={!authenticated}>{c.shareLink}</FanAction>

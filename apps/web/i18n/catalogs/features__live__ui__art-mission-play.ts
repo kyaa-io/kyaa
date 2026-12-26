@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "ข้ามไปยังเนื้อหา",
     "pt": "Ir para o conteúdo",
     "fr": "Aller au contenu",
-    ru: "Перейти к содержимому"
-
+    ru: "Перейти к содержимому",
+    "mn": "Агуулга руу шилжих"
   },
   "m08c972936ab4": {
     "ja": "LIVEに戻る",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "กลับไปที่ LIVE",
     "pt": "Voltar à LIVE",
     "fr": "Retour au LIVE",
-    ru: "Назад к LIVE"
-
+    ru: "Назад к LIVE",
+    "mn": "LIVE рүү буцах"
   },
   "m3b3b6b0907c4": {
     "ja": "あなたの選択",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "สิ่งที่คุณเลือก",
     "pt": "Sua escolha",
     "fr": "Votre choix",
-    ru: "Ваш выбор"
-
+    ru: "Ваш выбор",
+    "mn": "Таны сонголт"
   },
   "m0d112151f2c7": {
     "ja": "ディテールクイズ",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "แบบทดสอบรายละเอียด",
     "pt": "Questionário de detalhes",
     "fr": "Quiz d’observation",
-    ru: "Подробный тест"
-
+    ru: "Подробный тест",
+    "mn": "Нарийн квиз"
   },
   "m99a9e3f19eb0": {
     "ja": "参加するには、ファン認証でPassportを作成してください。",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "สร้าง Passport ผ่านการยืนยันแฟนคลับเพื่อเข้าร่วม",
     "pt": "Crie seu Passport por meio da verificação de fã para participar.",
     "fr": "Créez votre Passport grâce à la vérification de fan pour participer.",
-    ru: "Создайте свой Passport, пройдя проверку фаната, чтобы присоединиться."
-
+    ru: "Создайте свой Passport, пройдя проверку фаната, чтобы присоединиться.",
+    "mn": "Оролцохын тулд фэн баталгаажуулалтаар паспорт үүсгээрэй."
   },
   "m37d0e5deb221": {
     "ja": "参加前にLIVEへ出席してください。",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "เช็กอินเข้า LIVE ก่อนเข้าร่วม",
     "pt": "Faça check-in na LIVE antes de participar.",
     "fr": "Confirmez votre présence au LIVE avant de participer.",
-    ru: "Перед регистрацией зарегистрируйтесь в системе LIVE."
-
+    ru: "Перед регистрацией зарегистрируйтесь в системе LIVE.",
+    "mn": "Оролцохоосоо өмнө LIVE-д бүртгүүлнэ үү."
   },
   "m6a12791f678a": {
     "ja": "アカウントを準備中です。しばらくしてからもう一度お試しください。",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "บัญชีของคุณกำลังเตรียมพร้อม โปรดลองอีกครั้งในอีกสักครู่",
     "pt": "Sua conta está sendo preparada. Tente novamente em instantes.",
     "fr": "Votre compte est en préparation. Réessayez dans quelques instants.",
-    ru: "Ваш аккаунт находится в процессе подготовки. Пожалуйста, попробуйте еще раз чуть позже."
-
+    ru: "Ваш аккаунт находится в процессе подготовки. Пожалуйста, попробуйте еще раз чуть позже.",
+    "mn": "Таны бүртгэл бэлдэж байна. Түр хүлээгээд дахин оролдоно уу."
   },
   "mf1a1def43f0c": {
     "ja": "このミッションの受付は終了しました。",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "ภารกิจนี้ปิดรับแล้ว",
     "pt": "Esta missão não está mais aberta.",
     "fr": "Cette mission n’est plus ouverte.",
-    ru: "Данная миссия больше не открыта."
-
+    ru: "Данная миссия больше не открыта.",
+    "mn": "Энэ даалгавар одоо нээлттэй биш байна."
   },
   "mb9de9991981d": {
     "ja": "このミッションは完了済みです。更新すると参加記録を確認できます。",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "ภารกิจนี้เสร็จสมบูรณ์แล้ว รีเฟรชเพื่อดูบันทึกการเข้าร่วมของคุณ",
     "pt": "Esta missão já foi concluída. Atualize para ver seu registro de participação.",
     "fr": "Cette mission est déjà terminée. Actualisez pour voir votre participation.",
-    ru: "Эта миссия уже выполнена. Обновите страницу, чтобы увидеть свою историю участия."
-
+    ru: "Эта миссия уже выполнена. Обновите страницу, чтобы увидеть свою историю участия.",
+    "mn": "Энэ даалгавар аль хэдийн дууссан. Оролцооны бүртгэлээ харахын тулд шинэчилнэ үү."
   },
   "m200f105b17ed": {
     "ja": "ミッションを完了できませんでした。回答はここに保存されています。もう一度お試しください。",
@@ -129,8 +129,8 @@ const messagesSource = {
     "th": "ทำภารกิจให้เสร็จไม่ได้ คำตอบของคุณยังบันทึกอยู่ที่นี่ โปรดลองอีกครั้ง",
     "pt": "Não foi possível concluir a missão. Sua resposta está salva aqui. Tente novamente.",
     "fr": "Impossible de terminer la mission. Votre réponse reste enregistrée ici. Réessayez.",
-    ru: "Нам не удалось выполнить задание. Ваш ответ сохранен здесь. Пожалуйста, попробуйте еще раз."
-
+    ru: "Нам не удалось выполнить задание. Ваш ответ сохранен здесь. Пожалуйста, попробуйте еще раз.",
+    "mn": "Даалгаврыг дуусгаж чадсангүй. Таны хариулт энд хадгалагдсан. Дахин оролдоно уу."
   },
   "m54078a49fc9e": {
     "ja": "正解です！スタンプを記録しました。",
@@ -142,8 +142,8 @@ const messagesSource = {
     "th": "ถูกต้อง! ตราประทับ ของคุณได้รับการบันทึกแล้ว",
     "pt": "Correto! Seu carimbo foi registrado.",
     "fr": "Bonne réponse ! Votre tampon est enregistré.",
-    ru: "Верно! Ваш Stamp записан."
-
+    ru: "Верно! Ваш Stamp записан.",
+    "mn": "Зөв байна! Таны тамга бүртгэгдлээ."
   },
   "m99d80911332b": {
     "ja": "正解ではありませんが、ミッションは完了しました。",
@@ -155,8 +155,8 @@ const messagesSource = {
     "th": "คำตอบไม่ถูกต้อง แต่ภารกิจของคุณเสร็จสมบูรณ์แล้ว",
     "pt": "A resposta não está correta, mas sua missão foi concluída.",
     "fr": "Ce n’est pas la bonne réponse, mais votre mission est terminée.",
-    ru: "Это не совсем правильный ответ, но ваша миссия выполнена."
-
+    ru: "Это не совсем правильный ответ, но ваша миссия выполнена.",
+    "mn": "Зөв хариулт биш байсан ч таны даалгавар дууслаа."
   },
   "m91bc1fc2355c": {
     "ja": "選択内容とスタンプを記録しました。",
@@ -168,8 +168,8 @@ const messagesSource = {
     "th": "สิ่งที่คุณเลือกและ ตราประทับ ได้รับการบันทึกแล้ว",
     "pt": "Sua escolha e seu carimbo foram registrados.",
     "fr": "Votre choix et votre tampon sont enregistrés.",
-    ru: "Ваш выбор и Stamp записаны."
-
+    ru: "Ваш выбор и Stamp записаны.",
+    "mn": "Таны сонголт болон тамга бүртгэгдлээ."
   },
   "m9d161f6f675b": {
     "ja": "このミッションは完了済みです。Passportで記録を確認してください。",
@@ -181,8 +181,8 @@ const messagesSource = {
     "th": "คุณทำภารกิจเหล่านี้เสร็จแล้ว ดูบันทึกได้ใน Passports ของคุณ",
     "pt": "Você já concluiu estas missões. Veja seu registro em seus Passports.",
     "fr": "Vous avez déjà terminé ces missions. Retrouvez votre participation dans vos Passports.",
-    ru: "Вы уже выполнили эти задания. Посмотреть свой результат можно в Паспорте."
-
+    ru: "Вы уже выполнили эти задания. Посмотреть свой результат можно в Паспорте.",
+    "mn": "Та эдгээр даалгаврыг аль хэдийн дуусгасан. Бүртгэлээ паспортоосоо харна уу."
   },
   "m5b43318c4b9a": {
     "ja": "マイセレクト",
@@ -194,8 +194,8 @@ const messagesSource = {
     "th": "ผลงานที่ฉันเลือก",
     "pt": "MINHA ESCOLHA",
     "fr": "MON CHOIX",
-    ru: "МОЙ ВЫБОР"
-
+    ru: "МОЙ ВЫБОР",
+    "mn": "МИНИЙ СОНГОЛТ"
   },
   "mf7eac854df8e": {
     "ja": "Elina × Banksy",
@@ -207,8 +207,8 @@ const messagesSource = {
     "th": "Elina × Banksy",
     "pt": "Elina × Banksy",
     "fr": "Elina × Banksy",
-    ru: "Элина × Бэнкси"
-
+    ru: "Элина × Бэнкси",
+    "mn": "Elina × Banksy"
   },
   "md0d8019e4800": {
     "ja": "完了",
@@ -220,8 +220,8 @@ const messagesSource = {
     "th": "เสร็จสมบูรณ์",
     "pt": "CONCLUÍDA",
     "fr": "TERMINÉ",
-    ru: "ЗАВЕРШЕНО"
-
+    ru: "ЗАВЕРШЕНО",
+    "mn": "ДУУССАН"
   },
   "m64265bca10e8": {
     "ja": "このミッションの報酬",
@@ -233,8 +233,8 @@ const messagesSource = {
     "th": "รางวัลจากภารกิจนี้",
     "pt": "Recompensas desta missão",
     "fr": "Récompenses de cette mission",
-    ru: "Награды за эту миссию"
-
+    ru: "Награды за эту миссию",
+    "mn": "Энэ даалгаврын урамшуулал"
   },
   "m33b6e0464945": {
     "ja": "このクイズへの参加で記録されました",
@@ -246,8 +246,8 @@ const messagesSource = {
     "th": "บันทึกจากแบบทดสอบนี้แล้ว",
     "pt": "Registrado por este questionário",
     "fr": "Enregistré pour ce quiz",
-    ru: "Запись сделана для этой викторины."
-
+    ru: "Запись сделана для этой викторины.",
+    "mn": "Энэ квизэд бүртгэгдсэн"
   },
   "mfa977f62286e": {
     "ja": "この投票への参加で記録されました",
@@ -259,8 +259,8 @@ const messagesSource = {
     "th": "บันทึกจากการโหวตนี้แล้ว",
     "pt": "Registrado por este voto",
     "fr": "Enregistré pour ce vote",
-    ru: "Зарегистрировано для этого голосования"
-
+    ru: "Зарегистрировано для этого голосования",
+    "mn": "Энэ саналд бүртгэгдсэн"
   },
   "mbf64078cd769": {
     "ja": "Fan Score",
@@ -272,8 +272,8 @@ const messagesSource = {
     "th": "คะแนนแฟนคลับ",
     "pt": "Pontuação de fã",
     "fr": "Score de fan",
-    ru: "Оценка фанатов"
-
+    ru: "Оценка фанатов",
+    "mn": "Фэн оноо"
   },
   "m3dd51800a2e5": {
     "ja": "応募券",
@@ -285,8 +285,8 @@ const messagesSource = {
     "th": "สิทธิ์ลุ้นรางวัล",
     "pt": "Bilhetes de sorteio",
     "fr": "Tickets de tirage au sort",
-    ru: "Лотерейные билеты"
-
+    ru: "Лотерейные билеты",
+    "mn": "Сугалааны тасалбар"
   },
   "m9967a5b759cd": {
     "ja": "Elinaに戻る",
@@ -298,8 +298,8 @@ const messagesSource = {
     "th": "กลับไปที่ Elina",
     "pt": "Voltar para Elina",
     "fr": "Retour à Elina",
-    ru: "Вернуться к Элине"
-
+    ru: "Вернуться к Элине",
+    "mn": "Elina руу буцах"
   },
   "md7abe327def8": {
     "ja": "自分のPassportを見る",
@@ -311,8 +311,8 @@ const messagesSource = {
     "th": "ดู Passports ของฉัน",
     "pt": "Ver meus Passports",
     "fr": "Voir mes Passports",
-    ru: "Посмотреть мои паспорта"
-
+    ru: "Посмотреть мои паспорта",
+    "mn": "Миний паспорт үзэх"
   },
   "m2130a69e7ac1": {
     "ja": "提出中…",
@@ -324,8 +324,8 @@ const messagesSource = {
     "th": "กำลังส่ง…",
     "pt": "Enviando…",
     "fr": "Envoi en cours…",
-    ru: "Отправка…"
-
+    ru: "Отправка…",
+    "mn": "Илгээж байна…"
   },
   "mdacb0c25f549": {
     "ja": "この作品に決定",
@@ -337,8 +337,8 @@ const messagesSource = {
     "th": "ยืนยันสิ่งที่ฉันเลือก",
     "pt": "Confirmar minha escolha",
     "fr": "Confirmer mon choix",
-    ru: "Подтвердите мой выбор"
-
+    ru: "Подтвердите мой выбор",
+    "mn": "Сонголтоо баталгаажуулах"
   },
   "m76200ce78d35": {
     "ja": "回答を確認",
@@ -350,8 +350,8 @@ const messagesSource = {
     "th": "ตรวจคำตอบของฉัน",
     "pt": "Conferir minha resposta",
     "fr": "Vérifier ma réponse",
-    ru: "Проверьте мой ответ"
-
+    ru: "Проверьте мой ответ",
+    "mn": "Хариултаа шалгах"
   },
   "m7c583c6a0709": {
     "ja": "ミッションの進捗",
@@ -363,8 +363,8 @@ const messagesSource = {
     "th": "ความคืบหน้าของภารกิจ",
     "pt": "Progresso da missão",
     "fr": "Progression des missions",
-    ru: "Ход выполнения миссии"
-
+    ru: "Ход выполнения миссии",
+    "mn": "Даалгаврын явц"
   },
   "mf2f58e450b66": {
     "ja": "完了",
@@ -376,8 +376,8 @@ const messagesSource = {
     "th": "เสร็จแล้ว",
     "pt": "concluída",
     "fr": "terminées",
-    ru: "завершенный"
-
+    ru: "завершенный",
+    "mn": "дууссан"
   },
   "md1c60c2e6b48": {
     "ja": "正解はありません。お気に入りを選んでください。",
@@ -389,8 +389,8 @@ const messagesSource = {
     "th": "ไม่มีคำตอบที่ถูกต้อง เลือกผลงานที่คุณชอบ",
     "pt": "Não há resposta certa. Escolha sua favorita.",
     "fr": "Il n’y a pas de bonne réponse. Choisissez votre œuvre préférée.",
-    ru: "Правильного ответа нет. Выберите свой любимый вариант."
-
+    ru: "Правильного ответа нет. Выберите свой любимый вариант.",
+    "mn": "Зөв хариулт байхгүй. Дуртайгаа сонгоорой."
   },
   "m17f273268e8c": {
     "ja": "このクイズの作品",
@@ -402,8 +402,8 @@ const messagesSource = {
     "th": "ผลงานสำหรับแบบทดสอบนี้",
     "pt": "Obra deste questionário",
     "fr": "Œuvre de ce quiz",
-    ru: "Иллюстрации для этой викторины"
-
+    ru: "Иллюстрации для этой викторины",
+    "mn": "Энэ квизийн уран бүтээл"
   },
   "m2f08fdb0807e": {
     "ja": "よく見て回答を選んでください。",
@@ -415,8 +415,8 @@ const messagesSource = {
     "th": "ดูให้ละเอียดแล้วเลือกคำตอบ",
     "pt": "Observe com atenção e escolha sua resposta.",
     "fr": "Observez bien et choisissez votre réponse.",
-    ru: "Внимательно посмотрите и выберите свой ответ."
-
+    ru: "Внимательно посмотрите и выберите свой ответ.",
+    "mn": "Сайтар ажиглаад хариултаа сонгоорой."
   },
   "m08bc58ec7b25": {
     "ja": "マイセレクト · 選択済み",
@@ -428,8 +428,8 @@ const messagesSource = {
     "th": "ผลงานที่ฉันเลือก · เลือกแล้ว",
     "pt": "MINHA ESCOLHA · Selecionada",
     "fr": "MON CHOIX · Sélectionné",
-    ru: "МОЙ ВЫБОР · Выбранные"
-
+    ru: "МОЙ ВЫБОР · Выбранные",
+    "mn": "МИНИЙ СОНГОЛТ · Сонгосон"
   },
   "m842acc182457": {
     "ja": "タップして選択",
@@ -441,8 +441,8 @@ const messagesSource = {
     "th": "แตะเพื่อเลือก",
     "pt": "Toque para escolher",
     "fr": "Touchez pour choisir",
-    ru: "Нажмите, чтобы выбрать"
-
+    ru: "Нажмите, чтобы выбрать",
+    "mn": "Сонгохын тулд дарна уу"
   },
   "ma733c6fb6734": {
     "ja": "選択を確定",
@@ -454,8 +454,8 @@ const messagesSource = {
     "th": "ยืนยันการเลือก",
     "pt": "Confirmar seleção",
     "fr": "Confirmer la sélection",
-    ru: "Подтвердите выбор"
-
+    ru: "Подтвердите выбор",
+    "mn": "Сонголтыг баталгаажуулах"
   },
   "m0092b6844bfd": {
     "ja": "選択した作品",
@@ -467,8 +467,8 @@ const messagesSource = {
     "th": "ผลงานที่คุณเลือก",
     "pt": "Sua obra selecionada",
     "fr": "Votre œuvre sélectionnée",
-    ru: "Выбранное вами произведение искусства"
-
+    ru: "Выбранное вами произведение искусства",
+    "mn": "Таны сонгосон уран бүтээл"
   },
   "mf27e5878d8d0": {
     "ja": "作品を選択",
@@ -480,8 +480,8 @@ const messagesSource = {
     "th": "เลือกผลงาน",
     "pt": "Escolha uma obra",
     "fr": "Choisir une œuvre",
-    ru: "Выберите произведение искусства"
-
+    ru: "Выберите произведение искусства",
+    "mn": "Уран бүтээл сонгох"
   },
   "mcdbdb08b9c09": {
     "ja": "この作品を選択内容として保存しますか？",
@@ -493,8 +493,8 @@ const messagesSource = {
     "th": "พร้อมบันทึกสิ่งที่คุณเลือกหรือยัง",
     "pt": "Pronto para salvar sua escolha?",
     "fr": "Prêt à enregistrer votre choix ?",
-    ru: "Готовы сохранить свой выбор?"
-
+    ru: "Готовы сохранить свой выбор?",
+    "mn": "Сонголтоо хадгалахад бэлэн үү?"
   },
   "me408cd130c12": {
     "ja": "参加にはLIVEへの出席が必要です。",
@@ -506,8 +506,8 @@ const messagesSource = {
     "th": "ต้องเช็กอินเข้า LIVE จึงจะเข้าร่วมได้",
     "pt": "É necessário fazer check-in na LIVE para participar.",
     "fr": "Vous devez confirmer votre présence au LIVE pour participer.",
-    ru: "Для участия необходимо зарегистрироваться LIVE."
-
+    ru: "Для участия необходимо зарегистрироваться LIVE.",
+    "mn": "Оролцохын тулд LIVE-д бүртгүүлэх шаардлагатай."
   },
   "me12a3759d368": {
     "ja": "別の作品をタップすると選択を変更できます。",
@@ -519,8 +519,8 @@ const messagesSource = {
     "th": "แตะผลงานอื่นเพื่อเปลี่ยนสิ่งที่เลือก",
     "pt": "Toque em outra obra para mudar sua escolha.",
     "fr": "Touchez une autre œuvre pour changer de choix.",
-    ru: "Нажмите на другое изображение, чтобы изменить свой выбор."
-
+    ru: "Нажмите на другое изображение, чтобы изменить свой выбор.",
+    "mn": "Сонголтоо солихын тулд өөр уран бүтээл дээр дарна уу."
   },
   "m90a279051950": {
     "ja": "ファン認証",
@@ -532,8 +532,8 @@ const messagesSource = {
     "th": "ยืนยันความเป็นแฟน",
     "pt": "Verificar que sou fã",
     "fr": "Confirmer mon statut de fan",
-    ru: "Подтвердите принадлежность к фандому."
-
+    ru: "Подтвердите принадлежность к фандому.",
+    "mn": "Фандомоо баталгаажуулах"
   },
   "m57e2240c992b": {
     "ja": "2つのミッションを達成！",
@@ -545,8 +545,8 @@ const messagesSource = {
     "th": "ทำครบทั้งสองภารกิจแล้ว!",
     "pt": "As duas missões foram concluídas!",
     "fr": "Les deux missions sont terminées !",
-    ru: "Обе миссии выполнены!"
-
+    ru: "Обе миссии выполнены!",
+    "mn": "Хоёр даалгавар хоёулаа дууслаа!"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

@@ -12,8 +12,8 @@ const messagesSource = {
     "th": " คะแนน",
     "pt": " pontos",
     "fr": " points",
-    ru: " баллы"
-
+    ru: " баллы",
+    "mn": " оноо"
   },
   "me73dc615c203": {
     "ja": "{1}まであと{0}ポイント",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "อีก {0} คะแนนถึง {1}",
     "pt": "{0} pontos até {1}",
     "fr": "{0} points pour atteindre {1}",
-    ru: "{0} указывает на {1}"
-
+    ru: "{0} указывает на {1}",
+    "mn": "{1} хүртэл {0} оноо"
   },
   "m4e8de5c8493c": {
     "ja": "現在",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "ปัจจุบัน",
     "pt": "Atual",
     "fr": "Actuel",
-    ru: "Текущий"
-
+    ru: "Текущий",
+    "mn": "Одоогийн"
   },
   "mbd7cbf79c9c6": {
     "ja": "{1}まであと{0}ポイント",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "อีก {0} คะแนนถึง {1}",
     "pt": "{0} pontos até {1}",
     "fr": "{0} points pour atteindre {1}",
-    ru: "{0} указывает на {1}"
-
+    ru: "{0} указывает на {1}",
+    "mn": "{1} хүртэл {0} оноо"
   },
   "m31dac39631a1": {
     "ja": "最高ステージ達成",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "ถึงขั้นสูงสุดแล้ว",
     "pt": "Etapa máxima alcançada",
     "fr": "Palier maximal atteint",
-    ru: "Достигнута высшая ступень."
-
+    ru: "Достигнута высшая ступень.",
+    "mn": "Дээд шатанд хүрсэн"
   },
   "mc0c42bba1461": {
     "ja": "現在のポイント",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "คะแนนปัจจุบัน",
     "pt": "Pontos atuais",
     "fr": "Points actuels",
-    ru: "Текущие точки"
-
+    ru: "Текущие точки",
+    "mn": "Одоогийн оноо"
   },
   "m8be1f7227bc4": {
     "ja": "次のステージ",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "ขั้นถัดไป",
     "pt": "Próxima etapa",
     "fr": "Palier suivant",
-    ru: "Следующий этап"
-
+    ru: "Следующий этап",
+    "mn": "Дараагийн шат"
   },
   "m71ff5792a413": {
     "ja": "最高ステージに到達しました",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "คุณถึงขั้นสูงสุดแล้ว",
     "pt": "Você alcançou a etapa máxima",
     "fr": "Palier maximal atteint",
-    ru: "Достигнута высшая ступень."
-
+    ru: "Достигнута высшая ступень.",
+    "mn": "Дээд шатанд хүрсэн"
   },
   "maeb3ac6aeaec": {
     "ja": "ランク目標",
@@ -116,8 +116,8 @@ const messagesSource = {
     "th": "เป้าหมายระดับ",
     "pt": "Meta de nível",
     "fr": "Objectif du niveau",
-    ru: "Цель уровня"
-
+    ru: "Цель уровня",
+    "mn": "Зэрэглэлийн зорилт"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

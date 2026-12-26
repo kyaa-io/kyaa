@@ -112,10 +112,11 @@ export function MyProofRows({ locale, slug, items }: { locale: AppLocale; slug: 
               <FanText role="meta" as="time" dateTime={item.submittedAt}>{day(item.submittedAt)}</FanText>
               <FanTag tone={STATUS_TONE[item.status]} className={styles.mineTag}>{proofsText(locale, PROOF_STATUS_KEY[item.status])}</FanTag>
             </div>
-            {item.reason || item.status === "changes_requested" ? (
+            {item.reason || item.status === "changes_requested" || item.status === "rejected" ? (
               <div className={styles.mineNote}>
                 {item.reason ? <FanText role="meta" as="p" className={styles.reason}><span>{proofsText(locale, "pfReason")}</span> {item.reason}</FanText> : null}
                 {item.status === "changes_requested" ? <FanAction variant="text" size="sm" href={submitHref(slug, locale, item.proofType)}>{proofsText(locale, "pfResubmit")}</FanAction> : null}
+                {item.status === "rejected" ? <FanAction variant="text" size="sm" href={submitHref(slug, locale)}>{proofsText(locale, "pfNewSubmit")}</FanAction> : null}
               </div>
             ) : null}
           </li>

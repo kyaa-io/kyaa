@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "กำลังตรวจสอบการเริ่ม",
     "pt": "Verificando o início",
     "fr": "Vérification du démarrage",
-    ru: "Проверка начала"
-
+    ru: "Проверка начала",
+    "mn": "Эхлэхийг шалгаж байна"
   },
   "m7e0576dbe7bd": {
     "ja": "まもなく開始",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "กำลังจะเริ่ม",
     "pt": "Começa em breve",
     "fr": "Commence bientôt",
-    ru: "Скоро начнётся"
-
+    ru: "Скоро начнётся",
+    "mn": "Удахгүй эхэлнэ"
   },
   "md2a91504a240": {
     "ja": "あと{0}分で開始",
@@ -38,8 +38,8 @@ const messagesSource = {
     "th": "เริ่มในอีก {0} นาที",
     "pt": "Começa em {0} min",
     "fr": "Commence dans {0} min",
-    ru: "Начинается через {0} мин"
-
+    ru: "Начинается через {0} мин",
+    "mn": "{0} минутын дараа эхэлнэ"
   },
   "m83b2233195c2": {
     "ja": "今日 {0}",
@@ -51,8 +51,8 @@ const messagesSource = {
     "th": "วันนี้ {0}",
     "pt": "Hoje, {0}",
     "fr": "Aujourd’hui {0}",
-    ru: "Сегодня {0}"
-
+    ru: "Сегодня {0}",
+    "mn": "Өнөөдөр {0}"
   },
   "m32baf133eec5": {
     "ja": "LIVE配信中",
@@ -64,8 +64,8 @@ const messagesSource = {
     "th": "LIVE ตอนนี้",
     "pt": "LIVE AGORA",
     "fr": "LIVE EN COURS",
-    ru: "LIVE СЕЙЧАС"
-
+    ru: "LIVE СЕЙЧАС",
+    "mn": "ОДОО LIVE"
   },
   "m4bf6d2bcfde9": {
     "ja": "終了",
@@ -77,8 +77,8 @@ const messagesSource = {
     "th": "สิ้นสุดแล้ว",
     "pt": "Encerrada",
     "fr": "Terminé",
-    ru: "Завершено"
-
+    ru: "Завершено",
+    "mn": "Дууссан"
   },
   "m91715db25cb2": {
     "ja": "キャンセル済み",
@@ -90,8 +90,8 @@ const messagesSource = {
     "th": "ยกเลิกแล้ว",
     "pt": "Cancelada",
     "fr": "Annulé",
-    ru: "Отменено"
-
+    ru: "Отменено",
+    "mn": "Цуцлагдсан"
   },
   "m23c04d72475c": {
     "ja": "今後のLIVE",
@@ -103,8 +103,8 @@ const messagesSource = {
     "th": "LIVE ที่กำลังจะมาถึง",
     "pt": "Próxima LIVE",
     "fr": "LIVE à venir",
-    ru: "Предстоящий LIVE"
-
+    ru: "Предстоящий LIVE",
+    "mn": "Удахгүй болох LIVE"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

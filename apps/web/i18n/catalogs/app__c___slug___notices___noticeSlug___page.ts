@@ -12,8 +12,8 @@ const messagesSource = {
     "th": "กลับไปที่หน้าแฟนของคนดัง",
     "pt": "Voltar para a página de fãs da celebridade",
     "fr": "Retour à la page de fans de la célébrité",
-    ru: "Вернуться на страницу поклонников знаменитостей"
-
+    ru: "Вернуться на страницу поклонников знаменитостей",
+    "mn": "Алдартны фэн хуудас руу буцах"
   },
   "mc51097f53111": {
     "ja": "最新のお知らせ",
@@ -25,8 +25,8 @@ const messagesSource = {
     "th": "ประกาศล่าสุด",
     "pt": "Avisos recentes",
     "fr": "Avis récents",
-    ru: "Последние объявления"
-
+    ru: "Последние объявления",
+    "mn": "Сүүлийн мэдэгдэл"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

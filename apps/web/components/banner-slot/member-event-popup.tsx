@@ -16,21 +16,21 @@ import { parseBannerSlots } from "./banner-slot-source";
 import styles from "./banner-slot.module.css";
 
 const hideToday = {
-  ko: "오늘 하루 안 보기", get mn() { return this.en; }, en: "Hide for today", ja: "今日は表示しない",
+  ko: "오늘 하루 안 보기", mn: "Өнөөдөр нуух", en: "Hide for today", ja: "今日は表示しない",
   "zh-Hans": "今天不再显示", "zh-Hant": "今天不再顯示", es: "No mostrar hoy",
   id: "Sembunyikan hari ini", vi: "Không hiển thị hôm nay", th: "ซ่อนสำหรับวันนี้",
   pt: "Não mostrar hoje", fr: "Masquer pour aujourd’hui", ru: "Скрыть на сегодня",
 };
 
 const hideWeek: typeof hideToday = {
-  ko: "일주일간 안 보기", get mn() { return this.en; }, en: "Hide for a week", ja: "1週間表示しない",
+  ko: "일주일간 안 보기", mn: "7 хоног нуух", en: "Hide for a week", ja: "1週間表示しない",
   "zh-Hans": "一周内不再显示", "zh-Hant": "一週內不再顯示", es: "No mostrar durante una semana",
   id: "Sembunyikan selama seminggu", vi: "Ẩn trong một tuần", th: "ซ่อนเป็นเวลาหนึ่งสัปดาห์",
   pt: "Não mostrar por uma semana", fr: "Masquer pendant une semaine", ru: "Скрыть на неделю",
 };
 
 const durationLabel: typeof hideToday = {
-  ko: "숨길 기간 (최대 하나 선택)", en: "Hide duration (choose at most one)", get mn() { return this.en; },
+  ko: "숨길 기간 (최대 하나 선택)", en: "Hide duration (choose at most one)", mn: "Нуух хугацаа (хамгийн ихдээ нэгийг сонгоно)",
   ja: "非表示期間（選択は1つまで）", "zh-Hans": "隐藏时长（最多选一项）", "zh-Hant": "隱藏時間（最多選一項）",
   es: "Duración (elige como máximo una opción)", id: "Durasi (pilih maksimal satu)",
   vi: "Thời gian ẩn (chọn tối đa một)", th: "ระยะเวลาที่ซ่อน (เลือกได้ไม่เกินหนึ่งข้อ)",
