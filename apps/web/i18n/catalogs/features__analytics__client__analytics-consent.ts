@@ -12,7 +12,7 @@ const messagesSource = {
     "vi": "Thống kê (GA)?",
     "th": "อนุญาตสถิติ (GA)?",
     "pt": "Estatísticas (GA)?",
-    "fr": "Autoriser les stats (GA) ?",
+    "fr": "Statistiques (GA) ?",
     "ru": "Статистика (GA)?",
     "mn": "Зочдын статистикийг (GA) зөвшөөрөх үү?"
   },
@@ -40,7 +40,7 @@ const messagesSource = {
     "pt": "Recusar",
     "fr": "Refuser",
     "ru": "Нет",
-    "mn": "Татгалзах"
+    "mn": "Үгүй"
   },
   "analyticsConsentAllow": {
     "ja": "許可",
@@ -53,7 +53,7 @@ const messagesSource = {
     "pt": "Permitir",
     "fr": "Autoriser",
     "ru": "Да",
-    "mn": "Зөвшөөрөх"
+    "mn": "Тийм"
   },
   "analyticsConsentSettings": {
     "ja": "訪問統計の設定",

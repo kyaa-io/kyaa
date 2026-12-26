@@ -131,7 +131,7 @@ const messagesSource = {
     "pt": "No livro de missões do passaporte que você recebe em cada página de fãs.",
     "fr": "Dans le carnet de missions du passeport que vous recevez pour chaque page de fans.",
     "ru": "В книге миссий паспорта, который вы получаете на каждой фан-странице.",
-    "mn": "Таны passport-ын даалгаврын номд орно. Фэн хуудас бүр өөрийн passport өгдөг."
+    "mn": "Таны паспортын даалгаврын номд орно. Фэн хуудас бүр өөрийн паспорт өгдөг."
   },
   "dkgJjCloseTitle": {
     "ja": "ミッションブック{0}マスでもらう真のファンのスタンプ",

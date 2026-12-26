@@ -84,8 +84,8 @@ export function onAnalyticsConsentAvailability(listener: (value: boolean) => voi
 const mongolianConsent = {
   question: "Статистик (GA)?",
   policy: "Нууцлал",
-  decline: "Татгалзах",
-  allow: "Зөвшөөрөх",
+  decline: "Үгүй",
+  allow: "Тийм",
   settings: "Зочлолтын статистикийн тохиргоо",
   region: "Зочлолтын статистикийн зөвшөөрөл",
 } satisfies Record<keyof typeof analyticsConsentSource, string>;
