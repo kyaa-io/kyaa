@@ -72,6 +72,8 @@ body{margin:0;font:16px/1.5 sans-serif}
 <div><a href="#l1" data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:14px;font-weight:700;display:inline-block;height:44px">글자 링크 하나</a> <a href="#l2" data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:14px;font-weight:700;display:inline-block;height:44px">글자 링크 둘</a>
 <a href="#l3" data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:16px;font-weight:400;display:inline-block;height:44px"><div>카드처럼 쓴 text 상자</div></a></div>
 <div><details data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:14px;font-weight:700;height:44px"><summary style="display:inline">닫힌 글자 변형 하나</summary></details> <details data-fan-action class="kT9xQ2_action kT9xQ2_text" style="font-size:12px;font-weight:700;height:44px"><summary style="display:inline">닫힌 글자 변형 둘</summary></details></div>
+<div><button data-fan-action class="fan-action-module__7c4_9W__action fan-action-module__7c4_9W__text" style="font-size:14px;font-weight:700;height:44px;border:0">개발 서버 글자 버튼 하나</button> <button data-fan-action class="fan-action-module__7c4_9W__action fan-action-module__7c4_9W__text" style="font-size:14px;font-weight:700;height:44px;border:0">개발 서버 글자 버튼 둘</button> <button data-fan-action class="fan-action-module__7c4_9W__action fan-action-module__7c4_9W__text" style="font-size:16px;font-weight:400;height:60px;border:0"><span style="display:flex">개발 서버 카드처럼 쓴 text 상자</span></button></div>
+<section aria-labelledby="live-heading"><div data-fan-section-header="editorial" style="margin-bottom:8px;min-height:44px"><h2 id="live-heading">홈 배너 머리</h2><a href="#ev" data-fan-action class="kT9xQ2_action kT9xQ2_neutral kT9xQ2_lg" style="font-size:15px;font-weight:700;display:inline-block;height:44px">머리 안 버튼</a></div></section><div data-fan-section-header="editorial" style="margin-bottom:12px;min-height:44px"><h2>갤러리 머리</h2><a href="#g" style="display:inline-block;height:44px">전체 보기</a></div>
 <div data-fan-print="ticket" aria-hidden="true"><span style="font-size:5.2px">소품 도장 글자</span></div>
 <div data-fan-section-header="personal" style="height:22px">머리 하나 22</div><div data-fan-section-header="personal" style="height:44px"><a href="#h" style="display:block;height:44px">행동이 든 머리 44</a></div>
 <div data-fan-section-header="rowplain" style="height:22px">평범 머리 22</div><div data-fan-section-header="rowplain" style="height:30px">평범 머리 30</div>
@@ -123,6 +125,9 @@ expect("숏폼 뷰어 안 원형 버튼은 같은 역할 비교에서 뺀다", h
 expect("예외 영역 밖에서 안쪽 여백이 다른 같은 변형 버튼은 그대로 잡힌다", has("role-mismatch", /primary\)의 padding-x/));
 expect("text 변형을 카드 상자(안에 블록)로 쓴 것은 글자 링크 비교에서 뺀다", hasNot("role-mismatch", /A\|action\.text\)의 font-(size|weight)/));
 expect("닫힌 <details> 요소 자신(글자 변형 FanAction)은 숨은 내용이 아니라 그대로 같은 역할 비교에 든다", has("role-mismatch", /DETAILS\|action\.text\)의 font-size/));
+expect("개발 서버 클래스 이름(`모듈-module__해시__이름`)도 해시를 떼고, 카드처럼 쓴 text 상자는 비교에서 뺀다", hasNot("role-mismatch", /BUTTON\|action\.text\)의 font-(size|weight)/) && !found.some((f) => /module__/.test(f.summary)));
+expect("홈 배너 머리(아래 8, 승인 예외) 자신의 아래 여백은 다른 구역 머리(12)와 비교하지 않는다", hasNot("role-mismatch", /section-header\(editorial\+행동\)의 margin-b/));
+expect("홈 배너 머리 안의 버튼은 예외가 아니라 그대로 비교한다(글자 15 대 14)", has("role-mismatch", /neutral\)의 font-size|lg\.neutral\)의 font-size|neutral\.lg\)의 font-size/));
 expect("FanPrint 소품 안 글자는 위계 검사에서 뺀다", hasNot("font-size", /5\.2px/));
 expect("행동이 든 구역 머리의 높이(44)는 행동 없는 머리(22)와 비교하지 않는다", hasNot("role-mismatch", /section-header\(personal\)의 height/));
 expect("같은 구성의 구역 머리 높이가 다르면 잡힌다", has("role-mismatch", /section-header\(rowplain\)의 height/));

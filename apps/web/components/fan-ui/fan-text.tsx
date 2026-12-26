@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef, ElementType } from "react";
 import styles from "./fan-text.module.css";
 
 export type FanTextRole = "item" | "row-title" | "body" | "meta" | "label" | "banner-label" | "banner-action" | "chart-symbol";
-export type FanTextTag = "span" | "p" | "strong" | "time" | "dd" | "dt" | "div";
+export type FanTextTag = "span" | "p" | "strong" | "time" | "dd" | "dt" | "div" | "h3";
 
 export type FanTextProps<T extends FanTextTag = "span"> = Readonly<{
   /** item 16/700 항목 이름 · row-title 16/400 글 행 제목 · body 16/400 본문 · meta 13/400 보조줄 · label 13/700 라벨. */
