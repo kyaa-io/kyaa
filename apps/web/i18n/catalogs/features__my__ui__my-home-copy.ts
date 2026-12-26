@@ -91,7 +91,7 @@ const messagesSource = {
     "pt": "Carimbos nesta página do passaporte: {0} de {1}",
     "fr": "Tampons sur cette page du passeport : {0} sur {1}",
     "ru": "Штампы на этой странице паспорта: {0} из {1}",
-    "mn": "Энэ passport хуудасны тамга: {1}-ийн {0}"
+    "mn": "Энэ паспорт хуудасны тамга: {1}-ийн {0}"
   },
   "topTier": {
     "ja": "最高ランクです",

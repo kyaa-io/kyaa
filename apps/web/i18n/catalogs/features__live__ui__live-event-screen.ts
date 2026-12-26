@@ -51,7 +51,7 @@ export const messages = {
     "pt": "Passports",
     "fr": "Passports",
     ru: "Паспорта",
-    "mn": "Passport-ууд"
+    "mn": "Паспортууд"
   },
   "me35bb4693fe3": {
     "ja": "特典",
@@ -220,7 +220,7 @@ export const messages = {
     "pt": "Crie um Fan Passport antes de participar.",
     "fr": "Créez un Fan Passport avant de participer.",
     ru: "Перед присоединением создайте учетную запись Fan Passport.",
-    "mn": "Нэгдэхийн өмнө Fan Passport үүсгэнэ үү."
+    "mn": "Нэгдэхийн өмнө фэн паспорт үүсгэнэ үү."
   },
   "m9fcefc28009a": {
     "ja": "Fan Passportを取得",
@@ -233,7 +233,7 @@ export const messages = {
     "pt": "Obter seu Fan Passport",
     "fr": "Obtenir votre Fan Passport",
     ru: "Получить Fan Passport",
-    "mn": "Fan Passport-оо аваарай"
+    "mn": "Фэн паспортоо аваарай"
   },
   "m40fd2887086a": {
     "ja": "Fan CodeはLIVE開始後に入力できます。",
@@ -337,7 +337,7 @@ export const messages = {
     "pt": "Seu Passport ainda está sendo preparado. Tente novamente em instantes.",
     "fr": "Votre Passport est encore en préparation. Réessayez dans quelques instants.",
     ru: "Ваш Passport находится в стадии подготовки. Попробуйте еще раз чуть позже.",
-    "mn": "Таны Passport бэлэн болж байна. Түр хүлээгээд дахин оролдоно уу."
+    "mn": "Таны паспорт бэлэн болж байна. Түр хүлээгээд дахин оролдоно уу."
   },
   "md5369fc54b47": {
     "ja": "ログインの有効期限が切れました。もう一度ログインしてください。",
@@ -584,7 +584,7 @@ export const messages = {
     "pt": "É necessário ter um Fan Passport de {celebrity} para reservar.",
     "fr": "Un Fan Passport de {celebrity} est nécessaire pour réserver.",
     ru: "Для бронирования нужен Fan Passport {celebrity}.",
-    "mn": "Захиалахын тулд {celebrity}-ийн Fan Passport шаардлагатай."
+    "mn": "Захиалахын тулд {celebrity}-ийн фэн паспорт шаардлагатай."
   },
   "m3d248d578b9a": {
     "ja": "予約期間",
@@ -935,7 +935,7 @@ export const messages = {
     "pt": "Obter seu Fan Passport ifew",
     "fr": "Obtenir votre Fan Passport ifew",
     ru: "Получить Fan Passport ifew",
-    "mn": "ifew Fan Passport-оо аваарай"
+    "mn": "ifew фэн паспортоо аваарай"
   },
   "mdd030a1bc56e": {
     "ja": "予定を保存。予約は任意です",
@@ -1416,7 +1416,7 @@ export const messages = {
     "pt": "Com um Fan Passport, você pode confirmar presença sem reserva. Use seus tickets para participar do sorteio separadamente.",
     "fr": "Avec un Fan Passport, vous pouvez confirmer votre présence sans réservation. Utilisez vos tickets pour participer au tirage au sort séparément.",
     ru: "С пропуском Fan Passport вы можете зарегистрироваться без предварительного бронирования. Используйте свои лотерейные билеты для участия в розыгрыше призов отдельно.",
-    "mn": "Fan Passport-той бол захиалгагүйгээр ирц бүртгүүлж болно. Шагналын сугалаанд сугалааны тасалбараараа тусад нь оролцоорой."
+    "mn": "Фэн паспорттой бол захиалгагүйгээр ирц бүртгүүлж болно. Шагналын сугалаанд сугалааны тасалбараараа тусад нь оролцоорой."
   },
   "md8a4cb6fc81f": {
     "ja": "Passportで参加記録を見る",
@@ -1429,7 +1429,7 @@ export const messages = {
     "pt": "Ver participação no Passport",
     "fr": "Voir ma participation dans le Passport",
     ru: "Посмотреть участие в Passport",
-    "mn": "Passport дээрээс оролцоог үзэх"
+    "mn": "Паспорт дээрээс оролцоог үзэх"
   },
   "m322388657d99": {
     "ja": "チェックイン受付中",

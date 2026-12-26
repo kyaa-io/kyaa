@@ -207,7 +207,7 @@ export const messages = {
     "pt": "Fan Passports",
     "fr": "Fan Passports",
     ru: "Фан-паспорта",
-    "mn": "Fan Passport-ууд"
+    "mn": "Фэн паспортууд"
   },
   "mfadefc3042da": {
     "ja": "スタンプ",
@@ -480,7 +480,7 @@ export const messages = {
     "pt": "Meu Passport",
     "fr": "Mon Passport",
     ru: "Мой Passport",
-    "mn": "Миний Passport"
+    "mn": "Миний паспорт"
   },
   "m7c96f7637dc5": {
     "ja": "応募券",

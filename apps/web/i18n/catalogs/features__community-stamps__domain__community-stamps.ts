@@ -90,7 +90,7 @@ export const messages = {
     "pt": "Ganhe um carimbo quando outro membro entrar e visitar seu artista favorito pelo link do seu Passport.",
     "fr": "Obtenez un tampon lorsqu’un autre membre se connecte et consulte votre artiste préféré depuis le lien de votre Passport.",
     ru: "Получите Stamp, когда другой участник войдет в систему и подтвердит посещение, используя вашу ссылку Passport.",
-    "mn": "Өөр гишүүн таны Passport холбоосоор нэвтэрч, зочилсоноо баталгаажуулахад Тамга авна."
+    "mn": "Өөр гишүүн таны паспорт холбоосоор нэвтэрч, зочилсоноо баталгаажуулахад Тамга авна."
   },
   "m6e987219bf15": {
     "ja": "友達のコードを使用すると、2人ともスタンプを獲得できます。",

@@ -308,7 +308,7 @@ export function communityStampAsset(kind: CommunityStampKind) { if (kind === "wa
 /** List thumbnails keep the legacy png for the original kinds; new kinds use their registered artwork. */
 export function communityStampThumb(kind: CommunityStampKind) { return isDukjilKind(kind) ? communityStampAsset(kind) : `/images/community-stamps/${COMMUNITY_STAMPS[kind].asset}.png`; }
 /** Stamp name for the artwork alt text; kinds without a localized catalog entry fall back to Korean or English. */
-const DUKJIL_STAMP_LABEL_MN: Record<keyof typeof DUKJIL_STAMP_LABEL, string> = { post: "Бичих", comment: "Сэтгэгдэл", reaction: "Таалагдсан", live_reserve: "LIVE захиалга", live_attend: "LIVE ирц", survey: "Судалгаа", mission: "Даалгавар", event_checkin: "Арга хэмжээний бүртгэл", event_review: "Арга хэмжээний сэтгэгдэл", cheer: "Дэмжлэг", proof: "Баталгаа", quiz: "Асуулт", steady_checkin: "Тогтмол ирц", social_friend: "Найз нэмсэн", social_chat: "Чат" };
+const DUKJIL_STAMP_LABEL_MN: Record<keyof typeof DUKJIL_STAMP_LABEL, string> = { post: "Бичих", comment: "Сэтгэгдэл", reaction: "Лайк", live_reserve: "LIVE захиалга", live_attend: "LIVE ирц", survey: "Судалгаа", mission: "Даалгавар", event_checkin: "Эвентийн бүртгэл", event_review: "Эвентийн сэтгэгдэл", cheer: "Дэмжлэг", proof: "Баталгаа", quiz: "Асуулт", steady_checkin: "Тогтмол ирц", social_friend: "Найз нэмсэн", social_chat: "Чат" };
 export function communityStampLabel(kind: CommunityStampKind, locale: AppLocale) { if (isDukjilKind(kind)) return locale === "mn" ? DUKJIL_STAMP_LABEL_MN[kind] : DUKJIL_STAMP_LABEL[kind][locale === "ko" ? 0 : 1]; return COMMUNITY_STAMPS[kind][locale]; }
 export function communityStampKstDate(value: string) {
   return new Intl.DateTimeFormat("en-CA", {

@@ -25,7 +25,7 @@ export const messages = {
     "pt": "Guarde sua primeira curtida como um carimbo no seu Fan Passport.",
     "fr": "Conservez votre premier J’aime sous forme de tampon dans votre Fan Passport.",
     ru: "Сохраните свой первый лайк как Stamp в вашем профиле Passport.",
-    "mn": "Анхны таалагдсанаа Fan Passport-доо Тамга болгон хадгалаарай."
+    "mn": "Анхны таалагдсанаа фэн паспортдоо Тамга болгон хадгалаарай."
   },
   "m0be227a6d2b5": {
     "ja": "いいねする",
@@ -129,7 +129,7 @@ export const messages = {
     "pt": "Criar Fan Passport",
     "fr": "Créer un Fan Passport",
     ru: "Создать фаната Passport",
-    "mn": "Fan Passport үүсгэх"
+    "mn": "Фэн паспорт үүсгэх"
   },
   "m5c5e45421dcb": {
     "ja": "後で",
@@ -168,7 +168,7 @@ export const messages = {
     "pt": "Seu carimbo da primeira curtida foi salvo. Conclua a verificação de fã para adicioná-lo ao seu Fan Passport.",
     "fr": "Votre tampon du premier J’aime est enregistré. Effectuez la vérification de fan pour l’ajouter à votre Fan Passport.",
     ru: "Ваш первый лайк Stamp сохранен. Пройдите проверку фаната, чтобы добавить его в свою коллекцию фанатов Passport.",
-    "mn": "Анхны Таалагдсан тамга хадгалагдсан. Fan Passport-доо нэмэхийн тулд фэн баталгаажуулалтаа дуусгана уу."
+    "mn": "Анхны Таалагдсан тамга хадгалагдсан. Фэн паспортдоо нэмэхийн тулд фэн баталгаажуулалтаа дуусгана уу."
   },
   "mca4d55210ded": {
     "ja": "自分のPassportを見る",
@@ -181,7 +181,7 @@ export const messages = {
     "pt": "Ver meus Passports",
     "fr": "Voir mes Passports",
     ru: "Посмотреть мои паспорта",
-    "mn": "Миний Passport-уудыг үзэх"
+    "mn": "Миний паспортуудыг үзэх"
   },
   "reactionEventLiked": {
     "ja": "いいね済み",

@@ -50,7 +50,6 @@ const pendingMongolian = new Set([
   "components__us-fanmeetings__inquiry-dialog.ts",
   "components__us-fanmeetings__us-fanmeetings-page.ts",
   "features__bias__ui__promotion-page.ts",
-  "features__group-social__reach.ts",
   "features__groups__ui__group-apply-copy.ts",
   "features__groups__ui__manage-form-source.ts",
   "features__groups__ui__manage-source.ts",
@@ -190,6 +189,8 @@ describe("localized messages", () => {
         } else {
           expect(mongolian.trim(), `${filename}: ${key}/mn`).not.toBe("");
           expect(placeholders(mongolian), `${key}/mn`).toEqual(placeholders(sources[key].en));
+          // 키릴 문장 안에는 라틴 Passport 를 두지 않는다(паспорт 한 낱말로 통일). 카드 그림 표기 FAN PASSPORT 는 카탈로그 글이 아니다.
+          if (/[А-Яа-яЁёӨөҮү]/.test(mongolian)) expect(mongolian, `${filename}: ${key}/mn has the Latin word passport inside a Cyrillic sentence`).not.toMatch(/passport/i);
           const ordinarySource = sources[key].en.replace(brandWords, "").trim();
           const mongolianLetters = mongolian.replace(brandWords, "");
           if (/\b[a-z]{3,}\b/.test(ordinarySource) && /\p{L}/u.test(mongolianLetters)) expect.soft(mongolian, `${key} has Mongolian copy rather than English fallback`).toMatch(/[А-Яа-яЁёӨөҮү]/);

@@ -38,7 +38,7 @@ export const messages = {
     "pt": "Não foi possível preparar seu Passport. Tente novamente em instantes.",
     "fr": "Impossible de préparer votre Passport. Réessayez dans un instant.",
     ru: "Нам не удалось подготовить ваш Passport. Пожалуйста, попробуйте еще раз через минуту.",
-    "mn": "Таны Passport-ыг бэлтгэж чадсангүй. Түр хүлээгээд дахин оролдоно уу."
+    "mn": "Таны паспортыг бэлтгэж чадсангүй. Түр хүлээгээд дахин оролдоно уу."
   },
   "m3619a6748339": {
     "ja": "保存されていない回答があります。3問すべてを確認してください。",

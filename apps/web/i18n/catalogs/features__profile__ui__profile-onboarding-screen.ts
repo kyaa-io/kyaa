@@ -51,7 +51,7 @@ export const messages = {
     "pt": "Prévia do Fan Passport antes da emissão",
     "fr": "Aperçu du Fan Passport avant émission",
     ru: "Предварительный просмотр Fan Passport перед выпуском",
-    "mn": "Олгохын өмнөх Fan Passport-ын урьдчилан харалт"
+    "mn": "Олгохын өмнөх фэн паспортын урьдчилан харалт"
   },
   "m8968f5dd8d60": {
     "ja": "kyaaで使用する表示名を選択してください。",

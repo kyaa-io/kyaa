@@ -25,7 +25,7 @@ export const messages = {
     "pt": "Progresso da emissão do Passport",
     "fr": "Progression de l’émission du Passport",
     ru: "ход выпуска Passport",
-    "mn": "Passport олголтын явц"
+    "mn": "Паспорт олголтын явц"
   },
   "m84198a93cc93": {
     "ja": "{0} Passport発行完了",
@@ -38,7 +38,7 @@ export const messages = {
     "pt": "Passport {0} emitido",
     "fr": "Passport {0} émis",
     ru: "{0} Passport выпущен",
-    "mn": "{0} Passport олгогдлоо"
+    "mn": "{0} паспорт олгогдлоо"
   },
   "m052058d743cc": {
     "ja": "最初のFan Verification スタンプとFan Score +1が記録されました。",
@@ -142,7 +142,7 @@ export const messages = {
     "pt": "Abrir Passport",
     "fr": "Ouvrir le Passport",
     ru: "Открыть Passport",
-    "mn": "Passport нээх"
+    "mn": "Паспорт нээх"
   },
   "mab2c87655564": {
     "ja": "LIVE予約を続ける",
@@ -246,7 +246,7 @@ export const messages = {
     "pt": "Seu Passport está pronto para usar.",
     "fr": "Votre Passport est prêt à être utilisé.",
     ru: "Ваш Passport готов к использованию.",
-    "mn": "Таны Passport ашиглахад бэлэн боллоо."
+    "mn": "Таны паспорт ашиглахад бэлэн боллоо."
   },
   "m105e6d0a2755": {
     "ja": "発行済みのPassportを確認中",
@@ -259,7 +259,7 @@ export const messages = {
     "pt": "Verificando seu Passport emitido",
     "fr": "Vérification de votre Passport émis",
     ru: "Проверка выданного вам Passport",
-    "mn": "Олгогдсон Passport-оо шалгаж байна"
+    "mn": "Олгогдсон паспортоо шалгаж байна"
   },
   "mcd559c591160": {
     "ja": "完了済みのファン認証結果を読み込んでいます。",
@@ -298,7 +298,7 @@ export const messages = {
     "pt": "Entre para ver o Passport já emitido para sua conta.",
     "fr": "Connectez-vous pour consulter le Passport déjà émis pour votre compte.",
     ru: "Войдите в систему, чтобы просмотреть уже выданный вашему аккаунту документ Passport.",
-    "mn": "Бүртгэлдээ олгогдсон Passport-оо харахын тулд нэвтэрнэ үү."
+    "mn": "Бүртгэлдээ олгогдсон паспортоо харахын тулд нэвтэрнэ үү."
   },
   "m91f83a83225d": {
     "ja": "ログインして発行結果を見る",
@@ -337,7 +337,7 @@ export const messages = {
     "pt": "Tente novamente em instantes ou abra seu Passport.",
     "fr": "Réessayez dans un instant ou ouvrez votre Passport.",
     ru: "Попробуйте еще раз через минуту или откройте файл Passport.",
-    "mn": "Түр хүлээгээд дахин оролдох эсвэл Passport-оо нээнэ үү."
+    "mn": "Түр хүлээгээд дахин оролдох эсвэл паспортоо нээнэ үү."
   },
   "mf5be4ddaebf9": {
     "ja": "もう一度試す",

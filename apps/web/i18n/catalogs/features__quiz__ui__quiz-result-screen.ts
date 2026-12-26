@@ -39,7 +39,7 @@ export const messages = {
     "pt": "Entre para ver com segurança o resultado da sua verificação de fã e o Passport emitido.",
     "fr": "Connectez-vous pour consulter en toute sécurité le résultat de votre vérification de fan et le Passport émis.",
     ru: "Войдите, чтобы безопасно просмотреть результат подтверждения статуса фаната и выданный Passport.",
-    "mn": "Фэн баталгаажуулалтын үр дүн болон олгогдсон Passport-оо аюулгүй харахын тулд нэвтэрнэ үү."
+    "mn": "Фэн баталгаажуулалтын үр дүн болон олгогдсон паспортоо аюулгүй харахын тулд нэвтэрнэ үү."
   },
   "md7ddedc5ef2a": {
     "ja": "ログインして結果を見る",
@@ -169,7 +169,7 @@ export const messages = {
     "pt": "Seu primeiro carimbo e sua pontuação de fã foram registrados no Passport.",
     "fr": "Votre premier tampon et votre score de fan sont enregistrés dans votre Passport.",
     ru: "Ваш первый Stamp и счет фаната записываются в ваш Passport.",
-    "mn": "Таны анхны Тамга болон фэн оноо Passport-д бүртгэгдлээ."
+    "mn": "Таны анхны Тамга болон фэн оноо паспортод бүртгэгдлээ."
   },
   "m435164225d85": {
     "ja": "ファン認証の特典",
@@ -208,7 +208,7 @@ export const messages = {
     "pt": "Abrir Passport",
     "fr": "Ouvrir le Passport",
     ru: "Открыть Passport",
-    "mn": "Passport нээх"
+    "mn": "Паспорт нээх"
   },
   "m271b633fd758": {
     "ja": "正解と解説は公開されません。新しい問題でもう一度挑戦できます。",

@@ -12,7 +12,7 @@ export const messages = {
     "pt": "kyaa | Momentos LIVE e seu Fan Passport",
     "fr": "kyaa | Moments LIVE et votre Fan Passport",
     ru: "kyaa | Моменты LIVE и ваш фанат Passport",
-    "mn": "kyaa | LIVE мөчүүд болон таны Fan Passport"
+    "mn": "kyaa | LIVE мөчүүд болон таны фэн паспорт"
   },
   "m66f358c91b9f": {
     "ja": "今日のファンランキングを確認できます。 お気に入りのクリエイターとLIVEを見つけましょう。ファン認証、LIVE予約、出席を行い、その記録をFan Passportに残せます。",
@@ -25,7 +25,7 @@ export const messages = {
     "pt": "Veja a classificação dos fãs de hoje. Descubra seus criadores favoritos e suas LIVE. Verifique que você é fã, reserve um lugar em uma LIVE e registre sua presença em seu Fan Passport.",
     "fr": "Consultez le classement des fans du jour. Découvrez vos créateurs favoris et leurs LIVE. Vérifiez que vous êtes fan, réservez une place pour un LIVE et consignez votre présence dans votre Fan Passport.",
     ru: "Посмотрите сегодняшний рейтинг фанатов. Найдите своих любимых авторов и их мероприятия LIVE. Подтвердите свою любовь к их творчеству, зарезервируйте место на мероприятии LIVE и отметьте свое присутствие в вашем фан-аккаунте Passport.",
-    "mn": "Дуртай бүтээгчид болон тэдний LIVE арга хэмжээг олоорой. Фэн болохоо баталгаажуулж, LIVE-д байр захиалаад, ирцээ Fan Passport-доо бүртгээрэй."
+    "mn": "Дуртай бүтээгчид болон тэдний LIVE арга хэмжээг олоорой. Фэн болохоо баталгаажуулж, LIVE-д байр захиалаад, ирцээ фэн паспортдоо бүртгээрэй."
   },
   "m70c75a25ee29": {
     "ja": "LIVEイベントと予定 | kyaa",
@@ -77,6 +77,6 @@ export const messages = {
     "pt": "Conheça as celebridades e os criadores da kyaa. Explore novidades e a programação de LIVE e crie um Fan Passport para seu criador favorito.",
     "fr": "Découvrez les célébrités et créateurs sur kyaa. Consultez leurs actualités et le programme des LIVE, puis créez un Fan Passport pour votre créateur favori.",
     ru: "Познакомьтесь со знаменитостями и создателями контента на kyaa. Узнайте об обновлениях и расписании LIVE, а также создайте фан-аккаунт Passport для своего любимого автора.",
-    "mn": "kyaa дээрх алдартан, бүтээгчидтэй танилцаарай. Шинэчлэл болон LIVE хуваарийг үзэж, дуртай бүтээгчдээ зориулсан Fan Passport үүсгээрэй."
+    "mn": "kyaa дээрх алдартан, бүтээгчидтэй танилцаарай. Шинэчлэл болон LIVE хуваарийг үзэж, дуртай бүтээгчдээ зориулсан фэн паспорт үүсгээрэй."
   }
 } satisfies Record<string, TranslatedMessage>;

@@ -25,7 +25,7 @@ export const messages = {
     "pt": "Passports: {0}",
     "fr": "Passports : {0}",
     ru: "Паспорта: {0}",
-    "mn": "Passport: {0}"
+    "mn": "Паспорт: {0}"
   },
   "m1f2d07933f72": {
     "ja": "メインコンテンツへ移動",
@@ -129,7 +129,7 @@ export const messages = {
     "pt": "Entre e inicie um Fan Passport",
     "fr": "Connectez-vous et commencez un Fan Passport",
     ru: "Войдите и запустите Fan Passport",
-    "mn": "Нэвтэрч Fan Passport-оо эхлүүлэх"
+    "mn": "Нэвтэрч фэн паспортоо эхлүүлэх"
   },
   "m356ad35234db": {
     "ja": "Googleで続ける",
@@ -155,7 +155,7 @@ export const messages = {
     "pt": "Obtenha seu Fan Passport",
     "fr": "Obtenir votre Fan Passport",
     ru: "Получить Fan Passport",
-    "mn": "Fan Passport-оо аваарай"
+    "mn": "Фэн паспортоо аваарай"
   },
   "m66d82efbdffe": {
     "ja": "あなたのお気に入り",
@@ -272,7 +272,7 @@ export const messages = {
     "pt": "Verificando seus Fan Passports.",
     "fr": "Vérification de vos Fan Passports.",
     ru: "Проверка ваших фанатских паспортов.",
-    "mn": "Таны Fan Passport-уудыг шалгаж байна."
+    "mn": "Таны фэн паспортуудыг шалгаж байна."
   },
   "m6a62efb9c6f4": {
     "ja": "Fan Passportを確認できませんでした。",
@@ -285,7 +285,7 @@ export const messages = {
     "pt": "Não foi possível verificar seus Fan Passports.",
     "fr": "Impossible de vérifier vos Fan Passports.",
     ru: "Мы не смогли проверить ваши фанатские паспорта.",
-    "mn": "Таны Fan Passport-уудыг шалгаж чадсангүй."
+    "mn": "Таны фэн паспортуудыг шалгаж чадсангүй."
   },
   "m2f6d85cfec82": {
     "ja": "Fan Passportはまだありません。",
@@ -298,7 +298,7 @@ export const messages = {
     "pt": "Você ainda não tem um Fan Passport.",
     "fr": "Vous n’avez pas encore de Fan Passport.",
     ru: "У вас пока нет Fan Passport.",
-    "mn": "Танд Fan Passport хараахан алга."
+    "mn": "Танд фэн паспорт хараахан алга."
   },
   "m59d84902398d": {
     "ja": "現在公開中のお気に入りはいません。",
@@ -337,7 +337,7 @@ export const messages = {
     "pt": "Explore todas as celebridades e crie um Fan Passport.",
     "fr": "Parcourez toutes les célébrités et créez un Fan Passport.",
     ru: "Просмотрите всех знаменитостей и создайте фан-аккаунт Passport.",
-    "mn": "Бүх алдартныг үзэж Fan Passport үүсгээрэй."
+    "mn": "Бүх алдартныг үзэж фэн паспорт үүсгээрэй."
   },
   "m07e0a9e48bd0": {
     "ja": "ログイン",
@@ -402,7 +402,7 @@ export const messages = {
     "pt": "Fan Passports dos seus favoritos",
     "fr": "Fan Passports de vos favoris",
     ru: "Фан-паспорта для ваших любимых персонажей",
-    "mn": "Дуртай хүмүүсийн Fan Passport"
+    "mn": "Дуртай хүмүүсийн фэн паспорт"
   },
   "mab415ccf7109": {
     "ja": "マイファン活動",
@@ -441,7 +441,7 @@ export const messages = {
     "pt": "Meu Fan Passport",
     "fr": "Mon Fan Passport",
     ru: "Мой фанат Passport",
-    "mn": "Миний Fan Passport"
+    "mn": "Миний фэн паспорт"
   },
   "m543cb3ace5a0": {
     "ja": "すべてのPassportを見る",
@@ -454,7 +454,7 @@ export const messages = {
     "pt": "Ver todos os Passports",
     "fr": "Voir tous les Passports",
     ru: "Просмотреть все паспорта",
-    "mn": "Бүх Passport-ыг үзэх"
+    "mn": "Бүх паспортыг үзэх"
   },
   "mdaf6cfd14de9": {
     "ja": "予約済みのLIVE",
@@ -493,7 +493,7 @@ export const messages = {
     "pt": "Você ainda não tem um Passport.",
     "fr": "Vous n’avez pas encore de Passport.",
     ru: "У вас пока нет Passport.",
-    "mn": "Танд Passport хараахан алга."
+    "mn": "Танд паспорт хараахан алга."
   },
   "m0fee008df904": {
     "ja": "Fan Passportプレビュー",
@@ -506,7 +506,7 @@ export const messages = {
     "pt": "Prévia do Fan Passport",
     "fr": "Aperçu du Fan Passport",
     ru: "Предварительный просмотр Fan Passport",
-    "mn": "Fan Passport-ын урьдчилан харалт"
+    "mn": "Фэн паспортын урьдчилан харалт"
   },
   "mf031d3cda80f": {
     "ja": "ファン認証後に発行されます。",
@@ -649,7 +649,7 @@ export const messages = {
     "pt": "Fan Passport de {0}",
     "fr": "Fan Passport de {0}",
     ru: "Fan Passport {0}",
-    "mn": "{0}-ийн Fan Passport"
+    "mn": "{0}-ийн фэн паспорт"
   },
   "mdb384dd690d3": {
     "ja": "{0} · {1}ポイント",
@@ -675,7 +675,7 @@ export const messages = {
     "pt": "Carrossel de Passports",
     "fr": "Carrousel de Passports",
     ru: "карусель Passport",
-    "mn": "Passport-ын гүйлгэх мөр"
+    "mn": "Паспортын гүйлгэх мөр"
   },
   "m67cfe9d200e6": {
     "ja": "Fan Passportを選択",
@@ -688,7 +688,7 @@ export const messages = {
     "pt": "Escolha um Fan Passport",
     "fr": "Choisir un Fan Passport",
     ru: "Выбрать Fan Passport",
-    "mn": "Fan Passport сонгох"
+    "mn": "Фэн паспорт сонгох"
   },
   "mc5c4c5e69231": {
     "ja": "前のFan Passport",
@@ -701,7 +701,7 @@ export const messages = {
     "pt": "Fan Passport anterior",
     "fr": "Fan Passport précédent",
     ru: "Предыдущий фанат Passport",
-    "mn": "Өмнөх Fan Passport"
+    "mn": "Өмнөх фэн паспорт"
   },
   "m13b5b1e2975d": {
     "ja": "次のFan Passport",
@@ -714,7 +714,7 @@ export const messages = {
     "pt": "Próximo Fan Passport",
     "fr": "Fan Passport suivant",
     ru: "Следующий фанат Passport",
-    "mn": "Дараагийн Fan Passport"
+    "mn": "Дараагийн фэн паспорт"
   },
   "meba9f13bd74e": {
     "ja": "すべてのお気に入りを見る",
@@ -805,7 +805,7 @@ export const messages = {
     "pt": "Fan Passport aberto com nove círculos vazios de carimbo",
     "fr": "Fan Passport ouvert avec neuf cercles de tampon vides",
     ru: "Открытый Fan Passport с девятью пустыми кругами для Stamp",
-    "mn": "Есөн хоосон тамгын дугуйтай нээлттэй Fan Passport"
+    "mn": "Есөн хоосон тамгын дугуйтай нээлттэй фэн паспорт"
   },
   "homeTitle": {"ja": "ホーム", "zh-Hans": "首页", "zh-Hant": "首頁", "es": "Inicio", "id": "Beranda", "vi": "Trang chủ", "th": "หน้าแรก", "pt": "Início", "fr": "Accueil", "ru": "Главная", "mn": "Нүүр"},
   "homeMyNews": {"ja": "推しのニュース", "zh-Hans": "我的最爱动态", "zh-Hant": "我的最愛動態", "es": "Noticias de tu favorito", "id": "Kabar favoritmu", "vi": "Tin thần tượng của tôi", "th": "ข่าวคนโปรด", "pt": "Novidades do seu favorito", "fr": "Actus de votre favori", "ru": "Новости кумира", "mn": "Дуртай бүтээгчийн мэдээ"},

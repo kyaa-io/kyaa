@@ -78,7 +78,7 @@ const messagesSource = {
     "pt": "Não foi possível carregar a imagem do Passport.",
     "fr": "Impossible de charger l’image du Passport.",
     ru: "Не удалось загрузить изображение Passport.",
-    "mn": "Passport-ын зургийг ачаалж чадсангүй."
+    "mn": "Паспортын зургийг ачаалж чадсангүй."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

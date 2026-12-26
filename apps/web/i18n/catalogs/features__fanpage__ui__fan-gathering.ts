@@ -91,7 +91,7 @@ const messagesSource = {
     "pt": "{0} fãs por curtida ou Passport",
     "fr": "{0} fans par J’aime ou Passport",
     ru: "Фанаты по лайку или Passport: {0}",
-    "mn": "Таалагдсан эсвэл Passport-оор {0} фэн"
+    "mn": "Таалагдсан эсвэл паспортоор {0} фэн"
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */

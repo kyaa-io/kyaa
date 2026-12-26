@@ -32,7 +32,7 @@ it('uses registered destinations and categories for any number of banners',()=>{
  fireEvent.click(screen.getByRole('button',{name:'Event'}));
  expect(screen.getByRole('link',{name:banners[0].ctaLabel})).toHaveAttribute('href','/events/example?tab=details&locale=ja#join');
  expect(screen.getAllByText('イベント')).toHaveLength(1);
- fireEvent.click(screen.getByRole('button',{name:'Next slide'}));
+ fireEvent.click(screen.getByRole('button',{name:'次のスライド'}));
  expect(screen.getByRole('link',{name:banners[0].ctaLabel})).toHaveAttribute('href','/wena?locale=ja');
 });
 it('hides an empty placement and single-slide controls',()=>{
@@ -73,4 +73,13 @@ it('shows guide banners as slides that open the guide pages in the current langu
  expect(screen.getAllByText('Guide').length).toBeGreaterThan(0);
  fireEvent.click(screen.getByRole('button',{name:'Next slide'}));
  expect(screen.getByRole('link',{name:guides[1].ctaLabel})).toHaveAttribute('href','/guide/dukjil?locale=en');
+});
+
+it('names the pause, previous and next buttons in the page language',()=>{
+ render(<DiscoveryCarousel locale='mn' banners={discoveryBannerFixtures('mn')}/>);
+ expect(screen.getByRole('button',{name:'Автоматаар солихыг түр зогсоох'})).toBeInTheDocument();
+ expect(screen.getByRole('button',{name:'Өмнөх баннер'})).toBeInTheDocument();
+ expect(screen.getByRole('button',{name:'Дараагийн баннер'})).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'Автоматаар солихыг түр зогсоох'}));
+ expect(screen.getByRole('button',{name:'Автоматаар солихыг үргэлжлүүлэх'})).toBeInTheDocument();
 });

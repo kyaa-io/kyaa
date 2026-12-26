@@ -142,7 +142,7 @@ export const messages = {
     "pt": "Carregando seus Fan Passports.",
     "fr": "Chargement de vos Fan Passports.",
     ru: "Загрузка ваших фанатских паспортов.",
-    "mn": "Таны Fan Passport-уудыг ачаалж байна."
+    "mn": "Таны фэн паспортуудыг ачаалж байна."
   },
   "m8261b7a0bdb7": {
     "ja": "Fan Passportを読み込めませんでした。",
@@ -155,7 +155,7 @@ export const messages = {
     "pt": "Não foi possível carregar seus Fan Passports.",
     "fr": "Impossible de charger vos Fan Passports.",
     ru: "Нам не удалось загрузить ваши фан-паспорта.",
-    "mn": "Таны Fan Passport-уудыг ачаалж чадсангүй."
+    "mn": "Таны фэн паспортуудыг ачаалж чадсангүй."
   },
   "m9f6ac5f4882d": {
     "ja": "もう一度試す",
@@ -207,7 +207,7 @@ export const messages = {
     "pt": "Você ainda não tem um Fan Passport.",
     "fr": "Vous n’avez pas encore de Fan Passport.",
     ru: "У вас пока нет Fan Passport.",
-    "mn": "Танд Fan Passport хараахан алга."
+    "mn": "Танд фэн паспорт хараахан алга."
   },
   "m17edf81f334e": {
     "ja": "検索結果がありません。",
@@ -272,7 +272,7 @@ export const messages = {
     "pt": "Com um Fan Passport",
     "fr": "Avec un Fan Passport",
     ru: "С Fan Passport",
-    "mn": "Fan Passport-той"
+    "mn": "Фэн паспорттой"
   },
   "m1e780ecb9a9b": {
     "ja": "ファンページを見る",

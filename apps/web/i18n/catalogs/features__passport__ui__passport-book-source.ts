@@ -13,7 +13,7 @@ const messagesSource = {
     "pt": "Responda perguntas sobre o criador para se verificar como fã. Ao passar, você recebe um Passaporte e já pode publicar, comentar e entrar na sala aberta desta página de fãs.",
     "fr": "Répondez à des questions sur le créateur pour être vérifié comme fan. Une fois réussi, vous recevez un passeport et pouvez publier, commenter et rejoindre le salon libre de cette page de fans.",
     "ru": "Ответьте на вопросы об авторе, чтобы подтвердить, что вы фанат. После этого вы получите паспорт и сразу сможете писать посты и комментарии и заходить в открытый чат этой фан-страницы.",
-    "mn": "Бүтээгчийн талаарх асуултад хариулж фэн болохоо баталгаажуулаарай. Тэнцвэл Passport авч, энэ фэн хуудсанд шууд нийтлэл, сэтгэгдэл бичиж, нээлттэй чат өрөөнд орох боломжтой."
+    "mn": "Бүтээгчийн талаарх асуултад хариулж фэн болохоо баталгаажуулаарай. Тэнцвэл паспорт авч, энэ фэн хуудсанд шууд нийтлэл, сэтгэгдэл бичиж, нээлттэй чат өрөөнд орох боломжтой."
   },
   "missionGo": {
     "ja": "ミッションへ",
@@ -78,7 +78,7 @@ const messagesSource = {
     "pt": "Passaportes dos meus favoritos",
     "fr": "Passeports de mes favoris",
     "ru": "Паспорта моих любимых авторов",
-    "mn": "Миний дуртай хүмүүсийн Passport"
+    "mn": "Миний дуртай хүмүүсийн паспорт"
   },
   "noNickname": {
     "ja": "ニックネームなし",
@@ -195,7 +195,7 @@ const messagesSource = {
     "pt": "Seu primeiro carimbo já está no passaporte.",
     "fr": "Votre premier tampon est dans votre passeport.",
     "ru": "Первый штамп уже в вашем паспорте.",
-    "mn": "Таны анхны тамга Passport-д орлоо."
+    "mn": "Таны анхны тамга паспортод орлоо."
   }
 } satisfies Record<string, TranslatedMessage>;
 /** Browser bundles read the selected language from i18n/packs/*.json instead of carrying all ten (see i18n/pack-registry.ts). */
