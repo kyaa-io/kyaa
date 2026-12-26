@@ -37,6 +37,11 @@ export function routeOf(file) {
   return `/${segments.join("/")}`;
 }
 
+/** 옛 주소를 다른 곳으로 보내는 route.ts 인가(지도의 file 칸으로 본다). */
+export function isMoveHandler(file) {
+  return typeof file === "string" && file.startsWith(`${APP}/`) && file.endsWith("/route.ts");
+}
+
 /** 실제 page.tsx 를 모두 모은다. 관리자 화면(/admin)은 따로 센다. */
 export function discoverRoutes(root = ROOT) {
   const user = [];
@@ -117,6 +122,10 @@ export function checkMap(map, root = ROOT) {
     if (!NON_SCREEN.has(screen.access) && !(screen.states ?? []).length) problems.push(`${where}: 상태가 하나도 없다`);
   }
   const onDisk = new Map(user.map(item => [item.route, item.file]));
+  // 옛 주소 이동은 page.tsx 가 아니라 route.ts(주소 처리기)일 수 있다. 지도가 가리킨 그 파일이 그 주소에 실제로 있으면 화면으로 센다.
+  for (const screen of map.screens) {
+    if (screen.access === "redirect" && isMoveHandler(screen.file) && routeOf(screen.file) === screen.route && existsSync(join(root, screen.file))) onDisk.set(screen.route, screen.file);
+  }
   for (const [route, file] of onDisk) {
     const screen = mapped.get(route);
     if (!screen) problems.push(`지도에 없는 화면: ${route} (${file}) — docs/feature-map.json 에 추가한다`);

@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error 순수 JS 모듈
-import { ROOT, captureCommands, checkMap, discoverRoutes, findScreens, loadMap, renderMarkdown, routeOf, selectorProblem } from "../scripts/feature-map.mjs";
+import { ROOT, captureCommands, checkMap, discoverRoutes, findScreens, isMoveHandler, loadMap, renderMarkdown, routeOf, selectorProblem } from "../scripts/feature-map.mjs";
 
-type Screen = { id: string; route: string };
+type Screen = { id: string; route: string; file: string; access: string };
 const map = loadMap();
 const byId = (id: string): Screen => map.screens.find((screen: Screen) => screen.id === id);
 
@@ -17,7 +17,17 @@ describe("FEATURE-MAP-1129 화면 지도", () => {
     const { user, admin } = discoverRoutes();
     expect(user.length).toBeGreaterThan(100);
     expect(admin.length).toBeGreaterThan(10);
-    expect(new Set(map.screens.map((screen: Screen) => screen.route))).toEqual(new Set(user.map((item: Screen) => item.route)));
+    const pages = map.screens.filter((screen: Screen) => !isMoveHandler(screen.file));
+    expect(new Set(pages.map((screen: Screen) => screen.route))).toEqual(new Set(user.map((item: Screen) => item.route)));
+  });
+
+  it("옛 주소 이동은 route.ts 로도 지도에 둘 수 있고, 그 파일이 없거나 이동이 아니면 잡는다", () => {
+    const moves = map.screens.filter((screen: Screen) => isMoveHandler(screen.file));
+    expect(moves.map((screen: Screen) => screen.route)).toContain("/rankings");
+    expect(moves.every((screen: Screen) => screen.access === "redirect")).toBe(true);
+    const swap = (change: Partial<Screen>) => ({ ...map, screens: map.screens.map((screen: Screen) => (screen.id === "rankings" ? { ...screen, ...change } : screen)) });
+    expect(checkMap(swap({ file: "apps/web/app/rankings/missing/route.ts" })).join("\n")).toContain("지도에는 있는데 화면이 없다: /rankings");
+    expect(checkMap(swap({ access: "public" })).join("\n")).toContain("지도에는 있는데 화면이 없다: /rankings");
   });
 
   it("docs/feature-map.md 는 지도 JSON 에서 만든 그대로다", () => {
