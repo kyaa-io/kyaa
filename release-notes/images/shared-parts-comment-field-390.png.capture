@@ -1,1 +1,1 @@
-{"tool":"local-login","url":"http://localhost:3517/guide/dukjil","mode":"guest","capturedAt":"2026-12-26T06:17:25.482Z","sha256":"05c0ef8f0359f1229b01b8d98dbc6dc4cc357ed25b4df445fb35ee68e6068948","allowedImageHosts":["dev.kyaa.io","kyaa.io","staging.kyaa.io"]}
+{"tool":"local-login","url":"http://localhost:3517/c/local-test-creator/community/2c0d1223-0000-4000-8000-000000000101","mode":"guest","capturedAt":"2026-12-26T07:08:33.045Z","sha256":"002a541cecb6ba9f2146968c934a3b7f6763e80f89006360739d63f219141177","allowedImageHosts":["dev.kyaa.io","kyaa.io","staging.kyaa.io"]}
