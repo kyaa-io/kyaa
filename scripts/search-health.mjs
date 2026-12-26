@@ -68,12 +68,16 @@ export async function verifySearchHealth({ transport = fetch } = {}) {
       : isCreatorHandle(path.slice(1)) ? 'creator' : null;
     if (kind && !selected.has(`${kind}:${locale}`)) selected.set(`${kind}:${locale}`, url);
   }
-  // Regular LIVE pages without a replay are kept out of the sitemap on purpose (a11c6908e), so a LIVE page is
-  // checked only while one is offered; the /live list is always offered.
-  for (const kind of ['home','creator','liveindex','raffles','gift']) {
+  // Some pages are kept out of the sitemap on purpose, so each is checked only while one is offered:
+  // a regular LIVE page without a replay (a11c6908e), and a creator's gift list and gift pages once every gift's entry period
+  // is over (75c3a7e21; the ended gift pages themselves are noindex). The /live list is always offered.
+  for (const kind of ['home','creator','liveindex']) {
     for (const locale of ['ko','en']) assert(selected.has(`${kind}:${locale}`), `SITEMAP_MISSING_${kind}_${locale}`);
   }
-  for (const locale of ['ko','en']) assert(selected.has(`live:${locale}`) === selected.has('live:ko'), `SITEMAP_LIVE_LOCALE_MISMATCH_${locale}`);
+  // An optional page is offered in both languages or in neither.
+  for (const kind of ['live','raffles','gift']) {
+    for (const locale of ['ko','en']) assert(selected.has(`${kind}:${locale}`) === selected.has(`${kind}:ko`), `SITEMAP_${kind.toUpperCase()}_LOCALE_MISMATCH_${locale}`);
+  }
   const pages = [], images = new Set();
   for (const [kind,url] of selected) {
     const { response, body } = await text(url);
