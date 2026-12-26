@@ -99,7 +99,7 @@
 .skeleton { display: grid; gap: var(--space-4); }
 .skeleton i { display: block; height: 220px; border-radius: var(--radius-card); background: var(--color-accent-soft); }
 @media (min-width: 768px) {
-  .head :is(h2, h3) { font-size: var(--fan-heading-size-wide); }
+  .head h2 { font-size: var(--fan-heading-size-wide); }
 }
 
 /* 비로그인: 한 쪽 9칸. 넓은 카드 안에서는 한 줄로 늘어선다. */
