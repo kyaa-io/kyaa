@@ -325,6 +325,8 @@
   border-radius: var(--radius-card);
   background: var(--color-surface);
   word-break: keep-all;
+  /* 띄어쓰기 없는 일본어·중국어 질문도 말풍선 안에서 줄을 바꾼다(없으면 대화 상자가 옆으로 넘친다). */
+  overflow-wrap: anywhere;
 }
 /* 앱이 알리는 한 줄(한도·오류·멈춤·상담 번호). 최애의 말이 아니다. */
 .sys {
