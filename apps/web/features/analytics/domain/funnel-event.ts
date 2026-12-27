@@ -60,12 +60,13 @@ export type ShareProperties = z.infer<typeof sharePropertiesSchema>;
 /**
  * The list under a 케미 result: `view` once per result that shows it, `open` when a cell is tapped, `arrive` when the
  * tapped content reaches its own result. Recorded for the anonymous tab session so one visit can be followed.
+ * Row `ask` is the activity rows at the end of a 질문하기 answer (20270120503000): its `view` carries `row: "ask"`.
  */
 const loopContentSchema = z.enum(["fortune", "saju", "star", "tarot", "run", "match"]);
 const loopFromSchema = z.enum([...loopContentSchema.options, "none"]);
-const loopMove = { from: loopFromSchema, row: z.enum(["creator", "content"]), to: loopContentSchema };
+const loopMove = { from: loopFromSchema, row: z.enum(["creator", "content", "ask"]), to: loopContentSchema };
 export const chemiNextPropertiesSchema = z.discriminatedUnion("step", [
-  z.object({ step: z.literal("view"), from: loopFromSchema }).strict(),
+  z.object({ step: z.literal("view"), from: loopFromSchema, row: z.literal("ask").optional() }).strict(),
   z.object({ step: z.literal("open"), ...loopMove }).strict(),
   z.object({ step: z.literal("arrive"), ...loopMove }).strict(),
 ]);
@@ -109,7 +110,7 @@ type EventShape = {
   celebrityId: string | null; liveEventId: string | null; missionId: string | null; benefitId: string | null;
 };
 
-/** Mirrors the record_product_event_v1 rules of 20261219010000 and 20270117300000 for the browser events. */
+/** Mirrors the record_product_event_v1 rules of 20261219010000, 20270117300000 and 20270120503000 for the browser events. */
 export function validateFunnelClientEvent(event: EventShape, context: z.RefinementCtx): void {
   const rules = {
     page_view: ["web.page_view", pageViewKey, pageViewPropertiesSchema],

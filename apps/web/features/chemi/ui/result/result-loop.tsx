@@ -29,9 +29,10 @@ import styles from "./result-loop.module.css";
 
 /** 누른 칸을 다음 화면의 결과까지 들고 간다. 같은 탭에서만 읽는다(측정 전용). */
 const PENDING_KEY = "kyaa.chemi.next";
-type Move = { from: LoopContent | "none"; row: "creator" | "content"; to: LoopContent };
+type Move = { from: LoopContent | "none"; row: "creator" | "content" | "ask"; to: LoopContent };
 
-function rememberMove(move: Move) {
+/** 질문하기 답 끝의 활동 행(ask-scene)도 같은 방식으로 남겨, 도착한 결과의 이 목록이 `arrive` 를 센다. */
+export function rememberMove(move: Move) {
   try { window.sessionStorage.setItem(PENDING_KEY, JSON.stringify(move)); } catch { /* 저장이 막힌 브라우저는 도착만 세지 못한다. */ }
 }
 

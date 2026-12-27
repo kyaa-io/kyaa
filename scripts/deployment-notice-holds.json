@@ -167,7 +167,8 @@
     "release-notes/2026-12-16-chemi-login-copy-prod.json",
     "release-notes/2026-12-23-chemi-growth-myrank-box.json",
     "release-notes/2026-12-27-chemi-match-live-section-title.json",
-    "release-notes/2026-12-27-chemi-banner-dots-touch.json"
+    "release-notes/2026-12-27-chemi-banner-dots-touch.json",
+    "release-notes/2026-12-27-chemi-ask-next-rows.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

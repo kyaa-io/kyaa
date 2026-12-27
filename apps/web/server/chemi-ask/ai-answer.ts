@@ -1,10 +1,12 @@
 import "server-only";
 import scoreCopy from "./score-copy.ko.json";
+import nextPrompt from "./next-prompt.ko.json";
 import { createHash } from "node:crypto";
 import { elementCounts, elementName, elements, isChart } from "@/app/chemi/saju/chart";
 import { askLinesFor, askPages, askName, askVoice, type AskCharacter, type AskContent, type AskTopic } from "@/features/chemi/ask/lines";
 import { chemiPersona, isChemiPersona } from "@/features/chemi/persona";
 import { TAROT_DECK } from "@/features/chemi/tarot/deck";
+import { ASK_NEXT_CATALOG, ASK_NEXT_SURFACE, askNextActions, askNextMessage, type AskNextMessage } from "@/features/chemi/ask/next-actions";
 import { askAiReady, askAiText } from "./ai-provider";
 import { askBasis, askEvidence } from "./answer";
 import { classifyAsk } from "./guard";
@@ -119,6 +121,27 @@ function retryNote(fault: string, input: AskAiInput) {
   }
 }
 
+/** 첫 답 끝의 활동 행(next-actions.ts). 답 글 규칙과 따로, 답 뒤 한 줄에만 쓰게 한다. 문장은 next-prompt.ko.json. */
+function nextRule(content: AskContent) {
+  const choices = Object.entries(nextPrompt.names).filter(([id]) => id !== content).map(([id, name]) => `${id}(${name})`).join(", ");
+  const example = { version: "1.0", createSurface: { surfaceId: ASK_NEXT_SURFACE, catalogId: ASK_NEXT_CATALOG, components: [
+    { id: "a1", component: "ChemiNextAction", activityId: "tarot", order: 1 },
+  ] } };
+  return [nextPrompt.rule, `${nextPrompt.format}${JSON.stringify(example)}`, nextPrompt.choose.replace("{choices}", choices)].join("\n");
+}
+
+/** 모델 글에서 답 문장과 뒤에 붙은 활동 메시지를 나눈다. 메시지가 없거나 읽히지 않으면 fragment 는 undefined. */
+export function splitAskReply(raw: string): { text: string; fragment?: unknown } {
+  const at = raw.search(/\{\s*"version"/u);
+  if (at < 0) return { text: raw };
+  const text = raw.slice(0, at).replace(/`{3}(?:json)?\s*$/u, "");
+  try {
+    return { text, fragment: JSON.parse(raw.slice(at).replace(/`{3}\s*$/u, "").trim()) };
+  } catch {
+    return { text, fragment: null };
+  }
+}
+
 export function askPrompt(input: AskAiInput, fault?: string) {
   const korean = hangul.test(input.question);
   const own = askLinesFor(input.character);
@@ -145,6 +168,7 @@ export function askPrompt(input: AskAiInput, fault?: string) {
     "얼마·언제·몇을 묻는다면 질문에 직접 답하는 숫자나 판단 기준을 조언 문장에 넣는다. 풀이에 맞는 수치가 없으면 실천할 시점이나 한도를 정하는 조건을 제시한다. 보조 용언은 가져 봐처럼 띄어 쓴다.",
     "5. 목록·이모지·기호·따옴표·줄 바꿈 없이 말하듯 쓴 문장만 낸다. 문장마다 마침표·물음표·느낌표를 쓰고 이번 답이나 앞 답과 같은 문장을 반복하지 않는다.",
     korean ? "6. 한국어로 답한다." : "6. 팬이 쓴 언어로 답하고, 위 말투의 느낌(친근함·정중함)만 살린다.",
+    ...(input.before ? [] : [nextRule(input.content)]),
   ].join("\n");
   const optionalContextKo = `[팬이 동의한 상황] ${input.optionalContext}. 팬의 상황에 맞게 조언하되 구체적인 사건이나 사람을 추정하지 않는다.`;
   const user = [
@@ -222,21 +246,31 @@ export function askAnswerFault(answer: string, input: AskAiInput): string | null
 }
 
 /** 같은 풀이·같은 질문은 다시 부르지 않는다(서버 한 대 안에서, 6시간). */
-const cache = new Map<string, { answer: string; until: number }>();
+export type AskAiResult = { answer: string; a2ui: AskNextMessage | null };
+const cache = new Map<string, AskAiResult & { until: number }>();
 const CACHE_MS = 6 * 60 * 60 * 1000;
 const CACHE_SIZE = 500;
 export const clearAskAiCache = () => cache.clear();
 
-const log = (outcome: string, retries = 0) =>
-  console.info(JSON.stringify({ event: "chemi_ask_ai", outcome, ...(retries ? { retries } : {}) }));
+const log = (outcome: string, retries = 0, next?: string) =>
+  console.info(JSON.stringify({ event: "chemi_ask_ai", outcome, ...(retries ? { retries } : {}), ...(next ? { next } : {}) }));
 
-export async function aiAnswer(input: AskAiInput, rpc: Rpc, p_user: string): Promise<string | null> {
+/** 활동 메시지 판정(로그용 낱말과 화면에 보낼 메시지). 검증에 떨어지면 버리고 글 답만 남긴다. */
+function nextOf(fragment: unknown, input: AskAiInput): { next: string; a2ui: AskNextMessage | null } {
+  if (input.before) return { next: "", a2ui: null };
+  if (fragment === undefined) return { next: "next_none", a2ui: null };
+  const actions = askNextActions(fragment, input.content);
+  if (!actions) return { next: "next_rejected", a2ui: null };
+  return { next: `next_${actions.length}`, a2ui: actions.length ? askNextMessage(actions) : null };
+}
+
+export async function aiAnswer(input: AskAiInput, rpc: Rpc, p_user: string): Promise<AskAiResult | null> {
   if (classifyAsk(input.question) || !askAiReady()) return null;
   const key = createHash("sha256").update(JSON.stringify([
     p_user, input.character, input.content, input.kind ?? null, input.topic, input.question, input.result, input.before ?? null, input.recentAnswers ?? [],
   ])).digest("hex");
   const hit = cache.get(key);
-  if (hit && hit.until > Date.now()) return log("cache"), hit.answer;
+  if (hit && hit.until > Date.now()) return log("cache"), { answer: hit.answer, a2ui: hit.a2ui };
   const deadline = Date.now() + TIMEOUT_MS;
   // 질문 차감은 부른 쪽이 답을 받은 뒤 SQL 에서 한 번만 한다. 여기서 다시 불러도 차감되지 않는다.
   let fault: string | undefined;
@@ -254,12 +288,14 @@ export async function aiAnswer(input: AskAiInput, rpc: Rpc, p_user: string): Pro
       const { system, user } = askPrompt(input, fault);
       const reply = await askAiText({ system, user, signal: AbortSignal.timeout(Math.min(left, ATTEMPT_MS)) });
       await rpc("chemi_ai_record", { p_purpose: "ask", p_in: reply.tokensIn, p_out: reply.tokensOut }).catch(() => undefined);
-      const answer = normalizeAskScores(normalizeAskSpacing(reply.text.replace(/\s+/g, " ").trim()));
+      const { text, fragment } = splitAskReply(reply.text);
+      const answer = normalizeAskScores(normalizeAskSpacing(text.replace(/\s+/g, " ").trim()));
       fault = askAnswerFault(answer, input) ?? undefined;
       if (!fault) {
+        const { next, a2ui } = nextOf(fragment, input);
         if (cache.size >= CACHE_SIZE) cache.delete(cache.keys().next().value!);
-        cache.set(key, { answer, until: Date.now() + CACHE_MS });
-        return log(retries ? "answered_after_retry" : "answered", retries), answer;
+        cache.set(key, { answer, a2ui, until: Date.now() + CACHE_MS });
+        return log(retries ? "answered_after_retry" : "answered", retries, next), { answer, a2ui };
       }
       outcome = `rejected_${fault}`;
     } catch (error) {
