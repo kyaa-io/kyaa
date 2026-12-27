@@ -346,6 +346,25 @@ describe("질문 API + AI", () => {
     // AI 가 끝내 답하지 못한 대체 답은 차감하지 않는다(FIX-CHEMI-ASK-FALLBACK-NO-CHARGE-1227).
     expect(saved("chemi_ask_submit").p_free).toBe(true);
   });
+  it("하루 상한에 걸려 모델을 못 부르면 대체 답을 무료로 넣지 않는다(FIX-CHEMI-ASK-FREE-CAP-1227)", async () => {
+    db({ chemi_ai_reserve: false });
+    await askRoute("submit", post("/api/chemi/ask", question));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(saved("chemi_ask_submit").p_answer).toMatch(/^연애 운이 55점이야/);
+    expect(saved("chemi_ask_submit").p_free).toBe(false);
+  });
+  it("다시 부르다 상한에 닿아도 이미 모델을 불렀으면 무료 대체 답이다", async () => {
+    db();
+    let reserves = 0;
+    rpc.mockImplementation(async (name: string) => (name === "chemi_ai_reserve" ? ++reserves < 2 : ({
+      chemi_reading_detail: { result: fortune }, chemi_ask_thread: null, chemi_ask_state: { left: 2, pausedUntil: null },
+      chemi_ask_submit: { thread: {}, charged: true },
+    } as Record<string, unknown>)[name]));
+    model("연애 운이 55점이야. 금요일에 고백해 봐.");
+    await askRoute("submit", post("/api/chemi/ask", question));
+    expect(modelCalls()).toHaveLength(1);
+    expect(saved("chemi_ask_submit").p_free).toBe(true);
+  });
   it("포인트로 물은 질문도 AI 가 끝내 답하지 못하면 차감하지 않는다", async () => {
     db({ chemi_ask_state: { left: 0, pausedUntil: null, extraLeft: 3, extraCost: 20, points: 50 } });
     model("연애 운이 55점이야. 금요일에 고백해 봐.");

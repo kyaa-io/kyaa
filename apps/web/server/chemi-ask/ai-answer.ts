@@ -355,7 +355,10 @@ function nextOf(fragment: unknown, input: AskAiInput): { next: string; a2ui: Ask
   return { next: `next_${actions.length}`, a2ui: actions.length ? askNextMessage(actions) : null };
 }
 
-export async function aiAnswer(input: AskAiInput, rpc: Rpc, p_user: string): Promise<AskAiResult | null> {
+/** 모델을 한 번이라도 불렀는지(하루 상한·예약 실패로 못 불렀으면 false) — 부른 쪽이 무료 대체 답 여부를 가를 때 쓴다. */
+export type AskAiTrace = { modelCalled: boolean };
+
+export async function aiAnswer(input: AskAiInput, rpc: Rpc, p_user: string, trace?: AskAiTrace): Promise<AskAiResult | null> {
   if (classifyAsk(input.question) || !askAiReady()) return null;
   const key = createHash("sha256").update(JSON.stringify([
     p_user, input.character, input.content, input.kind ?? null, input.topic, input.question, input.result, input.before ?? null, input.recentAnswers ?? [],
@@ -376,6 +379,7 @@ export async function aiAnswer(input: AskAiInput, rpc: Rpc, p_user: string): Pro
         p_user, p_purpose: "ask", p_user_calls: ASK_AI_USER_DAILY_CALLS, p_day_calls: ASK_AI_DAILY_CALLS, p_day_tokens: ASK_AI_DAILY_TOKENS,
       });
       if (reserved !== true) return log("capped", retries), null;
+      if (trace) trace.modelCalled = true;
       const { system, user } = askPrompt(input, fault);
       const reply = await askAiText({ system, user, signal: AbortSignal.timeout(Math.min(left, ATTEMPT_MS)) });
       await rpc("chemi_ai_record", { p_purpose: "ask", p_in: reply.tokensIn, p_out: reply.tokensOut }).catch(() => undefined);
