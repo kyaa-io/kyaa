@@ -281,7 +281,13 @@ export function MatchScreen({
             {/* 상대 줄은 '오늘 봤어요' 줄이 붙은 상대에 맞춰 모두 같은 높이로 선다(같은 버튼 역할의 높이 통일). */}
             <div className={styles.partners}>
             {(partners ?? []).map((item) => (
-              <FanAction key={item.id} disabled={busy} aria-pressed={item.id === chosen} onClick={() => setChosen(item.id)}>
+              <FanAction key={item.id} disabled={busy} aria-pressed={item.id === chosen}
+                onClick={() => {
+                  setChosen(item.id);
+                  // 오늘 무료를 이미 다른 상대에게 썼으면 오늘 안 본 상대는 요청 없이 바로 한도 안내로('+ 다른 사람과 한 번 더'와 같은 방식).
+                  if (limited && !seenToday.includes(item.id)) setError("dailyLimit");
+                }}
+              >
                 <span className={styles.partner}>
                   <FanText role="item">{item.nickname}</FanText>
                   <FanText role="meta">{item.birthDate.replaceAll("-", ".")}</FanText>

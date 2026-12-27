@@ -35,9 +35,11 @@ it("has every label in all twelve languages", () => {
 
 it("picks a saved partner, shows four meters and the closest aspects, and explains the daily limit", async () => {
   let limit = false;
+  let posts = 0;
   vi.stubGlobal(
     "fetch",
     vi.fn(async (path: string) => {
+      if (path === "/api/chemi/readings") posts += 1;
       if (path === "/api/chemi/profile")
         return Response.json({ birth: { birthDate: "1995-05-05" }, partners: [{ id: "p1", nickname: "민지", birthDate: "1997-03-12" }, { id: "p2", nickname: "동생", birthDate: "2001-11-03" }] });
       if (limit) return Response.json({ error: { code: "CHEMI_PAYMENT_REQUIRED" } }, { status: 402 });
@@ -53,7 +55,11 @@ it("picks a saved partner, shows four meters and the closest aspects, and explai
   expect(screen.queryByText(/Jupiter/)).toBeNull();
   limit = true;
   fireEvent.click(screen.getByRole("button", { name: "다른 사람과" }));
+  const postsBefore = posts;
   fireEvent.click(await screen.findByRole("button", { name: /동생/ }));
+  // 오늘 안 본 저장 상대를 누르면 요청 없이 바로 한도 안내(POSTSHIP S1).
+  expect(screen.getByRole("status")).toHaveTextContent("오늘 무료 궁합은 다 봤어요.");
+  expect(posts).toBe(postsBefore);
   // 오늘 무료를 쓴 날(freeUsed): 알약은 남은 0번, 오늘 안 본 상대의 주 버튼은 같은 한도만 되풀이하므로 처음부터 없다. 오늘 본 상대는 다시 볼 수 있다.
   expect(screen.getByText("오늘 무료 0번")).toBeVisible();
   expect(screen.queryByText("오늘 무료 1번")).toBeNull();
