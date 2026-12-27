@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest";
 import { ChemiHome } from "./home";
 import { home as copy } from "@/features/chemi/i18n/locales/ko/chemi.json";
 import { GameRankings, type GameRanking } from "./game-rankings";
+import { playersLine } from "@/features/chemi/games/players";
 import { flashNumbers } from "@/features/rankings/ui/ranking-rows";
 
 vi.mock("@/features/auth/client/cognito-auth", () => ({ useByUsAuth: () => ({ ready: false }) }));
@@ -162,11 +163,11 @@ it("opens the places after the top five with 더 보기 and counts real players 
   const row = (place: number, isMe = false) => ({ id: `r${place}`, name: `팬${place}`, place, change: 0, record: String(1000 - place), isMe });
   const game: GameRanking = {
     game: "run", title: "최애 런 랭킹", status: "ready", leaders: [1, 2, 3, 4, 5].map((place) => row(place)), more: [6, 7].map((place) => row(place, place === 7)),
-    players: { total: 128, week: 12 }, mine: row(7, true),
+    players: { today: 3, total: 128, week: 12 }, mine: row(7, true),
   };
   render(<GameRankings label={copy.rankings} games={[game]} mineLabel="내 기록" moreLabel="더 보기" lessLabel="접기"
-    playersLabel={({ total, week }) => `지금까지 ${total}명 참여 · 이번 주 ${week}명`} />);
-  expect(screen.getByText("지금까지 128명 참여 · 이번 주 12명")).toBeVisible();
+    playersLabel={(players) => playersLine("ko", players)} />);
+  expect(screen.getByText("이번 주 12명 참여")).toBeVisible();
   expect(screen.queryByText("팬6")).toBeNull();
   expect(screen.getByText("내 기록")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "더 보기" }));
@@ -177,8 +178,8 @@ it("opens the places after the top five with 더 보기 and counts real players 
 });
 
 it("draws no player count when nobody has finished a game", () => {
-  const game: GameRanking = { game: "pair", title: "짝 맞추기 랭킹", status: "ready", leaders: [], players: { total: 0, week: 0 }, mine: null };
-  render(<GameRankings label={copy.rankings} games={[game]} playersLabel={({ total }) => `지금까지 ${total}명 참여`} />);
+  const game: GameRanking = { game: "pair", title: "짝 맞추기 랭킹", status: "ready", leaders: [], players: { today: 0, total: 0, week: 0 }, mine: null };
+  render(<GameRankings label={copy.rankings} games={[game]} playersLabel={(players) => playersLine("ko", players)} />);
   expect(screen.queryByText(/명 참여/)).toBeNull();
   expect(screen.queryByRole("button", { name: "더 보기" })).toBeNull();
 });

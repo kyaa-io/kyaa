@@ -86,8 +86,6 @@
     "rankingOf": "{game}排名",
     "thisWeek": "本週",
     "myRecord": "我的紀錄",
-    "playersTotal": "累計{n}人參與",
-    "playersWeek": "本週{n}人",
     "type": "類型契合度"
   },
   "myBirth": {
@@ -244,6 +242,7 @@
     "springNote": "尚未立春，所以這份解讀以前一年計算。",
     "avoid": "要避免的事",
     "offline": "網路已中斷。",
+    "online": "網路已恢復。",
     "months": "十二個月",
     "today": "今天",
     "highlight": "今日重點",
@@ -460,6 +459,9 @@
     "askKept": "提問次數不變",
     "askError": "未收到回答，提問次數不變。",
     "askResend": "重新傳送",
+    "askLeaveTitle": "正在寫的問題會消失",
+    "askLeaveStay": "繼續寫",
+    "askLeaveGo": "離開",
     "askLoadFailed": "無法載入提問。",
     "askLimit": "今天的提問已用完。",
     "askRemind": "明天提醒我",

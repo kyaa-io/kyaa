@@ -55,8 +55,13 @@ export async function POST(request: Request) {
     const info = (playId: string) => rpc(`chemi_${mode}_info`, { p_user, p_play: playId }) as Promise<{ playId: string; seed: number; issuedAt: string; status: string } | null>;
     switch (body.action) {
       case "lobby":
-      case "sound":
-        return reply(await rpc(`chemi_${mode}_lobby`, { p_user, p_sound: body.action === "sound" ? body.sound : null }));
+      case "sound": {
+        const lobby = await rpc(`chemi_${mode}_lobby`, { p_user, p_sound: body.action === "sound" ? body.sound : null }) as object;
+        if (body.action === "sound") return reply(lobby);
+        // 시작 화면의 참여자 수: 입구 랭킹 카드와 같은 함수(chemi_game_players)로 읽는다. 못 읽어도 로비는 그대로 보낸다.
+        const participation = await rpc("chemi_game_players", { p_game: mode }).catch(() => null);
+        return reply({ ...lobby, participation });
+      }
       case "equip":
         if (mode !== "match") return reply({}, 400);
         return reply(await rpc("chemi_match_equip", {p_user, p_stage: body.stage}));

@@ -86,8 +86,6 @@
     "rankingOf": "{game}ランキング",
     "thisWeek": "今週",
     "myRecord": "自分の記録",
-    "playersTotal": "これまで{n}人が参加",
-    "playersWeek": "今週{n}人",
     "type": "16タイプ相性"
   },
   "myBirth": {
@@ -244,6 +242,7 @@
     "springNote": "まだ立春前なので、この鑑定は前の年で計算しています。",
     "avoid": "避けること",
     "offline": "接続が切れました。",
+    "online": "再接続しました。",
     "months": "十二か月",
     "today": "今日",
     "highlight": "今日のポイント",
@@ -460,6 +459,9 @@
     "askKept": "質問回数はそのまま",
     "askError": "答えを受け取れなかったため、質問回数はそのままです。",
     "askResend": "もう一度送る",
+    "askLeaveTitle": "書きかけの質問が消えます",
+    "askLeaveStay": "書き続ける",
+    "askLeaveGo": "やめる",
     "askLoadFailed": "質問を読み込めませんでした。",
     "askLimit": "今日の質問をすべて使いました。",
     "askRemind": "明日知らせて",

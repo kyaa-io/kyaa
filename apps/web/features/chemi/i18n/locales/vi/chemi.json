@@ -86,8 +86,6 @@
     "rankingOf": "Xếp hạng {game}",
     "thisWeek": "Tuần này",
     "myRecord": "Thành tích của tôi",
-    "playersTotal": "{n} người đã tham gia",
-    "playersWeek": "{n} người tuần này",
     "type": "Độ hợp kiểu tính cách"
   },
   "myBirth": {
@@ -244,6 +242,7 @@
     "springNote": "Chưa đến lập xuân nên luận giải này tính theo năm trước.",
     "avoid": "Điều nên tránh",
     "offline": "Mất kết nối.",
+    "online": "Đã kết nối lại.",
     "months": "Mười hai tháng",
     "today": "Hôm nay",
     "highlight": "Điểm nổi bật hôm nay",
@@ -460,6 +459,9 @@
     "askKept": "Số câu hỏi giữ nguyên",
     "askError": "Chưa nhận được câu trả lời nên số câu hỏi giữ nguyên.",
     "askResend": "Gửi lại",
+    "askLeaveTitle": "Câu hỏi đang viết sẽ mất",
+    "askLeaveStay": "Viết tiếp",
+    "askLeaveGo": "Thoát",
     "askLoadFailed": "Không tải được câu hỏi.",
     "askLimit": "Bạn đã dùng hết câu hỏi hôm nay.",
     "askRemind": "Nhắc tôi ngày mai",

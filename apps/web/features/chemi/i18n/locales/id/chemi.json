@@ -86,8 +86,6 @@
     "rankingOf": "Peringkat {game}",
     "thisWeek": "Minggu ini",
     "myRecord": "Rekor saya",
-    "playersTotal": "{n} pemain sejauh ini",
-    "playersWeek": "{n} minggu ini",
     "type": "Kecocokan tipe"
   },
   "myBirth": {
@@ -244,6 +242,7 @@
     "springNote": "Musim semi belum mulai, jadi ramalan ini memakai tahun sebelumnya.",
     "avoid": "Yang perlu dihindari",
     "offline": "Koneksi terputus.",
+    "online": "Koneksi tersambung kembali.",
     "months": "Dua belas bulan",
     "today": "Hari ini",
     "highlight": "Sorotan hari ini",
@@ -460,6 +459,9 @@
     "askKept": "Jumlah pertanyaan tetap",
     "askError": "Jawaban tidak diterima, jumlah pertanyaanmu tetap.",
     "askResend": "Kirim lagi",
+    "askLeaveTitle": "Pertanyaanmu akan hilang",
+    "askLeaveStay": "Lanjut menulis",
+    "askLeaveGo": "Keluar",
     "askLoadFailed": "Pertanyaan tidak dapat dimuat.",
     "askLimit": "Pertanyaan hari ini sudah habis.",
     "askRemind": "Ingatkan besok",

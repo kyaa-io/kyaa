@@ -86,8 +86,6 @@
     "rankingOf": "Ranking de {game}",
     "thisWeek": "Esta semana",
     "myRecord": "Meu recorde",
-    "playersTotal": "{n} participantes no total",
-    "playersWeek": "{n} nesta semana",
     "type": "Afinidade de tipos"
   },
   "myBirth": {
@@ -244,6 +242,7 @@
     "springNote": "A primavera ainda não começou, então esta leitura usa o ano anterior.",
     "avoid": "O que evitar",
     "offline": "A conexão caiu.",
+    "online": "A conexão voltou.",
     "months": "Os doze meses",
     "today": "Hoje",
     "highlight": "Destaque de hoje",
@@ -460,6 +459,9 @@
     "askKept": "Número de perguntas mantido",
     "askError": "A resposta não chegou, então seu número de perguntas foi mantido.",
     "askResend": "Enviar de novo",
+    "askLeaveTitle": "Sua pergunta será perdida",
+    "askLeaveStay": "Continuar escrevendo",
+    "askLeaveGo": "Sair",
     "askLoadFailed": "Não foi possível carregar as perguntas.",
     "askLimit": "Você usou todas as perguntas de hoje.",
     "askRemind": "Avise-me amanhã",

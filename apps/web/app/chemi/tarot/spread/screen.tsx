@@ -180,6 +180,8 @@ export function TarotSpread({ locale, character }: { locale: AppLocale; characte
   return (
     <div className={styles.root} data-chemi-immersive="" data-step="pick" data-tarot-spread="pick">
       {chips(text("spreadStep", { step }))}
+      {/* 카드를 고르는 동안에도 화면마다 h1 하나는 있어야 한다. 눈에는 위 칩이 단계를 알려 준다. */}
+      <div className={styles.srTitle}><FanHeading as="h1">{text("spreadTitle")}</FanHeading></div>
       <section className={styles.stage}>
         <div className={styles.scene}>
           <picture>
