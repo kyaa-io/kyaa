@@ -1,1 +1,0 @@
-{"tool":"local-login","url":"http://localhost:3811/chemi/tarot","mode":"login","capturedAt":"2026-12-27T14:33:41.726Z","sha256":"16f8a14a5a56d199671494ddd15795d44236b94bff38f9965de0216ca363bb94","appFlags":{"CHEMI_ASK_AI":"false","CHEMI_TAB":"true"},"allowedImageHosts":["dev.kyaa.io","kyaa.io","staging.kyaa.io"]}

@@ -15,7 +15,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { ReadingCreatorPicker } from "@/features/chemi/ui/reading-creator-picker";
 import { FanAction } from "@/components/fan-ui/fan-action";
-import { FanSheet } from "@/components/fan-ui/fan-dialog";
+import { FanDialog, FanSheet } from "@/components/fan-ui/fan-dialog";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { FanIconButton } from "@/components/fan-ui/fan-icon-button";
 import {
@@ -57,7 +57,7 @@ import {
   ASK_REACTIONS, ASK_RECALLS, ASK_TOPICS,
   type AskCharacter, type AskContent, type AskRecall, type AskTopic,
 } from "./lines";
-import { askBack, askGo, type AskLocation } from "./location";
+import { askBack, askGo, useAskLeaveGuard, type AskLocation } from "./location";
 import { askNextActions } from "./next-actions";
 import { recordChemiResultNext } from "@/features/analytics/client/chemi-next-event";
 import { entryHref, type LoopContent } from "@/features/chemi/domain/result-loop";
@@ -158,6 +158,9 @@ function AskConversation({ locale, content, character, readingId, at, result, in
   const [blocked, setBlocked] = useState<Thread | null>(null);
   const [input, setInput] = useState(initialQuestion ?? "");
   const [sheet, setSheet] = useState<"history" | "share" | "extra" | null>(null);
+  // 쓰던 질문이 있는 채로 첫 단계에서 뒤로 가면 나가기 전에 확인한다.
+  const [leaving, setLeaving] = useState(false);
+  useAskLeaveGuard({ dirty: input.trim() !== "" && input !== initialQuestion && !draft, paused: leaving, stepKey: at.step, onLeave: () => setLeaving(true) });
   // 포인트로 하나 더 묻기로 한 뒤 다음 질문 하나에만 켠다. 답을 받거나 실패하면 끈다.
   const [extra, setExtra] = useState(false);
   const [busy, setBusy] = useState<"remind" | "share" | null>(null);
@@ -262,7 +265,8 @@ function AskConversation({ locale, content, character, readingId, at, result, in
           klass: body.blocked.klass, answer: body.blocked.answer, followupQuestion: null, followupAnswer: null, date: kstToday(),
         });
         setFresh(next.threadId);
-        return askGo({ step: "answer", thread: next.threadId }, "replace");
+        // 보통 답과 같은 칸 쌓기: 첫 질문이면 한 칸 나아가 뒤로 가면 질문 쓰기, 이어 묻기면 그 칸을 답으로 바꾼다.
+        return askGo({ step: "answer", thread: next.threadId }, next.followOf ? "replace" : "push");
       }
       if (body.thread?.status === "blocked") setBlocked(body.thread);
       // 받은 메시지를 서버와 같은 엄격 검사로 다시 읽는다. 떨어지면 행 없이 글 답만 보인다.
@@ -1061,6 +1065,17 @@ function AskConversation({ locale, content, character, readingId, at, result, in
         )}
       </FanSheet>
 
+      <FanDialog
+        open={leaving}
+        onOpenChange={(next) => !next && setLeaving(false)}
+        title={text("askLeaveTitle")}
+        closeLabel={text("close")}
+        size="sm"
+        alert
+        trackHistory={false}
+        primary={{ label: text("askLeaveStay"), onClick: () => setLeaving(false) }}
+        secondary={{ label: text("askLeaveGo"), onClick: askBack }}
+      />
       <ExtraPlayDialog
         open={sheet === "extra"}
         onOpenChange={(next) => !next && setSheet(null)}

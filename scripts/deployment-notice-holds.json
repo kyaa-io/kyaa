@@ -186,6 +186,9 @@
     "release-notes/2026-12-27-chemi-share-ink-offline-toast.json",
     "release-notes/2026-12-27-chemi-postship-observations.json",
     "release-notes/2026-12-27-chemi-postship-hero-tablet.json",
+    "release-notes/2026-12-27-chemi-ask-leave-back-order.json",
+    "release-notes/2026-12-27-chemi-ask-leave-after-chip-clear.json",
+    "release-notes/2026-12-27-chemi-ask-leave-confirm.json",
     "release-notes/2026-12-27-chemi-tomorrow-remind-common.json"
   ],
   "telegram-certification": [

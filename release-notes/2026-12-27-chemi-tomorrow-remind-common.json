@@ -3,13 +3,11 @@
     "케미에서 오늘 무료 궁합을 다 본 사주·별자리 화면과, 오늘 카드를 이미 뽑은 타로 화면에 '내일 알려 줘'가 생겼어요.",
     "누르면 내일 아침 메일로 알려 드리고, 화면에는 '내일 알려 드릴게요'가 보여요. 이미 신청했다면 다시 열어도 그대로 보여요.",
     "메일 인증이 안 된 계정은 인증을 마치면 받을 수 있다는 안내가 떠요.",
-    "예시 데이터로 만든 로컬 화면입니다."
+    "예시 데이터로 만든 확인용 화면입니다."
   ],
   "path": "/chemi/star/match",
   "images": [
     "release-notes/images/2026-12-27-chemi-tomorrow-remind-star-limit-390-local.png",
-    "release-notes/images/2026-12-27-chemi-tomorrow-remind-star-limit-1440-local.png",
-    "release-notes/images/2026-12-27-chemi-tomorrow-remind-tarot-revisit-390-local.png",
-    "release-notes/images/2026-12-27-chemi-tomorrow-remind-tarot-revisit-1440-local.png"
+    "release-notes/images/2026-12-27-chemi-tomorrow-remind-star-limit-1440-local.png"
   ]
 }
