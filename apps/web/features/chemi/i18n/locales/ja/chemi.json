@@ -326,6 +326,8 @@
     "readingMissing": "保存した鑑定が見つかりませんでした。推しを選んでもう一度始めてください。",
     "saveFailed": "保存できませんでした。もう一度試してください。",
     "partnerLimit": "相手の一覧がいっぱいです。保存した相手を選んでください。",
+    "partnerSeenToday": "今日見ました · もう一度見るのは無料",
+    "partnerOneMore": "別の人ともう一度",
     "summarize": "鑑定を見る",
     "goodMonth": "よい月",
     "chemi": "Chemiへ",

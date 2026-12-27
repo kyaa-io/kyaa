@@ -326,6 +326,8 @@
     "readingMissing": "No se encontró la lectura guardada. Elige un favorito para empezar de nuevo.",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
     "partnerLimit": "Tu lista está llena. Elige una persona guardada.",
+    "partnerSeenToday": "Visto hoy · Verlo de nuevo es gratis",
+    "partnerOneMore": "Una más con otra persona",
     "summarize": "Ver mi lectura",
     "goodMonth": "Mes favorable",
     "chemi": "Ir a Chemi",

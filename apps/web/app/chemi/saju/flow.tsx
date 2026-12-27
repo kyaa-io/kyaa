@@ -42,6 +42,7 @@ import {
   isAuthFailure,
   listFirsts,
   loadProfile,
+  loadSeenToday,
   loadPairReading,
   loadReading,
   orAbort,
@@ -163,6 +164,7 @@ export function SajuFlow({
   const [points, setPoints] = useState(0);
   const [exp, setExp] = useState(0);
   const [partners, setPartners] = useState<Partner[]>([]);
+  const [seenToday, setSeenToday] = useState<string[]>([]);
   const [pair, setPair] = useState<Pair>();
   const [pairName, setPairName] = useState("");
   const [sharing, setSharing] = useState(false);
@@ -584,8 +586,10 @@ export function SajuFlow({
   async function openPair() {
     if (!authenticated) return setSheet("login");
     try {
-      const profile = await loadProfile(await getAccessToken());
+      const token = await getAccessToken();
+      const [profile, seen] = await Promise.all([loadProfile(token), loadSeenToday(token)]);
       setPartners(profile.partners);
+      setSeenToday(seen);
       setSheet(profile.partners.length ? "pairPick" : "pair");
     } catch {
       showFanToast({ title: text("partnerFailure"), tone: "error" });
@@ -614,6 +618,7 @@ export function SajuFlow({
       if (abort.current !== controller) return;
       const next: Pair = { id: data.readingId, name: who, result: data.result, timeKnown };
       pairs.current.set(next.id, next);
+      setSeenToday((list) => (list.includes(partnerId) ? list : [...list, partnerId]));
       setPair(next);
       setPhase("idle");
       lastPair.current = null;
@@ -824,6 +829,9 @@ export function SajuFlow({
                   <span className={sheetStyles.topicText}>
                     <FanText role="item">{partner.nickname}</FanText>
                     <FanText role="meta">{partner.birthDate.replaceAll("-", ".")}</FanText>
+                    {seenToday.includes(partner.id) && (
+                      <FanText role="meta"><ReadingText id="partnerSeenToday" /></FanText>
+                    )}
                   </span>
                   <FanIcon icon={ChevronRight} />
                 </span>
@@ -832,7 +840,7 @@ export function SajuFlow({
             <FanAction variant="text" className={sheetStyles.topicRow} onClick={() => setSheet("pair")}>
               <span className={sheetStyles.topicBody}>
                 <span className={sheetStyles.topicText}>
-                  <FanText role="item"><ReadingText id="newEntry" /></FanText>
+                  <FanText role="item"><ReadingText id={seenToday.length > 0 ? "partnerOneMore" : "newEntry"} /></FanText>
                 </span>
                 <FanIcon icon={ChevronRight} />
               </span>

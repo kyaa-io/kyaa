@@ -78,3 +78,33 @@ it("offers a tomorrow reminder on the daily-limit screen and posts it for star",
   expect(await screen.findByText("내일 알려 드릴게요")).toBeVisible();
   expect(posted).toEqual([{ kind: "tomorrow", content: "star" }]);
 });
+
+it("marks the partner already viewed today and says the new-person row is 'one more with someone else'", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (path: string) => {
+      if (path === "/api/chemi/profile")
+        return Response.json({ birth: { birthDate: "1995-05-05" }, partners: [{ id: "p1", nickname: "민지", birthDate: "1997-03-12" }, { id: "p2", nickname: "동생", birthDate: "2001-11-03" }] });
+      if (path === "/api/chemi/partners") return Response.json({ seenToday: ["p1"] });
+      return Response.json({ error: { code: "CHEMI_PAYMENT_REQUIRED" } }, { status: 402 });
+    }),
+  );
+  render(<MatchScreen locale="ko" character="changha" birthCopy={ko.myBirth as never} />);
+  expect(await screen.findByRole("button", { name: /민지.*오늘 봤어요 · 다시 보기 무료/ })).toBeVisible();
+  expect(screen.getByRole("button", { name: /동생/ })).not.toHaveTextContent("오늘 봤어요");
+  expect(screen.getByRole("button", { name: /다른 사람과 한 번 더/ })).toBeVisible();
+});
+
+it("keeps the plain new-entry row and no mark when nobody was viewed today", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (path: string) => {
+      if (path === "/api/chemi/profile") return Response.json({ birth: { birthDate: "1995-05-05" }, partners: [{ id: "p1", nickname: "민지", birthDate: "1997-03-12" }] });
+      if (path === "/api/chemi/partners") return Response.json({ seenToday: [] });
+      return Response.json({});
+    }),
+  );
+  render(<MatchScreen locale="ko" character="changha" birthCopy={ko.myBirth as never} />);
+  expect(await screen.findByRole("button", { name: /민지.*1997/ })).not.toHaveTextContent("오늘 봤어요");
+  expect(screen.getByRole("button", { name: /새로 입력/ })).toBeVisible();
+});

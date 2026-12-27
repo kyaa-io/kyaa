@@ -326,6 +326,8 @@
     "readingMissing": "The saved reading was unavailable. Choose a favorite to start again.",
     "saveFailed": "Could not save. Please try again.",
     "partnerLimit": "Your partner list is full. Choose a saved partner.",
+    "partnerSeenToday": "Seen today · Free to view again",
+    "partnerOneMore": "One more with someone else",
     "summarize": "Show my reading",
     "goodMonth": "Favorable month",
     "chemi": "Go to Chemi",

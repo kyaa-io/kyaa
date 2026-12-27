@@ -326,6 +326,8 @@
     "readingMissing": "La lecture enregistrée est introuvable. Choisis un favori pour recommencer.",
     "saveFailed": "Enregistrement impossible. Réessaie.",
     "partnerLimit": "Ta liste est pleine. Choisis une personne enregistrée.",
+    "partnerSeenToday": "Vu aujourd’hui · Gratuit à revoir",
+    "partnerOneMore": "Encore une avec quelqu’un d’autre",
     "summarize": "Voir ma lecture",
     "goodMonth": "Mois favorable",
     "chemi": "Aller sur Chemi",
