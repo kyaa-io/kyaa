@@ -135,13 +135,9 @@ export function FortuneFlow({
 
   const name = creatorName(character, locale);
 
-  // 첫 진입: 주소의 단계·최애를 읽는다. 결과가 없으면 입장으로 돌린다.
-  useEffect(() => {
-    async function restore(
-      readingId: string,
-      id: FortuneCharacterId,
-      target: FortuneStep,
-    ) {
+  /** 주소의 결과 번호로 저장된 결과를 불러온다. 결과가 없으면 입장으로 돌린다. */
+  const restore = useCallback(
+    async (readingId: string, id: FortuneCharacterId, target: FortuneStep) => {
       if (!ready) return;
       if (!authenticated) {
         writeUrl({ step: null, r: null });
@@ -170,7 +166,12 @@ export function FortuneFlow({
       } finally {
         setRestoring(false);
       }
-    }
+    },
+    [ready, authenticated, getAccessToken, text],
+  );
+
+  // 첫 진입: 주소의 단계·최애를 읽는다. 결과가 없으면 입장으로 돌린다.
+  useEffect(() => {
     const url = readUrl();
     setCharacter(url.character);
     if (url.step !== "enter") {
@@ -268,6 +269,12 @@ export function FortuneFlow({
         void run(url.character);
         return;
       }
+      // 다른 최애로 바꾼 뒤 그 최애의 결과를 받았으면 보던 결과는 화면에 없다. 주소의 결과 번호로 다시 불러온다.
+      if (url.step !== "enter" && !shown && url.readingId && authenticated) {
+        setRestoring(true);
+        void restore(url.readingId, url.character, url.step);
+        return;
+      }
       const next = url.step !== "enter" && shown ? "result" : reachableFortuneStep(url.step, false);
       // 주소가 가리키는 단계와 보이는 단계가 다르면 주소를 보이는 단계에 맞춘다.
       if (next !== url.step)
@@ -276,7 +283,7 @@ export function FortuneFlow({
     }
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [reading, authenticated, run]);
+  }, [reading, authenticated, run, restore]);
 
   function start() {
     if (!authenticated) return setSheet("login");
@@ -311,6 +318,26 @@ export function FortuneFlow({
     writeUrl({ c: id });
   }
 
+  /**
+   * 결과 위 최애 줄: 다른 최애의 입장 화면으로 바꾼다. 새 문서로 연 것과 같은 화면이며, 뒤로 가기는 보던 결과로 돌아간다.
+   * 보던 풀이는 남겨 둔다 — `readingOf`가 그 최애를 기억해 뒤로 왔을 때만 다시 보인다.
+   */
+  function switchFromResult(id: FortuneCharacterId) {
+    if (id === character) return;
+    abort.current?.abort();
+    abort.current = null;
+    const params = new URLSearchParams(window.location.search);
+    params.delete("step");
+    params.delete("r");
+    params.set("c", id);
+    window.history.pushState(null, "", `${window.location.pathname}?${params}`);
+    setCharacter(id);
+    setPhase("idle");
+    setNeedBirth(false);
+    setStep("enter");
+    window.scrollTo(0, 0);
+  }
+
   if (under14) return <Under14 locale={locale} />;
 
   if (restoring)
@@ -342,6 +369,7 @@ export function FortuneFlow({
           setQuestionSeed({ text: question, contextTopic: useContext ? topic : undefined, contextLabel });
           askGo({ step: "write", topic });
         } : undefined}
+        onCharacter={switchFromResult}
         paidPreview={paidPreview}
       />
     );
