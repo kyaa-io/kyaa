@@ -954,6 +954,16 @@
       mask-image: linear-gradient(90deg, transparent, var(--color-ink) var(--space-8), var(--color-ink) calc(100% - var(--space-8)), transparent);
     }
   }
+  /* 히어로가 영상 그림보다 좁을 때(768~1023px)는 영상을 통째로(contain) 가운데에 두므로 위아래가 흐린 배경으로 남는다.
+     영상 칸을 그림 높이(3:2)에 맞추고 위아래 끝을 같은 방식으로 풀어, 선명한 그림과 흐린 배경 사이에 가로 경계선이 보이지 않게 한다.
+     그림이 히어로 높이(372px)보다 낮아 위아래가 남는 폭만이다: 히어로 558px(= 372 × 1.5) 미만, 컨테이너 폭(여백 48px 뺀 값) 510px = 31.875rem 미만. */
+  @container (width < 31.875rem) {
+    .hero > video[data-scene-loop] {
+      height: auto;
+      /* design-lint-allow S1 until=2027-06-15: 영상 위아래 끝을 흐린 배경으로 푸는 가장자리 페이드(마스크). 장식 그라데이션이 아니라 영상과 배경 사이 이음매를 지우는 용도(POSTSHIP N4) */
+      mask-image: linear-gradient(180deg, transparent, var(--color-ink) var(--space-8), var(--color-ink) calc(100% - var(--space-8)), transparent);
+    }
+  }
   .keys .words {
     flex-wrap: nowrap;
   }

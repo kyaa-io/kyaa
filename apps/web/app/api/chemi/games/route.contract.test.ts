@@ -81,6 +81,13 @@ it("adds the same participant counts the ranking card reads to the lobby, and st
   expect(rpc).toHaveBeenCalledTimes(1);
 });
 
+it("answers the entrance chip from the read-only count and never calls the lobby that marks last week's result as seen", async () => {
+  rpc.mockResolvedValue({ freeRemaining: 2, extraCost: 20 });
+  expect(await (await post({ action: "chip" })).json()).toEqual({ freeRemaining: 2, extraCost: 20 });
+  expect(rpc).toHaveBeenCalledTimes(1);
+  expect(rpc).toHaveBeenCalledWith("chemi_game_chip", { p_user: id, p_game: "match" });
+});
+
 it("uses the authenticated viewer for a personal rank", async () => {
   rpc.mockResolvedValue([]);
   const response = await post({ action: "ranking", p_viewer: "ignored" });

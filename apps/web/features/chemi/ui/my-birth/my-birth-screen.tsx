@@ -43,7 +43,7 @@ const kstParts = (iso: string) => {
 };
 
 type Overlay = { kind: "birth"; mode: BirthSheetMode } | { kind: "partner"; id: string | null } | { kind: "wipe" } | { kind: "partner-wipe"; id: string } | null;
-type FlashKey = "date" | "time" | "gender" | "place" | "saju" | "fortune";
+type FlashKey = "date" | "time" | "gender" | "place" | "saju" | "fortune" | "star";
 
 /**
  * MY › 내 생일 정보(시안 11-2 7차). 내 정보 카드(생일 표지·고치기 또는 30일 잠금) · 궁합 상대 · 동의 · 모두 지우기와 '쓰는 곳' 레일.
@@ -133,8 +133,12 @@ export function MyBirthScreen({ locale, copy, uses, launch, questionContextEnabl
       if (previous.gender !== draft.gender) changed.add("gender");
       if (previous.place !== draft.place) changed.add("place");
       if (changed.size) { changed.add("saju"); changed.add("fortune"); }
+      // 별자리 풀이는 생일·시간·태어난 곳을 쓴다(성별은 안 씀). 오늘 결과는 하루 안에 그대로 다시 보이므로 내일부터 바뀐다고 알린다.
+      if (changed.has("date") || changed.has("time") || changed.has("place")) changed.add("star");
       setFlash(changed);
-      if (!sameDraft(previous, draft)) showFanToast({ title: copy.savedToast, tone: "success" });
+      // 서버가 '고치기'로 세지 않은 저장(비어 있던 시간·태어난 곳을 처음 채움)은 고쳤다고 말하지 않는다.
+      const firstFill = (await response.json().catch(() => null) as { edited?: boolean } | null)?.edited === false;
+      if (!sameDraft(previous, draft)) showFanToast({ title: firstFill ? copy.savedFirstToast : copy.savedToast, tone: "success" });
     }
     retry();
     return "saved";
@@ -222,7 +226,9 @@ export function MyBirthScreen({ locale, copy, uses, launch, questionContextEnabl
     const fresh = flash.has(id as FlashKey);
     if (id === "saju") return fresh ? { text: copy.useSajuFresh, fresh } : summary.sajuReading ? { text: copy.useSajuReady, fresh } : null;
     if (id === "fortune") return fresh ? { text: copy.useFortuneFresh, fresh } : summary.fortuneToday ? { text: copy.useTodayReady, fresh } : null;
-    return summary.starToday ? { text: copy.useTodayReady, fresh } : null;
+    if (!summary.starToday) return null;
+    if (!fresh) return { text: copy.useTodayReady, fresh };
+    return { text: flash.has("place") && !flash.has("date") && !flash.has("time") ? copy.useStarFresh : copy.useFortuneFresh, fresh };
   };
 
   return <div className={styles.screen}>

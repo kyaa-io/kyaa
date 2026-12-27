@@ -11,6 +11,7 @@ const game = z.enum(["match", "run"]);
 const command = z.discriminatedUnion("action", [
   z.object({ action: z.literal("equip"), stage: z.int().min(2).max(5) }),
   z.object({ action: z.literal("lobby") }),
+  z.object({ action: z.literal("chip") }),
   z.object({ action: z.literal("ranking") }),
   z.object({ action: z.literal("sound"), sound: z.boolean() }),
   z.object({ action: z.literal("start"), game: game, character: z.enum(["changha", "elina", "yuna"]), key: z.uuid(), extra: z.boolean(), expectedCost: z.int().optional() }),
@@ -62,6 +63,9 @@ export async function POST(request: Request) {
         const participation = await rpc("chemi_game_players", { p_game: mode }).catch(() => null);
         return reply({ ...lobby, participation });
       }
+      case "chip":
+        // 입구의 남은 판 칩: 읽기만 한다. 지난주 결과를 '봤음'으로 찍는 건 게임 화면의 lobby 뿐이다.
+        return reply(await rpc("chemi_game_chip", { p_user, p_game: mode }));
       case "equip":
         if (mode !== "match") return reply({}, 400);
         return reply(await rpc("chemi_match_equip", {p_user, p_stage: body.stage}));

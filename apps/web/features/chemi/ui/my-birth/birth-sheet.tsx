@@ -68,7 +68,7 @@ export function BirthSheet({ mode, initial, copy, onSave, onClose, onOpenConsent
         <ChoiceField<BirthCalendar> label={copy.calendarLabel} options={calendarOptions(copy)} value={draft.calendar} onChange={(calendar) => patch({ calendar })} />
       </>}
       <BirthTimeField startOpen={mode !== "edit"} value={draft.time} onChange={(time) => patch({ time })} copy={copy} />
-      {mode === "fill" ? null : <ChoiceField label={copy.fieldGender} options={genderOptions(copy)} value={genderKey(draft.gender)} onChange={(key) => patch({ gender: genderValue(key) })} />}
+      {mode === "fill" ? null : <ChoiceField visibleLabel label={copy.fieldGender} options={genderOptions(copy)} value={genderKey(draft.gender)} onChange={(key) => patch({ gender: genderValue(key) })} />}
       <BirthPlaceField value={draft.place} onChange={(place) => patch({ place })} copy={copy} />
       {mode === "first" ? <div className={styles.agree}>
         <CheckLabel checked={agreed} onChange={setAgreed}>{copy.consentItem}</CheckLabel>

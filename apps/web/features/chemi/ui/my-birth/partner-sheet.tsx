@@ -69,7 +69,7 @@ export function PartnerSheet({ initial, copy, onSave, onDelete, onClose }: Reado
         onChange={(calendar) => patch({ calendar })}
       />
       <BirthTimeField startOpen={initial === null} value={draft.time} onChange={(time) => patch({ time })} copy={copy} />
-      <ChoiceField label={copy.fieldGender} options={genderOptions(copy)} value={genderKey(draft.gender)} onChange={(key) => patch({ gender: genderValue(key) })} />
+      <ChoiceField visibleLabel label={copy.fieldGender} options={genderOptions(copy)} value={genderKey(draft.gender)} onChange={(key) => patch({ gender: genderValue(key) })} />
     </div>
   </FanSheet>;
 }

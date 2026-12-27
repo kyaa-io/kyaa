@@ -30,7 +30,7 @@ export function GameStatusChip({ game, copy, locale }: { game: "pair" | "run"; c
       const response = await fetch(`/api/chemi/games?game=${mode}`, {
         method: "POST",
         headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-        body: JSON.stringify({ action: "lobby" }),
+        body: JSON.stringify({ action: "chip" }),
         signal,
       });
       if (!response.ok) throw new Error(String(response.status));
