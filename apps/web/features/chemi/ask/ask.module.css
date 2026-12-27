@@ -286,6 +286,8 @@
 }
 .speakBody p {
   word-break: keep-all;
+  /* 내 말풍선(.mine)과 같이: 띄어쓰기 없는 일본어·중국어·태국어 답도 카드 안에서 줄을 바꾼다(T1, 390 에서 답이 카드 밖으로 넘침). */
+  overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 .who {

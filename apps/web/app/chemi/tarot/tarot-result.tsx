@@ -1,6 +1,8 @@
 "use client";
 
+import { AskCount, useAskLeft } from "@/features/chemi/ui/result/ask-count";
 import { SceneVideo } from "@/features/chemi/ui/scene-video";
+import { MediaBackdrop, mediaFillClass } from "@/components/fan-ui/media-fill";
 import { chemiPersona, isChemiPersona } from "@/features/chemi/persona";
 import { useReadingCopy, ReadingText } from "@/features/chemi/i18n/reading-ui";
 import Link from "@/components/fan-ui/hover-prefetch-link";
@@ -64,6 +66,7 @@ export function TarotResult({
   const mobileAction = useMobileResultAction("47.99rem");
   const onAsk = useChemiFeatures().ask ? askHandler : undefined;
   const person = tarotCharacter(character, locale);
+  const askLeft = useAskLeft(draw.readingId, character, Boolean(onAsk));
   // 지난 날의 결과 링크로 열었으면 오늘 받은 것을 이 카드의 보상으로 보여 주지 않는다.
   const today = draw.date === kstDate();
   const [rewards, setRewards] = useState<Rewards | null>(null);
@@ -195,6 +198,7 @@ export function TarotResult({
   const primaryAction = onAsk ? (
     <FanAction variant="primary" fullWidth onClick={onAsk}>
       <ReadingText id="askFromResult" />
+      <AskCount left={askLeft} />
     </FanAction>
   ) : null;
 
@@ -210,7 +214,9 @@ export function TarotResult({
             <FanTag tone="fan">{direction}</FanTag>
           </div>
         </header>
-        <div className={styles.hero} data-reversed={draw.reversed || undefined}>
+        <div className={`${styles.hero} ${mediaFillClass}`} data-reversed={draw.reversed || undefined}>
+          {/* 넓은 화면의 반복 영상은 통째로(contain) 가운데에 놓인다. 남는 양옆은 영상 첫 장면의 흐린 복사본으로 잇는다(image-framing R5). */}
+          <MediaBackdrop src="/chemi/tarot/room-still-v1.webp" />
           <img className={styles.cloth} src="/chemi/tarot/cloth-390.webp" alt="" />
           <SceneVideo src="/chemi/video/chemi-bg-tarot-room-loop-v2" />
           <img className={styles.cardFace} src={tarotFace(draw.card)} alt={alt} />

@@ -157,3 +157,15 @@ it.each(["en", "ja", "zh-Hans", "zh-Hant", "es", "fr", "id", "mn", "pt", "ru", "
     }
   },
 );
+
+it("shows how many questions are left on the ask button, like the fortune result (K-4f2dc9, DOGFOOD-CHEMI-DEV-1227PM #7)", async () => {
+  const fetcher = vi.fn(async (path: string) => {
+    if (path.startsWith("/api/chemi/ask?")) return Response.json({ left: 2 });
+    return Response.json({ grants: [] });
+  });
+  vi.stubGlobal("fetch", fetcher);
+  render(<StarResult locale="ko" reading={reading} character="changha" backHref="/chemi/star" onChart={() => {}} onAsk={() => {}} />);
+  const ask = (await screen.findAllByText("질문 2개"))[0]!.closest("a, button");
+  expect(ask?.textContent).toContain("이 결과로 질문하기");
+  expect(fetcher).toHaveBeenCalledWith(`/api/chemi/ask?r=${reading.readingId}&c=changha`, expect.anything());
+});

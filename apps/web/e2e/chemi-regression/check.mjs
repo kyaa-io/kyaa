@@ -353,6 +353,22 @@ try {
           if (!captureOnly) await layout(scenePage, width, screen, locale);
           if (locale !== "ko") continue;
           if (screen === "entry") {
+            // 같은 줄에 놓인 게임 랭킹 카드는 외곽 높이와 마지막 줄의 아래 끝이 같다(docs/design/card-layout.md, 1px 이하).
+            await gate(screen, locale, `ranking-row-${width}`, async () => {
+              const cards = await page.locator('aside[class*="rankings"] > [class*="rankCard"]:visible').evaluateAll(nodes => nodes.map(node => {
+                const box = node.getBoundingClientRect();
+                const last = [...node.querySelectorAll(":scope > *")].flatMap(child => getComputedStyle(child).display === "contents" ? [...child.children] : [child])
+                  .filter(child => child.getBoundingClientRect().height > 0).at(-1);
+                return { top: Math.round(box.top), height: box.height, end: box.bottom - (last?.getBoundingClientRect().bottom ?? box.bottom) };
+              }));
+              for (const row of Object.values(Object.groupBy(cards, card => card.top))) {
+                if (row.length < 2) continue;
+                const heights = row.map(card => card.height);
+                const ends = row.map(card => card.end);
+                assert.ok(Math.max(...heights) - Math.min(...heights) <= 1, `ranking card heights ${heights.join("/")}`);
+                assert.ok(Math.max(...ends) - Math.min(...ends) <= 1, `ranking card last-line gaps ${ends.join("/")}`);
+              }
+            });
             for (const [index, id] of captureOnly ? [] : activities.entries()) {
               await gate(screen, locale, `contrast-${id}-${width}`, async () => {
                 await selectBanner(page, index);

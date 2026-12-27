@@ -623,6 +623,10 @@
   object-fit: cover;
   object-position: 50% 100%;
 }
+/* 영상 첫 장면의 흐린 복사본은 넓은 화면에서 영상이 재생 중일 때만 보인다(좁은 화면은 영상이 칸을 꽉 채운다). */
+.hero > [data-media-backdrop] {
+  display: none;
+}
 .hero picture {
   position: absolute;
   inset: 0;
@@ -918,6 +922,14 @@
   }
   .cloth {
     object-position: 50% 0;
+  }
+  /* 반복 영상은 이 폭에서 원본 1.5배 안쪽으로 가운데에 놓여 양옆이 남는다. 좁은 화면용 천을 그 옆에 두면 세로 이음매와
+     되풀이된 소품이 보였다(DOGFOOD-CHEMI-DEV-1227PM #2). 영상이 도는 동안에는 천 대신 영상 첫 장면의 흐린 복사본으로 잇는다. */
+  .hero:has(> video[data-playing]) > .cloth {
+    visibility: hidden;
+  }
+  .hero:has(> video[data-playing]) > [data-media-backdrop] {
+    display: block;
   }
   .keys .words {
     flex-wrap: nowrap;

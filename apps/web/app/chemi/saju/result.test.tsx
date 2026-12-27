@@ -4,6 +4,8 @@ import type { Chart } from "./chart";
 import { SajuResult, type ResultView } from "./result";
 
 vi.mock("@/features/dukjil/ui/earn-badge", () => ({ EarnBadge: () => <b>+3</b> }));
+const auth = vi.hoisted(() => ({ ready: true, authenticated: false, login: vi.fn(), user: null, getAccessToken: async () => "session" }));
+vi.mock("@/features/auth/client/cognito-auth", () => ({ useByUsAuth: () => auth }));
 
 const chart: Chart = {
   pillars: {
@@ -33,6 +35,7 @@ const show = (view: ResultView, extra: Partial<Parameters<typeof SajuResult>[0]>
     <SajuResult
       locale="ko"
       character="changha"
+      readingId="00000000-0000-4000-8000-0000000000c1"
       view={view}
       chart={chart}
       at={Date.parse("2026-11-19T03:00:00Z")}
@@ -184,4 +187,19 @@ it("주 버튼은 이 결과로 질문하기이고 자랑하기는 보조다. �
   show("pair");
   expect(screen.queryByRole("button", { name: "이 결과로 질문하기" })).toBeNull();
   expect([...document.querySelector("[data-result-actions]")!.children].map((item) => item.textContent)).toEqual(["다른 사람과", "다른 놀이 보기"]);
+});
+
+it("shows how many questions are left on the ask button, like the fortune result (K-4f2dc9, DOGFOOD-CHEMI-DEV-1227PM #7)", async () => {
+  auth.authenticated = true;
+  const fetcher = vi.fn(async () => Response.json({ left: 3 }));
+  vi.stubGlobal("fetch", fetcher);
+  try {
+    show("first");
+    const ask = (await screen.findAllByText("질문 3개"))[0]!.closest("a, button");
+    expect(ask?.textContent).toContain("이 결과로 질문하기");
+    expect(fetcher).toHaveBeenCalledWith("/api/chemi/ask?r=00000000-0000-4000-8000-0000000000c1&c=changha", expect.anything());
+  } finally {
+    auth.authenticated = false;
+    vi.unstubAllGlobals();
+  }
 });

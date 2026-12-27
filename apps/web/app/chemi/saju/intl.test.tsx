@@ -141,6 +141,7 @@ describe("saved saju result screen", () => {
               <SajuResult
                 locale={locale}
                 character="elina"
+                readingId="00000000-0000-4000-8000-0000000000c1"
                 view={view}
                 chart={saved}
                 at={times[0]}

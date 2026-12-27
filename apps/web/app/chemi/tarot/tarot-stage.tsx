@@ -52,7 +52,7 @@ type Props = {
   onResult: () => void;
   onRetry: () => void;
   /** 세 장 배열 입구(다시 온 장면). used: 첫 무료 1번을 이미 썼다. */
-  spread?: { href: string; used: boolean };
+  spread?: { href: string; used: boolean; free: boolean };
 };
 
 
@@ -229,7 +229,7 @@ export function TarotStage(props: Props) {
               {spreadEntry ? (
                 <span className={styles.returnLabel}>
                   <ReadingText id={spreadEntry.used ? "spreadAgain" : "spreadAsk"} />
-                  {spreadEntry.used ? null : (
+                  {spreadEntry.used || !spreadEntry.free ? null : (
                     <FanTag tone="neutral">
                       <ReadingText id="firstFree" />
                     </FanTag>
