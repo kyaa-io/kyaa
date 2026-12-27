@@ -402,4 +402,75 @@ describe("owned fan resource in-flight sharing", () => {
     expect(a.result.current.state).toEqual({ status: "error", kind: "network" });
     expect(b.result.current.state).toEqual({ status: "error", kind: "network" });
   });
+
+  it("12/27 21:59: eight readers of one address retry a failed read with one request per cycle, not eight", async () => {
+    vi.useFakeTimers();
+    // Answers take 100ms, as a struggling server's do: readers whose timers fire together find the first retry still running.
+    const answers = [response("one"), new Response(null, { status: 503 }), new Response(null, { status: 503 })];
+    const fetcher = vi.fn(() => new Promise<Response>(resolve => { setTimeout(() => resolve(answers.shift() ?? response("recovered")), 100); }));
+    vi.stubGlobal("fetch", fetcher);
+    const readers = Array.from({ length: 8 }, () => mount("owner-a"));
+    await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    await act(async () => { notifyFanActivityUpdated("owner-a"); await vi.advanceTimersByTimeAsync(100); });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(readers.every(reader => reader.result.current.refreshFailed)).toBe(true);
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    await act(async () => { await vi.advanceTimersByTimeAsync(20_200); });
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(readers.every(reader => reader.result.current.state.status === "ready" && !reader.result.current.refreshFailed)).toBe(true);
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(fetcher).toHaveBeenCalledTimes(4);
+  });
+
+  it("an activity update heard by every mounted reader sends one fresh request", async () => {
+    const before = deferred();
+    const fetcher = vi.fn().mockResolvedValueOnce(response("one")).mockImplementationOnce(before.impl).mockResolvedValue(response("after"));
+    vi.stubGlobal("fetch", fetcher);
+    const readers = [mount("owner-a"), mount("owner-a"), mount("owner-a")];
+    await act(flush);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    clearResources();
+    const busy = mount("owner-a"); // a read begun before the update must not answer it
+    await act(flush);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    await act(async () => { notifyFanActivityUpdated("owner-a"); await flush(); });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    for (const reader of readers) expect(reader.result.current.state).toEqual({ status: "ready", data: { status: "after" } });
+    await act(async () => { before.resolve(response("before")); await flush(); });
+    expect(fetcher).toHaveBeenCalledTimes(3); // the busy reader's queued fresh read takes the answer begun after the update
+    expect(busy.result.current.state).toEqual({ status: "ready", data: { status: "after" } });
+  });
+
+  it("waits out a 429's Retry-After and reads again once, keeping the screen loading meanwhile", async () => {
+    vi.useFakeTimers();
+    const limited = () => new Response(JSON.stringify({ error: { code: "HEAVY_READ_BUSY" } }), { status: 429, headers: { "retry-after": "3" } });
+    const fetcher = vi.fn().mockResolvedValueOnce(limited()).mockResolvedValue(response("recovered"));
+    vi.stubGlobal("fetch", fetcher);
+    const a = mount("owner-a"); const b = mount("owner-a");
+    await act(flush);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(a.result.current.state).toEqual({ status: "loading" });
+    await act(async () => { await vi.advanceTimersByTimeAsync(2_999); });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(a.result.current.state).toEqual({ status: "ready", data: { status: "recovered" } });
+    expect(b.result.current.state).toEqual({ status: "ready", data: { status: "recovered" } });
+  });
+
+  it("shows the failure when the read after Retry-After is limited again, and does not keep asking", async () => {
+    vi.useFakeTimers();
+    const limited = () => new Response(null, { status: 429, headers: { "retry-after": "2" } });
+    const fetcher = vi.fn().mockImplementation(async () => limited());
+    vi.stubGlobal("fetch", fetcher);
+    const { result } = mount("owner-a");
+    await act(flush);
+    await act(async () => { await vi.advanceTimersByTimeAsync(2_000); });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(result.current.state).toEqual({ status: "error", kind: "network" });
+    await act(async () => { await vi.advanceTimersByTimeAsync(120_000); });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
 });

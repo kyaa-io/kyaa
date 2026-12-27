@@ -179,3 +179,67 @@ it("never holds a previous owner's page across a URL change", async () => {
   expect(result.current.state).toEqual({ status: "loading" });
   expect(result.current.pending).toBe(false);
 });
+
+const busy = (seconds: string) => new Response(JSON.stringify({ error: { code: "HEAVY_READ_BUSY" } }), { status: 429, headers: { "content-type": "application/json", "retry-after": seconds } });
+
+it("waits out a 429's Retry-After on the first load, keeps loading, and recovers with one shared read", async () => {
+  vi.useFakeTimers();
+  const fetcher = vi.fn().mockResolvedValueOnce(busy("3")).mockResolvedValue(Response.json({ name: "feed" }));
+  vi.stubGlobal("fetch", fetcher);
+  const a = renderHook(() => useFanpageResource("/api/celebrities/x/feed?limit=7", parse, true));
+  const b = renderHook(() => useFanpageResource("/api/celebrities/x/feed?limit=7", parse, true));
+  await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(a.result.current.state).toEqual({ status: "loading" });
+  await act(async () => { await vi.advanceTimersByTimeAsync(2_999); });
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(b.result.current.state).toEqual({ status: "loading" });
+  await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(a.result.current.state).toEqual({ status: "ready", data: { name: "feed" } });
+  expect(b.result.current.state).toEqual({ status: "ready", data: { name: "feed" } });
+});
+
+it("shows the error when the read after Retry-After is limited again, without asking a third time", async () => {
+  vi.useFakeTimers();
+  const fetcher = vi.fn(async () => busy("2"));
+  vi.stubGlobal("fetch", fetcher);
+  const { result } = renderHook(() => useFanpageResource("/api/celebrities/y/feed", parse, true));
+  await act(async () => { await vi.advanceTimersByTimeAsync(2_000); });
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(result.current.state).toEqual({ status: "error", code: "HEAVY_READ_BUSY" });
+  await act(async () => { await vi.advanceTimersByTimeAsync(120_000); });
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});
+
+it("keeps the list on screen when the read after Retry-After is limited again", async () => {
+  vi.useFakeTimers();
+  const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ name: "feed" })).mockImplementation(async () => busy("2"));
+  vi.stubGlobal("fetch", fetcher);
+  const { result } = renderHook(() => useFanpageResource("/api/celebrities/k/feed", parse, true));
+  await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+  expect(result.current.state).toEqual({ status: "ready", data: { name: "feed" } });
+  await act(async () => { result.current.retry(); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(2_000); });
+  expect(fetcher).toHaveBeenCalledTimes(3);
+  expect(result.current.state).toEqual({ status: "ready", data: { name: "feed" } });
+  expect(result.current.refreshFailed).toBe(true);
+  await act(async () => { await vi.advanceTimersByTimeAsync(120_000); });
+  expect(fetcher).toHaveBeenCalledTimes(3);
+});
+
+it("waits out Retry-After again for a 429 that follows another failed read", async () => {
+  vi.useFakeTimers();
+  const fetcher = vi.fn().mockResolvedValueOnce(busy("2")).mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: "UNAVAILABLE" } }), { status: 503 })).mockResolvedValueOnce(busy("2")).mockResolvedValue(Response.json({ name: "feed" }));
+  vi.stubGlobal("fetch", fetcher);
+  const { result } = renderHook(() => useFanpageResource("/api/celebrities/z/feed", parse, true));
+  await act(async () => { await vi.advanceTimersByTimeAsync(2_000); });
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(result.current.state.status).toBe("error");
+  await act(async () => { result.current.retry(); });
+  expect(fetcher).toHaveBeenCalledTimes(3);
+  expect(result.current.state).toEqual({ status: "loading" });
+  await act(async () => { await vi.advanceTimersByTimeAsync(2_000); });
+  expect(fetcher).toHaveBeenCalledTimes(4);
+  expect(result.current.state).toEqual({ status: "ready", data: { name: "feed" } });
+});

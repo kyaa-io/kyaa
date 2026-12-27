@@ -214,3 +214,21 @@ describe("community stamp authority", () => {
     expect(communityStampCollectionSchema.parse(body).tierMarks).toEqual(tierMarksSqlAnswer);
   });
 });
+
+describe("community stamp collection per-account concurrency cap", () => {
+  beforeEach(() => { vi.resetAllMocks(); replacementGuard.mockImplementation(async (mints) => mints); });
+  it("answers 429 with Retry-After beyond 4 running reads of one account, without calling the database", async () => {
+    const releases: (() => void)[] = [];
+    rpc.mockImplementation(() => new Promise(resolve => { releases.push(() => resolve({ stamps: [] })); }));
+    const read = () => api.collection(new Request("https://byus.kr/api/community-stamps", { headers: { authorization: "Bearer valid" } }));
+    const pending = Array.from({ length: 20 }, read);
+    await vi.waitFor(() => expect(releases).toHaveLength(4));
+    releases.forEach(release => release());
+    const responses = await Promise.all(pending);
+    const limited = responses.filter(response => response.status === 429);
+    expect(limited).toHaveLength(16);
+    expect(limited[0]!.headers.get("retry-after")).toBe("3");
+    expect(await limited[0]!.json()).toEqual({ error: { code: "HEAVY_READ_BUSY" } });
+    expect(rpc).toHaveBeenCalledTimes(4);
+  });
+});
