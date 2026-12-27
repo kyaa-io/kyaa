@@ -19,12 +19,12 @@ function fakeCanvas() {
 describe("renderResultImage 잉크 그라데이션(K-09864c)", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  async function draw(ink: boolean) {
+  async function draw(ink: boolean, dateLine?: string, size = [176, 176]) {
     const fake = fakeCanvas();
     const create = document.createElement.bind(document);
     vi.spyOn(document, "createElement").mockImplementation((tag: string) => (tag === "canvas" ? (fake.canvas as unknown as HTMLCanvasElement) : create(tag)));
-    vi.stubGlobal("Image", class { src = ""; naturalWidth = 176; naturalHeight = 176; decode = async () => {}; });
-    await renderResultImage("86 · 좋은 날", "한 줄", "/art.jpg", false, false, undefined, ink);
+    vi.stubGlobal("Image", class { src = ""; naturalWidth = size[0]; naturalHeight = size[1]; decode = async () => {}; });
+    await renderResultImage("86 · 좋은 날", "한 줄", "/art.jpg", false, false, undefined, ink, dateLine);
     return fake;
   }
 
@@ -43,5 +43,29 @@ describe("renderResultImage 잉크 그라데이션(K-09864c)", () => {
     const { ctx, fills } = await draw(false);
     expect(ctx.createLinearGradient).not.toHaveBeenCalled();
     expect(fills.slice(-1)[0]).toBe("#1c1c1c");
+  });
+
+  it("사진을 원본보다 크게 늘리지 않는다(작으면 원래 크기, 크면 900 칸에 맞춰 줄인다)", async () => {
+    const small = await draw(true, undefined, [176, 176]);
+    expect(small.ctx.drawImage.mock.calls[0]).toEqual([expect.anything(), -88, -88, 176, 176]);
+    const wide = await draw(true, undefined, [1080, 720]);
+    expect(wide.ctx.drawImage.mock.calls[0]).toEqual([expect.anything(), -450, -300, 900, 600]);
+    const square = await draw(true, undefined, [1080, 1080]);
+    expect(square.ctx.drawImage.mock.calls[0]).toEqual([expect.anything(), -450, -450, 900, 900]);
+  });
+
+  it("날짜 줄: 잉크 위 맨 아래 왼쪽에 흰 글자로 쓰고 로고와 겹치지 않는다", async () => {
+    const { ctx, fills } = await draw(true, "2026년 11월 19일 (목)");
+    const call = (ctx.fillText.mock.calls as unknown as [string, number, number, number][]).find(([text]) => text.startsWith("2026년"))!;
+    expect(call[1]).toBe(90);
+    expect(call[3]).toBeLessThanOrEqual(730);
+    expect(call[2]).toBeGreaterThanOrEqual(1740);
+    expect(fills.slice(-1)[0]).toBe("#fff");
+    expect(ctx.textAlign).toBe("left");
+  });
+
+  it("날짜 줄이 없으면 아무것도 더 쓰지 않는다", async () => {
+    const { ctx } = await draw(true);
+    expect((ctx.fillText.mock.calls as unknown as [string][]).some(([text]) => /\d{4}/.test(text))).toBe(false);
   });
 });

@@ -55,7 +55,9 @@ import {
   band,
   dayHeadline,
   kstDate,
+  kstDateLine,
   kstDayStart,
+  fortuneShareArt,
   kstWeekday,
   localizedDayPillar,
   periodHours,
@@ -778,8 +780,9 @@ export function FortuneResult({
         <SaveResultImage
           title={rest ? grade : `${result.score} · ${grade}`}
           detail={sayLine}
-          art={`/chemi/fortune/avatar-${character}-v1.jpg`}
+          art={fortuneShareArt(character)}
           ink
+          dateLine={kstDateLine(locale, day)}
         />
       </ShareSheet>
     </article>
