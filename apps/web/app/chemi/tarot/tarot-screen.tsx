@@ -415,6 +415,7 @@ export function TarotScreen({
           onAdvance={advance}
           onResult={step === "enter" ? () => go("result") : openResult}
           onRetry={() => (step === "lock" ? setDrawAttempt((value) => value + 1) : meaning.retry())}
+          remindHeaders={member ? headers : undefined}
           spread={spread === null ? undefined : { href: `/chemi/tarot/spread?locale=${locale}&c=${character}`, ...spread }}
         />
       )}

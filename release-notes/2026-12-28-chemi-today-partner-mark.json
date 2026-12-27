@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "케미 별자리·사주 궁합에서 상대를 고를 때, 오늘 이미 궁합을 본 상대에 '오늘 봤어요 · 다시 보기 무료'가 보여요.",
+    "같은 상대를 다시 여는 건 오늘 무료 궁합을 더 쓰지 않아요.",
+    "오늘 무료 궁합을 쓴 뒤에는 새 상대 입력 줄이 '다른 사람과 한 번 더'로 바뀌어요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/chemi/star/match",
+  "images": [
+    "release-notes/images/2026-12-28-chemi-today-partner-mark-star-390-local.png",
+    "release-notes/images/2026-12-28-chemi-today-partner-mark-star-1440-local.png"
+  ]
+}

@@ -9,10 +9,11 @@ import { FanState } from "@/components/fan-ui/fan-state";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { ReadingText, useReadingCopy } from "@/features/chemi/i18n/reading-ui";
+import { TomorrowRemind } from "@/features/chemi/ui/tomorrow-remind";
 import type { MyBirthCopy } from "@/features/chemi/ui/frame/birth-copy";
 import type { AppLocale } from "@/i18n/locales";
 import { BirthSheet, type SheetResult } from "../../saju/birth-sheet";
-import { loadProfile, savePartner, type Partner } from "../../saju/reading";
+import { loadProfile, loadSeenToday, savePartner, type Partner } from "../../saju/reading";
 import { starCharacters, type StarCharacterId } from "../copy";
 import { Toolbar } from "../parts";
 import { matchCopy } from "./copy";
@@ -63,6 +64,7 @@ export function MatchScreen({
   const copy = matchCopy(locale);
   const { ready, authenticated, getAccessToken, login } = useByUsAuth();
   const [partners, setPartners] = useState<Partner[] | null>(null);
+  const [seenToday, setSeenToday] = useState<string[]>([]);
   const [chosen, setChosen] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -76,10 +78,11 @@ export function MatchScreen({
     if (!authenticated) return;
     const controller = new AbortController();
     void getAccessToken()
-      .then((token) => loadProfile(token, controller.signal))
-      .then((profile) => {
+      .then((token) => Promise.all([loadProfile(token, controller.signal), loadSeenToday(token, controller.signal)]))
+      .then(([profile, seen]) => {
         if (controller.signal.aborted) return;
         setPartners(profile.partners);
+        setSeenToday(seen);
         setChosen((current) => current ?? profile.partners[0]?.id ?? null);
       })
       .catch(() => {
@@ -102,6 +105,7 @@ export function MatchScreen({
         setError(["CHEMI_LIMIT", "CHEMI_PAYMENT_REQUIRED"].includes(data?.error?.code) ? "dailyLimit" : "partnerFailure");
         return;
       }
+      setSeenToday((list) => (list.includes(id) ? list : [...list, id]));
       const rows: Connection[] = data.result.connections ?? legacyConnections(data.result.angles ?? []);
       setMatch({ readingId: data.readingId, name: partnerName, connections: rows.filter((row) => row.mine in copy.planets && row.theirs in copy.planets) });
     } catch {
@@ -142,6 +146,7 @@ export function MatchScreen({
       <Toolbar name={name} back={match ? () => setMatch(null) : back} meta={<FanText role="meta"><ReadingText id="starMatch" /></FanText>} />
     </div>
   );
+  const authHeaders = async () => ({ Authorization: `Bearer ${await getAccessToken()}`, "Content-Type": "application/json" });
   const failure = error && (
     <FanState
       inline
@@ -159,6 +164,8 @@ export function MatchScreen({
           >
             <ReadingText id="retry" />
           </FanAction>
+        ) : error === "dailyLimit" ? (
+          <TomorrowRemind content="star" headers={authHeaders} />
         ) : undefined
       }
     />
@@ -268,11 +275,16 @@ export function MatchScreen({
                 <span className={styles.partner}>
                   <FanText role="item">{item.nickname}</FanText>
                   <FanText role="meta">{item.birthDate.replaceAll("-", ".")}</FanText>
+                  {seenToday.includes(item.id) && (
+                    <FanText role="meta" className={styles.partnerSeen}>
+                      <ReadingText id="partnerSeenToday" />
+                    </FanText>
+                  )}
                 </span>
               </FanAction>
             ))}
             <FanAction variant="text" disabled={busy} onClick={() => setAdding(true)}>
-              + <ReadingText id="newEntry" />
+              + <ReadingText id={seenToday.length > 0 || error === "dailyLimit" ? "partnerOneMore" : "newEntry"} />
             </FanAction>
             {picked && (
               <FanAction variant="primary" disabled={busy} onClick={() => void compare(picked.id, picked.nickname)}>

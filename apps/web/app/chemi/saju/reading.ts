@@ -157,6 +157,18 @@ export async function loadProfile(token: string | null, signal?: AbortSignal): P
   return { birth: data.birth ?? null, partners: data.partners ?? [] };
 }
 
+/** 오늘 궁합을 본 저장 상대 번호. 읽지 못하면 표시만 빠질 뿐 상대 고르기는 그대로라 빈 목록으로 돌아간다. */
+export async function loadSeenToday(token: string | null, signal?: AbortSignal): Promise<string[]> {
+  try {
+    const response = await fetch("/api/chemi/partners", { headers: json(token), signal });
+    if (!response.ok) return [];
+    const data = await response.json();
+    return Array.isArray(data?.seenToday) ? data.seenToday : [];
+  } catch {
+    return [];
+  }
+}
+
 /** 사주 첫 풀이를 이미 본 최애마다 가장 최근 풀이 번호. 목록은 최신순이다. */
 export async function listFirsts(token: string | null, signal?: AbortSignal) {
   const response = await fetch("/api/chemi/readings?content=saju", {

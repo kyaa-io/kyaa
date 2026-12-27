@@ -54,6 +54,7 @@ beforeEach(() => {
       }
       if (path === "/api/chemi/rewards/today") return Response.json({ grants: [] });
       if (path === "/api/chemi/tarot/spread") return Response.json(spread);
+      if (path.startsWith("/api/chemi/reminders")) return Response.json(init?.method === "POST" ? { sendAt: "2026-12-28T00:00:00Z" } : { reminded: false });
       if (path === "/api/chemi/shares") return Response.json({ url: "/chemi/tarot?from=s1", shareId: "s1" });
       const card = path.match(/\/api\/chemi\/tarot\/cards\/(\d+)\?locale=([\w-]+)$/);
       if (card) return Response.json((card[2] === "ko" ? cards : cardsEn)[Number(card[1])]);
@@ -320,3 +321,22 @@ it("asks to sign in again when the session has expired instead of a retry loop",
   expect(login).toHaveBeenCalledOnce();
   expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull();
 });
+
+it("offers a tomorrow reminder on the revisit scene and sends it for tarot (K-92836b)", async () => {
+  auth.authenticated = true;
+  today = [{ readingId: "saved", kind: "daily", date: kstDate() }];
+  open();
+  fireEvent.click(await screen.findByRole("button", { name: "내일 알려 줘" }));
+  expect(await screen.findByText("내일 알려 드릴게요")).toBeVisible();
+  const posts = calls.filter((call) => call.path === "/api/chemi/reminders" && call.method === "POST");
+  expect(posts.map((call) => JSON.parse(call.body!))).toEqual([{ kind: "tomorrow", content: "tarot" }]);
+});
+
+it("does not offer the reminder before today's card is drawn", async () => {
+  auth.authenticated = true;
+  today = [];
+  open();
+  await screen.findByRole("button", { name: "한 장 뽑을래" });
+  expect(screen.queryByRole("button", { name: "내일 알려 줘" })).toBeNull();
+});
+

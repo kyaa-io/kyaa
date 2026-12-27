@@ -389,3 +389,44 @@ it("renders the selected favorite before hydration", () => {
   const html = renderToString(<SajuFlow locale="ko" initialCharacter="yuna" birthCopy={koCatalog.myBirth} />);
   expect(html).toContain("saju-yuna-v1.webp");
 });
+
+it("오늘 무료 궁합을 다 쓴 화면에서 '내일 알려 줘'를 신청하면 사주 내일 알림으로 보낸다 (K-92836b)", async () => {
+  const api = server({
+    ...baseRoutes,
+    "POST /api/chemi/readings": () => Response.json({ error: { code: "CHEMI_PAYMENT_REQUIRED" } }, { status: 402 }),
+    "GET /api/chemi/reminders": () => Response.json({ reminded: false }),
+    "POST /api/chemi/reminders": () => Response.json({ sendAt: "2026-12-28T00:00:00Z" }),
+  });
+  await openResult("/chemi/saju?step=result&c=changha&r=first-1");
+  await startPairWithSaved();
+  expect(await screen.findByText("오늘 무료 궁합은 다 봤어요. 내일 다시 볼 수 있어요.", {}, { timeout: 3000 })).toBeVisible();
+  expect(screen.getByRole("button", { name: "돌아가기" })).toBeVisible();
+  fireEvent.click(await screen.findByRole("button", { name: "내일 알려 줘" }));
+  expect(await screen.findByText("내일 알려 드릴게요")).toBeVisible();
+  expect(api.calls.find((call) => call.key === "POST /api/chemi/reminders")?.body).toEqual({ kind: "tomorrow", content: "saju" });
+});
+
+
+it("상대 고르기에서 오늘 궁합을 본 상대에만 '오늘 봤어요 · 다시 보기 무료'를 붙이고 새 상대 줄을 '다른 사람과 한 번 더'로 바꾼다 (K-92836b)", async () => {
+  const other = { ...partner, id: "partner-2", nickname: "동생" };
+  server({
+    ...baseRoutes,
+    "GET /api/chemi/profile": () => Response.json({ birth: null, partners: [partner, other] }),
+    "GET /api/chemi/partners": () => Response.json({ seenToday: ["partner-1"] }),
+  });
+  await openResult("/chemi/saju?step=result&c=changha&r=first-1");
+  fireEvent.click(await screen.findByRole("button", { name: /^궁합/ }));
+  const seen = await screen.findByRole("button", { name: /민지/ });
+  expect(seen).toHaveTextContent("오늘 봤어요 · 다시 보기 무료");
+  expect(screen.getByRole("button", { name: /동생/ })).not.toHaveTextContent("오늘 봤어요");
+  expect(screen.getByRole("button", { name: "다른 사람과 한 번 더" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "새로 입력" })).toBeNull();
+});
+
+it("오늘 본 상대를 읽지 못해도 상대 고르기는 그대로 열린다", async () => {
+  server({ ...baseRoutes, "GET /api/chemi/partners": () => Response.json({ error: { code: "CHEMI_UNAVAILABLE" } }, { status: 503 }) });
+  await openResult("/chemi/saju?step=result&c=changha&r=first-1");
+  fireEvent.click(await screen.findByRole("button", { name: /^궁합/ }));
+  expect(await screen.findByRole("button", { name: /민지/ })).not.toHaveTextContent("오늘 봤어요");
+  expect(screen.getByRole("button", { name: "새로 입력" })).toBeVisible();
+});
