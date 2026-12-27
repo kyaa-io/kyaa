@@ -1,0 +1,17 @@
+{
+  "names": {
+    "ko": "한국어",
+    "en": "English",
+    "ja": "日本語",
+    "zh": "中文",
+    "th": "ไทย",
+    "vi": "Tiếng Việt",
+    "cyrillic": "질문과 같은 키릴 문자 언어(Русский 또는 Монгол)",
+    "latin": "질문과 같은 로마자 언어(Español·Português·Français·Bahasa Indonesia 중 팬이 쓴 것)"
+  },
+  "head": "답할 언어: {language}.",
+  "headOther": " 팬이 이 언어로 물었으니 아래 지침과 예시가 한국어여도 모든 문장을 이 언어로만 쓴다.",
+  "ruleKorean": "6. 한국어로 답한다.",
+  "ruleOther": "6. 팬이 쓴 언어({language})로 답하고, 위 말투의 느낌(친근함·정중함)만 살린다.",
+  "retry": "모든 문장을 {language}로만 쓴다. 다른 언어 낱말을 섞지 않는다."
+}
