@@ -13,8 +13,17 @@ const INK = "28 28 28";
 const INK_FADE_START = 0.6;
 const INK_FADE_END = 0.7;
 /** 날짜 줄은 왼쪽 여백 90px 에서 시작해 로고(오른쪽 860px~) 앞 40px 까지만 쓴다. */
-const DATE_LEFT = 90;
-const DATE_MAX_WIDTH = 730;
+export const DATE_LEFT = 90;
+export const DATE_MAX_WIDTH = 730;
+export const DATE_FONT_MAX = 36;
+export const DATE_FONT_MIN = 24;
+
+/** 날짜 줄 글자 크기: 36px 에서 시작해 폭이 DATE_MAX_WIDTH 안에 들어올 때까지 2px 씩 줄이고, 24px 아래로는 내려가지 않는다. widthAt 은 그 크기로 쓴 글의 폭(px). */
+export function fitDateLineSize(widthAt: (size: number) => number) {
+  let size = DATE_FONT_MAX;
+  while (size > DATE_FONT_MIN && widthAt(size) > DATE_MAX_WIDTH) size -= 2;
+  return size;
+}
 /** 공유 카드 사진을 원본보다 키우는 최대 배율. */
 const MAX_ART_ENLARGE = 1.25;
 
@@ -133,12 +142,11 @@ export async function renderResultImage(title: string, detail: string, art?: str
   ctx.drawImage(logo, frame ? 475 : 990 - logoWidth, frame === true ? 1470 : 1740, logoWidth, logoHeight);
   // 날짜 줄(K-09864c): 잉크색 위 맨 아래, 로고와 같은 줄 왼쪽에 흰 글자로 쓴다. 길면 글자를 줄여 로고에 닿지 않게 한다.
   if (dateLine && !frame) {
-    let size = 36;
+    const size = fitDateLineSize((candidate) => {
+      ctx.font = `${candidate}px system-ui`;
+      return ctx.measureText(dateLine).width;
+    });
     ctx.font = `${size}px system-ui`;
-    while (size > 24 && ctx.measureText(dateLine).width > DATE_MAX_WIDTH) {
-      size -= 2;
-      ctx.font = `${size}px system-ui`;
-    }
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillText(dateLine, DATE_LEFT, 1740 + logoHeight / 2, DATE_MAX_WIDTH);
