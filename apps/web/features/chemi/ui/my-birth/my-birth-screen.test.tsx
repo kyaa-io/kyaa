@@ -8,6 +8,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ back: vi.fn(), push: vi.
 vi.mock("@/features/auth/client/cognito-auth", () => ({ useByUsAuth: () => ({ ready: true, authenticated: true, user: { id: "u" }, getAccessToken: async () => "t" }) }));
 vi.mock("@/components/fan-ui/use-owned-fan-resource", () => ({ useOwnedFanResource: () => resource }));
 vi.mock("@/components/fan-ui/fan-toast", () => ({ showFanToast: vi.fn() }));
+import { showFanToast } from "@/components/fan-ui/fan-toast";
 import { MyBirthScreen, type MyBirthUses } from "./my-birth-screen";
 
 const copy = koCatalog.myBirth;
@@ -122,5 +123,47 @@ describe("MY 내 생일 정보", () => {
     fireEvent.click(screen.getByRole("button", { name: "음력" }));
     expect(screen.queryByText("없는 날짜예요.")).toBeNull();
     vi.unstubAllGlobals();
+  });
+});
+
+describe("MY 내 생일 정보 저장 뒤 안내", () => {
+  const starUses: MyBirthUses = [...uses, { id: "star", name: "별자리 운세", href: "/chemi/star?locale=ko", image: "/chemi/my-star-512.webp" }];
+  const drawStar = () => render(<MyBirthScreen locale="ko" copy={copy} uses={starUses} launch={false} />);
+  const afterSave = (edited: boolean) => vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ageBand: "adult", saved: true, edited, editableFrom: null })));
+
+  it("tells a first fill of the empty birth place 'saved', not 'edited', and says the star result switches tomorrow", async () => {
+    resource.state = { status: "ready", data: profile({ birth: { ...profile().birth!, birthPlace: null, editableFrom: "2027-01-27T00:00:00.000Z" }, summary: { ...summary, starToday: true } }) };
+    vi.mocked(showFanToast).mockClear();
+    afterSave(false);
+    drawStar();
+    expect(screen.getAllByText("오늘 결과 있음").length).toBe(2);
+    fireEvent.click(screen.getByRole("button", { name: "태어난 곳 넣기" }));
+    fireEvent.click(screen.getByRole("button", { name: "선택" }));
+    fireEvent.click(await screen.findByRole("button", { name: "서울특별시" }));
+    fireEvent.click(screen.getByRole("button", { name: "저장" }));
+    await vi.waitFor(() => expect(showFanToast).toHaveBeenCalledWith({ title: "생일 정보를 저장했어요.", tone: "success" }));
+    expect(await screen.findByText("내일부터 새 태어난 곳으로 봐요")).toBeTruthy();
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps 'edited' for a real change and names a changed birthday as the new birthday from tomorrow", async () => {
+    resource.state = { status: "ready", data: profile({ summary: { ...summary, starToday: true } }) };
+    vi.mocked(showFanToast).mockClear();
+    afterSave(true);
+    drawStar();
+    fireEvent.click(screen.getByRole("button", { name: "고치기" }));
+    fireEvent.click(screen.getByRole("button", { name: "음력" }));
+    fireEvent.click(screen.getByRole("button", { name: "저장" }));
+    await vi.waitFor(() => expect(showFanToast).toHaveBeenCalledWith({ title: "생일 정보를 고쳤어요.", tone: "success" }));
+    expect(screen.getAllByText("내일부터 새 생일").length).toBe(2);
+    vi.unstubAllGlobals();
+  });
+
+  it("shows a visible 성별 label above the gender choice in the edit sheet", () => {
+    draw();
+    fireEvent.click(screen.getByRole("button", { name: "고치기" }));
+    const sheet = within(screen.getByRole("dialog"));
+    expect(sheet.getByText("성별")).toBeVisible();
+    expect(sheet.getByRole("navigation", { name: "성별" })).toBeTruthy();
   });
 });

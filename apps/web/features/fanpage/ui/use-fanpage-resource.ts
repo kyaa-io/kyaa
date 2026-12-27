@@ -36,6 +36,7 @@ export function useFanpageResource<T>(url: string | null, parse: (value: unknown
   const handled = useRef({ key, epoch });
   const shown = useRef<State<T> | undefined>(undefined);
   // A 429 is read again once, after its Retry-After, while the screen keeps what it shows (loading or the last list).
+  // If that read fails again the last list stays too (only a first load shows the error), as in useOwnedFanResource.
   const rateRetried = useRef<string | null>(null);
   const rateTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(rateTimer.current), []);
@@ -79,11 +80,13 @@ export function useFanpageResource<T>(url: string | null, parse: (value: unknown
           rateTimer.current = setTimeout(() => setRevision(value => value + 1), failure.retryAfterMs);
           return;
         }
+        // Any other outcome (a second 429, a 503, a network error) ends the wait: the next 429 may wait out its Retry-After once again.
+        rateRetried.current = null;
         const kept = keptValue();
         if (kept) { setSnapshot({ key, ownerKey, state: kept }); return; }
         if (failure instanceof FanpageReadFailure) {
           const { status, body } = failure;
-          setSnapshot(previous => keepPreviousData && status >= 500 && previous?.ownerKey === ownerKey && previous.state.status === "ready"
+          setSnapshot(previous => keepPreviousData && (status >= 500 || status === 429) && previous?.ownerKey === ownerKey && previous.state.status === "ready"
             ? { ...previous, key, refreshFailed: true }
             : { key, ownerKey, state: { status: "error", code: body.error?.code ?? "UNAVAILABLE", membershipCount: body.membershipCount, ...(body.fanCount === undefined ? {} : { fanCount: body.fanCount }) } });
           return;

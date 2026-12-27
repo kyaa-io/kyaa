@@ -1,0 +1,1 @@
+{"tool":"local-login","url":"http://localhost:3478/chemi","mode":"login","capturedAt":"2026-12-27T16:10:55.564Z","sha256":"cab51a37e055bd809bf83b2f650fdf873a52d5178196608d2ef342c8e57883ae","appFlags":{"CHEMI_ASK_AI":"false","CHEMI_TAB":"true"},"allowedImageHosts":["dev.kyaa.io","kyaa.io","staging.kyaa.io"]}

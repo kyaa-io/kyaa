@@ -102,12 +102,18 @@ export function BirthTextField({ label, value, onChange, maxLength }: Readonly<{
   </div>;
 }
 
-/** 달력 종류·성별처럼 2~3칸 중 하나를 고르는 틀(FanTabs segment). */
-export function ChoiceField<T extends string>({ label, options, value, onChange }: Readonly<{
+/** 달력 종류·성별처럼 2~3칸 중 하나를 고르는 틀(FanTabs segment). 앞 칸의 일부로 읽히는 달력은 이름이 접근성 이름뿐이고, 홀로 서는 성별은 `visibleLabel`로 칸 위에 이름표를 보인다(읽어 주는 이름은 FanTabs 의 label 하나). */
+export function ChoiceField<T extends string>({ label, options, value, onChange, visibleLabel = false }: Readonly<{
   label: string;
   options: readonly { key: T; label: string }[];
   value: T;
   onChange: (key: T) => void;
+  visibleLabel?: boolean;
 }>) {
-  return <FanTabs variant="segment" label={label} current={value} items={options.map((option) => ({ key: option.key, label: option.label, onSelect: () => onChange(option.key) }))} />;
+  const tabs = <FanTabs variant="segment" label={label} current={value} items={options.map((option) => ({ key: option.key, label: option.label, onSelect: () => onChange(option.key) }))} />;
+  if (!visibleLabel) return tabs;
+  return <div className={styles.field}>
+    <div className={styles.label}><FanText role="label" aria-hidden="true">{label}</FanText></div>
+    {tabs}
+  </div>;
 }

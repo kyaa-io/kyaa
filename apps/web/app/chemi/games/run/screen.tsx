@@ -112,7 +112,8 @@ function Session({ locale, share, auth }: { locale: AppLocale; share: string | n
     try {
       if (auth.authenticated) {
         const data = await call<Lobby>({ action: "lobby" }, true, undefined, LOBBY_TIMEOUT_MS);
-        setLobby(data);
+        // 지난주 결과는 서버가 처음 읽을 때 한 번만 주므로, 같은 화면에서 로비를 다시 읽어도 처음 받은 값을 둔다.
+        setLobby((before) => ({ ...data, previous: data.previous ?? before?.previous }));
         setSoundOn(data.sound);
         sound.set(data.sound);
       } else setPublicRows((await call<{ ranking: Rank[] }>({ action: "ranking" }, false, undefined, LOBBY_TIMEOUT_MS)).ranking);
