@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { spoken } from "@/components/fan-ui/spoken-text";
+import { FortuneReturnLink } from "../points/topup/return-link";
 import { GoodDayFinder } from "./good-day-finder";
 
 vi.mock("@/features/auth/client/cognito-auth", () => ({
@@ -58,4 +59,41 @@ it("shows a saved result straight away when the server replays it", async () => 
   render(<GoodDayFinder character="elina" locale="ko" />);
   fireEvent.click(screen.getByText("가격 확인"));
   expect(await screen.findByText(/이날이 제일 좋아요/)).toBeTruthy();
+});
+
+it.each([
+  ["/chemi/fortune?step=result&c=dosa&r=daily", "/chemi/fortune"],
+  ["/chemi/fortune/deep?view=week&c=dosa", "/chemi/fortune/deep"],
+])("comes back from top-up to the good-day panel with the chosen purpose (%s)", async (start, pathname) => {
+  const bodies: { purpose: string }[] = [];
+  let balance = 3;
+  vi.stubGlobal("fetch", async (_url: string, options?: RequestInit) => {
+    if (!options?.body) return Response.json({ price: 10 });
+    bodies.push(JSON.parse(String(options.body)));
+    return Response.json({ price: 10, balance, topupPath: "/chemi/points/topup" });
+  });
+  history.replaceState({}, "", start);
+  const first = render(<GoodDayFinder character="dosa" locale="ko" />);
+  fireEvent.click(screen.getByRole("button", { name: "금전" }));
+  fireEvent.click(screen.getByText("가격 확인"));
+  const topup = await screen.findByRole("link", { name: "시험 마일리지 충전" });
+  const destination = new URL((topup as HTMLAnchorElement).href);
+  first.unmount();
+  history.replaceState({}, "", destination.pathname + destination.search);
+  render(<FortuneReturnLink />).unmount();
+  // 토스는 쿼리 없이 충전 화면으로 돌려보낸다. 세션에 남긴 주소로 돌아간다.
+  history.replaceState({}, "", destination.pathname + "?paymentKey=fixture");
+  const callback = render(<FortuneReturnLink />);
+  const back = new URL((screen.getByRole("link", { name: "보던 운세로 돌아가기" }) as HTMLAnchorElement).href);
+  callback.unmount();
+  expect(back.pathname).toBe(pathname);
+  expect(back.hash).toBe("#fortune-goodday");
+  expect(back.searchParams.get("c")).toBe("dosa");
+  balance += 100;
+  history.replaceState({}, "", back.pathname + back.search + back.hash);
+  render(<GoodDayFinder character="dosa" locale="ko" />);
+  expect(screen.getByRole("button", { name: "금전" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(screen.getByText("가격 확인"));
+  expect(await screen.findByRole("button", { name: /좋은 날 보기/ })).toBeTruthy();
+  expect(bodies.map((body) => body.purpose)).toEqual(["money", "money"]);
 });

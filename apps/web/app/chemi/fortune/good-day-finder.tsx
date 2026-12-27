@@ -65,6 +65,12 @@ export function GoodDayFinder({ character, locale }: { character: string; locale
   const [quote, setQuote] = useState<{ price: number; balance: number; topupPath?: string }>();
   const [saved, setSaved] = useState<GoodDays>();
   useEffect(() => {
+    // 충전하고 돌아오면 주소의 goodday 로 고르던 목적을 되살리고 이 패널로 내려간다.
+    const restored = purposes.find(([key]) => key === new URLSearchParams(window.location.search).get("goodday"));
+    if (restored) {
+      setPurpose(restored[0]);
+      document.getElementById("fortune-goodday")?.scrollIntoView?.({ block: "center" });
+    }
     const controller = new AbortController();
     void fetch("/api/chemi/fortune/goodday", { signal: controller.signal })
       .then((response) => response.ok ? response.json() : null)
@@ -81,6 +87,7 @@ export function GoodDayFinder({ character, locale }: { character: string; locale
   }
   function topupHref(path: string) {
     const back = new URL(window.location.href);
+    back.searchParams.set("goodday", purpose);
     back.hash = "fortune-goodday";
     return `${path}?${new URLSearchParams({ returnTo: back.pathname + back.search + back.hash, character })}`;
   }

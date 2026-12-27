@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "좋은 날 찾기를 하다가 마일리지가 모자라 충전하러 가면, 충전 화면에 '보던 운세로 돌아가기'가 나와요.",
+    "돌아오면 고르던 분야가 그대로 선택된 채 좋은 날 찾기 칸으로 바로 내려가요.",
+    "운세 더 보기 화면의 다른 날짜 운세도 충전 뒤 그 화면으로 돌아갈 수 있게 바로잡았어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/fortune",
+  "images": [
+    "release-notes/images/2026-12-27-chemi-good-day-topup-return-390-local.png",
+    "release-notes/images/2026-12-27-chemi-good-day-topup-return-1440-local.png"
+  ]
+}
