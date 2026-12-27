@@ -264,7 +264,8 @@ function AskConversation({ locale, content, character, readingId, at, result, in
           klass: body.blocked.klass, answer: body.blocked.answer, followupQuestion: null, followupAnswer: null, date: kstToday(),
         });
         setFresh(next.threadId);
-        return askGo({ step: "answer", thread: next.threadId }, "replace");
+        // 보통 답과 같은 칸 쌓기: 첫 질문이면 한 칸 나아가 뒤로 가면 질문 쓰기, 이어 묻기면 그 칸을 답으로 바꾼다.
+        return askGo({ step: "answer", thread: next.threadId }, next.followOf ? "replace" : "push");
       }
       if (body.thread?.status === "blocked") setBlocked(body.thread);
       // 받은 메시지를 서버와 같은 엄격 검사로 다시 읽는다. 떨어지면 행 없이 글 답만 보인다.
