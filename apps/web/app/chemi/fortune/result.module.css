@@ -661,3 +661,32 @@
 .dateResult .facts {
   grid-template-columns: minmax(0, 1fr);
 }
+
+/* 좋은 날 찾기 결과: 날짜 · 목적 점수 · 막대. 첫 줄이 가장 좋은 날(색 강조 없이 순서로). */
+.goodDays {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+.goodDays ol {
+  display: grid;
+  grid-template-columns: max-content 2.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.goodDays li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+.goodDaySay {
+  display: grid;
+  gap: var(--space-1);
+}
+.goodDaySay p {
+  word-break: keep-all;
+  text-wrap: pretty;
+}

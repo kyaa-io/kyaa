@@ -50,6 +50,7 @@ const names={
  donationVote:{ko:'기부 투표',mn:'Хандивын санал',en:'Donation vote',ja:'寄付投票','zh-Hans':'捐赠投票','zh-Hant':'捐贈投票',es:'Voto de donación',id:'Suara donasi',vi:'Bình chọn quyên góp',th:'โหวตบริจาค',pt:'Voto de doação',fr:'Vote de don',ru:'Голос за пожертвование'},
  support:{ko:'응원',mn:'Дэмжлэг',en:'Support',ja:'応援','zh-Hans':'应援','zh-Hant':'應援',es:'Apoyo',id:'Dukungan',vi:'Ủng hộ',th:'การสนับสนุน',pt:'Apoio',fr:'Soutien',ru:'Поддержка'},
  dateReading:{'ko':'다른 날짜 운세',mn: 'Өөр өдрийн мэргэ', 'en':'Fortune for another date','ja':'別の日の運勢','zh-Hans':'其他日期的运势','zh-Hant':'其他日期的運勢','es':'Horóscopo de otra fecha','id':'Ramalan untuk tanggal lain','vi':'Vận may ngày khác','th':'ดวงชะตาวันอื่น','pt':'Horóscopo de outra data','fr':'Horoscope pour une autre date','ru':'Гороскоп на другую дату'},
+ goodDayReading:{ko:'좋은 날 찾기',mn:'Сайн өдөр хайх',en:'Find a good day',ja:'良い日を探す','zh-Hans':'找好日子','zh-Hant':'找好日子',es:'Buscar un buen día',id:'Cari hari baik',vi:'Tìm ngày tốt',th:'หาวันดี',pt:'Encontrar um bom dia',fr:'Trouver un bon jour',ru:'Найти удачный день'},
  playRefund:{'ko':'게임 추가 판 환불',mn: 'Нэмэлт тоглолтын буцаалт', 'en':'Extra round refund','ja':'追加プレイの返金','zh-Hans':'额外游戏局退款','zh-Hant':'額外遊戲局退款','es':'Reembolso de partida extra','id':'Pengembalian mileage ronde tambahan','vi':'Hoàn dặm lượt chơi thêm','th':'คืนไมล์รอบเกมเพิ่มเติม','pt':'Reembolso da rodada extra','fr':'Remboursement de partie supplémentaire','ru':'Возврат за дополнительную игру'},
  extraPlay:{'ko':'게임 추가 판',mn: 'Нэмэлт тоглолт', 'en':'Extra game round','ja':'ゲームの追加プレイ','zh-Hans':'额外游戏局','zh-Hant':'額外遊戲局','es':'Partida extra','id':'Ronde tambahan','vi':'Lượt chơi thêm','th':'รอบเกมเพิ่มเติม','pt':'Rodada extra','fr':'Partie supplémentaire','ru':'Дополнительная игра'},
  verification:{ko:'팬 인증',mn: 'Фэн баталгаажуулалт', en:'Fan verification',...additionalLocales(l=>ticketNames.mcb885a4cb68b[l])},
@@ -79,6 +80,7 @@ export function walletHistoryLabel(locale:AppLocale,sourceType:string,detail:Wal
  if(sourceType==='chemi_game_extra')return names.extraPlay[locale];
  if(sourceType==='chemi_game_refund'||sourceType==='terms_refund_20261201')return names.playRefund[locale];
  if(sourceType==='chemi_date')return names.dateReading[locale];
+ if(sourceType==='chemi_goodday')return names.goodDayReading[locale];
  if(sourceType==='dukjil_correction'){
   if(detail.correctionReason==='insta_repost_revoked')return b3.repostReclaimed[locale];
   if(detail.correctionReason==='content_hidden')return reclaimed.hidden[locale];

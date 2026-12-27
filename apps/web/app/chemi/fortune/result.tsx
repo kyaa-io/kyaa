@@ -66,6 +66,7 @@ import {
   stageNotes,
 } from "./result-copy";
 import { DatePurchase } from "./date-purchase";
+import { GoodDayFinder } from "./good-day-finder";
 import { dayCardKind } from "./deep/copy";
 import deep from "./deep/deep.module.css";
 import { deepHref } from "./deep/screen";
@@ -733,6 +734,7 @@ export function FortuneResult({
           <div className={styles.desktopOnly}>{actions}</div>
         </section>
         {paidPreview && <DatePurchase key={character} character={character} locale={locale} />}
+        {paidPreview && <GoodDayFinder key={character} character={character} locale={locale} />}
         {isToday && (
           <nav className={styles.nextList} aria-label={uiText("more")}>
             {(["tomorrow", "week"] as const).map((view) => (

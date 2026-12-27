@@ -77,7 +77,7 @@ it("returns to the selected date and requires confirmation again after a DEV top
   const callback = render(<FortuneReturnLink />);
   const back = (
     screen.getByRole("link", {
-      name: "선택한 날짜의 운세로 돌아가기",
+      name: "보던 운세로 돌아가기",
     }) as HTMLAnchorElement
   ).href;
   callback.unmount();
@@ -129,4 +129,21 @@ it("starts at tomorrow in Korea across a year boundary without birthday autofill
   const input = screen.getByLabelText("운세를 볼 날짜");
   expect(input).toHaveValue("2027.01.01");
   expect(input).toHaveAttribute("autocomplete", "off");
+});
+
+it("offers the way back to the other-day panel on the deeper fortune screen too", () => {
+  history.replaceState({}, "", `/chemi/points/topup?${new URLSearchParams({ returnTo: "/chemi/fortune/deep?view=week&c=yuna&date=2027-05-15#fortune-date" })}`);
+  render(<FortuneReturnLink />);
+  const back = new URL((screen.getByRole("link", { name: "보던 운세로 돌아가기" }) as HTMLAnchorElement).href);
+  expect(back.pathname + back.search + back.hash).toBe("/chemi/fortune/deep?date=2027-05-15&c=yuna&view=week#fortune-date");
+});
+
+it("ignores a good-day return without a known purpose and other screens", () => {
+  for (const returnTo of ["/chemi/fortune?c=yuna#fortune-goodday", "/chemi/fortune?goodday=luck#fortune-goodday", "/chemi/saju?date=2027-05-15#fortune-date"]) {
+    sessionStorage.clear();
+    history.replaceState({}, "", `/chemi/points/topup?${new URLSearchParams({ returnTo })}`);
+    const view = render(<FortuneReturnLink />);
+    expect(screen.queryByRole("link")).toBeNull();
+    view.unmount();
+  }
 });
