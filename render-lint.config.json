@@ -324,5 +324,13 @@
    ]
   }
  ],
- "allow": []
+ "allow": [
+  {
+   "rule": "card-row",
+   "screen": "chemi",
+   "match": "aside.rankings > section[data-appearance][data-fan-surface-card].card.rankCard",
+   "reason": "DOGFOOD-CHEMI-DEV-1227PM #4 기존 결함, FIX-CHEMI-DOGFOOD-MEDIUM-1227 에서 수정",
+   "until": "2027-01-03"
+  }
+ ]
 }
