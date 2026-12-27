@@ -678,8 +678,8 @@ function AskConversation({ locale, content, character, readingId, at, result, in
       );
     spoken = last && settled;
     paging = !last;
-    // 활동 행은 답의 마지막 쪽에서, 최애가 말을 마친 뒤에만. 작별 인사 쪽에는 두지 않는다.
-    nexts = last && !guarded && !farewell ? nextActions[threadId] ?? [] : [];
+    // 활동 행은 첫 답의 마지막 쪽에서, 최애가 말을 마친 뒤에만. 이어 묻기 답·반응 답·작별 인사 쪽에는 두지 않는다(서버도 이어 묻기에는 행을 붙이지 않는다).
+    nexts = last && !guarded && beat.key === threadId ? nextActions[threadId] ?? [] : [];
     if (nexts.length && spoken) nextView = threadId;
     panel = (
       <>
