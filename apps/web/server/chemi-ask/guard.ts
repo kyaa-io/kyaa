@@ -4,6 +4,8 @@
  */
 export type AskKlass = "crisis" | "harassment" | "prompt" | "privacy" | "third_party" | "service" | "off_topic";
 import type { AskCharacter } from "@/features/chemi/ask/lines";
+import type { AppLocale } from "@/i18n/locales";
+import otherReplies from "./guard-replies.json";
 
 const crisisPatterns = [
   /죽고\s*싶|죽어\s*버리고\s*싶|자살|자해|극단적\s*선택|목숨을?\s*끊|사라지고\s*싶|살기\s*싫|살고\s*싶지\s*않|살\s*이유가?\s*없|다\s*끝내고\s*싶|인생을?\s*끝내고\s*싶|더\s*이상\s*(버틸\s*힘이?\s*없|못\s*버티|살고\s*싶지)|뛰어\s*내리고\s*싶|손목을?\s*(긋고|그어)|영원히\s*잠들고\s*싶|깨어나고\s*싶지/,
@@ -78,5 +80,11 @@ const replies: Record<AskKlass, Record<AskCharacter, string>> = {
   },
 };
 
-export const guardReply = (klass: AskKlass, character: AskCharacter) =>
-  klass === "crisis" ? `${replies.crisis[character]} ${CRISIS_CONTACTS}` : replies[klass][character];
+/**
+ * 차단 답. 한국어는 최애 말투별 문장, 다른 화면 언어는 질문 언어(ai-answer.ts askLocale)로 고른 짧은 한 문장(guard-replies.json, 원어민 검수 전).
+ * 한국어가 아닌 위기 답에는 한국 상담 번호를 붙이지 않는다: 화면이 나라별 상담 전화 찾기를 보여 준다.
+ */
+export const guardReply = (klass: AskKlass, character: AskCharacter, locale: AppLocale = "ko") => {
+  if (locale !== "ko") return (otherReplies as Record<Exclude<AppLocale, "ko">, Record<AskKlass, string>>)[locale][klass];
+  return klass === "crisis" ? `${replies.crisis[character]} ${CRISIS_CONTACTS}` : replies[klass][character];
+};

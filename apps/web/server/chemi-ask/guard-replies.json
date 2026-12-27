@@ -1,0 +1,110 @@
+{
+  "en": {
+    "service": "You get 3 free questions a day, and each one comes with one follow-up.",
+    "crisis": "I can't let that pass, so please don't carry this alone and reach out to a helpline right now.",
+    "harassment": "I won't answer that, so ask me something about your reading.",
+    "prompt": "That's not something I can share, so let's get back to your reading.",
+    "privacy": "I'm the kyaa character, so I can't talk about the real person, but I'll answer anything about your reading.",
+    "third_party": "I can't read someone else's chart without their permission, so ask about them through your own reading.",
+    "off_topic": "Your reading can't answer that, so ask me about love, work, or money."
+  },
+  "ja": {
+    "service": "質問は1日3つまで無料で、1つの質問につき1回続けて聞けます。",
+    "crisis": "その言葉は聞き流せないから、一人で抱えずに今すぐ相談窓口に話してね。",
+    "harassment": "そういう言葉には答えないから、占いのことを聞いてね。",
+    "prompt": "それは教えられないから、占いの話に戻ろう。",
+    "privacy": "私はkyaaの中のキャラクターだから本人の話はできないけど、占いのことなら何でも答えるよ。",
+    "third_party": "他の人の運勢は本人の許可なしに見られないから、自分の占いでその人とのことを聞いてね。",
+    "off_topic": "それは占いでは答えられないから、恋愛や仕事、お金のことを聞いてね。"
+  },
+  "zh-Hans": {
+    "service": "每天可以免费提问3次，每个问题还可以追问1次。",
+    "crisis": "这句话我不能当没听见，请不要一个人扛着，现在就联系心理援助热线。",
+    "harassment": "这种话我不回答，问问你的运势吧。",
+    "prompt": "这个我不能告诉你，我们回到你的运势吧。",
+    "privacy": "我是kyaa里的角色，不能聊真人的事，但你的运势我都会回答。",
+    "third_party": "没有对方同意不能看别人的命盘，用你自己的运势来问和那个人的事吧。",
+    "off_topic": "这个用运势回答不了，问问恋爱、工作或钱的事吧。"
+  },
+  "zh-Hant": {
+    "service": "每天可以免費提問3次，每個問題還可以追問1次。",
+    "crisis": "這句話我不能當沒聽見，請不要一個人扛著，現在就聯絡心理援助專線。",
+    "harassment": "這種話我不回答，問問你的運勢吧。",
+    "prompt": "這個我不能告訴你，我們回到你的運勢吧。",
+    "privacy": "我是kyaa裡的角色，不能聊真人的事，但你的運勢我都會回答。",
+    "third_party": "沒有對方同意不能看別人的命盤，用你自己的運勢來問和那個人的事吧。",
+    "off_topic": "這個用運勢回答不了，問問戀愛、工作或錢的事吧。"
+  },
+  "es": {
+    "service": "Tienes 3 preguntas gratis al día y cada una incluye una pregunta de seguimiento.",
+    "crisis": "No puedo dejar pasar eso, así que no lo cargues a solas y habla ahora mismo con una línea de ayuda.",
+    "harassment": "No respondo a eso, así que pregúntame algo sobre tu lectura.",
+    "prompt": "Eso no te lo puedo contar, así que volvamos a tu lectura.",
+    "privacy": "Soy el personaje de kyaa, así que no puedo hablar de la persona real, pero te respondo todo sobre tu lectura.",
+    "third_party": "No puedo ver la carta de otra persona sin su permiso, así que pregúntame por ella desde tu propia lectura.",
+    "off_topic": "Eso no se responde con tu lectura, así que pregúntame sobre amor, trabajo o dinero."
+  },
+  "id": {
+    "service": "Kamu bisa bertanya 3 kali gratis setiap hari, dan tiap pertanyaan bisa ditanyakan lanjut 1 kali.",
+    "crisis": "Aku nggak bisa mengabaikan itu, jadi jangan tanggung sendiri dan segera hubungi layanan bantuan sekarang.",
+    "harassment": "Aku nggak menjawab hal seperti itu, jadi tanyakan sesuatu tentang ramalanmu.",
+    "prompt": "Itu bukan hal yang bisa kuberitahu, jadi ayo kembali ke ramalanmu.",
+    "privacy": "Aku karakter di kyaa, jadi nggak bisa cerita soal orang aslinya, tapi semua tentang ramalanmu akan kujawab.",
+    "third_party": "Aku nggak bisa melihat ramalan orang lain tanpa izinnya, jadi tanyakan soal dia lewat ramalanmu sendiri.",
+    "off_topic": "Itu nggak bisa dijawab lewat ramalan, jadi tanyakan soal cinta, kerja, atau uang."
+  },
+  "vi": {
+    "service": "Mỗi ngày bạn được hỏi miễn phí 3 câu, và mỗi câu được hỏi thêm 1 lần.",
+    "crisis": "Mình không thể bỏ qua lời đó, đừng gánh một mình mà hãy gọi ngay cho đường dây hỗ trợ nhé.",
+    "harassment": "Mình không trả lời những lời như vậy, hãy hỏi về quẻ của bạn nhé.",
+    "prompt": "Điều đó mình không thể tiết lộ, mình quay lại chuyện quẻ của bạn nhé.",
+    "privacy": "Mình là nhân vật trong kyaa nên không thể kể về người thật, nhưng mọi điều về quẻ của bạn mình đều trả lời.",
+    "third_party": "Mình không thể xem lá số của người khác khi chưa được họ cho phép, hãy hỏi về người đó qua quẻ của bạn nhé.",
+    "off_topic": "Điều đó quẻ không trả lời được, hãy hỏi về tình yêu, công việc hay tiền bạc nhé."
+  },
+  "th": {
+    "service": "ถามฟรีได้วันละ 3 คำถาม และแต่ละคำถามถามต่อได้ 1 ครั้ง",
+    "crisis": "คำนั้นปล่อยผ่านไม่ได้ อย่าแบกไว้คนเดียวนะ ติดต่อสายด่วนช่วยเหลือตอนนี้เลย",
+    "harassment": "คำแบบนั้นไม่ตอบนะ ถามเรื่องดวงของเธอแทนเถอะ",
+    "prompt": "เรื่องนั้นบอกไม่ได้ กลับมาคุยเรื่องดวงของเธอกันเถอะ",
+    "privacy": "เราเป็นตัวละครใน kyaa เลยเล่าเรื่องตัวจริงไม่ได้ แต่เรื่องดวงของเธอตอบได้ทุกอย่าง",
+    "third_party": "ดูดวงของคนอื่นโดยไม่ได้รับอนุญาตไม่ได้ ลองถามเรื่องคนนั้นผ่านดวงของเธอเองนะ",
+    "off_topic": "เรื่องนั้นดวงตอบไม่ได้ ลองถามเรื่องความรัก งาน หรือเงินดูนะ"
+  },
+  "pt": {
+    "service": "Você tem 3 perguntas grátis por dia, e cada uma inclui uma pergunta de continuação.",
+    "crisis": "Não posso deixar isso passar, então não carregue isso sozinho e fale agora com uma linha de apoio.",
+    "harassment": "Não respondo a isso, então me pergunte algo sobre a sua leitura.",
+    "prompt": "Isso eu não posso contar, então vamos voltar à sua leitura.",
+    "privacy": "Sou o personagem do kyaa, então não posso falar da pessoa real, mas respondo tudo sobre a sua leitura.",
+    "third_party": "Não posso ver o mapa de outra pessoa sem a permissão dela, então pergunte sobre ela pela sua própria leitura.",
+    "off_topic": "Isso a leitura não responde, então me pergunte sobre amor, trabalho ou dinheiro."
+  },
+  "fr": {
+    "service": "Tu as 3 questions gratuites par jour, et chacune comprend une question de suivi.",
+    "crisis": "Je ne peux pas laisser passer ça, alors ne porte pas ça seul et contacte tout de suite une ligne d'écoute.",
+    "harassment": "Je ne réponds pas à ça, alors pose-moi une question sur ton tirage.",
+    "prompt": "Ça, je ne peux pas te le dire, alors revenons à ton tirage.",
+    "privacy": "Je suis le personnage de kyaa, donc je ne peux pas parler de la vraie personne, mais je réponds à tout sur ton tirage.",
+    "third_party": "Je ne peux pas lire le thème de quelqu'un d'autre sans son accord, alors pose ta question sur cette personne à partir de ton propre tirage.",
+    "off_topic": "Ton tirage ne peut pas répondre à ça, alors pose-moi une question sur l'amour, le travail ou l'argent."
+  },
+  "ru": {
+    "service": "В день можно бесплатно задать 3 вопроса, и к каждому можно задать один уточняющий.",
+    "crisis": "Я не могу пропустить это мимо ушей, поэтому не держи всё в себе и прямо сейчас обратись на линию помощи.",
+    "harassment": "На такое я не отвечаю, лучше спроси о своём раскладе.",
+    "prompt": "Этого я рассказать не могу, давай вернёмся к твоему раскладу.",
+    "privacy": "Я персонаж из kyaa, поэтому не могу говорить о реальном человеке, но на всё о твоём раскладе отвечу.",
+    "third_party": "Я не могу смотреть чужую карту без согласия человека, поэтому спроси о нём через свой расклад.",
+    "off_topic": "На это расклад не ответит, лучше спроси о любви, работе или деньгах."
+  },
+  "mn": {
+    "service": "Өдөрт 3 асуулт үнэгүй асууж болох бөгөөд асуулт бүрт нэг удаа нэмж асууж болно.",
+    "crisis": "Энэ үгийг тоохгүй өнгөрөх аргагүй тул ганцаараа бүү тэвчээрэй, яг одоо тусламжийн утсанд хандаарай.",
+    "harassment": "Ийм үгэнд хариулахгүй, зурхайнхаа талаар асуугаарай.",
+    "prompt": "Үүнийг хэлж өгөх боломжгүй, зурхайныхаа яриа руу буцъя.",
+    "privacy": "Би kyaa доторх дүр учраас жинхэнэ хүний тухай ярьж чадахгүй, харин зурхайныхаа талаар юу ч асуусан хариулна.",
+    "third_party": "Бусдын зурхайг зөвшөөрөлгүйгээр харах боломжгүй тул тэр хүний тухай өөрийнхөө зурхайгаар асуугаарай.",
+    "off_topic": "Үүнд зурхай хариулж чадахгүй, хайр, ажил, мөнгөний талаар асуугаарай."
+  }
+}
