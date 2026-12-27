@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "케미 운세 결과와 이번 주 운세 화면에 '좋은 날 찾기'가 생겼어요.",
+    "애정·일·학업·금전·사람·덕질 중 하나를 고르면 내일부터 30일 안에서 그 분야가 가장 좋은 날 3개와 최애의 한마디를 보여 줘요.",
+    "값은 다른 날짜 운세와 같은 10마일리지이고, 열기 전에 값과 잔액을 먼저 보여 줘요. 같은 날 같은 최애·분야로 다시 열면 더 빠지지 않아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/fortune",
+  "images": [
+    "release-notes/images/2026-12-27-chemi-good-day-finder-390-local.png",
+    "release-notes/images/2026-12-27-chemi-good-day-finder-1440-local.png"
+  ]
+}
