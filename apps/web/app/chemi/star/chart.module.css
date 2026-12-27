@@ -76,9 +76,23 @@
 .wheelPanel > :last-child {
   width: 100%;
 }
-/* 해·달 두 칸 아래 첫인상(상승궁)은 한 줄을 다 쓴다. */
-.cardWide {
-  grid-column: 1 / -1;
+/* 해·달·첫인상: 패널 안 상자 대신 라벨-값 줄 + 1px 구분선(DESIGN.md 카드 안 카드 0, 사주 결과 .kv 와 같은 틀). */
+.signs {
+  display: grid;
+  margin: 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.signs > div {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+.signs dd {
+  margin: 0;
+  word-break: keep-all;
 }
 
 /* 1024+: 행성은 왼쪽 반, 원소·양식과 각도는 오른쪽 반(승인 시안 05-3 chart). 반 폭 472에서 줄 두 칸씩이라 줄 폭이 226쯤이다. */

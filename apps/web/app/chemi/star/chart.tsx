@@ -97,21 +97,22 @@ export function StarChart({
         </header>
         <section className={`${styles.panel} ${styles.domainPanel} ${chart.wheelPanel}`}>
           <ChartWheel planets={natal} locale={locale} />
-          <div className={styles.cards}>
-            <div className={styles.card}>
-              <FanText role="meta"><ReadingText id="sun" /></FanText>
-              <FanText role="item">{signList(signs.sun, (s) => starSignName(locale, s, "bare"), locale)}</FanText>
+          {/* Sun, moon and rising sign as label-value rows (DESIGN.md: no boxed cards inside the panel). */}
+          <dl className={chart.signs}>
+            <div>
+              <FanText as="dt" role="meta"><ReadingText id="sun" /></FanText>
+              <FanText as="dd" role="item">{signList(signs.sun, (s) => starSignName(locale, s, "bare"), locale)}</FanText>
             </div>
-            <div className={styles.card}>
-              <FanText role="meta"><ReadingText id="moonMood" /></FanText>
-              <FanText role="item">{signList(signs.moon, (s) => starSignName(locale, s, "bare"), locale)}</FanText>
+            <div>
+              <FanText as="dt" role="meta"><ReadingText id="moonMood" /></FanText>
+              <FanText as="dd" role="item">{signList(signs.moon, (s) => starSignName(locale, s, "bare"), locale)}</FanText>
             </div>
             {/* Rising sign: needs an exact time and a saved birthplace, otherwise unknown (never a fake 0,0 place). */}
-            <div data-star-ascendant="" className={`${styles.card} ${chart.cardWide}`}>
-              <FanText role="meta">{starCopy(locale, targetName("ASC"))}</FanText>
-              <FanText role="item">{ascendant ? starSignName(locale, ascendant, "bare") : birthCopy.unknownCheck}</FanText>
+            <div data-star-ascendant="">
+              <FanText as="dt" role="meta">{starCopy(locale, targetName("ASC"))}</FanText>
+              <FanText as="dd" role="item">{ascendant ? starSignName(locale, ascendant, "bare") : birthCopy.unknownCheck}</FanText>
             </div>
-          </div>
+          </dl>
         </section>
         <div className={chart.split}>
           <section className={`${styles.section} ${styles.todaySec}`}>
