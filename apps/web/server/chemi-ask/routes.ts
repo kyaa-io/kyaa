@@ -134,15 +134,17 @@ export function askRoute(op: "state" | "submit" | "followup" | "evidence", reque
         if (allowed) optionalContext = contextLabels[allowed].ko;
       }
       const asksAi = Boolean(reading && state && open(state, body.extra === true));
+      const trace = { modelCalled: false };
       const written = asksAi
-        ? await aiAnswer({ ...body, optionalContext, result: reading!.result, kind: reading!.kind, recentAnswers: recentAnswers(state!) }, deps.rpc, p_user) : null;
+        ? await aiAnswer({ ...body, optionalContext, result: reading!.result, kind: reading!.kind, recentAnswers: recentAnswers(state!) }, deps.rpc, p_user, trace) : null;
       const stored = await deps.rpc("chemi_ask_submit", {
         p_user, p_id: body.threadId, p_character: body.character, p_content: body.content, p_reading: body.readingId,
         p_topic: body.topic, p_question: body.question,
         p_hash: createHash("sha256").update(JSON.stringify([body.readingId, body.character, body.topic, body.question])).digest("hex"),
         p_klass: klass, p_extra: body.extra === true,
-        // AI 를 불렀는데 끝내 답하지 못해 정형 대체 답을 넣는 질문은 질문 수·포인트를 차감하지 않는다(FIX-CHEMI-ASK-FALLBACK-NO-CHARGE-1227).
-        p_free: asksAi && !written,
+        // 모델을 실제로 불렀는데 끝내 답하지 못해 정형 대체 답을 넣는 질문만 질문 수·포인트를 차감하지 않는다(FIX-CHEMI-ASK-FALLBACK-NO-CHARGE-1227).
+        // 하루 상한·예약 실패로 모델을 못 부른 경우는 지금처럼 차감한다(FIX-CHEMI-ASK-FREE-CAP-1227).
+        p_free: trace.modelCalled && !written,
         p_answer: klass ? guardReply(klass, body.character, askLocale(body.question)) : written?.answer ?? answerAsk({ ...body, result: reading!.result, kind: reading!.kind }),
       });
       // 활동 행(next-actions.ts)은 AI 답과 함께 온 것만, 그 답이 저장된 때, 이번 응답에만 싣는다(저장하지 않는 DEV 시험).
