@@ -5,5 +5,9 @@
     "화면 언어가 한국어여도 일본어·중국어로 쓴 질문이 질문하기 말풍선 안에서 글자 단위로 줄이 바뀌어, 첫 줄이 '最近、' 한 덩어리만 남기고 끊기지 않아요.",
     "예시 데이터로 만든 로컬 화면입니다."
   ],
-  "path": "/chemi"
+  "path": "/chemi/tarot/spread",
+  "images": [
+    "release-notes/images/2026-12-27-chemi-postship-spread-pick-390-local.png",
+    "release-notes/images/2026-12-27-chemi-postship-spread-pick-1440-local.png"
+  ]
 }
