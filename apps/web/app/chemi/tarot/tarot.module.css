@@ -940,6 +940,13 @@
   .hero:has(> video[data-playing]) > [data-media-backdrop] {
     display: block;
   }
+  /* 영상 칸을 영상 그림 폭으로 줄이고(가운데), 그 좌우 끝을 흐린 배경으로 풀어 세로 경계 2줄이 보이지 않게 한다.
+     영상이 돌지 않는 때(움직임 줄이기 등)는 영상 없이 천만 보인다. */
+  .hero > video {
+    width: auto;
+    /* design-lint-allow S1 until=2027-06-15: 영상 좌우 끝을 흐린 배경으로 푸는 가장자리 페이드(마스크). 장식 그라데이션이 아니라 영상과 배경 사이 이음매를 지우는 용도(POSTSHIP 관찰 2) */
+    mask-image: linear-gradient(90deg, transparent, var(--color-ink) var(--space-8), var(--color-ink) calc(100% - var(--space-8)), transparent);
+  }
   .keys .words {
     flex-wrap: nowrap;
   }

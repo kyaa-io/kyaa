@@ -64,6 +64,7 @@ import { entryHref, type LoopContent } from "@/features/chemi/domain/result-loop
 import { rememberMove } from "@/features/chemi/ui/result/result-loop";
 import { resultLoopCopy } from "@/features/chemi/ui/result/result-loop-copy";
 import { SceneBackdrop } from "./scene-backdrop";
+import { questionLang } from "./question-lang";
 import { canType, TypedLine } from "./typed-line";
 import styles from "./ask.module.css";
 
@@ -473,7 +474,7 @@ function AskConversation({ locale, content, character, readingId, at, result, in
   const quoted = (question: string, tag: AskTopic | null) => (
     <div className={styles.mineRow}>
       {tag && tag !== "free" ? <FanTag tone="neutral">{text(topicKey[tag])}</FanTag> : null}
-      <FanText as="p" role="body" className={styles.mine}>{question}</FanText>
+      <FanText as="p" role="body" className={styles.mine} lang={questionLang(question, locale)}>{question}</FanText>
     </div>
   );
   // 입력 판: 긴 질문은 여러 줄로 늘어나고, 글자 수는 180자부터 분홍, 200자에서 더 써지지 않는다(기획 03-6 22·23).

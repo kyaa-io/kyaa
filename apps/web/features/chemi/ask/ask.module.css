@@ -330,6 +330,11 @@
   /* 띄어쓰기 없는 일본어·중국어 질문도 말풍선 안에서 줄을 바꾼다(없으면 대화 상자가 옆으로 넘친다). */
   overflow-wrap: anywhere;
 }
+/* 화면 언어가 ko 여도 일본어·중국어 질문은 글자 단위로 줄을 바꾸고 줄머리 금칙을 지킨다("最近、" 한 덩어리로 끊기지 않게). 답 쪽은 globals.css 가 같은 규칙을 준다. */
+.mine:is(:lang(ja), :lang(zh)) {
+  word-break: normal;
+  line-break: strict;
+}
 /* 앱이 알리는 한 줄(한도·오류·멈춤·상담 번호). 최애의 말이 아니다. */
 .sys {
   display: flex;

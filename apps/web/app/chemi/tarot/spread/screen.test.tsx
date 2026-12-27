@@ -48,6 +48,7 @@ afterEach(() => {
 it("walks past, present and future, sends three different positions and shows the reading", async () => {
   render(<TarotSpread locale="ko" character="changha" />);
   expect(await screen.findByText("세 장 중 1번째")).toBeVisible();
+  expect(screen.getAllByRole("heading", { level: 1 }).map((node) => node.textContent)).toEqual(["세 장 타로"]);
   expect(screen.getByText("첫 장은 지나온 일이야. 끌리는 데서 멈춰.")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "고르기" }));
   expect(screen.getByText("세 장 중 2번째")).toBeVisible();
