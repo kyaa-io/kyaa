@@ -421,12 +421,13 @@
   justify-content: center;
   min-height: var(--min-target);
 }
-/* 점은 8px 이지만 누르는 자리는 44×44. DEV 처럼 시즌 두 개가 함께 켜져 8장이 되면 점 8칸이 44 그대로 358 줄을 채우므로(352) 일시정지는 줄 밖으로 나간다(아래 48rem 미만). */
+/* 점은 8px 이지만 누르는 자리는 44×44. DEV 처럼 시즌 두 개가 함께 켜져 8장이 되면 점 8칸이 44 그대로 352 줄을 채우므로 일시정지는 줄 밖으로 나간다(아래 48rem 미만). 배너가 352보다 좁으면(320폭 288) 칸 폭만 줄어 배너 안에 들어온다 — 390 이상은 44 그대로, 높이는 항상 44. */
 .dots > button:not(.pause) {
   display: grid;
   place-items: center;
-  flex: none;
+  flex: 0 1 var(--min-target);
   width: var(--min-target);
+  min-width: 0;
   min-height: var(--min-target);
   padding: 0;
   background: transparent;
@@ -472,6 +473,11 @@
   }
   .dots .pause svg {
     position: relative;
+  }
+  /* 그림 위 조작이라 링크(.cardLink)와 같은 밝은 윤곽선을 쓴다. 그림 모서리에서 4px 떨어져 있어 바깥 3px 링이 잘리므로 .cardLink 처럼 안쪽으로 그린다. */
+  .dots .pause:focus-visible {
+    outline: var(--focus-width) solid var(--color-surface);
+    outline-offset: calc(var(--focus-width) * -1);
   }
 }
 .faces { display: flex; }
