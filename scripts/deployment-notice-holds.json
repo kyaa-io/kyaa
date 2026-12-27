@@ -190,7 +190,10 @@
     "release-notes/2026-12-27-chemi-ask-leave-after-chip-clear.json",
     "release-notes/2026-12-27-chemi-ask-leave-confirm.json",
     "release-notes/2026-12-27-chemi-good-day-finder.json",
-    "release-notes/2026-12-27-chemi-good-day-topup-return.json"
+    "release-notes/2026-12-27-chemi-good-day-topup-return.json",
+    "release-notes/2026-12-28-chemi-birth-save-star-notice.json",
+    "release-notes/2026-12-28-chemi-game-lastweek-entrance.json",
+    "release-notes/2026-12-28-chemi-tarot-hero-tablet-fade.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

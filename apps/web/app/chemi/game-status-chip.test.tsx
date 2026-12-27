@@ -32,3 +32,12 @@ it("reuses the lobby it already read when the chip is mounted again", async () =
   expect(screen.getByText(spoken("무료 2판 남음"))).toBeVisible();
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+it("asks the read-only chip action so the entrance never marks last week's result as seen", async () => {
+  const fetcher = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ freeRemaining: 2, extraCost: 20 }));
+  vi.stubGlobal("fetch", fetcher);
+  render(<GameStatusChip game="run" locale="ko" copy={copy} />);
+  expect(await screen.findByText(spoken("무료 2판 남음"))).toBeVisible();
+  expect(fetcher.mock.calls[0][0]).toBe("/api/chemi/games?game=run");
+  expect(JSON.parse(String(fetcher.mock.calls[0][1].body))).toEqual({ action: "chip" });
+});
