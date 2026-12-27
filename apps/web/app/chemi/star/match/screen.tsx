@@ -136,6 +136,7 @@ export function MatchScreen({
 
   useResultBack(match !== null, false, () => setMatch(null), "starMatch");
   const freeUsed = seenToday.length > 0;
+  const limited = freeUsed || error === "dailyLimit";
 
   if (ask) return ask;
   if (ready && !authenticated)
@@ -157,6 +158,7 @@ export function MatchScreen({
     <FanState
       inline
       bodyTitle
+      className={styles.failure}
       kind={error === "dailyLimit" ? "info" : "error"}
       title={text(error)}
       actions={
@@ -265,7 +267,7 @@ export function MatchScreen({
         <header className={styles.head}>
           <FanHeading as="h1">{copy.who}</FanHeading>
           <FanText role="label" className={styles.free}>
-            {copy.freeToday}
+            {limited ? copy.freeNone : copy.freeToday}
           </FanText>
         </header>
         {failure}
@@ -293,17 +295,17 @@ export function MatchScreen({
             <FanAction
               variant="text"
               disabled={busy}
-              onClick={() => (freeUsed || error === "dailyLimit" ? setError("dailyLimit") : setAdding(true))}
+              onClick={() => (limited ? setError("dailyLimit") : setAdding(true))}
             >
-              + <ReadingText id={freeUsed || error === "dailyLimit" ? "partnerOneMore" : "newEntry"} />
+              + <ReadingText id={limited ? "partnerOneMore" : "newEntry"} />
             </FanAction>
             {freeUsed && error !== "dailyLimit" && (
               <FanText as="p" role="meta">
                 {text("dailyLimit")}
               </FanText>
             )}
-            {picked && (
-              <FanAction variant="primary" disabled={busy} onClick={() => void compare(picked.id, picked.nickname)}>
+            {picked && !(limited && !seenToday.includes(picked.id)) && (
+              <FanAction variant="primary" className={styles.pickPrimary} disabled={busy} onClick={() => void compare(picked.id, picked.nickname)}>
                 {copy.seeWith(picked.nickname)}
               </FanAction>
             )}

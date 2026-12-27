@@ -1057,6 +1057,12 @@
   display: grid;
   gap: var(--space-1);
 }
+/* 주 버튼은 폭 320(FanAction 주 버튼 최대 폭 = 20rem)으로 칸 왼쪽에 붙는다. '내일 알려 줘'(버튼·완료 글)도 같은 폭·같은 가운데 축에 둔다(1440 에서 56px 어긋남). */
+.returnChoices > :not(:first-child) {
+  justify-self: start;
+  justify-content: center;
+  width: min(100%, 20rem);
+}
 .returnLabel {
   justify-items: center;
   white-space: nowrap;

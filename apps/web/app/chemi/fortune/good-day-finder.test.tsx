@@ -97,3 +97,26 @@ it.each([
   expect(await screen.findByRole("button", { name: /좋은 날 보기/ })).toBeTruthy();
   expect(bodies.map((body) => body.purpose)).toEqual(["money", "money"]);
 });
+
+it("keeps the purpose picked after a restore in the address, so a refresh does not jump back", async () => {
+  vi.stubGlobal("fetch", async () => Response.json({ price: 10 }));
+  const pushed = vi.spyOn(history, "pushState");
+  history.replaceState({}, "", "/chemi/fortune?c=dosa&goodday=people#fortune-goodday");
+  render(<GoodDayFinder character="dosa" locale="ko" />);
+  expect(screen.getByRole("button", { name: "사람" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(screen.getByRole("button", { name: "금전" }));
+  const url = new URL(window.location.href);
+  expect(url.searchParams.get("goodday")).toBe("money");
+  expect(url.searchParams.get("c")).toBe("dosa");
+  expect(url.hash).toBe("#fortune-goodday");
+  expect(pushed).not.toHaveBeenCalled();
+  pushed.mockRestore();
+});
+
+it("leaves the address alone when the panel was not restored from a top-up", async () => {
+  vi.stubGlobal("fetch", async () => Response.json({ price: 10 }));
+  history.replaceState({}, "", "/chemi/fortune?c=dosa");
+  render(<GoodDayFinder character="dosa" locale="ko" />);
+  fireEvent.click(screen.getByRole("button", { name: "금전" }));
+  expect(window.location.search).toBe("?c=dosa");
+});
