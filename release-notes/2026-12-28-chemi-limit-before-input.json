@@ -1,0 +1,14 @@
+{
+  "changes": [
+    "케미 사주 궁합에서 오늘 무료 궁합을 이미 썼다면, '다른 사람과 한 번 더' 아래에 그 사실을 먼저 보여 줘요.",
+    "그 줄을 누르면 상대 정보를 입력하기 전에 바로 '내일 알려 줘'가 있는 안내로 가요.",
+    "무료 궁합을 다 썼다는 말은 최애 대사가 아니라 화면 안내 글로 보여요.",
+    "이 안내에서 뒤로 가면 케미 탭으로 나가지 않고 상대를 고르던 화면으로 돌아와요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/saju",
+  "images": [
+    "release-notes/images/2026-12-28-chemi-limit-before-input-saju-390-local.png",
+    "release-notes/images/2026-12-28-chemi-limit-before-input-saju-1440-local.png"
+  ]
+}

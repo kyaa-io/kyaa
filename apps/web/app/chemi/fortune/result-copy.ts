@@ -1,5 +1,6 @@
 import { pillarLabel } from "@/app/chemi/saju/terms-i18n";
 import type { AppLocale } from "@/i18n/locales";
+import type { FortuneCharacterId } from "./lines";
 import { branchHanja, branches, stemHanja, stems } from "../saju/chart";
 import type { Branch, Stem } from "../saju/chart";
 /**
@@ -174,6 +175,29 @@ export function kstDate(at: number = Date.now()) {
 export function kstWeekday(locale: string, at: number = Date.now()) {
   return new Intl.DateTimeFormat(locale, { timeZone: "Asia/Seoul", weekday: "short" }).format(at);
 }
+
+/**
+ * 공유 카드(PNG)의 날짜 줄: 선택 언어 형식의 한국 날짜 + 요일(ko "2026년 11월 19일 (목)", en "Thu, November 19, 2026").
+ * 태국어 등의 기본 달력(불기)을 쓰지 않고 화면의 날짜와 같은 양력 연도로 맞춘다.
+ */
+export function kstDateLine(locale: string, at: number = Date.now()) {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: "Asia/Seoul",
+    calendar: "gregory",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    weekday: "short",
+  }).format(at);
+}
+
+/**
+ * 공유 카드 사진. 화면의 작은 동그라미 사진(176px)은 1080px 카드에 늘리면 뿌예져서, 같은 최애의 더 큰 원본에서 뽑은 것을 쓴다.
+ * 엘리나·유나는 지금 쓰는 사진과 같은 원본(엘리나 3072×4096, 유나 1122×1402)에서 뽑았고, 창하는 저장소에 있는 가장 큰 같은 사진(1080×720)이다.
+ * 도사는 운세 최애 고르기에서 빠져 있고 같은 그림의 큰 원본도 없어, 원래 아바타를 원래 크기 이하로 그린다(카드 그리기가 늘리지 않는다).
+ */
+export const fortuneShareArt = (character: FortuneCharacterId) =>
+  character === "dosa" ? "/chemi/fortune/avatar-dosa-v1.jpg" : `/chemi/fortune/share-${character}-v1.webp`;
 
 /** 저장된 한국 날짜(YYYY-MM-DD)를 그날 한낮의 시각으로 바꾼다. 없으면 지금. */
 export function kstDayStart(day?: string) {

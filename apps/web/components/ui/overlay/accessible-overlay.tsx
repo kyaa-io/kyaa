@@ -131,12 +131,13 @@ function registerHost(host: HTMLElement) {
   };
 }
 
-const HISTORY_KEY = "__fanOverlays";
+/** history.state 에서 열린 겹친 판 번호를 담는 칸. */
+export const OVERLAY_HISTORY_KEY = "__fanOverlays";
 let historySequence = 0;
 
 function overlayIdsIn(state: unknown): string[] {
   if (!state || typeof state !== "object") return [];
-  const ids = (state as Record<string, unknown>)[HISTORY_KEY];
+  const ids = (state as Record<string, unknown>)[OVERLAY_HISTORY_KEY];
   return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string") : [];
 }
 
@@ -157,7 +158,7 @@ function useOverlayHistoryEntry(open: boolean, closeRef: RefObject<() => void>, 
       historySequence += 1;
       entry = { id: `overlay-${historySequence}`, href: window.location.href };
       const base = window.history.state && typeof window.history.state === "object" ? window.history.state as Record<string, unknown> : {};
-      window.history.pushState({ ...base, [HISTORY_KEY]: [...overlayIdsIn(base), entry.id] }, "");
+      window.history.pushState({ ...base, [OVERLAY_HISTORY_KEY]: [...overlayIdsIn(base), entry.id] }, "");
       heldRef.current = entry;
       navigatingRef.current = false;
     }
@@ -178,7 +179,7 @@ function useOverlayHistoryEntry(open: boolean, closeRef: RefObject<() => void>, 
         const current = overlayIdsIn(window.history.state);
         if (current.at(-1) !== held.id || window.location.href !== held.href) return;
         if (navigatingRef.current) {
-          window.history.replaceState({ ...(window.history.state as Record<string, unknown>), [HISTORY_KEY]: current.slice(0, -1) }, "");
+          window.history.replaceState({ ...(window.history.state as Record<string, unknown>), [OVERLAY_HISTORY_KEY]: current.slice(0, -1) }, "");
           return;
         }
         window.addEventListener("popstate", () => keepScrollAfterTraversal(window.scrollY), { once: true });

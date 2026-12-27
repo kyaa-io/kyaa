@@ -399,7 +399,7 @@ it("오늘 무료 궁합을 다 쓴 화면에서 '내일 알려 줘'를 신청�
   });
   await openResult("/chemi/saju?step=result&c=changha&r=first-1");
   await startPairWithSaved();
-  expect(await screen.findByText("오늘 무료 궁합은 다 봤어요. 내일 다시 볼 수 있어요.", {}, { timeout: 3000 })).toBeVisible();
+  expect(await screen.findByText(/^오늘 무료 궁합은 다 봤어요\. 내일 다시 볼 수 있어요/, {}, { timeout: 3000 })).toBeVisible();
   expect(screen.getByRole("button", { name: "돌아가기" })).toBeVisible();
   fireEvent.click(await screen.findByRole("button", { name: "내일 알려 줘" }));
   expect(await screen.findByText("내일 알려 드릴게요")).toBeVisible();
@@ -419,8 +419,47 @@ it("상대 고르기에서 오늘 궁합을 본 상대에만 '오늘 봤어요 �
   const seen = await screen.findByRole("button", { name: /민지/ });
   expect(seen).toHaveTextContent("오늘 봤어요 · 다시 보기 무료");
   expect(screen.getByRole("button", { name: /동생/ })).not.toHaveTextContent("오늘 봤어요");
-  expect(screen.getByRole("button", { name: "다른 사람과 한 번 더" })).toBeVisible();
+  const more = screen.getByRole("button", { name: /^다른 사람과 한 번 더/ });
+  expect(more).toBeVisible();
+  // 누르기 전에 오늘 무료를 다 썼다는 것을 시스템 글로 알린다.
+  expect(more).toHaveTextContent("오늘 무료 궁합은 다 봤어요. 내일 다시 볼 수 있어요.");
   expect(screen.queryByRole("button", { name: "새로 입력" })).toBeNull();
+});
+
+it("오늘 무료 궁합을 쓴 뒤 '다른 사람과 한 번 더'는 입력 없이 한도 안내로 가고, 최애는 한도를 말하지 않으며, 뒤로 가면 결과다 (N3·N6·N8)", async () => {
+  const api = server({
+    ...baseRoutes,
+    "GET /api/chemi/partners": () => Response.json({ seenToday: ["partner-1"] }),
+    "GET /api/chemi/reminders": () => Response.json({ reminded: false }),
+  });
+  await openResult("/chemi/saju?step=result&c=changha&r=first-1");
+  fireEvent.click(await screen.findByRole("button", { name: /^궁합/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /^다른 사람과 한 번 더/ }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "돌아가기" })).toBeVisible());
+  expect(screen.queryByRole("dialog", { name: "궁합 상대 넣기" })).toBeNull();
+  expect(api.count("POST /api/chemi/partners")).toBe(0);
+  expect(api.count("POST /api/chemi/readings")).toBe(0);
+  // 한도는 시스템 글 한 곳에만, 최애 대사 상자는 한도와 무관한 말.
+  expect(screen.getAllByText(/^오늘 무료 궁합은 다 봤어요/)).toHaveLength(1);
+  expect(screen.getByText("또 왔네? 나 보고 싶었구나. 오늘은 뭐가 궁금해?")).toBeVisible();
+  window.history.back();
+  expect(await screen.findByText("타고난 기운")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "돌아가기" })).toBeNull();
+});
+
+it("궁합 한도(402)를 만난 뒤 뒤로 가면 케미 탭이 아니라 한도 전 화면이다 (N6)", async () => {
+  server({
+    ...baseRoutes,
+    "POST /api/chemi/readings": () => Response.json({ error: { code: "CHEMI_PAYMENT_REQUIRED" } }, { status: 402 }),
+    "GET /api/chemi/reminders": () => Response.json({ reminded: false }),
+  });
+  await openResult("/chemi/saju?step=result&c=changha&r=first-1");
+  await startPairWithSaved();
+  expect(await screen.findByRole("button", { name: "돌아가기" }, { timeout: 3000 })).toBeVisible();
+  expect(window.history.state).toMatchObject({ sajuLimit: true });
+  fireEvent.click(screen.getByRole("button", { name: "돌아가기" }));
+  expect(await screen.findByText("타고난 기운")).toBeVisible();
+  expect(window.location.search).toContain("step=result");
 });
 
 it("오늘 본 상대를 읽지 못해도 상대 고르기는 그대로 열린다", async () => {
