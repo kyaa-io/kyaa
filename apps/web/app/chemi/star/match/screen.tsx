@@ -304,7 +304,7 @@ export function MatchScreen({
                 {text("dailyLimit")}
               </FanText>
             )}
-            {picked && !(error === "dailyLimit" && !seenToday.includes(picked.id)) && (
+            {picked && !(limited && !seenToday.includes(picked.id)) && (
               <FanAction variant="primary" className={styles.pickPrimary} disabled={busy} onClick={() => void compare(picked.id, picked.nickname)}>
                 {copy.seeWith(picked.nickname)}
               </FanAction>
