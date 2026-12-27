@@ -610,6 +610,26 @@ describe("외국어 답이 한국어 기준 검사에 떨어지지 않는다(FIX
   it("조언의 작은 수(10 이하)는 영어 답에서 grounding 에 걸리지 않는다", () => {
     expect(askAnswerFault(counted, saju)).toBeNull();
   });
+  it.each([
+    ["date", "Your fortune score is 86, so your energy is fine. Plan the talk for the 7th and rest before it. You've got this."],
+    ["date (on the)", "Your fortune score is 86, so your energy is fine. Things settle on the 7 so wait a little. You've got this."],
+    ["time", "Your fortune score is 86, so your energy is fine. Send the message by 9 pm and then relax. You've got this."],
+    ["clock", "Your fortune score is 86, so your energy is fine. Send the message at 9:30 and then relax. You've got this."],
+    ["money", "Your fortune score is 86, so your energy is fine. Spend only $5 on a treat today. You've got this."],
+    ["money word", "Your fortune score is 86, so your energy is fine. Spend only 5 dollars on a treat today. You've got this."],
+    ["score", "Your fortune score is 86, so your energy is fine. Your love score is 8 so take it slow. You've got this."],
+    ["score out of", "Your fortune score is 86, so your energy is fine. I'd give your week a 7 out of 10. You've got this."],
+    ["month (es)", "Tu puntuación de hoy es 86, así que vas bien. Habla con esa persona el 7 de enero. Tú puedes."],
+  ])("외국어 답의 작은 수도 날짜·시각·금액·점수 맥락(%s)이면 grounding_number 로 떨어진다", (_, answer) => {
+    expect(askAnswerFault(answer, saju)).toBe("grounding_number");
+  });
+  it.each([
+    "Your fortune score is 86, so your energy is fine. Take 3 deep breaths and list 2 small wins from today. You've got this.",
+    "Your fortune score is 86, so your energy is fine. Spend 10 minutes tidying your desk before you start. You've got this.",
+    "Tu puntuación de hoy es 86, así que vas bien. Dedica 10 minutos a ordenar tu mesa y anota 3 cosas buenas. Tú puedes.",
+  ])("조언의 개수·시간(숫자 + 세는 말)은 외국어 답에서 통과한다: %s", (answer) => {
+    expect(askAnswerFault(answer, saju)).toBeNull();
+  });
   it("숫자 없는 일반 영어 답은 grounding 에 걸리지 않는다", () => {
     expect(askAnswerFault(plain, saju)).toBeNull();
   });
