@@ -12,8 +12,22 @@ export type CardExtras = { label?: string; boxes?: readonly string[]; footer?: s
 const INK = "28 28 28";
 const INK_FADE_START = 0.6;
 const INK_FADE_END = 0.7;
+/** 날짜 줄은 왼쪽 여백 90px 에서 시작해 로고(오른쪽 860px~) 앞 40px 까지만 쓴다. */
+export const DATE_LEFT = 90;
+export const DATE_MAX_WIDTH = 730;
+export const DATE_FONT_MAX = 36;
+export const DATE_FONT_MIN = 24;
 
-export async function renderResultImage(title: string, detail: string, art?: string, reversed = false, frame: boolean | "poster" = false, extras?: CardExtras, ink = false) {
+/** 날짜 줄 글자 크기: 36px 에서 시작해 폭이 DATE_MAX_WIDTH 안에 들어올 때까지 2px 씩 줄이고, 24px 아래로는 내려가지 않는다. widthAt 은 그 크기로 쓴 글의 폭(px). */
+export function fitDateLineSize(widthAt: (size: number) => number) {
+  let size = DATE_FONT_MAX;
+  while (size > DATE_FONT_MIN && widthAt(size) > DATE_MAX_WIDTH) size -= 2;
+  return size;
+}
+/** 공유 카드 사진을 원본보다 키우는 최대 배율. */
+const MAX_ART_ENLARGE = 1.25;
+
+export async function renderResultImage(title: string, detail: string, art?: string, reversed = false, frame: boolean | "poster" = false, extras?: CardExtras, ink = false, dateLine?: string) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1920;
@@ -37,7 +51,8 @@ export async function renderResultImage(title: string, detail: string, art?: str
         ctx.fillRect(0, 1140, canvas.width, canvas.height - 1140);
       }
     } else {
-    const scale = Math.min(900 / image.naturalWidth, 940 / image.naturalHeight);
+    // 원본의 1.25배보다 크게 늘리지 않는다(작은 그림이 뿌예지지 않게). 720px 정사각 원본은 900 칸을 채우고, 176px 아바타는 220px 로 그린다.
+    const scale = Math.min(MAX_ART_ENLARGE, 900 / image.naturalWidth, 940 / image.naturalHeight);
     const width = image.naturalWidth * scale;
     const height = image.naturalHeight * scale;
     ctx.save();
@@ -123,7 +138,19 @@ export async function renderResultImage(title: string, detail: string, art?: str
   logo.src = "/images/guest-home/kyaa-wordmark.svg";
   await logo.decode();
   const logoWidth = 130;
-  ctx.drawImage(logo, frame ? 475 : 990 - logoWidth, frame === true ? 1470 : 1740, logoWidth, logoWidth * logo.naturalHeight / logo.naturalWidth);
+  const logoHeight = logoWidth * logo.naturalHeight / logo.naturalWidth;
+  ctx.drawImage(logo, frame ? 475 : 990 - logoWidth, frame === true ? 1470 : 1740, logoWidth, logoHeight);
+  // 날짜 줄(K-09864c): 잉크색 위 맨 아래, 로고와 같은 줄 왼쪽에 흰 글자로 쓴다. 길면 글자를 줄여 로고에 닿지 않게 한다.
+  if (dateLine && !frame) {
+    const size = fitDateLineSize((candidate) => {
+      ctx.font = `${candidate}px system-ui`;
+      return ctx.measureText(dateLine).width;
+    });
+    ctx.font = `${size}px system-ui`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(dateLine, DATE_LEFT, 1740 + logoHeight / 2, DATE_MAX_WIDTH);
+  }
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((value) => value ? resolve(value) : reject(new Error("PNG unavailable")), "image/png");
@@ -131,7 +158,7 @@ export async function renderResultImage(title: string, detail: string, art?: str
   return new File([blob], "kyaa-chemi.png", { type: "image/png" });
 }
 
-export function SaveResultImage({ title = "", detail = "", extras, art, reversed, frame = false, ink = false, primary = false, prepared: given }: {
+export function SaveResultImage({ title = "", detail = "", extras, art, reversed, frame = false, ink = false, dateLine, primary = false, prepared: given }: {
   title?: string;
   /** 화면에 이미 그린 카드를 그대로 저장한다(몰아보기). file 이 undefined 면 그리는 중, null 이면 그리기 실패. */
   prepared?: { file: File | null | undefined; retry: () => void };
@@ -144,23 +171,25 @@ export function SaveResultImage({ title = "", detail = "", extras, art, reversed
   frame?: boolean | "poster";
   /** 하단 잉크색 그라데이션 위에 흰 글자로 그린다(운세 자랑하기 카드). 틀(frame) 카드에는 쓰지 않는다. */
   ink?: boolean;
+  /** 잉크색 카드 맨 아래 왼쪽에 쓰는 날짜 한 줄(선택 언어 형식). */
+  dateLine?: string;
 }) {
   const text = useReadingCopy();
   const [prepared, setPrepared] = useState<{ key: string; file: File | null }>();
   const [retry, setRetry] = useState(0);
   const [saving, setSaving] = useState(false);
   const extrasKey = JSON.stringify(extras ?? null);
-  const key = JSON.stringify([title, detail, extrasKey, art, reversed, frame, ink, retry]);
+  const key = JSON.stringify([title, detail, extrasKey, art, reversed, frame, ink, dateLine, retry]);
   const external = Boolean(given);
   const ready = given ? given.file : prepared?.key === key ? prepared.file : undefined;
   useEffect(() => {
     if (external) return;
     let current = true;
-    renderResultImage(title, detail, art, reversed, frame, (JSON.parse(extrasKey) as CardExtras | null) ?? undefined, ink)
+    renderResultImage(title, detail, art, reversed, frame, (JSON.parse(extrasKey) as CardExtras | null) ?? undefined, ink, dateLine)
       .then((file) => { if (current) setPrepared({ key, file }); })
       .catch(() => { if (current) setPrepared({ key, file: null }); });
     return () => { current = false; };
-  }, [external, key, title, detail, extrasKey, art, reversed, frame, ink]);
+  }, [external, key, title, detail, extrasKey, art, reversed, frame, ink, dateLine]);
 
   async function save() {
     const file = ready;

@@ -12,6 +12,7 @@ import { AskScene } from "@/features/chemi/ask/ask-scene";
 import { useChemiFeatures } from "@/features/chemi/domain/features";
 import { askGo, askOpenWith, useAskLocation } from "@/features/chemi/ask/location";
 import { ParticipationCount } from "../participation";
+import { holdResultEntry, useResultBack } from "../games/use-result-back";
 import { useReadingCopy, useSajuSceneCopy, ReadingText } from "@/features/chemi/i18n/reading-ui";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight, History } from "@/components/fan-ui/fan-icons";
@@ -472,6 +473,9 @@ export function SajuFlow({
     return () => window.removeEventListener("popstate", onPop);
   }, [commit, reading, restorePair]);
 
+  // 한도 안내에서 뒤로 = 한도를 만나기 전 화면(고르기·궁합 결과). 주소는 그대로라 위의 이동 처리는 건너뛴다.
+  useResultBack(phase === "limit", false, () => setPhase("idle"), "sajuLimit");
+
   function start() {
     if (!authenticated) return setSheet("login");
     commit({ step: "calc" }, "push");
@@ -634,7 +638,7 @@ export function SajuFlow({
         error instanceof ChemiRequestError &&
         (error.code === "CHEMI_LIMIT" || error.code === "CHEMI_PAYMENT_REQUIRED")
       ) {
-        setPhase("limit");
+        showLimit();
         return;
       }
       setFailure(
@@ -648,6 +652,13 @@ export function SajuFlow({
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  /** 한도 안내는 주소가 그대로라 가드 한 칸을 쌓는다: 뒤로 가면 한 단계 앞(고르기·결과)으로 돌아온다(K-7578e3). */
+  function showLimit() {
+    setSheet(null);
+    holdResultEntry("sajuLimit");
+    setPhase("limit");
   }
 
   async function savePair({ nickname, birth }: SheetResult) {
@@ -751,7 +762,8 @@ export function SajuFlow({
   const line =
     phase === "pairCalc" || phase === "limit"
       ? phase === "limit"
-        ? text("dailyLimit")
+        // 한도는 아래 시스템 글이 알린다. 최애는 한도를 말하지 않고 다시 고르기를 묻는다(K-b528db).
+        ? text(greeting[character][1])
         : tx ? tx.f("pairCalc", { name: pairName }) : tone.pairCalc(pairName)
       : step === "calc"
         ? tx ? tx.f("calc") : tone.calc
@@ -776,6 +788,7 @@ export function SajuFlow({
 
 
   function renderSheets() {
+    const freeUsed = seenToday.length > 0;
     const year = chart ? yearReading(chart, now, tx) : null;
     const month = chart ? monthReading(chart, now, tx) : null;
     return (
@@ -837,10 +850,12 @@ export function SajuFlow({
                 </span>
               </FanAction>
             ))}
-            <FanAction variant="text" className={sheetStyles.topicRow} onClick={() => setSheet("pair")}>
+            {/* 오늘 새 상대 궁합(무료 1번)을 이미 봤으면 입력 전에 알리고, 누르면 입력 대신 한도 안내로 간다. */}
+            <FanAction variant="text" className={sheetStyles.topicRow} onClick={() => (freeUsed ? showLimit() : setSheet("pair"))}>
               <span className={sheetStyles.topicBody}>
                 <span className={sheetStyles.topicText}>
-                  <FanText role="item"><ReadingText id={seenToday.length > 0 ? "partnerOneMore" : "newEntry"} /></FanText>
+                  <FanText role="item"><ReadingText id={freeUsed ? "partnerOneMore" : "newEntry"} /></FanText>
+                  {freeUsed && <FanText role="meta">{text("dailyLimit")}</FanText>}
                 </span>
                 <FanIcon icon={ChevronRight} />
               </span>
@@ -907,7 +922,7 @@ export function SajuFlow({
   return (
     <div className={styles.page} data-saju-flow={step}>
       <div className={styles.chips}>
-        {step === "enter" ? (
+        {step === "enter" && phase !== "limit" ? (
           <FanAction
             variant="neutral"
             href={back}
@@ -1028,14 +1043,24 @@ export function SajuFlow({
               </FanText>
             </section>
             {phase === "limit" && (
-              <div className={styles.choices}>
-                <FanAction variant="neutral" onClick={() => setPhase("idle")}>
-                  {text("return")}</FanAction>
-                <TomorrowRemind
-                  content="saju"
-                  headers={async () => ({ Authorization: `Bearer ${await getAccessToken()}`, "Content-Type": "application/json" })}
+              <>
+                <FanState
+                  inline
+                  compact
+                  kind="info"
+                  title={text("dailyLimit")}
+                  actions={
+                    <TomorrowRemind
+                      content="saju"
+                      headers={async () => ({ Authorization: `Bearer ${await getAccessToken()}`, "Content-Type": "application/json" })}
+                    />
+                  }
                 />
-              </div>
+                <div className={styles.choices}>
+                  <FanAction variant="neutral" onClick={() => window.history.back()}>
+                    {text("return")}</FanAction>
+                </div>
+              </>
             )}
             {primaryLabel && phase === "idle" && (
               <div className={styles.choices}>
