@@ -183,7 +183,9 @@
     "release-notes/2026-12-27-chemi-star-birthplace.json",
     "release-notes/2026-12-27-chemi-conform-entry-game.json",
     "release-notes/2026-12-27-chemi-birth-first-fill.json",
-    "release-notes/2026-12-27-chemi-share-ink-offline-toast.json"
+    "release-notes/2026-12-27-chemi-share-ink-offline-toast.json",
+    "release-notes/2026-12-27-chemi-postship-observations.json",
+    "release-notes/2026-12-27-chemi-postship-hero-tablet.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
