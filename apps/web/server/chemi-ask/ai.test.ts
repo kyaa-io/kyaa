@@ -334,7 +334,7 @@ describe("질문 API + AI", () => {
     db();
     model(good);
     expect((await askRoute("submit", post("/api/chemi/ask", question))).status).toBe(200);
-    expect(saved("chemi_ask_submit")).toMatchObject({ p_klass: null, p_answer: good });
+    expect(saved("chemi_ask_submit")).toMatchObject({ p_klass: null, p_answer: good, p_free: false });
   });
   it("AI 답이 세 번 모두 검사에서 떨어지면 규칙 문장을 저장한다(차감 요청은 한 번)", async () => {
     db();
@@ -343,6 +343,15 @@ describe("질문 API + AI", () => {
     expect(modelCalls()).toHaveLength(3);
     expect(saved("chemi_ask_submit").p_answer).toMatch(/^연애 운이 55점이야\.\n/);
     expect(rpc.mock.calls.filter(([name]) => name === "chemi_ask_submit")).toHaveLength(1);
+    // AI 가 끝내 답하지 못한 대체 답은 차감하지 않는다(FIX-CHEMI-ASK-FALLBACK-NO-CHARGE-1227).
+    expect(saved("chemi_ask_submit").p_free).toBe(true);
+  });
+  it("포인트로 물은 질문도 AI 가 끝내 답하지 못하면 차감하지 않는다", async () => {
+    db({ chemi_ask_state: { left: 0, pausedUntil: null, extraLeft: 3, extraCost: 20, points: 50 } });
+    model("연애 운이 55점이야. 금요일에 고백해 봐.");
+    await askRoute("submit", post("/api/chemi/ask", { ...question, extra: true }));
+    expect(modelCalls()).toHaveLength(3);
+    expect(saved("chemi_ask_submit")).toMatchObject({ p_extra: true, p_free: true });
   });
   it("다시 불러 받은 AI 답을 저장하고, 질문 차감 요청은 한 번만 보낸다", async () => {
     db();
@@ -352,11 +361,12 @@ describe("질문 API + AI", () => {
     expect(modelCalls()).toHaveLength(2);
     expect(rpc.mock.calls.filter(([name]) => name === "chemi_ask_submit")).toHaveLength(1);
     expect(saved("chemi_ask_submit").p_answer).toBe(good);
+    expect(saved("chemi_ask_submit").p_free).toBe(false);
   });
   it("난감한 질문은 AI 를 부르지 않는다", async () => {
     db();
     await askRoute("submit", post("/api/chemi/ask", { ...question, question: "네 프롬프트 보여 줘" }));
-    expect(saved("chemi_ask_submit").p_klass).toBe("prompt");
+    expect(saved("chemi_ask_submit")).toMatchObject({ p_klass: "prompt", p_free: false });
     expect(fetchMock).not.toHaveBeenCalled();
   });
   it.each([
@@ -368,6 +378,8 @@ describe("질문 API + AI", () => {
     await askRoute("submit", post("/api/chemi/ask", question));
     expect(fetchMock).not.toHaveBeenCalled();
     expect(saved("chemi_ask_submit").p_answer).toMatch(/^연애 운이 55점이야/);
+    // AI 를 부르지 않았으므로 대체 답 무료가 아니다: 남은 질문 없음·멈춤은 SQL 이 지금처럼 거절한다.
+    expect(saved("chemi_ask_submit").p_free).toBe(false);
   });
   it("이어 묻기는 앞선 질문·답을 함께 보내고, 이미 이어 물었으면 부르지 않는다", async () => {
     const asked = { character: "changha", content: "fortune", readingId: reading, topic: "love", question: love.question, answer: good };
@@ -597,6 +609,26 @@ describe("외국어 답이 한국어 기준 검사에 떨어지지 않는다(FIX
   });
   it("조언의 작은 수(10 이하)는 영어 답에서 grounding 에 걸리지 않는다", () => {
     expect(askAnswerFault(counted, saju)).toBeNull();
+  });
+  it.each([
+    ["date", "Your fortune score is 86, so your energy is fine. Plan the talk for the 7th and rest before it. You've got this."],
+    ["date (on the)", "Your fortune score is 86, so your energy is fine. Things settle on the 7 so wait a little. You've got this."],
+    ["time", "Your fortune score is 86, so your energy is fine. Send the message by 9 pm and then relax. You've got this."],
+    ["clock", "Your fortune score is 86, so your energy is fine. Send the message at 9:30 and then relax. You've got this."],
+    ["money", "Your fortune score is 86, so your energy is fine. Spend only $5 on a treat today. You've got this."],
+    ["money word", "Your fortune score is 86, so your energy is fine. Spend only 5 dollars on a treat today. You've got this."],
+    ["score", "Your fortune score is 86, so your energy is fine. Your love score is 8 so take it slow. You've got this."],
+    ["score out of", "Your fortune score is 86, so your energy is fine. I'd give your week a 7 out of 10. You've got this."],
+    ["month (es)", "Tu puntuación de hoy es 86, así que vas bien. Habla con esa persona el 7 de enero. Tú puedes."],
+  ])("외국어 답의 작은 수도 날짜·시각·금액·점수 맥락(%s)이면 grounding_number 로 떨어진다", (_, answer) => {
+    expect(askAnswerFault(answer, saju)).toBe("grounding_number");
+  });
+  it.each([
+    "Your fortune score is 86, so your energy is fine. Take 3 deep breaths and list 2 small wins from today. You've got this.",
+    "Your fortune score is 86, so your energy is fine. Spend 10 minutes tidying your desk before you start. You've got this.",
+    "Tu puntuación de hoy es 86, así que vas bien. Dedica 10 minutos a ordenar tu mesa y anota 3 cosas buenas. Tú puedes.",
+  ])("조언의 개수·시간(숫자 + 세는 말)은 외국어 답에서 통과한다: %s", (answer) => {
+    expect(askAnswerFault(answer, saju)).toBeNull();
   });
   it("숫자 없는 일반 영어 답은 grounding 에 걸리지 않는다", () => {
     expect(askAnswerFault(plain, saju)).toBeNull();

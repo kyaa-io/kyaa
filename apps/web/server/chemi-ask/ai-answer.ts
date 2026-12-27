@@ -134,18 +134,28 @@ export function askLocale(question: string): AppLocale {
     .sort((a, b) => b[1] - a[1])[0];
   return most ? top as AppLocale : "en";
 }
-/** 답이 질문과 다른 문자 체계로 쓰였거나, 한국어가 아닌 답에 팬이 쓰지 않은 한글 낱말이 섞였으면 true. */
 /**
  * 답 길이 상한(글자 수). 한글·가나·한자는 한 글자에 뜻이 많이 담겨 200자 안팎이면 세 문장이 되지만,
  * 로마자·키릴·타이 문자는 같은 세 문장이 대략 두 배 길이라 상한을 두 배로 둔다(DEV 영어 첫 답이 length 로 떨어짐, 12/27).
  */
 const compactScript = (question: string) => ["ko", "ja", "zh"].includes(askScript(question) ?? "ko");
 const askLengthCopy = (question: string) => (compactScript(question) ? { prompt: 200, retry: 150, max: 260 } : { prompt: 400, retry: 300, max: 520 });
+/** 답이 질문과 다른 문자 체계로 쓰였거나, 한국어가 아닌 답에 팬이 쓰지 않은 한글 낱말이 섞였으면 true. */
 function wrongLanguage(answer: string, question: string) {
   const want = askScript(question) ?? "ko";
   if (askScript(answer) !== want) return true;
   return want !== "ko" && (answer.match(/\p{Script=Hangul}+/gu) ?? []).some((word) => !question.includes(word));
 }
+
+/** 외국어 답의 작은 수 앞에 오면 날짜·시각·금액·점수로 보는 말('on the'·'by'·'$'·'score is'·'el'). */
+const notCountBefore = /(?:[$€£¥₩]\s*|(?<!\p{L})(?:on|at|by|until|till|before|after|around|from|score|scored|is|was|the|el|le|em|en|pada|tanggal)\s+)$/iu;
+const MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
+  + "|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre"
+  + "|janeiro|fevereiro|março|maio|junho|julho|setembro|outubro|novembro|dezembro"
+  + "|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"
+  + "|januari|februari|maret|mei|juni|juli|agustus|oktober|desember";
+/** 외국어 답의 작은 수 바로 뒤에 세는 말이 오는지('3 things'·'10 minutes'·'10-minute'). 시각·금액·점수·달 이름이면 아니다. */
+const countAfter = new RegExp(`^(?:\\s+|-)(?!(?:am|pm|a\\.m|p\\.m|o'?clock|h|hrs?|percent|points?|pts|dollars?|bucks|euros?|pounds?|yen|won|out)(?!\\p{L}))(?!(?:de\\s+|of\\s+)?(?:${MONTHS})(?!\\p{L}))\\p{L}`, "iu");
 
 const concreteQuestion = /(?<![가-힣])(?:얼마(?!나)|언제|몇)/u;
 const concreteCriterion = /(?:하면|라면|다면|이면|되면|끝나면|마다|까지|안에서|이하|이상|이내|범위)/u;
@@ -295,10 +305,13 @@ export function askAnswerFault(answer: string, input: AskAiInput): string | null
   const given = [...askFacts(input), input.question, input.before?.question ?? "", input.before?.answer ?? ""].join("\n");
   // 숫자·요일·카드·다른 최애 이름은 풀이 값이나 팬의 말에 있던 것만 쓸 수 있다. 로그에서 갈래를 가를 수 있게 이유를 나눈다.
   // 한국어 답은 조언의 시간·개수를 '열 분'·'세 가지'처럼 글자로 써서 숫자 검사에 걸리지 않는다. 다른 언어 답은 같은 말을
-  // '10 minutes'·'3 things'처럼 숫자로 쓰므로, 10 이하의 수는 조언의 개수로 보고 통과시킨다(큰 수·금액·날짜는 그대로 막는다).
+  // '10 minutes'·'3 things'처럼 숫자로 쓰므로, 10 이하의 수 바로 뒤에 세는 말이 오면 조언의 개수로 보고 통과시킨다.
+  // 날짜·시각·금액·점수('on the 7th'·'by 9 pm'·'$5'·'score is 8'·'7 out of 10')는 작은 수라도 막는다.
   const allowed = new Set(given.match(/\d+/g) ?? []);
-  const smallCount = (number: string) => askLanguage(input.question) !== "ko" && /^(?:[1-9]|10)$/.test(number);
-  if ((text.match(/\d+/g) ?? []).some((number) => !allowed.has(number) && !smallCount(number))) return "grounding_number";
+  const foreign = askLanguage(input.question) !== "ko";
+  const smallCount = (found: RegExpMatchArray) => foreign && /^(?:[1-9]|10)$/.test(found[0])
+    && !notCountBefore.test(text.slice(0, found.index)) && countAfter.test(text.slice(found.index! + found[0].length));
+  if ([...text.matchAll(/\d+/g)].some((found) => !allowed.has(found[0]) && !smallCount(found))) return "grounding_number";
   const made = text.match(new RegExp(invented, "g")) ?? [];
   if (made.some((word) => !given.includes(word))) return "grounding_word";
   if (TAROT_DECK.some(([, name]) => name.length > 1 && new RegExp(`${name}\\s*카드`).test(text) && !given.includes(name))) return "grounding_tarot";
