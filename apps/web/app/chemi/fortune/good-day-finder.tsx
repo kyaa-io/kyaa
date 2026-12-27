@@ -39,11 +39,11 @@ export function GoodDayResult({ result, character, locale }: { result: GoodDays;
   return (
     <div aria-live="polite" className={styles.goodDays}>
       <ol>
-        {result.days.map((row, index) => (
-          <li key={row.day} data-row="" data-best={index === 0 ? "" : undefined}>
+        {result.days.map((row) => (
+          <li key={row.day} data-row="">
             <FanText as="strong" role="item">{date(row.day)}</FanText>
             <FanNumber locale={locale} value={row.score} />
-            <FanValueBar label={label} value={row.score} highlighted={index === 0} />
+            <FanValueBar label={label} value={row.score} />
           </li>
         ))}
       </ol>
