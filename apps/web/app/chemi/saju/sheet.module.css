@@ -33,6 +33,11 @@
   color: var(--color-ink);
   text-align: start;
 }
+.pairRows {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: var(--space-1);
+}
 .topics .topicRow > span {
   flex: 1;
   min-width: 0;

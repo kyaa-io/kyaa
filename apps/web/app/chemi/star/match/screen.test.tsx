@@ -69,7 +69,7 @@ it("goes back from the match result to the picker with the browser back button (
   render(<MatchScreen locale="ko" character="changha" birthCopy={ko.myBirth as never} />);
   fireEvent.click(await screen.findByRole("button", { name: "민지와 보기" }));
   expect(await screen.findByRole("heading", { level: 1, name: "나 × 민지" })).toBeVisible();
-  expect(window.history.state).toMatchObject({ starMatch: true });
+  expect(window.history.state).toMatchObject({ starMatch: location.href });
   window.history.back();
   expect(await screen.findByRole("heading", { level: 1, name: "누구와 볼까요?" })).toBeVisible();
 });
