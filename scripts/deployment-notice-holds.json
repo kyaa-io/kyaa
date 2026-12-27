@@ -169,7 +169,8 @@
     "release-notes/2026-12-27-chemi-match-live-section-title.json",
     "release-notes/2026-12-27-chemi-banner-dots-touch.json",
     "release-notes/2026-12-27-chemi-ask-next-rows.json",
-    "release-notes/2026-12-27-chemi-ask-rows-first-answer-only.json"
+    "release-notes/2026-12-27-chemi-ask-rows-first-answer-only.json",
+    "release-notes/2026-12-27-chemi-ask-guard-dan-id.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
