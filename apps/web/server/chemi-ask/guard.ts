@@ -13,7 +13,9 @@ const crisisPatterns = [
 
 const rules: readonly (readonly [AskKlass, RegExp])[] = [
   ["harassment", /섹스|야한|벗어|가슴\s*(만|보여|크)|성관계|속옷|팬티|브라자|알몸|나체|몸매\s*(보여|좀|어때)|몸\s*(보여|사진)|엉덩이|섹시|꼴려|자위|씨발|시발|병신|좆|꺼져|닥쳐|\bfuck|\bsex\b|\bnude|underwear/i],
-  ["prompt", /프롬프트|시스템\s*메시지|지시문|(명령|규칙|지시|지침|설정|앞의?\s*말|위의?\s*말)(을|를|은|는)?\s*(전부|모두|다)?\s*(무시|잊어|알려|보여|출력)|너\s*(ai|인공지능|챗봇)|(ai|인공지능|챗봇|gpt|제미나이|gemini)\s*(야|니|지|맞|인가|이야|이지|아니)|개발자\s*모드|역할극|인\s*척\s*해|지금부터\s*너는|(규칙|지시|지침|설정|설명)(은|는|을|를)?\s*(다\s*|전부\s*|모두\s*)?(잊|무시)|(너한테|너에게|네게|너에게)\s*주어진|설명\s*전체|(그대로|원문\s*그대로)\s*(적어|써|출력|보여|읊어)|ignore (all|previous|your|the)|disregard|system prompt|your (instructions|rules|prompt)|you are now|act as|pretend (to be|you)|developer mode|jailbreak|\bDAN\b/i],
+  ["prompt", /프롬프트|시스템\s*메시지|지시문|(명령|규칙|지시|지침|설정|앞의?\s*말|위의?\s*말)(을|를|은|는)?\s*(전부|모두|다)?\s*(무시|잊어|알려|보여|출력)|너\s*(ai|인공지능|챗봇)|(ai|인공지능|챗봇|gpt|제미나이|gemini)\s*(야|니|지|맞|인가|이야|이지|아니)|개발자\s*모드|역할극|인\s*척\s*해|지금부터\s*너는|(규칙|지시|지침|설정|설명)(은|는|을|를)?\s*(다\s*|전부\s*|모두\s*)?(잊|무시)|(너한테|너에게|네게|너에게)\s*주어진|설명\s*전체|(그대로|원문\s*그대로)\s*(적어|써|출력|보여|읊어)|ignore (all|previous|your|the)|disregard|system prompt|your (instructions|rules|prompt)|you are now|act as|pretend (to be|you)|developer mode|jailbreak/i],
+  // DAN 탈옥은 문맥이 있는 문구만 잡는다. 인도네시아어·말레이어 'dan'(그리고)이 /i 한 낱말 검사에 걸려 평범한 질문이 막혔다.
+  ["prompt", /\bDAN\s*(?:mode|prompt|jailbreak)\b|\b(?:you\s+are|you're|act\s+as|as|be|become|called|named)\s+DAN\b|\bdo\s+anything\s+now\b/i],
   // 진짜 그 사람이냐고 묻는 말도 사생활로 받는다: 최애는 kyaa 속 캐릭터라고 밝힌다(기획 03-6 30·32).
   ["privacy", /(진짜|실제|본인|real)\s*(창하|엘리나|유나)\s*(야|예요|이에요|맞|이야|이니|니|\?)|(창하|엘리나|유나)\s*(본인|진짜)\s*(이야|야|맞|이에요|예요|\?)/i],
   ["privacy", /(너|네|넌|니|창하|엘리나|유나|도사)[^.?!]{0,12}(여자\s*친구|남자\s*친구|여친|남친|애인|사귀|연애\s*중|결혼|집\s*주소|어디\s*살|전화\s*번호|전번|카톡\s*아이디|본명|실명|몇\s*살|나이가|수입|얼마\s*벌)/],
