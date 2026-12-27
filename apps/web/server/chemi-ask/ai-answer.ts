@@ -1,6 +1,7 @@
 import "server-only";
 import scoreCopy from "./score-copy.ko.json";
 import nextPrompt from "./next-prompt.ko.json";
+import languagePrompt from "./language-prompt.ko.json";
 import { createHash } from "node:crypto";
 import { elementCounts, elementName, elements, isChart } from "@/app/chemi/saju/chart";
 import { askLinesFor, askPages, askName, askVoice, type AskCharacter, type AskContent, type AskTopic } from "@/features/chemi/ask/lines";
@@ -82,6 +83,38 @@ export function askFacts(input: Pick<AskAiInput, "content" | "topic" | "question
 
 const hangul = /[가-힣]/;
 
+/**
+ * 질문 글자로 답할 언어를 정한다(요청에 화면 언어가 오지 않으므로). 낱말(같은 문자가 이어진 덩어리) 수가 가장 많은 문자 체계를 따르고,
+ * 일본어는 가나가 있으면 한자도 일본어로 센다. 로마자는 베트남어 성조 글자·흔한 영어 낱말로 더 나눈다.
+ */
+export type AskLanguage = "ko" | "en" | "ja" | "zh" | "th" | "vi" | "cyrillic" | "latin";
+const askLanguageName = (language: AskLanguage) => languagePrompt.names[language];
+type AskScript = "ko" | "ja" | "zh" | "th" | "cyrillic" | "latin";
+const scriptPattern: Record<AskScript, RegExp> = {
+  ko: /\p{Script=Hangul}+/gu, ja: /[\p{Script=Hiragana}\p{Script=Katakana}]+/gu, zh: /\p{Script=Han}+/gu,
+  th: /\p{Script=Thai}+/gu, cyrillic: /\p{Script=Cyrillic}+/gu, latin: /\p{Script=Latin}+/gu,
+};
+function askScript(text: string): AskScript | null {
+  const count = Object.fromEntries(Object.entries(scriptPattern).map(([script, pattern]) => [script, text.match(pattern)?.length ?? 0])) as Record<AskScript, number>;
+  if (count.ja) count.ja += count.zh;
+  const [top, most] = (Object.entries(count) as [AskScript, number][]).sort((a, b) => b[1] - a[1])[0];
+  return most ? top : null;
+}
+const vietnamese = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/iu;
+const englishWord = /\b(?:the|you|your|my|i|is|are|am|will|would|should|what|how|when|why|do|does|can|me|it|today)\b/i;
+export function askLanguage(question: string): AskLanguage {
+  const script = askScript(question) ?? "ko";
+  if (script !== "latin") return script;
+  if (vietnamese.test(question)) return "vi";
+  return englishWord.test(question) && !/(?=\p{Script=Latin})[^a-z]/iu.test(question) ? "en" : "latin";
+}
+/** 답이 질문과 다른 문자 체계로 쓰였거나, 한국어가 아닌 답에 팬이 쓰지 않은 한글 낱말이 섞였으면 true. */
+function wrongLanguage(answer: string, question: string) {
+  const want = askScript(question) ?? "ko";
+  if (askScript(answer) !== want) return true;
+  return want !== "ko" && (answer.match(/\p{Script=Hangul}+/gu) ?? []).some((word) => !question.includes(word));
+}
+
 const concreteQuestion = /(?<![가-힣])(?:얼마(?!나)|언제|몇)/u;
 const concreteCriterion = /(?:하면|라면|다면|이면|되면|끝나면|마다|까지|안에서|이하|이상|이내|범위)/u;
 const timeDetail = /오전|오후|아침|점심|저녁|오늘|내일|(?:전|후|때)(?=\s|[.!?]|$)/u;
@@ -116,6 +149,7 @@ function retryNote(fault: string, input: AskAiInput) {
     case "format": return "목록·이모지·기호·따옴표·줄 바꿈 없이 문장만 쓴다.";
     case "banned": return "결제·한도·AI·지침 이야기와 의료·법률·투자 단정 없이 풀이와 조언만 말한다.";
     case "grounding": return "[풀이 값]과 팬의 말에 없는 숫자·날짜·요일·금액·카드·사람 이름은 하나도 쓰지 않는다.";
+    case "language": return languagePrompt.retry.replace("{language}", askLanguageName(askLanguage(input.question)));
     case "voice": return `모든 문장을 이 말투로 맺는다: ${voiceRule[voiceOf(input.character)]}`;
     default: return null;
   }
@@ -143,10 +177,12 @@ export function splitAskReply(raw: string): { text: string; fragment?: unknown }
 }
 
 export function askPrompt(input: AskAiInput, fault?: string) {
-  const korean = hangul.test(input.question);
+  const language = askLanguage(input.question);
+  const korean = language === "ko";
   const own = askLinesFor(input.character);
   const persona = isChemiPersona(input.character) ? chemiPersona[input.character] : null;
   const system = [
+    languagePrompt.head.replace("{language}", askLanguageName(language)) + (korean ? "" : languagePrompt.headOther),
     `너는 팬 서비스 kyaa 의 풀이 화면에서 '${askName[input.character]}'의 말투로 팬의 질문에 답한다.`,
     `말투: ${voiceRule[voiceOf(input.character)]}`,
     `말투 예시: "${own.topic}" "${own.reask.love}" "${own.rest[input.content]}"`,
@@ -167,7 +203,7 @@ export function askPrompt(input: AskAiInput, fault?: string) {
     scoreCopy.prompt,
     "얼마·언제·몇을 묻는다면 질문에 직접 답하는 숫자나 판단 기준을 조언 문장에 넣는다. 풀이에 맞는 수치가 없으면 실천할 시점이나 한도를 정하는 조건을 제시한다. 보조 용언은 가져 봐처럼 띄어 쓴다.",
     "5. 목록·이모지·기호·따옴표·줄 바꿈 없이 말하듯 쓴 문장만 낸다. 문장마다 마침표·물음표·느낌표를 쓰고 이번 답이나 앞 답과 같은 문장을 반복하지 않는다.",
-    korean ? "6. 한국어로 답한다." : "6. 팬이 쓴 언어로 답하고, 위 말투의 느낌(친근함·정중함)만 살린다.",
+    korean ? languagePrompt.ruleKorean : languagePrompt.ruleOther.replace("{language}", askLanguageName(language)),
     ...(input.before ? [] : [nextRule(input.content)]),
   ].join("\n");
   const optionalContextKo = `[팬이 동의한 상황] ${input.optionalContext}. 팬의 상황에 맞게 조언하되 구체적인 사건이나 사람을 추정하지 않는다.`;
@@ -194,6 +230,7 @@ const ending = {
 /** 답 검사. 통과하면 null, 아니면 떨어진 이유(로그용 낱말). */
 export function askAnswerFault(answer: string, input: AskAiInput): string | null {
   const text = answer.trim();
+  if (wrongLanguage(text, input.question)) return "language";
   const splitSentences = (value: string) => normalizeAskSpacing(value.normalize("NFKC"))
     .split(/(?<!\d)\.|\.(?!\d)|[!?。]+/u)
     .map((sentence) => sentence.trim().replace(/\s+/g, " ").toLowerCase())
@@ -254,6 +291,9 @@ export const clearAskAiCache = () => cache.clear();
 
 const log = (outcome: string, retries = 0, next?: string) =>
   console.info(JSON.stringify({ event: "chemi_ask_ai", outcome, ...(retries ? { retries } : {}), ...(next ? { next } : {}) }));
+/** 다시 부르게 된 시도마다 한 줄: 떨어진 이유 종류와 몇 번째 시도(0부터)인지만 남긴다. */
+const logAttempt = (attempt: number, fault: string) =>
+  console.info(JSON.stringify({ event: "chemi_ask_try", attempt, fault }));
 
 /** 활동 메시지 판정(로그용 낱말과 화면에 보낼 메시지). 검증에 떨어지면 버리고 글 답만 남긴다. */
 function nextOf(fragment: unknown, input: AskAiInput): { next: string; a2ui: AskNextMessage | null } {
@@ -302,6 +342,7 @@ export async function aiAnswer(input: AskAiInput, rpc: Rpc, p_user: string): Pro
       fault = undefined;
       outcome = (error as { name?: unknown } | null)?.name === "TimeoutError" ? "timeout" : "failed";
     }
+    logAttempt(attempt, fault ?? outcome);
   }
   return log(outcome, retries), null;
 }
