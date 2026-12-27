@@ -41,6 +41,7 @@ import { useMatchRound, type Submission, type Ticket } from "./use-match-round";
 import styles from "./match.module.css";
 import { useResultBack } from "../use-result-back";
 import { ExtraPlayCta } from "@/features/chemi/ui/extra-play-cta";
+import { playersLine, type GamePlayers } from "@/features/chemi/games/players";
 
 const characters = ["changha", "elina", "yuna"] as const;
 type Character = (typeof characters)[number];
@@ -122,6 +123,8 @@ type Lobby = {
   /** Free games a day for this fan (20270117930000). Absent from an older database. */
   freeLimit?: number;
   sound: boolean;
+  /** 오늘 · 이번 주 · 지금까지 끝낸 사람 수(chemi_game_players). 못 읽으면 null. */
+  participation?: GamePlayers | null;
   previous?: { place: number; score: number } | null;
 };
 type Challenge = {
@@ -855,6 +858,7 @@ function Session({
   ) : scene;
   const myRow = rows.find(row => row.isMe);
   const extraCopy = getExtraPlayCopy(locale, lobby?.extraCost ?? 0);
+  const participationLine = playersLine(locale, lobby?.participation);
   const title = {
     start: share ? copy.challenge : copy.title,
     guide: copy.guideTitle,
@@ -981,9 +985,10 @@ function Session({
                   <div className={styles.startMore}>
                   <FanAction variant="secondary" onClick={() => { setPracticed(false); setStage("guide"); }}>{copy.howTo}</FanAction>
                   {/* 지난주 내 순위는 응답 뒤에만 생기는 줄이라 시작 영역 맨 아래에 둔다: 위의 시작 버튼을 밀지 않는다. */}
-                  {lobby?.previous && (
+                  {(lobby?.previous || participationLine) && (
                     <p className={styles.detail}>
-                      {copy.lastWeek} <b>{lobby.previous.place}</b>
+                      {participationLine && <FanText role="meta">{participationLine}</FanText>}
+                      {lobby?.previous && <FanText role="meta">{copy.lastWeek} <b>{lobby.previous.place}</b></FanText>}
                     </p>
                   )}
                   </div>

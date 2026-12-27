@@ -86,8 +86,6 @@
     "rankingOf": "{game}排名",
     "thisWeek": "本週",
     "myRecord": "我的紀錄",
-    "playersTotal": "累計{n}人參與",
-    "playersWeek": "本週{n}人",
     "type": "類型契合度"
   },
   "myBirth": {

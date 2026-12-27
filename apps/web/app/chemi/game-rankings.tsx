@@ -1,6 +1,7 @@
 "use client";
 
 import { VacantRank } from "@/features/chemi/games/vacant-rank";
+import type { GamePlayers } from "@/features/chemi/games/players";
 import { useEffect, useRef, useState } from "react";
 import { flashNumbers } from "@/features/rankings/ui/ranking-rows";
 import { FanAction } from "@/components/fan-ui/fan-action";
@@ -34,7 +35,7 @@ export type GameRanking = {
   /** 상위 다섯 다음 순위(서버가 주는 상위 12·20명까지): '더 보기'로 펼친다. */
   more?: readonly RecordRow[];
   /** 끝낸 판이 있는 사람 수. 0이면 그 칸을 그리지 않는다(K-7ddb53). */
-  players?: { total: number; week: number } | null;
+  players?: GamePlayers | null;
   mine: RecordRow | null;
 };
 
@@ -87,8 +88,8 @@ export function GameRankings({ games, label, weekLabel, mineLabel, vacantLabel =
   retryLabel?: string;
   moreLabel?: string;
   lessLabel?: string;
-  /** 참여자 수 한 줄: 지금까지 n명 · 이번 주 n명. */
-  playersLabel?: (players: { total: number; week: number }) => string;
+  /** 참여자 수 한 줄: 오늘 7명 이상이면 오늘, 아니면 이번 주, 아니면 지금까지(없으면 null). */
+  playersLabel?: (players: GamePlayers) => string | null;
 }) {
   return (
     <aside className={styles.rankings} tabIndex={0} aria-label={label}>
@@ -100,7 +101,7 @@ export function GameRankings({ games, label, weekLabel, mineLabel, vacantLabel =
 
 function RankCard({ game, weekLabel, mineLabel, vacantLabel, empty, mineEmpty, start, error, retry, retryLabel, moreLabel, lessLabel, playersLabel }: {
   game: GameRanking; weekLabel?: string; mineLabel?: string; vacantLabel: string; empty?: string; mineEmpty?: string; start?: string; error?: string;
-  retry?: () => void; retryLabel?: string; moreLabel?: string; lessLabel?: string; playersLabel?: (players: { total: number; week: number }) => string;
+  retry?: () => void; retryLabel?: string; moreLabel?: string; lessLabel?: string; playersLabel?: (players: GamePlayers) => string | null;
 }) {
   const [open, setOpen] = useState(false);
   const firstPlay = game.status === "ready" && !game.mine;
@@ -108,7 +109,7 @@ function RankCard({ game, weekLabel, mineLabel, vacantLabel, empty, mineEmpty, s
   const shown = open ? [...game.leaders, ...more] : game.leaders;
   const mineIndex = shown.findIndex((row) => row.isMe);
   const mineInCollapsedOverflow = !open && mineIndex >= SLOTS;
-  const players = game.status === "ready" && game.players && game.players.total > 0 && playersLabel ? playersLabel(game.players) : null;
+  const players = game.status === "ready" && game.players && playersLabel ? playersLabel(game.players) : null;
   return (
     <FanSurface className={styles.rankCard} aria-busy={game.status === "loading"}>
       <header>

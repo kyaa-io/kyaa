@@ -364,6 +364,17 @@ it("holds the lobby ranking in one fixed slot before and after the lobby answers
   expect(slot!.querySelector("section")).not.toBeNull();
 });
 
+it("writes the participant line under the how-to button with the same today/week/all rule as the entry card (FIX-CHEMI-CONFORM-ENTRY-GAME-1227)", async () => {
+  vi.stubGlobal("fetch", (_path: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    if (body.action === "lobby") return Promise.resolve(Response.json({ sound: false, freeRemaining: 3, freeLimit: 3, points: 0, extraCost: 20, ranking: [], participation: { today: 2, week: 9, total: 40 } }));
+    throw Error(body.action);
+  });
+  render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
+  expect(await screen.findByText("이번 주 9명 참여")).toBeInTheDocument();
+  expect(screen.queryByText(/오늘 .*명 참여|지금까지/)).toBeNull();
+});
+
 it("says the lobby ranking is empty inside the slot, and keeps two lines above the button when every game is spent (CHEMI-DOGFOOD-FIX-R4-1213)", async () => {
   const lobby = (extra: object) => vi.stubGlobal("fetch", (_path: string, init: RequestInit) => {
     const body = JSON.parse(String(init.body));

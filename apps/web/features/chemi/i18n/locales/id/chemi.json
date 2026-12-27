@@ -86,8 +86,6 @@
     "rankingOf": "Peringkat {game}",
     "thisWeek": "Minggu ini",
     "myRecord": "Rekor saya",
-    "playersTotal": "{n} pemain sejauh ini",
-    "playersWeek": "{n} minggu ini",
     "type": "Kecocokan tipe"
   },
   "myBirth": {

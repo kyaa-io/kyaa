@@ -2,6 +2,7 @@
 
 import { VacantRank } from "@/features/chemi/games/vacant-rank";
 import { rankName } from "@/features/chemi/games/rank-name";
+import type { GamePlayers } from "@/features/chemi/games/players";
 import { RankAvatar } from "@/features/chemi/games/rank-initial";
 import { useEffect, useRef } from "react";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
@@ -17,7 +18,7 @@ export const characters = ["changha", "elina", "yuna"] as const;
 export type Character = (typeof characters)[number];
 
 export type Rank = { place: number; avatarUrl?: string | null; nickname: string; character: Character; score: number; isMe: boolean };
-export type Lobby = { extraCost: number; /** 상한이 있는 날(이전 약관)에 남은 추가 판. 상한이 없으면 null. */ extraRemaining?: number | null; freeRemaining: number; freeLimit?: number; ranking: Rank[]; sound: boolean; players: number; best: number; points: number; previous?: { place: number; score: number } | null };
+export type Lobby = { extraCost: number; /** 상한이 있는 날(이전 약관)에 남은 추가 판. 상한이 없으면 null. */ extraRemaining?: number | null; freeRemaining: number; freeLimit?: number; ranking: Rank[]; sound: boolean; /** 오늘 · 이번 주 · 지금까지 끝낸 사람 수(chemi_game_players). 못 읽으면 null. */ participation?: GamePlayers | null; best: number; points: number; previous?: { place: number; score: number } | null };
 export type Result = { score: number; exp: number; shareId?: string; title?: number | null };
 export type Challenge = { score: number; avatarUrl?: string | null; nickname: string; available: boolean; ranking?: Rank[] };
 export type Stage = "select" | "run" | "result";
