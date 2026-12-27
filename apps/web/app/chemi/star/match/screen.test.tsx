@@ -27,7 +27,7 @@ it("counts soft aspects per planet and hard aspects as friction", () => {
 it("has every label in all twelve languages", () => {
   for (const locale of ["ko", "en", "es", "fr", "id", "ja", "pt", "ru", "th", "vi", "zh-Hans", "zh-Hant"] as const) {
     const copy = matchCopy(locale);
-    expect([...copy.domains, ...copy.strengths, copy.aspects, copy.fourWays, copy.who, copy.freeToday].every(Boolean)).toBe(true);
+    expect([...copy.domains, ...copy.strengths, copy.aspects, copy.fourWays, copy.who, copy.freeToday, copy.freeNone].every(Boolean)).toBe(true);
     expect(copy.seeWith("A")).toContain("A");
     expect(Object.keys(copy.planets)).toEqual(["Sun", "Moon", "Mercury", "Venus", "Mars"]);
   }
@@ -56,6 +56,12 @@ it("picks a saved partner, shows four meters and the closest aspects, and explai
   fireEvent.click(await screen.findByRole("button", { name: /동생/ }));
   fireEvent.click(screen.getByRole("button", { name: "동생와 보기" }));
   expect(await screen.findByText("오늘 무료 궁합은 다 봤어요. 내일 다시 볼 수 있어요.")).toBeVisible();
+  // 한도 뒤: 알약은 남은 0번, 오늘 안 본 상대의 주 버튼은 같은 한도만 되풀이하므로 없다. 오늘 본 상대는 다시 볼 수 있다.
+  expect(screen.getByText("오늘 무료 0번")).toBeVisible();
+  expect(screen.queryByText("오늘 무료 1번")).toBeNull();
+  expect(screen.queryByRole("button", { name: "동생와 보기" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /민지/ }));
+  expect(screen.getByRole("button", { name: "민지와 보기" })).toBeVisible();
 });
 
 it("offers a tomorrow reminder on the daily-limit screen and posts it for star", async () => {

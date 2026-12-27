@@ -428,6 +428,13 @@
   gap: var(--space-2);
 }
 .purchase p { margin: 0; }
+/* 좋은 날 목적 칩 5개: 폭이 좁으면(옆 칸 322, 390 en·ja) 4+1 로 꺾여 칩 하나가 둘째 줄에 남는다. 한 줄로 두고 옆으로 민다(칩 규칙: 좁은 화면은 한 줄 가로 스크롤).
+   누르는 영역 44 의 ::after 가 위아래 4px 나가므로 padding 으로 자리를 준다(모임 멤버 칩 줄과 같은 방식). */
+.purchase .goodDayChips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-block: var(--space-1);
+}
 .purchase .purchaseActions {
   align-items: center;
   grid-template-columns: repeat(2, minmax(0, 1fr));

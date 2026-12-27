@@ -192,7 +192,8 @@
     "release-notes/2026-12-27-chemi-good-day-finder.json",
     "release-notes/2026-12-27-chemi-good-day-topup-return.json",
     "release-notes/2026-12-27-chemi-tomorrow-remind-common.json",
-    "release-notes/2026-12-28-chemi-today-partner-mark.json"
+    "release-notes/2026-12-28-chemi-today-partner-mark.json",
+    "release-notes/2026-12-28-chemi-goodday-notify-small-ui.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

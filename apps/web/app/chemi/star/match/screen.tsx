@@ -151,6 +151,7 @@ export function MatchScreen({
     <FanState
       inline
       bodyTitle
+      className={styles.failure}
       kind={error === "dailyLimit" ? "info" : "error"}
       title={text(error)}
       actions={
@@ -259,7 +260,7 @@ export function MatchScreen({
         <header className={styles.head}>
           <FanHeading as="h1">{copy.who}</FanHeading>
           <FanText role="label" className={styles.free}>
-            {copy.freeToday}
+            {error === "dailyLimit" ? copy.freeNone : copy.freeToday}
           </FanText>
         </header>
         {failure}
@@ -286,8 +287,8 @@ export function MatchScreen({
             <FanAction variant="text" disabled={busy} onClick={() => setAdding(true)}>
               + <ReadingText id={seenToday.length > 0 || error === "dailyLimit" ? "partnerOneMore" : "newEntry"} />
             </FanAction>
-            {picked && (
-              <FanAction variant="primary" disabled={busy} onClick={() => void compare(picked.id, picked.nickname)}>
+            {picked && !(error === "dailyLimit" && !seenToday.includes(picked.id)) && (
+              <FanAction variant="primary" className={styles.pickPrimary} disabled={busy} onClick={() => void compare(picked.id, picked.nickname)}>
                 {copy.seeWith(picked.nickname)}
               </FanAction>
             )}
