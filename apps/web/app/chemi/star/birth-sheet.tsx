@@ -13,7 +13,7 @@ import {
   type BirthGender,
   type BirthTime,
 } from "@/features/chemi/domain/birth-form";
-import { BirthDateField, BirthTimeField, ChoiceField } from "@/features/chemi/ui/frame/birth-fields";
+import { BirthDateField, BirthPlaceField, BirthTimeField, ChoiceField } from "@/features/chemi/ui/frame/birth-fields";
 import styles from "./scene.module.css";
 
 export type BirthInput = {
@@ -22,12 +22,14 @@ export type BirthInput = {
   birthTime: string | null;
   timePrecision: "exact" | "band" | "unknown";
   gender: BirthGender;
+  /** 태어난 곳(목록에서 고름). 안 고르면 null — 상승궁·하우스는 '모름'. */
+  birthPlace: string | null;
 };
 
 
 
 /**
- * 별자리 운세 첫 생일 시트(생년월일·달력 → 태어난 시간 → 성별). 입력 칸·시간 휠·시진 띠는
+ * 별자리 운세 첫 생일 시트(생년월일·달력 → 태어난 시간·태어난 곳 → 성별). 입력 칸·시간 휠·시진 띠는
  * 내 생일 정보와 같은 공통 부품이고, 브라우저 기본 날짜·시간 입력은 쓰지 않는다.
  */
 export function BirthSheet({
@@ -60,6 +62,7 @@ export function BirthSheet({
   const [calendar, setCalendar] = useState<BirthCalendar>("solar");
   const [time, setTime] = useState<BirthTime>({ kind: "unknown" });
   const [gender, setGender] = useState<BirthGender>(null);
+  const [place, setPlace] = useState<string | null>(null);
   const issue = date === "" ? null : birthDateIssue(date, koreaToday());
   const dateError = issue === "invalid" ? copy.invalidDate : issue === "under14" ? copy.under14 : null;
   const last = step === 2;
@@ -69,7 +72,7 @@ export function BirthSheet({
     loading: busy,
     onClick: () => {
       if (!last) return setStep(step + 1);
-      onSave({ birthDate: birthTextToIso(date)!, calendar, ...timeToApi(time), gender });
+      onSave({ birthDate: birthTextToIso(date)!, calendar, ...timeToApi(time), gender, birthPlace: place });
     },
   };
   return (
@@ -93,7 +96,12 @@ export function BirthSheet({
             <ChoiceField<BirthCalendar> label={copy.calendarLabel} options={calendars} value={calendar} onChange={setCalendar} />
           </>
         )}
-        {step === 1 && <BirthTimeField startOpen value={time} onChange={setTime} copy={copy} />}
+        {step === 1 && (
+          <>
+            <BirthTimeField startOpen value={time} onChange={setTime} copy={copy} />
+            <BirthPlaceField value={place} onChange={setPlace} copy={copy} />
+          </>
+        )}
         {step === 2 && (
           <>
             <ChoiceField

@@ -1,6 +1,6 @@
 "use client";
 
-import { useReadingCopy } from "@/features/chemi/i18n/reading-ui";
+import { useReadingBirthCopy, useReadingCopy } from "@/features/chemi/i18n/reading-ui";
 import { ReadingText } from "@/features/chemi/i18n/reading-ui";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
@@ -15,7 +15,7 @@ import {
   natalAspects,
   signTrait,
 } from "./astro";
-import { signNames, starBodyName, starCopy, starChartLine, starCharacters, starSignName, type StarCharacterId } from "./copy";
+import { signNames, starBodyName, starCopy, starChartLine, starCharacters, starSignName, targetName, type StarCharacterId } from "./copy";
 import { Legal, Reaction, Toolbar } from "./parts";
 import { signList, type StarReading } from "./reading";
 import { ChartWheel } from "./wheel";
@@ -60,7 +60,8 @@ export function StarChart({
   onBack: () => void;
 }) {
   const uiText = useReadingCopy();
-  const { natal, signs } = reading.result;
+  const birthCopy = useReadingBirthCopy();
+  const { natal, signs, ascendant } = reading.result;
   const name = creatorName(character, locale);
   const sunSign = signs.sun.length === 1 ? signs.sun[0]! : null;
   const moonSign = signs.moon.length === 1 ? signs.moon[0]! : null;
@@ -96,16 +97,22 @@ export function StarChart({
         </header>
         <section className={`${styles.panel} ${styles.domainPanel} ${chart.wheelPanel}`}>
           <ChartWheel planets={natal} locale={locale} />
-          <div className={styles.cards}>
-            <div className={styles.card}>
-              <FanText role="meta"><ReadingText id="sun" /></FanText>
-              <FanText role="item">{signList(signs.sun, (s) => starSignName(locale, s, "bare"), locale)}</FanText>
+          {/* Sun, moon and rising sign as label-value rows (DESIGN.md: no boxed cards inside the panel). */}
+          <dl className={chart.signs}>
+            <div>
+              <FanText as="dt" role="meta"><ReadingText id="sun" /></FanText>
+              <FanText as="dd" role="item">{signList(signs.sun, (s) => starSignName(locale, s, "bare"), locale)}</FanText>
             </div>
-            <div className={styles.card}>
-              <FanText role="meta"><ReadingText id="moonMood" /></FanText>
-              <FanText role="item">{signList(signs.moon, (s) => starSignName(locale, s, "bare"), locale)}</FanText>
+            <div>
+              <FanText as="dt" role="meta"><ReadingText id="moonMood" /></FanText>
+              <FanText as="dd" role="item">{signList(signs.moon, (s) => starSignName(locale, s, "bare"), locale)}</FanText>
             </div>
-          </div>
+            {/* Rising sign: needs an exact time and a saved birthplace, otherwise unknown (never a fake 0,0 place). */}
+            <div data-star-ascendant="">
+              <FanText as="dt" role="meta">{starCopy(locale, targetName("ASC"))}</FanText>
+              <FanText as="dd" role="item">{ascendant ? starSignName(locale, ascendant, "bare") : birthCopy.unknownCheck}</FanText>
+            </div>
+          </dl>
         </section>
         <div className={chart.split}>
           <section className={`${styles.section} ${styles.todaySec}`}>

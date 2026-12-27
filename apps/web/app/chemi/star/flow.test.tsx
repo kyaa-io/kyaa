@@ -133,15 +133,18 @@ it("takes the birth time from the shared wheel and bands, never a browser time i
   expect(document.querySelector("input[type=time]")).toBeNull();
   // 시간을 고르는 칸은 비어 있고 '모름'은 미리 체크되어 있지 않다.
   expect((screen.getByRole("checkbox", { name: "모름" }) as HTMLInputElement).checked).toBe(false);
-  fireEvent.click(screen.getByRole("button", { name: "선택" }));
+  // 시간 칸과 태어난 곳 칸이 같은 단계에 있다(K-991aa3: 별자리는 태어난 곳을 한 번 더 받는다).
+  fireEvent.click(screen.getAllByRole("button", { name: "선택" })[0]!);
   fireEvent.click(await screen.findByRole("button", { name: "대략 알아요" }));
   fireEvent.click(await screen.findByRole("button", { name: /묘시/ }));
+  fireEvent.click(screen.getByRole("button", { name: "선택" }));
+  fireEvent.click(await screen.findByRole("button", { name: "부산광역시" }));
   fireEvent.click(screen.getByRole("button", { name: "다음" }));
   fireEvent.click(screen.getByRole("button", { name: "저장하고 보기" }));
   await waitFor(() => expect(fetcher.mock.calls.some(([path, init]) => path === "/api/chemi/profile/birth" && init?.method === "PUT")).toBe(true));
   const put = fetcher.mock.calls.find(([path, init]) => path === "/api/chemi/profile/birth" && init?.method === "PUT")!;
   expect(JSON.parse(String(put[1]!.body))).toMatchObject({
-    birthDate: "1995-05-05", calendar: "solar", birthTime: "06:00", timePrecision: "band", gender: null, consent: true,
+    birthDate: "1995-05-05", calendar: "solar", birthTime: "06:00", timePrecision: "band", gender: null, birthPlace: "부산광역시", consent: true,
   });
   // 저장 뒤 이어지는 계산이 끝나야 다음 시험의 주소를 건드리지 않는다.
   await screen.findByText("1/4", undefined, { timeout: 4000 });

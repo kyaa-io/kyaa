@@ -6,6 +6,8 @@ export type StarPlanet = { body: string; longitude: number; sign: ZodiacSign };
 export type StarResult = {
   natal: StarPlanet[];
   timeKnown: boolean;
+  /** 상승궁(첫인상). 정확한 시간과 태어난 곳이 있어야 나온다. 없거나 구형 저장분이면 null·없음 = 모름. */
+  ascendant?: ZodiacSign | null;
   /** 태어난 날 안에서 해·달이 별자리 경계를 넘으면 둘이다. */
   signs: { sun: ZodiacSign[]; moon: ZodiacSign[] };
   stars: Record<StarDomain | "overall", number>;
@@ -72,6 +74,7 @@ function isStarResult(result: Record<string, any> | null | undefined): result is
     Array.isArray(signs?.moon) &&
     signs.moon.length > 0 &&
     signs.moon.every(isSign) &&
+    (result.ascendant == null || isSign(result.ascendant)) &&
     ["overall", "love", "people", "money", "work"].every((key) => isStar(stars?.[key])) &&
     Array.isArray(reasons) &&
     reasons.every(
@@ -137,12 +140,13 @@ export async function saveBirth(
     birthTime: string | null;
     timePrecision: string;
     gender: string | null;
+    birthPlace: string | null;
   },
 ) {
   const response = await fetch("/api/chemi/profile/birth", {
     method: "PUT",
     headers: json(token),
-    body: JSON.stringify({ ...birth, birthPlace: null, consent: true }),
+    body: JSON.stringify({ ...birth, consent: true }),
   });
   if (!response.ok) {
     const data = await response.json().catch(() => null);

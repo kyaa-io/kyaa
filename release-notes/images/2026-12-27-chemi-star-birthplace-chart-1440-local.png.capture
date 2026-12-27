@@ -1,0 +1,1 @@
+{"tool":"local-login","url":"http://localhost:3561/chemi/star","mode":"login","capturedAt":"2026-12-27T12:26:46.431Z","sha256":"c36efdc39eb22a9fd26a7c4a33be39d117e5ce0e64a4c89b96ed1e9d30926dae","appFlags":{"CHEMI_ASK_AI":"false","CHEMI_TAB":"true"},"allowedImageHosts":["dev.kyaa.io","kyaa.io","staging.kyaa.io"]}
