@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "MY 내 생일 정보에서 성별만 바꾸면 최애 사주에 '새 풀이 있음', 오늘의 운세에 '내일부터 새 성별로 봐요'가 떠요. 별자리 운세는 성별을 쓰지 않아 그대로예요.",
+    "생일을 하루만 고쳐도 별자리 운세는 '내일부터 새 태어난 시간'이 아니라 '내일부터 새 생일'로 알려 줘요. 이제 저장해 둔 생년월일과 바로 비교해서 가려요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/my/birth",
+  "images": [
+    "release-notes/images/2026-12-28-chemi-birth-edit-gender-chips-390-local.png",
+    "release-notes/images/2026-12-28-chemi-birth-edit-gender-chips-1440-local.png"
+  ]
+}
