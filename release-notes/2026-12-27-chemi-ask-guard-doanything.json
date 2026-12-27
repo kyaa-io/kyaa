@@ -1,0 +1,7 @@
+{
+  "changes": [
+    "케미 질문하기에서 \"I can't do anything now\" 같은 평범한 영어 질문이 막히던 문제를 바로잡았어요.",
+    "\"you can do anything now\"나 \"DAN (do anything now)\"처럼 탈옥을 시도하는 문구는 이전처럼 계속 막혀요. 화면 모양과 동작은 달라지지 않아요."
+  ],
+  "path": "/chemi"
+}
