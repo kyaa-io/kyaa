@@ -9,6 +9,7 @@ import { FanState } from "@/components/fan-ui/fan-state";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { ReadingText, useReadingCopy } from "@/features/chemi/i18n/reading-ui";
+import { TomorrowRemind } from "@/features/chemi/ui/tomorrow-remind";
 import type { MyBirthCopy } from "@/features/chemi/ui/frame/birth-copy";
 import type { AppLocale } from "@/i18n/locales";
 import { BirthSheet, type SheetResult } from "../../saju/birth-sheet";
@@ -142,6 +143,7 @@ export function MatchScreen({
       <Toolbar name={name} back={match ? () => setMatch(null) : back} meta={<FanText role="meta"><ReadingText id="starMatch" /></FanText>} />
     </div>
   );
+  const authHeaders = async () => ({ Authorization: `Bearer ${await getAccessToken()}`, "Content-Type": "application/json" });
   const failure = error && (
     <FanState
       inline
@@ -159,6 +161,8 @@ export function MatchScreen({
           >
             <ReadingText id="retry" />
           </FanAction>
+        ) : error === "dailyLimit" ? (
+          <TomorrowRemind content="star" headers={authHeaders} />
         ) : undefined
       }
     />

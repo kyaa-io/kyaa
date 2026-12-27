@@ -468,6 +468,7 @@
     "askExtraPay": "Pakai {cost} dan tanya",
     "askExtraShort": "Mileage tidak cukup",
     "askReminded": "Pengingat diajukan",
+    "remindDone": "Kami akan mengingatkan besok",
     "askRemindNoMail": "Verifikasi email untuk menerima pengingat",
     "askRemindFailed": "Pengingat tidak dapat diajukan",
     "askToday": "Ditanyakan hari ini",

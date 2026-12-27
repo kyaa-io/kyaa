@@ -468,6 +468,7 @@
     "askExtraPay": "Spend {cost} and ask",
     "askExtraShort": "Not enough mileage",
     "askReminded": "Reminder set",
+    "remindDone": "We’ll remind you tomorrow",
     "askRemindNoMail": "Verify your email to get reminders",
     "askRemindFailed": "Couldn't set the reminder",
     "askToday": "Asked today",

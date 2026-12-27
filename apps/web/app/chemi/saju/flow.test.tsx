@@ -389,3 +389,20 @@ it("renders the selected favorite before hydration", () => {
   const html = renderToString(<SajuFlow locale="ko" initialCharacter="yuna" birthCopy={koCatalog.myBirth} />);
   expect(html).toContain("saju-yuna-v1.webp");
 });
+
+it("오늘 무료 궁합을 다 쓴 화면에서 '내일 알려 줘'를 신청하면 사주 내일 알림으로 보낸다 (K-92836b)", async () => {
+  const api = server({
+    ...baseRoutes,
+    "POST /api/chemi/readings": () => Response.json({ error: { code: "CHEMI_PAYMENT_REQUIRED" } }, { status: 402 }),
+    "GET /api/chemi/reminders": () => Response.json({ reminded: false }),
+    "POST /api/chemi/reminders": () => Response.json({ sendAt: "2026-12-28T00:00:00Z" }),
+  });
+  await openResult("/chemi/saju?step=result&c=changha&r=first-1");
+  await startPairWithSaved();
+  expect(await screen.findByText("오늘 무료 궁합은 다 봤어요. 내일 다시 볼 수 있어요.", {}, { timeout: 3000 })).toBeVisible();
+  expect(screen.getByRole("button", { name: "돌아가기" })).toBeVisible();
+  fireEvent.click(await screen.findByRole("button", { name: "내일 알려 줘" }));
+  expect(await screen.findByText("내일 알려 드릴게요")).toBeVisible();
+  expect(api.calls.find((call) => call.key === "POST /api/chemi/reminders")?.body).toEqual({ kind: "tomorrow", content: "saju" });
+});
+

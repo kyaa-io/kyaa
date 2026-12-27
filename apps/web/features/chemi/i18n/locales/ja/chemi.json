@@ -468,6 +468,7 @@
     "askExtraPay": "{cost}使って質問する",
     "askExtraShort": "マイルが足りません",
     "askReminded": "通知を申し込みました",
+    "remindDone": "明日お知らせします",
     "askRemindNoMail": "メール認証を済ませると通知を受け取れます",
     "askRemindFailed": "通知を申し込めませんでした",
     "askToday": "今日聞いた質問",

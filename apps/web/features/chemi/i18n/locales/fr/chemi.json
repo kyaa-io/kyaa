@@ -468,6 +468,7 @@
     "askExtraPay": "Utiliser {cost} et demander",
     "askExtraShort": "Pas assez de miles",
     "askReminded": "Rappel demandé",
+    "remindDone": "Nous vous préviendrons demain",
     "askRemindNoMail": "Vérifiez votre e-mail pour recevoir les rappels",
     "askRemindFailed": "Impossible de demander le rappel",
     "askToday": "Questions du jour",

@@ -25,6 +25,7 @@ import {
   tarotLang,
   type TarotCharacter,
 } from "@/features/chemi/tarot/script";
+import { TomorrowRemind } from "@/features/chemi/ui/tomorrow-remind";
 import { CardRail } from "./card-rail";
 import type { TarotMeaning } from "./use-tarot-meaning";
 import type { TarotDraw, TarotStep } from "./types";
@@ -53,6 +54,8 @@ type Props = {
   onRetry: () => void;
   /** 세 장 배열 입구(다시 온 장면). used: 첫 무료 1번을 이미 썼다. */
   spread?: { href: string; used: boolean; free: boolean };
+  /** 오늘 카드를 이미 본 회원의 다시 온 장면에 '내일 알려 줘'를 건다. 없으면 걸지 않는다. */
+  remindHeaders?: () => Promise<Record<string, string>>;
 };
 
 
@@ -241,6 +244,7 @@ export function TarotStage(props: Props) {
                 primary!.label
               )}
             </FanAction>
+            {revisit && props.remindHeaders ? <TomorrowRemind content="tarot" headers={props.remindHeaders} /> : null}
           </div>
         ) : null}
 

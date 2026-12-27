@@ -468,6 +468,7 @@
     "askExtraPay": "花 {cost} 提问",
     "askExtraShort": "里程不足",
     "askReminded": "已申请提醒",
+    "remindDone": "明天会提醒你",
     "askRemindNoMail": "完成邮箱验证后可接收提醒",
     "askRemindFailed": "未能申请提醒",
     "askToday": "今天问过的问题",

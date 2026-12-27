@@ -22,6 +22,7 @@ import { FanDialog, FanSheet } from "@/components/fan-ui/fan-dialog";
 import { FanState } from "@/components/fan-ui/fan-state";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { completeShare } from "@/features/chemi/ui/complete-share";
+import { TomorrowRemind } from "@/features/chemi/ui/tomorrow-remind";
 import type { ShareVia } from "@/features/chemi/ui/result/result-actions";
 import { showFanToast } from "@/components/fan-ui/fan-toast";
 import { celebrateReward } from "@/components/fan-ui/reward-celebration";
@@ -1019,8 +1020,14 @@ export function SajuFlow({
               </FanText>
             </section>
             {phase === "limit" && (
-              <FanAction variant="neutral" onClick={() => setPhase("idle")}>
-                {text("return")}</FanAction>
+              <div className={styles.choices}>
+                <FanAction variant="neutral" onClick={() => setPhase("idle")}>
+                  {text("return")}</FanAction>
+                <TomorrowRemind
+                  content="saju"
+                  headers={async () => ({ Authorization: `Bearer ${await getAccessToken()}`, "Content-Type": "application/json" })}
+                />
+              </div>
             )}
             {primaryLabel && phase === "idle" && (
               <div className={styles.choices}>

@@ -468,6 +468,7 @@
     "askExtraPay": "Dùng {cost} để hỏi",
     "askExtraShort": "Không đủ dặm",
     "askReminded": "Đã đăng ký nhắc",
+    "remindDone": "Ngày mai chúng tôi sẽ nhắc bạn",
     "askRemindNoMail": "Xác minh email để nhận lời nhắc",
     "askRemindFailed": "Không đăng ký nhắc được",
     "askToday": "Đã hỏi hôm nay",

@@ -57,3 +57,24 @@ it("picks a saved partner, shows four meters and the closest aspects, and explai
   fireEvent.click(screen.getByRole("button", { name: "동생와 보기" }));
   expect(await screen.findByText("오늘 무료 궁합은 다 봤어요. 내일 다시 볼 수 있어요.")).toBeVisible();
 });
+
+it("offers a tomorrow reminder on the daily-limit screen and posts it for star", async () => {
+  const posted: unknown[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (path: string, init?: RequestInit) => {
+      if (path === "/api/chemi/profile") return Response.json({ birth: { birthDate: "1995-05-05" }, partners: [{ id: "p1", nickname: "민지", birthDate: "1997-03-12" }] });
+      if (path.startsWith("/api/chemi/reminders")) {
+        if (init?.method === "POST") { posted.push(JSON.parse(String(init.body))); return Response.json({ sendAt: "x" }); }
+        return Response.json({ reminded: false });
+      }
+      return Response.json({ error: { code: "CHEMI_PAYMENT_REQUIRED" } }, { status: 402 });
+    }),
+  );
+  render(<MatchScreen locale="ko" character="changha" birthCopy={ko.myBirth as never} />);
+  fireEvent.click(await screen.findByRole("button", { name: "민지와 보기" }));
+  expect(await screen.findByText("오늘 무료 궁합은 다 봤어요. 내일 다시 볼 수 있어요.")).toBeVisible();
+  fireEvent.click(await screen.findByRole("button", { name: "내일 알려 줘" }));
+  expect(await screen.findByText("내일 알려 드릴게요")).toBeVisible();
+  expect(posted).toEqual([{ kind: "tomorrow", content: "star" }]);
+});
