@@ -317,3 +317,40 @@ describe("unified creator feed", () => {
     expect((await handler(request("?source=unknown"), "artist")).status).toBe(400);
   });
 });
+
+describe("creator feed per-account concurrency cap", () => {
+  it("answers 429 with Retry-After to a signed-in account's 5th to 20th running read, without calling the database", async () => {
+    const deps = dependencies();
+    const releases: (() => void)[] = [];
+    vi.mocked(deps.rpc).mockImplementation(name => name === "read_unified_creator_feed"
+      ? new Promise(resolve => { releases.push(() => resolve({ entries: [{ pinRank: 0, item: post }], hasMore: false })); }) : Promise.resolve([]));
+    const handler = createFeedHandler(deps);
+    const pending = Array.from({ length: 20 }, () => handler(request("?source=fans&limit=7", "Bearer test"), "artist"));
+    await vi.waitFor(() => expect(releases).toHaveLength(4));
+    const feedCalls = () => vi.mocked(deps.rpc).mock.calls.filter(([name]) => name === "read_unified_creator_feed").length;
+    expect(feedCalls()).toBe(4);
+    releases.forEach(release => release());
+    const responses = await Promise.all(pending);
+    expect(responses.filter(response => response.status === 200)).toHaveLength(4);
+    const limited = responses.filter(response => response.status === 429);
+    expect(limited).toHaveLength(16);
+    expect(limited[0]!.headers.get("retry-after")).toBe("3");
+    expect(await limited[0]!.json()).toEqual({ error: { code: "HEAVY_READ_BUSY" } });
+    expect(feedCalls()).toBe(4);
+    // Slots are free again once the answers are built.
+    vi.mocked(deps.rpc).mockImplementation(async name => name === "read_unified_creator_feed" ? { entries: [], hasMore: false } : []);
+    expect((await handler(request("?source=fans&limit=7", "Bearer test"), "artist")).status).toBe(200);
+  });
+
+  it("does not cap reads without a signed-in account", async () => {
+    const deps = dependencies();
+    const releases: (() => void)[] = [];
+    vi.mocked(deps.rpc).mockImplementation(name => name === "read_unified_creator_feed"
+      ? new Promise(resolve => { releases.push(() => resolve({ entries: [], hasMore: false })); }) : Promise.resolve([]));
+    const handler = createFeedHandler(deps);
+    const pending = Array.from({ length: 6 }, () => handler(request("?source=fans"), "artist"));
+    await vi.waitFor(() => expect(releases).toHaveLength(6));
+    releases.forEach(release => release());
+    expect((await Promise.all(pending)).map(response => response.status)).toEqual([200, 200, 200, 200, 200, 200]);
+  });
+});
