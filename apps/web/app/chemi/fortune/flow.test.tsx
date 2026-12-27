@@ -591,3 +591,58 @@ it("renders the selected favorite before hydration", () => {
   const html = renderToString(<FortuneFlow locale="ko" initialCharacter="yuna" />);
   expect(html).toContain("fortune-yuna-v2.webp");
 });
+
+it("switches to another favorite from the result's avatar rail without a reload, and back returns to the result", async () => {
+  // 결과 위 최애 줄은 같은 경로로 가는 링크라, 흐름이 주소를 처음 한 번만 읽으면 화면이 그대로 남았다(DOGFOOD-CHEMI-DEV-1227PM #1).
+  window.history.replaceState(null, "", "/chemi/fortune?c=changha");
+  const request = vi.fn(async (path: string) =>
+    path === "/api/chemi/readings"
+      ? Response.json(reading)
+      : Response.json({ participation: null }),
+  );
+  vi.stubGlobal("fetch", request);
+  render(<FortuneFlow locale="ko" initialCharacter="changha" />);
+  fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
+  expect(await screen.findByText("내 만세력과 오늘", {}, { timeout: 3000 })).toBeVisible();
+  const entryCount = window.history.length;
+  fireEvent.click(screen.getByRole("link", { name: "엘리나" }));
+  await waitFor(() => expect(document.querySelector("[data-fortune-flow='enter']")).not.toBeNull());
+  expect(screen.queryByText("내 만세력과 오늘")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "엘리나" })).toHaveAttribute("aria-pressed", "true");
+  const params = new URLSearchParams(window.location.search);
+  expect(params.get("c")).toBe("elina");
+  expect(params.get("step")).toBeNull();
+  expect(params.get("r")).toBeNull();
+  expect(window.history.length).toBe(entryCount + 1);
+  // 새 최애로 바꾸는 데 다시 받는 요청은 없다(그 최애의 운세는 '응, 봐 줘'로 받는다).
+  expect(request.mock.calls.filter(([path]) => path === "/api/chemi/readings")).toHaveLength(1);
+
+  window.history.replaceState(null, "", "/chemi/fortune?c=changha&step=result&r=reading");
+  await act(async () => { window.dispatchEvent(new PopStateEvent("popstate")); });
+  expect(await screen.findByText("내 만세력과 오늘")).toBeVisible();
+});
+
+it("restores the earlier favorite's saved result on back after the new favorite's result replaced it", async () => {
+  window.history.replaceState(null, "", "/chemi/fortune?c=changha");
+  const request = vi.fn(async (path: string) =>
+    path === "/api/chemi/readings"
+      ? Response.json(reading)
+      : path.startsWith("/api/chemi/readings/")
+        ? Response.json(stored())
+        : Response.json({ participation: null }),
+  );
+  vi.stubGlobal("fetch", request);
+  render(<FortuneFlow locale="ko" initialCharacter="changha" />);
+  fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
+  expect(await screen.findByText("내 만세력과 오늘", {}, { timeout: 3000 })).toBeVisible();
+  fireEvent.click(screen.getByRole("link", { name: "엘리나" }));
+  fireEvent.click(await screen.findByRole("button", { name: "응, 봐 줘" }));
+  await waitFor(() => expect(new URLSearchParams(window.location.search).get("step")).toBe("result"), { timeout: 3000 });
+  expect(await screen.findByText(/엘리나가 본 나의 오늘/)).toBeVisible();
+
+  window.history.replaceState(null, "", "/chemi/fortune?c=changha&step=result&r=reading");
+  await act(async () => { window.dispatchEvent(new PopStateEvent("popstate")); });
+  expect(await screen.findByText(/창하가 본 나의 오늘/)).toBeVisible();
+  expect(request.mock.calls.map(([path]) => path)).toContain("/api/chemi/readings/reading?c=changha");
+  expect(new URLSearchParams(window.location.search).get("c")).toBe("changha");
+});

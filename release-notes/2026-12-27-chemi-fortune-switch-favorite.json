@@ -1,0 +1,11 @@
+{
+  "changes": [
+    "오늘의 운세 결과 위 최애 줄에서 다른 최애를 누르면 새로고침하지 않아도 바로 그 최애의 입장 화면으로 바뀌어요.",
+    "그 최애의 결과를 본 뒤 뒤로 가면 보던 최애의 결과가 다시 열려요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/fortune",
+  "images": [
+    "release-notes/images/2026-12-27-chemi-fortune-switch-favorite-1440-local.png"
+  ]
+}
