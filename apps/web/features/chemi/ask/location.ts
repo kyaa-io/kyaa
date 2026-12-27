@@ -18,6 +18,8 @@ export type AskLocation =
 const EVENT = "chemi-ask-navigation";
 /** 쓰던 질문이 있을 때 첫 단계 위에 한 칸 더 쌓는 기록(떠나기 확인용). 뒤로 가면 이 칸만 사라지고 같은 화면이 남는다. */
 export const ASK_GUARD = "chemiAskGuard";
+/** 떠나기 확인 칸이 가리키는 주소. 칸 위에서 단계만 바꿔(replace) 두면 아래 칸의 주소와 달라지므로, 확인을 띄울 때 이 주소로 맞춘다. */
+let guardUrl = "";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function parse(search: string): AskLocation | null {
@@ -65,7 +67,12 @@ export function askGo(next: AskLocation | null, mode: "push" | "replace" = "push
   const depth = (kept.chemiAsk as number | undefined) ?? 0;
   // 떠나기 확인 칸 위에서 나아가면 그 칸을 새 단계로 바꿔, 뒤로 가기가 한 번에 한 단계만 돌아가게 한다.
   if (mode === "push" && !guarded) history.pushState({ ...kept, chemiAsk: depth + 1 }, "", url);
-  else history.replaceState(mode === "push" ? { ...kept, chemiAsk: depth + 1 } : kept, "", url);
+  else if (mode === "push") history.replaceState({ ...kept, chemiAsk: depth + 1 }, "", url);
+  else {
+    // 확인 칸 위에서 단계만 바꿀 때는 칸을 그대로 둔다. 표시만 지우면 단계가 바뀔 때 칸이 하나 더 쌓여 '나가기'가 나가지 못한다.
+    history.replaceState(guarded ? { ...kept, [ASK_GUARD]: true } : kept, "", url);
+    if (guarded) guardUrl = url.href;
+  }
   dispatchEvent(new Event(EVENT));
 }
 
@@ -106,8 +113,14 @@ export function useAskLeaveGuard({ dirty, paused, stepKey, onLeave }: { dirty: b
       const was = onTop.current;
       sync();
       if (!was || onTop.current) return;
-      if (latest.current.dirty) latest.current.onLeave();
-      else askBack();
+      if (latest.current.dirty) {
+        // 칸 위에서 단계가 바뀌어 있었다면 아래 칸도 그 단계로 맞춰, 확인 창 뒤 화면이 바뀌지 않게 한다.
+        if (guardUrl && guardUrl !== location.href) {
+          history.replaceState(history.state, "", guardUrl);
+          dispatchEvent(new Event(EVENT));
+        }
+        latest.current.onLeave();
+      } else askBack();
     };
     sync();
     addEventListener("popstate", popped);
@@ -129,4 +142,5 @@ export function useAskLeaveGuard({ dirty, paused, stepKey, onLeave }: { dirty: b
 function askGuardPush() {
   if (history.state?.[ASK_GUARD]) return;
   history.pushState({ ...history.state, [ASK_GUARD]: true }, "", location.href);
+  guardUrl = location.href;
 }

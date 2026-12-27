@@ -584,6 +584,26 @@ describe("쓰던 질문이 있을 때 첫 단계 뒤로 가기(K-7578e3)", () =>
     expect(location.search).toContain("ask=topic");
   });
 
+  it("확인 칸 위에서 칩의 ×로 주제 고르기로 바꿔도 칸이 늘지 않아, 확인 뒤 나가기가 결과로 나간다", async () => {
+    serve(() => ({}));
+    render(<Host />);
+    askGo({ step: "result" });
+    const before = history.length;
+    await typeQuestion();
+    expect(history.length).toBe(before + 1);
+    fireEvent.click(screen.getByRole("button", { name: "결과 없이 묻기" }));
+    await waitFor(() => expect(location.search).toContain("ask=topic"));
+    // 쓰던 글은 상태에 남아 있고(주제 고르기에는 입력창이 없다), 기록은 한 칸만 늘어 있다.
+    expect(history.length).toBe(before + 1);
+    fireEvent.click(screen.getByRole("button", { name: "뒤로 가기" }));
+    expect(await screen.findByText(leave)).toBeTruthy();
+    // 확인 창 뒤 화면은 쓰던 단계(주제 고르기)에 머문다.
+    expect(location.search).toContain("ask=topic");
+    fireEvent.click(screen.getByRole("button", { name: "나가기" }));
+    expect(await screen.findByText("결과")).toBeTruthy();
+    expect(location.search).not.toContain("ask=");
+  });
+
   it("쓰던 글을 보낸 뒤에는 기록 한 칸이 늘지 않아 답에서 뒤로 가면 한 단계만 돌아간다", async () => {
     serve((_url, body) => ({ thread: answered(body.threadId), state: state({ left: 2, threads: [answered(body.threadId)] }) }));
     render(<Host />);
