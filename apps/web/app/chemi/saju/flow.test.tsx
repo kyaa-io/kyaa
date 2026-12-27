@@ -343,6 +343,7 @@ it("다시 온 장면의 주 버튼은 질문 주제 화면을 한 번에 열고
   server(baseRoutes);
   window.history.replaceState(null, "", "/chemi/saju?c=changha");
   render(<SajuFlow locale="ko" birthCopy={koCatalog.myBirth} />);
+  const before = window.history.length;
   fireEvent.click(await screen.findByRole("button", { name: "질문하기" }));
   const params = new URLSearchParams(window.location.search);
   expect(params.get("step")).toBe("result");
@@ -398,7 +399,7 @@ it("오늘 무료 궁합을 다 쓴 화면에서 '내일 알려 줘'를 신청�
   });
   await openResult("/chemi/saju?step=result&c=changha&r=first-1");
   await startPairWithSaved();
-  expect(await screen.findByText("오늘 무료 궁합은 다 봤어요. 내일 다시 볼 수 있어요.", {}, { timeout: 3000 })).toBeVisible();
+  expect(await screen.findByText(/^오늘 무료 궁합은 다 봤어요\. 내일 다시 볼 수 있어요/, {}, { timeout: 3000 })).toBeVisible();
   expect(screen.getByRole("button", { name: "돌아가기" })).toBeVisible();
   fireEvent.click(await screen.findByRole("button", { name: "내일 알려 줘" }));
   expect(await screen.findByText("내일 알려 드릴게요")).toBeVisible();
@@ -439,7 +440,7 @@ it("오늘 무료 궁합을 쓴 뒤 '다른 사람과 한 번 더'는 입력 없
   expect(api.count("POST /api/chemi/partners")).toBe(0);
   expect(api.count("POST /api/chemi/readings")).toBe(0);
   // 한도는 시스템 글 한 곳에만, 최애 대사 상자는 한도와 무관한 말.
-  expect(screen.getAllByText("오늘 무료 궁합은 다 봤어요. 내일 다시 볼 수 있어요.")).toHaveLength(1);
+  expect(screen.getAllByText(/^오늘 무료 궁합은 다 봤어요/)).toHaveLength(1);
   expect(screen.getByText("또 왔네? 나 보고 싶었구나. 오늘은 뭐가 궁금해?")).toBeVisible();
   window.history.back();
   expect(await screen.findByText("타고난 기운")).toBeVisible();

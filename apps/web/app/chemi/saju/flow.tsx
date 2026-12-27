@@ -1046,7 +1046,7 @@ export function SajuFlow({
               <>
                 <FanState
                   inline
-                  bodyTitle
+                  compact
                   kind="info"
                   title={text("dailyLimit")}
                   actions={
