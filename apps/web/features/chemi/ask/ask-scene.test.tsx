@@ -1,4 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AskScene } from "./ask-scene";
 import { askPages } from "./lines";
@@ -626,6 +628,20 @@ describe("쓰던 질문이 있을 때 첫 단계 뒤로 가기(K-7578e3)", () =>
  * 쓰던 글이 있는 채 첫 단계에서 나갈 때 확인을 띄우는 것 말고는 칸이 없을 때와 똑같이 움직여야 한다.
  * 줄 번호(B…)는 표와 같다. 같은 줄을 실제 브라우저(390 터치)로 돌리는 시험은 board 의 작업 폴더에 있다.
  */
+/**
+ * 실제 브라우저에서는 뒤로 가기 이벤트 안에서 결과 화면이 바로 다시 그려지고 효과까지 돈다(먼저 붙은 주소 구독이 동기로 그림).
+ * jsdom 은 다시 그리기가 늦어 이 순서가 나오지 않으므로, 결과 화면처럼 먼저 구독해 두고 flushSync 로 바로 그리는 껍데기로 흉내 낸다.
+ */
+function SyncHost() {
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    const now = () => flushSync(() => redraw((value) => value + 1));
+    addEventListener("popstate", now);
+    return () => removeEventListener("popstate", now);
+  }, []);
+  return <Host />;
+}
+
 describe("뒤로 가기 상태 표(K-7578e3)", () => {
   const leave = "쓰던 질문이 사라져요";
   const field = () => screen.findByLabelText("질문 입력") as Promise<HTMLTextAreaElement>;
@@ -640,6 +656,25 @@ describe("뒤로 가기 상태 표(K-7578e3)", () => {
     expect(screen.queryByText(leave)).toBeNull();
   };
   const blockedFollow = (threadId: string) => ({ blocked: { klass: "off_topic", answer: "그건 풀이로 답할 수 없어." }, state: state({ left: 2, threads: [answered(threadId)] }) });
+
+  it.each([
+    ["B6s 칩 ×", true],
+    ["B1s 그대로", false],
+  ])("%s: 뒤로 가기 이벤트 안에서 화면이 바로 다시 그려져도(실제 브라우저 순서) 확인을 띄우고, 나가기는 한 번에 나간다", async (_, clear) => {
+    serve(() => ({}));
+    render(<SyncHost />);
+    askGo({ step: "result" });
+    await typeQuestion();
+    if (clear) {
+      fireEvent.click(screen.getByRole("button", { name: "결과 없이 묻기" }));
+      await waitFor(() => expect(location.search).toContain("ask=topic"));
+    }
+    history.back();
+    expect(await screen.findByText(leave)).toBeTruthy();
+    expect(location.search).toContain(clear ? "ask=topic" : "ask=result");
+    fireEvent.click(screen.getByRole("button", { name: "나가기" }));
+    await gone();
+  });
 
   it("B8 칩 × 로 주제 고르기로 바꾼 뒤 '계속 쓰기'를 누르면 주제 고르기에 머물고, 다시 뒤로 가면 또 확인한다", async () => {
     serve(() => ({}));

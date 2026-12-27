@@ -128,16 +128,20 @@ export function useAskLeaveGuard({ dirty, paused, stepKey, onLeave }: { dirty: b
       else askBack();
     };
     sync();
-    addEventListener("popstate", popped);
+    // 캡처 단계로 붙여, 주소를 구독한 화면이 다시 그려지기 전에 먼저 정하게 한다(아래 효과의 막음은 그래도 늦을 때를 위한 것).
+    addEventListener("popstate", popped, true);
     addEventListener(EVENT, sync);
     return () => {
-      removeEventListener("popstate", popped);
+      removeEventListener("popstate", popped, true);
       removeEventListener(EVENT, sync);
     };
   }, []);
   useEffect(() => {
     // 첫 단계(쌓은 기록이 하나 이하)일 때만. 두 번째 단계부터는 뒤로 가기가 이미 이전 단계로 돌아간다.
     if (!dirty || paused || ((history.state?.chemiAsk as number | undefined) ?? 0) > 1 || history.state?.[ASK_GUARD]) return;
+    // 방금 떠난 확인 칸의 아래 칸이면 popped 가 정한다. 실제 브라우저는 뒤로 가기 이벤트 안에서 화면을 바로 다시 그려
+    // 이 효과가 popped 보다 먼저 돌 수 있는데, 여기서 칸을 또 쌓으면 확인 없이 옛 단계에 머문다.
+    if (top.current && history.state?.[ASK_GUARD_BASE] === top.current.mark) return;
     const mark = `${Date.now()}-${Math.random()}`;
     const base = { ...history.state };
     history.replaceState({ ...base, [ASK_GUARD_BASE]: mark }, "", location.href);
