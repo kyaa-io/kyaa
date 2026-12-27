@@ -113,6 +113,9 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_PRIVY_APP_ID: cs-build-check
+          # Next's TypeScript phase ran out of the default ~4 GB heap on the 2026-12-27 daily run (a full check after the typecheck cache missed).
+          # Dockerfile.aws builds the same app with 6144 on the same 7 GB runner class, so this leaves about 1 GB for the OS.
+          NODE_OPTIONS: --max-old-space-size=6144
       - name: Save the typecheck build info of this ordinary build
         if: ${{ !(github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release/production') && github.repository == 'kyaa-io/kyaa') }}
         continue-on-error: true
