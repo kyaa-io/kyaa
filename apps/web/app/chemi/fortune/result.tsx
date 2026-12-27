@@ -14,7 +14,7 @@ import { exitFortune } from "./exit";
 import { AffinityBadge } from "@/features/chemi/ui/affinity-badge";
 import { useReadingCopy } from "@/features/chemi/i18n/reading-ui";
 import { ReadingText } from "@/features/chemi/i18n/reading-ui";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { ChevronDown, ChevronLeft, CircleAlert, ChevronRight, LockKeyhole } from "@/components/fan-ui/fan-icons";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
@@ -92,6 +92,7 @@ export function FortuneResult({
   backHref,
   onAsk: askHandler,
   onFieldAsk,
+  onCharacter,
   character = "changha",
   paidPreview = false,
   focus = null,
@@ -112,6 +113,8 @@ export function FortuneResult({
   /** 내 풀이를 볼 때만 준다: 주 버튼이 이 결과로 질문하기가 된다. */
   onAsk?: () => void;
   onFieldAsk?: (topic: AskTopic, question: string, useContext: boolean, contextLabel?: string) => void;
+  /** 내 풀이를 볼 때만 준다: 위 최애 줄에서 고른 최애로 같은 화면 안에서 바꾼다. 없으면 링크로 간다. */
+  onCharacter?: (id: FortuneCharacterId) => void;
 }) {
   const uiText = useReadingCopy();
   const mobileAction = useMobileResultAction();
@@ -507,6 +510,12 @@ export function FortuneResult({
               name: creatorName(id, locale),
               image: { src: `/chemi/fortune/avatar-${id}-v1.jpg` },
               href: `/chemi/fortune?locale=${locale}&c=${id}`,
+              // 같은 경로로 가는 링크는 흐름이 주소를 다시 읽지 않아 화면이 남는다. 흐름이 직접 바꾸고, 새 탭으로 여는 누름은 브라우저에 맡긴다.
+              onSelect: onCharacter && ((event: MouseEvent) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                event.preventDefault();
+                onCharacter(id);
+              }),
             }))}
           />
         )}
