@@ -15,6 +15,8 @@ const INK_FADE_END = 0.7;
 /** 날짜 줄은 왼쪽 여백 90px 에서 시작해 로고(오른쪽 860px~) 앞 40px 까지만 쓴다. */
 const DATE_LEFT = 90;
 const DATE_MAX_WIDTH = 730;
+/** 공유 카드 사진을 원본보다 키우는 최대 배율. */
+const MAX_ART_ENLARGE = 1.25;
 
 export async function renderResultImage(title: string, detail: string, art?: string, reversed = false, frame: boolean | "poster" = false, extras?: CardExtras, ink = false, dateLine?: string) {
   const canvas = document.createElement("canvas");
@@ -40,8 +42,8 @@ export async function renderResultImage(title: string, detail: string, art?: str
         ctx.fillRect(0, 1140, canvas.width, canvas.height - 1140);
       }
     } else {
-    // 원본보다 크게 늘리지 않는다(작은 그림이 뿌예지지 않게). 원본이 칸보다 작으면 원래 크기로 그린다.
-    const scale = Math.min(1, 900 / image.naturalWidth, 940 / image.naturalHeight);
+    // 원본의 1.25배보다 크게 늘리지 않는다(작은 그림이 뿌예지지 않게). 720px 정사각 원본은 900 칸을 채우고, 176px 아바타는 220px 로 그린다.
+    const scale = Math.min(MAX_ART_ENLARGE, 900 / image.naturalWidth, 940 / image.naturalHeight);
     const width = image.naturalWidth * scale;
     const height = image.naturalHeight * scale;
     ctx.save();

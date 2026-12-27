@@ -45,9 +45,11 @@ describe("renderResultImage 잉크 그라데이션(K-09864c)", () => {
     expect(fills.slice(-1)[0]).toBe("#1c1c1c");
   });
 
-  it("사진을 원본보다 크게 늘리지 않는다(작으면 원래 크기, 크면 900 칸에 맞춰 줄인다)", async () => {
+  it("사진을 원본의 1.25배보다 크게 늘리지 않는다(720 정사각은 900 칸을 채우고, 크면 900 칸에 맞춰 줄인다)", async () => {
     const small = await draw(true, undefined, [176, 176]);
-    expect(small.ctx.drawImage.mock.calls[0]).toEqual([expect.anything(), -88, -88, 176, 176]);
+    expect(small.ctx.drawImage.mock.calls[0]).toEqual([expect.anything(), -110, -110, 220, 220]);
+    const crop = await draw(true, undefined, [720, 720]);
+    expect(crop.ctx.drawImage.mock.calls[0]).toEqual([expect.anything(), -450, -450, 900, 900]);
     const wide = await draw(true, undefined, [1080, 720]);
     expect(wide.ctx.drawImage.mock.calls[0]).toEqual([expect.anything(), -450, -300, 900, 600]);
     const square = await draw(true, undefined, [1080, 1080]);
