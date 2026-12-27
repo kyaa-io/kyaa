@@ -31,6 +31,7 @@ import {
   separation,
   scoreDay,
   birthMoonSigns,
+  zodiac,
 } from "@/server/chemi-engine/star";
 import { synastryConnections } from "@/server/chemi-engine/star/synastry";
 import { drawGuestTarot, drawMemberTarot, readGuestTarot, signGuestTarot } from "@/server/chemi-engine/tarot";
@@ -65,8 +66,18 @@ const birth = z.object({
   calendar: z.string(),
   gender: z.enum(["male", "female"]).nullable(),
   timePrecision: z.enum(["exact", "band", "unknown"]).optional(),
+  // 태어난 곳 좌표(chemi_read_profile). 저장 상대·구형 행에는 없다.
+  birthLat: z.number().nullable().optional(),
+  birthLon: z.number().nullable().optional(),
+  birthTz: z.string().nullable().optional(),
 });
 type Birth = z.infer<typeof birth>;
+/** 저장된 태어난 곳 좌표. 없으면 null — 상승궁·하우스는 '모름'이다(0,0 같은 가짜 장소로 계산하지 않는다). */
+function birthPlace(b: Birth) {
+  return b.birthLat != null && b.birthLon != null && b.birthTz
+    ? { latitude: b.birthLat, longitude: b.birthLon, timeZone: b.birthTz }
+    : null;
+}
 /** 시간을 적었는데 정밀도가 없으면(구형 행) 정확한 시각으로 본다. */
 function timePrecision(b: Birth) {
   return b.birthTime ? (b.timePrecision ?? "exact") : "unknown";
@@ -86,6 +97,11 @@ function birthInput(b: z.infer<typeof birth>) {
   };
 }
 
+/** 별자리는 태어난 곳의 시간대로 그 순간을 잡는다(장소를 모르면 한국 시각). 사주의 30분 보정은 쓰지 않는다. */
+function birthZone(b: Birth) {
+  return birthPlace(b)?.timeZone ?? "Asia/Seoul";
+}
+
 function birthInstant(b: z.infer<typeof birth>) {
   const input = birthInput(b);
   const { year, month, day } = input.isLunar
@@ -98,16 +114,19 @@ function birthInstant(b: z.infer<typeof birth>) {
     input.hour ?? 12,
     input.minute ?? 0,
   );
-  return { local, instant: toZoned(local, "Asia/Seoul").toDate() };
+  return { local, instant: toZoned(local, birthZone(b)).toDate() };
 }
 
-// Geocentric planets need no birthplace. Never infer houses from a missing location.
+// Geocentric planets need no birthplace. Ascendant and houses need both an exact time and a saved place;
+// otherwise they stay null (never inferred from a fake 0,0 location).
 function natalChart(b: z.infer<typeof birth>) {
+  const place = birthPlace(b);
+  const angles = place !== null && timePrecision(b) === "exact";
   return calculateChart({
     instant: birthInstant(b).instant,
-    timeKnown: false,
-    latitude: 0,
-    longitude: 0,
+    timeKnown: angles,
+    latitude: angles ? place.latitude : 0,
+    longitude: angles ? place.longitude : 0,
   });
 }
 
@@ -126,17 +145,18 @@ function signsBetween(start: Date, endExclusive: Date) {
   };
 }
 
-// 태어난 시각을 아는 만큼만 좁힌다: 정확하면 그 순간, 시진이면 앞뒤 1시간, 모르면 한국 달력의 그날 하루.
+// 태어난 시각을 아는 만큼만 좁힌다: 정확하면 그 순간, 시진이면 앞뒤 1시간, 모르면 태어난 곳(모르면 한국) 달력의 그날 하루.
 // 하루의 끝은 다음 날 자정을 따로 변환해 얻는다(24시간을 더하면 과거 시차 전환일에 어긋난다).
 export function birthWindow(b: Birth) {
   const { local } = birthInstant(b);
+  const zone = birthZone(b);
   const precision = timePrecision(b);
   if (precision === "exact") {
-    const at = toZoned(local, "Asia/Seoul").toDate();
+    const at = toZoned(local, zone).toDate();
     return { start: at, endExclusive: new Date(at.getTime() + 1) };
   }
   if (precision === "band") {
-    const at = toZoned(local, "Asia/Seoul").toDate().getTime();
+    const at = toZoned(local, zone).toDate().getTime();
     return {
       start: new Date(at - 3600000),
       endExclusive: new Date(at + 3600000),
@@ -144,8 +164,8 @@ export function birthWindow(b: Birth) {
   }
   const day = new CalendarDateTime(local.year, local.month, local.day);
   return {
-    start: toZoned(day, "Asia/Seoul").toDate(),
-    endExclusive: toZoned(day.add({ days: 1 }), "Asia/Seoul").toDate(),
+    start: toZoned(day, zone).toDate(),
+    endExclusive: toZoned(day.add({ days: 1 }), zone).toDate(),
   };
 }
 
@@ -165,6 +185,8 @@ export function starDailyResult(b: Birth, day: string) {
       sign,
     })),
     timeKnown: timePrecision(b) === "exact",
+    // 상승궁(첫인상). 정확한 시간과 태어난 곳이 모두 있어야 나오고, 아니면 null(화면은 '모름').
+    ascendant: chart.ascendant === null ? null : zodiac[Math.floor(chart.ascendant / 30)]!,
     signs: birthDaySigns(b),
     stars: scored.stars,
     reasons: scored.reasons.map(

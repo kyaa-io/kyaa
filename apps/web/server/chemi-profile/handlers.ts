@@ -9,6 +9,7 @@ import { boundedJson, CertificationBodyError } from "@/server/certification/cert
 import { chemiClosedResponse } from "@/server/chemi/dependencies";
 import { birthMark } from "./birth-mark";
 import { lunarDateExists } from "./lunar-date";
+import { birthPlaceByName } from "@/features/chemi/domain/birth-places";
 
 // 케미 프로필 API(설계 arch-chemi r3 §3 프로필 줄). 판단은 SQL 함수가 하고 여기서는 요청·응답 꼴만 본다.
 // 생일 저장·상대 추가는 r4 v2 함수, 상대 고치기·지우기는 v3 만 부른다(옛 chemi_save_birth·chemi_add_partner·chemi_delete_partner·chemi_delete_partner_v2·chemi_update_partner 는 service_role 권한 회수).
@@ -57,6 +58,12 @@ function requireRealDate(input: { birthDate: string; calendar: "solar" | "lunar"
 const ok = (body: unknown, status = 200) => Response.json(body, { status, headers });
 const NO_PLACE = { p_place_code: null, p_lat: null, p_lon: null, p_tz: null };
 
+/** 목록에서 고른 태어난 곳은 좌표·시간대까지 저장한다. 목록에 없는 이름은 이름만 남고 계산은 '장소 모름'이다. */
+function placeColumns(name: string | null) {
+  const place = birthPlaceByName(name);
+  return place ? { p_place_code: place.code, p_lat: place.lat, p_lon: place.lon, p_tz: place.tz } : NO_PLACE;
+}
+
 export function createChemiProfileHandlers(deps: ChemiProfileDependencies) {
   return {
     getProfile: chemiAuthenticatedHandler(async (_request, d, user) => {
@@ -69,10 +76,9 @@ export function createChemiProfileHandlers(deps: ChemiProfileDependencies) {
       const input = chemiBirthRequestSchema.parse(await boundedJson(request, 2048));
       requireRealDate(input);
       try {
-        // 장소 코드·좌표 표(STAR-2)가 들어오기 전에는 코드를 받지 않는다: 글자 장소는 이름으로만, 계산은 '장소 모름'.
         const saved = chemiBirthSavedSchema.parse(await d.rpc("chemi_save_birth_v2", {
           p_user: user, p_birth_date: input.birthDate, p_calendar: input.calendar, p_birth_time: input.birthTime,
-          p_precision: input.timePrecision, p_gender: input.gender, p_birth_place: input.birthPlace, ...NO_PLACE, p_term_side: null,
+          p_precision: input.timePrecision, p_gender: input.gender, p_birth_place: input.birthPlace, ...placeColumns(input.birthPlace), p_term_side: null,
           p_consent_version: CHEMI_BIRTH_CONSENT_VERSION,
         }));
         return ok({ ageBand: saved.ageBand, edited: saved.edited, editableFrom: saved.editableFrom });

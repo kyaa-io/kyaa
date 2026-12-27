@@ -4,6 +4,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/server/dukjil/creator-id", () => ({ resolveCreatorId: async () => null }));
 
 const { birthWindow, starDailyResult, rewardRoute } = await import("./routes");
+const { birthPlaceByName } = await import("@/features/chemi/domain/birth-places");
 
 const solar = (birthDate: string, birthTime: string | null, timePrecision?: "exact" | "band" | "unknown") => ({
   birthDate,
@@ -62,6 +63,46 @@ describe("별자리 오늘 풀이 모양", () => {
     expect(unknown.signs.sun).toEqual(["taurus", "gemini"]);
     expect(before.signs.sun).toEqual(["taurus"]);
     expect(after.signs.sun).toEqual(["gemini"]);
+  });
+});
+
+describe("태어난 곳 반영(K-991aa3)", () => {
+  // chemi_read_profile 이 돌려주는 꼴(birthLat·birthLon·birthTz)로 장소를 붙인다.
+  const born = (place: string, birthTime: string | null, timePrecision: "exact" | "band" | "unknown" = "exact") => {
+    const p = birthPlaceByName(place)!;
+    return { ...solar("1998-04-20", birthTime, timePrecision), birthLat: p.lat, birthLon: p.lon, birthTz: p.tz };
+  };
+
+  it("같은 생일·시각이라도 서울·부산·뉴욕은 상승궁이 다르다", () => {
+    // 07:25 는 부산(동쪽 2도)만 쌍둥이자리로 넘어간 때, 07:30 은 뉴욕(현지 시각, 서머타임)만 아직 황소자리인 때다.
+    expect(starDailyResult(born("서울특별시", "07:25"), "2026-12-27").ascendant).toBe("taurus");
+    expect(starDailyResult(born("부산광역시", "07:25"), "2026-12-27").ascendant).toBe("gemini");
+    expect(starDailyResult(born("서울특별시", "07:30"), "2026-12-27").ascendant).toBe("gemini");
+    expect(starDailyResult(born("뉴욕", "07:30"), "2026-12-27").ascendant).toBe("taurus");
+  });
+
+  it("뉴욕에서 태어나면 그 순간을 뉴욕 시각으로 잡는다", () => {
+    const { start } = birthWindow(born("뉴욕", "07:30"));
+    expect(start.toISOString()).toBe("1998-04-20T11:30:00.000Z");
+    expect(birthWindow(born("서울특별시", "07:30")).start.toISOString()).toBe("1998-04-19T22:30:00.000Z");
+  });
+
+  it("태어난 곳을 모르면 시각이 정확해도 상승궁은 모름(null)이다", () => {
+    const unknownPlace = starDailyResult(solar("1998-04-20", "07:25", "exact"), "2026-12-27");
+    expect(unknownPlace.ascendant).toBeNull();
+    expect(unknownPlace.timeKnown).toBe(true);
+    expect(starDailyResult({ ...solar("1998-04-20", "07:25", "exact"), birthLat: null, birthLon: null, birthTz: null }, "2026-12-27").ascendant).toBeNull();
+  });
+
+  it("시간을 모르거나 시진만 알면 태어난 곳이 있어도 상승궁은 모름이다", () => {
+    expect(starDailyResult(born("서울특별시", null, "unknown"), "2026-12-27").ascendant).toBeNull();
+    expect(starDailyResult(born("서울특별시", "07:00", "band"), "2026-12-27").ascendant).toBeNull();
+  });
+
+  it("목록 밖 이름은 좌표가 없다", () => {
+    expect(birthPlaceByName("우리 동네")).toBeNull();
+    expect(birthPlaceByName(null)).toBeNull();
+    expect(birthPlaceByName(" 부산광역시 ")?.code).toBe("kr:26");
   });
 });
 

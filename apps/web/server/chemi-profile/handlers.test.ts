@@ -72,6 +72,17 @@ describe("chemi profile handlers", () => {
     expect(d.rpc).not.toHaveBeenCalledWith("chemi_save_birth", expect.anything());
   });
 
+  it("stores coordinates for a listed birthplace and none for an unlisted name", async () => {
+    const listed = deps(async () => ({ ageBand: "adult", saved: true, edited: false, editableFrom: null }));
+    await createChemiProfileHandlers(listed).putBirth(json("PUT", { ...birth, birthPlace: "뉴욕" }));
+    expect(listed.rpc).toHaveBeenCalledWith("chemi_save_birth_v2", expect.objectContaining({
+      p_birth_place: "뉴욕", p_place_code: "gn:5128581", p_lat: 40.7143, p_lon: -74.006, p_tz: "America/New_York",
+    }));
+    const unlisted = deps(async () => ({ ageBand: "adult", saved: true, edited: false, editableFrom: null }));
+    await createChemiProfileHandlers(unlisted).putBirth(json("PUT", { ...birth, birthPlace: "우리 동네" }));
+    expect(unlisted.rpc).toHaveBeenCalledWith("chemi_save_birth_v2", expect.objectContaining({ p_place_code: null, p_lat: null, p_lon: null, p_tz: null }));
+  });
+
   it("refuses malformed birth input without calling SQL", async () => {
     for (const body of [{ ...birth, consent: false }, { ...birth, birthDate: "1995-02-30" }, { ...birth, timePrecision: "unknown" },
       { ...birth, birthTime: null }, { ...birth, birthTime: "25:00" }, { ...birth, extra: 1 }, { ...birth, gender: "other" }]) {
