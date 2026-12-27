@@ -180,7 +180,8 @@
     "release-notes/2026-12-27-chemi-ask-free-cap.json",
     "release-notes/2026-12-27-chemi-dogfood-medium-fixes.json",
     "release-notes/2026-12-27-chemi-dogfood-low-fixes.json",
-    "release-notes/2026-12-27-chemi-postship-observations.json"
+    "release-notes/2026-12-27-chemi-postship-observations.json",
+    "release-notes/2026-12-27-chemi-postship-hero-tablet.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

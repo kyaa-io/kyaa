@@ -940,12 +940,19 @@
   .hero:has(> video[data-playing]) > [data-media-backdrop] {
     display: block;
   }
-  /* 영상 칸을 영상 그림 폭으로 줄이고(가운데), 그 좌우 끝을 흐린 배경으로 풀어 세로 경계 2줄이 보이지 않게 한다.
+  /* 영상 칸이 영상 그림보다 넓을 때만 칸을 그림 폭으로 줄여 가운데에 두고, 그 좌우 끝을 흐린 배경으로 풀어 세로 경계 2줄이 보이지 않게 한다.
+     그림 폭은 히어로 높이(372px)의 1.5배 = 558px 다. 컨테이너 폭은 안쪽 여백(양쪽 24px)을 뺀 값이라 33rem(528px) = 히어로 576px 부터 켠다.
+     이보다 좁은 히어로(768~1023px 화면)는 예전처럼 영상이 칸을 꽉 채워 장면이 잘리지 않는다.
      영상이 돌지 않는 때(움직임 줄이기 등)는 영상 없이 천만 보인다. */
-  .hero > video {
-    width: auto;
-    /* design-lint-allow S1 until=2027-06-15: 영상 좌우 끝을 흐린 배경으로 푸는 가장자리 페이드(마스크). 장식 그라데이션이 아니라 영상과 배경 사이 이음매를 지우는 용도(POSTSHIP 관찰 2) */
-    mask-image: linear-gradient(90deg, transparent, var(--color-ink) var(--space-8), var(--color-ink) calc(100% - var(--space-8)), transparent);
+  .hero {
+    container-type: inline-size;
+  }
+  @container (width >= 33rem) {
+    .hero > video {
+      width: auto;
+      /* design-lint-allow S1 until=2027-06-15: 영상 좌우 끝을 흐린 배경으로 푸는 가장자리 페이드(마스크). 장식 그라데이션이 아니라 영상과 배경 사이 이음매를 지우는 용도(POSTSHIP 관찰 2) */
+      mask-image: linear-gradient(90deg, transparent, var(--color-ink) var(--space-8), var(--color-ink) calc(100% - var(--space-8)), transparent);
+    }
   }
   .keys .words {
     flex-wrap: nowrap;
