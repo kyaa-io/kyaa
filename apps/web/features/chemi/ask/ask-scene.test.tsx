@@ -476,6 +476,36 @@ describe("답 끝 활동 행(A2UI-CHEMI-ASK-ACTION-ROWS-P1)", () => {
     expect(recordNext).toHaveBeenLastCalledWith({ step: "open", from: "saju", row: "ask", to: "fortune" });
     expect(sessionStorage.getItem("kyaa.chemi.next")).toBe(JSON.stringify({ from: "saju", row: "ask", to: "fortune" }));
   });
+  it("반응을 고르면 최애가 받는 쪽에는 행이 없다", async () => {
+    await ask(surface([piece("tarot", 1)]));
+    expect(screen.getByRole("group", { name: "다른 콘텐츠" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "진짜?" }));
+    expect(await screen.findByText("응. “네 일간은 병” 이 말 기억해 둬.")).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "다른 콘텐츠" })).toBeNull();
+    expect(recordNext).toHaveBeenCalledTimes(1);
+  });
+  it("이어 묻기 답 쪽에는 행이 없다(첫 답에 붙은 행이 따라 내려가지 않는다)", async () => {
+    serve((url, body) => {
+      const first = answered(body.threadId);
+      if (url === "/api/chemi/ask/followup") {
+        const done = { ...first, followupQuestion: "언제쯤?", followupAnswer: "오늘 안에 움직여." };
+        return { thread: done, state: state({ left: 2, threads: [done] }) };
+      }
+      return { thread: first, state: state({ left: 2, threads: [first] }), a2ui: surface([piece("tarot", 1)]) };
+    });
+    render(<Host />);
+    askGo({ step: "write", topic: "love" });
+    fireEvent.change(await screen.findByLabelText("질문 입력"), { target: { value: "요즘 연락하는 사람이랑 잘될까?" } });
+    fireEvent.click(screen.getByRole("button", { name: "보내기" }));
+    await screen.findByText("네 일간은 병. 먼저 짧게 말을 걸어 봐.");
+    expect(screen.getByRole("group", { name: "다른 콘텐츠" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /이어 묻기/ }));
+    fireEvent.change(await screen.findByLabelText("질문 입력"), { target: { value: "언제쯤?" } });
+    fireEvent.click(screen.getByRole("button", { name: "보내기" }));
+    expect(await screen.findByText("오늘 안에 움직여.")).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "다른 콘텐츠" })).toBeNull();
+    expect(recordNext).toHaveBeenCalledTimes(1);
+  });
   it.each([
     ["조각 0개", undefined],
     ["모르는 activityId", surface([piece("wallet", 1)])],
