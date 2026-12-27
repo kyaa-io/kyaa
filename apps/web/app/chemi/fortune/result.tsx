@@ -777,6 +777,7 @@ export function FortuneResult({
           title={rest ? grade : `${result.score} · ${grade}`}
           detail={sayLine}
           art={`/chemi/fortune/avatar-${character}-v1.jpg`}
+          ink
         />
       </ShareSheet>
     </article>

@@ -8,7 +8,12 @@ import { useReadingCopy } from "@/features/chemi/i18n/reading-ui";
 /** frame 카드 그림의 빈 칸에 적는 글: 본문 아래 이름표 한 줄, 작은 칸 둘(날짜), 아래 큰 칸 한 줄. */
 export type CardExtras = { label?: string; boxes?: readonly string[]; footer?: string };
 
-export async function renderResultImage(title: string, detail: string, art?: string, reversed = false, frame: boolean | "poster" = false, extras?: CardExtras) {
+/** 하단 잉크색 그라데이션(K-09864c): 카드 높이 60% 에서 투명하게 시작해 70% 부터 잉크색으로 찬다. 글자는 그 위에 흰색으로 얹는다. */
+const INK = "28 28 28";
+const INK_FADE_START = 0.6;
+const INK_FADE_END = 0.7;
+
+export async function renderResultImage(title: string, detail: string, art?: string, reversed = false, frame: boolean | "poster" = false, extras?: CardExtras, ink = false) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1920;
@@ -36,7 +41,7 @@ export async function renderResultImage(title: string, detail: string, art?: str
     const width = image.naturalWidth * scale;
     const height = image.naturalHeight * scale;
     ctx.save();
-    ctx.translate(540, 580);
+    ctx.translate(540, ink ? 640 : 580);
     if (reversed) ctx.rotate(Math.PI);
     ctx.drawImage(image, -width / 2, -height / 2, width, height);
     ctx.restore();
@@ -44,7 +49,14 @@ export async function renderResultImage(title: string, detail: string, art?: str
     }
   }
 
-  ctx.fillStyle = "#1c1c1c";
+  if (ink && !frame) {
+    const fade = ctx.createLinearGradient(0, canvas.height * INK_FADE_START, 0, canvas.height * INK_FADE_END);
+    fade.addColorStop(0, `rgb(${INK} / 0)`);
+    fade.addColorStop(1, `rgb(${INK})`);
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, canvas.height * INK_FADE_START, canvas.width, canvas.height * (1 - INK_FADE_START));
+  }
+  ctx.fillStyle = ink && !frame ? "#fff" : "#1c1c1c";
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
   function wrap(value: string, font: string) {
@@ -79,6 +91,8 @@ export async function renderResultImage(title: string, detail: string, art?: str
     });
   }
 
+  // 잉크색이 다 찬 자리부터 글을 쓴다.
+  if (ink && !frame) top = canvas.height * INK_FADE_END;
   write(title, "bold 70px system-ui", 92, 2);
   if (frame === "poster") top = 1300;
   else if (frame) top = 945;
@@ -117,7 +131,7 @@ export async function renderResultImage(title: string, detail: string, art?: str
   return new File([blob], "kyaa-chemi.png", { type: "image/png" });
 }
 
-export function SaveResultImage({ title = "", detail = "", extras, art, reversed, frame = false, primary = false, prepared: given }: {
+export function SaveResultImage({ title = "", detail = "", extras, art, reversed, frame = false, ink = false, primary = false, prepared: given }: {
   title?: string;
   /** 화면에 이미 그린 카드를 그대로 저장한다(몰아보기). file 이 undefined 면 그리는 중, null 이면 그리기 실패. */
   prepared?: { file: File | null | undefined; retry: () => void };
@@ -128,23 +142,25 @@ export function SaveResultImage({ title = "", detail = "", extras, art, reversed
   reversed?: boolean;
   primary?: boolean;
   frame?: boolean | "poster";
+  /** 하단 잉크색 그라데이션 위에 흰 글자로 그린다(운세 자랑하기 카드). 틀(frame) 카드에는 쓰지 않는다. */
+  ink?: boolean;
 }) {
   const text = useReadingCopy();
   const [prepared, setPrepared] = useState<{ key: string; file: File | null }>();
   const [retry, setRetry] = useState(0);
   const [saving, setSaving] = useState(false);
   const extrasKey = JSON.stringify(extras ?? null);
-  const key = JSON.stringify([title, detail, extrasKey, art, reversed, frame, retry]);
+  const key = JSON.stringify([title, detail, extrasKey, art, reversed, frame, ink, retry]);
   const external = Boolean(given);
   const ready = given ? given.file : prepared?.key === key ? prepared.file : undefined;
   useEffect(() => {
     if (external) return;
     let current = true;
-    renderResultImage(title, detail, art, reversed, frame, (JSON.parse(extrasKey) as CardExtras | null) ?? undefined)
+    renderResultImage(title, detail, art, reversed, frame, (JSON.parse(extrasKey) as CardExtras | null) ?? undefined, ink)
       .then((file) => { if (current) setPrepared({ key, file }); })
       .catch(() => { if (current) setPrepared({ key, file: null }); });
     return () => { current = false; };
-  }, [external, key, title, detail, extrasKey, art, reversed, frame]);
+  }, [external, key, title, detail, extrasKey, art, reversed, frame, ink]);
 
   async function save() {
     const file = ready;
