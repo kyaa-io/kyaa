@@ -85,6 +85,13 @@ export function GoodDayFinder({ character, locale }: { character: string; locale
     setSaved(undefined);
     setError(false);
   }
+  /** 되살린 주소(?goodday=)가 있으면 새로 고쳐도 지금 고른 목적이 남도록 같은 자리에서 값만 바꾼다. 주소를 쌓지 않는다. */
+  function keepPurposeInUrl(next: Purpose) {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("goodday")) return;
+    url.searchParams.set("goodday", next);
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }
   function topupHref(path: string) {
     const back = new URL(window.location.href);
     back.searchParams.set("goodday", purpose);
@@ -118,9 +125,10 @@ export function GoodDayFinder({ character, locale }: { character: string; locale
       <FanHeading as="h2">{t("goodDay")}{standardPrice !== undefined && <> · <MileageAmount value={standardPrice} locale={locale} /></>}</FanHeading>
       <FanTabs
         variant="chip"
+        className={styles.goodDayChips}
         label={t("goodDay")}
         current={purpose}
-        items={purposes.map(([key, label]) => ({ key, label: t(label), immediate: true, onSelect: () => { if (!busy) reset(key); } }))}
+        items={purposes.map(([key, label]) => ({ key, label: t(label), immediate: true, onSelect: () => { if (!busy) { reset(key); keepPurposeInUrl(key); } } }))}
       />
       {error && <p role="alert"><ReadingText id="goodDayFailure" /></p>}
       {saved ? (

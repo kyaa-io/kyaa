@@ -112,13 +112,17 @@
 .picker > button:not([aria-pressed]) {
   justify-self: start;
 }
-.picker > button:last-child:not(:only-child) {
+.picker > button.pickPrimary:not([aria-pressed]) {
   justify-self: stretch;
   margin-top: var(--space-2);
 }
 .partners > button[aria-pressed="true"] {
   border-color: var(--color-accent-line);
   background: var(--color-accent-soft);
+}
+/* 한 문장 안내가 둘째 줄에 몇 글자만 남지 않게 두 줄을 고르게 나눈다(일본어 390 'ださい。'). 일본어 글자 사이 줄바꿈은 전역 규칙(globals.css)이 정한다. */
+.failure p {
+  text-wrap: balance;
 }
 .free {
   justify-self: start;
