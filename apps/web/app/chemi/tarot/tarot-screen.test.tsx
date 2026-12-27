@@ -23,11 +23,11 @@ vi.mock("@/components/fan-ui/reward-celebration", () => ({ celebrateReward: cele
 const calls: { path: string; method: string; body?: string }[] = [];
 let today: { readingId: string; kind: string; date: string }[] = [];
 let reward: Record<string, unknown> = {};
-let spread: { readingId: string | null } = { readingId: null };
+let spread: { readingId: string | null; firstFree?: boolean } = { readingId: null, firstFree: true };
 let listStatus = 200;
 
 beforeEach(() => {
-  spread = { readingId: null };
+  spread = { readingId: null, firstFree: true };
   listStatus = 200;
   login.mockClear();
   auth.authenticated = false;
@@ -111,6 +111,16 @@ it("sends a guest draw without credentials and walks card → talk → result wi
   await waitFor(() => expect(screen.getByRole("heading", { name: "완드 4" })).toBeVisible(), { timeout: 4000 });
   expect(screen.getAllByText("저장 안 됨").length).toBeGreaterThan(0);
   expect(screen.getByText("그림 속 상징")).toBeVisible();
+});
+
+it("offers a new three-card spread today without the first-free tag once an earlier day used it (DOGFOOD-CHEMI-DEV-1227PM #5)", async () => {
+  auth.authenticated = true;
+  today = [{ readingId: "saved", kind: "daily", date: kstDate() }];
+  spread = { readingId: null, firstFree: false };
+  open();
+  const ask = await screen.findByRole("link", { name: /3장으로 물어보기/ });
+  expect(ask).not.toHaveTextContent("첫 1번 무료");
+  expect(screen.queryByText(/아까 본 그대로/)).toBeNull();
 });
 
 it("shows the saved card as a revisit for a member and settles the reward once", async () => {

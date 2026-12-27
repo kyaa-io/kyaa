@@ -364,6 +364,17 @@ img[data-artist-avatar] {
   overflow-wrap: break-word;
 }
 
+/*
+ * Japanese and Chinese have no spaces, so keep-all (set by many screen modules for Korean) left only the emergency
+ * overflow-wrap break, which ignores kinsoku: small kana and closing punctuation landed at the start of a line
+ * (DOGFOOD-CHEMI-DEV-1227PM #6). For these languages break between characters with the strict line-start rules.
+ */
+[data-fan-surface]:is(:lang(ja), :lang(zh)),
+[data-fan-surface]:is(:lang(ja), :lang(zh)) * {
+  word-break: normal;
+  line-break: strict;
+}
+
 [data-fan-surface] :where(h1, h2, h3) {
   text-wrap: balance;
 }

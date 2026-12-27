@@ -1,5 +1,6 @@
 "use client";
 
+import { AskCount, useAskLeft } from "@/features/chemi/ui/result/ask-count";
 import { landscapeSrcSet } from "@/features/chemi/ui/scene-art";
 import { SceneVideo } from "@/features/chemi/ui/scene-video";
 import { showShareReward } from "@/features/chemi/i18n/share-reward";
@@ -121,6 +122,7 @@ export function StarResult({
   const mobileAction = useMobileResultAction();
   const onAsk = useChemiFeatures().ask ? askHandler : undefined;
   const { authenticated, getAccessToken } = useByUsAuth();
+  const askLeft = useAskLeft(reading.readingId, character, Boolean(onAsk));
   const celebratedReading = useRef<string | null>(null);
   const [points, setPoints] = useState(reading.reward?.points ?? 0);
   const [sharing, setSharing] = useState(false);
@@ -226,6 +228,7 @@ export function StarResult({
   const primaryAction = (
     <FanAction variant="primary" fullWidth {...(onAsk ? { onClick: onAsk } : { href: `/chemi?locale=${locale}` })}>
       <ReadingText id={onAsk ? "askFromResult" : "otherFortunes"} />
+      {onAsk ? <AskCount left={askLeft} /> : null}
     </FanAction>
   );
 

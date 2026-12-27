@@ -177,7 +177,8 @@
     "release-notes/2026-12-27-chemi-ask-foreign-answer.json",
     "release-notes/2026-12-27-chemi-banner-dots-narrow-focus.json",
     "release-notes/2026-12-27-chemi-ask-fallback-no-charge.json",
-    "release-notes/2026-12-27-chemi-ask-free-cap.json"
+    "release-notes/2026-12-27-chemi-ask-free-cap.json",
+    "release-notes/2026-12-27-chemi-dogfood-medium-fixes.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

@@ -690,9 +690,11 @@
 }
 
 /* 결과의 친밀 줄: 최애 얼굴 · '창하 · 친밀' · +10(또는 오늘 받음) · 방 보기. 최애 런 결과와 같은 자리. */
-.gain { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-3); }
+.gain { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: var(--space-3); }
 .gain img { flex: none; width: var(--space-10); height: var(--space-10); border-radius: var(--radius-pill); object-fit: cover; }
 .gain > span { display: grid; flex: 0 1 auto; min-width: 0; }
+/* 0점 판처럼 받은 EXP 가 없어 값 칸이 없으면 방 보기 글자가 오른쪽 끝을 맡는다. */
+.gain > span + a { margin-inline-start: auto; }
 .gainValue { margin-inline-start: auto; color: var(--color-accent-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* 단계 표: 숫자표 대신 판 크기 그림(칸 점) + 제한 시간. */

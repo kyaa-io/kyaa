@@ -461,6 +461,43 @@ it("says the record is not saved yet and keeps the retry beside it (DF-GAME-006)
   expect(screen.queryByText(copy.saveFailed)).toBeNull();
 });
 
+it("shows no reward line value for a 0-point game the server paid nothing for (DOGFOOD-CHEMI-DEV-1227PM #3)", async () => {
+  vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 10, 22, 14));
+  Object.defineProperty(HTMLDialogElement.prototype, "showModal", {
+    configurable: true, value(this: HTMLDialogElement) { this.open = true; },
+  });
+  const finished: Record<string, unknown>[] = [];
+  vi.stubGlobal("fetch", async (_path: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    if (body.action === "lobby") return Response.json({ sound: false, freeRemaining: 3, extraRemaining: 3, ranking: [] });
+    if (body.action === "start") return Response.json({ playId: "local-round", seed: 12, game: "match" });
+    if (body.action === "finish") {
+      finished.push(body);
+      return Response.json({ score: body.score, exp: 0, excitement: 4 });
+    }
+    throw Error(body.action);
+  });
+  let frame: FrameRequestCallback | undefined;
+  let now = 1000;
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { frame = callback; return 1; });
+  vi.stubGlobal("cancelAnimationFrame", () => { frame = undefined; });
+  const advance = (ticks: number) => { now += ((ticks + 0.01) * 1000) / FPS; act(() => frame?.(now)); };
+  render(<MatchScreen copy={copy} locale="ko" photos={photos} share={null} />);
+  await waitFor(() => expect(screen.getByRole("button", { name: copy.start })).toBeEnabled());
+  fireEvent.click(screen.getByRole("button", { name: copy.start }));
+  await screen.findByRole("button", { name: copy.pause });
+  // 아무 카드도 누르지 않고 첫 라운드 시간(30초)을 다 쓴다.
+  for (let i = 0; i < 40; i++) advance(FPS);
+  await screen.findByText(copy.zeroScore);
+  await waitFor(() => expect(finished).toHaveLength(1));
+  expect(finished[0].score).toBe(0);
+  expect(await screen.findByText(copy.care.replace("{name}", copy.changha))).toBeInTheDocument();
+  expect(screen.getByText(copy.excitement + " +4")).toBeInTheDocument();
+  expect(screen.queryByText(copy.received)).toBeNull();
+  expect(screen.queryByText("+0")).toBeNull();
+});
+
 it("does not count the preview until the round's photos have arrived (DF-GAME-002)", async () => {
   images.hold = true;
   vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 10, 23, 3));

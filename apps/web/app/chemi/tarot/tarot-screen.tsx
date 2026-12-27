@@ -85,7 +85,8 @@ export function TarotScreen({
   const [offline, setOffline] = useState(false);
   const [drawAttempt, setDrawAttempt] = useState(0);
   // 세 장 배열을 이미 봤는지(첫 1번 무료). 모르는 동안에는 입구를 그리지 않는다.
-  const [spreadUsed, setSpreadUsed] = useState<boolean | null>(null);
+  // 오늘 본 세 장이 있는지(used)·세 장을 한 번도 안 뽑아 첫 1번이 무료인지(free). 서버가 한국 날짜 오늘로 판단한다.
+  const [spread, setSpread] = useState<{ used: boolean; free: boolean } | null>(null);
   const member = authenticated;
   const shown = member ? (draw ?? today) : draw;
   const meaning = useTarotMeaning(shown?.card ?? null, locale);
@@ -113,8 +114,8 @@ export function TarotScreen({
     void (async () => {
       const response = await fetch("/api/chemi/tarot/spread", { headers: await authorize.current(), signal: controller.signal });
       if (!response.ok) return;
-      const body = (await response.json()) as { readingId?: string | null };
-      if (!controller.signal.aborted) setSpreadUsed(Boolean(body.readingId));
+      const body = (await response.json()) as { readingId?: string | null; firstFree?: boolean };
+      if (!controller.signal.aborted) setSpread({ used: Boolean(body.readingId), free: body.firstFree === true });
     })().catch(() => {});
     return () => controller.abort();
   }, [ready, authenticated]);
@@ -414,7 +415,7 @@ export function TarotScreen({
           onAdvance={advance}
           onResult={step === "enter" ? () => go("result") : openResult}
           onRetry={() => (step === "lock" ? setDrawAttempt((value) => value + 1) : meaning.retry())}
-          spread={spreadUsed === null ? undefined : { href: `/chemi/tarot/spread?locale=${locale}&c=${character}`, used: spreadUsed }}
+          spread={spread === null ? undefined : { href: `/chemi/tarot/spread?locale=${locale}&c=${character}`, ...spread }}
         />
       )}
     </div>

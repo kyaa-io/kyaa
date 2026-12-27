@@ -1,5 +1,6 @@
 "use client";
 
+import { AskCount, useAskLeft } from "@/features/chemi/ui/result/ask-count";
 import { directionParticle } from "@/features/chemi/domain/korean-particle";
 
 /**
@@ -238,6 +239,7 @@ const levelWidth = { 많이: 92, 보통: 56, 조금: 28 } as const;
 export function SajuResult({
   locale,
   character,
+  readingId,
   view,
   chart,
   at,
@@ -257,6 +259,8 @@ export function SajuResult({
 }: {
   locale: AppLocale;
   character: SajuCharacterId;
+  /** 저장된 내 풀이 id: 주 버튼 옆 남은 질문 수를 읽는다. */
+  readingId: string;
   view: ResultView;
   chart: Chart;
   at: number;
@@ -278,6 +282,7 @@ export function SajuResult({
   const uiText = useReadingCopy();
   const mobileAction = useMobileResultAction();
   const onAsk = useChemiFeatures().ask ? askHandler : undefined;
+  const askLeft = useAskLeft(readingId, character, Boolean(onAsk) && view !== "pair");
   const [shareOpen, setShareOpen] = useState(false);
   const tx = useSajuTx();
   const name = creatorName(character, locale);
@@ -433,6 +438,7 @@ export function SajuResult({
   const primaryAction = (
     <FanAction variant="primary" fullWidth {...(view === "pair" ? { disabled: sharing, onClick: () => onShare(defaultShareVia()) } : onAsk ? { onClick: onAsk } : { href: `/chemi?locale=${locale}` })}>
       <ReadingText id={view === "pair" ? "shareFriend" : onAsk ? "askFromResult" : "otherFortunes"} />
+      {view !== "pair" && onAsk ? <AskCount left={askLeft} /> : null}
     </FanAction>
   );
 

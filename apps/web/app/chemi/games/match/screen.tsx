@@ -1255,7 +1255,10 @@ function Session({
                       <FanText role="meta">{copy.excitement} +{result.excitement}</FanText>
                     )}
                   </span>
-                  <FanText role="item" className={styles.gainValue}>{result.exp > 0 ? `+${result.exp.toLocaleString(locale)}` : copy.received}</FanText>
+                  {/* 0점 판은 EXP 를 주지 않는다(exp 0) — 이미 받은 날의 '오늘 받음'과 구분해 아무것도 적지 않는다. */}
+                  {(result.exp > 0 || view.score > 0) && (
+                    <FanText role="item" className={styles.gainValue}>{result.exp > 0 ? `+${result.exp.toLocaleString(locale)}` : copy.received}</FanText>
+                  )}
                   <FanSectionLink href={`/chemi?tab=growth&locale=${locale}&character=${character}`}>{fill(copy.roomOf, { name: copy[character] })}</FanSectionLink>
                 </div>
               )}

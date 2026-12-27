@@ -16,6 +16,7 @@ import { useReadingCopy } from "@/features/chemi/i18n/reading-ui";
 import { ReadingText } from "@/features/chemi/i18n/reading-ui";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
+import { AskCount, useAskLeft } from "@/features/chemi/ui/result/ask-count";
 import { ChevronDown, ChevronLeft, CircleAlert, ChevronRight, LockKeyhole } from "@/components/fan-ui/fan-icons";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { FanDisclosure } from "@/components/fan-ui/fan-collapsible";
@@ -165,7 +166,6 @@ export function FortuneResult({
     setQuestionField(null);
     onFieldAsk(topics[field], question, Boolean(contextValue), contextValue ? contextLabels[contextValue][locale] : undefined);
   }
-  const [askLeft, setAskLeft] = useState<number | null>(null);
   const name = creatorName(character, locale);
   useEffect(() => {
     const controller = new AbortController();
@@ -244,28 +244,13 @@ export function FortuneResult({
     return () => controller.abort();
   }, [ready, authenticated, user?.id, getAccessToken, from, attempt, locale, initial, character, pending]);
 
-  // 주 버튼 옆 남은 질문 수(시트 04-3 · 10). 질문하기를 열 수 있는 내 결과에서만 읽는다.
   const readingId = reading?.readingId;
   // 대화에서 고른 이야기(분야·행운)가 있으면 결과가 뜬 뒤 그 칸으로 내려간다. 칸은 모두 펼쳐져 있다.
   useEffect(() => {
     if (status !== "result" || !focus) return;
     document.getElementById(`fortune-${focus}`)?.scrollIntoView?.({ block: "center" });
   }, [status, focus]);
-  const askable = Boolean(onAsk);
-  useEffect(() => {
-    if (!askable || !readingId || !authenticated) return;
-    const controller = new AbortController();
-    void (async () => {
-      const response = await fetch(`/api/chemi/ask?r=${encodeURIComponent(readingId)}&c=${character}`, {
-        headers: { Authorization: `Bearer ${await getAccessToken()}` },
-        signal: controller.signal,
-      });
-      if (!response.ok) return;
-      const { left } = (await response.json()) as { left?: unknown };
-      if (!controller.signal.aborted && typeof left === "number") setAskLeft(left);
-    })().catch(() => {});
-    return () => controller.abort();
-  }, [askable, readingId, authenticated, character, getAccessToken]);
+  const askLeft = useAskLeft(readingId, character, Boolean(onAsk));
 
   /** 자랑하기 판에서 고른 수단으로 보낸다. 끝난 공유만 보상 확인을 하고, 취소·실패는 성공으로 보이지 않는다. */
   async function share(via: ShareVia) {
@@ -490,7 +475,7 @@ export function FortuneResult({
       {...(onAsk ? { onClick: onAsk } : { href: `/chemi?locale=${locale}` })}
     >
       <ReadingText id={onAsk ? "askFromResult" : "otherFortunes"} />
-      {onAsk && askLeft !== null ? <FanText role="meta" className={styles.askCount}>{uiText("askCount", { count: askLeft })}</FanText> : null}
+      {onAsk ? <AskCount left={askLeft} /> : null}
     </FanAction>
   );
 

@@ -499,16 +499,6 @@
 .go {
   color: var(--color-accent-ink);
 }
-/* 주 버튼 안 남은 질문 수 배지(04-3 · 10). */
-.askCount {
-  display: inline-flex;
-  align-items: center;
-  margin-inline-start: var(--space-2);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-accent-ink);
-}
 /* 자랑하기 판 미리 보기: 최애 얼굴 + 점수·등급 + 최애 한마디(04-3 · 14). */
 .shareCard {
   display: grid;

@@ -700,6 +700,7 @@ export function SajuFlow({
         <SajuResult
           locale={locale}
           character={character}
+          readingId={reading.readingId}
           view={view === "pair" && !activePair ? "first" : view}
           chart={reading.result}
           at={now}
