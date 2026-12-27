@@ -32,7 +32,8 @@
   .filterBar:lang(vi) { gap: var(--space-1); }
   .filterBar:lang(vi) > .chip { padding-inline: var(--space-1); }
 }
-.controls .chip::after { content: ""; position: absolute; inset: calc(-1 * var(--space-1)) 0; }
+/* ::after is measured inside the border, so it reaches out by (100% - 44) / 2 to make exactly the 44px touch area. */
+.controls .chip::after { content: ""; position: absolute; inset-block: calc((100% - var(--min-target)) / 2); inset-inline: 0; }
 /* Approved contract (DESIGN.md, 2026-11-06): from 1024px the page-kind filters are underline tabs. */
 @media (min-width: 1024px) {
   .filterBar > .chip { height: 44px; min-height: 44px; padding-inline: var(--space-3); border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; }

@@ -60,7 +60,7 @@ export function UsFanmeetingsPage({ locale }: { locale: FanLocale }) {
           ariaLabel={locale === "ko" ? "Switch to English" : "한국어로 보기"} /* hangul-ok: 한국어 전환 버튼 이름은 한국어로 적는다 */
         />
       </FocusFlowHeader>
-      <main className={styles.main} id="fanmeeting-main" tabIndex={-1}>
+      <main className={styles.main} id="fanmeeting-main" tabIndex={-1} data-display-art>
         <section className={styles.hero} aria-labelledby="fanmeeting-title">
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}>

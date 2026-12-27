@@ -7,6 +7,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
 import { FanAction } from "@/components/fan-ui/fan-action";
+import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { useFanpageResource } from "@/features/fanpage/ui/use-fanpage-resource";
 import { ContentActions, ContentTranslation } from "@/features/content-safety/ui/content-actions";
 import { liveSubmissionsPageSchema, liveSubmissionInputSchema, mutationSchema, ownedLiveSubmissionSchema } from "@/features/schedules/domain/participation";
@@ -33,9 +34,8 @@ function Submissions({ slug, celebritySlug, locale, browseFirst = false }: { slu
   const open = data?.settings.accepting && !closed;
   const items = data?.items ?? [];
   const existing = data?.mine.some(item => item.kind === kind);
-  const FeedHeading = browseFirst ? "h2" : "h3";
   const feed = <>
-      <FeedHeading>{c.all}</FeedHeading>{items.length ? <ul className={styles.list}>{items.map(item => <li key={item.id} className={styles.row}><div className={songStyles.proposalHeader}><div className={songStyles.proposalIdentity}><strong>{item.nickname}</strong><span className={styles.badge}>{c[item.kind]}</span><span className={styles.badge}>{item.status === "selected" ? c.selected : c.submitted}</span></div>
+      <FanHeading as={browseFirst ? "h2" : "h3"}>{c.all}</FanHeading>{items.length ? <ul className={styles.list}>{items.map(item => <li key={item.id} className={styles.row}><div className={songStyles.proposalHeader}><div className={songStyles.proposalIdentity}><strong>{item.nickname}</strong><span className={styles.badge}>{c[item.kind]}</span><span className={styles.badge}>{item.status === "selected" ? c.selected : c.submitted}</span></div>
         <ContentActions targetType="live_submission" targetId={item.id} locale={locale} canBlock={!item.isOwner} onChanged={resource.retry} /></div>
         {item.song ? <SongCard song={item.song} locale={locale} /> : <ContentTranslation sourceText={item.body} targetType="live_submission" targetId={item.id} sourceRevision={item.revision} locale={locale}><p>{item.body}</p></ContentTranslation>}
       </li>)}</ul> : <p>{c.empty}</p>}
@@ -57,7 +57,7 @@ function Submissions({ slug, celebritySlug, locale, browseFirst = false }: { slu
         {existing ? <p>{c.mine} · {c.pending}</p> : <>{kind === "song" ? <SongEditor slug={slug} locale={locale} value={song} onChange={setSong} /> : <label>{c[kind]}<textarea rows={3} required maxLength={1000} value={body} onChange={event => setBody(event.target.value)} /></label>}<p id={`public-notice-${slug}`} className={styles.meta}>{c.publicNotice}</p><FanAction type="submit" ariaDescribedBy={`public-notice-${slug}`} disabled={action.busy || (kind === "song" ? !song?.title.trim() || !song?.artist.trim() : !body.trim())}>{c.submit}</FanAction></>}
       </fieldset></form>}
       <ActionFeedback locale={locale} error={action.error} saved={saved} />
-      {data.mine.length > 0 && <><h3>{c.mine}</h3><ul className={styles.list}>{data.mine.map(item => <li key={item.id} className={styles.row}><span className={styles.badge}>{item.status === "selected" ? c.selected : item.status === "hidden" ? c.hidden : c.pending}</span>{item.song ? <SongCard song={item.song} locale={locale} /> : item.body && <p>{item.body}</p>}<FanAction disabled={action.busy} onClick={async () => {
+      {data.mine.length > 0 && <><FanHeading as="h3">{c.mine}</FanHeading><ul className={styles.list}>{data.mine.map(item => <li key={item.id} className={styles.row}><span className={styles.badge}>{item.status === "selected" ? c.selected : item.status === "hidden" ? c.hidden : c.pending}</span>{item.song ? <SongCard song={item.song} locale={locale} /> : item.body && <p>{item.body}</p>}<FanAction disabled={action.busy} onClick={async () => {
         const result = await action.run(`/api/live-submissions/${item.id}?contract=songs-v1`, "DELETE", null, value => z.object({ id: z.string().uuid(), deleted: z.literal(true), replayed: z.boolean() }).parse(value));
         if (result) { setSaved(false); resource.retry(); }
       }}>{c.delete}</FanAction></li>)}</ul></>}

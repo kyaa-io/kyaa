@@ -44,7 +44,7 @@
 .actionTable thead th { color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
 .actionTable tbody th { min-width: 190px; }
 .actionTable tbody th strong, .actionTable tbody th span { display: block; }
-.actionTable tbody th span { margin-top: var(--space-1); color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: var(--fan-item-title-weight); }
+.actionTable tbody th span { margin-top: var(--space-1); color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fan-metadata-size); font-weight: var(--fan-item-title-weight); }
 .actionTable code { font-weight: 800; }
 .countCell { font-weight: 800; font-variant-numeric: tabular-nums; }
 .status { display: inline-flex; min-height: 28px; align-items: center; padding: 4px 9px; border-radius: var(--radius-pill); background: var(--soft); color: var(--muted); font-size: 11px; font-weight: var(--fan-item-title-weight); }
@@ -60,7 +60,7 @@
 .actionCode { color: var(--muted); font-size: 11px; font-weight: 800; }
 .evidenceHeader h3 { margin: 0; font-size: 18px; }
 .tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.tags li { padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: var(--soft); color: var(--muted); font-size: 10px; font-weight: 800; }
+.tags li { padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: var(--soft); color: var(--muted); font-size: var(--fan-metadata-size); font-weight: 800; }
 .evidenceDetails { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-6); margin: var(--space-5) 0 0; }
 .evidenceDetails div { min-width: 0; }
 .evidenceDetails dt { margin-bottom: var(--space-1); color: var(--muted); font-size: 10px; font-weight: var(--fan-item-title-weight); }
@@ -86,7 +86,9 @@
 .directory div { display: grid; gap: var(--space-1); }
 .directory strong { font-size: var(--fan-metadata-size); }
 .directory div span { color: var(--muted); font-size: 11px; }
-.directory a { min-width: 0; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.6; }
+.directory a { position: relative; min-width: 0; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.6; }
+/* 주소 링크는 보이는 크기 그대로 두고 누르는 영역만 위아래로 넓혀 44(--min-target)를 채운다. 행 위아래 여백 18 안에 든다. */
+.directory a::after { content: ""; position: absolute; inset-block: calc((100% - var(--min-target)) / 2); inset-inline: 0; }
 
 .snapshotDetails { display: grid; margin: 0; border-top: 1px solid var(--line); }
 .snapshotDetails div { display: grid; grid-template-columns: minmax(160px, .5fr) minmax(0, 1.5fr); gap: var(--space-6); padding: var(--space-4) 0; border-bottom: 1px solid var(--line); }

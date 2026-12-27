@@ -6,9 +6,10 @@
 
 .homeLink {
   display: inline-flex;
-  min-height: 44px;
+  min-width: var(--min-target);
+  min-height: var(--min-target);
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   color: var(--color-ink);
   font-size: 14px;
   font-weight: var(--fan-item-title-weight);

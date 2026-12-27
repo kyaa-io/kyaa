@@ -3,6 +3,18 @@
   font-size: 16px;
 }
 
+/* The support address is a paragraph of its own: it keeps its text size and grows only its touch area to 44 (12/27 spec audit). The paragraph gap (12) is wider than the reach, so it covers no other text. */
+.page article p > a[href^="mailto:"]:only-child {
+  position: relative;
+}
+
+.page article p > a[href^="mailto:"]:only-child::after {
+  position: absolute;
+  inset-block: calc((100% - var(--min-target)) / 2);
+  inset-inline: 0;
+  content: "";
+}
+
 @media (min-width: 48rem) {
   .page article {
     gap: var(--space-12);

@@ -31,7 +31,21 @@ jobs:
     # Recent successful release jobs: p95 804s; ceil(804 * 1.5 / 60) = 21.
     timeout-minutes: 21
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # 12/27: the checkout of a release/production push hung until the 21-minute job limit and GitHub reported the run as cancelled,
+      # which held the production promotion for 40 minutes. Same two-attempt shape as fan-design-system.yml: each try gets 5 minutes.
+      - name: Check out repository (attempt 1)
+        id: checkout1
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Reset the workspace before retrying the checkout
+        if: steps.checkout1.outcome != 'success'
+        shell: bash
+        run: find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+      - name: Check out repository (attempt 2)
+        if: steps.checkout1.outcome != 'success'
+        timeout-minutes: 5
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
@@ -113,6 +127,9 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_PRIVY_APP_ID: cs-build-check
+          # Next's TypeScript phase ran out of the default ~4 GB heap on the 2026-12-27 daily run (a full check after the typecheck cache missed).
+          # Dockerfile.aws builds the same app with 6144 on the same 7 GB runner class, so this leaves about 1 GB for the OS.
+          NODE_OPTIONS: --max-old-space-size=6144
       - name: Save the typecheck build info of this ordinary build
         if: ${{ !(github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release/production') && github.repository == 'kyaa-io/kyaa') }}
         continue-on-error: true

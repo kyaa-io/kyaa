@@ -312,8 +312,8 @@
 .section h2,
 .fanCode h2 {
   margin: 0 0 var(--space-3);
-  font-size: 24px;
-  font-weight: 800;
+  font-size: var(--fan-section-size);
+  font-weight: var(--fan-section-weight);
   line-height: var(--fan-heading-leading);
   letter-spacing: -0.03em;
 }
@@ -345,6 +345,9 @@
   font-size: var(--fan-metadata-size);
   font-weight: var(--fan-body-weight);
 }
+/* 방송 채널 링크는 보이는 크기 그대로 두고 누르는 영역만 위아래로 넓혀 44(--min-target)를 채운다. */
+.section > a[href]:not([class]) { position: relative; }
+.section > a[href]:not([class])::after { content: ""; position: absolute; inset-block: calc((100% - var(--min-target)) / 2); inset-inline: 0; }
 .section .participationNote { margin-top:var(--space-4); color:var(--color-muted); font-size:var(--fan-metadata-size); line-height:1.6; }
 .section .prizeName { margin-bottom:var(--space-2); color:var(--color-ink); font-size:18px; font-weight:var(--fan-item-title-weight); }
 
@@ -408,7 +411,6 @@
 
 .fanCode h2 {
   margin-bottom: var(--space-1);
-  font-size: 20px;
 }
 .fanCode[data-return-focus="true"] {
   border-color: var(--color-ink);
@@ -842,9 +844,6 @@
   }
   .section + .section {
     padding-top: 28px;
-  }
-  .section h2 {
-    font-size: 20px;
   }
   .journey {
     grid-template-columns: 1fr;

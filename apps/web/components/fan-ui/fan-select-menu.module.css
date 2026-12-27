@@ -20,7 +20,8 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.pill::after { position: absolute; inset: -4px 0; content: ""; }
+/* ::after 는 테두리 안쪽(34)에서 재므로 (100% - 44) / 2 만큼 위아래로 나가 누르는 영역이 정확히 44다. */
+.pill::after { position: absolute; inset-block: calc((100% - var(--min-target)) / 2); inset-inline: 0; content: ""; }
 .pill[data-active] { border-color: var(--color-accent-line); background: var(--color-accent-soft); color: var(--color-accent-ink); }
 .pill[data-popup-open] .chevron { transform: rotate(180deg); }
 .pill:disabled { opacity: var(--fan-disabled-opacity); cursor: not-allowed; }

@@ -12,7 +12,6 @@ import { Minus, Plus } from "@/components/fan-ui/fan-icons";
 import { FanTag } from "@/components/fan-ui/fan-tag";
 import { FanText } from "@/components/fan-ui/fan-text";
 import row from "./ranking-rows.module.css";
-import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import type { AppLocale } from "@/i18n/locales";
 import { homeCreatorRankingSchema, homeFanRankingSchema, type HomeRankingPeriod } from "../domain/types";
@@ -70,13 +69,13 @@ export function RankingBoard({ locale, scope = "home-ranking", heading, includeN
     </div>
     <div className={styles.columns}>
     <section className={styles.column} data-column="fans" data-active={tab === "fans"} aria-labelledby={`${scope}-fans`}>
-      <FanHeading as="h3" id={`${scope}-fans`}>{rankingsText(locale, "rkHomeFans")}</FanHeading>
+      <FanText as="h3" role="item" id={`${scope}-fans`}>{rankingsText(locale, "rkHomeFans")}</FanText>
       {fanSeed
         ? <Suspense fallback={<FanPending locale={locale} period={period} />}><SeededFanPanel fanSeed={fanSeed} locale={locale} guest={guest} scope={scope} period={period} signInCookie={signInCookie} /></Suspense>
         : <FanPanel locale={locale} guest={guest} scope={scope} period={period} seed={null} signInCookie={signInCookie} />}
     </section>
     <section className={styles.column} data-column="creators" data-active={tab === "creators"} aria-labelledby={`${scope}-creators`}>
-      <FanHeading as="h3" id={`${scope}-creators`}>{rankingsText(locale, "rkCreatorTabShort")}</FanHeading>
+      <FanText as="h3" role="item" id={`${scope}-creators`}>{rankingsText(locale, "rkCreatorTabShort")}</FanText>
       <CreatorPanel includeNewCreators={includeNewCreators} locale={locale} guest={guest} scope={scope} period={period} />
     </section>
   </div></>;

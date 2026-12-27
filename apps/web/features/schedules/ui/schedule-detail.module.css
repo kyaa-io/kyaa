@@ -19,6 +19,9 @@
 .sourceText > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .sourceText > * + *::before { content: "·"; margin-right: var(--space-2); }
 .brand { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-ink); text-decoration: none; }
+/* 브랜드 링크는 보이는 크기 그대로 두고 누르는 영역만 위아래로 넓혀 44(--min-target)를 채운다. 줄 높이 44 안에 든다. */
+a.brand { position: relative; }
+a.brand::after { content: ""; position: absolute; inset-block: calc((100% - var(--min-target)) / 2); inset-inline: 0; }
 .share { margin-left: auto; }
 
 .when { display: flex; align-items: center; gap: var(--space-3); }

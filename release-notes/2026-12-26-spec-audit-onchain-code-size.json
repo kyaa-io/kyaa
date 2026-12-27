@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "온체인 공개 화면 행동 표에서 행동 이름 아래 작게 보이던 영문 코드가 다른 글자와 같은 13px로 보여요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/pages/onchain",
+  "images": [
+    "release-notes/images/shared-parts-onchain-1440.png"
+  ]
+}

@@ -38,7 +38,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Check out repository
+      # 12/27: actions/checkout's `git fetch --depth=1` hung for 30 minutes (GitHub side) and the whole job timed out. The same
+      # attempt/continue-on-error shape as the Foundry install in backend-security.yml: each try gets 5 minutes, the second try is the final one.
+      - name: Check out repository (attempt 1)
+        id: checkout1
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Reset the workspace before retrying the checkout
+        if: steps.checkout1.outcome != 'success'
+        shell: bash
+        run: find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+      - name: Check out repository (attempt 2)
+        if: steps.checkout1.outcome != 'success'
+        timeout-minutes: 5
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Use Node.js 24
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0

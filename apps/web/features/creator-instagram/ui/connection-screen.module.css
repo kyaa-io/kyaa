@@ -28,7 +28,7 @@
 .description { margin-top: var(--space-5) !important; }
 .featureList { display: grid; gap: var(--space-6); margin-top: var(--space-8); }
 .feature { display: flex; align-items: flex-start; gap: var(--space-4); }
-.feature > svg { color: var(--color-accent); flex-shrink: 0; margin-top: 2px; }
+.feature > svg { color: var(--color-accent); flex-shrink: 0; }
 .feature p { margin-top: 6px; }
 .permissionCard { padding: var(--space-6); border: 1px solid var(--color-line-subtle); border-radius: 20px; background: var(--color-soft); }
 .permissionCard > h2 { margin-bottom: var(--space-5); }
@@ -69,7 +69,6 @@
   .headerInner { padding: 0 var(--space-12); gap: var(--space-5); }
   .myAccount:has(img) span { display: inline; }
   .main { padding-top: 56px; padding-bottom: 72px; }
-  .main h1 { font-size: 36px; font-weight: var(--fan-item-title-weight); }
   .intro { max-width: 1160px; }
   .management { max-width: 1080px; }
   .narrow { max-width: 600px; }

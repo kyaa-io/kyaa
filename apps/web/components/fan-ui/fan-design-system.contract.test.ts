@@ -143,9 +143,30 @@ describe("gate A–E decisions (2026-11-09 15:52)", () => {
       const source = css(file);
       expect(source).toContain("min-height: var(--fan-chip-height)");
       expect(source).toContain("var(--radius-pill)");
-      expect(source).toContain("inset: -4px 0");
+      // ::after 는 테두리 안쪽(34)에서 재므로 -4px 은 42 에 그친다. 정확히 44 가 되는 calc 만 받는다.
+      expect(source).toMatch(/::after \{ position: absolute; inset-block: calc\(\(100% - var\(--min-target\)\) \/ 2\); inset-inline: 0;/);
+      expect(source).not.toContain("inset: -4px 0");
     }
     expect(css("features/groups/ui/groups.module.css")).toMatch(/\.chip \{ position:relative;[^}]*min-height:var\(--fan-chip-height\)/);
+  });
+  it("widens the press area to exactly 44 with the calc pattern in every file of the 12/26 touch-target fix", () => {
+    // 테두리가 있으면 -4px 은 42 에 그친다. 이 파일들은 고정 px 대신 (100% - 44) / 2 만 쓴다.
+    for (const file of [
+      "components/fan-ui/fan-select-menu.module.css",
+      "components/fan-ui/fan-tabs.module.css",
+      "components/fan-ui/creator-roles.module.css",
+      "components/onchain/onchain-public-page.module.css",
+      "features/benefit/ui/creator-raffles-screen.module.css",
+      "features/bias/ui/promotion-page.module.css",
+      "features/fan-posts/ui/post-detail.module.css",
+      "features/groups/ui/duo-lucky.module.css",
+      "features/groups/ui/group-directory.module.css",
+    ]) {
+      // 세그먼트 탭(-7px, 테두리 안 30 → 정확히 44)은 케미 화면이 쓰는 부품이라 이번 고침 범위 밖이다.
+      const source = css(file).replace(/\s+/g, "").replace(".segment.tab::after{position:absolute;inset:-7px0;content:\"\";}", "");
+      expect(source, file).toContain("inset-block:calc((100%-var(--min-target))/2)");
+      expect(source, file).not.toMatch(/inset:-\d+px0[;}]/);
+    }
   });
   it("sets FanHeading by level: h1 26/800 and sections 18/700, no responsive size", () => {
     expect(heading).toMatch(/\.heading\.page \{ font-size: var\(--fan-h1-size\); font-weight: var\(--fan-heading-weight\); \}/);

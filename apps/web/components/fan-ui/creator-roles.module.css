@@ -43,7 +43,8 @@
   color: var(--color-accent-ink);
 }
 
-.filters button::after { position: absolute; inset: -4px 0; content: ""; }
+/* 보이는 높이 36, 누르는 영역 44. ::after 는 테두리 안쪽에서 재므로 (100% - 44) / 2 만큼 위아래로 나간다(바깥 여백 6 안). */
+.filters button::after { position: absolute; inset-block: calc((100% - var(--min-target)) / 2); inset-inline: 0; content: ""; }
 .filters button:disabled { cursor: wait; opacity: .5; }
 
 .filters button:active:not(:disabled) { transform: scale(0.97); }

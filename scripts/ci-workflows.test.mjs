@@ -211,6 +211,49 @@ test('UI check requires every group and preserves evidence on producing runners'
   }
 });
 
+test('UI check retries a hung checkout once with a short step limit and keeps the job limit', () => {
+  const job = fan.jobs['ui-contracts'];
+  assert.equal(job['timeout-minutes'], 30);
+  const checkouts = job.steps.filter(step => step.uses?.startsWith('actions/checkout@'));
+  assert.equal(checkouts.length, 2);
+  const [first, second] = checkouts;
+  assert.equal(first.id, 'checkout1');
+  assert.equal(first['timeout-minutes'], 5);
+  assert.equal(first['continue-on-error'], true);
+  assert.equal(first.if, undefined);
+  assert.equal(second['timeout-minutes'], 5);
+  assert.equal(second['continue-on-error'], undefined, 'the second attempt is final and must fail the job');
+  assert.equal(second.if, "steps.checkout1.outcome != 'success'");
+  assert.equal(second.uses, first.uses);
+  const reset = job.steps.find(step => step.name === 'Reset the workspace before retrying the checkout');
+  assert.equal(reset.if, second.if);
+  const order = [first, reset, second].map(step => job.steps.indexOf(step));
+  assert.deepEqual(order, [0, 1, 2], 'both checkouts come before any setup or test step');
+});
+
+test('CS inquiry check retries a hung checkout once and push runs are never cancelled by another run', () => {
+  const cs = load(readFileSync('.github/workflows/cs-inquiries.yml', 'utf8'));
+  const job = cs.jobs['cs-inquiries'];
+  assert.equal(job['timeout-minutes'], 21, 'job limit stays; the checkout limit must be well inside it');
+  const checkouts = job.steps.filter(step => step.uses?.startsWith('actions/checkout@'));
+  assert.equal(checkouts.length, 2);
+  const [first, second] = checkouts;
+  assert.equal(first.id, 'checkout1');
+  assert.equal(first['timeout-minutes'], 5);
+  assert.equal(first['continue-on-error'], true);
+  assert.equal(first.if, undefined);
+  assert.equal(second['timeout-minutes'], 5);
+  assert.equal(second['continue-on-error'], undefined, 'the second attempt is final and must fail the job');
+  assert.equal(second.if, "steps.checkout1.outcome != 'success'");
+  assert.equal(second.uses, first.uses);
+  const reset = job.steps.find(step => step.name === 'Reset the workspace before retrying the checkout');
+  assert.equal(reset.if, second.if);
+  assert.deepEqual([first, reset, second].map(step => job.steps.indexOf(step)), [0, 1, 2], 'both checkouts come before any setup or test step');
+  // 12/28: a release/production push run showed "cancelled" only because its checkout hung to the job limit. Only pull_request runs may cancel, and a push run's group is unique.
+  assert.equal(job.concurrency['cancel-in-progress'], "${{ github.event_name == 'pull_request' }}");
+  assert.match(job.concurrency.group, /github\.event_name == 'pull_request' && github\.event\.pull_request\.number \|\| github\.run_id/);
+});
+
 test('only obsolete PR validation workflows cancel; manual full checks remain available', () => {
   for (const workflow of [backend, fan]) {
     assert.equal(workflow.concurrency['cancel-in-progress'], "${{ github.event_name == 'pull_request' }}");

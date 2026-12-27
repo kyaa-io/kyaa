@@ -87,7 +87,7 @@ export function ByusDayScreen({ staff = false }: { staff?: boolean } = {}) {
       </nav>
     </header>
     <aside className={styles.deadline} aria-label={t.deadlineLabel}><span>{t.deadlineLabel}</span><strong>{t.deadline}</strong></aside>
-    <main className={styles.canvas}>
+    <main className={styles.canvas} data-display-art>
       <section className={styles.invitation} aria-labelledby="event-title">
         <div className={styles.invitationTop}><p className={styles.eyebrow}>{t.invitation}</p></div>
         <h1 id="event-title" className={styles.title}>kyaa wave</h1>
@@ -125,7 +125,7 @@ export function ByusDayScreen({ staff = false }: { staff?: boolean } = {}) {
           </div>
           <p className={styles.scheduleNote}>{t.scheduleNote}</p>
         </section>
-        <section className={styles.venue} aria-labelledby="venue-title"><MapPin size={22} aria-hidden="true" /><div>
+        <section className={styles.venue} aria-labelledby="venue-title"><MapPin size={20} aria-hidden="true" /><div>
           <h2 id="venue-title">{t.venue}</h2><p className={styles.venueName}>Dragon Hill Lodge <span>(DHL)</span></p><p>{t.location}</p>
           <div className={styles.accessNotes}><p><strong>{t.parkingTitle}</strong></p><p>{t.parkingDescription}</p></div>
           <p className={styles.venueNote}>{t.venueNote}</p>

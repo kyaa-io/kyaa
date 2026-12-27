@@ -117,7 +117,7 @@
   .filters { display:block; margin-bottom:var(--space-3); padding:0; border:0; border-radius:0; background:transparent; }
   .filterHeading,.filterCount { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
   .filterScroller { gap:6px; padding:4px 2px 8px; }
-  .filterChip { gap:6px; padding-inline:var(--space-3); border-color:var(--color-line); font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); }
+  .filterChip { padding-inline:var(--space-3); border-color:var(--color-line); font-size:var(--fan-metadata-size); font-weight:var(--fan-item-title-weight); }
   .filterChip[data-selected="true"] { border-color:var(--color-accent); background:var(--color-accent-soft); color:var(--color-accent-ink); }
   .calendar { padding-top:var(--space-2); border:0; box-shadow:none; }
   .mobileCalendar { margin-bottom:0; }
@@ -183,7 +183,7 @@
   .day:first-of-type { border-color:var(--color-line); }
   .outsideDay { border-left:0; border-color:var(--color-line); background:transparent; }
   .dayHeading { margin-bottom:6px; }
-  .dayHeading time { font-size:22px; width:30px; height:30px; font-weight:var(--fan-item-title-weight); }
+  .dayHeading time { font-size:var(--fan-section-size); width:30px; height:30px; font-weight:var(--fan-section-weight); }
   .day:nth-child(7n+1) .dayHeading time,.day:nth-child(7n) .dayHeading time { color:var(--color-accent); }
   .event { background:var(--color-surface); border-color:var(--color-line-subtle); border-radius:5px; }
   .event[data-calendar-event-tone] { background:var(--color-surface); border-color:var(--color-line-subtle); }

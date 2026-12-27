@@ -12,6 +12,7 @@ import type { TiptapDocument } from "../../server/notice/notice-domain";
 import { noticeMedia, noticePoster } from "./notice-media";
 import { noticeExtensions } from "./tiptap-extensions";
 import { Node } from "@tiptap/core";
+import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { ContentAssetImage } from "@/features/content-safety/ui/content-asset";
 import { bodyImageShape } from "@/features/content-safety/domain/image-shape";
 import { isPrivateNoticeImage } from "@/server/notice/notice-domain";
@@ -137,6 +138,19 @@ function ArticleCard({ card, newWindowLabel }: { card: LinkCard; newWindowLabel:
   </Link>;
 }
 
+/** A paragraph that is one web address and nothing else (the link line). Only there may the link reach past its text to a 44px touch area: no other text shares the line. */
+function isLinkLine(paragraph: ProseMirrorNode) {
+  if (paragraph.childCount === 0) return false;
+  let href: unknown = null;
+  let linkOnly = true;
+  paragraph.forEach((child) => {
+    const link = child.marks.find((mark) => mark.type.name === "link");
+    if (!child.isText || !link || (href !== null && link.attrs.href !== href)) linkOnly = false;
+    else href = link.attrs.href;
+  });
+  return linkOnly;
+}
+
 /** `BodyLink` receives the renderer's children, so it stays a component and its children are flattened. `ArticleCard` holds a link with state. */
 const KEPT = [BodyLink, ArticleCard, SourceCover, SourceLink];
 function RenderedNoticeBody({ document, locale, adminPreview = false, operatorChannelId }: { document: TiptapDocument; locale: AppLocale; adminPreview?: boolean; operatorChannelId?: string }) {
@@ -148,6 +162,7 @@ function RenderedNoticeBody({ document, locale, adminPreview = false, operatorCh
     extensions: readerExtensions,
     options: {
       nodeMapping: {
+        paragraph: ({ node, children }) => <p data-link-line={isLinkLine(node) ? "" : undefined}>{children}</p>,
         // The shared catalog answers English for Mongolian; the card's spoken name is written for all 13 languages.
         [LINK_CARD_NODE]: ({ node }) => <ArticleCard card={node.attrs as LinkCard} newWindowLabel={locale === "mn" ? "шинэ цонхонд нээгдэнэ" : newWindowLabel} />,
         [SOURCE_COVER_NODE]: ({ node }) => <SourceCover href={node.attrs.href} image={node.attrs.image} label={[viewOnLabel(locale, sourcePlatform(node.attrs.href)!), locale === "mn" ? "шинэ цонхонд нээгдэнэ" : newWindowLabel].join(", ")} />,

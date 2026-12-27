@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "사진이 없는 크리에이터 자리에 그리는 사람 모양 그림이 동그라미 가운데에 온전히 보여요.",
+    "홈 랭킹에서 펼친 줄의 최애 칸처럼 작은 크기에서 그림이 한쪽으로 밀려 잘리던 문제를 바로잡았어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/",
+  "images": [
+    "release-notes/images/creator-avatar-placeholder-390.png",
+    "release-notes/images/creator-avatar-placeholder-1440.png"
+  ]
+}

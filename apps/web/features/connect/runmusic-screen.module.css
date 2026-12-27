@@ -67,4 +67,4 @@
 .steps { display: grid; gap: var(--space-4); margin-top: var(--space-6); }
 .error { color: var(--color-error); margin-top: var(--space-4) !important; }
 .main :focus-visible,.dialog :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
-@media (min-width:768px) { .main { padding-top: var(--space-6); } .hero { margin-bottom: var(--space-6); } .hero h1 { font-size: clamp(30px, 5vw, 44px); } .prizes { gap: var(--space-5); } .prizeImage { height: 160px; padding: var(--space-4); } .prizeCopy { padding: 0 var(--space-4) var(--space-4); } .contact { margin-top: var(--space-12); } .main h2,.dialog h2 { font-size: 24px; } }
+@media (min-width:768px) { .main { padding-top: var(--space-6); } .hero { margin-bottom: var(--space-6); } .prizes { gap: var(--space-5); } .prizeImage { height: 160px; padding: var(--space-4); } .prizeCopy { padding: 0 var(--space-4) var(--space-4); } .contact { margin-top: var(--space-12); } .main h2,.dialog h2 { font-size: 24px; } }

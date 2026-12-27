@@ -79,7 +79,7 @@ export function ShortsEngagement({ videoId, locale, offset, likeRef, dock }: { v
   return <div className={styles.engagement}>
     <span className={styles.brand}>kyaa</span>
     {reactions.state.status === "ready" ? <PostReactions compact={!!likeRef} locale={locale} {...reactions.state.data} busy={mutation.busy || !auth.ready} loginHref={auth.ready && !auth.authenticated ? loginHref : undefined} onChange={choice => void change(choice)} /> : reactions.state.status === "error" ? <FanAction variant="text" onClick={reactions.retry}>{copy.retry}</FanAction> : <span aria-live="polite">…</span>}
-    <FanAction variant="text" type="button" onClick={() => column ? writer.current?.focus() : openSheet(false)} ariaLabel={copy.comments}><FanIcon icon={MessageCircle} />{count}</FanAction>
+    <FanAction variant="text" type="button" onClick={() => column ? writer.current?.focus() : openSheet(false)} ariaLabel={copy.comments} leadingIcon={<FanIcon icon={MessageCircle} />}>{count}</FanAction>
     <FanAction variant="text" type="button" onClick={() => void share()} ariaLabel={locale === "ko" ? "공유" : translate(locale, shareLabels.m3327f2162cbe, "Share")}><FanIcon icon={Share2} /></FanAction>
     {shareError && <span role="alert">{copy.failed}</span>}
     {mutation.error && <span role="alert">{mutation.error}</span>}
