@@ -516,3 +516,42 @@ describe("답 언어는 질문 언어를 따른다(FIX-CHEMI-ASK-AI-ANSWER-LANGU
     ]);
   });
 });
+
+/** 13개 화면 언어의 질문·답 표본. 답은 풀이 값(연애 55점)만 쓰고 마침표로 끝나는 세 문장이다. */
+const ASK_LOCALE_SAMPLES = {
+  ko: { question: "요즘 연락하는 사람이랑 잘될까?", language: "한국어", answer: good },
+  en: { question: "Will the person I'm talking to these days like me back?", language: "English",
+    answer: "Your love score is 55 today, so take it slow. Don't push for a reply and do your own thing first. Send a light hello in the evening." },
+  ja: { question: "最近連絡している人とうまくいくかな?", language: "日本語",
+    answer: "恋愛運は55点だから今日は急がないでね。返事を急かさずに自分のことを先にやってみて。夜に軽く挨拶だけしてみよう。" },
+  "zh-Hans": { question: "最近联系的人会和我顺利吗?", language: "中文",
+    answer: "你的恋爱运是55分，今天慢慢来。不要催对方回复，先做好自己的事。晚上轻轻问候一下就好。" },
+  "zh-Hant": { question: "最近聯絡的人會和我順利嗎?", language: "中文",
+    answer: "你的戀愛運是55分，今天慢慢來。不要催對方回覆，先做好自己的事。晚上輕輕問候一下就好。" },
+  es: { question: "¿Me irá bien con la persona con la que hablo últimamente?", language: "로마자",
+    answer: "Tu puntuación de amor hoy es 55, así que ve con calma. No presiones por una respuesta y haz lo tuyo primero. Envía un saludo ligero por la noche." },
+  id: { question: "Apakah hubunganku dengan orang yang sering kuhubungi akan lancar?", language: "로마자",
+    answer: "Skor cintamu hari ini 55, jadi pelan-pelan saja. Jangan memaksa balasan, kerjakan urusanmu dulu. Kirim sapaan ringan di malam hari." },
+  vi: { question: "Dạo này mình và người hay nhắn tin có hợp nhau không?", language: "Tiếng Việt",
+    answer: "Điểm tình yêu hôm nay của bạn là 55, nên cứ từ từ nhé. Đừng giục trả lời mà hãy lo việc của mình trước. Buổi tối gửi một lời chào nhẹ nhàng thôi." },
+  th: { question: "ช่วงนี้คนที่คุยด้วยจะไปได้ดีไหม?", language: "ไทย",
+    answer: "คะแนนความรักวันนี้คือ 55 ค่อยเป็นค่อยไปนะ. อย่าเร่งให้เขาตอบและทำเรื่องของตัวเองก่อน. ตอนเย็นส่งคำทักทายเบาๆ ก็พอ." },
+  pt: { question: "Vai dar certo com a pessoa com quem estou falando?", language: "로마자",
+    answer: "Sua pontuação no amor hoje é 55, então vá com calma. Não pressione por uma resposta e cuide das suas coisas primeiro. Mande um oi leve à noite." },
+  fr: { question: "Est-ce que ça va marcher avec la personne à qui je parle en ce moment?", language: "로마자",
+    answer: "Ton score amoureux est de 55 aujourd'hui, alors prends ton temps. Ne presse pas pour une réponse et occupe-toi de toi d'abord. Envoie un petit bonjour ce soir." },
+  ru: { question: "Получится ли у меня с человеком, с которым я сейчас общаюсь?", language: "키릴",
+    answer: "Твой балл любви сегодня 55, так что не торопись. Не дави с ответом и сначала займись своими делами. Вечером просто отправь лёгкий привет." },
+  mn: { question: "Сүүлийн үед харилцаж байгаа хүнтэйгээ сайн болох уу?", language: "키릴",
+    answer: "Өнөөдөр хайрын оноо чинь 55 тул яарах хэрэггүй. Хариу шаардалгүй эхлээд өөрийнхөө ажлыг хий. Орой хөнгөн мэнд илгээгээрэй." },
+} as const;
+
+describe("13개 화면 언어: 지침 첫 줄과 언어 검사(FIX-CHEMI-ASK-AI-ANSWER-LANGUAGE-1227)", () => {
+  it.each(Object.entries(ASK_LOCALE_SAMPLES))("%s 질문: 첫 줄에 언어, 한국어 답은 떨어지고 같은 언어 답은 통과", (locale, sample) => {
+    const input = { ...love, question: sample.question };
+    expect(askPrompt(input).system.split("\n")[0]).toContain(sample.language);
+    if (locale !== "ko") expect(askAnswerFault(good, input)).toBe("language");
+    else expect(askAnswerFault(ASK_LOCALE_SAMPLES.en.answer, input)).toBe("language");
+    expect(askAnswerFault(sample.answer, input)).toBeNull();
+  });
+});
