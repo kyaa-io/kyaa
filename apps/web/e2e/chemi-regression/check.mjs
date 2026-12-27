@@ -369,6 +369,18 @@ try {
                 assert.ok(Math.max(...ends) - Math.min(...ends) <= 1, `ranking card last-line gaps ${ends.join("/")}`);
               }
             });
+            // 같은 줄(3열)에 놓인 목록 항목은 제목이 같은 높이에서 시작한다. 상태 줄이 있는 칸과 없는 칸이 섞여도 어긋나지 않는다(1px 이하).
+            await gate(screen, locale, `list-row-${width}`, async () => {
+              const titles = await page.locator('[class*="rowTitle"]:visible').evaluateAll(nodes => nodes.map(node => ({
+                top: node.getBoundingClientRect().top,
+                rowTop: Math.round(node.parentElement.parentElement.getBoundingClientRect().top),
+              })));
+              for (const row of Object.values(Object.groupBy(titles, title => title.rowTop))) {
+                if (row.length < 2) continue;
+                const tops = row.map(title => title.top);
+                assert.ok(Math.max(...tops) - Math.min(...tops) <= 1, `list row title tops ${tops.map(Math.round).join("/")}`);
+              }
+            });
             for (const [index, id] of captureOnly ? [] : activities.entries()) {
               await gate(screen, locale, `contrast-${id}-${width}`, async () => {
                 await selectBanner(page, index);
@@ -379,6 +391,17 @@ try {
             await gate(screen, locale, `pixels-${width}`, async () => {
               await selectBanner(page, 0);
               await snapshot(page, `entry-${width}`, '[data-content="fortune"]');
+            });
+          }
+          if (screen === "tarot") {
+            // 위 동의 띠가 떠 있어도(51px) 입장 첫 화면은 화면 높이 안에 들고, 제목(h1)은 하나다.
+            await gate(screen, locale, `first-screen-${width}`, async () => {
+              await page.evaluate(() => document.documentElement.style.setProperty("--analytics-consent-under-header", "51px"));
+              await page.waitForTimeout(300);
+              const over = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+              await page.evaluate(() => document.documentElement.style.removeProperty("--analytics-consent-under-header"));
+              assert.ok(over <= 1, `${over}px taller than the screen with the consent bar`);
+              assert.equal(await page.locator("main h1").count(), 1, "tarot entry needs exactly one h1");
             });
           }
           if (screen === "match" || screen === "run") {
