@@ -1,4 +1,5 @@
 import { needsCreatorChoice } from "@/features/chemi/ui/creator-choice";
+import { ChemiHome } from "@/app/chemi/chemi-home";
 import { ReadingCreatorPicker } from "@/features/chemi/ui/reading-creator-picker";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { ReadingCopyProvider } from "@/features/chemi/i18n/reading-ui";
@@ -33,7 +34,7 @@ export default async function FortunePage({
           {params.from ? (
             <FortuneResult key={params.from} locale={locale} from={params.from} />
           ) : needsCreatorChoice(params.c, restoring) ? (
-            <ReadingCreatorPicker content="fortune" locale={locale} />
+            <><ChemiHome locale={locale} behindChoice /><ReadingCreatorPicker content="fortune" locale={locale} /></>
           ) : (
             <FortuneFlow initialCharacter={params.c} locale={locale} restoring={restoring} askEnabled={chemiFeatures().ask} paidPreview />
           )}

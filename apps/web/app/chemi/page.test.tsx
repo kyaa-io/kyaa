@@ -26,3 +26,16 @@ it("closes direct result and shared-result entries before reading a share", asyn
     await expect(FortunePage({searchParams: Promise.resolve(params)})).rejects.toThrow("NOT_FOUND");
   }
 });
+
+it("draws the entrance behind the favorite picker when a reading is opened without a favorite (DOGFOOD-CHEMI-DEV-1227PM #15)", async () => {
+  process.env.CHEMI_TAB = "true";
+  const { default: FortunePage } = await import("./fortune/page");
+  const page = await FortunePage({ searchParams: Promise.resolve({ locale: "ko" }) });
+  const json = JSON.stringify(page, (_key, value) => (typeof value === "function" ? (value as { name: string }).name : value));
+  // 고르기 창과 입구 화면이 같이 그려진다. 입구는 풀이 화면의 '목록으로' 줄을 숨기도록 표시된다.
+  expect(json).toContain("ReadingCreatorPicker");
+  expect(json).toContain("ChemiHome");
+  expect(json).toContain('"behindChoice":true');
+  const withCreator = await FortunePage({ searchParams: Promise.resolve({ locale: "ko", c: "elina" }) });
+  expect(JSON.stringify(withCreator, (_key, value) => (typeof value === "function" ? (value as { name: string }).name : value))).not.toContain("ChemiHome");
+});

@@ -1,0 +1,15 @@
+{
+  "changes": [
+    "운세 결과에서 뒤로 가기와 앞으로 가기를 빠르게 연달아 눌러도, 늦게 도착한 다른 최애의 풀이가 화면에 끼어들지 않아요.",
+    "케미 첫 화면의 짝 맞추기·최애 런 랭킹 카드는 0점으로 끝낸 사람을 참여자 수에 세지 않아, '이번 주 1명'과 '아직 기록이 없어요'가 함께 보이지 않아요.",
+    "넓은 화면에서 케미 첫 화면 목록의 같은 줄 제목 높이가 맞고, 최애 사주 올해 결과 그림에서 머리 위쪽이 잘리지 않아요.",
+    "운세·사주·별자리·타로 주소를 최애 없이 바로 열면 최애 고르기 창 뒤에 케미 첫 화면이 보이고, 오늘의 타로 첫 화면은 위 안내 띠가 있어도 한 화면에 들어와요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi",
+  "images": [
+    "release-notes/images/2026-12-27-chemi-dogfood-low-entry-1440-local.png",
+    "release-notes/images/2026-12-27-chemi-dogfood-low-saju-year-1440-local.png",
+    "release-notes/images/2026-12-27-chemi-dogfood-low-fortune-direct-390-local.png"
+  ]
+}

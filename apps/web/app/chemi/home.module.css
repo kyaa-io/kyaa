@@ -103,6 +103,10 @@
   .list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  /* 같은 줄 칸은 높이가 같으므로, 가운데 정렬이면 상태 줄이 있는 칸과 없는 칸의 제목 높이가 어긋난다. 위에서 맞춘다. */
+  .row {
+    align-items: flex-start;
+  }
 }
 
 /* 게임별 이번 주 랭킹: 390은 옆으로 넘기는 압축 카드, 1024부터 오른쪽 288 열에 세로로 쌓는다. */
@@ -490,3 +494,8 @@
 }
 .faces { display: flex; }
 .faces img { width: var(--space-6); height: var(--space-6); border-radius: 50%; }
+
+/* 풀이 주소로 바로 들어와 최애 고르기 창이 뜰 때: 뒤의 입구 화면 위에 풀이 쪽 '목록으로' 줄이 겹쳐 보이지 않게 한다. */
+:global(main):has(> [data-chemi-choice-backdrop]) > :global([data-chemi-list-link]) {
+  display: none;
+}

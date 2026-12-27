@@ -1,4 +1,5 @@
 import { needsCreatorChoice } from "@/features/chemi/ui/creator-choice";
+import { ChemiHome } from "@/app/chemi/chemi-home";
 import { ReadingCreatorPicker } from "@/features/chemi/ui/reading-creator-picker";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { ReadingCopyProvider } from "@/features/chemi/i18n/reading-ui";
@@ -26,7 +27,7 @@ export default async function StarPage({
       <ReadingCopyProvider value={catalog}>
         <FanContentContainer as="main" id="star-main">
           <div data-chemi-list-link=""><FanAction variant="text" href={`/chemi?locale=${locale}`}>← {catalog.readingUi.chemiList}</FanAction></div>
-          {needsCreatorChoice(params.c, restoring) ? <ReadingCreatorPicker content="star" locale={locale} /> : <StarFlow locale={locale} initialCharacter={params.c} restoring={restoring} />}
+          {needsCreatorChoice(params.c, restoring) ? <><ChemiHome locale={locale} behindChoice /><ReadingCreatorPicker content="star" locale={locale} /></> : <StarFlow locale={locale} initialCharacter={params.c} restoring={restoring} />}
         </FanContentContainer>
       </ReadingCopyProvider>
     </FanAppFrame>

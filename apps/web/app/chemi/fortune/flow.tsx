@@ -144,12 +144,17 @@ export function FortuneFlow({
         setRestoring(false);
         return;
       }
+      // 계산 요청과 같은 자리에 둔다 — 뒤로·앞으로로 떠나면 onPop 이 끊어서 늦은 답이 화면을 끌고 가지 못한다.
+      abort.current?.abort();
+      const controller = new AbortController();
+      abort.current = controller;
       try {
         const response = await fetch(
           `/api/chemi/readings/${encodeURIComponent(readingId)}?c=${id}`,
-          { headers: { Authorization: `Bearer ${await getAccessToken()}` } },
+          { headers: { Authorization: `Bearer ${await getAccessToken()}` }, signal: controller.signal },
         );
         const data = parseTodayFortune(await response.json().catch(() => null));
+        if (abort.current !== controller) return;
         if (!response.ok || !data) throw Error();
         readingOf.current = id;
         setReading({ ...data, readingId, replayed: true });
@@ -160,11 +165,13 @@ export function FortuneFlow({
         }
         setStep("result");
       } catch {
+        // 떠났거나 새 요청이 이어받았으면 이 요청의 실패는 화면에 반영하지 않는다.
+        if (abort.current !== controller) return;
         writeUrl({ step: null, r: null });
         setStep("enter");
         showFanToast({ title: text("fortuneMissing") });
       } finally {
-        setRestoring(false);
+        if (abort.current === controller) setRestoring(false);
       }
     },
     [ready, authenticated, getAccessToken, text],
@@ -254,6 +261,7 @@ export function FortuneFlow({
       // 계산 중에 떠나면 요청을 끊어, 늦게 온 응답이 화면을 끌고 가지 못하게 한다.
       abort.current?.abort();
       abort.current = null;
+      setRestoring(false);
       const url = readUrl();
       setCharacter(url.character);
       setPhase("idle");
