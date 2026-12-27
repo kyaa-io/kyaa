@@ -205,7 +205,8 @@
     "release-notes/2026-12-28-chemi-share-card-photo-date.json",
     "release-notes/2026-12-28-chemi-share-date-fit.json",
     "release-notes/2026-12-28-chemi-limit-before-input.json",
-    "release-notes/2026-12-28-chemi-star-match-back.json"
+    "release-notes/2026-12-28-chemi-star-match-back.json",
+    "release-notes/2026-12-28-chemi-birth-edit-gender-chips.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

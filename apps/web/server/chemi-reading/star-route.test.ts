@@ -178,11 +178,12 @@ describe("오늘 결과 뒤에 고친 생일 정보(POSTSHIP P2)", () => {
   const saved = (birth: ReturnType<typeof at>) => ({
     readingId: "5f1b0c1e-0000-4000-8000-000000000003", content: "star", kind: "daily", kstDate: day, result: reorder(JSON.parse(JSON.stringify(starDailyResult(birth, day)))),
   });
-  const read = async (savedWith: ReturnType<typeof at>, now: ReturnType<typeof at>, op: "detail" | "createReading" = "detail") => {
+  const read = async (savedWith: ReturnType<typeof at>, now: ReturnType<typeof at>, op: "detail" | "createReading" = "detail", strip?: (result: Record<string, unknown>) => Record<string, unknown>) => {
     vi.stubEnv("CHEMI_TAB", "true");
     const rpc = vi.fn(async (name: string) => {
-      if (name === "chemi_reading_detail") return saved(savedWith);
-      if (name === "chemi_reading_context") return { day, saved: saved(savedWith) };
+      const row = () => { const value = saved(savedWith); return strip ? { ...value, result: strip(value.result as Record<string, unknown>) } : value; };
+      if (name === "chemi_reading_detail") return row();
+      if (name === "chemi_reading_context") return { day, saved: row() };
       if (name === "chemi_read_profile") return { birth: now, partners: [] };
       throw Error(`unexpected ${name}`);
     });
@@ -225,6 +226,25 @@ describe("오늘 결과 뒤에 고친 생일 정보(POSTSHIP P2)", () => {
 
   it("생일을 바꾸면 birth", async () => {
     expect((await read(at(seoul, "14:30"), at(seoul, "14:30", "1995-05-09"))).birthChange).toBe("birth");
+  });
+
+  it("생일을 하루만 고쳐 태양이 1도 안으로 움직여도 birth 다(저장해 둔 생년월일과 직접 비교)", async () => {
+    const before = starDailyResult(at(seoul, "14:30", "1995-07-05"), day).natal[0]!.longitude;
+    const after = starDailyResult(at(seoul, "14:30", "1995-07-06"), day).natal[0]!.longitude;
+    expect(Math.abs(after - before)).toBeLessThan(1);
+    expect((await read(at(seoul, "14:30", "1995-07-05"), at(seoul, "14:30", "1995-07-06"))).birthChange).toBe("birth");
+    expect((await read(at(seoul, "14:30", "1995-07-06"), at(seoul, "14:30", "1995-07-05"))).birthChange).toBe("birth");
+  });
+
+  it("생년월일 글자는 같고 달력만 음력으로 바꿔도 birth 다", async () => {
+    expect((await read(at(seoul, "14:30"), { ...at(seoul, "14:30"), calendar: "lunar" })).birthChange).toBe("birth");
+  });
+
+  it("생년월일은 같고 시각만 다르면 time 이고, 생년월일이 적히지 않은 어제 저장분은 태양 1도로 가른다", async () => {
+    expect((await read(at(seoul, "00:10", "1995-07-05"), at(seoul, "23:50", "1995-07-05"))).birthChange).toBe("time");
+    const legacy = (savedWith: ReturnType<typeof at>, now: ReturnType<typeof at>) =>
+      read(savedWith, now, "detail", ({ birthDate: _d, birthCalendar: _c, ...rest }) => rest);
+    expect((await legacy(at(seoul, "14:30", "1995-07-05"), at(seoul, "09:10", "1995-07-05"))).birthChange).toBe("time");
   });
 
   it("시간대가 다른 해외 도시끼리 바꾸면 그 순간이 달라져 time 으로 본다(알려진 한계)", async () => {
