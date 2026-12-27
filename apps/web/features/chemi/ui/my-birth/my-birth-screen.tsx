@@ -133,9 +133,9 @@ export function MyBirthScreen({ locale, copy, uses, launch, questionContextEnabl
       if (previous.gender !== draft.gender) changed.add("gender");
       if (previous.place !== draft.place) changed.add("place");
       // 칩마다 서버 계산이 실제로 쓰는 값이 바뀐 때만 '새' 표시를 한다(server/chemi-reading/routes.ts).
-      // 사주(calculateSaju) = 생일·시간, 오늘의 운세(computeDailyFortune) = 생일·시간·성별, 별자리(natalChart) = 생일·시간·태어난 곳.
+      // 사주(calculateSaju) = 생일·시간·성별(성별은 대운의 순행·역행과 시작 나이를 정한다), 오늘의 운세(computeDailyFortune) = 생일·시간·성별, 별자리(natalChart) = 생일·시간·태어난 곳.
       const birthOrTime = changed.has("date") || changed.has("time");
-      if (birthOrTime) changed.add("saju");
+      if (birthOrTime || changed.has("gender")) changed.add("saju");
       if (birthOrTime || changed.has("gender")) changed.add("fortune");
       if (birthOrTime || changed.has("place")) changed.add("star");
       setFlash(changed);
@@ -228,9 +228,9 @@ export function MyBirthScreen({ locale, copy, uses, launch, questionContextEnabl
     if (!birth) return null;
     const fresh = flash.has(id as FlashKey);
     if (id === "saju") return fresh ? { text: copy.useSajuFresh, fresh } : summary.sajuReading ? { text: copy.useSajuReady, fresh } : null;
-    // 오늘 결과는 하루 안에 그대로 다시 보이므로 내일부터 바뀐다고 알린다. 바꾼 칸이 시간 하나면 '새 태어난 시간', 태어난 곳 하나면 '새 태어난 곳'.
+    // 오늘 결과는 하루 안에 그대로 다시 보이므로 내일부터 바뀐다고 알린다. 바꾼 칸이 시간 하나면 '새 태어난 시간', 성별 하나면 '새 성별', 태어난 곳 하나면 '새 태어난 곳'.
     const only = (key: FlashKey) => (["date", "time", "gender", "place"] as const).every((field) => (field === key) === flash.has(field));
-    const tomorrowText = only("time") ? copy.useTimeFresh : copy.useFortuneFresh;
+    const tomorrowText = only("time") ? copy.useTimeFresh : only("gender") ? copy.useGenderFresh : copy.useFortuneFresh;
     if (id === "fortune") return fresh ? { text: tomorrowText, fresh } : summary.fortuneToday ? { text: copy.useTodayReady, fresh } : null;
     if (!summary.starToday) return null;
     if (!fresh) return { text: copy.useTodayReady, fresh };

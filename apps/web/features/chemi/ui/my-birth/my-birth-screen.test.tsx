@@ -178,6 +178,22 @@ describe("MY 내 생일 정보 저장 뒤 안내", () => {
     vi.unstubAllGlobals();
   });
 
+  it("treats a gender-only change as a new saju reading and names the new gender on the fortune tile, leaving the star tile alone", async () => {
+    resource.state = { status: "ready", data: profile({ summary: { ...summary, starToday: true } }) };
+    vi.mocked(showFanToast).mockClear();
+    afterSave(true);
+    drawStar();
+    fireEvent.click(screen.getByRole("button", { name: "고치기" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "남" }));
+    fireEvent.click(screen.getByRole("button", { name: "저장" }));
+    await vi.waitFor(() => expect(showFanToast).toHaveBeenCalledWith({ title: "생일 정보를 고쳤어요.", tone: "success" }));
+    expect(screen.getByText("새 풀이 있음")).toBeTruthy();
+    expect(screen.getAllByText("내일부터 새 성별로 봐요").length).toBe(1);
+    expect(screen.getAllByText("오늘 결과 있음").length).toBe(1);
+    expect(screen.queryByText("내일부터 새 생일")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it("shows a visible 성별 label above the gender choice in the edit sheet", () => {
     draw();
     fireEvent.click(screen.getByRole("button", { name: "고치기" }));

@@ -139,6 +139,7 @@
     "useFortuneFresh": "Nouvelle date dès demain",
     "useStarFresh": "Nouveau lieu de naissance dès demain",
     "useTimeFresh": "Nouvelle heure de naissance dès demain",
+    "useGenderFresh": "Nouveau genre dès demain",
     "loadFail": "Chargement impossible.",
     "retry": "Réessayer",
     "editTitle": "Modifier mes infos",

@@ -139,6 +139,7 @@
     "useFortuneFresh": "明日から新しい誕生日で",
     "useStarFresh": "明日から新しい出生地で",
     "useTimeFresh": "明日から新しい出生時間で",
+    "useGenderFresh": "明日から新しい性別で",
     "loadFail": "読み込めませんでした。",
     "retry": "もう一度試す",
     "editTitle": "自分の情報を変更",

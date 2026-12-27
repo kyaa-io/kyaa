@@ -139,6 +139,7 @@
     "useFortuneFresh": "明天起按新生日计算",
     "useStarFresh": "明天起按新出生地计算",
     "useTimeFresh": "明天起按新出生时间计算",
+    "useGenderFresh": "明天起按新性别计算",
     "loadFail": "无法加载。",
     "retry": "重试",
     "editTitle": "修改我的信息",

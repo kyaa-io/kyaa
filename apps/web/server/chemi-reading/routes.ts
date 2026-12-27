@@ -181,6 +181,9 @@ export function starDailyResult(b: Birth, day: string) {
   const chart = natalChart(b);
   const scored = scoreDay(chart, day);
   return {
+    // 나중에 생일 정보를 고쳤을 때 '날짜가 바뀌었나 시간만 바뀌었나'를 별 위치 각도가 아니라 이 값으로 직접 비교한다.
+    birthDate: b.birthDate,
+    birthCalendar: b.calendar,
     natal: chart.planets.map(({ body, longitude, sign }) => ({
       body,
       longitude,
@@ -239,7 +242,7 @@ async function upgradeSavedReading(
 
 /** 저장했다 다시 읽은 꼴(JSON 왕복: -0 은 0, undefined 칸은 빠짐)으로 맞춘다. */
 const asStored = (value: unknown) => JSON.parse(JSON.stringify(value)) as unknown;
-type StarNatal = { natal: { longitude: number }[]; timeKnown: boolean; ascendant?: string | null; stars?: unknown; reasons?: unknown };
+type StarNatal = { birthDate?: string; birthCalendar?: string; natal: { longitude: number }[]; timeKnown: boolean; ascendant?: string | null; stars?: unknown; reasons?: unknown };
 const sameNatal = (a: StarNatal, b: StarNatal) =>
   a.timeKnown === b.timeKnown &&
   a.natal.length === b.natal.length &&
@@ -248,7 +251,9 @@ const sameNatal = (a: StarNatal, b: StarNatal) =>
 /**
  * 저장된 오늘 별자리 결과가 지금 생일 정보로 다시 계산한 것과 다르면 무엇이 바뀌었는지 돌려준다(MY '쓰는 곳' 칩과 같은 분류).
  * - place: 행성 자리는 그대로이고 상승궁만 다르다(같은 시간대 안에서 태어난 곳을 바꿈), 또는 태어난 곳이 비어 있던 때(한국 시각)의 행성 자리와 같다.
- * - time: 태양 자리가 1도 안에서만 움직였다(하루 안의 시각 차이). 1도 이상이면 생일이 바뀐 것으로 본다.
+ * - birth: 저장된 결과의 생년월일·달력이 지금 프로필과 다르다(저장 때 함께 적어 둔 값을 그대로 비교한다).
+ * - time: 생년월일은 그대로이고 시각만 다르다.
+ * 생년월일을 적어 두지 않은 어제까지의 저장분만 옛 방식(태양 자리가 1도 안에서만 움직이면 time)으로 가른다.
  */
 function starBirthChange(saved: StarNatal, b: Birth, day: string): "place" | "time" | "birth" | null {
   const now = starDailyResult(b, day);
@@ -257,8 +262,10 @@ function starBirthChange(saved: StarNatal, b: Birth, day: string): "place" | "ti
   // 다시 계산해도 보이는 결과(상승궁·별점·이유)가 같으면 내일도 같으니 알리지 않는다. 저장된 값은 jsonb 라 키 순서가 바뀌어 있어 순서와 상관없이 비교한다.
   if (natalSame && (saved.ascendant ?? null) === now.ascendant &&
       isDeepStrictEqual(saved.stars, asStored(now.stars)) && isDeepStrictEqual(saved.reasons, asStored(now.reasons))) return null;
+  if (typeof saved.birthDate === "string" && (saved.birthDate !== b.birthDate || saved.birthCalendar !== b.calendar)) return "birth";
   if (natalSame || sameNatal(saved, starDailyResult({ ...b, birthLat: null, birthLon: null, birthTz: null }, day)))
     return "place";
+  if (typeof saved.birthDate === "string") return "time";
   const sunMoved = Math.abs(saved.natal[0]!.longitude - now.natal[0]!.longitude) % 360;
   return Math.min(sunMoved, 360 - sunMoved) < 1 ? "time" : "birth";
 }
