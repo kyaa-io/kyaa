@@ -15,6 +15,7 @@ import { FanText } from "@/components/fan-ui/fan-text";
 import { ReadingText, useReadingCopy } from "@/features/chemi/i18n/reading-ui";
 import type { AppLocale } from "@/i18n/locales";
 import { DatePurchase } from "../date-purchase";
+import { GoodDayFinder } from "../good-day-finder";
 import { creatorName } from "@/features/fanpage/domain/creator-names";
 import type { FortuneCharacterId } from "../lines";
 import { band } from "../result-copy";
@@ -451,6 +452,11 @@ export function FortuneDeep(props: Props) {
               </FanHeading>
             </div>
             <DatePurchase character={character} locale={locale} />
+          </section>
+        )}
+        {props.paidPreview && (
+          <section className={styles.section}>
+            <GoodDayFinder character={character} locale={locale} />
           </section>
         )}
         <div className={styles.mobileOnly}>{todayAction}</div>

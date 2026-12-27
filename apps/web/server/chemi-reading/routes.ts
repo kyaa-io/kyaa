@@ -20,6 +20,7 @@ import {
   computeDailyFortune,
   FORTUNE_TABLE_VERSION,
 } from "@/server/chemi-engine/fortune";
+import { findGoodDays, GOOD_DAY_PURPOSES } from "@/server/chemi-engine/fortune/goodday";
 import { lunarToSolar } from "manseryeok";
 import { CalendarDateTime, toZoned } from "@internationalized/date";
 import {
@@ -245,7 +246,7 @@ const statuses: Record<string, number> = {
   CHEMI_UNAVAILABLE: 503,
 };
 type Operation =
-  "overview" | "christmas" | "newyear" | "newyearMonth" | "fortuneDeep" | "tarotSpread" | "pointDate" | "datePrice" | "visit" | "createReading" | "list" | "detail" | "share" | "card" | "done";
+  "overview" | "christmas" | "newyear" | "newyearMonth" | "fortuneDeep" | "tarotSpread" | "pointDate" | "pointGoodday" | "datePrice" | "visit" | "createReading" | "list" | "detail" | "share" | "card" | "done";
 export async function rewardRoute(
   op: Operation,
   request: Request,
@@ -364,6 +365,22 @@ export async function rewardRoute(
         const result = computeDailyFortune({ ...calculateSaju(birthInput(profile.birth)), gender: profile.birth.gender ?? undefined }, input.day);
         if (!isFortuneResult(result)) throw Error("CHEMI_UNAVAILABLE");
         return deps.rpc("chemi_point_date", { ...args, p_result: result });
+      }
+      if (op === "pointGoodday") {
+        // 좋은 날 찾기: 다른 날짜 운세와 같은 값·같은 차감 순서(chemi_point_goodday). 확인 전에는 값과 잔액만 준다.
+        const input = z.object({ character, purpose: z.enum(GOOD_DAY_PURPOSES), confirm: z.boolean() }).parse(body);
+        const args = { p_user, p_character: input.character, p_purpose: input.purpose, p_version: FORTUNE_TABLE_VERSION };
+        const quote = z.object({ balance: z.number(), price: z.number(), readingId: z.string().optional() })
+          .passthrough().parse(await deps.rpc("chemi_point_goodday", { ...args, p_result: null }));
+        if (!input.confirm || quote.readingId || quote.balance < quote.price) {
+          const topupPath = chemiTopupEnabled() ? "/chemi/points/topup" : undefined;
+          return { ...quote, topupPath };
+        }
+        const profile = z.object({ birth: birth.nullable() }).parse(await deps.rpc("chemi_read_profile", { p_user }));
+        if (!profile.birth) throw Error("CHEMI_BIRTH_REQUIRED");
+        const result = findGoodDays({ ...calculateSaju(birthInput(profile.birth)), gender: profile.birth.gender ?? undefined }, kstToday(), input.purpose);
+        if (!result) throw Error("CHEMI_UNAVAILABLE");
+        return deps.rpc("chemi_point_goodday", { ...args, p_result: result });
       }
       if (op === "fortuneDeep") {
         // 화면을 보는 동안은 계산만 하고, 질문을 시작할 때만 그 결과를 저장한다.
