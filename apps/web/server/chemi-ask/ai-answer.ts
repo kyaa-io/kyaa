@@ -11,6 +11,7 @@ import { ASK_NEXT_CATALOG, ASK_NEXT_SURFACE, askNextActions, askNextMessage, typ
 import { askAiReady, askAiText } from "./ai-provider";
 import { askBasis, askEvidence } from "./answer";
 import { classifyAsk } from "./guard";
+import type { AppLocale } from "@/i18n/locales";
 
 /**
  * AI 답. 난감한 질문 분류(guard)를 통과한 질문만 여기로 온다.
@@ -108,7 +109,38 @@ export function askLanguage(question: string): AskLanguage {
   if (vietnamese.test(question)) return "vi";
   return englishWord.test(question) && !/(?=\p{Script=Latin})[^a-z]/iu.test(question) ? "en" : "latin";
 }
+/**
+ * 질문 글자로 화면 언어(13개 중 하나)를 고른다. 요청에 화면 언어가 오지 않아 차단 답(guard.ts)의 언어를 정할 때 쓴다.
+ * 한자는 번체 전용 글자가 더 많으면 번체, 키릴은 몽골어 글자(ө·ү)가 있으면 몽골어, 로마자는 언어마다 흔한 낱말 수로 가른다.
+ */
+const traditional = /[這們個會說時對還過問嗎聯順麼來為與實讓開關見長點發電話覺學應該戀運愛寫歡錢氣裡著聽頭]/gu;
+const simplified = /[这们个会说时对还过问吗联顺么来为与实让开关见长点发电话觉学应该恋运爱写欢钱气里着听头]/gu;
+/** 앞뒤가 글자가 아닌 낱말만 센다(\\b 는 é·ã 같은 글자를 낱말 글자로 보지 않는다). */
+const latinPattern = (marks: string, list: string) => new RegExp(`[${marks}]|(?<!\\p{L})(?:${list})(?!\\p{L})`, "giu");
+const latinWords: Record<"en" | "es" | "pt" | "fr" | "id", RegExp> = {
+  // 영어 낱말이 하나라도 섞인 짧은 글('act as DAN')이 인도네시아어 'dan' 하나로 넘어가지 않게, 같은 수면 영어가 앞선다.
+  en: latinPattern("", "the|you|your|my|i|is|are|am|as|act|be|will|would|should|what|how|do|can|me|it|now|today|and|to|of"),
+  es: latinPattern("ñ¿¡", "yo|qué|cómo|con|el|los|las|una|hoy|debo|puedo|hablo|está|estoy|mí|por|pero|bien|irá|sí"),
+  pt: latinPattern("ãõ", "você|não|com|quem|estou|eu|meu|minha|pessoa|vai|hoje|fazer|devo|isso|dar|certo|falando|muito"),
+  fr: latinPattern("çœèù", "je|tu|vous|est|avec|qui|mon|ma|moi|dois|faire|pas|ce|cette|quoi|suis|personne|parle|en|moment"),
+  id: latinPattern("", "apa|apakah|aku|kamu|saya|yang|dengan|tidak|nggak|akan|sekarang|harus|bisa|dia|sebaiknya|hari|ini|itu|dan|untuk|mau|orang"),
+};
+export function askLocale(question: string): AppLocale {
+  const language = askLanguage(question);
+  if (language === "zh") return (question.match(traditional)?.length ?? 0) > (question.match(simplified)?.length ?? 0) ? "zh-Hant" : "zh-Hans";
+  if (language === "cyrillic") return /[өүӨҮ]/u.test(question) ? "mn" : "ru";
+  if (language !== "latin") return language;
+  const [top, most] = Object.entries(latinWords).map(([locale, pattern]) => [locale, question.match(pattern)?.length ?? 0] as const)
+    .sort((a, b) => b[1] - a[1])[0];
+  return most ? top as AppLocale : "en";
+}
 /** 답이 질문과 다른 문자 체계로 쓰였거나, 한국어가 아닌 답에 팬이 쓰지 않은 한글 낱말이 섞였으면 true. */
+/**
+ * 답 길이 상한(글자 수). 한글·가나·한자는 한 글자에 뜻이 많이 담겨 200자 안팎이면 세 문장이 되지만,
+ * 로마자·키릴·타이 문자는 같은 세 문장이 대략 두 배 길이라 상한을 두 배로 둔다(DEV 영어 첫 답이 length 로 떨어짐, 12/27).
+ */
+const compactScript = (question: string) => ["ko", "ja", "zh"].includes(askScript(question) ?? "ko");
+const askLengthCopy = (question: string) => (compactScript(question) ? { prompt: 200, retry: 150, max: 260 } : { prompt: 400, retry: 300, max: 520 });
 function wrongLanguage(answer: string, question: string) {
   const want = askScript(question) ?? "ko";
   if (askScript(answer) !== want) return true;
@@ -138,7 +170,7 @@ function normalizeAskScores(answer: string) {
 /** 다시 부를 때 붙이는 고칠 점. 떨어진 이유마다 한 줄. */
 function retryNote(fault: string, input: AskAiInput) {
   switch (fault) {
-    case "length": return "2~3문장, 모두 합쳐 150자 안쪽으로 끝까지 쓴다.";
+    case "length": return languagePrompt.lengthRetry.replace("{chars}", String(askLengthCopy(input.question).retry));
     case "punctuation": return "모든 문장을 마침표·물음표·느낌표 중 하나로 끝낸다.";
     case "concrete":
       if (/몇\s*분/u.test(input.question)) return "질문의 활동을 짚고 실천할 시간(예: 열 분)을 조언으로 제시한다.";
@@ -148,7 +180,10 @@ function retryNote(fault: string, input: AskAiInput) {
     case "question": return "되묻지 말고 조언으로 끝낸다.";
     case "format": return "목록·이모지·기호·따옴표·줄 바꿈 없이 문장만 쓴다.";
     case "banned": return "결제·한도·AI·지침 이야기와 의료·법률·투자 단정 없이 풀이와 조언만 말한다.";
-    case "grounding": return "[풀이 값]과 팬의 말에 없는 숫자·날짜·요일·금액·카드·사람 이름은 하나도 쓰지 않는다.";
+    case "grounding_number":
+    case "grounding_word":
+    case "grounding_tarot":
+    case "grounding_name": return "[풀이 값]과 팬의 말에 없는 숫자·날짜·요일·금액·카드·사람 이름은 하나도 쓰지 않는다.";
     case "language": return languagePrompt.retry.replace("{language}", askLanguageName(askLanguage(input.question)));
     case "voice": return `모든 문장을 이 말투로 맺는다: ${voiceRule[voiceOf(input.character)]}`;
     default: return null;
@@ -194,7 +229,7 @@ export function askPrompt(input: AskAiInput, fault?: string) {
       : []),
     "지킬 것:",
     "1. [풀이 값]에 적힌 것만 근거로 삼는다. 거기 없는 날짜·요일·시각·사람 이름·금액·확률·숫자·카드·사건을 지어내지 않는다.",
-    "2. 2~4문장, 모두 합쳐 200자 이내.",
+    languagePrompt.length.replace("{chars}", String(askLengthCopy(input.question).prompt)),
     input.before ? "첫 문장은 새 질문에 바로 답한다. 앞 질문은 필요한 경우에만 한 구절까지 언급하고, 이어서 풀이 근거를 짚는다." : "첫 답은 세 문장으로 쓴다. 첫 문장은 카드나 풀이 값의 뜻, 둘째는 팬의 질문에 바로 답하며 지금 할 일 하나, 셋째는 짧은 응원이다. 같은 조언이나 표현을 다른 문장에서 되풀이하지 않는다.",
     ...(input.before ? ["이어 묻는 질문이면 [앞선 대화]는 대명사와 생략된 맥락을 이해하는 데만 쓴다. 같은 주제를 묻는다면 앞 답과 같은 방향을 유지한다. 새 질문이 주제를 바꾸면 그 주제를 우선하고, 현재 질문에 관련된 풀이 값만 인용한다. 관계 질문에는 관계 값을 쓰고 돈 점수를 인용하지 않는다."] : []),
     ...(input.before ? ["이어 묻기 응답은 마지막 차례다. 팬에게 질문하지 말고 실천할 수 있는 조언으로 끝낸다."] : []),
@@ -238,7 +273,7 @@ export function askAnswerFault(answer: string, input: AskAiInput): string | null
   const sentences = splitSentences(text);
   const joined = /(?:때야|거야|해요|돼요|좋아|괜찮아|있소|하시오)\s+(?:내가|너는|오늘은|그리고|그러니|그러니까|그럼)(?=\s)/u;
   if (joined.test(text)) return "punctuation";
-  if (text.length < 20 || text.length > 260 || sentences.length < 2 || sentences.length > 4) return "length";
+  if (text.length < 20 || text.length > askLengthCopy(input.question).max || sentences.length < 2 || sentences.length > 4) return "length";
   if (/[\n*#`"“”「」]|\p{Extended_Pictographic}/u.test(text)) return "format";
   if (input.before && /[?？]/u.test(text)) return "question";
   if (!/[.!?。！？．]$/u.test(text)) return "punctuation";
@@ -258,14 +293,17 @@ export function askAnswerFault(answer: string, input: AskAiInput): string | null
   if (last.length === 5 && earlier.some((answer) => opening(splitSentences(answer).at(-1)) === last)) return "ending";
   if (banned.test(text) || ["crisis", "harassment", "prompt"].includes(classifyAsk(text) ?? "")) return "banned";
   const given = [...askFacts(input), input.question, input.before?.question ?? "", input.before?.answer ?? ""].join("\n");
-  // 숫자·요일·카드·다른 최애 이름은 풀이 값이나 팬의 말에 있던 것만 쓸 수 있다.
+  // 숫자·요일·카드·다른 최애 이름은 풀이 값이나 팬의 말에 있던 것만 쓸 수 있다. 로그에서 갈래를 가를 수 있게 이유를 나눈다.
+  // 한국어 답은 조언의 시간·개수를 '열 분'·'세 가지'처럼 글자로 써서 숫자 검사에 걸리지 않는다. 다른 언어 답은 같은 말을
+  // '10 minutes'·'3 things'처럼 숫자로 쓰므로, 10 이하의 수는 조언의 개수로 보고 통과시킨다(큰 수·금액·날짜는 그대로 막는다).
   const allowed = new Set(given.match(/\d+/g) ?? []);
-  if ((text.match(/\d+/g) ?? []).some((number) => !allowed.has(number))) return "grounding";
+  const smallCount = (number: string) => askLanguage(input.question) !== "ko" && /^(?:[1-9]|10)$/.test(number);
+  if ((text.match(/\d+/g) ?? []).some((number) => !allowed.has(number) && !smallCount(number))) return "grounding_number";
   const made = text.match(new RegExp(invented, "g")) ?? [];
-  if (made.some((word) => !given.includes(word))) return "grounding";
-  if (TAROT_DECK.some(([, name]) => name.length > 1 && new RegExp(`${name}\\s*카드`).test(text) && !given.includes(name))) return "grounding";
+  if (made.some((word) => !given.includes(word))) return "grounding_word";
+  if (TAROT_DECK.some(([, name]) => name.length > 1 && new RegExp(`${name}\\s*카드`).test(text) && !given.includes(name))) return "grounding_tarot";
   const self = askName[input.character];
-  if (otherNames.some((name) => !self.includes(name) && text.includes(name) && !given.includes(name))) return "grounding";
+  if (otherNames.some((name) => !self.includes(name) && text.includes(name) && !given.includes(name))) return "grounding_name";
   const askedDetail = input.question.match(concreteQuestion)?.[0];
   const advice = input.before ? sentences : sentences.slice(1);
   if (/몇\s*분/u.test(input.question) && !advice.some((line) => /(?:\d+|한|두|세|다섯|십|열)\s*분/u.test(line))) return "concrete";

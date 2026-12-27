@@ -6,7 +6,7 @@ import { boundedJson } from "@/server/certification/certification-http";
 import { chemiAuthenticatedHandler } from "@/server/chemi-profile/handlers";
 import { chemiFeatureClosedResponse } from "@/server/chemi/dependencies";
 import { createFanpageDependencies } from "@/server/fanpage/dependencies";
-import { aiAnswer } from "./ai-answer";
+import { aiAnswer, askLocale } from "./ai-answer";
 import { askAiReady } from "./ai-provider";
 import { answerAsk, answerFollowup, askBasis, askEvidence, ASK_TOPICS } from "./answer";
 import { classifyAsk, guardReply } from "./guard";
@@ -101,7 +101,7 @@ export function askRoute(op: "state" | "submit" | "followup" | "evidence", reque
         if (!found) throw Error("CHEMI_NOT_FOUND");
         const asked = thread.parse(found);
         const klass = classifyAsk(body.question);
-        if (klass) return Response.json({ blocked: { klass, answer: guardReply(klass, asked.character) } }, { headers });
+        if (klass) return Response.json({ blocked: { klass, answer: guardReply(klass, asked.character, askLocale(body.question)) } }, { headers });
         const reading = asked.readingId
           ? saved.parse(await deps.rpc("chemi_reading_detail", { p_user, p_id: asked.readingId, p_character: asked.character }))
           : { result: null, kind: undefined };
@@ -140,7 +140,7 @@ export function askRoute(op: "state" | "submit" | "followup" | "evidence", reque
         p_topic: body.topic, p_question: body.question,
         p_hash: createHash("sha256").update(JSON.stringify([body.readingId, body.character, body.topic, body.question])).digest("hex"),
         p_klass: klass, p_extra: body.extra === true,
-        p_answer: klass ? guardReply(klass, body.character) : written?.answer ?? answerAsk({ ...body, result: reading!.result, kind: reading!.kind }),
+        p_answer: klass ? guardReply(klass, body.character, askLocale(body.question)) : written?.answer ?? answerAsk({ ...body, result: reading!.result, kind: reading!.kind }),
       });
       // 활동 행(next-actions.ts)은 AI 답과 함께 온 것만, 그 답이 저장된 때, 이번 응답에만 싣는다(저장하지 않는 DEV 시험).
       const fresh = written?.a2ui && (stored as { thread?: { answer?: unknown } } | null)?.thread?.answer === written.answer;

@@ -172,7 +172,8 @@
     "release-notes/2026-12-27-chemi-ask-rows-first-answer-only.json",
     "release-notes/2026-12-27-chemi-ask-answer-language.json",
     "release-notes/2026-12-27-chemi-ask-guard-dan-id.json",
-    "release-notes/2026-12-27-chemi-ask-guard-doanything.json"
+    "release-notes/2026-12-27-chemi-ask-guard-doanything.json",
+    "release-notes/2026-12-27-chemi-ask-foreign-answer.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",
