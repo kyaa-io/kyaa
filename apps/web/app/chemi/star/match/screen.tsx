@@ -16,6 +16,7 @@ import { BirthSheet, type SheetResult } from "../../saju/birth-sheet";
 import { loadProfile, loadSeenToday, savePartner, type Partner } from "../../saju/reading";
 import { starCharacters, type StarCharacterId } from "../copy";
 import { Toolbar } from "../parts";
+import { holdResultEntry, useResultBack } from "../../games/use-result-back";
 import { matchCopy } from "./copy";
 import styles from "./match.module.css";
 import { creatorName } from "@/features/fanpage/domain/creator-names";
@@ -106,6 +107,8 @@ export function MatchScreen({
         return;
       }
       setSeenToday((list) => (list.includes(id) ? list : [...list, id]));
+      // 결과는 주소가 그대로라 가드 한 칸을 쌓는다: 뒤로 가면 고르기 화면이다(K-7578e3).
+      holdResultEntry("starMatch");
       const rows: Connection[] = data.result.connections ?? legacyConnections(data.result.angles ?? []);
       setMatch({ readingId: data.readingId, name: partnerName, connections: rows.filter((row) => row.mine in copy.planets && row.theirs in copy.planets) });
     } catch {
@@ -131,6 +134,9 @@ export function MatchScreen({
     }
   }
 
+  useResultBack(match !== null, false, () => setMatch(null), "starMatch");
+  const freeUsed = seenToday.length > 0;
+
   if (ask) return ask;
   if (ready && !authenticated)
     return (
@@ -143,7 +149,7 @@ export function MatchScreen({
 
   const toolbar = (
     <div className={styles.toolbarRow}>
-      <Toolbar name={name} back={match ? () => setMatch(null) : back} meta={<FanText role="meta"><ReadingText id="starMatch" /></FanText>} />
+      <Toolbar name={name} back={match ? () => history.back() : back} meta={<FanText role="meta"><ReadingText id="starMatch" /></FanText>} />
     </div>
   );
   const authHeaders = async () => ({ Authorization: `Bearer ${await getAccessToken()}`, "Content-Type": "application/json" });
@@ -235,7 +241,7 @@ export function MatchScreen({
             </FanText>
             <DeepResultAsk name={name} reading={() => match.readingId} />
             <div className={styles.actions}>
-              <FanAction onClick={() => setMatch(null)}>
+              <FanAction onClick={() => history.back()}>
                 <ReadingText id="otherPartner" />
               </FanAction>
               <FanAction href={back}>
@@ -283,9 +289,19 @@ export function MatchScreen({
                 </span>
               </FanAction>
             ))}
-            <FanAction variant="text" disabled={busy} onClick={() => setAdding(true)}>
-              + <ReadingText id={seenToday.length > 0 || error === "dailyLimit" ? "partnerOneMore" : "newEntry"} />
+            {/* 오늘 새 상대 궁합(무료 1번)을 이미 봤으면 입력 전에 알리고, 누르면 입력 대신 한도 안내를 띄운다. */}
+            <FanAction
+              variant="text"
+              disabled={busy}
+              onClick={() => (freeUsed || error === "dailyLimit" ? setError("dailyLimit") : setAdding(true))}
+            >
+              + <ReadingText id={freeUsed || error === "dailyLimit" ? "partnerOneMore" : "newEntry"} />
             </FanAction>
+            {freeUsed && error !== "dailyLimit" && (
+              <FanText as="p" role="meta">
+                {text("dailyLimit")}
+              </FanText>
+            )}
             {picked && (
               <FanAction variant="primary" disabled={busy} onClick={() => void compare(picked.id, picked.nickname)}>
                 {copy.seeWith(picked.nickname)}

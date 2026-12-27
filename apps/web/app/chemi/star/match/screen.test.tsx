@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import ko from "@/features/chemi/i18n/locales/ko/chemi.json";
 import { matchCopy } from "./copy";
@@ -55,7 +55,44 @@ it("picks a saved partner, shows four meters and the closest aspects, and explai
   fireEvent.click(screen.getByRole("button", { name: "다른 사람과" }));
   fireEvent.click(await screen.findByRole("button", { name: /동생/ }));
   fireEvent.click(screen.getByRole("button", { name: "동생와 보기" }));
-  expect(await screen.findByText("오늘 무료 궁합은 다 봤어요. 내일 다시 볼 수 있어요.")).toBeVisible();
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("오늘 무료 궁합은 다 봤어요. 내일 다시 볼 수 있어요."));
+});
+
+it("goes back from the match result to the picker with the browser back button (N7)", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (path: string) => {
+      if (path === "/api/chemi/profile") return Response.json({ birth: { birthDate: "1995-05-05" }, partners: [{ id: "p1", nickname: "민지", birthDate: "1997-03-12" }] });
+      return Response.json({ result: { connections: [{ mine: "Moon", theirs: "Sun", angle: 120, error: 1 }] } });
+    }),
+  );
+  render(<MatchScreen locale="ko" character="changha" birthCopy={ko.myBirth as never} />);
+  fireEvent.click(await screen.findByRole("button", { name: "민지와 보기" }));
+  expect(await screen.findByRole("heading", { level: 1, name: "나 × 민지" })).toBeVisible();
+  expect(window.history.state).toMatchObject({ starMatch: true });
+  window.history.back();
+  expect(await screen.findByRole("heading", { level: 1, name: "누구와 볼까요?" })).toBeVisible();
+});
+
+it("after today's free match, the new-person row says so and opens the limit instead of the input (N3)", async () => {
+  const calls: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (path: string, init?: RequestInit) => {
+      calls.push(`${init?.method ?? "GET"} ${path}`);
+      if (path === "/api/chemi/profile") return Response.json({ birth: { birthDate: "1995-05-05" }, partners: [{ id: "p1", nickname: "민지", birthDate: "1997-03-12" }] });
+      if (path === "/api/chemi/partners") return Response.json({ seenToday: ["p1"] });
+      if (path.startsWith("/api/chemi/reminders")) return Response.json({ reminded: false });
+      return Response.json({});
+    }),
+  );
+  render(<MatchScreen locale="ko" character="changha" birthCopy={ko.myBirth as never} />);
+  const more = await screen.findByRole("button", { name: /다른 사람과 한 번 더/ });
+  expect(screen.getByText("오늘 무료 궁합은 다 봤어요. 내일 다시 볼 수 있어요.")).toBeVisible();
+  fireEvent.click(more);
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("오늘 무료 궁합은 다 봤어요."));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(calls.filter((call) => call.startsWith("POST"))).toEqual([]);
 });
 
 it("offers a tomorrow reminder on the daily-limit screen and posts it for star", async () => {
