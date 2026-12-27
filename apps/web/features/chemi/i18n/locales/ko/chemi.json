@@ -86,8 +86,6 @@
     "rankingOf": "{game} 랭킹",
     "thisWeek": "이번 주",
     "myRecord": "내 기록",
-    "playersTotal": "지금까지 {n}명 참여",
-    "playersWeek": "이번 주 {n}명",
     "type": "MBTI 궁합"
   },
   "myBirth": {

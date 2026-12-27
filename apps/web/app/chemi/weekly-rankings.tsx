@@ -4,6 +4,7 @@ import { getExtraPlayCopy } from "@/features/chemi/ui/extra-play-copy";
 import { useEffect, useMemo, useState } from "react";
 import { FPS } from "@/features/chemi/games/engine";
 import { rankName } from "@/features/chemi/games/rank-name";
+import { playersLine, readPlayers, type GamePlayers } from "@/features/chemi/games/players";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
 import { fanUiText } from "@/components/fan-ui/fan-ui-copy";
 import type { AppLocale } from "@/i18n/locales";
@@ -14,8 +15,7 @@ import { chemiKey, freshChemiRead, readChemi } from "./chemi-read";
 
 const allModes = [["pair", "match"], ["run", "run"]] as const;
 type Row = { place: number; avatarUrl?: string | null; nickname: string; ticks: number; score?: number | null; isMe: boolean };
-type Players = { total: number; week: number };
-type Result = { rows: Row[]; players: Players | null };
+type Result = { rows: Row[]; players: GamePlayers | null };
 /** 상위 몇 명까지 보내는지(chemi_match_ranking 12 · chemi_run_ranking 20). 그 뒤 줄은 내 앞뒤 순위라 '더 보기'에 넣지 않는다. */
 const TOP = { match: 12, run: 20 } as const;
 const SHOWN = 5;
@@ -51,13 +51,12 @@ function RankingSession({ auth, copy, locale, matchAvailable }: Props & { auth: 
           signal,
         });
         if (!response.ok) throw Error();
-        const { ranking, players } = await response.json() as { ranking: Row[]; players?: Players | null };
+        const { ranking, players } = await response.json() as { ranking: Row[]; players?: unknown };
         if (!Array.isArray(ranking) || ranking.some((row) =>
           !row || !Number.isInteger(row.place) ||
           (typeof row.score === "number" ? !Number.isFinite(row.score) : mode === "run" || !Number.isFinite(row.ticks))
         )) throw Error();
-        const counted = players && Number.isInteger(players.total) && Number.isInteger(players.week) ? { total: players.total, week: players.week } : null;
-        return { rows: ranking, players: counted };
+        return { rows: ranking, players: readPlayers(players) };
       }, controller.signal).then((result) => {
         if (!controller.signal.aborted) setResults((previous) => ({ ...previous, [mode]: result }));
       }).catch(() => {
@@ -70,7 +69,6 @@ function RankingSession({ auth, copy, locale, matchAvailable }: Props & { auth: 
   // Favorite Run ranks by points, not metres.
   // 네 자리 수도 묶음 점을 찍어 한 화면 숫자 표기를 하나로 둔다(es 는 기본값이 '3906'·'38.429'로 갈린다).
   const points = new Intl.NumberFormat(locale, { useGrouping: "always" });
-  const count = new Intl.NumberFormat(locale);
   const games: GameRanking[] = modes.map(([game, mode]) => {
     const result = results[mode] ?? (ready ? freshChemiRead<Result>(keyOf(mode)) : undefined);
     const rows = result && result !== "error" ? result.rows : [];
@@ -99,6 +97,6 @@ function RankingSession({ auth, copy, locale, matchAvailable }: Props & { auth: 
   return <GameRankings games={games} label={copy.rankings} weekLabel={copy.thisWeek} mineLabel={copy.myRecord}
     vacantLabel={labels.vacant} empty={labels.emptyRanking} mineEmpty={getExtraPlayCopy(locale).myEmpty} start={copy.start} error={copy.rankingError} retryLabel={labels.retry}
     moreLabel={fanUiText(locale as AppLocale, "showMore")} lessLabel={fanUiText(locale as AppLocale, "collapse")}
-    playersLabel={({ total, week }) => [copy.playersTotal.replace("{n}", count.format(total)), week > 0 ? copy.playersWeek.replace("{n}", count.format(week)) : null].filter(Boolean).join(" · ")}
+    playersLabel={(players) => playersLine(locale, players)}
     retry={() => { setResults({}); retry((value) => value + 1); }} />;
 }

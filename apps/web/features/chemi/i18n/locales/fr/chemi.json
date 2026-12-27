@@ -86,8 +86,6 @@
     "rankingOf": "Classement {game}",
     "thisWeek": "Cette semaine",
     "myRecord": "Mon score",
-    "playersTotal": "{n} participants au total",
-    "playersWeek": "{n} cette semaine",
     "type": "Affinité de types"
   },
   "myBirth": {

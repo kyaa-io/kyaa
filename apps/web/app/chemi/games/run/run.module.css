@@ -370,6 +370,9 @@
 @media (min-width: 1024px) {
   /* 1024px부터는 내 앞뒤 줄과 사이 줄까지: 줄 8개 + 사이 줄 24. */
   .rankSlot { min-height: calc(var(--space-12) + var(--space-8) * 8 + var(--space-6) + var(--rank-foot) + var(--space-1)); }
+  /* 1440 의 가운데 빈 칸: 카드가 자리(가장 긴 경우의 높이)를 모두 채우고 줄은 위, 아래 칸(참여자 수·지난주 순위)은 카드 아래 끝에 선다. 자리는 그대로라 시작 버튼은 움직이지 않는다. */
+  .rankSlot { align-content: stretch; }
+  .rankSlot > .rank { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
   .select .rank li:not([data-gap]) { min-height: var(--space-8); }
 }
 

@@ -31,6 +31,7 @@ import { useChemiFeatures } from "@/features/chemi/domain/features";
 import { ExtraPlayCta } from "@/features/chemi/ui/extra-play-cta";
 import { useEntryBackstop } from "@/features/chemi/ui/entry-backstop";
 import { useResultBack } from "../use-result-back";
+import { playersLine } from "@/features/chemi/games/players";
 
 class RunRequestError extends Error {
   constructor(readonly status: number, code: string) {
@@ -259,7 +260,7 @@ function Session({ locale, share, auth }: { locale: AppLocale; share: string | n
     : free > 0 ? fill(copy.start, { name: names[character], n: free })
       : <ExtraPlayCta locale={locale} cost={lobby?.extraCost ?? 0} />;
   const spent = Boolean(lobby && free <= 0 && !lobby.extraCost);
-  const footer = [lobby && lobby.players > 0 ? fill(copy.players, { n: number.format(lobby.players) }) : "",
+  const footer = [playersLine(locale, lobby?.participation),
     lobby?.previous ? fill(copy.lastWeek, { n: lobby.previous.place }) : ""].filter(Boolean).join(" · ");
   async function remind() {
     setFailed(null);

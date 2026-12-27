@@ -86,8 +86,6 @@
     "rankingOf": "Рейтинг: {game}",
     "thisWeek": "Эта неделя",
     "myRecord": "Мой результат",
-    "playersTotal": "Всего участников: {n}",
-    "playersWeek": "На этой неделе: {n}",
     "type": "Совместимость типов"
   },
   "myBirth": {
