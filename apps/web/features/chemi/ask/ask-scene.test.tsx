@@ -516,3 +516,86 @@ describe("답 끝 활동 행(A2UI-CHEMI-ASK-ACTION-ROWS-P1)", () => {
     expect(recordNext).not.toHaveBeenCalled();
   });
 });
+
+describe("쓰던 질문이 있을 때 첫 단계 뒤로 가기(K-7578e3)", () => {
+  const leave = "쓰던 질문이 사라져요";
+  const typeQuestion = async (value = "이직해도 될까?") => fireEvent.change(await screen.findByLabelText("질문 입력"), { target: { value } });
+
+  it("앱의 뒤로 버튼은 확인을 띄우고, 나가기를 누르면 결과로 돌아간다", async () => {
+    serve(() => ({}));
+    render(<Host />);
+    askGo({ step: "result" });
+    await typeQuestion();
+    fireEvent.click(screen.getByRole("button", { name: "뒤로 가기" }));
+    expect(await screen.findByText(leave)).toBeTruthy();
+    expect(location.search).toContain("ask=result");
+    fireEvent.click(screen.getByRole("button", { name: "나가기" }));
+    expect(await screen.findByText("결과")).toBeTruthy();
+    expect(location.search).not.toContain("ask=");
+  });
+
+  it("브라우저 뒤로 가기도 같은 확인을 띄우고, 계속 쓰기는 쓰던 글을 그대로 둔다", async () => {
+    serve(() => ({}));
+    render(<Host />);
+    askGo({ step: "result" });
+    await typeQuestion();
+    history.back();
+    expect(await screen.findByText(leave)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "계속 쓰기" }));
+    await waitFor(() => expect(screen.queryByText(leave)).toBeNull());
+    expect((screen.getByLabelText("질문 입력") as HTMLTextAreaElement).value).toBe("이직해도 될까?");
+    // 계속 쓰기 뒤에도 다시 뒤로 가면 확인을 띄운다.
+    history.back();
+    expect(await screen.findByText(leave)).toBeTruthy();
+  });
+
+  it("쓰던 글이 없으면 확인 없이 바로 나간다", async () => {
+    serve(() => ({}));
+    render(<Host />);
+    askGo({ step: "result" });
+    await screen.findByLabelText("질문 입력");
+    fireEvent.click(screen.getByRole("button", { name: "뒤로 가기" }));
+    expect(await screen.findByText("결과")).toBeTruthy();
+    expect(screen.queryByText(leave)).toBeNull();
+  });
+
+  it("글을 썼다가 모두 지우면 뒤로 가기 한 번으로 나간다", async () => {
+    serve(() => ({}));
+    render(<Host />);
+    askGo({ step: "result" });
+    await typeQuestion();
+    await typeQuestion("");
+    history.back();
+    expect(await screen.findByText("결과")).toBeTruthy();
+    expect(screen.queryByText(leave)).toBeNull();
+  });
+
+  it("두 번째 단계에서는 확인 없이 한 단계만 돌아가고, 첫 단계로 돌아온 뒤에 뒤로 가면 확인한다", async () => {
+    serve(() => ({}));
+    render(<Host />);
+    askGo({ step: "topic" });
+    fireEvent.click(await screen.findByRole("button", { name: "연애" }));
+    await typeQuestion();
+    fireEvent.click(screen.getByRole("button", { name: "뒤로 가기" }));
+    await waitFor(() => expect(location.search).toContain("ask=topic"));
+    expect(screen.queryByText(leave)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "뒤로 가기" }));
+    expect(await screen.findByText(leave)).toBeTruthy();
+    expect(location.search).toContain("ask=topic");
+  });
+
+  it("쓰던 글을 보낸 뒤에는 기록 한 칸이 늘지 않아 답에서 뒤로 가면 한 단계만 돌아간다", async () => {
+    serve((_url, body) => ({ thread: answered(body.threadId), state: state({ left: 2, threads: [answered(body.threadId)] }) }));
+    render(<Host />);
+    askGo({ step: "result" });
+    const before = history.length;
+    await typeQuestion();
+    expect(history.length).toBe(before + 1);
+    fireEvent.click(screen.getByRole("button", { name: "보내기" }));
+    await screen.findByText("네 일간은 병. 먼저 짧게 말을 걸어 봐.");
+    expect(history.length).toBe(before + 1);
+    history.back();
+    await waitFor(() => expect(location.search).toContain("ask=result"));
+    expect(screen.queryByText(leave)).toBeNull();
+  });
+});

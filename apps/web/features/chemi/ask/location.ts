@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useChemiFeatures } from "@/features/chemi/domain/features";
 import { ASK_REACTIONS, ASK_TOPICS, type AskReaction, type AskTopic } from "./lines";
 
@@ -16,6 +16,8 @@ export type AskLocation =
   | { step: "answer" | "follow"; thread: string; react?: AskReaction };
 
 const EVENT = "chemi-ask-navigation";
+/** 쓰던 질문이 있을 때 첫 단계 위에 한 칸 더 쌓는 기록(떠나기 확인용). 뒤로 가면 이 칸만 사라지고 같은 화면이 남는다. */
+export const ASK_GUARD = "chemiAskGuard";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function parse(search: string): AskLocation | null {
@@ -59,9 +61,11 @@ export function askGo(next: AskLocation | null, mode: "push" | "replace" = "push
       if (next.react) url.searchParams.set("av", next.react);
     }
   }
-  const depth = (history.state?.chemiAsk as number | undefined) ?? 0;
-  if (mode === "push") history.pushState({ ...history.state, chemiAsk: depth + 1 }, "", url);
-  else history.replaceState(history.state, "", url);
+  const { [ASK_GUARD]: guarded, ...kept } = (history.state ?? {}) as Record<string, unknown>;
+  const depth = (kept.chemiAsk as number | undefined) ?? 0;
+  // 떠나기 확인 칸 위에서 나아가면 그 칸을 새 단계로 바꿔, 뒤로 가기가 한 번에 한 단계만 돌아가게 한다.
+  if (mode === "push" && !guarded) history.pushState({ ...kept, chemiAsk: depth + 1 }, "", url);
+  else history.replaceState(mode === "push" ? { ...kept, chemiAsk: depth + 1 } : kept, "", url);
   dispatchEvent(new Event(EVENT));
 }
 
@@ -81,6 +85,48 @@ export function askOpenWith(params: Record<string, string | null>, state: Record
 
 /** 한 단계 뒤로. 이 화면이 쌓은 기록이 있으면 브라우저 뒤로 가기와 같은 길로 간다. */
 export function askBack() {
-  if (history.state?.chemiAsk) history.back();
+  if (history.state?.[ASK_GUARD] || history.state?.chemiAsk) history.back();
   else askGo(null, "replace");
+}
+
+/**
+ * 쓰던 질문이 있는 채로 첫 단계에서 뒤로 가면(브라우저 뒤로 포함) 바로 나가지 않고 onLeave 로 확인을 띄운다(L133).
+ * 첫 단계 위에 같은 주소의 기록 한 칸을 더 쌓아 두고, 뒤로 가기로 그 칸이 사라지면 확인한다. 쓰던 글이 없으면 그대로 한 단계 더 뒤로 간다.
+ * stepKey 는 단계가 바뀔 때 다시 살피게 하는 값, paused 는 확인 창이 떠 있는 동안 칸을 다시 쌓지 않기 위한 값이다.
+ */
+export function useAskLeaveGuard({ dirty, paused, stepKey, onLeave }: { dirty: boolean; paused: boolean; stepKey: string; onLeave: () => void }) {
+  const latest = useRef({ dirty, onLeave });
+  latest.current = { dirty, onLeave };
+  const onTop = useRef(false);
+  useEffect(() => {
+    const sync = () => {
+      onTop.current = Boolean(history.state?.[ASK_GUARD]);
+    };
+    const popped = () => {
+      const was = onTop.current;
+      sync();
+      if (!was || onTop.current) return;
+      if (latest.current.dirty) latest.current.onLeave();
+      else askBack();
+    };
+    sync();
+    addEventListener("popstate", popped);
+    addEventListener(EVENT, sync);
+    return () => {
+      removeEventListener("popstate", popped);
+      removeEventListener(EVENT, sync);
+    };
+  }, []);
+  useEffect(() => {
+    // 첫 단계(쌓은 기록이 하나 이하)일 때만. 두 번째 단계부터는 뒤로 가기가 이미 이전 단계로 돌아간다.
+    if (!dirty || paused || ((history.state?.chemiAsk as number | undefined) ?? 0) > 1) return;
+    askGuardPush();
+    onTop.current = true;
+  }, [dirty, paused, stepKey]);
+}
+
+/** 떠나기 확인 칸을 첫 단계 위에 쌓는다. 이미 쌓여 있으면 아무것도 하지 않는다. */
+function askGuardPush() {
+  if (history.state?.[ASK_GUARD]) return;
+  history.pushState({ ...history.state, [ASK_GUARD]: true }, "", location.href);
 }
