@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { AuthError } from "@/features/auth/domain/auth-errors";
 import { celebritySlugSchema } from "@/features/fanpage/domain/community";
+import { enterHeavyRead, heavyReadBusy } from "@/server/reliability/owner-read-slots";
 import {
   cheerFeedItemSchema,
   fanPostFeedItemSchema,
@@ -130,6 +131,8 @@ export function feedFailure(error: unknown) {
 
 export function createFeedHandler(dependencies: FeedDependencies) {
   return async (request: Request, slug: string): Promise<Response> => {
+    // A signed-in reader holds one of its account's feed slots until the answer is built (server/reliability/owner-read-slots).
+    let release: (() => void) | null = null;
     try {
       celebritySlugSchema.parse(slug);
       const url = new URL(request.url);
@@ -147,6 +150,10 @@ export function createFeedHandler(dependencies: FeedDependencies) {
       if (cursor && (cursor.slug !== slug || cursor.source !== source || cursor.news !== news || cursor.locale !== locale || cursor.mediaOnly !== mediaOnly || cursor.search !== search)) throw new Error("FAN_WEB_INVALID_INPUT");
       const authorization = request.headers.get("authorization");
       const owner = authorization === null ? null : (await dependencies.authorize(authorization)).appUserId;
+      if (owner !== null) {
+        release = enterHeavyRead("feed", owner);
+        if (!release) return heavyReadBusy("feed", headers);
+      }
       const includeChzzk = !mediaOnly && source !== "fans" && (news === null || news === "chzzk") && !cursor?.chzzkDone;
 
       const channelPromise = includeChzzk
@@ -244,6 +251,8 @@ export function createFeedHandler(dependencies: FeedDependencies) {
       return response(checked(feedPageSchema, { items, nextCursor, unavailableSources, ...(total === undefined ? {} : { total }) }));
     } catch (error) {
       return feedFailure(error);
+    } finally {
+      release?.();
     }
   };
 }

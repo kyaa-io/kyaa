@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthError } from "@/features/auth/domain/auth-errors";
 
 const { authorize, get, rpc } = vi.hoisted(() => ({ authorize: vi.fn(), get: vi.fn(), rpc: vi.fn() }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/server/data/client", () => ({ createClient: () => ({ rpc }) }));
 vi.mock("@/server/config/env", () => ({ loadServerEnv: () => ({ SUPABASE_URL: "https://example.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "test", PRIVY_APP_ID: "test", PRIVY_APP_SECRET: "test" }) }));
 vi.mock("@/server/auth/privy-node-verifier", () => ({ createPrivyNodeAccessVerifier: () => ({}) }));
@@ -54,5 +55,37 @@ describe("MY summary stage opt-in", () => {
     expect(response.status).toBe(401);
     expect(get).not.toHaveBeenCalled();
     expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("MY summary per-account concurrency cap", () => {
+  it("answers 429 with Retry-After beyond 4 running reads of one account, without reading the database", async () => {
+    const releases: (() => void)[] = [];
+    get.mockImplementation(() => new Promise(resolve => { releases.push(() => resolve({ creators: [] })); }));
+    const pending = Array.from({ length: 20 }, () => GET(new Request("https://byus.kr/api/me/summary", { headers: { authorization: "Bearer token" } })));
+    await vi.waitFor(() => expect(get).toHaveBeenCalledTimes(4));
+    releases.forEach(release => release());
+    const responses = await Promise.all(pending);
+    expect(responses.filter(response => response.status === 200)).toHaveLength(4);
+    const limited = responses.filter(response => response.status === 429);
+    expect(limited).toHaveLength(16);
+    expect(limited[0]!.headers.get("retry-after")).toBe("3");
+    expect(await limited[0]!.json()).toEqual({ error: { code: "HEAVY_READ_BUSY" } });
+    expect(get).toHaveBeenCalledTimes(4);
+    expect(rpc).toHaveBeenCalledTimes(4); // the notification drain too: nothing past the cap touches the database
+  });
+
+  it("frees the slots when reads finish or fail, and counts each account apart", async () => {
+    get.mockRejectedValueOnce(new Error("boom"));
+    expect((await GET(new Request("https://byus.kr/api/me/summary"))).status).toBe(503);
+    const releases: (() => void)[] = [];
+    get.mockImplementation(() => new Promise(resolve => { releases.push(() => resolve({ creators: [] })); }));
+    const first = Array.from({ length: 4 }, () => GET(new Request("https://byus.kr/api/me/summary")));
+    await vi.waitFor(() => expect(get).toHaveBeenCalledTimes(5));
+    authorize.mockResolvedValueOnce({ appUserId: "another-owner" });
+    const other = GET(new Request("https://byus.kr/api/me/summary"));
+    await vi.waitFor(() => expect(get).toHaveBeenCalledTimes(6));
+    releases.forEach(release => release());
+    expect((await Promise.all([...first, other])).map(response => response.status)).toEqual([200, 200, 200, 200, 200]);
   });
 });
