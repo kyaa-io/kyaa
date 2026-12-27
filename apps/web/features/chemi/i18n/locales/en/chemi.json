@@ -138,6 +138,7 @@
     "useSajuFresh": "New reading ready",
     "useFortuneFresh": "New birthday from tomorrow",
     "useStarFresh": "New birthplace from tomorrow",
+    "useTimeFresh": "New birth time from tomorrow",
     "loadFail": "Could not load.",
     "retry": "Try again",
     "editTitle": "Edit my info",

@@ -831,12 +831,15 @@ export function SajuFlow({
           closeLabel={text("close")}
         >
           <div className={sheetStyles.topics}>
+            {/* 상대 줄과 새 상대 줄은 '오늘 봤어요'·한도 글이 붙은 줄에 맞춰 모두 같은 높이로 선다(같은 버튼 역할의 높이 통일). */}
+            <div className={sheetStyles.pairRows}>
             {partners.map((partner) => (
               <FanAction
                 key={partner.id}
                 variant="text"
                 className={sheetStyles.topicRow}
-                onClick={() => void runPair(partner.id, partner.nickname, partner.timePrecision !== "unknown")}
+                // 오늘 무료를 이미 다른 상대에게 썼으면 오늘 안 본 상대는 요청하지 않고 바로 한도 안내로 간다(같은 상대 다시 보기는 무료).
+                onClick={() => (freeUsed && !seenToday.includes(partner.id) ? showLimit() : void runPair(partner.id, partner.nickname, partner.timePrecision !== "unknown"))}
               >
                 <span className={sheetStyles.topicBody}>
                   <span className={sheetStyles.topicText}>
@@ -860,6 +863,7 @@ export function SajuFlow({
                 <FanIcon icon={ChevronRight} />
               </span>
             </FanAction>
+            </div>
           </div>
         </FanSheet>
         <FanSheet

@@ -447,6 +447,22 @@ it("오늘 무료 궁합을 쓴 뒤 '다른 사람과 한 번 더'는 입력 없
   expect(screen.queryByRole("button", { name: "돌아가기" })).toBeNull();
 });
 
+it("오늘 무료 궁합을 쓴 뒤 오늘 안 본 저장 상대를 누르면 요청 없이 한도 안내로 간다 (S1)", async () => {
+  const other = { ...partner, id: "partner-2", nickname: "동생" };
+  const api = server({
+    ...baseRoutes,
+    "GET /api/chemi/profile": () => Response.json({ birth: null, partners: [partner, other] }),
+    "GET /api/chemi/partners": () => Response.json({ seenToday: ["partner-1"] }),
+    "GET /api/chemi/reminders": () => Response.json({ reminded: false }),
+  });
+  await openResult("/chemi/saju?step=result&c=changha&r=first-1");
+  fireEvent.click(await screen.findByRole("button", { name: /^궁합/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /동생/ }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "돌아가기" })).toBeVisible());
+  expect(api.count("POST /api/chemi/readings")).toBe(0);
+  expect(window.history.state).toMatchObject({ sajuLimit: location.href });
+});
+
 it("궁합 한도(402)를 만난 뒤 뒤로 가면 케미 탭이 아니라 한도 전 화면이다 (N6)", async () => {
   server({
     ...baseRoutes,
@@ -456,7 +472,7 @@ it("궁합 한도(402)를 만난 뒤 뒤로 가면 케미 탭이 아니라 한�
   await openResult("/chemi/saju?step=result&c=changha&r=first-1");
   await startPairWithSaved();
   expect(await screen.findByRole("button", { name: "돌아가기" }, { timeout: 3000 })).toBeVisible();
-  expect(window.history.state).toMatchObject({ sajuLimit: true });
+  expect(window.history.state).toMatchObject({ sajuLimit: location.href });
   fireEvent.click(screen.getByRole("button", { name: "돌아가기" }));
   expect(await screen.findByText("타고난 기운")).toBeVisible();
   expect(window.location.search).toContain("step=result");

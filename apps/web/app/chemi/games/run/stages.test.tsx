@@ -106,3 +106,13 @@ it("keeps the ready veil on the first run of a visit", () => {
   expect(stage(container)).toBe("ready");
   expect(screen.getByRole("button", { name: copy.go })).toBeInTheDocument();
 });
+
+it("puts the empty-ranking line in the rows' place, not under the participant footer, when no one has played this week", () => {
+  const { container } = render(<SelectStage character="changha" pickDisabled={false} onPick={() => {}}
+    copy={copy} locale="ko" names={names} rows={[]} loaded loading={false} footer="참여 0명" spent={false} startLabel="시작" startDisabled={false}
+    onStart={() => {}} onAllRanks={() => {}} reminder={null} waiting={false} errorLine={false} />);
+  const empty = screen.getByText("이번 주 기록이 아직 없어요.");
+  expect(empty.parentElement?.tagName).toBe("SECTION");
+  expect(container.querySelector("section ol")).toBeNull();
+  expect(container.querySelector("section footer")?.textContent).toBe("참여 0명");
+});

@@ -162,3 +162,72 @@ describe("구형 저장분({natal, sky}) 호환", () => {
 
   it("rewardRoute 는 내보낸 그대로 있다", () => expect(typeof rewardRoute).toBe("function"));
 });
+
+describe("오늘 결과 뒤에 고친 생일 정보(POSTSHIP P2)", () => {
+  const seoul = birthPlaceByName("서울특별시")!;
+  const busan = birthPlaceByName("부산광역시")!;
+  const newYork = birthPlaceByName("뉴욕")!;
+  const at = (place: typeof seoul | null, birthTime: string | null, birthDate = "1995-05-05") => ({
+    ...solar(birthDate, birthTime, birthTime ? "exact" : "unknown"),
+    birthLat: place?.lat ?? null, birthLon: place?.lon ?? null, birthTz: place?.tz ?? null,
+  });
+  const day = "2026-12-28";
+  // jsonb 는 객체 키를 길이·글자 순으로 바꿔 돌려준다. 저장소에서 읽은 꼴을 흉내 내 키 순서를 뒤집는다.
+  const reorder = (value: unknown): unknown => Array.isArray(value) ? value.map(reorder)
+    : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).reverse().map(([k, v]) => [k, reorder(v)])) : value;
+  const saved = (birth: ReturnType<typeof at>) => ({
+    readingId: "5f1b0c1e-0000-4000-8000-000000000003", content: "star", kind: "daily", kstDate: day, result: reorder(JSON.parse(JSON.stringify(starDailyResult(birth, day)))),
+  });
+  const read = async (savedWith: ReturnType<typeof at>, now: ReturnType<typeof at>, op: "detail" | "createReading" = "detail") => {
+    vi.stubEnv("CHEMI_TAB", "true");
+    const rpc = vi.fn(async (name: string) => {
+      if (name === "chemi_reading_detail") return saved(savedWith);
+      if (name === "chemi_reading_context") return { day, saved: saved(savedWith) };
+      if (name === "chemi_read_profile") return { birth: now, partners: [] };
+      throw Error(`unexpected ${name}`);
+    });
+    vi.doMock("@/server/fanpage/dependencies", () => ({
+      createFanpageDependencies: () => ({ authorize: async () => ({ appUserId: "u" }), rpc }),
+    }));
+    vi.resetModules();
+    const routes = await import("./routes");
+    const request = op === "detail"
+      ? new Request("http://x/api/chemi/readings/r?c=dosa", { headers: { authorization: "Bearer t" } })
+      : new Request("http://x/api/chemi/readings", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify({ content: "star", kind: "daily", character: "dosa" }) });
+    return (await routes.rewardRoute(op, request, "5f1b0c1e-0000-4000-8000-000000000003")).json();
+  };
+
+  it("고치지 않았으면 표시가 없고 결과는 저장된 그대로다", async () => {
+    const body = await read(at(seoul, "14:30"), at(seoul, "14:30"));
+    expect(body.birthChange).toBeUndefined();
+    expect(body.result).toEqual(JSON.parse(JSON.stringify(starDailyResult(at(seoul, "14:30"), day))));
+  });
+
+  it.each(["detail", "createReading"] as const)("%s: 태어난 곳만 바꾸면 place, 결과는 오늘 것 그대로", async (op) => {
+    const body = await read(at(seoul, "14:30"), at(newYork, "14:30"), op);
+    expect(body.birthChange).toBe("place");
+    expect(body.result).toEqual(JSON.parse(JSON.stringify(starDailyResult(at(seoul, "14:30"), day))));
+  });
+
+  it("같은 시간대 안(서울→부산)에서 바꿔도 상승궁은 같지만 하우스가 달라 별점·이유가 바뀌므로 place 다", async () => {
+    expect(starDailyResult(at(busan, "14:30"), day).ascendant).toBe(starDailyResult(at(seoul, "14:30"), day).ascendant);
+    expect((await read(at(seoul, "14:30"), at(busan, "14:30"))).birthChange).toBe("place");
+  });
+
+  it("비어 있던 태어난 곳을 처음 넣어도 place 다(한국 시각 그대로)", async () => {
+    expect((await read(at(null, "14:30"), at(seoul, "14:30"))).birthChange).toBe("place");
+  });
+
+  it("시각만 바꾸면 time, 모름으로 바꿔도 time", async () => {
+    expect((await read(at(seoul, "14:30"), at(seoul, "09:10"))).birthChange).toBe("time");
+    expect((await read(at(seoul, "14:30"), at(seoul, null))).birthChange).toBe("time");
+  });
+
+  it("생일을 바꾸면 birth", async () => {
+    expect((await read(at(seoul, "14:30"), at(seoul, "14:30", "1995-05-09"))).birthChange).toBe("birth");
+  });
+
+  it("시간대가 다른 해외 도시끼리 바꾸면 그 순간이 달라져 time 으로 본다(알려진 한계)", async () => {
+    expect((await read(at(newYork, "14:30"), at(birthPlaceByName("런던") ?? seoul, "14:30"))).birthChange).toBe("time");
+  });
+});

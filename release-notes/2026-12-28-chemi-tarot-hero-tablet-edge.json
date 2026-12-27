@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "화면 폭 1007~1023px에서 타로 결과 그림 양옆에 보이던 흐린 띠와 세로 경계선이 없어졌어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/tarot",
+  "images": [
+    "release-notes/images/2026-12-28-chemi-tarot-hero-1015-local.png"
+  ]
+}

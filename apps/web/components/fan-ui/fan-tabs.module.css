@@ -25,6 +25,8 @@
 .underline .tab[aria-current="page"], .underline .tab[aria-pressed="true"] { border-bottom-color: var(--color-accent); color: var(--color-accent-ink); }
 
 .chip { flex-wrap: wrap; gap: var(--space-2); overflow: visible; }
+/* 화면이 칩 줄을 한 줄 가로 스크롤로 바꾼 경우(예: 운세 좋은 날 목적 칩)에도 옆에 칩이 더 있다는 표시로 오른쪽 끝을 흐린다. 줄바꿈하는 기본 칩 줄은 넘치지 않아 걸리지 않는다. */
+.chip[data-more="true"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
 .chip .tab {
   position: relative;
   display: inline-flex;

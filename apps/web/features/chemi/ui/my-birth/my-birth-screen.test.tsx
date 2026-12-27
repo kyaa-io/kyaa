@@ -143,6 +143,25 @@ describe("MY 내 생일 정보 저장 뒤 안내", () => {
     fireEvent.click(screen.getByRole("button", { name: "저장" }));
     await vi.waitFor(() => expect(showFanToast).toHaveBeenCalledWith({ title: "생일 정보를 저장했어요.", tone: "success" }));
     expect(await screen.findByText("내일부터 새 태어난 곳으로 봐요")).toBeTruthy();
+    // 사주·운세 계산은 태어난 곳을 쓰지 않으므로 그 칩은 그대로다.
+    expect(screen.getByText("풀이 있음")).toBeTruthy();
+    expect(screen.getAllByText("오늘 결과 있음").length).toBe(1);
+    expect(screen.queryByText("내일부터 새 생일")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("names only the new birth time on the fortune and star tiles when just the time changes, and keeps saju as a new reading", async () => {
+    resource.state = { status: "ready", data: profile({ summary: { ...summary, starToday: true } }) };
+    vi.mocked(showFanToast).mockClear();
+    afterSave(true);
+    drawStar();
+    fireEvent.click(screen.getByRole("button", { name: "고치기" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "모름" }));
+    fireEvent.click(screen.getByRole("button", { name: "저장" }));
+    await vi.waitFor(() => expect(showFanToast).toHaveBeenCalledWith({ title: "생일 정보를 고쳤어요.", tone: "success" }));
+    expect(screen.getAllByText("내일부터 새 태어난 시간으로 봐요").length).toBe(2);
+    expect(screen.getByText("새 풀이 있음")).toBeTruthy();
+    expect(screen.queryByText("내일부터 새 생일")).toBeNull();
     vi.unstubAllGlobals();
   });
 

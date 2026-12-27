@@ -22,6 +22,8 @@ export type StarReading = {
   replayed?: boolean;
   /** 저장된 풀이의 한국 날짜(YYYY-MM-DD). */
   kstDate: string;
+  /** 오늘 결과를 만든 뒤 생일 정보를 고쳤으면 무엇이 바뀌었는지(서버가 다시 계산해 비교). 결과는 내일부터 바뀐다. */
+  birthChange?: "place" | "time" | "birth";
 };
 
 /** `status`: 서버가 돌려준 HTTP 상태. 네트워크가 끊겨 응답이 없으면 null. */

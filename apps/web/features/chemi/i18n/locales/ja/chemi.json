@@ -138,6 +138,7 @@
     "useSajuFresh": "新しい鑑定あり",
     "useFortuneFresh": "明日から新しい誕生日で",
     "useStarFresh": "明日から新しい出生地で",
+    "useTimeFresh": "明日から新しい出生時間で",
     "loadFail": "読み込めませんでした。",
     "retry": "もう一度試す",
     "editTitle": "自分の情報を変更",

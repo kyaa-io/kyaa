@@ -4,7 +4,7 @@ import { AskCount, useAskLeft } from "@/features/chemi/ui/result/ask-count";
 import { landscapeSrcSet } from "@/features/chemi/ui/scene-art";
 import { SceneVideo } from "@/features/chemi/ui/scene-video";
 import { showShareReward } from "@/features/chemi/i18n/share-reward";
-import { useReadingCopy } from "@/features/chemi/i18n/reading-ui";
+import { useReadingBirthCopy, useReadingCopy } from "@/features/chemi/i18n/reading-ui";
 import { ReadingText } from "@/features/chemi/i18n/reading-ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
@@ -119,6 +119,7 @@ export function StarResult({
   onAsk: () => void;
 }) {
   const uiText = useReadingCopy();
+  const birthCopy = useReadingBirthCopy();
   const mobileAction = useMobileResultAction();
   const onAsk = useChemiFeatures().ask ? askHandler : undefined;
   const { authenticated, getAccessToken } = useByUsAuth();
@@ -246,6 +247,14 @@ export function StarResult({
           <FanText as="p" role="meta">
             {result.timeKnown ? uiText("withTime") : uiText("noTime")}
           </FanText>
+          {reading.birthChange ? (
+            <FanState
+              inline
+              compact
+              kind="info"
+              title={reading.birthChange === "place" ? birthCopy.useStarFresh : reading.birthChange === "time" ? birthCopy.useTimeFresh : birthCopy.useFortuneFresh}
+            />
+          ) : null}
           <StarRating
             value={stars.overall}
             label={uiText("overallStars", { count: stars.overall })}
