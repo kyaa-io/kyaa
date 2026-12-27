@@ -125,6 +125,15 @@ it("says whether the birth time was used, on the result and on the chart", () =>
   expect(screen.getByText("태어난 시간까지 넣어 계산했어요")).toBeTruthy();
 });
 
+it("shows the rising sign as 첫인상 only when time and birthplace gave one, otherwise 모름", () => {
+  const unknown = render(<StarChart locale="ko" reading={reading} character="changha" onBack={() => {}} />);
+  expect(unknown.container.querySelector("[data-star-ascendant]")?.textContent).toBe("첫인상모름");
+  unknown.unmount();
+  const placed = { ...reading, result: { ...reading.result, timeKnown: true, ascendant: "gemini" } } as StarReading;
+  const { container } = render(<StarChart locale="ko" reading={placed} character="changha" onBack={() => {}} />);
+  expect(container.querySelector("[data-star-ascendant]")?.textContent).toBe("첫인상쌍둥이");
+});
+
 it.each(["en", "ja", "zh-Hans", "zh-Hant", "es", "fr", "id", "mn", "pt", "ru", "th", "vi"] as const)(
   "renders a completed star reading without Korean copy in %s",
   async (locale) => {

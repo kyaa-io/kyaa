@@ -76,6 +76,10 @@
 .wheelPanel > :last-child {
   width: 100%;
 }
+/* 해·달 두 칸 아래 첫인상(상승궁)은 한 줄을 다 쓴다. */
+.cardWide {
+  grid-column: 1 / -1;
+}
 
 /* 1024+: 행성은 왼쪽 반, 원소·양식과 각도는 오른쪽 반(승인 시안 05-3 chart). 반 폭 472에서 줄 두 칸씩이라 줄 폭이 226쯤이다. */
 @media (min-width: 64rem) {
