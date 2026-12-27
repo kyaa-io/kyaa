@@ -1,0 +1,9 @@
+{
+  "changes": [
+    "내 지갑의 마일리지 내역에서 동전 그림과 '좋은 날 찾기' 같은 내역 이름이 세로로 같은 높이에 오도록 맞췄어요.",
+    "내역 한 줄의 높이는 휴대폰 화면에서 4px 줄어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/my/wallet",
+  "images": ["release-notes/images/2026-12-28-wallet-history-icon-align-390.png"]
+}
