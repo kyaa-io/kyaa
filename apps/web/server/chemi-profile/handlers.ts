@@ -94,6 +94,10 @@ export function createChemiProfileHandlers(deps: ChemiProfileDependencies) {
 
     deleteBirth: chemiAuthenticatedHandler(async (_request, d, user) => ok({ erased: chemiBirthErasedSchema.parse(await d.rpc("chemi_withdraw_birth_consent", { p_user: user })) }))(deps),
 
+    // 오늘 궁합을 본 저장 상대 번호. 같은 상대를 다시 여는 것은 무료(replayed)라 상대 고르기 화면이 표시한다.
+    getSeenToday: chemiAuthenticatedHandler(async (_request, d, user) =>
+      ok({ seenToday: z.array(z.uuid()).parse(await d.rpc("chemi_compat_seen_today", { p_user: user })) }))(deps),
+
     postPartner: chemiAuthenticatedHandler(async (request, d, user) => {
       const input = chemiPartnerCreateSchema.parse(await boundedJson(request, 2048));
       requireRealDate(input);

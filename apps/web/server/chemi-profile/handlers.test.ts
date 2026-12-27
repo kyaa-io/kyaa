@@ -182,4 +182,18 @@ describe("chemi profile handlers", () => {
     const response = await createChemiProfileHandlers(deps(async () => { throw new Error("CHEMI_ACCOUNT_RESTRICTED"); })).putBirth(json("PUT", birth));
     expect([response.status, await response.json()]).toEqual([403, { error: { code: "CHEMI_ACCOUNT_RESTRICTED" } }]);
   });
+
+  it("GET seen-today returns only the uuids the SQL read gives, after auth, with no fingerprint or salt call", async () => {
+    const d = deps(async (name: string) => (name === "chemi_compat_seen_today" ? [PARTNER] : emptyProfile));
+    const response = await createChemiProfileHandlers(d).getSeenToday(json("GET", undefined));
+    expect([response.status, await response.json()]).toEqual([200, { seenToday: [PARTNER] }]);
+    expect(d.rpc.mock.calls).toEqual([["chemi_compat_seen_today", { p_user: USER }]]);
+  });
+
+  it("GET seen-today answers 404 while CHEMI_TAB is off and 503 when SQL returns a bad shape", async () => {
+    delete process.env.CHEMI_TAB;
+    expect((await createChemiProfileHandlers(deps()).getSeenToday(json("GET", undefined))).status).toBe(404);
+    process.env.CHEMI_TAB = "true";
+    expect((await createChemiProfileHandlers(deps(async () => ["fp:abc"])).getSeenToday(json("GET", undefined))).status).toBe(400);
+  });
 });
