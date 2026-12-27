@@ -3,6 +3,7 @@ import { FanAppFrame, FanContentContainer } from "@/components/fan-shell/fan-app
 import { chemiEnabled } from "@/features/chemi/domain/availability";
 import { ReadingCopyProvider } from "@/features/chemi/i18n/reading-ui";
 import { isTarotCharacter } from "@/features/chemi/tarot/script";
+import { ChemiHome } from "@/app/chemi/chemi-home";
 import { ReadingCreatorPicker } from "@/features/chemi/ui/reading-creator-picker";
 import { parseAppLocale } from "@/i18n/locales";
 import { TarotSpread } from "./screen";
@@ -26,7 +27,7 @@ export default async function TarotSpreadPage({
           {isTarotCharacter(params.c) ? (
             <TarotSpread locale={locale} character={params.c} />
           ) : (
-            <ReadingCreatorPicker content="tarot/spread" locale={locale} />
+            <><ChemiHome locale={locale} behindChoice /><ReadingCreatorPicker content="tarot/spread" locale={locale} /></>
           )}
         </FanContentContainer>
       </ReadingCopyProvider>

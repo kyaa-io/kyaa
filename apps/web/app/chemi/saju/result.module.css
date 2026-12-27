@@ -348,8 +348,10 @@
   .panel {
     padding: var(--space-6);
   }
+  /* 5:2 로 낮추면 2:1 원본의 위쪽이 잘린다. 그림의 머리카락이 맨 위 가장자리에 닿아 있어 위 기준으로 맞춘다(image-framing). */
   .hero img {
     aspect-ratio: 5 / 2;
+    object-position: center top;
   }
 }
 @media (min-width: 64rem) {

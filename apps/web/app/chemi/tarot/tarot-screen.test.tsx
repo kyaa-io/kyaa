@@ -81,6 +81,19 @@ it("starts at the entry scene for a guest and walks to the thought step", async 
   expect(location.search).toContain("step=think");
 });
 
+it("keeps one h1 on every step, also on the thought and pick steps (DOGFOOD-CHEMI-DEV-1227PM #16)", async () => {
+  open();
+  expect(await screen.findByRole("heading", { level: 1, name: "오늘의 타로" })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "한 장 뽑을래" }));
+  expect(await screen.findByRole("button", { name: "떠올렸어" })).toBeVisible();
+  expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("오늘의 타로");
+  cleanup();
+  open("pick");
+  expect(await screen.findAllByRole("button", { name: /^78장 중 \d+번째 카드$/ })).toHaveLength(78);
+  expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+});
+
 it("changes the favorite on the entry scene and speaks in that voice", async () => {
   open();
   fireEvent.click(await screen.findByRole("button", { name: "엘리나" }));

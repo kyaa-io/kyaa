@@ -1,4 +1,5 @@
 import { needsCreatorChoice } from "@/features/chemi/ui/creator-choice";
+import { ChemiHome } from "@/app/chemi/chemi-home";
 import { ReadingCreatorPicker } from "@/features/chemi/ui/reading-creator-picker";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { ReadingCopyProvider } from "@/features/chemi/i18n/reading-ui";
@@ -38,7 +39,7 @@ export default async function SajuPage({
           {params.from ? (
             <SajuShared key={params.from} locale={locale} from={params.from} />
           ) : needsCreatorChoice(params.c, restoring) ? (
-            <ReadingCreatorPicker content="saju" locale={locale} />
+            <><ChemiHome locale={locale} behindChoice /><ReadingCreatorPicker content="saju" locale={locale} /></>
           ) : (
             <SajuTxProvider locale={locale} pack={sajuPack}>
               <SajuFlow initialCharacter={params.c} locale={locale} birthCopy={birthCopy} restoring={restoring} />

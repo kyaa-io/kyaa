@@ -1,0 +1,1 @@
+{"tool":"local-login","url":"http://localhost:3491/chemi/fortune","mode":"login","capturedAt":"2026-12-27T08:48:19.720Z","sha256":"5122a21f579a328af251910dc1f1753f39dbf09b70de29fbbb31ba497fcba589","appFlags":{"CHEMI_ASK_AI":"false","CHEMI_TAB":"true"},"allowedImageHosts":["dev.kyaa.io","kyaa.io","staging.kyaa.io"]}

@@ -646,3 +646,43 @@ it("restores the earlier favorite's saved result on back after the new favorite'
   expect(request.mock.calls.map(([path]) => path)).toContain("/api/chemi/readings/reading?c=changha");
   expect(new URLSearchParams(window.location.search).get("c")).toBe("changha");
 });
+
+it("ignores a late restore answer once forward was pressed again after back (SWITCH-RESTORE-RACE)", async () => {
+  window.history.replaceState(null, "", "/chemi/fortune?c=changha");
+  let answerLate: (response: Response) => void = () => {};
+  const late = new Promise<Response>((resolve) => { answerLate = resolve; });
+  const request = vi.fn(async (path: string) =>
+    path === "/api/chemi/readings"
+      ? Response.json(reading)
+      : path.startsWith("/api/chemi/readings/")
+        ? late
+        : Response.json({ participation: null }),
+  );
+  vi.stubGlobal("fetch", request);
+  render(<FortuneFlow locale="ko" initialCharacter="changha" />);
+  fireEvent.click(screen.getByRole("button", { name: "응, 봐 줘" }));
+  expect(await screen.findByText("내 만세력과 오늘", {}, { timeout: 3000 })).toBeVisible();
+  fireEvent.click(screen.getByRole("link", { name: "엘리나" }));
+  fireEvent.click(await screen.findByRole("button", { name: "응, 봐 줘" }));
+  await waitFor(() => expect(new URLSearchParams(window.location.search).get("step")).toBe("result"), { timeout: 3000 });
+  expect(await screen.findByText(/엘리나가 본 나의 오늘/)).toBeVisible();
+  const elinaUrl = `${window.location.pathname}${window.location.search}`;
+
+  // 뒤로: 창하의 저장된 결과를 불러오는 요청이 나가지만 아직 답이 없다.
+  window.history.replaceState(null, "", "/chemi/fortune?c=changha&step=result&r=reading");
+  await act(async () => { window.dispatchEvent(new PopStateEvent("popstate")); });
+  await waitFor(() => expect(request.mock.calls.map(([path]) => path)).toContain("/api/chemi/readings/reading?c=changha"));
+  // 앞으로: 답이 오기 전에 엘리나 결과로 돌아온다.
+  window.history.replaceState(null, "", elinaUrl);
+  await act(async () => { window.dispatchEvent(new PopStateEvent("popstate")); });
+  expect(await screen.findByText(/엘리나가 본 나의 오늘/)).toBeVisible();
+
+  // 늦게 온 창하의 답은 화면을 바꾸지 못한다.
+  await act(async () => {
+    answerLate(Response.json(stored({ result: { ...reading.result, score: 55 } })));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  });
+  expect(screen.getByText(/엘리나가 본 나의 오늘/)).toBeVisible();
+  expect(screen.queryByText(/창하가 본 나의 오늘/)).not.toBeInTheDocument();
+  expect(new URLSearchParams(window.location.search).get("c")).toBe("elina");
+});

@@ -104,10 +104,19 @@
   display: grid;
   flex: 1;
   grid-template-rows: minmax(0, 1fr) auto;
-  min-height: var(--stage-min);
+  /* 위 동의 띠가 떠 있는 동안은 그 높이만큼 줄여, 장면 아래가 화면 밖으로 밀리지 않게 한다(DOGFOOD-CHEMI-DEV-1227PM #16). */
+  min-height: calc(var(--stage-min) - var(--analytics-consent-under-header, 0px));
   overflow: hidden;
   border-radius: var(--radius-card);
   background: var(--color-accent-soft);
+}
+.srTitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 .scene {
   position: absolute;

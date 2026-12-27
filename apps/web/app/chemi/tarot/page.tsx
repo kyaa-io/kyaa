@@ -1,4 +1,5 @@
 import { needsCreatorChoice } from "@/features/chemi/ui/creator-choice";
+import { ChemiHome } from "@/app/chemi/chemi-home";
 import { ReadingCreatorPicker } from "@/features/chemi/ui/reading-creator-picker";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { ReadingCopyProvider } from "@/features/chemi/i18n/reading-ui";
@@ -39,7 +40,7 @@ export default async function TarotPage({
               character={isTarotCharacter(params.c) ? params.c : "changha"}
             />
           ) : needsCreatorChoice(params.c, params.step === "result" && isReadingId(params.r)) ? (
-            <ReadingCreatorPicker content="tarot" locale={locale} />
+            <><ChemiHome locale={locale} behindChoice /><ReadingCreatorPicker content="tarot" locale={locale} /></>
           ) : (
             <TarotScreen
               locale={locale}

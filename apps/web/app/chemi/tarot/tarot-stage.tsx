@@ -184,6 +184,8 @@ export function TarotStage(props: Props) {
       </div>
 
       <div className={styles.panel}>
+        {/* 첫 입장 말고는 제목이 눈에 보이지 않아도, 화면마다 h1 하나는 있어야 한다. */}
+        {entry && !revisit ? null : <div className={styles.srTitle}><FanHeading as="h1"><ReadingTitle id="tarot" /></FanHeading></div>}
         {entry && !revisit ? (
           <div className={styles.title}>
             <FanHeading as="h1"><ReadingTitle id="tarot" /></FanHeading>
