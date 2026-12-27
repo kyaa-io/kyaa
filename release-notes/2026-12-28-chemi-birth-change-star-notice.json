@@ -3,13 +3,10 @@
     "MY 내 생일 정보에서 태어난 곳만 바꾸면 별자리 운세에만 '내일부터 새 태어난 곳으로 봐요'가 떠요. 태어난 곳을 쓰지 않는 최애 사주·오늘의 운세는 그대로예요.",
     "태어난 시간만 바꾸면 오늘의 운세·별자리 운세에 '내일부터 새 태어난 시간으로 봐요'가 떠요.",
     "오늘 별자리 운세를 본 뒤 생일 정보를 바꾸면 별자리 결과 화면에도 같은 안내 한 줄이 보여요. 새로 고쳐도 그날은 계속 보여요.",
-    "최애 런 고르기의 '이번 주 랭킹'에 기록이 없으면 안내 문구가 카드 가운데에 보이고, 화면 폭 1007~1023px 타로 결과 그림 양옆의 흐린 띠와 경계선이 없어졌어요.",
     "예시 데이터로 만든 로컬 화면입니다."
   ],
   "path": "/chemi/star",
   "images": [
-    "release-notes/images/2026-12-28-chemi-star-birth-change-390-local.png",
-    "release-notes/images/2026-12-28-chemi-run-rank-empty-1440-local.png",
-    "release-notes/images/2026-12-28-chemi-tarot-hero-1015-local.png"
+    "release-notes/images/2026-12-28-chemi-star-birth-change-390-local.png"
   ]
 }

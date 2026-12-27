@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "최애 런 고르기의 '이번 주 랭킹'에 아직 기록이 없으면 빈칸 없이 안내 문구가 카드 가운데에 보여요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/chemi/games/run",
+  "images": [
+    "release-notes/images/2026-12-28-chemi-run-rank-empty-1440-local.png"
+  ]
+}
