@@ -82,7 +82,7 @@ export function Ranking({ rows, loaded, loading = false, copy, locale, names, ne
       <FanHeading as="h2">{copy.ranking}</FanHeading>
       {onAll && rows.length > 0 && <FanSectionLink onClick={onAll}>{copy.allRanks}</FanSectionLink>}
     </header>
-    <ol>
+    {loaded && rows.length === 0 ? <FanText as="p" role="meta" className={styles.rankEmpty}>{getMatchCopy(locale).emptyRanking}</FanText> : <ol>
       {places.map((place) => line(loaded ? rows.find((row) => row.place === place) : undefined, `top${place}`, undefined, loaded ? place : undefined))}
       {near && around.length > 0 && <>
         <li data-row="" data-gap="true" data-slot="near" aria-hidden="true">{me && me.place > limit + 2 && <FanText role="meta">···</FanText>}</li>
@@ -90,12 +90,12 @@ export function Ranking({ rows, loaded, loading = false, copy, locale, names, ne
         {line(around.find((row) => row.isMe), "mine")}
         {line(around.find((row) => row.place === me!.place + 1), "near1", "near")}
       </>}
-    </ol>
-    <footer>
+    </ol>}
+    {/* 기록이 없으면 빈 상태 문구는 줄 자리(넓은 화면에서 늘어난 가운데 칸)의 가운데에 서고, 아래 칸은 참여자 수·지난주 순위가 있을 때만 남는다. */}
+    {(rows.length > 0 || !loaded || footer) && <footer>
       {above && near && <FanText role="meta" className={styles.above}><span>{fill(copy.above, { name: rankName(above.nickname, locale, above.place) })}</span><b>{fill(copy.points, { n: number.format(above.score - me!.score) })}</b></FanText>}
       {footer && <FanText role="meta">{footer}</FanText>}
-      {loaded && rows.length === 0 && <FanText role="meta">{getMatchCopy(locale).emptyRanking}</FanText>}
-    </footer>
+    </footer>}
   </section>;
 }
 

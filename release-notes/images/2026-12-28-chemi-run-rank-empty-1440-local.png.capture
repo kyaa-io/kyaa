@@ -1,0 +1,1 @@
+{"tool":"local-login","url":"http://localhost:3741/chemi/games/run","mode":"login","capturedAt":"2026-12-27T19:42:22.902Z","sha256":"30d5d8b0e2cf52ee282e19aa2bcb5caf2467fd6d5fa2c2ade55b9ea9863a9a20","appFlags":{"CHEMI_ASK_AI":"false","CHEMI_TAB":"true"},"allowedImageHosts":["dev.kyaa.io","kyaa.io","staging.kyaa.io"]}

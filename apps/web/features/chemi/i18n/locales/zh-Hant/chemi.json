@@ -138,6 +138,7 @@
     "useSajuFresh": "有新解讀",
     "useFortuneFresh": "明天起依新生日計算",
     "useStarFresh": "明天起依新出生地計算",
+    "useTimeFresh": "明天起依新出生時間計算",
     "loadFail": "無法載入。",
     "retry": "重試",
     "editTitle": "修改我的資訊",

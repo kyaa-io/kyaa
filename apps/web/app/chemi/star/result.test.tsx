@@ -178,3 +178,14 @@ it("shows how many questions are left on the ask button, like the fortune result
   expect(ask?.textContent).toContain("이 결과로 질문하기");
   expect(fetcher).toHaveBeenCalledWith(`/api/chemi/ask?r=${reading.readingId}&c=changha`, expect.anything());
 });
+
+it("says the result switches tomorrow when the birth info changed after today's reading, with the same words as the MY tile", () => {
+  const plain = render(<StarResult locale="ko" reading={reading} character="changha" backHref="/chemi/star" onChart={() => {}} onAsk={() => {}} />);
+  expect(screen.queryByText(/^내일부터/)).toBeNull();
+  plain.unmount();
+  for (const [birthChange, words] of [["place", "내일부터 새 태어난 곳으로 봐요"], ["time", "내일부터 새 태어난 시간으로 봐요"], ["birth", "내일부터 새 생일"]] as const) {
+    const view = render(<StarResult locale="ko" reading={{ ...reading, birthChange }} character="changha" backHref="/chemi/star" onChart={() => {}} onAsk={() => {}} />);
+    expect(screen.getByText(words)).toBeTruthy();
+    view.unmount();
+  }
+});

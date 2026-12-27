@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { overviewSummary } from "@/server/chemi-engine/moabogi/summary";
 import { parseAppLocale } from "@/i18n/locales";
 import { tarotCardContent } from "@/server/chemi-tarot/cards";
@@ -225,12 +226,41 @@ async function upgradeSavedReading(
     (saved.content !== "star" || saved.kind !== "daily")
   )
     return saved;
-  if (saved.result?.stars || !saved.result?.natal || !saved.kstDate) return saved;
+  if (!saved.result?.natal || !saved.kstDate) return saved;
   const profile = z
     .object({ birth: birth.nullable() })
     .parse(await readProfile());
   if (!profile.birth) return saved;
-  return { ...saved, result: starDailyResult(profile.birth, saved.kstDate) };
+  if (!saved.result.stars) return { ...saved, result: starDailyResult(profile.birth, saved.kstDate) };
+  // 오늘 결과는 하루 안에 그대로 다시 보인다. 그 뒤에 생일 정보를 고쳤으면 화면이 '내일부터 새 정보로' 한 줄을 띄운다.
+  const birthChange = starBirthChange(saved.result, profile.birth, saved.kstDate);
+  return birthChange ? { ...saved, birthChange } : saved;
+}
+
+/** 저장했다 다시 읽은 꼴(JSON 왕복: -0 은 0, undefined 칸은 빠짐)으로 맞춘다. */
+const asStored = (value: unknown) => JSON.parse(JSON.stringify(value)) as unknown;
+type StarNatal = { natal: { longitude: number }[]; timeKnown: boolean; ascendant?: string | null; stars?: unknown; reasons?: unknown };
+const sameNatal = (a: StarNatal, b: StarNatal) =>
+  a.timeKnown === b.timeKnown &&
+  a.natal.length === b.natal.length &&
+  a.natal.every((planet, i) => Math.abs(planet.longitude - b.natal[i]!.longitude) < 1e-6);
+
+/**
+ * 저장된 오늘 별자리 결과가 지금 생일 정보로 다시 계산한 것과 다르면 무엇이 바뀌었는지 돌려준다(MY '쓰는 곳' 칩과 같은 분류).
+ * - place: 행성 자리는 그대로이고 상승궁만 다르다(같은 시간대 안에서 태어난 곳을 바꿈), 또는 태어난 곳이 비어 있던 때(한국 시각)의 행성 자리와 같다.
+ * - time: 태양 자리가 1도 안에서만 움직였다(하루 안의 시각 차이). 1도 이상이면 생일이 바뀐 것으로 본다.
+ */
+function starBirthChange(saved: StarNatal, b: Birth, day: string): "place" | "time" | "birth" | null {
+  const now = starDailyResult(b, day);
+  if (!Array.isArray(saved.natal) || saved.natal.length !== now.natal.length) return null;
+  const natalSame = sameNatal(saved, now);
+  // 다시 계산해도 보이는 결과(상승궁·별점·이유)가 같으면 내일도 같으니 알리지 않는다. 저장된 값은 jsonb 라 키 순서가 바뀌어 있어 순서와 상관없이 비교한다.
+  if (natalSame && (saved.ascendant ?? null) === now.ascendant &&
+      isDeepStrictEqual(saved.stars, asStored(now.stars)) && isDeepStrictEqual(saved.reasons, asStored(now.reasons))) return null;
+  if (natalSame || sameNatal(saved, starDailyResult({ ...b, birthLat: null, birthLon: null, birthTz: null }, day)))
+    return "place";
+  const sunMoved = Math.abs(saved.natal[0]!.longitude - now.natal[0]!.longitude) % 360;
+  return Math.min(sunMoved, 360 - sunMoved) < 1 ? "time" : "birth";
 }
 
 const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());

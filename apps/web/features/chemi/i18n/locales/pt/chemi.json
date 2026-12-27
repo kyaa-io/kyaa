@@ -138,6 +138,7 @@
     "useSajuFresh": "Nova leitura pronta",
     "useFortuneFresh": "Nova data a partir de amanhã",
     "useStarFresh": "Novo local de nascimento a partir de amanhã",
+    "useTimeFresh": "Novo horário de nascimento a partir de amanhã",
     "loadFail": "Não foi possível carregar.",
     "retry": "Tentar de novo",
     "editTitle": "Editar meus dados",
