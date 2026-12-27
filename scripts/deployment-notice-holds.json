@@ -189,7 +189,8 @@
     "release-notes/2026-12-27-chemi-ask-leave-back-order.json",
     "release-notes/2026-12-27-chemi-ask-leave-after-chip-clear.json",
     "release-notes/2026-12-27-chemi-ask-leave-confirm.json",
-    "release-notes/2026-12-27-chemi-tomorrow-remind-common.json"
+    "release-notes/2026-12-27-chemi-tomorrow-remind-common.json",
+    "release-notes/2026-12-28-chemi-today-partner-mark.json"
   ],
   "telegram-certification": [
     "release-notes/2026-11-21-telegram-certification-summary.json",

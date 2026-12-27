@@ -96,11 +96,12 @@
   flex: 1;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
+  justify-content: center;
+  gap: var(--space-1) var(--space-3);
 }
 .partnerSeen {
   flex-basis: 100%;
+  text-align: center;
   color: var(--color-accent-ink);
 }
 .picker > button:not([aria-pressed]) {
