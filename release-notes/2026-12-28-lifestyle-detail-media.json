@@ -4,9 +4,9 @@
     "사진 왼쪽 아래에 '아이템 N'과 첫 장소 알약이 붙고, PC에서는 사진·글·상세 정보가 세 칸으로 나란히 놓여요.",
     "틱톡 영상은 표지를 누르면 그 자리에서 재생되고, 인스타그램 영상은 인스타그램 원본이 새 창으로 열려요.",
     "상세 정보 아래 '인스타그램 원본 보기'는 큰 버튼 대신 가운데 정렬된 글자 링크로 바뀌었어요.",
-    "예시 데이터로 만든 로컬 화면입니다."
+    "예시 데이터로 만든 확인용 화면입니다."
   ],
-  "path": "/c/changha",
+  "path": "/c/changha/notices/instagram-f08f226dee980dfd",
   "images": [
     "release-notes/images/2026-12-28-lifestyle-detail-media-1440.png",
     "release-notes/images/2026-12-28-lifestyle-detail-media-390.png"
