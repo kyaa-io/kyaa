@@ -226,7 +226,10 @@ export function jsxTags(code, name) {
   return out;
 }
 
-const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+// C10 그림 문자 범위: 그림 문자(1F300~1FAFF)·기호(2600~27BF)·별과 동그라미(2B50·2B55).
+const EMOJI_CHARS = '\\u{1F300}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{2B50}\\u{2B55}';
+const EMOJI = new RegExp(`[${EMOJI_CHARS}]`, 'u');
+const PICTOGRAM = '(?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic}\\uFE0F)';
 
 export function scanTsx(code, file) {
   const out = new Map();
@@ -260,8 +263,12 @@ export function scanTsx(code, file) {
   for (const m of c.matchAll(/locale === ["']ko["'] \? ["'][^"']*/g)) add(out, `C8|${short(m[0], 60)}`);
   for (const m of c.matchAll(/[+＋]\s?\d+\s?P\b/g)) add(out, `C9|${m[0]}`);
   for (const m of c.matchAll(new RegExp(RETIRED_HEART_RE, 'g'))) add(out, `C12|${m[0]}`);
-  for (const m of c.matchAll(/>([^<>{}]*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}][^<>{}]*)</gu)) add(out, `C10|${short(m[1], 40)}`);
-  for (const m of c.matchAll(/(["'`])([^"'`\n]*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}][^"'`\n]*)\1/gu)) add(out, `C10|${short(m[2], 40)}`);
+  for (const m of c.matchAll(new RegExp(`>([^<>{}]*[${EMOJI_CHARS}][^<>{}]*)<`, 'gu'))) add(out, `C10|${short(m[1], 40)}`);
+  for (const m of c.matchAll(new RegExp(`(["'\`])([^"'\`\\n]*[${EMOJI_CHARS}][^"'\`\\n]*)\\1`, 'gu'))) add(out, `C10|${short(m[2], 40)}`);
+  // 글 사이에 {식}이 끼면 위 첫 줄이 놓친다: <h2>🚀 {title}</h2> · <h2>{title} 🔥</h2> (따옴표 없는 글만 — 문자열은 위 둘째 줄이 센다).
+  // 기존 기준선에 없던 곳이라 ★·✓ 같은 글자형 기호는 빼고 그림으로 그려지는 그림 문자(Emoji_Presentation)만 본다.
+  for (const m of c.matchAll(new RegExp(`[>}]([^<>{}"'\`]*${PICTOGRAM}[^<>{}"'\`]*)\\{`, 'gu'))) add(out, `C10|${short(m[1], 40)}`);
+  for (const m of c.matchAll(new RegExp(`\\}([^<>{}"'\`]*${PICTOGRAM}[^<>{}"'\`]*)<`, 'gu'))) add(out, `C10|${short(m[1], 40)}`);
   for (const m of c.matchAll(/from\s+["'](@radix-ui\/[\w-]+)/g)) add(out, `N15|${m[1]}`);
   if (!/^apps\/web\/components\/(fan-ui|ui\/overlay)\//.test(file)) {
     for (const m of c.matchAll(/from\s+["'](@base-ui\/react[\w/-]*)/g)) add(out, `N15b|${m[1]}`);
@@ -292,11 +299,12 @@ const NUMBERS_RE = /\d+(K|만)\+|99\.\d%|24\/7/;
 const SAFE_KEY = /(Legal|Notice|Error|Source)$/;
 
 function scanCopy(entries, out) {
-  for (const { key, ko } of entries) {
+  for (const { key, ko, en = '' } of entries) {
     if (typeof ko !== 'string') continue;
     const m = ko.match(COPY_RE); if (m) add(out, `S12|${key}: ${m[0]}`);
     const n = ko.match(NUMBERS_RE); if (n) add(out, `S13|${key}: ${n[0]}`);
     if (EMOJI.test(ko)) add(out, `C10|${key}: ${short(ko, 30)}`);
+    else if (EMOJI.test(en)) add(out, `C10|${key}: ${short(en, 30)}`); // 영어 문구에만 있는 그림 문자
     const heart = ko.match(RETIRED_HEART_RE); if (heart) add(out, `C12|${key}: ${heart[0]}`);
     if (/×(\{|\d)/.test(ko)) add(out, `N20|${key}`);
     const dots = (ko.match(/ — | - |·/g) ?? []).length;
@@ -318,6 +326,6 @@ export function scanSourceTs(code) {
 export function scanSourceJson(text) {
   const out = new Map();
   const data = JSON.parse(text);
-  scanCopy(Object.entries(data).map(([key, v]) => ({ key: v.id ?? key, ko: v.ko })), out);
+  scanCopy(Object.entries(data).map(([key, v]) => ({ key: v.id ?? key, ko: v.ko, en: typeof v.en === 'string' ? v.en : '' })), out);
   return out;
 }
