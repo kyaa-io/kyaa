@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { FanEntityCard } from "./fan-entity-card";
@@ -59,6 +60,15 @@ describe("FanEntityCard list row", () => {
     expect(container.querySelector("[data-tile-media]")?.getAttribute("data-tile-media")).toBe("page");
     rerender(<FanEntityCard size="tile" href="/a" image={{ slug: "elina", src: "/images/guest-home/elina-card.jpg" }} name="엘리나" kind="fan" locale="ko" memberCount={3} />);
     expect(container.querySelector("[data-tile-media]")?.getAttribute("data-tile-media")).toBe("creator");
+  });
+
+  it("tile size: a 1px inner line above the picture keeps the card edge when the logo is white", () => {
+    const css = readFileSync("components/fan-ui/fan-entity-card.module.css", "utf8");
+    const edge = css.split("\n").find((line) => line.startsWith(".tileMedia::after {"))!;
+    expect(edge).toContain("inset: 0");
+    expect(edge).toContain("border-radius: inherit");
+    expect(edge).toContain("box-shadow: inset 0 0 0 1px var(--color-line)");
+    expect(edge).toContain("pointer-events: none");
   });
 });
 

@@ -35,6 +35,8 @@
 .tile:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-media); }
 .tileMedia { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-media); background: var(--color-soft); }
 .tileMedia > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* A white logo fills the square and would hide the card shape: a 1px inner line above the picture keeps the edge on every picture, same line as the home banner (heroShine). */
+.tileMedia::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--color-line); pointer-events: none; }
 /* Logos and banners of hobby and brand pages keep all their content: contained, and the margin is the picture's own blurred colour (media-fill). */
 .tileMedia > .tileLogo { object-fit: contain; }
 .waveLogo { background: var(--color-surface); padding: var(--space-2); }
