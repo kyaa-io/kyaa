@@ -34,6 +34,8 @@ import { useCommunityResource } from "@/features/fanpage/ui/use-community-resour
 const parseFans = (value: unknown) => fanCommunitySchema.parse(value);
 import { shopCopy } from "@/features/commerce/ui/shop-copy";
 import { proofTab } from "./home-copy";
+import { isKpexSlug } from "@/features/kpex/domain";
+import { kpexCopy, kpexLocale } from "@/features/kpex/copy";
 import { ProofTabLabel } from "./proof-tab-label";
 import { SourceStatePanel } from "./source-state-panel";
 import styles from "./groups.module.css";
@@ -49,7 +51,9 @@ function useTabs(): FanTabItem[] {
   if (shop) items.push({ key: "shop", label: shopCopy(g.locale).tab });
   // 채팅방 탭 이름 옆에 안 읽은 메시지 수. 채팅방을 보고 있는 동안에는 묻지 않는다.
   const unread = useChatUnread(fanNavigation && g.activeTab !== "rooms" ? g.page?.id ?? null : null);
-  return items.map((item) => ({ ...item, ...(item.key === "rooms" && unread ? { count: unread } : {}), href: g.hrefFor(item.key), onSelect: () => g.selectTab(item.key), onPreload: () => g.preloadTab(item.key) }));
+  // KPEX has no chat rooms or fan-proof quiz: its tabs are Home, Board and Calendar (Figma 28:285).
+  const shown = isKpexSlug(g.routeSlug) ? items.filter((item) => ["home", "board", "calendar"].includes(item.key)) : items;
+  return shown.map((item) => ({ ...item, ...(item.key === "rooms" && unread ? { count: unread } : {}), href: g.hrefFor(item.key), onSelect: () => g.selectTab(item.key), onPreload: () => g.preloadTab(item.key) }));
 }
 
 /** 머리·접속 띠·탭. 레이아웃 안에서 한 번만 마운트되어 탭을 바꿔도 같은 노드로 남는다. */
@@ -91,6 +95,8 @@ export function GroupPageHead() {
   if (!name || !g.kind || waitingForCreator) return <FanPageHeaderSkeleton stats={stats} tabs={tabs} />;
   // 팬이 신청해 연 크리에이터 페이지(Unverified): kyaa official 표시 대신 '팬이 만든 페이지(비공식)'.
   const unverified = Boolean(g.page?.unverified || g.celebrity?.unverified);
+  // KPEX: no fan count and no verify quiz yet; the header names the page as official instead.
+  const kpex = isKpexSlug(g.celebrity?.slug);
   const summary = g.celebrity ? <span ref={observeElement} lang={summaryTranslation.showing ? g.locale : undefined}>{summaryTranslation.texts[0]}</span> : g.page?.description;
   return <>{g.kind === "fan" ? <CreatorEntryToast /> : null}<FanPageHeader
     frameId={g.routePageId ?? g.routeSlug ?? g.page?.id}
@@ -102,7 +108,8 @@ export function GroupPageHead() {
     description={summary}
     descriptionLabels={pageHeadCopy(g.locale)}
     descriptionAction={g.celebrity ? <TranslationControl locale={g.locale} translation={summaryTranslation} /> : undefined}
-    star={g.kind === "fan" && g.celebrity && g.authenticated && g.star?.state === "filled" ? undefined : g.star}
+    star={kpex || g.kind === "fan" && g.celebrity && g.authenticated && g.star?.state === "filled" ? undefined : g.star}
+    officialLabel={kpex ? kpexCopy[kpexLocale(g.locale)].official : undefined}
     badge={<GroupArtistBadge locale={g.locale} />}
     verified={g.kind !== "hobby" && Boolean(g.page?.celebrityId ?? g.celebrity) && !unverified && !g.page?.noOfficialMark}
     unofficial={g.kind === "fan" && unverified}
@@ -111,7 +118,7 @@ export function GroupPageHead() {
     // 페이지 좋아요(옛 히어로의 '좋아요 남기기'): 누르면 이 페이지의 좋아요 수가 오르고 홈 크리에이터 랭킹(좋아요 순)에 반영된다.
     utility={g.kind === "fan" && g.celebrity ? <><ReactionAction slug={g.celebrity.slug} locale={g.locale} variant="header" showRewardDialog={g.celebrity.slug !== "gggi"} /><FanPageOperatorLink slug={g.celebrity.slug} locale={g.locale} /></> : undefined}
     menu={g.detail?.membership ? <GroupPageMenu key={g.ownerKey} detail={g.detail} locale={g.locale} refresh={g.refresh} /> : g.reserveMenu ? <span aria-hidden="true" /> : undefined}
-    stats={stats}
+    stats={kpex ? undefined : stats}
     tabs={tabs}
   /></>;
 }

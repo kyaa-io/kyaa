@@ -389,3 +389,5 @@
 
 /* kyaa wave 브랜드 홈(Figma 58:1482): 본문 968 | 레일 360, 사이 32. */
 @media(min-width:1024px){.creatorHomeLayout[data-wave-brand]{grid-template-columns:minmax(0,1fr) var(--rail-md);column-gap:var(--space-8)}}
+/* KPEX 오른쪽 칸: 칸이 화면보다 길지 않을 만큼 높을 때만 따라 내려온다(약 1000px 높이의 칸이 잘리지 않도록). */
+@media(min-width:1024px) and (min-height:70rem){.creatorHomeAside[data-kpex]{position:sticky;top:calc(var(--fan-header-height) + var(--space-6))}}
