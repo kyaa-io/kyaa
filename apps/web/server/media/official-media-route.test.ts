@@ -14,7 +14,7 @@ it("resolves a notice video's real cover only after the notice is authorized", a
   rpc.mockResolvedValueOnce({ notices: [notice], hasMore: false }).mockResolvedValueOnce({ ...notice, body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "가을 메이크업", marks: [{ type: "link", attrs: { href } }] }] }] } });
   rpc.mockResolvedValue({ [href]: image });
   const response = await run(new Request("https://byus.test/api"), "elina");
-  expect((await response.json()).items[0]).toMatchObject({ href, image, kind: "videos" });
+  expect((await response.json()).items[0]).toMatchObject({ href: "/c/elina/notices/official-post", videoSourceHref: href, image, kind: "videos" });
   expect(readExternalVideoThumbnail).not.toHaveBeenCalled();
   expect(rpc).toHaveBeenLastCalledWith("read_public_video_thumbnails", { p_hrefs: [href] });
   rpc.mockResolvedValueOnce({ notices: [notice], hasMore: false }).mockResolvedValueOnce(null);

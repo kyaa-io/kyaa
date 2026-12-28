@@ -32,15 +32,19 @@ export function ga4PageLocation(origin: string, pathname: string): { location: s
 /** kyaa's own reminder mail campaigns (event_reminder_campaigns.key). */
 const REMINDER_CAMPAIGNS = ["raffle-1125-d1"];
 
-/**
- * The address GA4 receives has no query, so a click from a reminder mail or an ad would look like a direct or referral
- * visit. For those links only, the campaign is passed as GA4's own fields: a reminder campaign from the list above, or a
- * paid ad whose source is on the sign-up source list and whose campaign is a safe tag name (utm-tag.ts). Nothing else of
- * the query (click ids, content, term, tokens) is passed.
- */
-export function ga4Campaign(search: string): Record<"campaign_source" | "campaign_medium" | "campaign_name", string> | null {
+function isTour(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 60 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) && utmTagValue(value) === value;
+}
+
+/** Only reminder mail, paid ads and a booth tag matching the current tour survive query removal. */
+export function ga4Campaign(search: string, pathname = "") {
   const query = new URLSearchParams(search);
   const name = query.get("utm_campaign");
+  if (query.get("utm_source") === "popup_qr" && query.get("utm_medium") === "offline") {
+    const content = query.get("utm_content");
+    if (!isTour(name) || pathname !== `/events/popup/${name}` || !content || !/^booth([1-9]|1[0-9]|20)$/.test(content)) return null;
+    return { campaign_source: "popup_qr", campaign_medium: "offline", campaign_name: name, campaign_content: content };
+  }
   if (query.get("utm_source") === "email" && query.get("utm_medium") === "reminder" && name && REMINDER_CAMPAIGNS.includes(name)) {
     return { campaign_source: "email", campaign_medium: "reminder", campaign_name: name };
   }
@@ -75,6 +79,11 @@ export const GA4_EVENT_PARAMETERS = {
   fan_verification_submit: { outcome: ["passed", "failed"], score: [0, 1, 2, 3] },
   passport_issued: {},
   daily_checkin: {},
+  popup_stamp_checkin: {
+    tour: "tour", booth: Array.from({ length: 21 }, (_, position) => position), method: ["qr", "code"],
+    result: ["ok", "already", "wrong_code", "closed", "rate_limited", "error", "login_required"],
+  },
+  popup_stamp_entry: { tour: "tour" },
   post_create: { board: ["fan", "group"] },
   cheer: {},
   share: { method: ["native", "copy"], content_type: shareContent },
@@ -93,7 +102,7 @@ export const GA4_EVENT_PARAMETERS = {
     app: ["instagram", "threads", "kakao", "facebook", "line", "tiktok", "telegram", "x", "webview"],
     method: ["line", "kakao", "instagram", "safari", "intent", "copy"],
   },
-} as const satisfies Record<string, Record<string, "string" | readonly (string | number)[]>>;
+} as const satisfies Record<string, Record<string, "string" | "tour" | readonly (string | number)[]>>;
 
 export type Ga4EventName = keyof typeof GA4_EVENT_PARAMETERS;
 export type Ga4Parameters = Record<string, string | number>;
@@ -101,10 +110,15 @@ export type Ga4Parameters = Record<string, string | number>;
 /** Drops the event (null) when a parameter is unknown or out of its list. page_view strings must be kyaa-built. */
 export function ga4Payload(name: string, parameters: Ga4Parameters = {}): { name: Ga4EventName; parameters: Ga4Parameters } | null {
   if (!Object.hasOwn(GA4_EVENT_PARAMETERS, name)) return null;
-  const allowed = GA4_EVENT_PARAMETERS[name as Ga4EventName] as Record<string, "string" | readonly (string | number)[]>;
+  const allowed = GA4_EVENT_PARAMETERS[name as Ga4EventName] as Record<string, "string" | "tour" | readonly (string | number)[]>;
+  if ((name === "popup_stamp_checkin" || name === "popup_stamp_entry") && Object.keys(parameters).length !== Object.keys(allowed).length) return null;
   for (const [key, value] of Object.entries(parameters)) {
     const rule = allowed[key];
-    if (!rule) return null;
+    if (!Object.hasOwn(allowed, key) || !rule) return null;
+    if (rule === "tour") {
+      if (!isTour(value)) return null;
+      continue;
+    }
     if (rule === "string" ? typeof value !== "string" || value.length > 300 : !rule.includes(value)) return null;
   }
   return { name: name as Ga4EventName, parameters };

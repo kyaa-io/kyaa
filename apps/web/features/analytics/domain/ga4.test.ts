@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ga4PageLocation, ga4Campaign, ga4PageReferrer, ga4Payload, readGa4MeasurementId } from "./ga4";
+import { type Ga4Parameters, ga4PageLocation, ga4Campaign, ga4PageReferrer, ga4Payload, readGa4MeasurementId } from "./ga4";
 import { GA4_EVENT_NAME } from "./funnel-event";
 
 describe("GA4 boundary", () => {
@@ -87,5 +87,36 @@ describe("GA4 boundary", () => {
     expect(ga4Payload("chemi_daypart_revisit", { opened: 2 })).not.toBeNull();
     expect(ga4Payload("chemi_daypart_revisit", { opened: 4 })).toBeNull();
     expect(ga4Payload("chemi_daypart_open", { period: "night", character: "elina" })).toBeNull();
+  });
+});
+
+describe("popup stamp privacy", () => {
+  it("attributes only a matching offline booth campaign without copying the query", () => {
+    const path = "/events/popup/winter-2026";
+    const search = "?code=AB7K&member=private&utm_source=popup_qr&utm_medium=offline&utm_campaign=winter-2026&utm_content=booth5";
+    expect(ga4Campaign(search, path)).toEqual({
+      campaign_source: "popup_qr", campaign_medium: "offline", campaign_name: "winter-2026", campaign_content: "booth5",
+    });
+    expect(ga4Campaign(search, "/events/popup/other")).toBeNull();
+    for (const invalid of ["AB7K", "booth21", "booth0", "booth5-private"]) {
+      expect(ga4Campaign(search.replace("booth5", invalid), path)).toBeNull();
+    }
+  });
+
+  it("rejects extra fields, identifiers, codes and unknown outcomes", () => {
+    const params = { tour: "winter-2026", booth: 2, method: "code", result: "ok" };
+    expect(ga4Payload("popup_stamp_checkin", params)?.parameters).toEqual(params);
+    expect(ga4Payload("popup_stamp_entry", { tour: params.tour })?.parameters).toEqual({ tour: params.tour });
+    const privateFields: Ga4Parameters[] = [
+      { code: "AB7K" }, { memberId: "private" }, { tour: "AB7K" }, { tour: "123456789" }, { tour: "a@b.c" },
+    ];
+    for (const unsafe of privateFields) {
+      expect(ga4Payload("popup_stamp_entry", { tour: params.tour, ...unsafe })).toBeNull();
+      expect(ga4Payload("popup_stamp_checkin", { ...params, ...unsafe })).toBeNull();
+    }
+    const invalidFields: Ga4Parameters[] = [{ booth: 21 }, { booth: "AB7K" }, { method: "secret" }, { result: "unknown" }];
+    for (const unsafe of invalidFields) {
+      expect(ga4Payload("popup_stamp_checkin", { ...params, ...unsafe })).toBeNull();
+    }
   });
 });

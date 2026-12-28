@@ -143,3 +143,18 @@ describe("shorts → fan page (PM 11/13)", () => {
     expect(line).toHaveAttribute("data-ended");
   });
 });
+
+it.each([["rail", "/?locale=en"], ["grid", "/shorts?locale=en"]] as const)("opens the official short's post from the %s", (layout, returnTo) => {
+  const item = {
+    id: "notice-short", platform: "tiktok", videoId: "7690854938997558549", title: "Creator clip",
+    href: "https://www.tiktok.com/@ifewknow/video/7690854938997558549", sourceNoticeSlug: "tiktok-1234567890abcdef",
+    creator: { slug: "changha", name: "Changha" },
+  } satisfies HomeShort;
+  render(<HomeShorts items={[item]} locale="en" layout={layout} />);
+  const link = screen.getByRole("link", { name: item.title });
+  const target = new URL(link.getAttribute("href")!, "https://kyaa.test");
+  expect(target.pathname).toBe("/c/changha/notices/tiktok-1234567890abcdef");
+  expect(target.searchParams.get("locale")).toBe("en");
+  expect(target.searchParams.get("returnTo")).toBe(returnTo);
+  expect(link).not.toHaveAttribute("target");
+});

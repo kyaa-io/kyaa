@@ -11,7 +11,7 @@ import { isAwsHosting } from "@/server/config/hosting";
 import { createShortSharedCache, PUBLIC_READ_STALE_MS, PUBLIC_READ_TIMEOUT_MS, type ShortSharedCache } from "@/server/cache/short-shared-cache";
 import { homeGalleryPageSchema, homeShortRowsPageSchema, type HomeGalleryPage, type HomeShort } from "@/features/home/domain/home-gallery";
 
-type Db = Pick<SupabaseClient, "rpc">;
+type Db = Pick<SupabaseClient, "rpc" | "from">;
 const SHORTS_READ = 12;
 const SHORTS_POOL = 60;
 /** Video ids per like-count read (the SQL limit) and how many of those reads run at once. */
@@ -113,9 +113,30 @@ export class HomeGalleryRepository {
     return items.map(item => covers[item.href] ? { ...item, thumbnail: covers[item.href] } : item);
   }
 
+  /** Public TikTok rows come from notices. Confirm the published slug, including older video-ID slugs. */
+  private async withSourceNotices(items: HomeShort[]): Promise<HomeShort[]> {
+    const candidates = new Map(items.filter(item => item.platform === "tiktok" && !item.sourceNoticeSlug).map(item =>
+      [item.id, [snsIngestSlug("tiktok", item.videoId), `tiktok-${item.videoId}`]]));
+    if (!candidates.size) return items;
+    const { data, error } = await this.db.from("celebrity_notices")
+      .select("slug,celebrities!inner(slug)")
+      .in("slug", [...new Set([...candidates.values()].flat())])
+      .eq("publication_status", "published")
+      .eq("visibility", "public")
+      .is("archived_at", null);
+    if (error) throw new HomeGalleryRepositoryError(error.message);
+    const rows = z.array(z.object({ slug: z.string(), celebrities: z.object({ slug: z.string() }) })).parse(data);
+    const published = new Set(rows.map(row => `${row.celebrities.slug}/${row.slug}`));
+    return items.map(item => {
+      const sourceNoticeSlug = candidates.get(item.id)?.find(slug => published.has(`${item.creator.slug}/${slug}`));
+      return sourceNoticeSlug ? { ...item, sourceNoticeSlug } : item;
+    });
+  }
+
   /** Shorts holds only sources that play inside kyaa. Instagram rows are left out here so paging counts only what is shown. */
   private playableShorts(rows: z.infer<typeof homeShortRowsPageSchema>["items"]): Promise<HomeShort[]> {
-    return this.withThumbnails(rows.filter(row => row.platform !== "instagram"));
+    const items = rows.filter(row => row.platform !== "instagram");
+    return this.withThumbnails(items).then(items => this.withSourceNotices(items));
   }
 
   /** The home rail uses curator order. The catalog reads all public videos by publication date. */
@@ -159,9 +180,8 @@ export class HomeGalleryRepository {
       items.push(...this.named(locale, await this.withoutUnverified(await this.playableShorts(page.items))));
       if (!page.hasMore) break;
     }
-    const catalogItems = items.map(item => item.platform === "youtube" ? item : { ...item, sourceNoticeSlug: snsIngestSlug(item.platform, item.videoId) });
     const [itemsWithAvatars, likes] = await Promise.all([
-      this.withAvatars(locale, catalogItems),
+      this.withAvatars(locale, items),
       this.readLikeCounts(items.map(item => item.videoId)),
     ]);
     return { items: itemsWithAvatars, likes };

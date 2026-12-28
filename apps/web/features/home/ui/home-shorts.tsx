@@ -33,7 +33,7 @@ export const shortCover = (item: HomeShort) => item.platform === "tiktok" ? `/im
 const platformName = (item: HomeShort) => item.platform === "tiktok" ? "TikTok" : "YouTube";
 
 /**
- * One short. The /shorts grid: the card button plays (cover and title); the creator line under it is its own link to the fan page. The home rail keeps its compact caption.
+ * One short. The card opens its official notice when available. Other cards open the viewer from the rail or play in the grid. The creator line in the grid links to the fan page.
  * The caption is an outside original: the screen shows it in the chosen language with a 번역 mark, or the original with a 원문 mark; the stored caption is never changed.
  */
 function ShortCard({ item, locale, grid, onOpen, onUncovered }: { item: HomeShort; locale: AppLocale; grid: boolean; onOpen: () => void; onUncovered: (id: string) => void }) {
@@ -46,8 +46,12 @@ function ShortCard({ item, locale, grid, onOpen, onUncovered }: { item: HomeShor
     <CreatorAvatar slug={item.creator.slug} src={item.creator.avatar?.src ?? null} photos={item.creator.avatar?.photos} size={32} />
     <span className={styles.details}>{title(styles.title!)}<span className={styles.metaLine}><FanText role="meta" className={styles.meta}><span translate="no" data-user-content="">{name}</span> · {platformName(item)}</FanText>{mark}</span></span>
   </span>;
+  const returnTo = `${grid ? "/shorts" : "/"}?locale=${locale}`;
+  const detailHref = item.sourceNoticeSlug
+    ? `/c/${encodeURIComponent(item.creator.slug)}/notices/${encodeURIComponent(item.sourceNoticeSlug)}?${new URLSearchParams({ locale, returnTo })}`
+    : null;
   return <li className={styles.item} data-row="short" data-original-scope="">
-    {!grid ? <FanDocumentLink href={`/shorts?locale=${locale}&video=${encodeURIComponent(item.videoId)}`} className={styles.card} ariaLabel={caption.value} sourcePart={caption.value}>{cover}{body}</FanDocumentLink>
+    {(detailHref || !grid) ? <FanDocumentLink href={detailHref ?? `/shorts?locale=${locale}&video=${encodeURIComponent(item.videoId)}`} className={styles.card} ariaLabel={caption.value} sourcePart={caption.value}>{cover}{body}</FanDocumentLink>
       : <FanAction variant="text" type="button" className={styles.card} ariaLabel={caption.value} sourcePart={caption.value} onClick={onOpen}>{cover}{body}</FanAction>}
     {grid && <CreatorGroupLink item={item} locale={locale} className={styles.creatorLink} source />}
   </li>;
