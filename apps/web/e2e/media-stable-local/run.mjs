@@ -86,7 +86,7 @@ try {
   for (const width of [390, 1440]) for (const screen of ['post', 'notice']) {
     Object.assign(state, { reaction: null, likeCount: 3, postLikeRewarded: false, noticeReaction: null, noticeLikes: 2 });
     const { context, page, errors, media, reads, writes } = await open(browser, screen, width);
-    const selector = screen === 'post' ? '[data-post-body] img' : 'article img[width="960"]', readPath = screen === 'post' ? `/api/posts/${pid}` : '/api/celebrities/elina/notices/walk';
+    const selector = screen === 'post' ? '[data-post-body] img' : '[data-lead-media] img[width="960"], article img[width="960"]', readPath = screen === 'post' ? `/api/posts/${pid}` : '/api/celebrities/elina/notices/walk';
     await page.waitForFunction(selector => { const nodes = [...document.querySelectorAll(selector)]; return nodes.length === 2 && nodes.every(node => node.complete && node.naturalWidth > 0); }, selector, { timeout: 30000 });
     // The translation arrives by itself for an English reader of Korean text.
     const control = page.locator('[data-translation-control]').first();
