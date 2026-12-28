@@ -20,6 +20,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out repository
+        timeout-minutes: 4
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Use Node.js 24
