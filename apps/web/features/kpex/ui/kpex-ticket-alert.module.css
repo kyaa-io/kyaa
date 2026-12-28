@@ -1,5 +1,5 @@
 /* 티켓 알림 — Figma 40:405·40:417, 변형 44:460(Default·Consent on·Focus·Error·Subscribed). 버튼 폭은 모든 상태에서 같다(110). */
-.alert { display: grid; gap: var(--space-3); min-width: 0; }
+.alert { display: grid; gap: var(--space-3); min-width: 0; color: var(--color-ink); }
 .alert[data-rail] { padding-bottom: var(--space-6); }
 .title { margin: 0; }
 .consent > span:last-child { margin: 0; }
