@@ -1,0 +1,9 @@
+{
+  "changes": [
+    "팝업 스탬프 페이지에서 공유나 출석으로 마일리지를 받으면, 화면 위쪽 마일리지 잔액이 새로고침 없이 바로 바뀌어요.",
+    "퀴즈·운세·타로 같은 케미 화면과 댓글·채팅 보상도 받은 뒤 위쪽 잔액이 바로 맞춰져요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/events/popup/fleno-holiday-2026",
+  "images": ["release-notes/images/2026-12-28-popup-share-balance-after-390.png"]
+}
