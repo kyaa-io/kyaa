@@ -230,6 +230,15 @@
         range.selectNodeContents(t);
         for (const r of range.getClientRects()) if (r.width > 0.5 && r.height >= 3) { top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom); }
       }
+      // 글 아래 진행 막대처럼 글자 없는 줄도 같은 묶음의 한 줄이다(덕질 미션 줄: 제목 아래 막대 줄). 이 줄을 빼면 묶음이 제목 한 줄로 줄어
+      // 두 줄 묶음 가운데에 둔 그림이 어긋난 것으로 잡힌다. 글 없는 직계 자식 상자만 더한다.
+      if (node.nodeType !== 3) {
+        for (const line of node.children) {
+          if (SKIP_TAGS.has(line.tagName) || (line.textContent || "").trim() || !isVisible(line, 3)) continue;
+          const r = line.getBoundingClientRect();
+          if (r.width >= 8 && r.height >= 3) { top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom); }
+        }
+      }
       return top < bottom ? { top, bottom } : null;
     };
     const gapGroups = new Map();
@@ -457,10 +466,22 @@
       const h = document.elementFromPoint(x, y);
       return !!h && (h === el || el.contains(h));
     };
+    const coveredByFullScreenLayer = (top) => {
+      for (let n = top; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+        const ns = cs(n);
+        if (ns.position !== "fixed") continue;
+        const nr = n.getBoundingClientRect();
+        if (nr.width >= innerWidth * 0.9 && nr.height >= innerHeight * 0.9) return true;
+      }
+      return false;
+    };
     for (const el of items) {
       el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
       const r = el.getBoundingClientRect();
       const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+      // 화면 전체를 덮는 층(숏폼 뷰어·전체 화면 안내)이 위에 있으면 이 요소는 사람이 볼 수도 누를 수도 없다. 크기가 모자란 것이 아니라 가려진 것이라 잰 대상이 아니다.
+      // 작은 고정 줄(하단 로그인 줄 등)이 가린 것은 진짜 눌리지 않는 것이라 계속 잡는다.
+      if (!hits(el, cx, cy) && coveredByFullScreenLayer(document.elementFromPoint(cx, cy))) continue;
       // 늘린 영역이 한쪽으로만 나가는 부품(아래로만 16px 등)도 잡도록 방향마다 모자란 만큼 전부를 끝까지 따라간다(반으로 나누지 않는다).
       const reach = (dx, dy, start, limit) => {
         let ext = 0;
