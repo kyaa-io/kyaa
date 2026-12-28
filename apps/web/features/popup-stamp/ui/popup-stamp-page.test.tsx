@@ -3,6 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import sqlAnswer from "@/server/popup-stamp/popup-stamp-sql-response.json";
 import { popupStampStateSchema } from "../domain/popup-stamp";
 
+const sendGa4EventSoon = vi.hoisted(() => vi.fn());
+vi.mock("@/features/analytics/client/ga4-client", () => ({ sendGa4EventSoon }));
+afterEach(() => { sendGa4EventSoon.mockClear(); });
+
 const auth = vi.hoisted(() => {
   const getAccessToken = async () => "test-token";
   const guest = { ready: true, authenticated: false, getAccessToken: async () => null, user: null };
@@ -28,6 +32,7 @@ const tour = popupStampStateSchema.parse(sqlAnswer.guest);
 describe("pop-up stamp page, signed out", () => {
   it("keeps the booth code through login and shows every booth and prize", () => {
     render(<PopupStampPage initial={tour} locale="ko" initialCode="AB7K" />);
+    expect(sendGa4EventSoon.mock.calls).toEqual([["popup_stamp_checkin", { tour: tour.slug, booth: 0, method: "qr", result: "login_required" }]]);
     const login = screen.getAllByRole("link", { name: "로그인하고 출석하기" })[0]!;
     const returnTo = new URL(login.getAttribute("href")!, "https://kyaa.io").searchParams.get("returnTo");
     expect(returnTo).toBe("/events/popup/fleno-holiday-2026?locale=ko&code=AB7K");
@@ -54,6 +59,29 @@ describe("pop-up stamp page, signed out", () => {
 
 describe("pop-up stamp page, back from login with a booth code", () => {
   afterEach(() => { auth.current = auth.guest; session.current = { ready: true }; privy.bridge = null; privy.hint = null; vi.useRealTimers(); vi.unstubAllGlobals(); window.sessionStorage.clear(); window.history.replaceState(null, "", "/"); });
+
+  it.each([
+    [200, { ...sqlAnswer.checkIn, status: "checked_in", newlyEntered: true }, "ok", 1, true],
+    [200, { ...sqlAnswer.checkIn, status: "checked_in", newlyEntered: false }, "ok", 1, false],
+    [200, sqlAnswer.checkIn, "already", 1, false],
+    [200, { status: "wrong_code", attemptsLeft: 2 }, "wrong_code", 0, false],
+    [200, { status: "closed" }, "closed", 0, false],
+    [200, { status: "rate_limited" }, "rate_limited", 0, false],
+    [401, {}, "login_required", 0, false],
+    [429, {}, "rate_limited", 0, false],
+    [503, {}, "error", 0, false],
+    [200, {}, "error", 0, false],
+  ] as const)("reports only the final outcome for HTTP %i %j", async (status, body, result, booth, entered) => {
+    auth.current = auth.member;
+    Element.prototype.scrollIntoView = vi.fn();
+    vi.stubGlobal("fetch", async (_url: string, init?: RequestInit) =>
+      init?.method === "POST" ? Response.json(body, { status }) : Response.json(sqlAnswer.member));
+    render(<PopupStampPage initial={tour} locale="ko" initialCode="AB7K" />);
+    await waitFor(() => expect(sendGa4EventSoon.mock.calls).toEqual([
+      ["popup_stamp_checkin", { tour: tour.slug, booth, method: "qr", result }],
+      ...(entered ? [["popup_stamp_entry", { tour: tour.slug }]] : []),
+    ]));
+  });
 
   it("checks in once with the QR code and drops the code from the address", async () => {
     auth.current = auth.member;
@@ -186,6 +214,7 @@ describe("pop-up stamp page, back from login with a booth code", () => {
     await vi.advanceTimersByTimeAsync(3_000);
     await waitFor(() => expect(posts).toBe(2));
     await waitFor(() => expect(screen.getAllByText(/FLENO/).length).toBeGreaterThan(0));
+    expect(sendGa4EventSoon.mock.calls).toEqual([["popup_stamp_checkin", { tour: tour.slug, booth: 1, method: "qr", result: "already" }]]);
     expect(screen.queryByText("출석하지 못했어요.")).toBeNull();
   });
 

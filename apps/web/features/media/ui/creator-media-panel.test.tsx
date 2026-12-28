@@ -18,7 +18,7 @@ vi.mock("@/features/fanpage/ui/use-news-source", () => ({ useNewsSource: (url: s
   if (official) state.officialAuth = auth;
   const videos = Array.from({ length: state.manyVideos ? 6 : 1 }, (_, i) => ({ id: `yt${i}`, kind: "videos", title: i ? `영상 ${i}` : "공식 채널 영상", image: "/youtube.jpg", asset: null, href: `https://www.youtube.com/watch?v=${i ? `abcdefghij${i}` : "abcdefghijk"}`, date: "2026-09-27T00:00:00Z" }));
   return {
-    state: { status: failed ? "error" : "ready", data: failed || state.allEmpty ? [] : live ? [{id:"live",live:true,kind:"videos",title:"함께하는 생방송",image:"/live.jpg",href:state.channelLive?"https://www.youtube.com/@NCHIVE/live":"https://www.youtube.com/watch?v=liveabcdefg",date:"2026-11-02T00:00:00Z",slug:"elina"}] : youtube ? videos : official ? [{ id: "photo", kind: "photos", title: "함께한 사진", image: "/photo.jpg", asset: null, href: "/c/elina/notices/photo", date: "2026-09-26T00:00:00Z" }, ...(state.manyVideos ? [{ ...videos[0], id: "curated", title: "등록한 대표 영상", href: "https://youtu.be/abcdefghijk" }] : []), ...(state.tiktok ? [{ id: "tt", kind: "videos", title: "https://www.tiktok.com/@ifewknow/video/7690854938997558549", image: "/tiktok.jpg", asset: null, href: "https://www.tiktok.com/@ifewknow/video/7690854938997558549", date: "2026-10-18T00:00:00Z" }] : [])]
+    state: { status: failed ? "error" : "ready", data: failed || state.allEmpty ? [] : live ? [{id:"live",live:true,kind:"videos",title:"함께하는 생방송",image:"/live.jpg",href:state.channelLive?"https://www.youtube.com/@NCHIVE/live":"https://www.youtube.com/watch?v=liveabcdefg",date:"2026-11-02T00:00:00Z",slug:"elina"}] : youtube ? videos : official ? [{ id: "photo", kind: "photos", title: "함께한 사진", image: "/photo.jpg", asset: null, href: "/c/elina/notices/photo", date: "2026-09-26T00:00:00Z" }, ...(state.manyVideos ? [{ ...videos[0], id: "curated", title: "등록한 대표 영상", href: "https://youtu.be/abcdefghijk" }] : []), ...(state.tiktok ? [{ id: "tt", kind: "videos", title: "https://www.tiktok.com/@ifewknow/video/7690854938997558549", image: "/tiktok.jpg", asset: null, href: "/c/elina/notices/tiktok-post", videoSourceHref: "https://www.tiktok.com/@ifewknow/video/7690854938997558549", date: "2026-10-18T00:00:00Z" }] : [])]
       : replay ? [{ id: "replay", kind: "replays", title: "함께한 LIVE", image: "/replay.jpg", href: "https://youtube.com/watch?v=recorded", date: "2026-09-26T00:00:00Z", slug: "elina" }] : [],
       nextCursor: official || url?.includes("/chzzk") ? "older" : null, moreLoading: false, moreError: false },
     retry: vi.fn(), loadMore: state.more,
@@ -175,7 +175,8 @@ it("keeps a portrait short as a 9:16 thumbnail-only tile in the home 영상 row"
   expect(short).toHaveAttribute("data-media-tile", "portrait");
   expect(short).toHaveTextContent("");
   const link = short.querySelector("a")!;
-  expect(link).toHaveAttribute("href", "https://www.tiktok.com/@ifewknow/video/7690854938997558549");
+  expect(link).toHaveAttribute("href", "/c/elina/notices/tiktok-post?locale=ko&returnTo=%2Felina%3Flocale%3Dko");
+  expect(link).not.toHaveAttribute("target");
   expect(link).toHaveAttribute("aria-label", "재생 · https://www.tiktok.com/@ifewknow/video/7690854938997558549");
   expect(link.querySelector("svg")).not.toBeNull();
   expect(container.querySelector('[data-media-preview-kind="photos"] li')).toHaveAttribute("data-media-tile", "square");
@@ -207,7 +208,8 @@ it('merges photos and videos into one gallery row without source footers after g
 
 it('draws the creator home row as 숏폼 with short vertical videos and LIVE only: no photos, long videos or recordings',()=>{
  state.tiktok=true;state.liveVideo=true;state.manyVideos=true;
- const view=render(<GroupsReleaseProvider enabled><CreatorMediaPanel slug='elina' locale='ko' preview shortsOnly socialLinks={officialChannel}/></GroupsReleaseProvider>);
+ const selectVideo = vi.fn();
+ const view=render(<GroupsReleaseProvider enabled><CreatorMediaPanel slug='elina' locale='ko' preview shortsOnly socialLinks={officialChannel} onVideoSelect={selectVideo}/></GroupsReleaseProvider>);
  expect(screen.getByRole('heading',{name:'숏폼'})).toBeInTheDocument();
  expect(screen.queryByRole('heading',{name:'갤러리'})).not.toBeInTheDocument();
  expect(view.container.querySelector('section')).toHaveAttribute('aria-label','숏폼');
@@ -215,7 +217,11 @@ it('draws the creator home row as 숏폼 with short vertical videos and LIVE onl
  expect(view.container.querySelectorAll('[data-media-kind="replays"]')).toHaveLength(0);
  expect(view.container.querySelectorAll('[data-media-live]')).toHaveLength(1);
  expect(view.container.querySelectorAll('li[data-media-kind="videos"]')).toHaveLength(2);
- expect(view.container.querySelector('a[href="https://www.tiktok.com/@ifewknow/video/7690854938997558549"]')).toBeInTheDocument();
+ const noticeLink = view.container.querySelector('a[href^="/c/elina/notices/tiktok-post?"]')!;
+ expect(noticeLink).toBeInTheDocument();
+ noticeLink.addEventListener("click", event => event.preventDefault(), { once: true });
+ fireEvent.click(noticeLink);
+ expect(selectVideo).not.toHaveBeenCalled();
  expect(screen.queryByRole('button',{name:/공식 채널 영상/})).not.toBeInTheDocument();
  expect(screen.getByRole('link',{name:'전체 보기'})).toHaveAttribute('href',expect.stringContaining('section=media'));
  expect(state.sources.mock.calls.map(call=>String(call[0]))).not.toContainEqual(expect.stringMatching(/chzzk/));

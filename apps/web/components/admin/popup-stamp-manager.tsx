@@ -7,7 +7,7 @@ import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { useByUsAuth } from "@/features/auth/client/cognito-auth";
-import { popupStampAdminSchema, popupStampPath, type PopupStampAdmin } from "@/features/popup-stamp/domain/popup-stamp";
+import { popupStampAdminSchema, popupStampQrUrl, type PopupStampAdmin } from "@/features/popup-stamp/domain/popup-stamp";
 import styles from "./popup-stamp-manager.module.css";
 
 const managerCopy = {
@@ -57,7 +57,7 @@ export function PopupStampManager({ slug, locale }: { slug: string; locale: "ko"
     if (!data) return;
     let active = true;
     void import("qrcode").then(async ({ toDataURL }) => {
-      const entries = await Promise.all(data.booths.map(async booth => [booth.position, await toDataURL(`${location.origin}${popupStampPath(data.slug)}?code=${booth.code}`, { width: 1024, margin: 4, errorCorrectionLevel: "M" })] as const));
+      const entries = await Promise.all(data.booths.map(async booth => [booth.position, await toDataURL(popupStampQrUrl(location.origin, data.slug, booth), { width: 1024, margin: 4, errorCorrectionLevel: "M" })] as const));
       if (active) setQr(Object.fromEntries(entries));
     });
     return () => { active = false; };
