@@ -124,8 +124,9 @@
   .leadLayout > .recentBelow, .leadLayout[data-rail] > .recentBelow { grid-column:2; grid-row:2; }
   .leadLayout[data-rail] > .rail { grid-column:3; grid-row:1 / span 2; align-self:start; }
 }
-/* 긴 글을 읽는 동안 사진과 상세 정보가 따라온다: 옆 칸이 길게 비지 않는다(DESIGN.md 0-1 ⑤). 사진(747)이 다 들어가는 창 높이에서만. */
-@media (min-width:80rem) and (min-height:54rem) { .leadLayout > figure, .leadLayout[data-rail] > .rail { position:sticky; top:calc(var(--space-16) + var(--space-8)); } }
+/* 긴 글을 읽는 동안 상세 정보(1024+)와 사진(1280+)이 따라온다: 옆 칸이 길게 비지 않는다(DESIGN.md 0-1 ⑤). 사진은 다 들어가는 창 높이(747 + 96)에서만. */
+@media (min-width:64rem) { .leadLayout[data-rail] > .rail { position:sticky; top:calc(var(--space-16) + var(--space-8)); align-self:start; } }
+@media (min-width:80rem) and (min-height:54rem) { .leadLayout > figure { position:sticky; top:calc(var(--space-16) + var(--space-8)); } }
 /* 390: 사진이 머리 바로 아래에서 시작하고(Figma 18:726), '돌아가기'는 사진 왼쪽 위의 44 원 버튼이 된다. 재생기가 열리면 재생기의 계정 줄을 가리지 않게 사진 위 줄로 돌아간다. */
 @media (max-width:47.99rem) {
   .leadPage { position:relative; padding-top:0; }
