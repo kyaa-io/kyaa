@@ -31,8 +31,8 @@ export function PostLeadMedia({ lead, locale, newWindowLabel }: { lead: LeadMedi
     const asset = (prefix: string) => ({ id: src.slice(prefix.length), width: lead.width ?? 960, height: lead.height ?? 1280 });
     // The same three sources the post body draws (notice-body.tsx `image`): a members' asset, kyaa's mirrored copy, a public file.
     const mirrored = src.startsWith("/api/public/notice-media/");
-    const picture = isPrivate ? <ContentAssetImage asset={asset("/api/content-assets/")} locale={locale} alt={lead.alt} />
-      : mirrored ? <ContentAssetImage noticeMedia asset={asset("/api/public/notice-media/")} locale={locale} alt={lead.alt} />
+    const picture = isPrivate ? <ContentAssetImage asset={asset("/api/content-assets/")} locale={locale} alt={lead.alt} failure="frame" />
+      : mirrored ? <ContentAssetImage noticeMedia asset={asset("/api/public/notice-media/")} locale={locale} alt={lead.alt} failure="frame" />
       : <img src={src} alt={lead.alt} width={lead.width ?? undefined} height={lead.height ?? undefined} />;
     body = frame(isPrivate ? null : src, picture);
   } else {

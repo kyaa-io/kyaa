@@ -1,7 +1,7 @@
 /* 공식 게시물의 첫 사진·영상 표지 칸(Figma s79RelFmx3tDgvQk2vufDu 18:726 390×520 · 18:1188 560×747, 반경 16).
    3:4보다 긴 세로 그림(영상 표지 9:16)은 3:4 틀에 통째로 두고 남는 옆면은 그 그림의 흐린 색(MediaFill, image-framing R5). 그보다 넓은 그림은 제 비율 그대로라 빈 면이 없다. */
 .lead { position: relative; min-width: 0; margin: 0; }
-.frame { display: block; width: 100%; aspect-ratio: var(--lead-ratio, 3 / 4); border-radius: var(--radius-card); }
+.frame { display: block; width: 100%; aspect-ratio: var(--lead-ratio, 3 / 4); border-radius: var(--radius-card); background: var(--color-accent-soft); }
 .frame > img:not([data-media-backdrop]), .frame > :not(img, a, button, iframe) { display: block; width: 100%; height: 100%; margin: 0; }
 .frame img:not([data-media-backdrop]) { width: 100%; height: 100%; margin: 0; object-fit: contain; border-radius: 0; }
 .player { display: block; width: 100%; height: 100%; border: 0; }
