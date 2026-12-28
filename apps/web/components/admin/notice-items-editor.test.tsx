@@ -1,0 +1,77 @@
+import "@testing-library/jest-dom/vitest";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NoticeItemsEditor } from "./notice-items-editor";
+
+const channel = "10000000-0000-4000-8000-000000000001", notice = "20000000-0000-4000-8000-000000000002";
+const stored = (id: string, extra: Record<string, unknown>) => ({
+  id, category: "fashion", brand: null, name: "재킷", priceBand: null, linkUrl: null, comment: null, region: null, address: null, hours: null, accessNote: null,
+  lat: null, lng: null, isAd: false, sortOrder: 0, isPublic: false, creatorConfirmed: false, creatorConfirmedNote: null, updatedAt: "2026-12-24T10:00:00+09:00", ...extra,
+});
+const jacket = stored("00000000-0000-4000-8000-000000000001", { name: "벨티드 재킷" });
+const cafe = stored("00000000-0000-4000-8000-000000000002", { category: "place", name: "카페 엘리나", region: "성수동", address: "서울 성동구 성수이로 1", lat: 37.544, lng: 127.056, creatorConfirmed: true, isPublic: true });
+const fetchMock = vi.fn();
+const headOf = (row: HTMLElement) => row.querySelector("strong")!.parentElement as HTMLElement;
+const sent = () => JSON.parse(fetchMock.mock.calls.find(([, init]) => init.method === "PUT")![1].body as string).items as Record<string, unknown>[];
+
+function open(items: unknown[]) {
+  fetchMock.mockImplementation(async (_url: string, init: RequestInit) => Response.json({ items: init.method === "PUT" ? items : items }));
+  render(<NoticeItemsEditor celebrityId={channel} noticeId={notice} apiBase="/api/admin/celebrities" canEdit locale="ko" getAccessToken={async () => "token"} />);
+  return screen.findByRole("button", { name: "상세 정보 저장" });
+}
+
+beforeEach(() => { vi.stubGlobal("fetch", fetchMock); });
+afterEach(() => { cleanup(); fetchMock.mockReset(); vi.unstubAllGlobals(); });
+
+describe("admin post items editor", () => {
+  it("shows each row's number, kind, name and public state in its head", async () => {
+    await open([jacket, cafe]);
+    const rows = screen.getAllByRole("listitem");
+    expect(headOf(rows[0])).toHaveTextContent("1. 입은 것 · 벨티드 재킷비공개위로");
+    expect(headOf(rows[1])).toHaveTextContent("2. 간 곳 · 카페 엘리나공개위로");
+  });
+
+  it("cannot be made public until the creator's confirmation is ticked, and unticking it takes it private again", async () => {
+    await open([jacket]);
+    const row = screen.getAllByRole("listitem")[0];
+    const publicBox = within(row).getByRole("checkbox", { name: "공개" });
+    expect(publicBox).toBeDisabled();
+    fireEvent.click(within(row).getByRole("checkbox", { name: "크리에이터 확인 받음" }));
+    expect(publicBox).toBeEnabled();
+    fireEvent.click(publicBox);
+    expect(headOf(row)).toHaveTextContent(/재킷공개위로/);
+    fireEvent.click(within(row).getByRole("checkbox", { name: "크리에이터 확인 받음" }));
+    expect(publicBox).not.toBeChecked();
+    expect(headOf(row)).toHaveTextContent(/재킷비공개위로/);
+  });
+
+  it("sends the rows in the order they were moved to", async () => {
+    const save = await open([jacket, cafe]);
+    fireEvent.click(within(screen.getAllByRole("listitem")[1]).getByRole("button", { name: "위로" }));
+    fireEvent.click(save);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(sent().map(item => item.name)).toEqual(["카페 엘리나", "벨티드 재킷"]);
+    expect(sent()[0]).toMatchObject({ id: cafe.id, isPublic: true, creatorConfirmed: true });
+  });
+
+  it("clears the place fields when a place becomes another kind, so the save is not refused", async () => {
+    const save = await open([cafe]);
+    fireEvent.change(screen.getByRole("combobox", { name: "분류" }), { target: { value: "food" } });
+    expect(screen.queryByLabelText("주소 (상호 주소 한 줄)")).toBeNull();
+    fireEvent.click(save);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(sent()[0]).toMatchObject({ category: "food", region: "", address: "", hours: "", accessNote: "", lat: null, lng: null });
+  });
+
+  it.each([
+    ["이름을 입력해 주세요.", (row: HTMLElement) => fireEvent.change(within(row).getByLabelText("상품·메뉴 이름"), { target: { value: " " } })],
+    ["주소는 https:// 로 시작해야 합니다.", (row: HTMLElement) => fireEvent.change(within(row).getByLabelText("구매처·매장 주소 (https)"), { target: { value: "http://shop.example" } })],
+    ["위도와 경도는 함께, 숫자로 입력해 주세요.", (row: HTMLElement) => { fireEvent.change(within(row).getByLabelText("분류"), { target: { value: "place" } }); fireEvent.change(within(row).getByLabelText("위도"), { target: { value: "abc" } }); }],
+  ])("names the row and the problem before sending: %s", async (text, change) => {
+    const save = await open([jacket]);
+    change(screen.getAllByRole("listitem")[0]);
+    fireEvent.click(save);
+    expect(await screen.findByRole("alert")).toHaveTextContent(`1번째 항목: ${text}`);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});

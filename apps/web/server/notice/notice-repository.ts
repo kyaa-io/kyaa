@@ -151,6 +151,24 @@ export class NoticeRepository {
     return { id: data };
   }
 
+  async listItems(admin: NoticeActor, celebrityId: string, noticeId: string) {
+    const { data, error } = await this.db.rpc("read_admin_notice_items", {
+      p_actor_app_user_id: admin.appUserId, p_actor_admin_allowlist_id: admin.allowlistId, p_celebrity_id: celebrityId, p_notice_id: noticeId,
+    });
+    if (error) throw new NoticeRepositoryError(error.message);
+    return data;
+  }
+
+  async saveItems(admin: NoticeActor, correlationId: string, celebrityId: string, noticeId: string, items: readonly unknown[]) {
+    if (admin.role === "viewer") throw new NoticeRepositoryError("viewer is read-only");
+    const { data, error } = await this.db.rpc("save_notice_items", {
+      p_actor_app_user_id: admin.appUserId, p_actor_admin_allowlist_id: admin.allowlistId, p_correlation_id: correlationId,
+      p_celebrity_id: celebrityId, p_notice_id: noticeId, p_items: items,
+    });
+    if (error) throw new NoticeRepositoryError(error.message);
+    return data;
+  }
+
   async setSourceDate(admin: NoticeActor, correlationId: string, celebrityId: string, input: { id: string; expectedRevision: number; sourcePublishedAt: string }) {
     if (admin.role === "viewer") throw new NoticeRepositoryError("viewer is read-only");
     const { error } = await this.db.rpc("set_notice_source_date", {

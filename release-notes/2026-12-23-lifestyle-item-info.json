@@ -1,0 +1,15 @@
+{
+  "changes": [
+    "아티스트 게시글에 패션·음식·뷰티·장소 아이템 정보를 붙일 수 있어요.",
+    "정보가 있는 글은 사진 위에 아이템 개수와 장소 이름이 보이고, 글 아래 '상세 정보'에서 구매처 링크와 한마디를 볼 수 있어요.",
+    "장소는 카드에서 지도 앱(네이버·카카오·구글)을 골라 위치를 보거나 길찾기를 할 수 있어요.",
+    "관리자는 게시글 편집 화면에서 아이템을 입력하고, 크리에이터 확인을 받은 항목만 공개할 수 있어요. 정보가 없는 글은 이전과 똑같이 보여요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/c/knowingstudy/notices/lifestyle-demo-1223",
+  "images": [
+    "release-notes/images/2026-12-23-lifestyle-item-info-390-photo.png",
+    "release-notes/images/2026-12-23-lifestyle-item-info-390-details.png",
+    "release-notes/images/2026-12-23-lifestyle-item-info-1440-details.png"
+  ]
+}

@@ -14,6 +14,7 @@ import { isPrivateNoticeImage } from "@/server/notice/notice-domain";
 import type { TiptapDocument } from "../../server/notice/notice-domain";
 import type { AdminLocale } from "./operations-shell";
 import { AdminListSearch, AdminPagination, useAdminPagination } from "./admin-pagination";
+import { NoticeItemsEditor } from "./notice-items-editor";
 import styles from "./notice-manager.module.css";
 
 type Document = Record<string, unknown>;
@@ -369,6 +370,8 @@ export function NoticeManager({ celebrityId, celebrityName, role, locale, isBran
           <h4>{(category === "news" && sourceTitle) || titles[language] || (language === "ko" ? "공지 제목" : "Notice title")}</h4>
           {category === "news" && sourceUrl ? <p>{sourceName} · {sourceUrl}</p> : <NoticeBody document={bodies[language] as TiptapDocument} locale={language} adminPreview operatorChannelId={operatorChannelId} />}
         </section>
+        {/* Official posts of a creator channel (admin only): what the creator wore, ate, used, visited. A new, unsaved post has no id yet. */}
+        {current && current.postType === "artist_post" && !operatorChannelId && !categories && <NoticeItemsEditor celebrityId={celebrityId} noticeId={current.id} apiBase={apiBase} canEdit={canEdit && !current.archivedAt} locale={locale === "ko" ? "ko" : "en"} getAccessToken={getAccessToken} />}
         {message && <p role={messageIsError ? "alert" : "status"} className={styles.message}>{message}</p>}
         <div className={styles.actions}>{needsRefresh && <button type="button" disabled={pending} onClick={() => void recoverLatest()}>{locale === "ko" ? "최신 상태 불러오기" : "Load latest state"}</button>}{canEdit && !current?.archivedAt && current?.publicationStatus !== "published" && <button type="button" disabled={interactionLocked} onClick={() => void save()}><Save />{pending ? (locale === "ko" ? "처리 중" : "Processing") : (locale === "ko" ? "저장" : "Save")}</button>}{canEdit && current && !current.archivedAt && <button type="button" disabled={interactionLocked} onClick={() => void state(current.publicationStatus === "published" ? "unpublish" : "publish")}>{current.publicationStatus === "published" ? (locale === "ko" ? "공개 중지" : "Unpublish") : (locale === "ko" ? "공개" : "Publish")}</button>}{canEdit && current && !current.archivedAt && <button type="button" disabled={interactionLocked} onClick={() => void state("archive")}><Archive />{locale === "ko" ? "보관" : "Archive"}</button>}</div>
       </div>

@@ -1,0 +1,7 @@
+/* 시트를 여는 목록 행(게시물 상세 '상세 정보', Figma v3 18:853): 맨 아이콘 20, 행 최소 56, 위아래 16. */
+.row { display: grid; grid-template-columns: 20px minmax(0, 1fr) 20px; align-items: start; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-4) 0; border: 0; background: none; color: var(--color-ink); text-align: start; cursor: pointer; }
+.icon { display: grid; width: 20px; height: 20px; place-items: center; color: var(--color-accent-ink); }
+.text { display: grid; min-width: 0; gap: var(--space-1); }
+.title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; white-space: pre-line; }
+.row:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .row:hover .title { color: var(--color-accent-ink); } }
