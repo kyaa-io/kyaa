@@ -84,13 +84,21 @@ begin
  insert into public.user_blocks(app_user_id,blocked_app_user_id) values(loser,winner);
  assert public.read_owned_kyaa_wave_draw(loser)->'published'->7->'winners'='[]'::jsonb,'blocked winner omitted';
  delete from public.user_blocks where app_user_id=loser and blocked_app_user_id=winner;
+ -- The draw is random: the camera winner can also be auto_id or owner, and disabling an account deletes its participant row, so that account can no longer read its own result.
+ -- Read those results once while everyone is active; the reads after the disable below run only for accounts that are not the disabled winner.
+ perform public.reveal_admin_kyaa_wave_draw(admin_id,admin_id,extensions.gen_random_uuid(),draw_id,10,extensions.gen_random_uuid());
+ result:=public.read_owned_kyaa_wave_draw(auto_id);
+ assert result->'entry'='null'::jsonb and result->'result'=(select case when prize_key is null then jsonb_build_object('status','not_won') else jsonb_build_object('status','won','prizeKey',prize_key) end from public.kyaa_wave_draw_candidates where app_user_id=auto_id);
+ update public.fan_posts set hidden_at=clock_timestamp() where app_user_id=owner;
+ assert (public.read_owned_kyaa_wave_draw(owner)->>'tickets')::integer=(select tickets from public.kyaa_wave_draw_candidates where app_user_id=owner),'draw tickets frozen after mission evidence changes';
  update public.app_users set status='disabled' where id=winner;
  assert not exists(select 1 from public.kyaa_wave_draw_requests where actor_id=winner and operation='preferences'),'disable erases cached preferences';
  assert exists(select 1 from public.kyaa_wave_draw_candidates where app_user_id=winner and prize_key='camera'),'disable preserves slot';
  assert public.kyaa_wave_draw_winners(null,10)->7->'winners'->0->>'nickname'='팬';
  perform public.reveal_admin_kyaa_wave_draw(admin_id,admin_id,extensions.gen_random_uuid(),draw_id,10,extensions.gen_random_uuid());
+ if auto_id<>winner then
  result:=public.read_owned_kyaa_wave_draw(auto_id);
- assert result->'entry'='null'::jsonb and result->'result'=(select case when prize_key is null then jsonb_build_object('status','not_won') else jsonb_build_object('status','won','prizeKey',prize_key) end from public.kyaa_wave_draw_candidates where app_user_id=auto_id);
+ assert result->'entry'='null'::jsonb and result->'result'=(select case when prize_key is null then jsonb_build_object('status','not_won') else jsonb_build_object('status','won','prizeKey',prize_key) end from public.kyaa_wave_draw_candidates where app_user_id=auto_id); end if;
  assert public.read_owned_kyaa_wave_draw(loser)->'result'->>'status'='not_won';
  if owner<>winner then
  update public.fan_posts set hidden_at=clock_timestamp() where app_user_id=owner;
