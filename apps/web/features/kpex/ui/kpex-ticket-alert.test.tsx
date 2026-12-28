@@ -4,7 +4,7 @@ import { KpexTicketAlert } from "./kpex-ticket-alert";
 
 // Sample values only; no real address.
 const sample = "sample@example.com";
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("KPEX ticket alert form", () => {
   it("asks for a valid address, then for consent, before it sends anything", () => {
@@ -45,5 +45,23 @@ describe("KPEX ticket alert form", () => {
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Too many tries"));
     fireEvent.click(screen.getByRole("button", { name: "Notify me" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Could not save your address"));
+  });
+
+  it("gives up on a request that never answers and lets the person try again", async () => {
+    const fetchMock = vi.fn((_url: string, init: RequestInit) => new Promise<Response>((_resolve, reject) => {
+      init.signal?.addEventListener("abort", () => reject(new DOMException("timed out", "TimeoutError")));
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    const timeout = new AbortController();
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeout.signal);
+    render(<KpexTicketAlert locale="en" />);
+    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: sample } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Notify me" }));
+    expect(timeoutSpy).toHaveBeenCalledWith(10_000);
+    expect(fetchMock.mock.calls[0][1].signal).toBe(timeout.signal);
+    timeout.abort();
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Could not save your address"));
+    expect(screen.getByRole("button", { name: "Notify me" })).toBeEnabled();
   });
 });

@@ -35,11 +35,27 @@ export function createKpexAlertRepository(client: RpcClient) {
 }
 export type KpexAlertRepository = ReturnType<typeof createKpexAlertRepository>;
 
+const MAX_BODY_BYTES = 2_048;
+
+/** Reads at most MAX_BODY_BYTES: a declared length over the cap is refused before reading, and a stream that runs past it is cancelled mid-read. */
 async function readBody(request: Request) {
   if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json" || !request.body) throw new KpexAlertError("KPEX_ALERT_INVALID");
-  const text = await new Response(request.body).text();
-  if (text.length > 2_048) throw new KpexAlertError("KPEX_ALERT_INVALID");
-  return JSON.parse(text) as unknown;
+  const declared = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) throw new KpexAlertError("KPEX_ALERT_INVALID");
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.byteLength;
+    if (received > MAX_BODY_BYTES) {
+      await reader.cancel();
+      throw new KpexAlertError("KPEX_ALERT_INVALID");
+    }
+    chunks.push(value);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown;
 }
 
 /** Same origin, size and hashing rules as the kyaa wave volunteer route. No login. A repeated address answers the same as a new one. */

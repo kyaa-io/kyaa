@@ -41,6 +41,18 @@ describe("KPEX ticket alert API", () => {
     expect((await handle(request({ ...input, email: `${"a".repeat(3000)}@b.co` }))).status).toBe(400);
     expect(submit).not.toHaveBeenCalled();
   });
+  it("stops reading a body that runs past the limit and refuses a declared length over it before reading", async () => {
+    const { submit, handle } = setup();
+    let pulls = 0;
+    const endless = new ReadableStream<Uint8Array>({ pull(controller) { pulls += 1; controller.enqueue(new TextEncoder().encode(" ".repeat(512))); } });
+    const streamed = new Request("https://kyaa.io/api/kpex/ticket-alert", {
+      method: "POST", headers: { origin: "https://kyaa.io", "content-type": "application/json" }, body: endless, duplex: "half",
+    } as RequestInit);
+    expect((await handle(streamed)).status).toBe(400);
+    expect(pulls).toBeLessThan(20);
+    expect((await handle(request(input, { "content-length": "999999" }))).status).toBe(400);
+    expect(submit).not.toHaveBeenCalled();
+  });
   it("answers 404 while the page is hidden and 429 when rate limited", async () => {
     for (const [code, status] of [["KPEX_NOT_OPEN", 404], ["KPEX_ALERT_RATE_LIMITED", 429]] as const) {
       const submit = vi.fn().mockRejectedValue(new KpexAlertError(code));

@@ -12,6 +12,9 @@ import styles from "./kpex-ticket-alert.module.css";
 
 type Problem = "email" | "consent" | "limited" | "unavailable" | null;
 
+/** A request that has not answered by then ends, so the button leaves its waiting state. */
+const REQUEST_TIMEOUT_MS = 10_000;
+
 /** Figma 40:405 (1440) · 40:417 (390); states 44:460. One email and one consent; the button keeps one width in every state. */
 export function KpexTicketAlert({ locale, rail = false }: { locale: AppLocale; rail?: boolean }) {
   const language = kpexLocale(locale);
@@ -33,7 +36,7 @@ export function KpexTicketAlert({ locale, rail = false }: { locale: AppLocale; r
     setProblem(null);
     setState("pending");
     try {
-      const response = await fetch("/api/kpex/ticket-alert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(parsed.data) });
+      const response = await fetch("/api/kpex/ticket-alert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(parsed.data), signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
       if (response.ok) { setState("subscribed"); return; }
       setState("idle");
       setProblem(response.status === 429 ? "limited" : response.status === 400 ? "email" : "unavailable");
