@@ -9,6 +9,14 @@ export function popupStampPath(slug: string) {
   return `/events/popup/${slug}`;
 }
 
+export function popupStampQrUrl(origin: string, slug: string, booth: { position: number; code: string }) {
+  const url = new URL(popupStampPath(slug), origin);
+  url.search = new URLSearchParams({
+    code: booth.code, utm_source: "popup_qr", utm_medium: "offline", utm_campaign: slug, utm_content: `booth${booth.position}`,
+  }).toString();
+  return url.href;
+}
+
 /** The code a booth QR carries: `https://<this site>/events/popup/<slug>?code=XXXX`. Anything else is not ours. */
 export function popupStampCodeFromQr(value: string, origin: string, slug: string): string | null {
   try {

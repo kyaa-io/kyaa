@@ -28,6 +28,7 @@ import {
   POPUP_STAMP_CODE_PATTERN, popupStampCheckInSchema, popupStampCodeFromQr, popupStampPath, popupStampShareSchema, popupStampStateSchema,
   type PopupStampBooth, type PopupStampPrize, type PopupStampReward, type PopupStampState,
 } from "../domain/popup-stamp";
+import { trackCheckIn, type CheckInOutcome } from "./check-in-analytics";
 import { popupStampCopy } from "./copy";
 import { popupTourCopy, type PopupTourCopy } from "./tour-copy";
 import { StampBurst } from "./stamp-burst";
@@ -133,6 +134,7 @@ function Tour({ initial, locale, initialCode, auth, synchronizing }: { initial: 
   // Stable, so a re-render (status line, stamp burst) does not restart the pop's 2.6 s timer.
   const clearEarned = useCallback(() => setEarned(null), []);
   const pendingCode = useRef(initialCode);
+  const reportedGuestQr = useRef(false);
   const [now, setNow] = useState(() => Date.now());
   const locked = useRef(false);
   const submitRef = useRef<HTMLDivElement>(null);
@@ -168,17 +170,22 @@ function Tour({ initial, locale, initialCode, auth, synchronizing }: { initial: 
 
   const checkIn = useCallback(async (value: string, method: "code" | "qr") => {
     if (locked.current) return;
+    let outcome: CheckInOutcome = "error";
     locked.current = true; setBusy(true); setMessage(null);
     try {
       // The token and the request each get their own limit; the saved stamp is shown the moment the answer arrives.
       // A 403 means the new member's account row does not exist yet (sign-in synchronization still running): ask again before calling it a failure.
       const send = async () => {
         const token = await withinTimeout(() => getAccessToken());
-        if (!token) throw Error();
+        if (!token) { outcome = "login_required"; throw Error(); }
         return withinTimeout(async signal => {
           const response = await fetch(`${endpoint}/check-in`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ code: value, method }), signal });
           if (response.status === 403) return null;
-          if (!response.ok) throw Error();
+          if (!response.ok) {
+            if (response.status === 401) outcome = "login_required";
+            if (response.status === 429) outcome = "rate_limited";
+            throw Error();
+          }
           return popupStampCheckInSchema.parse(await response.json());
         });
       };
@@ -191,6 +198,7 @@ function Tour({ initial, locale, initialCode, auth, synchronizing }: { initial: 
         answer = await send();
       }
       if (answer === null) throw Error();
+      outcome = answer;
       const result = answer;
       if (result.status === "wrong_code") setMessage({ tone: "error", text: copy.wrongCode(result.attemptsLeft) });
       else if (result.status === "rate_limited") setMessage({ tone: "error", text: copy.rateLimited });
@@ -210,7 +218,10 @@ function Tour({ initial, locale, initialCode, auth, synchronizing }: { initial: 
       forgetHandledCode(state.slug, value);
       setMessage({ tone: "error", text: isSlow(error) ? copy.slow : copy.failed });
     }
-    finally { locked.current = false; setBusy(false); }
+    finally {
+      locked.current = false; setBusy(false);
+      trackCheckIn(state.slug, method, outcome);
+    }
   }, [copy, endpoint, getAccessToken, locale, opensLater, refresh, showEarned, state.slug, state.startsAt]);
 
   const onShared = useCallback(async () => {
@@ -238,7 +249,14 @@ function Tour({ initial, locale, initialCode, auth, synchronizing }: { initial: 
   // A booth QR (or a login that started from one) lands here with ?code=: check in once, then drop the code from the address.
   useEffect(() => {
     const value = pendingCode.current;
-    if (!ready || !authenticated || !value) return;
+    if (!ready || !value) return;
+    if (!authenticated) {
+      if (!reportedGuestQr.current && !wasHandledCode(state.slug, value)) {
+        reportedGuestQr.current = true;
+        trackCheckIn(state.slug, "qr", "login_required");
+      }
+      return;
+    }
     pendingCode.current = null;
     const url = new URL(window.location.href);
     url.searchParams.delete("code");

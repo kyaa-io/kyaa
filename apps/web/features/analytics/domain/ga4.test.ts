@@ -89,3 +89,30 @@ describe("GA4 boundary", () => {
     expect(ga4Payload("chemi_daypart_open", { period: "night", character: "elina" })).toBeNull();
   });
 });
+
+describe("popup stamp privacy", () => {
+  it("attributes only a matching offline booth campaign without copying the query", () => {
+    const path = "/events/popup/winter-2026";
+    const search = "?code=AB7K&member=private&utm_source=popup_qr&utm_medium=offline&utm_campaign=winter-2026&utm_content=booth5";
+    expect(ga4Campaign(search, path)).toEqual({
+      campaign_source: "popup_qr", campaign_medium: "offline", campaign_name: "winter-2026", campaign_content: "booth5",
+    });
+    expect(ga4Campaign(search, "/events/popup/other")).toBeNull();
+    for (const invalid of ["AB7K", "booth21", "booth0", "booth5-private"]) {
+      expect(ga4Campaign(search.replace("booth5", invalid), path)).toBeNull();
+    }
+  });
+
+  it("rejects extra fields, identifiers, codes and unknown outcomes", () => {
+    const params = { tour: "winter-2026", booth: 2, method: "code", result: "ok" };
+    expect(ga4Payload("popup_stamp_checkin", params)?.parameters).toEqual(params);
+    expect(ga4Payload("popup_stamp_entry", { tour: params.tour })?.parameters).toEqual({ tour: params.tour });
+    for (const unsafe of [{ code: "AB7K" }, { memberId: "private" }, { tour: "AB7K" }, { tour: "123456789" }, { tour: "a@b.c" }]) {
+      expect(ga4Payload("popup_stamp_entry", { tour: params.tour, ...unsafe })).toBeNull();
+      expect(ga4Payload("popup_stamp_checkin", { ...params, ...unsafe })).toBeNull();
+    }
+    for (const unsafe of [{ booth: 21 }, { booth: "AB7K" }, { method: "secret" }, { result: "unknown" }]) {
+      expect(ga4Payload("popup_stamp_checkin", { ...params, ...unsafe })).toBeNull();
+    }
+  });
+});
