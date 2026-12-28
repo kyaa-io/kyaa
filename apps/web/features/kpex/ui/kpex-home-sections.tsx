@@ -54,7 +54,7 @@ export function KpexBrands({ locale }: { locale: AppLocale }) {
 export function KpexCategories({ locale }: { locale: AppLocale }) {
   const t = kpexCopy[kpexLocale(locale)].categories;
   return <section className={styles.categories} data-figma-node="28:949 28:438" aria-labelledby="kpex-categories-title">
-    <FanHeading id="kpex-categories-title">{t.title}</FanHeading>
+    <div className={styles.sectionHead}><FanHeading id="kpex-categories-title">{t.title}</FanHeading></div>
     <FanScrollRow className={styles.tiles} locale={locale} label={t.title}>
       {t.items.map((label, index) => <li key={label} className={styles.tile} data-row="">
         <Image src={kpexImages.categories[index]!} alt="" fill sizes="(min-width: 1024px) 120px, 81px" />

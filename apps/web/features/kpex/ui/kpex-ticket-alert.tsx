@@ -43,7 +43,7 @@ export function KpexTicketAlert({ locale, rail = false }: { locale: AppLocale; r
     }
   }
 
-  return <section className={styles.alert} data-figma-node="40:417 40:405" aria-labelledby={`${messageId}-title`}>
+  return <section className={styles.alert} data-rail={rail || undefined} data-figma-node="40:417 40:405" aria-labelledby={`${messageId}-title`}>
     {rail ? <FanText as="h3" role="item" id={`${messageId}-title`} className={styles.title}>{t.title}</FanText> : <FanHeading id={`${messageId}-title`}>{t.title}</FanHeading>}
     <form className={styles.form} onSubmit={submit} noValidate>
       <div className={styles.row}>
