@@ -19,6 +19,7 @@ const POINT_COIN_SRC = REWARD_ICON_SRC.point;
  * - `points` / `stamps`: what the server granted (0 or missing parts are left out; nothing granted → nothing happens).
  * - `anchor`: the element the fan pressed; the badge rises from its top centre. Without it the badge rises mid-screen.
  * - `label`: optional second line (what was completed). Never a sentence of explanation.
+ * - A grant of points or stamps also fires `GROUP_WALLET_CHANGED_EVENT`, so the header chip rolls to the server balance.
  * - Grants within 1.2 s add up into one badge and one toast (a like right after a comment says "+4P", not two toasts).
  * - prefers-reduced-motion: no movement; the badge appears in place and fades, the toast is the same.
  * A full-screen stamp moment (D3) runs its own artwork and then calls this for the toast.
@@ -60,6 +61,8 @@ export function celebrateReward({ locale, points = 0, stamps = 0, affinity, labe
   const p = Number.isFinite(points) && points > 0 ? Math.floor(points) : 0, s = Number.isFinite(stamps) && stamps > 0 ? Math.floor(stamps) : 0;
   const gain = affinity && Number.isFinite(affinity.amount) && affinity.amount > 0 ? affinity : undefined;
   if (!p && !s && !gain) return;
+  // The server already paid: every header, wallet card and stat reads the balance again (screens that paid through a plain fetch never told them).
+  if (p || s) window.dispatchEvent(new Event(GROUP_WALLET_CHANGED_EVENT));
   const now = Date.now(), joined = merged && now - merged.at <= REWARD_MERGE_MS ? merged : null;
   const total = alreadyTotal ? { points: p, stamps: s } : { points: (joined?.points ?? 0) + p, stamps: (joined?.stamps ?? 0) + s };
   if (joined?.toastId) closeFanToast(joined.toastId);

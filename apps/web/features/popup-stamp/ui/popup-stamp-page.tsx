@@ -21,6 +21,7 @@ import { useAccountSettledAuth } from "@/features/auth/client/account-settled-au
 import { ParticipationScanner } from "@/features/connect/kyaa-wave-participation-scanner";
 import { HomeNoticeParticipation } from "@/features/home/ui/home-notice-participation";
 import { EarnBadge } from "@/features/dukjil/ui/earn-badge";
+import { GROUP_WALLET_CHANGED_EVENT } from "@/features/groups/ui/wallet-events";
 import { formatMileage } from "@/i18n/format-mileage";
 import type { AppLocale } from "@/i18n/locales";
 import {
@@ -156,7 +157,11 @@ function Tour({ initial, locale, initialCode, auth, synchronizing }: { initial: 
 
   const showEarned = useCallback((reward: PopupStampReward | undefined, origin: HTMLElement | null) => {
     if (!reward) return;
-    if (reward.points > 0) setEarned({ key: Date.now(), reward, origin });
+    if (reward.points > 0) {
+      setEarned({ key: Date.now(), reward, origin });
+      // Share and check-in answer through a plain fetch: tell the header chip the balance changed (same event a friend request's write fires).
+      window.dispatchEvent(new Event(GROUP_WALLET_CHANGED_EVENT));
+    }
     else if (reward.skippedReason === "passport_required" && host) showFanToast({ title: tc.passportHint(host.brandName), tone: "neutral" });
     else if (reward.skippedReason === "daily_limit") showFanToast({ title: tc.dailyLimit, tone: "neutral" });
   }, [host, tc]);

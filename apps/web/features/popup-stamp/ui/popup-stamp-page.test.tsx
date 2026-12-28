@@ -375,3 +375,31 @@ describe("pop-up stamp page, a check-in that never answers", () => {
     expect(screen.queryByText("연결이 늦어요. 다시 시도해 주세요.")).toBeNull();
   });
 });
+
+describe("pop-up stamp page, the header balance after a payout", () => {
+  afterEach(() => { auth.current = auth.guest; vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  async function checkInWith(reward: { points: number; stamps: number; skippedReason?: "daily_limit" } | undefined) {
+    auth.current = auth.member;
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(duringTour);
+    const changed = vi.fn();
+    window.addEventListener("kyaa:group-wallet-changed", changed);
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => Response.json(init?.method === "POST" ? { ...sqlAnswer.checkIn, status: "checked_in", stamped: 1, entered: false, reward } : sqlAnswer.member));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<PopupStampPage initial={tour} locale="ko" initialCode={null} />);
+    fireEvent.change(screen.getByLabelText("출석 코드"), { target: { value: "P3PT" } });
+    fireEvent.click(screen.getByRole("button", { name: "출석하기" }));
+    await waitFor(() => expect(screen.getByText("FLENO 출석 완료")).toBeInTheDocument());
+    window.removeEventListener("kyaa:group-wallet-changed", changed);
+    return changed;
+  }
+
+  it("tells the header to read the balance again when the server paid points", async () => {
+    expect(await checkInWith({ points: 5, stamps: 0 })).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the header alone when nothing was paid", async () => {
+    expect(await checkInWith({ points: 0, stamps: 0, skippedReason: "daily_limit" })).not.toHaveBeenCalled();
+  });
+});
