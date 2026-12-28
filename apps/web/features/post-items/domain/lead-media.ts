@@ -41,6 +41,13 @@ export function tiktokVideoId(href: string): string | null {
   } catch { return null; }
 }
 
+/** Whether two addresses open the same post, however each is written (`/p/<code>`, `/<account>/reel/<code>`, with or without a query). */
+export function isSamePost(a: string, b: string): boolean {
+  if (a === b) return true;
+  const id = tiktokVideoId(a) ?? instagramEmbedSrc(a);
+  return id !== null && id === (tiktokVideoId(b) ?? instagramEmbedSrc(b));
+}
+
 /** Instagram's own embed page for a post address (`instagram.com/<account>/p/<code>`, `/reel/<code>`), for the in-place player; null for any other address. */
 export function instagramEmbedSrc(href: string): string | null {
   try {

@@ -43,9 +43,8 @@
 .rail { display:grid; gap:var(--space-8); min-width:0; align-self:start; }
 .recent { min-width:0; align-self:start; padding-top:var(--space-4); border-top:1px solid var(--color-line); }
 .recent h2 { margin:0 0 var(--space-3); font-size:18px; letter-spacing:-.025em; }
-.recent a { display:grid; min-height:56px; align-content:center; gap:var(--space-1); border-top:1px solid var(--color-line-subtle); color:var(--color-ink); text-decoration:none; }
-.recent strong { font-size:14px; line-height:1.6; overflow-wrap:anywhere; }
-.recent small { color:var(--color-muted); font-size:12px; }
+.recent a { display:grid; min-height:56px; padding-block:var(--space-1); align-content:center; gap:var(--space-1); border-top:1px solid var(--color-line-subtle); color:var(--color-ink); text-decoration:none; }
+.recent strong { overflow-wrap:anywhere; }
 .page :is(a,button,textarea):focus-visible { outline:3px solid var(--color-ink); outline-offset:3px; }
 .srOnly { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 @media (min-width:64rem) {
@@ -127,11 +126,12 @@
 /* 긴 글을 읽는 동안 상세 정보(1024+)와 사진(1280+)이 따라온다: 옆 칸이 길게 비지 않는다(DESIGN.md 0-1 ⑤). 사진은 다 들어가는 창 높이(747 + 96)에서만. */
 @media (min-width:64rem) { .leadLayout[data-rail] > .rail { position:sticky; top:calc(var(--space-16) + var(--space-8)); align-self:start; } }
 @media (min-width:80rem) and (min-height:54rem) { .leadLayout > figure { position:sticky; top:calc(var(--space-16) + var(--space-8)); } }
-/* 390: 사진이 머리 바로 아래에서 시작하고(Figma 18:726), '돌아가기'는 사진 왼쪽 위의 44 원 버튼이 된다. 재생기가 열리면 재생기의 계정 줄을 가리지 않게 사진 위 줄로 돌아간다. */
+/* 390: 사진이 머리 바로 아래에서 시작하고(Figma 18:726), '돌아가기'는 사진 왼쪽 위의 44 원 버튼이 된다. 재생기가 열려도 흐름 밖에 그대로 있어 미디어 시작점이 움직이지 않고, 인스타그램 재생기에서는 그 계정 줄(54) 아래로 내려가 가리지 않는다. */
 @media (max-width:47.99rem) {
   .leadPage { position:relative; padding-top:0; }
   .leadPage .layout { margin-top:0; }
-  .leadPage:not(:has([data-lead-player])) .back { position:absolute; z-index:1; top:var(--space-4); inset-inline-start:0; }
-  .leadPage:not(:has([data-lead-player])) .back > a { width:var(--min-target); padding:0; border-color:var(--color-line); background:var(--color-surface); }
-  .leadPage:not(:has([data-lead-player])) .backLabel { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .leadPage .back { position:absolute; z-index:1; top:var(--space-4); inset-inline-start:0; }
+  .leadPage:has([data-lead-platform="instagram"]) .back { top:var(--space-16); }
+  .leadPage .back > a { width:var(--min-target); padding:0; border-color:var(--color-line); background:var(--color-surface); }
+  .leadPage .backLabel { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 }

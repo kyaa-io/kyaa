@@ -10,15 +10,18 @@ import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { ArrowUpRight, Play } from "@/components/fan-ui/fan-icons";
 import { type LeadMedia, instagramEmbedSrc, tiktokVideoId } from "../domain/lead-media";
-import { platformName, PostItemsPhotoOverlay } from "./post-items";
+import { platformName, PostItemsPhotoOverlay, useCoverOriginal } from "./post-items";
 import styles from "./post-items.module.css";
 
 /** Portrait pictures are shown whole in a 3:4 frame (Figma photo 390×520 · 560×747); wider pictures keep their own shape. */
 const PORTRAIT_LIMIT = 3 / 4;
 const COVER_RATIO = 9 / 16;
 const TIKTOK = "https://www.tiktok.com";
+const INSTAGRAM = "https://www.instagram.com";
 /** The home shorts player waits as long before it offers the original (features/home/ui/shorts-player.tsx). */
 const PLAYER_WAIT_MS = 8000;
+/** Instagram's page is in but has not said it holds the post: a deleted or closed post never says so. */
+const EMBED_WAIT_MS = 3000;
 /** TikTok's answer to a play with sound the browser refused. */
 const AUTOPLAY_REFUSED = 3002;
 
@@ -33,23 +36,42 @@ function PublicPicture({ src, backdrop, locale, alt, width, height, children }: 
   </MediaFill>;
 }
 
+/** Instagram's embed page tells its parent "MOUNTED" (a JSON string) once the post is drawn; its "post not available" page never does. */
+function instagramMounted(data: unknown) {
+  if (typeof data !== "string") return false;
+  try { return (JSON.parse(data) as { type?: unknown } | null)?.type === "MOUNTED"; } catch { return false; }
+}
+
+/** Retry and the original post, over the cover that came back. While they show, the page's other link to the same post steps aside (`useCoverOriginal`). */
+function LeadTrouble({ href, locale, focus, onRetry }: { href: string; locale: AppLocale; focus: boolean; onRetry: () => void }) {
+  const box = useRef<HTMLSpanElement>(null), { setCoverOriginal } = useCoverOriginal();
+  useEffect(() => { if (focus) box.current?.querySelector("button")?.focus({ preventScroll: true }); }, [focus]);
+  useEffect(() => { setCoverOriginal(href); return () => setCoverOriginal(null); }, [href, setCoverOriginal]);
+  return <span ref={box} className={styles.leadTrouble} data-lead-trouble="">
+    <FanAction variant="neutral" onClick={onRetry}>{contentCopy(locale).retry}</FanAction>
+    <FanAction variant="neutral" href={href} external trailingIcon={<FanIcon icon={ArrowUpRight} size={16} />}>{postItemCopy(locale)("original", platformName(href, locale) ?? "")}</FanAction>
+  </span>;
+}
+
 /** The platform's own player in the media column: TikTok's player page, or Instagram's embed page. The cover comes back with retry and the
- * original post over it when the page does not arrive, when TikTok reports an error, and when TikTok is ready but never starts the video. */
+ * original post over it when the page does not arrive, when Instagram's page holds no post, when TikTok reports an error, and when TikTok is ready but never starts the video. */
 function LeadPlayer({ src, tiktok, href, image, title, locale, onRetry }: { src: string; tiktok: boolean; href: string; image: string; title: string; locale: AppLocale; onRetry: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const trouble = useRef<HTMLSpanElement>(null), keyboardHere = useRef(false);
-  const [state, setState] = useState<"loading" | "ready" | "playing" | "trouble">("loading");
+  const keyboardHere = useRef(false);
+  /** Instagram: loading → arrived (its page is in) → shown (it holds the post; the video is then Instagram's to play). TikTok: loading → ready → playing. */
+  const [state, setState] = useState<"loading" | "arrived" | "shown" | "ready" | "playing" | "trouble">("loading");
   // The play button that opened this is gone; the keyboard goes on from the player, and from retry when the cover comes back.
   useEffect(() => { frame.current?.focus({ preventScroll: true }); }, []);
   const fail = () => { keyboardHere.current = document.activeElement === frame.current; setState("trouble"); };
-  useEffect(() => { if (state === "trouble" && keyboardHere.current) trouble.current?.querySelector("button")?.focus({ preventScroll: true }); }, [state]);
   useEffect(() => {
-    if (!tiktok) return;
     const onMessage = (event: MessageEvent) => {
-      if (event.origin !== TIKTOK || event.source !== frame.current?.contentWindow || !event.data?.["x-tiktok-player"]) return;
+      if (event.source !== frame.current?.contentWindow) return;
+      if (!tiktok) { if (event.origin === INSTAGRAM && instagramMounted(event.data)) setState("shown"); return; }
+      if (event.origin !== TIKTOK || !event.data?.["x-tiktok-player"]) return;
       const { type, value } = event.data;
       if (type === "onPlayerReady") setState(current => current === "loading" ? "ready" : current);
-      else if (type === "onStateChange" && value === 1) setState("playing");
+      // Either says the video runs: its state, or a clock past zero.
+      else if ((type === "onStateChange" && value === 1) || (type === "onCurrentTime" && value?.currentTime > 0)) setState("playing");
       else if (type === "onPlayerError") {
         if (value?.errorCode === AUTOPLAY_REFUSED) sendTikTok(frame.current, "mute", "play"); else fail();
       }
@@ -58,21 +80,17 @@ function LeadPlayer({ src, tiktok, href, image, title, locale, onRetry }: { src:
     return () => window.removeEventListener("message", onMessage);
   }, [tiktok]);
   useEffect(() => {
-    if (state === "playing" || state === "trouble") return;
+    if (state === "playing" || state === "shown" || state === "trouble") return;
     // Ready but silent: a browser may hold back a play with sound without saying so. Half way through the wait the video is asked to start muted.
     const muted = state === "ready" ? window.setTimeout(() => sendTikTok(frame.current, "mute", "play"), PLAYER_WAIT_MS / 2) : undefined;
-    const wait = window.setTimeout(fail, PLAYER_WAIT_MS);
+    const wait = window.setTimeout(fail, state === "arrived" ? EMBED_WAIT_MS : PLAYER_WAIT_MS);
     return () => { window.clearTimeout(muted); window.clearTimeout(wait); };
   }, [state]);
   if (state === "trouble") return <PublicPicture src={image} backdrop locale={locale} alt="" width={1080} height={1920}>
-    <span ref={trouble} className={styles.leadTrouble} data-lead-trouble="">
-      <FanAction variant="neutral" onClick={onRetry}>{contentCopy(locale).retry}</FanAction>
-      <FanAction variant="neutral" href={href} external trailingIcon={<FanIcon icon={ArrowUpRight} size={16} />}>{postItemCopy(locale)("original", platformName(href, locale) ?? "")}</FanAction>
-    </span>
+    <LeadTrouble href={href} locale={locale} focus={keyboardHere.current} onRetry={onRetry} />
   </PublicPicture>;
-  // Instagram's embed page sends no player messages: once the page is in, the video is Instagram's to play.
-  return <span className={`${mediaFillClass} ${styles.leadFrame}`} data-media-fill="" data-lead-player={state}>
-    <iframe ref={frame} className={styles.leadPlayer} src={src} title={title} tabIndex={0} onLoad={tiktok ? undefined : () => setState("playing")} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+  return <span className={`${mediaFillClass} ${styles.leadFrame}`} data-media-fill="" data-lead-player={state} data-lead-platform={tiktok ? "tiktok" : "instagram"}>
+    <iframe ref={frame} className={styles.leadPlayer} src={src} title={title} tabIndex={0} onLoad={tiktok ? undefined : () => setState(current => current === "loading" ? "arrived" : current)} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
   </span>;
 }
 const sendTikTok = (frame: HTMLIFrameElement | null, ...types: string[]) => types.forEach(type => frame?.contentWindow?.postMessage({ type, "x-tiktok-player": true }, TIKTOK));

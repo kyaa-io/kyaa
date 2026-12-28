@@ -28,7 +28,8 @@ import { FanText } from "../fan-ui/fan-text";
 import { RichIsland, stableTree } from "@/components/editor/stable-tree";
 import { originalContentProps } from "@/i18n/hangul";
 import { OriginalMark } from "@/features/content-safety/ui/original-content";
-import { PostItemsImageFrame } from "@/features/post-items/ui/post-items";
+import { isSamePost } from "@/features/post-items/domain/lead-media";
+import { PostItemsImageFrame, useCoverOriginal } from "@/features/post-items/ui/post-items";
 import styles from "./notice-detail.module.css";
 
 type SharedNoticeTranslation = { title: string; document: TiptapDocument; translation: Omit<ReturnType<typeof useAutomaticTranslation>, "observeElement">; observeElement: ReturnType<typeof useAutomaticTranslation>["observeElement"] };
@@ -123,7 +124,8 @@ function SourceCover({ href, image, label }: { href: string; image: string; labe
 
 /** The post's address line as its source: platform mark, account, where the link goes. One link. */
 function SourceLink({ href, locale, newWindowLabel }: { href: string; locale: AppLocale; newWindowLabel: string }) {
-  const platform = sourcePlatform(href)!, handle = sourceHandle(href), action = viewOnLabel(locale, platform);
+  const platform = sourcePlatform(href)!, handle = sourceHandle(href), action = viewOnLabel(locale, platform), { coverOriginal } = useCoverOriginal();
+  if (coverOriginal && isSamePost(href, coverOriginal)) return null;
   return <FanSurface as="div" appearance="list" className={styles.sourceCard}><Link className={styles.sourceLink} href={href} prefetch={false} target="_blank" rel="noopener noreferrer" aria-label={[handle, action, newWindowLabel].filter(Boolean).join(", ")} data-source-link="" data-outbound-placement="content" data-outbound-kind="external">
     <img src={`/images/guest-home/${platform.toLowerCase()}.svg`} alt="" width={24} height={24} />
     <span className={styles.sourceLinkText}><FanText role="item" className={styles.sourceLinkName}>{handle ?? platform}</FanText><FanText role="meta">{action}</FanText></span>

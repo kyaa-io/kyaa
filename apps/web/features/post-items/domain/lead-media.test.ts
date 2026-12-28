@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { JSONContent } from "@tiptap/core";
-import { splitLeadMedia, tiktokVideoId, instagramEmbedSrc } from "./lead-media";
+import { splitLeadMedia, tiktokVideoId, instagramEmbedSrc, isSamePost } from "./lead-media";
 import { splitSourceLine } from "./source-line";
 
 const href = "https://www.instagram.com/changha/reel/DeAbCdEf123/";
@@ -49,5 +49,14 @@ describe("Instagram embed addresses for the in-place player", () => {
     expect(instagramEmbedSrc("https://www.instagram.com/chang._.a/")).toBeNull();
     expect(instagramEmbedSrc("https://www.instagram.com.evil.example/p/DhFmEHZJ1Wb")).toBeNull();
     expect(instagramEmbedSrc("https://www.tiktok.com/@yuna/video/7690854938997558549")).toBeNull();
+  });
+});
+
+describe("two addresses of one post", () => {
+  it("matches them by the post they open, and keeps different posts and unknown addresses apart", () => {
+    expect(isSamePost("https://www.instagram.com/chang._.a/p/DhFmEHZJ1Wb/", "https://www.instagram.com/reel/DhFmEHZJ1Wb/?utm_source=kyaa")).toBe(true);
+    expect(isSamePost("https://www.tiktok.com/@yuna/video/7690854938997558549", "https://www.tiktok.com/@yuna/video/7690854938997558549/")).toBe(true);
+    expect(isSamePost("https://www.instagram.com/p/DhFmEHZJ1Wb/", "https://www.instagram.com/p/DhFmEHZJ1Zz/")).toBe(false);
+    expect(isSamePost("https://example.com/a", "https://example.com/b")).toBe(false);
   });
 });
