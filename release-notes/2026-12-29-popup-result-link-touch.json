@@ -1,0 +1,8 @@
+{
+  "changes": [
+    "팝업 이벤트의 당첨 발표 링크를 손가락으로 더 쉽게 누를 수 있게 넓혔어요. 화면 모양은 달라지지 않아요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/events/popup/fleno-holiday-2026",
+  "images": ["release-notes/images/2026-12-29-popup-result-link-touch-after.png"]
+}
