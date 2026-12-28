@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ga4PageLocation, ga4Campaign, ga4PageReferrer, ga4Payload, readGa4MeasurementId } from "./ga4";
+import { type Ga4Parameters, ga4PageLocation, ga4Campaign, ga4PageReferrer, ga4Payload, readGa4MeasurementId } from "./ga4";
 import { GA4_EVENT_NAME } from "./funnel-event";
 
 describe("GA4 boundary", () => {
@@ -107,11 +107,15 @@ describe("popup stamp privacy", () => {
     const params = { tour: "winter-2026", booth: 2, method: "code", result: "ok" };
     expect(ga4Payload("popup_stamp_checkin", params)?.parameters).toEqual(params);
     expect(ga4Payload("popup_stamp_entry", { tour: params.tour })?.parameters).toEqual({ tour: params.tour });
-    for (const unsafe of [{ code: "AB7K" }, { memberId: "private" }, { tour: "AB7K" }, { tour: "123456789" }, { tour: "a@b.c" }]) {
+    const privateFields: Ga4Parameters[] = [
+      { code: "AB7K" }, { memberId: "private" }, { tour: "AB7K" }, { tour: "123456789" }, { tour: "a@b.c" },
+    ];
+    for (const unsafe of privateFields) {
       expect(ga4Payload("popup_stamp_entry", { tour: params.tour, ...unsafe })).toBeNull();
       expect(ga4Payload("popup_stamp_checkin", { ...params, ...unsafe })).toBeNull();
     }
-    for (const unsafe of [{ booth: 21 }, { booth: "AB7K" }, { method: "secret" }, { result: "unknown" }]) {
+    const invalidFields: Ga4Parameters[] = [{ booth: 21 }, { booth: "AB7K" }, { method: "secret" }, { result: "unknown" }];
+    for (const unsafe of invalidFields) {
       expect(ga4Payload("popup_stamp_checkin", { ...params, ...unsafe })).toBeNull();
     }
   });
