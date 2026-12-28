@@ -18,7 +18,8 @@
 .edited { margin-inline-start: auto; text-align: end; }
 .groups { display: grid; margin: 0; padding: 0; list-style: none; }
 .groups li + li { border-top: 1px solid var(--color-line-subtle); }
-.original { padding-top: var(--space-2); border-top: 1px solid var(--color-line-subtle); }
+/* Figma 18:895·18:1287: 선 아래 52 높이 줄, 가운데에 플랫폼 표시·'… 원본 보기'·바깥 화살표. */
+.original { display: flex; min-height: 52px; align-items: center; justify-content: center; border-top: 1px solid var(--color-line-subtle); }
 
 .sheetList { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .sheetList li + li { padding-top: var(--space-4); border-top: 1px solid var(--color-line-subtle); }

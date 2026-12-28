@@ -23,6 +23,7 @@ const mongolian: Record<string, string> = {
   "Previous place": "Өмнөх газар",
   "Next place": "Дараагийн газар",
   "Close": "Хаах",
+  "Play {0} video": "{0} бичлэг тоглуулах",
 };
 const text = (ko: string, en: string, rest: Omit<Text, "ko" | "en" | "mn">): Text => ({ ko, en, mn: mongolian[en] ?? en, ...rest });
 
@@ -47,6 +48,7 @@ const copy = {
   prevPlace: text("이전 장소", "Previous place", { ja: "前の場所", "zh-Hans": "上一个地点", "zh-Hant": "上一個地點", es: "Lugar anterior", id: "Tempat sebelumnya", vi: "Địa điểm trước", th: "สถานที่ก่อนหน้า", pt: "Lugar anterior", fr: "Lieu précédent", ru: "Предыдущее место" }),
   nextPlace: text("다음 장소", "Next place", { ja: "次の場所", "zh-Hans": "下一个地点", "zh-Hant": "下一個地點", es: "Lugar siguiente", id: "Tempat berikutnya", vi: "Địa điểm tiếp theo", th: "สถานที่ถัดไป", pt: "Próximo lugar", fr: "Lieu suivant", ru: "Следующее место" }),
   close: text("닫기", "Close", { ja: "閉じる", "zh-Hans": "关闭", "zh-Hant": "關閉", es: "Cerrar", id: "Tutup", vi: "Đóng", th: "ปิด", pt: "Fechar", fr: "Fermer", ru: "Закрыть" }),
+  play: text("{0} 영상 재생", "Play {0} video", { ja: "{0}の動画を再生", "zh-Hans": "播放 {0} 视频", "zh-Hant": "播放 {0} 影片", es: "Reproducir video de {0}", id: "Putar video {0}", vi: "Phát video {0}", th: "เล่นวิดีโอ {0}", pt: "Reproduzir vídeo do {0}", fr: "Lire la vidéo {0}", ru: "Смотреть видео {0}" }),
 } satisfies Record<string, Text>;
 
 export type PostItemCopyKey = keyof typeof copy;

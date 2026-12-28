@@ -36,10 +36,13 @@ type Context = { info: PublicItems | null; loading: boolean; locale: AppLocale; 
 const PostItemsContext = createContext<Context | null>(null);
 
 const byCategory = (items: readonly PublicItem[]) => itemCategoryOrder.map(category => ({ category, items: items.filter(item => item.category === category) })).filter(group => group.items.length > 0);
-const platformName = (href: string | null, locale: AppLocale) => {
+export const platformName = (href: string | null, locale: AppLocale) => {
   const platform = href ? sourcePlatform(href) : null;
   return platform === "Instagram" && locale === "ko" ? "인스타그램" : platform === "TikTok" && locale === "ko" ? "틱톡" : platform;
 };
+
+/** The platform's own mark (16) beside the "view original" label; none for an address that is neither Instagram nor TikTok. */
+const platformMark = (href: string) => { const platform = sourcePlatform(href); return platform ? <img src={`/images/guest-home/${platform.toLowerCase()}.svg`} alt="" width={16} height={16} /> : undefined; };
 
 export function PostItemsProvider({ info, loading = false, locale, hasPhoto, children }: { info: PublicItems | null; loading?: boolean; locale: AppLocale; hasPhoto: boolean; children: ReactNode }) {
   const [group, setGroup] = useState<ItemCategory | null>(null);
@@ -67,10 +70,11 @@ export function PostItemsProvider({ info, loading = false, locale, hasPhoto, chi
 }
 const usePostItems = () => useContext(PostItemsContext);
 
-/** Over the first photo, bottom left: how many items the post has, and the first place. Nothing is drawn when the post has no public item. */
-export function PostItemsPhotoOverlay() {
+/** Over the first photo, bottom left: how many items the post has, and the first place. Nothing is drawn when the post has no public item.
+ * `lead`: drawn over the post's lead picture in the media column (a photo or a video cover), whatever the body holds. */
+export function PostItemsPhotoOverlay({ lead = false }: { lead?: boolean } = {}) {
   const context = usePostItems();
-  if (!context?.hasPhoto || !context.info) return null;
+  if (!context?.info || !(lead || context.hasPhoto)) return null;
   const { info, locale, openGroup } = context, t = postItemCopy(locale);
   const place = info.items.find(item => item.category === "place");
   const scrollToDetails = () => {
@@ -116,6 +120,7 @@ export function PostItemsSection({ sourceHref, placement = "body" }: { sourceHre
         <FanPressRow icon={<FanIcon icon={categoryIcon[category]} size={20} />} label={t(category)} title={category === "place" ? items.length === 1 ? [items[0].name, items[0].region].filter(Boolean).join("\n") : items.map(item => item.name).join(", ") : items.map(item => [item.brand, item.name].filter(Boolean).join(" ")).join(", ")} onClick={() => openGroup(category)} />
       </li>)}
     </ul>
-    {href && platform && <div className={styles.original} data-figma-node="18:895 18:1287"><FanAction variant="neutral" fullWidth href={href} external target="_blank" rel="noopener noreferrer" trailingIcon={<FanIcon icon={ArrowUpRight} size={16} />}>{t("original", platform)}</FanAction></div>}
+    {/* Figma 18:895·18:1287: a centred text link under the last rule — platform mark, label, out arrow — not a bordered button. */}
+    {href && platform && <div className={styles.original} data-figma-node="18:895 18:1287"><FanAction variant="text" href={href} external target="_blank" rel="noopener noreferrer" leadingIcon={platformMark(href)} trailingIcon={<FanIcon icon={ArrowUpRight} size={16} />}>{t("original", platform)}</FanAction></div>}
   </Frame>;
 }

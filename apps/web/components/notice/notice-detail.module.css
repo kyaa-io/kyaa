@@ -101,3 +101,18 @@
 .sourceLinkName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @media (min-width:48rem) { .body .sourceCover img { max-width:420px; } }
 @media (hover: hover) and (pointer: fine) { .body .sourceLink:hover { background:var(--color-accent-soft); } }
+
+/* LIFESTYLE-DETAIL-FIGMA-FIDELITY-1228(사용자 12/28 "컨텐츠가 아예 없는데"): 공식 게시물의 첫 사진·영상 표지는 글 앞 자기 칸(Figma v3 18:726·18:1188).
+   390은 머리 아래 끝에서 끝까지, 768~1023은 글 위 최대 560, 1024~1279는 글 위·오른쪽 상세 정보 열, 1280+는 사진 560 · 글 · 상세 정보 360 세 칸(간격 32). */
+@media (min-width:48rem) { .leadLayout > figure { width:100%; max-width:560px; } }
+@media (min-width:64rem) {
+  .leadLayout > figure { grid-column:1; grid-row:1; }
+  .leadLayout > .article { grid-column:1; grid-row:2; }
+  .leadLayout > .rail { grid-column:2; grid-row:1 / span 2; }
+}
+@media (min-width:80rem) {
+  .leadLayout { grid-template-columns:minmax(0,560px) minmax(0,1fr) var(--rail-wide); }
+  .leadLayout > figure, .leadLayout > .article, .leadLayout > .rail { grid-row:1; align-self:start; }
+  .leadLayout > .article { grid-column:2; }
+  .leadLayout > .rail { grid-column:3; }
+}
