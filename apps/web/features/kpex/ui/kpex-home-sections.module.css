@@ -31,10 +31,14 @@
 .offerBody { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-4); }
 @media (min-width: 1024px) { .offerPhoto { height: 278px; } }
 
-/* 390: 옆으로 밀어 보는 한 줄. 1440: 여덟 칸이 한 줄을 나눠 가진다. */
-.tiles li { position: relative; width: 81px; height: 96px; overflow: hidden; border-radius: var(--radius-media); background: var(--color-line-subtle); }
+/* 칸 폭은 가장 긴 이름(EN 'K-Business' 글 70 + 안쪽 16 + 칸 안 여백 16 = 102)이 한 줄로 다 들어가는 104 를 밑으로 둔다.
+   1024 미만: 104 칸을 옆으로 밀어 본다(시안 81 → 이름 잘림으로 넓힘). 1024 이상: 여덟 칸이 한 줄을 나누되 한 칸이 104 보다 좁아지는 폭(1024·1280 등, 본문 칸 872 미만)에서는 같은 줄을 옆으로 민다.
+   이름은 줄임표로 숨기지 않는다 — 글꼴이 달라 칸을 넘으면 두 줄로 내려간다. */
+/* 104 = 48 + 48 + 8 */
+.tiles { --kpex-tile-min: calc(var(--space-12) * 2 + var(--space-2)); }
+.tiles li { position: relative; width: var(--kpex-tile-min); height: 96px; overflow: hidden; border-radius: var(--radius-media); background: var(--color-line-subtle); }
 .tiles img { object-fit: cover; }
-.tileLabel { position: absolute; z-index: 1; top: var(--space-2); left: var(--space-2); max-width: calc(100% - var(--space-4)); padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-ink) 62%, transparent); color: var(--color-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tileLabel { position: absolute; z-index: 1; top: var(--space-2); left: var(--space-2); max-width: calc(100% - var(--space-4)); padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-ink) 62%, transparent); color: var(--color-surface); }
 @media (min-width: 1024px) {
-  .tiles li { width: calc((100% - 7 * var(--space-2)) / 8); height: 134px; }
+  .tiles li { width: max(var(--kpex-tile-min), calc((100% - 7 * var(--space-2)) / 8)); height: 134px; }
 }

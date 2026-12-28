@@ -125,7 +125,7 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
   <CreatorCommerceHome slug={celebrity.slug} locale={locale}/>
   {participantsOnly(<section className={homeStyles.stories} data-figma-node={kpex?'28:997 28:486':undefined}>
    <header className={homeStyles.storiesHeader}><FanHeading>{fanStories[locale]}</FanHeading><FanSectionLink href={returnTo}>{viewAllText(locale)}</FanSectionLink></header>
-   <div className={homeStyles.toolbar}><FanTabs variant='chip' label={fanStories[locale]} current={filter} items={filters}/><EarnBadgeCorner action='post' locale={locale}><FanAction href={writeHref} variant='primary' trailingIcon={<Pencil/>}>{m.write}</FanAction></EarnBadgeCorner></div>
+   <div className={homeStyles.toolbar}><FanTabs variant='chip' label={fanStories[locale]} current={filter} items={filters}/><EarnBadgeCorner action='post' locale={locale}><FanAction href={writeHref} variant={kpex?'secondary':'primary'} trailingIcon={<Pencil/>}>{m.write}</FanAction></EarnBadgeCorner></div>
    {feed?<>{feed.items.length?postRows(feed.items):<FanState inline compact kind='empty' title={noPostsText(locale)}/>}</>:failed?<FanState inline compact kind='error' title={t.error} actions={<FanAction variant='text' onClick={()=>lanes.forEach(lane=>lane.retry())}>{t.retry}</FanAction>}/>:officialFirst?<>{postRows(officialFirst)}<FanSkeletonRows rows={5} variant='post'/></>:<FanSkeletonRows rows={5} variant='post'/>}
    {pageCount!==null&&(kpex?pageCount>1:Boolean(feed?.items.length)||page>1||pageCount>1)&&<FanPagination page={page} pageCount={pageCount} onPage={setPage} locale={locale} label={t.more}/>}
    {!kpex&&<CreatorBoardFooter searchLabel={t.search} onSearch={value=>{setPage(1);setSearch(value.normalize('NFC'));}}/>}

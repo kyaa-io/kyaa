@@ -56,7 +56,7 @@ export function KpexTicketAlert({ locale, rail = false }: { locale: AppLocale; r
           aria-invalid={problem === "email" || undefined} aria-describedby={message ? messageId : undefined}
           onChange={(event) => { setEmail(event.target.value); if (problem === "email" || problem === "unavailable") setProblem(null); }}
         />
-        <FanAction className={subscribed ? `${styles.submit} ${styles.done}` : styles.submit} variant="neutral" type="submit" loading={state === "pending"} aria-disabled={subscribed || undefined}>
+        <FanAction className={subscribed ? `${styles.submit} ${styles.done}` : styles.submit} variant="neutral" type="submit" loading={state === "pending"} aria-disabled={subscribed || undefined} leadingIcon={subscribed ? <FanIcon icon={Check} size={16} className={styles.doneIcon} /> : undefined}>
           {subscribed ? t.subscribed : t.submit}
         </FanAction>
       </div>
