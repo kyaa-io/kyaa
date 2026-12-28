@@ -110,7 +110,7 @@ export function PostItemsSection({ sourceHref, placement = "body" }: { sourceHre
   </Frame>;
   const href = itemSourceHref(info) ?? sourceHref, platform = platformName(href, locale);
   const editedAt = info.editedAt ? new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(info.editedAt)) : null;
-  return <Frame id={DETAILS_ID} tabIndex={-1} className={frame} aria-labelledby={`${DETAILS_ID}-title`} data-post-items="" data-figma-node="18:841 18:1233">
+  return <Frame id={DETAILS_ID} tabIndex={-1} className={frame} aria-labelledby={`${DETAILS_ID}-title`} data-post-items="" data-figma-node={placement === "rail" ? "18:1232 18:1233" : "18:841 18:1233"}>
     <div className={styles.head} data-figma-node="18:844 18:1236">
       <FanHeading as="h2" id={`${DETAILS_ID}-title`}>{t("details")}</FanHeading>
       {editedAt && <FanText role="meta" className={styles.edited}>{t(info.editedByKind === "creator" ? "editedCreator" : "editedKyaa", editedAt)}</FanText>}

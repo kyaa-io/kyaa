@@ -69,13 +69,13 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, init
   const inRail = wide && columns;
   const newWindowLabel = locale === "ko" ? "새 창" : locale === "mn" ? "шинэ цонхонд нээгдэнэ" : translate(locale, bodyMessages.m78f7fe6d9b7c, "opens in a new window");
   return <div className={`${styles.page} ${columns ? styles.withRecent : styles.standalone}`}>
-    <Link className={styles.back} href={returnTo as Route}><ArrowLeft aria-hidden="true" />{copy.back}</Link>
+    <Link className={styles.back} href={returnTo as Route} data-figma-node="18:1187"><ArrowLeft aria-hidden="true" />{copy.back}</Link>
     {!notice ? detail.state.status === "error" ? <p role="alert">{copy.unavailable}<FanAction variant="text" onClick={detail.retry}>{copy.retry}</FanAction></p> : <div aria-busy="true"><FanSkeletonStatus locale={locale} /><FanSkeleton width="60%" height={32} /><FanSkeleton shape="block" height={160} /></div> :
-      <div className={`${styles.layout} ${columns ? styles.relatedLayout : ""} ${lead ? styles.leadLayout : ""}`}>
+      <div className={`${styles.layout} ${columns ? styles.relatedLayout : ""} ${lead ? styles.leadLayout : ""}`} data-figma-node={lead ? "18:725" : undefined}>
         {/* The post's 번역·원문 button (top of the post) covers the title mark and the body below it. */}
         <PostItemsProvider info={itemInfo} loading={showItemsLoading} locale={locale} hasPhoto={!lead && Boolean(body && hasPhoto(body as never))}>
         {lead && <PostLeadMedia lead={lead} locale={locale} newWindowLabel={newWindowLabel} />}
-        <article className={styles.article} data-original-scope="">
+        <article className={styles.article} data-original-scope="" data-figma-node={lead ? "18:769 18:1231" : undefined}>
           <NoticeTranslation title={notice.title} document={shownBody ?? notice.body} locale={locale}>
           <PostDetailHeader kicker={<>{notice.postType === "artist_post" ? officialPostLabel ?? copy.artistPost : copy.notice} · {copy[notice.visibility]}</>} renderTitle={className => <NoticeTitle locale={locale} className={className} />} createdAt={notice.publishedAt} locale={locale}
             translation={<NoticeTranslationControl locale={locale} />} menu={<ContentActions targetType="notice" targetId={notice.id} locale={locale} canBlock={false} onChanged={detail.retry} />} />
