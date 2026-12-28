@@ -11,9 +11,17 @@ const envHash = config => {
   return digest(JSON.stringify(Object.entries(config.Environment?.Variables ?? {}).sort(([a], [b]) => a.localeCompare(b))));
 };
 export async function prepareWorkers(sha, folder, aws, environment = 'prod', download = async url => {
-  const response = await fetch(url);
-  if (!response.ok) throw Error('BACKUP_DOWNLOAD_FAILED');
-  return Buffer.from(await response.arrayBuffer());
+  // A dropped connection or a 5xx is retried (3 tries in all); a 4xx fails at once. Hash and revision checks stay with the caller.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw Object.assign(Error('BACKUP_DOWNLOAD_FAILED'), { retryable: response.status >= 500 });
+      return Buffer.from(await response.arrayBuffer());
+    } catch (error) {
+      if (attempt === 3 || error.retryable === false) throw error;
+      await new Promise(resolve => setTimeout(resolve, attempt * 1000));
+    }
+  }
 }) {
   if (!['dev', 'prod'].includes(environment)) throw Error('INVALID_ENVIRONMENT');
   if (!/^[a-f0-9]{40}$/.test(sha)) throw Error('INVALID_RELEASE_SHA');

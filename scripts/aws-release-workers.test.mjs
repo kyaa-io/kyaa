@@ -204,3 +204,46 @@ test('production updates workers only when the run asks for it; dev always does'
  ]);
  assert(steps.every(step => !/aws-release-workers|worker-rollback|worker-backups/.test(JSON.stringify(step)) || gated.includes(step)));
 });
+
+// Default backup download: retry a dropped connection or 5xx (3 tries in all), never a 4xx or different bytes.
+for (const [scenario, plan, tries, succeeds] of [
+ ['2 network failures then success', ['network', 'network', 'ok'], 3, true],
+ ['5xx then success', [503, 'ok'], 2, true],
+ ['3 failures', ['network', 502, 'network'], 3, false],
+ ['4xx fails at once', [403], 1, false],
+ ['different bytes are not retried', ['wrong'], 1, false],
+]) {
+ test(`backup download retry: ${scenario}`, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'worker-download-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const backup = Buffer.from('old zip');
+  await mkdir(join(root, 'apps/worker/dist-lambda'), { recursive: true });
+  for (const file of Object.values(workers)) await writeFile(join(root, 'apps/worker/dist-lambda', file), 'exports.handler=()=>{};');
+  let fetches = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+   const step = plan[fetches++];
+   if (step === 'network') throw new TypeError('fetch failed');
+   if (typeof step === 'number') return { ok: false, status: step };
+   return { ok: true, status: 200, arrayBuffer: async () => new Uint8Array(step === 'wrong' ? Buffer.from('bad') : backup).buffer };
+  });
+  const aws = args => {
+   const name = args[args.indexOf('--function-name') + 1];
+   if (!name.startsWith('byus-mint-worker-')) throw Object.assign(Error('absent'), { stderr: 'An error occurred (ResourceNotFoundException) when calling the GetFunctionConfiguration operation: x' });
+   const config = { FunctionArn: `arn:aws:lambda:ap-northeast-2:996702758024:function:${name}`, PackageType: 'Zip', Runtime: 'nodejs24.x', Architectures: ['arm64'], Handler: 'index.handler', RevisionId: 'revision', State: 'Active', LastUpdateStatus: 'Successful', CodeSha256: hash(backup), Environment: { Variables: {} } };
+   return args[1] === 'get-function' ? { Configuration: config, Code: { Location: 'fake' } } : config;
+  };
+  t.mock.method(console, 'log', () => {});
+  let done = false;
+  const run = prepareWorkers('a'.repeat(40), root, aws, 'dev').finally(() => { done = true; });
+  run.catch(() => {});
+  while (!done) { await new Promise(resolve => setImmediate(resolve)); t.mock.timers.tick(5000); }
+  if (!succeeds) await assert.rejects(run);
+  else {
+   await run;
+   assert.deepEqual(await readFile(join(root, 'mint-worker/backup.zip')), backup);
+   assert.equal(JSON.parse(await readFile(join(root, 'mint-worker/receipt.json'), 'utf8')).previousCodeSha256, hash(backup));
+  }
+  assert.equal(fetches, tries);
+ });
+}
