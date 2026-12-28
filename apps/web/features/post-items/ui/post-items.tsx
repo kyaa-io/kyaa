@@ -11,7 +11,7 @@ import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton
 import { FanPressRow } from "@/components/fan-ui/fan-press-row";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
-import { Gem, MapPin, Shirt, Utensils, ArrowUpRight } from "@/components/fan-ui/fan-icons";
+import { Gem, MapPin, Shirt, Tag, Utensils, ArrowUpRight } from "@/components/fan-ui/fan-icons";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { MapAppSheet, type MapAppAction, type MapPlace } from "@/components/fan-ui/map-app-sheet";
 import { sourcePlatform } from "@/components/notice/source-cover";
@@ -83,7 +83,7 @@ export function PostItemsPhotoOverlay({ lead = false }: { lead?: boolean } = {})
     target?.focus({ preventScroll: true });
   };
   return <span className={styles.overlay} data-post-items-overlay="" data-figma-node="18:823 18:1215">
-    <FanAction variant="neutral" size="sm" onClick={scrollToDetails} aria-controls={DETAILS_ID}>{t("items", info.items.length)}</FanAction>
+    <FanAction variant="neutral" size="sm" onClick={scrollToDetails} aria-controls={DETAILS_ID} leadingIcon={<FanIcon icon={Tag} size={16} />}>{t("items", info.items.length)}</FanAction>
     {place && <FanAction variant="neutral" size="sm" className={styles.placePill} onClick={() => openGroup("place")} leadingIcon={<FanIcon icon={MapPin} size={16} />}><span className={styles.placeName}>{[place.name, place.region].filter(Boolean).join(" · ")}</span></FanAction>}
   </span>;
 }

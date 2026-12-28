@@ -75,7 +75,7 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, init
         {/* The post's 번역·원문 button (top of the post) covers the title mark and the body below it. */}
         <PostItemsProvider info={itemInfo} loading={showItemsLoading} locale={locale} hasPhoto={!lead && Boolean(body && hasPhoto(body as never))}>
         {lead && <PostLeadMedia lead={lead} locale={locale} newWindowLabel={newWindowLabel} />}
-        <article className={styles.article} data-original-scope="" data-figma-node={lead ? "18:769 18:1231" : undefined}>
+        <article className={`${styles.article} ${notice.postType === "artist_post" ? styles.official : ""}`} data-original-scope="" data-figma-node={lead ? "18:769 18:1231" : undefined}>
           <NoticeTranslation title={notice.title} document={shownBody ?? notice.body} locale={locale}>
           <PostDetailHeader kicker={<>{notice.postType === "artist_post" ? officialPostLabel ?? copy.artistPost : copy.notice} · {copy[notice.visibility]}</>} renderTitle={className => <NoticeTitle locale={locale} className={className} />} createdAt={notice.publishedAt} locale={locale}
             translation={<NoticeTranslationControl locale={locale} />} menu={<ContentActions targetType="notice" targetId={notice.id} locale={locale} canBlock={false} onChanged={detail.retry} />} />

@@ -76,7 +76,8 @@
 @media (min-width:48rem) {
   .body .video, .body img[data-shape="portrait"] { max-width:420px; }
 }
-.body:has(> .video, > .youtube) { --notice-body-size:var(--fan-body-size); --notice-body-leading:var(--fan-body-leading); }
+/* 공식 게시물 글은 390에서도 본문 16(LIFESTYLE-DETAIL-FIGMA-FIDELITY-R2-1228, Figma 18:769). */
+.official .body, .body:has(> .video, > .youtube) { --notice-body-size:var(--fan-body-size); --notice-body-leading:var(--fan-body-leading); }
 /* 번역하지 않는 제목이 한글 원문일 때 제목 아래 표식(FB-1129). */
 .originalMark { justify-self:start; }
 
