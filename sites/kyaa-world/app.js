@@ -1,4 +1,4 @@
-import { STAT_KEYS, decorateOutboundUrl, explorerUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, outboundClickPayload, parseLiveDashboard } from './lib.mjs';
+import { STAT_KEYS, changedDigits, decorateOutboundUrl, explorerUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, outboundClickPayload, parseLiveDashboard } from './lib.mjs';
 
 const POLL_MS = 30000;
 const STORAGE_KEY = 'kyaa-world-stats-v1';
@@ -8,15 +8,55 @@ const blockEl = document.getElementById('stats-block');
 const timeEl = document.getElementById('stats-time');
 
 // ---- Live stats -----------------------------------------------------------------------
+// The text changes at once. The roll from the old value waits until the visitor can see the number,
+// plays once, and only for numbers the chain really changed.
+const rollFrom = new Map();
+const seen = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) {
+    target.dataset.seen = String(isIntersecting);
+    if (isIntersecting) roll(target);
+  }
+}, { threshold: 1 });
+stats.querySelectorAll('[data-stat]').forEach((el) => seen.observe(el));
+
+function setCount(el, next) {
+  const shown = el.textContent;
+  if (shown === next) return;
+  if (!rollFrom.has(el)) rollFrom.set(el, shown);
+  el.textContent = next;
+  delete el.dataset.changed;
+  if (el.dataset.seen === 'true') roll(el);
+}
+
+function roll(el) {
+  const previous = rollFrom.get(el);
+  rollFrom.delete(el);
+  const next = el.textContent;
+  if (!previous || previous === next || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.replaceChildren(...changedDigits(previous, next).map(({ char, previous: before, changed }) => {
+    if (!changed) return char;
+    const digit = Object.assign(document.createElement('span'), { className: 'roll' });
+    digit.dataset.prev = before;
+    digit.append(Object.assign(document.createElement('span'), { className: 'roll__now', textContent: char }));
+    return digit;
+  }));
+  el.dataset.changed = 'true';
+  Promise.allSettled(el.getAnimations({ subtree: true }).map((animation) => animation.finished)).then(() => {
+    if (el.textContent !== next) return;
+    el.textContent = next;
+    delete el.dataset.changed;
+  });
+}
+
 function paint(snapshot, state) {
   for (const key of STAT_KEYS) {
     const el = stats.querySelector(`[data-stat="${key}"]`);
-    if (el) el.textContent = formatCount(snapshot.values[key]);
+    if (el) setCount(el, formatCount(snapshot.values[key]));
   }
   blockEl.textContent = formatCount(snapshot.blockNumber);
   const stamp = formatStamp(snapshot.asOf);
   timeEl.dateTime = snapshot.asOf;
-  timeEl.replaceChildren(`${stamp.monthDay}`, Object.assign(document.createElement('span'), { className: 'stats__year', textContent: `, ${stamp.year}` }), ` ${stamp.time} KST`);
+  timeEl.replaceChildren(`${stamp.monthDay},`, Object.assign(document.createElement('span'), { className: 'stats__year', textContent: ` ${stamp.year}` }), ` ${stamp.time} KST`);
   stats.dataset.state = state;
   badgeText.textContent = state === 'live' ? 'Live' : 'Updated';
   document.querySelectorAll('[data-explorer-link]').forEach((link) => { link.href = explorerUrl(snapshot.hubAddress); });

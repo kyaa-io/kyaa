@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, outboundClickPayload, parseLiveDashboard } from '../lib.mjs';
+import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, outboundClickPayload, parseLiveDashboard } from '../lib.mjs';
 
 const live = {
   onchain: {
@@ -53,7 +53,9 @@ test('isTrackedOutboundUrl is https only and never the page host', () => {
 
 test('click payload carries only host, campaign, placement and kind', () => {
   const payload = outboundClickPayload({ href: 'https://kyaa.io/elina?utm_source=kyaa', placement: 'content', kind: 'website', anonymousSessionId: 's', now: '2026-12-28T00:00:00.000Z', id: 'i' });
-  assert.deepEqual(payload.properties, { destinationHost: 'kyaa.io', campaign: 'kyaa', placement: 'content', linkKind: 'website' });
+  assert.deepEqual(payload.properties, { destinationHost: 'kyaa.io', campaign: 'kyaa-world', placement: 'content', linkKind: 'website' });
+  // 'kyaa' is the kyaa.io app's own default (apps/web outboundCampaign), so clicks from here must not use it.
+  assert.notEqual(CAMPAIGN, 'kyaa');
 });
 
 test('an older answer never replaces a newer snapshot, even when it arrives last', () => {
@@ -70,19 +72,21 @@ test('same time: a lower block number is older, an equal one is accepted', () =>
   assert.equal(isNewerOrSameSnapshot({ ...base }, base), true);
 });
 
-test('links that go to the same kyaa.io page carry different utm_content per placement', () => {
+test('no two links in the page body go to the same address', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const anchors = [...html.matchAll(/<a [^>]*href="(https:\/\/kyaa\.io\/?)"[^>]*>/g)];
-  const contents = anchors
-    .filter(([tag]) => !tag.includes('data-outbound-tracking="off"'))
-    .map(([tag, href]) => {
-      const placement = /data-outbound-placement="([^"]+)"/.exec(tag)?.[1];
-      const kind = /data-outbound-kind="([^"]+)"/.exec(tag)?.[1];
-      return new URL(decorateOutboundUrl(href, placement, kind)).searchParams.get('utm_content');
-    });
-  const rootCtas = contents.filter((value) => ['header.website', 'fanpage_hero.website', 'content.website'].includes(value));
-  assert.deepEqual([...new Set(rootCtas)].sort(), ['content.website', 'fanpage_hero.website', 'header.website']);
-  // Header, hero and Community Open are three different buttons to the same root: none may share a value.
-  assert.equal(rootCtas.filter((value) => value === 'fanpage_hero.website').length, 1);
-  assert.equal(rootCtas.filter((value) => value === 'header.website').length, 1);
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  // The explorer link is in the markup twice, one per width; only one of them is ever displayed.
+  const hrefs = [...main.matchAll(/<a [^>]*href="(https:[^"]+)"[^>]*>/g)].filter(([tag]) => !tag.includes('data-explorer-link')).map(([, href]) => new URL(href).href);
+  assert.ok(hrefs.length >= 13);
+  assert.deepEqual(hrefs.filter((href, index) => hrefs.indexOf(href) !== index), []);
+});
+
+test('only digits that changed roll, and the characters still spell the new number', () => {
+  const parts = changedDigits('28,120', '28,123');
+  assert.equal(parts.map((part) => part.char).join(''), '28,123');
+  assert.deepEqual(parts.filter((part) => part.changed), [{ char: '3', previous: '0', changed: true }]);
+  const longer = changedDigits('999', '1,000');
+  assert.equal(longer.map((part) => part.char).join(''), '1,000');
+  assert.deepEqual(longer.map((part) => part.changed), [true, false, true, true, true]);
+  assert.equal(changedDigits('750', '750').some((part) => part.changed), false);
 });

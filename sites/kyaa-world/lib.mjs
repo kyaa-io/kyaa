@@ -53,13 +53,25 @@ export function isNewerOrSameSnapshot(candidate, current) {
   return candidate.blockNumber >= current.blockNumber;
 }
 
+// Splits a new number into characters and marks, right-aligned, the ones that differ from the old number.
+// The characters always join back to exactly `next`, so what is read out or copied is the real value.
+export function changedDigits(previous, next) {
+  const offset = next.length - previous.length;
+  return [...next].map((char, index) => {
+    const before = previous[index - offset] ?? '';
+    return { char, previous: before, changed: before !== char && /\d/.test(char) };
+  });
+}
+
 export function explorerUrl(hubAddress) {
   return `${EXPLORER_BASE}/address/${hubAddress}`;
 }
 
 // The shared outbound-link contract (apps/web/features/analytics/README.md): add only the
 // utm values that are missing, keep every existing query byte and the hash as written.
-export const OUTBOUND_UTM = { utm_source: 'kyaa', utm_medium: 'referral', utm_campaign: 'kyaa-world' };
+// The same campaign goes into the stored click. 'kyaa' is what the kyaa.io app itself sends, so it could not be told apart.
+export const CAMPAIGN = 'kyaa-world';
+export const OUTBOUND_UTM = { utm_source: 'kyaa', utm_medium: 'referral', utm_campaign: CAMPAIGN };
 const PLACEMENTS = ['header', 'content', 'footer', 'fanpage_hero'];
 const KINDS = ['ticket', 'website', 'social', 'external'];
 
@@ -100,7 +112,7 @@ export function outboundClickPayload({ href, placement, kind, anonymousSessionId
     benefitId: null,
     properties: {
       destinationHost: new URL(href).hostname,
-      campaign: 'kyaa',
+      campaign: CAMPAIGN,
       placement: PLACEMENTS.includes(placement) ? placement : 'content',
       linkKind: KINDS.includes(kind) ? kind : 'website',
     },
