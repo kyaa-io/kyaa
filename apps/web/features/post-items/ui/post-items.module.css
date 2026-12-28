@@ -55,13 +55,13 @@
 .leadFrame > [role="status"] { background: var(--color-accent-soft); }
 .leadFrame > [role="status"] button { min-height: var(--min-target); }
 .leadPlayer { display: block; width: 100%; height: 100%; border: 0; }
-.leadPlayer:focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
+.lead .leadPlayer:focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
 
 /* 영상 표지 전체가 재생(틱톡은 이 자리, 인스타그램은 원본 새 창) 한 곳이다. 가운데 원은 단골 숏폼 표지와 같은 44 원. */
 .leadPlay, .leadPlay:is(a, button) { position: absolute; inset: 0; display: grid; width: auto; height: auto; min-height: 0; padding: 0; place-items: center; border: 0; border-radius: 0; background: transparent; color: var(--color-surface); }
 .leadPlayMark { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; background: var(--color-shortform-play); }
 /* 사진 위 포커스: 검은 선 안쪽에 흰 선을 겹쳐 어두운 사진·밝은 사진 모두에서 보인다. */
-.leadPlay:focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
+.lead .leadPlay:focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
 .leadPlay:focus-visible::before { position: absolute; inset: var(--space-1); border: 3px solid var(--color-surface); content: ""; }
 
 /* 플레이어가 열리지 않으면 표지로 돌아와 아래쪽에 다시 시도·원본 보기를 둔다. */

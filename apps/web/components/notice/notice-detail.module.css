@@ -43,9 +43,9 @@
 .rail { display:grid; gap:var(--space-8); min-width:0; align-self:start; }
 .recent { min-width:0; align-self:start; padding-top:var(--space-4); border-top:1px solid var(--color-line); }
 .recent h2 { margin:0 0 var(--space-3); font-size:18px; letter-spacing:-.025em; }
-.recent a { display:grid; min-height:56px; align-content:center; gap:var(--space-1); padding-block:var(--space-2); border-top:1px solid var(--color-line-subtle); color:var(--color-ink); text-decoration:none; }
-.recent strong { font-size:var(--fan-item-title-size); line-height:var(--fan-item-compact-leading); overflow-wrap:anywhere; }
-.recent small { color:var(--color-muted); font-size:var(--fan-metadata-size); }
+.recent a { display:grid; min-height:56px; align-content:center; gap:var(--space-1); border-top:1px solid var(--color-line-subtle); color:var(--color-ink); text-decoration:none; }
+.recent strong { font-size:14px; line-height:1.6; overflow-wrap:anywhere; }
+.recent small { color:var(--color-muted); font-size:12px; }
 .page :is(a,button,textarea):focus-visible { outline:3px solid var(--color-ink); outline-offset:3px; }
 .srOnly { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 @media (min-width:64rem) {
@@ -108,7 +108,7 @@
 /* Figma 18:1187→18:1188: '뒤로' 줄 아래에서 사진·글·패널이 같은 윗선으로 시작한다. */
 @media (min-width:48rem) { .leadLayout { margin-top:var(--space-3); } .leadLayout > figure { width:100%; max-width:560px; } }
 /* R3: 사진이 있는 공식 게시물의 오른쪽 칸은 '상세 정보'만 둔다(Figma 18:1169). '최근 공지'는 글·댓글 아래에 선으로 나눠 둔다(사용자 11/11 "본문과 아래 다른 공지 구분").
-   1024~1279는 왼쪽에 사진 → 글 → 최근 공지, 오른쪽에 상세 정보. 1280+는 사진 560 · 글(아래 최근 공지) · 상세 정보 360. 아이템이 없는 글은 오른쪽 칸 없이 사진 · 글(720). */
+   1024~1279는 왼쪽에 사진 → 글 → 최근 공지, 오른쪽에 상세 정보. 1280+는 사진(최대 560) · 글(360 이상, 아래 최근 공지) · 상세 정보 360. 아이템이 없는 글은 오른쪽 칸 없이 사진 · 글(720). */
 @media (min-width:64rem) {
   .leadLayout[data-rail] > figure { grid-column:1; grid-row:1; }
   .leadLayout[data-rail] > .article { grid-column:1; grid-row:2; }
@@ -117,7 +117,8 @@
 }
 @media (min-width:80rem) {
   .leadLayout { grid-template-columns:minmax(0,560px) minmax(0,var(--band-read)); column-gap:var(--col-gap); }
-  .leadLayout[data-rail] { grid-template-columns:minmax(0,560px) minmax(0,1fr) var(--rail-wide); }
+  /* 1280~1439는 글 칸이 360 아래로 좁아지지 않게 사진 칸이 먼저 줄어든다(1440부터 사진 560). */
+  .leadLayout[data-rail] { grid-template-columns:minmax(0,560px) minmax(var(--rail-md),1fr) var(--rail-wide); }
   .leadLayout > figure, .leadLayout[data-rail] > figure { grid-column:1; grid-row:1 / span 2; align-self:start; }
   .leadLayout > .article, .leadLayout[data-rail] > .article { grid-column:2; grid-row:1; max-width:none; align-self:start; }
   .leadLayout > .recentBelow, .leadLayout[data-rail] > .recentBelow { grid-column:2; grid-row:2; }
