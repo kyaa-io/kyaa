@@ -1,7 +1,7 @@
 .page { /* design-lint-disable N4 -- User 2026-11-10: mobile bottom navigation clearance (88px). */ padding-block:var(--space-6) calc(var(--space-16) + var(--space-6)); color:var(--color-ink); font-family:inherit; }
 .page.standalone { max-width:840px; }
 /* '돌아가기'는 팬 글 상세와 같은 공통 글자 버튼(FanAction text, 높이 44·글자 14는 부품 값). */
-.back { display:flex; }
+.back { display:flex; width:fit-content; }
 /* 화살표가 사진·글의 왼쪽 시작선에 선다. */
 .back > a { padding-inline-start:0; }
 .layout { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-8); margin-top:var(--space-1); }
@@ -106,7 +106,7 @@
 /* LIFESTYLE-DETAIL-FIGMA-FIDELITY-1228(사용자 12/28 "컨텐츠가 아예 없는데"): 공식 게시물의 첫 사진·영상 표지는 글 앞 자기 칸(Figma v3 18:726·18:1188).
    390은 머리 아래 끝에서 끝까지, 768~1023은 글 위 최대 560, 1024~1279는 글 위·오른쪽 상세 정보 열, 1280+는 사진 560 · 글 · 상세 정보 360 세 칸(간격 32). */
 /* Figma 18:1187→18:1188: '뒤로' 줄 아래에서 사진·글·패널이 같은 윗선으로 시작한다. */
-@media (min-width:48rem) { .leadLayout { margin-top:var(--space-3); } .leadLayout > figure { width:100%; max-width:560px; } }
+@media (min-width:48rem) { .leadLayout { margin-top:var(--space-6); } .leadLayout > figure { width:100%; max-width:560px; } }
 /* R3: 사진이 있는 공식 게시물의 오른쪽 칸은 '상세 정보'만 둔다(Figma 18:1169). '최근 공지'는 글·댓글 아래에 선으로 나눠 둔다(사용자 11/11 "본문과 아래 다른 공지 구분").
    1024~1279는 왼쪽에 사진 → 글 → 최근 공지, 오른쪽에 상세 정보. 1280+는 사진(최대 560) · 글(360 이상, 아래 최근 공지) · 상세 정보 360. 아이템이 없는 글은 오른쪽 칸 없이 사진 · 글(720). */
 @media (min-width:64rem) {
