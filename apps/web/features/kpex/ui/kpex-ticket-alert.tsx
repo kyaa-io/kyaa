@@ -3,6 +3,7 @@ import { useId, useState, type FormEvent } from "react";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { Check } from "@/components/fan-ui/fan-icons";
 import { FanAction } from "@/components/fan-ui/fan-action";
+import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanText } from "@/components/fan-ui/fan-text";
 import type { AppLocale } from "@/i18n/locales";
 import { kpexAlertInputSchema, type KpexAlertState } from "../domain";
@@ -12,7 +13,7 @@ import styles from "./kpex-ticket-alert.module.css";
 type Problem = "email" | "consent" | "limited" | "unavailable" | null;
 
 /** Figma 40:405 (1440) · 40:417 (390); states 44:460. One email and one consent; the button keeps one width in every state. */
-export function KpexTicketAlert({ locale }: { locale: AppLocale }) {
+export function KpexTicketAlert({ locale, rail = false }: { locale: AppLocale; rail?: boolean }) {
   const language = kpexLocale(locale);
   const t = kpexCopy[language].alert;
   const [email, setEmail] = useState("");
@@ -43,7 +44,7 @@ export function KpexTicketAlert({ locale }: { locale: AppLocale }) {
   }
 
   return <section className={styles.alert} data-figma-node="40:417 40:405" aria-labelledby={`${messageId}-title`}>
-    <FanText as="h3" role="item" id={`${messageId}-title`} className={styles.title}>{t.title}</FanText>
+    {rail ? <FanText as="h3" role="item" id={`${messageId}-title`} className={styles.title}>{t.title}</FanText> : <FanHeading id={`${messageId}-title`}>{t.title}</FanHeading>}
     <form className={styles.form} onSubmit={submit} noValidate>
       <div className={styles.row}>
         <input
