@@ -365,7 +365,7 @@
   padding:var(--space-2) var(--space-4);
 }
 /* KPEX: 'My Passport' stays on one line beside its icon in the 1024+ side column and at 360, also with a system font. */
-.creatorShortcuts[data-kpex] a[data-has-leading=true] { gap:var(--space-2); padding-inline:var(--space-2); }
+.creatorShortcuts[data-kpex] a[data-has-leading=true] { padding-inline:var(--space-2); }
 
 @media (width < 48rem) {
   .page:has(> .discoveryLayout) { padding-bottom: var(--space-5); }
