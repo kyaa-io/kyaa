@@ -349,7 +349,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-accent); 
 /* The link itself is 44px tall; the negative margin gives back the extra 16px so the layout stays on the Figma frame. */
 .footer__logo { display: flex; align-items: center; height: 44px; margin-block: var(--kw-tap-bleed); }
 .footer__logo img { width: 58px; height: 28px; }
-.social { display: flex; gap: var(--space-1); }
+/* The 20px icons, not their 44px tap areas, sit on the page margins. */
+.social { display: flex; gap: var(--space-1); margin-inline: var(--kw-social-bleed); }
 .social__link { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--radius-pill); }
 .social__link:hover { background: var(--color-line-subtle); }
 .social__link img { width: 20px; height: 20px; }
@@ -361,8 +362,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-accent); 
 .company__name { font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); color: var(--color-ink); }
 @media (max-width: 1023px) {
   .footer__top { flex-direction: column; align-items: flex-start; gap: var(--space-6); }
-  /* The 20px icon, not its 44px tap area, sits on the page margin. */
-  .social { margin-left: var(--kw-social-bleed); }
   .footer__links { column-gap: var(--space-4); }
   .footer__company { flex-direction: column; gap: var(--space-6); }
 }
