@@ -4,7 +4,8 @@ const COUNT = new Intl.NumberFormat('en-US');
 const STAMP_DATE = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'short', day: 'numeric', year: 'numeric' });
 const STAMP_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false });
 
-export const STAT_KEYS = ['records', 'wallets', 'passports', 'transactions'];
+// The figures kyaa.io publishes. Daily transactions and weekly wallets are counted from the explorer below.
+export const STAT_KEYS = ['records', 'wallets', 'passports'];
 export const FALLBACK_HUB_ADDRESS = '0xbd9991A26D0A0Bf744ECdB8Ad4F59f60a9132956';
 export const EXPLORER_BASE = 'https://sepolia-explorer.giwa.io';
 
@@ -32,7 +33,6 @@ export function parseLiveDashboard(body) {
     records: metrics.mintedCredentials,
     wallets: metrics.uniqueActiveWallets,
     passports: metrics.passportCredentials,
-    transactions: metrics.lifecycleTransactions,
   };
   if (!STAT_KEYS.every((key) => isCount(values[key]))) return null;
   const proof = onchain.proof || {};
@@ -41,6 +41,48 @@ export function parseLiveDashboard(body) {
   if (blockNumber === null || asOf === null) return null;
   const hubAddress = /^0x[0-9a-fA-F]{40}$/.test(proof.hubAddress || '') ? proof.hubAddress : FALLBACK_HUB_ADDRESS;
   return { values, blockNumber, asOf, hubAddress };
+}
+
+// The same internal test wallet the kyaa.io dashboard leaves out (apps/web/server/onchain/public-config.ts).
+const QA_WALLETS = new Set(['0x29b000d7791c671a9556a0c83b985b7487364082']);
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const ACTIVITY_PAGE_LIMIT = 30;
+
+export function explorerActivityUrl(hubAddress, next) {
+  const query = new URLSearchParams({ filter: 'to', ...next });
+  return `${EXPLORER_BASE}/api/v2/addresses/${hubAddress}/transactions?${query}`;
+}
+
+// The wallet a record was written for: the sixth field of the request tuple of an ActionHub call.
+function recipientOf(transaction) {
+  const [request] = transaction.decoded_input?.parameters ?? [];
+  const wallet = request?.name === 'request' && Array.isArray(request.value) ? request.value[5] : null;
+  return /^0x[0-9a-fA-F]{40}$/.test(wallet || '') ? wallet.toLowerCase() : null;
+}
+
+// Successful ActionHub transactions of the last 24 hours, and the distinct wallets written to in the last 7 days.
+// Pages come newest first. Returns null rather than a partial count.
+export async function loadActivity(fetchPage, hubAddress, now = Date.now()) {
+  let daily = 0;
+  const weekly = new Set();
+  let next = {};
+  for (let page = 0; page < ACTIVITY_PAGE_LIMIT; page += 1) {
+    const body = await fetchPage(explorerActivityUrl(hubAddress, next));
+    if (!body || !Array.isArray(body.items)) return null;
+    for (const transaction of body.items) {
+      const age = now - Date.parse(transaction.timestamp);
+      if (Number.isNaN(age)) return null;
+      if (age > 7 * DAY_MS) return { daily, weekly: weekly.size };
+      if (transaction.status !== 'ok') continue;
+      const wallet = recipientOf(transaction);
+      if (wallet && QA_WALLETS.has(wallet)) continue;
+      if (age <= DAY_MS) daily += 1;
+      if (wallet) weekly.add(wallet);
+    }
+    if (!body.next_page_params) return { daily, weekly: weekly.size };
+    next = body.next_page_params;
+  }
+  return null;
 }
 
 // A response may only replace what is on screen when it is not older than it. Two requests can

@@ -1,7 +1,8 @@
-import { STAT_KEYS, changedDigits, decorateOutboundUrl, explorerUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, outboundClickPayload, parseLiveDashboard } from './lib.mjs';
+import { STAT_KEYS, changedDigits, decorateOutboundUrl, explorerUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, loadActivity, outboundClickPayload, parseLiveDashboard, FALLBACK_HUB_ADDRESS } from './lib.mjs';
 
 const POLL_MS = 30000;
-const STORAGE_KEY = 'kyaa-world-stats-v1';
+const ACTIVITY_MS = 300000;
+const STORAGE_KEY = 'kyaa-world-stats-v2';
 const stats = document.getElementById('stats');
 const badgeText = document.getElementById('stats-badge-text');
 const blockEl = document.getElementById('stats-block');
@@ -19,9 +20,11 @@ const seen = new IntersectionObserver((entries) => {
 }, { threshold: 1 });
 stats.querySelectorAll('[data-stat]').forEach((el) => seen.observe(el));
 
+// The visible digits are hidden from assistive tech; the plain text beside them carries the value once.
 function setCount(el, next) {
   const shown = el.textContent;
   if (shown === next) return;
+  el.nextElementSibling.textContent = next;
   if (!rollFrom.has(el)) rollFrom.set(el, shown);
   el.textContent = next;
   delete el.dataset.changed;
@@ -65,7 +68,7 @@ function paint(snapshot, state) {
 function readStored() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    const parsed = stored && parseLiveDashboard({ onchain: { state: 'available', asOf: stored.asOf, proof: { blockNumber: String(stored.blockNumber), hubAddress: stored.hubAddress }, metrics: { mintedCredentials: stored.values.records, uniqueActiveWallets: stored.values.wallets, passportCredentials: stored.values.passports, lifecycleTransactions: stored.values.transactions } } });
+    const parsed = stored && parseLiveDashboard({ onchain: { state: 'available', asOf: stored.asOf, proof: { blockNumber: String(stored.blockNumber), hubAddress: stored.hubAddress }, metrics: { mintedCredentials: stored.values.records, uniqueActiveWallets: stored.values.wallets, passportCredentials: stored.values.passports } } });
     return parsed;
   } catch { return null; }
 }
@@ -79,6 +82,29 @@ const stored = readStored();
 if (stored && Date.parse(stored.asOf) > Date.parse(newest.asOf)) {
   newest = stored;
   paint(stored, 'stale');
+}
+
+// Announce later changes only, not the first paint.
+function announceChanges() {
+  stats.querySelectorAll('.stat').forEach((tile) => { tile.setAttribute('aria-live', 'polite'); tile.setAttribute('aria-atomic', 'true'); });
+}
+
+// Daily transactions and weekly wallets, counted from the GIWA explorer. Until a full count arrives the tile keeps
+// its dash (or its last full count).
+let counting = false;
+async function refreshActivity() {
+  if (counting || document.visibilityState !== 'visible') return;
+  counting = true;
+  try {
+    const fetchPage = async (url) => {
+      const response = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'omit', signal: AbortSignal.timeout(15000) });
+      return response.ok ? response.json() : null;
+    };
+    const activity = await loadActivity(fetchPage, FALLBACK_HUB_ADDRESS);
+    if (activity) for (const key of ['daily', 'weekly']) setCount(stats.querySelector(`[data-stat="${key}"]`), formatCount(activity[key]));
+  } catch { /* Explorer unreachable: keep what is on screen. */ } finally {
+    counting = false;
+  }
 }
 
 let inFlight = null;
@@ -118,8 +144,50 @@ function schedule() {
   if (document.visibilityState === 'visible') timer = setInterval(refresh, POLL_MS);
 }
 document.addEventListener('visibilitychange', () => { schedule(); if (document.visibilityState === 'visible') refresh(); });
-refresh();
+Promise.allSettled([refresh(), refreshActivity()]).then(() => setTimeout(announceChanges, 1000));
 schedule();
+setInterval(refreshActivity, ACTIVITY_MS);
+
+// ---- Hero video -------------------------------------------------------------------------
+// The poster is the page's picture; the loop is loaded on top of it unless the visitor asks for less motion.
+const video = document.querySelector('.hero__video');
+const toggle = document.querySelector('.hero__toggle');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const narrow = matchMedia('(max-width: 600px)');
+let pausedByVisitor = false;
+
+function loadVideo() {
+  const name = `/assets/hero-loop-${narrow.matches ? '390' : '1440'}`;
+  video.replaceChildren(...['webm', 'mp4'].map((type) => Object.assign(document.createElement('source'), { src: `${name}.${type}`, type: `video/${type}` })));
+  video.dataset.playing = 'false';
+  video.load();
+}
+
+function applyMotion() {
+  toggle.hidden = reducedMotion.matches;
+  if (reducedMotion.matches) {
+    video.pause();
+    video.replaceChildren();
+    video.dataset.playing = 'false';
+    video.load();
+    return;
+  }
+  if (!video.firstChild) loadVideo();
+  if (!pausedByVisitor) video.play().catch(() => { /* Autoplay refused: the poster stays. */ });
+}
+
+video.muted = true;
+video.addEventListener('playing', () => { video.dataset.playing = 'true'; });
+video.addEventListener('play', () => { toggle.dataset.paused = 'false'; toggle.setAttribute('aria-label', 'Pause background video'); });
+video.addEventListener('pause', () => { toggle.dataset.paused = 'true'; toggle.setAttribute('aria-label', 'Play background video'); });
+toggle.addEventListener('click', () => {
+  pausedByVisitor = !video.paused;
+  if (pausedByVisitor) video.pause(); else video.play().catch(() => {});
+});
+reducedMotion.addEventListener('change', applyMotion);
+narrow.addEventListener('change', () => { if (!reducedMotion.matches) { loadVideo(); applyMotion(); } });
+// After the first paint, so the loop never competes with the poster.
+if (document.readyState === 'complete') applyMotion(); else window.addEventListener('load', applyMotion, { once: true });
 
 // ---- Nav state --------------------------------------------------------------------------
 const nav = document.querySelector('.nav');

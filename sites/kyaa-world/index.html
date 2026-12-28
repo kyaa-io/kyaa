@@ -19,8 +19,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/PretendardVariable.subset.91.woff2">
-<link rel="preload" as="image" type="image/webp" href="/assets/hero-390.webp" media="(max-width: 600px)">
-<link rel="preload" as="image" type="image/webp" href="/assets/hero-1440.webp" media="(min-width: 601px)">
+<link rel="preload" as="image" type="image/webp" href="/assets/hero-loop-390.webp" media="(max-width: 600px)">
+<link rel="preload" as="image" type="image/webp" href="/assets/hero-loop-1440.webp" media="(min-width: 601px)">
 <link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/styles.css">
 <script type="module" src="/app.js"></script>
@@ -49,13 +49,18 @@
 <main id="main">
   <section class="hero" id="home" aria-labelledby="hero-title" data-figma-node="51:725 51:675">
     <div class="hero__frame">
-      <div class="hero__media" aria-hidden="true">
+      <div class="hero__media">
         <picture>
-          <source media="(max-width: 600px)" srcset="/assets/hero-390.webp" type="image/webp">
-          <img src="/assets/hero-1440.webp" width="2064" height="1157" alt="" fetchpriority="high" decoding="async">
+          <source media="(max-width: 600px)" srcset="/assets/hero-loop-390.webp" type="image/webp">
+          <img src="/assets/hero-loop-1440.webp" width="1280" height="720" alt="" fetchpriority="high" decoding="async">
         </picture>
+        <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
         <div class="hero__scrim"></div>
       </div>
+      <button class="hero__toggle" type="button" aria-label="Pause background video" hidden>
+        <svg class="hero__pause" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        <svg class="hero__play" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>
+      </button>
       <div class="hero__row">
         <div class="hero__content">
           <div class="hero__copy">
@@ -77,7 +82,7 @@
           <div class="partners__divider" aria-hidden="true"></div>
           <div class="partners__item">
             <p class="partners__label">Program</p>
-            <div class="partners__slot"><p class="partners__name">GASOK</p></div>
+            <img class="partners__logo partners__logo--gasok" src="/assets/logo-gasok.svg" width="169" height="20" alt="GASOK">
           </div>
         </div>
       </div>
@@ -90,7 +95,7 @@
       <div class="partners__divider" aria-hidden="true"></div>
       <div class="partners__item">
         <p class="partners__label">Program</p>
-        <div class="partners__slot"><p class="partners__name">GASOK</p></div>
+        <img class="partners__logo partners__logo--gasok" src="/assets/logo-gasok.svg" width="169" height="20" alt="GASOK">
       </div>
     </div>
   </section>
@@ -98,129 +103,135 @@
   <div class="body" data-figma-node="51:728 51:677">
     <section class="section stats" id="stats" aria-labelledby="stats-title" data-state="stale">
       <div class="section__head">
-        <h2 class="section__title" id="stats-title">Kyaa stats on GIWA</h2>
+        <h2 class="section__title" id="stats-title">KYAA STATS for GIWA</h2>
       </div>
       <div class="stats__body">
         <div class="stats__status">
           <div class="stats__status-group">
             <span class="badge" id="stats-badge"><img src="/assets/dot-live.svg" width="8" height="8" alt=""><span id="stats-badge-text">Updated</span></span>
-            <p class="meta" id="stats-stamp">Block <span id="stats-block">45,080,017</span> · <time id="stats-time" datetime="2026-12-28T12:16:34.912Z">Dec 28,<span class="stats__year"> 2026</span> 21:16 KST</time></p>
+            <p class="meta" id="stats-stamp">Block <span id="stats-block">45,121,941</span> · <time id="stats-time" datetime="2026-12-28T15:26:35.952Z">Dec 29,<span class="stats__year"> 2026</span> 00:26 KST</time></p>
           </div>
           <a class="btn btn--text stats__explorer stats__explorer--desktop" data-explorer-link href="https://sepolia-explorer.giwa.io/address/0xbd9991A26D0A0Bf744ECdB8Ad4F59f60a9132956" target="_blank" rel="noopener noreferrer" data-outbound-tracking="off">
             <span>View on explorer</span><span aria-hidden="true">→</span><span class="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
         <ul class="stats__tiles" aria-label="Kyaa onchain activity on GIWA">
-          <li class="stat"><span class="stat__value" data-stat="records">28,120</span><span class="stat__label">Onchain Records</span></li>
-          <li class="stat"><span class="stat__value" data-stat="wallets">7,413</span><span class="stat__label">Unique Wallets</span></li>
-          <li class="stat"><span class="stat__value" data-stat="passports">750</span><span class="stat__label">Fan Passports</span></li>
-          <li class="stat"><span class="stat__value" data-stat="transactions">27,370</span><span class="stat__label">Transactions</span></li>
+          <li class="stat"><span class="stat__label">Total Onchain Records</span><span class="stat__value"><span class="stat__visual" data-stat="records" aria-hidden="true">28,125</span><span class="sr-only stat__text">28,125</span></span><span class="meta" lang="ko">누적 온체인 활동 기록</span></li>
+          <li class="stat"><span class="stat__label">Weekly Active Wallets</span><span class="stat__value"><span class="stat__visual" data-stat="weekly" aria-hidden="true">—</span><span class="sr-only stat__text">Not available</span></span><span class="meta" lang="ko">주간 활성 지갑</span></li>
+          <li class="stat"><span class="stat__label">Monthly Active Wallets</span><span class="stat__value"><span class="stat__visual" data-stat="monthly" aria-hidden="true">—</span><span class="sr-only stat__text">Not available</span></span><span class="meta" lang="ko">월간 활성 지갑</span></li>
+          <li class="stat"><span class="stat__label">Fan Passports Minted</span><span class="stat__value"><span class="stat__visual" data-stat="passports" aria-hidden="true">750</span><span class="sr-only stat__text">750</span></span><span class="meta" lang="ko">발행된 팬 패스포트</span></li>
+          <li class="stat"><span class="stat__label">Unique Wallets</span><span class="stat__value"><span class="stat__visual" data-stat="wallets" aria-hidden="true">7,413</span><span class="sr-only stat__text">7,413</span></span><span class="meta" lang="ko">누적 고유 지갑</span></li>
+          <li class="stat"><span class="stat__label">Daily Transactions</span><span class="stat__value"><span class="stat__visual" data-stat="daily" aria-hidden="true">—</span><span class="sr-only stat__text">Not available</span></span><span class="meta" lang="ko">일별 트랜잭션</span></li>
         </ul>
         <div class="stats__foot">
           <a class="btn btn--text stats__explorer stats__explorer--mobile" href="https://sepolia-explorer.giwa.io/address/0xbd9991A26D0A0Bf744ECdB8Ad4F59f60a9132956" target="_blank" rel="noopener noreferrer" data-outbound-tracking="off" data-explorer-link>
             <span>View on explorer</span><span aria-hidden="true">→</span><span class="sr-only"> (opens in a new tab)</span>
           </a>
-          <p class="meta">Source: kyaa.io live dashboard · GIWA ActionHub</p>
+          <p class="meta">Source: kyaa.io live dashboard · GIWA explorer, ActionHub</p>
         </div>
       </div>
     </section>
 
     <section class="section ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">
       <div class="section__head">
-        <div class="section__heading">
-          <h2 class="section__title" id="ecosystem-title">Kyaa Ecosystem</h2>
-          <p class="section__lead">Five services on one fan identity, Proof&nbsp;of&nbsp;Fandom.</p>
+        <h2 class="section__title" id="ecosystem-title">KYAA Ecosystem</h2>
+      </div>
+      <div class="layers">
+        <div class="layers__root">
+          <p class="item">KYAA PROTOCOL</p>
+          <p class="body-text">Infrastructure for the Global Fandom Economy</p>
+        </div>
+        <ul class="layers__nodes"><li class="layers__node"><img src="/assets/icon-community.svg" width="24" height="24" alt=""><span>Community</span></li><li class="layers__node"><img src="/assets/icon-map-pin.svg" width="24" height="24" alt=""><span>Spot</span></li><li class="layers__node"><img src="/assets/icon-engage.svg" width="24" height="24" alt=""><span>Engage</span></li><li class="layers__node"><img src="/assets/icon-collectibles.svg" width="24" height="24" alt=""><span>Collectibles</span></li><li class="layers__node"><img src="/assets/icon-connect.svg" width="24" height="24" alt=""><span>Connect</span></li></ul>
+        <div class="layers__proof">
+          <p class="item">Proof of Fandom</p>
+          <p class="body-text">Fan Identity · ActionHub · Stamp · Smart Contracts</p>
+        </div>
+        <div class="layers__base">
+          <p class="item">BUILT ON GIWA</p>
+          <p class="layers__base-detail">Blockchain Infrastructure</p>
         </div>
       </div>
       <div class="ecosystem__grid">
-        <article class="eco-open">
-          <div class="eco-open__head">
-            <div class="eco-open__title-row">
-              <h3 class="item">Kyaa Community</h3>
-              <span class="badge"><img src="/assets/dot-live.svg" width="8" height="8" alt=""><span>Live</span></span>
+          <article class="eco-open">
+            <div class="eco-open__text">
+              <div class="service__head"><img src="/assets/icon-community.svg" width="24" height="24" alt=""><h3 class="item">KYAA Community</h3><span class="badge"><img src="/assets/dot-live.svg" width="8" height="8" alt=""><span>Live</span></span></div>
+              <p class="service__kind">Onchain Fan Community</p>
+              <div class="service__copy" lang="ko"><p class="service__sub">팬덤 커뮤니티 인프라</p><p class="body-text">크리에이터와 팬들이 소통하고, 다양한 팬 활동에 참여하며, 자신의 팬덤 활동 이력을 축적하는 글로벌 팬덤 플랫폼.</p><ul class="service__features"><li>크리에이터별 팬 커뮤니티</li><li>출석, 응원, LIVE, 미션, AI 팬 콘텐츠</li><li>팬 활동의 온체인 기록</li><li>팬 멤버십 및 리워드</li></ul></div>
+              <div class="eco-open__foot">
+                <p class="meta">kyaa.io</p>
+                <a class="btn btn--secondary" href="https://kyaa.io/pages/groups" data-outbound-placement="content" data-outbound-kind="website" aria-label="Open Kyaa Community on kyaa.io"><span>Open</span><span aria-hidden="true">→</span></a>
+              </div>
             </div>
-            <p class="body-text">Where creators and fans gather, check in and earn rewards</p>
-          </div>
-          <div class="eco-open__shot">
-            <img src="/assets/community-screenshot.webp" width="1740" height="864" alt="Kyaa Community on kyaa.io: a creator profile with fan activity and recent posts" loading="lazy" decoding="async">
-          </div>
-          <div class="eco-open__foot">
-            <p class="meta">kyaa.io</p>
-            <a class="btn btn--secondary" href="https://kyaa.io/pages/groups" data-outbound-placement="content" data-outbound-kind="website" aria-label="Open Kyaa Community on kyaa.io">
-              <span>Open</span><span aria-hidden="true">→</span>
-            </a>
-          </div>
-        </article>
-        <div class="eco-soon">
-          <h3 class="eco-soon__head">Coming soon</h3>
-          <ul class="eco-soon__rows">
-            <li class="eco-row">
-              <span class="eco-row__icon"><img src="/assets/icon-map-pin.svg" width="24" height="24" alt=""></span>
-              <div class="eco-row__text"><h4 class="item">Kyaa Spot</h4><p class="body-text">Commerce and experiences at places celebrities have visited</p></div>
-            </li>
-            <li class="eco-row">
-              <span class="eco-row__icon"><img src="/assets/icon-engage.svg" width="24" height="24" alt=""></span>
-              <div class="eco-row__text"><h4 class="item">Kyaa Engage</h4><p class="body-text">Campaigns that reward verified fan participation</p></div>
-            </li>
-            <li class="eco-row">
-              <span class="eco-row__icon"><img src="/assets/icon-collectibles.svg" width="24" height="24" alt=""></span>
-              <div class="eco-row__text"><h4 class="item">Kyaa Collectibles</h4><p class="body-text">Digital goods, tickets and collectibles from creator IP</p></div>
-            </li>
-            <li class="eco-row">
-              <span class="eco-row__icon"><img src="/assets/icon-connect.svg" width="24" height="24" alt=""></span>
-              <div class="eco-row__text"><h4 class="item">Kyaa Connect</h4><p class="body-text">Fan verification APIs and SDK for other services</p></div>
-            </li>
-          </ul>
-        </div>
-        <div class="protocol-band">
-          <h3 class="protocol-band__title">Proof of Fandom</h3>
-          <p class="protocol-band__detail">Fan Identity · ActionHub · Stamp · Smart Contracts</p>
-        </div>
+            <div class="eco-open__shot">
+              <img src="/assets/community-screenshot.webp" width="1740" height="864" alt="Kyaa Community on kyaa.io: a creator profile with fan activity and recent posts" loading="lazy" decoding="async">
+            </div>
+          </article>
+          <article class="service">
+            <div class="service__head"><img src="/assets/icon-map-pin.svg" width="24" height="24" alt=""><h3 class="item">KYAA Spot</h3><span class="badge">Coming soon</span></div>
+            <p class="service__kind">Onchain Fandom Commerce &amp; Experiences</p>
+              <div class="service__copy" lang="ko"><p class="service__sub">팬덤 기반 온·오프라인 커머스 인프라</p><p class="body-text">셀럽 및 크리에이터가 방문한 장소를 지도 기반으로 제공하고, SNS 팬덤을 실제 오프라인 방문과 소비로 연결하는 O2O 팬덤 커머스 솔루션.</p><ul class="service__features"><li>셀럽 및 크리에이터별 방문 장소 지도 제공</li><li>SNS 콘텐츠 기반 오프라인 매장 방문 유도</li><li>QR 기반 방문 인증 및 온체인 Stamp 발행</li><li>방문 인증을 통한 팬 전용 할인 및 특별 혜택 제공</li><li>크리에이터 연계 상품·서비스 구매 및 결제</li><li>실제 방문·구매 성과 기반 마케팅 및 수익 배분</li></ul></div>
+          </article>
+          <article class="service">
+            <div class="service__head"><img src="/assets/icon-engage.svg" width="24" height="24" alt=""><h3 class="item">KYAA Engage</h3><span class="badge">Coming soon</span></div>
+            <p class="service__kind">Onchain Fandom Activation &amp; Marketing</p>
+              <div class="service__copy" lang="ko"><p class="service__sub">팬덤 기반 마케팅 및 참여 보상 인프라</p><p class="body-text">브랜드, 크리에이터 및 엔터테인먼트 IP 사업자가 검증된 팬덤을 대상으로 독립적인 마케팅 캠페인을 운영하고, 팬들의 참여와 기여를 검증하여 보상을 제공하는 Web3 마케팅 솔루션.</p><ul class="service__features"><li>브랜드 및 엔터테인먼트 IP 기반 캠페인 개설</li><li>Fan Passport 및 팬 활동 이력 기반 타겟팅</li><li>외부 SNS·커뮤니티·오프라인 행사 연계</li><li>캠페인 참여 및 구매·방문 이력 기반 리워드 지급</li><li>온체인 기반 캠페인 성과 분석 및 관리</li></ul></div>
+          </article>
+          <article class="service">
+            <div class="service__head"><img src="/assets/icon-collectibles.svg" width="24" height="24" alt=""><h3 class="item">KYAA Collectibles</h3><span class="badge">Coming soon</span></div>
+            <p class="service__kind">Digital Assets &amp; Fan Commerce</p>
+              <div class="service__copy" lang="ko"><p class="service__sub">팬덤 디지털 자산 및 커머스 인프라</p><p class="body-text">크리에이터와 엔터테인먼트 IP를 기반으로 디지털 굿즈, 티켓, 한정판 소장품 등을 발행하고 유통하는 솔루션.</p><ul class="service__features"><li>디지털 포토카드</li><li>한정판 NFT 및 디지털 굿즈</li><li>온체인 티켓 및 멤버십 패스</li><li>실물 굿즈 소유권·정품 인증</li><li>디지털 소장품 마켓플레이스</li></ul></div>
+          </article>
+          <article class="service">
+            <div class="service__head"><img src="/assets/icon-connect.svg" width="24" height="24" alt=""><h3 class="item">KYAA Connect</h3><span class="badge">Coming soon</span></div>
+            <p class="service__kind">Fandom API &amp; SDK</p>
+              <div class="service__copy" lang="ko"><p class="service__sub">외부 서비스 연동 및 개발자 인프라</p><p class="body-text">외부 팬덤 플랫폼, 엔터테인먼트 기업, 행사 운영사 등이 KYAA의 팬 인증 및 온체인 기능을 자체 서비스에 도입할 수 있도록 지원하는 솔루션.</p><ul class="service__features"><li>Fan Passport 인증 API</li><li>팬 활동 기록 API</li><li>QR 체크인 SDK</li><li>소셜 로그인 및 지갑 생성 연동</li><li>디지털 자산 발행 API</li><li>팬 자격 기반 콘텐츠 접근 제어</li></ul></div>
+          </article>
       </div>
     </section>
 
     <section class="section creators" id="creators" aria-labelledby="creators-title">
       <div class="section__head section__head--link">
         <div class="section__heading">
-          <h2 class="section__title" id="creators-title">Creators on Kyaa</h2>
-          <p class="section__lead">Discover the creators connecting with fans through Kyaa.</p>
+          <h2 class="section__title" id="creators-title">CREATORS ON KYAA</h2>
+          <p class="section__lead">Discover the creators connecting with fans through KYAA.</p>
         </div>
         <a class="btn btn--text section__link" href="https://kyaa.io/gallery" data-outbound-placement="content" data-outbound-kind="website">
           <span>All creators on kyaa.io</span><span aria-hidden="true">→</span>
         </a>
       </div>
       <ul class="creators__grid">
-        <li><a class="creator" href="https://kyaa.io/changha" data-outbound-placement="content" data-outbound-kind="website"><span class="creator__photo"><img src="/assets/creator-changha.webp" width="640" height="853" alt="" loading="lazy" decoding="async"></span><span class="creator__text"><span class="item creator__name">Changha</span><span class="meta">Creator</span></span></a></li>
-        <li><a class="creator" href="https://kyaa.io/elina" data-outbound-placement="content" data-outbound-kind="website"><span class="creator__photo"><img src="/assets/creator-elina.webp" width="640" height="853" alt="" loading="lazy" decoding="async"></span><span class="creator__text"><span class="item creator__name">Elina</span><span class="meta">Creator</span></span></a></li>
-        <li><a class="creator" href="https://kyaa.io/yuna" data-outbound-placement="content" data-outbound-kind="website"><span class="creator__photo"><img src="/assets/creator-yuna.webp" width="640" height="853" alt="" loading="lazy" decoding="async"></span><span class="creator__text"><span class="item creator__name">Yuna</span><span class="meta">Creator</span></span></a></li>
-        <li><a class="creator" href="https://kyaa.io/wena" data-outbound-placement="content" data-outbound-kind="website"><span class="creator__photo"><img src="/assets/creator-wena.webp" width="640" height="853" alt="" loading="lazy" decoding="async"></span><span class="creator__text"><span class="item creator__name">We;Na</span><span class="meta">Idol</span></span></a></li>
-        <li><a class="creator" href="https://kyaa.io/aryeom" data-outbound-placement="content" data-outbound-kind="website"><span class="creator__photo"><img src="/assets/creator-aryeom.webp" width="640" height="853" alt="" loading="lazy" decoding="async"></span><span class="creator__text"><span class="item creator__name">Aryeom</span><span class="meta">Creator</span></span></a></li>
-        <li><a class="creator" href="https://kyaa.io/nchive" data-outbound-placement="content" data-outbound-kind="website"><span class="creator__photo"><img src="/assets/creator-nchive.webp" width="640" height="853" alt="" loading="lazy" decoding="async"></span><span class="creator__text"><span class="item creator__name">NCHIVE</span><span class="meta">Idol</span></span></a></li>
-        <li><a class="creator" href="https://kyaa.io/jenny-jeong" data-outbound-placement="content" data-outbound-kind="website"><span class="creator__photo"><img src="/assets/creator-jenny-jeong.webp" width="640" height="853" alt="" loading="lazy" decoding="async"></span><span class="creator__text"><span class="item creator__name">Jenny Jeong</span><span class="meta">Creator</span></span></a></li>
-        <li><a class="creator" href="https://kyaa.io/hyunji" data-outbound-placement="content" data-outbound-kind="website"><span class="creator__photo"><img src="/assets/creator-hyunji.webp" width="640" height="853" alt="" loading="lazy" decoding="async"></span><span class="creator__text"><span class="item creator__name">Hyunji</span><span class="meta">Creator</span></span></a></li>
+        <li><a class="creator" href="https://kyaa.io/changha" data-outbound-placement="content" data-outbound-kind="website"><span class="creator__collage"><img src="/assets/gallery-changha-1.webp" width="420" height="560" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-changha-2.webp" width="420" height="630" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-changha-3.webp" width="420" height="560" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-changha-4.webp" width="420" height="630" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-changha-5.webp" width="420" height="560" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-changha-6.webp" width="420" height="630" alt="" loading="lazy" decoding="async"></span><span class="creator__text"><span class="item creator__name">Changha</span><span class="meta">Creator</span></span></a></li>
+        <li><a class="creator" href="https://kyaa.io/elina" data-outbound-placement="content" data-outbound-kind="website"><span class="creator__collage"><img src="/assets/gallery-elina-1.webp" width="420" height="630" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-elina-2.webp" width="420" height="560" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-elina-3.webp" width="420" height="630" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-elina-4.webp" width="420" height="560" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-elina-5.webp" width="420" height="630" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-elina-6.webp" width="420" height="560" alt="" loading="lazy" decoding="async"></span><span class="creator__text"><span class="item creator__name">Elina</span><span class="meta">Creator</span></span></a></li>
+        <li><a class="creator" href="https://kyaa.io/yuna" data-outbound-placement="content" data-outbound-kind="website"><span class="creator__collage"><img src="/assets/gallery-yuna-1.webp" width="420" height="560" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-yuna-2.webp" width="420" height="630" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-yuna-3.webp" width="420" height="560" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-yuna-4.webp" width="420" height="630" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-yuna-5.webp" width="420" height="560" alt="" loading="lazy" decoding="async"><img src="/assets/gallery-yuna-6.webp" width="420" height="630" alt="" loading="lazy" decoding="async"></span><span class="creator__text"><span class="item creator__name">Yuna</span><span class="meta">Creator</span></span></a></li>
       </ul>
     </section>
 
     <section class="section wave" id="community" aria-labelledby="wave-title">
       <div class="section__head">
         <div class="section__heading">
-          <h2 class="section__title" id="wave-title">Kyaa Wave</h2>
-          <p class="section__lead">Where Entertainment Meets Technology. Kyaa Wave brings together leaders across entertainment, content, and technology to share ideas, foster collaboration, and shape the future of the fandom economy.</p>
+          <h2 class="section__title" id="wave-title">COMMUNITY - ‘KYAA WAVE’</h2>
+          <p class="item">Where Entertainment Meets Technology</p>
+          <p class="section__lead">KYAA WAVE brings together leaders across entertainment, content, and technology to share ideas, foster collaboration, and shape the future of the fandom economy.</p>
         </div>
       </div>
       <div class="wave__media">
         <article class="media-item">
           <a class="media-card" href="https://kyaawave.com/en/" target="_blank" rel="noopener noreferrer" data-outbound-placement="content" data-outbound-kind="website">
-            <span class="media-card__photo"><img src="/assets/wave-hotel.webp" width="1200" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="media-card__photo media-card__photo--hotel"><img src="/assets/wave-hotel.webp" width="1200" height="800" alt="" loading="lazy" decoding="async"></span>
             <span class="media-card__caption"><span class="item media-card__title">Kyaa Wave 2026 · Dragon Hill Lodge, Seoul</span><span class="meta media-card__source">kyaawave.com ↗<span class="sr-only"> (opens in a new tab)</span></span></span>
           </a>
         </article>
         <article class="media-item">
           <a class="media-card" href="https://www.hankyung.com/article/202610294470B" target="_blank" rel="noopener noreferrer" data-outbound-placement="content" data-outbound-kind="external">
-            <span class="media-card__photo"><img src="/assets/wave-pd-na.webp" width="1108" height="741" alt="" loading="lazy" decoding="async"></span>
+            <span class="media-card__trio">
+              <img src="/assets/wave-pd-1.webp" width="1108" height="739" alt="PD Na Young-seok speaking on the Kyaa Wave stage next to the question board" loading="lazy" decoding="async">
+              <img src="/assets/wave-pd-2.webp" width="640" height="427" alt="Guests listening to PD Na Young-seok from their tables" loading="lazy" decoding="async">
+              <img src="/assets/wave-pd-3.webp" width="640" height="427" alt="The ballroom during the talk with PD Na Young-seok" loading="lazy" decoding="async">
+            </span>
             <span class="media-card__caption"><span class="item media-card__title">Kyaa LIVE Insight with PD Na Young-seok</span><span class="meta media-card__source">The Korea Economic Daily ↗<span class="sr-only"> (opens in a new tab)</span></span></span>
           </a>
-          <p class="meta media-item__note">Guests left anonymous questions on sticky notes on the “Questions for PD Na Young-seok” board.</p>
+          <p class="meta">Guests left anonymous questions on sticky notes on the “Questions for PD Na Young-seok” board.</p>
+          <p class="meta">With PD Na Young-seok</p>
         </article>
       </div>
     </section>
@@ -238,8 +249,6 @@
     </ul>
   </div>
   <ul class="footer__links">
-    <li><a class="footer__link" href="https://kyaa.io" data-outbound-placement="footer" data-outbound-kind="website">kyaa.io</a></li>
-    <li><a class="footer__link" href="https://kyaawave.com/en/" data-outbound-placement="footer" data-outbound-kind="website">Kyaa Wave</a></li>
     <li><a class="footer__link" href="https://kyaa.io/privacy" data-outbound-placement="footer" data-outbound-kind="website">Privacy Policy</a></li>
     <li><a class="footer__link" href="https://kyaa.io/terms" data-outbound-placement="footer" data-outbound-kind="website">Terms of Use</a></li>
   </ul>

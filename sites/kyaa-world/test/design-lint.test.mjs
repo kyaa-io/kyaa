@@ -21,7 +21,8 @@ const ONE_DECLARATION = {
   'D3|border-radius: var(--kw-radius-hero)': 'Figma variable radius/hero',
   'N27|border-radius: var(--kw-radius-hero)': 'Figma variable radius/hero',
   'N35|.eco-open__shot': 'the frame of the product screenshot, not a hand-made card',
-  'N36|.creators__grid': 'the phone creator row; FanScroller is a React part of kyaa.io',
+  'N35|.layers': 'the frame of the hierarchy diagram in the source document, not a hand-made card',
+  'N35|.layers__proof': 'the Proof of Fandom level of that diagram',
 };
 // The two hero scrims (1440 and phone) keep the white title readable on the photo. No other gradient is allowed.
 const isHeroScrim = (key) => key.startsWith('S1|background-image: linear-gradient(90deg, var(--kw-scrim-');

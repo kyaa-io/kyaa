@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, outboundClickPayload, parseLiveDashboard } from '../lib.mjs';
+import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, loadActivity, outboundClickPayload, parseLiveDashboard } from '../lib.mjs';
 
 const live = {
   onchain: {
@@ -11,9 +11,9 @@ const live = {
   },
 };
 
-test('parseLiveDashboard maps the four public metrics', () => {
+test('parseLiveDashboard maps the three published metrics', () => {
   const parsed = parseLiveDashboard(live);
-  assert.deepEqual(parsed.values, { records: 28120, wallets: 7413, passports: 750, transactions: 27370 });
+  assert.deepEqual(parsed.values, { records: 28120, wallets: 7413, passports: 750 });
   assert.equal(parsed.blockNumber, 45080017);
 });
 
@@ -77,7 +77,7 @@ test('no two links in the page body go to the same address', () => {
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
   // The explorer link is in the markup twice, one per width; only one of them is ever displayed.
   const hrefs = [...main.matchAll(/<a [^>]*href="(https:[^"]+)"[^>]*>/g)].filter(([tag]) => !tag.includes('data-explorer-link')).map(([, href]) => new URL(href).href);
-  assert.ok(hrefs.length >= 13);
+  assert.ok(hrefs.length >= 7);
   assert.deepEqual(hrefs.filter((href, index) => hrefs.indexOf(href) !== index), []);
 });
 
@@ -89,4 +89,25 @@ test('only digits that changed roll, and the characters still spell the new numb
   assert.equal(longer.map((part) => part.char).join(''), '1,000');
   assert.deepEqual(longer.map((part) => part.changed), [true, false, true, true, true]);
   assert.equal(changedDigits('750', '750').some((part) => part.changed), false);
+});
+
+const tx = (hoursAgo, wallet, status = 'ok') => ({ timestamp: new Date(Date.parse('2026-12-28T00:00:00Z') - hoursAgo * 3600000).toISOString(), status, decoded_input: { parameters: [{ name: 'request', value: ['0x', '1', '10', '1', '1', wallet] }] } });
+const wallet = (digit) => `0x${digit.repeat(40)}`;
+const NOW = Date.parse('2026-12-28T00:00:00Z');
+
+test('loadActivity counts 24 h transactions and distinct 7 day wallets over pages, leaving out QA and failures', async () => {
+  const pages = [
+    { items: [tx(1, wallet('a')), tx(2, wallet('a')), tx(3, wallet('b'), 'error'), tx(4, '0x29b000d7791c671a9556a0c83b985b7487364082')], next_page_params: { block_number: 2 } },
+    { items: [tx(30, wallet('c')), tx(200, wallet('d'))], next_page_params: { block_number: 1 } },
+  ];
+  const asked = [];
+  const result = await loadActivity(async (url) => { asked.push(url); return pages[asked.length - 1]; }, wallet('f'), NOW);
+  assert.deepEqual(result, { daily: 2, weekly: 2 });
+  assert.equal(asked.length, 2);
+  assert.match(asked[1], /filter=to&block_number=2$/);
+});
+
+test('loadActivity returns nothing instead of a partial count', async () => {
+  assert.equal(await loadActivity(async () => null, wallet('f'), NOW), null);
+  assert.equal(await loadActivity(async () => ({ items: [tx(1, wallet('a'))], next_page_params: { block_number: 1 } }), wallet('f'), NOW), null);
 });
