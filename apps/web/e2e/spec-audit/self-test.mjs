@@ -36,6 +36,12 @@ const ALIGN_ROWS = ["svg", "img", "bg"].map((k) => [
 // ④ 제목 아래 글 없는 진행 막대(덕질 미션 줄): 그림이 제목+막대 두 줄 묶음 가운데에 있으면 통과, 막대를 무시한 제목 한 줄 기준으로만 맞으면 안 된다.
 const BAR_ROW = (name, st) => `<div class="blk ${name}" style="gap:12px">${ART.bg(`a-${name}`, 40, st)}<span class="txt" style="gap:0"><span style="line-height:22px;font-size:16px">${name} 제목</span><span style="display:block;height:18px;padding-top:7px;box-sizing:border-box"><span style="display:block;height:4px;width:120px;background:#f0a"></span></span></span></div>`;
 const BAR_ROWS = [BAR_ROW("bar-ctr", ""), BAR_ROW("bar-bad", "align-self:flex-start;margin-top:20px")].join("\n");
+// ⑥ 글 묶음 안 그림 자식(svg·장식 img, 높이 30)은 막대 줄이 아니다: 그림 때문에 묶음(0~52)이 넓어지면 제목 한 줄(중심 11)에서 15px 어긋난 아이콘(40, 중심 26)이 묶음 가운데로 통과해 버린다.
+const PIC_ROW = (name, pic) => `<div class="blk ${name}" style="gap:12px">${ART.bg(`a-${name}`, 40, "align-self:flex-start;margin-top:6px")}<span class="txt" style="gap:0"><span style="line-height:22px;font-size:16px">${name} 제목</span>${pic}</span></div>`;
+const PIC_ROWS = [
+  PIC_ROW("pic-svg", `<svg width="120" height="30" viewBox="0 0 120 30" style="display:block"><rect width="120" height="30"/></svg>`),
+  PIC_ROW("pic-img", `<img alt="" width="120" height="30" src="${PNG}" style="display:block">`),
+].join("\n");
 
 const HTML = `<!doctype html><html><head><meta charset="utf-8"><style>
 body{margin:0;font:16px/1.5 sans-serif}
@@ -109,6 +115,7 @@ body{margin:0;font:16px/1.5 sans-serif}
 <div class="row" id="slotgap"><span class="slotx" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-right:7px"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/></svg></span><span>투명 칸 안 아이콘 보이는 간격 11</span></div>
 ${ALIGN_ROWS}
 ${BAR_ROWS}
+${PIC_ROWS}
 <div class="fixed">고정 바</div>
 </body></html>`;
 
@@ -174,6 +181,7 @@ expect("③ 간격 6px: svg 는 icon-gap 으로 잡고, 장식 img·배경 칸�
 expect("여러 줄 글 옆 위반 요약에는 '여러 줄'이 적힌다", found.some((f) => f.rule === "icon-align" && /여러 줄/.test(f.summary)));
 expect("④ 제목 아래 글 없는 막대까지 한 묶음으로 보고 묶음 가운데에 둔 그림은 통과한다", !align("bar-ctr"));
 expect("④ 막대가 있어도 묶음 어느 쪽에도 안 맞는 그림은 그대로 잡는다", align("bar-bad"));
+expect("⑥ 글 묶음 안 그림 자식(svg·장식 img)은 묶음에 넣지 않아, 제목 한 줄에서 어긋난 아이콘을 잡는다", align("pic-svg") && align("pic-img"));
 
 // ⑤ 가려진 요소: 화면 전체를 덮는 고정 층 아래(숏폼 뷰어·전체 화면 안내)는 잰 대상이 아니고, 화면 가운데를 가린 작은 고정 줄 아래는 계속 잡는다.
 const coverPage = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
@@ -191,6 +199,17 @@ expect("화면 전체를 덮는 고정 층 아래 버튼은 누르는 영역 미
 await coverPage.evaluate(() => { document.getElementById("full").hidden = true; document.getElementById("full").style.display = "none"; document.getElementById("bar").hidden = false; });
 const barFound = await coverPage.evaluate((o) => window.__specAudit.touchTargets(o), SPEC);
 expect("화면 가운데를 가린 작은 고정 줄 아래 버튼은 계속 잡는다", barFound.some((f) => /가려진 버튼/.test(f.detail)));
+// ⑦ 같은 층 안 가려짐: 버튼이 전체 화면 고정 층(숏폼 뷰어) 안에 있고, 같은 층 안의 다른 덮개(캡션 덮개)가 버튼을 덮으면 진짜 누를 수 없는 것이라 잡는다.
+await coverPage.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;font:16px/1.5 sans-serif}
+.viewer{position:fixed;inset:0;background:#000}.inner{height:36px;width:80px;border:0;padding:0;position:absolute;left:20px;top:400px}
+.shade{position:absolute;left:0;right:0;top:380px;height:120px;background:rgba(0,0,0,.6)}
+</style></head><body>
+<div class="viewer" data-shorts-viewer><button class="inner">뷰어 안 버튼</button><div class="shade"></div></div>
+</body></html>`);
+await coverPage.addScriptTag({ content: MEASURE });
+const sameLayerFound = await coverPage.evaluate((o) => window.__specAudit.touchTargets(o), SPEC);
+expect("⑦ 전체 화면 고정 층 안 버튼이 같은 층 안 덮개에 가려지면 누르는 영역 미달로 잡는다", sameLayerFound.some((f) => /뷰어 안 버튼/.test(f.detail)));
 const ok = checks.every((c) => c.ok);
 for (const c of checks) console.log(`${c.ok ? "통과" : "실패"} — ${c.name}${c.ok ? "" : ` ${c.extra}`}`);
 if (!ok) console.log(JSON.stringify(found.map((f) => `${f.rule}: ${f.summary} [${f.detail}]`), null, 1));
