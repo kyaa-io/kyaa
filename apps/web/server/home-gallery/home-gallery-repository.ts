@@ -113,20 +113,27 @@ export class HomeGalleryRepository {
     return items.map(item => covers[item.href] ? { ...item, thumbnail: covers[item.href] } : item);
   }
 
-  /** Public TikTok rows come from notices. Confirm the published slug, including older video-ID slugs. */
+  /** Public TikTok rows come from notices. Confirm the published slug, including older video-ID slugs.
+   * The link is extra: when this read fails, the videos are still listed and play where they are. */
   private async withSourceNotices(items: HomeShort[]): Promise<HomeShort[]> {
     const candidates = new Map(items.filter(item => item.platform === "tiktok" && !item.sourceNoticeSlug).map(item =>
       [item.id, [snsIngestSlug("tiktok", item.videoId), `tiktok-${item.videoId}`]]));
     if (!candidates.size) return items;
-    const { data, error } = await this.db.from("celebrity_notices")
-      .select("slug,celebrities!inner(slug)")
-      .in("slug", [...new Set([...candidates.values()].flat())])
-      .eq("publication_status", "published")
-      .eq("visibility", "public")
-      .is("archived_at", null);
-    if (error) throw new HomeGalleryRepositoryError(error.message);
-    const rows = z.array(z.object({ slug: z.string(), celebrities: z.object({ slug: z.string() }) })).parse(data);
-    const published = new Set(rows.map(row => `${row.celebrities.slug}/${row.slug}`));
+    let published: Set<string>;
+    try {
+      const { data, error } = await this.db.from("celebrity_notices")
+        .select("slug,celebrities!inner(slug)")
+        .in("slug", [...new Set([...candidates.values()].flat())])
+        .eq("publication_status", "published")
+        .eq("visibility", "public")
+        .is("archived_at", null);
+      if (error) throw new HomeGalleryRepositoryError(error.message);
+      const rows = z.array(z.object({ slug: z.string(), celebrities: z.object({ slug: z.string() }) })).parse(data);
+      published = new Set(rows.map(row => `${row.celebrities.slug}/${row.slug}`));
+    } catch (error) {
+      console.warn(JSON.stringify({ event: "home_shorts_source_notice_failed", reason: error instanceof Error ? error.message : String(error) }));
+      return items;
+    }
     return items.map(item => {
       const sourceNoticeSlug = candidates.get(item.id)?.find(slug => published.has(`${item.creator.slug}/${slug}`));
       return sourceNoticeSlug ? { ...item, sourceNoticeSlug } : item;

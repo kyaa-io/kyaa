@@ -123,6 +123,34 @@ describe("home shortform", () => {
     const mismatched = [{ ...sql[0], href: "https://www.tiktok.com/@fixture.one/video/7000000000000000002" }];
     await expect(new HomeGalleryRepository({ rpc: vi.fn().mockResolvedValue({ data: { items: mismatched, hasMore: false }, error: null }) } as never).listShorts("ko", { limit: 6 })).rejects.toThrow();
   });
+  it.each([
+    ["answers an error", async () => ({ data: null, error: { message: "lookup unavailable" } })],
+    ["rejects", async () => { throw new Error("lookup unavailable"); }],
+    ["answers an unreadable row", async () => ({ data: [{ slug: 1 }], error: null })],
+  ])("keeps every video, without a post link, when the source post lookup %s", async (_, lookup) => {
+    const youtube = video(1, "a", "U8YzMfHLFQM");
+    const tiktok = { ...video(2, "a"), platform: "tiktok", videoId: "7000000000000000001", href: "https://www.tiktok.com/@fixture.one/video/7000000000000000001" };
+    const rpc = vi.fn(async (name: string, args: { p_offset?: number }) => name === "read_public_video_thumbnails" || name === "read_public_shortform_like_counts" ? { data: {}, error: null }
+      : { data: { items: args.p_offset ? [] : [youtube, tiktok], hasMore: false }, error: null });
+    const from = vi.fn(() => ({ select: () => ({ in: () => ({ eq: () => ({ eq: () => ({ is: lookup }) }) }) }) }));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const repository = new HomeGalleryRepository({ rpc, from } as never);
+      const expected = [{ ...youtube, platform: "youtube" }, tiktok];
+      expect(await repository.listShorts("ko", { limit: 6 })).toEqual(expected);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(warn.mock.calls[0]![0] as string)).toMatchObject({ event: "home_shorts_source_notice_failed" });
+      expect((await repository.listShortsCatalog("ko")).items).toEqual(expected);
+    } finally { warn.mockRestore(); }
+  });
+  it("opens the post the row already names, even when the hashed slug of the same video is published too", async () => {
+    const videoId = "7000000000000000001";
+    const row = { ...video(1, "a"), platform: "tiktok", videoId, href: `https://www.tiktok.com/@fixture.one/video/${videoId}`, sourceNoticeSlug: `tiktok-${videoId}` };
+    const rpc = vi.fn(async (name: string) => name === "read_public_video_thumbnails" ? { data: {}, error: null } : { data: { items: [row], hasMore: false }, error: null });
+    const from = vi.fn();
+    expect(await new HomeGalleryRepository({ rpc, from } as never).listShorts("ko", { limit: 6 })).toEqual([row]);
+    expect(from).not.toHaveBeenCalled();
+  });
   it("leaves Instagram reels out of the home rail, the page API and the catalog, even with a stored cover (real read_public_home_shortform_page shape, 20261229000000)", async () => {
     const reel = (index: number, slug: string, code: string) => ({ id: `30000000-0000-4000-8000-${String(index).padStart(12, "0")}`, platform: "instagram", videoId: code, title: `릴스 원문 ${index}`, creator: { slug, name: slug }, href: `https://www.instagram.com/${slug}/p/${code}/` });
     const list = [reel(1, "a", "AbCdEfGhIjK"), reel(2, "b", "LmNoPqRsTuV"), video(3, "c", "U8YzMfHLFQM")];
