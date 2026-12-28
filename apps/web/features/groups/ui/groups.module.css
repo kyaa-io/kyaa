@@ -389,6 +389,7 @@
 
 /* kyaa wave 브랜드 홈(Figma 58:1482): 본문 968 | 레일 360, 사이 32. */
 @media(min-width:1024px){.creatorHomeLayout[data-wave-brand]{grid-template-columns:minmax(0,1fr) var(--rail-md);column-gap:var(--space-8)}}
-/* KPEX 오른쪽 칸: 혜택 화면의 오른쪽 배너 칸(group-benefits.module.css .pSide)과 같은 규칙으로 따라 내려온다 — 헤더 아래 --space-6 에 붙고, 화면이 760px 보다 낮으면 가려지지 않게 붙이지 않는다.
-   칸이 화면보다 길면 아래쪽(팬 등급 카드)은 본문 구역이 끝날 때 함께 올라오며 보인다. */
-@media(min-width:1024px) and (min-height:47.5rem){.creatorHomeAside[data-kpex]{position:sticky;top:calc(var(--fan-header-height) + var(--space-6))}}
+/* KPEX 오른쪽 칸: 혜택 화면의 오른쪽 칸(group-benefits.module.css .pSide)을 그대로 쓰고 레일(aside)을 그 칸의 유일한 자식으로 넣어, .pSide:has(> :only-child) 의 sticky 와 화면 높이 47.5rem 미만 해제 규칙이 걸리게 한다.
+   .pSide 는 1280 미만에서 숨고 grid-area:side 를 쓰므로, 이 틀에서는 1024 이상에서 보이고 자리는 두 번째 칸으로 둔다. 1024 미만은 안쪽 aside 처럼 그리지 않는다. */
+.creatorHomeSide{display:none;min-width:0}
+@media(min-width:1024px){.creatorHomeSide.creatorHomeSide{display:grid;grid-area:auto}}
