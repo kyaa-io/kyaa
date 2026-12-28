@@ -88,6 +88,30 @@ test('C10 and S12 also read the ko values of source-messages.json', () => {
   assert.ok(hits(m, 'C10').length === 1 && hits(m, 'S12').length === 1);
 });
 
+// 제목·버튼·수치 이름 앞의 그림 문자(IMPROVE-LINT-DATE-FORMAT-EMOJI-1228): 새 규칙을 만들지 않고 C10 이 이미 막는 것을 시험으로 고정하고 놓치던 두 틈을 닫았다.
+test('C10 catches a leading picture character in a title, button, action label and number label', () => {
+  for (const code of ['<h2>✨ 새 소식</h2>', '<button type="button">🚀 시작</button>', '<FanAction>🔥 응모하기</FanAction>', '<FanNumber label="💡 잔액" value={1} />', '<FanHeading>{"🎯 목표"}</FanHeading>']) {
+    assert.equal(hits(tsx(`export const A = () => ${code};`), 'C10').length, 1, code);
+  }
+});
+
+test('C10 also catches a picture character next to an {expression} and the star emoji (gaps found 12/28)', () => {
+  for (const code of ['<h2>🚀 {title}</h2>', '<h2>{title} 🔥</h2>', '<h2>⭐ 별</h2>']) assert.equal(hits(tsx(`export const A = () => ${code};`), 'C10').length, 1, code);
+  assert.equal(hits(scanSourceJson(JSON.stringify({ a: { ko: '새 소식', en: '🚀 News', id: 'f:a' } })), 'C10').length, 1, '영어 문구에만 있어도 센다');
+  assert.equal(hits(scanSourceJson(JSON.stringify({ a: { ko: '✨ 소식', en: '✨ News', id: 'f:a' } })), 'C10').length, 1, '한국어와 영어에 같이 있어도 한 건');
+});
+
+test('C10 passes plain titles and text-style symbols next to an {expression}', () => {
+  for (const code of ['<h2>새 소식</h2>', '<h2>{title}</h2>', '<h2>{title} 더 보기</h2>', '<p>{score} ★{best}</p>', '<p>{ok} ✓ {done}</p>']) assert.equal(hits(tsx(`export const A = () => ${code};`), 'C10').length, 0, code);
+  assert.equal(hits(scanSourceJson(JSON.stringify({ a: { ko: '새 소식', en: 'News', id: 'f:a' } })), 'C10').length, 0);
+});
+
+test('C10 does not read user-written text (not in code) and keeps code that is not JSX text out', () => {
+  // 사용자·크리에이터가 쓴 글은 DB 에 있고 코드에 없다. 코드 안에서는 주석·타입 이름이 아니라 문구·JSX 글자만 센다.
+  assert.equal(hits(tsx('// <h2>🚀 {title}</h2>\nexport const A = () => <h2>{post.title}</h2>;'), 'C10').length, 0);
+  assert.equal(hits(tsx('const a = { x: 1 }; const b = { y: 2 }; const t = a.x > 0 && b.y < 3;'), 'C10').length, 0);
+});
+
 test('comments do not count', () => {
   assert.equal(scanTsx('// <h2>\n/* <button> */\nexport const A = 1;', TSX).size, 0);
 });
