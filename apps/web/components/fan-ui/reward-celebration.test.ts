@@ -62,3 +62,13 @@ it("keeps affinity and points in one notice when the point grant arrives later",
   expect(toast.shown.at(-1)).toMatchObject({ title: "+3 마일리지 · 창하 친밀 +10" });
   expect(document.querySelector("[data-reward-badge] img")?.getAttribute("src")).toContain("heart");
 });
+
+it("tells every wallet reader to read the balance again after a grant, and stays quiet for an empty one", () => {
+  const changed = vi.fn();
+  window.addEventListener("kyaa:group-wallet-changed", changed);
+  celebrateReward({ locale: "ko", points: 0 });
+  expect(changed).not.toHaveBeenCalled();
+  celebrateReward({ locale: "ko", points: 10 });
+  expect(changed).toHaveBeenCalledTimes(1);
+  window.removeEventListener("kyaa:group-wallet-changed", changed);
+});
