@@ -40,3 +40,13 @@ export function tiktokVideoId(href: string): string | null {
     return /^\/@[A-Za-z0-9._]{1,30}\/video\/(\d{8,25})\/?$/.exec(url.pathname)?.[1] ?? null;
   } catch { return null; }
 }
+
+/** Instagram's own embed page for a post address (`instagram.com/<account>/p/<code>`, `/reel/<code>`), for the in-place player; null for any other address. */
+export function instagramEmbedSrc(href: string): string | null {
+  try {
+    const url = new URL(href);
+    if (!/(^|\.)instagram\.com$/.test(url.hostname)) return null;
+    const code = /^\/(?:[A-Za-z0-9._]{1,30}\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]{5,40})\/?$/.exec(url.pathname)?.[1];
+    return code ? `https://www.instagram.com/p/${code}/embed/` : null;
+  } catch { return null; }
+}

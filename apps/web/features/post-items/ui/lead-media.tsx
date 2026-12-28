@@ -9,8 +9,7 @@ import { MediaFill, mediaFillClass } from "@/components/fan-ui/media-fill";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
 import { ArrowUpRight, Play } from "@/components/fan-ui/fan-icons";
-import Link from "@/components/fan-ui/hover-prefetch-link";
-import { type LeadMedia, tiktokVideoId } from "../domain/lead-media";
+import { type LeadMedia, instagramEmbedSrc, tiktokVideoId } from "../domain/lead-media";
 import { platformName, PostItemsPhotoOverlay } from "./post-items";
 import styles from "./post-items.module.css";
 
@@ -34,39 +33,53 @@ function PublicPicture({ src, backdrop, locale, alt, width, height, children }: 
   </MediaFill>;
 }
 
-/** TikTok's player in the media column. When it does not answer, or answers with an error, the cover comes back with retry and the original post over it. */
-function TikTokPlayer({ videoId, href, image, title, locale, onRetry }: { videoId: string; href: string; image: string; title: string; locale: AppLocale; onRetry: () => void }) {
+/** The platform's own player in the media column: TikTok's player page, or Instagram's embed page. The cover comes back with retry and the
+ * original post over it when the page does not arrive, when TikTok reports an error, and when TikTok is ready but never starts the video. */
+function LeadPlayer({ src, tiktok, href, image, title, locale, onRetry }: { src: string; tiktok: boolean; href: string; image: string; title: string; locale: AppLocale; onRetry: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
+  const trouble = useRef<HTMLSpanElement>(null), keyboardHere = useRef(false);
   const [state, setState] = useState<"loading" | "ready" | "playing" | "trouble">("loading");
+  // The play button that opened this is gone; the keyboard goes on from the player, and from retry when the cover comes back.
+  useEffect(() => { frame.current?.focus({ preventScroll: true }); }, []);
+  const fail = () => { keyboardHere.current = document.activeElement === frame.current; setState("trouble"); };
+  useEffect(() => { if (state === "trouble" && keyboardHere.current) trouble.current?.querySelector("button")?.focus({ preventScroll: true }); }, [state]);
   useEffect(() => {
-    const send = (type: string) => frame.current?.contentWindow?.postMessage({ type, "x-tiktok-player": true }, TIKTOK);
-    const wait = window.setTimeout(() => setState(current => current === "loading" ? "trouble" : current), PLAYER_WAIT_MS);
+    if (!tiktok) return;
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== TIKTOK || event.source !== frame.current?.contentWindow || !event.data?.["x-tiktok-player"]) return;
       const { type, value } = event.data;
-      if (type === "onPlayerReady") setState("ready");
+      if (type === "onPlayerReady") setState(current => current === "loading" ? "ready" : current);
       else if (type === "onStateChange" && value === 1) setState("playing");
       else if (type === "onPlayerError") {
-        if (value?.errorCode === AUTOPLAY_REFUSED) { send("mute"); send("play"); } else setState("trouble");
+        if (value?.errorCode === AUTOPLAY_REFUSED) sendTikTok(frame.current, "mute", "play"); else fail();
       }
     };
     window.addEventListener("message", onMessage);
-    return () => { window.clearTimeout(wait); window.removeEventListener("message", onMessage); };
-  }, []);
+    return () => window.removeEventListener("message", onMessage);
+  }, [tiktok]);
+  useEffect(() => {
+    if (state === "playing" || state === "trouble") return;
+    // Ready but silent: a browser may hold back a play with sound without saying so. Half way through the wait the video is asked to start muted.
+    const muted = state === "ready" ? window.setTimeout(() => sendTikTok(frame.current, "mute", "play"), PLAYER_WAIT_MS / 2) : undefined;
+    const wait = window.setTimeout(fail, PLAYER_WAIT_MS);
+    return () => { window.clearTimeout(muted); window.clearTimeout(wait); };
+  }, [state]);
   if (state === "trouble") return <PublicPicture src={image} backdrop locale={locale} alt="" width={1080} height={1920}>
-    <span className={styles.leadTrouble} data-lead-trouble="">
+    <span ref={trouble} className={styles.leadTrouble} data-lead-trouble="">
       <FanAction variant="neutral" onClick={onRetry}>{contentCopy(locale).retry}</FanAction>
       <FanAction variant="neutral" href={href} external trailingIcon={<FanIcon icon={ArrowUpRight} size={16} />}>{postItemCopy(locale)("original", platformName(href, locale) ?? "")}</FanAction>
     </span>
   </PublicPicture>;
+  // Instagram's embed page sends no player messages: once the page is in, the video is Instagram's to play.
   return <span className={`${mediaFillClass} ${styles.leadFrame}`} data-media-fill="" data-lead-player={state}>
-    <iframe ref={frame} className={styles.leadPlayer} src={`${TIKTOK}/player/v1/${videoId}?autoplay=1`} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+    <iframe ref={frame} className={styles.leadPlayer} src={src} title={title} tabIndex={0} onLoad={tiktok ? undefined : () => setState("playing")} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
   </span>;
 }
+const sendTikTok = (frame: HTMLIFrameElement | null, ...types: string[]) => types.forEach(type => frame?.contentWindow?.postMessage({ type, "x-tiktok-player": true }, TIKTOK));
 
 /** The picture an official post opens with, in its own column, with the item pills over its bottom left (Figma 18:823 · 18:1215).
- * A video cover plays in place when the platform's player may be framed here (TikTok); an Instagram cover opens the post on Instagram. */
-export function PostLeadMedia({ lead, locale, newWindowLabel }: { lead: LeadMedia; locale: AppLocale; newWindowLabel: string }) {
+ * A video cover plays in place, in the platform's own player (TikTok's player page, Instagram's embed page); the way to the post itself is the "view original" link. */
+export function PostLeadMedia({ lead, locale }: { lead: LeadMedia; locale: AppLocale }) {
   /** 0: the cover. Each play or retry is a new player. */
   const [play, setPlay] = useState(0);
   const t = postItemCopy(locale);
@@ -82,13 +95,11 @@ export function PostLeadMedia({ lead, locale, newWindowLabel }: { lead: LeadMedi
       : <PublicPicture key={src} src={src} backdrop={portrait} locale={locale} alt={lead.alt} width={lead.width ?? undefined} height={lead.height ?? undefined} />;
   } else {
     const videoId = tiktokVideoId(lead.href), platform = platformName(lead.href, locale) ?? "";
-    const mark = <span className={styles.leadPlayMark}><FanIcon icon={Play} size={20} filled /></span>;
-    body = play && videoId
-      ? <TikTokPlayer key={play} videoId={videoId} href={lead.href} image={lead.image} title={t("play", platform)} locale={locale} onRetry={() => setPlay(play + 1)} />
+    const player = videoId ? `${TIKTOK}/player/v1/${videoId}?autoplay=1` : instagramEmbedSrc(lead.href);
+    body = play && player
+      ? <LeadPlayer key={play} src={player} tiktok={Boolean(videoId)} href={lead.href} image={lead.image} title={t("play", platform)} locale={locale} onRetry={() => setPlay(play + 1)} />
       : <PublicPicture key={lead.image} src={lead.image} backdrop locale={locale} alt="" width={1080} height={1920}>
-        {videoId
-          ? <FanAction variant="text" type="button" className={styles.leadPlay} onClick={() => setPlay(1)} ariaLabel={t("play", platform)}>{mark}</FanAction>
-          : <Link className={styles.leadPlay} href={lead.href} prefetch={false} target="_blank" rel="noopener noreferrer" aria-label={[t("original", platform), newWindowLabel].join(", ")} data-lead-play="" data-outbound-placement="content" data-outbound-kind="external">{mark}</Link>}
+        {player && <FanAction variant="text" type="button" className={styles.leadPlay} onClick={() => setPlay(1)} ariaLabel={t("play", platform)}><span className={styles.leadPlayMark}><FanIcon icon={Play} size={20} filled /></span></FanAction>}
       </PublicPicture>;
   }
   return <figure className={styles.lead} style={{ "--lead-ratio": Math.max(shape, PORTRAIT_LIMIT) } as CSSProperties} data-lead-media={lead.kind} data-figma-node="18:726 18:1188">

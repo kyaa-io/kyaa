@@ -118,10 +118,11 @@ describe("post items on a post", () => {
     expect(within(dialog).getByText("크리에이터 한마디")).toBeInTheDocument();
     expect(within(dialog).getByText("가을엔 이 재킷")).toBeInTheDocument();
   });
-  it("cuts a long place name to one line over the photo", () => {
+  it("cuts a place name to one line over the photo only when the row has no room left", () => {
     const css = readFileSync("features/post-items/ui/post-items.module.css", "utf8");
     expect(css).toMatch(/\.placeName\s*\{[^}]*text-overflow:\s*ellipsis[^}]*white-space:\s*nowrap/);
-    expect(css).toMatch(/\.placePill\s*\{\s*max-width:\s*min\(170px/);
+    expect(css).toMatch(/\.placePill\s*\{\s*flex:\s*0 1 auto;\s*min-width:\s*0;\s*max-width:\s*100%/);
+    expect(css).toMatch(/\.overlay > :first-child\s*\{\s*flex:\s*none/);
   });
   it("names every place in the 간 곳 row when there are several, without a region mixed in", () => {
     const { container } = draw(info([cafe, bakery]));

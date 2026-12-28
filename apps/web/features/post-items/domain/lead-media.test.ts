@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { JSONContent } from "@tiptap/core";
-import { splitLeadMedia, tiktokVideoId } from "./lead-media";
+import { splitLeadMedia, tiktokVideoId, instagramEmbedSrc } from "./lead-media";
 import { splitSourceLine } from "./source-line";
 
 const href = "https://www.instagram.com/changha/reel/DeAbCdEf123/";
@@ -39,5 +39,15 @@ describe("TikTok video ids for the in-place player", () => {
     expect(tiktokVideoId("https://www.tiktok.com/@yuna/video/7690854938997558549")).toBe("7690854938997558549");
     expect(tiktokVideoId(href)).toBeNull();
     expect(tiktokVideoId("https://www.tiktok.com.evil.example/@yuna/video/7690854938997558549")).toBeNull();
+  });
+});
+
+describe("Instagram embed addresses for the in-place player", () => {
+  it("reads the post code of an Instagram post or reel address only", () => {
+    expect(instagramEmbedSrc("https://www.instagram.com/chang._.a/p/DhFmEHZJ1Wb")).toBe("https://www.instagram.com/p/DhFmEHZJ1Wb/embed/");
+    expect(instagramEmbedSrc("https://www.instagram.com/reel/DeAbCdEf123/")).toBe("https://www.instagram.com/p/DeAbCdEf123/embed/");
+    expect(instagramEmbedSrc("https://www.instagram.com/chang._.a/")).toBeNull();
+    expect(instagramEmbedSrc("https://www.instagram.com.evil.example/p/DhFmEHZJ1Wb")).toBeNull();
+    expect(instagramEmbedSrc("https://www.tiktok.com/@yuna/video/7690854938997558549")).toBeNull();
   });
 });
