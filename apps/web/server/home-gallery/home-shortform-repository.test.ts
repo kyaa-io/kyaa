@@ -111,7 +111,15 @@ describe("home shortform", () => {
   it("reads a TikTok short made from a creator's notice (real read_public_home_shortform response, 20261222150000)", async () => {
     const sql = [{ id: "a1657945-3803-4c89-a7f4-24504cb8681a", href: "https://www.tiktok.com/@fixture.one/video/7000000000000000001", title: "원문 캡션 고침", creator: { name: "정제니", slug: "jenny-jeong" }, videoId: "7000000000000000001", platform: "tiktok" }];
     const ok = vi.fn(async (name: string) => name === "read_public_video_thumbnails" ? { data: {}, error: null } : { data: { items: sql, hasMore: false }, error: null });
-    expect(await new HomeGalleryRepository({ rpc: ok } as never).listShorts("ko", { limit: 6 })).toEqual(sql);
+    const slug = "tiktok-7000000000000000001";
+    const is = vi.fn().mockResolvedValue({ data: [{ slug, celebrities: { slug: "jenny-jeong" } }], error: null });
+    const eq = vi.fn().mockReturnValueOnce({ eq: vi.fn().mockReturnValue({ is }) });
+    const inSlugs = vi.fn().mockReturnValue({ eq });
+    const from = vi.fn().mockReturnValue({ select: vi.fn().mockReturnValue({ in: inSlugs }) });
+    const repository = new HomeGalleryRepository({ rpc: ok, from } as never);
+    expect(await repository.listShorts("ko", { limit: 6 })).toEqual([{ ...sql[0], sourceNoticeSlug: slug }]);
+    expect(from).toHaveBeenCalledWith("celebrity_notices");
+    expect(inSlugs).toHaveBeenCalledWith("slug", expect.arrayContaining([slug]));
     const mismatched = [{ ...sql[0], href: "https://www.tiktok.com/@fixture.one/video/7000000000000000002" }];
     await expect(new HomeGalleryRepository({ rpc: vi.fn().mockResolvedValue({ data: { items: mismatched, hasMore: false }, error: null }) } as never).listShorts("ko", { limit: 6 })).rejects.toThrow();
   });
