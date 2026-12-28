@@ -15,7 +15,7 @@ type Problem = "email" | "consent" | "limited" | "unavailable" | null;
 /** A request that has not answered by then ends, so the button leaves its waiting state. */
 const REQUEST_TIMEOUT_MS = 10_000;
 
-/** Figma 40:405 (1440) · 40:417 (390); states 44:460. One email and one consent; the button keeps one width in every state. */
+/** Figma 40:405 (1440) · 40:417 (390); states 44:460. One email and one consent; the button is at least 110 wide and widens when an icon joins the label. */
 export function KpexTicketAlert({ locale, rail = false }: { locale: AppLocale; rail?: boolean }) {
   const language = kpexLocale(locale);
   const t = kpexCopy[language].alert;
