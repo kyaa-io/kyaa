@@ -61,9 +61,9 @@ export function createOfficialMediaHandler(deps: Pick<FanpageDependencies, "auth
         return typeof storagePath !== "string" || !deps.storedFileExists || deps.storedFileExists(storagePath);
       }));
       const items = attached.filter((_, index) => readable[index]);
-      const videos = items.filter(item => item.kind === "videos");
-      const covers = videos.length ? checked(z.record(z.string(), z.string().regex(/^\/api\/public\/notice-media\/[0-9a-f-]{36}\?variant=thumbnail$/)), await deps.rpc("read_public_video_thumbnails", { p_hrefs: videos.map(item => item.href) })) : {};
-      for (const item of items) if (item.kind === "videos" && covers[item.href]) item.image = covers[item.href]!;
+      const videoHrefs = items.flatMap(item => item.videoSourceHref ? [item.videoSourceHref] : []);
+      const covers = videoHrefs.length ? checked(z.record(z.string(), z.string().regex(/^\/api\/public\/notice-media\/[0-9a-f-]{36}\?variant=thumbnail$/)), await deps.rpc("read_public_video_thumbnails", { p_hrefs: videoHrefs })) : {};
+      for (const item of items) if (item.videoSourceHref) item.image = covers[item.videoSourceHref] ?? item.image;
       const last = page.notices.at(-1);
       return json({ items, nextCursor: page.hasMore && last ? Buffer.from(JSON.stringify({ at: last.publishedAt, id: last.id, pinned: last.pinned })).toString("base64url") : null });
     } catch (error) {

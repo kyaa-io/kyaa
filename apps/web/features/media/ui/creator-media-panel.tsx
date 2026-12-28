@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { discoveryCopy } from "@/i18n/catalogs/features__fan_posts__discovery";
 import type { PublishedCelebrity } from "@/server/content/content-domain";
 import type { Route } from "next";
+import Link from "@/components/fan-ui/hover-prefetch-link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useByUsAuth as usePrivy } from "@/features/auth/client/cognito-auth";
 import { useByUsSession } from "@/components/byus-session-provider";
@@ -37,9 +38,13 @@ import mediaStyles from "./creator-media-panel.module.css";
 import { MediaThumbnail } from "./media-thumbnail";
 import { isShortformVideoUrl, youtubeVideoId } from "../domain/video-thumbnail";
 
-export type CreatorMediaSelection = { id: string; kind: "photos" | "videos" | "replays"; title: string; image: string | null; asset?: ContentAsset | null; href: string; date: string; slug?: string; source?: string; live?: boolean };
+export type CreatorMediaSelection = { id: string; kind: "photos" | "videos" | "replays"; title: string; image: string | null; asset?: ContentAsset | null; href: string; videoSourceHref?: string; date: string; slug?: string; source?: string; live?: boolean };
 type Media = CreatorMediaSelection;
 const key = (item: Media) => item.id;
+const mediaIdentity = (item: Media) => {
+  const href = item.videoSourceHref ?? item.href;
+  return youtubeVideoId(href) || `${href}:${item.image ?? item.asset?.id}`;
+};
 const parseOfficial = (value: unknown) => officialMediaPageSchema.parse(value);
 const parseInstagram = (value: unknown) => ({ items: z.object({ items: z.array(instagramMediaSchema) }).parse(value).items.map((item): Media => ({ id: `instagram:${item.id}`, kind: item.mediaType === "VIDEO" ? "videos" : "photos", title: item.caption || (item.mediaType === "VIDEO" ? `@${item.sourceAccount.username}` : ""), image: item.imageUrl, href: item.permalink, date: item.timestamp })), nextCursor: null });
 const parseChzzk = (value: unknown) => { const page = chzzkFeedSchema.parse(value); return { items: page.items.flatMap(item => item.images.map((image, index): Media => ({ id: `chzzk:${item.id}:${index}`, kind: "photos", title: item.text, image: image.url, href: `/community/post/${item.id}`, date: item.date }))), nextCursor: page.nextCursor }; };
@@ -85,7 +90,7 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
   ];
   const items: Media[] = [...liveNow.state.data.filter(item=>item.live&&item.slug===slug),...official.state.data.map(item => ({ ...item, source: "kyaa" })), ...instagram.state.data.map(item => ({ ...item, source: "Instagram" })), ...youtube.state.data.map(item => ({ ...item, source: "YouTube" })), ...chzzk.state.data.map(item => ({ ...item, source: "CHZZK", href: `https://chzzk.naver.com/${channelId}/community` })), ...replay.state.data.filter(item => item.slug === slug).map(item => ({ ...item, source: c.replays }))]
     .filter(item => filter === "all" || item.kind === filter || (compact && filter === "videos" && item.kind === "replays")).sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || a.id.localeCompare(b.id));
-  const overviewItems = compact ? [...items.filter(item => item.live), ...items.filter(item => !item.live && item.source === "kyaa"), ...items.filter(item => !item.live && item.source !== "kyaa")].filter((item, index, all) => all.findIndex(other => (youtubeVideoId(other.href) || `${other.href}:${other.image ?? other.asset?.id}`) === (youtubeVideoId(item.href) || `${item.href}:${item.image ?? item.asset?.id}`)) === index) : items;
+  const overviewItems = compact ? [...items.filter(item => item.live), ...items.filter(item => !item.live && item.source === "kyaa"), ...items.filter(item => !item.live && item.source !== "kyaa")].filter((item, index, all) => all.findIndex(other => mediaIdentity(other) === mediaIdentity(item)) === index) : items;
   const sourceStatus = sources.map(({ name, resource }) => resource.state.status !== "ready" && !(compact && resource.state.status === "loading") && <div className={mediaStyles.sourceStatus} key={name} role={resource.state.status === "error" ? "alert" : "status"}><span><strong>{name}</strong> · {resource.state.status === "loading" ? c.loading : c.error}</span>{resource.state.status === "error" && <FanAction variant="text" onClick={resource.retry}>{c.retry}</FanAction>}</div>);
   const active=items.find(item=>item.id===activeVideo),activeId=active?youtubeVideoId(active.href):null;
   const playerDialog=compact?<dialog ref={videoDialog} className={mediaStyles.videoDialog} aria-label={active?.title??c.videos} data-source-part={active?.title} onClose={()=>setActiveVideo(null)}><header><strong data-source-text="">{active?.title}</strong><FanAction onClick={()=>videoDialog.current?.close()} leadingIcon={<X/>}>{closeLabels[locale]}</FanAction></header>{activeId&&<iframe ref={videoFrame} className={mediaStyles.player} title={active?.title??c.videos} data-source-part={active?.title} src={'https://www.youtube.com/embed/'+activeId+'?autoplay=1&playsinline=1&hl='+locale} allow='autoplay; encrypted-media; picture-in-picture; fullscreen' allowFullScreen referrerPolicy='strict-origin-when-cross-origin'/>}</dialog>:null;
@@ -101,35 +106,44 @@ export function CreatorMediaPanel({ slug, locale, channelId = slug === CHZZK_CRE
   const plainThumbnails = !compact;
   function mediaCard(item: Media, index = -1) {
     const internal = item.href.startsWith("/");
+    const mediaHref = item.videoSourceHref ?? item.href;
+    const selectVideo = onVideoSelect && !internal && item.kind !== "photos" ? (event: React.MouseEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      onVideoSelect(item);
+    } : undefined;
     const returnTo = preview ? `/${slug}?locale=${locale}` : boardHref(slug, locale, { section: "media", mediaFilter: filter === "all" ? undefined : filter });
     const href = internal ? `${item.href}?${new URLSearchParams({ locale, returnTo })}` : item.href;
-    const id = (preview||compact) && item.kind !== "photos" ? youtubeVideoId(item.href) : null;
+    const inlineYoutube = (preview || compact) && item.kind !== "photos" ? youtubeVideoId(mediaHref) : null;
+    const id = internal ? null : inlineYoutube;
     const leadingGalleryItem = gallery && index >= 0 && index < 2;
-    const thumbnail = item.asset ? <ContentAssetImage asset={item.asset} locale={locale} alt={item.title} sourceAlt={Boolean(item.title)} loading={leadingGalleryItem ? "eager" : "lazy"} anonymousPreview={!auth.ready} failure={thumbnailOnly || plainThumbnails ? "icon" : "text"} onMissing={() => hideUncovered(item.id)} /> : <MediaThumbnail preferHighResolution title={item.title} key={`${item.image}:${item.href}`} image={item.image} href={item.href} kind={item.kind} source={item.source} locale={locale} priority={leadingGalleryItem} iconOnly={thumbnailOnly || plainThumbnails} onMissing={() => hideUncovered(item.id)} />;
+    const thumbnail = item.asset ? <ContentAssetImage asset={item.asset} locale={locale} alt={item.title} sourceAlt={Boolean(item.title)} loading={leadingGalleryItem ? "eager" : "lazy"} anonymousPreview={!auth.ready} failure={thumbnailOnly || plainThumbnails ? "icon" : "text"} onMissing={() => hideUncovered(item.id)} /> : <MediaThumbnail preferHighResolution title={item.title} key={`${item.image}:${item.href}`} image={item.image} href={mediaHref} kind={item.kind} source={item.source} locale={locale} priority={leadingGalleryItem} iconOnly={thumbnailOnly || plainThumbnails} onMissing={() => hideUncovered(item.id)} />;
     const captionless = item.kind === "photos" && !item.title;
     const captionlessLabel = thumbnailOnly ? item.title || `${c[item.kind]} · ${new Date(item.date).toLocaleDateString(locale)}` : captionless ? `${c.photos} · ${new Date(item.date).toLocaleDateString(locale)}` : undefined;
     const body = thumbnailOnly || captionless ? null : <span className={mediaStyles.cardBody}><strong>{item.title ? <OriginalAwareText text={item.title.slice(0, 120)} locale={locale} /> : c[item.kind]}</strong>{(!compact||!preview)&&<span className={mediaStyles.meta}>{item.source ? `${item.source} · ` : ""}{c[item.kind]}{!internal && <ArrowUpRight size={12} aria-hidden="true" />} · <time dateTime={item.date}>{new Date(item.date).toLocaleDateString(locale)}</time></span>}</span>;
     if (plainThumbnails) {
       const label = item.title ? item.title.slice(0, 120) : `${c[item.kind]} · ${new Date(item.date).toLocaleDateString(locale)}`;
       const external = { target: internal ? undefined : "_blank", rel: internal ? undefined : "noopener noreferrer", "data-outbound-kind": internal ? undefined : "external" };
-      const portrait = item.kind !== "photos" && !youtubeVideoId(item.href);
+      const portrait = item.kind !== "photos" && !youtubeVideoId(mediaHref);
       const sourcePart = item.title ? label : undefined;
-      return <li key={item.id} data-row onClickCapture={onVideoSelect&&item.kind!=="photos"?event=>{event.preventDefault();event.stopPropagation();onVideoSelect(item);}:undefined} data-media-kind={item.kind} data-media-tile={preview && item.kind === "videos" && portrait ? "portrait" : "square"} data-content-asset-card={item.asset ? true : undefined}>
+      return <li key={item.id} data-row onClickCapture={selectVideo} data-media-kind={item.kind} data-media-tile={preview && item.kind === "videos" && portrait ? "portrait" : "square"} data-content-asset-card={item.asset ? true : undefined}>
         {item.asset ? <>{thumbnail}<a href={href} aria-label={label} data-source-part={sourcePart} {...external} /></> : <a href={href} aria-label={item.kind === "photos" ? label : `${playLabels[locale]} · ${label}`} data-source-part={sourcePart} {...external}>{thumbnail}{item.kind !== "photos" && <span className={mediaStyles.playIcon}><Play size={24} fill="currentColor" aria-hidden="true" /></span>}</a>}
       </li>;
     }
     // 숏폼 칸 9:16 (DESIGN.md 5-3, 제보 197372): the loaded cover's own shape decides (data-media-portrait/-landscape); the platform decides until then.
-    return <li key={item.id} data-shortform={item.kind === "videos" && !item.live && isShortformVideoUrl(item.href) || undefined} data-video-mark={compact&&item.kind!=="photos"&&!item.live&&!id?true:undefined} onClickCapture={onVideoSelect&&item.kind!=="photos"?event=>{event.preventDefault();event.stopPropagation();onVideoSelect(item);}:undefined} data-media-kind={item.kind} data-media-live={item.live||undefined} data-content-asset-card={item.asset ? true : undefined}>
+    return <li key={item.id} data-shortform={item.kind === "videos" && !item.live && isShortformVideoUrl(mediaHref) || undefined} data-video-mark={compact&&item.kind!=="photos"&&!item.live&&!inlineYoutube?true:undefined} onClickCapture={selectVideo} data-media-kind={item.kind} data-media-live={item.live||undefined} data-content-asset-card={item.asset ? true : undefined}>
       {item.asset ? <>{thumbnail}<a href={href} aria-label={captionlessLabel} data-source-part={item.title || undefined}>{body}</a></> : id ? <>{!compact&&activeVideo === item.id ? <iframe ref={videoFrame} className={mediaStyles.player} title={`${playLabels[locale]} · ${item.title}`} data-source-part={item.title} src={`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&hl=${locale}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : <button type="button" className={mediaStyles.play} onClick={() => setActiveVideo(item.id)} aria-label={`${playLabels[locale]} · ${item.title}`} data-source-part={item.title}>{thumbnail}{item.live&&!thumbnailOnly&&<span className={mediaStyles.liveBadge}>● LIVE</span>}<span className={mediaStyles.playIcon}><Play size={24} fill="currentColor" aria-hidden="true" /></span></button>}{!gallery && !thumbnailOnly && <a href={href} target="_blank" rel="noopener noreferrer" data-outbound-kind="external">{body}</a>}</>
-        : item.live ? <><a className={mediaStyles.play} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${playLabels[locale]} · ${item.title}`} data-source-part={item.title} data-outbound-kind="external">{thumbnail}{!thumbnailOnly && <span className={mediaStyles.liveBadge}>● LIVE</span>}<span className={mediaStyles.playIcon}><Play size={24} aria-hidden="true"/></span></a>{!gallery && !thumbnailOnly && <a href={href} target="_blank" rel="noopener noreferrer" data-outbound-kind="external">{body}</a>}</> : <a href={href} aria-label={captionlessLabel} data-source-part={item.title || undefined} target={internal ? undefined : "_blank"} rel={internal ? undefined : "noopener noreferrer"} data-outbound-kind={internal ? undefined : "external"}>{thumbnail}{body}</a>}
-      {compact&&item.kind!=="photos"&&!item.live&&!id&&<span className={mediaStyles.videoMark} aria-hidden="true"><Play size={12} fill="currentColor"/>{!thumbnailOnly && c.videos}</span>}
+        : item.live ? <><a className={mediaStyles.play} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${playLabels[locale]} · ${item.title}`} data-source-part={item.title} data-outbound-kind="external">{thumbnail}{!thumbnailOnly && <span className={mediaStyles.liveBadge}>● LIVE</span>}<span className={mediaStyles.playIcon}><Play size={24} aria-hidden="true"/></span></a>{!gallery && !thumbnailOnly && <a href={href} target="_blank" rel="noopener noreferrer" data-outbound-kind="external">{body}</a>}</> : internal && inlineYoutube
+          ? <Link className={mediaStyles.play} href={href} prefetch={false} aria-label={`${feed.readPost} · ${item.title}`} data-source-part={item.title}>{thumbnail}<span className={mediaStyles.playIcon}><Play size={24} fill="currentColor" aria-hidden="true" /></span></Link>
+          : <a href={href} aria-label={captionlessLabel} data-source-part={item.title || undefined} target={internal ? undefined : "_blank"} rel={internal ? undefined : "noopener noreferrer"} data-outbound-kind={internal ? undefined : "external"}>{thumbnail}{body}</a>}
+      {compact&&item.kind!=="photos"&&!item.live&&!inlineYoutube&&<span className={mediaStyles.videoMark} aria-hidden="true"><Play size={12} fill="currentColor"/>{!thumbnailOnly && c.videos}</span>}
     </li>;
   }
   // Curated notice videos lead automatic uploads; duplicate recordings remain a single preview.
   // 숏폼 줄(shortsOnly): 사진과 긴 다시보기는 빼고 지금 방송과 세로 짧은 영상만 둔다. 나머지는 '전체 보기'의 갤러리에 그대로 있다.
-  const shortsRow = (item: Media) => item.live || item.kind === "videos" && isShortformVideoUrl(item.href);
+  const shortsRow = (item: Media) => item.live || item.kind === "videos" && isShortformVideoUrl(item.videoSourceHref ?? item.href);
   const ordered = preview ? [...items.filter(item=>item.live), ...items.filter(item=>!item.live).filter(item => item.source === "kyaa"), ...items.filter(item => !item.live&&item.source !== "kyaa")].filter(item => !uncovered.has(item.id) && (!shortsRowOnly || shortsRow(item))) : [];
-  const unique = ordered.filter((item, index) => ordered.findIndex(other => (youtubeVideoId(other.href) || `${other.href}:${other.image ?? other.asset?.id}`) === (youtubeVideoId(item.href) || `${item.href}:${item.image ?? item.asset?.id}`)) === index);
+  const unique = ordered.filter((item, index) => ordered.findIndex(other => mediaIdentity(other) === mediaIdentity(item)) === index);
   // Nothing to show once every source answered (or every cover failed to open): the section is left out, not drawn empty or with an error line.
   const previewEmpty = preview && !unique.length && sources.every(source => source.resource.state.status === "ready");
   // The page around the panel owns the section and its tab; it learns here that there is nothing to draw.

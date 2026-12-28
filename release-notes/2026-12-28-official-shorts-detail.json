@@ -1,0 +1,9 @@
+{
+  "changes": [
+    "팬페이지와 홈에서 공식 숏폼 카드를 누르면 카야 게시물부터 열려요.",
+    "게시물에 등록된 아이템과 장소를 확인하고, 원본 보기로 영상이 올라온 곳에 갈 수 있어요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/c/changha/notices/instagram-f08f226dee980dfd",
+  "images": ["release-notes/images/2026-12-28-official-shorts-detail.png"]
+}
