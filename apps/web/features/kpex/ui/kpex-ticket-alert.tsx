@@ -57,6 +57,7 @@ export function KpexTicketAlert({ locale, rail = false }: { locale: AppLocale; r
           {subscribed ? t.subscribed : t.submit}
         </FanAction>
       </div>
+      <p id={messageId} className={styles.message} role="alert" hidden={!message}><FanText role="meta" className={styles.messageText}>{message}</FanText></p>
       <label className={styles.consent}>
         <span className={styles.box}>
           <input className={styles.checkbox} type="checkbox" name="consent" checked={consent} disabled={subscribed} onChange={(event) => { setConsent(event.target.checked); if (problem === "consent") setProblem(null); }} aria-invalid={problem === "consent" || undefined} />
@@ -64,7 +65,6 @@ export function KpexTicketAlert({ locale, rail = false }: { locale: AppLocale; r
         </span>
         <FanText role="meta">{t.consent}</FanText>
       </label>
-      <p id={messageId} className={styles.message} role="alert" hidden={!message}><FanText role="meta" className={styles.messageText}>{message}</FanText></p>
     </form>
   </section>;
 }
