@@ -307,6 +307,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-accent); 
 .footer__top { display: flex; align-items: center; justify-content: space-between; }
 .footer__logo { display: block; height: 28px; }
 .footer__logo img { width: 58px; height: 28px; }
+.footer__logo { position: relative; width: 58px; }
+.footer__logo::after { content: ""; position: absolute; inset: -8px -4px; }
 .social { display: flex; gap: var(--space-1); }
 .social__link { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--radius-pill); transition: background-color .15s; }
 .social__link:hover { background: var(--color-line-subtle); }
