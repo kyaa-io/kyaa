@@ -1530,7 +1530,7 @@ The page uses asymmetry only at desktop scale. The main content owns the visual 
 - Footer: keep navigation links at 13px/550 inside full 44px targets. Use 48px top and 16px bottom padding on desktop, 40px top and 16px bottom padding on mobile, and create hierarchy with grouped whitespace rather than taller link rows.
 - Keep the three service groups separate from a full-width horizontal social row. On mobile, the service navigation uses two group columns and the longer guide group spans both columns with its links in two columns; from 768px, use three compact service columns.
 - Social marks render at 20×20px, centered inside separate 44×44px targets. Business and policy metadata stays at 13px and wraps naturally instead of shrinking.
-- The footer remains normal-flow content and owns no viewport height, bottom-navigation clearance, or safe-area padding. `FanAppFrame`, `FocusFlowFrame`, standalone login, and standalone page layouts own the clearance required by their navigation and viewport context.
+- The footer remains normal-flow content and owns no viewport height, bottom-navigation clearance, or safe-area padding. `FanAppFrame`, `FocusFlowFrame`, standalone login, and standalone page layouts own the clearance required by their navigation and viewport context. A fixed bar above the page bottom (the `/s/raffle` entry bar, the kyaa wave round 2 like bar) reports its measured height with `useStickyBarClearance`; `FanAppFrame` then adds that height (plus the safe area from 1024px) as empty space after the footer, so the last footer row is never covered, and adds nothing when no bar is shown.
 - No glassmorphism, backdrop blur, ambient colored glow, or broad decorative shadow was observed.
 
 ### 7. Do's and Don'ts

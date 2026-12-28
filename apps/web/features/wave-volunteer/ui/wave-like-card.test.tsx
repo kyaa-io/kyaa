@@ -78,6 +78,20 @@ describe("round 2 like card", () => {
     expect(screen.getByText(ko.likesDone.replace("{0}", "3"))).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
+  it("tells the shell how tall the bottom bar is, so the footer keeps room behind it, and takes it back when the card goes away", () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const height = this.hasAttribute("data-wave-like-bar") ? 72.2 : 0;
+      return { height, width: 390, top: 0, left: 0, right: 390, bottom: height, x: 0, y: 0, toJSON() {} } as DOMRect;
+    });
+    const root = document.documentElement;
+    const { unmount } = render(<WaveLikeCard round={2} locale="ko" returnPath="/kyaa-wave-fanpage?round=2" />);
+    expect(root.style.getPropertyValue("--fan-sticky-bar-clearance")).toBe("73px");
+    expect(root.hasAttribute("data-fan-sticky-bar")).toBe(true);
+    unmount();
+    expect(root.style.getPropertyValue("--fan-sticky-bar-clearance")).toBe("");
+    expect(root.hasAttribute("data-fan-sticky-bar")).toBe(false);
+    vi.restoreAllMocks();
+  });
   it("shows the closed mark instead of the button once the like event is over, and keeps the done mark for someone who liked", () => {
     const { container, rerender } = render(<WaveLikeCard round={2} locale="ko" returnPath="/kyaa-wave-fanpage?round=2" likeOpen={false} />);
     expect(screen.getAllByText(ko.likeClosed)).toHaveLength(2);
