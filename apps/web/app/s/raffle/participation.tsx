@@ -19,6 +19,7 @@ import { communityInviteSchema } from '@/features/community-stamps/domain/commun
 import { communityStampAction } from '@/features/community-stamps/ui/use-community-stamps';
 import { useByUsAuth } from '@/features/auth/client/cognito-auth';
 import { FanAction, FanActionStatus } from '@/components/fan-ui/fan-action';
+import { useStickyBarClearance } from '@/components/fan-shell/use-sticky-bar-clearance';
 import { embeddedApp, requiresGoogleBrowserHandoff } from '@/components/login-browser-policy';
 import type { RaffleCapsuleResult } from '@/features/capsule-machine/raffle-result-capsule';
 import { RaffleResultEntry } from './result-entry';
@@ -450,9 +451,11 @@ export function RaffleStickyCta() {
     observer.observe(target);
     return () => observer.disconnect();
   }, []);
+  const barRef = useRef<HTMLDivElement>(null);
+  useStickyBarClearance(barRef, !r.closed);
   if (r.closed) return null;
   const hidden = inlineInView;
-  return <div className={styles.sticky} data-hidden={hidden} aria-hidden={hidden || undefined} inert={hidden || undefined}>
+  return <div ref={barRef} className={styles.sticky} data-hidden={hidden} aria-hidden={hidden || undefined} inert={hidden || undefined}>
     <div className={styles.stickyRow}>
       <div className={styles.stickyCta}>{r.entered
         ? <FanAction href={communityHref(r.locale)} variant="neutral" fullWidth>{r.t('checkIn')}</FanAction>
