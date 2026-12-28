@@ -635,8 +635,19 @@
   color: var(--color-popup-lime);
 }
 
+/* A link alone in its cell: the touch area reaches the 44 minimum without moving the text or the row. */
 .steps a {
+  position: relative;
+  display: block;
+  inline-size: fit-content;
   color: inherit;
+}
+
+.steps a::after {
+  content: "";
+  position: absolute;
+  inset-block: calc((100% - var(--min-target)) / 2);
+  inset-inline: 0;
 }
 
 .brands {
