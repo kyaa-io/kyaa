@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { decorateOutboundUrl, formatCount, formatStamp, isTrackedOutboundUrl, outboundClickPayload, parseLiveDashboard } from '../lib.mjs';
+import { readFileSync } from 'node:fs';
+import { decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, outboundClickPayload, parseLiveDashboard } from '../lib.mjs';
 
 const live = {
   onchain: {
@@ -53,4 +54,35 @@ test('isTrackedOutboundUrl is https only and never the page host', () => {
 test('click payload carries only host, campaign, placement and kind', () => {
   const payload = outboundClickPayload({ href: 'https://kyaa.io/elina?utm_source=kyaa', placement: 'content', kind: 'website', anonymousSessionId: 's', now: '2026-12-28T00:00:00.000Z', id: 'i' });
   assert.deepEqual(payload.properties, { destinationHost: 'kyaa.io', campaign: 'kyaa', placement: 'content', linkKind: 'website' });
+});
+
+test('an older answer never replaces a newer snapshot, even when it arrives last', () => {
+  const newer = parseLiveDashboard(live);
+  const older = parseLiveDashboard({ onchain: { ...live.onchain, asOf: '2026-12-28T12:10:00.000Z', proof: { ...live.onchain.proof, blockNumber: '45079000' } } });
+  assert.equal(isNewerOrSameSnapshot(older, newer), false);
+  assert.equal(isNewerOrSameSnapshot(newer, older), true);
+  assert.equal(isNewerOrSameSnapshot(newer, null), true);
+});
+
+test('same time: a lower block number is older, an equal one is accepted', () => {
+  const base = parseLiveDashboard(live);
+  assert.equal(isNewerOrSameSnapshot({ ...base, blockNumber: base.blockNumber - 1 }, base), false);
+  assert.equal(isNewerOrSameSnapshot({ ...base }, base), true);
+});
+
+test('links that go to the same kyaa.io page carry different utm_content per placement', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const anchors = [...html.matchAll(/<a [^>]*href="(https:\/\/kyaa\.io\/?)"[^>]*>/g)];
+  const contents = anchors
+    .filter(([tag]) => !tag.includes('data-outbound-tracking="off"'))
+    .map(([tag, href]) => {
+      const placement = /data-outbound-placement="([^"]+)"/.exec(tag)?.[1];
+      const kind = /data-outbound-kind="([^"]+)"/.exec(tag)?.[1];
+      return new URL(decorateOutboundUrl(href, placement, kind)).searchParams.get('utm_content');
+    });
+  const rootCtas = contents.filter((value) => ['header.website', 'fanpage_hero.website', 'content.website'].includes(value));
+  assert.deepEqual([...new Set(rootCtas)].sort(), ['content.website', 'fanpage_hero.website', 'header.website']);
+  // Header, hero and Community Open are three different buttons to the same root: none may share a value.
+  assert.equal(rootCtas.filter((value) => value === 'fanpage_hero.website').length, 1);
+  assert.equal(rootCtas.filter((value) => value === 'header.website').length, 1);
 });

@@ -1,4 +1,4 @@
-import { STAT_KEYS, decorateOutboundUrl, explorerUrl, formatCount, formatStamp, isTrackedOutboundUrl, outboundClickPayload, parseLiveDashboard } from './lib.mjs';
+import { STAT_KEYS, decorateOutboundUrl, explorerUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, outboundClickPayload, parseLiveDashboard } from './lib.mjs';
 
 const POLL_MS = 30000;
 const STORAGE_KEY = 'kyaa-world-stats-v1';
@@ -30,23 +30,45 @@ function readStored() {
   } catch { return null; }
 }
 
-let newest = readStored();
-const shipped = { asOf: timeEl.dateTime };
-if (newest && Date.parse(newest.asOf) > Date.parse(shipped.asOf)) paint(newest, 'stale');
+// `newest` is the freshest snapshot on screen. It starts from the numbers shipped in the HTML.
+let newest = {
+  asOf: timeEl.dateTime,
+  blockNumber: Number(blockEl.textContent.replace(/,/g, '')),
+};
+const stored = readStored();
+if (stored && Date.parse(stored.asOf) > Date.parse(newest.asOf)) {
+  newest = stored;
+  paint(stored, 'stale');
+}
 
+let inFlight = null;
 async function refresh() {
+  // A new request replaces the previous one, so an older answer can never arrive after a newer one.
+  if (inFlight) inFlight.abort();
+  const controller = new AbortController();
+  inFlight = controller;
   try {
-    const response = await fetch('/api/live-dashboard', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    const response = await fetch('/api/live-dashboard', { headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal });
     if (!response.ok) throw new Error(`status ${response.status}`);
     const snapshot = parseLiveDashboard(await response.json());
     if (!snapshot) throw new Error('unavailable');
+    if (controller.signal.aborted) return;
+    if (!isNewerOrSameSnapshot(snapshot, newest)) {
+      // Older than what is on screen (cached or reordered response): keep the newer numbers.
+      stats.dataset.state = 'stale';
+      badgeText.textContent = 'Updated';
+      return;
+    }
     newest = snapshot;
     paint(snapshot, 'live');
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch { /* private mode: keep going */ }
   } catch {
+    if (controller.signal.aborted) return;
     // Keep the last good numbers and say how old they are. Never show 0 or a dash.
     stats.dataset.state = 'stale';
     badgeText.textContent = 'Updated';
+  } finally {
+    if (inFlight === controller) inFlight = null;
   }
 }
 

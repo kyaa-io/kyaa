@@ -43,6 +43,16 @@ export function parseLiveDashboard(body) {
   return { values, blockNumber, asOf, hubAddress };
 }
 
+// A response may only replace what is on screen when it is not older than it. Two requests can
+// overlap (tab revisit + 30 s timer), and the slower one must never win.
+export function isNewerOrSameSnapshot(candidate, current) {
+  if (!current) return true;
+  const candidateTime = Date.parse(candidate.asOf);
+  const currentTime = Date.parse(current.asOf);
+  if (candidateTime !== currentTime) return candidateTime > currentTime;
+  return candidate.blockNumber >= current.blockNumber;
+}
+
 export function explorerUrl(hubAddress) {
   return `${EXPLORER_BASE}/address/${hubAddress}`;
 }
