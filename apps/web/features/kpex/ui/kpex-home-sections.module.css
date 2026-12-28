@@ -2,8 +2,8 @@
 .banner { position: relative; display: flex; align-items: flex-end; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-card); background: var(--color-ink); isolation: isolate; }
 .bannerImage { object-fit: cover; object-position: 50% 50%; }
 /* design-lint-allow S1 until=2027-06-15: 사진 위 글자를 읽히게 하는 어두운 띠. 승인 시안 28:898·28:383 의 값이다(390 아래→위, 1440 왼쪽→오른쪽) */
-.banner::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 20%, color-mix(in srgb, var(--color-ink) 60%, transparent) 50%, color-mix(in srgb, var(--color-ink) 90%, transparent)); }
-.bannerBody { position: relative; display: grid; justify-items: start; gap: var(--space-3); width: 100%; padding: var(--space-5); color: var(--color-surface); }
+.banner::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(to bottom, transparent 20%, color-mix(in srgb, var(--color-ink) 60%, transparent) 50%, color-mix(in srgb, var(--color-ink) 90%, transparent)); }
+.bannerBody { position: relative; z-index: 1; display: grid; justify-items: start; gap: var(--space-3); width: 100%; padding: var(--space-5); color: var(--color-surface); }
 /* design-lint-allow N33,D1,T3,scale-unlimited/declaration-strict-value until=2027-06-15: 배너 제목 26(390)·32(1440)은 승인 시안 28:898·28:383 값이다. 홈 히어로(guest-home)의 32와 같다 */
 .bannerTitle { margin: 0; font-size: 26px; line-height: var(--fan-heading-leading); font-weight: var(--fan-heading-weight); letter-spacing: var(--fan-heading-tracking); text-wrap: balance; }
 .bannerDate { margin: 0; }
@@ -26,6 +26,7 @@
 .offer { display: grid; grid-template-rows: auto 1fr; height: 100%; overflow: hidden; }
 .offerPhoto { position: relative; height: 128px; background: var(--color-line-subtle); }
 .offerPhoto img { object-fit: cover; }
+.offerBody > * { margin: 0; }
 .offerBody { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-4); }
 @media (min-width: 1024px) { .offerPhoto { height: 278px; } }
 
