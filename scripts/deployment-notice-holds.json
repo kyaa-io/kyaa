@@ -228,8 +228,7 @@
     "release-notes/2026-11-26-revamp-dev-flags.json",
     "release-notes/2026-11-27-donation-vote-loggedout.json",
     "release-notes/2026-11-27-donation-vote-profiles.json",
-    "release-notes/2026-11-28-home-donation-gallery.json",
-    "release-notes/2026-12-28-sticky-bar-footer-clearance.json"
+    "release-notes/2026-11-28-home-donation-gallery.json"
   ],
   "lucky-mileage": [
     "release-notes/2026-11-25-lucky-ticket-conversion.json",

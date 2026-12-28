@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useStickyBarClearance } from "@/components/fan-shell/use-sticky-bar-clearance";
 import type { PublishedCelebrity } from "@/server/content/content-domain";
 import { CreatorAvatar } from "@/components/fan-ui/creator-avatar";
 import { FanNumber } from "@/components/fan-ui/fan-number";
@@ -69,8 +68,6 @@ function MemberPanel({ locale, profiles, auth }: PanelProps & { auth: ReturnType
     finally { locked.current = false; setBusy(false); }
   }
   const closed = state && Date.now() >= Date.parse(state.endsAt);
-  const loginBarRef = useRef<HTMLDivElement>(null);
-  useStickyBarClearance(loginBarRef, Boolean(guest && !closed));
   const open = Boolean(state?.startsAt && Date.now() >= Date.parse(state.startsAt) && !closed);
   const days = state ? Math.max(0, Math.floor((Date.parse(state.endsAt) - 1 + 32400000) / 86400000) - Math.floor((Date.now() + 32400000) / 86400000)) : 0;
   const remaining = state?.remaining ?? 0;
@@ -101,7 +98,7 @@ function MemberPanel({ locale, profiles, auth }: PanelProps & { auth: ReturnType
       })}</ol>
     </>}
     <p role="status">{message}</p>
-    {guest && !closed && <div ref={loginBarRef} className={styles.loginBar}>
+    {guest && !closed && <div className={styles.loginBar}>
       <FanAction href={loginHref} variant="primary" fullWidth>{signIn}</FanAction>
     </div>}
   </section>;

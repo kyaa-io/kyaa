@@ -18,6 +18,7 @@ import { useContentMutation } from "@/features/content-safety/ui/use-content-mut
 import { homeNoticeParticipationSchema } from "@/features/home/domain/home-notice-participation";
 import { fanCommunitySchema } from "@/features/fanpage/domain/fan-community";
 import { ReactionAction } from "@/features/reaction/ui/reaction-action";
+import { useStickyBarClearance } from "@/components/fan-shell/use-sticky-bar-clearance";
 import { WAVE_FANPAGE_SLUG } from "@/features/fanpage/domain/wave-programs";
 import type { AppLocale } from "@/i18n/locales";
 import { meetingCopy } from "../meeting-copy";
@@ -74,6 +75,8 @@ function RoundTwoLike({ locale, returnPath, likeOpen = true }: { locale: AppLoca
   const failed = !current && participation.state.status === "error";
   const button = useRef<HTMLElement | null>(null);
   const [buttonVisible, setButtonVisible] = useState(true);
+  const likeBarRef = useRef<HTMLDivElement>(null);
+  useStickyBarClearance(likeBarRef);
   useEffect(() => {
     const node = button.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
@@ -129,7 +132,7 @@ function RoundTwoLike({ locale, returnPath, likeOpen = true }: { locale: AppLoca
       {mutation.error && <FanText role="meta" className={styles.likeError}>{mutation.error}</FanText>}
       <FanText role="body" className={styles.donation}>{t.sponsorLine}</FanText>
     </FanSurface>
-    <div className={styles.likeBar} data-wave-like-bar="" data-hidden={buttonVisible || undefined}>{action("bar")}</div>
+    <div ref={likeBarRef} className={styles.likeBar} data-wave-like-bar="" data-hidden={buttonVisible || undefined}>{action("bar")}</div>
   </>;
 }
 
