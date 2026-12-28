@@ -54,13 +54,15 @@ describe("the TikTok player in the media column", () => {
   const answer = (container: HTMLElement, type: string, value?: unknown) => act(() => { window.dispatchEvent(new MessageEvent("message", { origin: "https://www.tiktok.com", source: container.querySelector("iframe")!.contentWindow, data: { "x-tiktok-player": true, type, value } })); });
   it("offers retry and the original in place when the player does not answer", () => {
     vi.useFakeTimers();
-    const container = start(), first = container.querySelector("iframe");
+    const container = start();
     act(() => { vi.advanceTimersByTime(7900); });
     expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull();
     act(() => { vi.advanceTimersByTime(200); });
     expect(screen.getByRole("link", { name: "틱톡 원본 보기" })).toHaveAttribute("href", href);
+    expect(container.querySelector("iframe")).toBeNull();
+    expect(container.querySelector("img:not([data-media-backdrop])")).toHaveAttribute("src", image);
     fireEvent.click(screen.getByRole("button", { name: "다시 시도" }));
-    expect(container.querySelector("iframe")).not.toBe(first);
+    expect(container.querySelector("iframe")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "틱톡 원본 보기" })).toBeNull();
   });
   it("leaves a playing video alone, and offers both when the player reports an error", () => {

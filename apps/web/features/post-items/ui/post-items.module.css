@@ -61,7 +61,7 @@
 .leadPlayMark { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; background: var(--color-shortform-play); }
 .leadPlay:focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
 
-/* 플레이어가 열리지 않으면 같은 칸 아래쪽에 다시 시도·원본 보기를 둔다. */
+/* 플레이어가 열리지 않으면 표지로 돌아와 아래쪽에 다시 시도·원본 보기를 둔다. */
 .leadTrouble { position: absolute; inset-inline: var(--space-3); bottom: var(--space-3); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
 
 /* 알약은 재생 면 위에 놓여 따로 눌린다. */

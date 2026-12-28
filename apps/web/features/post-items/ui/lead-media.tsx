@@ -34,8 +34,8 @@ function PublicPicture({ src, backdrop, locale, alt, width, height, children }: 
   </MediaFill>;
 }
 
-/** TikTok's player in the media column. When it does not answer, or answers with an error, retry and the original post appear in the same place. */
-function TikTokPlayer({ videoId, href, title, locale, onRetry }: { videoId: string; href: string; title: string; locale: AppLocale; onRetry: () => void }) {
+/** TikTok's player in the media column. When it does not answer, or answers with an error, the cover comes back with retry and the original post over it. */
+function TikTokPlayer({ videoId, href, image, title, locale, onRetry }: { videoId: string; href: string; image: string; title: string; locale: AppLocale; onRetry: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "playing" | "trouble">("loading");
   useEffect(() => {
@@ -53,12 +53,14 @@ function TikTokPlayer({ videoId, href, title, locale, onRetry }: { videoId: stri
     window.addEventListener("message", onMessage);
     return () => { window.clearTimeout(wait); window.removeEventListener("message", onMessage); };
   }, []);
-  return <span className={`${mediaFillClass} ${styles.leadFrame}`} data-media-fill="" data-lead-player={state}>
-    <iframe ref={frame} className={styles.leadPlayer} src={`${TIKTOK}/player/v1/${videoId}?autoplay=1`} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
-    {state === "trouble" && <span className={styles.leadTrouble} data-lead-trouble="">
+  if (state === "trouble") return <PublicPicture src={image} backdrop locale={locale} alt="" width={1080} height={1920}>
+    <span className={styles.leadTrouble} data-lead-trouble="">
       <FanAction variant="neutral" onClick={onRetry}>{contentCopy(locale).retry}</FanAction>
       <FanAction variant="neutral" href={href} external trailingIcon={<FanIcon icon={ArrowUpRight} size={16} />}>{postItemCopy(locale)("original", platformName(href, locale) ?? "")}</FanAction>
-    </span>}
+    </span>
+  </PublicPicture>;
+  return <span className={`${mediaFillClass} ${styles.leadFrame}`} data-media-fill="" data-lead-player={state}>
+    <iframe ref={frame} className={styles.leadPlayer} src={`${TIKTOK}/player/v1/${videoId}?autoplay=1`} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
   </span>;
 }
 
@@ -82,8 +84,8 @@ export function PostLeadMedia({ lead, locale, newWindowLabel }: { lead: LeadMedi
     const videoId = tiktokVideoId(lead.href), platform = platformName(lead.href, locale) ?? "";
     const mark = <span className={styles.leadPlayMark}><FanIcon icon={Play} size={20} filled /></span>;
     body = play && videoId
-      ? <TikTokPlayer key={play} videoId={videoId} href={lead.href} title={t("play", platform)} locale={locale} onRetry={() => setPlay(play + 1)} />
-      : <PublicPicture key={lead.image} src={lead.image} backdrop={portrait} locale={locale} alt="" width={1080} height={1920}>
+      ? <TikTokPlayer key={play} videoId={videoId} href={lead.href} image={lead.image} title={t("play", platform)} locale={locale} onRetry={() => setPlay(play + 1)} />
+      : <PublicPicture key={lead.image} src={lead.image} backdrop locale={locale} alt="" width={1080} height={1920}>
         {videoId
           ? <FanAction variant="text" type="button" className={styles.leadPlay} onClick={() => setPlay(1)} ariaLabel={t("play", platform)}>{mark}</FanAction>
           : <Link className={styles.leadPlay} href={lead.href} prefetch={false} target="_blank" rel="noopener noreferrer" aria-label={[t("original", platform), newWindowLabel].join(", ")} data-lead-play="" data-outbound-placement="content" data-outbound-kind="external">{mark}</Link>}
