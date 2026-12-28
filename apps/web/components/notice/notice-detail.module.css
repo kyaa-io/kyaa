@@ -1,9 +1,9 @@
 .page { /* design-lint-disable N4 -- User 2026-11-10: mobile bottom navigation clearance (88px). */ padding-block:var(--space-6) calc(var(--space-16) + var(--space-6)); color:var(--color-ink); font-family:inherit; }
 .page.standalone { max-width:840px; }
-.back { position:relative; display:inline-flex; min-height:32px; align-items:center; gap:var(--space-2); color:var(--color-ink); font-size:14px; font-weight:var(--fan-item-title-weight); text-decoration:none; }
-.back svg { width:17px; height:17px; }
-/* 11/12: a compact link row; the press area stays 44. */
-.back::after { content:""; position:absolute; inset:-6px 0; }
+/* '돌아가기'는 팬 글 상세와 같은 공통 글자 버튼(FanAction text, 높이 44·글자 14는 부품 값). */
+.back { display:flex; width:fit-content; }
+/* 화살표가 사진·글의 왼쪽 시작선에 선다. */
+.back > a { padding-inline-start:0; }
 .layout { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-8); margin-top:var(--space-1); }
 .article { min-width:0; width:100%; max-width:720px; }
 .header { display:grid; gap:var(--space-2); padding-bottom:var(--space-4); border-bottom:1px solid var(--color-line); }
@@ -43,9 +43,8 @@
 .rail { display:grid; gap:var(--space-8); min-width:0; align-self:start; }
 .recent { min-width:0; align-self:start; padding-top:var(--space-4); border-top:1px solid var(--color-line); }
 .recent h2 { margin:0 0 var(--space-3); font-size:18px; letter-spacing:-.025em; }
-.recent a { display:grid; min-height:56px; align-content:center; gap:var(--space-1); border-top:1px solid var(--color-line-subtle); color:var(--color-ink); text-decoration:none; }
-.recent strong { font-size:14px; line-height:1.6; overflow-wrap:anywhere; }
-.recent small { color:var(--color-muted); font-size:12px; }
+.recent a { display:grid; min-height:56px; padding-block:var(--space-1); align-content:center; gap:var(--space-1); border-top:1px solid var(--color-line-subtle); color:var(--color-ink); text-decoration:none; }
+.recent strong { overflow-wrap:anywhere; }
 .page :is(a,button,textarea):focus-visible { outline:3px solid var(--color-ink); outline-offset:3px; }
 .srOnly { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 @media (min-width:64rem) {
@@ -76,7 +75,8 @@
 @media (min-width:48rem) {
   .body .video, .body img[data-shape="portrait"] { max-width:420px; }
 }
-.body:has(> .video, > .youtube) { --notice-body-size:var(--fan-body-size); --notice-body-leading:var(--fan-body-leading); }
+/* 공식 게시물 글은 390에서도 본문 16(LIFESTYLE-DETAIL-FIGMA-FIDELITY-R2-1228, Figma 18:769). */
+.official .body, .body:has(> .video, > .youtube) { --notice-body-size:var(--fan-body-size); --notice-body-leading:var(--fan-body-leading); }
 /* 번역하지 않는 제목이 한글 원문일 때 제목 아래 표식(FB-1129). */
 .originalMark { justify-self:start; }
 
@@ -101,3 +101,37 @@
 .sourceLinkName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @media (min-width:48rem) { .body .sourceCover img { max-width:420px; } }
 @media (hover: hover) and (pointer: fine) { .body .sourceLink:hover { background:var(--color-accent-soft); } }
+
+/* LIFESTYLE-DETAIL-FIGMA-FIDELITY-1228(사용자 12/28 "컨텐츠가 아예 없는데"): 공식 게시물의 첫 사진·영상 표지는 글 앞 자기 칸(Figma v3 18:726·18:1188).
+   390은 머리 아래 끝에서 끝까지, 768~1023은 글 위 최대 560, 1024~1279는 글 위·오른쪽 상세 정보 열, 1280+는 사진 560 · 글 · 상세 정보 360 세 칸(간격 32). */
+/* Figma 18:1187→18:1188: '뒤로' 줄 아래에서 사진·글·패널이 같은 윗선으로 시작한다. */
+@media (min-width:48rem) { .leadLayout { margin-top:var(--space-6); } .leadLayout > figure { width:100%; max-width:560px; } }
+/* R3: 사진이 있는 공식 게시물의 오른쪽 칸은 '상세 정보'만 둔다(Figma 18:1169). '최근 공지'는 글·댓글 아래에 선으로 나눠 둔다(사용자 11/11 "본문과 아래 다른 공지 구분").
+   1024~1279는 왼쪽에 사진 → 글 → 최근 공지, 오른쪽에 상세 정보. 1280+는 사진(최대 560) · 글(360 이상, 아래 최근 공지) · 상세 정보 360. 아이템이 없는 글은 오른쪽 칸 없이 사진 · 글(720). */
+@media (min-width:64rem) {
+  .leadLayout[data-rail] > figure { grid-column:1; grid-row:1; }
+  .leadLayout[data-rail] > .article { grid-column:1; grid-row:2; }
+  .leadLayout[data-rail] > .recentBelow { grid-column:1; grid-row:3; }
+  .leadLayout[data-rail] > .rail { grid-column:2; grid-row:1 / span 3; }
+}
+@media (min-width:80rem) {
+  .leadLayout { grid-template-columns:minmax(0,560px) minmax(0,var(--band-read)); column-gap:var(--col-gap); }
+  /* 1280~1439는 글 칸이 360 아래로 좁아지지 않게 사진 칸이 먼저 줄어든다(1440부터 사진 560). */
+  .leadLayout[data-rail] { grid-template-columns:minmax(0,560px) minmax(var(--rail-md),1fr) var(--rail-wide); }
+  .leadLayout > figure, .leadLayout[data-rail] > figure { grid-column:1; grid-row:1 / span 2; align-self:start; }
+  .leadLayout > .article, .leadLayout[data-rail] > .article { grid-column:2; grid-row:1; max-width:none; align-self:start; }
+  .leadLayout > .recentBelow, .leadLayout[data-rail] > .recentBelow { grid-column:2; grid-row:2; }
+  .leadLayout[data-rail] > .rail { grid-column:3; grid-row:1 / span 2; align-self:start; }
+}
+/* 긴 글을 읽는 동안 상세 정보(1024+)와 사진(1280+)이 따라온다: 옆 칸이 길게 비지 않는다(DESIGN.md 0-1 ⑤). 사진은 다 들어가는 창 높이(747 + 96)에서만. */
+@media (min-width:64rem) { .leadLayout[data-rail] > .rail { position:sticky; top:calc(var(--space-16) + var(--space-8)); align-self:start; } }
+@media (min-width:80rem) and (min-height:54rem) { .leadLayout > figure { position:sticky; top:calc(var(--space-16) + var(--space-8)); } }
+/* 390: 사진이 머리 바로 아래에서 시작하고(Figma 18:726), '돌아가기'는 사진 왼쪽 위의 44 원 버튼이 된다. 재생기가 열려도 흐름 밖에 그대로 있어 미디어 시작점이 움직이지 않고, 인스타그램 재생기에서는 그 계정 줄(54) 아래로 내려가 가리지 않는다. */
+@media (max-width:47.99rem) {
+  .leadPage { position:relative; padding-top:0; }
+  .leadPage .layout { margin-top:0; }
+  .leadPage .back { position:absolute; z-index:1; top:var(--space-4); inset-inline-start:0; }
+  .leadPage:has([data-lead-platform="instagram"]) .back { top:var(--space-16); }
+  .leadPage .back > a { width:var(--min-target); padding:0; border-color:var(--color-line); background:var(--color-surface); }
+  .leadPage .backLabel { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+}

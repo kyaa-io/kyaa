@@ -11,11 +11,12 @@ import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton
 import { FanPressRow } from "@/components/fan-ui/fan-press-row";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
-import { Gem, MapPin, Shirt, Utensils, ArrowUpRight } from "@/components/fan-ui/fan-icons";
+import { Gem, MapPin, Shirt, Tag, Utensils, ArrowUpRight } from "@/components/fan-ui/fan-icons";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { MapAppSheet, type MapAppAction, type MapPlace } from "@/components/fan-ui/map-app-sheet";
 import { sourcePlatform } from "@/components/notice/source-cover";
 import { itemCategoryOrder, itemSourceHref, publicItemsSchema, type ItemCategory, type PublicItem, type PublicItems } from "../domain/post-items";
+import { isSamePost } from "../domain/lead-media";
 import { ItemDetail } from "./item-detail";
 import { PlaceCard } from "./place-card";
 import styles from "./post-items.module.css";
@@ -34,17 +35,25 @@ export function usePostItemsInfo(slug: string, noticeSlug: string, locale: AppLo
 
 type Context = { info: PublicItems | null; loading: boolean; locale: AppLocale; hasPhoto: boolean; openGroup: (category: ItemCategory) => void };
 const PostItemsContext = createContext<Context | null>(null);
+/** The address whose "view original" link is over the cover right now (the video did not open). The page's other link to that post is left out meanwhile, so one screen holds it once. */
+const CoverOriginalContext = createContext<{ coverOriginal: string | null; setCoverOriginal: (href: string | null) => void }>({ coverOriginal: null, setCoverOriginal: () => {} });
+export const useCoverOriginal = () => useContext(CoverOriginalContext);
 
 const byCategory = (items: readonly PublicItem[]) => itemCategoryOrder.map(category => ({ category, items: items.filter(item => item.category === category) })).filter(group => group.items.length > 0);
-const platformName = (href: string | null, locale: AppLocale) => {
+export const platformName = (href: string | null, locale: AppLocale) => {
   const platform = href ? sourcePlatform(href) : null;
   return platform === "Instagram" && locale === "ko" ? "인스타그램" : platform === "TikTok" && locale === "ko" ? "틱톡" : platform;
 };
+
+/** The platform's own mark (16) beside the "view original" label; none for an address that is neither Instagram nor TikTok. */
+const platformMark = (href: string) => { const platform = sourcePlatform(href); return platform ? <img src={`/images/guest-home/${platform.toLowerCase()}.svg`} alt="" width={16} height={16} /> : undefined; };
 
 export function PostItemsProvider({ info, loading = false, locale, hasPhoto, children }: { info: PublicItems | null; loading?: boolean; locale: AppLocale; hasPhoto: boolean; children: ReactNode }) {
   const [group, setGroup] = useState<ItemCategory | null>(null);
   const [placeIndex, setPlaceIndex] = useState(0);
   const [map, setMap] = useState<{ place: MapPlace; action: MapAppAction } | null>(null);
+  const [coverOriginal, setCoverOriginal] = useState<string | null>(null);
+  const cover = useMemo(() => ({ coverOriginal, setCoverOriginal }), [coverOriginal]);
   const openGroup = useCallback((category: ItemCategory) => { setPlaceIndex(0); setGroup(category); }, []);
   const value = useMemo(() => info || loading ? { info, loading, locale, hasPhoto, openGroup } : null, [info, loading, locale, hasPhoto, openGroup]);
   const t = postItemCopy(locale);
@@ -52,7 +61,7 @@ export function PostItemsProvider({ info, loading = false, locale, hasPhoto, chi
   const openGroupItems = groups.find(entry => entry.category === group)?.items ?? [];
   const shownPlace = Math.min(placeIndex, Math.max(openGroupItems.length - 1, 0));
   const openMap = (place: MapPlace, action: MapAppAction) => { setGroup(null); setMap({ place, action }); };
-  return <PostItemsContext.Provider value={value}>
+  return <PostItemsContext.Provider value={value}><CoverOriginalContext.Provider value={cover}>
     {children}
     {info && <>
       <FanSheet open={group !== null && openGroupItems.length > 0} onOpenChange={open => { if (!open) setGroup(null); }} title={group === "place" && openGroupItems.length > 1 ? `${t("place")} ${shownPlace + 1}/${openGroupItems.length}` : group ? t(group) : ""} closeLabel={t("close")}>
@@ -63,14 +72,15 @@ export function PostItemsProvider({ info, loading = false, locale, hasPhoto, chi
       </FanSheet>
       {map && <MapAppSheet open onOpenChange={open => { if (!open) setMap(null); }} place={map.place} action={map.action} locale={locale} />}
     </>}
-  </PostItemsContext.Provider>;
+  </CoverOriginalContext.Provider></PostItemsContext.Provider>;
 }
 const usePostItems = () => useContext(PostItemsContext);
 
-/** Over the first photo, bottom left: how many items the post has, and the first place. Nothing is drawn when the post has no public item. */
-export function PostItemsPhotoOverlay() {
+/** Over the first photo, bottom left: how many items the post has, and the first place. Nothing is drawn when the post has no public item.
+ * `lead`: drawn over the post's lead picture in the media column (a photo or a video cover), whatever the body holds. */
+export function PostItemsPhotoOverlay({ lead = false }: { lead?: boolean } = {}) {
   const context = usePostItems();
-  if (!context?.hasPhoto || !context.info) return null;
+  if (!context?.info || !(lead || context.hasPhoto)) return null;
   const { info, locale, openGroup } = context, t = postItemCopy(locale);
   const place = info.items.find(item => item.category === "place");
   const scrollToDetails = () => {
@@ -79,7 +89,7 @@ export function PostItemsPhotoOverlay() {
     target?.focus({ preventScroll: true });
   };
   return <span className={styles.overlay} data-post-items-overlay="" data-figma-node="18:823 18:1215">
-    <FanAction variant="neutral" size="sm" onClick={scrollToDetails} aria-controls={DETAILS_ID}>{t("items", info.items.length)}</FanAction>
+    <FanAction variant="neutral" size="sm" onClick={scrollToDetails} aria-controls={DETAILS_ID} leadingIcon={<FanIcon icon={Tag} size={16} />}>{t("items", info.items.length)}</FanAction>
     {place && <FanAction variant="neutral" size="sm" className={styles.placePill} onClick={() => openGroup("place")} leadingIcon={<FanIcon icon={MapPin} size={16} />}><span className={styles.placeName}>{[place.name, place.region].filter(Boolean).join(" · ")}</span></FanAction>}
   </span>;
 }
@@ -93,7 +103,7 @@ export function PostItemsImageFrame({ children }: { children: ReactNode }) {
 
 /** The "상세 정보" list under the post text: one row per kind, then the edit date and the button to the original post. */
 export function PostItemsSection({ sourceHref, placement = "body" }: { sourceHref: string | null; placement?: "body" | "rail" }) {
-  const context = usePostItems();
+  const context = usePostItems(), { coverOriginal } = useCoverOriginal();
   if (!context) return null;
   const { info, locale, openGroup } = context, t = postItemCopy(locale);
   // In the right column the list is the one card of the column (FanSurface); under the text it is a bare section with a rule above.
@@ -106,7 +116,7 @@ export function PostItemsSection({ sourceHref, placement = "body" }: { sourceHre
   </Frame>;
   const href = itemSourceHref(info) ?? sourceHref, platform = platformName(href, locale);
   const editedAt = info.editedAt ? new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(info.editedAt)) : null;
-  return <Frame id={DETAILS_ID} tabIndex={-1} className={frame} aria-labelledby={`${DETAILS_ID}-title`} data-post-items="" data-figma-node="18:841 18:1233">
+  return <Frame id={DETAILS_ID} tabIndex={-1} className={frame} aria-labelledby={`${DETAILS_ID}-title`} data-post-items="" data-figma-node={placement === "rail" ? "18:1232 18:1233" : "18:841 18:1233"}>
     <div className={styles.head} data-figma-node="18:844 18:1236">
       <FanHeading as="h2" id={`${DETAILS_ID}-title`}>{t("details")}</FanHeading>
       {editedAt && <FanText role="meta" className={styles.edited}>{t(info.editedByKind === "creator" ? "editedCreator" : "editedKyaa", editedAt)}</FanText>}
@@ -116,6 +126,7 @@ export function PostItemsSection({ sourceHref, placement = "body" }: { sourceHre
         <FanPressRow icon={<FanIcon icon={categoryIcon[category]} size={20} />} label={t(category)} title={category === "place" ? items.length === 1 ? [items[0].name, items[0].region].filter(Boolean).join("\n") : items.map(item => item.name).join(", ") : items.map(item => [item.brand, item.name].filter(Boolean).join(" ")).join(", ")} onClick={() => openGroup(category)} />
       </li>)}
     </ul>
-    {href && platform && <div className={styles.original} data-figma-node="18:895 18:1287"><FanAction variant="neutral" fullWidth href={href} external target="_blank" rel="noopener noreferrer" trailingIcon={<FanIcon icon={ArrowUpRight} size={16} />}>{t("original", platform)}</FanAction></div>}
+    {/* Figma 18:895·18:1287: a centred text link under the last rule — platform mark, label, out arrow — not a bordered button. */}
+    {href && platform && !(coverOriginal && isSamePost(href, coverOriginal)) && <div className={styles.original} data-figma-node="18:895 18:1287"><FanAction variant="text" href={href} external target="_blank" rel="noopener noreferrer" leadingIcon={platformMark(href)} trailingIcon={<FanIcon icon={ArrowUpRight} size={16} />}>{t("original", platform)}</FanAction></div>}
   </Frame>;
 }

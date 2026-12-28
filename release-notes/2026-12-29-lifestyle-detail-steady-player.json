@@ -1,0 +1,14 @@
+{
+  "changes": [
+    "게시물 상세에서 인스타그램 영상이 삭제됐거나 열리지 않으면 표지로 돌아와 '다시 시도'와 '인스타그램 원본 보기'가 나와요.",
+    "휴대폰에서 표지를 눌러 영상을 열거나 닫아도 사진과 글의 위치가 움직이지 않아요.",
+    "영상이 열리지 않을 때 원본 보기 링크는 표지 위에 하나만 나와요.",
+    "'최근 공지'의 제목과 날짜 글자가 조금 커졌어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/c/changha/notices/instagram-f08f226dee980dfd",
+  "images": [
+    "release-notes/images/2026-12-29-lifestyle-detail-steady-player-1440.png",
+    "release-notes/images/2026-12-29-lifestyle-detail-steady-player-390.png"
+  ]
+}
