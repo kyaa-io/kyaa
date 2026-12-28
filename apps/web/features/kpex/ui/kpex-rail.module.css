@@ -1,0 +1,9 @@
+.group { display: grid; padding-bottom: var(--space-2); }
+/* 알림 칸은 위아래에 가는 선을 둔다(Figma 28:555). */
+.group[data-divided] { padding-top: var(--space-4); padding-bottom: 0; border-block: 1px solid var(--color-line-subtle); }
+.schedule { display: grid; gap: var(--space-3); min-width: 0; }
+.head { min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.title { margin: 0; min-width: 0; }
+.head a { flex: none; white-space: nowrap; }
+.event > * { margin: 0; }
+.event { display: grid; gap: var(--space-1); margin: 0; }
