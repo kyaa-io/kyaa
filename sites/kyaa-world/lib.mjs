@@ -1,0 +1,98 @@
+// Pure helpers for the kyaa.world landing (no DOM access, covered by test/lib.test.mjs).
+
+const COUNT = new Intl.NumberFormat('en-US');
+const STAMP_DATE = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'short', day: 'numeric', year: 'numeric' });
+const STAMP_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false });
+
+export const STAT_KEYS = ['records', 'wallets', 'passports', 'transactions'];
+export const FALLBACK_HUB_ADDRESS = '0xbd9991A26D0A0Bf744ECdB8Ad4F59f60a9132956';
+export const EXPLORER_BASE = 'https://sepolia-explorer.giwa.io';
+
+export function formatCount(value) {
+  return COUNT.format(value);
+}
+
+// "Dec 28, 2026" and "21:16" in KST, so the page can drop the year on phones.
+export function formatStamp(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  const [month, day, year] = STAMP_DATE.format(date).replace(',', '').split(' ');
+  return { monthDay: `${month} ${day}`, year, time: STAMP_TIME.format(date) };
+}
+
+const isCount = (value) => Number.isSafeInteger(value) && value >= 0;
+
+// Reads kyaa.io /api/public/live-dashboard. Returns null unless every number is real,
+// so a partial or unavailable response never replaces a good value with "0" or "—".
+export function parseLiveDashboard(body) {
+  const onchain = body && body.onchain;
+  if (!onchain || onchain.state !== 'available') return null;
+  const metrics = onchain.metrics || {};
+  const values = {
+    records: metrics.mintedCredentials,
+    wallets: metrics.uniqueActiveWallets,
+    passports: metrics.passportCredentials,
+    transactions: metrics.lifecycleTransactions,
+  };
+  if (!STAT_KEYS.every((key) => isCount(values[key]))) return null;
+  const proof = onchain.proof || {};
+  const blockNumber = /^\d+$/.test(String(proof.blockNumber || '')) ? Number(proof.blockNumber) : null;
+  const asOf = formatStamp(onchain.asOf) ? onchain.asOf : null;
+  if (blockNumber === null || asOf === null) return null;
+  const hubAddress = /^0x[0-9a-fA-F]{40}$/.test(proof.hubAddress || '') ? proof.hubAddress : FALLBACK_HUB_ADDRESS;
+  return { values, blockNumber, asOf, hubAddress };
+}
+
+export function explorerUrl(hubAddress) {
+  return `${EXPLORER_BASE}/address/${hubAddress}`;
+}
+
+// The shared outbound-link contract (apps/web/features/analytics/README.md): add only the
+// utm values that are missing, keep every existing query byte and the hash as written.
+export const OUTBOUND_UTM = { utm_source: 'kyaa', utm_medium: 'referral', utm_campaign: 'kyaa-world' };
+const PLACEMENTS = ['header', 'content', 'footer', 'fanpage_hero'];
+const KINDS = ['ticket', 'website', 'social', 'external'];
+
+export function decorateOutboundUrl(href, placement = 'content', kind = 'website') {
+  const hashAt = href.indexOf('#');
+  const base = hashAt === -1 ? href : href.slice(0, hashAt);
+  const hash = hashAt === -1 ? '' : href.slice(hashAt);
+  const queryAt = base.indexOf('?');
+  const present = new Set(queryAt === -1 ? [] : base.slice(queryAt + 1).split('&').map((pair) => decodeURIComponent(pair.split('=')[0] || '')));
+  const safePlacement = PLACEMENTS.includes(placement) ? placement : 'content';
+  const safeKind = KINDS.includes(kind) ? kind : 'website';
+  const wanted = { ...OUTBOUND_UTM, utm_content: `${safePlacement}.${safeKind}` };
+  const added = Object.entries(wanted).filter(([key]) => !present.has(key)).map(([key, value]) => `${key}=${encodeURIComponent(value)}`);
+  if (added.length === 0) return href;
+  return `${base}${queryAt === -1 ? '?' : '&'}${added.join('&')}${hash}`;
+}
+
+export function isTrackedOutboundUrl(href, currentHost) {
+  try {
+    const url = new URL(href);
+    return url.protocol === 'https:' && url.hostname !== currentHost;
+  } catch {
+    return false;
+  }
+}
+
+export function outboundClickPayload({ href, placement, kind, anonymousSessionId, now, id }) {
+  return {
+    schemaVersion: 1,
+    eventName: 'outbound_link_click',
+    source: 'web.outbound',
+    idempotencyKey: `outbound:${id}`,
+    occurredAt: now,
+    anonymousSessionId,
+    celebrityId: null,
+    liveEventId: null,
+    missionId: null,
+    benefitId: null,
+    properties: {
+      destinationHost: new URL(href).hostname,
+      campaign: 'kyaa',
+      placement: PLACEMENTS.includes(placement) ? placement : 'content',
+      linkKind: KINDS.includes(kind) ? kind : 'website',
+    },
+  };
+}

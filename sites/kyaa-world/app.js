@@ -1,0 +1,103 @@
+import { STAT_KEYS, decorateOutboundUrl, explorerUrl, formatCount, formatStamp, isTrackedOutboundUrl, outboundClickPayload, parseLiveDashboard } from './lib.mjs';
+
+const POLL_MS = 30000;
+const STORAGE_KEY = 'kyaa-world-stats-v1';
+const stats = document.getElementById('stats');
+const badgeText = document.getElementById('stats-badge-text');
+const blockEl = document.getElementById('stats-block');
+const timeEl = document.getElementById('stats-time');
+
+// ---- Live stats -----------------------------------------------------------------------
+function paint(snapshot, state) {
+  for (const key of STAT_KEYS) {
+    const el = stats.querySelector(`[data-stat="${key}"]`);
+    if (el) el.textContent = formatCount(snapshot.values[key]);
+  }
+  blockEl.textContent = formatCount(snapshot.blockNumber);
+  const stamp = formatStamp(snapshot.asOf);
+  timeEl.dateTime = snapshot.asOf;
+  timeEl.replaceChildren(`${stamp.monthDay}`, Object.assign(document.createElement('span'), { className: 'stats__year', textContent: `, ${stamp.year}` }), ` ${stamp.time} KST`);
+  stats.dataset.state = state;
+  badgeText.textContent = state === 'live' ? 'Live' : 'Updated';
+  document.querySelectorAll('[data-explorer-link]').forEach((link) => { link.href = explorerUrl(snapshot.hubAddress); });
+}
+
+function readStored() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    const parsed = stored && parseLiveDashboard({ onchain: { state: 'available', asOf: stored.asOf, proof: { blockNumber: String(stored.blockNumber), hubAddress: stored.hubAddress }, metrics: { mintedCredentials: stored.values.records, uniqueActiveWallets: stored.values.wallets, passportCredentials: stored.values.passports, lifecycleTransactions: stored.values.transactions } } });
+    return parsed;
+  } catch { return null; }
+}
+
+let newest = readStored();
+const shipped = { asOf: timeEl.dateTime };
+if (newest && Date.parse(newest.asOf) > Date.parse(shipped.asOf)) paint(newest, 'stale');
+
+async function refresh() {
+  try {
+    const response = await fetch('/api/live-dashboard', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    if (!response.ok) throw new Error(`status ${response.status}`);
+    const snapshot = parseLiveDashboard(await response.json());
+    if (!snapshot) throw new Error('unavailable');
+    newest = snapshot;
+    paint(snapshot, 'live');
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch { /* private mode: keep going */ }
+  } catch {
+    // Keep the last good numbers and say how old they are. Never show 0 or a dash.
+    stats.dataset.state = 'stale';
+    badgeText.textContent = 'Updated';
+  }
+}
+
+let timer;
+function schedule() {
+  clearInterval(timer);
+  if (document.visibilityState === 'visible') timer = setInterval(refresh, POLL_MS);
+}
+document.addEventListener('visibilitychange', () => { schedule(); if (document.visibilityState === 'visible') refresh(); });
+refresh();
+schedule();
+
+// ---- Nav state --------------------------------------------------------------------------
+const nav = document.querySelector('.nav');
+const onScroll = () => { nav.dataset.scrolled = String(window.scrollY > 8); };
+onScroll();
+window.addEventListener('scroll', onScroll, { passive: true });
+
+const links = [...document.querySelectorAll('.nav__links a')];
+const sections = links.map((link) => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+const visible = new Map();
+const observer = new IntersectionObserver((entries) => {
+  for (const entry of entries) visible.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+  const current = sections.map((section) => [section.id, visible.get(section.id) || 0]).sort((a, b) => b[1] - a[1])[0];
+  if (!current || current[1] === 0) return;
+  for (const link of links) link.setAttribute('aria-current', String(link.getAttribute('href') === `#${current[0]}`));
+}, { rootMargin: '-72px 0px -40% 0px', threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
+sections.forEach((section) => observer.observe(section));
+
+// ---- Outbound links: shared UTM contract + click counting (production host only) -----------
+const isProduction = ['kyaa.world', 'www.kyaa.world'].includes(location.hostname);
+let anonymousSessionId = null;
+try {
+  anonymousSessionId = sessionStorage.getItem('kyaa-world-outbound-session');
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(anonymousSessionId || '')) anonymousSessionId = crypto.randomUUID();
+  sessionStorage.setItem('kyaa-world-outbound-session', anonymousSessionId);
+} catch { try { anonymousSessionId = crypto.randomUUID(); } catch { anonymousSessionId = null; } }
+
+const tracked = (anchor) => anchor && anchor.dataset.outboundTracking !== 'off' && !anchor.hasAttribute('download') && isTrackedOutboundUrl(anchor.href, location.hostname);
+document.querySelectorAll('a[href]').forEach((anchor) => {
+  if (tracked(anchor)) anchor.href = decorateOutboundUrl(anchor.href, anchor.dataset.outboundPlacement, anchor.dataset.outboundKind);
+});
+
+function trackOutbound(event) {
+  if ((event.type === 'click' && event.button !== 0) || (event.type === 'auxclick' && event.button !== 1)) return;
+  const anchor = event.target.closest('a');
+  if (!isProduction || !anonymousSessionId || !tracked(anchor)) return;
+  try {
+    const payload = outboundClickPayload({ href: anchor.href, placement: anchor.dataset.outboundPlacement, kind: anchor.dataset.outboundKind, anonymousSessionId, now: new Date().toISOString(), id: crypto.randomUUID() });
+    fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit', keepalive: true, body: JSON.stringify(payload) }).catch(() => {});
+  } catch { /* Counting must never block navigation. */ }
+}
+document.addEventListener('click', trackOutbound);
+document.addEventListener('auxclick', trackOutbound);
