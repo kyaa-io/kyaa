@@ -298,7 +298,7 @@ radius-scale: "pill / 16px / 12px / 8px / 50%"
 | `AffinityBadge` | 케미 입구 목록부터 친밀 보상을 포인트 알약과 같은 형태로 표시 | 하트와 친밀 수치, 수령 후에는 받음 표시 | 접근성 이름에 최애와 친밀 수치 포함 |
 | `celebrateSpend` | 포인트 차감 확정 | 차감 뱃지는 1.6~2초, 차감 토스트는 2.5~3초 표시 | 헤더 잔액은 `RollingNumber`로 갱신 |
 | `celebrateReward` · `FanRewardPop` | 포인트·스탬프 지급 연출(서버 확정 뒤 한 번) | `points` `stamps` `anchor` | 화면별 자체 연출 |
-| `EarnBadgeCorner` (`features/dukjil/ui/earn-badge.tsx`) | 포인트를 주는 모든 버튼의 오른쪽 위 노란 코인 배지(20) | `action` 또는 `points` | 같은 버튼 옆 `+NP` 글자 배지 |
+| `EarnBadgeCorner` (`features/dukjil/ui/earn-badge.tsx`) | 포인트를 주는 모든 버튼의 오른쪽 위 노란 코인 배지(20). 팬페이지 홈의 출석·패스포트 줄만 오른쪽 아래 모서리(아래로 12)에 둔다: 위로 나오면 본문·오른쪽 칸 윗선이 어긋나고, 버튼 안 윗선에 두면 글자를 덮는다 | `action` 또는 `points` | 같은 버튼 옆 `+NP` 글자 배지 |
 | `EarnBadge variant="inline"` (`features/dukjil/ui/earn-badge.tsx`) | 줄·카드 안의 받을/받은 포인트: 모서리 배지와 같은 노란 알약(20, 작게 16) | `points`, 세로 목록은 `slot`, 좁은 칸은 `size="sm"` | `+NP`·`N P` 글자, 동전 그림 직접 조합 |
 | `EarnBadge variant="mark"` (`features/dukjil/ui/earn-badge.tsx`) | 탭 이름처럼 모서리 배지가 글자를 덮는 좁은 곳의 보상 표식(팬페이지 덕후인증 탭): 글자 뒤 칸에 동전 12 + 숫자 11/800(단위·`+` 없음, 대표 11/15 '포인트 강조'·11/29 '숫자만'), 단위는 `title`·읽어 주는 이름. 정책 값이 1,000 이상이면 동전이 한 번 커졌다 돌아옴(3초 1회, 바탕 채움 없음, 움직임 줄이기 정지) | `points` | 버튼(모서리 배지를 쓴다) |
 | `EarnBadge variant="inline"` (`features/dukjil/ui/earn-badge.tsx`) | 줄·카드 안의 받을/받은 포인트: 모서리 배지와 같은 노란 알약(20, 작게 16). 동전 옆은 숫자만(`+20`), 단위는 화면 읽기 이름에만(대표 11/29 195363) | `points`, 세로 목록은 `slot`, 좁은 칸은 `size="sm"` | `+NP`·`N P` 글자, 동전 그림 직접 조합 |
