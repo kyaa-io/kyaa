@@ -226,6 +226,29 @@ test('an answer that cannot be complete counts nothing', async () => {
   assert.equal(await loadNewRecords(async () => ({ result: null }), '0xabc', 1, new Map()), null);
 });
 
+test('one block that fills an answer: nothing is added until the figures cover it, then later records count again', async () => {
+  // Invalidations, whose origin cannot be looked up here: a block that is passed over is not looked up either.
+  const full = Array.from({ length: LOG_LIMIT + 200 }, (_, i) => log(hex(i + 100), 9, INVALIDATED, { id: '0xunknown' }));
+  const logs = [log('0x5', 5), ...full, log('0xa', 10)];
+  const { fetchJson, asked } = explorer(logs);
+  const known = new Map();
+  const read = (from, coveredSecond) => loadNewRecords(fetchJson, '0xabc', from, known, coveredSecond * 1000);
+  assert.equal(await read(5, 4), null);
+  assert.equal(await read(5, 8), null, 'figures that end before the block');
+  const found = await read(5, 9);
+  assert.deepEqual(found.records.map((record) => record.hash), ['0x5', '0xa']);
+  assert.equal(found.fromBlock, 10);
+  assert.ok(asked.every((query) => !query.has('topic1')));
+  for (const record of found.records) known.set(record.hash, record);
+  const snapshot = { values: { total: 1300 }, blockTimestamp: new Date(9000).toISOString() };
+  assert.equal(liveTotal(snapshot, [...known.values()]), 1301, 'only the record after the block is added to the figures');
+  logs.push(log('0xb', 11));
+  const next = await read(found.fromBlock, 9);
+  assert.deepEqual(next, { records: [{ hash: '0xb', time: 11000, native: true }], fromBlock: 11 });
+  // The full block is the newest one: the next question starts after it.
+  assert.deepEqual(await loadNewRecords(explorer(full).fetchJson, '0xabc', 9, new Map(), 9000), { records: [], fromBlock: 10 });
+});
+
 test('the total adds only the native transactions written after the last block the figures cover', () => {
   const snapshot = { values: { total: 100 }, blockTimestamp: new Date(2000 * 1000).toISOString() };
   const records = [{ time: 1999000, native: true }, { time: 2000000, native: true }, { time: 2001000, native: true }, { time: 2002000, native: false }];

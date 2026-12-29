@@ -104,7 +104,8 @@ function isNativeEvent(log) {
 
 // Every lifecycle transaction of one hub from `fromBlock` that is not in `known` yet. `fromBlock` in the answer is
 // where to ask next. Null when any part could not be read (rate limit, error), so nothing is half counted.
-export async function loadNewRecords(fetchJson, hubAddress, fromBlock, known) {
+// `coveredTime` is the time of the last block the published figures cover.
+export async function loadNewRecords(fetchJson, hubAddress, fromBlock, known, coveredTime) {
   const found = new Map();
   let from = fromBlock;
   for (;;) {
@@ -118,7 +119,7 @@ export async function loadNewRecords(fetchJson, hubAddress, fromBlock, known) {
       if (!hash || !topics || !Number.isSafeInteger(block) || !time) return null;
       last = Math.max(last, block);
       if (!LIFECYCLE_TOPICS.has(topics[0]) || known.has(hash)) continue;
-      const record = found.get(hash) ?? { hash, time, actionId: topics[1], native: null };
+      const record = found.get(hash) ?? { hash, block, time, actionId: topics[1], native: null };
       if (topics[0] === RECORDED_TOPIC) record.native = isNativeEvent(log);
       found.set(hash, record);
     }
@@ -127,8 +128,12 @@ export async function loadNewRecords(fetchJson, hubAddress, fromBlock, known) {
       break;
     }
     // A full answer may stop inside its last block, so that block is read again. One block that fills an answer on
-    // its own cannot be read whole.
-    if (last === from) return null;
+    // its own cannot be read whole: nothing is added until the published figures cover it, and then it is passed over.
+    if (last === from) {
+      if (!(Number(body.result[0].timeStamp) * 1000 <= coveredTime)) return null;
+      for (const { hash, block } of found.values()) if (block === from) found.delete(hash);
+      last += 1;
+    }
     from = last;
   }
   const records = [];

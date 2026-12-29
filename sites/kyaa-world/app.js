@@ -166,7 +166,7 @@ async function watch(hub, signal) {
     const started = Date.now();
     hub.fromBlock ??= newest.blockNumber + 1;
     try {
-      const found = await loadNewRecords(explorerJson(signal, 8000), hub.address, hub.fromBlock, records);
+      const found = await loadNewRecords(explorerJson(signal, 8000), hub.address, hub.fromBlock, records, Date.parse(newest.blockTimestamp));
       if (found) hub.fromBlock = found.fromBlock;
       if (found?.records.length) {
         for (const record of found.records) records.set(record.hash, record);
