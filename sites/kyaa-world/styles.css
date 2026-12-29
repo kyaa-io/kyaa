@@ -245,7 +245,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .live__dot { width: var(--kwc-dot); height: var(--kwc-dot); border-radius: 50%; background: var(--kw-text-ink-muted); }
 .stats[data-state="live"] .live__dot { background: var(--color-error); }
 .stats__tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); }
-.stat { position: relative; height: 100%; border: var(--kw-border-strong) solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0; min-height: var(--kwc-tile-height); padding: var(--kw-card-pad) var(--space-4); border-radius: var(--radius-card); text-align: center; }
+.stat { position: relative; height: 100%; border: var(--kw-border-strong) solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0; min-height: var(--kwc-tile-height); padding: calc(var(--kw-card-pad) - var(--kw-border-strong)) calc(var(--space-4) - var(--kw-border-strong)); border-radius: var(--radius-card); text-align: center; }
 .stat--pink { background: var(--kw-tint-pink); }
 .stat--lavender { background: var(--kw-tint-lavender); }
 .stat--butter { background: var(--kw-tint-butter); }
