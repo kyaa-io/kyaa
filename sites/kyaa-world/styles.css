@@ -100,6 +100,7 @@
   --kwc-tile-height: 176px;
   --kwc-service-height: 160px;
   --kwc-service-name: 96px;
+  --kwc-service-name-narrow: 84px;
   --kwc-stem: 20px;
   --kwc-drop: 32px;
   --kwc-panel-height: 272px;
@@ -415,9 +416,10 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .hero__text { gap: var(--space-3); }
   .hero__lead { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); }
   .partners--below { display: none; }
-  .partners--media { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .partners--media .partner { width: auto; gap: var(--space-2); padding: var(--space-1) var(--space-3); color: var(--kw-text-ink); font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
+  .partners--media { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  .partners--media .partner { width: auto; gap: var(--space-1); padding: var(--space-1) var(--space-2); color: var(--kw-text-ink); font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
   .partners--media img { width: auto; height: var(--space-3); }
+  .partners--media .partner + .partner img { height: var(--space-2); }
   .hero__copy > .btn { display: none; }
 
   .stats { gap: var(--space-5); }
@@ -476,4 +478,11 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .company { flex: none; }
   .social__list { margin: 0 0 0 var(--kwc-social-bleed); }
   .footer__bottom { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+}
+
+/* Narrower phones: give the one-line service text the room the name column can spare. */
+@media (max-width: 389px) {
+  .service { gap: var(--space-2); }
+  .service__text { gap: var(--space-1); }
+  .service__name { width: auto; min-width: var(--kwc-service-name-narrow); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); }
 }
