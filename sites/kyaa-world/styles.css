@@ -95,6 +95,7 @@
   --kwc-footer-logo-height: 28px;
   --kwc-partner-width: 261px;
   --kwc-hero-lead-max: 640px;
+  --kwc-hero-min: 440px;
   --kwc-wave-lead-max: 760px;
   --kwc-tile-height: 176px;
   --kwc-service-height: 160px;
@@ -403,7 +404,9 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .nav__links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; padding: var(--space-2) var(--kw-page-margin); border-bottom: var(--kw-border-strong) solid var(--kw-border-ink); background: var(--kw-bg-page); }
   .nav__links[data-open="true"] { display: flex; }
 
-  .hero__frame { padding: var(--space-4) var(--space-4) var(--space-6); }
+  /* 100svh is the screen with the browser bars showing: the whole hero stays above the bottom bar. */
+  .hero { padding-bottom: var(--space-2); }
+  .hero__frame { height: clamp(var(--kwc-hero-min), calc(100svh - var(--kw-nav-height) - var(--space-4)), var(--kw-hero-height)); padding: var(--space-4) var(--space-4) var(--space-6); }
   .hero__panel--fan, .hero__panel--pair { display: none; }
   .hero__panel--idol { top: 0; left: 0; width: 100%; height: 100%; }
   .hero__panel img, .hero__video { object-position: center 20%; }
