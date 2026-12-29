@@ -11,4 +11,9 @@ describe('group home stories column',()=>{
   expect(rules.length).toBeGreaterThan(0);
   for(const rule of rules){expect(rule[2]).not.toMatch(/margin-top:\s*auto/);expect(rule[1]).toContain(':not(.emptyStories)');}
  });
+ it('raises the stories title row to 44px only when the side column starts with the attendance and passport buttons',()=>{
+  const rules=[...css.matchAll(/([^{}]*)\.storiesHeader\s*\{[^}]*min-height:\s*var\(--min-target\)/g)];
+  expect(rules).toHaveLength(1);
+  expect(rules[0]![1]).toContain(':has(~ aside > .shortcutRow:first-child)');
+ });
 });
