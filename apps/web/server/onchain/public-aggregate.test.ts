@@ -47,15 +47,16 @@ describe("public chain-only projection", () => {
     expect(result.business).toMatchObject({ uniqueActiveWallets: 1, actionCounts: { 10: 1 }, mintedCredentials: 1, lifecycleTransactions: 3, currentActionTransactions: 1 });
     expect(result.actions.map((a) => a.current)).toEqual([false, true]);
   });
-  it.each([true, false])("excludes the whole QA occurrence even when recipient changes (QA first=%s)", (qaFirst) => {
-    const qa = config.qaWallets[0];
-    const old = action({ recipient: qaFirst ? qa : fan, easRecipient: qaFirst ? qa : fan, status: "INVALIDATED", easRevocationTime: 1n, easIsAttestationValid: false });
-    const next = action({ recipient: qaFirst ? fan : qa, easRecipient: qaFirst ? fan : qa, revision: 2, actionId: hash(9), credentials: [{ ...old.credentials[0], linkOrigin: 1 }] });
-    const result = projectPublicOnchainSnapshot(snapshot([old, next]));
-    expect(result.business).toMatchObject({ uniqueActiveWallets: 0, actionCounts: {}, mintedCredentials: 0, lifecycleTransactions: 0 });
-    expect(result.raw.mintedCredentials).toBe(1);
-    expect(result.excludedQaActions).toBe(1);
-    expect(result.actions.every((a) => a.qa)).toBe(true);
+  it("includes every wallet and its passport in public metrics", () => {
+    const result = projectPublicOnchainSnapshot(snapshot([action({ actionCode: 1, credentials: [
+      { ...action().credentials[0], kind: 0, nftContract: config.assetBindings[2][0] },
+    ] })]));
+    expect(result.excludedQaWallets).toEqual([]);
+    expect(result.excludedQaActions).toBe(0);
+    expect(result.business).toEqual(result.raw);
+    expect(result.business).toMatchObject({ uniqueActiveWallets: 1, passportCredentials: 1, lifecycleTransactions: 1, currentActionTransactions: 1 });
+    expect(result.actions[0].qa).toBe(false);
+    expect(result.transactions[0].qa).toBe(false);
     expect(JSON.stringify(result)).not.toContain("biz@");
   });
   it("shows historical records in raw evidence without inflating native fan metrics", () => {

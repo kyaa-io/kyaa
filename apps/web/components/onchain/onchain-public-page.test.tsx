@@ -26,11 +26,11 @@ const available: PublicOnchainResult = {
     ],
     business: { uniqueActiveWallets: 1, actionCounts: { 10: 0 }, passportCredentials: 0, mintedCredentials: 0, lifecycleTransactions: 1, currentActionTransactions: 0 },
     raw: { uniqueActiveWallets: 1, actionCounts: { 10: 1 }, passportCredentials: 0, mintedCredentials: 0, lifecycleTransactions: 3, currentActionTransactions: 1 },
-    excludedQaWallets: ["0x29b000d7791c671a9556a0c83b985b7487364082"],
+    excludedQaWallets: ["0x0000000000000000000000000000000000000002"],
     excludedQaActions: 1,
     historicalActions: 0,
     actions: [
-      { actionId: "0xaction", occurrenceId: "0xoccurrence", sourceOccurrence: "0xsource", revision: 0, actionCode: 10, wallet: "0x29b000d7791c671a9556a0c83b985b7487364082", creatorId: "creator", campaignId: "campaign", occurredDay: 20709, easUid: "0xeas", txHash: "0xtx", blockNumber: "35954999", hubAddress: "0xba3d8f804a316ef0675083e0ed6a1b5435b7bf0d", environmentId: "0xenvironment", sourceDeployment: "Legacy ActionHub", status: "ACTIVE", current: true, qa: true, origin: "NATIVE", credentials: [] },
+      { actionId: "0xaction", occurrenceId: "0xoccurrence", sourceOccurrence: "0xsource", revision: 0, actionCode: 10, wallet: "0x0000000000000000000000000000000000000002", creatorId: "creator", campaignId: "campaign", occurredDay: 20709, easUid: "0xeas", txHash: "0xtx", blockNumber: "35954999", hubAddress: "0xba3d8f804a316ef0675083e0ed6a1b5435b7bf0d", environmentId: "0xenvironment", sourceDeployment: "Legacy ActionHub", status: "ACTIVE", current: true, qa: true, origin: "NATIVE", credentials: [] },
       { actionId: "0xexpired", occurrenceId: "0xexpired-occurrence", sourceOccurrence: "0xexpired-source", revision: 0, actionCode: 9, wallet: "0x0000000000000000000000000000000000000001", creatorId: "", campaignId: "", occurredDay: 20708, easUid: "0xexpired-eas", txHash: "0xexpired-tx", blockNumber: "35954998", hubAddress: "0xba3d8f804a316ef0675083e0ed6a1b5435b7bf0d", environmentId: "0xenvironment", sourceDeployment: "Legacy ActionHub", status: "ACTIVE", current: false, qa: false, origin: "NATIVE", credentials: [] },
     ],
     transactions: [

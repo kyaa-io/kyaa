@@ -25,7 +25,7 @@ export const onchainConfig = {
     timelock: "0x40eaeb0b73c50da5053502eb3b836a6effe54642",
     operator: "0xeee82f960476c888950c798c444c1fd92cbbfe50",
   },
-  qaWallets: ["0x29b000d7791c671a9556a0c83b985b7487364082"],
+  qaWallets: [] as readonly `0x${string}`[],
 } as const;
 
 export const officialAddresses = [
