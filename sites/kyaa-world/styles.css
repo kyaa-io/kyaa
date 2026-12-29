@@ -252,10 +252,10 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .stat--mint { background: var(--kw-tint-mint); }
 .stat__value { font-size: var(--kw-number-size); line-height: var(--kw-number-leading); font-weight: var(--kw-weight-number); letter-spacing: var(--kw-track-number); }
 .stat__visual { display: block; }
-/* The whole tile opens its explorer page; hover, focus and press look like the Figma state board (ink border, ↗). */
+/* The whole tile opens its explorer page: the ↗ is always there, hover, focus and press add the ink border. */
 .stat:hover, .stat:focus-visible, .stat:active { border-color: var(--kw-border-ink); }
-.stat:hover::after, .stat:focus-visible::after, .stat:active::after { content: "↗"; content: "↗" / ""; position: absolute; top: var(--space-3); right: var(--space-3); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); color: var(--kw-text-ink-muted); }
-.stat__label { font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); }
+.stat::after { content: "↗"; content: "↗" / ""; position: absolute; top: var(--space-3); right: var(--space-3); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); color: var(--kw-text-ink-muted); }
+.stat__label { font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); }
 /* A number that really changed: only its changed digits roll once from the old value to the new one. */
 .roll { display: inline-block; position: relative; clip-path: inset(0); }
 .roll::before { content: attr(data-prev); position: absolute; inset: 0; opacity: 0; animation: roll-out var(--kwc-roll-duration) var(--kwc-roll-ease); }
