@@ -201,7 +201,7 @@ const inFlow = (n) => n.pos !== 'absolute' && n.pos !== 'fixed' && n.pos !== 'st
 const isHead = (n) => n.tag === 'header' || n.role === 'site-header' || !!n.head;
 
 // 화면의 첫 "구역 줄기": main 에서 내려가며 자식이 하나뿐이면 그 자식으로, 세로로 쌓인 자식이 셋 이상인 첫 요소를 줄기로 삼는다.
-// 머리는 바깥 줄기의 한 구역으로는 세지만 그 안으로는 내려가지 않는다.
+// 머리는 바깥 줄기의 한 구역으로는 센다. 머리 안으로 내려가게 되면 이 화면은 줄기 없음으로 끝낸다 — 다른 칸을 대신 고르면 구역 하나의 안쪽(제목→표, 목록→페이지 이동)을 구역 간격으로 잘못 센다.
 export function findSectionStack(nodes) {
   const kids = children(nodes);
   const main = nodes.find((n) => n.tag === 'main') || nodes.find((n) => n.tag === 'body');
@@ -212,9 +212,8 @@ export function findSectionStack(nodes) {
     if (list.length >= 3 && list.every((c, i) => i === 0 || c.y >= list[i - 1].y + list[i - 1].h - 1)) return { container: cur, items: list };
     if (list.length === 0) return null;
     // 한 겹 안으로: 자식이 하나면 그 자식, 여럿이면 자식이 가장 많은 것(본문 칸)
-    const inner = list.filter((c) => !isHead(c));
-    if (inner.length === 0) return null;
-    cur = inner.reduce((best, c) => ((kids.get(c.i) || []).length > (kids.get(best.i) || []).length ? c : best), inner[0]);
+    cur = list.reduce((best, c) => ((kids.get(c.i) || []).length > (kids.get(best.i) || []).length ? c : best), list[0]);
+    if (isHead(cur)) return null;
   }
   return null;
 }

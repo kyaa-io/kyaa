@@ -128,7 +128,7 @@ test('줄기: 모두 같은 간격이면 통과, 격자 밖 같은 간격은 RC2
   assert.ok(findSectionStack(nodes));
 });
 
-// body > main > [머리 > 칸 > 줄 4개(8·4·8px), 본문 > 구역 gaps]. 머리 칸이 자식이 가장 많아 예전에는 줄기로 뽑혔다.
+// body > main > [머리 > 칸 4개 > 줄 4개(8·4·8px), 본문 > 구역 gaps]. 본문 구역이 4개 이하면 머리 칸이 뽑힌다.
 const withHead = (head, gaps = []) => {
   seq = 0;
   const html = node({ tag: 'body', p: -1, h: 2000 });
@@ -150,8 +150,14 @@ test('줄기: 머리(<header>·banner·공용 머리) 안의 줄은 구역으로
   }
 });
 
-test('줄기: 머리를 건너뛰고 머리 밖 구역의 간격 위반은 그대로 잡는다', () => {
-  const nodes = withHead({ tag: 'header' }, [24, 40, 24]);
+test('줄기: 머리 칸이 뽑히는 화면에서 다른 칸을 대신 줄기로 고르지 않는다', () => {
+  const nodes = withHead({ tag: 'header' }, [12, 12]); // 구역 하나의 안쪽(제목→표→설명 12px). 구역 간격이 아니다
+  assert.equal(findSectionStack(nodes), null);
+  assert.deepEqual(lintLayout(nodes, TOKENS, {}).filter((x) => x.rule === 'RC2'), []);
+});
+
+test('줄기: 머리가 있어도 본문 칸이 뽑히면 머리 밖 구역의 간격 위반은 그대로 잡는다', () => {
+  const nodes = withHead({ tag: 'header' }, [24, 40, 24, 24]);
   const rc2 = lintLayout(nodes, TOKENS, {}).filter((x) => x.rule === 'RC2');
   assert.deepEqual(rc2.map((x) => x.value), ['40px']);
 });
