@@ -233,7 +233,10 @@ export function createContentHandlers(deps: ContentDependencies) {
       celebritySlugSchema.parse(slug); celebritySlugSchema.parse(noticeSlug); const p_app_user_id = await owner(request, true);
       const raw = await deps.rpc("read_notice_items", { p_app_user_id, p_slug: slug, p_notice_slug: noticeSlug, p_locale: pageParams(request).p_locale });
       if (raw === null) throw new Error("FAN_WEB_NOT_FOUND");
-      return json(checked(publicItemsSchema, raw));
+      const data = checked(publicItemsSchema, raw);
+      // A tab opened before photos existed parses with a strict schema that rejects the new key, so only a reader that asks gets it.
+      if (one(new URL(request.url), "images") === "1") return json(data);
+      return json({ ...data, items: data.items.map(({ imageUrl: _imageUrl, ...item }) => item) });
     }),
     attachmentPolicy: (request: Request, slug: string) => run(async () => { celebritySlugSchema.parse(slug); return json(checked(postAttachmentPolicySchema,await deps.rpc('read_fan_post_attachment_policy',{p_app_user_id:await owner(request),p_slug:slug}))); }),
     posts: (request: Request, slug: string) => run(async () => {

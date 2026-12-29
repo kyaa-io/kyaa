@@ -14,6 +14,8 @@ export const publicItemSchema = z.object({
   id: z.uuid(), category, brand: z.string().nullable(), name: z.string(), priceBand: z.string().nullable(), linkUrl: httpsUrl.nullable(),
   comment: z.string().nullable(), region: z.string().nullable(), address: z.string().nullable(), hours: z.string().nullable(),
   accessNote: z.string().nullable(), lat: z.number().nullable(), lng: z.number().nullable(), isAd: z.boolean(), sortOrder: z.number().int(),
+  /** Present only when the item has a photo. */
+  imageUrl: httpsUrl.optional(),
 }).strict();
 export type PublicItem = z.infer<typeof publicItemSchema>;
 
@@ -27,22 +29,26 @@ export const publicItemsSchema = z.object({
 export type PublicItems = z.infer<typeof publicItemsSchema>;
 
 export const adminItemSchema = publicItemSchema.extend({
-  isPublic: z.boolean(), creatorConfirmed: z.boolean(), creatorConfirmedNote: z.string().nullable(), updatedAt: instant,
+  isPublic: z.boolean(), creatorConfirmed: z.boolean(), creatorConfirmedNote: z.string().nullable(), updatedAt: instant, imageSourceUrl: httpsUrl.optional(),
 }).strict();
 export type AdminItem = z.infer<typeof adminItemSchema>;
 export const adminItemsSchema = z.object({ items: z.array(adminItemSchema).max(MAX_ITEMS_PER_POST) }).strict();
 
 const optionalText = (max: number) => z.string().trim().max(max).nullish().transform(value => value || null);
+const optionalHttps = z.string().trim().max(500).nullish().transform(value => value || null).pipe(httpsUrl.nullable());
+/** A photo address keeps "not sent" apart from "cleared": an editor opened before photos existed sends neither key, and the save then keeps the stored photo. */
+const photoAddress = z.string().trim().max(500).nullish().transform(value => value === undefined ? undefined : value || null).pipe(httpsUrl.nullable().optional());
 /** What the admin screen sends. A row without an id is new; a row left out of the list is removed. */
 export const adminItemInputSchema = z.object({
   id: z.uuid().optional(), category,
   brand: optionalText(80), name: z.string().trim().min(1).max(120), priceBand: optionalText(40),
-  linkUrl: z.string().trim().max(500).nullish().transform(value => value || null).pipe(httpsUrl.nullable()),
+  linkUrl: optionalHttps, imageUrl: photoAddress, imageSourceUrl: photoAddress,
   comment: optionalText(300), region: optionalText(40), address: optionalText(160), hours: optionalText(120), accessNote: optionalText(160),
   lat: z.number().min(-90).max(90).nullish().transform(value => value ?? null), lng: z.number().min(-180).max(180).nullish().transform(value => value ?? null),
   isPublic: z.boolean(), isAd: z.boolean(), creatorConfirmed: z.boolean(), creatorConfirmedNote: optionalText(200),
 }).strict().superRefine((item, context) => {
   const issue = (path: string, message: string) => context.addIssue({ code: "custom", path: [path], message });
+  if (item.imageUrl && !item.imageSourceUrl) issue("imageSourceUrl", "A photo needs the address it came from");
   if (item.isPublic && !item.creatorConfirmed) issue("isPublic", "A public item needs the creator's confirmation");
   if ((item.lat === null) !== (item.lng === null)) issue("lat", "Latitude and longitude come together");
   if (item.category !== "place" && (item.region || item.address || item.hours || item.accessNote || item.lat !== null)) issue("category", "Place fields belong to a place");

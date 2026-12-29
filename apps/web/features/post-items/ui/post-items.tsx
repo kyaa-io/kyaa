@@ -11,7 +11,7 @@ import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton
 import { FanPressRow } from "@/components/fan-ui/fan-press-row";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
-import { Coffee, MapPin, Shirt, Sparkle, Tag, ArrowUpRight, X } from "@/components/fan-ui/fan-icons";
+import { MapPin, Tag, ArrowUpRight, ChevronLeft, X } from "@/components/fan-ui/fan-icons";
 import { FanIconButton } from "@/components/fan-ui/fan-icon-button";
 import { FanText } from "@/components/fan-ui/fan-text";
 import { MapAppSheet, type MapAppAction, type MapPlace } from "@/components/fan-ui/map-app-sheet";
@@ -19,18 +19,17 @@ import { sourcePlatform } from "@/components/notice/source-cover";
 import { itemCategoryOrder, itemSourceHref, publicItemsSchema, type ItemCategory, type PublicItem, type PublicItems } from "../domain/post-items";
 import { isSamePost } from "../domain/lead-media";
 import type { PostCreator } from "./creator-comment";
-import { ItemDetail } from "./item-detail";
+import { categoryIcon, ItemDetail, ItemRow } from "./item-detail";
 import { PlaceCard } from "./place-card";
 import styles from "./post-items.module.css";
 
-const categoryIcon = { fashion: Shirt, food: Coffee, beauty: Sparkle, place: MapPin } as const;
 const DETAILS_ID = "post-item-details";
 /** Figma v3 nodes of each kind row: "<390 node> <1440 node>" (file s79RelFmx3tDgvQk2vufDu, section 18:721). */
 const groupFigmaNode = { fashion: "18:853 18:1245", food: "18:865 18:1257", beauty: "18:874 18:1266", place: "18:885 18:1277" } as const;
 
 /** The items of one official post, read apart from the post. `info` is null for a post with no public item and for a read that fails: such a post stays as it is. `loading` is true only until the first answer. */
 export function usePostItemsInfo(slug: string, noticeSlug: string, locale: AppLocale): { info: PublicItems | null; loading: boolean } {
-  const resource = useCommunityResource(`/api/celebrities/${slug}/notices/${noticeSlug}/items?locale=${toContentLocale(locale)}`, value => publicItemsSchema.parse(value));
+  const resource = useCommunityResource(`/api/celebrities/${slug}/notices/${noticeSlug}/items?locale=${toContentLocale(locale)}&images=1`, value => publicItemsSchema.parse(value));
   const info = resource.state.status === "ready" && resource.state.data.items.length > 0 ? resource.state.data : null;
   return { info, loading: resource.state.status === "loading" };
 }
@@ -60,16 +59,24 @@ const platformMark = (href: string) => { const platform = sourcePlatform(href); 
 export function PostItemsProvider({ info, loading = false, locale, hasPhoto, creator, placeInRail = false, children }: { info: PublicItems | null; loading?: boolean; locale: AppLocale; hasPhoto: boolean; creator?: PostCreator; /** The details are in the right column: a place opens there (Figma 54:199), not in a sheet. */ placeInRail?: boolean; children: ReactNode }) {
   const [group, setGroup] = useState<ItemCategory | null>(null);
   const [placeIndex, setPlaceIndex] = useState(0);
+  const [itemId, setItemId] = useState<string | null>(null);
+  const [returnTo, setReturnTo] = useState<string | null>(null);
+  const sheetBody = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
   const [map, setMap] = useState<{ place: MapPlace; action: MapAppAction } | null>(null);
   const [coverOriginal, setCoverOriginal] = useState<string | null>(null);
   const cover = useMemo(() => ({ coverOriginal, setCoverOriginal }), [coverOriginal]);
-  const openGroup = useCallback((category: ItemCategory | null) => { setPlaceIndex(0); setGroup(category); }, []);
+  const openGroup = useCallback((category: ItemCategory | null) => { setPlaceIndex(0); setItemId(null); setReturnTo(null); setGroup(category); }, []);
   const t = postItemCopy(locale);
   const groups = info ? byCategory(info.items) : [];
   const openGroupItems = groups.find(entry => entry.category === group)?.items ?? [];
   const shownPlace = Math.min(placeIndex, Math.max(openGroupItems.length - 1, 0));
   const openMap = (place: MapPlace, action: MapAppAction) => { if (!placeInRail) setGroup(null); setMap({ place, action }); };
   const place = group === "place" ? openGroupItems[shownPlace] : undefined, several = openGroupItems.length > 1;
+  const opened = group && group !== "place" ? openGroupItems.find(item => item.id === itemId) : undefined;
+  // The row and the back button replace each other inside one dialog; focus follows.
+  useEffect(() => { if (itemId) back.current?.focus(); }, [itemId]);
+  useEffect(() => { if (returnTo) sheetBody.current?.querySelector<HTMLElement>(`[data-item-id="${returnTo}"]`)?.focus(); }, [returnTo]);
+  const closeItem = () => { setReturnTo(itemId); setItemId(null); };
   const placeTitle = <>{t("place")}{several && <> <FanText role="meta" className={styles.placeCount}>{shownPlace + 1}/{openGroupItems.length}</FanText></>}</>;
   const placeCard = place && <PlaceCard item={place} locale={locale} creator={creator} onOpenMap={openMap}
     pager={several ? { onPrevious: shownPlace > 0 ? () => setPlaceIndex(shownPlace - 1) : undefined, onNext: shownPlace < openGroupItems.length - 1 ? () => setPlaceIndex(shownPlace + 1) : undefined } : undefined} />;
@@ -77,10 +84,14 @@ export function PostItemsProvider({ info, loading = false, locale, hasPhoto, cre
   return <PostItemsContext.Provider value={value}><CoverOriginalContext.Provider value={cover}>
     {children}
     {info && <>
-      <FanSheet open={group !== null && openGroupItems.length > 0 && !(placeInRail && group === "place")} onOpenChange={open => { if (!open) setGroup(null); }} title={group === "place" ? placeTitle : group ? t(group) : ""} closeLabel={t("close")}>
+      <FanSheet open={group !== null && openGroupItems.length > 0 && !(placeInRail && group === "place")} onOpenChange={open => { if (!open) setGroup(null); }} title={group === "place" ? placeTitle : opened && group
+        ? <span className={styles.backTitle}><FanIconButton ref={back} aria-label={t("backToList")} onClick={closeItem}><FanIcon icon={ChevronLeft} size={20} /></FanIconButton>{t(group)}</span>
+        : group ? t(group) : ""} closeLabel={t("close")}>
         {placeCard
           ? <div data-figma-node="18:1044">{placeCard}</div>
-          : <ul className={styles.sheetList}>{openGroupItems.map(item => <li key={item.id} data-row=""><ItemDetail item={item} locale={locale} creator={creator} /></li>)}</ul>}
+          : <div ref={sheetBody}>{opened
+            ? <ItemDetail key={opened.id} item={opened} locale={locale} creator={creator} />
+            : <ul className={styles.sheetList} data-figma-node="17:1001">{openGroupItems.map(item => <li key={item.id} data-row=""><ItemRow item={item} locale={locale} onOpen={() => { setReturnTo(null); setItemId(item.id); }} /></li>)}</ul>}</div>}
       </FanSheet>
       {map && <MapAppSheet open onOpenChange={open => { if (!open) setMap(null); }} place={map.place} action={map.action} locale={locale} />}
     </>}

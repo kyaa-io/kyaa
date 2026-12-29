@@ -1,0 +1,9 @@
+{
+  "changes": [
+    "제품 사진이 추가되기 전에 열어 둔 화면에서도 품목 목록이 사라지지 않게 했어요.",
+    "품목의 광고 표시를 조금 더 크게 바꿨어요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/c/yuna/notices/instagram-d94c9fc577f555fd",
+  "images": ["release-notes/images/2026-12-29-lifestyle-item-card-ad-tag.png"]
+}

@@ -1,0 +1,24 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { FanIcon } from "./fan-icon";
+import { ChevronRight } from "./fan-icons";
+import styles from "./fan-item-row.module.css";
+
+/** A square product photo, or the given icon when there is none or it does not load. The name beside it says what it is. */
+export function FanItemThumb({ src, fallback, size }: Readonly<{ src?: string; fallback: ReactNode; size: 64 | 96 }>) {
+  const [failed, setFailed] = useState(false);
+  const photo = src && !failed;
+  return <span className={styles.thumb} data-size={size} data-item-thumb={photo ? "photo" : "icon"}>
+    {photo ? <img src={src} alt="" width={size} height={size} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <span aria-hidden="true">{fallback}</span>}
+  </span>;
+}
+
+/** A list row for one item (Figma ItemCard compact 17:1002): thumbnail 64, facts, chevron. The whole row is the press area. */
+export function FanItemRow({ thumb, onClick, itemId, children }: Readonly<{ thumb: ReactNode; onClick: () => void; itemId: string; children: ReactNode }>) {
+  return <button type="button" className={styles.row} onClick={onClick} data-item-id={itemId}>
+    {thumb}
+    {children}
+    <span className={styles.chevron} aria-hidden="true"><FanIcon icon={ChevronRight} size={20} /></span>
+  </button>;
+}

@@ -119,6 +119,12 @@ export type NoticeItemsDeps = {
     saveItems(actor: NoticeActor, correlationId: string, celebrityId: string, noticeId: string, items: readonly unknown[]): Promise<unknown>;
   };
 };
+/** An editor opened before photos existed parses with a strict schema that rejects the photo keys, so only an editor that asks (`images=1`) gets them. */
+function itemsFor(request: Request, value: unknown) {
+  const data = adminItemsSchema.parse(value);
+  if (new URL(request.url).searchParams.get("images") === "1") return data;
+  return { items: data.items.map(({ imageUrl: _imageUrl, imageSourceUrl: _imageSourceUrl, ...item }) => item) };
+}
 /** The admin read and replace of one post's item list. Both go through the channel check; a viewer reads only. */
 export function createNoticeItemsHandlers(getDeps: () => NoticeItemsDeps) {
   const run = async (request: Request, context: { params: Promise<{ id: string; noticeId: string }> }, action: (deps: NoticeItemsDeps, session: NoticeSession, ids: { id: string; noticeId: string }, correlationId: string) => Promise<unknown>) => {
@@ -132,11 +138,11 @@ export function createNoticeItemsHandlers(getDeps: () => NoticeItemsDeps) {
   };
   return {
     GET: (request: Request, context: { params: Promise<{ id: string; noticeId: string }> }) =>
-      run(request, context, (deps, session, ids) => deps.repository.listItems(session, ids.id, ids.noticeId).then(value => adminItemsSchema.parse(value))),
+      run(request, context, (deps, session, ids) => deps.repository.listItems(session, ids.id, ids.noticeId).then(value => itemsFor(request, value))),
     PUT: (request: Request, context: { params: Promise<{ id: string; noticeId: string }> }) =>
       run(request, context, async (deps, session, ids, correlationId) => {
         const input = adminItemsInputSchema.parse(await boundedJson(request, 64 * 1024));
-        return adminItemsSchema.parse(await deps.repository.saveItems(session, correlationId, ids.id, ids.noticeId, input.items));
+        return itemsFor(request, await deps.repository.saveItems(session, correlationId, ids.id, ids.noticeId, input.items));
       }),
   };
 }

@@ -59,6 +59,22 @@ begin
   if jsonb_array_length(seen->'items') is distinct from 1 or seen->'items'->0->>'name' is distinct from '재킷' or seen->'items'->0->>'linkUrl' is distinct from 'https://shop.example/a?utm_source=x'
     or seen->'items'->0 ? 'isPublic' or seen->'items'->0 ? 'creatorConfirmedNote' or seen->>'editedByKind' is distinct from 'kyaa' then raise exception 'the fan read is wrong: %', seen; end if;
 
+  -- A photo needs the address it came from; a row without one reads exactly as before.
+  if seen->'items'->0 ? 'imageUrl' then raise exception 'an item without a photo carries the photo key: %', seen; end if;
+  select array_agg((i->>'id')::uuid order by (i->>'sortOrder')::int) into ids from jsonb_array_elements(result->'items') i;
+  begin
+    update public.notice_items set image_url='https://img.example/a.webp' where id=ids[1];
+    failed:=false;
+  exception when check_violation then failed:=true; end;
+  if not failed then raise exception 'a photo without its source was accepted'; end if;
+  update public.notice_items set image_url='https://img.example/a.webp', image_source_url='https://brand.example/a' where id=ids[1];
+  seen:=public.read_notice_items(null,'notice-items','open-post','ko');
+  if seen->'items'->0->>'imageUrl' is distinct from 'https://img.example/a.webp' or seen->'items'->0 ? 'imageSourceUrl' then raise exception 'the fan read of a photo is wrong: %', seen; end if;
+  -- A save from a screen that does not know the photo fields keeps them.
+  result:=public.save_notice_items(actor,allow_id,gen_random_uuid(),creator,pub,jsonb_build_array(jacket||jsonb_build_object('id',ids[1],'creatorConfirmed',true,'isPublic',true),
+    cafe||jsonb_build_object('id',ids[2],'creatorConfirmed',true),lip||jsonb_build_object('id',ids[3],'isAd',true)));
+  if result->'items'->0->>'imageSourceUrl' is distinct from 'https://brand.example/a' then raise exception 'a save without photo fields dropped the photo: %', result; end if;
+
   -- Move the last item to the front and publish the place: the order follows, ids are kept, the removed row is gone.
   select array_agg((i->>'id')::uuid order by (i->>'sortOrder')::int) into ids from jsonb_array_elements(result->'items') i;
   result:=public.save_notice_items(actor,allow_id,gen_random_uuid(),creator,pub,
@@ -74,9 +90,9 @@ begin
   if jsonb_array_length(public.read_notice_items(null,'notice-items','open-post','ko')->'items') <> 0 then raise exception 'an unconfirmed item is still readable'; end if;
   if (select creator_confirmed_at from public.notice_items where id=ids[1]) is not null then raise exception 'the confirmation was kept after un-ticking'; end if;
 
-  -- Audit trail: one revision and one audit line per accepted save (4), with before/after counts; none for the refused ones.
-  if (select count(*) from public.notice_item_revisions where notice_id=pub) <> 4 then raise exception 'revision count is wrong'; end if;
-  if (select count(*) from public.audit_logs where entity_id=pub::text and action='notice.items.saved' and actor_app_user_id=actor and actor_admin_allowlist_id=allow_id) <> 4 then raise exception 'audit count is wrong'; end if;
+  -- Audit trail: one revision and one audit line per accepted save (5), with before/after counts; none for the refused ones.
+  if (select count(*) from public.notice_item_revisions where notice_id=pub) <> 5 then raise exception 'revision count is wrong'; end if;
+  if (select count(*) from public.audit_logs where entity_id=pub::text and action='notice.items.saved' and actor_app_user_id=actor and actor_admin_allowlist_id=allow_id) <> 5 then raise exception 'audit count is wrong'; end if;
   if (select before_after_summary from public.audit_logs where entity_id=pub::text and action='notice.items.saved' order by id desc limit 1) is distinct from '{"before":1,"after":1}'::jsonb then raise exception 'audit summary is wrong'; end if;
   if (select jsonb_array_length(before_items)||'/'||jsonb_array_length(after_items) from public.notice_item_revisions where notice_id=pub order by id limit 1) is distinct from '0/3' then raise exception 'first revision is wrong'; end if;
 
