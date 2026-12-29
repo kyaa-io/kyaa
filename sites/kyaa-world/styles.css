@@ -397,6 +397,9 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 
   .hero__title { font-size: var(--kw-title-size); line-height: var(--kw-title-leading); letter-spacing: var(--kw-track-title); }
   .nav__menu { display: inline-flex; }
+  .nav .btn { position: relative; min-height: var(--space-8); padding: var(--space-1) var(--space-3); }
+  /* The tap area stays 44px. */
+  .nav .btn::after { content: ""; position: absolute; inset: calc(-1 * var(--space-2)) 0; }
   .nav__links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; padding: var(--space-2) var(--kw-page-margin); border-bottom: var(--kw-border-strong) solid var(--kw-border-ink); background: var(--kw-bg-page); }
   .nav__links[data-open="true"] { display: flex; }
 
