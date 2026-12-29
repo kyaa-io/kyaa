@@ -1,0 +1,398 @@
+import { STAT_KEYS, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, MONTHLY_STATS_PATH, FALLBACK_HUB_ADDRESS, LEGACY_HUB_ADDRESS, WATCH_MS, liveTotal, loadNewRecords } from './lib.mjs';
+
+const POLL_MS = 30000;
+const ACTIVITY_MS = 300000;
+const STORAGE_KEY = 'kyaa-world-stats-v3';
+const stats = document.getElementById('stats');
+const badgeText = document.getElementById('stats-badge-text');
+
+// One visit lasts while the tab is visible. Every request behind the numbers belongs to it and ends with it, so a
+// hidden tab asks for nothing and an answer already on its way changes nothing.
+let visit = new AbortController();
+if (document.visibilityState !== 'visible') visit.abort();
+
+// A JSON answer, or null when the server refused. Throws after `ms` or once the visit is over.
+async function requestJson(url, ms, signal, init) {
+  const request = new AbortController();
+  const stop = () => request.abort();
+  const timeout = setTimeout(stop, ms);
+  signal.addEventListener('abort', stop);
+  try {
+    signal.throwIfAborted();
+    const response = await fetch(url, { headers: { Accept: 'application/json' }, ...init, signal: request.signal });
+    const body = response.ok ? await response.json() : null;
+    signal.throwIfAborted();
+    return body;
+  } finally {
+    clearTimeout(timeout);
+    signal.removeEventListener('abort', stop);
+  }
+}
+const explorerJson = (signal, ms) => (url) => requestJson(url, ms, signal, { credentials: 'omit' });
+
+// ---- Live stats -----------------------------------------------------------------------
+// The text changes at once. The roll from the old value waits until the visitor can see the number,
+// plays once, and only for numbers the chain really changed.
+const rollFrom = new Map();
+const seen = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) {
+    target.dataset.seen = String(isIntersecting);
+    if (isIntersecting) roll(target);
+  }
+}, { threshold: 1 });
+stats.querySelectorAll('[data-stat]').forEach((el) => seen.observe(el));
+
+// The visible digits are hidden from assistive tech; the plain text beside them carries the value once.
+function setCount(el, next) {
+  const shown = el.textContent;
+  if (shown === next) return;
+  el.nextElementSibling.textContent = next;
+  if (!rollFrom.has(el)) rollFrom.set(el, shown);
+  el.textContent = next;
+  delete el.dataset.changed;
+  if (el.dataset.seen === 'true') roll(el);
+}
+
+function roll(el) {
+  const previous = rollFrom.get(el);
+  rollFrom.delete(el);
+  const next = el.textContent;
+  if (!previous || previous === next || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.replaceChildren(...changedDigits(previous, next).map(({ char, previous: before, changed }) => {
+    if (!changed) return char;
+    const digit = Object.assign(document.createElement('span'), { className: 'roll' });
+    digit.dataset.prev = before;
+    digit.append(Object.assign(document.createElement('span'), { className: 'roll__now', textContent: char }));
+    return digit;
+  }));
+  el.dataset.changed = 'true';
+  Promise.allSettled(el.getAnimations({ subtree: true }).map((animation) => animation.finished)).then(() => {
+    if (el.textContent !== next) return;
+    el.textContent = next;
+    delete el.dataset.changed;
+  });
+}
+
+// The badge says Live only for an answer received in this visit; otherwise it dates the numbers on screen.
+function markStale() {
+  stats.dataset.state = 'stale';
+  badgeText.textContent = `Updated ${formatStamp(newest.asOf).monthDay}`;
+}
+
+// Transactions seen on the explorer, by hash: those newer than the published figures are added to the total.
+const records = new Map();
+
+function paint(snapshot) {
+  const values = { ...snapshot.values, total: liveTotal(snapshot, [...records.values()]) };
+  for (const key of STAT_KEYS) setCount(stats.querySelector(`[data-stat="${key}"]`), formatCount(values[key]));
+}
+
+function readStored() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    const parsed = stored && parseLiveDashboard({ onchain: { state: 'available', asOf: stored.asOf, proof: { blockNumber: String(stored.blockNumber), hubAddress: stored.hubAddress }, metrics: { lifecycleTransactions: stored.values.total, uniqueActiveWallets: stored.values.wallets, passportCredentials: stored.values.passports } } });
+    return parsed;
+  } catch { return null; }
+}
+
+// `newest` is the freshest snapshot on screen. It starts from the numbers shipped in the HTML.
+let newest = {
+  asOf: stats.dataset.asOf,
+  blockNumber: Number(stats.dataset.block),
+};
+const stored = readStored();
+if (stored && Date.parse(stored.asOf) > Date.parse(newest.asOf)) {
+  newest = stored;
+  paint(stored);
+  markStale();
+}
+
+// Announce later changes only, not the first paint.
+function announceChanges() {
+  stats.querySelectorAll('.stat').forEach((tile) => { tile.setAttribute('aria-live', 'polite'); tile.setAttribute('aria-atomic', 'true'); });
+}
+
+// Daily transactions and weekly wallets, counted from the GIWA explorer. Until a full count arrives the tile keeps
+// its dash (or its last full count).
+let counting = null; // the visit a count is running for
+let countedAt = 0;
+// Records arrived since the last full count. It stays set until a count has taken them in.
+let recountDue = false;
+let recountTimer;
+const RECOUNT_MS = 60000;
+
+async function refreshActivity() {
+  const { signal } = visit;
+  if (counting || signal.aborted) return;
+  counting = visit;
+  countedAt = Date.now();
+  recountDue = false;
+  let activity = null;
+  try {
+    activity = await loadActivity(explorerJson(signal, 15000), FALLBACK_HUB_ADDRESS);
+  } catch { /* Explorer unreachable: keep what is on screen. */ }
+  if (signal.aborted) return;
+  counting = null;
+  if (activity) for (const key of ['daily', 'weekly']) setCount(stats.querySelector(`[data-stat="${key}"]`), formatCount(activity[key]));
+  else {
+    recountDue = true;
+    // A count that never arrived is shown as missing, never as 0 or an endless loading mark.
+    for (const key of ['daily', 'weekly']) {
+      const el = stats.querySelector(`[data-stat="${key}"]`);
+      if (el.textContent !== '…') continue;
+      el.textContent = '—';
+      el.nextElementSibling.textContent = 'Not available';
+    }
+  }
+  recount();
+}
+
+// At most one full count a minute. A count that is not allowed yet is booked, not dropped.
+function recount() {
+  clearTimeout(recountTimer);
+  if (!recountDue || counting || visit.signal.aborted) return;
+  const wait = countedAt + RECOUNT_MS - Date.now();
+  if (wait > 0) recountTimer = setTimeout(recount, wait);
+  else refreshActivity();
+}
+
+// The explorer loops, one for each hub, so a slow answer about the old hub never holds up the current one.
+// A loop has one request out at a time, and a failure changes nothing.
+const hubs = [{ address: FALLBACK_HUB_ADDRESS, every: WATCH_MS }, { address: LEGACY_HUB_ADDRESS, every: POLL_MS }];
+let watching = null; // the visit the loops are running for
+
+async function watch(hub, signal) {
+  while (!signal.aborted) {
+    const started = Date.now();
+    hub.fromBlock ??= newest.blockNumber + 1;
+    try {
+      const found = await loadNewRecords(explorerJson(signal, 8000), hub.address, hub.fromBlock, records, Date.parse(newest.blockTimestamp));
+      if (found) hub.fromBlock = found.fromBlock;
+      if (found?.records.length) {
+        for (const record of found.records) records.set(record.hash, record);
+        paint(newest);
+        recountDue = true;
+        recount();
+      }
+    } catch { /* Explorer unreachable, or the tab was hidden: keep what is on screen. */ }
+    await new Promise((done) => setTimeout(done, Math.max(0, started + hub.every - Date.now())));
+  }
+}
+
+function startWatch() {
+  if (!newest.blockTimestamp || visit.signal.aborted || watching === visit) return;
+  watching = visit;
+  for (const hub of hubs) watch(hub, visit.signal);
+}
+
+async function refresh() {
+  const { signal } = visit;
+  if (signal.aborted) return;
+  let snapshot = null;
+  try {
+    snapshot = parseLiveDashboard(await requestJson('/api/live-dashboard', 15000, signal, { cache: 'no-store' }));
+  } catch { /* Unreachable: handled below, like an answer without figures. */ }
+  if (signal.aborted) return;
+  // No figures, or older ones than on screen (cached or reordered answer): keep the good numbers and say how old
+  // they are. Never show 0 or a dash.
+  if (!snapshot || !isNewerOrSameSnapshot(snapshot, newest)) return markStale();
+  newest = snapshot;
+  paint(snapshot);
+  stats.dataset.state = 'live';
+  badgeText.textContent = 'Live';
+  startWatch();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch { /* private mode: keep going */ }
+}
+
+let timer;
+function schedule() {
+  clearInterval(timer);
+  if (!visit.signal.aborted) timer = setInterval(refresh, POLL_MS);
+}
+document.addEventListener('visibilitychange', () => {
+  visit.abort();
+  if (counting) recountDue = true;
+  counting = null;
+  if (document.visibilityState === 'visible') {
+    visit = new AbortController();
+    refresh();
+    startWatch();
+    recount();
+    refreshMonthly();
+  }
+  schedule();
+});
+Promise.allSettled([refresh(), refreshActivity()]).then(() => setTimeout(announceChanges, 1000));
+schedule();
+setInterval(refreshActivity, ACTIVITY_MS);
+
+// ---- Monthly wallets --------------------------------------------------------------------
+// Counted on the server every hour (stats-job/). The page only reads that file.
+const monthlyEl = stats.querySelector('[data-stat="monthly"]');
+let monthlyFile = null;
+async function refreshMonthly() {
+  const { signal } = visit;
+  if (signal.aborted) return;
+  try {
+    monthlyFile = await requestJson(MONTHLY_STATS_PATH, 6000, signal, { cache: 'no-store' }) ?? monthlyFile;
+  } catch { /* Unreachable: the last file stands until it is three hours old. */ }
+  if (signal.aborted) return;
+  const value = parseMonthlyStats(monthlyFile);
+  const text = value === null ? '—' : formatCount(value);
+  if (value === null) {
+    monthlyEl.textContent = text;
+    monthlyEl.nextElementSibling.textContent = 'Not available';
+  } else setCount(monthlyEl, text);
+}
+refreshMonthly();
+setInterval(refreshMonthly, 5 * 60000);
+
+// ---- Hero video -------------------------------------------------------------------------
+// The posters are the page's picture; the loops are loaded on top unless the visitor asks for less motion.
+const videos = [...document.querySelectorAll('.hero__video')];
+const toggle = document.querySelector('.hero__toggle');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const narrow = matchMedia('(max-width: 1023px)');
+let pausedByVisitor = false;
+
+// The phone frame shows one cut, so the other two are never downloaded there.
+const shown = () => videos.filter((video) => !narrow.matches || video.dataset.clip === 'idol');
+const play = (video) => video.play().catch(() => { /* Autoplay refused: the poster stays. */ });
+
+function paintToggle() {
+  toggle.dataset.paused = String(pausedByVisitor);
+  toggle.setAttribute('aria-label', pausedByVisitor ? 'Play background video' : 'Pause background video');
+}
+
+function applyMotion() {
+  toggle.hidden = reducedMotion.matches;
+  for (const video of videos) {
+    const wanted = !reducedMotion.matches && shown().includes(video);
+    if (!wanted) {
+      video.pause();
+      if (video.firstChild) { video.replaceChildren(); video.dataset.playing = 'false'; video.load(); }
+      continue;
+    }
+    if (!video.firstChild) {
+      video.muted = true;
+      video.replaceChildren(...['webm', 'mp4'].map((type) => Object.assign(document.createElement('source'), { src: `/assets/hero-${video.dataset.clip}.${type}`, type: `video/${type}` })));
+      video.load();
+    }
+    if (!pausedByVisitor) play(video);
+  }
+}
+
+for (const video of videos) video.addEventListener('playing', () => { video.dataset.playing = 'true'; });
+toggle.addEventListener('click', () => {
+  pausedByVisitor = !pausedByVisitor;
+  for (const video of shown()) if (pausedByVisitor) video.pause(); else play(video);
+  paintToggle();
+});
+reducedMotion.addEventListener('change', applyMotion);
+narrow.addEventListener('change', applyMotion);
+// After the first paint, so the loops never compete with the posters.
+if (document.readyState === 'complete') applyMotion(); else window.addEventListener('load', applyMotion, { once: true });
+
+// ---- Ecosystem panels -------------------------------------------------------------------
+// A service opens its panel in place of the two lower layers; the arrows walk the five panels.
+const layers = document.querySelector('.layers');
+const services = [...layers.querySelectorAll('.service')];
+const panels = layers.querySelector('.panels');
+const strip = panels.querySelector('.panels__strip');
+const sheets = [...panels.querySelectorAll('.panel')];
+const panelCount = panels.querySelector('.controls__count');
+let open = -1;
+
+function select(index) {
+  open = index;
+  layers.toggleAttribute('data-open', index >= 0);
+  panels.hidden = index < 0;
+  services.forEach((service, i) => service.setAttribute('aria-expanded', String(i === index)));
+  if (index >= 0) panelCount.textContent = `${index + 1} / ${sheets.length}`;
+}
+
+// The wide frame shows one panel; the phone frame keeps all five in a strip to swipe.
+function show(index) {
+  select(index);
+  sheets.forEach((sheet, i) => { sheet.hidden = index >= 0 && !narrow.matches && i !== index; });
+  if (index >= 0 && narrow.matches) strip.scrollTo({ left: sheets[index].offsetLeft - sheets[0].offsetLeft, behavior: 'instant' });
+}
+
+services.forEach((service, i) => service.addEventListener('click', () => show(open === i ? -1 : i)));
+panels.querySelectorAll('[data-step]').forEach((button) => button.addEventListener('click', () => show((open + Number(button.dataset.step) + sheets.length) % sheets.length)));
+// Where a swipe or a sideways scroll comes to rest decides which service is marked open.
+function settled(scroller, items, apply) {
+  let timer;
+  scroller.addEventListener('scroll', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!scroller.clientWidth) return;
+      const left = scroller.scrollLeft + items[0].offsetLeft;
+      const gaps = items.map((item) => Math.abs(item.offsetLeft - left));
+      apply(gaps.indexOf(Math.min(...gaps)));
+    }, 120);
+  }, { passive: true });
+}
+settled(strip, sheets, (index) => { if (open >= 0 && narrow.matches) select(index); });
+narrow.addEventListener('change', () => show(open));
+show(-1);
+
+// ---- Wave photos ------------------------------------------------------------------------
+const photos = document.querySelector('.card__photo--strip');
+const shots = [...photos.querySelectorAll('.shot')];
+const photoCount = document.querySelector('.card__media .controls__count');
+let photo = 0;
+const mark = (index) => { photo = index; photoCount.textContent = `${index + 1} / ${shots.length}`; };
+document.querySelectorAll('.card__media [data-step]').forEach((button) => button.addEventListener('click', () => {
+  mark((photo + Number(button.dataset.step) + shots.length) % shots.length);
+  photos.scrollTo({ left: shots[photo].offsetLeft - shots[0].offsetLeft, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+}));
+settled(photos, shots, mark);
+
+// ---- Nav --------------------------------------------------------------------------------
+const menuButton = document.querySelector('.nav__menu');
+const menu = document.getElementById('menu');
+function setMenu(isOpen) {
+  menu.dataset.open = String(isOpen);
+  menuButton.setAttribute('aria-expanded', String(isOpen));
+}
+menuButton.addEventListener('click', () => setMenu(menu.dataset.open !== 'true'));
+menu.addEventListener('click', () => setMenu(false));
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && menu.dataset.open === 'true') { setMenu(false); menuButton.focus(); } });
+
+const links = [...document.querySelectorAll('.nav__links a')];
+const sections = links.map((link) => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+const visible = new Map();
+const observer = new IntersectionObserver((entries) => {
+  for (const entry of entries) visible.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+  const current = sections.map((section) => [section.id, visible.get(section.id) || 0]).sort((a, b) => b[1] - a[1])[0];
+  if (!current || current[1] === 0) return;
+  for (const link of links) link.setAttribute('aria-current', String(link.getAttribute('href') === `#${current[0]}`));
+}, { rootMargin: '-72px 0px -40% 0px', threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
+sections.forEach((section) => observer.observe(section));
+
+// ---- Outbound links: shared UTM contract + click counting (production host only) -----------
+const isProduction = ['kyaa.world', 'www.kyaa.world'].includes(location.hostname);
+let anonymousSessionId = null;
+try {
+  anonymousSessionId = sessionStorage.getItem('kyaa-world-outbound-session');
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(anonymousSessionId || '')) anonymousSessionId = crypto.randomUUID();
+  sessionStorage.setItem('kyaa-world-outbound-session', anonymousSessionId);
+} catch { try { anonymousSessionId = crypto.randomUUID(); } catch { anonymousSessionId = null; } }
+
+const tracked = (anchor) => anchor && anchor.dataset.outboundTracking !== 'off' && !anchor.hasAttribute('download') && isTrackedOutboundUrl(anchor.href, location.hostname);
+document.querySelectorAll('a[href]').forEach((anchor) => {
+  if (tracked(anchor)) anchor.href = decorateOutboundUrl(anchor.href, anchor.dataset.outboundPlacement, anchor.dataset.outboundKind);
+});
+
+function trackOutbound(event) {
+  if ((event.type === 'click' && event.button !== 0) || (event.type === 'auxclick' && event.button !== 1)) return;
+  const anchor = event.target.closest('a');
+  if (!isProduction || !anonymousSessionId || !tracked(anchor)) return;
+  try {
+    const payload = outboundClickPayload({ href: anchor.href, placement: anchor.dataset.outboundPlacement, kind: anchor.dataset.outboundKind, anonymousSessionId, now: new Date().toISOString(), id: crypto.randomUUID() });
+    fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit', keepalive: true, body: JSON.stringify(payload) }).catch(() => {});
+  } catch { /* Counting must never block navigation. */ }
+}
+document.addEventListener('click', trackOutbound);
+document.addEventListener('auxclick', trackOutbound);
