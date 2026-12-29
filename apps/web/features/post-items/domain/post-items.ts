@@ -36,11 +36,13 @@ export const adminItemsSchema = z.object({ items: z.array(adminItemSchema).max(M
 
 const optionalText = (max: number) => z.string().trim().max(max).nullish().transform(value => value || null);
 const optionalHttps = z.string().trim().max(500).nullish().transform(value => value || null).pipe(httpsUrl.nullable());
+/** A photo address keeps "not sent" apart from "cleared": an editor opened before photos existed sends neither key, and the save then keeps the stored photo. */
+const photoAddress = z.string().trim().max(500).nullish().transform(value => value === undefined ? undefined : value || null).pipe(httpsUrl.nullable().optional());
 /** What the admin screen sends. A row without an id is new; a row left out of the list is removed. */
 export const adminItemInputSchema = z.object({
   id: z.uuid().optional(), category,
   brand: optionalText(80), name: z.string().trim().min(1).max(120), priceBand: optionalText(40),
-  linkUrl: optionalHttps, imageUrl: optionalHttps, imageSourceUrl: optionalHttps,
+  linkUrl: optionalHttps, imageUrl: photoAddress, imageSourceUrl: photoAddress,
   comment: optionalText(300), region: optionalText(40), address: optionalText(160), hours: optionalText(120), accessNote: optionalText(160),
   lat: z.number().min(-90).max(90).nullish().transform(value => value ?? null), lng: z.number().min(-180).max(180).nullish().transform(value => value ?? null),
   isPublic: z.boolean(), isAd: z.boolean(), creatorConfirmed: z.boolean(), creatorConfirmedNote: optionalText(200),

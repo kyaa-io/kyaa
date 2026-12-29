@@ -45,6 +45,14 @@ describe("admin post items editor", () => {
     expect(headOf(row)).toHaveTextContent(/재킷비공개위로/);
   });
 
+  it("asks for the photo keys on read and on save, and sends a photo back unchanged", async () => {
+    const photo = { imageUrl: "https://images.example/jacket.jpg", imageSourceUrl: "https://shop.example/jacket" };
+    fireEvent.click(await open([{ ...jacket, ...photo }]));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(fetchMock.mock.calls.map(([url]) => new URL(url, "https://admin.test").searchParams.get("images"))).toEqual(["1", "1"]);
+    expect(sent()[0]).toMatchObject(photo);
+  });
+
   it("sends the rows in the order they were moved to", async () => {
     const save = await open([jacket, cafe]);
     fireEvent.click(within(screen.getAllByRole("listitem")[1]).getByRole("button", { name: "위로" }));
