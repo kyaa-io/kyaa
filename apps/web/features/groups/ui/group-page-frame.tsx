@@ -95,7 +95,7 @@ export function GroupPageHead() {
   if (!name || !g.kind || waitingForCreator) return <FanPageHeaderSkeleton stats={stats} tabs={tabs} />;
   // 팬이 신청해 연 크리에이터 페이지(Unverified): kyaa official 표시 대신 '팬이 만든 페이지(비공식)'.
   const unverified = Boolean(g.page?.unverified || g.celebrity?.unverified);
-  // KPEX: no fan count and no verify quiz yet; the header names the page as official instead.
+  // KPEX keeps its official label and has no verification quiz.
   const kpex = isKpexSlug(g.celebrity?.slug);
   const summary = g.celebrity ? <span ref={observeElement} lang={summaryTranslation.showing ? g.locale : undefined}>{summaryTranslation.texts[0]}</span> : g.page?.description;
   return <>{g.kind === "fan" ? <CreatorEntryToast /> : null}<FanPageHeader
@@ -113,12 +113,12 @@ export function GroupPageHead() {
     badge={<GroupArtistBadge locale={g.locale} />}
     verified={g.kind !== "hobby" && Boolean(g.page?.celebrityId ?? g.celebrity) && !unverified && !g.page?.noOfficialMark}
     unofficial={g.kind === "fan" && unverified}
-    links={[...(g.celebrity?.websiteUrl && g.celebrity.roles.includes("brand") ? [{ kind: "website", href: g.celebrity.websiteUrl }] : []), ...(g.celebrity?.socialLinks.map((social) => ({ kind: social.platform, href: social.url })) ?? []), ...(g.page?.externalLinks ?? []).map((room) => ({ kind: room.kind, href: room.url }))]}
+    links={[...(g.celebrity?.websiteUrl && (kpex || g.celebrity.roles.includes("brand")) ? [{ kind: "website", href: g.celebrity.websiteUrl }] : []), ...(g.celebrity?.socialLinks.map((social) => ({ kind: social.platform, href: social.url })) ?? []), ...(g.page?.externalLinks ?? []).map((room) => ({ kind: room.kind, href: room.url }))]}
     grade={g.kind === "fan" && g.celebrity ? g.authenticated ? <CreatorFanGrade slug={g.celebrity.slug} locale={g.locale} resource={g.summary} /> : g.signedInHint && !g.ready ? <CreatorFanGradePlaceholder /> : undefined : undefined}
     // 페이지 좋아요(옛 히어로의 '좋아요 남기기'): 누르면 이 페이지의 좋아요 수가 오르고 홈 크리에이터 랭킹(좋아요 순)에 반영된다.
     utility={g.kind === "fan" && g.celebrity ? <><ReactionAction slug={g.celebrity.slug} locale={g.locale} variant="header" showRewardDialog={g.celebrity.slug !== "gggi"} /><FanPageOperatorLink slug={g.celebrity.slug} locale={g.locale} /></> : undefined}
     menu={g.detail?.membership ? <GroupPageMenu key={g.ownerKey} detail={g.detail} locale={g.locale} refresh={g.refresh} /> : g.reserveMenu ? <span aria-hidden="true" /> : undefined}
-    stats={kpex ? undefined : stats}
+    stats={stats}
     tabs={tabs}
   /></>;
 }

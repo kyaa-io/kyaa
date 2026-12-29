@@ -131,3 +131,16 @@ it('keeps the same head and tab strip nodes when only the tab in the address cha
  expect(screen.getByRole('heading',{level:1,name:'엘리나'})).toBe(h1);
  expect(document.querySelector('nav[data-fan-tabs]')).toBe(nav);
 });
+
+it.each([0, 7])('shows KPEX official links and its real like count (%i) without the verification star', (likeCount) => {
+ const kpex = {...celebrity, slug:'kpex', name:'KPEX 2027', websiteUrl:'https://kpexevents.com/', socialLinks:[
+  {platform:'tiktok',url:'https://www.tiktok.com/@kpexevents'},
+  {platform:'instagram',url:'https://www.instagram.com/kpexevents'},
+ ]};
+ state.data={page:page({slug:'kpex',likeCount}),membership:null};
+ render(<CreatorGroupHeader celebrity={kpex} locale='ko' tab='home'/>);
+ expect(screen.getByTestId('presence').textContent).toBe(String(likeCount));
+ expect(screen.getByRole('link',{name:'website'})).toHaveAttribute('href',kpex.websiteUrl);
+ for(const link of kpex.socialLinks) expect(screen.getByRole('link',{name:link.platform})).toHaveAttribute('href',link.url);
+ expect(screen.queryByRole('link',{name:'팬 인증'})).toBeNull();
+});

@@ -2,7 +2,8 @@
   "kpex-fanpage": [
     "release-notes/2026-12-28-kpex-fanpage.json",
     "release-notes/2026-12-29-kpex-hidden.json",
-    "release-notes/2026-12-29-kpex-lead-form.json"
+    "release-notes/2026-12-29-kpex-lead-form.json",
+    "release-notes/2026-12-30-kpex-header.json"
   ],
   "adsense-display": [
     "release-notes/2026-11-26-adsense-units.json"
