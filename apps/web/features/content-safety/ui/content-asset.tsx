@@ -12,6 +12,17 @@ import { FanSkeleton } from "@/components/fan-ui/fan-skeleton";
 import { FanAction } from "@/components/fan-ui/fan-action";
 import styles from "./content.module.css";
 
+const failedMark = <ImageOff size={24} strokeWidth={1.75} aria-hidden="true" />;
+
+/** 261107-2 9.2: a photo that did not load inside a photo frame. It fills the frame (icon, one line, retry) so arrows and counters never sit on text. */
+export function PhotoFailedFrame({ locale, onRetry }: { locale: AppLocale; onRetry: () => void }) {
+  const copy = contentCopy(locale);
+  return <span className={styles.failedFrame} role="status">
+    {failedMark}
+    <span>{copy.photoFailed}</span><FanAction variant="text" size="sm" onClick={onRetry}>{copy.retry}</FanAction>
+  </span>;
+}
+
 export function ContentAssetImage({ asset, locale, alt, adminPreview = false, href, loading = "eager", anonymousPreview = false, noticeMedia = false, thumbnail = false, operatorChannelId, groupMedia = false, failure = "text", sourceAlt = false, onMissing }: { asset: ContentAsset; locale: AppLocale; alt: string; /** alt 가 크리에이터·외부가 쓴 원문(캡션·제목)이면 켠다. 번역하지 않는 원문임을 표식(data-source-text)으로 남긴다. */ sourceAlt?: boolean; adminPreview?: boolean; href?: string; loading?: "eager" | "lazy"; anonymousPreview?: boolean; noticeMedia?: boolean; thumbnail?: boolean; operatorChannelId?: string; failure?: "text" | "frame" | "icon"; groupMedia?: boolean; /** 사진을 끝내 못 열면 한 번 알린다. 빈 칸·오류 문구 대신 그 칸을 빼려는 목록이 쓴다. */ onMissing?: () => void }) {
   const auth = usePrivy(), session = useByUsSession(), copy = contentCopy(locale);
   const { ready, authenticated, getAccessToken } = auth;
@@ -67,11 +78,8 @@ export function ContentAssetImage({ asset, locale, alt, adminPreview = false, hr
     const image = <img className={styles.photo} src={current.url} alt={alt} data-source-text={sourceAlt ? "" : undefined} width={asset.width} height={asset.height} data-shape={bodyImageShape(asset.width, asset.height)} onError={() => setSnapshot({ key, failed: true })} />;
     return href ? <a href={href}>{image}</a> : image;
   }
-  // 261107-2 9.2: inside a photo frame the failure fills the frame (icon, one line, retry) so arrows and counters never sit on text;
-  // a thumbnail shows the icon alone and names the failure for screen readers.
-  if (current?.failed && failure !== "text") return <span ref={placeholder} className={failure === "icon" ? styles.failedIcon : styles.failedFrame} role="status" aria-label={failure === "icon" ? copy.photoFailed : undefined}>
-    <ImageOff size={24} strokeWidth={1.75} aria-hidden="true" />
-    {failure === "frame" && <><span>{copy.photoFailed}</span><FanAction variant="text" size="sm" onClick={() => setRetry(value => value + 1)}>{copy.retry}</FanAction></>}
-  </span>;
+  // A thumbnail shows the icon alone and names the failure for screen readers.
+  if (current?.failed && failure === "frame") return <PhotoFailedFrame locale={locale} onRetry={() => setRetry(value => value + 1)} />;
+  if (current?.failed && failure === "icon") return <span ref={placeholder} className={styles.failedIcon} role="status" aria-label={copy.photoFailed}>{failedMark}</span>;
   return <span ref={placeholder} className={styles.status} role={current?.failed ? "status" : undefined} aria-busy={current?.failed ? undefined : true} data-content-asset-placeholder={loading === "lazy" || undefined} style={{ "--content-asset-ratio": `${asset.width}/${asset.height}` } as CSSProperties}>{current?.failed ? copy.photoFailed : <FanSkeleton shape="block" width="100%" height="100%" className={styles.mediaLoading} />}{current?.failed && <button type="button" className={styles.button} onClick={() => setRetry(value => value + 1)}>{copy.retry}</button>}</span>;
 }

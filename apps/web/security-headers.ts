@@ -18,7 +18,9 @@ const contentSecurityPolicy = [
   "form-action 'self'",
   "frame-ancestors 'none'",
   // Sign-in is a top-level navigation to the Cognito Hosted UI (PRIVY-EXIT-0005): no auth frame or connection origin.
-  `frame-src ${["https://challenges.cloudflare.com", "https://www.youtube.com", "https://www.youtube-nocookie.com", "https://www.tiktok.com"].join(" ")}`,
+  // instagram.com: an official post's video plays in Instagram's own embed page, opened only by the reader's press (features/post-items/ui/lead-media.tsx).
+  // google.com/maps: the map of a place a creator visited, Google's own embed page (features/post-items/ui/place-map.tsx).
+  `frame-src ${["https://challenges.cloudflare.com", "https://www.youtube.com", "https://www.youtube-nocookie.com", "https://www.tiktok.com", "https://www.instagram.com", "https://www.google.com/maps"].join(" ")}`,
   [
     "connect-src 'self'",
     "https://*.tiktokcdn.com",

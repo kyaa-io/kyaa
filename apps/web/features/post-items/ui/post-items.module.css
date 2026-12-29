@@ -5,12 +5,12 @@
 .frame[data-active] { position: relative; display: block; width: fit-content; max-width: 100%; margin: var(--space-8) 0; }
 .frame[data-active] img { margin: 0; }
 
-.overlay { position: absolute; inset-inline: var(--space-3); bottom: var(--space-3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); pointer-events: none; }
+.overlay { position: absolute; inset-inline: var(--space-3); bottom: var(--space-3); display: flex; align-items: center; gap: var(--space-2); pointer-events: none; }
 .overlay > * { pointer-events: auto; }
-/* 긴 장소 이름은 사진 위에서 한 줄 '…'(Figma 28:1326·30:2039: 390은 170, 1440은 200). 전체 이름은 시트에서 본다. */
-.placePill { max-width: min(170px, 100%); }
+/* 장소 이름은 사진 위 한 줄에서 남는 폭까지 쓰고, 넘칠 때만 '…'(전체 이름은 시트에서 본다). */
+.overlay > :first-child { flex: none; }
+.placePill { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .placeName { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (min-width: 64rem) { .placePill { max-width: min(200px, 100%); } }
 
 .section { display: grid; margin: 0 0 var(--space-6); border-top: 1px solid var(--color-line-subtle); scroll-margin-top: calc(var(--space-16) + var(--space-6)); }
 .section:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
@@ -18,18 +18,43 @@
 .edited { margin-inline-start: auto; text-align: end; }
 .groups { display: grid; margin: 0; padding: 0; list-style: none; }
 .groups li + li { border-top: 1px solid var(--color-line-subtle); }
-.original { padding-top: var(--space-2); border-top: 1px solid var(--color-line-subtle); }
+/* Figma 18:895·18:1287: 선 아래 52 높이 줄, 가운데에 플랫폼 표시·'… 원본 보기'·바깥 화살표. */
+.original { display: flex; min-height: 52px; align-items: center; justify-content: center; border-top: 1px solid var(--color-line-subtle); }
 
 .sheetList { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .sheetList li + li { padding-top: var(--space-4); border-top: 1px solid var(--color-line-subtle); }
 .item { display: grid; justify-items: start; gap: var(--space-1); }
 .item > :global([data-fan-action]), .item > a { justify-self: stretch; margin-top: var(--space-3); }
-.comment { display: grid; gap: var(--space-1); margin-top: var(--space-2); overflow-wrap: anywhere; }
+/* 크리에이터 한마디(Figma 2:41): 연분홍 면 하나, 얼굴 28, 사이 12. */
+.comment { display: flex; align-items: flex-start; gap: var(--space-3); width: 100%; padding: var(--space-3); border-radius: var(--radius-media); background: var(--color-accent-soft); }
+.item > .comment { margin-top: var(--space-2); }
+.commentText { display: grid; flex: 1; min-width: 0; gap: var(--space-1); overflow-wrap: anywhere; }
+.commentBody { margin: 0; color: var(--color-ink); }
+.place { display: grid; gap: var(--space-4); }
+.placeInfo { display: grid; justify-items: start; gap: var(--space-1); }
+.address { color: var(--color-ink); }
+.place > .actions { margin-top: 0; }
+/* 장소 지도(Figma 15:129): 폭 전체 × 168, 반경 16. 지도 전체가 Google 지도로 가는 링크라 안쪽 틀은 누르지 않는다. */
+.map { position: relative; height: 168px; overflow: hidden; border-radius: var(--radius-card); background: var(--color-accent-soft); }
+.mapFrame { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.map .mapLink { position: absolute; inset: 0; border-radius: inherit; background: transparent; }
+.map .mapLink:focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
+.mapFallback { padding-inline: 0; }
 .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); width: 100%; margin-top: var(--space-3); }
 
 /* 장소가 둘 이상이면 시트 제목이 '간 곳 1/2'가 되고 카드 위 오른쪽의 두 버튼으로 넘긴다. */
 .placeHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); width: 100%; }
-.pager { display: inline-flex; }
+/* 버튼은 44, 줄 높이는 20: 버튼은 위아래로 12씩 넘친다(장소가 하나일 때와 이름 위치가 같다). */
+.pager { display: inline-flex; height: var(--space-5); align-items: center; }
+.placeCount { margin-inline-start: var(--space-1); }
+
+/* 1440: 오른쪽 열의 카드가 장소 카드로 바뀐다(Figma 54:251). X 는 '상세 정보'로 돌아간다. */
+.panelHost { min-width: 0; }
+.panelHost:focus-visible { border-radius: var(--radius-card); outline: 3px solid var(--color-ink); outline-offset: 3px; }
+.panel { display: grid; }
+.panelHead { display: flex; height: var(--space-8); align-items: center; justify-content: space-between; gap: var(--space-3); }
+/* 원본 보기의 플랫폼 표시는 시안처럼 글자와 같은 검정(18:887). */
+.mark { filter: brightness(0); }
 
 /* 1440: 오른쪽 열 위의 '상세 정보' 카드(Figma 30:1619). 카드 외곽은 FanSurface(반경 16·선 1·그림자 0)가 그리고, 아래 '최근 공지'와 32 떨어진다. */
 .railCard { display: grid; margin: 0; scroll-margin-top: calc(var(--space-16) + var(--space-6)); }
@@ -42,3 +67,35 @@
 .skeletonRow { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space-3); min-height: 76px; padding: var(--space-4) 0; }
 .skeletonRow + .skeletonRow { border-top: 1px solid var(--color-line-subtle); }
 .skeletonText { display: grid; align-content: start; gap: var(--space-2); }
+
+/* 공식 게시물의 첫 사진·영상 표지 칸(Figma s79RelFmx3tDgvQk2vufDu 18:726 390×520 · 18:1188 560×747, 반경 16).
+   3:4보다 긴 세로 그림(영상 표지 9:16)은 3:4 틀에 통째로 두고 남는 옆면은 그 그림의 흐린 색(MediaFill, image-framing R5). 그보다 넓은 그림은 제 비율 그대로라 빈 면이 없다. */
+.lead { position: relative; min-width: 0; margin: 0; }
+.leadFrame { display: block; width: 100%; aspect-ratio: var(--lead-ratio, 3 / 4); border-radius: var(--radius-card); background: var(--color-accent-soft); }
+.leadFrame > img:not([data-media-backdrop]), .leadFrame > :not(img, a, button, iframe, [role="status"], [data-lead-trouble]) { display: block; width: 100%; height: 100%; margin: 0; }
+.leadFrame img:not([data-media-backdrop]) { width: 100%; height: 100%; margin: 0; object-fit: contain; border-radius: 0; }
+/* 못 불러온 그림: 공지 사진과 같은 실패 틀(PhotoFailedFrame). 큰 빈 칸이 글을 밀어내지 않게 16:9 로 낮추고, 다시 시도는 44. */
+.leadFrame:has(> [role="status"]) { aspect-ratio: 16 / 9; }
+.leadFrame > [role="status"] { background: var(--color-accent-soft); }
+.leadFrame > [role="status"] button { min-height: var(--min-target); }
+.leadPlayer { display: block; width: 100%; height: 100%; border: 0; }
+.lead .leadPlayer:focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
+
+/* 영상 표지 전체가 재생(틱톡은 이 자리, 인스타그램은 원본 새 창) 한 곳이다. 가운데 원은 단골 숏폼 표지와 같은 44 원. */
+.leadPlay, .leadPlay:is(a, button) { position: absolute; inset: 0; display: grid; width: auto; height: auto; min-height: 0; padding: 0; place-items: center; border: 0; border-radius: 0; background: transparent; color: var(--color-surface); }
+.leadPlayMark { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; background: var(--color-shortform-play); }
+/* 사진 위 포커스: 검은 선 안쪽에 흰 선을 겹쳐 어두운 사진·밝은 사진 모두에서 보인다. */
+.lead .leadPlay:focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
+.leadPlay:focus-visible::before { position: absolute; inset: var(--space-1); border: 3px solid var(--color-surface); content: ""; }
+
+/* 플레이어가 열리지 않으면 표지로 돌아와 아래쪽에 다시 시도·원본 보기를 둔다. */
+.leadTrouble { position: absolute; inset-inline: var(--space-3); bottom: var(--space-3); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+
+/* 알약은 재생 면 위에 놓여 따로 눌린다. */
+.lead > [data-post-items-overlay] { z-index: 1; }
+
+@media (max-width: 47.99rem) {
+  /* 390: 사진은 화면 끝에서 끝까지(Figma 18:726), 모서리 없음. */
+  .lead { margin-inline: var(--fan-shell-bleed); }
+  .leadFrame { border-radius: 0; }
+}

@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "공식 게시물에서 상세 정보가 뜬 뒤에도 영상 표지와 재생 버튼이 남아 있어요.",
+    "‘간 곳’을 누르면 장소 카드에서 구글 지도를 볼 수 있어요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/c/changha/notices/instagram-f08f226dee980dfd",
+  "images": [
+    "release-notes/images/2026-12-29-lifestyle-post-prod-390.png",
+    "release-notes/images/2026-12-29-lifestyle-post-prod-1440.png"
+  ]
+}
