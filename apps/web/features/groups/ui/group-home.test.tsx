@@ -23,7 +23,7 @@ import {GroupHome,GroupSideRail} from './group-home';
 
 const activeToday={kstDate:'2026-11-07',policyActive:true,totalPoints:22,hasPassport:null,attendance:null,actions:{post:{count:1,points:20,remaining:2,stamped:true}}};
 beforeEach(()=>{resetDukjilCatalogCache();h.auth=false;h.ready=true;h.member=false;h.compact=false;h.activeTab='members';h.today=activeToday;h.urls=[];h.events=[];});
-afterEach(cleanup);
+afterEach(()=>{cleanup();vi.useRealTimers();});
 const home=()=>render(<GroupHome locale='ko' pageId={pageId}/>);
 const missions=(root:HTMLElement)=>[...root.querySelectorAll('[data-mission]')].map(row=>row.getAttribute('data-mission'));
 
@@ -90,7 +90,9 @@ it('opens the attendance dialog from the check-in row',async()=>{
 });
 
 it('shows the group events of the month in the mini calendar with their detail links',async()=>{
- const month=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit'}).format(new Date());
+ // Only the date is fixed: an event earlier than today is not listed, so the real date would fail this at the end of a month.
+ vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date('2026-12-10T03:00:00.000Z'));
+ const month='2026-12';
  h.events=[{id:'e9200000-0000-4000-8000-000000000009',title:'한강 달리기',description:'',imageUrl:null,startsAt:`${month}-28T11:00:00.000Z`,endsAt:`${month}-28T12:00:00.000Z`,opensAt:`${month}-01T00:00:00.000Z`,closesAt:`${month}-28T10:00:00.000Z`,location:'',capacity:null,requiresApproval:false,state:'published',revision:1,official:true,entryStatus:'none',ticketAvailable:false,approvalStatus:'approved'}];
  home();
  const event=await screen.findByRole('link',{name:/한강 달리기/});
