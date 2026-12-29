@@ -45,8 +45,6 @@ export function parseLiveDashboard(body) {
   return { values, blockNumber, blockTimestamp, asOf, hubAddress };
 }
 
-// The same internal test wallet the kyaa.io dashboard leaves out (apps/web/server/onchain/public-config.ts).
-const QA_WALLETS = new Set(['0x29b000d7791c671a9556a0c83b985b7487364082']);
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const ACTIVITY_PAGE_LIMIT = 30;
 
@@ -55,27 +53,64 @@ export function explorerActivityUrl(hubAddress, next) {
   return `${EXPLORER_BASE}/api/v2/addresses/${hubAddress}/transactions?${query}`;
 }
 
-// New ActionHub records only: the answer is a few bytes until a record arrives, so it can be read every two seconds.
-export const WATCH_MS = 2000;
-export function newRecordsUrl(hubAddress, startBlock) {
-  const query = new URLSearchParams({ module: 'account', action: 'txlist', address: hubAddress, startblock: startBlock, sort: 'asc', page: 1, offset: 200 });
+// The older hub takes no new records, only corrections of its own, so the page asks it far less often.
+export const LEGACY_HUB_ADDRESS = '0xba3d8f804a316ef0675083e0ed6a1b5435b7bf0d';
+
+// Only transactions from a block on: the answer is a few bytes until one arrives, so it can be read every two seconds.
+// 1.8 s from one request to the next, so a number is never older than two seconds.
+export const WATCH_MS = 1800;
+export const RECORD_PAGE_SIZE = 200;
+const RECORD_PAGE_LIMIT = 20;
+export function newRecordsUrl(hubAddress, startBlock, page = 1) {
+  const query = new URLSearchParams({ module: 'account', action: 'txlist', address: hubAddress, startblock: startBlock, sort: 'asc', page, offset: RECORD_PAGE_SIZE });
   return `${EXPLORER_BASE}/api?${query}`;
 }
 
-// The ActionHub record method. The wallet is the sixth word of its request tuple.
-const RECORD_METHOD = '0x7a3256ac';
+// ActionHub calls, by selector. The dashboard total counts every transaction that wrote, corrected or
+// invalidated a native record (apps/web/server/onchain/public-aggregate.ts); imported history is left out.
+const NEW_RECORD = new Set(['0x2b15daac', '0x7a3256ac']); // recordOnly, recordAndIssue
+const CHANGE = new Set(['0x197c7a41', '0x05affe4c']); // invalidate, correct: the first argument is the record they change
+const RECORDED_TOPIC = '0x751652e30d86f3fe81465f3ce8c78a239c78668ed67194a53ec733e2a4227961';
 
-// Successful records of that answer, without the QA wallet. Null when the answer is not a list (rate limit, error).
-export function parseNewRecords(body) {
-  if (!body || !Array.isArray(body.result)) return null;
-  return body.result.flatMap((transaction) => {
-    const { hash, input = '', isError } = transaction;
-    const block = Number(transaction.blockNumber);
-    const time = Number(transaction.timeStamp) * 1000;
-    if (!hash || isError !== '0' || !input.startsWith(RECORD_METHOD) || !Number.isSafeInteger(block) || !time) return [];
-    const wallet = `0x${input.slice(10 + 5 * 64 + 24, 10 + 6 * 64)}`.toLowerCase();
-    return QA_WALLETS.has(wallet) ? [] : [{ hash, block, time }];
-  });
+// Whether a record was native, from the event written when it was recorded. A correction keeps that origin.
+export function recordOriginUrl(hubAddress, actionId) {
+  const query = new URLSearchParams({ module: 'logs', action: 'getLogs', address: hubAddress, fromBlock: 0, toBlock: 'latest', topic0: RECORDED_TOPIC, topic1: actionId, topic0_1_opr: 'and' });
+  return `${EXPLORER_BASE}/api?${query}`;
+}
+
+async function isNativeRecord(fetchJson, hubAddress, actionId) {
+  const body = await fetchJson(recordOriginUrl(hubAddress, actionId));
+  const data = body?.result?.[0]?.data;
+  // The ninth word of the event data is the origin: 0 native, 1 imported history.
+  return typeof data === 'string' && data.length >= 2 + 9 * 64 ? Number(`0x${data.slice(2 + 8 * 64, 2 + 9 * 64)}`) === 0 : null;
+}
+
+// Every transaction of one hub from `fromBlock`, all pages, that is not in `known` yet. `fromBlock` in the answer is
+// where to ask next. Null when any part could not be read (rate limit, error), so nothing is half counted.
+export async function loadNewRecords(fetchJson, hubAddress, fromBlock, known) {
+  const records = [];
+  let last = fromBlock;
+  for (let page = 1; page <= RECORD_PAGE_LIMIT; page += 1) {
+    const body = await fetchJson(newRecordsUrl(hubAddress, fromBlock, page));
+    if (!body || !Array.isArray(body.result)) return null;
+    for (const transaction of body.result) {
+      const { hash, input = '', isError } = transaction;
+      const block = Number(transaction.blockNumber);
+      const time = Number(transaction.timeStamp) * 1000;
+      if (!hash || !Number.isSafeInteger(block) || !time) continue;
+      last = Math.max(last, block);
+      if (isError !== '0' || known.has(hash)) continue;
+      const method = input.slice(0, 10);
+      if (NEW_RECORD.has(method)) records.push({ hash, block, time });
+      else if (CHANGE.has(method)) {
+        const native = await isNativeRecord(fetchJson, hubAddress, `0x${input.slice(10, 74)}`);
+        if (native === null) return null;
+        if (native) records.push({ hash, block, time });
+      }
+    }
+    if (body.result.length < RECORD_PAGE_SIZE) break;
+  }
+  return { records, fromBlock: last };
 }
 
 // The published total plus the records written after the last block it covers. Nothing is estimated.
@@ -103,9 +138,7 @@ async function walkRecords(fetchPage, hubAddress, now, days, pageLimit, visit) {
       if (Number.isNaN(age)) return false;
       if (age > days * DAY_MS) return true;
       if (transaction.status !== 'ok') continue;
-      const wallet = recipientOf(transaction);
-      if (wallet && QA_WALLETS.has(wallet)) continue;
-      visit(wallet, age);
+      visit(recipientOf(transaction), age);
     }
     if (!body.next_page_params) return true;
     next = body.next_page_params;

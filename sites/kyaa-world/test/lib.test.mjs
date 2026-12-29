@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, countMonthlyWallets, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, EXPLORER_BASE, FALLBACK_HUB_ADDRESS, parseNewRecords, liveTotal, newRecordsUrl } from '../lib.mjs';
+import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, countMonthlyWallets, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, EXPLORER_BASE, FALLBACK_HUB_ADDRESS, loadNewRecords, RECORD_PAGE_SIZE, liveTotal, newRecordsUrl } from '../lib.mjs';
 
 const live = {
   onchain: {
@@ -121,14 +121,14 @@ const tx = (hoursAgo, wallet, status = 'ok') => ({ timestamp: new Date(Date.pars
 const wallet = (digit) => `0x${digit.repeat(40)}`;
 const NOW = Date.parse('2026-12-28T00:00:00Z');
 
-test('loadActivity counts 24 h transactions and distinct 7 day wallets over pages, leaving out QA and failures', async () => {
+test('loadActivity counts 24 h transactions and distinct 7 day wallets over pages, every wallet, leaving out failures', async () => {
   const pages = [
     { items: [tx(1, wallet('a')), tx(2, wallet('a')), tx(3, wallet('b'), 'error'), tx(4, '0x29b000d7791c671a9556a0c83b985b7487364082')], next_page_params: { block_number: 2 } },
     { items: [tx(30, wallet('c')), tx(200, wallet('d'))], next_page_params: { block_number: 1 } },
   ];
   const asked = [];
   const result = await loadActivity(async (url) => { asked.push(url); return pages[asked.length - 1]; }, wallet('f'), NOW);
-  assert.deepEqual(result, { daily: 2, weekly: 2 });
+  assert.deepEqual(result, { daily: 3, weekly: 3 });
   assert.equal(asked.length, 2);
   assert.match(asked[1], /filter=to&block_number=2$/);
 });
@@ -155,27 +155,45 @@ test('each of the six stat tiles is one new-tab link to its explorer page', () =
     wallets: `${hub}?tab=logs`,
     weekly: `${hub}?tab=logs`,
     monthly: `${hub}?tab=logs`,
-    passports: `${EXPLORER_BASE}/token/0xb6c5f48d770a732deb374226eda1e5be209b7ed4?tab=inventory`,
+    passports: `${hub}?tab=logs`,
   };
   const tiles = [...page.matchAll(/<li><a class="stat [^"]*" href="([^"]+)" target="_blank" rel="noopener noreferrer"[^>]*>.*?data-stat="(\w+)"/g)];
   assert.deepEqual(Object.fromEntries(tiles.map(([, href, key]) => [key, href])), expected);
 });
 
-const record = (hash, seconds, wallet = 'a'.repeat(40), extra = {}) => ({
-  hash, blockNumber: '45200000', timeStamp: String(seconds), isError: '0',
-  input: `0x7a3256ac${'0'.repeat(64 * 5)}${'0'.repeat(24)}${wallet}`, ...extra,
+const record = (hash, seconds, extra = {}) => ({
+  hash, blockNumber: String(45200000 + seconds), timeStamp: String(seconds), isError: '0', input: `0x7a3256ac${'0'.repeat(64 * 12)}`, ...extra,
+});
+const recordedEvent = (origin) => ({ result: [{ data: `0x${'0'.repeat(64 * 8)}${String(origin).padStart(64, '0')}${'0'.repeat(64)}` }] });
+
+test('new records: every successful record, correction and invalidation of a native record, as the dashboard counts them', async () => {
+  const native = '1'.repeat(64);
+  const imported = '2'.repeat(64);
+  const rows = [
+    record('0x1', 1),
+    record('0x2', 2, { input: `0x2b15daac${'0'.repeat(64 * 12)}` }), // recordOnly
+    record('0x3', 3, { isError: '1' }),
+    record('0x4', 4, { input: `0x742688de${native}` }), // imported history
+    record('0x5', 5, { input: `0x197c7a41${native}${'0'.repeat(64)}` }), // invalidate a native record
+    record('0x6', 6, { input: `0x05affe4c${imported}` }), // correct an imported record
+    record('0x7', 7, { input: '0x12345678' }),
+  ];
+  const fetchJson = async (url) => url.includes('getLogs') ? recordedEvent(url.includes(imported) ? 1 : 0) : { result: rows };
+  const found = await loadNewRecords(fetchJson, '0xabc', 45200000, new Map());
+  assert.deepEqual(found.records.map(({ hash }) => hash), ['0x1', '0x2', '0x5']);
+  assert.equal(found.fromBlock, 45200007, 'the cursor passes transactions that do not count');
+  assert.deepEqual((await loadNewRecords(fetchJson, '0xabc', 45200000, new Map([['0x1', 1], ['0x5', 1]]))).records.map(({ hash }) => hash), ['0x2']);
 });
 
-test('new records: only successful ActionHub records of real wallets count, and an error answer is not a list', () => {
-  const found = parseNewRecords({ result: [
-    record('0x1', 2000),
-    record('0x2', 2001, '29b000d7791c671a9556a0c83b985b7487364082'),
-    record('0x3', 2002, 'b'.repeat(40), { isError: '1' }),
-    record('0x4', 2003, 'c'.repeat(40), { input: '0x12345678' }),
-  ] });
-  assert.deepEqual(found.map(({ hash }) => hash), ['0x1']);
-  assert.deepEqual(parseNewRecords({ message: 'No transactions found', result: [] }), []);
-  assert.equal(parseNewRecords({ message: 'Too many requests', result: null }), null);
+test('new records are read to the last page, even when one block fills a page, and a failed part counts nothing', async () => {
+  const full = Array.from({ length: RECORD_PAGE_SIZE }, (_, i) => record(`0xa${i}`, 1));
+  const asked = [];
+  const found = await loadNewRecords(async (url) => { asked.push(url); return { result: asked.length === 1 ? full : [record('0xb', 1)] }; }, '0xabc', 7, new Map());
+  assert.equal(found.records.length, RECORD_PAGE_SIZE + 1);
+  assert.match(asked[1], /startblock=7&sort=asc&page=2&/);
+  assert.equal(await loadNewRecords(async (url) => url.includes('page=2') ? { result: null } : { result: full }, '0xabc', 7, new Map()), null);
+  assert.equal(await loadNewRecords(async (url) => url.includes('getLogs') ? { result: null } : { result: [record('0x5', 5, { input: `0x197c7a41${'1'.repeat(64)}` })] }, '0xabc', 7, new Map()), null);
+  assert.deepEqual(await loadNewRecords(async () => ({ message: 'No transactions found', result: [] }), '0xabc', 7, new Map()), { records: [], fromBlock: 7 });
 });
 
 test('the total adds only the records written after the last block the figures cover', () => {
@@ -183,5 +201,5 @@ test('the total adds only the records written after the last block the figures c
   const records = [{ time: 1999000 }, { time: 2000000 }, { time: 2001000 }];
   assert.equal(liveTotal(snapshot, records), 101);
   assert.equal(liveTotal({ values: { total: 100 }, blockTimestamp: null }, records), 100);
-  assert.match(newRecordsUrl('0xabc', 7), /action=txlist&address=0xabc&startblock=7&/);
+  assert.match(newRecordsUrl('0xabc', 7), /action=txlist&address=0xabc&startblock=7&sort=asc&page=1&offset=200$/);
 });
