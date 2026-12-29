@@ -1,7 +1,8 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
+import { act } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PublicItem, PublicItems } from "../domain/post-items";
 import { PostItemsImageFrame, PostItemsProvider, PostItemsSection } from "./post-items";
 
@@ -30,7 +31,7 @@ describe("post items on a post", () => {
     expect(within(overlay).getByRole("button", { name: "아이템 3" })).toBeInTheDocument();
     expect(within(overlay).getByRole("button", { name: "카페 엘리나 · 성수동" })).toBeInTheDocument();
     const rows = [...container.querySelectorAll("[data-post-items] li[data-row]")].map(row => row.textContent);
-    expect(rows).toEqual(["입은 것브랜드명 A 벨티드 재킷", "뷰티립 밤", "간 곳카페 엘리나\n성수동"]);
+    expect(rows).toEqual(["입은 것브랜드명 A 벨티드 재킷", "뷰티립 밤", "간 곳카페 엘리나성수동"]);
   });
   it("names who edited and when, and offers the original post", () => {
     draw(info([jacket]));
@@ -127,6 +128,61 @@ describe("post items on a post", () => {
   it("names every place in the 간 곳 row when there are several, without a region mixed in", () => {
     const { container } = draw(info([cafe, bakery]));
     const row = [...container.querySelectorAll("[data-post-items] li[data-row]")].map(item => item.textContent);
-    expect(row).toEqual(["간 곳카페 엘리나, 성수 베이커리"]);
+    expect(row).toEqual(["간 곳카페 엘리나성수 베이커리"]);
+  });
+  it("reads two items on a line each and counts the rest", () => {
+    const { container } = draw(info([cafe, bakery, { ...cafe, id: "00000000-0000-4000-8000-000000000005", name: "서울숲" }, { ...cafe, id: "00000000-0000-4000-8000-000000000006", name: "한강" }]));
+    expect(container.querySelector('[data-category="place"]')?.textContent).toBe("간 곳카페 엘리나성수 베이커리 외 2");
+  });
+  it("draws the Google map of the place in its card, in the reader's language, as one link to Google Maps whose address is left alone", () => {
+    draw(info([{ ...cafe, address: null, lat: null, lng: null }]), "en");
+    fireEvent.click(screen.getByRole("button", { name: "카페 엘리나 · 성수동" }));
+    const map = document.querySelector("[data-place-map]") as HTMLElement;
+    expect(map.querySelector("iframe")).toHaveAttribute("src", `https://www.google.com/maps?q=${encodeURIComponent("카페 엘리나 성수동")}&hl=en&output=embed`);
+    const link = within(map).getByRole("link", { name: "View on Google Maps, 카페 엘리나" });
+    expect(link).toHaveAttribute("href", `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("카페 엘리나 성수동")}`);
+    expect(link.closest("[data-outbound-tracking]")).toHaveAttribute("data-outbound-tracking", "off");
+  });
+  it("takes a map that did not open away and leaves the name, the address and a text link to Google Maps", () => {
+    vi.useFakeTimers();
+    try {
+      draw(info([cafe]));
+      fireEvent.click(screen.getByRole("button", { name: "카페 엘리나 · 성수동" }));
+      expect(screen.queryByRole("link", { name: /^Google 지도에서 보기$/ })).toBeNull();
+      fireEvent.load(document.querySelector("iframe")!);
+      act(() => { vi.advanceTimersByTime(5000); });
+      expect(document.querySelector("iframe")).toBeNull();
+      expect(screen.getByText("서울 성동구 성수이로 1")).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /Google 지도에서 보기/ })).toHaveAttribute("href", expect.stringContaining("https://www.google.com/maps/search/"));
+    } finally { vi.useRealTimers(); }
+  });
+  it("keeps the map once Google's own page has opened its inner frame", () => {
+    vi.useFakeTimers();
+    try {
+      draw(info([cafe]));
+      fireEvent.click(screen.getByRole("button", { name: "카페 엘리나 · 성수동" }));
+      Object.defineProperty(document.querySelector("iframe")!, "contentWindow", { value: { length: 1 } });
+      act(() => { vi.advanceTimersByTime(20000); });
+      expect(document.querySelector('[data-place-map="ready"]')).not.toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+  it("opens a place inside the right column instead of a sheet, and closes back to the list", async () => {
+    const { container } = render(<PostItemsProvider info={info([jacket, cafe, bakery])} locale="ko" hasPhoto placeInRail><PostItemsSection sourceHref={null} placement="rail" /></PostItemsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /간 곳/ }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const panel = screen.getByRole("region", { name: "간 곳 1/2" });
+    expect(panel).toHaveFocus();
+    fireEvent.click(within(panel).getByRole("button", { name: "다음 장소" }));
+    expect(screen.getByRole("region", { name: "간 곳 2/2" })).toHaveTextContent("성수 베이커리");
+    fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+    expect(container.querySelector("[data-place-panel]")).toBeNull();
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: /간 곳/ })).toHaveFocus());
+    fireEvent.click(screen.getByRole("button", { name: /입은 것/ }));
+    expect(screen.getByRole("dialog", { name: "입은 것" })).toBeInTheDocument();
+  });
+  it("names the creator over the note when the page knows whose post it is", () => {
+    render(<PostItemsProvider info={info([jacket])} locale="ko" hasPhoto creator={{ slug: "elina", name: "엘리나", image: "/e.webp" }}><PostItemsSection sourceHref={null} /></PostItemsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /입은 것/ }));
+    expect(screen.getByText("엘리나의 한마디")).toBeInTheDocument();
   });
 });

@@ -3,5 +3,9 @@
 .icon { display: grid; width: 20px; height: 20px; place-items: center; color: var(--color-accent-ink); }
 .text { display: grid; min-width: 0; gap: var(--space-1); }
 .title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; white-space: pre-line; }
+/* 항목마다 한 줄(Figma 18:847·18:848): 넘치면 이름만 '…', 뒤의 '외 N'은 남는다. */
+.line { display: flex; min-width: 0; gap: var(--space-1); }
+.lineText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.more { flex: none; white-space: nowrap; }
 .row:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
-@media (hover: hover) and (pointer: fine) { .row:hover .title { color: var(--color-accent-ink); } }
+@media (hover: hover) and (pointer: fine) { .row:hover :is(.title, .line) { color: var(--color-accent-ink); } }

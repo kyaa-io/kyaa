@@ -25,12 +25,36 @@
 .sheetList li + li { padding-top: var(--space-4); border-top: 1px solid var(--color-line-subtle); }
 .item { display: grid; justify-items: start; gap: var(--space-1); }
 .item > :global([data-fan-action]), .item > a { justify-self: stretch; margin-top: var(--space-3); }
-.comment { display: grid; gap: var(--space-1); margin-top: var(--space-2); overflow-wrap: anywhere; }
+/* 크리에이터 한마디(Figma 2:41): 연분홍 면 하나, 얼굴 28, 사이 12. */
+.comment { display: flex; align-items: flex-start; gap: var(--space-3); width: 100%; padding: var(--space-3); border-radius: var(--radius-media); background: var(--color-accent-soft); }
+.item > .comment { margin-top: var(--space-2); }
+.commentText { display: grid; flex: 1; min-width: 0; gap: var(--space-1); overflow-wrap: anywhere; }
+.commentBody { margin: 0; color: var(--color-ink); }
+.place { display: grid; gap: var(--space-4); }
+.placeInfo { display: grid; justify-items: start; gap: var(--space-1); }
+.address { color: var(--color-ink); }
+.place > .actions { margin-top: 0; }
+/* 장소 지도(Figma 15:129): 폭 전체 × 168, 반경 16. 지도 전체가 Google 지도로 가는 링크라 안쪽 틀은 누르지 않는다. */
+.map { position: relative; height: 168px; overflow: hidden; border-radius: var(--radius-card); background: var(--color-accent-soft); }
+.mapFrame { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.map .mapLink { position: absolute; inset: 0; border-radius: inherit; background: transparent; }
+.map .mapLink:focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
+.mapFallback { padding-inline: 0; }
 .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); width: 100%; margin-top: var(--space-3); }
 
 /* 장소가 둘 이상이면 시트 제목이 '간 곳 1/2'가 되고 카드 위 오른쪽의 두 버튼으로 넘긴다. */
 .placeHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); width: 100%; }
-.pager { display: inline-flex; }
+/* 버튼은 44, 줄 높이는 20: 버튼은 위아래로 12씩 넘친다(장소가 하나일 때와 이름 위치가 같다). */
+.pager { display: inline-flex; height: var(--space-5); align-items: center; }
+.placeCount { margin-inline-start: var(--space-1); }
+
+/* 1440: 오른쪽 열의 카드가 장소 카드로 바뀐다(Figma 54:251). X 는 '상세 정보'로 돌아간다. */
+.panelHost { min-width: 0; }
+.panelHost:focus-visible { border-radius: var(--radius-card); outline: 3px solid var(--color-ink); outline-offset: 3px; }
+.panel { display: grid; }
+.panelHead { display: flex; height: var(--space-8); align-items: center; justify-content: space-between; gap: var(--space-3); }
+/* 원본 보기의 플랫폼 표시는 시안처럼 글자와 같은 검정(18:887). */
+.mark { filter: brightness(0); }
 
 /* 1440: 오른쪽 열 위의 '상세 정보' 카드(Figma 30:1619). 카드 외곽은 FanSurface(반경 16·선 1·그림자 0)가 그리고, 아래 '최근 공지'와 32 떨어진다. */
 .railCard { display: grid; margin: 0; scroll-margin-top: calc(var(--space-16) + var(--space-6)); }

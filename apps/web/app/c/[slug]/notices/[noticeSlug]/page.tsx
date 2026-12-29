@@ -46,6 +46,6 @@ export default async function NoticeDetailPage({ params, searchParams }: Props) 
   const officialPostLabel = celebrity.roles.includes("brand") ? fanPageBrandCopy[locale].officialPost : undefined;
   const initialNotice = await readPublicNotice(slug, noticeSlug, toContentLocale(locale));
   return <FanAppFrame locale={locale} mainId="notice-detail-main"><FanContentContainer as="main" id="notice-detail-main" tabIndex={-1}>
-    <NoticeDetail slug={slug} noticeSlug={noticeSlug} locale={locale} officialPostLabel={officialPostLabel} initialNotice={initialNotice ?? undefined} />
+    <NoticeDetail slug={slug} noticeSlug={noticeSlug} locale={locale} officialPostLabel={officialPostLabel} creator={{ slug, name: celebrity.name, image: celebrity.image.url, photos: celebrity.image.photos }} initialNotice={initialNotice ?? undefined} />
   </FanContentContainer></FanAppFrame>;
 }
