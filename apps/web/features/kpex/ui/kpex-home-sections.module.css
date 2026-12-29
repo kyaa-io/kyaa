@@ -28,7 +28,10 @@
 .offerPhoto { position: relative; height: 128px; background: var(--color-line-subtle); }
 .offerPhoto img { object-fit: cover; }
 .offerBody > * { margin: 0; }
-.offerBody { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-4); }
+.offerBody { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); padding: var(--space-4); }
+/* The buttons of the two cards sit on one line whatever the text above them does. */
+.offerBody > p:last-of-type { margin-bottom: var(--space-2); }
+.offerBody > .offerAction { margin-top: auto; }
 @media (min-width: 1024px) { .offerPhoto { height: 278px; } }
 
 /* 칸 폭은 가장 긴 이름(EN 'K-Business' 글 70 + 안쪽 16 + 칸 안 여백 16 = 102)이 한 줄로 다 들어가는 104 를 밑으로 둔다.

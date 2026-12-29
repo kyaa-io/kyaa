@@ -5,6 +5,7 @@ import { creatorHomeCardCopy } from "@/features/groups/ui/creator-home-card-copy
 import type { AppLocale } from "@/i18n/locales";
 import { KPEX_SLUG } from "../domain";
 import { kpexCopy, kpexLocale } from "../copy";
+import { KpexVenueMap } from "./kpex-venue-map";
 import styles from "./kpex-rail.module.css";
 
 /** A rail group: no box, a divider above (Figma 28:555). */
@@ -22,5 +23,6 @@ export function KpexScheduleCard({ locale }: { locale: AppLocale }) {
       <FanSectionLink href={`/${KPEX_SLUG}?tab=calendar&locale=${locale}`}>{card.calendar}</FanSectionLink>
     </header>
     <div className={styles.event}><FanText as="p" role="item">{event.title}</FanText><FanText as="p" role="meta">{event.note}</FanText></div>
+    <KpexVenueMap locale={locale} />
   </section>;
 }

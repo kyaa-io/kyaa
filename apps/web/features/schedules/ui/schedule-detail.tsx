@@ -25,7 +25,7 @@ import { brandHref } from "@/features/commerce/domain/brand-href";
 import { useFanpageResource } from "@/features/fanpage/ui/use-fanpage-resource";
 import { participationCopy } from "@/i18n/catalogs/features__schedules__ui__participation";
 import { toContentLocale, type AppLocale } from "@/i18n/locales";
-import { localScheduleTime } from "../domain/schedule-time";
+import { localScheduleTime, allDayRange, allDayDates } from "../domain/schedule-time";
 import { scheduleDetailSchema, type ScheduleDetail as Item } from "../domain/participation";
 import { ActionFeedback, useParticipationAction } from "./participation-ui";
 import { scheduleDetailCopy } from "./schedule-detail-copy";
@@ -93,7 +93,8 @@ function Detail({ id, locale }: { id: string; locale: AppLocale }) {
   const phase = schedulePhase(item, now), cancelled = item.status === "cancelled";
   const zone = item.timeZone;
   const viewerZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const range = new Intl.DateTimeFormat(locale, { calendar: "gregory", month: "long", day: "numeric", weekday: "short", hour: "numeric", minute: "2-digit", timeZone: zone,
+  const allDay = allDayDates(item.startsAt, item.endsAt, zone);
+  const range = allDay ? allDayRange(allDay, locale, { month: "long", day: "numeric", weekday: "short" }) : new Intl.DateTimeFormat(locale, { calendar: "gregory", month: "long", day: "numeric", weekday: "short", hour: "numeric", minute: "2-digit", timeZone: zone,
     ...(viewerZone === zone ? {} : { timeZoneName: "short" as const }) }).formatRange(new Date(item.startsAt), new Date(item.endsAt));
   const tile = { month: new Intl.DateTimeFormat(locale, { calendar: "gregory", month: "short", timeZone: zone }).format(new Date(item.startsAt)),
     day: new Intl.DateTimeFormat(locale, { calendar: "gregory", day: "numeric", timeZone: zone }).formatToParts(new Date(item.startsAt)).find(part => part.type === "day")?.value ?? "" };
@@ -101,7 +102,7 @@ function Detail({ id, locale }: { id: string; locale: AppLocale }) {
   const watchHref = broadcast?.url ?? item.officialSourceUrl;
   const calendar = new URL("https://calendar.google.com/calendar/render");
   const stamp = (value: string) => new Date(value).toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
-  calendar.searchParams.set("action", "TEMPLATE"); calendar.searchParams.set("text", item.title); calendar.searchParams.set("dates", `${stamp(item.startsAt)}/${stamp(item.endsAt)}`);
+  calendar.searchParams.set("action", "TEMPLATE"); calendar.searchParams.set("text", item.title); calendar.searchParams.set("dates", (allDay ? [item.startsAt, item.endsAt].map(value => localScheduleTime(value, zone).slice(0, 10).replaceAll("-", "")) : [stamp(item.startsAt), stamp(item.endsAt)]).join("/"));
   calendar.searchParams.set("details", `${item.description}\n${item.officialSourceUrl}`); calendar.searchParams.set("location", item.location);
   const hero = broadcast?.thumbnailUrl && !heroFailed ? broadcast.thumbnailUrl : null;
 

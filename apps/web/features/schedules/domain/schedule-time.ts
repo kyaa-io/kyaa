@@ -26,3 +26,21 @@ export function scheduleInstant(local: string, timeZone: string): string {
   if (candidates.size !== 1) throw new Error("INVALID_LOCAL_TIME");
   return new Date([...candidates][0]).toISOString();
 }
+/** All-day events of two days or more are stored as local midnight to local midnight (end exclusive).
+ *  Returns their dates in the event's own zone; null for every other event. */
+export function allDayDates(startsAt: string, endsAt: string, timeZone: string): string[] | null {
+  const start = localScheduleTime(startsAt, timeZone), end = localScheduleTime(endsAt, timeZone);
+  if (!start.endsWith("T00:00") || !end.endsWith("T00:00")) return null;
+  const dates: string[] = [];
+  for (let day = Date.parse(start.slice(0, 10)); day < Date.parse(end.slice(0, 10)) && dates.length <= 31; day += 86_400_000) dates.push(new Date(day).toISOString().slice(0, 10));
+  return dates.length >= 2 && dates.length <= 31 ? dates : null;
+}
+/** "May 29 – 31"; Korean uses the dotted "5. 29.–31." the fan pages already print. */
+export function allDayRange(dates: readonly string[], locale: string, options?: Intl.DateTimeFormatOptions): string {
+  const first = dates[0]!, last = dates[dates.length - 1]!;
+  if (!options && locale.startsWith("ko")) {
+    const [, month, day] = first.split("-").map(Number), [, lastMonth, lastDay] = last.split("-").map(Number);
+    return `${month}. ${day}.–${lastMonth === month ? "" : `${lastMonth}. `}${lastDay}.`;
+  }
+  return new Intl.DateTimeFormat(locale, { ...(options ?? { month: "short", day: "numeric" }), calendar: "gregory", timeZone: "UTC" }).formatRange(new Date(first), new Date(last));
+}
