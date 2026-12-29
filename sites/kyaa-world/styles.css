@@ -351,15 +351,14 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 /* Footer */
 .footer { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12) var(--kwc-footer-side); border-top: var(--kw-border-strong) solid var(--kw-border-ink); }
 .footer__top { display: flex; align-items: flex-start; gap: var(--space-6); }
-.company { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: var(--space-2); color: var(--kw-text-ink-muted); }
+.company { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: var(--space-1); font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); color: var(--kw-text-ink-muted); }
 .company__logo, .nav__links a { position: relative; }
 /* The tap area reaches 44px without moving anything. */
 .company__logo::after { content: ""; position: absolute; inset: calc(-1 * var(--space-2)) 0; }
 .nav__links a::after { content: ""; position: absolute; inset: 0 calc(-1 * var(--space-1)); }
 .company__logo { display: flex; align-items: center; height: var(--kwc-footer-logo-height); }
 .company__logo img { width: var(--kwc-footer-logo-width); height: var(--kwc-footer-logo-height); }
-.company__role { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
-.company__name { font-size: var(--kw-label-lg-size); line-height: var(--kw-label-lg-leading); font-weight: var(--kw-weight-bold); color: var(--kw-text-ink); }
+.company__name { font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); color: var(--kw-text-ink); }
 /* The 20px glyphs, not their 44px tap areas, sit on the page margins. */
 .social__list { display: flex; gap: var(--space-1); margin-right: var(--kwc-social-bleed); }
 .social__link { display: flex; align-items: center; justify-content: center; width: var(--kwc-hit); height: var(--kwc-hit); border-radius: var(--radius-pill); }
