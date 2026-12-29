@@ -395,7 +395,8 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .partners { flex-direction: column; gap: var(--space-2); }
 
   .stats { gap: var(--space-5); }
-  .stats__head { flex-direction: column; align-items: flex-start; }
+  .stats__head { flex-direction: column-reverse; align-items: flex-start; gap: var(--space-2); }
+  .stats .section__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
   .stats__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 
   .wave__tagline { font-size: var(--kw-item-size); line-height: var(--kw-item-leading); letter-spacing: normal; }
