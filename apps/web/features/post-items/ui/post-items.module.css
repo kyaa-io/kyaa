@@ -23,13 +23,19 @@
 /* Figma 18:895·18:1287: 선 아래 52 높이 줄, 가운데에 플랫폼 표시·'… 원본 보기'·바깥 화살표. */
 .original { display: flex; min-height: 52px; align-items: center; justify-content: center; border-top: 1px solid var(--color-line-subtle); }
 
-.sheetList { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
-.sheetList li + li { padding-top: var(--space-4); border-top: 1px solid var(--color-line-subtle); }
-.item { display: grid; justify-items: start; gap: var(--space-1); }
-.item > :global([data-fan-action]), .item > a { justify-self: stretch; margin-top: var(--space-3); }
+/* 시트 목록(Figma 17:1001): 행(FanItemRow) 사이 선 1. */
+.sheetList { display: grid; margin: 0; padding: 0; list-style: none; }
+.sheetList li + li { border-top: 1px solid var(--color-line-subtle); }
+.facts { display: grid; min-width: 0; justify-items: start; gap: var(--space-1); overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); color: var(--color-muted); }
+/* 시트 상세(Figma 17:156 ItemCard): 묶음 사이 16, 위 사진 96 · 글 사이 16. */
+.item { display: grid; gap: var(--space-4); }
+.itemTop { display: flex; align-items: center; gap: var(--space-4); }
+.buy { display: grid; }
+.priceNote { color: var(--color-muted); text-align: center; }
+.backTitle { display: inline-flex; align-items: center; gap: var(--space-1); }
 /* 크리에이터 한마디(Figma 2:41): 연분홍 면 하나, 얼굴 28, 사이 12. */
 .comment { display: flex; align-items: flex-start; gap: var(--space-3); width: 100%; padding: var(--space-3); border-radius: var(--radius-media); background: var(--color-accent-soft); }
-.item > .comment { margin-top: var(--space-2); }
 .commentText { display: grid; flex: 1; min-width: 0; gap: var(--space-1); overflow-wrap: anywhere; }
 .commentBody { margin: 0; color: var(--color-ink); }
 .place { display: grid; gap: var(--space-4); }

@@ -55,18 +55,32 @@ describe("post items on a post", () => {
     draw(info([jacket], { editedByKind: "creator" }));
     expect(screen.getByText("정보 수정 12월 23일 · 크리에이터 직접")).toBeInTheDocument();
   });
-  it("opens a kind's sheet with the price range, the note and where to buy", () => {
-    draw(info([jacket, ad]));
+  it("lists a kind's items with their photo, brand, name and price, then opens one with the note and where to buy", () => {
+    const { container } = draw(info([{ ...jacket, imageUrl: "https://img.example/a.webp" }, ad]));
     fireEvent.click(screen.getByRole("button", { name: /입은 것/ }));
     const dialog = screen.getByRole("dialog", { name: "입은 것" });
     expect(within(dialog).getByText("20만원대")).toBeInTheDocument();
+    expect(within(dialog).queryByText("가을엔 이 재킷")).toBeNull();
+    expect(document.querySelector('[data-item-thumb="photo"] img')).toHaveAttribute("src", "https://img.example/a.webp");
+    fireEvent.click(within(dialog).getByRole("button", { name: /벨티드 재킷/ }));
     expect(within(dialog).getByText("가을엔 이 재킷")).toBeInTheDocument();
-    expect(within(dialog).getByRole("link", { name: /구매처 보기/ })).toHaveAttribute("href", "https://shop.example/a");
+    expect(within(dialog).getByText("가격은 판매처 기준이며 달라질 수 있어요")).toBeInTheDocument();
+    const buy = within(dialog).getByRole("link", { name: /구매처 보기/ });
+    expect(buy).toHaveAttribute("href", "https://shop.example/a");
+    expect(buy.closest("[data-outbound-placement]")).toHaveAttribute("data-outbound-kind", "website");
+    fireEvent.click(within(dialog).getByRole("button", { name: "목록으로" }));
+    expect(within(dialog).getByRole("button", { name: /벨티드 재킷/ })).toHaveFocus();
+    expect(container).toBeTruthy();
   });
-  it("marks an ad item", () => {
+  it("leaves out what an item has no value for", () => {
     draw(info([ad]));
     fireEvent.click(screen.getByRole("button", { name: /뷰티/ }));
-    expect(within(screen.getByRole("dialog")).getByText("광고")).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "뷰티" });
+    expect(document.querySelector('[data-item-thumb="icon"]')).not.toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", { name: /립 밤/ }));
+    expect(within(dialog).queryByRole("link")).toBeNull();
+    expect(within(dialog).queryByText(/가격은 판매처/)).toBeNull();
+    expect(dialog.querySelector("[data-creator-comment]")).toBeNull();
   });
   it("opens the place card from the label, then the map app sheet with Korean services first", () => {
     draw(info([cafe]));
@@ -133,6 +147,7 @@ describe("post items on a post", () => {
     draw(info([jacket]));
     fireEvent.click(screen.getByRole("button", { name: /입은 것/ }));
     const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: /벨티드 재킷/ }));
     expect(within(dialog).getByText("크리에이터 한마디")).toBeInTheDocument();
     expect(within(dialog).getByText("가을엔 이 재킷")).toBeInTheDocument();
   });
@@ -200,6 +215,7 @@ describe("post items on a post", () => {
   it("names the creator over the note when the page knows whose post it is", () => {
     render(<PostItemsProvider info={info([jacket])} locale="ko" hasPhoto creator={{ slug: "elina", name: "엘리나", image: "/e.webp" }}><PostItemsSection sourceHref={null} /></PostItemsProvider>);
     fireEvent.click(screen.getByRole("button", { name: /입은 것/ }));
+    fireEvent.click(screen.getByRole("button", { name: /벨티드 재킷/ }));
     expect(screen.getByText("엘리나의 한마디")).toBeInTheDocument();
   });
 });

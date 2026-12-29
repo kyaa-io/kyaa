@@ -8,21 +8,21 @@ import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton
 import styles from "./notice-items-editor.module.css";
 
 type Draft = {
-  key: string; id?: string; category: ItemCategory; brand: string; name: string; priceBand: string; linkUrl: string; comment: string;
+  key: string; id?: string; category: ItemCategory; brand: string; name: string; priceBand: string; linkUrl: string; imageUrl: string; imageSourceUrl: string; comment: string;
   region: string; address: string; hours: string; accessNote: string; lat: string; lng: string;
   isPublic: boolean; isAd: boolean; creatorConfirmed: boolean; creatorConfirmedNote: string;
 };
-const blank = (): Draft => ({ key: crypto.randomUUID(), category: "fashion", brand: "", name: "", priceBand: "", linkUrl: "", comment: "", region: "", address: "", hours: "", accessNote: "", lat: "", lng: "", isPublic: false, isAd: false, creatorConfirmed: false, creatorConfirmedNote: "" });
+const blank = (): Draft => ({ key: crypto.randomUUID(), category: "fashion", brand: "", name: "", priceBand: "", linkUrl: "", imageUrl: "", imageSourceUrl: "", comment: "", region: "", address: "", hours: "", accessNote: "", lat: "", lng: "", isPublic: false, isAd: false, creatorConfirmed: false, creatorConfirmedNote: "" });
 const toNumber = (value: string) => value.trim() === "" ? null : Number(value);
 const placeFields = { region: "", address: "", hours: "", accessNote: "", lat: "", lng: "" } as const;
 const toInput = ({ key: _key, ...item }: Draft) => ({ ...item, lat: toNumber(item.lat), lng: toNumber(item.lng) });
 /** The first row the server would refuse, found with the same schema before anything is sent. */
-function firstProblem(drafts: readonly Draft[]): { row: number; field: "name" | "linkUrl" | "coordinates" | "isPublic" | "other" } | null {
+function firstProblem(drafts: readonly Draft[]): { row: number; field: "name" | "linkUrl" | "imageUrl" | "imageSourceUrl" | "coordinates" | "isPublic" | "other" } | null {
   for (const [index, draft] of drafts.entries()) {
     const result = adminItemInputSchema.safeParse(toInput(draft));
     if (result.success) continue;
     const path = result.error.issues[0]?.path[0];
-    const field = path === "name" || path === "linkUrl" || path === "isPublic" ? path : path === "lat" || path === "lng" ? "coordinates" : "other";
+    const field = path === "name" || path === "linkUrl" || path === "imageUrl" || path === "imageSourceUrl" || path === "isPublic" ? path : path === "lat" || path === "lng" ? "coordinates" : "other";
     return { row: index + 1, field };
   }
   return null;
@@ -45,7 +45,7 @@ export function NoticeItemsEditor({ celebrityId, noticeId, apiBase, canEdit, loc
     return adminItemsSchema.parse(await response.json());
   }, [url, getAccessToken]);
   const fromServer = (items: ReturnType<typeof adminItemsSchema.parse>["items"]): Draft[] => items.map(item => ({
-    key: item.id, id: item.id, category: item.category, brand: item.brand ?? "", name: item.name, priceBand: item.priceBand ?? "", linkUrl: item.linkUrl ?? "", comment: item.comment ?? "",
+    key: item.id, id: item.id, category: item.category, brand: item.brand ?? "", name: item.name, priceBand: item.priceBand ?? "", linkUrl: item.linkUrl ?? "", imageUrl: item.imageUrl ?? "", imageSourceUrl: item.imageSourceUrl ?? "", comment: item.comment ?? "",
     region: item.region ?? "", address: item.address ?? "", hours: item.hours ?? "", accessNote: item.accessNote ?? "", lat: item.lat === null ? "" : String(item.lat), lng: item.lng === null ? "" : String(item.lng),
     isPublic: item.isPublic, isAd: item.isAd, creatorConfirmed: item.creatorConfirmed, creatorConfirmedNote: item.creatorConfirmedNote ?? "",
   }));
@@ -92,6 +92,8 @@ export function NoticeItemsEditor({ celebrityId, noticeId, apiBase, canEdit, loc
             <label><span>{t("brand")}</span><input disabled={!canEdit} maxLength={80} value={item.brand} onChange={event => patch(item.key, { brand: event.target.value })} /></label>
             <label><span>{t("price")}</span><input disabled={!canEdit} maxLength={40} value={item.priceBand} onChange={event => patch(item.key, { priceBand: event.target.value })} /></label>
             <label><span>{t("link")}</span><input disabled={!canEdit} type="url" maxLength={500} value={item.linkUrl} onChange={event => patch(item.key, { linkUrl: event.target.value })} /></label>
+            <label><span>{t("image")}</span><input disabled={!canEdit} type="url" maxLength={500} value={item.imageUrl} onChange={event => patch(item.key, { imageUrl: event.target.value })} /></label>
+            <label><span>{t("imageSource")}</span><input disabled={!canEdit} type="url" maxLength={500} value={item.imageSourceUrl} onChange={event => patch(item.key, { imageSourceUrl: event.target.value })} /></label>
             <label><span>{t("note")}</span><input disabled={!canEdit} maxLength={300} value={item.comment} onChange={event => patch(item.key, { comment: event.target.value })} /></label>
             {item.category === "place" && <>
               <label><span>{t("area")}</span><input disabled={!canEdit} maxLength={40} value={item.region} onChange={event => patch(item.key, { region: event.target.value })} /></label>
