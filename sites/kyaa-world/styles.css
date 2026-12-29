@@ -145,7 +145,7 @@
     --kwc-logo-height: 24px;
     --kwc-toggle-inset: 14px;
     --kwc-hero-lead-max: 326px;
-    --kwc-tile-height: 138px;
+    --kwc-tile-height: 112px;
     --kwc-service-height: 48px;
     --kwc-stem: 16px;
     --kwc-panel-height: 348px;
@@ -286,7 +286,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .node:first-child::before { left: 50%; }
 .node:last-child::before { right: 50%; }
 .node::after { content: ""; position: absolute; inset: 0; margin: 0 auto; width: var(--kw-border-strong); background: var(--kw-border-ink); }
-.service { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; justify-content: space-between; align-items: stretch; gap: var(--space-6); width: 100%; min-height: var(--kwc-service-height); padding: var(--space-5); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--radius-card); text-align: left; }
+.service { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; justify-content: space-between; align-items: stretch; gap: var(--space-3); width: 100%; min-height: var(--kwc-service-height); padding: var(--space-5); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--radius-card); text-align: left; }
 .service--community, .panel--community { background: var(--kw-bg-service-pink); }
 .service--spot, .panel--spot { background: var(--kw-bg-service-butter); }
 .service--engage, .panel--engage { background: var(--kw-bg-service-lavender); }
