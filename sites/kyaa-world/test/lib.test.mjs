@@ -249,6 +249,23 @@ test('one block that fills an answer: nothing is added until the figures cover i
   assert.deepEqual(await loadNewRecords(explorer(full).fetchJson, '0xabc', 9, new Map(), 9000), { records: [], fromBlock: 10 });
 });
 
+test('a correction or invalidation the figures cover never holds up the records after it, also before a block that fills an answer', async () => {
+  const full = Array.from({ length: LOG_LIMIT }, (_, i) => log(hex(i + 100), 9));
+  const { fetchJson, asked } = explorer([log('0x4', 4, INVALIDATED, { id: '0xlost' }), log('0x5', 5, CORRECTED, { id: '0xlost' }), ...full, log('0xa', 10)]);
+  // The explorer has no answer about the first record: an empty list.
+  const noOrigin = async (url) => (new URL(url).searchParams.has('topic1') ? (await fetchJson(url), { result: [] }) : fetchJson(url));
+  assert.equal(await loadNewRecords(noOrigin, '0xabc', 4, new Map(), 8000), null, 'the full block is not covered yet');
+  const found = await loadNewRecords(noOrigin, '0xabc', 4, new Map(), 9000);
+  assert.equal(found?.fromBlock, 10);
+  assert.ok(asked.every((query) => !query.has('topic1')), 'a covered origin is not asked for');
+  assert.equal(liveTotal({ values: { total: 1300 }, blockTimestamp: new Date(9000).toISOString() }, found.records), 1301);
+  // One that the figures do not cover still has to be known before anything is added.
+  assert.equal(await loadNewRecords(noOrigin, '0xabc', 4, new Map(), 4000), null);
+  const late = explorer([log('0x5', 5, CORRECTED, { id: '0xlost' })]);
+  assert.equal(await loadNewRecords(late.fetchJson, '0xabc', 4, new Map(), 4000), null);
+  assert.equal(late.asked.at(-1).get('topic1'), '0xlost');
+});
+
 test('the total adds only the native transactions written after the last block the figures cover', () => {
   const snapshot = { values: { total: 100 }, blockTimestamp: new Date(2000 * 1000).toISOString() };
   const records = [{ time: 1999000, native: true }, { time: 2000000, native: true }, { time: 2001000, native: true }, { time: 2002000, native: false }];

@@ -18,10 +18,12 @@ const UTM = '&utm_source=kyaa&utm_medium=referral&utm_campaign=kyaa-world&utm_co
 const json = (body, status = 200) => ({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
 // 'linked' is a transaction that recorded nothing: only another event of the hub.
 const RECORDS = { linked: [record('0xdead', '0x2e7c0cc6dae89c0bfb9a705c6b2e746775b8e3d16e890e8c593597942706fd35')], record: [record('0xfeed')], second: [record('0xfeed'), record('0xbeef')] };
-// One block with more events than an answer holds, and one record in the block after it.
+// An invalidation whose first record the explorer cannot find, one block with more events than an answer holds, and one
+// record in the block after it.
 const FULL_BLOCK = 0x2b1b282;
 const at = (hash, block, seconds) => ({ ...record(hash), blockNumber: `0x${block.toString(16)}`, timeStamp: `0x${(Math.floor(now / 1000) + seconds).toString(16)}` });
-RECORDS.full = [...Array.from({ length: 1000 }, (_, i) => at(`0xf${i}`, FULL_BLOCK, 1)), at('0xafter', FULL_BLOCK + 1, 2)];
+RECORDS.full = [at('0xended', FULL_BLOCK - 1, 0), ...Array.from({ length: 1000 }, (_, i) => at(`0xf${i}`, FULL_BLOCK, 1)), at('0xafter', FULL_BLOCK + 1, 2)];
+RECORDS.full[0].topics = ['0x715b27f1fb39ae4614943b2f07a7d16613eda73380af3c03f4c93164877848c6', '0xlost'];
 const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
 
 const browser = await chromium.launch();
@@ -55,7 +57,7 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
     const current = url.searchParams.get('address')?.toLowerCase() === FALLBACK_HUB_ADDRESS.toLowerCase();
     if (current) watched.push(Date.now());
     if (answer === 'fail') return route.fulfill(json({ message: 'Too many requests', result: null }, 429));
-    const events = current && answer !== 'empty' ? RECORDS[answer] : [];
+    const events = current && answer !== 'empty' && !url.searchParams.has('topic1') ? RECORDS[answer] : [];
     const result = answer === 'full' ? events.filter((event) => Number(event.blockNumber) >= Number(url.searchParams.get('fromBlock'))).slice(0, 1000) : events;
     const wait = current ? delay : legacyDelay;
     if (wait) await new Promise((done) => setTimeout(done, wait));
@@ -196,7 +198,7 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   await setVisibility('visible');
   await page.waitForTimeout(4500);
   assert.equal(await total.textContent(), '28,501');
-  console.log(width, `a block of 1,000 events: ${beforeFull} until the figures cover it, then 28,500 + 1`);
+  console.log(width, `an invalidation without its record, then a block of 1,000 events: ${beforeFull} until the figures cover it, then 28,500 + 1`);
 
   // English only, also with every panel open; each open ecosystem section against one screen.
   for (const service of await page.locator('.service').all()) {

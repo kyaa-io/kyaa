@@ -138,9 +138,13 @@ export async function loadNewRecords(fetchJson, hubAddress, fromBlock, known, co
   }
   const records = [];
   for (const { hash, time, actionId, native } of found.values()) {
-    // An invalidation carries no origin of its own: it is that of the record it ends.
-    const origin = native ?? isNativeEvent((await fetchJson(recordedEventUrl(hubAddress, actionId)))?.result?.[0]);
-    if (origin === null) return null;
+    // An invalidation carries no origin of its own: it is that of the record it ends. One that the published figures
+    // already cover is never added to them, so its origin is not asked for and cannot hold up the records after it.
+    let origin = native;
+    if (origin === null && !(time <= coveredTime)) {
+      origin = isNativeEvent((await fetchJson(recordedEventUrl(hubAddress, actionId)))?.result?.[0]);
+      if (origin === null) return null;
+    }
     records.push({ hash, time, native: origin });
   }
   return { records, fromBlock: from };
