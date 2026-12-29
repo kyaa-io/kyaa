@@ -1,4 +1,5 @@
 -- Rollback of 20270120578000_kpex_leads.sql. The saved leads are lost. Mail already queued in business_inquiries stays.
+-- Run the rollback of 20270120584000 first: the shared inquiry functions read kpex_leads.
 begin;
 drop function if exists public.submit_kpex_lead(uuid,text,text,text,text,text,text,text[],text,boolean,text,text,text,text,text,text,text,text);
 drop table if exists public.kpex_leads;
