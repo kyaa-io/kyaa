@@ -36,3 +36,9 @@
 @media (min-width:1024px) {
   .stories > :last-child:not(.emptyStories) { margin-top:0; }
 }
+/* 팬페이지 홈의 출석·패스포트 줄은 탭 아래 첫 구획(1024 이상에서는 오른쪽 칸의 첫 줄)이다. `+N` 알약이 위로 8px 나오면 본문 칸과 윗선이 어긋나 보여 버튼 윗선에 맞춘다(FIX-FANPAGE-HEADER-GAP-1229 ③). */
+.shortcutRow { --earn-badge-top:0; }
+/* 두 줄로 넘어간 이름은 아이콘 옆에 왼쪽 정렬해 버튼 안으로 내린 알약과 겹치지 않게 한다. */
+.shortcutRow a > span:nth-child(2) { text-align:start; }
+/* 갤러리가 없어 팬들의 이야기가 본문 칸의 첫 줄일 때: 제목 줄을 오른쪽 칸 첫 버튼 높이(44)와 같게 둬 두 칸의 첫 줄 가운데선을 맞춘다. */
+@media (min-width:1024px) { .main > .stories:first-child > .storiesHeader { min-height:var(--min-target); } }

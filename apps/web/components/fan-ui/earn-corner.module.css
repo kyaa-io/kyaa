@@ -11,7 +11,7 @@
 .mark { position: relative; display: inline-flex; flex: none; align-items: center; gap: 2px; height: 16px; font-size: 0.6875rem; line-height: 16px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--color-ink); }
 .mark img { display: block; flex: none; width: 12px; height: 12px; }
 /* 버튼 모서리에 걸칠 때의 자리. */
-.badge { position: absolute; top: -8px; right: -8px; z-index: 1; pointer-events: none; }
+.badge { position: absolute; top: var(--earn-badge-top, calc(-1 * var(--space-2))); right: calc(-1 * var(--space-2)); z-index: 1; pointer-events: none; }
 .host { position: relative; display: inline-flex; }
 
 /* S4 보조 글자: 배지 밖 `오늘 3번 남음`·`5명까지`. */
