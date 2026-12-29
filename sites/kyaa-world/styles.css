@@ -275,7 +275,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .layer--proof { position: relative; }
 /* The GIWA chain: five linked blocks, confirmed one after another. */
 .chain { display: flex; gap: var(--space-4); margin-top: var(--space-2); }
-.chain i { position: relative; width: var(--space-3); height: var(--space-3); border-radius: var(--space-1); background: var(--kw-bg-pill); animation: chain-block var(--kwc-chain-duration) ease-in-out infinite; }
+.chain i { position: relative; width: var(--space-3); height: var(--space-3); background: var(--kw-bg-pill); animation: chain-block var(--kwc-chain-duration) ease-in-out infinite; }
 .chain i + i::before { content: ""; position: absolute; right: 100%; top: calc(50% - var(--kw-border-strong) / 2); width: var(--space-4); height: var(--kw-border-strong); background: var(--kw-bg-pill); }
 .chain i:nth-child(2) { animation-delay: calc(var(--kwc-chain-duration) / 8); }
 .chain i:nth-child(3) { animation-delay: calc(var(--kwc-chain-duration) / 4); }
