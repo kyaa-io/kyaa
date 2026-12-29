@@ -46,7 +46,7 @@
 .star { flex: none; }
 /* 행동 줄을 사진 아랫선에 맞추는 것은 SNS 줄과 수치 줄이 다 있을 때만이다. 하나라도 없으면 남는 높이를 사이에 벌리지 않고 앞줄 바로 아래에 붙인다.
    둘 다 없으면(이름만) 이름↔버튼 12px(4 + 8). 골격은 실제 머리의 줄을 아직 모르므로 그대로 아랫선에 둔다. */
-.header:not([aria-busy]) .body:not(:has(> .links):has(> .stats)) > .actions { margin-top: 0; }
+.header:not([aria-busy]) .body:not(:has(> .links):has(> .stats)) > .actions { margin-top: var(--space-1); }
 .header:not([aria-busy]) .body:not(:has(> .links)):not(:has(> .stats)) > .actions { margin-top: var(--space-2); }
 /* 이름 아래 SNS 로고는 사람·브랜드 페이지에서 20px, 그 외 24px이며 누름 영역은 44px다. 링크는 위아래 글자 줄(이름·수치)보다 위 층이라 44px 전부를 링크가 받는다. */
 /* ⋯ 메뉴가 있는 머리는 SNS 줄 끝을 메뉴 폭만큼 비운다(--header-menu-space, 모든 머리 공통). 링크가 그 안에 다 들어가지 않으면 다음 줄로 넘기고(개수 제한·숨김 없음) 줄 사이는 4px다. */

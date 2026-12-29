@@ -41,7 +41,7 @@ describe("FanPageHeader photo and text column heights", () => {
     expect(css).toMatch(/\.actions\s*\{[^}]*margin-top:\s*auto/);
   });
   it("stacks the buttons under the last row when the SNS or fan count row is missing, and keeps 24px under every header", () => {
-    expect(css).toMatch(/\.body:not\(:has\(> \.links\):has\(> \.stats\)\) > \.actions\s*\{\s*margin-top:\s*0/);
+    expect(css).toMatch(/\.body:not\(:has\(> \.links\):has\(> \.stats\)\) > \.actions\s*\{\s*margin-top:\s*var\(--space-1\)/);
     expect(css).toMatch(/\.body:not\(:has\(> \.links\)\):not\(:has\(> \.stats\)\) > \.actions\s*\{\s*margin-top:\s*var\(--space-2\)/);
     expect(css.match(/margin-bottom:\s*var\(--space-\d+\)/g)).toEqual(["margin-bottom: var(--space-6)"]);
   });
