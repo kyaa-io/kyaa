@@ -21,6 +21,12 @@ import {useOptionalGroupPage} from './group-page-context';
 import {useCompactHeader,useCompactHeaderKnown} from './group-page-menu';
 import {useRef,useState,type ReactNode} from 'react';
 import {WAVE_FANPAGE_SLUG} from '@/features/fanpage/domain/wave-programs';
+import {isKpexSlug} from '@/features/kpex/domain';
+import {dukjilText} from '@/features/dukjil/ui/dukjil-copy';
+import {KpexBanner,KpexBrands,KpexCategories} from '@/features/kpex/ui/kpex-home-sections';
+import {KpexTicketAlert} from '@/features/kpex/ui/kpex-ticket-alert';
+import {KpexRailGroup,KpexScheduleCard} from '@/features/kpex/ui/kpex-rail';
+import benefitStyles from './group-benefits.module.css';
 import {WaveMeetingsSection} from '@/features/wave-volunteer/ui/wave-meetings-section';
 import {useWaveStanding} from '@/features/wave-volunteer/ui/wave-meeting-parts';
 import dynamic from 'next/dynamic';
@@ -66,7 +72,7 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
  // 한 쪽은 10개다. '전체'는 공식 글(공지·아티스트 소식) 최신 5개와 팬 글 최신 5개를 따로 읽고, 한쪽이 모자라도 다른 쪽으로 채우지 않는다(대표 11/17 00:29).
  // N쪽도 각자 이어지는 자리부터 읽고, 쪽 수는 두 쪽 중 더 긴 쪽을 따른다.
  // kyaa wave: the stories are round 1's notices and its participants' posts, and their API answers only to checked-in participants (12/23), so nobody else reads them.
- const wave=celebrity.slug===WAVE_FANPAGE_SLUG,waveStanding=useWaveStanding(wave),fansLane=!wave||waveStanding==='joined';
+ const kpex=isKpexSlug(celebrity.slug),wave=celebrity.slug===WAVE_FANPAGE_SLUG,waveStanding=useWaveStanding(wave),fansLane=!wave||waveStanding==='joined';
  // 1024 이상은 오른쪽 칸이 본문 칸보다 336px 길어, 팬 글을 14줄(44px씩)로 늘려 높이를 맞춘다(제보 202108). 390은 7줄 그대로다.
  // 폭을 알기 전(하이드레이션)에는 팬 글을 읽지 않고 기다려, 틀린 개수로 한 번 더 읽지 않는다.
  const compactKnown=useCompactHeaderKnown(),widthPending=fansLane&&filter==='all'&&compactKnown===null;
@@ -93,7 +99,7 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
  const pageCount=counted.key===pagerKey?counted.pages:null;
  const itemView=(item:FeedItem)=>{
   if(item.kind==='fan_post')return {title:item.body.split('\n')[0],name:item.author.nickname,artist:item.artist,date:item.createdAt,count:item.commentCount,href:`/c/${celebrity.slug}/community/${item.id}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`};
-  if(item.kind==='notice')return {title:item.title,name:'kyaa',date:item.publishedAt,count:item.commentCount,href:`/c/${celebrity.slug}/notices/${item.slug}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`};
+  if(item.kind==='notice')return {title:item.title,name:kpex?'KPEX':'kyaa',date:item.publishedAt,count:item.commentCount,href:`/c/${celebrity.slug}/notices/${item.slug}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`};
   if(item.kind==='chzzk')return {title:item.text,name:celebrity.name,date:item.date,count:0,href:`/c/${celebrity.slug}/updates/chzzk/${item.id}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`};
   return {title:item.body.split('\n')[0],name:item.nickname,artist:item.artist,date:item.createdAt,count:item.replyCount,href:`/c/${celebrity.slug}/community/${item.id}?source=cheer&locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`};
  };
@@ -104,8 +110,11 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
  const composeHref=String(boardHref(celebrity.slug,locale,{source:'fans',compose:true}));
  const writeHref:string=frame&&frame.ready&&!frame.authenticated?fanLoginHref(locale,composeHref):composeHref;
  const filters:FanTabItem[]=(['all','notice','fans'] as const).map(value=>({key:value,label:value==='all'?t.all:value==='notice'?b.notice:b.free,onSelect:()=>{setPage(1);setFilter(value);}}));
- const shortcuts = <nav className={styles.creatorShortcuts} aria-label={c.activity}><CheckinCorner locale={locale}><FanAction href={`/my/wallet?view=attendance&locale=${locale}`} onClick={event=>{if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.currentTarget.target||event.currentTarget.hasAttribute('download'))return;event.preventDefault();attendanceTrigger.current=event.currentTarget;setAttendanceOpen(true);}} leadingIcon={<span className={styles.shortcutStamp} data-art="stamp"/>}>{c.stamps}</FanAction></CheckinCorner><FanAction href={passportHref} leadingIcon={<BookOpen/>}>{w.passport}</FanAction></nav>;
- return <DukjilProvider slug={celebrity.slug} locale={locale}><div className={styles.creatorHomeLayout} data-wave-brand={wave||undefined}><div className={`${styles.creatorHomeMain} ${homeStyles.main}`}>
+ const shortcuts = <nav className={styles.creatorShortcuts} aria-label={c.activity} data-figma-node={kpex?'28:880 28:555':undefined} data-kpex={kpex||undefined}><CheckinCorner locale={locale}><FanAction href={`/my/wallet?view=attendance&locale=${locale}`} onClick={event=>{if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.currentTarget.target||event.currentTarget.hasAttribute('download'))return;event.preventDefault();attendanceTrigger.current=event.currentTarget;setAttendanceOpen(true);}} leadingIcon={<span className={styles.shortcutStamp} data-art="stamp"/>}>{kpex?dukjilText(locale,'dukjilTileAttendance'):c.stamps}</FanAction></CheckinCorner><FanAction href={passportHref} leadingIcon={<BookOpen/>}>{w.passport}</FanAction></nav>;
+ const aside=<CreatorGroupHomeAside shortcuts={!compact && (!brand || wave) ? shortcuts : undefined} minimal={wave} celebrity={celebrity} schedule={schedule} slug={celebrity.slug} locale={locale} passportId={passportId} owned={owned}/>;
+ // KPEX: the rail is the only child of the benefits screen's side column (.pSide), so that column's sticky rule holds it under the header (group-benefits.module.css .pSide:has(> :only-child)).
+ return <DukjilProvider slug={celebrity.slug} locale={locale}><div className={styles.creatorHomeLayout} data-wave-brand={wave||undefined}><div className={`${styles.creatorHomeMain} ${homeStyles.main}`} data-kpex={kpex||undefined}>
+  {kpex&&<><KpexBanner locale={locale}/><KpexBrands locale={locale}/>{compact&&<KpexTicketAlert locale={locale}/>}<KpexCategories locale={locale}/></>}
   {celebrity.slug===WAVE_FANPAGE_SLUG&&<WaveMeetingsSection locale={locale} now={Date.now()}/>}
   <CreatorLiveSlot slug={celebrity.slug} locale={locale}/>
   <EventLikeCard slug={celebrity.slug} locale={locale}/>
@@ -114,17 +123,17 @@ export function CreatorGroupHome({celebrity,locale,channelId,passportId,owned,on
   <BrandShopPreview slug={celebrity.slug} name={celebrity.name} locale={locale}/>
   {!brand&&<BannerSlot slot='fanpage_below_gallery' locale={locale}/>}
   <CreatorCommerceHome slug={celebrity.slug} locale={locale}/>
-  {participantsOnly(<section className={homeStyles.stories}>
+  {participantsOnly(<section className={homeStyles.stories} data-figma-node={kpex?'28:997 28:486':undefined}>
    <header className={homeStyles.storiesHeader}><FanHeading>{fanStories[locale]}</FanHeading><FanSectionLink href={returnTo}>{viewAllText(locale)}</FanSectionLink></header>
-   <div className={homeStyles.toolbar}><FanTabs variant='chip' label={fanStories[locale]} current={filter} items={filters}/><EarnBadgeCorner action='post' locale={locale}><FanAction href={writeHref} variant='primary' trailingIcon={<Pencil/>}>{m.write}</FanAction></EarnBadgeCorner></div>
+   <div className={homeStyles.toolbar}><FanTabs variant='chip' label={fanStories[locale]} current={filter} items={filters}/><EarnBadgeCorner action='post' locale={locale}><FanAction href={writeHref} variant={kpex?'secondary':'primary'} trailingIcon={<Pencil/>}>{m.write}</FanAction></EarnBadgeCorner></div>
    {feed?<>{feed.items.length?postRows(feed.items):<FanState inline compact kind='empty' title={noPostsText(locale)}/>}</>:failed?<FanState inline compact kind='error' title={t.error} actions={<FanAction variant='text' onClick={()=>lanes.forEach(lane=>lane.retry())}>{t.retry}</FanAction>}/>:officialFirst?<>{postRows(officialFirst)}<FanSkeletonRows rows={5} variant='post'/></>:<FanSkeletonRows rows={5} variant='post'/>}
-   {pageCount!==null&&(Boolean(feed?.items.length)||page>1||pageCount>1)&&<FanPagination page={page} pageCount={pageCount} onPage={setPage} locale={locale} label={t.more}/>}
-   <CreatorBoardFooter searchLabel={t.search} onSearch={value=>{setPage(1);setSearch(value.normalize('NFC'));}}/>
+   {pageCount!==null&&(kpex?pageCount>1:Boolean(feed?.items.length)||page>1||pageCount>1)&&<FanPagination page={page} pageCount={pageCount} onPage={setPage} locale={locale} label={t.more}/>}
+   {!kpex&&<CreatorBoardFooter searchLabel={t.search} onSearch={value=>{setPage(1);setSearch(value.normalize('NFC'));}}/>}
   </section>)}
   {!brand&&<BannerSlot slot='fanpage_second' locale={locale}/>}
-  <div className={styles.mobileParticipation}>{compact&&<><JjinfanGauge slug={celebrity.slug} locale={locale}/><FanMissions preview={3} locale={locale} slug={celebrity.slug} title={locale==='ko'?'팬 활동':t.activities} passportHref={passportHref} proofHref={proofHref} onAttendance={trigger=>{attendanceTrigger.current=trigger;setAttendanceOpen(true);}}/></>}{!wave&&<CreatorScheduleCard celebrity={celebrity} locale={locale} schedule={schedule}/>}</div>
+  <div className={styles.mobileParticipation}>{compact&&<>{!kpex&&<JjinfanGauge slug={celebrity.slug} locale={locale}/>}<FanMissions preview={3} locale={locale} slug={celebrity.slug} title={locale==='ko'?'팬 활동':t.activities} passportHref={passportHref} proofHref={proofHref} onAttendance={trigger=>{attendanceTrigger.current=trigger;setAttendanceOpen(true);}}/></>}{!wave&&(kpex?<KpexRailGroup><KpexScheduleCard locale={locale}/></KpexRailGroup>:<CreatorScheduleCard celebrity={celebrity} locale={locale} schedule={schedule}/>)}</div>
   {(compact || (brand && !wave)) && shortcuts}
- </div>{attendanceOpen&&<CreatorAttendanceEntry slug={celebrity.slug} pageName={celebrity.name} locale={locale} reviewHref={`/c/${encodeURIComponent(celebrity.slug)}/verify?locale=${locale}`} onClose={()=>{setAttendanceOpen(false);requestAnimationFrame(()=>attendanceTrigger.current?.focus());}}/>}<CreatorGroupHomeAside shortcuts={!compact && (!brand || wave) ? shortcuts : undefined} minimal={wave} celebrity={celebrity} schedule={schedule} slug={celebrity.slug} locale={locale} passportId={passportId} owned={owned}/></div></DukjilProvider>;
+ </div>{attendanceOpen&&<CreatorAttendanceEntry slug={celebrity.slug} pageName={celebrity.name} locale={locale} reviewHref={`/c/${encodeURIComponent(celebrity.slug)}/verify?locale=${locale}`} onClose={()=>{setAttendanceOpen(false);requestAnimationFrame(()=>attendanceTrigger.current?.focus());}}/>}{kpex?<div className={`${benefitStyles.pSide} ${styles.creatorHomeSide}`}>{aside}</div>:aside}</div></DukjilProvider>;
 }
 
 export function CreatorBrandNewsPreview({slug,locale}:{slug:string;locale:AppLocale}){const t=groupsCopy(locale),r=useCommunityResource(`/api/celebrities/${encodeURIComponent(slug)}/feed?locale=${toContentLocale(locale)}&source=official`,parse);return <section className={styles.brandCreatorNews}><h2>{t.news}</h2>{r.state.status==='ready'?r.state.data.items.slice(0,2).map(item=>{const href=item.kind==='notice'?`/c/${slug}/notices/${item.slug}?locale=${locale}`:item.kind==='chzzk'?`/c/${slug}/updates/chzzk/${item.id}?locale=${locale}`:boardHref(slug,locale,{source:'official'}),title=item.kind==='notice'?item.title:item.kind==='chzzk'?item.text:item.body;return <Link key={item.id} href={href as Route}><strong translate='no'>{title}</strong><ArrowRight size={16} aria-hidden='true'/></Link>;}):r.state.status==='error'?<div role='alert'><p>{t.error}</p><FanAction onClick={r.retry}>{t.retry}</FanAction></div>:<FanSkeletonRows rows={2} variant='plain'/>}</section>;}

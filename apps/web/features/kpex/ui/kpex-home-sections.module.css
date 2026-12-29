@@ -1,0 +1,44 @@
+/* KPEX 홈의 배너·브랜드 참가·K 카테고리. Figma PuSBfshKD5ekHvKZ9i6SmM 28:285(1440)·28:825(390). 글자는 FanText·FanHeading 이 맡는다.
+   배너 글 줄 사이는 시안대로 390 8px(28:906→28:907→32:291)·1440 12px(28:391→28:393→28:395). */
+.banner { position: relative; display: flex; align-items: flex-end; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-card); background: var(--color-ink); isolation: isolate; }
+.bannerImage { object-fit: cover; object-position: 50% 50%; }
+/* design-lint-allow S1 until=2027-06-15: 사진 위 글자를 읽히게 하는 어두운 띠. 승인 시안 28:898·28:383 의 값이다(390 아래→위, 1440 왼쪽→오른쪽) */
+.banner::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(to bottom, transparent 20%, color-mix(in srgb, var(--color-ink) 60%, transparent) 50%, color-mix(in srgb, var(--color-ink) 90%, transparent)); }
+.bannerBody { position: relative; z-index: 1; display: grid; justify-items: start; gap: var(--space-2); width: 100%; padding: var(--space-5); color: var(--color-surface); }
+/* design-lint-allow N33,D1,T3,scale-unlimited/declaration-strict-value until=2027-06-15: 배너 제목 26(390)·32(1440)은 승인 시안 28:898·28:383 값이다. 홈 히어로(guest-home)의 32와 같다 */
+.bannerTitle { margin: 0; font-size: 26px; line-height: var(--fan-heading-leading); font-weight: var(--fan-heading-weight); letter-spacing: var(--fan-heading-tracking); text-wrap: balance; }
+.bannerDate { margin: 0; }
+.bannerAction.bannerAction { width: auto; margin-top: var(--space-2); padding-inline: var(--space-5); }
+
+@media (min-width: 1024px) {
+  .banner { aspect-ratio: auto; height: 344px; align-items: center; }
+  .bannerImage { object-position: 50% 85%; }
+  /* design-lint-allow S1 until=2027-06-15: 위와 같은 어두운 띠(1440 왼쪽→오른쪽) */
+  .banner::before { background: linear-gradient(to right, color-mix(in srgb, var(--color-ink) 88%, transparent), color-mix(in srgb, var(--color-ink) 72%, transparent) 50%, transparent 85%); }
+  .bannerBody { gap: var(--space-3); padding: 0 0 0 calc(var(--space-12) + var(--space-2)); }
+  /* design-lint-allow N33,D1,scale-unlimited/declaration-strict-value until=2027-06-15: 위와 같은 시안 값(1440은 32) */
+  .bannerTitle { max-width: 14em; font-size: 32px; }
+}
+
+.brands, .categories { display: grid; gap: var(--space-2); min-width: 0; color: var(--color-ink); }
+.sectionHead { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; }
+.offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.offers > li { min-width: 0; }
+.offer { display: grid; grid-template-rows: auto 1fr; height: 100%; overflow: hidden; }
+.offerPhoto { position: relative; height: 128px; background: var(--color-line-subtle); }
+.offerPhoto img { object-fit: cover; }
+.offerBody > * { margin: 0; }
+.offerBody { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-4); }
+@media (min-width: 1024px) { .offerPhoto { height: 278px; } }
+
+/* 칸 폭은 가장 긴 이름(EN 'K-Business' 글 70 + 안쪽 16 + 칸 안 여백 16 = 102)이 한 줄로 다 들어가는 104 를 밑으로 둔다.
+   1024 미만: 104 칸을 옆으로 밀어 본다(시안 81 → 이름 잘림으로 넓힘). 1024 이상: 여덟 칸이 한 줄을 나누되 한 칸이 104 보다 좁아지는 폭(1024·1280 등, 본문 칸 872 미만)에서는 같은 줄을 옆으로 민다.
+   이름은 줄임표로 숨기지 않는다 — 글꼴이 달라 칸을 넘으면 두 줄로 내려간다. */
+/* 104 = 48 + 48 + 8 */
+.tiles { --kpex-tile-min: calc(var(--space-12) * 2 + var(--space-2)); }
+.tiles li { position: relative; width: var(--kpex-tile-min); height: 96px; overflow: hidden; border-radius: var(--radius-media); background: var(--color-line-subtle); }
+.tiles img { object-fit: cover; }
+.tileLabel { position: absolute; z-index: 1; top: var(--space-2); left: var(--space-2); max-width: calc(100% - var(--space-4)); padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-ink) 62%, transparent); color: var(--color-surface); }
+@media (min-width: 1024px) {
+  .tiles li { width: max(var(--kpex-tile-min), calc((100% - 7 * var(--space-2)) / 8)); height: 134px; }
+}

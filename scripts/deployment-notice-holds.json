@@ -267,5 +267,9 @@
   ],
   "instagram-post-cover": [
     "release-notes/2026-12-04-instagram-post-cover.json"
+  ],
+  "kpex-fanpage": [
+    "release-notes/2026-12-28-kpex-fanpage.json",
+    "release-notes/2026-12-29-kpex-hidden.json"
   ]
 }

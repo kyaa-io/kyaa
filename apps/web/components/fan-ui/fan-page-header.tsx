@@ -48,7 +48,7 @@ const unofficialLabels: Record<AppLocale, string> = {
   pt: "Página criada por fãs (não oficial)", fr: "Page créée par des fans (non officielle)", ru: "Страница от фанатов (неофициальная)",
 };
 
-export function FanPageHeader({ image, name, kind, fanLayout = kind === "fan", locale, description, descriptionLabels, descriptionAction, star, badge, verified = false, unofficial = false, grade, links = [], utility, menu, stats, tabs, frameId }: Readonly<{
+export function FanPageHeader({ image, name, kind, fanLayout = kind === "fan", locale, description, descriptionLabels, descriptionAction, star, badge, verified = false, officialLabel, unofficial = false, grade, links = [], utility, menu, stats, tabs, frameId }: Readonly<{
   image: FanPageImage;
   name: ReactNode;
   kind: FanPageKind;
@@ -64,6 +64,8 @@ export function FanPageHeader({ image, name, kind, fanLayout = kind === "fan", l
   badge?: ReactNode;
   /** kyaa가 등록한 크리에이터·브랜드의 페이지: 이름 바로 뒤에 kyaa official 표시. */
   verified?: boolean;
+  /** 공식 표지 글자. 있으면 이름 줄에 공식 표지를 붙인다(팬 페이지 종류에서도 보인다). */
+  officialLabel?: string;
   /** 팬이 신청해 연 페이지: kyaa official 표시 없이 '팬이 만든 페이지(비공식)' 표지를 단다. */
   unofficial?: boolean;
   /** 로그인 사용자의 내 팬 등급. 행동 줄 첫 칸(팬 인증 버튼의 자리)에 둔다. 비로그인에서는 넘기지 않는다. */
@@ -89,6 +91,7 @@ export function FanPageHeader({ image, name, kind, fanLayout = kind === "fan", l
         <div className={styles.titleRow}>
           <h1 className={styles.name}>{name}</h1>
           {verified ? <VerifiedMark className={styles.verified} /> : null}
+          {officialLabel ? <FanTag tone="neutral">{officialLabel}</FanTag> : null}
           {unofficial ? <FanTag tone="neutral">{unofficialLabels[locale]}</FanTag> : null}
           {kind === "fan" ? null : <FanTag tone={fanPageKindTone(kind)}>{fanPageKindLabel(locale, kind)}</FanTag>}
           {kind === "fan" ? null : badge}

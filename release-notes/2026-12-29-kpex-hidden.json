@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "KPEX 팬페이지를 비공개로 준비했어요. 공개 전까지는 검색 결과에 나오지 않고 주소로도 열리지 않아 이용자에게 보이는 변화는 없어요.",
+    "아래 사진은 공개했을 때의 모습이에요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/",
+  "images": [
+    "release-notes/images/2026-12-29-kpex-hidden-390.png",
+    "release-notes/images/2026-12-29-kpex-hidden-1440.png"
+  ]
+}
