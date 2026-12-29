@@ -84,7 +84,7 @@ export function FanPageHeader({ image, name, kind, fanLayout = kind === "fan", l
   const actions = Boolean(grade || star || utility);
   const linkNav = links.length > 0 ? <nav className={styles.links} aria-label={plainName || undefined}>{links.map((link) => <a key={`${link.kind}:${link.href}`} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.kind} data-platform={link.kind} data-outbound-kind={link.kind === "website" ? "website" : "social"}><img src={iconOf(link.kind)} width={24} height={24} alt="" /></a>)}</nav> : null;
   return <header className={styles.header} data-fan-page-header={kind} data-fan-layout={fanLayout || undefined} data-frame-id={frameId}>
-    <div className={styles.identity}>
+    <div className={styles.identity} data-figma-node="28:839 28:340">
       <FanPageImageSlot image={image} name={plainName} locale={locale} size={{ mobile: 116, desktop: 128 }} className={styles.image} priority />
       <div className={styles.body}>
       <div className={styles.headline}>
@@ -108,7 +108,7 @@ export function FanPageHeader({ image, name, kind, fanLayout = kind === "fan", l
       </div>
       {description ? <Description labels={descriptionLabels} action={descriptionAction}>{description}</Description> : null}
     </div>
-    {tabs ? <div className={styles.tabs}>{tabs}</div> : null}
+    {tabs ? <div className={styles.tabs} data-figma-node="28:869 28:371">{tabs}</div> : null}
   </header>;
 }
 
