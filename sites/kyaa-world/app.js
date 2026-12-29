@@ -1,4 +1,4 @@
-import { STAT_KEYS, changedDigits, decorateOutboundUrl, explorerUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, MONTHLY_STATS_PATH, FALLBACK_HUB_ADDRESS } from './lib.mjs';
+import { STAT_KEYS, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, MONTHLY_STATS_PATH, FALLBACK_HUB_ADDRESS, WATCH_MS, liveTotal, newRecordsUrl, parseNewRecords } from './lib.mjs';
 
 const POLL_MS = 30000;
 const ACTIVITY_MS = 300000;
@@ -55,8 +55,12 @@ function markStale() {
   badgeText.textContent = `Updated ${formatStamp(newest.asOf).monthDay}`;
 }
 
+// Records seen on the explorer, by hash: those newer than the published figures are added to the total.
+const records = new Map();
+
 function paint(snapshot) {
-  for (const key of STAT_KEYS) setCount(stats.querySelector(`[data-stat="${key}"]`), formatCount(snapshot.values[key]));
+  const values = { ...snapshot.values, total: liveTotal(snapshot, [...records.values()]) };
+  for (const key of STAT_KEYS) setCount(stats.querySelector(`[data-stat="${key}"]`), formatCount(values[key]));
 }
 
 function readStored() {
@@ -109,6 +113,34 @@ async function refreshActivity() {
   }
 }
 
+// The two-second loop. One request at a time, none while the tab is hidden, and a failure changes nothing.
+let watching = false;
+let watchTimer;
+let fromBlock = null;
+let recountedAt = 0;
+async function watch() {
+  clearTimeout(watchTimer);
+  if (!newest.blockTimestamp || document.visibilityState !== 'visible') { watching = false; return; }
+  watching = true;
+  fromBlock ??= newest.blockNumber;
+  try {
+    const response = await fetch(newRecordsUrl(FALLBACK_HUB_ADDRESS, fromBlock), { headers: { Accept: 'application/json' }, credentials: 'omit', signal: AbortSignal.timeout(8000) });
+    const found = response.ok ? parseNewRecords(await response.json()) : null;
+    const fresh = (found || []).filter((record) => !records.has(record.hash));
+    for (const record of fresh) {
+      records.set(record.hash, record);
+      fromBlock = Math.max(fromBlock, record.block);
+    }
+    if (fresh.length) {
+      paint(newest);
+      // Daily and weekly are recounted from the full history, at most once a minute.
+      if (Date.now() - recountedAt > 60000) { recountedAt = Date.now(); refreshActivity(); }
+    }
+  } catch { /* Explorer unreachable: keep what is on screen. */ }
+  clearTimeout(watchTimer);
+  watchTimer = setTimeout(watch, WATCH_MS);
+}
+
 let inFlight = null;
 async function refresh() {
   // A new request replaces the previous one, so an older answer can never arrive after a newer one.
@@ -128,6 +160,7 @@ async function refresh() {
     }
     newest = snapshot;
     paint(snapshot);
+    if (!watching) watch();
     stats.dataset.state = 'live';
     badgeText.textContent = 'Live';
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch { /* private mode: keep going */ }
@@ -145,7 +178,10 @@ function schedule() {
   clearInterval(timer);
   if (document.visibilityState === 'visible') timer = setInterval(refresh, POLL_MS);
 }
-document.addEventListener('visibilitychange', () => { schedule(); if (document.visibilityState === 'visible') refresh(); });
+document.addEventListener('visibilitychange', () => {
+  schedule();
+  if (document.visibilityState === 'visible') { refresh(); watch(); } else { clearTimeout(watchTimer); watching = false; }
+});
 Promise.allSettled([refresh(), refreshActivity()]).then(() => setTimeout(announceChanges, 1000));
 schedule();
 setInterval(refreshActivity, ACTIVITY_MS);

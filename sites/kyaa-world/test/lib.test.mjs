@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, countMonthlyWallets, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats } from '../lib.mjs';
+import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, countMonthlyWallets, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, EXPLORER_BASE, FALLBACK_HUB_ADDRESS, parseNewRecords, liveTotal, newRecordsUrl } from '../lib.mjs';
 
 const live = {
   onchain: {
@@ -136,4 +136,52 @@ test('loadActivity counts 24 h transactions and distinct 7 day wallets over page
 test('loadActivity returns nothing instead of a partial count', async () => {
   assert.equal(await loadActivity(async () => null, wallet('f'), NOW), null);
   assert.equal(await loadActivity(async () => ({ items: [tx(1, wallet('a'))], next_page_params: { block_number: 1 } }), wallet('f'), NOW), null);
+});
+
+const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+test('the page is English only: no Hangul in anything it serves', () => {
+  for (const file of ['index.html', 'app.js', 'lib.mjs', 'styles.css']) {
+    assert.doesNotMatch(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/, file);
+  }
+  assert.match(page, /<html lang="en">/);
+});
+
+test('each of the six stat tiles is one new-tab link to its explorer page', () => {
+  const hub = `${EXPLORER_BASE}/address/${FALLBACK_HUB_ADDRESS}`;
+  const expected = {
+    total: `${hub}?tab=txs`,
+    daily: `${hub}?tab=txs`,
+    wallets: `${hub}?tab=logs`,
+    weekly: `${hub}?tab=logs`,
+    monthly: `${hub}?tab=logs`,
+    passports: `${EXPLORER_BASE}/token/0xb6c5f48d770a732deb374226eda1e5be209b7ed4?tab=inventory`,
+  };
+  const tiles = [...page.matchAll(/<li><a class="stat [^"]*" href="([^"]+)" target="_blank" rel="noopener noreferrer"[^>]*>.*?data-stat="(\w+)"/g)];
+  assert.deepEqual(Object.fromEntries(tiles.map(([, href, key]) => [key, href])), expected);
+});
+
+const record = (hash, seconds, wallet = 'a'.repeat(40), extra = {}) => ({
+  hash, blockNumber: '45200000', timeStamp: String(seconds), isError: '0',
+  input: `0x7a3256ac${'0'.repeat(64 * 5)}${'0'.repeat(24)}${wallet}`, ...extra,
+});
+
+test('new records: only successful ActionHub records of real wallets count, and an error answer is not a list', () => {
+  const found = parseNewRecords({ result: [
+    record('0x1', 2000),
+    record('0x2', 2001, '29b000d7791c671a9556a0c83b985b7487364082'),
+    record('0x3', 2002, 'b'.repeat(40), { isError: '1' }),
+    record('0x4', 2003, 'c'.repeat(40), { input: '0x12345678' }),
+  ] });
+  assert.deepEqual(found.map(({ hash }) => hash), ['0x1']);
+  assert.deepEqual(parseNewRecords({ message: 'No transactions found', result: [] }), []);
+  assert.equal(parseNewRecords({ message: 'Too many requests', result: null }), null);
+});
+
+test('the total adds only the records written after the last block the figures cover', () => {
+  const snapshot = { values: { total: 100 }, blockTimestamp: new Date(2000 * 1000).toISOString() };
+  const records = [{ time: 1999000 }, { time: 2000000 }, { time: 2001000 }];
+  assert.equal(liveTotal(snapshot, records), 101);
+  assert.equal(liveTotal({ values: { total: 100 }, blockTimestamp: null }, records), 100);
+  assert.match(newRecordsUrl('0xabc', 7), /action=txlist&address=0xabc&startblock=7&/);
 });

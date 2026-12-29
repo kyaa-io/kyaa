@@ -40,7 +40,9 @@ export function parseLiveDashboard(body) {
   const asOf = formatStamp(onchain.asOf) ? onchain.asOf : null;
   if (blockNumber === null || asOf === null) return null;
   const hubAddress = /^0x[0-9a-fA-F]{40}$/.test(proof.hubAddress || '') ? proof.hubAddress : FALLBACK_HUB_ADDRESS;
-  return { values, blockNumber, asOf, hubAddress };
+  // The time of the last block the figures cover. Records after it are added by the page from the explorer.
+  const blockTimestamp = formatStamp(onchain.blockTimestamp) ? onchain.blockTimestamp : null;
+  return { values, blockNumber, blockTimestamp, asOf, hubAddress };
 }
 
 // The same internal test wallet the kyaa.io dashboard leaves out (apps/web/server/onchain/public-config.ts).
@@ -51,6 +53,36 @@ export const ACTIVITY_PAGE_LIMIT = 30;
 export function explorerActivityUrl(hubAddress, next) {
   const query = new URLSearchParams({ filter: 'to', ...next });
   return `${EXPLORER_BASE}/api/v2/addresses/${hubAddress}/transactions?${query}`;
+}
+
+// New ActionHub records only: the answer is a few bytes until a record arrives, so it can be read every two seconds.
+export const WATCH_MS = 2000;
+export function newRecordsUrl(hubAddress, startBlock) {
+  const query = new URLSearchParams({ module: 'account', action: 'txlist', address: hubAddress, startblock: startBlock, sort: 'asc', page: 1, offset: 200 });
+  return `${EXPLORER_BASE}/api?${query}`;
+}
+
+// The ActionHub record method. The wallet is the sixth word of its request tuple.
+const RECORD_METHOD = '0x7a3256ac';
+
+// Successful records of that answer, without the QA wallet. Null when the answer is not a list (rate limit, error).
+export function parseNewRecords(body) {
+  if (!body || !Array.isArray(body.result)) return null;
+  return body.result.flatMap((transaction) => {
+    const { hash, input = '', isError } = transaction;
+    const block = Number(transaction.blockNumber);
+    const time = Number(transaction.timeStamp) * 1000;
+    if (!hash || isError !== '0' || !input.startsWith(RECORD_METHOD) || !Number.isSafeInteger(block) || !time) return [];
+    const wallet = `0x${input.slice(10 + 5 * 64 + 24, 10 + 6 * 64)}`.toLowerCase();
+    return QA_WALLETS.has(wallet) ? [] : [{ hash, block, time }];
+  });
+}
+
+// The published total plus the records written after the last block it covers. Nothing is estimated.
+export function liveTotal(snapshot, records) {
+  const covered = Date.parse(snapshot.blockTimestamp);
+  if (Number.isNaN(covered)) return snapshot.values.total;
+  return snapshot.values.total + records.filter((record) => record.time > covered).length;
 }
 
 // The wallet a record was written for: the sixth field of the request tuple of an ActionHub call.
