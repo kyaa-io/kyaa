@@ -26,12 +26,15 @@
 /* 시트 목록(Figma 17:1001): 행(FanItemRow) 사이 선 1. */
 .sheetList { display: grid; margin: 0; padding: 0; list-style: none; }
 .sheetList li + li { border-top: 1px solid var(--color-line-subtle); }
-.facts { display: grid; min-width: 0; justify-items: start; gap: var(--space-1); overflow-wrap: anywhere; }
+/* 목록 행(88)은 세 줄의 줄 높이만으로 사진 64 안에 들어가고, 상세는 줄 사이 4(Figma 17:156). */
+.facts { display: grid; min-width: 0; justify-items: start; overflow-wrap: anywhere; }
+.itemTop .facts { gap: var(--space-1); }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); color: var(--color-muted); }
 /* 시트 상세(Figma 17:156 ItemCard): 묶음 사이 16, 위 사진 96 · 글 사이 16. */
 .item { display: grid; gap: var(--space-4); }
 .itemTop { display: flex; align-items: center; gap: var(--space-4); }
-.buy { display: grid; }
+/* 주 버튼 폭 상한 320(DESIGN.md)은 그대로 두고 칸 가운데에 놓는다. */
+.buy { display: grid; justify-items: center; }
 .priceNote { color: var(--color-muted); text-align: center; }
 .backTitle { display: inline-flex; align-items: center; gap: var(--space-1); }
 /* 크리에이터 한마디(Figma 2:41): 연분홍 면 하나, 얼굴 28, 사이 12. */

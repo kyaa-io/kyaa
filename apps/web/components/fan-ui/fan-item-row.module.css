@@ -3,7 +3,7 @@
 .row:focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
 .chevron { display: grid; width: var(--min-target); height: var(--min-target); place-items: center; color: var(--color-muted); }
 /* 사진 칸(64 · 상세 96): 제품 전체가 보이게 contain(docs/design/image-framing.md). 사진이 없으면 분류 아이콘. */
-.thumb { display: grid; flex: none; width: 64px; height: 64px; overflow: hidden; place-items: center; border: 1px solid var(--color-line-subtle); border-radius: var(--radius-media); background: var(--color-surface); color: var(--color-accent-ink); }
+.thumb { display: flex; flex: none; width: 64px; height: 64px; overflow: hidden; align-items: center; justify-content: center; border: 1px solid var(--color-line-subtle); border-radius: var(--radius-media); background: var(--color-surface); color: var(--color-accent-ink); }
 .thumb[data-size="96"] { width: 96px; height: 96px; }
 .thumb[data-item-thumb="icon"] { background: var(--color-accent-soft); }
-.thumb img { width: 100%; height: 100%; margin: 0; object-fit: contain; }
+.thumb img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; margin: 0; object-fit: contain; }
