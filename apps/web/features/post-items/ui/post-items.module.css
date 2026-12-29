@@ -8,9 +8,11 @@
 .overlay { position: absolute; inset-inline: var(--space-3); bottom: var(--space-3); display: flex; align-items: center; gap: var(--space-2); pointer-events: none; }
 .overlay > * { pointer-events: auto; }
 /* 장소 이름은 사진 위 한 줄에서 남는 폭까지 쓰고, 넘칠 때만 '…'(전체 이름은 시트에서 본다). */
-.overlay > :first-child { flex: none; }
+.overlay > :not(.placePill) { flex: none; }
 .placePill { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.placeLabel { display: flex; gap: var(--space-1); }
 .placeName { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.placeMore { flex: none; white-space: nowrap; }
 
 .section { display: grid; margin: 0 0 var(--space-6); border-top: 1px solid var(--color-line-subtle); scroll-margin-top: calc(var(--space-16) + var(--space-6)); }
 .section:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }

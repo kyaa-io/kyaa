@@ -11,10 +11,10 @@ const items: PublicItems = { items: [{ id: "00000000-0000-4000-8000-000000000003
 const draw = (href: string, info: PublicItems | null = items) => render(<PostItemsProvider info={info} locale="ko" hasPhoto={false}><PostLeadMedia lead={{ kind: "cover", href, image }} locale="ko" /></PostItemsProvider>);
 
 describe("the lead video cover", () => {
-  it("plays an Instagram video in its own place, in Instagram's embed page, with the item pills over the cover", () => {
+  it("plays an Instagram video in its own place, in Instagram's embed page, with the place chip over the cover", () => {
     const { container } = draw("https://www.instagram.com/changha/reel/DeAbCdEf123/");
     expect(screen.queryByRole("link")).toBeNull();
-    expect(screen.getByRole("button", { name: "아이템 1" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "아이템 1" })).toBeNull();
     expect(screen.getByRole("button", { name: "루브르 아부다비 · 아부다비" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "인스타그램 영상 재생" }));
     const player = container.querySelector("iframe")!;
