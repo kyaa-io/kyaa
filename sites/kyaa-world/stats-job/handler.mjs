@@ -1,5 +1,6 @@
 // Counts the wallets of the last 30 days once an hour and publishes them as /live/stats-monthly.json.
 // Runs as an AWS Lambda (handler). `node stats-job/handler.mjs` prints the same JSON without writing anywhere.
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { countMonthlyWallets, FALLBACK_HUB_ADDRESS, MONTHLY_STATS_PATH, parseLiveDashboard } from '../lib.mjs';
 
@@ -20,7 +21,8 @@ export async function aggregate(fetchPage = fetchJson, now = Date.now()) {
 }
 
 export async function handler() {
-  const { S3Client, PutObjectCommand } = await import('@aws-sdk/client-s3'); // shipped with the Lambda runtime
+  // Shipped with the Lambda runtime; require() finds it through NODE_PATH, which an ES import does not read.
+  const { S3Client, PutObjectCommand } = createRequire(import.meta.url)('@aws-sdk/client-s3');
   const result = await aggregate();
   await new S3Client({}).send(new PutObjectCommand({
     Bucket: process.env.STATS_BUCKET,
