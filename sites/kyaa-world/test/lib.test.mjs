@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, countMonthlyWallets, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, EXPLORER_BASE, FALLBACK_HUB_ADDRESS, loadNewRecords, RECORD_PAGE_SIZE, liveTotal, newRecordsUrl } from '../lib.mjs';
+import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, countMonthlyWallets, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, FALLBACK_HUB_ADDRESS, LEGACY_HUB_ADDRESS, hubLogsUrl, loadNewRecords, LOG_LIMIT, liveTotal, TILE_LINKS } from '../lib.mjs';
 
 const live = {
   onchain: {
@@ -73,15 +73,15 @@ test('same time: a lower block number is older, an equal one is accepted', () =>
 });
 
 // R7: each of the 24 photos opens its creator's fanpage, in the wide and in the phone mosaic.
-test('both mosaics link 24 photos of 13 creators, each to the fanpage its alt text names', () => {
+test('both mosaics link 24 photos of 14 creators, each to the fanpage its alt text names', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const slugs = { Changha: 'changha', 'We;Na': 'wena', Yuna: 'yuna', 'Jenny Jeong': 'jenny-jeong', NCHIVE: 'nchive', Elina: 'elina', Hyunji: 'hyunji', Jaehee: 'thisisj-official', ARYEOM: 'aryeom', 'Myungho Park': 'park-myungho', 'Kim Minju': 'mmnoo-s', ifew: 'ifewknow', Hiroro: 'hiroro' };
+  const slugs = { Changha: 'changha', 'We;Na': 'wena', Yuna: 'yuna', 'Jenny Jeong': 'jenny-jeong', NCHIVE: 'nchive', Elina: 'elina', Hyunji: 'hyunji', Jaehee: 'thisisj-official', ARYEOM: 'aryeom', 'Myungho Park': 'park-myungho', 'Kim Minju': 'mmnoo-s', ifew: 'ifewknow', Hiroro: 'hiroro', 'Lee Yoonmi': 'leeyoonmi' };
   for (const name of ['wide', 'narrow']) {
     const list = html.slice(html.indexOf(`mosaic mosaic--${name}`), html.indexOf('\n      </ul>', html.indexOf(`mosaic mosaic--${name}`)));
     const cells = [...list.matchAll(/href="([^"]+)"[^>]*><img src="([^"]+)"[^>]*alt="(.+?) fanpage"/g)];
     assert.equal(cells.length, 24);
     assert.equal(new Set(cells.map(([, , src]) => src)).size, 24);
-    assert.equal(new Set(cells.map(([, , , alt]) => alt)).size, 13);
+    assert.equal(new Set(cells.map(([, , , alt]) => alt)).size, 14);
     for (const [, href, , alt] of cells) assert.equal(href, `https://kyaa.io/${slugs[alt]}`);
   }
 });
@@ -117,13 +117,13 @@ test('only digits that changed roll, and the characters still spell the new numb
   assert.equal(changedDigits('750', '750').some((part) => part.changed), false);
 });
 
-const tx = (hoursAgo, wallet, status = 'ok') => ({ timestamp: new Date(Date.parse('2026-12-28T00:00:00Z') - hoursAgo * 3600000).toISOString(), status, decoded_input: { parameters: [{ name: 'request', value: ['0x', '1', '10', '1', '1', wallet] }] } });
+const tx = (hoursAgo, wallet, status = 'ok') => ({ timestamp: new Date(Date.parse('2026-12-28T00:00:00Z') - hoursAgo * 3600000).toISOString(), status, raw_input: '0x7a3256ac', decoded_input: { parameters: [{ name: 'request', value: ['0x', '1', '10', '1', '1', wallet] }] } });
 const wallet = (digit) => `0x${digit.repeat(40)}`;
 const NOW = Date.parse('2026-12-28T00:00:00Z');
 
-test('loadActivity counts 24 h transactions and distinct 7 day wallets over pages, every wallet, leaving out failures', async () => {
+test('loadActivity counts 24 h transactions and distinct 7 day wallets over pages, every wallet, leaving out failures and imported history', async () => {
   const pages = [
-    { items: [tx(1, wallet('a')), tx(2, wallet('a')), tx(3, wallet('b'), 'error'), tx(4, '0x29b000d7791c671a9556a0c83b985b7487364082')], next_page_params: { block_number: 2 } },
+    { items: [tx(1, wallet('a')), tx(2, wallet('a')), tx(3, wallet('b'), 'error'), tx(4, '0x29b000d7791c671a9556a0c83b985b7487364082'), { ...tx(5, wallet('e')), raw_input: '0x742688de' }], next_page_params: { block_number: 2 } },
     { items: [tx(30, wallet('c')), tx(200, wallet('d'))], next_page_params: { block_number: 1 } },
   ];
   const asked = [];
@@ -147,59 +147,89 @@ test('the page is English only: no Hangul in anything it serves', () => {
   assert.match(page, /<html lang="en">/);
 });
 
-test('each of the six stat tiles is one new-tab link to its explorer page', () => {
-  const hub = `${EXPLORER_BASE}/address/${FALLBACK_HUB_ADDRESS}`;
-  const expected = {
-    total: `${hub}?tab=txs`,
-    daily: `${hub}?tab=txs`,
-    wallets: `${hub}?tab=logs`,
-    weekly: `${hub}?tab=logs`,
-    monthly: `${hub}?tab=logs`,
-    passports: `${hub}?tab=logs`,
-  };
+test('each of the six stat tiles is one new-tab link to the explorer list it is counted from', () => {
   const tiles = [...page.matchAll(/<li><a class="stat [^"]*" href="([^"]+)" target="_blank" rel="noopener noreferrer"[^>]*>.*?data-stat="(\w+)"/g)];
-  assert.deepEqual(Object.fromEntries(tiles.map(([, href, key]) => [key, href])), expected);
+  const links = Object.fromEntries(tiles.map(([, href, key]) => [key, href.replaceAll('&amp;', '&')]));
+  assert.deepEqual(links, TILE_LINKS);
+  assert.equal(new Set(Object.values(links)).size, 6, 'no two tiles share a page');
+  const filter = (key) => Object.fromEntries(new URL(links[key]).searchParams);
+  const record = '0x2b15daac,0x7a3256ac';
+  const hubs = `${FALLBACK_HUB_ADDRESS},${LEGACY_HUB_ADDRESS}`;
+  const calls = (methods, to, age) => ({ transaction_types: 'contract_interaction', methods, to_address_hashes_to_include: to, ...(age && { age }) });
+  assert.deepEqual(filter('total'), calls(`${record},0x197c7a41,0x05affe4c`, hubs));
+  assert.deepEqual(filter('daily'), calls(`${record},0x197c7a41,0x05affe4c`, FALLBACK_HUB_ADDRESS, '24h'));
+  assert.deepEqual(filter('wallets'), calls(record, hubs));
+  assert.deepEqual(filter('weekly'), calls(record, FALLBACK_HUB_ADDRESS, '7d'));
+  assert.deepEqual(filter('monthly'), calls(record, FALLBACK_HUB_ADDRESS, '1m'));
+  assert.equal(filter('passports').token_contract_address_hashes_to_include, '0xb6c5f48d770a732deb374226eda1e5be209b7ed4,0x17f9fb7658a326dd88db523739c227faf50fca20');
 });
 
-const record = (hash, seconds, extra = {}) => ({
-  hash, blockNumber: String(45200000 + seconds), timeStamp: String(seconds), isError: '0', input: `0x7a3256ac${'0'.repeat(64 * 12)}`, ...extra,
+const RECORDED = '0x751652e30d86f3fe81465f3ce8c78a239c78668ed67194a53ec733e2a4227961';
+const INVALIDATED = '0x715b27f1fb39ae4614943b2f07a7d16613eda73380af3c03f4c93164877848c6';
+const CORRECTED = '0xf433f3d57aa408064129793eda46616f33f89f6c3add6521f56b8a3bca9b4e52';
+const LINKED = '0x2e7c0cc6dae89c0bfb9a705c6b2e746775b8e3d16e890e8c593597942706fd35';
+const hex = (value) => `0x${value.toString(16)}`;
+const log = (transactionHash, block, topic = RECORDED, { origin = 0, id = '0xid' } = {}) => ({
+  transactionHash, blockNumber: hex(block), timeStamp: hex(block), topics: [topic, id],
+  data: topic === RECORDED ? `0x${'0'.repeat(64 * 8)}${String(origin).padStart(64, '0')}${'0'.repeat(64)}` : '0x',
 });
-const recordedEvent = (origin) => ({ result: [{ data: `0x${'0'.repeat(64 * 8)}${String(origin).padStart(64, '0')}${'0'.repeat(64)}` }] });
-
-test('new records: every successful record, correction and invalidation of a native record, as the dashboard counts them', async () => {
-  const native = '1'.repeat(64);
-  const imported = '2'.repeat(64);
-  const rows = [
-    record('0x1', 1),
-    record('0x2', 2, { input: `0x2b15daac${'0'.repeat(64 * 12)}` }), // recordOnly
-    record('0x3', 3, { isError: '1' }),
-    record('0x4', 4, { input: `0x742688de${native}` }), // imported history
-    record('0x5', 5, { input: `0x197c7a41${native}${'0'.repeat(64)}` }), // invalidate a native record
-    record('0x6', 6, { input: `0x05affe4c${imported}` }), // correct an imported record
-    record('0x7', 7, { input: '0x12345678' }),
-  ];
-  const fetchJson = async (url) => url.includes('getLogs') ? recordedEvent(url.includes(imported) ? 1 : 0) : { result: rows };
-  const found = await loadNewRecords(fetchJson, '0xabc', 45200000, new Map());
-  assert.deepEqual(found.records.map(({ hash }) => hash), ['0x1', '0x2', '0x5']);
-  assert.equal(found.fromBlock, 45200007, 'the cursor passes transactions that do not count');
-  assert.deepEqual((await loadNewRecords(fetchJson, '0xabc', 45200000, new Map([['0x1', 1], ['0x5', 1]]))).records.map(({ hash }) => hash), ['0x2']);
-});
-
-test('new records are read to the last page, even when one block fills a page, and a failed part counts nothing', async () => {
-  const full = Array.from({ length: RECORD_PAGE_SIZE }, (_, i) => record(`0xa${i}`, 1));
+// Answers like the explorer: events from the asked block on, oldest first, never more than its limit.
+const explorer = (logs, origins = {}) => {
   const asked = [];
-  const found = await loadNewRecords(async (url) => { asked.push(url); return { result: asked.length === 1 ? full : [record('0xb', 1)] }; }, '0xabc', 7, new Map());
-  assert.equal(found.records.length, RECORD_PAGE_SIZE + 1);
-  assert.match(asked[1], /startblock=7&sort=asc&page=2&/);
-  assert.equal(await loadNewRecords(async (url) => url.includes('page=2') ? { result: null } : { result: full }, '0xabc', 7, new Map()), null);
-  assert.equal(await loadNewRecords(async (url) => url.includes('getLogs') ? { result: null } : { result: [record('0x5', 5, { input: `0x197c7a41${'1'.repeat(64)}` })] }, '0xabc', 7, new Map()), null);
-  assert.deepEqual(await loadNewRecords(async () => ({ message: 'No transactions found', result: [] }), '0xabc', 7, new Map()), { records: [], fromBlock: 7 });
+  const fetchJson = async (url) => {
+    const query = new URL(url).searchParams;
+    asked.push(query);
+    if (query.has('topic1')) return { result: query.get('topic1') in origins ? [log('0xold', 1, RECORDED, { origin: origins[query.get('topic1')] })] : null };
+    return { result: logs.filter((entry) => Number(entry.blockNumber) >= Number(query.get('fromBlock'))).slice(0, LOG_LIMIT) };
+  };
+  return { fetchJson, asked };
+};
+
+test('new records: transactions with a record, invalidation or correction event, as the dashboard counts them', async () => {
+  const { fetchJson } = explorer([
+    log('0x1', 1), log('0x1', 1, LINKED), log('0x1', 1), // one transaction, several events
+    log('0x2', 2, LINKED), // nothing recorded
+    log('0x3', 3, RECORDED, { origin: 1 }), // imported history
+    log('0x4', 4, INVALIDATED, { id: '0xnative' }),
+    log('0x5', 5, INVALIDATED, { id: '0ximported' }),
+    log('0x6', 6, CORRECTED, { id: '0xnative' }), log('0x6', 6),
+  ], { '0xnative': 0, '0ximported': 1 });
+  const found = await loadNewRecords(fetchJson, '0xabc', 1, new Map());
+  assert.deepEqual(found.records.map(({ hash, native }) => [hash, native]), [['0x1', true], ['0x3', false], ['0x4', true], ['0x5', false], ['0x6', true]]);
+  assert.equal(found.fromBlock, 6);
+  const again = await loadNewRecords(fetchJson, '0xabc', 1, new Map(found.records.map((record) => [record.hash, record])));
+  assert.deepEqual(again, { records: [], fromBlock: 6 }, 'what is known is neither counted nor looked up again');
 });
 
-test('the total adds only the records written after the last block the figures cover', () => {
+test('a call that succeeded without an event adds nothing: only events are asked for', async () => {
+  const { fetchJson, asked } = explorer([]);
+  assert.deepEqual(await loadNewRecords(fetchJson, '0xabc', 7, new Map()), { records: [], fromBlock: 7 });
+  assert.deepEqual(asked.map((query) => query.get('action')), ['getLogs']);
+});
+
+test('new records are read to the end however many there are, and a transaction split between two answers counts once', async () => {
+  // Three events a transaction, so an answer of 1,000 ends inside one.
+  const logs = Array.from({ length: 4001 }, (_, i) => [log(hex(i + 1), i + 1), log(hex(i + 1), i + 1, LINKED), log(hex(i + 1), i + 1, LINKED)]).flat();
+  const { fetchJson, asked } = explorer(logs);
+  const found = await loadNewRecords(fetchJson, '0xabc', 1, new Map());
+  assert.equal(found.records.length, 4001);
+  assert.equal(found.fromBlock, 4001);
+  assert.ok(asked.length > 12);
+});
+
+test('an answer that cannot be complete counts nothing', async () => {
+  const many = Array.from({ length: LOG_LIMIT }, (_, i) => log(hex(i + 1), i + 1));
+  const second = explorer(many);
+  assert.equal(await loadNewRecords(async (url) => second.asked.length ? null : second.fetchJson(url), '0xabc', 1, new Map()), null, 'a later answer failed');
+  assert.equal(await loadNewRecords(explorer(Array.from({ length: LOG_LIMIT }, (_, i) => log(hex(i), 9))).fetchJson, '0xabc', 9, new Map()), null, 'one block fills the answer');
+  assert.equal(await loadNewRecords(explorer([log('0x4', 4, INVALIDATED)]).fetchJson, '0xabc', 1, new Map()), null, 'the origin is unknown');
+  assert.equal(await loadNewRecords(async () => ({ result: null }), '0xabc', 1, new Map()), null);
+});
+
+test('the total adds only the native transactions written after the last block the figures cover', () => {
   const snapshot = { values: { total: 100 }, blockTimestamp: new Date(2000 * 1000).toISOString() };
-  const records = [{ time: 1999000 }, { time: 2000000 }, { time: 2001000 }];
+  const records = [{ time: 1999000, native: true }, { time: 2000000, native: true }, { time: 2001000, native: true }, { time: 2002000, native: false }];
   assert.equal(liveTotal(snapshot, records), 101);
   assert.equal(liveTotal({ values: { total: 100 }, blockTimestamp: null }, records), 100);
-  assert.match(newRecordsUrl('0xabc', 7), /action=txlist&address=0xabc&startblock=7&sort=asc&page=1&offset=200$/);
+  assert.match(hubLogsUrl('0xabc', 7), /module=logs&action=getLogs&address=0xabc&fromBlock=7&toBlock=latest$/);
 });

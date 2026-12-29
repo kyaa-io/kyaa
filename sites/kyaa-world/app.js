@@ -6,6 +6,30 @@ const STORAGE_KEY = 'kyaa-world-stats-v3';
 const stats = document.getElementById('stats');
 const badgeText = document.getElementById('stats-badge-text');
 
+// One visit lasts while the tab is visible. Every request behind the numbers belongs to it and ends with it, so a
+// hidden tab asks for nothing and an answer already on its way changes nothing.
+let visit = new AbortController();
+if (document.visibilityState !== 'visible') visit.abort();
+
+// A JSON answer, or null when the server refused. Throws after `ms` or once the visit is over.
+async function requestJson(url, ms, signal, init) {
+  const request = new AbortController();
+  const stop = () => request.abort();
+  const timeout = setTimeout(stop, ms);
+  signal.addEventListener('abort', stop);
+  try {
+    signal.throwIfAborted();
+    const response = await fetch(url, { headers: { Accept: 'application/json' }, ...init, signal: request.signal });
+    const body = response.ok ? await response.json() : null;
+    signal.throwIfAborted();
+    return body;
+  } finally {
+    clearTimeout(timeout);
+    signal.removeEventListener('abort', stop);
+  }
+}
+const explorerJson = (signal, ms) => (url) => requestJson(url, ms, signal, { credentials: 'omit' });
+
 // ---- Live stats -----------------------------------------------------------------------
 // The text changes at once. The roll from the old value waits until the visitor can see the number,
 // plays once, and only for numbers the chain really changed.
@@ -55,7 +79,7 @@ function markStale() {
   badgeText.textContent = `Updated ${formatStamp(newest.asOf).monthDay}`;
 }
 
-// Records seen on the explorer, by hash: those newer than the published figures are added to the total.
+// Transactions seen on the explorer, by hash: those newer than the published figures are added to the total.
 const records = new Map();
 
 function paint(snapshot) {
@@ -88,25 +112,9 @@ function announceChanges() {
   stats.querySelectorAll('.stat').forEach((tile) => { tile.setAttribute('aria-live', 'polite'); tile.setAttribute('aria-atomic', 'true'); });
 }
 
-// An explorer answer, given up after `ms` or when `signal` says the page no longer wants it.
-async function explorerJson(url, ms, signal) {
-  const request = new AbortController();
-  const stop = () => request.abort();
-  const timeout = setTimeout(stop, ms);
-  signal.addEventListener('abort', stop);
-  try {
-    signal.throwIfAborted();
-    const response = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'omit', signal: request.signal });
-    return response.ok ? await response.json() : null;
-  } finally {
-    clearTimeout(timeout);
-    signal.removeEventListener('abort', stop);
-  }
-}
-
 // Daily transactions and weekly wallets, counted from the GIWA explorer. Until a full count arrives the tile keeps
 // its dash (or its last full count).
-let counting = null;
+let counting = null; // the visit a count is running for
 let countedAt = 0;
 // Records arrived since the last full count. It stays set until a count has taken them in.
 let recountDue = false;
@@ -114,20 +122,22 @@ let recountTimer;
 const RECOUNT_MS = 60000;
 
 async function refreshActivity() {
-  if (counting || document.visibilityState !== 'visible') return;
-  const request = counting = new AbortController();
+  const { signal } = visit;
+  if (counting || signal.aborted) return;
+  counting = visit;
   countedAt = Date.now();
   recountDue = false;
   let activity = null;
   try {
-    activity = await loadActivity((url) => explorerJson(url, 15000, request.signal), FALLBACK_HUB_ADDRESS);
+    activity = await loadActivity(explorerJson(signal, 15000), FALLBACK_HUB_ADDRESS);
   } catch { /* Explorer unreachable: keep what is on screen. */ }
-  if (counting === request) counting = null;
+  if (signal.aborted) return;
+  counting = null;
   if (activity) for (const key of ['daily', 'weekly']) setCount(stats.querySelector(`[data-stat="${key}"]`), formatCount(activity[key]));
   else {
     recountDue = true;
     // A count that never arrived is shown as missing, never as 0 or an endless loading mark.
-    if (!request.signal.aborted) for (const key of ['daily', 'weekly']) {
+    for (const key of ['daily', 'weekly']) {
       const el = stats.querySelector(`[data-stat="${key}"]`);
       if (el.textContent !== '…') continue;
       el.textContent = '—';
@@ -140,101 +150,77 @@ async function refreshActivity() {
 // At most one full count a minute. A count that is not allowed yet is booked, not dropped.
 function recount() {
   clearTimeout(recountTimer);
-  if (!recountDue || counting || document.visibilityState !== 'visible') return;
+  if (!recountDue || counting || visit.signal.aborted) return;
   const wait = countedAt + RECOUNT_MS - Date.now();
   if (wait > 0) recountTimer = setTimeout(recount, wait);
   else refreshActivity();
 }
 
-// The explorer loop. One request at a time, none while the tab is hidden, and a failure changes nothing.
-let watchRequest = null;
-let watchTimer = 0;
-const hubs = [{ address: FALLBACK_HUB_ADDRESS, every: 0 }, { address: LEGACY_HUB_ADDRESS, every: POLL_MS }];
+// The explorer loops, one for each hub, so a slow answer about the old hub never holds up the current one.
+// A loop has one request out at a time, and a failure changes nothing.
+const hubs = [{ address: FALLBACK_HUB_ADDRESS, every: WATCH_MS }, { address: LEGACY_HUB_ADDRESS, every: POLL_MS }];
+let watching = null; // the visit the loops are running for
 
-async function watch() {
-  watchTimer = 0;
-  if (!newest.blockTimestamp || document.visibilityState !== 'visible') return;
-  const request = watchRequest = new AbortController();
-  const started = Date.now();
-  for (const hub of hubs) {
-    if (started - (hub.askedAt ?? 0) < hub.every) continue;
-    hub.askedAt = started;
-    hub.fromBlock ??= newest.blockNumber;
+async function watch(hub, signal) {
+  while (!signal.aborted) {
+    const started = Date.now();
+    hub.fromBlock ??= newest.blockNumber + 1;
     try {
-      const found = await loadNewRecords((url) => explorerJson(url, 8000, request.signal), hub.address, hub.fromBlock, records);
-      if (request.signal.aborted) return;
-      if (!found) continue;
-      hub.fromBlock = found.fromBlock;
-      if (!found.records.length) continue;
-      for (const record of found.records) records.set(record.hash, record);
-      paint(newest);
-      recountDue = true;
-      recount();
-    } catch {
-      if (request.signal.aborted) return;
-      /* Explorer unreachable: keep what is on screen. */
-    }
+      const found = await loadNewRecords(explorerJson(signal, 8000), hub.address, hub.fromBlock, records);
+      if (found) hub.fromBlock = found.fromBlock;
+      if (found?.records.length) {
+        for (const record of found.records) records.set(record.hash, record);
+        paint(newest);
+        recountDue = true;
+        recount();
+      }
+    } catch { /* Explorer unreachable, or the tab was hidden: keep what is on screen. */ }
+    await new Promise((done) => setTimeout(done, Math.max(0, started + hub.every - Date.now())));
   }
-  watchRequest = null;
-  watchTimer = setTimeout(watch, Math.max(0, started + WATCH_MS - Date.now()));
 }
 
-const startWatch = () => { if (!watchRequest && !watchTimer) watch(); };
-function stopWatch() {
-  clearTimeout(watchTimer);
-  watchTimer = 0;
-  watchRequest?.abort();
-  watchRequest = null;
+function startWatch() {
+  if (!newest.blockTimestamp || visit.signal.aborted || watching === visit) return;
+  watching = visit;
+  for (const hub of hubs) watch(hub, visit.signal);
 }
 
-let inFlight = null;
 async function refresh() {
-  // A new request replaces the previous one, so an older answer can never arrive after a newer one.
-  if (inFlight) inFlight.abort();
-  const controller = new AbortController();
-  inFlight = controller;
+  const { signal } = visit;
+  if (signal.aborted) return;
+  let snapshot = null;
   try {
-    const response = await fetch('/api/live-dashboard', { headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal });
-    if (!response.ok) throw new Error(`status ${response.status}`);
-    const snapshot = parseLiveDashboard(await response.json());
-    if (!snapshot) throw new Error('unavailable');
-    if (controller.signal.aborted) return;
-    if (!isNewerOrSameSnapshot(snapshot, newest)) {
-      // Older than what is on screen (cached or reordered response): keep the newer numbers.
-      markStale();
-      return;
-    }
-    newest = snapshot;
-    paint(snapshot);
-    stats.dataset.state = 'live';
-    badgeText.textContent = 'Live';
-    startWatch();
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch { /* private mode: keep going */ }
-  } catch {
-    if (controller.signal.aborted) return;
-    // Keep the last good numbers and say how old they are. Never show 0 or a dash.
-    markStale();
-  } finally {
-    if (inFlight === controller) inFlight = null;
-  }
+    snapshot = parseLiveDashboard(await requestJson('/api/live-dashboard', 15000, signal, { cache: 'no-store' }));
+  } catch { /* Unreachable: handled below, like an answer without figures. */ }
+  if (signal.aborted) return;
+  // No figures, or older ones than on screen (cached or reordered answer): keep the good numbers and say how old
+  // they are. Never show 0 or a dash.
+  if (!snapshot || !isNewerOrSameSnapshot(snapshot, newest)) return markStale();
+  newest = snapshot;
+  paint(snapshot);
+  stats.dataset.state = 'live';
+  badgeText.textContent = 'Live';
+  startWatch();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch { /* private mode: keep going */ }
 }
 
 let timer;
 function schedule() {
   clearInterval(timer);
-  if (document.visibilityState === 'visible') timer = setInterval(refresh, POLL_MS);
+  if (!visit.signal.aborted) timer = setInterval(refresh, POLL_MS);
 }
 document.addEventListener('visibilitychange', () => {
-  schedule();
+  visit.abort();
+  if (counting) recountDue = true;
+  counting = null;
   if (document.visibilityState === 'visible') {
+    visit = new AbortController();
     refresh();
     startWatch();
     recount();
-  } else {
-    stopWatch();
-    counting?.abort();
-    counting = null;
+    refreshMonthly();
   }
+  schedule();
 });
 Promise.allSettled([refresh(), refreshActivity()]).then(() => setTimeout(announceChanges, 1000));
 schedule();
@@ -245,11 +231,12 @@ setInterval(refreshActivity, ACTIVITY_MS);
 const monthlyEl = stats.querySelector('[data-stat="monthly"]');
 let monthlyFile = null;
 async function refreshMonthly() {
-  if (document.visibilityState !== 'visible') return;
+  const { signal } = visit;
+  if (signal.aborted) return;
   try {
-    const response = await fetch(MONTHLY_STATS_PATH, { headers: { accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(6000) });
-    if (response.ok) monthlyFile = await response.json();
+    monthlyFile = await requestJson(MONTHLY_STATS_PATH, 6000, signal, { cache: 'no-store' }) ?? monthlyFile;
   } catch { /* Unreachable: the last file stands until it is three hours old. */ }
+  if (signal.aborted) return;
   const value = parseMonthlyStats(monthlyFile);
   const text = value === null ? '—' : formatCount(value);
   if (value === null) {
@@ -259,7 +246,6 @@ async function refreshMonthly() {
 }
 refreshMonthly();
 setInterval(refreshMonthly, 5 * 60000);
-document.addEventListener('visibilitychange', refreshMonthly);
 
 // ---- Hero video -------------------------------------------------------------------------
 // The posters are the page's picture; the loops are loaded on top unless the visitor asks for less motion.

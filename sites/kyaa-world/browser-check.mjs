@@ -1,50 +1,64 @@
 // Browser checks for the stats tiles and the English-only page, at 1440 and 390.
 // Usage: node dev-server.mjs 4181 & node browser-check.mjs http://127.0.0.1:4181 [video-dir]
-// Every answer from kyaa.io and the explorer is a fixture, so the record that rolls the number is made up.
+// Both widths run side by side. Every answer from kyaa.io and the explorer is a fixture, so the record that rolls the number is made up.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { FALLBACK_HUB_ADDRESS, TILE_LINKS } from './lib.mjs';
 
 const [base = 'http://127.0.0.1:4181', videoDir] = process.argv.slice(2);
 const now = Date.now();
 const dashboard = { onchain: { state: 'available', asOf: new Date(now).toISOString(), blockTimestamp: new Date(now - 60000).toISOString(),
   proof: { blockNumber: '45200000', hubAddress: '0xbd9991A26D0A0Bf744ECdB8Ad4F59f60a9132956' },
   metrics: { lifecycleTransactions: 27414, uniqueActiveWallets: 7413, passportCredentials: 750 } } };
-const record = { hash: '0xfeed', blockNumber: '45200001', timeStamp: String(Math.floor(now / 1000)), isError: '0', input: `0x7a3256ac${'0'.repeat(64 * 12)}` };
-const HUB = 'https://sepolia-explorer.giwa.io/address/0xbd9991A26D0A0Bf744ECdB8Ad4F59f60a9132956';
+// One recorded transaction: its event, as the explorer lists it (the ninth word, the origin, is 0 for a native record).
+const record = (hash, topic = '0x751652e30d86f3fe81465f3ce8c78a239c78668ed67194a53ec733e2a4227961') => ({ transactionHash: hash, blockNumber: '0x2b1b281', timeStamp: `0x${Math.floor(now / 1000).toString(16)}`, topics: [topic, '0xid'], data: `0x${'0'.repeat(64 * 10)}` });
 // Where each tile goes, in page order (without the utm values the outbound contract appends).
-const TILES = [`${HUB}?tab=txs`, `${HUB}?tab=txs`, `${HUB}?tab=logs`, `${HUB}?tab=logs`, `${HUB}?tab=logs`, `${HUB}?tab=logs`];
+const TILES = ['total', 'daily', 'wallets', 'weekly', 'monthly', 'passports'].map((key) => TILE_LINKS[key]);
 const UTM = '&utm_source=kyaa&utm_medium=referral&utm_campaign=kyaa-world&utm_content=content.external';
 const json = (body, status = 200) => ({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+// 'linked' is a transaction that recorded nothing: only another event of the hub.
+const RECORDS = { linked: [record('0xdead', '0x2e7c0cc6dae89c0bfb9a705c6b2e746775b8e3d16e890e8c593597942706fd35')], record: [record('0xfeed')], second: [record('0xfeed'), record('0xbeef')] };
 const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
 
 const browser = await chromium.launch();
-for (const [width, height] of [[1440, 900], [390, 844]]) {
+await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   const context = await browser.newContext({ viewport: { width, height }, ...(videoDir && width === 390 ? { recordVideo: { dir: videoDir, size: { width, height } } } : {}) });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   let answer = 'empty';
   let delay = 0;
+  let legacyDelay = 0;
+  let dashboardDelay = 0;
+  let figures = dashboard;
+  const asked = []; // every request the numbers cause, whoever answers it
   const watched = [];
   const counts = []; // full history walks behind the daily and weekly tiles
   const open = { now: 0, most: 0 };
-  await context.route('**/api/live-dashboard', (route) => route.fulfill(json(dashboard)));
-  await context.route('**/live/stats-monthly.json', (route) => route.fulfill(json({ monthlyActiveWallets: 4064, aggregatedAt: new Date().toISOString() })));
+  await context.route('**/api/live-dashboard', async (route) => {
+    asked.push('dashboard');
+    const answered = figures;
+    if (dashboardDelay) await new Promise((done) => setTimeout(done, dashboardDelay));
+    return route.fulfill(json(answered)).catch(() => {});
+  });
+  await context.route('**/live/stats-monthly.json', (route) => { asked.push('monthly'); return route.fulfill(json({ monthlyActiveWallets: 4064, aggregatedAt: new Date().toISOString() })); });
   await context.route('https://sepolia-explorer.giwa.io/**', async (route) => {
     const url = new URL(route.request().url());
     if (route.request().resourceType() === 'document') return route.fulfill({ contentType: 'text/html', body: '<title>explorer</title>' });
+    asked.push(url.pathname === '/api' ? url.searchParams.get('address') : 'history');
     if (url.pathname !== '/api') { counts.push(Date.now()); return route.fulfill(json({ items: [], next_page_params: null })); }
     // The older hub is asked every 30 s only; the two-second loop is the current one.
-    const current = url.searchParams.get('address')?.toLowerCase() === '0xbd9991a26d0a0bf744ecdb8ad4f59f60a9132956';
+    const current = url.searchParams.get('address')?.toLowerCase() === FALLBACK_HUB_ADDRESS.toLowerCase();
     if (current) watched.push(Date.now());
     if (answer === 'fail') return route.fulfill(json({ message: 'Too many requests', result: null }, 429));
-    const result = current && answer === 'record' ? [record] : current && answer === 'second' ? [record, { ...record, hash: '0xbeef' }] : [];
-    if (delay) await new Promise((done) => setTimeout(done, delay));
+    const result = current && answer !== 'empty' ? RECORDS[answer] : [];
+    const wait = current ? delay : legacyDelay;
+    if (wait) await new Promise((done) => setTimeout(done, wait));
     // A request the page gave up on can no longer be answered.
     return route.fulfill(json({ result })).catch(() => {});
   });
 
-  const isWatch = (request) => request.url().includes('action=txlist') && request.url().toLowerCase().includes('0xbd9991a26d');
+  const isWatch = (request) => request.url().includes('action=getLogs') && request.url().toLowerCase().includes('0xbd9991a26d');
   page.on('request', (request) => { if (isWatch(request)) { open.now += 1; open.most = Math.max(open.most, open.now); } });
   for (const end of ['requestfinished', 'requestfailed']) page.on(end, (request) => { if (isWatch(request)) open.now -= 1; });
 
@@ -59,8 +73,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   for (let i = 0; i < 6; i += 1) {
     const [popup] = await Promise.all([context.waitForEvent('page'), tiles.nth(i).click()]);
     await popup.waitForLoadState();
-    console.log(width, 'tile', await tiles.nth(i).locator('.stat__label').textContent(), '->', popup.url());
     assert.equal(popup.url(), TILES[i] + UTM);
+    console.log(width, 'tile', await tiles.nth(i).locator('.stat__label').textContent(), '->', popup.url());
     await popup.close();
   }
   const boxes = await tiles.evaluateAll((nodes) => nodes.map((node) => { const r = node.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height), Math.round(r.width)]; }));
@@ -84,15 +98,39 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   assert.ok(watched.length >= 5 && watched.length <= 6);
   assert.ok(gaps.every((gap) => gap >= 1000 && gap <= 2000), 'one to two seconds apart');
   const setVisibility = (state) => page.evaluate((value) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value }); document.dispatchEvent(new Event('visibilitychange')); }, state);
+  // Hidden while the dashboard answer is out: nothing at all is asked for, and the late answer is not shown.
+  const values = () => page.locator('.stat__visual').allTextContents();
+  const shownBefore = await values();
+  dashboardDelay = 2000;
+  figures = structuredClone(dashboard);
+  Object.assign(figures.onchain, { asOf: new Date(Date.now() + 60000).toISOString() });
+  figures.onchain.metrics = { lifecycleTransactions: 99999, uniqueActiveWallets: 88888, passportCredentials: 7777 };
+  await Promise.all([page.waitForRequest('**/api/live-dashboard'), setVisibility('hidden').then(() => setVisibility('visible'))]);
+  figures = dashboard;
   await setVisibility('hidden');
   await page.waitForTimeout(500);
-  watched.length = 0;
+  asked.length = 0;
   await page.waitForTimeout(6000);
-  console.log(width, 'requests in 6 s while hidden', watched.length);
-  assert.equal(watched.length, 0);
+  console.log(width, 'requests of any kind in 6 s while hidden', asked.length, 'late dashboard answer shown', (await values()).join() !== shownBefore.join());
+  assert.deepEqual(asked, []);
+  assert.deepEqual(await values(), shownBefore);
+  dashboardDelay = 0;
+  watched.length = 0;
   await setVisibility('visible');
   await page.waitForTimeout(500);
   assert.ok(watched.length >= 1);
+
+  // The old hub never answers in time: the current one is still asked every two seconds.
+  legacyDelay = 9000;
+  await setVisibility('hidden');
+  await setVisibility('visible');
+  await page.waitForTimeout(300);
+  watched.length = 0;
+  await page.waitForTimeout(9500);
+  const besideSlow = watched.slice(1).map((time, i) => time - watched[i]);
+  console.log(width, 'gaps ms while the old hub hangs', besideSlow.join(','));
+  assert.ok(besideSlow.length >= 4 && besideSlow.every((gap) => gap >= 1000 && gap <= 2000));
+  legacyDelay = 0;
 
   // A slow answer, then hide and show while it is still out: never two requests at once.
   delay = 5000;
@@ -116,6 +154,11 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   assert.deepEqual(await all(), before);
   console.log(width, 'failing explorer keeps', before.join(' / '));
 
+  answer = 'linked';
+  await page.waitForTimeout(4000);
+  assert.equal(await total.textContent(), '27,414', 'a transaction without a record event is not counted');
+  console.log(width, 'a transaction that recorded nothing: still 27,414');
+
   answer = 'record';
   await page.locator('[data-stat="total"] .roll').first().waitFor({ state: 'attached', timeout: 5000 });
   await page.waitForTimeout(2500);
@@ -124,17 +167,17 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   assert.equal(await total.textContent(), '27,415', 'the same record is counted once');
   console.log(width, 'one new record: 27,414 -> 27,415');
 
-  // The page counted the history at load, so the record books the next count for one minute after that one.
-  // A second record inside the same minute must still reach the daily and weekly tiles.
+  // At most one full count a minute. The first record has its count; a second one inside the same minute must still
+  // reach the daily and weekly tiles, one minute after that count.
   if (width === 1440) {
-    const loaded = counts.length;
+    while (counts.length < 2) await page.waitForTimeout(500);
+    const done = counts.length;
     answer = 'second';
-    await page.waitForTimeout(65000);
+    await page.waitForTimeout(Math.max(0, counts.at(-1) + 64000 - Date.now()));
     assert.equal(await total.textContent(), '27,416');
-    console.log(width, 'full counts after two records inside a minute', counts.length - loaded, 'seconds after load', counts.slice(loaded).map((time) => Math.round((time - counts[0]) / 1000)).join(','));
-    assert.equal(counts.length - loaded, 1);
-    assert.ok(counts.at(-1) - counts[0] >= 59000 && counts.at(-1) - counts[0] <= 66000);
-    answer = 'record';
+    console.log(width, 'full counts at seconds after load', counts.map((time) => Math.round((time - counts[0]) / 1000)).join(','));
+    assert.equal(counts.length, done + 1);
+    assert.ok(counts.every((time, k) => k === 0 || time - counts[k - 1] >= 59000));
   }
 
   // English only, also with every panel open; each open ecosystem section against one screen.
@@ -149,6 +192,6 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'no sideways scroll');
   assert.deepEqual(errors, []);
   await context.close();
-}
+}));
 await browser.close();
 console.log('browser check passed');

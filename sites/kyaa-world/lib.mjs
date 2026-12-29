@@ -56,68 +56,96 @@ export function explorerActivityUrl(hubAddress, next) {
 // The older hub takes no new records, only corrections of its own, so the page asks it far less often.
 export const LEGACY_HUB_ADDRESS = '0xba3d8f804a316ef0675083e0ed6a1b5435b7bf0d';
 
-// Only transactions from a block on: the answer is a few bytes until one arrives, so it can be read every two seconds.
+// ActionHub calls, by selector, as the explorer lists them. Imported history (importHistorical) is in neither list.
+const RECORD_METHODS = ['0x2b15daac', '0x7a3256ac']; // recordOnly, recordAndIssue
+const LIFECYCLE_METHODS = [...RECORD_METHODS, '0x197c7a41', '0x05affe4c']; // and invalidate, correct
+
+// What each tile opens: the explorer's own list, filtered to the transactions that tile is counted from.
+const PASSPORT_CONTRACTS = ['0xb6c5f48d770a732deb374226eda1e5be209b7ed4', '0x17f9fb7658a326dd88db523739c227faf50fca20'];
+const explorerList = (filter) => `${EXPLORER_BASE}/advanced-filter?${new URLSearchParams(filter)}`;
+const hubCalls = (methods, hubs, age) => explorerList({ transaction_types: 'contract_interaction', methods, to_address_hashes_to_include: hubs, ...(age && { age }) });
+const ALL_HUBS = [FALLBACK_HUB_ADDRESS, LEGACY_HUB_ADDRESS];
+export const TILE_LINKS = {
+  total: hubCalls(LIFECYCLE_METHODS, ALL_HUBS),
+  daily: hubCalls(LIFECYCLE_METHODS, [FALLBACK_HUB_ADDRESS], '24h'),
+  wallets: hubCalls(RECORD_METHODS, ALL_HUBS),
+  weekly: hubCalls(RECORD_METHODS, [FALLBACK_HUB_ADDRESS], '7d'),
+  monthly: hubCalls(RECORD_METHODS, [FALLBACK_HUB_ADDRESS], '1m'),
+  // Passports minted by a record: transfers from the zero address made by recordAndIssue, on both contracts.
+  passports: explorerList({ transaction_types: 'ERC-721', methods: '0x7a3256ac', from_address_hashes_to_include: `0x${'0'.repeat(40)}`, token_contract_address_hashes_to_include: PASSPORT_CONTRACTS }),
+};
+
 // 1.8 s from one request to the next, so a number is never older than two seconds.
 export const WATCH_MS = 1800;
-export const RECORD_PAGE_SIZE = 200;
-const RECORD_PAGE_LIMIT = 20;
-export function newRecordsUrl(hubAddress, startBlock, page = 1) {
-  const query = new URLSearchParams({ module: 'account', action: 'txlist', address: hubAddress, startblock: startBlock, sort: 'asc', page, offset: RECORD_PAGE_SIZE });
-  return `${EXPLORER_BASE}/api?${query}`;
-}
 
-// ActionHub calls, by selector. The dashboard total counts every transaction that wrote, corrected or
-// invalidated a native record (apps/web/server/onchain/public-aggregate.ts); imported history is left out.
-const NEW_RECORD = new Set(['0x2b15daac', '0x7a3256ac']); // recordOnly, recordAndIssue
-const CHANGE = new Set(['0x197c7a41', '0x05affe4c']); // invalidate, correct: the first argument is the record they change
+// The dashboard total counts each transaction that wrote one of these events for a native record
+// (apps/worker/src/action-public-snapshot.ts, apps/web/server/onchain/public-aggregate.ts). The page reads the same
+// events, so a call that succeeded without recording anything is not counted here either.
 const RECORDED_TOPIC = '0x751652e30d86f3fe81465f3ce8c78a239c78668ed67194a53ec733e2a4227961';
+const LIFECYCLE_TOPICS = new Set([RECORDED_TOPIC,
+  '0x715b27f1fb39ae4614943b2f07a7d16613eda73380af3c03f4c93164877848c6', // FanActionInvalidated
+  '0xf433f3d57aa408064129793eda46616f33f89f6c3add6521f56b8a3bca9b4e52']); // FanActionCorrected
+// The explorer answers with at most this many events, oldest first, and has no second page.
+export const LOG_LIMIT = 1000;
 
-// Whether a record was native, from the event written when it was recorded. A correction keeps that origin.
-export function recordOriginUrl(hubAddress, actionId) {
-  const query = new URLSearchParams({ module: 'logs', action: 'getLogs', address: hubAddress, fromBlock: 0, toBlock: 'latest', topic0: RECORDED_TOPIC, topic1: actionId, topic0_1_opr: 'and' });
-  return `${EXPLORER_BASE}/api?${query}`;
+export function hubLogsUrl(hubAddress, fromBlock) {
+  return `${EXPLORER_BASE}/api?${new URLSearchParams({ module: 'logs', action: 'getLogs', address: hubAddress, fromBlock, toBlock: 'latest' })}`;
 }
 
-async function isNativeRecord(fetchJson, hubAddress, actionId) {
-  const body = await fetchJson(recordOriginUrl(hubAddress, actionId));
-  const data = body?.result?.[0]?.data;
-  // The ninth word of the event data is the origin: 0 native, 1 imported history.
+export function recordedEventUrl(hubAddress, actionId) {
+  return `${hubLogsUrl(hubAddress, 0)}&${new URLSearchParams({ topic0: RECORDED_TOPIC, topic1: actionId, topic0_1_opr: 'and' })}`;
+}
+
+// The ninth word of a FanActionRecorded event is the origin: 0 native, 1 imported history. Null when it is not there.
+function isNativeEvent(log) {
+  const data = log?.data;
   return typeof data === 'string' && data.length >= 2 + 9 * 64 ? Number(`0x${data.slice(2 + 8 * 64, 2 + 9 * 64)}`) === 0 : null;
 }
 
-// Every transaction of one hub from `fromBlock`, all pages, that is not in `known` yet. `fromBlock` in the answer is
+// Every lifecycle transaction of one hub from `fromBlock` that is not in `known` yet. `fromBlock` in the answer is
 // where to ask next. Null when any part could not be read (rate limit, error), so nothing is half counted.
 export async function loadNewRecords(fetchJson, hubAddress, fromBlock, known) {
-  const records = [];
-  let last = fromBlock;
-  for (let page = 1; page <= RECORD_PAGE_LIMIT; page += 1) {
-    const body = await fetchJson(newRecordsUrl(hubAddress, fromBlock, page));
+  const found = new Map();
+  let from = fromBlock;
+  for (;;) {
+    const body = await fetchJson(hubLogsUrl(hubAddress, from));
     if (!body || !Array.isArray(body.result)) return null;
-    for (const transaction of body.result) {
-      const { hash, input = '', isError } = transaction;
-      const block = Number(transaction.blockNumber);
-      const time = Number(transaction.timeStamp) * 1000;
-      if (!hash || !Number.isSafeInteger(block) || !time) continue;
+    let last = from;
+    for (const log of body.result) {
+      const { transactionHash: hash, topics } = log;
+      const block = Number(log.blockNumber);
+      const time = Number(log.timeStamp) * 1000;
+      if (!hash || !topics || !Number.isSafeInteger(block) || !time) return null;
       last = Math.max(last, block);
-      if (isError !== '0' || known.has(hash)) continue;
-      const method = input.slice(0, 10);
-      if (NEW_RECORD.has(method)) records.push({ hash, block, time });
-      else if (CHANGE.has(method)) {
-        const native = await isNativeRecord(fetchJson, hubAddress, `0x${input.slice(10, 74)}`);
-        if (native === null) return null;
-        if (native) records.push({ hash, block, time });
-      }
+      if (!LIFECYCLE_TOPICS.has(topics[0]) || known.has(hash)) continue;
+      const record = found.get(hash) ?? { hash, time, actionId: topics[1], native: null };
+      if (topics[0] === RECORDED_TOPIC) record.native = isNativeEvent(log);
+      found.set(hash, record);
     }
-    if (body.result.length < RECORD_PAGE_SIZE) break;
+    if (body.result.length < LOG_LIMIT) {
+      from = last;
+      break;
+    }
+    // A full answer may stop inside its last block, so that block is read again. One block that fills an answer on
+    // its own cannot be read whole.
+    if (last === from) return null;
+    from = last;
   }
-  return { records, fromBlock: last };
+  const records = [];
+  for (const { hash, time, actionId, native } of found.values()) {
+    // An invalidation carries no origin of its own: it is that of the record it ends.
+    const origin = native ?? isNativeEvent((await fetchJson(recordedEventUrl(hubAddress, actionId)))?.result?.[0]);
+    if (origin === null) return null;
+    records.push({ hash, time, native: origin });
+  }
+  return { records, fromBlock: from };
 }
 
-// The published total plus the records written after the last block it covers. Nothing is estimated.
+// The published total plus the native transactions written after the last block it covers. Nothing is estimated.
 export function liveTotal(snapshot, records) {
   const covered = Date.parse(snapshot.blockTimestamp);
   if (Number.isNaN(covered)) return snapshot.values.total;
-  return snapshot.values.total + records.filter((record) => record.time > covered).length;
+  return snapshot.values.total + records.filter((record) => record.native && record.time > covered).length;
 }
 
 // The wallet a record was written for: the sixth field of the request tuple of an ActionHub call.
@@ -137,7 +165,7 @@ async function walkRecords(fetchPage, hubAddress, now, days, pageLimit, visit) {
       const age = now - Date.parse(transaction.timestamp);
       if (Number.isNaN(age)) return false;
       if (age > days * DAY_MS) return true;
-      if (transaction.status !== 'ok') continue;
+      if (transaction.status !== 'ok' || !LIFECYCLE_METHODS.includes(transaction.raw_input?.slice(0, 10))) continue;
       visit(recipientOf(transaction), age);
     }
     if (!body.next_page_params) return true;
@@ -146,7 +174,7 @@ async function walkRecords(fetchPage, hubAddress, now, days, pageLimit, visit) {
   return false;
 }
 
-// Successful ActionHub transactions of the last 24 hours, and the distinct wallets written to in the last 7 days.
+// Successful record, invalidate and correct transactions of the last 24 hours, and the distinct wallets written to in the last 7 days.
 export async function loadActivity(fetchPage, hubAddress, now = Date.now()) {
   let daily = 0;
   const weekly = new Set();
@@ -193,10 +221,6 @@ export function changedDigits(previous, next) {
     const before = previous[index - offset] ?? '';
     return { char, previous: before, changed: before !== char && /\d/.test(char) };
   });
-}
-
-export function explorerUrl(hubAddress) {
-  return `${EXPLORER_BASE}/address/${hubAddress}`;
 }
 
 // The shared outbound-link contract (apps/web/features/analytics/README.md): add only the
