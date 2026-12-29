@@ -97,7 +97,7 @@ export function PostItemsPhotoOverlay({ lead = false }: { lead?: boolean } = {})
   const places = info.items.filter(item => item.category === "place");
   const [place] = places;
   const itemCount = info.items.length - places.length;
-  const morePlaces = itemCount === 0 && places.length > 1 ? t("morePlaces", places.length - 1) : null;
+  const morePlaces = places.length > 1 ? t("morePlaces", places.length - 1) : null;
   const scrollToDetails = () => {
     openGroup(null);
     const target = document.getElementById(DETAILS_ID);

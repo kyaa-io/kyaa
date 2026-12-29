@@ -34,6 +34,13 @@ describe("post items on a post", () => {
     const rows = [...container.querySelectorAll("[data-post-items] li[data-row]")].map(row => row.textContent);
     expect(rows).toEqual(["입은 것브랜드명 A 벨티드 재킷", "먹은 것카페 엘리나 라떼", "뷰티립 밤", "간 곳카페 엘리나성수동"]);
   });
+  it("keeps the remaining place count beside the product count in a mixed post", () => {
+    const { container } = draw(info([jacket, cafe, bakery]));
+    const overlay = within(container.querySelector("[data-post-items-overlay]") as HTMLElement);
+    expect(overlay.getByRole("button", { name: "아이템 1" })).toBeInTheDocument();
+    fireEvent.click(overlay.getByRole("button", { name: "카페 엘리나 외 1곳" }));
+    expect(screen.getByRole("dialog", { name: "간 곳 1/2" })).toBeInTheDocument();
+  });
   it("shows only the existing English item chip on a beauty-only post", () => {
     const beautyItems = Array.from({ length: 15 }, (_, index) => ({ ...ad, id: `beauty-${index}` }));
     const { container } = draw(info(beautyItems), "en");
