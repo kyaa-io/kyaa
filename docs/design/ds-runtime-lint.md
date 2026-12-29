@@ -35,6 +35,8 @@ node scripts/ds-runtime-lint.mjs --shots-dir <폴더>                          #
 | RT9 | 세로 간격 64 초과 | 2절 |
 | RC6 | 화면이 가로로 넘침 | — |
 
+구역 줄기(RC2·RC3)는 `main`에서 내려가며 찾은, 세로로 쌓인 자식이 셋 이상인 첫 칸이다. 머리(`<header>`, `role="banner"`, `data-fan-site-header`, `data-fan-page-header`)는 바깥 줄기의 한 구역으로는 세지만 그 안으로는 내려가지 않는다. 머리 안 이름·수치·버튼 줄의 4·8px 간격은 구역 간격이 아니다. 머리 안의 격자 밖 값(RT4 등)은 그대로 잡는다.
+
 글자·반경·색·그림자: RT1 글자 크기(1절 표) · RT2 굵기(400·700·800, `FanDisplay` 안은 300·600 허용) · RT3 행간(1·1.2·1.4·1.5 또는 18·20·22px, `normal` 포함) · RT5 반경(`--radius-*`, 알약·원 제외) · RT6 색(`--color-*` 팔레트, 폐기 토큰 제외) · RT7 회색 채움 면 · RT8 그림자·blur(`--shadow-overlay`, 번짐 없는 1px 고리, `MediaFill` 흐린 복사본 제외).
 
 보지 않는 것: `data-art` 소품(`FanPrint`), 키보드 초점 때만 보이는 건너뛰기 링크, 칠하지 않은 상자의 반경, 절대 위치 요소의 auto 마진.

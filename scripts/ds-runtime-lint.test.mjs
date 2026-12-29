@@ -128,6 +128,40 @@ test('줄기: 모두 같은 간격이면 통과, 격자 밖 같은 간격은 RC2
   assert.ok(findSectionStack(nodes));
 });
 
+// body > main > [머리 > 칸 > 줄 4개(8·4·8px), 본문 > 구역 gaps]. 머리 칸이 자식이 가장 많아 예전에는 줄기로 뽑혔다.
+const withHead = (head, gaps = []) => {
+  seq = 0;
+  const html = node({ tag: 'body', p: -1, h: 2000 });
+  const main = node({ tag: 'main', p: 0, h: 2000 });
+  const top = node({ p: 1, y: 0, h: 184, ...head });
+  const wraps = [0, 1, 2, 3].map(() => node({ p: top.i, y: 0, h: 184 })); // 사진 칸·정보 칸처럼 자식이 여럿인 머리
+  const rows = [0, 48, 92, 140].map((y) => node({ p: wraps[0].i, cls: ['actions'], y, h: 40 }));
+  const body = node({ p: 1, y: 208, h: 600 });
+  let y = 208;
+  const sections = [0, ...gaps].map((g) => { const s = node({ p: body.i, tag: 'section', y: y + g, h: 100 }); y += g + 100; return s; });
+  return [html, main, top, ...wraps, ...rows, body, ...sections];
+};
+
+test('줄기: 머리(<header>·banner·공용 머리) 안의 줄은 구역으로 세지 않는다', () => {
+  for (const head of [{ tag: 'header' }, { head: true }, { role: 'site-header' }]) {
+    const nodes = withHead(head);
+    assert.equal(findSectionStack(nodes), null, JSON.stringify(head));
+    assert.deepEqual(lintLayout(nodes, TOKENS, {}).filter((x) => x.rule === 'RC2'), []);
+  }
+});
+
+test('줄기: 머리를 건너뛰고 머리 밖 구역의 간격 위반은 그대로 잡는다', () => {
+  const nodes = withHead({ tag: 'header' }, [24, 40, 24]);
+  const rc2 = lintLayout(nodes, TOKENS, {}).filter((x) => x.rule === 'RC2');
+  assert.deepEqual(rc2.map((x) => x.value), ['40px']);
+});
+
+test('줄기: 머리는 바깥 줄기의 한 구역으로는 센다', () => {
+  const nodes = withMain([section(0, 100, { tag: 'header' }), section(140, 100), section(264, 100), section(388, 100)]);
+  const rc2 = lintLayout(nodes, TOKENS, {}).filter((x) => x.rule === 'RC2');
+  assert.deepEqual(rc2.map((x) => x.value), ['40px']);
+});
+
 test('줄기: 왼쪽 끝선이 2px 넘게 어긋나면 RC3, 2px 이하는 통과', () => {
   let nodes = withMain([section(0, 100, { x: 16, w: 358 }), section(124, 100, { x: 16, w: 358 }), section(248, 100, { x: 24, w: 342 })]);
   const v = lintLayout(nodes, TOKENS, { viewport: { clientW: 390 } }).filter((x) => x.rule === 'RC3');
