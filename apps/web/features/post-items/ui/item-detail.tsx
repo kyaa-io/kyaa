@@ -19,7 +19,7 @@ const thumb = (item: PublicItem, size: 64 | 96) => <FanItemThumb src={item.image
 function ItemFacts({ item, locale }: { item: PublicItem; locale: AppLocale }) {
   const t = postItemCopy(locale);
   return <span className={styles.facts}>
-    {(item.isAd || item.brand) && <span className={styles.meta}>{item.isAd && <FanTag tone="notice" size="sm">{t("ad")}</FanTag>}{item.brand && <FanText role="meta">{item.brand}</FanText>}</span>}
+    {(item.isAd || item.brand) && <span className={styles.meta}>{item.isAd && <FanTag tone="notice">{t("ad")}</FanTag>}{item.brand && <FanText role="meta">{item.brand}</FanText>}</span>}
     <FanText role="item" className={styles.name}>{item.name}</FanText>
     {item.priceBand && <FanText role="label">{item.priceBand}</FanText>}
   </span>;

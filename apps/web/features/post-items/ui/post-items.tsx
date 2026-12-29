@@ -29,7 +29,7 @@ const groupFigmaNode = { fashion: "18:853 18:1245", food: "18:865 18:1257", beau
 
 /** The items of one official post, read apart from the post. `info` is null for a post with no public item and for a read that fails: such a post stays as it is. `loading` is true only until the first answer. */
 export function usePostItemsInfo(slug: string, noticeSlug: string, locale: AppLocale): { info: PublicItems | null; loading: boolean } {
-  const resource = useCommunityResource(`/api/celebrities/${slug}/notices/${noticeSlug}/items?locale=${toContentLocale(locale)}`, value => publicItemsSchema.parse(value));
+  const resource = useCommunityResource(`/api/celebrities/${slug}/notices/${noticeSlug}/items?locale=${toContentLocale(locale)}&images=1`, value => publicItemsSchema.parse(value));
   const info = resource.state.status === "ready" && resource.state.data.items.length > 0 ? resource.state.data : null;
   return { info, loading: resource.state.status === "loading" };
 }
