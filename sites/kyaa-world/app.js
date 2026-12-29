@@ -250,22 +250,14 @@ setInterval(refreshMonthly, 5 * 60000);
 // ---- Hero video -------------------------------------------------------------------------
 // The posters are the page's picture; the loops are loaded on top unless the visitor asks for less motion.
 const videos = [...document.querySelectorAll('.hero__video')];
-const toggle = document.querySelector('.hero__toggle');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 1023px)');
-let pausedByVisitor = false;
 
 // The phone frame shows one cut, so the other two are never downloaded there.
 const shown = () => videos.filter((video) => !narrow.matches || video.dataset.clip === 'idol');
 const play = (video) => video.play().catch(() => { /* Autoplay refused: the poster stays. */ });
 
-function paintToggle() {
-  toggle.dataset.paused = String(pausedByVisitor);
-  toggle.setAttribute('aria-label', pausedByVisitor ? 'Play background video' : 'Pause background video');
-}
-
 function applyMotion() {
-  toggle.hidden = reducedMotion.matches;
   for (const video of videos) {
     const wanted = !reducedMotion.matches && shown().includes(video);
     if (!wanted) {
@@ -278,16 +270,11 @@ function applyMotion() {
       video.replaceChildren(...['webm', 'mp4'].map((type) => Object.assign(document.createElement('source'), { src: `/assets/hero-${video.dataset.clip}.${type}`, type: `video/${type}` })));
       video.load();
     }
-    if (!pausedByVisitor) play(video);
+    play(video);
   }
 }
 
 for (const video of videos) video.addEventListener('playing', () => { video.dataset.playing = 'true'; });
-toggle.addEventListener('click', () => {
-  pausedByVisitor = !pausedByVisitor;
-  for (const video of shown()) if (pausedByVisitor) video.pause(); else play(video);
-  paintToggle();
-});
 reducedMotion.addEventListener('change', applyMotion);
 narrow.addEventListener('change', applyMotion);
 // After the first paint, so the loops never compete with the posters.

@@ -93,7 +93,6 @@
   --kwc-logo-height: 28px;
   --kwc-footer-logo-width: 58px;
   --kwc-footer-logo-height: 28px;
-  --kwc-toggle-inset: 22px;
   --kwc-partner-width: 261px;
   --kwc-hero-lead-max: 640px;
   --kwc-wave-lead-max: 760px;
@@ -145,7 +144,6 @@
     --kw-section-head-gap: 16px;
     --kwc-logo-width: 50px;
     --kwc-logo-height: 24px;
-    --kwc-toggle-inset: 14px;
     --kwc-hero-lead-max: 326px;
     --kwc-tile-height: 112px;
     --kwc-service-height: 48px;
@@ -223,10 +221,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .hero__text { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
 .hero__title { font-size: var(--kw-display-size); line-height: var(--kw-display-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-display); }
 .hero__lead { max-width: var(--kwc-hero-lead-max); font-size: var(--kw-lead-size); line-height: var(--kw-lead-leading); }
-.hero__toggle { position: absolute; right: var(--kwc-toggle-inset); bottom: var(--kwc-toggle-inset); }
-.hero__play, .hero__toggle[data-paused="true"] .hero__pause { display: none; }
-.hero__toggle[data-paused="true"] .hero__play { display: block; }
-.hero .btn:focus-visible, .hero__toggle:focus-visible { outline-color: var(--kw-text-on-media); }
+.hero .btn:focus-visible { outline-color: var(--kw-text-on-media); }
 
 .partners { display: flex; justify-content: center; gap: var(--space-3); }
 .partner { display: flex; align-items: center; justify-content: center; gap: var(--space-3); width: var(--kwc-partner-width); padding: var(--space-3) var(--space-5); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--radius-pill); background: var(--color-surface); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); }
