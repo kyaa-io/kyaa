@@ -88,13 +88,16 @@ export function PostItemsProvider({ info, loading = false, locale, hasPhoto, cre
 }
 const usePostItems = () => useContext(PostItemsContext);
 
-/** Over the first photo, bottom left: how many items the post has, and the first place. Nothing is drawn when the post has no public item.
+/** Over the first photo, bottom left: the item count excluding places, and the first place. Nothing is drawn when the post has no public item.
  * `lead`: drawn over the post's lead picture in the media column (a photo or a video cover), whatever the body holds. */
 export function PostItemsPhotoOverlay({ lead = false }: { lead?: boolean } = {}) {
   const context = usePostItems();
   if (!context?.info || !(lead || context.hasPhoto)) return null;
   const { info, locale, openGroup } = context, t = postItemCopy(locale);
-  const place = info.items.find(item => item.category === "place");
+  const places = info.items.filter(item => item.category === "place");
+  const [place] = places;
+  const itemCount = info.items.length - places.length;
+  const morePlaces = places.length > 1 ? t("morePlaces", places.length - 1) : null;
   const scrollToDetails = () => {
     openGroup(null);
     const target = document.getElementById(DETAILS_ID);
@@ -102,8 +105,11 @@ export function PostItemsPhotoOverlay({ lead = false }: { lead?: boolean } = {})
     target?.focus({ preventScroll: true });
   };
   return <span className={styles.overlay} data-post-items-overlay="" data-figma-node="18:823 18:1215">
-    <FanAction variant="neutral" size="sm" onClick={scrollToDetails} aria-controls={DETAILS_ID} leadingIcon={<FanIcon icon={Tag} size={16} />}>{t("items", info.items.length)}</FanAction>
-    {place && <FanAction variant="neutral" size="sm" className={styles.placePill} onClick={() => openGroup("place")} leadingIcon={<FanIcon icon={MapPin} size={16} />}><span className={styles.placeName}>{[place.name, place.region].filter(Boolean).join(" · ")}</span></FanAction>}
+    {itemCount > 0 && <FanAction variant="neutral" size="sm" onClick={scrollToDetails} aria-controls={DETAILS_ID} leadingIcon={<FanIcon icon={Tag} size={16} />}>{t("items", itemCount)}</FanAction>}
+    {place && <FanAction variant="neutral" size="sm" className={styles.placePill} onClick={() => openGroup("place")} leadingIcon={<FanIcon icon={MapPin} size={16} />}><span className={styles.placeLabel}>
+        <span className={styles.placeName}>{morePlaces ? place.name : [place.name, place.region].filter(Boolean).join(" · ")}</span>
+        {morePlaces && <>{" "}<span className={styles.placeMore}>{morePlaces}</span></>}
+      </span></FanAction>}
   </span>;
 }
 

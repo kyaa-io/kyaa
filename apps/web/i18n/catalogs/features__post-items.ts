@@ -3,6 +3,7 @@ import type { AppLocale } from "@/i18n/locales";
 type Text = Record<AppLocale, string>;
 /** Korean is the source copy; Mongolian is looked up by the English text and stays English where it has no entry. Names of services in `mapApps` are brand names. */
 const mongolian: Record<string, string> = {
+  "+{0} more": "өөр {0}",
   "Items {0}": "Бараа {0}",
   "Details": "Дэлгэрэнгүй",
   "Wearing": "Өмссөн",
@@ -32,6 +33,7 @@ const text = (ko: string, en: string, rest: Omit<Text, "ko" | "en" | "mn">): Tex
 
 const copy = {
   items: text("아이템 {0}", "Items {0}", { ja: "アイテム {0}", "zh-Hans": "单品 {0}", "zh-Hant": "單品 {0}", es: "Artículos {0}", id: "Item {0}", vi: "Món đồ {0}", th: "ไอเทม {0}", pt: "Itens {0}", fr: "Articles {0}", ru: "Предметы {0}" }),
+  morePlaces: text("외 {0}곳", "+{0} more", { ja: "ほか{0}か所", "zh-Hans": "另有 {0} 处", "zh-Hant": "另有 {0} 處", es: "+{0} más", id: "+{0} lagi", vi: "+{0} nơi", th: "อีก {0} แห่ง", pt: "+{0} mais", fr: "+{0} de plus", ru: "ещё {0}" }),
   details: text("상세 정보", "Details", { ja: "詳細情報", "zh-Hans": "详细信息", "zh-Hant": "詳細資訊", es: "Detalles", id: "Detail", vi: "Chi tiết", th: "รายละเอียด", pt: "Detalhes", fr: "Détails", ru: "Подробности" }),
   fashion: text("입은 것", "Wearing", { ja: "着ていたもの", "zh-Hans": "穿搭", "zh-Hant": "穿搭", es: "Ropa", id: "Dipakai", vi: "Trang phục", th: "ที่สวมใส่", pt: "Roupas", fr: "Tenue", ru: "Одежда" }),
   food: text("먹은 것", "Eating", { ja: "食べたもの", "zh-Hans": "吃的", "zh-Hant": "吃的", es: "Comida", id: "Dimakan", vi: "Đồ ăn", th: "ที่กิน", pt: "Comida", fr: "Repas", ru: "Еда" }),

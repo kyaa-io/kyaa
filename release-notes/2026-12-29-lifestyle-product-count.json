@@ -1,0 +1,8 @@
+{
+  "changes": [
+    "게시물 사진의 아이템 수에는 옷, 음식, 뷰티 제품만 포함해요. 방문한 곳은 옆에 따로 표시하고, 장소만 있는 글에는 장소 이름과 나머지 장소 수만 보여요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/c/changha/notices/instagram-f08f226dee980dfd",
+  "images": ["release-notes/images/2026-12-29-lifestyle-product-count.png"]
+}

@@ -25,13 +25,27 @@ describe("post items on a post", () => {
     expect(container.querySelector("[data-post-items]")).toBeNull();
     expect(container.querySelector("[data-post-items-frame]")).not.toHaveAttribute("data-active");
   });
-  it("shows the item count and the first place over the photo, and the kinds with items in order", () => {
-    const { container } = draw(info([cafe, ad, jacket]));
+  it("counts only non-place items in a mixed post and keeps the detail rows in order", () => {
+    const latte: PublicItem = { ...base, id: "00000000-0000-4000-8000-000000000005", category: "food", name: "라떼", brand: "카페 엘리나", sortOrder: 4 };
+    const { container } = draw(info([cafe, ad, latte, jacket]));
     const overlay = container.querySelector("[data-post-items-overlay]") as HTMLElement;
     expect(within(overlay).getByRole("button", { name: "아이템 3" })).toBeInTheDocument();
     expect(within(overlay).getByRole("button", { name: "카페 엘리나 · 성수동" })).toBeInTheDocument();
     const rows = [...container.querySelectorAll("[data-post-items] li[data-row]")].map(row => row.textContent);
-    expect(rows).toEqual(["입은 것브랜드명 A 벨티드 재킷", "뷰티립 밤", "간 곳카페 엘리나성수동"]);
+    expect(rows).toEqual(["입은 것브랜드명 A 벨티드 재킷", "먹은 것카페 엘리나 라떼", "뷰티립 밤", "간 곳카페 엘리나성수동"]);
+  });
+  it("keeps the remaining place count beside the product count in a mixed post", () => {
+    const { container } = draw(info([jacket, cafe, bakery]));
+    const overlay = within(container.querySelector("[data-post-items-overlay]") as HTMLElement);
+    expect(overlay.getByRole("button", { name: "아이템 1" })).toBeInTheDocument();
+    fireEvent.click(overlay.getByRole("button", { name: "카페 엘리나 외 1곳" }));
+    expect(screen.getByRole("dialog", { name: "간 곳 1/2" })).toBeInTheDocument();
+  });
+  it("shows only the existing English item chip on a beauty-only post", () => {
+    const beautyItems = Array.from({ length: 15 }, (_, index) => ({ ...ad, id: `beauty-${index}` }));
+    const { container } = draw(info(beautyItems), "en");
+    const overlay = container.querySelector("[data-post-items-overlay]") as HTMLElement;
+    expect(within(overlay).getAllByRole("button")).toEqual([within(overlay).getByRole("button", { name: "Items 15" })]);
   });
   it("names who edited and when, and offers the original post", () => {
     draw(info([jacket]));
@@ -95,9 +109,12 @@ describe("post items on a post", () => {
     expect(container.querySelector("[data-post-items-loading]")).toBeNull();
     expect(screen.queryByRole("heading", { name: "상세 정보" })).toBeNull();
   });
-  it("pages through several places: the sheet title counts them and the buttons step one place at a time", () => {
-    draw(info([cafe, bakery]));
-    fireEvent.click(screen.getByRole("button", { name: "카페 엘리나 · 성수동" }));
+  it("shows only the place chip with the remaining count and opens the paged place group", () => {
+    const { container } = draw(info([cafe, bakery]));
+    const overlay = container.querySelector("[data-post-items-overlay]") as HTMLElement;
+    const placeChip = within(overlay).getByRole("button", { name: "카페 엘리나 외 1곳" });
+    expect(within(overlay).getAllByRole("button")).toEqual([placeChip]);
+    fireEvent.click(placeChip);
     const dialog = screen.getByRole("dialog", { name: "간 곳 1/2" });
     expect(within(dialog).getByText("카페 엘리나")).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "이전 장소" })).toBeDisabled();
@@ -123,7 +140,7 @@ describe("post items on a post", () => {
     const css = readFileSync("features/post-items/ui/post-items.module.css", "utf8");
     expect(css).toMatch(/\.placeName\s*\{[^}]*text-overflow:\s*ellipsis[^}]*white-space:\s*nowrap/);
     expect(css).toMatch(/\.placePill\s*\{\s*flex:\s*0 1 auto;\s*min-width:\s*0;\s*max-width:\s*100%/);
-    expect(css).toMatch(/\.overlay > :first-child\s*\{\s*flex:\s*none/);
+    expect(css).toMatch(/\.overlay > :not\(\.placePill\)\s*\{\s*flex:\s*none/);
   });
   it("names every place in the 간 곳 row when there are several, without a region mixed in", () => {
     const { container } = draw(info([cafe, bakery]));
