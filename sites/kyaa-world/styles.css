@@ -118,6 +118,7 @@
   --kwc-social-bleed: -12px;
   --kwc-roll-duration: 1s;
   --kwc-roll-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --kwc-flow-duration: 1.6s;
   --z-nav: 10;
   --z-skip: 20;
 }
@@ -147,7 +148,7 @@
     --kwc-hero-lead-max: 326px;
     --kwc-tile-height: 112px;
     --kwc-service-height: 48px;
-    --kwc-stem: 16px;
+    --kwc-stem: 24px;
     --kwc-panel-height: 348px;
     --kwc-gallery-height: 584px;
     --kwc-mosaic-column: 108px;
@@ -280,6 +281,14 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .layer--root::after, .layer--base::before { content: ""; position: absolute; top: 100%; left: calc(50% - var(--kw-border-strong) / 2); width: var(--kw-border-strong); height: var(--kwc-stem); background: var(--kw-border-ink); }
 .layer--root::after { top: calc(100% + var(--kw-border-strong)); }
 .layer--base::before { top: auto; bottom: 100%; height: var(--kwc-drop); }
+/* Flow: down from the protocol to Proof of Fandom, and up from GIWA into it. */
+.layer--root::before, .layer--proof::before, .layer--base::after { content: ""; position: absolute; left: calc(50% - var(--space-1)); width: var(--space-2); height: var(--space-2); border-right: var(--kw-border-strong) solid var(--kw-border-ink); border-bottom: var(--kw-border-strong) solid var(--kw-border-ink); animation: flow-down var(--kwc-flow-duration) linear infinite; }
+.layer--root::before { top: calc(100% + var(--space-1)); }
+.layer--proof::before { bottom: calc(100% + var(--space-2)); }
+.layer--base::after { bottom: calc(100% + var(--space-2)); animation-name: flow-up; }
+@keyframes flow-down { from { opacity: 0; transform: translateY(calc(-1 * var(--space-1))) rotate(45deg); } 30%, 70% { opacity: 1; } to { opacity: 0; transform: translateY(var(--space-2)) rotate(45deg); } }
+@keyframes flow-up { from { opacity: 0; transform: translateY(var(--space-2)) rotate(225deg); } 30%, 70% { opacity: 1; } to { opacity: 0; transform: translateY(calc(-1 * var(--space-1))) rotate(225deg); } }
+@media (prefers-reduced-motion: reduce) { .layer--root::before, .layer--proof::before, .layer--base::after { animation: none; transform: rotate(45deg); } .layer--base::after { transform: rotate(225deg); } }
 .services { align-self: stretch; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-5); }
 .node { position: relative; display: flex; flex-direction: column; padding: var(--kwc-stem) 0 var(--kwc-drop); }
 .node::before { content: ""; position: absolute; top: 0; left: calc(-1 * var(--space-5) / 2); right: calc(-1 * var(--space-5) / 2); height: var(--kw-border-strong); background: var(--kw-border-ink); }
