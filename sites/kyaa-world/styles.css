@@ -418,6 +418,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .service__chevron { order: 2; flex: none; }
   .service__name { flex: none; width: var(--kwc-service-name); font-size: var(--kw-label-lg-size); line-height: var(--kw-label-lg-leading); }
   .service__line { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
+  .service__wide { display: none; }
   .layers[data-open] .node { padding: 0; }
   .layers[data-open] .node:last-child { margin-bottom: 0; }
   .layers[data-open] .node:last-child::after { display: none; }
