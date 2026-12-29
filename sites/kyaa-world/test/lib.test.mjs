@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, loadActivity, outboundClickPayload, parseLiveDashboard } from '../lib.mjs';
+import { existsSync, readFileSync } from 'node:fs';
+import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, countMonthlyWallets, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats } from '../lib.mjs';
 
 const live = {
   onchain: {
@@ -13,7 +13,7 @@ const live = {
 
 test('parseLiveDashboard maps the three published metrics', () => {
   const parsed = parseLiveDashboard(live);
-  assert.deepEqual(parsed.values, { records: 28120, wallets: 7413, passports: 750 });
+  assert.deepEqual(parsed.values, { total: 27370, wallets: 7413, passports: 750 });
   assert.equal(parsed.blockNumber, 45080017);
 });
 
@@ -21,7 +21,7 @@ test('parseLiveDashboard refuses anything that could render as 0 or a dash', () 
   assert.equal(parseLiveDashboard(null), null);
   assert.equal(parseLiveDashboard({ onchain: { state: 'unavailable' } }), null);
   assert.equal(parseLiveDashboard({ onchain: { ...live.onchain, metrics: { ...live.onchain.metrics, passportCredentials: undefined } } }), null);
-  assert.equal(parseLiveDashboard({ onchain: { ...live.onchain, metrics: { ...live.onchain.metrics, mintedCredentials: -1 } } }), null);
+  assert.equal(parseLiveDashboard({ onchain: { ...live.onchain, metrics: { ...live.onchain.metrics, lifecycleTransactions: -1 } } }), null);
   assert.equal(parseLiveDashboard({ onchain: { ...live.onchain, asOf: 'nope' } }), null);
 });
 
@@ -72,13 +72,39 @@ test('same time: a lower block number is older, an equal one is accepted', () =>
   assert.equal(isNewerOrSameSnapshot({ ...base }, base), true);
 });
 
-test('no two links in the page body go to the same address', () => {
+// R7: each of the 24 photos opens its creator's fanpage, in the wide and in the phone mosaic.
+test('both mosaics link 24 photos of 13 creators, each to the fanpage its alt text names', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
-  // The explorer link is in the markup twice, one per width; only one of them is ever displayed.
-  const hrefs = [...main.matchAll(/<a [^>]*href="(https:[^"]+)"[^>]*>/g)].filter(([tag]) => !tag.includes('data-explorer-link')).map(([, href]) => new URL(href).href);
-  assert.ok(hrefs.length >= 7);
-  assert.deepEqual(hrefs.filter((href, index) => hrefs.indexOf(href) !== index), []);
+  const slugs = { Changha: 'changha', 'We;Na': 'wena', Yuna: 'yuna', 'Jenny Jeong': 'jenny-jeong', NCHIVE: 'nchive', Elina: 'elina', Hyunji: 'hyunji', Jaehee: 'thisisj-official', ARYEOM: 'aryeom', 'Myungho Park': 'park-myungho', 'Kim Minju': 'mmnoo-s', ifew: 'ifewknow', Hiroro: 'hiroro' };
+  for (const name of ['wide', 'narrow']) {
+    const list = html.slice(html.indexOf(`mosaic mosaic--${name}`), html.indexOf('\n      </ul>', html.indexOf(`mosaic mosaic--${name}`)));
+    const cells = [...list.matchAll(/href="([^"]+)"[^>]*><img src="([^"]+)"[^>]*alt="(.+?) fanpage"/g)];
+    assert.equal(cells.length, 24);
+    assert.equal(new Set(cells.map(([, , src]) => src)).size, 24);
+    assert.equal(new Set(cells.map(([, , , alt]) => alt)).size, 13);
+    for (const [, href, , alt] of cells) assert.equal(href, `https://kyaa.io/${slugs[alt]}`);
+  }
+});
+
+test('every file the page points at is in the site', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const [, path] of html.matchAll(/(?:src|href)="(\/[^"#]+)"/g)) assert.ok(existsSync(new URL(`..${path}`, import.meta.url)), path);
+});
+
+test('the monthly count is shown only while the hourly file is at most three hours old', () => {
+  const now = Date.parse('2026-12-29T12:00:00Z');
+  const file = { monthlyActiveWallets: 4042, aggregatedAt: '2026-12-29T09:00:00.000Z' };
+  assert.equal(parseMonthlyStats(file, now), 4042);
+  assert.equal(parseMonthlyStats({ ...file, aggregatedAt: '2026-12-29T08:59:59.000Z' }, now), null);
+  assert.equal(parseMonthlyStats({ ...file, monthlyActiveWallets: -1 }, now), null);
+  assert.equal(parseMonthlyStats({ monthlyActiveWallets: 4042 }, now), null);
+  assert.equal(parseMonthlyStats(null, now), null);
+});
+
+test('the monthly count covers 30 days of distinct wallets and is never partial', async () => {
+  const pages = [{ items: [tx(1, wallet('a')), tx(2, wallet('a')), tx(700, wallet('c')), tx(721, wallet('d'))], next_page_params: { block_number: 1 } }];
+  assert.equal(await countMonthlyWallets(async () => pages[0], wallet('f'), NOW), 2);
+  assert.equal(await countMonthlyWallets(async () => null, wallet('f'), NOW), null);
 });
 
 test('only digits that changed roll, and the characters still spell the new number', () => {

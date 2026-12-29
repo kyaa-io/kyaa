@@ -5,7 +5,7 @@ const STAMP_DATE = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', mo
 const STAMP_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false });
 
 // The figures kyaa.io publishes. Daily transactions and weekly wallets are counted from the explorer below.
-export const STAT_KEYS = ['records', 'wallets', 'passports'];
+export const STAT_KEYS = ['total', 'wallets', 'passports'];
 export const FALLBACK_HUB_ADDRESS = '0xbd9991A26D0A0Bf744ECdB8Ad4F59f60a9132956';
 export const EXPLORER_BASE = 'https://sepolia-explorer.giwa.io';
 
@@ -30,7 +30,7 @@ export function parseLiveDashboard(body) {
   if (!onchain || onchain.state !== 'available') return null;
   const metrics = onchain.metrics || {};
   const values = {
-    records: metrics.mintedCredentials,
+    total: metrics.lifecycleTransactions,
     wallets: metrics.uniqueActiveWallets,
     passports: metrics.passportCredentials,
   };
@@ -60,29 +60,54 @@ function recipientOf(transaction) {
   return /^0x[0-9a-fA-F]{40}$/.test(wallet || '') ? wallet.toLowerCase() : null;
 }
 
-// Successful ActionHub transactions of the last 24 hours, and the distinct wallets written to in the last 7 days.
-// Pages come newest first. Returns null rather than a partial count.
-export async function loadActivity(fetchPage, hubAddress, now = Date.now()) {
-  let daily = 0;
-  const weekly = new Set();
+// Walks the explorer pages, newest first, up to `days` ago. Returns false rather than stopping part way.
+async function walkRecords(fetchPage, hubAddress, now, days, pageLimit, visit) {
   let next = {};
-  for (let page = 0; page < ACTIVITY_PAGE_LIMIT; page += 1) {
+  for (let page = 0; page < pageLimit; page += 1) {
     const body = await fetchPage(explorerActivityUrl(hubAddress, next));
-    if (!body || !Array.isArray(body.items)) return null;
+    if (!body || !Array.isArray(body.items)) return false;
     for (const transaction of body.items) {
       const age = now - Date.parse(transaction.timestamp);
-      if (Number.isNaN(age)) return null;
-      if (age > 7 * DAY_MS) return { daily, weekly: weekly.size };
+      if (Number.isNaN(age)) return false;
+      if (age > days * DAY_MS) return true;
       if (transaction.status !== 'ok') continue;
       const wallet = recipientOf(transaction);
       if (wallet && QA_WALLETS.has(wallet)) continue;
-      if (age <= DAY_MS) daily += 1;
-      if (wallet) weekly.add(wallet);
+      visit(wallet, age);
     }
-    if (!body.next_page_params) return { daily, weekly: weekly.size };
+    if (!body.next_page_params) return true;
     next = body.next_page_params;
   }
-  return null;
+  return false;
+}
+
+// Successful ActionHub transactions of the last 24 hours, and the distinct wallets written to in the last 7 days.
+export async function loadActivity(fetchPage, hubAddress, now = Date.now()) {
+  let daily = 0;
+  const weekly = new Set();
+  const complete = await walkRecords(fetchPage, hubAddress, now, 7, ACTIVITY_PAGE_LIMIT, (wallet, age) => {
+    if (age <= DAY_MS) daily += 1;
+    if (wallet) weekly.add(wallet);
+  });
+  return complete ? { daily, weekly: weekly.size } : null;
+}
+
+// 30 days are a few hundred explorer pages, too many for a visitor's browser: stats-job/ counts them hourly.
+export const MONTHLY_PAGE_LIMIT = 2000;
+export async function countMonthlyWallets(fetchPage, hubAddress, now = Date.now()) {
+  const wallets = new Set();
+  const complete = await walkRecords(fetchPage, hubAddress, now, 30, MONTHLY_PAGE_LIMIT, (wallet) => { if (wallet) wallets.add(wallet); });
+  return complete ? wallets.size : null;
+}
+
+export const MONTHLY_STATS_PATH = '/live/stats-monthly.json';
+const MONTHLY_MAX_AGE_MS = 3 * 60 * 60 * 1000;
+
+// The hourly file. A missing, malformed or more than three hours old count is no count.
+export function parseMonthlyStats(body, now = Date.now()) {
+  const value = body && body.monthlyActiveWallets;
+  const age = now - Date.parse(body && body.aggregatedAt);
+  return isCount(value) && age <= MONTHLY_MAX_AGE_MS ? value : null;
 }
 
 // A response may only replace what is on screen when it is not older than it. Two requests can

@@ -13,19 +13,21 @@ const js = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 
 const WHOLE_RULE = {
   T5: 'this file is where the site tokens are defined (the role globals.css has in kyaa.io)',
-  T9: 'count-only rule in kyaa.io; the 44/52px control heights are the Figma button sizes',
-  T11: 'size and weight pairs of kyaa.io screens; the landing uses the Figma v2 text styles',
+  T9: 'count-only rule in kyaa.io; the 44/48px control heights are the Figma button sizes',
+  T11: 'size and weight pairs of kyaa.io screens; the landing uses the Figma text styles',
   N33: 'forbids any type declaration outside fan-ui; a static site has no fan-ui',
+  N35: 'hand-made cards are banned in the app; here the framed boxes are the Figma components themselves (no fan-ui)',
+  S5: 'centred blocks are the R7 composition of the landing',
+  T4: 'the three hero cuts are thirds of the frame with 1px seams (Figma x 0 / 427 / 854)',
 };
 const ONE_DECLARATION = {
-  'D3|border-radius: var(--kw-radius-hero)': 'Figma variable radius/hero',
+  'N27|border-radius: var(--kw-radius-panel)': 'Figma variable radius/panel',
   'N27|border-radius: var(--kw-radius-hero)': 'Figma variable radius/hero',
-  'N35|.eco-open__shot': 'the frame of the product screenshot, not a hand-made card',
-  'N35|.layers': 'the frame of the hierarchy diagram in the source document, not a hand-made card',
-  'N35|.layers__proof': 'the Proof of Fandom level of that diagram',
+  'N36|.panels__strip': 'the swipeable service panels of the 390 frame',
+  'N36|.card__photo--strip': 'the three event photos of the R7 card',
 };
-// The two hero scrims (1440 and phone) keep the white title readable on the photo. No other gradient is allowed.
-const isHeroScrim = (key) => key.startsWith('S1|background-image: linear-gradient(90deg, var(--kw-scrim-');
+// The hero scrim (1440 and 390 stops) keeps the white title readable on the artwork. No other gradient is allowed.
+const isHeroScrim = (key) => key.startsWith('S1|background-image: linear-gradient(180deg, var(--kw-hero-scrim-0)');
 
 export function lint(source) {
   const file = 'apps/web/app/kyaa-world/styles.css';

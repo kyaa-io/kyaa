@@ -1,12 +1,10 @@
-import { STAT_KEYS, changedDigits, decorateOutboundUrl, explorerUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, loadActivity, outboundClickPayload, parseLiveDashboard, FALLBACK_HUB_ADDRESS } from './lib.mjs';
+import { STAT_KEYS, changedDigits, decorateOutboundUrl, explorerUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, MONTHLY_STATS_PATH, FALLBACK_HUB_ADDRESS } from './lib.mjs';
 
 const POLL_MS = 30000;
 const ACTIVITY_MS = 300000;
-const STORAGE_KEY = 'kyaa-world-stats-v2';
+const STORAGE_KEY = 'kyaa-world-stats-v3';
 const stats = document.getElementById('stats');
 const badgeText = document.getElementById('stats-badge-text');
-const blockEl = document.getElementById('stats-block');
-const timeEl = document.getElementById('stats-time');
 
 // ---- Live stats -----------------------------------------------------------------------
 // The text changes at once. The roll from the old value waits until the visitor can see the number,
@@ -51,37 +49,34 @@ function roll(el) {
   });
 }
 
-function paint(snapshot, state) {
-  for (const key of STAT_KEYS) {
-    const el = stats.querySelector(`[data-stat="${key}"]`);
-    if (el) setCount(el, formatCount(snapshot.values[key]));
-  }
-  blockEl.textContent = formatCount(snapshot.blockNumber);
-  const stamp = formatStamp(snapshot.asOf);
-  timeEl.dateTime = snapshot.asOf;
-  timeEl.replaceChildren(`${stamp.monthDay},`, Object.assign(document.createElement('span'), { className: 'stats__year', textContent: ` ${stamp.year}` }), ` ${stamp.time} KST`);
-  stats.dataset.state = state;
-  badgeText.textContent = state === 'live' ? 'Live' : 'Updated';
-  document.querySelectorAll('[data-explorer-link]').forEach((link) => { link.href = explorerUrl(snapshot.hubAddress); });
+// The badge says Live only for an answer received in this visit; otherwise it dates the numbers on screen.
+function markStale() {
+  stats.dataset.state = 'stale';
+  badgeText.textContent = `Updated ${formatStamp(newest.asOf).monthDay}`;
+}
+
+function paint(snapshot) {
+  for (const key of STAT_KEYS) setCount(stats.querySelector(`[data-stat="${key}"]`), formatCount(snapshot.values[key]));
 }
 
 function readStored() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    const parsed = stored && parseLiveDashboard({ onchain: { state: 'available', asOf: stored.asOf, proof: { blockNumber: String(stored.blockNumber), hubAddress: stored.hubAddress }, metrics: { mintedCredentials: stored.values.records, uniqueActiveWallets: stored.values.wallets, passportCredentials: stored.values.passports } } });
+    const parsed = stored && parseLiveDashboard({ onchain: { state: 'available', asOf: stored.asOf, proof: { blockNumber: String(stored.blockNumber), hubAddress: stored.hubAddress }, metrics: { lifecycleTransactions: stored.values.total, uniqueActiveWallets: stored.values.wallets, passportCredentials: stored.values.passports } } });
     return parsed;
   } catch { return null; }
 }
 
 // `newest` is the freshest snapshot on screen. It starts from the numbers shipped in the HTML.
 let newest = {
-  asOf: timeEl.dateTime,
-  blockNumber: Number(blockEl.textContent.replace(/,/g, '')),
+  asOf: stats.dataset.asOf,
+  blockNumber: Number(stats.dataset.block),
 };
 const stored = readStored();
 if (stored && Date.parse(stored.asOf) > Date.parse(newest.asOf)) {
   newest = stored;
-  paint(stored, 'stale');
+  paint(stored);
+  markStale();
 }
 
 // Announce later changes only, not the first paint.
@@ -104,6 +99,13 @@ async function refreshActivity() {
     if (activity) for (const key of ['daily', 'weekly']) setCount(stats.querySelector(`[data-stat="${key}"]`), formatCount(activity[key]));
   } catch { /* Explorer unreachable: keep what is on screen. */ } finally {
     counting = false;
+    // A count that never arrived is shown as missing, never as 0 or an endless loading mark.
+    for (const key of ['daily', 'weekly']) {
+      const el = stats.querySelector(`[data-stat="${key}"]`);
+      if (el.textContent !== '…') continue;
+      el.textContent = '—';
+      el.nextElementSibling.textContent = 'Not available';
+    }
   }
 }
 
@@ -121,18 +123,18 @@ async function refresh() {
     if (controller.signal.aborted) return;
     if (!isNewerOrSameSnapshot(snapshot, newest)) {
       // Older than what is on screen (cached or reordered response): keep the newer numbers.
-      stats.dataset.state = 'stale';
-      badgeText.textContent = 'Updated';
+      markStale();
       return;
     }
     newest = snapshot;
-    paint(snapshot, 'live');
+    paint(snapshot);
+    stats.dataset.state = 'live';
+    badgeText.textContent = 'Live';
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch { /* private mode: keep going */ }
   } catch {
     if (controller.signal.aborted) return;
     // Keep the last good numbers and say how old they are. Never show 0 or a dash.
-    stats.dataset.state = 'stale';
-    badgeText.textContent = 'Updated';
+    markStale();
   } finally {
     if (inFlight === controller) inFlight = null;
   }
@@ -148,52 +150,138 @@ Promise.allSettled([refresh(), refreshActivity()]).then(() => setTimeout(announc
 schedule();
 setInterval(refreshActivity, ACTIVITY_MS);
 
+// ---- Monthly wallets --------------------------------------------------------------------
+// Counted on the server every hour (stats-job/). The page only reads that file.
+const monthlyEl = stats.querySelector('[data-stat="monthly"]');
+async function refreshMonthly() {
+  if (document.visibilityState !== 'visible') return;
+  let value = null;
+  try {
+    const response = await fetch(MONTHLY_STATS_PATH, { headers: { accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(6000) });
+    if (response.ok) value = parseMonthlyStats(await response.json());
+  } catch { /* Unreachable is shown as missing. */ }
+  const text = value === null ? '—' : formatCount(value);
+  if (value === null) {
+    monthlyEl.textContent = text;
+    monthlyEl.nextElementSibling.textContent = 'Not available';
+  } else setCount(monthlyEl, text);
+}
+refreshMonthly();
+setInterval(refreshMonthly, 5 * 60000);
+document.addEventListener('visibilitychange', refreshMonthly);
+
 // ---- Hero video -------------------------------------------------------------------------
-// The poster is the page's picture; the loop is loaded on top of it unless the visitor asks for less motion.
-const video = document.querySelector('.hero__video');
+// The posters are the page's picture; the loops are loaded on top unless the visitor asks for less motion.
+const videos = [...document.querySelectorAll('.hero__video')];
 const toggle = document.querySelector('.hero__toggle');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const narrow = matchMedia('(max-width: 600px)');
+const narrow = matchMedia('(max-width: 1023px)');
 let pausedByVisitor = false;
 
-function loadVideo() {
-  const name = `/assets/hero-loop-${narrow.matches ? '390' : '1440'}`;
-  video.replaceChildren(...['webm', 'mp4'].map((type) => Object.assign(document.createElement('source'), { src: `${name}.${type}`, type: `video/${type}` })));
-  video.dataset.playing = 'false';
-  video.load();
+// The phone frame shows one cut, so the other two are never downloaded there.
+const shown = () => videos.filter((video) => !narrow.matches || video.dataset.clip === 'idol');
+const play = (video) => video.play().catch(() => { /* Autoplay refused: the poster stays. */ });
+
+function paintToggle() {
+  toggle.dataset.paused = String(pausedByVisitor);
+  toggle.setAttribute('aria-label', pausedByVisitor ? 'Play background video' : 'Pause background video');
 }
 
 function applyMotion() {
   toggle.hidden = reducedMotion.matches;
-  if (reducedMotion.matches) {
-    video.pause();
-    video.replaceChildren();
-    video.dataset.playing = 'false';
-    video.load();
-    return;
+  for (const video of videos) {
+    const wanted = !reducedMotion.matches && shown().includes(video);
+    if (!wanted) {
+      video.pause();
+      if (video.firstChild) { video.replaceChildren(); video.dataset.playing = 'false'; video.load(); }
+      continue;
+    }
+    if (!video.firstChild) {
+      video.muted = true;
+      video.replaceChildren(...['webm', 'mp4'].map((type) => Object.assign(document.createElement('source'), { src: `/assets/hero-${video.dataset.clip}.${type}`, type: `video/${type}` })));
+      video.load();
+    }
+    if (!pausedByVisitor) play(video);
   }
-  if (!video.firstChild) loadVideo();
-  if (!pausedByVisitor) video.play().catch(() => { /* Autoplay refused: the poster stays. */ });
 }
 
-video.muted = true;
-video.addEventListener('playing', () => { video.dataset.playing = 'true'; });
-video.addEventListener('play', () => { toggle.dataset.paused = 'false'; toggle.setAttribute('aria-label', 'Pause background video'); });
-video.addEventListener('pause', () => { toggle.dataset.paused = 'true'; toggle.setAttribute('aria-label', 'Play background video'); });
+for (const video of videos) video.addEventListener('playing', () => { video.dataset.playing = 'true'; });
 toggle.addEventListener('click', () => {
-  pausedByVisitor = !video.paused;
-  if (pausedByVisitor) video.pause(); else video.play().catch(() => {});
+  pausedByVisitor = !pausedByVisitor;
+  for (const video of shown()) if (pausedByVisitor) video.pause(); else play(video);
+  paintToggle();
 });
 reducedMotion.addEventListener('change', applyMotion);
-narrow.addEventListener('change', () => { if (!reducedMotion.matches) { loadVideo(); applyMotion(); } });
-// After the first paint, so the loop never competes with the poster.
+narrow.addEventListener('change', applyMotion);
+// After the first paint, so the loops never compete with the posters.
 if (document.readyState === 'complete') applyMotion(); else window.addEventListener('load', applyMotion, { once: true });
 
-// ---- Nav state --------------------------------------------------------------------------
-const nav = document.querySelector('.nav');
-const onScroll = () => { nav.dataset.scrolled = String(window.scrollY > 8); };
-onScroll();
-window.addEventListener('scroll', onScroll, { passive: true });
+// ---- Ecosystem panels -------------------------------------------------------------------
+// A service opens its panel in place of the two lower layers; the arrows walk the five panels.
+const layers = document.querySelector('.layers');
+const services = [...layers.querySelectorAll('.service')];
+const panels = layers.querySelector('.panels');
+const strip = panels.querySelector('.panels__strip');
+const sheets = [...panels.querySelectorAll('.panel')];
+const panelCount = panels.querySelector('.controls__count');
+let open = -1;
+
+function select(index) {
+  open = index;
+  layers.toggleAttribute('data-open', index >= 0);
+  panels.hidden = index < 0;
+  services.forEach((service, i) => service.setAttribute('aria-expanded', String(i === index)));
+  if (index >= 0) panelCount.textContent = `${index + 1} / ${sheets.length}`;
+}
+
+// The wide frame shows one panel; the phone frame keeps all five in a strip to swipe.
+function show(index) {
+  select(index);
+  sheets.forEach((sheet, i) => { sheet.hidden = index >= 0 && !narrow.matches && i !== index; });
+  if (index >= 0 && narrow.matches) strip.scrollTo({ left: sheets[index].offsetLeft - sheets[0].offsetLeft, behavior: 'instant' });
+}
+
+services.forEach((service, i) => service.addEventListener('click', () => show(open === i ? -1 : i)));
+panels.querySelectorAll('[data-step]').forEach((button) => button.addEventListener('click', () => show((open + Number(button.dataset.step) + sheets.length) % sheets.length)));
+// Where a swipe or a sideways scroll comes to rest decides which service is marked open.
+function settled(scroller, items, apply) {
+  let timer;
+  scroller.addEventListener('scroll', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!scroller.clientWidth) return;
+      const left = scroller.scrollLeft + items[0].offsetLeft;
+      const gaps = items.map((item) => Math.abs(item.offsetLeft - left));
+      apply(gaps.indexOf(Math.min(...gaps)));
+    }, 120);
+  }, { passive: true });
+}
+settled(strip, sheets, (index) => { if (open >= 0 && narrow.matches) select(index); });
+narrow.addEventListener('change', () => show(open));
+show(-1);
+
+// ---- Wave photos ------------------------------------------------------------------------
+const photos = document.querySelector('.card__photo--strip');
+const shots = [...photos.querySelectorAll('.shot')];
+const photoCount = document.querySelector('.card__media .controls__count');
+let photo = 0;
+const mark = (index) => { photo = index; photoCount.textContent = `${index + 1} / ${shots.length}`; };
+document.querySelectorAll('.card__media [data-step]').forEach((button) => button.addEventListener('click', () => {
+  mark((photo + Number(button.dataset.step) + shots.length) % shots.length);
+  photos.scrollTo({ left: shots[photo].offsetLeft - shots[0].offsetLeft, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+}));
+settled(photos, shots, mark);
+
+// ---- Nav --------------------------------------------------------------------------------
+const menuButton = document.querySelector('.nav__menu');
+const menu = document.getElementById('menu');
+function setMenu(isOpen) {
+  menu.dataset.open = String(isOpen);
+  menuButton.setAttribute('aria-expanded', String(isOpen));
+}
+menuButton.addEventListener('click', () => setMenu(menu.dataset.open !== 'true'));
+menu.addEventListener('click', () => setMenu(false));
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && menu.dataset.open === 'true') { setMenu(false); menuButton.focus(); } });
 
 const links = [...document.querySelectorAll('.nav__links a')];
 const sections = links.map((link) => document.querySelector(link.getAttribute('href'))).filter(Boolean);
