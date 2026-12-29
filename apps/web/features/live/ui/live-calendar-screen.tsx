@@ -39,6 +39,7 @@ import { LiveTimeIndicator } from "./live-time-indicator";
 import { FanHeading } from "../../../components/fan-ui/fan-heading";
 import { FanSectionLink } from "../../../components/fan-ui/fan-section-link";
 import styles from "./live-calendar-screen.module.css";
+import { allDayRange } from "@/features/schedules/domain/schedule-time";
 
 function fitLowResolution(image: HTMLImageElement, target: HTMLElement = image) {
   const small = image.naturalWidth > 0 && image.naturalWidth < 72;
@@ -321,7 +322,8 @@ export function LiveCalendarScreen({
   useEffect(() => {
     document.getElementById("live-calendar-main")?.querySelectorAll<HTMLImageElement>("[data-creator-image-frame] img").forEach((image) => { if (image.complete) fitCreatorFrame(image); });
   }, [visibleDays, modalDate]);
-  const visibleEventCount = visibleDays.reduce((total, day) => total + day.events.length, 0);
+  // A multi-day event sits on each of its dates but counts once.
+  const visibleEventCount = new Set(visibleDays.flatMap(day => day.events.map(event => event.id))).size;
   const activeDay = activeDate ? visibleDays.find((day) => day.date === activeDate) : undefined;
   const activeEventCount = activeDay?.events.length ?? 0;
 
@@ -458,7 +460,7 @@ export function LiveCalendarScreen({
       >
         <CreatorImage className={styles.eventPortrait} slug={creatorSlug} src={event.celebrity.image} photos={creatorPhotos?.photos ?? event.celebrity.photos} position={creatorPhotos?.imagePosition ?? event.celebrity.imagePosition} alt="" width={72} height={96} sizes="72px" presentation="vertical" framed />
         <span className={styles.eventMeta}>
-          <time dateTime={event.startsAt}>{eventTime(event.startsAt, locale)}</time>
+          {event.allDay ? <time dateTime={event.allDay[0]}>{allDayRange(event.allDay, locale)}</time> : <time dateTime={event.startsAt}>{eventTime(event.startsAt, locale)}</time>}
         </span>
         <strong className={styles.eventTitle}><TranslatedText text={title} locale={locale} controls={false} />{event.reservationState === "reserved" ? <LiveReservationMark locale={locale} className={styles.reservationMark} /> : null}</strong>
         <span className={styles.eventTopline}>
@@ -639,7 +641,7 @@ export function LiveCalendarScreen({
                 data-empty={day.events.length === 0 ? "true" : undefined}
                 data-upcoming-day={day.events.some((event) => event.effectiveStatus === "scheduled" || event.effectiveStatus === "live") ? "true" : undefined}
                 data-first-column={isFirstColumn ? "true" : undefined}
-                data-mobile-hidden={activeDate && activeDate !== day.date ? "true" : undefined}
+                data-mobile-hidden={(activeDate ? activeDate !== day.date : day.events.length > 0 && day.events.every(event => "allDay" in event && event.allDay !== undefined && event.allDay[0] !== day.date)) ? "true" : undefined}
                 key={day.date}
                 role="group"
                 aria-label={label}
