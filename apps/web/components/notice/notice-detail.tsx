@@ -28,7 +28,10 @@ import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton
 import { useFanWide } from "@/components/fan-ui/fan-dialog";
 import { DukjilProvider } from "@/features/dukjil/ui/dukjil-provider";
 import { PostItemsProvider, PostItemsSection, usePostItemsInfo } from "@/features/post-items/ui/post-items";
+import type { PostCreator } from "@/features/post-items/ui/creator-comment";
+import { postItemCopy } from "@/i18n/catalogs/features__post-items";
 import { hasPhoto, splitSourceLine } from "@/features/post-items/domain/source-line";
+import { sourcePlatform } from "./source-cover";
 import { itemSourceHref } from "@/features/post-items/domain/post-items";
 import { splitLeadMedia } from "@/features/post-items/domain/lead-media";
 import { PostLeadMedia } from "@/features/post-items/ui/lead-media";
@@ -38,7 +41,7 @@ const parseNotice = (value: unknown) => { const item = noticeSchema.parse(value)
 const parseRecent = (value: unknown) => z.object({ notices: z.array(noticeSchema.omit({ body: true })), nextCursor: z.string().nullable() }).parse(value);
 export type InitialNotice = ReturnType<typeof parseNotice>;
 /** `initialNotice` is the public notice as a guest reads it, so the text is in the server HTML; the reader's own read replaces it. */
-export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, initialNotice }: { slug: string; noticeSlug: string; locale: AppLocale; officialPostLabel?: string; initialNotice?: InitialNotice }) {
+export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, creator, initialNotice }: { slug: string; noticeSlug: string; locale: AppLocale; officialPostLabel?: string; /** Whose page it is, for the note under an item or a place. */ creator?: PostCreator; initialNotice?: InitialNotice }) {
   const copy = contentCopy(locale), base = `/api/celebrities/${slug}/notices`;
   const requestedReturn = useSearchParams().get("returnTo"), safeReturn = sanitizeReturnTo(requestedReturn);
   const returnTo = requestedReturn && (safeReturn !== "/" || requestedReturn === "/") ? safeReturn : `${creatorHomeHref(slug)}?tab=notice&locale=${locale}`;
@@ -63,6 +66,9 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, init
   const split = notice?.postType === "artist_post" && textBody && body ? splitLeadMedia(textBody as never, body as never) : null;
   const lead = split?.lead ?? null;
   const shownBody = lead ? split!.rest as NonNullable<typeof body> : textBody;
+  // A public post brought over from Instagram or TikTok names where it was written (Figma 18:766); any other notice keeps its kind and audience.
+  const originalHref = sourceHref ?? (lead?.kind === "cover" ? lead.href : null);
+  const platform = notice?.postType === "artist_post" && notice.visibility === "public" && originalHref ? sourcePlatform(originalHref) : null;
   // A post with a lead picture keeps the right column for the details card alone (Figma 18:1169); its recent notices follow the post, below the comments.
   const details = Boolean(itemInfo) || showItemsLoading;
   const columns = lead ? details : related.length > 0;
@@ -74,11 +80,11 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, init
     {!notice ? detail.state.status === "error" ? <p role="alert">{copy.unavailable}<FanAction variant="text" onClick={detail.retry}>{copy.retry}</FanAction></p> : <div aria-busy="true"><FanSkeletonStatus locale={locale} /><FanSkeleton width="60%" height={32} /><FanSkeleton shape="block" height={160} /></div> :
       <div className={`${styles.layout} ${columns ? styles.relatedLayout : ""} ${lead ? styles.leadLayout : ""}`} data-rail={lead && columns ? "" : undefined} data-figma-node={lead ? "18:725" : undefined}>
         {/* The post's 번역·원문 button (top of the post) covers the title mark and the body below it. */}
-        <PostItemsProvider info={itemInfo} loading={showItemsLoading} locale={locale} hasPhoto={!lead && Boolean(body && hasPhoto(body as never))}>
+        <PostItemsProvider info={itemInfo} loading={showItemsLoading} locale={locale} hasPhoto={!lead && Boolean(body && hasPhoto(body as never))} creator={creator} placeInRail={inRail}>
         {lead && <PostLeadMedia lead={lead} locale={locale} />}
         <article className={`${styles.article} ${notice.postType === "artist_post" ? styles.official : ""}`} data-original-scope="" data-figma-node={lead ? "18:769 18:1231" : undefined}>
           <NoticeTranslation title={notice.title} document={shownBody ?? notice.body} locale={locale}>
-          <PostDetailHeader kicker={<>{notice.postType === "artist_post" ? officialPostLabel ?? copy.artistPost : copy.notice} · {copy[notice.visibility]}</>} renderTitle={className => <NoticeTitle locale={locale} className={className} />} createdAt={notice.publishedAt} locale={locale}
+          <PostDetailHeader kicker={platform ? <>{officialPostLabel ?? postItemCopy(locale)("officialPost")} · {platform}</> : <>{notice.postType === "artist_post" ? officialPostLabel ?? copy.artistPost : copy.notice} · {copy[notice.visibility]}</>} renderTitle={className => <NoticeTitle locale={locale} className={className} />} createdAt={notice.publishedAt} locale={locale}
             translation={<NoticeTranslationControl locale={locale} />} menu={<ContentActions targetType="notice" targetId={notice.id} locale={locale} canBlock={false} onChanged={detail.retry} />} />
           {detail.refreshFailed && <p role="status">{copy.failed}<FanAction variant="text" onClick={detail.retry}>{copy.retry}</FanAction></p>}
           <NoticeBody document={shownBody ?? notice.body} locale={locale} />

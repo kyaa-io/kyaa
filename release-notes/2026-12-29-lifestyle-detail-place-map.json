@@ -1,0 +1,14 @@
+{
+  "changes": [
+    "게시물 상세의 '간 곳'을 누르면 장소 카드 맨 위에 구글 지도가 나와요. 지도를 누르면 구글 지도에서 그 장소를 열어요.",
+    "PC에서는 장소 카드가 새 창 대신 오른쪽 '상세 정보' 자리에서 열려요.",
+    "'상세 정보'는 한 줄에 하나씩 두 개까지 보여 주고, 크리에이터 한마디에는 얼굴 사진이 함께 나와요.",
+    "휴대폰 사진은 지도가 열리지 않아 구글 지도 링크만 나온 모습이에요.",
+    "예시 데이터로 만든 로컬 화면입니다."
+  ],
+  "path": "/c/changha/notices/instagram-f08f226dee980dfd",
+  "images": [
+    "release-notes/images/2026-12-29-lifestyle-detail-place-map-390.png",
+    "release-notes/images/2026-12-29-lifestyle-detail-place-map-1440.png"
+  ]
+}

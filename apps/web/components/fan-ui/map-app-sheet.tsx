@@ -10,16 +10,19 @@ import { FanText } from "./fan-text";
 import { ArrowUpRight, Check, Copy, MapPin } from "./fan-icons";
 import styles from "./map-app-sheet.module.css";
 
-export type MapPlace = Readonly<{ name: string; address?: string | null; lat?: number | null; lng?: number | null }>;
+export type MapPlace = Readonly<{ name: string; address?: string | null; /** The area, searched together with the name when there is no address. */ region?: string | null; lat?: number | null; lng?: number | null }>;
 export type MapApp = "naver" | "kakao" | "google";
 export type MapAppAction = "view" | "directions";
 
 const STORAGE_KEY = "kyaa.map-app";
 const isMapApp = (value: unknown): value is MapApp => value === "naver" || value === "kakao" || value === "google";
 
+/** The words a map service searches for: the name with its address, or with its area when the address is not known. */
+export const mapPlaceQuery = (place: MapPlace): string => [place.name, place.address || place.region].filter(Boolean).join(" ");
+
 /** The address of the place in each map service. Every address is https, so a phone with the app installed opens the app. */
 export function mapAppHref(app: MapApp, action: MapAppAction, place: MapPlace): string {
-  const label = place.name, query = [place.name, place.address].filter(Boolean).join(" "), coordinates = place.lat != null && place.lng != null ? `${place.lat},${place.lng}` : null;
+  const label = place.name, query = mapPlaceQuery(place), coordinates = place.lat != null && place.lng != null ? `${place.lat},${place.lng}` : null;
   const q = encodeURIComponent(query);
   if (app === "naver") return action === "directions" && coordinates ? `https://map.naver.com/p/directions/-/${place.lng},${place.lat},${encodeURIComponent(label)}/-/transit` : `https://map.naver.com/p/search/${q}`;
   if (app === "kakao") return coordinates ? `https://map.kakao.com/link/${action === "directions" ? "to" : "map"}/${encodeURIComponent(label)},${coordinates}` : `https://map.kakao.com/link/search/${q}`;

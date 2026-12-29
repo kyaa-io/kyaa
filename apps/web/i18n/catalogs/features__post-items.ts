@@ -23,6 +23,9 @@ const mongolian: Record<string, string> = {
   "Previous place": "Өмнөх газар",
   "Next place": "Дараагийн газар",
   "Close": "Хаах",
+  "View on Google Maps": "Google Maps дээр үзэх",
+  "{0}'s note": "{0} · Бүтээгчийн үг",
+  "Official post": "Албан ёсны нийтлэл",
   "Play {0} video": "{0} бичлэг тоглуулах",
 };
 const text = (ko: string, en: string, rest: Omit<Text, "ko" | "en" | "mn">): Text => ({ ko, en, mn: mongolian[en] ?? en, ...rest });
@@ -40,6 +43,10 @@ const copy = {
   ad: text("광고", "Ad", { ja: "広告", "zh-Hans": "广告", "zh-Hant": "廣告", es: "Anuncio", id: "Iklan", vi: "Quảng cáo", th: "โฆษณา", pt: "Anúncio", fr: "Publicité", ru: "Реклама" }),
   buy: text("구매처 보기", "Where to buy", { ja: "購入先を見る", "zh-Hans": "查看购买处", "zh-Hant": "查看購買處", es: "Dónde comprar", id: "Lihat tempat beli", vi: "Xem nơi mua", th: "ดูแหล่งซื้อ", pt: "Onde comprar", fr: "Où acheter", ru: "Где купить" }),
   note: text("크리에이터 한마디", "Creator's note", { ja: "クリエイターのひとこと", "zh-Hans": "创作者的话", "zh-Hant": "創作者的話", es: "Nota del creador", id: "Catatan kreator", vi: "Lời của nhà sáng tạo", th: "คำของครีเอเตอร์", pt: "Nota do criador", fr: "Mot du créateur", ru: "Слово автора" }),
+  noteBy: text("{0}의 한마디", "{0}'s note", { ja: "{0}のひとこと", "zh-Hans": "{0}的话", "zh-Hant": "{0}的話", es: "Nota de {0}", id: "Catatan {0}", vi: "Lời của {0}", th: "คำของ {0}", pt: "Nota de {0}", fr: "Note de {0}", ru: "{0} · комментарий" }),
+  officialPost: text("공식 게시물", "Official post", { ja: "公式投稿", "zh-Hans": "官方帖子", "zh-Hant": "官方貼文", es: "Publicación oficial", id: "Postingan resmi", vi: "Bài đăng chính thức", th: "โพสต์ทางการ", pt: "Publicação oficial", fr: "Publication officielle", ru: "Официальная публикация" }),
+  more: text("외 {0}", "+{0}", { ja: "ほか{0}", "zh-Hans": "+{0}", "zh-Hant": "+{0}", es: "+{0}", id: "+{0}", vi: "+{0}", th: "+{0}", pt: "+{0}", fr: "+{0}", ru: "+{0}" }),
+  viewGoogle: text("Google 지도에서 보기", "View on Google Maps", { ja: "Google マップで見る", "zh-Hans": "在 Google 地图中查看", "zh-Hant": "在 Google 地圖中查看", es: "Ver en Google Maps", id: "Lihat di Google Maps", vi: "Xem trên Google Maps", th: "ดูบน Google Maps", pt: "Ver no Google Maps", fr: "Voir sur Google Maps", ru: "Открыть в Google Картах" }),
   viewMap: text("지도에서 보기", "View on map", { ja: "地図で見る", "zh-Hans": "在地图中查看", "zh-Hant": "在地圖中查看", es: "Ver en el mapa", id: "Lihat di peta", vi: "Xem trên bản đồ", th: "ดูบนแผนที่", pt: "Ver no mapa", fr: "Voir sur la carte", ru: "Показать на карте" }),
   directions: text("길찾기", "Directions", { ja: "経路を見る", "zh-Hans": "路线", "zh-Hant": "路線", es: "Cómo llegar", id: "Rute", vi: "Chỉ đường", th: "เส้นทาง", pt: "Como chegar", fr: "Itinéraire", ru: "Маршрут" }),
   mapTitle: text("지도 앱 선택", "Choose a map app", { ja: "地図アプリを選ぶ", "zh-Hans": "选择地图应用", "zh-Hant": "選擇地圖應用程式", es: "Elegir app de mapas", id: "Pilih aplikasi peta", vi: "Chọn ứng dụng bản đồ", th: "เลือกแอปแผนที่", pt: "Escolher app de mapas", fr: "Choisir une appli de cartes", ru: "Выберите карту" }),
