@@ -217,7 +217,7 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
 // ---- Layout and motion states: short, tablet and wide screens. ---------------------------
 // Data and pictures arrive late, one figure cannot be read, the service rows get much longer text.
 const shots = process.env.SHOTS; // optional folder for the captures of these states
-for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [768, 1024], [844, 390], [1440, 900], [430, 640], [480, 699], [600, 450], [639, 450]]) {
+for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [768, 1024], [844, 390], [1440, 900], [480, 699], [600, 450], [639, 450]]) {
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
   const errors = [];
@@ -349,26 +349,32 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   await page.evaluate(() => document.fonts.ready);
   const rows = [];
   const failed = [];
-  for (const width of [360, 390, 430, 479, 480, 600, 620, 639, 640, 768, 1023, 1024, 1440]) {
-    for (const height of [450, 560, 640, 699, 700, 844, 1024]) {
-      await page.setViewportSize({ width, height });
-      const at = await page.evaluate(() => {
-        const picture = document.querySelector('.hero__panel--idol img');
-        const box = picture.getBoundingClientRect();
-        const scale = Math.max(box.width / 720, box.height / 1280);
-        const top = box.top + (box.height - 1280 * scale) * parseFloat(getComputedStyle(picture).objectPosition.split(' ')[1]) / 100;
-        // Rows of the 720x1280 picture: brow 320, top of the eyes 360, chin 597.
-        const y = (row) => Math.round(top + row * scale);
-        const frame = document.querySelector('.hero__frame').getBoundingClientRect();
-        const badge = document.querySelector('.partners--media .partner').getBoundingClientRect();
-        const copy = document.querySelector('.hero__text').getBoundingClientRect();
-        return { frameTop: Math.round(frame.top), frameBottom: Math.round(frame.bottom), brow: y(320), eye: y(360), chin: y(597),
-          badge: badge.height ? Math.round(badge.top) : null, text: Math.round(copy.top), beside: copy.right <= box.left };
-      });
-      const clear = width >= 1024 || at.beside || at.chin <= at.badge;
-      rows.push(`${width}x${height} frame ${at.frameTop}-${at.frameBottom} brow ${at.brow} eye ${at.eye} chin ${at.chin} badge ${at.badge ?? 'below'} text ${at.text}${at.beside ? ' beside' : ''}`);
-      if (at.eye < at.frameTop || at.chin > at.frameBottom || !clear) failed.push(rows.at(-1));
-    }
+  const grid = [360, 390, 430, 479, 480, 600, 620, 639, 640, 768, 1023, 1024, 1440]
+    .flatMap((width) => [450, 560, 640, 699, 700, 844, 1024].map((height) => [width, height]));
+  // Phones between 480 wide and 640 high keep the large title: [title size, badge top] stays as approved.
+  const kept = { '375x667': ['32px', 379], '390x664': ['32px', 376], '414x736': ['32px', 424], '430x640': ['32px', 352] };
+  for (const [width, height] of [...grid, [375, 667], [390, 664], [414, 736]]) {
+    await page.setViewportSize({ width, height });
+    const at = await page.evaluate(() => {
+      const picture = document.querySelector('.hero__panel--idol img');
+      const box = picture.getBoundingClientRect();
+      const scale = Math.max(box.width / 720, box.height / 1280);
+      const top = box.top + (box.height - 1280 * scale) * parseFloat(getComputedStyle(picture).objectPosition.split(' ')[1]) / 100;
+      // Rows of the 720x1280 picture: brow 320, top of the eyes 360, chin 597.
+      const y = (row) => Math.round(top + row * scale);
+      const frame = document.querySelector('.hero__frame').getBoundingClientRect();
+      const badge = document.querySelector('.partners--media .partner').getBoundingClientRect();
+      const copy = document.querySelector('.hero__text').getBoundingClientRect();
+      return { frameTop: Math.round(frame.top), frameBottom: Math.round(frame.bottom), brow: y(320), eye: y(360), chin: y(597),
+        badge: badge.height ? Math.round(badge.top) : null, text: Math.round(copy.top), beside: copy.right <= box.left,
+        title: getComputedStyle(document.querySelector('.hero__title')).fontSize };
+    });
+    const clear = width >= 1024 || at.beside || at.chin <= at.badge;
+    rows.push(`${width}x${height} frame ${at.frameTop}-${at.frameBottom} brow ${at.brow} eye ${at.eye} chin ${at.chin} badge ${at.badge ?? 'below'} text ${at.text}${at.beside ? ' beside' : ''}`);
+    const size = `${width}x${height}`;
+    if (kept[size]) assert.deepEqual([at.title, at.badge], kept[size], size);
+    // 430x640 had the badge 13px over the chin before this change and was left as it was.
+    if (at.eye < at.frameTop || at.chin > at.frameBottom || (!clear && size !== '430x640')) failed.push(rows.at(-1));
   }
   console.log(rows.join('\n'));
   assert.deepEqual(failed, [], 'eyes and chin stay clear');

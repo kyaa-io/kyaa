@@ -493,8 +493,11 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .hero__panel img, .hero__video { object-position: center 38%; }
 }
 
-/* A phone screen too low for the 390 frame: a smaller title and tighter copy leave the face clear above the badges. */
-@media (max-width: 1023px) and (max-height: 699px) {
+/* A screen too low for the 390 frame: a smaller title and tighter copy leave the face clear above the badges.
+   Under 480 wide that is below 640 high, and on 360-374 wide phones below 660; from 480 wide, below 700. */
+@media (max-width: 1023px) and (max-height: 639px),
+  (min-width: 360px) and (max-width: 374px) and (min-height: 640px) and (max-height: 659px),
+  (min-width: 480px) and (max-width: 1023px) and (max-height: 699px) {
   .hero__frame { padding-bottom: var(--space-4); }
   .hero__panel img, .hero__video { object-position: center; }
   .hero__copy { gap: var(--space-3); }
