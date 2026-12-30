@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "source": {
+    "include": ["styles.css"]
+  },
+  "render": "render-lint.config.json"
+}
