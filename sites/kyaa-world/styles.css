@@ -280,9 +280,15 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .stats__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .live { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .live__block::before { content: "·"; content: "·" / ""; margin-right: var(--space-2); }
+.live__block[data-empty] { visibility: hidden; }
+.stats__head { position: relative; }
+.stats[data-state="live"] .live, .stats[data-paused] .live { cursor: pointer; }
+.stats__pause { position: absolute; right: 0; top: 0; z-index: 1; }
+.stats__pause:not(:focus-visible) { opacity: 0; pointer-events: none; }
 .live__dot { width: var(--kwc-dot); height: var(--kwc-dot); border-radius: 50%; background: var(--kw-text-ink-muted); }
 .stats[data-state="live"] .live__dot { background: var(--color-error); animation: live-pulse var(--kwc-pulse-duration) ease-in-out infinite; }
 @keyframes live-pulse { 50% { opacity: 0.35; transform: scale(1.4); } }
+.stats[data-state="live"][data-paused] .live__dot { background: var(--kw-text-ink-muted); animation: none; }
 @media (prefers-reduced-motion: reduce) { .stats[data-state="live"] .live__dot { animation: none; } }
 .stats__tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); }
 .stat { position: relative; height: 100%; border: var(--kw-border-strong) solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0; min-height: var(--kwc-tile-height); padding: calc(var(--kw-card-pad) - var(--kw-border-strong)) calc(var(--space-4) - var(--kw-border-strong)); border-radius: var(--radius-card); text-align: center; }
@@ -434,6 +440,19 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 /* Between the two frames the six tiles do not fit on one line. */
 @media (max-width: 1279px) {
   .stats__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Below 1280 the PC title is the section title size: 58px would be larger than the frame had at these widths. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .hero__title { font-size: var(--kw-title-size); line-height: var(--kw-title-leading); letter-spacing: var(--kw-track-title); }
+}
+/* A low PC window brings the title up: the copy sits tighter and lower, as on a low phone, and the left cut looks
+   a little lower in its picture, so its chin stays above the words. */
+@media (min-width: 1024px) and (max-height: 899px) {
+  .hero__frame { padding-bottom: var(--space-4); }
+  .hero__copy { gap: var(--space-3); }
+  .hero__text { gap: var(--space-2); }
+  .hero__panel--fan img, .hero__panel--fan .hero__video { object-position: center 80%; }
 }
 
 /* 390 frame */

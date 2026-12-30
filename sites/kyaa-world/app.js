@@ -5,6 +5,8 @@ const ACTIVITY_MS = 300000;
 const STORAGE_KEY = 'kyaa-world-stats-v3';
 const stats = document.getElementById('stats');
 const badgeText = document.getElementById('stats-badge-text');
+const statsPause = stats.querySelector('.stats__pause');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 // One visit lasts while the tab is visible. Every request behind the numbers belongs to it and ends with it, so a
 // hidden tab asks for nothing and an answer already on its way changes nothing.
@@ -89,35 +91,59 @@ function roll(el) {
 function markStale() {
   stats.dataset.state = 'stale';
   badgeText.textContent = `Updated ${formatStamp(newest.asOf).monthDay}`;
-  blockEl.hidden = true;
+  clearBlock();
 }
 
-// Seconds since the figures were last confirmed with kyaa.io, counted up while the badge says Live.
+// Seconds since the figures were last confirmed with kyaa.io, counted up while the badge says Live. Where the line
+// must stand still (paused, or less motion asked for) it gives the clock time instead, which stays true as it ages.
 let checkedAt = 0;
+let stillAt = 0; // the confirmation a still line is showing, kept for the whole visit
+let paused = false; // the visitor's own stop for the live line and the figures
+const clock = (time) => new Date(time).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 function tick() {
-  if (stats.dataset.state === 'live') badgeText.textContent = `Live · Updated ${Math.round((Date.now() - checkedAt) / 1000)}s ago`;
+  if (stats.dataset.state !== 'live') return;
+  if (!paused && !reducedMotion.matches) {
+    stillAt = 0;
+    badgeText.textContent = `Live · Updated ${Math.round((Date.now() - checkedAt) / 1000)}s ago`;
+    return;
+  }
+  stillAt ||= checkedAt;
+  badgeText.textContent = `${paused ? 'Paused' : 'Live'} · Updated ${clock(stillAt)}`;
 }
 
-// The newest GIWA block, asked for only while the stats are on screen. An unanswered request takes the number away
-// rather than leaving an old one to pass for the newest.
+// The newest GIWA block, asked for only while the stats are on screen. It is taken away, its place kept, whenever it
+// could pass for the newest without being it: no answer, the stats off screen, the tab hidden.
 const blockEl = document.getElementById('stats-block');
 let onScreen = false;
 let blockVisit = null;
-new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; }).observe(stats);
+let cleared = 0; // counts removals, so an answer asked for before one is dropped
+function clearBlock() {
+  cleared += 1;
+  blockEl.dataset.empty = '';
+}
+new IntersectionObserver(([entry]) => {
+  onScreen = entry.isIntersecting;
+  if (!onScreen) clearBlock();
+}).observe(stats);
 
 async function watchBlock() {
   const { signal } = visit;
   if (signal.aborted || blockVisit === visit) return;
   blockVisit = visit;
   while (!signal.aborted) {
-    if (onScreen && stats.dataset.state === 'live') {
+    // With less motion asked for, one answer each time the stats come into view, and then it stands.
+    if (onScreen && stats.dataset.state === 'live' && (!reducedMotion.matches || 'empty' in blockEl.dataset)) {
+      const before = cleared;
       let block = null;
       try {
         block = parseBlockNumber(await explorerJson(signal, 8000)(LATEST_BLOCK_URL));
       } catch { /* Explorer unreachable, or the tab was hidden. */ }
       if (signal.aborted) return;
-      blockEl.hidden = block === null || stats.dataset.state !== 'live';
-      if (block !== null) blockEl.textContent = `GIWA block ${formatCount(block)}`;
+      if (block === null || stats.dataset.state !== 'live') clearBlock();
+      else if (before === cleared) {
+        blockEl.textContent = `GIWA block ${formatCount(block)}`;
+        delete blockEl.dataset.empty;
+      }
     }
     await new Promise((done) => setTimeout(done, WATCH_MS));
   }
@@ -242,6 +268,7 @@ async function refresh() {
   paint(snapshot);
   stats.dataset.state = 'live';
   checkedAt = Date.now();
+  statsPause.hidden = false;
   tick();
   startWatch();
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch { /* private mode: keep going */ }
@@ -252,20 +279,41 @@ function schedule() {
   clearInterval(timer);
   if (!visit.signal.aborted) timer = setInterval(refresh, POLL_MS);
 }
-document.addEventListener('visibilitychange', () => {
+function endVisit() {
   visit.abort();
   if (counting) recountDue = true;
   counting = null;
-  if (document.visibilityState === 'visible') {
-    visit = new AbortController();
-    refresh();
-    startWatch();
-    watchBlock();
-    recount();
-    refreshMonthly();
-  }
+}
+function startVisit() {
+  visit = new AbortController();
+  stillAt = 0;
+  refresh();
+  startWatch();
+  watchBlock();
+  recount();
+  refreshMonthly();
+}
+document.addEventListener('visibilitychange', () => {
+  endVisit();
+  clearBlock();
+  if (document.visibilityState === 'visible' && !paused) startVisit();
   schedule();
 });
+
+// A tap on the Live line stops the line and the figures, as a tap stops the hero video; the keyboard reaches a button.
+function setStatsPaused(next) {
+  paused = next;
+  stats.toggleAttribute('data-paused', paused);
+  statsPause.textContent = paused ? 'Resume updates' : 'Pause updates';
+  endVisit();
+  if (!paused) clearBlock();
+  if (!paused && document.visibilityState === 'visible') startVisit();
+  schedule();
+  tick();
+}
+statsPause.addEventListener('click', () => setStatsPaused(!paused));
+stats.querySelector('.live').addEventListener('click', () => { if (paused || stats.dataset.state === 'live') setStatsPaused(!paused); });
+reducedMotion.addEventListener('change', tick);
 Promise.allSettled([refresh(), refreshActivity()]).then(() => setTimeout(announceChanges, 1000));
 schedule();
 setInterval(refreshActivity, ACTIVITY_MS);
@@ -293,7 +341,6 @@ setInterval(refreshMonthly, 5 * 60000);
 // ---- Hero video -------------------------------------------------------------------------
 // The posters are the page's picture; the loops are loaded on top unless the visitor asks for less motion.
 const videos = [...document.querySelectorAll('.hero__video')];
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 1023px)');
 
 // The phone frame shows one cut, so the other two are never downloaded there.
@@ -302,10 +349,10 @@ const play = (video) => video.play().catch(() => { /* Autoplay refused: the post
 const isPlaying = () => shown().some((video) => !video.paused);
 const frame = document.querySelector('.hero__frame');
 const pauseButton = document.querySelector('.hero__pause');
-let paused = false; // the visitor's own choice, kept over a resize
+let videoPaused = false; // the visitor's own choice, kept over a resize
 
 function setPaused(next) {
-  paused = next;
+  videoPaused = next;
   applyMotion();
 }
 
@@ -322,7 +369,7 @@ function applyMotion() {
       if (video.firstChild) { video.replaceChildren(); video.dataset.playing = 'false'; video.load(); }
       continue;
     }
-    if (paused) { video.pause(); continue; }
+    if (videoPaused) { video.pause(); continue; }
     if (!video.firstChild) {
       video.muted = true;
       video.replaceChildren(...['webm', 'mp4'].map((type) => Object.assign(document.createElement('source'), { src: `/assets/hero-${video.dataset.clip}.${type}`, type: `video/${type}` })));

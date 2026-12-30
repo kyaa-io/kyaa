@@ -38,6 +38,8 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   let dashboardDelay = 0;
   let figures = dashboard;
   const asked = []; // every request the numbers cause, whoever answers it
+  let blockGate; // while pending, the newest block is not answered
+  let blockFails = false;
   const watched = [];
   const counts = []; // full history walks behind the daily and weekly tiles
   const open = { now: 0, most: 0 };
@@ -51,7 +53,11 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   await context.route('https://sepolia-explorer.giwa.io/**', async (route) => {
     const url = new URL(route.request().url());
     if (route.request().resourceType() === 'document') return route.fulfill({ contentType: 'text/html', body: '<title>explorer</title>' });
-    if (url.searchParams.get('action') === 'eth_block_number') { asked.push('block'); return route.fulfill(json({ result: `0x${(0x2b1b290 + asked.length).toString(16)}` })).catch(() => {}); }
+    if (url.searchParams.get('action') === 'eth_block_number') {
+      asked.push('block');
+      await blockGate;
+      return route.fulfill(json({ result: blockFails ? null : `0x${(0x2b1b290 + asked.length).toString(16)}` })).catch(() => {});
+    }
     asked.push(url.pathname === '/api' ? url.searchParams.get('address') : 'history');
     if (url.pathname !== '/api') { counts.push(Date.now()); return route.fulfill(json({ items: [], next_page_params: null })); }
     // The older hub is asked every 30 s only; the two-second loop is the current one.
@@ -77,7 +83,8 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
 
   // Beside the Live dot: seconds since the figures were confirmed, and the newest GIWA block. Both move on their own.
   const block = page.locator('#stats-block');
-  await block.filter({ hasText: /^GIWA block [\d,]+$/ }).waitFor();
+  const fresh = page.locator('#stats-block:not([data-empty])').filter({ hasText: /^GIWA block [\d,]+$/ });
+  await fresh.waitFor();
   const liveLine = () => page.locator('.live').innerText();
   const firstLine = [await block.textContent(), await page.locator('#stats-badge-text').textContent()];
   await page.waitForTimeout(4200);
@@ -110,6 +117,53 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   console.log(width, 'rest', JSON.stringify(rest), 'hover', JSON.stringify(await look()));
   await page.mouse.move(0, 0);
 
+  const setVisibility = (state) => page.evaluate((value) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value }); document.dispatchEvent(new Event('visibilitychange')); }, state);
+  // The block number keeps its place, and after the stats were left it is not shown until a new answer is in.
+  const tops = () => page.locator('#stats-title, a.stat').evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top + scrollY)));
+  const inView = () => page.locator('.stats__tiles').scrollIntoViewIfNeeded();
+  const placed = await tops();
+  const holdThenAnswer = async (leave, back) => {
+    await fresh.waitFor();
+    let release;
+    blockGate = new Promise((done) => { release = done; });
+    await leave();
+    await block.waitFor({ state: 'hidden' });
+    await back();
+    await page.waitForTimeout(3000);
+    assert.equal(await block.isVisible(), false, 'no old block number while the new one is out');
+    assert.deepEqual(await tops(), placed);
+    release();
+    await fresh.waitFor();
+    assert.deepEqual(await tops(), placed);
+  };
+  await holdThenAnswer(() => page.evaluate(() => scrollTo(0, document.body.scrollHeight)), inView);
+  await holdThenAnswer(() => setVisibility('hidden'), () => setVisibility('visible'));
+  blockFails = true;
+  await block.waitFor({ state: 'hidden', timeout: 5000 });
+  assert.deepEqual(await tops(), placed);
+  blockFails = false;
+  await fresh.waitFor();
+  console.log(width, 'block line: place kept, hidden after leaving, hidden tab and a failed answer');
+
+  // A tap on the Live line stops the line, the dot and every request; the keyboard button starts them again.
+  await page.locator('.live').click();
+  const still = await liveLine();
+  assert.match(still, /^\s*Paused · Updated \d\d:\d\d/);
+  await page.waitForTimeout(500);
+  asked.length = 0;
+  await page.waitForTimeout(4000);
+  assert.equal(await liveLine(), still);
+  assert.deepEqual(asked, []);
+  assert.equal(await page.locator('.live__dot').evaluate((node) => getComputedStyle(node).animationName), 'none');
+  await page.locator('#stats-title').click();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('.stats__pause').evaluate((node) => getComputedStyle(node).opacity), '1');
+  await page.keyboard.press('Enter');
+  await page.locator('#stats-badge-text').filter({ hasText: /^Live · Updated \d+s ago$/ }).waitFor();
+  await fresh.waitFor();
+  await page.evaluate(() => document.activeElement?.blur());
+  console.log(width, 'pause:', still.replace(/\n/g, ' '), '-> resumed');
+
   // Every two seconds, nothing while hidden, and a failing explorer keeps the number.
   watched.length = 0;
   await page.waitForTimeout(10000);
@@ -117,7 +171,6 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   console.log(width, 'requests in 10 s', watched.length, 'gaps ms', gaps.join(','));
   assert.ok(watched.length >= 5 && watched.length <= 6);
   assert.ok(gaps.every((gap) => gap >= 1000 && gap <= 2000), 'one to two seconds apart');
-  const setVisibility = (state) => page.evaluate((value) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value }); document.dispatchEvent(new Event('visibilitychange')); }, state);
   // Hidden while the dashboard answer is out: nothing at all is asked for, and the late answer is not shown.
   const values = () => page.locator('.stat__visual').allTextContents();
   const shownBefore = await values();
@@ -356,7 +409,7 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   await context.close();
 }
 
-// ---- Face grid: the eyes and chin stay in the picture and no badge or copy covers them. ----
+// ---- Face grid: the eyes and chin of every shown face stay in the picture and above the copy. ----
 // Poster only (reduced motion). The badges sit under the frame, so the title is what has to stay under the chin.
 {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -367,33 +420,68 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   await page.evaluate(() => document.fonts.ready);
   const rows = [];
   const failed = [];
-  const grid = [359, 360, 390, 430, 479, 480, 600, 620, 639, 640, 768, 1023, 1024, 1040, 1041, 1105, 1106, 1139, 1140, 1280, 1440]
-    .flatMap((width) => [450, 560, 640, 699, 700, 844, 1024].map((height) => [width, height]));
+  const grid = [359, 360, 390, 430, 479, 480, 600, 620, 639, 640, 768, 1023, 1024, 1040, 1041, 1105, 1106, 1139, 1140, 1279, 1280, 1366, 1440, 1920]
+    .flatMap((width) => [450, 560, 640, 699, 700, 720, 768, 844, 899, 900, 1024, 1080].map((height) => [width, height]));
   // Phones 375 and wider from 640 high keep the large title.
   const kept = ['375x667', '390x664', '414x736', '430x640'];
   for (const [width, height] of [...grid, [375, 667], [390, 664], [414, 736]]) {
     await page.setViewportSize({ width, height });
     const at = await page.evaluate(() => {
-      const picture = document.querySelector('.hero__panel--idol img');
-      const box = picture.getBoundingClientRect();
-      const scale = Math.max(box.width / 720, box.height / 1280);
-      const top = box.top + (box.height - 1280 * scale) * parseFloat(getComputedStyle(picture).objectPosition.split(' ')[1]) / 100;
-      // Rows of the 720x1280 picture: brow 320, top of the eyes 360, chin 597.
-      const y = (row) => Math.round(top + row * scale);
       const frame = document.querySelector('.hero__frame').getBoundingClientRect();
       const copy = document.querySelector('.hero__text').getBoundingClientRect();
-      return { frameTop: Math.round(frame.top), frameBottom: Math.round(frame.bottom), brow: y(320), eye: y(360), chin: y(597),
-        text: Math.round(copy.top), beside: copy.right <= box.left,
+      // Rows of each 720x1280 picture: the top of the eyes and the chin. The 390 frame shows the middle cut only.
+      const faces = Object.entries({ fan: [420, 610], idol: [360, 597], pair: [360, 560] }).flatMap(([name, [eyeRow, chinRow]]) => {
+        const picture = document.querySelector(`.hero__panel--${name} img`);
+        const box = picture.getBoundingClientRect();
+        if (!box.width) return [];
+        const scale = Math.max(box.width / 720, box.height / 1280);
+        const top = box.top + (box.height - 1280 * scale) * parseFloat(getComputedStyle(picture).objectPosition.split(' ')[1]) / 100;
+        return [{ name, eye: Math.round(top + eyeRow * scale), chin: Math.round(top + chinRow * scale), beside: copy.right <= box.left }];
+      });
+      return { frameTop: Math.round(frame.top), frameBottom: Math.round(frame.bottom), faces, text: Math.round(copy.top),
         title: getComputedStyle(document.querySelector('.hero__title')).fontSize };
     });
-    const clear = at.beside || at.chin <= at.text;
-    rows.push(`${width}x${height} frame ${at.frameTop}-${at.frameBottom} brow ${at.brow} eye ${at.eye} chin ${at.chin} text ${at.text}${at.beside ? ' beside' : ''}`);
+    const clear = at.faces.every((face) => face.eye >= at.frameTop && face.chin <= at.frameBottom && (face.beside || face.chin <= at.text));
+    rows.push(`${width}x${height} frame ${at.frameTop}-${at.frameBottom} ${at.faces.map((face) => `${face.name} ${face.eye}-${face.chin}${face.beside ? ' beside' : ''}`).join(' ')} text ${at.text} title ${at.title}`);
     const size = `${width}x${height}`;
     if (kept.includes(size)) assert.equal(at.title, '32px', size);
-    if (at.eye < at.frameTop || at.chin > at.frameBottom || !clear) failed.push(rows.at(-1));
+    // PC: never larger than the frame before 12/30 had at that width.
+    if (width >= 1024) assert.equal(at.title, width < 1280 ? '38px' : '58px', size);
+    if (!clear) failed.push(rows.at(-1));
   }
   console.log(rows.join('\n'));
   assert.deepEqual(failed, [], 'eyes and chin stay clear');
+  await context.close();
+}
+
+// ---- Less motion: the dot and the live line stand still; the block is read once each time the stats come into view. ----
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  let blocks = 0;
+  await context.route('**/api/live-dashboard', (route) => route.fulfill(json(dashboard)));
+  await context.route('https://sepolia-explorer.giwa.io/**', (route) => {
+    const url = route.request().url();
+    if (url.includes('eth_block_number')) return route.fulfill(json({ result: `0x${(0x2b1b290 + (blocks += 1)).toString(16)}` }));
+    return route.fulfill(json(url.includes('/api?') ? { result: [] } : { items: [], next_page_params: null }));
+  });
+  await page.goto(base, { waitUntil: 'load' });
+  await page.locator('#stats[data-state="live"]').waitFor();
+  await page.locator('.stats__tiles').scrollIntoViewIfNeeded();
+  const fresh = page.locator('#stats-block:not([data-empty])');
+  await fresh.waitFor();
+  const first = await page.locator('.live').innerText();
+  assert.match(first, /^\s*Live · Updated \d\d:\d\d/);
+  await page.waitForTimeout(5000);
+  assert.equal(await page.locator('.live').innerText(), first);
+  assert.equal(blocks, 1);
+  assert.equal(await page.locator('.live__dot').evaluate((node) => getComputedStyle(node).animationName), 'none');
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.locator('#stats-block').waitFor({ state: 'hidden' });
+  await page.locator('.stats__tiles').scrollIntoViewIfNeeded();
+  await fresh.waitFor();
+  assert.equal(blocks, 2);
+  console.log(width, 'less motion: line still at', first.replace(/\n/g, ' '), '| block read once per view');
   await context.close();
 }
 
