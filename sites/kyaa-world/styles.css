@@ -95,7 +95,6 @@
   --kwc-footer-logo-height: 28px;
   --kwc-partner-width: 261px;
   --kwc-hero-lead-max: 640px;
-  --kwc-hero-min: 440px;
   --kwc-wave-lead-max: 760px;
   --kwc-tile-height: 176px;
   --kwc-service-height: 160px;
@@ -117,6 +116,7 @@
   --kwc-bleed: calc(-1 * var(--kw-page-margin));
   --kwc-footer-side: max(var(--kw-page-margin), calc((100% - var(--kwc-page-max)) / 2 + var(--kw-page-margin)));
   --kwc-social-bleed: -12px;
+  --kwc-logo-bleed: -8px;
   --kwc-roll-duration: 1s;
   --kwc-roll-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --kwc-flow-duration: 1.6s;
@@ -224,6 +224,10 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .hero__title { font-size: var(--kw-display-size); line-height: var(--kw-display-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-display); }
 .hero__lead { max-width: var(--kwc-hero-lead-max); font-size: var(--kw-lead-size); line-height: var(--kw-lead-leading); }
 .hero .btn:focus-visible { outline-color: var(--kw-text-on-media); }
+/* No visible pause button (TG 203885): a tap on the picture pauses, and the keyboard reaches this one. */
+.hero__frame[data-motion="on"] { cursor: pointer; }
+.hero__pause { position: absolute; top: var(--space-4); right: var(--space-4); z-index: 1; }
+.hero__pause:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
 .partners { display: flex; justify-content: center; gap: var(--space-3); }
 .partner { display: flex; align-items: center; justify-content: center; gap: var(--space-3); width: var(--kwc-partner-width); padding: var(--space-3) var(--space-5); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--radius-pill); background: var(--color-surface); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); }
@@ -252,6 +256,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .stat--mint { background: var(--kw-tint-mint); }
 .stat__value { font-size: var(--kw-number-size); line-height: var(--kw-number-leading); font-weight: var(--kw-weight-number); letter-spacing: var(--kw-track-number); }
 .stat__visual { display: block; }
+.stat__visual[data-missing] { font-size: var(--kw-label-lg-size); letter-spacing: normal; }
 /* The whole tile opens its explorer page: the ↗ is always there, hover, focus and press add the ink border. */
 .stat:hover, .stat:focus-visible, .stat:active { border-color: var(--kw-border-ink); }
 .stat::after { content: "↗"; content: "↗" / ""; position: absolute; top: var(--space-3); right: var(--space-3); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); color: var(--kw-text-ink-muted); }
@@ -276,28 +281,32 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .layer--proof { position: relative; }
 /* The GIWA chain: five linked blocks, confirmed one after another. */
 .chain { display: flex; gap: var(--space-4); margin-top: var(--space-2); }
-.chain i { position: relative; width: var(--space-3); height: var(--space-3); background: var(--kw-bg-pill); animation: chain-block var(--kwc-chain-duration) ease-in-out infinite; }
+.chain i { position: relative; width: var(--space-3); height: var(--space-3); background: var(--kw-bg-pill); }
+.is-flowing .chain i { animation: chain-block var(--kwc-chain-duration) ease-in-out 1; }
 .chain i + i::before { content: ""; position: absolute; right: 100%; top: calc(50% - var(--kw-border-strong) / 2); width: var(--space-4); height: var(--kw-border-strong); background: var(--kw-bg-pill); }
 .chain i:nth-child(2) { animation-delay: calc(var(--kwc-chain-duration) / 8); }
 .chain i:nth-child(3) { animation-delay: calc(var(--kwc-chain-duration) / 4); }
 .chain i:nth-child(4) { animation-delay: calc(var(--kwc-chain-duration) * 3 / 8); }
 .chain i:nth-child(5) { animation-delay: calc(var(--kwc-chain-duration) / 2); }
-@keyframes chain-block { 0%, 60%, 100% { opacity: 0.35; transform: none; } 25% { opacity: 1; transform: scale(1.3); } }
-@media (prefers-reduced-motion: reduce) { .chain i { animation: none; } }
+@keyframes chain-block { 0%, 60% { opacity: 0.35; transform: none; } 25% { opacity: 1; transform: scale(1.3); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .is-flowing .chain i { animation: none; } }
 /* Connectors: a stem from the protocol, one bar across the five services, lines down to Proof and GIWA. */
 .layer--root + .services { margin-top: var(--kwc-stem); }
 .layer--root { position: relative; }
 .layer--root::after, .layer--base::before { content: ""; position: absolute; top: 100%; left: calc(50% - var(--kw-border-strong) / 2); width: var(--kw-border-strong); height: var(--kwc-stem); background: var(--kw-border-ink); }
 .layer--root::after { top: calc(100% + var(--kw-border-strong)); }
 .layer--base::before { top: auto; bottom: 100%; height: var(--kwc-drop); }
-/* Flow: down from the protocol to Proof of Fandom, and up from GIWA into it. */
-.layer--root::before, .layer--proof::before, .layer--base::after { content: ""; position: absolute; left: calc(50% - var(--space-1)); width: var(--space-2); height: var(--space-2); border-right: var(--kw-border-strong) solid var(--kw-border-ink); border-bottom: var(--kw-border-strong) solid var(--kw-border-ink); animation: flow-down var(--kwc-flow-duration) linear infinite; }
+/* Flow: down from the protocol to Proof of Fandom, and up from GIWA into it. It runs when the diagram comes into view
+   and rests as a still arrow within five seconds (three passes of 1.6s). */
+.layer--root::before, .layer--proof::before, .layer--base::after { content: ""; position: absolute; left: calc(50% - var(--space-1)); width: var(--space-2); height: var(--space-2); border-right: var(--kw-border-strong) solid var(--kw-border-ink); border-bottom: var(--kw-border-strong) solid var(--kw-border-ink); transform: rotate(45deg); }
+.is-flowing .layer--root::before, .is-flowing .layer--proof::before, .is-flowing .layer--base::after { animation: flow-down var(--kwc-flow-duration) linear 3; }
 .layer--root::before { top: calc(100% + var(--space-1)); }
 .layer--proof::before { bottom: calc(100% + var(--space-2)); }
-.layer--base::after { bottom: calc(100% + var(--space-2)); animation-name: flow-up; }
+.layer--base::after { bottom: calc(100% + var(--space-2)); transform: rotate(225deg); }
+.is-flowing .layer--base::after { animation-name: flow-up; }
 @keyframes flow-down { from { opacity: 0; transform: translateY(calc(-1 * var(--space-1))) rotate(45deg); } 30%, 70% { opacity: 1; } to { opacity: 0; transform: translateY(var(--space-2)) rotate(45deg); } }
 @keyframes flow-up { from { opacity: 0; transform: translateY(var(--space-2)) rotate(225deg); } 30%, 70% { opacity: 1; } to { opacity: 0; transform: translateY(calc(-1 * var(--space-1))) rotate(225deg); } }
-@media (prefers-reduced-motion: reduce) { .layer--root::before, .layer--proof::before, .layer--base::after { animation: none; transform: rotate(45deg); } .layer--base::after { transform: rotate(225deg); } }
+@media (prefers-reduced-motion: reduce) { .is-flowing .layer--root::before, .is-flowing .layer--proof::before, .is-flowing .layer--base::after { animation: none; } }
 .services { align-self: stretch; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-5); }
 .node { position: relative; display: flex; flex-direction: column; padding: var(--kwc-stem) 0 var(--kwc-drop); }
 .node::before { content: ""; position: absolute; top: 0; left: calc(-1 * var(--space-5) / 2); right: calc(-1 * var(--space-5) / 2); height: var(--kw-border-strong); background: var(--kw-border-ink); }
@@ -370,11 +379,10 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .footer { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12) var(--kwc-footer-side); border-top: var(--kw-border-strong) solid var(--kw-border-ink); }
 .footer__top { display: flex; align-items: flex-start; gap: var(--space-6); }
 .company { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: var(--space-1); font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); color: var(--kw-text-ink-muted); }
-.company__logo, .nav__links a { position: relative; }
+.nav__links a { position: relative; }
 /* The tap area reaches 44px without moving anything. */
-.company__logo::after { content: ""; position: absolute; inset: calc(-1 * var(--space-2)) 0; }
 .nav__links a::after { content: ""; position: absolute; inset: 0 calc(-1 * var(--space-1)); }
-.company__logo { display: flex; align-items: center; height: var(--kwc-footer-logo-height); }
+.company__logo { display: flex; align-items: center; height: var(--kwc-hit); margin-block: var(--kwc-logo-bleed); }
 .company__logo img { width: var(--kwc-footer-logo-width); height: var(--kwc-footer-logo-height); }
 .company__name { font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); color: var(--kw-text-ink); }
 /* The 20px glyphs, not their 44px tap areas, sit on the page margins. */
@@ -407,7 +415,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 
   /* 100svh is the screen with the browser bars showing: the whole hero stays above the bottom bar. */
   .hero { padding-bottom: var(--space-2); }
-  .hero__frame { height: clamp(var(--kwc-hero-min), calc(100svh - var(--kw-nav-height) - var(--space-4)), var(--kw-hero-height)); padding: var(--space-4) var(--space-4) var(--space-6); }
+  .hero__frame { height: min(var(--kw-hero-height), calc(100svh - var(--kw-nav-height) - var(--space-4))); min-height: min-content; padding: var(--space-4) var(--space-4) var(--space-6); }
   .hero__panel--fan, .hero__panel--pair { display: none; }
   .hero__panel--idol { top: 0; left: 0; width: 100%; height: 100%; }
   .hero__panel img, .hero__video { object-position: center 20%; }

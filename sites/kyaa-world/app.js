@@ -45,12 +45,24 @@ stats.querySelectorAll('[data-stat]').forEach((el) => seen.observe(el));
 // The visible digits are hidden from assistive tech; the plain text beside them carries the value once.
 function setCount(el, next) {
   const shown = el.textContent;
+  if ('missing' in el.dataset) {
+    delete el.dataset.missing;
+    el.textContent = el.nextElementSibling.textContent = next;
+    return;
+  }
   if (shown === next) return;
   el.nextElementSibling.textContent = next;
   if (!rollFrom.has(el)) rollFrom.set(el, shown);
   el.textContent = next;
   delete el.dataset.changed;
   if (el.dataset.seen === 'true') roll(el);
+}
+
+// A figure that could not be read is said in words, so it never looks like a zero or an unfinished tile.
+function setMissing(el) {
+  rollFrom.delete(el);
+  el.dataset.missing = '';
+  el.textContent = el.nextElementSibling.textContent = 'Not available';
 }
 
 function roll(el) {
@@ -139,9 +151,7 @@ async function refreshActivity() {
     // A count that never arrived is shown as missing, never as 0 or an endless loading mark.
     for (const key of ['daily', 'weekly']) {
       const el = stats.querySelector(`[data-stat="${key}"]`);
-      if (el.textContent !== '…') continue;
-      el.textContent = '—';
-      el.nextElementSibling.textContent = 'Not available';
+      if (el.textContent === '…') setMissing(el);
     }
   }
   recount();
@@ -238,11 +248,8 @@ async function refreshMonthly() {
   } catch { /* Unreachable: the last file stands until it is three hours old. */ }
   if (signal.aborted) return;
   const value = parseMonthlyStats(monthlyFile);
-  const text = value === null ? '—' : formatCount(value);
-  if (value === null) {
-    monthlyEl.textContent = text;
-    monthlyEl.nextElementSibling.textContent = 'Not available';
-  } else setCount(monthlyEl, text);
+  if (value === null) setMissing(monthlyEl);
+  else setCount(monthlyEl, formatCount(value));
 }
 refreshMonthly();
 setInterval(refreshMonthly, 5 * 60000);
@@ -256,6 +263,15 @@ const narrow = matchMedia('(max-width: 1023px)');
 // The phone frame shows one cut, so the other two are never downloaded there.
 const shown = () => videos.filter((video) => !narrow.matches || video.dataset.clip === 'idol');
 const play = (video) => video.play().catch(() => { /* Autoplay refused: the poster stays. */ });
+const frame = document.querySelector('.hero__frame');
+const pauseButton = document.querySelector('.hero__pause');
+let paused = false; // the visitor's own choice, kept over a resize
+
+function setPaused(next) {
+  paused = next;
+  pauseButton.textContent = paused ? 'Play video' : 'Pause video';
+  applyMotion();
+}
 
 function applyMotion() {
   for (const video of videos) {
@@ -265,6 +281,7 @@ function applyMotion() {
       if (video.firstChild) { video.replaceChildren(); video.dataset.playing = 'false'; video.load(); }
       continue;
     }
+    if (paused) { video.pause(); continue; }
     if (!video.firstChild) {
       video.muted = true;
       video.replaceChildren(...['webm', 'mp4'].map((type) => Object.assign(document.createElement('source'), { src: `/assets/hero-${video.dataset.clip}.${type}`, type: `video/${type}` })));
@@ -272,13 +289,24 @@ function applyMotion() {
     }
     play(video);
   }
+  frame.dataset.motion = reducedMotion.matches ? 'off' : 'on';
+  pauseButton.hidden = reducedMotion.matches;
 }
+
+frame.addEventListener('click', (event) => {
+  if (!reducedMotion.matches && !event.target.closest('a')) setPaused(!paused);
+});
 
 for (const video of videos) video.addEventListener('playing', () => { video.dataset.playing = 'true'; });
 reducedMotion.addEventListener('change', applyMotion);
 narrow.addEventListener('change', applyMotion);
 // After the first paint, so the loops never compete with the posters.
 if (document.readyState === 'complete') applyMotion(); else window.addEventListener('load', applyMotion, { once: true });
+
+// ---- Diagram flow -----------------------------------------------------------------------
+// The arrows and the chain play once each time the diagram comes back into view, then stand still.
+new IntersectionObserver(([entry]) => entry.target.classList.toggle('is-flowing', entry.isIntersecting), { threshold: 0.2 })
+  .observe(document.querySelector('.layers'));
 
 // ---- Ecosystem panels -------------------------------------------------------------------
 // A service opens its panel in place of the two lower layers; the arrows walk the five panels.

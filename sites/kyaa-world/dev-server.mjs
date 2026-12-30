@@ -11,7 +11,8 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
 // The same response headers the deployment sends, so the Content-Security-Policy is exercised here too.
 const { headers } = JSON.parse(await readFile(new URL('vercel.json', import.meta.url), 'utf8'));
 const security = Object.fromEntries(headers[0].headers.map(({ key, value }) => [key, value]));
-const upstream = { '/api/live-dashboard': 'https://kyaa.io/api/public/live-dashboard' };
+// The monthly file exists only on the live site (written there by stats-job/), so the preview reads that one.
+const upstream = { '/api/live-dashboard': 'https://kyaa.io/api/public/live-dashboard', '/live/stats-monthly.json': 'https://kyaa.world/live/stats-monthly.json' };
 
 createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;

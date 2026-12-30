@@ -213,5 +213,111 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   assert.deepEqual(errors, []);
   await context.close();
 }));
+
+// ---- Layout and motion states: short, tablet and wide screens. ---------------------------
+// Data and pictures arrive late, one figure cannot be read, the service rows get much longer text.
+const shots = process.env.SHOTS; // optional folder for the captures of these states
+for (const [width, height] of [[390, 844], [390, 450], [390, 650], [768, 1024], [844, 390], [1440, 900]]) {
+  const context = await browser.newContext({ viewport: { width, height } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  let release;
+  const held = new Promise((done) => { release = done; });
+  await context.route('**/api/live-dashboard', async (route) => { await held; return route.fulfill(json(dashboard)); });
+  await context.route('**/live/stats-monthly.json', (route) => route.fulfill(json({}, 404)));
+  await context.route('https://sepolia-explorer.giwa.io/**', async (route) => { await held; return route.fulfill(json(route.request().url().includes('/api?') ? { result: [] } : { items: [], next_page_params: null })); });
+  await context.route(/\.(webp|webm|mp4)$/, async (route) => { await held; return route.continue().catch(() => {}); });
+
+  // While pictures and data are still out, every section already holds its place.
+  const places = () => page.evaluate(() => ['.hero__frame', '#stats', '#ecosystem', '#creators', '#community', '.footer']
+    .map((selector) => { const r = document.querySelector(selector).getBoundingClientRect(); return `${selector} ${Math.round(r.top + scrollY)}+${Math.round(r.height)}`; }));
+  await page.goto(base, { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => document.fonts.ready);
+  const loading = await places();
+  if (shots) await page.screenshot({ path: `${shots}/loading-${width}x${height}.png` });
+  release();
+  await page.waitForLoadState('load');
+  await page.locator('#stats[data-state="live"]').waitFor();
+  await page.locator('[data-stat="monthly"][data-missing]').waitFor();
+  const loaded = await places();
+  console.log(width, height, 'places while loading', loading.join(' | '));
+  assert.deepEqual(loaded, loading);
+
+  // The whole first screen fits, and nothing in it is cut.
+  const hero = await page.evaluate(() => {
+    const frame = document.querySelector('.hero__frame');
+    const box = frame.getBoundingClientRect();
+    const inside = [...frame.querySelectorAll('.hero__copy *')].map((node) => node.getBoundingClientRect()).filter((r) => r.height);
+    return { top: Math.round(box.top), bottom: Math.round(box.bottom), screen: innerHeight, contentTop: Math.round(Math.min(...inside.map((r) => r.top))), contentBottom: Math.round(Math.max(...inside.map((r) => r.bottom))) };
+  });
+  console.log(width, height, 'hero', JSON.stringify(hero));
+  assert.ok(hero.contentTop >= hero.top && hero.contentBottom <= hero.bottom);
+  if (width < 1024) assert.ok(hero.bottom <= hero.screen, 'the phone hero ends inside the screen');
+  if (shots) await page.screenshot({ path: `${shots}/hero-${width}x${height}.png` });
+
+  await page.waitForFunction(() => ![...document.querySelectorAll('.stat__visual')].some((node) => node.textContent === '…'));
+  // A figure that cannot be read says so.
+  assert.equal(await page.locator('[data-stat="monthly"]').textContent(), 'Not available');
+  if (shots) await page.locator('.stats').screenshot({ path: `${shots}/stats-missing-${width}x${height}.png` });
+
+  // The footer logo link is at least 44px tall.
+  const logo = await page.locator('.company__logo').boundingBox();
+  assert.ok(logo.width >= 44 && logo.height >= 44);
+
+  // Long service text wraps inside its row or card: nothing is cut and the page does not scroll sideways.
+  await page.locator('.service__name').evaluateAll((nodes) => nodes.forEach((node) => { node.textContent = 'Collectibles Marketplace'; }));
+  await page.locator('.service__line').evaluateAll((nodes) => nodes.forEach((node) => { node.textContent = 'Fandom commerce, experiences, memberships and verified digital ownership for every creator'; }));
+  const cut = await page.locator('.service').evaluateAll((nodes) => nodes.filter((node) => {
+    const box = node.getBoundingClientRect();
+    return [...node.querySelectorAll('.service__name, .service__line')].some((text) => { const r = text.getBoundingClientRect(); return r.left < box.left || r.right > box.right + 0.5 || r.bottom > box.bottom + 0.5 || text.scrollWidth > text.clientWidth + 1; });
+  }).length);
+  assert.equal(cut, 0);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'no sideways scroll');
+  if (shots) await page.locator('#ecosystem').screenshot({ path: `${shots}/services-long-${width}x${height}.png` });
+  console.log(width, height, 'long service text: rows cut', cut);
+
+  // The hero video pauses on a tap and from the keyboard, and there is no visible button.
+  const playing = () => page.locator('.hero__video').evaluateAll((nodes) => nodes.filter((node) => !node.paused).length);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForFunction(() => [...document.querySelectorAll('.hero__video')].some((node) => !node.paused));
+  assert.equal(await page.locator('.hero__pause').evaluate((node) => getComputedStyle(node).opacity), '0');
+  await page.locator('.hero__frame').click({ position: { x: 40, y: 40 } });
+  assert.equal(await playing(), 0);
+  await page.locator('.hero__pause').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => [...document.querySelectorAll('.hero__video')].some((node) => !node.paused));
+  await page.keyboard.press('Space');
+  assert.equal(await playing(), 0);
+  assert.equal(await page.locator('.hero__pause').textContent(), 'Play video');
+  if (shots && width === 390 && height === 844) await page.screenshot({ path: `${shots}/pause-focus-${width}.png` });
+
+  // The diagram moves when it comes into view and is still within five seconds; nothing on the page loops for ever.
+  await page.locator('.layers').scrollIntoViewIfNeeded();
+  await page.locator('.layers.is-flowing').waitFor();
+  const running = () => page.evaluate(() => document.querySelector('.layers').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
+  assert.ok(await running() > 0);
+  assert.equal(await page.evaluate(() => document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).length), 0);
+  await page.waitForTimeout(5000);
+  assert.equal(await running(), 0);
+  console.log(width, height, 'video pauses by tap and keyboard; diagram still after 5 s');
+
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+
+// Reduced motion: no video, no control, no diagram movement.
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.goto(base, { waitUntil: 'load' });
+  await page.locator('.layers').scrollIntoViewIfNeeded();
+  await page.locator('.layers.is-flowing').waitFor();
+  assert.equal(await page.locator('.hero__video source').count(), 0);
+  assert.equal(await page.locator('.hero__pause').isHidden(), true);
+  assert.equal(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), 0);
+  console.log('reduced motion: poster only, diagram still');
+  await context.close();
+}
 await browser.close();
 console.log('browser check passed');
