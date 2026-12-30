@@ -30,9 +30,6 @@ import { DukjilProvider } from "@/features/dukjil/ui/dukjil-provider";
 import { PostItemsProvider, PostItemsSection, usePostItemsInfo } from "@/features/post-items/ui/post-items";
 import type { PostCreator } from "@/features/post-items/ui/creator-comment";
 import { postItemCopy } from "@/i18n/catalogs/features__post-items";
-import { dailyCopy } from "@/i18n/catalogs/features__daily";
-import { useDailyRelease } from "@/features/daily/ui/daily-release";
-import { FanTag } from "@/components/fan-ui/fan-tag";
 import { hasPhoto, splitSourceLine } from "@/features/post-items/domain/source-line";
 import { sourcePlatform } from "./source-cover";
 import { itemSourceHref } from "@/features/post-items/domain/post-items";
@@ -55,7 +52,7 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, crea
   const format = (value: string) => new Intl.DateTimeFormat(locale, { calendar: "gregory", dateStyle: "long", timeStyle: "short", timeZone: "Asia/Seoul", hour12: locale !== "ko" }).format(new Date(value));
   // Official posts only: the items of what the creator wore, ate, used and visited. None (or a failed read) leaves the post as it is.
   const { info: itemInfo, loading: itemsLoading } = usePostItemsInfo(slug, noticeSlug, locale);
-  const wide = useFanWide(), dailyOn = useDailyRelease();
+  const wide = useFanWide();
   const related = recent.state.status === "ready" ? recent.state.data.notices.filter(item => item.slug !== noticeSlug).slice(0, 5) : [];
   const notice = detail.state.status === "ready" ? detail.state.data : detail.state.status === "error" ? null : initialNotice ?? null;
   const body = notice?.body;
@@ -74,8 +71,6 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, crea
   const platform = notice?.postType === "artist_post" && notice.visibility === "public" && originalHref ? sourcePlatform(originalHref) : null;
   // A post with a lead picture keeps the right column for the details card alone (Figma 18:1169); its recent notices follow the post, below the comments.
   const details = Boolean(itemInfo) || showItemsLoading;
-  // A post with items belongs to the 일상 tab: it carries the tag there and shows its picture whole.
-  const daily = dailyOn && Boolean(itemInfo);
   const columns = lead ? details : related.length > 0;
   // 1024+: the details card leads the right column; narrower, it sits under the post text.
   const inRail = wide && columns;
@@ -86,10 +81,10 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, crea
       <div className={`${styles.layout} ${columns ? styles.relatedLayout : ""} ${lead ? styles.leadLayout : ""}`} data-rail={lead && columns ? "" : undefined} data-figma-node={lead ? "18:725" : undefined}>
         {/* The post's 번역·원문 button (top of the post) covers the title mark and the body below it. */}
         <PostItemsProvider info={itemInfo} loading={showItemsLoading} locale={locale} hasPhoto={!lead && Boolean(body && hasPhoto(body as never))} creator={creator} placeInRail={inRail}>
-        {lead && <PostLeadMedia lead={lead} locale={locale} natural={daily} />}
+        {lead && <PostLeadMedia lead={lead} locale={locale} />}
         <article className={`${styles.article} ${notice.postType === "artist_post" ? styles.official : ""}`} data-original-scope="" data-figma-node={lead ? "18:769 18:1231" : undefined}>
           <NoticeTranslation title={notice.title} document={shownBody ?? notice.body} locale={locale}>
-          <PostDetailHeader kicker={<>{daily && <><FanTag tone="fan">{dailyCopy(locale)("title")}</FanTag>{" "}</>}{platform ? <>{officialPostLabel ?? postItemCopy(locale)("officialPost")} · {platform}</> : <>{notice.postType === "artist_post" ? officialPostLabel ?? copy.artistPost : copy.notice} · {copy[notice.visibility]}</>}</>} renderTitle={className => <NoticeTitle locale={locale} className={className} />} createdAt={notice.publishedAt} locale={locale}
+          <PostDetailHeader kicker={platform ? <>{officialPostLabel ?? postItemCopy(locale)("officialPost")} · {platform}</> : <>{notice.postType === "artist_post" ? officialPostLabel ?? copy.artistPost : copy.notice} · {copy[notice.visibility]}</>} renderTitle={className => <NoticeTitle locale={locale} className={className} />} createdAt={notice.publishedAt} locale={locale}
             translation={<NoticeTranslationControl locale={locale} />} menu={<ContentActions targetType="notice" targetId={notice.id} locale={locale} canBlock={false} onChanged={detail.retry} />} />
           {detail.refreshFailed && <p role="status">{copy.failed}<FanAction variant="text" onClick={detail.retry}>{copy.retry}</FanAction></p>}
           <NoticeBody document={shownBody ?? notice.body} locale={locale} />

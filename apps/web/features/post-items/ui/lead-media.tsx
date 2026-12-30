@@ -26,12 +26,12 @@ const EMBED_WAIT_MS = 3000;
 const AUTOPLAY_REFUSED = 3002;
 
 /** A public picture in the frame, with its blurred backdrop; `children` is what lies over it. One that does not load becomes the same failed frame as a stored notice photo. */
-function PublicPicture({ src, backdrop, locale, alt, width, height, onShape, children }: { src: string; backdrop: boolean; locale: AppLocale; alt: string; width?: number; height?: number; /** The loaded picture's own width ÷ height. */ onShape?: (shape: number) => void; children?: ReactNode }) {
+function PublicPicture({ src, backdrop, locale, alt, width, height, children }: { src: string; backdrop: boolean; locale: AppLocale; alt: string; width?: number; height?: number; children?: ReactNode }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <MediaFill src={null} className={styles.leadFrame}><PhotoFailedFrame locale={locale} onRetry={() => setFailed(false)} /></MediaFill>;
   return <MediaFill src={backdrop ? src : null} className={styles.leadFrame}>
     {/* The server HTML starts this request, so it can fail before React listens for the error. */}
-    <img ref={node => { if (node?.complete) { if (node.naturalWidth === 0) setFailed(true); else onShape?.(node.naturalWidth / node.naturalHeight); } }} onLoad={event => onShape?.(event.currentTarget.naturalWidth / event.currentTarget.naturalHeight)} src={src} alt={alt} width={width} height={height} decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+    <img ref={node => { if (node?.complete && node.naturalWidth === 0) setFailed(true); }} src={src} alt={alt} width={width} height={height} decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
     {children}
   </MediaFill>;
 }
@@ -97,13 +97,11 @@ const sendTikTok = (frame: HTMLIFrameElement | null, ...types: string[]) => type
 
 /** The picture an official post opens with, in its own column, with the item pills over its bottom left (Figma 18:823 · 18:1215).
  * A video cover plays in place, in the platform's own player (TikTok's player page, Instagram's embed page); the way to the post itself is the "view original" link. */
-export function PostLeadMedia({ lead, locale, natural = false }: { lead: LeadMedia; locale: AppLocale; /** The frame takes the picture's own shape instead of holding a tall one in 3:4 (일상 detail). */ natural?: boolean }) {
+export function PostLeadMedia({ lead, locale }: { lead: LeadMedia; locale: AppLocale }) {
   /** 0: the cover. Each play or retry is a new player. */
   const [play, setPlay] = useState(0);
-  /** A video cover carries no size; it is read from the loaded picture. */
-  const [coverShape, setCoverShape] = useState<number | null>(null);
   const t = postItemCopy(locale);
-  const shape = lead.kind === "photo" ? lead.width && lead.height ? lead.width / lead.height : PORTRAIT_LIMIT : (natural && coverShape) || COVER_RATIO;
+  const shape = lead.kind === "photo" ? lead.width && lead.height ? lead.width / lead.height : PORTRAIT_LIMIT : COVER_RATIO;
   const portrait = shape < PORTRAIT_LIMIT;
   let body: ReactNode;
   if (lead.kind === "photo") {
@@ -118,11 +116,11 @@ export function PostLeadMedia({ lead, locale, natural = false }: { lead: LeadMed
     const player = videoId ? `${TIKTOK}/player/v1/${videoId}?autoplay=1` : instagramEmbedSrc(lead.href);
     body = play && player
       ? <LeadPlayer key={play} src={player} tiktok={Boolean(videoId)} href={lead.href} image={lead.image} title={t("play", platform)} locale={locale} onRetry={() => setPlay(play + 1)} />
-      : <PublicPicture key={lead.image} src={lead.image} backdrop={!natural} locale={locale} alt="" width={natural ? undefined : 1080} height={natural ? undefined : 1920} onShape={natural ? setCoverShape : undefined}>
+      : <PublicPicture key={lead.image} src={lead.image} backdrop locale={locale} alt="" width={1080} height={1920}>
         {player && <FanAction variant="text" type="button" className={styles.leadPlay} onClick={() => setPlay(1)} ariaLabel={t("play", platform)}><span className={styles.leadPlayMark}><FanIcon icon={Play} size={20} filled /></span></FanAction>}
       </PublicPicture>;
   }
-  return <figure className={natural ? `${styles.lead} ${styles.natural}` : styles.lead} style={{ "--lead-ratio": natural ? shape : Math.max(shape, PORTRAIT_LIMIT) } as CSSProperties} data-lead-media={lead.kind} data-figma-node="18:726 18:1188">
+  return <figure className={styles.lead} style={{ "--lead-ratio": Math.max(shape, PORTRAIT_LIMIT) } as CSSProperties} data-lead-media={lead.kind} data-figma-node="18:726 18:1188">
     {body}
     {play === 0 && <PostItemsPhotoOverlay lead />}
   </figure>;

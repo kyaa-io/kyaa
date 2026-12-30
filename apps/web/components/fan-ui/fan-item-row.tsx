@@ -6,7 +6,7 @@ import { ChevronRight } from "./fan-icons";
 import styles from "./fan-item-row.module.css";
 
 /** A square product photo, or the given icon when there is none or it does not load. The name beside it says what it is. */
-export function FanItemThumb({ src, fallback, size }: Readonly<{ src?: string; fallback: ReactNode; size: 40 | 64 | 96 }>) {
+export function FanItemThumb({ src, fallback, size }: Readonly<{ src?: string; fallback: ReactNode; size: 64 | 96 }>) {
   const [failed, setFailed] = useState(false);
   const photo = src && !failed;
   return <span className={styles.thumb} data-size={size} data-item-thumb={photo ? "photo" : "icon"}>

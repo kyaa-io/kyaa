@@ -11,9 +11,6 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { RotateCw } from 'lucide-react';
 import { fanLoginHref } from '@/components/login-href';
 import { FanAction } from '@/components/fan-ui/fan-action';
-import { FanIcon } from '@/components/fan-ui/fan-icon';
-import { ChevronRight } from '@/components/fan-ui/fan-icons';
-import { FanText } from '@/components/fan-ui/fan-text';
 import { Menu } from '@base-ui/react/menu';
 import { PencilHeaderIcon } from "@/components/fan-shell/pencil-header-icon";
 import type { Route } from 'next';
@@ -22,8 +19,6 @@ import { rememberOverlayTrigger } from '@/components/ui/overlay/focus-return';
 import { walletSchema } from '@/server/group-wallet/domain';
 import { z } from 'zod';
 import { useAvatar } from '@/features/profile/ui/use-avatar';
-import { useDailyRelease } from '@/features/daily/ui/daily-release';
-import { GiftTabDot } from '@/features/gifts/ui/gift-tab-dot';
 import { Avatar, AvatarPlaceholder } from '@/features/profile/ui/avatar';
 import { GROUP_WALLET_CHANGED_EVENT, useGroupRequest, useGroupResource } from './use-group-resource';
 import { walletCopy } from '@/features/group-wallet/ui/copy';
@@ -103,25 +98,13 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
   if(!auth.authenticated||!memberId||auth.ownerKey.startsWith('pending:')||!profileSettled)return;
   if(settleAccountSwitch(memberId)==='switched')showFanToast({title:nickname?switchCopy.switchedTo(nickname):switchCopy.switched,tone:'success'});
  },[auth.authenticated,auth.ownerKey,memberId,nickname,profileSettled,switchCopy]);
- const daily=useDailyRelease();
- const myLink={href:'/my',label:ko?'MY · 패스포트':'MY · Passport',icon:'my' as const};
- const links=[...(daily?[]:[myLink]),{href:'/my/friends',label:ko?'친구·메시지':'Friends · Messages',icon:'message' as const},{href:'/settings',label:ko?'개인 설정':'Settings',icon:'settings' as const}];
+ const links=[{href:'/my',label:ko?'MY · 패스포트':'MY · Passport',icon:'my' as const},{href:'/my/friends',label:ko?'친구·메시지':'Friends · Messages',icon:'message' as const},{href:'/settings',label:ko?'개인 설정':'Settings',icon:'settings' as const}];
  // Only while dukjil is off; the amount is the server's to say, so the label names no number. Hidden once today's share is received.
  const attendance=auth.authenticated?wallet.data?.attendance:undefined,canCheckIn=Boolean(attendance&&!attendance.checkedIn&&!wallet.data?.writeFenced&&!(wallet.data?.rewardsStartOn&&attendance.date<wallet.data.rewardsStartOn));
  const [settingsLabel, languageLabel, viewAll] = mobileSettingsCopy[locale];
  const notification = inboxCopy(locale);
  // 마우스로 쓰는 좁은 창(PC)에서는 톱니 바로 아래 드롭다운, 터치 휴대폰은 바닥 시트(대표 제보 197428).
- // The sheet's first row with the daily tab: who is signed in, and MY under the name.
- const myItem = <Link className={`${styles.menuIdentity} ${styles.myRow}`} data-account-action="my" href={`${myLink.href}?locale=${locale}` as Route} onClick={() => setMobileOpen(false)}>
-  {avatar.state.status === 'ready' ? <Avatar avatar={avatar.state.avatar} imageUrl={avatar.state.imageUrl} label='' size={48} {...emblem} /> : <AvatarPlaceholder size={48} />}
-  <span className={styles.myText}><span dir="auto" className={styles.menuName}>{nickname ?? profileLabel}</span><FanText role="meta">{myLink.label}</FanText></span>
-  <FanIcon icon={ChevronRight} size={20} />
- </Link>;
- // Below 768px the avatar menu is not drawn, so with the daily tab the settings sheet also holds what the MY tab led to.
  const settingsItems = (close: () => void, divided: string) => <>
-      {daily && auth.authenticated && <>{myItem}
-        {(dukjilOn || (dukjilStatus === 'off' && canCheckIn)) && <Link className={styles.menuItem} data-earn="attendance" href={`/my/wallet?view=attendance&locale=${locale}` as Route} onClick={close}><PencilHeaderIcon name="points" size={20} />{dukjilOn ? attendanceLabel : walletCopy(locale).checkIn}</Link>}
-        {links.map(({ href, label, icon }) => <Link key={href} className={styles.menuItem} href={`${href}?locale=${locale}` as Route} onClick={close}><PencilHeaderIcon name={icon} size={20} />{label}</Link>)}</>}
       <FanAction variant="text" className={styles.menuItem} leadingIcon={<PencilHeaderIcon name="languages" size={20} />} onClick={(event) => { rememberOverlayTrigger(finePointer && settingsTrigger.current ? settingsTrigger.current : event.currentTarget); if (finePointer) close(); setLanguageOpen(true); }}>
         <span className={styles.mobileLanguageLabel}>{languageLabel}<small>{APP_LOCALE_NATIVE_NAMES[locale]}</small></span>
       </FanAction>
@@ -135,11 +118,9 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
           </Link>}
  </>;
  const closeSettings = () => setMobileOpen(false);
- // With the daily tab a member's profile picture opens the sheet and carries the new-gift dot the MY tab had.
- const profileTrigger = daily && auth.authenticated;
- const settingsButton = (props: Record<string, unknown>) => <FanIconButton ref={settingsTrigger} className={styles.mobileTrigger} onPointerEnter={() => void loadNotificationPreview()} onFocus={() => void loadNotificationPreview()} aria-label={unreadLabel(locale, profileTrigger ? profileLabel : settingsLabel, unread)} {...props}>
-    {profileTrigger ? avatar.state.status === 'ready' ? <Avatar avatar={avatar.state.avatar} imageUrl={avatar.state.imageUrl} label='' size={32} /> : <AvatarPlaceholder size={32} /> : <PencilHeaderIcon name="settings" size={20} />}
-    {unread > 0 ? <FanDot className={styles.mobileUnread} /> : profileTrigger && <GiftTabDot locale={locale} />}
+ const settingsButton = (props: Record<string, unknown>) => <FanIconButton ref={settingsTrigger} className={styles.mobileTrigger} onPointerEnter={() => void loadNotificationPreview()} onFocus={() => void loadNotificationPreview()} aria-label={unreadLabel(locale, settingsLabel, unread)} {...props}>
+    <PencilHeaderIcon name="settings" size={20} />
+    {unread > 0 && <FanDot className={styles.mobileUnread} />}
   </FanIconButton>;
  return <>
   {finePointer
@@ -158,8 +139,7 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
   <div className={styles.desktopAccount}>
   {auth.authenticated&&!actionsAreIdentity&&actions}
   {/* Feedback F: signed in, the avatar is the menu trigger (one control, not avatar + ☰); signed out it is ☰. */}
-  <Menu.Root><Menu.Trigger ref={trigger} className={`${styles.menuTrigger} ${auth.authenticated?styles.avatarTrigger:''}`} data-account-trigger={auth.authenticated?'avatar':'menu'} aria-label={ko?'계정 메뉴':translate(locale,accountMessages.accountMenu,'Account menu')}>{auth.authenticated?(avatar.state.status==='ready'?<Avatar avatar={avatar.state.avatar} imageUrl={avatar.state.imageUrl} label='' size={emblem.tier?36:44} {...emblem}/>:<AvatarPlaceholder size={44}/>):<PencilHeaderIcon name="menu" size={20}/>}{daily&&auth.authenticated&&<GiftTabDot locale={locale}/>}</Menu.Trigger><Menu.Portal><Menu.Positioner className={styles.positioner} sideOffset={8} align='end'><Menu.Popup className={styles.menu}>
-  {daily&&<Menu.Item className={styles.menuItem} data-account-action='my' render={<Link href={`${myLink.href}?locale=${locale}` as Route}/>}><PencilHeaderIcon name={myLink.icon} size={20}/>{myLink.label}</Menu.Item>}
+  <Menu.Root><Menu.Trigger ref={trigger} className={`${styles.menuTrigger} ${auth.authenticated?styles.avatarTrigger:''}`} data-account-trigger={auth.authenticated?'avatar':'menu'} aria-label={ko?'계정 메뉴':translate(locale,accountMessages.accountMenu,'Account menu')}>{auth.authenticated?(avatar.state.status==='ready'?<Avatar avatar={avatar.state.avatar} imageUrl={avatar.state.imageUrl} label='' size={emblem.tier?36:44} {...emblem}/>:<AvatarPlaceholder size={44}/>):<PencilHeaderIcon name="menu" size={20}/>}</Menu.Trigger><Menu.Portal><Menu.Positioner className={styles.positioner} sideOffset={8} align='end'><Menu.Popup className={styles.menu}>
   {auth.authenticated&&<Menu.Item className={styles.menuIdentity} aria-label={profile.data?.profile.nickname ? `${profileLabel} · ${profile.data.profile.nickname}` : profileLabel} onClick={openProfile}>{identity}</Menu.Item>}
   {auth.authenticated&&switchOn&&<Menu.Item className={styles.menuItem} data-account-action='switch' onClick={()=>{if(trigger.current)rememberOverlayTrigger(trigger.current);setSwitchOpen(true);}}><PencilHeaderIcon name='switch' size={20}/>{switchCopy.switchAccount}</Menu.Item>}
   {auth.authenticated&&dukjilOn&&<Menu.Item className={styles.menuItem} data-earn='attendance' render={<Link href={`/my/wallet?view=attendance&locale=${locale}` as Route}/>}><PencilHeaderIcon name='points' size={20}/>{attendanceLabel}</Menu.Item>}

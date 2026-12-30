@@ -85,8 +85,6 @@
 .leadFrame { display: block; width: 100%; aspect-ratio: var(--lead-ratio, 3 / 4); border-radius: var(--radius-card); background: var(--color-accent-soft); }
 .leadFrame > img:not([data-media-backdrop]), .leadFrame > :not(img, a, button, iframe, [role="status"], [data-lead-trouble]) { display: block; width: 100%; height: 100%; margin: 0; }
 .leadFrame img:not([data-media-backdrop]) { width: 100%; height: 100%; margin: 0; object-fit: contain; border-radius: 0; }
-/* 일상 상세: 원본 비율. 긴 그림은 높이 800 을 넘지 않게 폭을 줄인다(시안 1440 450×800). */
-@media (min-width: 48rem) { .lead.natural { max-width: calc(50rem * var(--lead-ratio)); justify-self: end; } }
 /* 못 불러온 그림: 공지 사진과 같은 실패 틀(PhotoFailedFrame). 큰 빈 칸이 글을 밀어내지 않게 16:9 로 낮추고, 다시 시도는 44. */
 .leadFrame:has(> [role="status"]) { aspect-ratio: 16 / 9; }
 .leadFrame > [role="status"] { background: var(--color-accent-soft); }
