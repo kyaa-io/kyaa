@@ -22,7 +22,7 @@ export function DailyHeart({ post, locale, returnTo }: { post: DailyPost; locale
   const [local, setLocal] = useState<{ liked: boolean; count: number } | null>(null);
   const { liked, count } = local ?? { liked: post.viewerLiked, count: post.likeCount };
   const label = dailyCopy(locale)("likes", count);
-  const inside = <span className={styles.heartInside}><ReactionIcon kind="like" size={20} pressed={liked} /><ReactionCount value={count} locale={locale} /></span>;
+  const inside = <span className={styles.heartInside}><ReactionIcon kind="like" size={20} pressed={liked} /><ReactionCount value={count} locale={locale} responsive /></span>;
   if (auth.ready && !auth.authenticated) return <Link className={styles.heart} href={`/login?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}` as Route} aria-label={label}>{inside}</Link>;
   async function toggle() {
     const before = { liked, count };

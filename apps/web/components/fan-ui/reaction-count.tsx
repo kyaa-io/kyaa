@@ -9,6 +9,6 @@ export function ReactionIcon({ kind, size = 16, pressed }: { kind: "like" | "com
 }
 
 /** The count beside a reaction icon: tabular, and lighter when it is zero. */
-export function ReactionCount({ value, locale }: { value: number; locale: AppLocale }) {
-  return <span className={styles.count} data-zero={value === 0 || undefined}>{value.toLocaleString(locale)}</span>;
+export function ReactionCount({ value, locale, responsive = false }: { value: number; locale: AppLocale; responsive?: boolean }) {
+  return <span className={styles.count} data-responsive={responsive || undefined} data-zero={value === 0 || undefined}>{value.toLocaleString(locale)}</span>;
 }

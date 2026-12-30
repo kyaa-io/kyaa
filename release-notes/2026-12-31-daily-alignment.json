@@ -1,0 +1,12 @@
+{
+  "changes": [
+    "일상 탭의 좋아요 수가 로그인 여부와 관계없이 같은 굵기와 크기로 보여요.",
+    "게시물을 불러오지 못하면 안내 문구가 왼쪽에 표시되고, 다시 시도 버튼은 휴대폰에서 문구 아래에, 넓은 화면에서는 같은 줄 오른쪽에 표시돼요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/daily",
+  "images": [
+    "release-notes/images/2026-12-31-daily-alignment-feed.png",
+    "release-notes/images/2026-12-31-daily-alignment-error.png"
+  ]
+}
