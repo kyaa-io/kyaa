@@ -21,6 +21,7 @@ import { isSamePost } from "../domain/lead-media";
 import type { PostCreator } from "./creator-comment";
 import { categoryIcon, ItemDetail, ItemRow } from "./item-detail";
 import { PlaceCard } from "./place-card";
+import { usePlaceLabels } from "./use-place-labels";
 import styles from "./post-items.module.css";
 
 const DETAILS_ID = "post-item-details";
@@ -36,6 +37,7 @@ export function usePostItemsInfo(slug: string, noticeSlug: string, locale: AppLo
 
 /** "all": every item that is not a place, in one list (the 일상 feed and its post page). */
 type Group = ItemCategory | "all";
+const noItems: readonly PublicItem[] = [];
 type Context = { sheetItems: boolean; openItem: (item: PublicItem) => void; info: PublicItems | null; loading: boolean; locale: AppLocale; hasPhoto: boolean; openGroup: (category: Group | null) => void; /** The open place card, drawn inside the right column instead of a sheet. */ placePanel: { title: ReactNode; card: ReactNode } | null };
 const PostItemsContext = createContext<Context | null>(null);
 /** The address whose "view original" link is over the cover right now (the video did not open). The page's other link to that post is left out meanwhile, so one screen holds it once. */
@@ -81,7 +83,7 @@ export function PostItemsProvider({ info, loading = false, locale, hasPhoto, cre
   useEffect(() => { if (returnTo) sheetBody.current?.querySelector<HTMLElement>(`[data-item-id="${returnTo}"]`)?.focus(); }, [returnTo]);
   const closeItem = () => { setReturnTo(itemId); setItemId(null); };
   const placeTitle = <>{t("place")}{several && <> <FanText role="meta" className={styles.placeCount}>{shownPlace + 1}/{openGroupItems.length}</FanText></>}</>;
-  const placeCard = place && <PlaceCard item={place} locale={locale} creator={creator} onOpenMap={openMap}
+  const placeCard = place && <PlaceCard item={place} items={info!.items} locale={locale} creator={creator} onOpenMap={openMap}
     pager={several ? { onPrevious: shownPlace > 0 ? () => setPlaceIndex(shownPlace - 1) : undefined, onNext: shownPlace < openGroupItems.length - 1 ? () => setPlaceIndex(shownPlace + 1) : undefined } : undefined} />;
   const openItem = (item: PublicItem) => { if (item.category === "place") { openGroup("place"); setPlaceIndex(Math.max((groups.find(entry => entry.category === "place")?.items ?? []).findIndex(entry => entry.id === item.id), 0)); } else { openGroup("all"); setItemId(item.id); } };
   const value: Context | null = info || loading ? { sheetItems, openItem, info, loading, locale, hasPhoto, openGroup, placePanel: placeInRail && placeCard ? { title: placeTitle, card: placeCard } : null } : null;
@@ -107,9 +109,10 @@ const usePostItems = () => useContext(PostItemsContext);
  * `lead`: drawn over the post's lead picture in the media column (a photo or a video cover), whatever the body holds. */
 export function PostItemsPhotoOverlay({ lead = false }: { lead?: boolean } = {}) {
   const context = usePostItems();
+  const { observeElement, label } = usePlaceLabels(context?.info?.items ?? noItems, context?.locale ?? "ko");
   if (!context?.info || !(lead || context.hasPhoto)) return null;
   const { info, locale, openGroup, sheetItems } = context, t = postItemCopy(locale);
-  const places = info.items.filter(item => item.category === "place");
+  const places = info.items.filter(item => item.category === "place").map(label);
   const [place] = places;
   const itemCount = info.items.length - places.length;
   const morePlaces = places.length > 1 ? t("morePlaces", places.length - 1) : null;
@@ -119,7 +122,7 @@ export function PostItemsPhotoOverlay({ lead = false }: { lead?: boolean } = {})
     target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     target?.focus({ preventScroll: true });
   };
-  return <span className={styles.overlay} data-post-items-overlay="" data-figma-node="18:823 18:1215">
+  return <span ref={observeElement} className={styles.overlay} data-post-items-overlay="" data-figma-node="18:823 18:1215">
     {itemCount > 0 && <FanAction variant="neutral" size="sm" onClick={sheetItems ? () => openGroup("all") : scrollToDetails} aria-controls={sheetItems ? undefined : DETAILS_ID} leadingIcon={<FanIcon icon={Tag} size={16} />}>{t("items", itemCount)}</FanAction>}
     {place && <FanAction variant="neutral" size="sm" className={styles.placePill} onClick={() => openGroup("place")} leadingIcon={<FanIcon icon={MapPin} size={16} />}><span className={styles.placeLabel}>
         <span className={styles.placeName}>{morePlaces ? place.name : [place.name, place.region].filter(Boolean).join(" · ")}</span>
@@ -140,6 +143,7 @@ export function PostItemsSection({ sourceHref, placement = "body", flat = false 
   const context = usePostItems(), { coverOriginal } = useCoverOriginal();
   const placeOpen = placement === "rail" && Boolean(context?.placePanel), panel = useRef<HTMLElement>(null);
   useEffect(() => { if (placeOpen) panel.current?.focus(); }, [placeOpen]);
+  const { observeElement, label } = usePlaceLabels(context?.info?.items ?? noItems, context?.locale ?? "ko");
   if (!context) return null;
   const { info, locale, openGroup, openItem } = context, t = postItemCopy(locale);
   // In the right column the list is the one card of the column (FanSurface); under the text it is a bare section with a rule above.
@@ -167,9 +171,9 @@ export function PostItemsSection({ sourceHref, placement = "body", flat = false 
       <FanHeading as="h2" id={`${DETAILS_ID}-title`}>{t("details")}</FanHeading>
       {editedAt && <FanText role="meta" className={styles.edited}>{t(info.editedByKind === "creator" ? "editedCreator" : "editedKyaa", editedAt)}</FanText>}
     </div>
-    {flat ? <ul className={styles.sheetList}>{info.items.map(item => <li key={item.id} data-row=""><ItemRow item={item} locale={locale} onOpen={() => openItem(item)} /></li>)}</ul>
-    : <ul className={styles.groups}>
-      {byCategory(info.items).map(({ category, items }) => <li key={category} data-row="" data-category={category} data-figma-node={groupFigmaNode[category]}>
+    {flat ? <ul ref={observeElement} className={styles.sheetList}>{info.items.map(item => <li key={item.id} data-row=""><ItemRow item={label(item)} locale={locale} onOpen={() => openItem(item)} /></li>)}</ul>
+    : <ul ref={observeElement} className={styles.groups}>
+      {byCategory(info.items.map(label)).map(({ category, items }) => <li key={category} data-row="" data-category={category} data-figma-node={groupFigmaNode[category]}>
         <FanPressRow icon={<FanIcon icon={categoryIcon[category]} size={20} />} label={t(category)} {...rowTitle(category, items, locale)} inPlace={placement === "rail" && category === "place"} onClick={() => openGroup(category)} />
       </li>)}
     </ul>}

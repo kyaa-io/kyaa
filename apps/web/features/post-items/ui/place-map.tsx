@@ -13,7 +13,7 @@ const TICKS_AFTER_LOAD = 16, TICKS_IN_ALL = 48;
 
 /** The Google map of one place (Figma 15:129, 168 high): a picture of where it is. The whole map is one link to the place on Google Maps, so a finger
  * that scrolls the sheet never moves the map. `onFail` is called when the map did not open; the card then shows a text link in its stead. */
-export function PlaceMap({ place, locale, onFail }: { place: MapPlace; locale: AppLocale; onFail: () => void }) {
+export function PlaceMap({ place, name, locale, onFail }: { place: MapPlace; /** The name in the reader's language. */ name: string; locale: AppLocale; onFail: () => void }) {
   const t = postItemCopy(locale);
   const frame = useRef<HTMLIFrameElement>(null), loaded = useRef(false), fail = useRef(onFail);
   const [ready, setReady] = useState(false);
@@ -30,7 +30,7 @@ export function PlaceMap({ place, locale, onFail }: { place: MapPlace; locale: A
     return () => clearInterval(timer);
   }, []);
   return <div className={styles.map} data-outbound-tracking="off" data-place-map={ready ? "ready" : "loading"} data-figma-node="I18:938;15:129 I54:315;15:129">
-    <iframe ref={frame} className={styles.mapFrame} src={googleMapEmbedSrc(place, locale)} title={place.name} loading="lazy" tabIndex={-1} aria-hidden="true" onLoad={() => { loaded.current = true; }} />
-    <FanAction variant="text" className={styles.mapLink} href={mapAppHref("google", "view", place)} external target="_blank" rel="noopener noreferrer" ariaLabel={`${t("viewGoogle")}, ${place.name}`} />
+    <iframe ref={frame} className={styles.mapFrame} src={googleMapEmbedSrc(place, locale)} title={name} loading="lazy" tabIndex={-1} aria-hidden="true" onLoad={() => { loaded.current = true; }} />
+    <FanAction variant="text" className={styles.mapLink} href={mapAppHref("google", "view", place)} external target="_blank" rel="noopener noreferrer" ariaLabel={`${t("viewGoogle")}, ${name}`} />
   </div>;
 }
