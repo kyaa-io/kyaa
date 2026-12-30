@@ -35,6 +35,7 @@ export type FanAvatarRailItem = Readonly<{
   sourceText?: boolean;
   /** 시안 대조(design-drift)가 읽는 Figma 노드 번호. */
   figmaNode?: string;
+  nameFigmaNode?: string;
 }>;
 
 /**
@@ -62,7 +63,7 @@ export function FanAvatarRail({ locale, label, items, current, names = true, wra
         <span className={styles.face} data-kind={item.icon ? "icon" : "photo"} data-dashed={item.dashed || undefined}>
           {item.icon ?? <Face locale={locale} image={item.image} />}
         </span>
-        {names ? <span className={styles.name}>{item.name}</span> : null}
+        {names ? <span className={styles.name} data-figma-node={item.nameFigmaNode}>{item.name}</span> : null}
         {/* 이름 뒤에 두어 "이름 숫자"로 읽고, 자리는 얼굴 오른쪽 아래다. */}
         {item.count ? <FanCount value={item.count} className={styles.count} /> : null}
       </>;
