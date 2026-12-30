@@ -554,10 +554,6 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 @media (min-width: 1280px) and (max-aspect-ratio: 5/4) {
   :root[data-fit] .stats__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* One flick lands on one screen where every section fits; in a lower window scrolling stays free. */
-@media (min-width: 1280px) and (min-height: 640px) {
-  html { scroll-snap-type: y mandatory; }
-}
 @media (min-width: 1280px) and (max-height: 839px) {
   :root {
     --kwc-screen-pad: 8px;
