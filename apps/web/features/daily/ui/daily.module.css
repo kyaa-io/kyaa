@@ -1,5 +1,5 @@
 /* 일상 탭. 시안 s79RelFmx3tDgvQk2vufDu 82:92 (390 85:178 · 1440 85:1083). 사진 끝선은 셸의 좌우 여백을 따른다. */
-.screen { min-width: 0; padding-bottom: calc(var(--space-16) + var(--space-6)); }
+.screen { min-width: 0; padding-bottom: var(--space-12); }
 .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* 줄은 화면 끝에서 시작한다: 첫 얼굴의 왼쪽 끝이 390에서 16, 1440에서 40(시안 85:178·85:1083). */
 .rail { margin-inline: var(--fan-shell-bleed, 0); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-2); }
@@ -19,6 +19,8 @@
 .text { grid-area: text; display: -webkit-box; min-width: 0; margin: 0; padding-block: var(--space-2); overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .heart, .heart:is(a, button) { grid-area: heart; display: inline-flex; min-width: var(--min-target); min-height: var(--min-target); align-items: center; justify-content: flex-end; gap: var(--space-1); padding: 0; border: 0; background: transparent; color: var(--color-ink); text-decoration: none; }
 .heartInside { display: inline-flex; align-items: center; gap: var(--space-1); }
+/* 사진을 못 읽은 칸: 공통 안내의 좌우 60px를 4px 격자에 맞춘다. */
+.picture [role="status"] { padding-inline: var(--space-12); }
 .state { grid-column: 1 / -1; }
 /* 오류: 문장 아래 왼쪽에 다시 시도(시안 88:2131). */
 .state.state > section[role="alert"] { flex-direction: column; align-items: flex-start; }
@@ -42,4 +44,4 @@
   .heart svg { width: var(--space-4); height: var(--space-4); }
   .text { padding-block: 0; }
 }
-@media (min-width: 64rem) { .screen { padding-bottom: var(--space-12); } .list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

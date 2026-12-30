@@ -232,6 +232,7 @@ export function FanAppHeader({
       brandClassName={styles.brand}
       brandHref={`/?locale=${locale}` as Route}
       brandAriaLabel={locale === "ko" ? "kyaa 홈" : translate(locale, localizedMessages.m84a200a175f6, "kyaa home")}
+      figmaNode={activeFanSection(sectionPath(pathname, query, dailyEnabled)) === "daily" ? "85:179 85:1084" : undefined}
     >
       <FanPrimaryNavigation
         activeItemClassName={styles.activeNav}
@@ -272,6 +273,7 @@ export function FanAppBottomNavigation({ locale, currentPath, groupsEnabled: exp
       className={[styles.bottomNavigation, groupsEnabled ? styles.groupsNavigation : ""].filter(Boolean).join(" ")}
       itemClassName={styles.bottomNavigationItem}
       items={items}
+      figmaNode={activeFanSection(pathname) === "daily" ? "85:279" : undefined}
     />
   );
 }

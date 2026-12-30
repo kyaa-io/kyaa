@@ -39,7 +39,7 @@ export function DailyPostItem({ post, locale, returnTo }: { post: DailyPost; loc
   const name = creatorName(post.celebritySlug, locale, post.celebrityName);
   const href = dailyPostHref(post, locale, returnTo);
   const info = { items: post.items, editedAt: null, editedByKind: null, sourceUrl: null, sourcePlatform: null };
-  return <li className={styles.post} data-row="" data-daily-post={post.id}>
+  return <li className={styles.post} data-row="" data-daily-post={post.id} data-figma-node="85:221 85:250 85:1092 85:1093 85:1097 85:1098 85:1102 85:1103 85:1107 85:1108">
     <Link className={styles.author} href={`${creatorHomeHref(post.celebritySlug)}?locale=${locale}` as Route}>
       <span className={styles.face}><CreatorAvatar slug={post.celebritySlug} src={post.celebrityImage} size={32} photos={undefined} /></span>
       <FanText role="item">{name}</FanText>

@@ -71,11 +71,11 @@ export function DailyScreen({ locale, creator }: { locale: AppLocale; creator: s
   const href = (slug: string | null) => `/daily?${slug ? `creator=${slug}&` : ""}locale=${locale}`;
   return <div className={styles.screen} data-daily-screen="" data-figma-node={creator ? "88:1311 88:1438" : "85:178 85:1083"}>
     <div className={styles.title}><FanHeading as="h1">{t("title")}</FanHeading></div>
-    {(!Array.isArray(creators) || creators.length > 1) && <div className={styles.rail}>
+    {(!Array.isArray(creators) || creators.length > 1) && <div className={styles.rail} data-figma-node="85:198 85:1085">
       <FanAvatarRail locale={locale} label={t("title")} current={creator ?? "all"} loading={creators === null ? 3 : 0}
-        items={[{ key: "all", name: t("all"), icon: <FanIcon icon={LayoutGrid} size={20} />, href: href(null) },
-          ...faces.map(entry => ({ key: entry.slug, name: creatorName(entry.slug, locale, entry.name), image: { slug: entry.slug, src: entry.image }, href: href(entry.slug) }))]} />
+        items={[{ key: "all", name: t("all"), icon: <FanIcon icon={LayoutGrid} size={20} />, href: href(null), figmaNode: "85:199 85:1086" },
+          ...faces.map(entry => ({ key: entry.slug, name: creatorName(entry.slug, locale, entry.name), image: { slug: entry.slug, src: entry.image }, href: href(entry.slug), figmaNode: "85:208 85:212 85:216 85:1087 85:1088 85:1089" }))]} />
     </div>}
-    <ul ref={list} className={styles.list}><DailyPageCards key={creator ?? "all"} index={0} cursor={null} locale={locale} creator={creator} returnTo={href(creator)} onCreators={setCreators} /></ul>
+    <ul ref={list} className={styles.list} data-figma-node="85:220 85:1090"><DailyPageCards key={creator ?? "all"} index={0} cursor={null} locale={locale} creator={creator} returnTo={href(creator)} onCreators={setCreators} /></ul>
   </div>;
 }
