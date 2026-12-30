@@ -527,7 +527,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 
 /* A wider 390 frame zooms the picture: from 480 the focus moves down it, so the title stays under the chin. */
 @media (min-width: 480px) and (max-width: 1023px) and (min-height: 700px) {
-  .hero__panel img, .hero__video { object-position: center 38%; }
+  .hero__panel img, .hero__video { object-position: center 36%; }
 }
 
 /* A screen too low for the 390 frame: a smaller title and tighter copy leave the face clear above them.
@@ -536,7 +536,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   (max-width: 374px) and (min-height: 640px) and (max-height: 659px),
   (min-width: 480px) and (max-width: 1023px) and (max-height: 699px) {
   .hero__frame { padding-bottom: var(--space-4); }
-  .hero__panel img, .hero__video { object-position: center 45%; }
+  .hero__panel img, .hero__video { object-position: center 42%; }
   .hero__copy { gap: var(--space-3); }
   .hero__text { gap: var(--space-2); }
   .hero__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
