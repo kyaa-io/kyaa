@@ -41,8 +41,9 @@ export type DisplayTranslationDependencies = {
   now?: () => Date;
   wait?: (ms: number) => Promise<unknown>;
 };
-/** How long a request waits, in steps, for another request that is translating one of the same texts (6s in all). */
-const CLAIM_WAITS_MS = [300, 700, 1_000, 2_000, 2_000];
+/** How long a request waits, in steps, for another request that is translating one of the same texts: 9s in all, past the
+ *  provider's 8s limit and, with this request's own provider call, within the client's 20s. */
+const CLAIM_WAITS_MS = [300, 700, 1_000, 2_000, 2_000, 3_000];
 
 /** Translates only the complete supplied text: this endpoint never looks up a client-selected resource or URL. */
 export function createDisplayTranslationHandler(deps: DisplayTranslationDependencies) {

@@ -139,7 +139,7 @@ it("does not call the provider when another request owns the miss", async () => 
  const wait = vi.fn(async () => {});
  const res = await createDisplayTranslationHandler({ ...d, wait })(request({ text: "Hello world", targetLocale: "ru" }));
  expect(await res.json()).toEqual({ translatedText: "Hello world", cached: false, fallback: true, pending: true });
- expect(wait.mock.calls.flat()).toEqual([300, 700, 1000, 2000, 2000]);
+ expect(wait.mock.calls.flat()).toEqual([300, 700, 1000, 2000, 2000, 3000]);
  expect(d.translate).not.toHaveBeenCalled();
 });
 it("answers both of two overlapping requests that share a text, sending the shared text to the provider once", async () => {
