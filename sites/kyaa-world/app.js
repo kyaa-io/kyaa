@@ -396,7 +396,7 @@ narrow.addEventListener('change', applyMotion);
 if (document.readyState === 'complete') applyMotion(); else window.addEventListener('load', applyMotion, { once: true });
 
 // ---- Diagram flow -----------------------------------------------------------------------
-// The arrows and the chain play once each time the diagram comes back into view, then stand still.
+// The light dots and the GIWA logo shine repeat while the diagram is on screen.
 new IntersectionObserver(([entry]) => entry.target.classList.toggle('is-flowing', entry.isIntersecting), { threshold: 0.2 })
   .observe(document.querySelector('.layers'));
 

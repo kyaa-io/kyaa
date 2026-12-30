@@ -25,16 +25,23 @@ const ONE_DECLARATION = {
   'N27|border-radius: var(--kw-radius-hero)': 'Figma variable radius/hero',
   'D5|box-shadow: var(--space-1) var(--space-1) 0 var(--kw-border-ink)': 'the hard shadow of the two partner badges (DESIGN.md 8-2 E9)',
   'N26|box-shadow: var(--space-1) var(--space-1) 0 var(--kw-border-ink)': 'the same badge shadow',
+  'D5|box-shadow: 0 0 var(--space-2) var(--kw-bg-pill)': 'the glow of the flowing light dot (DESIGN.md 8-2 E8)',
+  'N26|box-shadow: 0 0 var(--space-2) var(--kw-bg-pill)': 'the same dot glow',
+  'D5|box-shadow: 0 0 0 var(--space-1) var(--kw-bg-pill), 0 0 0 var(--kwc-flow-ring) var(--kw-border-ink)': 'the ring of a lit layer (8-2 E8)',
+  'D5|box-shadow: 0 0 0 var(--space-1) var(--kw-bg-pill), 0 var(--space-2) 0 var(--space-1) var(--kw-border-ink)': 'the ring and edge of a lit service card (8-2 E8)',
+  'N26|box-shadow: 0 0 0 var(--space-1) var(--kw-bg-pill), 0 var(--space-2) 0 var(--space-1) var(--kw-border-…': 'the same card ring',
   'N36|.panels__strip': 'the swipeable service panels of the 390 frame',
   'N36|.card__photo--strip': 'the three event photos of the R7 card',
 };
-// The hero scrim (1440 and 390 stops) keeps the white title readable on the artwork. No other gradient is allowed.
+// The hero scrim (1440 and 390 stops) keeps the white title readable on the artwork. With the logo beam below it is one of the two gradients.
 const isHeroScrim = (key) => key.startsWith('S1|background-image: linear-gradient(180deg, var(--kw-hero-scrim-0)');
+// The beam that crosses the GIWA logo (8-2 E8).
+const isLogoBeam = (key) => key.startsWith('S1|background: linear-gradient(90deg, transparent, var(--kw-bg-pill) 20%');
 
 export function lint(source) {
   const file = 'apps/web/app/kyaa-world/styles.css';
   const found = new Map([...scanCss(source, file), ...scanNCss(source, file), ...scanSpacing(file, source)]);
-  return [...found.keys()].filter((key) => !(key.split('|')[0] in WHOLE_RULE) && !(key in ONE_DECLARATION) && !isHeroScrim(key));
+  return [...found.keys()].filter((key) => !(key.split('|')[0] in WHOLE_RULE) && !(key in ONE_DECLARATION) && !isHeroScrim(key) && !isLogoBeam(key));
 }
 
 // Raw values may only appear where a token gets its value.
