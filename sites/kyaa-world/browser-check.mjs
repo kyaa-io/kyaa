@@ -331,9 +331,9 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   console.log(width, height, 'hero', JSON.stringify(hero));
   assert.ok(hero.contentTop >= hero.top && hero.contentBottom <= hero.bottom);
   if (width < 1024) assert.ok(hero.bottom <= hero.screen, 'the phone hero ends inside the screen');
-  // The badges close the first screen, under the picture.
-  if (height >= 640 && width !== 844) {
-    const badges = await page.locator('.partner').evaluateAll((nodes) => nodes.map((node) => { const r = node.getBoundingClientRect(); return [r.top, r.bottom]; }));
+  // Below 1280 the badges close the first screen, under the picture. From 1280 they head the stats (checked below).
+  if (width < 1280 && height >= 640 && width !== 844) {
+    const badges = await page.locator('.partner:visible').evaluateAll((nodes) => nodes.map((node) => { const r = node.getBoundingClientRect(); return [r.top, r.bottom]; }));
     assert.ok(badges.every(([top, bottom]) => top >= hero.bottom && bottom + 4 <= hero.screen), `badges inside the first screen ${JSON.stringify(badges)}`);
   }
   // On phones nothing covers the face: its brow (320 of the 1280 high picture) is in the frame and its chin (597) is
@@ -531,6 +531,22 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     assert.ok(next >= 0, `${width}x${height}: the ecosystem shows ${-next}px under the stats`);
   }
   console.log('stats screen: the ecosystem starts below it');
+
+  // From 1280 wide each section is exactly one screen under the header, and the badges share the stats screen.
+  for (const [width, height] of [[1280, 720], [1280, 800], [1366, 768], [1440, 900], [1536, 864], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    const at = await page.evaluate(() => {
+      const room = innerHeight - document.querySelector('.nav').offsetHeight;
+      const boxes = ['.hero', '.stats-screen', '#ecosystem', '#creators', '#community'].map((selector) => [selector, Math.round(document.querySelector(selector).getBoundingClientRect().height) - room]);
+      const badges = [...document.querySelectorAll('.partner')].filter((node) => node.offsetParent);
+      const columns = [...document.querySelectorAll('.mosaic--wide .mosaic__column')].map((column) => Math.round(column.lastElementChild.getBoundingClientRect().bottom));
+      return { boxes, badges: badges.map((node) => Boolean(node.closest('.stats-screen'))), columns: new Set(columns).size };
+    });
+    assert.deepEqual(at.boxes.filter(([, over]) => over !== 0), [], `${width}x${height}: a section is not one screen`);
+    assert.deepEqual(at.badges, [true, true], `${width}x${height}: the two badges head the stats`);
+    assert.equal(at.columns, 1, `${width}x${height}: the mosaic columns end level`);
+  }
+  console.log('from 1280 wide: five sections of one screen each');
   await context.close();
 }
 
