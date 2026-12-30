@@ -72,7 +72,6 @@
   --kw-track-heading: -0.01em;
   --kw-track-number: -0.02em;
   --kw-weight-bold: 700;
-  --kw-weight-number: 800;
 
   --kw-page-margin: 80px;
   --kw-nav-height: 72px;
@@ -254,7 +253,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .stat--lavender { background: var(--kw-tint-lavender); }
 .stat--butter { background: var(--kw-tint-butter); }
 .stat--mint { background: var(--kw-tint-mint); }
-.stat__value { font-size: var(--kw-number-size); line-height: var(--kw-number-leading); font-weight: var(--kw-weight-number); letter-spacing: var(--kw-track-number); }
+.stat__value { font-size: var(--kw-number-size); line-height: var(--kw-number-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-number); }
 .stat__visual { display: block; }
 .stat__visual[data-missing] { font-size: var(--kw-label-lg-size); letter-spacing: normal; }
 /* The whole tile opens its explorer page: the ↗ is always there, hover, focus and press add the ink border. */
@@ -408,8 +407,8 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .hero__title { font-size: var(--kw-title-size); line-height: var(--kw-title-leading); letter-spacing: var(--kw-track-title); }
   .nav__menu { display: inline-flex; }
   .nav .btn { position: relative; min-height: var(--space-8); padding: var(--space-1) var(--space-3); }
-  /* The tap area stays 44px. */
-  .nav .btn::after { content: ""; position: absolute; inset: calc(-1 * var(--space-2)) 0; }
+  /* The tap area is 48px: 8px above and below the 32px button, measured from inside its border. */
+  .nav .btn::after { content: ""; position: absolute; inset: calc(-1 * (var(--space-2) + var(--kw-border-strong))) 0; }
   .nav__links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; padding: var(--space-2) var(--kw-page-margin); border-bottom: var(--kw-border-strong) solid var(--kw-border-ink); background: var(--kw-bg-page); }
   .nav__links[data-open="true"] { display: flex; }
 
@@ -430,13 +429,14 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .partners--media .partner + .partner img { height: var(--space-2); }
   .hero__copy > .btn { display: none; }
 
+  .section__lead { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); }
+
   .stats { gap: var(--space-5); }
   .stats__head { flex-direction: column-reverse; align-items: flex-start; gap: var(--space-2); }
   .stats .section__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
   .stats__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 
   .wave__tagline { font-size: var(--kw-item-size); line-height: var(--kw-item-leading); letter-spacing: normal; }
-  .wave__lead { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); }
 
   .layer--root { align-self: stretch; padding: var(--space-3) var(--space-2); }
   .layer--proof { padding-block: var(--space-3); }
@@ -486,6 +486,23 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .company { flex: none; }
   .social__list { margin: 0 0 0 var(--kwc-social-bleed); }
   .footer__bottom { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+}
+
+/* A phone screen too low for the 390 frame: a smaller title and tighter copy leave the face clear above the badges. */
+@media (max-width: 1023px) and (max-height: 639px) {
+  .hero__frame { padding-bottom: var(--space-4); }
+  .hero__panel img, .hero__video { object-position: center; }
+  .hero__copy { gap: var(--space-3); }
+  .hero__text { gap: var(--space-2); }
+  .hero__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
+}
+/* Turned on its side there is no room above the copy: the picture takes the right half, the copy the ink left half. */
+@media (min-width: 640px) and (max-width: 1023px) and (max-height: 639px) {
+  .hero__frame { justify-content: center; align-items: flex-start; }
+  .hero__panel--idol { left: 50%; width: 50%; }
+  .hero__panel img, .hero__video { object-position: center 20%; }
+  .hero__scrim { display: none; }
+  .hero__copy { width: 50%; padding-right: var(--space-4); }
 }
 
 /* Narrower phones: give the one-line service text the room the name column can spare. */

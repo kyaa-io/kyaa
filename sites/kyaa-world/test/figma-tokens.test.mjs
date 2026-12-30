@@ -27,10 +27,11 @@ test('no design token exists that Figma does not have (component sizes are --kwc
   assert.deepEqual(Object.keys(wide).filter((name) => !own.test(name) && !known.has(name)), []);
 });
 
+// The stat number is 800 in Figma. It is 700 here so that a screen stays inside the type pairs DESIGN.md 8-2 E2 allows.
 test('letter spacing and weights are those of the Figma text styles', () => {
   for (const [style, { tracking, weight }] of Object.entries(figma.textStyles)) {
     assert.equal(wide[`--kw-track-${style}`], `${tracking / 100}em`);
-    assert.equal(wide[`--kw-weight-${weight === 800 ? 'number' : 'bold'}`], String(weight));
+    if (style !== 'number') assert.equal(wide['--kw-weight-bold'], String(weight));
   }
 });
 

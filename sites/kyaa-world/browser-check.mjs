@@ -217,7 +217,7 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
 // ---- Layout and motion states: short, tablet and wide screens. ---------------------------
 // Data and pictures arrive late, one figure cannot be read, the service rows get much longer text.
 const shots = process.env.SHOTS; // optional folder for the captures of these states
-for (const [width, height] of [[390, 844], [390, 450], [390, 650], [768, 1024], [844, 390], [1440, 900]]) {
+for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [768, 1024], [844, 390], [1440, 900]]) {
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
   const errors = [];
@@ -254,7 +254,39 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [768, 1024], 
   console.log(width, height, 'hero', JSON.stringify(hero));
   assert.ok(hero.contentTop >= hero.top && hero.contentBottom <= hero.bottom);
   if (width < 1024) assert.ok(hero.bottom <= hero.screen, 'the phone hero ends inside the screen');
+  // On phones nothing covers the face: its brow (320 of the 1280 high picture) is in the frame and its chin (597) is
+  // above the badges, or the copy stands beside the picture.
+  if (width < 768 || height < 640) {
+    const face = await page.evaluate(() => {
+      const picture = document.querySelector('.hero__panel--idol img');
+      const box = picture.getBoundingClientRect();
+      const scale = Math.max(box.width / 720, box.height / 1280);
+      const top = box.top + (box.height - 1280 * scale) * parseFloat(getComputedStyle(picture).objectPosition.split(' ')[1]) / 100;
+      const badges = [...document.querySelectorAll('.partners--media .partner')].map((node) => node.getBoundingClientRect());
+      const copy = document.querySelector('.hero__text').getBoundingClientRect();
+      return { frameTop: document.querySelector('.hero__frame').getBoundingClientRect().top, brow: Math.round(top + 320 * scale), chin: Math.round(top + 597 * scale), badges: Math.round(badges[0].top), beside: Math.max(copy.right, ...badges.map((r) => r.right)) <= box.left };
+    });
+    console.log(width, height, 'face', JSON.stringify(face));
+    assert.ok(face.brow > face.frameTop && (face.beside || face.chin <= face.badges), 'the copy leaves the face clear');
+  }
   if (shots) await page.screenshot({ path: `${shots}/hero-${width}x${height}.png` });
+
+  // The header button is tapped over 48px of height.
+  const taps = await page.evaluate(() => { const button = document.querySelector('.nav .btn'); const box = button.getBoundingClientRect(); return Array.from({ length: 160 }, (_, i) => i / 2).filter((y) => button.contains(document.elementFromPoint(box.x + box.width / 2, y))).length / 2; });
+  assert.ok(taps >= 48, `header button tap height ${taps}`);
+
+  // The resting page stays inside the type pairs DESIGN.md 8-2 E2 allows: ten, nine in the 390 frame.
+  const pairs = await page.evaluate(() => {
+    const found = new Set();
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const node = walk.currentNode.parentElement;
+      if (walk.currentNode.textContent.trim() && node.checkVisibility({ opacityProperty: true }) && !node.closest('.sr-only, .skip-link')) found.add(`${getComputedStyle(node).fontSize} ${getComputedStyle(node).fontWeight}`);
+    }
+    return [...found].sort();
+  });
+  console.log(width, height, 'type pairs', pairs.length, pairs.join(', '));
+  assert.ok(pairs.length <= (width < 1024 ? 9 : 10));
 
   await page.waitForFunction(() => ![...document.querySelectorAll('.stat__visual')].some((node) => node.textContent === '…'));
   // A figure that cannot be read says so.
@@ -303,6 +335,39 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [768, 1024], 
   console.log(width, height, 'video pauses by tap and keyboard; diagram still after 5 s');
 
   assert.deepEqual(errors, []);
+  await context.close();
+}
+
+// Autoplay refused until the visitor presses something: the button says so, and the first press or Enter plays.
+for (const press of ['tap', 'Enter']) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await context.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function refuse() {
+      if (navigator.userActivation.hasBeenActive) return play.call(this);
+      window.refused = true;
+      return Promise.reject(new DOMException('play() needs a user gesture', 'NotAllowedError'));
+    };
+  });
+  const page = await context.newPage();
+  await page.goto(base, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.refused);
+  const button = page.locator('.hero__pause');
+  const isPaused = () => page.locator('[data-clip="idol"]').evaluate((node) => node.paused);
+  assert.equal(await button.textContent(), 'Play video');
+  assert.equal(await isPaused(), true);
+  if (press === 'tap') await page.locator('.hero__frame').click({ position: { x: 40, y: 40 } });
+  else { await button.focus(); await page.keyboard.press('Enter'); }
+  await page.locator('[data-clip="idol"][data-playing="true"]').waitFor({ state: 'attached' });
+  assert.equal(await isPaused(), false);
+  assert.equal(await button.textContent(), 'Pause video');
+  // Stopped by the browser itself: the button follows, and the next press plays again.
+  await page.locator('[data-clip="idol"]').evaluate((node) => node.pause());
+  await page.waitForFunction(() => document.querySelector('.hero__pause').textContent === 'Play video');
+  await button.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await isPaused(), false);
+  console.log(`autoplay refused: the first ${press} plays the video`);
   await context.close();
 }
 

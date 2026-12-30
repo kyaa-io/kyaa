@@ -262,15 +262,20 @@ const narrow = matchMedia('(max-width: 1023px)');
 
 // The phone frame shows one cut, so the other two are never downloaded there.
 const shown = () => videos.filter((video) => !narrow.matches || video.dataset.clip === 'idol');
-const play = (video) => video.play().catch(() => { /* Autoplay refused: the poster stays. */ });
+const play = (video) => video.play().catch(() => { /* Autoplay refused: the poster stays and the next press plays. */ });
+const isPlaying = () => shown().some((video) => !video.paused);
 const frame = document.querySelector('.hero__frame');
 const pauseButton = document.querySelector('.hero__pause');
 let paused = false; // the visitor's own choice, kept over a resize
 
 function setPaused(next) {
   paused = next;
-  pauseButton.textContent = paused ? 'Play video' : 'Pause video';
   applyMotion();
+}
+
+// The button names what a press does now, from the videos themselves: the browser may refuse or stop them on its own.
+function labelPause() {
+  pauseButton.textContent = isPlaying() ? 'Pause video' : 'Play video';
 }
 
 function applyMotion() {
@@ -291,13 +296,17 @@ function applyMotion() {
   }
   frame.dataset.motion = reducedMotion.matches ? 'off' : 'on';
   pauseButton.hidden = reducedMotion.matches;
+  labelPause();
 }
 
 frame.addEventListener('click', (event) => {
-  if (!reducedMotion.matches && !event.target.closest('a')) setPaused(!paused);
+  if (!reducedMotion.matches && !event.target.closest('a')) setPaused(isPlaying());
 });
 
-for (const video of videos) video.addEventListener('playing', () => { video.dataset.playing = 'true'; });
+for (const video of videos) {
+  video.addEventListener('playing', () => { video.dataset.playing = 'true'; });
+  for (const change of ['play', 'pause']) video.addEventListener(change, labelPause);
+}
 reducedMotion.addEventListener('change', applyMotion);
 narrow.addEventListener('change', applyMotion);
 // After the first paint, so the loops never compete with the posters.
