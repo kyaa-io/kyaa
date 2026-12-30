@@ -75,6 +75,12 @@ export const TILE_LINKS = {
   passports: explorerList({ transaction_types: 'ERC-721', methods: '0x7a3256ac', from_address_hashes_to_include: `0x${'0'.repeat(40)}`, token_contract_address_hashes_to_include: PASSPORT_CONTRACTS }),
 };
 
+// The newest GIWA block, for the line beside the Live dot. Null for anything but a block number.
+export const LATEST_BLOCK_URL = `${EXPLORER_BASE}/api?module=block&action=eth_block_number`;
+export function parseBlockNumber(body) {
+  return /^0x[0-9a-f]+$/i.test(body?.result ?? '') && Number.isSafeInteger(Number(body.result)) ? Number(body.result) : null;
+}
+
 // 1.8 s from one request to the next, so a number is never older than two seconds.
 export const WATCH_MS = 1800;
 

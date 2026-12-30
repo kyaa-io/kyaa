@@ -92,7 +92,13 @@
   --kwc-logo-height: 28px;
   --kwc-footer-logo-width: 58px;
   --kwc-footer-logo-height: 28px;
-  --kwc-partner-width: 261px;
+  --kwc-badge-size: 12px;
+  --kwc-badge-logo-giwa: 16px;
+  --kwc-badge-logo-gasok: 12px;
+  /* Everything of the first screen under the picture: 8 above it, 16 to the badges, the 30 high badge, its 4 shadow, 8 below. */
+  --kwc-hero-under: 66px;
+  --kwc-hero-min: 564px;
+  --kwc-pulse-duration: 1s;
   --kwc-hero-lead-max: 640px;
   --kwc-wave-lead-max: 760px;
   --kwc-tile-height: 176px;
@@ -155,6 +161,24 @@
     --kwc-mosaic-gap: 8px;
     --kwc-card-text: 168px;
     --kwc-controls-inset: 12px;
+    --kwc-badge-logo-giwa: 12px;
+    --kwc-badge-logo-gasok: 8px;
+    --kwc-hero-under: 58px;
+    --kwc-hero-min: min-content;
+  }
+}
+
+/* PC type and boxes about 20% smaller than the Figma frame (CEO feedback 12/30, DESIGN.md 8-2 E9). */
+@media (min-width: 1024px) {
+  :root {
+    --kw-display-size: 58px;
+    --kw-display-leading: 64px;
+    --kw-title-size: 38px;
+    --kw-title-leading: 46px;
+    --kw-number-size: 40px;
+    --kw-number-leading: 40px;
+    --kw-panel-pad: 28px;
+    --kwc-tile-height: 140px;
   }
 }
 
@@ -205,8 +229,8 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .nav__menu { display: none; align-items: center; justify-content: center; width: var(--kwc-hit); height: var(--kwc-hit); padding: 0; border: 0; border-radius: var(--radius-pill); background: none; }
 
 /* Hero */
-.hero { max-width: var(--kwc-page-max); margin: 0 auto; padding: var(--space-2) var(--kw-page-margin) 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-8); }
-.hero__frame { position: relative; overflow: hidden; width: 100%; height: var(--kw-hero-height); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: var(--space-6) var(--kw-hero-pad) var(--space-12); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--kw-radius-hero); background: var(--kw-bg-ink); }
+.hero { max-width: var(--kwc-page-max); margin: 0 auto; padding: var(--space-2) var(--kw-page-margin) 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+.hero__frame { position: relative; overflow: hidden; width: 100%; height: min(var(--kw-hero-height), calc(100svh - var(--kw-nav-height) - var(--kwc-hero-under))); min-height: var(--kwc-hero-min); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: var(--space-6) var(--kw-hero-pad) var(--space-12); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--kw-radius-hero); background: var(--kw-bg-ink); }
 .hero__media { position: absolute; inset: 0; overflow: hidden; }
 /* Three 426x780 cuts in a 708 high frame with 1px seams; the outer two keep their top, the middle and right are lifted. */
 .hero__panel { position: absolute; top: -10.17%; width: var(--kwc-hero-third); height: 110.17%; }
@@ -228,10 +252,14 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .hero__pause { position: absolute; top: var(--space-4); right: var(--space-4); z-index: 1; }
 .hero__pause:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
-.partners { display: flex; justify-content: center; gap: var(--space-3); }
-.partner { display: flex; align-items: center; justify-content: center; gap: var(--space-3); width: var(--kwc-partner-width); padding: var(--space-3) var(--space-5); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--radius-pill); background: var(--color-surface); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); }
-.partner--giwa { background: var(--kw-bg-pill); }
-.partners--media { display: none; }
+/* Two-part badges: the words | the partner's logo, on a hard ink shadow. */
+.partners { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-4); }
+.partner { display: flex; overflow: hidden; border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--radius-pill); background: var(--color-surface); box-shadow: var(--space-1) var(--space-1) 0 var(--kw-border-ink); font-size: var(--kwc-badge-size); line-height: var(--fan-metadata-leading); font-weight: var(--kw-weight-bold); }
+.partner__name, .partner__logo { display: flex; align-items: center; padding: var(--space-1) var(--space-3); }
+.partner__name { border-right: var(--kw-border-strong) solid var(--kw-border-ink); }
+.partner--giwa .partner__name { background: var(--kw-bg-pill); }
+.partner__logo img { width: auto; height: var(--kwc-badge-logo-gasok); }
+.partner--giwa img { height: var(--kwc-badge-logo-giwa); }
 
 /* Sections */
 .body { max-width: var(--kwc-page-max); margin: 0 auto; padding: var(--space-8) var(--kw-page-margin) var(--kw-section-gap); display: flex; flex-direction: column; gap: var(--kw-section-gap); }
@@ -241,19 +269,26 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .section__lead { font-size: var(--kw-lead-size); line-height: var(--kw-lead-leading); color: var(--kw-text-ink-muted); }
 .ecosystem > .section__title { text-align: center; }
 
-/* Stats */
+/* Stats. On PC it has a screen to itself: centred in the height under the header, so the ecosystem starts below it. */
+@media (min-width: 1024px) {
+  .stats-screen { display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - var(--kw-nav-height)); }
+  .stats .stat__label { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
+}
 .stats { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--kw-panel-pad); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--kw-radius-panel); background: var(--color-surface); }
 .stats__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.live { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); white-space: nowrap; }
+.live { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.live__block::before { content: "·"; content: "·" / ""; margin-right: var(--space-2); }
 .live__dot { width: var(--kwc-dot); height: var(--kwc-dot); border-radius: 50%; background: var(--kw-text-ink-muted); }
-.stats[data-state="live"] .live__dot { background: var(--color-error); }
+.stats[data-state="live"] .live__dot { background: var(--color-error); animation: live-pulse var(--kwc-pulse-duration) ease-in-out infinite; }
+@keyframes live-pulse { 50% { opacity: 0.35; transform: scale(1.4); } }
+@media (prefers-reduced-motion: reduce) { .stats[data-state="live"] .live__dot { animation: none; } }
 .stats__tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); }
 .stat { position: relative; height: 100%; border: var(--kw-border-strong) solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0; min-height: var(--kwc-tile-height); padding: calc(var(--kw-card-pad) - var(--kw-border-strong)) calc(var(--space-4) - var(--kw-border-strong)); border-radius: var(--radius-card); text-align: center; }
 .stat--pink { background: var(--kw-tint-pink); }
 .stat--lavender { background: var(--kw-tint-lavender); }
 .stat--butter { background: var(--kw-tint-butter); }
 .stat--mint { background: var(--kw-tint-mint); }
-.stat__value { font-size: var(--kw-number-size); line-height: var(--kw-number-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-number); }
+.stat__value { font-size: var(--kw-number-size); line-height: var(--kw-number-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-number); font-variant-numeric: tabular-nums; }
 .stat__visual { display: block; }
 .stat__visual[data-missing] { font-size: var(--kw-label-lg-size); letter-spacing: normal; }
 /* The whole tile opens its explorer page: the ↗ is always there, hover, focus and press add the ink border. */
@@ -399,12 +434,6 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .stats__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* A landscape tablet: the 72px title wraps to three or four lines and reaches up over the face, so it takes the section title size.
-   It fits two lines from 1106 of layout width; the bound leaves room for a scrollbar. */
-@media (min-width: 1024px) and (max-width: 1139px) {
-  .hero__title { font-size: var(--kw-title-size); line-height: var(--kw-title-leading); letter-spacing: var(--kw-track-title); }
-}
-
 /* 390 frame */
 @media (max-width: 1023px) {
   .br-m { display: inline; }
@@ -419,8 +448,8 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .nav__links[data-open="true"] { display: flex; }
 
   /* 100svh is the screen with the browser bars showing: the whole hero stays above the bottom bar. */
-  .hero { padding-bottom: var(--space-2); }
-  .hero__frame { height: min(var(--kw-hero-height), calc(100svh - var(--kw-nav-height) - var(--space-4))); min-height: min-content; padding: var(--space-4) var(--space-4) var(--space-6); }
+  .hero { gap: var(--space-2); padding-bottom: var(--space-2); }
+  .hero__frame { padding: var(--space-4) var(--space-4) var(--space-6); }
   .hero__panel--fan, .hero__panel--pair { display: none; }
   .hero__panel--idol { top: 0; left: 0; width: 100%; height: 100%; }
   .hero__panel img, .hero__video { object-position: center 20%; }
@@ -428,17 +457,17 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .hero__copy { gap: var(--space-5); }
   .hero__text { gap: var(--space-3); }
   .hero__lead { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); }
-  .partners--below { display: none; }
-  .partners--media { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-  .partners--media .partner { width: auto; gap: var(--space-1); padding: var(--space-1) var(--space-2); color: var(--kw-text-ink); font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
-  .partners--media img { width: auto; height: var(--space-3); }
-  .partners--media .partner + .partner img { height: var(--space-2); }
+  .partners { column-gap: var(--space-3); }
+  .partner__name, .partner__logo { padding-inline: var(--space-2); }
   .hero__copy > .btn { display: none; }
 
   .section__lead { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); }
 
   .stats { gap: var(--space-5); }
   .stats__head { flex-direction: column-reverse; align-items: flex-start; gap: var(--space-2); }
+  /* The block number takes its own line, under the words and clear of the dot. */
+  .live__block { flex-basis: 100%; padding-left: var(--space-4); }
+  .live__block::before { content: none; }
   .stats .section__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
   .stats__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 
@@ -494,18 +523,18 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .footer__bottom { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 }
 
-/* A wider 390 frame zooms the picture: from 480 the focus moves down it, so the badges stay under the chin. */
+/* A wider 390 frame zooms the picture: from 480 the focus moves down it, so the title stays under the chin. */
 @media (min-width: 480px) and (max-width: 1023px) and (min-height: 700px) {
   .hero__panel img, .hero__video { object-position: center 38%; }
 }
 
-/* A screen too low for the 390 frame: a smaller title and tighter copy leave the face clear above the badges.
-   Under 480 wide that is below 640 high, and on 360-374 wide phones below 660; from 480 wide, below 700. */
+/* A screen too low for the 390 frame: a smaller title and tighter copy leave the face clear above them.
+   Under 480 wide that is below 640 high, and on phones under 375 wide below 660; from 480 wide, below 700. */
 @media (max-width: 1023px) and (max-height: 639px),
-  (min-width: 360px) and (max-width: 374px) and (min-height: 640px) and (max-height: 659px),
+  (max-width: 374px) and (min-height: 640px) and (max-height: 659px),
   (min-width: 480px) and (max-width: 1023px) and (max-height: 699px) {
   .hero__frame { padding-bottom: var(--space-4); }
-  .hero__panel img, .hero__video { object-position: center; }
+  .hero__panel img, .hero__video { object-position: center 45%; }
   .hero__copy { gap: var(--space-3); }
   .hero__text { gap: var(--space-2); }
   .hero__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }

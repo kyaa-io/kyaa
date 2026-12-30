@@ -21,6 +21,11 @@ for (const [node, { width, variables }] of Object.entries(figma.frames)) {
   });
 }
 
+test('PC sizes that differ from Figma are exactly the recorded ones', () => {
+  const override = declarations(css.match(/@media \(min-width: 1024px\) \{\s*:root \{([\s\S]*?)\}/)[1]);
+  assert.deepEqual(override, figma.pcOverrides.variables);
+});
+
 test('no design token exists that Figma does not have (component sizes are --kwc-*)', () => {
   const known = new Set(Object.values(figma.frames).flatMap(({ variables }) => Object.keys(variables)));
   const own = /^--(kwc-|z-|kw-track-|kw-weight-)/;

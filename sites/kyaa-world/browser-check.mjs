@@ -51,6 +51,7 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   await context.route('https://sepolia-explorer.giwa.io/**', async (route) => {
     const url = new URL(route.request().url());
     if (route.request().resourceType() === 'document') return route.fulfill({ contentType: 'text/html', body: '<title>explorer</title>' });
+    if (url.searchParams.get('action') === 'eth_block_number') { asked.push('block'); return route.fulfill(json({ result: `0x${(0x2b1b290 + asked.length).toString(16)}` })).catch(() => {}); }
     asked.push(url.pathname === '/api' ? url.searchParams.get('address') : 'history');
     if (url.pathname !== '/api') { counts.push(Date.now()); return route.fulfill(json({ items: [], next_page_params: null })); }
     // The older hub is asked every 30 s only; the two-second loop is the current one.
@@ -73,6 +74,18 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   const total = page.locator('[data-stat="total"]');
   await page.locator('#stats[data-state="live"]').waitFor();
   await page.locator('.stats__tiles').scrollIntoViewIfNeeded();
+
+  // Beside the Live dot: seconds since the figures were confirmed, and the newest GIWA block. Both move on their own.
+  const block = page.locator('#stats-block');
+  await block.filter({ hasText: /^GIWA block [\d,]+$/ }).waitFor();
+  const liveLine = () => page.locator('.live').innerText();
+  const firstLine = [await block.textContent(), await page.locator('#stats-badge-text').textContent()];
+  await page.waitForTimeout(4200);
+  const laterLine = [await block.textContent(), await page.locator('#stats-badge-text').textContent()];
+  assert.notEqual(laterLine[0], firstLine[0]);
+  assert.match(laterLine[1], /^Live · Updated \d+s ago$/);
+  assert.notEqual(laterLine[1], firstLine[1]);
+  console.log(width, 'live line', JSON.stringify(firstLine), '->', JSON.stringify(laterLine), (await liveLine()).replace(/\n/g, ' '));
 
   // Six tiles, each a link; a click opens its explorer page in a new tab.
   const tiles = page.locator('a.stat');
@@ -254,20 +267,24 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   console.log(width, height, 'hero', JSON.stringify(hero));
   assert.ok(hero.contentTop >= hero.top && hero.contentBottom <= hero.bottom);
   if (width < 1024) assert.ok(hero.bottom <= hero.screen, 'the phone hero ends inside the screen');
+  // The badges close the first screen, under the picture.
+  if (height >= 640 && width !== 844) {
+    const badges = await page.locator('.partner').evaluateAll((nodes) => nodes.map((node) => { const r = node.getBoundingClientRect(); return [r.top, r.bottom]; }));
+    assert.ok(badges.every(([top, bottom]) => top >= hero.bottom && bottom + 4 <= hero.screen), `badges inside the first screen ${JSON.stringify(badges)}`);
+  }
   // On phones nothing covers the face: its brow (320 of the 1280 high picture) is in the frame and its chin (597) is
-  // above the badges, or the copy stands beside the picture.
+  // above the copy, or the copy stands beside the picture.
   if (width < 768 || height < 640) {
     const face = await page.evaluate(() => {
       const picture = document.querySelector('.hero__panel--idol img');
       const box = picture.getBoundingClientRect();
       const scale = Math.max(box.width / 720, box.height / 1280);
       const top = box.top + (box.height - 1280 * scale) * parseFloat(getComputedStyle(picture).objectPosition.split(' ')[1]) / 100;
-      const badges = [...document.querySelectorAll('.partners--media .partner')].map((node) => node.getBoundingClientRect());
       const copy = document.querySelector('.hero__text').getBoundingClientRect();
-      return { frameTop: document.querySelector('.hero__frame').getBoundingClientRect().top, brow: Math.round(top + 320 * scale), chin: Math.round(top + 597 * scale), badges: Math.round(badges[0].top), beside: Math.max(copy.right, ...badges.map((r) => r.right)) <= box.left };
+      return { frameTop: document.querySelector('.hero__frame').getBoundingClientRect().top, brow: Math.round(top + 320 * scale), chin: Math.round(top + 597 * scale), text: Math.round(copy.top), beside: copy.right <= box.left };
     });
     console.log(width, height, 'face', JSON.stringify(face));
-    assert.ok(face.brow > face.frameTop && (face.beside || face.chin <= face.badges), 'the copy leaves the face clear');
+    assert.ok(face.brow > face.frameTop && (face.beside || face.chin <= face.text), 'the copy leaves the face clear');
   }
   if (shots) await page.screenshot({ path: `${shots}/hero-${width}x${height}.png` });
 
@@ -275,7 +292,7 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   const taps = await page.evaluate(() => { const button = document.querySelector('.nav .btn'); const box = button.getBoundingClientRect(); return Array.from({ length: 160 }, (_, i) => i / 2).filter((y) => button.contains(document.elementFromPoint(box.x + box.width / 2, y))).length / 2; });
   assert.ok(taps >= 48, `header button tap height ${taps}`);
 
-  // The resting page stays inside the type pairs DESIGN.md 8-2 E2 allows: ten, nine in the 390 frame.
+  // The resting page stays inside the type pairs DESIGN.md 8-2 E2 allows: eleven, nine in the 390 frame.
   const pairs = await page.evaluate(() => {
     const found = new Set();
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -286,7 +303,7 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
     return [...found].sort();
   });
   console.log(width, height, 'type pairs', pairs.length, pairs.join(', '));
-  assert.ok(pairs.length <= (width < 1024 ? 9 : 10));
+  assert.ok(pairs.length <= (width < 1024 ? 9 : 11));
 
   await page.waitForFunction(() => ![...document.querySelectorAll('.stat__visual')].some((node) => node.textContent === '…'));
   // A figure that cannot be read says so.
@@ -329,7 +346,8 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   await page.locator('.layers.is-flowing').waitFor();
   const running = () => page.evaluate(() => document.querySelector('.layers').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
   assert.ok(await running() > 0);
-  assert.equal(await page.evaluate(() => document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).length), 0);
+  // Only the Live dot keeps beating.
+  assert.deepEqual(await page.evaluate(() => document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).map((a) => a.animationName)), ['live-pulse']);
   await page.waitForTimeout(5000);
   assert.equal(await running(), 0);
   console.log(width, height, 'video pauses by tap and keyboard; diagram still after 5 s');
@@ -339,7 +357,7 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
 }
 
 // ---- Face grid: the eyes and chin stay in the picture and no badge or copy covers them. ----
-// Poster only (reduced motion). At 1024 and up the badges sit under the frame, so the title is what has to stay under the chin.
+// Poster only (reduced motion). The badges sit under the frame, so the title is what has to stay under the chin.
 {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
@@ -349,10 +367,10 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   await page.evaluate(() => document.fonts.ready);
   const rows = [];
   const failed = [];
-  const grid = [360, 390, 430, 479, 480, 600, 620, 639, 640, 768, 1023, 1024, 1040, 1041, 1105, 1106, 1139, 1140, 1440]
+  const grid = [359, 360, 390, 430, 479, 480, 600, 620, 639, 640, 768, 1023, 1024, 1040, 1041, 1105, 1106, 1139, 1140, 1280, 1440]
     .flatMap((width) => [450, 560, 640, 699, 700, 844, 1024].map((height) => [width, height]));
-  // Phones between 480 wide and 640 high keep the large title: [title size, badge top] stays as approved.
-  const kept = { '375x667': ['32px', 379], '390x664': ['32px', 376], '414x736': ['32px', 424], '430x640': ['32px', 352] };
+  // Phones 375 and wider from 640 high keep the large title.
+  const kept = ['375x667', '390x664', '414x736', '430x640'];
   for (const [width, height] of [...grid, [375, 667], [390, 664], [414, 736]]) {
     await page.setViewportSize({ width, height });
     const at = await page.evaluate(() => {
@@ -363,21 +381,38 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
       // Rows of the 720x1280 picture: brow 320, top of the eyes 360, chin 597.
       const y = (row) => Math.round(top + row * scale);
       const frame = document.querySelector('.hero__frame').getBoundingClientRect();
-      const badge = document.querySelector('.partners--media .partner').getBoundingClientRect();
       const copy = document.querySelector('.hero__text').getBoundingClientRect();
       return { frameTop: Math.round(frame.top), frameBottom: Math.round(frame.bottom), brow: y(320), eye: y(360), chin: y(597),
-        badge: badge.height ? Math.round(badge.top) : null, text: Math.round(copy.top), beside: copy.right <= box.left,
+        text: Math.round(copy.top), beside: copy.right <= box.left,
         title: getComputedStyle(document.querySelector('.hero__title')).fontSize };
     });
-    const clear = at.beside || at.chin <= (at.badge ?? at.text);
-    rows.push(`${width}x${height} frame ${at.frameTop}-${at.frameBottom} brow ${at.brow} eye ${at.eye} chin ${at.chin} badge ${at.badge ?? 'below'} text ${at.text}${at.beside ? ' beside' : ''}`);
+    const clear = at.beside || at.chin <= at.text;
+    rows.push(`${width}x${height} frame ${at.frameTop}-${at.frameBottom} brow ${at.brow} eye ${at.eye} chin ${at.chin} text ${at.text}${at.beside ? ' beside' : ''}`);
     const size = `${width}x${height}`;
-    if (kept[size]) assert.deepEqual([at.title, at.badge], kept[size], size);
-    // 430x640 had the badge 13px over the chin before this change and was left as it was.
-    if (at.eye < at.frameTop || at.chin > at.frameBottom || (!clear && size !== '430x640')) failed.push(rows.at(-1));
+    if (kept.includes(size)) assert.equal(at.title, '32px', size);
+    if (at.eye < at.frameTop || at.chin > at.frameBottom || !clear) failed.push(rows.at(-1));
   }
   console.log(rows.join('\n'));
   assert.deepEqual(failed, [], 'eyes and chin stay clear');
+  await context.close();
+}
+
+// Stats on PC: with the screen's top under the header, nothing of the ecosystem shows.
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await context.route('**/api/live-dashboard', (route) => route.fulfill(json(dashboard)));
+  await context.route('https://sepolia-explorer.giwa.io/**', (route) => route.fulfill(json(route.request().url().includes('/api?') ? { result: [] } : { items: [], next_page_params: null })));
+  await page.goto(base, { waitUntil: 'load' });
+  for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    const next = await page.evaluate(() => {
+      scrollTo(0, document.querySelector('.stats-screen').getBoundingClientRect().top + scrollY - document.querySelector('.nav').offsetHeight);
+      return document.querySelector('#ecosystem').getBoundingClientRect().top - innerHeight;
+    });
+    assert.ok(next >= 0, `${width}x${height}: the ecosystem shows ${-next}px under the stats`);
+  }
+  console.log('stats screen: the ecosystem starts below it');
   await context.close();
 }
 

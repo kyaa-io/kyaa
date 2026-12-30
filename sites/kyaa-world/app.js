@@ -1,4 +1,4 @@
-import { STAT_KEYS, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, MONTHLY_STATS_PATH, FALLBACK_HUB_ADDRESS, LEGACY_HUB_ADDRESS, WATCH_MS, liveTotal, loadNewRecords } from './lib.mjs';
+import { STAT_KEYS, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, MONTHLY_STATS_PATH, FALLBACK_HUB_ADDRESS, LEGACY_HUB_ADDRESS, WATCH_MS, liveTotal, loadNewRecords, LATEST_BLOCK_URL, parseBlockNumber } from './lib.mjs';
 
 const POLL_MS = 30000;
 const ACTIVITY_MS = 300000;
@@ -89,6 +89,38 @@ function roll(el) {
 function markStale() {
   stats.dataset.state = 'stale';
   badgeText.textContent = `Updated ${formatStamp(newest.asOf).monthDay}`;
+  blockEl.hidden = true;
+}
+
+// Seconds since the figures were last confirmed with kyaa.io, counted up while the badge says Live.
+let checkedAt = 0;
+function tick() {
+  if (stats.dataset.state === 'live') badgeText.textContent = `Live · Updated ${Math.round((Date.now() - checkedAt) / 1000)}s ago`;
+}
+
+// The newest GIWA block, asked for only while the stats are on screen. An unanswered request takes the number away
+// rather than leaving an old one to pass for the newest.
+const blockEl = document.getElementById('stats-block');
+let onScreen = false;
+let blockVisit = null;
+new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; }).observe(stats);
+
+async function watchBlock() {
+  const { signal } = visit;
+  if (signal.aborted || blockVisit === visit) return;
+  blockVisit = visit;
+  while (!signal.aborted) {
+    if (onScreen && stats.dataset.state === 'live') {
+      let block = null;
+      try {
+        block = parseBlockNumber(await explorerJson(signal, 8000)(LATEST_BLOCK_URL));
+      } catch { /* Explorer unreachable, or the tab was hidden. */ }
+      if (signal.aborted) return;
+      blockEl.hidden = block === null || stats.dataset.state !== 'live';
+      if (block !== null) blockEl.textContent = `GIWA block ${formatCount(block)}`;
+    }
+    await new Promise((done) => setTimeout(done, WATCH_MS));
+  }
 }
 
 // Transactions seen on the explorer, by hash: those newer than the published figures are added to the total.
@@ -209,7 +241,8 @@ async function refresh() {
   newest = snapshot;
   paint(snapshot);
   stats.dataset.state = 'live';
-  badgeText.textContent = 'Live';
+  checkedAt = Date.now();
+  tick();
   startWatch();
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch { /* private mode: keep going */ }
 }
@@ -227,6 +260,7 @@ document.addEventListener('visibilitychange', () => {
     visit = new AbortController();
     refresh();
     startWatch();
+    watchBlock();
     recount();
     refreshMonthly();
   }
@@ -235,6 +269,8 @@ document.addEventListener('visibilitychange', () => {
 Promise.allSettled([refresh(), refreshActivity()]).then(() => setTimeout(announceChanges, 1000));
 schedule();
 setInterval(refreshActivity, ACTIVITY_MS);
+setInterval(tick, 1000);
+watchBlock();
 
 // ---- Monthly wallets --------------------------------------------------------------------
 // Counted on the server every hour (stats-job/). The page only reads that file.

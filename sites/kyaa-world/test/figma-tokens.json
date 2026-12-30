@@ -4,6 +4,10 @@
   "read": "2026-12-29 get_variable_defs",
   "note": "Figma variables bound in each R7 frame, named by code syntax. Update only from Figma."
  },
+ "pcOverrides": {
+  "reason": "CEO feedback 2026-12-30: PC about 20% smaller than Figma (DESIGN.md 8-2 E9). Figma frames are not updated.",
+  "variables": {"--kw-display-size": "58px", "--kw-display-leading": "64px", "--kw-title-size": "38px", "--kw-title-leading": "46px", "--kw-number-size": "40px", "--kw-number-leading": "40px", "--kw-panel-pad": "28px", "--kwc-tile-height": "140px"}
+ },
  "frames": {
   "93:441": {
    "width": 1440,

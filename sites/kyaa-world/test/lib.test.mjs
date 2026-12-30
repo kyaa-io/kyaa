@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, countMonthlyWallets, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, FALLBACK_HUB_ADDRESS, LEGACY_HUB_ADDRESS, hubLogsUrl, loadNewRecords, LOG_LIMIT, liveTotal, TILE_LINKS } from '../lib.mjs';
+import { CAMPAIGN, changedDigits, decorateOutboundUrl, formatCount, formatStamp, isNewerOrSameSnapshot, isTrackedOutboundUrl, countMonthlyWallets, loadActivity, outboundClickPayload, parseLiveDashboard, parseMonthlyStats, FALLBACK_HUB_ADDRESS, LEGACY_HUB_ADDRESS, hubLogsUrl, loadNewRecords, LOG_LIMIT, liveTotal, TILE_LINKS, parseBlockNumber } from '../lib.mjs';
 
 const live = {
   onchain: {
@@ -272,4 +272,9 @@ test('the total adds only the native transactions written after the last block t
   assert.equal(liveTotal(snapshot, records), 101);
   assert.equal(liveTotal({ values: { total: 100 }, blockTimestamp: null }, records), 100);
   assert.match(hubLogsUrl('0xabc', 7), /module=logs&action=getLogs&address=0xabc&fromBlock=7&toBlock=latest$/);
+});
+
+test('the newest block is read as a number, and anything else is no block', () => {
+  assert.equal(parseBlockNumber({ result: '0x2b2b2bf' }), 45265599);
+  for (const body of [null, {}, { result: null }, { result: 'pending' }, { message: 'Too many requests', result: null }]) assert.equal(parseBlockNumber(body), null);
 });

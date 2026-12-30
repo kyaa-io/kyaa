@@ -23,6 +23,8 @@ const WHOLE_RULE = {
 const ONE_DECLARATION = {
   'N27|border-radius: var(--kw-radius-panel)': 'Figma variable radius/panel',
   'N27|border-radius: var(--kw-radius-hero)': 'Figma variable radius/hero',
+  'D5|box-shadow: var(--space-1) var(--space-1) 0 var(--kw-border-ink)': 'the hard shadow of the two partner badges (DESIGN.md 8-2 E9)',
+  'N26|box-shadow: var(--space-1) var(--space-1) 0 var(--kw-border-ink)': 'the same badge shadow',
   'N36|.panels__strip': 'the swipeable service panels of the 390 frame',
   'N36|.card__photo--strip': 'the three event photos of the R7 card',
 };
