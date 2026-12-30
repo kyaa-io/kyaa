@@ -338,8 +338,8 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   await context.close();
 }
 
-// ---- Face grid: the eyes and chin stay in the picture and, under 1024, no badge or copy covers them. ----
-// Poster only (reduced motion). At 1024 and up the badges sit under the frame, so only the frame edges are checked.
+// ---- Face grid: the eyes and chin stay in the picture and no badge or copy covers them. ----
+// Poster only (reduced motion). At 1024 and up the badges sit under the frame, so the title is what has to stay under the chin.
 {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
@@ -349,7 +349,7 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   await page.evaluate(() => document.fonts.ready);
   const rows = [];
   const failed = [];
-  const grid = [360, 390, 430, 479, 480, 600, 620, 639, 640, 768, 1023, 1024, 1440]
+  const grid = [360, 390, 430, 479, 480, 600, 620, 639, 640, 768, 1023, 1024, 1040, 1041, 1105, 1106, 1139, 1140, 1440]
     .flatMap((width) => [450, 560, 640, 699, 700, 844, 1024].map((height) => [width, height]));
   // Phones between 480 wide and 640 high keep the large title: [title size, badge top] stays as approved.
   const kept = { '375x667': ['32px', 379], '390x664': ['32px', 376], '414x736': ['32px', 424], '430x640': ['32px', 352] };
@@ -369,7 +369,7 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
         badge: badge.height ? Math.round(badge.top) : null, text: Math.round(copy.top), beside: copy.right <= box.left,
         title: getComputedStyle(document.querySelector('.hero__title')).fontSize };
     });
-    const clear = width >= 1024 || at.beside || at.chin <= at.badge;
+    const clear = at.beside || at.chin <= (at.badge ?? at.text);
     rows.push(`${width}x${height} frame ${at.frameTop}-${at.frameBottom} brow ${at.brow} eye ${at.eye} chin ${at.chin} badge ${at.badge ?? 'below'} text ${at.text}${at.beside ? ' beside' : ''}`);
     const size = `${width}x${height}`;
     if (kept[size]) assert.deepEqual([at.title, at.badge], kept[size], size);

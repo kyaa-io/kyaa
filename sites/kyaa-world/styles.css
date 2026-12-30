@@ -399,6 +399,12 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .stats__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* A landscape tablet: the 72px title wraps to three or four lines and reaches up over the face, so it takes the section title size.
+   It fits two lines from 1106 of layout width; the bound leaves room for a scrollbar. */
+@media (min-width: 1024px) and (max-width: 1139px) {
+  .hero__title { font-size: var(--kw-title-size); line-height: var(--kw-title-leading); letter-spacing: var(--kw-track-title); }
+}
+
 /* 390 frame */
 @media (max-width: 1023px) {
   .br-m { display: inline; }
