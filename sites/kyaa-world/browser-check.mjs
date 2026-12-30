@@ -1,0 +1,466 @@
+// Browser checks for the stats tiles and the English-only page, at 1440 and 390.
+// Usage: node dev-server.mjs 4181 & node browser-check.mjs http://127.0.0.1:4181 [video-dir]
+// Both widths run side by side. Every answer from kyaa.io and the explorer is a fixture, so the record that rolls the number is made up.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { FALLBACK_HUB_ADDRESS, TILE_LINKS } from './lib.mjs';
+
+const [base = 'http://127.0.0.1:4181', videoDir] = process.argv.slice(2);
+const now = Date.now();
+const dashboard = { onchain: { state: 'available', asOf: new Date(now).toISOString(), blockTimestamp: new Date(now - 60000).toISOString(),
+  proof: { blockNumber: '45200000', hubAddress: '0xbd9991A26D0A0Bf744ECdB8Ad4F59f60a9132956' },
+  metrics: { lifecycleTransactions: 27414, uniqueActiveWallets: 7413, passportCredentials: 750 } } };
+// One recorded transaction: its event, as the explorer lists it (the ninth word, the origin, is 0 for a native record).
+const record = (hash, topic = '0x751652e30d86f3fe81465f3ce8c78a239c78668ed67194a53ec733e2a4227961') => ({ transactionHash: hash, blockNumber: '0x2b1b281', timeStamp: `0x${Math.floor(now / 1000).toString(16)}`, topics: [topic, '0xid'], data: `0x${'0'.repeat(64 * 10)}` });
+// Where each tile goes, in page order (without the utm values the outbound contract appends).
+const TILES = ['total', 'daily', 'wallets', 'weekly', 'monthly', 'passports'].map((key) => TILE_LINKS[key]);
+const UTM = '&utm_source=kyaa&utm_medium=referral&utm_campaign=kyaa-world&utm_content=content.external';
+const json = (body, status = 200) => ({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+// 'linked' is a transaction that recorded nothing: only another event of the hub.
+const RECORDS = { linked: [record('0xdead', '0x2e7c0cc6dae89c0bfb9a705c6b2e746775b8e3d16e890e8c593597942706fd35')], record: [record('0xfeed')], second: [record('0xfeed'), record('0xbeef')] };
+// An invalidation whose first record the explorer cannot find, one block with more events than an answer holds, and one
+// record in the block after it.
+const FULL_BLOCK = 0x2b1b282;
+const at = (hash, block, seconds) => ({ ...record(hash), blockNumber: `0x${block.toString(16)}`, timeStamp: `0x${(Math.floor(now / 1000) + seconds).toString(16)}` });
+RECORDS.full = [at('0xended', FULL_BLOCK - 1, 0), ...Array.from({ length: 1000 }, (_, i) => at(`0xf${i}`, FULL_BLOCK, 1)), at('0xafter', FULL_BLOCK + 1, 2)];
+RECORDS.full[0].topics = ['0x715b27f1fb39ae4614943b2f07a7d16613eda73380af3c03f4c93164877848c6', '0xlost'];
+const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
+
+const browser = await chromium.launch();
+await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
+  const context = await browser.newContext({ viewport: { width, height }, ...(videoDir && width === 390 ? { recordVideo: { dir: videoDir, size: { width, height } } } : {}) });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  let answer = 'empty';
+  let delay = 0;
+  let legacyDelay = 0;
+  let dashboardDelay = 0;
+  let figures = dashboard;
+  const asked = []; // every request the numbers cause, whoever answers it
+  const watched = [];
+  const counts = []; // full history walks behind the daily and weekly tiles
+  const open = { now: 0, most: 0 };
+  await context.route('**/api/live-dashboard', async (route) => {
+    asked.push('dashboard');
+    const answered = figures;
+    if (dashboardDelay) await new Promise((done) => setTimeout(done, dashboardDelay));
+    return route.fulfill(json(answered)).catch(() => {});
+  });
+  await context.route('**/live/stats-monthly.json', (route) => { asked.push('monthly'); return route.fulfill(json({ monthlyActiveWallets: 4064, aggregatedAt: new Date().toISOString() })); });
+  await context.route('https://sepolia-explorer.giwa.io/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (route.request().resourceType() === 'document') return route.fulfill({ contentType: 'text/html', body: '<title>explorer</title>' });
+    if (url.searchParams.get('action') === 'eth_block_number') { asked.push('block'); return route.fulfill(json({ result: `0x${(0x2b1b290 + asked.length).toString(16)}` })).catch(() => {}); }
+    asked.push(url.pathname === '/api' ? url.searchParams.get('address') : 'history');
+    if (url.pathname !== '/api') { counts.push(Date.now()); return route.fulfill(json({ items: [], next_page_params: null })); }
+    // The older hub is asked every 30 s only; the two-second loop is the current one.
+    const current = url.searchParams.get('address')?.toLowerCase() === FALLBACK_HUB_ADDRESS.toLowerCase();
+    if (current) watched.push(Date.now());
+    if (answer === 'fail') return route.fulfill(json({ message: 'Too many requests', result: null }, 429));
+    const events = current && answer !== 'empty' && !url.searchParams.has('topic1') ? RECORDS[answer] : [];
+    const result = answer === 'full' ? events.filter((event) => Number(event.blockNumber) >= Number(url.searchParams.get('fromBlock'))).slice(0, 1000) : events;
+    const wait = current ? delay : legacyDelay;
+    if (wait) await new Promise((done) => setTimeout(done, wait));
+    // A request the page gave up on can no longer be answered.
+    return route.fulfill(json({ result })).catch(() => {});
+  });
+
+  const isWatch = (request) => request.url().includes('action=getLogs') && request.url().toLowerCase().includes('0xbd9991a26d');
+  page.on('request', (request) => { if (isWatch(request)) { open.now += 1; open.most = Math.max(open.most, open.now); } });
+  for (const end of ['requestfinished', 'requestfailed']) page.on(end, (request) => { if (isWatch(request)) open.now -= 1; });
+
+  await page.goto(base, { waitUntil: 'load' });
+  const total = page.locator('[data-stat="total"]');
+  await page.locator('#stats[data-state="live"]').waitFor();
+  await page.locator('.stats__tiles').scrollIntoViewIfNeeded();
+
+  // Beside the Live dot: seconds since the figures were confirmed, and the newest GIWA block. Both move on their own.
+  const block = page.locator('#stats-block');
+  await block.filter({ hasText: /^GIWA block [\d,]+$/ }).waitFor();
+  const liveLine = () => page.locator('.live').innerText();
+  const firstLine = [await block.textContent(), await page.locator('#stats-badge-text').textContent()];
+  await page.waitForTimeout(4200);
+  const laterLine = [await block.textContent(), await page.locator('#stats-badge-text').textContent()];
+  assert.notEqual(laterLine[0], firstLine[0]);
+  assert.match(laterLine[1], /^Live · Updated \d+s ago$/);
+  assert.notEqual(laterLine[1], firstLine[1]);
+  console.log(width, 'live line', JSON.stringify(firstLine), '->', JSON.stringify(laterLine), (await liveLine()).replace(/\n/g, ' '));
+
+  // Six tiles, each a link; a click opens its explorer page in a new tab.
+  const tiles = page.locator('a.stat');
+  assert.equal(await tiles.count(), 6);
+  for (let i = 0; i < 6; i += 1) {
+    const [popup] = await Promise.all([context.waitForEvent('page'), tiles.nth(i).click()]);
+    await popup.waitForLoadState();
+    assert.equal(popup.url(), TILES[i] + UTM);
+    console.log(width, 'tile', await tiles.nth(i).locator('.stat__label').textContent(), '->', popup.url());
+    await popup.close();
+  }
+  const boxes = await tiles.evaluateAll((nodes) => nodes.map((node) => { const r = node.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height), Math.round(r.width)]; }));
+  console.log(width, 'tile top/height/width', JSON.stringify(boxes));
+  for (const [top, tall] of boxes) assert.equal(tall, boxes.find(([other]) => other === top)[1]);
+
+  // Hover and keyboard focus show the Figma state (ink border and arrow) without moving anything.
+  const look = () => tiles.first().evaluate((node) => ({ border: getComputedStyle(node).borderTopColor, arrow: getComputedStyle(node, '::after').content, cursor: getComputedStyle(node).cursor, height: node.offsetHeight }));
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => document.activeElement?.blur());
+  const rest = await look();
+  await tiles.first().hover();
+  console.log(width, 'rest', JSON.stringify(rest), 'hover', JSON.stringify(await look()));
+  await page.mouse.move(0, 0);
+
+  // Every two seconds, nothing while hidden, and a failing explorer keeps the number.
+  watched.length = 0;
+  await page.waitForTimeout(10000);
+  const gaps = watched.slice(1).map((time, i) => time - watched[i]);
+  console.log(width, 'requests in 10 s', watched.length, 'gaps ms', gaps.join(','));
+  assert.ok(watched.length >= 5 && watched.length <= 6);
+  assert.ok(gaps.every((gap) => gap >= 1000 && gap <= 2000), 'one to two seconds apart');
+  const setVisibility = (state) => page.evaluate((value) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value }); document.dispatchEvent(new Event('visibilitychange')); }, state);
+  // Hidden while the dashboard answer is out: nothing at all is asked for, and the late answer is not shown.
+  const values = () => page.locator('.stat__visual').allTextContents();
+  const shownBefore = await values();
+  dashboardDelay = 2000;
+  figures = structuredClone(dashboard);
+  Object.assign(figures.onchain, { asOf: new Date(Date.now() + 60000).toISOString() });
+  figures.onchain.metrics = { lifecycleTransactions: 99999, uniqueActiveWallets: 88888, passportCredentials: 7777 };
+  await Promise.all([page.waitForRequest('**/api/live-dashboard'), setVisibility('hidden').then(() => setVisibility('visible'))]);
+  figures = dashboard;
+  await setVisibility('hidden');
+  await page.waitForTimeout(500);
+  asked.length = 0;
+  await page.waitForTimeout(6000);
+  console.log(width, 'requests of any kind in 6 s while hidden', asked.length, 'late dashboard answer shown', (await values()).join() !== shownBefore.join());
+  assert.deepEqual(asked, []);
+  assert.deepEqual(await values(), shownBefore);
+  dashboardDelay = 0;
+  watched.length = 0;
+  await setVisibility('visible');
+  await page.waitForTimeout(500);
+  assert.ok(watched.length >= 1);
+
+  // The old hub never answers in time: the current one is still asked every two seconds.
+  legacyDelay = 9000;
+  await setVisibility('hidden');
+  await setVisibility('visible');
+  await page.waitForTimeout(300);
+  watched.length = 0;
+  await page.waitForTimeout(9500);
+  const besideSlow = watched.slice(1).map((time, i) => time - watched[i]);
+  console.log(width, 'gaps ms while the old hub hangs', besideSlow.join(','));
+  assert.ok(besideSlow.length >= 4 && besideSlow.every((gap) => gap >= 1000 && gap <= 2000));
+  legacyDelay = 0;
+
+  // A slow answer, then hide and show while it is still out: never two requests at once.
+  delay = 5000;
+  await page.waitForRequest(isWatch);
+  open.most = open.now;
+  for (let i = 0; i < 3; i += 1) {
+    await setVisibility('hidden');
+    await setVisibility('visible');
+    await page.waitForTimeout(700);
+  }
+  await page.waitForTimeout(6000);
+  console.log(width, 'slow answers with hide/show: most requests at once', open.most);
+  assert.equal(open.most, 1);
+  delay = 0;
+  await page.waitForTimeout(5500);
+
+  answer = 'fail';
+  const all = () => page.locator('.stat__visual').allTextContents();
+  const before = await all();
+  await page.waitForTimeout(4500);
+  assert.deepEqual(await all(), before);
+  console.log(width, 'failing explorer keeps', before.join(' / '));
+
+  answer = 'linked';
+  await page.waitForTimeout(4000);
+  assert.equal(await total.textContent(), '27,414', 'a transaction without a record event is not counted');
+  console.log(width, 'a transaction that recorded nothing: still 27,414');
+
+  answer = 'record';
+  await page.locator('[data-stat="total"] .roll').first().waitFor({ state: 'attached', timeout: 5000 });
+  await page.waitForTimeout(2500);
+  assert.equal(await total.textContent(), '27,415');
+  await page.waitForTimeout(4500);
+  assert.equal(await total.textContent(), '27,415', 'the same record is counted once');
+  console.log(width, 'one new record: 27,414 -> 27,415');
+
+  // At most one full count a minute. The first record has its count; a second one inside the same minute must still
+  // reach the daily and weekly tiles, one minute after that count.
+  if (width === 1440) {
+    while (counts.length < 2) await page.waitForTimeout(500);
+    const done = counts.length;
+    answer = 'second';
+    await page.waitForTimeout(Math.max(0, counts.at(-1) + 64000 - Date.now()));
+    assert.equal(await total.textContent(), '27,416');
+    console.log(width, 'full counts at seconds after load', counts.map((time) => Math.round((time - counts[0]) / 1000)).join(','));
+    assert.equal(counts.length, done + 1);
+    assert.ok(counts.every((time, k) => k === 0 || time - counts[k - 1] >= 59000));
+  }
+
+  // One block fills an answer: the total waits for figures that cover it, then counts the records after it again.
+  answer = 'full';
+  const beforeFull = await total.textContent();
+  await page.waitForTimeout(4500);
+  assert.equal(await total.textContent(), beforeFull);
+  figures = { onchain: { ...dashboard.onchain, asOf: new Date().toISOString(), blockTimestamp: new Date((Math.floor(now / 1000) + 1) * 1000).toISOString(),
+    metrics: { ...dashboard.onchain.metrics, lifecycleTransactions: 28500 } } };
+  await setVisibility('hidden');
+  await setVisibility('visible');
+  await page.waitForTimeout(4500);
+  assert.equal(await total.textContent(), '28,501');
+  console.log(width, `an invalidation without its record, then a block of 1,000 events: ${beforeFull} until the figures cover it, then 28,500 + 1`);
+
+  // English only, also with every panel open; each open ecosystem section against one screen.
+  for (const service of await page.locator('.service').all()) {
+    await service.click();
+    assert.doesNotMatch(await page.evaluate(() => document.body.innerText), HANGUL);
+    const name = await service.locator('.service__name').textContent();
+    console.log(width, 'open', name, 'ecosystem height', await page.locator('#ecosystem').evaluate((node) => Math.round(node.getBoundingClientRect().height)));
+    await service.click();
+  }
+  assert.doesNotMatch(await page.content(), HANGUL);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'no sideways scroll');
+  assert.deepEqual(errors, []);
+  await context.close();
+}));
+
+// ---- Layout and motion states: short, tablet and wide screens. ---------------------------
+// Data and pictures arrive late, one figure cannot be read, the service rows get much longer text.
+const shots = process.env.SHOTS; // optional folder for the captures of these states
+for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [768, 1024], [844, 390], [1440, 900], [480, 699], [600, 450], [639, 450]]) {
+  const context = await browser.newContext({ viewport: { width, height } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  let release;
+  const held = new Promise((done) => { release = done; });
+  await context.route('**/api/live-dashboard', async (route) => { await held; return route.fulfill(json(dashboard)); });
+  await context.route('**/live/stats-monthly.json', (route) => route.fulfill(json({}, 404)));
+  await context.route('https://sepolia-explorer.giwa.io/**', async (route) => { await held; return route.fulfill(json(route.request().url().includes('/api?') ? { result: [] } : { items: [], next_page_params: null })); });
+  await context.route(/\.(webp|webm|mp4)$/, async (route) => { await held; return route.continue().catch(() => {}); });
+
+  // While pictures and data are still out, every section already holds its place.
+  const places = () => page.evaluate(() => ['.hero__frame', '#stats', '#ecosystem', '#creators', '#community', '.footer']
+    .map((selector) => { const r = document.querySelector(selector).getBoundingClientRect(); return `${selector} ${Math.round(r.top + scrollY)}+${Math.round(r.height)}`; }));
+  await page.goto(base, { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => document.fonts.ready);
+  const loading = await places();
+  if (shots) await page.screenshot({ path: `${shots}/loading-${width}x${height}.png` });
+  release();
+  await page.waitForLoadState('load');
+  await page.locator('#stats[data-state="live"]').waitFor();
+  await page.locator('[data-stat="monthly"][data-missing]').waitFor();
+  const loaded = await places();
+  console.log(width, height, 'places while loading', loading.join(' | '));
+  assert.deepEqual(loaded, loading);
+
+  // The whole first screen fits, and nothing in it is cut.
+  const hero = await page.evaluate(() => {
+    const frame = document.querySelector('.hero__frame');
+    const box = frame.getBoundingClientRect();
+    const inside = [...frame.querySelectorAll('.hero__copy *')].map((node) => node.getBoundingClientRect()).filter((r) => r.height);
+    return { top: Math.round(box.top), bottom: Math.round(box.bottom), screen: innerHeight, contentTop: Math.round(Math.min(...inside.map((r) => r.top))), contentBottom: Math.round(Math.max(...inside.map((r) => r.bottom))) };
+  });
+  console.log(width, height, 'hero', JSON.stringify(hero));
+  assert.ok(hero.contentTop >= hero.top && hero.contentBottom <= hero.bottom);
+  if (width < 1024) assert.ok(hero.bottom <= hero.screen, 'the phone hero ends inside the screen');
+  // The badges close the first screen, under the picture.
+  if (height >= 640 && width !== 844) {
+    const badges = await page.locator('.partner').evaluateAll((nodes) => nodes.map((node) => { const r = node.getBoundingClientRect(); return [r.top, r.bottom]; }));
+    assert.ok(badges.every(([top, bottom]) => top >= hero.bottom && bottom + 4 <= hero.screen), `badges inside the first screen ${JSON.stringify(badges)}`);
+  }
+  // On phones nothing covers the face: its brow (320 of the 1280 high picture) is in the frame and its chin (597) is
+  // above the copy, or the copy stands beside the picture.
+  if (width < 768 || height < 640) {
+    const face = await page.evaluate(() => {
+      const picture = document.querySelector('.hero__panel--idol img');
+      const box = picture.getBoundingClientRect();
+      const scale = Math.max(box.width / 720, box.height / 1280);
+      const top = box.top + (box.height - 1280 * scale) * parseFloat(getComputedStyle(picture).objectPosition.split(' ')[1]) / 100;
+      const copy = document.querySelector('.hero__text').getBoundingClientRect();
+      return { frameTop: document.querySelector('.hero__frame').getBoundingClientRect().top, brow: Math.round(top + 320 * scale), chin: Math.round(top + 597 * scale), text: Math.round(copy.top), beside: copy.right <= box.left };
+    });
+    console.log(width, height, 'face', JSON.stringify(face));
+    assert.ok(face.brow > face.frameTop && (face.beside || face.chin <= face.text), 'the copy leaves the face clear');
+  }
+  if (shots) await page.screenshot({ path: `${shots}/hero-${width}x${height}.png` });
+
+  // The header button is tapped over 48px of height.
+  const taps = await page.evaluate(() => { const button = document.querySelector('.nav .btn'); const box = button.getBoundingClientRect(); return Array.from({ length: 160 }, (_, i) => i / 2).filter((y) => button.contains(document.elementFromPoint(box.x + box.width / 2, y))).length / 2; });
+  assert.ok(taps >= 48, `header button tap height ${taps}`);
+
+  // The resting page stays inside the type pairs DESIGN.md 8-2 E2 allows: eleven, nine in the 390 frame.
+  const pairs = await page.evaluate(() => {
+    const found = new Set();
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const node = walk.currentNode.parentElement;
+      if (walk.currentNode.textContent.trim() && node.checkVisibility({ opacityProperty: true }) && !node.closest('.sr-only, .skip-link')) found.add(`${getComputedStyle(node).fontSize} ${getComputedStyle(node).fontWeight}`);
+    }
+    return [...found].sort();
+  });
+  console.log(width, height, 'type pairs', pairs.length, pairs.join(', '));
+  assert.ok(pairs.length <= (width < 1024 ? 9 : 11));
+
+  await page.waitForFunction(() => ![...document.querySelectorAll('.stat__visual')].some((node) => node.textContent === '…'));
+  // A figure that cannot be read says so.
+  assert.equal(await page.locator('[data-stat="monthly"]').textContent(), 'Not available');
+  if (shots) await page.locator('.stats').screenshot({ path: `${shots}/stats-missing-${width}x${height}.png` });
+
+  // The footer logo link is at least 44px tall.
+  const logo = await page.locator('.company__logo').boundingBox();
+  assert.ok(logo.width >= 44 && logo.height >= 44);
+
+  // Long service text wraps inside its row or card: nothing is cut and the page does not scroll sideways.
+  await page.locator('.service__name').evaluateAll((nodes) => nodes.forEach((node) => { node.textContent = 'Collectibles Marketplace'; }));
+  await page.locator('.service__line').evaluateAll((nodes) => nodes.forEach((node) => { node.textContent = 'Fandom commerce, experiences, memberships and verified digital ownership for every creator'; }));
+  const cut = await page.locator('.service').evaluateAll((nodes) => nodes.filter((node) => {
+    const box = node.getBoundingClientRect();
+    return [...node.querySelectorAll('.service__name, .service__line')].some((text) => { const r = text.getBoundingClientRect(); return r.left < box.left || r.right > box.right + 0.5 || r.bottom > box.bottom + 0.5 || text.scrollWidth > text.clientWidth + 1; });
+  }).length);
+  assert.equal(cut, 0);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'no sideways scroll');
+  if (shots) await page.locator('#ecosystem').screenshot({ path: `${shots}/services-long-${width}x${height}.png` });
+  console.log(width, height, 'long service text: rows cut', cut);
+
+  // The hero video pauses on a tap and from the keyboard, and there is no visible button.
+  const playing = () => page.locator('.hero__video').evaluateAll((nodes) => nodes.filter((node) => !node.paused).length);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForFunction(() => [...document.querySelectorAll('.hero__video')].some((node) => !node.paused));
+  assert.equal(await page.locator('.hero__pause').evaluate((node) => getComputedStyle(node).opacity), '0');
+  await page.locator('.hero__frame').click({ position: { x: 40, y: 40 } });
+  assert.equal(await playing(), 0);
+  await page.locator('.hero__pause').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => [...document.querySelectorAll('.hero__video')].some((node) => !node.paused));
+  await page.keyboard.press('Space');
+  assert.equal(await playing(), 0);
+  assert.equal(await page.locator('.hero__pause').textContent(), 'Play video');
+  if (shots && width === 390 && height === 844) await page.screenshot({ path: `${shots}/pause-focus-${width}.png` });
+
+  // The diagram moves when it comes into view and is still within five seconds; nothing on the page loops for ever.
+  await page.locator('.layers').scrollIntoViewIfNeeded();
+  await page.locator('.layers.is-flowing').waitFor();
+  const running = () => page.evaluate(() => document.querySelector('.layers').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
+  assert.ok(await running() > 0);
+  // Only the Live dot keeps beating.
+  assert.deepEqual(await page.evaluate(() => document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).map((a) => a.animationName)), ['live-pulse']);
+  await page.waitForTimeout(5000);
+  assert.equal(await running(), 0);
+  console.log(width, height, 'video pauses by tap and keyboard; diagram still after 5 s');
+
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+
+// ---- Face grid: the eyes and chin stay in the picture and no badge or copy covers them. ----
+// Poster only (reduced motion). The badges sit under the frame, so the title is what has to stay under the chin.
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await context.route('**/api/live-dashboard', (route) => route.fulfill(json(dashboard)));
+  await context.route('https://sepolia-explorer.giwa.io/**', (route) => route.fulfill(json(route.request().url().includes('/api?') ? { result: [] } : { items: [], next_page_params: null })));
+  await page.goto(base, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  const rows = [];
+  const failed = [];
+  const grid = [359, 360, 390, 430, 479, 480, 600, 620, 639, 640, 768, 1023, 1024, 1040, 1041, 1105, 1106, 1139, 1140, 1280, 1440]
+    .flatMap((width) => [450, 560, 640, 699, 700, 844, 1024].map((height) => [width, height]));
+  // Phones 375 and wider from 640 high keep the large title.
+  const kept = ['375x667', '390x664', '414x736', '430x640'];
+  for (const [width, height] of [...grid, [375, 667], [390, 664], [414, 736]]) {
+    await page.setViewportSize({ width, height });
+    const at = await page.evaluate(() => {
+      const picture = document.querySelector('.hero__panel--idol img');
+      const box = picture.getBoundingClientRect();
+      const scale = Math.max(box.width / 720, box.height / 1280);
+      const top = box.top + (box.height - 1280 * scale) * parseFloat(getComputedStyle(picture).objectPosition.split(' ')[1]) / 100;
+      // Rows of the 720x1280 picture: brow 320, top of the eyes 360, chin 597.
+      const y = (row) => Math.round(top + row * scale);
+      const frame = document.querySelector('.hero__frame').getBoundingClientRect();
+      const copy = document.querySelector('.hero__text').getBoundingClientRect();
+      return { frameTop: Math.round(frame.top), frameBottom: Math.round(frame.bottom), brow: y(320), eye: y(360), chin: y(597),
+        text: Math.round(copy.top), beside: copy.right <= box.left,
+        title: getComputedStyle(document.querySelector('.hero__title')).fontSize };
+    });
+    const clear = at.beside || at.chin <= at.text;
+    rows.push(`${width}x${height} frame ${at.frameTop}-${at.frameBottom} brow ${at.brow} eye ${at.eye} chin ${at.chin} text ${at.text}${at.beside ? ' beside' : ''}`);
+    const size = `${width}x${height}`;
+    if (kept.includes(size)) assert.equal(at.title, '32px', size);
+    if (at.eye < at.frameTop || at.chin > at.frameBottom || !clear) failed.push(rows.at(-1));
+  }
+  console.log(rows.join('\n'));
+  assert.deepEqual(failed, [], 'eyes and chin stay clear');
+  await context.close();
+}
+
+// Stats on PC: with the screen's top under the header, nothing of the ecosystem shows.
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await context.route('**/api/live-dashboard', (route) => route.fulfill(json(dashboard)));
+  await context.route('https://sepolia-explorer.giwa.io/**', (route) => route.fulfill(json(route.request().url().includes('/api?') ? { result: [] } : { items: [], next_page_params: null })));
+  await page.goto(base, { waitUntil: 'load' });
+  for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    const next = await page.evaluate(() => {
+      scrollTo(0, document.querySelector('.stats-screen').getBoundingClientRect().top + scrollY - document.querySelector('.nav').offsetHeight);
+      return document.querySelector('#ecosystem').getBoundingClientRect().top - innerHeight;
+    });
+    assert.ok(next >= 0, `${width}x${height}: the ecosystem shows ${-next}px under the stats`);
+  }
+  console.log('stats screen: the ecosystem starts below it');
+  await context.close();
+}
+
+// Autoplay refused until the visitor presses something: the button says so, and the first press or Enter plays.
+for (const press of ['tap', 'Enter']) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await context.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function refuse() {
+      if (navigator.userActivation.hasBeenActive) return play.call(this);
+      window.refused = true;
+      return Promise.reject(new DOMException('play() needs a user gesture', 'NotAllowedError'));
+    };
+  });
+  const page = await context.newPage();
+  await page.goto(base, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.refused);
+  const button = page.locator('.hero__pause');
+  const isPaused = () => page.locator('[data-clip="idol"]').evaluate((node) => node.paused);
+  assert.equal(await button.textContent(), 'Play video');
+  assert.equal(await isPaused(), true);
+  if (press === 'tap') await page.locator('.hero__frame').click({ position: { x: 40, y: 40 } });
+  else { await button.focus(); await page.keyboard.press('Enter'); }
+  await page.locator('[data-clip="idol"][data-playing="true"]').waitFor({ state: 'attached' });
+  assert.equal(await isPaused(), false);
+  assert.equal(await button.textContent(), 'Pause video');
+  // Stopped by the browser itself: the button follows, and the next press plays again.
+  await page.locator('[data-clip="idol"]').evaluate((node) => node.pause());
+  await page.waitForFunction(() => document.querySelector('.hero__pause').textContent === 'Play video');
+  await button.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await isPaused(), false);
+  console.log(`autoplay refused: the first ${press} plays the video`);
+  await context.close();
+}
+
+// Reduced motion: no video, no control, no diagram movement.
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.goto(base, { waitUntil: 'load' });
+  await page.locator('.layers').scrollIntoViewIfNeeded();
+  await page.locator('.layers.is-flowing').waitFor();
+  assert.equal(await page.locator('.hero__video source').count(), 0);
+  assert.equal(await page.locator('.hero__pause').isHidden(), true);
+  assert.equal(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), 0);
+  console.log('reduced motion: poster only, diagram still');
+  await context.close();
+}
+await browser.close();
+console.log('browser check passed');
