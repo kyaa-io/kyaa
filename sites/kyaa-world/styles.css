@@ -512,9 +512,6 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
     /* Two 3:2 photos side by side as wide as the height left under 166 of heading, 16 of gap and 124 of card text. */
     --kwc-wave-fit: calc((var(--kwc-screen) - 2 * var(--kwc-screen-pad) - var(--kw-section-head-gap) - 306px) * 3 + var(--space-5));
   }
-  html { scroll-snap-type: y proximity; }
-  .hero, .stats-screen, .section { scroll-snap-align: start; }
-  .footer { scroll-snap-align: end; }
   .hero { min-height: var(--kwc-screen); justify-content: center; padding-block: var(--space-2); }
   .hero > .partners { display: none; }
   .partners--stats { display: flex; }

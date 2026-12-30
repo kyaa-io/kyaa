@@ -565,6 +565,28 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     }
   }
   console.log('from 1280 wide: five filled sections of one screen each');
+
+  // A wheel turned one 100px notch at a time goes on down the page and back up: nothing holds it at a section's head.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(300);
+  const notches = async (from, delta, times) => {
+    await page.evaluate((top) => scrollTo(0, top), from);
+    await page.mouse.move(720, 450);
+    for (let i = 0; i < times; i++) { await page.mouse.wheel(0, delta); await page.waitForTimeout(600); }
+    return page.evaluate(() => scrollY);
+  };
+  assert.ok(Math.abs(await notches(0, 100, 6) - 600) <= 2, 'six slow notches down move 600px');
+  assert.ok(Math.abs(await notches(1656, -100, 4) - 1256) <= 2, 'four slow notches up move 400px');
+  // PageDown and PageUp stop at each section's head.
+  const heads = await page.evaluate(() => ['.hero', '.stats-screen', '#ecosystem', '#creators', '#community']
+    .map((selector) => Math.max(0, Math.round(document.querySelector(selector).getBoundingClientRect().top + scrollY) - document.querySelector('.nav').offsetHeight)));
+  await page.evaluate(() => scrollTo(0, 0));
+  const paged = async (key) => { await page.keyboard.press(key); await page.waitForTimeout(300); return page.evaluate(() => Math.round(scrollY)); };
+  for (const head of heads.slice(1)) assert.equal(await paged('PageDown'), head, 'PageDown stops at the next head');
+  await page.keyboard.press('End');
+  await page.waitForTimeout(1200);
+  for (const head of heads.toReversed()) assert.equal(await paged('PageUp'), head, 'PageUp stops at the head above');
+  console.log('from 1280 wide: slow wheel notches move the page, PageDown and PageUp stop at the section heads');
   await context.close();
 }
 

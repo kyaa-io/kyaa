@@ -556,6 +556,20 @@ addEventListener('load', fitSoon);
 document.fonts.ready.then(fitSoon);
 fitScreens();
 
+// PageDown and PageUp stop at the next section's head on wide screens. The page itself has no scroll snap, which held
+// single wheel notches in place. A head more than a screen away is left to the browser's own page, so nothing is skipped.
+document.addEventListener('keydown', (event) => {
+  const down = event.key === 'PageDown';
+  if (!down && event.key !== 'PageUp') return;
+  if (!wide.matches || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const nav = document.querySelector('.nav').offsetHeight;
+  const heads = part('.hero, .stats-screen, .section').map((node) => Math.max(0, Math.round(node.getBoundingClientRect().top + scrollY) - nav));
+  const next = down ? heads.find((top) => top > scrollY + 1) : heads.findLast((top) => top < scrollY - 1);
+  if (next === undefined || Math.abs(next - scrollY) > innerHeight - nav + 2) return;
+  event.preventDefault();
+  scrollTo({ top: next, behavior: 'instant' });
+});
+
 // ---- Outbound links: shared UTM contract + click counting (production host only) -----------
 const isProduction = ['kyaa.world', 'www.kyaa.world'].includes(location.hostname);
 let anonymousSessionId = null;
