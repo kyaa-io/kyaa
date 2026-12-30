@@ -35,11 +35,14 @@ import { sourcePlatform } from "./source-cover";
 import { itemSourceHref } from "@/features/post-items/domain/post-items";
 import { splitLeadMedia } from "@/features/post-items/domain/lead-media";
 import { PostLeadMedia } from "@/features/post-items/ui/lead-media";
+import { useDailyRelease } from "@/features/daily/ui/daily-release";
+import { DailyDetail } from "@/features/daily/ui/daily-detail";
 import styles from "./notice-detail.module.css";
 
 const parseNotice = (value: unknown) => { const item = noticeSchema.parse(value); return { ...item, body: parseNoticeDocument(item.body) }; };
 const parseRecent = (value: unknown) => z.object({ notices: z.array(noticeSchema.omit({ body: true })), nextCursor: z.string().nullable() }).parse(value);
 export type InitialNotice = ReturnType<typeof parseNotice>;
+const documentPlainText = (node: { text?: string; content?: readonly unknown[] }): string => (node.text ?? (node.content as { text?: string }[] | undefined)?.map(documentPlainText).join(" ") ?? "").trim();
 /** `initialNotice` is the public notice as a guest reads it, so the text is in the server HTML; the reader's own read replaces it. */
 export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, creator, initialNotice }: { slug: string; noticeSlug: string; locale: AppLocale; officialPostLabel?: string; /** Whose page it is, for the note under an item or a place. */ creator?: PostCreator; initialNotice?: InitialNotice }) {
   const copy = contentCopy(locale), base = `/api/celebrities/${slug}/notices`;
@@ -75,6 +78,29 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, crea
   // 1024+: the details card leads the right column; narrower, it sits under the post text.
   const inRail = wide && columns;
   const recentList = related.length > 0 && <aside className={`${styles.recent} ${lead ? styles.recentBelow : ""}`} aria-labelledby="recent-notices"><h2 id="recent-notices">{locale === "ko" ? "최근 공지" : translate(locale, messages.mc51097f53111, "Recent Notices")}</h2>{related.map(item => <Link key={item.id} data-original-scope="" href={`/c/${slug}/notices/${item.slug}?locale=${locale}&returnTo=${encodeURIComponent(returnTo)}`}><FanText as="strong" role="item" {...originalContentProps(item.title, locale)}>{item.title}</FanText><FanText role="meta">{originalContentProps(item.title, locale)["data-original-content"] === "" && <><OriginalMark kind="original" locale={locale} bare /> · </>}{format(item.publishedAt)}</FanText></Link>)}</aside>;
+  const dailyOn = useDailyRelease();
+  if (dailyOn && returnTo.startsWith("/daily") && notice && lead) {
+    const caption = shownBody ?? notice.body;
+    return <PostItemsProvider info={itemInfo} loading={showItemsLoading} locale={locale} hasPhoto={false} creator={creator} sheetItems>
+      <NoticeTranslation title={notice.title} document={caption} locale={locale}>
+        <DailyDetail slug={slug} noticeSlug={noticeSlug} locale={locale} creator={creator} publishedAt={notice.publishedAt} returnTo={returnTo}
+          back={<FanAction href={returnTo} variant="text" leadingIcon={<ArrowLeft />}><span data-back-label="">{copy.back}</span></FanAction>}
+          media={<PostLeadMedia lead={lead} locale={locale} original />}
+          title={className => <NoticeTitle locale={locale} className={className} />}
+          source={<>{officialPostLabel ?? postItemCopy(locale)("officialPost")}{platform && <> · {platform}</>}</>}
+          translation={<NoticeTranslationControl locale={locale} />}
+          menu={<ContentActions targetType="notice" targetId={notice.id} locale={locale} canBlock={false} onChanged={detail.retry} />}>
+          {/* The title is often the whole caption; the text is drawn again only when it says more than the title. */}
+          {documentPlainText(caption) !== notice.title.trim() && <NoticeBody document={caption} locale={locale} />}
+          <DukjilProvider slug={slug} locale={locale}>
+            <NoticeReactions slug={slug} noticeSlug={noticeSlug} title={notice.title} locale={locale} />
+            <PostItemsSection sourceHref={sourceHref} flat />
+            <NoticeComments slug={slug} noticeSlug={noticeSlug} locale={locale} welcome={false} />
+          </DukjilProvider>
+        </DailyDetail>
+      </NoticeTranslation>
+    </PostItemsProvider>;
+  }
   return <div className={`${styles.page} ${columns || lead ? styles.withRecent : styles.standalone} ${lead ? styles.leadPage : ""}`}>
     <div className={styles.back} data-figma-node="18:1187"><FanAction href={returnTo} variant="text" leadingIcon={<ArrowLeft />}><span className={styles.backLabel}>{copy.back}</span></FanAction></div>
     {!notice ? detail.state.status === "error" ? <p role="alert">{copy.unavailable}<FanAction variant="text" onClick={detail.retry}>{copy.retry}</FanAction></p> : <div aria-busy="true"><FanSkeletonStatus locale={locale} /><FanSkeleton width="60%" height={32} /><FanSkeleton shape="block" height={160} /></div> :

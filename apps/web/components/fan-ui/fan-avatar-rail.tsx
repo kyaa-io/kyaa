@@ -33,6 +33,9 @@ export type FanAvatarRailItem = Readonly<{
   row?: string;
   /** 이름이 모임·팬페이지를 만든 사람이 정한 글(번역 대상 아님)일 때 켠다. 앱 고정 문구(더하기 칸 등)에는 켜지 않는다. */
   sourceText?: boolean;
+  /** 시안 대조(design-drift)가 읽는 Figma 노드 번호. */
+  figmaNode?: string;
+  nameFigmaNode?: string;
 }>;
 
 /**
@@ -60,12 +63,12 @@ export function FanAvatarRail({ locale, label, items, current, names = true, wra
         <span className={styles.face} data-kind={item.icon ? "icon" : "photo"} data-dashed={item.dashed || undefined}>
           {item.icon ?? <Face locale={locale} image={item.image} />}
         </span>
-        {names ? <span className={styles.name}>{item.name}</span> : null}
+        {names ? <span className={styles.name} data-figma-node={item.nameFigmaNode}>{item.name}</span> : null}
         {/* 이름 뒤에 두어 "이름 숫자"로 읽고, 자리는 얼굴 오른쪽 아래다. */}
         {item.count ? <FanCount value={item.count} className={styles.count} /> : null}
       </>;
       // 이름이 화면에 있으면 그 글자가 접근 이름이다. 말줄임된 긴 이름은 툴팁으로 읽는다.
-      const naming = { className: styles.item, title: item.name, ...(names ? {} : { "aria-label": item.name }), ...(item.sourceText ? { "data-source-text": "" } : {}) };
+      const naming = { className: styles.item, title: item.name, ...(names ? {} : { "aria-label": item.name }), ...(item.sourceText ? { "data-source-text": "" } : {}), "data-figma-node": item.figmaNode };
       return <li key={item.key} className={styles.slot} data-row={item.row}>
         {item.href === undefined
           ? <button type="button" {...naming} aria-pressed={selected} onClick={item.onSelect}>{content}</button>

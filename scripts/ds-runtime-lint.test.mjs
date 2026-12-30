@@ -248,14 +248,14 @@ test('기준선 병합: 실행한 화면·폭만 바꾸고 나머지는 보존�
 
 test('화면 선택: 공통 파일이 바뀌면 전체, 화면 코드만 바뀌면 그 화면만, 무관하면 건너뜀', () => {
   const config = loadScreens();
-  assert.equal(config.screens.length, 23); // 20 + 케미 성장 2(비로그인·세션) + 엘리나 팬페이지 홈(FB-1221)
+  assert.equal(config.screens.length, 24); // 20 + 케미 성장 2(비로그인·세션) + 엘리나 팬페이지 홈(FB-1221) + 일상
   assert.deepEqual(config.widths, [390, 1440]);
-  assert.equal(screensForChanges(config, ['apps/web/components/fan-ui/fan-surface.module.css']).ids.length, 23);
+  assert.equal(screensForChanges(config, ['apps/web/components/fan-ui/fan-surface.module.css']).ids.length, 24);
   assert.equal(screensForChanges(config, ['apps/web/app/globals.css']).why, 'shared');
   assert.deepEqual(screensForChanges(config, ['apps/web/features/chemi/x.tsx', 'apps/web/app/benefits/page.tsx']).ids.sort(), ['benefits', 'chemi']);
   assert.deepEqual(screensForChanges(config, ['apps/web/server/a.ts', 'README.md']), { ids: [], why: 'none' });
   const ids = new Set(config.screens.map((s) => s.id));
-  assert.equal(ids.size, 23, '화면 id 가 겹치지 않는다');
+  assert.equal(ids.size, 24, '화면 id 가 겹치지 않는다');
 });
 
 test('인자 해석', () => {
@@ -275,7 +275,7 @@ test('심볼릭 링크 경로로 실행해도 main 이 돈다(예전엔 아무 �
     symlinkSync(resolve(fileURLToPath(import.meta.url), '../ds-runtime-lint.mjs'), link);
     const out = execFileSync(process.execPath, [link, '--list-screens'], { encoding: 'utf8' });
     assert.match(out, /^home\t\/\t홈/m);
-    assert.equal(out.trim().split('\n').length, 23);
+    assert.equal(out.trim().split('\n').length, 24);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

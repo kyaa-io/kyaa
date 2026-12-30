@@ -4,3 +4,12 @@
 .icon[data-reaction="comment"] { color:var(--color-reaction-comment); }
 .count { color:var(--color-ink); font-variant-numeric:tabular-nums; }
 .count[data-zero] { color:var(--color-muted); }
+
+.count[data-responsive] {
+  font-size: var(--fan-action-label-size);
+  font-weight: var(--fan-action-weight);
+}
+
+@media (width >= 48rem) {
+  .count[data-responsive] { font-size: var(--fan-metadata-size); }
+}

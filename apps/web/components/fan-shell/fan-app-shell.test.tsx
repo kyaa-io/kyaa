@@ -98,6 +98,13 @@ describe("fan app shell navigation", () => {
     expect(fanNavigationItems("ko", "/chemi", true, true).filter((item) => item.isCurrent).map((item) => item.id)).toEqual(["chemi"]);
     expect(fanNavigationItems("ko", "/", true, true).find((item) => item.id === "chemi")?.isCurrent).toBe(false);
   });
+  it("puts 일상 after 모임 in MY's place while KYAA_DAILY_TAB is on, and changes nothing while it is off", () => {
+    const ids = (chemi: boolean, daily: boolean) => fanNavigationItems("ko", "/", true, chemi, false, daily).map((item) => item.id);
+    expect(ids(true, true)).toEqual(["home", "community", "daily", "chemi", "favorites"]);
+    expect(ids(false, true)).toEqual(["home", "community", "daily", "favorites"]);
+    expect(ids(true, false)).toEqual(["home", "community", "chemi", "favorites", "my"]);
+    expect(fanNavigationItems("en", "/daily", true, true, false, true).find((item) => item.isCurrent)).toMatchObject({ id: "daily", label: "일상", href: "/daily?locale=en" });
+  });
   it("draws five tabs in the header and the bottom bar when the release context is on", () => {
     render(<GroupsReleaseProvider enabled><ChemiReleaseProvider enabled><FanAppFrame locale="ko"><main>본문</main></FanAppFrame></ChemiReleaseProvider></GroupsReleaseProvider>);
     const ids = [...document.querySelectorAll("[data-fan-navigation-id]")].map((node) => node.getAttribute("data-fan-navigation-id"));

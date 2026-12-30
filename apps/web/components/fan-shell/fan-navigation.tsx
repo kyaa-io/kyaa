@@ -22,6 +22,8 @@ type FanNavigationProps = {
   className?: string;
   itemClassName?: string;
   items: readonly FanNavigationItem[];
+  /** 시안 대조(design-drift)가 읽는 Figma 노드 번호. */
+  figmaNode?: string;
 };
 
 function classNames(...values: Array<string | undefined>) {
@@ -34,9 +36,10 @@ export function FanPrimaryNavigation({
   className,
   itemClassName,
   items,
+  figmaNode,
 }: FanNavigationProps) {
   return (
-    <nav className={className} aria-label={ariaLabel}>
+    <nav className={className} aria-label={ariaLabel} data-figma-node={figmaNode}>
       {items.map((item) => (
         <Link
           key={item.id}

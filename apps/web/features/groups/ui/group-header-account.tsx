@@ -19,6 +19,8 @@ import { rememberOverlayTrigger } from '@/components/ui/overlay/focus-return';
 import { walletSchema } from '@/server/group-wallet/domain';
 import { z } from 'zod';
 import { useAvatar } from '@/features/profile/ui/use-avatar';
+import { useDailyRelease } from '@/features/daily/ui/daily-release';
+import { GiftTabDot } from '@/features/gifts/ui/gift-tab-dot';
 import { Avatar, AvatarPlaceholder } from '@/features/profile/ui/avatar';
 import { GROUP_WALLET_CHANGED_EVENT, useGroupRequest, useGroupResource } from './use-group-resource';
 import { walletCopy } from '@/features/group-wallet/ui/copy';
@@ -104,7 +106,10 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
  const [settingsLabel, languageLabel, viewAll] = mobileSettingsCopy[locale];
  const notification = inboxCopy(locale);
  // 마우스로 쓰는 좁은 창(PC)에서는 톱니 바로 아래 드롭다운, 터치 휴대폰은 바닥 시트(대표 제보 197428).
+ // With the 일상 tab MY has no tab of its own: it is the first row here, and the new-gift dot moves to this button and the avatar.
+ const daily=useDailyRelease();
  const settingsItems = (close: () => void, divided: string) => <>
+      {daily && <Link className={styles.menuItem} data-account-action="my" href={`${links[0]!.href}?locale=${locale}` as Route} onClick={close}><PencilHeaderIcon name="my" size={20} />{links[0]!.label}</Link>}
       <FanAction variant="text" className={styles.menuItem} leadingIcon={<PencilHeaderIcon name="languages" size={20} />} onClick={(event) => { rememberOverlayTrigger(finePointer && settingsTrigger.current ? settingsTrigger.current : event.currentTarget); if (finePointer) close(); setLanguageOpen(true); }}>
         <span className={styles.mobileLanguageLabel}>{languageLabel}<small>{APP_LOCALE_NATIVE_NAMES[locale]}</small></span>
       </FanAction>
@@ -120,7 +125,7 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
  const closeSettings = () => setMobileOpen(false);
  const settingsButton = (props: Record<string, unknown>) => <FanIconButton ref={settingsTrigger} className={styles.mobileTrigger} onPointerEnter={() => void loadNotificationPreview()} onFocus={() => void loadNotificationPreview()} aria-label={unreadLabel(locale, settingsLabel, unread)} {...props}>
     <PencilHeaderIcon name="settings" size={20} />
-    {unread > 0 && <FanDot className={styles.mobileUnread} />}
+    {unread > 0 ? <FanDot className={styles.mobileUnread} /> : daily && auth.authenticated && <GiftTabDot locale={locale} />}
   </FanIconButton>;
  return <>
   {finePointer
@@ -139,7 +144,7 @@ export function GroupHeaderAccount({locale,actions,actionsAreIdentity=false,lang
   <div className={styles.desktopAccount}>
   {auth.authenticated&&!actionsAreIdentity&&actions}
   {/* Feedback F: signed in, the avatar is the menu trigger (one control, not avatar + ☰); signed out it is ☰. */}
-  <Menu.Root><Menu.Trigger ref={trigger} className={`${styles.menuTrigger} ${auth.authenticated?styles.avatarTrigger:''}`} data-account-trigger={auth.authenticated?'avatar':'menu'} aria-label={ko?'계정 메뉴':translate(locale,accountMessages.accountMenu,'Account menu')}>{auth.authenticated?(avatar.state.status==='ready'?<Avatar avatar={avatar.state.avatar} imageUrl={avatar.state.imageUrl} label='' size={emblem.tier?36:44} {...emblem}/>:<AvatarPlaceholder size={44}/>):<PencilHeaderIcon name="menu" size={20}/>}</Menu.Trigger><Menu.Portal><Menu.Positioner className={styles.positioner} sideOffset={8} align='end'><Menu.Popup className={styles.menu}>
+  <Menu.Root><Menu.Trigger ref={trigger} className={`${styles.menuTrigger} ${auth.authenticated?styles.avatarTrigger:''}`} data-account-trigger={auth.authenticated?'avatar':'menu'} aria-label={ko?'계정 메뉴':translate(locale,accountMessages.accountMenu,'Account menu')}>{auth.authenticated?(avatar.state.status==='ready'?<Avatar avatar={avatar.state.avatar} imageUrl={avatar.state.imageUrl} label='' size={emblem.tier?36:44} {...emblem}/>:<AvatarPlaceholder size={44}/>):<PencilHeaderIcon name="menu" size={20}/>}{daily&&auth.authenticated&&<GiftTabDot locale={locale}/>}</Menu.Trigger><Menu.Portal><Menu.Positioner className={styles.positioner} sideOffset={8} align='end'><Menu.Popup className={styles.menu}>
   {auth.authenticated&&<Menu.Item className={styles.menuIdentity} aria-label={profile.data?.profile.nickname ? `${profileLabel} · ${profile.data.profile.nickname}` : profileLabel} onClick={openProfile}>{identity}</Menu.Item>}
   {auth.authenticated&&switchOn&&<Menu.Item className={styles.menuItem} data-account-action='switch' onClick={()=>{if(trigger.current)rememberOverlayTrigger(trigger.current);setSwitchOpen(true);}}><PencilHeaderIcon name='switch' size={20}/>{switchCopy.switchAccount}</Menu.Item>}
   {auth.authenticated&&dukjilOn&&<Menu.Item className={styles.menuItem} data-earn='attendance' render={<Link href={`/my/wallet?view=attendance&locale=${locale}` as Route}/>}><PencilHeaderIcon name='points' size={20}/>{attendanceLabel}</Menu.Item>}

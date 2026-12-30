@@ -9,6 +9,8 @@ import { Suspense } from "react";
 import { LocalePackBoundary } from "../components/locale-pack-boundary";
 import { LocaleProvider } from "../components/locale-provider";
 import { CreatorNameSeed } from "../components/creator-name-seed";
+import { dailyTabEnabled } from "../features/daily/domain/availability";
+import { DailyReleaseProvider } from "../features/daily/ui/daily-release";
 import { loadCreatorNameDirectory } from "../server/content/creator-name-directory";
 import { luckyDrawEntryPreview } from "@/features/benefit/lucky-draw-entry";
 import { LuckyDrawPreviewProvider } from "@/features/benefit/ui/lucky-draw-preview";
@@ -117,6 +119,7 @@ export default async function RootLayout({
         <LocalePackBoundary locale={locale}>
         <GroupsReleaseProvider enabled={process.env.KYAA_GROUPS_ENABLED === "true"}>
         <ChemiReleaseProvider enabled={process.env.CHEMI_TAB === "true"}>
+        <DailyReleaseProvider enabled={dailyTabEnabled()}>
         <MileageDisplayProvider value={mileageDisplayEnabled()}>
         <GoodsMenuProvider enabled={process.env.KYAA_GOODS_MENU === "true"}>
         <AdRewardReleaseProvider enabled={process.env.KYAA_AD_CLICK_REWARD_ENABLED === "true"}>
@@ -150,6 +153,7 @@ export default async function RootLayout({
         </AdRewardReleaseProvider>
         </GoodsMenuProvider>
         </MileageDisplayProvider>
+        </DailyReleaseProvider>
         </ChemiReleaseProvider>
         </GroupsReleaseProvider>
         </LocalePackBoundary>

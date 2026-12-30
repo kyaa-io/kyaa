@@ -97,7 +97,7 @@ const sendTikTok = (frame: HTMLIFrameElement | null, ...types: string[]) => type
 
 /** The picture an official post opens with, in its own column, with the item pills over its bottom left (Figma 18:823 · 18:1215).
  * A video cover plays in place, in the platform's own player (TikTok's player page, Instagram's embed page); the way to the post itself is the "view original" link. */
-export function PostLeadMedia({ lead, locale }: { lead: LeadMedia; locale: AppLocale }) {
+export function PostLeadMedia({ lead, locale, original = false }: { lead: LeadMedia; locale: AppLocale; /** Keep the picture's own shape however tall it is (the post opened from 일상). */ original?: boolean }) {
   /** 0: the cover. Each play or retry is a new player. */
   const [play, setPlay] = useState(0);
   const t = postItemCopy(locale);
@@ -120,7 +120,7 @@ export function PostLeadMedia({ lead, locale }: { lead: LeadMedia; locale: AppLo
         {player && <FanAction variant="text" type="button" className={styles.leadPlay} onClick={() => setPlay(1)} ariaLabel={t("play", platform)}><span className={styles.leadPlayMark}><FanIcon icon={Play} size={20} filled /></span></FanAction>}
       </PublicPicture>;
   }
-  return <figure className={styles.lead} style={{ "--lead-ratio": Math.max(shape, PORTRAIT_LIMIT) } as CSSProperties} data-lead-media={lead.kind} data-figma-node="18:726 18:1188">
+  return <figure className={styles.lead} style={{ "--lead-ratio": original ? shape : Math.max(shape, PORTRAIT_LIMIT) } as CSSProperties} data-lead-media={lead.kind} data-figma-node="18:726 18:1188">
     {body}
     {play === 0 && <PostItemsPhotoOverlay lead />}
   </figure>;

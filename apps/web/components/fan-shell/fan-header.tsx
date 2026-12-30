@@ -11,6 +11,8 @@ type FanHeaderProps = {
   children: ReactNode;
   className?: string;
   innerClassName?: string;
+  /** 시안 대조(design-drift)가 읽는 Figma 노드 번호. */
+  figmaNode?: string;
 };
 
 export function FanHeader({
@@ -20,9 +22,10 @@ export function FanHeader({
   children,
   className,
   innerClassName,
+  figmaNode,
 }: FanHeaderProps) {
   return (
-    <header className={className} data-fan-site-header="">
+    <header className={className} data-fan-site-header="" data-figma-node={figmaNode}>
       <FanContentContainer className={innerClassName}>
         <FanWordmarkLink
           ariaLabel={brandAriaLabel}
