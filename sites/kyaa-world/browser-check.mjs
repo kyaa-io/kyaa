@@ -586,7 +586,24 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await page.keyboard.press('End');
   await page.waitForTimeout(1200);
   for (const head of heads.toReversed()) assert.equal(await paged('PageUp'), head, 'PageUp stops at the head above');
-  console.log('from 1280 wide: slow wheel notches move the page, PageDown and PageUp stop at the section heads');
+  // Windows where a section is taller than the screen: paging stops at every head and never moves further than the screen shows.
+  for (const [width, height] of [[1280, 600], [1920, 800]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(300);
+    const { room, tops, end } = await page.evaluate(() => {
+      const nav = document.querySelector('.nav').offsetHeight;
+      return { room: innerHeight - nav, end: document.documentElement.scrollHeight - innerHeight,
+        tops: ['.hero', '.stats-screen', '#ecosystem', '#creators', '#community'].map((selector) => Math.max(0, Math.round(document.querySelector(selector).getBoundingClientRect().top + scrollY) - nav)) };
+    });
+    for (const [key, from, to] of [['PageDown', 0, tops.at(-1)], ['PageUp', end, 0]]) {
+      await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), from);
+      const stops = [await page.evaluate(() => Math.round(scrollY))];
+      while (stops.length < 20 && stops.at(-1) !== to) stops.push(await paged(key));
+      assert.ok(tops.every((top) => stops.includes(top)), `${width}x${height}: ${key} stops at every head (${stops.join(' ')})`);
+      assert.ok(stops.slice(1).every((stop, i) => Math.abs(stop - stops[i]) <= room + 2), `${width}x${height}: ${key} skips nothing (${stops.join(' ')})`);
+    }
+  }
+  console.log('from 1280 wide: slow wheel notches move the page, PageDown and PageUp stop at the section heads and skip nothing in low windows');
   await context.close();
 }
 

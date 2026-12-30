@@ -557,7 +557,8 @@ document.fonts.ready.then(fitSoon);
 fitScreens();
 
 // PageDown and PageUp stop at the next section's head on wide screens. The page itself has no scroll snap, which held
-// single wheel notches in place. A head more than a screen away is left to the browser's own page, so nothing is skipped.
+// single wheel notches in place. On the way to a head more than a screen away they stop once less than a screen on, 40px
+// kept in view: WebKit's own page forgets the fixed header and hid 32px behind it.
 document.addEventListener('keydown', (event) => {
   const down = event.key === 'PageDown';
   if (!down && event.key !== 'PageUp') return;
@@ -565,9 +566,10 @@ document.addEventListener('keydown', (event) => {
   const nav = document.querySelector('.nav').offsetHeight;
   const heads = part('.hero, .stats-screen, .section').map((node) => Math.max(0, Math.round(node.getBoundingClientRect().top + scrollY) - nav));
   const next = down ? heads.find((top) => top > scrollY + 1) : heads.findLast((top) => top < scrollY - 1);
-  if (next === undefined || Math.abs(next - scrollY) > innerHeight - nav + 2) return;
+  if (next === undefined) return;
+  const room = innerHeight - nav;
   event.preventDefault();
-  scrollTo({ top: next, behavior: 'instant' });
+  scrollTo({ top: Math.abs(next - scrollY) <= room + 2 ? next : scrollY + (down ? room - 40 : 40 - room), behavior: 'instant' });
 });
 
 // ---- Outbound links: shared UTM contract + click counting (production host only) -----------
