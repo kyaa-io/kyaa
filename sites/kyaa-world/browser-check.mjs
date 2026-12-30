@@ -534,18 +534,28 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   console.log('stats screen: the ecosystem starts below it');
 
   // From 1280 wide each section is exactly one screen under the header, and the badges share the stats screen.
-  for (const [width, height] of [[1280, 640], [1366, 650], [1280, 720], [1280, 760], [1280, 820], [1280, 800], [1366, 768], [1440, 900], [1536, 864], [1920, 1080]]) {
+  for (const [width, height] of [[1280, 640], [1366, 650], [1280, 720], [1280, 760], [1280, 820], [1280, 800], [1366, 768], [1440, 900], [1536, 864], [1920, 1080], [2560, 1440], [1980, 1850]]) {
     await page.setViewportSize({ width, height });
+    // The screens are sized a frame after the window changes.
+    await page.waitForTimeout(300);
     const at = await page.evaluate(() => {
+      // Above and below what a section shows, at most .12 of the window's height is empty.
+      const empty = ['.hero', '.stats-screen', '#ecosystem', '#creators', '#community'].map((selector) => {
+        const section = document.querySelector(selector), outer = section.getBoundingClientRect();
+        const shown = selector === '.hero' ? '.hero__frame' : 'h1, h2, p, a, img, button, .layer, .stat, .stats, .partner';
+        const boxes = [...section.querySelectorAll(shown)].filter((node) => node.offsetParent && !node.closest('.sr-only, .panels, .mosaic--narrow')).map((node) => node.getBoundingClientRect()).filter((box) => box.height > 1);
+        return [selector, Math.max(Math.min(...boxes.map((box) => box.top)) - outer.top, outer.bottom - Math.max(...boxes.map((box) => box.bottom))) / innerHeight];
+      });
       const room = innerHeight - document.querySelector('.nav').offsetHeight;
       const boxes = ['.hero', '.stats-screen', '#ecosystem', '#creators', '#community'].map((selector) => [selector, Math.round(document.querySelector(selector).getBoundingClientRect().height) - room]);
       const badges = [...document.querySelectorAll('.partner')].filter((node) => node.offsetParent);
       const columns = [...document.querySelectorAll('.mosaic--wide .mosaic__column')].map((column) => Math.round(column.lastElementChild.getBoundingClientRect().bottom));
-      return { boxes, badges: badges.map((node) => Boolean(node.closest('.stats-screen'))), columns: new Set(columns).size };
+      return { empty, boxes, badges: badges.map((node) => Boolean(node.closest('.stats-screen'))), columns: new Set(columns).size };
     });
     assert.deepEqual(at.boxes.filter(([, over]) => over !== 0), [], `${width}x${height}: a section is not one screen`);
     assert.deepEqual(at.badges, [true, true], `${width}x${height}: the two badges head the stats`);
     assert.equal(at.columns, 1, `${width}x${height}: the mosaic columns end level`);
+    assert.deepEqual(at.empty.filter(([, share]) => share > 0.12), [], `${width}x${height}: a band of empty space`);
     // An open service panel stays on the same screen.
     for (const name of ['community', 'spot', 'engage', 'collectibles', 'connect']) {
       await page.locator(`.service--${name}`).click();
@@ -554,7 +564,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       await page.locator(`.service--${name}`).click();
     }
   }
-  console.log('from 1280 wide: five sections of one screen each');
+  console.log('from 1280 wide: five filled sections of one screen each');
   await context.close();
 }
 

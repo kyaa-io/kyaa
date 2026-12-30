@@ -490,6 +490,72 @@ const observer = new IntersectionObserver((entries) => {
 }, { rootMargin: '-72px 0px -40% 0px', threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
 sections.forEach((section) => observer.observe(section));
 
+// ---- From 1280 wide a section grows to fill its one screen (DESIGN.md 8-2 E10) -------------------
+// Words and boxes are zoomed, never below their own size: lower windows are handled by the compact rules in styles.css.
+// The mosaic and the WAVE photos take the height the words leave, cropping their pictures instead of growing past it.
+const wide = matchMedia('(min-width: 1280px)');
+const part = (selector) => [...document.querySelectorAll(selector)];
+const extent = (nodes) => {
+  const boxes = nodes.map((node) => node.getBoundingClientRect()).filter((box) => box.height);
+  return Math.max(...boxes.map((box) => box.bottom)) - Math.min(...boxes.map((box) => box.top));
+};
+const zoomTo = (nodes, zoom) => nodes.forEach((node) => { node.style.zoom = zoom === 1 ? '' : zoom.toFixed(3); });
+// The largest zoom from 1 that still fits, found by halving.
+function grow(nodes, most, fits) {
+  let low = 1;
+  let high = Math.max(1, most);
+  for (let step = 0; step < 10; step += 1) {
+    const middle = (low + high) / 2;
+    zoomTo(nodes, middle);
+    if (fits()) low = middle;
+    else high = middle;
+  }
+  zoomTo(nodes, low);
+}
+function fitScreens() {
+  const root = document.documentElement;
+  const zoomed = part('.hero__copy, .stats-screen > *, #ecosystem > *, #creators .section__head, #community .section__head, .card__text');
+  zoomTo(zoomed, 1);
+  part('#creators, #community').forEach((node) => node.style.removeProperty('--kwc-fit-media'));
+  root.toggleAttribute('data-fit', wide.matches);
+  if (!wide.matches) return;
+  const screen = innerHeight - document.querySelector('.nav').offsetHeight;
+  const target = screen - 2 * Math.round(innerHeight * 0.06);
+  // The first screen is the picture itself; its words grow with the frame.
+  const frame = document.querySelector('.hero__frame');
+  zoomTo(part('.hero__copy'), Math.max(1, Math.min(frame.clientHeight / 708, frame.clientWidth / 1280, 2)));
+  // Sections of words and boxes. The narrowest width each may be laid out at keeps its rows from breaking.
+  for (const [selector, narrowest] of [['.stats-screen', 760], ['#ecosystem', 960]]) {
+    const section = document.querySelector(selector);
+    const nodes = [...section.children];
+    grow(nodes, section.clientWidth / narrowest, () => extent(nodes) <= target);
+  }
+  const fill = (selector, words, media, range) => {
+    const section = document.querySelector(selector);
+    const nodes = [...section.children];
+    const zoom = Math.max(1, Math.min(screen / 828, section.clientWidth / 960, 2));
+    zoomTo(words, zoom);
+    // A card's words are laid out at least 560 wide, so the longest title stays on one line.
+    zoomTo(words.filter((node) => node.matches('.card__text')), Math.max(1, Math.min(zoom, media.clientWidth / 560)));
+    section.style.setProperty('--kwc-fit-media', `${range[0]}px`);
+    const rest = extent(nodes) - media.getBoundingClientRect().height;
+    section.style.setProperty('--kwc-fit-media', `${Math.round(Math.min(range[1], Math.max(range[0], target - rest)))}px`);
+  };
+  // A mosaic column is 4.1 times as high as it is wide at its own shape; the pictures may be cropped by a quarter or so.
+  const column = document.querySelector('.mosaic--wide .mosaic__column');
+  fill('#creators', part('#creators .section__head'), column, [column.clientWidth * 3, column.clientWidth * 5.6]);
+  // A WAVE photo stays between square and 2.2 wide.
+  const photo = document.querySelector('.card__photo');
+  fill('#community', part('#community .section__head, .card__text'), photo, [photo.clientWidth / 2.2, photo.clientWidth]);
+
+}
+let fitting = 0;
+const fitSoon = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(fitScreens); };
+addEventListener('resize', fitSoon);
+addEventListener('load', fitSoon);
+document.fonts.ready.then(fitSoon);
+fitScreens();
+
 // ---- Outbound links: shared UTM contract + click counting (production host only) -----------
 const isProduction = ['kyaa.world', 'www.kyaa.world'].includes(location.hostname);
 let anonymousSessionId = null;

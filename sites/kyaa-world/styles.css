@@ -83,6 +83,7 @@
   --kw-section-head-gap: 32px;
 
   --kwc-page-max: 1440px;
+  --kwc-hero-frame-width: 1280px;
   --kwc-hit: 44px;
   --kwc-button: 48px;
   --kwc-icon: 24px;
@@ -530,6 +531,32 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .mosaic__column { height: var(--kwc-mosaic-height); }
   .mosaic__column > li, .mosaic__link { display: flex; flex-direction: column; }
   .wave__strip { width: 100%; max-width: var(--kwc-wave-fit); margin: 0 auto; }
+}
+/* app.js marks the page when it sizes the screens: the content may then be as wide as the window. */
+@media (min-width: 1280px) {
+  /* The frame is never taller than .78 of its width, so the three cuts keep their faces inside. */
+  :root[data-fit] {
+    --kwc-page-max: 100%;
+    --kw-hero-height: min(100svh, calc((100vw - 2 * var(--kw-page-margin)) * 0.78));
+    --kwc-fit-media: auto;
+  }
+  /* A low wide window does not widen the frame past 1.81 of its height (1280 by 708), so no eyes leave the top. */
+  :root[data-fit] .hero__frame { max-width: max(var(--kwc-hero-frame-width), calc((100svh - var(--kw-nav-height) - var(--kwc-hero-under)) * 1.81)); }
+  :root[data-fit] .stats__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :root[data-fit] .mosaic--wide { width: 100%; }
+  :root[data-fit] .mosaic--wide > li { flex: 1; min-width: 0; }
+  :root[data-fit] .mosaic--wide .mosaic__column { width: auto; height: var(--kwc-fit-media); }
+  :root[data-fit] .mosaic__column > li, :root[data-fit] .mosaic__link, :root[data-fit] .mosaic__link img { flex: 1 1 auto; }
+  :root[data-fit] .wave__strip { max-width: none; }
+  :root[data-fit] .card__photo { aspect-ratio: auto; height: var(--kwc-fit-media); }
+}
+/* A window near square stacks the six figures two across. */
+@media (min-width: 1280px) and (max-aspect-ratio: 5/4) {
+  :root[data-fit] .stats__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* One flick lands on one screen where every section fits; in a lower window scrolling stays free. */
+@media (min-width: 1280px) and (min-height: 640px) {
+  html { scroll-snap-type: y mandatory; }
 }
 @media (min-width: 1280px) and (max-height: 839px) {
   :root {
