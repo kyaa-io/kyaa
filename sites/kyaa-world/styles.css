@@ -635,6 +635,12 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .hero__copy { width: 50%; padding-right: var(--space-4); }
 }
 
+/* Too narrow for the Live line and Pause side by side: the button takes its own line under it. */
+@media (max-width: 359px) {
+  .stats__head .live { order: 1; }
+  .stats__pause { position: static; }
+}
+
 /* Narrower phones: give the one-line service text the room the name column can spare. */
 @media (max-width: 389px) {
   .service { gap: var(--space-2); }
