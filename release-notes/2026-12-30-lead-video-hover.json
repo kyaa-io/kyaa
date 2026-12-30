@@ -1,0 +1,11 @@
+{
+  "changes": [
+    "공식 게시물의 영상 표지에 마우스를 올려도 사진이 가려지지 않아요.",
+    "첨부 화면은 예시 표지를 사용한 로컬 검증 화면입니다."
+  ],
+  "path": "/c/yuna/notices/instagram-db746ee5df85d11c",
+  "images": [
+    "release-notes/images/2026-12-30-lead-video-hover-1440.png",
+    "release-notes/images/2026-12-30-lead-video-hover-390.png"
+  ]
+}

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import sharp from 'sharp';
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 const require = createRequire(import.meta.url);
 const { createServer } = await import(createRequire(require.resolve('vitest/package.json')).resolve('vite'));
 const here = import.meta.dirname, web = path.resolve(here, '../..'), root = path.resolve(web, '../..');
@@ -40,6 +40,18 @@ const notice = () => ({ id: '40000000-0000-4000-8000-000000000001', slug: 'walk'
     { type: 'paragraph', content: [{ type: 'text', text: '오늘은 한강을 걸었어요' }] }, { type: 'image', attrs: { src: `/api/content-assets/${n1}`, alt: '한강', width: 960, height: 640 } },
     { type: 'paragraph', content: [{ type: 'text', text: '다음 소식도 기다려 주세요' }] }, { type: 'image', attrs: { src: 'https://media.fixture.test/outside.png', alt: '노을', width: 960, height: 640 } }] } });
 
+const coverHref = 'https://www.instagram.com/reel/DeAbCdEf123/';
+const coverImage = '/api/public/notice-media/0b4d2f6c-6d1e-4c34-9a50-2d3f5f8f9a10';
+const coverNotice = () => {
+  const item = notice();
+  item.body.content = [
+    item.body.content[0],
+    { type: 'paragraph', attrs: { sourceCover: { href: coverHref, image: coverImage } },
+      content: [{ type: 'text', text: coverHref, marks: [{ type: 'link', attrs: { href: coverHref } }] }] },
+  ];
+  return item;
+};
+
 async function open(browser, screen, width) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-US' }), page = await context.newPage();
   const errors = [], media = [], reads = [], writes = [];
@@ -47,6 +59,7 @@ async function open(browser, screen, width) {
   await page.route('https://media.fixture.test/**', route => { media.push(route.request().url()); return route.fulfill({ status: 200, contentType: 'image/png', body: photos.c }); });
   await page.route('**/api/**', async route => {
     const request = route.request(), url = new URL(request.url()), p = url.pathname, method = request.method(), json = (body, status = 200) => route.fulfill({ status, json: body });
+    if (p === coverImage) { media.push(p); return route.fulfill({ status: 200, contentType: 'image/png', body: photos.b }); }
     if (p.startsWith('/api/content-assets/') || p.startsWith('/api/fan-posts/media/') || p.startsWith('/api/media/')) { media.push(p); return route.fulfill({ status: 200, contentType: 'image/png', body: p.endsWith(a2) ? photos.b : photos.a }); }
     if (method !== 'GET') writes.push(`${method} ${p}`); else reads.push(p);
     if (p === '/api/dukjil/catalog') return json(catalog);
@@ -56,7 +69,7 @@ async function open(browser, screen, width) {
     if (p === `/api/posts/${pid}/like`) { const { reaction } = request.postDataJSON(), first = reaction === 'like' && !state.postLikeRewarded; state.postLikeRewarded ||= first; state.likeCount += (reaction === 'like') - (state.reaction === 'like'); state.reaction = reaction === 'none' ? null : reaction; return json({ reaction: state.reaction, dislikeCount: null, ...(first ? { reward: { points: 1, stamps: 0 } } : {}) }); }
     if (p === '/api/content-translations') return json({ targetType: 'fan_post', targetId: pid, targetLocale: 'en', sourceRevision: 1, cached: true, slots: { title: 'Photos from today\'s walk', article: 'The weather was lovely so I went to the Han River. Two photos.' } });
     if (p === '/api/display-translations') { const body = request.postDataJSON(), texts = body.texts ?? [body.text]; return json(body.texts ? { translatedTexts: texts.map(text => `EN ${text}`), cached: true } : { translatedText: `EN ${body.text}`, cached: true }); }
-    if (p === '/api/celebrities/elina/notices/walk') return json(notice());
+    if (p === '/api/celebrities/elina/notices/walk') return json(screen === 'cover' ? coverNotice() : notice());
     if (p === '/api/celebrities/elina/notices') return json({ notices: [], nextCursor: null });
     if (p === '/api/celebrities/elina/notices/walk/comments') return json({ total: 0, comments: [], nextCursor: null });
     if (p === '/api/celebrities/elina/notices/walk/reaction') {
@@ -83,6 +96,38 @@ async function assertEventually(check, label, timeout = 8000) { const end = Date
 
 const browser = await chromium.launch({ headless: true }), evidence = [];
 try {
+  for (const width of [390, 1440]) {
+    const { context, page, media } = await open(browser, 'cover', width);
+    const cover = page.locator('[data-lead-media="cover"]');
+    const image = cover.locator('img:not([data-media-backdrop])');
+    const play = cover.getByRole('button', { name: /play instagram/i });
+    await expect(image).toBeVisible();
+    await expect(image).toHaveJSProperty('naturalWidth', 960);
+    await expect(play).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    const original = await image.elementHandle();
+    const loaded = media.length;
+    await play.hover();
+    await play.evaluate(button => Promise.all(button.getAnimations().map(animation => animation.finished)));
+    await expect(play).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(image).toBeVisible();
+    await expect(image).toHaveJSProperty('naturalWidth', 960);
+    assert.ok(await image.evaluate((node, before) => node === before, original));
+    await page.mouse.down();
+    await play.evaluate(button => Promise.all(button.getAnimations().map(animation => animation.finished)));
+    await expect(play).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+    await page.keyboard.press('Shift');
+    await play.focus();
+    await expect(play).toBeFocused();
+    await expect(play).toHaveCSS('outline-style', 'solid');
+    await expect(play).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(image).toBeVisible();
+    await expect(image).toHaveJSProperty('naturalWidth', 960);
+    assert.equal(media.length, loaded);
+    evidence.push({ screen: 'cover', width, hover: 'pass', focus: 'pass', naturalWidth: 960 });
+    await context.close();
+  }
   for (const width of [390, 1440]) for (const screen of ['post', 'notice']) {
     Object.assign(state, { reaction: null, likeCount: 3, postLikeRewarded: false, noticeReaction: null, noticeLikes: 2 });
     const { context, page, errors, media, reads, writes } = await open(browser, screen, width);
