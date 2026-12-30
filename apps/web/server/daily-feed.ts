@@ -22,12 +22,12 @@ function firstLine(document: JSONContent): string {
 export async function dailyFeed(raw: unknown, rpc: (name: string, args: Record<string, unknown>) => Promise<unknown>) {
   const data = dailyRowsSchema.parse(raw);
   const bodies = await attachSourceCovers(data.items.map(item => parseNoticeDocument(item.body) as JSONContent), rpc);
-  const posts = data.items.flatMap(({ title, body: _body, ...item }, index): DailyPost[] => {
+  const posts = data.items.flatMap(({ title, body: _body, coverSize, ...item }, index): DailyPost[] => {
     const { lead } = splitLeadMedia(bodies[index]!);
     if (!lead) return [];
-    const picture = lead.kind === "photo" ? { kind: lead.kind, src: lead.src, width: lead.width, height: lead.height } : { kind: lead.kind, src: lead.image, width: null, height: null };
+    const picture = lead.kind === "photo" ? { kind: lead.kind, src: lead.src, width: lead.width, height: lead.height } : { kind: lead.kind, src: lead.image, width: coverSize?.width ?? null, height: coverSize?.height ?? null };
     return [{ ...item, text: firstLine(bodies[index]!) || title, picture }];
   });
   const last = data.items.at(-1);
-  return dailyPageSchema.parse({ posts, nextCursor: data.hasMore && last ? Buffer.from(JSON.stringify({ at: last.publishedAt, id: last.id })).toString("base64url") : null });
+  return dailyPageSchema.parse({ posts, creators: data.creators, nextCursor: data.hasMore && last ? Buffer.from(JSON.stringify({ at: last.publishedAt, id: last.id })).toString("base64url") : null });
 }

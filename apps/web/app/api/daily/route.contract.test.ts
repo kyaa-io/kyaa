@@ -21,7 +21,7 @@ describe("GET /api/daily", () => {
     vi.stubEnv("KYAA_DAILY_TAB", "true");
     rpc.mockResolvedValue(emptyRows);
     const response = await get("?category=place&locale=en&creator=yuna");
-    expect(await response.json()).toEqual({ posts: [], nextCursor: null });
+    expect(await response.json()).toMatchObject({ posts: [], nextCursor: null });
     expect(rpc).toHaveBeenCalledWith("list_daily_posts", { p_app_user_id: null, p_category: "place", p_before: null, p_before_id: null, p_limit: 10, p_locale: "en", p_creator: "yuna" });
   });
 
