@@ -396,9 +396,22 @@ narrow.addEventListener('change', applyMotion);
 if (document.readyState === 'complete') applyMotion(); else window.addEventListener('load', applyMotion, { once: true });
 
 // ---- Diagram flow -----------------------------------------------------------------------
-// The light dots and the GIWA logo shine repeat while the diagram is on screen.
-new IntersectionObserver(([entry]) => entry.target.classList.toggle('is-flowing', entry.isIntersecting), { threshold: 0.2 })
-  .observe(document.querySelector('.layers'));
+// The light dots and the GIWA logo shine repeat while the diagram is on screen, until the visitor stops them. With
+// less motion asked for the stylesheet never starts them, so there is nothing to stop.
+const diagram = document.querySelector('.layers');
+const flowPause = document.querySelector('.flow-pause');
+let flowOnScreen = false;
+let flowPaused = false;
+function applyFlow() {
+  diagram.classList.toggle('is-flowing', flowOnScreen && !flowPaused);
+  flowPause.hidden = reducedMotion.matches;
+  flowPause.setAttribute('aria-pressed', String(flowPaused));
+  flowPause.textContent = flowPaused ? 'Play motion' : 'Pause motion';
+}
+new IntersectionObserver(([entry]) => { flowOnScreen = entry.isIntersecting; applyFlow(); }, { threshold: 0.2 }).observe(diagram);
+flowPause.addEventListener('click', () => { flowPaused = !flowPaused; applyFlow(); });
+reducedMotion.addEventListener('change', applyFlow);
+applyFlow();
 
 // ---- Ecosystem panels -------------------------------------------------------------------
 // A service opens its panel in place of the two lower layers; the arrows walk the five panels.

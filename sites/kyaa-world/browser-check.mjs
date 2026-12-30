@@ -402,6 +402,15 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   assert.deepEqual([...new Set(flow.map((a) => a.name))].sort(), width < 1024 ? ['lit', 'rise', 'sweep', 'to-down', 'to-up'] : ['lit', 'rise', 'sweep', 'to-down', 'to-left', 'to-right', 'to-up'], 'no bus line on the phone frame');
   assert.ok(flow.every((a) => a.cycle === 4800));
   assert.deepEqual([...new Set(flow.flatMap((a) => a.moves))].filter((key) => !['offset', 'computedOffset', 'easing', 'composite', 'opacity', 'transform'].includes(key)), []);
+  // The pill stops the loop for good and starts it again.
+  const motion = page.locator('.flow-pause');
+  const loops = () => page.evaluate(() => document.querySelector('.layers').getAnimations({ subtree: true }).length);
+  await motion.click();
+  assert.deepEqual([await motion.textContent(), await motion.getAttribute('aria-pressed'), await loops()], ['Play motion', 'true', 0]);
+  await motion.click();
+  await page.locator('.layers.is-flowing').waitFor();
+  assert.deepEqual([await motion.textContent(), await motion.getAttribute('aria-pressed')], ['Pause motion', 'false']);
+  assert.ok(await loops() > 0);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('.layers:not(.is-flowing)').waitFor();
   assert.equal(await page.evaluate(() => document.querySelector('.layers').getAnimations({ subtree: true }).length), 0);
@@ -548,6 +557,7 @@ for (const press of ['tap', 'Enter']) {
   await page.locator('.layers.is-flowing').waitFor();
   assert.equal(await page.locator('.hero__video source').count(), 0);
   assert.equal(await page.locator('.hero__pause').isHidden(), true);
+  assert.equal(await page.locator('.flow-pause').isHidden(), true);
   assert.equal(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), 0);
   console.log('reduced motion: poster only, diagram still');
   await context.close();

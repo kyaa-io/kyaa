@@ -275,6 +275,10 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .section__title { font-size: var(--kw-title-size); line-height: var(--kw-title-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-title); }
 .section__lead { font-size: var(--kw-lead-size); line-height: var(--kw-lead-leading); color: var(--kw-text-ink-muted); }
 .ecosystem > .section__title { text-align: center; }
+/* Stops the diagram's repeating motion: on the title line on PC, under the diagram on the phone frame. */
+.ecosystem { position: relative; }
+.flow-pause { align-self: center; }
+@media (min-width: 1024px) { .flow-pause { position: absolute; top: 0; right: 0; } }
 
 /* Stats. On PC it has a screen to itself: centred in the height under the header, so the ecosystem starts below it. */
 @media (min-width: 1024px) {
