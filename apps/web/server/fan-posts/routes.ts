@@ -8,6 +8,8 @@ import { withTranslationLease, type FailureHold } from "@/server/content-transla
 import { reserveTranslation } from "@/server/content-translation/reserve";
 import { postTitleSlots } from "@/features/fan-posts/domain/post-title-slots";
 import { publicItemsSchema } from "@/features/post-items/domain/post-items";
+import { dailyCategorySchema } from "@/features/daily/domain/daily";
+import { dailyFeed } from "@/server/daily-feed";
 import { type FanPost, slotTranslationSchema, postReactionInputSchema, postReactionSchema, assetSchema, blocksSchema, commentSchema, createCommentSchema, boardCreatePostSchema, boardEditPostSchema, postAttachmentPolicySchema, noticeSchema, postSchema, postNeighborsSchema, postBoardPositionSchema, reportInputSchema, adminReportSchema, adminReportSummarySchema, targetSchema, translationInputSchema, translationSchema } from "@/features/fan-posts/domain/content";
 import { boundedJson, boundedMultipart, CertificationBodyError, json } from "@/server/certification/certification-http";
 import { MAX_PUBLIC_IMAGE_BYTES, MAX_PUBLIC_IMAGE_MULTIPART_BYTES, PublicImageError } from "@/server/media/public-image-processing";
@@ -237,6 +239,15 @@ export function createContentHandlers(deps: ContentDependencies) {
       // A tab opened before photos existed parses with a strict schema that rejects the new key, so only a reader that asks gets it.
       if (one(new URL(request.url), "images") === "1") return json(data);
       return json({ ...data, items: data.items.map(({ imageUrl: _imageUrl, ...item }) => item) });
+    }),
+    /** The 일상 feed: official posts with public items that this reader may open. */
+    dailyPosts: (request: Request) => run(async () => {
+      const url = new URL(request.url), p_app_user_id = await owner(request, true);
+      const category = one(url, "category");
+      const p_category = category === undefined ? null : dailyCategorySchema.parse(category);
+      const { p_before, p_before_id, p_locale } = pageParams(request);
+      const raw = await deps.rpc("list_daily_posts", { p_app_user_id, p_category, p_before, p_before_id, p_limit: 10, p_locale });
+      return json(await dailyFeed(raw, (name, args) => deps.rpc(name, args)));
     }),
     attachmentPolicy: (request: Request, slug: string) => run(async () => { celebritySlugSchema.parse(slug); return json(checked(postAttachmentPolicySchema,await deps.rpc('read_fan_post_attachment_policy',{p_app_user_id:await owner(request),p_slug:slug}))); }),
     posts: (request: Request, slug: string) => run(async () => {

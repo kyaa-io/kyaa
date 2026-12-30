@@ -1,0 +1,1 @@
+{"tool":"local-login","url":"http://localhost:3141/daily","mode":"login","capturedAt":"2026-12-30T15:53:30.900Z","sha256":"3227dadcb63b3d38b2abe28f410ae379a56b88850570b58f06c490f552b474c2","appFlags":{"CHEMI_ASK_AI":"false","CHEMI_TAB":"true"},"allowedImageHosts":["dev.kyaa.io","kyaa.io","staging.kyaa.io"]}

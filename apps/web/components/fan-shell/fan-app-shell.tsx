@@ -10,6 +10,7 @@ import { translate } from "@/i18n/messages";
 import { creatorSlugFromHomePath } from "@/features/creator/domain/creator-navigation";
 import { useGroupsRelease } from "@/features/groups/ui/groups-release";
 import { useChemiRelease } from "@/features/chemi/ui/chemi-release";
+import { useDailyRelease } from "@/features/daily/ui/daily-release";
 import { GroupHeaderAccount } from "@/features/groups/ui/group-header-account";
 import { FanHeaderStatus } from "./fan-header-status";
 import { useGroupRequest } from "@/features/groups/ui/use-group-resource";
@@ -23,7 +24,7 @@ import { communityCopy } from "@/i18n/catalogs/features__community";
 import { useContext, useEffect, useState, type MouseEventHandler, type ReactNode } from "react";
 import type { Route } from "next";
 import Link from "../fan-ui/hover-prefetch-link";
-import { Gift, Bell, BookOpen, Heart, Home, Sparkles, UsersRound } from "lucide-react";
+import { Gift, Bell, BookOpen, Heart, Home, Sparkles, Sun, UsersRound } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { PencilHeaderIcon } from "./pencil-header-icon";
@@ -47,8 +48,8 @@ import { FanHeaderActionContext, FanLayoutContext } from "./fan-layout-context";
 export type FanLocale = AppLocale;
 /** 사용자 결정(11/24 MENU-LANG-1124·11/25): 메뉴 이름은 모든 언어에서 HOME·모임·케미·굿즈·MY 그대로 쓴다. 언어마다 번역하지 않는다. */
 // hangul-ok: 메뉴 이름은 모든 언어에서 한국어 낱말로 고정한다(사용자 결정 MENU-LANG-1124)
-const fixedMenuLabel = { community: "모임", chemi: "케미", stan: "덕질", goods: "굿즈" } as const;
-export type FanSection = "home" | "community" | "chemi" | "favorites" | "my";
+const fixedMenuLabel = { community: "모임", daily: "일상", chemi: "케미", stan: "덕질", goods: "굿즈" } as const;
+export type FanSection = "home" | "community" | "daily" | "chemi" | "favorites" | "my";
 
 function useBrowserHash(pathname: string, query: string) {
   const [hash, setHash] = useState("");
@@ -79,6 +80,7 @@ export function localeSwitchHref(
 export function activeFanSection(pathname: string): FanSection {
   if (pathname === "/pages/groups" || pathname.startsWith("/pages/groups/")) return "favorites";
   if (pathname === "/chemi" || pathname.startsWith("/chemi/")) return "chemi";
+  if (pathname === "/daily") return "daily";
   if (pathname === "/community" || pathname.startsWith("/community/")) return "community";
   if (pathname === "/live" || pathname.startsWith("/live/") || pathname === "/celebrities" || pathname === "/bias" || pathname.startsWith("/bias/") || pathname.startsWith("/c/") || creatorSlugFromHomePath(pathname) !== null || pathname.startsWith(`/${WAVE_FANPAGE_SLUG}/programs/`)) return "favorites";
   if (
@@ -98,13 +100,22 @@ export function fanNavigationItems(
   groupsEnabled = false,
   chemiEnabled = false,
   goodsMenu = false,
+  dailyEnabled = false,
 ): readonly FanNavigationItem[] {
-  const items = baseNavigationItems(locale, pathname, groupsEnabled, goodsMenu);
+  const base = baseNavigationItems(locale, pathname, groupsEnabled, goodsMenu);
+  // 일상 takes the MY slot (HOME · 모임 · 일상 · 케미 · 굿즈); MY is then the first line of the profile menu.
+  const items = groupsEnabled && dailyEnabled ? withDaily(base, locale, pathname) : base;
   if (!chemiEnabled) return items;
   // 케미 sits right after the community tab (HOME · 모임 · 케미 · 덕질 · MY).
   const chemi: FanNavigationItem = { id: "chemi", href: `/chemi?locale=${locale}` as Route, label: fixedMenuLabel.chemi, icon: groupsEnabled ? <PencilHeaderIcon name="chemi" /> : undefined, isCurrent: activeFanSection(pathname) === "chemi" };
-  const at = items.findIndex((item) => item.id === "community") + 1;
+  const at = Math.max(items.findIndex((item) => item.id === "community"), items.findIndex((item) => item.id === "daily")) + 1;
   return [...items.slice(0, at), chemi, ...items.slice(at)];
+}
+
+function withDaily(items: readonly FanNavigationItem[], locale: FanLocale, pathname: string): readonly FanNavigationItem[] {
+  const daily: FanNavigationItem = { id: "daily", href: `/daily?locale=${locale}` as Route, label: fixedMenuLabel.daily, icon: <Sun aria-hidden="true" />, isCurrent: activeFanSection(pathname) === "daily" };
+  const rest = items.filter((item) => item.id !== "my"), at = rest.findIndex((item) => item.id === "community") + 1;
+  return [...rest.slice(0, at), daily, ...rest.slice(at)];
 }
 
 function baseNavigationItems(locale: FanLocale, pathname: string, groupsEnabled: boolean, goodsMenu: boolean): readonly FanNavigationItem[] {
@@ -140,6 +151,7 @@ function withGiftDot(items: readonly FanNavigationItem[], locale: FanLocale, gro
 const icons: Record<FanSection, ReactNode> = {
   home: <Home aria-hidden="true" />,
   community: <UsersRound aria-hidden="true" />,
+  daily: <Sun aria-hidden="true" />,
   chemi: <Sparkles aria-hidden="true" />,
   favorites: <Heart aria-hidden="true" />,
   my: <BookOpen aria-hidden="true" />,
@@ -149,6 +161,7 @@ function mobileLabel(section: FanSection, locale: FanLocale, groupsEnabled = fal
   if (section === "home") return locale === "ko" ? "홈" : translate(locale, localizedMessages.m8082d5c40271, "Home");
   if (section === "community") return communityCopy(locale).title;
   if (section === "chemi") return fixedMenuLabel.chemi;
+  if (section === "daily") return fixedMenuLabel.daily;
   if (section === "favorites") return groupsEnabled ? groupsCopy(locale).groups : locale === "ko" ? "최애" : translate(locale, localizedMessages.m7a1e6f7131e7, "Favorites");
   return "MY";
 }
@@ -191,12 +204,12 @@ export function FanAppHeader({
   const groupsEnabled = explicitGroupsEnabled ?? released;
   const chemiReleased = useChemiRelease();
   const chemiEnabled = explicitChemiEnabled ?? chemiReleased;
-  const goodsMenu = useGoodsMenu();
+  const goodsMenu = useGoodsMenu(), dailyEnabled = useDailyRelease();
   const browserPathname = usePathname() || currentPath || "/";
   const query = useSearchParams()?.toString() ?? "";
   const browserHash = useBrowserHash(browserPathname, query);
   const pathname = currentPath ?? browserPathname;
-  const items = withGiftDot(fanNavigationItems(locale, pathname, groupsEnabled, chemiEnabled, goodsMenu), locale, groupsEnabled);
+  const items = withGiftDot(fanNavigationItems(locale, pathname, groupsEnabled, chemiEnabled, goodsMenu, dailyEnabled), locale, groupsEnabled);
   const notificationsLabel = locale === "ko" ? "알림" : translate(locale, footerMessages.m2c4e2b786e56, "Notifications");
   const nextLocale = locale === "ko" ? "en" : "ko";
   const languageHref = localeSwitchHref(
@@ -237,10 +250,10 @@ export function FanAppBottomNavigation({ locale, currentPath, groupsEnabled: exp
   const groupsEnabled = explicitGroupsEnabled ?? released;
   const chemiReleased = useChemiRelease();
   const chemiEnabled = explicitChemiEnabled ?? chemiReleased;
-  const goodsMenu = useGoodsMenu();
+  const goodsMenu = useGoodsMenu(), dailyEnabled = useDailyRelease();
   const browserPathname = usePathname() || "/";
   const pathname = currentPath ?? browserPathname;
-  const items = withGiftDot(fanNavigationItems(locale, pathname, groupsEnabled, chemiEnabled, goodsMenu), locale, groupsEnabled).map((item) => ({
+  const items = withGiftDot(fanNavigationItems(locale, pathname, groupsEnabled, chemiEnabled, goodsMenu, dailyEnabled), locale, groupsEnabled).map((item) => ({
     ...item,
     icon: item.icon ?? icons[item.id as FanSection],
     label: <span>{groupsEnabled ? item.label : mobileLabel(item.id as FanSection, locale, groupsEnabled)}</span>,

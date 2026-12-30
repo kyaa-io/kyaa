@@ -1,0 +1,45 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { dailyTabEnabled } from "@/features/daily/domain/availability";
+import emptyRows from "@/server/__fixtures__/daily-rows-empty.json";
+
+vi.mock("server-only", () => ({}));
+const rpc = vi.hoisted(() => vi.fn());
+vi.mock("@/server/fan-posts/dependencies", () => ({ createContentDependencies: () => ({ rpc, authenticate: async () => null }) }));
+import { GET } from "./route";
+
+const get = (query = "") => GET(new Request(`http://localhost/api/daily${query}`));
+afterEach(() => { vi.unstubAllEnvs(); rpc.mockReset(); });
+
+describe("GET /api/daily", () => {
+  it("answers 404 and reads nothing while the tab is off", async () => {
+    vi.stubEnv("KYAA_DAILY_TAB", "false");
+    expect((await get()).status).toBe(404);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("reads as an anonymous visitor and answers the page", async () => {
+    vi.stubEnv("KYAA_DAILY_TAB", "true");
+    rpc.mockResolvedValue(emptyRows);
+    const response = await get("?category=place&locale=en");
+    expect(await response.json()).toEqual({ posts: [], nextCursor: null });
+    expect(rpc).toHaveBeenCalledWith("list_daily_posts", { p_app_user_id: null, p_category: "place", p_before: null, p_before_id: null, p_limit: 10, p_locale: "en" });
+  });
+
+  it("refuses a category that is not one", async () => {
+    vi.stubEnv("KYAA_DAILY_TAB", "true");
+    expect((await get("?category=cars")).status).toBe(400);
+  });
+});
+
+describe("KYAA_DAILY_TAB", () => {
+  it("decides when set, and unset keeps production closed", () => {
+    vi.stubEnv("APP_ENV", "prod");
+    vi.stubEnv("KYAA_DAILY_TAB", undefined);
+    expect(dailyTabEnabled()).toBe(false);
+    vi.stubEnv("KYAA_DAILY_TAB", "true");
+    expect(dailyTabEnabled()).toBe(true);
+    vi.stubEnv("APP_ENV", "dev");
+    vi.stubEnv("KYAA_DAILY_TAB", "false");
+    expect(dailyTabEnabled()).toBe(false);
+  });
+});
