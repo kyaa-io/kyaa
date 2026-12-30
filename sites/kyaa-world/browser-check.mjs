@@ -145,8 +145,18 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   await fresh.waitFor();
   console.log(width, 'block line: place kept, hidden after leaving, hidden tab and a failed answer');
 
-  // A tap on the Live line stops the line, the dot and every request; the keyboard button starts them again.
-  await page.locator('.live').click();
+  // The button is in sight without focus, takes a tap, covers nothing, and stops the line, the dot and every request;
+  // the keyboard starts them again.
+  const pause = page.locator('.stats__pause');
+  await page.evaluate(() => document.activeElement?.blur());
+  assert.equal(await pause.textContent(), 'Pause updates');
+  assert.deepEqual(await pause.evaluate((node) => { const style = getComputedStyle(node); return [style.opacity, style.pointerEvents, style.visibility]; }), ['1', 'auto', 'visible']);
+  assert.ok(await pause.evaluate((node) => {
+    const pill = node.getBoundingClientRect();
+    const words = ['#stats-badge-text', '#stats-block', '#stats-title'].map((id) => { const range = document.createRange(); range.selectNodeContents(document.querySelector(id)); return range.getBoundingClientRect(); });
+    return pill.height >= 44 && words.every((box) => box.right <= pill.left || box.bottom <= pill.top || box.top >= pill.bottom);
+  }), 'the pause button is a full target and covers no words');
+  await pause.click();
   const still = await liveLine();
   assert.match(still, /^\s*Paused · Updated \d\d:\d\d/);
   await page.waitForTimeout(500);
@@ -157,7 +167,8 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   assert.equal(await page.locator('.live__dot').evaluate((node) => getComputedStyle(node).animationName), 'none');
   await page.locator('#stats-title').click();
   await page.keyboard.press('Tab');
-  assert.equal(await page.locator('.stats__pause').evaluate((node) => getComputedStyle(node).opacity), '1');
+  assert.equal(await pause.evaluate((node) => node === document.activeElement), true);
+  assert.equal(await pause.textContent(), 'Resume updates');
   await page.keyboard.press('Enter');
   await page.locator('#stats-badge-text').filter({ hasText: /^Live · Updated \d+s ago$/ }).waitFor();
   await fresh.waitFor();
@@ -411,6 +422,14 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   await page.locator('.layers.is-flowing').waitFor();
   assert.deepEqual([await motion.textContent(), await motion.getAttribute('aria-pressed')], ['Pause motion', 'false']);
   assert.ok(await loops() > 0);
+  // A lit card does not cover the keyboard's focus outline.
+  await page.locator('.service').first().focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await page.locator('.layers').scrollIntoViewIfNeeded();
+  await page.locator('.layers.is-flowing').waitFor();
+  assert.deepEqual(await page.locator('.service').first().evaluate((node) => [node.matches(':focus-visible'), getComputedStyle(node, '::after').animationName, getComputedStyle(node, '::after').opacity]), [true, 'none', '0']);
+  await page.evaluate(() => document.activeElement.blur());
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('.layers:not(.is-flowing)').waitFor();
   assert.equal(await page.evaluate(() => document.querySelector('.layers').getAnimations({ subtree: true }).length), 0);

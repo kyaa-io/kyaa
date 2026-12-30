@@ -288,16 +288,19 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .stats .stat__label { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
 }
 .stats { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--kw-panel-pad); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--kw-radius-panel); background: var(--color-surface); }
-.stats__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.stats__head { display: flex; align-items: center; gap: var(--space-3); }
+.stats__head .section__title { flex: none; }
+.stats__head .live { margin-left: auto; }
 .live { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); font-size: var(--fan-action-label-size); line-height: var(--kw-label-leading); font-weight: var(--kw-weight-bold); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .live__block::before { content: "·"; content: "·" / ""; margin-right: var(--space-2); }
-/* The block number's place is kept where it has a line of its own (390); beside the words on PC nothing moves without it. */
-.live__block[data-empty] { visibility: hidden; }
-@media (min-width: 1024px) { .live__block[data-empty] { display: none; } }
-.stats__head { position: relative; }
-.stats[data-state="live"] .live, .stats[data-paused] .live { cursor: pointer; }
-.stats__pause { position: absolute; right: 0; top: 0; z-index: 1; }
-.stats__pause:not(:focus-visible) { opacity: 0; pointer-events: none; }
+/* Under 1280 the block number has a line of its own, clear of the dot, and its place is kept; beside the words nothing moves without it. */
+@media (max-width: 1279px) {
+  .live { display: grid; grid-template-columns: auto auto; }
+  .live__block { grid-column: 2; }
+  .live__block::before { content: none; }
+  .live__block[data-empty] { visibility: hidden; }
+}
+@media (min-width: 1280px) { .live__block[data-empty] { display: none; } }
 .live__dot { width: var(--kwc-dot); height: var(--kwc-dot); border-radius: 50%; background: var(--kw-text-ink-muted); }
 .stats[data-state="live"] .live__dot { background: var(--color-error); animation: live-pulse var(--kwc-pulse-duration) ease-in-out infinite; }
 @keyframes live-pulse { 50% { opacity: 0.35; transform: scale(1.4); } }
@@ -379,6 +382,8 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 @media (prefers-reduced-motion: no-preference) {
   .is-flowing .run i { animation: var(--way) var(--kwc-flow-cycle) linear infinite; animation-delay: var(--at, 0s); }
   .is-flowing .ring, .is-flowing .service::after { animation: lit var(--kwc-flow-cycle) ease-out infinite; animation-delay: var(--at, 0s); }
+  /* The lit ring would cover the keyboard's focus outline. */
+  .is-flowing .service:focus-visible::after { animation: none; }
   .is-flowing .service { animation: rise var(--kwc-flow-cycle) ease-out infinite; animation-delay: var(--at); }
   .is-flowing .giwa__shape::before { opacity: 0.78; }
   .is-flowing .giwa__shape::after { content: ""; position: absolute; top: -50%; bottom: -50%; left: 0; width: 45%; background: linear-gradient(90deg, transparent, var(--kw-bg-pill) 20%, var(--color-surface) 40% 65%, var(--kw-bg-pill) 85%, transparent); transform: translateX(-130%) skewX(-20deg); animation: sweep var(--kwc-flow-cycle) ease-in-out infinite; }
@@ -537,10 +542,9 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .section__lead { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); }
 
   .stats { gap: var(--space-5); }
-  .stats__head { flex-direction: column-reverse; align-items: flex-start; gap: var(--space-2); }
-  /* The block number takes its own line, under the words and clear of the dot. */
-  .live__block { flex-basis: 100%; padding-left: var(--space-4); }
-  .live__block::before { content: none; }
+  .stats__head { position: relative; flex-direction: column-reverse; align-items: flex-start; gap: var(--space-2); }
+  .stats__head .live { margin-left: 0; }
+  .stats__pause { position: absolute; top: 0; right: 0; }
   .stats .section__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
   .stats__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 

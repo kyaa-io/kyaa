@@ -300,11 +300,11 @@ document.addEventListener('visibilitychange', () => {
   schedule();
 });
 
-// A tap on the Live line stops the line and the figures, as a tap stops the hero video; the keyboard reaches a button.
+// The button beside the Live line stops the line and the figures.
 function setStatsPaused(next) {
   paused = next;
   stats.toggleAttribute('data-paused', paused);
-  statsPause.textContent = paused ? 'Resume updates' : 'Pause updates';
+  statsPause.firstChild.data = paused ? 'Resume' : 'Pause';
   endVisit();
   if (!paused) clearBlock();
   if (!paused && document.visibilityState === 'visible') startVisit();
@@ -312,7 +312,6 @@ function setStatsPaused(next) {
   tick();
 }
 statsPause.addEventListener('click', () => setStatsPaused(!paused));
-stats.querySelector('.live').addEventListener('click', () => { if (paused || stats.dataset.state === 'live') setStatsPaused(!paused); });
 reducedMotion.addEventListener('change', tick);
 Promise.allSettled([refresh(), refreshActivity()]).then(() => setTimeout(announceChanges, 1000));
 schedule();
