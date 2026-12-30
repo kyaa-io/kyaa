@@ -74,6 +74,15 @@ describe("automatic display translation", () => {
     await screen.findByText("Translated title"); expect(container.querySelector("a button")).toBeNull();
     expect(screen.getByText("Translated title")).toHaveAttribute("title", "번역할 제목");
   });
+  it("does not keep the source shown while another request is still translating, and asks again on the next view", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ translatedText: "아부다비", cached: false, fallback: true, pending: true }))
+      .mockResolvedValue(Response.json({ translatedText: "Abu Dhabi", cached: true })); vi.stubGlobal("fetch", fetcher);
+    const first = render(<TranslatedText text="아부다비" locale="en" />);
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+    await act(async () => {}); first.unmount();
+    render(<TranslatedText text="아부다비" locale="en" />);
+    await screen.findByText("Abu Dhabi"); expect(fetcher).toHaveBeenCalledTimes(2);
+  });
   it("falls back to the original text on a 503, shows no error, and stops asking for the next texts", async () => {
     context.auth.authenticated = false;
     const fetcher = vi.fn().mockImplementation(async () => Response.json({ error: { code: "TRANSLATION_UNAVAILABLE" } }, { status: 503 })); vi.stubGlobal("fetch", fetcher);

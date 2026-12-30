@@ -70,6 +70,8 @@ function requestTranslation(input: { force?: boolean; personal?: boolean; authen
         return [parsed.translatedText];
       }
       if (!raw || typeof raw !== "object") throw new Error("TRANSLATION_FAILED");
+      // Another request is still translating these texts: rejecting keeps this answer out of `requests`, so the next view asks again.
+      if ("pending" in raw && raw.pending === true) throw new Error("TRANSLATION_PENDING");
       const values = "translatedTexts" in raw ? raw.translatedTexts : "translatedText" in raw ? [raw.translatedText] : null;
       if (!Array.isArray(values) || values.length !== input.texts.length || values.some(text => typeof text !== "string" || !text.trim() || text.length > 100_000)) throw new Error("TRANSLATION_FAILED");
       return values as string[];

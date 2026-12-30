@@ -39,7 +39,10 @@ export type DisplayTranslationDependencies = {
   translate(texts: readonly string[], locale: AppLocale): Promise<Array<{ translatedText: string; detectedSourceLocale?: string }>>;
   secret: string; appOrigin: string; aws: boolean; vercel: boolean; localDevelopment: boolean;
   now?: () => Date;
+  wait?: (ms: number) => Promise<unknown>;
 };
+/** How long a request waits, in steps, for another request that is translating one of the same texts (6s in all). */
+const CLAIM_WAITS_MS = [300, 700, 1_000, 2_000, 2_000];
 
 /** Translates only the complete supplied text: this endpoint never looks up a client-selected resource or URL. */
 export function createDisplayTranslationHandler(deps: DisplayTranslationDependencies) {
@@ -64,13 +67,18 @@ export function createDisplayTranslationHandler(deps: DisplayTranslationDependen
       const prepared = texts.map(text => prepareText(text, value.targetLocale));
       const checkAccount = async () => { if (owner) await deps.rpc("read_display_translation", { p_app_user_id: owner, p_requester_hash: requesterHash,
         p_source_hash: sourceHash(texts[0]), p_target_locale: value.targetLocale }); };
-      const fallback = async () => { await checkAccount(); return json("text" in value ? { translatedText: texts[0], cached: false, fallback: true } : { translatedTexts: texts, cached: false, fallback: true }); };
+      const fallback = async (busy = false) => { await checkAccount(); const flags = { cached: false, fallback: true, ...(busy ? { pending: true } : {}) };
+        return json("text" in value ? { translatedText: texts[0], ...flags } : { translatedTexts: texts, ...flags }); };
       const pending = new Map<string, string>();
       prepared.forEach(item => { if (item.hash) pending.set(item.hash, item.text); });
       const resolved = new Map<string, string>();
       let providerCalled = false;
       if (pending.size) {
         try {
+          const readShared = async () => {
+            const stored = storedSchema.parse(await deps.rpc("read_shared_translations", { p_source_hashes: [...pending.keys()], p_target_locale: value.targetLocale, p_translator_version: TRANSLATOR_VERSION }));
+            for (const row of stored) { if (pending.has(row.sourceHash)) { resolved.set(row.sourceHash, row.translatedText); pending.delete(row.sourceHash); } }
+          };
           if (personal) {
             for (const hash of [...pending.keys()]) {
               const row = personalStoredSchema.parse(await deps.rpc("read_display_translation", { p_app_user_id: owner, p_requester_hash: requesterHash,
@@ -78,16 +86,20 @@ export function createDisplayTranslationHandler(deps: DisplayTranslationDependen
               if (row) { resolved.set(hash, row.translatedText); pending.delete(hash); }
             }
           } else {
-            const stored = storedSchema.parse(await deps.rpc("read_shared_translations", { p_source_hashes: [...pending.keys()], p_target_locale: value.targetLocale, p_translator_version: TRANSLATOR_VERSION }));
-            for (const row of stored) { if (pending.has(row.sourceHash)) { resolved.set(row.sourceHash, row.translatedText); pending.delete(row.sourceHash); } }
+            await readShared();
+            // The claim is refused when another request holds any of these texts: wait for it to store them, then claim only what is still missing.
+            for (let attempt = 0; pending.size; attempt++) {
+              const claimed = await deps.rpc("claim_shared_translation_requests", { p_source_hashes: [...pending.keys()],
+                p_target_locale: value.targetLocale, p_translator_version: TRANSLATOR_VERSION });
+              if (claimed !== false) break;
+              // Still held: show the source, and say so, so the client asks again later instead of keeping it.
+              if (attempt === CLAIM_WAITS_MS.length) return await fallback(true);
+              await (deps.wait ?? (ms => new Promise(resolve => setTimeout(resolve, ms))))(CLAIM_WAITS_MS[attempt]);
+              await readShared();
+            }
           }
           if (pending.size) {
             const missing = [...pending.entries()];
-            if (!personal) {
-              const claimed = await deps.rpc("claim_shared_translation_requests", { p_source_hashes: missing.map(([hash]) => hash),
-                p_target_locale: value.targetLocale, p_translator_version: TRANSLATOR_VERSION });
-              if (claimed === false) return await fallback();
-            }
             await reserveTranslation(deps.rpc, "reserve_display_translation_request", { p_app_user_id: owner, p_requester_hash: requesterHash,
               p_character_count: missing.reduce((sum, [, text]) => sum + Array.from(text).length, 0) });
             providerCalled = true;

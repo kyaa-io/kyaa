@@ -136,8 +136,31 @@ it("blocks a response when the account is deactivated during provider latency", 
 it("does not call the provider when another request owns the miss", async () => {
  const d = dependencies(); const original = d.rpc.getMockImplementation()!;
  d.rpc.mockImplementation(async (name, args) => name === "claim_shared_translation_requests" ? false : original(name, args));
- await createDisplayTranslationHandler(d)(request({ text: "Hello world", targetLocale: "ru" }));
+ const wait = vi.fn(async () => {});
+ const res = await createDisplayTranslationHandler({ ...d, wait })(request({ text: "Hello world", targetLocale: "ru" }));
+ expect(await res.json()).toEqual({ translatedText: "Hello world", cached: false, fallback: true, pending: true });
+ expect(wait.mock.calls.flat()).toEqual([300, 700, 1000, 2000, 2000]);
  expect(d.translate).not.toHaveBeenCalled();
+});
+it("answers both of two overlapping requests that share a text, sending the shared text to the provider once", async () => {
+ const d = dependencies(); const original = d.rpc.getMockImplementation()!;
+ // All-or-nothing, like claim_shared_translation_requests in the database.
+ const claimed = new Set<string>();
+ d.rpc.mockImplementation(async (name, args) => {
+  if (name !== "claim_shared_translation_requests") return original(name, args);
+  const hashes = args.p_source_hashes as string[];
+  if (hashes.some(hash => claimed.has(hash))) return false;
+  hashes.forEach(hash => claimed.add(hash)); return true;
+ });
+ let release!: () => void;
+ const held = new Promise<void>(resolve => { release = resolve; });
+ d.translate.mockImplementation(async (texts: readonly string[]) => { await held; return texts.map(text => ({ translatedText: `ru:${text}` })); });
+ const handle = createDisplayTranslationHandler({ ...d, wait: async () => { release(); await new Promise(resolve => setTimeout(resolve, 0)); } });
+ const [first, second] = await Promise.all([["Qasr Al Watan", "Abu Dhabi"], ["Louvre", "Abu Dhabi"]].map(async texts =>
+  (await handle(request({ texts, targetLocale: "ru" }))).json()));
+ expect(first).toEqual({ translatedTexts: ["ru:Qasr Al Watan", "ru:Abu Dhabi"], cached: false });
+ expect(second).toEqual({ translatedTexts: ["ru:Louvre", "ru:Abu Dhabi"], cached: false });
+ expect(d.translate.mock.calls.flatMap(call => call[0]).filter(text => text === "Abu Dhabi")).toHaveLength(1);
 });
 it("keeps personal text out of the shared cache and caches it for that reader only", async () => {
  const d = dependencies(); const original = d.rpc.getMockImplementation()!;
