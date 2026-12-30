@@ -136,6 +136,17 @@ const SENSITIVE_QUERY_VALUE = /@|^eyJ|^[A-Za-z0-9_-]{24,}$/;
 function captureQueryAllowed(search) {
   return [...new URLSearchParams(search)].every(([name, value]) => !SENSITIVE_QUERY_NAME.test(name) && !SENSITIVE_QUERY_VALUE.test(value));
 }
+// 정적 사이트(sites/<이름>) 캡처 영수증(tool: site-shot). 저장소의 그 폴더를 로컬 서버로 띄워 찍은 것이라 mode 가 없고 주소에 #구역이 붙을 수 있다.
+// 대신 영수증의 siteTree 가 검사 범위(base~head) 어느 커밋의 sites/<이름> 트리와 같아야 하고, 그림 크기가 영수증의 화면 크기와 맞아야 한다
+// (전체 화면 캡처는 화면보다 길고, 가로로 넘치는 페이지는 더 넓게 찍히므로 화면 크기 이상이면 받는다).
+function siteCaptureAllowed(meta, address, png, commits, head) {
+  const size = /^(\d{3,4})x(\d{3,4})$/.exec(meta.viewport ?? '');
+  if (address.protocol !== 'http:' || !/^(?:#[\w-]{1,64})?$/.test(address.hash) || typeof meta.site !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(meta.site) ||
+      meta.dirty !== false || typeof meta.fullPage !== 'boolean' || !size || !SHA.test(meta.siteTree ?? '') ||
+      [16, 20].some((at, i) => meta.fullPage ? png.readUInt32BE(at) < Number(size[i + 1]) : png.readUInt32BE(at) !== Number(size[i + 1])) ||
+      !git('ls-tree', head, '--', `sites/${meta.site}/index.html`)) return false;
+  return commits().some(sha => git('ls-tree', sha, '--', `sites/${meta.site}`).split(/\s/)[2] === meta.siteTree);
+}
 const disclosure = '예시 데이터로 만든 확인용 화면입니다.';
 const legacyDisclosure = '예시 데이터로 만든 로컬 화면입니다.';
 
@@ -145,7 +156,10 @@ function formatNoticeChange(line) {
 
 export function checkNotes(base, head, pullRequest = false) {
   if (!SHA.test(base) || !SHA.test(head)) throw new Error('INVALID_COMMIT');
-  const entries = readNoteEntries(pullRequest ? git('merge-base', base, head) : base, head);
+  const from = pullRequest ? git('merge-base', base, head) : base;
+  const entries = readNoteEntries(from, head);
+  let range;
+  const commits = () => range ??= [from, ...git('rev-list', `${from}..${head}`).split('\n').filter(Boolean)];
   const chemiEntries = entries.filter(({ file, note }) => file.includes('chemi') || /^\/chemi(?:\/|$)/.test(note.path));
   if (chemiEntries.length) {
     const holds = git('ls-tree', '--name-only', head, '--', NOTICE_HOLDS_PATH)
@@ -163,13 +177,16 @@ export function checkNotes(base, head, pullRequest = false) {
       const address = new URL(meta.url);
       const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(address.hostname);
       const png = execFileSync(process.env.GIT_EXECUTABLE || 'git', ['show', head + ':' + path], {maxBuffer: 5_000_000});
-      if (!['https:', 'http:'].includes(address.protocol) || address.username || address.password || !captureQueryAllowed(address.search) || address.hash ||
-          !LOCAL_CAPTURE_MODES.includes(meta.mode) || !['devshot', 'local-login'].includes(meta.tool) ||
-          (meta.tool === 'devshot' && address.origin !== 'https://dev.kyaa.io') ||
-          (meta.tool === 'local-login' && !loopback) ||
+      const site = meta.tool === 'site-shot';
+      if (!['https:', 'http:'].includes(address.protocol) || address.username || address.password || !captureQueryAllowed(address.search) ||
+          (site ? !loopback || !siteCaptureAllowed(meta, address, png, commits, head)
+            : address.hash || !LOCAL_CAPTURE_MODES.includes(meta.mode) || !['devshot', 'local-login'].includes(meta.tool) ||
+              (meta.tool === 'devshot' && address.origin !== 'https://dev.kyaa.io') ||
+              (meta.tool === 'local-login' && !loopback)) ||
           !Number.isFinite(Date.parse(meta.capturedAt)) || createHash('sha256').update(png).digest('hex') !== meta.sha256)
         throw new Error('INVALID_CAPTURE_RECEIPT: ' + path);
-      local ||= loopback;
+      // 정적 사이트 캡처는 커밋된 파일 그대로를 띄운 화면이라 예시 데이터 안내 문장을 요구하지 않는다.
+      local ||= loopback && !site;
     }
     if (note.images?.length && (changes.filter(line => line === disclosure).length !== Number(local) ||
         changes.some(line => line !== disclosure && /(?:예시|로컬).*화면|화면.*(?:예시|로컬)/.test(line))))

@@ -93,6 +93,58 @@ for (const { name, mode, url, disclosures, error } of [
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 }
+// 정적 사이트 캡처 영수증(site-shot). 받는 두 형식은 2026-12-30 kyaa.world 안내에서 거절됐던 영수증과 같은 칸이다.
+const sitePng = (width, height) => {
+  const png = Buffer.from('89504e470d0a1a0a0000000d494844520000000a0000000a0000000000000000', 'hex');
+  png.writeUInt32BE(width, 16); png.writeUInt32BE(height, 20);
+  return png;
+};
+for (const { name, receipt = {}, size = [1440, 900], tree = 'head', changes = [], error } of [
+  { name: 'accepts a static site section capture', receipt: { url: 'http://127.0.0.1:52114/#ecosystem', blockedHosts: ['sepolia-explorer.giwa.io'] } },
+  { name: 'accepts a full-page static site capture', receipt: { fullPage: true }, size: [1440, 5200] },
+  { name: 'accepts a full-page capture of a page wider than the viewport', receipt: { fullPage: true }, size: [1985, 4388] },
+  { name: 'rejects a full-page static site image narrower than the receipt size', receipt: { fullPage: true }, size: [390, 5200], error: 'INVALID_CAPTURE_RECEIPT' },
+  { name: 'rejects a viewport static site image taller than the receipt size', size: [1440, 5200], error: 'INVALID_CAPTURE_RECEIPT' },
+  { name: 'accepts a static site capture taken before the range changed nothing in the site', tree: 'base' },
+  { name: 'rejects a static site receipt whose tree is in no checked commit', tree: 'made-up', error: 'INVALID_CAPTURE_RECEIPT' },
+  { name: 'rejects a static site receipt written without a tree', receipt: { siteTree: undefined }, error: 'INVALID_CAPTURE_RECEIPT' },
+  { name: 'rejects a static site capture taken with uncommitted files', receipt: { dirty: true }, error: 'INVALID_CAPTURE_RECEIPT' },
+  { name: 'rejects a static site image that is not the receipt size', size: [390, 900], error: 'INVALID_CAPTURE_RECEIPT' },
+  { name: 'rejects a static site receipt for a deployed address', receipt: { url: 'https://kyaa.world/' }, error: 'INVALID_CAPTURE_RECEIPT' },
+  { name: 'rejects a static site receipt for a folder the repository does not have', receipt: { site: 'ghost' }, error: 'INVALID_CAPTURE_RECEIPT' },
+  { name: 'rejects a static site receipt whose image was replaced', receipt: { sha256: 'a'.repeat(64) }, error: 'INVALID_CAPTURE_RECEIPT' },
+  { name: 'rejects a static site receipt without a capture time', receipt: { capturedAt: undefined }, error: 'INVALID_CAPTURE_RECEIPT' },
+  { name: 'rejects a site-shot receipt renamed to an app tool', receipt: { tool: 'local-login' }, error: 'INVALID_CAPTURE_RECEIPT' },
+  { name: 'rejects the sample-data sentence on a static site capture', changes: [localDisclosure], error: 'INVALID_CAPTURE_DISCLOSURE' },
+]) {
+  test(`CLI check ${name}`, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'notice-site-capture-'));
+    const git = (...args) => execFileSync(process.env.GIT_EXECUTABLE || 'git', args, { cwd: dir, encoding: 'utf8' }).trim();
+    const image = 'release-notes/images/site.png', png = sitePng(...size);
+    try {
+      git('init', '-q'); git('config', 'user.name', 'Test'); git('config', 'user.email', 'test@example.invalid');
+      mkdirSync(join(dir, 'sites/demo'), { recursive: true });
+      writeFileSync(join(dir, 'sites/demo/index.html'), '<!doctype html><title>before</title>');
+      git('add', '.'); git('commit', '-qm', 'base');
+      const base = git('rev-parse', 'HEAD');
+      if (tree !== 'base') { writeFileSync(join(dir, 'sites/demo/index.html'), '<!doctype html><title>after</title>'); git('commit', '-qam', 'site'); }
+      const captured = git('rev-parse', 'HEAD');
+      mkdirSync(join(dir, 'release-notes/images'), { recursive: true });
+      writeFileSync(join(dir, image), png);
+      writeFileSync(join(dir, image + '.capture'), JSON.stringify({
+        tool: 'site-shot', site: 'demo', url: 'http://127.0.0.1:51968/', viewport: '1440x900', fullPage: false, head: captured,
+        siteTree: tree === 'made-up' ? 'd'.repeat(40) : git('rev-parse', 'HEAD:sites/demo'), dirty: false,
+        capturedAt: '2026-12-30T15:33:09.864Z', sha256: createHash('sha256').update(png).digest('hex'), ...receipt,
+      }));
+      writeFileSync(join(dir, 'release-notes/site.json'), JSON.stringify({ ...note, path: '/', changes: [...note.changes, ...changes], images: [image] }));
+      git('add', '.'); git('commit', '-qm', 'notice');
+      const result = spawnSync(process.execPath, [join(process.cwd(), 'scripts/deployment-notices.mjs'), 'check', base, git('rev-parse', 'HEAD')], { cwd: dir, encoding: 'utf8' });
+      assert.equal(result.status, error ? 1 : 0, result.stderr);
+      if (error) assert.match(result.stderr, new RegExp(error));
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+}
+
 function harness({ existing, prior, sendError, saveError } = {}) {
   const receipts = new Map();
   if (existing) receipts.set(sha, [existing]);
