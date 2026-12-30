@@ -90,7 +90,7 @@ export function PostItemsProvider({ info, loading = false, locale, hasPhoto, cre
     {info && <>
       <FanSheet open={group !== null && openGroupItems.length > 0 && !(placeInRail && group === "place")} onOpenChange={open => { if (!open) setGroup(null); }} title={group === "place" ? placeTitle : opened && group
         ? <span className={styles.backTitle}><FanIconButton ref={back} aria-label={t("backToList")} onClick={closeItem}><FanIcon icon={ChevronLeft} size={20} /></FanIconButton>{groupTitle}</span>
-        : groupTitle} closeLabel={t("close")}>
+        : groupTitle} closeLabel={t("close")} side={sheetItems ? "bottom" : "auto"}>
         {placeCard
           ? <div data-figma-node="18:1044">{placeCard}</div>
           : <div ref={sheetBody}>{opened
