@@ -217,7 +217,7 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
 // ---- Layout and motion states: short, tablet and wide screens. ---------------------------
 // Data and pictures arrive late, one figure cannot be read, the service rows get much longer text.
 const shots = process.env.SHOTS; // optional folder for the captures of these states
-for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [768, 1024], [844, 390], [1440, 900]]) {
+for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [768, 1024], [844, 390], [1440, 900], [430, 640], [480, 699], [600, 450], [639, 450]]) {
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
   const errors = [];
@@ -335,6 +335,43 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   console.log(width, height, 'video pauses by tap and keyboard; diagram still after 5 s');
 
   assert.deepEqual(errors, []);
+  await context.close();
+}
+
+// ---- Face grid: the eyes and chin stay in the picture and, under 1024, no badge or copy covers them. ----
+// Poster only (reduced motion). At 1024 and up the badges sit under the frame, so only the frame edges are checked.
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await context.route('**/api/live-dashboard', (route) => route.fulfill(json(dashboard)));
+  await context.route('https://sepolia-explorer.giwa.io/**', (route) => route.fulfill(json(route.request().url().includes('/api?') ? { result: [] } : { items: [], next_page_params: null })));
+  await page.goto(base, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  const rows = [];
+  const failed = [];
+  for (const width of [360, 390, 430, 479, 480, 600, 620, 639, 640, 768, 1023, 1024, 1440]) {
+    for (const height of [450, 560, 640, 699, 700, 844, 1024]) {
+      await page.setViewportSize({ width, height });
+      const at = await page.evaluate(() => {
+        const picture = document.querySelector('.hero__panel--idol img');
+        const box = picture.getBoundingClientRect();
+        const scale = Math.max(box.width / 720, box.height / 1280);
+        const top = box.top + (box.height - 1280 * scale) * parseFloat(getComputedStyle(picture).objectPosition.split(' ')[1]) / 100;
+        // Rows of the 720x1280 picture: brow 320, top of the eyes 360, chin 597.
+        const y = (row) => Math.round(top + row * scale);
+        const frame = document.querySelector('.hero__frame').getBoundingClientRect();
+        const badge = document.querySelector('.partners--media .partner').getBoundingClientRect();
+        const copy = document.querySelector('.hero__text').getBoundingClientRect();
+        return { frameTop: Math.round(frame.top), frameBottom: Math.round(frame.bottom), brow: y(320), eye: y(360), chin: y(597),
+          badge: badge.height ? Math.round(badge.top) : null, text: Math.round(copy.top), beside: copy.right <= box.left };
+      });
+      const clear = width >= 1024 || at.beside || at.chin <= at.badge;
+      rows.push(`${width}x${height} frame ${at.frameTop}-${at.frameBottom} brow ${at.brow} eye ${at.eye} chin ${at.chin} badge ${at.badge ?? 'below'} text ${at.text}${at.beside ? ' beside' : ''}`);
+      if (at.eye < at.frameTop || at.chin > at.frameBottom || !clear) failed.push(rows.at(-1));
+    }
+  }
+  console.log(rows.join('\n'));
+  assert.deepEqual(failed, [], 'eyes and chin stay clear');
   await context.close();
 }
 
