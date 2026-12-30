@@ -22,7 +22,7 @@ comment on constraint celebrities_slug_not_reserved on public.celebrities is
   'Root public handles must not collide with top-level app routes or public asset directories.';
 
 create function public.list_daily_posts(p_app_user_id uuid, p_category text default null, p_before timestamptz default null,
-  p_before_id uuid default null, p_limit integer default 10, p_locale public.content_locale default 'ko')
+  p_before_id uuid default null, p_limit integer default 10, p_locale public.content_locale default 'ko', p_creator text default null)
 returns jsonb language sql stable security definer set search_path='' as $$
   with candidates as materialized (
     select n.id, n.slug, n.display_published_at, c.slug as celebrity_slug, c.image_url as celebrity_image,
@@ -32,6 +32,7 @@ returns jsonb language sql stable security definer set search_path='' as $$
     join public.celebrity_notice_localizations l on l.notice_id = n.id and l.locale = p_locale
     left join public.celebrity_localizations cl on cl.celebrity_id = c.id and cl.locale = p_locale
     where n.post_type = 'artist_post' and n.publication_status = 'published' and n.archived_at is null
+      and (p_creator is null or c.slug = p_creator)
       and exists (select 1 from public.notice_items i where i.notice_id = n.id and i.is_public and i.creator_confirmed_at is not null
         and (p_category is null or i.category = p_category))
       and (p_before is null or (n.display_published_at, n.id) < (p_before, p_before_id))
@@ -57,8 +58,8 @@ returns jsonb language sql stable security definer set search_path='' as $$
   )
 $$;
 
-revoke all on function public.list_daily_posts(uuid, text, timestamptz, uuid, integer, public.content_locale) from public, anon, authenticated, service_role;
-grant execute on function public.list_daily_posts(uuid, text, timestamptz, uuid, integer, public.content_locale) to service_role;
+revoke all on function public.list_daily_posts(uuid, text, timestamptz, uuid, integer, public.content_locale, text) from public, anon, authenticated, service_role;
+grant execute on function public.list_daily_posts(uuid, text, timestamptz, uuid, integer, public.content_locale, text) to service_role;
 
 notify pgrst, 'reload schema';
 commit;

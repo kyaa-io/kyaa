@@ -245,8 +245,10 @@ export function createContentHandlers(deps: ContentDependencies) {
       const url = new URL(request.url), p_app_user_id = await owner(request, true);
       const category = one(url, "category");
       const p_category = category === undefined ? null : dailyCategorySchema.parse(category);
+      const creator = one(url, "creator");
+      const p_creator = creator === undefined ? null : celebritySlugSchema.parse(creator);
       const { p_before, p_before_id, p_locale } = pageParams(request);
-      const raw = await deps.rpc("list_daily_posts", { p_app_user_id, p_category, p_before, p_before_id, p_limit: 10, p_locale });
+      const raw = await deps.rpc("list_daily_posts", { p_app_user_id, p_category, p_before, p_before_id, p_limit: 10, p_locale, p_creator });
       return json(await dailyFeed(raw, (name, args) => deps.rpc(name, args)));
     }),
     attachmentPolicy: (request: Request, slug: string) => run(async () => { celebritySlugSchema.parse(slug); return json(checked(postAttachmentPolicySchema,await deps.rpc('read_fan_post_attachment_policy',{p_app_user_id:await owner(request),p_slug:slug}))); }),

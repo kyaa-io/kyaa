@@ -20,26 +20,27 @@ describe("GET /api/daily", () => {
   it("reads as an anonymous visitor and answers the page", async () => {
     vi.stubEnv("KYAA_DAILY_TAB", "true");
     rpc.mockResolvedValue(emptyRows);
-    const response = await get("?category=place&locale=en");
+    const response = await get("?category=place&locale=en&creator=yuna");
     expect(await response.json()).toEqual({ posts: [], nextCursor: null });
-    expect(rpc).toHaveBeenCalledWith("list_daily_posts", { p_app_user_id: null, p_category: "place", p_before: null, p_before_id: null, p_limit: 10, p_locale: "en" });
+    expect(rpc).toHaveBeenCalledWith("list_daily_posts", { p_app_user_id: null, p_category: "place", p_before: null, p_before_id: null, p_limit: 10, p_locale: "en", p_creator: "yuna" });
   });
 
-  it("refuses a category that is not one", async () => {
+  it("refuses a category or a creator handle that is not one", async () => {
     vi.stubEnv("KYAA_DAILY_TAB", "true");
     expect((await get("?category=cars")).status).toBe(400);
+    expect((await get("?creator=Not%20A%20Handle")).status).toBe(400);
+    expect(rpc).not.toHaveBeenCalled();
   });
 });
 
 describe("KYAA_DAILY_TAB", () => {
-  it("decides when set, and unset keeps production closed", () => {
-    vi.stubEnv("APP_ENV", "prod");
+  it("opens only when set to true, on DEV too", () => {
+    vi.stubEnv("APP_ENV", "dev");
     vi.stubEnv("KYAA_DAILY_TAB", undefined);
+    expect(dailyTabEnabled()).toBe(false);
+    vi.stubEnv("KYAA_DAILY_TAB", "false");
     expect(dailyTabEnabled()).toBe(false);
     vi.stubEnv("KYAA_DAILY_TAB", "true");
     expect(dailyTabEnabled()).toBe(true);
-    vi.stubEnv("APP_ENV", "dev");
-    vi.stubEnv("KYAA_DAILY_TAB", "false");
-    expect(dailyTabEnabled()).toBe(false);
   });
 });

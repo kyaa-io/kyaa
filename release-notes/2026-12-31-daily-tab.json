@@ -1,9 +1,0 @@
-{
-  "changes": [
-    "일상 탭이 생겨 크리에이터 게시물에 담긴 옷, 뷰티 제품, 음식, 장소를 사진과 함께 모아 볼 수 있어요.",
-    "MY는 화면 위 프로필 사진을 눌러 열어요.",
-    "예시 데이터로 만든 로컬 화면입니다."
-  ],
-  "path": "/daily",
-  "images": ["release-notes/images/daily-tab-390.png", "release-notes/images/daily-tab-1440.png"]
-}

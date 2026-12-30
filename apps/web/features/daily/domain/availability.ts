@@ -1,9 +1,6 @@
 import "server-only";
-import { chemiPreview } from "@/features/chemi/domain/availability";
 
-/** The 일상 tab's switch. KYAA_DAILY_TAB decides when set ("true" opens, anything else closes); unset, it is open only where the
- * other previews are (DEV, preview, local), so production keeps today's tabs until the value is set. */
+/** The 일상 tab's switch: closed everywhere unless KYAA_DAILY_TAB is "true". Off, the tabs and pages are as before. */
 export function dailyTabEnabled() {
-  const value = process.env.KYAA_DAILY_TAB;
-  return value === undefined ? chemiPreview() : value === "true";
+  return process.env.KYAA_DAILY_TAB === "true";
 }

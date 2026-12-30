@@ -33,7 +33,6 @@
   { "id": "guide", "path": "/guide", "label": "가이드", "sources": ["apps/web/app/guide/", "apps/web/features/dukjil-guide/"] },
   { "id": "pricing", "path": "/pricing", "label": "요금", "sources": ["apps/web/app/pricing/"] },
   { "id": "about", "path": "/about", "label": "소개", "sources": ["apps/web/app/about/"] },
-  { "id": "daily", "path": "/daily", "label": "일상", "sources": ["apps/web/app/daily/", "apps/web/features/daily/"] },
   { "id": "notifications", "path": "/notifications", "label": "알림", "sources": ["apps/web/app/notifications/", "apps/web/features/notification/"] }
  ]
 }
