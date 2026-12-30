@@ -27,7 +27,7 @@ export function DailyHeart({ post, locale, returnTo }: { post: DailyPost; locale
   async function toggle() {
     const before = { liked, count };
     setLocal({ liked: !liked, count: count + (liked ? -1 : 1) });
-    const result = await mutation.request(`/api/celebrities/${post.celebritySlug}/notices/${post.slug}/reaction?locale=${locale}`, "PUT", { reaction: liked ? null : "like" });
+    const result = await mutation.request(`/api/celebrities/${post.celebritySlug}/notices/${post.slug}/reaction?locale=${locale}`, "PUT", { reaction: liked ? "none" : "like" });
     const parsed = answerSchema.safeParse(result), reward = registrationReward(result);
     setLocal(parsed.success ? { liked: parsed.data.reaction === "like", count: parsed.data.likeCount } : before);
     if (reward) celebrateReward({ locale, ...reward });

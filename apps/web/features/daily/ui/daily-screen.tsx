@@ -52,7 +52,7 @@ function DailyPageCards({ cursor, index, ...props }: ListProps & { cursor: strin
   }, [nextCursor, next, key, index]);
   const t = dailyCopy(locale);
   if (page.state.status === "loading") return <Skeletons locale={locale} />;
-  if (!data) return <li className={styles.state} data-row=""><FanState kind="error" inline title={t("failed")} actions={<FanAction variant="neutral" onClick={page.retry}>{contentCopy(locale).retry}</FanAction>} /></li>;
+  if (!data) return <li className={styles.state} data-row=""><FanState kind="error" inline compact title={t("failed")} actions={<FanAction variant="neutral" size="sm" onClick={page.retry}>{contentCopy(locale).retry}</FanAction>} /></li>;
   if (index === 0 && data.posts.length === 0 && !nextCursor) return <li className={styles.state} data-row="">
     <FanState kind="empty" title={t("empty")} action={creator ? { label: t("viewAll"), href: `/daily?locale=${locale}` } : { label: t("viewFanpage"), href: `/celebrities?locale=${locale}` }} />
   </li>;
