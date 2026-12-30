@@ -272,6 +272,8 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 /* Stats. On PC it has a screen to itself: centred in the height under the header, so the ecosystem starts below it. */
 @media (min-width: 1024px) {
   .stats-screen { display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - var(--kw-nav-height)); }
+  /* Six tiles from 1280: the narrower sides keep every name on one line. */
+  .stats .stat { padding-inline: calc(var(--space-2) - var(--kw-border-strong)); }
   .stats .stat__label { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
 }
 .stats { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--kw-panel-pad); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--kw-radius-panel); background: var(--color-surface); }
