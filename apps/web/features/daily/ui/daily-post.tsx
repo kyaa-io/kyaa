@@ -35,11 +35,11 @@ export function DailyPicture({ picture, locale }: { picture: DailyPost["picture"
 }
 
 /** One post. Below 768px: author, picture, text and heart. From there: picture, author and heart, text (DOM order stays; CSS places it). */
-export function DailyPostItem({ post, locale, returnTo }: { post: DailyPost; locale: AppLocale; returnTo: string }) {
+export function DailyPostItem({ post, locale, returnTo, figmaNode }: { post: DailyPost; locale: AppLocale; returnTo: string; figmaNode?: string }) {
   const name = creatorName(post.celebritySlug, locale, post.celebrityName);
   const href = dailyPostHref(post, locale, returnTo);
   const info = { items: post.items, editedAt: null, editedByKind: null, sourceUrl: null, sourcePlatform: null };
-  return <li className={styles.post} data-row="" data-daily-post={post.id} data-figma-node="85:221 85:250 85:1092 85:1093 85:1097 85:1098 85:1102 85:1103 85:1107 85:1108">
+  return <li className={styles.post} data-row="" data-daily-post={post.id} data-figma-node={figmaNode}>
     <Link className={styles.author} href={`${creatorHomeHref(post.celebritySlug)}?locale=${locale}` as Route}>
       <span className={styles.face}><CreatorAvatar slug={post.celebritySlug} src={post.celebrityImage} size={32} photos={undefined} /></span>
       <FanText role="item">{name}</FanText>

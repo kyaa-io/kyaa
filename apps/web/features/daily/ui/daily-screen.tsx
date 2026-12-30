@@ -18,6 +18,9 @@ import { DailyPostItem } from "./daily-post";
 import { useMasonry } from "./use-masonry";
 import styles from "./daily.module.css";
 
+/** 시안의 얼굴·카드 자리(390 85:178 · 1440 85:1083). 자리마다 하나씩 견준다. */
+const FACE_NODES = ["85:208 85:1087", "85:212 85:1088", "85:216 85:1089"];
+const CARD_NODES = ["85:221 85:1092", "85:250 85:1097", "85:1102", "85:1107"];
 const parsePage = (value: unknown) => dailyPageSchema.parse(value);
 /** How many pages each list had open, so going back draws the same length again and the browser can return to the same place. */
 const opened = new Map<string, number>();
@@ -57,7 +60,7 @@ function DailyPageCards({ cursor, index, ...props }: ListProps & { cursor: strin
     <FanState kind="empty" title={t("empty")} action={creator ? { label: t("viewAll"), href: `/daily?locale=${locale}` } : { label: t("viewFanpage"), href: `/celebrities?locale=${locale}` }} />
   </li>;
   return <>
-    {data.posts.map(post => <DailyPostItem key={post.id} post={post} locale={locale} returnTo={returnTo} />)}
+    {data.posts.map((post, at) => <DailyPostItem key={post.id} figmaNode={index === 0 ? CARD_NODES[at] : undefined} post={post} locale={locale} returnTo={returnTo} />)}
     {nextCursor && (next ? <DailyPageCards {...props} cursor={nextCursor} index={index + 1} /> : <li ref={end} className={styles.end} data-row="" aria-hidden="true" />)}
   </>;
 }
@@ -69,12 +72,12 @@ export function DailyScreen({ locale, creator }: { locale: AppLocale; creator: s
   const faces = Array.isArray(creators) ? creators : [];
   const list = useMasonry();
   const href = (slug: string | null) => `/daily?${slug ? `creator=${slug}&` : ""}locale=${locale}`;
-  return <div className={styles.screen} data-daily-screen="" data-figma-node={creator ? "88:1311 88:1438" : "85:178 85:1083"}>
+  return <div className={styles.screen} data-daily-screen="" data-figma-node={creator ? "88:1311 88:1438" : undefined}>
     <div className={styles.title}><FanHeading as="h1">{t("title")}</FanHeading></div>
     {(!Array.isArray(creators) || creators.length > 1) && <div className={styles.rail} data-figma-node="85:198 85:1085">
       <FanAvatarRail locale={locale} label={t("title")} current={creator ?? "all"} loading={creators === null ? 3 : 0}
         items={[{ key: "all", name: t("all"), icon: <FanIcon icon={LayoutGrid} size={20} />, href: href(null), figmaNode: "85:199 85:1086" },
-          ...faces.map(entry => ({ key: entry.slug, name: creatorName(entry.slug, locale, entry.name), image: { slug: entry.slug, src: entry.image }, href: href(entry.slug), figmaNode: "85:208 85:212 85:216 85:1087 85:1088 85:1089" }))]} />
+          ...faces.map((entry, at) => ({ key: entry.slug, name: creatorName(entry.slug, locale, entry.name), image: { slug: entry.slug, src: entry.image }, href: href(entry.slug), figmaNode: FACE_NODES[at] }))]} />
     </div>}
     <ul ref={list} className={styles.list} data-figma-node="85:220 85:1090"><DailyPageCards key={creator ?? "all"} index={0} cursor={null} locale={locale} creator={creator} returnTo={href(creator)} onCreators={setCreators} /></ul>
   </div>;
