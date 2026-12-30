@@ -69,9 +69,9 @@ export function DailyScreen({ locale, creator }: { locale: AppLocale; creator: s
   const faces = Array.isArray(creators) ? creators : [];
   const list = useMasonry();
   const href = (slug: string | null) => `/daily?${slug ? `creator=${slug}&` : ""}locale=${locale}`;
-  return <div className={styles.screen} data-daily-screen="">
+  return <div className={styles.screen} data-daily-screen="" data-figma-node={creator ? "88:1311 88:1438" : "85:178 85:1083"}>
     <div className={styles.title}><FanHeading as="h1">{t("title")}</FanHeading></div>
-    {(!Array.isArray(creators) || creators.length > 1) && <div className={styles.rail} data-figma-node="85:178 85:1083">
+    {(!Array.isArray(creators) || creators.length > 1) && <div className={styles.rail}>
       <FanAvatarRail locale={locale} label={t("title")} current={creator ?? "all"} loading={creators === null ? 3 : 0}
         items={[{ key: "all", name: t("all"), icon: <FanIcon icon={LayoutGrid} size={20} />, href: href(null) },
           ...faces.map(entry => ({ key: entry.slug, name: creatorName(entry.slug, locale, entry.name), image: { slug: entry.slug, src: entry.image }, href: href(entry.slug) }))]} />
