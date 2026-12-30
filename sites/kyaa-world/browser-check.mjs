@@ -426,7 +426,8 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   await page.locator('.service').first().focus();
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
-  await page.locator('.layers').scrollIntoViewIfNeeded();
+  // A diagram taller than the window counts as already in view after the focus scroll, so put its head at the top.
+  await page.locator('.layers').evaluate((node) => node.scrollIntoView({ behavior: 'instant', block: 'start' }));
   await page.locator('.layers.is-flowing').waitFor();
   assert.deepEqual(await page.locator('.service').first().evaluate((node) => [node.matches(':focus-visible'), getComputedStyle(node, '::after').animationName, getComputedStyle(node, '::after').opacity]), [true, 'none', '0']);
   await page.evaluate(() => document.activeElement.blur());
@@ -533,7 +534,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   console.log('stats screen: the ecosystem starts below it');
 
   // From 1280 wide each section is exactly one screen under the header, and the badges share the stats screen.
-  for (const [width, height] of [[1280, 720], [1280, 800], [1366, 768], [1440, 900], [1536, 864], [1920, 1080]]) {
+  for (const [width, height] of [[1280, 640], [1366, 650], [1280, 720], [1280, 760], [1280, 820], [1280, 800], [1366, 768], [1440, 900], [1536, 864], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
     const at = await page.evaluate(() => {
       const room = innerHeight - document.querySelector('.nav').offsetHeight;
@@ -545,6 +546,13 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     assert.deepEqual(at.boxes.filter(([, over]) => over !== 0), [], `${width}x${height}: a section is not one screen`);
     assert.deepEqual(at.badges, [true, true], `${width}x${height}: the two badges head the stats`);
     assert.equal(at.columns, 1, `${width}x${height}: the mosaic columns end level`);
+    // An open service panel stays on the same screen.
+    for (const name of ['community', 'spot', 'engage', 'collectibles', 'connect']) {
+      await page.locator(`.service--${name}`).click();
+      const over = await page.evaluate(() => Math.round(document.querySelector('#ecosystem').getBoundingClientRect().height) - (innerHeight - document.querySelector('.nav').offsetHeight));
+      assert.equal(over, 0, `${width}x${height}: the open ${name} panel is taller than the screen`);
+      await page.locator(`.service--${name}`).click();
+    }
   }
   console.log('from 1280 wide: five sections of one screen each');
   await context.close();
