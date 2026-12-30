@@ -1,8 +1,9 @@
 // Browser checks for the stats tiles and the English-only page, at 1440 and 390.
 // Usage: node dev-server.mjs 4181 & node browser-check.mjs http://127.0.0.1:4181 [video-dir]
+// BROWSER=chromium (default), webkit or firefox picks the engine.
 // Both widths run side by side. Every answer from kyaa.io and the explorer is a fixture, so the record that rolls the number is made up.
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import * as playwright from 'playwright';
 import { FALLBACK_HUB_ADDRESS, TILE_LINKS } from './lib.mjs';
 
 const [base = 'http://127.0.0.1:4181', videoDir] = process.argv.slice(2);
@@ -26,7 +27,12 @@ RECORDS.full = [at('0xended', FULL_BLOCK - 1, 0), ...Array.from({ length: 1000 }
 RECORDS.full[0].topics = ['0x715b27f1fb39ae4614943b2f07a7d16613eda73380af3c03f4c93164877848c6', '0xlost'];
 const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
 
-const browser = await chromium.launch();
+const engine = process.env.BROWSER || 'chromium';
+assert.ok(['chromium', 'webkit', 'firefox'].includes(engine), `unknown BROWSER ${engine}`);
+const browser = await playwright[engine].launch();
+console.log('engine', engine, browser.version());
+// Like Safari on a Mac, WebKit's plain Tab passes over buttons and links: Option+Tab walks them.
+const TAB = engine === 'webkit' ? 'Alt+Tab' : 'Tab';
 await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   const context = await browser.newContext({ viewport: { width, height }, ...(videoDir && width === 390 ? { recordVideo: { dir: videoDir, size: { width, height } } } : {}) });
   const page = await context.newPage();
@@ -166,7 +172,7 @@ await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
   assert.deepEqual(asked, []);
   assert.equal(await page.locator('.live__dot').evaluate((node) => getComputedStyle(node).animationName), 'none');
   await page.locator('#stats-title').click();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(TAB);
   assert.equal(await pause.evaluate((node) => node === document.activeElement), true);
   assert.equal(await pause.textContent(), 'Resume updates');
   await page.keyboard.press('Enter');
@@ -310,7 +316,8 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   const places = () => page.evaluate(() => ['.hero__frame', '#stats', '#ecosystem', '#creators', '#community', '.footer']
     .map((selector) => { const r = document.querySelector(selector).getBoundingClientRect(); return `${selector} ${Math.round(r.top + scrollY)}+${Math.round(r.height)}`; }));
   await page.goto(base, { waitUntil: 'domcontentloaded' });
-  await page.evaluate(() => document.fonts.ready);
+  // Not fonts.ready: WebKit settles that only after load, which the held pictures keep waiting.
+  await page.waitForFunction(() => document.fonts.status === 'loaded');
   const loading = await places();
   if (shots) await page.screenshot({ path: `${shots}/loading-${width}x${height}.png` });
   release();
@@ -424,8 +431,8 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   assert.ok(await loops() > 0);
   // A lit card does not cover the keyboard's focus outline.
   await page.locator('.service').first().focus();
-  await page.keyboard.press('Shift+Tab');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(`Shift+${TAB}`);
+  await page.keyboard.press(TAB);
   // A diagram taller than the window counts as already in view after the focus scroll, so put its head at the top.
   await page.locator('.layers').evaluate((node) => node.scrollIntoView({ behavior: 'instant', block: 'start' }));
   await page.locator('.layers.is-flowing').waitFor();
@@ -470,7 +477,8 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
         return [{ name, eye: Math.round(top + eyeRow * scale), chin: Math.round(top + chinRow * scale), beside: copy.right <= box.left }];
       });
       return { frameTop: Math.round(frame.top), frameBottom: Math.round(frame.bottom), faces, text: Math.round(copy.top),
-        title: getComputedStyle(document.querySelector('.hero__title')).fontSize };
+        // WebKit reports a viewport-sized 58px as 58.000004px.
+        title: `${Number(parseFloat(getComputedStyle(document.querySelector('.hero__title')).fontSize).toFixed(2))}px` };
     });
     const clear = at.faces.every((face) => face.eye >= at.frameTop && face.chin <= at.frameBottom && (face.beside || face.chin <= at.text));
     rows.push(`${width}x${height} frame ${at.frameTop}-${at.frameBottom} ${at.faces.map((face) => `${face.name} ${face.eye}-${face.chin}${face.beside ? ' beside' : ''}`).join(' ')} text ${at.text} title ${at.title}`);
@@ -529,7 +537,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       scrollTo(0, document.querySelector('.stats-screen').getBoundingClientRect().top + scrollY - document.querySelector('.nav').offsetHeight);
       return document.querySelector('#ecosystem').getBoundingClientRect().top - innerHeight;
     });
-    assert.ok(next >= 0, `${width}x${height}: the ecosystem shows ${-next}px under the stats`);
+    // Firefox lays out in fractions of a pixel (0.05px at 1280x720): under half a pixel nothing shows.
+    assert.ok(next > -0.5, `${width}x${height}: the ecosystem shows ${-next}px under the stats`);
   }
   console.log('stats screen: the ecosystem starts below it');
 
@@ -549,12 +558,13 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       const room = innerHeight - document.querySelector('.nav').offsetHeight;
       const boxes = ['.hero', '.stats-screen', '#ecosystem', '#creators', '#community'].map((selector) => [selector, Math.round(document.querySelector(selector).getBoundingClientRect().height) - room]);
       const badges = [...document.querySelectorAll('.partner')].filter((node) => node.offsetParent);
-      const columns = [...document.querySelectorAll('.mosaic--wide .mosaic__column')].map((column) => Math.round(column.lastElementChild.getBoundingClientRect().bottom));
-      return { empty, boxes, badges: badges.map((node) => Boolean(node.closest('.stats-screen'))), columns: new Set(columns).size };
+      const columns = [...document.querySelectorAll('.mosaic--wide .mosaic__column')].map((column) => column.lastElementChild.getBoundingClientRect().bottom);
+      return { empty, boxes, badges: badges.map((node) => Boolean(node.closest('.stats-screen'))), columnSpread: Math.max(...columns) - Math.min(...columns) };
     });
     assert.deepEqual(at.boxes.filter(([, over]) => over !== 0), [], `${width}x${height}: a section is not one screen`);
     assert.deepEqual(at.badges, [true, true], `${width}x${height}: the two badges head the stats`);
-    assert.equal(at.columns, 1, `${width}x${height}: the mosaic columns end level`);
+    // WebKit's columns differ by .02px, which rounding can split: under half a pixel they are level.
+    assert.ok(at.columnSpread < 0.5, `${width}x${height}: the mosaic columns end level (${at.columnSpread}px apart)`);
     assert.deepEqual(at.empty.filter(([, share]) => share > 0.12), [], `${width}x${height}: a band of empty space`);
     // An open service panel stays on the same screen.
     for (const name of ['community', 'spot', 'engage', 'collectibles', 'connect']) {
