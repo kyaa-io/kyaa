@@ -124,8 +124,13 @@
   --kwc-logo-bleed: -8px;
   --kwc-roll-duration: 1s;
   --kwc-roll-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --kwc-flow-duration: 1.6s;
-  --kwc-chain-duration: 2.4s;
+  --kwc-flow-cycle: 4.8s;
+  --kwc-flow-dot: 16px;
+  --kwc-flow-dot-offset: -9px;
+  --kwc-flow-ring: 6px;
+  --kwc-giwa-width: 134px;
+  --kwc-giwa-height: 32px;
+  --z-arrow: 2;
   --z-nav: 10;
   --z-skip: 20;
 }
@@ -162,6 +167,8 @@
     --kwc-card-text: 168px;
     --kwc-controls-inset: 12px;
     --kwc-badge-logo-giwa: 12px;
+    --kwc-giwa-width: 101px;
+    --kwc-giwa-height: 24px;
     --kwc-badge-logo-gasok: 8px;
     --kwc-hero-under: 58px;
     --kwc-hero-min: min-content;
@@ -312,37 +319,76 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 .layer--proof, .layer--base { align-self: stretch; }
 .layer__name { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); font-weight: var(--kw-weight-bold); letter-spacing: var(--kw-track-heading); }
 .layer__detail { font-size: var(--fan-body-size); line-height: var(--fan-body-leading); color: var(--kw-text-ink-muted); }
-.layer--base { position: relative; margin-top: var(--kwc-drop); border-color: var(--kw-bg-ink); border-width: 0; background: var(--kw-bg-ink); color: var(--kw-text-on-media); }
+.layer--base { position: relative; margin-top: var(--kwc-drop); padding-block: var(--space-4); border-color: var(--kw-bg-ink); border-width: 0; background: var(--kw-bg-ink); color: var(--kw-text-on-media); }
 .layer--base .layer__detail { color: var(--kw-text-on-media-muted); }
 .layer--proof { position: relative; }
-/* The GIWA chain: five linked blocks, confirmed one after another. */
-.chain { display: flex; gap: var(--space-4); margin-top: var(--space-2); }
-.chain i { position: relative; width: var(--space-3); height: var(--space-3); background: var(--kw-bg-pill); }
-.is-flowing .chain i { animation: chain-block var(--kwc-chain-duration) ease-in-out 1; }
-.chain i + i::before { content: ""; position: absolute; right: 100%; top: calc(50% - var(--kw-border-strong) / 2); width: var(--space-4); height: var(--kw-border-strong); background: var(--kw-bg-pill); }
-.chain i:nth-child(2) { animation-delay: calc(var(--kwc-chain-duration) / 8); }
-.chain i:nth-child(3) { animation-delay: calc(var(--kwc-chain-duration) / 4); }
-.chain i:nth-child(4) { animation-delay: calc(var(--kwc-chain-duration) * 3 / 8); }
-.chain i:nth-child(5) { animation-delay: calc(var(--kwc-chain-duration) / 2); }
-@keyframes chain-block { 0%, 60% { opacity: 0.35; transform: none; } 25% { opacity: 1; transform: scale(1.3); } 100% { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .is-flowing .chain i { animation: none; } }
 /* Connectors: a stem from the protocol, one bar across the five services, lines down to Proof and GIWA. */
 .layer--root + .services { margin-top: var(--kwc-stem); }
 .layer--root { position: relative; }
 .layer--root::after, .layer--base::before { content: ""; position: absolute; top: 100%; left: calc(50% - var(--kw-border-strong) / 2); width: var(--kw-border-strong); height: var(--kwc-stem); background: var(--kw-border-ink); }
 .layer--root::after { top: calc(100% + var(--kw-border-strong)); }
 .layer--base::before { top: auto; bottom: 100%; height: var(--kwc-drop); }
-/* Flow: down from the protocol to Proof of Fandom, and up from GIWA into it. It runs when the diagram comes into view
-   and rests as a still arrow within five seconds (three passes of 1.6s). */
-.layer--root::before, .layer--proof::before, .layer--base::after { content: ""; position: absolute; left: calc(50% - var(--space-1)); width: var(--space-2); height: var(--space-2); border-right: var(--kw-border-strong) solid var(--kw-border-ink); border-bottom: var(--kw-border-strong) solid var(--kw-border-ink); transform: rotate(45deg); }
-.is-flowing .layer--root::before, .is-flowing .layer--proof::before, .is-flowing .layer--base::after { animation: flow-down var(--kwc-flow-duration) linear 3; }
+/* Arrows: down from the protocol to Proof of Fandom, and up from GIWA into it. They stand still above the light dot. */
+.layer--root::before, .layer--proof::before, .layer--base::after { content: ""; position: absolute; left: calc(50% - var(--space-1)); width: var(--space-2); height: var(--space-2); border-right: var(--kw-border-strong) solid var(--kw-border-ink); border-bottom: var(--kw-border-strong) solid var(--kw-border-ink); transform: rotate(45deg); z-index: var(--z-arrow); }
 .layer--root::before { top: calc(100% + var(--space-1)); }
 .layer--proof::before { bottom: calc(100% + var(--space-2)); }
 .layer--base::after { bottom: calc(100% + var(--space-2)); transform: rotate(225deg); }
-.is-flowing .layer--base::after { animation-name: flow-up; }
-@keyframes flow-down { from { opacity: 0; transform: translateY(calc(-1 * var(--space-1))) rotate(45deg); } 30%, 70% { opacity: 1; } to { opacity: 0; transform: translateY(var(--space-2)) rotate(45deg); } }
-@keyframes flow-up { from { opacity: 0; transform: translateY(var(--space-2)) rotate(225deg); } 30%, 70% { opacity: 1; } to { opacity: 0; transform: translateY(calc(-1 * var(--space-1))) rotate(225deg); } }
-@media (prefers-reduced-motion: reduce) { .is-flowing .layer--root::before, .is-flowing .layer--proof::before, .is-flowing .layer--base::after { animation: none; } }
+/* Flow (DESIGN.md 8-2 E8): one light dot runs from the protocol to Proof of Fandom and one comes up from GIWA; each
+   box lights as the dot reaches it. It repeats every cycle while the diagram is on screen. Only transform and opacity
+   move. Without motion the dots and rings stay invisible and the arrows carry the direction. */
+.giwa { position: relative; width: var(--kwc-giwa-width); height: var(--kwc-giwa-height); margin-bottom: var(--space-1); }
+.giwa__shape { position: absolute; inset: 0; overflow: hidden; -webkit-mask: url(/assets/logo-giwa.svg) center / 100% 100% no-repeat; mask: url(/assets/logo-giwa.svg) center / 100% 100% no-repeat; }
+.giwa__shape::before { content: ""; position: absolute; inset: 0; background: var(--kw-bg-pill); }
+.run { position: absolute; z-index: 1; pointer-events: none; }
+.run i { position: absolute; inset: 0; opacity: 0; }
+.run i::before { content: ""; position: absolute; width: var(--kwc-flow-dot); height: var(--kwc-flow-dot); margin: var(--kwc-flow-dot-offset); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: 50%; background: var(--kw-bg-pill); box-shadow: 0 0 var(--space-2) var(--kw-bg-pill); }
+.run--down, .run--up { width: 0; }
+.run--left, .run--right { height: 0; top: calc(var(--kw-border-strong) / 2); width: calc(200% + var(--space-5) * 2); }
+.run--down i::before { top: 0; left: 0; }
+.run--up i::before { top: 100%; left: 0; }
+.run--left i::before { top: 0; left: 100%; }
+.run--right i::before { top: 0; left: 0; }
+.run--left { right: 50%; }
+.run--right { left: 50%; }
+.run--root { left: 50%; top: calc(100% + var(--kw-border-strong)); height: var(--kwc-stem); }
+.run--in { left: 50%; top: 0; height: var(--kwc-stem); }
+.run--out { left: 50%; bottom: 0; height: var(--kwc-drop); }
+.run--base { left: 50%; bottom: 100%; height: var(--kwc-drop); }
+.run--last { display: none; }
+.ring, .service::after { position: absolute; inset: calc(-1 * var(--kw-border-strong)); opacity: 0; pointer-events: none; }
+.ring { border-radius: var(--kw-radius-panel); box-shadow: 0 0 0 var(--space-1) var(--kw-bg-pill), 0 0 0 var(--kwc-flow-ring) var(--kw-border-ink); }
+.service::after { content: ""; border-radius: var(--radius-card); box-shadow: 0 0 0 var(--space-1) var(--kw-bg-pill), 0 var(--space-2) 0 var(--space-1) var(--kw-border-ink); }
+/* One time line: protocol 0s, bus .5s, cards in .9s, cards 1.3s, GIWA 1.8s, into Proof 2.1s, Proof 2.7s. */
+.node {
+  --at: 1.3s;
+}
+.layer--proof .ring { --at: 2.7s; }
+.layer--base .ring { --at: 1.8s; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-flowing .run i { animation: var(--way) var(--kwc-flow-cycle) linear infinite; animation-delay: var(--at, 0s); }
+  .is-flowing .ring, .is-flowing .service::after { animation: lit var(--kwc-flow-cycle) ease-out infinite; animation-delay: var(--at, 0s); }
+  .is-flowing .service { animation: rise var(--kwc-flow-cycle) ease-out infinite; animation-delay: var(--at); }
+  .is-flowing .giwa__shape::before { opacity: 0.78; }
+  .is-flowing .giwa__shape::after { content: ""; position: absolute; top: -50%; bottom: -50%; left: 0; width: 45%; background: linear-gradient(90deg, transparent, var(--kw-bg-pill) 20%, var(--color-surface) 40% 65%, var(--kw-bg-pill) 85%, transparent); transform: translateX(-130%) skewX(-20deg); animation: sweep var(--kwc-flow-cycle) ease-in-out infinite; }
+}
+.run--down {
+  --way: to-down;
+}
+.run--up { --way: to-up; }
+.run--left { --way: to-left; }
+.run--right { --way: to-right; }
+.run--root { --at: 0s; }
+.run--left, .run--right { --at: .5s; }
+.run--in { --at: .9s; }
+.run--out, .run--base, .run--last { --at: 2.1s; }
+/* A segment takes 12.5% of the cycle (0.6s). */
+@keyframes to-down { 0% { transform: none; opacity: 1; } 12.5% { transform: translateY(100%); opacity: 1; } 13.5%, 100% { transform: translateY(100%); opacity: 0; } }
+@keyframes to-up { 0% { transform: none; opacity: 1; } 12.5% { transform: translateY(-100%); opacity: 1; } 13.5%, 100% { transform: translateY(-100%); opacity: 0; } }
+@keyframes to-left { 0% { transform: none; opacity: 1; } 12.5% { transform: translateX(-100%); opacity: 1; } 13.5%, 100% { transform: translateX(-100%); opacity: 0; } }
+@keyframes to-right { 0% { transform: none; opacity: 1; } 12.5% { transform: translateX(100%); opacity: 1; } 13.5%, 100% { transform: translateX(100%); opacity: 0; } }
+@keyframes lit { 0% { opacity: 0; } 5%, 13% { opacity: 1; } 24%, 100% { opacity: 0; } }
+@keyframes rise { 0% { transform: none; } 5%, 13% { transform: translateY(calc(-1 * var(--space-1))); } 24%, 100% { transform: none; } }
+@keyframes sweep { 0% { transform: translateX(-130%) skewX(-20deg); } 33.333%, 100% { transform: translateX(330%) skewX(-20deg); } }
 .services { align-self: stretch; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-5); }
 .node { position: relative; display: flex; flex-direction: column; padding: var(--kwc-stem) 0 var(--kwc-drop); }
 .node::before { content: ""; position: absolute; top: 0; left: calc(-1 * var(--space-5) / 2); right: calc(-1 * var(--space-5) / 2); height: var(--kw-border-strong); background: var(--kw-border-ink); }
@@ -365,7 +411,7 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 /* An opened service takes the place of the two lower layers. */
 .layers[data-open] .node { padding-bottom: 0; }
 .layers[data-open] .node::after { height: var(--kwc-stem); }
-.layers[data-open] .layer--proof, .layers[data-open] .layer--base { display: none; }
+.layers[data-open] .layer--proof, .layers[data-open] .layer--base, .layers[data-open] .run--out, .layers[data-open] .run--last { display: none; }
 .panels { position: relative; align-self: stretch; margin-top: var(--kwc-stem); }
 .panels__strip { display: block; }
 .panel { display: flex; gap: var(--kwc-panel-column-gap); min-height: var(--kwc-panel-height); padding: var(--space-8); border: var(--kw-border-strong) solid var(--kw-border-ink); border-radius: var(--kw-radius-panel); word-break: keep-all; overflow-wrap: break-word; }
@@ -478,8 +524,18 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .layer--root { align-self: stretch; padding: var(--space-3) var(--space-2); }
   .layer--proof { padding-block: var(--space-3); }
   .layer--proof .layer__detail { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
-  .layer--base { padding-block: var(--space-3); margin-top: var(--kwc-stem); }
+  .layer--base { margin-top: var(--kwc-stem); }
   .layer--base::before { height: var(--kwc-stem); }
+  .layer--base { padding-block: var(--space-2); }
+  .run--left, .run--right, .run--in, .run--out { display: none; }
+  .run--last { display: block; left: 50%; top: 100%; height: var(--kwc-stem); }
+  .run--base { height: var(--kwc-stem); }
+  .service::after { box-shadow: 0 0 0 var(--space-1) var(--kw-bg-pill), 0 0 0 var(--kwc-flow-ring) var(--kw-border-ink); }
+  .node:nth-child(1) { --at: .6s; }
+  .node:nth-child(2) { --at: .85s; }
+  .node:nth-child(3) { --at: 1.1s; }
+  .node:nth-child(4) { --at: 1.35s; }
+  .node:nth-child(5) { --at: 1.6s; }
   .services { display: flex; flex-direction: column; gap: var(--space-2); }
   .node { padding: 0; }
   .node::before, .node::after { display: none; }

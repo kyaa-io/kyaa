@@ -341,16 +341,18 @@ for (const [width, height] of [[390, 844], [390, 450], [390, 650], [375, 553], [
   assert.equal(await page.locator('.hero__pause').textContent(), 'Play video');
   if (shots && width === 390 && height === 844) await page.screenshot({ path: `${shots}/pause-focus-${width}.png` });
 
-  // The diagram moves when it comes into view and is still within five seconds; nothing on the page loops for ever.
+  // The diagram flows while it is on screen (4.8s cycle) and stops when it leaves; only transform and opacity move.
   await page.locator('.layers').scrollIntoViewIfNeeded();
   await page.locator('.layers.is-flowing').waitFor();
-  const running = () => page.evaluate(() => document.querySelector('.layers').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
-  assert.ok(await running() > 0);
-  // Only the Live dot keeps beating.
-  assert.deepEqual(await page.evaluate(() => document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).map((a) => a.animationName)), ['live-pulse']);
-  await page.waitForTimeout(5000);
-  assert.equal(await running(), 0);
-  console.log(width, height, 'video pauses by tap and keyboard; diagram still after 5 s');
+  const flow = await page.evaluate(() => document.querySelector('.layers').getAnimations({ subtree: true }).filter((a) => a.playState === 'running')
+    .map((a) => ({ name: a.animationName, cycle: a.effect.getTiming().duration, moves: a.effect.getKeyframes().flatMap((frame) => Object.keys(frame)) })));
+  assert.deepEqual([...new Set(flow.map((a) => a.name))].sort(), width < 1024 ? ['lit', 'rise', 'sweep', 'to-down', 'to-up'] : ['lit', 'rise', 'sweep', 'to-down', 'to-left', 'to-right', 'to-up'], 'no bus line on the phone frame');
+  assert.ok(flow.every((a) => a.cycle === 4800));
+  assert.deepEqual([...new Set(flow.flatMap((a) => a.moves))].filter((key) => !['offset', 'computedOffset', 'easing', 'composite', 'opacity', 'transform'].includes(key)), []);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('.layers:not(.is-flowing)').waitFor();
+  assert.equal(await page.evaluate(() => document.querySelector('.layers').getAnimations({ subtree: true }).length), 0);
+  console.log(width, height, 'video pauses by tap and keyboard; diagram flows only on screen');
 
   assert.deepEqual(errors, []);
   await context.close();
