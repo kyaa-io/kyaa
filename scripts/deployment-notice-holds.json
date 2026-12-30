@@ -3,6 +3,9 @@
     "release-notes/2026-12-31-daily-feed-data.json",
     "release-notes/2026-12-31-daily-alignment.json"
   ],
+  "daily-tab-open": [
+    "release-notes/2026-12-31-daily-tab-open.json"
+  ],
   "kpex-fanpage": [
     "release-notes/2026-12-28-kpex-fanpage.json",
     "release-notes/2026-12-29-kpex-hidden.json",
