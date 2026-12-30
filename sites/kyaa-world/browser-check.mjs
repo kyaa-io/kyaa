@@ -604,6 +604,20 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     }
   }
   console.log('from 1280 wide: slow wheel notches move the page, PageDown and PageUp stop at the section heads and skip nothing in low windows');
+  // Windows too low to show a step: every PageDown still goes down and every PageUp up (the browser pages under 192px).
+  for (const height of [100, 111, 112, 191, 192, 200]) {
+    await page.setViewportSize({ width: 1280, height });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    const stops = [await page.evaluate(() => Math.round(scrollY))];
+    for (const key of ['PageDown', 'PageDown', 'PageDown', 'PageDown', 'PageUp', 'PageUp', 'PageUp']) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(700);
+      stops.push(await page.evaluate(() => Math.round(scrollY)));
+      assert.ok((stops.at(-1) - stops.at(-2)) * (key === 'PageDown' ? 1 : -1) > 0, `1280x${height}: ${key} moves its own way (${stops.join(' ')})`);
+    }
+    console.log(`1280x${height}: ${stops.join(' ')}`);
+  }
   await context.close();
 }
 

@@ -568,6 +568,8 @@ document.addEventListener('keydown', (event) => {
   const next = down ? heads.find((top) => top > scrollY + 1) : heads.findLast((top) => top < scrollY - 1);
   if (next === undefined) return;
   const room = innerHeight - nav;
+  // Under 120px the 40px kept in view leaves too small a step, or none or a backward one: the browser pages instead.
+  if (room < 120) return;
   event.preventDefault();
   scrollTo({ top: Math.abs(next - scrollY) <= room + 2 ? next : scrollY + (down ? room - 40 : 40 - room), behavior: 'instant' });
 });
