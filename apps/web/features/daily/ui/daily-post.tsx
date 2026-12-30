@@ -58,7 +58,7 @@ export function DailyPostItem({ post, locale, grid, returnTo }: { post: DailyPos
     {grid ? summary && <FanText role="meta" as="p" className={styles.summary}>{summary}</FanText>
       : several ? <FanScrollRow locale={locale} label={items("details")} className={styles.chips}>{chips}</FanScrollRow>
         : <ul className={styles.chips}>{chips}</ul>}
-    <Link href={href} className={styles.text}><TranslatedText text={post.text} locale={locale} controls={false} className={styles.line} /></Link>
+    <Link href={href} className={styles.text}><FanText role="body" as="span"><TranslatedText text={post.text} locale={locale} controls={false} className={styles.line} /></FanText></Link>
     {!grid && <p className={styles.reactions}>
       <span className={styles.reaction} aria-label={t("likes", post.likeCount)} role="img"><FanIcon icon={Heart} size={20} />{post.likeCount > 0 && <FanText role="meta">{formatLocalizedFanCount(locale, post.likeCount)}</FanText>}</span>
       <Link className={styles.reaction} href={href} aria-label={t("comments", post.commentCount)}><FanIcon icon={MessageCircle} size={20} />{post.commentCount > 0 && <FanText role="meta">{formatLocalizedFanCount(locale, post.commentCount)}</FanText>}</Link>

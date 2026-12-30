@@ -37,7 +37,7 @@
 
 @media (min-width: 64rem) {
   .screen { max-width: none; }
-  .list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-6); }
+  .list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
   .photo img { height: 125cqw; }
 }
 @media (min-width: 80rem) {
