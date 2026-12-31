@@ -16,7 +16,7 @@ const sent = () => JSON.parse(fetchMock.mock.calls.find(([, init]) => init.metho
 
 function open(items: unknown[]) {
   fetchMock.mockImplementation(async (_url: string, init: RequestInit) => Response.json({ items: init.method === "PUT" ? items : items }));
-  render(<NoticeItemsEditor celebrityId={channel} noticeId={notice} apiBase="/api/admin/celebrities" canEdit locale="ko" getAccessToken={async () => "token"} />);
+  render(<NoticeItemsEditor celebrityName="하늘" celebrityId={channel} noticeId={notice} apiBase="/api/admin/celebrities" canEdit locale="ko" getAccessToken={async () => "token"} />);
   return screen.findByRole("button", { name: "상세 정보 저장" });
 }
 
@@ -24,6 +24,41 @@ beforeEach(() => { vi.stubGlobal("fetch", fetchMock); });
 afterEach(() => { cleanup(); fetchMock.mockReset(); vi.unstubAllGlobals(); });
 
 describe("admin post items editor", () => {
+  it("keeps publication review separate and requires evidence for a creator source", async () => {
+    const save = await open([cafe]);
+    const source = screen.getByRole("combobox", { name: "아이템 출처" });
+    expect(source).toHaveDisplayValue("KYAA AI 분석");
+    fireEvent.change(source, { target: { value: "creator" } });
+    expect(source).toHaveDisplayValue("하늘 확인");
+    const note = screen.getByLabelText("확인 근거 (필수)");
+    expect(note).toBeRequired();
+    fireEvent.change(note, { target: { value: "   " } });
+    fireEvent.click(save);
+    expect(screen.getByRole("alert")).toHaveTextContent("근거를 적어 주세요");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fireEvent.change(note, { target: { value: "시험용 확인 기록" } });
+    fireEvent.click(save);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(sent()[0]).toMatchObject({ sourceKind: "creator", creatorConfirmedNote: "시험용 확인 기록" });
+  });
+
+  it.each([["장소명", "다른 곳"], ["브랜드·매장", "다른 매장"], ["분류", "food"]])("resets a stored creator source when changing %s", async (field, value) => {
+    const save = await open([{ ...cafe, sourceKind: "creator", creatorConfirmedNote: "시험용 확인 기록" }]);
+    const source = screen.getByRole("combobox", { name: "아이템 출처" });
+    expect(source).toHaveValue("creator");
+    fireEvent.change(screen.getByLabelText(field), { target: { value } });
+    expect(source).toHaveValue("ai");
+    fireEvent.change(source, { target: { value: "creator" } });
+    expect(screen.getByLabelText("확인 근거 (필수)")).toHaveValue("");
+    fireEvent.click(save);
+    expect(screen.getByRole("alert")).toHaveTextContent("근거를 적어 주세요");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fireEvent.change(source, { target: { value: "ai" } });
+    fireEvent.click(save);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(sent()[0]).toMatchObject({ sourceKind: "ai", isPublic: true, creatorConfirmedNote: "" });
+  });
+
   it("shows each row's number, kind, name and public state in its head", async () => {
     await open([jacket, cafe]);
     const rows = screen.getAllByRole("listitem");
@@ -31,16 +66,16 @@ describe("admin post items editor", () => {
     expect(headOf(rows[1])).toHaveTextContent("2. 간 곳 · 카페 엘리나공개위로");
   });
 
-  it("cannot be made public until the creator's confirmation is ticked, and unticking it takes it private again", async () => {
+  it("cannot be made public until publication review is ticked, and unticking it takes it private again", async () => {
     await open([jacket]);
     const row = screen.getAllByRole("listitem")[0];
     const publicBox = within(row).getByRole("checkbox", { name: "공개" });
     expect(publicBox).toBeDisabled();
-    fireEvent.click(within(row).getByRole("checkbox", { name: "크리에이터 확인 받음" }));
+    fireEvent.click(within(row).getByRole("checkbox", { name: "공개 전 검토 완료" }));
     expect(publicBox).toBeEnabled();
     fireEvent.click(publicBox);
     expect(headOf(row)).toHaveTextContent(/재킷공개위로/);
-    fireEvent.click(within(row).getByRole("checkbox", { name: "크리에이터 확인 받음" }));
+    fireEvent.click(within(row).getByRole("checkbox", { name: "공개 전 검토 완료" }));
     expect(publicBox).not.toBeChecked();
     expect(headOf(row)).toHaveTextContent(/재킷비공개위로/);
   });
@@ -50,6 +85,7 @@ describe("admin post items editor", () => {
     fireEvent.click(await open([{ ...jacket, ...photo }]));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(fetchMock.mock.calls.map(([url]) => new URL(url, "https://admin.test").searchParams.get("images"))).toEqual(["1", "1"]);
+    expect(fetchMock.mock.calls.every(([url]) => new URL(url, "https://admin.test").searchParams.get("source") === "1")).toBe(true);
     expect(sent()[0]).toMatchObject(photo);
   });
 
