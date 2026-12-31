@@ -12,15 +12,17 @@ export async function syncChzzkLive(input: {
   clientSecret: string;
   observe?: typeof fetchChzzkLiveObservations;
   now?: () => Date;
-}): Promise<{ complete: boolean; live: number; offline: number }> {
+}): Promise<{ complete: boolean; live: number; offline: number; pages: number; durationMs: number }> {
   const ids = [...new Set(input.celebrities.flatMap((celebrity) => celebrity.socialLinks
     .filter((link) => link.platform === "chzzk")
     .map((link) => parseCanonicalChzzkChannelUrl(link.url))
     .filter((value): value is string => value !== null)))];
+  const started = Date.now();
   const scan: ChzzkLiveScan = await (input.observe ?? fetchChzzkLiveObservations)(ids, {
     clientId: input.clientId, clientSecret: input.clientSecret, now: input.now,
   });
+  const durationMs = Date.now() - started;
   await input.repository.write(scan.complete ? scan.observations : scan.observations.filter((value) => value.state === "live"));
-  return { complete: scan.complete, live: scan.observations.filter((value) => value.state === "live").length,
+  return { pages: scan.pages, durationMs, complete: scan.complete, live: scan.observations.filter((value) => value.state === "live").length,
     offline: scan.complete ? scan.observations.filter((value) => value.state === "offline").length : 0 };
 }
