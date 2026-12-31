@@ -10,7 +10,10 @@ import { PostItemsCounts, PostItemsDiscovery, PostItemsImageFrame, PostItemsProv
 const translated = vi.hoisted(() => new Map<string, string>());
 vi.mock("@/features/content-safety/ui/use-automatic-translation", () => ({ useAutomaticTranslation: ({ texts }: { texts: readonly string[] }) => ({ observeElement: () => {}, showing: translated.size > 0, texts: texts.map(text => translated.get(text) ?? text) }) }));
 
-afterEach(() => { cleanup(); translated.clear(); });
+const session = vi.hoisted(() => ({ authenticated: false, request: vi.fn() }));
+vi.mock("@/features/groups/ui/use-group-resource", () => ({ useGroupRequest: () => ({ request: session.request, ready: true, authenticated: session.authenticated, ownerKey: "member:1" }) }));
+
+afterEach(() => { cleanup(); translated.clear(); session.authenticated = false; });
 const base = { brand: null, priceBand: null, linkUrl: null, comment: null, region: null, address: null, hours: null, accessNote: null, lat: null, lng: null, isAd: false } as const;
 const jacket: PublicItem = { ...base, id: "00000000-0000-4000-8000-000000000001", category: "fashion", brand: "브랜드명 A", name: "벨티드 재킷", priceBand: "20만원대", linkUrl: "https://shop.example/a", comment: "가을엔 이 재킷", sortOrder: 0 };
 const ad: PublicItem = { ...base, id: "00000000-0000-4000-8000-000000000002", category: "beauty", name: "립 밤", isAd: true, sortOrder: 1 };
@@ -367,5 +370,42 @@ describe("일상 속 발견", () => {
     discover(info([jacket]));
     fireEvent.click(screen.getByRole("button", { name: /벨티드 재킷/ }));
     expect(screen.queryByRole("button", { name: "다음 아이템" })).toBeNull();
+  });
+});
+
+describe("the sheet outside 일상", () => {
+  it("has no source mark and no stepping between items", () => {
+    const second = { ...jacket, id: "00000000-0000-4000-8000-000000000008", name: "니트", sortOrder: 4 };
+    render(<PostItemsProvider info={info([jacket, second])} locale="ko" hasPhoto><PostItemsSection sourceHref={null} /></PostItemsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /입은 것/ }));
+    fireEvent.click(screen.getByRole("button", { name: /벨티드 재킷/ }));
+    const dialog = screen.getByRole("dialog", { name: "입은 것" });
+    expect(within(dialog).queryByText("KYAA AI 분석")).toBeNull();
+    expect(within(dialog).queryByRole("button", { name: "다음 아이템" })).toBeNull();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(within(dialog).getByText("벨티드 재킷")).toBeInTheDocument();
+  });
+});
+
+describe("the shop link reward on 일상", () => {
+  const shop = { ...jacket, id: "00000000-0000-4000-8000-000000000009", name: "코트", linkUrl: "https://shop.example/b", sortOrder: 4 };
+  const open = (claimed: string[], remaining = 9) => {
+    session.authenticated = true;
+    session.request.mockReset().mockResolvedValue({ kstDate: "2026-12-31", points: 5, dailyLimit: 10, remaining, claimed });
+    render(<PostItemsProvider info={info([jacket, shop])} locale="ko" hasPhoto={false} sheetItems dailyBuy><PostItemsDiscovery creatorName="엘리나" /></PostItemsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /벨티드 재킷/ }));
+    return screen.getByRole("dialog", { name: "아이템" });
+  };
+  it("offers the points on the button, and shows an item already paid as received without reading again", async () => {
+    const dialog = open([shop.id]);
+    expect(await within(dialog).findByText("+5")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "다음 아이템" }));
+    expect(within(dialog).getByRole("status")).toHaveTextContent("+5 받음");
+    expect(session.request).toHaveBeenCalledTimes(1);
+  });
+  it("marks nothing once today's limit is used", async () => {
+    const dialog = open([], 0);
+    await act(async () => {});
+    expect(within(dialog).queryByText("+5")).toBeNull();
   });
 });

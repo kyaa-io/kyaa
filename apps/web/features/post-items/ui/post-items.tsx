@@ -90,7 +90,7 @@ export function PostItemsProvider({ dailyBuy = false, info, loading = false, loc
   const place = group === "place" ? openGroupItems[shownPlace] : undefined, several = openGroupItems.length > 1;
   const opened = group && group !== "place" ? openGroupItems.find(item => item.id === itemId) : undefined;
   // The open item among the post's items (places have their own card and pager), in the order the post lists them.
-  const siblings = opened ? (group === "every" ? openGroupItems : byDiscoveryOrder(info?.items ?? [])).filter(item => item.category !== "place") : [];
+  const siblings = opened && sheetItems ? (group === "every" ? openGroupItems : byDiscoveryOrder(info?.items ?? [])).filter(item => item.category !== "place") : [];
   const at = opened ? siblings.findIndex(item => item.id === opened.id) : -1;
   const step = (offset: number) => { const next = siblings[at + offset]; if (next) { if (group !== "all" && group !== "every") setGroup("all"); setItemId(next.id); } };
   // ←→ step between items wherever the focus is inside the open sheet, the header's back button included.
@@ -121,23 +121,23 @@ export function PostItemsProvider({ dailyBuy = false, info, loading = false, loc
     {children}
     {info && <>
       <FanSheet open={group !== null && openGroupItems.length > 0 && !(placeInRail && group === "place")} onOpenChange={open => { if (!open) setGroup(null); }} title={(group === "place" ? placeFromList : opened)
-        ? <span className={styles.backTitle}><FanIconButton ref={back} aria-label={t("backToList")} onClick={closeItem}><FanIcon icon={ChevronLeft} size={20} /></FanIconButton>{group === "place" ? placeTitle : t("item")}</span>
+        ? <span className={styles.backTitle}><FanIconButton ref={back} aria-label={t("backToList")} onClick={closeItem}><FanIcon icon={ChevronLeft} size={20} /></FanIconButton>{group === "place" ? placeTitle : sheetItems ? t("item") : groupTitle}</span>
         : group === "place" ? placeTitle : groupTitle} closeLabel={t("close")} side={sheetItems ? "bottom" : "auto"}>
         {placeCard
           ? <div data-figma-node="18:1044">{placeCard}</div>
           : <div ref={sheetBody}>{opened
             ? <>
-              <div className={styles.itemBar}>
+              {sheetItems && <div className={styles.itemBar}>
                 <FanText role="label">{t(kindKey[opened.category])}</FanText>
                 {siblings.length > 1 && <span className={styles.stepper}>
                   <FanIconButton aria-label={t("prevItem")} aria-disabled={at === 0} onClick={() => step(-1)}><FanIcon icon={ChevronLeft} size={20} /></FanIconButton>
                   <FanText role="label" aria-live="polite">{at + 1}/{siblings.length}</FanText>
                   <FanIconButton aria-label={t("nextItem")} aria-disabled={at === siblings.length - 1} onClick={() => step(1)}><FanIcon icon={ChevronRight} size={20} /></FanIconButton>
                 </span>}
-              </div>
+              </div>}
               {dailyBuy
-                ? <DailyBuyRewards locale={locale}>{reward => <ItemDetail key={opened.id} item={opened} locale={locale} creator={creator} reward={reward} />}</DailyBuyRewards>
-                : <ItemDetail key={opened.id} item={opened} locale={locale} creator={creator} />}
+                ? <DailyBuyRewards locale={locale}>{reward => <ItemDetail key={opened.id} item={opened} locale={locale} creator={creator} showSource reward={reward} />}</DailyBuyRewards>
+                : <ItemDetail key={opened.id} item={opened} locale={locale} creator={creator} showSource={sheetItems} />}
             </>
             : <SheetRows items={openGroupItems} locale={locale} onOpen={item => { if (item.category === "place") { openItem(item); setPlaceFromList(true); } else { setReturnTo(null); setItemId(item.id); } }} />}</div>}
       </FanSheet>

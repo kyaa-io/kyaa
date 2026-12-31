@@ -80,13 +80,13 @@ export function DailyBuyRewards({ locale, children }: { locale: AppLocale; child
 }
 
 /** One product or dish opened (Figma 17:156): photo and facts, the creator's note, where to buy, and that the price is the seller's. */
-export function ItemDetail({ item, locale, creator, reward }: { reward?: DailyBuyReward; item: PublicItem; locale: AppLocale; creator?: PostCreator }) {
+export function ItemDetail({ item, locale, creator, reward, showSource = false }: { /** 일상: who read this item from the post (kyaa AI or the creator). */ showSource?: boolean; reward?: DailyBuyReward; item: PublicItem; locale: AppLocale; creator?: PostCreator }) {
   const t = postItemCopy(locale);
   const track = reward && ((event: MouseEvent) => reward.track(item.id, event));
   const mark = item.linkUrl ? reward?.mark(item.id) ?? null : null;
   const action = item.linkUrl && <FanAction variant="primary" fullWidth href={item.linkUrl} external target="_blank" rel="noopener noreferrer" trailingIcon={<FanIcon icon={ArrowUpRight} size={16} />}>{t("buy")}</FanAction>;
   return <article className={styles.item} data-figma-node="17:156">
-    <div className={styles.itemTop}>{thumb(item, 96)}<ItemFacts item={item} locale={locale}><ItemSource item={item} locale={locale} creatorName={creator?.name} /></ItemFacts></div>
+    <div className={styles.itemTop}>{thumb(item, 96)}<ItemFacts item={item} locale={locale}>{showSource && <ItemSource item={item} locale={locale} creatorName={creator?.name} />}</ItemFacts></div>
     {item.comment && <CreatorComment comment={item.comment} creator={creator} locale={locale} />}
     {action && <div className={styles.buy} data-outbound-campaign={creator?.slug} data-outbound-placement="content" data-outbound-kind="website" onClick={track} onAuxClick={track}>
       {/* The offer sits on the button's corner; the received state is the ad banner's own badge under it. */}

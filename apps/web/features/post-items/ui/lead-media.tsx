@@ -56,7 +56,7 @@ function LeadTrouble({ href, locale, focus, onRetry }: { href: string; locale: A
 
 /** The platform's own player in the media column: TikTok's player page, or Instagram's embed page. The cover comes back with retry and the
  * original post over it when the page does not arrive, when Instagram's page holds no post, when TikTok reports an error, and when TikTok is ready but never starts the video. */
-function LeadPlayer({ src, tiktok, href, image, title, locale, onRetry }: { src: string; tiktok: boolean; href: string; image: string; title: string; locale: AppLocale; onRetry: () => void }) {
+function LeadPlayer({ measure, src, tiktok, href, image, title, locale, onRetry }: { /** 일상: the frame takes the card's own height. */ measure: boolean; src: string; tiktok: boolean; href: string; image: string; title: string; locale: AppLocale; onRetry: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const keyboardHere = useRef(false);
   /** Instagram: loading → arrived (its page is in) → shown (it holds the post; the video is then Instagram's to play). TikTok: loading → ready → playing. */
@@ -73,7 +73,7 @@ function LeadPlayer({ src, tiktok, href, image, title, locale, onRetry }: { src:
         if (event.origin !== INSTAGRAM) return;
         const message = instagramMessage(event.data);
         if (message?.type === "MOUNTED") setState("shown");
-        else if (message?.type === "MEASURE" && typeof message.details?.height === "number" && message.details.height > 0) setHeight(message.details.height);
+        else if (measure && message?.type === "MEASURE" && typeof message.details?.height === "number" && message.details.height > 0) setHeight(message.details.height);
         return;
       }
       if (event.origin !== TIKTOK || !event.data?.["x-tiktok-player"]) return;
@@ -124,7 +124,7 @@ export function PostLeadMedia({ lead, locale, original = false }: { lead: LeadMe
     const videoId = tiktokVideoId(lead.href), platform = platformName(lead.href, locale) ?? "";
     const player = videoId ? `${TIKTOK}/player/v1/${videoId}?autoplay=1` : instagramEmbedSrc(lead.href);
     body = play && player
-      ? <LeadPlayer key={play} src={player} tiktok={Boolean(videoId)} href={lead.href} image={lead.image} title={t("play", platform)} locale={locale} onRetry={() => setPlay(play + 1)} />
+      ? <LeadPlayer key={play} measure={original} src={player} tiktok={Boolean(videoId)} href={lead.href} image={lead.image} title={t("play", platform)} locale={locale} onRetry={() => setPlay(play + 1)} />
       : <PublicPicture key={lead.image} src={lead.image} backdrop locale={locale} alt="" width={1080} height={1920}>
         {player && <FanAction variant="text" type="button" className={styles.leadPlay} onClick={() => setPlay(1)} ariaLabel={t("play", platform)}><span className={styles.leadPlayMark} data-figma-node="118:285 118:1055"><FanIcon icon={Play} size={20} filled /></span></FanAction>}
       </PublicPicture>;

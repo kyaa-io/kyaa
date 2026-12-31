@@ -82,7 +82,7 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, crea
   const dailyOn = useDailyRelease();
   if (dailyOn && returnTo.startsWith("/daily") && notice && lead) {
     const caption = shownBody ?? notice.body;
-    return <PostItemsProvider info={itemInfo} loading={showItemsLoading} locale={locale} hasPhoto={false} creator={creator} sheetItems>
+    return <PostItemsProvider info={itemInfo} loading={showItemsLoading} locale={locale} hasPhoto={false} creator={creator} sheetItems dailyBuy>
       <NoticeTranslation title={notice.title} document={caption} locale={locale}>
         <DailyDetail slug={slug} noticeSlug={noticeSlug} locale={locale} creator={creator} publishedAt={notice.publishedAt} returnTo={returnTo}
           back={<FanAction href={returnTo} variant="text" leadingIcon={<ArrowLeft />}><span data-back-label="">{copy.back}</span></FanAction>}

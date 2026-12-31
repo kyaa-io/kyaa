@@ -26,7 +26,7 @@ export function DailyDetail({ slug, noticeSlug, locale, creator, publishedAt, ba
   const t = dailyCopy(locale), name = creatorName(slug, locale, creator?.name ?? slug);
   const page = useCommunityResource(`/api/daily?locale=${toContentLocale(locale)}&creator=${slug}`, parsePage);
   const others = page.state.status === "ready" ? page.state.data.posts.filter(post => post.slug !== noticeSlug).slice(0, 4) : [];
-  return <div className={styles.page} data-daily-detail="" data-alone={page.state.status === "ready" && others.length === 0 ? "" : undefined} data-figma-node="89:2646 89:2772">
+  return <div className={styles.page} data-daily-detail="" data-figma-node="89:2646 89:2772">
     <div className={styles.back}>{back}</div>
     <div className={styles.media}>{media}</div>
     <article className={styles.article} data-original-scope="">
