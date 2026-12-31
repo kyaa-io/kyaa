@@ -1,0 +1,13 @@
+{
+  "changes": [
+    "휴대폰에서 kyaa 소개 페이지의 첫 화면, 통계, 생태계, 크리에이터, 커뮤니티가 각각 한 화면에 가운데로 들어와요.",
+    "서비스를 펼치거나 화면 높이가 아주 낮으면 그 부분은 한 화면보다 길어져 조금 더 내려 봐야 해요.",
+    "폭 1280~1439px에 높이가 낮은 노트북 창에서 첫 화면 인물의 머리카락과 볼이 사진 끝에 잘리던 것을 바로잡았어요. 높이가 더 낮은 창에서는 사진 좌우 여백이 조금 넓어져요."
+  ],
+  "path": "/",
+  "images": [
+    "release-notes/images/2026-12-31-kyaa-world-phone-creators.png",
+    "release-notes/images/2026-12-31-kyaa-world-phone-ecosystem.png",
+    "release-notes/images/2026-12-31-kyaa-world-laptop-hero.png"
+  ]
+}

@@ -612,6 +612,19 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .hero__panel--fan img, .hero__panel--fan .hero__video { object-position: center 80%; }
 }
 
+/* A low laptop window (1280 to 1439 wide): the middle and right cuts are not lifted, so hair and cheeks stay inside. */
+@media (min-width: 1280px) and (max-width: 1439px) and (max-height: 839px) {
+  .hero__panel--idol, .hero__panel--pair { top: 0; height: 100%; }
+  .hero__panel--idol img, .hero__panel--idol .hero__video, .hero__panel--pair img, .hero__panel--pair .hero__video { object-position: center top; }
+}
+
+/* Lower than 740 there is no room to move the faces up: the frame narrows to 1.75 of its height instead, so the three
+   cuts keep nearly their own shape, the faces shrink and the chins stay above the words. */
+@media (min-width: 1280px) and (max-width: 1439px) and (max-height: 739px) {
+  :root .hero > .hero__frame { max-width: calc(max(var(--kwc-hero-min), 100svh - var(--kw-nav-height) - var(--kwc-hero-under)) * 1.75); }
+  .hero__panel--fan { height: 100%; }
+}
+
 /* 390 frame */
 @media (max-width: 1023px) {
   .br-m { display: inline; }
@@ -708,6 +721,52 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
   .company { flex: none; }
   .social__list { margin: 0 0 0 var(--kwc-social-bleed); }
   .footer__bottom { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+}
+
+/* Phones: every section is one screen under the header, centred in it (DESIGN.md 8-2 E11). The picture, the figures and
+   the mosaic take the height the words leave. */
+@media (max-width: 479px) {
+  :root {
+    --kwc-screen: calc(100svh - var(--kw-nav-height));
+    --kw-hero-height: 100svh;
+    /* 318 is the header and everything of the stats screen but the three rows of figures. */
+    --kwc-tile-height: clamp(112px, calc((100svh - 318px) / 3), 200px);
+    /* The screen less 8 above and below, the 100 of heading and its 16 gap. */
+    --kwc-gallery-height: calc(var(--kwc-screen) - 2 * var(--space-2) - var(--kw-section-head-gap) - 100px);
+    /* The longest column is 40 of borders and gaps and 5.23 of its width in pictures (108 at 584). */
+    --kwc-mosaic-column: calc((var(--kwc-gallery-height) - 40px) * 0.191 + 4px);
+  }
+  .hero { min-height: var(--kwc-screen); justify-content: center; }
+  .body { padding-top: 0; gap: 0; }
+  .stats-screen { display: flex; flex-direction: column; }
+  .stats-screen, .section { justify-content: center; min-height: var(--kwc-screen); padding-block: var(--space-2); }
+  /* Every column is as high as the gallery, so the bottoms stay level. */
+  .mosaic__column > li, .mosaic__link, .mosaic__link img { min-height: 0; }
+  .mosaic__column { height: var(--kwc-gallery-height); }
+  .mosaic__column > li, .mosaic__link { display: flex; flex-direction: column; }
+  .mosaic__column > li, .mosaic__link, .mosaic__link img { flex: 1 1 auto; }
+  .card { flex-basis: calc(100% - var(--space-8)); }
+}
+/* A tall phone: more room between the words and taller WAVE photos. */
+@media (max-width: 479px) and (min-height: 820px) {
+  :root { --kw-section-head-gap: var(--space-6); }
+  .wave .section__head { gap: var(--space-4); }
+  .card__photo { aspect-ratio: 4 / 3; }
+}
+/* A low phone (an in-app browser, 390x664): section titles take the stats title's size and the diagram closes up. */
+@media (max-width: 479px) and (max-height: 819px) {
+  :root {
+    --kwc-stem: var(--space-3);
+    --kwc-service-height: var(--kwc-hit);
+    --kwc-gallery-height: calc(var(--kwc-screen) - 2 * var(--space-2) - var(--kw-section-head-gap) - 88px);
+  }
+  .section__title { font-size: var(--kw-heading-size); line-height: var(--kw-heading-leading); letter-spacing: var(--kw-track-heading); }
+  .wave .section__title .br-m { display: none; }
+  .ecosystem { --kw-section-head-gap: var(--space-2); }
+  .layer--root, .layer--proof { padding-block: var(--space-1); gap: 0; }
+  .layer--base { padding-block: var(--space-1); gap: 0; }
+  .layer__detail { font-size: var(--fan-metadata-size); line-height: var(--fan-metadata-leading); }
+  .services { gap: var(--space-1); }
 }
 
 /* A wider 390 frame zooms the picture: from 480 the focus moves down it, so the title stays under the chin. */

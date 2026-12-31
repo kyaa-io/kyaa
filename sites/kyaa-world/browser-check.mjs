@@ -664,6 +664,32 @@ for (const press of ['tap', 'Enter']) {
   await context.close();
 }
 
+// ---- One screen per section (DESIGN.md 8-2 E10, E11): every phone section fills exactly the height under the header. ----
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 664 } });
+  await context.route('**/api/live-dashboard', (route) => route.fulfill(json(dashboard)));
+  await context.route('**/live/stats-monthly.json', (route) => route.fulfill(json({}, 404)));
+  await context.route('https://sepolia-explorer.giwa.io/**', (route) => route.fulfill(json(route.request().url().includes('/api?') ? { result: [] } : { items: [], next_page_params: null })));
+  const page = await context.newPage();
+  await page.goto(base, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [[375, 667], [390, 664], [390, 740], [390, 819], [390, 820], [390, 844], [430, 932]]) {
+    await page.setViewportSize({ width, height });
+    const sections = await page.evaluate(() => [...document.querySelectorAll('.hero, .stats-screen, .section')].map((node) => Math.round(node.getBoundingClientRect().height)));
+    const screen = await page.evaluate(() => innerHeight - document.querySelector('.nav').offsetHeight);
+    console.log(width, height, 'sections', sections.join(' '), 'screen', screen);
+    assert.ok(sections.every((value) => Math.abs(value - screen) <= 1), `every section is one screen at ${width}x${height}`);
+  }
+  // A low laptop window keeps the hair of the middle cut and the cheeks of the right one: neither is lifted.
+  for (const [width, height, lifted] of [[1280, 639, false], [1280, 839, false], [1439, 700, false], [1280, 840, true], [1440, 700, true]]) {
+    await page.setViewportSize({ width, height });
+    const tops = await page.evaluate(() => ['idol', 'pair'].map((name) => document.querySelector(`.hero__panel--${name}`).offsetTop));
+    assert.ok(tops.every((top) => (top < 0) === lifted), `${width}x${height} cuts ${tops}`);
+  }
+  console.log('one screen per phone section; low laptop cuts are not lifted');
+  await context.close();
+}
+
 // Reduced motion: no video, no control, no diagram movement.
 {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
