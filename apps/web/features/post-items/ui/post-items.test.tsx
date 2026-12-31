@@ -6,7 +6,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PublicItem, PublicItems } from "../domain/post-items";
 import { PostItemsImageFrame, PostItemsProvider, PostItemsSection } from "./post-items";
 
-afterEach(cleanup);
+/** What the screen translation answers; empty leaves every text as stored (also the failure case). */
+const translated = vi.hoisted(() => new Map<string, string>());
+vi.mock("@/features/content-safety/ui/use-automatic-translation", () => ({ useAutomaticTranslation: ({ texts }: { texts: readonly string[] }) => ({ observeElement: () => {}, showing: translated.size > 0, texts: texts.map(text => translated.get(text) ?? text) }) }));
+
+afterEach(() => { cleanup(); translated.clear(); });
 const base = { brand: null, priceBand: null, linkUrl: null, comment: null, region: null, address: null, hours: null, accessNote: null, lat: null, lng: null, isAd: false } as const;
 const jacket: PublicItem = { ...base, id: "00000000-0000-4000-8000-000000000001", category: "fashion", brand: "브랜드명 A", name: "벨티드 재킷", priceBand: "20만원대", linkUrl: "https://shop.example/a", comment: "가을엔 이 재킷", sortOrder: 0 };
 const ad: PublicItem = { ...base, id: "00000000-0000-4000-8000-000000000002", category: "beauty", name: "립 밤", isAd: true, sortOrder: 1 };
@@ -19,6 +23,18 @@ const draw = (value: PublicItems | null, locale: "ko" | "en" = "ko", hasPhoto = 
 const bakery: PublicItem = { ...cafe, id: "00000000-0000-4000-8000-000000000004", name: "성수 베이커리", region: "성수동", sortOrder: 3 };
 
 describe("post items on a post", () => {
+  it("shows place names and areas in the reader's language and searches maps with the stored words", () => {
+    translated.set("카페 엘리나", "Cafe Elina").set("성수동", "Seongsu-dong");
+    const { container } = draw(info([cafe, jacket]), "en");
+    const overlay = within(container.querySelector("[data-post-items-overlay]") as HTMLElement);
+    expect(container.querySelector('[data-category="place"]')?.textContent).toContain("Cafe ElinaSeongsu-dong");
+    expect(container.querySelector('[data-category="fashion"]')?.textContent).toContain("벨티드 재킷");
+    fireEvent.click(overlay.getByRole("button", { name: "Cafe Elina · Seongsu-dong" }));
+    const card = document.querySelector("[data-place-card]") as HTMLElement;
+    expect(within(card).getByText("Cafe Elina")).toBeInTheDocument();
+    expect(within(card).getByText("Seongsu-dong")).toBeInTheDocument();
+    expect(decodeURIComponent(card.querySelector("iframe")!.getAttribute("src")!)).toContain("37.544,127.056");
+  });
   it("draws nothing around the photo when the post has no item", () => {
     const { container } = draw(null);
     expect(container.querySelector("[data-post-items-overlay]")).toBeNull();

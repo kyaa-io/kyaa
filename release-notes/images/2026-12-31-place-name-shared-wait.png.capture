@@ -1,0 +1,1 @@
+{"tool":"local-login","url":"http://localhost:3245/daily","mode":"guest","capturedAt":"2026-12-31T01:34:15.499Z","sha256":"4f1e9da15fb8ce641867e55ad556a04cc4480f3a384214c4e038406fd67e095a","appFlags":{"KYAA_DAILY_TAB":"true"},"allowedImageHosts":["dev.kyaa.io","kyaa.io","staging.kyaa.io"]}

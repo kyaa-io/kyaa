@@ -1,0 +1,10 @@
+{
+  "changes": [
+    "같은 글이나 장소 이름을 여러 곳에서 열어도 번역을 함께 기다려요. 번역이 도착하면 열린 곳에 함께 표시돼요.",
+    "예시 데이터로 만든 확인용 화면입니다."
+  ],
+  "path": "/daily",
+  "images": [
+    "release-notes/images/2026-12-31-place-name-shared-wait.png"
+  ]
+}
