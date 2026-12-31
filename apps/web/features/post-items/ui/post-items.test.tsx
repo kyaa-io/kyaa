@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PublicItem, PublicItems } from "../domain/post-items";
-import { PostItemsCounts, PostItemsImageFrame, PostItemsProvider, PostItemsSection } from "./post-items";
+import { PostItemsCounts, PostItemsDiscovery, PostItemsImageFrame, PostItemsProvider, PostItemsSection } from "./post-items";
 
 /** What the screen translation answers; empty leaves every text as stored (also the failure case). */
 const translated = vi.hoisted(() => new Map<string, string>());
@@ -317,5 +317,55 @@ describe("counts over a photo of the 일상 list", () => {
     const tag = screen.getByRole("button", { name: "장소 1 · 패션 1 · 뷰티 2" });
     wide.mockRestore(); card.mockRestore();
     expect(tag).toHaveTextContent(/^장소 1 외 3$/);
+  });
+});
+
+describe("일상 속 발견", () => {
+  const latte: PublicItem = { ...base, id: "00000000-0000-4000-8000-000000000006", category: "food", name: "라떼", sortOrder: 5 };
+  const discover = (value: PublicItems | null) => render(<PostItemsProvider info={value} locale="ko" hasPhoto={false} sheetItems>
+    <PostItemsDiscovery creatorName="엘리나" />
+  </PostItemsProvider>);
+  const tiles = () => screen.getAllByRole("listitem").filter(item => item.hasAttribute("data-tile")).map(item => item.getAttribute("aria-label"));
+  it("counts five kinds, lists only the ones the post has and marks every fact as kyaa AI's", () => {
+    const { container } = discover(info([jacket, ad, latte]));
+    expect(tiles()).toEqual(["간 곳 없음", "먹은 것 1", "바른 것 1", "입은 것 1", "체험한 것 없음"]);
+    expect([...container.querySelectorAll("h3")].map(heading => heading.textContent)).toEqual(["먹은 것", "바른 것", "입은 것"]);
+    expect(screen.getAllByText("KYAA AI 분석")).toHaveLength(3);
+    expect(screen.queryByText("엘리나 확인")).toBeNull();
+    expect(screen.getByText("광고")).toBeInTheDocument();
+    expect(screen.getByText("정보 수정 12월 23일")).toBeInTheDocument();
+  });
+  it("names the creator only on an item the data marks as confirmed", () => {
+    discover(info([{ ...jacket, verifiedByCreator: true }, latte]));
+    // the item's own mark and the line under the list
+    expect(screen.getAllByText("엘리나 확인")).toHaveLength(2);
+    expect(screen.getAllByText("KYAA AI 분석")).toHaveLength(1);
+  });
+  it("draws nothing for a post without items", () => {
+    const { container } = discover(null);
+    expect(container.querySelector("section")).toBeNull();
+  });
+  it("opens an item as number n of the post's items and steps with the buttons and the arrow keys, stopping at the ends", () => {
+    discover(info([jacket, ad, latte, cafe]));
+    fireEvent.click(screen.getByRole("button", { name: /라떼/ }));
+    const dialog = screen.getByRole("dialog", { name: "아이템" });
+    const previous = () => within(dialog).getByRole("button", { name: "이전 아이템" }), next = () => within(dialog).getByRole("button", { name: "다음 아이템" });
+    expect(within(dialog).getByText("1/3")).toBeInTheDocument();
+    expect(previous()).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(previous());
+    expect(within(dialog).getByText("1/3")).toBeInTheDocument();
+    fireEvent.click(next());
+    expect(within(dialog).getByText("2/3")).toBeInTheDocument();
+    expect(within(dialog).getByText("립 밤")).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(within(dialog).getByText("3/3")).toBeInTheDocument();
+    expect(next()).toHaveAttribute("aria-disabled", "true");
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(within(dialog).getByText("2/3")).toBeInTheDocument();
+  });
+  it("hides the steps when the post has a single item", () => {
+    discover(info([jacket]));
+    fireEvent.click(screen.getByRole("button", { name: /벨티드 재킷/ }));
+    expect(screen.queryByRole("button", { name: "다음 아이템" })).toBeNull();
   });
 });

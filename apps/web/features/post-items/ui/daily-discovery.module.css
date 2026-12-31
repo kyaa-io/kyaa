@@ -1,0 +1,20 @@
+/* 일상 속 발견(Figma s79RelFmx3tDgvQk2vufDu 118:801). */
+.section { display: grid; min-width: 0; gap: var(--space-3); margin-block: var(--space-5) 0; padding-top: var(--space-4); border-top: 1px solid var(--color-line-subtle); scroll-margin-top: calc(var(--space-16) + var(--space-6)); }
+.section:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+/* 다섯 칸은 카드가 아니라 분류별 개수 표시 칸이다(Figma 117:117). */
+.tile {
+  /* design-lint-disable N35 -- 카드가 아니라 개수 표시 칸 */
+  display: grid; min-width: 0; justify-items: center; align-content: start; gap: var(--space-1); padding-block: var(--space-2); border: 1px solid var(--color-line-subtle); border-radius: var(--radius-media); background: var(--color-surface); color: var(--color-muted); text-align: center; overflow-wrap: anywhere; }
+.tile > * { color: inherit; }
+.tile[data-found] { border-color: var(--color-accent-line); background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.group { display: grid; padding-top: var(--space-1); }
+.group ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.group li + li { border-top: 1px solid var(--color-line-subtle); }
+.groupTitle { margin: 0; color: var(--color-ink); }
+.sourceLine { display: flex; width: 100%; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-2); }
+.more, .ai, .confirmed, .footerSources { display: inline-flex; align-items: center; gap: var(--space-1); }
+.more { margin-inline-start: auto; }
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-3) 0; border-top: 1px solid var(--color-line-subtle); color: var(--color-muted); }
+.ai svg { color: var(--color-accent); }
+.confirmed, .confirmed > * { color: var(--color-translation-link); }

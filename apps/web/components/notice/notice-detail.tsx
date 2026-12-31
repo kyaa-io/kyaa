@@ -27,7 +27,7 @@ import { FanAction } from "@/components/fan-ui/fan-action";
 import { FanSkeleton, FanSkeletonStatus } from "@/components/fan-ui/fan-skeleton";
 import { useFanWide } from "@/components/fan-ui/fan-dialog";
 import { DukjilProvider } from "@/features/dukjil/ui/dukjil-provider";
-import { PostItemsProvider, PostItemsSection, usePostItemsInfo } from "@/features/post-items/ui/post-items";
+import { PostItemsProvider, PostItemsDiscovery, PostItemsSection, PostOriginalLink, usePostItemsInfo } from "@/features/post-items/ui/post-items";
 import type { PostCreator } from "@/features/post-items/ui/creator-comment";
 import { postItemCopy } from "@/i18n/catalogs/features__post-items";
 import { hasPhoto, splitSourceLine } from "@/features/post-items/domain/source-line";
@@ -36,6 +36,7 @@ import { itemSourceHref } from "@/features/post-items/domain/post-items";
 import { splitLeadMedia } from "@/features/post-items/domain/lead-media";
 import { PostLeadMedia } from "@/features/post-items/ui/lead-media";
 import { useDailyRelease } from "@/features/daily/ui/daily-release";
+import { creatorName } from "@/features/fanpage/domain/creator-names";
 import { DailyDetail } from "@/features/daily/ui/daily-detail";
 import styles from "./notice-detail.module.css";
 
@@ -85,7 +86,7 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, crea
       <NoticeTranslation title={notice.title} document={caption} locale={locale}>
         <DailyDetail slug={slug} noticeSlug={noticeSlug} locale={locale} creator={creator} publishedAt={notice.publishedAt} returnTo={returnTo}
           back={<FanAction href={returnTo} variant="text" leadingIcon={<ArrowLeft />}><span data-back-label="">{copy.back}</span></FanAction>}
-          media={<PostLeadMedia lead={lead} locale={locale} original />}
+          media={<><PostLeadMedia lead={lead} locale={locale} original /><PostOriginalLink sourceHref={originalHref} locale={locale} /></>}
           title={className => <NoticeTitle locale={locale} className={className} />}
           source={<>{officialPostLabel ?? postItemCopy(locale)("officialPost")}{platform && <> · {platform}</>}</>}
           translation={<NoticeTranslationControl locale={locale} />}
@@ -94,7 +95,7 @@ export function NoticeDetail({ slug, noticeSlug, locale, officialPostLabel, crea
           {documentPlainText(caption) !== notice.title.trim() && <NoticeBody document={caption} locale={locale} />}
           <DukjilProvider slug={slug} locale={locale}>
             <NoticeReactions slug={slug} noticeSlug={noticeSlug} title={notice.title} locale={locale} />
-            <PostItemsSection sourceHref={sourceHref} flat />
+            <PostItemsDiscovery creatorName={creatorName(slug, locale, creator?.name ?? slug)} />
             <NoticeComments slug={slug} noticeSlug={noticeSlug} locale={locale} welcome={false} />
           </DukjilProvider>
         </DailyDetail>

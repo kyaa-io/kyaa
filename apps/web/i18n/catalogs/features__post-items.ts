@@ -33,6 +33,18 @@ const mongolian: Record<string, string> = {
   "{0}'s note": "{0} · Бүтээгчийн үг",
   "Official post": "Албан ёсны нийтлэл",
   "Play {0} video": "{0} бичлэг тоглуулах",
+  "Found in daily life": "Өдөр тутмын олдвор",
+  "Applied": "Түрхсэн",
+  "Tried": "Туршсан",
+  "KYAA AI analysis": "KYAA AI шинжилгээ",
+  "Confirmed by {0}": "{0} баталсан",
+  "Product info": "Барааны мэдээлэл",
+  "Place info": "Газрын мэдээлэл",
+  "Info edited {0}": "Мэдээлэл засварласан {0}",
+  "Item": "Бараа",
+  "Previous item": "Өмнөх бараа",
+  "Next item": "Дараагийн бараа",
+  "None": "Байхгүй",
 };
 const text = (ko: string, en: string, rest: Omit<Text, "ko" | "en" | "mn">): Text => ({ ko, en, mn: mongolian[en] ?? en, ...rest });
 
@@ -68,6 +80,18 @@ const copy = {
   prevPlace: text("이전 장소", "Previous place", { ja: "前の場所", "zh-Hans": "上一个地点", "zh-Hant": "上一個地點", es: "Lugar anterior", id: "Tempat sebelumnya", vi: "Địa điểm trước", th: "สถานที่ก่อนหน้า", pt: "Lugar anterior", fr: "Lieu précédent", ru: "Предыдущее место" }),
   nextPlace: text("다음 장소", "Next place", { ja: "次の場所", "zh-Hans": "下一个地点", "zh-Hant": "下一個地點", es: "Lugar siguiente", id: "Tempat berikutnya", vi: "Địa điểm tiếp theo", th: "สถานที่ถัดไป", pt: "Próximo lugar", fr: "Lieu suivant", ru: "Следующее место" }),
   close: text("닫기", "Close", { ja: "閉じる", "zh-Hans": "关闭", "zh-Hant": "關閉", es: "Cerrar", id: "Tutup", vi: "Đóng", th: "ปิด", pt: "Fechar", fr: "Fermer", ru: "Закрыть" }),
+  discovery: text("일상 속 발견", "Found in daily life", { ja: "日常の中の発見", "zh-Hans": "日常里的发现", "zh-Hant": "日常裡的發現", es: "Hallazgos del día", id: "Temuan sehari-hari", vi: "Khám phá thường ngày", th: "สิ่งที่พบในชีวิตประจำวัน", pt: "Achados do dia", fr: "Trouvailles du quotidien", ru: "Находки дня" }),
+  applied: text("바른 것", "Applied", { ja: "塗ったもの", "zh-Hans": "涂抹的", "zh-Hant": "塗抹的", es: "Aplicado", id: "Diolesi", vi: "Đã thoa", th: "ที่ทา", pt: "Aplicado", fr: "Appliqué", ru: "Уход" }),
+  experienced: text("체험한 것", "Tried", { ja: "体験したもの", "zh-Hans": "体验的", "zh-Hant": "體驗的", es: "Vivido", id: "Dicoba", vi: "Trải nghiệm", th: "ที่ลอง", pt: "Vivido", fr: "Testé", ru: "Опыт" }),
+  aiSource: text("KYAA AI 분석", "KYAA AI analysis", { ja: "KYAA AI分析", "zh-Hans": "KYAA AI 分析", "zh-Hant": "KYAA AI 分析", es: "Análisis de KYAA AI", id: "Analisis KYAA AI", vi: "KYAA AI phân tích", th: "วิเคราะห์โดย KYAA AI", pt: "Análise da KYAA AI", fr: "Analyse KYAA AI", ru: "Анализ KYAA AI" }),
+  confirmedBy: text("{0} 확인", "Confirmed by {0}", { ja: "{0}が確認", "zh-Hans": "{0}已确认", "zh-Hant": "{0}已確認", es: "Confirmado por {0}", id: "Dikonfirmasi {0}", vi: "{0} đã xác nhận", th: "{0} ยืนยันแล้ว", pt: "Confirmado por {0}", fr: "Confirmé par {0}", ru: "Подтверждено: {0}" }),
+  productInfo: text("제품 정보 보기", "Product info", { ja: "製品情報を見る", "zh-Hans": "查看产品信息", "zh-Hant": "查看產品資訊", es: "Ver producto", id: "Info produk", vi: "Xem sản phẩm", th: "ดูข้อมูลสินค้า", pt: "Ver produto", fr: "Voir le produit", ru: "О товаре" }),
+  placeInfoLink: text("장소 정보 보기", "Place info", { ja: "場所の情報を見る", "zh-Hans": "查看地点信息", "zh-Hant": "查看地點資訊", es: "Ver lugar", id: "Info tempat", vi: "Xem địa điểm", th: "ดูข้อมูลสถานที่", pt: "Ver lugar", fr: "Voir le lieu", ru: "О месте" }),
+  edited: text("정보 수정 {0}", "Info edited {0}", { ja: "情報更新 {0}", "zh-Hans": "信息更新 {0}", "zh-Hant": "資訊更新 {0}", es: "Info editada {0}", id: "Info diubah {0}", vi: "Sửa thông tin {0}", th: "แก้ไขข้อมูล {0}", pt: "Info editada {0}", fr: "Infos modifiées {0}", ru: "Данные обновлены {0}" }),
+  item: text("아이템", "Item", { ja: "アイテム", "zh-Hans": "单品", "zh-Hant": "單品", es: "Artículo", id: "Item", vi: "Món đồ", th: "ไอเทม", pt: "Item", fr: "Article", ru: "Предмет" }),
+  prevItem: text("이전 아이템", "Previous item", { ja: "前のアイテム", "zh-Hans": "上一个单品", "zh-Hant": "上一個單品", es: "Artículo anterior", id: "Item sebelumnya", vi: "Món trước", th: "ไอเทมก่อนหน้า", pt: "Item anterior", fr: "Article précédent", ru: "Предыдущий предмет" }),
+  nextItem: text("다음 아이템", "Next item", { ja: "次のアイテム", "zh-Hans": "下一个单品", "zh-Hant": "下一個單品", es: "Artículo siguiente", id: "Item berikutnya", vi: "Món tiếp theo", th: "ไอเทมถัดไป", pt: "Próximo item", fr: "Article suivant", ru: "Следующий предмет" }),
+  none: text("없음", "None", { ja: "なし", "zh-Hans": "无", "zh-Hant": "無", es: "Ninguno", id: "Tidak ada", vi: "Không có", th: "ไม่มี", pt: "Nenhum", fr: "Aucun", ru: "Нет" }),
   play: text("{0} 영상 재생", "Play {0} video", { ja: "{0}の動画を再生", "zh-Hans": "播放 {0} 视频", "zh-Hant": "播放 {0} 影片", es: "Reproducir video de {0}", id: "Putar video {0}", vi: "Phát video {0}", th: "เล่นวิดีโอ {0}", pt: "Reproduzir vídeo do {0}", fr: "Lire la vidéo {0}", ru: "Смотреть видео {0}" }),
 } satisfies Record<string, Text>;
 
