@@ -24,8 +24,6 @@ const PLAYER_WAIT_MS = 8000;
 const EMBED_WAIT_MS = 3000;
 /** TikTok's answer to a play with sound the browser refused. */
 const AUTOPLAY_REFUSED = 3002;
-/** A pause this soon after the sound was turned on is the browser refusing it. */
-const UNMUTE_SETTLE_MS = 1000;
 
 /** A public picture in the frame, with its blurred backdrop; `children` is what lies over it. One that does not load becomes the same failed frame as a stored notice photo. */
 function PublicPicture({ src, backdrop, locale, alt, width, height, children }: { src: string; backdrop: boolean; locale: AppLocale; alt: string; width?: number; height?: number; children?: ReactNode }) {
@@ -61,9 +59,9 @@ function LeadTrouble({ href, locale, focus, onRetry }: { href: string; locale: A
 function LeadPlayer({ measure, src, tiktok, href, image, title, locale, onRetry }: { /** 일상: the frame takes the card's own height. */ measure: boolean; src: string; tiktok: boolean; href: string; image: string; title: string; locale: AppLocale; onRetry: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const keyboardHere = useRef(false);
-  /** TikTok: the one try at sound. When it was made; 0 once the video was asked to run muted instead. */
-  const soundAt = useRef<number>(undefined);
-  const startMuted = () => { soundAt.current = 0; sendTikTok(frame.current, "mute", "play"); };
+  /** TikTok: sound is asked for once, and not at all after the video was asked to run muted. */
+  const soundSettled = useRef(false);
+  const startMuted = () => { soundSettled.current = true; sendTikTok(frame.current, "mute", "play"); };
   /** Instagram: loading → arrived (its page is in) → shown (it holds the post; the video is then Instagram's to play). TikTok: loading → ready → playing. */
   const [state, setState] = useState<"loading" | "arrived" | "shown" | "ready" | "playing" | "trouble">("loading");
   // The play button that opened this is gone; the keyboard goes on from the player, and from retry when the cover comes back.
@@ -88,9 +86,9 @@ function LeadPlayer({ measure, src, tiktok, href, image, title, locale, onRetry 
       else if ((type === "onStateChange" && value === 1) || (type === "onCurrentTime" && value?.currentTime > 0)) {
         setState("playing");
         // TikTok's player starts muted. The visitor asked for this video with our play button, so its sound is turned on.
-        if (soundAt.current === undefined) { soundAt.current = Date.now(); sendTikTok(frame.current, "unMute"); }
+        // A pause is never answered: it may be the visitor's own. A refused play with sound arrives as AUTOPLAY_REFUSED.
+        if (!soundSettled.current) { soundSettled.current = true; sendTikTok(frame.current, "unMute"); }
       }
-      else if (type === "onStateChange" && value === 2 && soundAt.current && Date.now() - soundAt.current < UNMUTE_SETTLE_MS) startMuted();
       else if (type === "onPlayerError") {
         if (value?.errorCode === AUTOPLAY_REFUSED) startMuted(); else fail();
       }
