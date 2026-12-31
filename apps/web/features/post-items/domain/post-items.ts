@@ -16,6 +16,8 @@ export const publicItemSchema = z.object({
   accessNote: z.string().nullable(), lat: z.number().nullable(), lng: z.number().nullable(), isAd: z.boolean(), sortOrder: z.number().int(),
   /** Present only when the item has a photo. */
   imageUrl: httpsUrl.optional(),
+  /** Present only for an item the creator entered or checked. No reader sends it yet, so every item shows as kyaa AI's. */
+  verifiedByCreator: z.boolean().optional(),
 }).strict();
 export type PublicItem = z.infer<typeof publicItemSchema>;
 
@@ -71,3 +73,7 @@ export const itemCategoryOrder: readonly ItemCategory[] = ["fashion", "food", "b
 
 /** The order of the kinds on the 일상 tab: its filter chips and the counts over each photo. */
 export const dailyCategoryOrder: readonly ItemCategory[] = ["place", "fashion", "beauty", "food"];
+
+/** The order of "일상 속 발견" on the post opened from 일상, and of the items the sheet steps through there. */
+export const discoveryOrder: readonly ItemCategory[] = ["place", "food", "beauty", "fashion"];
+export const byDiscoveryOrder = (items: readonly PublicItem[]) => discoveryOrder.flatMap(category => items.filter(item => item.category === category));

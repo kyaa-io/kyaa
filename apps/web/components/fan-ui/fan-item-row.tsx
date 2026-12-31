@@ -18,11 +18,12 @@ export function FanItemThumb({ src, original, fallback, size }: Readonly<{ src?:
   </span>;
 }
 
-/** A list row for one item (Figma ItemCard compact 17:1002): thumbnail 64, facts, chevron. The whole row is the press area. */
-export function FanItemRow({ thumb, onClick, itemId, children }: Readonly<{ thumb: ReactNode; onClick: () => void; itemId: string; children: ReactNode }>) {
-  return <button type="button" className={styles.row} onClick={onClick} data-item-id={itemId}>
+/** A list row for one item (Figma ItemCard compact 17:1002): thumbnail 64, facts, chevron. The whole row is the press area.
+ * `chevron={false}`: the facts name their own way in ("제품 정보 보기") and take the chevron's column. */
+export function FanItemRow({ thumb, onClick, itemId, chevron = true, children }: Readonly<{ thumb: ReactNode; onClick: () => void; itemId: string; chevron?: boolean; children: ReactNode }>) {
+  return <button type="button" className={styles.row} onClick={onClick} data-item-id={itemId} data-chevron={chevron ? undefined : "none"}>
     {thumb}
     {children}
-    <span className={styles.chevron} aria-hidden="true"><FanIcon icon={ChevronRight} size={20} /></span>
+    {chevron && <span className={styles.chevron} aria-hidden="true"><FanIcon icon={ChevronRight} size={20} /></span>}
   </button>;
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { FanAction } from "@/components/fan-ui/fan-action";
+import { CreatorAvatar } from "@/components/fan-ui/creator-avatar";
 import { FanAvatarRail } from "@/components/fan-ui/fan-avatar-rail";
 import { FanHeading } from "@/components/fan-ui/fan-heading";
 import { FanIcon } from "@/components/fan-ui/fan-icon";
@@ -79,6 +80,13 @@ export function DailyScreen({ locale, creator, category }: { locale: AppLocale; 
       <FanHeading as="h2" id="daily-intro" variant="personal-page">{t("introTitle")}</FanHeading>
       <FanText as="p" role="body">{t("introBody")}</FanText>
     </section>
+    {/* 390 은 얼굴 28 칩 한 줄, 768부터는 얼굴 줄. 한쪽은 CSS 로 감춰 읽기 도구에도 하나만 남는다. */}
+    {(!Array.isArray(creators) || creators.length > 1) && <div className={styles.faces} data-figma-node="118:44">
+      {creators === null ? <FanSkeleton shape="block" height={44} /> : <FanTabs variant="chip" label={t("title")} current={creator ?? "all"} items={[{ key: "all", label: t("all"), href: href(null, category) },
+        ...faces.map(entry => ({ key: entry.slug, href: href(entry.slug, category), label: <span className={styles.faceChip}>
+          <CreatorAvatar slug={entry.slug} src={entry.image} size={28} photos={undefined} />{creatorName(entry.slug, locale, entry.name)}
+        </span> }))]} />}
+    </div>}
     {(!Array.isArray(creators) || creators.length > 1) && <div className={styles.rail} data-figma-node="106:314 106:534">
       <FanAvatarRail locale={locale} label={t("title")} current={creator ?? "all"} loading={creators === null ? 3 : 0}
         items={[{ key: "all", name: t("all"), icon: <FanIcon icon={LayoutGrid} size={20} />, href: href(null, category), figmaNode: "106:315 106:535" },

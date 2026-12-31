@@ -3,14 +3,19 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { readFileSync } from "node:fs";
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { outboundFollowups } from "@/features/analytics/client/record-link-click";
+import { AdRewardReleaseProvider } from "@/features/home/ui/ad-reward-release";
 import type { PublicItem, PublicItems } from "../domain/post-items";
-import { PostItemsCounts, PostItemsImageFrame, PostItemsProvider, PostItemsSection } from "./post-items";
+import { PostItemsCounts, PostItemsDiscovery, PostItemsImageFrame, PostItemsProvider, PostItemsSection } from "./post-items";
 
 /** What the screen translation answers; empty leaves every text as stored (also the failure case). */
 const translated = vi.hoisted(() => new Map<string, string>());
 vi.mock("@/features/content-safety/ui/use-automatic-translation", () => ({ useAutomaticTranslation: ({ texts }: { texts: readonly string[] }) => ({ observeElement: () => {}, showing: translated.size > 0, texts: texts.map(text => translated.get(text) ?? text) }) }));
 
-afterEach(() => { cleanup(); translated.clear(); });
+const session = vi.hoisted(() => ({ authenticated: false, request: vi.fn() }));
+vi.mock("@/features/groups/ui/use-group-resource", () => ({ useGroupRequest: () => ({ request: session.request, ready: true, authenticated: session.authenticated, ownerKey: "member:1" }) }));
+
+afterEach(() => { cleanup(); translated.clear(); session.authenticated = false; });
 const base = { brand: null, priceBand: null, linkUrl: null, comment: null, region: null, address: null, hours: null, accessNote: null, lat: null, lng: null, isAd: false } as const;
 const jacket: PublicItem = { ...base, id: "00000000-0000-4000-8000-000000000001", category: "fashion", brand: "브랜드명 A", name: "벨티드 재킷", priceBand: "20만원대", linkUrl: "https://shop.example/a", comment: "가을엔 이 재킷", sortOrder: 0 };
 const ad: PublicItem = { ...base, id: "00000000-0000-4000-8000-000000000002", category: "beauty", name: "립 밤", isAd: true, sortOrder: 1 };
@@ -317,5 +322,204 @@ describe("counts over a photo of the 일상 list", () => {
     const tag = screen.getByRole("button", { name: "장소 1 · 패션 1 · 뷰티 2" });
     wide.mockRestore(); card.mockRestore();
     expect(tag).toHaveTextContent(/^장소 1 외 3$/);
+  });
+});
+
+describe("일상 속 발견", () => {
+  const latte: PublicItem = { ...base, id: "00000000-0000-4000-8000-000000000006", category: "food", name: "라떼", sortOrder: 5 };
+  const discover = (value: PublicItems | null) => render(<PostItemsProvider info={value} locale="ko" hasPhoto={false} sheetItems>
+    <PostItemsDiscovery creatorName="엘리나" />
+  </PostItemsProvider>);
+  const tiles = () => screen.getAllByRole("listitem").filter(item => item.hasAttribute("data-tile")).map(item => item.getAttribute("aria-label"));
+  it("counts five kinds, lists only the ones the post has and marks every fact as kyaa AI's", () => {
+    const { container } = discover(info([jacket, ad, latte]));
+    expect(tiles()).toEqual(["간 곳 없음", "먹은 것 1", "바른 것 1", "입은 것 1", "체험한 것 없음"]);
+    expect([...container.querySelectorAll("h3")].map(heading => heading.textContent)).toEqual(["먹은 것", "바른 것", "입은 것"]);
+    expect(screen.getAllByText("KYAA AI 분석")).toHaveLength(3);
+    expect(screen.queryByText("엘리나 확인")).toBeNull();
+    expect(screen.getByText("광고")).toBeInTheDocument();
+    expect(screen.getByText("정보 수정 12월 23일")).toBeInTheDocument();
+  });
+  it("names the creator only on an item the data marks as confirmed", () => {
+    discover(info([{ ...jacket, verifiedByCreator: true }, latte]));
+    // the item's own mark and the line under the list
+    expect(screen.getAllByText("엘리나 확인")).toHaveLength(2);
+    expect(screen.getAllByText("KYAA AI 분석")).toHaveLength(1);
+  });
+  it("draws nothing for a post without items", () => {
+    const { container } = discover(null);
+    expect(container.querySelector("section")).toBeNull();
+  });
+  it("opens an item as number n of the post's items and steps with the buttons and the arrow keys, stopping at the ends", () => {
+    discover(info([jacket, ad, latte, cafe]));
+    fireEvent.click(screen.getByRole("button", { name: /라떼/ }));
+    const dialog = screen.getByRole("dialog", { name: "아이템" });
+    const previous = () => within(dialog).getByRole("button", { name: "이전 아이템" }), next = () => within(dialog).getByRole("button", { name: "다음 아이템" });
+    expect(within(dialog).getByText("1/3")).toBeInTheDocument();
+    expect(previous()).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(previous());
+    expect(within(dialog).getByText("1/3")).toBeInTheDocument();
+    fireEvent.click(next());
+    expect(within(dialog).getByText("2/3")).toBeInTheDocument();
+    expect(within(dialog).getByText("립 밤")).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(within(dialog).getByText("3/3")).toBeInTheDocument();
+    expect(next()).toHaveAttribute("aria-disabled", "true");
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(within(dialog).getByText("2/3")).toBeInTheDocument();
+  });
+  it("hides the steps when the post has a single item", () => {
+    discover(info([jacket]));
+    fireEvent.click(screen.getByRole("button", { name: /벨티드 재킷/ }));
+    expect(screen.queryByRole("button", { name: "다음 아이템" })).toBeNull();
+  });
+});
+
+describe("the sheet outside 일상", () => {
+  it("has no source mark and no stepping between items", () => {
+    const second = { ...jacket, id: "00000000-0000-4000-8000-000000000008", name: "니트", sortOrder: 4 };
+    render(<PostItemsProvider info={info([jacket, second])} locale="ko" hasPhoto><PostItemsSection sourceHref={null} /></PostItemsProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /입은 것/ }));
+    fireEvent.click(screen.getByRole("button", { name: /벨티드 재킷/ }));
+    const dialog = screen.getByRole("dialog", { name: "입은 것" });
+    expect(within(dialog).queryByText("KYAA AI 분석")).toBeNull();
+    expect(within(dialog).queryByRole("button", { name: "다음 아이템" })).toBeNull();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(within(dialog).getByText("벨티드 재킷")).toBeInTheDocument();
+  });
+});
+
+describe("the shop link reward on 일상", () => {
+  const shop = { ...jacket, id: "00000000-0000-4000-8000-000000000009", name: "코트", linkUrl: "https://shop.example/b", sortOrder: 4 };
+  type Today = { claimed: string[]; remaining: number };
+  const paid = { points: 5, capped: false, reason: null, replayed: false }, capped = { points: 0, capped: true, reason: "POINT_CAP", replayed: false };
+  const answer = ({ claimed, remaining }: Today) => ({ kstDate: "2026-12-31", points: 5, dailyLimit: 10, remaining, claimed });
+  /** GET answers are taken in order; once they run out every read fails, so what is on screen came from the click's own answer. */
+  const open = (reads: (Today | Promise<Today>)[], clicks: (object | null | Error)[] = [], { signedIn = true, released = true } = {}) => {
+    session.authenticated = signedIn;
+    session.request.mockReset().mockImplementation(async (_url: string, input?: RequestInit) => {
+      if (input?.method === "POST") { const next = clicks.shift(); if (next instanceof Error) throw next; return next ?? null; }
+      const next = reads.shift();
+      if (!next) throw new Error("offline");
+      return answer(await next);
+    });
+    render(<AdRewardReleaseProvider enabled={released}><PostItemsProvider info={info([jacket, shop])} locale="ko" hasPhoto={false} sheetItems dailyBuy><PostItemsDiscovery creatorName="엘리나" /></PostItemsProvider></AdRewardReleaseProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /벨티드 재킷/ }));
+    return within(screen.getByRole("dialog", { name: "아이템" }));
+  };
+  const calls = (method: "GET" | "POST") => session.request.mock.calls.filter(([, input]) => (input?.method ?? "GET") === method).length;
+  /** The document tracker calls the follow-up of the click it recorded. */
+  const buy = async (dialog: ReturnType<typeof open>) => {
+    const recorded = (event: Event) => { event.preventDefault(); outboundFollowups.get(event)?.("00000000-0000-4000-8000-0000000000c1"); };
+    document.addEventListener("click", recorded);
+    await act(async () => { fireEvent.click(dialog.getByRole("link", { name: /구매처 보기/ })); });
+    document.removeEventListener("click", recorded);
+  };
+  const next = (dialog: ReturnType<typeof open>) => fireEvent.click(dialog.getByRole("button", { name: "다음 아이템" }));
+  const comeBack = () => act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+  const slot = () => document.querySelector("[data-received-slot]");
+
+  it("offers the points on the button, and shows an item already paid as received without reading again", async () => {
+    const dialog = open([{ claimed: [shop.id], remaining: 9 }]);
+    expect(await dialog.findByText("+5")).toBeInTheDocument();
+    next(dialog);
+    expect(dialog.getByRole("status")).toHaveTextContent("+5 받음");
+    expect(session.request).toHaveBeenCalledTimes(1);
+  });
+  it("marks nothing once today's limit is used", async () => {
+    const dialog = open([{ claimed: [], remaining: 0 }]);
+    await act(async () => {});
+    expect(dialog.queryByText("+5")).toBeNull();
+  });
+  it("takes the offer off the next item when this click used the day's last chance", async () => {
+    const dialog = open([{ claimed: [], remaining: 1 }], [paid]);
+    await dialog.findByText("+5");
+    await buy(dialog);
+    expect(dialog.getByRole("status")).toHaveTextContent("+5 받음");
+    next(dialog);
+    expect(dialog.queryByText("+5")).toBeNull();
+    expect(dialog.queryByRole("status")).toBeNull();
+  });
+  it("keeps the offer on the next item while chances are left", async () => {
+    const dialog = open([{ claimed: [], remaining: 2 }], [paid]);
+    await dialog.findByText("+5");
+    await buy(dialog);
+    next(dialog);
+    expect(dialog.getByText("+5")).toBeInTheDocument();
+  });
+  it("takes the offer off when the answer says the day's limit is used", async () => {
+    const dialog = open([{ claimed: [], remaining: 1 }], [capped]);
+    await dialog.findByText("+5");
+    await buy(dialog);
+    expect(dialog.queryByText("+5")).toBeNull();
+    expect(dialog.queryByRole("status")).toBeNull();
+  });
+  it("counts a repeated click once", async () => {
+    const dialog = open([{ claimed: [], remaining: 2 }], [paid, { ...paid, replayed: true }]);
+    await dialog.findByText("+5");
+    await buy(dialog);
+    await buy(dialog);
+    expect(dialog.getByRole("status")).toHaveTextContent("+5 받음");
+    next(dialog);
+    expect(dialog.getByText("+5")).toBeInTheDocument();
+  });
+  it("keeps the offer when the click was not paid, and reads today again when its answer is lost", async () => {
+    const dialog = open([{ claimed: [], remaining: 3 }], [null]);
+    await dialog.findByText("+5");
+    await buy(dialog);
+    expect(dialog.getByText("+5")).toBeInTheDocument();
+    cleanup();
+    const lost = open([{ claimed: [], remaining: 1 }, { claimed: [jacket.id], remaining: 0 }], [new Error("timeout")]);
+    await lost.findByText("+5");
+    await buy(lost);
+    expect(lost.getByRole("status")).toHaveTextContent("+5 받음");
+    next(lost);
+    expect(lost.queryByText("+5")).toBeNull();
+  });
+  it("does not let a read that began before the click put the old count back", async () => {
+    let late = (_: Today) => {};
+    const dialog = open([{ claimed: [], remaining: 1 }, new Promise<Today>(resolve => { late = resolve; }), { claimed: [jacket.id], remaining: 0 }], [paid]);
+    await dialog.findByText("+5");
+    await comeBack();
+    await buy(dialog);
+    await act(async () => { late({ claimed: [], remaining: 1 }); });
+    expect(dialog.getByRole("status")).toHaveTextContent("+5 받음");
+    next(dialog);
+    expect(dialog.queryByText("+5")).toBeNull();
+  });
+  it("counts a payment once when today's read shows it before the click's answer", async () => {
+    let answerClick = (_: typeof paid) => {};
+    const dialog = open([{ claimed: [], remaining: 2 }, { claimed: [jacket.id], remaining: 1 }], [new Promise<typeof paid>(resolve => { answerClick = resolve; })]);
+    await dialog.findByText("+5");
+    await buy(dialog);
+    await comeBack();
+    await act(async () => { answerClick(paid); });
+    expect(calls("GET")).toBe(3);
+    next(dialog);
+    expect(dialog.getByText("+5")).toBeInTheDocument();
+  });
+  it("reads today again when the reader comes back to the page", async () => {
+    const dialog = open([{ claimed: [jacket.id], remaining: 0 }, { claimed: [], remaining: 10 }]);
+    await dialog.findByRole("status");
+    await comeBack();
+    expect(dialog.getByText("+5")).toBeInTheDocument();
+    expect(dialog.queryByRole("status")).toBeNull();
+  });
+  it("keeps the received badge's line from the start, so the button does not move", async () => {
+    const dialog = open([{ claimed: [], remaining: 1 }], [paid]);
+    expect(slot()).toBeEmptyDOMElement();
+    await dialog.findByText("+5");
+    expect(slot()).toBeEmptyDOMElement();
+    await buy(dialog);
+    expect(slot()).toHaveTextContent("+5 받음");
+  });
+  it.each([["signed out", { signedIn: false }], ["the reward switched off", { released: false }]])("%s: no mark, no line and no read, and the click is still counted", async (_name, options) => {
+    const dialog = open([{ claimed: [], remaining: 9 }], [{ ...paid, points: 0 }], options);
+    await buy(dialog);
+    await comeBack();
+    expect(dialog.queryByText("+5")).toBeNull();
+    expect(slot()).toBeNull();
+    expect(calls("GET")).toBe(0);
+    expect(calls("POST")).toBe(1);
   });
 });

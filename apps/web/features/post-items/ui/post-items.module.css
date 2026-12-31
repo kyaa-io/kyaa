@@ -38,7 +38,12 @@
 .item { display: grid; gap: var(--space-4); }
 .itemTop { display: flex; align-items: center; gap: var(--space-4); }
 /* 주 버튼 폭 상한 320(DESIGN.md)은 그대로 두고 칸 가운데에 놓는다. */
-.buy { display: grid; justify-items: center; }
+.buy { display: grid; justify-content: center; justify-items: center; grid-template-columns: minmax(0, 20rem); gap: var(--space-2); }
+/* EarnBadgeCorner 는 inline 상자다. 배지가 버튼 모서리에 걸치도록 상자를 버튼 폭(열)에 맞춘다(commerce .linkCorner 와 같은 방식). */
+.buy > .buyHost { display: flex; justify-content: center; justify-self: stretch; }
+/* 받은 뒤 배지(알약 20)의 자리. 받기 전에도 비워 두어 받은 순간 버튼이 움직이지 않는다. */
+.received { display: flex; min-height: var(--space-5); }
+.received > * { display: flex; }
 .priceNote { color: var(--color-muted); text-align: center; }
 .backTitle { display: inline-flex; align-items: center; gap: var(--space-1); }
 /* 크리에이터 한마디(Figma 2:41): 연분홍 면 하나, 얼굴 28, 사이 12. */
@@ -68,6 +73,16 @@
 .panelHost:focus-visible { border-radius: var(--radius-card); outline: 3px solid var(--color-ink); outline-offset: 3px; }
 .panel { display: grid; }
 .panelHead { display: flex; height: var(--space-8); align-items: center; justify-content: space-between; gap: var(--space-3); }
+/* 시트 상세 머리 아래 줄(Figma 122:2708): 왼쪽 분류 이름, 오른쪽 이전·n/N·다음. */
+.itemBar { display: flex; min-height: var(--min-target); align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); color: var(--color-muted); }
+.stepper { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-ink); }
+.stepper [aria-disabled="true"] { opacity: var(--fan-disabled-opacity); cursor: default; }
+/* 출처 표시: kyaa AI 는 강조색 별, 크리에이터 확인은 번역 링크와 같은 파랑. */
+.sourceMark { display: inline-flex; min-width: 0; align-items: center; gap: var(--space-1); color: var(--color-muted); }
+.sourceMark svg { flex: none; color: var(--color-accent); }
+.sourceMark[data-confirmed], .sourceMark[data-confirmed] :is(span, svg) { color: var(--color-translation-link); }
+/* 일상 상세: 미디어 바로 아래 원본 보기(Figma 118:882). */
+.mediaOriginal { display: flex; min-height: var(--min-target); align-items: center; justify-content: center; }
 /* 원본 보기의 플랫폼 표시는 시안처럼 글자와 같은 검정(18:887). */
 .mark { filter: brightness(0); }
 
@@ -93,6 +108,7 @@
 .leadFrame:has(> [role="status"]) { aspect-ratio: 16 / 9; }
 .leadFrame > [role="status"] { background: var(--color-accent-soft); }
 .leadFrame > [role="status"] button { min-height: var(--min-target); }
+.leadFrame[data-measured] { aspect-ratio: auto; }
 .leadPlayer { display: block; width: 100%; height: 100%; border: 0; }
 .lead .leadPlayer:focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
 
@@ -116,3 +132,6 @@
   .lead { margin-inline: var(--fan-shell-bleed); }
   .leadFrame { border-radius: 0; }
 }
+
+/* 시안 대조 표시(data-figma-node)를 다는 감싸개 — 버튼 상자를 그대로 둔다. */
+.itemsMark { display: inline-flex; }
