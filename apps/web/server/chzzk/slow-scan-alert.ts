@@ -10,9 +10,10 @@ const alertKo = {
   title: "⚠️ 치지직 라이브 확인이 느립니다",
   took: (seconds: number, pages: number, complete: boolean) => `소요 ${seconds}초 · ${pages}쪽 · ${complete ? "끝까지 읽음" : "중단됨"}`,
   risk: "45초를 넘으면 끝난 방송을 '방송 끝'으로 기록하지 못합니다.",
+  unsaved: "이번 확인 결과는 저장하지 못했습니다.",
 };
 
-type Scan = Readonly<{ durationMs: number; pages: number; complete: boolean }>;
+type Scan = Readonly<{ durationMs: number; pages: number; complete: boolean; stored: boolean }>;
 type Room = Readonly<{ botToken?: string; chatId?: string }>;
 
 /**
@@ -29,6 +30,7 @@ export function createSlowScanAlert(deps: { fetcher?: typeof fetch; now?: () => 
       alertKo.title,
       alertKo.took(Math.round(scan.durationMs / 1000), scan.pages, scan.complete),
       alertKo.risk,
+      ...(scan.stored ? [] : [alertKo.unsaved]),
     ].join("\n");
     try {
       const response = await (deps.fetcher ?? telegramNoticeFetch)(`https://api.telegram.org/bot${room.botToken}/sendMessage`, {

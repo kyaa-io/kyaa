@@ -3,23 +3,26 @@
 -- with a dozen posts cost the same as the largest one (prod 01/01: about 1.1 s per feed read for any creator).
 -- Restrict each table to the creator's rows in the scan itself; the equality is cheaper, so it runs first.
 -- Same arguments, rows, order and JSON. Each replace is asserted so a changed definition fails the migration
--- instead of leaving a read unpatched. create or replace (via the stored definition) keeps the grants.
+-- instead of leaving a read unpatched. A definition that already has the change is left as it is, so the file
+-- can be run again when the result of a commit was not received. create or replace (via the stored definition) keeps the grants.
 -- Rollback: supabase/rollback/20270120632000_creator_feed_own_rows.sql.
 begin;
 set local lock_timeout='5s';
 
-create function pg_temp.scope_to_creator(p_sig regprocedure, p_aliases text[]) returns void
+create or replace function pg_temp.scope_to_creator(p_sig regprocedure, p_aliases text[]) returns void
 language plpgsql as $$
-declare d text; n text; a text; j text;
+declare d text; n text; a text; j text; s text;
 begin
   d := pg_catalog.pg_get_functiondef(p_sig);
+  n := d;
   foreach a in array p_aliases loop
     j := pg_catalog.format('join creator c on c.id=%s.celebrity_id', a);
-    n := pg_catalog.replace(d, j, j || pg_catalog.format(' and %s.celebrity_id=(select id from creator)', a));
-    if n = d then raise exception 'CREATOR_FEED_PATCH_MISSING % %', p_sig, a; end if;
-    d := n;
+    s := j || pg_catalog.format(' and %s.celebrity_id=(select id from creator)', a);
+    if pg_catalog.strpos(n, j) = 0 then raise exception 'CREATOR_FEED_PATCH_MISSING % %', p_sig, a; end if;
+    -- Strip an earlier application first, so running this file again changes nothing.
+    n := pg_catalog.replace(pg_catalog.replace(n, s, j), j, s);
   end loop;
-  execute d;
+  if n <> d then execute n; end if;
 end $$;
 
 -- plain list
@@ -34,11 +37,12 @@ select pg_temp.scope_to_creator('public.read_creator_feed_position(uuid,text,tex
 -- Second cost of the same read: the two post JSON wrappers name their inner call `base` and use it several
 -- times. The planner pulls the subquery up and repeats the call at every use (2 x 3 = 6 builds of each post;
 -- prod 01/01: about 26 ms per post). `offset 0` keeps the subquery, so each post is built once.
-create function pg_temp.build_once(p_sig regprocedure) returns void
+create or replace function pg_temp.build_once(p_sig regprocedure) returns void
 language plpgsql as $$
 declare d text; n text;
 begin
   d := pg_catalog.pg_get_functiondef(p_sig);
+  if pg_catalog.strpos(d, ') base offset 0) x') > 0 then return; end if;  -- already applied
   n := pg_catalog.replace(d, ') base) x', ') base offset 0) x');
   if n = d then raise exception 'CREATOR_FEED_PATCH_MISSING %', p_sig; end if;
   execute n;

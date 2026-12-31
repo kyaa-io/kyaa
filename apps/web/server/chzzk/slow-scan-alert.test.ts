@@ -5,7 +5,7 @@ vi.mock("server-only", () => ({}));
 import { createSlowScanAlert } from "./slow-scan-alert";
 
 const room = { botToken: "123456789:token", chatId: "-1000000" };
-const slow = { durationMs: 31_000, pages: 400, complete: true };
+const slow = { durationMs: 31_000, pages: 400, complete: true, stored: true };
 
 describe("slow CHZZK scan alert", () => {
   it("warns above 30 seconds, at most once an hour", async () => {

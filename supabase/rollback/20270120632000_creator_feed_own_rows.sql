@@ -2,7 +2,7 @@
 begin;
 set local lock_timeout='5s';
 
-create function pg_temp.unscope(p_sig regprocedure) returns void
+create or replace function pg_temp.unscope(p_sig regprocedure) returns void
 language plpgsql as $$
 declare d text; a text;
 begin
@@ -18,7 +18,7 @@ select pg_temp.unscope('public.read_unified_creator_feed(text,uuid,text,text,tex
 select pg_temp.unscope('public.read_unified_creator_feed(boolean,uuid,text,text,text,integer,timestamptz,text,uuid,integer,public.content_locale)');
 select pg_temp.unscope('public.read_creator_feed_position(uuid,text,text,text,text,integer,public.content_locale)');
 
-create function pg_temp.build_repeated(p_sig regprocedure) returns void
+create or replace function pg_temp.build_repeated(p_sig regprocedure) returns void
 language plpgsql as $$
 begin
   execute pg_catalog.replace(pg_catalog.pg_get_functiondef(p_sig), ') base offset 0) x', ') base) x');
