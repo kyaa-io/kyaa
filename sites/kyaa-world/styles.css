@@ -884,8 +884,9 @@ a:focus-visible, button:focus-visible { outline: var(--kw-border-strong) solid v
 }
 /* The Live line and the block share one line where they fit. */
 @media (min-width: 375px) and (max-width: 479px) {
-  .live { display: flex; flex-wrap: nowrap; }
-  .live__block::before { content: "·"; content: "·" / ""; }
+  /* One row has to hold the longest line ("Paused · Updated 00:00" and a block number) inside the panel's padding at 375. */
+  .live { display: flex; flex-wrap: nowrap; column-gap: var(--space-1); }
+  .live__block::before { content: "·"; content: "·" / ""; margin-right: var(--space-1); }
 }
 /* A tall phone: more room between the words and taller WAVE photos. */
 @media (max-width: 479px) and (min-height: 820px) {
